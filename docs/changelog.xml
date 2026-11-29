@@ -5,8 +5,20 @@
     <link>https://github.com/open-winmale/wmshare</link>
     <description>wmshare 版本变更与接口弃用公告（由 CHANGELOG.md 生成）</description>
     <language>zh-CN</language>
-    <lastBuildDate>Sat, 28 Nov 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Sun, 29 Nov 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>wmshare 4.8.0 (2026-11-29)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.8.0</link>
+      <guid isPermaLink="false">wmshare:4.8.0</guid>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **期权域 `deriv.option`（仅金融期权 SSE/SZSE/CFFEX 起步）**：`cli.option.contracts` （标的合约主档，主档=曾存在全集含已摘牌）、`cli.option.bars`（单合约日行情， date 升序；价=元/量=张/额=元）、`cli.option.chain`（标的 T 型截面，主档×当日 行情合并、行权价升序 C/P 分组）。采集=opt_basic/opt_daily 分所三任务 （主档 full 快照档，单次 12,000 行上游帽 offset 翻页取全；日行情分所免翻页）； 标的代码必须带 .SH/.SZ 后缀（CFFEX 指数期权的标的是 .SH 结尾，读面自动命中 归属所）。历史起点 SSE 2015-02-09、SZSE/CFFEX 2019-12-23；商品期权与 IV/希腊字母登记不做。estimate_cost 按生产 metering 实测校准（memo/直读分档）。
+- **freeholder 流通口径改接线（原位翻转+全史回补）**：`cli.equity.query_holder10` 出参合同不变、语义翻转为**流通口径**（榜单=流通股东前十、`hold_num_ratio`= 占流通股本比例小数、限售控股股东不入榜）；上游流通版报告逐票全报告期回补 （5,681 票/272,868 清洗档），采集层完成列名映射（FREE_HOLDNUM_RATIO→ HOLD_NUM_RATIO），下游代码零改；历史脏行 &gt;100% 按缺失处理（4/272,868 档， 量级守护 [0,1] 不放宽）。季度兜底接线（此前文档声称已接实际未接）+ stats 索引集合名 typo 修复；`cn_equity_freeholders.quarterly` 全市场兜底 DAG 上线。
+
+Changed
+- 站点/文档计数级联：32 个数据域 · 383 个底层函数 · 193 个核心接口 · 216 个 friendly API · 36 个编号示例；MCP `wmshare_market` 新增 `option→contracts|bars|chain` action。</description>
+    </item>
     <item>
       <title>wmshare 4.7.2 (2026-11-28)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.7.2</link>

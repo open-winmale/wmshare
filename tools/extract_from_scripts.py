@@ -93,6 +93,9 @@ INCLUDED_NS = frozenset({
     # 键大小写敏感 cn.Au99.99.SGE，独立于 futures 域——futures.norm_symbol 会
     # UPPER 品种段导致 SGE 品种恒返 0 行）
     "gold",
+    # 4.8：A 股期权（opt_basic/opt_daily 采集清洗档直读，deriv.option 域；
+    # 仅金融期权 SSE/SZSE/CFFEX 起步——主档按标的分档小文档读面，商品期权登记不做）
+    "option",
 })
 # rptdom 放行面：三表透视族 + 4.5 附注提取三函数（note_index/notes_for/note_stmt_values，
 # 经 cli.call 直调；域仍属 INTERNAL_CATALOG_NS，friendly/cat.search/docs/MCP 不露出）。

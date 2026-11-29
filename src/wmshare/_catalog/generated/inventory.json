@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "5986327e",
+ "upstream_rev": "2437b482",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -113,6 +113,10 @@
    "entry": "sys/notice/init.xs",
    "exports": []
   },
+  "option": {
+   "entry": "sys/option/init.xs",
+   "exports": []
+  },
   "pdf_doc": {
    "entry": "sys/pdf_doc/init.xs",
    "exports": []
@@ -169,7 +173,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 391,
+ "function_count": 397,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -3150,7 +3154,7 @@
   },
   {
    "name": "equity.fmt_holder10",
-   "cn": "十大股东规范化",
+   "cn": "十大流通股东规范化",
    "example": "equity.fmt_holder10(equity.query_holder10(\"600519\"))",
    "returns": "ARR · 规范化行",
    "returns_shape": {
@@ -3173,7 +3177,7 @@
       {
        "name": "hold_num_ratio",
        "type": "float64",
-       "cn": "持股比例(百分数)",
+       "cn": "持股比例(小数)",
        "optional": true
       }
      ],
@@ -4110,7 +4114,7 @@
   },
   {
    "name": "equity.query_holder10",
-   "cn": "最新一期十大股东",
+   "cn": "最新一期十大流通股东",
    "example": "equity.query_holder10(\"600519\")",
    "returns": "ARR · 股东行",
    "returns_shape": null,
@@ -10837,6 +10841,323 @@
     {
      "name": "key",
      "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "option.bars",
+   "cn": "单合约期权日行情",
+   "example": "option.bars(\"10004567.SH\", 20)",
+   "returns": "ARR · 日行情行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "contract",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "option.chain",
+   "cn": "标的期权T型截面",
+   "example": "option.chain(\"510050.SH\")",
+   "returns": "ARR · 截面行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "underlying",
+     "type": "string"
+    },
+    {
+     "name": "date",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "option.contracts",
+   "cn": "标的期权合约主档",
+   "example": "option.contracts(\"510050.SH\")",
+   "returns": "ARR · 合约主档行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "underlying",
+     "type": "string"
+    },
+    {
+     "name": "date",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "option.fmt_bars",
+   "cn": "期权日行情行规范化",
+   "example": "option.fmt_bars(option.bars(\"10004567.SH\", 20))",
+   "returns": "ARR · 行情行",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "kind": "object",
+     "cn": "行情行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日"
+      },
+      {
+       "name": "open",
+       "type": "float64",
+       "cn": "开盘(元)",
+       "optional": true
+      },
+      {
+       "name": "high",
+       "type": "float64",
+       "cn": "最高(元)",
+       "optional": true
+      },
+      {
+       "name": "low",
+       "type": "float64",
+       "cn": "最低(元)",
+       "optional": true
+      },
+      {
+       "name": "close",
+       "type": "float64",
+       "cn": "收盘(元)",
+       "optional": true
+      },
+      {
+       "name": "pre_settle",
+       "type": "float64",
+       "cn": "昨结(元)",
+       "optional": true
+      },
+      {
+       "name": "settle",
+       "type": "float64",
+       "cn": "结算价(元)",
+       "optional": true
+      },
+      {
+       "name": "vol",
+       "type": "float64",
+       "cn": "成交量(张)",
+       "optional": true
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "成交额(元)",
+       "optional": true
+      },
+      {
+       "name": "oi",
+       "type": "float64",
+       "cn": "持仓量(张)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "option.fmt_chain",
+   "cn": "期权T型截面行规范化",
+   "example": "option.fmt_chain(option.chain(\"510050.SH\"))",
+   "returns": "ARR · 截面行",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "kind": "object",
+     "cn": "截面行",
+     "fields": [
+      {
+       "name": "code",
+       "type": "string",
+       "cn": "合约码"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "合约简称"
+      },
+      {
+       "name": "call_put",
+       "type": "string",
+       "cn": "C/P",
+       "optional": true
+      },
+      {
+       "name": "cp",
+       "type": "string",
+       "cn": "认购/认沽",
+       "optional": true
+      },
+      {
+       "name": "exercise_price",
+       "type": "float64",
+       "cn": "行权价(元)",
+       "optional": true
+      },
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日",
+       "optional": true
+      },
+      {
+       "name": "close",
+       "type": "float64",
+       "cn": "收盘(元)",
+       "optional": true
+      },
+      {
+       "name": "settle",
+       "type": "float64",
+       "cn": "结算价(元)",
+       "optional": true
+      },
+      {
+       "name": "vol",
+       "type": "float64",
+       "cn": "成交量(张)",
+       "optional": true
+      },
+      {
+       "name": "oi",
+       "type": "float64",
+       "cn": "持仓量(张)",
+       "optional": true
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "成交额(元)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "option.fmt_contracts",
+   "cn": "期权合约行规范化",
+   "example": "option.fmt_contracts(option.contracts(\"510050.SH\"))",
+   "returns": "ARR · 合约行",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "kind": "object",
+     "cn": "合约行",
+     "fields": [
+      {
+       "name": "code",
+       "type": "string",
+       "cn": "合约码"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "合约简称"
+      },
+      {
+       "name": "call_put",
+       "type": "string",
+       "cn": "C/P",
+       "optional": true
+      },
+      {
+       "name": "cp",
+       "type": "string",
+       "cn": "认购/认沽",
+       "optional": true
+      },
+      {
+       "name": "exercise_price",
+       "type": "float64",
+       "cn": "行权价(元)",
+       "optional": true
+      },
+      {
+       "name": "maturity_date",
+       "type": "string",
+       "cn": "到期日",
+       "optional": true
+      },
+      {
+       "name": "list_date",
+       "type": "string",
+       "cn": "上市日",
+       "optional": true
+      },
+      {
+       "name": "delist_date",
+       "type": "string",
+       "cn": "摘牌日",
+       "optional": true
+      },
+      {
+       "name": "exercise_type",
+       "type": "string",
+       "cn": "行权方式",
+       "optional": true
+      },
+      {
+       "name": "per_unit",
+       "type": "float64",
+       "cn": "合约单位",
+       "optional": true
+      },
+      {
+       "name": "opt_type",
+       "type": "string",
+       "cn": "期权类型",
+       "optional": true
+      },
+      {
+       "name": "month",
+       "type": "string",
+       "cn": "到期月份",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "any"
     }
    ]
   },

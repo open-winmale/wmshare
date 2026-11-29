@@ -60,7 +60,7 @@ CorporateAction = Literal[
 ]
 MarketDomain = Literal[
     "kline", "moneyflow", "margin", "cbond", "index", "valuation", "stocks",
-    "board", "blocktrade", "holdertrade",
+    "board", "blocktrade", "holdertrade", "option",
 ]
 IntlAction = Literal[
     "query_ccass", "query_shareholders", "query_org_rating",
@@ -100,7 +100,7 @@ MarketAction = Literal[
     "limit_price", "limit_prices", "limit_price_history", "moneyflow",
     "moneyflow_last",
     "by_date", "by_symbol", "suspend_history", "name_history", "lifecycle",
-    "concepts_of", "concept_members", "concept_list",
+    "concepts_of", "concept_members", "concept_list", "contracts", "chain",
 ]
 
 

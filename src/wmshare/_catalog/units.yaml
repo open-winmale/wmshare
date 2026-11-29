@@ -112,3 +112,34 @@ facades:
       oi_chg: lot
       amount: money       # 万元（原生，不换算）
     note: "主力连续历史K线（eval 点读面）；price/lot/money 为文档审计 token 不换算"
+  "option.contracts":
+    # 期权主档（2026-11-29 落地，仅金融期权 SSE/SZSE/CFFEX）：行权价=元、
+    # 合约单位=张对应标的数量（原生不换算）。
+    fields:
+      exercise_price: price
+      per_unit: lot       # 合约单位（1 张合约对应的标的数量，原生不换算）
+    note: "期权合约主档；price/lot 为文档审计 token 不换算"
+  "option.bars":
+    # 期权日行情：权利金/结算价=元；vol/oi=张（期权 1 手=1 张，原生张口径）；
+    # amount 清洗层已 ×1e4=元。
+    fields:
+      open: price
+      high: price
+      low: price
+      close: price
+      settle: price
+      pre_settle: price
+      vol: zhang          # 张（原生，不换算）
+      amount: money
+      oi: zhang
+    note: "期权日行情；price/zhang/money 为文档审计 token 不换算"
+  "option.chain":
+    # 期权 T 型截面：字段口径同 option.bars（amount 在 fmt_chain 从 raw 万元 ×1e4）。
+    fields:
+      exercise_price: price
+      close: price
+      settle: price
+      vol: zhang
+      amount: money
+      oi: zhang
+    note: "期权 T 型截面；price/zhang/money 为文档审计 token 不换算"

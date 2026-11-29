@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——377 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——383 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -377,6 +377,7 @@ _FRIENDLY_NS_TO_CATALOG: dict[str, str] = {
     "holdertrade": "holdertrade",
     "gold": "gold",
     "futures": "futures",
+    "option": "option",
 }
 
 
@@ -4228,6 +4229,59 @@ class HoldertradeApi(_Api):
         return _out(_sort_rows_by_date(rows))
 
 
+class OptionApi(_Api):
+    """A 股期权（仅金融期权 SSE/SZSE/CFFEX 起步；价=元/量=张）。
+
+    标的代码必须带 .SH/.SZ 后缀（可带 OP 前缀）；合约码后缀路由交易所
+    （.SH→SSE/.SZ→SZSE/.CFX→CFFEX）。主档为「曾存在」全集（含已摘牌）。
+    商品期权与 IV/希腊字母登记不做；bars 由门面统一 date 升序。
+    """
+
+    def contracts(self, underlying: str, date: str | None = None,
+                  _raw: bool = False) -> Any:
+        """标的全部期权合约主档（快照日缺省=最新；含已摘牌合约）。
+
+        :param underlying: 标的代码（510050.SH / OP510050.SH；必须带后缀）
+        :param date: 快照日 YYYY-MM-DD（缺省=最新快照）
+        :returns: DataFrame/行表 · code/name/call_put/cp/exercise_price/
+            maturity_date/list_date/delist_date/exercise_type/per_unit/opt_type/month
+        """
+        kw: dict[str, Any] = {"underlying": underlying}
+        if date:
+            kw["date"] = date
+        rows = self._c.call("option.contracts", **kw, _raw=_raw)
+        return _out(rows, raw=_raw)
+
+    def bars(self, contract: str, limit: int = 120,
+             _raw: bool = False) -> Any:
+        """单合约期权日行情（最近 N 个交易日，date 升序）。
+
+        :param contract: 合约码（10004567.SH 形态；.CFX=中金所）
+        :param limit: 最近交易日数，默认 120（上限 1000，超限受控报错）
+        :returns: DataFrame/行表 · date/open/high/low/close/pre_settle/
+            settle/vol(张)/amount(元)/oi(张)
+        """
+        rows = self._c.call("option.bars", contract=contract, limit=limit,
+                            _raw=_raw)
+        return _out(_sort_rows_by_date(rows), raw=_raw)
+
+    def chain(self, underlying: str, date: str | None = None,
+              limit: int = 200, _raw: bool = False) -> Any:
+        """标的期权 T 型截面（主档 × 当日行情合并，行权价升序 C/P 分组）。
+
+        :param underlying: 标的代码（510050.SH / OP510050.SH）
+        :param date: 交易日 YYYY-MM-DD（缺省=最新）
+        :param limit: 截前 N 行，默认 200（上限 500，超限受控报错）
+        :returns: DataFrame/行表 · code/name/call_put/cp/exercise_price/
+            date/close/settle/vol/oi/amount
+        """
+        kw: dict[str, Any] = {"underlying": underlying, "limit": limit}
+        if date:
+            kw["date"] = date
+        rows = self._c.call("option.chain", **kw, _raw=_raw)
+        return _out(rows, raw=_raw)
+
+
 class ToplistApi(_Api):
     """A 股龙虎榜（交易所披露口径，日频）。
 
@@ -4736,6 +4790,7 @@ FRIENDLY_NAMESPACES: dict[str, type[_Api]] = {
     "etf": EtfApi,
     "futures": FuturesApi,
     "gold": GoldApi,
+    "option": OptionApi,
     "calendar": CalendarApi,
 }
 
@@ -4865,6 +4920,9 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "holdertrade", "by_date", "指定公告日股东增减持", "holdertrade.by_date"),
     ("market", "holdertrade", "by_symbol", "单票股东增减持历史",
      "holdertrade.by_symbol"),
+    ("market", "option", "contracts", "标的期权合约主档", "option.contracts"),
+    ("market", "option", "bars", "单合约期权日行情", "option.bars"),
+    ("market", "option", "chain", "标的期权T型截面", "option.chain"),
     ("market", "toplist", "by_symbol", "单票上榜历史", "toplist.by_symbol"),
     ("disclosure", "forecast", "yjyg", "业绩预告历史", "forecast.yjyg_rows"),
     ("disclosure", "forecast", "yjyg_latest", "最新业绩预告", "forecast.yjyg_latest"),

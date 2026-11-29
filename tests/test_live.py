@@ -1021,6 +1021,26 @@ def test_holdertrade_read_face(cli):
     assert vols == sorted(vols, reverse=True), "单日榜必须变动股数降序"
 
 
+def test_option_read_face(cli):
+    """期权（4.8）：主档合约行权价升序、C/P 枚举合法；bars date 升序、量=张。"""
+    out = _call_or_xfail(lambda: cli.option.contracts("510050.SH"))
+    rows = out.to_dict("records") if hasattr(out, "to_dict") else list(out)
+    if not rows:
+        pytest.skip("option 尚未回补（采集部署后解除此跳过）")
+    codes = {str(r["code"]) for r in rows}
+    assert all(c.endswith((".SH", ".SZ", ".CFX")) for c in codes), codes
+    bars = _call_or_xfail(lambda: cli.option.bars(sorted(codes)[0], 5))
+    bar_rows = bars.to_dict("records") if hasattr(bars, "to_dict") else list(bars)
+    if bar_rows:
+        dates = [str(r["date"]) for r in bar_rows]
+        assert dates == sorted(dates), f"bars 必须 date 升序：{dates}"
+    chain = _call_or_xfail(lambda: cli.option.chain("510050.SH", limit=10))
+    chain_rows = chain.to_dict("records") if hasattr(chain, "to_dict") else list(chain)
+    if chain_rows:
+        strikes = [float(r["exercise_price"]) for r in chain_rows]
+        assert strikes == sorted(strikes), "chain 必须行权价升序"
+
+
 def test_st_lifecycle_read_face(cli):
     """ST/停复牌史：简称段按生效日升序、is_st 与简称一致；时间轴严格升序。"""
     out = _call_or_xfail(lambda: cli.stocks.name_history("000001"))

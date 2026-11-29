@@ -2,11 +2,11 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 190,
+    "core": 193,
     "composite": 23,
-    "docs_visible": 190,
+    "docs_visible": 193,
     "variants": 21,
-    "domains": 31,
+    "domains": 32,
     "categories": [
       {
         "key": "market",
@@ -25,7 +25,7 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 179,
+    "test_ready": 182,
     "sampled": 172,
     "samples_provenance": {
       "captured_at": "2026-11-28",
@@ -10512,6 +10512,320 @@
       "composites": []
     },
     {
+      "ns": "option",
+      "cn": "A 股期权",
+      "chapter": "期权",
+      "category": "market",
+      "domain": "deriv.option",
+      "domain_cn": "期权",
+      "domain_description": "A 股期权（仅金融期权 SSE/SZSE/CFFEX 起步）——标的全部合约主档、单合约 日行情与 T 型截面。价=元、量=张（1 手=1 张）、日期=ISO。",
+      "domain_units": {
+        "exercise_price": "元",
+        "close": "元",
+        "settle": "元",
+        "vol": "张",
+        "oi": "张",
+        "amount": "元"
+      },
+      "interfaces": [
+        {
+          "key": "option.contracts",
+          "ns": "option",
+          "method": "contracts",
+          "cn": "标的期权合约主档",
+          "composite": false,
+          "desc": "标的全部期权合约主档（快照日缺省=最新；含已摘牌合约）。",
+          "params": [
+            {
+              "name": "underlying",
+              "required": true,
+              "desc": "标的代码（510050.SH / OP510050.SH；必须带后缀）"
+            },
+            {
+              "name": "date",
+              "required": false,
+              "desc": "快照日 YYYY-MM-DD（缺省=最新快照）"
+            }
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "code",
+                "desc": "合约码"
+              },
+              {
+                "name": "name",
+                "desc": "合约简称"
+              },
+              {
+                "name": "call_put",
+                "desc": "C/P"
+              },
+              {
+                "name": "cp",
+                "desc": "认购/认沽"
+              },
+              {
+                "name": "exercise_price",
+                "desc": "行权价（元）"
+              },
+              {
+                "name": "maturity_date",
+                "desc": "到期日"
+              },
+              {
+                "name": "list_date",
+                "desc": "上市日"
+              },
+              {
+                "name": "delist_date",
+                "desc": "摘牌日"
+              },
+              {
+                "name": "exercise_type",
+                "desc": "行权方式（欧式）"
+              },
+              {
+                "name": "per_unit",
+                "desc": "合约单位"
+              },
+              {
+                "name": "opt_type",
+                "desc": "期权类型（ETF期权/指数期权）"
+              },
+              {
+                "name": "month",
+                "desc": "到期月份"
+              }
+            ]
+          },
+          "notes": [
+            "无该标的/未采集快照日返回空数组"
+          ],
+          "docs_visible": true,
+          "example": "cli.option.contracts(underlying=\"510050.SH\", date=\"2026-06-30\")",
+          "test": {
+            "kwargs": {
+              "underlying": "510050.SH",
+              "date": "2026-06-30"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "xs.require(\"sys/option/init.xs\")",
+                "__r := option.contracts(\"510050.SH\", \"2026-06-30\")",
+                "return option.fmt_contracts(__r)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          }
+        },
+        {
+          "key": "option.bars",
+          "ns": "option",
+          "method": "bars",
+          "cn": "单合约期权日行情",
+          "composite": false,
+          "desc": "单合约期权日行情（最近 N 个交易日，date 升序）。",
+          "params": [
+            {
+              "name": "contract",
+              "required": true,
+              "desc": "合约码（10004567.SH 形态；.CFX=中金所）"
+            },
+            {
+              "name": "limit",
+              "required": false,
+              "desc": "最近交易日数，默认 120（上限 1000，超限受控报错）"
+            }
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "date",
+                "desc": "交易日"
+              },
+              {
+                "name": "open",
+                "desc": "开盘（元）"
+              },
+              {
+                "name": "high",
+                "desc": "最高（元）"
+              },
+              {
+                "name": "low",
+                "desc": "最低（元）"
+              },
+              {
+                "name": "close",
+                "desc": "收盘（元）"
+              },
+              {
+                "name": "pre_settle",
+                "desc": "昨结（元）"
+              },
+              {
+                "name": "settle",
+                "desc": "结算价（元）"
+              },
+              {
+                "name": "vol",
+                "desc": "成交量（张）"
+              },
+              {
+                "name": "amount",
+                "desc": "成交额（元）"
+              },
+              {
+                "name": "oi",
+                "desc": "持仓量（张）"
+              }
+            ]
+          },
+          "notes": [
+            "期权日中可能有无成交行（OHLC 缺失），缺失字段不落键"
+          ],
+          "docs_visible": true,
+          "example": "cli.option.bars(contract=\"10004567.SH\", limit=20)",
+          "test": {
+            "kwargs": {
+              "contract": "10004567.SH",
+              "limit": 20
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "xs.require(\"sys/option/init.xs\")",
+                "__r := option.bars(\"10004567.SH\", 20)",
+                "return option.fmt_bars(__r)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          }
+        },
+        {
+          "key": "option.chain",
+          "ns": "option",
+          "method": "chain",
+          "cn": "标的期权T型截面",
+          "composite": false,
+          "desc": "标的期权 T 型截面（主档 × 当日行情合并，行权价升序 C/P 分组）。",
+          "params": [
+            {
+              "name": "underlying",
+              "required": true,
+              "desc": "标的代码（510050.SH / OP510050.SH）"
+            },
+            {
+              "name": "date",
+              "required": false,
+              "desc": "交易日 YYYY-MM-DD（缺省=最新）"
+            },
+            {
+              "name": "limit",
+              "required": false,
+              "desc": "截前 N 行，默认 200（上限 500，超限受控报错）"
+            }
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "code",
+                "desc": "合约码"
+              },
+              {
+                "name": "name",
+                "desc": "合约简称"
+              },
+              {
+                "name": "call_put",
+                "desc": "C/P"
+              },
+              {
+                "name": "cp",
+                "desc": "认购/认沽"
+              },
+              {
+                "name": "exercise_price",
+                "desc": "行权价（元）"
+              },
+              {
+                "name": "date",
+                "desc": "交易日"
+              },
+              {
+                "name": "close",
+                "desc": "收盘（元）"
+              },
+              {
+                "name": "settle",
+                "desc": "结算价（元）"
+              },
+              {
+                "name": "vol",
+                "desc": "成交量（张）"
+              },
+              {
+                "name": "oi",
+                "desc": "持仓量（张）"
+              },
+              {
+                "name": "amount",
+                "desc": "成交额（元）"
+              }
+            ]
+          },
+          "notes": [
+            "行情缺失（未交易/新挂）行行情字段不落键；主档字段恒有"
+          ],
+          "docs_visible": true,
+          "example": "cli.option.chain(underlying=\"510050.SH\", date=\"2026-06-30\", limit=20)",
+          "test": {
+            "kwargs": {
+              "underlying": "510050.SH",
+              "date": "2026-06-30",
+              "limit": 20
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "xs.require(\"sys/option/init.xs\")",
+                "__r := option.chain(\"510050.SH\", \"2026-06-30\", 20)",
+                "return option.fmt_chain(__r)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          }
+        }
+      ],
+      "composites": []
+    },
+    {
       "ns": "macro",
       "cn": "宏观与行业时序",
       "chapter": "宏观",
@@ -19584,11 +19898,12 @@
               },
               {
                 "name": "hold_num_ratio",
-                "desc": "持股比例(百分数)"
+                "desc": "持股比例(小数)"
               }
             ]
           },
           "notes": [
+            "2026-11-29 起为流通口径（上游流通股东报告全史回补）：榜单=流通股东前十、hold_num_ratio=占流通股本比例（小数）；限售控股股东不入榜；出参键不变",
             "仅 A 股：非 cn 客户端调用抛 UsageError(code=\"market\")；港股没有「十大流通股东」同口径数据，主要股东权益披露用 cli.intl.query_shareholders"
           ],
           "docs_visible": true,

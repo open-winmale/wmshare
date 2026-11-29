@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.7.2",
+    "version": "4.8.0",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 2983 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -8824,6 +8824,375 @@
         }
       }
     },
+    "/option/contracts": {
+      "post": {
+        "operationId": "option_contracts",
+        "summary": "标的全部期权合约主档（快照日缺省=最新；含已摘牌合约）。",
+        "description": ":returns: DataFrame/行表 · code/name/call_put/cp/exercise_price/、maturity_date/list_date/delist_date/exercise_type/per_unit/opt_type/month、底层目录函数 `option.contracts`。SDK 调用：`cli.option.contracts(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "underlying": {
+                    "type": "string",
+                    "description": "标的代码（510050.SH / OP510050.SH；必须带后缀）"
+                  },
+                  "date": {
+                    "type": "string",
+                    "description": "快照日 YYYY-MM-DD（缺省=最新快照）"
+                  }
+                },
+                "required": [
+                  "underlying"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "合约行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "description": "合约码"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "合约简称"
+                      },
+                      "call_put": {
+                        "type": "string",
+                        "description": "C/P"
+                      },
+                      "cp": {
+                        "type": "string",
+                        "description": "认购/认沽"
+                      },
+                      "exercise_price": {
+                        "type": "number",
+                        "description": "行权价（元）"
+                      },
+                      "maturity_date": {
+                        "type": "string",
+                        "description": "到期日"
+                      },
+                      "list_date": {
+                        "type": "string",
+                        "description": "上市日"
+                      },
+                      "delist_date": {
+                        "type": "string",
+                        "description": "摘牌日"
+                      },
+                      "exercise_type": {
+                        "type": "string",
+                        "description": "行权方式（欧式）"
+                      },
+                      "per_unit": {
+                        "type": "number",
+                        "description": "合约单位"
+                      },
+                      "opt_type": {
+                        "type": "string",
+                        "description": "期权类型（ETF期权/指数期权）"
+                      },
+                      "month": {
+                        "type": "string",
+                        "description": "到期月份"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "exercise_price": [
+              0,
+              1000000.0
+            ],
+            "per_unit": [
+              0,
+              1000000.0
+            ]
+          }
+        }
+      }
+    },
+    "/option/bars": {
+      "post": {
+        "operationId": "option_bars",
+        "summary": "单合约期权日行情（最近 N 个交易日，date 升序）。",
+        "description": ":returns: DataFrame/行表 · date/open/high/low/close/pre_settle/、settle/vol(张)/amount(元)/oi(张)、底层目录函数 `option.bars`。SDK 调用：`cli.option.bars(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "contract": {
+                    "type": "string",
+                    "description": "合约码（10004567.SH 形态；.CFX=中金所）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "最近交易日数，默认 120（上限 1000，超限受控报错）"
+                  }
+                },
+                "required": [
+                  "contract"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "行情行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "交易日"
+                      },
+                      "open": {
+                        "type": "number",
+                        "description": "开盘（元）"
+                      },
+                      "high": {
+                        "type": "number",
+                        "description": "最高（元）"
+                      },
+                      "low": {
+                        "type": "number",
+                        "description": "最低（元）"
+                      },
+                      "close": {
+                        "type": "number",
+                        "description": "收盘（元）"
+                      },
+                      "pre_settle": {
+                        "type": "number",
+                        "description": "昨结（元）"
+                      },
+                      "settle": {
+                        "type": "number",
+                        "description": "结算价（元）"
+                      },
+                      "vol": {
+                        "type": "number",
+                        "description": "成交量（张）"
+                      },
+                      "amount": {
+                        "type": "number",
+                        "description": "成交额（元）"
+                      },
+                      "oi": {
+                        "type": "number",
+                        "description": "持仓量（张）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "open": [
+              0,
+              100000.0
+            ],
+            "high": [
+              0,
+              100000.0
+            ],
+            "low": [
+              0,
+              100000.0
+            ],
+            "close": [
+              0,
+              100000.0
+            ],
+            "settle": [
+              0,
+              100000.0
+            ],
+            "pre_settle": [
+              0,
+              100000.0
+            ],
+            "vol": [
+              0,
+              1000000000.0
+            ],
+            "amount": [
+              0,
+              1000000000000.0
+            ],
+            "oi": [
+              0,
+              1000000000.0
+            ]
+          }
+        }
+      }
+    },
+    "/option/chain": {
+      "post": {
+        "operationId": "option_chain",
+        "summary": "标的期权 T 型截面（主档 × 当日行情合并，行权价升序 C/P 分组）。",
+        "description": ":returns: DataFrame/行表 · code/name/call_put/cp/exercise_price/、date/close/settle/vol/oi/amount、底层目录函数 `option.chain`。SDK 调用：`cli.option.chain(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "underlying": {
+                    "type": "string",
+                    "description": "标的代码（510050.SH / OP510050.SH）"
+                  },
+                  "date": {
+                    "type": "string",
+                    "description": "交易日 YYYY-MM-DD（缺省=最新）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "截前 N 行，默认 200（上限 500，超限受控报错）"
+                  }
+                },
+                "required": [
+                  "underlying"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "截面行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "description": "合约码"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "合约简称"
+                      },
+                      "call_put": {
+                        "type": "string",
+                        "description": "C/P"
+                      },
+                      "cp": {
+                        "type": "string",
+                        "description": "认购/认沽"
+                      },
+                      "exercise_price": {
+                        "type": "number",
+                        "description": "行权价（元）"
+                      },
+                      "date": {
+                        "type": "string",
+                        "description": "交易日"
+                      },
+                      "close": {
+                        "type": "number",
+                        "description": "收盘（元）"
+                      },
+                      "settle": {
+                        "type": "number",
+                        "description": "结算价（元）"
+                      },
+                      "vol": {
+                        "type": "number",
+                        "description": "成交量（张）"
+                      },
+                      "oi": {
+                        "type": "number",
+                        "description": "持仓量（张）"
+                      },
+                      "amount": {
+                        "type": "number",
+                        "description": "成交额（元）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "exercise_price": [
+              0,
+              1000000.0
+            ],
+            "close": [
+              0,
+              100000.0
+            ],
+            "settle": [
+              0,
+              100000.0
+            ],
+            "vol": [
+              0,
+              1000000000.0
+            ],
+            "oi": [
+              0,
+              1000000000.0
+            ],
+            "amount": [
+              0,
+              1000000000000.0
+            ]
+          }
+        }
+      }
+    },
     "/toplist/by_symbol": {
       "post": {
         "operationId": "toplist_by_symbol",
@@ -10374,7 +10743,7 @@
                       },
                       "hold_num_ratio": {
                         "type": "number",
-                        "description": "持股比例(百分数)"
+                        "description": "持股比例(小数)"
                       }
                     }
                   }

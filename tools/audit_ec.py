@@ -49,6 +49,10 @@ PANEL: list[tuple[str, str, dict]] = [
      {"date": "2026-11-27", "limit": 10}),
     ("股东增减持 单票 5 条", "holdertrade.by_symbol",
      {"symbol": "600519", "limit": 5}),
+    # 4.8 期权（回补后冷/热实测校准 estimate_cost；此面板为回归探针）
+    ("期权 主档点查", "option.contracts", {"underlying": "510050.SH"}),
+    ("期权 单合约 20 日", "option.bars", {"contract": "10004567.SH", "limit": 20}),
+    ("期权 T 型截面 20 行", "option.chain", {"underlying": "510050.SH", "limit": 20}),
 ]
 
 # 高成本面板（--heavy）：单次 ≥ 5 万 EC，合计可能 ≥ 30 万 EC

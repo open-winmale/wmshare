@@ -80,6 +80,8 @@ _REPLAY_NAMESPACE_NAMES = (
     "holdertrade",
     # 3.6 金交所现货（sys/gold）：同上，未拍摄 → 整域 replay_unsupported
     "gold",
+    # 4.8 期权（sys/option）：同上，未拍摄 → 整域 replay_unsupported
+    "option",
 )
 
 

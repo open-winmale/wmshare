@@ -549,7 +549,7 @@ class EquityNS(_Ns):
     """股东与股本（corp.equity）"""
 
     def query_holder10(self, sym: str, _raw: bool = False) -> Any:
-        """最新一期十大股东"""
+        """最新一期十大流通股东"""
         return _out(self._client.call("equity.query_holder10", sym=sym, _raw=_raw), _raw)
 
     def query_holdernum(self, sym: str, _raw: bool = False) -> Any:
@@ -2194,6 +2194,51 @@ class NoticeNS(_Ns):
             kw["full"] = full
         return _out(self._client.call("notice.read_text", **kw, _raw=_raw), _raw)
 
+class OptionNS(_Ns):
+    """期权（deriv.option）"""
+
+    def contracts(self, underlying: str, date: str | None = None, _raw: bool = False) -> Any:
+        """标的期权合约主档
+
+:param underlying: 标的代码（可带 OP 前缀；必须带 .SH/.SZ 后缀，裸 6 位受控报错）
+:param date: 快照日 YYYY-MM-DD（缺省=最新）
+
+:returns: ARR · 合约主档行
+        """
+        kw: dict[str, Any] = {"underlying": underlying}
+        if date is not None:
+            kw["date"] = date
+        return _out(self._client.call("option.contracts", **kw, _raw=_raw), _raw)
+
+    def bars(self, contract: str, limit: int = 120, _raw: bool = False) -> Any:
+        """单合约期权日行情
+
+:param contract: 合约码（.SH/.SZ/.CFX 后缀路由交易所）
+:param limit: 最近 N 个交易日（上限 1000，超限受控报错）
+
+:returns: ARR · 日行情行（date 升序）
+        """
+        kw: dict[str, Any] = {"contract": contract}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("option.bars", **kw, _raw=_raw), _raw)
+
+    def chain(self, underlying: str, date: str | None = None, limit: int = 200, _raw: bool = False) -> Any:
+        """标的期权 T 型截面
+
+:param underlying: 标的代码（可带 OP 前缀；必须带 .SH/.SZ 后缀）
+:param date: 交易日 YYYY-MM-DD（缺省=最新）
+:param limit: 截前 N 行（行权价升序 + C/P 分组；上限 500 超限受控报错）
+
+:returns: ARR · 截面行（主档字段 + 当日行情；行权价升序 C/P 分组）
+        """
+        kw: dict[str, Any] = {"underlying": underlying}
+        if date is not None:
+            kw["date"] = date
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("option.chain", **kw, _raw=_raw), _raw)
+
 class Pdf_docNS(_Ns):
     """公告 PDF 全文（disc.pdf_doc）"""
 
@@ -2553,6 +2598,7 @@ NAMESPACES: dict[str, type[_Ns]] = {
     "margin": MarginNS,
     "moneyflow": MoneyflowNS,
     "notice": NoticeNS,
+    "option": OptionNS,
     "pdf_doc": Pdf_docNS,
     "reserve": ReserveNS,
     "segments": SegmentsNS,

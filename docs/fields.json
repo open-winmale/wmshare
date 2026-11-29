@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 297,
+  "count": 300,
   "domains": [
     {
       "id": "corp.equity",
@@ -13,7 +13,7 @@
       "functions": [
         {
           "name": "equity.query_holder10",
-          "cn": "最新一期十大股东",
+          "cn": "最新一期十大流通股东",
           "layer": "L0",
           "internal": false,
           "units": {},
@@ -513,6 +513,116 @@
           "internal": false,
           "units": {},
           "ranges": {},
+          "checks": [],
+          "fields": []
+        }
+      ]
+    },
+    {
+      "id": "deriv.option",
+      "kind": "raw",
+      "data_origin": [
+        "平台数据服务"
+      ],
+      "functions": [
+        {
+          "name": "option.contracts",
+          "cn": "标的期权合约主档",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "exercise_price": [
+              0,
+              1000000.0
+            ],
+            "per_unit": [
+              0,
+              1000000.0
+            ]
+          },
+          "checks": [],
+          "fields": []
+        },
+        {
+          "name": "option.bars",
+          "cn": "单合约期权日行情",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "open": [
+              0,
+              100000.0
+            ],
+            "high": [
+              0,
+              100000.0
+            ],
+            "low": [
+              0,
+              100000.0
+            ],
+            "close": [
+              0,
+              100000.0
+            ],
+            "settle": [
+              0,
+              100000.0
+            ],
+            "pre_settle": [
+              0,
+              100000.0
+            ],
+            "vol": [
+              0,
+              1000000000.0
+            ],
+            "amount": [
+              0,
+              1000000000000.0
+            ],
+            "oi": [
+              0,
+              1000000000.0
+            ]
+          },
+          "checks": [],
+          "fields": []
+        },
+        {
+          "name": "option.chain",
+          "cn": "标的期权 T 型截面",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "exercise_price": [
+              0,
+              1000000.0
+            ],
+            "close": [
+              0,
+              100000.0
+            ],
+            "settle": [
+              0,
+              100000.0
+            ],
+            "vol": [
+              0,
+              1000000000.0
+            ],
+            "oi": [
+              0,
+              1000000000.0
+            ],
+            "amount": [
+              0,
+              1000000000000.0
+            ]
+          },
           "checks": [],
           "fields": []
         }
