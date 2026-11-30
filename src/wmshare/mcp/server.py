@@ -495,15 +495,24 @@ def build_server(runtime: MCPRuntime | None = None) -> FastMCP:
             str | None,
             Field(description="板块资金流来源 ths_concept/ths_industry/dc（domain='board'）"),
         ] = None,
-        date: DateArg = None,
+        date: Annotated[
+            str | None,
+            Field(
+                description="日期 YYYY-MM-DD；domain='kline' 且 action='min_bars' "
+                "时为交易日（缺省=最新已 seal 交易日）"
+            ),
+        ] = None,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """取 1 分钟分时、资金流、两融、可转债、指数、估值历史、证券全集与板块资金流。
+        """取 1 分钟分时、历史分钟分时（seal 档）、资金流、两融、可转债、指数、
+        估值历史、证券全集与板块资金流。
 
         示例：domain='index', action='trend', key='index.hs300'（PE/PB 历史分位）；
         domain='board', action='moneyflow_last', src='ths_concept'（概念板块资金流）；
-        domain='moneyflow', action='bars', symbol='600519', n=20（主力资金流）。"""
+        domain='moneyflow', action='bars', symbol='600519', n=20（主力资金流）；
+        domain='kline', action='min_bars', symbol='600519', date='2026-11-27'
+        （历史分钟分时、241 桶、无 OHLC、量额累计、≈123 EC/次）。"""
         return tools.market(rt, domain, action, symbol=symbol, market=market,
                             key=key, n=n, begin=begin, end=end, points=points,
                             sort_by=sort_by, top_n=top_n, metric=metric,

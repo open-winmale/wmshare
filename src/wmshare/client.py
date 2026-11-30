@@ -370,11 +370,16 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
                          "**勿当日更接口**：日更请用 cli.kline.bars(begin=, end=)"
                          "（≈区间实际根数×60~75 EC）或 cli.kline.snapshot(codes)"
                          "（列表 ≥3 票自动路由批量原生，≈60~90 EC/票）"))
-    elif name == "kline.query_min_bars":
+    elif name in ("kline.query_min_bars", "kline.min_bars"):
         # 历史分钟分时 seal 档：单票单交易日一档直读。实测（2026-11-30 live）
         # 冷 123 / 热 123 EC——冷热同价：历史档不可变 + 服务端 memo 永久缓存，
         # 复跑不再省（固定底=eval 网关底价，与桶数无关）。读面单票单日受控
         # （无多日循环口，EC 保护三铁律），全市场遍历 = 票数 × 本档位线性。
+        #
+        # 门面名（kline.min_bars）与目录名（kline.query_min_bars）双轨：全库
+        # 惯例是只写门面名（futures.bars / fx.history / margin.universe 等），
+        # 但 min_bars 与区间模型一样曾有「只认一个名字」的漏配（4.9.1 实测
+        # cli.cost_estimate("kline.min_bars") 落到兜底「暂无成本模型」）。
         out.update(ec_lo=100, ec_hi=200, model="measured",
                    note="单票单交易日一档直读实测 123 EC（2026-11-30，冷热同价："
                         "历史档不可变+memo 永久缓存）；无 OHLC、量额为当日累计；"

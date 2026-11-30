@@ -163,3 +163,64 @@ def test_time_series_tail_survives_nat_tokens() -> None:
     # 保留最新一段（倒数两行），而不是最旧两行
     assert shown == [dates[-2], dates[-1]]
     assert env["meta"]["truncated"] is True
+
+
+def _minute_hms() -> list[str]:
+    """真实 A 股分时的 241 个分钟标签（0930..1130 + 1301..1500）。"""
+    hms = [f"09{m:02d}" for m in range(30, 60)]
+    hms += [f"10{m:02d}" for m in range(0, 60)]
+    hms += [f"11{m:02d}" for m in range(0, 31)]
+    hms += [f"13{m:02d}" for m in range(1, 60)]
+    hms += [f"14{m:02d}" for m in range(0, 60)]
+    hms.append("1500")
+    return hms
+
+
+def test_min_bars_dict_list_keeps_latest_buckets() -> None:
+    """分时包 dict 内的 ``bars`` 是**普通 list**（不走 DataFrame），但必须按时间
+    序列尾部保留——241 桶被 MAX_ROWS=200 头部截断会丢掉整个下午（只回
+    09:30..13:44），而分时数据的最新时段恰恰是尾盘。
+
+    2026-11-30 修：初版方案想改 ``_time_series_tail`` 认 list，那会波及所有
+    dict 内列表（holdertrade.rows 等），属行为回退；改为 ``_TAIL_LIST_KEYS``
+    显式键名白名单，精确锁定 ``bars``。
+    """
+    hms = _minute_hms()
+    assert len(hms) == 241
+    bars = [{"hm": hm, "close": 10.0, "volume": float(i + 1)}
+            for i, hm in enumerate(hms)]
+    pkg = {"trading_day": "2026-11-30", "updated_at": "2026-11-30 15:48:24",
+           "bar_n": len(bars), "bars": bars}
+    env = success(MCPRuntime(), pkg, max_rows=200)
+    shown = env["data"]["bars"]
+    assert len(shown) == 200
+    # 尾部保留：末桶必须是当日收盘 1500，而非 13:44
+    assert shown[-1]["hm"] == "1500"
+    assert shown[0]["hm"] == hms[-200]
+    assert env["meta"]["truncated"] is True
+    # 该场景的 next_action 必须可执行（对定长单日包「缩小查询范围」无意义）
+    assert "提高 max_rows" in env["meta"]["next_action"]
+    assert "缩小 include" not in env["meta"]["next_action"]
+
+
+def test_dict_rows_list_still_head_truncated() -> None:
+    """负例：``_TAIL_LIST_KEYS`` 白名单只认 ``bars``——其他 dict 内列表
+    （holdertrade/by_date 的行数组、blocktrade 等）必须保持头部截断语义，
+    不能被误伤成尾部保留。"""
+    rows = [{"stock_code": f"{i:06d}", "change_shares": float(i)}
+            for i in range(250)]
+    env = success(MCPRuntime(), {"rows": rows}, max_rows=200)
+    shown = env["data"]["rows"]
+    assert len(shown) == 200
+    assert shown[0]["stock_code"] == "000000"
+    assert shown[-1]["stock_code"] == "000199"
+    assert env["meta"]["truncated"] is True
+    assert "缩小 include" in env["meta"]["next_action"]
+
+
+def test_bars_key_under_200_not_truncated() -> None:
+    """边界：不超过 max_rows 时不截断、不标 truncated（不被白名单误导）。"""
+    bars = [{"hm": f"{900 + i:04d}", "close": 10.0} for i in range(50)]
+    env = success(MCPRuntime(), {"bars": bars}, max_rows=200)
+    assert len(env["data"]["bars"]) == 50
+    assert env["meta"]["truncated"] is False

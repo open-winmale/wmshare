@@ -171,9 +171,16 @@ def success(
         shown, dict_truncated = _limit_tree(data, max_rows, tail_keys)
         truncated = dict_truncated
         if truncated:
+            # 分时包（bars 走尾部保留）的截断含义与通用情况不同：已保留最新桶，
+            # 「缩小 include/查询范围」对定长单日包不可执行——提 max_rows 才是
+            # 唯一有效动作（241 桶 vs 默认 200）。
+            has_tail_series = any(tail_keys.values())
             meta.setdefault(
                 "next_action",
-                "结果包含超限的嵌套列表；缩小 include/查询范围，或改用 output=summary/count",
+                (f"已保留最新 {max_rows} 个时间序列点；要全量请提高 max_rows"
+                 "（<= 200 为默认可调上限）或改用 output=summary"
+                 if has_tail_series else
+                 "结果包含超限的嵌套列表；缩小 include/查询范围，或改用 output=summary/count"),
             )
     row_count = rows_total if output == "count" else _row_count(shown)
     return {
@@ -327,13 +334,31 @@ def _time_series_tail(value: Any) -> bool:
     return bool(values) and values == sorted(values)
 
 
+# dict 内这些 list 键按时间序列处理（超限保留尾部最新行）。只放**升序分时/序列
+# 包**的键名：min_bars/min1 的 bars 是 {hm: {...}} 展平后的升序桶数组，被
+# MAX_ROWS=200 头部截断会丢掉整个下午（241 桶只回 09:30..13:44）。白名单精确到
+# 键名，绝不泛化成「任意 list」——holdertrade.rows / blocktrade 行数组等要保持
+# 头部截断语义（2026-11-30 修正：初版方案想改 _time_series_tail 认 list，
+# 那会波及所有 dict 内列表，属行为回退）。
+_TAIL_LIST_KEYS = frozenset({"bars"})
+
+
 def _tail_keys(data: Any) -> dict[str, bool]:
-    """顶层 dict/blocks 中值为时间序列 DataFrame 的键（须在 _plain 前判定）。"""
+    """顶层 dict/blocks 中值为时间序列的键（须在 _plain 前判定）。
+
+    两种识别：DataFrame 带 date/sas 列且升序（既有逻辑），或键名在
+    ``_TAIL_LIST_KEYS`` 且值为 list（分时包的 bars）。
+    """
     if not isinstance(data, dict):
         return {}
     blocks = data.get("blocks")
     target = blocks if isinstance(blocks, dict) else data
-    return {str(key): _time_series_tail(value) for key, value in target.items()}
+    return {
+        str(key): (
+            isinstance(value, list) and str(key) in _TAIL_LIST_KEYS
+        ) or _time_series_tail(value)
+        for key, value in target.items()
+    }
 
 
 def _row_count(data: Any) -> int:

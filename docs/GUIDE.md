@@ -145,6 +145,12 @@ cli.kline.snapshot(["600519", "000858", "601088"])   # 多票快照（≥3 票�
 cli.kline.snapshot("600519")            # {'close': ..., 'chg_20d': ...}
 cli.kline.min1("600519")                # 当日 1 分钟分时
 
+# 历史分时（seal 档，2026-11-28 起每日累积，滚动保留 1 年）
+cli.kline.min_bars("600519")                # 最新已 seal 交易日，241 桶
+cli.kline.min_bars("600519", "2026-11-27")  # 指定交易日
+# 语义=分钟收盘+量额、无 OHLC；volume/amount 为当日累计，分钟增量=相邻行 diff
+# （客户端一行可得，零 EC）。单票单日 ≈123 EC/次（冷热同价），全市场遍历按票线性
+
 # 主力资金净流入（元）
 cli.moneyflow.last("600519")            # net_mf = 821186700（8.2 亿元）
 
@@ -437,6 +443,14 @@ res.results["600519"]["ma60"]     # 23 字段快照（kline_date/kline_sas 为 N
 `Client(native_batch=False)` 或 `native_batch_min=N` 可回到逐票拼接语义。
 其余接口的批量仍是「同次计算逐票计费」，继续按本节习惯控制 EC。
 
+**服务端会告诉你版本落后了**：网关按 `X-WM-Client` 判定 SDK 版本，落后时在响应
+挂 `X-WM-SDK-Upgrade: latest=…; min=…; client=wmshare-py/…`，SDK 读到后转成一条
+`RuntimeWarning`（同进程同类提示只发一次）。低于最低支持版本时，平台还会给 App
+属主发一条站内通知（open.winmale.com 消息中心；不进企业微信群），按文案里的
+`pip install -U "wmshare>=…"` 升级即可。旧到读不到响应头的版本（<1.22.2）触发
+大批逐票拼接时会被直接拦下（400 `LEGACY_SNAPSHOT_SPLICE_BLOCKED`，EC 0），
+错误正文带当前版本、最新版本与升级命令。
+
 实测（2026-10-30，免费档，当时全市场 5,691 家）：500 标的单批 0.7–4 秒（随网络波动），
 全市场一波 9–16 秒跑完，0 错误；20 只银行股单批 0.06 秒 1 次请求。
 历史类多行结果（`kline.bars`/`dividend.history`）建议改用 `batch_iter` 边取边落盘。
@@ -474,6 +488,7 @@ K 线读取在 SDK 里有明确分工，混用是真实烧钱事故的根源（2
 | **历史回补**（首拉全史） | `cli.kline.bars(sym, begin=, end=)`——自动锚点切片补齐任意区间，计费 ≈区间实际根数 ×60~75 | 一次付清，无浪费 |
 | 分页翻全史（底层原语） | `kline.query_at_anchor(sym, N, anchor)`——**仅作 bars 区间分页的切片用**；anchor_date 缺省=今天 | 千根页冷 2.3万~7.2万 EC、memo 热 ≈232（2026-11-28/11-30 实测） |
 | **日更**（补最新一根） | `cli.kline.last(sym)`（单票）/ `cli.kline.snapshot(codes)`（列表 ≥3 票自动路由批量原生，≈60~90 EC/票） | 每票每天百级 EC |
+| **历史分时**（分钟级回看） | `cli.kline.min_bars(sym, day=None)`——seal 档单票单交易日一包（241 桶），day 缺省=最新已 seal；**当日盘中分时用 `cli.kline.min1(sym)`** | ≈123 EC/次（冷热同价，2026-11-30 实测） |
 
 三条纪律：
 

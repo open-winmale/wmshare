@@ -527,3 +527,39 @@
   若覆盖 US，日更底座可再降一档（全市场一次 ≈14 万 vs 逐市场批量 60~80 万）。
 - **观察：部分 HK 票日 K 断层（live 冒烟实锤 00204 止于 2026-07-29）**——数据面
   缺口归采集队列核实覆盖起止与补采，非 SDK 范畴。
+
+## min_bars 上线余项（2026-11-30 二轮体检，4.9.2 已修 5 项 / 下列登记不动）
+
+4.9.2 已修：G1 `estimate_cost` 门面名+目录名双轨（`client.py`，此前
+`cli.cost_estimate("kline.min_bars")` 落兜底无模型）、G2 MCP 描述补「历史分钟分时」
+语义与 `date` 交易日说明（`mcp/tools.py`/`mcp/server.py`，`DateArg` 被 9+ 工具共用
+故就地内联不全局改）、G3 MCP `bars` 尾部保留（`mcp/core.py` 加 `_TAIL_LIST_KEYS`
+白名单；此前 241 桶被 `MAX_ROWS=200` 头部截断丢整个下午）、G4 `test_live` 补
+`day=None` 路径与累计单调断言、G5 GUIDE 行情节补 `min_bars`（此前示例 38 的
+docstring 指针指向不存在的段落）。
+
+**登记不动（逐项写明理由，勿重复评估）**：
+
+| 项 | 位置 | 不动的理由 |
+|---|---|---|
+| clan 标签「十大股东」/「十大自由持股人」 | `less/lokison/eastwolfclan.go:494,498,501` | 纯显示名；跨仓零联动（airflow `gen_less_clan_registry.py` 只抓 clan 代码名 `newEastWolfDef("freeholder"`，不取 `Name`）；`Clan.Name` 唯一消费点 `lokison/son.go:1095 LoadLocalWolfBy` 在仓内无调用方。改它零收益 |
+| decoder 拼写 6 处（`defulatFilter`/`Ifilter`/`dateFiled`/`dateFileds`/`valueFiled`/`isamplint`） | `less/lokison/eastdecoder.go`、`transferwolfhelper.go`、`common/transfer.go` | 100+ 行机械替换、零功能收益，不达共享引擎改动门槛（=无绕行且有持续生产损害） |
+| SORTBY 错误文案 | `kernel/analysis/vfunc_global.go:409` EX 写「按 TR **升序**排列」，实现与测试均为**默认降序**（`conop.go:1850-1875`、`vfunc_test.go:4495`、`xs/tests/func/sortby.xs:2`） | **确是真错**，但修一句文案要走 kernel→script（`tools/check/func-catalog.json` + `xs-lang-extension` 两 JSON → 4 个生成物）→skillhub（`evalers-1/2.md` 两分片 + pack 重发 + 家族版本 bump）四跳；与收益不成比例，等下次 kernel 发版顺带 |
+
+**可选余项（G6-G10）**：
+
+- **G6 `docs/api_pack_samples.json` 缺 min_bars 实拍**（`api_pack.json:580-628` 条目齐全
+  但 `sampled` provenance 停在 2026-11-28，早于 11-30 上线）——维护者联网拍摄产物，
+  下次拍摄批次顺带。
+- **G7 无字段级返回结构**：`returns_shape: null`、`fields.json` 的 `fields: []`、
+  openapi 200 响应裸 object、API.md 无「输出字段」表——与 `query_min1_live` 同病
+  （分时包 shape 在 `bars` 数组内部，声明 shape 会触发 audit_units drift WARN）。
+  统一设计另立项。
+- **G8 `inventory.json` 的 kline `exports` 未含 `kline.query_min_bars`**（`functions`
+  里有，exports 清单滞后）——无消费方，纯干净度，随下次脚本树重生成自然收敛。
+- **G9 周边文档未同步**：`docs/INDICATORS.md:85` raw 入口仍只写「1 分钟分时」；
+  `src/wmshare/skills/wmshare/SKILL.md` 决策表无历史分时；4.9.0 CHANGELOG 的
+  `### Docs` 未列示例 38。随下次文档批次。
+- **G10 无成本档自动化锚定**：现有 `test_cost_models_v23.py` 已补双名断言
+  （4.9.2），但 `tools/audit_ec.py` 的 PANEL/HEAVY_PANEL 未加 min_bars 场景。
+  维护者工具、不进 CI，下次对账批次加。

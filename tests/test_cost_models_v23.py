@@ -128,3 +128,22 @@ def test_daily_basic_single_symbol_cost_unchanged():
     assert one_day["ec_lo"] <= 578 <= one_day["ec_hi"], one_day
     thirteen = _est("valuation.daily_basic", {"begin": "2026-11-06", "end": "2026-11-18"})
     assert thirteen["ec_lo"] <= 962 <= thirteen["ec_hi"], thirteen
+
+
+def test_kline_min_bars_both_names_recognized():
+    """门面名与目录名都必须命中同一档位（4.9.2 修：此前只认目录名）。
+
+    用户实际入口是 ``cli.cost_estimate("kline.min_bars")``，MCP ``mode='cost'``
+    的 target 也是门面名；而目录 ``kline.query_min_bars`` 只经
+    ``wmshare_call(mode='catalog')`` 可达。两者都指向同一份服务端读取，
+    成本档必须一致，否则门面名落到兜底「暂无该接口的成本模型」——与 4.9.1
+    CHANGELOG 声称的「档位已补登」自相矛盾。
+    """
+    facade = _est("kline.min_bars", {"symbol": "600519", "day": "2026-11-27"})
+    catalog = _est("kline.query_min_bars", {"sym": "600519", "day": "2026-11-27"})
+    assert facade["ec_lo"] == catalog["ec_lo"] == 100, (facade, catalog)
+    assert facade["ec_hi"] == catalog["ec_hi"] == 200, (facade, catalog)
+    assert facade["model"] == catalog["model"] == "measured"
+    # 实测 123 EC 必须落在区间内（2026-11-30 live，冷热同价）
+    assert facade["ec_lo"] <= 123 <= facade["ec_hi"], facade
+    assert "冷热同价" in facade["note"], facade

@@ -9,6 +9,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.9.2] - 2026-11-30
+
+### Fixed
+
+- **`estimate_cost("kline.min_bars")` 落到兜底「暂无成本模型」**：4.9.1 补登的
+  档位分支只匹配目录名 `kline.query_min_bars`，而用户实际入口与 MCP
+  `cost_estimate(mode='cost')` 的 target 都是门面名 `kline.min_bars`——两个都指向
+  同一份服务端读取，档位必须一致。现改为双轨匹配（门面名 + 目录名），
+  `cli.cost_estimate("kline.min_bars")` 返回实测档 `ec_lo=100 / ec_hi=200 /
+  model="measured"`（123 EC，2026-11-30 live，冷热同价）。
+- **MCP `wmshare_market(domain='kline', action='min_bars')` 丢下午尾盘**：`bars`
+  是 dict 内的普通 list，既非 DataFrame（无 date/sas 列可判升序）也非顶层列表，
+  于是走 `MAX_ROWS=200` 的**头部**截断——241 桶只回 09:30..13:44，下午 41 桶
+  （13:45..15:00）不可达，而分时最新时段恰恰在尾盘。现对分时包的 `bars` 键
+  按时间序列**尾部保留**（新增 `_TAIL_LIST_KEYS` 键名白名单，精确锁定 `bars`，
+  不影响 holdertrade/by_date 等行数组的头部截断语义）；该场景的 `next_action`
+  也改为可执行建议（提高 `max_rows`，而非对定长单日包无意义的「缩小查询范围」）。
+
+### Changed
+
+- **MCP `wmshare_market` 描述补充历史分钟分时**：工具描述与示例此前只有「1 分钟
+  分时」（`minute`），未提及 4.9.0 新增的历史 seal 档；`date` 参数说明也补上
+  「`domain='kline'` 且 `action='min_bars'` 时为交易日（缺省=最新已 seal）」。
+  该参数注解就地内联（`DateArg` 被 9+ 工具共用，不改全局）。
+
+### Docs
+
+- **GUIDE 补历史分时**：行情节新增 `cli.kline.min_bars` 用法与语义（无 OHLC、
+  量额累计、滚动 1 年、≈123 EC），§5.5「两种负载两种取法」表格新增「历史分时」
+  行——此前 `examples/38_minute_bars.py` 的 docstring 指向 GUIDE「行情」节但
+  该节并无对应内容。
+- **BACKLOG 登记 min_bars 余项**：引擎侧三件（clan 标签 / decoder 拼写 / SORTBY
+  错误文案）逐条写明不动的理由；G6-G10 五项可选余项（api_pack 拍摄、字段级
+  shape、INDICATORS 入口句、inventory exports、成本档 audit_ec 场景）登记待办。
+
 ## [4.9.1] - 2026-11-30
 
 ### Fixed

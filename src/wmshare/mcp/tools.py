@@ -843,7 +843,8 @@ def market(
     output: str = "sample",
     max_rows: int = MAX_ROWS,
 ) -> dict[str, Any]:
-    """Fetch minute, moneyflow, margin, CBond, index, valuation, and universe facts."""
+    """Fetch minute, historical minute bars, moneyflow, margin, CBond, index,
+    valuation, and universe facts."""
     if domain not in MARKET_DOMAINS:
         raise ValueError(f"domain 只支持 {'/'.join(MARKET_DOMAINS)}")
     allowed_actions = MARKET_ACTIONS[domain]

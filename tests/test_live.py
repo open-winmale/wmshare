@@ -1638,7 +1638,36 @@ def test_v2_new_faces_smoke(cli):
 
 
 def test_kline_min_bars(cli):
-    """历史 seal 档分时包（2026-11-28 起累积；指定日无档返回 []，缺省=最新档）。"""
-    pkg = _call_or_xfail(cli.kline.min_bars, MAIN, "2026-11-27")
-    if isinstance(pkg, dict):
-        assert "trading_day" in pkg and isinstance(pkg.get("bars"), list)
+    """历史 seal 档分时包（2026-11-28 起累积；指定日无档返回 []，缺省=最新档）。
+
+    两条路径都要覆盖：显式 day（历史档）与缺省 day（最新已 seal 交易日）。
+    断言加严到字段面——分时语义是「分钟收盘 + 量额累计」，``volume`` 累计
+    必须单调不减（客户端差分得分钟增量的前提），首末桶落在交易时段内。
+    """
+
+    def _check(pkg, label):
+        assert isinstance(pkg, dict), f"{label}: 期望 MAP，实得 {type(pkg).__name__}"
+        assert "trading_day" in pkg, f"{label}: 缺 trading_day"
+        bars = pkg.get("bars")
+        assert isinstance(bars, list) and bars, f"{label}: bars 空"
+        assert pkg.get("bar_n") == len(bars), (
+            f"{label}: bar_n={pkg.get('bar_n')} != len(bars)={len(bars)}")
+        hms = [str(b.get("hm") or "") for b in bars]
+        assert hms[0] in ("0930", "0931"), f"{label}: 首桶 {hms[0]} 不在开盘附近"
+        assert hms[-1] == "1500", f"{label}: 末桶 {hms[-1]} 不是收盘 1500"
+        vols = [float(b.get("volume") or 0) for b in bars]
+        assert vols[0] > 0, f"{label}: 首桶 volume 非正"
+        assert all(a <= b for a, b in zip(vols, vols[1:])), (
+            f"{label}: volume 非单调不减——累计语义被破坏（差分增量会为负）")
+        return pkg
+
+    # 路径 1：显式交易日
+    explicit = _call_or_xfail(cli.kline.min_bars, MAIN, "2026-11-27")
+    if isinstance(explicit, dict):
+        _check(explicit, "min_bars(day=2026-11-27)")
+        # 路径 2：day 缺省 = 最新已 seal 交易日
+        latest = _call_or_xfail(cli.kline.min_bars, MAIN)
+        if isinstance(latest, dict):
+            _check(latest, "min_bars(day=None)")
+            assert latest["trading_day"] >= explicit["trading_day"], (
+                "缺省应取最新档，实得比显式日更旧")
