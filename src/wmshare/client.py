@@ -1709,7 +1709,8 @@ class Client:
         return None
 
     def _resolve_function(self, name: str) -> dict:
-        """目录函数查找；把「指标码当函数名」误用补成可执行的指引。"""
+        """目录函数查找；把「指标码当函数名」「组合门面名当 cli.call 名」两类
+        误用补成可执行的指引。"""
         try:
             return self.catalog.function(name)
         except CatalogError as e:
@@ -1718,6 +1719,25 @@ class Client:
                     f"{e}\n提示：调用入口只接受目录函数名（cat.functions_by_domain() 可查）；"
                     "指标码不是函数名——一票多码用 cli.indicator.metrics(sym, codes)，"
                     "全市场指标请逐票调用。", code="function") from e
+            # 4.9.5：组合门面名（如 "kline.bars"）不是目录函数。estimate_cost
+            # 提示、文档示例里常见这类写法，直接报「未知函数」会让人在 cli.call
+            # 字符串路径上编造；友好层确有同名方法时指回属性访问。惰性导入
+            # wmshare.api 防循环（运行时两模块均已加载，异常兜底不挡原错误）。
+            if name.count(".") == 1:
+                ns, _, method = name.partition(".")
+                try:
+                    from wmshare.api import FRIENDLY_INDEX  # noqa: PLC0415
+                except Exception:  # noqa: BLE001 —— 导入失败退回原错误
+                    friendly: list = []
+                else:
+                    friendly = FRIENDLY_INDEX
+                if any(len(e) > 2 and e[1] == ns and e[2] == method
+                       for e in friendly):
+                    raise CatalogError(
+                        f"{e}\n提示：{name} 是组合门面（友好层方法），不是目录函数——"
+                        f"请用 cli.{ns}.{method}(...) 属性访问；estimate_cost 等"
+                        "提示里的函数名可直接传给 cli.call，组合门面名不行。",
+                        code="function") from e
             raise
 
     def _require_lines(self, name: str) -> list[str]:

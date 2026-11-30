@@ -98,12 +98,22 @@ def render_method(cat: Catalog, fn: dict) -> list[str]:
     sig = ["self"]
     fixed: list[dict] = []
     opt: list[dict] = []
+    # required 落在带缺省参数之后时插 ``*`` keyword-only 边界（Python 语法要求）。
+    # 4.9.5 起存在这种目录形态（query_bars_props: sym, limit=120, props 必填）——
+    # 保住目录合同的参数顺序，代价是其后必填参数只能按关键字传（kwargs eval
+    # 路径本就按名传，无行为影响）。
+    seen_default = False
+    star_inserted = False
     for p in params:
         a = ann(p.get("type") or "any")
         if p.get("required") and "default" not in p:
+            if seen_default and not star_inserted:
+                sig.append("*")
+                star_inserted = True
             sig.append(f"{p['name']}: {a}")
             fixed.append(p)
         elif "default" in p:
+            seen_default = True
             sig.append(f"{p['name']}: {a} = {p['default']!r}")
             opt.append(p)
         else:
@@ -158,8 +168,21 @@ def generate() -> str:
         dom = cat.domains[fns[0]["domain"]]
         cls = ns.capitalize() + "NS"
         entries.append(f'    "{ns}": {cls},')
+        # 类 docstring 注入域 yaml notes（4.9.5）：成本语义/冷缓存行为/入口分工
+        # 此前只活在域 notes 与 GUIDE，typed 门面类只有一句话标题——AI/IDE 侧
+        # 搜到方法签名也拿不到选型指引。notes 挂类级（每域一次）而非逐方法：
+        # kline 58 个方法逐条复制同一段 notes 是纯噪音。
+        doc_lines = [f"{esc_doc(clean(dom['cn']))}（{dom['id']}）。"]
+        notes = [clean(n) for n in (dom.get("notes") or []) if clean(n)]
+        if notes:
+            doc_lines.append("")
+            doc_lines.append("域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：")
+            doc_lines.extend(f"- {esc_doc(n)}" for n in notes)
         out.append(f"class {cls}(_Ns):")
-        out.append(f'    """{esc_doc(clean(dom["cn"]))}（{dom["id"]}）"""')
+        out.append(f'    """{doc_lines[0]}')
+        for ln in doc_lines[1:]:
+            out.append(f"    {ln}" if ln else "")
+        out.append('    """')
         out.append("")
         for fn in fns:
             out += render_method(cat, fn)

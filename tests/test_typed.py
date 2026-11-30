@@ -120,3 +120,42 @@ def test_friendly_still_wins(cli):
     assert type(cli.kline).__name__ == "KlineApi"
     # 非友好命名空间解析到生成类
     assert type(cli.bonus).__name__ == "BonusNS"
+
+
+def test_kline_adj_family_limit_defaults_aligned():
+    """4.9.5：query_bars_adj/_props/_props_adj/query_valid_adj/_at_anchor[_adj]
+    此前回退 inventory 签名（limit 必填），与同族 query_bars 的 default 120
+    两源不一致。显式 params 后六者 limit 缺省齐平=120（与上游 script
+    DEFAULT(limit, kline.DEFAULT_LIMIT=120) 逐字一致）。"""
+    from wmshare.api._generated import KlineNS
+    family = ("query_bars_adj", "query_bars_props", "query_bars_props_adj",
+              "query_valid_adj", "query_at_anchor", "query_at_anchor_adj")
+    for short in family:
+        sig = inspect.signature(getattr(KlineNS, short))
+        p = sig.parameters["limit"]
+        assert p.default == 120, f"{short}.limit 缺省应齐平 120"
+        assert p.kind is not inspect.Parameter.KEYWORD_ONLY
+    # required 落在带缺省参数之后 → keyword-only 边界（Python 语法要求），
+    # 合同顺序保持目录原序
+    assert (inspect.signature(KlineNS.query_bars_props).parameters["props"].kind
+            is inspect.Parameter.KEYWORD_ONLY)
+    assert (inspect.signature(KlineNS.query_at_anchor_adj)
+            .parameters["anchor_date"].kind is inspect.Parameter.KEYWORD_ONLY)
+    # 同族老条目 query_bars 不受影响
+    assert inspect.signature(KlineNS.query_bars).parameters["limit"].default == 120
+
+
+def test_typed_ns_docstring_carries_domain_notes():
+    """4.9.5：typed 命名空间类 docstring 注入域 yaml notes——成本语义/冷缓存
+    行为/入口分工此前只在域 notes 与 GUIDE，类 docstring 只有一句话标题。"""
+    from wmshare.api._generated import KlineNS
+    doc = KlineNS.__doc__ or ""
+    assert "域备注" in doc
+    assert "seal" in doc          # kline notes 含 min_bars seal 档分工
+    assert "docs/GUIDE.md" in doc
+    # 现有 32 个域全部有 notes → 每个 NS 类 docstring 都带域备注节；
+    # 生成器对空 notes 的分支（保持单行）由 gen_typed_api 源码路径保证
+    from wmshare.api._generated import NAMESPACES as Namespaces
+    assert Namespaces
+    for cls in Namespaces.values():
+        assert "域备注" in (cls.__doc__ or ""), f"{cls.__name__} 缺域备注节"

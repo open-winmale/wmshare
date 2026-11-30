@@ -268,8 +268,13 @@ def test_inventory_min_args_optional(client):
     assert last_eval(client)["json"]["xs_lines"] == [
         '__r := kline.query_bars_adj("600519", 10)',
         "return kline.fmt_maps(__r)"]  # 复权序列走规范化，字段与不复权一致
-    with pytest.raises(WmshareError, match="必填参数 limit"):
-        client.call("kline.query_bars_adj", sym="600519")
+    # 4.9.5：limit 从「inventory 必填」齐平到同族 default 120——缺省时
+    # _build_call_line 注入目录 default 字面量，与服务端 DEFAULT(limit,120)
+    # 逐字一致（此前是 UsageError「缺少必填参数 limit」两源不一致）。
+    client.call("kline.query_bars_adj", sym="600519")
+    assert last_eval(client)["json"]["xs_lines"] == [
+        '__r := kline.query_bars_adj("600519", 120)',
+        "return kline.fmt_maps(__r)"]
 
 
 def test_dataframe_option(client):
@@ -822,3 +827,30 @@ def test_upgrade_header_without_latest_uses_plain_command():
     assert msgs, "仍应提示（min 已知）"
     assert "pip install -U wmshare。" in msgs[0]
     assert "wmshare>=" not in msgs[0]
+
+
+def test_call_combined_facade_name_gets_attr_hint(client):
+    """组合门面名（estimate 提示/文档里常见的 kline.bars 写法）传给 cli.call
+    时，错误要指回属性访问，而非只报「未知函数」（4.9.5）。"""
+    from wmshare.errors import CatalogError
+    with pytest.raises(CatalogError) as ei:
+        client._resolve_function("kline.bars")
+    msg = str(ei.value)
+    assert "未知函数" in msg
+    assert "组合门面" in msg
+    assert "cli.kline.bars(...)" in msg
+    assert ei.value.code == "function"
+
+
+def test_call_unknown_name_no_false_facade_hint(client):
+    """真不存在的名字不得误标成组合门面（FRIENDLY_INDEX 无命中时保持原样）。"""
+    from wmshare.errors import CatalogError
+    with pytest.raises(CatalogError) as ei:
+        client._resolve_function("no_such.fn")
+    assert "组合门面" not in str(ei.value)
+
+
+def test_call_directory_name_still_direct(client):
+    """目录函数名不受提示影响（正常解析路径零变化）。"""
+    fn = client._resolve_function("kline.query_bars")
+    assert fn["name"] == "kline.query_bars"

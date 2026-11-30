@@ -319,23 +319,58 @@ functions:
     returns: {desc: string · 可用于 INDEX_QUERY where}
     example: 'kline.index_pct_bin_expr()'
   # ---- L1：复权 / 字段 / 锚点变体（raw）----
+  # params 显式化（4.9.5）：这六个变体此前回退 inventory 签名，limit 被标成
+  # required——与同族 query_bars 的 default 120 两源不一致（typed 门面里
+  # query_bars_adj(limit 必填) vs query_bars(limit=120)）。上游 script 侧
+  # DEFAULT(limit, kline.DEFAULT_LIMIT=120) 本就容忍缺省，声明 default 与
+  # 服务端行为逐字一致，非放宽合同。
   - name: kline.query_bars_adj
     cn: 历史 K 线（复权）
     kind: raw
     layer: L1
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀）}
+      - {name: limit, type: int, required: false, default: 120, desc: 根数，默认 120（与 query_bars 同族缺省）}
+      - {name: adj, type: string, required: false, desc: 复权口径 nr/qfq/hfq（缺省 nr=不复权）}
     normalize_with: kline.fmt_maps
     units: {volume: lot}
     notes: [输出字段与 query_bars 一致（date/open/high/low/close/volume/amount/percent）；
       close 为复权价，volume×close 与 amount 不再可比，故不套 volume_amount 不变量]
-  - {name: kline.query_bars_props, cn: 历史 K 线（指定字段）, kind: raw, layer: L1}
-  - {name: kline.query_bars_props_adj, cn: 历史 K 线（字段+复权）, kind: raw, layer: L1}
+  - name: kline.query_bars_props
+    cn: 历史 K 线（指定字段）
+    kind: raw
+    layer: L1
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀）}
+      - {name: limit, type: int, required: false, default: 120, desc: 根数，默认 120（与 query_bars 同族缺省）}
+      - {name: props, type: array, required: true, desc: '字段名列表（如 ["close", "volume"]）'}
+  - name: kline.query_bars_props_adj
+    cn: 历史 K 线（字段+复权）
+    kind: raw
+    layer: L1
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀）}
+      - {name: limit, type: int, required: false, default: 120, desc: 根数，默认 120（与 query_bars 同族缺省）}
+      - {name: props, type: array, required: true, desc: '字段名列表（如 ["close", "volume"]）'}
+      - {name: adj, type: string, required: false, desc: 复权口径 nr/qfq/hfq（缺省 nr=不复权）}
   - {name: kline.query_last_adj, cn: 最新一根 K 线（复权）, kind: raw, layer: L1, units: {volume: lot, percent: percent}, ranges: {percent: [-1, 30], volume: [0, 1.0e+12]}, notes: [单行 MAP 无 normalize_with；上游 volume 为手、percent 为百分数，按 query_last 同款单位声明换算；量级界同 query_last；复权价不套 volume_amount 不变量]}
   - {name: kline.query_valid, cn: 有效 K 线序列（过滤停牌空bar）, kind: raw, layer: L1}
-  - {name: kline.query_valid_adj, cn: 有效 K 线（复权）, kind: raw, layer: L1}
+  - name: kline.query_valid_adj
+    cn: 有效 K 线（复权）
+    kind: raw
+    layer: L1
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀）}
+      - {name: limit, type: int, required: false, default: 120, desc: 根数，默认 120（与 query_bars 同族缺省）}
+      - {name: adj, type: string, required: false, desc: 复权口径 nr/qfq/hfq（缺省 nr=不复权）}
   - name: kline.query_at_anchor
     cn: 锚点日前 K 线
     kind: raw
     layer: L1
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀）}
+      - {name: limit, type: int, required: false, default: 120, desc: 根数，默认 120（与 query_bars 同族缺省）}
+      - {name: anchor_date, type: string, required: false, desc: 锚点日 YYYY-MM-DD（缺省=anchor.date() 当天，读 ≤ 锚点的最近 limit 根）}
     normalize_with: kline.fmt_maps
     units: {volume: lot}
     ranges: {percent: [-1, 30], volume: [0, 1.0e+12]}
@@ -348,6 +383,11 @@ functions:
     cn: 锚点日前 K 线（复权）
     kind: raw
     layer: L1
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀）}
+      - {name: limit, type: int, required: false, default: 120, desc: 根数，默认 120（与 query_bars 同族缺省）}
+      - {name: anchor_date, type: string, required: true, desc: 锚点日 YYYY-MM-DD（读 ≤ 锚点的最近 limit 根）}
+      - {name: adj, type: string, required: false, desc: 复权口径 nr/qfq/hfq（缺省 nr=不复权）}
     normalize_with: kline.fmt_maps
     units: {volume: lot}
     notes: [输出字段与行合同和 query_at_anchor 一致；close 为复权价，

@@ -32,7 +32,15 @@ class _Ns:
 
 
 class BlocktradeNS(_Ns):
-    """大宗交易（market.blocktrade）"""
+    """大宗交易（market.blocktrade）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 行内只有证券代码（无简称）；要名称请用 cli.stocks.list 或 cli.info.profile 关联
+    - 单日榜按成交额降序取前 N；单票历史按日期收集、SDK 门面统一升序（date 升序）
+    - 买卖方为营业部/机构名称原文；同一交易日同票可有多笔（不同价格/买卖方）
+    - B 股（900xxx.SH / 200xxx.SZ）price 为外币报价（美元/港币）、amount 仍为人民币， price×volume≠amount 属正常口径差；本接口不做汇率换算，跨市场比较需自行折算
+    - 2010 年至今全量（约 3,900 个交易日 / 60 万行）；早于 2010 年上游无数据
+    """
 
     def by_date(self, trade_date: str, limit: int = 100, _raw: bool = False) -> Any:
         """指定交易日大宗交易
@@ -61,7 +69,13 @@ class BlocktradeNS(_Ns):
         return _out(self._client.call("blocktrade.by_symbol", **kw, _raw=_raw), _raw)
 
 class BoardNS(_Ns):
-    """板块资金流（market.board）"""
+    """板块资金流（market.board）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 来源 src ∈ ths_concept（ths 概念 386 行/日）/ ths_industry（ths 行业 90 行/日）/ dc（dc 概念+行业 1,081 行/日，content_type 区分）
+    - 单日榜按 net_amount 降序取前 N，不是时间序列；ths 与 dc 板块代码/名称不互通，不做跨源映射
+    - ths 有买卖总额与领涨股涨跌幅，dc 有四档单量金额与净额占比；缺失字段 nil（不补 0）
+    """
 
     def moneyflow(self, src: str, trade_date: str, limit: int = 100, _raw: bool = False) -> Any:
         """指定交易日板块资金流
@@ -125,7 +139,13 @@ class BoardNS(_Ns):
         return _out(self._client.call("board.concept_list", **kw, _raw=_raw), _raw)
 
 class BonusNS(_Ns):
-    """分红（disc.bonus）"""
+    """分红（disc.bonus）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 可用性：仅 A 股（公司公告分红方案披露）
+    - 已知问题：最新年度/中期分红记录的 net_profit/payout_ratio 列可能回填滞后（暂为 0）， 仅影响 history 明细展示；筛选/快照走 TTM 派息指标（$BONUS_TTM_RATE_LAST）不受影响。 screen_quality 默认「精品」窗口=股息率>3% 且派息率 30%–70%，出界判 False 属设计
+    - 已知问题：直调 bonus.query_count_window 恒返回 0（上游 count 聚合存在缺陷）； 需要窗口计数用 dividend.window_stats / dividend.history 自行统计（SDK 已按除权日 自行计数绕开该缺陷）
+    """
 
     def query_list(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
         """分红历史明细
@@ -362,7 +382,15 @@ class BonusNS(_Ns):
         return _out(self._client.call("bonus.index_fields_analysis", _raw=_raw), _raw)
 
 class BuybackNS(_Ns):
-    """股东与股本（corp.equity）"""
+    """股东与股本（corp.equity）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 可用性：仅 A 股（沪深交易所披露口径；公司档案部分经 cli.info 含 hk/us）
+    - 公司档案（名称/行业/上市日期/简介）经 cli.info.profile() 与 fund.indicators 的 profile 指标组（$NAME/$INDUSTRY_CUR/$ORG_ORGTYPE/$ORG_LISTINGDATE）获取
+    - 比例字段换算以各函数 units 声明为准（同接口内可能混排：institution_summary 的 all_shares_ratio 为百分数、total_shares_ratio 已是小数）；ranges 为 2026-10-28 live 审计实测界；其余未声明字段保持披露原值
+    - 2026-10-28 审计已核验为元/股/小数并补 ranges：reorg.deal_amount（元）、 violation.punish_amt（元）、executives.salary（元/年）、capital_change.total_shares （股）、holdernum 比例族（小数）、pledge_market.pledge_ratio_total（小数， 上游 inventory cn「百分数」为遗留标注）；guarantee_amt、exec_change 族仍待样本
+    - query_exec_change_at / query_capital_change_at 按报告期取数（annual 如 2024、 sampling 如 Q4）
+    """
 
     def snapshot(self, sym: str, _raw: bool = False) -> Any:
         """回购六口径快照
@@ -374,7 +402,13 @@ class BuybackNS(_Ns):
         return _out(self._client.call("buyback.snapshot", sym=sym, _raw=_raw), _raw)
 
 class CalendarNS(_Ns):
-    """交易日历（market.calendar）"""
+    """交易日历（market.calendar）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 可用性：仅 A 股日历（无港美交易日历）
+    - days 返回 date 升序（旧→新，2.0 标准）；跨年区间自动合并年档， 年档缺失（如次年历未灌）按空处理——返回行数即覆盖度
+    - next 交易日不足 N 个时如实返回（LEN 判断），绝不静默循环补齐
+    """
 
     def days(self, begin: str, end: str, limit: int | None = None, _raw: bool = False) -> Any:
         """交易日历区间"""
@@ -395,7 +429,22 @@ class CalendarNS(_Ns):
         return _out(self._client.call("calendar.next", **kw, _raw=_raw), _raw)
 
 class CbondNS(_Ns):
-    """可转债（market.cbond）"""
+    """可转债（market.cbond）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 可用性：仅 A 股（沪深可转债）
+    - quote_list/latest_quotes/board 为全市场快照（按日更新）；of_stock 按正股取关联债
+    - 在市判据用 outstanding 字段（余额>0 且未到期）。仅判 remainSize>0 会把已到期债当在标
+    - callHits 统计正股无复权收盘 ≥ 强赎触发价的近 30 个交易日天数，仅股价已跨线时返回；勿以单日价判定已满足
+    - resetFloor / resetMeeting 等 reset* 字段取自 resetEvent（仍在进行中的下修提议），不是 event
+    - event 是最新一条公告，不分类型——回售/转股结果会挤掉下修提议，取下修信息须用 resetEvent
+    - kline_window 返回 store 列式窗口（open/close/high/low/volume/amount），samplingName 为降序需自行反转
+    - min1_live 为缓存命中制，miss 返回 nil
+    - event_list 深度是 90 个 YEAR_DAY 文档（约 111 自然日），更老的条款公告不在返回内
+    - board 不含 volume/amount——成交额与换手率须经 kline_window 批量取（call_batch，每批 ≤120 只）
+    - board 不含债券信用评级、基金持仓、正股流通市值；需评级时用 notice 域公告原文抽取，勿以其他指标冒充
+    - kline_window 可批量：标的参数名为 code，call_batch 一次 eval 拼 MAP 即覆盖全表（省请求次数，不省 EC）
+    """
 
     def board(self, _raw: bool = False) -> Any:
         """转债全市场面板（快照+最新事件+盘中价+callHits+下修地板价）
@@ -546,7 +595,15 @@ class CbondNS(_Ns):
         return _out(self._client.call("cbond.project_of", code=code, _raw=_raw), _raw)
 
 class EquityNS(_Ns):
-    """股东与股本（corp.equity）"""
+    """股东与股本（corp.equity）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 可用性：仅 A 股（沪深交易所披露口径；公司档案部分经 cli.info 含 hk/us）
+    - 公司档案（名称/行业/上市日期/简介）经 cli.info.profile() 与 fund.indicators 的 profile 指标组（$NAME/$INDUSTRY_CUR/$ORG_ORGTYPE/$ORG_LISTINGDATE）获取
+    - 比例字段换算以各函数 units 声明为准（同接口内可能混排：institution_summary 的 all_shares_ratio 为百分数、total_shares_ratio 已是小数）；ranges 为 2026-10-28 live 审计实测界；其余未声明字段保持披露原值
+    - 2026-10-28 审计已核验为元/股/小数并补 ranges：reorg.deal_amount（元）、 violation.punish_amt（元）、executives.salary（元/年）、capital_change.total_shares （股）、holdernum 比例族（小数）、pledge_market.pledge_ratio_total（小数， 上游 inventory cn「百分数」为遗留标注）；guarantee_amt、exec_change 族仍待样本
+    - query_exec_change_at / query_capital_change_at 按报告期取数（annual 如 2024、 sampling 如 Q4）
+    """
 
     def query_holder10(self, sym: str, _raw: bool = False) -> Any:
         """最新一期十大流通股东"""
@@ -713,7 +770,13 @@ class EquityNS(_Ns):
         return _out(self._client.call("equity.query_capital_change_at", sym=sym, annual=annual, sampling=sampling, _raw=_raw), _raw)
 
 class EstimatesNS(_Ns):
-    """盈利预测与研报（fund.estimates）"""
+    """盈利预测与研报（fund.estimates）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 可用性：仅 A 股（券商研报卖方口径）
+    - year_mark A=实际值 E=预测值；YEAR1..YEAR4 为预测年份序列
+    - 研报行含标题/机构/作者/行业/报告链接；研报正文不在接口范围
+    """
 
     def query_forecast(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
         """机构盈利预测"""
@@ -744,7 +807,12 @@ class EstimatesNS(_Ns):
         return _out(self._client.call("estimates.query_reports", **kw, _raw=_raw), _raw)
 
 class FilingsNS(_Ns):
-    """定期报告清单（disc.filings）"""
+    """定期报告清单（disc.filings）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 可用性：仅 A 股（交易所定期报告披露）
+    - type_key 取值：all | annual(年报) | semi(半年报) | quarter(季报)
+    """
 
     def query(self, sym: str, type_key: str = 'all', limit: int | None = None, _raw: bool = False) -> Any:
         """定期报告列表
@@ -775,7 +843,14 @@ class FilingsNS(_Ns):
         return _out(self._client.call("filings.type_zh", type_key=type_key, _raw=_raw), _raw)
 
 class ForecastNS(_Ns):
-    """业绩披露事件（disc.events）"""
+    """业绩披露事件（disc.events）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 可用性：仅 A 股（交易所业绩预告/快报披露）
+    - 预告为区间（下限/上限）；快报为披露的近似单值——两者在报告期正式报表发布前使用
+    - 脚本原生 np_amp_* / rev_amp_* / np_yoy / rev_yoy / roe 为百分数；SDK 已换算为 小数并守护范围；_units="native"/_raw=True 取脚本原值
+    - 预告/快报幅度与同比的下界由 -1 放宽到 -100：净利由盈转亏时降幅可远超 负一百个百分点，实测有 -443.09%（换算后 -4.4309）的合法行，原下界会让 默认调用抛 DataError。量级错配仍由 units.percent 与单位矩阵审计守护
+    """
 
     def yjyg_rows(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
         """业绩预告历史
@@ -839,7 +914,16 @@ class ForecastNS(_Ns):
         return _out(self._client.call("forecast.snapshot", sym=sym, _raw=_raw), _raw)
 
 class FredNS(_Ns):
-    """美宏观（market.us_macro）"""
+    """美宏观（market.us_macro）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 序列在 `eco.macro / fred.LIST.{id}`，按原生频率切片落库（list[] 是该切片观测）； 精选范围 = `xs/data/fred/topics.json` 的 11 主题 × 88 条，**不是**上游全量目录 （约 85 万行），检索只在这 88 条内做——精选即产品口径，也避免万级扫描成本。
+    - **单位随序列而变**，本域不声明统一量纲：GDP 是十亿美元（Billions of Dollars）、 UNRATE 是百分数（Percent）、PAYEMS 是千人（Thousands of Persons）。跨序列 比较前必须先读 `fred.series_meta(id).units`，否则量级必错。
+    - **空值不是 0**：上游缺失记为 "."，落库为 nil，本域读面直接跳过该点（不补 0、 不插值）。需要原始文本时用 web 侧 `fred.series`（本域标 internal 未暴露）。
+    - **需授权序列永不抓取**：`status=pre_approval_required` 的序列在上游即被粘住 （版权限制），`series_meta` 如实返回该状态且 `has_data=false`，不会自动补数。
+    - 引用要求：数据来自圣路易斯联储 FRED，对外引用需保留 `citation` 字段原文。
+    - 点序列 `date` 升序（旧→新，全库合同）；窗口用 `begin/end` 下推，服务端按 `startTs/endTs` 过滤，不全量取回再筛。
+    """
 
     def topics(self, _raw: bool = False) -> Any:
         """精选主题树
@@ -890,7 +974,15 @@ class FredNS(_Ns):
         return _out(self._client.call("fred.points_asc", **kw, _raw=_raw), _raw)
 
 class FuturesNS(_Ns):
-    """期货（market.futures）"""
+    """期货（market.futures）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 主力连续码形如 "RB.SHF"（品种.交易所）；82 品种（74 商品 + 8 金融）见 cli.futures.snapshot 的品种寻址；外盘键形如 "global.CL"（仅日线有数据）
+    - 门面统一走 `futures.query_bars`（store 直读：日频只含交易日、最新一根随上游 日更、同数据版本复跑近零成本）；FUT 前缀标量 eval 会继承 A 股锚点的报告期 上下文（锚到锚点股最新财报期末），只适合显式 cursor 点读
+    - 映射行不可变（换月历史固定），fmt_maps 结果按行指纹缓存（36a5de20 范式）
+    - 周/月线是上游周期 bar（上游周/月线原样直存，成交量为周期合计），SDK 不做 二次聚合；外盘周/月线上游未提供（返回空）
+    - 成本：query_bars 按行计费（≈190+126 EC/行 冷、同日复跑版本键缓存 ≈135 EC）； mapping 全历史冷 ≈21 万 EC，建议传 begin/end 收窄窗口
+    """
 
     def mapping(self, sym: str, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
         """主力换月映射
@@ -976,7 +1068,14 @@ class FuturesNS(_Ns):
         return _out(self._client.call("futures.settle", **kw, _raw=_raw), _raw)
 
 class FxNS(_Ns):
-    """外汇汇率（market.fx）"""
+    """外汇汇率（market.fx）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 口径：middle/buy 均为「每 1 单位外币折人民币」（已由上游 /100 归一；原始央行 中间价是每 100 外币口径，美元≈673.5、日元≈4.2，直接使用会差 100 倍）
+    - 中间价（央行授权外汇交易中心发布）与中行牌价（汇买价/钞买价）是两个口径： middle=中间价，buy=中行汇买价，cash_buy=中行钞买价，勿混用
+    - 在库币种由 fx.list 枚举（2026-11-23 实测 16 个：美元/欧元/日元/港币/英镑/澳元/ 加元/新加坡元/瑞士法郎/林吉特/泰铢/韩元/新西兰元/瑞典克朗/挪威克朗/丹麦克朗； 新台币与人民币不在库）；探测不到的币种不出现、不造 0
+    - 中间价按交易日发布且缺失时前向填充（上游 common_fill_forward）；牌价仅在发布日写入 ——因此 buy 可能有缺口而 middle 连续
+    """
 
     def rate(self, ccy: str, _raw: bool = False) -> Any:
         """最新汇率
@@ -1027,7 +1126,16 @@ class FxNS(_Ns):
         return _out(self._client.call("fx.query_bars", **kw, _raw=_raw), _raw)
 
 class GoldNS(_Ns):
-    """金交所现货（market.gold）"""
+    """金交所现货（market.gold）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - **计价口径**：价=元/克（黄金与白银同为元/克）、量=千克、额=元。实测 `volume × 1000 × close ≈ amount`（Au99.99 2026-11-24：10590.78 千克 × 777.72 元/克 = 8.24e9 ≈ amount 8.28e9），与国内期货（元/吨、手、万元） 完全不同，故独立成域而不并入 futures
+    - percent 为 SDK 派生：上游 `pre_settle`/`pre_close` 恒为 0、`percent` 为 nil， 仅有 `change1`（相对前收的绝对涨跌额）——`percent = change1 / (close - change1)` （实测 777.72 - (-3.68) = 781.40 = 前一交易日收盘）。无法派生时为 nil，不发明 0
+    - settle / 持仓量 / 持仓变化 对现货无意义，上游恒 0，本域不出这些字段
+    - **键大小写敏感**：V2 键不做大小写归一，实存 `cn.Au99.99.SGE` / `cn.Au(T+D).SGE`。`cli.futures.bars("Au99.99.SGE")` 取不到（futures 归一器 会 UPPER 品种段），必须用本域 `cli.gold.bars("Au99.99")`
+    - 品种清单由 `gold.symbols` 实探得出（候选清单见 script `sys/gold/init.xs`）， 不在库的品种不出现、不造 0；标注 .FWD 的远期/租赁报价合约不入库（无 OHLC）
+    - 日期口径：trade_date 的 bar 含「当日 9:00-15:30 日盘 + 前一夜盘 20:00-02:30」 双向计量（交易所口径），与股票日线不可直接对比
+    """
 
     def symbols(self, _raw: bool = False) -> Any:
         """在库现货品种清单
@@ -1069,7 +1177,17 @@ class GoldNS(_Ns):
         return _out(self._client.call("gold.query_bars", **kw, _raw=_raw), _raw)
 
 class HoldertradeNS(_Ns):
-    """股东增减持（market.holdertrade）"""
+    """股东增减持（market.holdertrade）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 上游不返回交易发生日（trade_date）列（2026-11-28 实测）——行只有公告日 ann_date； 增持/减持方向见 direction 字段（in_de=IN/DE 归一）
+    - holder_type 中文对照（G=高管、C=大股东（≥5%，含机构）、P=机构投资者）以源披露为准， 未知代码原样透出
+    - avg_price/after_share/after_ratio 部分行上游为 NaN/nil（源数据边界）→ 读面**不落该键** （不补 0，避免假 0 污染口径；NaN 落 JSON 会打穿网关成 HTTP 200 空包，2026-11-28 实证）
+    - change_ratio/after_ratio 上游偶发 >100%（源缺陷；2026-11-28 全史实测 after_ratio 1,383/482,345 行、change_ratio 143 行）→ 读面按缺失处理（不落该键），量级守护 [0,1] 保持不放宽
+    - 单日榜按变动股数降序取前 N；单票历史按公告日收集、SDK 门面统一升序（date 升序）
+    - 行内只有证券代码（无简称）；要名称请用 cli.stocks.list 或 cli.info.profile 关联
+    - 历史自 2010 年起（采集 initial_date=20100101），全史已回补（4,954 公告日 / 479,961 行，上游重复行已去重）； 成本档位见 estimate_cost（by_date/by_symbol 均 live 实测校准）
+    """
 
     def by_date(self, ann_date: str, limit: int = 100, _raw: bool = False) -> Any:
         """指定公告日股东增减持
@@ -1098,7 +1216,14 @@ class HoldertradeNS(_Ns):
         return _out(self._client.call("holdertrade.by_symbol", **kw, _raw=_raw), _raw)
 
 class IncomeNS(_Ns):
-    """收息（disc.income）"""
+    """收息（disc.income）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 可用性：仅 A 股。收息榜依赖 cron 物化 memo（每交易日 16:50 EOD / 19:40 晚间补跑）， 未就绪时 income.rating_rows 显式返回 COLD_CACHE——如实告知稍后重试，绝不现场重算全市场评分
+    - 硬修正 flags 必须透传不静默：payout_danger（支付率>100% 档位封顶观察）/ decaying_high_yield（衰退式高息降一档）/ verify_data（TTM>12% 复核）/ floor_blind（静态下限双缺数据盲区）
+    - diagnose 的 bond_yield_10y 依赖 $BOND_YIELD_GOV_10Y 指标码（服务端可用， 指标目录暂未收录——同 $BUYBACK_AMT* 先例，缺失时该字段为 nil）
+    - 收益拆解股息贡献为差值口径（hfq 后复权 − nr 不复权），含分红再投效应， 非精确现金分红率；AT 锚点指标序列首查有冷物化惩罚（单票可达 20 万 EC 量级）， 复查热态 ≈1 万 EC/票
+    """
 
     def rating_rows(self, top_n: int | None = None, grade: str | None = None, industry: str | None = None, min_yield: float | None = None, gates: bool | None = None, _raw: bool = False) -> Any:
         """全市场收息排行（四维评分+档位+股息分排序）
@@ -1267,7 +1392,20 @@ class IncomeNS(_Ns):
         return _out(self._client.call("income.floor_explain", v=v, _raw=_raw), _raw)
 
 class IndicesNS(_Ns):
-    """指数（market.index）"""
+    """指数（market.index）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 可用性：指数键与申万行业为 cn 口径
+    - v1.1.0 函数前缀 index.* → indices.*：上游内建 index 常量 MAP 占名（selector policy violation），cli.index 门面不变
+    - 成员行 roe_ttm/pe_ttm 等为指标层原值（比率小数、倍数口径），SDK 不再换算
+    - valuation.series 为季采样点（d/pe/pb），前端/调用方可自行算分位；trend.base/med 为周频/月频点，均为降序（新→旧）
+    - trend 自带历史分位：rank0/(n-1) 并列取中点，pct.pe/pb/pe_med 各含 p/p3/p5/p10；win_trunc=true 表示缓存序列盖不住所选窗口，相关分位为 null（不拿短窗口冒充长窗口）
+    - trend 的 pct.<col>.p 恒为 5 年分位（平台 pct_bundle 固定，与入参 window 无关）；SDK 按 window 取 p3/p5/p10 并回显 pe_pct_window，故 trend("3y")["pe_pct"] == pct.pe.p3
+    - trend 覆盖宽基 11 + 申万一级 31（industry.SXX）+ 红利 14 键；L2/L3 行业未预热（ok=false），中信行业无该数据。指数/行业 PE 历史只能走 trend（$PCT_PE_TTM_* 按个股 $SYMBOL 绑定，不随 key 切换）
+    - trend 口径：整体法 PE=Σ成分股市值/Σ成分股归母净利润TTM（$ID_PE_TTM_TOTAL），PB=ΣMV/ΣSE_NOGW；分母≤0 时 PE 为 nil（行业整体亏损则无 PE，SDK 标 pe_missing）。周频约 730 点（cursor.ds(3650)≈14.5 年，为覆盖 10y 分位窗口），月频约 174 点出正 PE 中位数。单键全量重算实测约 3.2M fuel/39s，故 cron 预热（交易日 16:20-16:29 增量首批、16:25-18:55 每半小时补跑班、19:00 最终兜底、周六全量）而非请求时现算；当日点在官方日 K 落库（SLA 16:10）后由 asof 门控推进
+    - 股息率只有当前值、没有历史序列（DV 无 series），因此不出股息率分位
+    - indices.weights 传入未注册的指数键时上游返回 HTTP 500（不是空结果）；SDK 以 ServerError 透出，不自动重试、不降级为空数组。先用 indices.keys / indices.universe_keys 校验键
+    """
 
     def keys(self, _raw: bool = False) -> Any:
         """指数键列表"""
@@ -1331,7 +1469,14 @@ class IndicesNS(_Ns):
         return _out(self._client.call("indices.universe_keys", **kw, _raw=_raw), _raw)
 
 class IntlNS(_Ns):
-    """港美股披露（market.intl）"""
+    """港美股披露（market.intl）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 客户端 market 参数须与标的注册市场一致：cn 客户端调港美股代码会 400 market mismatch（v1.1.0 起如实标注）
+    - A股标的调用多返回空（对应数据集为港美股口径）
+    - 港股盈利预测行保留披露原文中文键（财政年度/纯利/每股盈利等）；数值为披露原文口径 不做换算：纯利=百万（港元）、每股盈利/每股股息=仙（cents，如 eps 2550 = 25.50 港元）、 fiscal_year=年份（2026-10-28 港股龙头样本实测）
+    - issue_info 为美股发行快照（发行价/数量/日期），字段以披露源为准
+    """
 
     def query_ccass(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
         """港股CCASS持仓"""
@@ -1373,7 +1518,21 @@ class IntlNS(_Ns):
         return _out(self._client.call("intl.issue_info", sym=sym, _raw=_raw), _raw)
 
 class KlineNS(_Ns):
-    """行情K线（market.kline）"""
+    """行情K线（market.kline）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 复权 adj 取值 nr(不复权,默认)/qfq(前复权)/hfq(后复权)
+    - 周期 period 取值 D(日,默认)/W(周)/M(月)——周/月为服务端预派生（日期=周期末交易日）； 指数键只有日频，period 非 D 返回空数组。美股 after 为历史快照、不随日更更新 （2026-11-26 实测：快照覆盖期内 hfq 因子真实——AAPL 累计 ≈232.6，尾端 2026-03-13； 快照窗口外美股 hfq 缺行）。港股 hfq 因子真实（实测 00700 累计 5.9453，ipo 起算）
+    - 指数键（index.hs300 / 399xxx 等）自动分流指数点位；指数无复权，*_adj 忽略 adj
+    - 盘中三分工：query_last_live=最新一根快照；query_bars_live=最近 n 根日 K（外部行情源）； query_min1_live=当日 1 分钟分时（有损合成采样，非逐笔 Level2）
+    - 分时历史分工（2026-11-30）：query_min1_live=盘中当日 memo（休市读上一交易日）； query_min_bars=历史 seal 档（raw__min1，每交易日 15:40 盘后落库，2026-11-28 起累积， 滚动保留 1 年）。两面包字段同形（trading_day/bars{t,hm,close,volume,amount,n,...}）
+    - 分时（含 query_min_bars 与 query_min1_live）语义=分钟收盘+量额，**无 OHLC**； volume/amount 为当日**累计**，分钟增量=相邻行差分（SDK 客户端一行 diff 可得，零 EC）
+    - ETF（沪 51/52/56/58、深 159，共 1600+ 只）日线有数据；分时/live 查询无分钟源会被拦截
+    - query_bars_live 读预热变量而非实时请求：冷缓存返回空数组（尚未预热）， 语义不是「该标的无数据」；按防坑清单不得把空数组当 0 或静默降级， 需显式标注缓存状态，或改用 query_bars 取已入库日 K
+    - 指数键（index.hs300 / 399xxx）在 query_last_live / query_last_live_many / query_min1_live 三个个股盘中入口下无数据；上游另有 query_index_last_live / query_index_last_live_many / query_index_min1_live / query_index_min1_live_meta。 SDK 不自动改写路由，调用方须显式选指数入口；返回空 MAP 或 nil 属入口不匹配， 不得解读为「指数无行情」
+    - 返回根数：财报季 query_bars 不因披露进度截断；日频回测口径仍按已披露数据截断
+    - 脚本原生 volume 为手（仅 cn/ETF）；港美上游即股——SDK 的手×100 换算只在 market="cn" 生效，港美原值直出；换算后守护 volume×close≈amount 不变量 （query_bars_adj 为复权价，不套该不变量）；_units="native"/_raw=True 可取原值
+    """
 
     def query_bars(self, sym: str, limit: int = 120, _raw: bool = False) -> Any:
         """历史 K 线
@@ -1559,23 +1718,43 @@ class KlineNS(_Ns):
         """
         return _out(self._client.call("kline.index_pct_bin_expr", _raw=_raw), _raw)
 
-    def query_bars_adj(self, sym: str, limit: int, adj: str | None = None, _raw: bool = False) -> Any:
-        """历史 K 线（复权）"""
-        kw: dict[str, Any] = {"sym": sym, "limit": limit}
+    def query_bars_adj(self, sym: str, limit: int = 120, adj: str | None = None, _raw: bool = False) -> Any:
+        """历史 K 线（复权）
+
+:param sym: 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀）
+:param limit: 根数，默认 120（与 query_bars 同族缺省）
+:param adj: 复权口径 nr/qfq/hfq（缺省 nr=不复权）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
         if adj is not None:
             kw["adj"] = adj
         return _out(self._client.call("kline.query_bars_adj", **kw, _raw=_raw), _raw)
 
-    def query_bars_props(self, sym: str, limit: int, props: list | None = None, _raw: bool = False) -> Any:
-        """历史 K 线（指定字段）"""
-        kw: dict[str, Any] = {"sym": sym, "limit": limit}
-        if props is not None:
-            kw["props"] = props
+    def query_bars_props(self, sym: str, limit: int = 120, *, props: list, _raw: bool = False) -> Any:
+        """历史 K 线（指定字段）
+
+:param sym: 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀）
+:param limit: 根数，默认 120（与 query_bars 同族缺省）
+:param props: 字段名列表（如 ["close", "volume"]）
+        """
+        kw: dict[str, Any] = {"sym": sym, "props": props}
+        if limit is not None:
+            kw["limit"] = limit
         return _out(self._client.call("kline.query_bars_props", **kw, _raw=_raw), _raw)
 
-    def query_bars_props_adj(self, sym: str, limit: int, props: list, adj: str | None = None, _raw: bool = False) -> Any:
-        """历史 K 线（字段+复权）"""
-        kw: dict[str, Any] = {"sym": sym, "limit": limit, "props": props}
+    def query_bars_props_adj(self, sym: str, limit: int = 120, *, props: list, adj: str | None = None, _raw: bool = False) -> Any:
+        """历史 K 线（字段+复权）
+
+:param sym: 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀）
+:param limit: 根数，默认 120（与 query_bars 同族缺省）
+:param props: 字段名列表（如 ["close", "volume"]）
+:param adj: 复权口径 nr/qfq/hfq（缺省 nr=不复权）
+        """
+        kw: dict[str, Any] = {"sym": sym, "props": props}
+        if limit is not None:
+            kw["limit"] = limit
         if adj is not None:
             kw["adj"] = adj
         return _out(self._client.call("kline.query_bars_props_adj", **kw, _raw=_raw), _raw)
@@ -1594,23 +1773,45 @@ class KlineNS(_Ns):
             kw["limit"] = limit
         return _out(self._client.call("kline.query_valid", **kw, _raw=_raw), _raw)
 
-    def query_valid_adj(self, sym: str, limit: int, adj: str | None = None, _raw: bool = False) -> Any:
-        """有效 K 线（复权）"""
-        kw: dict[str, Any] = {"sym": sym, "limit": limit}
+    def query_valid_adj(self, sym: str, limit: int = 120, adj: str | None = None, _raw: bool = False) -> Any:
+        """有效 K 线（复权）
+
+:param sym: 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀）
+:param limit: 根数，默认 120（与 query_bars 同族缺省）
+:param adj: 复权口径 nr/qfq/hfq（缺省 nr=不复权）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
         if adj is not None:
             kw["adj"] = adj
         return _out(self._client.call("kline.query_valid_adj", **kw, _raw=_raw), _raw)
 
-    def query_at_anchor(self, sym: str, limit: int, anchor_date: str | None = None, _raw: bool = False) -> Any:
-        """锚点日前 K 线"""
-        kw: dict[str, Any] = {"sym": sym, "limit": limit}
+    def query_at_anchor(self, sym: str, limit: int = 120, anchor_date: str | None = None, _raw: bool = False) -> Any:
+        """锚点日前 K 线
+
+:param sym: 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀）
+:param limit: 根数，默认 120（与 query_bars 同族缺省）
+:param anchor_date: 锚点日 YYYY-MM-DD（缺省=anchor.date() 当天，读 ≤ 锚点的最近 limit 根）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
         if anchor_date is not None:
             kw["anchor_date"] = anchor_date
         return _out(self._client.call("kline.query_at_anchor", **kw, _raw=_raw), _raw)
 
-    def query_at_anchor_adj(self, sym: str, limit: int, anchor_date: str, adj: str | None = None, _raw: bool = False) -> Any:
-        """锚点日前 K 线（复权）"""
-        kw: dict[str, Any] = {"sym": sym, "limit": limit, "anchor_date": anchor_date}
+    def query_at_anchor_adj(self, sym: str, limit: int = 120, *, anchor_date: str, adj: str | None = None, _raw: bool = False) -> Any:
+        """锚点日前 K 线（复权）
+
+:param sym: 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀）
+:param limit: 根数，默认 120（与 query_bars 同族缺省）
+:param anchor_date: 锚点日 YYYY-MM-DD（读 ≤ 锚点的最近 limit 根）
+:param adj: 复权口径 nr/qfq/hfq（缺省 nr=不复权）
+        """
+        kw: dict[str, Any] = {"sym": sym, "anchor_date": anchor_date}
+        if limit is not None:
+            kw["limit"] = limit
         if adj is not None:
             kw["adj"] = adj
         return _out(self._client.call("kline.query_at_anchor_adj", **kw, _raw=_raw), _raw)
@@ -1730,7 +1931,18 @@ class KlineNS(_Ns):
         return _out(self._client.call("kline.index_fields_breadth", _raw=_raw), _raw)
 
 class MacroNS(_Ns):
-    """宏观（market.macro）"""
+    """宏观（market.macro）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 可用性：中国内地宏观口径
+    - 宏观数值为上游原生口径不做换算：$CPI 等价格指数=点（上年同期=100，实测 100.9）， $GDP/$M2 等流量存量=元（asof 实测 $GDP 107107120000000 ≈ 107.1 万亿元）；使用时 按指标含义解读，勿套用全库小数比率口径
+    - bond_curve 返回小数口径收益率（10年 0.0168 = 1.68%，2026-11 实测）；曲线名/期限 须与服务端披露名一致
+    - query.series 与 spots 按期降序（最新在前），期点格式如 "2026:M09"/"2026:Q3"； 指标码大小写与 $ 前缀可省（"cpi" 等价 "$CPI"）
+    - 行业情报按披露名单精确匹配取值（厂商「比亚迪汽车」、品牌「小米」），当期无行/ 名单不含该名返回 nil（实测 nev_weekly/avc/chinaiol 部分名单在库为空即返回 nil）； share/rank 为披露原值（小米 share=11、rank=4）
+    - 指标码层等价物：cli.indicator.get(sym, "$CPI") 与宏观 as-of 同源（指标码层走 单位换算管线，本域返回上游原值）
+    - 官方储备（reserve.*）：forex/gold 有数据、sdr/total 上游无生产者（reserve.list 以 available=false 如实标注）；返回美元数值（实测 forex=3.405e12=3.4 万亿美元、 gold=3.064e11=3064 亿美元），不是亿元也不是亿美元——上游 Base=亿美元×1e8， 展示层 /1e8 还原成亿美元；黄金为美元市值口径（非吨数/盎司）
+    - 储备数据来自已停摆的采集链，末值可能滞后（实测 forex/gold 最新期 2026-10）； reserve.asof/query 返回真实期次，调用方自行判断新鲜度，勿假定当月
+    """
 
     def query(self, code: str, n: int = 4, _raw: bool = False) -> Any:
         """宏观时序
@@ -1850,7 +2062,15 @@ class MacroNS(_Ns):
         return _out(self._client.call("macro.phone_share", **kw, _raw=_raw), _raw)
 
 class MarginNS(_Ns):
-    """融资融券（market.margin）"""
+    """融资融券（market.margin）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 可用性：仅 A 股（沪深交易所两融披露口径，无港美形态）
+    - 1.1.0 起含市场级面：market_summary（沪深两融汇总日表，BSE 无公开口径缺席） 与 universe（当前可两融标的 ≈4,010 行；源为沪深保证金比例表，不含调入调出 日期故 in_date/out_date 为空）——采集腿 airflow tasks/cn_margin_summary.py 与 tasks/cn_margin_universe.py；此前「上游无独立数据集」声明就此移除
+    - latest(sym) 返回最新一日单行
+    - 市场级 EC（2026-11-17 live 实测）：逐行物化 ≈100~115 EC/行—— market_summary 默认 60 行 ≈6 千 EC；universe 不传 limit = 全量 ≈4,010 行 ≈45 万 EC，按需传 limit 线性降低（cli.cost_estimate 可先估）
+    - market_summary 源无 融资偿还额/融券偿还量 两列（交易所未披露），对应字段 返回 null，不造假填充
+    """
 
     def query(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
         """个股融资融券"""
@@ -1878,7 +2098,15 @@ class MarginNS(_Ns):
         return _out(self._client.call("margin.universe", **kw, _raw=_raw), _raw)
 
 class MoneyflowNS(_Ns):
-    """资金流向（market.moneyflow）"""
+    """资金流向（market.moneyflow）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 可用性：仅 A 股（EOD 日频，不含停牌）——bars/last/live 的 symbol 为 6 位 A 股裸码
+    - 日频为 EOD 落库；query_last_live 为外部公开源当日读数（HTTP，短 TTL；非盘中行情）
+    - 非 Level2：为单子分级聚合口径，非逐笔委托
+    - query_last 上游返回单条 MAP 而非数组，XS normalizer 只吃数组；命中 NotSupportedType:record 属上游返回形态问题，SDK 以 ServerError 透出且 不重试、不静默转空，需要数组口径请用 query_bars(limit=1) / query_valid(limit=1)
+    - 单次行数上限 500（2026-11-24 起 store_limit 无条件拒绝超限请求；背景 11-16 limit=10000 全历史单笔 5.15M EC）——更长历史走 cli.moneyflow.bars(begin=, end=) 锚点分页（计费 ≈ 区间实际行数），不做服务端跨段拼接
+    """
 
     def query_bars(self, sym: str, limit: int = 20, _raw: bool = False) -> Any:
         """资金流向历史
@@ -1951,7 +2179,11 @@ class MoneyflowNS(_Ns):
         return _out(self._client.call("moneyflow.board", _raw=_raw), _raw)
 
 class NoticeNS(_Ns):
-    """公告（disc.notice）"""
+    """公告（disc.notice）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - type_regex 按公告标题/类型正则过滤；market 缺省 cn，港股自动路由
+    """
 
     def query_by_symbol(self, sym: str, window: str | None = None, type_regex: str | None = None, limit: int | None = None, _raw: bool = False) -> Any:
         """单票公告列表
@@ -2214,7 +2446,17 @@ class NoticeNS(_Ns):
         return _out(self._client.call("notice.read_text", **kw, _raw=_raw), _raw)
 
 class OptionNS(_Ns):
-    """期权（deriv.option）"""
+    """期权（deriv.option）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 起步范围=金融期权（ETF 期权+股指期权，三所）；商品期权登记不做（上游无参调用 会混入商品且单次 12,000 行帽截断——2026-11-29 探针，采集侧已分所三任务规避）
+    - 主档为「曾存在」全集（含已摘牌合约，delist_date 预填到期日非摘牌标记）； 日快照增量 upsert 不删
+    - 日行情 exchange 多值参数上游不支持 → 分所采集三任务；读面按合约码后缀路由 （.SH→SSE/.SZ→SZSE/.CFX→CFFEX）；标的所属所不能按代码后缀推断（CFFEX 指数 期权的标的是 .SH/.SZ 结尾），读面按 basic_u 前缀命中
+    - 上游无合约调整事件字段（除权除息导致的合约调整）→ 读面不做调整推断，以交易所 公告为准；IV/希腊字母为派生层登记不做
+    - T 型截面（chain）行情侧读 raw 一日档 memo 永久物化（历史日期键不可变）；主档 侧走按标的分档 V2 小文档——按合约分档文档 1.3 万行，raw 直读按行计费不可接受
+    - 历史起点：SSE 2015-02-09、SZSE/CFFEX 2019-12-23（2026-11-29 实测）
+    - 量=张（1 手=1 张）；amount 上游万元，清洗层 ×1e4（bars/chain 读面均为元）； 单位台账 units.yaml facades 显式豁免不换算
+    """
 
     def contracts(self, underlying: str, date: str | None = None, _raw: bool = False) -> Any:
         """标的期权合约主档
@@ -2259,7 +2501,12 @@ class OptionNS(_Ns):
         return _out(self._client.call("option.chain", **kw, _raw=_raw), _raw)
 
 class Pdf_docNS(_Ns):
-    """公告 PDF 全文（disc.pdf_doc）"""
+    """公告 PDF 全文（disc.pdf_doc）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 短文走 pdftotext 正文（read_text）；财报类走 report.md markdown 与经营评述 （read_markdown）；未就绪时 read_text 不入队（纯读）
+    - submit/ensure 为写面（触发抓取任务，需 ops:pipeline 能力），默认 internal 不进公开门面； 无能力时 submit 返回 submit_unavailable 软失败
+    """
 
     def search(self, opts: dict | None = None, _raw: bool = False) -> Any:
         """PDF 文档检索
@@ -2335,7 +2582,18 @@ class Pdf_docNS(_Ns):
         return _out(self._client.call("pdf_doc.find_by_key", file_key=file_key, _raw=_raw), _raw)
 
 class ReserveNS(_Ns):
-    """宏观（market.macro）"""
+    """宏观（market.macro）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 可用性：中国内地宏观口径
+    - 宏观数值为上游原生口径不做换算：$CPI 等价格指数=点（上年同期=100，实测 100.9）， $GDP/$M2 等流量存量=元（asof 实测 $GDP 107107120000000 ≈ 107.1 万亿元）；使用时 按指标含义解读，勿套用全库小数比率口径
+    - bond_curve 返回小数口径收益率（10年 0.0168 = 1.68%，2026-11 实测）；曲线名/期限 须与服务端披露名一致
+    - query.series 与 spots 按期降序（最新在前），期点格式如 "2026:M09"/"2026:Q3"； 指标码大小写与 $ 前缀可省（"cpi" 等价 "$CPI"）
+    - 行业情报按披露名单精确匹配取值（厂商「比亚迪汽车」、品牌「小米」），当期无行/ 名单不含该名返回 nil（实测 nev_weekly/avc/chinaiol 部分名单在库为空即返回 nil）； share/rank 为披露原值（小米 share=11、rank=4）
+    - 指标码层等价物：cli.indicator.get(sym, "$CPI") 与宏观 as-of 同源（指标码层走 单位换算管线，本域返回上游原值）
+    - 官方储备（reserve.*）：forex/gold 有数据、sdr/total 上游无生产者（reserve.list 以 available=false 如实标注）；返回美元数值（实测 forex=3.405e12=3.4 万亿美元、 gold=3.064e11=3064 亿美元），不是亿元也不是亿美元——上游 Base=亿美元×1e8， 展示层 /1e8 还原成亿美元；黄金为美元市值口径（非吨数/盎司）
+    - 储备数据来自已停摆的采集链，末值可能滞后（实测 forex/gold 最新期 2026-10）； reserve.asof/query 返回真实期次，调用方自行判断新鲜度，勿假定当月
+    """
 
     def list(self, _raw: bool = False) -> Any:
         """储备项清单
@@ -2367,7 +2625,16 @@ class ReserveNS(_Ns):
         return _out(self._client.call("reserve.asof", kind=kind, _raw=_raw), _raw)
 
 class SegmentsNS(_Ns):
-    """经营分部（fund.segments）"""
+    """经营分部（fund.segments）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 可用性：仅 A 股（定期报告分部披露）
+    - opts = {source: clean|raw, limit: 截断条数}；clean 为平台清洗归一口径，raw 为披露明细
+    - 行结构 {name, tr, tr_text, cost, margin, ratio}；margin = (tr - cost) / tr（小数）， cost 缺失时为 nil；ratio 仅 income 维填充占比、其余维为 0 占位
+    - query_region 双形态：opts.source=clean（默认）返回 MAP {domestic, overseas, report_sas}， source=raw 返回披露明细 ARR；无数据时返回 nil
+    - 各维可用报告期不同（coverage/list_sas 可查）；products 维在部分公司为空
+    - 脚本原生输出即基础单位（元/小数），SDK 不做换算，仅做量级守护
+    """
 
     def query_products(self, sym: str, opts: dict | None = None, _raw: bool = False) -> Any:
         """产品/商品分部
@@ -2445,7 +2712,16 @@ class SegmentsNS(_Ns):
         return _out(self._client.call("segments.list_sas", sym=sym, _raw=_raw), _raw)
 
 class StocksNS(_Ns):
-    """证券与行业基础（market.stocks）"""
+    """证券与行业基础（market.stocks）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 全表单次返回（cn≈5.7k / hk≈2.8k / us≈5.3k 行），排序不保证；SDK 侧可自行排序过滤
+    - cn/hk universe 随上游每日刷新；us universe 为手动 DAG 刷新，新上市/退市有滞后
+    - 上游 usall 含空 symbol 占位行，域库侧已剔除（us 5560→5337）；返回行数恒等有效标的数
+    - 美股：列表与个股行业码可用；行业目录树上游未灌数（手动灰度），industry_list 恒空、 industry_members 不可用
+    - exchange 为小写交易所简称（sz/sh/bj/hk…），部分档案缺失为空串
+    - ST/停复牌史为 A 股专项：停复牌按交易日、简称变更按生效日；无上市/退市日期源，时间轴不含上市事件
+    """
 
     def query_list(self, _raw: bool = False) -> Any:
         """全市场证券列表"""
@@ -2513,7 +2789,14 @@ class StocksNS(_Ns):
         return _out(self._client.call("stocks.lifecycle", sym=sym, _raw=_raw), _raw)
 
 class ToplistNS(_Ns):
-    """龙虎榜（market.toplist）"""
+    """龙虎榜（market.toplist）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 行合同：同票多上榜原因各一行；率为小数（上游百分数已 /100）、金额=元、日期=ISO
+    - ranges 为结构性宽界（2026-11-19 live 锚点：单日 95 行、涨跌幅 ±20cm 内、 成交额最大 ≈8.5e9 元），用于拦数量级错位；后续按分布实测收紧
+    - 复跑近免费：fmt_maps 规范化结果按行指纹缓存（榜单历史不可变，36a5de20 范式）
+    - 席位/营业部明细（外部行情源的席位接口）无落库——不提供 by_seat
+    """
 
     def by_date(self, trade_date: str, limit: int = 100, _raw: bool = False) -> Any:
         """指定交易日龙虎榜
@@ -2542,7 +2825,16 @@ class ToplistNS(_Ns):
         return _out(self._client.call("toplist.by_symbol", **kw, _raw=_raw), _raw)
 
 class ValuationNS(_Ns):
-    """每日估值（fund.valuation）"""
+    """每日估值（fund.valuation）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 可用性：仅 A 股（CN 专用表；HK/US 无流通股份源，诚实缺列不建表）
+    - 数据自物化日起可用；历史回填由样本 DAG 提供（pe/pb/ps/pr ≤3y，引擎窗口硬顶； mv 族受 K 线单次读取上限约束，约 250 交易日内可逐日回算），更早区间诚实缺行
+    - **口径（2026-11-25 修正）**：市值族取「当日收盘 × 当日股本」，不随物化时刻的 最新行情漂移。此前实现用 metric 层 `$MV_LAST` 一族（symbol 级缓存、恒为求值时 刻 tip）配 `AT(锚日)`，会把 T 的市值写进 T-1 的行，事故修复还会造成整段冻结； 修正后行内满足 `total_mv / total_share ≈ close`
+    - 行内缺失字段诚实缺列（不零填充）；亏损期 pe_ttm 缺行与平台现算口径一致
+    - **口径（2026-11-26 变更，4.3.0）**：`float_share`/`circ_mv` 改取「无限售股份」 （自由流通口径）。此前取上游「流通股份」，实测恒等于「总股份」，导致 `circ_mv` 与 `total_mv` 相同、次新股自由流通市值虚增（最极端 688801 只流通 4.16%，虚增约 24 倍；全市场 3,082/6,167 票受影响）。**历史行有边界**：只有 repair 窗口（默认近 60 交易日）内被重写，窗口外的旧行仍是「流通股份」口径， 同一条序列可能出现一次性跳变——需要口径一致的旧数据时用 `total_mv`，或核对 该票的 repair 覆盖区间。
+    - `circ_mv ≤ total_mv` 是常态（全流通票取等）；个别行 `circ_mv > total_mv` 说明该行仍是旧口径或上游档位异常
+    """
 
     def daily_basic(self, sym: str, begin: str | None = None, end: str | None = None, fields: list | None = None, _raw: bool = False) -> Any:
         """个股每日估值序列
@@ -2583,7 +2875,13 @@ class ValuationNS(_Ns):
         return _out(self._client.call("valuation.daily_basic_multi", **kw, _raw=_raw), _raw)
 
 class WorkoutNS(_Ns):
-    """契约套利（disc.workout）"""
+    """契约套利（disc.workout）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 可用性：仅 A 股（要约收购/换股/现金选择权等沪深披露）
+    - board() 返回 {as_of, deals, quotes} 进行中看板；query(sym) 返回单票规范化条款行
+    - 现价 < 公告对价 的折价窗口由调用方自行判定，SDK 不内置收益测算（算法放工具仓）
+    """
 
     def board(self, _raw: bool = False) -> Any:
         """进行中契约套利看板"""
