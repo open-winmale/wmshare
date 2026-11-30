@@ -172,6 +172,49 @@ def _chunked(seq: list[Any], size: int) -> Iterator[list[Any]]:
         yield seq[i:i + size]
 
 
+# ---- 服务端版本提示（X-WM-SDK-Upgrade）----
+# 网关按 X-WM-Client 判定版本落后时在响应上挂：
+#   X-WM-SDK-Upgrade: latest=4.9.1; min=1.22.2; client=wmshare-py/1.19.0
+# 本进程内同一 (client, latest, min) 只警告一次——老用户每天跑批量任务，
+# 每次都刷一条警告会把真正的错误盖掉。
+_UPGRADE_HINT_LOCK = threading.Lock()
+_UPGRADE_HINT_SEEN: set[tuple[str, str, str]] = set()
+_UPGRADE_HEADER_RE = re.compile(
+    r"(?i)\b(latest|min|client)\s*=\s*([^;]+)")
+
+
+def _parse_sdk_upgrade_header(raw: str) -> tuple[str, str, str] | None:
+    """解析 X-WM-SDK-Upgrade；缺 client 视为无效（无法判断是否需要提示）。"""
+    parts = {k.lower(): v.strip() for k, v in _UPGRADE_HEADER_RE.findall(raw or "")}
+    client = parts.get("client", "")
+    if not client:
+        return None
+    return parts.get("latest", ""), parts.get("min", ""), client
+
+
+def _semver_tuple(v: str) -> tuple[int, int, int]:
+    """x.y.z → (x, y, z)，缺位补 0，非法/空串返回 (0,0,0)。
+
+    也接受 ``wmshare-py/1.19.0`` 这种「族/版本」写法：取最后一个 ``/`` 之后的部分。
+    只用于「是否低于最低支持版」的粗判：解析失败时按 0 处理（等同「未知」，
+    因为服务端已经判定落后才会下发这个头，这里只决定文案措辞）。
+    """
+    text = str(v or "").strip()
+    if "/" in text:
+        text = text.rsplit("/", 1)[-1]
+    out: list[int] = []
+    for part in text.lstrip("vV").split("-")[0].split("+")[0].split(".")[:3]:
+        digits = ""
+        for ch in part:
+            if not ch.isdigit():
+                break
+            digits += ch
+        out.append(int(digits) if digits else 0)
+    while len(out) < 3:
+        out.append(0)
+    return out[0], out[1], out[2]
+
+
 def _xs_literal(v: Any) -> str:
     """Python 值 → XS 字面量。
 
@@ -1569,7 +1612,46 @@ class Client:
             raise ApiError(f"eval 失败: {code} {message}", code=code,
                            status=resp.status_code)
         self._consume_metering(doc)
+        self._consume_upgrade_hint(resp)
         return doc
+
+    def _consume_upgrade_hint(self, resp: requests.Response) -> None:
+        """读取服务端版本提示头 X-WM-SDK-Upgrade，本进程内每族只提示一次。
+
+        网关按 X-WM-Client 判定版本，落后时在成功响应上挂
+        ``X-WM-SDK-Upgrade: latest=x.y.z; min=x.y.z; client=wmshare-py/1.2.3``。
+        这里读它并转成 Python 警告——否则升级提示只活在 HTTP 头里，用户永远看不到。
+
+        只警告一次（按 family+version），避免每次取数都刷屏；``Client(ec_warn_threshold=...)``
+        之外**不新增开关**：想安静用 ``warnings.simplefilter`` 压，符合标准库语义。
+        """
+        headers = getattr(resp, "headers", None) or {}
+        raw = headers.get("X-WM-SDK-Upgrade") or headers.get("x-wm-sdk-upgrade")
+        if not raw:
+            return
+        parsed = _parse_sdk_upgrade_header(raw)
+        if parsed is None:
+            return
+        latest, min_ver, client = parsed
+        marker = (client, latest, min_ver)
+        with _UPGRADE_HINT_LOCK:
+            if marker in _UPGRADE_HINT_SEEN:
+                return
+            _UPGRADE_HINT_SEEN.add(marker)
+        below_min = bool(min_ver) and _semver_tuple(client) < _semver_tuple(min_ver)
+        head = ("当前 SDK 低于最低支持版本" if below_min
+                else "当前 SDK 落后于最新版")
+        latest_txt = f"最新 {latest}" if latest else "最新版未知"
+        # latest 缺失（服务端未拉到 PyPI）时不能拼出 "wmshare>=" 这种空约束。
+        cmd = (f'pip install -U "wmshare>={latest}"' if latest
+               else "pip install -U wmshare")
+        warnings.warn(
+            f"{head}（客户端 {client}，{latest_txt}"
+            + (f"，最低支持 {min_ver}" if min_ver else "") + "）。"
+            f"升级：{cmd}。"
+            "旧版在批量取数上会按票线性放大 EC（如 kline.snapshot 逐票拼接），"
+            "升级后自动路由批量接口。",
+            RuntimeWarning, stacklevel=4)
 
     def _consume_metering(self, doc: dict) -> None:
         """读取网关回传的 EC 消耗（meta.metering["analysis.ec_cost"]），超阈值告警。

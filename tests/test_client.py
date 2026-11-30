@@ -708,3 +708,117 @@ def test_kline_last_raw_and_batch(client):
     for row in batch.results.values():
         assert row["date"] == "2026-11-13"
         assert row["percent"] == pytest.approx(-0.076558)
+
+
+# ---- 服务端版本提示 X-WM-SDK-Upgrade ----
+
+from wmshare.client import (  # noqa: E402  (顶部已 import 其它 client 符号)
+    _UPGRADE_HINT_SEEN, _parse_sdk_upgrade_header, _semver_tuple,
+)
+
+
+class UpgradeHeaderSession(FakeSession):
+    """eval 成功响应带 X-WM-SDK-Upgrade（复刻网关版本提示头）。"""
+
+    def __init__(self, upgrade_header):
+        super().__init__()
+        self.upgrade_header = upgrade_header
+
+    def post(self, url, json=None, data=None, headers=None, timeout=None):
+        self.calls.append({"url": url, "json": json, "data": data, "headers": headers})
+        outer = self
+
+        class R:
+            status_code = 200
+            text = "{}"
+
+            def __init__(self):
+                hdrs = {}
+                if outer.upgrade_header and not url.endswith("/v1/oauth/token"):
+                    hdrs["X-WM-SDK-Upgrade"] = outer.upgrade_header
+                self.headers = hdrs
+
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                if url.endswith("/v1/oauth/token"):
+                    return {"data": {"access_token": "tok-1", "expires_in": 3600}}
+                return {"success": True, "data": {"result": outer.eval_result}}
+        return R()
+
+
+def _upgrade_client(header):
+    s = UpgradeHeaderSession(header)
+    return Client(base_url="https://t", client_id="id", client_secret="sec",
+                  catalog=load(), session=s), s
+
+
+def test_parse_sdk_upgrade_header():
+    assert _parse_sdk_upgrade_header(
+        "latest=4.9.1; min=1.22.2; client=wmshare-py/1.19.0") == (
+        "4.9.1", "1.22.2", "wmshare-py/1.19.0")
+    # 缺 client 无法判断归属，视为无效
+    assert _parse_sdk_upgrade_header("latest=4.9.1; min=1.22.2") is None
+    assert _parse_sdk_upgrade_header("") is None
+
+
+def test_semver_tuple_tolerates_prefix_and_prerelease():
+    assert _semver_tuple("1.19.0") == (1, 19, 0)
+    assert _semver_tuple("v4.9.1-rc1") == (4, 9, 1)
+    assert _semver_tuple("1.22") == (1, 22, 0)
+    assert _semver_tuple("") == (0, 0, 0)
+
+
+def test_upgrade_header_warns_once_per_process():
+    import warnings as _w
+    _UPGRADE_HINT_SEEN.clear()
+    c, _ = _upgrade_client("latest=4.9.1; min=1.22.2; client=wmshare-py/1.19.0")
+    with _w.catch_warnings(record=True) as caught:
+        _w.simplefilter("always")
+        c.call("kline.query_last", sym="600519")
+    msgs = [str(w.message) for w in caught if "SDK" in str(w.message)]
+    assert msgs, "应发出 SDK 升级警告"
+    assert "wmshare>=4.9.1" in msgs[0]
+    assert "最低支持版本" in msgs[0]      # 1.19.0 < 1.22.2 → 措辞应更强
+    # 第二次调用不再重复提示（同 (client, latest, min)）
+    with _w.catch_warnings(record=True) as caught2:
+        _w.simplefilter("always")
+        c.call("kline.query_last", sym="600519")
+    assert not [w for w in caught2 if "SDK" in str(w.message)]
+
+
+def test_upgrade_header_soft_wording_between_min_and_latest():
+    import warnings as _w
+    _UPGRADE_HINT_SEEN.clear()
+    c, _ = _upgrade_client("latest=4.9.1; min=1.22.2; client=wmshare-py/4.0.0")
+    with _w.catch_warnings(record=True) as caught:
+        _w.simplefilter("always")
+        c.call("kline.query_last", sym="600519")
+    msgs = [str(w.message) for w in caught if "SDK" in str(w.message)]
+    assert msgs and "落后于最新版" in msgs[0]
+    assert "最低支持版本" not in msgs[0]
+
+
+def test_no_upgrade_header_no_warning():
+    import warnings as _w
+    _UPGRADE_HINT_SEEN.clear()
+    c, _ = _upgrade_client(None)
+    with _w.catch_warnings(record=True) as caught:
+        _w.simplefilter("always")
+        c.call("kline.query_last", sym="600519")
+    assert not [w for w in caught if "SDK" in str(w.message)]
+
+
+def test_upgrade_header_without_latest_uses_plain_command():
+    """服务端没拉到 PyPI（latest 空）时，命令不能拼成 'wmshare>='。"""
+    import warnings as _w
+    _UPGRADE_HINT_SEEN.clear()
+    c, _ = _upgrade_client("min=1.22.2; client=wmshare-py/1.19.0")
+    with _w.catch_warnings(record=True) as caught:
+        _w.simplefilter("always")
+        c.call("kline.query_last", sym="600519")
+    msgs = [str(w.message) for w in caught if "SDK" in str(w.message)]
+    assert msgs, "仍应提示（min 已知）"
+    assert "pip install -U wmshare。" in msgs[0]
+    assert "wmshare>=" not in msgs[0]
