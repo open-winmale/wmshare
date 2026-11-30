@@ -563,3 +563,17 @@ docstring 指针指向不存在的段落）。
 - **G10 无成本档自动化锚定**：现有 `test_cost_models_v23.py` 已补双名断言
   （4.9.2），但 `tools/audit_ec.py` 的 PANEL/HEAVY_PANEL 未加 min_bars 场景。
   维护者工具、不进 CI，下次对账批次加。
+
+## 2026-11-30 首日实弹验收（分钟线 seal + 对账新容差）
+
+- **seal 首个真实交易日全绿**：`raw__min1.seal_ledger` 11-30 条目
+  `universe=5695 sealed=5695 missing=0 bad=0 raw_fail=0 v2_docs=5695`，
+  `sealed_at=15:48:24`（cron 15:40，xs-cron 调度偏移 8m24s，与历史观测一致）。
+  `cn_kline_min` 现有 11-27 + 11-30 两天各 5,695 docs；V2 同步 5,695×2。
+  「seal cron 无失败兜底」债的实弹检验通过；04:00 `detect_min1_seal_freshness`
+  监控已部署（airflow `348c432b`）作为未来故障的保险。
+- **对账新容差实弹**：`recon_log` 11-30 条目 **`sampled=200 ok=187 warn=13
+  fail=0`**，`mismatch_rate=6.5%`、`vol_factor_median=1.0`。对比 11-28 旧容差
+  首跑 `fail=16`（触发 `AirflowFailException: errors=25 rate=12%`）——
+  **fail 清零**。13 票 warn 全是 1~2 桶 2~5 分钱差（低价股快照粒度噪声，
+  量侧分毫不差），按校准后的语义只进 recon_log 不拉警报。
