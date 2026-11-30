@@ -15,7 +15,7 @@ import pytest
 pd = pytest.importorskip("pandas")
 
 from wmshare.mcp import tools  # noqa: E402
-from wmshare.mcp.core import MCPRuntime, success  # noqa: E402
+from wmshare.mcp.core import MAX_ROWS, MCPRuntime, success  # noqa: E402
 
 
 class _FrameClient:
@@ -198,9 +198,25 @@ def test_min_bars_dict_list_keeps_latest_buckets() -> None:
     assert shown[-1]["hm"] == "1500"
     assert shown[0]["hm"] == hms[-200]
     assert env["meta"]["truncated"] is True
-    # 该场景的 next_action 必须可执行（对定长单日包「缩小查询范围」无意义）
-    assert "提高 max_rows" in env["meta"]["next_action"]
-    assert "缩小 include" not in env["meta"]["next_action"]
+    # 该场景的 next_action 必须**可执行**：对定长单日包「缩小查询范围」无意义；
+    # 且默认已在 MAX_ROWS=200，此时再劝「提高 max_rows」是无解建议（241 > 200
+    # 硬上限）——必须改指全量的真正出口（SDK 门面）。
+    action = env["meta"]["next_action"]
+    assert "缩小 include" not in action
+    assert "提高 max_rows" not in action
+    assert f"硬上限 {MAX_ROWS}" in action
+    assert "cli.kline.min_bars" in action
+
+
+def test_min_bars_next_action_asks_for_more_rows_below_cap() -> None:
+    """分档：max_rows 未到上限时仍应给出「提高 max_rows」这一可执行动作。"""
+    bars = [{"hm": hm, "close": 10.0} for hm in _minute_hms()]
+    pkg = {"trading_day": "2026-11-30", "bar_n": len(bars), "bars": bars}
+    env = success(MCPRuntime(), pkg, max_rows=50)
+    action = env["meta"]["next_action"]
+    assert "提高 max_rows" in action
+    assert f"上限 {MAX_ROWS}" in action
+    assert "缩小 include" not in action
 
 
 def test_dict_rows_list_still_head_truncated() -> None:
