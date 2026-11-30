@@ -8,6 +8,7 @@
 
 | 限制 | 默认值 | 行为 | 突破方式 |
 |---|---|---|---|
+| 单次调用计费封顶 | **1,000,000 EC** | 2026-11-30 起服务端对单次请求的**实扣 EC** 封顶：执行与返回不受影响（结果完整、无新错误码），超出部分不计费；`cost_estimate` 的 `ec_hi` 反映工作量而非实扣，重活实扣以此为准 | 无需绕过——重活照跑、账单封顶；控制算力消耗另见 §4 |
 | `Client(max_limit=500)` 单次行数/标的数 | **500** | 批量标的数超限抛 `LimitError(code="limit")` | `batch_all()` 自动分批；或构造时显式放开 |
 | `moneyflow.query_bars` 服务端单次行数上限 | **500** | 2026-11-24 起 script `store_limit` 对超限**无条件拒绝**（背景：11-16 老客户端 `limit=10000` 全历史单笔 5.15M EC）；SDK 门面 `moneyflow.bars` 预先拦截并引导分页 | 更长历史走 `moneyflow.bars(begin=, end=)` 自动锚点分页（计费≈区间行数），或显式分段 n≤500 |
 | `kline.query_bars` / `bonus.query_list` / `cbond.kline_window` / `cbond.query` 服务端单次上限 | **1000 / 500 / 1000 / 500** | 2026-11-24 起 script 侧对超限**无条件拒绝**（同 moneyflow 范式；`INT(文案)` 受控抛错，EC≈0）；SDK 门面先按 `max_limit` 拦截，服务端上限是兜底 | `kline.bars(begin=, end=)` 锚点分页；bonus 按年分段；cbond 减小 n/limit |
