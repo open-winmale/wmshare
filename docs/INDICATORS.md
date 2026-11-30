@@ -82,7 +82,7 @@ python3 -c "import wmshare; print(wmshare.load().search('股息'))"
 
 ## 3. 股票行情与筛选
 
-raw 入口：日 K（三种复权）/ 周月 K / 1 分钟分时 / 盘中快照走 `cli.kline`；单票筛选器与全市场宽度走 `cli.screener`；个股资金流走 `cli.moneyflow`（日频 EOD；全市场一次取数 `cli.moneyflow.board()` 仅 A 股，`cli.moneyflow.live` 为外部源当日读数、非盘中行情）；两融走 `cli.margin`。以下为行情与筛选类的预置指标码。
+raw 入口：日 K（三种复权）/ 周月 K / 1 分钟分时 / 历史分时（seal 档）/ 盘中快照走 `cli.kline`；单票筛选器与全市场宽度走 `cli.screener`；个股资金流走 `cli.moneyflow`（日频 EOD；全市场一次取数 `cli.moneyflow.board()` 仅 A 股，`cli.moneyflow.live` 为外部源当日读数、非盘中行情）；两融走 `cli.margin`。以下为行情与筛选类的预置指标码。
 
 #### 指标组 行情与风险（K线衍生）（market_quote）
 
