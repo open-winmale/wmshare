@@ -83,7 +83,7 @@ MARKET_DOMAINS = (
     "board", "blocktrade", "holdertrade", "option",
 )
 MARKET_ACTIONS = {
-    "kline": ("minute", "is_etf"),
+    "kline": ("minute", "min_bars", "is_etf"),
     "moneyflow": ("bars", "last", "live"),
     "margin": ("query", "latest"),
     "cbond": ("universe", "latest_quotes", "of_stock", "query", "call_hits", "kline_window"),

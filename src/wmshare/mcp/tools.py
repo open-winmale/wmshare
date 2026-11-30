@@ -855,6 +855,9 @@ def market(
         begin, end = _required_date_pair(begin, end)
     if domain == "kline" and action == "minute":
         data = cli.kline.min1(_symbol(action, symbol))
+    elif domain == "kline" and action == "min_bars":
+        # 历史 seal 档分时包：date 缺省=最新已 seal 交易日；MAP {trading_day, bars,...}
+        data = cli.kline.min_bars(_symbol(action, symbol), day=date)
     elif domain == "kline" and action == "is_etf":
         data = {"symbol": _symbol(action, symbol), "is_etf": bool(cli.kline.is_etf(_symbol(action, symbol)))}
     elif domain == "moneyflow" and action == "bars":

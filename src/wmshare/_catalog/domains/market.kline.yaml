@@ -1,11 +1,12 @@
 id: market.kline
-version: 1.5.1
+version: 1.6.0
 cn: 行情K线
 kind: raw
 category: market
 priority: P0
-description: 个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时、
-  单股快照与均线类筛选、全市场涨跌宽度。ETF 日线已入库；指数键自动桥接指数点位。
+description: 个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时
+  （盘中当日 + 历史 seal 档）、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线已入库；
+  指数键自动桥接指数点位。
 data_origin: [交易所行情, 外部行情源(盘中/live)]
 units:
   price: 元
@@ -23,6 +24,11 @@ notes:
   - 指数键（index.hs300 / 399xxx 等）自动分流指数点位；指数无复权，*_adj 忽略 adj
   - 盘中三分工：query_last_live=最新一根快照；query_bars_live=最近 n 根日 K（外部行情源）；
     query_min1_live=当日 1 分钟分时（有损合成采样，非逐笔 Level2）
+  - 分时历史分工（2026-11-30）：query_min1_live=盘中当日 memo（休市读上一交易日）；
+    query_min_bars=历史 seal 档（raw__min1，每交易日 15:40 盘后落库，2026-11-28 起累积，
+    滚动保留 1 年）。两面包字段同形（trading_day/bars{t,hm,close,volume,amount,n,...}）
+  - 分时（含 query_min_bars 与 query_min1_live）语义=分钟收盘+量额，**无 OHLC**；
+    volume/amount 为当日**累计**，分钟增量=相邻行差分（SDK 客户端一行 diff 可得，零 EC）
   - ETF（沪 51/52/56/58、深 159，共 1600+ 只）日线有数据；分时/live 查询无分钟源会被拦截
   - query_bars_live 读预热变量而非实时请求：冷缓存返回空数组（尚未预热），
     语义不是「该标的无数据」；按防坑清单不得把空数组当 0 或静默降级，
@@ -165,6 +171,26 @@ functions:
       - {name: sym, type: string, required: true}
     returns: {desc: 'MAP · {trading_day, updated_at, bar_n}'}
     example: 'kline.query_min1_live_meta("600519")'
+  - name: kline.query_min_bars
+    cn: 历史分钟分时（seal 档）
+    kind: raw
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位 A 股裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）}
+      - {name: day, type: string, required: false, desc: '交易日 YYYY-MM-DD，缺省=最新已 seal 交易日'}
+    returns:
+      desc: 'MAP · 分时包 {trading_day, updated_at, bar_n, bars}；bars 每桶 t/hm/close/volume(当日累计)/amount(当日累计)/n/source——收盘档 241 桶（1 分钟粒度，0930..1130+1305..1500）；bars 原样直出（与 query_min1_live 的 bars 同字段面）'
+    example: 'kline.query_min_bars("600519", "2026-11-27")'
+    units: {volume: lot}
+    ranges: {close: [0, 1.0e+04], volume: [0, 1.0e+10], amount: [0, 1.0e+11]}
+    checks: [volume_amount]
+    notes:
+      - 分时语义=分钟收盘+量额，**无 OHLC**（不做 OHLC 伪造）；volume/amount 为当日累计，
+        分钟增量=相邻行差分（SDK 客户端一行 diff 可得，零 EC）
+      - 滚动保留 1 年（超窗受控报错，1 年外=设计内淘汰）；无档（未 seal/停牌/非交易日）返回 []
+      - EC 保护三铁律（2026-11-30）：bars 原样数组直出（服务端不逐行构造不做差分）、
+        服务端 memo 永久缓存（冷读一档、复跑趋零）、单票单日受控面（无多日循环口，
+        全市场遍历请逐票发起）。estimate_cost 冷/热实测档位见该分支 note
   # ---- L0：快照与筛选 ----
   - name: kline.snapshot
     cn: 行情快照（单票 MAP；列表 ≥3 票自动路由批量）

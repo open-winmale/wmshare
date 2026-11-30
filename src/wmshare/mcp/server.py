@@ -94,9 +94,10 @@ CompanyBlock = Literal[
 # 这里刻意保持静态 Literal：动态生成会同时踩 3.10 语法、mypy [valid-type]
 # 与 FastMCP import 期 get_type_hints 求值三个坑。
 MarketAction = Literal[
-    "minute", "is_etf", "bars", "last", "live", "query", "latest", "universe",
-    "latest_quotes", "of_stock", "call_hits", "kline_window", "keys", "members",
-    "weights", "valuation", "hist_stats", "list", "trend", "universe_keys",
+    "minute", "min_bars", "is_etf", "bars", "last", "live", "query", "latest",
+    "universe", "latest_quotes", "of_stock", "call_hits", "kline_window", "keys",
+    "members", "weights", "valuation", "hist_stats", "list", "trend",
+    "universe_keys",
     "limit_price", "limit_prices", "limit_price_history", "moneyflow",
     "moneyflow_last",
     "by_date", "by_symbol", "suspend_history", "name_history", "lifecycle",

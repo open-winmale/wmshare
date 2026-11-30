@@ -1635,3 +1635,10 @@ def test_v2_new_faces_smoke(cli):
     _call_or_xfail(lambda: cli.futures.get("RB.SHF", "close"))
     snap = _call_or_xfail(lambda: cli.futures.snapshot("RB.SHF"))
     assert snap is None or isinstance(snap, dict)
+
+
+def test_kline_min_bars(cli):
+    """历史 seal 档分时包（2026-11-28 起累积；指定日无档返回 []，缺省=最新档）。"""
+    pkg = _call_or_xfail(cli.kline.min_bars, MAIN, "2026-11-27")
+    if isinstance(pkg, dict):
+        assert "trading_day" in pkg and isinstance(pkg.get("bars"), list)

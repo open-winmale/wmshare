@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 193,
+    "core": 194,
     "composite": 23,
-    "docs_visible": 193,
+    "docs_visible": 194,
     "variants": 21,
     "domains": 32,
     "categories": [
@@ -25,7 +25,7 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 182,
+    "test_ready": 183,
     "sampled": 172,
     "samples_provenance": {
       "captured_at": "2026-11-28",
@@ -43,7 +43,7 @@
       "category": "market",
       "domain": "market.kline",
       "domain_cn": "行情K线",
-      "domain_description": "个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时、 单股快照与均线类筛选、全市场涨跌宽度。ETF 日线已入库；指数键自动桥接指数点位。",
+      "domain_description": "个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时 （盘中当日 + 历史 seal 档）、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线已入库； 指数键自动桥接指数点位。",
       "domain_units": {
         "price": "元",
         "volume": "股（cn 由脚本的手 ×100 换算；港美上游即披露股，不再换算）",
@@ -577,6 +577,56 @@
           }
         },
         {
+          "key": "kline.min_bars",
+          "ns": "kline",
+          "method": "min_bars",
+          "cn": "历史分钟分时（seal 档）",
+          "composite": false,
+          "desc": "历史分钟分时（seal 档，仅 A 股）：单票单交易日分时包。",
+          "params": [
+            {
+              "name": "symbol",
+              "required": true,
+              "desc": "6 位 A 股裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）"
+            },
+            {
+              "name": "day",
+              "required": false,
+              "desc": "交易日 ``YYYY-MM-DD``；缺省 = 最新已 seal 交易日"
+            }
+          ],
+          "returns": {
+            "kind": "object",
+            "desc": "分时包 {trading_day, updated_at, bar_n, bars}；bars 每桶 t/hm/close/volume(当日累计)/amount(当日累计)/n/source——收盘档 241 桶（1 分钟粒度，0930..1130+1305..1500）；bars 原样直出（与 query_min1_live 的 bars 同字段面）",
+            "fields": []
+          },
+          "notes": [
+            "分时语义=分钟收盘+量额，**无 OHLC**（不做 OHLC 伪造）；volume/amount 为当日累计， 分钟增量=相邻行差分（SDK 客户端一行 diff 可得，零 EC）",
+            "滚动保留 1 年（超窗受控报错，1 年外=设计内淘汰）；无档（未 seal/停牌/非交易日）返回 []",
+            "EC 保护三铁律（2026-11-30）：bars 原样数组直出（服务端不逐行构造不做差分）、 服务端 memo 永久缓存（冷读一档、复跑趋零）、单票单日受控面（无多日循环口， 全市场遍历请逐票发起）。estimate_cost 冷/热实测档位见该分支 note"
+          ],
+          "docs_visible": true,
+          "example": "cli.kline.min_bars(\"600519\")",
+          "test": {
+            "kwargs": {
+              "symbol": "600519"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return kline.query_min_bars(\"600519\")"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          }
+        },
+        {
           "key": "kline.snapshot",
           "ns": "kline",
           "method": "snapshot",
@@ -840,7 +890,7 @@
       "category": "market",
       "domain": "market.kline",
       "domain_cn": "行情K线",
-      "domain_description": "个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时、 单股快照与均线类筛选、全市场涨跌宽度。ETF 日线已入库；指数键自动桥接指数点位。",
+      "domain_description": "个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时 （盘中当日 + 历史 seal 档）、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线已入库； 指数键自动桥接指数点位。",
       "domain_units": {
         "price": "元",
         "volume": "股（cn 由脚本的手 ×100 换算；港美上游即披露股，不再换算）",

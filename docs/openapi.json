@@ -448,6 +448,73 @@
         }
       }
     },
+    "/kline/min_bars": {
+      "post": {
+        "operationId": "kline_min_bars",
+        "summary": "历史分钟分时（seal 档，仅 A 股）：单票单交易日分时包。",
+        "description": "返回 ``{trading_day, updated_at, bar_n, bars}``；bars 每桶、``t/hm/close/volume/amount/n/source``——收盘档 241 桶（1 分钟粒度）。、分时语义=分钟收盘+量额，**无 OHLC**；``volume/amount`` 为当日**累计**，、分钟增量 = 相邻行差分（客户端一行 diff 可得，零 EC）。、滚动保留 1 年（超窗受控报错）；无档返回 ``[]``。、``day`` 缺省 = 最新已 seal 交易日。EC 保护：服务端 bars 原样直出 +、memo 永久缓存（冷读一档、复跑趋零）；全市场遍历请逐票发起。、历史/当日分工：当日实时请用 ``min1``。、底层目录函数 `kline.query_min_bars`。SDK 调用：`cli.kline.min_bars(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）"
+                  },
+                  "day": {
+                    "type": "string",
+                    "description": "交易日 ``YYYY-MM-DD``；缺省 = 最新已 seal 交易日"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "units": {
+            "volume": "lot"
+          },
+          "ranges": {
+            "close": [
+              0,
+              10000.0
+            ],
+            "volume": [
+              0,
+              10000000000.0
+            ],
+            "amount": [
+              0,
+              100000000000.0
+            ]
+          },
+          "checks": [
+            "volume_amount"
+          ]
+        }
+      }
+    },
     "/kline/snapshot": {
       "post": {
         "operationId": "kline_snapshot",

@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——383 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——384 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -624,6 +624,27 @@ class KlineApi(_Api):
         保留 36 小时——北京白天查询为空属预期，取最新价量请用 ``live/snapshot``。
         """
         return self._c.call("kline.query_min1_live", sym=symbol)
+
+    def min_bars(self, symbol: str, day: str | None = None) -> Any:
+        """历史分钟分时（seal 档，仅 A 股）：单票单交易日分时包。
+
+        返回 ``{trading_day, updated_at, bar_n, bars}``；bars 每桶
+        ``t/hm/close/volume/amount/n/source``——收盘档 241 桶（1 分钟粒度）。
+        分时语义=分钟收盘+量额，**无 OHLC**；``volume/amount`` 为当日**累计**，
+        分钟增量 = 相邻行差分（客户端一行 diff 可得，零 EC）。
+
+        滚动保留 1 年（超窗受控报错）；无档返回 ``[]``。
+        ``day`` 缺省 = 最新已 seal 交易日。EC 保护：服务端 bars 原样直出 +
+        memo 永久缓存（冷读一档、复跑趋零）；全市场遍历请逐票发起。
+        历史/当日分工：当日实时请用 ``min1``。
+
+        :param symbol: 6 位 A 股裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）
+        :param day: 交易日 ``YYYY-MM-DD``；缺省 = 最新已 seal 交易日
+        """
+        params: dict[str, Any] = {"sym": symbol}
+        if day:
+            params["day"] = day
+        return self._c.call("kline.query_min_bars", **params)
 
     def snapshot(self, symbol: str | list[str], _fields: Any = None) -> Any:
         """行情快照（23 字段：价量、涨跌、均线、市值、标识）。
@@ -4822,6 +4843,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "kline", "live", "盘中最新快照", "kline.query_last_live"),
     ("market", "kline", "batch_live", "多标的盘中快照", "kline.query_last_live_many"),
     ("market", "kline", "min1", "当日 1 分钟分时", "kline.query_min1_live"),
+    ("market", "kline", "min_bars", "历史分钟分时（seal 档）", "kline.query_min_bars"),
     ("market", "kline", "snapshot", "行情摘要", "kline.snapshot"),
     ("market", "kline", "is_etf", "是否场内 ETF", "kline.is_etf"),
     ("market", "moneyflow", "bars", "资金流历史", "moneyflow.query_bars"),

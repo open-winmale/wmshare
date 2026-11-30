@@ -1481,6 +1481,19 @@ class KlineNS(_Ns):
         """
         return _out(self._client.call("kline.query_min1_live_meta", sym=sym, _raw=_raw), _raw)
 
+    def query_min_bars(self, sym: str, day: str | None = None, _raw: bool = False) -> Any:
+        """历史分钟分时（seal 档）
+
+:param sym: 6 位 A 股裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）
+:param day: 交易日 YYYY-MM-DD，缺省=最新已 seal 交易日
+
+:returns: MAP · 分时包 {trading_day, updated_at, bar_n, bars}；bars 每桶 t/hm/close/volume(当日累计)/amount(当日累计)/n/source——收盘档 241 桶（1 分钟粒度，0930..1130+1305..1500）；bars 原样直出（与 query_min1_live 的 bars 同字段面）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if day is not None:
+            kw["day"] = day
+        return _out(self._client.call("kline.query_min_bars", **kw, _raw=_raw), _raw)
+
     def snapshot(self, sym: str, _raw: bool = False) -> Any:
         """行情快照（单票 MAP；列表 ≥3 票自动路由批量）
 

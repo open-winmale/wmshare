@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 300,
+  "count": 301,
   "domains": [
     {
       "id": "corp.equity",
@@ -6014,6 +6014,33 @@
           "units": {},
           "ranges": {},
           "checks": [],
+          "fields": []
+        },
+        {
+          "name": "kline.query_min_bars",
+          "cn": "历史分钟分时（seal 档）",
+          "layer": "L0",
+          "internal": false,
+          "units": {
+            "volume": "lot"
+          },
+          "ranges": {
+            "close": [
+              0,
+              10000.0
+            ],
+            "volume": [
+              0,
+              10000000000.0
+            ],
+            "amount": [
+              0,
+              100000000000.0
+            ]
+          },
+          "checks": [
+            "volume_amount"
+          ],
           "fields": []
         },
         {

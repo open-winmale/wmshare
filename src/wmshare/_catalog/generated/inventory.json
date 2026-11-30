@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "e1277532",
+ "upstream_rev": "fbad0999",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -173,7 +173,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 397,
+ "function_count": 398,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -8245,6 +8245,24 @@
    "params": [
     {
      "name": "sym",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "kline.query_min_bars",
+   "cn": "历史分钟分时（seal 档）",
+   "example": "kline.query_min_bars(\"600519\", \"2026-11-27\")",
+   "returns": "MAP/any · 分时包 {trading_day, updated_at, bar_n, bars}（bars 每桶 t/hm/close/volume 当日累计/amount 当日累计/n/source；shape 精修见 wmshare market.kline.yaml）",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "day",
      "type": "string"
     }
    ]
