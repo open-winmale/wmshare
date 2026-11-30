@@ -13,6 +13,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`cli.kline.min_bars`（历史分钟分时 seal 档，仅 A 股）**：单票单交易日分时包
+  `{trading_day, updated_at, bar_n, bars}`（收盘档 241 桶、1 分钟粒度
+  0930..1130+1305..1500）。数据链=winmale sealmin1 每交易日 15:40 盘后
+  memo→Mongo（2026-11-28 起累积），**滚动保留 1 年**（超窗受控报错，1 年外
+  =设计内淘汰）；无档返回 `[]`。分时语义=分钟收盘+量额，**无 OHLC**；
+  `volume/amount` 为当日累计，分钟增量=相邻行差分（客户端一行 diff，零 EC）。
+  **EC 保护三铁律**（实测 2026-11-30：单票单日一档直读 123 EC，冷热同价）：
+  服务端 bars 原样直出不逐行构造、memo 永久缓存、单票单日受控面（无多日
+  循环口，全市场遍历按票数 ×123 EC 线性）。与 `cli.kline.min1` 分工：
+  min1=当日盘中 memo，min_bars=历史 seal 档。MCP `wmshare_market` 新增
+  `kline→min_bars` action；`estimate_cost` 实测档位已登记。
 - **`cli.statements.*` 新增 `period="both"` 双视图一次拉取**：单次 `store.query`
   窗口拉 `years*4` 个季度文档、脚本内双透视，返回 `{"annual": DF, "quarter": DF}`——
   语义与分别调 annual/quarter 等价，但同一批季度文档只付一遍 store 读取钱

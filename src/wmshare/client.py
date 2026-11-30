@@ -370,6 +370,15 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
                          "**勿当日更接口**：日更请用 cli.kline.bars(begin=, end=)"
                          "（≈区间实际根数×60~75 EC）或 cli.kline.snapshot(codes)"
                          "（列表 ≥3 票自动路由批量原生，≈60~90 EC/票）"))
+    elif name == "kline.query_min_bars":
+        # 历史分钟分时 seal 档：单票单交易日一档直读。实测（2026-11-30 live）
+        # 冷 123 / 热 123 EC——冷热同价：历史档不可变 + 服务端 memo 永久缓存，
+        # 复跑不再省（固定底=eval 网关底价，与桶数无关）。读面单票单日受控
+        # （无多日循环口，EC 保护三铁律），全市场遍历 = 票数 × 本档位线性。
+        out.update(ec_lo=100, ec_hi=200, model="measured",
+                   note="单票单交易日一档直读实测 123 EC（2026-11-30，冷热同价："
+                        "历史档不可变+memo 永久缓存）；无 OHLC、量额为当日累计；"
+                        "无多日循环口，全市场遍历按票数 ×123 EC 量级线性")
     elif name == "kline.snapshot" or name == "kline.snapshot_batch":
         # 门面参数名是 symbol，底层目录参数名是 sym；两者都认，避免按门面习惯
         # 传 symbol=[...] 时被当成单票低估（2026-11-18 修）。
