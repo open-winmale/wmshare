@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.9.1] - 2026-11-30
+
+### Fixed
+
+- **`kline.min_bars`（4.9.0 新面）的 `estimate_cost` 档位补登**：单票单交易日
+  一档直读实测 **123 EC**（2026-11-30 live，冷热同价——历史档不可变+服务端
+  memo 永久缓存，复跑不再省；固定底=eval 网关底价）。4.9.0 包内该门面可用
+  但成本档缺位（模型在发版 tag 后半小时补齐）；4.9.1 一并补登 4.9.0 变更
+  日志漏写的 min_bars 条目（见 4.9.0 Added）。
+
 ## [4.9.0] - 2026-11-30
 
 ### Added
