@@ -60,10 +60,10 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     # functions 358 = 355 + 3（两读面 + 简称史）
     assert info["guard_declared"] == 100  # + holdertrade 两读面（4.7）+ option 三读面（ranges 各一，4.8，2026-11-29）
     assert info["functions"] == 383  # +holdertrade 3（4.7）+option 六函数（4.8，2026-11-29）
-    assert info["markets"]["total"] == 2983
-    assert info["markets"]["declared"] == 727  # -1：$CCY_FIN 上游收回 hk 声明（scripts f0087668，2026-11-28）
+    assert info["markets"]["total"] == 2990  # 2983→2990：上游 catalog 2026-11-30 refresh（+7 全 cn 新码）
+    assert info["markets"]["declared"] == 734  # -1：$CCY_FIN 上游收回 hk 声明（scripts f0087668，2026-11-28）；+7 cn（2026-11-30 refresh）
     assert info["markets"]["undeclared"] == 2256
-    assert info["markets"]["by_market"] == {"cn": 658, "hk": 25, "us": 44}
+    assert info["markets"]["by_market"] == {"cn": 665, "hk": 25, "us": 44}
     # .internal/UNIT_AUDIT.md 是本机联网 matrix 产物，不进 git 跟踪面；
     # CI 里不存在时 sections 为 0，只能要求非负，不能假设报告一定在。
     assert isinstance(info["matrix_sections"], int)

@@ -55,7 +55,8 @@ def test_sidecar_is_one_to_one_with_metrics():
     codes = [r["code"] for r in rows]
     assert tax["schema_version"] == 1
     # 2752→2983：上游 catalog 2026-11-19 刷新（同 test_compat_contract）
-    assert tax["stats"]["count"] == len(rows) == 2983
+    # 2983→2990：上游 catalog 2026-11-30 refresh（freeholder 显示名批连带 11-19 以来积压补账）
+    assert tax["stats"]["count"] == len(rows) == 2990
     assert len(codes) == len(set(codes))
     assert set(codes) == metrics
 

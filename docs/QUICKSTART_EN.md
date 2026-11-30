@@ -10,7 +10,7 @@ Want the 10-year PE percentile of a stock? You download history, pick a percenti
 algorithm, handle corporate actions and calendar alignment — and everyone's number
 differs slightly.
 
-wmshare moves that computation **to the server**: 2,983 precomputed indicator codes
+wmshare moves that computation **to the server**: 2,990 precomputed indicator codes
 (percentile ranks, multi-window averages, industry-relative ranks, TTM yields, …),
 each with a documented definition, one call each. A "data guardian" layer validates
 plausibility and unit contracts before values reach your code — implausible values
@@ -77,7 +77,7 @@ and the README section on batch fetching.
 - Browse the offline catalog: `cat.search("股息")` / `cat.metric(code)` after
   `cat = cli.catalog` — codes are verified before use (`cat.metric` returns
   `None` for unknown codes; the screener raises with a `cat.search` hint).
-- Full navigation: [docs/INDICATORS.md](INDICATORS.md) (Chinese) — all 2,983 codes
+- Full navigation: [docs/INDICATORS.md](INDICATORS.md) (Chinese) — all 2,990 codes
   grouped by data type, with naming grammar and a dead-code warning chapter.
 
 ## Unit contract

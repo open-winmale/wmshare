@@ -1,7 +1,7 @@
 {
  "schema_version": 2,
- "upstream_rev": "8fe74b16",
- "count": 2983,
+ "upstream_rev": "e1277532",
+ "count": 2990,
  "metrics": [
   {
    "code": "$ACC",
@@ -433,6 +433,55 @@
   {
    "code": "$BIZT",
    "cn": "运营数据商品累计值",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$BIZ_ASSET",
+   "cn": "商业模式资产轻重",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$BIZ_DIMS",
+   "cn": "商业模式维度向量",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$BIZ_INDEX_FULL",
+   "cn": "商业模式分",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$BIZ_INDEX_FULL_LAST",
+   "cn": "商业模式分",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$BIZ_INDEX_ONLINE",
+   "cn": "财报模式分",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$BIZ_INDEX_ONLINE_LAST",
+   "cn": "财报模式分",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$BIZ_OFFLINE_GAP",
+   "cn": "商业模式离线缺口",
    "markets": [
     "cn"
    ]
@@ -4438,70 +4487,70 @@
   },
   {
    "code": "$FREE_HOLDER_0",
-   "cn": "第一大股东",
+   "cn": "第一大流通股东",
    "markets": [
     "cn"
    ]
   },
   {
    "code": "$FREE_HOLDER_1",
-   "cn": "第二大股东",
+   "cn": "第二大流通股东",
    "markets": [
     "cn"
    ]
   },
   {
    "code": "$FREE_HOLDER_2",
-   "cn": "第三大股东",
+   "cn": "第三大流通股东",
    "markets": [
     "cn"
    ]
   },
   {
    "code": "$FREE_HOLDER_3",
-   "cn": "第四大股东",
+   "cn": "第四大流通股东",
    "markets": [
     "cn"
    ]
   },
   {
    "code": "$FREE_HOLDER_4",
-   "cn": "第五大股东",
+   "cn": "第五大流通股东",
    "markets": [
     "cn"
    ]
   },
   {
    "code": "$FREE_HOLDER_5",
-   "cn": "第六大股东",
+   "cn": "第六大流通股东",
    "markets": [
     "cn"
    ]
   },
   {
    "code": "$FREE_HOLDER_6",
-   "cn": "第七大股东",
+   "cn": "第七大流通股东",
    "markets": [
     "cn"
    ]
   },
   {
    "code": "$FREE_HOLDER_7",
-   "cn": "第八大股东",
+   "cn": "第八大流通股东",
    "markets": [
     "cn"
    ]
   },
   {
    "code": "$FREE_HOLDER_8",
-   "cn": "第九大股东",
+   "cn": "第九大流通股东",
    "markets": [
     "cn"
    ]
   },
   {
    "code": "$FREE_HOLDER_9",
-   "cn": "第十大股东",
+   "cn": "第十大流通股东",
    "markets": [
     "cn"
    ]

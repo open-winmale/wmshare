@@ -1,6 +1,6 @@
 # 指标码单页索引
 
-共 **2983** 个预置指标码（按数据类型分组、逐码一页；由 `tools/gen_indicators.py` 生成，禁止手改）。
+共 **2990** 个预置指标码（按数据类型分组、逐码一页；由 `tools/gen_indicators.py` 生成，禁止手改）。
 
 全量表格见 [INDICATORS.md](../INDICATORS.md)；接口合同见 [API.md](../API.md)。
 
@@ -194,7 +194,7 @@
 - [`$x_tr_g3`](x_tr_g3.md) — 近3年营收几何增速(CONFT%)
 - [`$x_tr_g3_d`](x_tr_g3_d.md) — 近3年营收几何增速(%)
 
-## 股票指标码（1917）
+## 股票指标码（1924）
 
 - [`$ACC`](ACC.md) — 预收/合同负债及合同资产
 - [`$ACCOUNT_FIRM`](ACCOUNT_FIRM.md) — 审计机构
@@ -274,6 +274,13 @@
 - [`$BIAS_60_LAST`](BIAS_60_LAST.md) — 60日乖离率-最新
 - [`$BIZE`](BIZE.md) — 运营数据商品期末值
 - [`$BIZT`](BIZT.md) — 运营数据商品累计值
+- [`$BIZ_ASSET`](BIZ_ASSET.md) — 商业模式资产轻重
+- [`$BIZ_DIMS`](BIZ_DIMS.md) — 商业模式维度向量
+- [`$BIZ_INDEX_FULL`](BIZ_INDEX_FULL.md) — 商业模式分
+- [`$BIZ_INDEX_FULL_LAST`](BIZ_INDEX_FULL_LAST.md) — 商业模式分
+- [`$BIZ_INDEX_ONLINE`](BIZ_INDEX_ONLINE.md) — 财报模式分
+- [`$BIZ_INDEX_ONLINE_LAST`](BIZ_INDEX_ONLINE_LAST.md) — 财报模式分
+- [`$BIZ_OFFLINE_GAP`](BIZ_OFFLINE_GAP.md) — 商业模式离线缺口
 - [`$BJ_FT_CASE`](BJ_FT_CASE.md) — 飞天原箱批价(元/瓶)
 - [`$BJ_FT_LOOSE`](BJ_FT_LOOSE.md) — 飞天散瓶批价(元/瓶)
 - [`$BJ_GJ1573`](BJ_GJ1573.md) — 国窖1573批价(元/瓶)
@@ -709,16 +716,16 @@
 - [`$FLOOR_YIELD_EY`](FLOOR_YIELD_EY.md) — 保底率·扣非盈利收益腿(小数)
 - [`$FLOOR_YIELD_EY_LAST`](FLOOR_YIELD_EY_LAST.md) — 保底率·扣非盈利收益腿(小数)
 - [`$FLOOR_YIELD_LAST`](FLOOR_YIELD_LAST.md) — 静态保底收益率(小数)
-- [`$FREE_HOLDER_0`](FREE_HOLDER_0.md) — 第一大股东
-- [`$FREE_HOLDER_1`](FREE_HOLDER_1.md) — 第二大股东
-- [`$FREE_HOLDER_2`](FREE_HOLDER_2.md) — 第三大股东
-- [`$FREE_HOLDER_3`](FREE_HOLDER_3.md) — 第四大股东
-- [`$FREE_HOLDER_4`](FREE_HOLDER_4.md) — 第五大股东
-- [`$FREE_HOLDER_5`](FREE_HOLDER_5.md) — 第六大股东
-- [`$FREE_HOLDER_6`](FREE_HOLDER_6.md) — 第七大股东
-- [`$FREE_HOLDER_7`](FREE_HOLDER_7.md) — 第八大股东
-- [`$FREE_HOLDER_8`](FREE_HOLDER_8.md) — 第九大股东
-- [`$FREE_HOLDER_9`](FREE_HOLDER_9.md) — 第十大股东
+- [`$FREE_HOLDER_0`](FREE_HOLDER_0.md) — 第一大流通股东
+- [`$FREE_HOLDER_1`](FREE_HOLDER_1.md) — 第二大流通股东
+- [`$FREE_HOLDER_2`](FREE_HOLDER_2.md) — 第三大流通股东
+- [`$FREE_HOLDER_3`](FREE_HOLDER_3.md) — 第四大流通股东
+- [`$FREE_HOLDER_4`](FREE_HOLDER_4.md) — 第五大流通股东
+- [`$FREE_HOLDER_5`](FREE_HOLDER_5.md) — 第六大流通股东
+- [`$FREE_HOLDER_6`](FREE_HOLDER_6.md) — 第七大流通股东
+- [`$FREE_HOLDER_7`](FREE_HOLDER_7.md) — 第八大流通股东
+- [`$FREE_HOLDER_8`](FREE_HOLDER_8.md) — 第九大流通股东
+- [`$FREE_HOLDER_9`](FREE_HOLDER_9.md) — 第十大流通股东
 - [`$FREE_HOLDER_SUM_NUM`](FREE_HOLDER_SUM_NUM.md) — 十大流通股东持股数量总和(亿)(股)
 - [`$FREE_HOLDER_SUM_NUM_LAST`](FREE_HOLDER_SUM_NUM_LAST.md) — 十大流通股东持股数量总和-最新(亿)(股)
 - [`$FREE_HOLDER_SUM_RATIO`](FREE_HOLDER_SUM_RATIO.md) — 十大流通股东持股比例总和(%)

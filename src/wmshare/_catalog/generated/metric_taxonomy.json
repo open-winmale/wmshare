@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "upstream_rev": "8fe74b16",
+  "upstream_rev": "e1277532",
   "taxonomy_version": "2026-11-24",
   "stats": {
-    "count": 2983,
-    "other": 0.00704,
+    "count": 2990,
+    "other": 0.007023,
     "caliber_unknown": 0.0,
-    "unit_unknown": 0.019108,
+    "unit_unknown": 0.019064,
     "dead": 20,
     "scopes": {
       "cbond": 24,
@@ -15,7 +15,7 @@
       "industry": 525,
       "macro": 409,
       "screener": 86,
-      "stock": 1787
+      "stock": 1794
     },
     "topics": {
       "cashflow": 78,
@@ -23,7 +23,7 @@
       "dividend": 124,
       "efficiency": 107,
       "estimates": 26,
-      "growth": 249,
+      "growth": 251,
       "macro": 409,
       "other": 21,
       "ownership": 144,
@@ -33,14 +33,14 @@
       "scale": 261,
       "screener": 86,
       "solvency": 74,
-      "statements": 398,
+      "statements": 403,
       "terms": 24,
       "valuation": 113
     },
     "periods": {
       "annual": 1,
       "daily": 78,
-      "latest_report": 1004,
+      "latest_report": 1011,
       "monthly": 407,
       "multi_year": 458,
       "quarterly": 2,
@@ -53,7 +53,7 @@
       "3q": 64,
       "3y": 200,
       "5y": 132,
-      "none": 2434,
+      "none": 2441,
       "ytd": 14
     },
     "unit_kinds": {
@@ -61,12 +61,12 @@
       "count": 29,
       "days": 70,
       "index_point": 167,
-      "money": 787,
+      "money": 792,
       "multiple": 106,
       "per_share": 50,
       "percentile": 55,
       "price": 148,
-      "ratio": 1079,
+      "ratio": 1081,
       "shares": 27,
       "text": 285,
       "unknown": 57,
@@ -980,6 +980,76 @@
     },
     {
       "code": "$BIZT",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$BIZ_ASSET",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$BIZ_DIMS",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$BIZ_INDEX_FULL",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$BIZ_INDEX_FULL_LAST",
+      "scope": "stock",
+      "topic": "growth",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$BIZ_INDEX_ONLINE",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$BIZ_INDEX_ONLINE_LAST",
+      "scope": "stock",
+      "topic": "growth",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$BIZ_OFFLINE_GAP",
       "scope": "stock",
       "topic": "statements",
       "period": "latest_report",
@@ -9806,7 +9876,9 @@
       "topic": "ownership",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "free_float"
+      ],
       "unit_kind": "text",
       "status": "active"
     },
@@ -9816,7 +9888,9 @@
       "topic": "ownership",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "free_float"
+      ],
       "unit_kind": "text",
       "status": "active"
     },
@@ -9826,7 +9900,9 @@
       "topic": "ownership",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "free_float"
+      ],
       "unit_kind": "text",
       "status": "active"
     },
@@ -9836,7 +9912,9 @@
       "topic": "ownership",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "free_float"
+      ],
       "unit_kind": "text",
       "status": "active"
     },
@@ -9846,7 +9924,9 @@
       "topic": "ownership",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "free_float"
+      ],
       "unit_kind": "text",
       "status": "active"
     },
@@ -9856,7 +9936,9 @@
       "topic": "ownership",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "free_float"
+      ],
       "unit_kind": "text",
       "status": "active"
     },
@@ -9866,7 +9948,9 @@
       "topic": "ownership",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "free_float"
+      ],
       "unit_kind": "text",
       "status": "active"
     },
@@ -9876,7 +9960,9 @@
       "topic": "ownership",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "free_float"
+      ],
       "unit_kind": "text",
       "status": "active"
     },
@@ -9886,7 +9972,9 @@
       "topic": "ownership",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "free_float"
+      ],
       "unit_kind": "text",
       "status": "active"
     },
@@ -9896,7 +9984,9 @@
       "topic": "ownership",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "free_float"
+      ],
       "unit_kind": "text",
       "status": "active"
     },

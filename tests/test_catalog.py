@@ -9,7 +9,7 @@ def test_load_and_stats():
     assert s["domains"] == 32, s  # +deriv.option（期权，2026-11-29）
     assert s["functions"] == 383, s  # +holdertrade 3（4.7，2026-11-28）+option 六函数三读面三 fmt（4.8，2026-11-29）
     assert s["raw"] == 279 and s["computed"] == 104, s  # +holdertrade 3 全 raw（4.7）+option 6 全 raw（4.8）
-    assert s["metric_catalog_total"] == 2983, s
+    assert s["metric_catalog_total"] == 2990, s  # 2983→2990：上游 catalog 2026-11-30 refresh（显示名批连带积压补账）
     assert s["upstream_rev"], "inventory 应锚定 upstream rev"
 
 
