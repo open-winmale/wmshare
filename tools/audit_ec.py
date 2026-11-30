@@ -35,6 +35,8 @@ PANEL: list[tuple[str, str, dict]] = [
     ("转债条款 20 条", "cbond.query", {"code": "113050", "limit": 20}),
     ("单票快照（首触/复跑）", "kline.snapshot", {"sym": "600519"}),
     ("批量原生 3 票", "kline.snapshot", {"symbol": ["600519", "000001", "510300"]}),
+    # 4.9 历史 seal 档分时包（123 EC/次冷热同价，2026-11-30 live 实测校准）
+    ("历史分时 seal 档单日", "kline.query_min_bars", {"sym": "600519"}),
     ("选股轻列 50 行", "screener.query",
      {"limit": 50, "where": "$ROE_TTM_LAST > 0.15"}),
     ("选股 count-only", "screener.query", {"limit": 0, "where": "$ROE_TTM_LAST > 0.15"}),

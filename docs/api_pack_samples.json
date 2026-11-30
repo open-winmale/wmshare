@@ -2,11 +2,11 @@
   "schema_version": 1,
   "generated_by": "tools/generate_api_pack_samples.py",
   "provenance": {
-    "captured_at": "2026-11-28",
+    "captured_at": "2026-11-30",
     "credentials": "maintainer",
-    "total_ec": 2207120.0,
-    "ok": 172,
-    "total": 172
+    "total_ec": 2207230.0,
+    "ok": 173,
+    "total": 173
   },
   "samples": [
     {
@@ -10764,6 +10764,74 @@
           "symbol": "600519"
         }
       ]
+    },
+    {
+      "key": "kline.min_bars",
+      "kwargs": {
+        "symbol": "600519"
+      },
+      "ec": 110.0,
+      "result": {
+        "bar_n": 241,
+        "bars": [
+          {
+            "amount": 6547020003,
+            "close": 1466.43,
+            "hm": "1455",
+            "n": 13,
+            "source": "tencent",
+            "t": "14:55",
+            "volume": 4460900.0
+          },
+          {
+            "amount": 6579239372,
+            "close": 1465.81,
+            "hm": "1456",
+            "n": 15,
+            "source": "tencent",
+            "t": "14:56",
+            "volume": 4482900.0
+          },
+          {
+            "amount": 6579532383,
+            "close": 1465.01,
+            "hm": "1457",
+            "n": 14,
+            "source": "tencent",
+            "t": "14:57",
+            "volume": 4483100.0
+          },
+          {
+            "amount": 6579532383,
+            "close": 1465.01,
+            "hm": "1458",
+            "n": 14,
+            "source": "tencent",
+            "t": "14:58",
+            "volume": 4483100.0
+          },
+          {
+            "amount": 6579532383,
+            "close": 1465.01,
+            "hm": "1459",
+            "n": 13,
+            "source": "tencent",
+            "t": "14:59",
+            "volume": 4483100.0
+          },
+          {
+            "amount": 7007969842,
+            "close": 1465.5,
+            "hm": "1500",
+            "n": 367,
+            "source": "tencent",
+            "t": "15:00",
+            "volume": 4775400.0
+          }
+        ],
+        "trading_day": "2026-11-30",
+        "updated_at": "2026-11-30 15:29:55"
+      }
     }
   ]
 }

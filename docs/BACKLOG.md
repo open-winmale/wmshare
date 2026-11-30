@@ -489,6 +489,12 @@
 
 ## 目录重生成欠账（登记备忘，勿静默欠账）
 
+- **当前欠账（2026-11-30 晚登记）**：script 树自 `6e5258d3` 前进到 `450ab426`
+  （equity-tags 读侧级联防护 + ops seat/room/member/turn 运维面挂载，均为并发
+  会话推的）——本地 `extract_from_scripts.py --check` 红（inventory/metrics 漂移），
+  CI 无 scripts 树自动 SKIP 不受影响。ops 提交含新函数挂载，**重生成可能牵入
+  typed api/docs/计数基线/MCP 路由级联 → 归下一个动 catalog 的独立发版窗口**，
+  不随纯文档批顺带。
 - **~~`extract_from_scripts.py --check` 本地红~~（2026-11-28 已清）**：inventory/
   metrics/metric_taxonomy 已随本批重生成（`upstream_rev b58b0586`，391 = 377 对外 +
   14 内部 allowlist），validate_catalog 全绿。extractor `INCLUDED_NS` 白名单同步放行
@@ -546,23 +552,25 @@ docstring 指针指向不存在的段落）。
 | decoder 拼写 6 处（`defulatFilter`/`Ifilter`/`dateFiled`/`dateFileds`/`valueFiled`/`isamplint`） | `less/lokison/eastdecoder.go`、`transferwolfhelper.go`、`common/transfer.go` | 100+ 行机械替换、零功能收益，不达共享引擎改动门槛（=无绕行且有持续生产损害） |
 | SORTBY 错误文案 | `kernel/analysis/vfunc_global.go:409` EX 写「按 TR **升序**排列」，实现与测试均为**默认降序**（`conop.go:1850-1875`、`vfunc_test.go:4495`、`xs/tests/func/sortby.xs:2`） | **确是真错**，但修一句文案要走 kernel→script（`tools/check/func-catalog.json` + `xs-lang-extension` 两 JSON → 4 个生成物）→skillhub（`evalers-1/2.md` 两分片 + pack 重发 + 家族版本 bump）四跳；与收益不成比例，等下次 kernel 发版顺带 |
 
-**可选余项（G6-G10）**：
+**可选余项（G6-G10）进展**：
 
-- **G6 `docs/api_pack_samples.json` 缺 min_bars 实拍**（`api_pack.json:580-628` 条目齐全
-  但 `sampled` provenance 停在 2026-11-28，早于 11-30 上线）——维护者联网拍摄产物，
-  下次拍摄批次顺带。
-- **G7 无字段级返回结构**：`returns_shape: null`、`fields.json` 的 `fields: []`、
-  openapi 200 响应裸 object、API.md 无「输出字段」表——与 `query_min1_live` 同病
-  （分时包 shape 在 `bars` 数组内部，声明 shape 会触发 audit_units drift WARN）。
-  统一设计另立项。
-- **G8 `inventory.json` 的 kline `exports` 未含 `kline.query_min_bars`**（`functions`
-  里有，exports 清单滞后）——无消费方，纯干净度，随下次脚本树重生成自然收敛。
-- **G9 周边文档未同步**：`docs/INDICATORS.md:85` raw 入口仍只写「1 分钟分时」；
-  `src/wmshare/skills/wmshare/SKILL.md` 决策表无历史分时；4.9.0 CHANGELOG 的
-  `### Docs` 未列示例 38。随下次文档批次。
-- **G10 无成本档自动化锚定**：现有 `test_cost_models_v23.py` 已补双名断言
-  （4.9.2），但 `tools/audit_ec.py` 的 PANEL/HEAVY_PANEL 未加 min_bars 场景。
-  维护者工具、不进 CI，下次对账批次加。
+- ~~**G9 周边文档未同步**~~ **已完成 4.9.4（`9b769fd`）**：INDICATORS 入口句
+  （gen_indicators.py 源头修 + 重生成）、SKILL.md 决策表历史分时行、CHANGELOG
+  [4.9.0] Docs 补列示例 38（`60fd5e1` 引入，`git tag --contains` 实证属 4.9.0）。
+- ~~**G6 `docs/api_pack_samples.json` 缺 min_bars 实拍**~~ **已完成（2026-11-30）**：
+  `generate_api_pack_samples.py --only min_bars` 联网实拍（110 EC，`symbol=600519`
+  返 241 桶真样本），provenance `captured_at` 推进到 2026-11-30（173/173 ok），
+  `api_pack.json` 随 gen_api_docs 并入样本。
+- ~~**G10 无成本档自动化锚定**~~ **已完成（2026-11-30）**：`tools/audit_ec.py` PANEL
+  加「历史分时 seal 档单日」（`kline.query_min_bars`，预估 100~200 EC 档随
+  estimate_cost 双名模型联动）。
+- **G7 无字段级返回结构（仍登记）**：`returns_shape: null`、`fields.json` 的
+  `fields: []`、openapi 200 响应裸 object、API.md 无「输出字段」表——与
+  `query_min1_live` 同病（分时包 shape 在 `bars` 数组内部，声明 shape 会触发
+  audit_units drift WARN）。统一设计另立项。
+- **G8 `inventory.json` 的 kline `exports` 未含 `kline.query_min_bars`（仍登记）**
+  （`functions` 里有，exports 清单滞后）——无消费方，纯干净度，随下次脚本树
+  重生成自然收敛。
 
 ## 2026-11-30 首日实弹验收（分钟线 seal + 对账新容差）
 
