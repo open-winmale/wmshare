@@ -170,6 +170,27 @@ def test_call_batch_guards(cli):
     assert cli.call_batch("kline.query_bars", []) == BatchResult()
 
 
+def test_holdertrade_by_symbol_facade_cap(cli):
+    """受控帽低于通用预检线的门面（_FACADE_LIMIT_CAPS）客户端先行拦下。
+
+    holdertrade.by_symbol 服务端帽 200 < 通用线 500——200~500 区间此前直达服务端
+    撞 INT 受控拒绝（网关映射 500 INTERNAL_ERROR），2026-11-30 生产实证会诱发
+    平台 agent 短窗重试。帽内放行、显式关闭通用线（max_limit=None）不拦。
+    """
+    with pytest.raises(LimitError, match="超过单次上限 200"):
+        cli.holdertrade.by_symbol("600519", limit=201)
+    with pytest.raises(LimitError, match="holdertrade.by_date"):
+        cli.holdertrade.by_symbol("600519", limit=500)  # 通用线不触发（500 不>500），帽拦
+    n_before = len([x for x in cli.session.calls if not x["url"].endswith("/v1/oauth/token")])
+    cli.holdertrade.by_symbol("600519", limit=200)  # 帽值放行，请求照发
+    n_after = len([x for x in cli.session.calls if not x["url"].endswith("/v1/oauth/token")])
+    assert n_after == n_before + 1
+    c = Client(base_url="https://t", client_id="i", client_secret="s",
+               catalog=load(), session=FakeSession(), max_limit=None)
+    c.holdertrade.by_symbol("600519", limit=201)  # 显式关闭通用线：沿用服务端受控报错
+    assert len([x for x in c.session.calls if not x["url"].endswith("/v1/oauth/token")]) == 1
+
+
 # ---------------------------------------------------------------- 错误体系
 def test_catalog_error_message_has_no_keyerror_quotes():
     err = CatalogError("未知函数 'x'", code="function")

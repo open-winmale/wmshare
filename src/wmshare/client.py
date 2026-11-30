@@ -986,6 +986,15 @@ def _public_pool_disabled(env: dict[str, str]) -> bool:
         not in ("", "0", "false", "no", "off")
 
 
+# 服务端受控帽低于通用预检线（max_limit，默认 500）的门面在此逐个登记，键=门面全名、
+# 值=服务端帽。此前 200~500 区间的 limit 直达服务端撞 INT 受控拒绝（网关映射 500
+# INTERNAL_ERROR），2026-11-30 生产实证会诱发平台 agent 短窗重试——客户端先行拦下，
+# 语义与 LimitError 一致、零 EC。帽值以服务端常量为准（holdertrade.MAX_SYMBOL_LIMIT）。
+_FACADE_LIMIT_CAPS: dict[str, int] = {
+    "holdertrade.by_symbol": 200,
+}
+
+
 class Client:
     def __init__(
         self,
@@ -1657,6 +1666,19 @@ class Client:
                         raise LimitError(
                             f"{name}: {p['name']}={v} 超过单次请求上限 {self.max_limit}"
                             "（防止单次拉取过大；可在 Client(max_limit=...) 调整，设 None 关闭）",
+                            code="limit")
+        # 受控帽低于通用预检线的门面（_FACADE_LIMIT_CAPS）：同样只拦 int 实值，
+        # 放行 None/默认值；与上一段同守 max_limit 开关（显式关闭通用线者沿用服务端受控报错）
+        cap = _FACADE_LIMIT_CAPS.get(name)
+        if cap is not None and self.max_limit is not None:
+            for p in params:
+                if p["name"] == "limit" and p["type"] in ("int", "any"):
+                    v = kwargs.get(p["name"], p.get("default"))
+                    if isinstance(v, int) and not isinstance(v, bool) and v > cap:
+                        raise LimitError(
+                            f"{name}: limit={v} 超过单次上限 {cap}"
+                            "（服务端受控帽：逐行收集按长度计费、超线性；更长历史请用"
+                            " holdertrade.by_date 按公告日取，或分段查询）",
                             code="limit")
         def _provided(p: dict) -> bool:
             return p["name"] in kwargs or (sym_override is not None and p["name"] == sym_param)

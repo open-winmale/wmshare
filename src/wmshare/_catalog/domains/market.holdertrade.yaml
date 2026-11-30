@@ -72,7 +72,7 @@ functions:
     layer: L0
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码或带 .SH/.SZ/.BJ 后缀}
-      - {name: limit, type: int, required: false, default: 100, desc: '最近 N 条事件（上限 200，超限受控报错；逐行收集超线性计费，limit=100 冷 ≈5 万 EC）'}
+      - {name: limit, type: int, required: false, default: 100, desc: '最近 N 条事件（上限 200，SDK 侧同帽预检、服务端受控报错；逐行收集超线性计费，limit=100 冷 ≈5 万 EC）'}
     ranges:
       change_vol: [0, 1.0e+10]
       change_ratio: [0, 1]
