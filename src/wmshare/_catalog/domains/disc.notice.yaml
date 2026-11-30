@@ -46,7 +46,7 @@ functions:
       - {name: category, type: string, required: true}
       - {name: window, type: string, required: false}
       - {name: limit, type: int, required: false}
-      - {name: market, type: string, required: false}
+      - {name: market, type: string, required: false, desc: 缺省 cn；网关按标的注册表校验，港/美股显式传 hk/us}
     returns: {desc: ARR · 公告行（date/title/type/url/pdf_url）}
     example: 'notice.query_by_category("回购", "1m", 20)'
     normalize_with: notice.fmt_maps
@@ -58,7 +58,7 @@ functions:
       - {name: date, type: string, required: true}
       - {name: type_regex, type: string, required: false}
       - {name: limit, type: int, required: false}
-      - {name: market, type: string, required: false}
+      - {name: market, type: string, required: false, desc: 缺省 cn；网关按标的注册表校验，港/美股显式传 hk/us}
     returns: {desc: ARR · 公告行（date/title/type/url/pdf_url）}
     example: 'notice.query_on_date("2026-09-30")'
     normalize_with: notice.fmt_maps
@@ -72,7 +72,7 @@ functions:
       - {name: type_regex, type: string, required: false}
       - {name: stock_code, type: string, required: false}
       - {name: limit, type: int, required: false}
-      - {name: market, type: string, required: false}
+      - {name: market, type: string, required: false, desc: 缺省 cn；网关按标的注册表校验，港/美股显式传 hk/us}
     returns: {desc: ARR · 公告行（date/title/type/url/pdf_url）}
     example: 'notice.query_find("2026-01-01", "2026-03-31", "业绩", "", 50)'
     normalize_with: notice.fmt_maps

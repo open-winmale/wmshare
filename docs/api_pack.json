@@ -12462,7 +12462,7 @@
             {
               "name": "period",
               "required": false,
-              "desc": "\"annual\"（年报档，缺省）或 \"quarter\"（季报全档 Q1..Q4）；默认 'annual'"
+              "desc": "\"annual\"（年报档，缺省）\\| \"quarter\"（季报全档 Q1..Q4）\\| \"both\"（单次窗口双视图，返回 {\"annual\", \"quarter\"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4）；默认 'annual'"
             }
           ],
           "returns": {
@@ -12560,7 +12560,7 @@
             {
               "name": "period",
               "required": false,
-              "desc": "\"annual\"（年报档，缺省）或 \"quarter\"（季报全档 Q1..Q4）；默认 'annual'"
+              "desc": "\"annual\"（年报档，缺省）\\| \"quarter\"（季报全档 Q1..Q4）\\| \"both\"（单次窗口双视图，返回 {\"annual\", \"quarter\"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4）；默认 'annual'"
             }
           ],
           "returns": {
@@ -12658,7 +12658,7 @@
             {
               "name": "period",
               "required": false,
-              "desc": "\"annual\"（年报档，缺省）或 \"quarter\"（季报全档 Q1..Q4）；默认 'annual'"
+              "desc": "\"annual\"（年报档，缺省）\\| \"quarter\"（季报全档 Q1..Q4）\\| \"both\"（单次窗口双视图，返回 {\"annual\", \"quarter\"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4）；默认 'annual'"
             }
           ],
           "returns": {
@@ -12756,7 +12756,7 @@
             {
               "name": "period",
               "required": false,
-              "desc": "\"annual\"（年报档，缺省）或 \"quarter\"（季报全档 Q1..Q4）；默认 'annual'"
+              "desc": "\"annual\"（年报档，缺省）\\| \"quarter\"（季报全档 Q1..Q4）\\| \"both\"（单次窗口双视图，返回 {\"annual\", \"quarter\"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4）；默认 'annual'"
             }
           ],
           "returns": {
@@ -23337,7 +23337,7 @@
               },
               "script_files": {},
               "mode": "call",
-              "market": "cn"
+              "market": "hk"
             }
           },
           "sample": {
@@ -23702,7 +23702,7 @@
               },
               "script_files": {},
               "mode": "call",
-              "market": "cn"
+              "market": "hk"
             }
           },
           "sample": {
@@ -24067,7 +24067,7 @@
               },
               "script_files": {},
               "mode": "call",
-              "market": "cn"
+              "market": "hk"
             }
           },
           "sample": {
@@ -24432,7 +24432,7 @@
               },
               "script_files": {},
               "mode": "call",
-              "market": "cn"
+              "market": "hk"
             }
           },
           "sample": {
@@ -24797,7 +24797,7 @@
               },
               "script_files": {},
               "mode": "call",
-              "market": "cn"
+              "market": "hk"
             }
           },
           "sample": {
@@ -25035,7 +25035,7 @@
               },
               "script_files": {},
               "mode": "call",
-              "market": "cn"
+              "market": "hk"
             }
           },
           "sample": {

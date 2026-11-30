@@ -89,8 +89,11 @@ cat.functions_by_domain()             # 按域列全部函数名（cli.call 的�
 
 ### 2.5 多市场
 
-`Client(market="cn" | "hk" | "us")`，缺省 cn。代码与市场不匹配服务端直接拒绝
-（cn 查 `00700` 报 market mismatch）。批次不能跨市场（第 5.4 节）。
+`Client(market="cn" | "hk" | "us")`，缺省 cn。4.9.0 起**每次调用按优先级解析市场**：
+显式参数（`market=`，notice 族等目录参数）> **代码形态推断**（6 位数字=cn、5 位数字=hk；
+字母码在 kline/notice 域=us）> 会话默认。港美股代码在 cn 客户端不再误发到错误注册表——
+推断外的情形（特殊码长、白名单外域的字母码）服务端仍会拒，错误信息会写明标的归属
+注册表与两种修法（换会话市场 / 显式传参）。批次不能跨市场（第 5.4 节）。
 
 美股用**裸代码**（`AAPL`、`BRK_B`）：带交易所后缀的 `AAPL.O`/`BRK.N` 上游会当成宏观序列，
 指标脚本里的 `symbol` 变量不绑定（`_LAST` 族 500、分位静默返 0）。SDK 已按随包代码表
@@ -132,6 +135,12 @@ cli.kline.bars("600519", begin="2026-01-01", end="2026-06-30")
 cli.kline.bars("600519", n=20, freq="W")            # 周 K；freq="M" 为月 K
 cli.kline.bars("AAPL", n=12, freq="M", adj="qfq")   # 月 K + 前复权
 
+# 取数选型（详见 §5.5）：日更=query_last / snapshot（列表 ≥3 票自动批量）；
+# 历史回补=bars(begin=, end=) 一次拿全区间。query_at_anchor 是 bars 区间分页
+# 的底层切片原语（anchor_date 缺省=今天），别拿它做逐日更新。
+cli.kline.last("600519")                              # 最新一根 bar（日更最省）
+cli.kline.snapshot(["600519", "000858", "601088"])   # 多票快照（≥3 票自动批量）≈60~90 EC/票
+
 # 盘中：最新快照 / 实时（休市时 live 返回最近收盘快照）
 cli.kline.snapshot("600519")            # {'close': ..., 'chg_20d': ...}
 cli.kline.min1("600519")                # 当日 1 分钟分时
@@ -142,7 +151,10 @@ cli.moneyflow.last("600519")            # net_mf = 821186700（8.2 亿元）
 # 三大报表 + 主要指标（三加一，cn/hk/us；行 = {k: 披露科目原文, vals: {期次: 值}}）
 cli.statements.income("600519", years=1)          # 利润表，披露原币（元）
 cli.statements.indicators("00700", years=2)       # 主要指标（fin_indicator 宽表）
-cli.statements.income("600519", period="quarter") # 季报全档，期次键 "2026:Q1"
+cli.statements.income("600519", period="quarter") # 季报全档，期次键 "2026-Q1"
+# 年报+季报双视图一次拉取（4.9.0）：同一批季度文档只付一遍 store 读取钱，约省 1/4
+views = cli.statements.income("600519", years=5, period="both")
+# views = {"annual": DataFrame（键=纯年份）, "quarter": DataFrame（键="2026-Q1"）}
 # 完整可运行版：examples/11_statements_tour.py（含审计意见）
 
 # 指标码取数（码先查目录；分位 0=最低 1=最高）
@@ -451,6 +463,29 @@ res.results["600519"]["ma60"]     # 23 字段快照（kline_date/kline_sas 为 N
 close/涨跌幅不可信（实测同一港股标的混批后涨跌方向都相反）。跨市场分别调用：
 `kline.snapshot` 每市场 1 次请求（批量原生路由），其余接口按 ⌈N/500⌉ 分批
 （A 股 12 批 + 港股 6 批 + 美股 11 批 = 29 次）。
+
+### 5.5 K 线回补 vs 日更：两种负载，两种取法（别混用）
+
+K 线读取在 SDK 里有明确分工，混用是真实烧钱事故的根源（2026-11-30 有用户拿
+回补原语做逐日更新，单票每天重复拉千根大页 ≈2.3 万 EC，全市场一天烧掉 2 亿 EC）：
+
+| 负载 | 正确入口 | EC 量级（实测口径） |
+|---|---|---|
+| **历史回补**（首拉全史） | `cli.kline.bars(sym, begin=, end=)`——自动锚点切片补齐任意区间，计费 ≈区间实际根数 ×60~75 | 一次付清，无浪费 |
+| 分页翻全史（底层原语） | `kline.query_at_anchor(sym, N, anchor)`——**仅作 bars 区间分页的切片用**；anchor_date 缺省=今天 | 千根页冷 2.3万~7.2万 EC、memo 热 ≈232（2026-11-28/11-30 实测） |
+| **日更**（补最新一根） | `cli.kline.last(sym)`（单票）/ `cli.kline.snapshot(codes)`（列表 ≥3 票自动路由批量原生，≈60~90 EC/票） | 每票每天百级 EC |
+
+三条纪律：
+
+1. **回补完成后切日更入口**——日更永远不要重拉大窗口；补区间缺口用
+   `bars(begin=上次同步日, end=今天)`，计费只算区间内的几根。
+2. **回补脚本调低 EC 告警阈值**：`Client(ec_warn_threshold=20_000)`——单页冷读
+   2~7 万 EC 高于默认告警线（10 万）的口径不含千根页组合，回补时超限告警要当场可见。
+3. 千根大页需要拆分时交给 `bars(begin=, end=)`（SDK 自动切片），不要手写
+   `query_at_anchor` 循环——锚点推进、覆盖判定、停机条件 SDK 都已处理对。
+
+完整对照演示：`examples/37_backfill_vs_daily.py`（日更批量快照 / 缺口补齐 /
+反模式成本对照，离线可跑）。
 
 ## 6. 多市场与港美专项
 

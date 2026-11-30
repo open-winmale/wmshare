@@ -2,10 +2,11 @@
 
 前提：凭证可选——无凭证自动免注册免费试用（真实数据、需网络）
 运行：python examples/11_statements_tour.py
-学到：报表行结构（k 科目键=披露科目原文/cn 同列名/vals 各期值，金额=披露原币）；period="quarter" 取季报全档；审计意见按年报
+学到：报表行结构（k 科目键=披露科目原文/cn 同列名/vals 各期值，金额=披露原币）；period="quarter" 取季报全档；period="both" 双视图一次拉取（4.9.0，替代两次调用约省 1/4）；审计意见按年报
 文档：docs/GUIDE.md（单票菜谱·三大报表）
 """
 import wmshare
+from wmshare.errors import UsageError
 
 SYMBOL = "600519"
 
@@ -28,6 +29,21 @@ def main(cli=None) -> None:
     if q_first:
         qk = sorted(q_first["vals"], reverse=True)[:3]
         print(f"季报档（近 3 期）：{qk}")
+
+    # ---- 双视图一次拉取（4.9.0）：period="both" 返回 {"annual", "quarter"} 两个 DF ----
+    # 同一批季度文档只付一遍 store 读取钱——要年报+季报两个视图时替代调两次，约省 1/4
+    try:
+        views = cli.statements.income(SYMBOL, years=3, period="both")
+        a_first = next((r for r in views["annual"].to_dict("records") if r.get("vals")), None)
+        q_view = next((r for r in views["quarter"].to_dict("records") if r.get("vals")), None)
+        if a_first and q_view:
+            print(f"双视图：年报键 {sorted(a_first['vals'], reverse=True)[:2]}；"
+                  f"季报键 {sorted(q_view['vals'], reverse=True)[:2]}")
+    except UsageError as e:
+        if getattr(e, "code", "") == "replay_unsupported":
+            print("双视图 period=\"both\"：离线回放未拍摄（4.9.0 新面），live 环境一次窗口返回两视图")
+        else:
+            raise
 
     # ---- 审计意见（按年报，cn）----
     audit = cli.statements.audit(SYMBOL)

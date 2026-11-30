@@ -133,7 +133,9 @@ def _filter_by_date(rows: Any, begin: str, end: str, key: str, limit: int) -> An
     if limit and len(rows) >= limit and dates and min(dates) > b.isoformat():
         raise LimitError(
             f"区间未被覆盖：单次返回 {len(rows)} 行（上限 {limit}），最早仅到 {min(dates)}；"
-            "请缩小 begin/end 或调大 Client(max_limit=...)（上游单次硬上限 10000 行）",
+            "上游服务端单次窗口有域级帽（kline 1000、moneyflow 500 等，2026-11-24 起），"
+            "调大 Client(max_limit=...) 不能突破服务端帽；请缩小 begin/end 分段取"
+            "（kline/moneyflow 的 bars 门面 begin/end 会自动锚点切片补齐）",
             code="range")
     return out
 
@@ -2140,13 +2142,32 @@ class StatementsApi(_Api):
         return int(years)
 
     def _statement(self, kind: str, symbol: str, years: int, period: str) -> Any:
-        from wmshare._stmt_xs import build_statement_xs, infer_market
+        from wmshare._stmt_xs import (build_statement_both_xs, build_statement_xs,
+                                      infer_market)
 
         catalog = self._kind_catalog(kind)
         years = self._validate_years(years)
-        if period not in ("annual", "quarter"):
-            raise UsageError(f"未知 period={period!r}；可选 'annual'（年报档）| 'quarter'（季报全档）",
-                             code="params") from None
+        if period not in ("annual", "quarter", "both"):
+            raise UsageError(
+                f"未知 period={period!r}；可选 'annual'（年报档）| 'quarter'（季报全档）"
+                "| 'both'（双视图一次拉取：单次窗口返回 {annual, quarter} 两个 DataFrame，"
+                "替代 annual+quarter 两次调用——quarter 文档是 annual 的真子集，"
+                "两次调用约多付 1/4 财报成本）",
+                code="params") from None
+        if period == "both":
+            xs = build_statement_both_xs(catalog, symbol, years)
+            rows = self._c.eval_result(xs, symbol=symbol, market=infer_market(symbol))
+            views = rows if isinstance(rows, dict) else {}
+            out: dict[str, Any] = {}
+            # 2.0 期次键归一：上游键 "2026:Q1" → "2026-Q1"（全库连字符口径）
+            for view in ("annual", "quarter"):
+                sub = views.get(view) or []
+                for r in sub if isinstance(sub, list) else []:
+                    if isinstance(r, dict) and isinstance(r.get("vals"), dict):
+                        r["vals"] = {re.sub(r"^(\d{4}):Q(\d)$", r"\1-Q\2", k): v
+                                     for k, v in r["vals"].items()}
+                out[view] = _out(sub)
+            return out
         xs = build_statement_xs(catalog, symbol, years, period)
         rows = self._c.eval_result(xs, symbol=symbol, market=infer_market(symbol))
         # 2.0 期次键归一：quarter 档上游键 "2026:Q1" → "2026-Q1"（全库连字符口径）
@@ -2163,7 +2184,7 @@ class StatementsApi(_Api):
 
         :param symbol: 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场）
         :param years: 期数 1..12（缺省 5；季报档=总期数）
-        :param period: "annual"（年报档，缺省）或 "quarter"（季报全档 Q1..Q4）
+        :param period: "annual"（年报档，缺省）| "quarter"（季报全档 Q1..Q4）| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4）
         """
         return self._statement("balance", symbol, years, period)
 
@@ -2173,7 +2194,7 @@ class StatementsApi(_Api):
 
         :param symbol: 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场）
         :param years: 期数 1..12（缺省 5；季报档=总期数）
-        :param period: "annual"（年报档，缺省）或 "quarter"（季报全档 Q1..Q4）
+        :param period: "annual"（年报档，缺省）| "quarter"（季报全档 Q1..Q4）| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4）
         """
         return self._statement("income", symbol, years, period)
 
@@ -2183,7 +2204,7 @@ class StatementsApi(_Api):
 
         :param symbol: 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场）
         :param years: 期数 1..12（缺省 5；季报档=总期数）
-        :param period: "annual"（年报档，缺省）或 "quarter"（季报全档 Q1..Q4）
+        :param period: "annual"（年报档，缺省）| "quarter"（季报全档 Q1..Q4）| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4）
         """
         return self._statement("cashflow", symbol, years, period)
 
@@ -2193,7 +2214,7 @@ class StatementsApi(_Api):
 
         :param symbol: 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场）
         :param years: 期数 1..12（缺省 5；季报档=总期数）
-        :param period: "annual"（年报档，缺省）或 "quarter"（季报全档 Q1..Q4）
+        :param period: "annual"（年报档，缺省）| "quarter"（季报全档 Q1..Q4）| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4）
         """
         return self._statement("indicators", symbol, years, period)
 

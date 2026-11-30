@@ -509,6 +509,16 @@ def test_examples_index_covers_dir():
     """examples/README.md 课程表必须覆盖目录里每个脚本（防孤儿示例）。"""
     index = (EXAMPLES / "README.md").read_text(encoding="utf-8")
     scripts = sorted(p.name for p in EXAMPLES.glob("*.py"))
-    assert len(scripts) == 36, f"示例应恰为 36 个（编号课程），实际 {len(scripts)}：{scripts}"
+    assert len(scripts) == 37, f"示例应恰为 37 个（编号课程），实际 {len(scripts)}：{scripts}"
     for name in scripts:
         assert f"`{name}`" in index, f"examples/README.md 缺 {name} 的索引行"
+
+
+def test_37_backfill_vs_daily(snapshot, capsys):
+    _load("37_backfill_vs_daily.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "日更（批量快照一次请求）" in out
+    assert "≈60~90 EC/票" in out
+    assert "缺口补齐" in out and "replay_unsupported" in out  # 离线未拍摄面如实标注
+    assert "反面教材 kline.query_at_anchor" in out and "anchor_page" in out
+    assert "勿当日更" in out or "日更请回到" in out

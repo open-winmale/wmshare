@@ -384,3 +384,35 @@ def test_cost_estimate_available_offline_on_both_clients():
         assert est["model"] == "rows_per_symbol"
         assert est["ec_lo"] == 50_400
         assert cli.cost_estimate("kline.snapshot")["model"] == "first_touch"
+
+
+# ---------------------------------------------------------------- 4.9.0 成本提示
+def test_cost_estimate_range_rows_covers_friendly_names(cli):
+    """区间模型同时命中目录名与友好门面名（此前只认发不出去的目录名）。"""
+    a = cli.cost_estimate("kline.query_bars", begin="2026-01-01", end="2026-03-01")
+    b = cli.cost_estimate("kline.bars", begin="2026-01-01", end="2026-03-01")
+    c = cli.cost_estimate("moneyflow.bars", begin="2026-01-01", end="2026-03-01")
+    for est in (a, b, c):
+        assert est["model"] == "range_rows"
+    assert a["ec_lo"] == b["ec_lo"] == c["ec_lo"]
+    # 超限分支的引导文案指向友好门面全名（补 cli. 前缀）
+    est_cap = cli.cost_estimate("kline.query_bars", limit=2000)
+    assert "cli.kline.bars(begin=, end=)" in est_cap["note"]
+
+
+def test_cost_estimate_anchor_page_honest_none(cli):
+    """回补分页原语如实返回 None（冷/热差 300 倍不编造数字），note 注明实测日期并指路日更入口。"""
+    est = cli.cost_estimate("kline.query_at_anchor", sym="00204", limit=1000)
+    assert est["model"] == "anchor_page"
+    assert est["ec_lo"] is None and est["ec_hi"] is None
+    assert "2026-11-30" in est["note"]
+    assert "cli.kline.bars" in est["note"] and "cli.kline.snapshot" in est["note"]
+
+
+def test_replay_statements_both_unsupported():
+    """period="both" 是 4.9.0 新面：冻结夹具无 quarter 键数据，显式 replay_unsupported 不造假。"""
+    from replay_client import replay_client
+
+    demo = replay_client()
+    with pytest.raises(UsageError, match="replay_unsupported|未拍摄"):
+        demo.statements.income("600519", period="both")

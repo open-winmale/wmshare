@@ -2974,7 +2974,7 @@ cli.statements.audit("600519")
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场） |
 | `years` | integer | 否 | `5` | 期数 1..12（缺省 5；季报档=总期数） |
-| `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）或 "quarter"（季报全档 Q1..Q4） |
+| `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）\| "quarter"（季报全档 Q1..Q4）\| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4） |
 
 **`cli.statements.cashflow`** — 现金流量表（fin_cashflow 宽表；cn/hk/us）→ DataFrame（k=科目原文，vals=各期值）。
 
@@ -2982,7 +2982,7 @@ cli.statements.audit("600519")
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场） |
 | `years` | integer | 否 | `5` | 期数 1..12（缺省 5；季报档=总期数） |
-| `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）或 "quarter"（季报全档 Q1..Q4） |
+| `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）\| "quarter"（季报全档 Q1..Q4）\| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4） |
 
 **`cli.statements.income`** — 利润表（fin_income 宽表；cn/hk/us）→ DataFrame（k=科目原文，vals=各期值）。
 
@@ -2990,7 +2990,7 @@ cli.statements.audit("600519")
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场） |
 | `years` | integer | 否 | `5` | 期数 1..12（缺省 5；季报档=总期数） |
-| `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）或 "quarter"（季报全档 Q1..Q4） |
+| `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）\| "quarter"（季报全档 Q1..Q4）\| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4） |
 
 **`cli.statements.indicators`** — 主要指标（fin_indicator 宽表；cn/hk/us）→ DataFrame（k=指标原文，vals=各期值）。
 
@@ -2998,7 +2998,7 @@ cli.statements.audit("600519")
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场） |
 | `years` | integer | 否 | `5` | 期数 1..12（缺省 5；季报档=总期数） |
-| `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）或 "quarter"（季报全档 Q1..Q4） |
+| `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）\| "quarter"（季报全档 Q1..Q4）\| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4） |
 
 **`cli.statements.notes`** — 财报附注明细：某科目某报告期的已提取附注（A 股）→ dict。
 
@@ -6549,9 +6549,9 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 |---|---|---|---|---|---|---|
 | `notice.query_by_symbol` | 单票公告列表 | 原始数据 | L0 | `sym:string` — 6 位裸码（港股 5 位） · `window:string?` — 时间窗 · `type_regex:string?` — 类型正则 · `limit:int?` | ARR · 公告行（date/title/type/url/pdf_url）；字段 date:string（公告日） / announce_date:string（公告日（同 date）） / available_at:string?（入库可见时间） / code:string（证券代码） / name:string（证券简称） / type:string（公告类型） / title:string（标题） / url:string?（网页链接） / pdf_url:string?（PDF 链接） | — | 例：`cli.call("notice.query_by_symbol", sym='600519', window='3m', type_regex='', limit=20)`
 | `notice.query_recent` | 近期公告（全市场） | 原始数据 | L0 | `window:string?` · `type_regex:string?` · `limit:int?` · `market:string?` — 缺省 cn | ARR · 公告行（date/title/type/url/pdf_url）；字段 date:string（公告日） / announce_date:string（公告日（同 date）） / available_at:string?（入库可见时间） / code:string（证券代码） / name:string（证券简称） / type:string（公告类型） / title:string（标题） / url:string?（网页链接） / pdf_url:string?（PDF 链接） | — | 例：`cli.call("notice.query_recent", window='7d', type_regex='', limit=50)`
-| `notice.query_by_category` | 按类别查公告 | 原始数据 | L0 | `category:string` · `window:string?` · `limit:int?` · `market:string?` | ARR · 公告行（date/title/type/url/pdf_url）；字段 date:string（公告日） / announce_date:string（公告日（同 date）） / available_at:string?（入库可见时间） / code:string（证券代码） / name:string（证券简称） / type:string（公告类型） / title:string（标题） / url:string?（网页链接） / pdf_url:string?（PDF 链接） | — | 例：`cli.call("notice.query_by_category", category='回购', window='1m', limit=20)`
-| `notice.query_on_date` | 指定日期公告 | 原始数据 | L0 | `date:string` · `type_regex:string?` · `limit:int?` · `market:string?` | ARR · 公告行（date/title/type/url/pdf_url）；字段 date:string（公告日） / announce_date:string（公告日（同 date）） / available_at:string?（入库可见时间） / code:string（证券代码） / name:string（证券简称） / type:string（公告类型） / title:string（标题） / url:string?（网页链接） / pdf_url:string?（PDF 链接） | — | 例：`cli.call("notice.query_on_date", date='2026-09-30')`
-| `notice.query_find` | 按日期区间查公告 | 原始数据 | L0 | `from_date:string` · `to_date:string` · `type_regex:string?` · `stock_code:string?` · `limit:int?` · `market:string?` | ARR · 公告行（date/title/type/url/pdf_url）；字段 date:string（公告日） / announce_date:string（公告日（同 date）） / available_at:string?（入库可见时间） / code:string（证券代码） / name:string（证券简称） / type:string（公告类型） / title:string（标题） / url:string?（网页链接） / pdf_url:string?（PDF 链接） | — | 例：`cli.call("notice.query_find", from_date='2026-01-01', to_date='2026-03-31', type_regex='业绩', stock_code='', limit=50)`
+| `notice.query_by_category` | 按类别查公告 | 原始数据 | L0 | `category:string` · `window:string?` · `limit:int?` · `market:string?` — 缺省 cn；网关按标的注册表校验，港/美股显式传 hk/us | ARR · 公告行（date/title/type/url/pdf_url）；字段 date:string（公告日） / announce_date:string（公告日（同 date）） / available_at:string?（入库可见时间） / code:string（证券代码） / name:string（证券简称） / type:string（公告类型） / title:string（标题） / url:string?（网页链接） / pdf_url:string?（PDF 链接） | — | 例：`cli.call("notice.query_by_category", category='回购', window='1m', limit=20)`
+| `notice.query_on_date` | 指定日期公告 | 原始数据 | L0 | `date:string` · `type_regex:string?` · `limit:int?` · `market:string?` — 缺省 cn；网关按标的注册表校验，港/美股显式传 hk/us | ARR · 公告行（date/title/type/url/pdf_url）；字段 date:string（公告日） / announce_date:string（公告日（同 date）） / available_at:string?（入库可见时间） / code:string（证券代码） / name:string（证券简称） / type:string（公告类型） / title:string（标题） / url:string?（网页链接） / pdf_url:string?（PDF 链接） | — | 例：`cli.call("notice.query_on_date", date='2026-09-30')`
+| `notice.query_find` | 按日期区间查公告 | 原始数据 | L0 | `from_date:string` · `to_date:string` · `type_regex:string?` · `stock_code:string?` · `limit:int?` · `market:string?` — 缺省 cn；网关按标的注册表校验，港/美股显式传 hk/us | ARR · 公告行（date/title/type/url/pdf_url）；字段 date:string（公告日） / announce_date:string（公告日（同 date）） / available_at:string?（入库可见时间） / code:string（证券代码） / name:string（证券简称） / type:string（公告类型） / title:string（标题） / url:string?（网页链接） / pdf_url:string?（PDF 链接） | — | 例：`cli.call("notice.query_find", from_date='2026-01-01', to_date='2026-03-31', type_regex='业绩', stock_code='', limit=50)`
 | `notice.signal_has_buyback` | 窗口内是否有回购公告 | 指标 | L0 | `sym:string` · `window:string?` | bool | — | 例：`cli.call("notice.signal_has_buyback", sym='600519', window='6m')`
 | `notice.signal_has_reduction` | 窗口内是否有减持公告 | 指标 | L0 | `sym:string` · `window:string?` | bool | — | 例：`cli.call("notice.signal_has_reduction", sym='600519', window='6m')`
 | `notice.signal_has_insider_buy` | 窗口内是否有增持公告 | 指标 | L0 | `sym:string` · `window:string?` | bool | — | 例：`cli.call("notice.signal_has_insider_buy", sym='600519', window='6m')`

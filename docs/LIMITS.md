@@ -9,7 +9,7 @@
 | 限制 | 默认值 | 行为 | 突破方式 |
 |---|---|---|---|
 | 单次调用计费封顶 | **1,000,000 EC** | 2026-11-30 起服务端对单次请求的**实扣 EC** 封顶：执行与返回不受影响（结果完整、无新错误码），超出部分不计费；`cost_estimate` 的 `ec_hi` 反映工作量而非实扣，重活实扣以此为准 | 无需绕过——重活照跑、账单封顶；控制算力消耗另见 §4 |
-| `Client(max_limit=500)` 单次行数/标的数 | **500** | 批量标的数超限抛 `LimitError(code="limit")` | `batch_all()` 自动分批；或构造时显式放开 |
+| `Client(max_limit=500)` 单次行数/标的数 | **500** | 批量标的数超限抛 `LimitError(code="limit")`；注意这条通用熔断线**先于**域帽触发——kline 服务端帽是 1000，需要单页 >500 根时构造 `Client(max_limit=1000)` 对齐（4.9.0 起超限报错会附域级上限与区间分页入口引导） | `batch_all()` 自动分批；或构造时显式放开 |
 | `moneyflow.query_bars` 服务端单次行数上限 | **500** | 2026-11-24 起 script `store_limit` 对超限**无条件拒绝**（背景：11-16 老客户端 `limit=10000` 全历史单笔 5.15M EC）；SDK 门面 `moneyflow.bars` 预先拦截并引导分页 | 更长历史走 `moneyflow.bars(begin=, end=)` 自动锚点分页（计费≈区间行数），或显式分段 n≤500 |
 | `kline.query_bars` / `bonus.query_list` / `cbond.kline_window` / `cbond.query` 服务端单次上限 | **1000 / 500 / 1000 / 500** | 2026-11-24 起 script 侧对超限**无条件拒绝**（同 moneyflow 范式；`INT(文案)` 受控抛错，EC≈0）；SDK 门面先按 `max_limit` 拦截，服务端上限是兜底 | `kline.bars(begin=, end=)` 锚点分页；bonus 按年分段；cbond 减小 n/limit |
 | `futures.holding` 单次行数上限 | **500** | 单合约会员行实测最多 90（2026-11-23）；不给合约时按上游顺序截取，不做跨合约成交量排序（1 万行 SORTBY 成本过高） | 减小 `limit`；按合约查询才有会员排名 |
@@ -65,7 +65,7 @@
 
 | 项 | 值 | 说明 |
 |---|---|---|
-| 单次 EC 告警阈值 | **100,000** | `Client(ec_warn_threshold=...)` 可调；`None` 关闭 |
+| 单次 EC 告警阈值 | **100,000** | `Client(ec_warn_threshold=...)` 可调；`None` 关闭。回补/深页负载建议显式调低（如 20,000）——K 线千根大页冷读 2.3万~7.2万 EC 低于默认线不会告警（2026-11-28/11-30 实测，见 GUIDE §5.5） |
 | 成本预估 | `cli.cost_estimate(name, **params)` | 纯离线返回 `{ec_lo, ec_hi, model, note}`；无模型如实返回 `None` |
 | 列投影 `_fields=` | **不降 EC** | EC 按服务端物化行计，投影只收窄返回体 |
 | 原生批量 vs 逐票 | 批量原生便宜约两个数量级 | 列表 ≥3 票自动走原生路由（`native_batch=True` 默认）；具体数字用 `cli.cost_estimate` 先估 |
@@ -95,4 +95,9 @@ missing = [c for c in codes if c not in res.results] if res.truncated else []
 # 历史批量：边取边落盘，避免内存峰值
 for part in cli.batch_iter("kline.query_bars", codes, batch_size=200):
     write(part.results)
+
+# 日更只补增量：一根 ≈ 百级 EC；不要重拉大窗口（回补 vs 日更见 GUIDE §5.5）
+cli.kline.last("600519")
+cli.kline.bars("600519", begin="2026-11-27", end="2026-11-28")   # 缺口补齐
+cli.kline.snapshot(codes)              # 批量（≥3 票自动原生路由）≈60~90 EC/票
 ```

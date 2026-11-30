@@ -1979,6 +1979,8 @@ class NoticeNS(_Ns):
     def query_by_category(self, category: str, window: str | None = None, limit: int | None = None, market: str | None = None, _raw: bool = False) -> Any:
         """按类别查公告
 
+:param market: 缺省 cn；网关按标的注册表校验，港/美股显式传 hk/us
+
 :returns: ARR · 公告行（date/title/type/url/pdf_url）
         """
         kw: dict[str, Any] = {"category": category}
@@ -1993,6 +1995,8 @@ class NoticeNS(_Ns):
     def query_on_date(self, date: str, type_regex: str | None = None, limit: int | None = None, market: str | None = None, _raw: bool = False) -> Any:
         """指定日期公告
 
+:param market: 缺省 cn；网关按标的注册表校验，港/美股显式传 hk/us
+
 :returns: ARR · 公告行（date/title/type/url/pdf_url）
         """
         kw: dict[str, Any] = {"date": date}
@@ -2006,6 +2010,8 @@ class NoticeNS(_Ns):
 
     def query_find(self, from_date: str, to_date: str, type_regex: str | None = None, stock_code: str | None = None, limit: int | None = None, market: str | None = None, _raw: bool = False) -> Any:
         """按日期区间查公告
+
+:param market: 缺省 cn；网关按标的注册表校验，港/美股显式传 hk/us
 
 :returns: ARR · 公告行（date/title/type/url/pdf_url）
         """

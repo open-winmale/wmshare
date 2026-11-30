@@ -113,6 +113,103 @@ def build_statement_xs(catalog: str, symbol: str, years: int, period: str) -> li
     return lines
 
 
+def build_statement_both_xs(catalog: str, symbol: str, years: int) -> list[str]:
+    """生成双视图（annual+quarter）单次窗口读取的 XS 行列表（4.9.0）。
+
+    单次 ``store.query`` 拉 ``years*4`` 个季度文档，脚本内双透视一次返回
+    ``{"annual": 行数组, "quarter": 行数组}``：annual 视图只留 Q4 档
+    （vals 键=纯年份，≤years 个年份），quarter 视图取最新 ``years`` 个季档
+    （键=``年:Q季``）。语义与分别调 ``period="annual"``/``"quarter"`` 等价。
+
+    为什么要合并：宽表是季度粒度，quarter 档拉的文档是 annual 档的真子集——
+    两次调用是同一批文档付两遍 store 读取钱（实测约占单表财报成本 1/4）。
+    annual/quarter 单视图模板（:func:`build_statement_xs`）保持不变，双视图
+    只在新入口生效。
+    """
+    years = max(1, min(int(years), _MAX_PERIODS))
+    sym = str(symbol).strip()
+    q_cap = max(8, min(years * 4, 200))
+    meta_pairs = ", ".join(f'"{c}": 1' for c in _META_COLS)
+    lines = [
+        f'sym := "{sym}"',
+        "key := quote.market(sym) + \".\" + sym",
+        f'docs := DEFAULT(store.query("{catalog}", key, {q_cap}, '
+        '{"window": true, "samplingtype": samplingtype.Quarter}), [])',
+        "kept := []",
+        "for _, d := range docs {",
+        "  kept = kept.append(d)",
+        "}",
+        # 新→旧排序（annual+sampling 拼串比较，等长档位字符串序即时间序）
+        "for i := 0; i < LEN(kept); i++ {",
+        "  for j := i + 1; j < LEN(kept); j++ {",
+        '    ki := STRING(DEFAULT(kept[i].annual, 0)) + STRING(DEFAULT(kept[i].sampling, "Q4"))',
+        '    kj := STRING(DEFAULT(kept[j].annual, 0)) + STRING(DEFAULT(kept[j].sampling, "Q4"))',
+        "    if ki < kj {",
+        "      tmp := kept[i]",
+        "      kept[i] = kept[j]",
+        "      kept[j] = tmp",
+        "    }",
+        "  }",
+        "}",
+        f"if LEN(kept) > {years * 4} {{",
+        "    kept2 := []",
+        f"    for t := 0; t < {years * 4}; t++ {{",
+        "        kept2 = kept2.append(kept[t])",
+        "    }",
+        "    kept = kept2",
+        "}",
+        # quarter 视图只取最新 years 个季档（与单视图 quarter 的 years 语义对齐）
+        "keptq := kept",
+        f"if LEN(kept) > {years} {{",
+        "    keptq2 := []",
+        f"    for t := 0; t < {years}; t++ {{",
+        "        keptq2 = keptq2.append(kept[t])",
+        "    }",
+        "    keptq = keptq2",
+        "}",
+        f"META := {{{meta_pairs}}}",
+        'out := {"annual": [], "quarter": []}',
+        "if LEN(kept) > 0 {",
+        "  for _, col := range KEYS(kept[0]) {",
+        "    c := STRING(col)",
+        '    if !ISNIL(META[c]) {',
+        "      continue",
+        "    }",
+        "    valsA := {}",
+        "    valsQ := {}",
+        "    for _, d := range kept {",
+        '      y := STRING(DEFAULT(d.annual, ""))',
+        '      q := STRING(DEFAULT(d.sampling, "Q4"))',
+        "      v := DEFAULT(d[c], nil)",
+        "      if ISNIL(v) {",
+        "        continue",
+        "      }",
+        '      if q == "Q4" {',
+        "        valsA[y] = v",
+        "      }",
+        "    }",
+        "    for _, d := range keptq {",
+        '      y := STRING(DEFAULT(d.annual, ""))',
+        '      q := STRING(DEFAULT(d.sampling, "Q4"))',
+        "      v := DEFAULT(d[c], nil)",
+        "      if ISNIL(v) {",
+        "        continue",
+        "      }",
+        '      valsQ[y + ":" + q] = v',
+        "    }",
+        "    if LEN(valsA) > 0 {",
+        '      out["annual"] = out["annual"].append({"k": c, "cn": c, "vals": valsA})',
+        "    }",
+        "    if LEN(valsQ) > 0 {",
+        '      out["quarter"] = out["quarter"].append({"k": c, "cn": c, "vals": valsQ})',
+        "    }",
+        "  }",
+        "}",
+        "return out",
+    ]
+    return lines
+
+
 # ---- 财报附注（cn；上游 sys/rptdom 域）与会计政策（cn；专业版同款提取库） ----
 
 _POLICY_HIST_FIELDS = (

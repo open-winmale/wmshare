@@ -29,6 +29,7 @@ if TYPE_CHECKING:  # 前向引用：运行时惰性导入，避免潜在环
 
 from wmshare._credentials import DEFAULT_CREDENTIAL_PATH, read_credentials_file
 from wmshare._endpoints import validate_base_url
+from wmshare._stmt_xs import infer_market
 from wmshare.catalog import Catalog, load
 from wmshare.errors import (
     APPID_GUIDANCE, ApiError, AuthError, CatalogError, WmshareError, LimitError,
@@ -306,18 +307,22 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
     except (TypeError, ValueError):
         rows = None
     if name.startswith(("kline.query_bars", "moneyflow.query_bars",
+                        "kline.bars", "moneyflow.bars",
                         "bonus.query_list", "cbond.query")):
         if p.get("begin") and p.get("end") and not name.startswith(("bonus.", "cbond.")):
             # 日 K/资金流区间查询走锚点分页：服务端窗口右端锚在 anchor，只物化
             # ≤end 的行、覆盖 begin 即停——计费 ≈ 区间实际根数（不客户端砍量、
             # 不静默截断）。估算用自然日跨度的交易日密度区间，不是承诺。
+            # 门面名（cli.kline.bars）与目录名（kline.query_bars）都在匹配面里：
+            # 4.9.0 前只认目录名，而目录合同并不接受 begin/end——区间唯一可达
+            # 入口是友好门面，按门面名估算却落空。
             days = max(1, abs(_days_between(p["begin"], p["end"])) + 1)
             lo = int(days * 0.6) + 5
             out.update(ec_lo=lo * EC_PER_ROW[0], ec_hi=days * EC_PER_ROW[1],
                        model="range_rows",
-                       note=f"区间 {p['begin']}~{p['end']} ≈区间内交易日根数"
-                            f"（上界 {days} 自然日）× {EC_PER_ROW} EC/行；"
-                            "锚点分页切片，每片 ≤ max_limit 行")
+                       note=f"区间 {p['begin']}~{p['end']} 计费 ≈区间内实际根数"
+                            f"（交易日密度经验区间 0.6~1.0 根/自然日，上界 {days} 自然日）"
+                            f"× {EC_PER_ROW} EC/行；SDK 锚点切片补齐，每片 ≤ max_limit 行")
             return out
         if p.get("begin") and p.get("end"):
             # 分红/转债条款等区间单次请求 limit（Client 默认 max_limit=500）；
@@ -342,8 +347,8 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
             cap = CBOND_QUERY_CAP
         if cap and n > cap:
             n = cap
-            page_hint = ("kline.bars(begin=, end=)" if name.startswith("kline.")
-                         else f"{name.split('.')[0]}.bars(begin=, end=)"
+            page_hint = ("cli.kline.bars(begin=, end=)" if name.startswith("kline.")
+                         else f"cli.{name.split('.')[0]}.bars(begin=, end=)"
                          if name.startswith("moneyflow.") else "分段查询")
             out.update(ec_lo=n * EC_PER_ROW[0], ec_hi=n * EC_PER_ROW[1],
                        model="rows",
@@ -352,6 +357,19 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
             return out
         out.update(ec_lo=n * EC_PER_ROW[0], ec_hi=n * EC_PER_ROW[1],
                    model="rows", note=f"按 {n} 行 × {EC_PER_ROW} EC/行估算")
+    elif name.startswith(("kline.query_at_anchor", "kline.query_at_anchor_adj",
+                          "moneyflow.query_bars_anchor")):
+        # 回补分页原语：无固定单价模型（冷/热差 300 倍），如实返回 None 不编造；
+        # note 写生产实测口径并指路正确入口——它是 kline.bars 区间分页的底层切片，
+        # 逐日更新拿它拉千根大页是 2026-11-30 实锤的日更反模式（单票 ~2.3 万 EC/天）。
+        out.update(ec_lo=None, ec_hi=None, model="anchor_page",
+                   note=("回补分页原语（cli.kline.bars 区间分页的底层切片）：单页物化"
+                         " ≤anchor 的 N 根，冷读 ≈50~75 EC/根——千根页冷态 2.3万~7.2万 EC"
+                         "（2026-11-28 审计实测 72,255/页；2026-11-30 生产 call_log "
+                         "23,237~46,474/笔），memo 热 ≈232/页（2026-11-30 实测 226）。"
+                         "**勿当日更接口**：日更请用 cli.kline.bars(begin=, end=)"
+                         "（≈区间实际根数×60~75 EC）或 cli.kline.snapshot(codes)"
+                         "（列表 ≥3 票自动路由批量原生，≈60~90 EC/票）"))
     elif name == "kline.snapshot" or name == "kline.snapshot_batch":
         # 门面参数名是 symbol，底层目录参数名是 sym；两者都认，避免按门面习惯
         # 传 symbol=[...] 时被当成单票低估（2026-11-18 修）。
@@ -829,8 +847,9 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
                          "首查有冷物化惩罚，单票尖刺可达 ~20 万 EC（复查即热 ≈10k）**，"
                          "上界按尖刺留量。次新股 K 线覆盖不足 ok=false 如实呈现"))
     else:
-        out["note"] = ("暂无该接口的成本模型；多数读接口在数百 EC 量级。"
-                       "可用 cli.last_ec_cost 观测实际消耗后反馈补模型。")
+        out["note"] = ("暂无该接口的成本模型：EC 按实际计算量计费，随数据量与缓存冷热浮动，"
+                       "未实测前不编造数字。可用 cli.last_ec_cost 观测本次实际消耗；"
+                       "维护者对账入口见 tools/audit_ec.py。")
     return out
 
 
@@ -1361,6 +1380,19 @@ class Client:
                 f"服务端错误（HTTP {status}）{suffix}。已自动重试仍失败，请稍后重试；"
                 "若持续出现请携带时间与请求名到项目 issues 反馈。",
                 code=code or "server", status=status)
+        if status == 400 and "market mismatch" in (detail or ""):
+            # 网关按 (symbol, market) 对注册表校验的拒绝：给出可执行的中文指引，
+            # 不再透传英文原串（批量路径 _assert_same_market 有同款指引口径）。
+            m = re.search(r"market mismatch for (\S+):\s*request=(\w+)\s+"
+                          r"registry=MARKET_(\w+)", detail or "")
+            if m:
+                reg = m.group(3).lower()
+                raise ApiError(
+                    f"标的市场不匹配（{label}）：{m.group(1)} 属于 {reg} 注册表，"
+                    f"本次请求却以 market={m.group(2).lower()} 发出。"
+                    f"SDK ≥4.9 对 5/6 位代码自动按形态推断市场；推断外的情形"
+                    f"（字母码、特殊码长）请 Client(market='{reg}') 换会话市场。",
+                    code=code or "http", status=status)
         raise ApiError(f"HTTP {status}{suffix}", code=code or "http", status=status)
 
     def _raise_public_pool_error(self, resp: requests.Response, *, status: int, code: str,
@@ -1554,6 +1586,32 @@ class Client:
         """标的代码归一：按客户端市场消解美股交易所后缀与类别股写法（见 normalize_symbol）。"""
         return normalize_symbol(symbol, market=self.market, catalog=self.catalog)
 
+    # 市场推断白名单域：字母码 ticker 只在这些域推断为 us——其余域的字母参数可能是
+    # 指标码/宏观码/品种码（macro、"Au99.99"），猜市场会把请求误路由到错误注册表。
+    _MARKET_INFER_ALPHA_PREFIXES = ("kline.", "notice.")
+
+    def _resolve_call_market(self, name: str, sym_value: str | None,
+                             kwargs: dict[str, Any]) -> str | None:
+        """解析本次调用的 market：显式 kwargs > 代码形态推断 > None（回落会话默认）。
+
+        4.9.0 行为修正：此前 ``call()`` 从不向 eval 传 market，body.market 恒为
+        会话默认（默认 "cn"）——5 位港股码在 cn 客户端发出必报 MARKET_MISMATCH；
+        notice 族显式传的 market= 只是目录参数、落到 XS 脚本层，到不了网关路由
+        读的 body 层（两层 market 互不校验）。推断与 ``_stmt_xs.infer_market``
+        同表（6 位=cn / 5 位=hk / 字母=us），但只认 5/6 位纯数字码，码长不足
+        不猜；显式 kwargs market 优先（不 pop，目录参数仍需它进脚本行）。
+        """
+        explicit = kwargs.get("market")
+        if isinstance(explicit, str) and explicit.strip():
+            return explicit.strip().lower()
+        if sym_value:
+            s = str(sym_value).strip()
+            if s.isdigit() and len(s) in (5, 6):
+                return infer_market(s)
+            if not s.isdigit() and name.startswith(self._MARKET_INFER_ALPHA_PREFIXES):
+                return "us"
+        return None
+
     def _resolve_function(self, name: str) -> dict:
         """目录函数查找；把「指标码当函数名」误用补成可执行的指引。"""
         try:
@@ -1663,9 +1721,21 @@ class Client:
                 if p["name"] in ("limit", "lim", "n") and p["type"] in ("int", "any"):
                     v = kwargs.get(p["name"], p.get("default"))
                     if isinstance(v, int) and not isinstance(v, bool) and v > self.max_limit:
+                        # 域级引导：kline/moneyflow 的通用熔断线（500）低于其服务端
+                        # 域帽，且更长历史有区间分页入口——只劝「解锁更大请求」会
+                        # 把用户推向单笔大页（2026-11-30 实锤的日更反模式）。
+                        domain = ""
+                        if name.startswith("kline."):
+                            domain = (f"；kline 服务端单次窗口上限 {KLINE_SERVER_CAP}，"
+                                      "更长历史请用 cli.kline.bars(begin=, end=)"
+                                      "（SDK 自动锚点分页、计费≈区间实际根数）")
+                        elif name.startswith("moneyflow."):
+                            domain = (f"；moneyflow 服务端单次上限 {MONEYFLOW_SERVER_CAP}，"
+                                      "更长历史请用 cli.moneyflow.bars(begin=, end=)")
                         raise LimitError(
                             f"{name}: {p['name']}={v} 超过单次请求上限 {self.max_limit}"
-                            "（防止单次拉取过大；可在 Client(max_limit=...) 调整，设 None 关闭）",
+                            "（防止单次拉取过大；可在 Client(max_limit=...) 调整，设 None 关闭）"
+                            f"{domain}",
                             code="limit")
         # 受控帽低于通用预检线的门面（_FACADE_LIMIT_CAPS）：同样只拦 int 实值，
         # 放行 None/默认值；与上一段同守 max_limit 开关（显式关闭通用线者沿用服务端受控报错）
@@ -1756,14 +1826,27 @@ class Client:
             lines = [f"return {call_line}"]
         xs = self._require_lines(name) + lines
         symbol = DEFAULT_SYMBOLS.get(str(self.market or "cn").lower(), "600519")
+        sym_value = None
         for p in params:
             if p["name"] in kwargs and p["name"] in self.SYMBOL_PARAMS:
-                symbol = self._canon_symbol(str(kwargs[p["name"]]))
+                sym_value = str(kwargs[p["name"]])
+                symbol = self._canon_symbol(sym_value)
                 break
-        result = self.eval_result(xs, symbol=symbol)
+        mkt = self._resolve_call_market(name, sym_value, kwargs)
+        if mkt is not None:
+            # 锚点跟随本次市场：eval 内按 market 归一锚点、网关按 (symbol, market)
+            # 对注册表校验——会话默认锚（如 cn=600519）撞 hk/us 求值必 MARKET_MISMATCH。
+            if sym_value is None:
+                symbol = DEFAULT_SYMBOLS.get(mkt, symbol)
+            else:
+                symbol = normalize_symbol(sym_value, market=mkt, catalog=self.catalog)
+        result = self.eval_result(xs, symbol=symbol, market=mkt)
         if not _raw and _units == "base":
+            # 单位换算跟随本次解析市场（会话 cn + 港/美股标的推断出 hk/us 时，
+            # 手→股等 cn 专属换算不得套用到原生为股/份的他市场数据行）；
+            # mkt=None 时回落会话默认，行为与 4.8 一致。
             result = apply_units(result, fn, fname=name, validate=self._validate,
-                                 market=self.market, symbol=symbol)
+                                 market=mkt or self.market, symbol=symbol)
         return project_fields(result, _fields, fname=name)
 
     def _call_native_batch(self, name: str, syms: list[str], *, _raw: bool = False,

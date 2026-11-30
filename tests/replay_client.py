@@ -1179,6 +1179,11 @@ class ReplayClient:
     def _statement(self, kind: str):
         def method(symbol: str, years: int = 5, period: str = "annual",
                    **_kw) -> Any:
+            if period == "both":
+                # 冻结夹具只有年报档键（无 quarter 键数据）：双视图不造假，
+                # 显式标未拍摄面（与 58 对签名门禁同形，仅语义回放不支持）
+                raise UsageError("period='both' 未拍摄回放快照（4.9.0 新面）",
+                                 code="replay_unsupported")
             if period not in ("annual", "quarter"):
                 raise UsageError(f"未知 period={period!r}", code="params")
             if int(years) <= 0:

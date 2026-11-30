@@ -2,7 +2,7 @@
 
 **编号即学习路径**：每个脚本独立可跑；输出里的数值都带单位注释——读输出就能学会
 「率/分位=小数（0.0396 = 3.96%）、金额=元、量=股」的基础口径。
-36 个示例的测试策略：4 个纯离线在 CI 里子进程真实执行（02/03/09/12）；其余在 CI
+37 个示例的测试策略：4 个纯离线在 CI 里子进程真实执行（02/03/09/12）；其余在 CI
 注入离线回放夹具端到端跑 `main(cli)`（签名/输出不回退）；20 号在免注册回落关闭时
 走确定性的降级路径。运行时统一 `main(cli=None)`，无凭证自动免注册免费试用。
 可放心照抄。
@@ -68,3 +68,4 @@ export WMSHARE_CLIENT_ID=... WMSHARE_CLIENT_SECRET=...   # 长期额度：配置
 - 客户端统一 `main(cli=None)` 内 `wmshare.Client.from_env()`（无凭证自动免注册免费试用）；
   离线测试注入回放夹具或打桩客户端（见 `tests/test_examples.py`）；
 - 打印值带单位注释；新增后同步本表，并在 `tests/test_examples.py` 加对应测试（CI 会拦截漏网的示例）。
+| 37 | `37_backfill_vs_daily.py` | 4.9 回补 vs 日更取数纪律 | 免注册/凭证 | 日更=kline.last / snapshot_batch（批量 ≈60~90 EC/票）；缺口=bars(begin,end)（计费≈区间实际根数）；query_at_anchor 是 bars 区间分页的切片原语（anchor_date 缺省=今天）勿作日更——千根页冷 2.3万~7.2万 EC（2026-11 实测）；回补脚本建议调低 ec_warn_threshold | GUIDE·§5.5、LIMITS·§1/§4 |

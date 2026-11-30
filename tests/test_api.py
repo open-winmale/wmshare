@@ -604,3 +604,74 @@ def test_index_members_history_non_map_upstream_degrades_loud(cli):
     cli.session.eval_result = ["not", "a", "map"]
     out = cli.index.members_history("index.hs300")
     assert out["ok"] is False and out["data"] == []
+
+
+# ---------------------------------------------------------------- 4.9.0 market 统一
+def test_call_market_inference_and_precedence(cli):
+    """4.9.0 market 收口：显式 kwargs > 代码形态推断 > 会话默认（此前恒发会话值）。"""
+    # 5 位港股码在 cn 会话自动推断 hk（此前 body.market=cn → 网关 MARKET_MISMATCH）
+    cli.kline.last("00700")
+    body = cli.session.calls[-1]["json"]
+    assert body["market"] == "hk" and body["symbol"] == "00700"
+    # 6 位 A 股码 → cn
+    cli.kline.last("600519")
+    assert cli.session.calls[-1]["json"]["market"] == "cn"
+    # 字母码仅在 kline/notice 白名单域推断 us
+    cli.kline.snapshot("AAPL")
+    assert cli.session.calls[-1]["json"]["market"] == "us"
+    # 显式 kwargs market 优先且仍进脚本参数行（notice 族目录参数）
+    cli.notice.find("00550", "2026-11-28", "2026-11-30", keyword="年报", market="hk")
+    body2 = cli.session.calls[-1]["json"]
+    assert body2["market"] == "hk"
+    assert '"hk"' in " ".join(body2["xs_lines"])
+    # 推断外情形（无标的参数）跟随会话默认
+    cli.notice.recent()
+    assert cli.session.calls[-1]["json"]["market"] == "cn"
+
+
+def test_call_market_anchor_follows_market(cli):
+    """推断/显式 market 后锚点随市场切换（cn 默认锚 600519 撞 hk 会话必 mismatch）。"""
+    cli.notice.recent(market="hk")
+    body = cli.session.calls[-1]["json"]
+    assert body["market"] == "hk" and body["symbol"] == "00700"
+
+
+def test_market_mismatch_error_translated():
+    """网关 MARKET_MISMATCH 原串翻译成可执行中文指引（不再裸透传英文）。"""
+    from wmshare.errors import ApiError
+
+    class FakeResp:
+        status_code = 400
+        headers = {}
+        text = ('{"error":{"code":"MARKET_MISMATCH",'
+                '"message":"market mismatch for 00550: request=cn registry=MARKET_HK"}}')
+
+        def json(self):
+            import json as _json
+            return _json.loads(self.text)
+
+    c = Client(base_url="https://t", client_id="i", client_secret="s",
+               catalog=load(), session=FakeSession())
+    with pytest.raises(ApiError, match="标的市场不匹配"):
+        c._raise_http_error(FakeResp(), stage="eval")
+
+
+# ---------------------------------------------------------------- 4.9.0 statements both
+def test_statements_both_single_window_and_key_normalization(cli):
+    """period="both"：单次窗口拉全档、双视图返回，quarter 期次键归一连字符。"""
+    cli.session.eval_result = {
+        "annual": [{"k": "NCF", "cn": "NCF", "vals": {"2024": 1}}],
+        "quarter": [{"k": "NCF", "cn": "NCF", "vals": {"2024:Q1": 2, "2024:Q4": 3}}],
+    }
+    out = cli.statements.income("600519", years=2, period="both")
+    xs = " ".join(last_xs(cli))
+    assert xs.count('store.query("fin.income"') == 1          # 单次窗口读取
+    assert "for t := 0; t < 2; t++" in xs                     # quarter 视图=最新 years 季档
+    assert 'out := {"annual": [], "quarter": []}' in xs       # 双视图单脚本
+    assert 'IF("annual" == "annual"' not in xs                # 新模板不走旧分支字面量
+    assert set(out.keys()) == {"annual", "quarter"}
+    # quarter 期次键归一：2024:Q1 → 2024-Q1（全库连字符口径）
+    vals = out["quarter"].iloc[0]["vals"]
+    assert "2024-Q1" in vals and "2024:Q1" not in vals
+    # annual 键=纯年份不受影响
+    assert "2024" in out["annual"].iloc[0]["vals"]

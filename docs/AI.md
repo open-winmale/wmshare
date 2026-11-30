@@ -82,7 +82,9 @@ cp -r "$(python3 -c 'import wmshare; print(wmshare.skill_dir())')" ~/.agents/ski
 
 正确行为：先 `cat.search` 确认接口与指标码，再写 `cli.kline.bars("600519", n=30)` 与
 `cli.indicator.get("600519", "$PCT_PE_TTM_10Y_LAST")`；涨跌幅/股息率/分位读小数
-（0.0396 = 3.96%），不做二次换算。
+（0.0396 = 3.96%），不做二次换算。日更取最新一根用 `cli.kline.last(sym)` 或
+`cli.kline.snapshot(codes)`（列表 ≥3 票自动批量，≈60~90 EC/票），勿逐日重拉大窗口；补区间用
+`cli.kline.bars(begin=, end=)`（计费≈区间内实际根数）。
 
 ## 路径 C：文档作上下文（无 skill / 无 MCP 的 agent）
 

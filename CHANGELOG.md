@@ -9,6 +9,48 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.9.0] - 2026-11-30
+
+### Added
+
+- **`cli.statements.*` 新增 `period="both"` 双视图一次拉取**：单次 `store.query`
+  窗口拉 `years*4` 个季度文档、脚本内双透视，返回 `{"annual": DF, "quarter": DF}`——
+  语义与分别调 annual/quarter 等价，但同一批季度文档只付一遍 store 读取钱
+  （quarter 文档是 annual 档的真子集，两次调用约多付 1/4 财报成本）。
+  annual/quarter 单视图行为不变；离线回放对 `both` 显式 `replay_unsupported`
+  （冻结夹具无 quarter 键数据，不造假）。
+- **`cost_estimate` 新增 `anchor_page` 档（`kline.query_at_anchor(_adj)` /
+  `moneyflow.query_bars_anchor`）**：回补分页原语无固定单价（冷/热差 300 倍），
+  `ec_lo/ec_hi` 如实返回 `None` 不编造；`note` 写生产实测口径（2026-11-28 审计
+  72,255/页冷、2026-11-30 call_log 23,237~46,474/笔、memo 热 226/页）并指路
+  日更正确入口（`cli.kline.bars(begin=, end=)` / `snapshot_batch`）。
+- **示例 `37_backfill_vs_daily.py`**：回补 vs 日更取数纪律的逐段对照
+  （日更批量快照 / 缺口补齐 / 反模式成本对照，离线可跑）。
+
+### Changed
+
+- **market 解析统一（行为修正）**：`cli.call` 此前从不向 eval 传 market，
+  body.market 恒为会话默认（默认 cn）——5 位港股码在 cn 客户端发出必报
+  `MARKET_MISMATCH`；`notice.find(market='hk')` 的 market 只落到 XS 脚本参数层、
+  到不了网关路由读的 body 层。4.9.0 起按「显式 kwargs `market=` > 代码形态推断
+  （6 位=cn / 5 位=hk；字母码限 kline/notice 域=us）> 会话默认」解析，
+  求值锚点随解析结果切换；会话字段 `self.market` 不变（单位换算口径不受影响）。
+  网关 `MARKET_MISMATCH` 拒绝翻译为中文指引（写明归属注册表与两种修法），
+  不再透传英文原串。
+- **成本提示修正**：`range_rows` 档同时命中目录名与友好门面名（此前只认
+  `kline.query_bars` 这个目录合同不接受 begin/end 的名字）；超限引导文案补
+  `cli.` 前缀（`cli.kline.bars(begin=, end=)`）并按域附服务端上限（kline 1000 /
+  moneyflow 500）；无模型 fallback 删除「多数读接口在数百 EC 量级」的误导表述。
+  `api/__init__` 区间未覆盖报错的「上游单次硬上限 10000 行」过期文案更新为
+  现行域级帽（2026-11-24 起 kline 1000 / moneyflow 500）。
+
+### Docs
+
+- GUIDE：K 线取数选型表 + 「回补 vs 日更」配方（§5.5）、market 优先级语义（§2.5）、
+  statements 双视图与期次键连字符口径订正（§3）；LIMITS：通用熔断与域级帽对照、
+  回补脚本 `ec_warn_threshold` 建议；AI.md/SKILL.md 同步日更与双视图指引；
+  notice 目录 market 参数补 desc。
+
 ## [4.8.1] - 2026-11-30
 
 ### Fixed
