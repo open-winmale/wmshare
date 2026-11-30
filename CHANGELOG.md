@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.9.4] - 2026-11-30
+
+### Fixed
+
+- **MCP 分时包截断提示给出无解建议**：4.9.2 修尾盘截断时把 `next_action` 写成
+  「提高 `max_rows`（<= 200 为默认可调上限）」，但 `MAX_ROWS=200` 是 schema
+  （`MaxRowsArg` 的 `le=MAX_ROWS`）与 `_max_rows()` 的双重硬上限，而
+  `wmshare_market` 的默认值本就是 200——调用方照此建议操作会被 schema 直接
+  拒绝；且 `min_bars` 全天 241 桶 > 硬上限，MCP 单次永远拿不全。现按上限分档：
+  未到上限时仍引导提 `max_rows`；已在硬上限时明示「单次硬上限 200」，并把
+  全量的真正出口指向 SDK 门面 `cli.kline.min_bars(...)`（或 `output=summary`
+  看聚合）。
+
 ## [4.9.3] - 2026-11-30
 
 ### Added
@@ -124,6 +137,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   statements 双视图与期次键连字符口径订正（§3）；LIMITS：通用熔断与域级帽对照、
   回补脚本 `ec_warn_threshold` 建议；AI.md/SKILL.md 同步日更与双视图指引；
   notice 目录 market 参数补 desc。
+- examples/38_minute_bars.py：历史分时用法（`day` 缺省=最新已 seal 交易日；
+  量额为当日累计，分钟增量=相邻行 diff）。
 
 ## [4.8.1] - 2026-11-30
 
