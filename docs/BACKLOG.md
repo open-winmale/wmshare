@@ -510,25 +510,28 @@
   放行属产品决策，默认不放行——SDK 经 `cli.statements.notes` 组合门面消费，
   不直曝内部域函数名。
 
-## 4.9.0 批次遗留（2026-11-30 登记）
+## 4.9.0 批次遗留（2026-11-30 登记；4.9.5 已收四项）
 
-- **服务端财报 Annual 下推（用户拍板另立批次）**：fin_* 宽表为季度粒度，annual 视图
+- **~~服务端财报 Annual 下推~~（保持另立批次）**：fin_* 宽表为季度粒度，annual 视图
   拉 years×4 行只留 Q4——store 层支持 `samplingtype.Annual` 下推（annual 物化 12 行
   而非 48 行）可再省约一半财报成本；与本批 SDK 侧 `period="both"`（实测 17,604 vs
   两次调用 33,499 EC，省 47%）互补。
-- **typed 门面 docstring 不携带 yaml notes（生成器级）**：成本语义/冷缓存行为/入口
-  分工只活在域 yaml notes 与 GUIDE，生成门面 docstring 只有一句话标题——kline 11 个
-  取数入口无选型指引的根因。改 `gen_typed_api.py` 把 notes 注入 docstring。
-- **kline 同族签名缺省不齐**：`query_bars(limit=120 缺省)` vs `query_bars_adj(limit
-  必填)`、`query_at_anchor(anchor 缺省)` vs `query_at_anchor_adj(anchor 必填)`——
-  L1 短条目回退 inventory 签名与 L0 yaml 缺省两源 policy 不统一；给 L1 条目补
-  default 即齐（机械改动，动 typed 生成物与 docs 计数）。
-- **两层门面默认漂移**：notice.recent（友好 limit=50）vs NoticeNS.query_recent
+- **~~typed 门面 docstring 不携带 yaml notes~~（4.9.5 已修）**：生成层命名空间类
+  docstring 注入域 notes「域备注」节（`gen_typed_api.py`，类级不逐方法）。
+- **~~kline 同族签名缺省不齐~~（4.9.5 已修）**：六个 L1 变体显式 params，limit
+  缺省齐平 120（cli.call 注入字面量，与 script DEFAULT 逐字一致）；required
+  后置者在 typed 签名成 keyword-only。
+- **两层门面默认漂移（仍登记）**：notice.recent（友好 limit=50）vs NoticeNS.query_recent
   （typed 交服务端默认）；kline.snapshot 友好层收列表自动批量、typed 层仅单票。
-- **notice.query_by_symbol 无 market 覆盖参数**（同域其余 4 函数都有）。
-- **`cli.call("kline.bars", ...)` 错误提示优化**：组合门面名不是目录函数，
-  CatalogError 只报「不存在」——可附「这是组合门面，请用 `cli.kline.bars(...)`
-  属性访问」指引（避免用户从 estimate 提示误走 cli.call 字符串路径）。
+  行为一致性敏感，需独立评估后再动。
+- **~~notice.query_by_symbol 无 market 覆盖参数~~（划出 SDK 侧，登记新证据）**：
+  实锤 script 读面 `sys/notice/query.xs` 的 `notice.query_by_symbol` **硬编码**
+  `notice.infer_market(sym)`——函数签名只收 (sym, window, type_regex, limit)，
+  纯 SDK 侧加 market 参数是死参数（值到不了过滤层）。须 script 读面加参 +
+  inventory 重抽取，**归下一个动 catalog 的独立发版窗口**（与 450ab426 欠账
+  同窗口顺带）。
+- **~~`cli.call("kline.bars", ...)` 错误提示优化~~（4.9.5 已修）**：组合门面名
+  命中 FRIENDLY_INDEX 时错误指回 `cli.<ns>.<method>(...)` 属性访问。
 - **snapshot_batch 空参全市场投影的 US 覆盖未验证**（CN/HK 已实证 ≈14.2 万 EC/次）；
   若覆盖 US，日更底座可再降一档（全市场一次 ≈14 万 vs 逐市场批量 60~80 万）。
 - **观察：部分 HK 票日 K 断层（live 冒烟实锤 00204 止于 2026-07-29）**——数据面

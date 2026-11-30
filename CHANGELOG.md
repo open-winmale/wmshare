@@ -9,6 +9,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.9.5] - 2026-11-30
+
+### Changed
+
+- **typed 门面类 docstring 注入域备注**：生成层 `_generated.py` 的每个命名空间
+  类此前只有一句话标题——成本语义/冷缓存行为/入口分工只活在域 yaml notes 与
+  GUIDE。现类 docstring 附「域备注」节（每域一次，不逐方法复制同一段），
+  AI/IDE 侧搜到方法签名即可见选型指引；kline 11 个取数入口无指引的根因消除。
+- **kline 同族签名缺省齐平**：`query_bars_adj` / `query_bars_props` /
+  `query_bars_props_adj` / `query_valid_adj` / `query_at_anchor` /
+  `query_at_anchor_adj` 六个变体此前回退 inventory 签名（`limit` 必填），与
+  同族 `query_bars` 的 default 120 两源不一致；显式 params 后六者 `limit`
+  缺省=120，`cli.call` 缺省时注入 120 字面量（与上游 script
+  `DEFAULT(limit, kline.DEFAULT_LIMIT=120)` 逐字一致，非放宽合同）。
+  required 落在带缺省参数之后的（`props` / `anchor_date`）在 typed 签名里
+  成 keyword-only——保住目录合同参数顺序，kwargs 调用无感。
+
+### Fixed
+
+- **`cli.call("kline.bars")` 误用提示**：组合门面名（estimate 提示与文档里
+  常见的写法）不是目录函数，此前只报「未知函数」——用户会被推向编造字符串
+  路径。现错误信息指回 `cli.kline.bars(...)` 属性访问；真不存在的名字不受
+  影响（FRIENDLY_INDEX 无命中时保持原错误）。
+
 ## [4.9.4] - 2026-11-30
 
 ### Fixed
