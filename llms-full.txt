@@ -1155,6 +1155,14 @@ res.results["600519"]["ma60"]     # 23 字段快照（kline_date/kline_sas 为 N
 `Client(native_batch=False)` 或 `native_batch_min=N` 可回到逐票拼接语义。
 其余接口的批量仍是「同次计算逐票计费」，继续按本节习惯控制 EC。
 
+**服务端会告诉你版本落后了**：网关按 `X-WM-Client` 判定 SDK 版本，落后时在响应
+挂 `X-WM-SDK-Upgrade: latest=…; min=…; client=wmshare-py/…`，SDK 读到后转成一条
+`RuntimeWarning`（同进程同类提示只发一次）。低于最低支持版本时，平台还会给 App
+属主发一条站内通知（open.winmale.com 消息中心；不进企业微信群），按文案里的
+`pip install -U "wmshare>=…"` 升级即可。旧到读不到响应头的版本（<1.22.2）触发
+大批逐票拼接时会被直接拦下（400 `LEGACY_SNAPSHOT_SPLICE_BLOCKED`，EC 0），
+错误正文带当前版本、最新版本与升级命令。
+
 实测（2026-10-30，免费档，当时全市场 5,691 家）：500 标的单批 0.7–4 秒（随网络波动），
 全市场一波 9–16 秒跑完，0 错误；20 只银行股单批 0.06 秒 1 次请求。
 历史类多行结果（`kline.bars`/`dividend.history`）建议改用 `batch_iter` 边取边落盘。
