@@ -564,6 +564,25 @@ docstring 指针指向不存在的段落）。
   （4.9.2），但 `tools/audit_ec.py` 的 PANEL/HEAVY_PANEL 未加 min_bars 场景。
   维护者工具、不进 CI，下次对账批次加。
 
+## 待发版：分时包 next_action 分档（2026-11-30 修，未进 4.9.3 包）
+
+- **缺陷**：4.9.2 修尾盘截断时把 `next_action` 写成「提高 `max_rows`（<= 200 为
+  默认可调上限）」。但 `MAX_ROWS=200` 是 schema（`MaxRowsArg` 的 `le=MAX_ROWS`）
+  与 `_max_rows()` 的**双重硬上限**，而 `wmshare_market` 的默认值本就是 200
+  ——调用方照此建议操作会被 schema 直接拒绝，是**无解建议**。且 `min_bars`
+  全天 241 桶 > 硬上限，MCP 单次永远拿不全。
+- **修法（已提交 `0e94e0a`，门禁全绿）**：按上限分档——`max_rows < MAX_ROWS` 时
+  仍引导「提高 max_rows（上限 200）」；`max_rows == MAX_ROWS` 时明示「单次硬
+  上限 200」，并把全量的真正出口指向 SDK 门面 `cli.kline.min_bars(...)`（或
+  `output=summary` 看聚合）。测试同步替换断言 + 新增 50 档用例。
+- **为何不进 CHANGELOG**：4.9.3 已于 2026-11-30 发布（PyPI/registry 已确认），
+  该修复在 tag 之后才产生；写进 `## [4.9.3]` 会重演「已发布版本段登记未交付
+  内容」的错误。下次发版时把本节转写为 CHANGELOG 条目并删除本节。
+- **同批修正的登记错误**：并发会话提交 `7cfcf9c` 在新建 4.9.3 段的同时，把
+  「旧版客户端升级提示」**同一段内容也插进了 4.9.2 段**。实测 4.9.2 的 PyPI
+  wheel 里 `grep -r X-WM-SDK-Upgrade` 零命中（4.9.3 则有），即 4.9.2 段登记了
+  它未交付的功能。已从 4.9.2 段移除，`docs/changelog.xml` 随生成器重生成。
+
 ## 2026-11-30 首日实弹验收（分钟线 seal + 对账新容差）
 
 - **seal 首个真实交易日全绿**：`raw__min1.seal_ledger` 11-30 条目

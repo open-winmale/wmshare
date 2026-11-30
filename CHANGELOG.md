@@ -29,19 +29,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [4.9.2] - 2026-11-30
 
-### Added
-
-- **旧版客户端升级提示（服务端下发，SDK 读取）**：平台网关按 `X-WM-Client` 判定
-  SDK 版本（最新版每 6 小时从 PyPI 刷新），落后时在响应挂
-  `X-WM-SDK-Upgrade: latest=…; min=…; client=wmshare-py/…` 与 `X-WM-SDK-Latest`。
-  SDK 现在读取该头并转成一条 `RuntimeWarning`（同进程同一版本组合只提示一次），
-  文案区分「低于最低支持版本」与「落后于最新版」两种措辞，并给出
-  `pip install -U "wmshare>=<latest>"`。低于最低支持版（内置 1.22.2）时平台还会给
-  App 属主发一条站内通知（open.winmale.com 消息中心，同 App 同客户端族 24h 一条）。
-  背景：2026-11-16/23/30 三次「500 票 `kline.snapshot` 逐票拼接」告警都来自
-  停在 1.19.0 的自动化任务——服务端能拦（400，EC 0），但用户看不到，升级提示
-  必须出现在他每天都会读的那条响应上。
-
 ### Fixed
 
 - **`estimate_cost("kline.min_bars")` 落到兜底「暂无成本模型」**：4.9.1 补登的
@@ -56,7 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   （13:45..15:00）不可达，而分时最新时段恰恰在尾盘。现对分时包的 `bars` 键
   按时间序列**尾部保留**（新增 `_TAIL_LIST_KEYS` 键名白名单，精确锁定 `bars`，
   不影响 holdertrade/by_date 等行数组的头部截断语义）；该场景的 `next_action`
-  也改为可执行建议（提高 `max_rows`，而非对定长单日包无意义的「缩小查询范围」）。
+  也从对定长单日包无意义的「缩小查询范围」改为可执行建议。
 
 ### Changed
 
