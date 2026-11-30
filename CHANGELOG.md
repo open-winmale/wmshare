@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.8.1] - 2026-11-30
+
+### Fixed
+
+- **期权 `estimate_cost` 三面模型落档（live 实测校准）**：`option.contracts`
+  冷态首查=标的 u 档冷读 ≈700 EC/行 × 合约全集（1,452~5,114 行），普遍触单次
+  1M EC 封顶、复跑走结果 memo ≈200；`option.bars` 冷 ≈210 EC/行 + ≈1K 底
+  （实测 5 行 1,069、120 行 25,458）、复跑 ≈236；`option.chain` 冷态实测
+  37~95 万 EC（CONOF 合并 ≈250 EC/行 × 合约全集，随标的大小线性）、复跑 ≈254。
+  配套服务端成本治理（script `37a7bc64`）：contracts/chain 的标的档双读合一、
+  memo 检查前置、chain 合并 CONOF 化（逐行 append O(n²) 与 contracts 事故同病）。
+- **`option.chain` T 型排序反向修复（script `c265a780`）**：XS `SORTBY` 数值键
+  为降序——T 型截面此前整表反向（行权价降序、同价 P 前 C），键取负得升序，
+  域测试补「行权价升序 + C/P 分组」断言防回退。
+
 ## [4.8.0] - 2026-11-29
 
 ### Added

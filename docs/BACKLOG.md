@@ -340,7 +340,7 @@
   上市摘牌/欧式·认购认沽），合约码 8 位数字+交易所后缀与股票/期货码空间天然隔离；
   调整事件字段无 → 读面不做调整推断，以交易所公告为准。历史起点 SSE 2015-02-09、
   SZSE/CFFEX 2019-12-23。**P1-P3 实施中（4.8）**：主档快照/日行情/T 型截面三读面
-  （`cli.option.contracts/bars/chain`），商品期权与 IV/希腊字母登记不做。**estimate_cost 三面模型待补档**：周一额度刷新后 live 实测（bars 5 行实测 1,069 EC 冷；contracts 修复 append O(n²) 后重测——修复前冷态实测 40,240,007 EC 事故级，已改单所直返+免逐行过滤；防坑 9 禁拍脑袋）
+  （`cli.option.contracts/bars/chain`），商品期权与 IV/希腊字母登记不做。**estimate_cost 三面模型已 live 实测校准（4.8.1，2026-11-30）**：bars 冷 ≈210 EC/行+≈1K 底/热 ≈236；contracts 冷态首查=标的 u 档冷读 ≈700 EC/行 × 合约全集普遍触 1M 帽、复跑 ≈200；chain 冷态 37~76 万（CONOF 合并 ≈250 EC/行 × 合约全集）/热 ≈254——配套服务端治理见 script 37a7bc64（u 档双读合一+chain 合并 CONOF 化）与 c265a780（SORTBY 降序致 T 型反向修复）
 - **历史分钟线：平台无档实锤**——datastore K 线族（日/周/月 × nr/qfq/hfq 分表）
   period 仅 `sampling_type=5` 日档、`*min*` 集合零命中；分钟只存 script 仓
   Redis memo（TTL 14 天、仅当日、30s 有损滚桶；设计文档明确「历史多日分时

@@ -569,6 +569,35 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
                         "扫全档）+ 逐行收集超线性（实测 limit=20 总 7,111、limit=500 总"
                         "1,066,140）；服务端上限 200 条（超限受控报错），复跑走数据版本键"
                         "缓存 ≈250 EC；limit 越小越省")
+    elif name == "option.contracts":
+        # 实测（2026-11-30 live，script pipeline-6402 树）：标的 u 档按行计费，
+        # 冷读 ≈700 EC/行——588000（1,452 行）首查实测触 1M 帽 ⇒ ≥690/行，
+        # 510300（2,998 行）同样触帽；同标的复跑走结果 memo ≈194~290。
+        # 返回「曾存在」合约全集（1,452~5,114 行，含已摘牌），行数不可调。
+        out.update(ec_lo=200, ec_hi=1_000_000, model="measured",
+                   note="冷态首查=标的 u 档冷读 ≈700 EC/行 × 合约全集（1.4k~5.1k 行），"
+                        "普遍触单次 1M 封顶（2026-11-30 起计费封顶兜底）；复跑走 memo"
+                        "≈200 EC。首查贵、复跑趋零——同一标的反复分析成本可忽略")
+    elif name == "option.bars":
+        # 实测（2026-11-30 live）：冷 ≈210 EC/行 + ≈1K 底（5 行 1,069、120 行
+        # 25,458）；复跑走数据版本键 memo ≈236（与行数无关）。
+        _ob = rows if (rows and rows > 0) else 20
+        _ob = min(_ob, 1000)
+        out.update(ec_lo=240, ec_hi=1_000 + 220 * _ob, model="measured",
+                   note=f"按 limit={_ob} 估算：冷态 ≈210 EC/行 + ≈1K 底"
+                        "（2026-11-30 实测 5 行 1,069、120 行 25,458）；"
+                        "复跑走版本键 memo ≈236 EC")
+    elif name == "option.chain":
+        # 实测（2026-11-30 live，limit=200）：冷 = u 档读（已索引近乎免费）+
+        # 全所日行情档（memo 物化全所共用）+ CONOF 合并 ≈250 EC/行 × 合约全集
+        # （线性，与 limit 无关——截面前先合并全集）：510500 实测 466K（1,868 行）、
+        # 510300 757K（2,998 行）、588000 367K（1,452 行）；复跑走结果 memo ≈254。
+        _oc = rows if (rows and rows > 0) else 200
+        _oc = min(_oc, 500)
+        out.update(ec_lo=260, ec_hi=1_000_000, model="measured",
+                   note=f"limit={_oc} 冷态实测 37~95 万 EC，随标的合约全集行数线性"
+                        "（≈250 EC/行 × 1.4k~5.1k 行，大标的近 1M；2026-11-30"
+                        "实测）；首查新标的叠加 u 档冷读；复跑走结果 memo ≈254 EC")
     elif name == "futures.mapping":
         # 实测（2026-11-19 live）：窗口 13 行 冷 833 → 热 160 EC；
         # 全历史 4,287 行 冷 214,514 EC（CONOF 逐行计费），必须传窗口。
