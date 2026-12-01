@@ -45,7 +45,7 @@
 #     未换算）、money=披露原币（元/港币/美元，不跨币种换算）、per_share=每股金额。
 
 schema_version: 1
-registry_version: "2026-12-02-c-final"
+registry_version: "2026-12-02-fin-keys"
 
 sections:
   bs_ca: 资产·流动
@@ -149,9 +149,12 @@ items:
   - {id: other_income, cn: 其他收益, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [OINR], composite: otherIncome, tree_code: OINR}
   - {id: investment_income, cn: 投资收益, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [II], composite: investmentIncome, tree_code: II}
   - {id: fair_value_change_income, cn: 公允价值变动收益, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [FVCI], composite: fairvalueChangeIncome, tree_code: FVCI}
-  - {id: credit_impairment_loss, cn: 信用减值损失, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [CILS], composite: creditImpairmentIncome, tree_code: CILS, note: composite 键用 income 后缀（损失以负数/命名差异表达）}
+  - {id: credit_impairment_loss, cn: 信用减值损失, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [CILS], composite: [creditImpairmentIncome, creditImpairmentLoss], tree_code: CILS, note: "供应商两码并存：CREDIT_IMPAIRMENT_INCOME（非金融主用）/CREDIT_IMPAIRMENT_LOSS 利润表.信用减值损失（金融业主用，2026-12-02 600036/600030 income 年档实拍观察）"}
   - {id: asset_impairment_loss, cn: 资产减值损失, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [AILS], note: composite 键未实拍（宽表列存在与否以返回为准，勿外推）}
   - {id: asset_disposal_income, cn: 资产处置收益, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [ADIS], composite: assetDisposalIncome, tree_code: ADIS}
+  - {id: exchange_gain, cn: 汇兑收益, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: exchangeGain, note: "2026-12-02 金融业实拍观察键（600036/600030 income 年档，/tmp/wmshare-fin-keys-2026-12-02.json）；语义=上游结构体 cn 标签（EXCHANGE_INCOME 其他经营收益.汇兑收益）"}
+  - {id: other_business_income, cn: 其他业务收入, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: otherBusinessIncome, note: "2026-12-02 金融业实拍观察键；语义=上游结构体 cn 标签（OTHER_BUSINESS_INCOME 利润表.其他业务收入）"}
+  - {id: other_business_cost, cn: 其他业务成本, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: otherBusinessCost, note: "2026-12-02 金融业实拍观察键；语义=上游结构体 cn 标签（OTHER_BUSINESS_COST 利润表.其他业务成本）"}
   - {caliber: [consolidated, parent], cn: 营业利润, composite: operateProfit, composite_hk: [operatingProfit], composite_us: [operatingProfit], id: operating_profit, kind: disclosed, section: is_op, statement: is, total: true, tree_code: OP, unit_kind: money}
   # is_nonop
   - {id: nonoperating_income, cn: 营业外收入, statement: is, section: is_nonop, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [NINE], composite: nonbusinessIncome, tree_code: NINE}
@@ -213,6 +216,17 @@ items:
   - {id: minority_oci, cn: 归属于少数股东的其他综合收益, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: minorityOci}
   - {id: able_oci, cn: 将重分类进损益的其他综合收益, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: ableOci, note: "2026-12-02 年报 PDF 源实证升格：利润表其他综合收益段「将重分类进损益的其他综合收益」；600519 2024/2025 逐位（−3,854,497.18 / 4,137,381.07）、600036 2024 逐位（23,770 百万元）；口径警示：600036 2025 v2 −20.683B vs 年报 −18.976B（v2 含少数股东 OCI）——母公司/合计口径跨司不一致，消费按公司核对；证据 /tmp/wmshare-stmt-c-probe-2026-12-02.json"}
   - {id: parent_tci, cn: 归属于母公司所有者的综合收益总额, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: parentTci}
+  # OCI 分项（2026-12-02 金融业实拍补登记：600036/600030 income 年档观察，/tmp/wmshare-fin-keys-2026-12-02.json）
+  - {id: otherright_fairvalue_change, cn: 其他权益工具投资公允价值变动, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: otherrightFairvalueChange, note: "2026-12-02 年报 PDF 逐位（601318 2024 43,442M/2025 67,947M，其他综合收益段）——证据 /tmp/wmshare-oci-anchors-2026-12-02.json"}
+  - {id: rightlaw_able_oci, cn: 权益法下可转损益的其他综合收益, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: rightlawAbleOci, note: "2026-12-02 年报 PDF 逐位（601318 2024 1,466M/2025 −781M）——证据 /tmp/wmshare-oci-anchors-2026-12-02.json"}
+  - {id: rightlaw_unable_oci, cn: 权益法下不能转损益的其他综合收益, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: rightlawUnableOci, note: "2026-12-02 年报 PDF 逐位（601318 2024 1,521M/2025 −291M）——证据 /tmp/wmshare-oci-anchors-2026-12-02.json"}
+  - {id: unable_oci, cn: '', statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: unableOci, status: pending_identify, note: "疑「不能重分类进损益的其他综合收益」小计；601318 2024 14,242M/2025 33,244M 与提取分项加总不一致——小计口径待上游；2026-12-02 金融业实拍观察键"}
+  - {id: creditor_impairment_reserve, cn: '', statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: creditorImpairmentReserve, status: pending_identify, note: "疑「其他债权投资信用减值准备」（CREDITOR_IMPAIRMENT_RESERVE）；601318 2024 −481M/2025 2,360M 无提取行逐位锚——待上游；2026-12-02 金融业实拍观察键"}
+  - {id: cashflow_hedge_valid, cn: '', statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: cashflowHedgeValid, status: pending_identify, note: "疑「现金流量套期储备」（CASHFLOW_HEDGE_VALID）；601318 2024 291M/2025 −121M 无锚——待上游；2026-12-02 金融业实拍观察键"}
+  - {id: able_oci_other, cn: '', statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: ableOciOther, status: pending_identify, note: "「可重分类 OCI·其他」兜底项（ABLE_OCI_OTHER）；601318 2024 −296.6B/2025 86.1B 大额有值、语义待上游；2026-12-02 金融业实拍观察键"}
+  - {id: unable_oci_other, cn: '', statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: unableOciOther, status: pending_identify, note: "「不可重分类 OCI·其他」兜底项（UNABLE_OCI_OTHER）；601318 2024 −30.7B/2025 −34.4B、语义待上游；2026-12-02 金融业实拍观察键"}
+  - {id: acf_end_income, cn: '', statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: acfEndIncome, status: pending_identify, note: "语义不明（ACF_END_INCOME）；601318 2024 693M/2025 1,473M——待上游；2026-12-02 金融业实拍观察键"}
+  - {id: setup_profit_change, cn: '', statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: setupProfitChange, status: pending_identify, note: "语义不明（SETUP_PROFIT_CHANGE）；600036 income 年档观察——待上游；2026-12-02 金融业实拍观察键"}
   # is 派生行
   - {id: __gm, cn: 毛利率%（派生）, statement: is, section: is_op, kind: derived, unit_kind: percent, caliber: [consolidated], formula: margin(operating_cost, total_revenue) = 1 - a/b, tree_code: GM}
   - {id: __npm, cn: 归母净利率%（派生）, statement: is, section: is_net, kind: derived, unit_kind: percent, caliber: [consolidated], formula: share(np_parent, total_revenue)}

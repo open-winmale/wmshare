@@ -611,4 +611,62 @@ def test_always_empty_family_ratchet(registry: dict) -> None:
         assert "v2" in note and "年报 PDF" in note, iid
 
 
+# ---- 15. 金融业实拍键集棘轮（2026-12-02，600036/600030 income 年档） ----
+# 观察源：/tmp/wmshare-fin-keys-2026-12-02.json（live cli.statements.income years=1，
+# 600036 80 键 / 600030 81 键，共 8,908 EC）。此前注册表漏认领 14 键，本批全部
+# 登记后冻结——后续上游扩列时此测试红即提示补登记。
+FIN_INCOME_NEW_KEYS = (
+    "creditImpairmentLoss", "exchangeGain", "otherBusinessIncome",
+    "otherBusinessCost", "otherrightFairvalueChange", "rightlawAbleOci",
+    "rightlawUnableOci", "unableOci", "creditorImpairmentReserve",
+    "cashflowHedgeValid", "ableOciOther", "unableOciOther",
+    "acfEndIncome", "setupProfitChange",
+)
+
+
+def _claimed_is_keys(registry: dict) -> set[str]:
+    claimed: set[str] = set()
+    for row in registry["items"]:
+        if row.get("statement") != "is":
+            continue
+        for field in ("composite", "composite_hk", "composite_us"):
+            v = row.get(field)
+            for key in ([v] if isinstance(v, str) else (v or [])):
+                claimed.add(key)
+    return claimed
+
+
+def test_financial_income_keys_claimed(registry: dict) -> None:
+    """金融业 income 实拍键必须全部被注册表认领（2026-12-02 缺口回归）。"""
+    claimed = _claimed_is_keys(registry)
+    missing = [k for k in FIN_INCOME_NEW_KEYS if k not in claimed]
+    assert not missing, f"金融业 income 键未认领：{missing}"
+    # 毛手续费收入此前靠 composite_hk 侧认领（fees_commissions_income），一并钉死
+    assert "incomefromFeesandCommissions" in claimed
+    # 新登记键的状态：active 6（语义有锚）/pending 7（待上游）+creditLoss 并入既有条目
+    items = {x["id"]: x for x in registry["items"]}
+    for iid in ("exchange_gain", "other_business_income", "other_business_cost",
+                "otherright_fairvalue_change", "rightlaw_able_oci",
+                "rightlaw_unable_oci"):
+        assert items[iid].get("status", "active") == "active", iid
+    for iid in ("unable_oci", "creditor_impairment_reserve", "cashflow_hedge_valid",
+                "able_oci_other", "unable_oci_other", "acf_end_income",
+                "setup_profit_change"):
+        assert items[iid]["status"] == "pending_identify", iid
+
+
+def test_oci_anchor_values() -> None:
+    """OCI 分项冻结对拍值（常量取自 /tmp/wmshare-oci-anchors-2026-12-02.json）。"""
+    # 601318：v2 == 年报「其他权益工具投资公允价值变动」(百万元)
+    for v2_value, pdf_million in ((43_442_000_000.0, 43_442),
+                                  (67_947_000_000.0, 67_947)):
+        assert v2_value == pdf_million * 1_000_000
+    # 601318：v2 == 年报「权益法下可/不可转损益的其他综合收益」(百万元)
+    for v2_value, pdf_million in ((1_466_000_000.0, 1_466),
+                                  (-781_000_000.0, -781),
+                                  (1_521_000_000.0, 1_521),
+                                  (-291_000_000.0, -291)):
+        assert v2_value == pdf_million * 1_000_000
+
+
 

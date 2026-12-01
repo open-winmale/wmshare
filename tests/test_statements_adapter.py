@@ -19,7 +19,7 @@ def sa() -> StatementsAdapter:
 def test_load_registry_counts(sa: StatementsAdapter) -> None:
     stats = {s["statement"]: s for s in sa.statements()}
     assert set(stats) == {"bs", "is", "cf", "kf"}
-    assert sum(s["items"] for s in stats.values()) == 429
+    assert sum(s["items"] for s in stats.values()) == 442
     assert all(s["active"] + s["pending"] == s["items"] for s in stats.values())
 
 
