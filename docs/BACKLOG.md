@@ -638,8 +638,13 @@ docstring 指针指向不存在的段落）。
   重启前置（需同时满足）：专用全键集样本（非 6 行截断）+ 可变字段契约设计
   （键集声明为「并集 + 逐司可变」而非固定字段表）+ fields.json schema 消费方评估。
   轻量替代：G6 测试层加 statements 样本 6 键交叉哨兵（不触碰生成器）。
-- **P2 IndicatorAdapter / MCP outputSchema 消费注册表**：statements_fields.yaml
+- **P2 StatementsAdapter / MCP outputSchema 消费注册表**：statements_fields.yaml
   是 MCP 治理批（信封 outputSchema）的天然字段源，接线待排期。
+- **P2 金融业实拍键集覆盖缺口（2026-12-02 新发现）**：`test_statement_fields` 的
+  实拍键集棘轮只覆盖 600519（非金融）+ hk/us 四司；CN 金融业键
+  `incomefromFeesAndCommissions`（手续费及佣金收入毛额）在 v2 文档有值但注册表
+  未登记（现有 `fees_commissions_income` 仅挂 `composite_hk`）。补登记需同步
+  429→430 计数与 `test_statements_adapter`；排期时一并补金融业四司实拍键集棘轮。
 - **P2 `ops.*`（产销量/产能/经销商等，rptdom 内部域）未来暴露时按路线注册**；
   `fund.segments` 已核实由 catalog 契约完整治理（shape/ranges/units 齐全），无需登记注册表。
   （2026-12-02 修正：此前登记为「需登记注册表」系误判——该域单一命名体系无键名映射需求）

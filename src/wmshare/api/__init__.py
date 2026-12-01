@@ -2154,6 +2154,14 @@ class StatementsApi(_Api):
 
     ``kind`` 取值：``balance``（资产负债）/``income``（利润）/``cashflow``
     （现金流）/``indicators``（主要指标）。
+
+    ``恒空子项``（2026-12-02 交叉核对）：金融业细分科目（保险/分保 13、证券手续费
+    子项 9、银行利息分项 3、其他经营项 7，共 32 键）在 v2 宽表中键存在但恒 0
+    （供应商只提供聚合行）。消费请改用同文档聚合键：银行 ``interestIncome``/
+    ``interestExpense``/``netInterestIncome``；证券 ``netIncomefromFeesAndCommissions``；
+    保险已赚保费见 ``indicators`` 的 ``earnedPremium``；公允价值变动用
+    ``fairvalueChangeIncome``（勿用恒 0 的 ``gainsLossesfromChangesinFairValue``）。
+    完整映射与证据见 ``docs/STATEMENTS_GOVERNANCE.md`` §9.1。
     """
 
     _CATALOGS = {"balance": "fin.balance",

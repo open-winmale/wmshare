@@ -193,9 +193,27 @@ hk `roicYearly`）标 `pending_identify`。
 4. 组合面进 fields.json 管线（G6 覆盖 cli.statements.*）
    —— 2026-12-02 调研结论：暂不实施（样本 6 行截断不能当键集源；固定字段表与
    「逐司可变」冲突；现有四市场覆盖棘轮已等效达成）。前置条件见 BACKLOG P2。
-5. IndicatorAdapter / MCP outputSchema 消费注册表
+5. StatementsAdapter / MCP outputSchema 消费注册表（待接线；现仅适配层/校验器消费）
 6. `ops.*`（产销量/产能/经销商等，rptdom 内部域未暴露）未来暴露时按 INTERFACE_SPEC
    路线注册；`fund.segments` 已确认由 catalog 契约完整治理（returns.shape/ranges/units
    齐全、单一命名体系），无需进注册表
-7. 上游 上游提取层：单位 gate 覆盖面、附注车道三处实现收敛、`note_index` 53 vs
-   NOTE_BY_CODE 52 码差、deepread 手写政策数据管线化
+7. 上游提取层债务：单位 gate 覆盖面、附注车道三处实现收敛、`note_index` 53 vs
+   `NOTE_BY_CODE` 52 码差、deepread 手写政策数据管线化——**2026-12-02 已全部处理**
+   （单位 gate=上游 A2 已解决；附注车道复核语义一致；53 码差=SDK 漏登记 `ProL`
+   已补 + 伴生清单对账；deepread 政策已管线化），详见 BACKLOG P3。
+
+### 9.1 恒空子项 → 聚合键替代（2026-12-02）
+
+32 个 A 类恒空键在 v2 文档中键存在但恒 0（供应商只提供聚合行），消费时请改用同文档
+聚合键（均为 active，数值经 61 司定向 + 283 司随机交叉核对，聚合数与年报 PDF 提取源
+逐位吻合）：
+
+| 族 | 恒空键（32） | 聚合替代键 |
+|---|---|---|
+| 银行利息分项（3） | `bankInterestNi` / `bankInterestExpense` / `bankInterestIncome` | `interestIncome` / `interestExpense` / `netInterestIncome` |
+| 证券手续费子项（9） | `brokerNi` / `securityUnderwriteNi` / `agentSecurityNi` / `financeAdviserNi` / `fundSaleNi` / `fundManageNi` / `recommendNi` / `assetManageNi` / `commissionNiOther` | `netIncomefromFeesAndCommissions`（净额）；毛收入 `incomefromFeesAndCommissions` 见 v2 原键（注册表未登记，见 BACKLOG P2） |
+| 保险/分保（13） | `claimExpense` / `amortizeClaimExpense` / `insuranceReserveProvision` / `amortizeInsuranceReserve` / `extractUnexpireReserve` / `earnedPremiumBalance` / `reinsureIncome` / `amortizeReinsureExpense` / `uninsuranceCi` / `uninsuranceCe` / `uninsuranceCni` / `insuranceBusinessIncome` / `reinsurePremium` | 利润表无一一对应聚合；已赚保费见 `indicators` 的 `earnedPremium`（`fin_indicator` 三险企有值）；其余建议弃列 |
+| 其他经营项（7） | `operateExpense` / `operateExpenseBalance` / `operateIncomeBalance` / `otherOperatingRevenueItems` / `otherOperatingExpense` / `businessManageExpense` / `gainsLossesfromChangesinFairValue` | 仅 `gainsLossesfromChangesinFairValue` → `fairvalueChangeIncome`（死键→活键，600030 等实证）；其余无一一对应，建议弃列 |
+
+注册表状态保持 `pending_identify`（勿当可用字段消费），待 v2 摄取侧确认补映射或弃列；
+若确认弃列，按 `docs/COMPATIBILITY.md` 走弃用窗口后再考虑移除。
