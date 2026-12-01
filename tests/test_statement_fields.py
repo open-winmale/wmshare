@@ -408,3 +408,62 @@ def test_hk_registry_pending_family_locked() -> None:
     # 错挂别名已摘除：kf_taxrate / kf_ld 不应再有 hk/us 键
     assert "composite_hk" not in items["kf_taxrate"]
     assert "composite_hk" not in items["kf_ld"] and "composite_us" not in items["kf_ld"]
+
+
+# ---- 10. B1 pending 攻坚锚点（2026-12-02，全部常量取自探测 JSON 原值） ----
+# 探测 JSON：/tmp/wmshare-stmt-probe-2026-12-02.json（600519 indicators + 000001 三面 +
+# 601318 income + 00700 indicators/balance；balance/income 缺省年用 replay 夹具冻结值）。
+# 本轮升格 4 键（pending 52→48）：taxrate / ld / zzcjll / zzcjlltz。
+
+def test_b1_upgraded_keys_active(registry: dict) -> None:
+    items = {x["id"]: x for x in registry["items"]}
+    for iid in ("kf_taxrate", "kf_ld", "kf_zzcjll", "kf_zzcjlltz"):
+        assert items[iid].get("status", "active") == "active", iid
+        assert items[iid].get("cn"), iid
+        assert "2026-12-02" in (items[iid].get("note") or ""), iid
+    assert items["kf_zzcjlltz"]["unit_kind"] == "percent"
+
+
+def test_cn_kf_taxrate_identity() -> None:
+    """kf_taxrate = incomeTax / profitBeforeTax（小数）——600519/000001 双司三年逐位。"""
+    # 600519（探测 JSON indicators + 夹具 income）
+    assert 0.252174738915 == pytest.approx(26141077412.01 / 103662553689.81, rel=1e-9)
+    assert 0.253294970785 == pytest.approx(30303850168.56 / 119638578194.46, rel=1e-9)
+    assert 0.256588990863 == pytest.approx(29444936771.41 / 114755261605.08, rel=1e-9)
+    # 000001（银行，探测 JSON 两面）
+    assert 0.195138431685 == pytest.approx(11263000000.0 / 57718000000.0, rel=1e-9)
+    assert 0.186890277321 == pytest.approx(10230000000.0 / 54738000000.0, rel=1e-9)
+    assert 0.166656893215 == pytest.approx(8526000000.0 / 51159000000.0, rel=1e-9)
+
+
+def test_cn_kf_ld_identity() -> None:
+    """kf_ld = totalCurrentAsset / totalCurrentLiab（小数）；银行无此列（null）。"""
+    assert 4.623892443179 == pytest.approx(225172517821.28 / 48697611501.2, rel=1e-9)
+    assert 4.454078781594 == pytest.approx(251726674636.66 / 56515990618.96, rel=1e-9)
+    assert 5.090026917619 == pytest.approx(252518662398.57 / 49610476817.81, rel=1e-9)
+
+
+def test_cn_kf_zzcjll_identities() -> None:
+    """kf_zzcjll = netProfit / 平均总资产（期初+期末）/2——期末单点基排除。"""
+    assert 0.312553584111 == pytest.approx(
+        89334728025.9 / ((298944579918.7 + 272699660092.25) / 2), rel=1e-9)
+    assert 0.283056525971 == pytest.approx(
+        85310324833.67 / ((303834844021.44 + 298944579918.7) / 2), rel=1e-9)
+    assert 0.007838409156 == pytest.approx(
+        44508000000.0 / ((5769270000000.0 + 5587116000000.0) / 2), rel=1e-9)
+    assert 0.007290778737 == pytest.approx(
+        42633000000.0 / ((5925777000000.0 + 5769270000000.0) / 2), rel=1e-9)
+    # 期末总资产单点基与存储差 8e-3~4e-2（排除实证）
+    assert 0.312553584111 != pytest.approx(89334728025.9 / 298944579918.7, rel=1e-3)
+
+
+def test_cn_kf_zzcjlltz_identities() -> None:
+    """kf_zzcjlltz = (本期/上期−1)×100（原生百分数）。"""
+    assert 6.279194756769 == pytest.approx(
+        (0.31255358411100004 / 0.294087271574 - 1) * 100, rel=1e-9)
+    assert -9.437440374872 == pytest.approx(
+        (0.283056525971 / 0.31255358411100004 - 1) * 100, rel=1e-9)
+    assert -7.968673694626 == pytest.approx(
+        (0.007838409156 / 0.008517109848 - 1) * 100, rel=1e-9)
+    assert -6.986499531998 == pytest.approx(
+        (0.007290778737 / 0.007838409156 - 1) * 100, rel=1e-9)
