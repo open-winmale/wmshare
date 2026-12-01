@@ -669,4 +669,79 @@ def test_oci_anchor_values() -> None:
         assert v2_value == pdf_million * 1_000_000
 
 
+# ---- 16. 金融业三面实拍键集棘轮（2026-12-02，600036/600030 bs·cf + 三司 kf） ----
+# 观察源：/tmp/wmshare-fin-keys-3face-2026-12-02.json（live cli.statements years=1，
+# 7 次调用共 4,208 EC）。此前 bs/cf/kf 三面金融业键 86 个落点未认领（85 unique 键，
+# osopinionType 双面各一），本批全部登记后冻结。
+FIN_3FACE_NEW_KEYS = {
+    "bs": frozenset({
+        "acceptDeposit", "adviceAssignDividend", "amortizeCostFinasset",
+        "bondPayable", "borrowFund", "borrowingsfromCentralBank",
+        "cashDepositPbc", "customerReserve", "depositInterbank",
+        "deriveFinasset", "deriveFinliab", "finFund",
+        "fvtociFinasset", "fvtplFinasset", "fvtplFinliab",
+        "iofiDeposit", "osopinionType", "otherEquityInstruments",
+        "otherEquityInvest", "otherLiabItems", "perpetualBond",
+        "preciousMetal", "preferredShares", "provisionforLiab",
+        "receivables", "refundDepositPay", "securitiesAgencyTradingFunds",
+        "sellRepoFinasset", "settlementReserve", "shortFinPayable",
+        "tradingFinancialAssetNotfvtpl", "tradingFinancialLiabNotfvtpl",
+    }),
+    "cf": frozenset({
+        "acceptInvestCash", "assetImpairment", "bondInterestExpense",
+        "borrowFundReduce", "borrowRepoAdd", "customerDepositAdd",
+        "depositIofiOther", "depositIofiReduce", "depositPbcReduce",
+        "disposalSubsidiaryJoint", "disposalSubsidiaryOther", "exchangeLoss",
+        "financeInflowOther", "financeOutflowOther", "iaLpeAmortize",
+        "iofiAdd", "issueBond", "issueCd",
+        "lendResaleAdd", "loanPbcReduce", "obtainSubsidiaryOther",
+        "operateInflowOther", "osopinionType", "otherAssetImpairment",
+        "payDebtCash", "pbcIofiReduce", "provisionLoanImpairment",
+        "receiveAgentTrade", "receiveLoanCash", "receiveOtherFinance",
+        "repoBusinessAdd", "subsidiaryAcceptInvest", "totalFinanceInflow",
+        "tradingFinancialAssetAdd", "tradingFinancialAssetReduce",
+    }),
+    "kf": frozenset({
+        "bldkbbl", "earnedPremium", "grossloans",
+        "hxyjbczl", "jzb", "jzbjzc",
+        "jzc", "ltdrr", "nbvLife",
+        "nbvRate", "netRoi", "newcapitalader",
+        "nhjzCurrentAmt", "nonperloan", "nzbje",
+        "solvencyAr", "surrenderRateLife", "totaldeposits",
+        "zygdsylzqjzb",
+    }),
+}
+
+
+def _claimed_keys(registry: dict, statement: str) -> set[str]:
+    claimed: set[str] = set()
+    for row in registry["items"]:
+        if row.get("statement") != statement:
+            continue
+        for field in ("composite", "composite_hk", "composite_us"):
+            v = row.get(field)
+            for key in ([v] if isinstance(v, str) else (v or [])):
+                claimed.add(key)
+    return claimed
+
+
+def test_financial_three_face_keys_claimed(registry: dict) -> None:
+    """金融业 bs/cf/kf 实拍键必须全部被注册表认领（2026-12-02 缺口回归）。"""
+    for stmt, keys in FIN_3FACE_NEW_KEYS.items():
+        claimed = _claimed_keys(registry, stmt)
+        missing = [k for k in keys if k not in claimed]
+        assert not missing, f"{stmt} 面金融业键未认领：{missing}"
+    # earnedPremium@kf 是治理文档 §9.1 推荐的保险聚合替代键，必须 active
+    items = {x["id"]: x for x in registry["items"]}
+    row = items["kf_earnedPremium"]
+    assert row.get("status", "active") == "active"
+    assert row["cn"] == "已赚保费"
+    # kf 比率键量纲=小数（结构体标签(%)≠存储，与 kf 量纲混存债同族）
+    for iid in ("kf_nonperloan", "kf_ltdrr", "kf_newcapitalader", "kf_bldkbbl"):
+        assert items[iid]["unit_kind"] == "ratio", iid
+    # NBV 三键（无结构体 cn 标签）保持 pending
+    for iid in ("kf_nbvRate", "kf_nbvLife", "kf_nhjzCurrentAmt"):
+        assert items[iid]["status"] == "pending_identify", iid
+
+
 
