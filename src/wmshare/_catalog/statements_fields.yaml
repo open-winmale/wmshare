@@ -34,7 +34,9 @@
 #   - 首批覆盖已暴露面。composite 别名键以实拍为准（600519 live 2026-12-01 + replay
 #     夹具 SNAPSHOT 2026-11-19，两面键集一致）；未观察到键的条目 composite 留空，勿外推。
 #   - rptdom fin.key_financials（平台页主要会计数据）未暴露于 SDK，本表不登记（BACKLOG）。
-#   - hk/us 市场键集未盘点，为扩展点。
+#   - hk/us 市场键集已盘点（2026-12-01 四司实拍：00700/00005/AAPL/MSFT 四面），
+#     composite_hk/composite_us 字段登记市场键别名（每键仍按 statement 作用域唯一）；
+#     跨市场存储档位分裂、财年语义陷阱见 docs/STATEMENTS_GOVERNANCE.md §hk-us。
 #   - 命名债登记（原样保留勿改键，映射即治理）：composite inventory 单数 vs rptdom
 #     inventories 复数；rptdom advances_from_customers 沿用旧科目名实为「合同负债」；
 #     composite 键拼写瑕疵 userightAsset / unassignRpofit / assignDividendPorfit /
@@ -43,7 +45,7 @@
 #     未换算）、money=披露原币（元/港币/美元，不跨币种换算）、per_share=每股金额。
 
 schema_version: 1
-registry_version: "2026-12-01"
+registry_version: "2026-12-01-hkus"
 
 sections:
   bs_ca: 资产·流动
@@ -64,71 +66,71 @@ sections:
 items:
   # bs_ca
   - {id: monetary_funds, cn: 货币资金, statement: bs, section: bs_ca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [MFNS], composite: monetaryfunds, tree_code: MFNS}
-  - {id: trading_fin_assets, cn: 交易性金融资产, statement: bs, section: bs_ca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note: composite 键未实拍（宽表列存在与否以返回为准，勿外推）}
+  - {caliber: [consolidated, parent], cn: 交易性金融资产, composite_hk: [currentFinancialAssetatFairValueThroughProfitorLoss], id: trading_fin_assets, kind: disclosed, note: composite 键未实拍（宽表列存在与否以返回为准，勿外推）, section: bs_ca, statement: bs, unit_kind: money}
   - {id: notes_receivable, cn: 应收票据, statement: bs, section: bs_ca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [NR], composite: noteAccountsReceivable}
   - {id: accounts_receivable, cn: 应收账款, statement: bs, section: bs_ca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [AR], composite: accountsReceivable, tree_code: AR}
   - {id: receivables_financing, cn: 应收款项融资, statement: bs, section: bs_ca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [FRRE], composite: financeReceivable, tree_code: FRRE}
-  - {id: prepayments, cn: 预付款项, statement: bs, section: bs_ca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [ADP], composite: prepayment, tree_code: ADP}
-  - {id: other_receivables, cn: 其他应收款, statement: bs, section: bs_ca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [ORNET], composite: totalOtherReceivable, tree_code: ORNET}
-  - {id: inventories, cn: 存货, statement: bs, section: bs_ca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [IO], composite: inventory, tree_code: IO, note: 单复数漂移实证（composite 单数 / rptdom 复数 / note_stmt_values inventory）}
+  - {caliber: [consolidated, parent], cn: 预付款项, composite: prepayment, composite_hk: [prepayments], id: prepayments, kind: disclosed, note_code: [ADP], section: bs_ca, statement: bs, tree_code: ADP, unit_kind: money}
+  - {caliber: [consolidated, parent], cn: 其他应收款, composite: totalOtherReceivable, composite_us: [otherReceivable], id: other_receivables, kind: disclosed, note_code: [ORNET], section: bs_ca, statement: bs, tree_code: ORNET, unit_kind: money}
+  - {caliber: [consolidated, parent], cn: 存货, composite: inventory, composite_hk: [inventories], id: inventories, kind: disclosed, note: 单复数漂移实证（composite 单数 / rptdom 复数 / note_stmt_values inventory）, note_code: [IO], section: bs_ca, statement: bs, tree_code: IO, unit_kind: money}
   - {id: contract_assets, cn: 合同资产, statement: bs, section: bs_ca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [CAS], note: composite 键未实拍（宽表列存在与否以返回为准，勿外推）}
-  - {id: other_current_assets, cn: 其他流动资产, statement: bs, section: bs_ca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [OCA], composite: otherCurrentAsset, tree_code: OCA}
+  - {caliber: [consolidated, parent], cn: 其他流动资产, composite: otherCurrentAsset, composite_hk: [otherCurrentAssetItems], id: other_current_assets, kind: disclosed, note_code: [OCA], section: bs_ca, statement: bs, tree_code: OCA, unit_kind: money}
   - {id: total_current_assets, cn: 流动资产合计, statement: bs, section: bs_ca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], total: true, composite: totalCurrentAsset, tree_code: TCA}
   # bs_nca
-  - {id: long_term_equity_investment, cn: 长期股权投资, statement: bs, section: bs_nca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [LEIT], composite: longEquityInvest, tree_code: LEIT}
+  - {caliber: [consolidated, parent], cn: 长期股权投资, composite: longEquityInvest, composite_hk: [equityinAssociatedVentures, equityinJointVentures], id: long_term_equity_investment, kind: disclosed, note_code: [LEIT], section: bs_nca, statement: bs, tree_code: LEIT, unit_kind: money}
   - {id: investment_property, cn: 投资性房地产, statement: bs, section: bs_nca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [NTLA], composite: investRealestate, tree_code: NTLA}
-  - {id: fixed_assets, cn: 固定资产, statement: bs, section: bs_nca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [PPE], composite: fixedAsset, tree_code: PPE}
+  - {caliber: [consolidated, parent], cn: 固定资产, composite: fixedAsset, composite_hk: [propertyPlantandEquipment], composite_us: [propertyPlantandEquipment], id: fixed_assets, kind: disclosed, note_code: [PPE], section: bs_nca, statement: bs, tree_code: PPE, unit_kind: money}
   - {id: cip, cn: 在建工程, statement: bs, section: bs_nca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [CIP], composite: constructioninProgress, tree_code: CIP}
   - {id: right_of_use_assets, cn: 使用权资产, statement: bs, section: bs_nca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [URA], composite: userightAsset, tree_code: URA, note: composite 键拼写瑕疵（useright，原样保留）}
   - {id: intangible_assets, cn: 无形资产, statement: bs, section: bs_nca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [IA], composite: intangibleAsset, tree_code: IA}
   - {id: development_expenditure, cn: 开发支出, statement: bs, section: bs_nca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [DE], composite: developmentExpenditure, tree_code: DE}
-  - {id: goodwill, cn: 商誉, statement: bs, section: bs_nca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [GW], note: composite 键未实拍（宽表列存在与否以返回为准，勿外推）}
+  - {caliber: [consolidated, parent], cn: 商誉, composite_us: [goodwill], id: goodwill, kind: disclosed, note: composite 键未实拍（宽表列存在与否以返回为准，勿外推）, note_code: [GW], section: bs_nca, statement: bs, unit_kind: money}
   - {id: long_term_deferred_expenses, cn: 长期待摊费用, statement: bs, section: bs_nca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [LTDE], composite: longTermDeferredExpense, tree_code: LTDE}
-  - {id: deferred_tax_assets, cn: 递延所得税资产, statement: bs, section: bs_nca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [DITA], composite: deferTaxAsset, tree_code: DITA}
-  - {id: other_noncurrent_assets, cn: 其他非流动资产, statement: bs, section: bs_nca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [ONAS], composite: otherNoncurrentAsset, tree_code: ONAS}
+  - {caliber: [consolidated, parent], cn: 递延所得税资产, composite: deferTaxAsset, composite_hk: [deferredTaxAsset], id: deferred_tax_assets, kind: disclosed, note_code: [DITA], section: bs_nca, statement: bs, tree_code: DITA, unit_kind: money}
+  - {caliber: [consolidated, parent], cn: 其他非流动资产, composite: otherNoncurrentAsset, composite_us: [otherNoncurrentAssetItems], id: other_noncurrent_assets, kind: disclosed, note_code: [ONAS], section: bs_nca, statement: bs, tree_code: ONAS, unit_kind: money}
   - {id: total_noncurrent_assets, cn: 非流动资产合计, statement: bs, section: bs_nca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], total: true, composite: totalNoncurrentAsset, tree_code: TNA}
   - {id: total_assets, cn: 资产总计, statement: bs, section: bs_nca, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], total: true, composite: totalAsset, tree_code: TA, note: 恒等式锚点：total_assets = total_liabilities + total_parent_equity + minority_interest（tests/test_statement_fields.py 夹具实锚）}
   # bs_cl
-  - {id: short_term_loans, cn: 短期借款, statement: bs, section: bs_cl, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [STL], note: composite 键未实拍（宽表列存在与否以返回为准，勿外推）}
-  - {id: notes_payable, cn: 应付票据, statement: bs, section: bs_cl, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [NPE], composite: noteAccountsPayable}
+  - {caliber: [consolidated, parent], cn: 短期借款, composite_hk: [shortTermLoans], composite_us: [shorttermDebt], id: short_term_loans, kind: disclosed, note: composite 键未实拍（宽表列存在与否以返回为准，勿外推）, note_code: [STL], section: bs_cl, statement: bs, unit_kind: money}
+  - {caliber: [consolidated, parent], cn: 应付票据, composite: noteAccountsPayable, composite_hk: [billsPayable], composite_us: [notesPayableCurrent], id: notes_payable, kind: disclosed, note_code: [NPE], section: bs_cl, statement: bs, unit_kind: money}
   - {id: accounts_payable, cn: 应付账款, statement: bs, section: bs_cl, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [AP], composite: accountsPayable, tree_code: AP}
-  - {id: advances_from_customers, cn: 合同负债, statement: bs, section: bs_cl, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [CLB], composite: contractLiab, tree_code: CLB, note: rptdom id 沿用旧科目名（预收款项），现准则科目=合同负债}
-  - {id: employee_benefits_payable, cn: 应付职工薪酬, statement: bs, section: bs_cl, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [EPP], composite: staffSalaryPayable, tree_code: EPP}
-  - {id: taxes_payable, cn: 应交税费, statement: bs, section: bs_cl, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [TAXP], composite: taxPayable, tree_code: TAXP}
-  - {id: other_payables, cn: 其他应付款, statement: bs, section: bs_cl, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [TOP], composite: totalOtherPayable, tree_code: TOP}
-  - {id: noncurrent_liab_1y, cn: 一年内到期的非流动负债, statement: bs, section: bs_cl, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [NL1Y], composite: noncurrentLiab1year, tree_code: NL1Y}
+  - {caliber: [consolidated, parent], cn: 合同负债, composite: contractLiab, composite_hk: [deferredRevenueCurrent, deferredRevenueNoncurrent], composite_us: [deferredRevenueCurrent, deferredRevenueNoncurrent], id: advances_from_customers, kind: disclosed, note: rptdom id 沿用旧科目名（预收款项），现准则科目=合同负债, note_code: [CLB], section: bs_cl, statement: bs, tree_code: CLB, unit_kind: money}
+  - {caliber: [consolidated, parent], cn: 应付职工薪酬, composite: staffSalaryPayable, composite_us: [accruedSalariesandBenefits], id: employee_benefits_payable, kind: disclosed, note_code: [EPP], section: bs_cl, statement: bs, tree_code: EPP, unit_kind: money}
+  - {caliber: [consolidated, parent], cn: 应交税费, composite: taxPayable, composite_hk: [taxesPayable], composite_us: [taxesPayableCurrent], id: taxes_payable, kind: disclosed, note_code: [TAXP], section: bs_cl, statement: bs, tree_code: TAXP, unit_kind: money}
+  - {caliber: [consolidated, parent], cn: 其他应付款, composite: totalOtherPayable, composite_hk: [otherPayableandAccruedExpense], id: other_payables, kind: disclosed, note_code: [TOP], section: bs_cl, statement: bs, tree_code: TOP, unit_kind: money}
+  - {caliber: [consolidated, parent], cn: 一年内到期的非流动负债, composite: noncurrentLiab1year, composite_us: [longtermDebtCurrentPortion], id: noncurrent_liab_1y, kind: disclosed, note_code: [NL1Y], section: bs_cl, statement: bs, tree_code: NL1Y, unit_kind: money}
   - {id: other_current_liabilities, cn: 其他流动负债, statement: bs, section: bs_cl, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [OCL], composite: otherCurrentLiab, tree_code: OCL}
   - {id: total_current_liabilities, cn: 流动负债合计, statement: bs, section: bs_cl, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], total: true, composite: totalCurrentLiab, tree_code: TCL}
   # bs_ncl
-  - {id: long_term_loans, cn: 长期借款, statement: bs, section: bs_ncl, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [LTL], note: composite 键未实拍（宽表列存在与否以返回为准，勿外推）}
-  - {id: bonds_payable, cn: 应付债券, statement: bs, section: bs_ncl, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [BP], note: composite 键未实拍（宽表列存在与否以返回为准，勿外推）}
-  - {id: lease_liabilities, cn: 租赁负债, statement: bs, section: bs_ncl, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [LELB], composite: leaseLiab, tree_code: LELB}
-  - {id: long_term_payables, cn: 长期应付款, statement: bs, section: bs_ncl, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [LTP], note: composite 键未实拍（宽表列存在与否以返回为准，勿外推）}
+  - {caliber: [consolidated, parent], cn: 长期借款, composite_hk: [longTermLoans], id: long_term_loans, kind: disclosed, note: composite 键未实拍（宽表列存在与否以返回为准，勿外推）, note_code: [LTL], section: bs_ncl, statement: bs, unit_kind: money}
+  - {caliber: [consolidated, parent], cn: 应付债券, composite_hk: [bondsIssued], id: bonds_payable, kind: disclosed, note: composite 键未实拍（宽表列存在与否以返回为准，勿外推）, note_code: [BP], section: bs_ncl, statement: bs, unit_kind: money}
+  - {caliber: [consolidated, parent], cn: 租赁负债, composite: leaseLiab, composite_hk: [nonCurrentFinanceLeaseLiab], composite_us: [capitalLeaseObligationsNoncurrent], id: lease_liabilities, kind: disclosed, note_code: [LELB], section: bs_ncl, statement: bs, tree_code: LELB, unit_kind: money}
+  - {caliber: [consolidated, parent], cn: 长期应付款, composite_hk: [longTermPayable], id: long_term_payables, kind: disclosed, note: composite 键未实拍（宽表列存在与否以返回为准，勿外推）, note_code: [LTP], section: bs_ncl, statement: bs, unit_kind: money}
   - {id: estimated_liabilities, cn: 预计负债, statement: bs, section: bs_ncl, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note: composite 键未实拍（宽表列存在与否以返回为准，勿外推）}
-  - {id: deferred_tax_liabilities, cn: 递延所得税负债, statement: bs, section: bs_ncl, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [DITL], composite: deferTaxLiab, tree_code: DITL}
-  - {id: other_noncurrent_liabilities, cn: 其他非流动负债, statement: bs, section: bs_ncl, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [ONLB], note: composite 键未实拍（宽表列存在与否以返回为准，勿外推）}
+  - {caliber: [consolidated, parent], cn: 递延所得税负债, composite: deferTaxLiab, composite_hk: [deferredTaxLiab], composite_us: [deferredIncomeTaxLiabNoncurrent], id: deferred_tax_liabilities, kind: disclosed, note_code: [DITL], section: bs_ncl, statement: bs, tree_code: DITL, unit_kind: money}
+  - {caliber: [consolidated, parent], cn: 其他非流动负债, composite_us: [otherNoncurrentLiab], id: other_noncurrent_liabilities, kind: disclosed, note: composite 键未实拍（宽表列存在与否以返回为准，勿外推）, note_code: [ONLB], section: bs_ncl, statement: bs, unit_kind: money}
   - {id: total_noncurrent_liabilities, cn: 非流动负债合计, statement: bs, section: bs_ncl, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], total: true, composite: totalNoncurrentLiab, tree_code: TNL}
   - {id: total_liabilities, cn: 负债合计, statement: bs, section: bs_ncl, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], total: true, composite: totalLiab, tree_code: TL}
   # bs_eq
-  - {id: share_capital, cn: 股本, statement: bs, section: bs_eq, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], composite: shareCapital, tree_code: PIC, note: 面值金额口径（元）}
-  - {id: capital_reserve, cn: 资本公积, statement: bs, section: bs_eq, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], composite: capitalReserve, tree_code: CR}
+  - {caliber: [consolidated, parent], cn: 股本, composite: shareCapital, composite_us: [shareCapital, commonShares], id: share_capital, kind: disclosed, note: 面值金额口径（元）, section: bs_eq, statement: bs, tree_code: PIC, unit_kind: money}
+  - {caliber: [consolidated, parent], cn: 资本公积, composite: capitalReserve, composite_hk: [capitalSurplus], id: capital_reserve, kind: disclosed, section: bs_eq, statement: bs, tree_code: CR, unit_kind: money}
   - {id: surplus_reserve, cn: 盈余公积, statement: bs, section: bs_eq, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], composite: surplusReserve, tree_code: SRR}
-  - {id: retained_earnings, cn: 未分配利润, statement: bs, section: bs_eq, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], composite: unassignRpofit, tree_code: RE, note: composite 键拼写瑕疵（Rpofit，原样保留）}
+  - {caliber: [consolidated, parent], cn: 未分配利润, composite: unassignRpofit, composite_hk: [retainedEarningsAccumulatedDeficit], composite_us: [retainedEarnings], id: retained_earnings, kind: disclosed, note: composite 键拼写瑕疵（Rpofit，原样保留）, section: bs_eq, statement: bs, tree_code: RE, unit_kind: money}
   - {id: total_parent_equity, cn: 归属于母公司所有者权益合计, statement: bs, section: bs_eq, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], total: true, composite: equityAttributabletoParentCompanyShareholders}
-  - {id: minority_interest, cn: 少数股东权益, statement: bs, section: bs_eq, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], composite: minorityEquity}
-  - {id: total_equity, cn: 所有者权益合计, statement: bs, section: bs_eq, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], total: true, composite: totalEquity}
+  - {caliber: [consolidated, parent], cn: 少数股东权益, composite: minorityEquity, composite_hk: [nonControllingInterests], id: minority_interest, kind: disclosed, section: bs_eq, statement: bs, unit_kind: money}
+  - {caliber: [consolidated, parent], cn: 所有者权益合计, composite: totalEquity, composite_hk: [netAsset], id: total_equity, kind: disclosed, section: bs_eq, statement: bs, total: true, unit_kind: money}
   # bs composite 独有键（金融业/扩展科目；600519 实拍 + replay 夹具，cn 为标准准则科目名）
   - {id: treasury_shares, cn: 库存股, statement: bs, section: bs_eq, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: treasuryShares}
   - {id: general_risk_reserve, cn: 一般风险准备, statement: bs, section: bs_eq, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: generalRiskReserve, note: 金融业科目}
   - {id: other_compre_income_equity, cn: 其他综合收益（权益部分）, statement: bs, section: bs_eq, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: otherCompreIncome}
-  - {id: total_liab_equity, cn: 负债和所有者权益总计, statement: bs, section: bs_eq, kind: disclosed, unit_kind: money, caliber: [consolidated], total: true, composite: totalLiabEquity, note: 恒等于 total_assets（夹具实锚逐分位吻合）}
+  - {caliber: [consolidated], cn: 负债和所有者权益总计, composite: totalLiabEquity, composite_hk: [totalEquityandLiab, totalEquityandTotalLiab], composite_us: [totalLiabandEquity], id: total_liab_equity, kind: disclosed, note: 恒等于 total_assets（夹具实锚逐分位吻合）, section: bs_eq, statement: bs, total: true, unit_kind: money}
   - {id: noncurrent_asset_1y, cn: 一年内到期的非流动资产, statement: bs, section: bs_ca, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: noncurrentAsset1year}
   - {id: creditor_investment, cn: 债权投资, statement: bs, section: bs_nca, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: creditorInvest}
   - {id: other_creditor_investment, cn: 其他债权投资, statement: bs, section: bs_nca, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: otherCreditorInvest}
-  - {id: other_noncurrent_fin_assets, cn: 其他非流动金融资产, statement: bs, section: bs_nca, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: otherNoncurrentFinasset}
+  - {caliber: [consolidated], cn: 其他非流动金融资产, composite: otherNoncurrentFinasset, composite_hk: [financialAssetatFairValueThroughProfitorLoss, otherNoncurrentFinancialAsset], id: other_noncurrent_fin_assets, kind: disclosed, section: bs_nca, statement: bs, unit_kind: money}
   - {id: lend_fund, cn: 发放贷款及垫款, statement: bs, section: bs_nca, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: lendFund, note: 金融业科目；与 loans_and_advances 语义相近并存，差异待上游确认}
-  - {id: loans_and_advances, cn: 发放贷款及垫款, statement: bs, section: bs_nca, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: loansandAdvances, note: 金融业科目}
-  - {id: deposits_from_banks, cn: 吸收存款, statement: bs, section: bs_cl, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: depositsfromBanksandOtherFinancialInstitutions, note: 金融业科目（composite 键极长，原样保留）}
+  - {caliber: [consolidated], cn: 发放贷款及垫款, composite: loansandAdvances, composite_hk: [loanstoCustomersandOtherReceivable], id: loans_and_advances, kind: disclosed, note: 金融业科目, section: bs_nca, statement: bs, unit_kind: money}
+  - {caliber: [consolidated], cn: 吸收存款, composite: depositsfromBanksandOtherFinancialInstitutions, composite_hk: [customerDeposit], id: deposits_from_banks, kind: disclosed, note: 金融业科目（composite 键极长，原样保留）, section: bs_cl, statement: bs, unit_kind: money}
   - {id: repurchase_agreements, cn: 卖出回购金融资产款, statement: bs, section: bs_cl, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: repurchaseAgreements, note: 金融业科目}
   # bs 派生行（statement_tree drv 行；pct 行=原生百分数未换算）
   - {id: __nwc, cn: 净营运资本（派生）, statement: bs, section: bs_ca, kind: derived, unit_kind: money, caliber: [consolidated], formula: sub(total_current_assets, total_current_liabilities), tree_code: OP_ASSET_NET}
@@ -136,9 +138,9 @@ items:
 
   # ---- 利润表（rptdom fin.income_statement 模板） ----
   # is_op
-  - {id: total_revenue, cn: 营业收入, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [TR], composite: operateIncome, tree_code: TR, note: 上游宽表 $TR=营业总收入 ≠ 本科目；营业总收入另见 kf total_operating_income（茅台 2024 实锚 1741.4 亿 vs 1709.0 亿）}
-  - {id: total_operating_cost, cn: 营业总成本, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], total: true, composite: totalOperatingCost, tree_code: TOCO}
-  - {id: operating_cost, cn: 营业成本, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [OC], composite: operateCost, tree_code: OC}
+  - {caliber: [consolidated, parent], cn: 营业收入, composite: operateIncome, composite_hk: [turnover], composite_us: [mainOperatingIncome], id: total_revenue, kind: disclosed, note: 上游宽表 $TR=营业总收入 ≠ 本科目；营业总收入另见 kf total_operating_income（茅台 2024 实锚 1741.4 亿 vs 1709.0 亿）, note_code: [TR], section: is_op, statement: is, tree_code: TR, unit_kind: money}
+  - {caliber: [consolidated, parent], cn: 营业总成本, composite: totalOperatingCost, composite_hk: [totalOperatingExpense], id: total_operating_cost, kind: disclosed, section: is_op, statement: is, total: true, tree_code: TOCO, unit_kind: money}
+  - {caliber: [consolidated, parent], cn: 营业成本, composite: operateCost, composite_us: [mainOperatingCost, operatingCost], id: operating_cost, kind: disclosed, note_code: [OC], section: is_op, statement: is, tree_code: OC, unit_kind: money}
   - {id: tax_and_surtax, cn: 税金及附加, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [BTAS], composite: businessTaxesandSurcharges, tree_code: BTAS}
   - {id: selling_expense, cn: 销售费用, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [SEXE], composite: saleExpense, tree_code: SEXE}
   - {id: admin_expense, cn: 管理费用, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [MEXE], composite: manageExpense, tree_code: MEXE}
@@ -150,7 +152,7 @@ items:
   - {id: credit_impairment_loss, cn: 信用减值损失, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [CILS], composite: creditImpairmentIncome, tree_code: CILS, note: composite 键用 income 后缀（损失以负数/命名差异表达）}
   - {id: asset_impairment_loss, cn: 资产减值损失, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [AILS], note: composite 键未实拍（宽表列存在与否以返回为准，勿外推）}
   - {id: asset_disposal_income, cn: 资产处置收益, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [ADIS], composite: assetDisposalIncome, tree_code: ADIS}
-  - {id: operating_profit, cn: 营业利润, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], total: true, composite: operateProfit, tree_code: OP}
+  - {caliber: [consolidated, parent], cn: 营业利润, composite: operateProfit, composite_hk: [operatingProfit], composite_us: [operatingProfit], id: operating_profit, kind: disclosed, section: is_op, statement: is, total: true, tree_code: OP, unit_kind: money}
   # is_nonop
   - {id: nonoperating_income, cn: 营业外收入, statement: is, section: is_nonop, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [NINE], composite: nonbusinessIncome, tree_code: NINE}
   - {id: nonoperating_expense, cn: 营业外支出, statement: is, section: is_nonop, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [NESS], composite: nonbusinessExpense, tree_code: NESS}
@@ -158,7 +160,7 @@ items:
   # is_net
   - {id: income_tax, cn: 所得税费用, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], note_code: [TAX], composite: incomeTax, tree_code: TAX}
   - {id: net_profit, cn: 净利润, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], total: true, composite: netProfit, tree_code: NP}
-  - {id: np_parent, cn: 归属于母公司股东的净利润, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], note_code: [NPTS], composite: parentNetProfit, tree_code: NPTS}
+  - {caliber: [consolidated], cn: 归属于母公司股东的净利润, composite: parentNetProfit, composite_hk: [netProfitAttributabletoOrdinaryShareholders], composite_us: [netProfitAttributabletoOrdinaryShareholders], id: np_parent, kind: disclosed, note_code: [NPTS], section: is_net, statement: is, tree_code: NPTS, unit_kind: money}
   - {id: eps_basic, cn: 基本每股收益, statement: is, section: is_net, kind: disclosed, unit_kind: per_share, caliber: [consolidated], composite: basicEps}
   # is composite 独有键（金融业/扩展）
   - {id: interest_income, cn: 利息收入, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: interestIncome, note: 金融业科目}
@@ -168,7 +170,7 @@ items:
   - {id: bank_interest_expense, cn: '', statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: bankInterestExpense, status: pending_identify, note: 恒空实证：键存在于宽表但全行业实测为 0（平安银行/中国平安/中信证券/中国人寿 2024 四司），宽表未填充该列——语义为标准 CAS 科目名，供键集完备性登记，勿当可用字段消费}
   - {id: fe_interest_income, cn: '', statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: feInterestIncome, status: pending_identify, note: 恒空实证：键存在于宽表但全行业实测为 0（平安银行/中国平安/中信证券/中国人寿 2024 四司），宽表未填充该列——语义为标准 CAS 科目名，供键集完备性登记，勿当可用字段消费}
   - {id: fe_interest_expense, cn: '', statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: feInterestExpense, status: pending_identify, note: 恒空实证：键存在于宽表但全行业实测为 0（平安银行/中国平安/中信证券/中国人寿 2024 四司），宽表未填充该列——语义为标准 CAS 科目名，供键集完备性登记，勿当可用字段消费}
-  - {id: fees_commissions_expense, cn: 手续费及佣金支出, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: feesandCommissionsExpense, note: 金融业科目}
+  - {caliber: [consolidated], cn: 手续费及佣金支出, composite: feesandCommissionsExpense, composite_hk: [feesandCommissionsExpenditure], id: fees_commissions_expense, kind: disclosed, note: 金融业科目, section: is_op, statement: is, unit_kind: money}
   - {id: net_fees_commissions_income, cn: 手续费及佣金净收入, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: netIncomefromFeesandCommissions, note: 金融业科目}
   - {id: commission_ni_other, cn: '', statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: commissionNiOther, status: pending_identify, note: 恒空实证：键存在于宽表但全行业实测为 0（平安银行/中国平安/中信证券/中国人寿 2024 四司），宽表未填充该列——语义为标准 CAS 科目名，供键集完备性登记，勿当可用字段消费}
   - {id: broker_ni, cn: 经纪业务手续费净收入, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: brokerNi, status: pending_identify, note: 恒空实证：键存在于宽表但全行业实测为 0（平安银行/中国平安/中信证券/中国人寿 2024 四司），宽表未填充该列——语义为标准 CAS 科目名，供键集完备性登记，勿当可用字段消费}
@@ -184,8 +186,8 @@ items:
   - {id: operate_expense_balance, cn: '', statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: operateExpenseBalance, status: pending_identify, note: 恒空实证：键存在于宽表但全行业实测为 0（平安银行/中国平安/中信证券/中国人寿 2024 四司），宽表未填充该列——语义为标准 CAS 科目名，供键集完备性登记，勿当可用字段消费}
   - {id: operate_income_balance, cn: '', statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: operateIncomeBalance, status: pending_identify, note: 恒空实证：键存在于宽表但全行业实测为 0（平安银行/中国平安/中信证券/中国人寿 2024 四司），宽表未填充该列——语义为标准 CAS 科目名，供键集完备性登记，勿当可用字段消费}
   - {id: gross_profit, cn: 毛利, statement: is, section: is_op, kind: derived, unit_kind: money, caliber: [consolidated], composite: grossProfit, formula: operateIncome - operateCost, note: 实锚茅台 2024 = 1571.1 亿}
-  - {id: total_operating_income, cn: 营业总收入, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: totalOperatingIncome, note: 与 total_revenue（营业收入）分列；上游宽表 $TR 同义本科目}
-  - {id: invest_joint_income, cn: 对联营企业和合营企业的投资收益, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: investJointIncome}
+  - {caliber: [consolidated], cn: 营业总收入, composite: totalOperatingIncome, composite_hk: [operatingIncome], composite_us: [operatingIncome, totalOperatingRevenue], id: total_operating_income, kind: disclosed, note: 与 total_revenue（营业收入）分列；上游宽表 $TR 同义本科目, section: is_op, statement: is, unit_kind: money}
+  - {caliber: [consolidated], cn: 对联营企业和合营企业的投资收益, composite: investJointIncome, composite_hk: [shareofProfitsofAssociatedCompanies], id: invest_joint_income, kind: disclosed, section: is_op, statement: is, unit_kind: money}
   - {id: creditor_fairvalue_change, cn: '', statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: creditorFairvalueChange, status: pending_identify, note: 疑为其他债权投资公允价值变动（其他综合收益组成部分）}
   - {id: convert_diff, cn: 外币报表折算差额, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: convertDiff, note: 量级实证：平安 +8.5e8/国寿 -0.66e8，外币折算差典型量级；标准 CAS 语义（未逐字对账）}
   # is_nonop 金融/保险扩展
@@ -205,8 +207,8 @@ items:
   - {id: profit_after_tax, cn: 净利润（别名键）, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], composite: profitAfterTax, note: 与 netProfit 逐位相同（平安 1467.3 亿/国寿 1089.4 亿/证券 225.89 亿三司互证）}
   - {id: minority_profit, cn: 少数股东损益, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: minorityInterest, note: 与 BS 少数股东权益（minorityEquity）分属两表，键名各异}
   - {id: deduct_parent_net_profit, cn: 归属于母公司股东的扣除非经常性损益的净利润, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated, deducted], composite: deductParentNetProfit}
-  - {id: total_compre_income, cn: 综合收益总额, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: totalCompreIncome, tree_code: TCI}
-  - {id: other_compre_income_net, cn: 其他综合收益的税后净额, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: otherCompreIncome}
+  - {caliber: [consolidated], cn: 综合收益总额, composite: totalCompreIncome, composite_us: [totalComprehensiveIncome], id: total_compre_income, kind: disclosed, section: is_net, statement: is, tree_code: TCI, unit_kind: money}
+  - {caliber: [consolidated], cn: 其他综合收益的税后净额, composite: otherCompreIncome, composite_hk: [otherComprehensiveIncomeItems], composite_us: [otherComprehensiveIncomeItems], id: other_compre_income_net, kind: disclosed, section: is_net, statement: is, unit_kind: money}
   - {id: parent_oci, cn: 归属于母公司所有者的其他综合收益, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: parentOci}
   - {id: minority_oci, cn: 归属于少数股东的其他综合收益, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: minorityOci}
   - {id: able_oci, cn: '', statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: ableOci, status: pending_identify, note: 其他综合收益分项（able 前缀语义不明）待上游确认}
@@ -218,7 +220,7 @@ items:
 
   # is composite 独有键（600519 live 实拍补齐 2026-12-01）
   - {id: eps_diluted, cn: 稀释每股收益, statement: is, section: is_net, kind: disclosed, unit_kind: per_share, caliber: [consolidated], composite: dilutedEps, note: 与 kf kf_diluted_eps 同键跨表面（键按 statement 作用域）}
-  - {id: profit_before_tax, cn: 利润总额（别名键）, statement: is, section: is_nonop, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: profitBeforeTax, note: 与 total_profit 数值逐分位相同（replay 夹具三期实锚），宽表重复列}
+  - {caliber: [consolidated], cn: 利润总额（别名键）, composite: profitBeforeTax, composite_us: [profitfromContinuingOperationsbeforeTax], id: profit_before_tax, kind: disclosed, note: 与 total_profit 数值逐分位相同（replay 夹具三期实锚），宽表重复列, section: is_nonop, statement: is, unit_kind: money}
   - {id: minority_tci, cn: 归属于少数股东的综合收益总额, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: minorityTci}
   - {id: asset_manage_ni, cn: 资产管理业务手续费净收入, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: assetManageNi, status: pending_identify, note: 恒空实证：键存在于宽表但全行业实测为 0（平安银行/中国平安/中信证券/中国人寿 2024 四司），宽表未填充该列——语义为标准 CAS 科目名，供键集完备性登记，勿当可用字段消费}
   - {id: business_manage_expense, cn: 业务及管理费, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: businessManageExpense, status: pending_identify, note: 恒空实证：键存在于宽表但全行业实测为 0（平安银行/中国平安/中信证券/中国人寿 2024 四司），宽表未填充该列——语义为标准 CAS 科目名，供键集完备性登记，勿当可用字段消费}
@@ -233,7 +235,7 @@ items:
   - {id: op_cash_inflow_subtotal, cn: 经营活动现金流入小计, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], total: true, composite: totalOperatingInflow, tree_code: NFOI}
   - {id: cash_paid_for_services, cn: 购买商品、接受劳务支付的现金, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], composite: buyServices, tree_code: BS}
   - {id: cash_paid_to_employees, cn: 支付给职工以及为职工支付的现金, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], composite: payStaffCash, tree_code: PSCH}
-  - {id: taxes_paid, cn: 支付的各项税费, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], composite: payAllTax, tree_code: PATL}
+  - {caliber: [consolidated, parent], cn: 支付的各项税费, composite: payAllTax, composite_hk: [taxesPaid], composite_us: [taxesPayable], id: taxes_paid, kind: disclosed, section: cf_op, statement: cf, tree_code: PATL, unit_kind: money}
   - {id: op_cash_outflow_subtotal, cn: 经营活动现金流出小计, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], total: true, composite: totalOperatingOutflow, tree_code: NFOO}
   - {id: net_cash_operating, cn: 经营活动产生的现金流量净额, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], total: true, composite: netCashFlowfromOperatingActivities, tree_code: NCFO}
   - {id: receive_other_operating, cn: 收到其他与经营活动有关的现金, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: receiveOtherOperating}
@@ -249,11 +251,11 @@ items:
   - {id: deferred_income_tax, cn: 递延所得税资产减少（别名键）, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: deferredIncomeTax, note: 与 dt_asset_reduce 逐位相同（平安银行 -65.07 亿/证券 -10.63 亿互证；国寿仅此键存在）}
   - {id: dt_asset_reduce, cn: 递延所得税资产减少, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: dtAssetReduce}
   - {id: dt_liab_add, cn: 递延所得税负债增加, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: dtLiabAdd}
-  - {id: operate_rece_reduce, cn: 经营性应收项目的减少, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: operateReceReduce}
-  - {id: inventory_reduce, cn: 存货的减少, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: inventoryReduce}
-  - {id: operate_payable_add, cn: 经营性应付项目的增加, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: operatePayableAdd}
+  - {caliber: [consolidated], cn: 经营性应收项目的减少, composite: operateReceReduce, composite_hk: [decreaseinAccountsReceivable], composite_us: [accountsReceivableandNotes], id: operate_rece_reduce, kind: disclosed, section: cf_op, statement: cf, unit_kind: money}
+  - {caliber: [consolidated], cn: 存货的减少, composite: inventoryReduce, composite_hk: [inventoryIncreaseDecrease], composite_us: [inventory], id: inventory_reduce, kind: disclosed, section: cf_op, statement: cf, unit_kind: money}
+  - {caliber: [consolidated], cn: 经营性应付项目的增加, composite: operatePayableAdd, composite_hk: [increaseDecreaseinAccountsPayableandAccruedExpense], composite_us: [accountsPayableandNotes], id: operate_payable_add, kind: disclosed, section: cf_op, statement: cf, unit_kind: money}
   # cf_inv
-  - {id: capex_cash, cn: 购建固定资产、无形资产和其他长期资产支付的现金, statement: cf, section: cf_inv, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], composite: constructLongAsset, tree_code: CLAR}
+  - {caliber: [consolidated, parent], cn: 购建固定资产、无形资产和其他长期资产支付的现金, composite: constructLongAsset, composite_hk: [purchaseofFixedAsset, acquisitionofIntangibleandOtherAsset], composite_us: [purchaseofFixedAsset], id: capex_cash, kind: disclosed, section: cf_inv, statement: cf, tree_code: CLAR, unit_kind: money}
   - {id: net_cash_investing, cn: 投资活动产生的现金流量净额, statement: cf, section: cf_inv, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], total: true, composite: netCashFlowfromInvestingActivities, tree_code: NCFI}
   - {id: withdraw_invest, cn: 收回投资收到的现金, statement: cf, section: cf_inv, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: withdrawInvest}
   - {id: receive_invest_income, cn: 取得投资收益收到的现金, statement: cf, section: cf_inv, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: receiveInvestIncome}
@@ -265,7 +267,7 @@ items:
   - {id: total_invest_inflow, cn: 投资活动现金流入小计, statement: cf, section: cf_inv, kind: disclosed, unit_kind: money, caliber: [consolidated], total: true, composite: totalInvestInflow}
   - {id: total_invest_outflow, cn: 投资活动现金流出小计, statement: cf, section: cf_inv, kind: disclosed, unit_kind: money, caliber: [consolidated], total: true, composite: totalInvestOutflow}
   # cf_fin
-  - {id: cash_dividend_paid, cn: 分配股利、利润或偿付利息支付的现金, statement: cf, section: cf_fin, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], composite: assignDividendPorfit, note: composite 键拼写瑕疵（Porfit，原样保留）}
+  - {caliber: [consolidated, parent], cn: 分配股利、利润或偿付利息支付的现金, composite: assignDividendPorfit, composite_hk: [dividendsPaidFinancing], composite_us: [dividendPayments], id: cash_dividend_paid, kind: disclosed, note: composite 键拼写瑕疵（Porfit，原样保留）, section: cf_fin, statement: cf, unit_kind: money}
   - {id: net_cash_financing, cn: 筹资活动产生的现金流量净额, statement: cf, section: cf_fin, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], total: true, composite: netCashFlowfromFinancingActivities}
   - {id: subsidiary_pay_dividend, cn: 子公司支付给少数股东的股利、利润, statement: cf, section: cf_fin, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: subsidiaryPayDividend}
   - {id: receive_interest_commission, cn: 收到的利息、手续费及佣金（金融机构）, statement: cf, section: cf_fin, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: receiveInterestCommission, note: 金融业科目}
@@ -282,41 +284,41 @@ items:
   - {id: end_cash, cn: 现金（不含现金等价物）, statement: cf, section: cf_end, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: endCash, note: 恒等式实证：endingCashandCashEquivalents = endCash + endCashEquivalents 三司逐位（平安银行 3.421+253.525=256.946e9 等）}
   - {id: end_cash_equivalents, cn: 现金等价物（不含现金部分）, statement: cf, section: cf_end, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: endCashEquivalents, note: 同上恒等式；证券面此键缺（endCash 即全额）}
   - {id: begin_cash, cn: 期初现金（不含现金等价物）, statement: cf, section: cf_end, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: beginCash, note: 期初同款恒等式三司逐位（bank 3.687+2945.32=2982.19e9）}
-  - {id: exchange_rate_effects, cn: 汇率变动对现金及现金等价物的影响, statement: cf, section: cf_end, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: exchangeRateEffects}
-  - {id: pay_other_finance, cn: 支付其他与筹资活动有关的现金, statement: cf, section: cf_fin, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: payOtherFinance}
+  - {caliber: [consolidated], cn: 汇率变动对现金及现金等价物的影响, composite: exchangeRateEffects, composite_hk: [exchangeGain, otherPeriodicChanges], id: exchange_rate_effects, kind: disclosed, section: cf_end, statement: cf, unit_kind: money}
+  - {caliber: [consolidated], cn: 支付其他与筹资活动有关的现金, composite: payOtherFinance, composite_hk: [otherFinancingActivities], composite_us: [otherFinancingActivities], id: pay_other_finance, kind: disclosed, section: cf_fin, statement: cf, unit_kind: money}
   - {id: begin_cash_equivalents, cn: 期初现金等价物（不含现金部分）, statement: cf, section: cf_end, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: beginCashEquivalents, note: 期初同款恒等式三司逐位}
 
   # ---- 主要指标（composite indicators 面；拼音/缩写键为未治理重灾区，
   #      量纲经 600519 live 实测：比率=小数、每股=元、周转天数=天） ----
-  - {id: kf_roe, cn: 净资产收益率, statement: kf, section: kf_headline, kind: disclosed, unit_kind: ratio, caliber: [consolidated], composite: roe, note: 实锚茅台 2024 = 0.3602（小数）}
+  - {caliber: [consolidated], cn: 净资产收益率, composite: roe, id: kf_roe, kind: disclosed, note: 实锚茅台 2024 = 0.3602（小数）；hk/us 盘点：00700=归母/平均归母权益 逐位（平均基跨市场佐证）, section: kf_headline, statement: kf, unit_kind: ratio}
   - {id: kf_basic_eps, cn: 基本每股收益, statement: kf, section: kf_headline, kind: disclosed, unit_kind: per_share, caliber: [consolidated], composite: basicEps, note: 实锚 68.64 元/股}
   - {id: kf_diluted_eps, cn: 稀释每股收益, statement: kf, section: kf_headline, kind: disclosed, unit_kind: per_share, caliber: [consolidated], composite: dilutedEps}
   - {id: kf_gross_profit, cn: 毛利, statement: kf, section: kf_headline, kind: derived, unit_kind: money, caliber: [consolidated], composite: grossProfit, formula: operateIncome - operateCost, note: 实锚 1571.1 亿}
   - {id: kf_gross_profit_ratio, cn: 毛利率, statement: kf, section: kf_headline, kind: disclosed, unit_kind: ratio, caliber: [consolidated], composite: grossProfitRatio, note: 实锚 0.9193（小数，与专业版 91.93% 同源）}
   - {id: kf_net_profit_ratio, cn: 净利率, statement: kf, section: kf_headline, kind: disclosed, unit_kind: ratio, caliber: [consolidated], composite: netProfitRatio}
   - {id: kf_debt_asset_ratio, cn: 资产负债率, statement: kf, section: kf_headline, kind: disclosed, unit_kind: ratio, caliber: [consolidated], composite: debtAssetRatio, note: 实锚 0.1904（小数）}
-  - {id: kf_equity_ratio, cn: 产权比率, statement: kf, section: kf_headline, kind: disclosed, unit_kind: ratio, caliber: [consolidated], composite: equityRatio, note: 实锚 0.2353 = debt_asset_ratio/(1-debt_asset_ratio)（茅台 2024），总负债/股东权益小数口径}
+  - {caliber: [consolidated], cn: 产权比率, composite: equityRatio, id: kf_equity_ratio, kind: disclosed, note: 实锚 0.2353 = debt_asset_ratio/(1-debt_asset_ratio)（茅台 2024），总负债/股东权益小数口径；hk/us 盘点：分子=负债合计、分母=归母权益（00700/600519 小数逐位）；00005/AAPL=×100 百分数存储（跨司档位混杂，消费前必测值域）, section: kf_headline, statement: kf, unit_kind: ratio}
   - {id: kf_roic, cn: 投入资本回报率（原生百分数）, statement: kf, section: kf_headline, kind: disclosed, unit_kind: percent, caliber: [consolidated], composite: roic, note: 实锚 35.04（茅台 2024，百分数口径——与 roe/taxrate 小数口径不同，kf 面量纲混存实证）}
   - {id: kf_operating_cash_flow_per_share, cn: 每股经营现金流, statement: kf, section: kf_headline, kind: disclosed, unit_kind: per_share, caliber: [consolidated], composite: operatingCashFlowPerShare, note: 实锚 73.61 元/股}
   - {id: kf_per_unassign_profit, cn: 每股未分配利润, statement: kf, section: kf_headline, kind: disclosed, unit_kind: per_share, caliber: [consolidated], composite: perUnassignProfit}
   - {id: kf_per_capital_reserve, cn: 每股资本公积, statement: kf, section: kf_headline, kind: disclosed, unit_kind: per_share, caliber: [consolidated], composite: perCapitalReserve}
   - {id: kf_bps, cn: 每股净资产, statement: kf, section: kf_headline, kind: disclosed, unit_kind: per_share, caliber: [consolidated], composite: bps}
-  - {id: kf_total_operating_income, cn: 营业总收入, statement: kf, section: kf_headline, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: totalOperatingIncome, note: 实锚 1741.4 亿 ≠ 营业收入 1709.0 亿}
+  - {caliber: [consolidated], cn: 营业总收入, composite: totalOperatingIncome, id: kf_total_operating_income, kind: disclosed, note: 实锚 1741.4 亿 ≠ 营业收入 1709.0 亿；hk/us 盘点：hk/us operatingIncome 同值别名（00700/AAPL/MSFT 逐位=turnover+其他经营收益 / =totalOperatingRevenue）, section: kf_headline, statement: kf, unit_kind: money}
   - {id: kf_np_parent, cn: 归属于母公司股东的净利润, statement: kf, section: kf_headline, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: netProfitAttributabletoParentCompanyShareholders, note: 键极长（宽表原文），原样保留}
   - {id: kf_dedu_parent_profit, cn: 扣非归母净利润, statement: kf, section: kf_headline, kind: disclosed, unit_kind: money, caliber: [consolidated, deducted], composite: deduParentProfit}
-  - {id: kf_total_asset_tr, cn: 总资产周转率（存储=次/100）, statement: kf, section: kf_headline, kind: disclosed, unit_kind: ratio, caliber: [consolidated], composite: totalAssetTr, note: 坏存储实证：真实周转率=360/totalAssetTdays=0.618 次，存储值 0.00609=次/100（茅台 2024）——消费侧需 ×100，勿直用}
-  - {id: kf_inventory_tr, cn: 存货周转率（存储=次/100）, statement: kf, section: kf_headline, kind: disclosed, unit_kind: ratio, caliber: [consolidated], composite: inventoryTr, note: 同 total_asset_tr ÷100 坏存储：真实=360/1315.5=0.274 次 vs 存储 0.00274（茅台 2024）}
-  - {id: kf_accounts_rece_tr, cn: 应收账款周转率, statement: kf, section: kf_headline, kind: disclosed, unit_kind: multiple, caliber: [consolidated], composite: accountsReceTr, note: 实锚 4307 次（茅台 2024，应收极小致高周转）；与 total/inventory_tr 不同、此列无 ÷100}
-  - {id: kf_total_asset_tdays, cn: 总资产周转天数, statement: kf, section: kf_headline, kind: disclosed, unit_kind: days, caliber: [consolidated], composite: totalAssetTdays}
-  - {id: kf_inventory_tdays, cn: 存货周转天数, statement: kf, section: kf_headline, kind: disclosed, unit_kind: days, caliber: [consolidated], composite: inventoryTdays, note: 实锚 1315.5 天}
-  - {id: kf_accounts_rece_tdays, cn: 应收账款周转天数, statement: kf, section: kf_headline, kind: disclosed, unit_kind: days, caliber: [consolidated], composite: accountsReceTdays}
-  - {id: kf_total_operating_income_qoq, cn: '', statement: kf, section: kf_headline, kind: disclosed, unit_kind: ratio, caliber: [consolidated], composite: totalOperatingIncomeQoq, status: pending_identify, note: 环比口径，量纲未实测}
+  - {caliber: [consolidated], cn: 总资产周转率（存储=次/100）, composite: totalAssetTr, id: kf_total_asset_tr, kind: disclosed, note: 坏存储实证：真实周转率=360/totalAssetTdays=0.618 次，存储值 0.00609=次/100（茅台 2024）——消费侧需 ×100，勿直用；hk/us 盘点：三市场一致=真实次/100（00700/AAPL 存储×100=收入/平均总资产 逐位，600519 同构）, section: kf_headline, statement: kf, unit_kind: ratio}
+  - {caliber: [consolidated], cn: 存货周转率（存储=次/100）, composite: inventoryTr, id: kf_inventory_tr, kind: disclosed, note: 同 total_asset_tr ÷100 坏存储：真实=360/1315.5=0.274 次 vs 存储 0.00274（茅台 2024）；hk/us 盘点：档位跨市场分裂——hk=真实次（00700 FY2025 Tdays×100=365/本键 逐位互证），CN=次/100；基=平均存货（AAPL 存储×100=COGS/平均存货 逐位），分子基待查（00700 与四面成本行不可互推）, section: kf_headline, statement: kf, unit_kind: ratio}
+  - {caliber: [consolidated], cn: 应收账款周转率, composite: accountsReceTr, id: kf_accounts_rece_tr, kind: disclosed, note: 实锚 4307 次（茅台 2024，应收极小致高周转）；与 total/inventory_tr 不同、此列无 ÷100；hk/us 盘点（2026-12-01 四司实拍）：存储=真实次/100（平均余额基：00700 存储×100=营业总收入/平均应收账款 逐位、AAPL 同）——与 CN 真实次档位跨市场分裂，消费前必辨市场, section: kf_headline, statement: kf, unit_kind: multiple}
+  - {caliber: [consolidated], cn: 总资产周转天数, composite: totalAssetTdays, id: kf_total_asset_tdays, kind: disclosed, note: ；hk/us 盘点：hk=真实天数（=365×平均TA/收入 逐位）；us Tdays 与 Tr 不自洽（AAPL Δ1.4%）——基含期中/均值口径, section: kf_headline, statement: kf, unit_kind: days}
+  - {caliber: [consolidated], cn: 存货周转天数, composite: inventoryTdays, id: kf_inventory_tdays, kind: disclosed, note: 实锚 1315.5 天；hk/us 盘点：hk 存储=真实天数/100（00700：存储×100=53.78=365/真实次 逐位）——与 CN 真实天数档位分裂（CN 侧待复核），本族 ÷100 位置按键漂移勿假定, section: kf_headline, statement: kf, unit_kind: days}
+  - {caliber: [consolidated], cn: 应收账款周转天数, composite: accountsReceTdays, id: kf_accounts_rece_tdays, kind: disclosed, note: ；hk/us 盘点：hk=真实天数（=365/(存储 Tr×100) 逐位）, section: kf_headline, statement: kf, unit_kind: days}
+  - {caliber: [consolidated], cn: '', composite: totalOperatingIncomeQoq, id: kf_total_operating_income_qoq, kind: disclosed, note: 环比口径，量纲未实测；hk/us 盘点：hk 推断=单季环比小数（Q4/Q3，季度面不在本批未逐位核基）, section: kf_headline, statement: kf, status: pending_identify, unit_kind: ratio}
   - {id: kf_np_parent_qoq, cn: '', statement: kf, section: kf_headline, kind: disclosed, unit_kind: ratio, caliber: [consolidated], composite: netProfitAttributabletoParentCompanyShareholdersQoq, status: pending_identify, note: 归母净利环比（Qoq），量纲未实测}
   - {id: kf_djd_toi_qoq, cn: 营业总收入单季环比（原生百分数）, statement: kf, section: kf_headline, kind: derived, unit_kind: percent, caliber: [consolidated], composite: djdToiQoq, note: 实锚 3.366367488344=Q4/Q3 单季差分环比×100 逐位互证（茅台 2025，锚定 2026-12-01 快照；季度面有修订 vintage，刷新后需重验）, formula: 单季营业总收入_t / 单季营业总收入_(t-1) - 1 ×100}
   - {id: kf_djd_dpnp_qoq, cn: 归母净利单季环比（原生百分数）, statement: kf, section: kf_headline, kind: derived, unit_kind: percent, caliber: [consolidated], composite: djdDpnpQoq, note: 实锚 -7.961304556969=单季差分环比×100 逐位互证（茅台 2025，锚定 2026-12-01 快照；季度面有修订 vintage，刷新后需重验）, formula: 单季归母净利_t / 单季归母净利_(t-1) - 1 ×100}
   - {id: kf_djd_deductdpnp_qoq, cn: 扣非归母单季环比（原生百分数）, statement: kf, section: kf_headline, kind: derived, unit_kind: percent, caliber: [consolidated], composite: djdDeductdpnpQoq, formula: 单季扣非归母_t / 单季扣非归母_(t-1) - 1 ×100, note: 实锚 -8.698 与扣非单季差分推算吻合（茅台 2025，锚定 2026-12-01 快照；季度面有修订 vintage，刷新后需重验）}
-  - {id: kf_taxrate, cn: '', statement: kf, section: kf_headline, kind: disclosed, unit_kind: ratio, caliber: [consolidated], composite: taxrate, status: pending_identify, note: 疑为实际税率，量纲未实测}
-  - {id: kf_ld, cn: '', statement: kf, section: kf_headline, kind: disclosed, unit_kind: ratio, caliber: [consolidated], composite: ld, status: pending_identify, note: 疑为流动比率}
+  - {caliber: [consolidated], cn: '', composite: taxrate, composite_hk: [taxEbt], id: kf_taxrate, kind: disclosed, note: 疑为实际税率，量纲未实测, section: kf_headline, statement: kf, status: pending_identify, unit_kind: ratio}
+  - {caliber: [consolidated], cn: '', composite: ld, composite_hk: [currentRatio], composite_us: [currentRatio], id: kf_ld, kind: disclosed, note: 疑为流动比率, section: kf_headline, statement: kf, status: pending_identify, unit_kind: ratio}
   - {id: kf_xjllb, cn: 现金流动负债比, statement: kf, section: kf_headline, kind: derived, unit_kind: ratio, caliber: [consolidated], composite: xjllb, formula: netCashFlowfromOperatingActivities / totalCurrentLiab, note: 实锚 1.63606248702/1.240105093 双年 9 位逐位互证（茅台）}
   - {id: kf_jyxjlyysr, cn: 经营现金流/营业收入, statement: kf, section: kf_headline, kind: derived, unit_kind: ratio, caliber: [consolidated], composite: jyxjlyysr, formula: netCashFlowfromOperatingActivities / operateIncome, note: 实锚 0.541042/0.364386 双年逐位互证（茅台）}
   - {id: kf_xsjxlyysr, cn: '', statement: kf, section: kf_headline, kind: disclosed, unit_kind: ratio, caliber: [consolidated], composite: xsjxlyysr, status: pending_identify, note: 疑为销售现金比率（拼音缩写）}
@@ -332,8 +334,8 @@ items:
   - {id: kf_zzcjll, cn: '', statement: kf, section: kf_headline, kind: disclosed, unit_kind: ratio, caliber: [consolidated], composite: zzcjll, status: pending_identify, note: 主营业务利润率类（拼音缩写），量纲未实测}
   - {id: kf_zzcjlltz, cn: '', statement: kf, section: kf_headline, kind: disclosed, unit_kind: ratio, caliber: [consolidated], composite: zzcjlltz, status: pending_identify, note: 同 kf_zzcjll 加 tz（同比）}
   - {id: kf_continuing_eps, cn: 持续经营每股收益, statement: kf, section: kf_headline, kind: disclosed, unit_kind: per_share, caliber: [consolidated], composite: continuingEps, note: 实锚 68.65/65.64 与 basicEps 差 <0.02 元（茅台无非持续经营项；差异=持续经营调整）}
-  - {id: kf_qycs, cn: 权益乘数（总资产/所有者权益）, statement: kf, section: kf_headline, kind: derived, unit_kind: multiple, caliber: [consolidated], composite: qycs, formula: totalAsset / totalEquity, note: 实锚 1.235250425253 逐位互证（茅台 2024，TA/totalEquity）}
-  - {id: kf_sd, cn: 速动比率, statement: kf, section: kf_headline, kind: derived, unit_kind: multiple, caliber: [consolidated], composite: sd, formula: (totalCurrentAsset - inventory) / totalCurrentLiab, note: 实锚 3.492522865077/3.851832372105 与树视图 SD 逐位一致}
+  - {caliber: [consolidated], cn: 权益乘数（总资产/所有者权益）, composite: qycs, composite_hk: [equityMultiplier], formula: totalAsset / totalEquity, id: kf_qycs, kind: derived, note: 实锚 1.235250425253 逐位互证（茅台 2024，TA/totalEquity）, section: kf_headline, statement: kf, unit_kind: multiple}
+  - {caliber: [consolidated], cn: 速动比率, composite: sd, composite_us: [speedRatio], formula: (totalCurrentAsset - inventory) / totalCurrentLiab, id: kf_sd, kind: derived, note: 实锚 3.492522865077/3.851832372105 与树视图 SD 逐位一致, section: kf_headline, statement: kf, unit_kind: multiple}
   - {id: report_year, cn: 报告年（元数据列）, statement: kf, section: kf_headline, kind: meta, unit_kind: text, caliber: [consolidated], composite: reportYear, note: 宽表混入的元数据列（非指标），消费侧应过滤}
 
   - {id: kf_kfjlrgdhbzc, cn: '', statement: kf, section: kf_headline, kind: disclosed, unit_kind: ratio, caliber: [consolidated], composite: kfjlrgdhbzc, status: pending_identify, note: 扣非归母净利同比增长（拼音缩写），量纲未实测}
@@ -365,6 +367,162 @@ items:
   - {id: tree_sec_cf_fin, cn: 树分节标记·筹资段, statement: cf, section: cf_fin, kind: meta, unit_kind: text, caliber: [consolidated], tree_code: sec-fin, note: 树视图未观察到筹资数据行（仅分节标记）}
   - {id: tree_sec_cf_cash, cn: 树分节标记·现金头寸段, statement: cf, section: cf_end, kind: meta, unit_kind: text, caliber: [consolidated], tree_code: sec-cash, note: 树视图未观察到现金头寸数据行（仅分节标记）}
   - {id: tree_sec_cf_note, cn: 树分节标记·附注段, statement: cf, section: cf_end, kind: meta, unit_kind: text, caliber: [consolidated], tree_code: sec-note, note: 无数据行}
+  - {caliber: [consolidated], cn: 现金及现金等价物, composite_hk: [cashandCashEquivalents], composite_us: [cashandCashEquivalents], id: cash_and_equivalents, kind: disclosed, note: 港美=现金及等价物口径，与 CN 货币资金（monetaryfunds）不同键不同域；00700 现金流期末现金与 BS 本键逐位互证, section: bs_ca, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 现金及短期资金（银行）, composite_hk: [cashandShortTermFunds], id: cash_short_term_funds, kind: disclosed, note: 银行口径（00005）, section: bs_ca, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 受限现金及等价物, composite_hk: [restrictedCashandCashEquivalents], id: restricted_cash, kind: disclosed, section: bs_ca, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 短期定期存款, composite_hk: [shortTermDeposit], id: short_term_deposits, kind: disclosed, section: bs_ca, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 拆出资金（银行）, composite_hk: [fundsLended], id: funds_lended, kind: disclosed, section: bs_ca, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 交易用途资产（银行）, composite_hk: [assetsforTradingPurposes], id: trading_purpose_assets, kind: disclosed, section: bs_ca, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 短期投资（美）, composite_us: [shorttermInvestments], id: short_term_investments, kind: disclosed, section: bs_ca, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 按公允价值计量之金融资产（银行）, composite_hk: [financialAssetMeasuredatFairValue], id: bank_fv_assets, kind: disclosed, section: bs_ca, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 其他流动金融资产（港）, composite_hk: [otherCurrentFinancialAsset], id: other_current_fin_assets, kind: disclosed, section: bs_ca, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 衍生金融资产, composite_hk: [derivativeFinancialInstrumentsAsset], id: derivative_fin_assets, kind: disclosed, section: bs_ca, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 预付款项及其他应收款（港合并行）, composite_hk: [advancePaymentsandOtherReceivable], id: advance_other_receivable, kind: disclosed, note: 合并行=预付+其他应收（不可拆分）, section: bs_ca, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 一年内到期租赁负债（港）, composite_hk: [currentFinanceLeaseLiab], id: current_lease_liab, kind: disclosed, section: bs_cl, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 其他流动金融负债（港）, composite_hk: [otherCurrentFinancialLiab], id: other_current_fin_liabs, kind: disclosed, section: bs_cl, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 交易性金融负债（港）, composite_hk: [tradingFinancialLiab, financialLiabatFairValueThroughProfitorLoss], id: trading_fin_liabilities, kind: disclosed, section: bs_cl, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 同业及其他金融机构存放款项（银行）, composite_hk: [interbankandOtherFinancialInstitutionsDepositLiab], id: interbank_deposits, kind: disclosed, section: bs_cl, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 土地使用权（港单列）, composite_hk: [landUseRights], id: land_use_rights, kind: disclosed, note: CN 并入无形资产不单列，跨市场不可比, section: bs_nca, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 投资物业（港）, composite_hk: [investmentProperties], id: investment_properties, kind: disclosed, note: IFRS 投资物业，与 CN 投资性房地产同域异键, section: bs_nca, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 中长期定期存款（港）, composite_hk: [mediumtoLongTermDeposit], id: medium_long_deposits, kind: disclosed, section: bs_nca, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 证券投资（银行）, composite_hk: [securitiesInvestments], id: securities_investments_bank, kind: disclosed, section: bs_nca, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 其他投资（美）, composite_us: [otherInvestments], id: other_investments, kind: disclosed, section: bs_nca, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 其他资产（银行）, composite_hk: [otherAsset], id: other_assets_bank, kind: disclosed, note: 流动性归属以司披露为准, section: bs_nca, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 长期负债（美）, composite_us: [longtermLiab], id: long_term_debt, kind: disclosed, section: bs_ncl, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 非流动应付票据（港）, composite_hk: [notesPayableNoncurrent], id: notes_payable_noncurrent, kind: disclosed, section: bs_ncl, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 应交税费·非流动（美）, composite_us: [taxesPayableNoncurrent], id: taxes_payable_noncurrent, kind: disclosed, section: bs_ncl, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 保险负债（银行/保险）, composite_hk: [insuranceLiab], id: insurance_liabilities, kind: disclosed, section: bs_ncl, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 衍生金融负债, composite_hk: [derivativeFinancialInstrumentsLiab], id: derivative_fin_liabs, kind: disclosed, section: bs_ncl, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 其他非流动金融负债（港）, composite_hk: [otherNoncurrentFinancialLiab], id: other_noncurrent_fin_liabs, kind: disclosed, section: bs_ncl, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 其他负债（银行）, composite_hk: [otherLiab], id: other_liabs_bank, kind: disclosed, note: 流动性归属以司披露为准, section: bs_ncl, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 其他储备（港权益项）, composite_hk: [otherReserve], id: other_reserve, kind: disclosed, note: 港式 reserve 混合 CN 盈余公积+其他综合收益域, section: bs_eq, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 净流动资产（港式）, composite_hk: [netCurrentAsset], formula: totalCurrentAsset - totalCurrentLiab, id: net_current_asset, kind: derived, note: 逐位实证（00700 FY2025）, section: bs_ca, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 权益及非流动负债合计（港式中间合计）, composite_hk: [totalEquityandNoncurrentLiab, totalAssetMinusCurrentLiab], formula: totalAsset - totalCurrentLiab, id: equity_noncurrent_liab_total, kind: disclosed, note: 披露小计行；=资产总计-流动负债合计 逐位（00700）, section: bs_ncl, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 证券投资·流动（美）, composite_us: [investmentsinSecuritiesCurrent], id: investments_securities_current, kind: disclosed, section: bs_ca, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 证券投资·非流动（美）, composite_us: [investmentsinSecuritiesNoncurrent], id: investments_securities_noncurrent, kind: disclosed, section: bs_nca, statement: bs, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 非经营项目（资产负债表面，映射污染疑云）, composite_hk: [nonOperatingItems], composite_us: [nonoperatingItems], id: nonoperating_items_bs, kind: disclosed, note: 00005/MSFT 资产负债表面出现损益族键（MSFT 94.6B/00005 6.09T）——上游透视列污染实证，勿消费, section: bs_eq, statement: bs, status: pending_identify, unit_kind: money}
+  - {caliber: [consolidated], cn: 经营支出（港）/销研合计（美）, composite_hk: [operatingExpense], composite_us: [operatingExpense], id: operating_expense, kind: disclosed, note: 同键跨市场语义分裂实证：00700=营业总成本-销售-管理（逐位）；AAPL/MSFT=销售+研发费用（逐位）——消费前必辨市场, section: is_op, statement: is, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 融资成本（港）, composite_hk: [financingCost], id: financing_cost, kind: disclosed, note: 00700：PBT=营业利润+分占联营+利息收入+本键+其他利润项 恒等式成员（逐位）, section: is_op, statement: is, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 其他经营收益（港）, composite_hk: [otherOperatingIncome], id: other_operating_income_hk, kind: disclosed, note: 00700：营业总收入=turnover+本键 逐位, section: is_op, statement: is, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 其他收入（港）, composite_hk: [otherRevenues], id: other_revenues_hk, kind: disclosed, note: '与 other_operating_income 值异（FY2024 8,002 vs 7,759），分列勿混', section: is_op, statement: is, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 其他税前利润项（港）, composite_hk: [otherProfitItems], id: other_profit_items, kind: disclosed, section: is_nonop, statement: is, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 其他经营收益项（银行）, composite_hk: [otherOperatingIncomeItems], id: other_operating_items_bank, kind: disclosed, section: is_op, statement: is, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 税前其他利润项（银行）, composite_hk: [otherPreTaxProfitItems], id: other_pretax_items_bank, kind: disclosed, section: is_nonop, statement: is, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 手续费及佣金收入（银行）, composite_hk: [incomefromFeesandCommissions], id: fees_commissions_income, kind: disclosed, section: is_op, statement: is, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 指定按公允价值计量之金融工具净收益（银行）, composite_hk: [netIncomefromFinancialInstrumentsDesignatedatFairValueThroughProfitorLoss], id: fv_designated_instruments_ni, kind: disclosed, section: is_op, statement: is, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 雇员薪酬费用（港银行损益行）, composite_hk: [employeeCompensation], id: employee_compense, kind: disclosed, section: is_op, statement: is, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 折旧及摊销（利润表行，港银行）, composite_hk: [depreciationandAmortization], id: da_expense, kind: disclosed, section: is_op, statement: is, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 永续证券持有人应占利润（银行）, composite_hk: [profitAttributabletoHoldersofPerpetualCapitalSecurities], id: perpetual_profit, kind: disclosed, section: is_net, statement: is, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 永续证券持有人应占综合收益（银行）, composite_hk: [totalComprehensiveIncomeAttributabletoHoldersofPerpetualCapitalSecurities], id: perpetual_tci, kind: disclosed, section: is_net, statement: is, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 其他收支净额（美）, composite_us: [otherIncomeExpense], id: other_income_expense, kind: disclosed, note: PBT=营业利润+本键 逐位（AAPL/MSFT）, section: is_nonop, statement: is, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 非经营项目（美）, composite_us: [nonoperatingItems], id: nonoperating_items_us, kind: disclosed, note: AAPL FY2026 282.8B 与任何损益行不可互推——疑上游透视映射债，勿消费, section: is_nonop, statement: is, status: pending_identify, unit_kind: money}
+  - {caliber: [consolidated], cn: 非经营项（港）, composite_hk: [nonOperationalItems], id: nonoperational_items_hk, kind: disclosed, note: 非金融=−经营支出 逐位恒等（00700 双年）；银行=万亿级他项（00005）——语义分裂勿消费, section: is_nonop, statement: is, status: pending_identify, unit_kind: money}
+  - {caliber: [consolidated], cn: 加权平均基本股数（美）, composite_us: [basicWeightedAverageNumberofSharesOrdinaryShares], id: wavg_basic_shares, kind: disclosed, section: is_net, statement: is, status: active, unit_kind: shares}
+  - {caliber: [consolidated], cn: 加权平均稀释股数（美）, composite_us: [dilutedWeightedAverageNumberofSharesOrdinaryShares], id: wavg_diluted_shares, kind: disclosed, section: is_net, statement: is, status: active, unit_kind: shares}
+  - {caliber: [consolidated], cn: 折旧及摊销（经营调整行，港美）, composite_hk: [depreciationandAmortization], composite_us: [depreciationandAmortization], id: da_adjust, kind: disclosed, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 股份支付费用（美经营调整）, composite_us: [stockbasedCompensationExpense], id: sbc_expense, kind: disclosed, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 净利润（间接法起始行，美）, composite_us: [netProfit], id: cf_net_profit, kind: disclosed, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 税前利润（间接法起始行，港）, composite_hk: [profitBeforeTaxOperatingProfit], id: cf_pbt, kind: disclosed, note: 双司逐位=is 面税前利润（00700/00005）, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 非经营项目（港现金流）, composite_hk: [nonOperatingItems], id: cf_nonoperating_items, kind: disclosed, note: 非金融=PBT 逐位（00700）；银行=6 万亿级营运项（00005）——语义分裂勿消费, section: cf_op, statement: cf, status: pending_identify, unit_kind: money}
+  - {caliber: [consolidated], cn: 经营活动产生之现金（港，付税前）, composite_hk: [cashGeneratedfromOperations], formula: netCashFlowfromOperatingActivities + taxesPaid, id: op_cash_generated, kind: derived, note: 逐位（00700）；银行司为付息前口径（00005 不成立）, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 经营活动调整合计（美间接法）, composite_us: [adjustmentstoOperatingBusinessTotal], formula: netProfit + depreciationandAmortization + stockbasedCompensationExpense + adjustmentstoOtherOperatingActivities, id: adjustments_op_total, kind: derived, note: 逐位（AAPL）, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 其他经营调整（港美）, composite_hk: [adjustmentstoOtherOperatingActivities], composite_us: [adjustmentstoOtherOperatingActivities], id: adjustments_other_op, kind: disclosed, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 营运资本其他变动（港美）, composite_hk: [otherChangesinWorkingCapital, otherOperatingActivities], composite_us: [otherOperatingActivities], id: wc_other, kind: disclosed, note: hk 两键并存（非金融/银行），未逐位核基, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 减值及拨备（港经营调整）, composite_hk: [impairmentandProvisions], id: impairment_provisions, kind: disclosed, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 重估收益（港经营调整）, composite_hk: [revaluationSurplus], id: revaluation_surplus, kind: disclosed, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 子公司分占利润（港经营调整）, composite_hk: [profitSharefromSubsidiaries], id: subs_profit_share, kind: disclosed, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 出售资产利润（港经营调整）, composite_hk: [profitfromtheDisposalofAsset], id: disposal_profit_adj, kind: disclosed, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 利息收入（港现金流经营段）, composite_hk: [interestIncome], id: cf_interest_income, kind: disclosed, note: 00700=is 面利息收入镜像, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 利息费用（港现金流调整）, composite_hk: [interestExpense], id: cf_interest_expense, kind: disclosed, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 存款净变动（银行，经营段）, composite_hk: [decreaseIncreaseinDeposit], id: deposit_change, kind: disclosed, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 贷款及垫款净变动（银行）, composite_hk: [loansandAdvancesIncreaseDecrease], id: loans_change, kind: disclosed, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 已收股利·经营段（银行）, composite_hk: [dividendsReceivedOperating], id: dividends_received_op, kind: disclosed, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 预收存款及其他应付变动（港）, composite_hk: [increaseDecreaseinUnearnedRevenueDepositandOtherPayable], id: unearned_payable_change, kind: disclosed, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 预付存款及其他应收变动（港）, composite_hk: [prepaymentsDepositandOtherReceivableDecreaseIncrease], id: prepay_deposit_change, kind: disclosed, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 递延收入变动（港美）, composite_hk: [deferredRevenueIncreaseDecrease], composite_us: [deferredRevenue], id: deferred_revenue_change, kind: disclosed, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 投资收益（港美现金流经营调整）, composite_hk: [investmentIncome], composite_us: [investmentIncomeLoss], id: invest_income_adj, kind: disclosed, note: 正=收益加回（与 CN invest_loss 损失口径反号）, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 营运资本变动前经营利润（港）, composite_hk: [operatingProfitBeforeChangesinWorkingCapital], id: op_profit_before_wc, kind: disclosed, section: cf_op, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 收购子公司支付（港美）, composite_hk: [acquisitionofSubsidiaries], composite_us: [acquisitionofSubsidiaries], id: subs_acquisition, kind: disclosed, section: cf_inv, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 出售子公司所得（港）, composite_hk: [saleofSubsidiaries], id: subs_sale, kind: disclosed, section: cf_inv, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 收购子公司少数股权支付（港）, composite_hk: [cashPaidfortheAcquisitionofMinorityInterestsinSubsidiaries], id: minority_buyout, kind: disclosed, section: cf_inv, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 出售固定资产（港投资段）, composite_hk: [disposalofFixedAsset], id: fa_disposal, kind: disclosed, section: cf_inv, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 投资收益收现（港）, composite_hk: [cashReceivedfromInvestmentIncome], id: invest_income_received, kind: disclosed, section: cf_inv, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 已收股利·投资段（港）, composite_hk: [dividendsReceivedInvestments], id: dividends_received_inv, kind: disclosed, section: cf_inv, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 已收利息·投资段（港）, composite_hk: [interestReceivedInvestments], id: interest_received_inv, kind: disclosed, section: cf_inv, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 其他投资活动净额（港美）, composite_hk: [otherInvestmentActivities], composite_us: [otherInvestmentActivities, netCashFlowfromOtherInvestmentActivities], id: other_invest_net, kind: disclosed, section: cf_inv, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 发行股份所得（港美筹资）, composite_hk: [issuanceofShares], composite_us: [issuanceofShares], id: share_issuance, kind: disclosed, section: cf_fin, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 股份回购（港美筹资）, composite_hk: [shareRepurchase], composite_us: [shareRepurchase], id: share_repurchase, kind: disclosed, section: cf_fin, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 发行债券所得（港美）, composite_hk: [issuanceofBond], composite_us: [issuanceofBond], id: bond_issuance, kind: disclosed, section: cf_fin, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 偿还债券支付（港美）, composite_hk: [redemptionofBond], composite_us: [redemptionofBond], id: bond_redemption, kind: disclosed, section: cf_fin, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 新增借款（港）, composite_hk: [newBorrowings], id: borrowings_add, kind: disclosed, section: cf_fin, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 偿还借款（港）, composite_hk: [repaymentofBorrowings], id: borrowings_repay, kind: disclosed, section: cf_fin, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 偿付租赁负债（港筹资）, composite_hk: [repaymentofFinanceLeases], id: lease_repayment, kind: disclosed, section: cf_fin, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 已付利息（港筹资段）, composite_hk: [interestPaidFinancing], id: interest_paid_financing, kind: disclosed, section: cf_fin, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 其他筹资净额（美）, composite_us: [netCashFlowfromOtherFinancingActivities], id: other_financing_net, kind: disclosed, section: cf_fin, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 融资前净现金（港）, composite_hk: [netCashBeforeFinancing], formula: netCashFlowfromOperatingActivities + netCashFlowfromInvestingActivities, id: cash_before_financing, kind: derived, note: 逐位（00700）, section: cf_end, statement: cf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 总资产（指标面镜像，港）, composite_hk: [totalAsset], id: kf_total_asset, kind: disclosed, note: 与 bs 面逐位互证, section: kf_headline, statement: kf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 总负债（指标面镜像，港）, composite_hk: [totalLiab], id: kf_total_liab, kind: disclosed, note: 与 bs 面逐位互证, section: kf_headline, statement: kf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 归母权益（指标面镜像，港）, composite_hk: [totalParentEquity], id: kf_total_parent_equity, kind: disclosed, note: 与 bs 面逐位互证, section: kf_headline, statement: kf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 营业利润（指标面镜像，港）, composite_hk: [operateProfit], id: kf_operate_profit, kind: disclosed, note: 与 is 面逐位互证, section: kf_headline, statement: kf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 税前利润（指标面镜像，港）, composite_hk: [pretaxProfit], id: kf_pretax_profit, kind: disclosed, note: 与 is 面逐位互证, section: kf_headline, statement: kf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 经营净现金流（指标面镜像，港美）, composite_hk: [netCashFlowfromOperatingActivities], composite_us: [netCashFlowfromOperatingActivities], id: kf_ncof, kind: disclosed, note: 与 cf 面逐位互证, section: kf_headline, statement: kf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 投资净现金流（指标面镜像，港）, composite_hk: [netcashInvest], id: kf_netcash_investing, kind: disclosed, note: 与 cf 面 NCFI 逐位互证, section: kf_headline, statement: kf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 筹资净现金流（指标面镜像，港）, composite_hk: [netcashFinance], id: kf_netcash_financing, kind: disclosed, note: 与 cf 面 NCFG 逐位互证, section: kf_headline, statement: kf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 期末现金（指标面镜像，港）, composite_hk: [endCash], id: kf_end_cash, kind: disclosed, note: 含等价物（与 endingCash/BS 现金逐位互证）；CN end_cash=现金不含等价物，同键异义勿混, section: kf_headline, statement: kf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 总资产收益率（平均基）, composite_hk: [roa], composite_us: [roa], id: kf_roa, kind: disclosed, note: 分子=归母（00700 逐位）/净利（MSFT 逐位；AAPL 末位 2e-5 疑期中基）；分母=平均总资产, section: kf_headline, statement: kf, status: active, unit_kind: ratio}
+  - {caliber: [consolidated], cn: 流动资产周转天数（港）, composite_hk: [currentAssetTdays], id: kf_current_asset_tdays, kind: disclosed, note: 存储含 ÷100（00700 1.377→137.7 天量级）；基与四面科目不可互推——本族 ÷100 位置按键漂移勿假定, section: kf_headline, statement: kf, status: pending_identify, unit_kind: days}
+  - {caliber: [consolidated], cn: 净资产收益率·年均（原生百分数，港）, composite_hk: [roeYearly], id: roe_yearly, kind: disclosed, note: =roe×100 逐位；基=归母/平均归母权益（逐位）, section: kf_headline, statement: kf, status: active, unit_kind: percent}
+  - {caliber: [consolidated], cn: 投入资本回报率·年均（原生百分数，港）, composite_hk: [roicYearly], id: roic_yearly, kind: disclosed, note: NOPAT/平均 TA 与 NOPAT/TA 均不逐位（0.1525 vs 0.1189/0.1211）——基未锚定, section: kf_headline, statement: kf, status: pending_identify, unit_kind: percent}
+  - {caliber: [consolidated], cn: 流动负债占比（港）, composite_hk: [currentdebtDebt], id: current_debt_ratio, kind: disclosed, note: =流动负债/负债合计 逐位（00700）, section: kf_headline, statement: kf, status: active, unit_kind: ratio}
+  - {caliber: [consolidated], cn: 经营现金流/营业收入（原生百分数，港）, composite_hk: [ocfSales], id: ocf_sales, kind: disclosed, note: 逐位（00700）, section: kf_headline, statement: kf, status: active, unit_kind: percent}
+  - {caliber: [consolidated], cn: 经营现金流/流动负债（美）, composite_us: [ocfLiqdebt], id: ocf_liquid_debt, kind: disclosed, note: 逐位（AAPL）, section: kf_headline, statement: kf, status: active, unit_kind: ratio}
+  - {caliber: [consolidated], cn: 手续费及佣金收入（指标面镜像，银行）, composite_hk: [incomefromFeesandCommissions], id: kf_fees_income, kind: disclosed, section: kf_headline, statement: kf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 利息净收入（指标面镜像，银行）, composite_hk: [netInterestIncome], id: kf_net_interest_income, kind: disclosed, section: kf_headline, statement: kf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 营业收入（指标面镜像，美）, composite_us: [operateIncome], id: kf_operate_income, kind: disclosed, note: =totalOperatingRevenue 逐位（AAPL）, section: kf_headline, statement: kf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 每股股息·当期（港币）, composite_hk: [dpsHkd], id: dps_hkd, kind: disclosed, section: kf_headline, statement: kf, status: active, unit_kind: per_share}
+  - {caliber: [consolidated], cn: 每股股息·上年（港币）, composite_hk: [dpsHkdLy], id: dps_hkd_ly, kind: disclosed, section: kf_headline, statement: kf, status: active, unit_kind: per_share}
+  - {caliber: [consolidated], cn: 股息比率（港）, composite_hk: [diviRatio], id: divi_ratio, kind: disclosed, note: 与已付股利/归母（0.177）及宣布 DPS×股数/归母（0.214）均不等（00700 FY2025=0.194）——疑跨币种/宣布基准混算, section: kf_headline, statement: kf, status: pending_identify, unit_kind: ratio}
+  - {caliber: [consolidated], cn: 股息率（原生百分数，港）, composite_hk: [dividendRate], id: dividend_rate, kind: disclosed, note: 00005=4.52 值域合理（股息率%）但基价口径未锚定（均价/期末未知）, section: kf_headline, statement: kf, status: pending_identify, unit_kind: percent}
+  - {caliber: [consolidated], cn: 每手股数（港）, composite_hk: [perShares], id: board_lot, kind: disclosed, note: 00700=100/00005=400，与市场每手一致, section: kf_headline, statement: kf, status: active, unit_kind: lot}
+  - {caliber: [consolidated], cn: 已发行普通股股数（港）, composite_hk: [issuedCommonShares], id: issued_common_shares, kind: disclosed, section: kf_headline, statement: kf, status: active, unit_kind: shares}
+  - {caliber: [consolidated], cn: 港股普通股股数（港）, composite_hk: [hkCommonShares], id: hk_common_shares, kind: disclosed, section: kf_headline, statement: kf, status: active, unit_kind: shares}
+  - {caliber: [consolidated], cn: 核准普通股股数（港）, composite_hk: [commonAcs], id: common_authorized_shares, kind: disclosed, note: 00700=500 亿股核准, section: kf_headline, statement: kf, status: active, unit_kind: shares}
+  - {caliber: [consolidated], cn: 市盈率 TTM（快照）, composite_hk: [peTtm], id: kf_pe_ttm, kind: disclosed, note: 基价未锚定（peTtm×epsTtm≠期末价）；快照随行就市，逐行恒定（00005 双年同值）, section: kf_headline, statement: kf, status: pending_identify, unit_kind: multiple}
+  - {caliber: [consolidated], cn: 市盈率 TTM·上年同期, composite_hk: [peTtmSq], id: kf_pe_ttm_sq, kind: disclosed, note: Sq 族快照，基未锚定, section: kf_headline, statement: kf, status: pending_identify, unit_kind: multiple}
+  - {caliber: [consolidated], cn: 市净率 TTM（快照）, composite_hk: [pbTtm], id: kf_pb_ttm, kind: disclosed, note: 基价未锚定；快照随行就市, section: kf_headline, statement: kf, status: pending_identify, unit_kind: multiple}
+  - {caliber: [consolidated], cn: 市净率 TTM·上年同期, composite_hk: [pbTtmSq], id: kf_pb_ttm_sq, kind: disclosed, note: Sq 族快照，基未锚定, section: kf_headline, statement: kf, status: pending_identify, unit_kind: multiple}
+  - {caliber: [consolidated], cn: 每股收益 TTM, composite_hk: [epsTtm], id: eps_ttm, kind: disclosed, note: TTM 窗口未锚定, section: kf_headline, statement: kf, status: pending_identify, unit_kind: per_share}
+  - {caliber: [consolidated], cn: 每股营业指标（港）, composite_hk: [perOi], id: per_oi, kind: disclosed, note: 00700=71.57 语义未锚定, section: kf_headline, statement: kf, status: pending_identify, unit_kind: per_share}
+  - {caliber: [consolidated], cn: 港股稀缺市值（港币，快照）, composite_hk: [hkskMarketCap], id: hk_market_cap, kind: disclosed, note: 随行就市；00700=totalMarketCap 同值, section: kf_headline, statement: kf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 总市值（港币，快照）, composite_hk: [totalMarketCap], id: total_market_cap, kind: disclosed, section: kf_headline, statement: kf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 营业总收入·上年同期（港）, composite_hk: [totalOperatingIncomeSq], id: kf_toi_sq, kind: disclosed, note: '逐位（2024 行=2023 TOI 609,015）', section: kf_headline, statement: kf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 归母净利·上年同期（港）, composite_hk: [netProfitAttributabletoParentCompanyShareholdersSq], id: kf_np_parent_sq, kind: disclosed, note: '逐位（2024 行=2023 归母 115,216）', section: kf_headline, statement: kf, status: active, unit_kind: money}
+  - {caliber: [consolidated], cn: 总资产收益率·上年同期（原生百分数）, composite_hk: [roaSq], id: kf_roa_sq, kind: disclosed, note: 逐位双司（=上年 roa×100：00700 7.3028/00005 0.7471）, section: kf_headline, statement: kf, status: active, unit_kind: percent}
+  - {caliber: [consolidated], cn: 净资产收益率·上年同期（原生百分数，港）, composite_hk: [roeAvgSq], id: kf_roe_avg_sq, kind: disclosed, note: 15.06（00700）与 2023 roe 21.3% 不等——疑上年加权口径不可复原, section: kf_headline, statement: kf, status: pending_identify, unit_kind: percent}
+  - {caliber: [consolidated], cn: 净利率·上年同期（原生百分数，港）, composite_hk: [netProfitRatioSq], id: kf_net_profit_ratio_sq, kind: disclosed, note: 19.383 与 2023 净利率 31.3%/归母率 18.9% 均不等——口径异, section: kf_headline, statement: kf, status: pending_identify, unit_kind: percent}
+  - {caliber: [consolidated], cn: 营业总收入环比·上年同期（港）, composite_hk: [totalOperatingIncomeQoqSq], id: kf_toi_qoq_sq, kind: disclosed, note: 1.710（00700 FY2024）基不可复原, section: kf_headline, statement: kf, status: pending_identify, unit_kind: ratio}
+  - {caliber: [consolidated], cn: 归母净利环比·上年同期（港）, composite_hk: [netProfitAttributabletoParentCompanyShareholdersQoqSq], id: kf_np_parent_qoq_sq, kind: disclosed, note: -40.75 基不可复原, section: kf_headline, statement: kf, status: pending_identify, unit_kind: ratio}
+  - {caliber: [consolidated], cn: 毛利环比（小数，港）, composite_hk: [grossProfitQoq], id: kf_gross_profit_qoq, kind: disclosed, note: 单季环比推断（CN Qoq 族同族），季度面不在本批未逐位核基, section: kf_headline, statement: kf, status: active, unit_kind: ratio}
+  - {caliber: [consolidated], cn: 标准报告期（bs 面）, composite_hk: [stdReportDate], composite_us: [stdReportDate], id: std_report_date_bs, kind: meta, note: 港=真实期末；美=键年自然年末≠财年截止（MSFT 6-30/AAPL 9-26 实测）——期锚以指标面 startDate+financialDate 为准, section: bs_eq, statement: bs, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 标准报告期（is 面）, composite_hk: [stdReportDate], composite_us: [stdReportDate], id: std_report_date_is, kind: meta, note: 同 std_report_date_bs, section: is_net, statement: is, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 标准报告期（cf 面）, composite_hk: [stdReportDate], composite_us: [stdReportDate], id: std_report_date_cf, kind: meta, note: 同 std_report_date_bs, section: cf_end, statement: cf, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 标准报告期（kf 面）, composite_hk: [stdReportDate], composite_us: [stdReportDate], id: std_report_date_kf, kind: meta, note: 同 std_report_date_bs, section: kf_headline, statement: kf, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 期间起始（港自然年始/美财年始）, composite_hk: [startDate], composite_us: [startDate], id: period_start, kind: meta, note: 期锚权威字段（美=财年始：AAPL 2026 行=2025-09-28、MSFT 2025 行=2025-07-01）, section: kf_headline, statement: kf, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 报告类型码, composite_hk: [dateTypeCode], composite_us: [dateTypeCode], id: date_type_code, kind: meta, note: 001=年报, section: kf_headline, statement: kf, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 会计准则标识（美）, composite_us: [accountingStandards], id: accounting_standards, kind: meta, note: 美国会计准则, section: kf_headline, statement: kf, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 财年标签（美）, composite_us: [reportDataType], id: report_data_type, kind: meta, note: 权威期锚：AAPL 键年=财年结束年（2026 行=2026年 年报）；MSFT 键年=财年开始年（2025 行=2026年 年报）——vals 年份键语义不可假定, section: kf_headline, statement: kf, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 财年截止日月（美）, composite_us: [financialDate], id: financial_date_end, kind: meta, note: 6-30/9-26 等, section: kf_headline, statement: kf, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 报告类型（美）, composite_us: [dateType], id: date_type, kind: meta, section: kf_headline, statement: kf, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 平台内部证券代码（美）, composite_us: [securityInnerCode], id: security_inner_code, kind: meta, section: kf_headline, statement: kf, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 上年同期报告期（港）, composite_hk: [reportDateSq], id: report_date_sq, kind: meta, note: Sq 族期锚（2024 行=2023-12-31 逐位）, section: kf_headline, statement: kf, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 上年同期报告类型（港）, composite_hk: [reportTypeSq], id: report_type_sq, kind: meta, note: 2024 行=2023年年报 逐位, section: kf_headline, statement: kf, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 贷款收益率（银行）, composite_us: [loanRateOfReturn], id: loan_rate_return, kind: disclosed, note: 银行专项；非金融司=0（AAPL 实测）——是否恒空未证勿挡消费, section: kf_headline, statement: kf, status: active, unit_kind: ratio}
+  - {caliber: [consolidated], cn: 存款收益率（银行）, composite_us: [depositRateOfReturn], id: deposit_rate_return, kind: disclosed, note: 同 loan_rate_return, section: kf_headline, statement: kf, status: active, unit_kind: ratio}
+  - {caliber: [consolidated], cn: 贷款/资产（银行，原生百分数）, composite_hk: [loanAsset], id: loan_asset_ratio, kind: disclosed, note: 00005=34.2, section: kf_headline, statement: kf, status: active, unit_kind: percent}
+  - {caliber: [consolidated], cn: 贷存比（银行，原生百分数）, composite_hk: [loanDeposit], id: loan_deposit_ratio, kind: disclosed, note: 00005=62.4, section: kf_headline, statement: kf, status: active, unit_kind: percent}
+  - {caliber: [consolidated], cn: 贷款/权益（银行，原生百分数）, composite_hk: [loanEquity], id: loan_equity_ratio, kind: disclosed, section: kf_headline, statement: kf, status: active, unit_kind: percent}
+  - {caliber: [consolidated], cn: 存款/资产（银行，原生百分数）, composite_hk: [depositAsset], id: deposit_asset_ratio, kind: disclosed, section: kf_headline, statement: kf, status: active, unit_kind: percent}
+  - {caliber: [consolidated], cn: 存款/权益（银行，原生百分数）, composite_hk: [depositEquity], id: deposit_equity_ratio, kind: disclosed, section: kf_headline, statement: kf, status: active, unit_kind: percent}
 
 # ---- 附注科目目录码（NOTE_BY_CODE 52 码，anchors=registry item id，
 #      join 已由 gen_note_links_xs.py anchor_id 机器验证） ----

@@ -22,8 +22,9 @@
 ## 2. 三轴模型
 
 1. **科目轴（是什么）**：`statements_fields.yaml` 统一科目字典——canonical id /
-   中文名 / 报表归属 / 展示层级 / 附注目录码 / 树码 / composite 键 / unit_kind /
-   caliber / status。分类词汇全部复用 `taxonomy.yaml` 与 `UNIT_VOCAB`，不造新词。
+   中文名 / 报表归属 / 展示层级 / 附注目录码 / 树码 / composite 键（CN 标量 +
+   `composite_hk`/`composite_us` 市场键别名）/ unit_kind / caliber / status。
+   分类词汇全部复用 `taxonomy.yaml` 与 `UNIT_VOCAB`，不造新词。
 2. **口径轴（怎么算）**：caliber 复用 taxonomy 枚举（`consolidated`/`parent`/
    `deducted`）；双轨显式标记；车道（全文/存量）与 `period_role=comparative`
    在上游读取端处理。
@@ -72,11 +73,17 @@
 
 ## 5. 命名债登记（键名原样保留，映射即治理）
 
-- 单复数漂移：`inventories`（rptdom/注册表 canonical）vs `inventory`（composite）
-- 旧名沿用：`advances_from_customers`（rptdom id）实为「合同负债」（composite `contractLiab`）
+- 单复数漂移：`inventories`（rptdom/注册表 canonical）vs `inventory`（composite CN/us）
+  ——hk 市场反而用复数 `inventories`（三市场两拼法并存，已分字段登记）
+- 旧名沿用：`advances_from_customers`（rptdom id）实为「合同负债」（composite `contractLiab`；
+  hk/us 对应键 `deferredRevenue*` 递延收入，同域异名已挂别名）
 - composite 拼写瑕疵：`userightAsset` / `unassignRpofit` / `assignDividendPorfit` /
   `monetaryfunds`（小写 f）——宽表原文键，勿修
 - `reportYear`：宽表混入的元数据列（`kind: meta`，消费侧过滤）
+- 同键异义：`endCash` CN（cf 面）=现金不含等价物 vs hk（kf 面）=期末现金含等价物
+  （与 `endingCashandCashEquivalents` 逐位互证）——分属不同 statement 作用域，勿跨面混用
+- 港式命名：`turnover`=营业收入（HK 术语）；`capitalSurplus`=股份溢价（≈资本公积）；
+  `netAsset`=资产净值（=权益合计）
 - 恒等式锚点解决命名债的实证：`profitBeforeTax` 与 `totalProfit` 夹具三期逐分位相同
   → 注册表从 pending 升格为已确认别名键
 
@@ -96,7 +103,54 @@
 - MCP 治理批（口径+内部名拦截、信封 outputSchema）：注册表是其 outputSchema 的
   天然字段源——消费接入登记在 BACKLOG，本批不接线
 
-## 8. 已知债务（登记 BACKLOG，按优先级）
+## 8. hk/us 市场键集（2026-12-01 盘点批）
+
+四司实拍（00700 / 00005 / AAPL / MSFT，四面 annual 档）注册 156 个新条目 +
+55 条既有条目挂市场别名，键集 100% 认领（覆盖棘轮嵌入测试）。市场键别名登记在
+`composite_hk`/`composite_us` 字段，CN 标量 `composite` 不动——适配层三字段同索引反查。
+
+### 8.1 消费陷阱一：财年语义（美股）
+
+| 事实 | 实锚 |
+|---|---|
+| `stdReportDate` 恒=键年自然年末，**≠财年截止日** | MSFT 键 2025→2025-12-31（财年止 6-30）；AAPL 键 2026→2026-12-31（财年止 9-26） |
+| vals 年份键=上游财年标签，**不可假定** | AAPL（9 月年结）键=财年结束年；MSFT（6 月年结）键=财年开始年（键 2025=FY 止 2026-06-30） |
+| 权威期锚三字段 | `reportDataType`（财年标签）+ `startDate`（财年始）+ `financialDate`（财年截止日月），均已 `kind: meta` 登记 |
+
+### 8.2 消费陷阱二：存储档位跨市场/跨司分裂
+
+| 键 | CN（600519） | hk（00700） | us/银行 |
+|---|---|---|---|
+| `totalAssetTr` | 真实次/100 | 真实次/100（×100=收入/平均TA 逐位） | 真实次/100（同左逐位） |
+| `accountsReceTr` | **真实次**（4307.6） | **真实次/100**（平均应收基逐位） | 真实次/100 |
+| `inventoryTr` | 真实次/100 | **真实次**（Tdays 互证逐位） | 真实次/100（COGS/平均存货 逐位） |
+| `inventoryTdays` | 真实天数 | **真实天数/100**（×100=53.78 天逐位） | — |
+| `equityRatio` | 小数（负债/归母权益） | 小数（00700）但 **00005=×100** | ×100（AAPL 逐位） |
+
+规律（已逐位实证的部分）：Tr×100=「分子/平均余额」（平均基），Tdays=365/真实次；
+**÷100 施加在 Tr 或 Tdays 上按键漂移、equityRatio 档位跨司漂移**——消费前必测值域，
+勿跨市场直算。已实证基与四面科目不可互推的键（hk `inventoryTr`/`currentAssetTdays`、
+us `totalAssetTdays`、hk `roicYearly`）标 `pending_identify`。
+
+### 8.3 结构性发现（逐位实锚）
+
+- 港式利润表恒等式：`operatingIncome = turnover + otherOperatingIncome`；
+  `totalOperatingCost = operatingExpense + saleExpense + manageExpense`；
+  `profitBeforeTax = operatingProfit + 分占联营 + 利息收入 + 其他利润项 − 融资Cost`
+- 美式间接法现金表：`NCOF = 调整合计 + 营运变动`；调整合计=净利+折摊+SBC+其他调整
+- 跨面锚：cf 期末现金 = bs `cashandCashEquivalents`（双市场逐位）
+- `roe`/`roa` 分母=**平均**权益/平均资产（00700 归母/平均归母权益 逐位；MSFT 逐位）
+- `Sq` 族=上年同期值（2024 行存 2023 值逐位）；比值类 Sq 键部分 ×100 部分口径未定（pending）
+- 镜像键跨面歧义：hk 指标面镜像 bs/is/cf 行（`totalAsset` 等）——**不带 statement 的
+  适配层反查对这类键返回 None**（歧义契约），消费侧带 statement
+
+### 8.4 银行键族（00005 汇丰）
+
+贷存比族 `loanDeposit`/`loanAsset`/`depositAsset` 等=原生百分数；`perShares`=每手股数
+（`lot`，00700=100/00005=400）；`profitAttributabletoHoldersofPerpetual*`=永续证券族。
+非金融司的 `loanRateOfReturn`/`depositRateOfReturn`=0（AAPL 实测，是否恒空未证勿挡消费）。
+
+## 9. 已知债务（登记 BACKLOG，按优先级）
 
 1. **kf 面量纲混存（已数值实锚的消费陷阱）**：同面内比率小数（`roe`/`taxrate`）、原生百分数（`roic`=35.04、`roictz` 同比）与坏存储（`totalAssetTr`/`inventoryTr`=真实周转率(次)÷100，实证 360/Tdays=0.618 次 vs 存储 0.00609）三种口径并存——消费侧逐键核对注册表 `unit_kind`/note，勿跨键直算
 2. **kf 面不可判定键**（`totalOperatingIncomeQoq`/`netProfitAttrQoq`/`kfjlrgdhbzc`/

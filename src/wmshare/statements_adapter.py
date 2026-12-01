@@ -12,7 +12,9 @@
 
     sa = StatementsAdapter()
     # 1) composite 键反查：cli.statements 行键 → 科目/单位/口径
-    sa.by_composite("totalAsset")            # → {id: total_assets, unit_kind: money, ...}
+    #    （cn/hk/us 三市场键同索引；hk 盘点后镜像键 bs/kf 同键并存，
+    #    歧义键不带 statement 反查返回 None，消费侧带 statement）
+    sa.by_composite("totalAsset", "bs")      # → {id: total_assets, unit_kind: money, ...}
     sa.by_composite("operateIncome", "is")   # → {id: total_revenue, ...}
     # 2) 附注目录码 / 树视图码反查
     sa.by_note_code("IO")                    # → 存货 + 锚定科目
@@ -45,9 +47,12 @@ class StatementsAdapter:
         self._by_composite: dict[tuple[str, str], dict[str, Any]] = {}
         self._by_tree: dict[tuple[str, str], dict[str, Any]] = {}
         for row in self._items:
-            comp = row.get("composite")
-            if comp:
-                self._by_composite[(str(row.get("statement")), str(comp))] = row
+            # composite/composite_hk/composite_us 同索引（键按 statement 作用域隔离；
+            # 市场字段=hk/us 市场键别名，消费面反查不区分市场）
+            for field in ("composite", "composite_hk", "composite_us"):
+                v = row.get(field)
+                for comp in ([v] if isinstance(v, str) else (v or [])):
+                    self._by_composite[(str(row.get("statement")), comp)] = row
             tree = row.get("tree_code")
             if tree:
                 self._by_tree[(str(row.get("statement")), str(tree))] = row
