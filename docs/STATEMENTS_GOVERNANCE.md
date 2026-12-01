@@ -149,11 +149,11 @@ hk `roicYearly`）标 `pending_identify`。
 （9 种基全不逐位，最近差 ≥3.4e-3）、`grossProfitQoq`（非单季环比）、hk `inventoryTr`
 （分子基未锚定）、4 条 `nonoperatingItems` 条目（3 种拼写，映射污染）。
 
-注册表 pending 实测口径（2026-12-02 年报 PDF 源复核后）：共 50 键 = 恒空族 32 + 非恒空 18
+注册表 pending 实测口径（2026-12-02 年报 PDF 源复核后）：共 53 键 = 恒空族 32 + 非恒空 21
 （B1 升格 taxrate/ld/zzcjll/zzcjlltz 4 键；交叉核对升格 `feInterestIncome`/`feInterestExpense`
 2 键——财务费用项下利息收支，随机 283 司中 276/268 司非零；C 类升格
 `creditorFairvalueChange`/`faIrDepr`/`ableOci` 3 键——年报 PDF 源逐位；同日金融业实拍
-补登记 OCI/其他 7 条 pending）；条目总数 442
+补登记 OCI/其他 7 条 + NBV 三键 3 条 pending）；条目总数 528
 （`test_statements_adapter` 锁死）。
 
 ### 8.3 结构性发现（逐位实锚）
@@ -176,7 +176,7 @@ hk `roicYearly`）标 `pending_identify`。
 
 ## 9. 已知债务（登记 BACKLOG，按优先级）
 
-1. **kf 面量纲混存（已数值实锚的消费陷阱）**：同面内比率小数（`roe`/`taxrate`）、原生百分数（`roic`=35.04、`roictz` 同比）与坏存储（`totalAssetTr`/`inventoryTr`=真实周转率(次)÷100，实证 360/Tdays=0.618 次 vs 存储 0.00609）三种口径并存——消费侧逐键核对注册表 `unit_kind`/note，勿跨键直算
+1. **kf 面量纲混存（已数值实锚的消费陷阱）**：同面内比率小数（`roe`/`taxrate`）、原生百分数（`roic`=35.04、`roictz` 同比）与坏存储（`totalAssetTr`/`inventoryTr`=真实周转率(次)÷100，实证 360/Tdays=0.618 次 vs 存储 0.00609）三种口径并存——消费侧逐键核对注册表 `unit_kind`/note，勿跨键直算。**2026-12-02 补充**：金融业比率键（`nonperloan`/`ltdrr`/`newcapitalader`/`hxyjbczl`/`bldkbbl`/`jzbjzc`/`zygdsylzqjzb`/`netRoi`/`surrenderRateLife`/`solvencyAr` 10 键）结构体标签(%)但存储为小数（600036 nonperloan 0.0094=0.94% 实证），同属此债
 2. **kf 面不可判定键**（`totalOperatingIncomeQoq`/`netProfitAttrQoq`/`kfjlrgdhbzc`/
    `xsjxlyysr` 4 键）：年度同比、单季环比候选均被数值排除，
    季度面仅存 5 期无法构造单季同比——保持 `pending_identify`，已排除候选记入注
