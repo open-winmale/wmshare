@@ -45,7 +45,7 @@
 #     未换算）、money=披露原币（元/港币/美元，不跨币种换算）、per_share=每股金额。
 
 schema_version: 1
-registry_version: "2026-12-02-pending-b1b"
+registry_version: "2026-12-02-upstream-sync"
 
 sections:
   bs_ca: 资产·流动
@@ -555,6 +555,7 @@ note_codes:
   - {code: BP, cn: 应付债券, anchors: [bonds_payable]}
   - {code: LELB, cn: 租赁负债, anchors: [lease_liabilities]}
   - {code: ONLB, cn: 其他非流动负债, anchors: [other_noncurrent_liabilities]}
+  - {code: ProL, cn: 预计负债, anchors: [estimated_liabilities]}
   - {code: OINR, cn: 其他收益, anchors: [other_income]}
   - {code: II, cn: 投资收益, anchors: [investment_income]}
   - {code: FVCI, cn: 公允价值变动收益, anchors: [fair_value_change_income]}
