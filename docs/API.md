@@ -1036,7 +1036,16 @@ cli.stocks.limit_prices()
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位裸码（也接受 .SH/.SZ/.BJ 后缀） |
 
-**输出**：MAP · 涨跌停价行（字段同 stocks.limit_prices；未收录/停牌返回 nil）
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `close` | float | — | [0, 10000] | 收盘价（元） |
+| `percent` | float | — | [-2, 2] | 涨跌幅（小数） |
+| `basis` | float | — | [0, 10000] | 涨跌停基准价（元） |
+| `limit_up` | float | — | [0, 10000] | 涨停价（元） |
+| `limit_down` | float | — | [0, 10000] | 跌停价（元） |
+| `rule` | string | — | — | 涨跌停规则标识（主板/创业板带宽或 unbounded/delisting/no_price） |
 
 **示例**
 
@@ -4346,7 +4355,29 @@ cli.pdf_doc.status(file_key="24ee091286398acebd9c44f354b64b8a73f8522f")
 |---|---|---|---|---|
 | `url` | string | 是 | — | 公告 PDF 原文链接 |
 
-**输出**：MAP · 原始文档行或 nil
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `_id` | string | 文档主键 |
+| `file_key` | string | 文档键 |
+| `status` | string | 文档状态 |
+| `kind` | string | 文档类型 |
+| `stock_code` | string | 证券代码 |
+| `announcement_id` | string? | 公告 ID |
+| `title` | string | 标题 |
+| `announce_date` | string | 披露日 |
+| `text_chars` | int | 正文字符数 |
+| `text` | string | 正文 |
+| `convert_policy` | string | 转换策略 |
+| `source_url` | string | 原文链接 |
+| `oss_url` | string? | 对象存储链接 |
+| `size` | int? | 文档字节数 |
+| `created_at` | int? | 创建时间戳 |
+| `updated_at` | int | 更新时间戳 |
+| `task` | object? | 抓取任务信息 |
+| `artifacts` | object? | 产物清单 |
+| `error` | string? | 错误码（无错为空） |
 
 **示例**
 
@@ -6447,7 +6478,7 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 
 #### 证券与行业基础（`market.stocks`）
 
-**性质**：指标 · **版本**：1.3.0  
+**性质**：指标 · **版本**：1.4.0  
 证券基础库——全市场证券列表（代码/名称/交易所/三级行业/上市日期/ST）、 行业目录（申万 sw2021、恒生 hsi）、行业成分股（支持行业键/代码/中文名）、 涨跌停价快照、ST/停复牌变动史。代码池与行业过滤的取数底座；行情/指标等按 symbol 走各自域。
 数据来源：平台数据服务。
 单位口径：flag=布尔（is_st）；date=YYYY-MM-DD（listed，档案缺失为空串）。
@@ -6721,7 +6752,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 
 #### 公告 PDF 全文（`disc.pdf_doc`）
 
-**性质**：原始数据 · **版本**：1.1.0  
+**性质**：原始数据 · **版本**：1.2.0  
 公告 PDF 正文库——按票/日期/标题/状态检索、按 file_key/原文链接定位、 读提取正文（pdftotext 预览）与财报 markdown/经营评述、查转换任务状态。 notice.read_text 是公告口径的薄封装，本域提供库级检索与多形态读面。
 数据来源：披露公告原文(平台管道)。
 单位口径：date=YYYY-MM-DD；text=预览正文默认前 4000 字（TEXT_PREVIEW），截断时 text_truncated=true。
@@ -6734,7 +6765,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 | `pdf_doc.read_text` | 读 PDF 提取正文 | 原始数据 | L0 | `file_key:string` — 文档键；与 source_url 至少给一个 · `source_url:string?` — 原文链接 | MAP · 正文与状态 | — | 例：`cli.call("pdf_doc.read_text", file_key='xxx', source_url='')`
 | `pdf_doc.read_markdown` | 读财报 markdown/经营评述 | 原始数据 | L0 | `file_key:string?` — 文档键；与 source_url/stock_code 至少给一个 · `source_url:string?` — 原文链接 · `stock_code:string?` — 6 位裸码（定期报告定位用） · `period:string?` — 报告期（如 2024） | MAP · markdown 挂接或经营评述正文 | — | 例：`cli.call("pdf_doc.read_markdown", file_key='', source_url='', stock_code='600519', period='2024')`
 | `pdf_doc.status` | PDF 文档状态 | 原始数据 | L0 | `file_key:string` — 文档键；与 source_url 至少给一个 · `source_url:string?` — 原文链接 | MAP · 转换状态 | — | 例：`cli.call("pdf_doc.status", file_key='xxx', source_url='')`
-| `pdf_doc.find_by_url` | 按原文链接定位文档 | 原始数据 | L0 | `url:string` | MAP · 原始文档行或 nil | — | 例：`cli.call("pdf_doc.find_by_url", url='https://...')`
+| `pdf_doc.find_by_url` | 按原文链接定位文档 | 原始数据 | L0 | `url:string` | MAP · 原始文档行或 nil（字段同 find_by_key 原始文档行） | — | 例：`cli.call("pdf_doc.find_by_url", url='https://...')`
 | `pdf_doc.find_by_key` | 按文档键定位文档 | 原始数据 | L0 | `file_key:string` | MAP · 原始文档行或 nil（2026-11-30 实拍键位） | — | 例：`cli.call("pdf_doc.find_by_key", file_key='xxx')`
 | `pdf_doc.submit` | 提交 PDF 抓取任务 | 原始数据 | L1 | `source_url:any` · `meta:any`（签名） | MAP · {ok, item, note/via}（需 ops:pipeline 能力） | — | 例：`cli.call("pdf_doc.submit", source_url='https://', meta={})`
 | `pdf_doc.ensure` | 确保正文就绪（查即提交） | 原始数据 | L1 | `stock_code:any` · `title:any` · `announce_date:any` · `source_url:any` · `meta:any`（签名） | MAP · 正文行（就绪即返回，未就绪挂任务） | — | 例：`cli.call("pdf_doc.ensure", stock_code='600519', title='年报', announce_date='', source_url='', meta={})`

@@ -5123,7 +5123,122 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "_id",
+              "type": "string",
+              "optional": false,
+              "desc": "文档主键"
+            },
+            {
+              "name": "file_key",
+              "type": "string",
+              "optional": false,
+              "desc": "文档键"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "optional": false,
+              "desc": "文档状态"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "optional": false,
+              "desc": "文档类型"
+            },
+            {
+              "name": "stock_code",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码"
+            },
+            {
+              "name": "announcement_id",
+              "type": "string",
+              "optional": true,
+              "desc": "公告 ID"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false,
+              "desc": "标题"
+            },
+            {
+              "name": "announce_date",
+              "type": "string",
+              "optional": false,
+              "desc": "披露日"
+            },
+            {
+              "name": "text_chars",
+              "type": "int",
+              "optional": false,
+              "desc": "正文字符数"
+            },
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false,
+              "desc": "正文"
+            },
+            {
+              "name": "convert_policy",
+              "type": "string",
+              "optional": false,
+              "desc": "转换策略"
+            },
+            {
+              "name": "source_url",
+              "type": "string",
+              "optional": false,
+              "desc": "原文链接"
+            },
+            {
+              "name": "oss_url",
+              "type": "string",
+              "optional": true,
+              "desc": "对象存储链接"
+            },
+            {
+              "name": "size",
+              "type": "int",
+              "optional": true,
+              "desc": "文档字节数"
+            },
+            {
+              "name": "created_at",
+              "type": "int",
+              "optional": true,
+              "desc": "创建时间戳"
+            },
+            {
+              "name": "updated_at",
+              "type": "int",
+              "optional": false,
+              "desc": "更新时间戳"
+            },
+            {
+              "name": "task",
+              "type": "object",
+              "optional": true,
+              "desc": "抓取任务信息"
+            },
+            {
+              "name": "artifacts",
+              "type": "object",
+              "optional": true,
+              "desc": "产物清单"
+            },
+            {
+              "name": "error",
+              "type": "string",
+              "optional": true,
+              "desc": "错误码（无错为空）"
+            }
+          ]
         },
         {
           "name": "pdf_doc.find_by_key",
@@ -14605,7 +14720,64 @@
             ]
           },
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "close",
+              "type": "float64",
+              "optional": false,
+              "desc": "收盘价（元）",
+              "range": [
+                0,
+                10000.0
+              ]
+            },
+            {
+              "name": "percent",
+              "type": "float64",
+              "optional": false,
+              "desc": "涨跌幅（小数）",
+              "range": [
+                -2,
+                2
+              ]
+            },
+            {
+              "name": "basis",
+              "type": "float64",
+              "optional": false,
+              "desc": "涨跌停基准价（元）",
+              "range": [
+                0,
+                10000.0
+              ]
+            },
+            {
+              "name": "limit_up",
+              "type": "float64",
+              "optional": false,
+              "desc": "涨停价（元）",
+              "range": [
+                0,
+                10000.0
+              ]
+            },
+            {
+              "name": "limit_down",
+              "type": "float64",
+              "optional": false,
+              "desc": "跌停价（元）",
+              "range": [
+                0,
+                10000.0
+              ]
+            },
+            {
+              "name": "rule",
+              "type": "string",
+              "optional": false,
+              "desc": "涨跌停规则标识（主板/创业板带宽或 unbounded/delisting/no_price）"
+            }
+          ]
         },
         {
           "name": "stocks.suspend_history",

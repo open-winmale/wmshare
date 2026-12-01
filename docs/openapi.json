@@ -3490,7 +3490,34 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "description": "涨跌停价行",
+                  "type": "object",
+                  "properties": {
+                    "close": {
+                      "type": "number",
+                      "description": "收盘价（元）"
+                    },
+                    "percent": {
+                      "type": "number",
+                      "description": "涨跌幅（小数）"
+                    },
+                    "basis": {
+                      "type": "number",
+                      "description": "涨跌停基准价（元）"
+                    },
+                    "limit_up": {
+                      "type": "number",
+                      "description": "涨停价（元）"
+                    },
+                    "limit_down": {
+                      "type": "number",
+                      "description": "跌停价（元）"
+                    },
+                    "rule": {
+                      "type": "string",
+                      "description": "涨跌停规则标识（主板/创业板带宽或 unbounded/delisting/no_price）"
+                    }
+                  }
                 }
               }
             }
@@ -8010,7 +8037,84 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "description": "原始文档行",
+                  "type": "object",
+                  "properties": {
+                    "_id": {
+                      "type": "string",
+                      "description": "文档主键"
+                    },
+                    "file_key": {
+                      "type": "string",
+                      "description": "文档键"
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "文档状态"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "description": "文档类型"
+                    },
+                    "stock_code": {
+                      "type": "string",
+                      "description": "证券代码"
+                    },
+                    "announcement_id": {
+                      "type": "string",
+                      "description": "公告 ID"
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "标题"
+                    },
+                    "announce_date": {
+                      "type": "string",
+                      "description": "披露日"
+                    },
+                    "text_chars": {
+                      "type": "integer",
+                      "description": "正文字符数"
+                    },
+                    "text": {
+                      "type": "string",
+                      "description": "正文"
+                    },
+                    "convert_policy": {
+                      "type": "string",
+                      "description": "转换策略"
+                    },
+                    "source_url": {
+                      "type": "string",
+                      "description": "原文链接"
+                    },
+                    "oss_url": {
+                      "type": "string",
+                      "description": "对象存储链接"
+                    },
+                    "size": {
+                      "type": "integer",
+                      "description": "文档字节数"
+                    },
+                    "created_at": {
+                      "type": "integer",
+                      "description": "创建时间戳"
+                    },
+                    "updated_at": {
+                      "type": "integer",
+                      "description": "更新时间戳"
+                    },
+                    "task": {
+                      "description": "抓取任务信息"
+                    },
+                    "artifacts": {
+                      "description": "产物清单"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "错误码（无错为空）"
+                    }
+                  }
                 }
               }
             }

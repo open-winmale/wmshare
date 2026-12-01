@@ -1,5 +1,5 @@
 id: disc.pdf_doc
-version: 1.1.0
+version: 1.2.0
 cn: 公告 PDF 全文
 kind: raw
 category: disclosure
@@ -131,7 +131,31 @@ functions:
     layer: L0
     params:
       - {name: url, type: string, required: true}
-    returns: {desc: MAP · 原始文档行或 nil}
+    returns:
+      desc: MAP · 原始文档行或 nil（字段同 find_by_key 原始文档行）
+      shape:
+        kind: object
+        cn: 原始文档行
+        fields:
+          - {name: _id, type: string, cn: 文档主键}
+          - {name: file_key, type: string, cn: 文档键}
+          - {name: status, type: string, cn: 文档状态}
+          - {name: kind, type: string, cn: 文档类型}
+          - {name: stock_code, type: string, cn: 证券代码}
+          - {name: announcement_id, type: string, cn: 公告 ID, optional: true}
+          - {name: title, type: string, cn: 标题}
+          - {name: announce_date, type: string, cn: 披露日}
+          - {name: text_chars, type: int, cn: 正文字符数}
+          - {name: text, type: string, cn: 正文}
+          - {name: convert_policy, type: string, cn: 转换策略}
+          - {name: source_url, type: string, cn: 原文链接}
+          - {name: oss_url, type: string, cn: 对象存储链接, optional: true}
+          - {name: size, type: int, cn: 文档字节数, optional: true}
+          - {name: created_at, type: int, cn: 创建时间戳, optional: true}
+          - {name: updated_at, type: int, cn: 更新时间戳}
+          - {name: task, type: object, cn: 抓取任务信息, optional: true}
+          - {name: artifacts, type: object, cn: 产物清单, optional: true}
+          - {name: error, type: string, cn: 错误码（无错为空）, optional: true}
     example: 'pdf_doc.find_by_url("https://...")'
   - name: pdf_doc.find_by_key
     cn: 按文档键定位文档

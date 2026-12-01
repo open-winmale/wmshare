@@ -2652,7 +2652,16 @@ cli.stocks.limit_prices()
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位裸码（也接受 .SH/.SZ/.BJ 后缀） |
 
-**输出**：MAP · 涨跌停价行（字段同 stocks.limit_prices；未收录/停牌返回 nil）
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `close` | float | — | [0, 10000] | 收盘价（元） |
+| `percent` | float | — | [-2, 2] | 涨跌幅（小数） |
+| `basis` | float | — | [0, 10000] | 涨跌停基准价（元） |
+| `limit_up` | float | — | [0, 10000] | 涨停价（元） |
+| `limit_down` | float | — | [0, 10000] | 跌停价（元） |
+| `rule` | string | — | — | 涨跌停规则标识（主板/创业板带宽或 unbounded/delisting/no_price） |
 
 **示例**
 
@@ -5962,7 +5971,29 @@ cli.pdf_doc.status(file_key="24ee091286398acebd9c44f354b64b8a73f8522f")
 |---|---|---|---|---|
 | `url` | string | 是 | — | 公告 PDF 原文链接 |
 
-**输出**：MAP · 原始文档行或 nil
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `_id` | string | 文档主键 |
+| `file_key` | string | 文档键 |
+| `status` | string | 文档状态 |
+| `kind` | string | 文档类型 |
+| `stock_code` | string | 证券代码 |
+| `announcement_id` | string? | 公告 ID |
+| `title` | string | 标题 |
+| `announce_date` | string | 披露日 |
+| `text_chars` | int | 正文字符数 |
+| `text` | string | 正文 |
+| `convert_policy` | string | 转换策略 |
+| `source_url` | string | 原文链接 |
+| `oss_url` | string? | 对象存储链接 |
+| `size` | int? | 文档字节数 |
+| `created_at` | int? | 创建时间戳 |
+| `updated_at` | int | 更新时间戳 |
+| `task` | object? | 抓取任务信息 |
+| `artifacts` | object? | 产物清单 |
+| `error` | string? | 错误码（无错为空） |
 
 **示例**
 

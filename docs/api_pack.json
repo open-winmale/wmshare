@@ -3767,8 +3767,33 @@
           ],
           "returns": {
             "kind": "object",
-            "desc": "涨跌停价行（字段同 stocks.limit_prices；未收录/停牌返回 nil）",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "close",
+                "desc": "收盘价（元）"
+              },
+              {
+                "name": "percent",
+                "desc": "涨跌幅（小数）"
+              },
+              {
+                "name": "basis",
+                "desc": "涨跌停基准价（元）"
+              },
+              {
+                "name": "limit_up",
+                "desc": "涨停价（元）"
+              },
+              {
+                "name": "limit_down",
+                "desc": "跌停价（元）"
+              },
+              {
+                "name": "rule",
+                "desc": "涨跌停规则标识（主板/创业板带宽或 unbounded/delisting/no_price）"
+              }
+            ]
           },
           "notes": [
             "索引单票点查（≈30-50 EC），口径与全市场快照完全一致"
@@ -17989,8 +18014,85 @@
           ],
           "returns": {
             "kind": "object",
-            "desc": "原始文档行或 nil",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "_id",
+                "desc": "文档主键"
+              },
+              {
+                "name": "file_key",
+                "desc": "文档键"
+              },
+              {
+                "name": "status",
+                "desc": "文档状态"
+              },
+              {
+                "name": "kind",
+                "desc": "文档类型"
+              },
+              {
+                "name": "stock_code",
+                "desc": "证券代码"
+              },
+              {
+                "name": "announcement_id",
+                "desc": "公告 ID"
+              },
+              {
+                "name": "title",
+                "desc": "标题"
+              },
+              {
+                "name": "announce_date",
+                "desc": "披露日"
+              },
+              {
+                "name": "text_chars",
+                "desc": "正文字符数"
+              },
+              {
+                "name": "text",
+                "desc": "正文"
+              },
+              {
+                "name": "convert_policy",
+                "desc": "转换策略"
+              },
+              {
+                "name": "source_url",
+                "desc": "原文链接"
+              },
+              {
+                "name": "oss_url",
+                "desc": "对象存储链接"
+              },
+              {
+                "name": "size",
+                "desc": "文档字节数"
+              },
+              {
+                "name": "created_at",
+                "desc": "创建时间戳"
+              },
+              {
+                "name": "updated_at",
+                "desc": "更新时间戳"
+              },
+              {
+                "name": "task",
+                "desc": "抓取任务信息"
+              },
+              {
+                "name": "artifacts",
+                "desc": "产物清单"
+              },
+              {
+                "name": "error",
+                "desc": "错误码（无错为空）"
+              }
+            ]
           },
           "notes": [],
           "docs_visible": true,

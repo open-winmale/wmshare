@@ -73,12 +73,14 @@ NoticeRead_textRow = TypedDict("NoticeRead_textRow", {"ok": bool, "status": str,
 Pdf_docRead_textRow = TypedDict("Pdf_docRead_textRow", {"ok": bool, "status": str, "file_key": str, "text": str, "text_truncated": bool, "source_url": str, "error": str, "note": str})
 Pdf_docRead_markdownRow = TypedDict("Pdf_docRead_markdownRow", {"ok": bool, "file_key": str, "status": str, "source_url": str, "kind": str, "error": str, "note": str, "artifacts": Any})
 Pdf_docStatusRow = TypedDict("Pdf_docStatusRow", {"file_key": str, "status": str, "convert_policy": str, "kind": str, "has_markdown": bool, "task": Any, "source_url": str, "oss_url": str})
+Pdf_docFind_by_urlRow = TypedDict("Pdf_docFind_by_urlRow", {"_id": str, "file_key": str, "status": str, "kind": str, "stock_code": str, "announcement_id": NotRequired[str], "title": str, "announce_date": str, "text_chars": int, "text": str, "convert_policy": str, "source_url": str, "oss_url": NotRequired[str], "size": NotRequired[int], "created_at": NotRequired[int], "updated_at": int, "task": NotRequired[Any], "artifacts": NotRequired[Any], "error": NotRequired[str]})
 Pdf_docFind_by_keyRow = TypedDict("Pdf_docFind_by_keyRow", {"_id": str, "file_key": str, "status": str, "kind": str, "stock_code": str, "announcement_id": NotRequired[str], "title": str, "announce_date": str, "text_chars": int, "text": str, "convert_policy": str, "source_url": str, "oss_url": NotRequired[str], "size": NotRequired[int], "created_at": NotRequired[int], "updated_at": int, "task": NotRequired[Any], "artifacts": NotRequired[Any], "error": NotRequired[str]})
 ReserveAsofRow = TypedDict("ReserveAsofRow", {"kind": str, "date": str, "value": float, "unit": str})
 SegmentsQuery_regionRow = TypedDict("SegmentsQuery_regionRow", {"source": str, "report_sas": str, "domestic": Any, "overseas": Any})
 SegmentsSnapshotRow = TypedDict("SegmentsSnapshotRow", {"symbol": str, "name": NotRequired[str], "report_sas": NotRequired[str], "goods_sas": NotRequired[str], "note": NotRequired[str], "overview": NotRequired[Any], "income": Any, "region": Any, "products": Any, "business": Any, "coverage": Any, "sources": Any})
 SegmentsCoverageRow = TypedDict("SegmentsCoverageRow", {"income": NotRequired[bool], "region": NotRequired[bool], "product": NotRequired[bool], "business": NotRequired[bool]})
 SegmentsList_sasRow = TypedDict("SegmentsList_sasRow", {"income": NotRequired[str], "region": NotRequired[str], "product": NotRequired[str], "business": NotRequired[str]})
+StocksLimit_priceRow = TypedDict("StocksLimit_priceRow", {"close": float, "percent": float, "basis": float, "limit_up": float, "limit_down": float, "rule": str})
 ValuationDaily_basicRow = TypedDict("ValuationDaily_basicRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
 ValuationDaily_basic_multiRow = TypedDict("ValuationDaily_basic_multiRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
 WorkoutBoardRow = TypedDict("WorkoutBoardRow", {"as_of": str, "deals": Any, "quotes": Any})
@@ -2627,10 +2629,10 @@ class Pdf_docNS(_Ns):
             kw["source_url"] = source_url
         return _out(self._client.call("pdf_doc.status", **kw, _raw=_raw), _raw)
 
-    def find_by_url(self, url: str, _raw: bool = False) -> Any:
+    def find_by_url(self, url: str, _raw: bool = False) -> Pdf_docFind_by_urlRow | dict[str, Any]:
         """按原文链接定位文档
 
-:returns: MAP · 原始文档行或 nil
+:returns: MAP · 原始文档行或 nil（字段同 find_by_key 原始文档行）
         """
         return _out(self._client.call("pdf_doc.find_by_url", url=url, _raw=_raw), _raw)
 
@@ -2808,7 +2810,7 @@ class StocksNS(_Ns):
         """
         return _out(self._client.call("stocks.limit_prices", _raw=_raw), _raw)
 
-    def limit_price(self, sym: str, _raw: bool = False) -> Any:
+    def limit_price(self, sym: str, _raw: bool = False) -> StocksLimit_priceRow | dict[str, Any]:
         """单票涨跌停价（当日快照）
 
 :param sym: 6 位裸码或带 .SH/.SZ/.BJ 后缀

@@ -1,5 +1,5 @@
 id: market.stocks
-version: 1.3.0
+version: 1.4.0
 cn: 证券与行业基础
 kind: computed
 category: market
@@ -92,6 +92,16 @@ functions:
       limit_down: [0, 1.0e+4]
     returns:
       desc: MAP · 涨跌停价行（字段同 stocks.limit_prices；未收录/停牌返回 nil）
+      shape:
+        kind: object
+        cn: 涨跌停价行
+        fields:
+          - {name: close, type: float64, cn: 收盘价（元）}
+          - {name: percent, type: float64, cn: 涨跌幅（小数）}
+          - {name: basis, type: float64, cn: 涨跌停基准价（元）}
+          - {name: limit_up, type: float64, cn: 涨停价（元）}
+          - {name: limit_down, type: float64, cn: 跌停价（元）}
+          - {name: rule, type: string, cn: 涨跌停规则标识（主板/创业板带宽或 unbounded/delisting/no_price）}
     example: 'stocks.limit_price("600519")'
     notes:
       - 索引单票点查（≈30-50 EC），口径与全市场快照完全一致
