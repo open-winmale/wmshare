@@ -512,10 +512,13 @@
 
 ## 4.9.0 批次遗留（2026-11-30 登记；4.9.5 已收四项）
 
-- **~~服务端财报 Annual 下推~~（保持另立批次）**：fin_* 宽表为季度粒度，annual 视图
-  拉 years×4 行只留 Q4——store 层支持 `samplingtype.Annual` 下推（annual 物化 12 行
-  而非 48 行）可再省约一半财报成本；与本批 SDK 侧 `period="both"`（实测 17,604 vs
-  两次调用 33,499 EC，省 47%）互补。
+- **~~服务端财报 Annual 下推~~（2026-12-01 P-F 探针否决，不可行）**：fin_* 宽表为季度
+  粒度，annual 视图拉 years×4 行只留 Q4——原设想 store 层 `samplingtype.Annual` 下推
+  （annual 物化 12 行而非 48 行）再省约一半财报成本。探针实测：引擎 samplingtype
+  枚举只有 Month/Quarter/Week/Year/YearDay/YearMonth/YearWeek，**无 Annual**，
+  `cursor.samplingof(samplingtype.Annual, …)` 直接 500 UnknownType（2026-12-01 生产
+  实测）；现行 `Quarter + partof("a")` 即唯一正确路径。SDK 侧 `period="both"`（实测
+  17,604 vs 两次调用 33,499 EC，省 47%）已是现实优化，勿再提案。
 - **~~typed 门面 docstring 不携带 yaml notes~~（4.9.5 已修）**：生成层命名空间类
   docstring 注入域 notes「域备注」节（`gen_typed_api.py`，类级不逐方法）。
 - **~~kline 同族签名缺省不齐~~（4.9.5 已修）**：六个 L1 变体显式 params，limit
