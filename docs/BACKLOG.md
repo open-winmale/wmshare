@@ -609,6 +609,11 @@ docstring 指针指向不存在的段落）。
   证券手续费子项族（经纪/承销/资管/顾问等 8 键）、银行利息分项（bank*/fe* 5 键）
   在 fin_* 宽表系统性为 0——四司实测（平安银行/中国平安/中信证券/中国人寿 2024）
   确认，键净额已并入聚合列；上游修列或确认弃列前，注册表以恒空 pending 挡位。
+  **源侧定位（2026-12-02 调研）**：fin_* 宽表数据来自上游数据源 v1 集合，经 storage 仓
+  `v2/mapping.go`（`CatFinIndicator` 等）映射为 v2 `fin_indicator`/`fin_balance_sheet`
+  等；script 与上游提取仓两仓**均无写入链**（上游提取仓只产 rpt_* 附注/政策，
+  script 只读）——列值填充/语义/污染须源侧（数据供应与存储映射）处理，SDK 侧只做
+  pending 挡位与文档。`nonoperatingItems` 族污染同属源侧（同一别名跨市场/报表）。
   （已实施收口 2026-12-01：`deferredIncomeTax`≡dtAssetReduce、头寸四键=现金+等价物
   恒等式、`qycs`=TA/totalEquity、`sd`=速动比率、`xjllb`=NCOF/TCL、`profitAfterTax`
   ≡netProfit、djd*三键=单季环比×100、拼音 tz 族 8 键同比%——均逐位互证后升格）
@@ -639,7 +644,19 @@ docstring 指针指向不存在的段落）。
   锚点测试 4 条 + 穷举结论入 note。遗留：`roicYearly`（9 种基全排除）、
   `grossProfitQoq`（非单季环比）、hk `inventoryTr` 分子基——上游定义才能解；
   快照族系上游只供最新快照（历史估值需自算，属**数据面限制非治理债**）。
-- **P3 上游债移交**：单位 gate 覆盖面（600938 类表题误吞单位词 80/145 张）、
-  附注车道三处实现收敛（note_index 并集/notes_for 回落/政策双车道）、
-  `note_index` 目录码 53 vs NOTE_BY_CODE 52 差一码核实、deepread 手写政策数据
-  （600900 depreciation_policy 逐司手写无管线）管线化。
+- **P3 上游债移交（2026-12-02 逐项处理完毕）**：
+  ① **单位 gate 覆盖面 ✅ 已由上游提取仓 A2（clean-1.10）解决**：裸表题
+  「人民币百万元」物化已落地；2026-12-02 复核 600938 2025-12-31：174 篇中 90 篇
+  表题含单位词、89 篇有 unit_scale，唯一残余为 `meta.glossary`（非金额表，无需）。
+  ② **附注车道三处实现 ✅ 复核=语义一致，无代码改动**：note_index 并集 /
+  notes_for 按域回落 / policy 车道后缀（`policy_load.py` 车道隔离）三者口径一致，
+  保留为设计文档口径（原「收敛」是重构建议非缺陷）。
+  ③ **note_index 目录码 53 vs 52 ✅ 已修**：根因=SDK 注册表 `note_codes` 漏登记
+  `ProL`（预计负债）；已补条目并把测试锚改 53；上游提取仓生成器新增伴生清单
+  `script/sys/rptdom/note_codes.json`（与 note_links.xs 同源），SDK 新增跨仓对账
+  测试（兄弟仓缺失时跳过），同类漂移从此机器可拦。
+  ④ **deepread 手写政策数据 ✅ 已管线化**：script 新增
+  `sys/rptdom/policy.xs::rptdom.depreciation_policy(sym, period)` 直读 `rpt_policy`；
+  600900 `assets/deepread/cn/600900/money.xs` 折旧政策块改由库内政策卡生成（原手写
+  常量保留为兜底）；2026-12-02 实测 2025-12-31：直线法 / 挡水 40-60（1.67-2.50）/
+  机器设备 5-32，与手写值一致（method 文案由「平均年限法」改为库内「直线法」）。

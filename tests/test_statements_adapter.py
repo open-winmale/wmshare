@@ -87,7 +87,7 @@ def test_by_note_code(sa: StatementsAdapter) -> None:
 
 def test_note_codes_full_set(sa: StatementsAdapter) -> None:
     codes = sa.note_codes()
-    assert len(codes) == 52
+    assert len(codes) == 53
     assert [c["code"] for c in codes] == sorted(c["code"] for c in codes)
 
 

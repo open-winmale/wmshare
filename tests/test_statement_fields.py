@@ -202,10 +202,30 @@ def test_observed_tree_keys_covered(registry: dict) -> None:
 
 def test_note_code_join_spots(registry: dict) -> None:
     codes = {nc["code"]: nc for nc in registry["note_codes"]}
-    assert len(codes) == 52, "目录码全集以 NOTE_BY_CODE（gen_note_links_xs.py 产物）为准"
+    assert len(codes) == 53, "目录码全集以 NOTE_BY_CODE（gen_note_links_xs.py 产物）为准"
     assert codes["IO"]["anchors"] == ["inventories"]
     assert codes["CLB"]["anchors"] == ["advances_from_customers"]
     assert codes["NPTS"]["anchors"] == ["np_parent"]
+    # 2026-12-02：NOTE_BY_CODE 53 码而注册表 52 码的漂移修复（漏登记 ProL）
+    assert codes["ProL"]["anchors"] == ["estimated_liabilities"]
+
+
+def test_note_codes_match_generated_manifest(registry: dict) -> None:
+    """跨仓对账：注册表 note_codes 必须与 note_codes.json（生成器伴生清单）一致。
+
+    清单由上游提取仓 scripts/gen_note_links_xs.py 随 note_links.xs 同源生成；
+    兄弟仓缺失时跳过（与 gen_data_calendar 同策略）。这是 ProL 漏登记的根因防线：
+    两侧从此有机器可读对账口径，生成器扩码而注册表未跟随时此测试红。
+    """
+    manifest = REPO.parent / "script" / "sys" / "rptdom" / "note_codes.json"
+    if not manifest.is_file():
+        pytest.skip("兄弟仓 ../script 或 note_codes.json 不存在")
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    gen = set((data.get("codes") or {}).keys())
+    reg = {nc["code"] for nc in registry["note_codes"]}
+    assert data.get("count") == len(gen), "伴生清单 count 与 codes 不一致"
+    assert reg == gen, (
+        f"注册表与 NOTE_BY_CODE 漂移：注册表多 {sorted(reg - gen)} / 缺 {sorted(gen - reg)}")
 
 
 def test_note_codes_cover_all_template_items_with_notes(registry: dict) -> None:
