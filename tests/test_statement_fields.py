@@ -467,3 +467,17 @@ def test_cn_kf_zzcjlltz_identities() -> None:
         (0.007838409156 / 0.008517109848 - 1) * 100, rel=1e-9)
     assert -6.986499531998 == pytest.approx(
         (0.007290778737 / 0.007838409156 - 1) * 100, rel=1e-9)
+
+
+# ---- 11. B1b 上游口径键锁定（2026-12-02 12 季度面穷举后仍不可解） ----
+
+def test_b1b_upstream_defined_keys_locked(registry: dict) -> None:
+    """穷举后仍不可解的键必须保持 pending，且 note 写明 2026-12-02 穷举结论。"""
+    items = {x["id"]: x for x in registry["items"]}
+    for iid in ("kf_kfjlrgdhbzc", "kf_total_operating_income_qoq",
+                "kf_gross_profit_qoq", "kf_np_parent_qoq", "roic_yearly"):
+        assert items[iid]["status"] == "pending_identify", iid
+        assert "2026-12-02" in (items[iid].get("note") or ""), iid
+    # 穷举口径写死：kfjlrgdhbzc 单季环比差 0.01pp / roic 追加 4 基
+    assert "0.01pp" in items["kf_kfjlrgdhbzc"]["note"]
+    assert "追加 4 基排除" in items["roic_yearly"]["note"]
