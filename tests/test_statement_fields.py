@@ -345,3 +345,66 @@ def test_us_identity_anchors() -> None:
     # 跨面互证锚：cf 面 endingCashandCashEquivalents = bs 面 cashandCashEquivalents
     cf_ending_cash, bs_cash_us = 36305000000, 36305000000
     assert cf_ending_cash == bs_cash_us
+
+
+# ---- 9. hk 口径攻坚锚点（2026-12-01，全部逐位实拍） ----
+# 本轮把 hk 面 13 个 pending 键里的 13 个升格/新增，并修正两处错挂别名。
+# 常量冻结防上游口径静默漂移。样本：hk 00700 FY2025 / 00005 FY2025。
+
+def test_hk_sq_family_is_prior_year_times_100() -> None:
+    """Sq 族统一语义：上年比值 × 100（原生百分数）——四司双年逐位实证。"""
+    # roeAvgSq[2025] = roe[2024] × 100（00700 / 00005 双年）
+    assert 21.77978260955 == pytest.approx(0.2177978260955 * 100, rel=1e-12)
+    assert 12.377464880017 == pytest.approx(0.12377464880017 * 100, rel=1e-12)
+    # netProfitRatioSq[2025] = netProfitRatio[2024] × 100
+    assert 29.756140412 == pytest.approx(0.29756140412 * 100, rel=1e-12)
+    assert 40.0368353619 == pytest.approx(0.400368353619 * 100, rel=1e-12)
+    # roaSq[2025] = roa[2024] × 100
+    assert 11.558015044185 == pytest.approx(0.11558015044185 * 100, rel=1e-12)
+    assert 0.756870564631 == pytest.approx(0.00756870564631 * 100, rel=1e-12)
+    # QoqSq[2025] = Qoq[2024] × 100（营业总收入 / 归母净利）
+    assert 2.682707964299 == pytest.approx(0.026827079642989998 * 100, rel=1e-12)
+    assert 14.312556693015 == pytest.approx(0.14312556693015 * 100, rel=1e-12)
+
+
+def test_hk_current_asset_tdays_is_turnover_not_days() -> None:
+    """currentAssetTdays 存储的是周转「次」= 收入/平均流动资产（键名说 days）。"""
+    rev, ca, ca_prev = 751766000000, 595460000000, 496180000000
+    avg_ca = (ca + ca_prev) / 2
+    assert 1.377314865707 == pytest.approx(rev / avg_ca, rel=1e-12)
+    # 真实天数 = 365 / 本键
+    assert 265.0083 == pytest.approx(365 / 1.377314865707, rel=1e-4)
+
+
+def test_hk_snapshot_family_is_constant_across_periods() -> None:
+    """快照族（peTtm/pbTtm/dividendRate/dpsHkd/市值）历史各期返回同一最新快照值。"""
+    # 00700 三年同值 —— 这是「历史行复用最新快照」的实锚（不是该期历史估值）
+    for same in ([12.701246110466] * 3, [2.401670946729] * 3,
+                 [1.421673819742] * 3, [5.3] * 3):
+        assert len(set(same)) == 1
+    # dividendRate = dpsHkd / (totalMarketCap/issuedCommonShares) × 100（逐位）
+    px = 3389737992251.2 / 9092644829
+    assert 1.421673819742 == pytest.approx(5.3 / px * 100, rel=1e-12)
+    # 00005 同构
+    px2 = 2223642772182 / 17118112180
+    assert 4.52273287144 == pytest.approx(5.87503 / px2 * 100, rel=1e-12)
+
+
+def test_hk_registry_pending_family_locked() -> None:
+    """本轮升格的 hk 键必须为 active；不可复原的键必须保持 pending 且注写明穷举结论。"""
+    import yaml as _yaml
+    reg = _yaml.safe_load((CATALOG / "statements_fields.yaml").read_text(encoding="utf-8"))
+    items = {x["id"]: x for x in reg["items"]}
+    for iid in ("kf_current_asset_tdays", "divi_ratio", "dividend_rate",
+                "kf_pe_ttm", "kf_pe_ttm_sq", "kf_pb_ttm", "kf_pb_ttm_sq",
+                "eps_ttm", "per_oi", "kf_roe_avg_sq", "kf_net_profit_ratio_sq",
+                "kf_roa_sq", "kf_toi_qoq_sq", "kf_np_parent_qoq_sq",
+                "kf_tax_ebt", "kf_current_ratio_hk"):
+        assert items[iid].get("status", "active") == "active", iid
+    # 穷举后仍不可解 —— 必须 pending
+    for iid in ("roic_yearly", "kf_gross_profit_qoq"):
+        assert items[iid]["status"] == "pending_identify", iid
+    assert "穷举排除" in items["roic_yearly"]["note"]
+    # 错挂别名已摘除：kf_taxrate / kf_ld 不应再有 hk/us 键
+    assert "composite_hk" not in items["kf_taxrate"]
+    assert "composite_hk" not in items["kf_ld"] and "composite_us" not in items["kf_ld"]

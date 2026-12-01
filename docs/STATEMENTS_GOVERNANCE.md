@@ -129,8 +129,25 @@
 
 规律（已逐位实证的部分）：Tr×100=「分子/平均余额」（平均基），Tdays=365/真实次；
 **÷100 施加在 Tr 或 Tdays 上按键漂移、equityRatio 档位跨司漂移**——消费前必测值域，
-勿跨市场直算。已实证基与四面科目不可互推的键（hk `inventoryTr`/`currentAssetTdays`、
-us `totalAssetTdays`、hk `roicYearly`）标 `pending_identify`。
+勿跨市场直算。已实证基与四面科目不可互推的键（hk `inventoryTr`、us `totalAssetTdays`、
+hk `roicYearly`）标 `pending_identify`。
+
+### 8.2b hk 口径攻坚（2026-12-01 第二批，pending 11→升格）
+
+| 键 | 语义（逐位实锚） | 陷阱 |
+|---|---|---|
+| `currentAssetTdays` | 流动资产周转**次** = 收入/平均流动资产（差 2.5e-13） | 键名说 Tdays 存的是次；天数=365/本键 |
+| `diviRatio` | 最新快照 `dpsHkd` ÷ 期 `epsTtm` × 每司恒定因子（00700 1.107150 / 00005 1.123714） | **跨口径混算**：分子快照、分母期值；历史行复用最新分红 |
+| `dividendRate` | `dpsHkd`/隐含股价×100（差 4.3e-13），隐含股价=`totalMarketCap`/`issuedCommonShares` | 真快照截面 |
+| `peTtm`/`pbTtm`/`peTtmSq`/`pbTtmSq`/`dpsHkd`/市值族 | **真快照截面**：三司三年各期返回同值 | 历史行给的是最新快照，**不是该期历史估值**；隐含 EPS/BPS 与期 `epsTtm`/`bps` 不同基 |
+| `epsTtm`/`bps`/`perOi` | 期口径（逐年变化）；`perOi` 隐含**加权平均股本**（回购致加权<期末） | 与快照族隐含值勿混 |
+| **`Sq` 族**（`roeAvgSq`/`netProfitRatioSq`/`roaSq`/`*QoqSq`） | **上年比值 × 100**（原生百分数，四司双年差<1e-12） | Sq = 上年行 ×100，不是本年某值 |
+| `taxEbt`（hk） | 实际税率=所得税/税前利润（00700 逐位） | 独立键，**不是** CN `taxrate` 别名 |
+| `currentRatio`（hk/us） | 流动比率=流动资产/流动负债（逐位） | 独立键，**不是** CN `ld` 别名 |
+
+保持 `pending_identify` 的不可复原键（穷举结论已写入注册表 note）：`roicYearly`
+（9 种基全不逐位，最近差 ≥3.4e-3）、`grossProfitQoq`（非单季环比）、hk `inventoryTr`
+（分子基未锚定）、三处 `nonoperatingItems`（映射污染）。
 
 ### 8.3 结构性发现（逐位实锚）
 
