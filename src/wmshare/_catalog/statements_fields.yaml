@@ -45,7 +45,7 @@
 #     未换算）、money=披露原币（元/港币/美元，不跨币种换算）、per_share=每股金额。
 
 schema_version: 1
-registry_version: "2026-12-02-v2-crosscheck"
+registry_version: "2026-12-02-c-resolve"
 
 sections:
   bs_ca: 资产·流动
@@ -188,7 +188,7 @@ items:
   - {id: gross_profit, cn: 毛利, statement: is, section: is_op, kind: derived, unit_kind: money, caliber: [consolidated], composite: grossProfit, formula: operateIncome - operateCost, note: 实锚茅台 2024 = 1571.1 亿}
   - {caliber: [consolidated], cn: 营业总收入, composite: totalOperatingIncome, composite_hk: [operatingIncome], composite_us: [operatingIncome, totalOperatingRevenue], id: total_operating_income, kind: disclosed, note: 与 total_revenue（营业收入）分列；上游宽表 $TR 同义本科目, section: is_op, statement: is, unit_kind: money}
   - {caliber: [consolidated], cn: 对联营企业和合营企业的投资收益, composite: investJointIncome, composite_hk: [shareofProfitsofAssociatedCompanies], id: invest_joint_income, kind: disclosed, section: is_op, statement: is, unit_kind: money}
-  - {id: creditor_fairvalue_change, cn: '', statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: creditorFairvalueChange, status: pending_identify, note: "疑为其他债权投资公允价值变动（其他综合收益组成部分）；2026-12-02：000001 0.694B 与 601318 240.6B 实测有值，但 OCI 分项不可加总、无恒等式可锚——语义待上游"}
+  - {id: creditor_fairvalue_change, cn: 其他债权投资公允价值变动, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: creditorFairvalueChange, note: "2026-12-02 年报 PDF 提取源实证升格：其他综合收益中「其他债权投资公允价值变动」（=以公允价值计量且其变动计入其他综合收益的债务工具公允价值变动）；601318 2024/2025 逐位（240,577M/−122,252M 百万元）、600519 2025 逐位（−4,383,407.05）——证据 /tmp/wmshare-stmt-c-probe-2026-12-02.json"}
   - {id: convert_diff, cn: 外币报表折算差额, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: convertDiff, note: 量级实证：平安 +8.5e8/国寿 -0.66e8，外币折算差典型量级；标准 CAS 语义（未逐字对账）}
   # is_nonop 金融/保险扩展
   - {id: claim_expense, cn: 赔付支出, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: claimExpense, status: pending_identify, note: 恒空实证：键存在于宽表但全行业实测为 0（平安银行/中国平安/中信证券/中国人寿 2024 四司）；2026-12-02 v2 原生文档复核（v1 已下线，fin_income 文档 created 2026-10-27 至 11-30）子项仍恒 0、同文档聚合键有值——非 v1 迁移残留，待 v2 摄取侧确认补映射或弃列；语义为标准 CAS 科目名，供键集完备性登记，勿当可用字段消费}
@@ -211,7 +211,7 @@ items:
   - {caliber: [consolidated], cn: 其他综合收益的税后净额, composite: otherCompreIncome, composite_hk: [otherComprehensiveIncomeItems], composite_us: [otherComprehensiveIncomeItems], id: other_compre_income_net, kind: disclosed, section: is_net, statement: is, unit_kind: money}
   - {id: parent_oci, cn: 归属于母公司所有者的其他综合收益, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: parentOci}
   - {id: minority_oci, cn: 归属于少数股东的其他综合收益, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: minorityOci}
-  - {id: able_oci, cn: '', statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: ableOci, status: pending_identify, note: "其他综合收益分项（able 前缀语义不明）待上游确认；2026-12-02 排除 otherCompreIncome 别名：600519 2025 分叉（4.14M vs −0.07M）且 000001 三年均不等"}
+  - {id: able_oci, cn: '', statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: ableOci, status: pending_identify, note: "其他综合收益分项（able 前缀语义不明）待上游确认；2026-12-02 排除 otherCompreIncome 别名：600519 2025 分叉（4.14M vs −0.07M）且 000001 三年均不等；2026-12-02 年报 PDF 复核：able+unable=parent 恒等式 10/12 成立，600036 2024/2025 差 122M/55M（含少数股东 OCI）——母公司/合计口径跨司不一致，维持 pending"}
   - {id: parent_tci, cn: 归属于母公司所有者的综合收益总额, statement: is, section: is_net, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: parentTci}
   # is 派生行
   - {id: __gm, cn: 毛利率%（派生）, statement: is, section: is_op, kind: derived, unit_kind: percent, caliber: [consolidated], formula: margin(operating_cost, total_revenue) = 1 - a/b, tree_code: GM}
@@ -240,14 +240,14 @@ items:
   - {id: net_cash_operating, cn: 经营活动产生的现金流量净额, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], total: true, composite: netCashFlowfromOperatingActivities, tree_code: NCFO}
   - {id: receive_other_operating, cn: 收到其他与经营活动有关的现金, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: receiveOtherOperating}
   - {id: pay_other_operating, cn: 支付其他与经营活动有关的现金, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: payOtherOperating}
-  - {id: operate_outflow_other, cn: '', statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: operateOutflowOther, status: pending_identify, note: "与 pay_other_operating 语义关系待上游确认；2026-12-02 恒等式不可得：600519 存储为整数亿级（2.5B/−0.4B/−0.9B），totalOperatingOutflow−已知四项残差（2.16B/−4.63B/11.24B）不吻合——已知流出项不全"}
+  - {id: operate_outflow_other, cn: '', statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: operateOutflowOther, status: pending_identify, note: "与 pay_other_operating 语义关系待上游确认；2026-12-02 恒等式不可得：600519 存储为整数亿级（2.5B/−0.4B/−0.9B），totalOperatingOutflow−已知四项残差（2.16B/−4.63B/11.24B）不吻合——已知流出项不全；2026-12-02 年报 PDF 排除「支付其他与经营活动有关的现金」：600030 2025 存储 70.27B vs 年报 95.71B、600519 存储整数亿级占位——非该行"}
   - {id: fairvalue_change_loss, cn: 公允价值变动损失（经营调整项）, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: fairvalueChangeLoss}
   - {id: invest_loss, cn: 投资损失（经营调整项）, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: investLoss}
   - {id: fa_scrap_loss, cn: 固定资产报废损失, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: faScrapLoss}
   - {id: ia_amortize, cn: 无形资产摊销, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: iaAmortize}
   - {id: lpe_amortize, cn: 长期待摊费用摊销, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: lpeAmortize}
   - {id: oilgas_biology_depr, cn: 油气资产折旧、生物资产折旧, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: oilgasBiologyDepr}
-  - {id: fa_ir_depr, cn: '', statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: faIrDepr, status: pending_identify, note: "疑为固定资产折旧、油气资产折耗线；2026-12-02：600519 2024=1.72B 实测有值，无第二源对拍——维持 pending"}
+  - {id: fa_ir_depr, cn: 固定资产折旧、油气资产折耗、生产性生物资产折旧, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: faIrDepr, note: "2026-12-02 年报 PDF 提取源实证升格：现金流量表补充资料「固定资产折旧、油气资产折耗、生产性生物资产折旧」；600519 2024 1,721,165,327.14 / 2025 1,893,338,311.91 逐位（同文档 fairdepr 与 oilgasbiologydepr 同值）——证据 /tmp/wmshare-stmt-c-probe-2026-12-02.json"}
   - {id: deferred_income_tax, cn: 递延所得税资产减少（别名键）, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: deferredIncomeTax, note: 与 dt_asset_reduce 逐位相同（平安银行 -65.07 亿/证券 -10.63 亿互证；国寿仅此键存在）}
   - {id: dt_asset_reduce, cn: 递延所得税资产减少, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: dtAssetReduce}
   - {id: dt_liab_add, cn: 递延所得税负债增加, statement: cf, section: cf_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: dtLiabAdd}
@@ -321,7 +321,7 @@ items:
   - {caliber: [consolidated], cn: 流动比率（流动资产/流动负债·小数）, composite: ld, id: kf_ld, kind: disclosed, note: "2026-12-02 实证：totalCurrentAsset/totalCurrentLiab 逐位（600519 2023-2025 rel≤7e-14）；银行 000001 该列为 null（无流动比率口径）；hk/us 面无 ld 键（流动比率为独立键 currentRatio，见 kf_current_ratio_hk）", section: kf_headline, statement: kf, unit_kind: ratio}
   - {id: kf_xjllb, cn: 现金流动负债比, statement: kf, section: kf_headline, kind: derived, unit_kind: ratio, caliber: [consolidated], composite: xjllb, formula: netCashFlowfromOperatingActivities / totalCurrentLiab, note: 实锚 1.63606248702/1.240105093 双年 9 位逐位互证（茅台）}
   - {id: kf_jyxjlyysr, cn: 经营现金流/营业收入, statement: kf, section: kf_headline, kind: derived, unit_kind: ratio, caliber: [consolidated], composite: jyxjlyysr, formula: netCashFlowfromOperatingActivities / operateIncome, note: 实锚 0.541042/0.364386 双年逐位互证（茅台）}
-  - {id: kf_xsjxlyysr, cn: '', statement: kf, section: kf_headline, kind: disclosed, unit_kind: ratio, caliber: [consolidated], composite: xsjxlyysr, status: pending_identify, note: "疑为销售现金比率（拼音缩写）；2026-12-02 排除：销售商品收现/营业总收入=1.0488、/营业收入=1.0687、经营流入小计/营业总收入=1.1490、经营净现金流/营业总收入=0.5310，均≠存储 1.0054"}
+  - {id: kf_xsjxlyysr, cn: '', statement: kf, section: kf_headline, kind: disclosed, unit_kind: ratio, caliber: [consolidated], composite: xsjxlyysr, status: pending_identify, note: "疑为销售现金比率（拼音缩写）；2026-12-02 排除：销售商品收现/营业总收入=1.0488、/营业收入=1.0687、经营流入小计/营业总收入=1.1490、经营净现金流/营业总收入=0.5310，均≠存储 1.0054；2026-12-02 年报 PDF 复核：600519 销售收现/营业总收入 2024 1.0488、2025 1.0694，仍≠存储 1.0054/1.0219——排除"}
   - {id: kf_xsmll_tb, cn: 销售毛利率同比（原生百分数）, statement: kf, section: kf_headline, kind: derived, unit_kind: percent, caliber: [consolidated], composite: xsmllTb, formula: (grossProfitRatio_t/grossProfitRatio_t-1 - 1)×100, note: 实锚 -0.8176=相对同比%（茅台 2025）}
   - {id: kf_mgjyxjjetz, cn: 每股经营现金流同比（原生百分数）, statement: kf, section: kf_headline, kind: derived, unit_kind: percent, caliber: [consolidated], composite: mgjyxjjetz, note: 实锚 -33.2547=operatingCashFlowPerShare 同比%（茅台 2025）, formula: operatingCashFlowPerShare_t / operatingCashFlowPerShare_(t-1) - 1 ×100}
   - {id: kf_mgzbgjtz, cn: 每股资本公积同比（原生百分数）, statement: kf, section: kf_headline, kind: derived, unit_kind: percent, caliber: [consolidated], composite: mgzbgjtz, note: 实锚 -99.8849=每股资本公积同比%（茅台 2025，资本公积折半事件互证）, formula: 每股资本公积_t / 每股资本公积_(t-1) - 1 ×100}
@@ -338,7 +338,7 @@ items:
   - {caliber: [consolidated], cn: 速动比率, composite: sd, composite_us: [speedRatio], formula: (totalCurrentAsset - inventory) / totalCurrentLiab, id: kf_sd, kind: derived, note: 实锚 3.492522865077/3.851832372105 与树视图 SD 逐位一致, section: kf_headline, statement: kf, unit_kind: multiple}
   - {id: report_year, cn: 报告年（元数据列）, statement: kf, section: kf_headline, kind: meta, unit_kind: text, caliber: [consolidated], composite: reportYear, note: 宽表混入的元数据列（非指标），消费侧应过滤}
 
-  - {id: kf_kfjlrgdhbzc, cn: '', statement: kf, section: kf_headline, kind: disclosed, unit_kind: ratio, caliber: [consolidated], composite: kfjlrgdhbzc, status: pending_identify, note: "扣非归母净利同比增长（拼音缩写），量纲未实测；2026-12-02 排除年度同比基：600519 2024 扣非归母同比 15.37% vs 存储 0.0426（差 3.6 倍）；12 季度面穷举：单季环比 −8.698% 与存储 −8.708% 差 0.01pp、单季同比 −30.8%、累计同比/累计环比/毛利率族/比率族均不匹配——上游口径"}
+  - {id: kf_kfjlrgdhbzc, cn: '', statement: kf, section: kf_headline, kind: disclosed, unit_kind: ratio, caliber: [consolidated], composite: kfjlrgdhbzc, status: pending_identify, note: "扣非归母净利同比增长（拼音缩写），量纲未实测；2026-12-02 排除年度同比基：600519 2024 扣非归母同比 15.37% vs 存储 0.0426（差 3.6 倍）；12 季度面穷举：单季环比 −8.698% 与存储 −8.708% 差 0.01pp、单季同比 −30.8%、累计同比/累计环比/毛利率族/比率族均不匹配——上游口径；2026-12-02 年报 PDF 复核：600519 年度扣非同比 15.37%/−4.58% vs 存储 4.262%/−8.708%——年度基排除，维持季度口径上游"}
   - {id: kf_roictz, cn: ROIC 同比（原生百分数）, statement: kf, section: kf_headline, kind: disclosed, unit_kind: percent, caliber: [consolidated], composite: roictz, note: 实锚 5.29/-10.32 与 roic 35.04→31.42 的变化率 -10.33% 互证（茅台 2024→2025）}
 
 
@@ -526,7 +526,7 @@ items:
   - {caliber: [consolidated], cn: 实际税率（税/税前利润，港）, composite_hk: [taxEbt], formula: incomeTax / profitBeforeTax, id: kf_tax_ebt, kind: derived, note: hk/us 盘点 2026-12-01：00700 逐位（税 47448/税前 277249=0.171139）；hk 命名 taxEbt=税占税前, section: kf_headline, statement: kf, unit_kind: ratio}
   - {caliber: [consolidated], cn: 流动比率（倍数，港美）, composite_hk: [currentRatio], composite_us: [currentRatio], formula: totalCurrentAsset / totalCurrentLiab, id: kf_current_ratio_hk, kind: derived, note: hk/us 盘点 2026-12-01 逐位（00700 三司双年 差<1e-12）；与 CN kf_ld 同域异名, section: kf_headline, statement: kf, unit_kind: multiple}
 
-# ---- 附注科目目录码（NOTE_BY_CODE 52 码，anchors=registry item id，
+# ---- 附注科目目录码（NOTE_BY_CODE 53 码，anchors=registry item id，
 #      join 已由 gen_note_links_xs.py anchor_id 机器验证） ----
 note_codes:
   - {code: IO, cn: 存货, anchors: [inventories]}

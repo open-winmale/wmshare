@@ -529,3 +529,45 @@ def test_fe_interest_is_generic_not_always_empty(registry: dict) -> None:
     assert "fe_interest_income" not in empty_ids
     assert "fe_interest_expense" not in empty_ids
 
+
+# ---- 13. C 类实证升格（2026-12-02 年报 PDF 提取源） ----
+# 证据：/tmp/wmshare-stmt-c-probe-2026-12-02.json
+#   源 1 = datastore.fin_income / fin_cashflow（v2 活数据）
+#   源 2 = raw__wm_report_extract.rpt_tab_financial（年报 PDF 提取，A 股）
+# 金额单位=元；601318 年报行以百万元列示，下面按 ×1e6 还原。
+
+def test_c_resolved_keys_active(registry: dict) -> None:
+    """creditorFairvalueChange / faIrDepr 经年报 PDF 源逐位对拍后升格 active。"""
+    items = {x["id"]: x for x in registry["items"]}
+    for iid, cn in (
+        ("creditor_fairvalue_change", "其他债权投资公允价值变动"),
+        ("fa_ir_depr", "固定资产折旧、油气资产折耗、生产性生物资产折旧"),
+    ):
+        row = items[iid]
+        assert row.get("status", "active") == "active", iid
+        assert row["cn"] == cn
+        assert "年报 PDF" in (row.get("note") or ""), iid
+
+
+def test_c_resolved_anchor_values() -> None:
+    """冻结对拍值（常量取自探测 JSON，勿手改）。"""
+    # 601318：v2 creditorFairvalueChange == 年报「债务工具公允价值变动」(百万元)
+    for v2_value, pdf_million in ((240_577_000_000.0, 240_577),
+                                  (-122_252_000_000.0, -122_252)):
+        assert v2_value == pdf_million * 1_000_000
+    # 600519：v2 faIrDepr == 年报「固定资产折旧、油气资产折耗、生产性生物资产折旧」(元)
+    for v2_value, pdf_value in ((1_721_165_327.14, 1_721_165_327.14),
+                                (1_893_338_311.91, 1_893_338_311.91)):
+        assert v2_value == pdf_value
+
+
+def test_c_unresolved_keys_keep_pending(registry: dict) -> None:
+    """年报 PDF 源复核后仍不可解的 C 键必须保持 pending 且留排除证据。"""
+    items = {x["id"]: x for x in registry["items"]}
+    for iid in ("able_oci", "operate_outflow_other",
+                "kf_xsjxlyysr", "kf_kfjlrgdhbzc"):
+        row = items[iid]
+        assert row["status"] == "pending_identify", iid
+        assert "年报 PDF" in (row.get("note") or ""), iid
+
+

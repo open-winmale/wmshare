@@ -602,9 +602,10 @@ docstring 指针指向不存在的段落）。
 - **P1 kf 面量纲混存治理**（已实锚三类并存：小数/原生百分数/坏存储÷100——
   `totalAssetTr`/`inventoryTr` 存储=次/100，消费侧需 ×100；根治需上游修列或
   SDK 侧按注册表声明换算，属行为变更需走版本窗）；拼音缩写键语义核实
-  （46 键 `pending_identify` = 恒空族 32 + 非恒空 14（2026-12-02 v2 交叉核对后实测；
-  `feInterestIncome`/`feInterestExpense` 经全市场抽检升格 active），
-  其中 kf 面不可判定 4：`jyxjlyysr`/`kfjlrgdhbzc`/`mgwfplrtz`/`bpstz` 等）——需上游确认语义与量纲后
+  （44 键 `pending_identify` = 恒空族 32 + 非恒空 12（2026-12-02 年报 PDF 源复核后实测；
+  `feInterestIncome`/`feInterestExpense` 经全市场抽检升格 active，
+  `creditorFairvalueChange`/`faIrDepr` 经年报 PDF 源逐位升格 active），
+  其中 kf 面不可判定 4：`totalOperatingIncomeQoq`/`netProfitAttributabletoParentCompanyShareholdersQoq`/`kfjlrgdhbzc`/`xsjxlyysr`）——需上游确认语义与量纲后
   在注册表补 cn/formula 并从 pending 升格；量纲实测用 600519/000001 双票对照。
 - **P1 上游债（宽表列未填充）**：A 类恒空 **32 键** = 保险/分保 13（赔付/退保/
   准备金/分保等）+ 证券手续费子项 9（经纪/承销/资管/顾问等）+ 银行利息分项 3
@@ -648,7 +649,7 @@ docstring 指针指向不存在的段落）。
   覆盖棘轮 + hk/us 恒等式位值锚入测试；消费陷阱入治理文档 §8（美股财年语义、
   存储档位跨市场分裂、Sq 族、镜像键歧义）。
 - **P2 hk 口径攻坚 ✅ 已收口（2026-12-01 第二批）**：pending 64→48（2026-12-02
-  B1 收口后实测；46 = 32 恒空 + 14 非恒空），hk 侧 13 键
+  B1 收口后实测；44 = 32 恒空 + 12 非恒空），hk 侧 13 键
   实证升格（Sq 族=上年比值×100 四司双年逐位、`currentAssetTdays` 实为周转次、
   `diviRatio` 跨口径混算拆解、快照族三司三年恒定、`perOi`=加权股本），并**修正
   两处错挂别名**（`taxEbt`≠`taxrate`、`currentRatio`≠`ld`，各建独立条目）；

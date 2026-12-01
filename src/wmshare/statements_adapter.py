@@ -141,7 +141,7 @@ class StatementsAdapter:
                             if a in self._by_id]}
 
     def note_codes(self) -> list[dict[str, Any]]:
-        """附注目录码全集（52 码，与上游 NOTE_BY_CODE 同源）。"""
+        """附注目录码全集（53 码，与上游 NOTE_BY_CODE 同源）。"""
         return [{"code": code, "cn": nc.get("cn", ""), "anchors": list(nc.get("anchors") or [])}
                 for code, nc in sorted(self._note_codes.items())]
 
