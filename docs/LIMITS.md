@@ -89,6 +89,11 @@
 est = cli.cost_estimate("margin.universe", limit=500)
 rows = cli.margin.universe(limit=500, _fields=["security_code", "exchange"])
 
+# 按需取数：默认 n=120 够绝大多数分析；成本随根数线性放大（冷读 46~75 EC/根）
+df = cli.kline.bars("600519", n=60)      # 近 60 根，而不是长区间/全历史
+est = cli.cost_estimate("kline.query_at_anchor", sym="600519", limit=1000)
+# ↑ 长区间/全史属高成本进阶：一只票全史数十万 EC、全市场全史属亿级——先估再取
+
 # 全市场快照：一次请求，缺标的显式判断
 res = cli.batch_all("kline.snapshot", codes)
 missing = [c for c in codes if c not in res.results] if res.truncated else []
