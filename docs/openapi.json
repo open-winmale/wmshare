@@ -2323,6 +2323,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "转债面板行",
                   "type": "array",
                   "items": {
                     "type": "object",
@@ -2345,23 +2346,31 @@
                       },
                       "convertPrice": {
                         "type": "number",
-                        "description": "当期转股价"
+                        "description": "当期转股价（元）"
                       },
                       "convertPriceInitial": {
                         "type": "number",
-                        "description": "初始转股价"
+                        "description": "初始转股价（元）"
                       },
                       "bondPrice": {
                         "type": "number",
                         "description": "转债价（元，面值 100）"
                       },
+                      "bondAmount": {
+                        "type": "number",
+                        "description": "成交额（元）"
+                      },
                       "stockPrice": {
                         "type": "number",
-                        "description": "正股现价"
+                        "description": "正股现价（元）"
+                      },
+                      "stockRoe": {
+                        "type": "number",
+                        "description": "正股 ROE"
                       },
                       "transferValue": {
                         "type": "number",
-                        "description": "转股价值"
+                        "description": "转股价值（元）"
                       },
                       "premiumRatio": {
                         "type": "number",
@@ -2415,9 +2424,196 @@
                         "type": "string",
                         "description": "上市日"
                       },
+                      "ceaseDate": {
+                        "type": "string",
+                        "description": "最后交易日（源 cease_date）"
+                      },
+                      "transferEnd": {
+                        "type": "string",
+                        "description": "转股截止日"
+                      },
+                      "putStartDate": {
+                        "type": "string",
+                        "description": "回售起始日"
+                      },
+                      "remainingInterest": {
+                        "type": "number",
+                        "description": "剩余利息（元）"
+                      },
+                      "resetTrigPrice": {
+                        "type": "number",
+                        "description": "下修触发价（元）"
+                      },
+                      "resetRatio": {
+                        "type": "number",
+                        "description": "下修比例"
+                      },
+                      "convertedRatio": {
+                        "type": "number",
+                        "description": "累计已转股比例（小数）"
+                      },
+                      "convCode": {
+                        "type": "string",
+                        "description": "转股代码"
+                      },
+                      "applyCode": {
+                        "type": "string",
+                        "description": "申购代码"
+                      },
+                      "allotCode": {
+                        "type": "string",
+                        "description": "配售代码"
+                      },
+                      "perShareAllot": {
+                        "type": "number",
+                        "description": "每股配售金额（元）"
+                      },
+                      "onlineWinRate": {
+                        "type": "number",
+                        "description": "网上中签率（小数）"
+                      },
+                      "shdRationRatio": {
+                        "type": "number",
+                        "description": "股东配售比例（小数）"
+                      },
+                      "bondRating": {
+                        "type": "string",
+                        "description": "债项评级"
+                      },
+                      "issueRating": {
+                        "type": "string",
+                        "description": "发行时评级"
+                      },
+                      "newestRating": {
+                        "type": "string",
+                        "description": "最新评级"
+                      },
+                      "ratingComp": {
+                        "type": "string",
+                        "description": "评级信息（源 rating_comp 透传）"
+                      },
+                      "guarantor": {
+                        "type": "string",
+                        "description": "担保人"
+                      },
+                      "guaranteeType": {
+                        "type": "string",
+                        "description": "担保方式"
+                      },
+                      "suitability": {
+                        "type": "string",
+                        "description": "适当性要求"
+                      },
+                      "maturityCallPrice": {
+                        "type": "number",
+                        "description": "到期赎回价（元）"
+                      },
+                      "payPerYear": {
+                        "type": "number",
+                        "description": "每年付息次数"
+                      },
+                      "addRate": {
+                        "type": "number",
+                        "description": "附加/补偿利率（源 add_rate）"
+                      },
                       "asOf": {
                         "type": "string",
                         "description": "快照日 YYYY-MM-DD"
+                      },
+                      "chg20d": {
+                        "type": "number",
+                        "description": "转债 20 日涨跌幅（小数）"
+                      },
+                      "bias20": {
+                        "type": "number",
+                        "description": "转债 20 日乖离率"
+                      },
+                      "vol20": {
+                        "type": "number",
+                        "description": "转债 20 日波动率"
+                      },
+                      "stockChg20d": {
+                        "type": "number",
+                        "description": "正股 20 日涨跌幅（小数）"
+                      },
+                      "stockBias20": {
+                        "type": "number",
+                        "description": "正股 20 日乖离率"
+                      },
+                      "stockVol20": {
+                        "type": "number",
+                        "description": "正股 20 日波动率"
+                      },
+                      "redeemCount": {
+                        "type": "integer",
+                        "description": "近窗口正股收盘≥强赎触发价天数"
+                      },
+                      "redeemNeed": {
+                        "type": "integer",
+                        "description": "强赎触发需天数（15）"
+                      },
+                      "resetCount": {
+                        "type": "integer",
+                        "description": "近窗口正股收盘≤下修触发价天数"
+                      },
+                      "resetNeed": {
+                        "type": "integer",
+                        "description": "下修触发需天数（15）"
+                      },
+                      "putCount": {
+                        "type": "integer",
+                        "description": "近窗口正股收盘≤回售触发价天数"
+                      },
+                      "putNeed": {
+                        "type": "integer",
+                        "description": "回售触发需天数（30）"
+                      },
+                      "countWindow": {
+                        "type": "integer",
+                        "description": "计数窗口（30 交易日）"
+                      },
+                      "ytmPreTax": {
+                        "type": "number",
+                        "description": "税前到期收益率（小数）"
+                      },
+                      "ytmAfterTax": {
+                        "type": "number",
+                        "description": "税后到期收益率（小数）"
+                      },
+                      "modifiedDuration": {
+                        "type": "number",
+                        "description": "修正久期"
+                      },
+                      "couponRates": {
+                        "description": "分年票息表"
+                      },
+                      "bondFloor": {
+                        "type": "number",
+                        "description": "纯债价值（元）"
+                      },
+                      "optionValueModel": {
+                        "type": "number",
+                        "description": "期权价值（BSM，元）"
+                      },
+                      "theoreticalValue": {
+                        "type": "number",
+                        "description": "理论价值（元）"
+                      },
+                      "theoreticalDeviation": {
+                        "type": "number",
+                        "description": "理论价值偏离度"
+                      },
+                      "metricsAsOf": {
+                        "type": "string",
+                        "description": "滚动指标基准日"
+                      },
+                      "listed": {
+                        "type": "boolean",
+                        "description": "是否已上市"
+                      },
+                      "canConvert": {
+                        "type": "boolean",
+                        "description": "是否已进入转股期"
                       },
                       "quoteUrl": {
                         "type": "string",
@@ -2427,15 +2623,9 @@
                         "type": "string",
                         "description": "详情页链接"
                       },
-                      "event": {
-                        "description": "最新一条条款事件（不分类型，可能是与下修无关的回售/转股结果）"
-                      },
-                      "resetEvent": {
-                        "description": "尚未被实施下修/不修正关掉的提议事件"
-                      },
                       "outstanding": {
                         "type": "boolean",
-                        "description": "在市（remainSize>0 且未到期）"
+                        "description": "在市（未转股余额>0 且未到期）"
                       },
                       "bondPercent": {
                         "type": "number",
@@ -2443,27 +2633,33 @@
                       },
                       "callHits": {
                         "type": "integer",
-                        "description": "近 30 个交易日正股收盘 ≥ 触发价天数（仅股价已跨线时返回；优先快照 DAG 计数）"
+                        "description": "近 30 个交易日正股收盘 ≥ 强赎触发价天数"
                       },
                       "callWindow": {
                         "type": "integer",
-                        "description": "计数窗口长度（30）"
+                        "description": "强赎计数窗口（30 交易日）"
+                      },
+                      "event": {
+                        "description": "最新一条条款事件（不分类型）"
+                      },
+                      "resetEvent": {
+                        "description": "尚未被实施下修/不修正关掉的提议事件"
                       },
                       "resetFloor": {
                         "type": "number",
-                        "description": "下修地板价"
+                        "description": "下修地板价（元）"
                       },
                       "resetP1": {
                         "type": "number",
-                        "description": "前 1 日均价"
+                        "description": "前 1 日均价（元）"
                       },
                       "resetP20": {
                         "type": "number",
-                        "description": "前 20 日均价"
+                        "description": "前 20 日均价（元）"
                       },
                       "resetBps": {
                         "type": "number",
-                        "description": "最近一期审计每股净资产"
+                        "description": "最近一期审计每股净资产（元）"
                       },
                       "resetBpsYear": {
                         "type": "string",
@@ -2481,6 +2677,18 @@
                         "type": "string",
                         "description": "股东会日期"
                       },
+                      "resetMeetingFrom": {
+                        "type": "string",
+                        "description": "股东会来源"
+                      },
+                      "resetMeetingTitle": {
+                        "type": "string",
+                        "description": "股东会会议标题"
+                      },
+                      "resetMeetingUrl": {
+                        "type": "string",
+                        "description": "股东会公告链接"
+                      },
                       "resetFamily": {
                         "type": "string",
                         "description": "地板口径族 a/b"
@@ -2491,7 +2699,7 @@
                       },
                       "resetBase": {
                         "type": "number",
-                        "description": "条款基准价"
+                        "description": "条款基准价（元）"
                       },
                       "resetBaseFrom": {
                         "type": "string",
@@ -2568,6 +2776,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "转债快照行",
                   "type": "array",
                   "items": {
                     "type": "object",
@@ -2590,23 +2799,31 @@
                       },
                       "convertPrice": {
                         "type": "number",
-                        "description": "当期转股价"
+                        "description": "当期转股价（元）"
                       },
                       "convertPriceInitial": {
                         "type": "number",
-                        "description": "初始转股价"
+                        "description": "初始转股价（元）"
                       },
                       "bondPrice": {
                         "type": "number",
                         "description": "转债价（元，面值 100）"
                       },
+                      "bondAmount": {
+                        "type": "number",
+                        "description": "成交额（元）"
+                      },
                       "stockPrice": {
                         "type": "number",
-                        "description": "正股现价"
+                        "description": "正股现价（元）"
+                      },
+                      "stockRoe": {
+                        "type": "number",
+                        "description": "正股 ROE"
                       },
                       "transferValue": {
                         "type": "number",
-                        "description": "转股价值"
+                        "description": "转股价值（元）"
                       },
                       "premiumRatio": {
                         "type": "number",
@@ -2660,9 +2877,196 @@
                         "type": "string",
                         "description": "上市日"
                       },
+                      "ceaseDate": {
+                        "type": "string",
+                        "description": "最后交易日（源 cease_date）"
+                      },
+                      "transferEnd": {
+                        "type": "string",
+                        "description": "转股截止日"
+                      },
+                      "putStartDate": {
+                        "type": "string",
+                        "description": "回售起始日"
+                      },
+                      "remainingInterest": {
+                        "type": "number",
+                        "description": "剩余利息（元）"
+                      },
+                      "resetTrigPrice": {
+                        "type": "number",
+                        "description": "下修触发价（元）"
+                      },
+                      "resetRatio": {
+                        "type": "number",
+                        "description": "下修比例"
+                      },
+                      "convertedRatio": {
+                        "type": "number",
+                        "description": "累计已转股比例（小数）"
+                      },
+                      "convCode": {
+                        "type": "string",
+                        "description": "转股代码"
+                      },
+                      "applyCode": {
+                        "type": "string",
+                        "description": "申购代码"
+                      },
+                      "allotCode": {
+                        "type": "string",
+                        "description": "配售代码"
+                      },
+                      "perShareAllot": {
+                        "type": "number",
+                        "description": "每股配售金额（元）"
+                      },
+                      "onlineWinRate": {
+                        "type": "number",
+                        "description": "网上中签率（小数）"
+                      },
+                      "shdRationRatio": {
+                        "type": "number",
+                        "description": "股东配售比例（小数）"
+                      },
+                      "bondRating": {
+                        "type": "string",
+                        "description": "债项评级"
+                      },
+                      "issueRating": {
+                        "type": "string",
+                        "description": "发行时评级"
+                      },
+                      "newestRating": {
+                        "type": "string",
+                        "description": "最新评级"
+                      },
+                      "ratingComp": {
+                        "type": "string",
+                        "description": "评级信息（源 rating_comp 透传）"
+                      },
+                      "guarantor": {
+                        "type": "string",
+                        "description": "担保人"
+                      },
+                      "guaranteeType": {
+                        "type": "string",
+                        "description": "担保方式"
+                      },
+                      "suitability": {
+                        "type": "string",
+                        "description": "适当性要求"
+                      },
+                      "maturityCallPrice": {
+                        "type": "number",
+                        "description": "到期赎回价（元）"
+                      },
+                      "payPerYear": {
+                        "type": "number",
+                        "description": "每年付息次数"
+                      },
+                      "addRate": {
+                        "type": "number",
+                        "description": "附加/补偿利率（源 add_rate）"
+                      },
                       "asOf": {
                         "type": "string",
                         "description": "快照日 YYYY-MM-DD"
+                      },
+                      "chg20d": {
+                        "type": "number",
+                        "description": "转债 20 日涨跌幅（小数）"
+                      },
+                      "bias20": {
+                        "type": "number",
+                        "description": "转债 20 日乖离率"
+                      },
+                      "vol20": {
+                        "type": "number",
+                        "description": "转债 20 日波动率"
+                      },
+                      "stockChg20d": {
+                        "type": "number",
+                        "description": "正股 20 日涨跌幅（小数）"
+                      },
+                      "stockBias20": {
+                        "type": "number",
+                        "description": "正股 20 日乖离率"
+                      },
+                      "stockVol20": {
+                        "type": "number",
+                        "description": "正股 20 日波动率"
+                      },
+                      "redeemCount": {
+                        "type": "integer",
+                        "description": "近窗口正股收盘≥强赎触发价天数"
+                      },
+                      "redeemNeed": {
+                        "type": "integer",
+                        "description": "强赎触发需天数（15）"
+                      },
+                      "resetCount": {
+                        "type": "integer",
+                        "description": "近窗口正股收盘≤下修触发价天数"
+                      },
+                      "resetNeed": {
+                        "type": "integer",
+                        "description": "下修触发需天数（15）"
+                      },
+                      "putCount": {
+                        "type": "integer",
+                        "description": "近窗口正股收盘≤回售触发价天数"
+                      },
+                      "putNeed": {
+                        "type": "integer",
+                        "description": "回售触发需天数（30）"
+                      },
+                      "countWindow": {
+                        "type": "integer",
+                        "description": "计数窗口（30 交易日）"
+                      },
+                      "ytmPreTax": {
+                        "type": "number",
+                        "description": "税前到期收益率（小数）"
+                      },
+                      "ytmAfterTax": {
+                        "type": "number",
+                        "description": "税后到期收益率（小数）"
+                      },
+                      "modifiedDuration": {
+                        "type": "number",
+                        "description": "修正久期"
+                      },
+                      "couponRates": {
+                        "description": "分年票息表"
+                      },
+                      "bondFloor": {
+                        "type": "number",
+                        "description": "纯债价值（元）"
+                      },
+                      "optionValueModel": {
+                        "type": "number",
+                        "description": "期权价值（BSM，元）"
+                      },
+                      "theoreticalValue": {
+                        "type": "number",
+                        "description": "理论价值（元）"
+                      },
+                      "theoreticalDeviation": {
+                        "type": "number",
+                        "description": "理论价值偏离度"
+                      },
+                      "metricsAsOf": {
+                        "type": "string",
+                        "description": "滚动指标基准日"
+                      },
+                      "listed": {
+                        "type": "boolean",
+                        "description": "是否已上市"
+                      },
+                      "canConvert": {
+                        "type": "boolean",
+                        "description": "是否已进入转股期"
                       },
                       "quoteUrl": {
                         "type": "string",
@@ -2734,6 +3138,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "转债快照行",
                   "type": "array",
                   "items": {
                     "type": "object",
@@ -2756,23 +3161,31 @@
                       },
                       "convertPrice": {
                         "type": "number",
-                        "description": "当期转股价"
+                        "description": "当期转股价（元）"
                       },
                       "convertPriceInitial": {
                         "type": "number",
-                        "description": "初始转股价"
+                        "description": "初始转股价（元）"
                       },
                       "bondPrice": {
                         "type": "number",
                         "description": "转债价（元，面值 100）"
                       },
+                      "bondAmount": {
+                        "type": "number",
+                        "description": "成交额（元）"
+                      },
                       "stockPrice": {
                         "type": "number",
-                        "description": "正股现价"
+                        "description": "正股现价（元）"
+                      },
+                      "stockRoe": {
+                        "type": "number",
+                        "description": "正股 ROE"
                       },
                       "transferValue": {
                         "type": "number",
-                        "description": "转股价值"
+                        "description": "转股价值（元）"
                       },
                       "premiumRatio": {
                         "type": "number",
@@ -2826,9 +3239,196 @@
                         "type": "string",
                         "description": "上市日"
                       },
+                      "ceaseDate": {
+                        "type": "string",
+                        "description": "最后交易日（源 cease_date）"
+                      },
+                      "transferEnd": {
+                        "type": "string",
+                        "description": "转股截止日"
+                      },
+                      "putStartDate": {
+                        "type": "string",
+                        "description": "回售起始日"
+                      },
+                      "remainingInterest": {
+                        "type": "number",
+                        "description": "剩余利息（元）"
+                      },
+                      "resetTrigPrice": {
+                        "type": "number",
+                        "description": "下修触发价（元）"
+                      },
+                      "resetRatio": {
+                        "type": "number",
+                        "description": "下修比例"
+                      },
+                      "convertedRatio": {
+                        "type": "number",
+                        "description": "累计已转股比例（小数）"
+                      },
+                      "convCode": {
+                        "type": "string",
+                        "description": "转股代码"
+                      },
+                      "applyCode": {
+                        "type": "string",
+                        "description": "申购代码"
+                      },
+                      "allotCode": {
+                        "type": "string",
+                        "description": "配售代码"
+                      },
+                      "perShareAllot": {
+                        "type": "number",
+                        "description": "每股配售金额（元）"
+                      },
+                      "onlineWinRate": {
+                        "type": "number",
+                        "description": "网上中签率（小数）"
+                      },
+                      "shdRationRatio": {
+                        "type": "number",
+                        "description": "股东配售比例（小数）"
+                      },
+                      "bondRating": {
+                        "type": "string",
+                        "description": "债项评级"
+                      },
+                      "issueRating": {
+                        "type": "string",
+                        "description": "发行时评级"
+                      },
+                      "newestRating": {
+                        "type": "string",
+                        "description": "最新评级"
+                      },
+                      "ratingComp": {
+                        "type": "string",
+                        "description": "评级信息（源 rating_comp 透传）"
+                      },
+                      "guarantor": {
+                        "type": "string",
+                        "description": "担保人"
+                      },
+                      "guaranteeType": {
+                        "type": "string",
+                        "description": "担保方式"
+                      },
+                      "suitability": {
+                        "type": "string",
+                        "description": "适当性要求"
+                      },
+                      "maturityCallPrice": {
+                        "type": "number",
+                        "description": "到期赎回价（元）"
+                      },
+                      "payPerYear": {
+                        "type": "number",
+                        "description": "每年付息次数"
+                      },
+                      "addRate": {
+                        "type": "number",
+                        "description": "附加/补偿利率（源 add_rate）"
+                      },
                       "asOf": {
                         "type": "string",
                         "description": "快照日 YYYY-MM-DD"
+                      },
+                      "chg20d": {
+                        "type": "number",
+                        "description": "转债 20 日涨跌幅（小数）"
+                      },
+                      "bias20": {
+                        "type": "number",
+                        "description": "转债 20 日乖离率"
+                      },
+                      "vol20": {
+                        "type": "number",
+                        "description": "转债 20 日波动率"
+                      },
+                      "stockChg20d": {
+                        "type": "number",
+                        "description": "正股 20 日涨跌幅（小数）"
+                      },
+                      "stockBias20": {
+                        "type": "number",
+                        "description": "正股 20 日乖离率"
+                      },
+                      "stockVol20": {
+                        "type": "number",
+                        "description": "正股 20 日波动率"
+                      },
+                      "redeemCount": {
+                        "type": "integer",
+                        "description": "近窗口正股收盘≥强赎触发价天数"
+                      },
+                      "redeemNeed": {
+                        "type": "integer",
+                        "description": "强赎触发需天数（15）"
+                      },
+                      "resetCount": {
+                        "type": "integer",
+                        "description": "近窗口正股收盘≤下修触发价天数"
+                      },
+                      "resetNeed": {
+                        "type": "integer",
+                        "description": "下修触发需天数（15）"
+                      },
+                      "putCount": {
+                        "type": "integer",
+                        "description": "近窗口正股收盘≤回售触发价天数"
+                      },
+                      "putNeed": {
+                        "type": "integer",
+                        "description": "回售触发需天数（30）"
+                      },
+                      "countWindow": {
+                        "type": "integer",
+                        "description": "计数窗口（30 交易日）"
+                      },
+                      "ytmPreTax": {
+                        "type": "number",
+                        "description": "税前到期收益率（小数）"
+                      },
+                      "ytmAfterTax": {
+                        "type": "number",
+                        "description": "税后到期收益率（小数）"
+                      },
+                      "modifiedDuration": {
+                        "type": "number",
+                        "description": "修正久期"
+                      },
+                      "couponRates": {
+                        "description": "分年票息表"
+                      },
+                      "bondFloor": {
+                        "type": "number",
+                        "description": "纯债价值（元）"
+                      },
+                      "optionValueModel": {
+                        "type": "number",
+                        "description": "期权价值（BSM，元）"
+                      },
+                      "theoreticalValue": {
+                        "type": "number",
+                        "description": "理论价值（元）"
+                      },
+                      "theoreticalDeviation": {
+                        "type": "number",
+                        "description": "理论价值偏离度"
+                      },
+                      "metricsAsOf": {
+                        "type": "string",
+                        "description": "滚动指标基准日"
+                      },
+                      "listed": {
+                        "type": "boolean",
+                        "description": "是否已上市"
+                      },
+                      "canConvert": {
+                        "type": "boolean",
+                        "description": "是否已进入转股期"
                       },
                       "quoteUrl": {
                         "type": "string",

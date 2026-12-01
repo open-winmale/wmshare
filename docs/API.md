@@ -1604,11 +1604,13 @@ cli.holdertrade.by_symbol("600519", limit=10)
 | `bondName` | string | — | — | 转债简称 |
 | `stockCode` | string | — | — | 正股代码 |
 | `stockName` | string | — | — | 正股简称 |
-| `convertPrice` | float? | — | — | 当期转股价 |
-| `convertPriceInitial` | float? | — | — | 初始转股价 |
+| `convertPrice` | float? | — | — | 当期转股价（元） |
+| `convertPriceInitial` | float? | — | — | 初始转股价（元） |
 | `bondPrice` | float? | — | — | 转债价（元，面值 100） |
-| `stockPrice` | float? | — | — | 正股现价 |
-| `transferValue` | float? | — | — | 转股价值 |
+| `bondAmount` | float? | — | — | 成交额（元） |
+| `stockPrice` | float? | — | — | 正股现价（元） |
+| `stockRoe` | float? | — | — | 正股 ROE |
+| `transferValue` | float? | — | — | 转股价值（元） |
 | `premiumRatio` | float? | 百分数→小数 | [-100, 1000] | 转股溢价率（百分比数值 4.87 = +4.87%，可为负） |
 | `remainSize` | float? | — | — | 未转股余额（元） |
 | `issueScale` | float? | — | — | 发行规模（元） |
@@ -1622,26 +1624,76 @@ cli.holdertrade.by_symbol("600519", limit=10)
 | `transferStart` | string? | — | — | 转股起始日 |
 | `expireDate` | string? | — | — | 到期日 YYYY-MM-DD |
 | `listDate` | string? | — | — | 上市日 |
+| `ceaseDate` | string? | — | — | 最后交易日（源 cease_date） |
+| `transferEnd` | string? | — | — | 转股截止日 |
+| `putStartDate` | string? | — | — | 回售起始日 |
+| `remainingInterest` | float? | — | — | 剩余利息（元） |
+| `resetTrigPrice` | float? | — | — | 下修触发价（元） |
+| `resetRatio` | float? | — | — | 下修比例 |
+| `convertedRatio` | float? | — | — | 累计已转股比例（小数） |
+| `convCode` | string | — | — | 转股代码 |
+| `applyCode` | string | — | — | 申购代码 |
+| `allotCode` | string | — | — | 配售代码 |
+| `perShareAllot` | float? | — | — | 每股配售金额（元） |
+| `onlineWinRate` | float? | — | — | 网上中签率（小数） |
+| `shdRationRatio` | float? | — | — | 股东配售比例（小数） |
+| `bondRating` | string | — | — | 债项评级 |
+| `issueRating` | string | — | — | 发行时评级 |
+| `newestRating` | string | — | — | 最新评级 |
+| `ratingComp` | string | — | — | 评级信息（源 rating_comp 透传） |
+| `guarantor` | string | — | — | 担保人 |
+| `guaranteeType` | string | — | — | 担保方式 |
+| `suitability` | string | — | — | 适当性要求 |
+| `maturityCallPrice` | float? | — | — | 到期赎回价（元） |
+| `payPerYear` | float? | — | — | 每年付息次数 |
+| `addRate` | float? | — | — | 附加/补偿利率（源 add_rate） |
 | `asOf` | string? | — | — | 快照日 YYYY-MM-DD |
+| `chg20d` | float? | — | — | 转债 20 日涨跌幅（小数） |
+| `bias20` | float? | — | — | 转债 20 日乖离率 |
+| `vol20` | float? | — | — | 转债 20 日波动率 |
+| `stockChg20d` | float? | — | — | 正股 20 日涨跌幅（小数） |
+| `stockBias20` | float? | — | — | 正股 20 日乖离率 |
+| `stockVol20` | float? | — | — | 正股 20 日波动率 |
+| `redeemCount` | int? | — | — | 近窗口正股收盘≥强赎触发价天数 |
+| `redeemNeed` | int? | — | — | 强赎触发需天数（15） |
+| `resetCount` | int? | — | — | 近窗口正股收盘≤下修触发价天数 |
+| `resetNeed` | int? | — | — | 下修触发需天数（15） |
+| `putCount` | int? | — | — | 近窗口正股收盘≤回售触发价天数 |
+| `putNeed` | int? | — | — | 回售触发需天数（30） |
+| `countWindow` | int? | — | — | 计数窗口（30 交易日） |
+| `ytmPreTax` | float? | — | — | 税前到期收益率（小数） |
+| `ytmAfterTax` | float? | — | — | 税后到期收益率（小数） |
+| `modifiedDuration` | float? | — | — | 修正久期 |
+| `couponRates` | array? | — | — | 分年票息表 |
+| `bondFloor` | float? | — | — | 纯债价值（元） |
+| `optionValueModel` | float? | — | — | 期权价值（BSM，元） |
+| `theoreticalValue` | float? | — | — | 理论价值（元） |
+| `theoreticalDeviation` | float? | — | — | 理论价值偏离度 |
+| `metricsAsOf` | string? | — | — | 滚动指标基准日 |
+| `listed` | bool | — | — | 是否已上市 |
+| `canConvert` | bool | — | — | 是否已进入转股期 |
 | `quoteUrl` | string? | — | — | 行情页链接 |
 | `detailUrl` | string? | — | — | 详情页链接 |
-| `event` | object? | — | — | 最新一条条款事件（不分类型，可能是与下修无关的回售/转股结果） |
-| `resetEvent` | object? | — | — | 尚未被实施下修/不修正关掉的提议事件 |
-| `outstanding` | bool? | — | — | 在市（remainSize>0 且未到期） |
+| `outstanding` | bool | — | — | 在市（未转股余额>0 且未到期） |
 | `bondPercent` | float? | — | — | 转债当日涨跌幅（仅盘中 live 命中时返回） |
-| `callHits` | int? | — | — | 近 30 个交易日正股收盘 ≥ 触发价天数（仅股价已跨线时返回；优先快照 DAG 计数） |
-| `callWindow` | int? | — | — | 计数窗口长度（30） |
-| `resetFloor` | float? | — | — | 下修地板价 |
-| `resetP1` | float? | — | — | 前 1 日均价 |
-| `resetP20` | float? | — | — | 前 20 日均价 |
-| `resetBps` | float? | — | — | 最近一期审计每股净资产 |
+| `callHits` | int? | — | — | 近 30 个交易日正股收盘 ≥ 强赎触发价天数 |
+| `callWindow` | int? | — | — | 强赎计数窗口（30 交易日） |
+| `event` | object? | — | — | 最新一条条款事件（不分类型） |
+| `resetEvent` | object? | — | — | 尚未被实施下修/不修正关掉的提议事件 |
+| `resetFloor` | float? | — | — | 下修地板价（元） |
+| `resetP1` | float? | — | — | 前 1 日均价（元） |
+| `resetP20` | float? | — | — | 前 20 日均价（元） |
+| `resetBps` | float? | — | — | 最近一期审计每股净资产（元） |
 | `resetBpsYear` | string? | — | — | 净资产所属报告期 |
 | `resetEstimate` | bool? | — | — | 地板价为估算值 |
 | `resetWaive` | bool? | — | — | 按条款可豁免 |
 | `resetMeeting` | string? | — | — | 股东会日期 |
+| `resetMeetingFrom` | string? | — | — | 股东会来源 |
+| `resetMeetingTitle` | string? | — | — | 股东会会议标题 |
+| `resetMeetingUrl` | string? | — | — | 股东会公告链接 |
 | `resetFamily` | string? | — | — | 地板口径族 a/b |
 | `resetHasPar` | bool? | — | — | 条款含面值下限 |
-| `resetBase` | float? | — | — | 条款基准价 |
+| `resetBase` | float? | — | — | 条款基准价（元） |
 | `resetBaseFrom` | string? | — | — | 基准价来源 |
 | `resetClause` | string? | — | — | 下修条款原文 |
 | `stockMv` | float? | — | — | 正股市值 |
@@ -1669,11 +1721,13 @@ cli.cbond.board()
 | `bondName` | string | — | — | 转债简称 |
 | `stockCode` | string | — | — | 正股代码 |
 | `stockName` | string | — | — | 正股简称 |
-| `convertPrice` | float? | — | — | 当期转股价 |
-| `convertPriceInitial` | float? | — | — | 初始转股价 |
+| `convertPrice` | float? | — | — | 当期转股价（元） |
+| `convertPriceInitial` | float? | — | — | 初始转股价（元） |
 | `bondPrice` | float? | — | — | 转债价（元，面值 100） |
-| `stockPrice` | float? | — | — | 正股现价 |
-| `transferValue` | float? | — | — | 转股价值 |
+| `bondAmount` | float? | — | — | 成交额（元） |
+| `stockPrice` | float? | — | — | 正股现价（元） |
+| `stockRoe` | float? | — | — | 正股 ROE |
+| `transferValue` | float? | — | — | 转股价值（元） |
 | `premiumRatio` | float? | 百分数→小数 | [-100, 1000] | 转股溢价率（百分比数值 4.87 = +4.87%，可为负） |
 | `remainSize` | float? | — | — | 未转股余额（元） |
 | `issueScale` | float? | — | — | 发行规模（元） |
@@ -1687,7 +1741,54 @@ cli.cbond.board()
 | `transferStart` | string? | — | — | 转股起始日 |
 | `expireDate` | string? | — | — | 到期日 YYYY-MM-DD |
 | `listDate` | string? | — | — | 上市日 |
+| `ceaseDate` | string? | — | — | 最后交易日（源 cease_date） |
+| `transferEnd` | string? | — | — | 转股截止日 |
+| `putStartDate` | string? | — | — | 回售起始日 |
+| `remainingInterest` | float? | — | — | 剩余利息（元） |
+| `resetTrigPrice` | float? | — | — | 下修触发价（元） |
+| `resetRatio` | float? | — | — | 下修比例 |
+| `convertedRatio` | float? | — | — | 累计已转股比例（小数） |
+| `convCode` | string | — | — | 转股代码 |
+| `applyCode` | string | — | — | 申购代码 |
+| `allotCode` | string | — | — | 配售代码 |
+| `perShareAllot` | float? | — | — | 每股配售金额（元） |
+| `onlineWinRate` | float? | — | — | 网上中签率（小数） |
+| `shdRationRatio` | float? | — | — | 股东配售比例（小数） |
+| `bondRating` | string | — | — | 债项评级 |
+| `issueRating` | string | — | — | 发行时评级 |
+| `newestRating` | string | — | — | 最新评级 |
+| `ratingComp` | string | — | — | 评级信息（源 rating_comp 透传） |
+| `guarantor` | string | — | — | 担保人 |
+| `guaranteeType` | string | — | — | 担保方式 |
+| `suitability` | string | — | — | 适当性要求 |
+| `maturityCallPrice` | float? | — | — | 到期赎回价（元） |
+| `payPerYear` | float? | — | — | 每年付息次数 |
+| `addRate` | float? | — | — | 附加/补偿利率（源 add_rate） |
 | `asOf` | string? | — | — | 快照日 YYYY-MM-DD |
+| `chg20d` | float? | — | — | 转债 20 日涨跌幅（小数） |
+| `bias20` | float? | — | — | 转债 20 日乖离率 |
+| `vol20` | float? | — | — | 转债 20 日波动率 |
+| `stockChg20d` | float? | — | — | 正股 20 日涨跌幅（小数） |
+| `stockBias20` | float? | — | — | 正股 20 日乖离率 |
+| `stockVol20` | float? | — | — | 正股 20 日波动率 |
+| `redeemCount` | int? | — | — | 近窗口正股收盘≥强赎触发价天数 |
+| `redeemNeed` | int? | — | — | 强赎触发需天数（15） |
+| `resetCount` | int? | — | — | 近窗口正股收盘≤下修触发价天数 |
+| `resetNeed` | int? | — | — | 下修触发需天数（15） |
+| `putCount` | int? | — | — | 近窗口正股收盘≤回售触发价天数 |
+| `putNeed` | int? | — | — | 回售触发需天数（30） |
+| `countWindow` | int? | — | — | 计数窗口（30 交易日） |
+| `ytmPreTax` | float? | — | — | 税前到期收益率（小数） |
+| `ytmAfterTax` | float? | — | — | 税后到期收益率（小数） |
+| `modifiedDuration` | float? | — | — | 修正久期 |
+| `couponRates` | array? | — | — | 分年票息表 |
+| `bondFloor` | float? | — | — | 纯债价值（元） |
+| `optionValueModel` | float? | — | — | 期权价值（BSM，元） |
+| `theoreticalValue` | float? | — | — | 理论价值（元） |
+| `theoreticalDeviation` | float? | — | — | 理论价值偏离度 |
+| `metricsAsOf` | string? | — | — | 滚动指标基准日 |
+| `listed` | bool | — | — | 是否已上市 |
+| `canConvert` | bool | — | — | 是否已进入转股期 |
 | `quoteUrl` | string? | — | — | 行情页链接 |
 | `detailUrl` | string? | — | — | 详情页链接 |
 | `outstanding` | bool | — | — | 在市（未转股余额>0 且未到期） |
@@ -1716,11 +1817,13 @@ cli.cbond.latest_quotes()
 | `bondName` | string | — | — | 转债简称 |
 | `stockCode` | string | — | — | 正股代码 |
 | `stockName` | string | — | — | 正股简称 |
-| `convertPrice` | float? | — | — | 当期转股价 |
-| `convertPriceInitial` | float? | — | — | 初始转股价 |
+| `convertPrice` | float? | — | — | 当期转股价（元） |
+| `convertPriceInitial` | float? | — | — | 初始转股价（元） |
 | `bondPrice` | float? | — | — | 转债价（元，面值 100） |
-| `stockPrice` | float? | — | — | 正股现价 |
-| `transferValue` | float? | — | — | 转股价值 |
+| `bondAmount` | float? | — | — | 成交额（元） |
+| `stockPrice` | float? | — | — | 正股现价（元） |
+| `stockRoe` | float? | — | — | 正股 ROE |
+| `transferValue` | float? | — | — | 转股价值（元） |
 | `premiumRatio` | float? | 百分数→小数 | [-100, 1000] | 转股溢价率（百分比数值 4.87 = +4.87%，可为负） |
 | `remainSize` | float? | — | — | 未转股余额（元） |
 | `issueScale` | float? | — | — | 发行规模（元） |
@@ -1734,7 +1837,54 @@ cli.cbond.latest_quotes()
 | `transferStart` | string? | — | — | 转股起始日 |
 | `expireDate` | string? | — | — | 到期日 YYYY-MM-DD |
 | `listDate` | string? | — | — | 上市日 |
+| `ceaseDate` | string? | — | — | 最后交易日（源 cease_date） |
+| `transferEnd` | string? | — | — | 转股截止日 |
+| `putStartDate` | string? | — | — | 回售起始日 |
+| `remainingInterest` | float? | — | — | 剩余利息（元） |
+| `resetTrigPrice` | float? | — | — | 下修触发价（元） |
+| `resetRatio` | float? | — | — | 下修比例 |
+| `convertedRatio` | float? | — | — | 累计已转股比例（小数） |
+| `convCode` | string | — | — | 转股代码 |
+| `applyCode` | string | — | — | 申购代码 |
+| `allotCode` | string | — | — | 配售代码 |
+| `perShareAllot` | float? | — | — | 每股配售金额（元） |
+| `onlineWinRate` | float? | — | — | 网上中签率（小数） |
+| `shdRationRatio` | float? | — | — | 股东配售比例（小数） |
+| `bondRating` | string | — | — | 债项评级 |
+| `issueRating` | string | — | — | 发行时评级 |
+| `newestRating` | string | — | — | 最新评级 |
+| `ratingComp` | string | — | — | 评级信息（源 rating_comp 透传） |
+| `guarantor` | string | — | — | 担保人 |
+| `guaranteeType` | string | — | — | 担保方式 |
+| `suitability` | string | — | — | 适当性要求 |
+| `maturityCallPrice` | float? | — | — | 到期赎回价（元） |
+| `payPerYear` | float? | — | — | 每年付息次数 |
+| `addRate` | float? | — | — | 附加/补偿利率（源 add_rate） |
 | `asOf` | string? | — | — | 快照日 YYYY-MM-DD |
+| `chg20d` | float? | — | — | 转债 20 日涨跌幅（小数） |
+| `bias20` | float? | — | — | 转债 20 日乖离率 |
+| `vol20` | float? | — | — | 转债 20 日波动率 |
+| `stockChg20d` | float? | — | — | 正股 20 日涨跌幅（小数） |
+| `stockBias20` | float? | — | — | 正股 20 日乖离率 |
+| `stockVol20` | float? | — | — | 正股 20 日波动率 |
+| `redeemCount` | int? | — | — | 近窗口正股收盘≥强赎触发价天数 |
+| `redeemNeed` | int? | — | — | 强赎触发需天数（15） |
+| `resetCount` | int? | — | — | 近窗口正股收盘≤下修触发价天数 |
+| `resetNeed` | int? | — | — | 下修触发需天数（15） |
+| `putCount` | int? | — | — | 近窗口正股收盘≤回售触发价天数 |
+| `putNeed` | int? | — | — | 回售触发需天数（30） |
+| `countWindow` | int? | — | — | 计数窗口（30 交易日） |
+| `ytmPreTax` | float? | — | — | 税前到期收益率（小数） |
+| `ytmAfterTax` | float? | — | — | 税后到期收益率（小数） |
+| `modifiedDuration` | float? | — | — | 修正久期 |
+| `couponRates` | array? | — | — | 分年票息表 |
+| `bondFloor` | float? | — | — | 纯债价值（元） |
+| `optionValueModel` | float? | — | — | 期权价值（BSM，元） |
+| `theoreticalValue` | float? | — | — | 理论价值（元） |
+| `theoreticalDeviation` | float? | — | — | 理论价值偏离度 |
+| `metricsAsOf` | string? | — | — | 滚动指标基准日 |
+| `listed` | bool | — | — | 是否已上市 |
+| `canConvert` | bool | — | — | 是否已进入转股期 |
 | `quoteUrl` | string? | — | — | 行情页链接 |
 | `detailUrl` | string? | — | — | 详情页链接 |
 | `outstanding` | bool | — | — | 在市（未转股余额>0 且未到期） |
@@ -6355,7 +6505,7 @@ A 股交易日历——区间交易日、是否开市、之后 N 个交易日。
 
 #### 可转债（`market.cbond`）
 
-**性质**：原始数据 · **版本**：1.6.0  
+**性质**：原始数据 · **版本**：1.7.0  
 可转债合约快照、条款事件（下修/回售/赎回等）、正股关联、强赎触发计数、 独立日 K 与盘中 1 分钟。日 K 无复权（转债无除权口径）。
 数据来源：发行条款披露、平台数据服务。
 单位口径：price=元（转债价/转股价，面值 100 口径）；ratio=小数（SDK 基础单位；上游 percent 已按 percent 声明换算）。
@@ -6374,10 +6524,10 @@ A 股交易日历——区间交易日、是否开市、之后 N 个交易日。
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `cbond.board` | 转债全市场面板（快照+最新事件+盘中价+callHits+下修地板价） | 原始数据 | L0 | — | ARR · 转债面板行（快照行 + event/resetEvent/outstanding/callHits/resetFloor 等）；字段 bondCode:string（转债代码） / bondName:string（转债简称） / stockCode:string（正股代码） / stockName:string（正股简称） / convertPrice:float?（当期转股价） / convertPriceInitial:float?（初始转股价） / bondPrice:float?（转债价（元，面值 100）） / stockPrice:float?（正股现价） / transferValue:float?（转股价值） / premiumRatio:float?（转股溢价率（百分比数值 4.87 = +4.87%，可为负）） / remainSize:float?（未转股余额（元）） / issueScale:float?（发行规模（元）） / couponExplain:string?（票面利率说明（含分年票息表）） / couponIr:float?（当年票息（百分比数值，随剩余年限变化，非恒定）） / bondExpire:float?（债券年限（年，不是价格）） / redeemValue:float?（到期赎回价（元，面值的百分比数值）） / valueDate:string?（转股价值基准日） / redeemTrig:float?（强赎触发价（正股口径）） / resaleTrig:float?（回售触发价（正股口径）） / transferStart:string?（转股起始日） / expireDate:string?（到期日 YYYY-MM-DD） / listDate:string?（上市日） / asOf:string?（快照日 YYYY-MM-DD） / quoteUrl:string?（行情页链接） / detailUrl:string?（详情页链接） / event:object?（最新一条条款事件（不分类型，可能是与下修无关的回售/转股结果）） / resetEvent:object?（尚未被实施下修/不修正关掉的提议事件） / outstanding:bool?（在市（remainSize>0 且未到期）） / bondPercent:float?（转债当日涨跌幅（仅盘中 live 命中时返回）） / callHits:int?（近 30 个交易日正股收盘 ≥ 触发价天数（仅股价已跨线时返回；优先快照 DAG 计数）） / callWindow:int?（计数窗口长度（30）） / resetFloor:float?（下修地板价） / resetP1:float?（前 1 日均价） / resetP20:float?（前 20 日均价） / resetBps:float?（最近一期审计每股净资产） / resetBpsYear:string?（净资产所属报告期） / resetEstimate:bool?（地板价为估算值） / resetWaive:bool?（按条款可豁免） / resetMeeting:string?（股东会日期） / resetFamily:string?（地板口径族 a/b） / resetHasPar:bool?（条款含面值下限） / resetBase:float?（条款基准价） / resetBaseFrom:string?（基准价来源） / resetClause:string?（下修条款原文） / stockMv:float?（正股市值） / stockPb:float?（正股市净率） / stockPe:float?（正股市盈率） / stockDiv:float?（正股股息率） | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；量级界 `premiumRatio`、`couponIr` | 例：`cli.call("cbond.board")`
+| `cbond.board` | 转债全市场面板（快照+最新事件+盘中价+callHits+下修地板价） | 原始数据 | L0 | — | ARR · 面板行（fmt_quote 快照行 + 最新事件/下修地板/盘中价/计数合并） | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；量级界 `premiumRatio`、`couponIr` | 例：`cli.call("cbond.board")`
 | `cbond.quote_list` | 转债合约快照全表 | 原始数据 | L0 | — | ARR · 原始快照行（snake_case，未规范化） | `premium_ratio`:百分数→小数；`coupon_ir`:百分数→小数；量级界 `premium_ratio`、`coupon_ir` | 例：`cli.call("cbond.quote_list")`
-| `cbond.latest_quotes` | 转债最新快照 | 原始数据 | L0 | — | ARR · 规范化快照行（每债取 asOf 最新一行）；字段 bondCode:string（转债代码） / bondName:string（转债简称） / stockCode:string（正股代码） / stockName:string（正股简称） / convertPrice:float?（当期转股价） / convertPriceInitial:float?（初始转股价） / bondPrice:float?（转债价（元，面值 100）） / stockPrice:float?（正股现价） / transferValue:float?（转股价值） / premiumRatio:float?（转股溢价率（百分比数值 4.87 = +4.87%，可为负）） / remainSize:float?（未转股余额（元）） / issueScale:float?（发行规模（元）） / couponExplain:string?（票面利率说明（含分年票息表）） / couponIr:float?（当年票息（百分比数值，随剩余年限变化，非恒定）） / bondExpire:float?（债券年限（年，不是价格）） / redeemValue:float?（到期赎回价（元，面值的百分比数值）） / valueDate:string?（转股价值基准日） / redeemTrig:float?（强赎触发价（正股口径）） / resaleTrig:float?（回售触发价（正股口径）） / transferStart:string?（转股起始日） / expireDate:string?（到期日 YYYY-MM-DD） / listDate:string?（上市日） / asOf:string?（快照日 YYYY-MM-DD） / quoteUrl:string?（行情页链接） / detailUrl:string?（详情页链接） / outstanding:bool（在市（未转股余额>0 且未到期）） | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；量级界 `premiumRatio`、`couponIr` | 例：`cli.call("cbond.latest_quotes")`
-| `cbond.of_stock` | 正股关联转债 | 原始数据 | L0 | `stk:any`（签名） | ARR · 该公司全部转债快照行（含已到期历史债，按 outstanding 过滤）；字段 bondCode:string（转债代码） / bondName:string（转债简称） / stockCode:string（正股代码） / stockName:string（正股简称） / convertPrice:float?（当期转股价） / convertPriceInitial:float?（初始转股价） / bondPrice:float?（转债价（元，面值 100）） / stockPrice:float?（正股现价） / transferValue:float?（转股价值） / premiumRatio:float?（转股溢价率（百分比数值 4.87 = +4.87%，可为负）） / remainSize:float?（未转股余额（元）） / issueScale:float?（发行规模（元）） / couponExplain:string?（票面利率说明（含分年票息表）） / couponIr:float?（当年票息（百分比数值，随剩余年限变化，非恒定）） / bondExpire:float?（债券年限（年，不是价格）） / redeemValue:float?（到期赎回价（元，面值的百分比数值）） / valueDate:string?（转股价值基准日） / redeemTrig:float?（强赎触发价（正股口径）） / resaleTrig:float?（回售触发价（正股口径）） / transferStart:string?（转股起始日） / expireDate:string?（到期日 YYYY-MM-DD） / listDate:string?（上市日） / asOf:string?（快照日 YYYY-MM-DD） / quoteUrl:string?（行情页链接） / detailUrl:string?（详情页链接） / outstanding:bool（在市（未转股余额>0 且未到期）） | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；量级界 `premiumRatio`、`couponIr` | 例：`cli.call("cbond.of_stock", stk='600519')`
+| `cbond.latest_quotes` | 转债最新快照 | 原始数据 | L0 | — | ARR · 规范化快照行（每债取 asOf 最新一行；fmt_quote 全键合同） | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；量级界 `premiumRatio`、`couponIr` | 例：`cli.call("cbond.latest_quotes")`
+| `cbond.of_stock` | 正股关联转债 | 原始数据 | L0 | `stk:any`（签名） | ARR · 该公司全部转债快照行（含已到期历史债，按 outstanding 过滤；键位同 cbond.latest_quotes） | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；量级界 `premiumRatio`、`couponIr` | 例：`cli.call("cbond.of_stock", stk='600519')`
 | `cbond.fmt_quote` | 快照行规范化 | 原始数据 | L1 | `row:object`（签名） | MAP · 转债快照行；字段 bondCode:string（转债代码） / bondName:string（转债简称） / stockCode:string（正股代码） / stockName:string（正股简称） / convertPrice:float?（当期转股价） / convertPriceInitial:float?（初始转股价） / bondPrice:float?（转债价（元，面值 100）） / stockPrice:float?（正股现价） / transferValue:float?（转股价值） / premiumRatio:float?（转股溢价率（百分比数值 4.87 = +4.87%，可为负）） / remainSize:float?（未转股余额（元）） / issueScale:float?（发行规模（元）） / couponExplain:string?（票面利率说明（含分年票息表）） / couponIr:float?（当年票息（百分比数值，随剩余年限变化，非恒定）） / bondExpire:float?（债券年限（年，不是价格）） / redeemValue:float?（到期赎回价（元，面值的百分比数值）） / valueDate:string?（转股价值基准日） / redeemTrig:float?（强赎触发价（正股口径）） / resaleTrig:float?（回售触发价（正股口径）） / transferStart:string?（转股起始日） / expireDate:string?（到期日 YYYY-MM-DD） / listDate:string?（上市日） / asOf:string?（快照日 YYYY-MM-DD） / quoteUrl:string?（行情页链接） / detailUrl:string?（详情页链接） / outstanding:bool（在市（未转股余额>0 且未到期）） | — |
 | `cbond.event_list` | 转债条款事件列表 | 原始数据 | L0 | — | ARR · 条款事件行 | — | 例：`cli.call("cbond.event_list")`
 | `cbond.event_rows_of` | 单标的条款事件 | 原始数据 | L0 | `sym:any`（签名） | ARR · 条款事件行 | — | 例：`cli.call("cbond.event_rows_of", sym='600519')`

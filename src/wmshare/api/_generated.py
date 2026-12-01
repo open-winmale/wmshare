@@ -514,7 +514,7 @@ class CbondNS(_Ns):
     def board(self, _raw: bool = False) -> Any:
         """转债全市场面板（快照+最新事件+盘中价+callHits+下修地板价）
 
-:returns: ARR · 转债面板行（快照行 + event/resetEvent/outstanding/callHits/resetFloor 等）
+:returns: ARR · 面板行（fmt_quote 快照行 + 最新事件/下修地板/盘中价/计数合并）
         """
         return _out(self._client.call("cbond.board", _raw=_raw), _raw)
 
@@ -528,14 +528,14 @@ class CbondNS(_Ns):
     def latest_quotes(self, _raw: bool = False) -> Any:
         """转债最新快照
 
-:returns: ARR · 规范化快照行（每债取 asOf 最新一行）
+:returns: ARR · 规范化快照行（每债取 asOf 最新一行；fmt_quote 全键合同）
         """
         return _out(self._client.call("cbond.latest_quotes", _raw=_raw), _raw)
 
     def of_stock(self, stk: Any, _raw: bool = False) -> Any:
         """正股关联转债
 
-:returns: ARR · 该公司全部转债快照行（含已到期历史债，按 outstanding 过滤）
+:returns: ARR · 该公司全部转债快照行（含已到期历史债，按 outstanding 过滤；键位同 cbond.latest_quotes）
         """
         return _out(self._client.call("cbond.of_stock", stk=stk, _raw=_raw), _raw)
 

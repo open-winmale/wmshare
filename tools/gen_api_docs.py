@@ -958,9 +958,11 @@ def build_fields_json() -> str:
 
 API_PACK_OUT = REPO / "docs" / "api_pack.json"
 API_PACK_SAMPLES = REPO / "docs" / "api_pack_samples.json"
-API_PACK_BUDGET = 1_000_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+API_PACK_BUDGET = 1_100_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
 # 900K 定于示例 826K 时代；2026-12-01 G5-A fields 补齐批为 10 接口新增 returns
-# 字段表（真实合同内容 ≈+84KB，样本 ROW/TEXT caps 未动）上调至 1M。
+# 字段表（真实合同内容 ≈+84KB，样本 ROW/TEXT caps 未动）上调至 1M；同日 G6 批
+# cbond board/latest_quotes/of_stock 三面 fmt_quote 全键合同（75/100/75 字段表，
+# ≈+100KB）上调至 1.1M。
 ROW_CAP = 10              # 每接口示例响应最多保留行数
 TEXT_CAP = 400             # 字符串字段截断长度（如公告 PDF 正文）
 SAMPLE_ROW_CAP = 6          # 真实拍摄响应保留行数（更紧，控制体积）

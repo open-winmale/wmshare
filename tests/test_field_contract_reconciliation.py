@@ -15,7 +15,8 @@ PACK = json.loads((REPO / "docs/api_pack.json").read_text(encoding="utf-8"))
 FIELDS = json.loads((REPO / "docs/fields.json").read_text(encoding="utf-8"))
 
 COMPARABLE_MIN = 66
-# 2026-12-01 G6 批：22 面债务 22→3。generate_api_pack_samples 新增 --reshoot 定向
+# 2026-12-01 G6 批：22 面债务 22→3，同日批 I 将 cbond.board/latest_quotes 以
+# fmt_quote 全键合同（75/100 键=实拍样本逐一命中）清账——账本 3→1。generate_api_pack_samples 新增 --reshoot 定向
 # 重拍后， intl×5（row_kind）/margin.market_summary（loan_balance_amt/total_balance）
 # 经新鲜样本自证消账；其余 12 面（moneyflow/margin×2/board.moneyflow_last/blocktrade/
 # filings 改名/forecast/equity×8）按「上游 fmt 显式投影 + 实拍」补齐 yaml shape；
@@ -44,9 +45,10 @@ EXACT_BASELINE = frozenset({
     "segments.business", "segments.income", "stocks.industry_members",
     "stocks.lifecycle", "stocks.limit_prices", "stocks.name_history",
     "toplist.by_date", "us_macro.search", "us_macro.topics",
+    "cbond.board", "cbond.latest_quotes",
 })
 KNOWN_MISMATCH = frozenset({
-    "cbond.board", "cbond.latest_quotes", "holdertrade.by_symbol",
+    "holdertrade.by_symbol",
 })
 # 守护声明里有 range 且 shape 未声明 optional 的字段按「必填」审计（阈值 0%）。
 # optional: true 的字段契约允许 None、运行时 units.walk() 对缺失值也不校验——

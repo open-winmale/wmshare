@@ -1,5 +1,5 @@
 id: market.cbond
-version: 1.6.0
+version: 1.7.0
 cn: 可转债
 kind: raw
 category: market
@@ -25,10 +25,305 @@ notes:
   - 'board 不含债券信用评级、基金持仓、正股流通市值；需评级时用 notice 域公告原文抽取，勿以其他指标冒充'
   - 'kline_window 可批量：标的参数名为 code，call_batch 一次 eval 拼 MAP 即覆盖全表（省请求次数，不省 EC）'
 functions:
-  - {name: cbond.board, cn: 转债全市场面板（快照+最新事件+盘中价+callHits+下修地板价）, layer: L0, units: {premiumRatio: percent, couponIr: percent}, ranges: {premiumRatio: [-100, 1000], couponIr: [0, 0.15]}, returns: {desc: ARR · 转债面板行（快照行 + event/resetEvent/outstanding/callHits/resetFloor 等）, shape_ref: inventory}, notes: ['bondPercent 仅盘中 live 命中时返回', 'callHits 仅正股收盘已跨触发价时返回']}
+  - name: cbond.board
+    cn: 转债全市场面板（快照+最新事件+盘中价+callHits+下修地板价）
+    layer: L0
+    units: {premiumRatio: percent, couponIr: percent}
+    ranges: {premiumRatio: [-100, 1000], couponIr: [0, 0.15]}
+    returns:
+      desc: ARR · 面板行（fmt_quote 快照行 + 最新事件/下修地板/盘中价/计数合并）
+      shape:
+        kind: array
+        cn: 转债面板行
+        items:
+          kind: object
+          cn: 转债面板行
+          fields:
+            - {name: bondCode, type: string, cn: 转债代码}
+            - {name: bondName, type: string, cn: 转债简称}
+            - {name: stockCode, type: string, cn: 正股代码}
+            - {name: stockName, type: string, cn: 正股简称}
+            - {name: convertPrice, type: float64, cn: 当期转股价（元）, optional: true}
+            - {name: convertPriceInitial, type: float64, cn: 初始转股价（元）, optional: true}
+            - {name: bondPrice, type: float64, cn: 转债价（元，面值 100）, optional: true}
+            - {name: bondAmount, type: float64, cn: 成交额（元）, optional: true}
+            - {name: stockPrice, type: float64, cn: 正股现价（元）, optional: true}
+            - {name: stockRoe, type: float64, cn: 正股 ROE, optional: true}
+            - {name: transferValue, type: float64, cn: 转股价值（元）, optional: true}
+            - {name: premiumRatio, type: float64, cn: 转股溢价率（百分比数值 4.87 = +4.87%，可为负）, optional: true}
+            - {name: remainSize, type: float64, cn: 未转股余额（元）, optional: true}
+            - {name: issueScale, type: float64, cn: 发行规模（元）, optional: true}
+            - {name: couponExplain, type: string, cn: 票面利率说明（含分年票息表）, optional: true}
+            - {name: couponIr, type: float64, cn: 当年票息（百分比数值，随剩余年限变化，非恒定）, optional: true}
+            - {name: bondExpire, type: float64, cn: 债券年限（年，不是价格）, optional: true}
+            - {name: redeemValue, type: float64, cn: 到期赎回价（元，面值的百分比数值）, optional: true}
+            - {name: valueDate, type: string, cn: 转股价值基准日, optional: true}
+            - {name: redeemTrig, type: float64, cn: 强赎触发价（正股口径）, optional: true}
+            - {name: resaleTrig, type: float64, cn: 回售触发价（正股口径）, optional: true}
+            - {name: transferStart, type: string, cn: 转股起始日, optional: true}
+            - {name: expireDate, type: string, cn: 到期日 YYYY-MM-DD, optional: true}
+            - {name: listDate, type: string, cn: 上市日, optional: true}
+            - {name: ceaseDate, type: string, cn: 最后交易日（源 cease_date）, optional: true}
+            - {name: transferEnd, type: string, cn: 转股截止日, optional: true}
+            - {name: putStartDate, type: string, cn: 回售起始日, optional: true}
+            - {name: remainingInterest, type: float64, cn: 剩余利息（元）, optional: true}
+            - {name: resetTrigPrice, type: float64, cn: 下修触发价（元）, optional: true}
+            - {name: resetRatio, type: float64, cn: 下修比例, optional: true}
+            - {name: convertedRatio, type: float64, cn: 累计已转股比例（小数）, optional: true}
+            - {name: convCode, type: string, cn: 转股代码}
+            - {name: applyCode, type: string, cn: 申购代码}
+            - {name: allotCode, type: string, cn: 配售代码}
+            - {name: perShareAllot, type: float64, cn: 每股配售金额（元）, optional: true}
+            - {name: onlineWinRate, type: float64, cn: 网上中签率（小数）, optional: true}
+            - {name: shdRationRatio, type: float64, cn: 股东配售比例（小数）, optional: true}
+            - {name: bondRating, type: string, cn: 债项评级}
+            - {name: issueRating, type: string, cn: 发行时评级}
+            - {name: newestRating, type: string, cn: 最新评级}
+            - {name: ratingComp, type: string, cn: 评级信息（源 rating_comp 透传）}
+            - {name: guarantor, type: string, cn: 担保人}
+            - {name: guaranteeType, type: string, cn: 担保方式}
+            - {name: suitability, type: string, cn: 适当性要求}
+            - {name: maturityCallPrice, type: float64, cn: 到期赎回价（元）, optional: true}
+            - {name: payPerYear, type: float64, cn: 每年付息次数, optional: true}
+            - {name: addRate, type: float64, cn: 附加/补偿利率（源 add_rate）, optional: true}
+            - {name: asOf, type: string, cn: 快照日 YYYY-MM-DD, optional: true}
+            - {name: chg20d, type: float64, cn: 转债 20 日涨跌幅（小数）, optional: true}
+            - {name: bias20, type: float64, cn: 转债 20 日乖离率, optional: true}
+            - {name: vol20, type: float64, cn: 转债 20 日波动率, optional: true}
+            - {name: stockChg20d, type: float64, cn: 正股 20 日涨跌幅（小数）, optional: true}
+            - {name: stockBias20, type: float64, cn: 正股 20 日乖离率, optional: true}
+            - {name: stockVol20, type: float64, cn: 正股 20 日波动率, optional: true}
+            - {name: redeemCount, type: int, cn: 近窗口正股收盘≥强赎触发价天数, optional: true}
+            - {name: redeemNeed, type: int, cn: 强赎触发需天数（15）, optional: true}
+            - {name: resetCount, type: int, cn: 近窗口正股收盘≤下修触发价天数, optional: true}
+            - {name: resetNeed, type: int, cn: 下修触发需天数（15）, optional: true}
+            - {name: putCount, type: int, cn: 近窗口正股收盘≤回售触发价天数, optional: true}
+            - {name: putNeed, type: int, cn: 回售触发需天数（30）, optional: true}
+            - {name: countWindow, type: int, cn: 计数窗口（30 交易日）, optional: true}
+            - {name: ytmPreTax, type: float64, cn: 税前到期收益率（小数）, optional: true}
+            - {name: ytmAfterTax, type: float64, cn: 税后到期收益率（小数）, optional: true}
+            - {name: modifiedDuration, type: float64, cn: 修正久期, optional: true}
+            - {name: couponRates, type: array, cn: 分年票息表, optional: true}
+            - {name: bondFloor, type: float64, cn: 纯债价值（元）, optional: true}
+            - {name: optionValueModel, type: float64, cn: 期权价值（BSM，元）, optional: true}
+            - {name: theoreticalValue, type: float64, cn: 理论价值（元）, optional: true}
+            - {name: theoreticalDeviation, type: float64, cn: 理论价值偏离度, optional: true}
+            - {name: metricsAsOf, type: string, cn: 滚动指标基准日, optional: true}
+            - {name: listed, type: bool, cn: 是否已上市}
+            - {name: canConvert, type: bool, cn: 是否已进入转股期}
+            - {name: quoteUrl, type: string, cn: 行情页链接, optional: true}
+            - {name: detailUrl, type: string, cn: 详情页链接, optional: true}
+            - {name: outstanding, type: bool, cn: 在市（未转股余额>0 且未到期）}
+            - {name: bondPercent, type: float64, cn: 转债当日涨跌幅（仅盘中 live 命中时返回）, optional: true}
+            - {name: callHits, type: int, cn: 近 30 个交易日正股收盘 ≥ 强赎触发价天数, optional: true}
+            - {name: callWindow, type: int, cn: 强赎计数窗口（30 交易日）, optional: true}
+            - {name: event, type: object, cn: 最新一条条款事件（不分类型）, optional: true}
+            - {name: resetEvent, type: object, cn: 尚未被实施下修/不修正关掉的提议事件, optional: true}
+            - {name: resetFloor, type: float64, cn: 下修地板价（元）, optional: true}
+            - {name: resetP1, type: float64, cn: 前 1 日均价（元）, optional: true}
+            - {name: resetP20, type: float64, cn: 前 20 日均价（元）, optional: true}
+            - {name: resetBps, type: float64, cn: 最近一期审计每股净资产（元）, optional: true}
+            - {name: resetBpsYear, type: string, cn: 净资产所属报告期, optional: true}
+            - {name: resetEstimate, type: bool, cn: 地板价为估算值, optional: true}
+            - {name: resetWaive, type: bool, cn: 按条款可豁免, optional: true}
+            - {name: resetMeeting, type: string, cn: 股东会日期, optional: true}
+            - {name: resetMeetingFrom, type: string, cn: 股东会来源, optional: true}
+            - {name: resetMeetingTitle, type: string, cn: 股东会会议标题, optional: true}
+            - {name: resetMeetingUrl, type: string, cn: 股东会公告链接, optional: true}
+            - {name: resetFamily, type: string, cn: 地板口径族 a/b, optional: true}
+            - {name: resetHasPar, type: bool, cn: 条款含面值下限, optional: true}
+            - {name: resetBase, type: float64, cn: 条款基准价（元）, optional: true}
+            - {name: resetBaseFrom, type: string, cn: 基准价来源, optional: true}
+            - {name: resetClause, type: string, cn: 下修条款原文, optional: true}
+            - {name: stockMv, type: float64, cn: 正股市值, optional: true}
+            - {name: stockPb, type: float64, cn: 正股市净率, optional: true}
+            - {name: stockPe, type: float64, cn: 正股市盈率, optional: true}
+            - {name: stockDiv, type: float64, cn: 正股股息率, optional: true}
+    # 键位双源：fmt_quote 75 键 + board 合并 25 键（上游 xs:catalog 注解 22 键原文 +
+    # resetMeetingFrom/Title/Url 与 fmt_event 同族），= 2026-12-01 实拍样本 100 键逐一命中
+    notes: ['bondPercent 仅盘中 live 命中时返回', 'callHits 仅正股收盘已跨触发价时返回',
+      '缓存读（m_cbond_board:v1，cron 预热），盘中债价 overlay 分钟级新鲜度']
   - {name: cbond.quote_list, cn: 转债合约快照全表, layer: L0, units: {premium_ratio: percent, coupon_ir: percent}, ranges: {premium_ratio: [-100, 1000], coupon_ir: [0, 0.15]}, returns: {desc: ARR · 原始快照行（snake_case，未规范化）}, notes: ['量级界与同域 board / latest_quotes / of_stock 对齐（同一快照源）']}
-  - {name: cbond.latest_quotes, cn: 转债最新快照, layer: L0, units: {premiumRatio: percent, couponIr: percent}, ranges: {premiumRatio: [-100, 1000], couponIr: [0, 0.15]}, returns: {desc: ARR · 规范化快照行（每债取 asOf 最新一行）, shape_ref: inventory}}
-  - {name: cbond.of_stock, cn: 正股关联转债, layer: L0, units: {premiumRatio: percent, couponIr: percent}, ranges: {premiumRatio: [-100, 1000], couponIr: [0, 0.15]}, returns: {desc: ARR · 该公司全部转债快照行（含已到期历史债，按 outstanding 过滤）, shape_ref: inventory}}
+  - name: cbond.latest_quotes
+    cn: 转债最新快照
+    layer: L0
+    units: {premiumRatio: percent, couponIr: percent}
+    ranges: {premiumRatio: [-100, 1000], couponIr: [0, 0.15]}
+    returns:
+      desc: ARR · 规范化快照行（每债取 asOf 最新一行；fmt_quote 全键合同）
+      shape:
+        kind: array
+        cn: 转债快照行
+        items:
+          kind: object
+          cn: 转债快照行
+          fields:
+            - {name: bondCode, type: string, cn: 转债代码}
+            - {name: bondName, type: string, cn: 转债简称}
+            - {name: stockCode, type: string, cn: 正股代码}
+            - {name: stockName, type: string, cn: 正股简称}
+            - {name: convertPrice, type: float64, cn: 当期转股价（元）, optional: true}
+            - {name: convertPriceInitial, type: float64, cn: 初始转股价（元）, optional: true}
+            - {name: bondPrice, type: float64, cn: 转债价（元，面值 100）, optional: true}
+            - {name: bondAmount, type: float64, cn: 成交额（元）, optional: true}
+            - {name: stockPrice, type: float64, cn: 正股现价（元）, optional: true}
+            - {name: stockRoe, type: float64, cn: 正股 ROE, optional: true}
+            - {name: transferValue, type: float64, cn: 转股价值（元）, optional: true}
+            - {name: premiumRatio, type: float64, cn: 转股溢价率（百分比数值 4.87 = +4.87%，可为负）, optional: true}
+            - {name: remainSize, type: float64, cn: 未转股余额（元）, optional: true}
+            - {name: issueScale, type: float64, cn: 发行规模（元）, optional: true}
+            - {name: couponExplain, type: string, cn: 票面利率说明（含分年票息表）, optional: true}
+            - {name: couponIr, type: float64, cn: 当年票息（百分比数值，随剩余年限变化，非恒定）, optional: true}
+            - {name: bondExpire, type: float64, cn: 债券年限（年，不是价格）, optional: true}
+            - {name: redeemValue, type: float64, cn: 到期赎回价（元，面值的百分比数值）, optional: true}
+            - {name: valueDate, type: string, cn: 转股价值基准日, optional: true}
+            - {name: redeemTrig, type: float64, cn: 强赎触发价（正股口径）, optional: true}
+            - {name: resaleTrig, type: float64, cn: 回售触发价（正股口径）, optional: true}
+            - {name: transferStart, type: string, cn: 转股起始日, optional: true}
+            - {name: expireDate, type: string, cn: 到期日 YYYY-MM-DD, optional: true}
+            - {name: listDate, type: string, cn: 上市日, optional: true}
+            - {name: ceaseDate, type: string, cn: 最后交易日（源 cease_date）, optional: true}
+            - {name: transferEnd, type: string, cn: 转股截止日, optional: true}
+            - {name: putStartDate, type: string, cn: 回售起始日, optional: true}
+            - {name: remainingInterest, type: float64, cn: 剩余利息（元）, optional: true}
+            - {name: resetTrigPrice, type: float64, cn: 下修触发价（元）, optional: true}
+            - {name: resetRatio, type: float64, cn: 下修比例, optional: true}
+            - {name: convertedRatio, type: float64, cn: 累计已转股比例（小数）, optional: true}
+            - {name: convCode, type: string, cn: 转股代码}
+            - {name: applyCode, type: string, cn: 申购代码}
+            - {name: allotCode, type: string, cn: 配售代码}
+            - {name: perShareAllot, type: float64, cn: 每股配售金额（元）, optional: true}
+            - {name: onlineWinRate, type: float64, cn: 网上中签率（小数）, optional: true}
+            - {name: shdRationRatio, type: float64, cn: 股东配售比例（小数）, optional: true}
+            - {name: bondRating, type: string, cn: 债项评级}
+            - {name: issueRating, type: string, cn: 发行时评级}
+            - {name: newestRating, type: string, cn: 最新评级}
+            - {name: ratingComp, type: string, cn: 评级信息（源 rating_comp 透传）}
+            - {name: guarantor, type: string, cn: 担保人}
+            - {name: guaranteeType, type: string, cn: 担保方式}
+            - {name: suitability, type: string, cn: 适当性要求}
+            - {name: maturityCallPrice, type: float64, cn: 到期赎回价（元）, optional: true}
+            - {name: payPerYear, type: float64, cn: 每年付息次数, optional: true}
+            - {name: addRate, type: float64, cn: 附加/补偿利率（源 add_rate）, optional: true}
+            - {name: asOf, type: string, cn: 快照日 YYYY-MM-DD, optional: true}
+            - {name: chg20d, type: float64, cn: 转债 20 日涨跌幅（小数）, optional: true}
+            - {name: bias20, type: float64, cn: 转债 20 日乖离率, optional: true}
+            - {name: vol20, type: float64, cn: 转债 20 日波动率, optional: true}
+            - {name: stockChg20d, type: float64, cn: 正股 20 日涨跌幅（小数）, optional: true}
+            - {name: stockBias20, type: float64, cn: 正股 20 日乖离率, optional: true}
+            - {name: stockVol20, type: float64, cn: 正股 20 日波动率, optional: true}
+            - {name: redeemCount, type: int, cn: 近窗口正股收盘≥强赎触发价天数, optional: true}
+            - {name: redeemNeed, type: int, cn: 强赎触发需天数（15）, optional: true}
+            - {name: resetCount, type: int, cn: 近窗口正股收盘≤下修触发价天数, optional: true}
+            - {name: resetNeed, type: int, cn: 下修触发需天数（15）, optional: true}
+            - {name: putCount, type: int, cn: 近窗口正股收盘≤回售触发价天数, optional: true}
+            - {name: putNeed, type: int, cn: 回售触发需天数（30）, optional: true}
+            - {name: countWindow, type: int, cn: 计数窗口（30 交易日）, optional: true}
+            - {name: ytmPreTax, type: float64, cn: 税前到期收益率（小数）, optional: true}
+            - {name: ytmAfterTax, type: float64, cn: 税后到期收益率（小数）, optional: true}
+            - {name: modifiedDuration, type: float64, cn: 修正久期, optional: true}
+            - {name: couponRates, type: array, cn: 分年票息表, optional: true}
+            - {name: bondFloor, type: float64, cn: 纯债价值（元）, optional: true}
+            - {name: optionValueModel, type: float64, cn: 期权价值（BSM，元）, optional: true}
+            - {name: theoreticalValue, type: float64, cn: 理论价值（元）, optional: true}
+            - {name: theoreticalDeviation, type: float64, cn: 理论价值偏离度, optional: true}
+            - {name: metricsAsOf, type: string, cn: 滚动指标基准日, optional: true}
+            - {name: listed, type: bool, cn: 是否已上市}
+            - {name: canConvert, type: bool, cn: 是否已进入转股期}
+            - {name: quoteUrl, type: string, cn: 行情页链接, optional: true}
+            - {name: detailUrl, type: string, cn: 详情页链接, optional: true}
+            - {name: outstanding, type: bool, cn: 在市（未转股余额>0 且未到期）}
+    # 键位双源：上游 fmt_quote 显式字面量（query.xs:405-500）+ 2026-12-01 实拍
+    # 样本 75 键逐一命中；可空性=num_or_nil 族源值缺失即掉键（nil-drop 语义）
+  - name: cbond.of_stock
+    cn: 正股关联转债
+    layer: L0
+    units: {premiumRatio: percent, couponIr: percent}
+    ranges: {premiumRatio: [-100, 1000], couponIr: [0, 0.15]}
+    returns:
+      desc: ARR · 该公司全部转债快照行（含已到期历史债，按 outstanding 过滤；键位同 cbond.latest_quotes）
+      shape:
+        kind: array
+        cn: 转债快照行
+        items:
+          kind: object
+          cn: 转债快照行
+          fields:
+            - {name: bondCode, type: string, cn: 转债代码}
+            - {name: bondName, type: string, cn: 转债简称}
+            - {name: stockCode, type: string, cn: 正股代码}
+            - {name: stockName, type: string, cn: 正股简称}
+            - {name: convertPrice, type: float64, cn: 当期转股价（元）, optional: true}
+            - {name: convertPriceInitial, type: float64, cn: 初始转股价（元）, optional: true}
+            - {name: bondPrice, type: float64, cn: 转债价（元，面值 100）, optional: true}
+            - {name: bondAmount, type: float64, cn: 成交额（元）, optional: true}
+            - {name: stockPrice, type: float64, cn: 正股现价（元）, optional: true}
+            - {name: stockRoe, type: float64, cn: 正股 ROE, optional: true}
+            - {name: transferValue, type: float64, cn: 转股价值（元）, optional: true}
+            - {name: premiumRatio, type: float64, cn: 转股溢价率（百分比数值 4.87 = +4.87%，可为负）, optional: true}
+            - {name: remainSize, type: float64, cn: 未转股余额（元）, optional: true}
+            - {name: issueScale, type: float64, cn: 发行规模（元）, optional: true}
+            - {name: couponExplain, type: string, cn: 票面利率说明（含分年票息表）, optional: true}
+            - {name: couponIr, type: float64, cn: 当年票息（百分比数值，随剩余年限变化，非恒定）, optional: true}
+            - {name: bondExpire, type: float64, cn: 债券年限（年，不是价格）, optional: true}
+            - {name: redeemValue, type: float64, cn: 到期赎回价（元，面值的百分比数值）, optional: true}
+            - {name: valueDate, type: string, cn: 转股价值基准日, optional: true}
+            - {name: redeemTrig, type: float64, cn: 强赎触发价（正股口径）, optional: true}
+            - {name: resaleTrig, type: float64, cn: 回售触发价（正股口径）, optional: true}
+            - {name: transferStart, type: string, cn: 转股起始日, optional: true}
+            - {name: expireDate, type: string, cn: 到期日 YYYY-MM-DD, optional: true}
+            - {name: listDate, type: string, cn: 上市日, optional: true}
+            - {name: ceaseDate, type: string, cn: 最后交易日（源 cease_date）, optional: true}
+            - {name: transferEnd, type: string, cn: 转股截止日, optional: true}
+            - {name: putStartDate, type: string, cn: 回售起始日, optional: true}
+            - {name: remainingInterest, type: float64, cn: 剩余利息（元）, optional: true}
+            - {name: resetTrigPrice, type: float64, cn: 下修触发价（元）, optional: true}
+            - {name: resetRatio, type: float64, cn: 下修比例, optional: true}
+            - {name: convertedRatio, type: float64, cn: 累计已转股比例（小数）, optional: true}
+            - {name: convCode, type: string, cn: 转股代码}
+            - {name: applyCode, type: string, cn: 申购代码}
+            - {name: allotCode, type: string, cn: 配售代码}
+            - {name: perShareAllot, type: float64, cn: 每股配售金额（元）, optional: true}
+            - {name: onlineWinRate, type: float64, cn: 网上中签率（小数）, optional: true}
+            - {name: shdRationRatio, type: float64, cn: 股东配售比例（小数）, optional: true}
+            - {name: bondRating, type: string, cn: 债项评级}
+            - {name: issueRating, type: string, cn: 发行时评级}
+            - {name: newestRating, type: string, cn: 最新评级}
+            - {name: ratingComp, type: string, cn: 评级信息（源 rating_comp 透传）}
+            - {name: guarantor, type: string, cn: 担保人}
+            - {name: guaranteeType, type: string, cn: 担保方式}
+            - {name: suitability, type: string, cn: 适当性要求}
+            - {name: maturityCallPrice, type: float64, cn: 到期赎回价（元）, optional: true}
+            - {name: payPerYear, type: float64, cn: 每年付息次数, optional: true}
+            - {name: addRate, type: float64, cn: 附加/补偿利率（源 add_rate）, optional: true}
+            - {name: asOf, type: string, cn: 快照日 YYYY-MM-DD, optional: true}
+            - {name: chg20d, type: float64, cn: 转债 20 日涨跌幅（小数）, optional: true}
+            - {name: bias20, type: float64, cn: 转债 20 日乖离率, optional: true}
+            - {name: vol20, type: float64, cn: 转债 20 日波动率, optional: true}
+            - {name: stockChg20d, type: float64, cn: 正股 20 日涨跌幅（小数）, optional: true}
+            - {name: stockBias20, type: float64, cn: 正股 20 日乖离率, optional: true}
+            - {name: stockVol20, type: float64, cn: 正股 20 日波动率, optional: true}
+            - {name: redeemCount, type: int, cn: 近窗口正股收盘≥强赎触发价天数, optional: true}
+            - {name: redeemNeed, type: int, cn: 强赎触发需天数（15）, optional: true}
+            - {name: resetCount, type: int, cn: 近窗口正股收盘≤下修触发价天数, optional: true}
+            - {name: resetNeed, type: int, cn: 下修触发需天数（15）, optional: true}
+            - {name: putCount, type: int, cn: 近窗口正股收盘≤回售触发价天数, optional: true}
+            - {name: putNeed, type: int, cn: 回售触发需天数（30）, optional: true}
+            - {name: countWindow, type: int, cn: 计数窗口（30 交易日）, optional: true}
+            - {name: ytmPreTax, type: float64, cn: 税前到期收益率（小数）, optional: true}
+            - {name: ytmAfterTax, type: float64, cn: 税后到期收益率（小数）, optional: true}
+            - {name: modifiedDuration, type: float64, cn: 修正久期, optional: true}
+            - {name: couponRates, type: array, cn: 分年票息表, optional: true}
+            - {name: bondFloor, type: float64, cn: 纯债价值（元）, optional: true}
+            - {name: optionValueModel, type: float64, cn: 期权价值（BSM，元）, optional: true}
+            - {name: theoreticalValue, type: float64, cn: 理论价值（元）, optional: true}
+            - {name: theoreticalDeviation, type: float64, cn: 理论价值偏离度, optional: true}
+            - {name: metricsAsOf, type: string, cn: 滚动指标基准日, optional: true}
+            - {name: listed, type: bool, cn: 是否已上市}
+            - {name: canConvert, type: bool, cn: 是否已进入转股期}
+            - {name: quoteUrl, type: string, cn: 行情页链接, optional: true}
+            - {name: detailUrl, type: string, cn: 详情页链接, optional: true}
+            - {name: outstanding, type: bool, cn: 在市（未转股余额>0 且未到期）}
   - {name: cbond.fmt_quote, cn: 快照行规范化, layer: L1, returns: {desc: MAP · 规范化快照行, shape_ref: inventory}, internal: true}
   - {name: cbond.event_list, cn: 转债条款事件列表, layer: L0}
   - {name: cbond.event_rows_of, cn: 单标的条款事件, layer: L0}
