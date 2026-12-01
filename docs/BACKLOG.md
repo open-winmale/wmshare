@@ -597,12 +597,12 @@ docstring 指针指向不存在的段落）。
 
 ## 财报提取治理批遗留（2026-12-01 登记；契约见 docs/STATEMENTS_GOVERNANCE.md）
 
-科目注册表（`statements_fields.yaml`，271 条目）与三面键名映射已落契约，下列按优先级登记：
+科目注册表（`statements_fields.yaml`，429 条目，2026-12-01 实测）与三面键名映射已落契约，下列按优先级登记：
 
 - **P1 kf 面量纲混存治理**（已实锚三类并存：小数/原生百分数/坏存储÷100——
   `totalAssetTr`/`inventoryTr` 存储=次/100，消费侧需 ×100；根治需上游修列或
   SDK 侧按注册表声明换算，属行为变更需走版本窗）；拼音缩写键语义核实
-  （46 键 `pending_identify`，其中 kf 面不可判定 6 + 恒空族 33：
+  （52 键 `pending_identify` = 恒空族 33 + 非恒空 19，其中 kf 面不可判定 6：
   `jyxjlyysr`/`kfjlrgdhbzc`/`mgwfplrtz`/`bpstz` 等）——需上游确认语义与量纲后
   在注册表补 cn/formula 并从 pending 升格；量纲实测用 600519/000001 双票对照。
 - **P1 上游债（宽表列未填充）**：保险科目族（赔付/退保/准备金/分保等 13 键）与
@@ -612,8 +612,15 @@ docstring 指针指向不存在的段落）。
   （已实施收口 2026-12-01：`deferredIncomeTax`≡dtAssetReduce、头寸四键=现金+等价物
   恒等式、`qycs`=TA/totalEquity、`sd`=速动比率、`xjllb`=NCOF/TCL、`profitAfterTax`
   ≡netProfit、djd*三键=单季环比×100、拼音 tz 族 8 键同比%——均逐位互证后升格）
-- **P2 组合面进 fields.json 管线**：G6 字段对账目前不覆盖 cli.statements.*
-  （fields.json 零 statements 键；api_pack 已有 8 实拍）——管线支持后 G6 可对账。
+- **P2 组合面进 fields.json 管线（2026-12-02 调研结论：暂不实施）**：G6 字段对账目前
+  不覆盖 cli.statements.*（fields.json 零 statements 键；api_pack 已有 8 实拍）。
+  否决三条：① api_pack 样本受 `SAMPLE_ROW_CAP=6` 截断（statements.balance 仅 6 行，
+  全表约 50-100 键），不能当键集源；② fields.json 是固定字段表形态，而 composite
+  键集「逐司按非空列透视」——固定表会对其他公司失实；③ 现有
+  `test_statement_fields` 已有 CN/HK/US 四市场全键集覆盖棘轮，等效目标已达成。
+  重启前置（需同时满足）：专用全键集样本（非 6 行截断）+ 可变字段契约设计
+  （键集声明为「并集 + 逐司可变」而非固定字段表）+ fields.json schema 消费方评估。
+  轻量替代：G6 测试层加 statements 样本 6 键交叉哨兵（不触碰生成器）。
 - **P2 IndicatorAdapter / MCP outputSchema 消费注册表**：statements_fields.yaml
   是 MCP 治理批（信封 outputSchema）的天然字段源，接线待排期。
 - **P2 `ops.*`（产销量/产能/经销商等，rptdom 内部域）未来暴露时按路线注册**；
@@ -621,10 +628,11 @@ docstring 指针指向不存在的段落）。
   （2026-12-02 修正：此前登记为「需登记注册表」系误判——该域单一命名体系无键名映射需求）
 - **P2 hk/us composite 键集盘点登记 ✅ 已收口（2026-12-01-hkus）**：四司实拍
   （00700/00005/AAPL/MSFT 四面 annual）——263 未认领键全部归位（55 条挂
-  composite_hk/composite_us 别名 + 156 新条目，注册表 271→427），键集 100% 认领
+  composite_hk/composite_us 别名 + 156 新条目，注册表 271→429），键集 100% 认领
   覆盖棘轮 + hk/us 恒等式位值锚入测试；消费陷阱入治理文档 §8（美股财年语义、
   存储档位跨市场分裂、Sq 族、镜像键歧义）。
-- **P2 hk 口径攻坚 ✅ 已收口（2026-12-01 第二批）**：pending 64→53，hk 侧 13 键
+- **P2 hk 口径攻坚 ✅ 已收口（2026-12-01 第二批）**：pending 64→52（2026-12-02
+  实测；52 = 33 恒空 + 19 非恒空），hk 侧 13 键
   实证升格（Sq 族=上年比值×100 四司双年逐位、`currentAssetTdays` 实为周转次、
   `diviRatio` 跨口径混算拆解、快照族三司三年恒定、`perOi`=加权股本），并**修正
   两处错挂别名**（`taxEbt`≠`taxrate`、`currentRatio`≠`ld`，各建独立条目）；

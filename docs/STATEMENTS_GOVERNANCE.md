@@ -149,6 +149,9 @@ hk `roicYearly`）标 `pending_identify`。
 （9 种基全不逐位，最近差 ≥3.4e-3）、`grossProfitQoq`（非单季环比）、hk `inventoryTr`
 （分子基未锚定）、三处 `nonoperatingItems`（映射污染）。
 
+注册表 pending 实测口径（2026-12-02 核对）：共 52 键 = 恒空族 33 + 非恒空 19；
+条目总数 429（`test_statements_adapter` 锁死）。
+
 ### 8.3 结构性发现（逐位实锚）
 
 - 港式利润表恒等式：`operatingIncome = turnover + otherOperatingIncome`；
@@ -178,9 +181,11 @@ hk `roicYearly`）标 `pending_identify`。
    全 0，含标准 CAS 保险科目（赔付支出/退保金/提取准备金等）与证券手续费子项
    （经纪/承销/资管，其净额已并入聚合列）——上游债：列未填充，登记 BACKLOG
 4. 组合面进 fields.json 管线（G6 覆盖 cli.statements.*）
+   —— 2026-12-02 调研结论：暂不实施（样本 6 行截断不能当键集源；固定字段表与
+   「逐司可变」冲突；现有四市场覆盖棘轮已等效达成）。前置条件见 BACKLOG P2。
 5. IndicatorAdapter / MCP outputSchema 消费注册表
 6. `ops.*`（产销量/产能/经销商等，rptdom 内部域未暴露）未来暴露时按 INTERFACE_SPEC
    路线注册；`fund.segments` 已确认由 catalog 契约完整治理（returns.shape/ranges/units
    齐全、单一命名体系），无需进注册表
-5. 上游 上游提取层：单位 gate 覆盖面、附注车道三处实现收敛、`note_index` 53 vs
+7. 上游 上游提取层：单位 gate 覆盖面、附注车道三处实现收敛、`note_index` 53 vs
    NOTE_BY_CODE 52 码差、deepread 手写政策数据管线化
