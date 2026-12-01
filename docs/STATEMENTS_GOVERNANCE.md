@@ -149,7 +149,7 @@ hk `roicYearly`）标 `pending_identify`。
 （9 种基全不逐位，最近差 ≥3.4e-3）、`grossProfitQoq`（非单季环比）、hk `inventoryTr`
 （分子基未锚定）、三处 `nonoperatingItems`（映射污染）。
 
-注册表 pending 实测口径（2026-12-02 B1 收口后核对）：共 48 键 = 恒空族 33 + 非恒空 15
+注册表 pending 实测口径（2026-12-02 v2 复核后核对）：共 48 键 = 恒空族 34 + 非恒空 14
 （B1 升格 taxrate/ld/zzcjll/zzcjlltz 4 键）；条目总数 429（`test_statements_adapter` 锁死）。
 
 ### 8.3 结构性发现（逐位实锚）
@@ -178,14 +178,14 @@ hk `roicYearly`）标 `pending_identify`。
    季度面仅存 5 期无法构造单季同比——保持 `pending_identify`，已排除候选记入注
    （2026-12-02 B1 已实证升格 `zzcjll`/`zzcjlltz`：总资产净利率=净利/平均总资产、
    同比=(本期/上期−1)×100；同批升格 `taxrate`/`ld`）
-3. **恒空键族（33 键 `pending_identify`）**：保险/证券子项列族与银行利息分项在
-   宽表中系统性未填充——四司实测（平安银行/中国平安/中信证券/中国人寿 2024）
-   全 0，含标准 CAS 保险科目（赔付支出/退保金/提取准备金等）与证券手续费子项
-   （经纪/承销/资管，其净额已并入聚合列）。**2026-12-02 v2 原生复核**：v1 已下线，
-   活数据在 v2 `fin_income`（文档 created 2026-10-27 至 11-30），上述子项仍恒 0，
-   而同文档聚合键有值（`interestincome`/`netinterestincome`/
-   `incomefromfeesandcommissions` 等）——恒空是 v2 写入只填聚合行，非 v1 迁移残留；
-   待 v2 摄取侧确认补映射或弃列（上游债登记 BACKLOG P1）
+3. **恒空键族（34 键 `pending_identify`）**：保险/分保 13、证券手续费子项 9、
+   银行利息分项 5、其他经营项 7——宽表中系统性未填充，四司实测（平安银行/
+   中国平安/中信证券/中国人寿 2024）全 0，含标准 CAS 保险科目（赔付支出/退保金/
+   提取准备金等）与证券手续费子项（经纪/承销/资管，其净额已并入聚合列）。
+   **2026-12-02 v2 原生复核**：v1 已下线，活数据在 v2 `fin_income`（文档 created
+   2026-10-27 至 11-30），上述子项仍恒 0，而同文档聚合键有值（`interestincome`/
+   `netinterestincome`/`incomefromfeesandcommissions` 等）——恒空是 v2 写入只填
+   聚合行，非 v1 迁移残留；待 v2 摄取侧确认补映射或弃列（上游债登记 BACKLOG P1）
 4. 组合面进 fields.json 管线（G6 覆盖 cli.statements.*）
    —— 2026-12-02 调研结论：暂不实施（样本 6 行截断不能当键集源；固定字段表与
    「逐司可变」冲突；现有四市场覆盖棘轮已等效达成）。前置条件见 BACKLOG P2。
