@@ -149,10 +149,10 @@ hk `roicYearly`）标 `pending_identify`。
 （9 种基全不逐位，最近差 ≥3.4e-3）、`grossProfitQoq`（非单季环比）、hk `inventoryTr`
 （分子基未锚定）、4 条 `nonoperatingItems` 条目（3 种拼写，映射污染）。
 
-注册表 pending 实测口径（2026-12-02 年报 PDF 源复核后）：共 44 键 = 恒空族 32 + 非恒空 12
+注册表 pending 实测口径（2026-12-02 年报 PDF 源复核后）：共 43 键 = 恒空族 32 + 非恒空 11
 （B1 升格 taxrate/ld/zzcjll/zzcjlltz 4 键；交叉核对升格 `feInterestIncome`/`feInterestExpense`
 2 键——财务费用项下利息收支，随机 283 司中 276/268 司非零；C 类升格
-`creditorFairvalueChange`/`faIrDepr` 2 键——年报 PDF 源逐位）；条目总数 429
+`creditorFairvalueChange`/`faIrDepr`/`ableOci` 3 键——年报 PDF 源逐位）；条目总数 429
 （`test_statements_adapter` 锁死）。
 
 ### 8.3 结构性发现（逐位实锚）
@@ -204,16 +204,16 @@ hk `roicYearly`）标 `pending_identify`。
 
 ### 9.1 恒空子项 → 聚合键替代（2026-12-02）
 
-32 个 A 类恒空键在 v2 文档中键存在但恒 0（供应商只提供聚合行），消费时请改用同文档
-聚合键（均为 active，数值经 61 司定向 + 283 司随机交叉核对，聚合数与年报 PDF 提取源
-逐位吻合）：
+32 个 A 类恒空键在 v2 文档中键存在但恒 0，消费时请改用同文档聚合键（均为 active，
+数值经 61 司定向 + 283 司随机交叉核对，聚合数与年报 PDF 提取源逐位吻合）。2026-12-02
+年报 PDF 源分族复核后，处置建议按族区分：
 
-| 族 | 恒空键（32） | 聚合替代键 |
-|---|---|---|
-| 银行利息分项（3） | `bankInterestNi` / `bankInterestExpense` / `bankInterestIncome` | `interestIncome` / `interestExpense` / `netInterestIncome` |
-| 证券手续费子项（9） | `brokerNi` / `securityUnderwriteNi` / `agentSecurityNi` / `financeAdviserNi` / `fundSaleNi` / `fundManageNi` / `recommendNi` / `assetManageNi` / `commissionNiOther` | `netIncomefromFeesAndCommissions`（净额）；毛收入 `incomefromFeesAndCommissions` 见 v2 原键（注册表未登记，见 BACKLOG P2） |
-| 保险/分保（13） | `claimExpense` / `amortizeClaimExpense` / `insuranceReserveProvision` / `amortizeInsuranceReserve` / `extractUnexpireReserve` / `earnedPremiumBalance` / `reinsureIncome` / `amortizeReinsureExpense` / `uninsuranceCi` / `uninsuranceCe` / `uninsuranceCni` / `insuranceBusinessIncome` / `reinsurePremium` | 利润表无一一对应聚合；已赚保费见 `indicators` 的 `earnedPremium`（`fin_indicator` 三险企有值）；其余建议弃列 |
-| 其他经营项（7） | `operateExpense` / `operateExpenseBalance` / `operateIncomeBalance` / `otherOperatingRevenueItems` / `otherOperatingExpense` / `businessManageExpense` / `gainsLossesfromChangesinFairValue` | 仅 `gainsLossesfromChangesinFairValue` → `fairvalueChangeIncome`（死键→活键，600030 等实证）；其余无一一对应，建议弃列 |
+| 族 | 恒空键（32） | 聚合替代键 | 处置建议（2026-12-02 年报 PDF 源） |
+|---|---|---|---|
+| 银行利息分项（3） | `bankInterestNi` / `bankInterestExpense` / `bankInterestIncome` | `interestIncome` / `interestExpense` / `netInterestIncome` | 年报仅聚合行 → 建议弃列（用聚合） |
+| 证券手续费子项（9） | `brokerNi` / `securityUnderwriteNi` / `agentSecurityNi` / `financeAdviserNi` / `fundSaleNi` / `fundManageNi` / `recommendNi` / `assetManageNi` / `commissionNiOther` | `netIncomefromFeesAndCommissions`（净额）；毛收入 `incomefromFeesAndCommissions` 见 v2 原键（注册表未登记，见 BACKLOG P2） | **年报有明细分行（600030 2025 经纪 14.75B/资管 12.18B 等）= v2 摄取未映射 → 请补映射**（非弃列） |
+| 保险/分保（13） | `claimExpense` / `amortizeClaimExpense` / `insuranceReserveProvision` / `amortizeInsuranceReserve` / `extractUnexpireReserve` / `earnedPremiumBalance` / `reinsureIncome` / `amortizeReinsureExpense` / `uninsuranceCi` / `uninsuranceCe` / `uninsuranceCni` / `insuranceBusinessIncome` / `reinsurePremium` | 利润表无一一对应聚合；已赚保费见 `indicators` 的 `earnedPremium`（`fin_indicator` 三险企有值） | 旧 CAS 行，2023+ 新准则不再披露（601318 2021 有值、2025 无）→ 建议弃列/按年段限制 |
+| 其他经营项（7） | `operateExpense` / `operateExpenseBalance` / `operateIncomeBalance` / `otherOperatingRevenueItems` / `otherOperatingExpense` / `businessManageExpense` / `gainsLossesfromChangesinFairValue` | 仅 `gainsLossesfromChangesinFairValue` → `fairvalueChangeIncome`（死键→活键，600030 等实证）；其余无一一对应 | 死键/无独立行 → 建议弃列（`gainsLossesfromChangesinFairValue` 用 `fairvalueChangeIncome`） |
 
-注册表状态保持 `pending_identify`（勿当可用字段消费），待 v2 摄取侧确认补映射或弃列；
-若确认弃列，按 `docs/COMPATIBILITY.md` 走弃用窗口后再考虑移除。
+注册表状态保持 `pending_identify`（勿当可用字段消费），待 v2 摄取侧按族处理（证券补映射；
+保险/银行/其他确认弃列）；若确认弃列，按 `docs/COMPATIBILITY.md` 走弃用窗口后再考虑移除。

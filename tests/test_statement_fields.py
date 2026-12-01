@@ -537,11 +537,12 @@ def test_fe_interest_is_generic_not_always_empty(registry: dict) -> None:
 # 金额单位=元；601318 年报行以百万元列示，下面按 ×1e6 还原。
 
 def test_c_resolved_keys_active(registry: dict) -> None:
-    """creditorFairvalueChange / faIrDepr 经年报 PDF 源逐位对拍后升格 active。"""
+    """creditorFairvalueChange / faIrDepr / ableOci 经年报 PDF 源逐位对拍后升格 active。"""
     items = {x["id"]: x for x in registry["items"]}
     for iid, cn in (
         ("creditor_fairvalue_change", "其他债权投资公允价值变动"),
         ("fa_ir_depr", "固定资产折旧、油气资产折耗、生产性生物资产折旧"),
+        ("able_oci", "将重分类进损益的其他综合收益"),
     ):
         row = items[iid]
         assert row.get("status", "active") == "active", iid
@@ -559,15 +560,55 @@ def test_c_resolved_anchor_values() -> None:
     for v2_value, pdf_value in ((1_721_165_327.14, 1_721_165_327.14),
                                 (1_893_338_311.91, 1_893_338_311.91)):
         assert v2_value == pdf_value
+    # 600519：v2 ableOci == 年报「将重分类进损益的其他综合收益」(元)
+    for v2_value, pdf_value in ((-3_854_497.18, -3_854_497.18),
+                                (4_137_381.07, 4_137_381.07)):
+        assert v2_value == pdf_value
 
 
 def test_c_unresolved_keys_keep_pending(registry: dict) -> None:
     """年报 PDF 源复核后仍不可解的 C 键必须保持 pending 且留排除证据。"""
     items = {x["id"]: x for x in registry["items"]}
-    for iid in ("able_oci", "operate_outflow_other",
-                "kf_xsjxlyysr", "kf_kfjlrgdhbzc"):
+    for iid in ("operate_outflow_other", "kf_xsjxlyysr", "kf_kfjlrgdhbzc"):
         row = items[iid]
         assert row["status"] == "pending_identify", iid
         assert "年报 PDF" in (row.get("note") or ""), iid
+
+
+# ---- 14. 恒空族 32 键棘轮（2026-12-02 v2 + 年报 PDF 分族复核） ----
+# 集合冻结：上游补映射/弃列后升格或删除时，必须显式更新本表（防静默漂移）。
+EMPTY_ALWAYS = {
+    # 保险/分保 13（旧 CAS 行，2023+ 新准则不再披露）
+    "claim_expense", "amortize_claim_expense", "insurance_reserve_provision",
+    "amortize_insurance_reserve", "extract_unexpire_reserve",
+    "earned_premium_balance", "reinsure_income", "amortize_reinsure_expense",
+    "uninsurance_ci", "uninsurance_ce", "uninsurance_cni",
+    "insurance_business_income", "reinsure_premium",
+    # 证券手续费子项 9（年报有明细分行，v2 摄取未映射）
+    "commission_ni_other", "broker_ni", "security_underwrite_ni",
+    "agent_security_ni", "finance_adviser_ni", "fund_sale_ni",
+    "fund_manage_ni", "recommend_ni", "asset_manage_ni",
+    # 银行利息分项 3（年报仅聚合行）
+    "bank_interest_ni", "bank_interest_expense", "bank_interest_income",
+    # 其他经营项 7（死键/无独立行）
+    "other_operating_revenue_items", "other_operating_expense", "operate_expense",
+    "operate_expense_balance", "operate_income_balance",
+    "gains_losses_fair_value", "business_manage_expense",
+}
+
+
+def test_always_empty_family_ratchet(registry: dict) -> None:
+    """32 个 A 类恒空键：集合冻结 + 全部 pending + note 含分族处置。"""
+    items = {x["id"]: x for x in registry["items"]}
+    actual = {x["id"] for x in registry["items"]
+              if "恒空实证" in (x.get("note") or "")}
+    assert actual == EMPTY_ALWAYS, (
+        f"恒空族漂移：多 {sorted(actual - EMPTY_ALWAYS)} / "
+        f"缺 {sorted(EMPTY_ALWAYS - actual)}")
+    for iid in EMPTY_ALWAYS:
+        assert items[iid]["status"] == "pending_identify", iid
+        note = items[iid].get("note") or ""
+        assert "v2" in note and "年报 PDF" in note, iid
+
 
 
