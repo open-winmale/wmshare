@@ -597,14 +597,15 @@ docstring 指针指向不存在的段落）。
 
 ## 财报提取治理批遗留（2026-12-01 登记；契约见 docs/STATEMENTS_GOVERNANCE.md）
 
-科目注册表（`statements_fields.yaml`，429 条目，2026-12-01 实测）与三面键名映射已落契约，下列按优先级登记：
+科目注册表（`statements_fields.yaml`，442 条目，2026-12-02 实测）与三面键名映射已落契约，下列按优先级登记：
 
 - **P1 kf 面量纲混存治理**（已实锚三类并存：小数/原生百分数/坏存储÷100——
   `totalAssetTr`/`inventoryTr` 存储=次/100，消费侧需 ×100；根治需上游修列或
   SDK 侧按注册表声明换算，属行为变更需走版本窗）；拼音缩写键语义核实
-  （43 键 `pending_identify` = 恒空族 32 + 非恒空 11（2026-12-02 年报 PDF 源复核后实测；
+  （50 键 `pending_identify` = 恒空族 32 + 非恒空 18（2026-12-02 年报 PDF 源复核后实测；
   `feInterestIncome`/`feInterestExpense` 经全市场抽检升格 active，
-  `creditorFairvalueChange`/`faIrDepr`/`ableOci` 经年报 PDF 源逐位升格 active），
+  `creditorFairvalueChange`/`faIrDepr`/`ableOci` 经年报 PDF 源逐位升格 active；
+  同日金融业实拍补登记 OCI/其他 7 条 pending），
   其中 kf 面不可判定 4：`totalOperatingIncomeQoq`/`netProfitAttributabletoParentCompanyShareholdersQoq`/`kfjlrgdhbzc`/`xsjxlyysr`）——需上游确认语义与量纲后
   在注册表补 cn/formula 并从 pending 升格；量纲实测用 600519/000001 双票对照。
 - **P1 上游债（宽表列未填充）**：A 类恒空 **32 键** = 保险/分保 13（赔付/退保/
@@ -640,11 +641,13 @@ docstring 指针指向不存在的段落）。
   轻量替代：G6 测试层加 statements 样本 6 键交叉哨兵（不触碰生成器）。
 - **P2 StatementsAdapter / MCP outputSchema 消费注册表**：statements_fields.yaml
   是 MCP 治理批（信封 outputSchema）的天然字段源，接线待排期。
-- **P2 金融业实拍键集覆盖缺口（2026-12-02 新发现）**：`test_statement_fields` 的
-  实拍键集棘轮只覆盖 600519（非金融）+ hk/us 四司；CN 金融业键
-  `incomefromFeesAndCommissions`（手续费及佣金收入毛额）在 v2 文档有值但注册表
-  未登记（现有 `fees_commissions_income` 仅挂 `composite_hk`）。补登记需同步
-  429→430 计数与 `test_statements_adapter`；排期时一并补金融业四司实拍键集棘轮。
+- **P2 金融业实拍键集覆盖缺口 ✅ income 面已收口（2026-12-02-fin-keys）**：600036/600030
+  income 年档实拍（8,908 EC）发现 14 键未认领，本批已全部登记（`creditImpairmentLoss`
+  并入既有 `credit_impairment_loss` 列表 + 新增 13 条：active 6/ pending 7），
+  `test_financial_income_keys_claimed` 棘轮冻结。**更正**：`incomefromFeesandCommissions`
+  此前已由 `fees_commissions_income` 的 `composite_hk` 认领（适配层三字段同索引），
+  「未登记」系误判。**遗留**：金融业 balance/cashflow/indicator 面键集待同法盘点
+  （约需 6 次 live 调用）；OCI 兜底项（ableOciOther 601318 −296.6B/86.1B 大额）语义待上游。
 - **P2 `ops.*`（产销量/产能/经销商等，rptdom 内部域）未来暴露时按路线注册**；
   `fund.segments` 已核实由 catalog 契约完整治理（shape/ranges/units 齐全），无需登记注册表。
   （2026-12-02 修正：此前登记为「需登记注册表」系误判——该域单一命名体系无键名映射需求）
@@ -654,7 +657,7 @@ docstring 指针指向不存在的段落）。
   覆盖棘轮 + hk/us 恒等式位值锚入测试；消费陷阱入治理文档 §8（美股财年语义、
   存储档位跨市场分裂、Sq 族、镜像键歧义）。
 - **P2 hk 口径攻坚 ✅ 已收口（2026-12-01 第二批）**：pending 64→48（2026-12-02
-  B1 收口后实测；43 = 32 恒空 + 11 非恒空），hk 侧 13 键
+  B1 收口后实测；50 = 32 恒空 + 18 非恒空），hk 侧 13 键
   实证升格（Sq 族=上年比值×100 四司双年逐位、`currentAssetTdays` 实为周转次、
   `diviRatio` 跨口径混算拆解、快照族三司三年恒定、`perOi`=加权股本），并**修正
   两处错挂别名**（`taxEbt`≠`taxrate`、`currentRatio`≠`ld`，各建独立条目）；

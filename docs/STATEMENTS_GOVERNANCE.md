@@ -149,10 +149,11 @@ hk `roicYearly`）标 `pending_identify`。
 （9 种基全不逐位，最近差 ≥3.4e-3）、`grossProfitQoq`（非单季环比）、hk `inventoryTr`
 （分子基未锚定）、4 条 `nonoperatingItems` 条目（3 种拼写，映射污染）。
 
-注册表 pending 实测口径（2026-12-02 年报 PDF 源复核后）：共 43 键 = 恒空族 32 + 非恒空 11
+注册表 pending 实测口径（2026-12-02 年报 PDF 源复核后）：共 50 键 = 恒空族 32 + 非恒空 18
 （B1 升格 taxrate/ld/zzcjll/zzcjlltz 4 键；交叉核对升格 `feInterestIncome`/`feInterestExpense`
 2 键——财务费用项下利息收支，随机 283 司中 276/268 司非零；C 类升格
-`creditorFairvalueChange`/`faIrDepr`/`ableOci` 3 键——年报 PDF 源逐位）；条目总数 429
+`creditorFairvalueChange`/`faIrDepr`/`ableOci` 3 键——年报 PDF 源逐位；同日金融业实拍
+补登记 OCI/其他 7 条 pending）；条目总数 442
 （`test_statements_adapter` 锁死）。
 
 ### 8.3 结构性发现（逐位实锚）
