@@ -52,6 +52,8 @@
 | 错误码 `anon_unavailable` / `anon_quota` / `anon_failed` / `anon_bad_response` | 不再触发；免注册被拒改报 `ip_rate_limited` / `pool_unavailable` / `ip_banned` | 3.3.0 | 保留码（仍登记在 [ERRORS.md §5](ERRORS.md)），计划 **5.0.0** 移除 |
 | `valuation.daily_basic` 的 `circ_mv` / `float_share`：收盘 × 上游「流通股份」（该字段恒等于总股本，故 `circ_mv ≡ total_mv`） | 收盘 × **当日无限售股份**（自由流通口径，常态 `circ_mv ≤ total_mv`）；要旧口径请用 `total_mv` | 4.3.0 | 生效（行为修正：签名/字段集不变，仅数值口径；历史行以 repair 窗口为界，窗口外仍为旧口径） |
 | `cli.call`/目录门面的市场路由：body.market 恒为会话默认（缺省 cn），5 位港股码/字母码在 cn 客户端发出必报网关 `MARKET_MISMATCH`；notice 族显式 `market=` 只落 XS 脚本参数层 | 每次调用按「显式 kwargs `market=` > 代码形态推断（6 位=cn / 5 位=hk；字母码限 kline/notice 域=us）> 会话默认」解析，求值锚点随动；会话字段 `self.market` 不变。推断外情形仍会被网关拒，报错译为中文指引 | 4.9.0 | 生效（行为修正：此前必报 mismatch 的调用现按正确市场发出；显式参数与跨市场批量语义不变） |
+| `backtest.run` 不传 `begin`：自动回拉 1990 年起全历史（≈1 万根、40 万 EC） | `begin` 必传（`end` 缺省=今天）；缺省显式报 `UsageError(code="range")` 并给按需指引；原全历史口径可 `begin="1990-01-01"` 显式复现 | 4.9.6 | 生效（行为修正：防无界回拉，签名其余不变） |
+| `valuation.daily_basic_multi` 不传 `begin`：开区间回拉（每票 ≤1,500 日文档 ≈2~2.6 万 EC，大清单百万级） | `begin` 必传；缺省显式报 `UsageError(code="params")` 并给按需指引；长历史请分段 + `cost_estimate` | 4.9.6 | 生效（行为修正：防无界回拉，签名其余不变） |
 
 > 2.0.0 与 3.0.0 是无兼容负担的一次性大版本：全部破坏性变更集中在该版本，未做
 > 渐进弃用（2.0.0 拆 `_df` 与单位口径，3.0.0 拆 demo 模式——免注册试用已覆盖其

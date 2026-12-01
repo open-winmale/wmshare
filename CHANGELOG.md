@@ -11,14 +11,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [4.9.6] - 2026-12-01
 
-### Added
-
-- **typed 门面字段级返回注解**：`tools/gen_typed_api.py` 从目录 `returns_shape` 为 42 个
-  object-kind 方法生成函数式 `TypedDict`（如 `BonusSnapshotRow`），返回注解收窄为
-  `XxxRow | dict[str, Any]`；array/无 shape 方法维持 `-> Any`（默认返回 DataFrame，
-  不伪造结构）。复合字段类型（`object`/`array`/`ARR`/`map[string]any`）退化 `Any`，
-  `$gte` 等非法 Python 字段名不进 TypedDict。纯注解增强，运行时零变化。
-
 ### Changed
 
 - **按需取数护栏（防无界回拉）**：`backtest.run` 的 `begin` 改为必传（`end` 缺省=今天）——

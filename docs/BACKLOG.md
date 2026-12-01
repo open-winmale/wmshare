@@ -5,6 +5,17 @@
 > 本清单由 2026-11-19 消费端盘点产出，均不改现有合同；落地后应在此标记
 > 状态并同步 CHANGELOG 的对应版本段。
 
+## 待发版（tag 后产生，下次 MINOR 转写；转写后本节清空）
+
+- **typed 门面字段级返回注解**：`tools/gen_typed_api.py` 从目录 `returns_shape` 为 42 个
+  object-kind 方法生成函数式 `TypedDict`（如 `BonusSnapshotRow`），返回注解收窄为
+  `XxxRow | dict[str, Any]`；array/无 shape 方法维持 `-> Any`（默认返回 DataFrame，
+  不伪造结构）。复合字段类型（`object`/`array`/`ARR`/`map[string]any`）退化 `Any`，
+  `$gte` 等非法 Python 字段名不进 TypedDict。纯注解增强，运行时零变化。
+  （2026-12-01 从已发布 [4.9.6] 段摘除——并发发版 `4e086bf` 的 pathspec 提交把当时
+  尚未提交的本条卷进了已发布 CHANGELOG；wheel 实证 v4.9.6 无此内容，实际随 4.9.7
+  交付。）
+
 ## `valuation.daily_basic` 增强候选
 
 | 候选 | 预期效果 | 状态 |
