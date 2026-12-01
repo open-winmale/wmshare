@@ -19,7 +19,7 @@ def sa() -> StatementsAdapter:
 def test_load_registry_counts(sa: StatementsAdapter) -> None:
     stats = {s["statement"]: s for s in sa.statements()}
     assert set(stats) == {"bs", "is", "cf", "kf"}
-    assert sum(s["items"] for s in stats.values()) == 271
+    assert sum(s["items"] for s in stats.values()) == 427
     assert all(s["active"] + s["pending"] == s["items"] for s in stats.values())
 
 
@@ -31,12 +31,33 @@ def test_sections_summary(sa: StatementsAdapter) -> None:
 # ---- 反查主用例 ----
 
 def test_by_composite_reverse(sa: StatementsAdapter) -> None:
-    row = sa.by_composite("totalAsset")
+    row = sa.by_composite("totalAsset", "bs")
     assert row is not None and row["id"] == "total_assets"
     assert row["unit_kind"] == "money" and row["statement"] == "bs"
     inc = sa.by_composite("operateIncome", "is")
     assert inc is not None and inc["id"] == "total_revenue"
     assert inc["note_code"] == ["TR"]
+
+
+def test_by_composite_hkus_market_aliases(sa: StatementsAdapter) -> None:
+    """hk/us 市场键别名（composite_hk/composite_us）与 CN 标量同索引反查。"""
+    # hk 别名挂既有条目 / us 别名 / hk·us 专属新条目
+    assert sa.by_composite("turnover", "is")["id"] == "total_revenue"
+    assert sa.by_composite("capitalSurplus", "bs")["id"] == "capital_reserve"
+    assert sa.by_composite("speedRatio", "kf")["id"] == "kf_sd"
+    assert sa.by_composite("longtermLiab", "bs")["id"] == "long_term_debt"
+    assert sa.by_composite("cashandCashEquivalents", "bs")["id"] == "cash_and_equivalents"
+    assert sa.by_composite("loanDeposit", "kf")["unit_kind"] == "percent"
+
+
+def test_by_composite_mirror_key_ambiguous_unscoped(sa: StatementsAdapter) -> None:
+    """hk 盘点后镜像键跨面并存（bs/kf 同键）：不带 statement 反查=歧义返回 None，
+    消费侧必须带 statement（契约行为，docs/STATEMENTS_GOVERNANCE.md §hk-us）。"""
+    assert sa.by_composite("totalAsset") is None
+    assert sa.by_composite("totalAsset", "bs")["id"] == "total_assets"
+    assert sa.by_composite("totalAsset", "kf")["id"] == "kf_total_asset"
+    # 不受影响的单面键照旧
+    assert sa.by_composite("monetaryfunds")["id"] == "monetary_funds"
 
 
 def test_by_composite_ambiguous_without_scope_returns_none(sa: StatementsAdapter) -> None:

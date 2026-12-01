@@ -619,10 +619,13 @@ docstring 指针指向不存在的段落）。
 - **P2 `ops.*`（产销量/产能/经销商等，rptdom 内部域）未来暴露时按路线注册**；
   `fund.segments` 已核实由 catalog 契约完整治理（shape/ranges/units 齐全），无需登记注册表。
   （2026-12-02 修正：此前登记为「需登记注册表」系误判——该域单一命名体系无键名映射需求）
-- **P2 hk/us composite 键集盘点登记**（2026-12-01 实拍取样）：HK 00700 income 32/balance 57 键、
-  US AAPL income 27/balance 30 键（cashflow/indicators 面未盘），IFRS/US-GAAP 科目语义逐条
-  核实后进注册表（cn 模板重叠键直接挂 composite 别名，新键按 standard-cn 登记）；
-  `stdReportDate` 为 hk/us 面混入的元数据列（同 cn `reportYear`，kind: meta 消费侧过滤）
+- **P2 hk/us composite 键集盘点登记 ✅ 已收口（2026-12-01-hkus）**：四司实拍
+  （00700/00005/AAPL/MSFT 四面 annual）——263 未认领键全部归位（55 条挂
+  composite_hk/composite_us 别名 + 156 新条目，注册表 271→427），键集 100% 认领
+  覆盖棘轮 + hk/us 恒等式位值锚入测试；消费陷阱入治理文档 §8（美股财年语义、
+  存储档位跨市场分裂、Sq 族、镜像键歧义）。遗留→见治理文档 §9：档位不可互推键
+  （hk inventoryTr/currentAssetTdays、us totalAssetTdays、hk roicYearly）、
+  快照基价键（peTtm/pbTtm/dividendRate）、Sq 比值族、跨市场档位上游统一。
 - **P3 上游债移交**：单位 gate 覆盖面（600938 类表题误吞单位词 80/145 张）、
   附注车道三处实现收敛（note_index 并集/notes_for 回落/政策双车道）、
   `note_index` 目录码 53 vs NOTE_BY_CODE 52 差一码核实、deepread 手写政策数据

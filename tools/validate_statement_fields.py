@@ -6,8 +6,9 @@
   2. 条目枚举合法性：statement / section（与 statement 匹配）/ kind /
      unit_kind（复用 validate_units.UNIT_VOCAB）/ caliber（复用 taxonomy.yaml
      calibers）/ status
-  3. id 全局唯一；composite 键在同一 statement 作用域内唯一（跨表同名键合法，
-     如 financeExpense 同现于利润表与现金流量表）
+  3. id 全局唯一；composite 键（含 composite_hk/composite_us 市场字段）在同一
+     statement 作用域内唯一（跨表同名键合法，如 financeExpense 同现于利润表与
+     现金流量表；同条目 CN 标量与市场字段重复键合法，如 us shareCapital）
   4. note_code 双向引用闭合：条目引用的目录码必须登记；目录码 anchors 必须
      指回已登记条目（join 源=上游 gen_note_links_xs.py anchor_id）
   5. kind 语义：derived 必须带 formula；total 标记只允许 disclosed；active 条目
@@ -125,9 +126,20 @@ def _check_item(idx: int, item: dict, *, calibers: set[str],
         errs.append(f"{ident}: metric_code {metric_code!r} 不在 metrics.json")
 
     if kind == "disclosed" and statement != "kf" and not item.get("composite") \
+            and not item.get("composite_hk") and not item.get("composite_us") \
             and status == "active" and not item.get("note"):
         errs.append(f"{ident}: composite 键缺省且无 note 说明（未观察≠不存在，须注明）")
     return errs
+
+
+def _composite_keys(item: dict) -> list[tuple[str, str]]:
+    """条目全部 composite 键（CN 标量 + hk/us 市场字段，标量或列表兼容）。"""
+    out: list[tuple[str, str]] = []
+    for field in ("composite", "composite_hk", "composite_us"):
+        v = item.get(field)
+        for key in ([v] if isinstance(v, str) else (v or [])):
+            out.append((field, key))
+    return out
 
 
 def validate(registry: dict, metrics: dict, taxonomy: dict) -> list[str]:
@@ -156,13 +168,15 @@ def validate(registry: dict, metrics: dict, taxonomy: dict) -> list[str]:
             if ident in ids:
                 errors.append(f"items[{ident}]: id 重复")
             ids.add(ident)
-            composite = item.get("composite")
-            if composite:
-                scope = (item.get("statement") or "?", composite)
-                if scope in composite_seen:
+            # composite 键按 statement 作用域唯一（composite/composite_hk/composite_us
+            # 联合扫描；同条目 CN 标量与市场字段重复键合法，如 us shareCapital=CN 同名键）
+            for _field, key in _composite_keys(item):
+                scope = (item.get("statement") or "?", key)
+                seen_id = composite_seen.get(scope)
+                if seen_id is not None and seen_id != ident:
                     errors.append(
-                        f"items[{ident}]: composite 键 {composite!r} 在 "
-                        f"statement={scope[0]} 内与 {composite_seen[scope]} 重复")
+                        f"items[{ident}]: composite 键 {key!r} 在 "
+                        f"statement={scope[0]} 内与 {seen_id} 重复")
                 composite_seen[scope] = ident
 
     note_codes = registry["note_codes"]

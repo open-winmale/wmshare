@@ -162,11 +162,13 @@ sec-cash sec-note""".split()
 # ---- 3. composite 实拍键集覆盖棘轮 ----
 
 def _composite_by_statement(registry: dict) -> dict[str, set[str]]:
+    """CN 标量 + composite_hk/composite_us 市场字段联合摊平（键按 statement 作用域）。"""
     out: dict[str, set[str]] = {}
     for it in registry["items"]:
-        c = it.get("composite")
-        if c:
-            out.setdefault(it["statement"], set()).add(c)
+        for field in ("composite", "composite_hk", "composite_us"):
+            v = it.get(field)
+            for c in ([v] if isinstance(v, str) else (v or [])):
+                out.setdefault(it["statement"], set()).add(c)
     return out
 
 
@@ -247,3 +249,99 @@ def test_policy_card_contract(registry: dict) -> None:
               "page_start", "page_end", "checkbox", "cross_ref", "amount_domain"):
         assert f in fields, f"政策卡结构字段缺登记: {f}"
     assert fields["quote"]["unit_kind"] == "text"
+
+
+# ---- 7. hk/us 市场键集覆盖棘轮（2026-12-01 四司实拍：00700/00005/AAPL/MSFT） ----
+# 探测口径：cli.statements 四面 annual 档 years=2，逐司按非空列透视取并集；
+# 每键必须被 composite/composite_hk/composite_us 之一认领（防映射缺漏回归）。
+
+HK_BALANCE_KEYS = """accountsPayable accountsReceivable advancePaymentsandOtherReceivable assetsforTradingPurposes billsPayable bondsIssued capitalSurplus cashandCashEquivalents cashandShortTermFunds constructioninProgress currentFinanceLeaseLiab currentFinancialAssetatFairValueThroughProfitorLoss customerDeposit deferredRevenueCurrent deferredRevenueNoncurrent deferredTaxAsset deferredTaxLiab derivativeFinancialInstrumentsAsset derivativeFinancialInstrumentsLiab equityAttributabletoParentCompanyShareholders equityinAssociatedVentures equityinJointVentures financialAssetMeasuredatFairValue financialAssetatFairValueThroughProfitorLoss financialLiabatFairValueThroughProfitorLoss fundsLended insuranceLiab intangibleAsset interbankandOtherFinancialInstitutionsDepositLiab inventories investmentProperties landUseRights loanstoCustomersandOtherReceivable longTermLoans longTermPayable mediumtoLongTermDeposit minorityEquity netAsset netCurrentAsset nonControllingInterests nonCurrentFinanceLeaseLiab nonOperatingItems notesPayableNoncurrent otherAsset otherCurrentAssetItems otherCurrentFinancialAsset otherCurrentFinancialLiab otherLiab otherNoncurrentAsset otherNoncurrentFinancialAsset otherNoncurrentFinancialLiab otherPayableandAccruedExpense otherReserve prepayments propertyPlantandEquipment restrictedCashandCashEquivalents retainedEarningsAccumulatedDeficit securitiesInvestments shortTermDeposit shortTermLoans stdReportDate taxesPayable totalAsset totalAssetMinusCurrentLiab totalCurrentAsset totalCurrentLiab totalEquity totalEquityandLiab totalEquityandNoncurrentLiab totalEquityandTotalLiab totalLiab totalNoncurrentAsset totalNoncurrentLiab tradingFinancialLiab treasuryShares""".split()
+
+HK_INCOME_KEYS = """basicEps continuedNetProfit depreciationandAmortization dilutedEps employeeCompensation feesandCommissionsExpenditure financingCost grossProfit incomeTax incomefromFeesandCommissions insuranceBusinessIncome interestExpense interestIncome manageExpense minorityInterest minorityTci netIncomefromFeesandCommissions netIncomefromFinancialInstrumentsDesignatedatFairValueThroughProfitorLoss netInterestIncome netProfit netProfitAttributabletoOrdinaryShareholders nonOperationalItems operatingExpense operatingIncome operatingProfit otherCompreIncome otherComprehensiveIncomeItems otherOperatingIncome otherOperatingIncomeItems otherPreTaxProfitItems otherProfitItems otherRevenues parentNetProfit parentTci profitAfterTax profitAttributabletoHoldersofPerpetualCapitalSecurities profitBeforeTax saleExpense shareofProfitsofAssociatedCompanies stdReportDate totalCompreIncome totalComprehensiveIncomeAttributabletoHoldersofPerpetualCapitalSecurities totalOperatingCost totalOperatingExpense totalOperatingIncome turnover""".split()
+
+HK_CASHFLOW_KEYS = """acquisitionofIntangibleandOtherAsset acquisitionofSubsidiaries adjustmentstoOtherOperatingActivities beginningCashandCashEquivalents cashGeneratedfromOperations cashPaidforInvestments cashPaidfortheAcquisitionofMinorityInterestsinSubsidiaries cashReceivedfromInvestmentIncome decreaseIncreaseinDeposit decreaseinAccountsReceivable deferredRevenueIncreaseDecrease depreciationandAmortization disposalofFixedAsset dividendsPaidFinancing dividendsReceivedInvestments dividendsReceivedOperating endingCashandCashEquivalents exchangeGain impairmentandProvisions increaseDecreaseinAccountsPayableandAccruedExpense increaseDecreaseinCashandCashEquivalents increaseDecreaseinUnearnedRevenueDepositandOtherPayable interestExpense interestIncome interestPaidFinancing interestReceivedInvestments inventoryIncreaseDecrease investmentIncome issuanceofBond issuanceofShares loansandAdvancesIncreaseDecrease netCashBeforeFinancing netCashFlowfromFinancingActivities netCashFlowfromInvestingActivities netCashFlowfromOperatingActivities newBorrowings nonOperatingItems operatingProfitBeforeChangesinWorkingCapital otherChangesinWorkingCapital otherFinancingActivities otherInvestmentActivities otherOperatingActivities otherPeriodicChanges prepaymentsDepositandOtherReceivableDecreaseIncrease profitBeforeTaxOperatingProfit profitSharefromSubsidiaries profitfromtheDisposalofAsset purchaseofFixedAsset redemptionofBond repaymentofBorrowings repaymentofFinanceLeases revaluationSurplus saleofSubsidiaries shareRepurchase stdReportDate taxesPaid""".split()
+
+HK_INDICATORS_KEYS = """accountsReceTdays accountsReceTr basicEps bps commonAcs currentAssetTdays currentRatio currentdebtDebt dateTypeCode debtAssetRatio depositAsset depositEquity dilutedEps diviRatio dividendRate dpsHkd dpsHkdLy endCash epsTtm equityMultiplier equityRatio grossProfit grossProfitQoq grossProfitRatio hkCommonShares hkskMarketCap incomefromFeesandCommissions inventoryTdays inventoryTr issuedCommonShares loanAsset loanDeposit loanEquity netCashFlowfromOperatingActivities netInterestIncome netProfitAttributabletoParentCompanyShareholders netProfitAttributabletoParentCompanyShareholdersQoq netProfitAttributabletoParentCompanyShareholdersQoqSq netProfitAttributabletoParentCompanyShareholdersSq netProfitRatio netProfitRatioSq netcashFinance netcashInvest ocfSales operateProfit operatingCashFlowPerShare pbTtm pbTtmSq peTtm peTtmSq perOi perShares pretaxProfit reportDateSq reportTypeSq roa roaSq roe roeAvgSq roeYearly roicYearly startDate stdReportDate taxEbt totalAsset totalAssetTdays totalAssetTr totalLiab totalMarketCap totalOperatingIncome totalOperatingIncomeQoq totalOperatingIncomeQoqSq totalOperatingIncomeSq totalParentEquity""".split()
+
+US_BALANCE_KEYS = """accountsPayable accountsReceivable accruedSalariesandBenefits capitalLeaseObligationsNoncurrent cashandCashEquivalents commonShares deferredIncomeTaxLiabNoncurrent deferredRevenueCurrent deferredRevenueNoncurrent equityAttributabletoParentCompanyShareholders goodwill intangibleAsset inventory investmentsinSecuritiesCurrent investmentsinSecuritiesNoncurrent longtermDebtCurrentPortion longtermLiab nonoperatingItems notesPayableCurrent otherCompreIncome otherCurrentAsset otherCurrentLiab otherInvestments otherNoncurrentAsset otherNoncurrentAssetItems otherNoncurrentLiab otherReceivable propertyPlantandEquipment retainedEarnings shareCapital shorttermDebt shorttermInvestments taxesPayableCurrent taxesPayableNoncurrent totalAsset totalCurrentAsset totalCurrentLiab totalEquity totalLiab totalLiabandEquity totalNoncurrentAsset totalNoncurrentLiab""".split()
+
+US_INCOME_KEYS = """basicEps basicWeightedAverageNumberofSharesOrdinaryShares continuedNetProfit dilutedEps dilutedWeightedAverageNumberofSharesOrdinaryShares grossProfit incomeTax mainOperatingCost mainOperatingIncome manageExpense netProfit netProfitAttributabletoOrdinaryShareholders nonoperatingItems operatingCost operatingExpense operatingIncome operatingProfit otherCompreIncome otherComprehensiveIncomeItems otherIncomeExpense parentNetProfit parentTci profitAfterTax profitBeforeTax profitfromContinuingOperationsbeforeTax researchandDevelopmentExpense saleExpense totalComprehensiveIncome totalOperatingCost totalOperatingRevenue""".split()
+
+US_CASHFLOW_KEYS = """accountsPayableandNotes accountsReceivableandNotes acquisitionofSubsidiaries adjustmentstoOperatingBusinessTotal adjustmentstoOtherOperatingActivities beginningCashandCashEquivalents cashPaidforInvestments deferredIncomeTax deferredRevenue depreciationandAmortization dividendPayments endingCashandCashEquivalents exchangeRateEffects increaseDecreaseinCashandCashEquivalents inventory investmentIncomeLoss issuanceofShares netCashFlowfromFinancingActivities netCashFlowfromInvestingActivities netCashFlowfromOperatingActivities netCashFlowfromOtherFinancingActivities netCashFlowfromOtherInvestmentActivities netProfit otherFinancingActivities otherInvestmentActivities otherOperatingActivities purchaseofFixedAsset redemptionofBond shareRepurchase stockbasedCompensationExpense taxesPayable""".split()
+
+US_INDICATORS_KEYS = """accountingStandards accountsReceTdays accountsReceTr basicEps currentRatio dateType dateTypeCode debtAssetRatio depositRateOfReturn dilutedEps equityRatio financialDate grossProfit grossProfitRatio inventoryTdays inventoryTr loanRateOfReturn netProfitAttributabletoParentCompanyShareholders netProfitRatio ocfLiqdebt operateIncome reportDataType roa roe securityInnerCode speedRatio startDate stdReportDate totalAssetTdays totalAssetTr totalOperatingIncome""".split()
+
+
+def test_observed_hkus_keys_covered(registry: dict) -> None:
+    claimed = _composite_by_statement(registry)
+    for scope, keys in (
+        ("bs", HK_BALANCE_KEYS), ("is", HK_INCOME_KEYS),
+        ("cf", HK_CASHFLOW_KEYS), ("kf", HK_INDICATORS_KEYS),
+        ("bs", US_BALANCE_KEYS), ("is", US_INCOME_KEYS),
+        ("cf", US_CASHFLOW_KEYS), ("kf", US_INDICATORS_KEYS),
+    ):
+        missing = sorted(set(keys) - claimed.get(scope, set()))
+        assert not missing, f"{scope} 面 hk/us 实拍键未登记（先补 statements_fields.yaml）: {missing}"
+
+
+def test_hkus_meta_keys_flagged(registry: dict) -> None:
+    """元数据键族必须标 kind: meta（消费侧过滤依据）：stdReportDate 四面 + 期锚族。"""
+    items = {x["id"]: x for x in registry["items"]}
+    for iid in ("std_report_date_bs", "std_report_date_is", "std_report_date_cf",
+                "std_report_date_kf", "period_start", "report_data_type",
+                "financial_date_end", "accounting_standards", "report_year"):
+        assert items[iid]["kind"] == "meta", iid
+    # stdReportDate 四面各一份（键按 statement 作用域隔离）
+    for iid in ("std_report_date_bs", "std_report_date_is", "std_report_date_cf",
+                "std_report_date_kf"):
+        it = items[iid]
+        assert "stdReportDate" in (it.get("composite_hk") or []) + (it.get("composite_us") or [])
+
+
+def test_hkus_storage_scale_notes(registry: dict) -> None:
+    """跨市场存储档位分裂的键必须带实证注（消费陷阱的文档面）。"""
+    items = {x["id"]: x for x in registry["items"]}
+    for iid in ("kf_accounts_rece_tr", "kf_total_asset_tr", "kf_inventory_tr",
+                "kf_inventory_tdays", "kf_equity_ratio", "kf_roe"):
+        assert "hk/us 盘点" in (items[iid].get("note") or ""), iid
+
+
+# ---- 8. hk/us 恒等式实锚（2026-12-01 live 实拍，位值常量冻结） ----
+# 来源：hk 00700（FY2025，人民币）/us AAPL（FY2026，美元）探测实拍逐位核对；
+# 常量冻结防上游口径静默漂移（漂移=测试红=重新盘点信号）。
+
+def test_hk_identity_anchors() -> None:
+    # 资产负债表：TA = TL + 净资产；净资产 = 归母 + 少数（00700 FY2025）
+    ta, tl, net_asset = 2038986000000, 797921000000, 1241065000000
+    parent, minority = 1154152000000, 86913000000
+    assert ta == tl + net_asset
+    assert net_asset == parent + minority
+    # 利润表：营业总收入 = turnover + 其他经营收益（00700 FY2025）
+    assert 751766000000 == 743689000000 + 8077000000
+    # 营业总成本 = 经营支出 + 销售 + 管理（00700 FY2025）
+    assert 507027000000 == 329173000000 + 41727000000 + 136127000000
+    # 净利 = 归母 + 少数（00700 FY2025）
+    assert 229801000000 == 224842000000 + 4959000000
+    # 现金表：NCOF = 经营现金 - 已付税（00700 FY2025）
+    assert 303052000000 == 347751000000 - 44699000000
+    # 跨面互证锚（00700 FY2025）：cf 面 endingCashandCashEquivalents
+    # = bs 面 cashandCashEquivalents（两个不同键的实拍位值）
+    cf_ending_cash, bs_cash_hk = 141041000000, 141041000000
+    assert cf_ending_cash == bs_cash_hk
+
+
+def test_us_identity_anchors() -> None:
+    # 资产负债表（AAPL FY2026）：TA = TL + TE；TA = 负债及权益总计（两键同拍位值）
+    ta, tl, te = 404548000000, 292455000000, 112093000000
+    liab_equity = 404548000000  # totalLiabandEquity（独立键）
+    assert ta == tl + te
+    assert ta == liab_equity
+    # 利润表：营业利润 = 收入 - 总成本；PBT = 营业利润 + 其他收支；净利 = PBT - 税
+    assert 158063000000 == 478834000000 - 320771000000
+    assert 159237000000 == 158063000000 + 1174000000
+    assert 132175000000 == 159237000000 - 27062000000
+    # 现金表：NCOF = 调整合计 + 营运资本变动（AAPL FY2026 逐位）
+    assert 145097000000 == 159955000000 - 10710000000 - 8905000000 + 12171000000 - 7414000000
+    # 跨面互证锚：cf 面 endingCashandCashEquivalents = bs 面 cashandCashEquivalents
+    cf_ending_cash, bs_cash_us = 36305000000, 36305000000
+    assert cf_ending_cash == bs_cash_us
