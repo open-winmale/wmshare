@@ -1,5 +1,5 @@
 id: fund.statements
-version: 1.4.0
+version: 1.5.0
 cn: 财务报表
 kind: raw
 category: fundamentals
@@ -25,6 +25,11 @@ notes:
     口径与溯源列）；SDK 对外报表（cli.statements 三加一）读取全市场宽表
     fin_income / fin_balance / fin_cashflow / fin_indicator（季度粒度、披露
     原币、列名=披露科目原文），由 SDK 内置读取脚本实现，不经本目录函数'
+  - '科目口径治理：三面键名（composite 宽表 camelCase / rptdom snake_case /
+    树视图+附注 UPPER 码族）的映射与单位分类统一登记在
+    _catalog/statements_fields.yaml（科目注册表），治理契约见
+    docs/STATEMENTS_GOVERNANCE.md；composite 行键本身不翻译，映射由消费侧
+    按注册表负责'
 functions:
   - name: rptdom.statement
     cn: 三报表科目×期次透视
@@ -36,7 +41,18 @@ functions:
          enum: [fin.balance_sheet, fin.income_statement, fin.cashflow_statement],
          desc: 报表域全名（非 income/balance 短名；对应 fin.balance_sheet/fin.income_statement/fin.cashflow_statement）}
       - {name: opts, type: object, required: false, desc: '{scope: 合并|母公司(默认合并), n: 期数(默认5), years: 年份数组}'}
-    returns: {desc: ARR · 科目行（科目代码/中文名×期次列）}
+    returns:
+      desc: ARR · 科目行（科目代码/中文名×期次列）
+      shape:
+        kind: array
+        cn: 科目行
+        items:
+          kind: object
+          cn: 科目行
+          fields:
+            - {name: k, type: string, cn: 科目 id（snake_case，注册表 canonical）}
+            - {name: cn, type: string, cn: 科目中文名（披露原文）}
+            - {name: vals, type: object, cn: 期次→数值（披露原币；年报档键=纯年份）}
     example: 'rptdom.statement("600519", "fin.income_statement", {"scope": "合并", "n": 5})'
   - name: rptdom.statement_years
     cn: 报表可用年报（Q4 档，降序）
@@ -59,7 +75,21 @@ functions:
          enum: [fin.balance_sheet, fin.income_statement, fin.cashflow_statement],
          desc: 报表域全名（非 income/balance 短名）}
       - {name: opts, type: object, required: false, desc: 同 statement（差额/差额占比%为派生计算）}
-    returns: {desc: 'ARR · 科目行 + 合并/母公司/差额/差额占比'}
+    returns:
+      desc: 'ARR · 科目行 + 合并/母公司/差额/差额占比'
+      shape:
+        kind: array
+        cn: 比较科目行
+        items:
+          kind: object
+          cn: 比较科目行
+          fields:
+            - {name: k, type: string, cn: 科目 id}
+            - {name: cn, type: string, cn: 科目中文名}
+            - {name: c, type: object, cn: 合并口径 期次→数值（披露原币）}
+            - {name: p, type: object, cn: 母公司口径 期次→数值}
+            - {name: diff, type: object, cn: 差额 期次→数值（原币）}
+            - {name: diffp, type: object, cn: 差额占比 期次→小数（SDK 已换算）}
     example: 'rptdom.statement_compare("600519", "fin.income_statement", {"n": 2})'
     units: {diffp: percent}
     checks: [diffp_ratio]
@@ -77,7 +107,23 @@ functions:
          enum: [fin.balance_sheet, fin.income_statement, fin.cashflow_statement],
          desc: 报表域全名（非 income/balance 短名）}
       - {name: opts, type: object, required: false, desc: 同 statement}
-    returns: {desc: ARR · 树序科目行；含派生比率行（LD/IBD_RATE/GM 等 pct 行）}
+    returns:
+      desc: ARR · 树序科目行；含派生比率行（LD/IBD_RATE/GM 等 pct 行）
+      shape:
+        kind: array
+        cn: 树序科目行（行键=UPPER 码族，与附注目录码同族；映射见注册表 tree_code）
+        items:
+          kind: object
+          cn: 树行
+          fields:
+            - {name: k, type: string, cn: 树码（UPPER；普通科目 MFNS/AR/TA 等、派生 GM/DART/LD 等、分节 sec-*）}
+            - {name: cn, type: string, cn: 科目中文名}
+            - {name: vals, type: object, cn: 期次→数值（科目行=披露原币；pct 行=原生百分数如 DART 16.42；fmt=x 行=倍数）}
+            - {name: t, type: float64, cn: 合计行标记（=1）, optional: true}
+            - {name: ol, type: string, cn: 树层级序号, optional: true}
+            - {name: drv, type: float64, cn: 派生行标记（=1）, optional: true}
+            - {name: pct, type: float64, cn: 原生百分数行标记（=1）, optional: true}
+            - {name: fmt, type: string, cn: 展示格式（x=倍数行）, optional: true}
     example: 'rptdom.statement_tree("600519", "fin.balance_sheet", {"scope": "合并", "n": 5})'
     notes: ['主体为披露原值科目；drv 派生行为计算值，数值口径按行内标记区分：
       pct 行 vals 为原生百分数（未换算，如 DART 16.4 = 16.4%）、fmt="x" 行为倍数、
@@ -111,7 +157,17 @@ functions:
       - {name: sym, type: string, required: true, desc: 6 位裸码}
       - {name: code, type: string, required: true, desc: 科目目录码（如 MFNS/IO/PPE，53 码见附注目录；不认中文名——中文名匹配走 cli.statements.notes 组合面）}
       - {name: period, type: string, required: true, desc: 报告期 YYYY-MM-DD（年报/半年报档）}
-    returns: {desc: 'MAP · {code, cn, period, source 车道, sections[附注卡]}'}
+    returns:
+      desc: 'MAP · {code, cn, period, source 车道, sections[附注卡]}'
+      shape:
+        kind: map
+        cn: 附注原文卡
+        fields:
+          - {name: code, type: string, cn: 科目目录码（UPPER，见注册表 note_codes）}
+          - {name: cn, type: string, cn: 科目中文名}
+          - {name: period, type: string, cn: 报告期}
+          - {name: source, type: string, cn: 提取车道（全文优先/存量回落）}
+          - {name: sections, type: array, cn: "附注卡数组（title/columns/rows[item+c1..cN+row_type]/page/unit_note/unit_scale；金额=披露原值字符串千分位，不解析不换算）"}
     example: 'rptdom.notes_for("600519", "IO", "2025-12-31")'
     notes: ['附注提取原文卡：columns/rows[{item, c1..cN, row_type}] 为披露原值
       字符串（千分位），单位语义见卡内 unit_note/unit_scale；合计行以
@@ -127,7 +183,19 @@ functions:
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码}
       - {name: period, type: string, required: true, desc: 报告期 YYYY-MM-DD（年报档）}
-    returns: {desc: 'MAP · 财报口径报表行值（合并口径）'}
+    returns:
+      desc: 'MAP · 财报口径报表行值（合并口径）'
+      shape:
+        kind: map
+        cn: 报表行值卡
+        fields:
+          - {name: symbol, type: string, cn: 股票代码}
+          - {name: period, type: string, cn: 报告期}
+          - {name: unit, type: string, cn: 单位注记（as-reported）}
+          - {name: unit_scale, type: float64, cn: 单位换算系数}
+          - {name: values, type: object, cn: 目录码→数值（键=UPPER 目录码，见注册表 note_codes；辅助对拍轨，对账以三表为准）}
+          - {name: codes, type: array, cn: 覆盖目录码清单, optional: true}
+          - {name: anchors, type: array, cn: 锚点信息, optional: true}
     example: 'rptdom.note_stmt_values("601088", "2025-12-31")'
     notes: ['**口径警示（勿与三表混用）**：本函数返回由附注提取车道重建的报表
       行值（全文车道优先、存量回落，构建期已定线），**不是**认证三表宽表

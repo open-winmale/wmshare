@@ -143,3 +143,15 @@ facades:
       amount: money
       oi: zhang
     note: "期权 T 型截面；price/zhang/money 为文档审计 token 不换算"
+  "statements":
+    # 财报提取组合面（cli.statements.balance/income/cashflow/indicators 行式载荷）：
+    # vals=披露原币（CN=元，HK/US=原币，不跨币种换算）。money/text 均为文档审计
+    # token（不在 CONVERSIONS 词表，_facades_units 装载层即剔除）——运行时零换算，
+    # 零破坏实证见 tests/test_statement_fields.py。逐科目单位（每股/天数/倍数/原生
+    # 百分数等）不随列恒定，统一登记在 statements_fields.yaml 注册表（unit_kind 轴）；
+    # 附注卡/政策卡原值字符串（unit_note/unit_scale 透传）同本组、不解析。
+    fields:
+      k: text
+      cn: text
+      vals: money
+    note: "财报提取面文档审计组；逐科目单位见 statements_fields.yaml，本组不触发运行时换算"

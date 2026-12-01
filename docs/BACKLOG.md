@@ -588,3 +588,36 @@ docstring 指针指向不存在的段落）。
   首跑 `fail=16`（触发 `AirflowFailException: errors=25 rate=12%`）——
   **fail 清零**。13 票 warn 全是 1~2 桶 2~5 分钱差（低价股快照粒度噪声，
   量侧分毫不差），按校准后的语义只进 recon_log 不拉警报。
+
+## 财报提取治理批遗留（2026-12-01 登记；契约见 docs/STATEMENTS_GOVERNANCE.md）
+
+科目注册表（`statements_fields.yaml`，271 条目）与三面键名映射已落契约，下列按优先级登记：
+
+- **P1 kf 面量纲混存治理**（已实锚三类并存：小数/原生百分数/坏存储÷100——
+  `totalAssetTr`/`inventoryTr` 存储=次/100，消费侧需 ×100；根治需上游修列或
+  SDK 侧按注册表声明换算，属行为变更需走版本窗）；拼音缩写键语义核实
+  （46 键 `pending_identify`，其中 kf 面不可判定 6 + 恒空族 33：
+  `jyxjlyysr`/`kfjlrgdhbzc`/`mgwfplrtz`/`bpstz` 等）——需上游确认语义与量纲后
+  在注册表补 cn/formula 并从 pending 升格；量纲实测用 600519/000001 双票对照。
+- **P1 上游债（宽表列未填充）**：保险科目族（赔付/退保/准备金/分保等 13 键）与
+  证券手续费子项族（经纪/承销/资管/顾问等 8 键）、银行利息分项（bank*/fe* 5 键）
+  在 fin_* 宽表系统性为 0——四司实测（平安银行/中国平安/中信证券/中国人寿 2024）
+  确认，键净额已并入聚合列；上游修列或确认弃列前，注册表以恒空 pending 挡位。
+  （已实施收口 2026-12-01：`deferredIncomeTax`≡dtAssetReduce、头寸四键=现金+等价物
+  恒等式、`qycs`=TA/totalEquity、`sd`=速动比率、`xjllb`=NCOF/TCL、`profitAfterTax`
+  ≡netProfit、djd*三键=单季环比×100、拼音 tz 族 8 键同比%——均逐位互证后升格）
+- **P2 组合面进 fields.json 管线**：G6 字段对账目前不覆盖 cli.statements.*
+  （fields.json 零 statements 键；api_pack 已有 8 实拍）——管线支持后 G6 可对账。
+- **P2 IndicatorAdapter / MCP outputSchema 消费注册表**：statements_fields.yaml
+  是 MCP 治理批（信封 outputSchema）的天然字段源，接线待排期。
+- **P2 `ops.*`（产销量/产能/经销商等，rptdom 内部域）未来暴露时按路线注册**；
+  `fund.segments` 已核实由 catalog 契约完整治理（shape/ranges/units 齐全），无需登记注册表。
+  （2026-12-02 修正：此前登记为「需登记注册表」系误判——该域单一命名体系无键名映射需求）
+- **P2 hk/us composite 键集盘点登记**（2026-12-01 实拍取样）：HK 00700 income 32/balance 57 键、
+  US AAPL income 27/balance 30 键（cashflow/indicators 面未盘），IFRS/US-GAAP 科目语义逐条
+  核实后进注册表（cn 模板重叠键直接挂 composite 别名，新键按 standard-cn 登记）；
+  `stdReportDate` 为 hk/us 面混入的元数据列（同 cn `reportYear`，kind: meta 消费侧过滤）
+- **P3 上游债移交**：单位 gate 覆盖面（600938 类表题误吞单位词 80/145 张）、
+  附注车道三处实现收敛（note_index 并集/notes_for 回落/政策双车道）、
+  `note_index` 目录码 53 vs NOTE_BY_CODE 52 差一码核实、deepread 手写政策数据
+  （600900 depreciation_policy 逐司手写无管线）管线化。
