@@ -45,7 +45,7 @@
 #     未换算）、money=披露原币（元/港币/美元，不跨币种换算）、per_share=每股金额。
 
 schema_version: 1
-registry_version: "2026-12-02-v2-recheck"
+registry_version: "2026-12-02-v2-crosscheck"
 
 sections:
   bs_ca: 资产·流动
@@ -168,8 +168,8 @@ items:
   - {id: net_interest_income, cn: 利息净收入, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: netInterestIncome, note: 金融业科目}
   - {id: bank_interest_ni, cn: '', statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: bankInterestNi, status: pending_identify, note: 恒空实证：键存在于宽表但全行业实测为 0（平安银行/中国平安/中信证券/中国人寿 2024 四司）；2026-12-02 v2 原生文档复核（v1 已下线，fin_income 文档 created 2026-10-27 至 11-30）子项仍恒 0、同文档聚合键有值——非 v1 迁移残留，待 v2 摄取侧确认补映射或弃列；语义为标准 CAS 科目名，供键集完备性登记，勿当可用字段消费}
   - {id: bank_interest_expense, cn: '', statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: bankInterestExpense, status: pending_identify, note: 恒空实证：键存在于宽表但全行业实测为 0（平安银行/中国平安/中信证券/中国人寿 2024 四司）；2026-12-02 v2 原生文档复核（v1 已下线，fin_income 文档 created 2026-10-27 至 11-30）子项仍恒 0、同文档聚合键有值——非 v1 迁移残留，待 v2 摄取侧确认补映射或弃列；语义为标准 CAS 科目名，供键集完备性登记，勿当可用字段消费}
-  - {id: fe_interest_income, cn: '', statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: feInterestIncome, status: pending_identify, note: 恒空实证：键存在于宽表但全行业实测为 0（平安银行/中国平安/中信证券/中国人寿 2024 四司）；2026-12-02 v2 原生文档复核（v1 已下线，fin_income 文档 created 2026-10-27 至 11-30）子项仍恒 0、同文档聚合键有值——非 v1 迁移残留，待 v2 摄取侧确认补映射或弃列；语义为标准 CAS 科目名，供键集完备性登记，勿当可用字段消费}
-  - {id: fe_interest_expense, cn: '', statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: feInterestExpense, status: pending_identify, note: 恒空实证：键存在于宽表但全行业实测为 0（平安银行/中国平安/中信证券/中国人寿 2024 四司）；2026-12-02 v2 原生文档复核（v1 已下线，fin_income 文档 created 2026-10-27 至 11-30）子项仍恒 0、同文档聚合键有值——非 v1 迁移残留，待 v2 摄取侧确认补映射或弃列；语义为标准 CAS 科目名，供键集完备性登记，勿当可用字段消费}
+  - {id: fe_interest_income, cn: 利息收入(财务费用), statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: feInterestIncome, note: "2026-12-02 v2 全市场抽检升格：随机 283 司中 276 司非零（财务费用项下利息收入；银行/保险无此科目为 0 属正常）——此前误归恒空族，实为通用科目；样例 600519 2024 1,476,991,223.18 / 2025 842,988,240.60（fin_income 原值）"}
+  - {id: fe_interest_expense, cn: 利息费用(财务费用), statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: feInterestExpense, note: "2026-12-02 v2 全市场抽检升格：随机 283 司中 268 司非零（财务费用项下利息费用；银行/保险无此科目为 0 属正常）——此前误归恒空族，实为通用科目；样例 600519 2024 14,474,584.09 / 2025 28,734,948.29（fin_income 原值）"}
   - {caliber: [consolidated], cn: 手续费及佣金支出, composite: feesandCommissionsExpense, composite_hk: [feesandCommissionsExpenditure], id: fees_commissions_expense, kind: disclosed, note: 金融业科目, section: is_op, statement: is, unit_kind: money}
   - {id: net_fees_commissions_income, cn: 手续费及佣金净收入, statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: netIncomefromFeesandCommissions, note: 金融业科目}
   - {id: commission_ni_other, cn: '', statement: is, section: is_op, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: commissionNiOther, status: pending_identify, note: 恒空实证：键存在于宽表但全行业实测为 0（平安银行/中国平安/中信证券/中国人寿 2024 四司）；2026-12-02 v2 原生文档复核（v1 已下线，fin_income 文档 created 2026-10-27 至 11-30）子项仍恒 0、同文档聚合键有值——非 v1 迁移残留，待 v2 摄取侧确认补映射或弃列；语义为标准 CAS 科目名，供键集完备性登记，勿当可用字段消费}

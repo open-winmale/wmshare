@@ -505,3 +505,27 @@ def test_b1b_upstream_defined_keys_locked(registry: dict) -> None:
     # 穷举口径写死：kfjlrgdhbzc 单季环比差 0.01pp / roic 追加 4 基
     assert "0.01pp" in items["kf_kfjlrgdhbzc"]["note"]
     assert "追加 4 基排除" in items["roic_yearly"]["note"]
+
+
+# ---- 12. v2 代表性公司交叉核对（2026-12-02） ----
+
+def test_fe_interest_is_generic_not_always_empty(registry: dict) -> None:
+    """feInterestIncome/Expense 是财务费用项下利息收支，不是恒空 A 类。
+
+    2026-12-02 v2 全市场抽检：随机 283 司中 276/268 司非零（600519 2024/2025
+    均有值；银行/保险无此科目为 0 属正常）。曾误归「恒空 33 键」，必须保持
+    active 且带中文名——此测试锁死该次误分类的修正。
+    """
+    items = {x["id"]: x for x in registry["items"]}
+    for iid, cn in (("fe_interest_income", "利息收入(财务费用)"),
+                    ("fe_interest_expense", "利息费用(财务费用)")):
+        row = items[iid]
+        assert row.get("status", "active") == "active", iid
+        assert row["cn"] == cn
+        assert "全市场抽检" in (row.get("note") or ""), iid
+    # 真正的恒空族（银行/保险/证券子项）不得混入通用财务费用键
+    empty_ids = {x["id"] for x in registry["items"]
+                 if "恒空实证" in (x.get("note") or "")}
+    assert "fe_interest_income" not in empty_ids
+    assert "fe_interest_expense" not in empty_ids
+
