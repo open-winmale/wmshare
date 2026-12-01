@@ -1,5 +1,5 @@
 id: market.kline
-version: 1.6.0
+version: 1.7.0
 cn: 行情K线
 kind: raw
 category: market
@@ -179,8 +179,19 @@ functions:
     layer: L0
     params:
       - {name: sym, type: string, required: true}
-    returns: {desc: 'MAP · {trading_day, updated_at, bar_n}'}
+    returns:
+      desc: MAP · 分时头（盘中缓存未就绪返回 nil）
+      shape:
+        kind: object
+        cn: 分时头
+        fields:
+          - {name: symbol, type: string, cn: 证券代码}
+          - {name: market, type: string, cn: 市场（cn）}
+          - {name: trading_day, type: string, cn: 交易日}
+          - {name: updated_at, type: string, cn: 更新时间}
+          - {name: bar_n, type: int, cn: 已落桶数}
     example: 'kline.query_min1_live_meta("600519")'
+    # 键位双源：上游 klinelive meta 显式五键（live.xs:33 注释+2026-12-01 实拍命中）
   - name: kline.query_min_bars
     cn: 历史分钟分时（seal 档）
     kind: raw
@@ -189,8 +200,31 @@ functions:
       - {name: sym, type: string, required: true, desc: 6 位 A 股裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）}
       - {name: day, type: string, required: false, desc: '交易日 YYYY-MM-DD，缺省=最新已 seal 交易日'}
     returns:
-      desc: 'MAP · 分时包 {trading_day, updated_at, bar_n, bars}；bars 每桶 t/hm/close/volume(当日累计)/amount(当日累计)/n/source——收盘档 241 桶（1 分钟粒度，0930..1130+1305..1500）；bars 原样直出（与 query_min1_live 的 bars 同字段面）'
+      desc: 'MAP · 分时包；bars 每桶 t/hm/close/volume(当日累计)/amount(当日累计)/n/source——收盘档 241 桶（1 分钟粒度，0930..1130+1305..1500）；bars 原样直出（与 query_min1_live 的 bars 同字段面）'
+      shape:
+        kind: object
+        cn: 分时包
+        fields:
+          - {name: trading_day, type: string, cn: 交易日}
+          - {name: updated_at, type: string, cn: 更新时间}
+          - {name: bar_n, type: int, cn: 桶数（收盘档 241）}
+          - name: bars
+            type: array
+            cn: 分钟桶列表（volume/amount 为当日累计）
+            items:
+              kind: object
+              cn: 分钟桶
+              fields:
+                - {name: t, type: int, cn: 桶序}
+                - {name: hm, type: string, cn: 时分（HHMM）}
+                - {name: close, type: float64, cn: 分钟收盘（元）}
+                - {name: volume, type: float64, cn: 当日累计成交量（手）}
+                - {name: amount, type: float64, cn: 当日累计成交额（元）}
+                - {name: n, type: int, cn: 桶内成交笔数, optional: true}
+                - {name: source, type: string, cn: 数据源档（seal/live）, optional: true}
     example: 'kline.query_min_bars("600519", "2026-11-27")'
+    # 键位双源：上游 xs:catalog 注解点名四顶层+桶七键（query.xs:424「shape 精修见
+    # wmshare market.kline.yaml」）+ 2026-12-01 实拍 600519/2026-11-27 四键命中
     units: {volume: lot}
     ranges: {close: [0, 1.0e+04], volume: [0, 1.0e+10], amount: [0, 1.0e+11]}
     checks: [volume_amount]
@@ -427,10 +461,57 @@ functions:
   - {name: kline.query_index_last_live, cn: 指数盘中点位, kind: raw, layer: L1}
   - {name: kline.query_index_last_live_many, cn: 指数盘中点位批量, kind: raw, layer: L1}
   - {name: kline.query_index_min1_live, cn: 指数盘中 1 分钟分时, kind: raw, layer: L1}
-  - {name: kline.query_index_min1_live_meta, cn: 指数分时头, kind: raw, layer: L1}
+  - name: kline.query_index_min1_live_meta
+    cn: 指数分时头
+    kind: raw
+    layer: L1
+    returns:
+      desc: MAP · 指数分时头（盘中缓存未就绪返回 nil）
+      shape:
+        kind: object
+        cn: 指数分时头
+        fields:
+          - {name: symbol, type: string, cn: 指数键}
+          - {name: market, type: string, cn: 市场}
+          - {name: trading_day, type: string, cn: 交易日}
+          - {name: updated_at, type: string, cn: 更新时间}
+          - {name: bar_n, type: int, cn: 已落桶数}
+    # 键位以上游 klinelive.query_index_min1_live_meta 显式五键字面量为准（index_quote.xs）
   # ---- L1：宽度细作与字段预载（computed）----
-  - {name: kline.index_breadth_bins, cn: 涨跌幅分桶结果, kind: computed, layer: L1}
-  - {name: kline.index_breadth_bin_industries, cn: 分桶行业分布, kind: computed, layer: L1}
+  - name: kline.index_breadth_bins
+    cn: 涨跌幅分桶结果
+    kind: computed
+    layer: L1
+    returns:
+      desc: ARR · 分桶行（按涨跌幅区间升序）
+      shape:
+        kind: array
+        cn: 分桶行
+        items:
+          kind: object
+          cn: 涨跌幅分桶
+          fields:
+            - {name: label, type: string, cn: 分桶标签}
+            - {name: count, type: int, cn: 家数}
+            - {name: pct_of_total, type: float64, cn: 占比（百分数，1 位小数）}
+    # 键位以上游 kline.fmt_bins 显式字面量为准（format.xs:104-108）
+  - name: kline.index_breadth_bin_industries
+    cn: 分桶行业分布
+    kind: computed
+    layer: L1
+    returns:
+      desc: ARR · 桶×行业行（按桶升序）
+      shape:
+        kind: array
+        cn: 桶行业行
+        items:
+          kind: object
+          cn: 桶行业分布
+          fields:
+            - {name: bin, type: string, cn: 分桶标签}
+            - {name: industry, type: string, cn: 行业名}
+            - {name: count, type: int, cn: 家数}
+    # 键位以上游 CONOF 显式字面量为准（index.xs:154-158）
   - {name: kline.index_field_load, cn: 索引字段预加载, kind: computed, layer: L1}
   - {name: kline.index_field_load_analysis, cn: 分析字段预加载, kind: computed, layer: L1}
   - {name: kline.index_field_load_breadth, cn: 涨跌全景字段预加载, kind: computed, layer: L1}

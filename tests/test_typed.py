@@ -167,7 +167,9 @@ def test_object_kind_methods_carry_typeddict_return():
 
     # 覆盖率：object 方法强类型，其余保持 Any（G5-A-1 +8: 42→50；G5-A-2 +2:
     # pdf_doc.find_by_url / stocks.limit_price → 52；G5-A-3 +5: cbond
-    # one_quote/terms/latest_share/projects/market → 57；新增面随目录 fields 逐批增）
+    # one_quote/terms/latest_share/projects/market → 57；G5-A-3 批 2 +6:
+    # indices members/weights/trend + cbond query/counts/min1_meta + kline
+    # min_bars 等 → 63；新增面随目录 fields 逐批增）
     typed = 0
     for cls in gen.NAMESPACES.values():
         for nm, fn in vars(cls).items():
@@ -176,7 +178,7 @@ def test_object_kind_methods_carry_typeddict_return():
             rt = typing.get_type_hints(fn).get("return")
             if rt is not typing.Any:
                 typed += 1
-    assert typed == 57, f"强类型方法应 57 个，实测 {typed}"
+    assert typed == 63, f"强类型方法应 63 个，实测 {typed}"
 
 
 def test_typed_ns_docstring_carries_domain_notes():

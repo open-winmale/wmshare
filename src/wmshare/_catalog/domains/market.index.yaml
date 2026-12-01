@@ -1,5 +1,5 @@
 id: market.index
-version: 1.6.0
+version: 1.7.0
 cn: 指数
 kind: computed
 category: market
@@ -27,8 +27,74 @@ notes:
   - 'indices.weights 传入未注册的指数键时上游返回 HTTP 500（不是空结果）；SDK 以 ServerError 透出，不自动重试、不降级为空数组。先用 indices.keys / indices.universe_keys 校验键'
 functions:
   - {name: indices.keys, cn: 指数键列表, layer: L0}
-  - {name: indices.members, cn: 指数成分, layer: L0}
-  - {name: indices.weights, cn: 指数权重股, layer: L0, ranges: {weight: [0, 1]}}
+  - name: indices.members
+    cn: 指数成分
+    layer: L0
+    returns:
+      desc: ARR · 成分行（可按 mv/pe/pb/roe/ps 排序取前 N）
+      shape:
+        kind: array
+        cn: 成分行
+        items:
+          kind: object
+          cn: 成分
+          fields:
+            - {name: symbol, type: string, cn: 证券代码}
+            - {name: name, type: string, cn: 证券简称}
+            - {name: mv, type: float64, cn: 总市值（元）, optional: true}
+            - {name: pe_ttm, type: float64, cn: 市盈率 TTM（倍）, optional: true}
+            - {name: pb, type: float64, cn: 市净率（倍）, optional: true}
+            - {name: ps_ttm, type: float64, cn: 市销率 TTM（倍）, optional: true}
+            - {name: roe_ttm, type: float64, cn: 净资产收益率 TTM（小数）, optional: true}
+            - {name: close, type: float64, cn: 最新价（元）, optional: true}
+            - {name: percent, type: float64, cn: 当日涨跌幅（小数）, optional: true}
+  - name: indices.weights
+    cn: 指数权重股
+    layer: L0
+    ranges: {weight: [0, 1]}
+    returns:
+      desc: ARR · 权重行（披露权重降序）
+      shape:
+        kind: array
+        cn: 权重行
+        items:
+          kind: object
+          cn: 权重股
+          fields:
+            - {name: symbol, type: string, cn: 证券代码}
+            - {name: name, type: string, cn: 证券简称}
+            - {name: weight, type: float64, cn: 披露权重（小数）, optional: true}
+            - {name: mv, type: float64, cn: 总市值（元）, optional: true}
+            - {name: pe_ttm, type: float64, cn: 市盈率 TTM（倍）, optional: true}
+            - {name: roe_ttm, type: float64, cn: 净资产收益率 TTM（小数）, optional: true}
+  - name: indices.trend
+    cn: 指数估值趋势(周频整体法)
+    layer: L0
+    returns:
+      desc: MAP · 周频趋势信封（约 14 年周采样 + 3/5/10 年分位）
+      shape:
+        kind: object
+        cn: 估值趋势信封
+        fields:
+          - {name: ok, type: bool, cn: 是否命中趋势缓存}
+          - {name: key, type: string, cn: 指数键}
+          - {name: asof, type: string, cn: 数据截止日, optional: true}
+          - {name: density, type: string, cn: 采样密度（weekly）, optional: true}
+          - {name: n, type: int, cn: 样本点数, optional: true}
+          - {name: base, type: array, cn: '整体法 PE/PB 序列（[date,pe,pb] 点，新→旧）', optional: true, items: {type: array}}
+          - {name: med, type: array, cn: '中位数序列（[date,med] 点，新→旧）', optional: true, items: {type: array}}
+          - {name: window, type: string, cn: 分位窗口（3y/5y/10y）}
+          - {name: win_start, type: string, cn: 窗口起点日, optional: true}
+          - {name: win_n, type: int, cn: 窗口内点数, optional: true}
+          - {name: win_trunc, type: bool, cn: 窗口是否不足整段（历史不足时 true）, optional: true}
+          - {name: pct, type: object, cn: '分位结果（键=指标，值为 p/win_start/win_n/win_trunc 组）', optional: true}
+          - {name: pct_p, type: float64, cn: 当前分位（0~1）, optional: true}
+          - {name: pct_method, type: string, cn: 分位方法说明}
+          - {name: dv_has_history, type: bool, cn: 股息率是否有历史序列}
+    notes:
+      - 双源一致：上游 indices.trend 显式返回（query.xs:303-305 防御性全键 + 2026-12-01
+        实拍 hs300 键集命中）；成本注意——memo 缓存未命中时现算分位冷读 ≈7.5 万 EC/次
+        （2026-12-01 实测），cron 预热键命中后为廉价读；序列 base/med 为**新→旧**
   - name: indices.members_daily
     cn: 指数成分日快照（前向 PIT：begin 时点的成分名单）
     layer: L0
@@ -67,5 +133,4 @@ functions:
                 - {name: d, type: string, cn: 报告期}
                 - {name: pe, type: float64, cn: 市盈率（倍）, optional: true}
                 - {name: pb, type: float64, cn: 市净率（倍）}
-  - {name: indices.trend, cn: 指数估值趋势(周频整体法), layer: L0}
   - {name: indices.universe_keys, cn: 指数域可用键, layer: L0}

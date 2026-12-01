@@ -4695,7 +4695,62 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "公告日"
+            },
+            {
+              "name": "announce_date",
+              "type": "string",
+              "optional": false,
+              "desc": "公告日（同 date）"
+            },
+            {
+              "name": "available_at",
+              "type": "string",
+              "optional": true,
+              "desc": "入库可见时间"
+            },
+            {
+              "name": "code",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "证券简称"
+            },
+            {
+              "name": "type",
+              "type": "string",
+              "optional": false,
+              "desc": "公告类型"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false,
+              "desc": "标题"
+            },
+            {
+              "name": "url",
+              "type": "string",
+              "optional": true,
+              "desc": "网页链接"
+            },
+            {
+              "name": "pdf_url",
+              "type": "string",
+              "optional": true,
+              "desc": "PDF 链接"
+            }
+          ]
         },
         {
           "name": "notice.signal_evidence_buyback",
@@ -9054,7 +9109,188 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "desc": "事件 ID"
+            },
+            {
+              "name": "pool",
+              "type": "string",
+              "optional": false,
+              "desc": "交易所池"
+            },
+            {
+              "name": "dealType",
+              "type": "string",
+              "optional": false,
+              "desc": "事件类型"
+            },
+            {
+              "name": "stockCode",
+              "type": "string",
+              "optional": false,
+              "desc": "正股代码"
+            },
+            {
+              "name": "stockName",
+              "type": "string",
+              "optional": false,
+              "desc": "正股简称"
+            },
+            {
+              "name": "bondCode",
+              "type": "string",
+              "optional": false,
+              "desc": "转债代码"
+            },
+            {
+              "name": "bondName",
+              "type": "string",
+              "optional": false,
+              "desc": "转债简称"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false,
+              "desc": "事件标题"
+            },
+            {
+              "name": "convertPriceOld",
+              "type": "float64",
+              "optional": true,
+              "desc": "原转股价（元）"
+            },
+            {
+              "name": "convertPriceNew",
+              "type": "float64",
+              "optional": true,
+              "desc": "新转股价（元）"
+            },
+            {
+              "name": "convertPriceEff",
+              "type": "string",
+              "optional": false,
+              "desc": "转股价生效日"
+            },
+            {
+              "name": "putPrice",
+              "type": "float64",
+              "optional": true,
+              "desc": "回售价（元）"
+            },
+            {
+              "name": "putStart",
+              "type": "string",
+              "optional": false,
+              "desc": "回售起始日"
+            },
+            {
+              "name": "putEnd",
+              "type": "string",
+              "optional": false,
+              "desc": "回售截止日"
+            },
+            {
+              "name": "redeemQty",
+              "type": "float64",
+              "optional": true,
+              "desc": "赎回数量（张）"
+            },
+            {
+              "name": "announceDate",
+              "type": "string",
+              "optional": false,
+              "desc": "公告日"
+            },
+            {
+              "name": "sourceUrl",
+              "type": "string",
+              "optional": false,
+              "desc": "源链接"
+            },
+            {
+              "name": "pageUrl",
+              "type": "string",
+              "optional": false,
+              "desc": "详情页链接"
+            },
+            {
+              "name": "quoteUrl",
+              "type": "string",
+              "optional": false,
+              "desc": "行情页链接"
+            },
+            {
+              "name": "floorFamily",
+              "type": "string",
+              "optional": false,
+              "desc": "下修地板口径族 a/b"
+            },
+            {
+              "name": "floorHasPar",
+              "type": "bool",
+              "optional": false,
+              "desc": "条款含面值下限"
+            },
+            {
+              "name": "waiveIfAbove",
+              "type": "bool",
+              "optional": false,
+              "desc": "高于基准价可豁免"
+            },
+            {
+              "name": "meetingDate",
+              "type": "string",
+              "optional": false,
+              "desc": "股东会日期"
+            },
+            {
+              "name": "recordDate",
+              "type": "string",
+              "optional": false,
+              "desc": "股权登记日"
+            },
+            {
+              "name": "floorBase",
+              "type": "float64",
+              "optional": true,
+              "desc": "条款基准价（元）"
+            },
+            {
+              "name": "floorBaseFrom",
+              "type": "string",
+              "optional": false,
+              "desc": "基准价来源"
+            },
+            {
+              "name": "floorClause",
+              "type": "string",
+              "optional": false,
+              "desc": "下修条款原文"
+            },
+            {
+              "name": "meetingTitle",
+              "type": "string",
+              "optional": false,
+              "desc": "股东会会议标题"
+            },
+            {
+              "name": "meetingUrl",
+              "type": "string",
+              "optional": false,
+              "desc": "股东会公告链接"
+            },
+            {
+              "name": "meetingFrom",
+              "type": "string",
+              "optional": false,
+              "desc": "股东会来源"
+            }
+          ]
         },
         {
           "name": "cbond.call_hits",
@@ -9094,7 +9330,38 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "转债代码"
+            },
+            {
+              "name": "market",
+              "type": "string",
+              "optional": false,
+              "desc": "市场（cn）"
+            },
+            {
+              "name": "trading_day",
+              "type": "string",
+              "optional": false,
+              "desc": "交易日"
+            },
+            {
+              "name": "updated_at",
+              "type": "string",
+              "optional": false,
+              "desc": "更新时间"
+            },
+            {
+              "name": "bar_n",
+              "type": "int",
+              "optional": false,
+              "desc": "已落桶数"
+            }
+          ]
         },
         {
           "name": "cbond.universe_codes",
@@ -9492,7 +9759,74 @@
             ]
           },
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "callNeed",
+              "type": "int",
+              "optional": false,
+              "desc": "强赎触发需天数（15）"
+            },
+            {
+              "name": "callWindow",
+              "type": "int",
+              "optional": false,
+              "desc": "强赎计数窗口（30 交易日）"
+            },
+            {
+              "name": "resetNeed",
+              "type": "int",
+              "optional": false,
+              "desc": "下修触发需天数（15）"
+            },
+            {
+              "name": "resetWindow",
+              "type": "int",
+              "optional": false,
+              "desc": "下修计数窗口（30 交易日）"
+            },
+            {
+              "name": "putNeed",
+              "type": "int",
+              "optional": false,
+              "desc": "回售触发需天数（30）"
+            },
+            {
+              "name": "putWindow",
+              "type": "int",
+              "optional": false,
+              "desc": "回售计数窗口（30 交易日）"
+            },
+            {
+              "name": "callHits",
+              "type": "int",
+              "optional": true,
+              "desc": "近窗口正股收盘≥强赎触发价天数",
+              "range": [
+                0,
+                30
+              ]
+            },
+            {
+              "name": "resetHits",
+              "type": "int",
+              "optional": true,
+              "desc": "近窗口正股收盘≤下修触发价天数",
+              "range": [
+                0,
+                30
+              ]
+            },
+            {
+              "name": "putHits",
+              "type": "int",
+              "optional": true,
+              "desc": "近窗口正股收盘≤回售触发价天数",
+              "range": [
+                0,
+                30
+              ]
+            }
+          ]
         },
         {
           "name": "cbond.count_hits",
@@ -9662,7 +9996,62 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "公告日"
+            },
+            {
+              "name": "announce_date",
+              "type": "string",
+              "optional": false,
+              "desc": "公告日（同 date）"
+            },
+            {
+              "name": "available_at",
+              "type": "string",
+              "optional": true,
+              "desc": "入库可见时间"
+            },
+            {
+              "name": "code",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "证券简称"
+            },
+            {
+              "name": "type",
+              "type": "string",
+              "optional": false,
+              "desc": "公告类型"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false,
+              "desc": "标题"
+            },
+            {
+              "name": "url",
+              "type": "string",
+              "optional": true,
+              "desc": "网页链接"
+            },
+            {
+              "name": "pdf_url",
+              "type": "string",
+              "optional": true,
+              "desc": "PDF 链接"
+            }
+          ]
         },
         {
           "name": "cbond.market",
@@ -11178,7 +11567,62 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "证券简称"
+            },
+            {
+              "name": "mv",
+              "type": "float64",
+              "optional": true,
+              "desc": "总市值（元）"
+            },
+            {
+              "name": "pe_ttm",
+              "type": "float64",
+              "optional": true,
+              "desc": "市盈率 TTM（倍）"
+            },
+            {
+              "name": "pb",
+              "type": "float64",
+              "optional": true,
+              "desc": "市净率（倍）"
+            },
+            {
+              "name": "ps_ttm",
+              "type": "float64",
+              "optional": true,
+              "desc": "市销率 TTM（倍）"
+            },
+            {
+              "name": "roe_ttm",
+              "type": "float64",
+              "optional": true,
+              "desc": "净资产收益率 TTM（小数）"
+            },
+            {
+              "name": "close",
+              "type": "float64",
+              "optional": true,
+              "desc": "最新价（元）"
+            },
+            {
+              "name": "percent",
+              "type": "float64",
+              "optional": true,
+              "desc": "当日涨跌幅（小数）"
+            }
+          ]
         },
         {
           "name": "indices.weights",
@@ -11193,7 +11637,149 @@
             ]
           },
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "证券简称"
+            },
+            {
+              "name": "weight",
+              "type": "float64",
+              "optional": true,
+              "desc": "披露权重（小数）",
+              "range": [
+                0,
+                1
+              ]
+            },
+            {
+              "name": "mv",
+              "type": "float64",
+              "optional": true,
+              "desc": "总市值（元）"
+            },
+            {
+              "name": "pe_ttm",
+              "type": "float64",
+              "optional": true,
+              "desc": "市盈率 TTM（倍）"
+            },
+            {
+              "name": "roe_ttm",
+              "type": "float64",
+              "optional": true,
+              "desc": "净资产收益率 TTM（小数）"
+            }
+          ]
+        },
+        {
+          "name": "indices.trend",
+          "cn": "指数估值趋势(周频整体法)",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "ok",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否命中趋势缓存"
+            },
+            {
+              "name": "key",
+              "type": "string",
+              "optional": false,
+              "desc": "指数键"
+            },
+            {
+              "name": "asof",
+              "type": "string",
+              "optional": true,
+              "desc": "数据截止日"
+            },
+            {
+              "name": "density",
+              "type": "string",
+              "optional": true,
+              "desc": "采样密度（weekly）"
+            },
+            {
+              "name": "n",
+              "type": "int",
+              "optional": true,
+              "desc": "样本点数"
+            },
+            {
+              "name": "base",
+              "type": "array",
+              "optional": true,
+              "desc": "整体法 PE/PB 序列（[date,pe,pb] 点，新→旧）"
+            },
+            {
+              "name": "med",
+              "type": "array",
+              "optional": true,
+              "desc": "中位数序列（[date,med] 点，新→旧）"
+            },
+            {
+              "name": "window",
+              "type": "string",
+              "optional": false,
+              "desc": "分位窗口（3y/5y/10y）"
+            },
+            {
+              "name": "win_start",
+              "type": "string",
+              "optional": true,
+              "desc": "窗口起点日"
+            },
+            {
+              "name": "win_n",
+              "type": "int",
+              "optional": true,
+              "desc": "窗口内点数"
+            },
+            {
+              "name": "win_trunc",
+              "type": "bool",
+              "optional": true,
+              "desc": "窗口是否不足整段（历史不足时 true）"
+            },
+            {
+              "name": "pct",
+              "type": "object",
+              "optional": true,
+              "desc": "分位结果（键=指标，值为 p/win_start/win_n/win_trunc 组）"
+            },
+            {
+              "name": "pct_p",
+              "type": "float64",
+              "optional": true,
+              "desc": "当前分位（0~1）"
+            },
+            {
+              "name": "pct_method",
+              "type": "string",
+              "optional": false,
+              "desc": "分位方法说明"
+            },
+            {
+              "name": "dv_has_history",
+              "type": "bool",
+              "optional": false,
+              "desc": "股息率是否有历史序列"
+            }
+          ]
         },
         {
           "name": "indices.members_daily",
@@ -11227,16 +11813,6 @@
               "desc": "季频历史序列（新→旧）"
             }
           ]
-        },
-        {
-          "name": "indices.trend",
-          "cn": "指数估值趋势(周频整体法)",
-          "layer": "L0",
-          "internal": false,
-          "units": {},
-          "ranges": {},
-          "checks": [],
-          "fields": []
         },
         {
           "name": "indices.universe_keys",
@@ -12824,7 +13400,38 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码"
+            },
+            {
+              "name": "market",
+              "type": "string",
+              "optional": false,
+              "desc": "市场（cn）"
+            },
+            {
+              "name": "trading_day",
+              "type": "string",
+              "optional": false,
+              "desc": "交易日"
+            },
+            {
+              "name": "updated_at",
+              "type": "string",
+              "optional": false,
+              "desc": "更新时间"
+            },
+            {
+              "name": "bar_n",
+              "type": "int",
+              "optional": false,
+              "desc": "已落桶数"
+            }
+          ]
         },
         {
           "name": "kline.query_min_bars",
@@ -12851,7 +13458,32 @@
           "checks": [
             "volume_amount"
           ],
-          "fields": []
+          "fields": [
+            {
+              "name": "trading_day",
+              "type": "string",
+              "optional": false,
+              "desc": "交易日"
+            },
+            {
+              "name": "updated_at",
+              "type": "string",
+              "optional": false,
+              "desc": "更新时间"
+            },
+            {
+              "name": "bar_n",
+              "type": "int",
+              "optional": false,
+              "desc": "桶数（收盘档 241）"
+            },
+            {
+              "name": "bars",
+              "type": "array",
+              "optional": false,
+              "desc": "分钟桶列表（volume/amount 为当日累计）"
+            }
+          ]
         },
         {
           "name": "kline.snapshot",
@@ -13911,7 +14543,38 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "指数键"
+            },
+            {
+              "name": "market",
+              "type": "string",
+              "optional": false,
+              "desc": "市场"
+            },
+            {
+              "name": "trading_day",
+              "type": "string",
+              "optional": false,
+              "desc": "交易日"
+            },
+            {
+              "name": "updated_at",
+              "type": "string",
+              "optional": false,
+              "desc": "更新时间"
+            },
+            {
+              "name": "bar_n",
+              "type": "int",
+              "optional": false,
+              "desc": "已落桶数"
+            }
+          ]
         },
         {
           "name": "kline.index_breadth_bins",
@@ -13921,7 +14584,26 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "desc": "分桶标签"
+            },
+            {
+              "name": "count",
+              "type": "int",
+              "optional": false,
+              "desc": "家数"
+            },
+            {
+              "name": "pct_of_total",
+              "type": "float64",
+              "optional": false,
+              "desc": "占比（百分数，1 位小数）"
+            }
+          ]
         },
         {
           "name": "kline.index_breadth_bin_industries",
@@ -13931,7 +14613,26 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "bin",
+              "type": "string",
+              "optional": false,
+              "desc": "分桶标签"
+            },
+            {
+              "name": "industry",
+              "type": "string",
+              "optional": false,
+              "desc": "行业名"
+            },
+            {
+              "name": "count",
+              "type": "int",
+              "optional": false,
+              "desc": "家数"
+            }
+          ]
         },
         {
           "name": "kline.index_field_load",

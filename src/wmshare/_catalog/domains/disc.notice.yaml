@@ -1,5 +1,5 @@
 id: disc.notice
-version: 1.3.0
+version: 1.4.0
 cn: 公告
 kind: raw
 category: disclosure
@@ -123,7 +123,25 @@ functions:
       - {name: type_regex, type: string, required: true}
       - {name: window, type: string, required: false}
       - {name: lim, type: int, required: false}
-    returns: {desc: ARR · 公告行}
+    returns:
+      desc: ARR · 公告行（键位同 notice.query_* 公告行合同）
+      shape:
+        kind: array
+        cn: 公告行（镜像 notice.query_by_symbol 声明）
+        items:
+          kind: object
+          cn: 公告
+          fields:
+            - {name: date, type: string, cn: 公告日}
+            - {name: announce_date, type: string, cn: 公告日（同 date）}
+            - {name: available_at, type: string, cn: 入库可见时间, optional: true}
+            - {name: code, type: string, cn: 证券代码}
+            - {name: name, type: string, cn: 证券简称}
+            - {name: type, type: string, cn: 公告类型}
+            - {name: title, type: string, cn: 标题}
+            - {name: url, type: string, cn: 网页链接, optional: true}
+            - {name: pdf_url, type: string, cn: PDF 链接, optional: true}
+    # signal_evidence_rows 走同一 fmt_maps 公告行投影——镜像既有声明（A-2 式）
     example: 'notice.signal_evidence_rows("600519", "回购", "1y", 10)'
   - name: notice.signal_evidence_buyback
     cn: 回购证据（规范化行）

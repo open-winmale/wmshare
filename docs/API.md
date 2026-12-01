@@ -25,7 +25,7 @@
 | `market.futures`（期货） | 主力换月映射、主力连续历史 K 线（store 直读）、交易所仓单快照（按业务月）、期货每日持仓排名（按合约查会员排名）、期货每日结算参数 | date=YYYY-MM-DD |
 | `market.gold`（金交所现货） | 在库现货品种清单、金交所现货日线窗口、金交所现货区间日线 | date=YYYY-MM-DD；price=元/克（open/high/low/close）；volume=千克；amount=元；percent=小数（0.01 = 1%） |
 | `market.holdertrade`（股东增减持） | 指定公告日股东增减持、单票股东增减持历史 | change_vol=股；after_share=股；change_ratio=小数；after_ratio=小数；avg_price=元 |
-| `market.index`（指数） | 指数键列表、指数成分、指数权重股、指数成分日快照（前向 PIT：begin 时点的成分名单）、指数估值时序（key 为指数键，如 index.hs300；可用键由 indices.universe_keys 枚举）… | money=元（市值）；ratio=小数（roe_ttm 等比率，指标层口径）；weight=小数（披露权重，上游 fmt 已换算，SDK 不再处理） |
+| `market.index`（指数） | 指数键列表、指数成分、指数权重股、指数估值趋势(周频整体法)、指数成分日快照（前向 PIT：begin 时点的成分名单）… | money=元（市值）；ratio=小数（roe_ttm 等比率，指标层口径）；weight=小数（披露权重，上游 fmt 已换算，SDK 不再处理） |
 | `market.kline`（行情K线） | 历史 K 线、历史 K 线（周/月周期）、最新一根 K 线、是否场内 ETF、盘中日K快照… | price=元；volume=股（cn 由脚本的手 ×100 换算；港美上游即披露股，不再换算）；amount=元（本币）；percent=小数（0.01 = 1%） |
 | `market.margin`（融资融券） | 个股融资融券、最新两融、市场级两融汇总、两融标的名单 | money=元（融资买入额/偿还额/余额）；shares=股（融券卖出量/偿还量/余量） |
 | `market.moneyflow`（资金流向） | 资金流向历史、最新资金流向、有效资金流向（过滤空行）、资金流当日读数（外部源）、资金流向快照（金额均为元；net_mv_ratio 为小数）… | net=元（净流入金额）；date=YYYY-MM-DD |
@@ -269,7 +269,14 @@ cli.kline.min1("600519")
 | `symbol` | string | 是 | — | 6 位 A 股裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀） |
 | `day` | string | 否 | `None` | 交易日 ``YYYY-MM-DD``；缺省 = 最新已 seal 交易日 |
 
-**输出**：MAP · 分时包 {trading_day, updated_at, bar_n, bars}；bars 每桶 t/hm/close/volume(当日累计)/amount(当日累计)/n/source——收盘档 241 桶（1 分钟粒度，0930..1130+1305..1500）；bars 原样直出（与 query_min1_live 的 bars 同字段面）
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `trading_day` | string | — | — | 交易日 |
+| `updated_at` | string | — | — | 更新时间 |
+| `bar_n` | int | — | — | 桶数（收盘档 241） |
+| `bars` | array | — | — | 分钟桶列表（volume/amount 为当日累计） |
 
 **示例**
 
@@ -1749,7 +1756,40 @@ cli.cbond.of_stock("113050")
 | `symbol` | string | 是 | — | 转债代码 |
 | `limit` | integer | 否 | `500` | 返回行数上限，默认 500（服务端上限同值） |
 
-**输出**：ARR · 规范化事件行
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | string | 事件 ID |
+| `pool` | string | 交易所池 |
+| `dealType` | string | 事件类型 |
+| `stockCode` | string | 正股代码 |
+| `stockName` | string | 正股简称 |
+| `bondCode` | string | 转债代码 |
+| `bondName` | string | 转债简称 |
+| `title` | string | 事件标题 |
+| `convertPriceOld` | float? | 原转股价（元） |
+| `convertPriceNew` | float? | 新转股价（元） |
+| `convertPriceEff` | string | 转股价生效日 |
+| `putPrice` | float? | 回售价（元） |
+| `putStart` | string | 回售起始日 |
+| `putEnd` | string | 回售截止日 |
+| `redeemQty` | float? | 赎回数量（张） |
+| `announceDate` | string | 公告日 |
+| `sourceUrl` | string | 源链接 |
+| `pageUrl` | string | 详情页链接 |
+| `quoteUrl` | string | 行情页链接 |
+| `floorFamily` | string | 下修地板口径族 a/b |
+| `floorHasPar` | bool | 条款含面值下限 |
+| `waiveIfAbove` | bool | 高于基准价可豁免 |
+| `meetingDate` | string | 股东会日期 |
+| `recordDate` | string | 股权登记日 |
+| `floorBase` | float? | 条款基准价（元） |
+| `floorBaseFrom` | string | 基准价来源 |
+| `floorClause` | string | 下修条款原文 |
+| `meetingTitle` | string | 股东会会议标题 |
+| `meetingUrl` | string | 股东会公告链接 |
+| `meetingFrom` | string | 股东会来源 |
 
 **示例**
 
@@ -1920,7 +1960,19 @@ cli.index.keys()
 | `sort_by` | string | 否 | `None` | 排序字段（mv/pe/pb/roe/ps） |
 | `top_n` | integer | 否 | `None` | 只取前 N 条 |
 
-**输出**：ARR · 成分行
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `symbol` | string | 证券代码 |
+| `name` | string | 证券简称 |
+| `mv` | float? | 总市值（元） |
+| `pe_ttm` | float? | 市盈率 TTM（倍） |
+| `pb` | float? | 市净率（倍） |
+| `ps_ttm` | float? | 市销率 TTM（倍） |
+| `roe_ttm` | float? | 净资产收益率 TTM（小数） |
+| `close` | float? | 最新价（元） |
+| `percent` | float? | 当日涨跌幅（小数） |
 
 **示例**
 
@@ -1959,7 +2011,16 @@ cli.index.members_history(key="index.hs300", begin="2026-01-01", end="2026-03-31
 | `key` | string | 是 | — | 指数键（见 ``keys()``） |
 | `top_n` | integer | 否 | `None` | 只取前 N 条 |
 
-**输出**：ARR · 权重行
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | — | — | 证券代码 |
+| `name` | string | — | — | 证券简称 |
+| `weight` | float? | — | [0, 1] | 披露权重（小数） |
+| `mv` | float? | — | — | 总市值（元） |
+| `pe_ttm` | float? | — | — | 市盈率 TTM（倍） |
+| `roe_ttm` | float? | — | — | 净资产收益率 TTM（小数） |
 
 **示例**
 
@@ -2002,7 +2063,25 @@ cli.index.valuation(key="index.hs300", points=8)
 | `key` | string | 是 | — | 指数/行业/红利键（见 ``universe_keys()``） |
 | `window` | string | 否 | `'5y'` | 分位窗口 ``3y``/``5y``/``10y``，默认 ``5y`` |
 
-**输出**：MAP · 周频趋势
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `ok` | bool | 是否命中趋势缓存 |
+| `key` | string | 指数键 |
+| `asof` | string? | 数据截止日 |
+| `density` | string? | 采样密度（weekly） |
+| `n` | int? | 样本点数 |
+| `base` | array? | 整体法 PE/PB 序列（[date,pe,pb] 点，新→旧） |
+| `med` | array? | 中位数序列（[date,med] 点，新→旧） |
+| `window` | string | 分位窗口（3y/5y/10y） |
+| `win_start` | string? | 窗口起点日 |
+| `win_n` | int? | 窗口内点数 |
+| `win_trunc` | bool? | 窗口是否不足整段（历史不足时 true） |
+| `pct` | object? | 分位结果（键=指标，值为 p/win_start/win_n/win_trunc 组） |
+| `pct_p` | float? | 当前分位（0~1） |
+| `pct_method` | string | 分位方法说明 |
+| `dv_has_history` | bool | 股息率是否有历史序列 |
 
 **示例**
 
@@ -6276,7 +6355,7 @@ A 股交易日历——区间交易日、是否开市、之后 N 个交易日。
 
 #### 可转债（`market.cbond`）
 
-**性质**：原始数据 · **版本**：1.5.0  
+**性质**：原始数据 · **版本**：1.6.0  
 可转债合约快照、条款事件（下修/回售/赎回等）、正股关联、强赎触发计数、 独立日 K 与盘中 1 分钟。日 K 无复权（转债无除权口径）。
 数据来源：发行条款披露、平台数据服务。
 单位口径：price=元（转债价/转股价，面值 100 口径）；ratio=小数（SDK 基础单位；上游 percent 已按 percent 声明换算）。
@@ -6302,22 +6381,22 @@ A 股交易日历——区间交易日、是否开市、之后 N 个交易日。
 | `cbond.fmt_quote` | 快照行规范化 | 原始数据 | L1 | `row:object`（签名） | MAP · 转债快照行；字段 bondCode:string（转债代码） / bondName:string（转债简称） / stockCode:string（正股代码） / stockName:string（正股简称） / convertPrice:float?（当期转股价） / convertPriceInitial:float?（初始转股价） / bondPrice:float?（转债价（元，面值 100）） / stockPrice:float?（正股现价） / transferValue:float?（转股价值） / premiumRatio:float?（转股溢价率（百分比数值 4.87 = +4.87%，可为负）） / remainSize:float?（未转股余额（元）） / issueScale:float?（发行规模（元）） / couponExplain:string?（票面利率说明（含分年票息表）） / couponIr:float?（当年票息（百分比数值，随剩余年限变化，非恒定）） / bondExpire:float?（债券年限（年，不是价格）） / redeemValue:float?（到期赎回价（元，面值的百分比数值）） / valueDate:string?（转股价值基准日） / redeemTrig:float?（强赎触发价（正股口径）） / resaleTrig:float?（回售触发价（正股口径）） / transferStart:string?（转股起始日） / expireDate:string?（到期日 YYYY-MM-DD） / listDate:string?（上市日） / asOf:string?（快照日 YYYY-MM-DD） / quoteUrl:string?（行情页链接） / detailUrl:string?（详情页链接） / outstanding:bool（在市（未转股余额>0 且未到期）） | — |
 | `cbond.event_list` | 转债条款事件列表 | 原始数据 | L0 | — | ARR · 条款事件行 | — | 例：`cli.call("cbond.event_list")`
 | `cbond.event_rows_of` | 单标的条款事件 | 原始数据 | L0 | `sym:any`（签名） | ARR · 条款事件行 | — | 例：`cli.call("cbond.event_rows_of", sym='600519')`
-| `cbond.query` | 按标的查条款事件 | 原始数据 | L0 | `sym:any` · `limit:any`（签名） | ARR · 规范化事件行 | — | 例：`cli.call("cbond.query", sym='600519', limit=100)`
+| `cbond.query` | 按标的查条款事件 | 原始数据 | L0 | `sym:any` · `limit:any`（签名） | ARR · 条款事件行（fmt_event 规范化投影；键位以 cbond.fmt_event 显式字面量为准，2026-12-01 溯源） | — | 例：`cli.call("cbond.query", sym='600519', limit=100)`
 | `cbond.fmt_event` | 条款事件行规范化 | 原始数据 | L1 | `row:object`（签名） | MAP · 规范化事件行 | — |
 | `cbond.call_hits` | 强赎触发计数 | 原始数据 | L0 | `code:any` · `trig:any`（签名） | int · 近 30 个交易日正股收盘 ≥ 触发价的天数 | — | 例：`cli.call("cbond.call_hits", code='113050', trig=130)`
 | `cbond.kline_window` | 转债日K窗口 | 原始数据 | L0 | `code:any` · `n:any`（签名） | MAP · K线列 | — | 例：`cli.call("cbond.kline_window", code='113050', n=60)`
 | `cbond.min1_live` | 转债盘中1分钟 | 原始数据 | L0 | `code:any`（签名） | MAP · 分钟条 | — | 例：`cli.call("cbond.min1_live", code='113050')`
-| `cbond.min1_meta` | 转债盘中元信息 | 原始数据 | L0 | `code:any`（签名） | MAP · 元信息 | — | 例：`cli.call("cbond.min1_meta", code='113050')`
+| `cbond.min1_meta` | 转债盘中元信息 | 原始数据 | L0 | `code:any`（签名） | MAP · 盘中元信息（分时缓存未就绪/未开盘返回 nil） | — | 例：`cli.call("cbond.min1_meta", code='113050')`
 | `cbond.universe_codes` | 转债代码全集 | 原始数据 | L0 | — | ARR · 代码 | — | 例：`cli.call("cbond.universe_codes")`
 | `cbond.card` | 转债个券详情（一次全量返回九键；退市/停牌债 quote 为空、counts 为 nil，其余按债键照常返回） | 原始数据 | L0 | `code:any`（签名） | MAP · {quote, terms, counts, region, concepts, projects, share, holders, institution} | — | 例：`cli.call("cbond.card", code='127119')`
 | `cbond.one_quote` | 单债最新快照（只 fmt 命中行） | 原始数据 | L0 | `code:any`（签名） | MAP · 规范化快照行（键位同 cbond.latest_quotes 行；未收录返空对象） | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；量级界 `premiumRatio`、`couponIr` | 例：`cli.call("cbond.one_quote", code='127119')`
 | `cbond.terms` | 转债条款档案（条款原文/评级/担保） | 原始数据 | L0 | `code:any`（签名） | MAP · 条款原文与评级（terms DAG 未跑/未收录该债返空对象） | — | 例：`cli.call("cbond.terms", code='127119')`
 | `cbond.terms_list` | 转债条款档案全表（terms DAG 未跑返回空） | 原始数据 | L1 | — | ARR · 条款档案行 | — | 例：`cli.call("cbond.terms_list")`
-| `cbond.counts` | 强赎/下修/回售三项计数与窗口 | 原始数据 | L0 | `code:any`（签名） | MAP · 计数与窗口 | 量级界 `callHits`、`resetHits`、`putHits` | 例：`cli.call("cbond.counts", code='127119')`
+| `cbond.counts` | 强赎/下修/回售三项计数与窗口 | 原始数据 | L0 | `code:any`（签名） | MAP · 计数与窗口（快照 DAG 未给计数时缺 hits 三键） | 量级界 `callHits`、`resetHits`、`putHits` | 例：`cli.call("cbond.counts", code='127119')`
 | `cbond.count_hits` | 正股收盘≥触发价天数（按交易日窗） | 原始数据 | L0 | `code:any` · `trig:any` · `window:any`（签名） | int | — | 例：`cli.call("cbond.count_hits", code='113050', trig=130, window=30)`
 | `cbond.count_below` | 正股收盘<触发价天数（下修/回售用） | 原始数据 | L0 | `code:any` · `trig:any` · `window:any`（签名） | int | — | 例：`cli.call("cbond.count_below", code='113050', trig=12, window=30)`
 | `cbond.history` | 转债近 N 日历史（快照+债 K；快照上线前区间自动补齐） | 原始数据 | L0 | `code:any` · `n:any`（签名） | ARR · 转债历史行 | 量级界 `convertedRatio`、`remainingYears`、`close`、`transferValue`、`convertPrice`、`stockPrice`、`remainSize` | 例：`cli.call("cbond.history", code='127119', n=60)`
-| `cbond.notices` | 正股近 5 年转债相关公告（上限 200） | 原始数据 | L0 | `code:any` · `limit:any`（签名） | ARR · 公告行 | — | 例：`cli.call("cbond.notices", code='127119', limit=80)`
+| `cbond.notices` | 正股近 5 年转债相关公告（上限 200） | 原始数据 | L0 | `code:any` · `limit:any`（签名） | ARR · 公告行（notice.fmt_maps 同合同，按转债关键词过滤） | — | 例：`cli.call("cbond.notices", code='127119', limit=80)`
 | `cbond.market` | 转债市场截面（价格/溢价中位数与折价只数） | 原始数据 | L0 | — | MAP · 中位数与折价只数 | `premiumMedian`:百分数→小数；量级界 `premiumMedian`、`discountN` | 例：`cli.call("cbond.market")`
 | `cbond.concepts_of` | 正股概念标签（精确题材匹配前 12） | 原始数据 | L0 | `stk:any`（签名） | ARR · 概念名 | — | 例：`cli.call("cbond.concepts_of", stk='000887')`
 | `cbond.holders` | 十大持有人最新报告 | 原始数据 | L0 | `code:any`（签名） | MAP · 报告期与持有人名单 | — | 例：`cli.call("cbond.holders", code='127119')`
@@ -6406,7 +6485,7 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 
 #### 指数（`market.index`）
 
-**性质**：指标 · **版本**：1.6.0  
+**性质**：指标 · **版本**：1.7.0  
 指数维度数据——指数键列表、成分股（含市值/估值中枢，可按 mv/pe/pb/roe/ps 排序）、权重股（披露权重降序）、指数与行业估值趋势（周频整体法 PE/PB，约 14 年， 带 3/5/10 年分位）、宽基估值时序（整体法 PE/PB 季采样 + 当前值/股息率）。 指数行情（K 线/快照）走 cli.kline。
 数据来源：平台数据服务。
 单位口径：money=元（市值）；ratio=小数（roe_ttm 等比率，指标层口径）；weight=小数（披露权重，上游 fmt 已换算，SDK 不再处理）。
@@ -6424,16 +6503,16 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
 | `indices.keys` | 指数键列表 | 指标 | L0 | — | ARR · 指数键 | — | 例：`cli.call("indices.keys")`
-| `indices.members` | 指数成分 | 指标 | L0 | `key:string` · `sort_by:string` · `top_n:int`（签名） | ARR · 成分行 | — | 例：`cli.call("indices.members", key='index.hs300', sort_by='mv', top_n=10)`
-| `indices.weights` | 指数权重股 | 指标 | L0 | `key:string` · `top_n:int`（签名） | ARR · 权重行 | 量级界 `weight` | 例：`cli.call("indices.weights", key='index.hs300', top_n=10)`
+| `indices.members` | 指数成分 | 指标 | L0 | `key:string` · `sort_by:string` · `top_n:int`（签名） | ARR · 成分行（可按 mv/pe/pb/roe/ps 排序取前 N） | — | 例：`cli.call("indices.members", key='index.hs300', sort_by='mv', top_n=10)`
+| `indices.weights` | 指数权重股 | 指标 | L0 | `key:string` · `top_n:int`（签名） | ARR · 权重行（披露权重降序） | 量级界 `weight` | 例：`cli.call("indices.weights", key='index.hs300', top_n=10)`
+| `indices.trend` | 指数估值趋势(周频整体法) | 指标 | L0 | `key:string` · `window:string`（签名） | MAP · 周频趋势信封（约 14 年周采样 + 3/5/10 年分位） | — | 例：`cli.call("indices.trend", key='index.hs300', window='5y')`
 | `indices.members_daily` | 指数成分日快照（前向 PIT：begin 时点的成分名单） | 指标 | L0 | `key:string` — 指数键（如 index.hs300） · `begin:string` — 起始日 YYYY-MM-DD · `end:string?` — 截止日，缺省最新 | MAP · 成分快照信封 | — | 例：`cli.call("indices.members_daily", key='index.hs300', begin='2026-11-01', end='')`
 | `indices.valuation` | 指数估值时序（key 为指数键，如 index.hs300；可用键由 indices.universe_keys 枚举） | 指标 | L0 | `key:string` — 指数键（index.hs300 等，用 indices.universe_keys 枚举） · `points:int?` — 季采样点数；series 可自行算分位 | MAP · 估值序列 | — | 例：`cli.call("indices.valuation", key='index.hs300', points=12)`
-| `indices.trend` | 指数估值趋势(周频整体法) | 指标 | L0 | `key:string` · `window:string`（签名） | MAP · 周频趋势 | — | 例：`cli.call("indices.trend", key='index.hs300', window='5y')`
 | `indices.universe_keys` | 指数域可用键 | 指标 | L0 | `group:string`（签名） | ARR · 指数键 | — | 例：`cli.call("indices.universe_keys", group='broad')`
 
 #### 行情K线（`market.kline`）
 
-**性质**：原始数据 · **版本**：1.6.0  
+**性质**：原始数据 · **版本**：1.7.0  
 个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时 （盘中当日 + 历史 seal 档）、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线已入库； 指数键自动桥接指数点位。
 数据来源：交易所行情、外部行情源(盘中/live)。
 单位口径：price=元；volume=股（cn 由脚本的手 ×100 换算；港美上游即披露股，不再换算）；amount=元（本币）；percent=小数（0.01 = 1%）。
@@ -6461,8 +6540,8 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 | `kline.query_last_live_many` | 盘中日K批量快照 | 原始数据 | L0 | `syms:array` — 裸码列表 | MAP · symbol → bar | `volume`:手→股 | 例：`cli.call("kline.query_last_live_many", syms=['600519', '000807'])`
 | `kline.query_bars_live` | 盘中拉最近 n 根日K（外部行情源 HTTP，≠分时） | 原始数据 | L0 | `sym:string` · `limit:int?` — 最近 n 个交易日 | ARR · bars | 量级界 `close` | 例：`cli.call("kline.query_bars_live", sym='000807', limit=5)`
 | `kline.query_min1_live` | 当日 1 分钟分时（有损滚桶） | 原始数据 | L0 | `sym:string` | MAP · 分时包 {trading_day, bars:[t,hm,close,volume,amount,volume_delta,amount_delta,n,...], bar_n}；休市读上一交易日 | `volume`:手→股；`volume_delta`:手→股 | 例：`cli.call("kline.query_min1_live", sym='600519')`
-| `kline.query_min1_live_meta` | 分时头（无 bars） | 原始数据 | L0 | `sym:string` | MAP · {trading_day, updated_at, bar_n} | — | 例：`cli.call("kline.query_min1_live_meta", sym='600519')`
-| `kline.query_min_bars` | 历史分钟分时（seal 档） | 原始数据 | L0 | `sym:string` — 6 位 A 股裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀） · `day:string?` — 交易日 YYYY-MM-DD，缺省=最新已 seal 交易日 | MAP · 分时包 {trading_day, updated_at, bar_n, bars}；bars 每桶 t/hm/close/volume(当日累计)/amount(当日累计)/n/source——收盘档 241 桶（1 分钟粒度，0930..1130+1305..1500）；bars 原样直出（与 query_min1_live 的 bars 同字段面） | `volume`:手→股；量级界 `close`、`volume`、`amount`；不变量 `volume_amount` | 例：`cli.call("kline.query_min_bars", sym='600519', day='2026-11-27')`
+| `kline.query_min1_live_meta` | 分时头（无 bars） | 原始数据 | L0 | `sym:string` | MAP · 分时头（盘中缓存未就绪返回 nil） | — | 例：`cli.call("kline.query_min1_live_meta", sym='600519')`
+| `kline.query_min_bars` | 历史分钟分时（seal 档） | 原始数据 | L0 | `sym:string` — 6 位 A 股裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀） · `day:string?` — 交易日 YYYY-MM-DD，缺省=最新已 seal 交易日 | MAP · 分时包；bars 每桶 t/hm/close/volume(当日累计)/amount(当日累计)/n/source——收盘档 241 桶（1 分钟粒度，0930..1130+1305..1500）；bars 原样直出（与 query_min1_live 的 bars 同字段面） | `volume`:手→股；量级界 `close`、`volume`、`amount`；不变量 `volume_amount` | 例：`cli.call("kline.query_min_bars", sym='600519', day='2026-11-27')`
 | `kline.snapshot` | 行情快照（单票 MAP；列表 ≥3 票自动路由批量） | 原始数据 | L0 | `sym:string` | MAP · 23 字段行情快照（价量/涨跌/均线/市值/标识） | `volume`:手→股；量级界 `close`、`volume`、`amount` | 例：`cli.call("kline.snapshot", sym='600519')`
 | `kline.snapshot_batch` | 多标的行情快照（索引按量投影，60~90 EC/票） | 原始数据 | L0 | `codes:array?` — 标的代码数组；空/nil 返回全市场非停牌 | ARR · 索引原始行 [{row, values}]；values 内为 $指标→值（21 个字段） | — | 例：`cli.call("kline.snapshot_batch", codes=['600519', '000001'])`
 | `kline.screen_above_ma20` | 收盘价在 MA20 之上 | 指标 | L0 | `sym:string` | bool | — | 例：`cli.call("kline.screen_above_ma20", sym='600519')`
@@ -6497,9 +6576,9 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 | `kline.query_index_last_live` | 指数盘中点位 | 原始数据 | L1 | `key:string`（签名） | MAP/any | — | 例：`cli.call("kline.query_index_last_live", key='index.hs300')`
 | `kline.query_index_last_live_many` | 指数盘中点位批量 | 原始数据 | L1 | `keys:array`（签名） | MAP | — | 例：`cli.call("kline.query_index_last_live_many", keys=['index.shzs', 'index.hs300'])`
 | `kline.query_index_min1_live` | 指数盘中 1 分钟分时 | 原始数据 | L1 | `key:string`（签名） | MAP/any | — | 例：`cli.call("kline.query_index_min1_live", key='index.hs300')`
-| `kline.query_index_min1_live_meta` | 指数分时头 | 原始数据 | L1 | `key:string`（签名） | MAP/any | — | 例：`cli.call("kline.query_index_min1_live_meta", key='index.hs300')`
-| `kline.index_breadth_bins` | 涨跌幅分桶结果 | 指标 | L1 | `idx:any`（签名） | any | — |
-| `kline.index_breadth_bin_industries` | 分桶行业分布 | 指标 | L1 | `idx:any`（签名） | any | — |
+| `kline.query_index_min1_live_meta` | 指数分时头 | 原始数据 | L1 | `key:string`（签名） | MAP · 指数分时头（盘中缓存未就绪返回 nil） | — | 例：`cli.call("kline.query_index_min1_live_meta", key='index.hs300')`
+| `kline.index_breadth_bins` | 涨跌幅分桶结果 | 指标 | L1 | `idx:any`（签名） | ARR · 分桶行（按涨跌幅区间升序） | — |
+| `kline.index_breadth_bin_industries` | 分桶行业分布 | 指标 | L1 | `idx:any`（签名） | ARR · 桶×行业行（按桶升序） | — |
 | `kline.fmt_line` | 单根 K 线文本 | 原始数据 | L1 | `row:any`（签名） | string | — |
 | `kline.fmt_snapshot_line` | 快照一行文本 | 原始数据 | L1 | `sym:string`（签名） | string | — | 例：`cli.call("kline.fmt_snapshot_line", sym='600519')`
 | `kline.fmt_bins` | 涨跌幅分桶格式化 | 原始数据 | L1 | `bins_raw:any` · `total_count:int`（签名） | ARR/MAP · 分桶展示 | — |
@@ -6794,7 +6873,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 
 #### 公告（`disc.notice`）
 
-**性质**：原始数据 · **版本**：1.3.0  
+**性质**：原始数据 · **版本**：1.4.0  
 公告检索（单票/日期/类别/区间）与公告信号（回购/减持/增持/股权激励证据行）。 公告标题与元数据为资讯源直采；signal_* 为窗口判定的薄计算（证据行仍为公告原值）。
 数据来源：披露公告库(含港股)。
 单位口径：window=枚举 "7d"\|"1m"\|"3m"\|"6m"\|"1y"\|"3y"\|"5y" 或天数整数；date=YYYY-MM-DD。
@@ -6811,7 +6890,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 | `notice.signal_has_reduction` | 窗口内是否有减持公告 | 指标 | L0 | `sym:string` · `window:string?` | bool | — | 例：`cli.call("notice.signal_has_reduction", sym='600519', window='6m')`
 | `notice.signal_has_insider_buy` | 窗口内是否有增持公告 | 指标 | L0 | `sym:string` · `window:string?` | bool | — | 例：`cli.call("notice.signal_has_insider_buy", sym='600519', window='6m')`
 | `notice.signal_has_equity_incentive` | 窗口内是否有股权激励公告 | 指标 | L0 | `sym:string` · `window:string?` | bool | — | 例：`cli.call("notice.signal_has_equity_incentive", sym='600519', window='1y')`
-| `notice.signal_evidence_rows` | 信号证据（原始公告行） | 原始数据 | L0 | `sym:string` · `type_regex:string` · `window:string?` · `lim:int?` | ARR · 公告行 | — | 例：`cli.call("notice.signal_evidence_rows", sym='600519', type_regex='回购', window='1y', lim=10)`
+| `notice.signal_evidence_rows` | 信号证据（原始公告行） | 原始数据 | L0 | `sym:string` · `type_regex:string` · `window:string?` · `lim:int?` | ARR · 公告行（键位同 notice.query_* 公告行合同） | — | 例：`cli.call("notice.signal_evidence_rows", sym='600519', type_regex='回购', window='1y', lim=10)`
 | `notice.signal_evidence_buyback` | 回购证据（规范化行） | 指标 | L0 | `sym:string` · `window:string?` | ARR · 规范化证据行 | — | 例：`cli.call("notice.signal_evidence_buyback", sym='600519', window='1y')`
 | `notice.signal_evidence_reduction` | 减持证据（规范化行） | 指标 | L0 | `sym:string` · `window:string?` | ARR · 规范化证据行 | — | 例：`cli.call("notice.signal_evidence_reduction", sym='600519', window='1y')`
 | `notice.signal_has` | 窗口内是否匹配类型正则 | 指标 | L1 | `sym:string` · `type_regex:string` · `window:string` · `anchor_date:string`（签名） | bool | — | 例：`cli.call("notice.signal_has", sym='600519', type_regex='减持', window='1m', anchor_date='')`

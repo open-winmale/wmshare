@@ -39,9 +39,11 @@ BonusSnapshotRow = TypedDict("BonusSnapshotRow", {"symbol": str, "name": str, "i
 BonusIndex_field_loadRow = TypedDict("BonusIndex_field_loadRow", {"idx": NotRequired[Any]})
 BonusIndex_field_load_analysisRow = TypedDict("BonusIndex_field_load_analysisRow", {"idx": NotRequired[Any]})
 BuybackSnapshotRow = TypedDict("BuybackSnapshotRow", {"exec_1y": float, "exec_total": float, "plan_1y": float, "plan_total": float, "plan_1y_cancel": float, "plan_total_cancel": float})
+CbondMin1_metaRow = TypedDict("CbondMin1_metaRow", {"symbol": str, "market": str, "trading_day": str, "updated_at": str, "bar_n": int})
 CbondCardRow = TypedDict("CbondCardRow", {"quote": Any, "terms": Any, "counts": Any, "region": str, "concepts": Any, "projects": Any, "share": Any, "holders": Any, "institution": Any})
 CbondOne_quoteRow = TypedDict("CbondOne_quoteRow", {"bondCode": str, "bondName": str, "stockCode": str, "stockName": str, "convertPrice": NotRequired[float], "convertPriceInitial": NotRequired[float], "bondPrice": NotRequired[float], "stockPrice": NotRequired[float], "transferValue": NotRequired[float], "premiumRatio": NotRequired[float], "remainSize": NotRequired[float], "issueScale": NotRequired[float], "couponExplain": NotRequired[str], "couponIr": NotRequired[float], "bondExpire": NotRequired[float], "redeemValue": NotRequired[float], "valueDate": NotRequired[str], "redeemTrig": NotRequired[float], "resaleTrig": NotRequired[float], "transferStart": NotRequired[str], "expireDate": NotRequired[str], "listDate": NotRequired[str], "asOf": NotRequired[str], "quoteUrl": NotRequired[str], "detailUrl": NotRequired[str], "outstanding": bool})
 CbondTermsRow = TypedDict("CbondTermsRow", {"bondCode": str, "bondName": str, "asOf": str, "resetClause": str, "callClause": str, "putClause": str, "guarantor": str, "guaranteeType": str, "issueObject": str, "remark": str, "suitability": str, "bondRating": str, "issueRating": str, "newestRating": str, "ratingComp": str})
+CbondCountsRow = TypedDict("CbondCountsRow", {"callNeed": int, "callWindow": int, "resetNeed": int, "resetWindow": int, "putNeed": int, "putWindow": int, "callHits": NotRequired[int], "resetHits": NotRequired[int], "putHits": NotRequired[int]})
 CbondMarketRow = TypedDict("CbondMarketRow", {"n": int, "priceMedian": float, "premiumMedian": float, "discountN": int})
 CbondLatest_shareRow = TypedDict("CbondLatest_shareRow", {"bondCode": str, "asOf": str, "endDate": str, "remainSize": float, "convertedRatio": float, "convertPrice": float})
 CbondProjectsRow = TypedDict("CbondProjectsRow", {"bondCode": str, "asOf": str, "itemCount": int, "items": Any, "planInputTotal": float, "summary": str, "progress": str})
@@ -58,13 +60,17 @@ FredSeries_metaRow = TypedDict("FredSeries_metaRow", {"id": str, "title": str, "
 FxRateRow = TypedDict("FxRateRow", {"ccy": str, "date": str, "middle": float, "buy": float, "cash_buy": float, "currency": str})
 IncomeGateRow = TypedDict("IncomeGateRow", {"pass": bool})
 IncomeScoreRow = TypedDict("IncomeScoreRow", {"tot": float, "gr": str, "dims": Any, "fl": Any})
+IndicesTrendRow = TypedDict("IndicesTrendRow", {"ok": bool, "key": str, "asof": NotRequired[str], "density": NotRequired[str], "n": NotRequired[int], "base": NotRequired[Any], "med": NotRequired[Any], "window": str, "win_start": NotRequired[str], "win_n": NotRequired[int], "win_trunc": NotRequired[bool], "pct": NotRequired[Any], "pct_p": NotRequired[float], "pct_method": str, "dv_has_history": bool})
 IndicesValuationRow = TypedDict("IndicesValuationRow", {"current": Any, "series": Any})
 IntlIssue_infoRow = TypedDict("IntlIssue_infoRow", {"SECUCODE": str, "SECURITY_CODE": str, "SECURITY_NAME_ABBR": str, "ISIN_CODE": str, "BOARD": str, "TRADE_MARKET": str, "TRADE_UNIT": int, "LISTING_DATE": str, "SECURITY_TYPE": str, "GANGGUTONGBIAODISHEN": NotRequired[str], "GANGGUTONGBIAODIHU": NotRequired[str]})
 KlineQuery_lastRow = TypedDict("KlineQuery_lastRow", {"sas": NotRequired[str], "date": NotRequired[str], "open": NotRequired[float], "high": NotRequired[float], "low": NotRequired[float], "close": NotRequired[float], "volume": NotRequired[float], "amount": NotRequired[float], "percent": NotRequired[float]})
 KlineQuery_last_liveRow = TypedDict("KlineQuery_last_liveRow", {"date": NotRequired[str], "open": NotRequired[float], "high": NotRequired[float], "low": NotRequired[float], "close": NotRequired[float], "volume": NotRequired[float], "amount": NotRequired[float], "percent": NotRequired[float], "mv": NotRequired[float], "source": NotRequired[str]})
+KlineQuery_min1_live_metaRow = TypedDict("KlineQuery_min1_live_metaRow", {"symbol": str, "market": str, "trading_day": str, "updated_at": str, "bar_n": int})
+KlineQuery_min_barsRow = TypedDict("KlineQuery_min_barsRow", {"trading_day": str, "updated_at": str, "bar_n": int, "bars": Any})
 KlineSnapshotRow = TypedDict("KlineSnapshotRow", {"symbol": str, "name": str, "industry": str, "kline_date": str, "kline_sas": str, "close": float, "percent": float, "volume": float, "amount": float, "chg_5d": float, "chg_10d": float, "chg_20d": float, "chg_90d": float, "roi_1y": float, "ma20": float, "ma60": float, "ma120": float, "vol_ratio_5": float, "mv": float, "mv_free": float, "ma60_up": bool, "is_st": bool, "is_suspend": bool})
 KlineIndex_breadth_summaryRow = TypedDict("KlineIndex_breadth_summaryRow", {"up": NotRequired[int], "down": NotRequired[int], "flat": NotRequired[int], "limit_up": NotRequired[int], "limit_down": NotRequired[int]})
 KlineQuery_last_adjRow = TypedDict("KlineQuery_last_adjRow", {"sas": NotRequired[str], "date": NotRequired[str], "open": NotRequired[float], "high": NotRequired[float], "low": NotRequired[float], "close": NotRequired[float], "volume": NotRequired[float], "amount": NotRequired[float], "percent": NotRequired[float]})
+KlineQuery_index_min1_live_metaRow = TypedDict("KlineQuery_index_min1_live_metaRow", {"symbol": str, "market": str, "trading_day": str, "updated_at": str, "bar_n": int})
 KlineIndex_field_loadRow = TypedDict("KlineIndex_field_loadRow", {"idx": NotRequired[Any]})
 KlineIndex_field_load_analysisRow = TypedDict("KlineIndex_field_load_analysisRow", {"idx": NotRequired[Any]})
 KlineIndex_field_load_breadthRow = TypedDict("KlineIndex_field_load_breadthRow", {"idx": NotRequired[Any]})
@@ -542,7 +548,10 @@ class CbondNS(_Ns):
         return _out(self._client.call("cbond.event_rows_of", sym=sym, _raw=_raw), _raw)
 
     def query(self, sym: Any, limit: Any | None = None, _raw: bool = False) -> Any:
-        """按标的查条款事件"""
+        """按标的查条款事件
+
+:returns: ARR · 条款事件行（fmt_event 规范化投影；键位以 cbond.fmt_event 显式字面量为准，2026-12-01 溯源）
+        """
         kw: dict[str, Any] = {"sym": sym}
         if limit is not None:
             kw["limit"] = limit
@@ -563,8 +572,11 @@ class CbondNS(_Ns):
         """转债盘中1分钟"""
         return _out(self._client.call("cbond.min1_live", code=code, _raw=_raw), _raw)
 
-    def min1_meta(self, code: Any, _raw: bool = False) -> Any:
-        """转债盘中元信息"""
+    def min1_meta(self, code: Any, _raw: bool = False) -> CbondMin1_metaRow | dict[str, Any]:
+        """转债盘中元信息
+
+:returns: MAP · 盘中元信息（分时缓存未就绪/未开盘返回 nil）
+        """
         return _out(self._client.call("cbond.min1_meta", code=code, _raw=_raw), _raw)
 
     def universe_codes(self, _raw: bool = False) -> Any:
@@ -596,8 +608,11 @@ class CbondNS(_Ns):
         """转债条款档案全表（terms DAG 未跑返回空）"""
         return _out(self._client.call("cbond.terms_list", _raw=_raw), _raw)
 
-    def counts(self, code: Any, _raw: bool = False) -> Any:
-        """强赎/下修/回售三项计数与窗口"""
+    def counts(self, code: Any, _raw: bool = False) -> CbondCountsRow | dict[str, Any]:
+        """强赎/下修/回售三项计数与窗口
+
+:returns: MAP · 计数与窗口（快照 DAG 未给计数时缺 hits 三键）
+        """
         return _out(self._client.call("cbond.counts", code=code, _raw=_raw), _raw)
 
     def count_hits(self, code: Any, trig: Any, window: Any, _raw: bool = False) -> Any:
@@ -616,7 +631,10 @@ class CbondNS(_Ns):
         return _out(self._client.call("cbond.history", code=code, n=n, _raw=_raw), _raw)
 
     def notices(self, code: Any, limit: Any, _raw: bool = False) -> Any:
-        """正股近 5 年转债相关公告（上限 200）"""
+        """正股近 5 年转债相关公告（上限 200）
+
+:returns: ARR · 公告行（notice.fmt_maps 同合同，按转债关键词过滤）
+        """
         return _out(self._client.call("cbond.notices", code=code, limit=limit, _raw=_raw), _raw)
 
     def market(self, _raw: bool = False) -> CbondMarketRow | dict[str, Any]:
@@ -1510,7 +1528,10 @@ class IndicesNS(_Ns):
         return _out(self._client.call("indices.keys", _raw=_raw), _raw)
 
     def members(self, key: str, sort_by: str | None = None, top_n: int | None = None, _raw: bool = False) -> Any:
-        """指数成分"""
+        """指数成分
+
+:returns: ARR · 成分行（可按 mv/pe/pb/roe/ps 排序取前 N）
+        """
         kw: dict[str, Any] = {"key": key}
         if sort_by is not None:
             kw["sort_by"] = sort_by
@@ -1519,11 +1540,24 @@ class IndicesNS(_Ns):
         return _out(self._client.call("indices.members", **kw, _raw=_raw), _raw)
 
     def weights(self, key: str, top_n: int | None = None, _raw: bool = False) -> Any:
-        """指数权重股"""
+        """指数权重股
+
+:returns: ARR · 权重行（披露权重降序）
+        """
         kw: dict[str, Any] = {"key": key}
         if top_n is not None:
             kw["top_n"] = top_n
         return _out(self._client.call("indices.weights", **kw, _raw=_raw), _raw)
+
+    def trend(self, key: str, window: str | None = None, _raw: bool = False) -> IndicesTrendRow | dict[str, Any]:
+        """指数估值趋势(周频整体法)
+
+:returns: MAP · 周频趋势信封（约 14 年周采样 + 3/5/10 年分位）
+        """
+        kw: dict[str, Any] = {"key": key}
+        if window is not None:
+            kw["window"] = window
+        return _out(self._client.call("indices.trend", **kw, _raw=_raw), _raw)
 
     def members_daily(self, key: str, begin: str, end: str | None = None, _raw: bool = False) -> Any:
         """指数成分日快照（前向 PIT：begin 时点的成分名单）
@@ -1551,13 +1585,6 @@ class IndicesNS(_Ns):
         if points is not None:
             kw["points"] = points
         return _out(self._client.call("indices.valuation", **kw, _raw=_raw), _raw)
-
-    def trend(self, key: str, window: str | None = None, _raw: bool = False) -> Any:
-        """指数估值趋势(周频整体法)"""
-        kw: dict[str, Any] = {"key": key}
-        if window is not None:
-            kw["window"] = window
-        return _out(self._client.call("indices.trend", **kw, _raw=_raw), _raw)
 
     def universe_keys(self, group: str | None = None, _raw: bool = False) -> Any:
         """指数域可用键"""
@@ -1735,20 +1762,20 @@ class KlineNS(_Ns):
         """
         return _out(self._client.call("kline.query_min1_live", sym=sym, _raw=_raw), _raw)
 
-    def query_min1_live_meta(self, sym: str, _raw: bool = False) -> Any:
+    def query_min1_live_meta(self, sym: str, _raw: bool = False) -> KlineQuery_min1_live_metaRow | dict[str, Any]:
         """分时头（无 bars）
 
-:returns: MAP · {trading_day, updated_at, bar_n}
+:returns: MAP · 分时头（盘中缓存未就绪返回 nil）
         """
         return _out(self._client.call("kline.query_min1_live_meta", sym=sym, _raw=_raw), _raw)
 
-    def query_min_bars(self, sym: str, day: str | None = None, _raw: bool = False) -> Any:
+    def query_min_bars(self, sym: str, day: str | None = None, _raw: bool = False) -> KlineQuery_min_barsRow | dict[str, Any]:
         """历史分钟分时（seal 档）
 
 :param sym: 6 位 A 股裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）
 :param day: 交易日 YYYY-MM-DD，缺省=最新已 seal 交易日
 
-:returns: MAP · 分时包 {trading_day, updated_at, bar_n, bars}；bars 每桶 t/hm/close/volume(当日累计)/amount(当日累计)/n/source——收盘档 241 桶（1 分钟粒度，0930..1130+1305..1500）；bars 原样直出（与 query_min1_live 的 bars 同字段面）
+:returns: MAP · 分时包；bars 每桶 t/hm/close/volume(当日累计)/amount(当日累计)/n/source——收盘档 241 桶（1 分钟粒度，0930..1130+1305..1500）；bars 原样直出（与 query_min1_live 的 bars 同字段面）
         """
         kw: dict[str, Any] = {"sym": sym}
         if day is not None:
@@ -1996,16 +2023,25 @@ class KlineNS(_Ns):
         """指数盘中 1 分钟分时"""
         return _out(self._client.call("kline.query_index_min1_live", key=key, _raw=_raw), _raw)
 
-    def query_index_min1_live_meta(self, key: str, _raw: bool = False) -> Any:
-        """指数分时头"""
+    def query_index_min1_live_meta(self, key: str, _raw: bool = False) -> KlineQuery_index_min1_live_metaRow | dict[str, Any]:
+        """指数分时头
+
+:returns: MAP · 指数分时头（盘中缓存未就绪返回 nil）
+        """
         return _out(self._client.call("kline.query_index_min1_live_meta", key=key, _raw=_raw), _raw)
 
     def index_breadth_bins(self, idx: Any, _raw: bool = False) -> Any:
-        """涨跌幅分桶结果"""
+        """涨跌幅分桶结果
+
+:returns: ARR · 分桶行（按涨跌幅区间升序）
+        """
         return _out(self._client.call("kline.index_breadth_bins", idx=idx, _raw=_raw), _raw)
 
     def index_breadth_bin_industries(self, idx: Any, _raw: bool = False) -> Any:
-        """分桶行业分布"""
+        """分桶行业分布
+
+:returns: ARR · 桶×行业行（按桶升序）
+        """
         return _out(self._client.call("kline.index_breadth_bin_industries", idx=idx, _raw=_raw), _raw)
 
     def index_field_load(self, idx: Any, fields: list, _raw: bool = False) -> KlineIndex_field_loadRow | dict[str, Any]:
@@ -2426,7 +2462,7 @@ class NoticeNS(_Ns):
     def signal_evidence_rows(self, sym: str, type_regex: str, window: str | None = None, lim: int | None = None, _raw: bool = False) -> Any:
         """信号证据（原始公告行）
 
-:returns: ARR · 公告行
+:returns: ARR · 公告行（键位同 notice.query_* 公告行合同）
         """
         kw: dict[str, Any] = {"sym": sym, "type_regex": type_regex}
         if window is not None:

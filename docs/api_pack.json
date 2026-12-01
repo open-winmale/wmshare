@@ -597,8 +597,25 @@
           ],
           "returns": {
             "kind": "object",
-            "desc": "分时包 {trading_day, updated_at, bar_n, bars}；bars 每桶 t/hm/close/volume(当日累计)/amount(当日累计)/n/source——收盘档 241 桶（1 分钟粒度，0930..1130+1305..1500）；bars 原样直出（与 query_min1_live 的 bars 同字段面）",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "trading_day",
+                "desc": "交易日"
+              },
+              {
+                "name": "updated_at",
+                "desc": "更新时间"
+              },
+              {
+                "name": "bar_n",
+                "desc": "桶数（收盘档 241）"
+              },
+              {
+                "name": "bars",
+                "desc": "分钟桶列表（volume/amount 为当日累计）"
+              }
+            ]
           },
           "notes": [
             "分时语义=分钟收盘+量额，**无 OHLC**（不做 OHLC 伪造）；volume/amount 为当日累计， 分钟增量=相邻行差分（SDK 客户端一行 diff 可得，零 EC）",
@@ -1524,8 +1541,21 @@
           ],
           "returns": {
             "kind": "array",
-            "desc": "行 label:str（档位） count:int pct_of_total:float（百分数，52.3=52.3%）",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "label",
+                "desc": "分桶标签"
+              },
+              {
+                "name": "count",
+                "desc": "家数"
+              },
+              {
+                "name": "pct_of_total",
+                "desc": "占比（百分数，1 位小数）"
+              }
+            ]
           },
           "notes": [],
           "docs_visible": false,
@@ -1602,8 +1632,21 @@
           ],
           "returns": {
             "kind": "array",
-            "desc": "行 bin:str（档位） industry:str（行业代码，如 industry.S77） count:int",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "bin",
+                "desc": "分桶标签"
+              },
+              {
+                "name": "industry",
+                "desc": "行业名"
+              },
+              {
+                "name": "count",
+                "desc": "家数"
+              }
+            ]
           },
           "notes": [],
           "docs_visible": false,
@@ -8165,8 +8208,129 @@
           ],
           "returns": {
             "kind": "array",
-            "desc": "规范化事件行",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "id",
+                "desc": "事件 ID"
+              },
+              {
+                "name": "pool",
+                "desc": "交易所池"
+              },
+              {
+                "name": "dealType",
+                "desc": "事件类型"
+              },
+              {
+                "name": "stockCode",
+                "desc": "正股代码"
+              },
+              {
+                "name": "stockName",
+                "desc": "正股简称"
+              },
+              {
+                "name": "bondCode",
+                "desc": "转债代码"
+              },
+              {
+                "name": "bondName",
+                "desc": "转债简称"
+              },
+              {
+                "name": "title",
+                "desc": "事件标题"
+              },
+              {
+                "name": "convertPriceOld",
+                "desc": "原转股价（元）"
+              },
+              {
+                "name": "convertPriceNew",
+                "desc": "新转股价（元）"
+              },
+              {
+                "name": "convertPriceEff",
+                "desc": "转股价生效日"
+              },
+              {
+                "name": "putPrice",
+                "desc": "回售价（元）"
+              },
+              {
+                "name": "putStart",
+                "desc": "回售起始日"
+              },
+              {
+                "name": "putEnd",
+                "desc": "回售截止日"
+              },
+              {
+                "name": "redeemQty",
+                "desc": "赎回数量（张）"
+              },
+              {
+                "name": "announceDate",
+                "desc": "公告日"
+              },
+              {
+                "name": "sourceUrl",
+                "desc": "源链接"
+              },
+              {
+                "name": "pageUrl",
+                "desc": "详情页链接"
+              },
+              {
+                "name": "quoteUrl",
+                "desc": "行情页链接"
+              },
+              {
+                "name": "floorFamily",
+                "desc": "下修地板口径族 a/b"
+              },
+              {
+                "name": "floorHasPar",
+                "desc": "条款含面值下限"
+              },
+              {
+                "name": "waiveIfAbove",
+                "desc": "高于基准价可豁免"
+              },
+              {
+                "name": "meetingDate",
+                "desc": "股东会日期"
+              },
+              {
+                "name": "recordDate",
+                "desc": "股权登记日"
+              },
+              {
+                "name": "floorBase",
+                "desc": "条款基准价（元）"
+              },
+              {
+                "name": "floorBaseFrom",
+                "desc": "基准价来源"
+              },
+              {
+                "name": "floorClause",
+                "desc": "下修条款原文"
+              },
+              {
+                "name": "meetingTitle",
+                "desc": "股东会会议标题"
+              },
+              {
+                "name": "meetingUrl",
+                "desc": "股东会公告链接"
+              },
+              {
+                "name": "meetingFrom",
+                "desc": "股东会来源"
+              }
+            ]
           },
           "notes": [],
           "docs_visible": true,
@@ -10072,8 +10236,45 @@
           ],
           "returns": {
             "kind": "array",
-            "desc": "成分行",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "symbol",
+                "desc": "证券代码"
+              },
+              {
+                "name": "name",
+                "desc": "证券简称"
+              },
+              {
+                "name": "mv",
+                "desc": "总市值（元）"
+              },
+              {
+                "name": "pe_ttm",
+                "desc": "市盈率 TTM（倍）"
+              },
+              {
+                "name": "pb",
+                "desc": "市净率（倍）"
+              },
+              {
+                "name": "ps_ttm",
+                "desc": "市销率 TTM（倍）"
+              },
+              {
+                "name": "roe_ttm",
+                "desc": "净资产收益率 TTM（小数）"
+              },
+              {
+                "name": "close",
+                "desc": "最新价（元）"
+              },
+              {
+                "name": "percent",
+                "desc": "当日涨跌幅（小数）"
+              }
+            ]
           },
           "notes": [],
           "docs_visible": true,
@@ -10275,8 +10476,33 @@
           ],
           "returns": {
             "kind": "array",
-            "desc": "权重行",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "symbol",
+                "desc": "证券代码"
+              },
+              {
+                "name": "name",
+                "desc": "证券简称"
+              },
+              {
+                "name": "weight",
+                "desc": "披露权重（小数）"
+              },
+              {
+                "name": "mv",
+                "desc": "总市值（元）"
+              },
+              {
+                "name": "pe_ttm",
+                "desc": "市盈率 TTM（倍）"
+              },
+              {
+                "name": "roe_ttm",
+                "desc": "净资产收益率 TTM（小数）"
+              }
+            ]
           },
           "notes": [],
           "docs_visible": true,
@@ -10488,10 +10714,73 @@
           ],
           "returns": {
             "kind": "object",
-            "desc": "周频趋势",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "ok",
+                "desc": "是否命中趋势缓存"
+              },
+              {
+                "name": "key",
+                "desc": "指数键"
+              },
+              {
+                "name": "asof",
+                "desc": "数据截止日"
+              },
+              {
+                "name": "density",
+                "desc": "采样密度（weekly）"
+              },
+              {
+                "name": "n",
+                "desc": "样本点数"
+              },
+              {
+                "name": "base",
+                "desc": "整体法 PE/PB 序列（[date,pe,pb] 点，新→旧）"
+              },
+              {
+                "name": "med",
+                "desc": "中位数序列（[date,med] 点，新→旧）"
+              },
+              {
+                "name": "window",
+                "desc": "分位窗口（3y/5y/10y）"
+              },
+              {
+                "name": "win_start",
+                "desc": "窗口起点日"
+              },
+              {
+                "name": "win_n",
+                "desc": "窗口内点数"
+              },
+              {
+                "name": "win_trunc",
+                "desc": "窗口是否不足整段（历史不足时 true）"
+              },
+              {
+                "name": "pct",
+                "desc": "分位结果（键=指标，值为 p/win_start/win_n/win_trunc 组）"
+              },
+              {
+                "name": "pct_p",
+                "desc": "当前分位（0~1）"
+              },
+              {
+                "name": "pct_method",
+                "desc": "分位方法说明"
+              },
+              {
+                "name": "dv_has_history",
+                "desc": "股息率是否有历史序列"
+              }
+            ]
           },
-          "notes": [],
+          "notes": [
+            "双源一致：上游 indices.trend 显式返回（query.xs:303-305 防御性全键 + 2026-12-01 实拍 hs300 键集命中）；成本注意——memo 缓存未命中时现算分位冷读 ≈7.5 万 EC/次 （2026-12-01 实测），cron 预热键命中后为廉价读；序列 base/med 为**新→旧**"
+          ],
           "docs_visible": true,
           "example": "cli.index.trend(key=\"index.hs300\", window=\"5y\")",
           "test": {

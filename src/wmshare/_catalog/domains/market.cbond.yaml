@@ -1,5 +1,5 @@
 id: market.cbond
-version: 1.5.0
+version: 1.6.0
 cn: 可转债
 kind: raw
 category: market
@@ -32,12 +32,67 @@ functions:
   - {name: cbond.fmt_quote, cn: 快照行规范化, layer: L1, returns: {desc: MAP · 规范化快照行, shape_ref: inventory}, internal: true}
   - {name: cbond.event_list, cn: 转债条款事件列表, layer: L0}
   - {name: cbond.event_rows_of, cn: 单标的条款事件, layer: L0}
-  - {name: cbond.query, cn: 按标的查条款事件, layer: L0}
+  - name: cbond.query
+    cn: 按标的查条款事件
+    layer: L0
+    returns:
+      desc: ARR · 条款事件行（fmt_event 规范化投影；键位以 cbond.fmt_event 显式字面量为准，2026-12-01 溯源）
+      shape:
+        kind: array
+        cn: 条款事件行
+        items:
+          kind: object
+          cn: 条款事件
+          fields:
+            - {name: id, type: string, cn: 事件 ID}
+            - {name: pool, type: string, cn: 交易所池}
+            - {name: dealType, type: string, cn: 事件类型}
+            - {name: stockCode, type: string, cn: 正股代码}
+            - {name: stockName, type: string, cn: 正股简称}
+            - {name: bondCode, type: string, cn: 转债代码}
+            - {name: bondName, type: string, cn: 转债简称}
+            - {name: title, type: string, cn: 事件标题}
+            - {name: convertPriceOld, type: float64, cn: 原转股价（元）, optional: true}
+            - {name: convertPriceNew, type: float64, cn: 新转股价（元）, optional: true}
+            - {name: convertPriceEff, type: string, cn: 转股价生效日}
+            - {name: putPrice, type: float64, cn: 回售价（元）, optional: true}
+            - {name: putStart, type: string, cn: 回售起始日}
+            - {name: putEnd, type: string, cn: 回售截止日}
+            - {name: redeemQty, type: float64, cn: 赎回数量（张）, optional: true}
+            - {name: announceDate, type: string, cn: 公告日}
+            - {name: sourceUrl, type: string, cn: 源链接}
+            - {name: pageUrl, type: string, cn: 详情页链接}
+            - {name: quoteUrl, type: string, cn: 行情页链接}
+            - {name: floorFamily, type: string, cn: 下修地板口径族 a/b}
+            - {name: floorHasPar, type: bool, cn: 条款含面值下限}
+            - {name: waiveIfAbove, type: bool, cn: 高于基准价可豁免}
+            - {name: meetingDate, type: string, cn: 股东会日期}
+            - {name: recordDate, type: string, cn: 股权登记日}
+            - {name: floorBase, type: float64, cn: 条款基准价（元）, optional: true}
+            - {name: floorBaseFrom, type: string, cn: 基准价来源}
+            - {name: floorClause, type: string, cn: 下修条款原文}
+            - {name: meetingTitle, type: string, cn: 股东会会议标题}
+            - {name: meetingUrl, type: string, cn: 股东会公告链接}
+            - {name: meetingFrom, type: string, cn: 股东会来源}
   - {name: cbond.fmt_event, cn: 条款事件行规范化, layer: L1, internal: true}
   - {name: cbond.call_hits, cn: 强赎触发计数, layer: L0, returns: {desc: int · 近 30 个交易日正股收盘 ≥ 触发价的天数}}
   - {name: cbond.kline_window, cn: 转债日K窗口, layer: L0}
   - {name: cbond.min1_live, cn: 转债盘中1分钟, layer: L0}
-  - {name: cbond.min1_meta, cn: 转债盘中元信息, layer: L0}
+  - name: cbond.min1_meta
+    cn: 转债盘中元信息
+    layer: L0
+    returns:
+      desc: MAP · 盘中元信息（分时缓存未就绪/未开盘返回 nil）
+      shape:
+        kind: object
+        cn: 分时元信息
+        fields:
+          - {name: symbol, type: string, cn: 转债代码}
+          - {name: market, type: string, cn: 市场（cn）}
+          - {name: trading_day, type: string, cn: 交易日}
+          - {name: updated_at, type: string, cn: 更新时间}
+          - {name: bar_n, type: int, cn: 已落桶数}
+    notes: ['键位双源：上游 cbond.min1_meta 显式返回（kline.xs:205-211 五键）+ 2026-12-01 实拍 113050 冷缓存返 nil 语义核对']
   - {name: cbond.universe_codes, cn: 转债代码全集, layer: L0}
   - name: cbond.card
     cn: 转债个券详情（一次全量返回九键；退市/停牌债 quote 为空、counts 为 nil，其余按债键照常返回）
@@ -158,7 +213,26 @@ functions:
       - 双源一致：上游 fmt_terms 显式投影（query.xs:591 十五键）+ 2026-12-01 实拍
         127119 键位逐一命中
   - {name: cbond.terms_list, cn: 转债条款档案全表（terms DAG 未跑返回空）, layer: L1}
-  - {name: cbond.counts, cn: 强赎/下修/回售三项计数与窗口, layer: L0, ranges: {callHits: [0, 30], resetHits: [0, 30], putHits: [0, 30]}}
+  - name: cbond.counts
+    cn: 强赎/下修/回售三项计数与窗口
+    layer: L0
+    ranges: {callHits: [0, 30], resetHits: [0, 30], putHits: [0, 30]}
+    returns:
+      desc: MAP · 计数与窗口（快照 DAG 未给计数时缺 hits 三键）
+      shape:
+        kind: object
+        cn: 强赎/下修/回售计数
+        fields:
+          - {name: callNeed, type: int, cn: 强赎触发需天数（15）}
+          - {name: callWindow, type: int, cn: 强赎计数窗口（30 交易日）}
+          - {name: resetNeed, type: int, cn: 下修触发需天数（15）}
+          - {name: resetWindow, type: int, cn: 下修计数窗口（30 交易日）}
+          - {name: putNeed, type: int, cn: 回售触发需天数（30）}
+          - {name: putWindow, type: int, cn: 回售计数窗口（30 交易日）}
+          - {name: callHits, type: int, cn: 近窗口正股收盘≥强赎触发价天数, optional: true}
+          - {name: resetHits, type: int, cn: 近窗口正股收盘≤下修触发价天数, optional: true}
+          - {name: putHits, type: int, cn: 近窗口正股收盘≤回售触发价天数, optional: true}
+    notes: ['键位以上游 counts_of 显式字面量为准（query.xs:791-812，hits 三键条件补入）；计数优先读快照 DAG 列']
   - {name: cbond.count_hits, cn: 正股收盘≥触发价天数（按交易日窗）, layer: L0, notes: ['窗口按交易日非日历日；序列新→旧须配 $KLINE_HAS 掩码']}
   - {name: cbond.count_below, cn: 正股收盘<触发价天数（下修/回售用）, layer: L0}
   - name: cbond.history
@@ -192,7 +266,27 @@ functions:
             - {name: ytmPreTax, type: float64, cn: 税前到期收益率（小数）}
             - {name: amount, type: float64, cn: 成交额（元）, optional: true}
             - {name: turnover, type: float64, cn: 换手率, optional: true}
-  - {name: cbond.notices, cn: 正股近 5 年转债相关公告（上限 200）, layer: L0}
+  - name: cbond.notices
+    cn: 正股近 5 年转债相关公告（上限 200）
+    layer: L0
+    returns:
+      desc: ARR · 公告行（notice.fmt_maps 同合同，按转债关键词过滤）
+      shape:
+        kind: array
+        cn: 转债相关公告行
+        items:
+          kind: object
+          cn: 公告行（键位镜像 notice 公告行合同）
+          fields:
+            - {name: date, type: string, cn: 公告日}
+            - {name: announce_date, type: string, cn: 公告日（同 date）}
+            - {name: available_at, type: string, cn: 入库可见时间, optional: true}
+            - {name: code, type: string, cn: 证券代码}
+            - {name: name, type: string, cn: 证券简称}
+            - {name: type, type: string, cn: 公告类型}
+            - {name: title, type: string, cn: 标题}
+            - {name: url, type: string, cn: 网页链接, optional: true}
+            - {name: pdf_url, type: string, cn: PDF 链接, optional: true}
   - name: cbond.market
     cn: 转债市场截面（价格/溢价中位数与折价只数）
     layer: L0

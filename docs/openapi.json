@@ -499,7 +499,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "description": "分时包",
+                  "type": "object",
+                  "properties": {
+                    "trading_day": {
+                      "type": "string",
+                      "description": "交易日"
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "description": "更新时间"
+                    },
+                    "bar_n": {
+                      "type": "integer",
+                      "description": "桶数（收盘档 241）"
+                    },
+                    "bars": {
+                      "description": "分钟桶列表（volume/amount 为当日累计）"
+                    }
+                  }
                 }
               }
             }
@@ -1559,8 +1577,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "动态列表",
-                  "type": "array"
+                  "description": "分桶行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "description": "分桶标签"
+                      },
+                      "count": {
+                        "type": "integer",
+                        "description": "家数"
+                      },
+                      "pct_of_total": {
+                        "type": "number",
+                        "description": "占比（百分数，1 位小数）"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1599,8 +1634,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "动态列表",
-                  "type": "array"
+                  "description": "桶行业行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "bin": {
+                        "type": "string",
+                        "description": "分桶标签"
+                      },
+                      "industry": {
+                        "type": "string",
+                        "description": "行业名"
+                      },
+                      "count": {
+                        "type": "integer",
+                        "description": "家数"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -2852,7 +2904,133 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "description": "条款事件行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "事件 ID"
+                      },
+                      "pool": {
+                        "type": "string",
+                        "description": "交易所池"
+                      },
+                      "dealType": {
+                        "type": "string",
+                        "description": "事件类型"
+                      },
+                      "stockCode": {
+                        "type": "string",
+                        "description": "正股代码"
+                      },
+                      "stockName": {
+                        "type": "string",
+                        "description": "正股简称"
+                      },
+                      "bondCode": {
+                        "type": "string",
+                        "description": "转债代码"
+                      },
+                      "bondName": {
+                        "type": "string",
+                        "description": "转债简称"
+                      },
+                      "title": {
+                        "type": "string",
+                        "description": "事件标题"
+                      },
+                      "convertPriceOld": {
+                        "type": "number",
+                        "description": "原转股价（元）"
+                      },
+                      "convertPriceNew": {
+                        "type": "number",
+                        "description": "新转股价（元）"
+                      },
+                      "convertPriceEff": {
+                        "type": "string",
+                        "description": "转股价生效日"
+                      },
+                      "putPrice": {
+                        "type": "number",
+                        "description": "回售价（元）"
+                      },
+                      "putStart": {
+                        "type": "string",
+                        "description": "回售起始日"
+                      },
+                      "putEnd": {
+                        "type": "string",
+                        "description": "回售截止日"
+                      },
+                      "redeemQty": {
+                        "type": "number",
+                        "description": "赎回数量（张）"
+                      },
+                      "announceDate": {
+                        "type": "string",
+                        "description": "公告日"
+                      },
+                      "sourceUrl": {
+                        "type": "string",
+                        "description": "源链接"
+                      },
+                      "pageUrl": {
+                        "type": "string",
+                        "description": "详情页链接"
+                      },
+                      "quoteUrl": {
+                        "type": "string",
+                        "description": "行情页链接"
+                      },
+                      "floorFamily": {
+                        "type": "string",
+                        "description": "下修地板口径族 a/b"
+                      },
+                      "floorHasPar": {
+                        "type": "boolean",
+                        "description": "条款含面值下限"
+                      },
+                      "waiveIfAbove": {
+                        "type": "boolean",
+                        "description": "高于基准价可豁免"
+                      },
+                      "meetingDate": {
+                        "type": "string",
+                        "description": "股东会日期"
+                      },
+                      "recordDate": {
+                        "type": "string",
+                        "description": "股权登记日"
+                      },
+                      "floorBase": {
+                        "type": "number",
+                        "description": "条款基准价（元）"
+                      },
+                      "floorBaseFrom": {
+                        "type": "string",
+                        "description": "基准价来源"
+                      },
+                      "floorClause": {
+                        "type": "string",
+                        "description": "下修条款原文"
+                      },
+                      "meetingTitle": {
+                        "type": "string",
+                        "description": "股东会会议标题"
+                      },
+                      "meetingUrl": {
+                        "type": "string",
+                        "description": "股东会公告链接"
+                      },
+                      "meetingFrom": {
+                        "type": "string",
+                        "description": "股东会来源"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -3106,7 +3284,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "description": "成分行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "symbol": {
+                        "type": "string",
+                        "description": "证券代码"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "证券简称"
+                      },
+                      "mv": {
+                        "type": "number",
+                        "description": "总市值（元）"
+                      },
+                      "pe_ttm": {
+                        "type": "number",
+                        "description": "市盈率 TTM（倍）"
+                      },
+                      "pb": {
+                        "type": "number",
+                        "description": "市净率（倍）"
+                      },
+                      "ps_ttm": {
+                        "type": "number",
+                        "description": "市销率 TTM（倍）"
+                      },
+                      "roe_ttm": {
+                        "type": "number",
+                        "description": "净资产收益率 TTM（小数）"
+                      },
+                      "close": {
+                        "type": "number",
+                        "description": "最新价（元）"
+                      },
+                      "percent": {
+                        "type": "number",
+                        "description": "当日涨跌幅（小数）"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -3200,7 +3420,37 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "description": "权重行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "symbol": {
+                        "type": "string",
+                        "description": "证券代码"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "证券简称"
+                      },
+                      "weight": {
+                        "type": "number",
+                        "description": "披露权重（小数）"
+                      },
+                      "mv": {
+                        "type": "number",
+                        "description": "总市值（元）"
+                      },
+                      "pe_ttm": {
+                        "type": "number",
+                        "description": "市盈率 TTM（倍）"
+                      },
+                      "roe_ttm": {
+                        "type": "number",
+                        "description": "净资产收益率 TTM（小数）"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -3307,7 +3557,67 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "description": "估值趋势信封",
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "description": "是否命中趋势缓存"
+                    },
+                    "key": {
+                      "type": "string",
+                      "description": "指数键"
+                    },
+                    "asof": {
+                      "type": "string",
+                      "description": "数据截止日"
+                    },
+                    "density": {
+                      "type": "string",
+                      "description": "采样密度（weekly）"
+                    },
+                    "n": {
+                      "type": "integer",
+                      "description": "样本点数"
+                    },
+                    "base": {
+                      "description": "整体法 PE/PB 序列（[date,pe,pb] 点，新→旧）"
+                    },
+                    "med": {
+                      "description": "中位数序列（[date,med] 点，新→旧）"
+                    },
+                    "window": {
+                      "type": "string",
+                      "description": "分位窗口（3y/5y/10y）"
+                    },
+                    "win_start": {
+                      "type": "string",
+                      "description": "窗口起点日"
+                    },
+                    "win_n": {
+                      "type": "integer",
+                      "description": "窗口内点数"
+                    },
+                    "win_trunc": {
+                      "type": "boolean",
+                      "description": "窗口是否不足整段（历史不足时 true）"
+                    },
+                    "pct": {
+                      "description": "分位结果（键=指标，值为 p/win_start/win_n/win_trunc 组）"
+                    },
+                    "pct_p": {
+                      "type": "number",
+                      "description": "当前分位（0~1）"
+                    },
+                    "pct_method": {
+                      "type": "string",
+                      "description": "分位方法说明"
+                    },
+                    "dv_has_history": {
+                      "type": "boolean",
+                      "description": "股息率是否有历史序列"
+                    }
+                  }
                 }
               }
             }
