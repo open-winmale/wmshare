@@ -147,3 +147,42 @@ def test_required_range_fields_zero_missing_except_whitelist():
     extra = violations - allowed
     assert not extra, f"新增必填字段缺失（阈值 0%）：{sorted(extra)}"
     assert violations <= allowed, "白名单出现未使用的条目，应收紧声明"
+
+
+# ---- statements 组合面样本级交叉（哨兵级，非全量覆盖）----
+# 组合面（cli.statements.*）的返回字段不进 fields.json（rptdom 内部命名空间被
+# build_fields_json 排除），全量键集覆盖由 tests/test_statement_fields.py 的
+# CN/HK/US 冻结键集棘轮承担。本测试只保证：api_pack 样本重拍后若出现新键，
+# 注册表未登记即红（样本受 SAMPLE_ROW_CAP=6 截断，故只覆盖样本内 6 键/面）。
+_STATEMENT_SCOPES = {"statements.balance": "bs", "statements.income": "is",
+                     "statements.cashflow": "cf", "statements.indicators": "kf"}
+
+
+def test_statements_sample_keys_claimed_by_registry():
+    import yaml
+
+    reg = yaml.safe_load((REPO / "src/wmshare/_catalog/statements_fields.yaml")
+                         .read_text(encoding="utf-8"))
+    claimed: dict[str, set[str]] = {}
+    for it in reg["items"]:
+        for field in ("composite", "composite_hk", "composite_us"):
+            v = it.get(field)
+            for c in ([v] if isinstance(v, str) else (v or [])):
+                claimed.setdefault(it["statement"], set()).add(c)
+    checked = 0
+    for ns in PACK.get("namespaces", []):
+        for item in (*ns.get("interfaces", []), *ns.get("composites", [])):
+            scope = _STATEMENT_SCOPES.get(item.get("key"))
+            if not scope:
+                continue
+            result = (item.get("sample") or {}).get("result")
+            if not isinstance(result, list):
+                continue
+            keys = {r.get("k") for r in result
+                    if isinstance(r, dict) and r.get("k")}
+            missing = sorted(keys - claimed.get(scope, set()))
+            assert not missing, (
+                f"{item['key']} 样本键未在注册表登记（先补 statements_fields.yaml）: "
+                f"{missing}")
+            checked += 1
+    assert checked >= 4, f"statements 样本应覆盖 4 面，实测 {checked}"
