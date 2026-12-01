@@ -221,11 +221,15 @@ def test_note_codes_match_generated_manifest(registry: dict) -> None:
     if not manifest.is_file():
         pytest.skip("兄弟仓 ../script 或 note_codes.json 不存在")
     data = json.loads(manifest.read_text(encoding="utf-8"))
-    gen = set((data.get("codes") or {}).keys())
-    reg = {nc["code"] for nc in registry["note_codes"]}
+    gen = {code: str(cn or "") for code, cn in (data.get("codes") or {}).items()}
+    reg = {nc["code"]: nc.get("cn") or "" for nc in registry["note_codes"]}
     assert data.get("count") == len(gen), "伴生清单 count 与 codes 不一致"
-    assert reg == gen, (
-        f"注册表与 NOTE_BY_CODE 漂移：注册表多 {sorted(reg - gen)} / 缺 {sorted(gen - reg)}")
+    assert set(reg) == set(gen), (
+        f"注册表与 NOTE_BY_CODE 漂移：注册表多 {sorted(set(reg) - set(gen))} / "
+        f"缺 {sorted(set(gen) - set(reg))}")
+    # 中文标签同锁：码存在但标签漂移=用户面目录错名，同属静默漂移
+    label_diff = {c: (reg[c], gen[c]) for c in reg if reg[c] != gen[c]}
+    assert not label_diff, f"note_codes 中文标签漂移：{label_diff}"
 
 
 def test_note_codes_cover_all_template_items_with_notes(registry: dict) -> None:
