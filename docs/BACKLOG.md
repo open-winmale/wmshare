@@ -623,9 +623,14 @@ docstring 指针指向不存在的段落）。
   （00700/00005/AAPL/MSFT 四面 annual）——263 未认领键全部归位（55 条挂
   composite_hk/composite_us 别名 + 156 新条目，注册表 271→427），键集 100% 认领
   覆盖棘轮 + hk/us 恒等式位值锚入测试；消费陷阱入治理文档 §8（美股财年语义、
-  存储档位跨市场分裂、Sq 族、镜像键歧义）。遗留→见治理文档 §9：档位不可互推键
-  （hk inventoryTr/currentAssetTdays、us totalAssetTdays、hk roicYearly）、
-  快照基价键（peTtm/pbTtm/dividendRate）、Sq 比值族、跨市场档位上游统一。
+  存储档位跨市场分裂、Sq 族、镜像键歧义）。
+- **P2 hk 口径攻坚 ✅ 已收口（2026-12-01 第二批）**：pending 64→53，hk 侧 13 键
+  实证升格（Sq 族=上年比值×100 四司双年逐位、`currentAssetTdays` 实为周转次、
+  `diviRatio` 跨口径混算拆解、快照族三司三年恒定、`perOi`=加权股本），并**修正
+  两处错挂别名**（`taxEbt`≠`taxrate`、`currentRatio`≠`ld`，各建独立条目）；
+  锚点测试 4 条 + 穷举结论入 note。遗留：`roicYearly`（9 种基全排除）、
+  `grossProfitQoq`（非单季环比）、hk `inventoryTr` 分子基——上游定义才能解；
+  快照族系上游只供最新快照（历史估值需自算，属**数据面限制非治理债**）。
 - **P3 上游债移交**：单位 gate 覆盖面（600938 类表题误吞单位词 80/145 张）、
   附注车道三处实现收敛（note_index 并集/notes_for 回落/政策双车道）、
   `note_index` 目录码 53 vs NOTE_BY_CODE 52 差一码核实、deepread 手写政策数据
