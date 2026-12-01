@@ -609,11 +609,16 @@ docstring 指针指向不存在的段落）。
   证券手续费子项族（经纪/承销/资管/顾问等 8 键）、银行利息分项（bank*/fe* 5 键）
   在 fin_* 宽表系统性为 0——四司实测（平安银行/中国平安/中信证券/中国人寿 2024）
   确认，键净额已并入聚合列；上游修列或确认弃列前，注册表以恒空 pending 挡位。
-  **源侧定位（2026-12-02 调研）**：fin_* 宽表数据来自上游数据源 v1 集合，经 storage 仓
-  `v2/mapping.go`（`CatFinIndicator` 等）映射为 v2 `fin_indicator`/`fin_balance_sheet`
-  等；script 与上游提取仓两仓**均无写入链**（上游提取仓只产 rpt_* 附注/政策，
-  script 只读）——列值填充/语义/污染须源侧（数据供应与存储映射）处理，SDK 侧只做
-  pending 挡位与文档。`nonoperatingItems` 族污染同属源侧（同一别名跨市场/报表）。
+  **源侧定位（2026-12-02 调研；同日修订：v1 已下线）**：`cn`/`hk`/`us` 三库实测均无
+  income/balance/cashflow/indicator 集合，现行数据全在 v2 原生 `datastore.fin_income`/
+  `fin_balance_sheet`/`fin_cashflow`/`fin_indicator`；storage 仓 `v2/mapping.go` 只是
+  v1→v2 迁移/读桥注册表，**不是活数据来源**。v2 原始文档复核（created 2026-10-27~11-30）：
+  子项键恒 0，同文档聚合键有值（`interestincome`/`netinterestincome`/
+  `incomefromfeesandcommissions` 等）；`fin_indicator.earnedpremium` 三险企 2024/2025 有值
+  ——恒空是 v2 写入只填聚合行、未填金融业子项，非 v1 迁移残留。script 与上游提取仓两仓
+  **均无写入链**（上游提取仓只产 rpt_* 附注/政策，script 只读）——列值填充/语义/污染须
+  源侧（v2 摄取与数据供应）处理，SDK 侧只做 pending 挡位与文档。`nonoperatingItems` 族
+  污染同属源侧（同一别名跨市场/报表）。
   （已实施收口 2026-12-01：`deferredIncomeTax`≡dtAssetReduce、头寸四键=现金+等价物
   恒等式、`qycs`=TA/totalEquity、`sd`=速动比率、`xjllb`=NCOF/TCL、`profitAfterTax`
   ≡netProfit、djd*三键=单季环比×100、拼音 tz 族 8 键同比%——均逐位互证后升格）
