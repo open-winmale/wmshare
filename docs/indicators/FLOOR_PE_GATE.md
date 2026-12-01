@@ -1,7 +1,7 @@
 # `$FLOOR_PE_GATE` — 保底率·PE分位门系数
 
 **类型/市场**：股票指标码 · cn
-**单位/换算**：—（默认基础单位：率=小数 / 额=元 / 量=股）
+**单位/换算**：—（分位类（推断：值按小数 0–1）；分类为推断，实测以 cat.metric(native=True) 为准）
 **族前缀**：—
 
 取数：`cli.indicator.get("600519", "$FLOOR_PE_GATE")` · 多码 `cli.indicator.metrics("600519", ["$FLOOR_PE_GATE"])`

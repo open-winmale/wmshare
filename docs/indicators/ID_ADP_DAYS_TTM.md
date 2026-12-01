@@ -1,7 +1,7 @@
 # `$ID_ADP_DAYS_TTM` — TTM预付账款周转天数(D)
 
 **类型/市场**：行业数据 · 未声明（以 `cat.search` 为准）
-**单位/换算**：—（默认基础单位：率=小数 / 额=元 / 量=股）
+**单位/换算**：—（天数类（推断：值按天）；分类为推断，实测以 cat.metric(native=True) 为准）
 **族前缀**：`$ID_*`（行业均值 / 行业聚合）
 
 取数：`cli.indicator.get("600519", "$ID_ADP_DAYS_TTM")` · 多码 `cli.indicator.metrics("600519", ["$ID_ADP_DAYS_TTM"])`

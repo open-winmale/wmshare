@@ -25,6 +25,18 @@ OUT = REPO / "src" / "wmshare" / "api" / "_generated.py"
 TYPE_MAP = {"string": "str", "int": "int", "float": "float", "bool": "bool",
             "array": "list", "object": "dict", "any": "Any"}
 
+# 返回 shape 的字段类型 → Python 注解。只映射语义确定的标量；
+# object/array/any/ARR/map[string]any 等复合或 Go 风格串一律 Any（宁弱勿假）。
+FIELD_TYPE_MAP = {
+    "string": "str", "int": "int", "int64": "int",
+    "float": "float", "float64": "float", "number": "float",
+    "bool": "bool",
+}
+
+
+def field_ann(t: str) -> str:
+    return FIELD_TYPE_MAP.get(t, "Any")
+
 HEADER = '''# -*- coding: utf-8 -*-
 """自动生成：目录驱动的类型化命名空间门面 —— 勿手改。
 
@@ -39,7 +51,7 @@ DataFrame（``_raw=True`` 透传原始行）。重新生成：
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, NotRequired, TypedDict
 
 
 def _out(value: Any, raw: bool) -> Any:
@@ -75,6 +87,41 @@ def ann(t: str) -> str:
 
 def fn_params(cat: Catalog, fn: dict) -> list[dict]:
     return fn.get("params") or cat.inventory_params(fn["name"])
+
+
+def _pascal(name: str) -> str:
+    """qualified func name → 唯一 TypedDict 名：equity.query_buyback_detail → EquityQueryBuybackDetailRow。"""
+    return "".join(p[:1].upper() + p[1:] for p in name.split(".")) + "Row"
+
+
+def object_typeddict(fn: dict) -> tuple[str, list[str]] | None:
+    """object-kind 且字段化的方法 → (类型名, 函数式 TypedDict 定义行)。
+
+    array 类默认返回 DataFrame、_raw=True 返回 list[dict]，均非 TypedDict，
+    故只对 object-kind 生成；复合字段类型退化为 Any，不伪造结构。
+    函数式 TypedDict 规避 ``from __future__ import annotations`` 下类体注解
+    变 ForwardRef、CPython 不探测 NotRequired 的陷阱（mcp/core.py:37-45 先例）。
+    """
+    rs = fn.get("returns_shape") or {}
+    if rs.get("kind") != "object":
+        return None
+    fields = rs.get("fields") or []
+    if not fields:
+        return None
+    tname = _pascal(fn["name"])
+    pairs: list[str] = []
+    for f in fields:
+        fname = f.get("name")
+        if not fname or not isinstance(fname, str) or not fname.isidentifier():
+            continue  # 非法/缺失字段名不进 TypedDict（不影响目录事实）
+        typ = field_ann(str(f.get("type") or "any"))
+        if f.get("optional"):
+            typ = f"NotRequired[{typ}]"
+        pairs.append(f'"{fname}": {typ}')
+    if not pairs:
+        return None
+    body = ", ".join(pairs)
+    return tname, [f'{tname} = TypedDict("{tname}", {{{body}}})']
 
 
 def render_doc(fn: dict, params: list[dict]) -> str:
@@ -121,7 +168,9 @@ def render_method(cat: Catalog, fn: dict) -> list[str]:
             opt.append(p)
     sig += ["_raw: bool = False"]
 
-    lines = [f"    def {short}({', '.join(sig)}) -> Any:"]
+    td = object_typeddict(fn)
+    ret = f"{td[0]} | dict[str, Any]" if td else "Any"
+    lines = [f"    def {short}({', '.join(sig)}) -> {ret}:"]
     doc = render_doc(fn, params)
     if "\n" in doc:
         lines.append(f'        """{doc}')
@@ -162,6 +211,20 @@ def generate() -> str:
             per_ns.setdefault(ns, []).append(cat.function(fn["name"]))
 
     out = [HEADER, BASE]
+
+    # 4.9.5 P1-3：object-kind 含字段方法的返回 TypedDict，按 qualified name
+    # 唯一命名（无碰撞），统一放在类定义之前；array/无 shape 方法维持 -> Any。
+    td_lines: list[str] = []
+    for ns in sorted(per_ns):
+        for fn in per_ns[ns]:
+            td = object_typeddict(fn)
+            if td:
+                td_lines += td[1]
+    if td_lines:
+        out.append("# object-kind 返回结构（字段级类型；复合字段退化 Any）")
+        out += td_lines
+        out.append("")
+
     entries = []
     for ns in sorted(per_ns):
         fns = per_ns[ns]

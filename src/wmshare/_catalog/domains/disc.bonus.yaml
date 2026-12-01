@@ -46,6 +46,9 @@ functions:
       - {name: sym, type: string, required: true}
     returns: {desc: 分红行 MAP 或 nil}
     example: 'bonus.query_last("600519")'
+    # 界来源：同域 bonus.query_list 已验证 ranges（dps 元/股、total 元、payout_ratio 倍），
+    # inventory returns_shape 同名字段，raw 行无 normalize_with，walk 命中即守护。
+    ranges: {dps: [0, 500], total: [0, 2.0e+12], payout_ratio: [0, 20]}
   - name: bonus.query_at_sas
     cn: 指定报告期分红
     kind: raw
@@ -55,6 +58,8 @@ functions:
       - {name: sas, type: string, required: true, desc: '报告期，如 "2024-Q4"'}
     returns: {desc: 分红行 MAP 或 nil}
     example: 'bonus.query_at_sas("600519", "2024-Q4")'
+    # 界来源同 bonus.query_list；与 query_last 同一分红行合同，仅按报告期切片。
+    ranges: {dps: [0, 500], total: [0, 2.0e+12], payout_ratio: [0, 20]}
   - name: bonus.dps_rpt
     cn: 财报期每股分红
     kind: raw
@@ -109,6 +114,8 @@ functions:
       - {name: limit, type: int, required: false}
     returns: {desc: ARR · 分红行}
     example: 'bonus.query_valid("600519", 20)'
+    # 界来源同 bonus.query_list；过滤空行后仍是同一扁平行，字段逐一对应。
+    ranges: {dps: [0, 500], total: [0, 2.0e+12], payout_ratio: [0, 20]}
   - name: bonus.snapshot
     cn: 股息快照（比率均为小数：yield_ttm=0.036 即 3.6%）
     kind: computed

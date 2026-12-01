@@ -16,7 +16,7 @@ wmshare 的文档按「教程 / 怎么做 / 参考 / 解释」四层组织
 | 查某个指标码的说明 | [indicators/](indicators/README.md) | 逐码一页：类型/市场/单位/取数与批量示例（生成物，全量 2,990 码） |
 | 先估这次调用多少 EC / 查硬限制 | [LIMITS.md](LIMITS.md) | 单次/批量/限流/重试硬限制与绕行配方；运行时先估后取用 `cli.cost_estimate(...)` |
 | 按报错码查处理办法 | [ERRORS.md](ERRORS.md) | 异常层级 + 全部 `code`（含义/可重试/处理建议，生成物） |
-| 查数据多久更新、何时算过期 | [DATA_CALENDAR.md](DATA_CALENDAR.md) | 109 个数据集的新鲜度阈值与优先级（生成物） |
+| 查数据多久更新、何时算过期 | [DATA_CALENDAR.md](DATA_CALENDAR.md) | 127 个数据集的新鲜度阈值与优先级（生成物） |
 | 看版本兼容承诺 / 订阅变更 | [COMPATIBILITY.md](COMPATIBILITY.md) · [changelog.xml](changelog.xml) | MAJOR/MINOR 语义、弃用窗口与迁移表；RSS 变更公告 |
 | 理解设计口径 | GUIDE · [核心概念](GUIDE.md#2-核心概念) | 双层 API、目录先行、单位铁律、限流模型 |
 | 排查报错 | GUIDE · [故障排查](GUIDE.md#9-故障排查) | 错误家族表 + 按症状查 |

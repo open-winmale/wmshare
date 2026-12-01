@@ -1,7 +1,7 @@
 # `$IDW_CLOSE_AR_DAY` — 加权日收盘价(后复权)
 
 **类型/市场**：指数及 ETF · 未声明（以 `cat.search` 为准）
-**单位/换算**：—（默认基础单位：率=小数 / 额=元 / 量=股）
+**单位/换算**：—（比率类（推断：值按小数，0.332=33.2%）；分类为推断，实测以 cat.metric(native=True) 为准）
 **族前缀**：`$IDW_*`（指数加权口径（等权 / 市值加权））
 
 取数：`cli.indicator.get("600519", "$IDW_CLOSE_AR_DAY")` · 多码 `cli.indicator.metrics("600519", ["$IDW_CLOSE_AR_DAY"])`

@@ -3,6 +3,7 @@
 **类型/市场**：股票指标码 · 未声明（以 `cat.search` 为准）
 **单位/换算**：`lot` → `shares`（指标层为手；cli.kline.bars 已换算为股）
 **族前缀**：—
+**量级守护**：`range = 0 ~ 100000000000000.0`（精选码实测声明，SDK 返回前校验，违例抛 `DataError`）
 
 取数：`cli.indicator.get("600519", "$VOLUME_DAY")` · 多码 `cli.indicator.metrics("600519", ["$VOLUME_DAY"])`
 

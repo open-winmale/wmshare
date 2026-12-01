@@ -56,8 +56,12 @@ Please include:
 - **MCP gateway**: `cbond.figures` / `cbond.article` can write to arbitrary
   paths and are refused at the gateway (the local Python SDK still supports
   them). Per-call EC is capped by `WMSHARE_MCP_MAX_EC`; error envelopes carry
-  `retrieved_at` / `data_freshness` provenance plus a prescriptive `error.fix`,
-  so stale answers cannot masquerade as live data.
+  `retrieved_at` / `data_freshness` provenance (three-state `live`/`stale`/
+  `unknown`, judged from the data's explicit as-of date with a configurable
+  staleness window — not a hard-coded SLA) plus a prescriptive `error.fix`, so
+  stale answers are marked `stale` (with `data_as_of`/`data_age_days`) instead
+  of masquerading as live data; results without an as-of key stay `unknown`
+  rather than claiming freshness they cannot prove.
 - **Credentials** (`client_id` / `client_secret`) are read from environment
   variables, `~/.wmshare/credentials.env`, or explicit constructor arguments.
   A credential file readable by group/other triggers a warning; set

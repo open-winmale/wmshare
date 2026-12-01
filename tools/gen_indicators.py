@@ -109,6 +109,26 @@ def is_dead(m: dict) -> bool:
     return m.get("cn") == "drop stub"
 
 
+# 上游 desc 偶有 XS 表达式残片（如 `$KLINE_DAY`、`$AMPLITUDE`）被当成中文名抽进
+# metrics.json。渲染层只清洗显示名、正文保留原文；不碰 metrics.json（extract --check 硬门禁）。
+_XS_FRAGMENT_RE = re.compile(r"^\s*[/+*]|STRING\(|m_ref_info\.")
+_CN_FRAGMENT = "（上游 cn 为 XS 表达式残片，未登记中文名）"
+
+
+def display_cn(m: dict) -> str:
+    cn = m.get("cn") or ""
+    if not cn:
+        return "（无中文名）"
+    if _XS_FRAGMENT_RE.search(cn):
+        return _CN_FRAGMENT
+    return cn
+
+
+def is_xs_fragment(m: dict) -> bool:
+    cn = m.get("cn") or ""
+    return bool(cn) and bool(_XS_FRAGMENT_RE.search(cn))
+
+
 def mk_cell(m: dict) -> str:
     if is_dead(m):
         return "⚠️ 死码"
@@ -118,7 +138,7 @@ def mk_cell(m: dict) -> str:
 def code_table(rows: list[dict]) -> list[str]:
     out = ["| 指标代码 | 中文 | 市场 |", "|---|---|---|"]
     for m in sorted(rows, key=lambda m: m["code"]):
-        out.append(f"| `{m['code']}` | {esc(m.get('cn', ''))} | {mk_cell(m)} |")
+        out.append(f"| `{m['code']}` | {esc(display_cn(m))} | {mk_cell(m)} |")
     out.append("")
     return out
 
@@ -138,13 +158,13 @@ def group_block(g: dict) -> list[str]:
             parts.append(UNIT_CN.get(m["unit"], m["unit"]))
         if m.get("range"):
             parts.append(f"范围 {m['range'][0]}…{m['range'][1]}")
-        lines.append(f"| `{m['code']}` | {esc(m.get('cn', ''))} | {' · '.join(parts) or '—'} |")
+        lines.append(f"| `{m['code']}` | {esc(display_cn(m))} | {' · '.join(parts) or '—'} |")
     lines.append("")
     return lines
 
 
-def toc_entry(title: str) -> str:
-    return f"- [{title}](#{gh_slug(title)})"
+def toc_entry(title: str, anchor_src: str | None = None) -> str:
+    return f"- [{title}](#{gh_slug(anchor_src if anchor_src is not None else title)})"
 
 
 def build() -> str:
@@ -242,7 +262,9 @@ def build() -> str:
         "死码警示", "场景速查",
     ]
     for i, t in enumerate(toc_titles):
-        out.append(toc_entry(f"{i + 1}. {t}"))
+        # 最后两章的正文标题不带编号（见 :490 / :501），锚点须按原样生成，
+        # 否则目录里的 #11-死码警示 / #12-场景速查 是断链；显示文本保留编号。
+        out.append(toc_entry(f"{i + 1}. {t}", t if i >= 10 else None))
     out += [""]
 
     # ================= 1. 概览 =================
@@ -482,7 +504,7 @@ def build() -> str:
     ]
     for m in sorted(hkus, key=lambda m: m["code"]):
         ch = CHAPTER_TITLES[ch_by_code[m["code"]]]
-        out.append(f"| `{m['code']}` | {esc(m.get('cn', ''))} | {mk_cell(m)} | {ch} |")
+        out.append(f"| `{m['code']}` | {esc(display_cn(m))} | {mk_cell(m)} | {ch} |")
     out += [""]
 
     # ================= 死码警示 =================
@@ -531,10 +553,24 @@ def _family_label(code: str) -> str:
     return "—"
 
 
-# taxonomy unit_kind → 单页单位口径说明（非 money/ratio 等基础单位时点明，
-# 否则「默认基础单位：额=元」对美元计价的码是误导——2026-11-23 储备批次修）
-_UNIT_KIND_CN = {
-    "usd_amount": "美元数值（本库金额默认为元；本码例外，值已是美元）",
+# taxonomy unit_kind → 单页口径分类提示（推断，非实测）。
+# unit_kind 来自上游按码名/主题的启发式分类（57 码 unknown、个别误标），
+# 只能当「分类提示」，不可写成单位事实；实测口径以 units.yaml overrides
+# 与 cat.metric(native=True) 为准。unknown 与未列类型沿用默认基础单位说明。
+_UNIT_KIND_HINT = {
+    "usd_amount": "美元金额类（units.yaml 实测登记：值已是美元、本库金额默认元，本码例外）",
+    "money": "金额类（推断：值按元；cn 偶带(亿)/(万)属命名遗留）",
+    "ratio": "比率类（推断：值按小数，0.332=33.2%）",
+    "percentile": "分位类（推断：值按小数 0–1）",
+    "multiple": "倍数类（推断：值按倍，如 PE=15）",
+    "per_share": "每股类（推断：值按元/股）",
+    "price": "价格类（推断：值按元）",
+    "index_point": "指数点位类（推断：值按点）",
+    "count": "计数类（推断：值按个）",
+    "shares": "股数类（推断：值按股）",
+    "days": "天数类（推断：值按天）",
+    "bool": "布尔类（推断：0/1）",
+    "text": "文本类（推断：非数值，不做量级守护）",
 }
 
 
@@ -547,8 +583,11 @@ def _unit_line(code: str, overrides: dict, unit_kind: str | None = None) -> str:
         label = f"`{row.get('native_unit')}` → `{row.get('base_unit')}`"
         note = row.get("note")
         return f"{label}（{note}）" if note else label
-    if unit_kind in _UNIT_KIND_CN:
-        return f"—（{_UNIT_KIND_CN[unit_kind]}）"
+    if unit_kind in _UNIT_KIND_HINT:
+        hint = _UNIT_KIND_HINT[unit_kind]
+        # usd_amount 是 units.yaml 实测登记，非推断，不重复标注「推断口径」
+        tail = "" if unit_kind == "usd_amount" else "；分类为推断，实测以 cat.metric(native=True) 为准"
+        return f"—（{hint}{tail}）"
     return "—（默认基础单位：率=小数 / 额=元 / 量=股）"
 
 
@@ -578,12 +617,22 @@ def build_pages() -> dict[Path, str]:
         markets = ", ".join(m.get("markets") or []) or "未声明（以 `cat.search` 为准）"
         gated = ("\n> 受权限/额度门控（`gated=True`），调用前确认账号权限。\n") \
             if m.get("gated") else ""
-        pages[PAGES_DIR / f"{code.lstrip('$')}.md"] = f"""# `{code}` — {m.get('cn') or '（无中文名）'}
+        # 实测守护：仅 domain YAML 精选码声明了 range（64 码），是目录事实，
+        # 不是推断——如实展示；其余码不输出该行，避免伪造守护承诺。
+        rng = cat.metric(code).get("range")
+        guard_line = (
+            f"**量级守护**：`range = {rng[0]} ~ {rng[1]}`"
+            "（精选码实测声明，SDK 返回前校验，违例抛 `DataError`）\n"
+            if isinstance(rng, list) and len(rng) == 2 else ""
+        )
+        raw_cn_line = (f"**上游 cn（原样）**：`{esc(m.get('cn') or '')}`\n"
+                       if is_xs_fragment(m) else "")
+        pages[PAGES_DIR / f"{code.lstrip('$')}.md"] = f"""# `{code}` — {display_cn(m)}
 
 **类型/市场**：{CHAPTER_TITLES[chapter]} · {markets}
-**单位/换算**：{_unit_line(code, overrides, unit_kinds.get(code))}
+{raw_cn_line}**单位/换算**：{_unit_line(code, overrides, unit_kinds.get(code))}
 **族前缀**：{_family_label(code)}
-{gated}
+{guard_line}{gated}
 取数：`cli.indicator.get("600519", "{code}")` · 多码 `cli.indicator.metrics("600519", ["{code}"])`
 
 检索与批量见 [GUIDE](../GUIDE.md)；全量码表 [INDICATORS.md](../INDICATORS.md)；
@@ -606,7 +655,7 @@ def build_pages() -> dict[Path, str]:
         lines += [f"## {title}（{len(rows)}）", ""]
         for m in rows:
             lines.append(f"- [`{m['code']}`]({m['code'].lstrip('$')}.md) — "
-                         f"{m.get('cn') or '—'}")
+                         f"{display_cn(m) if m.get('cn') else '—'}")
         lines.append("")
     pages[PAGES_DIR / "README.md"] = "\n".join(lines).rstrip() + "\n"
     return pages

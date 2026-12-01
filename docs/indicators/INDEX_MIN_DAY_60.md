@@ -1,7 +1,7 @@
 # `$INDEX_MIN_DAY_60` — 60日最低价
 
 **类型/市场**：指数及 ETF · cn
-**单位/换算**：—（默认基础单位：率=小数 / 额=元 / 量=股）
+**单位/换算**：—（价格类（推断：值按元）；分类为推断，实测以 cat.metric(native=True) 为准）
 **族前缀**：`$INDEX_*`（指数层行情与估值）
 
 取数：`cli.indicator.get("600519", "$INDEX_MIN_DAY_60")` · 多码 `cli.indicator.metrics("600519", ["$INDEX_MIN_DAY_60"])`

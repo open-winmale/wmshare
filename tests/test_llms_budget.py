@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 from pathlib import Path
 
 import pytest
@@ -51,3 +52,25 @@ def test_budget_is_a_hard_assertion(monkeypatch):
     monkeypatch.setattr(mod, "FULL_SIZE_BUDGET", 1000)
     with pytest.raises(ValueError, match="超过预算"):
         mod.build_llms_full_txt()
+
+
+def test_rewrite_relative_links_unit():
+    mod = _load()
+    sample = ("```\n[C](CODE.md)\n```\n见 [API](API.md)、[R](../README.md)、[A](#x)、"
+              "[E](https://example.com)")
+    out = mod._rewrite_relative_links(sample, "docs/GUIDE.md")
+    assert "](API.md)" not in out and "](../README.md)" not in out
+    assert f"]({mod.RAW}/docs/API.md)" in out
+    assert f"]({mod.RAW}/README.md)" in out
+    assert "](#x)" in out and "](https://example.com)" in out
+    assert "](CODE.md)" in out  # 代码块内原样保留
+
+
+def test_llms_full_has_no_relative_links():
+    mod = _load()
+    content = mod.build_llms_full_txt()
+    leftovers = [t for t in re.findall(r"\]\(([^)]+)\)", content)
+                 if not t.startswith(("http://", "https://", "mailto:", "data:", "#", "/"))]
+    assert not leftovers, leftovers[:10]
+    # 反空跑：源文档仍含相对链接，证明重写器真被走到
+    assert "](../README.md)" in (REPO / "docs/GUIDE.md").read_text(encoding="utf-8")

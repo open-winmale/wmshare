@@ -209,9 +209,9 @@ cli.kline.last("600519")
 | `open` | float? | — | — | 开 |
 | `high` | float? | — | — | 高 |
 | `low` | float? | — | — | 低 |
-| `close` | float? | — | — | 收/现价 |
-| `volume` | float? | 手→股 | — | 量(股) |
-| `amount` | float? | — | — | 额(元) |
+| `close` | float? | — | [0, 10000] | 收/现价 |
+| `volume` | float? | 手→股 | [0, 1e+10] | 量(股) |
+| `amount` | float? | — | [0, 1e+11] | 额(元) |
 | `percent` | float? | — | — | 涨跌幅(小数) |
 | `mv` | float? | — | — | 市值(元) |
 | `source` | string? | — | — | multi_source\|multi_source_rt\|source_a\|source_b\|source_c\|source_d |
@@ -296,10 +296,10 @@ cli.kline.min_bars("600519")
 | `industry` | string | — | — | 所属行业 |
 | `kline_date` | string | — | — | K 线日期 |
 | `kline_sas` | string | — | — | K 线采样戳 |
-| `close` | float | — | — | 最新价（元） |
+| `close` | float | — | [0, 10000] | 最新价（元） |
 | `percent` | float | — | — | 涨跌幅（小数） |
-| `volume` | float | 手→股 | — | 成交量（股） |
-| `amount` | float | — | — | 成交额（元） |
+| `volume` | float | 手→股 | [0, 1e+10] | 成交量（股） |
+| `amount` | float | — | [0, 1e+11] | 成交额（元） |
 | `chg_5d` | float | — | — | 5 日涨跌（小数） |
 | `chg_10d` | float | — | — | 10 日涨跌（小数） |
 | `chg_20d` | float | — | — | 20 日涨跌（小数） |
@@ -696,15 +696,15 @@ res["summary"]["max_drawdown"]                      # 净值汇总（8 个数字
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `sas` | string? | SAS |
-| `date` | string? | 日期 |
-| `net_mf` | float? | 主力净流入 |
-| `elg_net` | float? | 超大单净流入 |
-| `lg_net` | float? | 大单净流入 |
-| `md_net` | float? | 中单净流入 |
-| `sm_net` | float? | 小单净流入 |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `sas` | string? | — | — | SAS |
+| `date` | string? | — | — | 日期 |
+| `net_mf` | float? | — | [-1e+11, 1e+11] | 主力净流入 |
+| `elg_net` | float? | — | [-1e+11, 1e+11] | 超大单净流入 |
+| `lg_net` | float? | — | [-1e+11, 1e+11] | 大单净流入 |
+| `md_net` | float? | — | [-1e+11, 1e+11] | 中单净流入 |
+| `sm_net` | float? | — | [-1e+11, 1e+11] | 小单净流入 |
 
 **示例**
 
@@ -724,15 +724,15 @@ cli.moneyflow.bars("600519", n=30, begin="2026-01-01", end="2026-03-31")
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `sas` | string? | SAS |
-| `date` | string? | 日期 |
-| `net_mf` | float? | 主力净流入 |
-| `elg_net` | float? | 超大单净流入 |
-| `lg_net` | float? | 大单净流入 |
-| `md_net` | float? | 中单净流入 |
-| `sm_net` | float? | 小单净流入 |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `sas` | string? | — | — | SAS |
+| `date` | string? | — | — | 日期 |
+| `net_mf` | float? | — | [-1e+11, 1e+11] | 主力净流入 |
+| `elg_net` | float? | — | [-1e+11, 1e+11] | 超大单净流入 |
+| `lg_net` | float? | — | [-1e+11, 1e+11] | 大单净流入 |
+| `md_net` | float? | — | [-1e+11, 1e+11] | 中单净流入 |
+| `sm_net` | float? | — | [-1e+11, 1e+11] | 小单净流入 |
 
 **示例**
 
@@ -778,15 +778,15 @@ cli.moneyflow.board()
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `date` | string? | 日期 |
-| `net_mf` | float? | 主力净流入 |
-| `elg_net` | float? | 超大单 |
-| `lg_net` | float? | 大单 |
-| `md_net` | float? | 中单 |
-| `sm_net` | float? | 小单 |
-| `source` | string? | live |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `date` | string? | — | — | 日期 |
+| `net_mf` | float? | — | [-1e+11, 1e+11] | 主力净流入 |
+| `elg_net` | float? | — | [-1e+11, 1e+11] | 超大单 |
+| `lg_net` | float? | — | [-1e+11, 1e+11] | 大单 |
+| `md_net` | float? | — | [-1e+11, 1e+11] | 中单 |
+| `sm_net` | float? | — | [-1e+11, 1e+11] | 小单 |
+| `source` | string? | — | — | live |
 
 **示例**
 
@@ -5846,7 +5846,7 @@ cli.intl.issue_info("00700")
 
 以下方法同样是 `cli.<命名空间>.<方法>()` 门面，**可直接调用**；区别只在于底层不是单一目录函数，而是跨多个接口 + 本地计算串成一条链路。**取数仍走客户端**（请求次数与 EC 照常计，EC 按请求行数），本地只负责规则与汇总。
 
-读取已发布的 skillhub `skhub.etf_build` 脚本（九视图：card/nav/share/div/portfolio/profile/premium/asset/rank）；不走目录合同的单位换算层，由 SDK 本地补数值守护（量级/不变量异常抛 DataError）。取数与目录函数同端点、同价计费，不省 EC；落库为原生口径（比例/百分数/亿元），禁二次换算。
+读取已发布的 skillhub `skhub.etf_build` 脚本（九视图：card/nav/share/div/portfolio/profile/premium/asset/rank）；不走目录合同的单位换算层，由 SDK 本地补数值守护（量级/不变量异常抛 DataError）。取数与目录函数同端点、同价计费，不省 EC；落库为原生口径（比例/百分数/亿元），禁二次换算。**已知缺口**：`nav` 视图的 `net_asset` 上游实测约 9.49e18 元，与真实规模（约 1,600 亿元）差 6 个量级；门面已将该字段置空并在 `data.note` 说明，净值/份额照常返回。上游口径修复前该字段不可用，不要用其估算基金规模。
 
 | 方法 | 签名 | 输出 |
 |---|---|---|
@@ -6226,13 +6226,13 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 | `kline.query_bars_period_adj` | 历史 K 线（周/月周期·复权） | 原始数据 | L1 | `sym:string` — 标的裸码 · `limit:int=120` — 根数（按所选周期计） · `period:string="D"` — 周期 D/W/M · `adj:string?` — 复权口径 nr(不复权,默认)/qfq(前复权)/hfq(后复权) | ARR · bars（字段同 query_bars_period）；字段 sas:string?（SAS） / date:string?（日期） / open:float?（开） / high:float?（高） / low:float?（低） / close:float?（收） / volume:float?（量） / amount:float?（额） / percent:float?（涨跌幅） | `volume`:手→股 | 例：`cli.call("kline.query_bars_period_adj", sym='AAPL', limit=30, period='W', adj='qfq')`
 | `kline.query_last` | 最新一根 K 线 | 原始数据 | L0 | `sym:string` — 6 位裸码 | MAP · K 线 bar；字段 sas:string?（SAS） / date:string?（日期） / open:float?（开） / high:float?（高） / low:float?（低） / close:float?（收） / volume:float?（量） / amount:float?（额） / percent:float?（涨跌幅） | `volume`:手→股；`percent`:百分数→小数；量级界 `percent`、`volume`；不变量 `volume_amount` | 例：`cli.call("kline.query_last", sym='600519')`
 | `kline.is_etf` | 是否场内 ETF | 原始数据 | L0 | `sym:string` | bool · true=场内 ETF | — | 例：`cli.call("kline.is_etf", sym='510300')`
-| `kline.query_last_live` | 盘中日K快照 | 原始数据 | L0 | `sym:string` | MAP · 盘中日K；字段 date:string?（日期） / open:float?（开） / high:float?（高） / low:float?（低） / close:float?（收/现价） / volume:float?（量(股)） / amount:float?（额(元)） / percent:float?（涨跌幅(小数)） / mv:float?（市值(元)） / source:string?（multi_source\|multi_source_rt\|source_a\|source_b\|source_c\|source_d） | `volume`:手→股 | 例：`cli.call("kline.query_last_live", sym='000807')`
+| `kline.query_last_live` | 盘中日K快照 | 原始数据 | L0 | `sym:string` | MAP · 盘中日K；字段 date:string?（日期） / open:float?（开） / high:float?（高） / low:float?（低） / close:float?（收/现价） / volume:float?（量(股)） / amount:float?（额(元)） / percent:float?（涨跌幅(小数)） / mv:float?（市值(元)） / source:string?（multi_source\|multi_source_rt\|source_a\|source_b\|source_c\|source_d） | `volume`:手→股；量级界 `close`、`volume`、`amount` | 例：`cli.call("kline.query_last_live", sym='000807')`
 | `kline.query_last_live_many` | 盘中日K批量快照 | 原始数据 | L0 | `syms:array` — 裸码列表 | MAP · symbol → bar | `volume`:手→股 | 例：`cli.call("kline.query_last_live_many", syms=['600519', '000807'])`
-| `kline.query_bars_live` | 盘中拉最近 n 根日K（外部行情源 HTTP，≠分时） | 原始数据 | L0 | `sym:string` · `limit:int?` — 最近 n 个交易日 | ARR · bars | — | 例：`cli.call("kline.query_bars_live", sym='000807', limit=5)`
+| `kline.query_bars_live` | 盘中拉最近 n 根日K（外部行情源 HTTP，≠分时） | 原始数据 | L0 | `sym:string` · `limit:int?` — 最近 n 个交易日 | ARR · bars | 量级界 `close` | 例：`cli.call("kline.query_bars_live", sym='000807', limit=5)`
 | `kline.query_min1_live` | 当日 1 分钟分时（有损滚桶） | 原始数据 | L0 | `sym:string` | MAP · 分时包 {trading_day, bars:[t,hm,close,volume,amount,volume_delta,amount_delta,n,...], bar_n}；休市读上一交易日 | `volume`:手→股；`volume_delta`:手→股 | 例：`cli.call("kline.query_min1_live", sym='600519')`
 | `kline.query_min1_live_meta` | 分时头（无 bars） | 原始数据 | L0 | `sym:string` | MAP · {trading_day, updated_at, bar_n} | — | 例：`cli.call("kline.query_min1_live_meta", sym='600519')`
 | `kline.query_min_bars` | 历史分钟分时（seal 档） | 原始数据 | L0 | `sym:string` — 6 位 A 股裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀） · `day:string?` — 交易日 YYYY-MM-DD，缺省=最新已 seal 交易日 | MAP · 分时包 {trading_day, updated_at, bar_n, bars}；bars 每桶 t/hm/close/volume(当日累计)/amount(当日累计)/n/source——收盘档 241 桶（1 分钟粒度，0930..1130+1305..1500）；bars 原样直出（与 query_min1_live 的 bars 同字段面） | `volume`:手→股；量级界 `close`、`volume`、`amount`；不变量 `volume_amount` | 例：`cli.call("kline.query_min_bars", sym='600519', day='2026-11-27')`
-| `kline.snapshot` | 行情快照（单票 MAP；列表 ≥3 票自动路由批量） | 原始数据 | L0 | `sym:string` | MAP · 23 字段行情快照（价量/涨跌/均线/市值/标识） | `volume`:手→股 | 例：`cli.call("kline.snapshot", sym='600519')`
+| `kline.snapshot` | 行情快照（单票 MAP；列表 ≥3 票自动路由批量） | 原始数据 | L0 | `sym:string` | MAP · 23 字段行情快照（价量/涨跌/均线/市值/标识） | `volume`:手→股；量级界 `close`、`volume`、`amount` | 例：`cli.call("kline.snapshot", sym='600519')`
 | `kline.snapshot_batch` | 多标的行情快照（索引按量投影，60~90 EC/票） | 原始数据 | L0 | `codes:array?` — 标的代码数组；空/nil 返回全市场非停牌 | ARR · 索引原始行 [{row, values}]；values 内为 $指标→值（21 个字段） | — | 例：`cli.call("kline.snapshot_batch", codes=['600519', '000001'])`
 | `kline.screen_above_ma20` | 收盘价在 MA20 之上 | 指标 | L0 | `sym:string` | bool | — | 例：`cli.call("kline.screen_above_ma20", sym='600519')`
 | `kline.screen_momentum_20d` | 近 20 日涨幅达标 | 指标 | L0 | `sym:string` · `min_chg:float` — 如 0.1 = 10% | bool | — | 例：`cli.call("kline.screen_momentum_20d", sym='600519', min_chg=0.1)`
@@ -6312,11 +6312,11 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `moneyflow.query_bars` | 资金流向历史 | 原始数据 | L0 | `sym:string` — 6 位裸码 · `limit:int=20` — 根数，默认 20；单次上限 500（超限服务端拒绝，长历史走 bars 区间分页） | ARR · 资金流行（date/net_mf/elg_net/lg_net/md_net/sm_net）；字段 sas:string?（SAS） / date:string?（日期） / net_mf:float?（主力净流入） / elg_net:float?（超大单净流入） / lg_net:float?（大单净流入） / md_net:float?（中单净流入） / sm_net:float?（小单净流入） | — | 例：`cli.call("moneyflow.query_bars", sym='600519', limit=20)`
-| `moneyflow.query_bars_anchor` | 锚点前资金流 | 原始数据 | L1 | `sym:string` · `limit:int` · `anchor_date:string`（签名） | ARR · 资金流行（字段与 query_bars 一致）；字段 sas:string?（SAS） / date:string?（日期） / net_mf:float?（主力净流入） / elg_net:float?（超大单净流入） / lg_net:float?（大单净流入） / md_net:float?（中单净流入） / sm_net:float?（小单净流入） | — |
+| `moneyflow.query_bars` | 资金流向历史 | 原始数据 | L0 | `sym:string` — 6 位裸码 · `limit:int=20` — 根数，默认 20；单次上限 500（超限服务端拒绝，长历史走 bars 区间分页） | ARR · 资金流行（date/net_mf/elg_net/lg_net/md_net/sm_net）；字段 sas:string?（SAS） / date:string?（日期） / net_mf:float?（主力净流入） / elg_net:float?（超大单净流入） / lg_net:float?（大单净流入） / md_net:float?（中单净流入） / sm_net:float?（小单净流入） | 量级界 `net_mf`、`elg_net`、`lg_net`、`md_net`、`sm_net` | 例：`cli.call("moneyflow.query_bars", sym='600519', limit=20)`
+| `moneyflow.query_bars_anchor` | 锚点前资金流 | 原始数据 | L1 | `sym:string` · `limit:int` · `anchor_date:string`（签名） | ARR · 资金流行（字段与 query_bars 一致）；字段 sas:string?（SAS） / date:string?（日期） / net_mf:float?（主力净流入） / elg_net:float?（超大单净流入） / lg_net:float?（大单净流入） / md_net:float?（中单净流入） / sm_net:float?（小单净流入） | 量级界 `net_mf`、`elg_net`、`lg_net`、`md_net`、`sm_net` |
 | `moneyflow.query_last` | 最新资金流向 | 原始数据 | L0 | `sym:string` | MAP · 资金流行；字段 sas:string?（SAS） / date:string?（日期） / net_mf:float?（主力净流入） / elg_net:float?（超大单净流入） / lg_net:float?（大单净流入） / md_net:float?（中单净流入） / sm_net:float?（小单净流入） | — | 例：`cli.call("moneyflow.query_last", sym='600519')`
-| `moneyflow.query_valid` | 有效资金流向（过滤空行） | 原始数据 | L0 | `sym:string` · `limit:int=20` — 根数，默认 20；单次上限 500（随 query_bars，超限服务端拒绝） | ARR · 资金流行 | — | 例：`cli.call("moneyflow.query_valid", sym='600519', limit=20)`
-| `moneyflow.query_last_live` | 资金流当日读数（外部源） | 原始数据 | L0 | `sym:string` | MAP · 资金流快照 | — | 例：`cli.call("moneyflow.query_last_live", sym='000807')`
+| `moneyflow.query_valid` | 有效资金流向（过滤空行） | 原始数据 | L0 | `sym:string` · `limit:int=20` — 根数，默认 20；单次上限 500（随 query_bars，超限服务端拒绝） | ARR · 资金流行（字段与 query_bars 一致） | 量级界 `net_mf`、`elg_net`、`lg_net`、`md_net`、`sm_net` | 例：`cli.call("moneyflow.query_valid", sym='600519', limit=20)`
+| `moneyflow.query_last_live` | 资金流当日读数（外部源） | 原始数据 | L0 | `sym:string` | MAP · 资金流快照 | 量级界 `net_mf`、`elg_net`、`lg_net`、`md_net`、`sm_net` | 例：`cli.call("moneyflow.query_last_live", sym='000807')`
 | `moneyflow.snapshot` | 资金流向快照（金额均为元；net_mv_ratio 为小数） | 原始数据 | L0 | `sym:string` | MAP · 快照 | 量级界 `net_mv_ratio`、`net_mf`、`net_5d`、`net_10d`、`net_20d`、`elg_net`、`lg_net`、`md_net`、`sm_net` | 例：`cli.call("moneyflow.snapshot", sym='600519')`
 | `moneyflow.snapshot_net_mf` | 最新主力净流入 | 原始数据 | L0 | `sym:string` | float · 主力净流入（元） | — | 例：`cli.call("moneyflow.snapshot_net_mf", sym='600519')`
 | `moneyflow.board` | 全市场资金流快照（金额均为元；net_mv_ratio 为小数） | 原始数据 | L0 | — | ARR · 资金流行（symbol/name/net_mf/net_mv_ratio/lg_net/elg_net/md_net/sm_net/industry，按主力净流入降序） | 量级界 `net_mv_ratio`、`net_mf`、`elg_net`、`lg_net`、`md_net`、`sm_net` | 例：`cli.call("moneyflow.board")`
@@ -6464,14 +6464,14 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
 | `bonus.query_list` | 分红历史明细 | 原始数据 | L0 | `sym:string` — 6 位裸码 · `limit:int?` — 条数 | ARR · 分红行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date）；字段 sas:string?（SAS） / ex_date:string?（除权日） / ex_div:string?（除权除息日） / dps:float?（每股股利） / total:float?（分红总额） / ccy:string?（货币） / announce:string?（公告日） / pay:string?（派息日） / content:string?（方案摘要） / net_profit:float?（归母净利润） / payout_ratio:float?（派息率） / bonus_share:float?（每股送股数（0=无，转增未暴露）） / record_date:string?（股权登记日） | 量级界 `dps`、`payout_ratio`、`total`、`net_profit` | 例：`cli.call("bonus.query_list", sym='600519', limit=20)`
-| `bonus.query_last` | 最近一次分红 | 原始数据 | L0 | `sym:string` | 分红行 MAP 或 nil | — | 例：`cli.call("bonus.query_last", sym='600519')`
-| `bonus.query_at_sas` | 指定报告期分红 | 原始数据 | L0 | `sym:string` · `sas:string` — 报告期，如 "2024-Q4" | 分红行 MAP 或 nil | — | 例：`cli.call("bonus.query_at_sas", sym='600519', sas='2024-Q4')`
+| `bonus.query_last` | 最近一次分红 | 原始数据 | L0 | `sym:string` | 分红行 MAP 或 nil | 量级界 `dps`、`total`、`payout_ratio` | 例：`cli.call("bonus.query_last", sym='600519')`
+| `bonus.query_at_sas` | 指定报告期分红 | 原始数据 | L0 | `sym:string` · `sas:string` — 报告期，如 "2024-Q4" | 分红行 MAP 或 nil | 量级界 `dps`、`total`、`payout_ratio` | 例：`cli.call("bonus.query_at_sas", sym='600519', sas='2024-Q4')`
 | `bonus.dps_rpt` | 财报期每股分红 | 原始数据 | L0 | `sym:string` | float · 财报期每股分红（元/股） | — | 例：`cli.call("bonus.dps_rpt", sym='600519')`
 | `bonus.dps_rpt_asof` | 财报期每股分红（截至日） | 原始数据 | L0 | `rows:array` — dps_rpt 结果 · `asof:string` — 截至日期 | 截至日的 DPS | — |
 | `bonus.query_dps_window` | 窗口内每股股利合计 | 指标 | L0 | `sym:string` · `window:string` — 窗口（如 3y） | float · 元/股 | — | 例：`cli.call("bonus.query_dps_window", sym='600519', window='3y')`
 | `bonus.query_total_window` | 窗口内总分红 | 指标 | L0 | `sym:string` · `window:string` | float · 元 | — | 例：`cli.call("bonus.query_total_window", sym='600519', window='3y')`
 | `bonus.query_count_window` | 窗口内分红次数 | 指标 | L0 | `sym:string` · `window:string` | int | — | 例：`cli.call("bonus.query_count_window", sym='600519', window='5y')`
-| `bonus.query_valid` | 有效分红序列（过滤无效行） | 原始数据 | L0 | `sym:string` · `limit:int?` | ARR · 分红行 | — | 例：`cli.call("bonus.query_valid", sym='600519', limit=20)`
+| `bonus.query_valid` | 有效分红序列（过滤无效行） | 原始数据 | L0 | `sym:string` · `limit:int?` | ARR · 分红行 | 量级界 `dps`、`total`、`payout_ratio` | 例：`cli.call("bonus.query_valid", sym='600519', limit=20)`
 | `bonus.snapshot` | 股息快照（比率均为小数：yield_ttm=0.036 即 3.6%） | 指标 | L0 | `sym:string`（签名） | MAP · 股息/率快照 | 量级界 `yield_ttm`、`yield_lyr`、`yield_3y_avg`、`yield_3y_min`、`payout_ttm`、`pct_yield_3y`、`bonus_npts_rate`、`dps_ttm`、`pe_ttm`、`mv`、`bonus_ttm`、`bonus_total` | 例：`cli.call("bonus.snapshot", sym='600519')`
 | `bonus.snapshot_yield_ttm` | LTM 股息率 | 指标 | L0 | `sym:string` | float · 小数（0.0396 = 3.96%） | — | 例：`cli.call("bonus.snapshot_yield_ttm", sym='600519')`
 | `bonus.snapshot_payout_ttm` | TTM 派息率 | 指标 | L0 | `sym:string` | float · 小数（0.799 = 79.9%） | — | 例：`cli.call("bonus.snapshot_payout_ttm", sym='600519')`

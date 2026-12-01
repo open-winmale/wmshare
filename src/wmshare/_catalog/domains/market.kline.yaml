@@ -128,6 +128,10 @@ functions:
     returns: {desc: MAP · 盘中 bar（date/ohlcv/amount/percent/mv/source）, shape_ref: inventory}
     example: 'kline.query_last_live("000807")'
     units: {volume: lot}
+    # 界来源：同域 kline.query_min_bars 实测 ranges（close 元 / volume 手 / amount 元）。
+    # 只补三项与 query_min_bars 同口径字段；percent 为裸小数（兄弟 query_last 是 percent-units，
+    # 数值差 100 倍），无同口径界，不补。UNIT_AUDIT.md:64-82 实测 1435.26/5.95e9/41779 均落界内。
+    ranges: {close: [0, 1.0e+04], volume: [0, 1.0e+10], amount: [0, 1.0e+11]}
   - name: kline.query_last_live_many
     cn: 盘中日K批量快照
     kind: raw
@@ -148,6 +152,9 @@ functions:
       - {name: limit, type: int, required: false, desc: 最近 n 个交易日}
     returns: {desc: ARR · bars}
     example: 'kline.query_bars_live("000807", 5)'
+    # 界来源：同域 query_last_live / query_min_bars / snapshot 三处一致的 close 实测界（元）。
+    # 只补 inventory returns_shape 已声明的 close；volume/amount 该入口 shape 未列，不猜界。
+    ranges: {close: [0, 1.0e+04]}
     notes:
       - 读预热变量：冷缓存返回空数组（尚未预热），不是「该标的无数据」
       - 不得把空数组当作 0 或静默降级；需显式标注或改用 query_bars 取已入库日 K
@@ -229,6 +236,10 @@ functions:
           - {name: is_suspend, type: bool, cn: 是否停牌}
     example: 'kline.snapshot("600519")'
     units: {volume: lot}
+    # 界来源：同域 kline.query_min_bars 实测 ranges（close 元 / volume 手 / amount 元）。
+    # 只补三项明确同口径字段；percent 为裸小数、vol_ratio_5 无实测分布界，均不补。
+    # UNIT_AUDIT.md:108-136 实测 close 1435.26 / ma20 1384.94 / amount 5.95e9 / volume 41779 落界内。
+    ranges: {close: [0, 1.0e+04], volume: [0, 1.0e+10], amount: [0, 1.0e+11]}
     notes:
       - 快照内 percent 已是小数、volume 上游为手；缺此声明会让同一 MAP 混用两套单位
       - 本仓精修 returns.shape 列全 23 字段；上游 xs:catalog 注释仍只列 4 字段，待跨仓补齐后可移除本覆盖

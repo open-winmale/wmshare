@@ -33,6 +33,11 @@ functions:
     returns: {desc: ARR · 资金流行（date/net_mf/elg_net/lg_net/md_net/sm_net）, shape_ref: inventory}
     example: 'moneyflow.query_bars("600519", 20)'
     normalize_with: moneyflow.fmt_maps
+    # 界来源：同域 moneyflow.snapshot 已验证 ranges（金额=元，±1e11=±1000 亿元）；
+    # 字段逐一对应（net_mf/elg_net/lg_net/md_net/sm_net），远宽于 A 股单票日净流入。
+    ranges: {net_mf: [-1.0e+11, 1.0e+11], elg_net: [-1.0e+11, 1.0e+11],
+             lg_net: [-1.0e+11, 1.0e+11], md_net: [-1.0e+11, 1.0e+11],
+             sm_net: [-1.0e+11, 1.0e+11]}
   - name: moneyflow.query_bars_anchor
     cn: 锚点前资金流
     kind: raw
@@ -40,6 +45,10 @@ functions:
     returns: {desc: ARR · 资金流行（字段与 query_bars 一致）, shape_ref: inventory}
     example: 'moneyflow.query_bars_anchor("600519", 20, anchor.date())'
     normalize_with: moneyflow.fmt_maps
+    # 兑现下方 notes 预告：守护声明随 query_bars；界来源同为 moneyflow.snapshot 实测。
+    ranges: {net_mf: [-1.0e+11, 1.0e+11], elg_net: [-1.0e+11, 1.0e+11],
+             lg_net: [-1.0e+11, 1.0e+11], md_net: [-1.0e+11, 1.0e+11],
+             sm_net: [-1.0e+11, 1.0e+11]}
     notes:
       - 行合同与 query_bars 完全一致，只是窗口右端锚在 anchor_date（store.query
         anchorTs 能力，与 kline.store_window_anchor 同款 opts）；参数取 inventory
@@ -68,8 +77,27 @@ functions:
       - {name: sym, type: string, required: true}
       - {name: limit, type: int, required: false, default: 20,
          desc: 根数，默认 20；单次上限 500（随 query_bars，超限服务端拒绝）}
-    returns: {desc: ARR · 资金流行}
+    # 域内 shape 覆盖：上游 inventory 的 items 仅声明 sas/net_mf（shape 滞后），
+    # 与 query_bars 同族的其余四字段缺失；按 query_bars 已验证的 6 字段面覆盖，
+    # 使 ranges 声明与 returns_shape 一致（audit_units drift --strict 零 WARN）。
+    returns:
+      desc: ARR · 资金流行（字段与 query_bars 一致）
+      shape:
+        kind: array
+        items:
+          kind: object
+          fields:
+            - {name: date, type: string, cn: 日期}
+            - {name: net_mf, type: float64, cn: 主力净流入（元）}
+            - {name: elg_net, type: float64, cn: 超大单净额（元）}
+            - {name: lg_net, type: float64, cn: 大单净额（元）}
+            - {name: md_net, type: float64, cn: 中单净额（元）}
+            - {name: sm_net, type: float64, cn: 小单净额（元）}
     example: 'moneyflow.query_valid("600519", 20)'
+    # 界来源：字段口径同 query_bars / moneyflow.snapshot（资金流行五字段，金额=元，±1e11）。
+    ranges: {net_mf: [-1.0e+11, 1.0e+11], elg_net: [-1.0e+11, 1.0e+11],
+             lg_net: [-1.0e+11, 1.0e+11], md_net: [-1.0e+11, 1.0e+11],
+             sm_net: [-1.0e+11, 1.0e+11]}
   - name: moneyflow.query_last_live
     cn: 资金流当日读数（外部源）
     kind: raw
@@ -78,6 +106,11 @@ functions:
       - {name: sym, type: string, required: true}
     returns: {desc: MAP · 资金流快照}
     example: 'moneyflow.query_last_live("000807")'
+    # 界来源：同域 moneyflow.snapshot 已验证 ranges（金额=元，±1e11=±1000 亿元），
+    # 与 query_bars / query_bars_anchor / query_valid 同族五字段；外部源当日读数口径一致。
+    ranges: {net_mf: [-1.0e+11, 1.0e+11], elg_net: [-1.0e+11, 1.0e+11],
+             lg_net: [-1.0e+11, 1.0e+11], md_net: [-1.0e+11, 1.0e+11],
+             sm_net: [-1.0e+11, 1.0e+11]}
   - name: moneyflow.snapshot
     cn: 资金流向快照（金额均为元；net_mv_ratio 为小数）
     kind: raw

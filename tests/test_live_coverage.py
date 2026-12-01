@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import ast
 import re
 from pathlib import Path
 
@@ -44,6 +45,69 @@ def test_live_file_is_not_the_only_coverage_guard():
     assert LIVE.is_file(), "test_live.py 不见了"
     assert "WMSHARE_LIVE" in LIVE.read_text(encoding="utf-8"), (
         "live 冒烟应仍受凭证门控；若已改为常跑请同步本说明")
+
+
+# 2026-12-01 G6：离线静态锚点 ratchet。口径是「同一测试函数里既提到该接口、
+# 又出现数值断言形态」——只验证断言文本存在，不证明 live 真值成立（live 受门控）。
+# 禁止把任意 `assert 1 > 0` 刷进每个测试伪造 100%。
+_ANCHOR_BASELINE = frozenset({
+    "blocktrade.by_date", "blocktrade.by_symbol", "board.moneyflow",
+    "board.moneyflow_last", "calendar.days", "calendar.is_open", "calendar.next",
+    "cbond.bars", "dividend.decomp", "dividend.dps", "dividend.payout_ttm",
+    "dividend.rating", "dividend.window_stats", "dividend.yield_ttm",
+    "equity.buyback_snapshot", "equity.query_holdernum",
+    "equity.query_holdernum_history", "forecast.yjkb", "forecast.yjyg",
+    "futures.bars", "futures.get", "futures.receipts", "futures.settle",
+    "futures.snapshot", "fx.bars", "fx.history", "fx.list", "fx.rate",
+    "gold.bars", "gold.symbols", "holdertrade.by_date", "holdertrade.by_symbol",
+    "index.trend", "index.universe_keys", "indicator.basic", "indicator.financials",
+    "indicator.get", "indicator.metrics", "intl.issue_info", "intl.query_ccass",
+    "intl.query_org_rating", "intl.query_profit_forecast", "intl.query_sellshort",
+    "intl.query_shareholders", "kline.bars", "kline.last", "kline.live",
+    "kline.min_bars", "kline.snapshot", "macro.asof", "macro.avc_monthly",
+    "macro.bond_curve", "macro.chinaiol_monthly", "macro.cpca_top",
+    "macro.nev_monthly", "macro.nev_weekly", "macro.phone_share", "macro.query",
+    "macro.reserves", "macro.reserves_asof", "macro.reserves_history",
+    "macro.sampling_of", "macro.spots", "margin.market_summary", "margin.universe",
+    "moneyflow.bars", "moneyflow.board", "moneyflow.last", "moneyflow.live",
+    "notice.list", "notice.read_text", "screener.index_breadth_bins",
+    "screener.index_breadth_summary", "screener.index_top_movers", "screener.query",
+    "segments.business", "segments.coverage", "segments.income",
+    "segments.products", "segments.region", "stocks.industries",
+    "stocks.industry_members", "stocks.lifecycle", "stocks.limit_price",
+    "stocks.limit_price_history", "stocks.limit_prices", "stocks.list",
+    "stocks.name_history", "stocks.suspend_history", "toplist.by_date",
+    "toplist.by_symbol", "us_macro.points", "us_macro.search",
+    "us_macro.series_meta", "us_macro.topics", "valuation.daily_basic_coverage",
+    "valuation.hist_stats",
+})
+_ANCHOR_RE = re.compile(
+    r"_is_num\(|pytest\.approx|\babs\(|[<>]=?\s*[-+]?[0-9]|==\s*[-+]?[0-9]"
+    r"|[-+]?[0-9.]+(e[+-]?[0-9]+)?\s*[<>]=?")
+
+
+def _numeric_anchor_interfaces():
+    src = LIVE.read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    found = set()
+    for node in tree.body:
+        if not (isinstance(node, ast.FunctionDef) and node.name.startswith("test_")):
+            continue
+        seg = ast.get_source_segment(src, node) or ""
+        if not _ANCHOR_RE.search(seg):
+            continue
+        for _, ns, method, _, _ in FRIENDLY_INDEX:
+            needle = f".{ns}.{method}"
+            if f"{needle}(" in seg or f"{needle}," in seg:
+                found.add(f"{ns}.{method}")
+    return found
+
+
+def test_numeric_anchor_assertions_only_grow():
+    """数值断言形态的覆盖面只许增长；这是文本代理，不是 live 真值证明。"""
+    found = _numeric_anchor_interfaces()
+    lost = _ANCHOR_BASELINE - found
+    assert not lost, f"原有数值断言形态消失：{sorted(lost)}"
 
 
 def test_us_macro_paging_contract():

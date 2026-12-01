@@ -1,7 +1,7 @@
 # `$POSTAL_JP_PARCEL` — 日本宅配便取扱個数(亿件,月,大手3社)
 
 **类型/市场**：股票指标码 · cn
-**单位/换算**：—（默认基础单位：率=小数 / 额=元 / 量=股）
+**单位/换算**：—（指数点位类（推断：值按点）；分类为推断，实测以 cat.metric(native=True) 为准）
 **族前缀**：—
 
 取数：`cli.indicator.get("600519", "$POSTAL_JP_PARCEL")` · 多码 `cli.indicator.metrics("600519", ["$POSTAL_JP_PARCEL"])`

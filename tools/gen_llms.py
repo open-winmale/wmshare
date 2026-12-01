@@ -14,6 +14,8 @@ import argparse
 import inspect
 import json
 import math
+import posixpath
+import re
 import sys
 from pathlib import Path
 
@@ -32,7 +34,7 @@ FULL_PARTS = [
     "docs/API.md",
 ]
 
-# docs/INDICATORS.md 约 205 KB，内联会让 llms-full.txt 从 ~281 KB 涨到 ~486 KB，
+# docs/INDICATORS.md 约 219 KiB（生成器动态读取实际体积），内联会让 llms-full.txt 大幅膨胀，
 # 超出大上下文 agent 的实用预算。改为头部指标族摘要 + 链接，并把预算写成硬断言。
 # 2026-11-16 批 C：fmt 行规范化 shape 合同化（+20 KB 文档合同），预算 320K→350K；
 # 2026-11-16 W3：etf 九视图组合门面文档（+4 KB），预算 350K→360K；
@@ -66,6 +68,43 @@ def _strip_api_appendix(text: str) -> str:
     return (text[:idx].rstrip()
             + "\n\n> 附录「全量底层函数目录」未内联（约 150 KB）：完整表见 "
             f"[API.md]({RAW}/docs/API.md)，或运行时用 cat.search / cat.function 查询。\n")
+
+
+_MD_LINK_RE = re.compile(r"(\]\()([^)\s]+)(\))")
+_REL_SKIP_PREFIXES = ("http://", "https://", "mailto:", "data:", "#", "/")
+
+
+def _rewrite_relative_links(body: str, rel: str) -> str:
+    """把文档内相对链接重写为 RAW 绝对 URL；锚点/外链/代码块原样保留。
+
+    llms-full.txt 是拼接后的单文件，源文档里的 `API.md` / `../README.md`
+    在拼接位置无法解析；统一改写成 llms.txt 已在用的 raw.githubusercontent.com
+    前缀，AI 抓取后可直接打开。
+    """
+    base = Path(rel).parent
+
+    def repl(match: re.Match[str]) -> str:
+        target = match.group(2)
+        if target.startswith(_REL_SKIP_PREFIXES):
+            return match.group(0)
+        path, sep, frag = target.partition("#")
+        if not path:
+            return match.group(0)
+        resolved = posixpath.normpath(posixpath.join(str(base), path))
+        if resolved == ".." or resolved.startswith("../"):
+            return match.group(0)  # 仓库外链接不猜
+        absolute = f"{RAW}/{resolved}" + (f"#{frag}" if sep else "")
+        return match.group(1) + absolute + match.group(3)
+
+    out: list[str] = []
+    in_fence = False
+    for line in body.splitlines(keepends=True):
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+            out.append(line)
+            continue
+        out.append(line if in_fence else _MD_LINK_RE.sub(repl, line))
+    return "".join(out)
 
 
 def _function_notes_digest(cat) -> str:
@@ -272,7 +311,8 @@ def build_llms_txt() -> str:
         "",
         f"- [openapi.json]({RAW}/docs/openapi.json)：OpenAPI 3.1 机器可读合同",
         f"- [llms-full.txt]({RAW}/llms-full.txt)：本页所列文档拼接（接口章节全文；API 全量函数附录与指标库全文未内联，按需查原文）",
-        "- 指标库全文约 205 KB **未内联**进 llms-full.txt：头部只给指标族摘要，"
+        f"- 指标库全文约 {(REPO / 'docs/INDICATORS.md').stat().st_size // 1024} KiB "
+        "**未内联**进 llms-full.txt：头部只给指标族摘要，"
         f"全量指标码按 [INDICATORS]({RAW}/docs/INDICATORS.md) 取原文",
         f"- [CONTRIBUTING]({RAW}/CONTRIBUTING.md)：贡献门禁与内容规范",
         "",
@@ -290,6 +330,7 @@ def build_llms_full_txt() -> str:
              + _guard_manifest_lines(cat) + "\n"]
     for rel in FULL_PARTS:
         body = (REPO / rel).read_text(encoding="utf-8")
+        body = _rewrite_relative_links(body, rel)
         if rel == "docs/API.md":
             body = _strip_api_appendix(body) + "\n\n" + _function_notes_digest(cat)
         parts.append(f"\n\n---\n\n<!-- 来源：{rel} -->\n\n{body.strip()}")
@@ -298,7 +339,7 @@ def build_llms_full_txt() -> str:
     if size > FULL_SIZE_BUDGET:
         raise ValueError(
             f"llms-full.txt 体积 {size} B 超过预算 {FULL_SIZE_BUDGET} B；"
-            "不要内联 docs/INDICATORS.md（约 205 KB），改用指标族摘要 + 链接")
+            "不要内联 docs/INDICATORS.md（约 219 KiB，实际体积动态读取），改用指标族摘要 + 链接")
     return content
 
 

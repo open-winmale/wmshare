@@ -1,7 +1,7 @@
 # `$ELEC_HI_TECH` — 高技术及装备制造业用电量(千瓦时)
 
 **类型/市场**：宏观数据 · cn
-**单位/换算**：—（默认基础单位：率=小数 / 额=元 / 量=股）
+**单位/换算**：—（指数点位类（推断：值按点）；分类为推断，实测以 cat.metric(native=True) 为准）
 **族前缀**：—
 
 取数：`cli.indicator.get("600519", "$ELEC_HI_TECH")` · 多码 `cli.indicator.metrics("600519", ["$ELEC_HI_TECH"])`

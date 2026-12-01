@@ -28,18 +28,19 @@ def main() -> None:
     executable = shutil.which("wmshare-mcp")
     install_hint = '未安装；先执行 pip install "wmshare[mcp]"'
     print(f"wmshare-mcp 位置：{executable or install_hint}")
-    if executable:
-        result = subprocess.run(
-            [executable, "--check"],
-            text=True,
-            capture_output=True,
-            timeout=30,
-            check=False,
-        )
-        print(result.stdout, end="")
-        if result.returncode != 0:
-            print(result.stderr, end="", file=sys.stderr)
-            raise SystemExit(result.returncode)
+    # 自检走当前解释器的 -m 入口，而不是 PATH 上的 console script：
+    # 后者可能指向另一个缺 mcp 依赖的 Python 环境，导致离线自检假失败。
+    result = subprocess.run(
+        [sys.executable, "-m", "wmshare.mcp.cli", "--check"],
+        text=True,
+        capture_output=True,
+        timeout=30,
+        check=False,
+    )
+    print(result.stdout, end="")
+    if result.returncode != 0:
+        print(result.stderr, end="", file=sys.stderr)
+        raise SystemExit(result.returncode)
 
     print("\n开放平台凭证只写本地凭证文件；不要写进代码或 MCP 配置：")
     print("  open.winmale.com → 我的应用 → 复制 client_id 与 api-key")

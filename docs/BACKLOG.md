@@ -16,6 +16,25 @@
   尚未提交的本条卷进了已发布 CHANGELOG；wheel 实证 v4.9.6 无此内容，实际随 4.9.7
   交付。）
 
+- **MCP 信封溯源增强**：`meta.data_freshness` 三态 `live`/`stale`/`unknown`（从数据
+  显式截止日判定，升序序列 `date` 首行不算截止日）+ 新键 `meta.data_as_of`/
+  `data_age_days`/`freshness_window_days`（窗口默认 7 天，`WMSHARE_MCP_STALE_DAYS`
+  可覆盖）+ 信封顶层 `as_of`（对齐 SDK 门面，`meta` 内仍无 as_of）+ `meta.source_rev`
+  （随包目录 `upstream_rev`）。已登记 [COMPATIBILITY.md](COMPATIBILITY.md)（4.9.7 纯增量）。
+- **文档面**：`docs/README.md` 计数刷新（109→127）；llms-full 相对链接改绝对 URL
+  （20→0）与体积动态读取；`docs/INDICATORS.md` 锚点归位；逐码页口径说明诚实化
+  （unit_kind 13 类措辞带「推断：」标注 + 64 码实测守护行）+ 77 码 XS 残片渲染层
+  清洗为「未登记中文名」；`docs/LIMITS.md` 新增「已知口径/单位缺口」节 +
+  `cli.etf.nav` net_asset 不可用声明；`docs/DATA_CALENDAR.md` 注入
+  `STATS_CHECKS@<sha256[:12]>` 快照锚点。
+- **目录守护 +8**（guard 101→109/384 = 28.39%）：`market.moneyflow` 的
+  `query_bars`/`query_bars_anchor`/`query_valid`/`query_last_live`、`disc.bonus` 的
+  `query_last`/`query_at_sas`/`query_valid`、`kline.query_bars_live` 补 ranges
+  （界复用同族已验证 snapshot/query_list/query_min_bars）。
+- **测试**：新增 `tests/test_field_contract_reconciliation.py`（46 可对账面、24 严格
+  相等、22 债务白名单只许减）；`tests/test_live_coverage.py` 97 接口静态锚点
+  ratchet（标注非 live 真值，仅防回退）。
+
 ## `valuation.daily_basic` 增强候选
 
 | 候选 | 预期效果 | 状态 |

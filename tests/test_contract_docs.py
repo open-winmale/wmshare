@@ -143,6 +143,27 @@ def test_indicator_pages_sample_matches_metrics_json():
     assert f"共 **{stats_count()}** 个预置指标码" in index
 
 
+def test_indicator_xs_fragment_display_cleaned_but_raw_kept():
+    """上游 XS 表达式残片不得当中文名展示；清洗只在渲染层，原文仍可追溯。"""
+    gen = _load_tool("gen_indicators")
+    metrics = json.loads(
+        (REPO / "src/wmshare/_catalog/generated/metrics.json").read_text(encoding="utf-8"))
+    by_code = {m["code"]: m for m in metrics["metrics"]}
+
+    raw = by_code["$KLINE_DAY"]["cn"]
+    assert gen.display_cn({"cn": raw}).startswith("（上游 cn 为 XS 表达式残片")
+    assert gen.display_cn({"cn": "PE"}) == "PE"
+    assert gen.display_cn({"cn": ""}) == "（无中文名）"
+    # 误伤防线：含 $VAR 引用但不是表达式残片的合法中文名原样保留
+    legit = by_code["$MAXPROFIT_PRODUCT_TAGS"]["cn"]
+    assert gen.display_cn({"cn": legit}) == legit
+
+    page = (DOCS / "indicators" / "KLINE_DAY.md").read_text(encoding="utf-8")
+    assert "# `$KLINE_DAY` — （上游 cn 为 XS 表达式残片" in page
+    assert "**上游 cn（原样）**" in page
+    assert "STRING($DATE_SAS)" in page
+
+
 def stats_count() -> int:
     metrics = json.loads(
         (REPO / "src/wmshare/_catalog/generated/metrics.json").read_text(encoding="utf-8"))

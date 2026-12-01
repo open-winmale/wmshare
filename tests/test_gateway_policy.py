@@ -157,7 +157,20 @@ def test_mcp_max_ec_env_override(monkeypatch):
 
 _OLD_META_KEYS = ("market", "source", "units", "row_count", "rows_total",
                   "truncated", "next_action")
-_NEW_META_KEYS = ("retrieved_at", "data_freshness")
+_NEW_META_KEYS = ("retrieved_at", "data_freshness", "source_rev")
+
+
+def test_source_rev_is_packaged_upstream_rev():
+    """meta.source_rev 锚定随包目录的 upstream_rev，且 source 常量值不变。"""
+    import wmshare
+
+    expected = wmshare.load().stats().get("upstream_rev")
+    assert expected, "目录应锚定 upstream_rev"
+    ok_meta = core.success(MCPRuntime(), [1, 2])["meta"]
+    err_meta = core.error(ValueError("x"), MCPRuntime())["meta"]
+    assert ok_meta["source_rev"] == expected
+    assert err_meta["source_rev"] == expected
+    assert ok_meta["source"] == err_meta["source"] == "wmshare MCP"
 
 
 def test_success_envelope_carries_provenance():
@@ -165,7 +178,64 @@ def test_success_envelope_carries_provenance():
     for key in _OLD_META_KEYS + _NEW_META_KEYS:
         assert key in meta
     assert meta["data_freshness"] == "live"
-    assert "demo" not in meta and "as_of" not in meta, "demo 溯源键已随 3.0.0 移除"
+    assert "demo" not in meta and "as_of" not in meta, "demo/as_of 溯源键已随 3.0.0 移除"
+    # 纯增量：无截止日的结果不新增 data_as_of 等键，保持旧信封字节兼容
+    assert not {"data_as_of", "data_age_days", "freshness_window_days"} & set(meta)
+
+
+def test_envelope_top_level_as_of_aligns_with_sdk_facade():
+    """4.9.5：MCP 顶层 as_of 与 SDK 门面同层同义；meta 内仍无 as_of。"""
+    # 有截止日：顶层 as_of == meta.data_as_of
+    dated = core.success(MCPRuntime(), {"as_of": "2026-11-20", "rows": [{"v": 1}]})
+    assert dated["as_of"] == "2026-11-20"
+    assert dated["meta"]["data_as_of"] == "2026-11-20"
+    assert "as_of" not in dated["meta"]
+    # 无截止日：空串（与门面 str(as_of or "") 一致）
+    assert core.success(MCPRuntime(), [1, 2])["as_of"] == ""
+    # 错误信封：空串
+    assert core.error(ValueError("x"), MCPRuntime())["as_of"] == ""
+
+
+def test_success_envelope_marks_stale_when_data_as_of_is_old():
+    import datetime as _dt
+
+    old = (_dt.date.today() - _dt.timedelta(days=30)).isoformat()
+    meta = core.success(MCPRuntime(), {"as_of": old, "rows": [{"v": 1}]})["meta"]
+    assert meta["data_freshness"] == "stale"
+    assert meta["data_as_of"] == old
+    assert meta["data_age_days"] == 30
+    assert meta["freshness_window_days"] == core.STALE_AFTER_DAYS
+
+
+def test_success_envelope_marks_live_when_data_as_of_is_recent():
+    import datetime as _dt
+
+    today = _dt.date.today().isoformat()
+    meta = core.success(MCPRuntime(), {"data": {"rows": [{"updated_at": today}]}})["meta"]
+    assert meta["data_freshness"] == "live"
+    assert meta["data_as_of"] == today
+    assert meta["data_age_days"] == 0
+
+
+def test_data_freshness_ignores_plain_date_column_on_series():
+    # 升序时间序列首行是最旧点（AGENTS.md 防坑 3）：date 列不是"数据截止日"，
+    # 不能拿它把整个结果误标 stale。只认 as_of/asof/updated_at 等显式截止键。
+    series = [{"date": "2016-11-16", "close": 1.0}, {"date": "2026-11-09", "close": 2.0}]
+    meta = core.success(MCPRuntime(), series)["meta"]
+    assert meta["data_freshness"] == "live"
+    assert "data_as_of" not in meta
+
+
+def test_data_freshness_honors_stale_window_override(monkeypatch):
+    import datetime as _dt
+
+    as_of = (_dt.date.today() - _dt.timedelta(days=10)).isoformat()
+    monkeypatch.setenv("WMSHARE_MCP_STALE_DAYS", "30")
+    assert core.success(MCPRuntime(), {"as_of": as_of})["meta"]["data_freshness"] == "live"
+    monkeypatch.setenv("WMSHARE_MCP_STALE_DAYS", "3")
+    stale = core.success(MCPRuntime(), {"as_of": as_of})["meta"]
+    assert stale["data_freshness"] == "stale"
+    assert stale["freshness_window_days"] == 3
 
 
 def test_error_envelope_carries_provenance_and_tolerates_missing_runtime():

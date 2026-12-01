@@ -1,7 +1,7 @@
 # `$IDW_PE_MV_LAST` — 最新调和市值加权市盈率(TTM)
 
 **类型/市场**：指数及 ETF · 未声明（以 `cat.search` 为准）
-**单位/换算**：—（默认基础单位：率=小数 / 额=元 / 量=股）
+**单位/换算**：—（倍数类（推断：值按倍，如 PE=15）；分类为推断，实测以 cat.metric(native=True) 为准）
 **族前缀**：`$IDW_*`（指数加权口径（等权 / 市值加权））
 
 取数：`cli.indicator.get("600519", "$IDW_PE_MV_LAST")` · 多码 `cli.indicator.metrics("600519", ["$IDW_PE_MV_LAST"])`

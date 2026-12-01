@@ -145,6 +145,38 @@ def test_kline_adj_family_limit_defaults_aligned():
     assert inspect.signature(KlineNS.query_bars).parameters["limit"].default == 120
 
 
+def test_object_kind_methods_carry_typeddict_return():
+    """4.9.5 P1-3：object-kind 含字段方法返回 XxxRow | dict[str, Any]；
+    array/无 shape 方法维持 -> Any（默认 DataFrame，不伪造 TypedDict）。"""
+    import wmshare.api._generated as gen
+
+    # 函数式 TypedDict 已定义且唯一命名
+    assert hasattr(gen, "BonusSnapshotRow")
+    assert gen.BonusSnapshotRow.__required_keys__ >= {"symbol", "yield_ttm"}
+    # NotRequired 被正确识别（类体写法在此处会因 ForwardRef 全 required）
+    assert gen.EquityQuery_buyback_detailRow.__required_keys__ == frozenset()
+    assert gen.EquityQuery_buyback_detailRow.__optional_keys__ >= {"repurchase_shares"}
+
+    # 方法注解指向该 TypedDict
+    import typing
+    hint = typing.get_type_hints(gen.BonusNS.snapshot)["return"]
+    assert gen.BonusSnapshotRow in typing.get_args(hint)
+
+    # array/无 shape 方法保持 Any（Kline.query_bars 默认 DataFrame）
+    assert typing.get_type_hints(gen.KlineNS.query_bars)["return"] is typing.Any
+
+    # 覆盖率：42 个 object 方法强类型，其余 259 保持 Any
+    typed = 0
+    for cls in gen.NAMESPACES.values():
+        for nm, fn in vars(cls).items():
+            if not callable(fn) or nm == "__init__":
+                continue
+            rt = typing.get_type_hints(fn).get("return")
+            if rt is not typing.Any:
+                typed += 1
+    assert typed == 42, f"强类型方法应 42 个，实测 {typed}"
+
+
 def test_typed_ns_docstring_carries_domain_notes():
     """4.9.5：typed 命名空间类 docstring 注入域 yaml notes——成本语义/冷缓存
     行为/入口分工此前只在域 notes 与 GUIDE，类 docstring 只有一句话标题。"""

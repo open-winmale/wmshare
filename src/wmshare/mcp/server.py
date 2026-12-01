@@ -821,10 +821,18 @@ def _add_resources(mcp: FastMCP, rt: MCPRuntime) -> None:
     def envelope() -> str:
         return (
             "所有 task tools 的返回信封（字段级结构另见各工具 outputSchema）："
-            '成功 = {"ok":true,"data":…,"meta":{market,source,units,row_count,rows_total,'
-            'truncated,next_action,retrieved_at,data_freshness},"links":{console,docs}}；'
-            '失败 = {"ok":false,"error":{kind,code,message,fix[]},"meta":{source,next_action,'
-            'retrieved_at,data_freshness},"links":{console,docs}}。'
+            '成功 = {"ok":true,"as_of":"数据截止日或空串","data":…,'
+            '"meta":{market,source,source_rev,units,row_count,rows_total,'
+            'truncated,next_action,retrieved_at,data_freshness[,data_as_of,data_age_days,'
+            'freshness_window_days]},"links":{console,docs}}；'
+            '失败 = {"ok":false,"as_of":"","error":{kind,code,message,fix[]},'
+            '"meta":{source,source_rev,next_action,retrieved_at,data_freshness},'
+            '"links":{console,docs}}。'
+            "顶层 as_of 与 SDK 门面 {ok,as_of,data,meta} 同层同义（4.9.5 重新引入）；"
+            "meta.data_as_of 是同一日期的溯源副本，meta 内不设 as_of 键。"
+            "data_freshness=live/stale/unknown：结果含截止日且超过 freshness_window_days"
+            "（默认 7 天，WMSHARE_MCP_STALE_DAYS 可覆盖）即为 stale，低频数据请结合"
+            " data_as_of 与 DATA_CALENDAR 判断，不要一律当实时。"
             "解析按 ok 分支；ok=false 先读 error.fix 与 meta.next_action 纠错，"
             "不要静默重试。data/error 二选一，SDK 序列化会在缺席一侧补 null（正常现象）。"
             "错误码全集见 docs/ERRORS.md；单位口径见 wmshare://units。"

@@ -1,7 +1,7 @@
 # `$EXECUTIVE_HOLD_RATIO_LAST_DATE` — 管理层持股披露时间点
 
 **类型/市场**：股票指标码 · 未声明（以 `cat.search` 为准）
-**单位/换算**：—（默认基础单位：率=小数 / 额=元 / 量=股）
+**单位/换算**：—（文本类（推断：非数值，不做量级守护）；分类为推断，实测以 cat.metric(native=True) 为准）
 **族前缀**：—
 
 取数：`cli.indicator.get("600519", "$EXECUTIVE_HOLD_RATIO_LAST_DATE")` · 多码 `cli.indicator.metrics("600519", ["$EXECUTIVE_HOLD_RATIO_LAST_DATE"])`

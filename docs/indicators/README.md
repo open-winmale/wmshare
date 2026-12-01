@@ -215,7 +215,7 @@
 - [`$AMOUNT_LAST`](AMOUNT_LAST.md) — 最新成交额
 - [`$AMOUNT_LIVE`](AMOUNT_LIVE.md) — drop stub
 - [`$AMOUNT_NR_DAY`](AMOUNT_NR_DAY.md) — 成交额(无复权)
-- [`$AMPLITUDE`](AMPLITUDE.md) — / $CLOSE_DAY
+- [`$AMPLITUDE`](AMPLITUDE.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$ANALYST_ADD_NUM`](ANALYST_ADD_NUM.md) — 增持评级家数
 - [`$ANALYST_ADD_NUM_LAST`](ANALYST_ADD_NUM_LAST.md) — 最新增持评级家数
 - [`$ANALYST_BUY_NUM`](ANALYST_BUY_NUM.md) — 买入评级家数
@@ -237,8 +237,8 @@
 - [`$ASB`](ASB.md) — 会计准则 FASB(美国的财务会计准则委员会) IASB(国际会计准则理事会)
 - [`$ASSET_INVEST`](ASSET_INVEST.md) — 城镇固定资产投资(亿)
 - [`$AVC_CAT_VOLUME`](AVC_CAT_VOLUME.md) — 奥维家电品类零售量-消费级摄像头(台)
-- [`$AVG_AR_DAY`](AVG_AR_DAY.md) — / 2
-- [`$AVG_DAY`](AVG_DAY.md) — / 2
+- [`$AVG_AR_DAY`](AVG_AR_DAY.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
+- [`$AVG_DAY`](AVG_DAY.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$AVG_DAY_10`](AVG_DAY_10.md) — 10日均价(前复权)
 - [`$AVG_DAY_120`](AVG_DAY_120.md) — 120日均价(前复权)
 - [`$AVG_DAY_20`](AVG_DAY_20.md) — 20日均价(前复权)
@@ -247,7 +247,7 @@
 - [`$AVG_DAY_30`](AVG_DAY_30.md) — 30日均价(前复权)
 - [`$AVG_DAY_5`](AVG_DAY_5.md) — 5日均价(前复权)
 - [`$AVG_DAY_60`](AVG_DAY_60.md) — 60日均价(前复权)
-- [`$AVG_NR_DAY`](AVG_NR_DAY.md) — / 2
+- [`$AVG_NR_DAY`](AVG_NR_DAY.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$BAIJIU_MONTH`](BAIJIU_MONTH.md) — 规上白酒产量-当月(万千升)
 - [`$BAIJIU_MONTH_YOY`](BAIJIU_MONTH_YOY.md) — 规上白酒产量-当月同比
 - [`$BAIJIU_YTD`](BAIJIU_YTD.md) — 规上白酒产量-累计(万千升)
@@ -262,15 +262,15 @@
 - [`$BETA`](BETA.md) — 风险偏好(%)
 - [`$BETA_HS300`](BETA_HS300.md) — 相对沪深300 Beta
 - [`$BE_RATE`](BE_RATE.md) — 股息分配比例(%)
-- [`$BIAS_10`](BIAS_10.md) — / $MA_CLOSE_10
+- [`$BIAS_10`](BIAS_10.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$BIAS_10_LAST`](BIAS_10_LAST.md) — 10日乖离率-最新
-- [`$BIAS_20`](BIAS_20.md) — / $MA_CLOSE_20
+- [`$BIAS_20`](BIAS_20.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$BIAS_20_LAST`](BIAS_20_LAST.md) — 20日乖离率-最新
-- [`$BIAS_30`](BIAS_30.md) — / $MA_CLOSE_30
+- [`$BIAS_30`](BIAS_30.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$BIAS_30_LAST`](BIAS_30_LAST.md) — 30日乖离率-最新
-- [`$BIAS_5`](BIAS_5.md) — / $MA_CLOSE_5
+- [`$BIAS_5`](BIAS_5.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$BIAS_5_LAST`](BIAS_5_LAST.md) — 5日乖离率-最新
-- [`$BIAS_60`](BIAS_60.md) — / $MA_CLOSE_60
+- [`$BIAS_60`](BIAS_60.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$BIAS_60_LAST`](BIAS_60_LAST.md) — 60日乖离率-最新
 - [`$BIZE`](BIZE.md) — 运营数据商品期末值
 - [`$BIZT`](BIZT.md) — 运营数据商品累计值
@@ -894,7 +894,7 @@
 - [`$IO_DAYS_TTM`](IO_DAYS_TTM.md) — TTM存货周转天数(D)
 - [`$IO_TURNOVER`](IO_TURNOVER.md) — 存货周转率
 - [`$IO_TURNOVER_LAST`](IO_TURNOVER_LAST.md) — 最新存货周转率
-- [`$IO_WEIGHTED`](IO_WEIGHTED.md) — / 2
+- [`$IO_WEIGHTED`](IO_WEIGHTED.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$IPODate`](IPODate.md) — 首次公开发行日期
 - [`$IPOYear`](IPOYear.md) — 首次公开发行年份
 - [`$IPO_YEARS`](IPO_YEARS.md) — 上市年数
@@ -945,9 +945,7 @@
 - [`$KLINE20_TECH_LAST`](KLINE20_TECH_LAST.md) — K线20技术面整包-最新
 - [`$KLINE_DATE`](KLINE_DATE.md) — 日K线采样日期
 - [`$KLINE_DATE_LAST`](KLINE_DATE_LAST.md) — 最新采样点日期
-- [`$KLINE_DAY`](KLINE_DAY.md) — + STRING($DATE_SAS) + "\n市值:" + STRING($MV_DAY) + "\n收盘价:" + STRING($CLOSE_DAY) +
-  "\n采样日:" + STRING($SAMPLING_DAY) +
-  "\n陆股通持股比例:" + STRING($HOLD_RATIO_DAY) + "\n陆股通持股数量:" + STRING($HOLD_VOL_DAY)
+- [`$KLINE_DAY`](KLINE_DAY.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$KLINE_HAS`](KLINE_HAS.md) — 日K线是否存在
 - [`$KLINE_LAST_DATE`](KLINE_LAST_DATE.md) — 最新采样点日期
 - [`$KLINE_SAS`](KLINE_SAS.md) — 日K线采样点
@@ -1086,7 +1084,7 @@
 - [`$MIN_DAY_60`](MIN_DAY_60.md) — 60日最低价(前复权)
 - [`$MIN_DAY_9`](MIN_DAY_9.md) — 9日最低价(前复权)
 - [`$MIN_DAY_90`](MIN_DAY_90.md) — 90日最低价(前复权)
-- [`$MIN_WEIGHTED`](MIN_WEIGHTED.md) — / 2
+- [`$MIN_WEIGHTED`](MIN_WEIGHTED.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$MLTD`](MLTD.md) — 中长期存款
 - [`$MV`](MV.md) — 市值
 - [`$MV_CHANGE`](MV_CHANGE.md) — 市值变化
@@ -1107,7 +1105,7 @@
 - [`$NATIONAL_TEAM_HOLD_RATIO`](NATIONAL_TEAM_HOLD_RATIO.md) — 国家队持股比例
 - [`$NATIONAL_TEAM_HOLD_RATIO_LAST`](NATIONAL_TEAM_HOLD_RATIO_LAST.md) — 最新国家队持股比例
 - [`$NA_LAST`](NA_LAST.md) — 最新净资产
-- [`$NA_WEIGHTED`](NA_WEIGHTED.md) — / 2
+- [`$NA_WEIGHTED`](NA_WEIGHTED.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$NA_WEIGHTED_AFTER`](NA_WEIGHTED_AFTER.md) — 最新净资产(加权)
 - [`$NBSFOOD_BEV_MONTH`](NBSFOOD_BEV_MONTH.md) — 软饮料产量-当月(吨)
 - [`$NBSFOOD_BEV_YTD`](NBSFOOD_BEV_YTD.md) — 软饮料产量-累计(吨)
@@ -1349,7 +1347,7 @@
 - [`$NP_YOY_PREV_Q_LAST`](NP_YOY_PREV_Q_LAST.md) — 最新上季净利润同比增长率
 - [`$NRAR_DAYS`](NRAR_DAYS.md) — 应收账款和应收票据周转天数(D)
 - [`$NRAR_DAYS_TTM`](NRAR_DAYS_TTM.md) — TTM应收账款和应收票据周转天数(D)
-- [`$NRAR_WEIGHTED`](NRAR_WEIGHTED.md) — / 2
+- [`$NRAR_WEIGHTED`](NRAR_WEIGHTED.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$NROE`](NROE.md) — 净资产现金收益率
 - [`$NR_DAYS`](NR_DAYS.md) — 应收票据周转天数(D)
 - [`$NR_DAYS_TTM`](NR_DAYS_TTM.md) — TTM应收票据周转天数(D)
@@ -1358,7 +1356,7 @@
 - [`$N_DY_D`](N_DY_D.md) — 股利支付率修正系数(D)
 - [`$OBIH`](OBIH.md) — 其他业务收入
 - [`$OC_TTM`](OC_TTM.md) — 营业成本(TTM)
-- [`$OC_WEIGHTED`](OC_WEIGHTED.md) — / 2
+- [`$OC_WEIGHTED`](OC_WEIGHTED.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$OEIR`](OEIR.md) — 其他权益工具
 - [`$OFI_NET`](OFI_NET.md) — 经投融现金流量净额(亿)
 - [`$OIE_OTHER`](OIE_OTHER.md) — 营业收入外其他项目(亿)
@@ -1445,7 +1443,7 @@
 - [`$ORG_INDUSTRYSTANDARD`](ORG_INDUSTRYSTANDARD.md) — 行业标准
 - [`$ORG_INDUSTRY_CODE`](ORG_INDUSTRY_CODE.md) — 所属行业代码
 - [`$ORG_INDUSTRY_COMPANY`](ORG_INDUSTRY_COMPANY.md) — 所属行业企业
-- [`$ORG_INDUSTRY_INDEX`](ORG_INDUSTRY_INDEX.md) — + m_ref_info.industry_l3_symbol
+- [`$ORG_INDUSTRY_INDEX`](ORG_INDUSTRY_INDEX.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$ORG_INDUSTRY_INDEX_SYMS`](ORG_INDUSTRY_INDEX_SYMS.md) — 所属行业指数
 - [`$ORG_INDUSTRY_NAME`](ORG_INDUSTRY_NAME.md) — 所属行业
 - [`$ORG_INDUSTRY_TAGS`](ORG_INDUSTRY_TAGS.md) — 所属行业标签
@@ -1562,7 +1560,7 @@
 - [`$POSTAL_DE_REVENUE`](POSTAL_DE_REVENUE.md) — 德国包裹市场收入(亿欧,年)
 - [`$POSTAL_FR_DOM`](POSTAL_FR_DOM.md) — 法国包裹量-国内投递(亿件,年,全市场)
 - [`$POSTAL_FR_EXP`](POSTAL_FR_EXP.md) — 法国包裹量-出口(亿件,年)
-- [`$POSTAL_FR_REV`](POSTAL_FR_REV.md) — / 100
+- [`$POSTAL_FR_REV`](POSTAL_FR_REV.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$POSTAL_JPA_MAIL`](POSTAL_JPA_MAIL.md) — 日本メール便取扱数(亿件,财年)
 - [`$POSTAL_JPA_TOTAL`](POSTAL_JPA_TOTAL.md) — 日本宅配便取扱個数(亿件,财年4-3,全市场)
 - [`$POSTAL_JPA_TRUCK`](POSTAL_JPA_TRUCK.md) — 日本宅配便-トラック(亿件,财年)
@@ -1581,13 +1579,13 @@
 - [`$POSTAL_US_MD`](POSTAL_US_MD.md) — 美国Market Dominant件量(亿件,季,财年10-9)
 - [`$POSTAL_US_MD_REVENUE`](POSTAL_US_MD_REVENUE.md) — 美国Market Dominant收入(亿美元,季)
 - [`$PPE_ALL_TA`](PPE_ALL_TA.md) — 固定资产占总资产比率(%)
-- [`$PPE_ALL_WEIGHTED`](PPE_ALL_WEIGHTED.md) — / 2
+- [`$PPE_ALL_WEIGHTED`](PPE_ALL_WEIGHTED.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$PPE_DAYS`](PPE_DAYS.md) — 固定资产周转天数(D)
 - [`$PPE_DAYS_TTM`](PPE_DAYS_TTM.md) — TTM固定资产周转天数(D)
 - [`$PPE_TA`](PPE_TA.md) — 固定资产占总资产比率(%)
 - [`$PPE_TURNOVER`](PPE_TURNOVER.md) — 固定资产周转率(D)
 - [`$PPE_TURNOVER_TTM`](PPE_TURNOVER_TTM.md) — TTM固定资产周转率(D)
-- [`$PPE_WEIGHTED`](PPE_WEIGHTED.md) — / 2
+- [`$PPE_WEIGHTED`](PPE_WEIGHTED.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$PR`](PR.md) — 市赚率
 - [`$PR1_BASE_AVG3_D`](PR1_BASE_AVG3_D.md) — 第一市赚率-3年平均ROE(D)
 - [`$PR1_BASE_AVG5_D`](PR1_BASE_AVG5_D.md) — 第一市赚率-5年平均ROE(D)
@@ -1682,7 +1680,7 @@
 - [`$REAL_TOTAL_RATIO`](REAL_TOTAL_RATIO.md) — 实际控制人持股比例
 - [`$REGIONBK`](REGIONBK.md) — 地区板块
 - [`$REG_CAPITAL`](REG_CAPITAL.md) — 注册资本
-- [`$REPORT_PERIOD`](REPORT_PERIOD.md) — + annual + "-" + sampling
+- [`$REPORT_PERIOD`](REPORT_PERIOD.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$REPORT_PERIOD_LAST`](REPORT_PERIOD_LAST.md) — 最新报告期
 - [`$RETAIL`](RETAIL.md) — 社会消费品零售总额-月(万亿)
 - [`$RETAIL_ACCUMULATE`](RETAIL_ACCUMULATE.md) — 社会消费品零售总额-年累计(万亿)
@@ -1805,9 +1803,9 @@
 - [`$SETL`](SETL.md) — 权益负债(亿)
 - [`$SEXE_RATE`](SEXE_RATE.md) — 销售费用率(%)
 - [`$SEXE_RATE_LAST`](SEXE_RATE_LAST.md) — 销售费用率(%)
-- [`$SE_AVG_COMMON_B2`](SE_AVG_COMMON_B2.md) — / 2
+- [`$SE_AVG_COMMON_B2`](SE_AVG_COMMON_B2.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$SE_AVG_COMMON_WAVG_B2`](SE_AVG_COMMON_WAVG_B2.md) — 归母普通股权益均值(加权/多点近似,B2)
-- [`$SE_AVG_PARENT_B2`](SE_AVG_PARENT_B2.md) — / 2
+- [`$SE_AVG_PARENT_B2`](SE_AVG_PARENT_B2.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$SE_AVG_PARENT_WAVG_B2`](SE_AVG_PARENT_WAVG_B2.md) — 归母权益均值(加权/多点近似,B2)
 - [`$SE_COMMON_BEG_B2`](SE_COMMON_BEG_B2.md) — 归母普通股权益(期初,B2)
 - [`$SE_COMMON_END_B2`](SE_COMMON_END_B2.md) — 归母普通股权益(期末,B2)
@@ -1815,7 +1813,7 @@
 - [`$SE_NOGW`](SE_NOGW.md) — 不含商誉股东权益(亿)
 - [`$SE_TTM`](SE_TTM.md) — 股东权益(亿)
 - [`$SE_TTM_LAST`](SE_TTM_LAST.md) — 股东权益(亿)
-- [`$SE_WEIGHTED`](SE_WEIGHTED.md) — / 2
+- [`$SE_WEIGHTED`](SE_WEIGHTED.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$SE_WEIGHTED_AFTER`](SE_WEIGHTED_AFTER.md) — 最新股东权益(加权)
 - [`$SHARE_PAR`](SHARE_PAR.md) — 每股面值(元)
 - [`$SHIP_BCI`](SHIP_BCI.md) — BCI 波罗的海海岬型指数(点)
@@ -1883,15 +1881,15 @@
 - [`$TA_TURNOVER`](TA_TURNOVER.md) — 资产周转率(D)
 - [`$TA_TURNOVER_LAST`](TA_TURNOVER_LAST.md) — 最新总资产周转率
 - [`$TA_TURNOVER_TTM`](TA_TURNOVER_TTM.md) — TTM总资产周转率(D)
-- [`$TA_WEIGHTED`](TA_WEIGHTED.md) — / 2
+- [`$TA_WEIGHTED`](TA_WEIGHTED.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$TA_WEIGHTED_AFTER`](TA_WEIGHTED_AFTER.md) — 最新总资产(加权)
 - [`$TCL_DAYS`](TCL_DAYS.md) — 流动资产周转天数(D)
 - [`$TCL_DAYS_TTM`](TCL_DAYS_TTM.md) — TTM流动资产周转天数(D)
-- [`$TCL_WEIGHTED`](TCL_WEIGHTED.md) — / 2
+- [`$TCL_WEIGHTED`](TCL_WEIGHTED.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$TETL`](TETL.md) — 总权益及总负债
 - [`$TE_DAYS`](TE_DAYS.md) — 股东权益周转天数(D)
 - [`$TE_DAYS_TTM`](TE_DAYS_TTM.md) — TTM股东权益周转天数(D)
-- [`$TE_WEIGHTED`](TE_WEIGHTED.md) — / 2
+- [`$TE_WEIGHTED`](TE_WEIGHTED.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$TFA`](TFA.md) — 交易性金融资产(最新准则口径)
 - [`$TFAS`](TFAS.md) — 交易性金融资产
 - [`$TFAS_C`](TFAS_C.md) — 交易性金融资产(流动)
@@ -2049,8 +2047,8 @@
 - [`$VOLUME_LAST`](VOLUME_LAST.md) — 最新成交量
 - [`$VOLUME_LIVE`](VOLUME_LIVE.md) — drop stub
 - [`$VOLUME_NR_DAY`](VOLUME_NR_DAY.md) — 成交量(无复权)
-- [`$VST`](VST.md) — *(1 + $BE_RATE / $PE_TTM) - 1
-- [`$WACC`](WACC.md) — * $RSE +($MV / $CR_CM / $EV) *($FE / $IBD) *(1 - $TAXR)
+- [`$VST`](VST.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
+- [`$WACC`](WACC.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$WC_TURNOVER`](WC_TURNOVER.md) — 营运资金周转率
 - [`$WC_TURNOVER_LAST`](WC_TURNOVER_LAST.md) — 最新营运资金周转率
 - [`$WC_TURNOVER_YOY`](WC_TURNOVER_YOY.md) — 营运资金周转率同比变化

@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import math
 import os
+import re
 import statistics
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, NotRequired, TypedDict
 
@@ -45,6 +47,10 @@ Envelope = TypedDict(
     "Envelope",
     {
         "ok": bool,
+        # 4.9.5 顶层重新引入：与 SDK 组合面 {ok,as_of,data,meta} 同层同义；
+        # 无截止日为空串（与门面 str(as_of or "") 一致）。meta 内仍无 as_of
+        # （3.0.0 移除的 meta 溯源键不恢复）。
+        "as_of": str,
         "meta": dict[str, Any],
         "links": dict[str, str],
         "data": NotRequired[Any],
@@ -97,12 +103,90 @@ def _links() -> dict[str, str]:
     return {"console": CONSOLE_URL, "docs": DOCS_URL}
 
 
-def _provenance(runtime: MCPRuntime | None) -> dict[str, Any]:
-    """返回溯源信息，让调用方知道数据是什么时候取的。"""
-    return {
-        "retrieved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "data_freshness": ("unknown" if runtime is None else "live"),
-    }
+@lru_cache(maxsize=1)
+def _source_rev() -> str:
+    """随包目录锚定的上游脚本仓 rev（Agent 据此定位数据快照版本）。
+
+    模块级缓存：upstream_rev 在包内是常量，避免每次工具调用都读 inventory.json。
+    目录不可用时返回空串，不让信封构造失败。
+    """
+    try:
+        return str(wmshare.load().stats().get("upstream_rev") or "")
+    except Exception:  # pragma: no cover - 目录损坏时降级，不阻断工具
+        return ""
+
+
+#: 数据截止日相对取数当天的"新鲜"上限（自然日）。超过则标 stale，
+#: 让 LLM 不会把旧快照当实时数据。可用 WMSHARE_MCP_STALE_DAYS 部署方覆盖。
+STALE_AFTER_DAYS = 7
+_AS_OF_KEYS = ("as_of", "asof", "data_as_of", "updated_at", "kline_date", "trading_day")
+_ISO_DATE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})")
+
+
+def _stale_after_days() -> int:
+    raw = os.getenv("WMSHARE_MCP_STALE_DAYS", "").strip()
+    if raw:
+        try:
+            return max(0, int(raw))
+        except ValueError:
+            pass
+    return STALE_AFTER_DAYS
+
+
+def _extract_as_of(data: Any, depth: int = 0) -> str:
+    """从工具结果中取数据截止日（ISO 前缀），取不到返回空串。
+
+    门面/服务端各处命名不一（as_of/asof/updated_at/kline_date/trading_day），
+    统一在此收口。递归下钻 dict 的 data/rows/result 容器与行数组首行，深度限 4
+    防止异常结构造成长递归；命中任一约定键即返回，不猜非日期字段。
+    """
+    if depth > 4:
+        return ""
+    if isinstance(data, dict):
+        for key in _AS_OF_KEYS:
+            value = data.get(key)
+            if isinstance(value, str) and _ISO_DATE.match(value):
+                return value[:10]
+        for key in ("data", "rows", "result"):
+            if key in data:
+                found = _extract_as_of(data[key], depth + 1)
+                if found:
+                    return found
+        return ""
+    if isinstance(data, (list, tuple)) and data:
+        return _extract_as_of(data[0], depth + 1)
+    return ""
+
+
+def _provenance(runtime: MCPRuntime | None, data: Any = None) -> dict[str, Any]:
+    """溯源：取数时刻 + 数据截止日 + 新鲜度分级。
+
+    data_freshness 三态：unknown（无 runtime/无法判日期）、live（截止日在窗口内）、
+    stale（截止日超出窗口）。旧调用点不传 data 时保持 live/unknown 原语义，
+    仅在能解析出截止日时才新增分级与 data_as_of 键——对既有信封是纯增量。
+    """
+    now = datetime.now(timezone.utc)
+    out: dict[str, Any] = {"retrieved_at": now.isoformat(timespec="seconds")}
+    if runtime is None:
+        out["data_freshness"] = "unknown"
+        return out
+    as_of = _extract_as_of(data)
+    if not as_of:
+        out["data_freshness"] = "live"
+        return out
+    matched = _ISO_DATE.match(as_of)
+    assert matched is not None
+    try:
+        age_days = (now.date() - date(*(int(g) for g in matched.groups()))).days
+    except ValueError:  # 非法日期（如 2026-13-40）不伪造新鲜度
+        out["data_freshness"] = "unknown"
+        return out
+    limit = _stale_after_days()
+    out["data_freshness"] = "stale" if age_days > limit else "live"
+    out["data_as_of"] = as_of
+    out["data_age_days"] = max(0, age_days)
+    out["freshness_window_days"] = limit
+    return out
 
 
 def _meta(
@@ -118,13 +202,14 @@ def _meta(
     out: dict[str, Any] = {
         "market": runtime.market,
         "source": SOURCE,
+        "source_rev": _source_rev(),
         "units": units,
         "row_count": row_count,
         "rows_total": rows_total,
         "truncated": truncated,
         "next_action": next_action,
     }
-    out.update(_provenance(runtime))
+    out.update(_provenance(runtime, extra.pop("_freshness_data", None)))
     out.update(extra)
     # 守护关闭必须在信封里可见：raw=True 跳过规范化与单位换算，units=native
     # 保留脚本原值。LLM 不能把这类诊断结果当已守护数据做数值结论。
@@ -194,9 +279,11 @@ def success(
     row_count = rows_total if output == "count" else _row_count(shown)
     return {
         "ok": True,
+        # 顶层 as_of 与 SDK 门面同层同义；从原始 data 取截止日（_plain 后结构不变）。
+        "as_of": _extract_as_of(data),
         "data": shown,
         "meta": _meta(runtime, row_count=row_count, rows_total=rows_total,
-                      truncated=truncated, **meta),
+                      truncated=truncated, _freshness_data=data, **meta),
         "links": _links(),
     }
 
@@ -248,9 +335,12 @@ def error(exc: Exception, runtime: MCPRuntime | None = None) -> dict[str, Any]:
         fix = ["先用 wmshare_status 检查配置，再缩小请求范围重试"]
     return {
         "ok": False,
+        # 错误信封无数据可判定截止日，与 SDK 门面失败分支同义（空串）。
+        "as_of": "",
         "error": {"kind": kind, "code": code, "message": message, "fix": fix},
         "meta": {
             "source": SOURCE,
+            "source_rev": _source_rev(),
             "next_action": fix[0] if fix else None,
             **_provenance(runtime),
         },

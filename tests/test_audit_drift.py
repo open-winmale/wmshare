@@ -58,7 +58,11 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     info = result["info"]
     # guarded 87 = 85 + suspend_history/lifecycle 的 date_iso 不变量（2026-11-23 停复牌史）；
     # functions 358 = 355 + 3（两读面 + 简称史）
-    assert info["guard_declared"] == 101  # + holdertrade 两读面（4.7）+ option 三读面（4.8）+ min_bars（ranges/checks 各一，4.9，2026-11-30）
+    # 101 = holdertrade 两读面（4.7）+ option 三读面（4.8）+ min_bars（4.9）；
+    # +3 = P1-2 第一批 moneyflow.query_bars/query_bars_anchor/query_valid 补 ranges（2026-12-01，界复用 moneyflow.snapshot 实测）。
+    # +5 = P1-2 第二批 moneyflow.query_last_live、bonus.query_last/query_at_sas/query_valid、
+    # kline.query_bars_live（界分别复用 snapshot / query_list / query_min_bars 已验证声明）。
+    assert info["guard_declared"] == 109
     assert info["functions"] == 384  # +holdertrade 3（4.7）+option 六函数（4.8）+min_bars（4.9，2026-11-30）
     assert info["markets"]["total"] == 2990  # 2983→2990：上游 catalog 2026-11-30 refresh（+7 全 cn 新码）
     assert info["markets"]["declared"] == 734  # -1：$CCY_FIN 上游收回 hk 声明（scripts f0087668，2026-11-28）；+7 cn（2026-11-30 refresh）

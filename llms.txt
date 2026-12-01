@@ -100,7 +100,7 @@
 
 ## 单位与守护声明（机器可读）
 
-> 共 100 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
+> 共 108 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
 
 - `blocktrade.by_date`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
 - `blocktrade.by_symbol`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
@@ -108,7 +108,10 @@
 - `board.concept_members`: {"ranges": {"close": [0, 10000.0], "percent": [-2, 2]}}
 - `board.moneyflow`: {"ranges": {"buy_elg": [-1000000000000.0, 1000000000000.0], "buy_lg": [-1000000000000.0, 1000000000000.0], "buy_md": [-1000000000000.0, 1000000000000.0], "buy_sm": [-1000000000000.0, 1000000000000.0], "company_num": [0, 5000], "index_close": [0, 1000000.0], "net_amount": [-1000000000000.0, 1000000000000.0], "net_buy": [0, 1000000000000.0], "net_sell": [0, 1000000000000.0], "pct_change": [-1, 1], "pct_change_stock": [-1, 1], "rank": [0, 5000]}}
 - `board.moneyflow_last`: {"ranges": {"net_amount": [-1000000000000.0, 1000000000000.0]}}
+- `bonus.query_at_sas`: {"ranges": {"dps": [0, 500], "payout_ratio": [0, 20], "total": [0, 2000000000000.0]}}
+- `bonus.query_last`: {"ranges": {"dps": [0, 500], "payout_ratio": [0, 20], "total": [0, 2000000000000.0]}}
 - `bonus.query_list`: {"ranges": {"dps": [0, 500], "net_profit": [0, 1000000000000.0], "payout_ratio": [0, 20], "total": [0, 2000000000000.0]}}
+- `bonus.query_valid`: {"ranges": {"dps": [0, 500], "payout_ratio": [0, 20], "total": [0, 2000000000000.0]}}
 - `bonus.snapshot`: {"ranges": {"bonus_npts_rate": [0, 1], "bonus_total": [0, 2000000000000.0], "bonus_ttm": [0, 1000000000000.0], "dps_ttm": [0, 200], "mv": [0, 5000000000000.0], "payout_ttm": [0, 5], "pct_yield_3y": [0, 1], "pe_ttm": [-500, 5000], "yield_3y_avg": [0, 0.5], "yield_3y_min": [0, 0.5], "yield_lyr": [0, 0.5], "yield_ttm": [0, 0.5]}}
 - `buyback.snapshot`: {"ranges": {"exec_1y": [0, 1000000000000.0], "exec_total": [0, 1000000000000.0], "plan_1y": [0, 1000000000000.0], "plan_1y_cancel": [0, 1000000000000.0], "plan_total": [0, 1000000000000.0], "plan_total_cancel": [0, 1000000000000.0]}}
 - `calendar.days`: {"checks": ["date_iso"]}
@@ -170,17 +173,22 @@
 - `kline.query_at_anchor_adj`: {"units": {"volume": "lot"}}
 - `kline.query_bars`: {"checks": ["volume_amount"], "ranges": {"percent": [-1, 30], "volume": [0, 1000000000000.0]}, "units": {"volume": "lot"}}
 - `kline.query_bars_adj`: {"units": {"volume": "lot"}}
+- `kline.query_bars_live`: {"ranges": {"close": [0, 10000.0]}}
 - `kline.query_bars_period`: {"ranges": {"percent": [-1, 30], "volume": [0, 1000000000000.0]}, "units": {"volume": "lot"}}
 - `kline.query_bars_period_adj`: {"units": {"volume": "lot"}}
 - `kline.query_last`: {"checks": ["volume_amount"], "ranges": {"percent": [-1, 30], "volume": [0, 1000000000000.0]}, "units": {"percent": "percent", "volume": "lot"}}
 - `kline.query_last_adj`: {"ranges": {"percent": [-1, 30], "volume": [0, 1000000000000.0]}, "units": {"percent": "percent", "volume": "lot"}}
-- `kline.query_last_live`: {"units": {"volume": "lot"}}
+- `kline.query_last_live`: {"ranges": {"amount": [0, 100000000000.0], "close": [0, 10000.0], "volume": [0, 10000000000.0]}, "units": {"volume": "lot"}}
 - `kline.query_last_live_many`: {"units": {"volume": "lot"}}
 - `kline.query_min1_live`: {"units": {"volume": "lot", "volume_delta": "lot"}}
 - `kline.query_min_bars`: {"checks": ["volume_amount"], "ranges": {"amount": [0, 100000000000.0], "close": [0, 10000.0], "volume": [0, 10000000000.0]}, "units": {"volume": "lot"}}
-- `kline.snapshot`: {"units": {"volume": "lot"}}
+- `kline.snapshot`: {"ranges": {"amount": [0, 100000000000.0], "close": [0, 10000.0], "volume": [0, 10000000000.0]}, "units": {"volume": "lot"}}
 - `margin.market_summary`: {"ranges": {"fin_balance": [0, 10000000000000.0], "fin_buy_amt": [0, 1000000000000.0], "loan_balance": [0, 100000000000.0], "loan_sell_vol": [0, 100000000000.0]}}
 - `moneyflow.board`: {"ranges": {"elg_net": [-100000000000.0, 100000000000.0], "lg_net": [-100000000000.0, 100000000000.0], "md_net": [-100000000000.0, 100000000000.0], "net_mf": [-100000000000.0, 100000000000.0], "net_mv_ratio": [-0.5, 0.5], "sm_net": [-100000000000.0, 100000000000.0]}}
+- `moneyflow.query_bars`: {"ranges": {"elg_net": [-100000000000.0, 100000000000.0], "lg_net": [-100000000000.0, 100000000000.0], "md_net": [-100000000000.0, 100000000000.0], "net_mf": [-100000000000.0, 100000000000.0], "sm_net": [-100000000000.0, 100000000000.0]}}
+- `moneyflow.query_bars_anchor`: {"ranges": {"elg_net": [-100000000000.0, 100000000000.0], "lg_net": [-100000000000.0, 100000000000.0], "md_net": [-100000000000.0, 100000000000.0], "net_mf": [-100000000000.0, 100000000000.0], "sm_net": [-100000000000.0, 100000000000.0]}}
+- `moneyflow.query_last_live`: {"ranges": {"elg_net": [-100000000000.0, 100000000000.0], "lg_net": [-100000000000.0, 100000000000.0], "md_net": [-100000000000.0, 100000000000.0], "net_mf": [-100000000000.0, 100000000000.0], "sm_net": [-100000000000.0, 100000000000.0]}}
+- `moneyflow.query_valid`: {"ranges": {"elg_net": [-100000000000.0, 100000000000.0], "lg_net": [-100000000000.0, 100000000000.0], "md_net": [-100000000000.0, 100000000000.0], "net_mf": [-100000000000.0, 100000000000.0], "sm_net": [-100000000000.0, 100000000000.0]}}
 - `moneyflow.snapshot`: {"ranges": {"elg_net": [-100000000000.0, 100000000000.0], "lg_net": [-100000000000.0, 100000000000.0], "md_net": [-100000000000.0, 100000000000.0], "net_10d": [-300000000000.0, 300000000000.0], "net_20d": [-500000000000.0, 500000000000.0], "net_5d": [-200000000000.0, 200000000000.0], "net_mf": [-100000000000.0, 100000000000.0], "net_mv_ratio": [-0.5, 0.5], "sm_net": [-100000000000.0, 100000000000.0]}}
 - `option.bars`: {"ranges": {"amount": [0, 1000000000000.0], "close": [0, 100000.0], "high": [0, 100000.0], "low": [0, 100000.0], "oi": [0, 1000000000.0], "open": [0, 100000.0], "pre_settle": [0, 100000.0], "settle": [0, 100000.0], "vol": [0, 1000000000.0]}}
 - `option.chain`: {"ranges": {"amount": [0, 1000000000000.0], "close": [0, 100000.0], "exercise_price": [0, 1000000.0], "oi": [0, 1000000000.0], "settle": [0, 100000.0], "vol": [0, 1000000000.0]}}
@@ -207,5 +215,5 @@
 
 - [openapi.json](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/openapi.json)：OpenAPI 3.1 机器可读合同
 - [llms-full.txt](https://raw.githubusercontent.com/open-winmale/wmshare/main/llms-full.txt)：本页所列文档拼接（接口章节全文；API 全量函数附录与指标库全文未内联，按需查原文）
-- 指标库全文约 205 KB **未内联**进 llms-full.txt：头部只给指标族摘要，全量指标码按 [INDICATORS](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/INDICATORS.md) 取原文
+- 指标库全文约 220 KiB **未内联**进 llms-full.txt：头部只给指标族摘要，全量指标码按 [INDICATORS](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/INDICATORS.md) 取原文
 - [CONTRIBUTING](https://raw.githubusercontent.com/open-winmale/wmshare/main/CONTRIBUTING.md)：贡献门禁与内容规范

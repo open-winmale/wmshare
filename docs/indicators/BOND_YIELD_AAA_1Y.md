@@ -1,7 +1,7 @@
 # `$BOND_YIELD_AAA_1Y` — AAA中短期票据1年期收益率
 
 **类型/市场**：可转债 · cn
-**单位/换算**：—（默认基础单位：率=小数 / 额=元 / 量=股）
+**单位/换算**：—（比率类（推断：值按小数，0.332=33.2%）；分类为推断，实测以 cat.metric(native=True) 为准）
 **族前缀**：`$BOND_*`（可转债工具属性（条款/发行/转股））
 
 取数：`cli.indicator.get("600519", "$BOND_YIELD_AAA_1Y")` · 多码 `cli.indicator.metrics("600519", ["$BOND_YIELD_AAA_1Y"])`

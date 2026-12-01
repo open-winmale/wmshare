@@ -1,7 +1,7 @@
 # `$x_dppr_roa` — 扣非ROA
 
 **类型/市场**：股票行情与筛选 · 未声明（以 `cat.search` 为准）
-**单位/换算**：—（默认基础单位：率=小数 / 额=元 / 量=股）
+**单位/换算**：—（布尔类（推断：0/1）；分类为推断，实测以 cat.metric(native=True) 为准）
 **族前缀**：`$x_*`（筛选器展示码）
 
 取数：`cli.indicator.get("600519", "$x_dppr_roa")` · 多码 `cli.indicator.metrics("600519", ["$x_dppr_roa"])`

@@ -1,7 +1,7 @@
 # `$CHG_YTD_LAST` — 年初至今涨跌幅-最新
 
 **类型/市场**：股票行情与筛选 · 未声明（以 `cat.search` 为准）
-**单位/换算**：—（默认基础单位：率=小数 / 额=元 / 量=股）
+**单位/换算**：—（比率类（推断：值按小数，0.332=33.2%）；分类为推断，实测以 cat.metric(native=True) 为准）
 **族前缀**：—
 
 取数：`cli.indicator.get("600519", "$CHG_YTD_LAST")` · 多码 `cli.indicator.metrics("600519", ["$CHG_YTD_LAST"])`

@@ -54,6 +54,8 @@
 | `cli.call`/目录门面的市场路由：body.market 恒为会话默认（缺省 cn），5 位港股码/字母码在 cn 客户端发出必报网关 `MARKET_MISMATCH`；notice 族显式 `market=` 只落 XS 脚本参数层 | 每次调用按「显式 kwargs `market=` > 代码形态推断（6 位=cn / 5 位=hk；字母码限 kline/notice 域=us）> 会话默认」解析，求值锚点随动；会话字段 `self.market` 不变。推断外情形仍会被网关拒，报错译为中文指引 | 4.9.0 | 生效（行为修正：此前必报 mismatch 的调用现按正确市场发出；显式参数与跨市场批量语义不变） |
 | `backtest.run` 不传 `begin`：自动回拉 1990 年起全历史（≈1 万根、40 万 EC） | `begin` 必传（`end` 缺省=今天）；缺省显式报 `UsageError(code="range")` 并给按需指引；原全历史口径可 `begin="1990-01-01"` 显式复现 | 4.9.6 | 生效（行为修正：防无界回拉，签名其余不变） |
 | `valuation.daily_basic_multi` 不传 `begin`：开区间回拉（每票 ≤1,500 日文档 ≈2~2.6 万 EC，大清单百万级） | `begin` 必传；缺省显式报 `UsageError(code="params")` 并给按需指引；长历史请分段 + `cost_estimate` | 4.9.6 | 生效（行为修正：防无界回拉，签名其余不变） |
+| MCP 信封 `meta.data_freshness` 实际只有 live/unknown 两态（永不变 stale，溯源承诺脱钩） | 三态 `live`/`stale`/`unknown`：从数据显式截止日（`as_of`/`data_as_of`/`updated_at`/`kline_date` 等键，递归有界下钻）判定；新增 `meta.data_as_of`/`data_age_days`/`freshness_window_days`（无截止日结果不新增，字节兼容），窗口默认 7 天可 `WMSHARE_MCP_STALE_DAYS` 覆盖 | 4.9.7 | 生效（纯增量：新取值 + 新键，既有键语义不变） |
+| MCP 信封顶层无 `as_of`、`meta` 无数据快照版本（SDK 门面有顶层 as_of，双信封不同形） | 信封顶层加 `as_of`（成功=数据截止日或空串，失败=空串；`meta` 内仍无 as_of，3.0.0 移除不变）；`meta.source_rev` = 随包目录 `upstream_rev`（目录异常降级空串） | 4.9.7 | 生效（纯增量：对齐 SDK 门面 `{ok, as_of, data, meta}` 同层同义） |
 
 > 2.0.0 与 3.0.0 是无兼容负担的一次性大版本：全部破坏性变更集中在该版本，未做
 > 渐进弃用（2.0.0 拆 `_df` 与单位口径，3.0.0 拆 demo 模式——免注册试用已覆盖其

@@ -729,7 +729,20 @@
           "layer": "L0",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "dps": [
+              0,
+              500
+            ],
+            "total": [
+              0,
+              2000000000000.0
+            ],
+            "payout_ratio": [
+              0,
+              20
+            ]
+          },
           "checks": [],
           "fields": [
             {
@@ -742,13 +755,21 @@
               "name": "dps",
               "type": "float64",
               "optional": true,
-              "desc": "每股股利"
+              "desc": "每股股利",
+              "range": [
+                0,
+                500
+              ]
             },
             {
               "name": "total",
               "type": "float64",
               "optional": true,
-              "desc": "总分红"
+              "desc": "总分红",
+              "range": [
+                0,
+                2000000000000.0
+              ]
             },
             {
               "name": "announce_date",
@@ -778,7 +799,11 @@
               "name": "payout_ratio",
               "type": "float64",
               "optional": true,
-              "desc": "派息率"
+              "desc": "派息率",
+              "range": [
+                0,
+                20
+              ]
             }
           ]
         },
@@ -788,7 +813,20 @@
           "layer": "L0",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "dps": [
+              0,
+              500
+            ],
+            "total": [
+              0,
+              2000000000000.0
+            ],
+            "payout_ratio": [
+              0,
+              20
+            ]
+          },
           "checks": [],
           "fields": [
             {
@@ -801,13 +839,21 @@
               "name": "dps",
               "type": "float64",
               "optional": true,
-              "desc": "每股股利"
+              "desc": "每股股利",
+              "range": [
+                0,
+                500
+              ]
             },
             {
               "name": "total",
               "type": "float64",
               "optional": true,
-              "desc": "总分红"
+              "desc": "总分红",
+              "range": [
+                0,
+                2000000000000.0
+              ]
             },
             {
               "name": "announce_date",
@@ -837,7 +883,11 @@
               "name": "payout_ratio",
               "type": "float64",
               "optional": true,
-              "desc": "派息率"
+              "desc": "派息率",
+              "range": [
+                0,
+                20
+              ]
             }
           ]
         },
@@ -897,7 +947,20 @@
           "layer": "L0",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "dps": [
+              0,
+              500
+            ],
+            "total": [
+              0,
+              2000000000000.0
+            ],
+            "payout_ratio": [
+              0,
+              20
+            ]
+          },
           "checks": [],
           "fields": [
             {
@@ -910,13 +973,21 @@
               "name": "dps",
               "type": "float64",
               "optional": true,
-              "desc": "每股股利"
+              "desc": "每股股利",
+              "range": [
+                0,
+                500
+              ]
             },
             {
               "name": "total",
               "type": "float64",
               "optional": true,
-              "desc": "总分红"
+              "desc": "总分红",
+              "range": [
+                0,
+                2000000000000.0
+              ]
             },
             {
               "name": "announce_date",
@@ -946,7 +1017,11 @@
               "name": "payout_ratio",
               "type": "float64",
               "optional": true,
-              "desc": "派息率"
+              "desc": "派息率",
+              "range": [
+                0,
+                20
+              ]
             }
           ]
         },
@@ -5892,7 +5967,20 @@
           "units": {
             "volume": "lot"
           },
-          "ranges": {},
+          "ranges": {
+            "close": [
+              0,
+              10000.0
+            ],
+            "volume": [
+              0,
+              10000000000.0
+            ],
+            "amount": [
+              0,
+              100000000000.0
+            ]
+          },
           "checks": [],
           "fields": [
             {
@@ -5923,20 +6011,32 @@
               "name": "close",
               "type": "float64",
               "optional": true,
-              "desc": "收/现价"
+              "desc": "收/现价",
+              "range": [
+                0,
+                10000.0
+              ]
             },
             {
               "name": "volume",
               "type": "float64",
               "optional": true,
               "desc": "量(股)",
-              "unit": "手→股"
+              "unit": "手→股",
+              "range": [
+                0,
+                10000000000.0
+              ]
             },
             {
               "name": "amount",
               "type": "float64",
               "optional": true,
-              "desc": "额(元)"
+              "desc": "额(元)",
+              "range": [
+                0,
+                100000000000.0
+              ]
             },
             {
               "name": "percent",
@@ -5976,7 +6076,12 @@
           "layer": "L0",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "close": [
+              0,
+              10000.0
+            ]
+          },
           "checks": [],
           "fields": [
             {
@@ -5989,7 +6094,11 @@
               "name": "close",
               "type": "float64",
               "optional": true,
-              "desc": "收"
+              "desc": "收",
+              "range": [
+                0,
+                10000.0
+              ]
             }
           ]
         },
@@ -6051,7 +6160,20 @@
           "units": {
             "volume": "lot"
           },
-          "ranges": {},
+          "ranges": {
+            "close": [
+              0,
+              10000.0
+            ],
+            "volume": [
+              0,
+              10000000000.0
+            ],
+            "amount": [
+              0,
+              100000000000.0
+            ]
+          },
           "checks": [],
           "fields": [
             {
@@ -6064,7 +6186,11 @@
               "name": "close",
               "type": "float64",
               "optional": true,
-              "desc": "最新价"
+              "desc": "最新价",
+              "range": [
+                0,
+                10000.0
+              ]
             },
             {
               "name": "percent",
@@ -7517,7 +7643,28 @@
           "layer": "L0",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "net_mf": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "elg_net": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "lg_net": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "md_net": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "sm_net": [
+              -100000000000.0,
+              100000000000.0
+            ]
+          },
           "checks": [],
           "fields": [
             {
@@ -7536,31 +7683,51 @@
               "name": "net_mf",
               "type": "float64",
               "optional": true,
-              "desc": "主力净流入"
+              "desc": "主力净流入",
+              "range": [
+                -100000000000.0,
+                100000000000.0
+              ]
             },
             {
               "name": "elg_net",
               "type": "float64",
               "optional": true,
-              "desc": "超大单净流入"
+              "desc": "超大单净流入",
+              "range": [
+                -100000000000.0,
+                100000000000.0
+              ]
             },
             {
               "name": "lg_net",
               "type": "float64",
               "optional": true,
-              "desc": "大单净流入"
+              "desc": "大单净流入",
+              "range": [
+                -100000000000.0,
+                100000000000.0
+              ]
             },
             {
               "name": "md_net",
               "type": "float64",
               "optional": true,
-              "desc": "中单净流入"
+              "desc": "中单净流入",
+              "range": [
+                -100000000000.0,
+                100000000000.0
+              ]
             },
             {
               "name": "sm_net",
               "type": "float64",
               "optional": true,
-              "desc": "小单净流入"
+              "desc": "小单净流入",
+              "range": [
+                -100000000000.0,
+                100000000000.0
+              ]
             }
           ]
         },
@@ -7570,7 +7737,28 @@
           "layer": "L1",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "net_mf": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "elg_net": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "lg_net": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "md_net": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "sm_net": [
+              -100000000000.0,
+              100000000000.0
+            ]
+          },
           "checks": [],
           "fields": [
             {
@@ -7589,31 +7777,51 @@
               "name": "net_mf",
               "type": "float64",
               "optional": true,
-              "desc": "主力净流入"
+              "desc": "主力净流入",
+              "range": [
+                -100000000000.0,
+                100000000000.0
+              ]
             },
             {
               "name": "elg_net",
               "type": "float64",
               "optional": true,
-              "desc": "超大单净流入"
+              "desc": "超大单净流入",
+              "range": [
+                -100000000000.0,
+                100000000000.0
+              ]
             },
             {
               "name": "lg_net",
               "type": "float64",
               "optional": true,
-              "desc": "大单净流入"
+              "desc": "大单净流入",
+              "range": [
+                -100000000000.0,
+                100000000000.0
+              ]
             },
             {
               "name": "md_net",
               "type": "float64",
               "optional": true,
-              "desc": "中单净流入"
+              "desc": "中单净流入",
+              "range": [
+                -100000000000.0,
+                100000000000.0
+              ]
             },
             {
               "name": "sm_net",
               "type": "float64",
               "optional": true,
-              "desc": "小单净流入"
+              "desc": "小单净流入",
+              "range": [
+                -100000000000.0,
+                100000000000.0
+              ]
             }
           ]
         },
@@ -7676,7 +7884,28 @@
           "layer": "L0",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "net_mf": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "elg_net": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "lg_net": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "md_net": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "sm_net": [
+              -100000000000.0,
+              100000000000.0
+            ]
+          },
           "checks": [],
           "fields": [
             {
@@ -7689,7 +7918,11 @@
               "name": "net_mf",
               "type": "float64",
               "optional": true,
-              "desc": "主力净流入"
+              "desc": "主力净流入",
+              "range": [
+                -100000000000.0,
+                100000000000.0
+              ]
             }
           ]
         },
@@ -7699,7 +7932,28 @@
           "layer": "L0",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "net_mf": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "elg_net": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "lg_net": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "md_net": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "sm_net": [
+              -100000000000.0,
+              100000000000.0
+            ]
+          },
           "checks": [],
           "fields": [
             {
@@ -7712,31 +7966,51 @@
               "name": "net_mf",
               "type": "float64",
               "optional": true,
-              "desc": "主力净流入"
+              "desc": "主力净流入",
+              "range": [
+                -100000000000.0,
+                100000000000.0
+              ]
             },
             {
               "name": "elg_net",
               "type": "float64",
               "optional": true,
-              "desc": "超大单"
+              "desc": "超大单",
+              "range": [
+                -100000000000.0,
+                100000000000.0
+              ]
             },
             {
               "name": "lg_net",
               "type": "float64",
               "optional": true,
-              "desc": "大单"
+              "desc": "大单",
+              "range": [
+                -100000000000.0,
+                100000000000.0
+              ]
             },
             {
               "name": "md_net",
               "type": "float64",
               "optional": true,
-              "desc": "中单"
+              "desc": "中单",
+              "range": [
+                -100000000000.0,
+                100000000000.0
+              ]
             },
             {
               "name": "sm_net",
               "type": "float64",
               "optional": true,
-              "desc": "小单"
+              "desc": "小单",
+              "range": [
+                -100000000000.0,
+                100000000000.0
+              ]
             },
             {
               "name": "source",

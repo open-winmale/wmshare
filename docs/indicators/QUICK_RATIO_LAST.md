@@ -1,8 +1,9 @@
 # `$QUICK_RATIO_LAST` — 最新速动比率(D)
 
 **类型/市场**：股票指标码 · 未声明（以 `cat.search` 为准）
-**单位/换算**：—（默认基础单位：率=小数 / 额=元 / 量=股）
+**单位/换算**：—（比率类（推断：值按小数，0.332=33.2%）；分类为推断，实测以 cat.metric(native=True) 为准）
 **族前缀**：—
+**量级守护**：`range = 0 ~ 200`（精选码实测声明，SDK 返回前校验，违例抛 `DataError`）
 
 取数：`cli.indicator.get("600519", "$QUICK_RATIO_LAST")` · 多码 `cli.indicator.metrics("600519", ["$QUICK_RATIO_LAST"])`
 
