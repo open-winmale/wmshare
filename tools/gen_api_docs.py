@@ -868,8 +868,17 @@ FIELDS_OUT = REPO / "docs" / "fields.json"
 
 
 def _shape_fields(name: str) -> list[dict]:
-    """inventory returns_shape → 字段字典行（无 shape 返回空表）。"""
-    sh = (INV.get(name) or {}).get("returns_shape") or {}
+    """合并目录 returns_shape → 字段字典行（无 shape 返回空表）。
+
+    与 API.md 字段表 / api_pack 同源（`_introspect.return_shape_for` 同口径）：
+    域 yaml L0 显式 shape 优先，normalize_with 继承与 inventory 回退由合并层
+    处理——此前只读 INV，yaml 侧已审计 shape（如 corp.equity 经 fmt 继承的
+    10 字段、kline.snapshot 23 字段）对 fields.json 不可见，与 API.md 自相矛盾。
+    """
+    try:
+        sh = (CAT.function(name) or {}).get("returns_shape") or {}
+    except Exception:
+        return {}
     items = sh.get("items") if isinstance(sh.get("items"), dict) else sh
     out: list[dict] = []
     for f in (items or {}).get("fields") or []:

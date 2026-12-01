@@ -35,12 +35,11 @@ KNOWN_MISMATCH = frozenset({
     "intl.query_profit_forecast", "intl.query_sellshort", "intl.query_shareholders",
     "margin.market_summary", "margin.query", "margin.universe", "moneyflow.bars",
 })
-# 守护声明里有 range 的字段按「必填」审计；两处 couponIr 实拍 5/6 非空，
-# 显式登记为可选，不把 50% 阈值的旧口径悄悄带回。
-REQUIRED_FIELD_WHITELIST = {
-    "cbond.board": {"couponIr"},
-    "cbond.latest_quotes": {"couponIr"},
-}
+# 守护声明里有 range 且 shape 未声明 optional 的字段按「必填」审计（阈值 0%）。
+# optional: true 的字段契约允许 None、运行时 units.walk() 对缺失值也不校验——
+# 「有 range=必填」的旧启发式比契约更严，曾误伤 15 个 optional 字段（含 couponIr
+# 5/6 非空两处），现已按 shape 声明豁免；REQUIRED_FIELD_WHITELIST 随之清空销账。
+REQUIRED_FIELD_WHITELIST = {}
 
 
 def _entries():
@@ -69,8 +68,12 @@ def _range_contract():
     out = {}
     for domain in FIELDS.get("domains", []):
         for fn in domain.get("functions", []):
+            # 只审计未声明 optional 的 range 字段：optional: true 是 shape 契约
+            # 里的显式可空声明，运行时 units.walk() 对缺失值不校验，「有 range
+            # =必填」的旧启发式比契约更严（曾误伤 15 个 optional 字段）。
             ranges = {f["name"]: f["range"] for f in fn.get("fields", [])
-                      if isinstance(f.get("range"), list) and len(f["range"]) == 2}
+                      if isinstance(f.get("range"), list) and len(f["range"]) == 2
+                      and not f.get("optional")}
             if ranges:
                 out[fn["name"]] = ranges
     return out
