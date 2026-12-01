@@ -1,5 +1,5 @@
 id: market.intl
-version: 1.2.1
+version: 1.3.0
 cn: 港美股披露
 kind: raw
 category: reference
@@ -26,7 +26,27 @@ functions:
   - {name: intl.query_org_rating, cn: 港股机构评级, layer: L0, normalize_with: intl.fmt_maps}
   - {name: intl.query_profit_forecast, cn: 港股盈利预测, layer: L0, normalize_with: intl.fmt_maps}
   - {name: intl.query_sellshort, cn: 港美沽空, layer: L0, normalize_with: intl.fmt_maps}
-  - {name: intl.issue_info, cn: 美股发行信息, layer: L0, normalize_with: intl.fmt_issue}
+  - name: intl.issue_info
+    cn: 美股发行信息
+    layer: L0
+    normalize_with: intl.fmt_issue
+    returns:
+      desc: MAP · 发行信息（上游 UPPER 键原样透传；2026-11-30 实拍键位）
+      shape:
+        kind: object
+        cn: 发行信息
+        fields:
+          - {name: SECUCODE, type: string, cn: 证券代码（带市场后缀）}
+          - {name: SECURITY_CODE, type: string, cn: 证券代码}
+          - {name: SECURITY_NAME_ABBR, type: string, cn: 证券简称}
+          - {name: ISIN_CODE, type: string, cn: ISIN 代码}
+          - {name: BOARD, type: string, cn: 上市板块}
+          - {name: TRADE_MARKET, type: string, cn: 交易市场}
+          - {name: TRADE_UNIT, type: int, cn: 交易单位（股）}
+          - {name: LISTING_DATE, type: string, cn: 上市日期}
+          - {name: SECURITY_TYPE, type: string, cn: 证券类型}
+          - {name: GANGGUTONGBIAODISHEN, type: string, cn: 港股通标的申（标识）, optional: true}
+          - {name: GANGGUTONGBIAODIHU, type: string, cn: 港股通标的沪（标识）, optional: true}
   - name: intl.fmt_maps
     internal: true
     cn: 港美股行规范化

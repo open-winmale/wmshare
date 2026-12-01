@@ -2787,7 +2787,17 @@ cli.stocks.industries()
 | `industry` | string | 是 | — | 行业键 "industry.S48"、行业代码 "S48"、或中文名（如 "银行"； |
 | `top_n` | integer | 否 | `None` | 只取前 N 条（客户端截断；None=全量，单行业最大几百行） |
 
-**输出**：ARR · 证券行(同 query_list)
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `symbol` | string | 证券代码 |
+| `name` | string | 证券简称 |
+| `exchange` | string | 交易所（小写 sz/sh/bj…） |
+| `industry` | string | 行业码（industry.S…） |
+| `industry_name` | string | 行业名 |
+| `listed` | string | 上市日期（YYYY-MM-DD） |
+| `is_st` | bool | 是否 ST |
 
 **示例**
 
@@ -4075,7 +4085,17 @@ cli.option.chain(underlying="510050.SH", date="2026-06-30", limit=20)
 | `code` | string | 是 | — | 指标码或名称（``$CPI`` / ``cpi`` 均可，服务端归一） |
 | `n` | integer | 否 | `6` | 期数（1–48） |
 
-**输出**：MAP · ok/metric/store/frequency/periods/latest/series（series 每点含 sas/annual/sampling/value）
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `ok` | bool | 是否成功 |
+| `metric` | string | 归一后指标码（$CPI 形态） |
+| `store` | string? | 数据 store 标识 |
+| `frequency` | string? | 采样频率 |
+| `periods` | array? | 期次列表 |
+| `latest` | object? | 最新一期点 |
+| `series` | array | 序列（每点 sas/annual/sampling/value） |
 
 **示例**
 
@@ -5812,7 +5832,27 @@ cli.filings.latest("600519", kind="annual")
 | `limit` | integer | 否 | `20` | 返回条数上限 |
 | `skip` | integer | 否 | `0` | 翻页跳过条数 |
 
-**输出**：ARR · 命中文档元数据行（file_key/status/text_chars/source_url/oss_url/stock_code/announce_date/title/kind/has_markdown，不含正文）
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `file_key` | string | — | — | 文档键 |
+| `status` | string | — | — | 文档状态（ready/pending/fetched/failed/converting） |
+| `kind` | string | — | — | 文档类型 |
+| `stock_code` | string | — | — | 证券代码 |
+| `announcement_id` | string? | — | — | 公告 ID |
+| `title` | string | — | — | 标题 |
+| `announce_date` | string | — | — | 披露日 |
+| `text_chars` | int | — | [0, 5e+07] | 正文字符数 |
+| `text` | string | — | — | 正文（预览） |
+| `has_markdown` | bool | — | — | 是否已有 markdown 产物 |
+| `convert_policy` | string | — | — | 转换策略 |
+| `source_url` | string | — | — | 原文链接 |
+| `oss_url` | string? | — | — | 对象存储链接 |
+| `updated_at` | int | — | — | 更新时间戳 |
+| `task` | object? | — | — | 抓取任务信息 |
+| `artifacts` | object? | — | — | 产物清单 |
+| `error` | string? | — | — | 错误码（无错为空） |
 
 **示例**
 
@@ -5940,7 +5980,29 @@ cli.pdf_doc.find_by_url(url="<公告行 url 字段>")
 |---|---|---|---|---|
 | `file_key` | string | 是 | — | 文档键（``search`` 返回行的 file_key 字段） |
 
-**输出**：MAP · 原始文档行或 nil
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `_id` | string | 文档主键 |
+| `file_key` | string | 文档键 |
+| `status` | string | 文档状态 |
+| `kind` | string | 文档类型 |
+| `stock_code` | string | 证券代码 |
+| `announcement_id` | string? | 公告 ID |
+| `title` | string | 标题 |
+| `announce_date` | string | 披露日 |
+| `text_chars` | int | 正文字符数 |
+| `text` | string | 正文 |
+| `convert_policy` | string | 转换策略 |
+| `source_url` | string | 原文链接 |
+| `oss_url` | string? | 对象存储链接 |
+| `size` | int? | 文档字节数 |
+| `created_at` | int? | 创建时间戳 |
+| `updated_at` | int | 更新时间戳 |
+| `task` | object? | 抓取任务信息 |
+| `artifacts` | object? | 产物清单 |
+| `error` | string? | 错误码（无错为空） |
 
 **示例**
 
@@ -6000,7 +6062,28 @@ cli.forecast.yjyg("600519", limit=10)
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位 A 股裸码（自动归一前缀/后缀） |
 
-**输出**：预告行 MAP 或 nil
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `report_date` | string | — | — | 报告期 |
+| `ann_date` | string | — | — | 公告日 |
+| `predict_type` | string | — | — | 预告类型 |
+| `np_lower` | float | — | — | 净利下限（元） |
+| `np_upper` | float | — | — | 净利上限（元） |
+| `np_amp_lower` | float | 百分数→小数 | [-100, 1000] | 净利增幅下限（小数） |
+| `np_amp_upper` | float | 百分数→小数 | [-100, 1000] | 净利增幅上限（小数） |
+| `rev_amp_lower` | float | 百分数→小数 | [-100, 1000] | 营收增幅下限（小数） |
+| `rev_amp_upper` | float | 百分数→小数 | [-100, 1000] | 营收增幅上限（小数） |
+| `rev_lower` | float? | — | — | 营收下限（元） |
+| `rev_upper` | float? | — | — | 营收上限（元） |
+| `deduct_lower` | float? | — | — | 扣非净利下限（元） |
+| `deduct_upper` | float? | — | — | 扣非净利上限（元） |
+| `np_preyear` | float? | — | — | 上年同期净利（元） |
+| `revised_count` | float? | — | — | 修正次数 |
+| `first_ann_date` | string? | — | — | 首次公告日 |
+| `content` | string? | — | — | 预告内容 |
+| `source` | string? | — | — | 数据来源标识 |
 
 **示例**
 
@@ -6052,7 +6135,22 @@ cli.forecast.yjkb("600519", limit=10)
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位 A 股裸码（自动归一前缀/后缀） |
 
-**输出**：快报行 MAP 或 nil
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `report_date` | string | — | — | 报告期 |
+| `ann_date` | string | — | — | 公告日 |
+| `revenue` | float | — | — | 营业收入（元） |
+| `netprofit` | float | — | — | 净利润（元） |
+| `np_yoy` | float | 百分数→小数 | [-100, 1000] | 净利同比（小数） |
+| `rev_yoy` | float | 百分数→小数 | [-100, 1000] | 营收同比（小数） |
+| `roe` | float | 百分数→小数 | [-2, 5] | ROE（小数） |
+| `basic_eps` | float | — | — | 基本每股收益（元） |
+| `bvps` | float | — | — | 每股净资产（元） |
+| `netprofit_ly` | float? | — | — | 上年同期净利（元） |
+| `revenue_ly` | float? | — | — | 上年同期营收（元） |
+| `source` | string? | — | — | 数据来源标识 |
 
 **示例**
 
@@ -7138,7 +7236,13 @@ cli.equity.query_capital_change_at("600519", annual=2024, sampling="Q4")
 
 **输入参数**：无。
 
-**输出**：MAP · as_of/deals/quotes
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `as_of` | string | 快照日（YYYY-MM-DD） |
+| `deals` | array | 进行中条款行数组 |
+| `quotes` | array | 现价行数组 |
 
 **示例**
 
@@ -7440,7 +7544,21 @@ cli.intl.query_sellshort("00700", limit=10)
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位裸码（自动归一前缀/后缀；港股 5 位、美股字母码） |
 
-**输出**：MAP · 发行行
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `SECUCODE` | string | 证券代码（带市场后缀） |
+| `SECURITY_CODE` | string | 证券代码 |
+| `SECURITY_NAME_ABBR` | string | 证券简称 |
+| `ISIN_CODE` | string | ISIN 代码 |
+| `BOARD` | string | 上市板块 |
+| `TRADE_MARKET` | string | 交易市场 |
+| `TRADE_UNIT` | int | 交易单位（股） |
+| `LISTING_DATE` | string | 上市日期 |
+| `SECURITY_TYPE` | string | 证券类型 |
+| `GANGGUTONGBIAODISHEN` | string? | 港股通标的申（标识） |
+| `GANGGUTONGBIAODIHU` | string? | 港股通标的沪（标识） |
 
 **示例**
 

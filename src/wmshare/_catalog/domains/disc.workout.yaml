@@ -1,5 +1,5 @@
 id: disc.workout
-version: 1.0.0
+version: 1.1.0
 cn: 契约套利
 kind: raw
 category: disclosure
@@ -15,5 +15,16 @@ notes:
   - 'board() 返回 {as_of, deals, quotes} 进行中看板；query(sym) 返回单票规范化条款行'
   - '现价 < 公告对价 的折价窗口由调用方自行判定，SDK 不内置收益测算（算法放工具仓）'
 functions:
-  - {name: workout.board, cn: 进行中契约套利看板, layer: L0}
+  - name: workout.board
+    cn: 进行中契约套利看板
+    layer: L0
+    returns:
+      desc: MAP · 进行中看板（as_of 快照日；deals 进行中条款行；quotes 现价行）
+      shape:
+        kind: object
+        cn: 契约套利看板
+        fields:
+          - {name: as_of, type: string, cn: 快照日（YYYY-MM-DD）}
+          - {name: deals, type: array, cn: 进行中条款行数组}
+          - {name: quotes, type: array, cn: 现价行数组}
   - {name: workout.query, cn: 单票契约套利条款, layer: L0}

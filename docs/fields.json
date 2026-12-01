@@ -3186,7 +3186,136 @@
             ]
           },
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "report_date",
+              "type": "string",
+              "optional": false,
+              "desc": "报告期"
+            },
+            {
+              "name": "ann_date",
+              "type": "string",
+              "optional": false,
+              "desc": "公告日"
+            },
+            {
+              "name": "predict_type",
+              "type": "string",
+              "optional": false,
+              "desc": "预告类型"
+            },
+            {
+              "name": "np_lower",
+              "type": "float64",
+              "optional": false,
+              "desc": "净利下限（元）"
+            },
+            {
+              "name": "np_upper",
+              "type": "float64",
+              "optional": false,
+              "desc": "净利上限（元）"
+            },
+            {
+              "name": "np_amp_lower",
+              "type": "float64",
+              "optional": false,
+              "desc": "净利增幅下限（小数）",
+              "unit": "百分数→小数",
+              "range": [
+                -100,
+                1000
+              ]
+            },
+            {
+              "name": "np_amp_upper",
+              "type": "float64",
+              "optional": false,
+              "desc": "净利增幅上限（小数）",
+              "unit": "百分数→小数",
+              "range": [
+                -100,
+                1000
+              ]
+            },
+            {
+              "name": "rev_amp_lower",
+              "type": "float64",
+              "optional": false,
+              "desc": "营收增幅下限（小数）",
+              "unit": "百分数→小数",
+              "range": [
+                -100,
+                1000
+              ]
+            },
+            {
+              "name": "rev_amp_upper",
+              "type": "float64",
+              "optional": false,
+              "desc": "营收增幅上限（小数）",
+              "unit": "百分数→小数",
+              "range": [
+                -100,
+                1000
+              ]
+            },
+            {
+              "name": "rev_lower",
+              "type": "float64",
+              "optional": true,
+              "desc": "营收下限（元）"
+            },
+            {
+              "name": "rev_upper",
+              "type": "float64",
+              "optional": true,
+              "desc": "营收上限（元）"
+            },
+            {
+              "name": "deduct_lower",
+              "type": "float64",
+              "optional": true,
+              "desc": "扣非净利下限（元）"
+            },
+            {
+              "name": "deduct_upper",
+              "type": "float64",
+              "optional": true,
+              "desc": "扣非净利上限（元）"
+            },
+            {
+              "name": "np_preyear",
+              "type": "float64",
+              "optional": true,
+              "desc": "上年同期净利（元）"
+            },
+            {
+              "name": "revised_count",
+              "type": "float64",
+              "optional": true,
+              "desc": "修正次数"
+            },
+            {
+              "name": "first_ann_date",
+              "type": "string",
+              "optional": true,
+              "desc": "首次公告日"
+            },
+            {
+              "name": "content",
+              "type": "string",
+              "optional": true,
+              "desc": "预告内容"
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "optional": true,
+              "desc": "数据来源标识"
+            }
+          ]
         },
         {
           "name": "forecast.yjkb_rows",
@@ -3328,7 +3457,95 @@
             ]
           },
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "report_date",
+              "type": "string",
+              "optional": false,
+              "desc": "报告期"
+            },
+            {
+              "name": "ann_date",
+              "type": "string",
+              "optional": false,
+              "desc": "公告日"
+            },
+            {
+              "name": "revenue",
+              "type": "float64",
+              "optional": false,
+              "desc": "营业收入（元）"
+            },
+            {
+              "name": "netprofit",
+              "type": "float64",
+              "optional": false,
+              "desc": "净利润（元）"
+            },
+            {
+              "name": "np_yoy",
+              "type": "float64",
+              "optional": false,
+              "desc": "净利同比（小数）",
+              "unit": "百分数→小数",
+              "range": [
+                -100,
+                1000
+              ]
+            },
+            {
+              "name": "rev_yoy",
+              "type": "float64",
+              "optional": false,
+              "desc": "营收同比（小数）",
+              "unit": "百分数→小数",
+              "range": [
+                -100,
+                1000
+              ]
+            },
+            {
+              "name": "roe",
+              "type": "float64",
+              "optional": false,
+              "desc": "ROE（小数）",
+              "unit": "百分数→小数",
+              "range": [
+                -2,
+                5
+              ]
+            },
+            {
+              "name": "basic_eps",
+              "type": "float64",
+              "optional": false,
+              "desc": "基本每股收益（元）"
+            },
+            {
+              "name": "bvps",
+              "type": "float64",
+              "optional": false,
+              "desc": "每股净资产（元）"
+            },
+            {
+              "name": "netprofit_ly",
+              "type": "float64",
+              "optional": true,
+              "desc": "上年同期净利（元）"
+            },
+            {
+              "name": "revenue_ly",
+              "type": "float64",
+              "optional": true,
+              "desc": "上年同期营收（元）"
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "optional": true,
+              "desc": "数据来源标识"
+            }
+          ]
         },
         {
           "name": "forecast.disclosure_rows",
@@ -4612,7 +4829,114 @@
             ]
           },
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "file_key",
+              "type": "string",
+              "optional": false,
+              "desc": "文档键"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "optional": false,
+              "desc": "文档状态（ready/pending/fetched/failed/converting）"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "optional": false,
+              "desc": "文档类型"
+            },
+            {
+              "name": "stock_code",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码"
+            },
+            {
+              "name": "announcement_id",
+              "type": "string",
+              "optional": true,
+              "desc": "公告 ID"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false,
+              "desc": "标题"
+            },
+            {
+              "name": "announce_date",
+              "type": "string",
+              "optional": false,
+              "desc": "披露日"
+            },
+            {
+              "name": "text_chars",
+              "type": "int",
+              "optional": false,
+              "desc": "正文字符数",
+              "range": [
+                0,
+                50000000.0
+              ]
+            },
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false,
+              "desc": "正文（预览）"
+            },
+            {
+              "name": "has_markdown",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否已有 markdown 产物"
+            },
+            {
+              "name": "convert_policy",
+              "type": "string",
+              "optional": false,
+              "desc": "转换策略"
+            },
+            {
+              "name": "source_url",
+              "type": "string",
+              "optional": false,
+              "desc": "原文链接"
+            },
+            {
+              "name": "oss_url",
+              "type": "string",
+              "optional": true,
+              "desc": "对象存储链接"
+            },
+            {
+              "name": "updated_at",
+              "type": "int",
+              "optional": false,
+              "desc": "更新时间戳"
+            },
+            {
+              "name": "task",
+              "type": "object",
+              "optional": true,
+              "desc": "抓取任务信息"
+            },
+            {
+              "name": "artifacts",
+              "type": "object",
+              "optional": true,
+              "desc": "产物清单"
+            },
+            {
+              "name": "error",
+              "type": "string",
+              "optional": true,
+              "desc": "错误码（无错为空）"
+            }
+          ]
         },
         {
           "name": "pdf_doc.read_text",
@@ -4809,7 +5133,122 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "_id",
+              "type": "string",
+              "optional": false,
+              "desc": "文档主键"
+            },
+            {
+              "name": "file_key",
+              "type": "string",
+              "optional": false,
+              "desc": "文档键"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "optional": false,
+              "desc": "文档状态"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "optional": false,
+              "desc": "文档类型"
+            },
+            {
+              "name": "stock_code",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码"
+            },
+            {
+              "name": "announcement_id",
+              "type": "string",
+              "optional": true,
+              "desc": "公告 ID"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false,
+              "desc": "标题"
+            },
+            {
+              "name": "announce_date",
+              "type": "string",
+              "optional": false,
+              "desc": "披露日"
+            },
+            {
+              "name": "text_chars",
+              "type": "int",
+              "optional": false,
+              "desc": "正文字符数"
+            },
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false,
+              "desc": "正文"
+            },
+            {
+              "name": "convert_policy",
+              "type": "string",
+              "optional": false,
+              "desc": "转换策略"
+            },
+            {
+              "name": "source_url",
+              "type": "string",
+              "optional": false,
+              "desc": "原文链接"
+            },
+            {
+              "name": "oss_url",
+              "type": "string",
+              "optional": true,
+              "desc": "对象存储链接"
+            },
+            {
+              "name": "size",
+              "type": "int",
+              "optional": true,
+              "desc": "文档字节数"
+            },
+            {
+              "name": "created_at",
+              "type": "int",
+              "optional": true,
+              "desc": "创建时间戳"
+            },
+            {
+              "name": "updated_at",
+              "type": "int",
+              "optional": false,
+              "desc": "更新时间戳"
+            },
+            {
+              "name": "task",
+              "type": "object",
+              "optional": true,
+              "desc": "抓取任务信息"
+            },
+            {
+              "name": "artifacts",
+              "type": "object",
+              "optional": true,
+              "desc": "产物清单"
+            },
+            {
+              "name": "error",
+              "type": "string",
+              "optional": true,
+              "desc": "错误码（无错为空）"
+            }
+          ]
         }
       ]
     },
@@ -4829,7 +5268,26 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "as_of",
+              "type": "string",
+              "optional": false,
+              "desc": "快照日（YYYY-MM-DD）"
+            },
+            {
+              "name": "deals",
+              "type": "array",
+              "optional": false,
+              "desc": "进行中条款行数组"
+            },
+            {
+              "name": "quotes",
+              "type": "array",
+              "optional": false,
+              "desc": "现价行数组"
+            }
+          ]
         },
         {
           "name": "workout.query",
@@ -6564,7 +7022,32 @@
             ]
           },
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "ok",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否成功"
+            },
+            {
+              "name": "as_of",
+              "type": "string",
+              "optional": false,
+              "desc": "表内最新行日期（供新鲜度判断）"
+            },
+            {
+              "name": "data",
+              "type": "object",
+              "optional": false,
+              "desc": "长表行数组（date/symbol/field/value，升序）"
+            },
+            {
+              "name": "meta",
+              "type": "object",
+              "optional": false,
+              "desc": "请求元数据（window/requested_unknown 等）"
+            }
+          ]
         },
         {
           "name": "valuation.daily_basic_multi",
@@ -6615,7 +7098,32 @@
             ]
           },
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "ok",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否成功"
+            },
+            {
+              "name": "as_of",
+              "type": "string",
+              "optional": false,
+              "desc": "表内最新行日期（供新鲜度判断）"
+            },
+            {
+              "name": "data",
+              "type": "object",
+              "optional": false,
+              "desc": "长表行数组（date/symbol/field/value，升序）"
+            },
+            {
+              "name": "meta",
+              "type": "object",
+              "optional": false,
+              "desc": "请求元数据（含 per_symbol 每票 count/oldest_scanned/truncated）"
+            }
+          ]
         }
       ]
     },
@@ -10811,7 +11319,74 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "SECUCODE",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码（带市场后缀）"
+            },
+            {
+              "name": "SECURITY_CODE",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码"
+            },
+            {
+              "name": "SECURITY_NAME_ABBR",
+              "type": "string",
+              "optional": false,
+              "desc": "证券简称"
+            },
+            {
+              "name": "ISIN_CODE",
+              "type": "string",
+              "optional": false,
+              "desc": "ISIN 代码"
+            },
+            {
+              "name": "BOARD",
+              "type": "string",
+              "optional": false,
+              "desc": "上市板块"
+            },
+            {
+              "name": "TRADE_MARKET",
+              "type": "string",
+              "optional": false,
+              "desc": "交易市场"
+            },
+            {
+              "name": "TRADE_UNIT",
+              "type": "int",
+              "optional": false,
+              "desc": "交易单位（股）"
+            },
+            {
+              "name": "LISTING_DATE",
+              "type": "string",
+              "optional": false,
+              "desc": "上市日期"
+            },
+            {
+              "name": "SECURITY_TYPE",
+              "type": "string",
+              "optional": false,
+              "desc": "证券类型"
+            },
+            {
+              "name": "GANGGUTONGBIAODISHEN",
+              "type": "string",
+              "optional": true,
+              "desc": "港股通标的申（标识）"
+            },
+            {
+              "name": "GANGGUTONGBIAODIHU",
+              "type": "string",
+              "optional": true,
+              "desc": "港股通标的沪（标识）"
+            }
+          ]
         }
       ]
     },
@@ -12533,7 +13108,50 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "ok",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否成功"
+            },
+            {
+              "name": "metric",
+              "type": "string",
+              "optional": false,
+              "desc": "归一后指标码（$CPI 形态）"
+            },
+            {
+              "name": "store",
+              "type": "string",
+              "optional": true,
+              "desc": "数据 store 标识"
+            },
+            {
+              "name": "frequency",
+              "type": "string",
+              "optional": true,
+              "desc": "采样频率"
+            },
+            {
+              "name": "periods",
+              "type": "array",
+              "optional": true,
+              "desc": "期次列表"
+            },
+            {
+              "name": "latest",
+              "type": "object",
+              "optional": true,
+              "desc": "最新一期点"
+            },
+            {
+              "name": "series",
+              "type": "array",
+              "optional": false,
+              "desc": "序列（每点 sas/annual/sampling/value）"
+            }
+          ]
         },
         {
           "name": "macro.asof",
@@ -13801,7 +14419,50 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "证券简称"
+            },
+            {
+              "name": "exchange",
+              "type": "string",
+              "optional": false,
+              "desc": "交易所（小写 sz/sh/bj…）"
+            },
+            {
+              "name": "industry",
+              "type": "string",
+              "optional": false,
+              "desc": "行业码（industry.S…）"
+            },
+            {
+              "name": "industry_name",
+              "type": "string",
+              "optional": false,
+              "desc": "行业名"
+            },
+            {
+              "name": "listed",
+              "type": "string",
+              "optional": false,
+              "desc": "上市日期（YYYY-MM-DD）"
+            },
+            {
+              "name": "is_st",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否 ST"
+            }
+          ]
         },
         {
           "name": "stocks.limit_prices",

@@ -165,7 +165,9 @@ def test_object_kind_methods_carry_typeddict_return():
     # array/无 shape 方法保持 Any（Kline.query_bars 默认 DataFrame）
     assert typing.get_type_hints(gen.KlineNS.query_bars)["return"] is typing.Any
 
-    # 覆盖率：42 个 object 方法强类型，其余 259 保持 Any
+    # 覆盖率：object 方法强类型，其余保持 Any（G5-A-1 起 valuations 信封/
+    # macro.query/workout.board/pdf_doc.find_by_key/intl.issue_info/forecast
+    # _latest 共 +8，42→50；新增面随目录 fields 落地逐批增）
     typed = 0
     for cls in gen.NAMESPACES.values():
         for nm, fn in vars(cls).items():
@@ -174,7 +176,7 @@ def test_object_kind_methods_carry_typeddict_return():
             rt = typing.get_type_hints(fn).get("return")
             if rt is not typing.Any:
                 typed += 1
-    assert typed == 42, f"强类型方法应 42 个，实测 {typed}"
+    assert typed == 50, f"强类型方法应 50 个，实测 {typed}"
 
 
 def test_typed_ns_docstring_carries_domain_notes():

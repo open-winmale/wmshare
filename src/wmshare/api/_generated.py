@@ -46,12 +46,15 @@ EquityQuery_exec_change_atRow = TypedDict("EquityQuery_exec_change_atRow", {"end
 EquityQuery_capital_changeRow = TypedDict("EquityQuery_capital_changeRow", {"total_shares": NotRequired[float], "free_shares": NotRequired[float]})
 EquityQuery_capital_change_atRow = TypedDict("EquityQuery_capital_change_atRow", {"total_shares": NotRequired[float], "free_shares": NotRequired[float]})
 FilingsLatestRow = TypedDict("FilingsLatestRow", {"title": NotRequired[str], "type": NotRequired[str], "notice_date": str, "report_date": str, "url": NotRequired[str]})
+ForecastYjyg_latestRow = TypedDict("ForecastYjyg_latestRow", {"report_date": str, "ann_date": str, "predict_type": str, "np_lower": float, "np_upper": float, "np_amp_lower": float, "np_amp_upper": float, "rev_amp_lower": float, "rev_amp_upper": float, "rev_lower": NotRequired[float], "rev_upper": NotRequired[float], "deduct_lower": NotRequired[float], "deduct_upper": NotRequired[float], "np_preyear": NotRequired[float], "revised_count": NotRequired[float], "first_ann_date": NotRequired[str], "content": NotRequired[str], "source": NotRequired[str]})
+ForecastYjkb_latestRow = TypedDict("ForecastYjkb_latestRow", {"report_date": str, "ann_date": str, "revenue": float, "netprofit": float, "np_yoy": float, "rev_yoy": float, "roe": float, "basic_eps": float, "bvps": float, "netprofit_ly": NotRequired[float], "revenue_ly": NotRequired[float], "source": NotRequired[str]})
 ForecastSnapshotRow = TypedDict("ForecastSnapshotRow", {"symbol": str, "yjyg": NotRequired[Any], "yjkb": NotRequired[Any], "next_disclosure": NotRequired[Any]})
 FredSeries_metaRow = TypedDict("FredSeries_metaRow", {"id": str, "title": str, "title_zh": str, "blurb_zh": str, "units": str, "frequency_short": str, "release_name": str, "status": str, "has_data": bool, "series_url": str, "citation": str, "hint": str})
 FxRateRow = TypedDict("FxRateRow", {"ccy": str, "date": str, "middle": float, "buy": float, "cash_buy": float, "currency": str})
 IncomeGateRow = TypedDict("IncomeGateRow", {"pass": bool})
 IncomeScoreRow = TypedDict("IncomeScoreRow", {"tot": float, "gr": str, "dims": Any, "fl": Any})
 IndicesValuationRow = TypedDict("IndicesValuationRow", {"current": Any, "series": Any})
+IntlIssue_infoRow = TypedDict("IntlIssue_infoRow", {"SECUCODE": str, "SECURITY_CODE": str, "SECURITY_NAME_ABBR": str, "ISIN_CODE": str, "BOARD": str, "TRADE_MARKET": str, "TRADE_UNIT": int, "LISTING_DATE": str, "SECURITY_TYPE": str, "GANGGUTONGBIAODISHEN": NotRequired[str], "GANGGUTONGBIAODIHU": NotRequired[str]})
 KlineQuery_lastRow = TypedDict("KlineQuery_lastRow", {"sas": NotRequired[str], "date": NotRequired[str], "open": NotRequired[float], "high": NotRequired[float], "low": NotRequired[float], "close": NotRequired[float], "volume": NotRequired[float], "amount": NotRequired[float], "percent": NotRequired[float]})
 KlineQuery_last_liveRow = TypedDict("KlineQuery_last_liveRow", {"date": NotRequired[str], "open": NotRequired[float], "high": NotRequired[float], "low": NotRequired[float], "close": NotRequired[float], "volume": NotRequired[float], "amount": NotRequired[float], "percent": NotRequired[float], "mv": NotRequired[float], "source": NotRequired[str]})
 KlineSnapshotRow = TypedDict("KlineSnapshotRow", {"symbol": str, "name": str, "industry": str, "kline_date": str, "kline_sas": str, "close": float, "percent": float, "volume": float, "amount": float, "chg_5d": float, "chg_10d": float, "chg_20d": float, "chg_90d": float, "roi_1y": float, "ma20": float, "ma60": float, "ma120": float, "vol_ratio_5": float, "mv": float, "mv_free": float, "ma60_up": bool, "is_st": bool, "is_suspend": bool})
@@ -60,6 +63,7 @@ KlineQuery_last_adjRow = TypedDict("KlineQuery_last_adjRow", {"sas": NotRequired
 KlineIndex_field_loadRow = TypedDict("KlineIndex_field_loadRow", {"idx": NotRequired[Any]})
 KlineIndex_field_load_analysisRow = TypedDict("KlineIndex_field_load_analysisRow", {"idx": NotRequired[Any]})
 KlineIndex_field_load_breadthRow = TypedDict("KlineIndex_field_load_breadthRow", {"idx": NotRequired[Any]})
+MacroQueryRow = TypedDict("MacroQueryRow", {"ok": bool, "metric": str, "store": NotRequired[str], "frequency": NotRequired[str], "periods": NotRequired[Any], "latest": NotRequired[Any], "series": Any})
 MoneyflowQuery_lastRow = TypedDict("MoneyflowQuery_lastRow", {"sas": NotRequired[str], "date": NotRequired[str], "net_mf": NotRequired[float], "elg_net": NotRequired[float], "lg_net": NotRequired[float], "md_net": NotRequired[float], "sm_net": NotRequired[float]})
 MoneyflowQuery_last_liveRow = TypedDict("MoneyflowQuery_last_liveRow", {"date": NotRequired[str], "net_mf": NotRequired[float], "elg_net": NotRequired[float], "lg_net": NotRequired[float], "md_net": NotRequired[float], "sm_net": NotRequired[float], "source": NotRequired[str]})
 MoneyflowSnapshotRow = TypedDict("MoneyflowSnapshotRow", {"symbol": str, "name": str, "industry": str, "mf_date": str, "quote_date": str, "source": str, "net_mf": float, "elg_net": float, "lg_net": float, "md_net": float, "sm_net": float, "net_5d": float, "net_10d": float, "net_20d": float, "net_mv_ratio": float, "trend_5d": str, "trend_20d": str})
@@ -69,11 +73,15 @@ NoticeRead_textRow = TypedDict("NoticeRead_textRow", {"ok": bool, "status": str,
 Pdf_docRead_textRow = TypedDict("Pdf_docRead_textRow", {"ok": bool, "status": str, "file_key": str, "text": str, "text_truncated": bool, "source_url": str, "error": str, "note": str})
 Pdf_docRead_markdownRow = TypedDict("Pdf_docRead_markdownRow", {"ok": bool, "file_key": str, "status": str, "source_url": str, "kind": str, "error": str, "note": str, "artifacts": Any})
 Pdf_docStatusRow = TypedDict("Pdf_docStatusRow", {"file_key": str, "status": str, "convert_policy": str, "kind": str, "has_markdown": bool, "task": Any, "source_url": str, "oss_url": str})
+Pdf_docFind_by_keyRow = TypedDict("Pdf_docFind_by_keyRow", {"_id": str, "file_key": str, "status": str, "kind": str, "stock_code": str, "announcement_id": NotRequired[str], "title": str, "announce_date": str, "text_chars": int, "text": str, "convert_policy": str, "source_url": str, "oss_url": NotRequired[str], "size": NotRequired[int], "created_at": NotRequired[int], "updated_at": int, "task": NotRequired[Any], "artifacts": NotRequired[Any], "error": NotRequired[str]})
 ReserveAsofRow = TypedDict("ReserveAsofRow", {"kind": str, "date": str, "value": float, "unit": str})
 SegmentsQuery_regionRow = TypedDict("SegmentsQuery_regionRow", {"source": str, "report_sas": str, "domestic": Any, "overseas": Any})
 SegmentsSnapshotRow = TypedDict("SegmentsSnapshotRow", {"symbol": str, "name": NotRequired[str], "report_sas": NotRequired[str], "goods_sas": NotRequired[str], "note": NotRequired[str], "overview": NotRequired[Any], "income": Any, "region": Any, "products": Any, "business": Any, "coverage": Any, "sources": Any})
 SegmentsCoverageRow = TypedDict("SegmentsCoverageRow", {"income": NotRequired[bool], "region": NotRequired[bool], "product": NotRequired[bool], "business": NotRequired[bool]})
 SegmentsList_sasRow = TypedDict("SegmentsList_sasRow", {"income": NotRequired[str], "region": NotRequired[str], "product": NotRequired[str], "business": NotRequired[str]})
+ValuationDaily_basicRow = TypedDict("ValuationDaily_basicRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
+ValuationDaily_basic_multiRow = TypedDict("ValuationDaily_basic_multiRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
+WorkoutBoardRow = TypedDict("WorkoutBoardRow", {"as_of": str, "deals": Any, "quotes": Any})
 
 class BlocktradeNS(_Ns):
     """大宗交易（market.blocktrade）。
@@ -909,10 +917,10 @@ class ForecastNS(_Ns):
             kw["limit"] = limit
         return _out(self._client.call("forecast.yjyg_rows", **kw, _raw=_raw), _raw)
 
-    def yjyg_latest(self, sym: str, _raw: bool = False) -> Any:
+    def yjyg_latest(self, sym: str, _raw: bool = False) -> ForecastYjyg_latestRow | dict[str, Any]:
         """最新业绩预告
 
-:returns: 预告行 MAP 或 nil
+:returns: 预告行 MAP 或 nil（字段同 yjyg_rows 行；无预告为 nil）
         """
         return _out(self._client.call("forecast.yjyg_latest", sym=sym, _raw=_raw), _raw)
 
@@ -926,10 +934,10 @@ class ForecastNS(_Ns):
             kw["limit"] = limit
         return _out(self._client.call("forecast.yjkb_rows", **kw, _raw=_raw), _raw)
 
-    def yjkb_latest(self, sym: str, _raw: bool = False) -> Any:
+    def yjkb_latest(self, sym: str, _raw: bool = False) -> ForecastYjkb_latestRow | dict[str, Any]:
         """最新业绩快报
 
-:returns: 快报行 MAP 或 nil
+:returns: 快报行 MAP 或 nil（字段同 yjkb_rows 行；无快报为 nil）
         """
         return _out(self._client.call("forecast.yjkb_latest", sym=sym, _raw=_raw), _raw)
 
@@ -1557,8 +1565,11 @@ class IntlNS(_Ns):
             kw["limit"] = limit
         return _out(self._client.call("intl.query_sellshort", **kw, _raw=_raw), _raw)
 
-    def issue_info(self, sym: str, _raw: bool = False) -> Any:
-        """美股发行信息"""
+    def issue_info(self, sym: str, _raw: bool = False) -> IntlIssue_infoRow | dict[str, Any]:
+        """美股发行信息
+
+:returns: MAP · 发行信息（上游 UPPER 键原样透传；2026-11-30 实拍键位）
+        """
         return _out(self._client.call("intl.issue_info", sym=sym, _raw=_raw), _raw)
 
 class KlineNS(_Ns):
@@ -1989,13 +2000,13 @@ class MacroNS(_Ns):
     - 储备数据来自已停摆的采集链，末值可能滞后（实测 forex/gold 最新期 2026-10）； reserve.asof/query 返回真实期次，调用方自行判断新鲜度，勿假定当月
     """
 
-    def query(self, code: str, n: int = 4, _raw: bool = False) -> Any:
+    def query(self, code: str, n: int = 4, _raw: bool = False) -> MacroQueryRow | dict[str, Any]:
         """宏观时序
 
 :param code: 指标码或名称（$CPI / cpi 均可，服务端自动归一为 $CPI 形态）
 :param n: 期数（1–48，超出按边界取）
 
-:returns: MAP · ok/metric/store/frequency/periods/latest/series（series 每点含 sas/annual/sampling/value）
+:returns: MAP · ok/metric/store/frequency/periods/latest/series（目录原生面；series 每点含 sas/annual/sampling/value）
         """
         kw: dict[str, Any] = {"code": code}
         if n is not None:
@@ -2562,7 +2573,7 @@ class Pdf_docNS(_Ns):
 
 :param opts: {stock_code/symbol, title, announce_date_from/to, status, kind, limit, skip}
 
-:returns: ARR · 命中文档元数据行（file_key/status/text_chars/source_url/oss_url/stock_code/announce_date/title/kind/has_markdown，不含正文）
+:returns: ARR · 命中文档元数据行（2026-11-30 实拍键位；含 text 正文预览与抓取任务元数据）
         """
         kw: dict[str, Any] = {}
         if opts is not None:
@@ -2623,10 +2634,10 @@ class Pdf_docNS(_Ns):
         """
         return _out(self._client.call("pdf_doc.find_by_url", url=url, _raw=_raw), _raw)
 
-    def find_by_key(self, file_key: str, _raw: bool = False) -> Any:
+    def find_by_key(self, file_key: str, _raw: bool = False) -> Pdf_docFind_by_keyRow | dict[str, Any]:
         """按文档键定位文档
 
-:returns: MAP · 原始文档行或 nil
+:returns: MAP · 原始文档行或 nil（2026-11-30 实拍键位）
         """
         return _out(self._client.call("pdf_doc.find_by_key", file_key=file_key, _raw=_raw), _raw)
 
@@ -2784,7 +2795,10 @@ class StocksNS(_Ns):
         return _out(self._client.call("stocks.industry_list", **kw, _raw=_raw), _raw)
 
     def industry_members(self, ind: str, _raw: bool = False) -> Any:
-        """行业成分股"""
+        """行业成分股
+
+:returns: ARR · 行业成分股行（2026-11-30 实拍键位）
+        """
         return _out(self._client.call("stocks.industry_members", ind=ind, _raw=_raw), _raw)
 
     def limit_prices(self, _raw: bool = False) -> Any:
@@ -2885,7 +2899,7 @@ class ValuationNS(_Ns):
     - `circ_mv ≤ total_mv` 是常态（全流通票取等）；个别行 `circ_mv > total_mv` 说明该行仍是旧口径或上游档位异常
     """
 
-    def daily_basic(self, sym: str, begin: str | None = None, end: str | None = None, fields: list | None = None, _raw: bool = False) -> Any:
+    def daily_basic(self, sym: str, begin: str | None = None, end: str | None = None, fields: list | None = None, _raw: bool = False) -> ValuationDaily_basicRow | dict[str, Any]:
         """个股每日估值序列
 
 :param sym: 6 位裸码
@@ -2904,7 +2918,7 @@ class ValuationNS(_Ns):
             kw["fields"] = fields
         return _out(self._client.call("valuation.daily_basic", **kw, _raw=_raw), _raw)
 
-    def daily_basic_multi(self, syms: list, begin: str | None = None, end: str | None = None, fields: list | None = None, _raw: bool = False) -> Any:
+    def daily_basic_multi(self, syms: list, begin: str | None = None, end: str | None = None, fields: list | None = None, _raw: bool = False) -> ValuationDaily_basic_multiRow | dict[str, Any]:
         """多票每日估值序列
 
 :param syms: 标的清单 ARR（≥1）
@@ -2932,8 +2946,11 @@ class WorkoutNS(_Ns):
     - 现价 < 公告对价 的折价窗口由调用方自行判定，SDK 不内置收益测算（算法放工具仓）
     """
 
-    def board(self, _raw: bool = False) -> Any:
-        """进行中契约套利看板"""
+    def board(self, _raw: bool = False) -> WorkoutBoardRow | dict[str, Any]:
+        """进行中契约套利看板
+
+:returns: MAP · 进行中看板（as_of 快照日；deals 进行中条款行；quotes 现价行）
+        """
         return _out(self._client.call("workout.board", _raw=_raw), _raw)
 
     def query(self, sym: str, _raw: bool = False) -> Any:

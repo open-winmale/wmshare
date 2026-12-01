@@ -4144,8 +4144,37 @@
           ],
           "returns": {
             "kind": "array",
-            "desc": "证券行(同 query_list)",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "symbol",
+                "desc": "证券代码"
+              },
+              {
+                "name": "name",
+                "desc": "证券简称"
+              },
+              {
+                "name": "exchange",
+                "desc": "交易所（小写 sz/sh/bj…）"
+              },
+              {
+                "name": "industry",
+                "desc": "行业码（industry.S…）"
+              },
+              {
+                "name": "industry_name",
+                "desc": "行业名"
+              },
+              {
+                "name": "listed",
+                "desc": "上市日期（YYYY-MM-DD）"
+              },
+              {
+                "name": "is_st",
+                "desc": "是否 ST"
+              }
+            ]
           },
           "notes": [],
           "docs_visible": true,
@@ -10976,8 +11005,37 @@
           ],
           "returns": {
             "kind": "object",
-            "desc": "ok/metric/store/frequency/periods/latest/series（series 每点含 sas/annual/sampling/value）",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "ok",
+                "desc": "是否成功"
+              },
+              {
+                "name": "metric",
+                "desc": "归一后指标码（$CPI 形态）"
+              },
+              {
+                "name": "store",
+                "desc": "数据 store 标识"
+              },
+              {
+                "name": "frequency",
+                "desc": "采样频率"
+              },
+              {
+                "name": "periods",
+                "desc": "期次列表"
+              },
+              {
+                "name": "latest",
+                "desc": "最新一期点"
+              },
+              {
+                "name": "series",
+                "desc": "序列（每点 sas/annual/sampling/value）"
+              }
+            ]
           },
           "notes": [],
           "docs_visible": true,
@@ -17390,8 +17448,77 @@
           ],
           "returns": {
             "kind": "array",
-            "desc": "命中文档元数据行（file_key/status/text_chars/source_url/oss_url/stock_code/announce_date/title/kind/has_markdown，不含正文）",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "file_key",
+                "desc": "文档键"
+              },
+              {
+                "name": "status",
+                "desc": "文档状态（ready/pending/fetched/failed/converting）"
+              },
+              {
+                "name": "kind",
+                "desc": "文档类型"
+              },
+              {
+                "name": "stock_code",
+                "desc": "证券代码"
+              },
+              {
+                "name": "announcement_id",
+                "desc": "公告 ID"
+              },
+              {
+                "name": "title",
+                "desc": "标题"
+              },
+              {
+                "name": "announce_date",
+                "desc": "披露日"
+              },
+              {
+                "name": "text_chars",
+                "desc": "正文字符数"
+              },
+              {
+                "name": "text",
+                "desc": "正文（预览）"
+              },
+              {
+                "name": "has_markdown",
+                "desc": "是否已有 markdown 产物"
+              },
+              {
+                "name": "convert_policy",
+                "desc": "转换策略"
+              },
+              {
+                "name": "source_url",
+                "desc": "原文链接"
+              },
+              {
+                "name": "oss_url",
+                "desc": "对象存储链接"
+              },
+              {
+                "name": "updated_at",
+                "desc": "更新时间戳"
+              },
+              {
+                "name": "task",
+                "desc": "抓取任务信息"
+              },
+              {
+                "name": "artifacts",
+                "desc": "产物清单"
+              },
+              {
+                "name": "error",
+                "desc": "错误码（无错为空）"
+              }
+            ]
           },
           "notes": [
             "text_chars 上限按巨型年报实测放宽（2026-11-24：单篇 1,450 万字符 > 旧上限 1e7）"
@@ -17886,8 +18013,85 @@
           ],
           "returns": {
             "kind": "object",
-            "desc": "原始文档行或 nil",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "_id",
+                "desc": "文档主键"
+              },
+              {
+                "name": "file_key",
+                "desc": "文档键"
+              },
+              {
+                "name": "status",
+                "desc": "文档状态"
+              },
+              {
+                "name": "kind",
+                "desc": "文档类型"
+              },
+              {
+                "name": "stock_code",
+                "desc": "证券代码"
+              },
+              {
+                "name": "announcement_id",
+                "desc": "公告 ID"
+              },
+              {
+                "name": "title",
+                "desc": "标题"
+              },
+              {
+                "name": "announce_date",
+                "desc": "披露日"
+              },
+              {
+                "name": "text_chars",
+                "desc": "正文字符数"
+              },
+              {
+                "name": "text",
+                "desc": "正文"
+              },
+              {
+                "name": "convert_policy",
+                "desc": "转换策略"
+              },
+              {
+                "name": "source_url",
+                "desc": "原文链接"
+              },
+              {
+                "name": "oss_url",
+                "desc": "对象存储链接"
+              },
+              {
+                "name": "size",
+                "desc": "文档字节数"
+              },
+              {
+                "name": "created_at",
+                "desc": "创建时间戳"
+              },
+              {
+                "name": "updated_at",
+                "desc": "更新时间戳"
+              },
+              {
+                "name": "task",
+                "desc": "抓取任务信息"
+              },
+              {
+                "name": "artifacts",
+                "desc": "产物清单"
+              },
+              {
+                "name": "error",
+                "desc": "错误码（无错为空）"
+              }
+            ]
           },
           "notes": [],
           "docs_visible": true,
@@ -18211,9 +18415,82 @@
             }
           ],
           "returns": {
-            "kind": "text",
-            "desc": "预告行 MAP 或 nil",
-            "fields": []
+            "kind": "object",
+            "desc": null,
+            "fields": [
+              {
+                "name": "report_date",
+                "desc": "报告期"
+              },
+              {
+                "name": "ann_date",
+                "desc": "公告日"
+              },
+              {
+                "name": "predict_type",
+                "desc": "预告类型"
+              },
+              {
+                "name": "np_lower",
+                "desc": "净利下限（元）"
+              },
+              {
+                "name": "np_upper",
+                "desc": "净利上限（元）"
+              },
+              {
+                "name": "np_amp_lower",
+                "desc": "净利增幅下限（小数）（百分数→小数）"
+              },
+              {
+                "name": "np_amp_upper",
+                "desc": "净利增幅上限（小数）（百分数→小数）"
+              },
+              {
+                "name": "rev_amp_lower",
+                "desc": "营收增幅下限（小数）（百分数→小数）"
+              },
+              {
+                "name": "rev_amp_upper",
+                "desc": "营收增幅上限（小数）（百分数→小数）"
+              },
+              {
+                "name": "rev_lower",
+                "desc": "营收下限（元）"
+              },
+              {
+                "name": "rev_upper",
+                "desc": "营收上限（元）"
+              },
+              {
+                "name": "deduct_lower",
+                "desc": "扣非净利下限（元）"
+              },
+              {
+                "name": "deduct_upper",
+                "desc": "扣非净利上限（元）"
+              },
+              {
+                "name": "np_preyear",
+                "desc": "上年同期净利（元）"
+              },
+              {
+                "name": "revised_count",
+                "desc": "修正次数"
+              },
+              {
+                "name": "first_ann_date",
+                "desc": "首次公告日"
+              },
+              {
+                "name": "content",
+                "desc": "预告内容"
+              },
+              {
+                "name": "source",
+                "desc": "数据来源标识"
+              }
+            ]
           },
           "notes": [],
           "docs_visible": true,
@@ -18443,9 +18720,58 @@
             }
           ],
           "returns": {
-            "kind": "text",
-            "desc": "快报行 MAP 或 nil",
-            "fields": []
+            "kind": "object",
+            "desc": null,
+            "fields": [
+              {
+                "name": "report_date",
+                "desc": "报告期"
+              },
+              {
+                "name": "ann_date",
+                "desc": "公告日"
+              },
+              {
+                "name": "revenue",
+                "desc": "营业收入（元）"
+              },
+              {
+                "name": "netprofit",
+                "desc": "净利润（元）"
+              },
+              {
+                "name": "np_yoy",
+                "desc": "净利同比（小数）（百分数→小数）"
+              },
+              {
+                "name": "rev_yoy",
+                "desc": "营收同比（小数）（百分数→小数）"
+              },
+              {
+                "name": "roe",
+                "desc": "ROE（小数）（百分数→小数）"
+              },
+              {
+                "name": "basic_eps",
+                "desc": "基本每股收益（元）"
+              },
+              {
+                "name": "bvps",
+                "desc": "每股净资产（元）"
+              },
+              {
+                "name": "netprofit_ly",
+                "desc": "上年同期净利（元）"
+              },
+              {
+                "name": "revenue_ly",
+                "desc": "上年同期营收（元）"
+              },
+              {
+                "name": "source",
+                "desc": "数据来源标识"
+              }
+            ]
           },
           "notes": [],
           "docs_visible": true,
@@ -23003,8 +23329,21 @@
           "params": [],
           "returns": {
             "kind": "object",
-            "desc": "as_of/deals/quotes",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "as_of",
+                "desc": "快照日（YYYY-MM-DD）"
+              },
+              {
+                "name": "deals",
+                "desc": "进行中条款行数组"
+              },
+              {
+                "name": "quotes",
+                "desc": "现价行数组"
+              }
+            ]
           },
           "notes": [],
           "docs_visible": true,
@@ -25136,8 +25475,53 @@
           ],
           "returns": {
             "kind": "object",
-            "desc": "发行行",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "SECUCODE",
+                "desc": "证券代码（带市场后缀）"
+              },
+              {
+                "name": "SECURITY_CODE",
+                "desc": "证券代码"
+              },
+              {
+                "name": "SECURITY_NAME_ABBR",
+                "desc": "证券简称"
+              },
+              {
+                "name": "ISIN_CODE",
+                "desc": "ISIN 代码"
+              },
+              {
+                "name": "BOARD",
+                "desc": "上市板块"
+              },
+              {
+                "name": "TRADE_MARKET",
+                "desc": "交易市场"
+              },
+              {
+                "name": "TRADE_UNIT",
+                "desc": "交易单位（股）"
+              },
+              {
+                "name": "LISTING_DATE",
+                "desc": "上市日期"
+              },
+              {
+                "name": "SECURITY_TYPE",
+                "desc": "证券类型"
+              },
+              {
+                "name": "GANGGUTONGBIAODISHEN",
+                "desc": "港股通标的申（标识）"
+              },
+              {
+                "name": "GANGGUTONGBIAODIHU",
+                "desc": "港股通标的沪（标识）"
+              }
+            ]
           },
           "notes": [],
           "docs_visible": true,

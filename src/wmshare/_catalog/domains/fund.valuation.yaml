@@ -1,5 +1,5 @@
 id: fund.valuation
-version: 1.3.0
+version: 1.4.0
 cn: 每日估值
 kind: computed
 category: fundamentals
@@ -50,7 +50,16 @@ functions:
       - {name: begin, type: string, required: false, desc: 'ISO 起日（含），""=开区间'}
       - {name: end, type: string, required: false, desc: 'ISO 止日（含），""=开区间'}
       - {name: fields, type: array, required: false, desc: '字段子集 ARR，nil/空=全部 10 个'}
-    returns: {desc: 'MAP 信封 {ok, as_of, data, meta}；data=长表 [{date, symbol, field, value}] 升序'}
+    returns:
+      desc: 'MAP 信封 {ok, as_of, data, meta}；data=长表 [{date, symbol, field, value}] 升序'
+      shape:
+        kind: object
+        cn: 每日估值信封
+        fields:
+          - {name: ok, type: bool, cn: 是否成功}
+          - {name: as_of, type: string, cn: 表内最新行日期（供新鲜度判断）}
+          - {name: data, type: object, cn: '长表行数组（date/symbol/field/value，升序）'}
+          - {name: meta, type: object, cn: 请求元数据（window/requested_unknown 等）}
     ranges:
       pe_ttm: [0, 3000]
       pb: [0, 200]
@@ -74,7 +83,16 @@ functions:
       - {name: begin, type: string, required: false, desc: 'ISO 起日（含），""=开区间'}
       - {name: end, type: string, required: false, desc: 'ISO 止日（含），""=开区间'}
       - {name: fields, type: array, required: false, desc: '字段子集 ARR，nil/空=全部 10 个'}
-    returns: {desc: 'MAP 信封 {ok, as_of, data, meta}；data=多票长表 [{date, symbol, field, value}] 升序，meta.per_symbol 给每票 count/oldest_scanned/truncated'}
+    returns:
+      desc: 'MAP 信封 {ok, as_of, data, meta}；data=多票长表 [{date, symbol, field, value}] 升序，meta.per_symbol 给每票 count/oldest_scanned/truncated'
+      shape:
+        kind: object
+        cn: 多票每日估值信封
+        fields:
+          - {name: ok, type: bool, cn: 是否成功}
+          - {name: as_of, type: string, cn: 表内最新行日期（供新鲜度判断）}
+          - {name: data, type: object, cn: '长表行数组（date/symbol/field/value，升序）'}
+          - {name: meta, type: object, cn: 请求元数据（含 per_symbol 每票 count/oldest_scanned/truncated）}
     ranges:
       pe_ttm: [0, 3000]
       pb: [0, 200]

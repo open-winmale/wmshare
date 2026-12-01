@@ -1,5 +1,5 @@
 id: disc.pdf_doc
-version: 1.0.0
+version: 1.1.0
 cn: 公告 PDF 全文
 kind: raw
 category: disclosure
@@ -26,7 +26,31 @@ functions:
     params:
       - {name: opts, type: object, required: false, desc: '{stock_code/symbol, title, announce_date_from/to, status, kind, limit, skip}'}
     ranges: {text_chars: [0, 5.0e+7]}
-    returns: {desc: ARR · 命中文档元数据行（file_key/status/text_chars/source_url/oss_url/stock_code/announce_date/title/kind/has_markdown，不含正文）}
+    returns:
+      desc: ARR · 命中文档元数据行（2026-11-30 实拍键位；含 text 正文预览与抓取任务元数据）
+      shape:
+        kind: array
+        items:
+          kind: object
+          cn: 文档元数据行
+          fields:
+            - {name: file_key, type: string, cn: 文档键}
+            - {name: status, type: string, cn: 文档状态（ready/pending/fetched/failed/converting）}
+            - {name: kind, type: string, cn: 文档类型}
+            - {name: stock_code, type: string, cn: 证券代码}
+            - {name: announcement_id, type: string, cn: 公告 ID, optional: true}
+            - {name: title, type: string, cn: 标题}
+            - {name: announce_date, type: string, cn: 披露日}
+            - {name: text_chars, type: int, cn: 正文字符数}
+            - {name: text, type: string, cn: 正文（预览）}
+            - {name: has_markdown, type: bool, cn: 是否已有 markdown 产物}
+            - {name: convert_policy, type: string, cn: 转换策略}
+            - {name: source_url, type: string, cn: 原文链接}
+            - {name: oss_url, type: string, cn: 对象存储链接, optional: true}
+            - {name: updated_at, type: int, cn: 更新时间戳}
+            - {name: task, type: object, cn: 抓取任务信息, optional: true}
+            - {name: artifacts, type: object, cn: 产物清单, optional: true}
+            - {name: error, type: string, cn: 错误码（无错为空）, optional: true}
     notes:
       - text_chars 上限按巨型年报实测放宽（2026-11-24：单篇 1,450 万字符 > 旧上限 1e7）
     example: 'pdf_doc.search({"stock_code": "600519", "limit": 10})'
@@ -115,7 +139,31 @@ functions:
     layer: L0
     params:
       - {name: file_key, type: string, required: true}
-    returns: {desc: MAP · 原始文档行或 nil}
+    returns:
+      desc: MAP · 原始文档行或 nil（2026-11-30 实拍键位）
+      shape:
+        kind: object
+        cn: 原始文档行
+        fields:
+          - {name: _id, type: string, cn: 文档主键}
+          - {name: file_key, type: string, cn: 文档键}
+          - {name: status, type: string, cn: 文档状态}
+          - {name: kind, type: string, cn: 文档类型}
+          - {name: stock_code, type: string, cn: 证券代码}
+          - {name: announcement_id, type: string, cn: 公告 ID, optional: true}
+          - {name: title, type: string, cn: 标题}
+          - {name: announce_date, type: string, cn: 披露日}
+          - {name: text_chars, type: int, cn: 正文字符数}
+          - {name: text, type: string, cn: 正文}
+          - {name: convert_policy, type: string, cn: 转换策略}
+          - {name: source_url, type: string, cn: 原文链接}
+          - {name: oss_url, type: string, cn: 对象存储链接, optional: true}
+          - {name: size, type: int, cn: 文档字节数, optional: true}
+          - {name: created_at, type: int, cn: 创建时间戳, optional: true}
+          - {name: updated_at, type: int, cn: 更新时间戳}
+          - {name: task, type: object, cn: 抓取任务信息, optional: true}
+          - {name: artifacts, type: object, cn: 产物清单, optional: true}
+          - {name: error, type: string, cn: 错误码（无错为空）, optional: true}
     example: 'pdf_doc.find_by_key("xxx")'
   # ---- 写面（internal：触发抓取任务，需 ops:pipeline 能力）----
   - {name: pdf_doc.submit, cn: 提交 PDF 抓取任务, kind: raw, layer: L1, internal: true}

@@ -423,8 +423,13 @@ def collect_drift(cat, inventory_doc: dict, metrics_doc: dict,
         fields = _shape_fields(fn.get("returns_shape"))
         unit_fields = set(guards.get("units") or {})
         range_fields = set(guards.get("ranges") or {})
+        # 信封组合面（shape 含 ok/data/meta）的 units/ranges 声明作用在 data
+        # 行字段上（如 valuation.daily_basic 的 pe_ttm 等行级界），不在信封键
+        # 层——dangling 检查的「shape 字段=守护字段」假设对面级合同不成立，
+        # 显式豁免（2026-12-01 G5-A-1 信封 shape 落地时实证的两处误伤）。
+        envelope_face = {"ok", "data", "meta"} <= set(fields)
         for kind, declared in (("units", unit_fields), ("ranges", range_fields)):
-            if declared and fields:
+            if declared and fields and not envelope_face:
                 dangling = sorted(declared - fields)
                 if dangling:
                     warnings.append(

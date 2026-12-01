@@ -3858,7 +3858,40 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "symbol": {
+                        "type": "string",
+                        "description": "证券代码"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "证券简称"
+                      },
+                      "exchange": {
+                        "type": "string",
+                        "description": "交易所（小写 sz/sh/bj…）"
+                      },
+                      "industry": {
+                        "type": "string",
+                        "description": "行业码（industry.S…）"
+                      },
+                      "industry_name": {
+                        "type": "string",
+                        "description": "行业名"
+                      },
+                      "listed": {
+                        "type": "string",
+                        "description": "上市日期（YYYY-MM-DD）"
+                      },
+                      "is_st": {
+                        "type": "boolean",
+                        "description": "是否 ST"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -7619,7 +7652,78 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "file_key": {
+                        "type": "string",
+                        "description": "文档键"
+                      },
+                      "status": {
+                        "type": "string",
+                        "description": "文档状态（ready/pending/fetched/failed/converting）"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "description": "文档类型"
+                      },
+                      "stock_code": {
+                        "type": "string",
+                        "description": "证券代码"
+                      },
+                      "announcement_id": {
+                        "type": "string",
+                        "description": "公告 ID"
+                      },
+                      "title": {
+                        "type": "string",
+                        "description": "标题"
+                      },
+                      "announce_date": {
+                        "type": "string",
+                        "description": "披露日"
+                      },
+                      "text_chars": {
+                        "type": "integer",
+                        "description": "正文字符数"
+                      },
+                      "text": {
+                        "type": "string",
+                        "description": "正文（预览）"
+                      },
+                      "has_markdown": {
+                        "type": "boolean",
+                        "description": "是否已有 markdown 产物"
+                      },
+                      "convert_policy": {
+                        "type": "string",
+                        "description": "转换策略"
+                      },
+                      "source_url": {
+                        "type": "string",
+                        "description": "原文链接"
+                      },
+                      "oss_url": {
+                        "type": "string",
+                        "description": "对象存储链接"
+                      },
+                      "updated_at": {
+                        "type": "integer",
+                        "description": "更新时间戳"
+                      },
+                      "task": {
+                        "description": "抓取任务信息"
+                      },
+                      "artifacts": {
+                        "description": "产物清单"
+                      },
+                      "error": {
+                        "type": "string",
+                        "description": "错误码（无错为空）"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -7947,7 +8051,84 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "description": "原始文档行",
+                  "type": "object",
+                  "properties": {
+                    "_id": {
+                      "type": "string",
+                      "description": "文档主键"
+                    },
+                    "file_key": {
+                      "type": "string",
+                      "description": "文档键"
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "文档状态"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "description": "文档类型"
+                    },
+                    "stock_code": {
+                      "type": "string",
+                      "description": "证券代码"
+                    },
+                    "announcement_id": {
+                      "type": "string",
+                      "description": "公告 ID"
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "标题"
+                    },
+                    "announce_date": {
+                      "type": "string",
+                      "description": "披露日"
+                    },
+                    "text_chars": {
+                      "type": "integer",
+                      "description": "正文字符数"
+                    },
+                    "text": {
+                      "type": "string",
+                      "description": "正文"
+                    },
+                    "convert_policy": {
+                      "type": "string",
+                      "description": "转换策略"
+                    },
+                    "source_url": {
+                      "type": "string",
+                      "description": "原文链接"
+                    },
+                    "oss_url": {
+                      "type": "string",
+                      "description": "对象存储链接"
+                    },
+                    "size": {
+                      "type": "integer",
+                      "description": "文档字节数"
+                    },
+                    "created_at": {
+                      "type": "integer",
+                      "description": "创建时间戳"
+                    },
+                    "updated_at": {
+                      "type": "integer",
+                      "description": "更新时间戳"
+                    },
+                    "task": {
+                      "description": "抓取任务信息"
+                    },
+                    "artifacts": {
+                      "description": "产物清单"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "错误码（无错为空）"
+                    }
+                  }
                 }
               }
             }
@@ -9701,7 +9882,82 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "description": "预告行",
+                  "type": "object",
+                  "properties": {
+                    "report_date": {
+                      "type": "string",
+                      "description": "报告期"
+                    },
+                    "ann_date": {
+                      "type": "string",
+                      "description": "公告日"
+                    },
+                    "predict_type": {
+                      "type": "string",
+                      "description": "预告类型"
+                    },
+                    "np_lower": {
+                      "type": "number",
+                      "description": "净利下限（元）"
+                    },
+                    "np_upper": {
+                      "type": "number",
+                      "description": "净利上限（元）"
+                    },
+                    "np_amp_lower": {
+                      "type": "number",
+                      "description": "净利增幅下限（小数）"
+                    },
+                    "np_amp_upper": {
+                      "type": "number",
+                      "description": "净利增幅上限（小数）"
+                    },
+                    "rev_amp_lower": {
+                      "type": "number",
+                      "description": "营收增幅下限（小数）"
+                    },
+                    "rev_amp_upper": {
+                      "type": "number",
+                      "description": "营收增幅上限（小数）"
+                    },
+                    "rev_lower": {
+                      "type": "number",
+                      "description": "营收下限（元）"
+                    },
+                    "rev_upper": {
+                      "type": "number",
+                      "description": "营收上限（元）"
+                    },
+                    "deduct_lower": {
+                      "type": "number",
+                      "description": "扣非净利下限（元）"
+                    },
+                    "deduct_upper": {
+                      "type": "number",
+                      "description": "扣非净利上限（元）"
+                    },
+                    "np_preyear": {
+                      "type": "number",
+                      "description": "上年同期净利（元）"
+                    },
+                    "revised_count": {
+                      "type": "number",
+                      "description": "修正次数"
+                    },
+                    "first_ann_date": {
+                      "type": "string",
+                      "description": "首次公告日"
+                    },
+                    "content": {
+                      "type": "string",
+                      "description": "预告内容"
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "数据来源标识"
+                    }
+                  }
                 }
               }
             }
@@ -9884,7 +10140,58 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "description": "快报行",
+                  "type": "object",
+                  "properties": {
+                    "report_date": {
+                      "type": "string",
+                      "description": "报告期"
+                    },
+                    "ann_date": {
+                      "type": "string",
+                      "description": "公告日"
+                    },
+                    "revenue": {
+                      "type": "number",
+                      "description": "营业收入（元）"
+                    },
+                    "netprofit": {
+                      "type": "number",
+                      "description": "净利润（元）"
+                    },
+                    "np_yoy": {
+                      "type": "number",
+                      "description": "净利同比（小数）"
+                    },
+                    "rev_yoy": {
+                      "type": "number",
+                      "description": "营收同比（小数）"
+                    },
+                    "roe": {
+                      "type": "number",
+                      "description": "ROE（小数）"
+                    },
+                    "basic_eps": {
+                      "type": "number",
+                      "description": "基本每股收益（元）"
+                    },
+                    "bvps": {
+                      "type": "number",
+                      "description": "每股净资产（元）"
+                    },
+                    "netprofit_ly": {
+                      "type": "number",
+                      "description": "上年同期净利（元）"
+                    },
+                    "revenue_ly": {
+                      "type": "number",
+                      "description": "上年同期营收（元）"
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "数据来源标识"
+                    }
+                  }
                 }
               }
             }
@@ -10043,7 +10350,20 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "description": "契约套利看板",
+                  "type": "object",
+                  "properties": {
+                    "as_of": {
+                      "type": "string",
+                      "description": "快照日（YYYY-MM-DD）"
+                    },
+                    "deals": {
+                      "description": "进行中条款行数组"
+                    },
+                    "quotes": {
+                      "description": "现价行数组"
+                    }
+                  }
                 }
               }
             }
@@ -13928,7 +14248,54 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "发行行"
+                  "description": "发行信息",
+                  "type": "object",
+                  "properties": {
+                    "SECUCODE": {
+                      "type": "string",
+                      "description": "证券代码（带市场后缀）"
+                    },
+                    "SECURITY_CODE": {
+                      "type": "string",
+                      "description": "证券代码"
+                    },
+                    "SECURITY_NAME_ABBR": {
+                      "type": "string",
+                      "description": "证券简称"
+                    },
+                    "ISIN_CODE": {
+                      "type": "string",
+                      "description": "ISIN 代码"
+                    },
+                    "BOARD": {
+                      "type": "string",
+                      "description": "上市板块"
+                    },
+                    "TRADE_MARKET": {
+                      "type": "string",
+                      "description": "交易市场"
+                    },
+                    "TRADE_UNIT": {
+                      "type": "integer",
+                      "description": "交易单位（股）"
+                    },
+                    "LISTING_DATE": {
+                      "type": "string",
+                      "description": "上市日期"
+                    },
+                    "SECURITY_TYPE": {
+                      "type": "string",
+                      "description": "证券类型"
+                    },
+                    "GANGGUTONGBIAODISHEN": {
+                      "type": "string",
+                      "description": "港股通标的申（标识）"
+                    },
+                    "GANGGUTONGBIAODIHU": {
+                      "type": "string",
+                      "description": "港股通标的沪（标识）"
+                    }
+                  }
                 }
               }
             }
@@ -13973,7 +14340,35 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "description": "宏观时序结果",
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "description": "是否成功"
+                    },
+                    "metric": {
+                      "type": "string",
+                      "description": "归一后指标码（$CPI 形态）"
+                    },
+                    "store": {
+                      "type": "string",
+                      "description": "数据 store 标识"
+                    },
+                    "frequency": {
+                      "type": "string",
+                      "description": "采样频率"
+                    },
+                    "periods": {
+                      "description": "期次列表"
+                    },
+                    "latest": {
+                      "description": "最新一期点"
+                    },
+                    "series": {
+                      "description": "序列（每点 sas/annual/sampling/value）"
+                    }
+                  }
                 }
               }
             }

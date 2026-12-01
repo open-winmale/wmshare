@@ -1,5 +1,5 @@
 id: market.macro
-version: 1.1.0
+version: 1.2.0
 cn: 宏观
 kind: raw
 category: reference
@@ -39,7 +39,19 @@ functions:
     params:
       - {name: code, type: string, required: true, desc: 指标码或名称（$CPI / cpi 均可，服务端自动归一为 $CPI 形态）}
       - {name: n, type: int, required: false, default: 4, desc: 期数（1–48，超出按边界取）}
-    returns: {desc: 'MAP · ok/metric/store/frequency/periods/latest/series（series 每点含 sas/annual/sampling/value）'}
+    returns:
+      desc: 'MAP · ok/metric/store/frequency/periods/latest/series（目录原生面；series 每点含 sas/annual/sampling/value）'
+      shape:
+        kind: object
+        cn: 宏观时序结果
+        fields:
+          - {name: ok, type: bool, cn: 是否成功}
+          - {name: metric, type: string, cn: 归一后指标码（$CPI 形态）}
+          - {name: store, type: string, cn: 数据 store 标识, optional: true}
+          - {name: frequency, type: string, cn: 采样频率, optional: true}
+          - {name: periods, type: array, cn: 期次列表, optional: true}
+          - {name: latest, type: object, cn: 最新一期点, optional: true}
+          - {name: series, type: array, cn: 序列（每点 sas/annual/sampling/value）}
     example: 'macro.query("$CPI", 6)'
   - name: macro.asof
     cn: 宏观 as-of 单点
