@@ -6701,7 +6701,7 @@
                 "properties": {
                   "symbol": {
                     "type": "string",
-                    "description": "6 位 A 股代码 / 港股 5 位代码（按代码自动路由市场）"
+                    "description": "6 位 A 股代码 / 港股 5 位代码（缺省按代码自动路由市场）"
                   },
                   "window": {
                     "type": "string"
@@ -6711,6 +6711,10 @@
                   },
                   "limit": {
                     "type": "integer"
+                  },
+                  "market": {
+                    "type": "string",
+                    "description": "显式市场覆盖（\"cn\"/\"hk\"）；缺省按代码推断，不支持的市场返空"
                   }
                 },
                 "required": [

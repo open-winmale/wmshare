@@ -2860,21 +2860,26 @@ class NoticeApi(_Api):
     """公告检索与信号。window 枚举 "7d"/"1m"/"3m"/"6m"/"1y"/"3y"/"5y" 或天数整数；keyword 为标题/类型正则（可空）。
 
     市场：数据含 cn + 港股。``list``/``find``/``has_buyback`` 按标的代码自动
-    路由（港股 5 位码直传）；全市场类方法（recent/by_category/on_date）缺省
-    cn，用 ``market="hk"`` 取港股公告。列表类返回 DataFrame，按 ``date``
-    **升序**（旧→新，2.0 标准；1.x 为倒序透传）。
+    路由（港股 5 位码直传），``list`` 可用 ``market=`` 显式覆盖推断；全市场类
+    方法（recent/by_category/on_date）缺省 cn，用 ``market="hk"`` 取港股公告。
+    列表类返回 DataFrame，按 ``date`` **升序**（旧→新，2.0 标准；1.x 为倒序透传）。
     """
 
     def list(self, symbol: str, window: str = "3m", keyword: str = "",
-             limit: int = 20, _raw: bool = False) -> Any:
+             limit: int = 20, _raw: bool = False, *,
+             market: str = "") -> Any:
         """单票公告列表（DataFrame：date/title/type/url/pdf_url，date 升序）。
 
-        :param symbol: 6 位 A 股代码 / 港股 5 位代码（按代码自动路由市场）
+        :param symbol: 6 位 A 股代码 / 港股 5 位代码（缺省按代码自动路由市场）
+        :param market: 显式市场覆盖（"cn"/"hk"）；缺省按代码推断，不支持的市场返空
         :param _raw: True=上游原始行（跳过规范化）
         """
         days = _window_days(window)
-        rows = self._c.call("notice.query_by_symbol", sym=symbol, window=str(days),
-                            type_regex=keyword, limit=limit, _raw=_raw)
+        kwargs: dict = {"sym": symbol, "window": str(days),
+                        "type_regex": keyword, "limit": limit}
+        if market:
+            kwargs["market"] = market
+        rows = self._c.call("notice.query_by_symbol", _raw=_raw, **kwargs)
         return _out(_sort_rows_by_date(rows), raw=_raw)
 
     def recent(self, window: str = "7d", keyword: str = "", limit: int = 50,

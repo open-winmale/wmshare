@@ -1277,7 +1277,8 @@ class ReplayClient:
 
     # ---- disclosure ----
     def _notice_list(self, symbol: str, window: str = "3m", keyword: str = "",
-                     limit: int = 20, _raw: bool = False) -> Any:
+                     limit: int = 20, _raw: bool = False, *,
+                     market: str = "") -> Any:
         self._require_symbol(symbol)
         rows = [dict(row) for row in self._data["notices"][:max(0, int(limit))]]
         return self._df_asc(rows)

@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "450ab426",
+ "upstream_rev": "cb189422",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -10118,6 +10118,10 @@
     {
      "name": "limit",
      "type": "any"
+    },
+    {
+     "name": "market",
+     "type": "string"
     }
    ]
   },

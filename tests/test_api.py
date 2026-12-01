@@ -228,6 +228,10 @@ def test_notice_and_dividend(cli):
                             'return notice.fmt_maps(__r)']
     cli.notice.list("600519", window="3m", keyword="回购", limit=5, _raw=True)
     assert last_xs(cli) == ['return notice.query_by_symbol("600519", "90", "回购", 5)']
+    # list 显式 market 覆盖代码推断（缺省不上送——上一条断言即缺省字节形态）
+    cli.notice.list("00700", market="hk")
+    assert last_xs(cli) == ['__r := notice.query_by_symbol("00700", "90", "", 20, "hk")',
+                            'return notice.fmt_maps(__r)']
     cli.notice.find("600519", "2026-01-01", "2026-03-31", keyword="回购", limit=10)
     assert last_xs(cli) == ['__r := notice.query_find("2026-01-01", "2026-03-31", "回购", "600519", 10)',
                             'return notice.fmt_maps(__r)']

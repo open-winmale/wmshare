@@ -1,5 +1,5 @@
 id: disc.notice
-version: 1.2.0
+version: 1.3.0
 cn: 公告
 kind: raw
 category: disclosure
@@ -22,7 +22,8 @@ functions:
       - {name: sym, type: string, required: true, desc: 6 位裸码（港股 5 位）}
       - {name: window, type: string, required: false, desc: 时间窗}
       - {name: type_regex, type: string, required: false, desc: 类型正则}
-      - {name: limit, type: int, required: false}
+      - {name: limit, type: int, required: false, desc: 根数，服务端缺省 500}
+      - {name: market, type: string, required: false, desc: 缺省按 sym 推断（6 位=cn / 5 位=hk）；显式传 cn/hk 覆盖，不支持的市场返空}
     returns: {desc: ARR · 公告行（date/title/type/url/pdf_url）}
     example: 'notice.query_by_symbol("600519", "3m", "", 20)'
     normalize_with: notice.fmt_maps

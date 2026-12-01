@@ -1569,6 +1569,7 @@ class KlineNS(_Ns):
     - 周期 period 取值 D(日,默认)/W(周)/M(月)——周/月为服务端预派生（日期=周期末交易日）； 指数键只有日频，period 非 D 返回空数组。美股 after 为历史快照、不随日更更新 （2026-11-26 实测：快照覆盖期内 hfq 因子真实——AAPL 累计 ≈232.6，尾端 2026-03-13； 快照窗口外美股 hfq 缺行）。港股 hfq 因子真实（实测 00700 累计 5.9453，ipo 起算）
     - 指数键（index.hs300 / 399xxx 等）自动分流指数点位；指数无复权，*_adj 忽略 adj
     - 盘中三分工：query_last_live=最新一根快照；query_bars_live=最近 n 根日 K（外部行情源）； query_min1_live=当日 1 分钟分时（有损合成采样，非逐笔 Level2）
+    - 快照入口：cli.kline.snapshot 单票快照（23 字段 MAP）；门面传 ≥3 票列表自动路由 snapshot_batch（单次 eval 按量计费），<3 票或 Client(native_batch=False) 逐票—— 目录函数本身只收单票 sym，批量请走门面列表或 kline.snapshot_batch
     - 分时历史分工（2026-11-30）：query_min1_live=盘中当日 memo（休市读上一交易日）； query_min_bars=历史 seal 档（raw__min1，每交易日 15:40 盘后落库，2026-11-28 起累积， 滚动保留 1 年）。两面包字段同形（trading_day/bars{t,hm,close,volume,amount,n,...}）
     - 分时（含 query_min_bars 与 query_min1_live）语义=分钟收盘+量额，**无 OHLC**； volume/amount 为当日**累计**，分钟增量=相邻行差分（SDK 客户端一行 diff 可得，零 EC）
     - ETF（沪 51/52/56/58、深 159，共 1600+ 只）日线有数据；分时/live 查询无分钟源会被拦截
@@ -2229,12 +2230,14 @@ class NoticeNS(_Ns):
     - type_regex 按公告标题/类型正则过滤；market 缺省 cn，港股自动路由
     """
 
-    def query_by_symbol(self, sym: str, window: str | None = None, type_regex: str | None = None, limit: int | None = None, _raw: bool = False) -> Any:
+    def query_by_symbol(self, sym: str, window: str | None = None, type_regex: str | None = None, limit: int | None = None, market: str | None = None, _raw: bool = False) -> Any:
         """单票公告列表
 
 :param sym: 6 位裸码（港股 5 位）
 :param window: 时间窗
 :param type_regex: 类型正则
+:param limit: 根数，服务端缺省 500
+:param market: 缺省按 sym 推断（6 位=cn / 5 位=hk）；显式传 cn/hk 覆盖，不支持的市场返空
 
 :returns: ARR · 公告行（date/title/type/url/pdf_url）
         """
@@ -2245,6 +2248,8 @@ class NoticeNS(_Ns):
             kw["type_regex"] = type_regex
         if limit is not None:
             kw["limit"] = limit
+        if market is not None:
+            kw["market"] = market
         return _out(self._client.call("notice.query_by_symbol", **kw, _raw=_raw), _raw)
 
     def query_recent(self, window: str | None = None, type_regex: str | None = None, limit: int | None = None, market: str | None = None, _raw: bool = False) -> Any:

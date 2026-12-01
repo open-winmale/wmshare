@@ -16009,7 +16009,7 @@
             {
               "name": "symbol",
               "required": true,
-              "desc": "6 位 A 股代码 / 港股 5 位代码（按代码自动路由市场）"
+              "desc": "6 位 A 股代码 / 港股 5 位代码（缺省按代码自动路由市场）"
             },
             {
               "name": "window",
@@ -16024,7 +16024,12 @@
             {
               "name": "limit",
               "required": false,
-              "desc": "返回条数上限；默认 20"
+              "desc": "根数，服务端缺省 500；默认 20"
+            },
+            {
+              "name": "market",
+              "required": false,
+              "desc": "显式市场覆盖（\"cn\"/\"hk\"）；缺省按代码推断，不支持的市场返空；默认 ''"
             }
           ],
           "returns": {

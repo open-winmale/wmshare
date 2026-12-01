@@ -3843,7 +3843,7 @@ TTM 聚合（最近四个季度滚动求和）与单期披露值（单位 元（
 
 ### 公告检索与信号（`cli.notice`）
 
-- 市场：数据含 cn + 港股。`list`/`find`/`has_buyback` 按标的代码自动 路由（港股 5 位码直传）；全市场类方法（recent/by_category/on_date）缺省 cn，用 `market="hk"` 取港股公告。列表类返回 DataFrame，按 `date` **升序**（旧→新，2.0 标准；1.x 为倒序透传）。
+- 市场：数据含 cn + 港股。`list`/`find`/`has_buyback` 按标的代码自动 路由（港股 5 位码直传），`list` 可用 `market=` 显式覆盖推断；全市场类 方法（recent/by_category/on_date）缺省 cn，用 `market="hk"` 取港股公告。 列表类返回 DataFrame，按 `date` **升序**（旧→新，2.0 标准；1.x 为倒序透传）。
 
 #### `cli.notice.list` — 单票公告列表
 
@@ -3853,10 +3853,11 @@ TTM 聚合（最近四个季度滚动求和）与单期披露值（单位 元（
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `symbol` | string | 是 | — | 6 位 A 股代码 / 港股 5 位代码（按代码自动路由市场） |
+| `symbol` | string | 是 | — | 6 位 A 股代码 / 港股 5 位代码（缺省按代码自动路由市场） |
 | `window` | string | 否 | `'3m'` | 时间窗 |
 | `keyword` | string | 否 | `''` | 标题/类型正则（可空） |
-| `limit` | integer | 否 | `20` | 返回条数上限 |
+| `limit` | integer | 否 | `20` | 根数，服务端缺省 500 |
+| `market` | string | 否 | `''` | 显式市场覆盖（"cn"/"hk"）；缺省按代码推断，不支持的市场返空 |
 
 **输出字段**
 
@@ -6211,6 +6212,7 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 - 周期 period 取值 D(日,默认)/W(周)/M(月)——周/月为服务端预派生（日期=周期末交易日）； 指数键只有日频，period 非 D 返回空数组。美股 after 为历史快照、不随日更更新 （2026-11-26 实测：快照覆盖期内 hfq 因子真实——AAPL 累计 ≈232.6，尾端 2026-03-13； 快照窗口外美股 hfq 缺行）。港股 hfq 因子真实（实测 00700 累计 5.9453，ipo 起算）
 - 指数键（index.hs300 / 399xxx 等）自动分流指数点位；指数无复权，*_adj 忽略 adj
 - 盘中三分工：query_last_live=最新一根快照；query_bars_live=最近 n 根日 K（外部行情源）； query_min1_live=当日 1 分钟分时（有损合成采样，非逐笔 Level2）
+- 快照入口：cli.kline.snapshot 单票快照（23 字段 MAP）；门面传 ≥3 票列表自动路由 snapshot_batch（单次 eval 按量计费），<3 票或 Client(native_batch=False) 逐票—— 目录函数本身只收单票 sym，批量请走门面列表或 kline.snapshot_batch
 - 分时历史分工（2026-11-30）：query_min1_live=盘中当日 memo（休市读上一交易日）； query_min_bars=历史 seal 档（raw__min1，每交易日 15:40 盘后落库，2026-11-28 起累积， 滚动保留 1 年）。两面包字段同形（trading_day/bars{t,hm,close,volume,amount,n,...}）
 - 分时（含 query_min_bars 与 query_min1_live）语义=分钟收盘+量额，**无 OHLC**； volume/amount 为当日**累计**，分钟增量=相邻行差分（SDK 客户端一行 diff 可得，零 EC）
 - ETF（沪 51/52/56/58、深 159，共 1600+ 只）日线有数据；分时/live 查询无分钟源会被拦截
@@ -6563,7 +6565,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 
 #### 公告（`disc.notice`）
 
-**性质**：原始数据 · **版本**：1.2.0  
+**性质**：原始数据 · **版本**：1.3.0  
 公告检索（单票/日期/类别/区间）与公告信号（回购/减持/增持/股权激励证据行）。 公告标题与元数据为资讯源直采；signal_* 为窗口判定的薄计算（证据行仍为公告原值）。
 数据来源：披露公告库(含港股)。
 单位口径：window=枚举 "7d"\|"1m"\|"3m"\|"6m"\|"1y"\|"3y"\|"5y" 或天数整数；date=YYYY-MM-DD。
@@ -6571,7 +6573,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `notice.query_by_symbol` | 单票公告列表 | 原始数据 | L0 | `sym:string` — 6 位裸码（港股 5 位） · `window:string?` — 时间窗 · `type_regex:string?` — 类型正则 · `limit:int?` | ARR · 公告行（date/title/type/url/pdf_url）；字段 date:string（公告日） / announce_date:string（公告日（同 date）） / available_at:string?（入库可见时间） / code:string（证券代码） / name:string（证券简称） / type:string（公告类型） / title:string（标题） / url:string?（网页链接） / pdf_url:string?（PDF 链接） | — | 例：`cli.call("notice.query_by_symbol", sym='600519', window='3m', type_regex='', limit=20)`
+| `notice.query_by_symbol` | 单票公告列表 | 原始数据 | L0 | `sym:string` — 6 位裸码（港股 5 位） · `window:string?` — 时间窗 · `type_regex:string?` — 类型正则 · `limit:int?` — 根数，服务端缺省 500 · `market:string?` — 缺省按 sym 推断（6 位=cn / 5 位=hk）；显式传 cn/hk 覆盖，不支持的市场返空 | ARR · 公告行（date/title/type/url/pdf_url）；字段 date:string（公告日） / announce_date:string（公告日（同 date）） / available_at:string?（入库可见时间） / code:string（证券代码） / name:string（证券简称） / type:string（公告类型） / title:string（标题） / url:string?（网页链接） / pdf_url:string?（PDF 链接） | — | 例：`cli.call("notice.query_by_symbol", sym='600519', window='3m', type_regex='', limit=20)`
 | `notice.query_recent` | 近期公告（全市场） | 原始数据 | L0 | `window:string?` · `type_regex:string?` · `limit:int?` · `market:string?` — 缺省 cn | ARR · 公告行（date/title/type/url/pdf_url）；字段 date:string（公告日） / announce_date:string（公告日（同 date）） / available_at:string?（入库可见时间） / code:string（证券代码） / name:string（证券简称） / type:string（公告类型） / title:string（标题） / url:string?（网页链接） / pdf_url:string?（PDF 链接） | — | 例：`cli.call("notice.query_recent", window='7d', type_regex='', limit=50)`
 | `notice.query_by_category` | 按类别查公告 | 原始数据 | L0 | `category:string` · `window:string?` · `limit:int?` · `market:string?` — 缺省 cn；网关按标的注册表校验，港/美股显式传 hk/us | ARR · 公告行（date/title/type/url/pdf_url）；字段 date:string（公告日） / announce_date:string（公告日（同 date）） / available_at:string?（入库可见时间） / code:string（证券代码） / name:string（证券简称） / type:string（公告类型） / title:string（标题） / url:string?（网页链接） / pdf_url:string?（PDF 链接） | — | 例：`cli.call("notice.query_by_category", category='回购', window='1m', limit=20)`
 | `notice.query_on_date` | 指定日期公告 | 原始数据 | L0 | `date:string` · `type_regex:string?` · `limit:int?` · `market:string?` — 缺省 cn；网关按标的注册表校验，港/美股显式传 hk/us | ARR · 公告行（date/title/type/url/pdf_url）；字段 date:string（公告日） / announce_date:string（公告日（同 date）） / available_at:string?（入库可见时间） / code:string（证券代码） / name:string（证券简称） / type:string（公告类型） / title:string（标题） / url:string?（网页链接） / pdf_url:string?（PDF 链接） | — | 例：`cli.call("notice.query_on_date", date='2026-09-30')`
