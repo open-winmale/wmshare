@@ -8759,7 +8759,174 @@
             ]
           },
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "bondCode",
+              "type": "string",
+              "optional": false,
+              "desc": "转债代码"
+            },
+            {
+              "name": "bondName",
+              "type": "string",
+              "optional": false,
+              "desc": "转债简称"
+            },
+            {
+              "name": "stockCode",
+              "type": "string",
+              "optional": false,
+              "desc": "正股代码"
+            },
+            {
+              "name": "stockName",
+              "type": "string",
+              "optional": false,
+              "desc": "正股简称"
+            },
+            {
+              "name": "convertPrice",
+              "type": "float64",
+              "optional": true,
+              "desc": "当期转股价"
+            },
+            {
+              "name": "convertPriceInitial",
+              "type": "float64",
+              "optional": true,
+              "desc": "初始转股价"
+            },
+            {
+              "name": "bondPrice",
+              "type": "float64",
+              "optional": true,
+              "desc": "转债价（元，面值 100）"
+            },
+            {
+              "name": "stockPrice",
+              "type": "float64",
+              "optional": true,
+              "desc": "正股现价"
+            },
+            {
+              "name": "transferValue",
+              "type": "float64",
+              "optional": true,
+              "desc": "转股价值"
+            },
+            {
+              "name": "premiumRatio",
+              "type": "float64",
+              "optional": true,
+              "desc": "转股溢价率（百分比数值 4.87 = +4.87%，可为负）",
+              "unit": "百分数→小数",
+              "range": [
+                -100,
+                1000
+              ]
+            },
+            {
+              "name": "remainSize",
+              "type": "float64",
+              "optional": true,
+              "desc": "未转股余额（元）"
+            },
+            {
+              "name": "issueScale",
+              "type": "float64",
+              "optional": true,
+              "desc": "发行规模（元）"
+            },
+            {
+              "name": "couponExplain",
+              "type": "string",
+              "optional": true,
+              "desc": "票面利率说明（含分年票息表）"
+            },
+            {
+              "name": "couponIr",
+              "type": "float64",
+              "optional": true,
+              "desc": "当年票息（百分比数值，随剩余年限变化，非恒定）",
+              "unit": "百分数→小数",
+              "range": [
+                0,
+                0.15
+              ]
+            },
+            {
+              "name": "bondExpire",
+              "type": "float64",
+              "optional": true,
+              "desc": "债券年限（年，不是价格）"
+            },
+            {
+              "name": "redeemValue",
+              "type": "float64",
+              "optional": true,
+              "desc": "到期赎回价（元，面值的百分比数值）"
+            },
+            {
+              "name": "valueDate",
+              "type": "string",
+              "optional": true,
+              "desc": "转股价值基准日"
+            },
+            {
+              "name": "redeemTrig",
+              "type": "float64",
+              "optional": true,
+              "desc": "强赎触发价（正股口径）"
+            },
+            {
+              "name": "resaleTrig",
+              "type": "float64",
+              "optional": true,
+              "desc": "回售触发价（正股口径）"
+            },
+            {
+              "name": "transferStart",
+              "type": "string",
+              "optional": true,
+              "desc": "转股起始日"
+            },
+            {
+              "name": "expireDate",
+              "type": "string",
+              "optional": true,
+              "desc": "到期日 YYYY-MM-DD"
+            },
+            {
+              "name": "listDate",
+              "type": "string",
+              "optional": true,
+              "desc": "上市日"
+            },
+            {
+              "name": "asOf",
+              "type": "string",
+              "optional": true,
+              "desc": "快照日 YYYY-MM-DD"
+            },
+            {
+              "name": "quoteUrl",
+              "type": "string",
+              "optional": true,
+              "desc": "行情页链接"
+            },
+            {
+              "name": "detailUrl",
+              "type": "string",
+              "optional": true,
+              "desc": "详情页链接"
+            },
+            {
+              "name": "outstanding",
+              "type": "bool",
+              "optional": false,
+              "desc": "在市（未转股余额>0 且未到期）"
+            }
+          ]
         },
         {
           "name": "cbond.terms",
@@ -8769,7 +8936,98 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "bondCode",
+              "type": "string",
+              "optional": false,
+              "desc": "转债代码"
+            },
+            {
+              "name": "bondName",
+              "type": "string",
+              "optional": false,
+              "desc": "转债简称"
+            },
+            {
+              "name": "asOf",
+              "type": "string",
+              "optional": false,
+              "desc": "档案日 YYYY-MM-DD"
+            },
+            {
+              "name": "resetClause",
+              "type": "string",
+              "optional": false,
+              "desc": "下修条款原文"
+            },
+            {
+              "name": "callClause",
+              "type": "string",
+              "optional": false,
+              "desc": "强赎条款原文"
+            },
+            {
+              "name": "putClause",
+              "type": "string",
+              "optional": false,
+              "desc": "回售条款原文"
+            },
+            {
+              "name": "guarantor",
+              "type": "string",
+              "optional": false,
+              "desc": "担保人"
+            },
+            {
+              "name": "guaranteeType",
+              "type": "string",
+              "optional": false,
+              "desc": "担保方式"
+            },
+            {
+              "name": "issueObject",
+              "type": "string",
+              "optional": false,
+              "desc": "发行对象"
+            },
+            {
+              "name": "remark",
+              "type": "string",
+              "optional": false,
+              "desc": "备注"
+            },
+            {
+              "name": "suitability",
+              "type": "string",
+              "optional": false,
+              "desc": "适当性要求"
+            },
+            {
+              "name": "bondRating",
+              "type": "string",
+              "optional": false,
+              "desc": "债项评级"
+            },
+            {
+              "name": "issueRating",
+              "type": "string",
+              "optional": false,
+              "desc": "发行时评级"
+            },
+            {
+              "name": "newestRating",
+              "type": "string",
+              "optional": false,
+              "desc": "最新评级"
+            },
+            {
+              "name": "ratingComp",
+              "type": "string",
+              "optional": false,
+              "desc": "评级信息（源 rating_comp 透传）"
+            }
+          ]
         },
         {
           "name": "cbond.terms_list",
@@ -8993,7 +9251,41 @@
             ]
           },
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "n",
+              "type": "int",
+              "optional": false,
+              "desc": "计入截面的只数（剔除无价与已到期）"
+            },
+            {
+              "name": "priceMedian",
+              "type": "float64",
+              "optional": false,
+              "desc": "转债价中位数（元）"
+            },
+            {
+              "name": "premiumMedian",
+              "type": "float64",
+              "optional": false,
+              "desc": "溢价率中位数（百分数口径，可为负）",
+              "unit": "百分数→小数",
+              "range": [
+                -100,
+                1000
+              ]
+            },
+            {
+              "name": "discountN",
+              "type": "int",
+              "optional": false,
+              "desc": "折价只数（溢价率为负）",
+              "range": [
+                0,
+                2000
+              ]
+            }
+          ]
         },
         {
           "name": "cbond.concepts_of",
@@ -9058,7 +9350,48 @@
             ]
           },
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "bondCode",
+              "type": "string",
+              "optional": false,
+              "desc": "转债代码"
+            },
+            {
+              "name": "asOf",
+              "type": "string",
+              "optional": false,
+              "desc": "公告日 YYYY-MM-DD"
+            },
+            {
+              "name": "endDate",
+              "type": "string",
+              "optional": false,
+              "desc": "截止日 YYYY-MM-DD"
+            },
+            {
+              "name": "remainSize",
+              "type": "float64",
+              "optional": false,
+              "desc": "剩余规模（元）"
+            },
+            {
+              "name": "convertedRatio",
+              "type": "float64",
+              "optional": false,
+              "desc": "累计已转股比例（小数；源百分比数值已 /100）",
+              "range": [
+                0,
+                1
+              ]
+            },
+            {
+              "name": "convertPrice",
+              "type": "float64",
+              "optional": false,
+              "desc": "当期转股价（元）"
+            }
+          ]
         },
         {
           "name": "cbond.share_list",
@@ -9078,7 +9411,50 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "bondCode",
+              "type": "string",
+              "optional": false,
+              "desc": "转债代码"
+            },
+            {
+              "name": "asOf",
+              "type": "string",
+              "optional": false,
+              "desc": "档案日 YYYY-MM-DD"
+            },
+            {
+              "name": "itemCount",
+              "type": "int",
+              "optional": false,
+              "desc": "募投项目数"
+            },
+            {
+              "name": "items",
+              "type": "array",
+              "optional": false,
+              "desc": "募投项目列表（项字段 name/planInvest/planInput/actualInput/yield/recoverPeriod）"
+            },
+            {
+              "name": "planInputTotal",
+              "type": "float64",
+              "optional": false,
+              "desc": "计划投入合计（元，缺值 nil）"
+            },
+            {
+              "name": "summary",
+              "type": "string",
+              "optional": false,
+              "desc": "整段用途说明"
+            },
+            {
+              "name": "progress",
+              "type": "string",
+              "optional": false,
+              "desc": "项目进度"
+            }
+          ]
         },
         {
           "name": "cbond.project_of",

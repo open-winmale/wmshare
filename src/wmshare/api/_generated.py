@@ -40,6 +40,11 @@ BonusIndex_field_loadRow = TypedDict("BonusIndex_field_loadRow", {"idx": NotRequ
 BonusIndex_field_load_analysisRow = TypedDict("BonusIndex_field_load_analysisRow", {"idx": NotRequired[Any]})
 BuybackSnapshotRow = TypedDict("BuybackSnapshotRow", {"exec_1y": float, "exec_total": float, "plan_1y": float, "plan_total": float, "plan_1y_cancel": float, "plan_total_cancel": float})
 CbondCardRow = TypedDict("CbondCardRow", {"quote": Any, "terms": Any, "counts": Any, "region": str, "concepts": Any, "projects": Any, "share": Any, "holders": Any, "institution": Any})
+CbondOne_quoteRow = TypedDict("CbondOne_quoteRow", {"bondCode": str, "bondName": str, "stockCode": str, "stockName": str, "convertPrice": NotRequired[float], "convertPriceInitial": NotRequired[float], "bondPrice": NotRequired[float], "stockPrice": NotRequired[float], "transferValue": NotRequired[float], "premiumRatio": NotRequired[float], "remainSize": NotRequired[float], "issueScale": NotRequired[float], "couponExplain": NotRequired[str], "couponIr": NotRequired[float], "bondExpire": NotRequired[float], "redeemValue": NotRequired[float], "valueDate": NotRequired[str], "redeemTrig": NotRequired[float], "resaleTrig": NotRequired[float], "transferStart": NotRequired[str], "expireDate": NotRequired[str], "listDate": NotRequired[str], "asOf": NotRequired[str], "quoteUrl": NotRequired[str], "detailUrl": NotRequired[str], "outstanding": bool})
+CbondTermsRow = TypedDict("CbondTermsRow", {"bondCode": str, "bondName": str, "asOf": str, "resetClause": str, "callClause": str, "putClause": str, "guarantor": str, "guaranteeType": str, "issueObject": str, "remark": str, "suitability": str, "bondRating": str, "issueRating": str, "newestRating": str, "ratingComp": str})
+CbondMarketRow = TypedDict("CbondMarketRow", {"n": int, "priceMedian": float, "premiumMedian": float, "discountN": int})
+CbondLatest_shareRow = TypedDict("CbondLatest_shareRow", {"bondCode": str, "asOf": str, "endDate": str, "remainSize": float, "convertedRatio": float, "convertPrice": float})
+CbondProjectsRow = TypedDict("CbondProjectsRow", {"bondCode": str, "asOf": str, "itemCount": int, "items": Any, "planInputTotal": float, "summary": str, "progress": str})
 EquityQuery_buyback_detailRow = TypedDict("EquityQuery_buyback_detailRow", {"repurchase_shares": NotRequired[float], "repurchase_amount": NotRequired[float], "notice_date": NotRequired[str]})
 EquityQuery_exec_changeRow = TypedDict("EquityQuery_exec_changeRow", {"end_date": NotRequired[str], "holder_name": NotRequired[str], "change_num": NotRequired[float], "average_price": NotRequired[float]})
 EquityQuery_exec_change_atRow = TypedDict("EquityQuery_exec_change_atRow", {"end_date": NotRequired[str], "holder_name": NotRequired[str], "change_num": NotRequired[float], "average_price": NotRequired[float]})
@@ -573,12 +578,18 @@ class CbondNS(_Ns):
         """
         return _out(self._client.call("cbond.card", code=code, _raw=_raw), _raw)
 
-    def one_quote(self, code: Any, _raw: bool = False) -> Any:
-        """单债最新快照（只 fmt 命中行）"""
+    def one_quote(self, code: Any, _raw: bool = False) -> CbondOne_quoteRow | dict[str, Any]:
+        """单债最新快照（只 fmt 命中行）
+
+:returns: MAP · 规范化快照行（键位同 cbond.latest_quotes 行；未收录返空对象）
+        """
         return _out(self._client.call("cbond.one_quote", code=code, _raw=_raw), _raw)
 
-    def terms(self, code: Any, _raw: bool = False) -> Any:
-        """转债条款档案（条款原文/评级/担保）"""
+    def terms(self, code: Any, _raw: bool = False) -> CbondTermsRow | dict[str, Any]:
+        """转债条款档案（条款原文/评级/担保）
+
+:returns: MAP · 条款原文与评级（terms DAG 未跑/未收录该债返空对象）
+        """
         return _out(self._client.call("cbond.terms", code=code, _raw=_raw), _raw)
 
     def terms_list(self, _raw: bool = False) -> Any:
@@ -608,8 +619,11 @@ class CbondNS(_Ns):
         """正股近 5 年转债相关公告（上限 200）"""
         return _out(self._client.call("cbond.notices", code=code, limit=limit, _raw=_raw), _raw)
 
-    def market(self, _raw: bool = False) -> Any:
-        """转债市场截面（价格/溢价中位数与折价只数）"""
+    def market(self, _raw: bool = False) -> CbondMarketRow | dict[str, Any]:
+        """转债市场截面（价格/溢价中位数与折价只数）
+
+:returns: MAP · 中位数与折价只数
+        """
         return _out(self._client.call("cbond.market", _raw=_raw), _raw)
 
     def concepts_of(self, stk: Any, _raw: bool = False) -> Any:
@@ -632,16 +646,22 @@ class CbondNS(_Ns):
         """机构持仓聚合（底层读取）"""
         return _out(self._client.call("cbond.fund_hold_of", code=code, _raw=_raw), _raw)
 
-    def latest_share(self, code: Any, _raw: bool = False) -> Any:
-        """最新转股结果（剩余规模与已转股比例）"""
+    def latest_share(self, code: Any, _raw: bool = False) -> CbondLatest_shareRow | dict[str, Any]:
+        """最新转股结果（剩余规模与已转股比例）
+
+:returns: MAP · 最新转股结果行（该债未披露过转股结果返空对象）
+        """
         return _out(self._client.call("cbond.latest_share", code=code, _raw=_raw), _raw)
 
     def share_list(self, code: Any, _raw: bool = False) -> Any:
         """转股结果公告序列（约 24 份覆盖 6 年）"""
         return _out(self._client.call("cbond.share_list", code=code, _raw=_raw), _raw)
 
-    def projects(self, code: Any, _raw: bool = False) -> Any:
-        """转债募集资金投向"""
+    def projects(self, code: Any, _raw: bool = False) -> CbondProjectsRow | dict[str, Any]:
+        """转债募集资金投向
+
+:returns: MAP · 募投项目与用途说明（募投 DAG 未跑/未收录该债返空对象）
+        """
         return _out(self._client.call("cbond.projects", code=code, _raw=_raw), _raw)
 
     def project_of(self, code: Any, _raw: bool = False) -> Any:

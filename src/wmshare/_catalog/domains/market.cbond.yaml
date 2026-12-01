@@ -1,5 +1,5 @@
 id: market.cbond
-version: 1.4.1
+version: 1.5.0
 cn: 可转债
 kind: raw
 category: market
@@ -87,8 +87,76 @@ functions:
           - {name: share, type: object, cn: 转股结果（结构同 cbond.latest_share，无数据为空对象）}
           - {name: holders, type: object, cn: 十大持有人（结构同 cbond.holders，无数据为空对象）}
           - {name: institution, type: object, cn: 机构持仓（结构同 cbond.institution，无数据为空对象）}
-  - {name: cbond.one_quote, cn: 单债最新快照（只 fmt 命中行）, layer: L0, units: {premiumRatio: percent, couponIr: percent}, ranges: {premiumRatio: [-100, 1000], couponIr: [0, 0.15]}}
-  - {name: cbond.terms, cn: 转债条款档案（条款原文/评级/担保）, layer: L0}
+  - name: cbond.one_quote
+    cn: 单债最新快照（只 fmt 命中行）
+    layer: L0
+    units: {premiumRatio: percent, couponIr: percent}
+    ranges: {premiumRatio: [-100, 1000], couponIr: [0, 0.15]}
+    returns:
+      desc: MAP · 规范化快照行（键位同 cbond.latest_quotes 行；未收录返空对象）
+      shape:
+        kind: object
+        cn: 转债快照行
+        fields:
+          - {name: bondCode, type: string, cn: 转债代码}
+          - {name: bondName, type: string, cn: 转债简称}
+          - {name: stockCode, type: string, cn: 正股代码}
+          - {name: stockName, type: string, cn: 正股简称}
+          - {name: convertPrice, type: float64, cn: 当期转股价, optional: true}
+          - {name: convertPriceInitial, type: float64, cn: 初始转股价, optional: true}
+          - {name: bondPrice, type: float64, cn: 转债价（元，面值 100）, optional: true}
+          - {name: stockPrice, type: float64, cn: 正股现价, optional: true}
+          - {name: transferValue, type: float64, cn: 转股价值, optional: true}
+          - {name: premiumRatio, type: float64, cn: 转股溢价率（百分比数值 4.87 = +4.87%，可为负）, optional: true}
+          - {name: remainSize, type: float64, cn: 未转股余额（元）, optional: true}
+          - {name: issueScale, type: float64, cn: 发行规模（元）, optional: true}
+          - {name: couponExplain, type: string, cn: 票面利率说明（含分年票息表）, optional: true}
+          - {name: couponIr, type: float64, cn: 当年票息（百分比数值，随剩余年限变化，非恒定）, optional: true}
+          - {name: bondExpire, type: float64, cn: 债券年限（年，不是价格）, optional: true}
+          - {name: redeemValue, type: float64, cn: 到期赎回价（元，面值的百分比数值）, optional: true}
+          - {name: valueDate, type: string, cn: 转股价值基准日, optional: true}
+          - {name: redeemTrig, type: float64, cn: 强赎触发价（正股口径）, optional: true}
+          - {name: resaleTrig, type: float64, cn: 回售触发价（正股口径）, optional: true}
+          - {name: transferStart, type: string, cn: 转股起始日, optional: true}
+          - {name: expireDate, type: string, cn: 到期日 YYYY-MM-DD, optional: true}
+          - {name: listDate, type: string, cn: 上市日, optional: true}
+          - {name: asOf, type: string, cn: 快照日 YYYY-MM-DD, optional: true}
+          - {name: quoteUrl, type: string, cn: 行情页链接, optional: true}
+          - {name: detailUrl, type: string, cn: 详情页链接, optional: true}
+          - {name: outstanding, type: bool, cn: 在市（未转股余额>0 且未到期）}
+    example: 'cbond.one_quote("127119")'
+    notes:
+      - 双源一致：上游 xs:catalog returns_shape 注解（query.xs，与 latest_quotes 同一
+        fmt_quote 投影）+ 2026-12-01 实拍 127119 键位超集命中；声明的是平台注解的
+        26 核心键，实拍另有逐债指标/评级/理论价值等约 50 扩展键暂不入合同
+  - name: cbond.terms
+    cn: 转债条款档案（条款原文/评级/担保）
+    layer: L0
+    returns:
+      desc: MAP · 条款原文与评级（terms DAG 未跑/未收录该债返空对象）
+      shape:
+        kind: object
+        cn: 条款档案行
+        fields:
+          - {name: bondCode, type: string, cn: 转债代码}
+          - {name: bondName, type: string, cn: 转债简称}
+          - {name: asOf, type: string, cn: 档案日 YYYY-MM-DD}
+          - {name: resetClause, type: string, cn: 下修条款原文}
+          - {name: callClause, type: string, cn: 强赎条款原文}
+          - {name: putClause, type: string, cn: 回售条款原文}
+          - {name: guarantor, type: string, cn: 担保人}
+          - {name: guaranteeType, type: string, cn: 担保方式}
+          - {name: issueObject, type: string, cn: 发行对象}
+          - {name: remark, type: string, cn: 备注}
+          - {name: suitability, type: string, cn: 适当性要求}
+          - {name: bondRating, type: string, cn: 债项评级}
+          - {name: issueRating, type: string, cn: 发行时评级}
+          - {name: newestRating, type: string, cn: 最新评级}
+          - {name: ratingComp, type: string, cn: 评级信息（源 rating_comp 透传）}
+    example: 'cbond.terms("127119")'
+    notes:
+      - 双源一致：上游 fmt_terms 显式投影（query.xs:591 十五键）+ 2026-12-01 实拍
+        127119 键位逐一命中
   - {name: cbond.terms_list, cn: 转债条款档案全表（terms DAG 未跑返回空）, layer: L1}
   - {name: cbond.counts, cn: 强赎/下修/回售三项计数与窗口, layer: L0, ranges: {callHits: [0, 30], resetHits: [0, 30], putHits: [0, 30]}}
   - {name: cbond.count_hits, cn: 正股收盘≥触发价天数（按交易日窗）, layer: L0, notes: ['窗口按交易日非日历日；序列新→旧须配 $KLINE_HAS 掩码']}
@@ -125,13 +193,69 @@ functions:
             - {name: amount, type: float64, cn: 成交额（元）, optional: true}
             - {name: turnover, type: float64, cn: 换手率, optional: true}
   - {name: cbond.notices, cn: 正股近 5 年转债相关公告（上限 200）, layer: L0}
-  - {name: cbond.market, cn: 转债市场截面（价格/溢价中位数与折价只数）, layer: L0, units: {premiumMedian: percent}, ranges: {premiumMedian: [-100, 1000], discountN: [0, 2000]}}
+  - name: cbond.market
+    cn: 转债市场截面（价格/溢价中位数与折价只数）
+    layer: L0
+    units: {premiumMedian: percent}
+    ranges: {premiumMedian: [-100, 1000], discountN: [0, 2000]}
+    returns:
+      desc: MAP · 中位数与折价只数
+      shape:
+        kind: object
+        cn: 市场截面
+        fields:
+          - {name: n, type: int, cn: 计入截面的只数（剔除无价与已到期）}
+          - {name: priceMedian, type: float64, cn: 转债价中位数（元）}
+          - {name: premiumMedian, type: float64, cn: 溢价率中位数（百分数口径，可为负）}
+          - {name: discountN, type: int, cn: 折价只数（溢价率为负）}
+    example: 'cbond.market()'
+    notes:
+      - 双源一致：上游 query.xs 显式返回（:950 四键）+ 2026-12-01 实拍四键一致；
+        只读最新快照，不跑 live overlay 不逐债读 K
   - {name: cbond.concepts_of, cn: 正股概念标签（精确题材匹配前 12）, layer: L0}
   - {name: cbond.holders, cn: 十大持有人最新报告, layer: L0}
   - {name: cbond.holders_list, cn: 十大持有人报告序列, layer: L1}
   - {name: cbond.institution, cn: 机构持仓（基金数与持仓市值下限）, layer: L0}
   - {name: cbond.fund_hold_of, cn: 机构持仓聚合（底层读取）, layer: L1}
-  - {name: cbond.latest_share, cn: 最新转股结果（剩余规模与已转股比例）, layer: L0, ranges: {convertedRatio: [0, 1]}}
+  - name: cbond.latest_share
+    cn: 最新转股结果（剩余规模与已转股比例）
+    layer: L0
+    ranges: {convertedRatio: [0, 1]}
+    returns:
+      desc: MAP · 最新转股结果行（该债未披露过转股结果返空对象）
+      shape:
+        kind: object
+        cn: 转股结果行
+        fields:
+          - {name: bondCode, type: string, cn: 转债代码}
+          - {name: asOf, type: string, cn: 公告日 YYYY-MM-DD}
+          - {name: endDate, type: string, cn: 截止日 YYYY-MM-DD}
+          - {name: remainSize, type: float64, cn: 剩余规模（元）}
+          - {name: convertedRatio, type: float64, cn: 累计已转股比例（小数；源百分比数值已 /100）}
+          - {name: convertPrice, type: float64, cn: 当期转股价（元）}
+    example: 'cbond.latest_share("127110")'
+    notes:
+      - 双源一致：上游 fmt_share 显式投影（query.xs:672，/100 转小数）+ 2026-12-01
+        实拍 127110/110077 六键逐一命中
   - {name: cbond.share_list, cn: 转股结果公告序列（约 24 份覆盖 6 年）, layer: L1}
-  - {name: cbond.projects, cn: 转债募集资金投向, layer: L0}
+  - name: cbond.projects
+    cn: 转债募集资金投向
+    layer: L0
+    returns:
+      desc: MAP · 募投项目与用途说明（募投 DAG 未跑/未收录该债返空对象）
+      shape:
+        kind: object
+        cn: 募投档案
+        fields:
+          - {name: bondCode, type: string, cn: 转债代码}
+          - {name: asOf, type: string, cn: 档案日 YYYY-MM-DD}
+          - {name: itemCount, type: int, cn: 募投项目数}
+          - {name: items, type: array, cn: 募投项目列表（项字段 name/planInvest/planInput/actualInput/yield/recoverPeriod）, items: {type: object}}
+          - {name: planInputTotal, type: float64, cn: 计划投入合计（元，缺值 nil）}
+          - {name: summary, type: string, cn: 整段用途说明}
+          - {name: progress, type: string, cn: 项目进度}
+    example: 'cbond.projects("127119")'
+    notes:
+      - 双源一致：上游 fmt_project 显式投影（query.xs:630，金额单位元已由 DAG 从
+        万元换算）+ 2026-12-01 实拍 127119 七键+items 六键逐一命中
   - {name: cbond.project_of, cn: 募集资金投向档案（底层读取）, layer: L1}

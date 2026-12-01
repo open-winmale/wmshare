@@ -6196,7 +6196,7 @@ A 股交易日历——区间交易日、是否开市、之后 N 个交易日。
 
 #### 可转债（`market.cbond`）
 
-**性质**：原始数据 · **版本**：1.4.1  
+**性质**：原始数据 · **版本**：1.5.0  
 可转债合约快照、条款事件（下修/回售/赎回等）、正股关联、强赎触发计数、 独立日 K 与盘中 1 分钟。日 K 无复权（转债无除权口径）。
 数据来源：发行条款披露、平台数据服务。
 单位口径：price=元（转债价/转股价，面值 100 口径）；ratio=小数（SDK 基础单位；上游 percent 已按 percent 声明换算）。
@@ -6230,8 +6230,8 @@ A 股交易日历——区间交易日、是否开市、之后 N 个交易日。
 | `cbond.min1_meta` | 转债盘中元信息 | 原始数据 | L0 | `code:any`（签名） | MAP · 元信息 | — | 例：`cli.call("cbond.min1_meta", code='113050')`
 | `cbond.universe_codes` | 转债代码全集 | 原始数据 | L0 | — | ARR · 代码 | — | 例：`cli.call("cbond.universe_codes")`
 | `cbond.card` | 转债个券详情（一次全量返回九键；退市/停牌债 quote 为空、counts 为 nil，其余按债键照常返回） | 原始数据 | L0 | `code:any`（签名） | MAP · {quote, terms, counts, region, concepts, projects, share, holders, institution} | — | 例：`cli.call("cbond.card", code='127119')`
-| `cbond.one_quote` | 单债最新快照（只 fmt 命中行） | 原始数据 | L0 | `code:any`（签名） | MAP · 规范化快照行 | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；量级界 `premiumRatio`、`couponIr` | 例：`cli.call("cbond.one_quote", code='127119')`
-| `cbond.terms` | 转债条款档案（条款原文/评级/担保） | 原始数据 | L0 | `code:any`（签名） | MAP · 条款原文与评级 | — | 例：`cli.call("cbond.terms", code='127119')`
+| `cbond.one_quote` | 单债最新快照（只 fmt 命中行） | 原始数据 | L0 | `code:any`（签名） | MAP · 规范化快照行（键位同 cbond.latest_quotes 行；未收录返空对象） | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；量级界 `premiumRatio`、`couponIr` | 例：`cli.call("cbond.one_quote", code='127119')`
+| `cbond.terms` | 转债条款档案（条款原文/评级/担保） | 原始数据 | L0 | `code:any`（签名） | MAP · 条款原文与评级（terms DAG 未跑/未收录该债返空对象） | — | 例：`cli.call("cbond.terms", code='127119')`
 | `cbond.terms_list` | 转债条款档案全表（terms DAG 未跑返回空） | 原始数据 | L1 | — | ARR · 条款档案行 | — | 例：`cli.call("cbond.terms_list")`
 | `cbond.counts` | 强赎/下修/回售三项计数与窗口 | 原始数据 | L0 | `code:any`（签名） | MAP · 计数与窗口 | 量级界 `callHits`、`resetHits`、`putHits` | 例：`cli.call("cbond.counts", code='127119')`
 | `cbond.count_hits` | 正股收盘≥触发价天数（按交易日窗） | 原始数据 | L0 | `code:any` · `trig:any` · `window:any`（签名） | int | — | 例：`cli.call("cbond.count_hits", code='113050', trig=130, window=30)`
@@ -6244,9 +6244,9 @@ A 股交易日历——区间交易日、是否开市、之后 N 个交易日。
 | `cbond.holders_list` | 十大持有人报告序列 | 原始数据 | L1 | `code:any`（签名） | ARR · 持有人报告 | — | 例：`cli.call("cbond.holders_list", code='127119')`
 | `cbond.institution` | 机构持仓（基金数与持仓市值下限） | 原始数据 | L0 | `code:any`（签名） | MAP · 基金数与持仓市值 | — | 例：`cli.call("cbond.institution", code='127119')`
 | `cbond.fund_hold_of` | 机构持仓聚合（底层读取） | 原始数据 | L1 | `code:any`（签名） | MAP · 基金数与持仓市值 | — | 例：`cli.call("cbond.fund_hold_of", code='127119')`
-| `cbond.latest_share` | 最新转股结果（剩余规模与已转股比例） | 原始数据 | L0 | `code:any`（签名） | MAP · 剩余规模与已转股比例 | 量级界 `convertedRatio` | 例：`cli.call("cbond.latest_share", code='127119')`
+| `cbond.latest_share` | 最新转股结果（剩余规模与已转股比例） | 原始数据 | L0 | `code:any`（签名） | MAP · 最新转股结果行（该债未披露过转股结果返空对象） | 量级界 `convertedRatio` | 例：`cli.call("cbond.latest_share", code='127110')`
 | `cbond.share_list` | 转股结果公告序列（约 24 份覆盖 6 年） | 原始数据 | L1 | `code:any`（签名） | ARR · 剩余规模/已转股比例 | — | 例：`cli.call("cbond.share_list", code='127119')`
-| `cbond.projects` | 转债募集资金投向 | 原始数据 | L0 | `code:any`（签名） | MAP · 募投项目与用途说明 | — | 例：`cli.call("cbond.projects", code='127119')`
+| `cbond.projects` | 转债募集资金投向 | 原始数据 | L0 | `code:any`（签名） | MAP · 募投项目与用途说明（募投 DAG 未跑/未收录该债返空对象） | — | 例：`cli.call("cbond.projects", code='127119')`
 | `cbond.project_of` | 募集资金投向档案（底层读取） | 原始数据 | L1 | `code:any`（签名） | MAP · 募投项目与用途说明 | — | 例：`cli.call("cbond.project_of", code='127119')`
 
 #### 场内基金（ETF）（`market.fund`）
