@@ -5,8 +5,20 @@
     <link>https://github.com/open-winmale/wmshare</link>
     <description>wmshare 版本变更与接口弃用公告（由 CHANGELOG.md 生成）</description>
     <language>zh-CN</language>
-    <lastBuildDate>Mon, 30 Nov 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Tue, 01 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>wmshare 4.9.6 (2026-12-01)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.9.6</link>
+      <guid isPermaLink="false">wmshare:4.9.6</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **typed 门面字段级返回注解**：`tools/gen_typed_api.py` 从目录 `returns_shape` 为 42 个 object-kind 方法生成函数式 `TypedDict`（如 `BonusSnapshotRow`），返回注解收窄为 `XxxRow | dict[str, Any]`；array/无 shape 方法维持 `-&gt; Any`（默认返回 DataFrame， 不伪造结构）。复合字段类型（`object`/`array`/`ARR`/`map[string]any`）退化 `Any`， `$gte` 等非法 Python 字段名不进 TypedDict。纯注解增强，运行时零变化。
+
+Changed
+- **按需取数护栏（防无界回拉）**：`backtest.run` 的 `begin` 改为必传（`end` 缺省=今天）—— 此前缺省自动回拉 1990 年起全历史（≈1 万根、40 万 EC）；`valuation.daily_basic_multi` 的 `begin` 改为必传——此前缺省开区间按票 × 全窗口（≤1,500 日文档 ≈2~2.6 万 EC/票， 大清单百万级）计费。两者缺省均显式报 `UsageError` 并给按需指引，已登记 [COMPATIBILITY.md](docs/COMPATIBILITY.md) 行为修正。
+- **文档口径**：README/GUIDE/kline.bars 文档不再以「自上市首日全覆盖 / 首拉全史」为 卖点——按需 `n=`（默认 120）为首选，长区间/全史降级为高成本进阶；目录层 `cli.call` 明示直调绕过门面默认值/预检/成本估算。背景：生产实锤两个重度用户全市场全史回拉 （两天合计 ≈3 亿 EC），全部绕开门面防护。</description>
+    </item>
     <item>
       <title>wmshare 4.9.5 (2026-11-30)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.9.5</link>

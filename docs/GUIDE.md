@@ -250,12 +250,12 @@ cli.info.profile("600519")
 
 ### 3.1 单股回测：买卖点 → 成交明细
 
-一条调用出「金叉买 / 死叉卖」的逐笔成交与净值汇总。**按需优先**：传 `begin/end`
-只取回测需要的区间；确需长区间回测时才放开单次上限：
+一条调用出「金叉买 / 死叉卖」的逐笔成交与净值汇总。**按需优先**：`begin` 必传
+（不传会显式报错，不再回拉全历史），`end` 缺省=今天；长区间回测才需要放开单次上限：
 
 ```python
-cli = wmshare.Client.from_env(max_limit=None)      # 默认 500 根不够长区间回测
-res = cli.backtest.run("600519", fast=5, slow=20)  # 收盘价 5/20 日均线交叉
+cli = wmshare.Client.from_env()
+res = cli.backtest.run("600519", fast=5, slow=20, begin="2024-01-01")  # 按需区间；收盘价 5/20 日均线交叉
 res["trades"][:2]
 # [{'date': '2026-07-16', 'side': 'buy', 'price': 1252.0, 'shares': 700,
 #   'amount': 876400.0, 'fee': 262.92, 'reason': '金叉'},

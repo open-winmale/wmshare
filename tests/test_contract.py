@@ -31,8 +31,10 @@ SAMPLES = {
     "tenor": "10年", "brand": "比亚迪", "manufacturer": "比亚迪", "category": "回购",
     # pdf_doc 读面要求 file_key/source_url 至少给一个（2026-11-24 前置校验）
     "file_key": "24ee091286398acebd9c44f354b64b8a73f8522f",
-    # daily_basic_multi（2026-11-19）显式要求 list/tuple，空数组会被拒
+    # daily_basic_multi（2026-11-19）显式要求 list/tuple，空数组会被拒；
+    # begin 必传（4.9.6 按需取数护栏：缺省开区间按票 × 全窗口回拉）
     "symbols": ["600519"],
+    "begin": "2026-11-01",
 }
 _BY_TYPE = {"string": "x", "int": 1, "float": 1.0, "bool": True, "array": [], "object": {}}
 
@@ -115,6 +117,10 @@ def test_core_interface_dispatches(cli, core_id):
     # 必填循环拿不到参数时用 file_key 兜底，避免把合法前置校验当成缺陷。
     if not kwargs and "file_key" in sig.parameters:
         kwargs["file_key"] = SAMPLES["file_key"]
+    # begin 必传的按需护栏（4.9.6）：begin 有默认值（None）但运行时守卫拦截，
+    # 派发测试显式补上以走通取数路径
+    if core_id == "valuation.daily_basic_multi":
+        kwargs["begin"] = SAMPLES["begin"]
     getattr(getattr(cli, ns), method)(**kwargs)
     xs = last_xs(cli)
     assert xs and xs[-1].startswith("return"), f"{core_id} 未生成 return 行：{xs}"

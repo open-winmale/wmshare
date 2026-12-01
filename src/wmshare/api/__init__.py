@@ -1940,7 +1940,7 @@ class ScreenerApi(_Api):
 class BacktestApi(_Api):
     """单股回测：均线买卖点 → 成交明细 + 净值 + 汇总（本地撮合，口径固定）。
 
-    一条调用串完「取全历史日 K → 金叉买/死叉卖 → 次日开盘成交（T+1）→ 100 股整手 →
+    一条调用串完「按需区间取日 K → 金叉买/死叉卖 → 次日开盘成交（T+1）→ 100 股整手 →
     佣金/印花 → 逐笔成交与净值」。成交规则与费用固定在返回的 ``caliber`` 里，
     不建模的部分（历史 ST、分红税、涨跌停排队、日内）逐条写在文档中。
     """
@@ -1964,6 +1964,8 @@ class BacktestApi(_Api):
         收盘平仓（``reason="期末平仓"``）。
 
         :param symbol: 标的代码（6 位裸码；港/美按客户端市场）
+        :param begin: ISO 起日（含），**必传**——缺省会回拉 1990 年起全历史
+            （≈1 万根、40 万 EC）；end 缺省=今天。按需传分析区间
         :param rule: ``ma_cross``（默认）/ ``pe`` / ``pb`` / ``ps`` / ``pr``
         :param fast: 均线快线周期，默认 5（仅 ma_cross）
         :param slow: 均线慢线周期，默认 20，须大于 fast（仅 ma_cross）
@@ -2017,15 +2019,24 @@ class BacktestApi(_Api):
                     f"sell={sell_threshold}", code="params")
         if float(cash) <= 0:
             raise UsageError(f"cash 必须为正数，收到 {cash!r}", code="params")
-        if begin is not None or end is not None:
-            if not (begin and end):
-                raise UsageError("begin 与 end 需同时提供", code="range")
-            for label, value in (("begin", begin), ("end", end)):
-                try:
-                    date.fromisoformat(str(value)[:10])
-                except ValueError:
-                    raise UsageError(f"{label} 需为 YYYY-MM-DD，收到 {value!r}",
-                                     code="range") from None
+        # 按需取数（2026-12-01）：begin 必传——缺省会回拉 1990 年起的全历史
+        # （≈1 万根、40 万 EC）。end 缺省=今天。
+        if not begin:
+            raise UsageError(
+                "backtest.run: begin 必传——缺省会回拉 1990 年起的全历史"
+                "（≈1 万根、40 万 EC）。按需传分析区间，如 begin='2024-01-01'"
+                "（end 缺省=今天）", code="range")
+        try:
+            date.fromisoformat(str(begin)[:10])
+        except ValueError:
+            raise UsageError(f"begin 需为 YYYY-MM-DD，收到 {begin!r}",
+                             code="range") from None
+        if end is not None:
+            try:
+                date.fromisoformat(str(end)[:10])
+            except ValueError:
+                raise UsageError(f"end 需为 YYYY-MM-DD，收到 {end!r}",
+                                 code="range") from None
         # 取数走区间锚点分页（2026-11-24：单次窗口上限 1000，全历史必须分页）。
         # 区间查询本身有 5 年上限，故按 5 年窗口循环拼接；未给区间时取全历史
         # （1990-01-01 起）。EC 仍按请求行数计费：只取区间能省下来。
@@ -2514,8 +2525,9 @@ class ValuationApi(_Api):
            仍是旧口径，同一条序列可能有一次跳变；需要口径一致的长历史请用
            ``total_mv``。
 
-        :param begin: ISO 起日（含），``None``/``""`` = 开区间
-        :param end: ISO 止日（含），``None``/``""`` = 开区间
+        :param begin: ISO 起日（含），**必传**——缺省开区间按票 × 全窗口（≤1,500
+            日文档 ≈2~2.6 万 EC/票）计费，大清单轻松百万级 EC
+        :param end: ISO 止日（含），``None``/``""`` = 今天
         :param fields: list[str] / 逗号字符串 / ``None``（全部 10 个）
         :returns: 统一信封 ``{ok, as_of, data, meta}``；``data`` 为长表
             ``[{date, symbol, field, value}...]``，按 ``(date, field)`` 升序
@@ -2586,8 +2598,9 @@ class ValuationApi(_Api):
         **EC 仍按票计价**（批量省请求次数不省算力），但省掉 N 次调度开销。
 
         :param symbols: 标的清单（list/tuple；``>=200`` 票时提示成本量级）
-        :param begin: ISO 起日（含），``None``/``""`` = 开区间
-        :param end: ISO 止日（含），``None``/``""`` = 开区间
+        :param begin: ISO 起日（含），**必传**——缺省开区间按票 × 全窗口（≤1,500
+            日文档 ≈2~2.6 万 EC/票）计费，大清单轻松百万级 EC
+        :param end: ISO 止日（含），``None``/``""`` = 今天
         :param fields: list[str] / 逗号字符串 / ``None``（全部 10 个）
         :returns: 统一信封；``data`` 为多票长表 ``[{date, symbol, field, value}]``，
             按 ``(symbol, date, field)`` 升序（每票内 date 升序、同日按字段名）；
@@ -2599,6 +2612,14 @@ class ValuationApi(_Api):
         if not syms:
             raise UsageError("symbols 不能为空", code="params")
         syms = list(dict.fromkeys(syms))
+        # 按需取数（2026-12-01）：begin 必传——缺省开区间按票 × 全窗口回拉
+        # （每票 ≤1,500 日文档 ≈2~2.6 万 EC，大清单轻松百万级 EC）。
+        if not begin:
+            raise UsageError(
+                "daily_basic_multi: begin 必传——缺省为开区间回拉，按票 × 全窗口"
+                "（每票 ≤1,500 日文档 ≈2~2.6 万 EC）计费，大清单轻松百万级 EC。"
+                "按需传近期窗口（如 begin=今日前 120 日）；确需长历史请分段拉取，"
+                "并用 cost_estimate 先估", code="params")
         if len(syms) > 200 and self._c.ec_warn_threshold is not None:
             import warnings
             warnings.warn(

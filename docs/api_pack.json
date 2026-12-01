@@ -13914,12 +13914,12 @@
             {
               "name": "begin",
               "required": false,
-              "desc": "ISO 起日（含），``None``/``\"\"`` = 开区间"
+              "desc": "ISO 起日（含），**必传**——缺省开区间按票 × 全窗口（≤1,500"
             },
             {
               "name": "end",
               "required": false,
-              "desc": "ISO 止日（含），``None``/``\"\"`` = 开区间"
+              "desc": "ISO 止日（含），``None``/``\"\"`` = 今天"
             },
             {
               "name": "fields",
@@ -14044,12 +14044,12 @@
             {
               "name": "begin",
               "required": false,
-              "desc": "ISO 起日（含），``None``/``\"\"`` = 开区间"
+              "desc": "ISO 起日（含），**必传**——缺省开区间按票 × 全窗口（≤1,500"
             },
             {
               "name": "end",
               "required": false,
-              "desc": "ISO 止日（含），``None``/``\"\"`` = 开区间"
+              "desc": "ISO 止日（含），``None``/``\"\"`` = 今天"
             },
             {
               "name": "fields",

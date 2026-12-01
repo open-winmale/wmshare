@@ -633,7 +633,7 @@ cli.screener.query(where="$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15
 
 ### 单股回测（`cli.backtest`）
 
-- 一条调用串完「取全历史日 K → 金叉买/死叉卖 → 次日开盘成交（T+1）→ 100 股整手 → 佣金/印花 → 逐笔成交与净值」。成交规则与费用固定在返回的 `caliber` 里， 不建模的部分（历史 ST、分红税、涨跌停排队、日内）逐条写在文档中。
+- 一条调用串完「按需区间取日 K → 金叉买/死叉卖 → 次日开盘成交（T+1）→ 100 股整手 → 佣金/印花 → 逐笔成交与净值」。成交规则与费用固定在返回的 `caliber` 里， 不建模的部分（历史 ST、分红税、涨跌停排队、日内）逐条写在文档中。
 
 #### 组合接口（研究级封装）
 
@@ -650,6 +650,8 @@ cli.screener.query(where="$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15
 两种规则（成交/费用/净值口径完全相同）： `rule="ma_cross"`（默认）用收盘价 SMA：`fast` 上穿 `slow` 买、下穿卖； `rule="pe"/"pb"/"ps"/"pr"` 用估值：当根估值 `<= buy` 买、`>= sell` 卖。 **估值回测核默认取 3 年窗口**（`cli.valuation.hist_stats` 支持 6m~10y，公告日 TTM、PIT），所以估值回测区间自动限制在序列覆盖内， 亏损期等无估值的日子不出信号。
 
 成交：信号当根收盘后确定、**次日开盘**成交（T+1）；100 股整手；现金不足一手 则放弃该次买入（见 `warnings`）。一字板（open==high==low==close）与零量 （停牌占位）顺延到下一根，次数见 `caliber.skipped`。期末未平仓按最后一根 收盘平仓（`reason="期末平仓"`）。
+
+（≈1 万根、40 万 EC）；end 缺省=今天。按需传分析区间
 
 `trades` 每行一笔成交：买入带 date/side/price/shares/amount/fee/reason； 卖出额外带本次闭环的 pnl/ret/hold_days。`summary` 只有 8 个数字； `equity` 是逐日 `[{date, nav}]`。成本口径：佣金 0.03%（最低 5 元）、 卖出印花 0.05%，见 `caliber`；估值规则的 `caliber.valuation` 记录 `{metric, window: "3y"}`。
 
@@ -3292,8 +3294,8 @@ cli.valuation.hist_stats("600519", metric="pe", window="3y")
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位 A 股裸码（自动归一前缀/后缀） |
-| `begin` | string | 否 | `None` | ISO 起日（含），``None``/``""`` = 开区间 |
-| `end` | string | 否 | `None` | ISO 止日（含），``None``/``""`` = 开区间 |
+| `begin` | string | 否 | `None` | ISO 起日（含），**必传**——缺省开区间按票 × 全窗口（≤1,500 |
+| `end` | string | 否 | `None` | ISO 止日（含），``None``/``""`` = 今天 |
 | `fields` | object | 否 | `None` | list[str] / 逗号字符串 / ``None``（全部 10 个） |
 
 **输出**：MAP · {ok, as_of, data: [{date, symbol, field, value}], meta}（8 字段长表，date 升序；as_of=表内最新行日期；meta.window.truncated 标读窗口截断）
@@ -3313,8 +3315,8 @@ cli.valuation.daily_basic("600519", begin="2026-01-01", end="2026-03-31")
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbols` | object | 是 | — | 标的清单（list/tuple；``>=200`` 票时提示成本量级） |
-| `begin` | string | 否 | `None` | ISO 起日（含），``None``/``""`` = 开区间 |
-| `end` | string | 否 | `None` | ISO 止日（含），``None``/``""`` = 开区间 |
+| `begin` | string | 否 | `None` | ISO 起日（含），**必传**——缺省开区间按票 × 全窗口（≤1,500 |
+| `end` | string | 否 | `None` | ISO 止日（含），``None``/``""`` = 今天 |
 | `fields` | object | 否 | `None` | list[str] / 逗号字符串 / ``None``（全部 10 个） |
 
 **输出**：MAP · {ok, as_of, data: [{date, symbol, field, value}], meta}（多票长表，行合同与 daily_basic 一致；meta.per_symbol 给每票 count/oldest_scanned/truncated）

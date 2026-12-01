@@ -89,9 +89,16 @@ def _ts(day: str) -> int:
         tzinfo=dt.timezone(dt.timedelta(hours=8))).timestamp())
 
 
-def test_run_fetches_full_history_and_returns_trades():
+def test_begin_required():
+    """按需取数（2026-12-01）：不传 begin 显式报错，不回拉全历史。"""
     cli = _client(max_limit=None)
-    res = cli.backtest.run("600519", fast=2, slow=3)
+    with pytest.raises(UsageError, match="begin 必传"):
+        cli.backtest.run("600519", fast=2, slow=3)
+
+
+def test_run_fetches_span_and_returns_trades():
+    cli = _client(max_limit=None)
+    res = cli.backtest.run("600519", fast=2, slow=3, begin="1991-01-01")
     lines = _last_json(cli)["xs_lines"]
     # 全历史走区间锚点分页（2026-11-24：单次窗口上限 1000，全历史必须分页）
     assert any("kline.query_at_anchor_adj" in ln for ln in lines)
@@ -132,12 +139,12 @@ def test_window_reduces_fetch_size():
     assert match and int(match.group(1)) <= 1000
 
 
-def test_full_history_works_with_default_max_limit():
-    """默认 max_limit=500 也能取全历史（2026-11-24 起不再需要 max_limit=None）：
+def test_long_span_works_with_default_max_limit():
+    """默认 max_limit=500 也能取长区间（2026-11-24 起不再需要 max_limit=None）：
     每片 ≤500，多片拼接。"""
     rows = _rows()
     cli = _client(rows)                       # 默认 max_limit=500
-    res = cli.backtest.run("600519", fast=2, slow=3)
+    res = cli.backtest.run("600519", fast=2, slow=3, begin="1991-01-01")
     assert res["symbol"] == "600519"
     evals = _eval_calls(cli)
     assert len(evals) > 1                     # 全历史分多片
@@ -151,7 +158,7 @@ def test_full_history_works_with_default_max_limit():
 def test_empty_rows_raise_data_error():
     cli = _client([], max_limit=None)
     with pytest.raises(DataError, match="没有日 K"):
-        cli.backtest.run("600519")
+        cli.backtest.run("600519", begin="1991-01-01")
 
 
 def test_short_window_error():
@@ -165,16 +172,16 @@ def test_short_window_error():
 def test_invalid_params():
     cli = _client(max_limit=None)
     with pytest.raises(UsageError, match="周期不合法"):
-        cli.backtest.run("600519", fast=20, slow=5)
-    with pytest.raises(UsageError, match="begin 与 end"):
-        cli.backtest.run("600519", begin="2024-01-01")
+        cli.backtest.run("600519", fast=20, slow=5, begin="1991-01-01")
+    with pytest.raises(UsageError, match="begin 必传"):
+        cli.backtest.run("600519", fast=2, slow=3)
     with pytest.raises(UsageError, match="YYYY-MM-DD"):
         cli.backtest.run("600519", begin="2024/01/01", end="2024-02-01")
 
 
 def test_unadjusted_warns():
     cli = _client(max_limit=None)
-    res = cli.backtest.run("600519", fast=2, slow=3, adj=None)
+    res = cli.backtest.run("600519", fast=2, slow=3, adj=None, begin="1991-01-01")
     assert any("未复权" in w for w in res["warnings"])
 
 
@@ -188,7 +195,7 @@ def test_pe_rule_fetches_hist_stats_and_trades():
     rows = _rows()
     series = [[_ts(r["date"]), 18.0 if i < 3 else 45.0] for i, r in enumerate(rows)]
     cli = _client(rows, {"series": series}, max_limit=None)
-    res = cli.backtest.run("600519", rule="pe", buy=20, sell=40)
+    res = cli.backtest.run("600519", rule="pe", buy=20, sell=40, begin="1991-01-01")
     calls = _eval_calls(cli)
     hist = [c for c in calls
             if any('HIST_STATS("3y", "pe")' in ln for ln in c["xs_lines"])]
@@ -203,7 +210,7 @@ def test_pe_rule_trims_bars_before_valuation():
     rows = _rows()
     series = [[_ts(r["date"]), 18.0] for r in rows[4:]]
     cli = _client(rows, {"series": series}, max_limit=None)
-    res = cli.backtest.run("600519", rule="pe", buy=20, sell=40)
+    res = cli.backtest.run("600519", rule="pe", buy=20, sell=40, begin="1991-01-01")
     assert res["period"]["start"] == rows[4]["date"]
     assert any("更早的 4 根已剔除" in w for w in res["warnings"])
 
@@ -211,29 +218,29 @@ def test_pe_rule_trims_bars_before_valuation():
 def test_pe_rule_requires_thresholds():
     cli = _client(max_limit=None)
     with pytest.raises(UsageError, match="需要 buy/sell"):
-        cli.backtest.run("600519", rule="pe", buy=20)
+        cli.backtest.run("600519", rule="pe", buy=20, begin="1991-01-01")
     with pytest.raises(UsageError, match="0 < buy < sell"):
-        cli.backtest.run("600519", rule="pe", buy=40, sell=20)
+        cli.backtest.run("600519", rule="pe", buy=40, sell=20, begin="1991-01-01")
 
 
 def test_pe_rule_without_overlap():
     series = [[_ts("2030-01-02"), 18.0]]
     cli = _client(_rows(), {"series": series}, max_limit=None)
     with pytest.raises(DataError, match="没有重叠"):
-        cli.backtest.run("600519", rule="pe", buy=20, sell=40)
+        cli.backtest.run("600519", rule="pe", buy=20, sell=40, begin="1991-01-01")
 
 
 def test_pe_rule_empty_series():
     cli = _client(_rows(), {"series": []}, max_limit=None)
     with pytest.raises(DataError, match="没有 PE 历史序列"):
-        cli.backtest.run("600519", rule="pe", buy=20, sell=40)
+        cli.backtest.run("600519", rule="pe", buy=20, sell=40, begin="1991-01-01")
 
 
 def test_bad_rule_and_ma_alias():
     cli = _client(max_limit=None)
     with pytest.raises(UsageError, match="rule 只支持"):
-        cli.backtest.run("600519", rule="roe")
-    res = cli.backtest.run("600519", rule="ma", fast=2, slow=3)
+        cli.backtest.run("600519", rule="roe", begin="1991-01-01")
+    res = cli.backtest.run("600519", rule="ma", fast=2, slow=3, begin="1991-01-01")
     assert res["rule"] == "ma_cross(fast=2, slow=3)"
 
 

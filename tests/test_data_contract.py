@@ -194,6 +194,14 @@ def test_daily_basic_sorts_long_table_ascending():
     assert got == sorted(got), got
 
 
+def test_daily_basic_multi_begin_required():
+    """按需取数（2026-12-01）：不传 begin 显式报错（开区间按票 × 全窗口回拉）。"""
+    from wmshare.errors import UsageError
+    cli = make_client({"valuation.daily_basic_multi": {"data": []}})
+    with pytest.raises(UsageError, match="begin 必传"):
+        cli.valuation.daily_basic_multi(["600519"])
+
+
 def test_daily_basic_multi_sorts_symbol_date_field():
     """多票长表按 (symbol, date, field) 升序：每票内 date 升序、块间按代码。"""
     rows = [
@@ -204,7 +212,8 @@ def test_daily_basic_multi_sorts_symbol_date_field():
     ]
     cli = make_client({"valuation.daily_basic_multi": {
         "ok": True, "as_of": "2026-11-13", "data": rows, "meta": {}}})
-    env = cli.valuation.daily_basic_multi(["600519", "000001"])
+    env = cli.valuation.daily_basic_multi(["600519", "000001"],
+                                          begin="2026-11-01", end="2026-11-20")
     got = [(r["symbol"], r["date"], r["field"]) for r in env["data"]]
     assert got == sorted(got), got
 
