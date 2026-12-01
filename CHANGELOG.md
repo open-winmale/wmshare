@@ -9,6 +9,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.9.7] - 2026-12-01
+
+### Added
+
+- **typed 门面字段级返回注解**：`tools/gen_typed_api.py` 从目录 `returns_shape` 为 42 个
+  object-kind 方法生成函数式 `TypedDict`（如 `BonusSnapshotRow`），返回注解收窄为
+  `XxxRow | dict[str, Any]`；array/无 shape 方法维持 `-> Any`（默认返回 DataFrame，
+  不伪造结构）。复合字段类型（`object`/`array`/`ARR`/`map[string]any`）退化 `Any`，
+  `$gte` 等非法 Python 字段名不进 TypedDict。纯注解增强，运行时零变化。
+- **MCP 信封溯源增强**：`meta.data_freshness` 三态 `live`/`stale`/`unknown`（从数据
+  显式截止日判定，升序序列 `date` 首行不算截止日）+ 新键 `meta.data_as_of`/
+  `data_age_days`/`freshness_window_days`（窗口默认 7 天，`WMSHARE_MCP_STALE_DAYS`
+  可覆盖）+ 信封顶层 `as_of`（对齐 SDK 门面 `{ok, as_of, data, meta}` 同层同义，
+  `meta` 内仍无 as_of）+ `meta.source_rev`（随包目录 `upstream_rev`）。已登记
+  [COMPATIBILITY.md](docs/COMPATIBILITY.md)（纯增量）。
+- **`notice.query_by_symbol` 补 `market` 参数**（四源：script `cb189422` → skillhub
+  分片 → 本仓 catalog 1.3.0 → 门面）：缺省按代码推断（6 位=cn / 5 位=hk，与 4.9.0
+  市场路由同口径），显式 `market="hk"` 覆盖，不支持的市场返空；`cli.notice.list`
+  尾插 keyword-only `market=""`（缺省不上送，字节兼容）。
+
+### Changed
+
+- **`notice.query_by_symbol` 的 `limit` 补口径文档**：desc 明示「服务端缺省 500」
+  （desc-only，不设 `default:` 键——`cli.call` 的缺省注入会让
+  `Client(max_limit<500)` 的裸调被 `LimitError` 拒绝，不得翻转该语义）。
+- **kline 快照入口 typed 指引**：域 notes 补快照分工行（typed 类 docstring 随之）
+  ——目录函数只收单票 sym，批量走门面列表（≥3 票自动路由 `snapshot_batch`）或
+  `kline.snapshot_batch`。
+- **目录守护 +8**（guard 101→109/384 = 28.39%）：`market.moneyflow` 四接口、
+  `disc.bonus` 三接口、`kline.query_bars_live` 补 ranges（界复用同族已验证声明）。
+- **文档面**：`docs/README.md` 计数刷新；llms-full 相对链接改绝对 URL（20→0）；
+  逐码页口径说明诚实化（unit_kind 13 类「推断：」标注 + 64 码实测守护行 +
+  77 码 XS 残片渲染层清洗为「未登记中文名」）；`docs/LIMITS.md` 新增「已知口径/
+  单位缺口」节 + `cli.etf.nav` net_asset 不可用声明；`docs/DATA_CALENDAR.md`
+  注入 `STATS_CHECKS@<sha256[:12]>` 快照锚点。
+- **测试**：新增字段合同对账 ratchet（46 可对账面 / 24 严格相等 / 22 债务白名单
+  只许减）与 97 接口静态锚点 ratchet（防回退门禁，标注非 live 真值）。
+
 ## [4.9.6] - 2026-12-01
 
 ### Changed
