@@ -45,6 +45,8 @@ CbondOne_quoteRow = TypedDict("CbondOne_quoteRow", {"bondCode": str, "bondName":
 CbondTermsRow = TypedDict("CbondTermsRow", {"bondCode": str, "bondName": str, "asOf": str, "resetClause": str, "callClause": str, "putClause": str, "guarantor": str, "guaranteeType": str, "issueObject": str, "remark": str, "suitability": str, "bondRating": str, "issueRating": str, "newestRating": str, "ratingComp": str})
 CbondCountsRow = TypedDict("CbondCountsRow", {"callNeed": int, "callWindow": int, "resetNeed": int, "resetWindow": int, "putNeed": int, "putWindow": int, "callHits": NotRequired[int], "resetHits": NotRequired[int], "putHits": NotRequired[int]})
 CbondMarketRow = TypedDict("CbondMarketRow", {"n": int, "priceMedian": float, "premiumMedian": float, "discountN": int})
+CbondHoldersRow = TypedDict("CbondHoldersRow", {"bondCode": str, "asOf": str, "reportDate": str, "sourceKind": str, "holders": Any})
+CbondInstitutionRow = TypedDict("CbondInstitutionRow", {"bondCode": str, "asOf": str, "period": str, "fundCount": int, "holdValue": NotRequired[float], "holdRatio": NotRequired[float], "funds": Any})
 CbondLatest_shareRow = TypedDict("CbondLatest_shareRow", {"bondCode": str, "asOf": str, "endDate": str, "remainSize": float, "convertedRatio": float, "convertPrice": float})
 CbondProjectsRow = TypedDict("CbondProjectsRow", {"bondCode": str, "asOf": str, "itemCount": int, "items": Any, "planInputTotal": float, "summary": str, "progress": str})
 EquityQuery_buyback_detailRow = TypedDict("EquityQuery_buyback_detailRow", {"repurchase_shares": NotRequired[float], "repurchase_amount": NotRequired[float], "notice_date": NotRequired[str]})
@@ -55,16 +57,25 @@ EquityQuery_capital_change_atRow = TypedDict("EquityQuery_capital_change_atRow",
 FilingsLatestRow = TypedDict("FilingsLatestRow", {"title": NotRequired[str], "type": NotRequired[str], "notice_date": str, "report_date": str, "url": NotRequired[str]})
 ForecastYjyg_latestRow = TypedDict("ForecastYjyg_latestRow", {"report_date": str, "ann_date": str, "predict_type": str, "np_lower": float, "np_upper": float, "np_amp_lower": float, "np_amp_upper": float, "rev_amp_lower": float, "rev_amp_upper": float, "rev_lower": NotRequired[float], "rev_upper": NotRequired[float], "deduct_lower": NotRequired[float], "deduct_upper": NotRequired[float], "np_preyear": NotRequired[float], "revised_count": NotRequired[float], "first_ann_date": NotRequired[str], "content": NotRequired[str], "source": NotRequired[str]})
 ForecastYjkb_latestRow = TypedDict("ForecastYjkb_latestRow", {"report_date": str, "ann_date": str, "revenue": float, "netprofit": float, "np_yoy": float, "rev_yoy": float, "roe": float, "basic_eps": float, "bvps": float, "netprofit_ly": NotRequired[float], "revenue_ly": NotRequired[float], "source": NotRequired[str]})
+ForecastDisclosure_nextRow = TypedDict("ForecastDisclosure_nextRow", {"report_date": str, "report_type_name": str, "first_appoint_date": NotRequired[str], "latest_appoint_date": NotRequired[str], "actual_publish_date": NotRequired[str], "is_publish": str, "change_count": NotRequired[int], "source": str})
 ForecastSnapshotRow = TypedDict("ForecastSnapshotRow", {"symbol": str, "yjyg": NotRequired[Any], "yjkb": NotRequired[Any], "next_disclosure": NotRequired[Any]})
 FredSeries_metaRow = TypedDict("FredSeries_metaRow", {"id": str, "title": str, "title_zh": str, "blurb_zh": str, "units": str, "frequency_short": str, "release_name": str, "status": str, "has_data": bool, "series_url": str, "citation": str, "hint": str})
 FxRateRow = TypedDict("FxRateRow", {"ccy": str, "date": str, "middle": float, "buy": float, "cash_buy": float, "currency": str})
+IncomeRating_rowsRow = TypedDict("IncomeRating_rowsRow", {"ok": bool, "source": str, "asof": NotRequired[str], "universe": int, "after_filter": int, "missing_slices": NotRequired[Any], "floor_degraded": bool, "bond_yield_10y": NotRequired[float], "filters": Any, "rows": Any, "facets_industries": Any, "facets_grades": Any, "note": str, "error": NotRequired[str], "message": NotRequired[str], "hint": NotRequired[str]})
+IncomeDiagnoseRow = TypedDict("IncomeDiagnoseRow", {"ok": bool, "count": int, "include_history": bool, "items": Any, "note": str})
+IncomeCalendar_eventsRow = TypedDict("IncomeCalendar_eventsRow", {"ok": bool, "schema": str, "from": str, "to": str, "count": int, "events": Any, "stocks": Any, "note": str})
+IncomeDecompRow = TypedDict("IncomeDecompRow", {"ok": bool, "schema": str, "years": int, "count": int, "truncated": bool, "mode": str, "items": Any, "note": str})
+IncomeDecomp_oneRow = TypedDict("IncomeDecomp_oneRow", {"ok": bool, "schema": str, "code": str, "years": int, "reason": NotRequired[str], "start_date": NotRequired[str], "end_date": NotRequired[str], "close_start": NotRequired[float], "close_end": NotRequired[float], "total_return": NotRequired[float], "price_return": NotRequired[float], "dividend_return": NotRequired[float], "cagr_total": NotRequired[float], "cagr_price": NotRequired[float], "cagr_dividend": NotRequired[float], "span_years": NotRequired[float], "attribution": NotRequired[Any], "monthly": NotRequired[Any], "yearly": NotRequired[Any]})
 IncomeGateRow = TypedDict("IncomeGateRow", {"pass": bool})
 IncomeScoreRow = TypedDict("IncomeScoreRow", {"tot": float, "gr": str, "dims": Any, "fl": Any})
+IncomeRating_allRow = TypedDict("IncomeRating_allRow", {"ok": bool, "source": str, "asof": NotRequired[str], "universe": int, "after_filter": int, "missing_slices": NotRequired[Any], "floor_degraded": bool, "bond_yield_10y": NotRequired[float], "filters": Any, "rows": Any, "facets_industries": Any, "facets_grades": Any, "note": str, "error": NotRequired[str], "message": NotRequired[str], "hint": NotRequired[str]})
 IndicesTrendRow = TypedDict("IndicesTrendRow", {"ok": bool, "key": str, "asof": NotRequired[str], "density": NotRequired[str], "n": NotRequired[int], "base": NotRequired[Any], "med": NotRequired[Any], "window": str, "win_start": NotRequired[str], "win_n": NotRequired[int], "win_trunc": NotRequired[bool], "pct": NotRequired[Any], "pct_p": NotRequired[float], "pct_method": str, "dv_has_history": bool})
+IndicesMembers_dailyRow = TypedDict("IndicesMembers_dailyRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
 IndicesValuationRow = TypedDict("IndicesValuationRow", {"current": Any, "series": Any})
 IntlIssue_infoRow = TypedDict("IntlIssue_infoRow", {"SECUCODE": str, "SECURITY_CODE": str, "SECURITY_NAME_ABBR": str, "ISIN_CODE": str, "BOARD": str, "TRADE_MARKET": str, "TRADE_UNIT": int, "LISTING_DATE": str, "SECURITY_TYPE": str, "GANGGUTONGBIAODISHEN": NotRequired[str], "GANGGUTONGBIAODIHU": NotRequired[str]})
 KlineQuery_lastRow = TypedDict("KlineQuery_lastRow", {"sas": NotRequired[str], "date": NotRequired[str], "open": NotRequired[float], "high": NotRequired[float], "low": NotRequired[float], "close": NotRequired[float], "volume": NotRequired[float], "amount": NotRequired[float], "percent": NotRequired[float]})
 KlineQuery_last_liveRow = TypedDict("KlineQuery_last_liveRow", {"date": NotRequired[str], "open": NotRequired[float], "high": NotRequired[float], "low": NotRequired[float], "close": NotRequired[float], "volume": NotRequired[float], "amount": NotRequired[float], "percent": NotRequired[float], "mv": NotRequired[float], "source": NotRequired[str]})
+KlineQuery_min1_liveRow = TypedDict("KlineQuery_min1_liveRow", {"symbol": str, "market": str, "trading_day": str, "updated_at": str, "bars": Any, "bar_n": int})
 KlineQuery_min1_live_metaRow = TypedDict("KlineQuery_min1_live_metaRow", {"symbol": str, "market": str, "trading_day": str, "updated_at": str, "bar_n": int})
 KlineQuery_min_barsRow = TypedDict("KlineQuery_min_barsRow", {"trading_day": str, "updated_at": str, "bar_n": int, "bars": Any})
 KlineSnapshotRow = TypedDict("KlineSnapshotRow", {"symbol": str, "name": str, "industry": str, "kline_date": str, "kline_sas": str, "close": float, "percent": float, "volume": float, "amount": float, "chg_5d": float, "chg_10d": float, "chg_20d": float, "chg_90d": float, "roi_1y": float, "ma20": float, "ma60": float, "ma120": float, "vol_ratio_5": float, "mv": float, "mv_free": float, "ma60_up": bool, "is_st": bool, "is_suspend": bool})
@@ -648,16 +659,22 @@ class CbondNS(_Ns):
         """正股概念标签（精确题材匹配前 12）"""
         return _out(self._client.call("cbond.concepts_of", stk=stk, _raw=_raw), _raw)
 
-    def holders(self, code: Any, _raw: bool = False) -> Any:
-        """十大持有人最新报告"""
+    def holders(self, code: Any, _raw: bool = False) -> CbondHoldersRow | dict[str, Any]:
+        """十大持有人最新报告
+
+:returns: MAP · 持有人报告（按报告期+来源取最新；无报告返回空对象）
+        """
         return _out(self._client.call("cbond.holders", code=code, _raw=_raw), _raw)
 
     def holders_list(self, code: Any, _raw: bool = False) -> Any:
         """十大持有人报告序列"""
         return _out(self._client.call("cbond.holders_list", code=code, _raw=_raw), _raw)
 
-    def institution(self, code: Any, _raw: bool = False) -> Any:
-        """机构持仓（基金数与持仓市值下限）"""
+    def institution(self, code: Any, _raw: bool = False) -> CbondInstitutionRow | dict[str, Any]:
+        """机构持仓（基金数与持仓市值下限）
+
+:returns: MAP · 基金持仓聚合（季报只披露前五名债，聚合值为下限；无数据返回空对象）
+        """
         return _out(self._client.call("cbond.institution", code=code, _raw=_raw), _raw)
 
     def fund_hold_of(self, code: Any, _raw: bool = False) -> Any:
@@ -1015,10 +1032,10 @@ class ForecastNS(_Ns):
             kw["limit"] = limit
         return _out(self._client.call("forecast.disclosure_rows", **kw, _raw=_raw), _raw)
 
-    def disclosure_next(self, sym: str, _raw: bool = False) -> Any:
+    def disclosure_next(self, sym: str, _raw: bool = False) -> ForecastDisclosure_nextRow | dict[str, Any]:
         """下次财报披露
 
-:returns: 预约披露行 MAP 或 nil
+:returns: 预约披露行 MAP 或 nil（键位同 forecast.disclosure_rows 行）
         """
         return _out(self._client.call("forecast.disclosure_next", sym=sym, _raw=_raw), _raw)
 
@@ -1341,7 +1358,7 @@ class IncomeNS(_Ns):
     - 收益拆解股息贡献为差值口径（hfq 后复权 − nr 不复权），含分红再投效应， 非精确现金分红率；AT 锚点指标序列首查有冷物化惩罚（单票可达 20 万 EC 量级）， 复查热态 ≈1 万 EC/票
     """
 
-    def rating_rows(self, top_n: int | None = None, grade: str | None = None, industry: str | None = None, min_yield: float | None = None, gates: bool | None = None, _raw: bool = False) -> Any:
+    def rating_rows(self, top_n: int | None = None, grade: str | None = None, industry: str | None = None, min_yield: float | None = None, gates: bool | None = None, _raw: bool = False) -> IncomeRating_rowsRow | dict[str, Any]:
         """全市场收息排行（四维评分+档位+股息分排序）
 
 :param top_n: 返回条数，默认 20，上限 100
@@ -1350,7 +1367,7 @@ class IncomeNS(_Ns):
 :param min_yield: TTM 股息率下限（小数 0.04=4%）
 :param gates: 资格门开关，默认 true
 
-:returns: MAP · 收息榜（rows 含 rank/symbol/name/industry/四维 score/dividend_score/gate_pass，facets_industries 全集，asof/universe/missing_slices 元数据；COLD_CACHE 时 ok=false）
+:returns: MAP · 收息榜（rows 行 + facets 全集 + 元数据；COLD_CACHE 时 ok=false 并带 error/message/hint）
         """
         kw: dict[str, Any] = {}
         if top_n is not None:
@@ -1365,27 +1382,27 @@ class IncomeNS(_Ns):
             kw["gates"] = gates
         return _out(self._client.call("income.rating_rows", **kw, _raw=_raw), _raw)
 
-    def diagnose(self, symbols: list, include_history: bool | None = None, _raw: bool = False) -> Any:
+    def diagnose(self, symbols: list, include_history: bool | None = None, _raw: bool = False) -> IncomeDiagnoseRow | dict[str, Any]:
         """收息诊断（原生批量：评分逐项解释+静态下限复原+榜内位置）
 
 :param symbols: A 股代码数组（原生批量，一次 eval 按票计价；也接受单码带后缀写法）
 :param include_history: 默认 false 只回评分/档位/flags/榜内 rank；true 才逐票带分红史+方案（批量不要开）
 
-:returns: MAP · items[]（symbol/found/score{total,grade,dimensions,max,flags,parts}/floor_explain/rank/bond_yield_10y；include_history 时另带 dividend_history/dps_rpt）
+:returns: MAP · 批量诊断（items[] 逐票评分解释/下限复原/榜内位置）
         """
         kw: dict[str, Any] = {"symbols": symbols}
         if include_history is not None:
             kw["include_history"] = include_history
         return _out(self._client.call("income.diagnose", **kw, _raw=_raw), _raw)
 
-    def calendar_events(self, cal_from: str | None = None, cal_to: str | None = None, cal_codes: list | None = None, _raw: bool = False) -> Any:
+    def calendar_events(self, cal_from: str | None = None, cal_to: str | None = None, cal_codes: list | None = None, _raw: bool = False) -> IncomeCalendar_eventsRow | dict[str, Any]:
         """分红日历（窗口查全市场分红事件）
 
 :param cal_from: YYYY-MM-DD，缺省当月 1 日
 :param cal_to: YYYY-MM-DD，缺省当月末
 :param cal_codes: 可选代码过滤
 
-:returns: MAP · events（一个事件含公告/登记/除息/到账四日期，窗口内任一命中即返回；stocks 为名称/股息率/市值 enrich）
+:returns: MAP · 分红日历（events 事件行 + stocks 指标 enrich）
         """
         kw: dict[str, Any] = {}
         if cal_from is not None:
@@ -1396,25 +1413,25 @@ class IncomeNS(_Ns):
             kw["cal_codes"] = cal_codes
         return _out(self._client.call("income.calendar_events", **kw, _raw=_raw), _raw)
 
-    def decomp(self, symbols: list, years: int | None = None, _raw: bool = False) -> Any:
+    def decomp(self, symbols: list, years: int | None = None, _raw: bool = False) -> IncomeDecompRow | dict[str, Any]:
         """收益拆解（≤10 票批量：总收益=价格+股息贡献）
 
 :param symbols: A 股代码数组，≤10（超出截断并标 truncated）
 :param years: 持有年限 3/5/10，默认 10
 
-:returns: MAP · items[]（total_return/price_return/dividend_return/cagr_*/monthly 月末累计序列/yearly 逐年表/attribution EPS×PE 归因；ok=false 为 K 线覆盖不足）
+:returns: MAP · 批量拆解（items[] 逐票收益归因）
         """
         kw: dict[str, Any] = {"symbols": symbols}
         if years is not None:
             kw["years"] = years
         return _out(self._client.call("income.decomp", **kw, _raw=_raw), _raw)
 
-    def decomp_one(self, sym: str, years: int | None = None, _raw: bool = False) -> Any:
+    def decomp_one(self, sym: str, years: int | None = None, _raw: bool = False) -> IncomeDecomp_oneRow | dict[str, Any]:
         """收益拆解（单票）
 
 :param years: 3/5/10，默认 10
 
-:returns: MAP · 单票拆解包（同 income.decomp items[] 元素）
+:returns: MAP · 单票拆解包（成功 19 键 / 失败 ok+schema+code+years+reason）
         """
         kw: dict[str, Any] = {"sym": sym}
         if years is not None:
@@ -1470,7 +1487,7 @@ class IncomeNS(_Ns):
             kw["bond"] = bond
         return _out(self._client.call("income.score_explain", **kw, _raw=_raw), _raw)
 
-    def rating_all(self, grade: str | None = None, industry: str | None = None, min_yield: float | None = None, gates: bool | None = None, _raw: bool = False) -> Any:
+    def rating_all(self, grade: str | None = None, industry: str | None = None, min_yield: float | None = None, gates: bool | None = None, _raw: bool = False) -> IncomeRating_allRow | dict[str, Any]:
         """全市场收息排行·全量（无 top_n 上限）
 
 :param grade: 档位过滤 strong/good/watch/avoid
@@ -1478,7 +1495,7 @@ class IncomeNS(_Ns):
 :param min_yield: TTM 股息率下限（小数 0.04=4%）
 :param gates: 资格门开关，默认 true
 
-:returns: MAP · 与 rating_rows 同结构，rows 为全量不截断；facets_industries/facets_grades 为全集计数
+:returns: MAP · 收息榜（rows 行 + facets 全集 + 元数据；COLD_CACHE 时 ok=false 并带 error/message/hint）
         """
         kw: dict[str, Any] = {}
         if grade is not None:
@@ -1559,14 +1576,14 @@ class IndicesNS(_Ns):
             kw["window"] = window
         return _out(self._client.call("indices.trend", **kw, _raw=_raw), _raw)
 
-    def members_daily(self, key: str, begin: str, end: str | None = None, _raw: bool = False) -> Any:
+    def members_daily(self, key: str, begin: str, end: str | None = None, _raw: bool = False) -> IndicesMembers_dailyRow | dict[str, Any]:
         """指数成分日快照（前向 PIT：begin 时点的成分名单）
 
 :param key: 指数键（如 index.hs300）
 :param begin: 起始日 YYYY-MM-DD
 :param end: 截止日，缺省最新
 
-:returns: MAP · 成分快照信封
+:returns: MAP · 成分快照信封（as_of=表内最新快照日，与过滤区间无关）
         """
         kw: dict[str, Any] = {"key": key, "begin": begin}
         if end is not None:
@@ -1755,10 +1772,10 @@ class KlineNS(_Ns):
             kw["limit"] = limit
         return _out(self._client.call("kline.query_bars_live", **kw, _raw=_raw), _raw)
 
-    def query_min1_live(self, sym: str, _raw: bool = False) -> Any:
+    def query_min1_live(self, sym: str, _raw: bool = False) -> KlineQuery_min1_liveRow | dict[str, Any]:
         """当日 1 分钟分时（有损滚桶）
 
-:returns: MAP · 分时包 {trading_day, bars:[t,hm,close,volume,amount,volume_delta,amount_delta,n,...], bar_n}；休市读上一交易日
+:returns: MAP · 盘中分时包（缓存未就绪返回 nil）
         """
         return _out(self._client.call("kline.query_min1_live", sym=sym, _raw=_raw), _raw)
 
@@ -2872,7 +2889,10 @@ class StocksNS(_Ns):
     """
 
     def query_list(self, _raw: bool = False) -> Any:
-        """全市场证券列表"""
+        """全市场证券列表
+
+:returns: ARR · 全市场证券行（cn≈5.7k / hk≈2.8k / us≈5.3k；排序不保证）
+        """
         return _out(self._client.call("stocks.query_list", _raw=_raw), _raw)
 
     def industry_list(self, level: int | None = None, _raw: bool = False) -> Any:

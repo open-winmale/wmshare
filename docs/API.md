@@ -250,7 +250,16 @@ cli.kline.batch_live(symbols=["600519", "000001"])
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位裸码（自动归一前缀/后缀；港股 5 位、美股字母码） |
 
-**输出**：MAP · 分时包 {trading_day, bars:[t,hm,close,volume,amount,volume_delta,amount_delta,n,...], bar_n}；休市读上一交易日
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | — | — | 证券代码 |
+| `market` | string | — | — | 市场（cn/hk/us） |
+| `trading_day` | string | — | — | 交易日 |
+| `updated_at` | string | — | — | 更新时间 |
+| `bars` | array | — | — | 分钟桶列表（有损滚桶） |
+| `bar_n` | int | — | — | 已落桶数 |
 
 **示例**
 
@@ -1006,7 +1015,17 @@ cli.calendar.next(date="2026-01-30", n=3)
 
 **输入参数**：无。
 
-**输出**：ARR · 证券行(symbol/name/exchange/industry/industry_name/is_st/listed)
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `symbol` | string | 证券代码 |
+| `name` | string | 证券简称 |
+| `exchange` | string | 交易所（小写 sz/sh/bj/hk…；档案缺失为空串） |
+| `industry` | string | 行业码（industry.S…） |
+| `industry_name` | string | 行业名 |
+| `is_st` | bool | 是否 ST |
+| `listed` | string | 上市日期（YYYY-MM-DD；档案缺失为空串） |
 
 **示例**
 
@@ -4866,7 +4885,18 @@ cli.forecast.disclosure_history("600519", limit=10)
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位 A 股裸码（自动归一前缀/后缀） |
 
-**输出**：预约披露行 MAP 或 nil
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `report_date` | string | 报告期 |
+| `report_type_name` | string | 报告类型名称 |
+| `first_appoint_date` | string? | 首次预约披露日 |
+| `latest_appoint_date` | string? | 最新预约披露日 |
+| `actual_publish_date` | string? | 实际披露日 |
+| `is_publish` | string | 是否已披露 |
+| `change_count` | int? | 预约变更次数 |
+| `source` | string | 数据来源 |
 
 **示例**
 
@@ -5096,7 +5126,26 @@ cli.dividend.screen_undervalued_yield("600519")
 | `min_yield` | number | 否 | `None` | TTM 股息率下限（小数，0.04 = 4%） |
 | `gates` | boolean | 否 | `True` | 资格门开关（默认 True；False 连未过门行一起看） |
 
-**输出**：MAP · 收息榜（rows 含 rank/symbol/name/industry/四维 score/dividend_score/gate_pass，facets_industries 全集，asof/universe/missing_slices 元数据；COLD_CACHE 时 ok=false）
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `ok` | bool | — | — | 是否可用 |
+| `source` | string | — | — | 数据源（memo:m_income_rating:v1） |
+| `asof` | string? | — | — | 榜单数据日 |
+| `universe` | int | — | [0, 100000] | 全市场参与评分数 |
+| `after_filter` | int | — | — | 过滤后行数 |
+| `missing_slices` | array? | — | — | 缺失片号（物化未跑全的片） |
+| `floor_degraded` | bool | — | — | 下限是否降级档 |
+| `bond_yield_10y` | float? | — | — | 十年国债参照收益率（小数） |
+| `filters` | object | — | — | 生效过滤条件（gates/grade/industry/min_yield/top_n） |
+| `rows` | array | — | — | 榜单行（股息分降序；过资格门块在前） |
+| `facets_industries` | object | — | — | 行业计数（industry 键→家数） |
+| `facets_grades` | object | — | — | 档位计数（过门+当前行业口径） |
+| `note` | string | — | — | 口径说明 |
+| `error` | string? | — | — | 错误码（COLD_CACHE 时） |
+| `message` | string? | — | — | 错误说明 |
+| `hint` | string? | — | — | 处置提示 |
 
 **示例**
 
@@ -5116,7 +5165,18 @@ cli.dividend.rating(top_n=10)
 | `cal_to` | string | 否 | `None` | 截止日 YYYY-MM-DD（缺省当月末） |
 | `codes` | array | 否 | `None` | 可选代码过滤 |
 
-**输出**：MAP · events（一个事件含公告/登记/除息/到账四日期，窗口内任一命中即返回；stocks 为名称/股息率/市值 enrich）
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `ok` | bool | 是否成功 |
+| `schema` | string | 版本标识（income-calendar/v1） |
+| `from` | string | 窗口起 |
+| `to` | string | 窗口止 |
+| `count` | int | 事件数 |
+| `events` | array | 事件行（含公告/登记/除息/到账四日期，ex_date 升序） |
+| `stocks` | object | 指标 enrich（代码→ name/yield/mv 组） |
+| `note` | string | 口径说明 |
 
 **示例**
 
@@ -5135,7 +5195,18 @@ N 年持有收益拆解（≤10 票批量）→ 信封 ``{ok, as_of, data.items,
 | `symbols` | string | 是 | — | 单码或代码数组（≤10，超出截断并标 ``truncated``） |
 | `years` | integer | 否 | `10` | 持有年限 3/5/10（默认 10） |
 
-**输出**：MAP · items[]（total_return/price_return/dividend_return/cagr_*/monthly 月末累计序列/yearly 逐年表/attribution EPS×PE 归因；ok=false 为 K 线覆盖不足）
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `ok` | bool | — | — | 是否至少一票成功 |
+| `schema` | string | — | — | 版本标识（income-decomp/v1） |
+| `years` | int | — | — | 持有年限 |
+| `count` | int | — | — | 票数 |
+| `truncated` | bool | — | — | 是否截断（>10 票） |
+| `mode` | string | — | — | single/batch |
+| `items` | array | — | — | 逐票拆解行 |
+| `note` | string | — | — | 口径说明 |
 
 **示例**
 
@@ -6505,7 +6576,7 @@ A 股交易日历——区间交易日、是否开市、之后 N 个交易日。
 
 #### 可转债（`market.cbond`）
 
-**性质**：原始数据 · **版本**：1.7.0  
+**性质**：原始数据 · **版本**：1.8.0  
 可转债合约快照、条款事件（下修/回售/赎回等）、正股关联、强赎触发计数、 独立日 K 与盘中 1 分钟。日 K 无复权（转债无除权口径）。
 数据来源：发行条款披露、平台数据服务。
 单位口径：price=元（转债价/转股价，面值 100 口径）；ratio=小数（SDK 基础单位；上游 percent 已按 percent 声明换算）。
@@ -6549,9 +6620,9 @@ A 股交易日历——区间交易日、是否开市、之后 N 个交易日。
 | `cbond.notices` | 正股近 5 年转债相关公告（上限 200） | 原始数据 | L0 | `code:any` · `limit:any`（签名） | ARR · 公告行（notice.fmt_maps 同合同，按转债关键词过滤） | — | 例：`cli.call("cbond.notices", code='127119', limit=80)`
 | `cbond.market` | 转债市场截面（价格/溢价中位数与折价只数） | 原始数据 | L0 | — | MAP · 中位数与折价只数 | `premiumMedian`:百分数→小数；量级界 `premiumMedian`、`discountN` | 例：`cli.call("cbond.market")`
 | `cbond.concepts_of` | 正股概念标签（精确题材匹配前 12） | 原始数据 | L0 | `stk:any`（签名） | ARR · 概念名 | — | 例：`cli.call("cbond.concepts_of", stk='000887')`
-| `cbond.holders` | 十大持有人最新报告 | 原始数据 | L0 | `code:any`（签名） | MAP · 报告期与持有人名单 | — | 例：`cli.call("cbond.holders", code='127119')`
+| `cbond.holders` | 十大持有人最新报告 | 原始数据 | L0 | `code:any`（签名） | MAP · 持有人报告（按报告期+来源取最新；无报告返回空对象） | — | 例：`cli.call("cbond.holders", code='127119')`
 | `cbond.holders_list` | 十大持有人报告序列 | 原始数据 | L1 | `code:any`（签名） | ARR · 持有人报告 | — | 例：`cli.call("cbond.holders_list", code='127119')`
-| `cbond.institution` | 机构持仓（基金数与持仓市值下限） | 原始数据 | L0 | `code:any`（签名） | MAP · 基金数与持仓市值 | — | 例：`cli.call("cbond.institution", code='127119')`
+| `cbond.institution` | 机构持仓（基金数与持仓市值下限） | 原始数据 | L0 | `code:any`（签名） | MAP · 基金持仓聚合（季报只披露前五名债，聚合值为下限；无数据返回空对象） | — | 例：`cli.call("cbond.institution", code='127119')`
 | `cbond.fund_hold_of` | 机构持仓聚合（底层读取） | 原始数据 | L1 | `code:any`（签名） | MAP · 基金数与持仓市值 | — | 例：`cli.call("cbond.fund_hold_of", code='127119')`
 | `cbond.latest_share` | 最新转股结果（剩余规模与已转股比例） | 原始数据 | L0 | `code:any`（签名） | MAP · 最新转股结果行（该债未披露过转股结果返空对象） | 量级界 `convertedRatio` | 例：`cli.call("cbond.latest_share", code='127110')`
 | `cbond.share_list` | 转股结果公告序列（约 24 份覆盖 6 年） | 原始数据 | L1 | `code:any`（签名） | ARR · 剩余规模/已转股比例 | — | 例：`cli.call("cbond.share_list", code='127119')`
@@ -6656,13 +6727,13 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 | `indices.members` | 指数成分 | 指标 | L0 | `key:string` · `sort_by:string` · `top_n:int`（签名） | ARR · 成分行（可按 mv/pe/pb/roe/ps 排序取前 N） | — | 例：`cli.call("indices.members", key='index.hs300', sort_by='mv', top_n=10)`
 | `indices.weights` | 指数权重股 | 指标 | L0 | `key:string` · `top_n:int`（签名） | ARR · 权重行（披露权重降序） | 量级界 `weight` | 例：`cli.call("indices.weights", key='index.hs300', top_n=10)`
 | `indices.trend` | 指数估值趋势(周频整体法) | 指标 | L0 | `key:string` · `window:string`（签名） | MAP · 周频趋势信封（约 14 年周采样 + 3/5/10 年分位） | — | 例：`cli.call("indices.trend", key='index.hs300', window='5y')`
-| `indices.members_daily` | 指数成分日快照（前向 PIT：begin 时点的成分名单） | 指标 | L0 | `key:string` — 指数键（如 index.hs300） · `begin:string` — 起始日 YYYY-MM-DD · `end:string?` — 截止日，缺省最新 | MAP · 成分快照信封 | — | 例：`cli.call("indices.members_daily", key='index.hs300', begin='2026-11-01', end='')`
+| `indices.members_daily` | 指数成分日快照（前向 PIT：begin 时点的成分名单） | 指标 | L0 | `key:string` — 指数键（如 index.hs300） · `begin:string` — 起始日 YYYY-MM-DD · `end:string?` — 截止日，缺省最新 | MAP · 成分快照信封（as_of=表内最新快照日，与过滤区间无关） | — | 例：`cli.call("indices.members_daily", key='index.hs300', begin='2026-11-01', end='')`
 | `indices.valuation` | 指数估值时序（key 为指数键，如 index.hs300；可用键由 indices.universe_keys 枚举） | 指标 | L0 | `key:string` — 指数键（index.hs300 等，用 indices.universe_keys 枚举） · `points:int?` — 季采样点数；series 可自行算分位 | MAP · 估值序列 | — | 例：`cli.call("indices.valuation", key='index.hs300', points=12)`
 | `indices.universe_keys` | 指数域可用键 | 指标 | L0 | `group:string`（签名） | ARR · 指数键 | — | 例：`cli.call("indices.universe_keys", group='broad')`
 
 #### 行情K线（`market.kline`）
 
-**性质**：原始数据 · **版本**：1.7.0  
+**性质**：原始数据 · **版本**：1.8.0  
 个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时 （盘中当日 + 历史 seal 档）、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线已入库； 指数键自动桥接指数点位。
 数据来源：交易所行情、外部行情源(盘中/live)。
 单位口径：price=元；volume=股（cn 由脚本的手 ×100 换算；港美上游即披露股，不再换算）；amount=元（本币）；percent=小数（0.01 = 1%）。
@@ -6689,7 +6760,7 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 | `kline.query_last_live` | 盘中日K快照 | 原始数据 | L0 | `sym:string` | MAP · 盘中日K；字段 date:string?（日期） / open:float?（开） / high:float?（高） / low:float?（低） / close:float?（收/现价） / volume:float?（量(股)） / amount:float?（额(元)） / percent:float?（涨跌幅(小数)） / mv:float?（市值(元)） / source:string?（multi_source\|multi_source_rt\|source_a\|source_b\|source_c\|source_d） | `volume`:手→股；量级界 `close`、`volume`、`amount` | 例：`cli.call("kline.query_last_live", sym='000807')`
 | `kline.query_last_live_many` | 盘中日K批量快照 | 原始数据 | L0 | `syms:array` — 裸码列表 | MAP · symbol → bar | `volume`:手→股 | 例：`cli.call("kline.query_last_live_many", syms=['600519', '000807'])`
 | `kline.query_bars_live` | 盘中拉最近 n 根日K（外部行情源 HTTP，≠分时） | 原始数据 | L0 | `sym:string` · `limit:int?` — 最近 n 个交易日 | ARR · bars | 量级界 `close` | 例：`cli.call("kline.query_bars_live", sym='000807', limit=5)`
-| `kline.query_min1_live` | 当日 1 分钟分时（有损滚桶） | 原始数据 | L0 | `sym:string` | MAP · 分时包 {trading_day, bars:[t,hm,close,volume,amount,volume_delta,amount_delta,n,...], bar_n}；休市读上一交易日 | `volume`:手→股；`volume_delta`:手→股 | 例：`cli.call("kline.query_min1_live", sym='600519')`
+| `kline.query_min1_live` | 当日 1 分钟分时（有损滚桶） | 原始数据 | L0 | `sym:string` | MAP · 盘中分时包（缓存未就绪返回 nil） | `volume`:手→股；`volume_delta`:手→股 | 例：`cli.call("kline.query_min1_live", sym='600519')`
 | `kline.query_min1_live_meta` | 分时头（无 bars） | 原始数据 | L0 | `sym:string` | MAP · 分时头（盘中缓存未就绪返回 nil） | — | 例：`cli.call("kline.query_min1_live_meta", sym='600519')`
 | `kline.query_min_bars` | 历史分钟分时（seal 档） | 原始数据 | L0 | `sym:string` — 6 位 A 股裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀） · `day:string?` — 交易日 YYYY-MM-DD，缺省=最新已 seal 交易日 | MAP · 分时包；bars 每桶 t/hm/close/volume(当日累计)/amount(当日累计)/n/source——收盘档 241 桶（1 分钟粒度，0930..1130+1305..1500）；bars 原样直出（与 query_min1_live 的 bars 同字段面） | `volume`:手→股；量级界 `close`、`volume`、`amount`；不变量 `volume_amount` | 例：`cli.call("kline.query_min_bars", sym='600519', day='2026-11-27')`
 | `kline.snapshot` | 行情快照（单票 MAP；列表 ≥3 票自动路由批量） | 原始数据 | L0 | `sym:string` | MAP · 23 字段行情快照（价量/涨跌/均线/市值/标识） | `volume`:手→股；量级界 `close`、`volume`、`amount` | 例：`cli.call("kline.snapshot", sym='600519')`
@@ -6787,7 +6858,7 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 
 #### 证券与行业基础（`market.stocks`）
 
-**性质**：指标 · **版本**：1.4.0  
+**性质**：指标 · **版本**：1.5.0  
 证券基础库——全市场证券列表（代码/名称/交易所/三级行业/上市日期/ST）、 行业目录（申万 sw2021、恒生 hsi）、行业成分股（支持行业键/代码/中文名）、 涨跌停价快照、ST/停复牌变动史。代码池与行业过滤的取数底座；行情/指标等按 symbol 走各自域。
 数据来源：平台数据服务。
 单位口径：flag=布尔（is_st）；date=YYYY-MM-DD（listed，档案缺失为空串）。
@@ -6800,7 +6871,7 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `stocks.query_list` | 全市场证券列表 | 指标 | L0 | — | ARR · 证券行(symbol/name/exchange/industry/industry_name/is_st/listed) | — | 例：`cli.call("stocks.query_list")`
+| `stocks.query_list` | 全市场证券列表 | 指标 | L0 | — | ARR · 全市场证券行（cn≈5.7k / hk≈2.8k / us≈5.3k；排序不保证） | — | 例：`cli.call("stocks.query_list")`
 | `stocks.industry_list` | 行业目录 | 指标 | L0 | `level:int`（签名） | ARR · 行业行(symbol/name/level/parent/standard) | — | 例：`cli.call("stocks.industry_list", level=1)`
 | `stocks.industry_members` | 行业成分股 | 指标 | L0 | `ind:string`（签名） | ARR · 行业成分股行（2026-11-30 实拍键位） | — | 例：`cli.call("stocks.industry_members", ind='银行')`
 | `stocks.limit_prices` | 全市场涨跌停价（当日快照） | 指标 | L0 | — | ARR · 涨跌停价行（非停牌全市场，按代码升序） | 量级界 `close`、`percent`、`basis`、`limit_up`、`limit_down` | 例：`cli.call("stocks.limit_prices")`
@@ -6955,7 +7026,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 
 #### 业绩披露事件（`disc.events`）
 
-**性质**：原始数据 · **版本**：1.2.0  
+**性质**：原始数据 · **版本**：1.3.0  
 业绩预告（yjyg：净利/扣非/营收区间+同比+修正轨迹）、业绩快报（yjkb）、 财报预约披露日历（disclosure）。均为交易所披露文件的结构化直采。
 数据来源：交易所披露。
 单位口径：money=元（预告/快报区间与单期金额）；yoy=小数（0.1467 = 14.67%；SDK 自动由脚本的百分数口径换算）；date=YYYY-MM-DD。
@@ -6971,7 +7042,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 | `forecast.yjkb_rows` | 业绩快报历史 | 原始数据 | L0 | `sym:string` · `limit:int?` | ARR · 快报行 | `np_yoy`:百分数→小数；`rev_yoy`:百分数→小数；`roe`:百分数→小数；量级界 `np_yoy`、`rev_yoy`、`roe` | 例：`cli.call("forecast.yjkb_rows", sym='603092', limit=8)`
 | `forecast.yjkb_latest` | 最新业绩快报 | 原始数据 | L0 | `sym:string` | 快报行 MAP 或 nil（字段同 yjkb_rows 行；无快报为 nil） | `np_yoy`:百分数→小数；`rev_yoy`:百分数→小数；`roe`:百分数→小数；量级界 `np_yoy`、`rev_yoy`、`roe` | 例：`cli.call("forecast.yjkb_latest", sym='603092')`
 | `forecast.disclosure_rows` | 财报预约披露历史 | 原始数据 | L0 | `sym:string` · `limit:int?` | ARR · 预约披露行（报告期/计划披露日） | — | 例：`cli.call("forecast.disclosure_rows", sym='600519', limit=8)`
-| `forecast.disclosure_next` | 下次财报披露 | 原始数据 | L0 | `sym:string` | 预约披露行 MAP 或 nil | — | 例：`cli.call("forecast.disclosure_next", sym='600519')`
+| `forecast.disclosure_next` | 下次财报披露 | 原始数据 | L0 | `sym:string` | 预约披露行 MAP 或 nil（键位同 forecast.disclosure_rows 行） | — | 例：`cli.call("forecast.disclosure_next", sym='600519')`
 | `forecast.snapshot` | 业绩披露快照（预告+快报+日历合并视图） | 原始数据 | L0 | `sym:string` | MAP · 快照 | `np_amp_lower`:百分数→小数；`np_amp_upper`:百分数→小数；`rev_amp_lower`:百分数→小数；`rev_amp_upper`:百分数→小数；`np_yoy`:百分数→小数；`rev_yoy`:百分数→小数；`roe`:百分数→小数；量级界 `np_amp_lower`、`np_amp_upper`、`rev_amp_lower`、`rev_amp_upper`、`np_yoy`、`rev_yoy`、`roe` | 例：`cli.call("forecast.snapshot", sym='688008')`
 | `forecast.fmt_line` | 预告文本行 | 原始数据 | L1 | `row:any`（签名） | string | — | 例：`cli.call("forecast.fmt_line", row='688008')`
 | `forecast.fmt_lines` | 预告文本行列表 | 原始数据 | L1 | `rows:array`（签名） | ARR · 文本 | — |
@@ -6996,7 +7067,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 
 #### 收息（`disc.income`）
 
-**性质**：指标 · **版本**：1.0.0  
+**性质**：指标 · **版本**：1.1.0  
 收息流投研闭环——全市场收息排行（四维评分+档位+股息分）、单票收息诊断 （评分逐项解释+静态下限双腿复原+榜内位置）、分红日历、N 年持有收益拆解。 与 web 应用台「收息佬」、开放平台 wm-income 技能共享同一评分 SoT （sys/income/score.xs，golden-sample 对照守护）；真值在服务端，SDK 不重算。
 数据来源：公司公告披露、指标层物化列、行情月K。
 单位口径：rate=小数（0.05 = 5%；股息率/支付率/分位/国债收益率同口径）；score=分（0~100，档位 ≥75 strong / ≥60 good / ≥45 watch / <45 avoid）；mv=亿元；amount=元；dps=元/股。
@@ -7007,17 +7078,17 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `income.rating_rows` | 全市场收息排行（四维评分+档位+股息分排序） | 指标 | L0 | `top_n:int?` — 返回条数，默认 20，上限 100 · `grade:string?` — 档位过滤 strong/good/watch/avoid · `industry:string?` — 行业：industry.SXX / SXX / 申万一级中文名 · `min_yield:float?` — TTM 股息率下限（小数 0.04=4%） · `gates:bool?` — 资格门开关，默认 true | MAP · 收息榜（rows 含 rank/symbol/name/industry/四维 score/dividend_score/gate_pass，facets_industries 全集，asof/universe/missing_slices 元数据；COLD_CACHE 时 ok=false） | 量级界 `rows[].yield_ttm`、`rows[].score.total`、`rows[].dividend_score`、`rows[].payout`、`universe` | 例：`cli.call("income.rating_rows", top_n=20, grade='strong', industry='industry.S48', min_yield=0.04, gates=True)`
-| `income.diagnose` | 收息诊断（原生批量：评分逐项解释+静态下限复原+榜内位置） | 指标 | L0 | `symbols:array` — A 股代码数组（原生批量，一次 eval 按票计价；也接受单码带后缀写法） · `include_history:bool?` — 默认 false 只回评分/档位/flags/榜内 rank；true 才逐票带分红史+方案（批量不要开） | MAP · items[]（symbol/found/score{total,grade,dimensions,max,flags,parts}/floor_explain/rank/bond_yield_10y；include_history 时另带 dividend_history/dps_rpt） | 量级界 `items[].score.total`、`items[].bond_yield_10y` |
-| `income.calendar_events` | 分红日历（窗口查全市场分红事件） | 原始数据 | L0 | `cal_from:string?` — YYYY-MM-DD，缺省当月 1 日 · `cal_to:string?` — YYYY-MM-DD，缺省当月末 · `cal_codes:array?` — 可选代码过滤 | MAP · events（一个事件含公告/登记/除息/到账四日期，窗口内任一命中即返回；stocks 为名称/股息率/市值 enrich） | — |
-| `income.decomp` | 收益拆解（≤10 票批量：总收益=价格+股息贡献） | 指标 | L0 | `symbols:array` — A 股代码数组，≤10（超出截断并标 truncated） · `years:int?` — 持有年限 3/5/10，默认 10 | MAP · items[]（total_return/price_return/dividend_return/cagr_*/monthly 月末累计序列/yearly 逐年表/attribution EPS×PE 归因；ok=false 为 K 线覆盖不足） | 量级界 `items[].total_return`、`items[].dividend_return` |
-| `income.decomp_one` | 收益拆解（单票） | 指标 | L0 | `sym:string` · `years:int?` — 3/5/10，默认 10 | MAP · 单票拆解包（同 income.decomp items[] 元素） | — | 例：`cli.call("income.decomp_one", sym='600900', years=10)`
+| `income.rating_rows` | 全市场收息排行（四维评分+档位+股息分排序） | 指标 | L0 | `top_n:int?` — 返回条数，默认 20，上限 100 · `grade:string?` — 档位过滤 strong/good/watch/avoid · `industry:string?` — 行业：industry.SXX / SXX / 申万一级中文名 · `min_yield:float?` — TTM 股息率下限（小数 0.04=4%） · `gates:bool?` — 资格门开关，默认 true | MAP · 收息榜（rows 行 + facets 全集 + 元数据；COLD_CACHE 时 ok=false 并带 error/message/hint） | 量级界 `rows[].yield_ttm`、`rows[].score.total`、`rows[].dividend_score`、`rows[].payout`、`universe` | 例：`cli.call("income.rating_rows", top_n=20, grade='strong', industry='industry.S48', min_yield=0.04, gates=True)`
+| `income.diagnose` | 收息诊断（原生批量：评分逐项解释+静态下限复原+榜内位置） | 指标 | L0 | `symbols:array` — A 股代码数组（原生批量，一次 eval 按票计价；也接受单码带后缀写法） · `include_history:bool?` — 默认 false 只回评分/档位/flags/榜内 rank；true 才逐票带分红史+方案（批量不要开） | MAP · 批量诊断（items[] 逐票评分解释/下限复原/榜内位置） | 量级界 `items[].score.total`、`items[].bond_yield_10y` |
+| `income.calendar_events` | 分红日历（窗口查全市场分红事件） | 原始数据 | L0 | `cal_from:string?` — YYYY-MM-DD，缺省当月 1 日 · `cal_to:string?` — YYYY-MM-DD，缺省当月末 · `cal_codes:array?` — 可选代码过滤 | MAP · 分红日历（events 事件行 + stocks 指标 enrich） | — |
+| `income.decomp` | 收益拆解（≤10 票批量：总收益=价格+股息贡献） | 指标 | L0 | `symbols:array` — A 股代码数组，≤10（超出截断并标 truncated） · `years:int?` — 持有年限 3/5/10，默认 10 | MAP · 批量拆解（items[] 逐票收益归因） | 量级界 `items[].total_return`、`items[].dividend_return` |
+| `income.decomp_one` | 收益拆解（单票） | 指标 | L0 | `sym:string` · `years:int?` — 3/5/10，默认 10 | MAP · 单票拆解包（成功 19 键 / 失败 ok+schema+code+years+reason） | — | 例：`cli.call("income.decomp_one", sym='600900', years=10)`
 | `income.dividend_score` | 股息分 = 0.6×TTM 股息率 + 0.4×近 3 年最低（缺项重归一，双缺 nil） | 指标 | L1 | `v:object` — 指标字段行（$FIELD 键或 memo 紧凑行） | float · 小数排序分（非股息率，勿当收益率表述） | — |
 | `income.gate` | 资格门五条（连续分红/流动性≥5000万/可交易/支付率(0,1]/近5年扣非ROE>0） | 指标 | L1 | `v:object` | MAP · 各门布尔 + pass（缺失不拦：缺数据 ≠ 危险） | — |
 | `income.grade_of` | 总分→档位 | 指标 | L1 | `total:int` | string · strong(≥75)/good(≥60)/watch(≥45)/avoid | — | 例：`cli.call("income.grade_of", total=78)`
 | `income.score` | 四维收息评分（紧凑：tot/gr/dims/fl 硬修正标记） | 指标 | L1 | `v:object` — 指标字段行 · `bond:float?` — 十年国债收益率（小数，利差腿参照） | MAP · tot 0~100 / gr 档位 / dims[收益,持续,稳定,成长] / fl 硬修正 | — |
 | `income.score_explain` | 四维收息评分（含 parts 逐项加减分解释，诊断用） | 指标 | L0 | `v:object` — 指标字段行 · `bond:float?` — 十年国债收益率（小数，利差腿参照） | MAP · tot/gr/dims 同 income.score，另带 parts[4]（dim/score/max/items[{label,delta}]） | — |
-| `income.rating_all` | 全市场收息排行·全量（无 top_n 上限） | 指标 | L1 | `grade:string?` — 档位过滤 strong/good/watch/avoid · `industry:string?` — 行业：industry.SXX / SXX / 申万一级中文名 · `min_yield:float?` — TTM 股息率下限（小数 0.04=4%） · `gates:bool?` — 资格门开关，默认 true | MAP · 与 rating_rows 同结构，rows 为全量不截断；facets_industries/facets_grades 为全集计数 | — |
+| `income.rating_all` | 全市场收息排行·全量（无 top_n 上限） | 指标 | L1 | `grade:string?` — 档位过滤 strong/good/watch/avoid · `industry:string?` — 行业：industry.SXX / SXX / 申万一级中文名 · `min_yield:float?` — TTM 股息率下限（小数 0.04=4%） · `gates:bool?` — 资格门开关，默认 true | MAP · 收息榜（rows 行 + facets 全集 + 元数据；COLD_CACHE 时 ok=false 并带 error/message/hint） | — |
 | `income.diag_fields` | 收息取数字段包（27 字段） | 原始数据 | L1 | — | ARR · 字段名数组（$FIELD 形态，供 INDEX_ROW_VALUES_MANY_SPEC） | — | 例：`cli.call("income.diag_fields")`
 | `income.floor_explain` | 静态收益下限双腿复原（扣非盈利腿×PE 分位门 + 可持续股息腿×质量门） | 指标 | L1 | `v:object` — 兼容原始 $FIELD 行与 memo 紧凑行（dp/pd/q5/b5/r5/fy） | MAP · ey_raw/pe_gate/ey_leg/dy_leg/composite/actual/residual/gate_uncertain | — |
 

@@ -169,7 +169,10 @@ def test_object_kind_methods_carry_typeddict_return():
     # pdf_doc.find_by_url / stocks.limit_price → 52；G5-A-3 +5: cbond
     # one_quote/terms/latest_share/projects/market → 57；G5-A-3 批 2 +6:
     # indices members/weights/trend + cbond query/counts/min1_meta + kline
-    # min_bars 等 → 63；新增面随目录 fields 逐批增）
+    # min_bars 等 → 63；G5-A-3 批 3 +11: income rating_rows/rating_all/
+    # diagnose/calendar/decomp/decomp_one + stocks.query_list +
+    # indices.members_daily + kline.query_min1_live + cbond holders/institution
+    # + forecast.disclosure_next → 74；新增面随目录 fields 逐批增）
     typed = 0
     for cls in gen.NAMESPACES.values():
         for nm, fn in vars(cls).items():
@@ -178,7 +181,7 @@ def test_object_kind_methods_carry_typeddict_return():
             rt = typing.get_type_hints(fn).get("return")
             if rt is not typing.Any:
                 typed += 1
-    assert typed == 63, f"强类型方法应 63 个，实测 {typed}"
+    assert typed == 74, f"强类型方法应 74 个，实测 {typed}"
 
 
 def test_typed_ns_docstring_carries_domain_notes():

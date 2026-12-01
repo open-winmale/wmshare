@@ -3926,7 +3926,56 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "report_date",
+              "type": "string",
+              "optional": false,
+              "desc": "报告期"
+            },
+            {
+              "name": "report_type_name",
+              "type": "string",
+              "optional": false,
+              "desc": "报告类型名称"
+            },
+            {
+              "name": "first_appoint_date",
+              "type": "string",
+              "optional": true,
+              "desc": "首次预约披露日"
+            },
+            {
+              "name": "latest_appoint_date",
+              "type": "string",
+              "optional": true,
+              "desc": "最新预约披露日"
+            },
+            {
+              "name": "actual_publish_date",
+              "type": "string",
+              "optional": true,
+              "desc": "实际披露日"
+            },
+            {
+              "name": "is_publish",
+              "type": "string",
+              "optional": false,
+              "desc": "是否已披露"
+            },
+            {
+              "name": "change_count",
+              "type": "int",
+              "optional": true,
+              "desc": "预约变更次数"
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "optional": false,
+              "desc": "数据来源"
+            }
+          ]
         },
         {
           "name": "forecast.snapshot",
@@ -4141,7 +4190,108 @@
             ]
           },
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "ok",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否可用"
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "optional": false,
+              "desc": "数据源（memo:m_income_rating:v1）"
+            },
+            {
+              "name": "asof",
+              "type": "string",
+              "optional": true,
+              "desc": "榜单数据日"
+            },
+            {
+              "name": "universe",
+              "type": "int",
+              "optional": false,
+              "desc": "全市场参与评分数",
+              "range": [
+                0,
+                100000.0
+              ]
+            },
+            {
+              "name": "after_filter",
+              "type": "int",
+              "optional": false,
+              "desc": "过滤后行数"
+            },
+            {
+              "name": "missing_slices",
+              "type": "array",
+              "optional": true,
+              "desc": "缺失片号（物化未跑全的片）"
+            },
+            {
+              "name": "floor_degraded",
+              "type": "bool",
+              "optional": false,
+              "desc": "下限是否降级档"
+            },
+            {
+              "name": "bond_yield_10y",
+              "type": "float64",
+              "optional": true,
+              "desc": "十年国债参照收益率（小数）"
+            },
+            {
+              "name": "filters",
+              "type": "object",
+              "optional": false,
+              "desc": "生效过滤条件（gates/grade/industry/min_yield/top_n）"
+            },
+            {
+              "name": "rows",
+              "type": "array",
+              "optional": false,
+              "desc": "榜单行（股息分降序；过资格门块在前）"
+            },
+            {
+              "name": "facets_industries",
+              "type": "object",
+              "optional": false,
+              "desc": "行业计数（industry 键→家数）"
+            },
+            {
+              "name": "facets_grades",
+              "type": "object",
+              "optional": false,
+              "desc": "档位计数（过门+当前行业口径）"
+            },
+            {
+              "name": "note",
+              "type": "string",
+              "optional": false,
+              "desc": "口径说明"
+            },
+            {
+              "name": "error",
+              "type": "string",
+              "optional": true,
+              "desc": "错误码（COLD_CACHE 时）"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "optional": true,
+              "desc": "错误说明"
+            },
+            {
+              "name": "hint",
+              "type": "string",
+              "optional": true,
+              "desc": "处置提示"
+            }
+          ]
         },
         {
           "name": "income.diagnose",
@@ -4160,7 +4310,38 @@
             ]
           },
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "ok",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否命中"
+            },
+            {
+              "name": "count",
+              "type": "int",
+              "optional": false,
+              "desc": "票数"
+            },
+            {
+              "name": "include_history",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否含分红史"
+            },
+            {
+              "name": "items",
+              "type": "array",
+              "optional": false,
+              "desc": "逐票诊断行"
+            },
+            {
+              "name": "note",
+              "type": "string",
+              "optional": false,
+              "desc": "口径说明"
+            }
+          ]
         },
         {
           "name": "income.calendar_events",
@@ -4170,7 +4351,56 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "ok",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否成功"
+            },
+            {
+              "name": "schema",
+              "type": "string",
+              "optional": false,
+              "desc": "版本标识（income-calendar/v1）"
+            },
+            {
+              "name": "from",
+              "type": "string",
+              "optional": false,
+              "desc": "窗口起"
+            },
+            {
+              "name": "to",
+              "type": "string",
+              "optional": false,
+              "desc": "窗口止"
+            },
+            {
+              "name": "count",
+              "type": "int",
+              "optional": false,
+              "desc": "事件数"
+            },
+            {
+              "name": "events",
+              "type": "array",
+              "optional": false,
+              "desc": "事件行（含公告/登记/除息/到账四日期，ex_date 升序）"
+            },
+            {
+              "name": "stocks",
+              "type": "object",
+              "optional": false,
+              "desc": "指标 enrich（代码→ name/yield/mv 组）"
+            },
+            {
+              "name": "note",
+              "type": "string",
+              "optional": false,
+              "desc": "口径说明"
+            }
+          ]
         },
         {
           "name": "income.decomp",
@@ -4189,7 +4419,56 @@
             ]
           },
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "ok",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否至少一票成功"
+            },
+            {
+              "name": "schema",
+              "type": "string",
+              "optional": false,
+              "desc": "版本标识（income-decomp/v1）"
+            },
+            {
+              "name": "years",
+              "type": "int",
+              "optional": false,
+              "desc": "持有年限"
+            },
+            {
+              "name": "count",
+              "type": "int",
+              "optional": false,
+              "desc": "票数"
+            },
+            {
+              "name": "truncated",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否截断（>10 票）"
+            },
+            {
+              "name": "mode",
+              "type": "string",
+              "optional": false,
+              "desc": "single/batch"
+            },
+            {
+              "name": "items",
+              "type": "array",
+              "optional": false,
+              "desc": "逐票拆解行"
+            },
+            {
+              "name": "note",
+              "type": "string",
+              "optional": false,
+              "desc": "口径说明"
+            }
+          ]
         },
         {
           "name": "income.decomp_one",
@@ -4199,7 +4478,122 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "ok",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否成功"
+            },
+            {
+              "name": "schema",
+              "type": "string",
+              "optional": false,
+              "desc": "版本标识（income-decomp/v1）"
+            },
+            {
+              "name": "code",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码"
+            },
+            {
+              "name": "years",
+              "type": "int",
+              "optional": false,
+              "desc": "持有年限"
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "optional": true,
+              "desc": "失败原因"
+            },
+            {
+              "name": "start_date",
+              "type": "string",
+              "optional": true,
+              "desc": "起点日"
+            },
+            {
+              "name": "end_date",
+              "type": "string",
+              "optional": true,
+              "desc": "终点日"
+            },
+            {
+              "name": "close_start",
+              "type": "float64",
+              "optional": true,
+              "desc": "起点不复权价（元）"
+            },
+            {
+              "name": "close_end",
+              "type": "float64",
+              "optional": true,
+              "desc": "终点不复权价（元）"
+            },
+            {
+              "name": "total_return",
+              "type": "float64",
+              "optional": true,
+              "desc": "总收益（hfq，小数）"
+            },
+            {
+              "name": "price_return",
+              "type": "float64",
+              "optional": true,
+              "desc": "价格收益（nr，小数）"
+            },
+            {
+              "name": "dividend_return",
+              "type": "float64",
+              "optional": true,
+              "desc": "股息贡献（小数）"
+            },
+            {
+              "name": "cagr_total",
+              "type": "float64",
+              "optional": true,
+              "desc": "总收益年化"
+            },
+            {
+              "name": "cagr_price",
+              "type": "float64",
+              "optional": true,
+              "desc": "价格收益年化"
+            },
+            {
+              "name": "cagr_dividend",
+              "type": "float64",
+              "optional": true,
+              "desc": "股息贡献年化"
+            },
+            {
+              "name": "span_years",
+              "type": "float64",
+              "optional": true,
+              "desc": "实际跨度（年）"
+            },
+            {
+              "name": "attribution",
+              "type": "object",
+              "optional": true,
+              "desc": "EPS×PE 归因"
+            },
+            {
+              "name": "monthly",
+              "type": "array",
+              "optional": true,
+              "desc": "月末累计序列"
+            },
+            {
+              "name": "yearly",
+              "type": "array",
+              "optional": true,
+              "desc": "逐年表"
+            }
+          ]
         },
         {
           "name": "income.dividend_score",
@@ -4291,7 +4685,104 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "ok",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否可用"
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "optional": false,
+              "desc": "数据源（memo:m_income_rating:v1）"
+            },
+            {
+              "name": "asof",
+              "type": "string",
+              "optional": true,
+              "desc": "榜单数据日"
+            },
+            {
+              "name": "universe",
+              "type": "int",
+              "optional": false,
+              "desc": "全市场参与评分数"
+            },
+            {
+              "name": "after_filter",
+              "type": "int",
+              "optional": false,
+              "desc": "过滤后行数"
+            },
+            {
+              "name": "missing_slices",
+              "type": "array",
+              "optional": true,
+              "desc": "缺失片号（物化未跑全的片）"
+            },
+            {
+              "name": "floor_degraded",
+              "type": "bool",
+              "optional": false,
+              "desc": "下限是否降级档"
+            },
+            {
+              "name": "bond_yield_10y",
+              "type": "float64",
+              "optional": true,
+              "desc": "十年国债参照收益率（小数）"
+            },
+            {
+              "name": "filters",
+              "type": "object",
+              "optional": false,
+              "desc": "生效过滤条件（gates/grade/industry/min_yield/top_n）"
+            },
+            {
+              "name": "rows",
+              "type": "array",
+              "optional": false,
+              "desc": "榜单行（股息分降序；过资格门块在前）"
+            },
+            {
+              "name": "facets_industries",
+              "type": "object",
+              "optional": false,
+              "desc": "行业计数（industry 键→家数）"
+            },
+            {
+              "name": "facets_grades",
+              "type": "object",
+              "optional": false,
+              "desc": "档位计数（过门+当前行业口径）"
+            },
+            {
+              "name": "note",
+              "type": "string",
+              "optional": false,
+              "desc": "口径说明"
+            },
+            {
+              "name": "error",
+              "type": "string",
+              "optional": true,
+              "desc": "错误码（COLD_CACHE 时）"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "optional": true,
+              "desc": "错误说明"
+            },
+            {
+              "name": "hint",
+              "type": "string",
+              "optional": true,
+              "desc": "处置提示"
+            }
+          ]
         },
         {
           "name": "income.diag_fields",
@@ -11026,7 +11517,38 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "bondCode",
+              "type": "string",
+              "optional": false,
+              "desc": "转债代码"
+            },
+            {
+              "name": "asOf",
+              "type": "string",
+              "optional": false,
+              "desc": "公告日"
+            },
+            {
+              "name": "reportDate",
+              "type": "string",
+              "optional": false,
+              "desc": "报告期"
+            },
+            {
+              "name": "sourceKind",
+              "type": "string",
+              "optional": false,
+              "desc": "报告来源（listing/annual/semi）"
+            },
+            {
+              "name": "holders",
+              "type": "array",
+              "optional": false,
+              "desc": "持有人名单"
+            }
+          ]
         },
         {
           "name": "cbond.holders_list",
@@ -11046,7 +11568,50 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "bondCode",
+              "type": "string",
+              "optional": false,
+              "desc": "转债代码"
+            },
+            {
+              "name": "asOf",
+              "type": "string",
+              "optional": false,
+              "desc": "公告日"
+            },
+            {
+              "name": "period",
+              "type": "string",
+              "optional": false,
+              "desc": "报告期"
+            },
+            {
+              "name": "fundCount",
+              "type": "int",
+              "optional": false,
+              "desc": "持有基金数"
+            },
+            {
+              "name": "holdValue",
+              "type": "float64",
+              "optional": true,
+              "desc": "持仓市值（元）"
+            },
+            {
+              "name": "holdRatio",
+              "type": "float64",
+              "optional": true,
+              "desc": "持仓占比（小数）"
+            },
+            {
+              "name": "funds",
+              "type": "array",
+              "optional": false,
+              "desc": "基金明细"
+            }
+          ]
         },
         {
           "name": "cbond.fund_hold_of",
@@ -12689,7 +13254,32 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "ok",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否命中"
+            },
+            {
+              "name": "as_of",
+              "type": "string",
+              "optional": false,
+              "desc": "表内最新快照日"
+            },
+            {
+              "name": "data",
+              "type": "array",
+              "optional": false,
+              "desc": "成分行（PIT 投影）"
+            },
+            {
+              "name": "meta",
+              "type": "object",
+              "optional": false,
+              "desc": "查询元数据（key/count/db/window：scan_days/scan_limit/pushed_down/oldest_scanned/truncated/requested_begin）"
+            }
+          ]
         },
         {
           "name": "indices.valuation",
@@ -14290,7 +14880,44 @@
           },
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码"
+            },
+            {
+              "name": "market",
+              "type": "string",
+              "optional": false,
+              "desc": "市场（cn/hk/us）"
+            },
+            {
+              "name": "trading_day",
+              "type": "string",
+              "optional": false,
+              "desc": "交易日"
+            },
+            {
+              "name": "updated_at",
+              "type": "string",
+              "optional": false,
+              "desc": "更新时间"
+            },
+            {
+              "name": "bars",
+              "type": "array",
+              "optional": false,
+              "desc": "分钟桶列表（有损滚桶）"
+            },
+            {
+              "name": "bar_n",
+              "type": "int",
+              "optional": false,
+              "desc": "已落桶数"
+            }
+          ]
         },
         {
           "name": "kline.query_min1_live_meta",
@@ -16971,7 +17598,50 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "证券简称"
+            },
+            {
+              "name": "exchange",
+              "type": "string",
+              "optional": false,
+              "desc": "交易所（小写 sz/sh/bj/hk…；档案缺失为空串）"
+            },
+            {
+              "name": "industry",
+              "type": "string",
+              "optional": false,
+              "desc": "行业码（industry.S…）"
+            },
+            {
+              "name": "industry_name",
+              "type": "string",
+              "optional": false,
+              "desc": "行业名"
+            },
+            {
+              "name": "is_st",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否 ST"
+            },
+            {
+              "name": "listed",
+              "type": "string",
+              "optional": false,
+              "desc": "上市日期（YYYY-MM-DD；档案缺失为空串）"
+            }
+          ]
         },
         {
           "name": "stocks.industry_list",

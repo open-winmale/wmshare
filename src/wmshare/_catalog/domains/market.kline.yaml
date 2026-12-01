@@ -1,5 +1,5 @@
 id: market.kline
-version: 1.7.0
+version: 1.8.0
 cn: 行情K线
 kind: raw
 category: market
@@ -167,12 +167,41 @@ functions:
     layer: L0
     params:
       - {name: sym, type: string, required: true}
-    returns: {desc: 'MAP · 分时包 {trading_day, bars:[t,hm,close,volume,amount,volume_delta,amount_delta,n,...], bar_n}；休市读上一交易日'}
     example: 'kline.query_min1_live("600519")'
     units: {volume: lot, volume_delta: lot}
     notes:
       - bars 字段口径（2026-11-26 盘中实测）：volume/amount=当日**累计**（volume 换算后为股、amount 元，累计满足 volume×close≈amount）；volume_delta/amount_delta=**当分钟增量**（volume_delta 换算后为股、amount_delta 元）；n=该分钟聚合 tick 数
       - 旧注「每分钟成交量上游为手」有误——上游 volume 是当日累计而非每分钟，每分钟量在 volume_delta（此前未换算，漏在声明外）
+    returns:
+      desc: 'MAP · 盘中分时包（缓存未就绪返回 nil）'
+      shape:
+        kind: object
+        cn: 盘中分时包
+        fields:
+          - {name: symbol, type: string, cn: 证券代码}
+          - {name: market, type: string, cn: 市场（cn/hk/us）}
+          - {name: trading_day, type: string, cn: 交易日}
+          - {name: updated_at, type: string, cn: 更新时间}
+          - name: bars
+            type: array
+            cn: 分钟桶列表（有损滚桶）
+            items:
+              kind: object
+              cn: 分钟桶
+              fields:
+                - {name: t, type: int, cn: 桶序}
+                - {name: hm, type: string, cn: 时分（HHMM）}
+                - {name: close, type: float64, cn: 分钟收盘（元）}
+                - {name: volume, type: float64, cn: 当日累计成交量（手→股）}
+                - {name: amount, type: float64, cn: 当日累计成交额（元）}
+                - {name: volume_delta, type: float64, cn: 当分钟成交量增量（手→股）}
+                - {name: amount_delta, type: float64, cn: 当分钟成交额增量（元）}
+                - {name: n, type: int, cn: 该分钟聚合 tick 数, optional: true}
+                - {name: source, type: string, cn: 数据源档, optional: true}
+          - {name: bar_n, type: int, cn: 已落桶数}
+    # 键位双源：上游 klinelive.query_min1_live 显式六键（min1.xs:298-320）+ 桶键
+    # （min1.xs:258 volume_delta/amount_delta 与 2026-11-26 盘中实测口径）
+
   - name: kline.query_min1_live_meta
     cn: 分时头（无 bars）
     kind: raw

@@ -430,6 +430,11 @@ def collect_drift(cat, inventory_doc: dict, metrics_doc: dict,
         envelope_face = {"ok", "data", "meta"} <= set(fields)
         for kind, declared in (("units", unit_fields), ("ranges", range_fields)):
             if declared and fields and not envelope_face:
+                # 路径式守卫键（rows[].yield_ttm / items[].score.total）作用在嵌套
+                # 行字段上，运行时 apply_fields 按行字段名匹配；与扁平 shape 字段集
+                # 直接比较是构造性误报——取末段叶子再比（_shape_fields 已递归收集
+                # 嵌套 items.fields，叶子命中即说明声明有对应 shape 覆盖）。
+                declared = {k.rsplit(".", 1)[-1] for k in declared}
                 dangling = sorted(declared - fields)
                 if dangling:
                     warnings.append(

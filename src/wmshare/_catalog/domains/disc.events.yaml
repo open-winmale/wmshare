@@ -1,5 +1,5 @@
 id: disc.events
-version: 1.2.0
+version: 1.3.0
 cn: 业绩披露事件
 kind: raw
 category: disclosure
@@ -179,7 +179,21 @@ functions:
     layer: L0
     params:
       - {name: sym, type: string, required: true}
-    returns: {desc: 预约披露行 MAP 或 nil}
+    returns:
+      desc: 预约披露行 MAP 或 nil（键位同 forecast.disclosure_rows 行）
+      shape:
+        kind: object
+        cn: 预约披露行
+        fields:
+          - {name: report_date, type: string, cn: 报告期}
+          - {name: report_type_name, type: string, cn: 报告类型名称}
+          - {name: first_appoint_date, type: string, cn: 首次预约披露日, optional: true}
+          - {name: latest_appoint_date, type: string, cn: 最新预约披露日, optional: true}
+          - {name: actual_publish_date, type: string, cn: 实际披露日, optional: true}
+          - {name: is_publish, type: string, cn: 是否已披露}
+          - {name: change_count, type: int, cn: 预约变更次数, optional: true}
+          - {name: source, type: string, cn: 数据来源}
+    # 键位镜像 forecast.disclosure_rows（上游 forecast.yysj_map 同投影，row.xs:102-117）
     example: 'forecast.disclosure_next("600519")'
   - name: forecast.snapshot
     cn: 业绩披露快照（预告+快报+日历合并视图）

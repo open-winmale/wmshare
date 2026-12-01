@@ -1,5 +1,5 @@
 id: disc.income
-version: 1.0.0
+version: 1.1.0
 cn: 收息
 kind: computed
 category: disclosure
@@ -38,7 +38,74 @@ functions:
       - {name: industry, type: string, required: false, desc: '行业：industry.SXX / SXX / 申万一级中文名'}
       - {name: min_yield, type: float, required: false, desc: 'TTM 股息率下限（小数 0.04=4%）'}
       - {name: gates, type: bool, required: false, desc: '资格门开关，默认 true'}
-    returns: {desc: 'MAP · 收息榜（rows 含 rank/symbol/name/industry/四维 score/dividend_score/gate_pass，facets_industries 全集，asof/universe/missing_slices 元数据；COLD_CACHE 时 ok=false）'}
+    returns:
+      desc: 'MAP · 收息榜（rows 行 + facets 全集 + 元数据；COLD_CACHE 时 ok=false 并带 error/message/hint）'
+      shape:
+        kind: object
+        cn: 收息榜信封
+        fields:
+          - {name: ok, type: bool, cn: 是否可用}
+          - {name: source, type: string, cn: 数据源（memo:m_income_rating:v1）}
+          - {name: asof, type: string, cn: 榜单数据日, optional: true}
+          - {name: universe, type: int, cn: 全市场参与评分数}
+          - {name: after_filter, type: int, cn: 过滤后行数}
+          - {name: missing_slices, type: array, cn: 缺失片号（物化未跑全的片）, optional: true, items: {type: int}}
+          - {name: floor_degraded, type: bool, cn: 下限是否降级档}
+          - {name: bond_yield_10y, type: float64, cn: 十年国债参照收益率（小数）, optional: true}
+          - {name: filters, type: object, cn: 生效过滤条件（gates/grade/industry/min_yield/top_n）}
+          - name: rows
+            type: array
+            cn: 榜单行（股息分降序；过资格门块在前）
+            items:
+              kind: object
+              cn: 收息榜行
+              fields:
+                - {name: rank, type: int, cn: 榜内名次}
+                - {name: symbol, type: string, cn: 证券代码}
+                - {name: name, type: string, cn: 证券简称}
+                - {name: industry, type: string, cn: 行业键（industry.SXX 申万一级）}
+                - {name: yield_ttm, type: float64, cn: TTM 股息率（小数）, optional: true}
+                - {name: yield_lyr, type: float64, cn: LYR 股息率（小数）, optional: true}
+                - {name: yield_pct_3y, type: float64, cn: TTM 股息率 3 年分位（0~1）, optional: true}
+                - {name: min_3y, type: float64, cn: 近 3 年最低股息率（小数）, optional: true}
+                - {name: min_5y, type: float64, cn: 近 5 年最低股息率（小数）, optional: true}
+                - {name: min_10y, type: float64, cn: 近 10 年最低股息率（小数）, optional: true}
+                - {name: avg_3y, type: float64, cn: 近 3 年均值（小数）, optional: true}
+                - {name: avg_5y, type: float64, cn: 近 5 年均值（小数）, optional: true}
+                - {name: avg_10y, type: float64, cn: 近 10 年均值（小数）, optional: true}
+                - {name: trend_3y, type: string, cn: 3 年趋势 up/down/shrinking}
+                - {name: dividend_trend_3y, type: string, cn: 3 年分红趋势}
+                - {name: payout, type: float64, cn: 派息率（小数）, optional: true}
+                - {name: pe_ttm, type: float64, cn: 市盈率 TTM（倍）, optional: true}
+                - {name: mv, type: float64, cn: 总市值（亿元）, optional: true}
+                - {name: floor_yield, type: float64, cn: 静态收益下限（小数）, optional: true}
+                - {name: amount, type: float64, cn: 成交额（元）, optional: true}
+                - {name: roe_dppr_min_5y, type: float64, cn: 近 5 年最低扣非 ROE（小数）, optional: true}
+                - {name: dppr_ttm, type: float64, cn: 扣非净利润 TTM（元）, optional: true}
+                - {name: pe_dppr, type: float64, cn: 扣非市盈率（倍）, optional: true}
+                - {name: pe_pct_5y, type: float64, cn: 扣非 PE 5 年分位（0~1）, optional: true}
+                - {name: bonus_min_5y, type: float64, cn: 近 5 年最低股息率（小数，下限腿输入）, optional: true}
+                - {name: roe_dppr_ttm, type: float64, cn: 扣非 ROE TTM（小数）, optional: true}
+                - name: score
+                  type: object
+                  cn: 四维评分（total/grade/dimensions/max/flags）
+                  fields:
+                    - {name: total, type: int, cn: 总分（0~100）}
+                    - {name: grade, type: string, cn: 档位 strong/good/watch/avoid}
+                    - {name: dimensions, type: object, cn: 四维得分（yield/continuity/stability/growth）}
+                    - {name: max, type: object, cn: 四维满分（30/25/25/20）}
+                    - {name: flags, type: array, cn: 硬修正标记（payout_danger 等）, items: {type: string}}
+                - {name: dividend_score, type: float64, cn: 股息排序分（0.6×TTM+0.4×近3年最低；非收益率）, optional: true}
+                - {name: gate_pass, type: bool, cn: 资格门是否全过}
+                - {name: gate, type: object, cn: 五门明细（continuity/liquidity/tradable/payout_safe/profit_continuous/pass）}
+          - {name: facets_industries, type: object, cn: 行业计数（industry 键→家数）}
+          - {name: facets_grades, type: object, cn: 档位计数（过门+当前行业口径）}
+          - {name: note, type: string, cn: 口径说明}
+          - {name: error, type: string, cn: 错误码（COLD_CACHE 时）, optional: true}
+          - {name: message, type: string, cn: 错误说明, optional: true}
+          - {name: hint, type: string, cn: 处置提示, optional: true}
+    # 键位双源：上游 _rating_select 显式 MAP（query.xs:148-221）+ _rating_row_out 行
+    # 字面量（:27-73）；COLD_CACHE 分支 error/message/hint 已按 optional 并入
     ranges:
       'rows[].yield_ttm': [0, 0.5]
       'rows[].score.total': [0, 100]
@@ -55,7 +122,40 @@ functions:
     params:
       - {name: symbols, type: array, required: true, desc: 'A 股代码数组（原生批量，一次 eval 按票计价；也接受单码带后缀写法）'}
       - {name: include_history, type: bool, required: false, desc: '默认 false 只回评分/档位/flags/榜内 rank；true 才逐票带分红史+方案（批量不要开）'}
-    returns: {desc: 'MAP · items[]（symbol/found/score{total,grade,dimensions,max,flags,parts}/floor_explain/rank/bond_yield_10y；include_history 时另带 dividend_history/dps_rpt）'}
+    returns:
+      desc: 'MAP · 批量诊断（items[] 逐票评分解释/下限复原/榜内位置）'
+      shape:
+        kind: object
+        cn: 诊断信封
+        fields:
+          - {name: ok, type: bool, cn: 是否命中}
+          - {name: count, type: int, cn: 票数}
+          - {name: include_history, type: bool, cn: 是否含分红史}
+          - name: items
+            type: array
+            cn: 逐票诊断行
+            items:
+              kind: object
+              cn: 诊断行
+              fields:
+                - {name: symbol, type: string, cn: 证券代码}
+                - {name: found, type: bool, cn: 是否命中评分}
+                - name: score
+                  type: object
+                  cn: 四维评分与解释
+                  fields:
+                    - {name: total, type: int, cn: 总分（0~100）}
+                    - {name: grade, type: string, cn: 档位}
+                    - {name: dimensions, type: object, cn: 四维得分}
+                    - {name: max, type: object, cn: 四维满分}
+                    - {name: flags, type: array, cn: 硬修正标记, items: {type: string}}
+                    - {name: parts, type: array, cn: 逐项加减分明细, items: {type: object}}
+                - {name: floor_explain, type: object, cn: 静态下限双腿复原（含残差/gate_uncertain）, optional: true}
+                - {name: rank, type: object, cn: 榜内位置（rank/universe/asof）, optional: true}
+                - {name: bond_yield_10y, type: float64, cn: 十年国债参照（小数）, optional: true}
+                - {name: dividend_history, type: object, cn: 分红史（include_history=true 时）, optional: true}
+                - {name: dps_rpt, type: object, cn: 财报期每股分红, optional: true}
+          - {name: note, type: string, cn: 口径说明}
     ranges:
       'items[].score.total': [0, 100]
       'items[].bond_yield_10y': [0, 0.2]
@@ -70,7 +170,20 @@ functions:
       - {name: cal_from, type: string, required: false, desc: 'YYYY-MM-DD，缺省当月 1 日'}
       - {name: cal_to, type: string, required: false, desc: 'YYYY-MM-DD，缺省当月末'}
       - {name: cal_codes, type: array, required: false, desc: '可选代码过滤'}
-    returns: {desc: 'MAP · events（一个事件含公告/登记/除息/到账四日期，窗口内任一命中即返回；stocks 为名称/股息率/市值 enrich）'}
+    returns:
+      desc: 'MAP · 分红日历（events 事件行 + stocks 指标 enrich）'
+      shape:
+        kind: object
+        cn: 分红日历信封
+        fields:
+          - {name: ok, type: bool, cn: 是否成功}
+          - {name: schema, type: string, cn: 版本标识（income-calendar/v1）}
+          - {name: from, type: string, cn: 窗口起}
+          - {name: to, type: string, cn: 窗口止}
+          - {name: count, type: int, cn: 事件数}
+          - {name: events, type: array, cn: 事件行（含公告/登记/除息/到账四日期，ex_date 升序）, items: {type: object}}
+          - {name: stocks, type: object, cn: '指标 enrich（代码→ name/yield/mv 组）'}
+          - {name: note, type: string, cn: 口径说明}
     example: 'income.calendar_events("2026-11-01", "2026-11-30", ARR{"600900"})'
     notes: ['预告行无确定除息日不入库（清洗层过滤）；ex_date 升序单键排序，二级排序调用方补']
   - name: income.decomp
@@ -80,7 +193,40 @@ functions:
     params:
       - {name: symbols, type: array, required: true, desc: 'A 股代码数组，≤10（超出截断并标 truncated）'}
       - {name: years, type: int, required: false, desc: '持有年限 3/5/10，默认 10'}
-    returns: {desc: 'MAP · items[]（total_return/price_return/dividend_return/cagr_*/monthly 月末累计序列/yearly 逐年表/attribution EPS×PE 归因；ok=false 为 K 线覆盖不足）'}
+    returns:
+      desc: 'MAP · 批量拆解（items[] 逐票收益归因）'
+      shape:
+        kind: object
+        cn: 拆解信封
+        fields:
+          - {name: ok, type: bool, cn: 是否至少一票成功}
+          - {name: schema, type: string, cn: 版本标识（income-decomp/v1）}
+          - {name: years, type: int, cn: 持有年限}
+          - {name: count, type: int, cn: 票数}
+          - {name: truncated, type: bool, cn: 是否截断（>10 票）}
+          - {name: mode, type: string, cn: single/batch}
+          - name: items
+            type: array
+            cn: 逐票拆解行
+            items:
+              kind: object
+              cn: 拆解行
+              fields:
+                - {name: ok, type: bool, cn: 是否成功}
+                - {name: schema, type: string, cn: 版本标识}
+                - {name: code, type: string, cn: 证券代码}
+                - {name: years, type: int, cn: 持有年限}
+                - {name: reason, type: string, cn: 失败原因（K 线覆盖不足）, optional: true}
+                - {name: total_return, type: float64, cn: 总收益（hfq，含分红再投；小数）, optional: true}
+                - {name: price_return, type: float64, cn: 价格收益（nr；小数）, optional: true}
+                - {name: dividend_return, type: float64, cn: 股息贡献（差值口径；小数）, optional: true}
+                - {name: cagr_total, type: float64, cn: 总收益年化, optional: true}
+                - {name: cagr_price, type: float64, cn: 价格收益年化, optional: true}
+                - {name: cagr_dividend, type: float64, cn: 股息贡献年化, optional: true}
+                - {name: monthly, type: array, cn: 月末累计序列（close_nr/close_hfq/yield_ttm）, items: {type: object}}
+                - {name: yearly, type: array, cn: 逐年表, items: {type: object}}
+                - {name: attribution, type: object, cn: EPS×PE 归因, optional: true}
+          - {name: note, type: string, cn: 口径说明}
     ranges:
       'items[].total_return': [-1, 50]
       'items[].dividend_return': [-0.5, 10]
@@ -94,8 +240,33 @@ functions:
     params:
       - {name: sym, type: string, required: true}
       - {name: years, type: int, required: false, desc: '3/5/10，默认 10'}
-    returns: {desc: 'MAP · 单票拆解包（同 income.decomp items[] 元素）'}
-    example: 'income.decomp_one("600900", 10)'
+    returns:
+      desc: 'MAP · 单票拆解包（成功 19 键 / 失败 ok+schema+code+years+reason）'
+      shape:
+        kind: object
+        cn: 单票拆解
+        fields:
+          - {name: ok, type: bool, cn: 是否成功}
+          - {name: schema, type: string, cn: 版本标识（income-decomp/v1）}
+          - {name: code, type: string, cn: 证券代码}
+          - {name: years, type: int, cn: 持有年限}
+          - {name: reason, type: string, cn: 失败原因, optional: true}
+          - {name: start_date, type: string, cn: 起点日, optional: true}
+          - {name: end_date, type: string, cn: 终点日, optional: true}
+          - {name: close_start, type: float64, cn: 起点不复权价（元）, optional: true}
+          - {name: close_end, type: float64, cn: 终点不复权价（元）, optional: true}
+          - {name: total_return, type: float64, cn: 总收益（hfq，小数）, optional: true}
+          - {name: price_return, type: float64, cn: 价格收益（nr，小数）, optional: true}
+          - {name: dividend_return, type: float64, cn: 股息贡献（小数）, optional: true}
+          - {name: cagr_total, type: float64, cn: 总收益年化, optional: true}
+          - {name: cagr_price, type: float64, cn: 价格收益年化, optional: true}
+          - {name: cagr_dividend, type: float64, cn: 股息贡献年化, optional: true}
+          - {name: span_years, type: float64, cn: 实际跨度（年）, optional: true}
+          - {name: attribution, type: object, cn: EPS×PE 归因, optional: true}
+          - {name: monthly, type: array, cn: 月末累计序列, optional: true, items: {type: object}}
+          - {name: yearly, type: array, cn: 逐年表, optional: true, items: {type: object}}
+    # 键位双源：上游 decomp_one 成功 payload 显式字面量（decomp.xs:204-222 十八键）
+    # + 失败分支（ok/schema/code/years/reason）    example: 'income.decomp_one("600900", 10)'
   # ---- L1：评分原语（组合层/诊断解释的构件，公开只读）----
   - name: income.dividend_score
     cn: 股息分 = 0.6×TTM 股息率 + 0.4×近 3 年最低（缺项重归一，双缺 nil）
@@ -150,7 +321,74 @@ functions:
       - {name: industry, type: string, required: false, desc: '行业：industry.SXX / SXX / 申万一级中文名'}
       - {name: min_yield, type: float, required: false, desc: 'TTM 股息率下限（小数 0.04=4%）'}
       - {name: gates, type: bool, required: false, desc: '资格门开关，默认 true'}
-    returns: {desc: 'MAP · 与 rating_rows 同结构，rows 为全量不截断；facets_industries/facets_grades 为全集计数'}
+    returns:
+      desc: 'MAP · 收息榜（rows 行 + facets 全集 + 元数据；COLD_CACHE 时 ok=false 并带 error/message/hint）'
+      shape:
+        kind: object
+        cn: 全量收息榜信封
+        fields:
+          - {name: ok, type: bool, cn: 是否可用}
+          - {name: source, type: string, cn: 数据源（memo:m_income_rating:v1）}
+          - {name: asof, type: string, cn: 榜单数据日, optional: true}
+          - {name: universe, type: int, cn: 全市场参与评分数}
+          - {name: after_filter, type: int, cn: 过滤后行数}
+          - {name: missing_slices, type: array, cn: 缺失片号（物化未跑全的片）, optional: true, items: {type: int}}
+          - {name: floor_degraded, type: bool, cn: 下限是否降级档}
+          - {name: bond_yield_10y, type: float64, cn: 十年国债参照收益率（小数）, optional: true}
+          - {name: filters, type: object, cn: 生效过滤条件（gates/grade/industry/min_yield/top_n）}
+          - name: rows
+            type: array
+            cn: 榜单行（股息分降序；过资格门块在前）
+            items:
+              kind: object
+              cn: 收息榜行
+              fields:
+                - {name: rank, type: int, cn: 榜内名次}
+                - {name: symbol, type: string, cn: 证券代码}
+                - {name: name, type: string, cn: 证券简称}
+                - {name: industry, type: string, cn: 行业键（industry.SXX 申万一级）}
+                - {name: yield_ttm, type: float64, cn: TTM 股息率（小数）, optional: true}
+                - {name: yield_lyr, type: float64, cn: LYR 股息率（小数）, optional: true}
+                - {name: yield_pct_3y, type: float64, cn: TTM 股息率 3 年分位（0~1）, optional: true}
+                - {name: min_3y, type: float64, cn: 近 3 年最低股息率（小数）, optional: true}
+                - {name: min_5y, type: float64, cn: 近 5 年最低股息率（小数）, optional: true}
+                - {name: min_10y, type: float64, cn: 近 10 年最低股息率（小数）, optional: true}
+                - {name: avg_3y, type: float64, cn: 近 3 年均值（小数）, optional: true}
+                - {name: avg_5y, type: float64, cn: 近 5 年均值（小数）, optional: true}
+                - {name: avg_10y, type: float64, cn: 近 10 年均值（小数）, optional: true}
+                - {name: trend_3y, type: string, cn: 3 年趋势 up/down/shrinking}
+                - {name: dividend_trend_3y, type: string, cn: 3 年分红趋势}
+                - {name: payout, type: float64, cn: 派息率（小数）, optional: true}
+                - {name: pe_ttm, type: float64, cn: 市盈率 TTM（倍）, optional: true}
+                - {name: mv, type: float64, cn: 总市值（亿元）, optional: true}
+                - {name: floor_yield, type: float64, cn: 静态收益下限（小数）, optional: true}
+                - {name: amount, type: float64, cn: 成交额（元）, optional: true}
+                - {name: roe_dppr_min_5y, type: float64, cn: 近 5 年最低扣非 ROE（小数）, optional: true}
+                - {name: dppr_ttm, type: float64, cn: 扣非净利润 TTM（元）, optional: true}
+                - {name: pe_dppr, type: float64, cn: 扣非市盈率（倍）, optional: true}
+                - {name: pe_pct_5y, type: float64, cn: 扣非 PE 5 年分位（0~1）, optional: true}
+                - {name: bonus_min_5y, type: float64, cn: 近 5 年最低股息率（小数，下限腿输入）, optional: true}
+                - {name: roe_dppr_ttm, type: float64, cn: 扣非 ROE TTM（小数）, optional: true}
+                - name: score
+                  type: object
+                  cn: 四维评分（total/grade/dimensions/max/flags）
+                  fields:
+                    - {name: total, type: int, cn: 总分（0~100）}
+                    - {name: grade, type: string, cn: 档位 strong/good/watch/avoid}
+                    - {name: dimensions, type: object, cn: 四维得分（yield/continuity/stability/growth）}
+                    - {name: max, type: object, cn: 四维满分（30/25/25/20）}
+                    - {name: flags, type: array, cn: 硬修正标记（payout_danger 等）, items: {type: string}}
+                - {name: dividend_score, type: float64, cn: 股息排序分（0.6×TTM+0.4×近3年最低；非收益率）, optional: true}
+                - {name: gate_pass, type: bool, cn: 资格门是否全过}
+                - {name: gate, type: object, cn: 五门明细（continuity/liquidity/tradable/payout_safe/profit_continuous/pass）}
+          - {name: facets_industries, type: object, cn: 行业计数（industry 键→家数）}
+          - {name: facets_grades, type: object, cn: 档位计数（过门+当前行业口径）}
+          - {name: note, type: string, cn: 口径说明}
+          - {name: error, type: string, cn: 错误码（COLD_CACHE 时）, optional: true}
+          - {name: message, type: string, cn: 错误说明, optional: true}
+          - {name: hint, type: string, cn: 处置提示, optional: true}
+    # 键位双源：上游 _rating_select 显式 MAP（query.xs:148-221）+ _rating_row_out 行
+    # 字面量（:27-73）；COLD_CACHE 分支 error/message/hint 已按 optional 并入
     example: 'income.rating_all("", "", nil, true)'
     notes: ['供整表浏览场景（web 收息佬）；SDK 常规取数请用 rating_rows 限流',
             '全量 append 成本显著高于 rating_rows（后者够数即停），别在大批量循环里反复调']

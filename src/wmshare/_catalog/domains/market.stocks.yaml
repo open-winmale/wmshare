@@ -1,5 +1,5 @@
 id: market.stocks
-version: 1.4.0
+version: 1.5.0
 cn: 证券与行业基础
 kind: computed
 category: market
@@ -21,7 +21,30 @@ notes:
   - 'exchange 为小写交易所简称（sz/sh/bj/hk…），部分档案缺失为空串'
   - 'ST/停复牌史为 A 股专项：停复牌按交易日、简称变更按生效日；无上市/退市日期源，时间轴不含上市事件'
 functions:
-  - {name: stocks.query_list, cn: 全市场证券列表, layer: L0}
+  - name: stocks.query_list
+    cn: 全市场证券列表
+    layer: L0
+    returns:
+      desc: ARR · 全市场证券行（cn≈5.7k / hk≈2.8k / us≈5.3k；排序不保证）
+      shape:
+        kind: array
+        cn: 证券行
+        items:
+          kind: object
+          cn: 证券
+          fields:
+            - {name: symbol, type: string, cn: 证券代码}
+            - {name: name, type: string, cn: 证券简称}
+            - {name: exchange, type: string, cn: 交易所（小写 sz/sh/bj/hk…；档案缺失为空串）}
+            - {name: industry, type: string, cn: 行业码（industry.S…）}
+            - {name: industry_name, type: string, cn: 行业名}
+            - {name: is_st, type: bool, cn: 是否 ST}
+            - {name: listed, type: string, cn: 上市日期（YYYY-MM-DD；档案缺失为空串）}
+    # 键位双源：上游 stocks._row() 显式字面量（query.xs:20-31 七键）+ 域 units 台账
+    example: 'stocks.query_list()'
+    notes:
+      - 全表 memo 缓存（12h TTL）：未命中时逐行 ref.info 点查（实测 ~359K EC/7-8s），
+        命中后廉价读；新上市/退市最迟半天反映
   - {name: stocks.industry_list, cn: 行业目录, layer: L0}
   - name: stocks.industry_members
     cn: 行业成分股

@@ -98,11 +98,21 @@ functions:
   - name: indices.members_daily
     cn: 指数成分日快照（前向 PIT：begin 时点的成分名单）
     layer: L0
+    returns:
+      desc: MAP · 成分快照信封（as_of=表内最新快照日，与过滤区间无关）
+      shape:
+        kind: object
+        cn: 成分快照信封
+        fields:
+          - {name: ok, type: bool, cn: 是否命中}
+          - {name: as_of, type: string, cn: 表内最新快照日}
+          - {name: data, type: array, cn: 成分行（PIT 投影）, items: {type: object}}
+          - {name: meta, type: object, cn: '查询元数据（key/count/db/window：scan_days/scan_limit/pushed_down/oldest_scanned/truncated/requested_begin）'}
+    # 键位双源：上游 members_daily 显式信封（members_daily.xs:166-221，含 window 段语义）
     params:
       - {name: key, type: string, required: true, desc: 指数键（如 index.hs300）}
       - {name: begin, type: string, required: true, desc: '起始日 YYYY-MM-DD'}
       - {name: end, type: string, required: false, desc: '截止日，缺省最新'}
-    returns: {desc: MAP · 成分快照信封}
     example: 'indices.members_daily("index.hs300", "2026-11-01", "")'
   - name: indices.valuation
     cn: 指数估值时序（key 为指数键，如 index.hs300；可用键由 indices.universe_keys 枚举）

@@ -1,5 +1,5 @@
 id: market.cbond
-version: 1.7.0
+version: 1.8.0
 cn: 可转债
 kind: raw
 category: market
@@ -602,9 +602,61 @@ functions:
       - 双源一致：上游 query.xs 显式返回（:950 四键）+ 2026-12-01 实拍四键一致；
         只读最新快照，不跑 live overlay 不逐债读 K
   - {name: cbond.concepts_of, cn: 正股概念标签（精确题材匹配前 12）, layer: L0}
-  - {name: cbond.holders, cn: 十大持有人最新报告, layer: L0}
+  - name: cbond.holders
+    cn: 十大持有人最新报告
+    layer: L0
+    returns:
+      desc: MAP · 持有人报告（按报告期+来源取最新；无报告返回空对象）
+      shape:
+        kind: object
+        cn: 持有人报告
+        fields:
+          - {name: bondCode, type: string, cn: 转债代码}
+          - {name: asOf, type: string, cn: 公告日}
+          - {name: reportDate, type: string, cn: 报告期}
+          - {name: sourceKind, type: string, cn: 报告来源（listing/annual/semi）}
+          - name: holders
+            type: array
+            cn: 持有人名单
+            items:
+              kind: object
+              cn: 持有人
+              fields:
+                - {name: rank, type: int, cn: 名次}
+                - {name: name, type: string, cn: 持有人名称}
+                - {name: holderType, type: string, cn: 持有人类型}
+                - {name: qty, type: float64, cn: 持有数量, optional: true}
+                - {name: amount, type: float64, cn: 持有金额（元）, optional: true}
+                - {name: ratio, type: float64, cn: 占比（小数）, optional: true}
+    # 键位双源：上游 fmt_holders 显式字面量（query.xs:710-729，占比源百分比已转小数）
   - {name: cbond.holders_list, cn: 十大持有人报告序列, layer: L1}
-  - {name: cbond.institution, cn: 机构持仓（基金数与持仓市值下限）, layer: L0}
+  - name: cbond.institution
+    cn: 机构持仓（基金数与持仓市值下限）
+    layer: L0
+    returns:
+      desc: MAP · 基金持仓聚合（季报只披露前五名债，聚合值为下限；无数据返回空对象）
+      shape:
+        kind: object
+        cn: 机构持仓聚合
+        fields:
+          - {name: bondCode, type: string, cn: 转债代码}
+          - {name: asOf, type: string, cn: 公告日}
+          - {name: period, type: string, cn: 报告期}
+          - {name: fundCount, type: int, cn: 持有基金数}
+          - {name: holdValue, type: float64, cn: 持仓市值（元）, optional: true}
+          - {name: holdRatio, type: float64, cn: 持仓占比（小数）, optional: true}
+          - name: funds
+            type: array
+            cn: 基金明细
+            items:
+              kind: object
+              cn: 基金持仓
+              fields:
+                - {name: code, type: string, cn: 基金代码}
+                - {name: name, type: string, cn: 基金名称}
+                - {name: value, type: float64, cn: 持仓市值（元）, optional: true}
+                - {name: ratio, type: float64, cn: 占比（小数）, optional: true}
+    # 键位双源：上游 fmt_fund_hold 显式字面量（query.xs:755-774）
   - {name: cbond.fund_hold_of, cn: 机构持仓聚合（底层读取）, layer: L1}
   - name: cbond.latest_share
     cn: 最新转股结果（剩余规模与已转股比例）

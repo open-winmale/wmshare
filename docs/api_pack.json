@@ -540,8 +540,33 @@
           ],
           "returns": {
             "kind": "object",
-            "desc": "分时包 {trading_day, bars:[t,hm,close,volume,amount,volume_delta,amount_delta,n,...], bar_n}；休市读上一交易日",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "symbol",
+                "desc": "证券代码"
+              },
+              {
+                "name": "market",
+                "desc": "市场（cn/hk/us）"
+              },
+              {
+                "name": "trading_day",
+                "desc": "交易日"
+              },
+              {
+                "name": "updated_at",
+                "desc": "更新时间"
+              },
+              {
+                "name": "bars",
+                "desc": "分钟桶列表（有损滚桶）"
+              },
+              {
+                "name": "bar_n",
+                "desc": "已落桶数"
+              }
+            ]
           },
           "notes": [
             "bars 字段口径（2026-11-26 盘中实测）：volume/amount=当日**累计**（volume 换算后为股、amount 元，累计满足 volume×close≈amount）；volume_delta/amount_delta=**当分钟增量**（volume_delta 换算后为股、amount_delta 元）；n=该分钟聚合 tick 数",
@@ -3707,10 +3732,41 @@
           "params": [],
           "returns": {
             "kind": "array",
-            "desc": "证券行(symbol/name/exchange/industry/industry_name/is_st/listed)",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "symbol",
+                "desc": "证券代码"
+              },
+              {
+                "name": "name",
+                "desc": "证券简称"
+              },
+              {
+                "name": "exchange",
+                "desc": "交易所（小写 sz/sh/bj/hk…；档案缺失为空串）"
+              },
+              {
+                "name": "industry",
+                "desc": "行业码（industry.S…）"
+              },
+              {
+                "name": "industry_name",
+                "desc": "行业名"
+              },
+              {
+                "name": "is_st",
+                "desc": "是否 ST"
+              },
+              {
+                "name": "listed",
+                "desc": "上市日期（YYYY-MM-DD；档案缺失为空串）"
+              }
+            ]
           },
-          "notes": [],
+          "notes": [
+            "全表 memo 缓存（12h TTL）：未命中时逐行 ref.info 点查（实测 ~359K EC/7-8s）， 命中后廉价读；新上市/退市最迟半天反映"
+          ],
           "docs_visible": true,
           "example": "cli.stocks.list()",
           "test": {
@@ -21709,9 +21765,42 @@
             }
           ],
           "returns": {
-            "kind": "text",
-            "desc": "预约披露行 MAP 或 nil",
-            "fields": []
+            "kind": "object",
+            "desc": null,
+            "fields": [
+              {
+                "name": "report_date",
+                "desc": "报告期"
+              },
+              {
+                "name": "report_type_name",
+                "desc": "报告类型名称"
+              },
+              {
+                "name": "first_appoint_date",
+                "desc": "首次预约披露日"
+              },
+              {
+                "name": "latest_appoint_date",
+                "desc": "最新预约披露日"
+              },
+              {
+                "name": "actual_publish_date",
+                "desc": "实际披露日"
+              },
+              {
+                "name": "is_publish",
+                "desc": "是否已披露"
+              },
+              {
+                "name": "change_count",
+                "desc": "预约变更次数"
+              },
+              {
+                "name": "source",
+                "desc": "数据来源"
+              }
+            ]
           },
           "notes": [],
           "docs_visible": true,
@@ -22433,8 +22522,73 @@
           ],
           "returns": {
             "kind": "object",
-            "desc": "收息榜（rows 含 rank/symbol/name/industry/四维 score/dividend_score/gate_pass，facets_industries 全集，asof/universe/missing_slices 元数据；COLD_CACHE 时 ok=false）",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "ok",
+                "desc": "是否可用"
+              },
+              {
+                "name": "source",
+                "desc": "数据源（memo:m_income_rating:v1）"
+              },
+              {
+                "name": "asof",
+                "desc": "榜单数据日"
+              },
+              {
+                "name": "universe",
+                "desc": "全市场参与评分数"
+              },
+              {
+                "name": "after_filter",
+                "desc": "过滤后行数"
+              },
+              {
+                "name": "missing_slices",
+                "desc": "缺失片号（物化未跑全的片）"
+              },
+              {
+                "name": "floor_degraded",
+                "desc": "下限是否降级档"
+              },
+              {
+                "name": "bond_yield_10y",
+                "desc": "十年国债参照收益率（小数）"
+              },
+              {
+                "name": "filters",
+                "desc": "生效过滤条件（gates/grade/industry/min_yield/top_n）"
+              },
+              {
+                "name": "rows",
+                "desc": "榜单行（股息分降序；过资格门块在前）"
+              },
+              {
+                "name": "facets_industries",
+                "desc": "行业计数（industry 键→家数）"
+              },
+              {
+                "name": "facets_grades",
+                "desc": "档位计数（过门+当前行业口径）"
+              },
+              {
+                "name": "note",
+                "desc": "口径说明"
+              },
+              {
+                "name": "error",
+                "desc": "错误码（COLD_CACHE 时）"
+              },
+              {
+                "name": "message",
+                "desc": "错误说明"
+              },
+              {
+                "name": "hint",
+                "desc": "处置提示"
+              }
+            ]
           },
           "notes": [
             "排序 = 股息分(0.6×TTM+0.4×近3年最低) 降序，过资格门块在前、未过块沉底",
@@ -22551,8 +22705,41 @@
           ],
           "returns": {
             "kind": "object",
-            "desc": "events（一个事件含公告/登记/除息/到账四日期，窗口内任一命中即返回；stocks 为名称/股息率/市值 enrich）",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "ok",
+                "desc": "是否成功"
+              },
+              {
+                "name": "schema",
+                "desc": "版本标识（income-calendar/v1）"
+              },
+              {
+                "name": "from",
+                "desc": "窗口起"
+              },
+              {
+                "name": "to",
+                "desc": "窗口止"
+              },
+              {
+                "name": "count",
+                "desc": "事件数"
+              },
+              {
+                "name": "events",
+                "desc": "事件行（含公告/登记/除息/到账四日期，ex_date 升序）"
+              },
+              {
+                "name": "stocks",
+                "desc": "指标 enrich（代码→ name/yield/mv 组）"
+              },
+              {
+                "name": "note",
+                "desc": "口径说明"
+              }
+            ]
           },
           "notes": [
             "预告行无确定除息日不入库（清洗层过滤）；ex_date 升序单键排序，二级排序调用方补"
@@ -22632,8 +22819,41 @@
           ],
           "returns": {
             "kind": "object",
-            "desc": "items[]（total_return/price_return/dividend_return/cagr_*/monthly 月末累计序列/yearly 逐年表/attribution EPS×PE 归因；ok=false 为 K 线覆盖不足）",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "ok",
+                "desc": "是否至少一票成功"
+              },
+              {
+                "name": "schema",
+                "desc": "版本标识（income-decomp/v1）"
+              },
+              {
+                "name": "years",
+                "desc": "持有年限"
+              },
+              {
+                "name": "count",
+                "desc": "票数"
+              },
+              {
+                "name": "truncated",
+                "desc": "是否截断（>10 票）"
+              },
+              {
+                "name": "mode",
+                "desc": "single/batch"
+              },
+              {
+                "name": "items",
+                "desc": "逐票拆解行"
+              },
+              {
+                "name": "note",
+                "desc": "口径说明"
+              }
+            ]
           },
           "notes": [
             "全部小数；股息贡献 = hfq 后复权 − nr 不复权（差值口径，含再投效应）",
