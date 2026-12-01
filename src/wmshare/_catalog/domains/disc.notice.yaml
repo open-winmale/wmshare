@@ -1,5 +1,5 @@
 id: disc.notice
-version: 1.4.0
+version: 1.5.0
 cn: 公告
 kind: raw
 category: disclosure
@@ -222,3 +222,19 @@ functions:
   - {name: notice.fmt_lines, cn: 公告文本行, kind: raw, layer: L1, internal: true}
   - {name: notice.fmt_line, cn: 单条公告文本, kind: raw, layer: L1, internal: true}
   - {name: notice.fmt_count_by_type, cn: 按类型计数, kind: raw, layer: L1, internal: true}
+  - name: notice.window_error
+    cn: 公告窗口校验（合法返回 nil）
+    kind: raw
+    layer: L1
+    params:
+      - {name: window, type: string, required: false, desc: 窗口 7d/1m/1y 或纯天数（w=7 天，q=90 天）}
+    returns:
+      desc: MAP · 校验错误或 nil
+      shape:
+        kind: object
+        cn: 窗口校验错误
+        fields:
+          - {name: error, type: string, cn: 错误码（VALIDATION_FAILED）}
+          - {name: field, type: string, cn: 字段名（window）}
+          - {name: message, type: string, cn: 错误说明}
+    example: 'notice.window_error("7d")'

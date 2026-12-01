@@ -656,7 +656,7 @@ docstring 指针指向不存在的段落）。
   `script/sys/rptdom/note_codes.json`（与 note_links.xs 同源），SDK 新增跨仓对账
   测试（兄弟仓缺失时跳过），同类漂移从此机器可拦。
   ④ **deepread 手写政策数据 ✅ 已管线化**：script 新增
-  `sys/rptdom/policy.xs::rptdom.depreciation_policy(sym, period)` 直读 `rpt_policy`；
+  `sys/rptdom/policy.xs`（`depreciation_policy(sym, period)`，直读 `rpt_policy`）；
   600900 `assets/deepread/cn/600900/money.xs` 折旧政策块改由库内政策卡生成（原手写
   常量保留为兜底）；2026-12-02 实测 2025-12-31：直线法 / 挡水 40-60（1.67-2.50）/
   机器设备 5-32，与手写值一致（method 文案由「平均年限法」改为库内「直线法」）。

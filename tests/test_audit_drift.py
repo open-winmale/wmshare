@@ -63,7 +63,7 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     # +5 = P1-2 第二批 moneyflow.query_last_live、bonus.query_last/query_at_sas/query_valid、
     # kline.query_bars_live（界分别复用 snapshot / query_list / query_min_bars 已验证声明）。
     assert info["guard_declared"] == 109
-    assert info["functions"] == 384  # +holdertrade 3（4.7）+option 六函数（4.8）+min_bars（4.9，2026-11-30）
+    assert info["functions"] == 385  # +holdertrade 3（4.7）+option 六函数（4.8）+min_bars（4.9，2026-11-30）+window_error（2026-12-02）
     assert info["markets"]["total"] == 2990  # 2983→2990：上游 catalog 2026-11-30 refresh（+7 全 cn 新码）
     assert info["markets"]["declared"] == 734  # -1：$CCY_FIN 上游收回 hk 声明（scripts f0087668，2026-11-28）；+7 cn（2026-11-30 refresh）
     assert info["markets"]["undeclared"] == 2256

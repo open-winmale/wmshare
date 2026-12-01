@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "725bf329",
+ "upstream_rev": "5b0f9779",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -173,7 +173,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 398,
+ "function_count": 399,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -10863,6 +10863,20 @@
     {
      "name": "key",
      "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "notice.window_error",
+   "cn": "公告窗口校验；合法返回 nil",
+   "example": "notice.window_error(\"7d\")",
+   "returns": "MAP · 校验错误或 nil",
+   "returns_shape": null,
+   "min_args": 0,
+   "params": [
+    {
+     "name": "window",
+     "type": "any"
     }
    ]
   },

@@ -92,6 +92,7 @@ MoneyflowSnapshotRow = TypedDict("MoneyflowSnapshotRow", {"symbol": str, "name":
 NoticeQuery_stats_recentRow = TypedDict("NoticeQuery_stats_recentRow", {"reduction": int, "insider_buy": int, "buyback": int, "equity_incentive": int, "forecast": int, "dividend": int})
 NoticeQuery_buildRow = TypedDict("NoticeQuery_buildRow", {"NOTICE_DATE": NotRequired[Any], "NOTICE_TYPE": NotRequired[Any], "stock_code": NotRequired[str]})
 NoticeRead_textRow = TypedDict("NoticeRead_textRow", {"ok": bool, "status": str, "text": str, "text_chars": int, "text_truncated": bool, "file_key": str, "source_url": str, "announce_date": str, "title": str, "error": str, "note": str})
+NoticeWindow_errorRow = TypedDict("NoticeWindow_errorRow", {"error": str, "field": str, "message": str})
 Pdf_docRead_textRow = TypedDict("Pdf_docRead_textRow", {"ok": bool, "status": str, "file_key": str, "text": str, "text_truncated": bool, "source_url": str, "error": str, "note": str})
 Pdf_docRead_markdownRow = TypedDict("Pdf_docRead_markdownRow", {"ok": bool, "file_key": str, "status": str, "source_url": str, "kind": str, "error": str, "note": str, "artifacts": Any})
 Pdf_docStatusRow = TypedDict("Pdf_docStatusRow", {"file_key": str, "status": str, "convert_policy": str, "kind": str, "has_markdown": bool, "task": Any, "source_url": str, "oss_url": str})
@@ -2609,6 +2610,18 @@ class NoticeNS(_Ns):
         if full is not None:
             kw["full"] = full
         return _out(self._client.call("notice.read_text", **kw, _raw=_raw), _raw)
+
+    def window_error(self, window: str | None = None, _raw: bool = False) -> NoticeWindow_errorRow | dict[str, Any]:
+        """公告窗口校验（合法返回 nil）
+
+:param window: 窗口 7d/1m/1y 或纯天数（w=7 天，q=90 天）
+
+:returns: MAP · 校验错误或 nil
+        """
+        kw: dict[str, Any] = {}
+        if window is not None:
+            kw["window"] = window
+        return _out(self._client.call("notice.window_error", **kw, _raw=_raw), _raw)
 
 class OptionNS(_Ns):
     """期权（deriv.option）。

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 301,
+  "count": 302,
   "domains": [
     {
       "id": "corp.equity",
@@ -5686,6 +5686,35 @@
               "type": "string",
               "optional": false,
               "desc": "说明"
+            }
+          ]
+        },
+        {
+          "name": "notice.window_error",
+          "cn": "公告窗口校验（合法返回 nil）",
+          "layer": "L1",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "error",
+              "type": "string",
+              "optional": false,
+              "desc": "错误码（VALIDATION_FAILED）"
+            },
+            {
+              "name": "field",
+              "type": "string",
+              "optional": false,
+              "desc": "字段名（window）"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "optional": false,
+              "desc": "错误说明"
             }
           ]
         }
