@@ -4871,6 +4871,7 @@ cli.us_macro.points(begin="2026-01-01", end="2026-03-31", limit=10)
 - `period` 两档：`"annual"`（年报档，缺省，vals 键=纯年份）/ `"quarter"`（季报全档 Q1..Q4 混合，键=`2026-Q1`，2.0 起由 `2026:Q1` 统一为 ISO 风格连字符）。`years` 期数 1..12（与专业版前端窗口对齐）。 `audit` 读审计意见（按报告期对齐的年轴口径，仅 cn）。
 - `notes` / `notes_index` / `policies`（4.4.0，仅 cn）读财报深研 提取库：附注明细按「科目 × 报告期」点查（科目认目录代码也认中文名， `notes_index` 先探覆盖）；会计政策卡镜像专业版「经营分析·会计政策」 页（当期全套含 quote 原文 + 全期历史卡供跨期 diff，提取车道按期解析）。 覆盖到哪家/哪期/哪个科目以返回为准（`found=false` / 空角标 = 尚未 入库，勿外推）。三者同为组合门面，不经过目录合同的单位换算与量级 守护层。
 - `kind` 取值：`balance`（资产负债）/`income`（利润）/`cashflow` （现金流）/`indicators`（主要指标）。
+- `恒空子项`（2026-12-02 交叉核对）：金融业细分科目（保险/分保 13、证券手续费 子项 9、银行利息分项 3、其他经营项 7，共 32 键）在 v2 宽表中键存在但恒 0 （供应商只提供聚合行）。消费请改用同文档聚合键：银行 `interestIncome`/ `interestExpense`/`netInterestIncome`；证券 `netIncomefromFeesAndCommissions`； 保险已赚保费见 `indicators` 的 `earnedPremium`；公允价值变动用 `fairvalueChangeIncome`（勿用恒 0 的 `gainsLossesfromChangesinFairValue`）。 完整映射与证据见 `docs/STATEMENTS_GOVERNANCE.md` §9.1。
 
 #### `cli.statements.audit` — 审计意见
 
