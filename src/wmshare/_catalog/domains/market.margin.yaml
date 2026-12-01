@@ -24,10 +24,50 @@ notes:
   - 'market_summary 源无 融资偿还额/融券偿还量 两列（交易所未披露），对应字段
      返回 null，不造假填充'
 functions:
-  - {name: margin.query, cn: 个股融资融券, layer: L0, normalize_with: margin.fmt_maps}
+  - name: margin.query
+    cn: 个股融资融券
+    layer: L0
+    normalize_with: margin.fmt_maps
+    returns:
+      desc: ARR · 两融行
+      shape:
+        kind: array
+        cn: 个股两融行
+        items:
+          kind: object
+          cn: 两融行
+          fields:
+            - {name: trade_date, type: string, cn: 交易日期}
+            - {name: secucode, type: string, cn: 证券代码（带交易所后缀）}
+            - {name: security_code, type: string, cn: 股票代码}
+            - {name: security_name, type: string, cn: 股票简称}
+            - {name: fin_buy_amt, type: float64, cn: 融资买入额（元）, optional: true}
+            - {name: fin_repay_amt, type: float64, cn: 融资偿还额（元）, optional: true}
+            - {name: fin_balance, type: float64, cn: 融资余额（元）, optional: true}
+            - {name: loan_sell_vol, type: float64, cn: 融券卖出量（股）, optional: true}
+            - {name: loan_repay_vol, type: float64, cn: 融券偿还量（股）, optional: true}
+            - {name: loan_balance, type: float64, cn: 融券余量（股）, optional: true}
   - {name: margin.latest, cn: 最新两融, layer: L0, normalize_with: margin.fmt_maps}
   - {name: margin.market_summary, cn: 市场级两融汇总, layer: L0, normalize_with: margin.fmt_summary_maps, ranges: {fin_balance: [0, 1.0e+13], loan_balance: [0, 1.0e+11], fin_buy_amt: [0, 1.0e+12], loan_sell_vol: [0, 1.0e+11]}}
-  - {name: margin.universe, cn: 两融标的名单, layer: L0, normalize_with: margin.fmt_universe_maps}
+  - name: margin.universe
+    cn: 两融标的名单
+    layer: L0
+    normalize_with: margin.fmt_universe_maps
+    returns:
+      desc: ARR · 两融标的行
+      shape:
+        kind: array
+        cn: 标的行
+        items:
+          kind: object
+          cn: 两融标的
+          fields:
+            - {name: security_code, type: string, cn: 标的代码}
+            - {name: security_name, type: string, cn: 标的简称}
+            - {name: exchange, type: string, cn: 交易所}
+            - {name: in_date, type: string, cn: 纳入日期, optional: true}
+            - {name: effective_date, type: string, cn: 生效日期, optional: true}
+            - {name: out_date, type: string, cn: 调出日期（空=生效中）, optional: true}
   - {name: margin.fmt_maps, cn: 两融行规范化, layer: L1, internal: true}
   - {name: margin.fmt_line, cn: 两融单行文本, layer: L1, internal: true}
   - {name: margin.fmt_summary_maps, cn: 市场汇总行规范化, layer: L1, internal: true}

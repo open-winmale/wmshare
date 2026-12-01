@@ -22,7 +22,22 @@ functions:
       - {name: sym, type: string, required: true, desc: 6 位裸码}
       - {name: type_key, type: string, required: false, default: all, enum: [all, annual, semi, quarter]}
       - {name: limit, type: int, required: false}
-    returns: {desc: ARR · 报告行（报告期/类型/标题/PDF 链接）}
+    returns:
+      desc: ARR · 报告行（报告期/类型/标题/PDF 链接）
+      shape:
+        kind: array
+        cn: 定期报告行
+        items:
+          kind: object
+          cn: 报告行
+          fields:
+            - {name: title, type: string, cn: 标题, optional: true}
+            - {name: notice_type, type: string, cn: 报告类型}
+            - {name: notice_date, type: string, cn: 公告日}
+            - {name: report_date, type: string, cn: 报告期}
+            - {name: pdf_url, type: string, cn: PDF 链接, optional: true}
+    # 键名以 fmt 实际投影为准（format.xs: notice_type/pdf_url；上游 xs:catalog 注解
+    # 仍是旧键 type/url，yaml 显式 shape 优先——2026-12-01 实拍样本同证）
     example: 'filings.query("600519", "annual", 5)'
   - name: filings.latest
     cn: 最新一条定期报告

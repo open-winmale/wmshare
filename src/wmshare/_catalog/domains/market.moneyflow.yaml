@@ -30,7 +30,23 @@ functions:
       - {name: sym, type: string, required: true, desc: 6 位裸码}
       - {name: limit, type: int, required: false, default: 20,
          desc: 根数，默认 20；单次上限 500（超限服务端拒绝，长历史走 bars 区间分页）}
-    returns: {desc: ARR · 资金流行（date/net_mf/elg_net/lg_net/md_net/sm_net）, shape_ref: inventory}
+    returns:
+      desc: ARR · 资金流行（date/net_mf/elg_net/lg_net/md_net/sm_net）
+      shape:
+        kind: array
+        cn: 资金流行
+        items:
+          kind: object
+          cn: 单票日资金流
+          fields:
+            - {name: sas, type: string, cn: 报告期, optional: true}
+            - {name: date, type: string, cn: 交易日}
+            - {name: net_mf, type: float64, cn: 主力净流入（元）, optional: true}
+            - {name: elg_net, type: float64, cn: 超大单净流入（元）, optional: true}
+            - {name: lg_net, type: float64, cn: 大单净流入（元）, optional: true}
+            - {name: md_net, type: float64, cn: 中单净流入（元）, optional: true}
+            - {name: sm_net, type: float64, cn: 小单净流入（元）, optional: true}
+            - {name: source, type: string, cn: 数据来源（store=日更落库）}
     example: 'moneyflow.query_bars("600519", 20)'
     normalize_with: moneyflow.fmt_maps
     # 界来源：同域 moneyflow.snapshot 已验证 ranges（金额=元，±1e11=±1000 亿元）；
@@ -42,7 +58,23 @@ functions:
     cn: 锚点前资金流
     kind: raw
     layer: L1
-    returns: {desc: ARR · 资金流行（字段与 query_bars 一致）, shape_ref: inventory}
+    returns:
+      desc: ARR · 资金流行（字段与 query_bars 一致）
+      shape:
+        kind: array
+        cn: 资金流行
+        items:
+          kind: object
+          cn: 单票日资金流
+          fields:
+            - {name: sas, type: string, cn: 报告期, optional: true}
+            - {name: date, type: string, cn: 交易日}
+            - {name: net_mf, type: float64, cn: 主力净流入（元）, optional: true}
+            - {name: elg_net, type: float64, cn: 超大单净流入（元）, optional: true}
+            - {name: lg_net, type: float64, cn: 大单净流入（元）, optional: true}
+            - {name: md_net, type: float64, cn: 中单净流入（元）, optional: true}
+            - {name: sm_net, type: float64, cn: 小单净流入（元）, optional: true}
+            - {name: source, type: string, cn: 数据来源（store=日更落库）}
     example: 'moneyflow.query_bars_anchor("600519", 20, anchor.date())'
     normalize_with: moneyflow.fmt_maps
     # 兑现下方 notes 预告：守护声明随 query_bars；界来源同为 moneyflow.snapshot 实测。

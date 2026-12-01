@@ -154,7 +154,24 @@ functions:
     params:
       - {name: sym, type: string, required: true}
       - {name: limit, type: int, required: false}
-    returns: {desc: ARR · 预约披露行（报告期/计划披露日）}
+    returns:
+      desc: ARR · 预约披露行（报告期/计划披露日）
+      shape:
+        kind: array
+        cn: 预约披露行
+        items:
+          kind: object
+          cn: 预约披露
+          fields:
+            - {name: report_date, type: string, cn: 报告期}
+            - {name: report_type_name, type: string, cn: 报告类型名称}
+            - {name: first_appoint_date, type: string, cn: 首次预约披露日, optional: true}
+            - {name: latest_appoint_date, type: string, cn: 最新预约披露日, optional: true}
+            - {name: actual_publish_date, type: string, cn: 实际披露日, optional: true}
+            - {name: is_publish, type: string, cn: 是否已披露}
+            - {name: change_count, type: int, cn: 预约变更次数, optional: true}
+            - {name: source, type: string, cn: 数据来源}
+    # 键位双源：上游 forecast.yysj_map 显式投影（row.xs:102-117）+ 2026-12-01 实拍八键
     example: 'forecast.disclosure_rows("600519", 8)'
   - name: forecast.disclosure_next
     cn: 下次财报披露

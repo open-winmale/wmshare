@@ -708,7 +708,10 @@ class EquityNS(_Ns):
         return _out(self._client.call("equity.query_pledge_detail", **kw, _raw=_raw), _raw)
 
     def query_pledge_summary(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
-        """公司质押比例"""
+        """公司质押比例
+
+:returns: ARR · 公司质押汇总行
+        """
         kw: dict[str, Any] = {"sym": sym}
         if limit is not None:
             kw["limit"] = limit
@@ -722,14 +725,20 @@ class EquityNS(_Ns):
         return _out(self._client.call("equity.query_pledge_market", **kw, _raw=_raw), _raw)
 
     def query_pledge_industry(self, limit: int | None = None, _raw: bool = False) -> Any:
-        """行业质押比例"""
+        """行业质押比例
+
+:returns: ARR · 行业质押汇总行
+        """
         kw: dict[str, Any] = {}
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("equity.query_pledge_industry", **kw, _raw=_raw), _raw)
 
     def query_pledge_org(self, limit: int | None = None, _raw: bool = False) -> Any:
-        """质押机构分布"""
+        """质押机构分布
+
+:returns: ARR · 质押机构行
+        """
         kw: dict[str, Any] = {}
         if limit is not None:
             kw["limit"] = limit
@@ -771,7 +780,10 @@ class EquityNS(_Ns):
         return _out(self._client.call("equity.query_release", **kw, _raw=_raw), _raw)
 
     def query_buyback_plan(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
-        """回购方案全览"""
+        """回购方案全览
+
+:returns: ARR · 回购方案行
+        """
         kw: dict[str, Any] = {"sym": sym}
         if limit is not None:
             kw["limit"] = limit
@@ -789,14 +801,20 @@ class EquityNS(_Ns):
         return _out(self._client.call("equity.query_reorg", **kw, _raw=_raw), _raw)
 
     def query_related_trade(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
-        """关联交易"""
+        """关联交易
+
+:returns: ARR · 关联交易行
+        """
         kw: dict[str, Any] = {"sym": sym}
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("equity.query_related_trade", **kw, _raw=_raw), _raw)
 
     def query_concert(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
-        """一致行动人"""
+        """一致行动人
+
+:returns: ARR · 一致行动人行
+        """
         kw: dict[str, Any] = {"sym": sym}
         if limit is not None:
             kw["limit"] = limit
@@ -817,14 +835,20 @@ class EquityNS(_Ns):
         return _out(self._client.call("equity.query_litigation", **kw, _raw=_raw), _raw)
 
     def query_violation(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
-        """违规处罚"""
+        """违规处罚
+
+:returns: ARR · 违规处罚行
+        """
         kw: dict[str, Any] = {"sym": sym}
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("equity.query_violation", **kw, _raw=_raw), _raw)
 
     def query_executives(self, sym: str, _raw: bool = False) -> Any:
-        """高管名册"""
+        """高管名册
+
+:returns: ARR · 高管行
+        """
         return _out(self._client.call("equity.query_executives", sym=sym, _raw=_raw), _raw)
 
     def query_exec_change(self, sym: str, _raw: bool = False) -> EquityQuery_exec_changeRow | dict[str, Any]:
@@ -2151,7 +2175,10 @@ class MarginNS(_Ns):
     """
 
     def query(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
-        """个股融资融券"""
+        """个股融资融券
+
+:returns: ARR · 两融行
+        """
         kw: dict[str, Any] = {"sym": sym}
         if limit is not None:
             kw["limit"] = limit
@@ -2169,7 +2196,10 @@ class MarginNS(_Ns):
         return _out(self._client.call("margin.market_summary", **kw, _raw=_raw), _raw)
 
     def universe(self, limit: Any | None = None, _raw: bool = False) -> Any:
-        """两融标的名单"""
+        """两融标的名单
+
+:returns: ARR · 两融标的行
+        """
         kw: dict[str, Any] = {}
         if limit is not None:
             kw["limit"] = limit

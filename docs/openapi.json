@@ -767,37 +767,42 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "资金流行",
                   "type": "array",
                   "items": {
                     "type": "object",
                     "properties": {
                       "sas": {
                         "type": "string",
-                        "description": "SAS"
+                        "description": "报告期"
                       },
                       "date": {
                         "type": "string",
-                        "description": "日期"
+                        "description": "交易日"
                       },
                       "net_mf": {
                         "type": "number",
-                        "description": "主力净流入"
+                        "description": "主力净流入（元）"
                       },
                       "elg_net": {
                         "type": "number",
-                        "description": "超大单净流入"
+                        "description": "超大单净流入（元）"
                       },
                       "lg_net": {
                         "type": "number",
-                        "description": "大单净流入"
+                        "description": "大单净流入（元）"
                       },
                       "md_net": {
                         "type": "number",
-                        "description": "中单净流入"
+                        "description": "中单净流入（元）"
                       },
                       "sm_net": {
                         "type": "number",
-                        "description": "小单净流入"
+                        "description": "小单净流入（元）"
+                      },
+                      "source": {
+                        "type": "string",
+                        "description": "数据来源（store=日更落库）"
                       }
                     }
                   }
@@ -864,36 +869,40 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "资金流行 或 None（无数据）",
+                  "description": "单票日资金流 或 None（无数据）",
                   "type": "object",
                   "properties": {
                     "sas": {
                       "type": "string",
-                      "description": "SAS"
+                      "description": "报告期"
                     },
                     "date": {
                       "type": "string",
-                      "description": "日期"
+                      "description": "交易日"
                     },
                     "net_mf": {
                       "type": "number",
-                      "description": "主力净流入"
+                      "description": "主力净流入（元）"
                     },
                     "elg_net": {
                       "type": "number",
-                      "description": "超大单净流入"
+                      "description": "超大单净流入（元）"
                     },
                     "lg_net": {
                       "type": "number",
-                      "description": "大单净流入"
+                      "description": "大单净流入（元）"
                     },
                     "md_net": {
                       "type": "number",
-                      "description": "中单净流入"
+                      "description": "中单净流入（元）"
                     },
                     "sm_net": {
                       "type": "number",
-                      "description": "小单净流入"
+                      "description": "小单净流入（元）"
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "数据来源（store=日更落库）"
                     }
                   }
                 }
@@ -1764,6 +1773,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "个股两融行",
                   "type": "array",
                   "items": {
                     "type": "object",
@@ -1772,29 +1782,41 @@
                         "type": "string",
                         "description": "交易日期"
                       },
+                      "secucode": {
+                        "type": "string",
+                        "description": "证券代码（带交易所后缀）"
+                      },
+                      "security_code": {
+                        "type": "string",
+                        "description": "股票代码"
+                      },
+                      "security_name": {
+                        "type": "string",
+                        "description": "股票简称"
+                      },
                       "fin_buy_amt": {
                         "type": "number",
-                        "description": "融资买入额(元)"
+                        "description": "融资买入额（元）"
                       },
                       "fin_repay_amt": {
                         "type": "number",
-                        "description": "融资偿还额(元)"
+                        "description": "融资偿还额（元）"
                       },
                       "fin_balance": {
                         "type": "number",
-                        "description": "融资余额(元)"
+                        "description": "融资余额（元）"
                       },
                       "loan_sell_vol": {
                         "type": "number",
-                        "description": "融券卖出量(股)"
+                        "description": "融券卖出量（股）"
                       },
                       "loan_repay_vol": {
                         "type": "number",
-                        "description": "融券偿还量(股)"
+                        "description": "融券偿还量（股）"
                       },
                       "loan_balance": {
                         "type": "number",
-                        "description": "融券余量(股)"
+                        "description": "融券余量（股）"
                       }
                     }
                   }
@@ -2013,6 +2035,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "标的行",
                   "type": "array",
                   "items": {
                     "type": "object",
@@ -2021,13 +2044,25 @@
                         "type": "string",
                         "description": "标的代码"
                       },
+                      "security_name": {
+                        "type": "string",
+                        "description": "标的简称"
+                      },
                       "exchange": {
                         "type": "string",
                         "description": "交易所"
                       },
+                      "in_date": {
+                        "type": "string",
+                        "description": "纳入日期"
+                      },
+                      "effective_date": {
+                        "type": "string",
+                        "description": "生效日期"
+                      },
                       "out_date": {
                         "type": "string",
-                        "description": "调出日期(空=生效)"
+                        "description": "调出日期（空=生效中）"
                       }
                     }
                   }
@@ -7522,6 +7557,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "定期报告行",
                   "type": "array",
                   "items": {
                     "type": "object",
@@ -7530,9 +7566,9 @@
                         "type": "string",
                         "description": "标题"
                       },
-                      "type": {
+                      "notice_type": {
                         "type": "string",
-                        "description": "报告类型中文"
+                        "description": "报告类型"
                       },
                       "notice_date": {
                         "type": "string",
@@ -7542,9 +7578,9 @@
                         "type": "string",
                         "description": "报告期"
                       },
-                      "url": {
+                      "pdf_url": {
                         "type": "string",
-                        "description": "链接"
+                        "description": "PDF 链接"
                       }
                     }
                   }
@@ -8637,9 +8673,69 @@
                         "type": "string",
                         "description": "板块名称"
                       },
+                      "source": {
+                        "type": "string",
+                        "description": "来源 ths_concept/ths_industry/dc"
+                      },
                       "net_amount": {
                         "type": "number",
                         "description": "主力净流入（元）"
+                      },
+                      "net_amount_ratio": {
+                        "type": "number",
+                        "description": "净流入占比（小数，仅 dc）"
+                      },
+                      "net_buy": {
+                        "type": "number",
+                        "description": "流入额（元，仅 ths）"
+                      },
+                      "net_sell": {
+                        "type": "number",
+                        "description": "流出额（元，仅 ths）"
+                      },
+                      "pct_change": {
+                        "type": "number",
+                        "description": "板块涨跌幅（小数）"
+                      },
+                      "pct_change_stock": {
+                        "type": "number",
+                        "description": "领涨股涨跌幅（小数，仅 ths）"
+                      },
+                      "company_num": {
+                        "type": "integer",
+                        "description": "成分股数"
+                      },
+                      "lead_stock": {
+                        "type": "string",
+                        "description": "领涨股"
+                      },
+                      "index_close": {
+                        "type": "number",
+                        "description": "板块指数点位"
+                      },
+                      "content_type": {
+                        "type": "string",
+                        "description": "概念/行业（仅 dc）"
+                      },
+                      "rank": {
+                        "type": "integer",
+                        "description": "排名（仅 dc）"
+                      },
+                      "buy_elg": {
+                        "type": "number",
+                        "description": "超大单净额（元，仅 dc）"
+                      },
+                      "buy_lg": {
+                        "type": "number",
+                        "description": "大单净额（元，仅 dc）"
+                      },
+                      "buy_md": {
+                        "type": "number",
+                        "description": "中单净额（元，仅 dc）"
+                      },
+                      "buy_sm": {
+                        "type": "number",
+                        "description": "小单净额（元，仅 dc）"
                       }
                     }
                   }
@@ -9016,6 +9112,10 @@
                       "buyer": {
                         "type": "string",
                         "description": "买方营业部"
+                      },
+                      "seller": {
+                        "type": "string",
+                        "description": "卖方营业部"
                       }
                     }
                   }
@@ -10359,6 +10459,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "预约披露行",
                   "type": "array",
                   "items": {
                     "type": "object",
@@ -10367,17 +10468,33 @@
                         "type": "string",
                         "description": "报告期"
                       },
+                      "report_type_name": {
+                        "type": "string",
+                        "description": "报告类型名称"
+                      },
+                      "first_appoint_date": {
+                        "type": "string",
+                        "description": "首次预约披露日"
+                      },
                       "latest_appoint_date": {
                         "type": "string",
-                        "description": "最新预约日"
+                        "description": "最新预约披露日"
                       },
                       "actual_publish_date": {
                         "type": "string",
                         "description": "实际披露日"
                       },
+                      "is_publish": {
+                        "type": "string",
+                        "description": "是否已披露"
+                      },
                       "change_count": {
                         "type": "integer",
-                        "description": "变更次数"
+                        "description": "预约变更次数"
+                      },
+                      "source": {
+                        "type": "string",
+                        "description": "数据来源"
                       }
                     }
                   }
@@ -11759,6 +11876,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "质押汇总行",
                   "type": "array",
                   "items": {
                     "type": "object",
@@ -11767,17 +11885,45 @@
                         "type": "string",
                         "description": "交易日期"
                       },
+                      "secucode": {
+                        "type": "string",
+                        "description": "证券代码（带交易所后缀）"
+                      },
+                      "security_code": {
+                        "type": "string",
+                        "description": "股票代码"
+                      },
+                      "security_name": {
+                        "type": "string",
+                        "description": "股票简称"
+                      },
+                      "industry": {
+                        "type": "string",
+                        "description": "所属行业"
+                      },
                       "pledge_ratio": {
                         "type": "number",
-                        "description": "质押比例(百分数)"
+                        "description": "质押比例（小数）"
                       },
                       "pledge_shares": {
                         "type": "number",
-                        "description": "质押股数(股)"
+                        "description": "质押股数（股）"
                       },
                       "pledge_market_cap": {
                         "type": "number",
-                        "description": "质押市值"
+                        "description": "质押市值（元）"
+                      },
+                      "pledge_deal_num": {
+                        "type": "integer",
+                        "description": "质押笔数"
+                      },
+                      "unlimited_pledge_shares": {
+                        "type": "number",
+                        "description": "无限售条件质押股数（股）"
+                      },
+                      "limited_pledge_shares": {
+                        "type": "number",
+                        "description": "限售条件质押股数（股）"
                       }
                     }
                   }
@@ -11923,6 +12069,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "行业质押行",
                   "type": "array",
                   "items": {
                     "type": "object",
@@ -11931,13 +12078,33 @@
                         "type": "string",
                         "description": "行业名称"
                       },
+                      "industry_code": {
+                        "type": "string",
+                        "description": "行业代码"
+                      },
                       "trade_date": {
                         "type": "string",
                         "description": "交易日期"
                       },
                       "avg_pledge_ratio": {
                         "type": "number",
-                        "description": "平均质押比例(百分数)"
+                        "description": "平均质押比例（小数）"
+                      },
+                      "company_num": {
+                        "type": "integer",
+                        "description": "公司家数"
+                      },
+                      "pledge_deal_num": {
+                        "type": "integer",
+                        "description": "质押笔数"
+                      },
+                      "total_pledge_shares": {
+                        "type": "number",
+                        "description": "质押总股数（股）"
+                      },
+                      "total_pledge_market_cap": {
+                        "type": "number",
+                        "description": "质押总市值（元）"
                       }
                     }
                   }
@@ -11987,17 +12154,42 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "质押机构行",
                   "type": "array",
                   "items": {
                     "type": "object",
                     "properties": {
                       "org_name": {
                         "type": "string",
-                        "description": "质押机构"
+                        "description": "机构名称"
                       },
                       "pforg_type": {
                         "type": "string",
                         "description": "机构类型"
+                      },
+                      "company_num": {
+                        "type": "integer",
+                        "description": "涉及公司家数"
+                      },
+                      "deal_num": {
+                        "type": "integer",
+                        "description": "交易笔数"
+                      },
+                      "pledge_num": {
+                        "type": "integer",
+                        "description": "质押笔数"
+                      },
+                      "warning1_rate": {
+                        "type": "number",
+                        "description": "一档预警占比"
+                      },
+                      "warning2_rate": {
+                        "type": "number",
+                        "description": "二档预警占比"
+                      },
+                      "warning3_rate": {
+                        "type": "number",
+                        "description": "三档预警占比"
                       }
                     }
                   }
@@ -12519,25 +12711,66 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "回购方案行",
                   "type": "array",
                   "items": {
                     "type": "object",
                     "properties": {
+                      "security_code": {
+                        "type": "string",
+                        "description": "股票代码"
+                      },
+                      "security_name": {
+                        "type": "string",
+                        "description": "股票简称"
+                      },
+                      "repur_code": {
+                        "type": "string",
+                        "description": "回购代码"
+                      },
                       "progress": {
                         "type": "string",
                         "description": "回购进度"
                       },
-                      "price_cap": {
-                        "type": "number",
-                        "description": "回购价格上限"
-                      },
-                      "amount_limit": {
-                        "type": "number",
-                        "description": "回购金额上限"
+                      "purpose": {
+                        "type": "string",
+                        "description": "回购目的"
                       },
                       "start_date": {
                         "type": "string",
                         "description": "开始日期"
+                      },
+                      "end_date": {
+                        "type": "string",
+                        "description": "截止日期"
+                      },
+                      "price_cap": {
+                        "type": "number",
+                        "description": "回购价格上限（元）"
+                      },
+                      "price_lower": {
+                        "type": "number",
+                        "description": "回购价格下限（元）"
+                      },
+                      "amount_limit": {
+                        "type": "number",
+                        "description": "回购金额上限（元）"
+                      },
+                      "amount_lower": {
+                        "type": "number",
+                        "description": "回购金额下限（元）"
+                      },
+                      "num_cap": {
+                        "type": "number",
+                        "description": "回购数量上限（股）"
+                      },
+                      "num_lower": {
+                        "type": "number",
+                        "description": "回购数量下限（股）"
+                      },
+                      "update_date": {
+                        "type": "string",
+                        "description": "更新日期"
                       }
                     }
                   }
@@ -12843,21 +13076,50 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "关联交易行",
                   "type": "array",
                   "items": {
                     "type": "object",
                     "properties": {
+                      "security_code": {
+                        "type": "string",
+                        "description": "股票代码"
+                      },
+                      "security_name": {
+                        "type": "string",
+                        "description": "股票简称"
+                      },
                       "related_party": {
                         "type": "string",
-                        "description": "交易方"
+                        "description": "交易方（关联方）"
+                      },
+                      "relation": {
+                        "type": "string",
+                        "description": "关联关系"
                       },
                       "trade_amt": {
                         "type": "number",
-                        "description": "交易金额"
+                        "description": "交易金额（元）"
+                      },
+                      "ccy": {
+                        "type": "string",
+                        "description": "币种"
+                      },
+                      "profile": {
+                        "type": "string",
+                        "description": "交易概况"
+                      },
+                      "trade_way": {
+                        "type": "string",
+                        "description": "交易方式"
                       },
                       "notice_date": {
                         "type": "string",
                         "description": "公告日期"
+                      },
+                      "is_control": {
+                        "type": "string",
+                        "description": "是否关联人（源 IS_CONTROL）"
                       }
                     }
                   }
@@ -12904,17 +13166,42 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "一致行动人行",
                   "type": "array",
                   "items": {
                     "type": "object",
                     "properties": {
                       "holder_names": {
                         "type": "string",
-                        "description": "股东名称(组)"
+                        "description": "股东名称（组）"
+                      },
+                      "security_code": {
+                        "type": "string",
+                        "description": "股票代码"
+                      },
+                      "security_name": {
+                        "type": "string",
+                        "description": "股票简称"
+                      },
+                      "rank": {
+                        "type": "string",
+                        "description": "排名"
+                      },
+                      "hold_shares": {
+                        "type": "number",
+                        "description": "持股数（股）"
                       },
                       "hold_ratio": {
                         "type": "number",
-                        "description": "持股比例(百分数)"
+                        "description": "持股比例"
+                      },
+                      "notice_date": {
+                        "type": "string",
+                        "description": "公告日期"
+                      },
+                      "end_date": {
+                        "type": "string",
+                        "description": "截止日期"
                       }
                     }
                   }
@@ -13098,10 +13385,19 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "处罚行",
                   "type": "array",
                   "items": {
                     "type": "object",
                     "properties": {
+                      "notice_date": {
+                        "type": "string",
+                        "description": "公告日期"
+                      },
+                      "solve_org": {
+                        "type": "string",
+                        "description": "处理机构"
+                      },
                       "violate_type": {
                         "type": "string",
                         "description": "违规类型"
@@ -13112,7 +13408,19 @@
                       },
                       "punish_amt": {
                         "type": "number",
-                        "description": "处罚金额"
+                        "description": "处罚金额（元）"
+                      },
+                      "punish_object": {
+                        "type": "string",
+                        "description": "处罚对象"
+                      },
+                      "violate_behaviour": {
+                        "type": "string",
+                        "description": "违规行为"
+                      },
+                      "punish_step": {
+                        "type": "string",
+                        "description": "处理阶段"
                       }
                     }
                   }
@@ -13163,6 +13471,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "高管行",
                   "type": "array",
                   "items": {
                     "type": "object",
@@ -13175,13 +13484,37 @@
                         "type": "string",
                         "description": "职位"
                       },
+                      "sex": {
+                        "type": "string",
+                        "description": "性别"
+                      },
+                      "high_degree": {
+                        "type": "string",
+                        "description": "学历"
+                      },
+                      "age": {
+                        "type": "integer",
+                        "description": "年龄"
+                      },
                       "salary": {
                         "type": "number",
-                        "description": "薪酬"
+                        "description": "薪酬（元）"
+                      },
+                      "incumbent_time": {
+                        "type": "string",
+                        "description": "任职起始日"
+                      },
+                      "birth_year": {
+                        "type": "integer",
+                        "description": "出生年份"
+                      },
+                      "nationality": {
+                        "type": "string",
+                        "description": "国籍"
                       },
                       "hold_num": {
                         "type": "number",
-                        "description": "持股数(股)"
+                        "description": "持股数（股）"
                       }
                     }
                   }

@@ -9,10 +9,12 @@
   无凭证时自动走免注册免费试用（按来源网络限流）；维护者联网运行。
 - 参数：复用 gen_api_docs 的示例参数表（与页面「示例参数」、test payload 一致）；
   先用完整示例参数，失败回落最小必填参数。
-- 断点续拍：已有样本文件里 result 非空的 key 跳过（``--force`` 全量重拍）。
+- 断点续拍：已有样本文件里 result 非空的 key 跳过（``--force`` 全量重拍）；
+  ``--reshoot`` 定向重拍已拍键（G6 债务销账：旧样本 nil 缺列/口径过期时刷新指定面，
+  与 ``--only`` 同为子串匹配，命中且已拍的键替换旧样本并重计 EC）。
 - 成本：每次调用真实计 EC（汇总写 provenance.total_ec）；逐条间隔 0.3s 防 429。
 
-用法：.venv/bin/python tools/generate_api_pack_samples.py [--force] [--only key subs]
+用法：.venv/bin/python tools/generate_api_pack_samples.py [--force] [--only key subs] [--reshoot key subs]
 """
 from __future__ import annotations
 
@@ -47,6 +49,8 @@ def main() -> int:
     ap.add_argument("--force", action="store_true", help="忽略已有样本全量重拍")
     ap.add_argument("--only", action="append", default=[],
                     help="只拍 key 含该子串的接口（可多次）")
+    ap.add_argument("--reshoot", action="append", default=[],
+                    help="定向重拍已拍键（子串匹配，可多次；替换旧样本重计 EC）")
     args = ap.parse_args()
 
     pack = json.loads(API_PACK_OUT.read_text(encoding="utf-8"))
@@ -60,6 +64,10 @@ def main() -> int:
     # 续拍语义：只保留上次成功的（result 键存在，值可以是 None=标的真实无数据）；
     # 上次 error 的无条件重试
     samples = [s for s in prev_map.values() if "result" in s]
+    if args.reshoot:
+        # 定向重拍：先摘掉命中键的旧样本（重拍成功后按新样本入账；失败按 error 重试语义）
+        samples = [s for s in samples
+                   if not any(pat in s["key"] for pat in args.reshoot)]
     done = {s["key"] for s in samples}
     total_ec = float(prev.get("provenance", {}).get("total_ec") or 0)
 
@@ -70,9 +78,10 @@ def main() -> int:
 
     for i in ifaces:
         key = i["key"]
-        if key in done:
+        reshoot = bool(args.reshoot) and any(pat in key for pat in args.reshoot)
+        if key in done and not reshoot:
             continue
-        if args.only and not any(pat in key for pat in args.only):
+        if (args.only and not any(pat in key for pat in args.only)) and not reshoot:
             continue
         if not i["docs_visible"] and not i.get("page") and not args.force:
             continue  # 完全隐藏的接口不成页（变体会出现在宿主变体表，要拍）

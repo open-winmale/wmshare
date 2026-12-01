@@ -453,10 +453,34 @@
               "desc": "交易日期"
             },
             {
+              "name": "secucode",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码（带交易所后缀）"
+            },
+            {
+              "name": "security_code",
+              "type": "string",
+              "optional": false,
+              "desc": "股票代码"
+            },
+            {
+              "name": "security_name",
+              "type": "string",
+              "optional": false,
+              "desc": "股票简称"
+            },
+            {
+              "name": "industry",
+              "type": "string",
+              "optional": false,
+              "desc": "所属行业"
+            },
+            {
               "name": "pledge_ratio",
               "type": "float64",
-              "optional": false,
-              "desc": "质押比例(百分数)",
+              "optional": true,
+              "desc": "质押比例（小数）",
               "range": [
                 0,
                 1
@@ -466,13 +490,31 @@
               "name": "pledge_shares",
               "type": "float64",
               "optional": true,
-              "desc": "质押股数(股)"
+              "desc": "质押股数（股）"
             },
             {
               "name": "pledge_market_cap",
               "type": "float64",
               "optional": true,
-              "desc": "质押市值"
+              "desc": "质押市值（元）"
+            },
+            {
+              "name": "pledge_deal_num",
+              "type": "int",
+              "optional": true,
+              "desc": "质押笔数"
+            },
+            {
+              "name": "unlimited_pledge_shares",
+              "type": "float64",
+              "optional": true,
+              "desc": "无限售条件质押股数（股）"
+            },
+            {
+              "name": "limited_pledge_shares",
+              "type": "float64",
+              "optional": true,
+              "desc": "限售条件质押股数（股）"
             }
           ]
         },
@@ -589,6 +631,12 @@
               "desc": "行业名称"
             },
             {
+              "name": "industry_code",
+              "type": "string",
+              "optional": false,
+              "desc": "行业代码"
+            },
+            {
               "name": "trade_date",
               "type": "string",
               "optional": false,
@@ -598,11 +646,35 @@
               "name": "avg_pledge_ratio",
               "type": "float64",
               "optional": true,
-              "desc": "平均质押比例(百分数)",
+              "desc": "平均质押比例（小数）",
               "range": [
                 0,
                 1
               ]
+            },
+            {
+              "name": "company_num",
+              "type": "int",
+              "optional": true,
+              "desc": "公司家数"
+            },
+            {
+              "name": "pledge_deal_num",
+              "type": "int",
+              "optional": true,
+              "desc": "质押笔数"
+            },
+            {
+              "name": "total_pledge_shares",
+              "type": "float64",
+              "optional": true,
+              "desc": "质押总股数（股）"
+            },
+            {
+              "name": "total_pledge_market_cap",
+              "type": "float64",
+              "optional": true,
+              "desc": "质押总市值（元）"
             }
           ]
         },
@@ -619,13 +691,49 @@
               "name": "org_name",
               "type": "string",
               "optional": false,
-              "desc": "质押机构"
+              "desc": "机构名称"
             },
             {
               "name": "pforg_type",
               "type": "string",
-              "optional": true,
+              "optional": false,
               "desc": "机构类型"
+            },
+            {
+              "name": "company_num",
+              "type": "int",
+              "optional": true,
+              "desc": "涉及公司家数"
+            },
+            {
+              "name": "deal_num",
+              "type": "int",
+              "optional": true,
+              "desc": "交易笔数"
+            },
+            {
+              "name": "pledge_num",
+              "type": "int",
+              "optional": true,
+              "desc": "质押笔数"
+            },
+            {
+              "name": "warning1_rate",
+              "type": "float64",
+              "optional": true,
+              "desc": "一档预警占比"
+            },
+            {
+              "name": "warning2_rate",
+              "type": "float64",
+              "optional": true,
+              "desc": "二档预警占比"
+            },
+            {
+              "name": "warning3_rate",
+              "type": "float64",
+              "optional": true,
+              "desc": "三档预警占比"
             }
           ]
         },
@@ -1032,28 +1140,88 @@
           "checks": [],
           "fields": [
             {
+              "name": "security_code",
+              "type": "string",
+              "optional": false,
+              "desc": "股票代码"
+            },
+            {
+              "name": "security_name",
+              "type": "string",
+              "optional": false,
+              "desc": "股票简称"
+            },
+            {
+              "name": "repur_code",
+              "type": "string",
+              "optional": false,
+              "desc": "回购代码"
+            },
+            {
               "name": "progress",
               "type": "string",
               "optional": true,
               "desc": "回购进度"
             },
             {
-              "name": "price_cap",
-              "type": "float64",
-              "optional": true,
-              "desc": "回购价格上限"
-            },
-            {
-              "name": "amount_limit",
-              "type": "float64",
-              "optional": true,
-              "desc": "回购金额上限"
+              "name": "purpose",
+              "type": "string",
+              "optional": false,
+              "desc": "回购目的"
             },
             {
               "name": "start_date",
               "type": "string",
               "optional": true,
               "desc": "开始日期"
+            },
+            {
+              "name": "end_date",
+              "type": "string",
+              "optional": true,
+              "desc": "截止日期"
+            },
+            {
+              "name": "price_cap",
+              "type": "float64",
+              "optional": true,
+              "desc": "回购价格上限（元）"
+            },
+            {
+              "name": "price_lower",
+              "type": "float64",
+              "optional": true,
+              "desc": "回购价格下限（元）"
+            },
+            {
+              "name": "amount_limit",
+              "type": "float64",
+              "optional": true,
+              "desc": "回购金额上限（元）"
+            },
+            {
+              "name": "amount_lower",
+              "type": "float64",
+              "optional": true,
+              "desc": "回购金额下限（元）"
+            },
+            {
+              "name": "num_cap",
+              "type": "float64",
+              "optional": true,
+              "desc": "回购数量上限（股）"
+            },
+            {
+              "name": "num_lower",
+              "type": "float64",
+              "optional": true,
+              "desc": "回购数量下限（股）"
+            },
+            {
+              "name": "update_date",
+              "type": "string",
+              "optional": true,
+              "desc": "更新日期"
             }
           ]
         },
@@ -1287,22 +1455,64 @@
           "checks": [],
           "fields": [
             {
+              "name": "security_code",
+              "type": "string",
+              "optional": false,
+              "desc": "股票代码"
+            },
+            {
+              "name": "security_name",
+              "type": "string",
+              "optional": false,
+              "desc": "股票简称"
+            },
+            {
               "name": "related_party",
               "type": "string",
               "optional": false,
-              "desc": "交易方"
+              "desc": "交易方（关联方）"
+            },
+            {
+              "name": "relation",
+              "type": "string",
+              "optional": false,
+              "desc": "关联关系"
             },
             {
               "name": "trade_amt",
               "type": "float64",
               "optional": true,
-              "desc": "交易金额"
+              "desc": "交易金额（元）"
+            },
+            {
+              "name": "ccy",
+              "type": "string",
+              "optional": false,
+              "desc": "币种"
+            },
+            {
+              "name": "profile",
+              "type": "string",
+              "optional": false,
+              "desc": "交易概况"
+            },
+            {
+              "name": "trade_way",
+              "type": "string",
+              "optional": false,
+              "desc": "交易方式"
             },
             {
               "name": "notice_date",
               "type": "string",
               "optional": true,
               "desc": "公告日期"
+            },
+            {
+              "name": "is_control",
+              "type": "string",
+              "optional": false,
+              "desc": "是否关联人（源 IS_CONTROL）"
             }
           ]
         },
@@ -1326,18 +1536,54 @@
               "name": "holder_names",
               "type": "string",
               "optional": false,
-              "desc": "股东名称(组)"
+              "desc": "股东名称（组）"
+            },
+            {
+              "name": "security_code",
+              "type": "string",
+              "optional": false,
+              "desc": "股票代码"
+            },
+            {
+              "name": "security_name",
+              "type": "string",
+              "optional": false,
+              "desc": "股票简称"
+            },
+            {
+              "name": "rank",
+              "type": "string",
+              "optional": false,
+              "desc": "排名"
+            },
+            {
+              "name": "hold_shares",
+              "type": "float64",
+              "optional": true,
+              "desc": "持股数（股）"
             },
             {
               "name": "hold_ratio",
               "type": "float64",
               "optional": true,
-              "desc": "持股比例(百分数)",
+              "desc": "持股比例",
               "unit": "百分数→小数",
               "range": [
                 0,
                 1
               ]
+            },
+            {
+              "name": "notice_date",
+              "type": "string",
+              "optional": true,
+              "desc": "公告日期"
+            },
+            {
+              "name": "end_date",
+              "type": "string",
+              "optional": true,
+              "desc": "截止日期"
             }
           ]
         },
@@ -1420,6 +1666,18 @@
           "checks": [],
           "fields": [
             {
+              "name": "notice_date",
+              "type": "string",
+              "optional": true,
+              "desc": "公告日期"
+            },
+            {
+              "name": "solve_org",
+              "type": "string",
+              "optional": false,
+              "desc": "处理机构"
+            },
+            {
               "name": "violate_type",
               "type": "string",
               "optional": true,
@@ -1435,11 +1693,29 @@
               "name": "punish_amt",
               "type": "float64",
               "optional": true,
-              "desc": "处罚金额",
+              "desc": "处罚金额（元）",
               "range": [
                 0,
                 100000000000.0
               ]
+            },
+            {
+              "name": "punish_object",
+              "type": "string",
+              "optional": false,
+              "desc": "处罚对象"
+            },
+            {
+              "name": "violate_behaviour",
+              "type": "string",
+              "optional": false,
+              "desc": "违规行为"
+            },
+            {
+              "name": "punish_step",
+              "type": "string",
+              "optional": false,
+              "desc": "处理阶段"
             }
           ]
         },
@@ -1474,20 +1750,56 @@
               "desc": "职位"
             },
             {
+              "name": "sex",
+              "type": "string",
+              "optional": false,
+              "desc": "性别"
+            },
+            {
+              "name": "high_degree",
+              "type": "string",
+              "optional": false,
+              "desc": "学历"
+            },
+            {
+              "name": "age",
+              "type": "int",
+              "optional": true,
+              "desc": "年龄"
+            },
+            {
               "name": "salary",
               "type": "float64",
               "optional": true,
-              "desc": "薪酬",
+              "desc": "薪酬（元）",
               "range": [
                 0,
                 100000000.0
               ]
             },
             {
+              "name": "incumbent_time",
+              "type": "string",
+              "optional": false,
+              "desc": "任职起始日"
+            },
+            {
+              "name": "birth_year",
+              "type": "int",
+              "optional": true,
+              "desc": "出生年份"
+            },
+            {
+              "name": "nationality",
+              "type": "string",
+              "optional": false,
+              "desc": "国籍"
+            },
+            {
               "name": "hold_num",
               "type": "float64",
               "optional": true,
-              "desc": "持股数(股)",
+              "desc": "持股数（股）",
               "range": [
                 0,
                 10000000000.0
@@ -3563,10 +3875,22 @@
               "desc": "报告期"
             },
             {
+              "name": "report_type_name",
+              "type": "string",
+              "optional": false,
+              "desc": "报告类型名称"
+            },
+            {
+              "name": "first_appoint_date",
+              "type": "string",
+              "optional": true,
+              "desc": "首次预约披露日"
+            },
+            {
               "name": "latest_appoint_date",
               "type": "string",
               "optional": true,
-              "desc": "最新预约日"
+              "desc": "最新预约披露日"
             },
             {
               "name": "actual_publish_date",
@@ -3575,10 +3899,22 @@
               "desc": "实际披露日"
             },
             {
+              "name": "is_publish",
+              "type": "string",
+              "optional": false,
+              "desc": "是否已披露"
+            },
+            {
               "name": "change_count",
               "type": "int",
               "optional": true,
-              "desc": "变更次数"
+              "desc": "预约变更次数"
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "optional": false,
+              "desc": "数据来源"
             }
           ]
         },
@@ -3689,10 +4025,10 @@
               "desc": "标题"
             },
             {
-              "name": "type",
+              "name": "notice_type",
               "type": "string",
-              "optional": true,
-              "desc": "报告类型中文"
+              "optional": false,
+              "desc": "报告类型"
             },
             {
               "name": "notice_date",
@@ -3707,10 +4043,10 @@
               "desc": "报告期"
             },
             {
-              "name": "url",
+              "name": "pdf_url",
               "type": "string",
               "optional": true,
-              "desc": "链接"
+              "desc": "PDF 链接"
             }
           ]
         },
@@ -7396,6 +7732,12 @@
               "type": "string",
               "optional": true,
               "desc": "买方营业部"
+            },
+            {
+              "name": "seller",
+              "type": "string",
+              "optional": true,
+              "desc": "卖方营业部"
             }
           ]
         }
@@ -7663,6 +8005,12 @@
               "desc": "板块名称"
             },
             {
+              "name": "source",
+              "type": "string",
+              "optional": false,
+              "desc": "来源 ths_concept/ths_industry/dc"
+            },
+            {
               "name": "net_amount",
               "type": "float64",
               "optional": true,
@@ -7671,6 +8019,90 @@
                 -1000000000000.0,
                 1000000000000.0
               ]
+            },
+            {
+              "name": "net_amount_ratio",
+              "type": "float64",
+              "optional": true,
+              "desc": "净流入占比（小数，仅 dc）"
+            },
+            {
+              "name": "net_buy",
+              "type": "float64",
+              "optional": true,
+              "desc": "流入额（元，仅 ths）"
+            },
+            {
+              "name": "net_sell",
+              "type": "float64",
+              "optional": true,
+              "desc": "流出额（元，仅 ths）"
+            },
+            {
+              "name": "pct_change",
+              "type": "float64",
+              "optional": true,
+              "desc": "板块涨跌幅（小数）"
+            },
+            {
+              "name": "pct_change_stock",
+              "type": "float64",
+              "optional": true,
+              "desc": "领涨股涨跌幅（小数，仅 ths）"
+            },
+            {
+              "name": "company_num",
+              "type": "int",
+              "optional": true,
+              "desc": "成分股数"
+            },
+            {
+              "name": "lead_stock",
+              "type": "string",
+              "optional": true,
+              "desc": "领涨股"
+            },
+            {
+              "name": "index_close",
+              "type": "float64",
+              "optional": true,
+              "desc": "板块指数点位"
+            },
+            {
+              "name": "content_type",
+              "type": "string",
+              "optional": true,
+              "desc": "概念/行业（仅 dc）"
+            },
+            {
+              "name": "rank",
+              "type": "int",
+              "optional": true,
+              "desc": "排名（仅 dc）"
+            },
+            {
+              "name": "buy_elg",
+              "type": "float64",
+              "optional": true,
+              "desc": "超大单净额（元，仅 dc）"
+            },
+            {
+              "name": "buy_lg",
+              "type": "float64",
+              "optional": true,
+              "desc": "大单净额（元，仅 dc）"
+            },
+            {
+              "name": "buy_md",
+              "type": "float64",
+              "optional": true,
+              "desc": "中单净额（元，仅 dc）"
+            },
+            {
+              "name": "buy_sm",
+              "type": "float64",
+              "optional": true,
+              "desc": "小单净额（元，仅 dc）"
             }
           ]
         },
@@ -13908,40 +14340,58 @@
               "desc": "交易日期"
             },
             {
+              "name": "secucode",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码（带交易所后缀）"
+            },
+            {
+              "name": "security_code",
+              "type": "string",
+              "optional": false,
+              "desc": "股票代码"
+            },
+            {
+              "name": "security_name",
+              "type": "string",
+              "optional": false,
+              "desc": "股票简称"
+            },
+            {
               "name": "fin_buy_amt",
               "type": "float64",
               "optional": true,
-              "desc": "融资买入额(元)"
+              "desc": "融资买入额（元）"
             },
             {
               "name": "fin_repay_amt",
               "type": "float64",
               "optional": true,
-              "desc": "融资偿还额(元)"
+              "desc": "融资偿还额（元）"
             },
             {
               "name": "fin_balance",
               "type": "float64",
               "optional": true,
-              "desc": "融资余额(元)"
+              "desc": "融资余额（元）"
             },
             {
               "name": "loan_sell_vol",
               "type": "float64",
               "optional": true,
-              "desc": "融券卖出量(股)"
+              "desc": "融券卖出量（股）"
             },
             {
               "name": "loan_repay_vol",
               "type": "float64",
               "optional": true,
-              "desc": "融券偿还量(股)"
+              "desc": "融券偿还量（股）"
             },
             {
               "name": "loan_balance",
               "type": "float64",
               "optional": true,
-              "desc": "融券余量(股)"
+              "desc": "融券余量（股）"
             }
           ]
         },
@@ -14118,16 +14568,34 @@
               "desc": "标的代码"
             },
             {
+              "name": "security_name",
+              "type": "string",
+              "optional": false,
+              "desc": "标的简称"
+            },
+            {
               "name": "exchange",
               "type": "string",
               "optional": false,
               "desc": "交易所"
             },
             {
+              "name": "in_date",
+              "type": "string",
+              "optional": true,
+              "desc": "纳入日期"
+            },
+            {
+              "name": "effective_date",
+              "type": "string",
+              "optional": true,
+              "desc": "生效日期"
+            },
+            {
               "name": "out_date",
               "type": "string",
               "optional": true,
-              "desc": "调出日期(空=生效)"
+              "desc": "调出日期（空=生效中）"
             }
           ]
         }
@@ -14174,19 +14642,19 @@
               "name": "sas",
               "type": "string",
               "optional": true,
-              "desc": "SAS"
+              "desc": "报告期"
             },
             {
               "name": "date",
               "type": "string",
-              "optional": true,
-              "desc": "日期"
+              "optional": false,
+              "desc": "交易日"
             },
             {
               "name": "net_mf",
               "type": "float64",
               "optional": true,
-              "desc": "主力净流入",
+              "desc": "主力净流入（元）",
               "range": [
                 -100000000000.0,
                 100000000000.0
@@ -14196,7 +14664,7 @@
               "name": "elg_net",
               "type": "float64",
               "optional": true,
-              "desc": "超大单净流入",
+              "desc": "超大单净流入（元）",
               "range": [
                 -100000000000.0,
                 100000000000.0
@@ -14206,7 +14674,7 @@
               "name": "lg_net",
               "type": "float64",
               "optional": true,
-              "desc": "大单净流入",
+              "desc": "大单净流入（元）",
               "range": [
                 -100000000000.0,
                 100000000000.0
@@ -14216,7 +14684,7 @@
               "name": "md_net",
               "type": "float64",
               "optional": true,
-              "desc": "中单净流入",
+              "desc": "中单净流入（元）",
               "range": [
                 -100000000000.0,
                 100000000000.0
@@ -14226,11 +14694,17 @@
               "name": "sm_net",
               "type": "float64",
               "optional": true,
-              "desc": "小单净流入",
+              "desc": "小单净流入（元）",
               "range": [
                 -100000000000.0,
                 100000000000.0
               ]
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "optional": false,
+              "desc": "数据来源（store=日更落库）"
             }
           ]
         },
@@ -14268,19 +14742,19 @@
               "name": "sas",
               "type": "string",
               "optional": true,
-              "desc": "SAS"
+              "desc": "报告期"
             },
             {
               "name": "date",
               "type": "string",
-              "optional": true,
-              "desc": "日期"
+              "optional": false,
+              "desc": "交易日"
             },
             {
               "name": "net_mf",
               "type": "float64",
               "optional": true,
-              "desc": "主力净流入",
+              "desc": "主力净流入（元）",
               "range": [
                 -100000000000.0,
                 100000000000.0
@@ -14290,7 +14764,7 @@
               "name": "elg_net",
               "type": "float64",
               "optional": true,
-              "desc": "超大单净流入",
+              "desc": "超大单净流入（元）",
               "range": [
                 -100000000000.0,
                 100000000000.0
@@ -14300,7 +14774,7 @@
               "name": "lg_net",
               "type": "float64",
               "optional": true,
-              "desc": "大单净流入",
+              "desc": "大单净流入（元）",
               "range": [
                 -100000000000.0,
                 100000000000.0
@@ -14310,7 +14784,7 @@
               "name": "md_net",
               "type": "float64",
               "optional": true,
-              "desc": "中单净流入",
+              "desc": "中单净流入（元）",
               "range": [
                 -100000000000.0,
                 100000000000.0
@@ -14320,11 +14794,17 @@
               "name": "sm_net",
               "type": "float64",
               "optional": true,
-              "desc": "小单净流入",
+              "desc": "小单净流入（元）",
               "range": [
                 -100000000000.0,
                 100000000000.0
               ]
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "optional": false,
+              "desc": "数据来源（store=日更落库）"
             }
           ]
         },

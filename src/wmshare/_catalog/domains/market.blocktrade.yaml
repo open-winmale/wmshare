@@ -77,6 +77,7 @@ functions:
             - {name: volume, type: float64, cn: 成交量（股）}
             - {name: amount, type: float64, cn: 成交额（元）}
             - {name: buyer, type: string, cn: 买方营业部, optional: true}
+            - {name: seller, type: string, cn: 卖方营业部, optional: true}
     normalize_with: blocktrade.fmt_maps
     example: 'blocktrade.by_symbol("000530", 20)'
     notes:

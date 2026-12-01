@@ -78,10 +78,75 @@ functions:
       - 缺值不补 0；end_date 截断为 YYYY-MM-DD
   # ---- 质押 ----
   - {name: equity.query_pledge_detail, cn: 主要股东质押明细, layer: L0, normalize_with: equity.fmt_pledge_detail, units: {accum_pledge_tsr: percent, pf_hold_ratio: percent, pf_tsr: percent}, ranges: {accum_pledge_tsr: [0, 1], pf_hold_ratio: [0, 1], pf_tsr: [0, 1]}}
-  - {name: equity.query_pledge_summary, cn: 公司质押比例, layer: L0, normalize_with: equity.fmt_pledge_summary, ranges: {pledge_ratio: [0, 1]}}
+  - name: equity.query_pledge_summary
+    cn: 公司质押比例
+    layer: L0
+    normalize_with: equity.fmt_pledge_summary
+    ranges: {pledge_ratio: [0, 1]}
+    returns:
+      desc: ARR · 公司质押汇总行
+      shape:
+        kind: array
+        cn: 质押汇总行
+        items:
+          kind: object
+          cn: 质押汇总
+          fields:
+            - {name: trade_date, type: string, cn: 交易日期}
+            - {name: secucode, type: string, cn: 证券代码（带交易所后缀）}
+            - {name: security_code, type: string, cn: 股票代码}
+            - {name: security_name, type: string, cn: 股票简称}
+            - {name: industry, type: string, cn: 所属行业}
+            - {name: pledge_ratio, type: float64, cn: 质押比例（小数）, optional: true}
+            - {name: pledge_shares, type: float64, cn: 质押股数（股）, optional: true}
+            - {name: pledge_market_cap, type: float64, cn: 质押市值（元）, optional: true}
+            - {name: pledge_deal_num, type: int, cn: 质押笔数, optional: true}
+            - {name: unlimited_pledge_shares, type: float64, cn: 无限售条件质押股数（股）, optional: true}
+            - {name: limited_pledge_shares, type: float64, cn: 限售条件质押股数（股）, optional: true}
   - {name: equity.query_pledge_market, cn: 市场整体质押, layer: L0, normalize_with: equity.fmt_pledge_market, ranges: {pledge_ratio_total: [0, 1], csi300_chg: [-1, 1], pledge_market_value: [0, 1.0e+14], total_pledged_shares: [0, 1.0e+13]}}
-  - {name: equity.query_pledge_industry, cn: 行业质押比例, layer: L0, normalize_with: equity.fmt_pledge_industry, ranges: {avg_pledge_ratio: [0, 1]}}
-  - {name: equity.query_pledge_org, cn: 质押机构分布, layer: L0, normalize_with: equity.fmt_pledge_org}
+  - name: equity.query_pledge_industry
+    cn: 行业质押比例
+    layer: L0
+    normalize_with: equity.fmt_pledge_industry
+    ranges: {avg_pledge_ratio: [0, 1]}
+    returns:
+      desc: ARR · 行业质押汇总行
+      shape:
+        kind: array
+        cn: 行业质押行
+        items:
+          kind: object
+          cn: 行业质押
+          fields:
+            - {name: industry, type: string, cn: 行业名称}
+            - {name: industry_code, type: string, cn: 行业代码}
+            - {name: trade_date, type: string, cn: 交易日期}
+            - {name: avg_pledge_ratio, type: float64, cn: 平均质押比例（小数）, optional: true}
+            - {name: company_num, type: int, cn: 公司家数, optional: true}
+            - {name: pledge_deal_num, type: int, cn: 质押笔数, optional: true}
+            - {name: total_pledge_shares, type: float64, cn: 质押总股数（股）, optional: true}
+            - {name: total_pledge_market_cap, type: float64, cn: 质押总市值（元）, optional: true}
+  - name: equity.query_pledge_org
+    cn: 质押机构分布
+    layer: L0
+    normalize_with: equity.fmt_pledge_org
+    returns:
+      desc: ARR · 质押机构行
+      shape:
+        kind: array
+        cn: 质押机构行
+        items:
+          kind: object
+          cn: 质押机构
+          fields:
+            - {name: org_name, type: string, cn: 机构名称}
+            - {name: pforg_type, type: string, cn: 机构类型}
+            - {name: company_num, type: int, cn: 涉及公司家数, optional: true}
+            - {name: deal_num, type: int, cn: 交易笔数, optional: true}
+            - {name: pledge_num, type: int, cn: 质押笔数, optional: true}
+            - {name: warning1_rate, type: float64, cn: 一档预警占比, optional: true}
+            - {name: warning2_rate, type: float64, cn: 二档预警占比, optional: true}
+            - {name: warning3_rate, type: float64, cn: 三档预警占比, optional: true}
   # ---- 机构 ----
   - {name: equity.query_institution_detail, cn: 机构持股明细, layer: L0, normalize_with: equity.fmt_institution_detail, units: {total_shares_ratio: percent, free_shares_ratio: percent}, ranges: {total_shares_ratio: [0, 1], free_shares_ratio: [0, 1]}}
   - {name: equity.query_institution_summary, cn: 机构持仓占比, layer: L0, normalize_with: equity.fmt_institution_summary, units: {all_shares_ratio: percent}, ranges: {all_shares_ratio: [0, 1], total_shares_ratio: [0, 1], change_ratio: [-1, 1]}}
@@ -89,7 +154,34 @@ functions:
   - {name: equity.query_national_team, cn: 国家队持股, layer: L0, normalize_with: equity.fmt_national_team, units: {shares_ratio: percent, shares_ratio_change: percent}, ranges: {shares_ratio: [0, 1], shares_ratio_change: [-1, 1]}}
   # ---- 治理事件 ----
   - {name: equity.query_release, cn: 限售解禁日程, layer: L0, normalize_with: equity.fmt_release, units: {total_shares_ratio: percent, unlimited_ratio: percent}, ranges: {total_shares_ratio: [0, 1], unlimited_ratio: [0, 1]}}
-  - {name: equity.query_buyback_plan, cn: 回购方案全览, layer: L0, normalize_with: equity.fmt_buyback_plan, notes: ['仅 A 股有方案面；港股标的返回空表（港股回购数据走 cli.equity.buyback_snapshot 的 exec_* 口径）']}
+  - name: equity.query_buyback_plan
+    cn: 回购方案全览
+    layer: L0
+    normalize_with: equity.fmt_buyback_plan
+    notes: ['仅 A 股有方案面；港股标的返回空表（港股回购数据走 cli.equity.buyback_snapshot 的 exec_* 口径）']
+    returns:
+      desc: ARR · 回购方案行
+      shape:
+        kind: array
+        cn: 回购方案行
+        items:
+          kind: object
+          cn: 回购方案
+          fields:
+            - {name: security_code, type: string, cn: 股票代码}
+            - {name: security_name, type: string, cn: 股票简称}
+            - {name: repur_code, type: string, cn: 回购代码}
+            - {name: progress, type: string, cn: 回购进度, optional: true}
+            - {name: purpose, type: string, cn: 回购目的}
+            - {name: start_date, type: string, cn: 开始日期, optional: true}
+            - {name: end_date, type: string, cn: 截止日期, optional: true}
+            - {name: price_cap, type: float64, cn: 回购价格上限（元）, optional: true}
+            - {name: price_lower, type: float64, cn: 回购价格下限（元）, optional: true}
+            - {name: amount_limit, type: float64, cn: 回购金额上限（元）, optional: true}
+            - {name: amount_lower, type: float64, cn: 回购金额下限（元）, optional: true}
+            - {name: num_cap, type: float64, cn: 回购数量上限（股）, optional: true}
+            - {name: num_lower, type: float64, cn: 回购数量下限（股）, optional: true}
+            - {name: update_date, type: string, cn: 更新日期, optional: true}
   - {name: equity.query_buyback_detail, cn: 回购执行明细, layer: L0, normalize_with: equity.fmt_buyback_detail, notes: ['仅 A 股有明细面；港股标的返回空表（走 cli.equity.buyback_snapshot）']}
   - name: buyback.snapshot
     cn: 回购六口径快照
@@ -125,13 +217,101 @@ functions:
       - 依赖 sys/buyback 库（sys/init 预载）；窗口=滚动 365 天事件窗，命名 _1Y 对齐
         HAS_BUYBACK_*M 惯例，TTM 保留给财报报告期口径
   - {name: equity.query_reorg, cn: 并购重组, layer: L0, normalize_with: equity.fmt_reorg, units: {transfer_ratio: percent}, ranges: {transfer_ratio: [0, 1]}}
-  - {name: equity.query_related_trade, cn: 关联交易, layer: L0, normalize_with: equity.fmt_related_trade}
-  - {name: equity.query_concert, cn: 一致行动人, layer: L0, normalize_with: equity.fmt_concert, units: {hold_ratio: percent}, ranges: {hold_ratio: [0, 1]}}
+  - name: equity.query_related_trade
+    cn: 关联交易
+    layer: L0
+    normalize_with: equity.fmt_related_trade
+    returns:
+      desc: ARR · 关联交易行
+      shape:
+        kind: array
+        cn: 关联交易行
+        items:
+          kind: object
+          cn: 关联交易
+          fields:
+            - {name: security_code, type: string, cn: 股票代码}
+            - {name: security_name, type: string, cn: 股票简称}
+            - {name: related_party, type: string, cn: 交易方（关联方）}
+            - {name: relation, type: string, cn: 关联关系}
+            - {name: trade_amt, type: float64, cn: 交易金额（元）, optional: true}
+            - {name: ccy, type: string, cn: 币种}
+            - {name: profile, type: string, cn: 交易概况}
+            - {name: trade_way, type: string, cn: 交易方式}
+            - {name: notice_date, type: string, cn: 公告日期, optional: true}
+            - {name: is_control, type: string, cn: 是否关联人（源 IS_CONTROL）}
+  - name: equity.query_concert
+    cn: 一致行动人
+    layer: L0
+    normalize_with: equity.fmt_concert
+    units: {hold_ratio: percent}
+    ranges: {hold_ratio: [0, 1]}
+    returns:
+      desc: ARR · 一致行动人行
+      shape:
+        kind: array
+        cn: 一致行动人行
+        items:
+          kind: object
+          cn: 一致行动人
+          fields:
+            - {name: holder_names, type: string, cn: 股东名称（组）}
+            - {name: security_code, type: string, cn: 股票代码}
+            - {name: security_name, type: string, cn: 股票简称}
+            - {name: rank, type: string, cn: 排名}
+            - {name: hold_shares, type: float64, cn: 持股数（股）, optional: true}
+            - {name: hold_ratio, type: float64, cn: 持股比例, optional: true}
+            - {name: notice_date, type: string, cn: 公告日期, optional: true}
+            - {name: end_date, type: string, cn: 截止日期, optional: true}
   - {name: equity.query_guarantee, cn: 对外担保, layer: L0, normalize_with: equity.fmt_guarantee}
   - {name: equity.query_litigation, cn: 诉讼记录, layer: L0, normalize_with: equity.fmt_litigation}
-  - {name: equity.query_violation, cn: 违规处罚, layer: L0, normalize_with: equity.fmt_violation, ranges: {punish_amt: [0, 1.0e+11]}}
+  - name: equity.query_violation
+    cn: 违规处罚
+    layer: L0
+    normalize_with: equity.fmt_violation
+    ranges: {punish_amt: [0, 1.0e+11]}
+    returns:
+      desc: ARR · 违规处罚行
+      shape:
+        kind: array
+        cn: 处罚行
+        items:
+          kind: object
+          cn: 处罚
+          fields:
+            - {name: notice_date, type: string, cn: 公告日期, optional: true}
+            - {name: solve_org, type: string, cn: 处理机构}
+            - {name: violate_type, type: string, cn: 违规类型, optional: true}
+            - {name: punish_type, type: string, cn: 处罚类型, optional: true}
+            - {name: punish_amt, type: float64, cn: 处罚金额（元）, optional: true}
+            - {name: punish_object, type: string, cn: 处罚对象}
+            - {name: violate_behaviour, type: string, cn: 违规行为}
+            - {name: punish_step, type: string, cn: 处理阶段}
   # ---- 高管与股本 ----
-  - {name: equity.query_executives, cn: 高管名册, layer: L0, normalize_with: equity.fmt_executives, ranges: {salary: [0, 1.0e+8], hold_num: [0, 1.0e+10]}}
+  - name: equity.query_executives
+    cn: 高管名册
+    layer: L0
+    normalize_with: equity.fmt_executives
+    ranges: {salary: [0, 1.0e+8], hold_num: [0, 1.0e+10]}
+    returns:
+      desc: ARR · 高管行
+      shape:
+        kind: array
+        cn: 高管行
+        items:
+          kind: object
+          cn: 高管
+          fields:
+            - {name: person_name, type: string, cn: 姓名}
+            - {name: position, type: string, cn: 职位, optional: true}
+            - {name: sex, type: string, cn: 性别}
+            - {name: high_degree, type: string, cn: 学历}
+            - {name: age, type: int, cn: 年龄, optional: true}
+            - {name: salary, type: float64, cn: 薪酬（元）, optional: true}
+            - {name: incumbent_time, type: string, cn: 任职起始日}
+            - {name: birth_year, type: int, cn: 出生年份, optional: true}
+            - {name: nationality, type: string, cn: 国籍}
+            - {name: hold_num, type: float64, cn: 持股数（股）, optional: true}
   - {name: equity.query_exec_change, cn: 高管增减持最新, layer: L0, normalize_with: equity.fmt_exec_change}
   - {name: equity.query_exec_change_at, cn: 指定报告期增减持, layer: L1, normalize_with: equity.fmt_exec_change}
   - {name: equity.query_capital_change, cn: 股本结构最新, layer: L0, normalize_with: equity.fmt_capital_change, ranges: {total_shares: [0, 1.0e+13], free_shares: [0, 1.0e+13]}}

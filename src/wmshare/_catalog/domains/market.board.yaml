@@ -91,7 +91,22 @@ functions:
             - {name: date, type: string, cn: 交易日}
             - {name: code, type: string, cn: 板块代码（上游代码）}
             - {name: name, type: string, cn: 板块名称}
+            - {name: source, type: string, cn: 来源 ths_concept/ths_industry/dc}
             - {name: net_amount, type: float64, cn: 主力净流入（元）, optional: true}
+            - {name: net_amount_ratio, type: float64, cn: 净流入占比（小数，仅 dc）, optional: true}
+            - {name: net_buy, type: float64, cn: 流入额（元，仅 ths）, optional: true}
+            - {name: net_sell, type: float64, cn: 流出额（元，仅 ths）, optional: true}
+            - {name: pct_change, type: float64, cn: 板块涨跌幅（小数）, optional: true}
+            - {name: pct_change_stock, type: float64, cn: 领涨股涨跌幅（小数，仅 ths）, optional: true}
+            - {name: company_num, type: int, cn: 成分股数, optional: true}
+            - {name: lead_stock, type: string, cn: 领涨股, optional: true}
+            - {name: index_close, type: float64, cn: 板块指数点位, optional: true}
+            - {name: content_type, type: string, cn: 概念/行业（仅 dc）, optional: true}
+            - {name: rank, type: int, cn: 排名（仅 dc）, optional: true}
+            - {name: buy_elg, type: float64, cn: 超大单净额（元，仅 dc）, optional: true}
+            - {name: buy_lg, type: float64, cn: 大单净额（元，仅 dc）, optional: true}
+            - {name: buy_md, type: float64, cn: 中单净额（元，仅 dc）, optional: true}
+            - {name: buy_sm, type: float64, cn: 小单净额（元，仅 dc）, optional: true}
     normalize_with: board.fmt_maps
     example: 'board.moneyflow_last("ths_industry", 10)'
     notes:

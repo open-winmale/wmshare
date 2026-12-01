@@ -14,26 +14,39 @@ REPO = Path(__file__).resolve().parents[1]
 PACK = json.loads((REPO / "docs/api_pack.json").read_text(encoding="utf-8"))
 FIELDS = json.loads((REPO / "docs/fields.json").read_text(encoding="utf-8"))
 
-COMPARABLE_MIN = 46
+COMPARABLE_MIN = 66
+# 2026-12-01 G6 批：22 面债务 22→3。generate_api_pack_samples 新增 --reshoot 定向
+# 重拍后， intl×5（row_kind）/margin.market_summary（loan_balance_amt/total_balance）
+# 经新鲜样本自证消账；其余 12 面（moneyflow/margin×2/board.moneyflow_last/blocktrade/
+# filings 改名/forecast/equity×8）按「上游 fmt 显式投影 + 实拍」补齐 yaml shape；
+# stock 域快照族等 42 面因意外扩面首拍入账（--reshoot 无 --only 时未拍键全拍，已修
+# 语义）。剩 3 项留账均有归因：cbond.board/latest_quotes=上游注解子集 vs fmt_quote
+# 全键（~76/100 键完全体归后续专批）；holdertrade.by_symbol=after_* 缺失/NaN 键缺失
+# + 比率>100% 按缺失的 nil-drop 数据窗工件（平台注解声明 optional，合同保留）。
 EXACT_BASELINE = frozenset({
-    "calendar.days", "calendar.next", "equity.query_hgt", "equity.query_holder10",
+    "blocktrade.by_date", "blocktrade.by_symbol", "board.concept_members",
+    "board.moneyflow", "board.moneyflow_last", "calendar.days", "calendar.next",
+    "equity.query_buyback_plan", "equity.query_concert", "equity.query_executives",
+    "equity.query_hgt", "equity.query_holder10", "equity.query_holdernum_history",
     "equity.query_institution_detail", "equity.query_institution_summary",
-    "equity.query_pledge_market", "equity.query_reorg", "estimates.query_forecast",
-    "estimates.query_forecast_detail", "estimates.query_rating", "forecast.yjkb",
-    "forecast.yjyg", "holdertrade.by_date", "kline.bars", "moneyflow.board",
-    "notice.by_category", "notice.find", "notice.on_date", "notice.recent",
-    "screener.index_top_movers", "segments.business", "segments.income",
-    "toplist.by_date",
+    "equity.query_pledge_industry", "equity.query_pledge_market",
+    "equity.query_pledge_org", "equity.query_pledge_summary",
+    "equity.query_related_trade", "equity.query_reorg", "equity.query_violation",
+    "estimates.query_forecast", "estimates.query_forecast_detail",
+    "estimates.query_rating", "filings.list", "forecast.disclosure_history",
+    "forecast.yjkb", "forecast.yjyg", "futures.receipts", "fx.bars", "fx.history",
+    "fx.list", "gold.symbols", "holdertrade.by_date", "intl.query_ccass",
+    "intl.query_org_rating", "intl.query_profit_forecast", "intl.query_sellshort",
+    "intl.query_shareholders", "kline.bars", "macro.reserves",
+    "margin.market_summary", "margin.query", "margin.universe", "moneyflow.bars",
+    "moneyflow.board", "notice.by_category", "notice.find", "notice.on_date",
+    "notice.recent", "option.bars", "pdf_doc.search", "screener.index_top_movers",
+    "segments.business", "segments.income", "stocks.industry_members",
+    "stocks.lifecycle", "stocks.limit_prices", "stocks.name_history",
+    "toplist.by_date", "us_macro.search", "us_macro.topics",
 })
 KNOWN_MISMATCH = frozenset({
-    "cbond.board", "cbond.latest_quotes", "equity.query_buyback_plan",
-    "equity.query_concert", "equity.query_executives",
-    "equity.query_pledge_industry", "equity.query_pledge_org",
-    "equity.query_pledge_summary", "equity.query_related_trade",
-    "equity.query_violation", "filings.list", "forecast.disclosure_history",
-    "holdertrade.by_symbol", "intl.query_ccass", "intl.query_org_rating",
-    "intl.query_profit_forecast", "intl.query_sellshort", "intl.query_shareholders",
-    "margin.market_summary", "margin.query", "margin.universe", "moneyflow.bars",
+    "cbond.board", "cbond.latest_quotes", "holdertrade.by_symbol",
 })
 # 守护声明里有 range 且 shape 未声明 optional 的字段按「必填」审计（阈值 0%）。
 # optional: true 的字段契约允许 None、运行时 units.walk() 对缺失值也不校验——
