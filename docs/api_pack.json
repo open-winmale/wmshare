@@ -43,7 +43,7 @@
       "category": "market",
       "domain": "market.kline",
       "domain_cn": "行情K线",
-      "domain_description": "个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时 （盘中当日 + 历史 seal 档）、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线已入库； 指数键自动桥接指数点位。",
+      "domain_description": "个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时 （盘中当日 + 历史 seal 档）、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线与 分钟线同链路入库；指数键自动桥接指数点位。",
       "domain_units": {
         "price": "元",
         "volume": "股（cn 由脚本的手 ×100 换算；港美上游即披露股，不再换算）",
@@ -535,7 +535,7 @@
             {
               "name": "symbol",
               "required": true,
-              "desc": "6 位裸码（自动归一前缀/后缀；港股 5 位、美股字母码）"
+              "desc": "6 位裸码（A 股/场内 ETF）"
             }
           ],
           "returns": {
@@ -570,7 +570,9 @@
           },
           "notes": [
             "bars 字段口径（2026-11-26 盘中实测）：volume/amount=当日**累计**（volume 换算后为股、amount 元，累计满足 volume×close≈amount）；volume_delta/amount_delta=**当分钟增量**（volume_delta 换算后为股、amount_delta 元）；n=该分钟聚合 tick 数",
-            "旧注「每分钟成交量上游为手」有误——上游 volume 是当日累计而非每分钟，每分钟量在 volume_delta（此前未换算，漏在声明外）"
+            "旧注「每分钟成交量上游为手」有误——上游 volume 是当日累计而非每分钟，每分钟量在 volume_delta（此前未换算，漏在声明外）",
+            "ETF 同入口（2026-12 起）：独立 15s warm（ETF 权威清单缓存）写同一 memo；无上线前历史",
+            "EC 警告：单票单次实测 63,726 EC（2026-12-01 live，241 桶逐行构造）；全市场遍历按票数线性放大，批量/全市场勿用；历史档用 query_min_bars（≈123 EC/票/日）"
           ],
           "docs_visible": true,
           "example": "cli.kline.min1(\"600519\")",
@@ -607,12 +609,12 @@
           "method": "min_bars",
           "cn": "历史分钟分时（seal 档）",
           "composite": false,
-          "desc": "历史分钟分时（seal 档，仅 A 股）：单票单交易日分时包。",
+          "desc": "历史分钟分时（seal 档，A 股/场内 ETF）：单票单交易日分时包。",
           "params": [
             {
               "name": "symbol",
               "required": true,
-              "desc": "6 位 A 股裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）"
+              "desc": "6 位裸码（A 股/场内 ETF；可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）"
             },
             {
               "name": "day",
@@ -645,7 +647,8 @@
           "notes": [
             "分时语义=分钟收盘+量额，**无 OHLC**（不做 OHLC 伪造）；volume/amount 为当日累计， 分钟增量=相邻行差分（SDK 客户端一行 diff 可得，零 EC）",
             "滚动保留 1 年（超窗受控报错，1 年外=设计内淘汰）；无档（未 seal/停牌/非交易日）返回 []",
-            "EC 保护三铁律（2026-11-30）：bars 原样数组直出（服务端不逐行构造不做差分）、 服务端 memo 永久缓存（冷读一档、复跑趋零）、单票单日受控面（无多日循环口， 全市场遍历请逐票发起）。estimate_cost 冷/热实测档位见该分支 note"
+            "EC 保护三铁律（2026-11-30）：bars 原样数组直出（服务端不逐行构造不做差分）、 服务端 memo 永久缓存（冷读一档、复跑趋零）、单票单日受控面（无多日循环口， 全市场遍历请逐票发起）。estimate_cost 冷/热实测档位见该分支 note",
+            "ETF（场内，沪 51/52/56/58、深 159）同入口：与股票同一 raw__min1/cn_kline_min， 15:40 etf_min1_seal_cn 落档；从上线日起累积，day 早于上线日返回 []"
           ],
           "docs_visible": true,
           "example": "cli.kline.min_bars(\"600519\")",
@@ -1036,7 +1039,7 @@
       "category": "market",
       "domain": "market.kline",
       "domain_cn": "行情K线",
-      "domain_description": "个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时 （盘中当日 + 历史 seal 档）、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线已入库； 指数键自动桥接指数点位。",
+      "domain_description": "个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时 （盘中当日 + 历史 seal 档）、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线与 分钟线同链路入库；指数键自动桥接指数点位。",
       "domain_units": {
         "price": "元",
         "volume": "股（cn 由脚本的手 ×100 换算；港美上游即披露股，不再换算）",

@@ -56,6 +56,7 @@
 | `valuation.daily_basic_multi` 不传 `begin`：开区间回拉（每票 ≤1,500 日文档 ≈2~2.6 万 EC，大清单百万级） | `begin` 必传；缺省显式报 `UsageError(code="params")` 并给按需指引；长历史请分段 + `cost_estimate` | 4.9.6 | 生效（行为修正：防无界回拉，签名其余不变） |
 | MCP 信封 `meta.data_freshness` 实际只有 live/unknown 两态（永不变 stale，溯源承诺脱钩） | 三态 `live`/`stale`/`unknown`：从数据显式截止日（`as_of`/`data_as_of`/`updated_at`/`kline_date` 等键，递归有界下钻）判定；新增 `meta.data_as_of`/`data_age_days`/`freshness_window_days`（无截止日结果不新增，字节兼容），窗口默认 7 天可 `WMSHARE_MCP_STALE_DAYS` 覆盖 | 4.9.7 | 生效（纯增量：新取值 + 新键，既有键语义不变） |
 | MCP 信封顶层无 `as_of`、`meta` 无数据快照版本（SDK 门面有顶层 as_of，双信封不同形） | 信封顶层加 `as_of`（成功=数据截止日或空串，失败=空串；`meta` 内仍无 as_of，3.0.0 移除不变）；`meta.source_rev` = 随包目录 `upstream_rev`（目录异常降级空串） | 4.9.7 | 生效（纯增量：对齐 SDK 门面 `{ok, as_of, data, meta}` 同层同义） |
+| ETF 的 `cli.kline.min1` / `min_bars` 返回 `unsupported` 或无档（ETF 无分钟源） | `min1`（盘中当日）与 `min_bars`（历史 seal 档）对场内 ETF 返回数据：与股票同一 `raw__min1/cn_kline_min` + `mkt.kline_min`，1 分钟 close + 当日累计量额、无 OHLC，从上线日起累积；`live`/`bars_live` 仍仅股票 | 4.10.0 | 生效（纯增量：原报错入口现给数据，签名/返回形态不变；`min1` 单票单次 ≈6.4 万 EC，批量请用 `min_bars`） |
 
 > 2.0.0 与 3.0.0 是无兼容负担的一次性大版本：全部破坏性变更集中在该版本，未做
 > 渐进弃用（2.0.0 拆 `_df` 与单位口径，3.0.0 拆 demo 模式——免注册试用已覆盖其

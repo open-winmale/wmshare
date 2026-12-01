@@ -1674,7 +1674,7 @@ class KlineNS(_Ns):
     - 快照入口：cli.kline.snapshot 单票快照（23 字段 MAP）；门面传 ≥3 票列表自动路由 snapshot_batch（单次 eval 按量计费），<3 票或 Client(native_batch=False) 逐票—— 目录函数本身只收单票 sym，批量请走门面列表或 kline.snapshot_batch
     - 分时历史分工（2026-11-30）：query_min1_live=盘中当日 memo（休市读上一交易日）； query_min_bars=历史 seal 档（raw__min1，每交易日 15:40 盘后落库，2026-11-28 起累积， 滚动保留 1 年）。两面包字段同形（trading_day/bars{t,hm,close,volume,amount,n,...}）
     - 分时（含 query_min_bars 与 query_min1_live）语义=分钟收盘+量额，**无 OHLC**； volume/amount 为当日**累计**，分钟增量=相邻行差分（SDK 客户端一行 diff 可得，零 EC）
-    - ETF（沪 51/52/56/58、深 159，共 1600+ 只）日线有数据；分时/live 查询无分钟源会被拦截
+    - ETF（沪 51/52/56/58、深 159，共 1600+ 只）日线有数据；分钟线（2026-12 起） 与股票同链路：15s warm 独立 cron（ETF 权威清单缓存）+ 15:40 etf_min1_seal_cn 落同一 raw__min1/cn_kline_min 与 mkt.kline_min。min1/min_bars 已放开；query_last_live / query_bars_live 仍拦截（ETF 日 K warm 未做）。ETF 档 从上线日起累积，无上线前历史
     - query_bars_live 读预热变量而非实时请求：冷缓存返回空数组（尚未预热）， 语义不是「该标的无数据」；按防坑清单不得把空数组当 0 或静默降级， 需显式标注缓存状态，或改用 query_bars 取已入库日 K
     - 指数键（index.hs300 / 399xxx）在 query_last_live / query_last_live_many / query_min1_live 三个个股盘中入口下无数据；上游另有 query_index_last_live / query_index_last_live_many / query_index_min1_live / query_index_min1_live_meta。 SDK 不自动改写路由，调用方须显式选指数入口；返回空 MAP 或 nil 属入口不匹配， 不得解读为「指数无行情」
     - 返回根数：财报季 query_bars 不因披露进度截断；日频回测口径仍按已披露数据截断
@@ -1776,6 +1776,8 @@ class KlineNS(_Ns):
     def query_min1_live(self, sym: str, _raw: bool = False) -> KlineQuery_min1_liveRow | dict[str, Any]:
         """当日 1 分钟分时（有损滚桶）
 
+:param sym: 6 位裸码（A 股/场内 ETF）
+
 :returns: MAP · 盘中分时包（缓存未就绪返回 nil）
         """
         return _out(self._client.call("kline.query_min1_live", sym=sym, _raw=_raw), _raw)
@@ -1790,7 +1792,7 @@ class KlineNS(_Ns):
     def query_min_bars(self, sym: str, day: str | None = None, _raw: bool = False) -> KlineQuery_min_barsRow | dict[str, Any]:
         """历史分钟分时（seal 档）
 
-:param sym: 6 位 A 股裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）
+:param sym: 6 位裸码（A 股/场内 ETF；可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）
 :param day: 交易日 YYYY-MM-DD，缺省=最新已 seal 交易日
 
 :returns: MAP · 分时包；bars 每桶 t/hm/close/volume(当日累计)/amount(当日累计)/n/source——收盘档 241 桶（1 分钟粒度，0930..1130+1305..1500）；bars 原样直出（与 query_min1_live 的 bars 同字段面）

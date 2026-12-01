@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.10.0] - 2026-12-01
+
+### Added
+
+- **ETF 分钟线（1 分钟 close + 当日累计量额，无 OHLC）**：`cli.kline.min1("510300")`
+  盘中当日、`cli.kline.min_bars("510300", day)` 历史档；与股票同一套链路——
+  独立 15s warm（ETF 权威清单缓存（`cn_etf_listed`））写 `klinelive:min1:cn:{sym}`，
+  15:40 `etf_min1_seal_cn` 落同一 `raw__min1/cn_kline_min` + V2 `mkt.kline_min`，
+  滚动保留 1 年。ETF 档从上线日起累积，无上线前历史；`live`/`bars_live` 仍仅股票。
+  EC：`min1` 单票单次实测 63,726 EC（241 桶逐行构造，批量/全市场勿用）；
+  `min_bars` 沿用单票单日 ≈123 EC（历史档 memo 永久缓存）。
+
 ## [4.9.7] - 2026-12-01
 
 ### Added

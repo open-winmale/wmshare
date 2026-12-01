@@ -1,12 +1,12 @@
 id: market.kline
-version: 1.8.0
+version: 1.9.0
 cn: 行情K线
 kind: raw
 category: market
 priority: P0
 description: 个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时
-  （盘中当日 + 历史 seal 档）、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线已入库；
-  指数键自动桥接指数点位。
+  （盘中当日 + 历史 seal 档）、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线与
+  分钟线同链路入库；指数键自动桥接指数点位。
 data_origin: [交易所行情, 外部行情源(盘中/live)]
 units:
   price: 元
@@ -32,7 +32,11 @@ notes:
     滚动保留 1 年）。两面包字段同形（trading_day/bars{t,hm,close,volume,amount,n,...}）
   - 分时（含 query_min_bars 与 query_min1_live）语义=分钟收盘+量额，**无 OHLC**；
     volume/amount 为当日**累计**，分钟增量=相邻行差分（SDK 客户端一行 diff 可得，零 EC）
-  - ETF（沪 51/52/56/58、深 159，共 1600+ 只）日线有数据；分时/live 查询无分钟源会被拦截
+  - ETF（沪 51/52/56/58、深 159，共 1600+ 只）日线有数据；分钟线（2026-12 起）
+    与股票同链路：15s warm 独立 cron（ETF 权威清单缓存）+ 15:40
+    etf_min1_seal_cn 落同一 raw__min1/cn_kline_min 与 mkt.kline_min。min1/min_bars
+    已放开；query_last_live / query_bars_live 仍拦截（ETF 日 K warm 未做）。ETF 档
+    从上线日起累积，无上线前历史
   - query_bars_live 读预热变量而非实时请求：冷缓存返回空数组（尚未预热），
     语义不是「该标的无数据」；按防坑清单不得把空数组当 0 或静默降级，
     需显式标注缓存状态，或改用 query_bars 取已入库日 K
@@ -166,12 +170,14 @@ functions:
     kind: raw
     layer: L0
     params:
-      - {name: sym, type: string, required: true}
+      - {name: sym, type: string, required: true, desc: 6 位裸码（A 股/场内 ETF）}
     example: 'kline.query_min1_live("600519")'
     units: {volume: lot, volume_delta: lot}
     notes:
       - bars 字段口径（2026-11-26 盘中实测）：volume/amount=当日**累计**（volume 换算后为股、amount 元，累计满足 volume×close≈amount）；volume_delta/amount_delta=**当分钟增量**（volume_delta 换算后为股、amount_delta 元）；n=该分钟聚合 tick 数
       - 旧注「每分钟成交量上游为手」有误——上游 volume 是当日累计而非每分钟，每分钟量在 volume_delta（此前未换算，漏在声明外）
+      - ETF 同入口（2026-12 起）：独立 15s warm（ETF 权威清单缓存）写同一 memo；无上线前历史
+      - EC 警告：单票单次实测 63,726 EC（2026-12-01 live，241 桶逐行构造）；全市场遍历按票数线性放大，批量/全市场勿用；历史档用 query_min_bars（≈123 EC/票/日）
     returns:
       desc: 'MAP · 盘中分时包（缓存未就绪返回 nil）'
       shape:
@@ -226,7 +232,7 @@ functions:
     kind: raw
     layer: L0
     params:
-      - {name: sym, type: string, required: true, desc: 6 位 A 股裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）}
+      - {name: sym, type: string, required: true, desc: 6 位裸码（A 股/场内 ETF；可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）}
       - {name: day, type: string, required: false, desc: '交易日 YYYY-MM-DD，缺省=最新已 seal 交易日'}
     returns:
       desc: 'MAP · 分时包；bars 每桶 t/hm/close/volume(当日累计)/amount(当日累计)/n/source——收盘档 241 桶（1 分钟粒度，0930..1130+1305..1500）；bars 原样直出（与 query_min1_live 的 bars 同字段面）'
@@ -264,6 +270,8 @@ functions:
       - EC 保护三铁律（2026-11-30）：bars 原样数组直出（服务端不逐行构造不做差分）、
         服务端 memo 永久缓存（冷读一档、复跑趋零）、单票单日受控面（无多日循环口，
         全市场遍历请逐票发起）。estimate_cost 冷/热实测档位见该分支 note
+      - ETF（场内，沪 51/52/56/58、深 159）同入口：与股票同一 raw__min1/cn_kline_min，
+        15:40 etf_min1_seal_cn 落档；从上线日起累积，day 早于上线日返回 []
   # ---- L0：快照与筛选 ----
   - name: kline.snapshot
     cn: 行情快照（单票 MAP；列表 ≥3 票自动路由批量）

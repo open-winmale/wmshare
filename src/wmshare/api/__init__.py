@@ -602,7 +602,11 @@ class KlineApi(_Api):
         return _per_symbol(value, _kline_last_row)
 
     def live(self, symbol: str, _raw: bool = False) -> Any:
-        """盘中最新快照（盘中 tip；休市返回最近收盘快照）。"""
+        """盘中最新快照（盘中 tip；休市返回最近收盘快照）。
+
+        仅股票：场内 ETF 返回 ``unsupported``（ETF 日 K warm 未做），
+        ETF 盘中分钟请用 ``min1``。
+        """
         return self._c.call("kline.query_last_live", sym=symbol, _raw=_raw)
 
     def batch_live(self, symbols: list[str], _raw: bool = False) -> dict:
@@ -623,25 +627,35 @@ class KlineApi(_Api):
     def min1(self, symbol: str) -> Any:
         """当日 1 分钟分时（有损合成采样，非逐笔；休市返回上一交易日）。
 
+        股票与场内 ETF 同入口（ETF 2026-12 起）：ETF 由独立 15s warm
+        （ETF 权威清单缓存）写同一 memo，15:40 由
+        ``etf_min1_seal_cn`` 落到与股票相同的 ``raw__min1/cn_kline_min`` +
+        ``mkt.kline_min``。ETF 无上线前历史，历史档请用 ``min_bars``。
+
+        **EC 警告**：单票单次实测 63,726 EC（2026-12-01 live，241 桶逐行构造），
+        全市场遍历按票数线性放大；批量/全市场勿用 ``min1``，历史档用
+        ``min_bars``（≈123 EC/票/日），盘中单票按需读。
+
         美股仅在美股盘中时段（北京时间夏 21:30–04:00 / 冬 22:30–05:00）写入、
         保留 36 小时——北京白天查询为空属预期，取最新价量请用 ``live/snapshot``。
         """
         return self._c.call("kline.query_min1_live", sym=symbol)
 
     def min_bars(self, symbol: str, day: str | None = None) -> Any:
-        """历史分钟分时（seal 档，仅 A 股）：单票单交易日分时包。
+        """历史分钟分时（seal 档，A 股/场内 ETF）：单票单交易日分时包。
 
         返回 ``{trading_day, updated_at, bar_n, bars}``；bars 每桶
         ``t/hm/close/volume/amount/n/source``——收盘档 241 桶（1 分钟粒度）。
         分时语义=分钟收盘+量额，**无 OHLC**；``volume/amount`` 为当日**累计**，
         分钟增量 = 相邻行差分（客户端一行 diff 可得，零 EC）。
 
-        滚动保留 1 年（超窗受控报错）；无档返回 ``[]``。
+        ETF 与股票同一套 raw/V2 集合，从上线日起累积；``day`` 早于上线日返回
+        ``[]``。滚动保留 1 年（超窗受控报错）；无档返回 ``[]``。
         ``day`` 缺省 = 最新已 seal 交易日。EC 保护：服务端 bars 原样直出 +
         memo 永久缓存（冷读一档、复跑趋零）；全市场遍历请逐票发起。
         历史/当日分工：当日实时请用 ``min1``。
 
-        :param symbol: 6 位 A 股裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）
+        :param symbol: 6 位裸码（A 股/场内 ETF；可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）
         :param day: 交易日 ``YYYY-MM-DD``；缺省 = 最新已 seal 交易日
         """
         params: dict[str, Any] = {"sym": symbol}

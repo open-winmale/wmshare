@@ -1671,3 +1671,11 @@ def test_kline_min_bars(cli):
             _check(latest, "min_bars(day=None)")
             assert latest["trading_day"] >= explicit["trading_day"], (
                 "缺省应取最新档，实得比显式日更旧")
+
+    # 路径 3：ETF 同入口（510300）；ETF 档从上线日起累积，无档返回 []，
+    # 不强制有数据（部署首日前 live 绿不应被空档打红）。
+    etf = _call_or_xfail(cli.kline.min_bars, "510300")
+    assert isinstance(etf, (dict, list)), (
+        f"ETF min_bars 期望 MAP/[]，实得 {type(etf).__name__}")
+    if isinstance(etf, dict) and etf.get("bars"):
+        _check(etf, "min_bars(510300)")

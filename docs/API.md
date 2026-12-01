@@ -248,7 +248,7 @@ cli.kline.batch_live(symbols=["600519", "000001"])
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `symbol` | string | 是 | — | 6 位裸码（自动归一前缀/后缀；港股 5 位、美股字母码） |
+| `symbol` | string | 是 | — | 6 位裸码（A 股/场内 ETF） |
 
 **输出字段**
 
@@ -269,13 +269,13 @@ cli.kline.min1("600519")
 
 #### `cli.kline.min_bars` — 历史分钟分时（seal 档）
 
-历史分钟分时（seal 档，仅 A 股）：单票单交易日分时包。
+历史分钟分时（seal 档，A 股/场内 ETF）：单票单交易日分时包。
 
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `symbol` | string | 是 | — | 6 位 A 股裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀） |
+| `symbol` | string | 是 | — | 6 位裸码（A 股/场内 ETF；可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀） |
 | `day` | string | 否 | `None` | 交易日 ``YYYY-MM-DD``；缺省 = 最新已 seal 交易日 |
 
 **输出字段**
@@ -382,7 +382,7 @@ cli.kline.is_etf("600519")
 
 ### 场内 ETF 说明
 
-ETF 日 K 与个股同构：`cli.kline.bars("510300", n=30)`；`cli.kline.is_etf(...)` 判别场内基金。ETF 无分时/分钟源（`min1`/`live` 会被拦截），盘中取数用 `cli.kline.snapshot`。
+ETF 日 K 与个股同构：`cli.kline.bars("510300", n=30)`；`cli.kline.is_etf(...)` 判别场内基金。ETF 分钟线与股票同一 seal 链路：`cli.kline.min1("510300")` （盘中当日）与 `cli.kline.min_bars("510300", day)`（历史，1 分钟 close + 当日累计量额、无 OHLC；从上线日起累积）。`live`/`bars_live` 仍拦截（ETF 日 K warm 未做）。
 
 ### 选股与全景（`cli.screener`）
 
@@ -6632,10 +6632,10 @@ A 股交易日历——区间交易日、是否开市、之后 N 个交易日。
 
 #### 场内基金（ETF）（`market.fund`）
 
-**性质**：指标 · **版本**：1.0.0  
+**性质**：指标 · **版本**：1.1.0  
 场内交易基金（ETF）的产品档案、净值、份额、分红、持仓、资产配置、折溢价与 榜单九视图。数据由平台 airflow 每日 22:30 灌库（LOF/封闭/场外/货基为生产端明确排除， 不是欠账）；读取走 skillhub 脚本 skhub.etf_build，SDK 门面为 cli.etf 九方法， 单位与量级守护经 units.yaml facades."etf.views" 声明接入全库单一口径。
 数据来源：平台采集。
-- 与个股日 K 同构的行情走 cli.kline（``cli.kline.bars("510300")``）； ETF 无分时/分钟源（min1/live 拦截），盘中用 cli.kline.snapshot
+- 与个股日 K 同构的行情走 cli.kline（``cli.kline.bars("510300")``）； ETF 分钟线走 cli.kline.min1 / min_bars（与股票同一 seal 链路：1 分钟收盘+ 当日累计量额、无 OHLC；15:40 etf_min1_seal_cn 落 raw__min1/cn_kline_min）。 query_last_live / query_bars_live 仍拦截（ETF 日 K warm 未做）
 - 九视图返回统一信封 {ok, as_of, data, meta}；占比/涨幅/折溢价为小数、 规模（net_asset）为元、份额（fd_share）为份（2.0 标准化换算）
 - 2026-11-24 上游 net_asset 量级异常（全 ETF 实测 1e18 量级，疑管道口径变更）： 门面把该字段置空并在 data.note 说明，净值/份额等其余字段照常返回
 - 方法名 asset/rank 内部映射，内部映射 script view ``fund_asset``/``etf_rank``
@@ -6734,8 +6734,8 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 
 #### 行情K线（`market.kline`）
 
-**性质**：原始数据 · **版本**：1.8.0  
-个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时 （盘中当日 + 历史 seal 档）、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线已入库； 指数键自动桥接指数点位。
+**性质**：原始数据 · **版本**：1.9.0  
+个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时 （盘中当日 + 历史 seal 档）、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线与 分钟线同链路入库；指数键自动桥接指数点位。
 数据来源：交易所行情、外部行情源(盘中/live)。
 单位口径：price=元；volume=股（cn 由脚本的手 ×100 换算；港美上游即披露股，不再换算）；amount=元（本币）；percent=小数（0.01 = 1%）。
 - 复权 adj 取值 nr(不复权,默认)/qfq(前复权)/hfq(后复权)
@@ -6745,7 +6745,7 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 - 快照入口：cli.kline.snapshot 单票快照（23 字段 MAP）；门面传 ≥3 票列表自动路由 snapshot_batch（单次 eval 按量计费），<3 票或 Client(native_batch=False) 逐票—— 目录函数本身只收单票 sym，批量请走门面列表或 kline.snapshot_batch
 - 分时历史分工（2026-11-30）：query_min1_live=盘中当日 memo（休市读上一交易日）； query_min_bars=历史 seal 档（raw__min1，每交易日 15:40 盘后落库，2026-11-28 起累积， 滚动保留 1 年）。两面包字段同形（trading_day/bars{t,hm,close,volume,amount,n,...}）
 - 分时（含 query_min_bars 与 query_min1_live）语义=分钟收盘+量额，**无 OHLC**； volume/amount 为当日**累计**，分钟增量=相邻行差分（SDK 客户端一行 diff 可得，零 EC）
-- ETF（沪 51/52/56/58、深 159，共 1600+ 只）日线有数据；分时/live 查询无分钟源会被拦截
+- ETF（沪 51/52/56/58、深 159，共 1600+ 只）日线有数据；分钟线（2026-12 起） 与股票同链路：15s warm 独立 cron（ETF 权威清单缓存）+ 15:40 etf_min1_seal_cn 落同一 raw__min1/cn_kline_min 与 mkt.kline_min。min1/min_bars 已放开；query_last_live / query_bars_live 仍拦截（ETF 日 K warm 未做）。ETF 档 从上线日起累积，无上线前历史
 - query_bars_live 读预热变量而非实时请求：冷缓存返回空数组（尚未预热）， 语义不是「该标的无数据」；按防坑清单不得把空数组当 0 或静默降级， 需显式标注缓存状态，或改用 query_bars 取已入库日 K
 - 指数键（index.hs300 / 399xxx）在 query_last_live / query_last_live_many / query_min1_live 三个个股盘中入口下无数据；上游另有 query_index_last_live / query_index_last_live_many / query_index_min1_live / query_index_min1_live_meta。 SDK 不自动改写路由，调用方须显式选指数入口；返回空 MAP 或 nil 属入口不匹配， 不得解读为「指数无行情」
 - 返回根数：财报季 query_bars 不因披露进度截断；日频回测口径仍按已披露数据截断
@@ -6761,9 +6761,9 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 | `kline.query_last_live` | 盘中日K快照 | 原始数据 | L0 | `sym:string` | MAP · 盘中日K；字段 date:string?（日期） / open:float?（开） / high:float?（高） / low:float?（低） / close:float?（收/现价） / volume:float?（量(股)） / amount:float?（额(元)） / percent:float?（涨跌幅(小数)） / mv:float?（市值(元)） / source:string?（multi_source\|multi_source_rt\|source_a\|source_b\|source_c\|source_d） | `volume`:手→股；量级界 `close`、`volume`、`amount` | 例：`cli.call("kline.query_last_live", sym='000807')`
 | `kline.query_last_live_many` | 盘中日K批量快照 | 原始数据 | L0 | `syms:array` — 裸码列表 | MAP · symbol → bar | `volume`:手→股 | 例：`cli.call("kline.query_last_live_many", syms=['600519', '000807'])`
 | `kline.query_bars_live` | 盘中拉最近 n 根日K（外部行情源 HTTP，≠分时） | 原始数据 | L0 | `sym:string` · `limit:int?` — 最近 n 个交易日 | ARR · bars | 量级界 `close` | 例：`cli.call("kline.query_bars_live", sym='000807', limit=5)`
-| `kline.query_min1_live` | 当日 1 分钟分时（有损滚桶） | 原始数据 | L0 | `sym:string` | MAP · 盘中分时包（缓存未就绪返回 nil） | `volume`:手→股；`volume_delta`:手→股 | 例：`cli.call("kline.query_min1_live", sym='600519')`
+| `kline.query_min1_live` | 当日 1 分钟分时（有损滚桶） | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股/场内 ETF） | MAP · 盘中分时包（缓存未就绪返回 nil） | `volume`:手→股；`volume_delta`:手→股 | 例：`cli.call("kline.query_min1_live", sym='600519')`
 | `kline.query_min1_live_meta` | 分时头（无 bars） | 原始数据 | L0 | `sym:string` | MAP · 分时头（盘中缓存未就绪返回 nil） | — | 例：`cli.call("kline.query_min1_live_meta", sym='600519')`
-| `kline.query_min_bars` | 历史分钟分时（seal 档） | 原始数据 | L0 | `sym:string` — 6 位 A 股裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀） · `day:string?` — 交易日 YYYY-MM-DD，缺省=最新已 seal 交易日 | MAP · 分时包；bars 每桶 t/hm/close/volume(当日累计)/amount(当日累计)/n/source——收盘档 241 桶（1 分钟粒度，0930..1130+1305..1500）；bars 原样直出（与 query_min1_live 的 bars 同字段面） | `volume`:手→股；量级界 `close`、`volume`、`amount`；不变量 `volume_amount` | 例：`cli.call("kline.query_min_bars", sym='600519', day='2026-11-27')`
+| `kline.query_min_bars` | 历史分钟分时（seal 档） | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股/场内 ETF；可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀） · `day:string?` — 交易日 YYYY-MM-DD，缺省=最新已 seal 交易日 | MAP · 分时包；bars 每桶 t/hm/close/volume(当日累计)/amount(当日累计)/n/source——收盘档 241 桶（1 分钟粒度，0930..1130+1305..1500）；bars 原样直出（与 query_min1_live 的 bars 同字段面） | `volume`:手→股；量级界 `close`、`volume`、`amount`；不变量 `volume_amount` | 例：`cli.call("kline.query_min_bars", sym='600519', day='2026-11-27')`
 | `kline.snapshot` | 行情快照（单票 MAP；列表 ≥3 票自动路由批量） | 原始数据 | L0 | `sym:string` | MAP · 23 字段行情快照（价量/涨跌/均线/市值/标识） | `volume`:手→股；量级界 `close`、`volume`、`amount` | 例：`cli.call("kline.snapshot", sym='600519')`
 | `kline.snapshot_batch` | 多标的行情快照（索引按量投影，60~90 EC/票） | 原始数据 | L0 | `codes:array?` — 标的代码数组；空/nil 返回全市场非停牌 | ARR · 索引原始行 [{row, values}]；values 内为 $指标→值（21 个字段） | — | 例：`cli.call("kline.snapshot_batch", codes=['600519', '000001'])`
 | `kline.screen_above_ma20` | 收盘价在 MA20 之上 | 指标 | L0 | `sym:string` | bool | — | 例：`cli.call("kline.screen_above_ma20", sym='600519')`

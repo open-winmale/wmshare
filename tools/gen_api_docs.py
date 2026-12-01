@@ -512,13 +512,15 @@ def futures_section() -> list[str]:
 
 
 def etf_note() -> list[str]:
-    """A 股行情章内的场内 ETF 说明（ETF 日K与个股同构，无分钟线）。"""
+    """A 股行情章内的场内 ETF 说明（日 K 与个股同构；分钟线走 min1/min_bars）。"""
     return [
         "### 场内 ETF 说明",
         "",
         "ETF 日 K 与个股同构：`cli.kline.bars(\"510300\", n=30)`；`cli.kline.is_etf(...)` "
-        "判别场内基金。ETF 无分时/分钟源（`min1`/`live` 会被拦截），盘中取数用 "
-        "`cli.kline.snapshot`。",
+        "判别场内基金。ETF 分钟线与股票同一 seal 链路：`cli.kline.min1(\"510300\")` "
+        "（盘中当日）与 `cli.kline.min_bars(\"510300\", day)`（历史，1 分钟 close + "
+        "当日累计量额、无 OHLC；从上线日起累积）。`live`/`bars_live` 仍拦截"
+        "（ETF 日 K warm 未做）。",
         "",
     ]
 

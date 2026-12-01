@@ -105,7 +105,7 @@ cat.functions_by_domain()             # 按域列全部函数名（cli.call 的�
 
 | 要找什么 | 在哪 | `cat.search` 关键词 |
 |---|---|---|
-| ETF 日 K / 判别场内基金 | `cli.kline.bars("510300")`、`cli.kline.is_etf`（ETF 无分钟线，盘中用 `live`/`snapshot`） | ETF |
+| ETF 日 K / 分钟线 / 判别场内基金 | `cli.kline.bars("510300")`、`cli.kline.min1`/`min_bars`（与股票同一 seal 链路，无 OHLC）、`cli.kline.is_etf` | ETF |
 | 全市场筛选 / 涨跌宽度 | `cli.screener`（`query` 条件选股 + 单票筛选器 + 全景/分桶/涨跌榜） | 筛选 |
 | 指数成分 / 权重 / **指数与行业估值历史** / 指数层指标码 | `cli.index`（`trend` 取周频 PE/PB 序列与 3/5/10 年分位；全量码见 INDICATORS.md「指数及 ETF」章） | 指数 |
 | 盈利预测 / 业绩预告 | `cli.estimates`（`year_mark`：A=实际、E=预测）+ `cli.forecast`（预告/快报/日历） | 预测 |

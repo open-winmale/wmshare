@@ -5,7 +5,8 @@
 学到：分时语义=分钟收盘+量额（无 OHLC，不做 OHLC 伪造）；bars 的 volume/amount
       为当日**累计**，分钟增量=相邻行差分（本例演示一行 diff）；收盘档 241 桶
       （1 分钟粒度，0930..1130+1305..1500）；滚动保留 1 年，day 缺省=最新已
-      seal 交易日；当日实时另见 cli.kline.min1
+      seal 交易日；当日实时另见 cli.kline.min1；ETF（510300）同入口、同一
+      raw/V2 集合，从上线日起累积
 文档：docs/GUIDE.md「行情」节 · API.md「行情K线」章
 """
 
@@ -42,6 +43,13 @@ def main(cli: Any = None) -> None:
     deltas = [round(vols[i] - vols[i - 1], 3) for i in range(1, len(vols))]
     print(f"  首 3 个分钟增量（手）: {deltas[:3]}")
     print(f"  全天总量 = 末行累计 {vols[-1]:.0f}（股，SDK units 已 ×100 换算）")
+
+    print("== 4. ETF 同入口（510300；ETF 档从上线日起累积） ==")
+    etf = cli.kline.min_bars("510300")
+    if not isinstance(etf, dict) or not etf.get("bars"):
+        print("  ETF 尚无分时档（上线后首个交易日 15:40 起累积；与股票同一 raw/V2 集合）")
+    else:
+        print(f"  交易日={etf['trading_day']}  桶数={etf['bar_n']}（与股票同一 raw/V2 集合）")
 
 
 if __name__ == "__main__":
