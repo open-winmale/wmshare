@@ -71,7 +71,7 @@
 - `cli.cbond.article(payload: 'dict[str, Any]', date: 'str | None' = None, campaign: 'str | None' = None, fig_dir: 'str' = 'figs') -> 'dict[str, str]'`：把事实包写成图文稿件：源稿 Markdown + 公众号适配稿 + 摘要。
 - `cli.cbond.daily(as_of: 'str | None' = None, top_n: 'int' = 20, budget: 'int' = 60) -> 'dict[str, Any]'`：跑一期可转债日更，返回事实包（三层口径 + 三道闸 + 状态机 + 事件日历）。
 - `cli.cbond.figures(payload: 'dict[str, Any]', out_dir: 'str', date: 'str | None' = None, klines: 'dict[str, Any] | None' = None) -> 'dict[str, str]'`：出当期图：双低榜表格、全市场价差散点、候选个券价格通道。
-- `cli.dividend.diagnose(symbols: 'str | list[str] | tuple[str, ...]', include_history: 'bool' = False, *, _raw: 'bool' = False) -> 'Any'`：收息诊断（原生批量）→ 信封 ``{ok, data.items, meta}``。
+- `cli.dividend.diagnose(symbols: 'str | list[str] | tuple[str, ...]', include_history: 'bool' = False, *, _raw: 'bool' = False) -> 'Any'`：收息诊断（原生批量）→ 信封 ``{ok, as_of, data.items, meta}``。
 - `cli.etf.asset(symbol: 'str', mode: 'str' = 'latest') -> 'Any'`：ETF 资产配置（信封：五类占净值比小数 + net_asset 元；→script view fund_asset）。
 - `cli.etf.card(symbol: 'str', mode: 'str' = 'latest') -> 'Any'`：ETF 档案卡（信封：合并档案/净值/份额/分红；mode=latest|series）。
 - `cli.etf.div(symbol: 'str', mode: 'str' = 'latest') -> 'Any'`：ETF 分红（信封：历史分红行；mode=latest|series）。

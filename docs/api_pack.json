@@ -19851,7 +19851,7 @@
           "method": "calendar",
           "cn": "分红日历",
           "composite": false,
-          "desc": "分红日历 → 信封 ``{ok, data.events, data.stocks, meta}``。",
+          "desc": "分红日历 → 信封 ``{ok, as_of, data.events, data.stocks, meta}``。",
           "params": [
             {
               "name": "cal_from",
@@ -19937,7 +19937,7 @@
           "method": "decomp",
           "cn": "持有收益拆解",
           "composite": false,
-          "desc": "N 年持有收益拆解（≤10 票批量）→ 信封 ``{ok, data.items, meta}``。",
+          "desc": "N 年持有收益拆解（≤10 票批量）→ 信封 ``{ok, as_of, data.items, meta}``。",
           "params": [
             {
               "name": "symbols",
@@ -20226,9 +20226,9 @@
           "key": "dividend.diagnose",
           "ns": "dividend",
           "method": "diagnose",
-          "cn": "收息诊断（原生批量）→ 信封 ``{ok, data.items, meta}``。",
+          "cn": "收息诊断（原生批量）→ 信封 ``{ok, as_of, data.items, meta}``。",
           "composite": true,
-          "desc": "收息诊断（原生批量）→ 信封 ``{ok, data.items, meta}``。",
+          "desc": "收息诊断（原生批量）→ 信封 ``{ok, as_of, data.items, meta}``。",
           "params": [
             {
               "name": "symbols",

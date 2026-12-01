@@ -3328,7 +3328,7 @@ class DividendApi(_Api):
 
     def diagnose(self, symbols: str | list[str] | tuple[str, ...],
                  include_history: bool = False, *, _raw: bool = False) -> Any:
-        """收息诊断（原生批量）→ 信封 ``{ok, data.items, meta}``。
+        """收息诊断（原生批量）→ 信封 ``{ok, as_of, data.items, meta}``。
 
         每票回四维评分逐项解释（``score.parts``）、静态下限双腿复原
         （``floor_explain``，残差 ``gate_uncertain`` 如实标注）、榜内位置
@@ -3352,7 +3352,7 @@ class DividendApi(_Api):
 
     def calendar(self, cal_from: str | None = None, cal_to: str | None = None,
                  codes: list[str] | None = None, *, _raw: bool = False) -> Any:
-        """分红日历 → 信封 ``{ok, data.events, data.stocks, meta}``。
+        """分红日历 → 信封 ``{ok, as_of, data.events, data.stocks, meta}``。
 
         一个事件文档含公告/登记/除息/到账四个日期，窗口内任一命中即返回；
         ``stocks`` 为名称/股息率/市值 enrich（股息率小数）。预告行（无确定
@@ -3378,7 +3378,7 @@ class DividendApi(_Api):
 
     def decomp(self, symbols: str | list[str] | tuple[str, ...],
                years: int = 10, *, _raw: bool = False) -> Any:
-        """N 年持有收益拆解（≤10 票批量）→ 信封 ``{ok, data.items, meta}``。
+        """N 年持有收益拆解（≤10 票批量）→ 信封 ``{ok, as_of, data.items, meta}``。
 
         口径：总收益（hfq 后复权，含分红再投）− 价格收益（nr 不复权）= 股息
         贡献（差值口径，含再投效应，非精确现金分红率）；全部小数。每票带

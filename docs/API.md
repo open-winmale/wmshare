@@ -4849,7 +4849,7 @@ cli.dividend.rating(top_n=10)
 
 #### `cli.dividend.calendar` — 分红日历
 
-分红日历 → 信封 ``{ok, data.events, data.stocks, meta}``。
+分红日历 → 信封 ``{ok, as_of, data.events, data.stocks, meta}``。
 
 **输入参数**
 
@@ -4869,7 +4869,7 @@ cli.dividend.calendar(codes=["$PE_TTM_LAST", "$ROE_TTM_LAST"])
 
 #### `cli.dividend.decomp` — 持有收益拆解
 
-N 年持有收益拆解（≤10 票批量）→ 信封 ``{ok, data.items, meta}``。
+N 年持有收益拆解（≤10 票批量）→ 信封 ``{ok, as_of, data.items, meta}``。
 
 **输入参数**
 
@@ -4894,7 +4894,7 @@ cli.dividend.decomp(symbols=["600519", "000001"], years=3)
 |---|---|---|
 | `cli.dividend.diagnose` | `diagnose(symbols, include_history=False)` | MAP · {ok, data: {items: [{symbol, found, score: {total, grade, dimensions, flags, parts}, floor_explain, rank, bond_yield_10y}]}, meta}（原生批量；include_history=True 另带 dividend_history/dps_rpt） |
 
-**`cli.dividend.diagnose`** — 收息诊断（原生批量）→ 信封 ``{ok, data.items, meta}``。
+**`cli.dividend.diagnose`** — 收息诊断（原生批量）→ 信封 ``{ok, as_of, data.items, meta}``。
 
 每票回四维评分逐项解释（`score.parts`）、静态下限双腿复原 （`floor_explain`，残差 `gate_uncertain` 如实标注）、榜内位置 （`rank`）与十年国债参照。`flags` 硬修正必须透传不静默： payout_danger / decaying_high_yield / verify_data / floor_blind。
 

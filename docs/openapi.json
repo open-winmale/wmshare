@@ -11150,7 +11150,7 @@
     "/dividend/calendar": {
       "post": {
         "operationId": "dividend_calendar",
-        "summary": "分红日历 → 信封 ``{ok, data.events, data.stocks, meta}``。",
+        "summary": "分红日历 → 信封 ``{ok, as_of, data.events, data.stocks, meta}``。",
         "description": "一个事件文档含公告/登记/除息/到账四个日期，窗口内任一命中即返回；、``stocks`` 为名称/股息率/市值 enrich（股息率小数）。预告行（无确定、除息日）不入库。、底层目录函数 `income.calendar_events`。SDK 调用：`cli.dividend.calendar(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "信息披露"
@@ -11197,7 +11197,7 @@
     "/dividend/decomp": {
       "post": {
         "operationId": "dividend_decomp",
-        "summary": "N 年持有收益拆解（≤10 票批量）→ 信封 ``{ok, data.items, meta}``。",
+        "summary": "N 年持有收益拆解（≤10 票批量）→ 信封 ``{ok, as_of, data.items, meta}``。",
         "description": "口径：总收益（hfq 后复权，含分红再投）− 价格收益（nr 不复权）= 股息、贡献（差值口径，含再投效应，非精确现金分红率）；全部小数。每票带、``monthly`` 月末累计序列（close_nr/close_hfq/yield_ttm）与 ``yearly``、逐年表、EPS×PE 归因；``ok=false`` 为 K 线覆盖不足（次新股）如实呈现。、底层目录函数 `income.decomp`。SDK 调用：`cli.dividend.decomp(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "信息披露"
