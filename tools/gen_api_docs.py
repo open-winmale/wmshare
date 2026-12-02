@@ -1184,8 +1184,6 @@ def _pack_fields(fn: dict, fn_key: str) -> list[dict]:
     for f in fields:
         tok = units.get(f["name"])
         t = TYPE_SHORT.get(f.get("type", "any"), f.get("type", "any"))
-        if f.get("optional"):
-            t += "?"
         out.append({
             "name": f["name"],
             "type": t,
