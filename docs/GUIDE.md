@@ -577,10 +577,21 @@ us.kline.snapshot("AAPL")             # {'close': 348.91, 'percent': 0.0148}（�
 us.kline.bars("AAPL", n=5)            # 美股日 K 日更常态（上游管线调度转正，见注记）
 us.kline.bars("AAPL", n=5, freq="W")  # 美股周 K（日线派生；月用 freq="M"）
 us.intl.query_sellshort("AAPL")       # 美股沽空
+
+# 交易日历按市场路由：cn=A 股年历 / us=NYSE 年历 / hk 无（返空）
+us.calendar.days("2026-11-01", "2026-11-30")   # 含 11-26 感恩节休市（不出行）
+us.calendar.next("2026-11-25", 2)              # 跳过感恩节 → 11-27、11-30
 ```
 
 注记：美股日 K 已转日更常态（上游管线调度转正 + EOD 盖回翻闸，2026-11-09 验收；偶发 T-1 滞后属正常），最新价量以
 `kline.live/snapshot` 为权威；港美专项覆盖矩阵见 [README](../README.md)「市场覆盖」。
+
+**交易日历的市场边界（4.12.0 行为修正）**：`cli.calendar` 目录 1.1.0 起按客户端
+`market` 路由——此前脚本层硬编码 A 股集合，港美客户端会**静默拿到沪深交易日**
+（错标，不是缺数据）。现 `us` 走 NYSE 年历（元旦/马丁路德金日/总统日/耶稣受难日/
+阵亡将士纪念日/六月节/独立日/劳动节/感恩节/圣诞休市），`hk` **没有日历档**
+（`days`/`next` 返空、`is_open` 恒 false）——宁可空也不给错数，登记见
+[COMPATIBILITY.md](COMPATIBILITY.md)。
 
 ### 6.1 宏观与期货
 

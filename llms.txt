@@ -48,7 +48,7 @@
 - `fund.valuation`（每日估值）：个股每日估值宽表（服务端物化 alt.valuation_daily，airflow pipeline.cn.valuation_daily…
 - `market.blocktrade`（大宗交易）（cli.blocktrade）：A 股大宗交易（日频全市场）——指定交易日全市场大宗明细（成交额降序）与 单票历史
 - `market.board`（板块资金流）（cli.board）：板块级日频资金流——ths 概念/行业与 dc 概念·行业三张全市场榜单（每交易日 一档，按主力净流入降序）
-- `market.calendar`（交易日历）（cli.calendar）：A 股交易日历——区间交易日、是否开市、之后 N 个交易日
+- `market.calendar`（交易日历）（cli.calendar）：交易日历——区间交易日、是否开市、之后 N 个交易日
 - `market.cbond`（可转债）（cli.cbond）：可转债合约快照、条款事件（下修/回售/赎回等）、正股关联、强赎触发计数、 独立日 K 与盘中 1 分钟
 - `market.fund`（场内基金（ETF））：场内交易基金（ETF）的产品档案、净值、份额、分红、持仓、资产配置、折溢价与 榜单九视图
 - `market.futures`（期货）（cli.futures）：国内期货辅助读面

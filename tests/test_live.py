@@ -1725,6 +1725,46 @@ def test_v2_new_faces_smoke(cli):
     assert snap is None or isinstance(snap, dict)
 
 
+def test_us_calendar_routes_by_market():
+    """交易日历按市场路由（目录 1.1.0）：us 走 NYSE 年历、hk 无日历返空。
+
+    修复前的缺陷是**静默错标**——hk/us 客户端拿到的是沪深交易日。所以这里的
+    断言重点是「us 的日历与 cn 不同」，而不只是「us 有数据」：
+
+    - 2026-11-26 感恩节：NYSE 休市、A 股开市 → us.is_open=False，cn.is_open=True
+      是最锋利的一条判别（同一日期两市场结论相反）；
+    - hk 无日历档：days 必须为空且不抛错（返空是如实表达，不是故障）。
+    """
+    us = Client.from_env(market="us")
+    cn = Client.from_env(market="cn")
+    hk = Client.from_env(market="hk")
+
+    us_days = us.calendar.days("2026-11-01", "2026-11-30")
+    us_rows = us_days.to_dict("records") if hasattr(us_days, "to_dict") else list(us_days)
+    assert us_rows, "us 日历应有 2026-11 交易日（NYSE 年历）"
+    us_dates = {str(r["date"]) for r in us_rows}
+    assert "2026-11-26" not in us_dates, "感恩节（2026-11-26）NYSE 休市，不得出行"
+    assert "2026-11-27" in us_dates, "感恩节次日应开市"
+
+    # 同一天两市场结论相反 = 路由真的生效（而不是两边都读 cn 档）
+    assert us.calendar.is_open("2026-11-26") is False, "us 感恩节应休市"
+    assert cn.calendar.is_open("2026-11-26") is True, "A 股该日开市（未被 us 日历污染）"
+
+    # next 必须跳过休市日
+    nxt = us.calendar.next("2026-11-25", 2)
+    nxt_rows = nxt.to_dict("records") if hasattr(nxt, "to_dict") else list(nxt)
+    assert [str(r["date"]) for r in nxt_rows] == ["2026-11-27", "2026-11-30"], nxt_rows
+
+    # hk：无日历档 → 返空且不抛错
+    hk_days = hk.calendar.days("2026-11-01", "2026-11-30")
+    hk_rows = hk_days.to_dict("records") if hasattr(hk_days, "to_dict") else list(hk_days)
+    assert hk_rows == [], f"hk 无日历档应返空（实际 {len(hk_rows)} 行）"
+    assert hk.calendar.is_open("2026-11-26") is False, "hk 无日历时 is_open 恒 false"
+    hk_nxt = hk.calendar.next("2026-11-25", 2)
+    hk_nxt_rows = hk_nxt.to_dict("records") if hasattr(hk_nxt, "to_dict") else list(hk_nxt)
+    assert hk_nxt_rows == [], "hk 无日历时 next 返空"
+
+
 def test_kline_min_bars(cli):
     """历史 seal 档分时包（2026-11-28 起累积；指定日无档返回 []，缺省=最新档）。
 
