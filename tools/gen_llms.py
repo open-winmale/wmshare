@@ -52,7 +52,9 @@ FULL_PARTS = [
 # 2026-11-23 结构化压缩（M2 定案）：API.md 的「附录：全量底层函数目录」占 150 KB+，
 # 从 llms-full 中剥掉（保留指向 docs/API.md 的指针）——接口章节仍是全文，长尾目录
 # 按需查 API.md。全文回落到 ~310 KB，M2（⑧⑨⑦-B）新增接口有充足余量。
-FULL_SIZE_BUDGET = 468_000  # 2026-11-23 P2 批次；bytes（UTF-8）；禁内联 INDICATORS 全文与 API 附录
+# 2026-12-02：港股盈利预测双口径（query_profit_forecast 口径改写 + 分券商明细
+# query_profit_forecast_detail 新接口章节）实测 470,376 B，按先例提预算留余量。
+FULL_SIZE_BUDGET = 472_000  # 2026-12-02 hk 明细接口批次；bytes（UTF-8）；禁内联 INDICATORS 全文与 API 附录
 
 API_APPENDIX_HEADING = "## 附录：全量底层函数目录"
 

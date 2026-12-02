@@ -1621,7 +1621,7 @@ class IntlNS(_Ns):
     域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
     - 客户端 market 参数须与标的注册市场一致：cn 客户端调港美股代码会 400 market mismatch（v1.1.0 起如实标注）
     - A股标的调用多返回空（对应数据集为港美股口径）
-    - 港股盈利预测行保留披露原文中文键（财政年度/纯利/每股盈利等）；数值为披露原文口径 不做换算：纯利=百万（港元）、每股盈利/每股股息=仙（cents，如 eps 2550 = 25.50 港元）、 fiscal_year=年份（2026-10-28 港股龙头样本实测）
+    - 港股盈利预测 = 市场一致预期汇总（按财政年度，无机构名称字段）；分券商明细 （证券商/评级/目标价/更新日期）走 query_profit_forecast_detail。数值为披露 原文口径不做换算，币种随披露主体（currency 字段=CNY/HKD/USD 等）：纯利=百万 披露币、每股盈利/每股派息=分或仙（如 00700 纯利 226795 = 2.27 千亿人民币、 00005 每股 167.1 美仙 = 1.671 美元），目标价为港元（2026-12-02 三币种实测）
     - issue_info 为美股发行快照（发行价/数量/日期），字段以披露源为准
     - SEC 申报（2026-12 新增）覆盖边界：来自 EDGAR 全市场日窗发现链，自 2026-07-31 起累积，**不是历史申报全量**；发现面 18 类（内部人 3/4/5 与 DEF 14A / SC 13G 代理类不在面内，见 filing_forms）；PDF 层约 9.6% 行有 PDF_OSS_URL，缺失不阻塞行； url 由 cik+accession+primary_document 拼出，缺料时为空串
     """
@@ -1653,6 +1653,19 @@ class IntlNS(_Ns):
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("intl.query_profit_forecast", **kw, _raw=_raw), _raw)
+
+    def query_profit_forecast_detail(self, sym: str, limit: int = 20, _raw: bool = False) -> Any:
+        """港股盈利预测明细
+
+:param sym: 港股代码（00700 / 09988）
+:param limit: 条数（按更新日期降序）
+
+:returns: ARR · 分券商盈利预测明细行（证券商/财政年度/纯利/每股盈利/评级/目标价/更新日期；经 intl.fmt_maps 规范化，row_kind=forecast_detail）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("intl.query_profit_forecast_detail", **kw, _raw=_raw), _raw)
 
     def query_sellshort(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
         """港美沽空"""

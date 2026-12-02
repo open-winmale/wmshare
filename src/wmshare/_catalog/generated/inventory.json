@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "df7ad8f0",
+ "upstream_rev": "30dc9696",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -173,7 +173,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 405,
+ "function_count": 406,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -6534,7 +6534,7 @@
       {
        "name": "row_kind",
        "type": "string",
-       "cn": "行种 ccass/holder/rating/short/forecast"
+       "cn": "行种 ccass/holder/rating/short/forecast/forecast_detail"
       },
       {
        "name": "participant_name",
@@ -6555,9 +6555,33 @@
        "optional": true
       },
       {
+       "name": "org_name",
+       "type": "string",
+       "cn": "券商机构",
+       "optional": true
+      },
+      {
        "name": "rating_name",
        "type": "string",
        "cn": "评级",
+       "optional": true
+      },
+      {
+       "name": "target_price",
+       "type": "float64",
+       "cn": "目标价",
+       "optional": true
+      },
+      {
+       "name": "publish_date",
+       "type": "string",
+       "cn": "发布/更新日期",
+       "optional": true
+      },
+      {
+       "name": "currency",
+       "type": "string",
+       "cn": "披露币种",
        "optional": true
       },
       {
@@ -6726,6 +6750,24 @@
    "cn": "港股盈利预测",
    "example": "intl.query_profit_forecast(\"00700\", 20)",
    "returns": "ARR · 预测行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "intl.query_profit_forecast_detail",
+   "cn": "港股盈利预测明细",
+   "example": "intl.query_profit_forecast_detail(\"00700\", 20)",
+   "returns": "ARR · 机构预测明细行",
    "returns_shape": null,
    "min_args": 1,
    "params": [

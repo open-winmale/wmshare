@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 308,
+  "count": 309,
   "domains": [
     {
       "id": "corp.equity",
@@ -13374,7 +13374,7 @@
               "name": "row_kind",
               "type": "string",
               "optional": false,
-              "desc": "行种 ccass/holder/rating/short/forecast"
+              "desc": "行种 ccass/holder/rating/short/forecast/forecast_detail"
             },
             {
               "name": "query_date",
@@ -13523,37 +13523,43 @@
               "name": "net_profit",
               "type": "float64",
               "optional": true,
-              "desc": "纯利（港币）"
+              "desc": "纯利（百万披露币，见 currency）"
             },
             {
               "name": "eps",
               "type": "float64",
               "optional": true,
-              "desc": "每股盈利（港币）"
+              "desc": "每股盈利（分/仙，披露币）"
             },
             {
               "name": "dps",
               "type": "float64",
               "optional": true,
-              "desc": "每股派息（港币）"
+              "desc": "每股派息（分/仙，披露币）"
             },
             {
               "name": "nav",
               "type": "float64",
               "optional": true,
-              "desc": "每股资产净值（港币）"
+              "desc": "每股资产净值（披露币）"
             },
             {
               "name": "high",
               "type": "float64",
               "optional": true,
-              "desc": "最高价"
+              "desc": "最高"
             },
             {
               "name": "low",
               "type": "float64",
               "optional": true,
-              "desc": "最低价"
+              "desc": "最低"
+            },
+            {
+              "name": "currency",
+              "type": "string",
+              "optional": true,
+              "desc": "披露币种（CNY/HKD/USD…）"
             }
           ]
         },
@@ -13575,7 +13581,7 @@
               "name": "row_kind",
               "type": "string",
               "optional": false,
-              "desc": "行种 ccass/holder/rating/short/forecast"
+              "desc": "行种 ccass/holder/rating/short/forecast/forecast_detail"
             },
             {
               "name": "query_date",
@@ -13723,37 +13729,43 @@
               "name": "net_profit",
               "type": "float64",
               "optional": true,
-              "desc": "纯利（港币）"
+              "desc": "纯利（百万披露币，见 currency）"
             },
             {
               "name": "eps",
               "type": "float64",
               "optional": true,
-              "desc": "每股盈利（港币）"
+              "desc": "每股盈利（分/仙，披露币）"
             },
             {
               "name": "dps",
               "type": "float64",
               "optional": true,
-              "desc": "每股派息（港币）"
+              "desc": "每股派息（分/仙，披露币）"
             },
             {
               "name": "nav",
               "type": "float64",
               "optional": true,
-              "desc": "每股资产净值（港币）"
+              "desc": "每股资产净值（披露币）"
             },
             {
               "name": "high",
               "type": "float64",
               "optional": true,
-              "desc": "最高价"
+              "desc": "最高"
             },
             {
               "name": "low",
               "type": "float64",
               "optional": true,
-              "desc": "最低价"
+              "desc": "最低"
+            },
+            {
+              "name": "currency",
+              "type": "string",
+              "optional": true,
+              "desc": "披露币种（CNY/HKD/USD…）"
             }
           ]
         },
@@ -13770,7 +13782,7 @@
               "name": "row_kind",
               "type": "string",
               "optional": false,
-              "desc": "行种 ccass/holder/rating/short/forecast"
+              "desc": "行种 ccass/holder/rating/short/forecast/forecast_detail"
             },
             {
               "name": "query_date",
@@ -13914,37 +13926,43 @@
               "name": "net_profit",
               "type": "float64",
               "optional": true,
-              "desc": "纯利（港币）"
+              "desc": "纯利（百万披露币，见 currency）"
             },
             {
               "name": "eps",
               "type": "float64",
               "optional": true,
-              "desc": "每股盈利（港币）"
+              "desc": "每股盈利（分/仙，披露币）"
             },
             {
               "name": "dps",
               "type": "float64",
               "optional": true,
-              "desc": "每股派息（港币）"
+              "desc": "每股派息（分/仙，披露币）"
             },
             {
               "name": "nav",
               "type": "float64",
               "optional": true,
-              "desc": "每股资产净值（港币）"
+              "desc": "每股资产净值（披露币）"
             },
             {
               "name": "high",
               "type": "float64",
               "optional": true,
-              "desc": "最高价"
+              "desc": "最高"
             },
             {
               "name": "low",
               "type": "float64",
               "optional": true,
-              "desc": "最低价"
+              "desc": "最低"
+            },
+            {
+              "name": "currency",
+              "type": "string",
+              "optional": true,
+              "desc": "披露币种（CNY/HKD/USD…）"
             }
           ]
         },
@@ -13961,7 +13979,7 @@
               "name": "row_kind",
               "type": "string",
               "optional": false,
-              "desc": "行种 ccass/holder/rating/short/forecast"
+              "desc": "行种 ccass/holder/rating/short/forecast/forecast_detail"
             },
             {
               "name": "query_date",
@@ -14105,37 +14123,273 @@
               "name": "net_profit",
               "type": "float64",
               "optional": true,
-              "desc": "纯利（港币）"
+              "desc": "纯利（百万披露币，见 currency）"
             },
             {
               "name": "eps",
               "type": "float64",
               "optional": true,
-              "desc": "每股盈利（港币）"
+              "desc": "每股盈利（分/仙，披露币）"
             },
             {
               "name": "dps",
               "type": "float64",
               "optional": true,
-              "desc": "每股派息（港币）"
+              "desc": "每股派息（分/仙，披露币）"
             },
             {
               "name": "nav",
               "type": "float64",
               "optional": true,
-              "desc": "每股资产净值（港币）"
+              "desc": "每股资产净值（披露币）"
             },
             {
               "name": "high",
               "type": "float64",
               "optional": true,
-              "desc": "最高价"
+              "desc": "最高"
             },
             {
               "name": "low",
               "type": "float64",
               "optional": true,
-              "desc": "最低价"
+              "desc": "最低"
+            },
+            {
+              "name": "currency",
+              "type": "string",
+              "optional": true,
+              "desc": "披露币种（CNY/HKD/USD…）"
+            }
+          ]
+        },
+        {
+          "name": "intl.query_profit_forecast_detail",
+          "cn": "港股盈利预测明细",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "net_profit": [
+              -1000000.0,
+              1000000.0
+            ],
+            "eps": [
+              -10000.0,
+              10000.0
+            ],
+            "dps": [
+              0,
+              10000.0
+            ],
+            "target_price": [
+              0,
+              10000.0
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "row_kind",
+              "type": "string",
+              "optional": false,
+              "desc": "行种 ccass/holder/rating/short/forecast/forecast_detail"
+            },
+            {
+              "name": "query_date",
+              "type": "string",
+              "optional": true,
+              "desc": "查询日期"
+            },
+            {
+              "name": "participant_id",
+              "type": "string",
+              "optional": true,
+              "desc": "参与者ID"
+            },
+            {
+              "name": "participant_name",
+              "type": "string",
+              "optional": true,
+              "desc": "参与者名称"
+            },
+            {
+              "name": "shareholding",
+              "type": "float64",
+              "optional": true,
+              "desc": "持股数（股）"
+            },
+            {
+              "name": "pct_of_issued",
+              "type": "float64",
+              "optional": true,
+              "desc": "占已发行股份比（小数）"
+            },
+            {
+              "name": "holder_name",
+              "type": "string",
+              "optional": true,
+              "desc": "股东名称"
+            },
+            {
+              "name": "hold_identity",
+              "type": "string",
+              "optional": true,
+              "desc": "权益身份"
+            },
+            {
+              "name": "report_date",
+              "type": "string",
+              "optional": true,
+              "desc": "报告期"
+            },
+            {
+              "name": "total_shares",
+              "type": "float64",
+              "optional": true,
+              "desc": "总股本（股）"
+            },
+            {
+              "name": "shares_type",
+              "type": "string",
+              "optional": true,
+              "desc": "股份类型"
+            },
+            {
+              "name": "equity_type",
+              "type": "string",
+              "optional": true,
+              "desc": "权益类型"
+            },
+            {
+              "name": "total_shares_ratio",
+              "type": "float64",
+              "optional": true,
+              "desc": "占总股本比（小数）"
+            },
+            {
+              "name": "notice_date",
+              "type": "string",
+              "optional": true,
+              "desc": "申报日期"
+            },
+            {
+              "name": "publish_date",
+              "type": "string",
+              "optional": true,
+              "desc": "发布日期"
+            },
+            {
+              "name": "org_name",
+              "type": "string",
+              "optional": true,
+              "desc": "券商机构"
+            },
+            {
+              "name": "rating_name",
+              "type": "string",
+              "optional": true,
+              "desc": "评级"
+            },
+            {
+              "name": "target_price",
+              "type": "float64",
+              "optional": true,
+              "desc": "目标价",
+              "range": [
+                0,
+                10000.0
+              ]
+            },
+            {
+              "name": "pre_rating_name",
+              "type": "string",
+              "optional": true,
+              "desc": "前次评级"
+            },
+            {
+              "name": "pre_target_price",
+              "type": "float64",
+              "optional": true,
+              "desc": "前次目标价"
+            },
+            {
+              "name": "settle_date",
+              "type": "string",
+              "optional": true,
+              "desc": "结算日期"
+            },
+            {
+              "name": "short_selling_shares",
+              "type": "float64",
+              "optional": true,
+              "desc": "未平仓做空股数（股）"
+            },
+            {
+              "name": "cover_days",
+              "type": "float64",
+              "optional": true,
+              "desc": "回补天数"
+            },
+            {
+              "name": "fiscal_year",
+              "type": "string",
+              "optional": true,
+              "desc": "财政年度"
+            },
+            {
+              "name": "net_profit",
+              "type": "float64",
+              "optional": true,
+              "desc": "纯利（百万披露币，见 currency）",
+              "range": [
+                -1000000.0,
+                1000000.0
+              ]
+            },
+            {
+              "name": "eps",
+              "type": "float64",
+              "optional": true,
+              "desc": "每股盈利（分/仙，披露币）",
+              "range": [
+                -10000.0,
+                10000.0
+              ]
+            },
+            {
+              "name": "dps",
+              "type": "float64",
+              "optional": true,
+              "desc": "每股派息（分/仙，披露币）",
+              "range": [
+                0,
+                10000.0
+              ]
+            },
+            {
+              "name": "nav",
+              "type": "float64",
+              "optional": true,
+              "desc": "每股资产净值（披露币）"
+            },
+            {
+              "name": "high",
+              "type": "float64",
+              "optional": true,
+              "desc": "最高"
+            },
+            {
+              "name": "low",
+              "type": "float64",
+              "optional": true,
+              "desc": "最低"
+            },
+            {
+              "name": "currency",
+              "type": "string",
+              "optional": true,
+              "desc": "披露币种（CNY/HKD/USD…）"
             }
           ]
         },
@@ -14152,7 +14406,7 @@
               "name": "row_kind",
               "type": "string",
               "optional": false,
-              "desc": "行种 ccass/holder/rating/short/forecast"
+              "desc": "行种 ccass/holder/rating/short/forecast/forecast_detail"
             },
             {
               "name": "query_date",
@@ -14296,37 +14550,43 @@
               "name": "net_profit",
               "type": "float64",
               "optional": true,
-              "desc": "纯利（港币）"
+              "desc": "纯利（百万披露币，见 currency）"
             },
             {
               "name": "eps",
               "type": "float64",
               "optional": true,
-              "desc": "每股盈利（港币）"
+              "desc": "每股盈利（分/仙，披露币）"
             },
             {
               "name": "dps",
               "type": "float64",
               "optional": true,
-              "desc": "每股派息（港币）"
+              "desc": "每股派息（分/仙，披露币）"
             },
             {
               "name": "nav",
               "type": "float64",
               "optional": true,
-              "desc": "每股资产净值（港币）"
+              "desc": "每股资产净值（披露币）"
             },
             {
               "name": "high",
               "type": "float64",
               "optional": true,
-              "desc": "最高价"
+              "desc": "最高"
             },
             {
               "name": "low",
               "type": "float64",
               "optional": true,
-              "desc": "最低价"
+              "desc": "最低"
+            },
+            {
+              "name": "currency",
+              "type": "string",
+              "optional": true,
+              "desc": "披露币种（CNY/HKD/USD…）"
             }
           ]
         },

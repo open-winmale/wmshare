@@ -2,7 +2,7 @@
 
 **编号即学习路径**：每个脚本独立可跑；输出里的数值都带单位注释——读输出就能学会
 「率/分位=小数（0.0396 = 3.96%）、金额=元、量=股」的基础口径。
-39 个示例的测试策略：4 个纯离线在 CI 里子进程真实执行（02/03/09/12）；其余在 CI
+40 个示例的测试策略：4 个纯离线在 CI 里子进程真实执行（02/03/09/12）；其余在 CI
 注入离线回放夹具端到端跑 `main(cli)`（签名/输出不回退）；20 号在免注册回落关闭时
 走确定性的降级路径。运行时统一 `main(cli=None)`，无凭证自动免注册免费试用。
 可放心照抄。
@@ -62,6 +62,7 @@ export WMSHARE_CLIENT_ID=... WMSHARE_CLIENT_SECRET=...   # 长期额度：配置
 | 37 | `37_backfill_vs_daily.py` | 4.9 回补 vs 日更取数纪律 | 免注册/凭证 | 日更=kline.last / snapshot_batch（批量 ≈60~90 EC/票）；缺口=bars(begin,end)（计费≈区间实际根数）；query_at_anchor 是 bars 区间分页的切片原语（anchor_date 缺省=今天）勿作日更——千根页冷 2.3万~7.2万 EC（2026-11 实测）；回补脚本建议调低 ec_warn_threshold | GUIDE·§5.5、LIMITS·§1/§4 |
 | 38 | `38_minute_bars.py` | 4.9 历史分钟分时（seal 档；4.11 三市场） | 免注册/凭证 | 分时语义=分钟收盘+量额（无 OHLC）；volume/amount 当日累计、分钟增量=相邻行差分（客户端一行 diff 零 EC）；收盘档桶数 CN 241 / HK ≈331 / US ≈391；滚动保留近期交易日、day 缺省=最新已 seal 交易日；当日实时另见 kline.min1；ETF（510300）/港股（00700）/美股（AAPL）同入口，从上线日起累积 | GUIDE·行情、API·行情K线 |
 | 39 | `39_us_disclosure.py` | 2026-12 美股披露新面（SEC 申报 + 13F） | 免注册/凭证 | SEC 申报来自 EDGAR 日窗发现链，覆盖自 2026-07-31 起（**非历史全量**）、发现面 18 类（内部人 3/4/5 与代理类不在面内）；行含 url 指向 EDGAR 原文、约 9.6% 行有 PDF_OSS_URL；13F **名单制 8 人** + 13(f) 证券多头口径（空头/现金/港A股不在账内）；value 单位随申报（usd / thousands_usd），跨人比金额前先看 value_unit | GUIDE·§6 港美专项、API·港美股披露章 |
+| 40 | `40_hk_profit_forecast.py` | 2026-12 港股盈利预测双口径（一致预期 + 分券商明细） | 免注册/凭证 | `query_profit_forecast` 是**一致预期汇总**（按财年一行，无机构名称）；机构名称/评级/目标价走 `query_profit_forecast_detail`（按更新日期降序）；数值为披露原文口径：纯利=百万披露币、每股=分/仙、目标价=港元，币种随披露主体（`currency`=CNY/HKD/USD）——先读 `currency` 再换数量级 | GUIDE·§6 港美专项、API·港美股披露章 |
 
 ## 约定（新增示例请遵守）
 

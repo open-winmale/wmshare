@@ -1,9 +1,9 @@
 # 数据更新日历
 
 本页由 `tools/gen_data_calendar.py` 从兄弟仓 `../airflow/data_monitor/stats_config.py` 的 `STATS_CHECKS` 生成（禁止手改）。用途：说明每个数据集**多久没更新算过期**、提前预警阈值与优先级；精确 cron 见 airflow `dag_registry.yaml`。
-> 阈值快照：`STATS_CHECKS@3136c6fc2442`（源文件 sha256 前 12 位；上游配置变更即触发 `--check` 漂移，须重生本页）。
+> 阈值快照：`STATS_CHECKS@e080373e2999`（源文件 sha256 前 12 位；上游配置变更即触发 `--check` 漂移，须重生本页）。
 
-共 **127** 个监控数据集。`过期阈值` = 最新业务期龄超过即 FAIL（红）；`预警阈值` = 提前降级 WARN（黄）。
+共 **129** 个监控数据集。`过期阈值` = 最新业务期龄超过即 FAIL（红）；`预警阈值` = 提前降级 WARN（黄）。
 
 ## 分组概览
 
@@ -23,7 +23,7 @@
 | 期货 | 2 | 0 | 0 | 2 |
 | 机构持仓 | 3 | 0 | 3 | 0 |
 | 沪港通 | 1 | 0 | 0 | 1 |
-| 盈利预测 | 2 | 0 | 2 | 0 |
+| 盈利预测 | 4 | 0 | 4 | 0 |
 | 简称变更史 | 1 | 0 | 0 | 1 |
 | 股东 | 2 | 0 | 0 | 2 |
 | 股东增减持 | 1 | 0 | 0 | 1 |
@@ -131,6 +131,8 @@
 | 机构持仓 | 机构明细 | cn | `cn_stock_gdyj_jgmx` | 季（A 股） | 90 天 | — | P1 |
 | 机构持仓 | 机构统计 | cn | `cn_stock_gdyj_jgtj` | 季（A 股） | 90 天 | — | P1 |
 | 盈利预测 | 机构预测 | cn | `cn_stock_ylyc_jgyc` | 季（A 股） | 90 天 | — | P1 |
+| 盈利预测 | 港股一致预期 | hk | `hk_stock_profit_forecast` | 时间戳 | 7 天 | — | P1 |
+| 盈利预测 | 港股机构预测明细 | hk | `hk_stock_profit_forecast_detail` | 时间戳 | 7 天 | — | P1 |
 | 盈利预测 | 评级统计 | cn | `cn_stock_ylyc_pjtj` | 季（A 股） | 90 天 | — | P1 |
 | 股本变动 | 股本变动 | cn | `cn_stock_equity_change` | 时间戳 | 90 天 | — | P1 |
 | 资本运作 | 资金募集进度 | cn | `cn_stock_zbyz_zjmjjd` | 时间戳 | 90 天 | — | P1 |

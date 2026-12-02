@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.12.1",
+    "version": "4.13.0",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 2990 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -14969,7 +14969,7 @@
                     "properties": {
                       "row_kind": {
                         "type": "string",
-                        "description": "行种 ccass/holder/rating/short/forecast"
+                        "description": "行种 ccass/holder/rating/short/forecast/forecast_detail"
                       },
                       "query_date": {
                         "type": "string",
@@ -15065,27 +15065,31 @@
                       },
                       "net_profit": {
                         "type": "number",
-                        "description": "纯利（港币）"
+                        "description": "纯利（百万披露币，见 currency）"
                       },
                       "eps": {
                         "type": "number",
-                        "description": "每股盈利（港币）"
+                        "description": "每股盈利（分/仙，披露币）"
                       },
                       "dps": {
                         "type": "number",
-                        "description": "每股派息（港币）"
+                        "description": "每股派息（分/仙，披露币）"
                       },
                       "nav": {
                         "type": "number",
-                        "description": "每股资产净值（港币）"
+                        "description": "每股资产净值（披露币）"
                       },
                       "high": {
                         "type": "number",
-                        "description": "最高价"
+                        "description": "最高"
                       },
                       "low": {
                         "type": "number",
-                        "description": "最低价"
+                        "description": "最低"
+                      },
+                      "currency": {
+                        "type": "string",
+                        "description": "披露币种（CNY/HKD/USD…）"
                       }
                     }
                   }
@@ -15149,7 +15153,7 @@
                     "properties": {
                       "row_kind": {
                         "type": "string",
-                        "description": "行种 ccass/holder/rating/short/forecast"
+                        "description": "行种 ccass/holder/rating/short/forecast/forecast_detail"
                       },
                       "query_date": {
                         "type": "string",
@@ -15245,27 +15249,31 @@
                       },
                       "net_profit": {
                         "type": "number",
-                        "description": "纯利（港币）"
+                        "description": "纯利（百万披露币，见 currency）"
                       },
                       "eps": {
                         "type": "number",
-                        "description": "每股盈利（港币）"
+                        "description": "每股盈利（分/仙，披露币）"
                       },
                       "dps": {
                         "type": "number",
-                        "description": "每股派息（港币）"
+                        "description": "每股派息（分/仙，披露币）"
                       },
                       "nav": {
                         "type": "number",
-                        "description": "每股资产净值（港币）"
+                        "description": "每股资产净值（披露币）"
                       },
                       "high": {
                         "type": "number",
-                        "description": "最高价"
+                        "description": "最高"
                       },
                       "low": {
                         "type": "number",
-                        "description": "最低价"
+                        "description": "最低"
+                      },
+                      "currency": {
+                        "type": "string",
+                        "description": "披露币种（CNY/HKD/USD…）"
                       }
                     }
                   }
@@ -15326,7 +15334,7 @@
                     "properties": {
                       "row_kind": {
                         "type": "string",
-                        "description": "行种 ccass/holder/rating/short/forecast"
+                        "description": "行种 ccass/holder/rating/short/forecast/forecast_detail"
                       },
                       "query_date": {
                         "type": "string",
@@ -15422,27 +15430,31 @@
                       },
                       "net_profit": {
                         "type": "number",
-                        "description": "纯利（港币）"
+                        "description": "纯利（百万披露币，见 currency）"
                       },
                       "eps": {
                         "type": "number",
-                        "description": "每股盈利（港币）"
+                        "description": "每股盈利（分/仙，披露币）"
                       },
                       "dps": {
                         "type": "number",
-                        "description": "每股派息（港币）"
+                        "description": "每股派息（分/仙，披露币）"
                       },
                       "nav": {
                         "type": "number",
-                        "description": "每股资产净值（港币）"
+                        "description": "每股资产净值（披露币）"
                       },
                       "high": {
                         "type": "number",
-                        "description": "最高价"
+                        "description": "最高"
                       },
                       "low": {
                         "type": "number",
-                        "description": "最低价"
+                        "description": "最低"
+                      },
+                      "currency": {
+                        "type": "string",
+                        "description": "披露币种（CNY/HKD/USD…）"
                       }
                     }
                   }
@@ -15456,8 +15468,8 @@
     "/intl/query_profit_forecast": {
       "post": {
         "operationId": "intl_query_profit_forecast",
-        "summary": "港股盈利预测（披露原文中文键：财政年度/纯利/每股盈利等）。",
-        "description": "港股盈利预测场景：行保留披露原文中文键，数值为披露原文口径**不做、换算**——纯利=百万（港元）、每股盈利/每股股息=仙（如 eps 2550 =、25.50 港元，2026-10-28 港股龙头样本实测），直接当「元」用会差数量级。、底层目录函数 `intl.query_profit_forecast`。SDK 调用：`cli.intl.query_profit_forecast(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "summary": "港股盈利预测（市场一致预期汇总：财政年度/纯利/每股盈利等）。",
+        "description": "港股盈利预测场景：按财政年度的市场一致预期汇总行（纯利/每股盈利/、每股派息/每股资产净值/最高/最低），**不含机构名称**——分券商明细、（证券商/评级/目标价/更新日期）走 ``query_profit_forecast_detail()``。、数值为披露原文口径**不做换算**，币种随披露主体（``currency`` 列、=CNY/HKD/USD 等）：纯利=百万披露币、每股盈利/每股派息=分或仙、（如 00700 每股 2493.55 分 = 24.94 元人民币、00005 每股 167.1 美仙、= 1.671 美元），直接当「港元」用会出错（2026-12-02 三币种实测）。、底层目录函数 `intl.query_profit_forecast`。SDK 调用：`cli.intl.query_profit_forecast(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "参考数据"
         ],
@@ -15485,7 +15497,7 @@
         },
         "responses": {
           "200": {
-            "description": "港股盈利预测（披露原文中文键：财政年度/纯利/每股盈利等）",
+            "description": "港股盈利预测行表（一致预期汇总：财政年度/纯利/每股盈利等，披露币种）",
             "content": {
               "application/json": {
                 "schema": {
@@ -15495,7 +15507,7 @@
                     "properties": {
                       "row_kind": {
                         "type": "string",
-                        "description": "行种 ccass/holder/rating/short/forecast"
+                        "description": "行种 ccass/holder/rating/short/forecast/forecast_detail"
                       },
                       "query_date": {
                         "type": "string",
@@ -15591,33 +15603,230 @@
                       },
                       "net_profit": {
                         "type": "number",
-                        "description": "纯利（港币）"
+                        "description": "纯利（百万披露币，见 currency）"
                       },
                       "eps": {
                         "type": "number",
-                        "description": "每股盈利（港币）"
+                        "description": "每股盈利（分/仙，披露币）"
                       },
                       "dps": {
                         "type": "number",
-                        "description": "每股派息（港币）"
+                        "description": "每股派息（分/仙，披露币）"
                       },
                       "nav": {
                         "type": "number",
-                        "description": "每股资产净值（港币）"
+                        "description": "每股资产净值（披露币）"
                       },
                       "high": {
                         "type": "number",
-                        "description": "最高价"
+                        "description": "最高"
                       },
                       "low": {
                         "type": "number",
-                        "description": "最低价"
+                        "description": "最低"
+                      },
+                      "currency": {
+                        "type": "string",
+                        "description": "披露币种（CNY/HKD/USD…）"
                       }
                     }
                   }
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/intl/query_profit_forecast_detail": {
+      "post": {
+        "operationId": "intl_query_profit_forecast_detail",
+        "summary": "港股盈利预测明细（分券商：证券商/评级/目标价/更新日期）。",
+        "description": "港股卖方预测明细场景：逐券商逐财年的预测行（证券商/纯利/每股盈利/、每股派息/评级/目标价(港元)/更新日期），按更新日期降序——跟踪单家、券商的预测调整与目标价变化。一致预期汇总（逐年聚合口径）用、``query_profit_forecast()``；纯评级流水走 ``query_org_rating()``。、单位口径同上：纯利=百万披露币（``currency`` 列）、每股=分/仙、、目标价=港元原值，不做汇率换算。、底层目录函数 `intl.query_profit_forecast_detail`。SDK 调用：`cli.intl.query_profit_forecast_detail(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "参考数据"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "条数，默认 20"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "港股盈利预测明细行表（证券商/评级/目标价/更新日期）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "row_kind": {
+                        "type": "string",
+                        "description": "行种 ccass/holder/rating/short/forecast/forecast_detail"
+                      },
+                      "query_date": {
+                        "type": "string",
+                        "description": "查询日期"
+                      },
+                      "participant_id": {
+                        "type": "string",
+                        "description": "参与者ID"
+                      },
+                      "participant_name": {
+                        "type": "string",
+                        "description": "参与者名称"
+                      },
+                      "shareholding": {
+                        "type": "number",
+                        "description": "持股数（股）"
+                      },
+                      "pct_of_issued": {
+                        "type": "number",
+                        "description": "占已发行股份比（小数）"
+                      },
+                      "holder_name": {
+                        "type": "string",
+                        "description": "股东名称"
+                      },
+                      "hold_identity": {
+                        "type": "string",
+                        "description": "权益身份"
+                      },
+                      "report_date": {
+                        "type": "string",
+                        "description": "报告期"
+                      },
+                      "total_shares": {
+                        "type": "number",
+                        "description": "总股本（股）"
+                      },
+                      "shares_type": {
+                        "type": "string",
+                        "description": "股份类型"
+                      },
+                      "equity_type": {
+                        "type": "string",
+                        "description": "权益类型"
+                      },
+                      "total_shares_ratio": {
+                        "type": "number",
+                        "description": "占总股本比（小数）"
+                      },
+                      "notice_date": {
+                        "type": "string",
+                        "description": "申报日期"
+                      },
+                      "publish_date": {
+                        "type": "string",
+                        "description": "发布日期"
+                      },
+                      "org_name": {
+                        "type": "string",
+                        "description": "券商机构"
+                      },
+                      "rating_name": {
+                        "type": "string",
+                        "description": "评级"
+                      },
+                      "target_price": {
+                        "type": "number",
+                        "description": "目标价"
+                      },
+                      "pre_rating_name": {
+                        "type": "string",
+                        "description": "前次评级"
+                      },
+                      "pre_target_price": {
+                        "type": "number",
+                        "description": "前次目标价"
+                      },
+                      "settle_date": {
+                        "type": "string",
+                        "description": "结算日期"
+                      },
+                      "short_selling_shares": {
+                        "type": "number",
+                        "description": "未平仓做空股数（股）"
+                      },
+                      "cover_days": {
+                        "type": "number",
+                        "description": "回补天数"
+                      },
+                      "fiscal_year": {
+                        "type": "string",
+                        "description": "财政年度"
+                      },
+                      "net_profit": {
+                        "type": "number",
+                        "description": "纯利（百万披露币，见 currency）"
+                      },
+                      "eps": {
+                        "type": "number",
+                        "description": "每股盈利（分/仙，披露币）"
+                      },
+                      "dps": {
+                        "type": "number",
+                        "description": "每股派息（分/仙，披露币）"
+                      },
+                      "nav": {
+                        "type": "number",
+                        "description": "每股资产净值（披露币）"
+                      },
+                      "high": {
+                        "type": "number",
+                        "description": "最高"
+                      },
+                      "low": {
+                        "type": "number",
+                        "description": "最低"
+                      },
+                      "currency": {
+                        "type": "string",
+                        "description": "披露币种（CNY/HKD/USD…）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "net_profit": [
+              -1000000.0,
+              1000000.0
+            ],
+            "eps": [
+              -10000.0,
+              10000.0
+            ],
+            "dps": [
+              0,
+              10000.0
+            ],
+            "target_price": [
+              0,
+              10000.0
+            ]
           }
         }
       }
@@ -15664,7 +15873,7 @@
                     "properties": {
                       "row_kind": {
                         "type": "string",
-                        "description": "行种 ccass/holder/rating/short/forecast"
+                        "description": "行种 ccass/holder/rating/short/forecast/forecast_detail"
                       },
                       "query_date": {
                         "type": "string",
@@ -15760,27 +15969,31 @@
                       },
                       "net_profit": {
                         "type": "number",
-                        "description": "纯利（港币）"
+                        "description": "纯利（百万披露币，见 currency）"
                       },
                       "eps": {
                         "type": "number",
-                        "description": "每股盈利（港币）"
+                        "description": "每股盈利（分/仙，披露币）"
                       },
                       "dps": {
                         "type": "number",
-                        "description": "每股派息（港币）"
+                        "description": "每股派息（分/仙，披露币）"
                       },
                       "nav": {
                         "type": "number",
-                        "description": "每股资产净值（港币）"
+                        "description": "每股资产净值（披露币）"
                       },
                       "high": {
                         "type": "number",
-                        "description": "最高价"
+                        "description": "最高"
                       },
                       "low": {
                         "type": "number",
-                        "description": "最低价"
+                        "description": "最低"
+                      },
+                      "currency": {
+                        "type": "string",
+                        "description": "披露币种（CNY/HKD/USD…）"
                       }
                     }
                   }

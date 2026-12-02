@@ -366,7 +366,8 @@ FALLBACK_RETURNS.update({
     ("intl", "query_ccass"): "港股 CCASS 经纪持仓行表（经纪商/持股数/占发行股比）",
     ("intl", "query_shareholders"): "港股主要股东/董事权益行表（股东/持股数/占总股比）",
     ("intl", "query_org_rating"): "港股机构评级行表（机构/评级/目标价，披露币种）",
-    ("intl", "query_profit_forecast"): "港股盈利预测（披露原文中文键：财政年度/纯利/每股盈利等）",
+    ("intl", "query_profit_forecast"): "港股盈利预测行表（一致预期汇总：财政年度/纯利/每股盈利等，披露币种）",
+    ("intl", "query_profit_forecast_detail"): "港股盈利预测明细行表（证券商/评级/目标价/更新日期）",
     ("intl", "query_sellshort"): "港美沽空（沽空量/占比，shares=股）",
     ("intl", "issue_info"): "美股发行信息快照（发行价/数量/日期，以披露源为准）",
     # 3.6：两次取数的组合面（不新增目录函数，returns 靠本表兜底）

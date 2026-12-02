@@ -105,7 +105,8 @@ MARKET_ACTIONS_TEXT = "；".join(
 )
 INTL_ACTIONS = (
     "query_ccass", "query_shareholders", "query_org_rating",
-    "query_profit_forecast", "query_sellshort", "issue_info",
+    "query_profit_forecast", "query_profit_forecast_detail", "query_sellshort",
+    "issue_info",
 )
 NOTICE_ACTIONS = (
     "list", "recent", "find", "by_category", "on_date",

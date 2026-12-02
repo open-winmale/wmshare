@@ -1507,6 +1507,7 @@ def test_index_trend_long_history_and_industries(cli):
         _call_or_xfail(lambda: hk.intl.query_shareholders("00700", 5)),
         _call_or_xfail(lambda: hk.intl.query_org_rating("00700", 5)),
         _call_or_xfail(lambda: hk.intl.query_profit_forecast("00700", 5)),
+        _call_or_xfail(lambda: hk.intl.query_profit_forecast_detail("00700", 5)),
         _call_or_xfail(lambda: hk.intl.query_sellshort("00700", 5)),
     ):
         assert r is None or isinstance(r, list)

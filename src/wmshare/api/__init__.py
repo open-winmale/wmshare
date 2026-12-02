@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——391 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——392 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -4243,8 +4243,8 @@ class IntlApi(_Api):
     需用对应市场的客户端调用（``Client(market="hk")`` / ``Client(market="us")``）：
     网关按标的注册市场校验，cn 客户端调港美股代码会被拒（400 market mismatch）。
     函数内部再按标的代码路由到港美数据族；A 股标的调用多返回空。占比字段已由
-    百分数换算为**小数**；价格为披露币种原值（不做汇率换算）；港股盈利预测行
-    保留披露原文中文键。
+    百分数换算为**小数**；价格为披露币种原值（不做汇率换算）；港股盈利预测为
+    一致预期汇总 + 分券商明细双口径（中文键原文）。
     """
 
     def query_ccass(self, symbol: str, limit: int = 20) -> Any:
@@ -4282,15 +4282,34 @@ class IntlApi(_Api):
         return _out(self._c.call("intl.query_org_rating", sym=symbol, limit=limit))
 
     def query_profit_forecast(self, symbol: str, limit: int = 20) -> Any:
-        """港股盈利预测（披露原文中文键：财政年度/纯利/每股盈利等）。
+        """港股盈利预测（市场一致预期汇总：财政年度/纯利/每股盈利等）。
 
-        港股盈利预测场景：行保留披露原文中文键，数值为披露原文口径**不做
-        换算**——纯利=百万（港元）、每股盈利/每股股息=仙（如 eps 2550 =
-        25.50 港元，2026-10-28 港股龙头样本实测），直接当「元」用会差数量级。
+        港股盈利预测场景：按财政年度的市场一致预期汇总行（纯利/每股盈利/
+        每股派息/每股资产净值/最高/最低），**不含机构名称**——分券商明细
+        （证券商/评级/目标价/更新日期）走 ``query_profit_forecast_detail()``。
+        数值为披露原文口径**不做换算**，币种随披露主体（``currency`` 列
+        =CNY/HKD/USD 等）：纯利=百万披露币、每股盈利/每股派息=分或仙
+        （如 00700 每股 2493.55 分 = 24.94 元人民币、00005 每股 167.1 美仙
+        = 1.671 美元），直接当「港元」用会出错（2026-12-02 三币种实测）。
 
         :param limit: 条数，默认 20
         """
         return _out(self._c.call("intl.query_profit_forecast", sym=symbol,limit=limit, ))
+
+    def query_profit_forecast_detail(self, symbol: str, limit: int = 20) -> Any:
+        """港股盈利预测明细（分券商：证券商/评级/目标价/更新日期）。
+
+        港股卖方预测明细场景：逐券商逐财年的预测行（证券商/纯利/每股盈利/
+        每股派息/评级/目标价(港元)/更新日期），按更新日期降序——跟踪单家
+        券商的预测调整与目标价变化。一致预期汇总（逐年聚合口径）用
+        ``query_profit_forecast()``；纯评级流水走 ``query_org_rating()``。
+        单位口径同上：纯利=百万披露币（``currency`` 列）、每股=分/仙、
+        目标价=港元原值，不做汇率换算。
+
+        :param limit: 条数，默认 20
+        """
+        return _out(self._c.call("intl.query_profit_forecast_detail",
+                                 sym=symbol, limit=limit))
 
     def query_sellshort(self, symbol: str, limit: int = 20) -> Any:
         """港美沽空（沽空量/占比，shares=股）。
@@ -5886,6 +5905,8 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("reference", "intl", "query_org_rating", "港股机构评级", "intl.query_org_rating"),
     ("reference", "intl", "query_profit_forecast", "港股盈利预测",
      "intl.query_profit_forecast"),
+    ("reference", "intl", "query_profit_forecast_detail", "港股盈利预测明细",
+     "intl.query_profit_forecast_detail"),
     ("reference", "intl", "query_sellshort", "港美沽空", "intl.query_sellshort"),
     ("reference", "intl", "issue_info", "美股发行信息", "intl.issue_info"),
     ("reference", "intl", "query_filings", "美股SEC申报清单", "intl.query_filings"),

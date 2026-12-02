@@ -9,6 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.13.0] - 2026-12-02
+
+功能批次：港股盈利预测补齐分券商明细接口，修正一致预期口径与披露币种文档。
+
+### Added
+
+- **港股盈利预测明细**（`market.intl` 1.5.0）：新门面
+  `cli.intl.query_profit_forecast_detail(symbol, limit=20)`——逐券商逐财年
+  预测行（证券商/纯利/每股盈利/每股派息/评级/目标价/更新日期，按更新日期
+  降序），MCP `wmshare_intl` 同步支持该 action。
+- 行规范化新增 `currency` 字段与 `forecast_detail` 行种。
+
+### Fixed
+
+- **港股盈利预测口径修正**：`query_profit_forecast` 文档明示其为**一致预期
+  汇总**（按财政年度，无机构名称字段）；数值币种随披露主体（CNY/HKD/USD，
+  读 `currency`），不再统一标「港元/仙」。
+- **跨标的缓存串号修复**（上游 `intl.fmt_maps`）：此前盈利预测行无标的标识，
+  规范化缓存键退化致同长度批次跨票串结果——已随上游升版修复，并换新缓存键
+  空间即时失效脏数据。
+
 ## [4.12.1] - 2026-12-02
 
 补丁批次：补齐港股交易日历、修正接口文档一键测试物料、更新美股后复权口径。
