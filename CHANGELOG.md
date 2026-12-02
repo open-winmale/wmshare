@@ -53,10 +53,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`cli.calendar` 行为修正（此前是错标，不是缺数据）**：脚本层此前硬编码
   `cn_trade_calendar` 集合、不读会话市场，所以 **hk/us 客户端拿到的是沪深交易日**
   ——实测 2026-11-26 感恩节，旧实现 `us.is_open` 返 True（A 股开市），真实 NYSE
-  休市。现按市场路由：`cn`→A 股年历、`us`→NYSE 年历、`hk`→**无日历档**
-  （`days`/`next` 返空、`is_open` 恒 false——宁可空也不给错数）。签名与返回形态
-  不变；依赖旧行为的代码本就在用错数据，无需迁移路径。登记见
-  [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)。
+  休市。现按市场路由本地年历：`cn`→沪深年历、`us`→NYSE 年历、`hk`→港交所年历
+  （1.2.0 补齐），三市场全覆盖。某档年历缺失时该市场返回空、**不回落到 A 股年历**
+  ——宁可空也不给错数。签名与返回形态不变；依赖旧行为的代码本就在用错数据，
+  无需迁移路径。登记见 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)。
 - `cli.statements.*` 等既有面不变；`docs/GUIDE.md` §6 补日历市场边界与港美示例。
 
 ### Fixed

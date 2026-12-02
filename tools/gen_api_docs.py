@@ -1035,11 +1035,24 @@ class _CaptureSession:
 
 
 _CAPTURE_CLI: object | None = None
+_CAPTURE_CLI_US: object | None = None
 
 
-def _capture_client() -> object:
-    """构造只用于编译捕获的 Client（哑凭证 + 记录桩，全程不发真实请求）。"""
-    global _CAPTURE_CLI
+def _capture_client(market: str = "cn") -> object:
+    """构造只用于编译捕获的 Client（哑凭证 + 记录桩，全程不发真实请求）。
+
+    按市场分实例缓存：捕获出的 payload 会带上 ``body.market``（网关按
+    (symbol, market) 对注册表校验），美股标的必须用 us 会话捕获，否则站点的
+    一键测试 payload 会以 ``market=cn`` 发出、必报 MARKET_MISMATCH。
+    """
+    global _CAPTURE_CLI, _CAPTURE_CLI_US
+    if market == "us":
+        if _CAPTURE_CLI_US is None:
+            from wmshare.client import Client
+            _CAPTURE_CLI_US = Client(client_id="gen", client_secret="gen",
+                                     session=_CaptureSession(), max_limit=None,
+                                     market="us")
+        return _CAPTURE_CLI_US
     if _CAPTURE_CLI is None:
         from wmshare.client import Client
         _CAPTURE_CLI = Client(client_id="gen", client_secret="gen",
@@ -1052,12 +1065,20 @@ def _example_kwargs(ns: str, method: str, params: list, minimal: bool) -> dict:
 
     占位符（``"<…>"``，指向前置查询结果的）与非字面量参数一律省略；省略后
     缺必填参数时由门面调用自然抛错——该尝试按失败计，宁缺毋编。
+
+    ``symbol`` 三级优先：方法级 ``_symbol`` 覆盖 > 命名空间级默认。与
+    ``method_example`` 同源（同一个 ``METHOD_EXAMPLE_VALUES`` 表）——否则会出现
+    「文档示例写 AAPL、一键测试 payload 却发 00700」的自相矛盾：intl 命名空间
+    级默认是港股 00700，而 SEC 申报/13F 是美股面，hk 客户端必 MARKET_MISMATCH。
     """
     values = {**EXAMPLE_VALUES, **METHOD_EXAMPLE_VALUES.get((ns, method), {})}
+    sym_raw = values.get("_symbol") or SYMBOL_EXAMPLES.get(ns, '"600519"')
+    sym = _py_literal(sym_raw)
     kwargs: dict = {}
     for p in params:
         if p.name == "symbol":
-            kwargs[p.name] = SYMBOL_EXAMPLES.get(ns, '"600519"').strip('"')
+            if sym is not None:
+                kwargs[p.name] = sym
             continue
         raw = values.get(p.name)
         if raw is None or (minimal and not p.required):
@@ -1088,12 +1109,29 @@ def _attempt_kwargs_list(ns: str, method: str, params: list) -> list[dict]:
     return out
 
 
+def _anchor_from_args(body: dict) -> bool:
+    """调用行里是否有一个能定位数据的首参（函数名后的第一个实参）。
+
+    ``return intl.query_filings_recent(7, "", 10)`` —— 首参是数字（窗口天数），
+    可定位；``return pdf_doc.read_markdown("", …)`` —— 首参空串，无从定位。
+    """
+    for ln in body.get("xs_lines") or []:
+        m = re.search(r"\.[a-z][a-z0-9_]*\(([^,)]*)", ln)
+        if m:
+            first = m.group(1).strip()
+            if first and first != '""':
+                return True
+    return False
+
+
 def _payload_usable(body: dict) -> bool:
     """编译出的 eval 体是否对一键测试有用。
 
     三类判废（均显式置 null，不做半成品 payload）：
-    - 锚点为空 / 空串占位实参（``pdf_doc.read_markdown("", …)``）：发到网关
-      只会报错；
+    - 锚点为空 / **全部字符串实参皆空**（``pdf_doc.read_markdown("", "", "")``）：
+      发到网关只会报错。注意「含空串」不等于废——可选参数的空串是合法语义
+      （``intl.query_filings("AAPL", "")`` 的 form 空串=全部类别，实测正常返行），
+      此前按「出现 "" 即废」判会把这些面的一键测试误置 null；
     - 引用内部目录命名空间（``xs.require("sys/rptdom/init.xs")`` 等）：生产
       等价 payload 必然含 require 行，但 tests/test_internal_ns_visibility
       禁止内部命名空间出现在 docs/——此类接口 test 置 null，UI 降级
@@ -1101,9 +1139,16 @@ def _payload_usable(body: dict) -> bool:
     """
     if not str(body.get("symbol") or "").strip():
         return False
+    literals: list[str] = []
     for ln in body.get("xs_lines") or []:
-        if re.search(r"[(,]\s*\"\"", ln):
-            return False
+        literals += re.findall(r'"([^"]*)"', ln)
+    # 「全部字符串实参皆空」只在**首参也是空串**时才算废：首参是定位锚点
+    # （pdf_doc 的 file_key、futures.receipts 的 month），空串就没有可定位的东西；
+    # 而 query_filings_recent(7, "", 10) 首参是窗口天数、唯一的字符串实参是可选
+    # form=""（=全部类别），实测网关正常返行——此前「出现 "" 即废」会把它误置 null。
+    if literals and not any(s.strip() for s in literals) and not _anchor_from_args(body):
+        return False
+    for ln in body.get("xs_lines") or []:
         m = re.match(r'xs\.require\("sys/([a-z0-9_]+)/', ln)
         if m and is_internal_catalog_name(f"{m.group(1)}.x"):
             return False
@@ -1113,11 +1158,40 @@ def _payload_usable(body: dict) -> bool:
     return True
 
 
+def _looks_like_us_ticker(symbol: object) -> bool:
+    """标的串是否是美股字母码（纯数字以外的裸 ticker，如 AAPL / BRK_B）。
+
+    只做捕获期会话选择的启发式——真实的代码→市场校验在网关与
+    ``Client._resolve_call_market``，这里猜错只影响文档 payload 用哪个会话编译。
+    """
+    if not isinstance(symbol, str):
+        return False
+    s = symbol.strip()
+    return bool(s) and not s.isdigit() and s.replace("_", "").isalnum() \
+        and s.upper() == s
+
+
+def _method_market(ns: str, method: str, kwargs: dict) -> str:
+    """捕获期市场选择：方法级 ``_market`` 标注 > 标的形态推断 > cn。
+
+    美股面里有一半接口没有 symbol 参数（``filing_forms`` / ``holdings13f_roster``
+    / ``holdings13f_holdings``），形态推断拿不到线索，只能靠 ``_market`` 标注。
+    """
+    hint = (METHOD_EXAMPLE_VALUES.get((ns, method)) or {}).get("_market")
+    if hint in ("cn", "hk", "us"):
+        return hint
+    return "us" if _looks_like_us_ticker(kwargs.get("symbol")) else "cn"
+
+
 def _capture_eval_payload(ns: str, method: str, attempts: list[dict]) -> dict | None:
-    """门面真实编译 → 捕获单次 eval 请求体；不可单次回放（组合链路）显式 None。"""
-    cli = _capture_client()
-    sess = cli.session  # type: ignore[attr-defined]
+    """门面真实编译 → 捕获单次 eval 请求体；不可单次回放（组合链路）显式 None。
+
+    捕获会话按市场选：payload 里的 ``body.market`` 是站点一键测试实际发的市场，
+    用错会话则美股面 payload 会带 ``market=cn``、一键测试必失败。
+    """
     for kw in attempts:
+        cli = _capture_client(_method_market(ns, method, kw))
+        sess = cli.session  # type: ignore[attr-defined]
         sess.eval_bodies.clear()
         fn = getattr(getattr(cli, ns), method)
         try:

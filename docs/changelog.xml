@@ -23,7 +23,7 @@
 Changed
 - **美股分红能力放开**（`disc.bonus`）：「仅 A 股」改为 **cn/hk/us**。实测 `dividend.history(&quot;AAPL&quot;)` 返 15 条（dps/除权日/派息日/公告日齐全、货币 USD）， 美股窗口固定 cash 口径（除权日往前 12 个月）。两点如实注记：① 美股分红上游 record-level 自动链已于 2026-10-15 退役，当前靠 8-K/6-K 公告抽取增量 + 手动回补， **不承诺日更**——查询前先看 `announce` 列判断覆盖到哪一期；② `payout_ratio` / `net_profit` 对美股**恒 0**（上游未回填），要派息率请用 DPS ÷ 对应期 EPS 自算。
 - `disc.bonus` 的 `dps` 单位描述由「元/股」改为「**每股股利（本币）**——cn=元 / us=美元，以行内 `ccy` 字段为准」。跨市场拼表时不再默认人民币。
-- **`cli.calendar` 行为修正（此前是错标，不是缺数据）**：脚本层此前硬编码 `cn_trade_calendar` 集合、不读会话市场，所以 **hk/us 客户端拿到的是沪深交易日** ——实测 2026-11-26 感恩节，旧实现 `us.is_open` 返 True（A 股开市），真实 NYSE 休市。现按市场路由：`cn`→A 股年历、`us`→NYSE 年历、`hk`→**无日历档** （`days`/`next` 返空、`is_open` 恒 false——宁可空也不给错数）。签名与返回形态 不变；依赖旧行为的代码本就在用错数据，无需迁移路径。登记见 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)。
+- **`cli.calendar` 行为修正（此前是错标，不是缺数据）**：脚本层此前硬编码 `cn_trade_calendar` 集合、不读会话市场，所以 **hk/us 客户端拿到的是沪深交易日** ——实测 2026-11-26 感恩节，旧实现 `us.is_open` 返 True（A 股开市），真实 NYSE 休市。现按市场路由本地年历：`cn`→沪深年历、`us`→NYSE 年历、`hk`→港交所年历 （1.2.0 补齐），三市场全覆盖。某档年历缺失时该市场返回空、**不回落到 A 股年历** ——宁可空也不给错数。签名与返回形态不变；依赖旧行为的代码本就在用错数据， 无需迁移路径。登记见 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)。
 - `cli.statements.*` 等既有面不变；`docs/GUIDE.md` §6 补日历市场边界与港美示例。
 
 Fixed

@@ -78,8 +78,15 @@ METHOD_EXAMPLE_VALUES = {
     # intl 跨市场：命名空间级 symbol 示例是港股 00700，美股的申报/13F 必须
     # 方法级覆盖为 AAPL，否则文档示例在 us 客户端跑不通（且 query_filings 的
     # 语义是 SEC 申报，港股码恒空——示例等于教人拿错码）。
-    ("intl", "query_filings"): {"_symbol": '"AAPL"'},
-    ("intl", "holdings13f_holders"): {"_symbol": '"AAPL"'},
+    # `_market` 供文档捕获期选客户端：无 symbol 参数的美股面（filing_forms /
+    # holdings13f_roster / holdings13f_holdings）拿不到形态线索，不标就会以
+    # cn 会话编译出 market=cn 的 payload，站点一键测试必报 MARKET_MISMATCH。
+    ("intl", "query_filings"): {"_symbol": '"AAPL"', "_market": "us"},
+    ("intl", "query_filings_recent"): {"_market": "us"},
+    ("intl", "filing_forms"): {"_market": "us"},
+    ("intl", "holdings13f_roster"): {"_market": "us"},
+    ("intl", "holdings13f_holdings"): {"_market": "us"},
+    ("intl", "holdings13f_holders"): {"_symbol": '"AAPL"', "_market": "us"},
     ("margin", "market_summary"): {"limit": "6"},
     ("margin", "universe"): {"limit": "20"},
     ("statements", "compare"): {"kind": '"income"'},

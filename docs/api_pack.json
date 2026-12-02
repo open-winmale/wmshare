@@ -25,14 +25,14 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 186,
-    "sampled": 213,
+    "test_ready": 194,
+    "sampled": 219,
     "samples_provenance": {
       "captured_at": "2026-12-02",
       "credentials": "maintainer",
-      "total_ec": 3801050.0,
-      "ok": 213,
-      "total": 213
+      "total_ec": 3809884.0,
+      "ok": 219,
+      "total": 221
     }
   },
   "namespaces": [
@@ -14160,7 +14160,25 @@
           ],
           "docs_visible": true,
           "example": "cli.futures.holding(date=\"2026-06-30\", limit=10)",
-          "test": null,
+          "test": {
+            "kwargs": {
+              "date": "2026-06-30",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return futures.holding(\"2026-06-30\", \"\", 10)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
           "sample": {
             "key": "futures.holding",
             "kwargs": {
@@ -14272,7 +14290,24 @@
           ],
           "docs_visible": true,
           "example": "cli.futures.settle(date=\"2026-06-30\")",
-          "test": null,
+          "test": {
+            "kwargs": {
+              "date": "2026-06-30"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return futures.settle(\"2026-06-30\", \"\")"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
           "sample": {
             "key": "futures.settle",
             "kwargs": {
@@ -22820,7 +22855,25 @@
           "notes": [],
           "docs_visible": true,
           "example": "cli.notice.read_text(\"600519\", date=\"2026-06-30\")",
-          "test": null,
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "date": "2026-06-30"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return notice.read_text(\"600519\", \"2026-06-30\", \"\", false)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
           "sample": {
             "key": "notice.read_text",
             "kwargs": {
@@ -23825,7 +23878,24 @@
           "notes": [],
           "docs_visible": true,
           "example": "cli.pdf_doc.read_text(file_key=\"24ee091286398acebd9c44f354b64b8a73f8522f\")",
-          "test": null,
+          "test": {
+            "kwargs": {
+              "file_key": "24ee091286398acebd9c44f354b64b8a73f8522f"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return pdf_doc.read_text(\"24ee091286398acebd9c44f354b64b8a73f8522f\", \"\")"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
           "sample": {
             "key": "pdf_doc.read_text",
             "kwargs": {},
@@ -24035,7 +24105,24 @@
           "notes": [],
           "docs_visible": true,
           "example": "cli.pdf_doc.status(file_key=\"24ee091286398acebd9c44f354b64b8a73f8522f\")",
-          "test": null,
+          "test": {
+            "kwargs": {
+              "file_key": "24ee091286398acebd9c44f354b64b8a73f8522f"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return pdf_doc.status(\"24ee091286398acebd9c44f354b64b8a73f8522f\", \"\")"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
           "sample": {
             "key": "pdf_doc.status",
             "kwargs": {},
@@ -33796,7 +33883,38 @@
           "notes": [],
           "docs_visible": true,
           "example": "cli.intl.query_filings(\"AAPL\", begin=\"2026-01-01\", end=\"2026-03-31\", limit=10)",
-          "test": null
+          "test": {
+            "kwargs": {
+              "symbol": "AAPL",
+              "begin": "2026-01-01",
+              "end": "2026-03-31",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "AAPL",
+              "xs_lines": [
+                "return intl.query_filings(\"AAPL\", \"\", \"2026-01-01\", \"2026-03-31\", 10)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "us"
+            }
+          },
+          "sample": {
+            "key": "intl.query_filings",
+            "kwargs": {
+              "symbol": "AAPL",
+              "begin": "2026-01-01",
+              "end": "2026-03-31",
+              "limit": 10
+            },
+            "ec": 88.0,
+            "result": []
+          }
         },
         {
           "key": "intl.query_filings_recent",
@@ -33839,7 +33957,200 @@
           "notes": [],
           "docs_visible": true,
           "example": "cli.intl.query_filings_recent(limit=10)",
-          "test": null
+          "test": {
+            "kwargs": {
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "AAPL",
+              "xs_lines": [
+                "return intl.query_filings_recent(7, \"\", 10)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "us"
+            }
+          },
+          "sample": {
+            "key": "intl.query_filings_recent",
+            "kwargs": {
+              "limit": 10
+            },
+            "ec": 1194.0,
+            "result": [
+              {
+                "_id": "0001918704-26-037655",
+                "acceptance_datetime": "",
+                "ciks": [
+                  "0000831001",
+                  "0000200245"
+                ],
+                "display_name": "CITIGROUP INC  (C, C-PN, C-PR)  (CIK 0000831001)",
+                "events": {
+                  "dividend_review": false,
+                  "fn_flash": false
+                },
+                "file_date": "2026-12-01",
+                "file_description": "PRELIMINARY PRICING SUPPLEMENT",
+                "first_seen_at": "2026-12-01T11:03:24.271565+00:00",
+                "form": "424B2",
+                "forms": [
+                  "424B2"
+                ],
+                "items": [],
+                "period_ending": "",
+                "primary_document": "form424b2.htm",
+                "source": "fts",
+                "tickers": [
+                  "C"
+                ],
+                "url": "https://www.sec.gov/Archives/edgar/data/831001/000191870426037655/form424b2.htm"
+              },
+              {
+                "_id": "0001918704-26-037647",
+                "acceptance_datetime": "",
+                "ciks": [
+                  "0000831001"
+                ],
+                "display_name": "CITIGROUP INC  (C, C-PN, C-PR)  (CIK 0000831001)",
+                "events": {
+                  "dividend_review": false,
+                  "fn_flash": false
+                },
+                "file_date": "2026-12-01",
+                "file_description": "FORM FWP",
+                "first_seen_at": "2026-12-01T11:03:24.271565+00:00",
+                "form": "FWP",
+                "forms": [
+                  "FWP"
+                ],
+                "items": [],
+                "period_ending": "",
+                "primary_document": "formfwp.htm",
+                "source": "fts",
+                "tickers": [
+                  "C"
+                ],
+                "url": "https://www.sec.gov/Archives/edgar/data/831001/000191870426037647/formfwp.htm"
+              },
+              {
+                "_id": "0001918704-26-037642",
+                "acceptance_datetime": "",
+                "ciks": [
+                  "0000831001"
+                ],
+                "display_name": "CITIGROUP INC  (C, C-PN, C-PR)  (CIK 0000831001)",
+                "events": {
+                  "dividend_review": false,
+                  "fn_flash": false
+                },
+                "file_date": "2026-12-01",
+                "file_description": "FORM FWP",
+                "first_seen_at": "2026-12-01T11:03:24.271565+00:00",
+                "form": "FWP",
+                "forms": [
+                  "FWP"
+                ],
+                "items": [],
+                "period_ending": "",
+                "primary_document": "formfwp.htm",
+                "source": "fts",
+                "tickers": [
+                  "C"
+                ],
+                "url": "https://www.sec.gov/Archives/edgar/data/831001/000191870426037642/formfwp.htm"
+              },
+              {
+                "_id": "0001918704-26-037643",
+                "acceptance_datetime": "",
+                "ciks": [
+                  "0000831001"
+                ],
+                "display_name": "CITIGROUP INC  (C, C-PN, C-PR)  (CIK 0000831001)",
+                "events": {
+                  "dividend_review": false,
+                  "fn_flash": false
+                },
+                "file_date": "2026-12-01",
+                "file_description": "FORM FWP",
+                "first_seen_at": "2026-12-01T11:03:24.271565+00:00",
+                "form": "FWP",
+                "forms": [
+                  "FWP"
+                ],
+                "items": [],
+                "period_ending": "",
+                "primary_document": "formfwp.htm",
+                "source": "fts",
+                "tickers": [
+                  "C"
+                ],
+                "url": "https://www.sec.gov/Archives/edgar/data/831001/000191870426037643/formfwp.htm"
+              },
+              {
+                "_id": "0001918704-26-037654",
+                "acceptance_datetime": "",
+                "ciks": [
+                  "0000019617",
+                  "0001665650"
+                ],
+                "display_name": "JPMORGAN CHASE & CO  (JPM, AMJB, VYLD, JPM-PC, JPM-PD, JPM-PJ, JPM-PK, JPM-PL, JPM-PM)  (CIK 0000019617)",
+                "events": {
+                  "dividend_review": false,
+                  "fn_flash": false
+                },
+                "file_date": "2026-12-01",
+                "file_description": "PRICING SUPPLEMENT",
+                "first_seen_at": "2026-12-01T11:03:24.271565+00:00",
+                "form": "424B2",
+                "forms": [
+                  "424B2"
+                ],
+                "items": [],
+                "period_ending": "",
+                "primary_document": "form424b2.htm",
+                "source": "fts",
+                "tickers": [
+                  "AMJB",
+                  "JPM",
+                  "VYLD"
+                ],
+                "url": "https://www.sec.gov/Archives/edgar/data/19617/000191870426037654/form424b2.htm"
+              },
+              {
+                "_id": "0001918704-26-037656",
+                "acceptance_datetime": "",
+                "ciks": [
+                  "0000831001",
+                  "0000200245"
+                ],
+                "display_name": "CITIGROUP INC  (C, C-PN, C-PR)  (CIK 0000831001)",
+                "events": {
+                  "dividend_review": false,
+                  "fn_flash": false
+                },
+                "file_date": "2026-12-01",
+                "file_description": "PRELIMINARY PRICING SUPPLEMENT",
+                "first_seen_at": "2026-12-01T11:03:24.271565+00:00",
+                "form": "424B2",
+                "forms": [
+                  "424B2"
+                ],
+                "items": [],
+                "period_ending": "",
+                "primary_document": "form424b2.htm",
+                "source": "fts",
+                "tickers": [
+                  "C"
+                ],
+                "url": "https://www.sec.gov/Archives/edgar/data/831001/000191870426037656/form424b2.htm"
+              }
+            ]
+          }
         },
         {
           "key": "intl.filing_forms",
@@ -33864,7 +34175,7 @@
             "kwargs": {},
             "path": "/v1/analysis/xs/eval",
             "body": {
-              "symbol": "600519",
+              "symbol": "AAPL",
               "xs_lines": [
                 "return intl.filing_forms()"
               ],
@@ -33873,8 +34184,33 @@
               },
               "script_files": {},
               "mode": "call",
-              "market": "cn"
+              "market": "us"
             }
+          },
+          "sample": {
+            "key": "intl.filing_forms",
+            "kwargs": {},
+            "ec": 4.0,
+            "result": [
+              {
+                "form": "FWP"
+              },
+              {
+                "form": "S-1"
+              },
+              {
+                "form": "S-3"
+              },
+              {
+                "form": "S-3ASR"
+              },
+              {
+                "form": "11-K"
+              },
+              {
+                "form": "SD"
+              }
+            ]
           }
         },
         {
@@ -33967,7 +34303,7 @@
             "kwargs": {},
             "path": "/v1/analysis/xs/eval",
             "body": {
-              "symbol": "600519",
+              "symbol": "AAPL",
               "xs_lines": [
                 "return intl.holdings13f_roster()"
               ],
@@ -33976,8 +34312,135 @@
               },
               "script_files": {},
               "mode": "call",
-              "market": "cn"
+              "market": "us"
             }
+          },
+          "sample": {
+            "key": "intl.holdings13f_roster",
+            "kwargs": {},
+            "ec": 524.0,
+            "result": [
+              {
+                "cik": "0001067983",
+                "latest": "2026-09-30",
+                "manager_name": "Berkshire Hathaway Inc",
+                "name": "巴菲特",
+                "oldest": "2013-06-30",
+                "period_count": 54,
+                "periods": [
+                  "2014-09-30",
+                  "2014-06-30",
+                  "2014-03-31",
+                  "2013-12-31",
+                  "2013-09-30",
+                  "2013-06-30"
+                ],
+                "person_id": "buffett",
+                "position_count": 30,
+                "value_sum": 304196581325,
+                "value_unit": "usd"
+              },
+              {
+                "cik": "0002046333",
+                "latest": "2026-09-30",
+                "manager_name": "Oriental Harbor Investment Master Fund",
+                "name": "但斌",
+                "oldest": "2024-09-30",
+                "period_count": 9,
+                "periods": [
+                  "2025-12-31",
+                  "2025-09-30",
+                  "2025-06-30",
+                  "2025-03-31",
+                  "2024-12-31",
+                  "2024-09-30"
+                ],
+                "person_id": "danbin",
+                "position_count": 13,
+                "value_sum": 1468720054,
+                "value_unit": "usd"
+              },
+              {
+                "cik": "0001759760",
+                "latest": "2026-09-30",
+                "manager_name": "H&H International Investment, LLC",
+                "name": "段永平",
+                "oldest": "2018-12-31",
+                "period_count": 32,
+                "periods": [
+                  "2020-03-31",
+                  "2019-12-31",
+                  "2019-09-30",
+                  "2019-06-30",
+                  "2019-03-31",
+                  "2018-12-31"
+                ],
+                "person_id": "duan",
+                "position_count": 16,
+                "value_sum": 17190742843,
+                "value_unit": "usd"
+              },
+              {
+                "cik": "0001762304",
+                "latest": "2026-09-30",
+                "manager_name": "HHLR ADVISORS, LTD.",
+                "name": "高瓴",
+                "oldest": "2018-12-31",
+                "period_count": 32,
+                "periods": [
+                  "2020-03-31",
+                  "2019-12-31",
+                  "2019-09-30",
+                  "2019-06-30",
+                  "2019-03-31",
+                  "2018-12-31"
+                ],
+                "person_id": "hillhouse",
+                "position_count": 40,
+                "value_sum": 1543219087,
+                "value_unit": "usd"
+              },
+              {
+                "cik": "0001061768",
+                "latest": "2026-09-30",
+                "manager_name": "BAUPOST GROUP LLC/MA",
+                "name": "塞思·卡拉曼",
+                "oldest": "2013-06-30",
+                "period_count": 54,
+                "periods": [
+                  "2014-09-30",
+                  "2014-06-30",
+                  "2014-03-31",
+                  "2013-12-31",
+                  "2013-09-30",
+                  "2013-06-30"
+                ],
+                "person_id": "klarman",
+                "position_count": 21,
+                "value_sum": 5045853,
+                "value_unit": "thousands_usd"
+              },
+              {
+                "cik": "0001709323",
+                "latest": "2026-09-30",
+                "manager_name": "Himalaya Capital Management LLC",
+                "name": "李录",
+                "oldest": "2016-12-31",
+                "period_count": 36,
+                "periods": [
+                  "2018-03-31",
+                  "2017-12-31",
+                  "2017-09-30",
+                  "2017-06-30",
+                  "2017-03-31",
+                  "2016-12-31"
+                ],
+                "person_id": "lilu",
+                "position_count": 8,
+                "value_sum": 3781431260,
+                "value_unit": "usd"
+              }
+            ]
           }
         },
         {
@@ -34076,7 +34539,255 @@
           "notes": [],
           "docs_visible": true,
           "example": "cli.intl.holdings13f_holdings()",
-          "test": null
+          "test": {
+            "kwargs": {},
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "AAPL",
+              "xs_lines": [
+                "return intl.holdings13f_holdings(\"buffett\", \"\")"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "us"
+            }
+          },
+          "sample": {
+            "key": "intl.holdings13f_holdings",
+            "kwargs": {},
+            "ec": 75.0,
+            "result": {
+              "_id": "buffett:2026-09-30",
+              "accession": "0001193125-26-463399",
+              "changes": [
+                {
+                  "action": "trim",
+                  "cusip": "060505104",
+                  "issuer": "BANK OF AMER CORP",
+                  "market": "us",
+                  "previous_shares": 483394015,
+                  "previous_weight": "0.092042",
+                  "put_call": "",
+                  "share_delta": -27533107,
+                  "shares": 455860908,
+                  "symbol": "BAC",
+                  "title_of_class": "COM",
+                  "weight": "0.081567"
+                },
+                {
+                  "action": "trim",
+                  "cusip": "501044101",
+                  "issuer": "KROGER CO",
+                  "market": "us",
+                  "previous_shares": 39000000,
+                  "previous_weight": "0.007237",
+                  "put_call": "",
+                  "share_delta": -4000000,
+                  "shares": 35000000,
+                  "symbol": "KR",
+                  "title_of_class": "COM",
+                  "weight": "0.006745"
+                },
+                {
+                  "action": "trim",
+                  "cusip": "92343E102",
+                  "issuer": "VERISIGN INC",
+                  "market": "us",
+                  "previous_shares": 8989880,
+                  "previous_weight": "0.007557",
+                  "put_call": "",
+                  "share_delta": -3067744,
+                  "shares": 5922136,
+                  "symbol": "VRSN",
+                  "title_of_class": "COM",
+                  "weight": "0.005490"
+                },
+                {
+                  "action": "trim",
+                  "cusip": "14040H105",
+                  "issuer": "CAPITAL ONE FINL CORP",
+                  "market": "us",
+                  "previous_shares": 3000000,
+                  "previous_weight": "0.002011",
+                  "put_call": "",
+                  "share_delta": -1850000,
+                  "shares": 1150000,
+                  "symbol": "COF",
+                  "title_of_class": "COM",
+                  "weight": "0.000730"
+                },
+                {
+                  "action": "trim",
+                  "cusip": "670346105",
+                  "issuer": "NUCOR CORP",
+                  "market": "us",
+                  "previous_shares": 1857752,
+                  "previous_weight": "0.001383",
+                  "put_call": "",
+                  "share_delta": -276976,
+                  "shares": 1580776,
+                  "symbol": "NUE",
+                  "title_of_class": "COM",
+                  "weight": "0.001215"
+                },
+                {
+                  "action": "trim",
+                  "cusip": "23918K108",
+                  "issuer": "DAVITA INC",
+                  "market": "us",
+                  "previous_shares": 28880209,
+                  "previous_weight": "0.021471",
+                  "put_call": "",
+                  "share_delta": -182980,
+                  "shares": 28697229,
+                  "symbol": "DVA",
+                  "title_of_class": "COM",
+                  "weight": "0.016502"
+                }
+              ],
+              "counts": {
+                "add": 4,
+                "new": 1,
+                "trim": 6,
+                "unchanged": 19
+              },
+              "filer_cik": "0001067983",
+              "filing_accessions": [
+                "0001193125-26-463399"
+              ],
+              "filing_date": "2026-11-16",
+              "form": "13F-HR",
+              "manager_name": "Berkshire Hathaway Inc",
+              "name": "巴菲特",
+              "notice_accession": "",
+              "ok": true,
+              "period": "2026-09-30",
+              "person_id": "buffett",
+              "position_count": 30,
+              "positions": [
+                {
+                  "cusip": "14040H105",
+                  "issuer": "CAPITAL ONE FINL CORP",
+                  "market": "us",
+                  "other_managers": [
+                    "11",
+                    "4"
+                  ],
+                  "put_call": "",
+                  "row_count": 1,
+                  "share_type": "SH",
+                  "shares": 1150000,
+                  "symbol": "COF",
+                  "title_of_class": "COM",
+                  "value": 222030500,
+                  "value_raw": "",
+                  "weight": "0.000730"
+                },
+                {
+                  "cusip": "55616P104",
+                  "issuer": "MACYS INC",
+                  "market": "us",
+                  "other_managers": [
+                    "11",
+                    "12",
+                    "4",
+                    "5"
+                  ],
+                  "put_call": "",
+                  "row_count": 3,
+                  "share_type": "SH",
+                  "shares": 7538800,
+                  "symbol": "M",
+                  "title_of_class": "COM",
+                  "value": 171658476,
+                  "value_raw": "",
+                  "weight": "0.000564"
+                },
+                {
+                  "cusip": "62944T105",
+                  "issuer": "NVR INC",
+                  "market": "us",
+                  "other_managers": [
+                    "4",
+                    "5"
+                  ],
+                  "put_call": "",
+                  "row_count": 1,
+                  "share_type": "SH",
+                  "shares": 11112,
+                  "symbol": "NVR",
+                  "title_of_class": "COM",
+                  "value": 68387582,
+                  "value_raw": "",
+                  "weight": "0.000225"
+                },
+                {
+                  "cusip": "526057302",
+                  "issuer": "LENNAR CORP",
+                  "market": "us",
+                  "other_managers": [
+                    "11",
+                    "4"
+                  ],
+                  "put_call": "",
+                  "row_count": 1,
+                  "share_type": "SH",
+                  "shares": 553000,
+                  "symbol": "LEN",
+                  "title_of_class": "CL B",
+                  "value": 44234470,
+                  "value_raw": "",
+                  "weight": "0.000145"
+                },
+                {
+                  "cusip": "47233W109",
+                  "issuer": "JEFFERIES FINANCIAL GROUP IN",
+                  "market": "us",
+                  "other_managers": [
+                    "10",
+                    "4"
+                  ],
+                  "put_call": "",
+                  "row_count": 1,
+                  "share_type": "SH",
+                  "shares": 433558,
+                  "symbol": "JEF",
+                  "title_of_class": "COM",
+                  "value": 19826607,
+                  "value_raw": "",
+                  "weight": "0.000065"
+                },
+                {
+                  "cusip": "23331A109",
+                  "issuer": "D R HORTON INC",
+                  "market": "us",
+                  "other_managers": [
+                    "11",
+                    "4"
+                  ],
+                  "put_call": "",
+                  "row_count": 1,
+                  "share_type": "SH",
+                  "shares": 3564,
+                  "symbol": "DHI",
+                  "title_of_class": "COM",
+                  "value": 487021,
+                  "value_raw": "",
+                  "weight": "0.000002"
+                }
+              ],
+              "previous_period": "2026-06-30",
+              "raw_row_count": 89,
+              "reported_by_cik": "0001067983",
+              "scope": "13(f) 证券多头。空头、现金、港股和 A 股不在这本账里。",
+              "status": "fetched",
+              "value_sum": 304196581325,
+              "value_unit": "usd"
+            }
+          }
         },
         {
           "key": "intl.holdings13f_holders",
@@ -34139,8 +34850,37 @@
               },
               "script_files": {},
               "mode": "call",
-              "market": "cn"
+              "market": "us"
             }
+          },
+          "sample": {
+            "key": "intl.holdings13f_holders",
+            "kwargs": {
+              "symbol": "AAPL"
+            },
+            "ec": 5755.0,
+            "result": [
+              {
+                "action": "hold",
+                "name": "巴菲特",
+                "person_id": "buffett"
+              },
+              {
+                "action": "trim",
+                "name": "段永平",
+                "person_id": "duan"
+              },
+              {
+                "action": "add",
+                "name": "但斌",
+                "person_id": "danbin"
+              },
+              {
+                "action": "hold",
+                "name": "李录",
+                "person_id": "lilu"
+              }
+            ]
           }
         }
       ],

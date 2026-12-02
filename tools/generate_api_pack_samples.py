@@ -73,6 +73,12 @@ def main() -> int:
 
     cli, cred = build_client()
     cli_hk, _ = build_client(market="hk")
+    cli_us, _ = build_client(market="us")
+    # namespace → 采样客户端。intl 横跨港美两面：老六个是港股面（CCASS/股东/
+    # 评级/预测/沽空/发行），新六个是美股面（SEC 申报/13F）——按 namespace 一刀切
+    # 会把美股面发成 market=hk、必报 MARKET_MISMATCH。美股面用 `_market` 标注识别。
+    from _introspect import METHOD_EXAMPLE_VALUES as _MEV
+    by_market = {"cn": cli, "hk": cli_hk, "us": cli_us}
     print(f"[samples] client={cred} base={cli.base_url} "
           f"interfaces={len(ifaces)} already={len(done)}")
 
@@ -87,8 +93,13 @@ def main() -> int:
             continue  # 完全隐藏的接口不成页（变体会出现在宿主变体表，要拍）
 
         ns, method = i["ns"], i["method"]
-        # intl 是港美股披露面：cn 客户端必 MARKET_MISMATCH，换 hk 客户端
-        use_cli = cli_hk if ns == "intl" else cli
+        # 采样客户端：方法级 `_market` 标注优先（美股披露面没有 symbol 参数，
+        # 拿不到形态线索）；其次 intl 默认港股市面；其余用 cn 会话。
+        _hint = (_MEV.get((ns, method)) or {}).get("_market")
+        if _hint in by_market:
+            use_cli = by_market[_hint]
+        else:
+            use_cli = cli_hk if ns == "intl" else cli
         fn = getattr(getattr(use_cli, ns), method, None)
         if fn is None:
             samples.append({"key": key, "error": "facade absent"})

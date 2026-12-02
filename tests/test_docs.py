@@ -1200,3 +1200,74 @@ def test_api_md_composite_section_states_facade_and_ec():
     """组合小节必须写明「同样是 cli 门面、可取数计 EC」——防被读成纯本地模块。"""
     assert "可直接调用" in API_MD and "EC 照常计" in API_MD
     assert "wmshare.backtest" in API_MD          # backtest 纯内核指路
+
+
+def test_api_pack_test_payload_market_matches_symbol_registry():
+    """一键测试 payload 的 body.market 必须与标的所属市场一致。
+
+    2026-12-02 实证缺陷：`_capture_eval_payload` 恒用 cn 会话编译，美股披露面
+    （intl.query_filings / holdings13f_*，标的 AAPL）捕获出的 payload 带
+    `market=cn`——站点上点「在线测试」必报 MARKET_MISMATCH。同批还暴露两条同源
+    问题：`_example_kwargs` 不读方法级 `_symbol`（文档示例写 AAPL、payload 发
+    00700）、`_payload_usable` 把「含空串实参」一律判废（可选 form="" 是合法
+    语义，实测正常返行，却被置成 test=null）。
+
+    独立判据：payload 里的 market 与 symbol 形态必须自洽（字母码 → us、
+    6 位数字 → cn、5 位数字 → hk），不看生成器实现。
+    """
+    pack = json.loads((REPO / "docs" / "api_pack.json").read_text(encoding="utf-8"))
+    bad: list[str] = []
+    for n in pack["namespaces"]:
+        for i in (*n["interfaces"], *n["composites"]):
+            test = i.get("test") or {}
+            body = test.get("body") or {}
+            sym = str(body.get("symbol") or "")
+            mkt = str(body.get("market") or "")
+            want = _expected_market_for_symbol(sym)
+            if want and mkt and mkt != want:
+                bad.append(f"{i['key']}: symbol={sym} 应 {want}，payload 发的是 {mkt}")
+    assert not bad, "一键测试 payload 市场不一致：\n  " + "\n  ".join(bad)
+
+
+def _expected_market_for_symbol(sym: str) -> str | None:
+    """按代码形态推断市场（与网关注册表口径一致）：6 位=cn、5 位=hk、字母=us。"""
+    s = sym.strip()
+    if not s:
+        return None
+    if s.isdigit():
+        return {6: "cn", 5: "hk"}.get(len(s))
+    if s.replace("_", "").isalnum() and s.upper() == s:
+        return "us"
+    return None
+
+
+def test_api_pack_example_symbol_matches_payload_symbol():
+    """文档示例与一键测试 payload 必须用同一个标的。
+
+    先例：intl 命名空间级示例是港股 00700，而 SEC 申报/13F 是美股面——示例按
+    方法级 `_symbol` 正确写成 AAPL，payload 却仍从命名空间默认取 00700，
+    等于「照示例复制跑不通、点测试也跑不通」，两种失败各不相同。
+
+    只比对**两边都像标的代码**的情形：带上 ``=`` 的首参是关键字参数
+    （``limit=10`` / ``begin="…"``），与 symbol 无关，跳过。
+    """
+    pack = json.loads((REPO / "docs" / "api_pack.json").read_text(encoding="utf-8"))
+    bad: list[str] = []
+    for n in pack["namespaces"]:
+        for i in n["interfaces"]:
+            example, test = i.get("example"), i.get("test")
+            if not example or not test:
+                continue
+            m = re.search(rf"cli\.{re.escape(n['ns'])}\.{re.escape(i['method'])}\((.*)\)$",
+                          example)
+            if not m:
+                continue
+            first = m.group(1).split(",", 1)[0].strip().strip('"').strip("'")
+            if not first or "=" in first or first.startswith("["):
+                continue  # 关键字参数/列表实参不是 symbol 位置
+            payload_sym = str((test.get("body") or {}).get("symbol") or "")
+            if not payload_sym or not _expected_market_for_symbol(first):
+                continue  # 首参不是标的代码（窗口天数等）
+            if first != payload_sym:
+                bad.append(f"{i['key']}: 示例用 {first}，payload 用 {payload_sym}")
+    assert not bad, "示例与一键测试标的不一致：\n  " + "\n  ".join(bad)
