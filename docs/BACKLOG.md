@@ -734,16 +734,23 @@ wmshare 侧=4.11.0（目录 1.10.0 + 门面 docstring + MCP + README/GUIDE/SKILL
 
 ## 2026-12-02 美股披露面补齐（SEC 申报 + 13F）+ 美股对标盘点
 
-**已提交待部署（本轮）**：`intl.query_filings` / `intl.query_filings_recent` / `intl.filing_forms`
+**已上线（本轮）**：`intl.query_filings` / `intl.query_filings_recent` / `intl.filing_forms`
 （EDGAR 申报清单 + 原文 url）、`intl.holdings13f_roster` / `intl.holdings13f_holdings` /
 `intl.holdings13f_holders`（13F 名单制 8 人）；美股行业目录树确认已可用（yahoo 三级
 分类 167 节点，`industry_key` 补 Y 前缀裸码）；美股分红门面口径放开（`disc.bonus`
 由「仅 A 股」改为 cn/hk/us，含新鲜度与派生字段两项如实注记）。
 
-> **部署前置**：`script` 侧 `sys/intl/{filings,holdings13f}.xs` 是 sys 级文件，只能走
-> GitLab CI（push main → build-xs-packs-and-init-baseline → deploy）发布。**部署完成前
-> 上述 6 个门面在线上返回空/None**，示例 39 已内置该状态的显式提示（不伪装成功）。
-> live 复验通过后再把本节状态改为「已上线」。
+> **部署已验证（2026-12-02）**：script `6057db08` 经 GitLab CI 发布并原子切换
+> 生产脚本树（release 目录 + symlink，`sys/intl/` 三个文件时间戳为部署时刻）。
+> live 冒烟全绿：18 类申报、`file_date` 降序、url 前缀
+> `https://www.sec.gov/Archives/edgar/data/`、13F 恰 8 人、账本 `ok=true` 且
+> positions 非空、反查落在名单内。示例 39 实跑出真实数据（巴菲特 2026-09-30
+> 账本 30 只 / 合计 3041.97 亿 usd；klarman 的 `value_unit=thousands_usd`
+> 如实显示——跨人比金额前必须先看该字段）。
+>
+> 首跑抓到一处**测试缺陷**（非产品缺陷）：live 断言写死 `isinstance(..., list)`，
+> 而门面按 2.0 契约返回 DataFrame，已改为 `to_dict("records")` 转写（同文件其余
+> live 用例的既有写法）。
 
 **美股对标盘点结论（2026-12-02）**：真实短板不在于「没数据」，而在于上游已采但
 SDK 未暴露——SEC 原文与 13F 两块上游都有生产数据，SDK 侧此前零暴露，也正是

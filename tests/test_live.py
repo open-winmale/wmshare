@@ -1492,27 +1492,35 @@ def test_us_sec_filings_and_13f_smoke():
       holders 反查结果只含 roster 内 person_id。
     """
     us = Client.from_env(market="us")
-    forms = _call_or_xfail(lambda: us.intl.filing_forms())
-    assert isinstance(forms, list) and len(forms) == 18, f"发现面应 18 类，实际 {forms}"
+    # 门面按 2.0 契约返回 DataFrame（_out 收口），断言前统一转 records——
+    # 同文件其余 live 用例一律 `to_dict("records") if hasattr(...)`；这里此前
+    # 写死 isinstance(list) 是测试缺陷（2026-12-02 部署后首跑抓到）。
+    def _records(x):
+        return x.to_dict("records") if hasattr(x, "to_dict") else list(x)
 
-    rows = _call_or_xfail(lambda: us.intl.query_filings("AAPL", limit=10))
-    assert isinstance(rows, list) and rows, "AAPL 应有申报行（发现链 2026-07-31 起）"
+    forms = _records(_call_or_xfail(lambda: us.intl.filing_forms()))
+    assert len(forms) == 18, f"发现面应 18 类，实际 {len(forms)}"
+    assert all(r.get("form") for r in forms), f"类别行不得有空值：{forms}"
+
+    rows = _records(_call_or_xfail(lambda: us.intl.query_filings("AAPL", limit=10)))
+    assert rows, "AAPL 应有申报行（发现链 2026-07-31 起）"
     dates = [r.get("file_date") for r in rows]
     assert dates == sorted(dates, reverse=True), "file_date 必须降序（新→旧）"
     u = rows[0].get("url") or ""
     assert u.startswith("https://www.sec.gov/Archives/edgar/data/"), f"原文 url 异常：{u}"
     assert rows[0].get("file_date", "") >= "2026-07-31", "不得早于发现链上线日"
 
-    tenk = _call_or_xfail(lambda: us.intl.query_filings("AAPL", form="10-K", limit=5))
-    assert isinstance(tenk, list) and all(r.get("form") == "10-K" for r in tenk)
+    tenk = _records(_call_or_xfail(
+        lambda: us.intl.query_filings("AAPL", form="10-K", limit=5)))
+    assert all(r.get("form") == "10-K" for r in tenk)
 
-    recent = _call_or_xfail(lambda: us.intl.query_filings_recent(7, form="8-K", limit=5))
-    assert isinstance(recent, list) and recent
+    recent = _records(_call_or_xfail(
+        lambda: us.intl.query_filings_recent(7, form="8-K", limit=5)))
+    assert recent
     assert all(r.get("form") == "8-K" for r in recent)
 
-    roster = _call_or_xfail(lambda: us.intl.holdings13f_roster())
-    assert isinstance(roster, list) and len(roster) == 8, \
-        f"13F 名单制应 8 人，实际 {len(roster)}"
+    roster = _records(_call_or_xfail(lambda: us.intl.holdings13f_roster()))
+    assert len(roster) == 8, f"13F 名单制应 8 人，实际 {len(roster)}"
     pids = {r["person_id"] for r in roster}
     assert "buffett" in pids
     for r in roster:
@@ -1525,8 +1533,7 @@ def test_us_sec_filings_and_13f_smoke():
     assert {"cusip", "issuer", "shares", "value", "weight"} <= set(pos[0])
     assert book.get("scope"), "必须带口径说明字段"
 
-    holders = _call_or_xfail(lambda: us.intl.holdings13f_holders("AAPL"))
-    assert isinstance(holders, list)
+    holders = _records(_call_or_xfail(lambda: us.intl.holdings13f_holders("AAPL")))
     assert {h["person_id"] for h in holders} <= pids, "反查结果必须落在名单内"
     assert all(h.get("action") in ("add", "trim", "hold", "exit") for h in holders)
 
