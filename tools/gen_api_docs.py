@@ -994,7 +994,7 @@ API_PACK_BUDGET = 1_400_000   # 总量硬预算（字节）：超限即生成失
 # 900K 定于示例 826K 时代；2026-12-01 G5-A fields 补齐批为 10 接口新增 returns
 # 字段表（真实合同内容 ≈+84KB，样本 ROW/TEXT caps 未动）上调至 1M；同日 G6 批
 # cbond board/latest_quotes/of_stock 三面 fmt_quote 全键合同（75/100/75 字段表，
-# ≈+100KB）上调至 1.1M；2026-12-02 对标 tushare 批：接口 intro（docstring 正文
+# ≈+100KB）上调至 1.1M；2026-12-02 接口文档对标批：接口 intro（docstring 正文
 # 进包）+ 参数 type/default + 字段 type/unit 结构化列（估算 ≈+150KB）上调至 1.4M。
 ROW_CAP = 10              # 每接口示例响应最多保留行数
 TEXT_CAP = 400             # 字符串字段截断长度（如公告 PDF 正文）

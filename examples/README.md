@@ -69,4 +69,4 @@ export WMSHARE_CLIENT_ID=... WMSHARE_CLIENT_SECRET=...   # 长期额度：配置
   离线测试注入回放夹具或打桩客户端（见 `tests/test_examples.py`）；
 - 打印值带单位注释；新增后同步本表，并在 `tests/test_examples.py` 加对应测试（CI 会拦截漏网的示例）。
 | 37 | `37_backfill_vs_daily.py` | 4.9 回补 vs 日更取数纪律 | 免注册/凭证 | 日更=kline.last / snapshot_batch（批量 ≈60~90 EC/票）；缺口=bars(begin,end)（计费≈区间实际根数）；query_at_anchor 是 bars 区间分页的切片原语（anchor_date 缺省=今天）勿作日更——千根页冷 2.3万~7.2万 EC（2026-11 实测）；回补脚本建议调低 ec_warn_threshold | GUIDE·§5.5、LIMITS·§1/§4 |
-| 38 | `38_minute_bars.py` | 4.9 历史分钟分时（seal 档；4.11 三市场） | 免注册/凭证 | 分时语义=分钟收盘+量额（无 OHLC）；volume/amount 当日累计、分钟增量=相邻行差分（客户端一行 diff 零 EC）；收盘档桶数 CN 241 / HK ≈331 / US ≈391；滚动保留近 1 个月、day 缺省=最新已 seal 交易日；当日实时另见 kline.min1；ETF（510300）/港股（00700）/美股（AAPL）同入口，从上线日起累积 | GUIDE·行情、API·行情K线 |
+| 38 | `38_minute_bars.py` | 4.9 历史分钟分时（seal 档；4.11 三市场） | 免注册/凭证 | 分时语义=分钟收盘+量额（无 OHLC）；volume/amount 当日累计、分钟增量=相邻行差分（客户端一行 diff 零 EC）；收盘档桶数 CN 241 / HK ≈331 / US ≈391；滚动保留近期交易日、day 缺省=最新已 seal 交易日；当日实时另见 kline.min1；ETF（510300）/港股（00700）/美股（AAPL）同入口，从上线日起累积 | GUIDE·行情、API·行情K线 |

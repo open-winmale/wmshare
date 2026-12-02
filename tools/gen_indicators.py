@@ -430,7 +430,7 @@ def build() -> str:
         "`cli.kline.is_etf(...)` 判别场内基金；ETF 分钟线走 `cli.kline.min1`/"
         "`min_bars`（与股票同一 seal 链路，1 分钟 close+当日累计量额、无 OHLC，"
         "从上线日起累积；`live`/`bars_live` 仍拦截）；历史分时 `min_bars` 三市场"
-        "同入口（cn/hk/us，保留近 1 个月）。指标码：`$INDEX_*` 指数层行情与估值、"
+        "同入口（cn/hk/us，滚动保留近期交易日）。指标码：`$INDEX_*` 指数层行情与估值、"
         "`$IDW_*` 指数加权口径（等权 / 市值加权 / 调和）。",
         "",
         "**指数历史 PE/PB 走 `cli.index.trend(key, window)`**：宽基 11 键 + 申万一级"

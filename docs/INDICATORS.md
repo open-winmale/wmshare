@@ -4945,7 +4945,7 @@ raw 入口：`cli.stocks.industries()` 行业目录（申万 sw2021、恒生 hsi
 
 ## 6. 指数及 ETF
 
-raw 入口：`cli.index`（指数键列表、成分股、权重股、**指数与行业估值趋势**）；场内 ETF 日 K 与个股同构走 `cli.kline.bars("510300", n=30)`，`cli.kline.is_etf(...)` 判别场内基金；ETF 分钟线走 `cli.kline.min1`/`min_bars`（与股票同一 seal 链路，1 分钟 close+当日累计量额、无 OHLC，从上线日起累积；`live`/`bars_live` 仍拦截）；历史分时 `min_bars` 三市场同入口（cn/hk/us，保留近 1 个月）。指标码：`$INDEX_*` 指数层行情与估值、`$IDW_*` 指数加权口径（等权 / 市值加权 / 调和）。
+raw 入口：`cli.index`（指数键列表、成分股、权重股、**指数与行业估值趋势**）；场内 ETF 日 K 与个股同构走 `cli.kline.bars("510300", n=30)`，`cli.kline.is_etf(...)` 判别场内基金；ETF 分钟线走 `cli.kline.min1`/`min_bars`（与股票同一 seal 链路，1 分钟 close+当日累计量额、无 OHLC，从上线日起累积；`live`/`bars_live` 仍拦截）；历史分时 `min_bars` 三市场同入口（cn/hk/us，滚动保留近期交易日）。指标码：`$INDEX_*` 指数层行情与估值、`$IDW_*` 指数加权口径（等权 / 市值加权 / 调和）。
 
 **指数历史 PE/PB 走 `cli.index.trend(key, window)`**：宽基 11 键 + 申万一级行业 31 键 + 红利 14 键均有平台预热缓存，周频整体法（`$ID_PE_TTM_TOTAL`），约 730 点 ≈ 14 年，返回序列（新→旧）与 3/5/10 年分位；`window` 只影响取哪一档分位，不改变序列长度。`cli.index.valuation(key, points)` 另提供季采样 PE/PB（≤80 点 ≈ 20 年，可自行算分位）。股息率只有当前值、无历史序列，故无股息率分位。
 

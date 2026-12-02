@@ -512,7 +512,7 @@ def build_server(runtime: MCPRuntime | None = None) -> FastMCP:
         港股 5 位补零 / 美股 ticker；ETF 与股票同一 seal 链路、从上线日起累积、
         无 OHLC；live/bars_live 仍仅股票）。kline/minute 单票单次实测 ≈6.4 万 EC
         （241 桶逐行构造），批量/全市场勿用；历史档用 min_bars（≈123 EC/次，
-        保留近 1 个月）。
+        滚动保留近期交易日）。
 
         示例：domain='index', action='trend', key='index.hs300'（PE/PB 历史分位）；
         domain='board', action='moneyflow_last', src='ths_concept'（概念板块资金流）；

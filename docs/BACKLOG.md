@@ -422,12 +422,14 @@
     （storage/v2 双写旁路；catalog 三件套已登记，check_v2_mapping 17↔17 PASS；
     不并入股票 kline 族——一行一文档 3.4 亿/年不可行的既有结论维持，票×日
     内嵌 ≤242 桶）。
-  - 保留策略（2026-12-02 改拍板，替代 2026-11-28 的「滚动最近 1 年」）：滚动最近
-    **35 天**（对外承诺近 1 个月；script 守卫 MIN_WINDOW_DAYS=35 与 airflow
-    purge cutoff 三处同值）、无归档；稳态 ≈15 GB 逻辑/≈10 GB 磁盘（三市场
-    ≈24K docs/日，估法见 12-02 三市场批）。改窗动机=缓存只承诺实际保留期，
-    避免冷数据请求；1 年口径从未真正到达（数据 2026-11-28 起累积）。HK/US
-    三市场 seal 同批上线（winmale ced4d1e8 / script 2f209d1f / airflow 59e033b7）
+  - 保留策略（2026-12-02 改拍板，替代 2026-11-28 的「滚动最近 1 年」）：内部滚动
+    保留最近 **20 自然日**（≈14 交易日；对外不宣称固定天数，统一写「滚动保留近期
+    交易日」；script 守卫 `MIN_WINDOW_DAYS=20` 与 airflow `RETENTION_DAYS=20` 同值；
+    历史读缓存 `m_kline_min:v1:*` TTL 设为 15 天）、无归档；稳态 ≈15.1 GB 逻辑 /
+    ≈5.3–6.8 GB 单节点磁盘（三市场+ETF 共 15,983 标的 Raw+V2 双写）。改窗动机=
+    控制空间并只提供近期留存数据，避免冷数据请求；1 年口径从未真正到达（数据
+    2026-11-28 起累积）。HK/US 三市场 seal 同批上线（winmale ced4d1e8 / script
+    2f209d1f→ee5c0574 / airflow 59e033b7→b65ff447）
   - 状态（2026-11-28 当天发版闭环）：storage v1.0.166 / winmale 51966cd（test+prod
     已发）/ script 种子已入 cron（单 job 导入 `upserted=1 preserved_custom=407`）/
     airflow StatsCheck 已部署冒烟 PASS。管道已实弹验证：手动 trigger 全链 5.2s，
@@ -566,13 +568,14 @@ docstring 指针指向不存在的段落）。
 | decoder 拼写 6 处（`defulatFilter`/`Ifilter`/`dateFiled`/`dateFileds`/`valueFiled`/`isamplint`） | `less/lokison/eastdecoder.go`、`transferwolfhelper.go`、`common/transfer.go` | 100+ 行机械替换、零功能收益，不达共享引擎改动门槛（=无绕行且有持续生产损害） |
 | SORTBY 错误文案 | `kernel/analysis/vfunc_global.go:409` EX 写「按 TR **升序**排列」，实现与测试均为**默认降序**（`conop.go:1850-1875`、`vfunc_test.go:4495`、`xs/tests/func/sortby.xs:2`） | **确是真错**，但修一句文案要走 kernel→script（`tools/check/func-catalog.json` + `xs-lang-extension` 两 JSON → 4 个生成物）→skillhub（`evalers-1/2.md` 两分片 + pack 重发 + 家族版本 bump）四跳；与收益不成比例，等下次 kernel 发版顺带 |
 
-## min_bars 三市场批（2026-12-02，hk/us 补齐 + 保留窗 35 天）
+## min_bars 三市场批（2026-12-02，hk/us 补齐 + 内部保留 20 天 / 读缓存 15 天）
 
 四仓落地：winmale `ced4d1e8`（sealmin1 参数化 + usTargetDay + US 桶序 wrap 修正 +
-min1seal -mk）/ script `2f209d1f`（seeds + query 三市场路由 + 守卫 35 天）/
-airflow `59e033b7`（purge 逐日分批 + 索引 + guard hk/us staleness）/ storage
-`2934019`（注释）。wmshare 侧=4.11.0（目录 1.10.0 + 门面 docstring + MCP +
-README/GUIDE/SKILL + 示例 38）。
+min1seal -mk）/ script `2f209d1f`→`ee5c0574`（seeds + query 三市场路由 + 内部守卫
+20 天 + 读缓存 TTL 15 天 + ETF 独立节拍键）/ airflow `59e033b7`→`b65ff447`（purge
+20 天逐日分批 + 索引 + guard hk/us staleness）/ storage `2934019`（注释）。
+wmshare 侧=4.11.0（目录 1.10.0 + 门面 docstring + MCP + README/GUIDE/SKILL + 示例 38，
+对外不宣称固定保留天数）。
 
 **登记不动 / 后置（逐项写明理由）**：
 
