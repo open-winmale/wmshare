@@ -3956,7 +3956,7 @@
       "category": "market",
       "domain": "market.calendar",
       "domain_cn": "交易日历",
-      "domain_description": "交易日历——区间交易日、是否开市、之后 N 个交易日。**按客户端市场路由** （cn → A 股交易所年历；us → NYSE 年历），回测/窗口计算的前置面 （此前交易日历上游缺失，靠日 K 存在性隐式判定的坑就此移除）。",
+      "domain_description": "交易日历——区间交易日、是否开市、之后 N 个交易日。**按客户端市场路由** （cn → A 股交易所年历；hk → 港交所年历；us → NYSE 年历），回测/窗口计算的前置面 （此前交易日历上游缺失，靠日 K 存在性隐式判定的坑就此移除）。",
       "domain_units": {
         "date": "ISO 日期字符串（YYYY-MM-DD）"
       },
@@ -34126,20 +34126,20 @@
           "example": "cli.intl.holdings13f_holders(\"AAPL\")",
           "test": {
             "kwargs": {
-              "symbol": "00700"
+              "symbol": "AAPL"
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
-              "symbol": "00700",
+              "symbol": "AAPL",
               "xs_lines": [
-                "return intl.holdings13f_holders(\"00700\")"
+                "return intl.holdings13f_holders(\"AAPL\")"
               ],
               "args": {
                 "print.plain": true
               },
               "script_files": {},
               "mode": "call",
-              "market": "hk"
+              "market": "cn"
             }
           }
         }

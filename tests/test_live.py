@@ -1755,14 +1755,18 @@ def test_us_calendar_routes_by_market():
     nxt_rows = nxt.to_dict("records") if hasattr(nxt, "to_dict") else list(nxt)
     assert [str(r["date"]) for r in nxt_rows] == ["2026-11-27", "2026-11-30"], nxt_rows
 
-    # hk：无日历档 → 返空且不抛错
-    hk_days = hk.calendar.days("2026-11-01", "2026-11-30")
+    # hk：港交所年历（2026-07-01 香港回归纪念日休市，A 股/美股开市）
+    hk_days = hk.calendar.days("2026-07-01", "2026-07-10")
     hk_rows = hk_days.to_dict("records") if hasattr(hk_days, "to_dict") else list(hk_days)
-    assert hk_rows == [], f"hk 无日历档应返空（实际 {len(hk_rows)} 行）"
-    assert hk.calendar.is_open("2026-11-26") is False, "hk 无日历时 is_open 恒 false"
-    hk_nxt = hk.calendar.next("2026-11-25", 2)
+    assert hk_rows, "hk 日历应有 2026-07 交易日（港交所年历）"
+    hk_dates = {str(r["date"]) for r in hk_rows}
+    assert "2026-07-01" not in hk_dates, "香港回归纪念日（2026-07-01）港交所休市"
+    assert hk.calendar.is_open("2026-07-01") is False, "hk 07-01 应休市"
+    assert cn.calendar.is_open("2026-07-01") is True, "A 股 07-01 开市"
+    assert us.calendar.is_open("2026-07-01") is True, "美股 07-01 开市"
+    hk_nxt = hk.calendar.next("2026-06-30", 2)
     hk_nxt_rows = hk_nxt.to_dict("records") if hasattr(hk_nxt, "to_dict") else list(hk_nxt)
-    assert hk_nxt_rows == [], "hk 无日历时 next 返空"
+    assert [str(r["date"]) for r in hk_nxt_rows] == ["2026-07-02", "2026-07-03"], hk_nxt_rows
 
 
 def test_kline_min_bars(cli):

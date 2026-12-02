@@ -2836,7 +2836,7 @@ cli.margin.universe(limit=20)
 ### 交易日历（`cli.calendar`）
 
 - 交易日行结构 `{date, is_open: true}`（非交易日不出行）；数据由交易所年历 定稿后灌库（当年+次年）。次日历未灌时 `next` 如实返回可得行数。
-- **按客户端市场路由**（1.1.0 起）：`cn` 客户端走 A 股交易所年历、`us` 客户端 走 NYSE 年历；`hk` **没有日历档**，`days`/`next` 如实返空。此前实现硬编码 A 股集合，港美客户端会静默拿到沪深交易日——那是错标不是缺数据，已在 1.1.0 修正。
+- **按客户端市场路由**（1.1.0 起，1.2.0 三市场齐全）：`cn` 走 A 股交易所年历、 `hk` 走港交所年历、`us` 走 NYSE 年历。此前实现硬编码 A 股集合，港美客户端会 静默拿到沪深交易日——那是错标不是缺数据，已修正。
 
 #### `cli.calendar.days` — 交易日历区间
 
@@ -8632,7 +8632,7 @@ cli.info.profile("600519")
 - `board.concepts_of`（单票概念标签）：当前截面（上游只给最新标签，无 PIT 历史）；索引点查 ≈90 EC；概念名含指数/风格标签（HS300_/MSCI中国/融资融券…），不做概念/风格分流
 - `board.concept_members`（概念成份股）：名称包含匹配（"白酒" 命中 白酒/白酒概念 等标签）；无命中返回空数组；索引全表扫描：冷 ≈8 万 EC、当日复跑走 memo ≈200 EC；停牌股也在成份内
 - `board.concept_list`（概念板块目录）：周更物化档（周六 09:00 分片 / 09:15 merge，TTL 720h；读 memo 点查，成本以 estimate_cost 为准）；members 物化序无序，SDK 门面本地升序排序；与 concepts_of/concept_members 同源（上游概念标签口径），含指数/风格标签不分流；当前截面无 PIT 历史；未物化（首跑前）返回受控错误并引导等 cron，不静默空表
-- **交易日历 域**：可用性：cn / us 有日历，**hk 无**（交易所年历源未接）。1.1.0 起按 market 路由 集合——此前硬编码 cn 档，hk/us 客户端会静默拿到沪深交易日（错标，2026-12-02 修复）；days 返回 date 升序（旧→新，2.0 标准）；跨年区间自动合并年档， 年档缺失（如次年历未灌）按空处理——返回行数即覆盖度，**返空不代表休市**；us 档来自 NYSE 年历（元旦/马丁路德金日/总统日/耶稣受难日/阵亡将士纪念日/ 六月节/独立日/劳动节/感恩节/圣诞休市），只含交易日行，与 A 股档同形 （is_open 由「有行」表达）；next 交易日不足 N 个时如实返回（LEN 判断），绝不静默循环补齐
+- **交易日历 域**：可用性：cn / hk / us 三市场全覆盖（1.1.0 起按 market 路由，1.2.0 补齐 hk 港交所年历）；days 返回 date 升序（旧→新，2.0 标准）；跨年区间自动合并年档， 年档缺失（如次年历未灌）按空处理——返回行数即覆盖度，**返空不代表休市**；hk 档来自港交所年历（香港回归纪念日/佛诞/重阳/圣诞/复活节等休市）；us 档来自 NYSE 年历 （感恩节/独立日/圣诞等休市），均只含交易日行，与 A 股档同形（is_open 由「有行」表达）；next 交易日不足 N 个时如实返回（LEN 判断），绝不静默循环补齐
 - **可转债 域**：可用性：仅 A 股（沪深可转债）；quote_list/latest_quotes/board 为全市场快照（按日更新）；of_stock 按正股取关联债；在市判据用 outstanding 字段（余额>0 且未到期）。仅判 remainSize>0 会把已到期债当在标；callHits 统计正股无复权收盘 ≥ 强赎触发价的近 30 个交易日天数，仅股价已跨线时返回；勿以单日价判定已满足；resetFloor / resetMeeting 等 reset* 字段取自 resetEvent（仍在进行中的下修提议），不是 event；event 是最新一条公告，不分类型——回售/转股结果会挤掉下修提议，取下修信息须用 resetEvent；kline_window 返回 store 列式窗口（open/close/high/low/volume/amount），samplingName 为降序需自行反转；min1_live 为缓存命中制，miss 返回 nil；event_list 深度是 90 个 YEAR_DAY 文档（约 111 自然日），更老的条款公告不在返回内；board 不含 volume/amount——成交额与换手率须经 kline_window 批量取（call_batch，每批 ≤120 只）；board 不含债券信用评级、基金持仓、正股流通市值；需评级时用 notice 域公告原文抽取，勿以其他指标冒充；kline_window 可批量：标的参数名为 code，call_batch 一次 eval 拼 MAP 即覆盖全表（省请求次数，不省 EC）
 - `cbond.board`（转债全市场面板（快照+最新事件+盘中价+callHits+下修地板价））：bondPercent 仅盘中 live 命中时返回；callHits 仅正股收盘已跨触发价时返回；缓存读（m_cbond_board:v1，cron 预热），盘中债价 overlay 分钟级新鲜度
 - `cbond.quote_list`（转债合约快照全表）：量级界与同域 board / latest_quotes / of_stock 对齐（同一快照源）
