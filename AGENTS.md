@@ -45,10 +45,14 @@ pytest -q --cov-branch                # 离线全量（行/分支覆盖率 ≥85
 - **公开面变更走兼容政策**：接口签名、返回字段、单位、信封、异常 `code` 的破坏性
   变更只能在 MAJOR；弃用窗口 ≥1 个 MINOR，按 `docs/COMPATIBILITY.md` 登记
   `Deprecated`（替代写法 + 移除版本），不得静默删除；
-- **README ≤250 行**（`test_readme_is_lean`，2026-12-02 店面化重排后下调）：README 是
-  「数据资产店面」——标语、三层入口、12 章数据表（深链开放平台接口页）、示例与截图、
-  上手教程、按需取数；how-to 与完整意图表下沉 `docs/GUIDE.md`，指标/单位细则归接口页。
+- **README ≤270 行**（`test_readme_is_lean`）：README 是
+  「数据资产店面」——标语、三层入口、账号档位与权益、12 章数据表（深链开放平台接口页）、
+  示例与截图、上手教程、按需取数；how-to 与完整意图表下沉 `docs/GUIDE.md`，指标/单位细则归接口页。
   README 的深链由 `test_readme_open_platform_links_resolve` 对拍 `docs/api_pack.json`；
+- **README 不写配额数字**：档位权益只给定性对照 + 权威链接（`winmale.com/profile`、
+  `open.winmale.com/console`、`docs?key=rate-limits`、`docs?key=appkey`）。配额由后端
+  `membership_quota_profiles` 配置、运营可调，写死必然过期；`test_readme_tier_links_are_authoritative`
+  会拦下「顺手补个数字」的改动。免费档按注册天数分四级衰减，静态表格一定会写错；
 - **不要写「绕开限流」当卖点**：限流是约束不是功能。对外一律讲「按需取数」——拉多少付多少、
   批量省请求不省 EC、先 `cost_estimate` 再取；绝对 EC 量级表放 GUIDE/LIMITS，不进 README；
 - **新增示例**：`NN_主题.py` 编号进 examples/ 课程表，docstring 四行元信息

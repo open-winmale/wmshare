@@ -583,6 +583,72 @@ def test_readme_zero_credential_snippet_is_anonymous():
         assert "demo_client" not in text, f"{name} 仍有 demo_client 残留"
 
 
+def test_readme_has_upgrade_notice_on_first_screen():
+    """首屏必须提示「先确认版本再取数」——旧版用户结构上读不到响应头提示。
+
+    2026-12-02 实证（UID 1019977，wm_open_1ntvvdcuj5dymkw0）：客户端 1.19.0 把 500 票
+    ``kline.snapshot`` 拆成逐票调用，预估 5.12M EC，服务端拦截（EC 0）并回传
+    「需 ≥4.9.0；升级 pip install -U」。但 ``X-WM-SDK-Upgrade`` 响应头是 4.9.3 才加的
+    ——**落后到读不到这个头的版本，恰恰最需要它**。所以 README 首屏必须自带这段，
+    且必须写清「旧版读不到提示」这个死循环，否则读者以为等提示就行。
+
+    位置也守：必须在前 40 行（首屏），不能沉到「上手教程」或「更多」里。
+    """
+    head = "\n".join(README.splitlines()[:40])
+    assert "取数前先确认版本" in head, "首屏缺少升级提示"
+    assert "4.9.0" in head, "升级提示必须写明最低支持版本（服务端拦截口径）"
+    assert "pip install -U wmshare" in head, "升级提示必须给出升级命令"
+    assert "旧版读不到这个提示" in head, \
+        "升级提示必须说清「旧版读不到响应头提示」——否则用户会以为等提示即可"
+    assert "__version__" in head, "升级提示应给出查版本的一行命令"
+
+
+def test_readme_tier_links_are_authoritative():
+    """档位权益节只给权威入口，不得复述配额数字（2026-12-02 用户要求）。
+
+    起因：用户要 README 引导「买会员而非充 EC」并说明档位差异，同时明确「要给出权威
+    链接，避免表格数据过期」。核实发现配额本就不可硬编码：
+
+    - 真值在 `winmale/internal/conf/config.yaml` 的 `membership_quota_profiles` 种子
+      + Mongo 集合运行时覆盖（Admin 可改，代码里有多个 `MembershipQuotaRevision*`
+      常量，证明已调整过多次）；
+    - 开放平台前端 `helpers/tier.ts` 的 `FALLBACK_QUOTAS` 是 `ListPlans` 失败时的
+      过期兜底值（免费档写成 starter 窗口数、base/pro 只有真值一半）——不可作为依据；
+    - 免费档还有按注册天数的四级衰减，任何静态表格都会写错。
+
+    所以本测试守两件事：① 四个权威入口必须在；② **README 不得出现配额数值**，
+    防止将来有人「顺手把数字补上」，把一份必然过期的表格焊进店面。
+    """
+    for url in (
+        "https://winmale.com/profile",                       # 权益对比 + 开通
+        "https://open.winmale.com/console",                   # 当前用量与档位
+        "https://open.winmale.com/docs?key=rate-limits",      # 配额与限速完整口径
+        "https://open.winmale.com/docs?key=appkey",           # AppID / 默认应用 vs 自建
+    ):
+        assert url in README, f"README 档位节缺少权威入口：{url}"
+
+    # 机制必须说清：默认应用 vs 自建应用、会员 vs 充 EC、匿名访问的算力上限
+    for kw in ("wm_def_", "wm_open_", "会员 ≠ 充 EC", "匿名也能用", "单次算力有上限"):
+        assert kw in README, f"README 档位节缺少机制说明：{kw}"
+
+    # 不存在的前端路由：写进去就是 404（会员购买是 /profile 里的弹层）
+    for bad in ("/vip", "/pricing", "winmale.com/member", "winmale.com/upgrade"):
+        assert bad not in README, f"README 引用了不存在的路由：{bad}"
+
+    # 配额数值禁令：只拦「万/亿 级 + EC/cu 单位」与千分位大数。
+    # 不拦裸长数字——README 里有 QQ 群号 1127142074 这类合法标识。
+    quota_like = re.compile(
+        r"(?:\d{1,3}(?:,\d{3}){2,}"                      # 20,000,000 这类千分位大数
+        r"|\d+(?:\.\d+)?\s*万\s*(?:EC|cu|/周|/日|次)"      # 「2000 万 EC」这类
+        r"|\d+(?:\.\d+)?\s*亿\s*(?:EC|cu|/周|/日|次)"      # 「1 亿 EC」这类
+        r"|\d[\d,]*\s*(?:EC|cu)\s*(?:/周|/日|每周|每日))",  # 「5,000,000 EC/周」
+        re.IGNORECASE)
+    hits = quota_like.findall(README)
+    assert not hits, (
+        f"README 出现配额数值 {hits}——配额由后台配置、会随档位调整，"
+        "写死必然过期；请改为链接到 rate-limits 文档")
+
+
 def test_quickstart_en_matches_runtime():
     """英文 Quickstart 的计数与计费口径必须与运行时/代码一致。
 
@@ -723,9 +789,12 @@ def test_readme_is_lean():
     估值历史」22 行（与 GUIDE §4.1 重复）；⑤ 删全部「11 次请求绕开限流」表述
     （3 处）——限流不是卖点，改「按需取数」：拉多少付多少、批量省请求不省 EC；
     ⑥ 主站/开放平台/SkillHub 三层入口提到第 1 节；⑦ H1 下加数据资产标语。
+    2026-12-02 提至 270：新增「账号档位与权益」节——用户明确要求引导「买会员而非充 EC」
+    并给出权威链接。该节**零配额数字**（配额在后端可改，抄进 README 必然过期），
+    只给定性档位对照 + 四个权威入口，由 test_readme_tier_links_are_authoritative 守护。
     """
-    assert len(README.splitlines()) <= 250, \
-        f"README 膨胀到 {len(README.splitlines())} 行（上限 250）；长内容下沉 docs/ 或删除"
+    assert len(README.splitlines()) <= 270, \
+        f"README 膨胀到 {len(README.splitlines())} 行（上限 270）；长内容下沉 docs/ 或删除"
 
 
 def test_readme_no_stale_trial_promises():

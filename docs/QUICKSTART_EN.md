@@ -25,6 +25,15 @@ Claude, …) can query the market without a human writing glue code.
 pip install wmshare
 ```
 
+> ⚠️ **Check your version before pulling data.** Releases below **4.9.0** splice
+> multi-symbol calls per ticker, so EC scales linearly with the number of symbols
+> and the server rejects the request outright (real case: a 1.19.0 client turned
+> 500 `kline.snapshot` tickers into per-ticker calls, 5.12M EC estimated, blocked
+> before billing). Check with `python -c "import wmshare; print(wmshare.__version__)"`
+> and upgrade with `pip install -U wmshare`. Newer clients warn proactively when
+> they fall behind — **old clients cannot see that warning**, which is exactly why
+> this note is here.
+
 ## First call — no sign-up, 3 lines
 
 No registration needed: `Client.from_env()` automatically switches to free
@@ -105,7 +114,7 @@ by default (`Client(max_limit=...)` to adjust).
 The in-depth documentation is in Chinese:
 [GUIDE.md](GUIDE.md) (task recipes, batching, troubleshooting) ·
 [INDICATORS.md](INDICATORS.md) (indicator catalog) ·
-[API.md](API.md) (194 core endpoints) ·
+[API.md](API.md) (200 core endpoints) ·
 [examples/](../examples/README.md) (35 runnable numbered examples: guest access
 by default, 4 fully offline) ·
 [AGENTS.md](../AGENTS.md) and
