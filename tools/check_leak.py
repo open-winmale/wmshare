@@ -152,6 +152,24 @@ def disallowed_tracked_files() -> list[str]:
     return bad
 
 
+def _is_probably_binary(path: Path) -> bool:
+    """二进制资产（图片等）不做正文扫描：压缩字节会随机撞上禁词正则。
+
+    2026-12-02 实证：docs/img/open-platform-api.png 的 zlib 流里恰好出现四个字节
+    ``TDX``，命中第三方词表，gates 三个 Python 版本全红。同 .ipynb 里剥 base64
+    图片载荷是同一性质——那是像素/压缩流，不是行文里的第三方引用。
+
+    判据用后缀白名单而非内容嗅探：本仓库只跟踪少量已知二进制资产，白名单可控；
+    内容嗅探在 UTF-8 解码 + errors="replace" 之后无法可靠区分文本与二进制。
+    新增二进制资产类型时在此登记（内部标识/机器路径/凭证扫描照旧不做，因为
+    这些规则本就只对行文有意义）。
+    """
+    return path.suffix.lower() in {
+        ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".bmp",
+        ".pdf", ".zip", ".gz", ".whl", ".woff", ".woff2", ".ttf",
+    }
+
+
 def _scannable_text(path: Path, raw: str) -> str:
     """ipynb 先剥掉嵌入的 base64 图片载荷再扫：随机 base64 会撞禁词正则
     （图片字节是图表像素，不是行文里的第三方引用——与 THIRDPARTY_SKIP_PREFIXES
@@ -177,6 +195,8 @@ def scan() -> list[str]:
     for path in tracked_files():
         if not path.is_file() or path.relative_to(REPO).as_posix() == self_rel:
             continue  # 规则定义文件本身含被扫描字面量，排除
+        if _is_probably_binary(path):
+            continue  # 二进制资产：压缩流撞禁词属误报（见 _is_probably_binary）
         try:
             text = _scannable_text(path, path.read_text(encoding="utf-8", errors="replace"))
         except OSError:

@@ -213,3 +213,35 @@ def test_leak_gate_markers_match_endpoints():
     assert m, "check_leak.py 的 ALLOWED_MARKERS 形式变了，请同步本断言"
     markers = set(re.findall(r'"([^"]+)"', m.group(1)))
     assert markers == set(ALLOWED_API_HOSTS)
+
+
+def test_leak_gate_skips_binary_assets_but_not_prose():
+    """二进制资产不参与正文扫描，文本面照旧——2026-12-02 三个版本 gates 全红的根因。
+
+    实证：docs/img/open-platform-api.png 的 zlib 压缩流里恰好出现一段四字节的
+    大写 ASCII 片段，命中第三方禁词正则，leak gate 误报。压缩字节是像素、
+    不是行文里的第三方引用，与 .ipynb 里剥 base64 图片载荷是同一性质。
+
+    这条测试守两侧：① 图片等二进制后缀确实跳过；② 文本面（md/py/yaml/ipynb/JSON
+    文档）绝不能被顺手加进白名单——否则「跳过二进制」会静默变成「整类文件不扫」。
+    """
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "check_leak_gate_bin", REPO / "tools" / "check_leak.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    binary = ["docs/img/quickstart.png", "docs/img/qq_group_qr.png",
+              "docs/img/open-platform-api.png", "assets/a.woff2", "pkg.whl"]
+    for rel in binary:
+        assert mod._is_probably_binary(REPO / rel), f"{rel} 应按二进制跳过"
+
+    # 文本面：一个都不许跳过（含 .ipynb——它是 JSON 文本，内部图片载荷另由
+    # _scannable_text 剥离，不能连正文一起漏掉）
+    prose = ["README.md", "docs/SOLUTIONS.md", "docs/samples/cbond_daily_report.md",
+             "docs/GUIDE.md", "AGENTS.md", "tools/check_leak.py",
+             "src/wmshare/__init__.py", "docs/api_pack.json",
+             "docs/notebooks/cb_double_low.ipynb", "server.json"]
+    for rel in prose:
+        assert not mod._is_probably_binary(REPO / rel), f"{rel} 必须参与正文扫描"

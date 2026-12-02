@@ -50,6 +50,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`AGENTS.md`**：README 上限同步为 250 并写明店面化定位；新增「不要写『绕开限流』
   当卖点」的硬规则。
 
+### Fixed
+
+- **leak gate 对二进制资产的误报**：`tools/check_leak.py` 此前对全部跟踪文件做正文
+  扫描，新增的 `docs/img/open-platform-api.png` 其 zlib 压缩流恰好出现一段四字节
+  大写 ASCII 片段、命中第三方禁词正则，CI gates 三个 Python 版本全红（v4.11.1 tag
+  的 release workflow 因此在 gates 停下、未发布任何东西）。修复：二进制后缀
+  （png/jpg/gif/pdf/zip/whl/字体等）跳过正文扫描——压缩流是像素不是行文，与既有
+  「.ipynb 剥 base64 图片载荷」同一性质；内部标识/机器路径/凭证扫描仍按原文执行。
+  新增 `tests/test_host_allowlist.py::test_leak_gate_skips_binary_assets_but_not_prose`
+  守两侧：二进制确实跳过，且文本面（md/py/json/ipynb）一个都不许进白名单。
+  另一个坑：本地跑 gate 时新图尚未 `git add`，而 gate 只扫已跟踪文件，所以本地
+  全绿、CI 才红——新增二进制资产后要先 `git add` 再跑门禁。
+
 ## [4.11.0] - 2026-12-02
 
 ### Added
