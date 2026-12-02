@@ -9,6 +9,74 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.12.0] - 2026-12-02
+
+新增 6 个美股披露门面（MINOR），含一处**行为修正**（交易日历按市场路由）与一处
+**能力放开**（美股分红）。目录 385→391 个底层函数、194→200 个核心接口。
+
+### Added
+
+- **美股披露面 6 个门面**（`market.intl` 目录 1.3.0→1.4.0）：
+  - `cli.intl.query_filings(symbol, form=None, begin=None, end=None, limit=20)`——
+    EDGAR 申报清单，行含 `file_date`/`form`/`accession`/`url`（原文直链）。
+  - `cli.intl.query_filings_recent(days=7, form=None, limit=20)`——全市场近期申报
+    （日窗发现链，按 `file_date` 降序）。
+  - `cli.intl.filing_forms()`——发现面收录的 18 类申报类别。
+  - `cli.intl.holdings13f_roster()` / `_holdings(who, period="")` /
+    `_holders(symbol)`——13F 机构持仓：名单制 8 位投资者、13(f) 证券多头口径。
+
+  **三条边界照抄前必读**（目录 notes 与示例 39 同口径）：① 申报来自 EDGAR 日窗
+  发现链，**覆盖自 2026-07-31 起、不是历史全量**，发现面 18 类（内部人 3/4/5 与
+  DEF 14A / SC 13G 等代理类不在面内）；② 13F 是**名单制**而非全市场机构，且为
+  13(f) 证券**多头**口径——空头/现金/港股/A 股不在账内；③ `value` 单位随申报
+  （多数 `usd`，个别 `thousands_usd`），跨人比金额前先看 `value_unit` 字段。
+- **示例 39 `examples/39_us_disclosure.py`**：SEC 申报 + 13F 抄作业实跑，docstring
+  写明上述三条边界；离线回放显式抛 `replay_unsupported`（发现链无夹具）。
+- **美股交易日历**：`cli.calendar` 对 `us` 客户端走 NYSE 年历（airflow 新增
+  `us_trade_calendar` 采集，按 NYSE 交易所年历落库、只写开市日）。
+- **美股行业树**：实测可用（yahoo 三级 167 节点），修正此前「恒空/不可用」的
+  陈旧声明；`industry_key` 补 Y 前缀裸码。
+- **NDX 日频**：指数日频序列补齐（IXIC 键仍未注册，登记在 BACKLOG）。
+- `cli.kline.adj_factor` 美股回退路径新增 `DataFrame.attrs["adj_basis"]="qfq"` 与
+  `attrs["adj_note"]`（见 Fixed）。
+
+### Changed
+
+- **美股分红能力放开**（`disc.bonus`）：「仅 A 股」改为 **cn/hk/us**。实测
+  `dividend.history("AAPL")` 返 15 条（dps/除权日/派息日/公告日齐全、货币 USD），
+  美股窗口固定 cash 口径（除权日往前 12 个月）。两点如实注记：① 美股分红上游
+  record-level 自动链已于 2026-10-15 退役，当前靠 8-K/6-K 公告抽取增量 + 手动回补，
+  **不承诺日更**——查询前先看 `announce` 列判断覆盖到哪一期；② `payout_ratio` /
+  `net_profit` 对美股**恒 0**（上游未回填），要派息率请用 DPS ÷ 对应期 EPS 自算。
+- `disc.bonus` 的 `dps` 单位描述由「元/股」改为「**每股股利（本币）**——cn=元 /
+  us=美元，以行内 `ccy` 字段为准」。跨市场拼表时不再默认人民币。
+- **`cli.calendar` 行为修正（此前是错标，不是缺数据）**：脚本层此前硬编码
+  `cn_trade_calendar` 集合、不读会话市场，所以 **hk/us 客户端拿到的是沪深交易日**
+  ——实测 2026-11-26 感恩节，旧实现 `us.is_open` 返 True（A 股开市），真实 NYSE
+  休市。现按市场路由：`cn`→A 股年历、`us`→NYSE 年历、`hk`→**无日历档**
+  （`days`/`next` 返空、`is_open` 恒 false——宁可空也不给错数）。签名与返回形态
+  不变；依赖旧行为的代码本就在用错数据，无需迁移路径。登记见
+  [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)。
+- `cli.statements.*` 等既有面不变；`docs/GUIDE.md` §6 补日历市场边界与港美示例。
+
+### Fixed
+
+- **美股 `adj_factor` 返空表或直接抛错**：美股后复权表是 2026-03 的停更快照，
+  此前 `AAPL` 返空表、`BRK_B` 因空表缺列抛 `adj_factor: 底层缺 date/close 列`。
+  现在按「**全覆盖**」判据（不是有交集——部分重叠会给出错位残段因子，属静默给错
+  值）回退前复权：`factor = qfq_close / nr_close`，末值恒 1，并在 `attrs` 标注
+  `adj_basis="qfq"` + 说明长周期研究需交叉验证上游 qfq 老段因子。hfq 与 qfq 均未
+  覆盖请求区间时显式抛 `UsageError(code="range")`，不静默返残段。
+- `intl` 两处示例符号改 `AAPL`（原示例在 cn 客户端会撞市场校验）。
+
+### Docs
+
+- README/AI/GUIDE/QUICKSTART_EN/INDICATORS/examples 课程表/llms 全链计数与新增面
+  同步（391 底层 / 200 核心 / 223 friendly / 39 示例）。
+- `docs/BACKLOG.md` 新增「2026-12-02 美股披露面补齐」节，登记 9 项**不做/待立项**
+  并逐项写明理由（后复权新鲜度、ETF 列表、退市票池、指数成分权重、`snapshot_batch`
+  收录美股、粉单/期权/两融/tick 不做）。
+
 ## [4.11.2] - 2026-12-02
 
 纯文档批次，无接口、字段、单位或返回形态变化。
