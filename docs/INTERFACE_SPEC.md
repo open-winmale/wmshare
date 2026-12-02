@@ -72,6 +72,27 @@ schema：[../src/wmshare/_catalog/schema/domain.schema.json](../src/wmshare/_cat
 防编造链：`functions[].name` 必须能回溯 `generated/inventory.json`（`tools/validate_catalog.py`）；
 上游新增 helper 未登记 → inventory 反向差集 FAIL，登记 `INTERNAL_HELPERS` 后重跑。
 
+### 3.1 门面 docstring 文案规范（api_pack `intro` 来源）
+
+`tools/gen_api_docs.py` 把方法 docstring 的**首行摘要**取为接口 `desc`（签名句），
+**正文段落**经 `_doc_paragraphs`（去 `:param`、空行分段、段内并一行）取为 `intro`
+（开放平台接口文档的场景介绍）。写作规则：
+
+- **结构对标主流数据平台**：使用场景（谁用、干什么）→ 取数姿势（与兄弟接口分工、
+  循环姿势）→ 限制与成本（窗口/上限/单位口径）。1~3 段；简单接口一段即可，
+  但不得为空（成页接口 intro 非空有门禁）。
+- **事实纪律**：只写 yaml 合同、类 docstring、LIMITS.md 里有的口径；单位/上限/
+  频率/日期不确定就不写，宁缺毋编。
+- **格式约束**：79 列硬换行；行内代码用 reST 双反引号（``code``，渲染层自动转）；
+  少量 `**加粗**` 可以；`- ` 条目行允许（各自成段）；不用 markdown 链接/表格，
+  不在 `**加粗**` 内嵌行内代码（渲染层不解析嵌套）。
+- **`:param` 行是合同**（参数说明进 api_pack params.desc）：不得截断——曾发生
+  `valuation.daily_basic` begin 说明写半句截断的事故；说明里需要默认值语义时
+  写全（默认值列已结构化，文字不必重复「默认 X」，但要写清 None 哨兵语义）。
+- 范例：`KlineApi.bars`（场景/成本/坑位三段俱全）。改 docstring 后重跑
+  `python tools/gen_api_docs.py`，`tests/test_docs.py` 与开放平台侧
+  `pnpm gen:api-docs` 级联。
+
 ## 4. 单位台账（units.yaml）
 
 - 默认口径铁律：**率=小数、额=元、量=股**全库默认。

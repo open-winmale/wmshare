@@ -167,6 +167,21 @@ COMPOSITE_EXAMPLES: dict[str, list[str]] = {
         "rank = cli.etf.rank(\"510300\")                        # 榜单指标（→etf_rank）",
         "series = cli.etf.nav(\"510300\", mode=\"series\")       # 净值序列（默认 latest；仅 nav 消费 mode）",
     ],
+    "kline": [
+        "fac = cli.kline.adj_factor(\"600519\", n=30)           # 累计因子（ipo 起算，date/factor）",
+        "last = fac[\"factor\"].iloc[-1]                         # 归一因子 = 末值（最新日恒为 1）",
+        "normed = fac.assign(factor=fac[\"factor\"] / last)      # qfq 口径归一因子序列",
+    ],
+    "index": [
+        "wk = cli.index.bars(\"index.hs300\", freq=\"W\", n=52)   # 沪深300 近 52 周（SDK 侧重采样）",
+        "mo = cli.index.bars(\"index.hs300\", freq=\"M\", n=24)    # 月 K；date 为周期内最后交易日",
+        "wk[\"close\"].iloc[-1]                                  # 未走完周期 close=最新交易日收盘",
+    ],
+    "dividend": [
+        "rep = cli.dividend.diagnose([\"600519\", \"000858\"])     # 原生批量四维评分（勿逐票循环）",
+        "item = rep[\"data\"][\"items\"][0]                        # score.parts / floor_explain / rank / flags",
+        "deep = cli.dividend.diagnose(\"600519\", include_history=True)  # 逐票带分红史（deep 档，贵）",
+    ],
 }
 
 # 返回说明覆盖（目录 shape 过粗的动态列表返回，按上游实现补字段级说明；

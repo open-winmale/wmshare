@@ -380,6 +380,14 @@ cli.kline.is_etf("600519")
 | `begin` | string | 否 | `None` | 起始日期（含，YYYY-MM-DD），须与 end 同时提供；与 n 互斥 |
 | `end` | string | 否 | `None` | 结束日期（含） |
 
+**示例**
+
+```python
+fac = cli.kline.adj_factor("600519", n=30)           # 累计因子（ipo 起算，date/factor）
+last = fac["factor"].iloc[-1]                         # 归一因子 = 末值（最新日恒为 1）
+normed = fac.assign(factor=fac["factor"] / last)      # qfq 口径归一因子序列
+```
+
 ### 场内 ETF 说明
 
 ETF 日 K 与个股同构：`cli.kline.bars("510300", n=30)`；`cli.kline.is_etf(...)` 判别场内基金。ETF 分钟线与股票同一 seal 链路：`cli.kline.min1("510300")` （盘中当日）与 `cli.kline.min_bars("510300", day)`（历史，1 分钟 close + 当日累计量额、无 OHLC；从上线日起累积）。`live`/`bars_live` 仍拦截（ETF 日 K warm 未做）。
@@ -884,7 +892,7 @@ cli.margin.latest("600519")
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `limit` | integer | 否 | `60` | 条数，默认 60（每交易所日一行；跨交易所同日并存）； |
+| `limit` | integer | 否 | `60` | 条数，默认 60（每交易所日一行）；长历史需分批 |
 
 **输出字段**
 
@@ -1211,7 +1219,7 @@ cli.stocks.industries()
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `industry` | string | 是 | — | 行业键 "industry.S48"、行业代码 "S48"、或中文名（如 "银行"； |
+| `industry` | string | 是 | — | 行业键 "industry.S48"、代码 "S48" 或中文名；未命中报错列候选 |
 | `top_n` | integer | 否 | `None` | 只取前 N 条（客户端截断；None=全量，单行业最大几百行） |
 
 **输出字段**
@@ -2053,16 +2061,12 @@ cli.cbond.universe_codes()
 
 数字只从 `payload` 里拷贝，缺条目即抛 `LookupError`——不补猜测值。
 
-缺省取事实包的快照日）
-
-演练写临时目录时传绝对路径，配图存在性校验才能定位到真实文件
-
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `payload` | object | 是 | — | ``daily()`` 返回的事实包 |
-| `date` | string | 否 | `None` | 文件名日期（``YYYY-MM-DD`` 或 ``YYYYMMDD``，2.0 起统一接受 ISO； |
+| `date` | string | 否 | `None` | 文件名日期（ISO 或 YYYYMMDD；缺省取事实包的快照日） |
 | `campaign` | string | 否 | `None` | UTM campaign（缺省 ``day{date}cb``） |
-| `fig_dir` | string | 否 | `'figs'` | 正文图片链接前缀；正式发布用相对路径 ``figs``， |
+| `fig_dir` | string | 否 | `'figs'` | 正文图片链接前缀；正式发布用 ``figs``，演练传绝对路径 |
 
 **`cli.cbond.daily`** — 跑一期可转债日更，返回事实包（三层口径 + 三道闸 + 状态机 + 事件日历）。
 
@@ -2080,13 +2084,11 @@ cli.cbond.universe_codes()
 
 需要 matplotlib：`pip install "wmshare[figures]"`。
 
-缺省取事实包快照日）
-
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `payload` | object | 是 | — | ``daily()`` 返回的事实包 |
 | `out_dir` | string | 是 | — | 输出目录（不存在则创建） |
-| `date` | string | 否 | `None` | 文件名日期（``YYYY-MM-DD`` 或 ``YYYYMMDD``，2.0 起统一接受 ISO； |
+| `date` | string | 否 | `None` | 文件名日期（ISO 或 YYYYMMDD；缺省取事实包快照日） |
 | `klines` | object | 否 | `None` | 通道图用的日 K（缺省取事实包里的 featured_klines） |
 
 **示例**
@@ -2300,6 +2302,14 @@ cli.index.universe_keys()
 | `begin` | string | 否 | `None` | 起始日期（含，YYYY-MM-DD），须与 end 同时提供 |
 | `end` | string | 否 | `None` | 结束日期（含） |
 
+**示例**
+
+```python
+wk = cli.index.bars("index.hs300", freq="W", n=52)   # 沪深300 近 52 周（SDK 侧重采样）
+mo = cli.index.bars("index.hs300", freq="M", n=24)    # 月 K；date 为周期内最后交易日
+wk["close"].iloc[-1]                                  # 未走完周期 close=最新交易日收盘
+```
+
 ## 期货
 
 **2.0 新面** `cli.futures`：连续合约 read 面（store 直读 `futures.query_bars`；须 cn 客户端；量=手、金额=万元为期货原生口径）。日频只含交易日，最新一根随上游日更；周/月线为上游周期 bar（成交量为周期合计），SDK 不做二次聚合；外盘仅日线：
@@ -2404,7 +2414,7 @@ cli.futures.snapshot(fut_code="RB.SHF")
 | `n` | integer | 否 | `None` | 取最近 n 根（默认 120；与 begin/end 二选一） |
 | `begin` | string | 否 | `None` | 开始日期 YYYY-MM-DD（含当日；须与 end 成对） |
 | `end` | string | 否 | `None` | 结束日期 YYYY-MM-DD（含当日） |
-| `freq` | string | 否 | `None` | ``d``（默认，11 字段）/ ``w``（8 字段）/ ``m``（8 字段）； |
+| `freq` | string | 否 | `None` | ``d``（默认，11 字段）/ ``w`` / ``m``（各 8 字段）；长区间建议 m |
 | `fields` | object | 否 | `None` | 列投影（字段名/``sas`` 列表，如 ``["date", "close"]``） |
 
 **输出**：DF · 历史K线（date 升序；日频只含交易日、无周末占位行；日频 11 字段/周月 8 字段，价=元、量=手、额=万元；date 为周期起点口径：月=当月 1 日、周=ISO 周一、日=当日）
@@ -3138,8 +3148,7 @@ cli.fx.list()
 ### 美国宏观序列（`cli.us_macro`）
 
 - **口径铁律**：本域**不做统一单位换算**——GDP 是十亿美元（Billions of Dollars）、 UNRATE 是百分数（Percent）、PAYEMS 是千人（Thousands of Persons）。跨序列比较 前必须先读 :meth:`series_meta` 的 `units`，否则量级必错。这与 `cli.macro` （国产指标码，单位已归一为元/点/小数）是两套东西，勿混。
-- 典型动线：:meth:`topics` 看有哪些序列 → :meth:`search` 按中文/英文找 id → :meth:`series_meta` 读单位与状态 → :meth:`points` 取升序点序列。
-- `status="pre_approval_required"` 的序列在上游即被版权粘住，永不抓取 （`has_data=False` 如实标注，不会自动补数）。
+- 典型动线：:meth:`topics` 看有哪些序列 → :meth:`search` 按中文/英文找 id →
 
 #### `cli.us_macro.topics` — 美宏观主题树
 
@@ -3293,6 +3302,8 @@ cli.statements.audit("600519")
 
 **`cli.statements.balance`** — 资产负债表（fin_balance 宽表；cn/hk/us）→ DataFrame（k=科目原文，vals=各期值）。
 
+资产结构/杠杆/流动性分析场景：行 `{k: 披露科目原文, cn: 同名, vals: {期次: 值}}`，值=披露原币（CN=元/HK=港币/US=美元）、季度粒度； 列名不做 CN 口径翻译，科目映射由消费侧按注册表负责。年轴纵比用缺省 `"annual"`，季度节奏用 `"quarter"`；两档都要时传 `"both"` （同一批季度文档只付一遍 store 读取钱）。利润/现金流/比率速查分别 用 `income()`/`cashflow()`/`indicators()`。
+
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场） |
@@ -3300,6 +3311,8 @@ cli.statements.audit("600519")
 | `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）\| "quarter"（季报全档 Q1..Q4）\| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4） |
 
 **`cli.statements.cashflow`** — 现金流量表（fin_cashflow 宽表；cn/hk/us）→ DataFrame（k=科目原文，vals=各期值）。
+
+造血能力/利润质量场景（经营现金流与净利润的背离检查）：行 `{k, cn, vals: {期次: 值}}`，值=披露原币、列名=披露科目原文。常见 姿势：与 `income()` 同窗口各取一次，按期次键对齐后比经营现金流 净额 vs 归母净利润；比率速查（如现金流质量类指标）先看 `indicators()` 是否已供，不必从科目行手工拼。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -3309,6 +3322,8 @@ cli.statements.audit("600519")
 
 **`cli.statements.income`** — 利润表（fin_income 宽表；cn/hk/us）→ DataFrame（k=科目原文，vals=各期值）。
 
+盈利能力/收入成本结构场景：行 `{k, cn, vals: {期次: 值}}`，值=披露 原币、列名=披露科目原文（映射消费侧按注册表负责）。坑位：金融业细分 科目（保险/分保、证券手续费子项、银行利息分项等 32 键）在宽表中键 存在但恒 0——消费请改用聚合键（银行 `interestIncome` 族、证券 `netIncomefromFeesandCommissions` 等），完整映射见 `docs/STATEMENTS_GOVERNANCE.md` §9.1。财务比率速查用 `indicators()`，不必从科目行手工拼。
+
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场） |
@@ -3316,6 +3331,8 @@ cli.statements.audit("600519")
 | `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）\| "quarter"（季报全档 Q1..Q4）\| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4） |
 
 **`cli.statements.indicators`** — 主要指标（fin_indicator 宽表；cn/hk/us）→ DataFrame（k=指标原文，vals=各期值）。
+
+财务比率速查/跨票横向对比场景：ROE/EPS 类主要指标按披露原文列名 直出（行 `{k, cn, vals: {期次: 值}}`，披露原币），不必从三表科目 行手工拼比率。坑位：金融业部分细分指标（如保险已赚保费 `earnedPremium`）只在本宽表供键；键存在但恒 0 的子项清单与替代 聚合键见 `docs/STATEMENTS_GOVERNANCE.md` §9.1。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -3596,7 +3613,7 @@ cli.valuation.hist_stats("600519", metric="pe", window="3y")
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位 A 股裸码（自动归一前缀/后缀） |
-| `begin` | string | 否 | `None` | ISO 起日（含），**必传**——缺省开区间按票 × 全窗口（≤1,500 |
+| `begin` | string | 否 | `None` | ISO 起日（含），必传——缺省开区间按票回拉全窗口（上限 1,500 日文档，≈2~2.6 万 EC/票） |
 | `end` | string | 否 | `None` | ISO 止日（含），``None``/``""`` = 今天 |
 | `fields` | object | 否 | `None` | list[str] / 逗号字符串 / ``None``（全部 10 个） |
 
@@ -3617,7 +3634,7 @@ cli.valuation.daily_basic("600519", begin="2026-01-01", end="2026-03-31")
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbols` | object | 是 | — | 标的清单（list/tuple；``>=200`` 票时提示成本量级） |
-| `begin` | string | 否 | `None` | ISO 起日（含），**必传**——缺省开区间按票 × 全窗口（≤1,500 |
+| `begin` | string | 否 | `None` | ISO 起日（含），**必传**——缺省开区间按票回拉全窗口（上限 1,500 日文档） |
 | `end` | string | 否 | `None` | ISO 止日（含），``None``/``""`` = 今天 |
 | `fields` | object | 否 | `None` | list[str] / 逗号字符串 / ``None``（全部 10 个） |
 
@@ -4410,7 +4427,7 @@ cli.notice.categories()
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `key` | string | 是 | — | 类目键（见 ``categories()`` 返回），或任意自定义正则 |
+| `key` | string | 是 | — | 类目键；未知键原样透传（可直接传自定义正则） |
 
 **输出**：string · NOTICE_TYPE 匹配正则
 
@@ -4918,7 +4935,7 @@ cli.forecast.next_disclosure("600519")
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位裸码 |
-| `limit` | integer | 否 | `None` | 条数，默认 20；服务端单次上限 500（分红十年≈80 条， |
+| `limit` | integer | 否 | `None` | 条数，默认 20；服务端单次上限 500，超限显式报错 |
 | `begin` | string | 否 | `None` | 起始日期（含，YYYY-MM-DD，按除权日），须与 end 同时提供；上限 5 年 |
 | `end` | string | 否 | `None` | 结束日期（含） |
 
@@ -5227,12 +5244,18 @@ cli.dividend.decomp(symbols=["600519", "000001"], years=3)
 
 每票回四维评分逐项解释（`score.parts`）、静态下限双腿复原 （`floor_explain`，残差 `gate_uncertain` 如实标注）、榜内位置 （`rank`）与十年国债参照。`flags` 硬修正必须透传不静默： payout_danger / decaying_high_yield / verify_data / floor_blind。
 
-逐票读贵）
-
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbols` | string | 是 | — | 单码或代码数组——原生批量一次调用，勿逐票循环 |
-| `include_history` | boolean | 否 | `False` | True 才逐票带分红史+方案（deep 档；批量不要开， |
+| `include_history` | boolean | 否 | `False` | True 才逐票带分红史+方案（deep 档；批量勿开，逐票读贵） |
+
+**示例**
+
+```python
+rep = cli.dividend.diagnose(["600519", "000858"])     # 原生批量四维评分（勿逐票循环）
+item = rep["data"]["items"][0]                        # score.parts / floor_explain / rank / flags
+deep = cli.dividend.diagnose("600519", include_history=True)  # 逐票带分红史（deep 档，贵）
+```
 
 ### 股东治理与股本——十大股东/质押/解禁/机构/高管/回购/重组/担保/诉讼（`cli.equity`）
 
@@ -6393,12 +6416,16 @@ cli.intl.issue_info("00700")
 
 **`cli.etf.asset`** — ETF 资产配置（信封：五类占净值比小数 + net_asset 元；→script view fund_asset）。
 
+资产配置场景：股票/债券/现金/其他/基金五类占净值比（小数）+ 规模， 按季披露。SDK 方法名 `asset` 内部映射到 script view `fund_asset`——禁止把方法名当 view 直传（脚本只认后者）。
+
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位裸码（自动归一前缀/后缀；港股 5 位、美股字母码） |
 | `mode` | string | 否 | `'latest'` | 返回模式（"latest"=最新一条 / "series"=序列；ETF 九视图共用） |
 
 **`cli.etf.card`** — ETF 档案卡（信封：合并档案/净值/份额/分红；mode=latest\|series）。
+
+ETF 一页通览场景（标的一览/概览卡）：合并档案、净值、份额、分红、 组合、产品档案与新鲜度角标——九视图的「全量打包」版。只要单一维度 用对应视图方法（`nav()`/`share()`/`div()`…）更省；`mode` 对本视图无效（仅 `nav` 消费）。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -6407,12 +6434,16 @@ cli.intl.issue_info("00700")
 
 **`cli.etf.div`** — ETF 分红（信封：历史分红行；mode=latest\|series）。
 
+分红历史场景：ETF 历史分红行（分红频率/到账节奏跟踪）。A 股个股 分红走 `cli.dividend`（披露源与口径不同）。
+
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位裸码（自动归一前缀/后缀；港股 5 位、美股字母码） |
 | `mode` | string | 否 | `'latest'` | 返回模式（"latest"=最新一条 / "series"=序列；ETF 九视图共用） |
 
 **`cli.etf.nav`** — ETF 净值（信封：基金净值 + 规模 net_asset 元；mode=latest\|series）。
+
+净值/规模跟踪场景：`mode="latest"`（默认）取最新净值与规模 `net_asset`（元），`mode="series"` 展开近 N 期净值序列——九视图 中唯一消费 `mode` 的视图。坑位：`net_asset` 上游量级异常（疑 管道口径变更），门面已置空该字段并在 `data.note` 说明——净值/ 份额照常返回，上游修复前**不要用 `net_asset` 估算基金规模**。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -6421,12 +6452,16 @@ cli.intl.issue_info("00700")
 
 **`cli.etf.portfolio`** — ETF 持仓（信封：最新披露季 top10；mode=latest\|series）。
 
+持仓穿透场景：最新披露季 top10 持仓行（`holdings` 空数组=该季 未披露，诚实缺省）。按季披露、非实时持仓；指数成分查询走 `cli.index`。
+
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位裸码（自动归一前缀/后缀；港股 5 位、美股字母码） |
 | `mode` | string | 否 | `'latest'` | 返回模式（"latest"=最新一条 / "series"=序列；ETF 九视图共用） |
 
 **`cli.etf.premium`** — ETF 折溢价率（信封：premium_pct 小数；mode=latest\|series）。
+
+折溢价监控场景：`premium_pct`（SDK 已换算小数）随二级市场价与 净值日期给出——申赎套利/高溢价风险检查用。盘中实时价走 `cli.kline.live`。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -6435,12 +6470,16 @@ cli.intl.issue_info("00700")
 
 **`cli.etf.profile`** — ETF 产品档案（信封：基金公司/跟踪标的/费率等；mode=latest\|series）。
 
+产品档案场景：基金公司/跟踪标的/费率等静态档案——选基对比与尽调 卡片用。
+
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位裸码（自动归一前缀/后缀；港股 5 位、美股字母码） |
 | `mode` | string | 否 | `'latest'` | 返回模式（"latest"=最新一条 / "series"=序列；ETF 九视图共用） |
 
 **`cli.etf.rank`** — ETF 榜单指标（chg_w1/m1/m3、flow_20、premium_mean、net_asset；→script view etf_rank）。
+
+榜单指标场景：近 1 周/1 月/3 月涨幅（`chg_w1/m1/m3`，小数）、 `flow_20` 资金流、`premium_mean`、`net_asset` 等榜单指标—— 同类比较/雷达图数据源。SDK 方法名 `rank` 内部映射到 script view `etf_rank`；`mode` 对本视图无效（仅 `nav` 消费）。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -6449,6 +6488,8 @@ cli.intl.issue_info("00700")
 | `limit` | integer | 否 | `None` | 返回条数上限 |
 
 **`cli.etf.share`** — ETF 份额（信封：fd_share 份；mode=latest\|series）。
+
+份额变动场景：`fd_share`（SDK 已由亿份换算为份）——规模跟踪与 申赎热度分析的输入；净值序列用 `nav(mode="series")`。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|

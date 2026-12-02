@@ -612,6 +612,18 @@ class KlineApi(_Api):
     def batch_live(self, symbols: list[str], _raw: bool = False) -> dict:
         """多标的盘中快照（单次请求，返回 {symbol: bar}）。
 
+        多票盯盘/候选池实时价一次拉回的场景（自选股轮询、池内标的盘中筛选）：
+        单次请求逐票返回，替代逐票 ``live()`` 循环。字段与 ``live()`` 同源
+        同单位（价=元、量=股、涨跌幅=小数）。
+
+        与 ``snapshot()`` 批量的分工：``snapshot`` 批量路径为索引 EOD 快照
+        （价非实时 tick），盘中实时价用本接口。仅股票：场内 ETF 无盘中 bar
+        （同 ``live()``，ETF 盘中分钟请用 ``min1``）；指数键（``index.hs300``
+        等）在本入口无数据——上游另有指数专用入口，SDK 不自动改写路由。
+
+        单批上限同 ``Client(max_limit=...)``（超限显式报错）；跨市场混批
+        直接报错（与 ``batch_iter``/``batch_all`` 同一条铁律）。
+
         :param symbols: 标的列表（自动去重与归一），单次上限同 ``Client(max_limit=...)``
         """
         if self._c.max_limit is not None and len(symbols) > self._c.max_limit:
@@ -756,6 +768,9 @@ class MoneyflowApi(_Api):
              _raw: bool = False, _fields: Any = None) -> Any:
         """资金流历史（DataFrame：date/net_mf/elg_net/lg_net/md_net/sm_net，date 升序）。
 
+        个股资金流向历史序列，资金面走势与买卖力量分析；最新一日用
+        ``last()``，全市场当日截面用 ``live()``，板块口径走 ``board`` 域。
+
         :param n: 条数，默认 20，单次上限 500（服务端拒绝更大值，超限抛 LimitError
             引导分页）。区间查询：显式传 n=只取区间内最近 n 根（不补页）；
             不传 n=自动锚点切片补齐（每片 ≤ min(max_limit, 500)，覆盖 begin 即停）
@@ -837,7 +852,16 @@ class MoneyflowApi(_Api):
         return _per_symbol(rows, lambda r: r[0] if r else None)
 
     def live(self, symbol: str, _raw: bool = False) -> Any:
-        """资金流当日读数（外部公开源、短 TTL、非盘中行情、仅 A 股）；无快照时返回 None。"""
+        """资金流当日读数（外部公开源、短 TTL、非盘中行情、仅 A 股）；无快照时返回 None。
+
+        「今天这只票主力净流入多少」的当日读数场景：五字段
+        （net_mf/elg_net/lg_net/md_net/sm_net）与 ``bars()`` 行同族、金额=元。
+        历史序列用 ``bars()``；全市场一日横截面用 ``board()``（服务端索引直出，
+        按主力净流入降序）。
+
+        口径边界由源属性决定：外部公开源、短 TTL 缓存，非逐笔 Level-2、
+        非盘中行情；无快照时返回 ``None``。
+        """
         return self._c.call("moneyflow.query_last_live", sym=symbol, _raw=_raw)
 
     def board(self) -> Any:
@@ -861,6 +885,11 @@ class MarginApi(_Api):
     def query(self, symbol: str, limit: int = 20, _fields: Any = None) -> Any:
         """个股两融历史（DataFrame：trade_date/fin_buy_amt/fin_repay_amt/fin_balance/…，升序）。
 
+        看个股信用杠杆热度与收敛趋势的场景：融资买入/偿还/余额、融券卖出/
+        偿还/余量逐日行表（金额=元、量=股，date 升序）。只要最新一日用
+        ``latest()``；市场整体两融水位用 ``market_summary()``；判断某票是否
+        在两融标的名单用 ``universe()``。仅 A 股（沪深交易所两融披露口径）。
+
         :param limit: 条数，默认 20
         :param _fields: 列投影（list/逗号串），在排序后执行；不降 EC
         """
@@ -869,7 +898,12 @@ class MarginApi(_Api):
             _fields=_fields)
 
     def latest(self, symbol: str) -> Any:
-        """最新一日两融单行，字段同 ``query()``。"""
+        """最新一日两融单行，字段同 ``query()``。
+
+        盘后快查「该票当前融资余额/融券余量」的单点场景：免翻历史行表，
+        一次请求拿最新披露日一行（dict）。要趋势（余额升降、杠杆收敛）
+        用 ``query()`` 拉序列；市场级汇总用 ``market_summary()``。
+        """
         return self._c.call("margin.latest", sym=symbol)
 
     def market_summary(self, limit: int = 60, _fields: Any = None) -> Any:
@@ -879,8 +913,7 @@ class MarginApi(_Api):
         服务端按交易日披露（约 17:00 后），非交易日不刷新。源无「融资偿还额/
         融券偿还量」两列（上游未披露，不造假填充），其余 6 列齐全。
 
-        :param limit: 条数，默认 60（每交易所日一行；跨交易所同日并存）；
-            长历史（如 3 年 ≈1,500 行）需 ``Client(max_limit=None)`` 或分批
+        :param limit: 条数，默认 60（每交易所日一行）；长历史需分批
         :param _fields: 列投影（list/逗号串），在排序后执行；不降 EC
         """
         return _out(_sort_rows_by_date(
@@ -914,6 +947,14 @@ class CalendarApi(_Api):
 
     def days(self, begin: str, end: str, limit: int | None = None) -> Any:
         """区间内交易日（DataFrame：date 升序；跨年自动合并年档）。
+
+        回测/窗口计算的前置面：把自然日区间换算成交易日序列（数交易日、
+        对齐日期轴、找「N 个交易日以前」的锚点）。单日判断用 ``is_open()``；
+        从某日往后推 N 个交易日用 ``next()``。
+
+        数据为交易所年历年档（每年 11 月定稿后灌当年+次年）：跨年区间自动
+        合并年档，次年历未灌时返回行数即实际覆盖度（不报错）；仅 A 股日历
+        （无港美交易日历）。
 
         :param begin: 起始日期（含，YYYY-MM-DD）
         :param end: 结束日期（含）
@@ -962,11 +1003,25 @@ class CbondApi(_Api):
         return _out(self._c.call("cbond.board", _raw=_raw), raw=_raw)
 
     def latest_quotes(self, _raw: bool = False) -> Any:
-        """全市场转债最新快照（按日更新；行字段经 fmt_quote 规范化）。"""
+        """全市场转债最新快照（按日更新；行字段经 fmt_quote 规范化）。
+
+        全市场一日横截面场景：候选池筛选/排序（双低、溢价率、余量等）一次
+        取回，每债取 ``asOf`` 最新一行。转股溢价率与票面利率按目录 units
+        声明换算为小数；在市判据用 ``outstanding`` 字段（余额>0 且未到期）
+        ——仅判 ``remainSize>0`` 会把已到期债当在标。
+
+        分工：要每债最新条款事件/盘中价/强赎计数/下修地板价用 ``board()``
+        （本接口行的超集，全市场重计算更贵）；按正股找关联债用 ``of_stock()``。
+        """
         return _out(self._c.call("cbond.latest_quotes", _raw=_raw), raw=_raw)
 
     def of_stock(self, symbol: str, _raw: bool = False) -> Any:
         """正股关联的转债快照行。
+
+        正股视角场景：一家公司可能并存多只转债，按正股代码一次取回其全部
+        关联债的快照行（含已到期历史债，键位同 ``latest_quotes()``）。筛在市
+        债用 ``outstanding`` 字段过滤（余额>0 且未到期）。要全市场横截面用
+        ``latest_quotes()``/``board()``。
 
         :param symbol: 正股代码（6 位裸码）
         """
@@ -990,6 +1045,13 @@ class CbondApi(_Api):
     def call_hits(self, symbol: str, trig: float) -> Any:
         """正股近窗收盘 ≥ 强赎触发价 trig 的交易日数（int）。
 
+        强赎条款监控场景：判断正股是否临近满足强赎条件（触发价按面值 100
+        口径给正股价，如 ``trig=130.0``）。服务端统计近 30 个交易日内无复权
+        收盘 ≥ 触发价的天数，仅股价已跨线时返回。
+
+        坑位：勿以单日价判定已满足——条件看的是近窗天数累计，本接口给的就
+        是这个计数；全市场批量盯强赎用 ``board()``（面板自带 callHits 列）。
+
         :param symbol: 正股代码（6 位裸码）
         :param trig: 强赎触发价（元，面值 100 口径的正股价）
         """
@@ -997,6 +1059,12 @@ class CbondApi(_Api):
 
     def kline_window(self, symbol: str, n: int) -> Any:
         """转债日 K 窗口（列式 MAP：open/close/high/low/volume/amount；不复权）。
+
+        列式原样窗口（store 直读）：``samplingName`` 为降序、需自行反转。
+        日常取日 K 建议用 ``bars()``——已转每根一行、date 升序、量=张。
+        ``board()`` 不含成交量额：全市场成交额/换手率须经本接口批量补
+        （``call_batch``，标的参数名 ``code``，一次 eval 拼 MAP 即覆盖全表，
+        每批 ≤120 只；省请求次数不省 EC）。
 
         :param symbol: 转债代码
         :param n: 窗口根数（服务端单次上限 1000，超过显式报错）
@@ -1042,7 +1110,12 @@ class CbondApi(_Api):
         return _out(_sort_rows_by_date(rows), _fields=_fields)
 
     def universe_codes(self, _raw: bool = False) -> Any:
-        """转债代码全集（与快照口径一致）。"""
+        """转债代码全集（与快照口径一致）。
+
+        池构建/批量取数的前置面：先拿全集再逐债或 ``call_batch`` 拉窗口，
+        避免手维护代码表（口径与 ``latest_quotes()``/``board()`` 快照一致；
+        在市判据用 ``outstanding`` 字段）。
+        """
         return _out(self._c.call("cbond.universe_codes", _raw=_raw), raw=_raw)
 
     # ---- 研究级组合接口：取数 → 规则 → 事实包 → 成稿/出图，一条链路。----
@@ -1080,11 +1153,9 @@ class CbondApi(_Api):
         数字只从 ``payload`` 里拷贝，缺条目即抛 ``LookupError``——不补猜测值。
 
         :param payload: ``daily()`` 返回的事实包
-        :param date: 文件名日期（``YYYY-MM-DD`` 或 ``YYYYMMDD``，2.0 起统一接受 ISO；
-            缺省取事实包的快照日）
+        :param date: 文件名日期（ISO 或 YYYYMMDD；缺省取事实包的快照日）
         :param campaign: UTM campaign（缺省 ``day{date}cb``）
-        :param fig_dir: 正文图片链接前缀；正式发布用相对路径 ``figs``，
-            演练写临时目录时传绝对路径，配图存在性校验才能定位到真实文件
+        :param fig_dir: 正文图片链接前缀；正式发布用 ``figs``，演练传绝对路径
         """
         from wmshare.cb import article as A
 
@@ -1108,8 +1179,7 @@ class CbondApi(_Api):
 
         :param payload: ``daily()`` 返回的事实包
         :param out_dir: 输出目录（不存在则创建）
-        :param date: 文件名日期（``YYYY-MM-DD`` 或 ``YYYYMMDD``，2.0 起统一接受 ISO；
-            缺省取事实包快照日）
+        :param date: 文件名日期（ISO 或 YYYYMMDD；缺省取事实包快照日）
         :param klines: 通道图用的日 K（缺省取事实包里的 featured_klines）
         """
         from wmshare.cb import article as A
@@ -1135,12 +1205,24 @@ class IndexApi(_Api):
     """
 
     def keys(self) -> Any:
-        """可用指数键列表（``members``/``weights``/``valuation`` 的 key 取值域）。"""
+        """可用指数键列表（``members``/``weights``/``valuation`` 的 key 取值域）。
+
+        先校验后取数的场景：``key`` 勿臆造（传入未注册键上游会拒绝，SDK 以
+        ``ServerError`` 透出）。本方法返回服务端全部注册键；只要「有名录支撑、
+        可整体法估值/可算分位」的键用 ``universe_keys()``（宽基/申万一级/
+        红利分组返回）。
+        """
         return _out(self._c.call("indices.keys"))
 
     def members(self, key: str, sort_by: str | None = None,
                 top_n: int | None = None) -> Any:
         """指数成分股（含市值/估值中枢，可按 mv/pe/pb/roe/ps 排序）。
+
+        成分横截面场景：行含 mv/pe_ttm/pb/ps_ttm/roe_ttm/close/percent，
+        其中 roe_ttm/pe_ttm 等为指标层原值（比率=小数、估值=倍数口径），
+        SDK 不再换算。成分绑当前时点（无日期参数）——要 begin 时点的成分
+        名单快照（前向 PIT 长表）用 ``members_history()``；按披露权重看头部
+        集中度用 ``weights()``。
 
         :param key: 指数键（见 ``keys()``）
         :param sort_by: 排序字段（mv/pe/pb/roe/ps）
@@ -1155,6 +1237,11 @@ class IndexApi(_Api):
 
     def weights(self, key: str, top_n: int | None = None) -> Any:
         """指数权重股（披露权重降序；weight 为小数，0.071 = 7.1%）。
+
+        头部集中度/权重股联动场景：``weight`` 为披露权重（上游已换算小数，
+        SDK 不再处理），行附 mv/pe_ttm/roe_ttm。``key`` 未注册时上游返回
+        HTTP 500（``ServerError`` 透出，不降级为空数组）——先用 ``keys()``
+        校验键。要成分估值中枢排序（mv/pe/pb/roe/ps）用 ``members()``。
 
         :param key: 指数键（见 ``keys()``）
         :param top_n: 只取前 N 条
@@ -1195,6 +1282,15 @@ class IndexApi(_Api):
 
     def valuation(self, key: str, points: int | None = None) -> Any:
         """宽基估值时序（信封：``data.series`` 为 DataFrame，d/pe/pb 按 d 升序）。
+
+        整体法 PE/PB 季采样 + 当前值/股息率的场景：自算分位、画估值带。可用
+        键由 ``universe_keys()`` 枚举（宽基/申万一级/红利）。``series`` 为季
+        采样点（SDK 已按 ``d`` 升序），可自行算分位；上游未供数的键 ``pb``/
+        ``dv`` 为 0、``pe`` 为 null；股息率只有当前值、无历史序列（不出股息率
+        分位）。
+
+        分工：要现成的历史分位（3/5/10 年窗口、周频约 14 年跨度）用
+        ``trend()``——平台预热缓存，指数估值分位的推荐基座。
 
         :param key: 指数键（见 ``keys()``）
         :param points: 季采样点数；series 可自行算分位
@@ -1485,6 +1581,8 @@ class StocksApi(_Api):
     def industries(self, level: int | None = None) -> Any:
         """行业目录（standard: sw2021 申万 | hsi 恒生）。
 
+        行业分类目录，行业筛选与代码映射的字典入口。
+
         :param level: None=全部层级；1..3=指定级
         行字段：symbol/name/level/parent/standard。
         """
@@ -1496,8 +1594,9 @@ class StocksApi(_Api):
     def industry_members(self, industry: str, top_n: int | None = None) -> Any:
         """行业成分股（任意层级节点；行字段同 ``list()``）。
 
-        :param industry: 行业键 "industry.S48"、行业代码 "S48"、或中文名（如 "银行"；
-            中文名未命中/多候选时报错并列出候选）
+        给定行业取成份股清单，行业面扫描与轮动分析的成员侧入口。
+
+        :param industry: 行业键 "industry.S48"、代码 "S48" 或中文名；未命中报错列候选
         :param top_n: 只取前 N 条（客户端截断；None=全量，单行业最大几百行）
         """
         ind = str(industry)
@@ -1540,6 +1639,9 @@ class StocksApi(_Api):
 
     def limit_price(self, symbol: str) -> Any:
         """单票当日涨跌停价（未收录/停牌返回 None）。
+
+        单票指定日涨跌停价格（A 股制度价），回测撮合与价格边界校验；全市场
+        当日用 ``limit_prices()``，历史序列用 ``limit_price_history()``。
 
         :param symbol: 6 位裸码（也接受 .SH/.SZ/.BJ 后缀）
         :returns: dict · 字段同 limit_prices
@@ -1670,6 +1772,8 @@ class StocksApi(_Api):
                         end: str = "") -> Any:
         """单票停复牌事件（按交易日升序）。
 
+        单票停复牌事件历史，流动性风险评估与回测停牌处理。
+
         :param symbol: 6 位裸码（也接受 .SH/.SZ/.BJ 后缀）
         :param begin: 起始日 YYYY-MM-DD（空=不限）
         :param end: 结束日 YYYY-MM-DD（空=不限）
@@ -1682,6 +1786,8 @@ class StocksApi(_Api):
 
     def name_history(self, symbol: str) -> Any:
         """单票简称变更史（按生效日升序；ST 段带 is_st 标记）。
+
+        证券曾用名变更历史，更名事件研究与历史数据回溯对齐。
 
         :param symbol: 6 位裸码（也接受 .SH/.SZ/.BJ 后缀）
         :returns: DataFrame/行表 · name/start_date/end_date/ann_date/reason/is_st
@@ -2247,6 +2353,13 @@ class StatementsApi(_Api):
                 period: str = "annual") -> Any:
         """资产负债表（fin_balance 宽表；cn/hk/us）→ DataFrame（k=科目原文，vals=各期值）。
 
+        资产结构/杠杆/流动性分析场景：行 ``{k: 披露科目原文, cn: 同名,
+        vals: {期次: 值}}``，值=披露原币（CN=元/HK=港币/US=美元）、季度粒度；
+        列名不做 CN 口径翻译，科目映射由消费侧按注册表负责。年轴纵比用缺省
+        ``"annual"``，季度节奏用 ``"quarter"``；两档都要时传 ``"both"``
+        （同一批季度文档只付一遍 store 读取钱）。利润/现金流/比率速查分别
+        用 ``income()``/``cashflow()``/``indicators()``。
+
         :param symbol: 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场）
         :param years: 期数 1..12（缺省 5；季报档=总期数）
         :param period: "annual"（年报档，缺省）| "quarter"（季报全档 Q1..Q4）| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4）
@@ -2256,6 +2369,14 @@ class StatementsApi(_Api):
     def income(self, symbol: str, years: int = 5,
                period: str = "annual") -> Any:
         """利润表（fin_income 宽表；cn/hk/us）→ DataFrame（k=科目原文，vals=各期值）。
+
+        盈利能力/收入成本结构场景：行 ``{k, cn, vals: {期次: 值}}``，值=披露
+        原币、列名=披露科目原文（映射消费侧按注册表负责）。坑位：金融业细分
+        科目（保险/分保、证券手续费子项、银行利息分项等 32 键）在宽表中键
+        存在但恒 0——消费请改用聚合键（银行 ``interestIncome`` 族、证券
+        ``netIncomefromFeesandCommissions`` 等），完整映射见
+        ``docs/STATEMENTS_GOVERNANCE.md`` §9.1。财务比率速查用
+        ``indicators()``，不必从科目行手工拼。
 
         :param symbol: 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场）
         :param years: 期数 1..12（缺省 5；季报档=总期数）
@@ -2267,6 +2388,12 @@ class StatementsApi(_Api):
                  period: str = "annual") -> Any:
         """现金流量表（fin_cashflow 宽表；cn/hk/us）→ DataFrame（k=科目原文，vals=各期值）。
 
+        造血能力/利润质量场景（经营现金流与净利润的背离检查）：行
+        ``{k, cn, vals: {期次: 值}}``，值=披露原币、列名=披露科目原文。常见
+        姿势：与 ``income()`` 同窗口各取一次，按期次键对齐后比经营现金流
+        净额 vs 归母净利润；比率速查（如现金流质量类指标）先看
+        ``indicators()`` 是否已供，不必从科目行手工拼。
+
         :param symbol: 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场）
         :param years: 期数 1..12（缺省 5；季报档=总期数）
         :param period: "annual"（年报档，缺省）| "quarter"（季报全档 Q1..Q4）| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4）
@@ -2277,6 +2404,12 @@ class StatementsApi(_Api):
                    period: str = "annual") -> Any:
         """主要指标（fin_indicator 宽表；cn/hk/us）→ DataFrame（k=指标原文，vals=各期值）。
 
+        财务比率速查/跨票横向对比场景：ROE/EPS 类主要指标按披露原文列名
+        直出（行 ``{k, cn, vals: {期次: 值}}``，披露原币），不必从三表科目
+        行手工拼比率。坑位：金融业部分细分指标（如保险已赚保费
+        ``earnedPremium``）只在本宽表供键；键存在但恒 0 的子项清单与替代
+        聚合键见 ``docs/STATEMENTS_GOVERNANCE.md`` §9.1。
+
         :param symbol: 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场）
         :param years: 期数 1..12（缺省 5；季报档=总期数）
         :param period: "annual"（年报档，缺省）| "quarter"（季报全档 Q1..Q4）| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4）
@@ -2284,7 +2417,13 @@ class StatementsApi(_Api):
         return self._statement("indicators", symbol, years, period)
 
     def audit(self, symbol: str) -> Any:
-        """审计意见（按年报，返回 {年份: 意见}；cn）。"""
+        """审计意见（按年报，返回 {年份: 意见}；cn）。
+
+        财报质量筛查场景：把审计意见作为选票/排雷的过滤条件（非标意见年份
+        识别）。按报告期对齐的年轴口径（Q4 年轴，MAP ``{年份: 审计意见}``）；
+        仅 cn（A 股），与三表门面不同——不接 hk/us。逐科目深研（附注/会计
+        政策）用 ``notes()``/``policies()``，先用 ``notes_index()`` 探覆盖。
+        """
         return self._c.call("rptdom.statement_audit", sym=symbol)
 
     # ---- 财报附注 / 会计政策（4.4.0，仅 cn；组合门面，读取脚本见 _stmt_xs） ----
@@ -2429,11 +2568,25 @@ class SegmentsApi(_Api):
     """
 
     def products(self, symbol: str, source: str = "clean", limit: int = 20) -> Any:
-        """分产品/商品收入构成（行按收入降序）。"""
+        """分产品/商品收入构成（行按收入降序）。
+
+        主营产品拆解场景（收入结构/单品毛利率）：行结构
+        ``{name, tr, tr_text, cost, margin, ratio}``——tr/cost=元（原币）、
+        margin=(tr-cost)/tr 为小数（cost 缺失时为 ``None``）；``ratio`` 仅
+        income 维填充、本维为 0 占位。``products`` 维在部分公司为空（披露
+        粒度差异），批跑前先用 ``coverage()`` 探明；可用报告期用
+        ``periods()`` 查。分业务线用 ``business()``。
+        """
         return _out(self._c.call("segments.query_products", sym=symbol, opts={"source": source, "limit": limit}, ))
 
     def business(self, symbol: str, source: str = "clean", limit: int = 20) -> Any:
-        """分业务线收入构成（行按收入降序）。"""
+        """分业务线收入构成（行按收入降序）。
+
+        业务线拆解场景（多元化公司的板块收入/毛利率对比）：行结构同
+        ``products()``（tr/cost=元、margin 小数、cost 缺失为 ``None``）。
+        业务线与产品线的披露粒度不同——一家公司两维覆盖度可能不一样，
+        批跑前用 ``coverage()`` 探明；要一次取全四维用 ``snapshot()``。
+        """
         return _out(self._c.call("segments.query_business", sym=symbol, opts={"source": source, "limit": limit}, ))
 
     def region(self, symbol: str, source: str = "clean", limit: int = 20) -> Any:
@@ -2442,19 +2595,41 @@ class SegmentsApi(_Api):
         return _out(self._c.call("segments.query_region", sym=symbol, opts={"source": source, "limit": limit}, ))
 
     def income(self, symbol: str, limit: int = 20) -> Any:
-        """主营标签占比（name + ratio 小数；tr/cost 恒 0，margin 为 None）。"""
+        """主营标签占比（name + ratio 小数；tr/cost 恒 0，margin 为 None）。
+
+        收入构成速览/主营标签权重场景：本维只给占比（``ratio`` 小数），
+        ``tr``/``cost`` 恒 0、``margin`` 为 ``None``——要金额与毛利率用
+        ``products()``/``business()``。指标层的 ``revenue_mix`` 指标组是
+        本维的指标化引用（同为占比口径）。
+        """
         return _out(self._c.call("segments.query_income", sym=symbol, opts={"limit": limit}, ))
 
     def snapshot(self, symbol: str, source: str = "clean") -> Any:
-        """四维合并快照：{overview, income, region, product, business, coverage}。"""
+        """四维合并快照：{overview, income, region, product, business, coverage}。
+
+        个股主营概览页/成稿一次取全的场景：单次请求返回主营标签、境内外、
+        产品、业务四维行与覆盖度块，各维行结构与单维门面一致（tr/cost=元、
+        margin/ratio 小数）。只要某一维用单维方法（``products()``/
+        ``business()``/``income()``/``region()``）更省。
+        """
         return _out(self._c.call("segments.snapshot", sym=symbol, opts={"source": source}, ))
 
     def coverage(self, symbol: str) -> Any:
-        """各维是否有数据（has_income/has_region/has_products/has_business 布尔）。"""
+        """各维是否有数据（has_income/has_region/has_products/has_business 布尔）。
+
+        批跑/筛选的前置面：四维布尔探明该司分部披露覆盖（各维可用报告期
+        也可能不同），避免对无披露维度空跑——分部为定期报告披露，不是家家
+        齐全。``snapshot()`` 返回里自带同名 coverage 块，单票场景可不单独调。
+        """
         return self._c.call("segments.coverage", sym=symbol)
 
     def periods(self, symbol: str) -> Any:
-        """清洗口径可用报告期（{clean_last, clean_last_q4}）。"""
+        """清洗口径可用报告期（{clean_last, clean_last_q4}）。
+
+        报告期对齐/新鲜度判断场景：两个字段给出该司清洗（clean）口径最新
+        可用期——跨票对齐到同一期、或判断分部数据是否已随最新定期报告更新
+        时先查这里。仅 A 股（定期报告分部披露）。
+        """
         return self._c.call("segments.list_sas", sym=symbol)
 
 
@@ -2483,6 +2658,9 @@ class ValuationApi(_Api):
 
     def hist_stats(self, symbol: str, metric: str = "pe", window: str = "3y") -> dict:
         """估值指标的历史统计与每日序列（PE=TTM 口径；pr=市赚率 pr_base）。
+
+        个股估值指标的历史分布统计，判断当前估值在自身历史中的位置；逐日
+        估值序列用 ``daily_basic()``。
 
         :param metric: "pe" / "pb" / "ps" / "pr"
         :param window: "6m" / "1y" / "2y" / "3y" / "5y" / "10y"
@@ -2555,14 +2733,18 @@ class ValuationApi(_Api):
            仍是旧口径，同一条序列可能有一次跳变；需要口径一致的长历史请用
            ``total_mv``。
 
-        :param begin: ISO 起日（含），**必传**——缺省开区间按票 × 全窗口（≤1,500
-            日文档 ≈2~2.6 万 EC/票）计费，大清单轻松百万级 EC
+        :param begin: ISO 起日（含），必传——缺省开区间按票回拉全窗口（上限 1,500 日文档，≈2~2.6 万 EC/票）
         :param end: ISO 止日（含），``None``/``""`` = 今天
         :param fields: list[str] / 逗号字符串 / ``None``（全部 10 个）
         :returns: 统一信封 ``{ok, as_of, data, meta}``；``data`` 为长表
             ``[{date, symbol, field, value}...]``，按 ``(date, field)`` 升序
             （同一天内按字段名）；``as_of`` 为表内最新行日期（与过滤区间无关，
             供调用方判新鲜度）。
+
+        成本与窗口：服务端单次读窗口上限 1,500 个日文档；超窗时
+        ``meta.window.truncated=True``，SDK 按 ``oldest_scanned`` 自动翻页
+        补齐（上限 10 片）。全窗口回拉 ≈2~2.6 万 EC/票，按需给近期
+        ``begin`` 最省。
         """
         req = self._daily_fields(fields)
         b = _normalize_date(begin) if begin else ""
@@ -2626,15 +2808,14 @@ class ValuationApi(_Api):
         物化表按 per-symbol key 落库、没有全市场入口，逐票调用要把固定开销乘 N；
         本方法走服务端 ``valuation.daily_basic_multi``，一次求值内处理多票。
         **EC 仍按票计价**（批量省请求次数不省算力），但省掉 N 次调度开销。
+        成本与窗口：缺省 ``begin`` 为开区间按票回拉全窗口（上限 1,500 日文档，
+        ≈2~2.6 万 EC/票），大清单轻松百万级 EC——按需给近期窗口；确需长
+        历史请分段拉取，并用 ``cost_estimate`` 先估。
 
         :param symbols: 标的清单（list/tuple；``>=200`` 票时提示成本量级）
-        :param begin: ISO 起日（含），**必传**——缺省开区间按票 × 全窗口（≤1,500
-            日文档 ≈2~2.6 万 EC/票）计费，大清单轻松百万级 EC
+        :param begin: ISO 起日（含），**必传**——缺省开区间按票回拉全窗口（上限 1,500 日文档）
         :param end: ISO 止日（含），``None``/``""`` = 今天
         :param fields: list[str] / 逗号字符串 / ``None``（全部 10 个）
-        :returns: 统一信封；``data`` 为多票长表 ``[{date, symbol, field, value}]``，
-            按 ``(symbol, date, field)`` 升序（每票内 date 升序、同日按字段名）；
-            ``meta.per_symbol`` 给出每票的 ``count/oldest_scanned/truncated``
         """
         if isinstance(symbols, (str, bytes)) or not isinstance(symbols, (list, tuple)):
             raise UsageError("symbols 只接受 list/tuple", code="params")
@@ -2717,12 +2898,23 @@ class EstimatesApi(_Api):
     def query_forecast(self, symbol: str, limit: int = 8) -> Any:
         """机构盈利预测（逐年 EPS/PE，A=实际 E=预测）。
 
+        卖方一致预期场景：每股收益/估值预测逐年看（``year_mark`` A=实际值、
+        E=预测值，YEAR1..YEAR4 为预测年份序列；EPS=元/股、PE=倍），``limit``
+        控制返回条数。只要汇总评级（综合评级/买卖家数）用
+        ``query_rating()``；要机构/研究员粒度的归母净利预测用
+        ``query_forecast_detail()``。仅 A 股（券商研报卖方口径）。
+
         :param limit: 条数，默认 8
         """
         return _out(self._c.call("estimates.query_forecast", sym=symbol, limit=limit))
 
     def query_forecast_detail(self, symbol: str, limit: int = 8) -> Any:
         """盈利预测明细（机构/研究员/归母净利/评级）。
+
+        机构粒度预测对比场景（哪些券商在覆盖、各家给的归母净利与评级差多少）：
+        行含机构/分析师/发布日/逐年 EPS·PE·归母净利/评级。汇总口径（逐年
+        EPS/PE 速览）用 ``query_forecast()``；评级统计（综合评级与买卖家数
+        按窗口）用 ``query_rating()``。字段为并集按行取，缺字段为空。
 
         :param limit: 条数，默认 8
         """
@@ -2732,12 +2924,21 @@ class EstimatesApi(_Api):
     def query_rating(self, symbol: str, limit: int = 8) -> Any:
         """评级统计（综合评级与买卖家数按窗口）。
 
+        卖方情绪/一致评级场景：综合评级（数值）+ 买入/增持/中性/减持/卖出
+        家数按窗口聚合。要看是哪家机构、什么研报给的评级用
+        ``query_reports()``（研报列表）；盈利预测数值用 ``query_forecast()``。
+
         :param limit: 条数，默认 8
         """
         return _out(self._c.call("estimates.query_rating", sym=symbol, limit=limit))
 
     def query_reports(self, symbol: str, limit: int = 8) -> Any:
         """个股研报列表（标题/机构/作者/行业/报告链接）。
+
+        研报跟踪/溯源场景：某票最近有哪些券商出了报告（标题/机构简称/作者/
+        行业/报告链接），``limit`` 控制返回条数。**研报正文不在接口
+        范围**——正文请循 ``report_url`` 自取；预测数值与评级统计分别用
+        ``query_forecast()``/``query_rating()``。
 
         :param limit: 条数，默认 8
         """
@@ -2900,6 +3101,12 @@ class NoticeApi(_Api):
              market: str = "") -> Any:
         """单票公告列表（DataFrame：date/title/type/url/pdf_url，date 升序）。
 
+        单票公告跟踪场景（事件驱动研究、公告监控轮询）：近 ``window`` 内
+        公告行按 date 升序；``keyword`` 为标题/类型正则（如 ``"回购"``），
+        与 ``category_regex()`` 生成的类目正则可搭配。港股 5 位码直传自动
+        路由（``market=`` 可显式覆盖）。要公告正文用 ``read_text()``；
+        全市场侧写用 ``recent()``/``on_date()``。
+
         :param symbol: 6 位 A 股代码 / 港股 5 位代码（缺省按代码自动路由市场）
         :param market: 显式市场覆盖（"cn"/"hk"）；缺省按代码推断，不支持的市场返空
         :param _raw: True=上游原始行（跳过规范化）
@@ -2915,6 +3122,10 @@ class NoticeApi(_Api):
     def recent(self, window: str = "7d", keyword: str = "", limit: int = 50,
                market: str = "", _raw: bool = False) -> Any:
         """全市场近期公告（DataFrame：date/title/type/symbol/url，date 升序；cn/hk）。
+
+        全市场公告流场景（盘后扫披露、事件日历构建）：近 ``window`` 内全部
+        公告行带 ``symbol`` 列；缺省 cn，港股显式 ``market="hk"``。单票跟踪
+        用 ``list()``；按类别横扫用 ``by_category()``。
 
         :param window: 时间窗口，如 "7d"/"1m" 或天数
         :param keyword: 标题/类型正则（可空）
@@ -2932,6 +3143,11 @@ class NoticeApi(_Api):
                     market: str = "", _raw: bool = False) -> Any:
         """按类别查公告（DataFrame，date 升序；如 "回购"；cn/hk）。
 
+        类别横扫场景（全市场回购/减持动态监控）：``category`` 取上游类别
+        词表（如 ``"回购"``/``"减持"``）；关键词自由的场景改用
+        ``list()``/``find()`` 的 ``keyword`` 正则。缺省 cn，港股显式
+        ``market="hk"``。
+
         :param category: 公告类别（如 ``"回购"``/``"减持"``；上游类别词表）
         :param market: 公告市场，缺省自动（=cn）；港股显式传 "hk"
         :param _raw: True=上游原始行
@@ -2946,6 +3162,10 @@ class NoticeApi(_Api):
     def find(self, symbol: str, begin: str, end: str, keyword: str = "",
              limit: int = 50, market: str = "", _raw: bool = False) -> Any:
         """按日期区间查单票公告（DataFrame，date 升序；begin/end 均含当日，YYYY-MM-DD）。
+
+        事件前后取证场景（股东大会/业绩期前后公告流回看）：单票任意区间 +
+        标题/类型正则过滤——比 ``list()`` 的窗口枚举更精确（不受 "7d"…档位
+        约束）。市场按标的代码自动路由。要正文用 ``read_text()``。
 
         :param begin: 起始日期（含）
         :param end: 结束日期（含）
@@ -2964,6 +3184,10 @@ class NoticeApi(_Api):
                 market: str = "", _raw: bool = False) -> Any:
         """指定日期的全市场公告（DataFrame；date 格式 YYYY-MM-DD；cn/hk）。
 
+        逐日全市场扫描场景（公告日历/每日简报）：按披露日取当日全市场公告
+        行；缺省 cn，港股显式 ``market="hk"``。近窗聚合用 ``recent()``，
+        单票当日回看用 ``find()``。
+
         :param date: 日期（YYYY-MM-DD）
         :param market: 公告市场，缺省自动（=cn）；港股显式传 "hk"
         :param _raw: True=上游原始行
@@ -2978,6 +3202,9 @@ class NoticeApi(_Api):
                   full: bool = False) -> Any:
         """公告正文读取（纯读；未就绪不入队，不触发入队/生成）。
 
+        抽取公告正文文本（入参为公告链接），公告语义分析的事件文本入口；
+        结构化全文检索走 ``pdf_doc`` 域。
+
         :param symbol: 6 位 A 股码 / 港股 5 位码（date+空 url 时用于定位 PDF）
         :param date: 披露日 YYYY-MM-DD；传 url 时可传空串
         :param url: PDF 链接，非空时直读（跳过 sym+date 定位）
@@ -2989,12 +3216,22 @@ class NoticeApi(_Api):
                             url=url, full=full)
 
     def has_buyback(self, symbol: str, window: str = "6m") -> bool:
-        """窗口内是否有回购公告。"""
+        """窗口内是否有回购公告。
+
+        布尔信号场景（筛选器条件/批量打标）：服务端窗口判定薄计算，证据行
+        仍为公告原值——要「哪些公告命中」用 ``list(keyword="回购")`` 取证据。
+        减持信号用 ``has_reduction()``；类目正则定制见 ``category_regex()``。
+        """
         return bool(self._c.call("notice.signal_has_buyback", sym=symbol,
                                  window=str(_window_days(window))))
 
     def has_reduction(self, symbol: str, window: str = "6m") -> bool:
-        """窗口内是否有减持公告。"""
+        """窗口内是否有减持公告。
+
+        布尔信号场景（排雷筛选/批量打标）：服务端窗口判定薄计算，证据行仍为
+        公告原值——要「哪些公告命中」用 ``list(keyword="减持")`` 取证据。
+        回购信号用 ``has_buyback()``。
+        """
         return bool(self._c.call("notice.signal_has_reduction", sym=symbol,
                                  window=str(_window_days(window))))
 
@@ -3008,7 +3245,9 @@ class NoticeApi(_Api):
     def category_regex(self, key: str) -> str:
         """公告类目键 → 匹配正则（未知键原样透传，可直接传自定义正则）。
 
-        :param key: 类目键（见 ``categories()`` 返回），或任意自定义正则
+        ``list()``/``find()`` 等 ``keyword`` 正则的取值辅助：类目键（见
+        ``categories()``，14 类目含简繁对照）翻成匹配正则，免手写标题关键词；
+        未知键原样透传——已有自定义正则可直接传。
         """
         return str(self._c.call("notice.type_regex", key=key))
 
@@ -3019,12 +3258,20 @@ class FilingsApi(_Api):
     def list(self, symbol: str, kind: str = "all", limit: int = 10) -> Any:
         """定期报告列表（报告期/标题/PDF 链接）。
 
+        定期报告定位场景（找年报/半年报/季报原文 PDF）：行含报告期/类型/
+        标题/PDF 链接，``kind`` 四档筛选。与结构化数字分工：清单与原文链接
+        在本域，科目数字走 ``cli.statements`` 三表；财报 markdown 正文走
+        ``cli.pdf_doc``。仅 A 股（交易所定期报告披露）。
+
         :param kind: 报告类型：``all | annual | semi | quarter``
         """
         return _out(self._c.call("filings.query", sym=symbol, type_key=kind, limit=limit))
 
     def latest(self, symbol: str, kind: str = "all") -> Any:
         """最新一条定期报告。
+
+        盘后快查「最新一期出了哪份报告」的单点场景（报告行 dict，无报告为
+        ``None``）；要全清单用 ``list()``。
 
         :param kind: 报告类型：``all | annual | semi | quarter``
         """
@@ -3043,6 +3290,13 @@ class PdfDocApi(_Api):
                status: str = "", kind: str = "", limit: int = 20,
                skip: int = 0, _raw: bool = False) -> Any:
         """检索 PDF 文档元数据（不含正文；按更新时间降序）。
+
+        全文库入口场景：按票/标题子串/披露日区间/状态筛选文档行（file_key/
+        status/kind/标题/披露日/正文字符数等元数据 + 抓取任务信息），按更新
+        时间降序；拿 ``file_key`` 再走 ``read_text()``/``read_markdown()``/
+        ``status()``。公告口径的薄封装（sym+date 定位）见
+        ``cli.notice.read_text``。写面（submit/ensure 触发抓取）未公开——
+        未就绪文档纯读、不入队。
 
         :param stock_code: 6 位裸码（可空=全库）
         :param title: 标题子串
@@ -3069,6 +3323,8 @@ class PdfDocApi(_Api):
     def read_text(self, file_key: str = "", source_url: str = "") -> Any:
         """读 PDF 提取正文（前 4000 字预览；纯读，未就绪不入队）。
 
+        抽取公告 PDF 正文文本；检索定位入口用 ``search()`` / ``find_by_key()``。
+
         :param file_key: 文档键；与 source_url 至少给一个
         :returns: MAP · ok/status/text/text_truncated/file_key/source_url
             （未就绪含 error/note，note 引导改走 read_markdown）
@@ -3083,6 +3339,9 @@ class PdfDocApi(_Api):
     def read_markdown(self, file_key: str = "", source_url: str = "",
                       stock_code: str = "", period: str = "") -> Any:
         """读财报 markdown 挂接 / 经营评述。
+
+        公告 PDF 抽取为 Markdown（保留标题层级），LLM 语料与结构化阅读；
+        纯文本用 ``read_text()``。
 
         :param file_key: 文档键；与 source_url/stock_code 至少给一个
         :param source_url: 原文链接
@@ -3101,6 +3360,12 @@ class PdfDocApi(_Api):
     def status(self, file_key: str = "", source_url: str = "") -> Any:
         """文档转换状态（status/convert_policy/kind/has_markdown/task）。
 
+        读正文前的就绪探测场景：``status`` 多态（ready/pending/fetched/
+        failed/converting，另有 missing）+ ``convert_policy``（text/
+        bytes_only/link_markdown）+ ``has_markdown``——据此决定走
+        ``read_text()``（短文预览）还是 ``read_markdown()``（财报）。
+        ``file_key`` 从 ``search()`` 行拿；本方法纯读，不触发抓取。
+
         :param file_key: 文档键；与 source_url 至少给一个
         """
         if not (file_key or source_url):
@@ -3112,12 +3377,21 @@ class PdfDocApi(_Api):
     def find_by_url(self, url: str) -> Any:
         """按原文链接定位文档行（无则 None）。
 
+        已有公告 ``url`` 的场景（如 ``notice.list()`` 行的 ``url``/
+        ``pdf_url``）：返回原始文档行（含状态/正文预览/任务信息），未入库
+        返回 ``None``。只要正文用 ``read_text(url=...)`` 直读，免两次往返；
+        查转换状态用 ``status()``。另一入口 ``find_by_key()`` 键位一致。
+
         :param url: 公告 PDF 原文链接
         """
         return self._c.call("pdf_doc.find_by_url", url=url)
 
     def find_by_key(self, file_key: str) -> Any:
         """按文档键定位文档行（无则 None）。
+
+        已有 ``file_key``（``search()`` 返回行）想取原始文档行的场景（核对
+        状态/正文预览/产物清单）；未入库返回 ``None``。读正文与查状态分别
+        用 ``read_text()``/``status()``。
 
         :param file_key: 文档键（``search`` 返回行的 file_key 字段）
         """
@@ -3128,27 +3402,62 @@ class ForecastApi(_Api):
     """业绩预告 / 快报 / 披露日历（正式报表发布前的披露文件结构化）。"""
 
     def yjyg(self, symbol: str, limit: int = 8) -> Any:
-        """业绩预告历史（净利/扣非/营收区间 + 同比 + 修正轨迹）。"""
+        """业绩预告历史（净利/扣非/营收区间 + 同比 + 修正轨迹）。
+
+        预告季研究场景（业绩抢跑/盈转亏预警）：预告本质是**区间**——净利/
+        扣非/营收按下限~上限给，附同比增幅与修正轨迹（``revised_count``/
+        ``first_ann_date``）。增幅为小数（SDK 已由百分数换算并守护范围）；
+        净利由盈转亏时降幅可远超 -100%（如 -4.4309 属合法行，下界已放宽）。
+        仅 A 股；正式报表数字用 ``cli.statements``。最新一期单行用
+        ``yjyg_latest()``。
+        """
         return _out(self._c.call("forecast.yjyg_rows", sym=symbol, limit=limit))
 
     def yjyg_latest(self, symbol: str) -> Any:
-        """最新业绩预告。"""
+        """最新业绩预告。
+
+        单点快查场景（该票当前报告期有没有预告、区间多少）：返回最新预告行
+        dict（字段同 ``yjyg()`` 行），无预告为 ``None``；历史轨迹用 ``yjyg()``。
+        """
         return self._c.call("forecast.yjyg_latest", sym=symbol)
 
     def yjkb(self, symbol: str, limit: int = 8) -> Any:
-        """业绩快报历史。"""
+        """业绩快报历史。
+
+        快报季场景（正式财报前的近似单值业绩）：营收/净利/同比/ROE/基本
+        EPS/每股净资产逐期行（同比与 ROE 为小数，SDK 已换算守护）。与预告
+        分工：快报是「披露的近似单值」、预告是区间——两者都在正式报表发布
+        前使用，正式数字以 ``cli.statements`` 为准。最新一期用
+        ``yjkb_latest()``。
+        """
         return _out(self._c.call("forecast.yjkb_rows", sym=symbol, limit=limit))
 
     def yjkb_latest(self, symbol: str) -> Any:
-        """最新业绩快报。"""
+        """最新业绩快报。
+
+        单点快查场景：返回最新快报行 dict（字段同 ``yjkb()`` 行），无快报为
+        ``None``；历史轨迹用 ``yjkb()``。
+        """
         return self._c.call("forecast.yjkb_latest", sym=symbol)
 
     def disclosure_history(self, symbol: str, limit: int = 8) -> Any:
-        """历史财报预约披露（报告期/计划披露日/实际日）。"""
+        """历史财报预约披露（报告期/计划披露日/实际日）。
+
+        披露日历场景（财报季排程/事件驱动回测的对齐轴）：逐期行含报告期/
+        报告类型/首次与最新预约披露日/实际披露日/是否已披露/预约变更次数
+        ——预约日会被公司变更（``first_appoint_date`` 与
+        ``latest_appoint_date`` 两档），排程用最新预约日。下次披露单点用
+        ``next_disclosure()``。仅 A 股。
+        """
         return _out(self._c.call("forecast.disclosure_rows", sym=symbol, limit=limit))
 
     def next_disclosure(self, symbol: str) -> Any:
-        """下次财报预约披露。"""
+        """下次财报预约披露。
+
+        单点快查场景（下次披露日是哪天、距今多久）：返回下一期预约披露行
+        dict（键位同 ``disclosure_history()`` 行），无预约为 ``None``。与
+        ``yjyg()``/``yjkb()`` 搭配构成业绩披露事件的前置信号链。
+        """
         return self._c.call("forecast.disclosure_next", sym=symbol)
 
 
@@ -3163,7 +3472,14 @@ class WorkoutApi(_Api):
     """
 
     def board(self) -> Any:
-        """进行中契约套利看板（信封：data.deals / data.quotes）。"""
+        """进行中契约套利看板（信封：data.deals / data.quotes）。
+
+        事件扫描场景（要约收购/换股吸收合并/现金选择权的机会监控）：信封
+        ``data`` = {deals 进行中条款行, quotes 现价行}、``as_of`` 为快照日。
+        价格为披露口径（公告对价/现价，元）；「现价 < 公告对价」的折价窗口
+        由调用方自行判定，SDK 不内置收益测算。单票条款细节用 ``query()``。
+        同业数据商暂无对应接口，属平台独有面；仅 A 股（沪深披露）。
+        """
         res = self._c.call("workout.board")
         if not isinstance(res, dict):
             return res
@@ -3175,7 +3491,12 @@ class WorkoutApi(_Api):
         return _envelope(True, data, as_of=as_of)
 
     def query(self, symbol: str) -> Any:
-        """单票契约套利条款（规范化条款行）。"""
+        """单票契约套利条款（规范化条款行）。
+
+        单票参与决策场景（该票是否在套利事件中、对价/期限等条款是什么）：
+        返回规范化条款行 DataFrame（披露原文提取）。全市场进行中事件扫描用
+        ``board()``；折价窗口与年化收益由调用方自行计算（SDK 不内置测算）。
+        """
         return _out(self._c.call("workout.query", sym=symbol))
 
 
@@ -3192,6 +3513,12 @@ class DividendApi(_Api):
                        payout_min: float | None = None,
                        payout_max: float | None = None, _raw: bool = False) -> Any:
         """分红质量优（高股息 + 派息可持续，阈值可调）。
+
+        收息组合初筛场景：「精品」判定 = 高股息 + 派息可持续——默认窗口为
+        股息率>3% 且派息率 30%–70%（``min_yield``/``payout_min``/``payout_max``
+        可调；出界判 ``False`` 属设计而非无数据）。单门槛版用
+        ``screen_high_yield()``；加估值维度用 ``screen_undervalued_yield()``。
+        全市场评分排序见 ``rating()``/``diagnose()``（原生批量，勿逐票循环）。
 
         :param min_yield: 最低股息率（小数，如 0.03 = 3%）
         :param payout_min: 派息率下限（小数）
@@ -3210,6 +3537,11 @@ class DividendApi(_Api):
                           _raw: bool = False) -> Any:
         """高股息（min_yield 为小数，如 0.04 = 4%）。
 
+        高股息初筛场景：只看 TTM 股息率单门槛（缺省=目录默认阈值）——
+        「率」高不代表可持续，收息组合建议叠加派息约束用 ``screen_quality()``
+        ，低估维度用 ``screen_undervalued_yield()``；全市场横扫与评分排序见
+        ``rating()``/``diagnose()``。
+
         :param min_yield: 股息率门槛（小数；缺省=目录默认阈值）
         """
         kw: dict[str, Any] = {"sym": symbol}
@@ -3220,6 +3552,10 @@ class DividendApi(_Api):
     def screen_undervalued_yield(self, symbol: str, min_yield: float | None = None,
                                  min_pct: float | None = None, _raw: bool = False) -> Any:
         """低估 + 高股息（min_yield 为小数；min_pct 为低估值百分位门槛）。
+
+        低估+收息双条件初筛场景：股息率门槛 + 估值分位门槛（0~1 小数，
+        如 ``0.3``=只看分位后 30%）同时满足。只要单条件用
+        ``screen_high_yield()``；叠加派息可持续用 ``screen_quality()``。
 
         :param min_yield: 股息率门槛（小数；缺省=目录默认阈值）
         :param min_pct: 估值分位门槛（0~1 小数，如 0.3=只看分位后 30%）
@@ -3239,8 +3575,7 @@ class DividendApi(_Api):
         字段：announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/
         record_date（与目录 returns 契约一致）。
 
-        :param limit: 条数，默认 20；服务端单次上限 500（分红十年≈80 条，
-            超限显式报错；区间查询时按上限截断取数）
+        :param limit: 条数，默认 20；服务端单次上限 500，超限显式报错
         :param begin: 起始日期（含，YYYY-MM-DD，按除权日），须与 end 同时提供；上限 5 年
         :param end: 结束日期（含）
         :param _raw: True=上游原始行（跳过规范化/换算）
@@ -3276,7 +3611,12 @@ class DividendApi(_Api):
         return _per_symbol(rows, lambda r: r[0] if r else None)
 
     def dps(self, symbol: str) -> Any:
-        """财报期每股分红（元/股）。"""
+        """财报期每股分红（元/股）。
+
+        分红连续性/增长轨迹场景：按财报期给的每股分红序列（元/股）。窗口
+        合计与次数（单次请求打包）用 ``window_stats()``；逐次明细（公告/
+        除权/派息日/方案内容）用 ``history()``。
+        """
         return self._c.call("bonus.dps_rpt", sym=symbol)
 
     def window_stats(self, symbol: str, window: str = "3y") -> dict:
@@ -3308,11 +3648,24 @@ class DividendApi(_Api):
         return {"dps": res.get("dps"), "total": res.get("total"), "count": count}
 
     def yield_ttm(self, symbol: str) -> Any:
-        """TTM 股息率（小数，0.0396 = 3.96%；= TTM 分红总额 / 最新市值）。"""
+        """TTM 股息率（小数，0.0396 = 3.96%；= TTM 分红总额 / 最新市值）。
+
+        少量标的快查的标量场景：滚动 12 个月分红 ÷ 最新市值。全市场横扫/
+        筛选走 ``screen_high_yield()``/``rating()``（服务端批量），逐票循环
+        本方法不划算；更全的股息快照（LYR/3 年均值/分位/趋势标记）经属性
+        直达 ``cli.dividend.snapshot``。
+        """
         return self._c.call("bonus.snapshot_yield_ttm", sym=symbol)
 
     def payout_ttm(self, symbol: str) -> Any:
-        """TTM 派息率（小数，0.799 = 79.9%；= TTM 分红 / 归母净利 TTM）。"""
+        """TTM 派息率（小数，0.799 = 79.9%；= TTM 分红 / 归母净利 TTM）。
+
+        分红可持续性场景：与 ``yield_ttm()`` 搭档构成收息两要素（率高 +
+        派息可持续才是真高息）；``screen_quality()`` 默认「精品」窗口即按
+        两者设定（股息率>3% 且派息率 30%–70%）。坑位：``history()`` 明细里
+        最新年度/中期的 ``net_profit``/``payout_ratio`` 列可能回填滞后（暂为
+        0）——可持续性复核以本 TTM 口径为准，勿用明细列拼。
+        """
         return self._c.call("bonus.snapshot_payout_ttm", sym=symbol)
 
     # ---- 收息场景闭环（sys/income，与 web 收息佬 / wm-income 技能共享评分 SoT）----
@@ -3366,8 +3719,7 @@ class DividendApi(_Api):
         payout_danger / decaying_high_yield / verify_data / floor_blind。
 
         :param symbols: 单码或代码数组——原生批量一次调用，勿逐票循环
-        :param include_history: True 才逐票带分红史+方案（deep 档；批量不要开，
-            逐票读贵）
+        :param include_history: True 才逐票带分红史+方案（deep 档；批量勿开，逐票读贵）
         """
         syms = [symbols] if isinstance(symbols, str) else list(symbols)
         canon = [self._c._canon_symbol(str(s)) for s in syms]
@@ -3521,7 +3873,12 @@ class EquityApi(_Api):
         return _out(self._c.call("equity.query_holder10", sym=symbol))
 
     def query_holdernum(self, symbol: str) -> Any:
-        """最新股东户数（end_date/holder_total_num/hold_focus/avg_hold_amt 单行）。"""
+        """最新股东户数（end_date/holder_total_num/hold_focus/avg_hold_amt 单行）。
+
+        筹码集中度速查场景：户数/户均持股/户均金额/环比单期行——户数下降 +
+        户均持股上升常被用作筹码集中信号。趋势与更长历史（单票最多 300 期
+        档）用 ``query_holdernum_history()``。
+        """
         return self._c.call("equity.query_holdernum", sym=symbol)
 
     def query_holdernum_history(self, symbol: str, limit: int = 40) -> Any:
@@ -3544,12 +3901,20 @@ class EquityApi(_Api):
     def query_pledge_detail(self, symbol: str, limit: int = 20) -> Any:
         """主要股东质押明细（质押家数/数量/比例/状态）。
 
+        质押排雷场景（大股东平仓风险）：逐笔明细行（limit 截断）。要比例
+        随时间的走势用 ``query_pledge_summary()``；全市场水位对照用
+        ``query_pledge_market()``。
+
         :param limit: 条数，默认 20
         """
         return _out(self._c.call("equity.query_pledge_detail", sym=symbol,limit=limit, ))
 
     def query_pledge_summary(self, symbol: str, limit: int = 20) -> Any:
         """公司质押比例时序（trade_date/pledge_ratio/质押股数/质押市值）。
+
+        公司维度质押率走势场景：看比例升降而非单笔明细（明细用
+        ``query_pledge_detail()``）。质押市值=元、质押数量=股；比例换算以
+        目录 units 逐函数声明为准。
 
         :param limit: 条数，默认 20
         """
@@ -3558,6 +3923,11 @@ class EquityApi(_Api):
     def query_pledge_market(self, limit: int = 20) -> Any:
         """市场整体质押（全市场两融式时序，不传标的）。
 
+        市场面场景：全市场质押总比例（``pledge_ratio_total`` 为小数——上游
+        inventory「百分数」为遗留标注，SDK 已按审计实测换算）随时间的走势，
+        用作个股质押率的分母参照。行业/质权人维度分别用
+        ``query_pledge_industry()``/``query_pledge_org()``。
+
         :param limit: 条数，默认 20
         """
         return _out(self._c.call("equity.query_pledge_market", limit=limit))
@@ -3565,12 +3935,18 @@ class EquityApi(_Api):
     def query_pledge_industry(self, limit: int = 20) -> Any:
         """行业质押比例（全市场按行业，不传标的）。
 
+        行业横比场景：判断个股质押率是行业常态还是个例时对照用；公司维度
+        时序用 ``query_pledge_summary()``。
+
         :param limit: 条数，默认 20
         """
         return _out(self._c.call("equity.query_pledge_industry", limit=limit))
 
     def query_pledge_org(self, limit: int = 20) -> Any:
         """质押机构分布（质权人类型维度，不传标的）。
+
+        质权人结构场景：全市场按质权人类型的质押分布面；个股明细与比例
+        时序见 ``query_pledge_detail()``/``query_pledge_summary()``。
 
         :param limit: 条数，默认 20
         """
@@ -3580,12 +3956,21 @@ class EquityApi(_Api):
     def query_institution_detail(self, symbol: str, limit: int = 20) -> Any:
         """机构持股明细（机构 × 报告期持股数/市值/占比）。
 
+        机构持仓穿透场景（哪家机构持多少、占多少）：机构 × 报告期的持股数/
+        市值/占比明细行。占比时序（家数/合计/环比）用
+        ``query_institution_summary()``；沪港通通道单独看 ``query_hgt()``。
+
         :param limit: 条数，默认 20
         """
         return _out(self._c.call("equity.query_institution_detail", sym=symbol,limit=limit, ))
 
     def query_institution_summary(self, symbol: str, limit: int = 20) -> Any:
         """机构持仓占比时序（机构家数/合计占比/环比变动）。
+
+        机构关注度趋势场景：家数/合计占比/环比时序。坑位：同接口内比例
+        字段口径混排——``all_shares_ratio`` 仍为百分数、``total_shares_ratio``
+        已换算小数（目录 units 逐字段声明，勿按字段名臆断）。机构粒度明细
+        用 ``query_institution_detail()``。
 
         :param limit: 条数，默认 20
         """
@@ -3594,12 +3979,19 @@ class EquityApi(_Api):
     def query_hgt(self, symbol: str, limit: int = 20) -> Any:
         """沪港通持股（机构/持股数/市值/占比变动）。
 
+        沪港通通道持股跟踪场景：外资经由沪股通对个股的持仓行（持股数/
+        市值/占比变动）。全机构口径用 ``query_institution_detail()``。
+
         :param limit: 条数，默认 20
         """
         return _out(self._c.call("equity.query_hgt", sym=symbol, limit=limit))
 
     def query_national_team(self, symbol: str, limit: int = 20) -> Any:
         """国家队持股（证券主体 × 报告期持股占比）。
+
+        「国家队」持仓场景：按报告期更新的持股占比（披露口径，非逐日）。
+        一般机构持仓见 ``query_institution_detail()``，通道持股见
+        ``query_hgt()``。
 
         :param limit: 条数，默认 20
         """
@@ -3608,6 +4000,9 @@ class EquityApi(_Api):
     # ---- 治理事件 ----
     def query_release(self, symbol: str, limit: int = 20) -> Any:
         """限售解禁日程（解禁日期/数量/占比/类型）。
+
+        解禁压力日历场景（供给冲击预判）：把解禁窗口叠加进持仓与回测计划
+        的时点风险检查；数量=股、占比换算以目录 units 声明为准。
 
         :param limit: 条数，默认 20
         """
@@ -3640,6 +4035,9 @@ class EquityApi(_Api):
     def buyback_snapshot(self, symbol: str) -> Any:
         """回购六口径快照（exec/plan × 近1年/累计 × 含/不含注销式）。
 
+        全市场回购概览（汇总口径），回购主题监测与公司行为研究；逐条计划与
+        成交明细用 ``query_buyback_plan()`` / ``query_buyback_detail()``。
+
         :param symbol: 6 位 A 股码 / 港股 5 位码
         :returns: MAP · 元/原币；无数据源字段为 None（不伪造 0）；
             A股 plan_*/cancel_* 齐全，港股仅 exec_*（明细逐日精确加总，原币直加不换汇率）
@@ -3649,12 +4047,20 @@ class EquityApi(_Api):
     def query_reorg(self, symbol: str, limit: int = 20) -> Any:
         """并购重组（进度/交易金额/公告日）。
 
+        并购重组事件跟踪场景：进度/金额/公告日逐条行（事件驱动研究）。
+        金额列（``deal_amount``）为元（2026-10-28 审计已核验量纲）；公告
+        原文可经 ``cli.notice`` 正则检索。
+
         :param limit: 条数，默认 20
         """
         return _out(self._c.call("equity.query_reorg", sym=symbol, limit=limit))
 
     def query_related_trade(self, symbol: str, limit: int = 20) -> Any:
         """关联交易（关联方/交易金额/公告日）。
+
+        关联交易排雷场景：利益输送/资金占用风险检查的披露清单；与
+        ``query_guarantee()``（对外担保）、``query_litigation()``（诉讼）
+        构成治理排雷组合。
 
         :param limit: 条数，默认 20
         """
@@ -3663,12 +4069,19 @@ class EquityApi(_Api):
     def query_concert(self, symbol: str, limit: int = 20) -> Any:
         """一致行动人（组合名称/合计持股比例）。
 
+        实控人联盟场景：一致行动人组合与合计持股比例——判断控制权稳定性/
+        逼近举牌线时用；单一股东持仓排序见 ``query_holder10()``。
+
         :param limit: 条数，默认 20
         """
         return _out(self._c.call("equity.query_concert", sym=symbol, limit=limit))
 
     def query_guarantee(self, symbol: str, limit: int = 20) -> Any:
         """对外担保（担保方/金额/是否履行完毕）。
+
+        对外担保排雷场景：担保链风险检查（金额/履行状态逐条）。坑位：金额
+        列量纲尚待样本核验（2026-10-28 审计未覆盖 ``guarantee_amt``），交叉
+        核对以公告原文为准。
 
         :param limit: 条数，默认 20
         """
@@ -3677,6 +4090,9 @@ class EquityApi(_Api):
     def query_litigation(self, symbol: str, limit: int = 20) -> Any:
         """诉讼记录（案名/涉案金额/原告/被告）。
 
+        诉讼风险排查场景：重大诉讼对估值的或有影响检查；监管处分/罚款类
+        另见 ``query_violation()``。
+
         :param limit: 条数，默认 20
         """
         return _out(self._c.call("equity.query_litigation", sym=symbol, limit=limit))
@@ -3684,21 +4100,37 @@ class EquityApi(_Api):
     def query_violation(self, symbol: str, limit: int = 20) -> Any:
         """违规处罚（类型/处分/罚款金额）。
 
+        合规记录排查场景：监管处分历史（罚款列为元，2026-10-28 审计核验）
+        是排雷清单的常设项；诉讼类用 ``query_litigation()``。
+
         :param limit: 条数，默认 20
         """
         return _out(self._c.call("equity.query_violation", sym=symbol, limit=limit))
 
     # ---- 高管与股本 ----
     def query_executives(self, symbol: str) -> Any:
-        """高管名册（姓名/职务/薪酬/持股）。"""
+        """高管名册（姓名/职务/薪酬/持股）。
+
+        高管档案场景：姓名/职务/薪酬/持股名册——治理研究与激励分析用
+        （薪酬列为元/年，2026-10-28 审计核验）。高管买卖股票的增减持记录
+        见 ``query_exec_change()``。
+        """
         return _out(self._c.call("equity.query_executives", sym=symbol))
 
     def query_exec_change(self, symbol: str) -> Any:
-        """高管增减持最新一行（日期/高管/变动股数/均价）。"""
+        """高管增减持最新一行（日期/高管/变动股数/均价）。
+
+        内部人交易信号场景：最新一笔高管增减持单行快查；指定报告期用
+        ``query_exec_change_at()``。
+        """
         return self._c.call("equity.query_exec_change", sym=symbol)
 
     def query_exec_change_at(self, symbol: str, annual: int, sampling: str) -> Any:
         """指定报告期的高管增减持单行。
+
+        报告期定位场景：``annual``（如 2024）+ ``sampling``（如 "Q4"）取
+        某一报告期的单行——与免报告期参数的 ``query_exec_change()``（最新
+        一行）分工。
 
         :param annual: 年报年度（如 2024）
         :param sampling: 报告期采样（如 "Q4"）
@@ -3707,11 +4139,19 @@ class EquityApi(_Api):
                             annual=annual, sampling=sampling)
 
     def query_capital_change(self, symbol: str) -> Any:
-        """股本结构最新一行（总股本/流通股本）。"""
+        """股本结构最新一行（总股本/流通股本）。
+
+        股本基数速查场景：总股本/流通股本最新行（单位=股，2026-10-28 审计
+        核验）——市值计算/摊薄分析的基数；历史某期用
+        ``query_capital_change_at()``。
+        """
         return self._c.call("equity.query_capital_change", sym=symbol)
 
     def query_capital_change_at(self, symbol: str, annual: int, sampling: str) -> Any:
         """指定报告期的股本结构单行。
+
+        股本变动史回看场景：增发/回购等动作后的股本快照（``annual`` 如
+        2024 + ``sampling`` 如 "Q4"）；最新值用 ``query_capital_change()``。
 
         :param annual: 年报年度（如 2024）
         :param sampling: 报告期采样（如 "Q4"）
@@ -3733,12 +4173,21 @@ class IntlApi(_Api):
     def query_ccass(self, symbol: str, limit: int = 20) -> Any:
         """港股 CCASS 经纪持仓（经纪商/持股数/占发行股比）。
 
+        港股筹码结构场景：CCASS 经纪席位持仓行（占已发行股份比为小数）
+        ——看券商席位集中度与异动。主要股东权益披露（另一口径）用
+        ``query_shareholders()``。需 hk 客户端（cn 客户端调港股代码会被网关
+        以 market mismatch 拒绝）。
+
         :param limit: 条数，默认 20
         """
         return _out(self._c.call("intl.query_ccass", sym=symbol, limit=limit))
 
     def query_shareholders(self, symbol: str, limit: int = 20) -> Any:
         """港股主要股东/董事权益（股东/持股数/占总股比）。
+
+        港式权益披露场景：主要股东/董事权益申报行（占总股比为小数）。
+        与 ``cli.equity.query_holder10`` 分工：那是 A 股十大流通股东排序，
+        本接口是港股权益披露口径（无「十大流通股东」同口径数据）。
 
         :param limit: 条数，默认 20
         """
@@ -3747,12 +4196,20 @@ class IntlApi(_Api):
     def query_org_rating(self, symbol: str, limit: int = 20) -> Any:
         """港股机构评级（机构/评级/目标价，披露币种）。
 
+        港股卖方观点场景：机构评级行（券商/评级/目标价），行含前次评级/
+        前次目标价可做调整方向对比；目标价为披露币种原值，不做汇率换算。
+        A 股卖方评级走 ``cli.estimates.query_rating()``。
+
         :param limit: 条数，默认 20
         """
         return _out(self._c.call("intl.query_org_rating", sym=symbol, limit=limit))
 
     def query_profit_forecast(self, symbol: str, limit: int = 20) -> Any:
         """港股盈利预测（披露原文中文键：财政年度/纯利/每股盈利等）。
+
+        港股盈利预测场景：行保留披露原文中文键，数值为披露原文口径**不做
+        换算**——纯利=百万（港元）、每股盈利/每股股息=仙（如 eps 2550 =
+        25.50 港元，2026-10-28 港股龙头样本实测），直接当「元」用会差数量级。
 
         :param limit: 条数，默认 20
         """
@@ -3761,12 +4218,20 @@ class IntlApi(_Api):
     def query_sellshort(self, symbol: str, limit: int = 20) -> Any:
         """港美沽空（沽空量/占比，shares=股）。
 
+        沽空压力场景：未平仓做空股数（股）/占比/回补天数等行——空头拥挤度
+        与回补压力跟踪；占比字段已由百分数换算小数。
+
         :param limit: 条数，默认 20
         """
         return _out(self._c.call("intl.query_sellshort", sym=symbol, limit=limit))
 
     def issue_info(self, symbol: str) -> Any:
-        """美股发行信息快照（发行价/数量/日期，以披露源为准）。"""
+        """美股发行信息快照（发行价/数量/日期，以披露源为准）。
+
+        标的发行/上市档案场景：发行信息快照（字段以披露源为准，上游 UPPER
+        键原样透传）。港美行情（K 线/快照/盘中）走 ``cli.kline``，本域为
+        港美专域披露面。
+        """
         return self._c.call("intl.issue_info", sym=symbol)
 
 
@@ -3783,6 +4248,17 @@ class MacroApi(_Api):
 
     def query(self, code: str, n: int = 6) -> Any:
         """宏观指标时序（信封：data.series 为 DataFrame，sas 升序）。
+
+        取 ``$CPI``/``$GDP``/``$M2`` 等宏观指标近 N 期时序的场景：研究画图、
+        与财报报告期对齐。``code`` 大小写与 ``$`` 前缀可省（``"cpi"`` 等价
+        ``"$CPI"``）；只要最新一期单值用 ``asof()``（同源）。``series`` 每点
+        含 sas/annual/sampling/value（SDK 已按 sas 升序）。
+
+        单位口径：``$CPI`` 等价格指数=点（上年同期=100）、``$GDP``/``$M2`` 等
+        流量存量=元，勿套用全库小数比率口径；台账登记码（``$RE_*`` 亿元、
+        ``$ROC_TTM`` 族百分数）默认换算基础单位。指标码层等价物：
+        ``cli.indicator.get(sym, "$CPI")`` 与 ``asof()`` 同源——本域提供时序
+        结构与原生频率。
 
         :param code: 指标码或名称（``$CPI`` / ``cpi`` 均可，服务端归一）
         :param n: 期数（1–48）
@@ -3808,18 +4284,34 @@ class MacroApi(_Api):
         return ledger_convert(code, self._c.call("macro.asof", code=code))
 
     def spots(self, code: str, n: int = 4) -> Any:
-        """宏观指标原生采样期点（升序，如 ["2026:M08", "2026:M09"]）。"""
+        """宏观指标原生采样期点（升序，如 ["2026:M08", "2026:M09"]）。
+
+        先看有哪些期次再取数的场景：把宏观期点与财报报告期/其他序列对齐，
+        或探测数据覆盖起点。只给期点清单不给值——值序列用 ``query()``，
+        最新单值用 ``asof()``。上游点列为降序，SDK 已排成升序；期点格式
+        如 ``"2026:M09"``/``"2026:Q3"``。
+        """
         spots = self._c.call("macro.spots", code=code, n=n)
         if isinstance(spots, list):
             spots = sorted(str(s) for s in spots)
         return spots
 
     def sampling_of(self, code: str) -> Any:
-        """宏观指标原生采样频率："month"/"quarter"/"year"/"day"。"""
+        """宏观指标原生采样频率："month"/"quarter"/"year"/"day"。
+
+        跨指标对齐/重采样前先探频率的场景（月频 ``$CPI`` 与季频 ``$GDP``
+        对齐时不硬编码）。无法判定时回退 ``"month"``；``query()`` 信封的
+        ``frequency`` 字段是同源口径，本方法是轻量单值入口。
+        """
         return self._c.call("macro.sampling_of", code=code)
 
     def bond_curve(self, curve_name: str, tenor: str) -> Any:
         """中债收益率按曲线名+期限取最新值（小数口径，0.0168 = 1.68%）。
+
+        无风险利率锚点场景（贴现/股债性价比/期权定价参考）：按「曲线披露名
+        + 期限列名」取该曲线该期限的最新收益率单值。曲线名与期限须与服务端
+        披露名一致（如「中债国债收益率曲线」+「10年」）；收益率为小数口径
+        （10 年 0.0168 = 1.68%，2026-11 实测），勿按百分数解读。
 
         :param curve_name: 曲线披露名（如「中债国债收益率曲线」）
         :param tenor: 期限列名（如「10年」「1年」）
@@ -3882,6 +4374,14 @@ class MacroApi(_Api):
                          _raw: bool = False, _fields: Any = None) -> Any:
         """储备时序（DataFrame，date 升序）。
 
+        外汇/黄金储备逐期走势场景。**单位**：``value`` 为美元数值（forex 实测
+        约 3.4e12=3.4 万亿美元、gold 约 3.1e11=3064 亿美元）——上游以「亿美元
+        ×1e8」入库，原值即美元；黄金为美元市值口径，非吨数/盎司。
+
+        新鲜度：数据来自已停摆的采集链，末值可能滞后（实测 forex/gold 最新期
+        2026-10）——返回真实期次，调用方自行判断，勿假定当月。清单与可用性
+        用 ``reserves()``；最新单值用 ``reserves_asof()``。
+
         :param kind: 储备项（``forex``=国家外汇储备 / ``gold``=黄金储备；``sdr`` 暂无数据）
         :param n: 期数（1–48，月频）
         """
@@ -3890,6 +4390,12 @@ class MacroApi(_Api):
 
     def reserves_asof(self, kind: str = "forex") -> Any:
         """储备最新值（dict；无数据返回 None——不返回 0 冒充）。
+
+        单点快查场景（如贴现/对比取当期外汇储备）：值为美元数值（forex 约
+        3.4e12=3.4 万亿美元、gold 美元市值口径约 3.1e11）。数据来自已停摆
+        采集链、末值可能滞后——返回真实期次，勿假定当月。逐期走势用
+        ``reserves_history()``；清单与可用性（sdr/total 上游无生产者）用
+        ``reserves()``。
 
         :param kind: 储备项（``forex`` / ``gold``）
         """
@@ -3912,6 +4418,12 @@ class FxApi(_Api):
     def rate(self, ccy: str = "USD", *, _raw: bool = False) -> Any:
         """最新汇率（dict：ccy/date/middle/buy/cash_buy；无数据返回 None）。
 
+        单点快查场景（换算/展示当日汇率）：``middle``=央行中间价、``buy``=
+        中行汇买价、``cash_buy``=中行钞买价——三个口径勿混用。值均为「每 1
+        单位外币折人民币」（USD≈7.1；已由上游 /100 归一，看到 700 量级说明
+        读的是原始字段）。币种是否在库先用 ``list()`` 枚举，探测不到的币种
+        返回 ``None``、不造 0。
+
         :param ccy: 币种 ISO 代码（``USD``/``EUR``/``JPY``/``HKD``；``RMB``/``CNH`` 归一为 ``CNY``）
         :param _raw: True 返回上游原始行，跳过规范化
         """
@@ -3920,6 +4432,12 @@ class FxApi(_Api):
     def history(self, ccy: str = "USD", n: int = 30, *,
                 _raw: bool = False, _fields: Any = None) -> Any:
         """汇率日线（DataFrame，date 升序）。
+
+        近窗汇率走势场景（画图、滚动均值）：最近 n 根日线（date/ccy/middle/
+        buy）。``n<=0`` 归一到 30——不是「取全部」，指定区间/更长历史用
+        ``bars()`` 的 ``begin``/``end``。口径注意：``middle`` 按交易日发布且
+        缺失前向填充（连续）；``buy`` 仅发布日写入（可能有缺口）。响应带数据
+        版本键缓存——最新入库日期变化即换键，日内复跑命中缓存。
 
         :param ccy: 币种 ISO 代码
         :param n: 根数（1–2000；n<=0 归一到 30，不是「取全部」——全历史请用 bars 的 begin/end）
@@ -3933,6 +4451,11 @@ class FxApi(_Api):
              end: str | None = None, limit: int = 500, *,
              _raw: bool = False, _fields: Any = None) -> Any:
         """汇率区间日线（DataFrame，date 升序）。
+
+        指定区间的汇率回看场景（回测期的汇率折算、事件前后对比）：
+        ``begin``/``end`` 经服务端 startTs/endTs 下推（非客户端过滤），区间
+        无数据返回空表；最近根数用 ``history()`` 更省事。``limit`` 上限
+        1–500（Client 单次上限），更长区间分段拉。
 
         :param ccy: 币种 ISO 代码
         :param begin: 开始日期 YYYY-MM-DD（可空）
@@ -3951,6 +4474,11 @@ class FxApi(_Api):
 
     def list(self, *, _raw: bool = False, _fields: Any = None) -> Any:
         """在库币种清单（DataFrame：ccy/date/middle）。
+
+        fx 域的前置面：币种代码勿臆造——在库币种按候选清单探测（2026-11-23
+        实测 16 个：美元/欧元/日元/港币/英镑等主流币；新台币与人民币不在库），
+        探测不到的币种不出现、不造 0。拿到 ``ccy`` 再调 ``rate()``/
+        ``history()``/``bars()``。
 
         :param _raw: True 返回上游原始行
         :param _fields: 列投影（字段名列表或逗号串）
@@ -4012,6 +4540,9 @@ class UsMacroApi(_Api):
                end: str | None = None, limit: int = 500, *,
                _raw: bool = False, _fields: Any = None) -> Any:
         """序列点（DataFrame，date 升序=旧→新；空值已跳过不补 0）。
+
+        美国宏观序列按窗口采样取点；序列检索用 ``search()``，序列元信息用
+        ``series_meta()``，海外宏观研究取数。
 
         :param series_id: 序列 id（如 ``GDP``/``UNRATE``/``DGS10``）
         :param begin: 开始日期 YYYY-MM-DD（可空=全历史；服务端窗口下推）
@@ -4169,39 +4700,85 @@ class EtfApi(_Api):
         return _envelope(True, data, as_of=as_of, view=view, mode=mode)
 
     def card(self, symbol: str, mode: str = "latest") -> Any:
-        """ETF 档案卡（信封：合并档案/净值/份额/分红；mode=latest|series）。"""
+        """ETF 档案卡（信封：合并档案/净值/份额/分红；mode=latest|series）。
+
+        ETF 一页通览场景（标的一览/概览卡）：合并档案、净值、份额、分红、
+        组合、产品档案与新鲜度角标——九视图的「全量打包」版。只要单一维度
+        用对应视图方法（``nav()``/``share()``/``div()``…）更省；``mode``
+        对本视图无效（仅 ``nav`` 消费）。
+        """
         return self._etf("card", symbol, mode)
 
     def nav(self, symbol: str, mode: str = "latest") -> Any:
-        """ETF 净值（信封：基金净值 + 规模 net_asset 元；mode=latest|series）。"""
+        """ETF 净值（信封：基金净值 + 规模 net_asset 元；mode=latest|series）。
+
+        净值/规模跟踪场景：``mode="latest"``（默认）取最新净值与规模
+        ``net_asset``（元），``mode="series"`` 展开近 N 期净值序列——九视图
+        中唯一消费 ``mode`` 的视图。坑位：``net_asset`` 上游量级异常（疑
+        管道口径变更），门面已置空该字段并在 ``data.note`` 说明——净值/
+        份额照常返回，上游修复前**不要用 ``net_asset`` 估算基金规模**。
+        """
         return self._etf("nav", symbol, mode)
 
     def share(self, symbol: str, mode: str = "latest") -> Any:
-        """ETF 份额（信封：fd_share 份；mode=latest|series）。"""
+        """ETF 份额（信封：fd_share 份；mode=latest|series）。
+
+        份额变动场景：``fd_share``（SDK 已由亿份换算为份）——规模跟踪与
+        申赎热度分析的输入；净值序列用 ``nav(mode="series")``。
+        """
         return self._etf("share", symbol, mode)
 
     def div(self, symbol: str, mode: str = "latest") -> Any:
-        """ETF 分红（信封：历史分红行；mode=latest|series）。"""
+        """ETF 分红（信封：历史分红行；mode=latest|series）。
+
+        分红历史场景：ETF 历史分红行（分红频率/到账节奏跟踪）。A 股个股
+        分红走 ``cli.dividend``（披露源与口径不同）。
+        """
         return self._etf("div", symbol, mode)
 
     def portfolio(self, symbol: str, mode: str = "latest") -> Any:
-        """ETF 持仓（信封：最新披露季 top10；mode=latest|series）。"""
+        """ETF 持仓（信封：最新披露季 top10；mode=latest|series）。
+
+        持仓穿透场景：最新披露季 top10 持仓行（``holdings`` 空数组=该季
+        未披露，诚实缺省）。按季披露、非实时持仓；指数成分查询走
+        ``cli.index``。
+        """
         return self._etf("portfolio", symbol, mode)
 
     def profile(self, symbol: str, mode: str = "latest") -> Any:
-        """ETF 产品档案（信封：基金公司/跟踪标的/费率等；mode=latest|series）。"""
+        """ETF 产品档案（信封：基金公司/跟踪标的/费率等；mode=latest|series）。
+
+        产品档案场景：基金公司/跟踪标的/费率等静态档案——选基对比与尽调
+        卡片用。
+        """
         return self._etf("profile", symbol, mode)
 
     def premium(self, symbol: str, mode: str = "latest") -> Any:
-        """ETF 折溢价率（信封：premium_pct 小数；mode=latest|series）。"""
+        """ETF 折溢价率（信封：premium_pct 小数；mode=latest|series）。
+
+        折溢价监控场景：``premium_pct``（SDK 已换算小数）随二级市场价与
+        净值日期给出——申赎套利/高溢价风险检查用。盘中实时价走
+        ``cli.kline.live``。
+        """
         return self._etf("premium", symbol, mode)
 
     def asset(self, symbol: str, mode: str = "latest") -> Any:
-        """ETF 资产配置（信封：五类占净值比小数 + net_asset 元；→script view fund_asset）。"""
+        """ETF 资产配置（信封：五类占净值比小数 + net_asset 元；→script view fund_asset）。
+
+        资产配置场景：股票/债券/现金/其他/基金五类占净值比（小数）+ 规模，
+        按季披露。SDK 方法名 ``asset`` 内部映射到 script view
+        ``fund_asset``——禁止把方法名当 view 直传（脚本只认后者）。
+        """
         return self._etf("asset", symbol, mode)
 
     def rank(self, symbol: str, mode: str = "latest", limit: int | None = None) -> Any:
-        """ETF 榜单指标（chg_w1/m1/m3、flow_20、premium_mean、net_asset；→script view etf_rank）。"""
+        """ETF 榜单指标（chg_w1/m1/m3、flow_20、premium_mean、net_asset；→script view etf_rank）。
+
+        榜单指标场景：近 1 周/1 月/3 月涨幅（``chg_w1/m1/m3``，小数）、
+        ``flow_20`` 资金流、``premium_mean``、``net_asset`` 等榜单指标——
+        同类比较/雷达图数据源。SDK 方法名 ``rank`` 内部映射到 script view
+        ``etf_rank``；``mode`` 对本视图无效（仅 ``nav`` 消费）。
+        """
         return self._etf("rank", symbol, mode, limit)
 
 
@@ -4214,6 +4791,9 @@ class BoardApi(_Api):
 
     def moneyflow(self, src: str, trade_date: str, limit: int = 100) -> Any:
         """指定交易日板块资金流（净额降序）。
+
+        板块资金流向历史（ths 概念/行业 + dc 概念·行业口径），板块轮动与资金
+        集中度分析；最新一日快照用 ``moneyflow_last()``。
 
         :param src: ths_concept / ths_industry / dc
         :param trade_date: 交易日 YYYY-MM-DD（或 YYYYMMDD）
@@ -4229,6 +4809,9 @@ class BoardApi(_Api):
     def moneyflow_last(self, src: str, limit: int = 100) -> Any:
         """最新交易日板块资金流（净额降序；按最新日期做版本键缓存）。
 
+        最新交易日板块资金流快照，盘后板块强度排序与异动速览；历史序列用
+        ``moneyflow()``。
+
         :param src: ths_concept / ths_industry / dc
         :param limit: 返回前 N 个板块，默认 100
         :returns: DataFrame/行表 · 字段同 ``moneyflow``
@@ -4238,6 +4821,9 @@ class BoardApi(_Api):
     def concepts_of(self, symbol: str) -> Any:
         """单票概念标签（当前截面；未收录返回 None）。
 
+        单票画像场景：查询个股归属的概念板块，用于题材联动与相似股分析；
+        反查方向（概念 → 成员）用 ``concept_members()``。
+
         :param symbol: 6 位裸码（也接受 .SH/.SZ/.BJ 后缀）
         :returns: dict · symbol/name/tags（tags 为去 "s:" 前缀的概念名数组）
         """
@@ -4245,6 +4831,9 @@ class BoardApi(_Api):
 
     def concept_members(self, name: str, limit: int = 100) -> Any:
         """概念成份股（名称包含匹配，按代码升序）。
+
+        板块成员查询场景：按概念名（包含匹配）取成份股清单；可选概念见
+        ``concept_list()``，板块资金流配套用 ``moneyflow()``。
 
         :param name: 概念名（如 "白酒"、"机器人"；包含匹配，无命中返回空）
         :param limit: 返回前 N 只，默认 100
@@ -4282,6 +4871,9 @@ class BlocktradeApi(_Api):
     def by_date(self, trade_date: str, limit: int = 100) -> Any:
         """指定交易日全市场大宗交易（成交额降序）。
 
+        全市场大宗事件扫描场景：按交易日拉取成交明细（价格 / 成交量额 /
+        买卖双方信息），机构与主力动向观察；单票回溯用 ``by_symbol()``。
+
         :param trade_date: 交易日 YYYY-MM-DD（或 YYYYMMDD）
         :param limit: 前 N 条，默认 100
         :returns: DataFrame/行表 · date/symbol/price/volume/amount/buyer/seller
@@ -4291,6 +4883,9 @@ class BlocktradeApi(_Api):
 
     def by_symbol(self, symbol: str, limit: int = 100) -> Any:
         """单票大宗交易历史（最近 N 条事件，date 升序）。
+
+        单票大宗交易回溯：成交频率、价格与规模的时间序列，大宗接盘与出货行为
+        分析；全市场按日扫描用 ``by_date()``。
 
         :param symbol: 6 位裸码（也接受 .SH/.SZ/.BJ 后缀）
         :param limit: 最近事件条数，默认 100
@@ -4311,6 +4906,9 @@ class HoldertradeApi(_Api):
     def by_date(self, ann_date: str, limit: int = 100) -> Any:
         """指定公告日全市场股东增减持（变动股数降序）。
 
+        按日拉全市场股东增减持事件，公司行为监测与主题筛选；单票回溯用
+        ``by_symbol()``。
+
         :param ann_date: 公告日 YYYY-MM-DD（或 YYYYMMDD）
         :param limit: 前 N 条，默认 100
         :returns: DataFrame/行表 · date/symbol/holder/holder_type/holder_role/
@@ -4321,6 +4919,9 @@ class HoldertradeApi(_Api):
 
     def by_symbol(self, symbol: str, limit: int = 100) -> Any:
         """单票股东增减持历史（最近 N 条事件，date 升序）。
+
+        单票股东增减持历史，大股东买卖节奏与信心信号观察；全市场按日扫描用
+        ``by_date()``。
 
         :param symbol: 6 位裸码（也接受 .SH/.SZ/.BJ 后缀）
         :param limit: 最近事件条数，默认 100
@@ -4342,6 +4943,9 @@ class OptionApi(_Api):
                   _raw: bool = False) -> Any:
         """标的全部期权合约主档（快照日缺省=最新；含已摘牌合约）。
 
+        标的期权合约清单（代码 / 行权价 / 到期日等主档），期权筛选与链分析
+        的入口。
+
         :param underlying: 标的代码（510050.SH / OP510050.SH；必须带后缀）
         :param date: 快照日 YYYY-MM-DD（缺省=最新快照）
         :returns: DataFrame/行表 · code/name/call_put/cp/exercise_price/
@@ -4357,6 +4961,9 @@ class OptionApi(_Api):
              _raw: bool = False) -> Any:
         """单合约期权日行情（最近 N 个交易日，date 升序）。
 
+        单合约期权日行情序列（价=元、量=张），期权走势与波动分析；合约筛选
+        用 ``contracts()``，链截面用 ``chain()``。
+
         :param contract: 合约码（10004567.SH 形态；.CFX=中金所）
         :param limit: 最近交易日数，默认 120（上限 1000，超限受控报错）
         :returns: DataFrame/行表 · date/open/high/low/close/pre_settle/
@@ -4369,6 +4976,9 @@ class OptionApi(_Api):
     def chain(self, underlying: str, date: str | None = None,
               limit: int = 200, _raw: bool = False) -> Any:
         """标的期权 T 型截面（主档 × 当日行情合并，行权价升序 C/P 分组）。
+
+        给定标的的期权 T 型截面（合约主档 × 行情合并），一屏看清各期限 /
+        行权价的权利金与持仓分布。
 
         :param underlying: 标的代码（510050.SH / OP510050.SH）
         :param date: 交易日 YYYY-MM-DD（缺省=最新）
@@ -4394,6 +5004,9 @@ class ToplistApi(_Api):
                 _raw: bool = False) -> Any:
         """指定交易日的全市场龙虎榜。
 
+        指定交易日龙虎榜全表（上榜原因与买卖明细），游资与机构动向扫描；
+        单票历史用 ``by_symbol()``。
+
         :param trade_date: 交易日 YYYY-MM-DD
         :param limit: 条数上限（默认 100）
         :returns: DataFrame/行表 · date/symbol/name/close/pct_chg/
@@ -4407,6 +5020,9 @@ class ToplistApi(_Api):
     def by_symbol(self, symbol: str, limit: int = 100,
                   _raw: bool = False) -> Any:
         """单票上榜历史（最近事件行，按日期升序）。
+
+        单票龙虎榜上榜历史，个股资金面事件回溯与席位跟踪；全市场按日扫描
+        用 ``by_date()``。
 
         :param symbol: 6 位裸码（自动拼交易所后缀）
         :param limit: 最近事件条数（默认 100）
@@ -4430,6 +5046,9 @@ class GoldApi(_Api):
 
     def symbols(self) -> Any:
         """在库现货品种清单（探不到的不出现，不造 0）。
+
+        SGE 现货合约目录（代码与名称），作为 ``bars()`` / ``query_bars()`` 的
+        选键入口。
 
         :returns: DataFrame/行表 · code/symbol/date/close
         """
@@ -4457,6 +5076,9 @@ class GoldApi(_Api):
     def query_bars(self, symbol: str, begin: str = "", end: str = "",
                    limit: int = 500, _raw: bool = False) -> Any:
         """现货区间日线（begin/end 可空；服务端 startTs/endTs 下推）。
+
+        按日期区间取黄金现货 K 线（与 ``bars()`` 同源），回测与历史研究按区间
+        取全量的姿势。
 
         :param symbol: 品种码（同 ``bars``）
         :param begin: 开始日期 YYYY-MM-DD（含），空=不限
@@ -4527,6 +5149,9 @@ class FuturesApi(_Api):
     def mapping(self, symbol: str, begin: str = "", end: str = "",
                 _raw: bool = False) -> Any:
         """主力换月映射（主力连续码 → 当日实际合约；date 升序）。
+
+        品种 / 交易所连续合约与具体合约的映射关系，展期换月与价差分析时定位
+        主力合约。
 
         :param symbol: 主力连续码（品种.交易所，如 ``RB.SHF``）
         :param begin: 开始日期 YYYY-MM-DD（可空=全历史）
@@ -4651,6 +5276,8 @@ class FuturesApi(_Api):
     def snapshot(self, fut_code: str, freq: str = "d") -> dict:
         """期货连续合约一族字段快照（最新一个周期 bar；含 ``date``）。
 
+        连续合约最新行情快照，全品种截面扫描与盯盘；历史 K 线用 ``bars()``。
+
         :param fut_code: 合约键（同 ``get()``）
         :param freq: ``d``（默认，11 字段）/ ``w`` / ``m``（各 8 字段）
         :returns: MAP · {字段: 值} + ``date``（周期起点口径；无数据时各字段为 None）
@@ -4771,8 +5398,7 @@ class FuturesApi(_Api):
         :param n: 取最近 n 根（默认 120；与 begin/end 二选一）
         :param begin: 开始日期 YYYY-MM-DD（含当日；须与 end 成对）
         :param end: 结束日期 YYYY-MM-DD（含当日）
-        :param freq: ``d``（默认，11 字段）/ ``w``（8 字段）/ ``m``（8 字段）；
-            长区间建议 ``m``（行数省 20 倍以上，成本按行计）
+        :param freq: ``d``（默认，11 字段）/ ``w`` / ``m``（各 8 字段）；长区间建议 m
         :param fields: 列投影（字段名/``sas`` 列表，如 ``["date", "close"]``）
         :param _raw: True 返回 ``{sas, vals}`` 原始形态（sas=周期戳、vals 按 ``$码``
             顺序、新→旧；日频只含交易日）

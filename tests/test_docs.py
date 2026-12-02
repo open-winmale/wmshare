@@ -958,13 +958,26 @@ def test_api_pack_contract():
                .parameters.items() if n != "self" and not n.startswith("_")]
         assert [p["name"] for p in e["params"]] == sig, f"{ns}.{method} 参数表漂移"
         for p in e["params"]:
-            # TickDB 式三字段：name/required/desc；必填 ⇔ 该参数签名无默认值
-            assert set(p) == {"name", "required", "desc"} and p["desc"], \
+            # 五字段对齐 API.md 输入参数表：name/type/required/default/desc；
+            # 必填 ⇔ 该参数签名无默认值；default 为签名 repr 串或 None
+            assert set(p) == {"name", "type", "required", "default", "desc"} and p["desc"], \
                 f"{ns}.{method}.{p['name']} 参数行结构漂移或缺说明"
             assert p["desc"] != "—", f"{ns}.{method}.{p['name']} 参数说明缺失"
-        # 字段表 TickDB 式两字段：name/desc（类型/守护/可空标记不上用户面）
+            assert isinstance(p["type"], str) and p["type"], \
+                f"{ns}.{method}.{p['name']} 参数类型缺失"
+        # 字段表四字段对齐 API.md 输出字段表：name/type/unit/desc
+        # （类型/单位结构化列；守护范围/可空语义仍不上用户面）
         for f in e["returns"]["fields"]:
-            assert set(f) == {"name", "desc"}, f"{ns}.{method} 返回字段行结构漂移"
+            assert set(f) == {"name", "type", "unit", "desc"}, \
+                f"{ns}.{method} 返回字段行结构漂移"
+            assert isinstance(f["type"], str) and f["type"], \
+                f"{ns}.{method}.{f['name']} 字段类型缺失"
+        # intro（docstring 正文段落，可选键）：要么缺席要么字符串数组
+        intro = e.get("intro")
+        if intro is not None:
+            assert isinstance(intro, list) and intro \
+                and all(isinstance(seg, str) and seg for seg in intro), \
+                f"{ns}.{method} intro 结构漂移（应为非空字符串数组）"
         # 返回说明不得泄漏「ARR ·/MAP ·」等内部形态前缀（kind 字段单独表达）
         rd = e["returns"]["desc"] or ""
         assert not rd.startswith(("ARR · ", "MAP · ", "标量 · ", "数值 · ")), \
@@ -995,6 +1008,10 @@ def test_api_pack_contract():
             e = entries[f"{ns}.{method}"]
             assert e["composite"] and e["test"] is None and e["example"] is None, \
                 f"组合接口 cli.{ns}.{method} 不应带一键测试/单行示例"
+            # cn 必须是 docstring 首句截短名（与 desc 整句重复会让站内标题
+            # 和正文两段一模一样——_short_cn 的存在意义）
+            assert e["cn"] != e["desc"], \
+                f"组合接口 cli.{ns}.{method} cn 与 desc 整句重复"
     # meta 计数与实体一致（防计数行拍脑袋）
     assert pack["meta"]["test_ready"] == sum(1 for e in entries.values() if e["test"])
     assert pack["meta"]["docs_visible"] == sum(1 for e in entries.values()

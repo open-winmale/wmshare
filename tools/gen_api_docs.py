@@ -258,28 +258,49 @@ def ns_title(ns: str) -> str:
     import inspect
     import re as _re
     doc = inspect.getdoc(FRIENDLY_NAMESPACES[ns]) or ""
-    head = _re.split(r"[。：（(:]", doc.strip(), 1)[0].strip()
+    head = _re.split(r"[。：（(:]", doc.strip(), maxsplit=1)[0].strip()
     return head or ns
 
 
-def ns_notes(ns: str) -> list[str]:
-    """命名空间节头注记：类 docstring 正文（去首句标题行与 :param 行）。
+def _short_cn(text: str, method: str) -> str:
+    """组合接口短名：docstring 首句截到第一个括号/箭头/冒号/句号为止，防编造。
 
-    边界/可用性说明写在类 docstring 里即自动流进正文节头——生成器单一事实
-    源，正文与附录（域 yaml notes）两处口径同源。docstring 硬换行按段并行。
+    组合接口 desc = docstring 首行整句（签名式），cn 若同句则站内标题与
+    正文整段重复——cn 截短名，desc 保留完整签名。
     """
-    import re as _re
-    doc = inspect.getdoc(FRIENDLY_NAMESPACES[ns]) or ""
+    head = re.split(r"[（(→：:。,，]", text or "", maxsplit=1)[0].strip()
+    return head or method
+
+
+def _doc_paragraphs(doc: str) -> list[str]:
+    """docstring 正文 → 段落串列表（去首行摘要与 reST 字段区；空行分段、段内并一行）。
+
+    ``- `` 条目行各自成段（条目续行并入该段，79 列硬换行不打碎条目）。
+    命名空间节头注记（API.md）与 api_pack 接口 intro 同用此解析——生成器
+    单一事实源，两处口径不会漂移。遇到 ``:param`` / ``:returns:`` 等 reST
+    字段行即视为正文结束（字段区续行不属叙述文案，曾泄漏进 intro——
+    valuation.daily_basic_multi 的「日文档 ≈2~2.6 万 EC/票）计费」残段）。
+    """
     paras: list[str] = []
     buf: list[str] = []
     in_bullet = False  # 上一弹点是否待续行（硬换行的条目内容并入该弹点）
+    in_fields = False  # 进入 reST 字段区（:param/:returns/…）后正文到此为止
     for ln in doc.strip().splitlines()[1:]:
         t = ln.strip()
-        if not t or t.startswith(":param"):
+        if in_fields:
+            continue
+        if not t:
             if buf:
                 paras.append(" ".join(buf))
                 buf = []
             in_bullet = False
+            continue
+        if t.startswith(":"):
+            if buf:
+                paras.append(" ".join(buf))
+                buf = []
+            in_bullet = False
+            in_fields = True
             continue
         if t.startswith("- "):  # 条目行各自成弹点（边界/约定清单）
             if buf:
@@ -294,7 +315,16 @@ def ns_notes(ns: str) -> list[str]:
         buf.append(t)
     if buf:
         paras.append(" ".join(buf))
-    return [_re.sub(r"``([^`]+)``", r"`\1`", p) for p in paras]
+    return [re.sub(r"``([^`]+)``", r"`\1`", p) for p in paras]
+
+
+def ns_notes(ns: str) -> list[str]:
+    """命名空间节头注记：类 docstring 正文（去首句标题行与 :param 行）。
+
+    边界/可用性说明写在类 docstring 里即自动流进正文节头——生成器单一事实
+    源，正文与附录（域 yaml notes）两处口径同源。docstring 硬换行按段并行。
+    """
+    return _doc_paragraphs(inspect.getdoc(FRIENDLY_NAMESPACES[ns]) or "")
 
 
 # ---------------------------------------------------------------- 每接口小节
@@ -960,11 +990,12 @@ def build_fields_json() -> str:
 
 API_PACK_OUT = REPO / "docs" / "api_pack.json"
 API_PACK_SAMPLES = REPO / "docs" / "api_pack_samples.json"
-API_PACK_BUDGET = 1_100_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+API_PACK_BUDGET = 1_400_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
 # 900K 定于示例 826K 时代；2026-12-01 G5-A fields 补齐批为 10 接口新增 returns
 # 字段表（真实合同内容 ≈+84KB，样本 ROW/TEXT caps 未动）上调至 1M；同日 G6 批
 # cbond board/latest_quotes/of_stock 三面 fmt_quote 全键合同（75/100/75 字段表，
-# ≈+100KB）上调至 1.1M。
+# ≈+100KB）上调至 1.1M；2026-12-02 对标 tushare 批：接口 intro（docstring 正文
+# 进包）+ 参数 type/default + 字段 type/unit 结构化列（估算 ≈+150KB）上调至 1.4M。
 ROW_CAP = 10              # 每接口示例响应最多保留行数
 TEXT_CAP = 400             # 字符串字段截断长度（如公告 PDF 正文）
 SAMPLE_ROW_CAP = 6          # 真实拍摄响应保留行数（更紧，控制体积）
@@ -1134,12 +1165,13 @@ _KIND_PREFIX = {"ARR": "array", "MAP": "object", "标量": "scalar", "数值": "
 
 
 def _pack_fields(fn: dict, fn_key: str) -> list[dict]:
-    """返回字段表（TickDB 式两列语义）：字段 + 说明。
+    """返回字段行四字段：字段 | 类型 | 单位 | 说明（列名对齐 API.md 输出字段表）。
 
     shape 读目录本体（CAT.function），不走 generated/inventory.json——两者在
     returns_shape 上有漂移（inventory 缺新面），目录才是合同事实源。
-    单位换算融进说明文字（量（手→股））；可空性与守护范围是内部 QA 机制，
-    不进面向用户的文档面（机器合同仍在 fields.json / openapi x-wmshare-guards）。
+    类型/单位为结构化字段（单位是换算口径如「手→股」，不再是说明文字后缀）；
+    守护范围与可空标记是内部 QA 机制，不进面向用户的文档面（机器合同仍在
+    fields.json / openapi x-wmshare-guards）。
     """
     try:
         sh = CAT.function(fn_key).get("returns_shape") or {}
@@ -1150,12 +1182,16 @@ def _pack_fields(fn: dict, fn_key: str) -> list[dict]:
     units = fn.get("units") or {}
     out = []
     for f in fields:
-        desc = field_cn(f) or ""
         tok = units.get(f["name"])
-        if tok:
-            unit = UNIT_CN.get(tok, tok)
-            desc = f"{desc}（{unit}）" if desc else unit
-        out.append({"name": f["name"], "desc": desc or "—"})
+        t = TYPE_SHORT.get(f.get("type", "any"), f.get("type", "any"))
+        if f.get("optional"):
+            t += "?"
+        out.append({
+            "name": f["name"],
+            "type": t,
+            "unit": UNIT_CN.get(tok, tok) if tok else None,
+            "desc": field_cn(f) or "—",
+        })
     return out
 
 
@@ -1168,12 +1204,19 @@ def _split_kind_prefix(desc: str) -> tuple[str, str]:
 
 
 def _pack_param(p, ns: str, method: str, fn: dict) -> dict:
-    """TickDB 式参数行：参数 | 必填 | 说明（默认值融进说明，不设类型列）。"""
-    desc = _param_desc(ns, method, p, fn)
-    if p.default is not None and p.default != "None" and "默认" not in desc \
-            and "可选" not in desc:
-        desc = f"{desc}；默认 {p.default}" if desc else f"默认 {p.default}"
-    return {"name": p.name, "required": p.required, "desc": desc}
+    """参数行五字段：参数 | 类型 | 必填 | 默认 | 说明（列名对齐 API.md 输入参数表）。
+
+    类型/默认为结构化字段（default 取签名 repr 串，None=无默认值）；说明
+    不再把默认值融进文字——列即事实，文案不重复。
+    """
+    has_default = p.default is not None and p.default != "None"
+    return {
+        "name": p.name,
+        "type": p.json_type,
+        "required": p.required,
+        "default": p.default if has_default else None,
+        "desc": _param_desc(ns, method, p, fn),
+    }
 
 
 def build_api_pack() -> str:
@@ -1206,15 +1249,23 @@ def build_api_pack() -> str:
         params = method_params(cls, method)
         fn = merged.get(underlying, {}) if underlying else {}
         inv = INV.get(underlying, {}) if underlying else {}
+        doc_first = method_doc(cls, method)[0] or ""
         entry: dict = {
             "key": f"{ns}.{method}",
             "ns": ns,
             "method": method,
-            "cn": (method_doc(cls, method)[0] or cn) if composite else cn,
+            # 组合接口 cn=docstring 首句截短名：desc 保留整句签名，防站内标题
+            # 与正文整段重复；核心接口 cn 沿用 FRIENDLY_INDEX 手写短名
+            "cn": _short_cn(doc_first, method) if composite else cn,
             "composite": composite,
-            "desc": method_doc(cls, method)[0] or cn,
+            "desc": doc_first or cn,
             "params": [_pack_param(p, ns, method, fn) for p in params],
         }
+        # intro：docstring 正文段落（场景/取数姿势/限制），与 desc 同源——
+        # 站点在签名句下方逐段渲染；正文为空则不落键（防老站渲染空块）
+        intro = _doc_paragraphs(inspect.getdoc(getattr(cls, method)) or "")
+        if intro:
+            entry["intro"] = intro
         if underlying:  # 目录函数支撑：shape 字段表 + 目录 notes
             shape = return_shape_for(CAT, ns, method, underlying)
             raw_desc = RETURNS_OVERRIDES.get((ns, method)) \
