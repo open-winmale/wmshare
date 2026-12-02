@@ -40,6 +40,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **财报科目注册表治理（`statements_fields.yaml` 271→528 条目）**：hk/us composite
+  键集盘点 263 未认领键全归位（键集 100% 认领棘轮）；hk 口径攻坚 13 键实证升格
+  （Sq 族=上年比值×100、快照族=最新截面等，消费陷阱见
+  `docs/STATEMENTS_GOVERNANCE.md` §8）；恒空键族 32 键分族处置（金融业细分科目
+  恒 0 键登记 pending 挡位 + 聚合替代指引）；`feInterestIncome`/`feInterestExpense`
+  与 C 类 3 键（其他债权投资公允价值变动/折旧摊销/可重分类 OCI）经年报 PDF 源
+  逐位实证升格；金融业实拍键集补登记（income 面 14 键 + bs/cf/kf 三面 86 落点）；
+  `note_codes` 补登记 `ProL`（53 码）并加兄弟仓伴生清单跨仓对账测试；kf 面量纲
+  实证（金融业 10 比率键结构体标签(%)但存储小数）。
+- **用户面**：`cli.statements` 类文档新增「恒空子项」聚合替代段（API.md/llms-full
+  同步）；`docs/STATEMENTS_GOVERNANCE.md` 新增 §9.1 恒空键替代表与 §9 债务清单。
+
 - **ETF 分钟线（1 分钟 close + 当日累计量额，无 OHLC）**：`cli.kline.min1("510300")`
   盘中当日、`cli.kline.min_bars("510300", day)` 历史档；与股票同一套链路——
   独立 15s warm（ETF 权威清单缓存（`cn_etf_listed`））写 `klinelive:min1:cn:{sym}`，

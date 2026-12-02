@@ -3255,7 +3255,7 @@ cli.us_macro.points(begin="2026-01-01", end="2026-03-31", limit=10)
 - `period` 两档：`"annual"`（年报档，缺省，vals 键=纯年份）/ `"quarter"`（季报全档 Q1..Q4 混合，键=`2026-Q1`，2.0 起由 `2026:Q1` 统一为 ISO 风格连字符）。`years` 期数 1..12（与专业版前端窗口对齐）。 `audit` 读审计意见（按报告期对齐的年轴口径，仅 cn）。
 - `notes` / `notes_index` / `policies`（4.4.0，仅 cn）读财报深研 提取库：附注明细按「科目 × 报告期」点查（科目认目录代码也认中文名， `notes_index` 先探覆盖）；会计政策卡镜像专业版「经营分析·会计政策」 页（当期全套含 quote 原文 + 全期历史卡供跨期 diff，提取车道按期解析）。 覆盖到哪家/哪期/哪个科目以返回为准（`found=false` / 空角标 = 尚未 入库，勿外推）。三者同为组合门面，不经过目录合同的单位换算与量级 守护层。
 - `kind` 取值：`balance`（资产负债）/`income`（利润）/`cashflow` （现金流）/`indicators`（主要指标）。
-- `恒空子项`（2026-12-02 交叉核对）：金融业细分科目（保险/分保 13、证券手续费 子项 9、银行利息分项 3、其他经营项 7，共 32 键）在 v2 宽表中键存在但恒 0 （供应商只提供聚合行）。消费请改用同文档聚合键：银行 `interestIncome`/ `interestExpense`/`netInterestIncome`；证券 `netIncomefromFeesAndCommissions`； 保险已赚保费见 `indicators` 的 `earnedPremium`；公允价值变动用 `fairvalueChangeIncome`（勿用恒 0 的 `gainsLossesfromChangesinFairValue`）。 完整映射与证据见 `docs/STATEMENTS_GOVERNANCE.md` §9.1。
+- `恒空子项`（2026-12-02 交叉核对）：金融业细分科目（保险/分保 13、证券手续费 子项 9、银行利息分项 3、其他经营项 7，共 32 键）在 v2 宽表中键存在但恒 0 （多为报表只披露聚合行；证券手续费子项经年报复核属摄取未映射——报表本身有 明细行，数据供应侧已逐键回复处置，见治理文档）。消费请改用同文档聚合键： 银行 `interestIncome`/`interestExpense`/`netInterestIncome`；证券 `netIncomefromFeesandCommissions`；保险已赚保费见 `indicators` 的 `earnedPremium`；公允价值变动用 `fairvalueChangeIncome`（勿用恒 0 的 `gainsLossesfromChangesinFairValue`）。完整映射与证据见 `docs/STATEMENTS_GOVERNANCE.md` §9.1。
 
 #### `cli.statements.audit` — 审计意见
 
@@ -3279,7 +3279,7 @@ cli.statements.audit("600519")
 
 以下方法同样是 `cli.<命名空间>.<方法>()` 门面，**可直接调用**；区别只在于底层不是单一目录函数，而是跨多个接口 + 本地计算串成一条链路。**取数仍走客户端**（请求次数与 EC 照常计，EC 按请求行数），本地只负责规则与汇总。
 
-读取脚本与平台专业版三表页同构：一次 `store.query` 窗口批量取回 fin_income / fin_balance / fin_cashflow / fin_indicator 宽表全部期次，按「披露科目原文 × 期次」透视成行式（披露原币，季度粒度；period="quarter" 为季报全档，期次键 "2026:Q1"）。不经过目录合同的单位换算与量级守护层。
+读取脚本与平台专业版三表页同构：一次 `store.query` 窗口批量取回 fin_income / fin_balance / fin_cashflow / fin_indicator 宽表全部期次，按「披露科目原文 × 期次」透视成行式（披露原币，季度粒度；period="quarter" 为季报全档，期次键 "2026-Q1"）。不经过目录合同的单位换算与量级守护层。
 
 | 方法 | 签名 | 输出 |
 |---|---|---|
@@ -3357,7 +3357,7 @@ cli.statements.audit("600519")
 ```python
 rows = cli.statements.income("600519", years=3)      # 利润表近 3 个年报
 rows[0]["vals"]                                      # {年份: 值}，披露原币
-q = cli.statements.income("600519", period="quarter")  # 季报全档（键 2026:Q1）
+q = cli.statements.income("600519", period="quarter")  # 季报全档（键 2026-Q1）
 h = cli.statements.indicators("00700", years=2)      # 主要指标（hk）
 audit = cli.statements.audit("600519")               # 审计意见（按年报，cn）
 ```
