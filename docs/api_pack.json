@@ -15860,7 +15860,7 @@
       "composite_examples": [
         "rows = cli.statements.income(\"600519\", years=3)      # 利润表近 3 个年报",
         "rows[0][\"vals\"]                                      # {年份: 值}，披露原币",
-        "q = cli.statements.income(\"600519\", period=\"quarter\")  # 季报全档（键 2026:Q1）",
+        "q = cli.statements.income(\"600519\", period=\"quarter\")  # 季报全档（键 2026-Q1）",
         "h = cli.statements.indicators(\"00700\", years=2)      # 主要指标（hk）",
         "audit = cli.statements.audit(\"600519\")               # 审计意见（按年报，cn）"
       ]

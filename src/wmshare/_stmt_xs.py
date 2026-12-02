@@ -46,7 +46,7 @@ def build_statement_xs(catalog: str, symbol: str, years: int, period: str) -> li
     """生成一次窗口批量读取 + 透视的 XS 行列表。
 
     ``catalog`` 为宽表 store 名（fin.income 等）；``period="annual"`` 只留
-    Q4 年报档（vals 键=纯年份），``"quarter"`` 为季报全档（键=``2026:Q1``）；
+    Q4 年报档（vals 键=纯年份），``"quarter"`` 为季报全档（键=``2026-Q1``）；
     ``years`` 为期数（1..12），文档不足时按实际返回（缺期不填补）。
     """
     years = max(1, min(int(years), _MAX_PERIODS))

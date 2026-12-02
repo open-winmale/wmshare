@@ -631,6 +631,9 @@ README/GUIDE/SKILL + 示例 38）。
   同日金融业实拍补登记 OCI/其他 7 条 + NBV 三键 3 条 pending），
   其中 kf 面不可判定 4：`totalOperatingIncomeQoq`/`netProfitAttributabletoParentCompanyShareholdersQoq`/`kfjlrgdhbzc`/`xsjxlyysr`）——需上游确认语义与量纲后
   在注册表补 cn/formula 并从 pending 升格；量纲实测用 600519/000001 双票对照。
+  （2026-12-02 数据供应侧已补定义：`xsjxlyysr`=（销售收现−购买付现）÷营业收入、
+  `kfjlrgdhbzc`=扣非净利 TTM 滚动环比÷100、hk QoQ 三键=TTM 滚动环比——
+  升格随注册表处置批执行）
 - **P1 上游债（宽表列未填充）**：A 类恒空 **32 键** = 保险/分保 13（赔付/退保/
   准备金/分保等）+ 证券手续费子项 9（经纪/承销/资管/顾问等）+ 银行利息分项 3
   （`bank*`）+ 其他经营项 7（营业支出/收支余额/公允价值变动/业务及管理费等）
@@ -653,6 +656,15 @@ README/GUIDE/SKILL + 示例 38）。
   （已实施收口 2026-12-01：`deferredIncomeTax`≡dtAssetReduce、头寸四键=现金+等价物
   恒等式、`qycs`=TA/totalEquity、`sd`=速动比率、`xjllb`=NCOF/TCL、`profitAfterTax`
   ≡netProfit、djd*三键=单季环比×100、拼音 tz 族 8 键同比%——均逐位互证后升格）
+  **2026-12-02 数据供应侧逐键回复已到**（上游任务板 FWT-001，逐键处置详见
+  GOVERNANCE §9.1）：A 类 32 键=补映射 13（银行 3 纠偏为综合金融活键不可弃列、
+  证券 3、保险 4 IFRS17 下仍活、其他 3 金融表核心行）+ 年段保留 9（≤2022 有值）
+  + 弃列确认 14；B 类 4 键=厂商模板尾注平衡桶误译、弃列确认（映射表在回复稿）；
+  C 类 5 键定义公式逐位实证 + `roicYearly` 弃列确认；含 `inventoryTdays` 量纲翻转
+  （存储=真实天数本体，旧 ×100 指引作废，GOVERNANCE §8.2 已修）。
+  上游切模板有 3 项硬门槛（purge 归一层 4 条兜底/回退序/金融股重抓），值填充前
+  SDK 侧不动；**注册表逐键处置（升格/年段注记/弃用窗口，含弃用态引入三处基线）
+  另批执行**。
 - **P2 组合面进 fields.json 管线（2026-12-02 调研结论：暂不实施）**：G6 字段对账目前
   不覆盖 cli.statements.*（fields.json 零 statements 键；api_pack 已有 8 实拍）。
   否决三条：① api_pack 样本受 `SAMPLE_ROW_CAP=6` 截断（statements.balance 仅 6 行，
@@ -678,16 +690,20 @@ README/GUIDE/SKILL + 示例 38）。
   （2026-12-02 修正：此前登记为「需登记注册表」系误判——该域单一命名体系无键名映射需求）
 - **P2 hk/us composite 键集盘点登记 ✅ 已收口（2026-12-01-hkus）**：四司实拍
   （00700/00005/AAPL/MSFT 四面 annual）——263 未认领键全部归位（55 条挂
-  composite_hk/composite_us 别名 + 156 新条目，注册表 271→429），键集 100% 认领
+  composite_hk/composite_us 别名 + 156 新条目，注册表 271→427；hk 攻坚批
+  再 +2 独立条目至 429），键集 100% 认领
   覆盖棘轮 + hk/us 恒等式位值锚入测试；消费陷阱入治理文档 §8（美股财年语义、
   存储档位跨市场分裂、Sq 族、镜像键歧义）。
-- **P2 hk 口径攻坚 ✅ 已收口（2026-12-01 第二批）**：pending 64→48（2026-12-02
-  B1 收口后实测；53 = 32 恒空 + 21 非恒空），hk 侧 13 键
-  实证升格（Sq 族=上年比值×100 四司双年逐位、`currentAssetTdays` 实为周转次、
-  `diviRatio` 跨口径混算拆解、快照族三司三年恒定、`perOi`=加权股本），并**修正
-  两处错挂别名**（`taxEbt`≠`taxrate`、`currentRatio`≠`ld`，各建独立条目）；
-  锚点测试 4 条 + 穷举结论入 note。遗留：`roicYearly`（9 种基全排除）、
-  `grossProfitQoq`（非单季环比）、hk `inventoryTr` 分子基——上游定义才能解；
+- **P2 hk 口径攻坚 ✅ 已收口（2026-12-01 第二批）**：pending 64→52（批次时点；
+  后续批次演进至终态 53 = 32 恒空 + 21 非恒空），hk 侧 11 键直接升格 +
+  2 错挂别名独立条目（合计 13 键，
+  Sq 族=上年比值×100 四司双年逐位、`currentAssetTdays` 实为周转次、
+  `diviRatio` 跨口径混算拆解、快照族三司三年恒定、`perOi`=加权股本），并修正
+  两处错挂别名（`taxEbt`≠`taxrate`、`currentRatio`≠`ld`，各建独立条目）；
+  锚点测试 4 条 + 穷举结论入 note。遗留（2026-12-02 数据供应侧已逐键回复，
+  见 GOVERNANCE §9.1）：`roicYearly` 回复=黑箱透传建议弃列、
+  `grossProfitQoq`/QoQ 族=TTM 滚动环比、hk `inventoryTr` 分子基=收入成本÷平均存货
+  （存储 ÷100 为存储层 bug）——注册表处置另批执行；
   快照族系上游只供最新快照（历史估值需自算，属**数据面限制非治理债**）。
 - **P3 上游债移交（2026-12-02 逐项处理完毕）**：
   ① **单位 gate 覆盖面 ✅ 已由上游提取仓 A2（clean-1.10）解决**：裸表题

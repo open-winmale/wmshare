@@ -129,7 +129,7 @@ COMPOSITE_NOTES: dict[str, str] = {
     "statements": "读取脚本与平台专业版三表页同构：一次 `store.query` 窗口批量取回 "
                   "fin_income / fin_balance / fin_cashflow / fin_indicator 宽表全部期次，"
                   "按「披露科目原文 × 期次」透视成行式（披露原币，季度粒度；"
-                  "period=\"quarter\" 为季报全档，期次键 \"2026:Q1\"）。"
+                  "period=\"quarter\" 为季报全档，期次键 \"2026-Q1\"）。"
                   "不经过目录合同的单位换算与量级守护层。",
     "etf": "读取已发布的 skillhub `skhub.etf_build` 脚本（九视图：card/nav/share/div/"
            "portfolio/profile/premium/asset/rank）；不走目录合同的单位换算层，"
@@ -156,7 +156,7 @@ COMPOSITE_EXAMPLES: dict[str, list[str]] = {
     "statements": [
         "rows = cli.statements.income(\"600519\", years=3)      # 利润表近 3 个年报",
         "rows[0][\"vals\"]                                      # {年份: 值}，披露原币",
-        "q = cli.statements.income(\"600519\", period=\"quarter\")  # 季报全档（键 2026:Q1）",
+        "q = cli.statements.income(\"600519\", period=\"quarter\")  # 季报全档（键 2026-Q1）",
         "h = cli.statements.indicators(\"00700\", years=2)      # 主要指标（hk）",
         "audit = cli.statements.audit(\"600519\")               # 审计意见（按年报，cn）",
     ],

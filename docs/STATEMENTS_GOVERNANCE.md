@@ -1,6 +1,6 @@
 # 财报提取内容治理契约（Statements Governance）
 
-状态：已定稿 · 起版 4.9.6 批次 · 契约源 `src/wmshare/_catalog/statements_fields.yaml`
+状态：已定稿 · 起版 4.9.6 批次（内容随 v4.10.0 发布）· 契约源 `src/wmshare/_catalog/statements_fields.yaml`
 （校验器 `tools/validate_statement_fields.py`，CI 执行经 `tests/test_statement_fields.py`）
 
 ---
@@ -12,7 +12,7 @@
 | 层 | 入口 | 行键命名族 |
 |---|---|---|
 | 目录域 | `fund.statements.yaml`（rptdom 8 函数） | snake_case（`total_revenue`）+ 树视图 UPPER 码（`TA`/`GM`） |
-| 组合门面 | `cli.statements.*`（7 方法，用户主入口） | composite 宽表 camelCase（`totalAsset`/`operateCost`） |
+| 组合门面 | `cli.statements.*`（8 方法，用户主入口） | composite 宽表 camelCase（`totalAsset`/`operateCost`） |
 | MCP | `wmshare_statement`（8 actions） | 同组合门面 |
 | 文档/示例/夹具 | docs/API.md、examples、replay 夹具 | 同上层 |
 
@@ -124,15 +124,19 @@
 | `totalAssetTr` | 真实次/100 | 真实次/100（×100=收入/平均TA 逐位） | 真实次/100（同左逐位） |
 | `accountsReceTr` | **真实次**（4307.6） | **真实次/100**（平均应收基逐位） | 真实次/100 |
 | `inventoryTr` | 真实次/100 | **真实次**（Tdays 互证逐位） | 真实次/100（COGS/平均存货 逐位） |
-| `inventoryTdays` | 真实天数 | **真实天数/100**（×100=53.78 天逐位） | — |
+| `inventoryTdays` | 真实天数 | **真实天数本体**（00700 存 0.5378 天＝365÷存货周转 678.7 次逐位；×100 得 53.78 是**假天数**，勿乘） | — |
 | `equityRatio` | 小数（负债/归母权益） | 小数（00700）但 **00005=×100** | ×100（AAPL 逐位） |
 
-规律（已逐位实证的部分）：Tr×100=「分子/平均余额」（平均基），Tdays=365/真实次；
-**÷100 施加在 Tr 或 Tdays 上按键漂移、equityRatio 档位跨司漂移**——消费前必测值域，
-勿跨市场直算。已实证基与四面科目不可互推的键（hk `inventoryTr`、us `totalAssetTdays`、
-hk `roicYearly`）标 `pending_identify`。
+规律（2026-12-02 修订）：Tr 族（`totalAssetTr`/`inventoryTr`）=「分子/平均余额」÷100
+（存储层误除 bug，数据供应侧 2026-12-02 确认；消费需 ×100，根治在上游存储层、修复需
+版本窗联动下游 `(%)` 标签）；Tdays=365/真实周转次（存储为**天数本体**，无需换算）；
+equityRatio 档位跨市场/跨司漂移——消费前必测值域，勿跨市场直算。
+已实证基与四面科目不可互推的键：hk `roicYearly` 标 `pending_identify`；
+hk `inventoryTr`、us `totalAssetTdays` 为 active（缺省），穷举排除结论内嵌注册表 note
+（`inventoryTr` 分子基已由数据供应侧 2026-12-02 补出：收入成本（营业收入−毛利，即
+`operatingExpense`）÷平均存货，00700 2025 329,173M÷485M=678.7 次逐位）。
 
-### 8.2b hk 口径攻坚（2026-12-01 第二批，pending 11→升格）
+### 8.2b hk 口径攻坚（2026-12-01 第二批：11 键直接升格 + 2 错挂别名独立条目，合计 13）
 
 | 键 | 语义（逐位实锚） | 陷阱 |
 |---|---|---|
@@ -145,9 +149,13 @@ hk `roicYearly`）标 `pending_identify`。
 | `taxEbt`（hk） | 实际税率=所得税/税前利润（00700 逐位） | 独立键，**不是** CN `taxrate` 别名 |
 | `currentRatio`（hk/us） | 流动比率=流动资产/流动负债（逐位） | 独立键，**不是** CN `ld` 别名 |
 
-保持 `pending_identify` 的不可复原键（穷举结论已写入注册表 note）：`roicYearly`
-（9 种基全不逐位，最近差 ≥3.4e-3）、`grossProfitQoq`（非单季环比）、hk `inventoryTr`
-（分子基未锚定）、4 条 `nonoperatingItems` 条目（3 种拼写，映射污染）。
+保持 `pending_identify` 的键（穷举结论已写入注册表 note）：`roicYearly`
+（9 种基全不逐位，最近差 ≥3.4e-3；数据供应侧 2026-12-02 回复=厂商黑箱原生透传，
+建议弃列）、`grossProfitQoq`/`totalOperatingIncomeQoq`/`npParentQoq`
+（数据供应侧 2026-12-02 已给定义：**TTM 滚动环比**，00700 2026Q3 三键逐位命中——
+注册表升格另批执行）、4 条 `nonoperatingItems` 条目（3 种拼写，映射污染；数据供应侧
+确认=厂商模板「非运算项目」尾注平衡桶误译，建议弃列）。hk `inventoryTr` 为 active
+（缺省，见 §8.2 修订——分子基已补出，非 pending）。
 
 注册表 pending 实测口径（2026-12-02 年报 PDF 源复核后）：共 53 键 = 恒空族 32 + 非恒空 21
 （B1 升格 taxrate/ld/zzcjll/zzcjlltz 4 键；交叉核对升格 `feInterestIncome`/`feInterestExpense`
@@ -176,12 +184,16 @@ hk `roicYearly`）标 `pending_identify`。
 
 ## 9. 已知债务（登记 BACKLOG，按优先级）
 
-1. **kf 面量纲混存（已数值实锚的消费陷阱）**：同面内比率小数（`roe`/`taxrate`）、原生百分数（`roic`=35.04、`roictz` 同比）与坏存储（`totalAssetTr`/`inventoryTr`=真实周转率(次)÷100，实证 360/Tdays=0.618 次 vs 存储 0.00609）三种口径并存——消费侧逐键核对注册表 `unit_kind`/note，勿跨键直算。**2026-12-02 补充**：金融业比率键（`nonperloan`/`ltdrr`/`newcapitalader`/`hxyjbczl`/`bldkbbl`/`jzbjzc`/`zygdsylzqjzb`/`netRoi`/`surrenderRateLife`/`solvencyAr` 10 键）结构体标签(%)但存储为小数（600036 nonperloan 0.0094=0.94% 实证），同属此债
+1. **kf 面量纲混存（已数值实锚的消费陷阱）**：同面内比率小数（`roe`/`taxrate`）、原生百分数（`roic`=35.04、`roictz` 同比）与坏存储（`totalAssetTr`/`inventoryTr`=真实周转率(次)÷100，实证 360/Tdays=0.618 次 vs 存储 0.00609）三种口径并存——消费侧逐键核对注册表 `unit_kind`/note，勿跨键直算。**2026-12-02 补充**：金融业比率键（`nonperloan`/`ltdrr`/`newcapitalader`/`hxyjbczl`/`bldkbbl`/`jzbjzc`/`zygdsylzqjzb`/`netRoi`/`surrenderRateLife`/`solvencyAr` 10 键）结构体标签(%)但存储为小数（600036 nonperloan 0.0094=0.94% 实证），同属此债。**2026-12-02 量纲修订**：`inventoryTdays`（hk）存储为天数本体（勿 ×100，旧「×100=53.78 天」指引作废，见 §8.2）；Tr 族 ÷100 根因=存储层误除（数据供应侧确认），根治需版本窗联动下游 `(%)` 标签
 2. **kf 面不可判定键**（`totalOperatingIncomeQoq`/`netProfitAttrQoq`/`kfjlrgdhbzc`/
    `xsjxlyysr` 4 键）：年度同比、单季环比候选均被数值排除，
    季度面仅存 5 期无法构造单季同比——保持 `pending_identify`，已排除候选记入注
    （2026-12-02 B1 已实证升格 `zzcjll`/`zzcjlltz`：总资产净利率=净利/平均总资产、
-   同比=(本期/上期−1)×100；同批升格 `taxrate`/`ld`）
+   同比=(本期/上期−1)×100；同批升格 `taxrate`/`ld`）。**2026-12-02 数据供应侧已补
+   定义**：`xsjxlyysr`=（销售收现−购买付现）÷营业收入（600519 12 位逐位）、
+   `kfjlrgdhbzc`=扣非净利 TTM 滚动环比÷100（0.01pp 之谜=单季环比 vs TTM 滚动环比
+   之差）、hk `totalOperatingIncomeQoq`/`npParentQoq`/`grossProfitQoq` 同为 TTM
+   滚动环比（00700 2026Q3 逐位）——注册表升格另批执行，排除记录保留为过程证据
 3. **恒空键族（32 键 `pending_identify`）**：保险/分保 13、证券手续费子项 9、
    银行利息分项 3、其他经营项 7——宽表中系统性未填充，四司实测（平安银行/
    中国平安/中信证券/中国人寿 2024）全 0，含标准 CAS 保险科目（赔付支出/退保金/
@@ -190,7 +202,10 @@ hk `roicYearly`）标 `pending_identify`。
    聚合数与年报 PDF 提取源逐位吻合（招行/工行/中信证券），说明 32 子项是供应商
    未提供的细分行。原表误列 `feInterestIncome`/`feInterestExpense` 为恒空——实为
    财务费用项下利息收支（276/268 司非零），已升格 active。v2 摄取侧确认补映射
-   或弃列前保持 pending（上游债登记 BACKLOG P1）
+   或弃列前保持 pending（上游债登记 BACKLOG P1）。**2026-12-02 数据供应侧已逐键
+   回复**（上游任务板 FWT-001）：补映射 13（银行 3=综合金融活键、证券 3、保险 4
+   IFRS17 下仍活、其他 3=金融表核心行）、年段保留 9（≤2022 有值）、弃列确认
+   14+`roicYearly`——注册表逐键处置另批执行，逐键处置见 §9.1
 4. 组合面进 fields.json 管线（G6 覆盖 cli.statements.*）
    —— 2026-12-02 调研结论：暂不实施（样本 6 行截断不能当键集源；固定字段表与
    「逐司可变」冲突；现有四市场覆盖棘轮已等效达成）。前置条件见 BACKLOG P2。
@@ -206,15 +221,22 @@ hk `roicYearly`）标 `pending_identify`。
 ### 9.1 恒空子项 → 聚合键替代（2026-12-02）
 
 32 个 A 类恒空键在 v2 文档中键存在但恒 0，消费时请改用同文档聚合键（均为 active，
-数值经 61 司定向 + 283 司随机交叉核对，聚合数与年报 PDF 提取源逐位吻合）。2026-12-02
-年报 PDF 源分族复核后，处置建议按族区分：
+数值经 61 司定向 + 283 司随机交叉核对，聚合数与年报 PDF 提取源逐位吻合）。
+**2026-12-02 数据供应侧已逐键正式回复**（上游任务板 FWT-001）：补映射 13、
+年段保留（≤2022 有值）9、弃列确认 14 + `roicYearly`——本表处置列已按回复更新，
+**注册表逐键处置（升格/年段注记/弃用窗口）另批执行**。跨市场红线（回复原文）：
+`operateExpense`/`claimExpense`/`insuranceReserveProvision`/`otherOperatingExpense`/
+`gainsLossesfromChangesinFairValue` 5 键在 hk/us 侧活跃消费，弃列仅限 CN 年段，
+严禁跨市场同键处置。
 
-| 族 | 恒空键（32） | 聚合替代键 | 处置建议（2026-12-02 年报 PDF 源） |
+| 族 | 恒空键（32） | 聚合替代键 | 数据供应侧回复处置（2026-12-02） |
 |---|---|---|---|
-| 银行利息分项（3） | `bankInterestNi` / `bankInterestExpense` / `bankInterestIncome` | `interestIncome` / `interestExpense` / `netInterestIncome` | 年报仅聚合行 → 建议弃列（用聚合） |
-| 证券手续费子项（9） | `brokerNi` / `securityUnderwriteNi` / `agentSecurityNi` / `financeAdviserNi` / `fundSaleNi` / `fundManageNi` / `recommendNi` / `assetManageNi` / `commissionNiOther` | `netIncomefromFeesAndCommissions`（净额）；毛收入 `incomefromFeesAndCommissions` 见 v2 原键（注册表未登记，见 BACKLOG P2） | **年报有明细分行（600030 2025 经纪 14.75B/资管 12.18B 等）= v2 摄取未映射 → 请补映射**（非弃列） |
-| 保险/分保（13） | `claimExpense` / `amortizeClaimExpense` / `insuranceReserveProvision` / `amortizeInsuranceReserve` / `extractUnexpireReserve` / `earnedPremiumBalance` / `reinsureIncome` / `amortizeReinsureExpense` / `uninsuranceCi` / `uninsuranceCe` / `uninsuranceCni` / `insuranceBusinessIncome` / `reinsurePremium` | 利润表无一一对应聚合；已赚保费见 `indicators` 的 `earnedPremium`（`fin_indicator` 三险企有值） | 旧 CAS 行，2023+ 新准则不再披露（601318 2021 有值、2025 无）→ 建议弃列/按年段限制 |
-| 其他经营项（7） | `operateExpense` / `operateExpenseBalance` / `operateIncomeBalance` / `otherOperatingRevenueItems` / `otherOperatingExpense` / `businessManageExpense` / `gainsLossesfromChangesinFairValue` | 仅 `gainsLossesfromChangesinFairValue` → `fairvalueChangeIncome`（死键→活键，600030 等实证）；其余无一一对应 | 死键/无独立行 → 建议弃列（`gainsLossesfromChangesinFairValue` 用 `fairvalueChangeIncome`） |
+| 银行利息分项（3） | `bankInterestNi` / `bankInterestExpense` / `bankInterestIncome` | `interestIncome` / `interestExpense` / `netInterestIncome` | **纠偏：非纯银行行，3 键补映射**——综合金融集团活键（601318 2025 银行利息收入/支出/净额 169,704/(81,042)/88,662M 实证）；纯银行用聚合行即可 |
+| 证券手续费子项（9） | `brokerNi` / `securityUnderwriteNi` / `agentSecurityNi` / `financeAdviserNi` / `fundSaleNi` / `fundManageNi` / `recommendNi` / `assetManageNi` / `commissionNiOther` | `netIncomefromFeesandCommissions`（净额）；毛收入 `incomefromFeesandCommissions` 已由 `fees_commissions_income` 的 `composite_hk` 认领（active，BACKLOG P2 更正） | **3 键补映射**（`agentSecurityNi`/`securityUnderwriteNi`/`assetManageNi`，600030 2025 年报锚 14,753/6,336/12,177M——「经纪 14.75B」对应 `agentSecurityNi` 非 `brokerNi`）；**6 键弃列确认**（`brokerNi`/`financeAdviserNi`/`fundManageNi`/`fundSaleNi`/`recommendNi`/`commissionNiOther`，全市场结构化主表无源，仅年报附注有值） |
+| 保险/分保（13） | `claimExpense` / `amortizeClaimExpense` / `insuranceReserveProvision` / `amortizeInsuranceReserve` / `extractUnexpireReserve` / `earnedPremiumBalance` / `reinsureIncome` / `amortizeReinsureExpense` / `uninsuranceCi` / `uninsuranceCe` / `uninsuranceCni` / `insuranceBusinessIncome` / `reinsurePremium` | 利润表无一一对应聚合；已赚保费见 `indicators` 的 `earnedPremium`（`fin_indicator` 三险企有值） | **纠偏：4 键 IFRS17 下仍活 → 补映射**（`uninsuranceCni`/`uninsuranceCi`/`uninsuranceCe`/`insuranceBusinessIncome`，601318 2025 实证 43,532/52,235/(8,703)M、2026Q3 保险服务收入 422,944M）；**8 键年段保留**（`claimExpense`/`amortizeClaimExpense`/`insuranceReserveProvision`/`amortizeInsuranceReserve`/`extractUnexpireReserve`/`reinsureIncome`/`reinsurePremium`/`amortizeReinsureExpense`，≤2022 有值、2023+ 新准则无行）；**1 键弃列**（`earnedPremiumBalance`，唯一全程无源保险键） |
+| 其他经营项（7） | `operateExpense` / `operateExpenseBalance` / `operateIncomeBalance` / `otherOperatingRevenueItems` / `otherOperatingExpense` / `businessManageExpense` / `gainsLossesfromChangesinFairValue` | 仅 `gainsLossesfromChangesinFairValue` → `fairvalueChangeIncome`（死键→活键，600030 等实证）；其余无一一对应 | **纠偏：3 键为金融表核心行 → 补映射**（`businessManageExpense`/`operateExpense`/`gainsLossesfromChangesinFairValue`，招行 2025 107,952/158,280M 实证；后者 CN 侧同步回填 `fairvalueChangeIncome`）；**1 键年段保留**（`otherOperatingExpense`）；**3 键弃列确认**（`operateExpenseBalance`/`operateIncomeBalance`/`otherOperatingRevenueItems` 恒 0/null 实测） |
 
-注册表状态保持 `pending_identify`（勿当可用字段消费），待 v2 摄取侧按族处理（证券补映射；
-保险/银行/其他确认弃列）；若确认弃列，按 `docs/COMPATIBILITY.md` 走弃用窗口后再考虑移除。
+注册表状态保持 `pending_identify`（勿当可用字段消费）。回复落地后的执行顺序：
+补映射键待上游切模板填充后随注册表处置批升格；年段键补年段注记；弃列键按
+`docs/COMPATIBILITY.md` 走弃用窗口后再考虑移除（引入弃用态需同步校验器/适配层/
+测试三处基线）。
