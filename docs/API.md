@@ -901,7 +901,7 @@ cli.margin.latest("600519")
 | `trade_date` | string | — | — | 交易日期 |
 | `exchange` | string | — | — | 交易所(SSE/SZSE) |
 | `fin_buy_amt` | float? | — | [0, 1e+12] | 融资买入额(元) |
-| `fin_repay_amt` | float? | — | — | 融资偿还额(元) |
+| `fin_repay_amt` | float? | — | [0, 1e+12] | 融资偿还额(元) |
 | `fin_balance` | float? | — | [0, 1e+13] | 融资余额(元) |
 | `loan_sell_vol` | float? | — | [0, 1e+11] | 融券卖出量(股) |
 | `loan_repay_vol` | float? | — | — | 融券偿还量(股) |
@@ -6859,13 +6859,13 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 - 1.1.0 起含市场级面：market_summary（沪深两融汇总日表，BSE 无公开口径缺席） 与 universe（当前可两融标的 ≈4,010 行；源为沪深保证金比例表，不含调入调出 日期故 in_date/out_date 为空）——采集腿 airflow tasks/cn_margin_summary.py 与 tasks/cn_margin_universe.py；此前「上游无独立数据集」声明就此移除
 - latest(sym) 返回最新一日单行
 - 市场级 EC（2026-11-17 live 实测）：逐行物化 ≈100~115 EC/行—— market_summary 默认 60 行 ≈6 千 EC；universe 不传 limit = 全量 ≈4,010 行 ≈45 万 EC，按需传 limit 线性降低（cli.cost_estimate 可先估）
-- market_summary 源无 融资偿还额/融券偿还量 两列（交易所未披露），对应字段 返回 null，不造假填充
+- market_summary 偿还列口径：SSE 融资偿还额（fin_repay_amt）为交易所直报； SZSE 交易所汇总与明细均未单列偿还额，取平台汇总/余额差额口径；沪深融券 偿还量（loan_repay_vol）增量段为余量差额口径，历史回补段可为 null
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
 | `margin.query` | 个股融资融券 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 两融行；字段 trade_date:string（交易日期） / secucode:string（证券代码（带交易所后缀）） / security_code:string（股票代码） / security_name:string（股票简称） / fin_buy_amt:float?（融资买入额（元）） / fin_repay_amt:float?（融资偿还额（元）） / fin_balance:float?（融资余额（元）） / loan_sell_vol:float?（融券卖出量（股）） / loan_repay_vol:float?（融券偿还量（股）） / loan_balance:float?（融券余量（股）） | — | 例：`cli.call("margin.query", sym='000568', limit=20)`
 | `margin.latest` | 最新两融 | 原始数据 | L0 | `sym:string`（签名） | MAP · 两融行；字段 trade_date:string（交易日期） / fin_buy_amt:float?（融资买入额(元)） / fin_repay_amt:float?（融资偿还额(元)） / fin_balance:float?（融资余额(元)） / loan_sell_vol:float?（融券卖出量(股)） / loan_repay_vol:float?（融券偿还量(股)） / loan_balance:float?（融券余量(股)） | — | 例：`cli.call("margin.latest", sym='000568')`
-| `margin.market_summary` | 市场级两融汇总 | 原始数据 | L0 | `limit:int`（签名） | ARR · 市场两融汇总行；字段 trade_date:string（交易日期） / exchange:string（交易所(SSE/SZSE)） / fin_buy_amt:float?（融资买入额(元)） / fin_repay_amt:float?（融资偿还额(元)） / fin_balance:float?（融资余额(元)） / loan_sell_vol:float?（融券卖出量(股)） / loan_repay_vol:float?（融券偿还量(股)） / loan_balance:float?（融券余量(股)） / loan_balance_amt:float?（融券余额(元)） / total_balance:float?（两融余额(元)） | 量级界 `fin_balance`、`loan_balance`、`fin_buy_amt`、`loan_sell_vol` | 例：`cli.call("margin.market_summary", limit=20)`
+| `margin.market_summary` | 市场级两融汇总 | 原始数据 | L0 | `limit:int`（签名） | ARR · 市场两融汇总行；字段 trade_date:string（交易日期） / exchange:string（交易所(SSE/SZSE)） / fin_buy_amt:float?（融资买入额(元)） / fin_repay_amt:float?（融资偿还额(元)） / fin_balance:float?（融资余额(元)） / loan_sell_vol:float?（融券卖出量(股)） / loan_repay_vol:float?（融券偿还量(股)） / loan_balance:float?（融券余量(股)） / loan_balance_amt:float?（融券余额(元)） / total_balance:float?（两融余额(元)） | 量级界 `fin_balance`、`loan_balance`、`fin_buy_amt`、`fin_repay_amt`、`loan_sell_vol` | 例：`cli.call("margin.market_summary", limit=20)`
 | `margin.universe` | 两融标的名单 | 原始数据 | L0 | `limit:any`（签名） | ARR · 两融标的行；字段 security_code:string（标的代码） / security_name:string（标的简称） / exchange:string（交易所） / in_date:string?（纳入日期） / effective_date:string?（生效日期） / out_date:string?（调出日期（空=生效中）） | — | 例：`cli.call("margin.universe", limit=2000)`
 | `margin.fmt_maps` | 两融行规范化 | 原始数据 | L1 | `rows:any`（签名） | ARR · 规范化行（MAP 输入返回单行 MAP） | — |
 | `margin.fmt_line` | 两融单行文本 | 原始数据 | L1 | `row:any`（签名） | string | — |

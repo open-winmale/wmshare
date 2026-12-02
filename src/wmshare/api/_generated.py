@@ -2228,7 +2228,7 @@ class MarginNS(_Ns):
     - 1.1.0 起含市场级面：market_summary（沪深两融汇总日表，BSE 无公开口径缺席） 与 universe（当前可两融标的 ≈4,010 行；源为沪深保证金比例表，不含调入调出 日期故 in_date/out_date 为空）——采集腿 airflow tasks/cn_margin_summary.py 与 tasks/cn_margin_universe.py；此前「上游无独立数据集」声明就此移除
     - latest(sym) 返回最新一日单行
     - 市场级 EC（2026-11-17 live 实测）：逐行物化 ≈100~115 EC/行—— market_summary 默认 60 行 ≈6 千 EC；universe 不传 limit = 全量 ≈4,010 行 ≈45 万 EC，按需传 limit 线性降低（cli.cost_estimate 可先估）
-    - market_summary 源无 融资偿还额/融券偿还量 两列（交易所未披露），对应字段 返回 null，不造假填充
+    - market_summary 偿还列口径：SSE 融资偿还额（fin_repay_amt）为交易所直报； SZSE 交易所汇总与明细均未单列偿还额，取平台汇总/余额差额口径；沪深融券 偿还量（loan_repay_vol）增量段为余量差额口径，历史回补段可为 null
     """
 
     def query(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:

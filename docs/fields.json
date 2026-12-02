@@ -16724,6 +16724,10 @@
               0,
               1000000000000.0
             ],
+            "fin_repay_amt": [
+              0,
+              1000000000000.0
+            ],
             "loan_sell_vol": [
               0,
               100000000000.0
@@ -16757,7 +16761,11 @@
               "name": "fin_repay_amt",
               "type": "float64",
               "optional": true,
-              "desc": "融资偿还额(元)"
+              "desc": "融资偿还额(元)",
+              "range": [
+                0,
+                1000000000000.0
+              ]
             },
             {
               "name": "fin_balance",

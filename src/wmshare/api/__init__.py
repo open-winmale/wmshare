@@ -909,9 +909,10 @@ class MarginApi(_Api):
     def market_summary(self, limit: int = 60, _fields: Any = None) -> Any:
         """市场级两融汇总（DataFrame：trade_date/exchange/fin_buy_amt/…，升序）。
 
-        沪深交易所汇总日表（金额=元、量=股）；BSE 无公开汇总口径，缺席属源边界。
-        服务端按交易日披露（约 17:00 后），非交易日不刷新。源无「融资偿还额/
-        融券偿还量」两列（上游未披露，不造假填充），其余 6 列齐全。
+        沪深交易所汇总日表（金额=元、量=股）；BSE 暂不入表（缺席属源边界）。
+        交易日 T+1 上午（09:30 前）及盘后（17:40 后）刷新，非交易日不刷新。
+        ``fin_repay_amt`` 沪市为交易所直报、深市取平台汇总/余额差额口径；
+        ``loan_repay_vol`` 增量段为余量差额口径，历史回补段可为 ``None``。
 
         :param limit: 条数，默认 60（每交易所日一行）；长历史需分批
         :param _fields: 列投影（list/逗号串），在排序后执行；不降 EC

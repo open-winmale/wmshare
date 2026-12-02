@@ -28,11 +28,11 @@
     "test_ready": 183,
     "sampled": 213,
     "samples_provenance": {
-      "captured_at": "2026-12-01",
+      "captured_at": "2026-12-02",
       "credentials": "maintainer",
-      "total_ec": 3800369.0,
+      "total_ec": 3801050.0,
       "ok": 213,
-      "total": 215
+      "total": 213
     }
   },
   "namespaces": [
@@ -3631,7 +3631,7 @@
             }
           ],
           "intro": [
-            "沪深交易所汇总日表（金额=元、量=股）；BSE 无公开汇总口径，缺席属源边界。 服务端按交易日披露（约 17:00 后），非交易日不刷新。源无「融资偿还额/ 融券偿还量」两列（上游未披露，不造假填充），其余 6 列齐全。"
+            "沪深交易所汇总日表（金额=元、量=股）；BSE 暂不入表（缺席属源边界）。 交易日 T+1 上午（09:30 前）及盘后（17:40 后）刷新，非交易日不刷新。 `fin_repay_amt` 沪市为交易所直报、深市取平台汇总/余额差额口径； `loan_repay_vol` 增量段为余量差额口径，历史回补段可为 `None`。"
           ],
           "returns": {
             "kind": "array",
@@ -3726,79 +3726,79 @@
             "kwargs": {
               "limit": 6
             },
-            "ec": 730.0,
+            "ec": 681.0,
             "result": [
               {
                 "exchange": "SZSE",
-                "fin_balance": 1005271000000,
-                "fin_buy_amt": 47098000000,
-                "fin_repay_amt": null,
-                "loan_balance": 1382000000,
-                "loan_balance_amt": 10339000000,
-                "loan_repay_vol": null,
-                "loan_sell_vol": 34000000,
-                "total_balance": 1015611000000,
-                "trade_date": "2026-11-25"
-              },
-              {
-                "exchange": "SSE",
-                "fin_balance": 1109013697095,
-                "fin_buy_amt": 56370009904,
-                "fin_repay_amt": null,
-                "loan_balance": 3452237909,
-                "loan_balance_amt": 18690074205,
-                "loan_repay_vol": null,
-                "loan_sell_vol": 97758015,
-                "total_balance": 1127703771300,
-                "trade_date": "2026-11-25"
-              },
-              {
-                "exchange": "SZSE",
-                "fin_balance": 997521000000,
-                "fin_buy_amt": 45968000000,
-                "fin_repay_amt": null,
-                "loan_balance": 1407000000,
-                "loan_balance_amt": 10401000000,
-                "loan_repay_vol": null,
-                "loan_sell_vol": 53000000,
-                "total_balance": 1007923000000,
-                "trade_date": "2026-11-26"
-              },
-              {
-                "exchange": "SSE",
-                "fin_balance": 1101070420322,
-                "fin_buy_amt": 53780740162,
-                "fin_repay_amt": null,
-                "loan_balance": 3476137756,
-                "loan_balance_amt": 18661553539,
-                "loan_repay_vol": null,
-                "loan_sell_vol": 83886794,
-                "total_balance": 1119731973861,
-                "trade_date": "2026-11-26"
-              },
-              {
-                "exchange": "SZSE",
-                "fin_balance": 1000924000000,
-                "fin_buy_amt": 83143000000,
-                "fin_repay_amt": null,
-                "loan_balance": 1357000000,
-                "loan_balance_amt": 10784000000,
-                "loan_repay_vol": null,
-                "loan_sell_vol": 39000000,
-                "total_balance": 1011708000000,
+                "fin_balance": 1000924218485,
+                "fin_buy_amt": 83143193069,
+                "fin_repay_amt": 79740826348,
+                "loan_balance": 1357243260,
+                "loan_balance_amt": 10784729648,
+                "loan_repay_vol": 90332246,
+                "loan_sell_vol": 39841352,
+                "total_balance": 1011708948133,
                 "trade_date": "2026-11-27"
               },
               {
                 "exchange": "SSE",
                 "fin_balance": 1106187770027,
                 "fin_buy_amt": 100065891407,
-                "fin_repay_amt": null,
+                "fin_repay_amt": 94948541728,
                 "loan_balance": 3278628260,
                 "loan_balance_amt": 18698655372,
-                "loan_repay_vol": null,
+                "loan_repay_vol": 271858540,
                 "loan_sell_vol": 74349044,
                 "total_balance": 1124886425399,
                 "trade_date": "2026-11-27"
+              },
+              {
+                "exchange": "SZSE",
+                "fin_balance": 1028296886016,
+                "fin_buy_amt": 131766506086,
+                "fin_repay_amt": 104393838555,
+                "loan_balance": 1346543166,
+                "loan_balance_amt": 10985432526,
+                "loan_repay_vol": 49472830,
+                "loan_sell_vol": 38772736,
+                "total_balance": 1039282318542,
+                "trade_date": "2026-11-30"
+              },
+              {
+                "exchange": "SSE",
+                "fin_balance": 1135798371219,
+                "fin_buy_amt": 141261342990,
+                "fin_repay_amt": 111650741775,
+                "loan_balance": 3292583881,
+                "loan_balance_amt": 19012161721,
+                "loan_repay_vol": 115441493,
+                "loan_sell_vol": 129397114,
+                "total_balance": 1154810532940,
+                "trade_date": "2026-11-30"
+              },
+              {
+                "exchange": "SZSE",
+                "fin_balance": 1036290307702,
+                "fin_buy_amt": 98821827855,
+                "fin_repay_amt": 90828406169,
+                "loan_balance": 1353491322,
+                "loan_balance_amt": 10940277744,
+                "loan_repay_vol": 35150134,
+                "loan_sell_vol": 42098290,
+                "total_balance": 1047230585446,
+                "trade_date": "2026-12-01"
+              },
+              {
+                "exchange": "SSE",
+                "fin_balance": 1143336209939,
+                "fin_buy_amt": 98088970126,
+                "fin_repay_amt": 91118254824,
+                "loan_balance": 3341007845,
+                "loan_balance_amt": 19207925682,
+                "loan_repay_vol": 58639127,
+                "loan_sell_vol": 107063091,
+                "total_balance": 1162544135621,
+                "trade_date": "2026-12-01"
               }
             ]
           }
