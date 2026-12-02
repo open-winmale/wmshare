@@ -229,6 +229,27 @@ def _sort_rows_by_date(rows: Any, key: str = "date") -> Any:
     return rows
 
 
+def _covers_dates(left: Any, right: Any) -> bool:
+    """右表（复权档）是否覆盖左表（不复权）的**全部**日期。
+
+    判据是「全覆盖」而非「有交集」：部分覆盖会产出一条与不复权错位的因子序列
+    （区间前段有、后段缺），调用方拿到的是一个看似完整其实残段的表——这属于
+    「静默给错值」，比显式报错危险。宁可判不可用、回退或报错。
+
+    只看 ``date`` 覆盖，不要求 close 非空——某日复权收盘缺值属该行缺料，由调用方
+    的 inner merge 自然过滤，不该让整档被判不可用。
+    """
+    import pandas as pd
+
+    if not isinstance(left, pd.DataFrame) or "date" not in left.columns:
+        return False
+    if not isinstance(right, pd.DataFrame) or "date" not in right.columns:
+        return False
+    if len(left) == 0 or len(right) == 0:
+        return False
+    return bool(left["date"].isin(right["date"]).all())
+
+
 def _envelope(ok: bool, data: Any, as_of: str = "", **meta: Any) -> dict[str, Any]:
     """2.0 组合面统一信封：``{ok, as_of, data, meta}``。
 
@@ -709,24 +730,31 @@ class KlineApi(_Api):
     def adj_factor(self, symbol: str, n: int | None = None,
                    begin: str | None = None,
                    end: str | None = None) -> Any:
-        """累计复权因子（DataFrame：date/factor；factor = 后复权收盘 ÷ 不复权收盘）。
+        """累计复权因子（DataFrame：date/factor；factor = 复权收盘 ÷ 不复权收盘）。
 
-        口径（**累计因子**，ipo 起算、长期递增）：同一交易日的
-        ``hfq_close / nr_close``。实测 600519 近三日 8.6469 恒定（区间内无除权），
-        除权日出现台阶；需要**归一因子**（最新日恒为 1）请自行除以末值——
-        ``factor / factor.iloc[-1]``，与 ``qfq_close / nr_close`` 同口径。
+        口径（**累计因子**，长期递增）：同一交易日的复权收盘 / 不复权收盘。
+        实测 600519 近三日 8.6469 恒定（区间内无除权），除权日出现台阶；需要
+        **归一因子**（最新日恒为 1）请自行除以末值——``factor / factor.iloc[-1]``。
 
-        实现为两次取数的组合面（非目录函数）：不复权与后复权各读一次同窗口，
-        按 date 内积。任一档缺该日期时该行不出（诚实缺行）——美股 after 为历史
-        快照、不随日更（2026-11-26 实测 AAPL 快照覆盖期内因子 ≈232.6，尾端
-        2026-03-13），快照窗口外美股 hfq 缺行，此时区间不重叠返空表。
+        实现为两次取数的组合面（非目录函数）：不复权与复权各读一次同窗口，按
+        date 内积；任一档缺该日期时该行不出（诚实缺行）。
+
+        **美股口径（与 cn/hk 不同，必读）**：美股后复权表是 2026-03 停更的历史
+        快照（国内无后复权因子源，上游挂账），快照外区间 hfq 缺行。因此美股自动
+        回退到**前复权**口径：``factor = qfq_close / nr_close``，末值恒为 1
+        （qfq 本身以最新价为锚）。实测 AAPL/BRK_B/NVDA 逐行误差 0，NVDA 2024-06
+        十拆一在 2024-05 段给出 0.0997 → 07 段 0.997 的真实台阶。
+
+        美股 qfq 的已知失真（继承上游，不是本接口引入）：多次拆股+分红的老段由
+        公开行情源的因子文件兜底重锚，可能系统性失真（NVDA 2016 段实测与主源
+        真值差一个量级）。**做长周期美股复权研究请交叉验证**；要严格后复权口径
+        需等上游补因子源。
 
         成本：两次 ``kline.bars`` 同窗口（≈2×行数×60~75 EC 冷态）；复跑走 kline
         窗口缓存更省。区间查询复用 ``kline.bars`` 的锚点分页。
 
-        :param symbol: 6 位 A 股代码（也接受 .SH/.SZ/.BJ 后缀）；港股 hfq 因子真实
-            （实测 00700 累计 5.9453）；美股 hfq 为历史快照（不日更），快照覆盖期内
-            因子真实（实测 AAPL ≈232.6）、快照外窗口返空表
+        :param symbol: 6 位 A 股代码（也接受 .SH/.SZ/.BJ 后缀）或美股 ticker；
+            港股 hfq 因子真实（实测 00700 累计 5.9453）；美股见上文回退口径
         :param n: 最近 N 个交易日（默认 120）；与 begin/end 互斥
         :param begin: 起始日期（含，YYYY-MM-DD），须与 end 同时提供；与 n 互斥
         :param end: 结束日期（含）
@@ -736,27 +764,52 @@ class KlineApi(_Api):
         if begin is not None or end is not None:
             if not (begin and end):
                 raise UsageError("begin 与 end 需同时提供", code="range")
-        nr = self.bars(symbol, n=n if begin is None else None,
-                       begin=begin, end=end)
-        hfq = self.bars(symbol, n=n if begin is None else None, adj="hfq",
-                        begin=begin, end=end)
-        if not isinstance(nr, pd.DataFrame) or not isinstance(hfq, pd.DataFrame):
+        window = dict(n=n if begin is None else None, begin=begin, end=end)
+        nr = self.bars(symbol, **window)  # type: ignore[arg-type]
+        if not isinstance(nr, pd.DataFrame):
             raise UsageError(
                 "adj_factor: 底层未返回 DataFrame（上游异常）", code="response")
-        cols = [c for c in ("date", "close") if c in nr.columns and c in hfq.columns]
+        cols = [c for c in ("date", "close") if c in nr.columns]
         if len(cols) < 2:
             raise UsageError(
                 f"adj_factor: 底层缺 date/close 列（实际 {list(nr.columns)}）",
                 code="response")
+
+        adj = self.bars(symbol, adj="hfq", **window)  # type: ignore[arg-type]
+        label, basis = "hfq", adj
+        # 美股 hfq 是停更快照：空表或未覆盖 nr 全部日期时回退 qfq（末值 1 的前复权
+        # 口径）。判据是「全覆盖」而非「有交集」——部分重叠会给出错位残段因子，
+        # 属静默给错值（见 _covers_dates）。
+        if not _covers_dates(nr, adj):
+            adj = self.bars(symbol, adj="qfq", **window)  # type: ignore[arg-type]
+            label, basis = "qfq", adj
+            if not isinstance(basis, pd.DataFrame):
+                raise UsageError(
+                    f"adj_factor: hfq 与 qfq 均未返回 DataFrame（{label}）",
+                    code="response")
+        if not _covers_dates(nr, basis):
+            raise UsageError(
+                f"adj_factor: {symbol} 的 {label} 未覆盖请求区间全部交易日"
+                "（该档缺数据）；换区间或先确认该市场复权表覆盖",
+                code="range")
+
         left = nr[cols].rename(columns={"close": "nr_close"})
-        right = hfq[cols].rename(columns={"close": "hfq_close"})
+        right = basis[cols].rename(columns={"close": f"{label}_close"})
         merged = left.merge(right, on="date", how="inner")
         out = pd.DataFrame({
             "date": merged["date"],
-            "factor": (merged["hfq_close"].astype(float)
+            "factor": (merged[f"{label}_close"].astype(float)
                        / merged["nr_close"].astype(float)),
         })
         out = out.sort_values("date", kind="stable").reset_index(drop=True)
+        if label == "qfq":
+            # 前复权因子末值恒 1（qfq 以最新价锚定）——写进 attrs 让调用方无需
+            # 猜口径；DataFrame.attrs 不影响列结构与 to_dict，兼容既有下游。
+            out.attrs["adj_basis"] = "qfq"
+            out.attrs["adj_note"] = (
+                "美股后复权表已停更（2026-03 快照），本次回退前复权口径："
+                "factor = qfq_close / nr_close，末值恒 1；长周期研究请交叉验证"
+                "上游 qfq 老段因子")
         return out
 
 

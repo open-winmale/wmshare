@@ -1211,6 +1211,38 @@ def test_kline_adj_factor(cli):
     last_nr = float(nr["close"].iloc[-1])
     last_hfq = float(hfq["close"].iloc[-1])
     assert abs(factors[-1] - last_hfq / last_nr) < 1e-6
+    # cn/hk 走 hfq（累计因子，长期递增），不得带 qfq 回退标记
+    assert df.attrs.get("adj_basis") != "qfq", df.attrs
+
+
+def test_us_adj_factor_falls_back_to_qfq():
+    """美股 hfq 表 2026-03 停更 → adj_factor 必须回退前复权并显式标注口径。
+
+    2026-12-02 部署后实测：此前 AAPL 返空表、BRK_B 因空表缺列直接抛
+    ``adj_factor: 底层缺 date/close 列``（比文档写的「返空表」更糟）。
+    回退后口径= ``qfq_close / nr_close``，末值恒 1（qfq 以最新价锚定）。
+    """
+    us = Client.from_env(market="us")
+    for sym in ("AAPL", "BRK_B"):
+        df = _call_or_xfail(lambda s=sym: us.kline.adj_factor(s, n=20))
+        rows = df.to_dict("records") if hasattr(df, "to_dict") else list(df)
+        assert len(rows) == 20, f"{sym} 应返 20 行，实际 {len(rows)}"
+        assert df.attrs.get("adj_basis") == "qfq", f"{sym} 未标注回退口径：{df.attrs}"
+        assert "前复权" in (df.attrs.get("adj_note") or ""), df.attrs
+        factors = [float(r["factor"]) for r in rows]
+        assert all(f > 0 for f in factors), f"{sym} 因子非正：{factors}"
+        # 前复权因子末值恒 1（qfq 锚在最新价）
+        assert abs(factors[-1] - 1.0) < 1e-9, f"{sym} 末值应=1，实际 {factors[-1]}"
+        # 与两次直取互证（逐行，不是抽样）
+        nr = us.kline.bars(sym, n=20)
+        qfq = us.kline.bars(sym, n=20, adj="qfq")
+        merged = nr[["date", "close"]].merge(
+            qfq[["date", "close"]], on="date", suffixes=("_nr", "_qfq"))
+        expect = (merged["close_qfq"].astype(float)
+                  / merged["close_nr"].astype(float)).tolist()
+        assert len(expect) == len(factors)
+        for got, want in zip(factors, expect, strict=True):
+            assert abs(got - want) < 1e-12, f"{sym} 因子与直比不符：{got} vs {want}"
 
 
 def test_index_bars_weekly(cli):
