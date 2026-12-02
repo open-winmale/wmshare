@@ -229,7 +229,7 @@
 | **期权** | cn | 金融期权三所合约主档（含已摘牌）、单合约日行情、标的期权 T 型截面 | [option.contracts](https://open.winmale.com/sdk-api/option/contracts) |
 | **宏观** | cn / us | 宏观时序与 as-of、中债收益率曲线、官方储备（外汇/黄金）、人民币汇率（中间价 + 中行牌价）、美国宏观精选 88 条序列 | [macro.query](https://open.winmale.com/sdk-api/macro/query) |
 | **基金与 ETF** | cn / hk / us | 场内 ETF 九视图（净值/溢价/份额/持仓/分红…）、ETF 日 K 与 1 分钟分时 | [etf.card](https://open.winmale.com/sdk-api/etf/card) |
-| **港股与美股** | hk / us | 港股 CCASS 筹码、主要股东、机构评级、盈利预测、港美沽空、美股发行信息 | [intl.query_ccass](https://open.winmale.com/sdk-api/intl/query_ccass) |
+| **港股与美股** | hk / us | 港股 CCASS 筹码、主要股东、机构评级、盈利预测、港美沽空、**美股 SEC 申报原文与 13F 机构持仓**、美股发行信息 | [intl.query_filings](https://open.winmale.com/sdk-api/intl/query_filings) |
 | **金交所现货** | cn | 在库品种清单、金交所现货日线与区间 | [gold.bars](https://open.winmale.com/sdk-api/gold/bars) |
 | **参考数据** | cn / hk / us | 公司档案（名称/全称/行业/组织类型/上市日期/经营范围）、全市场代码表、行业目录 | [info.profile](https://open.winmale.com/sdk-api/info/profile) |
 
