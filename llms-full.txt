@@ -152,15 +152,17 @@
 > needed: `wmshare.Client.from_env()` auto-falls-back to free guest access (real data).
 > **Install**: `pip install wmshare`. **Full English quickstart**: [docs/QUICKSTART_EN.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/QUICKSTART_EN.md).
 
-```bash
-pip install wmshare
-```
+> ⚠️ **取数前先确认版本。** 低于 **4.9.0** 的版本在批量取数上按票线性放大 EC，服务端会
+> 直接拦截（实例：1.19.0 客户端把 500 票 `kline.snapshot` 拆成逐票调用，预估 5.12M EC，
+> 已拦下、未扣费）。查版本 `python -c "import wmshare; print(wmshare.__version__)"`，
+> 升级 `pip install -U wmshare`。新版在落后时会主动提示；**旧版读不到这个提示**。
 
 ## 目录
 
-[主站 / 开放平台 / SkillHub](#主站--开放平台--skillhub) · [包含什么数据](#包含什么数据) ·
-[示例与截图](#示例与截图) · [上手教程](#上手教程) · [按需取数](#按需取数作者的建议) ·
-[给 AI / Agent](#给-ai--agent) · [三大方案与示例报告](#三大方案与示例报告) · [更多](#更多)
+[主站 / 开放平台 / SkillHub](#主站--开放平台--skillhub) · [账号档位与权益](#账号档位与权益) ·
+[包含什么数据](#包含什么数据) · [示例与截图](#示例与截图) · [上手教程](#上手教程) ·
+[按需取数](#按需取数作者的建议) · [给 AI / Agent](#给-ai--agent) ·
+[三大方案与示例报告](#三大方案与示例报告) · [更多](#更多)
 
 ## 主站 / 开放平台 / SkillHub
 
@@ -176,6 +178,37 @@ pip install wmshare
 
 **本 SDK 是开放平台的官方 Python 封装**：取数走同一套接口与额度，但把目录、单位换算、
 数据守护、批量与重试都做在客户端。
+
+## 账号档位与权益
+
+三档按「用量与深度」划分，权益与配额以平台页面为准（本 README 不复述数字——配额由
+后台配置、会随档位调整，抄在这里必然过期）：
+
+| 档位 | 适合谁 | 权益概览 |
+|---|---|---|
+| 免费版 | 试用与轻量调用 | 免费使用：基础行情与选股 |
+| 基础版 | 稳定生产调用 | 财报三表与主要指标、市场宽度、市赚率诊断；更长的回测窗口 |
+| Pro 版 | 高频集成与更高吞吐 | 深解提交、市赚率阶梯 / 13F / 银行 PB；更高的限速与单次上限 |
+
+**匿名也能用，但有边界**：不配凭证时 `Client.from_env()` 自动走免注册免费试用，无需注册
+即可取真实数据。两点限制要说清：① 免注册额度由全体匿名用户共享、按来源网络限流；②
+**单次算力有上限**，重负载接口（长区间 K 线、全市场批量、深研附注等）容易被服务端拒绝
+——报错会明确说明，不会静默返回错值。日常轻量查询够用；重负载或长期使用请注册配凭证。
+
+**优先用平台默认 AppID**（`wm_def_`，登录即自动创建）：它的额度跟随主站账号会员档、
+每周自动补满。在控制台手动创建的 `wm_open_*` 是另一个钱包，每周补到一个固定的小额度
+——日常取数请用默认 AppID，别自建一堆应用把自己绕进去。
+
+**会员 ≠ 充 EC**：会员是每周自动补给，充 EC 是即时到账，两者相互独立、互不替代。
+额度不够时先看升档是否够用，再考虑充值。
+
+权威口径与入口（数字都在这里，跟着平台更新）：
+
+- 三档权益对比（**免登录可看**）→ [会员权益](https://open.winmale.com/benefits)
+- 权益开通与续费 → [主站个人中心](https://winmale.com/profile)
+- 当前用量与档位 → [开放平台控制台](https://open.winmale.com/console)
+- 各档配额、限速与计费口径 → [限速与 EC 配额](https://open.winmale.com/docs?key=rate-limits)
+- AppID 与凭证、默认应用与自建应用的差别 → [AppID 与凭证](https://open.winmale.com/docs?key=appkey)
 
 ## 包含什么数据
 
@@ -228,9 +261,8 @@ pip install wmshare
 
 ```python
 import wmshare
-cli = wmshare.Client.from_env()          # 无凭证自动免注册免费试用（真实数据）
 
-res = cli.screener.query(
+res = wmshare.Client.from_env().screener.query(
     "$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15"
     " && !$IS_ST && !$IS_SUSPEND",
     order="$BONUS_RATE_3Y_AVG_LAST", limit=10,
@@ -255,7 +287,7 @@ print(cli.indicator.get("600519", "$PCT_PE_TTM_10Y_LAST"))   # 0.42  → PE 十�
 print(cli.indicator.get("600519", "$CUR_IND_ROE_PCT_LAST"))  # 1.0   → 行业内 ROE 最高
 ```
 
-可转债日更一条链路出图文（详情见[示例报告](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/samples/cbond_daily_report.md)）：
+可转债日更一条链路出图文（成品长什么样见 [示例报告](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/samples/cbond_daily_report.md)）：
 
 ```bash
 wmshare cbond daily --out ./cb/     # 事实包 + 成稿 + 图 + manifest.json
@@ -265,18 +297,15 @@ wmshare cbond daily --out ./cb/     # 事实包 + 成稿 + 图 + manifest.json
 
 **第 1 步 · 安装与首跑**（不需要注册）：
 
-```bash
-pip install wmshare
-python3 -c "import wmshare; print(wmshare.__version__)"
-```
-
 ```python
 import wmshare
 cli = wmshare.Client.from_env()          # 无凭证自动免注册免费试用
+print(wmshare.__version__)               # 取数前先确认版本（见首屏提示）
 print(cli.screener.index_breadth_summary()["total"])   # 5685
 ```
 
-国内直连不稳时换源：`pip install -i https://pypi.tuna.tsinghua.edu.cn/simple wmshare`。
+安装 `pip install wmshare`；国内直连不稳时换源：
+`pip install -i https://pypi.tuna.tsinghua.edu.cn/simple wmshare`。
 
 **第 2 步 · 查目录再写代码**——函数名、参数、指标码都在离线目录里，查得到才写得对：
 
@@ -288,9 +317,8 @@ print(cat.search("股息"))                        # 函数 + 指标码混合检
 print(cat.function("bonus.snapshot_yield_ttm"))  # 参数 / 返回 / 示例合同
 ```
 
-**第 3 步 · 配置凭证（可选，长期额度用）**——在
-[开放平台](https://open.winmale.com)"我的 → 开放平台 → 我的应用"取 `AppId` 与 `API Key`
-（缺一不可）：
+**第 3 步 · 配置凭证（可选，长期额度用）**——在开放平台「我的 → 我的应用」取 `AppId` 与
+`API Key`（缺一不可，**用平台默认应用**，理由见上节）：
 
 ```bash
 export WMSHARE_CLIENT_ID=<AppId> WMSHARE_CLIENT_SECRET=<API Key>   # 方式一：环境变量
@@ -337,15 +365,12 @@ K 线尤其不要一次拉很久：全史回拉一只票就是数十万 EC，全
 | 历史分时回看 | `cli.kline.min_bars(sym, day=)` | 单票单日一包，无 OHLC、量额累计 |
 | 全史回拉 | 仅回测/研究确需 | **先 `cost_estimate` 再取** |
 
-三条纪律：
+三条纪律：① 日更不要重拉大窗口（补最新一根用 `last`/`snapshot`）；② 多标的走
+`cli.batch_all(name, codes)`，逐票循环会撞并发与频次限制；③ **批量省请求不省 EC**——
+EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_cost` /
+`BatchResult.ec_cost` 回传每次消耗，超 `ec_warn_threshold` 会告警。
 
-1. **日更不要重拉大窗口**——补最新一根用 `last`/`snapshot`，不要拿区间接口天天拉全段。
-2. **多标的走批量接口**——`cli.batch_all(name, codes)` 一次分批聚合；逐票循环会撞服务端并发与频次限制。
-3. **批量省请求不省 EC**——EC 按服务端物化的行计费；`cli.cost_estimate(...)` 先估，
-   `cli.last_ec_cost` 与 `BatchResult.ec_cost` 回传每次消耗，超过 `ec_warn_threshold` 会告警。
-
-量级表、回补与日更的分工、限流与配额细节见 [GUIDE · K 线回补 vs 日更](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/GUIDE.md#55-k-线回补-vs-日更两种负载两种取法别混用)
-与开放平台[限速与 EC 配额](https://open.winmale.com/docs?key=rate-limits)。
+量级表、回补与日更的分工见 [GUIDE · K 线回补 vs 日更](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/GUIDE.md#55-k-线回补-vs-日更两种负载两种取法别混用)。
 
 ## 给 AI / Agent
 
@@ -377,7 +402,7 @@ K 线尤其不要一次拉很久：全史回拉一只票就是数十万 EC，全
 - **生态**：[big-winner](https://github.com/open-winmale/big-winner)；成品出口 `wmshare.export`
   可把信封/DataFrame 落成带口径表头的文件（`write_bundle` 附 manifest.json）
 - **许可**：[BSD-3-Clause](https://raw.githubusercontent.com/open-winmale/wmshare/main/LICENSE)，可自由使用、修改、再分发（含商业用途）。云端数据服务需
-  [开放平台](https://open.winmale.com)账号（免费档额度以平台为准）。数据仅供研究参考，不构成投资建议。
+  [开放平台](https://open.winmale.com)账号（额度见上节）。数据仅供研究参考，不构成投资建议。
 - **反馈**：[Discussions](https://github.com/open-winmale/wmshare/discussions) /
   [Issues](https://github.com/open-winmale/wmshare/issues) / QQ 群 `1127142074`（搜索「wmshare开源交流群」）
 

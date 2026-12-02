@@ -9,6 +9,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.11.2] - 2026-12-02
+
+纯文档批次，无接口、字段、单位或返回形态变化。
+
+### Added
+
+- **README「账号档位与权益」节**：三档定性对照（免费版只讲免费可用）、匿名访问的真实
+  边界（免注册可用，但额度由全体匿名用户共享、**单次算力有上限**，重负载请求会被
+  服务端拒绝而非静默给错值）、平台默认应用 `wm_def_*` 随会员周补 vs 自建 `wm_open_*`
+  独立钱包、以及会员（周补给）与充 EC（即时到账、相互独立）的区别。目标是把用户从
+  「缺额度就充 EC」引导到「先看升档是否够用」。
+- **权威入口**：权益对比链接改指 `https://open.winmale.com/benefits`——新增的公开页，
+  **免登录可浏览**三档对比与功能门槛（此前档位信息只活在开放平台 console 的登录后
+  弹层里，外部用户看不到购买决策的前置信息）。
+- **`docs/LIMITS.md`「会员档与额度体系」**：承接机制说明与入口链接。
+- **门禁 `test_readme_tier_links_are_authoritative`**：四个权威链接必须存在、机制说明
+  齐全、不得出现 `/vip` 等不存在路由，且 **README 不得出现配额数值**。
+
+### Changed
+
+- **配额数字一律不进 README**。真值在 winmale 的 `membership_quota_profiles`（Mongo
+  运行时覆盖、运营可调，代码中多个 `MembershipQuotaRevision*` 常量证明已多次调整），
+  免费档还按注册天数分四级衰减——任何静态表格都会写错。README 只给定性描述。
+- **README 上限 250 → 270 行**（新增节后实测 264）。
+- 修正两处与后端实现矛盾的口径：自建应用**并非**「一次性、不参与每周补充」，而是每周
+  补到一个固定的小目标额度（`TierFree.WeeklyTopUpTarget`）；quickstart 里写死的
+  starter 窗口数字改为链接，不再复述。
+
 ## [4.11.1] - 2026-12-02
 
 纯文档与门禁批次，无接口、字段、单位或返回形态变化。
