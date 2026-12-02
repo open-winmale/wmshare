@@ -510,7 +510,7 @@ def test_examples_index_covers_dir():
     """examples/README.md 课程表必须覆盖目录里每个脚本（防孤儿示例）。"""
     index = (EXAMPLES / "README.md").read_text(encoding="utf-8")
     scripts = sorted(p.name for p in EXAMPLES.glob("*.py"))
-    assert len(scripts) == 38, f"示例应恰为 38 个（编号课程），实际 {len(scripts)}：{scripts}"
+    assert len(scripts) == 39, f"示例应恰为 39 个（编号课程），实际 {len(scripts)}：{scripts}"
     for name in scripts:
         assert f"`{name}`" in index, f"examples/README.md 缺 {name} 的索引行"
 
@@ -528,6 +528,14 @@ def test_37_backfill_vs_daily(snapshot, capsys):
 def test_38_minute_bars_replay_raises_explicitly():
     """历史分钟分时：replay 快照未拍 min_bars——显式 replay_unsupported（非静默空）。"""
     mod = _load("38_minute_bars.py")
+    cli = fake_client()
+    with pytest.raises(WmshareError, match="回放快照不提供门面方法"):
+        mod.main(cli)
+
+
+def test_39_us_disclosure_replay_raises_explicitly():
+    """美股 SEC 申报 + 13F：intl 整域未回放——显式 replay_unsupported（非静默空）。"""
+    mod = _load("39_us_disclosure.py")
     cli = fake_client()
     with pytest.raises(WmshareError, match="回放快照不提供门面方法"):
         mod.main(cli)

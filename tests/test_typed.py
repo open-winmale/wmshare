@@ -181,7 +181,7 @@ def test_object_kind_methods_carry_typeddict_return():
             rt = typing.get_type_hints(fn).get("return")
             if rt is not typing.Any:
                 typed += 1
-    assert typed == 75, f"强类型方法应 75 个，实测 {typed}"
+    assert typed == 76, f"强类型方法应 76 个，实测 {typed}"  # +intl.holdings13f_holdings 的 MAP returns.shape（2026-12-02）
 
 
 def test_typed_ns_docstring_carries_domain_notes():

@@ -731,3 +731,39 @@ wmshare 侧=4.11.0（目录 1.10.0 + 门面 docstring + MCP + README/GUIDE/SKILL
 - **`fmt_maps` 12h memo 指纹无内容 hash**：结果缓存键仅靠行数/首末时间戳，若上游同日覆写行值而不改首末时间戳，12h 内可能命中旧缓存；待统一补采样值指纹。
 - **网页端 `margin_memo` 周更口径滞后（T-2）**：与 SDK/数据库 T+1 链路分离，待后续评估改为日更。
 - **数据巡检存量缺口（airflow 仓）**：`data_health/freshness.py` 排除 migrated 任务导致迁移后任务不被旧 freshness 巡检覆盖，且 `dbtool_diagnose` 仍以抓取时间戳而非业务日期判定新鲜度；两融已由独立业务日期巡检 DAG（`monitor.cn.margin_freshness.daily`）补位，其余任务待统一收口。
+
+## 2026-12-02 美股披露面补齐（SEC 申报 + 13F）+ 美股对标盘点
+
+**已提交待部署（本轮）**：`intl.query_filings` / `intl.query_filings_recent` / `intl.filing_forms`
+（EDGAR 申报清单 + 原文 url）、`intl.holdings13f_roster` / `intl.holdings13f_holdings` /
+`intl.holdings13f_holders`（13F 名单制 8 人）；美股行业目录树确认已可用（yahoo 三级
+分类 167 节点，`industry_key` 补 Y 前缀裸码）；美股分红门面口径放开（`disc.bonus`
+由「仅 A 股」改为 cn/hk/us，含新鲜度与派生字段两项如实注记）。
+
+> **部署前置**：`script` 侧 `sys/intl/{filings,holdings13f}.xs` 是 sys 级文件，只能走
+> GitLab CI（push main → build-xs-packs-and-init-baseline → deploy）发布。**部署完成前
+> 上述 6 个门面在线上返回空/None**，示例 39 已内置该状态的显式提示（不伪装成功）。
+> live 复验通过后再把本节状态改为「已上线」。
+
+**美股对标盘点结论（2026-12-02）**：真实短板不在于「没数据」，而在于上游已采但
+SDK 未暴露——SEC 原文与 13F 两块上游都有生产数据，SDK 侧此前零暴露，也正是
+对标源（token 制数据平台的「美股 11 接口」与免费爬虫库的美股面）都没有的空白。
+
+**产品边界（用户 2026-12-02 拍板）**：美股日 K 起点 `2016-01-01`（≈10 年）为既定
+口径，不追对标源的 1980/1972 深度；对标表里列出深度差异只作事实陈述。
+
+**登记后置（逐项写明理由）**：
+
+| 项 | 现状 | 前置条件 / 理由 |
+|---|---|---|
+| 美股后复权（hfq）新鲜度 | after 表为历史快照、不日更（AAPL 尾端 2026-03-13），快照外 `adj_factor` 返空表 | 需新采集链：国内无后复权因子源；候选路径为公开行情源的 hfq 档（与 qfq 同源校验）。**新鲜度问题，不是深度问题** |
+| 美股 ETF 列表 + 日 K | 完全空白（ETF 全部 DAG 均 `market: cn`；票池已剔 ETF/Fund/SPAC） | 需新增票池与采集链（现有 usall 明确剔除 ETF，不能复用） |
+| 美股退市 / 历史代码池 | 只有存活票 → 生存偏差；回测与因子研究受影响 | 需新采集（含 `delist_date`）；对标源有该字段，本端 `stocks.list` 无 |
+| 美股指数补齐 | NDX/IXIC 无日频序列；SP500/NDX 成分靠跟踪基金半年报近似、无权重 | 正式成分与权重需外部授权源；NDX 日频可先接（既有 `index_quote` 链路已支持） |
+| 美股交易日历 | 上游交易日历集合已建但 0 行（`us_trade_calendar`）；hk/us 日历任务在 airflow 侧登记未建 | 需新采集任务（与 hk 同批立项）；当前分钟线新鲜度用台账 staleness 降级口径兜住 |
+| `snapshot_batch` 收录美股 | 未收录，实测 10 只大盘股全 `row=-1` 回落逐票 ≈11,928 EC/票（索引命中档 60~90） | 需在 US 查询索引补物化列（`query_index_us` 的 MATERIALIZE 清单）；按既有 memo+fmt_maps 范式，不自创方案 |
+| 美股粉单 OTC | 不在票池（票池构建时已剔 ETF/Fund/SPAC/权证类） | 非目标用户需求，登记不做 |
+| 美股期权链 / IV | 无 | 无免费源；期权域当前仅 A 股金融期权 |
+| 美股两融 | 无 | 美国无对应披露口径（登记不做） |
+| 实时 tick / L2 / 订单簿 | 无 | 需交易所实时授权 + 推送基建，与「日频语义层」定位冲突；登记不做 |
+| 全量历史分钟 | 仅 20 日滚动 seal 档 | 存储亿级；登记不做 |

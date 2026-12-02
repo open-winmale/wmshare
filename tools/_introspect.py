@@ -75,6 +75,11 @@ METHOD_EXAMPLE_VALUES = {
     ("futures", "bars"): {"fut_code": '"AL.SHF"', "freq": '"m"', "_skip": ("n", "begin", "end")},  # 互斥组：示例取 n 缺省形态
     ("calendar", "is_open"): {"date": '"2026-01-05"'},
     ("calendar", "next"): {"date": '"2026-01-30"', "n": "3"},
+    # intl 跨市场：命名空间级 symbol 示例是港股 00700，美股的申报/13F 必须
+    # 方法级覆盖为 AAPL，否则文档示例在 us 客户端跑不通（且 query_filings 的
+    # 语义是 SEC 申报，港股码恒空——示例等于教人拿错码）。
+    ("intl", "query_filings"): {"_symbol": '"AAPL"'},
+    ("intl", "holdings13f_holders"): {"_symbol": '"AAPL"'},
     ("margin", "market_summary"): {"limit": "6"},
     ("margin", "universe"): {"limit": "20"},
     ("statements", "compare"): {"kind": '"income"'},
@@ -453,13 +458,20 @@ def method_example(ns: str, method: str, params: list[Param]) -> str:
 
     无示例值的必填参数以 … 占位。symbol 不能一律写 "600519"——转债/指数接口
     用股票代码会是跑不通的示例。
+
+    命名空间级 symbol 示例对「同域跨市场」不够用：``intl`` 既有港股接口
+    （CCASS/股东/评级）也有美股接口（SEC 申报/13F/发行信息），而
+    ``SYMBOL_EXAMPLES["intl"]`` 只能是其中一个。故 ``METHOD_EXAMPLE_VALUES``
+    支持 ``"_symbol"`` 键做方法级覆盖——注意它必须经此函数消费：下方循环对
+    ``symbol`` 参数是 ``continue`` 跳过的（symbol 只能走这一条通道），把
+    ``"symbol"`` 写进 override 字典会被静默吞掉。
     """
     overrides = METHOD_EXAMPLE_VALUES.get((ns, method), {})
     values = {**EXAMPLE_VALUES, **overrides}
     skip = overrides.get("_skip") or ()  # 显式不参与示例的参数（互斥组，如 n vs begin/end）
     parts: list[str] = []
     if any(p.name == "symbol" for p in params):
-        parts.append(SYMBOL_EXAMPLES.get(ns, '"600519"'))
+        parts.append(overrides.get("_symbol") or SYMBOL_EXAMPLES.get(ns, '"600519"'))
     for p in params:
         if p.name == "symbol" or p.name in skip:
             continue

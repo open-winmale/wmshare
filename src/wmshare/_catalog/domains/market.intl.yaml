@@ -1,13 +1,13 @@
 id: market.intl
-version: 1.3.0
+version: 1.4.0
 cn: 港美股披露
 kind: raw
 category: reference
 priority: P2
 description: 港美股公司披露维度——港股 CCASS 经纪持仓、主要股东/董事权益、机构评级、
-  盈利预测（中文键披露原文），港美沽空 interest，美股发行信息。客户端须用对应市场
-  （函数内部按标的代码路由到港美数据族）。
-data_origin: [交易所披露, 平台数据服务]
+  盈利预测（中文键披露原文），港美沽空 interest，美股发行信息，美股 SEC 申报清单
+  （含 EDGAR 原文链接）。客户端须用对应市场（函数内部按标的代码路由到港美数据族）。
+data_origin: [交易所披露, 平台数据服务, 监管申报]
 units:
   shares: 股（持股数/沽空量）
   ratio: 小数（占比字段已由百分数换算）
@@ -20,12 +20,130 @@ notes:
     不做换算：纯利=百万（港元）、每股盈利/每股股息=仙（cents，如 eps 2550 = 25.50 港元）、
     fiscal_year=年份（2026-10-28 港股龙头样本实测）'
   - 'issue_info 为美股发行快照（发行价/数量/日期），字段以披露源为准'
+  - 'SEC 申报（2026-12 新增）覆盖边界：来自 EDGAR 全市场日窗发现链，自 2026-07-31
+    起累积，**不是历史申报全量**；发现面 18 类（内部人 3/4/5 与 DEF 14A / SC 13G
+    代理类不在面内，见 filing_forms）；PDF 层约 9.6% 行有 PDF_OSS_URL，缺失不阻塞行；
+    url 由 cik+accession+primary_document 拼出，缺料时为空串'
 functions:
   - {name: intl.query_ccass, cn: 港股CCASS持仓, layer: L0, normalize_with: intl.fmt_maps, units: {pct_of_issued: percent}, ranges: {pct_of_issued: [0, 1]}}
   - {name: intl.query_shareholders, cn: 港股主要股东, layer: L0, normalize_with: intl.fmt_maps, ranges: {total_shares_ratio: [0, 1]}}
   - {name: intl.query_org_rating, cn: 港股机构评级, layer: L0, normalize_with: intl.fmt_maps}
   - {name: intl.query_profit_forecast, cn: 港股盈利预测, layer: L0, normalize_with: intl.fmt_maps}
   - {name: intl.query_sellshort, cn: 港美沽空, layer: L0, normalize_with: intl.fmt_maps}
+  - name: intl.query_filings
+    cn: 美股SEC申报清单
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true, desc: '美股 ticker（AAPL / BRK_B）'}
+      - {name: form, type: string, required: false, desc: '申报类别（10-K/8-K/424B2…；空=全部已发现类别，见 filing_forms）'}
+      - {name: begin, type: string, required: false, desc: '文件日期起（含，YYYY-MM-DD）；可单边'}
+      - {name: end, type: string, required: false, desc: '文件日期止（含，YYYY-MM-DD）；可单边'}
+      - {name: limit, type: int, required: false, default: 40, desc: 条数 1~500}
+    returns:
+      desc: ARR · 申报行（file_date 降序；含 url 原文链接）
+      shape:
+        kind: array
+        cn: 申报行
+        items:
+          kind: object
+          cn: 申报
+          fields:
+            - {name: _id, type: string, cn: 'accession（如 0000320193-26-000026）'}
+            - {name: tickers, type: array, cn: 相关 ticker 列表}
+            - {name: ciks, type: array, cn: 申报主体 CIK 列表}
+            - {name: form, type: string, cn: 申报类别}
+            - {name: forms, type: array, cn: 申报类别（多值）}
+            - {name: file_date, type: string, cn: 文件日期 YYYY-MM-DD}
+            - {name: period_ending, type: string, cn: 报告期截止日, optional: true}
+            - {name: primary_document, type: string, cn: 主文档文件名, optional: true}
+            - {name: items, type: array, cn: '8-K item 码（如 2.02）', optional: true}
+            - {name: events, type: object, cn: '事件标记（fn_flash/dividend_review）', optional: true}
+            - {name: url, type: string, cn: EDGAR 原文 URL（缺料为空串）}
+            - {name: PDF_OSS_URL, type: string, cn: 结构化 PDF 链接（约 9.6% 行有）, optional: true}
+    example: 'intl.query_filings("AAPL", "10-K", "", "", 20)'
+    # 不声明 date_iso：该不变量只校验 date 字段，本域行日期键是 file_date
+  - name: intl.query_filings_recent
+    cn: 美股近期SEC申报
+    layer: L0
+    params:
+      - {name: window_days, type: int, required: false, default: 7, desc: 回看自然日（<=0 或 >90 归 7）}
+      - {name: form, type: string, required: false, desc: 申报类别过滤（空=全部）}
+      - {name: limit, type: int, required: false, default: 40, desc: 条数 1~500}
+    returns: {desc: 'ARR · 申报行（字段同 query_filings）'}
+    example: 'intl.query_filings_recent(7, "8-K", 50)'
+    # 同上：行日期键 file_date，非 date
+  - name: intl.filing_forms
+    cn: 美股申报类别清单
+    layer: L0
+    params: []
+    returns: {desc: 'ARR · 已纳入发现面的 18 类申报类别'}
+    example: 'intl.filing_forms()'
+  - name: intl.holdings13f_roster
+    cn: 13F机构名单
+    layer: L0
+    params: []
+    returns:
+      desc: ARR · 机构行（名单制 8 人）
+      shape:
+        kind: array
+        cn: 机构行
+        items:
+          kind: object
+          cn: 机构
+          fields:
+            - {name: person_id, type: string, cn: 标识（buffett/duan/…）}
+            - {name: name, type: string, cn: 中文名}
+            - {name: manager_name, type: string, cn: 申报主体英文名}
+            - {name: cik, type: string, cn: 申报主体 CIK}
+            - {name: latest, type: string, cn: 最新报告期 YYYY-MM-DD}
+            - {name: oldest, type: string, cn: 最早报告期 YYYY-MM-DD, optional: true}
+            - {name: period_count, type: int, cn: 报告期数}
+            - {name: position_count, type: int, cn: 最新季持仓行数}
+            - {name: value_sum, type: float64, cn: 最新季合计市值（申报原文单位）, optional: true}
+            - {name: value_unit, type: string, cn: '金额单位（usd / thousands_usd）', optional: true}
+            - {name: periods, type: array, cn: 报告期列表（新→旧）}
+    example: 'intl.holdings13f_roster()'
+  - name: intl.holdings13f_holdings
+    cn: 13F单季账本
+    layer: L0
+    params:
+      - {name: who, type: string, required: false, default: buffett, desc: 'person_id（见 holdings13f_roster，缺省 buffett）'}
+      - {name: period, type: string, required: false, desc: '报告期 YYYY-MM-DD（空=该人最新季）'}
+    returns:
+      desc: MAP · 单季账本（人/期不存在时 {ok:false, error}）
+      shape:
+        kind: object
+        cn: 单季账本
+        fields:
+          - {name: ok, type: bool, cn: 是否命中}
+          - {name: period, type: string, cn: 报告期, optional: true}
+          - {name: positions, type: array, cn: '持仓行（cusip/issuer/symbol/shares/value/weight/put_call/share_type）', optional: true, items: {type: object}}
+          - {name: changes, type: array, cn: '相对上一季变动（action: new|add|trim|exit|unchanged）', optional: true, items: {type: object}}
+          - {name: counts, type: object, cn: '变动计数（add/new/trim/unchanged）', optional: true}
+          - {name: scope, type: string, cn: 口径说明原文, optional: true}
+          - {name: value_sum, type: float64, cn: 合计市值（申报原文单位）, optional: true}
+          - {name: value_unit, type: string, cn: 金额单位, optional: true}
+          - {name: previous_period, type: string, cn: 上一报告期, optional: true}
+          - {name: error, type: string, cn: 未命中原因, optional: true}
+    example: 'intl.holdings13f_holdings("buffett", "")'
+  - name: intl.holdings13f_holders
+    cn: 13F按股票找人
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true, desc: '美股 ticker（AAPL / BRK.B / BRK_B）'}
+    returns:
+      desc: 'ARR · 持有人行（action: add|trim|hold|exit）'
+      shape:
+        kind: array
+        cn: 持有人行
+        items:
+          kind: object
+          cn: 持有人
+          fields:
+            - {name: person_id, type: string, cn: 标识}
+            - {name: name, type: string, cn: 中文名}
+            - {name: action, type: string, cn: '变动（add 新建或加仓 / trim 减持 / hold 未动 / exit 清仓）'}
+    example: 'intl.holdings13f_holders("AAPL")'
   - name: intl.issue_info
     cn: 美股发行信息
     layer: L0

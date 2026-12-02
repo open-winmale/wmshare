@@ -1482,6 +1482,55 @@ def test_index_trend_long_history_and_industries(cli):
     assert info is None or isinstance(info, dict)
 
 
+def test_us_sec_filings_and_13f_smoke():
+    """美股披露新面（2026-12）：SEC 申报清单 + 13F 三件套。
+
+    口径契约（不是「有数据」那么简单）：
+    - filings 行必须带可拼出的 EDGAR 原文 url，且 file_date 降序；
+    - filing_forms 恒 18 类；
+    - 13F roster 是**名单制 8 人**、holdings 的单季账本 positions 非空、
+      holders 反查结果只含 roster 内 person_id。
+    """
+    us = Client.from_env(market="us")
+    forms = _call_or_xfail(lambda: us.intl.filing_forms())
+    assert isinstance(forms, list) and len(forms) == 18, f"发现面应 18 类，实际 {forms}"
+
+    rows = _call_or_xfail(lambda: us.intl.query_filings("AAPL", limit=10))
+    assert isinstance(rows, list) and rows, "AAPL 应有申报行（发现链 2026-07-31 起）"
+    dates = [r.get("file_date") for r in rows]
+    assert dates == sorted(dates, reverse=True), "file_date 必须降序（新→旧）"
+    u = rows[0].get("url") or ""
+    assert u.startswith("https://www.sec.gov/Archives/edgar/data/"), f"原文 url 异常：{u}"
+    assert rows[0].get("file_date", "") >= "2026-07-31", "不得早于发现链上线日"
+
+    tenk = _call_or_xfail(lambda: us.intl.query_filings("AAPL", form="10-K", limit=5))
+    assert isinstance(tenk, list) and all(r.get("form") == "10-K" for r in tenk)
+
+    recent = _call_or_xfail(lambda: us.intl.query_filings_recent(7, form="8-K", limit=5))
+    assert isinstance(recent, list) and recent
+    assert all(r.get("form") == "8-K" for r in recent)
+
+    roster = _call_or_xfail(lambda: us.intl.holdings13f_roster())
+    assert isinstance(roster, list) and len(roster) == 8, \
+        f"13F 名单制应 8 人，实际 {len(roster)}"
+    pids = {r["person_id"] for r in roster}
+    assert "buffett" in pids
+    for r in roster:
+        assert {"person_id", "name", "latest", "position_count"} <= set(r)
+
+    book = _call_or_xfail(lambda: us.intl.holdings13f_holdings("buffett"))
+    assert isinstance(book, dict) and book.get("ok") is True
+    pos = book.get("positions") or []
+    assert pos, "最新季账本应有持仓行"
+    assert {"cusip", "issuer", "shares", "value", "weight"} <= set(pos[0])
+    assert book.get("scope"), "必须带口径说明字段"
+
+    holders = _call_or_xfail(lambda: us.intl.holdings13f_holders("AAPL"))
+    assert isinstance(holders, list)
+    assert {h["person_id"] for h in holders} <= pids, "反查结果必须落在名单内"
+    assert all(h.get("action") in ("add", "trim", "hold", "exit") for h in holders)
+
+
 def test_stocks_universe_industry_batch(cli):
     """v1.9.0 证券基础库：全市场列表 / 行业目录 / 行业成分 / 批量 500 长表。"""
     rows = _call_or_xfail(lambda: cli.stocks.list())

@@ -16,8 +16,9 @@ notes:
   - '全表单次返回（cn≈5.7k / hk≈2.8k / us≈5.3k 行），排序不保证；SDK 侧可自行排序过滤'
   - 'cn/hk universe 随上游每日刷新；us universe 为手动 DAG 刷新，新上市/退市有滞后'
   - '上游 usall 含空 symbol 占位行，域库侧已剔除（us 5560→5337）；返回行数恒等有效标的数'
-  - '美股：列表与个股行业码可用；行业目录树上游未灌数（手动灰度），industry_list 恒空、
-    industry_members 不可用'
+  - '美股行业目录为 yahoo 三级分类（2026-12-02 实测：167 节点，L1=Y01..Y11 共 11
+    个），industry_list/industry_members 可用；行业键用裸码 Y01/Y0101/Y010102
+    或带前缀 industry.Y01（standard=yahoo，与 cn 的 sw2021 / hk 的 hsi 区分）'
   - 'exchange 为小写交易所简称（sz/sh/bj/hk…），部分档案缺失为空串'
   - 'ST/停复牌史为 A 股专项：停复牌按交易日、简称变更按生效日；无上市/退市日期源，时间轴不含上市事件'
 functions:

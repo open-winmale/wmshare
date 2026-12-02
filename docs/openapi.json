@@ -11645,7 +11645,7 @@
       "post": {
         "operationId": "dividend_history",
         "summary": "分红历史明细 → DataFrame（ex_date 升序；dps=元/股、payout_ratio=小数）。",
-        "description": "字段：announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/、record_date（与目录 returns 契约一致）。、底层目录函数 `bonus.query_list`。SDK 调用：`cli.dividend.history(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "字段：announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/、record_date（与目录 returns 契约一致）。、市场范围 cn/hk/us：美股 2026-12-02 实测可用（``history(\"AAPL\")`` 返回 15 条，、dps/除权日/派息日/公告日齐全、ccy=USD），窗口固定 cash 口径（除权日往前、12 个月），不读 A 股的 fiscal 开关。、**美股两项如实注记**：①上游自动刷新链已于 2026-10-15 退役，仅靠公告抽取、增量 + 手动回补，**不承诺日更**——先看 ``announce`` 列判断覆盖到哪一期；、②``payout_ratio``/``net_profit`` 对美股恒 0（上游未回填），派息率请用、DPS ÷ 同期 EPS 自算。、底层目录函数 `bonus.query_list`。SDK 调用：`cli.dividend.history(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "信息披露"
         ],
@@ -15869,6 +15869,417 @@
                     "GANGGUTONGBIAODIHU": {
                       "type": "string",
                       "description": "港股通标的沪（标识）"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/intl/query_filings": {
+      "post": {
+        "operationId": "intl_query_filings",
+        "summary": "美股 SEC 申报清单 → DataFrame（file_date 降序；含原文 url）。",
+        "description": "SEC 原文层场景：8-K/10-K/10-Q/20-F/424B 系列等申报清单 + EDGAR 原文链接。、与 ``cli.statements`` 分工：那是清洗后的三表科目数字，本接口是**申报事件、与原文**（含 ``url`` 指向 sec.gov Archives 的 primary document，、另有部分行带 ``PDF_OSS_URL`` 结构化 PDF）。、**覆盖边界（必读）**：数据来自 EDGAR 全市场日窗发现链，自 **2026-07-31**、起累积（发现链上线日），**不是历史申报全量**——更早的 10-K/10-Q 不在库里，、年报序列请走 ``cli.statements``。发现面只含 18 类申报（``filing_forms()``、可枚举）；内部人 3/4/5 与 DEF 14A / SC 13G 代理类**不在**发现面。、底层目录函数 `intl.query_filings`。SDK 调用：`cli.intl.query_filings(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "参考数据"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string"
+                  },
+                  "form": {
+                    "type": "string",
+                    "description": "申报类别过滤（如 ``\"10-K\"``/``\"8-K\"``；空=全部已发现类别）"
+                  },
+                  "begin": {
+                    "type": "string",
+                    "description": "文件日期起（含，YYYY-MM-DD）；可单边传"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "文件日期止（含，YYYY-MM-DD）；可单边传"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "条数，默认 40，上限 500"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "申报行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "_id": {
+                        "type": "string",
+                        "description": "accession（如 0000320193-26-000026）"
+                      },
+                      "tickers": {
+                        "description": "相关 ticker 列表"
+                      },
+                      "ciks": {
+                        "description": "申报主体 CIK 列表"
+                      },
+                      "form": {
+                        "type": "string",
+                        "description": "申报类别"
+                      },
+                      "forms": {
+                        "description": "申报类别（多值）"
+                      },
+                      "file_date": {
+                        "type": "string",
+                        "description": "文件日期 YYYY-MM-DD"
+                      },
+                      "period_ending": {
+                        "type": "string",
+                        "description": "报告期截止日"
+                      },
+                      "primary_document": {
+                        "type": "string",
+                        "description": "主文档文件名"
+                      },
+                      "items": {
+                        "description": "8-K item 码（如 2.02）"
+                      },
+                      "events": {
+                        "description": "事件标记（fn_flash/dividend_review）"
+                      },
+                      "url": {
+                        "type": "string",
+                        "description": "EDGAR 原文 URL（缺料为空串）"
+                      },
+                      "PDF_OSS_URL": {
+                        "type": "string",
+                        "description": "结构化 PDF 链接（约 9.6% 行有）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/intl/query_filings_recent": {
+      "post": {
+        "operationId": "intl_query_filings_recent",
+        "summary": "全市场近期 SEC 申报 → DataFrame（file_date 降序）。",
+        "description": "事件流场景：近 N 个自然日内全市场申报（先按窗口截取，再按需筛 form）——、盘后事件扫描、8-K 突发跟踪。单票历史清单用 ``query_filings()``。、底层目录函数 `intl.query_filings_recent`。SDK 调用：`cli.intl.query_filings_recent(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "参考数据"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "window_days": {
+                    "type": "integer",
+                    "description": "回看自然日，默认 7；越界（<=0 或 >90）归 7"
+                  },
+                  "form": {
+                    "type": "string",
+                    "description": "申报类别过滤（空=全部）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "条数，默认 40，上限 500"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/intl/filing_forms": {
+      "post": {
+        "operationId": "intl_filing_forms",
+        "summary": "已纳入发现面的 SEC 申报类别清单（18 类）→ DataFrame（单列 form）。",
+        "description": "能力自发现场景：查询前确认某 form 是否在发现面，避免「查不到 = 无申报」、的误判。``query_filings(form=...)`` 传清单外的类别恒空。、底层目录函数 `intl.filing_forms`。SDK 调用：`cli.intl.filing_forms(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "参考数据"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/intl/holdings13f_roster": {
+      "post": {
+        "operationId": "intl_holdings13f_roster",
+        "summary": "13F 跟踪机构名单 → DataFrame（一人一行）。",
+        "description": "**名单制，不是全市场机构**：目前只跟踪 8 位（含中文名与 manager_name），、按 ``person_id`` 索引，用 ``holdings13f_holdings()`` 取单季账本。、字段含 latest/oldest/period_count/position_count/value_sum/value_unit、——``value_unit`` 随申报（多数 ``usd``，个别 ``thousands_usd``），、跨人比较金额前必须先看该列。、底层目录函数 `intl.holdings13f_roster`。SDK 调用：`cli.intl.holdings13f_roster(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "参考数据"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "机构行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "person_id": {
+                        "type": "string",
+                        "description": "标识（buffett/duan/…）"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "中文名"
+                      },
+                      "manager_name": {
+                        "type": "string",
+                        "description": "申报主体英文名"
+                      },
+                      "cik": {
+                        "type": "string",
+                        "description": "申报主体 CIK"
+                      },
+                      "latest": {
+                        "type": "string",
+                        "description": "最新报告期 YYYY-MM-DD"
+                      },
+                      "oldest": {
+                        "type": "string",
+                        "description": "最早报告期 YYYY-MM-DD"
+                      },
+                      "period_count": {
+                        "type": "integer",
+                        "description": "报告期数"
+                      },
+                      "position_count": {
+                        "type": "integer",
+                        "description": "最新季持仓行数"
+                      },
+                      "value_sum": {
+                        "type": "number",
+                        "description": "最新季合计市值（申报原文单位）"
+                      },
+                      "value_unit": {
+                        "type": "string",
+                        "description": "金额单位（usd / thousands_usd）"
+                      },
+                      "periods": {
+                        "description": "报告期列表（新→旧）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/intl/holdings13f_holdings": {
+      "post": {
+        "operationId": "intl_holdings13f_holdings",
+        "summary": "13F 单季账本（MAP：positions[] + changes[] + counts + scope）。",
+        "description": "抄作业场景：某位机构投资者单季的 13(f) 证券多头账本。``positions`` 每行、``{cusip, issuer, symbol, shares, value, weight, put_call, share_type}``；、``changes`` 相对上一季（``counts`` 给 add/new/trim/unchanged 计数）；、``weight`` 是字符串小数（如 ``\"0.249514\"``）。、**口径边界**：13(f) 证券**多头**——空头、现金、港股、A 股不在账内、（``scope`` 字段原文说明）。值为申报原文，单位看 ``value_unit``。、底层目录函数 `intl.holdings13f_holdings`。SDK 调用：`cli.intl.holdings13f_holdings(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "参考数据"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "who": {
+                    "type": "string",
+                    "description": "名单内标识（见 ``holdings13f_roster()``，如 ``\"buffett\"``）"
+                  },
+                  "period": {
+                    "type": "string",
+                    "description": "报告期 YYYY-MM-DD（空=该人最新季）"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "单季账本",
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "description": "是否命中"
+                    },
+                    "period": {
+                      "type": "string",
+                      "description": "报告期"
+                    },
+                    "positions": {
+                      "description": "持仓行（cusip/issuer/symbol/shares/value/weight/put_call/share_type）"
+                    },
+                    "changes": {
+                      "description": "相对上一季变动（action: new|add|trim|exit|unchanged）"
+                    },
+                    "counts": {
+                      "description": "变动计数（add/new/trim/unchanged）"
+                    },
+                    "scope": {
+                      "type": "string",
+                      "description": "口径说明原文"
+                    },
+                    "value_sum": {
+                      "type": "number",
+                      "description": "合计市值（申报原文单位）"
+                    },
+                    "value_unit": {
+                      "type": "string",
+                      "description": "金额单位"
+                    },
+                    "previous_period": {
+                      "type": "string",
+                      "description": "上一报告期"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "未命中原因"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/intl/holdings13f_holders": {
+      "post": {
+        "operationId": "intl_holdings13f_holders",
+        "summary": "13F 按股票找人 → DataFrame（person_id/name/action）。",
+        "description": "持仓变动场景：该票在名单内机构**最新一季**账本中的状态——``action`` 取值、``add``（新建或加仓）/``trim``（减持）/``hold``（未动）/``exit``（清仓）。、只反映最新一季快照，跨季轨迹用 ``holdings13f_holdings()`` 逐期取。、底层目录函数 `intl.holdings13f_holders`。SDK 调用：`cli.intl.holdings13f_holders(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "参考数据"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "美股 ticker（AAPL / BRK.B / BRK_B 均可）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "持有人行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "person_id": {
+                        "type": "string",
+                        "description": "标识"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "中文名"
+                      },
+                      "action": {
+                        "type": "string",
+                        "description": "变动（add 新建或加仓 / trim 减持 / hold 未动 / exit 清仓）"
+                      }
                     }
                   }
                 }

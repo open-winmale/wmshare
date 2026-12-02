@@ -128,7 +128,7 @@ cat.metrics_in_group("dividend")                         # 指标组内全部精
 | 行业目录 / 行业成分 | `cli.stocks.industries(1)`（申万/恒生；美股目录树暂缺）/ `cli.stocks.industry_members("银行")`（中文名或代码 S48） |
 | 少量标的单批（≤500） | `cli.call_batch("kline.snapshot", ["600519", "000001"])` 或任意单标的接口传 list：`cli.kline.last(["600519", "000001"])`；`to_df()` 出每标的一行长表 |
 
-完整 194 个核心接口 + 23 个组合接口（可转债 3 + 回测 1 + 报表 7〔三加一 + 附注明细/覆盖角标 + 会计政策卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与
+完整 200 个核心接口 + 23 个组合接口（可转债 3 + 回测 1 + 报表 7〔三加一 + 附注明细/覆盖角标 + 会计政策卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与
 docs/API.md（参考）；pip 用户用 `cat.search(...)` / `cat.function(...)` 查（同一份合同）。
 全量指标码（2990 个）按数据类型分章的导航、命名语法与死码清单见 docs/INDICATORS.md（生成物）。
 
@@ -188,8 +188,9 @@ print(cli.dividend.window_stats("600519", "3y"))   # {'dps': ..., 'total': ..., 
   网关不拒但数据是错的（cn 上下文里查该港股标的的 close/percent 与 hk 客户端不符，涨跌方向都相反）。
   SDK 已主动拦截报 `UsageError`；跨市场请分别建 Client：A 股 12 批 + 港股 6 批 + 美股 11 批。
 - **stocks 域新鲜度**：cn/hk 全市场列表随上游每日刷；us universe 为手动刷新
-  （新上市/退市有滞后），且美股行业目录树暂缺（`industries()` 恒空、
-  `industry_members()` 不可用；列表行的 industry 字段仍有值）。
+  （新上市/退市有滞后）。美股行业目录为 yahoo 三级分类（167 节点、L1 共 11 个，
+  `standard="yahoo"`），`industries()` 与 `industry_members()` 均可用，行业键可传
+  裸码 `Y01` 或 `industry.Y01`。
 - **indicator.metrics 批内任一码失效会整批 500**：目录里存在个别上游未注册依赖的码
   （如 `$AMOUNT_LIVE` 这类原始 LIVE 码，单码也 500），混进 `cli.indicator.metrics`
   批量会中止整批；错误消息会点名未定义变量——把该码剔除后重试即可，其余码是好码。

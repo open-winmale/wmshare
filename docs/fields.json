@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 302,
+  "count": 308,
   "domains": [
     {
       "id": "corp.equity",
@@ -13350,7 +13350,8 @@
       "kind": "raw",
       "data_origin": [
         "交易所披露",
-        "平台数据服务"
+        "平台数据服务",
+        "监管申报"
       ],
       "functions": [
         {
@@ -14326,6 +14327,286 @@
               "type": "float64",
               "optional": true,
               "desc": "最低价"
+            }
+          ]
+        },
+        {
+          "name": "intl.query_filings",
+          "cn": "美股SEC申报清单",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "_id",
+              "type": "string",
+              "optional": false,
+              "desc": "accession（如 0000320193-26-000026）"
+            },
+            {
+              "name": "tickers",
+              "type": "array",
+              "optional": false,
+              "desc": "相关 ticker 列表"
+            },
+            {
+              "name": "ciks",
+              "type": "array",
+              "optional": false,
+              "desc": "申报主体 CIK 列表"
+            },
+            {
+              "name": "form",
+              "type": "string",
+              "optional": false,
+              "desc": "申报类别"
+            },
+            {
+              "name": "forms",
+              "type": "array",
+              "optional": false,
+              "desc": "申报类别（多值）"
+            },
+            {
+              "name": "file_date",
+              "type": "string",
+              "optional": false,
+              "desc": "文件日期 YYYY-MM-DD"
+            },
+            {
+              "name": "period_ending",
+              "type": "string",
+              "optional": true,
+              "desc": "报告期截止日"
+            },
+            {
+              "name": "primary_document",
+              "type": "string",
+              "optional": true,
+              "desc": "主文档文件名"
+            },
+            {
+              "name": "items",
+              "type": "array",
+              "optional": true,
+              "desc": "8-K item 码（如 2.02）"
+            },
+            {
+              "name": "events",
+              "type": "object",
+              "optional": true,
+              "desc": "事件标记（fn_flash/dividend_review）"
+            },
+            {
+              "name": "url",
+              "type": "string",
+              "optional": false,
+              "desc": "EDGAR 原文 URL（缺料为空串）"
+            },
+            {
+              "name": "PDF_OSS_URL",
+              "type": "string",
+              "optional": true,
+              "desc": "结构化 PDF 链接（约 9.6% 行有）"
+            }
+          ]
+        },
+        {
+          "name": "intl.query_filings_recent",
+          "cn": "美股近期SEC申报",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": []
+        },
+        {
+          "name": "intl.filing_forms",
+          "cn": "美股申报类别清单",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": []
+        },
+        {
+          "name": "intl.holdings13f_roster",
+          "cn": "13F机构名单",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "person_id",
+              "type": "string",
+              "optional": false,
+              "desc": "标识（buffett/duan/…）"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "中文名"
+            },
+            {
+              "name": "manager_name",
+              "type": "string",
+              "optional": false,
+              "desc": "申报主体英文名"
+            },
+            {
+              "name": "cik",
+              "type": "string",
+              "optional": false,
+              "desc": "申报主体 CIK"
+            },
+            {
+              "name": "latest",
+              "type": "string",
+              "optional": false,
+              "desc": "最新报告期 YYYY-MM-DD"
+            },
+            {
+              "name": "oldest",
+              "type": "string",
+              "optional": true,
+              "desc": "最早报告期 YYYY-MM-DD"
+            },
+            {
+              "name": "period_count",
+              "type": "int",
+              "optional": false,
+              "desc": "报告期数"
+            },
+            {
+              "name": "position_count",
+              "type": "int",
+              "optional": false,
+              "desc": "最新季持仓行数"
+            },
+            {
+              "name": "value_sum",
+              "type": "float64",
+              "optional": true,
+              "desc": "最新季合计市值（申报原文单位）"
+            },
+            {
+              "name": "value_unit",
+              "type": "string",
+              "optional": true,
+              "desc": "金额单位（usd / thousands_usd）"
+            },
+            {
+              "name": "periods",
+              "type": "array",
+              "optional": false,
+              "desc": "报告期列表（新→旧）"
+            }
+          ]
+        },
+        {
+          "name": "intl.holdings13f_holdings",
+          "cn": "13F单季账本",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "ok",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否命中"
+            },
+            {
+              "name": "period",
+              "type": "string",
+              "optional": true,
+              "desc": "报告期"
+            },
+            {
+              "name": "positions",
+              "type": "array",
+              "optional": true,
+              "desc": "持仓行（cusip/issuer/symbol/shares/value/weight/put_call/share_type）"
+            },
+            {
+              "name": "changes",
+              "type": "array",
+              "optional": true,
+              "desc": "相对上一季变动（action: new|add|trim|exit|unchanged）"
+            },
+            {
+              "name": "counts",
+              "type": "object",
+              "optional": true,
+              "desc": "变动计数（add/new/trim/unchanged）"
+            },
+            {
+              "name": "scope",
+              "type": "string",
+              "optional": true,
+              "desc": "口径说明原文"
+            },
+            {
+              "name": "value_sum",
+              "type": "float64",
+              "optional": true,
+              "desc": "合计市值（申报原文单位）"
+            },
+            {
+              "name": "value_unit",
+              "type": "string",
+              "optional": true,
+              "desc": "金额单位"
+            },
+            {
+              "name": "previous_period",
+              "type": "string",
+              "optional": true,
+              "desc": "上一报告期"
+            },
+            {
+              "name": "error",
+              "type": "string",
+              "optional": true,
+              "desc": "未命中原因"
+            }
+          ]
+        },
+        {
+          "name": "intl.holdings13f_holders",
+          "cn": "13F按股票找人",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "person_id",
+              "type": "string",
+              "optional": false,
+              "desc": "标识"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "中文名"
+            },
+            {
+              "name": "action",
+              "type": "string",
+              "optional": false,
+              "desc": "变动（add 新建或加仓 / trim 减持 / hold 未动 / exit 清仓）"
             }
           ]
         },

@@ -72,6 +72,7 @@ IncomeRating_allRow = TypedDict("IncomeRating_allRow", {"ok": bool, "source": st
 IndicesTrendRow = TypedDict("IndicesTrendRow", {"ok": bool, "key": str, "asof": NotRequired[str], "density": NotRequired[str], "n": NotRequired[int], "base": NotRequired[Any], "med": NotRequired[Any], "window": str, "win_start": NotRequired[str], "win_n": NotRequired[int], "win_trunc": NotRequired[bool], "pct": NotRequired[Any], "pct_p": NotRequired[float], "pct_method": str, "dv_has_history": bool})
 IndicesMembers_dailyRow = TypedDict("IndicesMembers_dailyRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
 IndicesValuationRow = TypedDict("IndicesValuationRow", {"current": Any, "series": Any})
+IntlHoldings13f_holdingsRow = TypedDict("IntlHoldings13f_holdingsRow", {"ok": bool, "period": NotRequired[str], "positions": NotRequired[Any], "changes": NotRequired[Any], "counts": NotRequired[Any], "scope": NotRequired[str], "value_sum": NotRequired[float], "value_unit": NotRequired[str], "previous_period": NotRequired[str], "error": NotRequired[str]})
 IntlIssue_infoRow = TypedDict("IntlIssue_infoRow", {"SECUCODE": str, "SECURITY_CODE": str, "SECURITY_NAME_ABBR": str, "ISIN_CODE": str, "BOARD": str, "TRADE_MARKET": str, "TRADE_UNIT": int, "LISTING_DATE": str, "SECURITY_TYPE": str, "GANGGUTONGBIAODISHEN": NotRequired[str], "GANGGUTONGBIAODIHU": NotRequired[str]})
 KlineQuery_lastRow = TypedDict("KlineQuery_lastRow", {"sas": NotRequired[str], "date": NotRequired[str], "open": NotRequired[float], "high": NotRequired[float], "low": NotRequired[float], "close": NotRequired[float], "volume": NotRequired[float], "amount": NotRequired[float], "percent": NotRequired[float]})
 KlineQuery_last_liveRow = TypedDict("KlineQuery_last_liveRow", {"date": NotRequired[str], "open": NotRequired[float], "high": NotRequired[float], "low": NotRequired[float], "close": NotRequired[float], "volume": NotRequired[float], "amount": NotRequired[float], "percent": NotRequired[float], "mv": NotRequired[float], "source": NotRequired[str]})
@@ -219,7 +220,9 @@ class BonusNS(_Ns):
     """分红（disc.bonus）。
 
     域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
-    - 可用性：仅 A 股（公司公告分红方案披露）
+    - 可用性：cn/hk/us——美股 2026-12-02 实测 `dividend.history("AAPL")` 返回 15 条 （dps/除权日/派息日/公告日齐全、货币 USD）；美股分红窗口固定 cash 口径 （除权日往前 12 个月），不读 bonus.CNHK_WINDOW 的 fiscal 开关
+    - 美股新鲜度预警：美股分红上游链（record-level）的自动刷新已于 2026-10-15 退役 （dag_registry 标 retired），当前仅靠 8-K/6-K 公告抽取增量 + 手动回补 （`dbtool trigger-crawl` 按票触发）。**不承诺日更**——查询前先看 `announce` 列 判断覆盖到哪一期
+    - 美股派生字段缺失：payout_ratio / net_profit 对美股恒 0（上游未回填）。要派息率 请用 DPS ÷ 对应期 EPS 自行计算
     - 已知问题：最新年度/中期分红记录的 net_profit/payout_ratio 列可能回填滞后（暂为 0）， 仅影响 history 明细展示；筛选/快照走 TTM 派息指标（$BONUS_TTM_RATE_LAST）不受影响。 screen_quality 默认「精品」窗口=股息率>3% 且派息率 30%–70%，出界判 False 属设计
     - 已知问题：直调 bonus.query_count_window 恒返回 0（上游 count 聚合存在缺陷）； 需要窗口计数用 dividend.window_stats / dividend.history 自行统计（SDK 已按除权日 自行计数绕开该缺陷）
     """
@@ -1619,6 +1622,7 @@ class IntlNS(_Ns):
     - A股标的调用多返回空（对应数据集为港美股口径）
     - 港股盈利预测行保留披露原文中文键（财政年度/纯利/每股盈利等）；数值为披露原文口径 不做换算：纯利=百万（港元）、每股盈利/每股股息=仙（cents，如 eps 2550 = 25.50 港元）、 fiscal_year=年份（2026-10-28 港股龙头样本实测）
     - issue_info 为美股发行快照（发行价/数量/日期），字段以披露源为准
+    - SEC 申报（2026-12 新增）覆盖边界：来自 EDGAR 全市场日窗发现链，自 2026-07-31 起累积，**不是历史申报全量**；发现面 18 类（内部人 3/4/5 与 DEF 14A / SC 13G 代理类不在面内，见 filing_forms）；PDF 层约 9.6% 行有 PDF_OSS_URL，缺失不阻塞行； url 由 cik+accession+primary_document 拼出，缺料时为空串
     """
 
     def query_ccass(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
@@ -1655,6 +1659,84 @@ class IntlNS(_Ns):
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("intl.query_sellshort", **kw, _raw=_raw), _raw)
+
+    def query_filings(self, sym: str, form: str | None = None, begin: str | None = None, end: str | None = None, limit: int = 40, _raw: bool = False) -> Any:
+        """美股SEC申报清单
+
+:param sym: 美股 ticker（AAPL / BRK_B）
+:param form: 申报类别（10-K/8-K/424B2…；空=全部已发现类别，见 filing_forms）
+:param begin: 文件日期起（含，YYYY-MM-DD）；可单边
+:param end: 文件日期止（含，YYYY-MM-DD）；可单边
+:param limit: 条数 1~500
+
+:returns: ARR · 申报行（file_date 降序；含 url 原文链接）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if form is not None:
+            kw["form"] = form
+        if begin is not None:
+            kw["begin"] = begin
+        if end is not None:
+            kw["end"] = end
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("intl.query_filings", **kw, _raw=_raw), _raw)
+
+    def query_filings_recent(self, window_days: int = 7, form: str | None = None, limit: int = 40, _raw: bool = False) -> Any:
+        """美股近期SEC申报
+
+:param window_days: 回看自然日（<=0 或 >90 归 7）
+:param form: 申报类别过滤（空=全部）
+:param limit: 条数 1~500
+
+:returns: ARR · 申报行（字段同 query_filings）
+        """
+        kw: dict[str, Any] = {}
+        if window_days is not None:
+            kw["window_days"] = window_days
+        if form is not None:
+            kw["form"] = form
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("intl.query_filings_recent", **kw, _raw=_raw), _raw)
+
+    def filing_forms(self, _raw: bool = False) -> Any:
+        """美股申报类别清单
+
+:returns: ARR · 已纳入发现面的 18 类申报类别
+        """
+        return _out(self._client.call("intl.filing_forms", _raw=_raw), _raw)
+
+    def holdings13f_roster(self, _raw: bool = False) -> Any:
+        """13F机构名单
+
+:returns: ARR · 机构行（名单制 8 人）
+        """
+        return _out(self._client.call("intl.holdings13f_roster", _raw=_raw), _raw)
+
+    def holdings13f_holdings(self, who: str = 'buffett', period: str | None = None, _raw: bool = False) -> IntlHoldings13f_holdingsRow | dict[str, Any]:
+        """13F单季账本
+
+:param who: person_id（见 holdings13f_roster，缺省 buffett）
+:param period: 报告期 YYYY-MM-DD（空=该人最新季）
+
+:returns: MAP · 单季账本（人/期不存在时 {ok:false, error}）
+        """
+        kw: dict[str, Any] = {}
+        if who is not None:
+            kw["who"] = who
+        if period is not None:
+            kw["period"] = period
+        return _out(self._client.call("intl.holdings13f_holdings", **kw, _raw=_raw), _raw)
+
+    def holdings13f_holders(self, sym: str, _raw: bool = False) -> Any:
+        """13F按股票找人
+
+:param sym: 美股 ticker（AAPL / BRK.B / BRK_B）
+
+:returns: ARR · 持有人行（action: add|trim|hold|exit）
+        """
+        return _out(self._client.call("intl.holdings13f_holders", sym=sym, _raw=_raw), _raw)
 
     def issue_info(self, sym: str, _raw: bool = False) -> IntlIssue_infoRow | dict[str, Any]:
         """美股发行信息
@@ -2899,7 +2981,7 @@ class StocksNS(_Ns):
     - 全表单次返回（cn≈5.7k / hk≈2.8k / us≈5.3k 行），排序不保证；SDK 侧可自行排序过滤
     - cn/hk universe 随上游每日刷新；us universe 为手动 DAG 刷新，新上市/退市有滞后
     - 上游 usall 含空 symbol 占位行，域库侧已剔除（us 5560→5337）；返回行数恒等有效标的数
-    - 美股：列表与个股行业码可用；行业目录树上游未灌数（手动灰度），industry_list 恒空、 industry_members 不可用
+    - 美股行业目录为 yahoo 三级分类（2026-12-02 实测：167 节点，L1=Y01..Y11 共 11 个），industry_list/industry_members 可用；行业键用裸码 Y01/Y0101/Y010102 或带前缀 industry.Y01（standard=yahoo，与 cn 的 sw2021 / hk 的 hsi 区分）
     - exchange 为小写交易所简称（sz/sh/bj/hk…），部分档案缺失为空串
     - ST/停复牌史为 A 股专项：停复牌按交易日、简称变更按生效日；无上市/退市日期源，时间轴不含上市事件
     """

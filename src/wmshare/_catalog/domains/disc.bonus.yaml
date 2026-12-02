@@ -8,13 +8,21 @@ description: 分红历史明细（预案/实施）、每股股利、窗口合计
   股息率/派息率 TTM 快照及全市场筛选为计算派生（函数级标注性质）。
 data_origin: [公司公告披露]
 units:
-  dps: 元/股
+  dps: 每股股利（本币；cn=元 / us=美元，按行 ccy 字段为准）
   total: 元（窗口合计金额）
   window: '如 "3y" / "5y" 窗口字符串'
   rate: 小数（0.03 = 3%）
 requires: {path: sys/bonus/init.xs, preloaded: true}
 notes:
-  - 可用性：仅 A 股（公司公告分红方案披露）
+  - '可用性：cn/hk/us——美股 2026-12-02 实测 `dividend.history("AAPL")` 返回 15 条
+    （dps/除权日/派息日/公告日齐全、货币 USD）；美股分红窗口固定 cash 口径
+    （除权日往前 12 个月），不读 bonus.CNHK_WINDOW 的 fiscal 开关'
+  - '美股新鲜度预警：美股分红上游链（record-level）的自动刷新已于 2026-10-15 退役
+    （dag_registry 标 retired），当前仅靠 8-K/6-K 公告抽取增量 + 手动回补
+    （`dbtool trigger-crawl` 按票触发）。**不承诺日更**——查询前先看 `announce` 列
+    判断覆盖到哪一期'
+  - '美股派生字段缺失：payout_ratio / net_profit 对美股恒 0（上游未回填）。要派息率
+    请用 DPS ÷ 对应期 EPS 自行计算'
   - '已知问题：最新年度/中期分红记录的 net_profit/payout_ratio 列可能回填滞后（暂为 0），
     仅影响 history 明细展示；筛选/快照走 TTM 派息指标（$BONUS_TTM_RATE_LAST）不受影响。
     screen_quality 默认「精品」窗口=股息率>3% 且派息率 30%–70%，出界判 False 属设计'

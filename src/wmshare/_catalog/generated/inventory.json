@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "3522c16d",
+ "upstream_rev": "6057db08",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -173,7 +173,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 399,
+ "function_count": 405,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -6494,6 +6494,15 @@
    ]
   },
   {
+   "name": "intl.filing_forms",
+   "cn": "美股申报类别清单",
+   "example": "intl.filing_forms()",
+   "returns": "ARR · 类别",
+   "returns_shape": null,
+   "min_args": 0,
+   "params": []
+  },
+  {
    "name": "intl.fmt_issue",
    "cn": "美股发行规范化",
    "example": "intl.fmt_issue(intl.issue_info(\"BRK_B\"))",
@@ -6570,6 +6579,47 @@
    ]
   },
   {
+   "name": "intl.holdings13f_holders",
+   "cn": "13F按股票找人",
+   "example": "intl.holdings13f_holders(\"AAPL\")",
+   "returns": "ARR · 持有人行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "intl.holdings13f_holdings",
+   "cn": "13F单季账本",
+   "example": "intl.holdings13f_holdings(\"buffett\", \"\")",
+   "returns": "MAP · 账本",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "who",
+     "type": "string"
+    },
+    {
+     "name": "period",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "intl.holdings13f_roster",
+   "cn": "13F机构名单",
+   "example": "intl.holdings13f_roster()",
+   "returns": "ARR · 机构行",
+   "returns_shape": null,
+   "min_args": 0,
+   "params": []
+  },
+  {
    "name": "intl.issue_info",
    "cn": "美股发行信息",
    "example": "intl.issue_info(\"BRK_B\")",
@@ -6593,6 +6643,58 @@
    "params": [
     {
      "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "intl.query_filings",
+   "cn": "美股SEC申报清单",
+   "example": "intl.query_filings(\"AAPL\", \"10-K\", \"\", \"\", 20)",
+   "returns": "ARR · 申报行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "form",
+     "type": "string"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "intl.query_filings_recent",
+   "cn": "美股近期SEC申报",
+   "example": "intl.query_filings_recent(7, \"8-K\", 50)",
+   "returns": "ARR · 申报行",
+   "returns_shape": null,
+   "min_args": 0,
+   "params": [
+    {
+     "name": "window_days",
+     "type": "int"
+    },
+    {
+     "name": "form",
      "type": "string"
     },
     {

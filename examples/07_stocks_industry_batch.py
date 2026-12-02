@@ -6,8 +6,8 @@
 文档：docs/GUIDE.md（全市场与行业、批量取数）
 
 可选环境变量：
-    WMSHARE_MARKET=cn|hk|us   # 缺省 cn（港/美同样出全表；美股行业目录树暂缺）
-    BANK_HINT=银行            # 行业名或行业代码（如 S48 / industry.S48）
+    WMSHARE_MARKET=cn|hk|us   # 缺省 cn（港/美同样出全表；美股行业目录为 yahoo 三级分类）
+    BANK_HINT=银行            # 行业名或行业代码（如 S48 / industry.S48 / 美股 Y01）
 """
 import os
 

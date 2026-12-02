@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——385 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——391 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -1569,7 +1569,9 @@ class StocksApi(_Api):
     """全市场证券列表与行业映射（代码池 / 行业成分；stocks 目录域）。
 
     证券行字段：symbol/name/exchange/industry(三级行业键)/industry_name/is_st/listed。
-    美股：列表与个股行业码可用；行业目录树上游未灌数，``industries()`` 恒空。
+    美股行业目录为 yahoo 三级分类（167 节点，L1 共 11 个，``standard="yahoo"``），
+    ``industries()`` 与 ``industry_members()`` 均可用；行业键可传裸码 ``Y01``
+    或带前缀 ``industry.Y01``。
     """
 
     def list(self) -> Any:
@@ -3504,11 +3506,16 @@ class WorkoutApi(_Api):
 
 
 class DividendApi(_Api):
-    """分红。DPS 单位=元/股；股息率/派息率为小数（0.0396 = 3.96%）。
+    """分红。DPS 单位=每股本币（cn=元 / us=美元，按行 ccy）；股息率/派息率为小数（0.0396 = 3.96%）。
+
+    市场范围 cn/hk/us。美股两项如实注记：①上游自动刷新链 2026-10-15 退役，
+    仅公告增量 + 手动回补，**不承诺日更**；②``payout_ratio``/``net_profit`` 对美股
+    恒 0（上游未回填）。详见 ``history()`` 的说明。
 
     除下方动宾化方法外，目录内全部 ``bonus.*`` 函数（含质量筛选器
     ``screen_quality`` / ``screen_high_yield`` / ``screen_undervalued_yield``…）
-    经属性直达，如 ``cli.dividend.screen_quality("600519")``。
+    经属性直达，如 ``cli.dividend.screen_quality("600519")``。筛选器以 A 股口径
+    为主（阈值与窗口按 A 股披露节奏设计），美股上使用需自行校验口径。
     """
 
     # 常用筛选器提为显式方法（docstring 在 IDE 可见；底层合同与目录一致）
@@ -3577,6 +3584,15 @@ class DividendApi(_Api):
 
         字段：announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/
         record_date（与目录 returns 契约一致）。
+
+        市场范围 cn/hk/us：美股 2026-12-02 实测可用（``history("AAPL")`` 返回 15 条，
+        dps/除权日/派息日/公告日齐全、ccy=USD），窗口固定 cash 口径（除权日往前
+        12 个月），不读 A 股的 fiscal 开关。
+
+        **美股两项如实注记**：①上游自动刷新链已于 2026-10-15 退役，仅靠公告抽取
+        增量 + 手动回补，**不承诺日更**——先看 ``announce`` 列判断覆盖到哪一期；
+        ②``payout_ratio``/``net_profit`` 对美股恒 0（上游未回填），派息率请用
+        DPS ÷ 同期 EPS 自算。
 
         :param limit: 条数，默认 20；服务端单次上限 500，超限显式报错
         :param begin: 起始日期（含，YYYY-MM-DD，按除权日），须与 end 同时提供；上限 5 年
@@ -4164,7 +4180,7 @@ class EquityApi(_Api):
 
 
 class IntlApi(_Api):
-    """港美股披露——CCASS 持仓/主要股东/机构评级/盈利预测/沽空/美股发行。
+    """港美股披露——CCASS 持仓/主要股东/机构评级/盈利预测/沽空/美股发行/美股 SEC 申报。
 
     需用对应市场的客户端调用（``Client(market="hk")`` / ``Client(market="us")``）：
     网关按标的注册市场校验，cn 客户端调港美股代码会被拒（400 market mismatch）。
@@ -4236,6 +4252,95 @@ class IntlApi(_Api):
         港美专域披露面。
         """
         return self._c.call("intl.issue_info", sym=symbol)
+
+    # ---- SEC 申报原文（美股，2026-12 新增）----
+    def query_filings(self, symbol: str, form: str | None = None,
+                      begin: str | None = None, end: str | None = None,
+                      limit: int = 40) -> Any:
+        """美股 SEC 申报清单 → DataFrame（file_date 降序；含原文 url）。
+
+        SEC 原文层场景：8-K/10-K/10-Q/20-F/424B 系列等申报清单 + EDGAR 原文链接。
+        与 ``cli.statements`` 分工：那是清洗后的三表科目数字，本接口是**申报事件
+        与原文**（含 ``url`` 指向 sec.gov Archives 的 primary document，
+        另有部分行带 ``PDF_OSS_URL`` 结构化 PDF）。
+
+        **覆盖边界（必读）**：数据来自 EDGAR 全市场日窗发现链，自 **2026-07-31**
+        起累积（发现链上线日），**不是历史申报全量**——更早的 10-K/10-Q 不在库里，
+        年报序列请走 ``cli.statements``。发现面只含 18 类申报（``filing_forms()``
+        可枚举）；内部人 3/4/5 与 DEF 14A / SC 13G 代理类**不在**发现面。
+
+        :param form: 申报类别过滤（如 ``"10-K"``/``"8-K"``；空=全部已发现类别）
+        :param begin: 文件日期起（含，YYYY-MM-DD）；可单边传
+        :param end: 文件日期止（含，YYYY-MM-DD）；可单边传
+        :param limit: 条数，默认 40，上限 500
+        """
+        return _out(self._c.call("intl.query_filings", sym=symbol,
+                                 form=form or "", begin=begin or "", end=end or "",
+                                 limit=limit))
+
+    def query_filings_recent(self, window_days: int = 7,
+                             form: str | None = None,
+                             limit: int = 40) -> Any:
+        """全市场近期 SEC 申报 → DataFrame（file_date 降序）。
+
+        事件流场景：近 N 个自然日内全市场申报（先按窗口截取，再按需筛 form）——
+        盘后事件扫描、8-K 突发跟踪。单票历史清单用 ``query_filings()``。
+
+        :param window_days: 回看自然日，默认 7；越界（<=0 或 >90）归 7
+        :param form: 申报类别过滤（空=全部）
+        :param limit: 条数，默认 40，上限 500
+        """
+        return _out(self._c.call("intl.query_filings_recent",
+                                 window_days=window_days, form=form or "",
+                                 limit=limit))
+
+    def filing_forms(self) -> Any:
+        """已纳入发现面的 SEC 申报类别清单（18 类）→ DataFrame（单列 form）。
+
+        能力自发现场景：查询前确认某 form 是否在发现面，避免「查不到 = 无申报」
+        的误判。``query_filings(form=...)`` 传清单外的类别恒空。
+        """
+        return _out([{"form": f} for f in (self._c.call("intl.filing_forms") or [])])
+
+    # ---- 13F 机构持仓（2026-12 新增）----
+    def holdings13f_roster(self) -> Any:
+        """13F 跟踪机构名单 → DataFrame（一人一行）。
+
+        **名单制，不是全市场机构**：目前只跟踪 8 位（含中文名与 manager_name），
+        按 ``person_id`` 索引，用 ``holdings13f_holdings()`` 取单季账本。
+        字段含 latest/oldest/period_count/position_count/value_sum/value_unit
+        ——``value_unit`` 随申报（多数 ``usd``，个别 ``thousands_usd``），
+        跨人比较金额前必须先看该列。
+        """
+        return _out(self._c.call("intl.holdings13f_roster"))
+
+    def holdings13f_holdings(self, who: str = "buffett", period: str | None = None) -> dict:
+        """13F 单季账本（MAP：positions[] + changes[] + counts + scope）。
+
+        抄作业场景：某位机构投资者单季的 13(f) 证券多头账本。``positions`` 每行
+        ``{cusip, issuer, symbol, shares, value, weight, put_call, share_type}``；
+        ``changes`` 相对上一季（``counts`` 给 add/new/trim/unchanged 计数）；
+        ``weight`` 是字符串小数（如 ``"0.249514"``）。
+
+        **口径边界**：13(f) 证券**多头**——空头、现金、港股、A 股不在账内
+        （``scope`` 字段原文说明）。值为申报原文，单位看 ``value_unit``。
+
+        :param who: 名单内标识（见 ``holdings13f_roster()``，如 ``"buffett"``）
+        :param period: 报告期 YYYY-MM-DD（空=该人最新季）
+        """
+        return self._c.call("intl.holdings13f_holdings", who=who,
+                            period=period or "")
+
+    def holdings13f_holders(self, symbol: str) -> Any:
+        """13F 按股票找人 → DataFrame（person_id/name/action）。
+
+        持仓变动场景：该票在名单内机构**最新一季**账本中的状态——``action`` 取值
+        ``add``（新建或加仓）/``trim``（减持）/``hold``（未动）/``exit``（清仓）。
+        只反映最新一季快照，跨季轨迹用 ``holdings13f_holdings()`` 逐期取。
+
+        :param symbol: 美股 ticker（AAPL / BRK.B / BRK_B 均可）
+        """
+        return _out(self._c.call("intl.holdings13f_holders", sym=symbol))
 
 
 class MacroApi(_Api):
@@ -5725,6 +5830,12 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
      "intl.query_profit_forecast"),
     ("reference", "intl", "query_sellshort", "港美沽空", "intl.query_sellshort"),
     ("reference", "intl", "issue_info", "美股发行信息", "intl.issue_info"),
+    ("reference", "intl", "query_filings", "美股SEC申报清单", "intl.query_filings"),
+    ("reference", "intl", "query_filings_recent", "美股近期SEC申报", "intl.query_filings_recent"),
+    ("reference", "intl", "filing_forms", "美股申报类别清单", "intl.filing_forms"),
+    ("reference", "intl", "holdings13f_roster", "13F机构名单", "intl.holdings13f_roster"),
+    ("reference", "intl", "holdings13f_holdings", "13F单季账本", "intl.holdings13f_holdings"),
+    ("reference", "intl", "holdings13f_holders", "13F按股票找人", "intl.holdings13f_holders"),
     # ---- macro：宏观时序与行业情报（v1.11.0）----
     ("reference", "macro", "query", "宏观指标时序", "macro.query"),
     ("reference", "macro", "asof", "宏观最新单值", "macro.asof"),

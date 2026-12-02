@@ -68,6 +68,11 @@ _HAND_EXAMPLES: dict[str, str] = {
     "gold.symbols": 'cli.gold.symbols()',
     "gold.bars": 'cli.gold.bars("Au99.99", n=5)',
     "gold.query_bars": 'cli.gold.query_bars("Au99.99", "2026-11-01", "2026-11-24", 100)',
+    # 2026-12：美股 SEC 申报 / 13F（who 取 roster 名单内的 person_id）
+    "intl.query_filings": 'cli.intl.query_filings("AAPL", form="10-K", limit=5)',
+    "intl.query_filings_recent": 'cli.intl.query_filings_recent(7, form="8-K", limit=10)',
+    "intl.holdings13f_holdings": 'cli.intl.holdings13f_holdings("buffett")',
+    "intl.holdings13f_holders": 'cli.intl.holdings13f_holders("AAPL")',
     # B2-3：占位符清零补齐——名字/类型规则推导不出的必填参数逐条手写（禁 <REQUIRED>）。
     # 值取自各方法 docstring 的示例口径（sampling="Q4"、field 枚举见对应说明）。
     "cbond.article": 'cli.cbond.article(payload={"url": "<公告行 url 字段>"})',
@@ -151,6 +156,14 @@ def _is_route_method(owner: type, name: str, func: Callable[..., Any]) -> bool:
     return owner_func is not None and inspect.isfunction(owner_func)
 
 
+#: intl 域里参数形态装不进 ``wmshare_intl`` 方法签名的方法 → 推荐到通用网关。
+#: （美股披露面：SEC 申报 3 + 13F 3；见 ``_recommended_tool`` 内的理由）
+_INTL_GENERIC_CALL_METHODS = frozenset({
+    "query_filings", "query_filings_recent", "filing_forms",
+    "holdings13f_roster", "holdings13f_holdings", "holdings13f_holders",
+})
+
+
 def _recommended_tool(domain: str, method: str) -> str:
     if domain == "kline":
         if method == "bars":
@@ -198,6 +211,14 @@ def _recommended_tool(domain: str, method: str) -> str:
     if domain == "equity":
         return "wmshare_corporate"
     if domain == "intl":
+        # 6 个美股披露面方法（SEC 申报 3 + 13F 3）不走 wmshare_intl：
+        # ① 工具签名 `intl(action, symbol, market, limit, ...)` 装不下
+        #    form/begin/end/who/period——参数会被静默丢弃；
+        # ② holdings13f_roster() 根本没有 symbol 参数，工具要求必填；
+        # ③ INTL_ACTIONS 是 action 枚举的白名单，加动作要同步 schema 与矩阵测试。
+        # 统一推荐到 wmshare_call（mode="api"），它能透传全部公开参数且不扩枚举。
+        if method in _INTL_GENERIC_CALL_METHODS:
+            return "wmshare_call"
         return "wmshare_intl"
     return "wmshare_call"
 
