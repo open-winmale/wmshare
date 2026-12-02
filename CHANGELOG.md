@@ -9,6 +9,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.11.1] - 2026-12-02
+
+纯文档与门禁批次，无接口、字段、单位或返回形态变化。
+
+### Added
+
+- **三大方案 `docs/SOLUTIONS.md`**：财报解读（三表结构 → 指标十年 → 现金流质量 →
+  附注与会计政策穿透）、可转债全景（`board → daily → article → figures`）、
+  股息全景（`rating → diagnose → calendar → decomp`），每节六段式——数据面 →
+  分步流程 → 产出物 → EC 量级 → 口径坑位 → 可运行示例。方案里的 `cli.*`、`$码`
+  与 `cat.function` 引用由 `tests/test_docs.py::test_solutions_references_are_valid`
+  逐条校验，防随目录演进而腐烂。
+- **示例报告 `docs/samples/`**：真实产出的可转债全景日报（含数据截止日、一键复现
+  命令与指标解释附录），大表截断并在页首指明完整产物入口。
+- **README 深链门禁 `test_readme_open_platform_links_resolve`**：README 数据表指向
+  开放平台接口页的 `/sdk-api/{ns}/{method}` 必须能在 `docs/api_pack.json` 命中成页
+  接口，且表的章名集合必须与接口文档的章集合相等——此前相对链接检查显式跳过
+  http(s)，外链写错无人守。
+
+### Changed
+
+- **README 店面化重排（339 → 245 行，上限同步下调到 250）**：定位从「能力清单」
+  改为「数据资产店面」。删掉全部「11 次请求绕开限流」表述，改为**按需取数**——
+  拉多少付多少、批量**省请求不省 EC**、服务端对并发与频次有硬限制、先
+  `cost_estimate` 再取。主站 / 开放平台 / SkillHub 三层入口提到正文第一节；
+  新增 12 行数据分类表（与开放平台接口文档的 12 章 1:1，末列深链逐接口页）；
+  新增开放平台接口页与 notebook 两张截图；「我想做 X → 用哪一行」整节（27 行）
+  下沉 `docs/GUIDE.md` §2.7；「单位与数据守护」细则下沉 GUIDE §2.3 与接口页。
+- **`docs/GUIDE.md`**：新增 §2.7 完整意图表（承接 README 移出内容）；§2.3 补齐
+  「单位与数据守护」措辞与逃生口说明；§5 标题由「批量取数（绕开 429 的正解）」
+  改为「批量取数（请求次数、并发与 EC）」，正文改为「批量解决请求次数，不省算力成本」。
+- **`docs/README.md`**：导航加三大方案与示例报告两条；「五个高频任务」更正为
+  「六个」（原文写五个但列了六行）；去掉「批量绕 429」措辞。
+- **`examples/README.md` / `examples/01`、`07`**：修复课程表 37/38 两行被「约定」
+  标题切断的排版缺陷；「批量绕开 429」改为「多标的走批量接口（省请求次数，不省 EC）」；
+  约定节新增「示例按需取数」一条（示例是用户照抄的第一份代码，不能教人一次烧掉额度）。
+- **`llms.txt` / `llms-full.txt`**：`FULL_PARTS` 纳入 `docs/SOLUTIONS.md`；
+  Docs 索引补三大方案与示例报告；「批量绕 429」bullet 改写为按需取数。
+- **`AGENTS.md`**：README 上限同步为 250 并写明店面化定位；新增「不要写『绕开限流』
+  当卖点」的硬规则。
+
 ## [4.11.0] - 2026-12-02
 
 ### Added

@@ -307,9 +307,15 @@ def _block_text(block: dict) -> str:
 
 
 def test_indicator_units_documented_as_decimal():
-    assert "0.332 = 33.2%" in README
+    """比率=小数（0.332 = 33.2%）必须在 README 或 GUIDE 成文，且不得出现百分数反例。
+
+    2026-12-02 店面化：README 删掉「单位与数据守护」节（细则归 GUIDE §2.3 与接口页），
+    但比值口径是用户第一次看输出就会撞上的事（0.0396 还是 39.6），所以至少在一个
+    店面级文档里保留一处逐字示例；两处都不许留「15.0 = 15%」这种 1.x 反例。
+    """
+    assert "0.332 = 33.2%" in README or "0.332 = 33.2%" in GUIDE_MD
     assert "0.332 = 33.2%" in API_MD
-    assert "15.0 = 15%" not in README
+    assert "15.0 = 15%" not in README and "15.0 = 15%" not in GUIDE_MD
     assert "15.0 = 15%" not in API_MD
     assert "指标层比率统一为小数" in API_MD
 
@@ -510,6 +516,12 @@ class ReadmeClient:
     def from_env(cls, *a, **k):
         return cls()
 
+    def cost_estimate(self, name, params=None, **kw):
+        # 真实 Client 的离线成本估算（纯本地模型，不发请求）：README 用它教「先估后取」
+        from wmshare.client import estimate_cost
+
+        return estimate_cost(name, params or {}, **kw)
+
     def call(self, name, **kw):
         return []
 
@@ -640,13 +652,19 @@ def test_pct_example_values_are_decimals():
 
 
 def test_readme_units_and_guards_documented():
-    """单位与守护的最小行动块必须在 README 成文（2026-10-25 二次瘦身定版）。
+    """单位/守护/关键口径必须成文——README 只留店面级，细则下沉 GUIDE。
 
-    2026-11-10 重构：「能力一览」章更名为「基本功能」（基本功能/特色功能分章）。
+    2026-10-25 二次瘦身定版；2026-11-10 重构「能力一览」→「基本功能」分章。
+    2026-12-02 店面化：README 删「单位与数据守护」整节与「基本功能」门面表（改为
+    「包含什么数据」的 12 章数据表），守护细则与逃生口迁至 GUIDE §2.3。README 仍须
+    保留用户会当场用到的两句：「服务端算好直出」（省掉的计算）与「11 个质量筛选器」；
+    其余四串（单位与数据守护 / DataError / _units="native" / validate=False）改查 GUIDE
+    ——它们在 GUIDE 里是行动块，删掉就没人教用户怎么关校验了。
     """
-    for kw in ("单位与数据守护", "DataError", '_units="native"', "validate=False",
-               "服务端算好直出", "11 个质量筛选器", "基本功能"):
+    for kw in ("服务端算好直出", "11 个质量筛选器", "包含什么数据"):
         assert kw in README, f"README 缺少关键内容：{kw}"
+    for kw in ("单位与数据守护", "DataError", '_units="native"', "validate=False"):
+        assert kw in GUIDE_MD, f"GUIDE 缺少关键内容：{kw}"
     assert "量=手" not in README and "volume in lots" not in README, \
         "成交量已统一为股，README 不得再写手"
     # API.md 同步：catalog 章节存在、旧口径文案绝迹
@@ -695,9 +713,19 @@ def test_readme_is_lean():
     上手动线）+ 意图表补收息排行/ETF 一览 + 更多区补 CLI/export 入口。先删 10 行：
     匿名说明压缩（3→2）、定位段与目录各并 1 行、分工 quote 2→1、主站 bullet 合并
     （7→6）、where 语法段压缩（4→2，删与零凭证节重复的 demo 句）。
+    2026-12-02 店面化重排，下调至 250（实测 234 + 16 行缓冲，按「先删后提限」的反向
+    执行）：README 从「作者视角的能力清单」改为「作者交付的数据资产店面」——
+    ① 删「基本功能」19 行门面表，改为 12 行数据分类表（与开放平台接口文档的 12 章
+    1:1，末列深链到逐接口页，由 test_readme_open_platform_links_resolve 守护）；
+    ② 删 27 行「我想做 X」意图表 + 常用示例，整节下沉 GUIDE §2.7（成规模扫码表
+    不是店面内容，是 how-to）；③ 删「单位与数据守护」整节（细则属接口文档与 GUIDE
+    §2.3）；④ 删「市场覆盖」13 行（折成数据表市场列 + 3 行如实注记）、「指数与行业
+    估值历史」22 行（与 GUIDE §4.1 重复）；⑤ 删全部「11 次请求绕开限流」表述
+    （3 处）——限流不是卖点，改「按需取数」：拉多少付多少、批量省请求不省 EC；
+    ⑥ 主站/开放平台/SkillHub 三层入口提到第 1 节；⑦ H1 下加数据资产标语。
     """
-    assert len(README.splitlines()) <= 339, \
-        f"README 膨胀到 {len(README.splitlines())} 行（上限 339）；长内容下沉 docs/ 或删除"
+    assert len(README.splitlines()) <= 250, \
+        f"README 膨胀到 {len(README.splitlines())} 行（上限 250）；长内容下沉 docs/ 或删除"
 
 
 def test_readme_no_stale_trial_promises():
@@ -872,6 +900,63 @@ def test_guide_references_are_valid(cli):
 def test_ai_references_are_valid(cli):
     """AI.md 的提示词模板与示例命令同样受引用门禁（AI 照抄即正确）。"""
     _assert_doc_references(AI_MD, "docs/AI.md", cli)
+
+
+def test_solutions_references_are_valid(cli):
+    """SOLUTIONS.md 是成稿方案的唯一事实源：接口、指标码、目录方法必须真实存在。
+
+    方案页教的是「串起来怎么做」，一旦引用了不存在的接口，用户按方案走第一步就崩，
+    且比单接口文档更难排查（要跨多步才能发现是第 3 步写错了名字）。
+    """
+    text = (REPO / "docs" / "SOLUTIONS.md").read_text(encoding="utf-8")
+    _assert_doc_references(text, "docs/SOLUTIONS.md", cli)
+    # 方案里点名的目录函数（`cat.function("域.函数")`）必须真实存在。
+    # 注意：`statements.income` 这类是组合门面，不在目录里——`_assert_doc_references`
+    # 已用运行时可达性覆盖 cli.* 面，这里只补目录级点查。
+    for name in re.findall(r'cat\.function\("([a-z][\w.]*)"\)', text):
+        try:
+            CAT.function(name)
+        except Exception:
+            raise AssertionError(
+                f"docs/SOLUTIONS.md 点名的目录函数不存在：{name}"
+                "（组合门面走 cli.* 面，不要写成 cat.function 的参数）") from None
+
+
+def test_readme_open_platform_links_resolve():
+    """README 数据表的开放平台深链必须真实成页（章名与 api_pack 一一对应）。
+
+    背景：`test_interface_quality.test_relative_links_exist...` 的 LINK_RE 显式跳过
+    http/https，外链写错也全绿。而 README 的 12 章数据表全靠深链落到逐接口文档页，
+    写错一个字用户就落到 SPA 总览（静默降级，最难发现）——所以用离线包对拍：
+    `/sdk-api/<ns>/<method>` 的 ns/method 必须在 docs/api_pack.json 里存在且 docs_visible。
+    """
+    import json
+
+    pack = json.loads((REPO / "docs" / "api_pack.json").read_text(encoding="utf-8"))
+    visible: dict[str, set[str]] = {}
+    chapter_of: dict[str, str] = {}
+    for ns in pack["namespaces"]:
+        name = ns["ns"]
+        entries = list(ns.get("interfaces") or []) + list(ns.get("composites") or [])
+        visible[name] = {e["method"] for e in entries if e.get("docs_visible")}
+        chapter_of[name] = ns["chapter"]
+
+    links = re.findall(r"https://open\.winmale\.com/sdk-api/(\w+)/(\w+)", README)
+    assert len(links) >= 10, f"README 数据表深链只有 {len(links)} 条，疑似被删"
+    for ns, method in links:
+        assert ns in visible, f"README 深链引用了不存在的命名空间 {ns}"
+        assert method in visible[ns], (
+            f"README 深链 /sdk-api/{ns}/{method} 不是成页接口"
+            f"（可用：{sorted(visible[ns])[:6]}…）")
+
+    # 数据表的章名必须与 api_pack 的章集合相等——README 的分章 = 站点文档的分章
+    table = README.split("## 包含什么数据", 1)[1].split("## 示例与截图", 1)[0]
+    readme_chapters = set(re.findall(r"\*\*([^*|]+)\*\* \|", table))
+    pack_chapters = set(chapter_of.values())
+    assert readme_chapters == pack_chapters, (
+        "README 数据表的章与开放平台接口文档的章不一致："
+        f"缺 {sorted(pack_chapters - readme_chapters)}，"
+        f"多 {sorted(readme_chapters - pack_chapters)}")
 
 
 def test_indicators_references_are_valid(cli):

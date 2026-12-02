@@ -6,10 +6,12 @@ wmshare 的文档按「教程 / 怎么做 / 参考 / 解释」四层组织
 
 | 我想… | 去哪 | 说明 |
 |---|---|---|
-| 5 分钟装好并跑通第一行 | [README](../README.md) | 店面：特性、安装、选股实战（真实数据）、凭证、离线演示 |
+| 5 分钟装好并跑通第一行 | [README](../README.md) | 店面：数据资产标语、三层入口、12 章数据表（深链到开放平台接口页）、示例与截图、上手教程 |
 | English quick start | [QUICKSTART_EN.md](QUICKSTART_EN.md) | Why it exists / sign-up-free first call / standing quota / batching & unit contract |
+| **做一个完整的分析（财报/转债/股息）** | [SOLUTIONS.md](SOLUTIONS.md) | 三大方案：数据面 → 分步流程 → 产出物 → EC → 口径坑位 → 可运行示例 |
+| 看成品长什么样 | [samples/](samples/README.md) | 真实报告样例（含数据截止日与一键复现命令） |
 | 系统学一遍（可运行课程） | [examples/](../examples/README.md) | 38 个编号示例：离线优先、CI 全覆盖、输出带单位注释 |
-| 完成某个具体任务 | [GUIDE.md](GUIDE.md) | 单票菜谱、全市场与行业（含指数/行业估值历史算法）、批量绕 429、多市场、pandas、公告订阅 |
+| 完成某个具体任务 | [GUIDE.md](GUIDE.md) | 单票菜谱、完整意图表（§2.7）、全市场与行业（含指数/行业估值历史算法）、批量取数、多市场、pandas、公告订阅 |
 | 查指标码（全量导航） | [INDICATORS.md](INDICATORS.md) | 全量指标码按数据类型分章：概览/股票行情/股票指标/行业/指数及ETF/宏观/期货/可转债/港美，含命名语法、死码警示与场景速查（生成物） |
 | 按分类找指标、判断能否组合 | [METRIC_ADAPTER.md](METRIC_ADAPTER.md) | 可选适配层：scope/topic 找码、确定性组合组、扁平码单独取、口径/周期/单位边界 |
 | 理解财报提取面口径与科目映射 | [STATEMENTS_GOVERNANCE.md](STATEMENTS_GOVERNANCE.md) | 三轴治理：三面键名映射（科目注册表）、双轨原则（认证三表 vs 提取原文）、单位语义与恒等式守护 |
@@ -24,7 +26,7 @@ wmshare 的文档按「教程 / 怎么做 / 参考 / 解释」四层组织
 | 让 AI 正确使用本 SDK | [AI.md](AI.md) | MCP server / 装 skill / 文档作上下文 / 报错驱动；提示词模板与安全红线 |
 | 给 AI 投喂全文 | [llms.txt](../llms.txt) · [llms-full.txt](../llms-full.txt) | AI 友好索引与接口章节拼接（生成物；全量函数附录见 API.md） |
 
-## 五个高频任务：直接抄可运行的
+## 六个高频任务：直接抄可运行的
 
 | 任务 | 可运行示例 | 文档章节 |
 |---|---|---|
@@ -32,14 +34,15 @@ wmshare 的文档按「教程 / 怎么做 / 参考 / 解释」四层组织
 | 看估值贵不贵（历史分位） | `examples/06_indicator_tour.py` | GUIDE · 单票菜谱、核心概念 |
 | 扫均线 / 全市场涨跌宽度 | `examples/04_screener.py`、`examples/08_pandas_analysis.py` | GUIDE · 单票菜谱、pandas |
 | 监控公告变更 | `examples/10_notice_monitor.py` | GUIDE · 公告变更订阅 |
-| 拉三大财务报表 | `examples/11_statements_tour.py` | GUIDE · 单票菜谱 |
+| 拉三大财务报表 | `examples/11_statements_tour.py` | GUIDE · 单票菜谱、SOLUTIONS · 财报解读 |
 | 接入 AI MCP client | `examples/12_mcp_server.py` | README · MCP server、AI · MCP 路径 |
 
 ## 阅读路径建议
 
-- **数据分析新手**：README 选股实战 → `examples/01→04→05` → GUIDE 单票菜谱 → GUIDE 故障排查
-- **全市场/工程化用户**：GUIDE 第 5 章（批量）→ `examples/07、08` → GUIDE 配额实测
+- **数据分析新手**：README 示例 → `examples/01→04→05` → GUIDE 单票菜谱 → GUIDE 故障排查
+- **全市场/工程化用户**：GUIDE 第 5 章（批量取数与 EC）→ `examples/07、08` → GUIDE 配额实测
 - **AI agent 开发者**：AI.md → `examples/09` / `examples/12` → 装 skill 或 MCP server → GUIDE 当参考
+- **做完整分析（财报/转债/股息）**：SOLUTIONS.md 选场景 → 按四段/四步流程走 → samples/ 看成品
 
 ## 维护约定
 

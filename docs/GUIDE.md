@@ -68,7 +68,7 @@ cat.symbols_search("茅台")            # 代码/名称/全拼/拼音首字母�
 cat.functions_by_domain()             # 按域列全部函数名（cli.call 的域名以此为准）
 ```
 
-### 2.3 单位铁律与数据守护
+### 2.3 单位铁律与数据守护（单位与数据守护详情）
 
 | 维度 | 单位 | 示例 |
 |---|---|---|
@@ -78,8 +78,12 @@ cat.functions_by_domain()             # 按域列全部函数名（cli.call 的�
 
 无例外：宽度接口 `up_pct`/`down_pct`/`pct_of_total` 1.x 曾为百分数，2.0 起**统一小数**
 （0.803 = 80.3%），同返回的 `median_pct` 与涨跌幅同样是小数。
-返回前 SDK 做单位换算与关键不变量校验，违例抛 `DataError`——**数据在报警，不要吞掉**。
-精选 78 码另带口径与量级守护；其余码不做量级判定，口径以返回值/注释为准。
+
+**单位与数据守护**的做法：返回前 SDK 按目录声明做单位换算与关键不变量校验（如成交量×价
+与成交额一致），违例抛 `DataError`——**数据在报警，不要吞掉**。精选 78 码另带口径与量级守护；
+其余码不做量级判定，口径以返回值/注释为准。每个接口的单位口径写在它的接口页与
+`docs/API.md` 对应小节（自动生成，随目录漂移）。
+
 逃生口：`_raw=True`（返回上游原始行，字段名与规范化后不同）、`_units="native"`
 （保留上游原单位，如 volume=手、百分数不折算）、`Client(validate=False)`（关校验留换算）。
 
@@ -115,6 +119,43 @@ cat.functions_by_domain()             # 按域列全部函数名（cli.call 的�
 
 全量指标码按数据类型的分章导航（每类码数、命名语法与死码清单）见 [INDICATORS.md](INDICATORS.md)；
 选码纪律：**目录里有的码不要自己算**（eval 按标的数逐票计费 EC）。
+
+### 2.7 我想做 X → 用哪一行（完整表）
+
+按你要完成的事查一行接口，末列是「省掉的计算」。单票快查用第一列；成规模横扫一律走
+服务端批量或索引（见第 5 章），不要逐票循环。
+
+| 我想做… | 一行接口 | 省掉的计算 |
+|---|---|---|
+| 看 TTM 股息率 | `cli.dividend.yield_ttm(sym)` | 拉全部分红史→截 TTM 窗→查市值→相除 |
+| 判断估值贵不贵 | `cli.indicator.get(sym, "$PCT_PE_TTM_10Y_LAST")` | 拉十年估值史自己算百分位 |
+| 看估值历史均值/中位/分位 | `cli.valuation.hist_stats(sym, "pe", "3y")` | 拉 3 年估值序列→自己算统计量 |
+| 看公司在行业里的位置 | `$CUR_IND_ROE_PCT_LAST`（行业内 ROE 分位，1=行业最高） | 拉全行业成分→逐票取 ROE→排序 |
+| 筛高股息且派息可持续 | `cli.dividend.screen_quality(sym)` | 自写股息/派息率质量模型 |
+| 全市场按任意指标组合选股 | `cli.screener.query("$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15")` | 先批量拉全市场→本地过滤（还容易漏样本） |
+| 收息排行与单票诊断 | `cli.dividend.rating(top_n=20)` / `cli.dividend.diagnose(["600900"])` | 拉全市场分红史→自建评分模型→排序 |
+| ETF 一页看清（净值/溢价/份额/持仓） | `cli.etf.card(sym)` | 行情+基金档案+持仓九路数据自己拼 |
+| 回测这只票的均线买卖点 | `cli.backtest.run("600519", fast=5, slow=20)` | 拉 K 线→自己写撮合/费用→算净值回撤 |
+| 回测 PE/PB 估值买卖点 | `cli.backtest.run("600519", rule="pe", buy=20, sell=40)` | 拉估值序列→自己判买卖→算净值（估值序列平台最多 3 年） |
+| 站上 20 日线了吗 | `cli.screener.screen_above_ma20(sym)` | 拉 K 线→算均线→比较 |
+| 全市场今天涨跌如何 | `cli.screener.index_breadth_summary()` | 全市场扫描→聚合统计 |
+| 看最新十大股东 | `cli.equity.query_holder10(sym)` | 翻定期报告→抄股东名单 |
+| 质押比例高不高 | `cli.equity.query_pledge_summary(sym)` | 翻质押公告→逐笔累加 |
+| 下半年解禁压力大吗 | `cli.equity.query_release(sym)` | 翻解禁公告→手工排期 |
+| 两融余额什么水平 | `cli.margin.query(sym)` | 翻交易所两融披露→对日期 |
+| 券商怎么看这只票 | `cli.estimates.query_forecast(sym)` | 汇总各家研报预测→自己算均值 |
+| 沪深300 都有谁 | `cli.index.members("index.hs300", "mv", 10)` | 找成分表→自己拉行情 |
+| 这票正股有哪些转债 | `cli.cbond.of_stock(sym)` | 翻转债名录→逐只对正股 |
+| 港股筹码在谁手里 | `cli.intl.query_ccass(sym)` | 上披露易→逐日查 CCASS |
+| 今日涨幅榜前十 | `cli.screener.index_top_movers(limit=10)` | 全市场扫描→排序→取头部 |
+| 近半年有无回购/减持 | `cli.notice.has_buyback(sym, "6m")` | 拉公告列表→分类匹配→截窗 |
+| 拿全市场代码池 | `cli.stocks.list()` | 逐页拼列表→核对代码格式 |
+| 银行股都有谁 | `cli.stocks.industry_members("银行")` | 查行业分类→逐票打标签 |
+| 取 CPI/GDP 宏观时序 | `cli.macro.query("$CPI", 6)` | 找数据源→对齐期间→自己建时序 |
+| 看期货主力连续行情 | `cli.indicator.get(sym, "$FUT_CLOSE", fut_symbol="cn.RB.SHF")` | 找期货源→清洗对齐 |
+
+三个成规模的场景已单独成篇（含流程、产出物、EC 与口径坑位）：
+财报解读、可转债全景、股息全景见 [SOLUTIONS.md](SOLUTIONS.md)。
 
 ## 3. 单票菜谱
 
@@ -403,9 +444,14 @@ cron 每交易日收盘后分批增量（16:20 宽基、16:23/16:26 申万一级
 实战榜单（三组键 × 估值 + 通道拨测 + 星级）见
 [docs/notebooks/index_daily.ipynb](notebooks/index_daily.ipynb)。
 
-## 5. 批量取数（绕开 429 的正解）
+## 5. 批量取数（请求次数、并发与 EC）
 
 可运行版本：`examples/07_stocks_industry_batch.py`。
+
+**先明确一件事**：批量解决的是**请求次数**，不是算力成本。服务端对并发与频次有硬限制
+（免费档 500 次/小时、5,000 次/日），逐票循环必撞限；而 EC 按服务端物化的行计费，
+**批量不省 EC**。所以正确的顺序是：先按需取数（够用就好）→ 确需多标的才批量 →
+先 `cost_estimate` 再动手。
 
 ### 5.1 三个入口怎么选
 

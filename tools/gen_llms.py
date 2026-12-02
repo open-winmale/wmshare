@@ -30,6 +30,7 @@ FULL_PARTS = [
     "README.md",
     "src/wmshare/skills/wmshare/SKILL.md",
     "docs/GUIDE.md",
+    "docs/SOLUTIONS.md",   # 三大方案的完整流程（成稿类需求直接读它，不必翻 API 逐接口拼）
     "docs/AI.md",
     "docs/API.md",
 ]
@@ -224,9 +225,13 @@ def build_llms_txt() -> str:
         "",
         "## Docs",
         "",
-        f"- [README]({RAW}/README.md)：安装、凭证配置、选股实战（10 行全市场筛选）、能力与市场覆盖矩阵",
+        f"- [README]({RAW}/README.md)：数据资产标语、三层入口（主站/开放平台/SkillHub）、"
+        "12 章数据表（Deep-link 到开放平台逐接口文档）、示例与截图、上手教程、按需取数纪律",
         f"- [English Quickstart]({RAW}/docs/QUICKSTART_EN.md)：英文快速上手（免注册首调 / 长期额度 / 批量与单位契约）",
-        f"- [使用指南 GUIDE]({RAW}/docs/GUIDE.md)：单票菜谱、批量取数、多市场、pandas、故障排查",
+        f"- [三大方案 SOLUTIONS]({RAW}/docs/SOLUTIONS.md)：财报解读 / 可转债全景 / 股息全景——"
+        "数据面 → 分步流程 → 产出物 → EC → 口径坑位 → 可运行示例",
+        f"- [示例报告]({RAW}/docs/samples/README.md)：真实产出样例（含数据截止日与一键复现命令）",
+        f"- [使用指南 GUIDE]({RAW}/docs/GUIDE.md)：单票菜谱、完整意图表（§2.7）、批量取数、多市场、pandas、故障排查",
         f"- [指标库 INDICATORS]({RAW}/docs/INDICATORS.md)：全量指标码按族导航——命名语法、"
         "11 组精选口径、死码清单与场景速查（先查码，禁止自算已有指标）",
         f"- [指标单页索引]({RAW}/docs/indicators/README.md)：逐码一页（类型/市场/单位/"
@@ -260,9 +265,12 @@ def build_llms_txt() -> str:
         "禁止自算已有指标（eval 按标的数逐票计费 EC，预置码便宜得多）",
         "- **MCP 优先**：`pip install \"wmshare[mcp]\"` 后先用 `wmshare_search` / "
         "`wmshare_contract`，再用 quote/history/metrics/company/screen/disclosures/batch/call",
-        "- **批量绕 429**：服务端按请求次数限流（免费档 500 次/小时、5,000 次/日）；"
-        f"`cli.batch_all(name, codes)` 把 A 股 {n_cn:,} 家压成 {batches} 次请求；"
-        "容错用批级 `on_batch_error=\"skip\"`，勿用票级逐票放大；一个批次只能同一个市场",
+        "- **按需取数优先，多标的走批量**：服务端对并发与请求次数有硬限制"
+        "（免费档 500 次/小时、5,000 次/日），逐票循环必撞限；"
+        f"`cli.batch_all(name, codes)` 把 A 股 {n_cn:,} 家压成 {batches} 次请求，"
+        "但**批量只省请求不省 EC**（EC 按服务端物化行计）——先 `cli.cost_estimate` 再取，"
+        "K 线按需 `n=` 取小、不要一次拉很长区间；容错用批级 `on_batch_error=\"skip\"`，"
+        "勿用票级逐票放大；一个批次只能同一个市场",
         "- **多市场**：`Client(market=\"cn\"/\"hk\"/\"us\")` 缺省 cn；"
         "港美专项（CCASS/沽空/评级）挂在对应市场客户端的 cli.intl 上",
         "- **数据守护**：每次返回做量级与不变量校验，违例抛 DataError（数据在报警，勿吞）",

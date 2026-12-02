@@ -8,6 +8,24 @@
     <lastBuildDate>Wed, 02 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.11.1 (2026-12-02)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.11.1</link>
+      <guid isPermaLink="false">wmshare:4.11.1</guid>
+      <pubDate>Wed, 02 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **三大方案 `docs/SOLUTIONS.md`**：财报解读（三表结构 → 指标十年 → 现金流质量 → 附注与会计政策穿透）、可转债全景（`board → daily → article → figures`）、 股息全景（`rating → diagnose → calendar → decomp`），每节六段式——数据面 → 分步流程 → 产出物 → EC 量级 → 口径坑位 → 可运行示例。方案里的 `cli.*`、`$码` 与 `cat.function` 引用由 `tests/test_docs.py::test_solutions_references_are_valid` 逐条校验，防随目录演进而腐烂。
+- **示例报告 `docs/samples/`**：真实产出的可转债全景日报（含数据截止日、一键复现 命令与指标解释附录），大表截断并在页首指明完整产物入口。
+- **README 深链门禁 `test_readme_open_platform_links_resolve`**：README 数据表指向 开放平台接口页的 `/sdk-api/{ns}/{method}` 必须能在 `docs/api_pack.json` 命中成页 接口，且表的章名集合必须与接口文档的章集合相等——此前相对链接检查显式跳过 http(s)，外链写错无人守。
+
+Changed
+- **README 店面化重排（339 → 245 行，上限同步下调到 250）**：定位从「能力清单」 改为「数据资产店面」。删掉全部「11 次请求绕开限流」表述，改为**按需取数**—— 拉多少付多少、批量**省请求不省 EC**、服务端对并发与频次有硬限制、先 `cost_estimate` 再取。主站 / 开放平台 / SkillHub 三层入口提到正文第一节； 新增 12 行数据分类表（与开放平台接口文档的 12 章 1:1，末列深链逐接口页）； 新增开放平台接口页与 notebook 两张截图；「我想做 X → 用哪一行」整节（27 行） 下沉 `docs/GUIDE.md` §2.7；「单位与数据守护」细则下沉 GUIDE §2.3 与接口页。
+- **`docs/GUIDE.md`**：新增 §2.7 完整意图表（承接 README 移出内容）；§2.3 补齐 「单位与数据守护」措辞与逃生口说明；§5 标题由「批量取数（绕开 429 的正解）」 改为「批量取数（请求次数、并发与 EC）」，正文改为「批量解决请求次数，不省算力成本」。
+- **`docs/README.md`**：导航加三大方案与示例报告两条；「五个高频任务」更正为 「六个」（原文写五个但列了六行）；去掉「批量绕 429」措辞。
+- **`examples/README.md` / `examples/01`、`07`**：修复课程表 37/38 两行被「约定」 标题切断的排版缺陷；「批量绕开 429」改为「多标的走批量接口（省请求次数，不省 EC）」； 约定节新增「示例按需取数」一条（示例是用户照抄的第一份代码，不能教人一次烧掉额度）。
+- **`llms.txt` / `llms-full.txt`**：`FULL_PARTS` 纳入 `docs/SOLUTIONS.md`； Docs 索引补三大方案与示例报告；「批量绕 429」bullet 改写为按需取数。
+- **`AGENTS.md`**：README 上限同步为 250 并写明店面化定位；新增「不要写『绕开限流』 当卖点」的硬规则。</description>
+    </item>
+    <item>
       <title>wmshare 4.11.0 (2026-12-02)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.11.0</link>
       <guid isPermaLink="false">wmshare:4.11.0</guid>
@@ -218,15 +236,6 @@ Changed
 Fixed
 - `cli.equity.query_buyback_detail` / `query_buyback_plan` 对港股标的返回 `None` （调用方 `len()` 直接崩）→ 改为空行数组 / 空表；`query_buyback_detail` 的 **返回形态保持不变**（历史契约是行数组，不经 `_out`），只把 `None` 归一为 `[]`。
 - `cli.equity.query_holder10` 对非 A 股标的静默返回空表 → 改为抛 `UsageError(code=&quot;market&quot;)` 并指向港股替代入口 `cli.intl.query_shareholders` （口径不同：主要股东权益披露，不是「十大流通股东」）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.2.2 (2026-11-25)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.2.2</link>
-      <guid isPermaLink="false">wmshare:4.2.2</guid>
-      <pubDate>Wed, 25 Nov 2026 00:00:00 +0800</pubDate>
-      <description>Fixed
-- **内部目录命名空间不再对外暴露底层函数名**。此前隐藏规则只落在文档生成器， 运行时完全没有过滤：内部命名空间的五个函数属性直达、`dir(cli)` 补全可见、 `cat.search(&quot;报表&quot;)` 首条即命中内部函数。Agent 照着检索结果调用，又撞上 该函数要求 `fin.*` 全名 domain，形成误导路径。现在统一由 `wmshare.catalog.INTERNAL_CATALOG_NS` 收口： - `cat.search()` 跳过内部命名空间（MCP `wmshare_search` 随之修复） - `dir(cli)` 不再列出；内部命名空间的属性直达报错并给出替代指引 - `cli.statements.statement` / `statement_years` / `statement_compare` / `statement_tree` 四条动态透传一并关闭——它们此前会经 `_Api.__getattr__` 绕过 Client 层拦截，把内部函数漏回给用户 - MCP `wmshare_contract(kind=&quot;function&quot;)` 与 `wmshare://catalog/function/{name}` 资源对内部函数拒绝并给替代指引； `api_routes` 的 `catalog_function` 字段对内部底层置 `null` - 类型化门面不再生成内部命名空间类；`gen_llms` / `gen_api_docs` 略去整域 notes（此前 `llms-full.txt` 与 `docs/API.md` 会输出「domain 取值 fin.balance_sheet / ...」这类内部参数契约） - 保留 `cli.call()` 对内部函数的底层直调（`cli.statements.audit` 依赖它）、 `cat.function()` 目录查询，以及 `cat.namespaces()` / `stats()` 的全量口径 对外接口 `cli.statements.balance / income / cashflow / indicators / audit` 行为完全一致，无需迁移。
-- 内部三表透视族的 `domain` 参数补齐取值说明，并给其中两个函数补上与另两个 一致的 enum 声明（此前四者对同一参数口径不一）。</description>
     </item>
   </channel>
 </rss>

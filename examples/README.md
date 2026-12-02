@@ -23,7 +23,7 @@ export WMSHARE_CLIENT_ID=... WMSHARE_CLIENT_SECRET=...   # 长期额度：配置
 
 | # | 脚本 | 阶段 | 前提 | 学到什么 | 对应文档 |
 |---|---|---|---|---|---|
-| 01 | `01_quickstart.py` | 入门 | 免注册/凭证 | 行情/财务/披露/参考四类取数一次过；批量绕开 429 | GUIDE·单票菜谱、批量取数 |
+| 01 | `01_quickstart.py` | 入门 | 免注册/凭证 | 行情/财务/披露/参考四类取数一次过；多标的走批量接口（省请求次数，不省 EC） | GUIDE·单票菜谱、批量取数 |
 | 02 | `02_catalog_tour.py` | 入门 | **离线** | 目录先行：`cat.search`、函数合同、指标组（防臆造） | GUIDE·核心概念 |
 | 03 | `03_error_handling.py` | 入门 | **离线** | WmshareError 家族、按类型分支、code/status 程序化处理 | GUIDE·故障排查 |
 | 04 | `04_screener.py` | 进阶 | 免注册/凭证 | 全市场条件选股（一条表达式，count=真命中数）；涨停/均线/放量单票筛选；全景/分桶/涨跌榜；`*_pct` 统一小数（展示时格式化百分比） | GUIDE·单票菜谱 |
@@ -59,6 +59,8 @@ export WMSHARE_CLIENT_ID=... WMSHARE_CLIENT_SECRET=...   # 长期额度：配置
 | 34 | `34_financial_notes_policy.py` | 4.4 财报附注/会计政策新面 | 免注册/凭证 | 附注按「科目×报告期」点查（code 认目录码也认中文名，found=false=未入库勿外推）；notes_index 先探覆盖再查明细；政策卡当期含 quote 原文、hist 不含（车道按期解析，跨期 diff 防假变更）；仅 A 股 | API·财务基本面章 |
 | 35 | `35_holder_trade.py` | 4.7 股东增减持新面 | 免注册/凭证 | 上游不返回交易发生日（行只有公告日）；direction=增持/减持；量=股、率=小数（上游 % 已 ×0.01）、价=元；holder_type 中文对照（G/C/P）以源披露为准；单日榜变动股数降序、单票历史 date 升序；高管口径另见 equity.query_exec_change | GUIDE·§6.1、API·股东增减持章 |
 | 36 | `36_option.py` | 4.8 期权新面（仅金融期权三所） | 免注册/凭证 | 价=元、量=张（1 手=1 张）；标的必须带 .SH/.SZ 后缀（CFFEX 指数期权标的是 .SH 结尾、合约码 .CFX，读面自动命中归属所）；主档=曾存在全集含已摘牌；bars 门面统一 date 升序；chain 行权价升序 C/P 分组；IV/希腊字母派生层不做 | GUIDE·行情、API·期权章 |
+| 37 | `37_backfill_vs_daily.py` | 4.9 回补 vs 日更取数纪律 | 免注册/凭证 | 日更=kline.last / snapshot_batch（批量 ≈60~90 EC/票）；缺口=bars(begin,end)（计费≈区间实际根数）；query_at_anchor 是 bars 区间分页的切片原语（anchor_date 缺省=今天）勿作日更——千根页冷 2.3万~7.2万 EC（2026-11 实测）；回补脚本建议调低 ec_warn_threshold | GUIDE·§5.5、LIMITS·§1/§4 |
+| 38 | `38_minute_bars.py` | 4.9 历史分钟分时（seal 档；4.11 三市场） | 免注册/凭证 | 分时语义=分钟收盘+量额（无 OHLC）；volume/amount 当日累计、分钟增量=相邻行差分（客户端一行 diff 零 EC）；收盘档桶数 CN 241 / HK ≈331 / US ≈391；滚动保留近期交易日、day 缺省=最新已 seal 交易日；当日实时另见 kline.min1；ETF（510300）/港股（00700）/美股（AAPL）同入口，从上线日起累积 | GUIDE·行情、API·行情K线 |
 
 ## 约定（新增示例请遵守）
 
@@ -67,6 +69,6 @@ export WMSHARE_CLIENT_ID=... WMSHARE_CLIENT_SECRET=...   # 长期额度：配置
 - 骨架 `def main(cli=None)` + `__main__` 捕获 `WmshareError` 打印原文（消息自带修复步骤）；
 - 客户端统一 `main(cli=None)` 内 `wmshare.Client.from_env()`（无凭证自动免注册免费试用）；
   离线测试注入回放夹具或打桩客户端（见 `tests/test_examples.py`）；
-- 打印值带单位注释；新增后同步本表，并在 `tests/test_examples.py` 加对应测试（CI 会拦截漏网的示例）。
-| 37 | `37_backfill_vs_daily.py` | 4.9 回补 vs 日更取数纪律 | 免注册/凭证 | 日更=kline.last / snapshot_batch（批量 ≈60~90 EC/票）；缺口=bars(begin,end)（计费≈区间实际根数）；query_at_anchor 是 bars 区间分页的切片原语（anchor_date 缺省=今天）勿作日更——千根页冷 2.3万~7.2万 EC（2026-11 实测）；回补脚本建议调低 ec_warn_threshold | GUIDE·§5.5、LIMITS·§1/§4 |
-| 38 | `38_minute_bars.py` | 4.9 历史分钟分时（seal 档；4.11 三市场） | 免注册/凭证 | 分时语义=分钟收盘+量额（无 OHLC）；volume/amount 当日累计、分钟增量=相邻行差分（客户端一行 diff 零 EC）；收盘档桶数 CN 241 / HK ≈331 / US ≈391；滚动保留近期交易日、day 缺省=最新已 seal 交易日；当日实时另见 kline.min1；ETF（510300）/港股（00700）/美股（AAPL）同入口，从上线日起累积 | GUIDE·行情、API·行情K线 |
+- 打印值带单位注释；新增后同步本表，并在 `tests/test_examples.py` 加对应测试（CI 会拦截漏网的示例）；
+- **示例按需取数**：默认小样本（`n=` 取小、`limit=0` 只取命中数），需要全市场时明确注释量级
+  与 `cost_estimate` 前置——示例是用户照抄的第一份代码，不能教人一次烧掉一整天额度。

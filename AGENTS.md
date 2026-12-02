@@ -45,7 +45,12 @@ pytest -q --cov-branch                # 离线全量（行/分支覆盖率 ≥85
 - **公开面变更走兼容政策**：接口签名、返回字段、单位、信封、异常 `code` 的破坏性
   变更只能在 MAJOR；弃用窗口 ≥1 个 MINOR，按 `docs/COMPATIBILITY.md` 登记
   `Deprecated`（替代写法 + 移除版本），不得静默删除；
-- **README ≤330 行**（`test_readme_is_lean`）：长内容下沉 docs/，先删后提限；
+- **README ≤250 行**（`test_readme_is_lean`，2026-12-02 店面化重排后下调）：README 是
+  「数据资产店面」——标语、三层入口、12 章数据表（深链开放平台接口页）、示例与截图、
+  上手教程、按需取数；how-to 与完整意图表下沉 `docs/GUIDE.md`，指标/单位细则归接口页。
+  README 的深链由 `test_readme_open_platform_links_resolve` 对拍 `docs/api_pack.json`；
+- **不要写「绕开限流」当卖点**：限流是约束不是功能。对外一律讲「按需取数」——拉多少付多少、
+  批量省请求不省 EC、先 `cost_estimate` 再取；绝对 EC 量级表放 GUIDE/LIMITS，不进 README；
 - **新增示例**：`NN_主题.py` 编号进 examples/ 课程表，docstring 四行元信息
   （前提/运行/学到/文档），`main(cli=None)` 可注入，tests 端到端覆盖，并加进 examples/README.md 索引；
 - **文档引用全部受门禁校验**：README/GUIDE/AI 里的 `cli.*` 调用、`$指标码`、`cat.*` 方法、
