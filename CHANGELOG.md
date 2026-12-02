@@ -9,6 +9,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.11.0] - 2026-12-02
+
+### Added
+
+- **历史分钟分时三市场（cn/hk/us）**：`cli.kline.min_bars` 扩港股（5 位补零
+  `00700`，`hk.` 前缀可选）与美股（裸 ticker `AAPL`，`.NASDAQ/.NYSE` 等后缀
+  服务端自动剥离）；`cli.kline.min1` 盘中当日同步三市场（US 仅盘中 core 时段
+  写入）。落库链：HK 16:40 / US 凌晨 05:40（北京时间）盘后 seal 落
+  `raw__min1/{hk,us}_kline_min` + V2 同集合 `mkt.kline_min`（`hk.`/`us.` symbol
+  前缀区分）；收盘档桶数 CN 241 / HK ≈331（半日市减半）/ US ≈391（跨北京
+  午夜连续会话）。从上线日起累积，无上线前历史；hk/us 无对账源（上游分钟端点
+  不支持港美码），质量监控走 seal 台账新鲜度。
+- **min_bars 目录条目 1.10.0**：sym/returns/notes 三市场口径；`ranges.close`
+  上界放宽至 1e6（覆盖美股高价股 BRK.A 量级，CN 实测样本远低于界）。
+
+### Changed
+
+- **分时保留窗 1 年 → 35 天**（对外承诺「近 1 个月」；2026-12-02 改拍板，替代
+  2026-11-28 的「滚动 1 年」）：目录 notes、门面 docstring、GUIDE/README/SKILL
+  同步；服务端查询守卫同值收紧（超 35 天受控报错，文案改「近 1 个月」）。动机=
+  缓存只承诺实际保留期，避免冷数据请求；1 年口径从未真正到达（数据
+  2026-11-28 起累积）。旧口径文档（含 4.10.0 段「滚动保留 1 年」）以本段为准。
+- `min1` docstring 美股「保留 36 小时」表述统一为「盘中写入、休市读上一交易日」
+  （与 memo TTL 实际口径一致）。
+- `kline.min_bars` estimate_cost note 补 hk/us 同档首发说明（档位仍 100~200，
+  123 EC 为 CN 实测；hk/us 以 live 探针复核）。
+
 ## [4.10.0] - 2026-12-01
 
 ### Added

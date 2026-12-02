@@ -508,18 +508,21 @@ def build_server(runtime: MCPRuntime | None = None) -> FastMCP:
         """取 1 分钟分时、历史分钟分时（seal 档）、资金流、两融、可转债、指数、
         估值历史、证券全集与板块资金流。
 
-        kline/minute 与 kline/min_bars 对股票与场内 ETF 同入口（ETF 与股票同一
-        seal 链路、从上线日起累积、无 OHLC；live/bars_live 仍仅股票）。
-        kline/minute 单票单次实测 ≈6.4 万 EC（241 桶逐行构造），批量/全市场勿用；
-        历史档用 min_bars（≈123 EC/次）。
+        kline/minute 与 kline/min_bars 三市场同入口（cn/hk/us；码制 A股 6 位 /
+        港股 5 位补零 / 美股 ticker；ETF 与股票同一 seal 链路、从上线日起累积、
+        无 OHLC；live/bars_live 仍仅股票）。kline/minute 单票单次实测 ≈6.4 万 EC
+        （241 桶逐行构造），批量/全市场勿用；历史档用 min_bars（≈123 EC/次，
+        保留近 1 个月）。
 
         示例：domain='index', action='trend', key='index.hs300'（PE/PB 历史分位）；
         domain='board', action='moneyflow_last', src='ths_concept'（概念板块资金流）；
         domain='moneyflow', action='bars', symbol='600519', n=20（主力资金流）；
-        domain='kline', action='min_bars', symbol='600519', date='2026-11-27'
-        （历史分钟分时、241 桶、无 OHLC、量额累计、≈123 EC/次）；
+        domain='kline', action='min_bars', symbol='600519', date='2026-12-01'
+        （历史分钟分时、CN 241 桶、无 OHLC、量额累计、≈123 EC/次）；
         domain='kline', action='min_bars', symbol='510300', date='2026-12-02'
-        （ETF 同入口，ETF 档从上线日起累积）。"""
+        （ETF 同入口，ETF 档从上线日起累积）；
+        domain='kline', action='min_bars', symbol='00700' / 'AAPL'
+        （港股 5 位补零 / 美股 ticker，2026-12 三市场）。"""
         return tools.market(rt, domain, action, symbol=symbol, market=market,
                             key=key, n=n, begin=begin, end=end, points=points,
                             sort_by=sort_by, top_n=top_n, metric=metric,

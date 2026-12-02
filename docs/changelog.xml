@@ -5,8 +5,22 @@
     <link>https://github.com/open-winmale/wmshare</link>
     <description>wmshare 版本变更与接口弃用公告（由 CHANGELOG.md 生成）</description>
     <language>zh-CN</language>
-    <lastBuildDate>Tue, 01 Dec 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Wed, 02 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>wmshare 4.11.0 (2026-12-02)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.11.0</link>
+      <guid isPermaLink="false">wmshare:4.11.0</guid>
+      <pubDate>Wed, 02 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **历史分钟分时三市场（cn/hk/us）**：`cli.kline.min_bars` 扩港股（5 位补零 `00700`，`hk.` 前缀可选）与美股（裸 ticker `AAPL`，`.NASDAQ/.NYSE` 等后缀 服务端自动剥离）；`cli.kline.min1` 盘中当日同步三市场（US 仅盘中 core 时段 写入）。落库链：HK 16:40 / US 凌晨 05:40（北京时间）盘后 seal 落 `raw__min1/{hk,us}_kline_min` + V2 同集合 `mkt.kline_min`（`hk.`/`us.` symbol 前缀区分）；收盘档桶数 CN 241 / HK ≈331（半日市减半）/ US ≈391（跨北京 午夜连续会话）。从上线日起累积，无上线前历史；hk/us 无对账源（上游分钟端点 不支持港美码），质量监控走 seal 台账新鲜度。
+- **min_bars 目录条目 1.10.0**：sym/returns/notes 三市场口径；`ranges.close` 上界放宽至 1e6（覆盖美股高价股 BRK.A 量级，CN 实测样本远低于界）。
+
+Changed
+- **分时保留窗 1 年 → 35 天**（对外承诺「近 1 个月」；2026-12-02 改拍板，替代 2026-11-28 的「滚动 1 年」）：目录 notes、门面 docstring、GUIDE/README/SKILL 同步；服务端查询守卫同值收紧（超 35 天受控报错，文案改「近 1 个月」）。动机= 缓存只承诺实际保留期，避免冷数据请求；1 年口径从未真正到达（数据 2026-11-28 起累积）。旧口径文档（含 4.10.0 段「滚动保留 1 年」）以本段为准。
+- `min1` docstring 美股「保留 36 小时」表述统一为「盘中写入、休市读上一交易日」 （与 memo TTL 实际口径一致）。
+- `kline.min_bars` estimate_cost note 补 hk/us 同档首发说明（档位仍 100~200， 123 EC 为 CN 实测；hk/us 以 live 探针复核）。</description>
+    </item>
     <item>
       <title>wmshare 4.10.0 (2026-12-01)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.10.0</link>
@@ -211,14 +225,6 @@ Fixed
       <description>Fixed
 - **内部目录命名空间不再对外暴露底层函数名**。此前隐藏规则只落在文档生成器， 运行时完全没有过滤：内部命名空间的五个函数属性直达、`dir(cli)` 补全可见、 `cat.search(&quot;报表&quot;)` 首条即命中内部函数。Agent 照着检索结果调用，又撞上 该函数要求 `fin.*` 全名 domain，形成误导路径。现在统一由 `wmshare.catalog.INTERNAL_CATALOG_NS` 收口： - `cat.search()` 跳过内部命名空间（MCP `wmshare_search` 随之修复） - `dir(cli)` 不再列出；内部命名空间的属性直达报错并给出替代指引 - `cli.statements.statement` / `statement_years` / `statement_compare` / `statement_tree` 四条动态透传一并关闭——它们此前会经 `_Api.__getattr__` 绕过 Client 层拦截，把内部函数漏回给用户 - MCP `wmshare_contract(kind=&quot;function&quot;)` 与 `wmshare://catalog/function/{name}` 资源对内部函数拒绝并给替代指引； `api_routes` 的 `catalog_function` 字段对内部底层置 `null` - 类型化门面不再生成内部命名空间类；`gen_llms` / `gen_api_docs` 略去整域 notes（此前 `llms-full.txt` 与 `docs/API.md` 会输出「domain 取值 fin.balance_sheet / ...」这类内部参数契约） - 保留 `cli.call()` 对内部函数的底层直调（`cli.statements.audit` 依赖它）、 `cat.function()` 目录查询，以及 `cat.namespaces()` / `stats()` 的全量口径 对外接口 `cli.statements.balance / income / cashflow / indicators / audit` 行为完全一致，无需迁移。
 - 内部三表透视族的 `domain` 参数补齐取值说明，并给其中两个函数补上与另两个 一致的 enum 声明（此前四者对同一参数口径不一）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.2.1 (2026-11-25)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.2.1</link>
-      <guid isPermaLink="false">wmshare:4.2.1</guid>
-      <pubDate>Wed, 25 Nov 2026 00:00:00 +0800</pubDate>
-      <description>Fixed
-- 站点接口文档生成：`kline.adj_factor` / `index.bars` 两条组合面在 `tools/_introspect.py::FALLBACK_RETURNS` 补返回说明（站点生成器 `scripts/gen-api-docs.py` 要求每个接口有返回说明与字段表，缺则拒绝生成并 报「返回说明与字段表双缺」）。接口行为与 4.2.0 完全一致。</description>
     </item>
   </channel>
 </rss>

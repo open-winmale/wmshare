@@ -1,12 +1,12 @@
-"""历史分钟分时：cli.kline.min_bars（seal 档，2026-11-30 起）。
+"""历史分钟分时：cli.kline.min_bars（seal 档，cn/hk/us 三市场）。
 
 前提：凭证可选——无凭证自动免注册免费试用（真实数据、需网络）
 运行：python examples/38_minute_bars.py
 学到：分时语义=分钟收盘+量额（无 OHLC，不做 OHLC 伪造）；bars 的 volume/amount
-      为当日**累计**，分钟增量=相邻行差分（本例演示一行 diff）；收盘档 241 桶
-      （1 分钟粒度，0930..1130+1305..1500）；滚动保留 1 年，day 缺省=最新已
-      seal 交易日；当日实时另见 cli.kline.min1；ETF（510300）同入口、同一
-      raw/V2 集合，从上线日起累积
+      为当日**累计**，分钟增量=相邻行差分（本例演示一行 diff）；收盘档桶数
+      CN 241 / HK ≈331（半日市减半）/ US ≈391（跨北京午夜）；滚动保留近 1
+      个月，day 缺省=最新已 seal 交易日；当日实时另见 cli.kline.min1；ETF
+      （510300）与港股（00700，5 位补零）/美股（AAPL）同入口，从上线日起累积
 文档：docs/GUIDE.md「行情」节 · API.md「行情K线」章
 """
 
@@ -50,6 +50,15 @@ def main(cli: Any = None) -> None:
         print("  ETF 尚无分时档（上线后首个交易日 15:40 起累积；与股票同一 raw/V2 集合）")
     else:
         print(f"  交易日={etf['trading_day']}  桶数={etf['bar_n']}（与股票同一 raw/V2 集合）")
+
+    print("== 5. 港股/美股同入口（00700 5 位补零 / AAPL ticker；2026-12 三市场） ==")
+    for sym in ("00700", "AAPL"):
+        pack_x = cli.kline.min_bars(sym)
+        if not isinstance(pack_x, dict) or not pack_x.get("bars"):
+            print(f"  {sym} 尚无分时档（hk/us seal 自 2026-12 上线起累积）")
+        else:
+            print(f"  {sym} 交易日={pack_x['trading_day']}  桶数={pack_x['bar_n']}"
+                  f"（hk/seal 16:40 / us 凌晨 05:40 落档）")
 
 
 if __name__ == "__main__":

@@ -1679,3 +1679,17 @@ def test_kline_min_bars(cli):
         f"ETF min_bars 期望 MAP/[]，实得 {type(etf).__name__}")
     if isinstance(etf, dict) and etf.get("bars"):
         _check(etf, "min_bars(510300)")
+
+    # 路径 4：HK/US 同入口（2026-12 三市场；hk 5 位补零 / us ticker）。
+    # hk/us 桶数不同（HK≈331/US≈391，US 收盘非 1500），不套 CN 的首末桶断言，
+    # 只锁字段面 + 累计单调；无档返回 []（seal 上线首日前 live 绿不被打红）。
+    for sym, label in (("00700", "min_bars(00700 hk)"), ("AAPL", "min_bars(AAPL us)")):
+        x = _call_or_xfail(cli.kline.min_bars, sym)
+        assert isinstance(x, (dict, list)), (
+            f"{label} 期望 MAP/[]，实得 {type(x).__name__}")
+        if isinstance(x, dict) and x.get("bars"):
+            bars_x = x["bars"]
+            assert x.get("bar_n") == len(bars_x), f"{label}: bar_n 与 bars 不一致"
+            vols_x = [float(b.get("volume") or 0) for b in bars_x]
+            assert all(a <= b for a, b in zip(vols_x, vols_x[1:])), (
+                f"{label}: volume 非单调不减——累计语义被破坏")

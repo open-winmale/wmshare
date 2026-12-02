@@ -97,7 +97,7 @@ cat.metrics_in_group("dividend")                         # 指标组内全部精
 | **全市场 / 上百只取数（避免 429）** | `cli.batch_all("kline.snapshot", [r["symbol"] for r in cli.stocks.list()])`——原生批量路由 **1 次**；其余接口按 500/批（A 股 5,375 家 11 次）；**绝不要写 `for code in codes: cli.kline.bars(code)`（5,375 次请求必撞限流）** |
 | 最新价 / 盘中快照 | `cli.kline.last("600519")`；盘中实时用 `cli.kline.live("600519")` 或 `cli.kline.batch_live(["600519"])`；`cli.kline.snapshot(...)` 是行情摘要（收盘/涨跌幅），不是盘中 tip |
 | 当日 1 分钟分时 | `cli.kline.min1("600519")`（有损合成采样，非逐笔） |
-| 历史分钟分时（seal 档） | `cli.kline.min_bars("600519", day="2026-11-27")`（单票单日、无 OHLC、量额累计；`day` 缺省=最新已 seal 交易日） |
+| 历史分钟分时（seal 档，三市场） | `cli.kline.min_bars("600519", day="2026-12-01")`（单票单日、无 OHLC、量额累计；`day` 缺省=最新已 seal 交易日；hk 5 位补零 / us ticker 同入口；保留近 1 个月） |
 | 今日涨停了吗 / 全市场涨停梯队 | `cli.screener.screen_limit_up("600519")` |
 | **全市场按指标条件选股（股息/ROE/PE 任意组合）** | `cli.screener.query("$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15 && !$IS_ST", order="$BONUS_RATE_3Y_AVG_LAST")`——服务端索引一次查完，返回 `{"count": 全市场命中数, "rows": 前 N 行}`；**不要先批量取数再本地过滤**（`count` 才是真命中数，`len(rows)` 不是） |
 | 给一只票跑买卖点回测 | `cli.backtest.run("600519", fast=5, slow=20)`（均线金叉/死叉）或 `cli.backtest.run("600519", rule="pe", buy=20, sell=40)`（估值阈值；估值序列 ≤3 年）——返回 `trades`（每笔买/卖，卖出带 pnl/ret/hold_days）+ `summary` + `equity`；取全历史需 `Client(max_limit=None)`；**`cli.backtest.run` 会取数、EC 按请求行数**，纯内核 `wmshare.backtest.run_backtest(bars, signals)` 不联网 |

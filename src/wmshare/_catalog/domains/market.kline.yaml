@@ -1,5 +1,5 @@
 id: market.kline
-version: 1.9.0
+version: 1.10.0
 cn: 行情K线
 kind: raw
 category: market
@@ -27,9 +27,11 @@ notes:
   - 快照入口：cli.kline.snapshot 单票快照（23 字段 MAP）；门面传 ≥3 票列表自动路由
     snapshot_batch（单次 eval 按量计费），<3 票或 Client(native_batch=False) 逐票——
     目录函数本身只收单票 sym，批量请走门面列表或 kline.snapshot_batch
-  - 分时历史分工（2026-11-30）：query_min1_live=盘中当日 memo（休市读上一交易日）；
-    query_min_bars=历史 seal 档（raw__min1，每交易日 15:40 盘后落库，2026-11-28 起累积，
-    滚动保留 1 年）。两面包字段同形（trading_day/bars{t,hm,close,volume,amount,n,...}）
+  - 分时历史分工（2026-11-30；2026-12-02 三市场补齐+改窗）：query_min1_live=盘中当日
+    memo（休市读上一交易日；cn/hk/us 三市场，US 仅盘中 core 时段写入）；query_min_bars=
+    历史 seal 档（raw__min1 按市场集合，盘后落库：CN 15:40 2026-11-28 起、HK 16:40 /
+    US 凌晨 05:40 北京时间自 2026-12 起，滚动保留 35 天——对外承诺近 1 个月，超窗
+    受控报错）。两面包字段同形（trading_day/bars{t,hm,close,volume,amount,n,...}）
   - 分时（含 query_min_bars 与 query_min1_live）语义=分钟收盘+量额，**无 OHLC**；
     volume/amount 为当日**累计**，分钟增量=相邻行差分（SDK 客户端一行 diff 可得，零 EC）
   - ETF（沪 51/52/56/58、深 159，共 1600+ 只）日线有数据；分钟线（2026-12 起）
@@ -37,6 +39,11 @@ notes:
     etf_min1_seal_cn 落同一 raw__min1/cn_kline_min 与 mkt.kline_min。min1/min_bars
     已放开；query_last_live / query_bars_live 仍拦截（ETF 日 K warm 未做）。ETF 档
     从上线日起累积，无上线前历史
+  - HK/US 分钟线（2026-12-02 三市场补齐）：min1（盘中 live memo）与 min_bars（历史
+    seal 档）同入口；码制=港股 5 位补零（00700，hk. 前缀可选）/美股裸 ticker（AAPL）。
+    seal 链 min1_seal_hk（16:40）/min1_seal_us（05:40，US trading_day=刚结束的美股
+    交易日）；raw 落 raw__min1/{hk,us}_kline_min，V2 同集合 mkt.kline_min 靠 hk./us.
+    前缀区分（对 SDK 透明）。从上线日起累积，无上线前历史
   - query_bars_live 读预热变量而非实时请求：冷缓存返回空数组（尚未预热），
     语义不是「该标的无数据」；按防坑清单不得把空数组当 0 或静默降级，
     需显式标注缓存状态，或改用 query_bars 取已入库日 K
@@ -138,7 +145,7 @@ functions:
     # 界来源：同域 kline.query_min_bars 实测 ranges（close 元 / volume 手 / amount 元）。
     # 只补三项与 query_min_bars 同口径字段；percent 为裸小数（兄弟 query_last 是 percent-units，
     # 数值差 100 倍），无同口径界，不补。UNIT_AUDIT.md:64-82 实测 1435.26/5.95e9/41779 均落界内。
-    ranges: {close: [0, 1.0e+04], volume: [0, 1.0e+10], amount: [0, 1.0e+11]}
+    ranges: {close: [0, 1.0e+06], volume: [0, 1.0e+10], amount: [0, 1.0e+11]}
   - name: kline.query_last_live_many
     cn: 盘中日K批量快照
     kind: raw
@@ -170,13 +177,15 @@ functions:
     kind: raw
     layer: L0
     params:
-      - {name: sym, type: string, required: true, desc: 6 位裸码（A 股/场内 ETF）}
+      - {name: sym, type: string, required: true, desc: '标的裸码：A股 6 位（600519）/ 港股 5 位补零（00700）/ 美股 ticker（AAPL）；场内 ETF 与 A 股股票同入口'}
     example: 'kline.query_min1_live("600519")'
     units: {volume: lot, volume_delta: lot}
     notes:
       - bars 字段口径（2026-11-26 盘中实测）：volume/amount=当日**累计**（volume 换算后为股、amount 元，累计满足 volume×close≈amount）；volume_delta/amount_delta=**当分钟增量**（volume_delta 换算后为股、amount_delta 元）；n=该分钟聚合 tick 数
       - 旧注「每分钟成交量上游为手」有误——上游 volume 是当日累计而非每分钟，每分钟量在 volume_delta（此前未换算，漏在声明外）
       - ETF 同入口（2026-12 起）：独立 15s warm（ETF 权威清单缓存）写同一 memo；无上线前历史
+      - HK/US 同入口（memo 三市场；US 仅盘中 core 时段写入，北京时间夜间查询有效；
+        休市读上一交易日包）。本函数历史档请用 query_min_bars（三市场同入口）
       - EC 警告：单票单次实测 63,726 EC（2026-12-01 live，241 桶逐行构造）；全市场遍历按票数线性放大，批量/全市场勿用；历史档用 query_min_bars（≈123 EC/票/日）
     returns:
       desc: 'MAP · 盘中分时包（缓存未就绪返回 nil）'
@@ -221,28 +230,28 @@ functions:
         cn: 分时头
         fields:
           - {name: symbol, type: string, cn: 证券代码}
-          - {name: market, type: string, cn: 市场（cn）}
+          - {name: market, type: string, cn: 市场（cn/hk/us）}
           - {name: trading_day, type: string, cn: 交易日}
           - {name: updated_at, type: string, cn: 更新时间}
           - {name: bar_n, type: int, cn: 已落桶数}
     example: 'kline.query_min1_live_meta("600519")'
     # 键位双源：上游 klinelive meta 显式五键（live.xs:33 注释+2026-12-01 实拍命中）
   - name: kline.query_min_bars
-    cn: 历史分钟分时（seal 档）
+    cn: 历史分钟分时（seal 档；cn/hk/us 三市场）
     kind: raw
     layer: L0
     params:
-      - {name: sym, type: string, required: true, desc: 6 位裸码（A 股/场内 ETF；可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）}
+      - {name: sym, type: string, required: true, desc: '标的裸码：A股 6 位（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）/ 港股 5 位补零（00700）/ 美股 ticker（AAPL，.NASDAQ/.NYSE 等后缀自动剥离）；场内 ETF 与 A 股股票同入口'}
       - {name: day, type: string, required: false, desc: '交易日 YYYY-MM-DD，缺省=最新已 seal 交易日'}
     returns:
-      desc: 'MAP · 分时包；bars 每桶 t/hm/close/volume(当日累计)/amount(当日累计)/n/source——收盘档 241 桶（1 分钟粒度，0930..1130+1305..1500）；bars 原样直出（与 query_min1_live 的 bars 同字段面）'
+      desc: 'MAP · 分时包；bars 每桶 t/hm/close/volume(当日累计)/amount(当日累计)/n/source——收盘档桶数 CN 241（0930..1130+1305..1500）/ HK ≈331（0930..1200+1305..1600，半日市减半）/ US ≈391（0930..1600 美东，跨北京午夜连续会话）；bars 原样直出（与 query_min1_live 的 bars 同字段面）'
       shape:
         kind: object
         cn: 分时包
         fields:
           - {name: trading_day, type: string, cn: 交易日}
           - {name: updated_at, type: string, cn: 更新时间}
-          - {name: bar_n, type: int, cn: 桶数（收盘档 241）}
+          - {name: bar_n, type: int, cn: '桶数（CN 241 / HK ≈331 / US ≈391）'}
           - name: bars
             type: array
             cn: 分钟桶列表（volume/amount 为当日累计）
@@ -252,26 +261,34 @@ functions:
               fields:
                 - {name: t, type: int, cn: 桶序}
                 - {name: hm, type: string, cn: 时分（HHMM）}
-                - {name: close, type: float64, cn: 分钟收盘（元）}
-                - {name: volume, type: float64, cn: 当日累计成交量（手）}
-                - {name: amount, type: float64, cn: 当日累计成交额（元）}
+                - {name: close, type: float64, cn: 分钟收盘（本币）}
+                - {name: volume, type: float64, cn: 当日累计成交量（手→股；港美上游即股）}
+                - {name: amount, type: float64, cn: 当日累计成交额（本币）}
                 - {name: n, type: int, cn: 桶内成交笔数, optional: true}
                 - {name: source, type: string, cn: 数据源档（seal/live）, optional: true}
     example: 'kline.query_min_bars("600519", "2026-11-27")'
     # 键位双源：上游 xs:catalog 注解点名四顶层+桶七键（query.xs:424「shape 精修见
     # wmshare market.kline.yaml」）+ 2026-12-01 实拍 600519/2026-11-27 四键命中
     units: {volume: lot}
-    ranges: {close: [0, 1.0e+04], volume: [0, 1.0e+10], amount: [0, 1.0e+11]}
+    ranges: {close: [0, 1.0e+06], volume: [0, 1.0e+10], amount: [0, 1.0e+11]}
     checks: [volume_amount]
     notes:
       - 分时语义=分钟收盘+量额，**无 OHLC**（不做 OHLC 伪造）；volume/amount 为当日累计，
         分钟增量=相邻行差分（SDK 客户端一行 diff 可得，零 EC）
-      - 滚动保留 1 年（超窗受控报错，1 年外=设计内淘汰）；无档（未 seal/停牌/非交易日）返回 []
+      - 滚动保留 35 天（2026-12-02 改拍板，对外承诺近 1 个月；超窗受控报错，窗外=设计内
+        淘汰）；无档（未 seal/停牌/非交易日/早于上线日）返回 []。ranges 为量级界（close
+        上界 2026-12-02 放宽以覆盖美股高价股 BRK.A 量级；CN 实测样本远低于界，hk/us
+        分布以上线后 live 探针复核）
       - EC 保护三铁律（2026-11-30）：bars 原样数组直出（服务端不逐行构造不做差分）、
         服务端 memo 永久缓存（冷读一档、复跑趋零）、单票单日受控面（无多日循环口，
         全市场遍历请逐票发起）。estimate_cost 冷/热实测档位见该分支 note
       - ETF（场内，沪 51/52/56/58、深 159）同入口：与股票同一 raw__min1/cn_kline_min，
         15:40 etf_min1_seal_cn 落档；从上线日起累积，day 早于上线日返回 []
+      - HK/US 同入口（2026-12-02 三市场补齐）：raw 落 raw__min1/hk_kline_min /
+        us_kline_min；seal 时刻 HK 16:40 / US 凌晨 05:40（US 的 day=刚结束的美股
+        交易日，跨北京午夜）；从上线日起累积，day 早于上线日返回 []。hk/us 无
+        对账源（上游分钟端点不支持港美码），质量监控走 seal 台账新鲜度
+        （airflow data_guard）
   # ---- L0：快照与筛选 ----
   - name: kline.snapshot
     cn: 行情快照（单票 MAP；列表 ≥3 票自动路由批量）
@@ -313,7 +330,7 @@ functions:
     # 界来源：同域 kline.query_min_bars 实测 ranges（close 元 / volume 手 / amount 元）。
     # 只补三项明确同口径字段；percent 为裸小数、vol_ratio_5 无实测分布界，均不补。
     # UNIT_AUDIT.md:108-136 实测 close 1435.26 / ma20 1384.94 / amount 5.95e9 / volume 41779 落界内。
-    ranges: {close: [0, 1.0e+04], volume: [0, 1.0e+10], amount: [0, 1.0e+11]}
+    ranges: {close: [0, 1.0e+06], volume: [0, 1.0e+10], amount: [0, 1.0e+11]}
     notes:
       - 快照内 percent 已是小数、volume 上游为手；缺此声明会让同一 MAP 混用两套单位
       - 本仓精修 returns.shape 列全 23 字段；上游 xs:catalog 注释仍只列 4 字段，待跨仓补齐后可移除本覆盖

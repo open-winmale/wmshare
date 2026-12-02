@@ -426,7 +426,8 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
         out.update(ec_lo=100, ec_hi=200, model="measured",
                    note="单票单交易日一档直读实测 123 EC（2026-11-30，冷热同价："
                         "历史档不可变+memo 永久缓存）；无 OHLC、量额为当日累计；"
-                        "无多日循环口，全市场遍历按票数 ×123 EC 量级线性")
+                        "无多日循环口，全市场遍历按票数 ×123 EC 量级线性；"
+                        "hk/us 同链路（2026-12）按同档首发，以 live 探针复核")
     elif name in ("kline.query_min1_live", "kline.min1"):
         # 当日 1 分钟分时（live memo 读面）：241 桶逐行构造，实测单票单次
         # 63,726 EC（2026-12-01 live，600519；与指数分时 ~6.4 万 EC 同档）。

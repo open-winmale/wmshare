@@ -147,9 +147,11 @@ cli.kline.snapshot(["600519", "000858", "601088"])   # 多票快照（≥3 票�
 cli.kline.snapshot("600519")            # {'close': ..., 'chg_20d': ...}
 cli.kline.min1("600519")                # 当日 1 分钟分时
 
-# 历史分时（seal 档，2026-11-28 起每日累积，滚动保留 1 年）
-cli.kline.min_bars("600519")                # 最新已 seal 交易日，241 桶
-cli.kline.min_bars("600519", "2026-11-27")  # 指定交易日
+# 历史分时（seal 档，三市场；CN 2026-11-28 / HK·US 2026-12 起每日累积，滚动保留近 1 个月）
+cli.kline.min_bars("600519")                # 最新已 seal 交易日（CN 收盘档 241 桶）
+cli.kline.min_bars("600519", "2026-12-01")  # 指定交易日
+cli.kline.min_bars("00700")                 # 港股 5 位补零（HK ≈331 桶）
+cli.kline.min_bars("AAPL")                  # 美股 ticker（US ≈391 桶，跨北京午夜）
 # 语义=分钟收盘+量额、无 OHLC；volume/amount 为当日累计，分钟增量=相邻行 diff
 # （客户端一行可得，零 EC）。单票单日 ≈123 EC/次（冷热同价），全市场遍历按票线性
 
@@ -495,7 +497,7 @@ close/涨跌幅不可信（实测同一港股标的混批后涨跌方向都相�
 | 补区间缺口（漏采/停牌恢复） | `cli.kline.bars(sym, begin=, end=)`——自动锚点切片补齐区间，计费 ≈区间实际根数 ×60~75 | 只为缺口付费 |
 | **全史回拉**（仅回测/研究确需） | `cli.kline.bars(sym, begin=上市日, end=今天)`——**高成本进阶**：一只票全史数十万 EC、全市场全史属亿级；先 `cost_estimate` 估再取 | 慎用 |
 | 分页翻全史（底层原语） | `kline.query_at_anchor(sym, N, anchor)`——**仅作 bars 区间分页的切片用**；anchor_date 缺省=今天 | 千根页冷 2.3万~7.2万 EC、memo 热 ≈232（2026-11-28/11-30 实测） |
-| **历史分时**（分钟级回看） | `cli.kline.min_bars(sym, day=None)`——seal 档单票单交易日一包（241 桶），day 缺省=最新已 seal；**当日盘中分时用 `cli.kline.min1(sym)`** | ≈123 EC/次（冷热同价，2026-11-30 实测） |
+| **历史分时**（分钟级回看） | `cli.kline.min_bars(sym, day=None)`——seal 档单票单交易日一包（CN 241 / HK ≈331 / US ≈391 桶），day 缺省=最新已 seal，保留近 1 个月；**当日盘中分时用 `cli.kline.min1(sym)`** | ≈123 EC/次（冷热同价，2026-11-30 实测） |
 
 三条纪律：
 

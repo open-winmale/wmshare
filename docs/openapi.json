@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.10.0",
+    "version": "4.11.0",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 2990 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -356,7 +356,7 @@
           "ranges": {
             "close": [
               0,
-              10000.0
+              1000000.0
             ],
             "volume": [
               0,
@@ -420,7 +420,7 @@
       "post": {
         "operationId": "kline_min1",
         "summary": "当日 1 分钟分时（有损合成采样，非逐笔；休市返回上一交易日）。",
-        "description": "股票与场内 ETF 同入口（ETF 2026-12 起）：ETF 由独立 15s warm、（ETF 权威清单缓存）写同一 memo，15:40 由、``etf_min1_seal_cn`` 落到与股票相同的 ``raw__min1/cn_kline_min`` +、``mkt.kline_min``。ETF 无上线前历史，历史档请用 ``min_bars``。、**EC 警告**：单票单次实测 63,726 EC（2026-12-01 live，241 桶逐行构造），、全市场遍历按票数线性放大；批量/全市场勿用 ``min1``，历史档用、``min_bars``（≈123 EC/票/日），盘中单票按需读。、美股仅在美股盘中时段（北京时间夏 21:30–04:00 / 冬 22:30–05:00）写入、、保留 36 小时——北京白天查询为空属预期，取最新价量请用 ``live/snapshot``。、底层目录函数 `kline.query_min1_live`。SDK 调用：`cli.kline.min1(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "cn/hk/us 三市场同入口（码制：A股 6 位 / 港股 5 位补零 / 美股 ticker；、美股仅盘中 core 时段写入，北京夜间查询有效）。股票与场内 ETF 同入口、（ETF 2026-12 起）：ETF 由独立 15s warm（ETF 权威清单缓存）写同一、memo，15:40 由 ``etf_min1_seal_cn`` 落到与股票相同的、``raw__min1/cn_kline_min`` + ``mkt.kline_min``。ETF 无上线前历史，、历史档请用 ``min_bars``。、**EC 警告**：单票单次实测 63,726 EC（2026-12-01 live，241 桶逐行构造），、全市场遍历按票数线性放大；批量/全市场勿用 ``min1``，历史档用、``min_bars``（≈123 EC/票/日），盘中单票按需读。、休市返回上一交易日包；当日未写入（如美股北京白天）查询为空属预期，、取最新价量请用 ``live/snapshot``。、底层目录函数 `kline.query_min1_live`。SDK 调用：`cli.kline.min1(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -491,8 +491,8 @@
     "/kline/min_bars": {
       "post": {
         "operationId": "kline_min_bars",
-        "summary": "历史分钟分时（seal 档，A 股/场内 ETF）：单票单交易日分时包。",
-        "description": "返回 ``{trading_day, updated_at, bar_n, bars}``；bars 每桶、``t/hm/close/volume/amount/n/source``——收盘档 241 桶（1 分钟粒度）。、分时语义=分钟收盘+量额，**无 OHLC**；``volume/amount`` 为当日**累计**，、分钟增量 = 相邻行差分（客户端一行 diff 可得，零 EC）。、ETF 与股票同一套 raw/V2 集合，从上线日起累积；``day`` 早于上线日返回、``[]``。滚动保留 1 年（超窗受控报错）；无档返回 ``[]``。、``day`` 缺省 = 最新已 seal 交易日。EC 保护：服务端 bars 原样直出 +、memo 永久缓存（冷读一档、复跑趋零）；全市场遍历请逐票发起。、历史/当日分工：当日实时请用 ``min1``。、底层目录函数 `kline.query_min_bars`。SDK 调用：`cli.kline.min_bars(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "summary": "历史分钟分时（seal 档，cn/hk/us 三市场）：单票单交易日分时包。",
+        "description": "返回 ``{trading_day, updated_at, bar_n, bars}``；bars 每桶、``t/hm/close/volume/amount/n/source``——收盘档桶数 CN 241 / HK ≈331、（半日市减半）/ US ≈391（跨北京午夜连续会话）。分时语义=分钟收盘+、量额，**无 OHLC**；``volume/amount`` 为当日**累计**，分钟增量 = 相邻、行差分（客户端一行 diff 可得，零 EC）。、落库链（盘后 seal）：CN 15:40（2026-11-28 起累积）/ HK 16:40 /、US 凌晨 05:40（2026-12 起；US 的 ``day`` = 刚结束的美股交易日）。、滚动保留 35 天（对外承诺近 1 个月；超窗受控报错）；``day`` 早于、上线日或无档返回 ``[]``。``day`` 缺省 = 最新已 seal 交易日。EC 保护：、服务端 bars 原样直出 + memo 永久缓存（冷读一档、复跑趋零）；全市场、遍历请逐票发起。历史/当日分工：当日实时请用 ``min1``。、后缀）/ 港股 5 位补零（00700）/ 美股 ticker（AAPL，.NASDAQ/.NYSE、等后缀自动剥离）；场内 ETF 与 A 股股票同入口、底层目录函数 `kline.query_min_bars`。SDK 调用：`cli.kline.min_bars(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -505,7 +505,7 @@
                 "properties": {
                   "symbol": {
                     "type": "string",
-                    "description": "6 位裸码（A 股/场内 ETF；可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）"
+                    "description": "标的裸码：A股 6 位（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ"
                   },
                   "day": {
                     "type": "string",
@@ -538,7 +538,7 @@
                     },
                     "bar_n": {
                       "type": "integer",
-                      "description": "桶数（收盘档 241）"
+                      "description": "桶数（CN 241 / HK ≈331 / US ≈391）"
                     },
                     "bars": {
                       "description": "分钟桶列表（volume/amount 为当日累计）"
@@ -556,7 +556,7 @@
           "ranges": {
             "close": [
               0,
-              10000.0
+              1000000.0
             ],
             "volume": [
               0,
@@ -713,7 +713,7 @@
           "ranges": {
             "close": [
               0,
-              10000.0
+              1000000.0
             ],
             "volume": [
               0,

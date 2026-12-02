@@ -14766,7 +14766,7 @@
           "ranges": {
             "close": [
               0,
-              10000.0
+              1000000.0
             ],
             "volume": [
               0,
@@ -14810,7 +14810,7 @@
               "desc": "收/现价",
               "range": [
                 0,
-                10000.0
+                1000000.0
               ]
             },
             {
@@ -14967,7 +14967,7 @@
               "name": "market",
               "type": "string",
               "optional": false,
-              "desc": "市场（cn）"
+              "desc": "市场（cn/hk/us）"
             },
             {
               "name": "trading_day",
@@ -14991,7 +14991,7 @@
         },
         {
           "name": "kline.query_min_bars",
-          "cn": "历史分钟分时（seal 档）",
+          "cn": "历史分钟分时（seal 档；cn/hk/us 三市场）",
           "layer": "L0",
           "internal": false,
           "units": {
@@ -15000,7 +15000,7 @@
           "ranges": {
             "close": [
               0,
-              10000.0
+              1000000.0
             ],
             "volume": [
               0,
@@ -15031,7 +15031,7 @@
               "name": "bar_n",
               "type": "int",
               "optional": false,
-              "desc": "桶数（收盘档 241）"
+              "desc": "桶数（CN 241 / HK ≈331 / US ≈391）"
             },
             {
               "name": "bars",
@@ -15052,7 +15052,7 @@
           "ranges": {
             "close": [
               0,
-              10000.0
+              1000000.0
             ],
             "volume": [
               0,
@@ -15102,7 +15102,7 @@
               "desc": "最新价（元）",
               "range": [
                 0,
-                10000.0
+                1000000.0
               ]
             },
             {

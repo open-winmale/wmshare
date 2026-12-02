@@ -846,7 +846,7 @@ def market(
     """Fetch minute, historical minute bars, moneyflow, margin, CBond, index,
     valuation, and universe facts.
 
-    kline/minute 与 kline/min_bars 对股票与场内 ETF 同入口（ETF 与股票同一
+    kline/minute 与 kline/min_bars 三市场同入口（cn/hk/us；ETF 与股票同一
     seal 链路、从上线日起累积、无 OHLC；live/bars_live 仍仅股票）。
     """
     if domain not in MARKET_DOMAINS:

@@ -422,7 +422,12 @@
     （storage/v2 双写旁路；catalog 三件套已登记，check_v2_mapping 17↔17 PASS；
     不并入股票 kline 族——一行一文档 3.4 亿/年不可行的既有结论维持，票×日
     内嵌 ≤242 桶）。
-  - 保留策略（已拍板）：滚动最近 1 年、无归档，稳态 ≈40 GB；TTL 机制 P1 设计项。
+  - 保留策略（2026-12-02 改拍板，替代 2026-11-28 的「滚动最近 1 年」）：滚动最近
+    **35 天**（对外承诺近 1 个月；script 守卫 MIN_WINDOW_DAYS=35 与 airflow
+    purge cutoff 三处同值）、无归档；稳态 ≈15 GB 逻辑/≈10 GB 磁盘（三市场
+    ≈24K docs/日，估法见 12-02 三市场批）。改窗动机=缓存只承诺实际保留期，
+    避免冷数据请求；1 年口径从未真正到达（数据 2026-11-28 起累积）。HK/US
+    三市场 seal 同批上线（winmale ced4d1e8 / script 2f209d1f / airflow 59e033b7）
   - 状态（2026-11-28 当天发版闭环）：storage v1.0.166 / winmale 51966cd（test+prod
     已发）/ script 种子已入 cron（单 job 导入 `upserted=1 preserved_custom=407`）/
     airflow StatsCheck 已部署冒烟 PASS。管道已实弹验证：手动 trigger 全链 5.2s，
@@ -560,6 +565,24 @@ docstring 指针指向不存在的段落）。
 | clan 标签「十大股东」/「十大自由持股人」 | `less/lokison/eastwolfclan.go:494,498,501` | 纯显示名；跨仓零联动（airflow `gen_less_clan_registry.py` 只抓 clan 代码名 `newEastWolfDef("freeholder"`，不取 `Name`）；`Clan.Name` 唯一消费点 `lokison/son.go:1095 LoadLocalWolfBy` 在仓内无调用方。改它零收益 |
 | decoder 拼写 6 处（`defulatFilter`/`Ifilter`/`dateFiled`/`dateFileds`/`valueFiled`/`isamplint`） | `less/lokison/eastdecoder.go`、`transferwolfhelper.go`、`common/transfer.go` | 100+ 行机械替换、零功能收益，不达共享引擎改动门槛（=无绕行且有持续生产损害） |
 | SORTBY 错误文案 | `kernel/analysis/vfunc_global.go:409` EX 写「按 TR **升序**排列」，实现与测试均为**默认降序**（`conop.go:1850-1875`、`vfunc_test.go:4495`、`xs/tests/func/sortby.xs:2`） | **确是真错**，但修一句文案要走 kernel→script（`tools/check/func-catalog.json` + `xs-lang-extension` 两 JSON → 4 个生成物）→skillhub（`evalers-1/2.md` 两分片 + pack 重发 + 家族版本 bump）四跳；与收益不成比例，等下次 kernel 发版顺带 |
+
+## min_bars 三市场批（2026-12-02，hk/us 补齐 + 保留窗 35 天）
+
+四仓落地：winmale `ced4d1e8`（sealmin1 参数化 + usTargetDay + US 桶序 wrap 修正 +
+min1seal -mk）/ script `2f209d1f`（seeds + query 三市场路由 + 守卫 35 天）/
+airflow `59e033b7`（purge 逐日分批 + 索引 + guard hk/us staleness）/ storage
+`2934019`（注释）。wmshare 侧=4.11.0（目录 1.10.0 + 门面 docstring + MCP +
+README/GUIDE/SKILL + 示例 38）。
+
+**登记不动 / 后置（逐项写明理由）**：
+
+| 项 | 现状 | 理由 |
+|---|---|---|
+| hk/us 对账（站点分钟端点 mkline m5 三项校验） | probe 实测 `hk00700`/`usAAPL.OQ` 均 `param error`（2026-12-02），端点不支持港美码 | 源不可得=消除不了，直接不做；质量监控走 seal 台账新鲜度（guard staleness 已上线），hk/us 日历任务另立项 |
+| estimate_cost hk/us 独立档位 | 按 cn 同档首发（100~200），note 注明待 live 探针复核 | AGENTS 规则 9：先 probe 再写模型；首发档位是假设不是实测，探针后回填 |
+| api_pack_samples hk/us 实拍 | 未拍（需 hk/us seal 上线首档后） | 维护者联网拍摄流程，随发版后补（BACKLOG:569 先例） |
+| hk/us 交易日历集合 | 无（guard 用台账自证 staleness 降级口径） | 单独采集任务（对标源 trade_cal hk/us）另立项；staleness 已兜住断链/连缺 |
+| US 桶 amount 字段完整性 | 首跑人工检查（美股上游源未验证 amount） | seal 原样封存不阻塞；缺字段则在 SDK notes 登记口径差异 |
 
 **可选余项（G6-G10）进展**：
 

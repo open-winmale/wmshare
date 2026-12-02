@@ -259,8 +259,8 @@ def success(
             # 分时包（bars 走尾部保留）的截断含义与通用情况不同：已保留最新桶，
             # 「缩小 include/查询范围」对定长单日包不可执行。提示须**可执行**并按
             # 上限分档——max_rows 已到 MAX_ROWS 时再劝「提高 max_rows」是无解建议
-            # （min_bars 全天 241 桶 > 硬上限 200，MCP 单次永远拿不全，全量只在
-            # SDK 门面侧完整返回）。
+            # （min_bars 全天桶数 CN 241 / HK ≈331 / US ≈391 > 硬上限 200，MCP
+            # 单次永远拿不全，全量只在 SDK 门面侧完整返回）。
             has_tail_series = any(tail_keys.values())
             if has_tail_series:
                 tail_action = (
@@ -268,7 +268,7 @@ def success(
                     f"（上限 {MAX_ROWS}）或改用 output=summary"
                     if max_rows < MAX_ROWS else
                     f"已保留最新 {max_rows} 个时间序列点（单次硬上限 {MAX_ROWS}）；"
-                    "该包定长且超过硬上限（如 min_bars 全天 241 桶），全量请用 SDK "
+                    "该包定长且超过硬上限（如 min_bars 全天桶数 241~391），全量请用 SDK "
                     "门面 cli.kline.min_bars(...)，或改用 output=summary 看聚合"
                 )
             meta.setdefault(
