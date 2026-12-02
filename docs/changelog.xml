@@ -8,6 +8,20 @@
     <lastBuildDate>Wed, 02 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.12.1 (2026-12-02)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.12.1</link>
+      <guid isPermaLink="false">wmshare:4.12.1</guid>
+      <pubDate>Wed, 02 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **港股交易日历**（`market.calendar` 1.2.0）：`hk` 客户端此前无日历档，现读 港交所年历（回归纪念日/佛诞/重阳/圣诞/复活节等休市），与 `cn`（沪深年历）、 `us`（NYSE 年历）三市场全覆盖。某档年历缺失时该市场仍返空、**不回落到 A 股 年历**——宁可空也不给错数。
+
+Fixed
+- **接口文档一键测试物料三处误判**（影响开放平台站点的「在线测试」）： 1. 捕获 eval payload 时恒用 cn 会话编译，美股面（`intl.query_filings` / `holdings13f_*`，标的 `AAPL`）的 payload 带 `market=cn`，点击测试必报 `MARKET_MISMATCH`。改为按方法级市场标注 &gt; 标的形态推断选会话。 2. `_example_kwargs` 不读方法级 `_symbol` 覆盖，文档示例写 `AAPL`、payload 却 从命名空间默认取 `00700`（港股）。改为「方法级覆盖 &gt; 命名空间默认」， 与示例生成同表同源。 3. `_payload_usable` 把「出现空串实参」一律判废，但可选参数的空串是合法语义 （`query_filings(sym, form=&quot;&quot;)` 的 form 空串=全部类别，实测正常返行）， 使 6 个面的一键测试被误置为 null。改判「全部字符串实参皆空**且**首参 不可定位」才是废。 - 净效果：`test=null` 的接口 14 → 6，本轮新增的 6 个美股披露面全部可一键测试。 - 样本拍摄器同步修正：`intl` 命名空间原先整体固定用 hk 客户端，美股面样本 必报 `MARKET_MISMATCH`；改为按方法级市场标注选 cn/hk/us。6 个新接口样本补齐 （`sampled` 213 → 219）。
+- **`cli.kline.adj_factor` 美股口径更新**：美股后复权表由历史快照（止于 2026-03）换源重建（采集腿上线、基线 2016 起）。基线回填完成前，快照外区间 hfq 缺行时仍自动回退前复权（`factor = qfq_close / nr_close`，末值 1， `attrs[&quot;adj_basis&quot;]=&quot;qfq&quot;`）；回填完成后走 hfq 主路径（累计因子、长期递增）。 docstring 与目录 notes 的「需等上游补因子源」表述同步更新。
+- README「港股与美股」行补 **美股 SEC 申报原文与 13F 机构持仓**，深链改指 `sdk-api/intl/query_filings`。PyPI 项目描述取自 README，此项让 4.12.0 新增的 美股披露面出现在包描述里。
+- `docs/COMPATIBILITY.md` / `docs/GUIDE.md` §6 的交易日历条目由「hk 无档」更新为 三市场全覆盖。</description>
+    </item>
+    <item>
       <title>wmshare 4.12.0 (2026-12-02)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.12.0</link>
       <guid isPermaLink="false">wmshare:4.12.0</guid>
@@ -249,17 +263,6 @@ Fixed
 - **MCP 通用网关拦截内部名**：`tools.call` / `batch` / `cost` 三入口统一拦截 `is_internal_name` 与目录 `internal: true` 项（catalog 分支复用已加载 fn）， 内部域不再可绕道通用网关直调；新增 6 组合参数化网关测试。
 - **`*_pct` 口径统一小数**：MCP instructions 与 `wmshare://units` 的百分数 旧口径写法（80.3%）统一为小数（0.803=80.3%），examples/04 与 README few-shot 同步；test_docs 口径门禁扩到 8 个 Agent 面 + stale_claims。
 - **错误码全集补登**：`gen_errors` 扫描扩为双模式（`self.code` 赋值 + `code or` 兜底，`\b` 防误报），补登 10 个漏网码（gateway_policy / credential_required / auth / catalog / tool 与 client.py HTTP 映射兜底 5 项）；SECURITY.md demo/as_of 过时描述对齐现行网关策略。</description>
-    </item>
-    <item>
-      <title>wmshare 4.5.0 (2026-11-26)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.5.0</link>
-      <guid isPermaLink="false">wmshare:4.5.0</guid>
-      <pubDate>Thu, 26 Nov 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **放行内部报表域的附注提取三函数进目录（`cli.call` 直调；4.4.0 组合面的底层原函数）**： `note_index`（附注角标）/ `notes_for`（附注明细卡）/ `note_stmt_values`（报表行值）， 挂内部命名空间下（属性面/搜索/文档/MCP 不露出，直调形如 `cli.call(&quot;&lt;内部域&gt;.notes_for&quot;, sym=…, code=…, period=…)`）。目录合同 （params/returns/example）落 `fund.statements.yaml` v1.4.0， inventory 上游 rev 前进至 `edf8dd2d`（388 = 374 对外 + 14 内部）。 - **口径警示（与认证三表分离）**：`note_stmt_values` 是提取车道重建的报表行值 （全文车道优先、存量回落，构建期定线），**不是** `fin.balance/fin.income/fin.cashflow` 认证宽表——重述调整与车道回落会造成两源差异，对账必须先与 `cli.statements.balance/income/cashflow` diff 核对、以三表为准；正式数值结论一律 用三表组合面。`notes_for` 返回披露原文提取卡（原值字符串+千分位），非结构化报表数字。 - 内部域属性锁不松：`cli.rptdom` 属性访问 / `cat.search` / friendly 属性 / docs / MCP 仍不露出（仅 `cli.call` 直调）。 - EC 档位实测（2026-11-26 test-api）：notes_for 显式期 ≈4.2k 起（随域数放大）、 note_index ≈68 万、note_stmt_values ≈5.4k；已登记 `estimate_cost`。
-
-Changed
-- **inventory 上游同步（964affe0 → edf8dd2d）**：上游新增 `kline.bars(sym, begin, end)` （区间日 K 直调）暂登记 INTERNAL_HELPERS 不进目录——与 friendly 组合面 `cli.kline.bars` 同名，公开待独立评估（EC 档位/区间护栏/双面歧义）。</description>
     </item>
   </channel>
 </rss>

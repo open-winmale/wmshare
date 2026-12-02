@@ -9,6 +9,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.12.1] - 2026-12-02
+
+补丁批次：补齐港股交易日历、修正接口文档一键测试物料、更新美股后复权口径。
+接口签名与返回形态无变化。
+
+### Added
+
+- **港股交易日历**（`market.calendar` 1.2.0）：`hk` 客户端此前无日历档，现读
+  港交所年历（回归纪念日/佛诞/重阳/圣诞/复活节等休市），与 `cn`（沪深年历）、
+  `us`（NYSE 年历）三市场全覆盖。某档年历缺失时该市场仍返空、**不回落到 A 股
+  年历**——宁可空也不给错数。
+
+### Fixed
+
+- **接口文档一键测试物料三处误判**（影响开放平台站点的「在线测试」）：
+  1. 捕获 eval payload 时恒用 cn 会话编译，美股面（`intl.query_filings` /
+     `holdings13f_*`，标的 `AAPL`）的 payload 带 `market=cn`，点击测试必报
+     `MARKET_MISMATCH`。改为按方法级市场标注 > 标的形态推断选会话。
+  2. `_example_kwargs` 不读方法级 `_symbol` 覆盖，文档示例写 `AAPL`、payload 却
+     从命名空间默认取 `00700`（港股）。改为「方法级覆盖 > 命名空间默认」，
+     与示例生成同表同源。
+  3. `_payload_usable` 把「出现空串实参」一律判废，但可选参数的空串是合法语义
+     （`query_filings(sym, form="")` 的 form 空串=全部类别，实测正常返行），
+     使 6 个面的一键测试被误置为 null。改判「全部字符串实参皆空**且**首参
+     不可定位」才是废。
+  - 净效果：`test=null` 的接口 14 → 6，本轮新增的 6 个美股披露面全部可一键测试。
+  - 样本拍摄器同步修正：`intl` 命名空间原先整体固定用 hk 客户端，美股面样本
+    必报 `MARKET_MISMATCH`；改为按方法级市场标注选 cn/hk/us。6 个新接口样本补齐
+    （`sampled` 213 → 219）。
+- **`cli.kline.adj_factor` 美股口径更新**：美股后复权表由历史快照（止于
+  2026-03）换源重建（采集腿上线、基线 2016 起）。基线回填完成前，快照外区间
+  hfq 缺行时仍自动回退前复权（`factor = qfq_close / nr_close`，末值 1，
+  `attrs["adj_basis"]="qfq"`）；回填完成后走 hfq 主路径（累计因子、长期递增）。
+  docstring 与目录 notes 的「需等上游补因子源」表述同步更新。
+
+### Docs
+
+- README「港股与美股」行补 **美股 SEC 申报原文与 13F 机构持仓**，深链改指
+  `sdk-api/intl/query_filings`。PyPI 项目描述取自 README，此项让 4.12.0 新增的
+  美股披露面出现在包描述里。
+- `docs/COMPATIBILITY.md` / `docs/GUIDE.md` §6 的交易日历条目由「hk 无档」更新为
+  三市场全覆盖。
+
 ## [4.12.0] - 2026-12-02
 
 新增 6 个美股披露门面（MINOR），含一处**行为修正**（交易日历按市场路由）与一处
