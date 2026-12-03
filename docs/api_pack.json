@@ -30,7 +30,7 @@
     "samples_provenance": {
       "captured_at": "2026-12-03",
       "credentials": "maintainer",
-      "total_ec": 2676617.0,
+      "total_ec": 2676979.0,
       "ok": 224,
       "total": 224
     }
@@ -17055,8 +17055,8 @@
               "brand": "零跑",
               "field": "sales"
             },
-            "ec": 102.0,
-            "result": 105656
+            "ec": 91.0,
+            "result": 106127
           }
         },
         {
@@ -17117,8 +17117,8 @@
               "brand": "零跑",
               "field": "sales"
             },
-            "ec": 49.0,
-            "result": null
+            "ec": 86.0,
+            "result": 9900
           }
         },
         {
@@ -17182,7 +17182,7 @@
               "category": "消费级摄像头",
               "field": "volume"
             },
-            "ec": 49.0,
+            "ec": 32.0,
             "result": null
           }
         },
@@ -17247,8 +17247,8 @@
               "category": "洗衣机",
               "field": "volume"
             },
-            "ec": 49.0,
-            "result": null
+            "ec": 86.0,
+            "result": 368.5
           }
         },
         {
@@ -17371,7 +17371,7 @@
               "brand": "小米",
               "field": "share"
             },
-            "ec": 42.0,
+            "ec": 67.0,
             "result": 11
           }
         },
