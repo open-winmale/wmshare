@@ -14138,21 +14138,54 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "担保行",
                   "type": "array",
                   "items": {
                     "type": "object",
                     "properties": {
+                      "notice_date": {
+                        "type": "string",
+                        "description": "公告日期"
+                      },
                       "guarantor": {
                         "type": "string",
                         "description": "担保方"
                       },
+                      "guaranteed": {
+                        "type": "string",
+                        "description": "被担保方"
+                      },
+                      "guarantee_way": {
+                        "type": "string",
+                        "description": "担保方式"
+                      },
                       "guarantee_amt": {
                         "type": "number",
-                        "description": "担保金额"
+                        "description": "担保金额（元）"
+                      },
+                      "ccy": {
+                        "type": "string",
+                        "description": "币种"
+                      },
+                      "start_date": {
+                        "type": "string",
+                        "description": "担保起始日"
+                      },
+                      "end_date": {
+                        "type": "string",
+                        "description": "担保到期日"
                       },
                       "is_performed": {
                         "type": "string",
-                        "description": "是否履行"
+                        "description": "是否履行完毕"
+                      },
+                      "is_related_trade": {
+                        "type": "string",
+                        "description": "是否关联交易"
+                      },
+                      "explain": {
+                        "type": "string",
+                        "description": "担保情况说明"
                       }
                     }
                   }
@@ -14199,6 +14232,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "诉讼行",
                   "type": "array",
                   "items": {
                     "type": "object",
@@ -14207,9 +14241,9 @@
                         "type": "string",
                         "description": "案件名称"
                       },
-                      "case_amount": {
-                        "type": "number",
-                        "description": "案件金额"
+                      "case_profile": {
+                        "type": "string",
+                        "description": "案件基本情况"
                       },
                       "plaintiff": {
                         "type": "string",
@@ -14218,6 +14252,38 @@
                       "defence": {
                         "type": "string",
                         "description": "被告"
+                      },
+                      "litigation_type": {
+                        "type": "string",
+                        "description": "诉讼类型"
+                      },
+                      "case_amount": {
+                        "type": "number",
+                        "description": "涉案金额（元）"
+                      },
+                      "ccy": {
+                        "type": "string",
+                        "description": "币种"
+                      },
+                      "fi_prosecute_date": {
+                        "type": "string",
+                        "description": "起诉（受理）日期"
+                      },
+                      "fi_court": {
+                        "type": "string",
+                        "description": "受理法院"
+                      },
+                      "fi_judgment_date": {
+                        "type": "string",
+                        "description": "判决日期"
+                      },
+                      "fi_judgment_content": {
+                        "type": "string",
+                        "description": "判决内容"
+                      },
+                      "execute_situation": {
+                        "type": "string",
+                        "description": "执行情况"
                       }
                     }
                   }

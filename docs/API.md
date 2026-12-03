@@ -5788,9 +5788,17 @@ cli.equity.query_concert("600519", limit=10)
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
+| `notice_date` | string? | 公告日期 |
 | `guarantor` | string? | 担保方 |
-| `guarantee_amt` | float? | 担保金额 |
-| `is_performed` | string? | 是否履行 |
+| `guaranteed` | string? | 被担保方 |
+| `guarantee_way` | string? | 担保方式 |
+| `guarantee_amt` | float? | 担保金额（元） |
+| `ccy` | string? | 币种 |
+| `start_date` | string? | 担保起始日 |
+| `end_date` | string? | 担保到期日 |
+| `is_performed` | string? | 是否履行完毕 |
+| `is_related_trade` | string? | 是否关联交易 |
+| `explain` | string? | 担保情况说明 |
 
 **示例**
 
@@ -5814,9 +5822,17 @@ cli.equity.query_guarantee("600900", limit=10)
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `case_name` | string? | 案件名称 |
-| `case_amount` | float? | 案件金额 |
+| `case_profile` | string? | 案件基本情况 |
 | `plaintiff` | string? | 原告 |
 | `defence` | string? | 被告 |
+| `litigation_type` | string? | 诉讼类型 |
+| `case_amount` | float? | 涉案金额（元） |
+| `ccy` | string? | 币种 |
+| `fi_prosecute_date` | string? | 起诉（受理）日期 |
+| `fi_court` | string? | 受理法院 |
+| `fi_judgment_date` | string? | 判决日期 |
+| `fi_judgment_content` | string? | 判决内容 |
+| `execute_situation` | string? | 执行情况 |
 
 **示例**
 
@@ -7279,8 +7295,8 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 | `equity.query_reorg` | 并购重组 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 重组行；字段 security_code:string（证券代码） / security_name:string（证券简称） / transferee:string?（受让方） / transferor:string?（转让方） / transfer_ratio:float?（转让比例（小数）） / object_type:string?（标的类型） / deal_amount:float?（交易金额（元）） / progress:string?（进度） / transfer_way:string?（转让方式） / list_notice_date:string?（权益变动披露日） / notice_date:string?（公告日） / ccy:string?（币种） | `transfer_ratio`:百分数→小数；量级界 `transfer_ratio` | 例：`cli.call("equity.query_reorg", sym='603363', limit=40)`
 | `equity.query_related_trade` | 关联交易 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 关联交易行；字段 security_code:string（股票代码） / security_name:string（股票简称） / related_party:string（交易方（关联方）） / relation:string（关联关系） / trade_amt:float?（交易金额（元）） / ccy:string（币种） / profile:string（交易概况） / trade_way:string（交易方式） / notice_date:string?（公告日期） / is_control:string（是否关联人（源 IS_CONTROL）） | — | 例：`cli.call("equity.query_related_trade", sym='600900', limit=40)`
 | `equity.query_concert` | 一致行动人 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 一致行动人行；字段 holder_names:string（股东名称（组）） / security_code:string（股票代码） / security_name:string（股票简称） / rank:string（排名） / hold_shares:float?（持股数（股）） / hold_ratio:float?（持股比例） / notice_date:string?（公告日期） / end_date:string?（截止日期） | `hold_ratio`:百分数→小数；量级界 `hold_ratio` | 例：`cli.call("equity.query_concert", sym='688211', limit=40)`
-| `equity.query_guarantee` | 对外担保 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 担保行；字段 guarantor:string?（担保方） / guarantee_amt:float?（担保金额） / is_performed:string?（是否履行） | — | 例：`cli.call("equity.query_guarantee", sym='600900', limit=40)`
-| `equity.query_litigation` | 诉讼记录 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 诉讼行；字段 case_name:string?（案件名称） / case_amount:float?（案件金额） / plaintiff:string?（原告） / defence:string?（被告） | — | 例：`cli.call("equity.query_litigation", sym='600900', limit=40)`
+| `equity.query_guarantee` | 对外担保 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 担保行；字段 notice_date:string?（公告日期） / guarantor:string?（担保方） / guaranteed:string?（被担保方） / guarantee_way:string?（担保方式） / guarantee_amt:float?（担保金额（元）） / ccy:string?（币种） / start_date:string?（担保起始日） / end_date:string?（担保到期日） / is_performed:string?（是否履行完毕） / is_related_trade:string?（是否关联交易） / explain:string?（担保情况说明） | — | 例：`cli.call("equity.query_guarantee", sym='600900', limit=40)`
+| `equity.query_litigation` | 诉讼记录 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 诉讼行；字段 case_name:string?（案件名称） / case_profile:string?（案件基本情况） / plaintiff:string?（原告） / defence:string?（被告） / litigation_type:string?（诉讼类型） / case_amount:float?（涉案金额（元）） / ccy:string?（币种） / fi_prosecute_date:string?（起诉（受理）日期） / fi_court:string?（受理法院） / fi_judgment_date:string?（判决日期） / fi_judgment_content:string?（判决内容） / execute_situation:string?（执行情况） | — | 例：`cli.call("equity.query_litigation", sym='600900', limit=40)`
 | `equity.query_violation` | 违规处罚 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 违规处罚行；字段 notice_date:string?（公告日期） / solve_org:string（处理机构） / violate_type:string?（违规类型） / punish_type:string?（处罚类型） / punish_amt:float?（处罚金额（元）） / punish_object:string（处罚对象） / violate_behaviour:string（违规行为） / punish_step:string（处理阶段） | 量级界 `punish_amt` | 例：`cli.call("equity.query_violation", sym='600900', limit=40)`
 | `equity.query_executives` | 高管名册 | 原始数据 | L0 | `sym:string`（签名） | ARR · 高管行；字段 person_name:string（姓名） / position:string?（职位） / sex:string（性别） / high_degree:string（学历） / age:int?（年龄） / salary:float?（薪酬（元）） / incumbent_time:string（任职起始日） / birth_year:int?（出生年份） / nationality:string（国籍） / hold_num:float?（持股数（股）） | 量级界 `salary`、`hold_num` | 例：`cli.call("equity.query_executives", sym='600519')`
 | `equity.query_exec_change` | 高管增减持最新 | 原始数据 | L0 | `sym:string`（签名） | MAP · 增减持行；字段 end_date:string?（截止日期） / holder_name:string?（持股人名称） / change_num:float?（变动数量(股)） / average_price:float?（交易均价(元)） | — | 例：`cli.call("equity.query_exec_change", sym='600519')`

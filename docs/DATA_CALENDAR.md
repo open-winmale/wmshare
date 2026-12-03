@@ -1,7 +1,7 @@
 # 数据更新日历
 
 本页由 `tools/gen_data_calendar.py` 从兄弟仓 `../airflow/data_monitor/stats_config.py` 的 `STATS_CHECKS` 生成（禁止手改）。用途：说明每个数据集**多久没更新算过期**、提前预警阈值与优先级；精确 cron 见 airflow `dag_registry.yaml`。
-> 阈值快照：`STATS_CHECKS@921d649221cc`（源文件 sha256 前 12 位；上游配置变更即触发 `--check` 漂移，须重生本页）。
+> 阈值快照：`STATS_CHECKS@af6bfcfaea81`（源文件 sha256 前 12 位；上游配置变更即触发 `--check` 漂移，须重生本页）。
 
 共 **153** 个监控数据集。`过期阈值` = 最新业务期龄超过即 FAIL（红）；`预警阈值` = 提前降级 WARN（黄）。
 
@@ -146,12 +146,13 @@
 | 利率 | LPR利率 | cn | `cn_lpr_rate` | 月 | 35 天 | — | P2 |
 | 回购 | 回购明细 | cn | `cn_gphg_hgmx` | 时间戳 | 10 天 | — | P2 |
 | 大宗交易 | 大宗交易 | cn | `cn_block_trade` | 日 | 10 天 | — | P2 |
-| 宏观 | AVC彩电月度 | cn | `cn_macro_intel_avc_monthly` | 月 | 60 天 | — | P2 |
 | 宏观 | 中行汇率 | cn | `currency_exchange_rate` | 日 | 10 天 | — | P2 |
+| 宏观 | 产业在线家电月度 | cn | `cn_macro_intel_chinaiol_monthly` | 月 | 60 天 | — | P2 |
 | 宏观 | 公募AUM | cn | `cn_macro_amac_fund_nav` | 月 | 70 天 | — | P2 |
 | 宏观 | 原保险保费 | cn | `cn_macro_nfra_insurance` | 月 | 60 天 | — | P2 |
 | 宏观 | 啤酒产量 | cn | `cn_macro_nbs_beer` | 月 | 120 天 | — | P2 |
 | 宏观 | 国债收益率 | cn | `cn_macro_bond_yield` | 日 | 10 天 | — | P2 |
+| 宏观 | 奥维家电月度 | cn | `cn_macro_intel_avc_monthly` | 月 | 60 天 | — | P2 |
 | 宏观 | 手机份额 | cn | `cn_macro_intel_phone_share` | 月 | 45 天 | — | P2 |
 | 宏观 | 新势力周交付 | cn | `cn_macro_intel_nev_weekly` | weekly | 21 天 | — | P2 |
 | 宏观 | 新势力月交付 | cn | `cn_macro_intel_nev_monthly` | 月 | 70 天 | — | P2 |
@@ -159,7 +160,6 @@
 | 宏观 | 白酒产量 | cn | `cn_macro_nbs_baijiu` | 月 | 120 天 | — | P2 |
 | 宏观 | 社融存量 | cn | `cn_macro_tsf_stock` | 月 | 60 天 | — | P2 |
 | 宏观 | 股基成交额 | cn | `cn_macro_stockfund_turnover` | 月 | 45 天 | — | P2 |
-| 宏观 | 锂电月度 | cn | `cn_macro_intel_chinaiol_monthly` | 月 | 60 天 | — | P2 |
 | 宏观 | 食饮产量 | cn | `cn_macro_nbs_food` | 月 | 60 天 | — | P2 |
 | 并购重组 | 并购重组 | cn | `cn_stock_bgcz` | 时间戳 | 10 天 | — | P2 |
 | 指数 | 指数成分日快照 | cn | `cn_index_members_daily` | 日 | 4 天 | — | P2 |

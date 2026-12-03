@@ -264,8 +264,55 @@ functions:
             - {name: hold_ratio, type: float64, cn: 持股比例, optional: true}
             - {name: notice_date, type: string, cn: 公告日期, optional: true}
             - {name: end_date, type: string, cn: 截止日期, optional: true}
-  - {name: equity.query_guarantee, cn: 对外担保, layer: L0, normalize_with: equity.fmt_guarantee}
-  - {name: equity.query_litigation, cn: 诉讼记录, layer: L0, normalize_with: equity.fmt_litigation}
+  - name: equity.query_guarantee
+    cn: 对外担保
+    layer: L0
+    normalize_with: equity.fmt_guarantee
+    returns:
+      desc: ARR · 担保行
+      shape:
+        kind: array
+        cn: 担保行
+        items:
+          kind: object
+          cn: 担保
+          fields:
+            - {name: notice_date, type: string, cn: 公告日期, optional: true}
+            - {name: guarantor, type: string, cn: 担保方, optional: true}
+            - {name: guaranteed, type: string, cn: 被担保方, optional: true}
+            - {name: guarantee_way, type: string, cn: 担保方式, optional: true}
+            - {name: guarantee_amt, type: float64, cn: 担保金额（元）, optional: true}
+            - {name: ccy, type: string, cn: 币种, optional: true}
+            - {name: start_date, type: string, cn: 担保起始日, optional: true}
+            - {name: end_date, type: string, cn: 担保到期日, optional: true}
+            - {name: is_performed, type: string, cn: 是否履行完毕, optional: true}
+            - {name: is_related_trade, type: string, cn: 是否关联交易, optional: true}
+            - {name: explain, type: string, cn: 担保情况说明, optional: true}
+  - name: equity.query_litigation
+    cn: 诉讼记录
+    layer: L0
+    normalize_with: equity.fmt_litigation
+    returns:
+      desc: ARR · 诉讼行
+      shape:
+        kind: array
+        cn: 诉讼行
+        items:
+          kind: object
+          cn: 诉讼
+          fields:
+            - {name: case_name, type: string, cn: 案件名称, optional: true}
+            - {name: case_profile, type: string, cn: 案件基本情况, optional: true}
+            - {name: plaintiff, type: string, cn: 原告, optional: true}
+            - {name: defence, type: string, cn: 被告, optional: true}
+            - {name: litigation_type, type: string, cn: 诉讼类型, optional: true}
+            - {name: case_amount, type: float64, cn: 涉案金额（元）, optional: true}
+            - {name: ccy, type: string, cn: 币种, optional: true}
+            - {name: fi_prosecute_date, type: string, cn: 起诉（受理）日期, optional: true}
+            - {name: fi_court, type: string, cn: 受理法院, optional: true}
+            - {name: fi_judgment_date, type: string, cn: 判决日期, optional: true}
+            - {name: fi_judgment_content, type: string, cn: 判决内容, optional: true}
+            - {name: execute_situation, type: string, cn: 执行情况, optional: true}
   - name: equity.query_violation
     cn: 违规处罚
     layer: L0

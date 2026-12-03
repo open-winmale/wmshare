@@ -32444,22 +32444,70 @@
             "desc": null,
             "fields": [
               {
+                "name": "notice_date",
+                "type": "string",
+                "unit": null,
+                "desc": "公告日期"
+              },
+              {
                 "name": "guarantor",
                 "type": "string",
                 "unit": null,
                 "desc": "担保方"
               },
               {
+                "name": "guaranteed",
+                "type": "string",
+                "unit": null,
+                "desc": "被担保方"
+              },
+              {
+                "name": "guarantee_way",
+                "type": "string",
+                "unit": null,
+                "desc": "担保方式"
+              },
+              {
                 "name": "guarantee_amt",
                 "type": "float",
                 "unit": null,
-                "desc": "担保金额"
+                "desc": "担保金额（元）"
+              },
+              {
+                "name": "ccy",
+                "type": "string",
+                "unit": null,
+                "desc": "币种"
+              },
+              {
+                "name": "start_date",
+                "type": "string",
+                "unit": null,
+                "desc": "担保起始日"
+              },
+              {
+                "name": "end_date",
+                "type": "string",
+                "unit": null,
+                "desc": "担保到期日"
               },
               {
                 "name": "is_performed",
                 "type": "string",
                 "unit": null,
-                "desc": "是否履行"
+                "desc": "是否履行完毕"
+              },
+              {
+                "name": "is_related_trade",
+                "type": "string",
+                "unit": null,
+                "desc": "是否关联交易"
+              },
+              {
+                "name": "explain",
+                "type": "string",
+                "unit": null,
+                "desc": "担保情况说明"
               }
             ]
           },
@@ -32612,10 +32660,10 @@
                 "desc": "案件名称"
               },
               {
-                "name": "case_amount",
-                "type": "float",
+                "name": "case_profile",
+                "type": "string",
                 "unit": null,
-                "desc": "案件金额"
+                "desc": "案件基本情况"
               },
               {
                 "name": "plaintiff",
@@ -32628,6 +32676,54 @@
                 "type": "string",
                 "unit": null,
                 "desc": "被告"
+              },
+              {
+                "name": "litigation_type",
+                "type": "string",
+                "unit": null,
+                "desc": "诉讼类型"
+              },
+              {
+                "name": "case_amount",
+                "type": "float",
+                "unit": null,
+                "desc": "涉案金额（元）"
+              },
+              {
+                "name": "ccy",
+                "type": "string",
+                "unit": null,
+                "desc": "币种"
+              },
+              {
+                "name": "fi_prosecute_date",
+                "type": "string",
+                "unit": null,
+                "desc": "起诉（受理）日期"
+              },
+              {
+                "name": "fi_court",
+                "type": "string",
+                "unit": null,
+                "desc": "受理法院"
+              },
+              {
+                "name": "fi_judgment_date",
+                "type": "string",
+                "unit": null,
+                "desc": "判决日期"
+              },
+              {
+                "name": "fi_judgment_content",
+                "type": "string",
+                "unit": null,
+                "desc": "判决内容"
+              },
+              {
+                "name": "execute_situation",
+                "type": "string",
+                "unit": null,
+                "desc": "执行情况"
               }
             ]
           },

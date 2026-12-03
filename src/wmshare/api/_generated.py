@@ -861,14 +861,20 @@ class EquityNS(_Ns):
         return _out(self._client.call("equity.query_concert", **kw, _raw=_raw), _raw)
 
     def query_guarantee(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
-        """对外担保"""
+        """对外担保
+
+:returns: ARR · 担保行
+        """
         kw: dict[str, Any] = {"sym": sym}
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("equity.query_guarantee", **kw, _raw=_raw), _raw)
 
     def query_litigation(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
-        """诉讼记录"""
+        """诉讼记录
+
+:returns: ARR · 诉讼行
+        """
         kw: dict[str, Any] = {"sym": sym}
         if limit is not None:
             kw["limit"] = limit

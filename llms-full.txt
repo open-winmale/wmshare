@@ -7682,9 +7682,17 @@ cli.equity.query_concert("600519", limit=10)
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
+| `notice_date` | string? | 公告日期 |
 | `guarantor` | string? | 担保方 |
-| `guarantee_amt` | float? | 担保金额 |
-| `is_performed` | string? | 是否履行 |
+| `guaranteed` | string? | 被担保方 |
+| `guarantee_way` | string? | 担保方式 |
+| `guarantee_amt` | float? | 担保金额（元） |
+| `ccy` | string? | 币种 |
+| `start_date` | string? | 担保起始日 |
+| `end_date` | string? | 担保到期日 |
+| `is_performed` | string? | 是否履行完毕 |
+| `is_related_trade` | string? | 是否关联交易 |
+| `explain` | string? | 担保情况说明 |
 
 **示例**
 
@@ -7708,9 +7716,17 @@ cli.equity.query_guarantee("600900", limit=10)
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `case_name` | string? | 案件名称 |
-| `case_amount` | float? | 案件金额 |
+| `case_profile` | string? | 案件基本情况 |
 | `plaintiff` | string? | 原告 |
 | `defence` | string? | 被告 |
+| `litigation_type` | string? | 诉讼类型 |
+| `case_amount` | float? | 涉案金额（元） |
+| `ccy` | string? | 币种 |
+| `fi_prosecute_date` | string? | 起诉（受理）日期 |
+| `fi_court` | string? | 受理法院 |
+| `fi_judgment_date` | string? | 判决日期 |
+| `fi_judgment_content` | string? | 判决内容 |
+| `execute_situation` | string? | 执行情况 |
 
 **示例**
 
