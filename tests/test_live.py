@@ -576,18 +576,41 @@ def test_filings_list_and_latest(cli):
     assert isinstance(latest, dict) and latest.get("report_date")
 
 
+def _assert_nonempty_rows_no_shells(obj, label: str, *, required: set[str] | None = None, allow_empty: bool = False):
+    """通用语义断言：拒绝全空壳行；默认要求非空并可校验必填键。"""
+    rows = _rows(obj)
+    if not allow_empty:
+        assert rows, f"{label}: 期望非空行表，实得空"
+    for idx, r in enumerate(rows):
+        assert isinstance(r, dict) and r, f"{label}[{idx}]: 非 dict 或空 dict"
+        assert any(v not in (None, "", [], {}) for v in r.values()), (
+            f"{label}[{idx}]: 全空壳行 {r}"
+        )
+        if required:
+            assert required <= set(r), f"{label}[{idx}]: 缺少字段 {required - set(r)}"
+    return rows
+
+
 def test_forecast_yjyg(cli):
-    rows = _rows(cli.forecast.yjyg(MAIN, limit=3))
-    assert all(isinstance(r, dict) for r in rows)
+    rows = _assert_nonempty_rows_no_shells(
+        cli.forecast.yjyg(MAIN, limit=3), "forecast.yjyg", allow_empty=True,
+    )
     latest = cli.forecast.yjyg_latest(MAIN)
-    assert latest is None or isinstance(latest, dict)
+    if rows:
+        assert isinstance(latest, dict) and any(v not in (None, "") for v in latest.values())
+    else:
+        assert latest is None or (isinstance(latest, dict) and bool(latest))
 
 
 def test_forecast_yjkb(cli):
-    rows = _rows(cli.forecast.yjkb(MAIN, limit=3))
-    assert all(isinstance(r, dict) for r in rows)
+    rows = _assert_nonempty_rows_no_shells(
+        cli.forecast.yjkb(MAIN, limit=3), "forecast.yjkb", allow_empty=True,
+    )
     latest = cli.forecast.yjkb_latest(MAIN)
-    assert latest is None or isinstance(latest, dict)
+    if rows:
+        assert isinstance(latest, dict) and any(v not in (None, "") for v in latest.values())
+    else:
+        assert latest is None or (isinstance(latest, dict) and bool(latest))
 
 
 def test_forecast_next_disclosure(cli):
@@ -965,41 +988,48 @@ def test_valuation_daily_basic_coverage_live(cli):
 
 
 def test_equity_domain_smoke(cli):
-    """股东治理域：逐接口真实调用，返回容器类型冒烟。"""
-    for r in (
-        _call_or_xfail(lambda: cli.equity.query_holder10("600519")),
-        _call_or_xfail(lambda: cli.equity.query_pledge_detail("600519", 5)),
-        _call_or_xfail(lambda: cli.equity.query_pledge_summary("600519", 5)),
-        _call_or_xfail(lambda: cli.equity.query_pledge_market(5)),
-        _call_or_xfail(lambda: cli.equity.query_pledge_industry(5)),
-        _call_or_xfail(lambda: cli.equity.query_pledge_org(5)),
-        _call_or_xfail(lambda: cli.equity.query_release("600519", 5)),
-        _call_or_xfail(lambda: cli.equity.query_institution_detail("600519", 5)),
-        _call_or_xfail(lambda: cli.equity.query_institution_summary("600519", 5)),
-        _call_or_xfail(lambda: cli.equity.query_hgt("600519", 5)),
-        _call_or_xfail(lambda: cli.equity.query_national_team("600519", 5)),
-        _call_or_xfail(lambda: cli.equity.query_buyback_plan("600519", 5)),
-        _call_or_xfail(lambda: cli.equity.query_reorg("600519", 5)),
-        _call_or_xfail(lambda: cli.equity.query_related_trade("600519", 5)),
-        _call_or_xfail(lambda: cli.equity.query_concert("600519", 5)),
-        _call_or_xfail(lambda: cli.equity.query_guarantee("600519", 5)),
-        _call_or_xfail(lambda: cli.equity.query_litigation("600519", 5)),
-        _call_or_xfail(lambda: cli.equity.query_violation("600519", 5)),
-        _call_or_xfail(lambda: cli.equity.query_executives("600519")),
+    """股东治理域：逐接口真实调用与语义断言（禁橡皮图章）。"""
+    # 必有数据的高频面：非空 + 无全空壳行 + 关键字段在场
+    for label, fn, req in (
+        ("equity.query_holder10", lambda: cli.equity.query_holder10("600519"), {"holder_name"}),
+        ("equity.query_pledge_market", lambda: cli.equity.query_pledge_market(5), {"trade_date"}),
+        ("equity.query_pledge_industry", lambda: cli.equity.query_pledge_industry(5), {"industry", "trade_date"}),
+        ("equity.query_pledge_org", lambda: cli.equity.query_pledge_org(5), {"org_name"}),
+        ("equity.query_institution_detail", lambda: cli.equity.query_institution_detail("600519", 5), {"report_date"}),
+        ("equity.query_institution_summary", lambda: cli.equity.query_institution_summary("600519", 5), {"report_date"}),
+        ("equity.query_hgt", lambda: cli.equity.query_hgt("600519", 5), {"org_name", "hold_shares"}),
+        ("equity.query_executives", lambda: cli.equity.query_executives("600519"), {"person_name"}),
     ):
-        assert r is None or hasattr(r, "columns") or isinstance(r, (list, dict))
-    # 单对象接口
-    for r in (
-        _call_or_xfail(lambda: cli.equity.query_holdernum("600519")),
-        _call_or_xfail(lambda: cli.equity.query_exec_change("600519")),
-        _call_or_xfail(lambda: cli.equity.query_exec_change_at("600519", 2024, "Q4")),
-        _call_or_xfail(lambda: cli.equity.query_capital_change("600519")),
-        _call_or_xfail(lambda: cli.equity.query_capital_change_at("600519", 2024, "Q4")),
+        _assert_nonempty_rows_no_shells(_call_or_xfail(fn), label, required=req)
+
+    # 事件稀疏面（600519 未必有质押/解禁/诉讼/违规）：若非空必无空壳行
+    for label, fn in (
+        ("equity.query_pledge_detail", lambda: cli.equity.query_pledge_detail("600519", 5)),
+        ("equity.query_pledge_summary", lambda: cli.equity.query_pledge_summary("600519", 5)),
+        ("equity.query_release", lambda: cli.equity.query_release("600519", 5)),
+        ("equity.query_national_team", lambda: cli.equity.query_national_team("600519", 5)),
+        ("equity.query_buyback_plan", lambda: cli.equity.query_buyback_plan("600519", 5)),
+        ("equity.query_reorg", lambda: cli.equity.query_reorg("600519", 5)),
+        ("equity.query_related_trade", lambda: cli.equity.query_related_trade("600519", 5)),
+        ("equity.query_concert", lambda: cli.equity.query_concert("600519", 5)),
+        ("equity.query_guarantee", lambda: cli.equity.query_guarantee("600519", 5)),
+        ("equity.query_litigation", lambda: cli.equity.query_litigation("600519", 5)),
+        ("equity.query_violation", lambda: cli.equity.query_violation("600519", 5)),
+        ("equity.query_buyback_detail", lambda: cli.equity.query_buyback_detail("600519")),
     ):
-        assert r is None or isinstance(r, dict)
-    # 明细面历史上就是行数组（无数据归一为 []，见 facade docstring）
-    detail = _call_or_xfail(lambda: cli.equity.query_buyback_detail("600519"))
-    assert detail is None or hasattr(detail, "columns") or isinstance(detail, list)
+        _assert_nonempty_rows_no_shells(_call_or_xfail(fn), label, allow_empty=True)
+
+    # 单对象接口：holdernum 必非空且户数 > 0；历史切点非空时须含有效键值
+    hn = _call_or_xfail(lambda: cli.equity.query_holdernum("600519"))
+    assert isinstance(hn, dict) and int(hn.get("holder_total_num") or 0) > 0, hn
+    for label, fn in (
+        ("equity.query_exec_change", lambda: cli.equity.query_exec_change("600519")),
+        ("equity.query_exec_change_at", lambda: cli.equity.query_exec_change_at("600519", 2024, "Q4")),
+        ("equity.query_capital_change", lambda: cli.equity.query_capital_change("600519")),
+        ("equity.query_capital_change_at", lambda: cli.equity.query_capital_change_at("600519", 2024, "Q4")),
+    ):
+        obj = _call_or_xfail(fn)
+        assert obj is None or (isinstance(obj, dict) and bool(obj)), f"{label}: {obj!r}"
 
 
 def test_blocktrade_read_face(cli):
@@ -1427,34 +1457,71 @@ def test_holdernum_history_series(cli):
 
 
 def test_margin_domain_smoke(cli):
-    rows = _call_or_xfail(lambda: cli.margin.query("600519", 5))
-    assert rows is None or hasattr(rows, "columns") or isinstance(rows, list)
+    rows = _assert_nonempty_rows_no_shells(
+        _call_or_xfail(lambda: cli.margin.query("600519", 5)),
+        "margin.query",
+        required={"trade_date", "fin_balance"},
+    )
+    dates = [str(r["trade_date"]) for r in rows]
+    assert dates == sorted(dates), f"margin.query 须按日期升序：{dates}"
+    assert float(rows[-1]["fin_balance"]) > 0
     latest = _call_or_xfail(lambda: cli.margin.latest("600519"))
-    assert latest is None or isinstance(latest, dict)
+    assert isinstance(latest, dict) and float(latest.get("fin_balance") or 0) > 0
 
 
 def test_estimates_domain_smoke(cli):
-    for r in (
+    fc = _assert_nonempty_rows_no_shells(
         _call_or_xfail(lambda: cli.estimates.query_forecast("600519", 5)),
+        "estimates.query_forecast",
+        required={"security_code", "eps1"},
+    )
+    assert any(_is_num(r.get("eps1")) and float(r["eps1"]) > 0 for r in fc)
+    _assert_nonempty_rows_no_shells(
         _call_or_xfail(lambda: cli.estimates.query_forecast_detail("600519", 5)),
+        "estimates.query_forecast_detail",
+        required={"org_name", "eps1"},
+    )
+    rat = _assert_nonempty_rows_no_shells(
         _call_or_xfail(lambda: cli.estimates.query_rating("600519", 5)),
+        "estimates.query_rating",
+        required={"security_code", "date_type", "compre_rating"},
+    )
+    assert len(rat[0]) == 12, f"estimates.query_rating 应为 12 列窄表，实得 {len(rat[0])}"
+    rep = _assert_nonempty_rows_no_shells(
         _call_or_xfail(lambda: cli.estimates.query_reports("600519", 5)),
-    ):
-        assert r is None or hasattr(r, "columns") or isinstance(r, list)
+        "estimates.query_reports",
+        required={"security_code", "publish_date", "title", "org_sname"},
+    )
+    assert len(rep[0]) == 8, f"estimates.query_reports 应为 8 列窄表，实得 {len(rep[0])}"
+    assert str(rep[0]["security_code"]) == "600519"
+    assert len(str(rep[0]["publish_date"])) == 10 and "-" in str(rep[0]["publish_date"])
 
 
 def test_cbond_domain_smoke(cli):
-    for r in (
-        _call_or_xfail(lambda: cli.cbond.latest_quotes()),
-        _call_or_xfail(lambda: cli.cbond.board()),
-        _call_or_xfail(lambda: cli.cbond.of_stock("600519")),
-        _call_or_xfail(lambda: cli.cbond.query("600519")),
-        _call_or_xfail(lambda: cli.cbond.call_hits("113050", 130)),
-        _call_or_xfail(lambda: cli.cbond.kline_window("113050", 30)),
-        _call_or_xfail(lambda: cli.cbond.bars("113050", n=5)),
-        _call_or_xfail(lambda: cli.cbond.universe_codes()),
-    ):
-        assert r is None or hasattr(r, "columns") or isinstance(r, (list, dict, int))
+    quotes = _assert_nonempty_rows_no_shells(
+        _call_or_xfail(lambda: cli.cbond.latest_quotes()), "cbond.latest_quotes",
+    )
+    assert len(quotes) >= 50
+    board = _assert_nonempty_rows_no_shells(
+        _call_or_xfail(lambda: cli.cbond.board()), "cbond.board",
+    )
+    assert len(board) >= 50
+    _assert_nonempty_rows_no_shells(
+        _call_or_xfail(lambda: cli.cbond.of_stock("300181")), "cbond.of_stock",
+    )
+    _assert_nonempty_rows_no_shells(
+        _call_or_xfail(lambda: cli.cbond.query("123291")), "cbond.query", allow_empty=True,
+    )
+    hits = _call_or_xfail(lambda: cli.cbond.call_hits("123291", 130))
+    assert isinstance(hits, (int, dict, list))
+    kw = _call_or_xfail(lambda: cli.cbond.kline_window("123291", 30))
+    assert isinstance(kw, dict) and bool(kw)
+    _assert_nonempty_rows_no_shells(
+        _call_or_xfail(lambda: cli.cbond.bars("123291", n=5)), "cbond.bars",
+        required={"date", "close"},
+    )
+    codes = _call_or_xfail(lambda: cli.cbond.universe_codes())
+    assert codes is not None and len(codes) >= 50
 
 
 def test_cbond_bars_row_shape(cli):
@@ -1472,17 +1539,27 @@ def test_cbond_bars_row_shape(cli):
 
 
 def test_workout_index_intl_domain_smoke(cli):
-    assert _call_or_xfail(lambda: cli.workout.board()) is not None
-    r = _call_or_xfail(lambda: cli.workout.query("601059"))
-    assert r is None or hasattr(r, "columns") or isinstance(r, (list, dict))
-    assert _rows(_call_or_xfail(lambda: cli.index.keys()))  # DataFrame/列表均可
-    for r in (
+    wb = _call_or_xfail(lambda: cli.workout.board())
+    assert isinstance(wb, dict) and wb.get("ok") is True and wb.get("as_of")
+    assert isinstance(wb.get("data"), dict) and "deals" in wb["data"]
+    wq = _assert_nonempty_rows_no_shells(
+        _call_or_xfail(lambda: cli.workout.query("600567")),
+        "workout.query", allow_empty=True,
+    )
+    assert isinstance(wq, list)
+    assert _rows(_call_or_xfail(lambda: cli.index.keys()))
+    members = _assert_nonempty_rows_no_shells(
         _call_or_xfail(lambda: cli.index.members("index.hs300", "mv", 5)),
+        "index.members",
+    )
+    assert len(members) == 5
+    weights = _assert_nonempty_rows_no_shells(
         _call_or_xfail(lambda: cli.index.weights("index.hs300", 5)),
-    ):
-        assert r is None or hasattr(r, "columns") or isinstance(r, list)
+        "index.weights",
+    )
+    assert len(weights) == 5
     v = _call_or_xfail(lambda: cli.index.valuation("index.hs300", 8))
-    assert v is None or isinstance(v, dict)
+    assert isinstance(v, dict) and bool(v)
 
 
 def test_index_trend_long_history_and_industries(cli):
@@ -1520,20 +1597,52 @@ def test_index_trend_long_history_and_industries(cli):
     # ③ 红利键
     div = _call_or_xfail(lambda: cli.index.universe_keys("dividend"))
     assert isinstance(div, list) and div
-    # intl 按市场路由：网关校验标的注册市场，须用对应市场客户端
+    # intl 按市场路由：港股窄表 + 美股沽空/发行双市场语义断言
     hk = Client.from_env(market="hk")
     us = Client.from_env(market="us")
-    for r in (
+    ccass = _assert_nonempty_rows_no_shells(
         _call_or_xfail(lambda: hk.intl.query_ccass("00700", 5)),
+        "intl.query_ccass", required={"query_date", "participant_id", "shareholding"},
+    )
+    assert len(ccass[0]) == 5
+    sh = _assert_nonempty_rows_no_shells(
         _call_or_xfail(lambda: hk.intl.query_shareholders("00700", 5)),
+        "intl.query_shareholders", required={"holder_name", "total_shares"},
+    )
+    assert len(sh[0]) == 8
+    rat = _assert_nonempty_rows_no_shells(
         _call_or_xfail(lambda: hk.intl.query_org_rating("00700", 5)),
+        "intl.query_org_rating", required={"publish_date", "org_name"},
+    )
+    assert len(rat[0]) == 6
+    pf = _assert_nonempty_rows_no_shells(
         _call_or_xfail(lambda: hk.intl.query_profit_forecast("00700", 5)),
+        "intl.query_profit_forecast", required={"fiscal_year", "currency", "net_profit"},
+    )
+    assert len(pf[0]) == 8 and isinstance(pf[0]["fiscal_year"], int)
+    pfd = _assert_nonempty_rows_no_shells(
         _call_or_xfail(lambda: hk.intl.query_profit_forecast_detail("00700", 5)),
+        "intl.query_profit_forecast_detail",
+        required={"publish_date", "org_name", "fiscal_year", "currency", "target_price_currency"},
+    )
+    assert len(pfd[0]) == 10
+    hk_ss = _assert_nonempty_rows_no_shells(
         _call_or_xfail(lambda: hk.intl.query_sellshort("00700", 5)),
-    ):
-        assert r is None or hasattr(r, "columns") or isinstance(r, list)
+        "intl.query_sellshort(hk)",
+        required={"trade_date", "short_vol", "short_amt", "short_to_tot_rate"},
+    )
+    assert len(hk_ss[0]) == 7
+    hk_dates = [str(r["trade_date"]) for r in hk_ss]
+    assert len(hk_dates) == len(set(hk_dates)), f"港股沽空按交易日主键应唯一：{hk_dates}"
+    assert float(hk_ss[0]["short_vol"]) > 0 and 0 <= float(hk_ss[0]["short_to_tot_rate"]) <= 1
+    us_ss = _assert_nonempty_rows_no_shells(
+        _call_or_xfail(lambda: us.intl.query_sellshort("BRK_B", 5)),
+        "intl.query_sellshort(us)",
+        required={"settle_date", "short_selling_shares"},
+    )
+    assert len(us_ss[0]) == 3 and float(us_ss[0]["short_selling_shares"]) > 0
     info = _call_or_xfail(lambda: us.intl.issue_info("BRK_B"))
-    assert info is None or isinstance(info, dict)
+    assert isinstance(info, dict) and bool(info)
 
 
 def test_us_sec_filings_and_13f_smoke():
@@ -1736,16 +1845,24 @@ def test_all_core_interfaces_are_exercised_here():
 
 
 def test_v2_new_faces_smoke(cli):
-    """2.0 P1/P2 新面 live 冒烟：calendar / margin 市场面 / futures。"""
+    """2.0 P1/P2 新面 live 冒烟：calendar / margin 市场面 / futures（语义断言）。"""
     days = _call_or_xfail(lambda: cli.calendar.days("2026-01-01", "2026-03-31"))
-    assert days is not None and len(days) > 0
-    _call_or_xfail(lambda: cli.calendar.is_open("2026-01-05"))
-    _call_or_xfail(lambda: cli.calendar.next("2026-01-30", 3))
-    _call_or_xfail(lambda: cli.margin.market_summary(5))
-    _call_or_xfail(lambda: cli.margin.universe(20))
-    _call_or_xfail(lambda: cli.futures.get("RB.SHF", "close"))
+    assert days is not None and len(days) > 40
+    assert _call_or_xfail(lambda: cli.calendar.is_open("2026-01-05")) is True
+    nxt = _call_or_xfail(lambda: cli.calendar.next("2026-01-30", 3))
+    assert nxt is not None and len(nxt) == 3
+    ms = _assert_nonempty_rows_no_shells(
+        _call_or_xfail(lambda: cli.margin.market_summary(5)), "margin.market_summary",
+    )
+    assert len(ms) >= 1
+    univ = _assert_nonempty_rows_no_shells(
+        _call_or_xfail(lambda: cli.margin.universe(20)), "margin.universe",
+    )
+    assert len(univ) >= 1
+    px = _call_or_xfail(lambda: cli.futures.get("RB.SHF", "close"))
+    assert _is_num(px) and float(px) > 0
     snap = _call_or_xfail(lambda: cli.futures.snapshot("RB.SHF"))
-    assert snap is None or isinstance(snap, dict)
+    assert isinstance(snap, dict) and _is_num(snap.get("close")) and float(snap["close"]) > 0
 
 
 def test_us_calendar_routes_by_market():
@@ -1848,3 +1965,38 @@ def test_kline_min_bars(cli):
             vols_x = [float(b.get("volume") or 0) for b in bars_x]
             assert all(a <= b for a, b in zip(vols_x, vols_x[1:])), (
                 f"{label}: volume 非单调不减——累计语义被破坏")
+
+
+def test_composite_backtest_and_statements_indicators(cli):
+    """组合面补齐：backtest.run 与 statements.indicators 端到端语义断言。"""
+    bt = _call_or_xfail(
+        lambda: cli.backtest.run("600519", begin="2025-01-01", end="2025-06-30", fast=5, slow=20),
+    )
+    assert isinstance(bt, dict) and {"summary", "trades", "equity"} <= set(bt)
+    assert isinstance(bt["summary"], dict) and _is_num(bt["summary"].get("max_drawdown"))
+    assert float(bt["summary"]["max_drawdown"]) <= 0.0
+
+    ind = _assert_nonempty_rows_no_shells(
+        _call_or_xfail(lambda: cli.statements.indicators("600519", years=2)),
+        "statements.indicators", required={"k", "vals"},
+    )
+    assert len(ind) >= 10
+
+
+def test_composite_cbond_daily_article_figures(cli, tmp_path):
+    """组合面补齐：cbond.daily → cbond.article → cbond.figures 全链路闭环验证。"""
+    payload = _call_or_xfail(lambda: cli.cbond.daily(top_n=5))
+    assert isinstance(payload, dict) and {"facts", "top", "date"} <= set(payload)
+    assert payload["top"], "cbond.daily top 不应为空"
+
+    date_str = str(payload.get("data_date") or payload.get("date") or "20261203").replace("-", "")[:8]
+    art = cli.cbond.article(payload, date=date_str)
+    assert isinstance(art, dict) and {"source", "wechat"} <= set(art)
+    assert len(str(art["source"])) > 100 and len(str(art["wechat"])) > 100
+
+    pytest.importorskip("matplotlib")
+    figs = cli.cbond.figures(payload, str(tmp_path), date=date_str)
+    assert isinstance(figs, dict) and len(figs) >= 2
+    for p in figs.values():
+        assert Path(p).is_file() and Path(p).stat().st_size > 1000
+

@@ -1,14 +1,15 @@
 # 数据更新日历
 
 本页由 `tools/gen_data_calendar.py` 从兄弟仓 `../airflow/data_monitor/stats_config.py` 的 `STATS_CHECKS` 生成（禁止手改）。用途：说明每个数据集**多久没更新算过期**、提前预警阈值与优先级；精确 cron 见 airflow `dag_registry.yaml`。
-> 阈值快照：`STATS_CHECKS@e080373e2999`（源文件 sha256 前 12 位；上游配置变更即触发 `--check` 漂移，须重生本页）。
+> 阈值快照：`STATS_CHECKS@a6cfc0d6bec7`（源文件 sha256 前 12 位；上游配置变更即触发 `--check` 漂移，须重生本页）。
 
-共 **129** 个监控数据集。`过期阈值` = 最新业务期龄超过即 FAIL（红）；`预警阈值` = 提前降级 WARN（黄）。
+共 **153** 个监控数据集。`过期阈值` = 最新业务期龄超过即 FAIL（红）；`预警阈值` = 提前降级 WARN（黄）。
 
 ## 分组概览
 
 | 分组 | 数据集数 | P0 | P1 | P2 |
 |---|---|---|---|---|
+| 两融 | 1 | 0 | 0 | 1 |
 | 停复牌史 | 1 | 0 | 0 | 1 |
 | 分红 | 1 | 0 | 1 | 0 |
 | 利率 | 1 | 0 | 0 | 1 |
@@ -16,13 +17,15 @@
 | 同行比较 | 3 | 0 | 3 | 0 |
 | 回购 | 1 | 0 | 0 | 1 |
 | 大宗交易 | 1 | 0 | 0 | 1 |
-| 宏观 | 82 | 0 | 73 | 9 |
+| 宏观 | 88 | 0 | 73 | 15 |
 | 并购重组 | 1 | 0 | 0 | 1 |
 | 指数 | 2 | 0 | 0 | 2 |
 | 期权 | 6 | 0 | 0 | 6 |
 | 期货 | 2 | 0 | 0 | 2 |
 | 机构持仓 | 3 | 0 | 3 | 0 |
 | 沪港通 | 1 | 0 | 0 | 1 |
+| 沽空 | 2 | 0 | 0 | 2 |
+| 港股披露 | 5 | 0 | 0 | 5 |
 | 盈利预测 | 4 | 0 | 4 | 0 |
 | 简称变更史 | 1 | 0 | 0 | 1 |
 | 股东 | 2 | 0 | 0 | 2 |
@@ -34,6 +37,8 @@
 | 财报三+一 | 8 | 8 | 0 | 0 |
 | 质押 | 1 | 0 | 0 | 1 |
 | 资本运作 | 1 | 0 | 1 | 0 |
+| 资金流 | 8 | 0 | 0 | 8 |
+| 龙虎榜 | 2 | 0 | 0 | 2 |
 
 ## 数据集明细
 
@@ -136,18 +141,25 @@
 | 盈利预测 | 评级统计 | cn | `cn_stock_ylyc_pjtj` | 季（A 股） | 90 天 | — | P1 |
 | 股本变动 | 股本变动 | cn | `cn_stock_equity_change` | 时间戳 | 90 天 | — | P1 |
 | 资本运作 | 资金募集进度 | cn | `cn_stock_zbyz_zjmjjd` | 时间戳 | 90 天 | — | P1 |
+| 两融 | 个股融资融券 | cn | `cn_stock_margin` | 日 | 10 天 | — | P2 |
 | 停复牌史 | 停复牌史 | cn | `cn_suspend_d` | 日 | 10 天 | — | P2 |
 | 利率 | LPR利率 | cn | `cn_lpr_rate` | 月 | 35 天 | — | P2 |
 | 回购 | 回购明细 | cn | `cn_gphg_hgmx` | 时间戳 | 10 天 | — | P2 |
 | 大宗交易 | 大宗交易 | cn | `cn_block_trade` | 日 | 10 天 | — | P2 |
+| 宏观 | AVC彩电月度 | cn | `cn_macro_intel_avc_monthly` | 月 | 60 天 | — | P2 |
+| 宏观 | 中行汇率 | cn | `currency_exchange_rate` | 日 | 10 天 | — | P2 |
 | 宏观 | 公募AUM | cn | `cn_macro_amac_fund_nav` | 月 | 70 天 | — | P2 |
 | 宏观 | 原保险保费 | cn | `cn_macro_nfra_insurance` | 月 | 60 天 | — | P2 |
 | 宏观 | 啤酒产量 | cn | `cn_macro_nbs_beer` | 月 | 120 天 | — | P2 |
+| 宏观 | 国债收益率 | cn | `cn_macro_bond_yield` | 日 | 10 天 | — | P2 |
+| 宏观 | 手机份额 | cn | `cn_macro_intel_phone_share` | 月 | 45 天 | — | P2 |
+| 宏观 | 新势力周交付 | cn | `cn_macro_intel_nev_weekly` | weekly | 21 天 | — | P2 |
 | 宏观 | 新势力月交付 | cn | `cn_macro_intel_nev_monthly` | 月 | 70 天 | — | P2 |
 | 宏观 | 生鲜乳周价 | cn | `cn_macro_moa_raw_milk` | weekly | 14 天 | — | P2 |
 | 宏观 | 白酒产量 | cn | `cn_macro_nbs_baijiu` | 月 | 120 天 | — | P2 |
 | 宏观 | 社融存量 | cn | `cn_macro_tsf_stock` | 月 | 60 天 | — | P2 |
 | 宏观 | 股基成交额 | cn | `cn_macro_stockfund_turnover` | 月 | 45 天 | — | P2 |
+| 宏观 | 锂电月度 | cn | `cn_macro_intel_chinaiol_monthly` | 月 | 60 天 | — | P2 |
 | 宏观 | 食饮产量 | cn | `cn_macro_nbs_food` | 月 | 60 天 | — | P2 |
 | 并购重组 | 并购重组 | cn | `cn_stock_bgcz` | 时间戳 | 10 天 | — | P2 |
 | 指数 | 指数成分日快照 | cn | `cn_index_members_daily` | 日 | 4 天 | — | P2 |
@@ -161,6 +173,13 @@
 | 期货 | 期货每日持仓排名 | cn | `cn_fut_holding` | 日 | 10 天 | 4 天 | P2 |
 | 期货 | 期货每日结算参数 | cn | `cn_fut_settle` | 日 | 10 天 | 4 天 | P2 |
 | 沪港通 | 沪港通持股 | cn | `cn_stock_gdyj_hgtcg` | 日 | 10 天 | — | P2 |
+| 沽空 | 港股沽空 | hk | `hk_stock_sellshort` | 日 | 10 天 | — | P2 |
+| 沽空 | 美股空头头寸 | us | `us_stock_sellshort` | 日 | 21 天 | — | P2 |
+| 港股披露 | A股回购预案 | cn | `cn_gphg_hgql` | 日 | 14 天 | — | P2 |
+| 港股披露 | 港股回购明细 | hk | `hk_stock_gphg_hgmx` | 日 | 14 天 | — | P2 |
+| 港股披露 | 港股机构评级 | hk | `hk_stock_org_rating` | 日 | 14 天 | — | P2 |
+| 港股披露 | 港股经营评述 | hk | `hk_stock_business_review` | 日 | 120 天 | — | P2 |
+| 港股披露 | 港股高管 | hk | `hk_stock_executive` | 日 | 30 天 | — | P2 |
 | 简称变更史 | 简称变更史 | cn | `cn_namechange` | 事件驱动 | 30 天 | — | P2 |
 | 股东 | 十大流通股东 | cn | `cn_stock_free_holders` | 季（A 股） | 90 天 | — | P2 |
 | 股东 | 股东人数 | cn | `cn_stock_holder_num` | 季（A 股） | 90 天 | — | P2 |
@@ -168,6 +187,16 @@
 | 行业分类 | 申万行业分类 | cn | `industry` | 月 | 40 天 | — | P2 |
 | 行情 | 分钟线 | cn | `cn_kline_min` | 日 | 4 天 | — | P2 |
 | 质押 | 质押概况 | cn | `cn_gqzy_sctj` | 事件驱动 | 10 天 | — | P2 |
+| 资金流 | 第三方源板块资金流 | cn | `cn_sector_moneyflow_dc` | 日 | 10 天 | — | P2 |
+| 资金流 | 第三方源资金流 | cn | `cn_stock_moneyflow_dc` | 日 | 10 天 | — | P2 |
+| 资金流 | 个股资金流 | cn | `cn_stock_moneyflow` | 日 | 10 天 | — | P2 |
+| 资金流 | 第三方源资金流 | cn | `cn_stock_moneyflow_ths` | 日 | 10 天 | — | P2 |
+| 资金流 | 大盘资金流 | cn | `cn_market_moneyflow_dc` | 日 | 10 天 | — | P2 |
+| 资金流 | 概念板块资金流 | cn | `cn_sector_moneyflow_ths` | 日 | 10 天 | — | P2 |
+| 资金流 | 沪深港通资金流 | cn | `moneyflow_hsgt` | 日 | 10 天 | — | P2 |
+| 资金流 | 行业板块资金流 | cn | `cn_industry_moneyflow_ths` | 日 | 10 天 | — | P2 |
+| 龙虎榜 | 港股通持股 | hk | `hk_hold` | 日 | 10 天 | — | P2 |
+| 龙虎榜 | 龙虎榜 | cn | `cn_top_list` | 日 | 10 天 | — | P2 |
 
 ## 口径说明
 

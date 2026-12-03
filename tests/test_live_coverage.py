@@ -142,20 +142,9 @@ def test_us_macro_paging_contract():
     assert "fred.iso_date(ed) == false" in text, "end 须先经 iso_date 校验再传 DATE()"
 
 
-# 2026-12-03 反橡皮图章守卫：历史遗留的「纯类型 + None 兜底」断言计数基线（只许减不许增）。
-# 这类 `assert r is None or hasattr(r, "columns") or isinstance(r, list)` 会对 10 行全空壳、
-# 跨票串号、4 倍重复堆积全绿放行。新接口禁止写入此类伪测试；旧测试升级为语义断言后须同步扣减基线。
-_RUBBER_STAMP_LIVE_DEBT = {
-    "test_cbond_domain_smoke": 1,
-    "test_equity_domain_smoke": 3,
-    "test_estimates_domain_smoke": 1,
-    "test_forecast_yjkb": 1,
-    "test_forecast_yjyg": 1,
-    "test_index_trend_long_history_and_industries": 2,
-    "test_margin_domain_smoke": 2,
-    "test_v2_new_faces_smoke": 1,
-    "test_workout_index_intl_domain_smoke": 3,
-}
+# 2026-12-03 反橡皮图章守卫：历史 9 个测试函数 15 处纯类型 + None 兜底断言已全部升级清零！
+# 新接口与旧测试一律禁止再写入此类伪测试（新增即红）。
+_RUBBER_STAMP_LIVE_DEBT: dict[str, int] = {}
 
 
 def _is_is_none(expr: ast.AST) -> bool:
@@ -225,15 +214,8 @@ def test_rubber_stamp_detector_catches_pseudo_assert_and_allows_semantic_checks(
     assert _scan_rubber_stamp_live_asserts(sample) == {"test_bad": 1}
 
 
-# 2026-12-03 组合面 Live 覆盖静态守护（补齐原 test_every_core_interface_has_a_live_call
-# 只扫 FRIENDLY_INDEX 漏检 23 个 COMPOSITE_METHODS 的盲区；存量 5 个缺口走精确棘轮只减不增）。
-_MISSING_COMPOSITE_LIVE_DEBT = frozenset({
-    "backtest.run",
-    "cbond.article",
-    "cbond.daily",
-    "cbond.figures",
-    "statements.indicators",
-})
+# 2026-12-03 组合面 Live 覆盖静态守护：全部 23 个 COMPOSITE_METHODS 已 100% 补齐 Live 用例！
+_MISSING_COMPOSITE_LIVE_DEBT: frozenset[str] = frozenset()
 
 
 def test_composite_interfaces_live_coverage_ratchet():
