@@ -6181,7 +6181,7 @@ cli.intl.query_profit_forecast("00700", limit=10)
 **示例**
 
 ```python
-cli.intl.query_profit_forecast_detail("00700", limit=10, begin="2026-01-01", end="2026-03-31")
+cli.intl.query_profit_forecast_detail("00700", limit=10)
 ```
 
 #### `cli.intl.query_sellshort` — 港美沽空
@@ -6215,7 +6215,7 @@ cli.intl.query_profit_forecast_detail("00700", limit=10, begin="2026-01-01", end
 **示例**
 
 ```python
-cli.intl.query_sellshort("00700", limit=10, begin="2026-01-01", end="2026-03-31")
+cli.intl.query_sellshort("00700", limit=10)
 ```
 
 #### `cli.intl.issue_info` — 美股发行信息

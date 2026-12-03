@@ -34259,19 +34259,17 @@
           },
           "notes": [],
           "docs_visible": true,
-          "example": "cli.intl.query_profit_forecast_detail(\"00700\", limit=10, begin=\"2026-01-01\", end=\"2026-03-31\")",
+          "example": "cli.intl.query_profit_forecast_detail(\"00700\", limit=10)",
           "test": {
             "kwargs": {
               "symbol": "00700",
-              "limit": 10,
-              "begin": "2026-01-01",
-              "end": "2026-03-31"
+              "limit": 10
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
               "symbol": "00700",
               "xs_lines": [
-                "__r := intl.query_profit_forecast_detail_filtered(\"00700\", 0, \"\", \"2026-01-01\", \"2026-03-31\", 10)",
+                "__r := intl.query_profit_forecast_detail(\"00700\", 10)",
                 "return intl.fmt_profit_forecast_detail(__r)"
               ],
               "args": {
@@ -34475,20 +34473,18 @@
           },
           "notes": [],
           "docs_visible": true,
-          "example": "cli.intl.query_sellshort(\"00700\", limit=10, begin=\"2026-01-01\", end=\"2026-03-31\")",
+          "example": "cli.intl.query_sellshort(\"00700\", limit=10)",
           "test": {
             "kwargs": {
               "symbol": "00700",
-              "limit": 10,
-              "begin": "2026-01-01",
-              "end": "2026-03-31"
+              "limit": 10
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
               "symbol": "00700",
               "xs_lines": [
-                "__r := intl.query_hk_sellshort(\"00700\", \"2026-01-01\", \"2026-03-31\", 10)",
-                "return intl.fmt_hk_sellshort(__r)"
+                "__r := intl.query_sellshort(\"00700\", 10)",
+                "return intl.fmt_sellshort(__r)"
               ],
               "args": {
                 "print.plain": true

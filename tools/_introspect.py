@@ -111,6 +111,10 @@ METHOD_EXAMPLE_VALUES = {
     # `_market` 供文档捕获期选客户端：无 symbol 参数的美股面（filing_forms /
     # holdings13f_roster / holdings13f_holdings）拿不到形态线索，不标就会以
     # cn 会话编译出 market=cn 的 payload，站点一键测试必报 MARKET_MISMATCH。
+    ("intl", "query_profit_forecast_detail"): {
+        "_skip": ("fiscal_year", "org_name", "begin", "end"),
+    },
+    ("intl", "query_sellshort"): {"_skip": ("begin", "end")},
     ("intl", "query_filings"): {"_symbol": '"AAPL"', "_market": "us",
                                 "begin": '"2026-08-01"', "end": '"2026-11-30"'},
     ("intl", "query_filings_recent"): {"_market": "us"},
