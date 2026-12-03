@@ -5183,7 +5183,8 @@ class HoldertradeApi(_Api):
         ``by_date()``。
 
         :param symbol: 6 位裸码（也接受 .SH/.SZ/.BJ 后缀）
-        :param limit: 最近事件条数，默认 100
+        :param limit: 最近事件条数，默认 100（上限 200，SDK 侧同帽预检，超限抛
+            ``LimitError`` 且零 EC；更长历史用 ``by_date()`` 按公告日分段取）
         :returns: DataFrame/行表 · 字段同 ``by_date``
         """
         rows = self._c.call("holdertrade.by_symbol", sym=symbol, limit=limit)

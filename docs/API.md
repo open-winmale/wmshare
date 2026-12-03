@@ -1630,7 +1630,7 @@ cli.holdertrade.by_date(ann_date="2026-11-27", limit=10)
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位裸码（也接受 .SH/.SZ/.BJ 后缀） |
-| `limit` | integer | 否 | `100` | 最近事件条数，默认 100 |
+| `limit` | integer | 否 | `100` | 最近事件条数，默认 100（上限 200，SDK 侧同帽预检，超限抛``LimitError`` 且零 EC；更长历史用 ``by_date()`` 按公告日分段取） |
 
 **输出字段**
 

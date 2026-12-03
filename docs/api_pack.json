@@ -7813,7 +7813,7 @@
               "type": "integer",
               "required": false,
               "default": "100",
-              "desc": "最近事件条数，默认 100"
+              "desc": "最近事件条数，默认 100（上限 200，SDK 侧同帽预检，超限抛``LimitError`` 且零 EC；更长历史用 ``by_date()`` 按公告日分段取）"
             }
           ],
           "intro": [

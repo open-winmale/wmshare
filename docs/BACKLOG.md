@@ -226,20 +226,24 @@
   两种 HTTP 形态」系记录错误，勘误~~。真实影响：500 语义易诱发客户端重试——
   2026-11-28 生产实锤同一平台 agent 15 秒 6 连重试（每次 EC=0，无计费损害）；
   持牌 SDK 调用方不受影响（client.py 通用预检 limit>max_limit 先行 LimitError，
-  moneyflow 帽 500 特意与预检对齐；holdertrade 帽 200 低于默认预检线，SDK 面存在
-  200~500 区间漏检小缺口）。缓解候选（均非紧迫，未排期）：① SDK 门面为
-  by_symbol 补 200 专项预检（wmshare 侧，随车发版）；② winmale 网关按
-  「INT: 」前缀把受控拒绝归类 4xx usage（启发式，网关发版）；③ 引擎新增
-  FAIL(code,msg) 业务错误原语（正确解，但为个位数/日的重试损耗动共享引擎
-  不成比例，需独立拍板）。holdertrade 观察窗 2026-12-10 到期复核时一并再看。
+  moneyflow 帽 500 特意与预检对齐；**holdertrade 帽 200 的 200~500 漏检小缺口
+  已闭环 —— 2026-12-03 核实 `client.py:1137-1143` 的 `_FACADE_LIMIT_CAPS`
+  早已含 `{"holdertrade.by_symbol": 200}`，`test_api_design.py:255-275`
+  覆盖 201/500 拦截与 200 放行；原「未排期」登记已过期，docstring 与
+  LIMITS.md 的帽说明本次一并补齐**）。其余缓解候选（非紧迫，未排期）：
+  ② winmale 网关按「INT: 」前缀把受控拒绝归类 4xx usage（启发式，网关发版）；
+  ③ 引擎新增 FAIL(code,msg) 业务错误原语（正确解，但为个位数/日的重试损耗
+  动共享引擎不成比例，需独立拍板）。holdertrade 观察窗 2026-12-10 到期复核
+  时一并再看。
 
 ## 上游指标目录缺席（登记待办，SDK 侧不伪造）
 
-- `$BOND_YIELD_GOV_10Y`（十年国债收益率）：服务端指标层已在产（`AT(sym, $BOND_YIELD_GOV_10Y)`
-  live 实测 2026-11-20 返回 0.0168），但上游 `metric-memo-catalog.json` 未收录——wmshare
-  指标目录（2983 码）查不到该码。消费方：`income.diagnose`/`income.rating_rows` 的
-  bond_yield_10y 字段（服务端直出不受影响，仅 SDK 指标目录检索缺）。同 `$BUYBACK_AMT*`
-  缺席先例，登记上游待办，SDK 不伪造。
+- ~~`$BOND_YIELD_GOV_10Y`~~ **已闭环（2026-12-03 核实）**：上游
+  `script/xs-lang-extension/catalogs/metric-memo-catalog.json:749` 已于
+  2026-11-30 收录（`metric_count: 2996`），wmshare 侧
+  `src/wmshare/_catalog/generated/metrics.json:749` 与
+  `metric_taxonomy.json:1582-1590`（scope=macro / unit=ratio / active）均已含。
+  原「上游未收录，SDK 不伪造」的登记已过期。
 
 ## 覆盖面补齐队列（2026-11-23 对标盘点，逐项全链路）
 
