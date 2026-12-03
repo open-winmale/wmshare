@@ -8,6 +8,17 @@
     <lastBuildDate>Thu, 03 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.14.2 (2026-12-03)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.14.2</link>
+      <guid isPermaLink="false">wmshare:4.14.2</guid>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **解禁厚口径两读面**（`corp.equity`）：`equity.query_release_batches`（批次明细：解禁市值/当日价/20 日涨跌/批内持有人数/余量递推；覆盖显著优于旧源——8 票抽样 7/8 有数 vs 旧源 4/8，600519/600900 旧源为空而本源有数；`total_pct`/`free_pct` 为百分数口径 57.55=57.55%，`free_pct` 可 &gt;100，待解禁批次的 `cap_yi` 按抓取日现价估算）与 `equity.query_release_holders`（历史解禁股东前 N 大，返回 `{rows,total,shown,truncated}` 信封；截断在 SDK 侧做——源的 limit 只约束季度文档数不约束数组元素，300910 实测 6,133 行）。底层函数 405→409、核心接口 208→210、friendly API 231→233。
+
+Fixed
+- **`equity.query_release` 解禁比率 ×100 错标**：`total_shares_ratio` / `unlimited_ratio` 原声明 `units: percent` 会让 SDK 再除 100——源 `cn.bssaa/gdyjxsjj` 清洗时已过 `common_scale`（×0.01），库内本来就是小数。实测 001389 的 2027-04-02 批次解禁 272,057,420 股 / 总股本 472,727,000 股 = **57.55%**，此前返回 0.5755%。两字段改由 `ranges` 守护、不再换算；`unlimited_ratio` 上界由 1 放宽到 5（该批解禁量可大于现有流通盘，原上界把错误值「守」成合规，反而掩盖了量级错）。依赖旧值（偏小 100 倍）的代码需自行迁移——旧值不可能是正确口径。样本同步重拍（000333 2026-07-20：4,395,925 股 → 0.0006）。</description>
+    </item>
+    <item>
       <title>wmshare 4.14.1 (2026-12-03)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.14.1</link>
       <guid isPermaLink="false">wmshare:4.14.1</guid>
@@ -18,7 +29,6 @@
 - **DATA_CALENDAR 口径勘误同步**：`cn_macro_intel_avc_monthly`→「奥维家电月度」、`cn_macro_intel_chinaiol_monthly`→「产业在线家电月度」（上游 `airflow@f1dd9858`）。
 
 Fixed
-- **`equity.query_release` 解禁比率 ×100 错标**：`total_shares_ratio` / `unlimited_ratio` 原声明 `units: percent` 会让 SDK 再除 100——源 `cn.bssaa/gdyjxsjj` 清洗时已过 `common_scale`（×0.01），库内本来就是小数。实测 001389 的 2027-04-02 批次解禁 272,057,420 股 / 总股本 472,727,000 股 = **57.55%**，此前返回 0.5755%。两字段改由 `ranges` 守护、不再换算；`unlimited_ratio` 上界由 1 放宽到 5（该批解禁量可大于现有流通盘，原上界把错误值「守」成合规，反而掩盖了量级错）。依赖旧值（偏小 100 倍）的代码需自行迁移——旧值不可能是正确口径。样本同步重拍（000333 2026-07-20：4,395,925 股 → 0.0006）。
 - **字段合同销账 3→1**：`equity.query_guarantee`（11 键）/ `equity.query_litigation`（12 键）目录 shape 按 `script` 上游 `fmt_guarantee`/`fmt_litigation` 实际输出键集补齐声明，字段双向对账恢复 EXACT；`KNOWN_MISMATCH` 仅剩 `holdertrade.by_symbol`（数据窗工件，平台注解已声明 optional）。</description>
     </item>
     <item>
@@ -269,18 +279,6 @@ Changed
       <description>Fixed
 - **期权 `estimate_cost` 三面模型落档（live 实测校准）**：`option.contracts` 冷态首查=标的 u 档冷读 ≈700 EC/行 × 合约全集（1,452~5,114 行），普遍触单次 1M EC 封顶、复跑走结果 memo ≈200；`option.bars` 冷 ≈210 EC/行 + ≈1K 底 （实测 5 行 1,069、120 行 25,458）、复跑 ≈236；`option.chain` 冷态实测 37~95 万 EC（CONOF 合并 ≈250 EC/行 × 合约全集，随标的大小线性）、复跑 ≈254。 配套服务端成本治理（script `37a7bc64`）：contracts/chain 的标的档双读合一、 memo 检查前置、chain 合并 CONOF 化（逐行 append O(n²) 与 contracts 事故同病）。
 - **`option.chain` T 型排序反向修复（script `c265a780`）**：XS `SORTBY` 数值键 为降序——T 型截面此前整表反向（行权价降序、同价 P 前 C），键取负得升序， 域测试补「行权价升序 + C/P 分组」断言防回退。</description>
-    </item>
-    <item>
-      <title>wmshare 4.8.0 (2026-11-29)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.8.0</link>
-      <guid isPermaLink="false">wmshare:4.8.0</guid>
-      <pubDate>Sun, 29 Nov 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **期权域 `deriv.option`（仅金融期权 SSE/SZSE/CFFEX 起步）**：`cli.option.contracts` （标的合约主档，主档=曾存在全集含已摘牌）、`cli.option.bars`（单合约日行情， date 升序；价=元/量=张/额=元）、`cli.option.chain`（标的 T 型截面，主档×当日 行情合并、行权价升序 C/P 分组）。采集=opt_basic/opt_daily 分所三任务 （主档 full 快照档，单次 12,000 行上游帽 offset 翻页取全；日行情分所免翻页）； 标的代码必须带 .SH/.SZ 后缀（CFFEX 指数期权的标的是 .SH 结尾，读面自动命中 归属所）。历史起点 SSE 2015-02-09、SZSE/CFFEX 2019-12-23；商品期权与 IV/希腊字母登记不做。estimate_cost 按生产 metering 实测校准（memo/直读分档）。
-- **freeholder 流通口径改接线（原位翻转+全史回补）**：`cli.equity.query_holder10` 出参合同不变、语义翻转为**流通口径**（榜单=流通股东前十、`hold_num_ratio`= 占流通股本比例小数、限售控股股东不入榜）；上游流通版报告逐票全报告期回补 （5,681 票/272,868 清洗档），采集层完成列名映射（FREE_HOLDNUM_RATIO→ HOLD_NUM_RATIO），下游代码零改；历史脏行 &gt;100% 按缺失处理（4/272,868 档， 量级守护 [0,1] 不放宽）。季度兜底接线（此前文档声称已接实际未接）+ stats 索引集合名 typo 修复；`cn_equity_freeholders.quarterly` 全市场兜底 DAG 上线。
-
-Changed
-- 站点/文档计数级联：32 个数据域 · 383 个底层函数 · 193 个核心接口 · 216 个 friendly API · 36 个编号示例；MCP `wmshare_market` 新增 `option→contracts|bars|chain` action。</description>
     </item>
   </channel>
 </rss>
