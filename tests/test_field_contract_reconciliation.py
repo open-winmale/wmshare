@@ -51,6 +51,12 @@ EXACT_BASELINE = frozenset({
 })
 KNOWN_MISMATCH = frozenset({
     "holdertrade.by_symbol",
+    # 2026-12-03 换 000002 实拍后入账：上游 equity.fmt_guarantee/fmt_litigation
+    # 声明含 ccy/start_date/end_date/is_performed/explain 等列，事件型披露原文
+    # 经常缺失；6 行样本内 4-6 列恒空。按「上游字段声明比事件样本齐全」登记，
+    # 待上游 fmt 补齐实测后再销账（不为此放宽 shape）。
+    "equity.query_guarantee",
+    "equity.query_litigation",
 })
 # 跨市场多态遗留接口（单市场样本只能命中一个分支；两市场各自窄 Schema 见独立函数
 # intl.query_hk_sellshort / intl.query_us_short_interest）。2026-12-03 拆除 38 列宽表后，

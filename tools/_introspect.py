@@ -44,7 +44,7 @@ METHOD_EXAMPLE_VALUES = {
     # 批次1 暴露层：类目键真实示例；PDF 定位参数指向取值来源
     ("notice", "category_regex"): {"key": '"buyback"'},
     ("notice", "list"): {"window": '"6m"', "keyword": '""', "limit": "10"},
-    ("notice", "read_text"): {"_symbol": '"600031"', "date": '"2026-12-03"'},
+    ("notice", "read_text"): {"_symbol": '"600519"', "date": '"2026-10-31"'},
     ("toplist", "by_date"): {"trade_date": '"2026-11-18"', "limit": "10"},
     ("toplist", "by_symbol"): {"_symbol": '"000530"', "limit": "10"},
     # 板块资金流：来源与交易日是必填（缺表会让示例落 … 占位并打红示例执行测试）
@@ -77,8 +77,11 @@ METHOD_EXAMPLE_VALUES = {
     ("macro", "reserves_history"): {"kind": '"forex"', "n": "12"},
     # 可转债按正股查：入参为正股 6 位码（300181 佐力药业 → 123291 佐力转债），不可传债码
     ("cbond", "of_stock"): {"_symbol": '"300181"'},
-    # ST/停复牌史：停复牌可带区间；简称史/时间轴按票
-    ("stocks", "suspend_history"): {"begin": '"2026-01-01"', "end": '"2026-11-23"'},
+    # 转债条款事件：选近期含下修/强赎完整事件链的在市债（113649 丰山转债），
+    # 避免 123290 单行 no_reset 事件 16/30 恒空列污染，也避免空表白烧 10K EC
+    ("cbond", "query"): {"_symbol": '"113649"', "limit": "10"},
+    # ST/停复牌史：停复牌可带区间（600837 含历史停复牌记录，避免茅台空表）；简称史/时间轴按票
+    ("stocks", "suspend_history"): {"_symbol": '"600837"', "begin": '"2024-01-01"', "end": '"2026-12-01"'},
     # 历史涨跌停价：n 与 begin/end 互斥，示例取 n 缺省形态
     ("stocks", "limit_price_history"): {"n": "30", "_skip": ("begin", "end")},
     # 概念：concept_members 的概念名必须给真实值（占位会打红示例执行测试）
@@ -89,6 +92,12 @@ METHOD_EXAMPLE_VALUES = {
     # （默认 10 时样本尾部截断会取到 2024/2025 旧期）
     ("equity", "query_institution_detail"): {"limit": "3"},
     ("equity", "query_institution_summary"): {"limit": "3"},
+    # 事件型披露面：茅台无质押/解禁/回购明细/担保/诉讼，改用有真实记录的蓝筹标的
+    ("equity", "query_pledge_detail"): {"_symbol": '"600031"', "limit": "10"},
+    ("equity", "query_release"): {"_symbol": '"000333"', "limit": "10"},
+    ("equity", "query_buyback_detail"): {"_symbol": '"000002"'},
+    ("equity", "query_guarantee"): {"_symbol": '"600900"', "limit": "10"},
+    ("equity", "query_litigation"): {"_symbol": '"600900"', "limit": "10"},
     ("stocks", "name_history"): {},
     ("stocks", "lifecycle"): {},
     # find_by_url 的入参是 search() 行里的 source_url；占位符会被下发器省略，
@@ -96,8 +105,10 @@ METHOD_EXAMPLE_VALUES = {
     # （pdf_doc.search 的 600519 年报行，2026-12-02 实测可定位）。
     ("pdf_doc", "find_by_url"): {"url": '"pdf_doc://filing/600519/2021-12-31"'},
     ("pdf_doc", "find_by_key"): {"file_key": '"24ee091286398acebd9c44f354b64b8a73f8522f"'},
-    # pdf_doc 读面 2026-11-24 起要求「至少给一个」定位参数，示例必须带真实 file_key
-    ("pdf_doc", "read_text"): {"file_key": '"24ee091286398acebd9c44f354b64b8a73f8522f"'},
+    # pdf_doc 读面 2026-11-24 起要求「至少给一个」定位参数：
+    # read_text 面向短文（如 notice/研报），传年报 filing 会报「财报请用 read_markdown」；
+    # 取 pdf_doc.search(kind="notice") 实测 status=ready 短文，read_markdown 仍用茅台年报。
+    ("pdf_doc", "read_text"): {"file_key": '"df5d5c6c7932f148d290f4903e60577af9a9cda2"'},
     ("pdf_doc", "read_markdown"): {"file_key": '"24ee091286398acebd9c44f354b64b8a73f8522f"',
                                    "_skip": ("source_url", "stock_code", "period")},
     ("pdf_doc", "status"): {"file_key": '"24ee091286398acebd9c44f354b64b8a73f8522f"'},
@@ -141,7 +152,7 @@ METHOD_EXAMPLE_VALUES = {
     },
     # 报告期变体（annual=年报年度 / sampling=报告期采样）
     ("equity", "query_exec_change_at"): {"annual": "2024", "sampling": '"Q4"'},
-    ("equity", "query_capital_change_at"): {"annual": "2024", "sampling": '"Q4"'},
+    ("equity", "query_capital_change_at"): {"_symbol": '"000002"', "annual": "2025", "sampling": '"Q4"'},
     # 指数估值趋势：window 只接受 3y/5y/10y（通用 "3m" 会产生非法示例）
     ("index", "trend"): {"window": '"5y"'},
     # 强赎触发价（元，面值 100 口径的正股价示例）

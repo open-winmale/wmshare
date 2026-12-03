@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "09dee9ac",
+ "upstream_rev": "ece2bf86",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",

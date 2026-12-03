@@ -43,11 +43,8 @@ WIDE_SPARSE_DEBT: frozenset[str] = frozenset()
 # 3) 运行时值类型与 YAML 声明 type 漂移：2026-12-03 修复 fiscal_year→int 后已清零！
 TYPE_MISMATCH_DEBT: frozenset[tuple[str, str]] = frozenset()
 
-# 4) 组合面/文本读取信封 ok=False 的存量样本（index.members_history 已于 2026-12-03 清账）。
-ENVELOPE_FAIL_DEBT = frozenset({
-    "notice.read_text",
-    "pdf_doc.read_text",
-})
+# 4) 组合面/文本读取信封 ok=False 的存量样本：2026-12-03 补齐 notice.read_text 与 pdf_doc.read_text 活靶后已清零！
+ENVELOPE_FAIL_DEBT: frozenset[str] = frozenset()
 
 
 def _field_contracts() -> tuple[dict[str, dict[str, list[float]]], dict[str, dict[str, str]]]:
@@ -92,11 +89,17 @@ def _matches_declared_type(val: Any, decl: str) -> bool:
         return True
     if decl == "string":
         return isinstance(val, str)
-    if decl == "integer":
-        return isinstance(val, int) and not isinstance(val, bool)
-    if decl == "number":
+    if decl in ("int", "int64", "integer"):
+        if isinstance(val, bool):
+            return False
+        # pandas DataFrame 含空值的整数列会被提升为 float64（如 15.0），允许精确整值浮点；
+        # 字符串（如 '54'/'1972'）或小数（1.5）一律判漂移。
+        if isinstance(val, int):
+            return True
+        return isinstance(val, float) and val.is_integer()
+    if decl in ("float", "float64", "number"):
         return isinstance(val, (int, float)) and not isinstance(val, bool)
-    if decl == "boolean":
+    if decl in ("bool", "boolean"):
         return isinstance(val, bool)
     if decl == "array":
         return isinstance(val, list)

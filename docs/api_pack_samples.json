@@ -4,7 +4,7 @@
   "provenance": {
     "captured_at": "2026-12-03",
     "credentials": "maintainer",
-    "total_ec": 2644781.0,
+    "total_ec": 2676438.0,
     "ok": 224,
     "total": 224
   },
@@ -1475,16 +1475,6 @@
           "is_st": false
         }
       ]
-    },
-    {
-      "key": "stocks.suspend_history",
-      "kwargs": {
-        "symbol": "600519",
-        "begin": "2026-01-01",
-        "end": "2026-11-23"
-      },
-      "ec": 1310.0,
-      "result": []
     },
     {
       "key": "stocks.name_history",
@@ -8276,22 +8266,6 @@
       }
     },
     {
-      "key": "pdf_doc.read_text",
-      "kwargs": {
-        "file_key": "24ee091286398acebd9c44f354b64b8a73f8522f"
-      },
-      "ec": 273.0,
-      "result": {
-        "error": "fetched",
-        "file_key": "24ee091286398acebd9c44f354b64b8a73f8522f",
-        "note": "短文 pdftotext 正文尚未就绪；财报请用 read_markdown",
-        "ok": false,
-        "source_url": "pdf_doc://filing/600519/2021-12-31",
-        "status": "fetched",
-        "text": ""
-      }
-    },
-    {
       "key": "pdf_doc.read_markdown",
       "kwargs": {
         "file_key": "24ee091286398acebd9c44f354b64b8a73f8522f"
@@ -9385,15 +9359,6 @@
       }
     },
     {
-      "key": "equity.query_pledge_detail",
-      "kwargs": {
-        "symbol": "600519",
-        "limit": 10
-      },
-      "ec": 72.0,
-      "result": null
-    },
-    {
       "key": "equity.query_pledge_summary",
       "kwargs": {
         "symbol": "600519",
@@ -9839,15 +9804,6 @@
       "result": null
     },
     {
-      "key": "equity.query_release",
-      "kwargs": {
-        "symbol": "600519",
-        "limit": 10
-      },
-      "ec": 72.0,
-      "result": null
-    },
-    {
       "key": "equity.query_buyback_plan",
       "kwargs": {
         "symbol": "600519",
@@ -9888,14 +9844,6 @@
           "update_date": "2025-08-30"
         }
       ]
-    },
-    {
-      "key": "equity.query_buyback_detail",
-      "kwargs": {
-        "symbol": "600519"
-      },
-      "ec": 34.0,
-      "result": []
     },
     {
       "key": "equity.buyback_snapshot",
@@ -10162,24 +10110,6 @@
       ]
     },
     {
-      "key": "equity.query_guarantee",
-      "kwargs": {
-        "symbol": "600519",
-        "limit": 10
-      },
-      "ec": 72.0,
-      "result": null
-    },
-    {
-      "key": "equity.query_litigation",
-      "kwargs": {
-        "symbol": "600519",
-        "limit": 10
-      },
-      "ec": 72.0,
-      "result": null
-    },
-    {
       "key": "equity.query_violation",
       "kwargs": {
         "symbol": "600519",
@@ -10250,87 +10180,6 @@
       ]
     },
     {
-      "key": "equity.query_executives",
-      "kwargs": {
-        "symbol": "600519"
-      },
-      "ec": 147.0,
-      "result": [
-        {
-          "age": "54",
-          "birth_year": "1972",
-          "high_degree": "硕士",
-          "hold_num": null,
-          "incumbent_time": "2025-11-28至今",
-          "nationality": "",
-          "person_name": "陈华",
-          "position": "董事长,法定代表人,董事",
-          "salary": null,
-          "sex": "男"
-        },
-        {
-          "age": "54",
-          "birth_year": "1972",
-          "high_degree": "硕士",
-          "hold_num": null,
-          "incumbent_time": "2023-08-19至今",
-          "nationality": "中国",
-          "person_name": "王莉",
-          "position": "代理总经理,董事",
-          "salary": null,
-          "sex": "女"
-        },
-        {
-          "age": "51",
-          "birth_year": "1975",
-          "high_degree": "硕士",
-          "hold_num": null,
-          "incumbent_time": "2026-06-11至今",
-          "nationality": "中国",
-          "person_name": "涂华彬",
-          "position": "副总经理",
-          "salary": null,
-          "sex": "男"
-        },
-        {
-          "age": "52",
-          "birth_year": "1974",
-          "high_degree": "本科",
-          "hold_num": null,
-          "incumbent_time": "2024-08-16至今",
-          "nationality": "",
-          "person_name": "张旭",
-          "position": "副总经理",
-          "salary": 574400.0,
-          "sex": "男"
-        },
-        {
-          "age": "54",
-          "birth_year": "1972",
-          "high_degree": "硕士",
-          "hold_num": null,
-          "incumbent_time": "2024-08-16至今",
-          "nationality": "",
-          "person_name": "向平",
-          "position": "副总经理",
-          "salary": 628900.0,
-          "sex": "男"
-        },
-        {
-          "age": "55",
-          "birth_year": "1971",
-          "high_degree": "本科",
-          "hold_num": null,
-          "incumbent_time": "2015-07-13至今",
-          "nationality": "",
-          "person_name": "钟正强",
-          "position": "副总经理",
-          "salary": 1138100.0,
-          "sex": "男"
-        }
-      ]
-    },
-    {
       "key": "equity.query_exec_change",
       "kwargs": {
         "symbol": "600519"
@@ -10368,16 +10217,6 @@
         "free_shares": 1250081601,
         "total_shares": 1250081601
       }
-    },
-    {
-      "key": "equity.query_capital_change_at",
-      "kwargs": {
-        "symbol": "600519",
-        "annual": 2024,
-        "sampling": "Q4"
-      },
-      "ec": 37.0,
-      "result": null
     },
     {
       "key": "intl.issue_info",
@@ -12690,15 +12529,6 @@
       ]
     },
     {
-      "key": "cbond.query",
-      "kwargs": {
-        "symbol": "123291",
-        "limit": 10
-      },
-      "ec": 10194.0,
-      "result": []
-    },
-    {
       "key": "cbond.kline_window",
       "kwargs": {
         "symbol": "123291",
@@ -13500,27 +13330,6 @@
           "url": "https://data.eastmoney.com/notices/detail/600519/AN202611271832113732.html"
         }
       ]
-    },
-    {
-      "key": "notice.read_text",
-      "kwargs": {
-        "symbol": "600031",
-        "date": "2026-12-03"
-      },
-      "ec": 537.0,
-      "result": {
-        "announce_date": "2026-12-03",
-        "error": "not_found",
-        "file_key": "",
-        "note": "正文未就绪（未入队）；可稍后重试",
-        "ok": false,
-        "source_url": "https://pdf.dfcfw.com/pdf/H2_AN202612021832309558_1.pdf?1796243873000.pdf",
-        "status": "missing",
-        "text": "",
-        "text_chars": 0,
-        "text_truncated": false,
-        "title": "三一重工:三一重工股份有限公司第九届董事会第十五次会议决议公告"
-      }
     },
     {
       "key": "dividend.history",
@@ -14586,64 +14395,6 @@
       ]
     },
     {
-      "key": "intl.query_org_rating",
-      "kwargs": {
-        "symbol": "00700",
-        "limit": 10
-      },
-      "ec": 1398.0,
-      "result": [
-        {
-          "org_name": "华安证券股份有限公司",
-          "pre_rating_name": "买入",
-          "pre_target_price": null,
-          "publish_date": "2026-11-25",
-          "rating_name": "买入",
-          "target_price": null
-        },
-        {
-          "org_name": "交银国际证券有限公司",
-          "pre_rating_name": "买入",
-          "pre_target_price": null,
-          "publish_date": "2026-11-25",
-          "rating_name": "买入",
-          "target_price": "488.0"
-        },
-        {
-          "org_name": "国联民生证券股份有限公司",
-          "pre_rating_name": "推荐",
-          "pre_target_price": null,
-          "publish_date": "2026-11-25",
-          "rating_name": "推荐",
-          "target_price": null
-        },
-        {
-          "org_name": "华兴证券(香港)有限公司",
-          "pre_rating_name": "买入",
-          "pre_target_price": "668.0",
-          "publish_date": "2026-11-24",
-          "rating_name": "买入",
-          "target_price": "600.0"
-        },
-        {
-          "org_name": "财通证券股份有限公司",
-          "pre_rating_name": "增持",
-          "pre_target_price": null,
-          "publish_date": "2026-11-23",
-          "rating_name": "增持",
-          "target_price": null
-        },
-        {
-          "org_name": "国海证券股份有限公司",
-          "pre_rating_name": "买入",
-          "pre_target_price": null,
-          "publish_date": "2026-11-23",
-          "rating_name": "买入",
-          "target_price": "539.0"
-        }
-      ]
-    },
-    {
       "key": "intl.query_profit_forecast",
       "kwargs": {
         "symbol": "00700",
@@ -14826,6 +14577,555 @@
           "short_vol": 1700100,
           "total_amt": 8047984800.0,
           "trade_date": "2026-11-25"
+        }
+      ]
+    },
+    {
+      "key": "stocks.suspend_history",
+      "kwargs": {
+        "symbol": "600837",
+        "begin": "2024-01-01",
+        "end": "2026-12-01"
+      },
+      "ec": 150.0,
+      "result": [
+        {
+          "date": "2025-02-24",
+          "timing": "",
+          "type": "S"
+        },
+        {
+          "date": "2025-02-25",
+          "timing": "",
+          "type": "S"
+        },
+        {
+          "date": "2025-02-26",
+          "timing": "",
+          "type": "S"
+        },
+        {
+          "date": "2025-02-27",
+          "timing": "",
+          "type": "S"
+        },
+        {
+          "date": "2025-02-28",
+          "timing": "",
+          "type": "S"
+        },
+        {
+          "date": "2025-03-03",
+          "timing": "",
+          "type": "S"
+        }
+      ]
+    },
+    {
+      "key": "notice.read_text",
+      "kwargs": {
+        "symbol": "600519",
+        "date": "2026-10-31"
+      },
+      "ec": 661.0,
+      "result": {
+        "announce_date": "2026-10-31",
+        "error": "",
+        "file_key": "f7b3f3501b4cb335ecd557e77d658363a882f866",
+        "note": "全量正文（纯读）",
+        "ok": true,
+        "source_url": "https://pdf.dfcfw.com/pdf/H2_AN202610301831245501_1.pdf?1793385163000.pdf",
+        "status": "ready",
+        "text": "证券简称：贵州茅台                证券代码：600519   编号：临 2026－032\n\n\n                 贵州茅台酒股份有限公司\n           第五届董事会 2026 年度第七次会议\n                          决议公告\n\n   本公司董事会及全体董事保证本公告内容不存在任何虚假记载、误导性陈述或者重\n\n大遗漏，并对其内容的真实…(截断，原长 843)",
+        "text_chars": 843,
+        "text_truncated": false,
+        "title": "贵州茅台:贵州茅台第五届董事会2026年度第七次会议决议公告"
+      }
+    },
+    {
+      "key": "pdf_doc.read_text",
+      "kwargs": {
+        "file_key": "df5d5c6c7932f148d290f4903e60577af9a9cda2"
+      },
+      "ec": 268.0,
+      "result": {
+        "file_key": "df5d5c6c7932f148d290f4903e60577af9a9cda2",
+        "ok": true,
+        "source_url": "https://pdf.dfcfw.com/pdf/H2_AN201502170008421263_1.pdf",
+        "status": "ready",
+        "text": "適用於主板及創業板上市發行人\n\n\n\n\n股份發行人的證券變動月報表\n\n截至月份（日 ╱ 月 ╱ 年）：    31/01/2012\n\n致：香港交易及結算所有限公司\n\n公司名稱                新華文軒出版傳媒股份有限公司\n\n呈交日期                01/02/2012\n\nI.   法定股本變動\n\n1.   普通股\n\n\n (1) 股份代號：    不適用         …(截断，原长 4000)",
+        "text_truncated": true
+      }
+    },
+    {
+      "key": "equity.query_pledge_detail",
+      "kwargs": {
+        "symbol": "600031",
+        "limit": 10
+      },
+      "ec": 466.0,
+      "result": [
+        {
+          "accum_pledge_tsr": 0.0,
+          "holder_name": "三一集团有限公司",
+          "is_control_shareholder": "1",
+          "notice_date": "2026-11-19",
+          "pf_hold_ratio": 0.1704,
+          "pf_num": 422627942,
+          "pf_org": "",
+          "pf_purpose": "",
+          "pf_start_date": "",
+          "pf_tsr": 0.046,
+          "pforg_type": "其他",
+          "unfreeze_date": "",
+          "unfreeze_state": "已解押",
+          "warning_state": "未达预警线"
+        }
+      ]
+    },
+    {
+      "key": "equity.query_release",
+      "kwargs": {
+        "symbol": "000333",
+        "limit": 10
+      },
+      "ec": 290.0,
+      "result": [
+        {
+          "lift_date": "2026-07-20",
+          "lift_num": 4395925,
+          "lift_type": "股权激励限售股份",
+          "secucode": "000333.SZ",
+          "total_shares_ratio": 5.999999999999999e-06,
+          "unlimited_ratio": 5.999999999999999e-06
+        }
+      ]
+    },
+    {
+      "key": "equity.query_buyback_detail",
+      "kwargs": {
+        "symbol": "000002"
+      },
+      "ec": 204.0,
+      "result": {
+        "ccy": "CNY",
+        "close_price": 18.34,
+        "method": "001",
+        "notice_date": "2022-06-24",
+        "price_high": 18.27,
+        "price_low": 18.25,
+        "repurchase_amount": 51797862.69,
+        "repurchase_shares": 2835300,
+        "security_code": "000002",
+        "security_name": "万科A",
+        "trade_date": "2022-06-24"
+      }
+    },
+    {
+      "key": "equity.query_litigation",
+      "kwargs": {
+        "symbol": "000002",
+        "limit": 10
+      },
+      "ec": 2681.0,
+      "result": [
+        {
+          "case_amount": 1549000000,
+          "case_name": "金融借款合同纠纷",
+          "case_profile": "广东华兴银行股份有限公司深圳分行因金融借款合同纠纷起诉深圳市中意智能家居有限公司,深圳市中意集团有限公司,赵某某,赵某,北京中意厨房设备有限公司,北京玛纳墙体材料有限公司,深圳市中意智选科技有限公司,深圳中意智慧医疗美容门诊部,辽宁中意厨房设备有限公司,东莞市中意厨房设备有限公司,深圳市中意富华有限公司,东莞市奥神尼实业投资有限公司,新疆中意智选科技有限公司,万科企业股份有限公司,涉案金额154,…(截断，原长 206)",
+          "ccy": "人民币",
+          "defence": "深圳市中意智能家居有限公司,深圳市中意集团有限公司,赵某某,赵某,北京中意厨房设备有限公司,北京玛纳墙体材料有限公司,深圳市中意智选科技有限公司,深圳中意智慧医疗美容门诊部,辽宁中意厨房设备有限公司,东莞市中意厨房设备有限公司,深圳市中意富华有限公司,东莞市奥神尼实业投资有限公司,新疆中意智选科技有限公司,万科企业股份有限公司",
+          "execute_situation": "",
+          "fi_court": "法院",
+          "fi_judgment_content": "",
+          "fi_judgment_date": "",
+          "fi_prosecute_date": "",
+          "litigation_type": "民事诉讼",
+          "plaintiff": "广东华兴银行股份有限公司深圳分行"
+        },
+        {
+          "case_amount": 923000000,
+          "case_name": "与公司有关的纠纷",
+          "case_profile": "北京市朝阳城市建设综合开发有限责任公司因与公司有关的纠纷起诉万科企业股份有限公司,涉案金额92,300万元。",
+          "ccy": "人民币",
+          "defence": "万科企业股份有限公司",
+          "execute_situation": "",
+          "fi_court": "法院",
+          "fi_judgment_content": "",
+          "fi_judgment_date": "",
+          "fi_prosecute_date": "",
+          "litigation_type": "民事诉讼",
+          "plaintiff": "北京市朝阳城市建设综合开发有限责任公司"
+        },
+        {
+          "case_amount": 1272000000,
+          "case_name": "股权转让合同纠纷",
+          "case_profile": "冯某某因股权转让合同纠纷起诉万科(重庆)企业有限公司,万科企业股份有限公司,涉案金额127,200万元。",
+          "ccy": "人民币",
+          "defence": "万科(重庆)企业有限公司,万科企业股份有限公司",
+          "execute_situation": "",
+          "fi_court": "法院",
+          "fi_judgment_content": "",
+          "fi_judgment_date": "",
+          "fi_prosecute_date": "",
+          "litigation_type": "民事诉讼",
+          "plaintiff": "冯某某"
+        },
+        {
+          "case_amount": 306000000,
+          "case_name": "建设工程施工合同纠纷",
+          "case_profile": "中建二局第三建筑工程有限公司因建设工程施工合同纠纷起诉北京居正房地产开发有限公司,涉案金额30,600万元。",
+          "ccy": "人民币",
+          "defence": "北京居正房地产开发有限公司",
+          "execute_situation": "",
+          "fi_court": "法院",
+          "fi_judgment_content": "",
+          "fi_judgment_date": "",
+          "fi_prosecute_date": "",
+          "litigation_type": "民事诉讼",
+          "plaintiff": "中建二局第三建筑工程有限公司"
+        },
+        {
+          "case_amount": 711000000,
+          "case_name": "股权转让合同纠纷",
+          "case_profile": "浙江雅欣投资管理有限公司对丽水市万坤投资管理有限公司,浙江万科南都房地产有限公司,浙江中珲投资管理有限公司提起诉讼",
+          "ccy": "人民币",
+          "defence": "丽水市万坤投资管理有限公司,浙江万科南都房地产有限公司,浙江中珲投资管理有限公司",
+          "execute_situation": "",
+          "fi_court": "法院",
+          "fi_judgment_content": "",
+          "fi_judgment_date": "",
+          "fi_prosecute_date": "",
+          "litigation_type": "民事诉讼",
+          "plaintiff": "浙江雅欣投资管理有限公司"
+        },
+        {
+          "case_amount": 331000000,
+          "case_name": "合同纠纷",
+          "case_profile": "成都众鸿屹企业管理咨询有限公司对四川万崇置业有限公司,四川万知教育咨询有限公司,成都万科置业有限公司,中航万科有限公司提起诉讼",
+          "ccy": "人民币",
+          "defence": "四川万崇置业有限公司,四川万知教育咨询有限公司,成都万科置业有限公司,中航万科有限公司",
+          "execute_situation": "",
+          "fi_court": "法院",
+          "fi_judgment_content": "",
+          "fi_judgment_date": "",
+          "fi_prosecute_date": "",
+          "litigation_type": "民事诉讼",
+          "plaintiff": "成都众鸿屹企业管理咨询有限公司"
+        }
+      ]
+    },
+    {
+      "key": "equity.query_executives",
+      "kwargs": {
+        "symbol": "600519"
+      },
+      "ec": 2550.0,
+      "result": [
+        {
+          "age": 54,
+          "birth_year": 1972,
+          "high_degree": "硕士",
+          "hold_num": null,
+          "incumbent_time": "2025-11-28至今",
+          "nationality": "",
+          "person_name": "陈华",
+          "position": "董事长,法定代表人,董事",
+          "salary": null,
+          "sex": "男"
+        },
+        {
+          "age": 54,
+          "birth_year": 1972,
+          "high_degree": "硕士",
+          "hold_num": null,
+          "incumbent_time": "2023-08-19至今",
+          "nationality": "中国",
+          "person_name": "王莉",
+          "position": "代理总经理,董事",
+          "salary": null,
+          "sex": "女"
+        },
+        {
+          "age": 51,
+          "birth_year": 1975,
+          "high_degree": "硕士",
+          "hold_num": null,
+          "incumbent_time": "2026-06-11至今",
+          "nationality": "中国",
+          "person_name": "涂华彬",
+          "position": "副总经理",
+          "salary": null,
+          "sex": "男"
+        },
+        {
+          "age": 52,
+          "birth_year": 1974,
+          "high_degree": "本科",
+          "hold_num": null,
+          "incumbent_time": "2024-08-16至今",
+          "nationality": "",
+          "person_name": "张旭",
+          "position": "副总经理",
+          "salary": 574400.0,
+          "sex": "男"
+        },
+        {
+          "age": 54,
+          "birth_year": 1972,
+          "high_degree": "硕士",
+          "hold_num": null,
+          "incumbent_time": "2024-08-16至今",
+          "nationality": "",
+          "person_name": "向平",
+          "position": "副总经理",
+          "salary": 628900.0,
+          "sex": "男"
+        },
+        {
+          "age": 55,
+          "birth_year": 1971,
+          "high_degree": "本科",
+          "hold_num": null,
+          "incumbent_time": "2015-07-13至今",
+          "nationality": "",
+          "person_name": "钟正强",
+          "position": "副总经理",
+          "salary": 1138100.0,
+          "sex": "男"
+        }
+      ]
+    },
+    {
+      "key": "equity.query_capital_change_at",
+      "kwargs": {
+        "symbol": "000002",
+        "annual": 2025,
+        "sampling": "Q4"
+      },
+      "ec": 55.0,
+      "result": {
+        "free_shares": 11930709471,
+        "total_shares": 11930709471
+      }
+    },
+    {
+      "key": "intl.query_org_rating",
+      "kwargs": {
+        "symbol": "00700",
+        "limit": 10
+      },
+      "ec": 407.0,
+      "result": [
+        {
+          "org_name": "华安证券股份有限公司",
+          "pre_rating_name": "买入",
+          "pre_target_price": null,
+          "publish_date": "2026-11-25",
+          "rating_name": "买入",
+          "target_price": null
+        },
+        {
+          "org_name": "交银国际证券有限公司",
+          "pre_rating_name": "买入",
+          "pre_target_price": null,
+          "publish_date": "2026-11-25",
+          "rating_name": "买入",
+          "target_price": 488.0
+        },
+        {
+          "org_name": "国联民生证券股份有限公司",
+          "pre_rating_name": "推荐",
+          "pre_target_price": null,
+          "publish_date": "2026-11-25",
+          "rating_name": "推荐",
+          "target_price": null
+        },
+        {
+          "org_name": "华兴证券(香港)有限公司",
+          "pre_rating_name": "买入",
+          "pre_target_price": 668.0,
+          "publish_date": "2026-11-24",
+          "rating_name": "买入",
+          "target_price": 600.0
+        },
+        {
+          "org_name": "财通证券股份有限公司",
+          "pre_rating_name": "增持",
+          "pre_target_price": null,
+          "publish_date": "2026-11-23",
+          "rating_name": "增持",
+          "target_price": null
+        },
+        {
+          "org_name": "国海证券股份有限公司",
+          "pre_rating_name": "买入",
+          "pre_target_price": null,
+          "publish_date": "2026-11-23",
+          "rating_name": "买入",
+          "target_price": 539.0
+        }
+      ]
+    },
+    {
+      "key": "cbond.query",
+      "kwargs": {
+        "symbol": "113649",
+        "limit": 10
+      },
+      "ec": 10596.0,
+      "result": [
+        {
+          "announceDate": "2026-11-12",
+          "bondCode": "113649",
+          "bondName": "丰山转债",
+          "convertPriceEff": "",
+          "convertPriceNew": null,
+          "convertPriceOld": null,
+          "dealType": "reset_proposal",
+          "floorBase": 13.55,
+          "floorBaseFrom": "目前转股价格",
+          "floorClause": "修正后的转股价格应不低于审议上述方案的股东大会召开日前二十个交易日公司A股股票交易均价和前一交易日公司A股股票交易均价的较高者",
+          "floorFamily": "a",
+          "floorHasPar": false,
+          "id": "dd6138f3380a3cf868b1c5e09708d1c855bc614f",
+          "meetingDate": "2026-12-15",
+          "meetingFrom": "股东会召开日期",
+          "meetingTitle": "关于召开2026年第一次临时<em>股东会</em>的通知",
+          "meetingUrl": "http://www.cninfo.com.cn/new/disclosure/detail?announcementId=1225690236&orgId=9900035509&stockCode=603810&announcementTime=2026-11-27",
+          "pageUrl": "http://www.cninfo.com.cn/new/disclosure/detail?announcementId=1225666851&orgId=9900035509&stockCode=603810&announcementTime=2026-11-12",
+          "pool": "watch",
+          "putEnd": "",
+          "putPrice": null,
+          "putStart": "",
+          "quoteUrl": "https://quote.eastmoney.com/bond/sh113649.html",
+          "recordDate": "",
+          "redeemQty": null,
+          "sourceUrl": "http://static.cninfo.com.cn/finalpage/2026-11-12/1225666851.PDF",
+          "stockCode": "603810",
+          "stockName": "丰山集团",
+          "title": "关于董事会提议向下修正“丰山转债”转股价格的公告",
+          "waiveIfAbove": false
+        },
+        {
+          "announceDate": "2026-10-09",
+          "bondCode": "113649",
+          "bondName": "丰山转债",
+          "convertPriceEff": "",
+          "convertPriceNew": null,
+          "convertPriceOld": null,
+          "dealType": "convert_result",
+          "floorBase": null,
+          "floorBaseFrom": "",
+          "floorClause": "",
+          "floorFamily": "",
+          "floorHasPar": false,
+          "id": "743db5151acf1f5efb401afda8604d8cf32463e1",
+          "meetingDate": "",
+          "meetingFrom": "",
+          "meetingTitle": "",
+          "meetingUrl": "",
+          "pageUrl": "http://www.cninfo.com.cn/new/disclosure/detail?announcementId=1225597194&orgId=9900035509&stockCode=603810&announcementTime=2026-10-09",
+          "pool": "watch",
+          "putEnd": "",
+          "putPrice": null,
+          "putStart": "",
+          "quoteUrl": "https://quote.eastmoney.com/bond/sh113649.html",
+          "recordDate": "",
+          "redeemQty": null,
+          "sourceUrl": "http://static.cninfo.com.cn/finalpage/2026-10-09/1225597194.PDF",
+          "stockCode": "603810",
+          "stockName": "丰山集团",
+          "title": "关于可<em>转</em>债<em>转</em><em>股</em><em>结果</em><em>暨</em><em>股</em><em>份</em><em>变动</em>的公告",
+          "waiveIfAbove": false
+        }
+      ]
+    },
+    {
+      "key": "equity.query_guarantee",
+      "kwargs": {
+        "symbol": "600900",
+        "limit": 10
+      },
+      "ec": 179.0,
+      "result": [
+        {
+          "ccy": "人民币",
+          "end_date": "",
+          "explain": "",
+          "guarantee_amt": 41481759.7,
+          "guarantee_way": "一般担保",
+          "guaranteed": "长江智慧分布式能源有限公司",
+          "guarantor": "三峡电能有限公司",
+          "is_performed": "否",
+          "is_related_trade": "是",
+          "notice_date": "2024-04-30",
+          "start_date": ""
+        },
+        {
+          "ccy": "人民币",
+          "end_date": "",
+          "explain": "",
+          "guarantee_amt": 41481760.00000001,
+          "guarantee_way": "一般担保",
+          "guaranteed": "长江智慧分布式能源有限公司",
+          "guarantor": "三峡电能有限公司",
+          "is_performed": "否",
+          "is_related_trade": "是",
+          "notice_date": "2023-08-31",
+          "start_date": ""
+        },
+        {
+          "ccy": "人民币",
+          "end_date": "",
+          "explain": "",
+          "guarantee_amt": 49278000.0,
+          "guarantee_way": "一般担保",
+          "guaranteed": "湖南桃花江核电有限公司",
+          "guarantor": "中国长江电力股份有限公司",
+          "is_performed": "否",
+          "is_related_trade": "是",
+          "notice_date": "2023-08-31",
+          "start_date": ""
+        },
+        {
+          "ccy": "人民币",
+          "end_date": "",
+          "explain": "",
+          "guarantee_amt": 37155213.0,
+          "guarantee_way": "一般担保",
+          "guaranteed": "长江智慧分布式能源有限公司",
+          "guarantor": "三峡电能有限公司",
+          "is_performed": "否",
+          "is_related_trade": "是",
+          "notice_date": "2023-04-28",
+          "start_date": ""
+        },
+        {
+          "ccy": "人民币",
+          "end_date": "",
+          "explain": "",
+          "guarantee_amt": 161468000.0,
+          "guarantee_way": "一般担保",
+          "guaranteed": "湖南桃花江核电有限公司",
+          "guarantor": "中国长江电力股份有限公司",
+          "is_performed": "否",
+          "is_related_trade": "是",
+          "notice_date": "2023-04-28",
+          "start_date": ""
+        },
+        {
+          "ccy": "人民币",
+          "end_date": "",
+          "explain": "",
+          "guarantee_amt": 239468000.0,
+          "guarantee_way": "一般担保",
+          "guaranteed": "湖南桃花江核电有限公司",
+          "guarantor": "中国长江电力股份有限公司",
+          "is_performed": "否",
+          "is_related_trade": "是",
+          "notice_date": "2022-08-31",
+          "start_date": ""
         }
       ]
     }

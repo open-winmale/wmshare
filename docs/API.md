@@ -1144,7 +1144,7 @@ cli.stocks.limit_price_history("600519", n=30)
 **示例**
 
 ```python
-cli.stocks.suspend_history("600519", begin="2026-01-01", end="2026-11-23")
+cli.stocks.suspend_history("600837", begin="2024-01-01", end="2026-12-01")
 ```
 
 #### `cli.stocks.name_history` — 单票简称变更史
@@ -1976,7 +1976,7 @@ cli.cbond.of_stock("300181")
 **示例**
 
 ```python
-cli.cbond.query("123291", limit=10)
+cli.cbond.query("113649", limit=10)
 ```
 
 #### `cli.cbond.call_hits` — 强赎触发计数
@@ -4303,7 +4303,7 @@ cli.notice.on_date(date="2026-06-30", keyword="回购", limit=10)
 **示例**
 
 ```python
-cli.notice.read_text("600031", date="2026-12-03")
+cli.notice.read_text("600519", date="2026-10-31")
 ```
 
 #### `cli.notice.has_buyback` — 窗口内有回购
@@ -4509,7 +4509,7 @@ cli.pdf_doc.search(kind="annual", limit=10)
 **示例**
 
 ```python
-cli.pdf_doc.read_text(file_key="24ee091286398acebd9c44f354b64b8a73f8522f")
+cli.pdf_doc.read_text(file_key="df5d5c6c7932f148d290f4903e60577af9a9cda2")
 ```
 
 #### `cli.pdf_doc.read_markdown` — 读财报 markdown/经营评述
@@ -5321,7 +5321,7 @@ cli.equity.query_holdernum_history("600519", limit=10)
 **示例**
 
 ```python
-cli.equity.query_pledge_detail("600519", limit=10)
+cli.equity.query_pledge_detail("600031", limit=10)
 ```
 
 #### `cli.equity.query_pledge_summary` — 公司质押比例
@@ -5587,7 +5587,7 @@ cli.equity.query_national_team("600519", limit=10)
 **示例**
 
 ```python
-cli.equity.query_release("600519", limit=10)
+cli.equity.query_release("000333", limit=10)
 ```
 
 #### `cli.equity.query_buyback_plan` — 回购方案全览
@@ -5647,7 +5647,7 @@ cli.equity.query_buyback_plan("600519", limit=10)
 **示例**
 
 ```python
-cli.equity.query_buyback_detail("600519")
+cli.equity.query_buyback_detail("000002")
 ```
 
 #### `cli.equity.buyback_snapshot` — 回购六口径快照
@@ -5795,7 +5795,7 @@ cli.equity.query_concert("600519", limit=10)
 **示例**
 
 ```python
-cli.equity.query_guarantee("600519", limit=10)
+cli.equity.query_guarantee("600900", limit=10)
 ```
 
 #### `cli.equity.query_litigation` — 诉讼记录
@@ -5821,7 +5821,7 @@ cli.equity.query_guarantee("600519", limit=10)
 **示例**
 
 ```python
-cli.equity.query_litigation("600519", limit=10)
+cli.equity.query_litigation("600900", limit=10)
 ```
 
 #### `cli.equity.query_violation` — 违规处罚
@@ -5982,7 +5982,7 @@ cli.equity.query_capital_change("600519")
 **示例**
 
 ```python
-cli.equity.query_capital_change_at("600519", annual=2024, sampling="Q4")
+cli.equity.query_capital_change_at("000002", annual=2025, sampling="Q4")
 ```
 
 ### 契约套利条款事件（`cli.workout`）
