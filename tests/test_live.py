@@ -203,6 +203,23 @@ def test_moneyflow_board(cli):
     assert vals[:trim] == sorted(vals[:trim], reverse=True), "board 非零行应按净流入降序"
 
 
+def test_moneyflow_snapshot(cli):
+    """单票资金流快照：16 字段 dict（当日五档 + 5/10/20 日累计 + 趋势 + 占比）。"""
+    snap = _call_or_xfail(lambda: cli.moneyflow.snapshot(MAIN))
+    if snap is None:
+        pytest.skip("该票无资金流快照记录")
+    assert isinstance(snap, dict)
+    assert {"symbol", "net_mf", "net_5d", "net_10d", "net_20d",
+            "net_mv_ratio", "trend_5d", "trend_20d"} <= set(snap)
+    assert _is_num(snap["net_mf"])
+    # 累计口径：20 日窗口量级不应显著小于 5 日（同向时成立，取绝对值兜反向）
+    if _is_num(snap["net_5d"]) and _is_num(snap["net_20d"]):
+        assert abs(snap["net_20d"]) >= abs(snap["net_5d"]) * 0.5, "20 日累计量级异常"
+    # 占比为小数口径（不是百分数）
+    if _is_num(snap["net_mv_ratio"]):
+        assert -0.5 <= snap["net_mv_ratio"] <= 0.5, "net_mv_ratio 应为小数"
+
+
 # ---------------------------------------------------------------- 财务 fundamentals
 @pytest.mark.parametrize("method", ["balance", "income", "cashflow"])
 def test_statements_three_tables(cli, method):

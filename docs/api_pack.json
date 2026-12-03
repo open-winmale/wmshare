@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 201,
+    "core": 202,
     "composite": 23,
-    "docs_visible": 201,
+    "docs_visible": 202,
     "variants": 21,
     "domains": 32,
     "categories": [
@@ -25,7 +25,7 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 215,
+    "test_ready": 216,
     "sampled": 224,
     "samples_provenance": {
       "captured_at": "2026-12-03",
@@ -3248,6 +3248,156 @@
                 "symbol": "300454"
               }
             ]
+          }
+        },
+        {
+          "key": "moneyflow.snapshot",
+          "ns": "moneyflow",
+          "method": "snapshot",
+          "cn": "单票资金流快照",
+          "composite": false,
+          "desc": "单票资金流快照（16 字段 dict：当日五档净额 + 5/10/20 日累计 + 趋势标记）。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位 A 股裸码（自动归一前缀/后缀）"
+            }
+          ],
+          "intro": [
+            "「这只票现在资金面什么状态」的一站式读数：当日主力/超大/大/中/小单 净额（元）＋近 5/10/20 日主力累计（元）＋主力净流入占市值比（小数）＋ 5 日与 20 日趋势标记。历史逐日序列用 `bars()`；全市场截面用 `board()`；盘后当日读数用 `live()`。仅 A 股。",
+            "与 `board()` 的区别：`board()` 是全市场一次取数按主力净流入降序、 行内字段较少；`snapshot` 是单票点查、字段最全（含累计与趋势）。 无该票资金流记录时返回 `None`。"
+          ],
+          "returns": {
+            "kind": "object",
+            "desc": null,
+            "fields": [
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "标的代码"
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "标的简称"
+              },
+              {
+                "name": "industry",
+                "type": "string",
+                "unit": null,
+                "desc": "行业码"
+              },
+              {
+                "name": "mf_date",
+                "type": "string",
+                "unit": null,
+                "desc": "资金流数据日期"
+              },
+              {
+                "name": "quote_date",
+                "type": "string",
+                "unit": null,
+                "desc": "行情日期"
+              },
+              {
+                "name": "source",
+                "type": "string",
+                "unit": null,
+                "desc": "数据来源标识"
+              },
+              {
+                "name": "net_mf",
+                "type": "float",
+                "unit": null,
+                "desc": "主力净流入（元）"
+              },
+              {
+                "name": "elg_net",
+                "type": "float",
+                "unit": null,
+                "desc": "超大单净额（元）"
+              },
+              {
+                "name": "lg_net",
+                "type": "float",
+                "unit": null,
+                "desc": "大单净额（元）"
+              },
+              {
+                "name": "md_net",
+                "type": "float",
+                "unit": null,
+                "desc": "中单净额（元）"
+              },
+              {
+                "name": "sm_net",
+                "type": "float",
+                "unit": null,
+                "desc": "小单净额（元）"
+              },
+              {
+                "name": "net_5d",
+                "type": "float",
+                "unit": null,
+                "desc": "近 5 日主力净流入（元）"
+              },
+              {
+                "name": "net_10d",
+                "type": "float",
+                "unit": null,
+                "desc": "近 10 日主力净流入（元）"
+              },
+              {
+                "name": "net_20d",
+                "type": "float",
+                "unit": null,
+                "desc": "近 20 日主力净流入（元）"
+              },
+              {
+                "name": "net_mv_ratio",
+                "type": "float",
+                "unit": null,
+                "desc": "主力净流入/市值（小数）"
+              },
+              {
+                "name": "trend_5d",
+                "type": "string",
+                "unit": null,
+                "desc": "5 日趋势标记"
+              },
+              {
+                "name": "trend_20d",
+                "type": "string",
+                "unit": null,
+                "desc": "20 日趋势标记"
+              }
+            ]
+          },
+          "notes": [],
+          "docs_visible": true,
+          "example": "cli.moneyflow.snapshot(\"600519\")",
+          "test": {
+            "kwargs": {
+              "symbol": "600519"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return moneyflow.snapshot(\"600519\")"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
           }
         },
         {

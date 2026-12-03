@@ -148,6 +148,7 @@ functions:
     cn: 资金流向快照（金额均为元；net_mv_ratio 为小数）
     kind: raw
     layer: L0
+    markets: [cn]
     params:
       - {name: sym, type: string, required: true}
     ranges:

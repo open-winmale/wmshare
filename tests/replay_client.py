@@ -608,7 +608,7 @@ class ReplayClient:
         )
         self.moneyflow = SimpleNamespace(
             last=self._moneyflow_last, bars=self._moneyflow_bars,
-            board=self._moneyflow_board,
+            board=self._moneyflow_board, snapshot=self._moneyflow_snapshot,
         )
         self.statements = SimpleNamespace(
             income=self._statement("income"),
@@ -1174,6 +1174,36 @@ class ReplayClient:
         rows.sort(key=lambda r: r["net_mf"], reverse=True)
         from wmshare.client import to_output_frame
         return to_output_frame(rows)
+
+    def _moneyflow_snapshot(self, symbol: str, _raw: bool = False) -> Any:
+        """单票资金流快照罐头：由 moneyflow_last 扩出累计与趋势字段（16 字段）。
+
+        累计口径按当日净额 × N 近似（回放夹具只保证形状与量级，不追求真值）。
+        """
+        v = self._data["moneyflow_last"].get(symbol)
+        if v is None:
+            return None
+        snap = self._data["kline_snapshot"].get(sym, {})
+        net_mf = v.get("net_mf", 0)
+        return {
+            "symbol": sym,
+            "name": snap.get("name", ""),
+            "industry": snap.get("industry", ""),
+            "mf_date": v.get("date", ""),
+            "quote_date": v.get("date", ""),
+            "source": "replay",
+            "net_mf": net_mf,
+            "elg_net": v.get("elg_net", 0),
+            "lg_net": v.get("lg_net", 0),
+            "md_net": v.get("md_net", 0),
+            "sm_net": v.get("sm_net", 0),
+            "net_5d": net_mf * 5,
+            "net_10d": net_mf * 10,
+            "net_20d": net_mf * 20,
+            "net_mv_ratio": 0.0,
+            "trend_5d": "flat",
+            "trend_20d": "flat",
+        }
 
     # ---- fundamentals ----
     def _statement(self, kind: str):

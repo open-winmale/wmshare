@@ -73,6 +73,7 @@ _ANCHOR_BASELINE = frozenset({
     "macro.reserves", "macro.reserves_asof", "macro.reserves_history",
     "macro.sampling_of", "macro.spots", "margin.market_summary", "margin.universe",
     "moneyflow.bars", "moneyflow.board", "moneyflow.last", "moneyflow.live",
+    "moneyflow.snapshot",
     "notice.list", "notice.read_text", "screener.index_breadth_bins",
     "screener.index_breadth_summary", "screener.index_top_movers", "screener.query",
     "segments.business", "segments.coverage", "segments.income",

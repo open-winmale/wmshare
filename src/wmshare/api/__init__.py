@@ -937,6 +937,25 @@ class MoneyflowApi(_Api):
         """
         return _out(self._c.call("moneyflow.board"))
 
+    def snapshot(self, symbol: str, _raw: bool = False) -> Any:
+        """单票资金流快照（16 字段 dict：当日五档净额 + 5/10/20 日累计 + 趋势标记）。
+
+        「这只票现在资金面什么状态」的一站式读数：当日主力/超大/大/中/小单
+        净额（元）＋近 5/10/20 日主力累计（元）＋主力净流入占市值比（小数）＋
+        5 日与 20 日趋势标记。历史逐日序列用 ``bars()``；全市场截面用
+        ``board()``；盘后当日读数用 ``live()``。仅 A 股。
+
+        与 ``board()`` 的区别：``board()`` 是全市场一次取数按主力净流入降序、
+        行内字段较少；``snapshot`` 是单票点查、字段最全（含累计与趋势）。
+        无该票资金流记录时返回 ``None``。
+
+        :param _raw: True=上游原始行（跳过规范化与单位换算）
+        """
+        rows = self._c.call("moneyflow.snapshot", sym=symbol, _raw=_raw)
+        if isinstance(rows, list):
+            return rows[0] if rows else None
+        return rows
+
 class MarginApi(_Api):
     """融资融券（个股日频 + 市场级汇总/标的名单，2.0 P1 新增面）。
 
@@ -5774,6 +5793,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "moneyflow", "bars", "资金流历史", "moneyflow.query_bars"),
     ("market", "moneyflow", "last", "最新资金流", "moneyflow.query_bars"),
     ("market", "moneyflow", "board", "全市场资金流快照", "moneyflow.board"),
+    ("market", "moneyflow", "snapshot", "单票资金流快照", "moneyflow.snapshot"),
     ("market", "moneyflow", "live", "资金流当日读数", "moneyflow.query_last_live"),
     ("market", "screener", "screen_limit_up", "今日涨停筛选", "kline.screen_limit_up"),
     ("market", "screener", "screen_limit_down", "今日跌停筛选", "kline.screen_limit_down"),

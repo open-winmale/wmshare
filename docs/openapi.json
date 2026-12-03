@@ -1083,6 +1083,157 @@
         }
       }
     },
+    "/moneyflow/snapshot": {
+      "post": {
+        "operationId": "moneyflow_snapshot",
+        "summary": "单票资金流快照（16 字段 dict：当日五档净额 + 5/10/20 日累计 + 趋势标记）。",
+        "description": "「这只票现在资金面什么状态」的一站式读数：当日主力/超大/大/中/小单、净额（元）＋近 5/10/20 日主力累计（元）＋主力净流入占市值比（小数）＋、5 日与 20 日趋势标记。历史逐日序列用 ``bars()``；全市场截面用、``board()``；盘后当日读数用 ``live()``。仅 A 股。、与 ``board()`` 的区别：``board()`` 是全市场一次取数按主力净流入降序、、行内字段较少；``snapshot`` 是单票点查、字段最全（含累计与趋势）。、无该票资金流记录时返回 ``None``。、底层目录函数 `moneyflow.snapshot`。SDK 调用：`cli.moneyflow.snapshot(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "资金流快照（金额元，比率为小数）",
+                  "type": "object",
+                  "properties": {
+                    "symbol": {
+                      "type": "string",
+                      "description": "标的代码"
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "标的简称"
+                    },
+                    "industry": {
+                      "type": "string",
+                      "description": "行业码"
+                    },
+                    "mf_date": {
+                      "type": "string",
+                      "description": "资金流数据日期"
+                    },
+                    "quote_date": {
+                      "type": "string",
+                      "description": "行情日期"
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "数据来源标识"
+                    },
+                    "net_mf": {
+                      "type": "number",
+                      "description": "主力净流入（元）"
+                    },
+                    "elg_net": {
+                      "type": "number",
+                      "description": "超大单净额（元）"
+                    },
+                    "lg_net": {
+                      "type": "number",
+                      "description": "大单净额（元）"
+                    },
+                    "md_net": {
+                      "type": "number",
+                      "description": "中单净额（元）"
+                    },
+                    "sm_net": {
+                      "type": "number",
+                      "description": "小单净额（元）"
+                    },
+                    "net_5d": {
+                      "type": "number",
+                      "description": "近 5 日主力净流入（元）"
+                    },
+                    "net_10d": {
+                      "type": "number",
+                      "description": "近 10 日主力净流入（元）"
+                    },
+                    "net_20d": {
+                      "type": "number",
+                      "description": "近 20 日主力净流入（元）"
+                    },
+                    "net_mv_ratio": {
+                      "type": "number",
+                      "description": "主力净流入/市值（小数）"
+                    },
+                    "trend_5d": {
+                      "type": "string",
+                      "description": "5 日趋势标记"
+                    },
+                    "trend_20d": {
+                      "type": "string",
+                      "description": "20 日趋势标记"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "net_mv_ratio": [
+              -0.5,
+              0.5
+            ],
+            "net_mf": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "net_5d": [
+              -200000000000.0,
+              200000000000.0
+            ],
+            "net_10d": [
+              -300000000000.0,
+              300000000000.0
+            ],
+            "net_20d": [
+              -500000000000.0,
+              500000000000.0
+            ],
+            "elg_net": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "lg_net": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "md_net": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "sm_net": [
+              -100000000000.0,
+              100000000000.0
+            ]
+          }
+        }
+      }
+    },
     "/moneyflow/live": {
       "post": {
         "operationId": "moneyflow_live",

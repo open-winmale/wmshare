@@ -486,7 +486,7 @@ def test_moneyflow_snapshot_guard_ok():
                   "net_20d": 1.121e10, "trend_5d": "rising_volatile",
                   "trend_20d": "falling_volatile"}])
     out = c.moneyflow.snapshot("600519")
-    assert out[0]["net_mv_ratio"] == 0.00347
+    assert out["net_mv_ratio"] == 0.00347
 
 
 # ---- apply_facade_units：期间 MAP 只换算一次（2026-12-03 双重换算修复） ----
