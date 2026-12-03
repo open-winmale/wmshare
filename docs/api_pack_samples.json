@@ -4,7 +4,7 @@
   "provenance": {
     "captured_at": "2026-12-03",
     "credentials": "maintainer",
-    "total_ec": 2676438.0,
+    "total_ec": 2676617.0,
     "ok": 224,
     "total": 224
   },
@@ -14722,100 +14722,6 @@
       }
     },
     {
-      "key": "equity.query_litigation",
-      "kwargs": {
-        "symbol": "000002",
-        "limit": 10
-      },
-      "ec": 2681.0,
-      "result": [
-        {
-          "case_amount": 1549000000,
-          "case_name": "金融借款合同纠纷",
-          "case_profile": "广东华兴银行股份有限公司深圳分行因金融借款合同纠纷起诉深圳市中意智能家居有限公司,深圳市中意集团有限公司,赵某某,赵某,北京中意厨房设备有限公司,北京玛纳墙体材料有限公司,深圳市中意智选科技有限公司,深圳中意智慧医疗美容门诊部,辽宁中意厨房设备有限公司,东莞市中意厨房设备有限公司,深圳市中意富华有限公司,东莞市奥神尼实业投资有限公司,新疆中意智选科技有限公司,万科企业股份有限公司,涉案金额154,…(截断，原长 206)",
-          "ccy": "人民币",
-          "defence": "深圳市中意智能家居有限公司,深圳市中意集团有限公司,赵某某,赵某,北京中意厨房设备有限公司,北京玛纳墙体材料有限公司,深圳市中意智选科技有限公司,深圳中意智慧医疗美容门诊部,辽宁中意厨房设备有限公司,东莞市中意厨房设备有限公司,深圳市中意富华有限公司,东莞市奥神尼实业投资有限公司,新疆中意智选科技有限公司,万科企业股份有限公司",
-          "execute_situation": "",
-          "fi_court": "法院",
-          "fi_judgment_content": "",
-          "fi_judgment_date": "",
-          "fi_prosecute_date": "",
-          "litigation_type": "民事诉讼",
-          "plaintiff": "广东华兴银行股份有限公司深圳分行"
-        },
-        {
-          "case_amount": 923000000,
-          "case_name": "与公司有关的纠纷",
-          "case_profile": "北京市朝阳城市建设综合开发有限责任公司因与公司有关的纠纷起诉万科企业股份有限公司,涉案金额92,300万元。",
-          "ccy": "人民币",
-          "defence": "万科企业股份有限公司",
-          "execute_situation": "",
-          "fi_court": "法院",
-          "fi_judgment_content": "",
-          "fi_judgment_date": "",
-          "fi_prosecute_date": "",
-          "litigation_type": "民事诉讼",
-          "plaintiff": "北京市朝阳城市建设综合开发有限责任公司"
-        },
-        {
-          "case_amount": 1272000000,
-          "case_name": "股权转让合同纠纷",
-          "case_profile": "冯某某因股权转让合同纠纷起诉万科(重庆)企业有限公司,万科企业股份有限公司,涉案金额127,200万元。",
-          "ccy": "人民币",
-          "defence": "万科(重庆)企业有限公司,万科企业股份有限公司",
-          "execute_situation": "",
-          "fi_court": "法院",
-          "fi_judgment_content": "",
-          "fi_judgment_date": "",
-          "fi_prosecute_date": "",
-          "litigation_type": "民事诉讼",
-          "plaintiff": "冯某某"
-        },
-        {
-          "case_amount": 306000000,
-          "case_name": "建设工程施工合同纠纷",
-          "case_profile": "中建二局第三建筑工程有限公司因建设工程施工合同纠纷起诉北京居正房地产开发有限公司,涉案金额30,600万元。",
-          "ccy": "人民币",
-          "defence": "北京居正房地产开发有限公司",
-          "execute_situation": "",
-          "fi_court": "法院",
-          "fi_judgment_content": "",
-          "fi_judgment_date": "",
-          "fi_prosecute_date": "",
-          "litigation_type": "民事诉讼",
-          "plaintiff": "中建二局第三建筑工程有限公司"
-        },
-        {
-          "case_amount": 711000000,
-          "case_name": "股权转让合同纠纷",
-          "case_profile": "浙江雅欣投资管理有限公司对丽水市万坤投资管理有限公司,浙江万科南都房地产有限公司,浙江中珲投资管理有限公司提起诉讼",
-          "ccy": "人民币",
-          "defence": "丽水市万坤投资管理有限公司,浙江万科南都房地产有限公司,浙江中珲投资管理有限公司",
-          "execute_situation": "",
-          "fi_court": "法院",
-          "fi_judgment_content": "",
-          "fi_judgment_date": "",
-          "fi_prosecute_date": "",
-          "litigation_type": "民事诉讼",
-          "plaintiff": "浙江雅欣投资管理有限公司"
-        },
-        {
-          "case_amount": 331000000,
-          "case_name": "合同纠纷",
-          "case_profile": "成都众鸿屹企业管理咨询有限公司对四川万崇置业有限公司,四川万知教育咨询有限公司,成都万科置业有限公司,中航万科有限公司提起诉讼",
-          "ccy": "人民币",
-          "defence": "四川万崇置业有限公司,四川万知教育咨询有限公司,成都万科置业有限公司,中航万科有限公司",
-          "execute_situation": "",
-          "fi_court": "法院",
-          "fi_judgment_content": "",
-          "fi_judgment_date": "",
-          "fi_prosecute_date": "",
-          "litigation_type": "民事诉讼",
-          "plaintiff": "成都众鸿屹企业管理咨询有限公司"
-        }
-      ]
-    },
-    {
       "key": "equity.query_executives",
       "kwargs": {
         "symbol": "600519"
@@ -15126,6 +15032,100 @@
           "is_related_trade": "是",
           "notice_date": "2022-08-31",
           "start_date": ""
+        }
+      ]
+    },
+    {
+      "key": "equity.query_litigation",
+      "kwargs": {
+        "symbol": "000002",
+        "limit": 10
+      },
+      "ec": 179.0,
+      "result": [
+        {
+          "case_amount": 1549000000,
+          "case_name": "金融借款合同纠纷",
+          "case_profile": "广东华兴银行股份有限公司深圳分行因金融借款合同纠纷起诉深圳市中意智能家居有限公司,深圳市中意集团有限公司,赵某某,赵某,北京中意厨房设备有限公司,北京玛纳墙体材料有限公司,深圳市中意智选科技有限公司,深圳中意智慧医疗美容门诊部,辽宁中意厨房设备有限公司,东莞市中意厨房设备有限公司,深圳市中意富华有限公司,东莞市奥神尼实业投资有限公司,新疆中意智选科技有限公司,万科企业股份有限公司,涉案金额154,…(截断，原长 206)",
+          "ccy": "人民币",
+          "defence": "深圳市中意智能家居有限公司,深圳市中意集团有限公司,赵某某,赵某,北京中意厨房设备有限公司,北京玛纳墙体材料有限公司,深圳市中意智选科技有限公司,深圳中意智慧医疗美容门诊部,辽宁中意厨房设备有限公司,东莞市中意厨房设备有限公司,深圳市中意富华有限公司,东莞市奥神尼实业投资有限公司,新疆中意智选科技有限公司,万科企业股份有限公司",
+          "execute_situation": "",
+          "fi_court": "法院",
+          "fi_judgment_content": "",
+          "fi_judgment_date": "",
+          "fi_prosecute_date": "",
+          "litigation_type": "民事诉讼",
+          "plaintiff": "广东华兴银行股份有限公司深圳分行"
+        },
+        {
+          "case_amount": 923000000,
+          "case_name": "与公司有关的纠纷",
+          "case_profile": "北京市朝阳城市建设综合开发有限责任公司因与公司有关的纠纷起诉万科企业股份有限公司,涉案金额92,300万元。",
+          "ccy": "人民币",
+          "defence": "万科企业股份有限公司",
+          "execute_situation": "",
+          "fi_court": "法院",
+          "fi_judgment_content": "",
+          "fi_judgment_date": "",
+          "fi_prosecute_date": "",
+          "litigation_type": "民事诉讼",
+          "plaintiff": "北京市朝阳城市建设综合开发有限责任公司"
+        },
+        {
+          "case_amount": 1272000000,
+          "case_name": "股权转让合同纠纷",
+          "case_profile": "冯某某因股权转让合同纠纷起诉万科(重庆)企业有限公司,万科企业股份有限公司,涉案金额127,200万元。",
+          "ccy": "人民币",
+          "defence": "万科(重庆)企业有限公司,万科企业股份有限公司",
+          "execute_situation": "",
+          "fi_court": "法院",
+          "fi_judgment_content": "",
+          "fi_judgment_date": "",
+          "fi_prosecute_date": "",
+          "litigation_type": "民事诉讼",
+          "plaintiff": "冯某某"
+        },
+        {
+          "case_amount": 306000000,
+          "case_name": "建设工程施工合同纠纷",
+          "case_profile": "中建二局第三建筑工程有限公司因建设工程施工合同纠纷起诉北京居正房地产开发有限公司,涉案金额30,600万元。",
+          "ccy": "人民币",
+          "defence": "北京居正房地产开发有限公司",
+          "execute_situation": "",
+          "fi_court": "法院",
+          "fi_judgment_content": "",
+          "fi_judgment_date": "",
+          "fi_prosecute_date": "",
+          "litigation_type": "民事诉讼",
+          "plaintiff": "中建二局第三建筑工程有限公司"
+        },
+        {
+          "case_amount": 711000000,
+          "case_name": "股权转让合同纠纷",
+          "case_profile": "浙江雅欣投资管理有限公司对丽水市万坤投资管理有限公司,浙江万科南都房地产有限公司,浙江中珲投资管理有限公司提起诉讼",
+          "ccy": "人民币",
+          "defence": "丽水市万坤投资管理有限公司,浙江万科南都房地产有限公司,浙江中珲投资管理有限公司",
+          "execute_situation": "",
+          "fi_court": "法院",
+          "fi_judgment_content": "",
+          "fi_judgment_date": "",
+          "fi_prosecute_date": "",
+          "litigation_type": "民事诉讼",
+          "plaintiff": "浙江雅欣投资管理有限公司"
+        },
+        {
+          "case_amount": 331000000,
+          "case_name": "合同纠纷",
+          "case_profile": "成都众鸿屹企业管理咨询有限公司对四川万崇置业有限公司,四川万知教育咨询有限公司,成都万科置业有限公司,中航万科有限公司提起诉讼",
+          "ccy": "人民币",
+          "defence": "四川万崇置业有限公司,四川万知教育咨询有限公司,成都万科置业有限公司,中航万科有限公司",
+          "execute_situation": "",
+          "fi_court": "法院",
+          "fi_judgment_content": "",
+          "fi_judgment_date": "",
+          "fi_prosecute_date": "",
+          "litigation_type": "民事诉讼",
+          "plaintiff": "成都众鸿屹企业管理咨询有限公司"
         }
       ]
     }

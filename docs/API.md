@@ -5821,7 +5821,7 @@ cli.equity.query_guarantee("600900", limit=10)
 **示例**
 
 ```python
-cli.equity.query_litigation("600900", limit=10)
+cli.equity.query_litigation("000002", limit=10)
 ```
 
 #### `cli.equity.query_violation` — 违规处罚

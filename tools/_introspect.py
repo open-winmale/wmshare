@@ -97,7 +97,7 @@ METHOD_EXAMPLE_VALUES = {
     ("equity", "query_release"): {"_symbol": '"000333"', "limit": "10"},
     ("equity", "query_buyback_detail"): {"_symbol": '"000002"'},
     ("equity", "query_guarantee"): {"_symbol": '"600900"', "limit": "10"},
-    ("equity", "query_litigation"): {"_symbol": '"600900"', "limit": "10"},
+    ("equity", "query_litigation"): {"_symbol": '"000002"', "limit": "10"},
     ("stocks", "name_history"): {},
     ("stocks", "lifecycle"): {},
     # find_by_url 的入参是 search() 行里的 source_url；占位符会被下发器省略，

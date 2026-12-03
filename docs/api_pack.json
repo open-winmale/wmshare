@@ -30,7 +30,7 @@
     "samples_provenance": {
       "captured_at": "2026-12-03",
       "credentials": "maintainer",
-      "total_ec": 2676438.0,
+      "total_ec": 2676617.0,
       "ok": 224,
       "total": 224
     }
@@ -32633,17 +32633,17 @@
           },
           "notes": [],
           "docs_visible": true,
-          "example": "cli.equity.query_litigation(\"600900\", limit=10)",
+          "example": "cli.equity.query_litigation(\"000002\", limit=10)",
           "test": {
             "kwargs": {
-              "symbol": "600900",
+              "symbol": "000002",
               "limit": 10
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
-              "symbol": "600900",
+              "symbol": "000002",
               "xs_lines": [
-                "__r := equity.query_litigation(\"600900\", 10)",
+                "__r := equity.query_litigation(\"000002\", 10)",
                 "return equity.fmt_litigation(__r)"
               ],
               "args": {
@@ -32660,7 +32660,7 @@
               "symbol": "000002",
               "limit": 10
             },
-            "ec": 2681.0,
+            "ec": 179.0,
             "result": [
               {
                 "case_amount": 1549000000,
