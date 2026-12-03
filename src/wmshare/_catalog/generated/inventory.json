@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "30dc9696",
+ "upstream_rev": "e6fd3161",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -6534,7 +6534,7 @@
       {
        "name": "row_kind",
        "type": "string",
-       "cn": "行种 ccass/holder/rating/short/forecast/forecast_detail"
+       "cn": "行种 ccass/holder/rating/short/hk_short/forecast/forecast_detail"
       },
       {
        "name": "participant_name",
@@ -6587,7 +6587,49 @@
       {
        "name": "short_selling_shares",
        "type": "float64",
-       "cn": "未平仓做空(股)",
+       "cn": "美股未平仓做空(股)",
+       "optional": true
+      },
+      {
+       "name": "trade_date",
+       "type": "string",
+       "cn": "港股沽空交易日期",
+       "optional": true
+      },
+      {
+       "name": "short_vol",
+       "type": "float64",
+       "cn": "港股当日沽空股数(股)",
+       "optional": true
+      },
+      {
+       "name": "short_amt",
+       "type": "float64",
+       "cn": "港股当日沽空金额(港元)",
+       "optional": true
+      },
+      {
+       "name": "short_avg_price",
+       "type": "float64",
+       "cn": "港股当日沽空均价(港元)",
+       "optional": true
+      },
+      {
+       "name": "total_amt",
+       "type": "float64",
+       "cn": "港股当日总成交额(港元)",
+       "optional": true
+      },
+      {
+       "name": "short_to_tot_rate",
+       "type": "float64",
+       "cn": "港股沽空占总成交比(小数)",
+       "optional": true
+      },
+      {
+       "name": "cur_price",
+       "type": "float64",
+       "cn": "港股当日收盘/现价(港元)",
        "optional": true
       }
      ],

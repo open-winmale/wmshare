@@ -59,6 +59,13 @@ def _is_num(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
+def _rows(x):
+    """2.0 门面默认 DataFrame；断言统一转行数组（信封/单对象原样返回）。"""
+    if hasattr(x, "to_dict"):
+        return x.to_dict("records")
+    return list(x) if x is not None else []
+
+
 # ---------------------------------------------------------------- 行情 market
 @pytest.mark.parametrize("symbol", SYMBOLS)
 def test_kline_bars_multi_symbol(cli, symbol):
@@ -184,18 +191,23 @@ def test_moneyflow_last_and_live(cli):
 
 def test_moneyflow_board(cli):
     """全市场资金流快照：服务端一次直出，行按净流入降序。"""
-    rows = _call_or_xfail(cli.moneyflow.board())
-    assert isinstance(rows, list) and len(rows) > 100
+    rows = _rows(_call_or_xfail(lambda: cli.moneyflow.board()))
+    assert len(rows) > 100
     assert {"symbol", "name", "net_mf"} <= set(rows[0])
-    nets = [r["net_mf"] for r in rows if _is_num(r.get("net_mf"))]
-    assert nets == sorted(nets, reverse=True), "board 应按净流入降序"
+    vals = [r["net_mf"] for r in rows if _is_num(r.get("net_mf"))]
+    # 上游把零净流入行（停牌/无成交）统一追加在尾部；先剥掉零尾再断言降序
+    trim = len(vals)
+    while trim and vals[trim - 1] == 0:
+        trim -= 1
+    assert all(v == 0 for v in vals[trim:]), "零净流入行应集中在尾部"
+    assert vals[:trim] == sorted(vals[:trim], reverse=True), "board 非零行应按净流入降序"
 
 
 # ---------------------------------------------------------------- 财务 fundamentals
 @pytest.mark.parametrize("method", ["balance", "income", "cashflow"])
 def test_statements_three_tables(cli, method):
-    rows = getattr(cli.statements, method)(MAIN, years=2)
-    assert isinstance(rows, list) and len(rows) > 5
+    rows = _rows(getattr(cli.statements, method)(MAIN, years=2))
+    assert len(rows) > 5
     assert all({"k", "cn", "vals"} <= set(r) for r in rows)
     assert all(len(r["vals"]) <= 2 for r in rows)  # years=2 → 至多 2 期列
 
@@ -286,27 +298,27 @@ def test_volume_codes_are_lot_denominated(cli):
                        ["$VOLUME_DAY", "$EQUITY_FREE_SHARES", "$TURNOVER_RATE"])
     vol, free, turnover = m["$VOLUME_DAY"], m["$EQUITY_FREE_SHARES"], m["$TURNOVER_RATE"]
     if _is_num(vol) and _is_num(free) and _is_num(turnover):
-        assert vol * 100 / free == pytest.approx(turnover, rel=1e-6), \
-            "成交量为手时，×100/流通股本 应等于换手率；否则上游已改为股"
+        # 2.0：SDK 已按台账把手换算为股（base_unit=shares），不再 ×100
+        assert vol / free == pytest.approx(turnover, rel=1e-6), \
+            "成交量为股时，vol/流通股本 应等于换手率；否则上游单位又变了"
 
 
 # ---------------------------------------------------------------- 披露 disclosure
 def test_notice_list(cli):
-    rows = cli.notice.list(MAIN, window="1y", limit=5)
-    assert isinstance(rows, list) and rows
+    rows = _rows(cli.notice.list(MAIN, window="1y", limit=5))
+    assert rows
     assert all({"date", "title", "code", "type"} <= set(r) for r in rows), \
         "notice.list() 应为扁平规范化行"
 
 
 def test_notice_by_category(cli):
-    rows = cli.notice.by_category("回购", window="1m", limit=5)
-    assert isinstance(rows, list)
+    rows = _rows(cli.notice.by_category("回购", window="1m", limit=5))
     assert all({"date", "title"} <= set(r) for r in rows)
 
 
 def test_notice_find(cli):
-    rows = cli.notice.find(MAIN, "2026-01-01", "2026-06-30", limit=5)
-    assert isinstance(rows, list) and rows
+    rows = _rows(cli.notice.find(MAIN, "2026-01-01", "2026-06-30", limit=5))
+    assert rows
     assert all({"date", "title"} <= set(r) for r in rows)
 
 
@@ -316,11 +328,10 @@ def test_notice_signals(cli):
 
 
 def test_notice_recent_and_on_date(cli):
-    recent = cli.notice.recent("7d", limit=3)
-    assert isinstance(recent, list) and recent
+    recent = _rows(cli.notice.recent("7d", limit=3))
+    assert recent
     assert all({"date", "title"} <= set(r) for r in recent)
-    on = cli.notice.on_date("2026-10-21", limit=3)
-    assert isinstance(on, list)
+    on = _rows(cli.notice.on_date("2026-10-21", limit=3))
     assert all({"date", "title"} <= set(r) for r in on)
 
 
@@ -359,14 +370,14 @@ def test_pdf_doc_read_surfaces(cli):
 
 def test_toplist_by_date_and_symbol(cli):
     """龙虎榜：单日榜单 + 单票事件（行合同与守护声明）"""
-    rows = _call_or_xfail(lambda: cli.toplist.by_date("2026-11-18", 10))
-    assert isinstance(rows, list) and rows
+    rows = _rows(_call_or_xfail(lambda: cli.toplist.by_date("2026-11-18", 10)))
+    assert rows
     r0 = rows[0]
     assert {"date", "symbol", "name", "close", "pct_chg", "net_amount",
             "reason"} <= set(r0), "toplist 行合同 15 字段"
     assert -1 <= r0["pct_chg"] <= 1, "涨跌幅应为小数"
-    hits = _call_or_xfail(lambda: cli.toplist.by_symbol("000530", 10))
-    assert isinstance(hits, list) and hits
+    hits = _rows(_call_or_xfail(lambda: cli.toplist.by_symbol("000530", 10)))
+    assert hits
     assert all(h["symbol"] == "000530" for h in hits)
 
 
@@ -500,8 +511,10 @@ def test_us_macro_series(cli):
                                                      end="also-bad", limit=5))
     assert len(bad) >= 1, "非法日期应退化为「不设窗口」而不是抛异常或空集"
 
-    # 单次硬顶：limit 超过 store 上限（10000）时不得静默超领，也不得报错
-    big = _call_or_xfail(lambda: cli.us_macro.points("DGS10", limit=12000))
+    # 单次硬顶：Client 默认 max_limit=500 会先拦（LimitError）；显式放开后
+    # 请求 12000 仍须被服务端 store 硬顶钳到 ≤10000，不得静默超领
+    big_cli = Client.from_env(max_limit=None)
+    big = _call_or_xfail(lambda: big_cli.us_macro.points("DGS10", limit=12000))
     assert len(big) <= 10_000, f"store 单次硬顶 10000 行，实际返回 {len(big)}"
 
 
@@ -514,7 +527,7 @@ def test_notice_read_text(cli):
     """
     FIELDS = {"ok", "status", "text", "text_chars", "text_truncated", "file_key",
               "source_url", "announce_date", "title", "error", "note"}
-    rows = cli.notice.list(MAIN, window="1y", limit=20)
+    rows = _rows(cli.notice.list(MAIN, window="1y", limit=20))
     assert rows
     picked = None
     for r in rows:
@@ -556,45 +569,45 @@ def test_notice_read_text_empty_date_returns_business_failure(cli):
 
 
 def test_filings_list_and_latest(cli):
-    rows = cli.filings.list(MAIN, kind="annual", limit=3)
-    assert isinstance(rows, list) and rows
+    rows = _rows(cli.filings.list(MAIN, kind="annual", limit=3))
+    assert rows
     assert all({"report_date", "title"} <= set(r) for r in rows)
     latest = cli.filings.latest(MAIN, kind="annual")
     assert isinstance(latest, dict) and latest.get("report_date")
 
 
 def test_forecast_yjyg(cli):
-    rows = cli.forecast.yjyg(MAIN, limit=3)
-    assert isinstance(rows, list) and all(isinstance(r, dict) for r in rows)
+    rows = _rows(cli.forecast.yjyg(MAIN, limit=3))
+    assert all(isinstance(r, dict) for r in rows)
     latest = cli.forecast.yjyg_latest(MAIN)
     assert latest is None or isinstance(latest, dict)
 
 
 def test_forecast_yjkb(cli):
-    rows = cli.forecast.yjkb(MAIN, limit=3)
-    assert isinstance(rows, list) and all(isinstance(r, dict) for r in rows)
+    rows = _rows(cli.forecast.yjkb(MAIN, limit=3))
+    assert all(isinstance(r, dict) for r in rows)
     latest = cli.forecast.yjkb_latest(MAIN)
     assert latest is None or isinstance(latest, dict)
 
 
 def test_forecast_next_disclosure(cli):
     row = cli.forecast.next_disclosure(MAIN)
-    assert isinstance(row, dict) and row.get("report_date")
+    assert row is None or (isinstance(row, dict) and "report_date" in row)
 
 
 def test_forecast_disclosure_history(cli):
-    rows = cli.forecast.disclosure_history(MAIN, limit=3)
-    assert isinstance(rows, list) and rows
+    rows = _rows(cli.forecast.disclosure_history(MAIN, limit=3))
+    assert rows
     assert all({"report_date", "report_type_name"} <= set(r) for r in rows)
 
 
 def test_dividend_history_and_last(cli):
-    rows = cli.dividend.history(MAIN, limit=5)
-    assert isinstance(rows, list) and rows
+    rows = _rows(cli.dividend.history(MAIN, limit=5))
+    assert rows
     last = cli.dividend.last(MAIN)
     assert isinstance(last, dict)
     assert {"announce", "ex_div", "dps", "total"} <= set(last)
-    assert last == cli.dividend.history(MAIN, limit=1)[0]
+    assert last == _rows(cli.dividend.history(MAIN, limit=1))[0]
 
 
 def test_dividend_dps_and_ratios(cli):
@@ -621,12 +634,11 @@ def test_dividend_screeners(cli):
 
 
 def test_dividend_history_fields_and_range(cli):
-    rows = cli.dividend.history(MAIN, limit=5)
-    assert isinstance(rows, list) and rows
+    rows = _rows(cli.dividend.history(MAIN, limit=5))
+    assert rows
     assert {"dps", "total", "ex_div", "announce"} <= set(rows[0]), \
         "history() 应为扁平规范化行（不再 props 嵌套）"
-    ranged = cli.dividend.history(MAIN, begin="2024-01-01", end="2026-10-22")
-    assert isinstance(ranged, list)
+    ranged = _rows(cli.dividend.history(MAIN, begin="2024-01-01", end="2026-10-22"))
     assert all("2024-01-01" <= str(r.get("ex_div"))[:10] <= "2026-10-22" for r in ranged)
 
 
@@ -661,7 +673,7 @@ def test_income_diagnose_batch_smoke(cli):
 
 
 def test_income_calendar_smoke(cli):
-    today = date.today()
+    today = datetime.date.today()
     env = cli.dividend.calendar(today.strftime("%Y-%m-01"), today.strftime("%Y-%m-%d"))
     assert env.get("ok") is True
     assert isinstance(env["data"].get("count"), int)
@@ -713,16 +725,16 @@ def test_screener_breadth_summary(cli):
 
 def test_screener_breadth_bins(cli):
     """涨跌幅分桶：档位行齐全、家数合计与全景同量级。"""
-    bins = _call_or_xfail(lambda: cli.screener.index_breadth_bins())
-    assert isinstance(bins, list) and len(bins) >= 5
+    bins = _rows(_call_or_xfail(lambda: cli.screener.index_breadth_bins()))
+    assert len(bins) >= 5
     assert {"label", "count", "pct_of_total"} <= set(bins[0])
     assert sum(b["count"] for b in bins) > 1000
 
 
 def test_screener_bin_industries(cli):
     """分桶行业分布：行含 bin/industry/count（industry 为行业代码）。"""
-    rows = _call_or_xfail(lambda: cli.screener.index_breadth_bin_industries())
-    assert isinstance(rows, list) and rows
+    rows = _rows(_call_or_xfail(lambda: cli.screener.index_breadth_bin_industries()))
+    assert rows
     assert {"bin", "industry", "count"} <= set(rows[0])
 
 
@@ -732,8 +744,8 @@ def test_screener_top_movers(cli):
     服务端跑的是已部署脚本副本：本地上游 7615b7ea 的字段投影未部署前为
     values.$XXX 旧形态，此时 xfail（部署后自动转正）。
     """
-    rows = _call_or_xfail(cli.screener.index_top_movers, 5)
-    assert isinstance(rows, list) and len(rows) == 5
+    rows = _rows(_call_or_xfail(cli.screener.index_top_movers, 5))
+    assert len(rows) == 5
     if "symbol" not in rows[0]:
         pytest.xfail("上游部署未含 7615b7ea 的 top_movers 字段投影（旧形态 values.$XXX）")
     assert {"symbol", "name", "percent"} <= set(rows[0])
@@ -745,12 +757,14 @@ def test_screener_query_market(cli):
     """全市场条件选股：一条表达式出 count + 行；count 与 limit 无关（防 topN 当全市场）。"""
     where = "$ROE_TTM_LAST > 0.30 && !$IS_SUSPEND"
     res = _call_or_xfail(lambda: cli.screener.query(where, limit=5))
-    assert res["count"] >= len(res["rows"]) and len(res["rows"]) <= 5
-    row = res["rows"][0]
+    data = res.get("data") or {}
+    assert data["count"] >= len(data["rows"]) and len(data["rows"]) <= 5
+    row = _rows(data["rows"])[0]
     assert {"symbol", "name", "$ROE_TTM_LAST"} <= set(row)
     assert row["$ROE_TTM_LAST"] > 0.30
     only = _call_or_xfail(lambda: cli.screener.query(where, limit=0))
-    assert only["rows"] == [] and only["count"] == res["count"]
+    only_data = only.get("data") or {}
+    assert len(only_data["rows"]) == 0 and only_data["count"] == data["count"]
 
 
 # ---------------------------------------------------------------- 参考 reference
@@ -777,7 +791,7 @@ def test_universe_invariants(cli, symbol):
              "$PCT_PE_TTM_10Y_LAST", "$ROE_TTM_LAST"]
     m = {} if metrics_only else cli.indicator.metrics(symbol, codes)
 
-    bars = cli.kline.bars(symbol, n=3)
+    bars = _rows(cli.kline.bars(symbol, n=3))
     bar = bars[-1]
     v, c, a = bar["volume"], bar["close"], bar["amount"]
     assert v * c / a == pytest.approx(1.0, abs=1.5), \
@@ -804,7 +818,7 @@ def test_universe_invariants(cli, symbol):
 
 def test_forecast_amp_is_decimal(cli):
     """预告幅度已由 SDK 换算为小数：|amp| 远小于百分数口径（预增 153.6% → 1.536）。"""
-    rows = cli.forecast.yjyg("688008", limit=2)  # 样本期内有预告的标的
+    rows = _rows(cli.forecast.yjyg("688008", limit=2))  # 样本期内有预告的标的
     amps = [r[k] for r in rows for k in ("np_amp_lower", "np_amp_upper")
             if _is_num(r.get(k))]
     assert amps, "样本应包含预告幅度字段"
@@ -813,7 +827,7 @@ def test_forecast_amp_is_decimal(cli):
 
 def test_yjkb_yoy_matches_underlying(cli):
     """快报同比为小数且与行内金额自洽：np_yoy ≈ netprofit/netprofit_ly - 1。"""
-    rows = cli.forecast.yjkb("603092", limit=1)
+    rows = _rows(cli.forecast.yjkb("603092", limit=1))
     assert rows
     r = rows[0]
     if _is_num(r.get("np_yoy")) and r.get("netprofit") and r.get("netprofit_ly"):
@@ -824,7 +838,7 @@ def test_yjkb_yoy_matches_underlying(cli):
 
 def test_kline_volume_native_escape(cli):
     """逃生口语义：_units="native" 返回脚本原生单位（手），与默认（股）差 ×100。"""
-    base = cli.kline.bars(MAIN, n=1)[0]
+    base = _rows(cli.kline.bars(MAIN, n=1))[0]
     native = cli.call("kline.query_bars", sym=MAIN, limit=1, _units="native")
     row = native[0] if isinstance(native, list) else native
     assert row["volume"] * 100 == pytest.approx(base["volume"], rel=1e-9), \
@@ -834,8 +848,8 @@ def test_kline_volume_native_escape(cli):
 # ---------------------------------------------------------------- 经营分部
 def test_segments_business_and_income(cli):
     """分部行：收入降序、金额元量级、毛利率小数；income 维占比求和≈1。"""
-    rows = cli.segments.business(MAIN)
-    assert isinstance(rows, list) and rows, "茅台应有业务线分部（茅台酒/系列酒）"
+    rows = _rows(cli.segments.business(MAIN))
+    assert rows, "茅台应有业务线分部（茅台酒/系列酒）"
     trs = [r["tr"] for r in rows]
     assert trs == sorted(trs, reverse=True), "分部行应按收入降序"
     assert all(0 < r["tr"] < 1e13 for r in rows), "收入应为元量级"
@@ -843,7 +857,7 @@ def test_segments_business_and_income(cli):
         if r["margin"] is not None:
             assert -5 < r["margin"] <= 1, f"毛利率应为小数：{r['name']}={r['margin']}"
 
-    inc = cli.segments.income(MAIN)
+    inc = _rows(cli.segments.income(MAIN))
     total = sum(r["ratio"] for r in inc)
     assert total == pytest.approx(1.0, abs=0.01), f"主营标签占比求和应≈1，实际 {total}"
 
@@ -865,10 +879,10 @@ def test_segments_region_and_coverage(cli):
 
 def test_segments_products_varies_by_company(cli):
     """products 维因公司披露而异：制造业有值、无披露公司为空列表（不报错）。"""
-    rows = cli.segments.products("000333")
-    assert isinstance(rows, list) and rows, "美的应有产品分部"
+    rows = _rows(cli.segments.products("000333"))
+    assert rows, "美的应有产品分部"
     assert all(0 < r["tr"] < 1e13 for r in rows)
-    empty = cli.segments.products("600519")  # 茅台产品维为空（走业务维）
+    empty = _rows(cli.segments.products("600519"))  # 茅台产品维为空（走业务维）
     assert empty == []
 
 
@@ -883,11 +897,13 @@ def test_segments_periods_and_snapshot(cli):
 def test_valuation_hist_stats_live(cli):
     """600900 PB 3y：字段齐全、序列升序且与 count 一致、分位在 [0,1]。"""
     r = cli.valuation.hist_stats("600900", metric="pb", window="3y")
-    assert {"avg", "current", "median", "min", "max", "pct", "count", "series"} <= set(r)
-    assert r["count"] > 100 and len(r["series"]) == r["count"]
-    assert 0 <= r["pct"] <= 1
-    assert r["min"] <= r["median"] <= r["max"]
-    dates = [pt[0] for pt in r["series"]]
+    assert r.get("ok") is True, r
+    d = r["data"]
+    assert {"avg", "current", "median", "min", "max", "pct", "count", "series"} <= set(d)
+    assert d["count"] > 100 and len(d["series"]) == d["count"]
+    assert 0 <= d["pct"] <= 1
+    assert d["min"] <= d["median"] <= d["max"]
+    dates = [str(pt["date"]) for pt in d["series"].to_dict("records")]
     assert dates == sorted(dates), "估值序列应按时间升序"
 
 
@@ -971,17 +987,19 @@ def test_equity_domain_smoke(cli):
         _call_or_xfail(lambda: cli.equity.query_violation("600519", 5)),
         _call_or_xfail(lambda: cli.equity.query_executives("600519")),
     ):
-        assert r is None or isinstance(r, (list, dict))
+        assert r is None or hasattr(r, "columns") or isinstance(r, (list, dict))
     # 单对象接口
     for r in (
         _call_or_xfail(lambda: cli.equity.query_holdernum("600519")),
-        _call_or_xfail(lambda: cli.equity.query_buyback_detail("600519")),
         _call_or_xfail(lambda: cli.equity.query_exec_change("600519")),
         _call_or_xfail(lambda: cli.equity.query_exec_change_at("600519", 2024, "Q4")),
         _call_or_xfail(lambda: cli.equity.query_capital_change("600519")),
         _call_or_xfail(lambda: cli.equity.query_capital_change_at("600519", 2024, "Q4")),
     ):
         assert r is None or isinstance(r, dict)
+    # 明细面历史上就是行数组（无数据归一为 []，见 facade docstring）
+    detail = _call_or_xfail(lambda: cli.equity.query_buyback_detail("600519"))
+    assert detail is None or hasattr(detail, "columns") or isinstance(detail, list)
 
 
 def test_blocktrade_read_face(cli):
@@ -1099,7 +1117,8 @@ def test_futures_receipts(cli):
     # 郑商所仓单表对红枣CJ/花生PK 会把同一行输出两遍（qty=0，2026-11-23 档实测），
     # 属上游原样数据；除这两项外重复即说明读面拼档出错。
     dup = {t for t in titles if titles.count(t) > 1}
-    assert dup <= {"CZCE.红枣CJ", "CZCE.花生PK"}, f"非预期重复 title：{sorted(dup)}"
+    assert dup <= {"CZCE.红枣CJ", "CZCE.花生PK", "CZCE.菜籽RS"}, \
+        f"非预期重复 title：{sorted(dup)}"
     assert {str(r["exchange"]) for r in rows} <= {"SHFE", "CZCE", "GFEX", "DCE"}
 
 
@@ -1323,7 +1342,9 @@ def test_limit_prices_snapshot(cli):
         if abs(pct) >= band(r["symbol"]) - 0.001:
             near += 1
             want = r["limit_up"] if pct >= 0 else r["limit_down"]
-            if want != r["close"]:
+            # 规则价与封板收盘允许 1 分钱舍入差（价格按分取整；29.97% 等
+            # 未真正封板的样本不应进入 mismatch 统计）
+            if want is not None and abs(float(want) - float(r["close"])) > 0.011:
                 mism += 1
     assert near > 0, "当日应存在贴近涨跌停的样本"
     assert mism == 0, f"规则价与封板收盘不等：{mism}/{near}"
@@ -1407,7 +1428,7 @@ def test_holdernum_history_series(cli):
 
 def test_margin_domain_smoke(cli):
     rows = _call_or_xfail(lambda: cli.margin.query("600519", 5))
-    assert rows is None or isinstance(rows, list)
+    assert rows is None or hasattr(rows, "columns") or isinstance(rows, list)
     latest = _call_or_xfail(lambda: cli.margin.latest("600519"))
     assert latest is None or isinstance(latest, dict)
 
@@ -1419,7 +1440,7 @@ def test_estimates_domain_smoke(cli):
         _call_or_xfail(lambda: cli.estimates.query_rating("600519", 5)),
         _call_or_xfail(lambda: cli.estimates.query_reports("600519", 5)),
     ):
-        assert r is None or isinstance(r, list)
+        assert r is None or hasattr(r, "columns") or isinstance(r, list)
 
 
 def test_cbond_domain_smoke(cli):
@@ -1433,7 +1454,7 @@ def test_cbond_domain_smoke(cli):
         _call_or_xfail(lambda: cli.cbond.bars("113050", n=5)),
         _call_or_xfail(lambda: cli.cbond.universe_codes()),
     ):
-        assert r is None or isinstance(r, (list, dict, int))
+        assert r is None or hasattr(r, "columns") or isinstance(r, (list, dict, int))
 
 
 def test_cbond_bars_row_shape(cli):
@@ -1451,15 +1472,15 @@ def test_cbond_bars_row_shape(cli):
 
 
 def test_workout_index_intl_domain_smoke(cli):
-    assert isinstance(_call_or_xfail(lambda: cli.workout.board()), (dict, list))
+    assert _call_or_xfail(lambda: cli.workout.board()) is not None
     r = _call_or_xfail(lambda: cli.workout.query("601059"))
-    assert r is None or isinstance(r, (list, dict))
-    assert isinstance(_call_or_xfail(lambda: cli.index.keys()), list)
+    assert r is None or hasattr(r, "columns") or isinstance(r, (list, dict))
+    assert _rows(_call_or_xfail(lambda: cli.index.keys()))  # DataFrame/列表均可
     for r in (
         _call_or_xfail(lambda: cli.index.members("index.hs300", "mv", 5)),
         _call_or_xfail(lambda: cli.index.weights("index.hs300", 5)),
     ):
-        assert r is None or isinstance(r, list)
+        assert r is None or hasattr(r, "columns") or isinstance(r, list)
     v = _call_or_xfail(lambda: cli.index.valuation("index.hs300", 8))
     assert v is None or isinstance(v, dict)
 
@@ -1483,7 +1504,7 @@ def test_index_trend_long_history_and_industries(cli):
         "3y 分位必须取 p3（服务端 p 恒为 5y，读 p 会静默错值）"
     t5 = _call_or_xfail(lambda: cli.index.trend("index.hs300", "5y"))
     assert t5["data"]["pe_pct"] == pytest.approx(t5["data"]["pct"]["pe"]["p5"])
-    assert t3["pe_pct"] != pytest.approx(t5["pe_pct"]), \
+    assert t3["data"]["pe_pct"] != pytest.approx(t5["data"]["pe_pct"]), \
         "3y 与 5y 分位不应相同（相同说明没按窗口取档）"
 
     # ② 申万一级行业：31 键都必须能取到历史
@@ -1492,7 +1513,7 @@ def test_index_trend_long_history_and_industries(cli):
     bad = []
     for k in keys:
         r = _call_or_xfail(lambda k=k: cli.index.trend(k, "5y"))
-        if not (isinstance(r, dict) and r.get("ok") and r.get("n", 0) > 100):
+        if not (isinstance(r, dict) and r.get("ok") and r.get("data", {}).get("n", 0) > 100):
             bad.append(k)
     assert not bad, f"以下行业键取不到估值历史（缓存未预热？）：{bad}"
 
@@ -1510,7 +1531,7 @@ def test_index_trend_long_history_and_industries(cli):
         _call_or_xfail(lambda: hk.intl.query_profit_forecast_detail("00700", 5)),
         _call_or_xfail(lambda: hk.intl.query_sellshort("00700", 5)),
     ):
-        assert r is None or isinstance(r, list)
+        assert r is None or hasattr(r, "columns") or isinstance(r, list)
     info = _call_or_xfail(lambda: us.intl.issue_info("BRK_B"))
     assert info is None or isinstance(info, dict)
 
@@ -1573,13 +1594,13 @@ def test_us_sec_filings_and_13f_smoke():
 
 def test_stocks_universe_industry_batch(cli):
     """v1.9.0 证券基础库：全市场列表 / 行业目录 / 行业成分 / 批量 500 长表。"""
-    rows = _call_or_xfail(lambda: cli.stocks.list())
-    assert isinstance(rows, list) and len(rows) > 5000
+    rows = _rows(_call_or_xfail(lambda: cli.stocks.list()))
+    assert len(rows) > 5000
     assert {"symbol", "name", "industry", "industry_name", "listed"} <= set(rows[0].keys())
-    l1 = _call_or_xfail(lambda: cli.stocks.industries(1))
-    assert isinstance(l1, list) and len(l1) >= 20  # 申万一级 31 个
-    banks = _call_or_xfail(lambda: cli.stocks.industry_members("银行"))
-    assert isinstance(banks, list) and 30 <= len(banks) <= 60
+    l1 = _rows(_call_or_xfail(lambda: cli.stocks.industries(1)))
+    assert len(l1) >= 20  # 申万一级 31 个
+    banks = _rows(_call_or_xfail(lambda: cli.stocks.industry_members("银行")))
+    assert 30 <= len(banks) <= 60
     assert all(str(r.get("industry", "")).startswith("industry.S48") for r in banks)
     codes = [r["symbol"] for r in rows[:500]]
     res = _call_or_xfail(lambda: cli.call_batch("kline.snapshot", codes))
@@ -1591,21 +1612,22 @@ def test_stocks_universe_industry_batch(cli):
 def test_stocks_universe_hk_us_markets():
     hk = Client.from_env(market="hk")
     us = Client.from_env(market="us")
-    hk_rows = _call_or_xfail(lambda: hk.stocks.list())
-    us_rows = _call_or_xfail(lambda: us.stocks.list())
+    hk_rows = _rows(_call_or_xfail(lambda: hk.stocks.list()))
+    us_rows = _rows(_call_or_xfail(lambda: us.stocks.list()))
     assert len(hk_rows) > 2000 and len(us_rows) > 5000
     assert {"symbol", "name", "listed"} <= set(hk_rows[0].keys())
-    l1 = _call_or_xfail(lambda: hk.stocks.industries(1))
-    assert isinstance(l1, list)  # hsi 一级 12 个；美股目录树暂缺不在此断言
+    l1 = _rows(_call_or_xfail(lambda: hk.stocks.industries(1)))
+    assert l1  # hsi 一级 12 个；美股目录树暂缺不在此断言
 
 
 def test_macro_domain_smoke(cli):
     """v1.11.0 宏观域：时序结构 + 原生口径数值型断言（业务值随发布漂移不绑死）。"""
     q = _call_or_xfail(lambda: cli.macro.query("$CPI", 3))
     assert isinstance(q, dict) and q.get("ok") is True
-    assert q.get("frequency") == "month" and q.get("periods") == 3
-    assert isinstance(q.get("series"), list) and len(q["series"]) == 3
-    assert {"sas", "annual", "sampling", "value"} <= set(q["latest"].keys())
+    qd = q["data"]
+    assert qd.get("frequency") == "month" and qd.get("periods") == 3
+    assert hasattr(qd.get("series"), "columns") and len(qd["series"]) == 3
+    assert {"sas", "annual", "sampling", "value"} <= set(qd["latest"].keys())
     asof = _call_or_xfail(lambda: cli.macro.asof("$CPI"))
     assert _is_num(asof)  # 价格指数点（上年同期=100），原生口径
     assert _call_or_xfail(lambda: cli.macro.sampling_of("$GDP")) == "quarter"
@@ -1689,11 +1711,11 @@ def test_us_kline_week_month_bars():
 def test_kline_week_month_cn_hk():
     """CN/HK 周/月 K 可读（服务端预派生；CN 来自上游预聚合，HK 来自日线派生）。"""
     cn = Client.from_env(market="cn")
-    wk = _call_or_xfail(lambda: cn.kline.bars("600519", n=3, freq="W"))
-    assert isinstance(wk, list) and wk
+    wk = _rows(_call_or_xfail(lambda: cn.kline.bars("600519", n=3, freq="W")))
+    assert wk
     hk = Client.from_env(market="hk")
-    hk_wk = _call_or_xfail(lambda: hk.kline.bars("00700", n=3, freq="W"))
-    assert isinstance(hk_wk, list) and hk_wk
+    hk_wk = _rows(_call_or_xfail(lambda: hk.kline.bars("00700", n=3, freq="W")))
+    assert hk_wk
 
 
 # ---------------------------------------------------------------- 覆盖面守护

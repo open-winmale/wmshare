@@ -4114,7 +4114,7 @@ cli.index.weights(key="index.hs300", top_n=10)
 **示例**
 
 ```python
-cli.index.valuation(key="index.hs300", points=8)
+cli.index.valuation(key="index.hs300", points=12)
 ```
 
 #### `cli.index.trend` — 指数估值趋势(周频)
@@ -6420,8 +6420,8 @@ cli.filings.latest("600519", kind="annual")
 | `announcement_id` | string? | — | — | 公告 ID |
 | `title` | string | — | — | 标题 |
 | `announce_date` | string | — | — | 披露日 |
-| `text_chars` | int | — | [0, 5e+07] | 正文字符数 |
-| `text` | string | — | — | 正文（预览） |
+| `text_chars` | int? | — | [0, 5e+07] | 正文字符数（未统计为 null） |
+| `text` | string? | — | — | 正文（search 不含正文，恒空） |
 | `has_markdown` | bool | — | — | 是否已有 markdown 产物 |
 | `convert_policy` | string | — | — | 转换策略 |
 | `source_url` | string | — | — | 原文链接 |
@@ -6566,7 +6566,7 @@ cli.pdf_doc.status(file_key="24ee091286398acebd9c44f354b64b8a73f8522f")
 **示例**
 
 ```python
-cli.pdf_doc.find_by_url(url="<公告行 url 字段>")
+cli.pdf_doc.find_by_url(url="pdf_doc://filing/600519/2021-12-31")
 ```
 
 #### `cli.pdf_doc.find_by_key` — 按文档键定位文档
@@ -6606,7 +6606,7 @@ cli.pdf_doc.find_by_url(url="<公告行 url 字段>")
 **示例**
 
 ```python
-cli.pdf_doc.find_by_key(file_key="<search() 行 file_key 字段>")
+cli.pdf_doc.find_by_key(file_key="24ee091286398acebd9c44f354b64b8a73f8522f")
 ```
 
 ### 业绩预告 / 快报 / 披露日历（`cli.forecast`）
@@ -7425,7 +7425,7 @@ cli.equity.query_pledge_org(limit=10)
 **示例**
 
 ```python
-cli.equity.query_institution_detail("600519", limit=10)
+cli.equity.query_institution_detail("600519", limit=3)
 ```
 
 #### `cli.equity.query_institution_summary` — 机构持仓占比
@@ -7455,7 +7455,7 @@ cli.equity.query_institution_detail("600519", limit=10)
 **示例**
 
 ```python
-cli.equity.query_institution_summary("600519", limit=10)
+cli.equity.query_institution_summary("600519", limit=3)
 ```
 
 #### `cli.equity.query_hgt` — 沪港通持股
@@ -8659,7 +8659,7 @@ cli.info.profile("600519")
 - `bonus.query_count_window`（窗口内分红次数）：已知问题：上游 count 聚合当前恒为 0（同窗口 sum 正常），待上游修复；SDK 的 window_stats 暂不返回该值
 - `bonus.snapshot_yield_ttm`（LTM 股息率）：股息率 = TTM 分红总额 / 最新市值；数值为小数口径
 - `bonus.snapshot_payout_ttm`（TTM 派息率）：派息率 = TTM 分红 / 归母净利 TTM；数值为小数口径
-- **业绩披露事件 域**：可用性：仅 A 股（交易所业绩预告/快报披露）；预告为区间（下限/上限）；快报为披露的近似单值——两者在报告期正式报表发布前使用；脚本原生 np_amp_* / rev_amp_* / np_yoy / rev_yoy / roe 为百分数；SDK 已换算为 小数并守护范围；_units="native"/_raw=True 取脚本原值；预告/快报幅度与同比的下界由 -1 放宽到 -100：净利由盈转亏时降幅可远超 负一百个百分点，实测有 -443.09%（换算后 -4.4309）的合法行，原下界会让 默认调用抛 DataError。量级错配仍由 units.percent 与单位矩阵审计守护
+- **业绩披露事件 域**：可用性：仅 A 股（交易所业绩预告/快报披露）；预告为区间（下限/上限）；快报为披露的近似单值——两者在报告期正式报表发布前使用；未披露的数值字段为 null（不补 0）——0 是合法预测值，补 0 会把「未披露」 伪装成「预测为零」（如扣非上下限仅在原文披露时给值）；脚本原生 np_amp_* / rev_amp_* / np_yoy / rev_yoy / roe 为百分数；SDK 已换算为 小数并守护范围；_units="native"/_raw=True 取脚本原值；预告/快报幅度与同比的下界由 -1 放宽到 -100：净利由盈转亏时降幅可远超 负一百个百分点，实测有 -443.09%（换算后 -4.4309）的合法行，原下界会让 默认调用抛 DataError。量级错配仍由 units.percent 与单位矩阵审计守护
 - **定期报告清单 域**：可用性：仅 A 股（交易所定期报告披露）；type_key 取值：all | annual(年报) | semi(半年报) | quarter(季报)
 - **收息 域**：可用性：仅 A 股。收息榜依赖 cron 物化 memo（每交易日 16:50 EOD / 19:40 晚间补跑）， 未就绪时 income.rating_rows 显式返回 COLD_CACHE——如实告知稍后重试，绝不现场重算全市场评分；硬修正 flags 必须透传不静默：payout_danger（支付率>100% 档位封顶观察）/ decaying_high_yield（衰退式高息降一档）/ verify_data（TTM>12% 复核）/ floor_blind（静态下限双缺数据盲区）；diagnose 的 bond_yield_10y 依赖 $BOND_YIELD_GOV_10Y 指标码（服务端可用， 指标目录暂未收录——同 $BUYBACK_AMT* 先例，缺失时该字段为 nil）；收益拆解股息贡献为差值口径（hfq 后复权 − nr 不复权），含分红再投效应， 非精确现金分红率；AT 锚点指标序列首查有冷物化惩罚（单票可达 20 万 EC 量级）， 复查热态 ≈1 万 EC/票
 - `income.rating_rows`（全市场收息排行（四维评分+档位+股息分排序））：排序 = 股息分(0.6×TTM+0.4×近3年最低) 降序，过资格门块在前、未过块沉底；memo 直读零冷算（全市场评分循环在 cron 物化侧，分 5 片防 fuel 顶）
@@ -8723,7 +8723,7 @@ cli.info.profile("600519")
 - `holdertrade.by_symbol`（单票股东增减持历史）：以最新落库公告日做数据版本键缓存（历史只增不改，落库即换键）
 - **指数 域**：可用性：指数键与申万行业为 cn 口径；v1.1.0 函数前缀 index.* → indices.*：上游内建 index 常量 MAP 占名（selector policy violation），cli.index 门面不变；成员行 roe_ttm/pe_ttm 等为指标层原值（比率小数、倍数口径），SDK 不再换算；valuation.series 为季采样点（d/pe/pb），前端/调用方可自行算分位；trend.base/med 为周频/月频点，均为降序（新→旧）；trend 自带历史分位：rank0/(n-1) 并列取中点，pct.pe/pb/pe_med 各含 p/p3/p5/p10；win_trunc=true 表示缓存序列盖不住所选窗口，相关分位为 null（不拿短窗口冒充长窗口）；trend 的 pct.<col>.p 恒为 5 年分位（平台 pct_bundle 固定，与入参 window 无关）；SDK 按 window 取 p3/p5/p10 并回显 pe_pct_window，故 trend("3y")["pe_pct"] == pct.pe.p3；trend 覆盖宽基 11 + 申万一级 31（industry.SXX）+ 红利 14 键；L2/L3 行业未预热（ok=false），中信行业无该数据。指数/行业 PE 历史只能走 trend（$PCT_PE_TTM_* 按个股 $SYMBOL 绑定，不随 key 切换）；trend 口径：整体法 PE=Σ成分股市值/Σ成分股归母净利润TTM（$ID_PE_TTM_TOTAL），PB=ΣMV/ΣSE_NOGW；分母≤0 时 PE 为 nil（行业整体亏损则无 PE，SDK 标 pe_missing）。周频约 730 点（cursor.ds(3650)≈14.5 年，为覆盖 10y 分位窗口），月频约 174 点出正 PE 中位数。单键全量重算实测约 3.2M fuel/39s，故 cron 预热（交易日 16:20-16:29 增量首批、16:25-18:55 每半小时补跑班、19:00 最终兜底、周六全量）而非请求时现算；当日点在官方日 K 落库（SLA 16:10）后由 asof 门控推进；股息率只有当前值、没有历史序列（DV 无 series），因此不出股息率分位；indices.weights 传入未注册的指数键时上游返回 HTTP 500（不是空结果）；SDK 以 ServerError 透出，不自动重试、不降级为空数组。先用 indices.keys / indices.universe_keys 校验键
 - `indices.trend`（指数估值趋势(周频整体法)）：双源一致：上游 indices.trend 显式返回（query.xs:303-305 防御性全键 + 2026-12-01 实拍 hs300 键集命中）；成本注意——memo 缓存未命中时现算分位冷读 ≈7.5 万 EC/次 （2026-12-01 实测），cron 预热键命中后为廉价读；序列 base/med 为**新→旧**
-- **港美股披露 域**：客户端 market 参数须与标的注册市场一致：cn 客户端调港美股代码会 400 market mismatch（v1.1.0 起如实标注）；A股标的调用多返回空（对应数据集为港美股口径）；港股盈利预测 = 市场一致预期汇总（按财政年度，无机构名称字段）；分券商明细 （证券商/评级/目标价/更新日期）走 query_profit_forecast_detail。数值为披露 原文口径不做换算，币种随披露主体（currency 字段=CNY/HKD/USD 等）：纯利=百万 披露币、每股盈利/每股派息=分或仙（如 00700 纯利 226795 = 2.27 千亿人民币、 00005 每股 167.1 美仙 = 1.671 美元），目标价为港元（2026-12-02 三币种实测）；issue_info 为美股发行快照（发行价/数量/日期），字段以披露源为准；SEC 申报（2026-12 新增）覆盖边界：来自 EDGAR 全市场日窗发现链，自 2026-07-31 起累积，**不是历史申报全量**；发现面 18 类（内部人 3/4/5 与 DEF 14A / SC 13G 代理类不在面内，见 filing_forms）；PDF 层约 9.6% 行有 PDF_OSS_URL，缺失不阻塞行； url 由 cik+accession+primary_document 拼出，缺料时为空串
+- **港美股披露 域**：客户端 market 参数须与标的注册市场一致：cn 客户端调港美股代码会 400 market mismatch（v1.1.0 起如实标注）；A股标的调用多返回空（对应数据集为港美股口径）；港股盈利预测 = 市场一致预期汇总（按财政年度；org_name/rating_name/ target_price 恒为空串/空值，不是分券商数据）；分券商明细 （证券商/评级/目标价/更新日期）走 query_profit_forecast_detail。数值为披露 原文口径不做换算，币种随披露主体（currency 字段=CNY/HKD/USD 等）：纯利=百万 披露币、每股盈利/每股派息=分或仙（如 00700 纯利 226795 = 2.27 千亿人民币、 00005 每股 167.1 美仙 = 1.671 美元），目标价为港元（2026-12-02 三币种实测）；issue_info 为美股发行快照（发行价/数量/日期），字段以披露源为准；SEC 申报（2026-12 新增）覆盖边界：来自 EDGAR 全市场日窗发现链，自 2026-07-31 起累积，**不是历史申报全量**；发现面 18 类（内部人 3/4/5 与 DEF 14A / SC 13G 代理类不在面内，见 filing_forms）；PDF 层约 9.6% 行有 PDF_OSS_URL，缺失不阻塞行； url 由 cik+accession+primary_document 拼出，缺料时为空串
 - **行情K线 域**：复权 adj 取值 nr(不复权,默认)/qfq(前复权)/hfq(后复权)；周期 period 取值 D(日,默认)/W(周)/M(月)——周/月为服务端预派生（日期=周期末交易日）； 指数键只有日频，period 非 D 返回空数组。美股 after 原为历史快照（止于 2026-03-13）， **2026-12-02 起换源公开行情源的美股日线接口（后复权档）日更**（airflow us_kline_after 腿，基线 2016 起单因子基；基线回填完成前快照缺口段仍会缺行）。 港股 hfq 因子真实（实测 00700 累计 5.9453，ipo 起算）；指数键（index.hs300 / 399xxx 等）自动分流指数点位；指数无复权，*_adj 忽略 adj；盘中三分工：query_last_live=最新一根快照；query_bars_live=最近 n 根日 K（外部行情源）； query_min1_live=当日 1 分钟分时（有损合成采样，非逐笔 Level2）；快照入口：cli.kline.snapshot 单票快照（23 字段 MAP）；门面传 ≥3 票列表自动路由 snapshot_batch（单次 eval 按量计费），<3 票或 Client(native_batch=False) 逐票—— 目录函数本身只收单票 sym，批量请走门面列表或 kline.snapshot_batch；分时历史分工（2026-11-30；2026-12-02 三市场补齐+改窗）：query_min1_live=盘中当日 memo（休市读上一交易日；cn/hk/us 三市场，US 仅盘中 core 时段写入）；query_min_bars= 历史 seal 档（raw__min1 按市场集合，盘后落库：CN 15:40 2026-11-28 起、HK 16:40 / US 凌晨 05:40 北京时间自 2026-12 起，滚动保留近期交易日，超窗受控报错）。 两面包字段同形（trading_day/bars{t,hm,close,volume,amount,n,...}）；分时（含 query_min_bars 与 query_min1_live）语义=分钟收盘+量额，**无 OHLC**； volume/amount 为当日**累计**，分钟增量=相邻行差分（SDK 客户端一行 diff 可得，零 EC）；ETF（沪 51/52/56/58、深 159，共 1600+ 只）日线有数据；分钟线（2026-12 起） 与股票同链路：15s warm 独立 cron（ETF 权威清单缓存）+ 15:40 etf_min1_seal_cn 落同一 raw__min1/cn_kline_min 与 mkt.kline_min。min1/min_bars 已放开；query_last_live / query_bars_live 仍拦截（ETF 日 K warm 未做）。ETF 档 从上线日起累积，无上线前历史；HK/US 分钟线（2026-12-02 三市场补齐）：min1（盘中 live memo）与 min_bars（历史 seal 档）同入口；码制=港股 5 位补零（00700，hk. 前缀可选）/美股裸 ticker（AAPL）。 seal 链 min1_seal_hk（16:40）/min1_seal_us（05:40，US trading_day=刚结束的美股 交易日）；raw 落 raw__min1/{hk,us}_kline_min，V2 同集合 mkt.kline_min 靠 hk./us. 前缀区分（对 SDK 透明）。从上线日起累积，无上线前历史；query_bars_live 读预热变量而非实时请求：冷缓存返回空数组（尚未预热）， 语义不是「该标的无数据」；按防坑清单不得把空数组当 0 或静默降级， 需显式标注缓存状态，或改用 query_bars 取已入库日 K；指数键（index.hs300 / 399xxx）在 query_last_live / query_last_live_many / query_min1_live 三个个股盘中入口下无数据；上游另有 query_index_last_live / query_index_last_live_many / query_index_min1_live / query_index_min1_live_meta。 SDK 不自动改写路由，调用方须显式选指数入口；返回空 MAP 或 nil 属入口不匹配， 不得解读为「指数无行情」；返回根数：财报季 query_bars 不因披露进度截断；日频回测口径仍按已披露数据截断；脚本原生 volume 为手（仅 cn/ETF）；港美上游即股——SDK 的手×100 换算只在 market="cn" 生效，港美原值直出；换算后守护 volume×close≈amount 不变量 （query_bars_adj 为复权价，不套该不变量）；_units="native"/_raw=True 可取原值
 - `kline.query_bars`（历史 K 线）：财报季不因披露进度截断
 - `kline.query_bars_period`（历史 K 线（周/月周期））：周/月 K 为服务端预派生（由日线聚合，日期=周期末交易日），不是客户端重采样；指数键只有日频：period 非 D 返回空数组（不静默降级成日K）；美股周/月自 2026-11 起由上游日更管线派生；更早周期为历史快照；不套 volume_amount 不变量：volume×close/amount 恒等于「期末价/期内成交均价」， 日线两者近似相等，聚合周期则天然偏离（实测月线 2,269 样本落在 [0.07, 2.59]， 周线 3,600 样本 [0.85, 1.15]）；拆股月与早年 amount 口径差异会放大到数倍， 套用 [0.4, 2.5] 会把正常序列判成单位漂移

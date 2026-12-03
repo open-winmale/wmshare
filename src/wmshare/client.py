@@ -1715,6 +1715,13 @@ class Client:
             if s.isdigit() and len(s) in (5, 6):
                 return infer_market(s)
             if not s.isdigit() and name.startswith(self._MARKET_INFER_ALPHA_PREFIXES):
+                # 指数/行业选择器键不是美股 ticker：index.hs300 / industry.S11 /
+                # 399300.INDEX 的市场由会话（或显式 market）决定。此前一律猜 us，
+                # 把 cn 指数查到 us 库 → index.bars/kline.bars(index.*) 全空
+                # （2026-12-03 生产实证）。
+                low = s.lower()
+                if low.startswith(("index.", "industry.")) or low.endswith(".index"):
+                    return None
                 return "us"
         return None
 

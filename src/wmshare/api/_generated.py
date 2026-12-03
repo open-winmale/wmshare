@@ -986,6 +986,7 @@ class ForecastNS(_Ns):
     域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
     - 可用性：仅 A 股（交易所业绩预告/快报披露）
     - 预告为区间（下限/上限）；快报为披露的近似单值——两者在报告期正式报表发布前使用
+    - 未披露的数值字段为 null（不补 0）——0 是合法预测值，补 0 会把「未披露」 伪装成「预测为零」（如扣非上下限仅在原文披露时给值）
     - 脚本原生 np_amp_* / rev_amp_* / np_yoy / rev_yoy / roe 为百分数；SDK 已换算为 小数并守护范围；_units="native"/_raw=True 取脚本原值
     - 预告/快报幅度与同比的下界由 -1 放宽到 -100：净利由盈转亏时降幅可远超 负一百个百分点，实测有 -443.09%（换算后 -4.4309）的合法行，原下界会让 默认调用抛 DataError。量级错配仍由 units.percent 与单位矩阵审计守护
     """
@@ -1621,7 +1622,7 @@ class IntlNS(_Ns):
     域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
     - 客户端 market 参数须与标的注册市场一致：cn 客户端调港美股代码会 400 market mismatch（v1.1.0 起如实标注）
     - A股标的调用多返回空（对应数据集为港美股口径）
-    - 港股盈利预测 = 市场一致预期汇总（按财政年度，无机构名称字段）；分券商明细 （证券商/评级/目标价/更新日期）走 query_profit_forecast_detail。数值为披露 原文口径不做换算，币种随披露主体（currency 字段=CNY/HKD/USD 等）：纯利=百万 披露币、每股盈利/每股派息=分或仙（如 00700 纯利 226795 = 2.27 千亿人民币、 00005 每股 167.1 美仙 = 1.671 美元），目标价为港元（2026-12-02 三币种实测）
+    - 港股盈利预测 = 市场一致预期汇总（按财政年度；org_name/rating_name/ target_price 恒为空串/空值，不是分券商数据）；分券商明细 （证券商/评级/目标价/更新日期）走 query_profit_forecast_detail。数值为披露 原文口径不做换算，币种随披露主体（currency 字段=CNY/HKD/USD 等）：纯利=百万 披露币、每股盈利/每股派息=分或仙（如 00700 纯利 226795 = 2.27 千亿人民币、 00005 每股 167.1 美仙 = 1.671 美元），目标价为港元（2026-12-02 三币种实测）
     - issue_info 为美股发行快照（发行价/数量/日期），字段以披露源为准
     - SEC 申报（2026-12 新增）覆盖边界：来自 EDGAR 全市场日窗发现链，自 2026-07-31 起累积，**不是历史申报全量**；发现面 18 类（内部人 3/4/5 与 DEF 14A / SC 13G 代理类不在面内，见 filing_forms）；PDF 层约 9.6% 行有 PDF_OSS_URL，缺失不阻塞行； url 由 cik+accession+primary_document 拼出，缺料时为空串
     """
@@ -2790,7 +2791,7 @@ class Pdf_docNS(_Ns):
 
 :param opts: {stock_code/symbol, title, announce_date_from/to, status, kind, limit, skip}
 
-:returns: ARR · 命中文档元数据行（2026-11-30 实拍键位；含 text 正文预览与抓取任务元数据）
+:returns: ARR · 命中文档元数据行（不含正文；正文用 read_text/read_markdown）
         """
         kw: dict[str, Any] = {}
         if opts is not None:
@@ -2943,7 +2944,7 @@ class SegmentsNS(_Ns):
 
 :param opts: {limit: 条数}（source 不适用，固定标签口径）
 
-:returns: ARR · 分部行（name + ratio 占比，小数；tr/cost 恒 0，margin 为 nil）
+:returns: ARR · 分部行（name + ratio 占比，小数；tr/cost 为 nil——主营标签仅披露占比）
         """
         kw: dict[str, Any] = {"sym": sym}
         if opts is not None:

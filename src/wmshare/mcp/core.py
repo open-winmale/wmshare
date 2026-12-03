@@ -177,7 +177,11 @@ def _provenance(runtime: MCPRuntime | None, data: Any = None) -> dict[str, Any]:
     matched = _ISO_DATE.match(as_of)
     assert matched is not None
     try:
-        age_days = (now.date() - date(*(int(g) for g in matched.groups()))).days
+        # 数据日期是无时区自然日（披露/交易日），由同一时刻快照 now 换算本地自然日：
+        # 与调用端 date.today() 同口径且与 retrieved_at 共享单次取时钟，避免 UTC 与
+        # 本地跨日时段（如 UTC+8 00:00-08:00）差 1 天或跨午夜竞态。
+        age_days = (now.astimezone().date()
+                    - date(*(int(g) for g in matched.groups()))).days
     except ValueError:  # 非法日期（如 2026-13-40）不伪造新鲜度
         out["data_freshness"] = "unknown"
         return out

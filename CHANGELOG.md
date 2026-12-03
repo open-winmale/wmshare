@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.13.1] - 2026-12-03
+
+补丁批次：修复指数/行业键市场推断、Python 3.14 MCP `outputSchema` 兼容、文档样本方向与多处口径/示例刷新。接口签名与返回形态无变化。
+
+### Fixed
+
+- **指数 K 线市场误判**：`client._resolve_call_market` 此前对 `kline.*` 字母码一律推断 `market="us"`，把 `index.hs300`/`industry.S11`/`*.INDEX` 送去查美股库——选择器键改为跟随会话市场；配合上游 `index_quote_lib` 迁 V2 过滤，`index.bars`/`kline.bars(index.*)` 恢复返数。
+- **MCP `outputSchema` 在 Python 3.14 退化为空 object**：3.14 起 `functools.wraps` 不再共享内层注解、`inspect.signature` 沿 `__wrapped__` 读内层签名导致 `__annotations__` 覆写失效；改为显式设置 `wrapped.__signature__`（`eval_str=True`），29 个工具的字段级信封 schema 全量恢复。
+- **MCP `data_age_days` 跨日单时钟对齐**：`_provenance` 由同一 `now` 快照换算调用端本地自然日（`now.astimezone().date()`），与 `retrieved_at` 共享单次取时钟且与本地 `date.today()` 口径一致，避免 UTC 跨日差 1 天或跨午夜竞态。
+- **缺失数值不补 0 口径与目录说明**：配合上游 `forecast.p_num`、`segments`（`cost`/`tr`）与 `pdf_doc.search`（`text_chars`）在源未披露时改返 `null`，同步更新目录与文档说明；`valuation.daily_basic` 更新为引擎通常 T+1 交付口径。
+- **文档示例样本方向与一键测试刷新**：`gen_api_docs._sample_slice` 改为日期严格升序序列取尾部最新、榜单/新→旧披露取头部（覆盖 `file_date`/`settle_date`/`notice_date`/`sas` 等键）；`pdf_doc.find_by_url`/`find_by_key` 改用稳定真实键，全量样本刷新至 224/224 成功。
+- **示例与 live 冒烟修复**：`examples/40_hk_profit_forecast.py` 修正缺失目标价 `NaN` 打印为 `"nan 港元"`；`tests/test_live.py` 断言统一走 2.0 DataFrame `_rows()` 适配。
+
 ## [4.13.0] - 2026-12-02
 
 功能批次：港股盈利预测补齐分券商明细接口，修正一致预期口径与披露币种文档。

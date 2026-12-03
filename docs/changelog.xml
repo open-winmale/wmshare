@@ -5,8 +5,21 @@
     <link>https://github.com/open-winmale/wmshare</link>
     <description>wmshare 版本变更与接口弃用公告（由 CHANGELOG.md 生成）</description>
     <language>zh-CN</language>
-    <lastBuildDate>Wed, 02 Dec 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Thu, 03 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>wmshare 4.13.1 (2026-12-03)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.13.1</link>
+      <guid isPermaLink="false">wmshare:4.13.1</guid>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Fixed
+- **指数 K 线市场误判**：`client._resolve_call_market` 此前对 `kline.*` 字母码一律推断 `market=&quot;us&quot;`，把 `index.hs300`/`industry.S11`/`*.INDEX` 送去查美股库——选择器键改为跟随会话市场；配合上游 `index_quote_lib` 迁 V2 过滤，`index.bars`/`kline.bars(index.*)` 恢复返数。
+- **MCP `outputSchema` 在 Python 3.14 退化为空 object**：3.14 起 `functools.wraps` 不再共享内层注解、`inspect.signature` 沿 `__wrapped__` 读内层签名导致 `__annotations__` 覆写失效；改为显式设置 `wrapped.__signature__`（`eval_str=True`），29 个工具的字段级信封 schema 全量恢复。
+- **MCP `data_age_days` 跨日单时钟对齐**：`_provenance` 由同一 `now` 快照换算调用端本地自然日（`now.astimezone().date()`），与 `retrieved_at` 共享单次取时钟且与本地 `date.today()` 口径一致，避免 UTC 跨日差 1 天或跨午夜竞态。
+- **缺失数值不补 0 口径与目录说明**：配合上游 `forecast.p_num`、`segments`（`cost`/`tr`）与 `pdf_doc.search`（`text_chars`）在源未披露时改返 `null`，同步更新目录与文档说明；`valuation.daily_basic` 更新为引擎通常 T+1 交付口径。
+- **文档示例样本方向与一键测试刷新**：`gen_api_docs._sample_slice` 改为日期严格升序序列取尾部最新、榜单/新→旧披露取头部（覆盖 `file_date`/`settle_date`/`notice_date`/`sas` 等键）；`pdf_doc.find_by_url`/`find_by_key` 改用稳定真实键，全量样本刷新至 224/224 成功。
+- **示例与 live 冒烟修复**：`examples/40_hk_profit_forecast.py` 修正缺失目标价 `NaN` 打印为 `&quot;nan 港元&quot;`；`tests/test_live.py` 断言统一走 2.0 DataFrame `_rows()` 适配。</description>
+    </item>
     <item>
       <title>wmshare 4.13.0 (2026-12-02)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.13.0</link>
@@ -252,15 +265,6 @@ Changed
 
 Fixed
 - **股东增减持两处源端边界**：①`change_ratio`/`after_ratio` 上游偶发 &gt;100%（源缺陷； 全史实测 after_ratio 1,383/482,345 行、change_ratio 143 行）此前会落键并打穿量级 守护，令**整次** `holdertrade.by_date`/`by_symbol` 抛 DataError——现按缺失处理 （不落键、不补 0），守护范围保持 [0,1] 不放宽。</description>
-    </item>
-    <item>
-      <title>wmshare 4.7.0 (2026-11-28)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.7.0</link>
-      <guid isPermaLink="false">wmshare:4.7.0</guid>
-      <pubDate>Sat, 28 Nov 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **股东增减持新域 `market.holdertrade`**：`cli.holdertrade.by_date`（单公告日 全市场，按变动股数降序）/ `cli.holdertrade.by_symbol`（单票全史，date 升序）。 字段 date / symbol / holder / holder_type / holder_role / direction / change_vol / change_ratio / after_share / after_ratio / avg_price；量=股、 率=小数、价=元。可选字段源端为 NaN 时**省略键**（不补 0），调用方以缺失 判断「未披露」。数据链路四层（raw `cn_holder_trade` 一公告日一档 → BSSAA 清洗 `cn.holdertrade.LIST` → 脚本域 → SDK/MCP），全史 2010-01 起，@daily 日更。附 `examples/35_holder_trade.py`；MCP 走 `wmshare_market(domain=&quot;holdertrade&quot;, action=&quot;by_date&quot;|&quot;by_symbol&quot;)`。 口径：上游不返回交易发生日列，行只有公告日；holder_type G=高管 / C=大股东 （≥5%，含机构）/ P=机构投资者，以源披露为准。
-- **`estimate_cost` 补 holdertrade 两档实测**（`model=&quot;measured&quot;`，按生产 `metering.ec_cost` 冷/热实测校准，数值与日期见 note）。</description>
     </item>
   </channel>
 </rss>

@@ -217,6 +217,31 @@ def test_success_envelope_marks_live_when_data_as_of_is_recent():
     assert meta["data_age_days"] == 0
 
 
+def test_provenance_uses_single_clock_snapshot_in_local_date(monkeypatch):
+    """data_age_days 与 retrieved_at 共享同一 now 快照，按本地自然日计算不与 date.today() 偏移。"""
+    import datetime as _dt
+
+    cst = _dt.timezone(_dt.timedelta(hours=8))
+    fixed_utc = _dt.datetime(2026, 12, 2, 17, 0, 0, tzinfo=_dt.timezone.utc)  # CST 2026-12-03 01:00
+
+    class _FakeDateTime(_dt.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return fixed_utc if tz is _dt.timezone.utc else fixed_utc.astimezone(cst)
+
+        def astimezone(self, tz=None):
+            return super().astimezone(cst if tz is None else tz)
+
+    monkeypatch.setattr(core, "datetime", _FakeDateTime)
+    meta = core.success(MCPRuntime(), {"as_of": "2026-12-03"})["meta"]
+    assert meta["retrieved_at"] == "2026-12-02T17:00:00+00:00"
+    assert meta["data_age_days"] == 0
+    assert meta["data_freshness"] == "live"
+    meta_yest = core.success(MCPRuntime(), {"as_of": "2026-12-02"})["meta"]
+    assert meta_yest["data_age_days"] == 1
+    assert meta_yest["data_freshness"] == "live"
+
+
 def test_data_freshness_ignores_plain_date_column_on_series():
     # 升序时间序列首行是最旧点（AGENTS.md 防坑 3）：date 列不是"数据截止日"，
     # 不能拿它把整个结果误标 stale。只认 as_of/asof/updated_at 等显式截止键。

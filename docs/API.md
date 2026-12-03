@@ -2225,7 +2225,7 @@ cli.index.weights(key="index.hs300", top_n=10)
 **示例**
 
 ```python
-cli.index.valuation(key="index.hs300", points=8)
+cli.index.valuation(key="index.hs300", points=12)
 ```
 
 #### `cli.index.trend` — 指数估值趋势(周频)
@@ -4531,8 +4531,8 @@ cli.filings.latest("600519", kind="annual")
 | `announcement_id` | string? | — | — | 公告 ID |
 | `title` | string | — | — | 标题 |
 | `announce_date` | string | — | — | 披露日 |
-| `text_chars` | int | — | [0, 5e+07] | 正文字符数 |
-| `text` | string | — | — | 正文（预览） |
+| `text_chars` | int? | — | [0, 5e+07] | 正文字符数（未统计为 null） |
+| `text` | string? | — | — | 正文（search 不含正文，恒空） |
 | `has_markdown` | bool | — | — | 是否已有 markdown 产物 |
 | `convert_policy` | string | — | — | 转换策略 |
 | `source_url` | string | — | — | 原文链接 |
@@ -4677,7 +4677,7 @@ cli.pdf_doc.status(file_key="24ee091286398acebd9c44f354b64b8a73f8522f")
 **示例**
 
 ```python
-cli.pdf_doc.find_by_url(url="<公告行 url 字段>")
+cli.pdf_doc.find_by_url(url="pdf_doc://filing/600519/2021-12-31")
 ```
 
 #### `cli.pdf_doc.find_by_key` — 按文档键定位文档
@@ -4717,7 +4717,7 @@ cli.pdf_doc.find_by_url(url="<公告行 url 字段>")
 **示例**
 
 ```python
-cli.pdf_doc.find_by_key(file_key="<search() 行 file_key 字段>")
+cli.pdf_doc.find_by_key(file_key="24ee091286398acebd9c44f354b64b8a73f8522f")
 ```
 
 ### 业绩预告 / 快报 / 披露日历（`cli.forecast`）
@@ -5536,7 +5536,7 @@ cli.equity.query_pledge_org(limit=10)
 **示例**
 
 ```python
-cli.equity.query_institution_detail("600519", limit=10)
+cli.equity.query_institution_detail("600519", limit=3)
 ```
 
 #### `cli.equity.query_institution_summary` — 机构持仓占比
@@ -5566,7 +5566,7 @@ cli.equity.query_institution_detail("600519", limit=10)
 **示例**
 
 ```python
-cli.equity.query_institution_summary("600519", limit=10)
+cli.equity.query_institution_summary("600519", limit=3)
 ```
 
 #### `cli.equity.query_hgt` — 沪港通持股
@@ -7209,7 +7209,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 |---|---|---|---|---|---|---|
 | `segments.query_products` | 产品/商品分部 | 原始数据 | L0 | `sym:string` — 6 位裸码 · `opts:object?` — {source: clean\|raw, limit: 条数} | ARR · 分部行（名称/收入/成本/毛利率） | 量级界 `tr`、`cost`、`margin`、`ratio` | 例：`cli.call("segments.query_products", sym='000333', opts={})`
 | `segments.query_business` | 业务线分部 | 原始数据 | L0 | `sym:string` · `opts:object?` — 同 query_products | ARR · 分部行（结构同 query_products） | 量级界 `tr`、`cost`、`margin`、`ratio` | 例：`cli.call("segments.query_business", sym='600519', opts={})`
-| `segments.query_income` | 主营标签占比 | 原始数据 | L0 | `sym:string` · `opts:object?` — {limit: 条数}（source 不适用，固定标签口径） | ARR · 分部行（name + ratio 占比，小数；tr/cost 恒 0，margin 为 nil） | 量级界 `ratio` | 例：`cli.call("segments.query_income", sym='600519', opts={})`
+| `segments.query_income` | 主营标签占比 | 原始数据 | L0 | `sym:string` · `opts:object?` — {limit: 条数}（source 不适用，固定标签口径） | ARR · 分部行（name + ratio 占比，小数；tr/cost 为 nil——主营标签仅披露占比） | 量级界 `ratio` | 例：`cli.call("segments.query_income", sym='600519', opts={})`
 | `segments.query_region` | 地区/境内外分部 | 原始数据 | L0 | `sym:string` · `opts:object?` — {source: clean\|raw, limit: 条数} | MAP · clean 口径 {domestic, overseas, report_sas}（境内/外 各含 tr/pct/margin/yoy）； raw 返回 ARR 明细；无数据 nil | 量级界 `tr`、`pct`、`margin`、`yoy` | 例：`cli.call("segments.query_region", sym='600519', opts={})`
 | `segments.snapshot` | 经营分部截面快照 | 原始数据 | L0 | `sym:string` · `opts:object?` — 同 query_products | MAP · 快照 {overview, income, region, product, business, coverage} | 量级界 `tr`、`cost`、`margin`、`ratio`、`pct`、`yoy` | 例：`cli.call("segments.snapshot", sym='600519', opts={})`
 | `segments.coverage` | 分部披露覆盖度 | 原始数据 | L0 | `sym:string` | MAP · 各维是否有数据（has_income/has_region/has_products/has_business） | — | 例：`cli.call("segments.coverage", sym='600519')`
@@ -7228,7 +7228,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 #### 每日估值（`fund.valuation`）
 
 **性质**：指标 · **版本**：1.4.0  
-个股每日估值宽表（服务端物化 alt.valuation_daily，airflow pipeline.cn.valuation_daily 每日 17:05 物化（2026-11-24 起从 16:25 前移至引擎 估值交付点后，起跑带就绪探针至 17:30；当日行常态当日可见，引擎延迟交付时 回退 T-1）。每股每交易日一行，10 字段全部服务端现成口径直出，消费端零换算； **市值族与股本列同源**（total_mv = 当日不复权收盘 × 当日总股本， circ_mv = 当日不复权收盘 × 当日无限售股份），行内自洽。
+个股每日估值宽表（服务端物化 alt.valuation_daily，airflow pipeline.cn.valuation_daily 每日 17:05 物化。**引擎估值通常 T+1 交付**： 最新行通常为上一交易日（引擎当日提前交付时落当日，17:30 前未交付回退 T-1）。 每股每交易日一行，10 字段全部服务端现成口径直出，消费端零换算； **市值族与股本列同源**（total_mv = 当日不复权收盘 × 当日总股本， circ_mv = 当日不复权收盘 × 当日无限售股份），行内自洽。
 数据来源：服务端物化（kline × 财报 × 股本事件 × 分红事件，公式同平台现算核）。
 单位口径：pe_ttm=倍（MV ÷ NPTS_TTM，公告日 TTM）；pb=倍（MV ÷ 净资产，公告日时点前向填充）；ps=倍（MV ÷ TR_TTM）；pr=倍（PE_TTM ÷ ROE_TTM ÷ 100，市赚率）；total_mv=元（**当日**不复权收盘 × **当日**总股份，变更日含当日生效）；circ_mv=元（**当日**不复权收盘 × **当日无限售股份**——自由流通口径，2026-11-26 起）；turnover_rate=小数（0.012 = 1.2%）；dv_ttm=小数（0.03 = 3%，DPS_TTM ÷ CLOSE）；total_share=股（当日总股本）；float_share=股（当日**无限售股份**——自由流通股本，2026-11-26 起；早年档位无该字段时回退「流通股份」）。
 - 可用性：仅 A 股（CN 专用表；HK/US 无流通股份源，诚实缺列不建表）
@@ -7297,6 +7297,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 单位口径：money=元（预告/快报区间与单期金额）；yoy=小数（0.1467 = 14.67%；SDK 自动由脚本的百分数口径换算）；date=YYYY-MM-DD。
 - 可用性：仅 A 股（交易所业绩预告/快报披露）
 - 预告为区间（下限/上限）；快报为披露的近似单值——两者在报告期正式报表发布前使用
+- 未披露的数值字段为 null（不补 0）——0 是合法预测值，补 0 会把「未披露」 伪装成「预测为零」（如扣非上下限仅在原文披露时给值）
 - 脚本原生 np_amp_* / rev_amp_* / np_yoy / rev_yoy / roe 为百分数；SDK 已换算为 小数并守护范围；_units="native"/_raw=True 取脚本原值
 - 预告/快报幅度与同比的下界由 -1 放宽到 -100：净利由盈转亏时降幅可远超 负一百个百分点，实测有 -443.09%（换算后 -4.4309）的合法行，原下界会让 默认调用抛 DataError。量级错配仍由 units.percent 与单位矩阵审计守护
 
@@ -7407,11 +7408,11 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `pdf_doc.search` | PDF 文档检索 | 原始数据 | L0 | `opts:object?` — {stock_code/symbol, title, announce_date_from/to, status, kind, limit, skip} | ARR · 命中文档元数据行（2026-11-30 实拍键位；含 text 正文预览与抓取任务元数据） | 量级界 `text_chars` | 例：`cli.call("pdf_doc.search", opts={'stock_code': '600519', 'limit': 10})`
+| `pdf_doc.search` | PDF 文档检索 | 原始数据 | L0 | `opts:object?` — {stock_code/symbol, title, announce_date_from/to, status, kind, limit, skip} | ARR · 命中文档元数据行（不含正文；正文用 read_text/read_markdown） | 量级界 `text_chars` | 例：`cli.call("pdf_doc.search", opts={'stock_code': '600519', 'limit': 10})`
 | `pdf_doc.read_text` | 读 PDF 提取正文 | 原始数据 | L0 | `file_key:string` — 文档键；与 source_url 至少给一个 · `source_url:string?` — 原文链接 | MAP · 正文与状态 | — | 例：`cli.call("pdf_doc.read_text", file_key='xxx', source_url='')`
 | `pdf_doc.read_markdown` | 读财报 markdown/经营评述 | 原始数据 | L0 | `file_key:string?` — 文档键；与 source_url/stock_code 至少给一个 · `source_url:string?` — 原文链接 · `stock_code:string?` — 6 位裸码（定期报告定位用） · `period:string?` — 报告期（如 2024） | MAP · markdown 挂接或经营评述正文 | — | 例：`cli.call("pdf_doc.read_markdown", file_key='', source_url='', stock_code='600519', period='2024')`
 | `pdf_doc.status` | PDF 文档状态 | 原始数据 | L0 | `file_key:string` — 文档键；与 source_url 至少给一个 · `source_url:string?` — 原文链接 | MAP · 转换状态 | — | 例：`cli.call("pdf_doc.status", file_key='xxx', source_url='')`
-| `pdf_doc.find_by_url` | 按原文链接定位文档 | 原始数据 | L0 | `url:string` | MAP · 原始文档行或 nil（字段同 find_by_key 原始文档行） | — | 例：`cli.call("pdf_doc.find_by_url", url='https://...')`
+| `pdf_doc.find_by_url` | 按原文链接定位文档 | 原始数据 | L0 | `url:string` | MAP · 原始文档行或 nil（字段同 find_by_key 原始文档行） | — | 例：`cli.call("pdf_doc.find_by_url", url='pdf_doc://filing/600519/2021-12-31')`
 | `pdf_doc.find_by_key` | 按文档键定位文档 | 原始数据 | L0 | `file_key:string` | MAP · 原始文档行或 nil（2026-11-30 实拍键位） | — | 例：`cli.call("pdf_doc.find_by_key", file_key='xxx')`
 | `pdf_doc.submit` | 提交 PDF 抓取任务 | 原始数据 | L1 | `source_url:any` · `meta:any`（签名） | MAP · {ok, item, note/via}（需 ops:pipeline 能力） | — | 例：`cli.call("pdf_doc.submit", source_url='https://', meta={})`
 | `pdf_doc.ensure` | 确保正文就绪（查即提交） | 原始数据 | L1 | `stock_code:any` · `title:any` · `announce_date:any` · `source_url:any` · `meta:any`（签名） | MAP · 正文行（就绪即返回，未就绪挂任务） | — | 例：`cli.call("pdf_doc.ensure", stock_code='600519', title='年报', announce_date='', source_url='', meta={})`
@@ -7526,7 +7527,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 单位口径：shares=股（持股数/沽空量）；ratio=小数（占比字段已由百分数换算）；price=披露币种（目标价/发行价随市场币种，不做汇率换算）。
 - 客户端 market 参数须与标的注册市场一致：cn 客户端调港美股代码会 400 market mismatch（v1.1.0 起如实标注）
 - A股标的调用多返回空（对应数据集为港美股口径）
-- 港股盈利预测 = 市场一致预期汇总（按财政年度，无机构名称字段）；分券商明细 （证券商/评级/目标价/更新日期）走 query_profit_forecast_detail。数值为披露 原文口径不做换算，币种随披露主体（currency 字段=CNY/HKD/USD 等）：纯利=百万 披露币、每股盈利/每股派息=分或仙（如 00700 纯利 226795 = 2.27 千亿人民币、 00005 每股 167.1 美仙 = 1.671 美元），目标价为港元（2026-12-02 三币种实测）
+- 港股盈利预测 = 市场一致预期汇总（按财政年度；org_name/rating_name/ target_price 恒为空串/空值，不是分券商数据）；分券商明细 （证券商/评级/目标价/更新日期）走 query_profit_forecast_detail。数值为披露 原文口径不做换算，币种随披露主体（currency 字段=CNY/HKD/USD 等）：纯利=百万 披露币、每股盈利/每股派息=分或仙（如 00700 纯利 226795 = 2.27 千亿人民币、 00005 每股 167.1 美仙 = 1.671 美元），目标价为港元（2026-12-02 三币种实测）
 - issue_info 为美股发行快照（发行价/数量/日期），字段以披露源为准
 - SEC 申报（2026-12 新增）覆盖边界：来自 EDGAR 全市场日窗发现链，自 2026-07-31 起累积，**不是历史申报全量**；发现面 18 类（内部人 3/4/5 与 DEF 14A / SC 13G 代理类不在面内，见 filing_forms）；PDF 层约 9.6% 行有 PDF_OSS_URL，缺失不阻塞行； url 由 cik+accession+primary_document 拼出，缺料时为空串
 

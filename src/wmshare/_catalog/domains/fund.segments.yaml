@@ -77,7 +77,7 @@ functions:
       - {name: sym, type: string, required: true}
       - {name: opts, type: object, required: false, desc: '{limit: 条数}（source 不适用，固定标签口径）'}
     returns:
-      desc: ARR · 分部行（name + ratio 占比，小数；tr/cost 恒 0，margin 为 nil）
+      desc: ARR · 分部行（name + ratio 占比，小数；tr/cost 为 nil——主营标签仅披露占比）
       shape:
         kind: array
         items:

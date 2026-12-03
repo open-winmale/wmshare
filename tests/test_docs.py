@@ -1271,3 +1271,32 @@ def test_api_pack_example_symbol_matches_payload_symbol():
             if first != payload_sym:
                 bad.append(f"{i['key']}: 示例用 {first}，payload 用 {payload_sym}")
     assert not bad, "示例与一键测试标的不一致：\n  " + "\n  ".join(bad)
+
+
+def test_sample_slice_matches_data_direction():
+    """文档样本切片：日期升序取最新尾部；新→旧/榜单/无日期取头部。
+
+    旧实现一律取尾部：排名榜（净流入降序）截到尾部全零行、披露列表（新→旧）
+    截到最旧一期，文档示例与新鲜度审计都会被误导（2026-12-03 实证）。
+    """
+    import sys
+    sys.path.insert(0, str(REPO / "tools"))
+    from gen_api_docs import _sample_slice  # noqa: E402
+
+    asc = [{"date": f"2026-01-{i:02d}", "v": i} for i in range(1, 9)]
+    assert [r["v"] for r in _sample_slice(asc, 3)] == [6, 7, 8]
+    desc = list(reversed(asc))
+    assert [r["v"] for r in _sample_slice(desc, 3)] == [8, 7, 6]
+    # 全同日期=榜单/快照：取头部（首行=最优），不取尾部
+    snap = [{"date": "2026-01-01", "rank": i} for i in range(8)]
+    assert [r["rank"] for r in _sample_slice(snap, 3)] == [0, 1, 2]
+    # 无日期列（如 moneyflow.board）：头部
+    board = [{"symbol": str(i), "net_mf": -i} for i in range(8)]
+    assert [r["symbol"] for r in _sample_slice(board, 3)] == ["0", "1", "2"]
+    # 扩展日期键：file_date 降序取头部、sas 升序取尾部
+    filings = [{"file_date": f"2026-11-{d:02d}", "id": d} for d in (25, 20, 15, 10)]
+    assert [r["id"] for r in _sample_slice(filings, 2)] == [25, 20]
+    sas_asc = [{"sas": f"2026:D{i:03d}", "v": i} for i in (1, 2, 3, 4)]
+    assert [r["v"] for r in _sample_slice(sas_asc, 2)] == [3, 4]
+    # 标量序列沿用尾部（时序契约）
+    assert _sample_slice([1, 2, 3, 4], 2) == [3, 4]

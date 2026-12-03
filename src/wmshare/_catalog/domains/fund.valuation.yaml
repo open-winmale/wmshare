@@ -5,9 +5,9 @@ kind: computed
 category: fundamentals
 priority: P0
 description: 个股每日估值宽表（服务端物化 alt.valuation_daily，airflow
-  pipeline.cn.valuation_daily 每日 17:05 物化（2026-11-24 起从 16:25 前移至引擎
-  估值交付点后，起跑带就绪探针至 17:30；当日行常态当日可见，引擎延迟交付时
-  回退 T-1）。每股每交易日一行，10 字段全部服务端现成口径直出，消费端零换算；
+  pipeline.cn.valuation_daily 每日 17:05 物化。**引擎估值通常 T+1 交付**：
+  最新行通常为上一交易日（引擎当日提前交付时落当日，17:30 前未交付回退 T-1）。
+  每股每交易日一行，10 字段全部服务端现成口径直出，消费端零换算；
   **市值族与股本列同源**（total_mv = 当日不复权收盘 × 当日总股本，
   circ_mv = 当日不复权收盘 × 当日无限售股份），行内自洽。
 data_origin: [服务端物化（kline × 财报 × 股本事件 × 分红事件，公式同平台现算核）]

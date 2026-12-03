@@ -5786,8 +5786,8 @@
             {
               "name": "text_chars",
               "type": "int",
-              "optional": false,
-              "desc": "正文字符数",
+              "optional": true,
+              "desc": "正文字符数（未统计为 null）",
               "range": [
                 0,
                 50000000.0
@@ -5796,8 +5796,8 @@
             {
               "name": "text",
               "type": "string",
-              "optional": false,
-              "desc": "正文（预览）"
+              "optional": true,
+              "desc": "正文（search 不含正文，恒空）"
             },
             {
               "name": "has_markdown",

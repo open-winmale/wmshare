@@ -17,7 +17,8 @@ requires: {path: sys/intl/init.xs, preloaded: true}
 notes:
   - '客户端 market 参数须与标的注册市场一致：cn 客户端调港美股代码会 400 market mismatch（v1.1.0 起如实标注）'
   - 'A股标的调用多返回空（对应数据集为港美股口径）'
-  - '港股盈利预测 = 市场一致预期汇总（按财政年度，无机构名称字段）；分券商明细
+  - '港股盈利预测 = 市场一致预期汇总（按财政年度；org_name/rating_name/
+    target_price 恒为空串/空值，不是分券商数据）；分券商明细
     （证券商/评级/目标价/更新日期）走 query_profit_forecast_detail。数值为披露
     原文口径不做换算，币种随披露主体（currency 字段=CNY/HKD/USD 等）：纯利=百万
     披露币、每股盈利/每股派息=分或仙（如 00700 纯利 226795 = 2.27 千亿人民币、

@@ -623,6 +623,12 @@ def test_call_market_inference_and_precedence(cli):
     # 字母码仅在 kline/notice 白名单域推断 us
     cli.kline.snapshot("AAPL")
     assert cli.session.calls[-1]["json"]["market"] == "us"
+    # 指数/行业选择器键不是美股 ticker：不推断 us，跟随会话 cn
+    # （否则 index.hs300 会去查 us 库，index.bars/kline.bars(index.*) 全空）
+    cli.call("kline.query_bars", sym="index.hs300", limit=3)
+    body_idx = cli.session.calls[-1]["json"]
+    assert body_idx["market"] == "cn", "index.* 选择器键不应推断 us"
+    assert "INDEX.HS300" in " ".join(body_idx["xs_lines"])
     # 显式 kwargs market 优先且仍进脚本参数行（notice 族目录参数）
     cli.notice.find("00550", "2026-11-28", "2026-11-30", keyword="年报", market="hk")
     body2 = cli.session.calls[-1]["json"]

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.13.0",
+    "version": "4.13.1",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 2990 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -6664,7 +6664,7 @@
       "post": {
         "operationId": "valuation_daily_basic",
         "summary": "个股每日估值序列（服务端物化宽表 ``valuation_daily``，仅 CN）。",
-        "description": "每股每交易日一行（airflow pipeline.cn.valuation_daily 每日 17:05 物化、、就绪探针至 17:30），10 字段全部服务端现成口径直出、2.0 基础单位、（率=小数、额=元、量=股）：``pe_ttm/pb/ps/pr``（HIST_STATS 同核，公告日、PIT）、``total_mv/total_share``（**当日**收盘 × **当日**总股本）、、``circ_mv/float_share``（**当日**收盘 × **当日无限售股份** = 自由流通、口径，2026-11-26 起；行内自洽 ``circ_mv / float_share`` == 当日 close，、且常态 ``circ_mv ≤ total_mv``）、``turnover_rate``、``dv_ttm``。数据自、物化日起可用；历史回填深度见域目录 notes（诚实缺行，不伪造）。、.. note::、``circ_mv``/``float_share`` 的口径在 4.3.0 由上游「流通股份」（恒等于、总股本）改为「无限售股份」。**历史行以 repair 窗口为界**：窗口外旧行、仍是旧口径，同一条序列可能有一次跳变；需要口径一致的长历史请用、``total_mv``。、:returns: 统一信封 ``{ok, as_of, data, meta}``；``data`` 为长表、``[{date, symbol, field, value}...]``，按 ``(date, field)`` 升序、（同一天内按字段名）；``as_of`` 为表内最新行日期（与过滤区间无关，、供调用方判新鲜度）。、成本与窗口：服务端单次读窗口上限 1,500 个日文档；超窗时、``meta.window.truncated=True``，SDK 按 ``oldest_scanned`` 自动翻页、补齐（上限 10 片）。全窗口回拉 ≈2~2.6 万 EC/票，按需给近期、``begin`` 最省。、valuation.daily_basic（服务端物化 alt.valuation_daily）。SDK 调用：`cli.valuation.daily_basic(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "每股每交易日一行（airflow pipeline.cn.valuation_daily 每日 17:05 物化、、就绪探针至 17:30；**引擎估值通常 T+1 交付，最新行通常为上一交易日**，、引擎当日提前交付时落当日、17:30 前未交付则回退 T-1），10 字段全部、服务端现成口径直出、2.0 基础单位、（率=小数、额=元、量=股）：``pe_ttm/pb/ps/pr``（HIST_STATS 同核，公告日、PIT）、``total_mv/total_share``（**当日**收盘 × **当日**总股本）、、``circ_mv/float_share``（**当日**收盘 × **当日无限售股份** = 自由流通、口径，2026-11-26 起；行内自洽 ``circ_mv / float_share`` == 当日 close，、且常态 ``circ_mv ≤ total_mv``）、``turnover_rate``、``dv_ttm``。数据自、物化日起可用；历史回填深度见域目录 notes（诚实缺行，不伪造）。、.. note::、``circ_mv``/``float_share`` 的口径在 4.3.0 由上游「流通股份」（恒等于、总股本）改为「无限售股份」。**历史行以 repair 窗口为界**：窗口外旧行、仍是旧口径，同一条序列可能有一次跳变；需要口径一致的长历史请用、``total_mv``。、:returns: 统一信封 ``{ok, as_of, data, meta}``；``data`` 为长表、``[{date, symbol, field, value}...]``，按 ``(date, field)`` 升序、（同一天内按字段名）；``as_of`` 为表内最新行日期（与过滤区间无关，、供调用方判新鲜度）。、成本与窗口：服务端单次读窗口上限 1,500 个日文档；超窗时、``meta.window.truncated=True``，SDK 按 ``oldest_scanned`` 自动翻页、补齐（上限 10 片）。全窗口回拉 ≈2~2.6 万 EC/票，按需给近期、``begin`` 最省。、valuation.daily_basic（服务端物化 alt.valuation_daily）。SDK 调用：`cli.valuation.daily_basic(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "财务基本面"
         ],
@@ -8723,11 +8723,11 @@
                       },
                       "text_chars": {
                         "type": "integer",
-                        "description": "正文字符数"
+                        "description": "正文字符数（未统计为 null）"
                       },
                       "text": {
                         "type": "string",
-                        "description": "正文（预览）"
+                        "description": "正文（search 不含正文，恒空）"
                       },
                       "has_markdown": {
                         "type": "boolean",
@@ -15469,7 +15469,7 @@
       "post": {
         "operationId": "intl_query_profit_forecast",
         "summary": "港股盈利预测（市场一致预期汇总：财政年度/纯利/每股盈利等）。",
-        "description": "港股盈利预测场景：按财政年度的市场一致预期汇总行（纯利/每股盈利/、每股派息/每股资产净值/最高/最低），**不含机构名称**——分券商明细、（证券商/评级/目标价/更新日期）走 ``query_profit_forecast_detail()``。、数值为披露原文口径**不做换算**，币种随披露主体（``currency`` 列、=CNY/HKD/USD 等）：纯利=百万披露币、每股盈利/每股派息=分或仙、（如 00700 每股 2493.55 分 = 24.94 元人民币、00005 每股 167.1 美仙、= 1.671 美元），直接当「港元」用会出错（2026-12-02 三币种实测）。、底层目录函数 `intl.query_profit_forecast`。SDK 调用：`cli.intl.query_profit_forecast(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "港股盈利预测场景：按财政年度的市场一致预期汇总行（纯利/每股盈利/、每股派息/每股资产净值/最高/最低），**无分券商数据**——``org_name``/、``rating_name``/``target_price`` 恒为空串/空值；证券商/评级/目标价/、更新日期走 ``query_profit_forecast_detail()``。、数值为披露原文口径**不做换算**，币种随披露主体（``currency`` 列、=CNY/HKD/USD 等）：纯利=百万披露币、每股盈利/每股派息=分或仙、（如 00700 每股 2493.55 分 = 24.94 元人民币、00005 每股 167.1 美仙、= 1.671 美元），直接当「港元」用会出错（2026-12-02 三币种实测）。、底层目录函数 `intl.query_profit_forecast`。SDK 调用：`cli.intl.query_profit_forecast(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "参考数据"
         ],

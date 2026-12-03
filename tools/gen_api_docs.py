@@ -1208,12 +1208,40 @@ def _capture_eval_payload(ns: str, method: str, attempts: list[dict]) -> dict | 
     return None
 
 
+_SAMPLE_DATE_KEYS = re.compile(
+    r"^(d|date|trade_date|trading_day|period|report_date|ann_date|publish_date|"
+    r"query_date|as_of|day|month|year|end_date|start_date|ex_date|nav_date|"
+    r"holder_date|change_date|file_date|settle_date|notice_date|sas)$", re.I)
+
+
+def _sample_slice(rows: list, cap: int) -> list:
+    """行样本切片：日期升序序列取尾部（最新），其余取头部。
+
+    旧实现一律取尾部——对 date 升序的序列正确，但排名榜（无日期/按净额降序）
+    会截到尾部全零行、新→旧披露列表会截到最旧一行，文档示例与新鲜度审计都被
+    误导。按首行日期字段判断：可解析且非降序 → 尾部；否则头部。
+    """
+    if not rows:
+        return rows
+    first = rows[0]
+    if not isinstance(first, dict):
+        return rows[-cap:]
+    key = next((k for k in first if _SAMPLE_DATE_KEYS.match(str(k))), None)
+    if key:
+        vals = [str(r.get(key) or "") for r in rows if isinstance(r, dict)]
+        vals = [v for v in vals if v]
+        # 全同日期是快照/榜单：取头部（榜单首行=最优），不是「升序序列」
+        if len(set(vals)) > 1 and vals == sorted(vals):
+            return rows[-cap:]
+    return rows[:cap]
+
+
 def _json_safe(v: object, depth: int = 0,
                row_cap: int = ROW_CAP, text_cap: int = TEXT_CAP) -> object:
     """示例响应行 → 可序列化 JSON：NaN/Inf→None、长文本截断、行数封顶。
 
-    行列表取**尾部** row_cap 行——SDK 契约是 date 升序(旧→新),头部是最旧行,
-    文档示例与新鲜度审计都要最新行。
+    行列表按日期方向取样本（`_sample_slice`）：升序时序取最新尾部，排名/
+    新→旧列表取头部——文档示例要展示有代表性、且是最新/最高的行。
     """
     if depth > 6:
         return str(v)
@@ -1224,10 +1252,11 @@ def _json_safe(v: object, depth: int = 0,
     if isinstance(v, dict):
         return {str(k): _json_safe(x, depth + 1, row_cap, text_cap) for k, x in v.items()}
     if isinstance(v, (list, tuple)):
-        return [_json_safe(x, depth + 1, row_cap, text_cap) for x in v[-row_cap:]]
+        return [_json_safe(x, depth + 1, row_cap, text_cap)
+                for x in _sample_slice(list(v), row_cap)]
     if hasattr(v, "to_dict"):  # DataFrame → 行数组
         return [_json_safe(r, depth + 1, row_cap, text_cap)
-                for r in v.to_dict("records")[-row_cap:]]
+                for r in _sample_slice(v.to_dict("records"), row_cap)]
     if hasattr(v, "results"):  # BatchResult → 逐票 MAP
         return _json_safe(dict(v.results), depth + 1, row_cap, text_cap)
     if v is None or isinstance(v, (bool, int, str)):

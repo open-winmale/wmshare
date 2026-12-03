@@ -27,7 +27,7 @@ functions:
       - {name: opts, type: object, required: false, desc: '{stock_code/symbol, title, announce_date_from/to, status, kind, limit, skip}'}
     ranges: {text_chars: [0, 5.0e+7]}
     returns:
-      desc: ARR · 命中文档元数据行（2026-11-30 实拍键位；含 text 正文预览与抓取任务元数据）
+      desc: ARR · 命中文档元数据行（不含正文；正文用 read_text/read_markdown）
       shape:
         kind: array
         items:
@@ -41,8 +41,8 @@ functions:
             - {name: announcement_id, type: string, cn: 公告 ID, optional: true}
             - {name: title, type: string, cn: 标题}
             - {name: announce_date, type: string, cn: 披露日}
-            - {name: text_chars, type: int, cn: 正文字符数}
-            - {name: text, type: string, cn: 正文（预览）}
+            - {name: text_chars, type: int, cn: 正文字符数（未统计为 null）, optional: true}
+            - {name: text, type: string, cn: 正文（search 不含正文，恒空）, optional: true}
             - {name: has_markdown, type: bool, cn: 是否已有 markdown 产物}
             - {name: convert_policy, type: string, cn: 转换策略}
             - {name: source_url, type: string, cn: 原文链接}
@@ -156,7 +156,7 @@ functions:
           - {name: task, type: object, cn: 抓取任务信息, optional: true}
           - {name: artifacts, type: object, cn: 产物清单, optional: true}
           - {name: error, type: string, cn: 错误码（无错为空）, optional: true}
-    example: 'pdf_doc.find_by_url("https://...")'
+    example: 'pdf_doc.find_by_url("pdf_doc://filing/600519/2021-12-31")'
   - name: pdf_doc.find_by_key
     cn: 按文档键定位文档
     kind: raw

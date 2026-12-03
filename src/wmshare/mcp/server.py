@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import functools
+import inspect
 import json
 from collections.abc import Callable
 from typing import Annotated, Any, Literal
@@ -140,11 +141,19 @@ def build_server(runtime: MCPRuntime | None = None) -> FastMCP:
                 return tool_fn(*args, **kwargs)
             except Exception as exc:  # MCP boundary converts failures to data.
                 return error(exc, rt)
-        # wire 级 outputSchema：functools.wraps 按引用共享 __annotations__，就地覆写
-        # return 键对内层函数同样生效；FastMCP 沿 __wrapped__ 链读内层注解，生成
-        # 字段级 Envelope schema（spike 实证 mcp 1.27.1 成功/错误两路径均过校验）。
+        # wire 级 outputSchema：FastMCP 用 inspect.signature 读返回注解并生成字段级
+        # Envelope schema（spike 实证 mcp 1.27.1 成功/错误两路径均过校验）。
+        # 不能只改 __annotations__：Python ≤3.13 的 functools.wraps 按引用共享内层
+        # 注解，就地覆写有效；3.14 起 wraps 复制注解且 inspect.signature 沿
+        # __wrapped__ 读内层签名——覆写丢失，schema 退化为空 object。显式设置
+        # __signature__ 跨版本稳定（参数注解仍来自内层签名）。
         # 内层源码注解保持 dict[str, Any] 不动——mypy 读源码，不受运行时覆写影响。
         wrapped.__annotations__["return"] = Envelope
+        # eval_str：本模块有 from __future__ import annotations，签名里的参数注解
+        # 是字符串；FastMCP 对自带 __signature__ 的 callable 不再二次求值，必须先
+        # 在定义模块作用域解析（OutputArg/MaxRowsArg 等），否则 Pydantic 建型失败。
+        wrapped.__signature__ = inspect.signature(  # type: ignore[attr-defined]
+            tool_fn, eval_str=True).replace(return_annotation=Envelope)
         return wrapped
 
     @mcp.tool()

@@ -30,7 +30,7 @@ EXAMPLE_VALUES = {
     "years": "3", "scope": '"合并"', "n": "30", "limit": "10",
     "symbols": '["600519", "000001"]', "date": '"2026-06-30"',
     "min_chg": "0.10", "min_ratio": "1.5", "desc": "True",
-    "key": '"index.hs300"', "top_n": "10", "points": "8",
+    "key": '"index.hs300"', "top_n": "10", "points": "12",
 }
 
 # 方法级示例值覆盖（同一参数名在不同接口语义不同，如 kind）
@@ -62,10 +62,17 @@ METHOD_EXAMPLE_VALUES = {
     ("board", "concepts_of"): {},
     ("board", "concept_members"): {"name": '"白酒"', "limit": "10"},
     ("board", "concept_list"): {"limit": "20"},
+    # 机构持仓：返回新→旧，示例 limit 取 3 让文档样本落在最新报告期
+    # （默认 10 时样本尾部截断会取到 2024/2025 旧期）
+    ("equity", "query_institution_detail"): {"limit": "3"},
+    ("equity", "query_institution_summary"): {"limit": "3"},
     ("stocks", "name_history"): {},
     ("stocks", "lifecycle"): {},
-    ("pdf_doc", "find_by_url"): {"url": '"<公告行 url 字段>"'},
-    ("pdf_doc", "find_by_key"): {"file_key": '"<search() 行 file_key 字段>"'},
+    # find_by_url 的入参是 search() 行里的 source_url；占位符会被下发器省略，
+    # 导致一键测试 payload 为空、示例执行报 TypeError。用真实稳定样本键做示例
+    # （pdf_doc.search 的 600519 年报行，2026-12-02 实测可定位）。
+    ("pdf_doc", "find_by_url"): {"url": '"pdf_doc://filing/600519/2021-12-31"'},
+    ("pdf_doc", "find_by_key"): {"file_key": '"24ee091286398acebd9c44f354b64b8a73f8522f"'},
     # pdf_doc 读面 2026-11-24 起要求「至少给一个」定位参数，示例必须带真实 file_key
     ("pdf_doc", "read_text"): {"file_key": '"24ee091286398acebd9c44f354b64b8a73f8522f"'},
     ("pdf_doc", "read_markdown"): {"file_key": '"24ee091286398acebd9c44f354b64b8a73f8522f"',

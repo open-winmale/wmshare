@@ -51,7 +51,10 @@ def main(cli=None) -> None:
     for _, r in dd.iterrows():
         rating = r.get("rating_name") or "-"
         tp = r.get("target_price")
-        tp_txt = f"{tp} 港元" if tp is not None else "-"
+        # 缺失目标是 NaN（不是 None）；NaN != NaN，用它判空不误印「nan 港元」
+        tp_txt = (f"{tp:g} 港元"
+                  if isinstance(tp, (int, float)) and not isinstance(tp, bool) and tp == tp
+                  else "-")
         print(f"    {r.get('org_name')}（FY{r.get('fiscal_year')}） 评级={rating} "
               f"目标价={tp_txt} 更新={r.get('publish_date')}")
     print("\n    评级流水（只有评级/目标价、无盈利预测数值）另见 cli.intl.query_org_rating")
