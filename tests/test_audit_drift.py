@@ -62,7 +62,19 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     # +3 = P1-2 第一批 moneyflow.query_bars/query_bars_anchor/query_valid 补 ranges（2026-12-01，界复用 moneyflow.snapshot 实测）。
     # +5 = P1-2 第二批 moneyflow.query_last_live、bonus.query_last/query_at_sas/query_valid、
     # kline.query_bars_live（界分别复用 snapshot / query_list / query_min_bars 已验证声明）。
+    # 115 = 公开面 114 + rptdom.statement_compare（内部命名空间）。
+    # 对外文案（llms.txt:105 / llms-full.txt:23）只报公开面 114，由
+    # tools/gen_llms.py::_guard_manifest_lines 过滤 INTERNAL_CATALOG_NS 产出；
+    # 此处同时断言两个口径，防止文案与基线再漂。
     assert info["guard_declared"] == 115  # +intl 3 个区间/筛选查询 ranges（2026-12-03）
+    from wmshare import load as _load_catalog
+    from wmshare.catalog import INTERNAL_CATALOG_NS
+
+    manifest = _load_catalog().guard_manifest()
+    public_guarded = sum(
+        1 for fn in manifest if fn.split(".", 1)[0] not in INTERNAL_CATALOG_NS
+    )
+    assert public_guarded == 114, "llms 文案报的公开面守护数应与 gen_llms 同源"
     assert info["functions"] == 405  # +intl/estimates 10 窄 normalizer + 3 区间/筛选查询（2026-12-03）
     assert info["markets"]["total"] == 2990  # 2983→2990：上游 catalog 2026-11-30 refresh（+7 全 cn 新码）
     assert info["markets"]["declared"] == 734  # -1：$CCY_FIN 上游收回 hk 声明（scripts f0087668，2026-11-28）；+7 cn（2026-11-30 refresh）
