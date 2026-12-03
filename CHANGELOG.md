@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.14.1] - 2026-12-03
+
+补丁批次：宏观情报数据及时性修复的 SDK 侧收口——停发序列如实标注、字段合同销账、样本回真值。接口签名与返回形态无变化。
+
+### Changed
+
+- **停发序列如实标注**：`macro.nev_weekly`（源：中汽中心 NEV 周榜经 OFweek 转载，2025-09 起行业停发）与 `macro.phone_share`（源：网易号作者页，疑似已注销，2026-09 起停发）在接口页与域 notes 标注暂停态——接口保留历史末档，返回的是停发前最后值而非当期；恢复发布或换源后自动续更（`market.macro` 1.2.2）。
+- **宏观情报样本回真值**：`macro.nev_monthly`（零跑 10 月交付 106,127）/ `nev_weekly`（小米 9,900）/ `chinaiol_monthly`（洗衣机 368.5）/ `phone_share`（小米 share 11）重拍为真实有数期；`avc_monthly` 源覆盖挂账维持 nil 如实呈现。
+- **DATA_CALENDAR 口径勘误同步**：`cn_macro_intel_avc_monthly`→「奥维家电月度」、`cn_macro_intel_chinaiol_monthly`→「产业在线家电月度」（上游 `airflow@f1dd9858`）。
+
+### Fixed
+
+- **字段合同销账 3→1**：`equity.query_guarantee`（11 键）/ `equity.query_litigation`（12 键）目录 shape 按 `script` 上游 `fmt_guarantee`/`fmt_litigation` 实际输出键集补齐声明，字段双向对账恢复 EXACT；`KNOWN_MISMATCH` 仅剩 `holdertrade.by_symbol`（数据窗工件，平台注解已声明 optional）。
+
 ## [4.14.0] - 2026-12-03
 
 功能批次：接口设计规范升级落地——intl/estimates 超级并集宽表拆窄 Schema、三市场标的归一与目录市场守卫、0-EC 参数 Fail-Fast、EC 成本校准，以及全量 224 接口 Live 语义覆盖与样本活化。

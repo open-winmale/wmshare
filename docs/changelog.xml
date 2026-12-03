@@ -8,6 +8,19 @@
     <lastBuildDate>Thu, 03 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.14.1 (2026-12-03)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.14.1</link>
+      <guid isPermaLink="false">wmshare:4.14.1</guid>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Changed
+- **停发序列如实标注**：`macro.nev_weekly`（源：中汽中心 NEV 周榜经 OFweek 转载，2025-09 起行业停发）与 `macro.phone_share`（源：网易号作者页，疑似已注销，2026-09 起停发）在接口页与域 notes 标注暂停态——接口保留历史末档，返回的是停发前最后值而非当期；恢复发布或换源后自动续更（`market.macro` 1.2.2）。
+- **宏观情报样本回真值**：`macro.nev_monthly`（零跑 10 月交付 106,127）/ `nev_weekly`（小米 9,900）/ `chinaiol_monthly`（洗衣机 368.5）/ `phone_share`（小米 share 11）重拍为真实有数期；`avc_monthly` 源覆盖挂账维持 nil 如实呈现。
+- **DATA_CALENDAR 口径勘误同步**：`cn_macro_intel_avc_monthly`→「奥维家电月度」、`cn_macro_intel_chinaiol_monthly`→「产业在线家电月度」（上游 `airflow@f1dd9858`）。
+
+Fixed
+- **字段合同销账 3→1**：`equity.query_guarantee`（11 键）/ `equity.query_litigation`（12 键）目录 shape 按 `script` 上游 `fmt_guarantee`/`fmt_litigation` 实际输出键集补齐声明，字段双向对账恢复 EXACT；`KNOWN_MISMATCH` 仅剩 `holdertrade.by_symbol`（数据窗工件，平台注解已声明 optional）。</description>
+    </item>
+    <item>
       <title>wmshare 4.14.0 (2026-12-03)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.14.0</link>
       <guid isPermaLink="false">wmshare:4.14.0</guid>
@@ -267,14 +280,6 @@ Changed
 
 Changed
 - 站点/文档计数级联：32 个数据域 · 383 个底层函数 · 193 个核心接口 · 216 个 friendly API · 36 个编号示例；MCP `wmshare_market` 新增 `option→contracts|bars|chain` action。</description>
-    </item>
-    <item>
-      <title>wmshare 4.7.2 (2026-11-28)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.7.2</link>
-      <guid isPermaLink="false">wmshare:4.7.2</guid>
-      <pubDate>Sat, 28 Nov 2026 00:00:00 +0800</pubDate>
-      <description>Fixed
-- **`estimate_cost` 的 `holdertrade.by_date` 冷态档位修正**：此前按记忆命中态录成 1,100~4,300 EC，逐日首查实测为 **≈400 + 215 EC/行**（39 行 8,046、53 行 11,289、 74 行 16,611），区间改为 1,000~18,000 并在 note 标注复跑缓存档（≈1,100~2,600）； 避免按旧档位误判日档查询成本。</description>
     </item>
   </channel>
 </rss>
