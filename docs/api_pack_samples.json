@@ -4,7 +4,7 @@
   "provenance": {
     "captured_at": "2026-12-03",
     "credentials": "maintainer",
-    "total_ec": 3179339.0,
+    "total_ec": 3179837.0,
     "ok": 233,
     "total": 233
   },
@@ -15321,20 +15321,167 @@
     {
       "key": "equity.query_release_batches",
       "kwargs": {
-        "symbol": "600519",
-        "limit": 10
+        "symbol": "001389",
+        "limit": 20
       },
-      "ec": 7.0,
-      "result": null
+      "ec": 181.0,
+      "result": [
+        {
+          "a20_pct": null,
+          "able_wan": 31.75,
+          "b20_pct": null,
+          "cap_yi": 0.31556325,
+          "current_free_wan": 31.75,
+          "date": "2028-09-25",
+          "free_pct": 0.2084027065,
+          "holders": 1,
+          "name": "广合科技",
+          "non_free_wan": 1.9827,
+          "price": 99.39,
+          "total_pct": 0.06716252510000001,
+          "type": "股权激励限售股份"
+        },
+        {
+          "a20_pct": null,
+          "able_wan": 12.03,
+          "b20_pct": null,
+          "cap_yi": 0.11956617000000001,
+          "current_free_wan": 12.03,
+          "date": "2028-05-15",
+          "free_pct": 0.07896329319999999,
+          "holders": 1,
+          "name": "广合科技",
+          "non_free_wan": 33.7327,
+          "price": 99.39,
+          "total_pct": 0.0254477221,
+          "type": "股权激励限售股份"
+        },
+        {
+          "a20_pct": null,
+          "able_wan": 71.5874,
+          "b20_pct": null,
+          "cap_yi": 0.7115071686000001,
+          "current_free_wan": 71.5874,
+          "date": "2027-11-15",
+          "free_pct": 0.4698900131,
+          "holders": 1,
+          "name": "广合科技",
+          "non_free_wan": 45.7627,
+          "price": 99.39,
+          "total_pct": 0.1514327732,
+          "type": "股权激励限售股份"
+        },
+        {
+          "a20_pct": null,
+          "able_wan": 31.75,
+          "b20_pct": null,
+          "cap_yi": 0.31556325,
+          "current_free_wan": 31.75,
+          "date": "2027-09-23",
+          "free_pct": 0.2084027065,
+          "holders": 1,
+          "name": "广合科技",
+          "non_free_wan": 117.3501,
+          "price": 99.39,
+          "total_pct": 0.06716252510000001,
+          "type": "股权激励限售股份"
+        },
+        {
+          "a20_pct": null,
+          "able_wan": 12.03,
+          "b20_pct": null,
+          "cap_yi": 0.11956617000000001,
+          "current_free_wan": 12.03,
+          "date": "2027-05-14",
+          "free_pct": 0.07896329319999999,
+          "holders": 1,
+          "name": "广合科技",
+          "non_free_wan": 149.1001,
+          "price": 99.39,
+          "total_pct": 0.0254477221,
+          "type": "股权激励限售股份"
+        },
+        {
+          "a20_pct": null,
+          "able_wan": 27205.742,
+          "b20_pct": null,
+          "cap_yi": 270.397869738,
+          "current_free_wan": 27205.742,
+          "date": "2027-04-02",
+          "free_pct": 178.57481154040002,
+          "holders": 4,
+          "name": "广合科技",
+          "non_free_wan": 161.1301,
+          "price": 99.39,
+          "total_pct": 57.5498056556,
+          "type": "首发原股东限售股份"
+        }
+      ]
     },
     {
       "key": "equity.query_release_holders",
       "kwargs": {
-        "symbol": "600519",
-        "limit": 10
+        "symbol": "300910",
+        "limit": 5
       },
-      "ec": 3.0,
-      "result": null
+      "ec": 55.0,
+      "result": {
+        "rows": [
+          {
+            "ACTUAL_LISTED_SHARES": 26520738,
+            "ADD_LISTING_CAP": 5089860084.94,
+            "ADD_LISTING_SHARES": 106082953,
+            "FREE_SHARES_TYPE": "首发原股东限售股份",
+            "LIMITED_HOLDER_NAME": "郭春萱",
+            "LOCK_MONTH": 36,
+            "PLAN_FEATURE": "实施",
+            "RESIDUAL_LIMITED_SHARES": 0
+          },
+          {
+            "ACTUAL_LISTED_SHARES": 22500000,
+            "ADD_LISTING_CAP": 2398275000,
+            "ADD_LISTING_SHARES": 22500000,
+            "FREE_SHARES_TYPE": "首发原股东限售股份",
+            "LIMITED_HOLDER_NAME": "中国石化集团资本有限公司",
+            "LOCK_MONTH": 22,
+            "PLAN_FEATURE": "实施",
+            "RESIDUAL_LIMITED_SHARES": 0
+          },
+          {
+            "ACTUAL_LISTED_SHARES": 11771011,
+            "ADD_LISTING_CAP": 934265143.07,
+            "ADD_LISTING_SHARES": 11771011,
+            "FREE_SHARES_TYPE": "首发原股东限售股份",
+            "LIMITED_HOLDER_NAME": "苏州松禾成长二号创业投资中心(有限合伙)",
+            "LOCK_MONTH": 12,
+            "PLAN_FEATURE": "实施",
+            "RESIDUAL_LIMITED_SHARES": 0
+          },
+          {
+            "ACTUAL_LISTED_SHARES": 3750000,
+            "ADD_LISTING_CAP": 297637500,
+            "ADD_LISTING_SHARES": 3750000,
+            "FREE_SHARES_TYPE": "首发原股东限售股份",
+            "LIMITED_HOLDER_NAME": "前海股权投资基金(有限合伙)",
+            "LOCK_MONTH": 12,
+            "PLAN_FEATURE": "实施",
+            "RESIDUAL_LIMITED_SHARES": 0
+          },
+          {
+            "ACTUAL_LISTED_SHARES": 3150262,
+            "ADD_LISTING_CAP": 250036294.94,
+            "ADD_LISTING_SHARES": 3150262,
+            "FREE_SHARES_TYPE": "首发原股东限售股份",
+            "LIMITED_HOLDER_NAME": "王素花",
+            "LOCK_MONTH": 12,
+            "PLAN_FEATURE": "实施",
+            "RESIDUAL_LIMITED_SHARES": 0
+          }
+        ],
+        "shown": 5,
+        "total": 6133,
+        "truncated": true
+      }
     }
   ]
 }

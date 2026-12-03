@@ -95,6 +95,11 @@ METHOD_EXAMPLE_VALUES = {
     # 事件型披露面：茅台无质押/解禁/回购明细/担保/诉讼，改用有真实记录的蓝筹标的
     ("equity", "query_pledge_detail"): {"_symbol": '"600031"', "limit": "10"},
     ("equity", "query_release"): {"_symbol": '"000333"', "limit": "10"},
+    # 解禁厚口径（2026-12-03）：600519 在批次源无数据（老股无待解禁批次），
+    # batches 用 001389（实测 10 批次）；holders 用 300910（全量 6,133 行），
+    # limit=5 正好演示 total>shown 的截断语义。
+    ("equity", "query_release_batches"): {"_symbol": '"001389"', "limit": "20"},
+    ("equity", "query_release_holders"): {"_symbol": '"300910"', "limit": "5"},
     ("equity", "query_buyback_detail"): {"_symbol": '"000002"'},
     ("equity", "query_guarantee"): {"_symbol": '"600900"', "limit": "10"},
     ("equity", "query_litigation"): {"_symbol": '"000002"', "limit": "10"},

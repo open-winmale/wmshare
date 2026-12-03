@@ -5834,7 +5834,7 @@ cli.equity.query_release("000333", limit=10)
 **示例**
 
 ```python
-cli.equity.query_release_batches("600519", limit=10)
+cli.equity.query_release_batches("001389", limit=20)
 ```
 
 #### `cli.equity.query_release_holders` — 历史解禁股东（前N大）
@@ -5860,7 +5860,7 @@ cli.equity.query_release_batches("600519", limit=10)
 **示例**
 
 ```python
-cli.equity.query_release_holders("600519", limit=10)
+cli.equity.query_release_holders("300910", limit=5)
 ```
 
 #### `cli.equity.query_buyback_plan` — 回购方案全览
