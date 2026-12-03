@@ -9,6 +9,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.14.0] - 2026-12-03
+
+功能批次：接口设计规范升级落地——intl/estimates 超级并集宽表拆窄 Schema、三市场标的归一与目录市场守卫、0-EC 参数 Fail-Fast、EC 成本校准，以及全量 224 接口 Live 语义覆盖与样本活化。
+
+### Added
+
+- **三市场标的归一与目录市场守卫**：`normalize_symbol` 补齐港股（`.HK`/`hk.`/`700→00700`）与美股（`BRK_B↔BRK.B`）对称归一；32 个域 YAML 全量声明 `markets:`，SDK 与 MCP 共用同一市场推断函数，错市场标的在发出请求前 0 EC 报错（`code="market"`）。
+- **0-EC 参数 Fail-Fast**：`limit/lim/n <= 0` 前置 `UsageError`（豁免目录显式 `default=0` 的受控枚举面）；可选 `begin/end` 区间统一 `begin > end` 校验，不再穿透服务端静默回落。
+- **intl 窄 Schema 新接口**（`market.intl` 1.7.0）：`query_hk_sellshort`（港股日频卖空 7 列）/ `query_us_short_interest`（美股双周空头 3 列）独立成面；`query_profit_forecast_detail` 补 `fiscal_year`/`org_name`/`begin`/`end` 筛选参数；`query_sellshort` 补 `begin`/`end`。
+- **`estimate_cost` 全量覆盖**：224/224 接口可查成本（`fx.bars` 错路由修复、友好名双轨映射），`option.chain`/`workout.board`/`workout.query` 成本模型按生产实测校准并注明日期。
+- **测试底座**：`tests/test_sample_data_quality.py` 七维离线样本棘轮（空壳/宽表/类型漂移/升序/值域/percent/信封）；`tests/test_live_coverage.py` 反橡皮图章 AST 守卫；`docs/DATA_CALENDAR.md` 同步 153 数据集。
+
+### Changed
+
+- **intl/estimates 超级并集宽表默认拆窄 Schema**（`estimates.query_rating`/`query_reports`、`intl.query_ccass`/`shareholders`/`org_rating`/`profit_forecast`/`profit_forecast_detail`/`sellshort`）：默认返回由 21–38 列并集（多数恒空）改为每实体窄字段集，行语义与数值不变；旧宽表口径仍可经 `cli.call(..., _raw=True)` 获取。港美沽空按行内市场键自动分发（HK 7 列 / US 3 列）。
+- **Playground 默认示例活化**：`equity.query_pledge_detail`/`query_release`/`query_buyback_detail`/`query_guarantee`/`query_litigation`/`query_capital_change_at`、`cbond.query`、`stocks.suspend_history` 换真实有数标的；`notice.read_text`/`pdf_doc.read_text` 换就绪活靶；intl 盈利预测明细与沽空默认跳过日期滤窗——一键测试不再返空或高耗扫窗。
+
+### Fixed
+
+- **字段类型漂移全核销**：机构评级 `target_price`/`pre_target_price` 字符串转浮点、高管 `age`/`birth_year` 字符串转整数、质押机构 `pledge_num` 浮点转整数（上游 `script@ece2bf86` 源头修复，同步 `equity.fmt_cached` 高阶 CONOF 同会话串表 P0）；样本质量门禁类型匹配表与 `fields.json` 类型词表对齐（`int`/`int64`/`float64`），pandas 空值整值浮点按合同豁免。
+- **信封失败样本清零**：`ENVELOPE_FAIL_DEBT` 2→0；四个样本质量棘轮（空壳/宽表/类型/信封）全部归零，224/224 接口具备 Live 语义断言（橡皮图章 15→0、组合面缺口 5→0）。
+- **文档生成链**：`gen_api_docs` 参数说明兜底表按市场收窄（仅 A 股门面不再宣传港美标的）；`llms-full.txt` 随样本重拍同步重烤。
+
 ## [4.13.1] - 2026-12-03
 
 补丁批次：修复指数/行业键市场推断、Python 3.14 MCP `outputSchema` 兼容、文档样本方向与多处口径/示例刷新。接口签名与返回形态无变化。
