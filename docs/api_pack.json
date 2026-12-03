@@ -26,13 +26,13 @@
       }
     ],
     "test_ready": 222,
-    "sampled": 224,
+    "sampled": 231,
     "samples_provenance": {
       "captured_at": "2026-12-03",
       "credentials": "maintainer",
-      "total_ec": 2676979.0,
-      "ok": 224,
-      "total": 224
+      "total_ec": 3179150.0,
+      "ok": 231,
+      "total": 231
     }
   },
   "namespaces": [
@@ -3397,6 +3397,32 @@
               "script_files": {},
               "mode": "call",
               "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "moneyflow.snapshot",
+            "kwargs": {
+              "symbol": "600519"
+            },
+            "ec": 141.0,
+            "result": {
+              "elg_net": 578902400,
+              "industry": "industry.S34",
+              "lg_net": -741283000,
+              "md_net": 162429700,
+              "mf_date": "2026-12-02",
+              "name": "贵州茅台",
+              "net_10d": 4091401600,
+              "net_20d": 6415306500,
+              "net_5d": 1523170600,
+              "net_mf": 1052969800,
+              "net_mv_ratio": 0.0005684520324345613,
+              "quote_date": "2026-12-03",
+              "sm_net": -49100,
+              "source": "store",
+              "symbol": "600519",
+              "trend_20d": "rising_volatile",
+              "trend_5d": "rising_volatile"
             }
           }
         },
@@ -11792,6 +11818,30 @@
               "mode": "call",
               "market": "cn"
             }
+          },
+          "sample": {
+            "key": "cbond.terms",
+            "kwargs": {
+              "symbol": "123291"
+            },
+            "ec": 403.0,
+            "result": {
+              "asOf": "2026-12-02",
+              "bondCode": "123291",
+              "bondName": "佐力转债",
+              "bondRating": "AA",
+              "callClause": "2、有条件赎回条款\r\n在本次发行的可转债转股期内,当下述两种情形的任意一种出现时,公司董事会有权决定按照债券面值加当期应计利息的价格赎回全部或部分未转股的可转债:\r\n(1)在本次发行的可转债转股期内,如果公司股票连续30个交易日中至少有15个交易日的收盘价格不低于当期转股价格的130%(含130%);\r\n(2)当本次发行的可转债未转股余额不足3,000万元时。\r\n当期应计利息的计算公式为:IA=B…(截断，原长 388)",
+              "guaranteeType": "",
+              "guarantor": "",
+              "issueObject": "(1)向发行人原股东优先配售:本发行公告公布的股权登记日(2026年10月28日,T-1日)收市后中国结算深圳分公司登记在册的发行人所有股东。(2)网上发行:本次可转债的发行对象为持有中国结算深圳分公司证券账户的自然人、法人、证券投资基金以及符合法律规定的其他投资者等(国家法律、法规禁止者除外),其中自然人需根据《关于完善可转换公司债券投资者适当性管理相关事项的通知(2025年修订)》(深证上〔2…(截断，原长 259)",
+              "issueRating": "AA",
+              "newestRating": "AA",
+              "putClause": "(十二)回售条款\r\n1、有条件回售条款\r\n在本次发行的可转债最后两个计息年度,如果公司股票在任意连续三十个交易日的收盘价格低于当期转股价的70%时,本次可转债持有人有权将其持有的可转债全部或部分按债券面值加上当期应计利息的价格回售给公司。当期应计利息的计算方式参见“(十一)赎回条款”的相关内容。\r\n若在上述三十个交易日内发生过转股价格因发生送红股、转增股本、增发新股(不包括因本次发行的可转债转股而…(截断，原长 707)",
+              "ratingComp": "东方金诚国际信用评估有限公司",
+              "remark": "本次发行的佐力转债向发行人在股权登记日(2026年10月28日,T-1日)收市后中国结算深圳分公司登记在册的原股东优先配售,原股东优先配售后余额部分(含原股东放弃优先配售部分)通过深交所交易系统网上向社会公众投资者发行。认购金额不足137,092.97万元的部分由国金证券包销。",
+              "resetClause": "(九)转股价格向下修正条款\r\n1、修正权限与修正幅度\r\n在本次发行的可转债存续期间,当公司股票在任意连续三十个交易日中至少有十五个交易日的收盘价低于当期转股价格的85%时,公司董事会有权提出转股价格向下修正方案并提交公司股东会表决。\r\n上述方案须经出席会议的股东所持表决权的三分之二以上通过方可实施。股东会进行表决时,持有本次发行的可转债的股东应当回避。修正后的转股价格应不低于股东会召开日前二十个交…(截断，原长 547)",
+              "suitability": ""
+            }
           }
         },
         {
@@ -11896,6 +11946,24 @@
               "script_files": {},
               "mode": "call",
               "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "cbond.counts",
+            "kwargs": {
+              "symbol": "123291"
+            },
+            "ec": 6451.0,
+            "result": {
+              "callHits": 0,
+              "callNeed": 15,
+              "callWindow": 30,
+              "putHits": 0,
+              "putNeed": 30,
+              "putWindow": 30,
+              "resetHits": 0,
+              "resetNeed": 15,
+              "resetWindow": 30
             }
           }
         },
@@ -12026,6 +12094,100 @@
               "mode": "call",
               "market": "cn"
             }
+          },
+          "sample": {
+            "key": "cbond.history",
+            "kwargs": {
+              "symbol": "123291",
+              "n": 30
+            },
+            "ec": 376223.0,
+            "result": [
+              {
+                "amount": null,
+                "close": 132.989,
+                "convertPrice": 13.13,
+                "convertedRatio": 0.0,
+                "date": "2026-11-28",
+                "premiumRatio": 40.59,
+                "remainSize": 1370929700.0,
+                "remainingYears": 5.920547945205479,
+                "stockPrice": 12.42,
+                "transferValue": 94.5925,
+                "turnover": null,
+                "ytmPreTax": -0.026675024911496623
+              },
+              {
+                "amount": null,
+                "close": 132.989,
+                "convertPrice": 13.13,
+                "convertedRatio": 0.0,
+                "date": "2026-11-29",
+                "premiumRatio": 40.59,
+                "remainSize": 1370929700.0,
+                "remainingYears": 5.917808219178082,
+                "stockPrice": 12.42,
+                "transferValue": 94.5925,
+                "turnover": null,
+                "ytmPreTax": -0.0266873279557069
+              },
+              {
+                "amount": 16905487.8,
+                "close": 133.5,
+                "convertPrice": 13.13,
+                "convertedRatio": 0.0,
+                "date": "2026-11-30",
+                "premiumRatio": 42.16,
+                "remainSize": 1370929700.0,
+                "remainingYears": 5.9150684931506845,
+                "stockPrice": 12.33,
+                "transferValue": 93.9071,
+                "turnover": 0.009237006639781043,
+                "ytmPreTax": -0.027336678233059495
+              },
+              {
+                "amount": 8969829.799999999,
+                "close": 132.341,
+                "convertPrice": 13.13,
+                "convertedRatio": 0.0,
+                "date": "2026-12-01",
+                "premiumRatio": 41.27,
+                "remainSize": 1370929700.0,
+                "remainingYears": 5.912328767123288,
+                "stockPrice": 12.3,
+                "transferValue": 93.6786,
+                "turnover": 0.004943956095940902,
+                "ytmPreTax": -0.02589962385080525
+              },
+              {
+                "amount": 9355835.8,
+                "close": 132.397,
+                "convertPrice": 13.13,
+                "convertedRatio": 0.0,
+                "date": "2026-12-02",
+                "premiumRatio": 43.55,
+                "remainSize": 1370929700.0,
+                "remainingYears": 5.909589041095891,
+                "stockPrice": 12.11,
+                "transferValue": 92.2315,
+                "turnover": 0.0051545322533831615,
+                "ytmPreTax": -0.025982010039912205
+              },
+              {
+                "amount": 8851795.5,
+                "close": 132.405,
+                "convertPrice": 13.13,
+                "convertedRatio": null,
+                "date": "2026-12-03",
+                "premiumRatio": null,
+                "remainSize": null,
+                "remainingYears": 5.906849315068493,
+                "stockPrice": null,
+                "transferValue": null,
+                "turnover": null,
+                "ytmPreTax": -0.02600408198899913
+              }
+            ]
           }
         },
         {
@@ -12091,6 +12253,17 @@
               "script_files": {},
               "mode": "call",
               "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "cbond.market",
+            "kwargs": {},
+            "ec": 118206.0,
+            "result": {
+              "discountN": 2,
+              "n": 310,
+              "premiumMedian": 0.6329000000000001,
+              "priceMedian": 126.743
             }
           }
         },
@@ -12170,6 +12343,14 @@
               "mode": "call",
               "market": "cn"
             }
+          },
+          "sample": {
+            "key": "cbond.holders",
+            "kwargs": {
+              "symbol": "123291"
+            },
+            "ec": 284.0,
+            "result": {}
           }
         },
         {
@@ -12257,6 +12438,14 @@
               "mode": "call",
               "market": "cn"
             }
+          },
+          "sample": {
+            "key": "cbond.latest_share",
+            "kwargs": {
+              "symbol": "123291"
+            },
+            "ec": 284.0,
+            "result": {}
           }
         }
       ],
@@ -32137,13 +32326,13 @@
               {
                 "name": "total_shares_ratio",
                 "type": "float",
-                "unit": "百分数→小数",
+                "unit": null,
                 "desc": "解禁占总股本比（小数）"
               },
               {
                 "name": "unlimited_ratio",
                 "type": "float",
-                "unit": "百分数→小数",
+                "unit": null,
                 "desc": "解禁占无限售流通股比（小数）"
               },
               {
@@ -32183,15 +32372,15 @@
               "symbol": "000333",
               "limit": 10
             },
-            "ec": 290.0,
+            "ec": 179.0,
             "result": [
               {
                 "lift_date": "2026-07-20",
                 "lift_num": 4395925,
                 "lift_type": "股权激励限售股份",
                 "secucode": "000333.SZ",
-                "total_shares_ratio": 5.999999999999999e-06,
-                "unlimited_ratio": 5.999999999999999e-06
+                "total_shares_ratio": 0.0006,
+                "unlimited_ratio": 0.0006
               }
             ]
           }

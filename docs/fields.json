@@ -1066,10 +1066,7 @@
           "cn": "限售解禁日程",
           "layer": "L0",
           "internal": false,
-          "units": {
-            "total_shares_ratio": "percent",
-            "unlimited_ratio": "percent"
-          },
+          "units": {},
           "ranges": {
             "total_shares_ratio": [
               0,
@@ -1077,7 +1074,7 @@
             ],
             "unlimited_ratio": [
               0,
-              1
+              5
             ]
           },
           "checks": [],
@@ -1105,7 +1102,6 @@
               "type": "float64",
               "optional": true,
               "desc": "解禁占总股本比（小数）",
-              "unit": "百分数→小数",
               "range": [
                 0,
                 1
@@ -1116,10 +1112,9 @@
               "type": "float64",
               "optional": true,
               "desc": "解禁占无限售流通股比（小数）",
-              "unit": "百分数→小数",
               "range": [
                 0,
-                1
+                5
               ]
             },
             {
@@ -11025,7 +11020,7 @@
             {
               "name": "convertPrice",
               "type": "float64",
-              "optional": false,
+              "optional": true,
               "desc": "转股价（元）",
               "range": [
                 0,
@@ -11035,7 +11030,7 @@
             {
               "name": "transferValue",
               "type": "float64",
-              "optional": false,
+              "optional": true,
               "desc": "转股价值（元）",
               "range": [
                 0,
@@ -11045,7 +11040,7 @@
             {
               "name": "stockPrice",
               "type": "float64",
-              "optional": false,
+              "optional": true,
               "desc": "正股收盘价（元）",
               "range": [
                 0,
@@ -11061,7 +11056,7 @@
             {
               "name": "convertedRatio",
               "type": "float64",
-              "optional": false,
+              "optional": true,
               "desc": "已转股比例（小数）",
               "range": [
                 0,
@@ -11071,7 +11066,7 @@
             {
               "name": "remainingYears",
               "type": "float64",
-              "optional": false,
+              "optional": true,
               "desc": "剩余年限（年）",
               "range": [
                 0,
@@ -11081,7 +11076,7 @@
             {
               "name": "remainSize",
               "type": "float64",
-              "optional": false,
+              "optional": true,
               "desc": "剩余规模（元）",
               "range": [
                 0,
@@ -11091,7 +11086,7 @@
             {
               "name": "ytmPreTax",
               "type": "float64",
-              "optional": false,
+              "optional": true,
               "desc": "税前到期收益率（小数）"
             },
             {

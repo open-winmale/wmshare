@@ -51,7 +51,6 @@ PCT_CONVERSION_CASES: list[tuple[str, dict[str, float]]] = [
     ("equity.query_institution_summary", {"all_shares_ratio": 46.0}),
     ("equity.query_hgt", {"add_shares_pct": 0.5}),
     ("equity.query_national_team", {"shares_ratio": 1.2, "shares_ratio_change": 0.1}),
-    ("equity.query_release", {"total_shares_ratio": 10.0, "unlimited_ratio": 55.0}),
     ("equity.query_reorg", {"transfer_ratio": 21.0}),
     ("equity.query_concert", {"hold_ratio": 33.3}),
     ("intl.query_ccass", {"pct_of_issued": 5.01}),
@@ -63,6 +62,10 @@ NO_CONVERSION_CASES: list[tuple[str, dict[str, float]]] = [
     ("equity.query_holder10", {"hold_num_ratio": 0.545}),
     ("equity.query_pledge_summary", {"pledge_ratio": 0.0006}),
     ("equity.query_pledge_industry", {"avg_pledge_ratio": 0.1744}),
+    # 2026-12-03 修 ×100 错标：gdyjxsjj 清洗已 ×0.01（bssaa/config.py common_scale），
+    # 库内即小数。001389 2027-04-02 批实测 272,057,420 / 472,727,000 = 57.55%，
+    # 旧声明 percent 会返回 0.005755（正是本用例的 0.5755 形态）。
+    ("equity.query_release", {"total_shares_ratio": 0.5755, "unlimited_ratio": 1.7857}),
     ("equity.query_institution_summary",
      {"total_shares_ratio": 0.7422, "change_ratio": -0.01535}),
     ("equity.query_hgt", {"free_shares_ratio": 3.2e-05, "total_shares_ratio": 3.2e-05}),

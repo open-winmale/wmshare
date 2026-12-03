@@ -141,7 +141,7 @@
 - `equity.query_pledge_industry`: {"ranges": {"avg_pledge_ratio": [0, 1]}}
 - `equity.query_pledge_market`: {"ranges": {"csi300_chg": [-1, 1], "pledge_market_value": [0, 100000000000000.0], "pledge_ratio_total": [0, 1], "total_pledged_shares": [0, 10000000000000.0]}}
 - `equity.query_pledge_summary`: {"ranges": {"pledge_ratio": [0, 1]}}
-- `equity.query_release`: {"ranges": {"total_shares_ratio": [0, 1], "unlimited_ratio": [0, 1]}, "units": {"total_shares_ratio": "percent", "unlimited_ratio": "percent"}}
+- `equity.query_release`: {"ranges": {"total_shares_ratio": [0, 1], "unlimited_ratio": [0, 5]}}
 - `equity.query_reorg`: {"ranges": {"transfer_ratio": [0, 1]}, "units": {"transfer_ratio": "percent"}}
 - `equity.query_violation`: {"ranges": {"punish_amt": [0, 100000000000.0]}}
 - `estimates.query_forecast`: {"ranges": {"eps1": [0, 10000.0], "eps2": [0, 10000.0], "eps3": [0, 10000.0], "eps4": [0, 10000.0], "pe1": [0, 10000.0], "pe2": [0, 10000.0], "pe3": [0, 10000.0], "pe4": [0, 10000.0]}}

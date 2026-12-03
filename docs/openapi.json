@@ -14225,10 +14225,6 @@
           }
         },
         "x-wmshare-guards": {
-          "units": {
-            "total_shares_ratio": "percent",
-            "unlimited_ratio": "percent"
-          },
           "ranges": {
             "total_shares_ratio": [
               0,
@@ -14236,7 +14232,7 @@
             ],
             "unlimited_ratio": [
               0,
-              1
+              5
             ]
           }
         }

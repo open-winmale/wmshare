@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [4.14.1] - 2026-12-03
 
-补丁批次：宏观情报数据及时性修复的 SDK 侧收口——停发序列如实标注、字段合同销账、样本回真值。接口签名与返回形态无变化。
+补丁批次：宏观情报数据及时性修复的 SDK 侧收口——停发序列如实标注、字段合同销账、样本回真值；外加解禁比率 ×100 错标修复。
 
 ### Changed
 
@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`equity.query_release` 解禁比率 ×100 错标**：`total_shares_ratio` / `unlimited_ratio` 原声明 `units: percent` 会让 SDK 再除 100——源 `cn.bssaa/gdyjxsjj` 清洗时已过 `common_scale`（×0.01），库内本来就是小数。实测 001389 的 2027-04-02 批次解禁 272,057,420 股 / 总股本 472,727,000 股 = **57.55%**，此前返回 0.5755%。两字段改由 `ranges` 守护、不再换算；`unlimited_ratio` 上界由 1 放宽到 5（该批解禁量可大于现有流通盘，原上界把错误值「守」成合规，反而掩盖了量级错）。依赖旧值（偏小 100 倍）的代码需自行迁移——旧值不可能是正确口径。样本同步重拍（000333 2026-07-20：4,395,925 股 → 0.0006）。
 - **字段合同销账 3→1**：`equity.query_guarantee`（11 键）/ `equity.query_litigation`（12 键）目录 shape 按 `script` 上游 `fmt_guarantee`/`fmt_litigation` 实际输出键集补齐声明，字段双向对账恢复 EXACT；`KNOWN_MISMATCH` 仅剩 `holdertrade.by_symbol`（数据窗工件，平台注解已声明 optional）。
 
 ## [4.14.0] - 2026-12-03

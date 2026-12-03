@@ -558,14 +558,17 @@ functions:
           fields:
             - {name: date, type: string, cn: 日期}
             - {name: close, type: float64, cn: 转债收盘价（元）}
-            - {name: convertPrice, type: float64, cn: 转股价（元）}
-            - {name: transferValue, type: float64, cn: 转股价值（元）}
-            - {name: stockPrice, type: float64, cn: 正股收盘价（元）}
+            # 快照上线前的补齐行只带 date/close/premiumRatio（K 线腿），其余字段
+            # 为 null——这是设计形态不是缺数，故一律标 optional，避免把补齐行
+            # 误判成字段缺失（2026-12-03 字段对账实锤：6 行里 1 行是补齐行）。
+            - {name: convertPrice, type: float64, cn: 转股价（元）, optional: true}
+            - {name: transferValue, type: float64, cn: 转股价值（元）, optional: true}
+            - {name: stockPrice, type: float64, cn: 正股收盘价（元）, optional: true}
             - {name: premiumRatio, type: float64, cn: 溢价率（百分数口径）}
-            - {name: convertedRatio, type: float64, cn: 已转股比例（小数）}
-            - {name: remainingYears, type: float64, cn: 剩余年限（年）}
-            - {name: remainSize, type: float64, cn: 剩余规模（元）}
-            - {name: ytmPreTax, type: float64, cn: 税前到期收益率（小数）}
+            - {name: convertedRatio, type: float64, cn: 已转股比例（小数）, optional: true}
+            - {name: remainingYears, type: float64, cn: 剩余年限（年）, optional: true}
+            - {name: remainSize, type: float64, cn: 剩余规模（元）, optional: true}
+            - {name: ytmPreTax, type: float64, cn: 税前到期收益率（小数）, optional: true}
             - {name: amount, type: float64, cn: 成交额（元）, optional: true}
             - {name: turnover, type: float64, cn: 换手率, optional: true}
   - name: cbond.notices

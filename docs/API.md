@@ -2171,14 +2171,14 @@ cli.cbond.counts("123291")
 |---|---|---|---|---|
 | `date` | string | — | — | 日期 |
 | `close` | float | — | [0, 2000] | 转债收盘价（元） |
-| `convertPrice` | float | — | [0, 2000] | 转股价（元） |
-| `transferValue` | float | — | [0, 2000] | 转股价值（元） |
-| `stockPrice` | float | — | [0, 5000] | 正股收盘价（元） |
+| `convertPrice` | float? | — | [0, 2000] | 转股价（元） |
+| `transferValue` | float? | — | [0, 2000] | 转股价值（元） |
+| `stockPrice` | float? | — | [0, 5000] | 正股收盘价（元） |
 | `premiumRatio` | float | — | — | 溢价率（百分数口径） |
-| `convertedRatio` | float | — | [0, 1] | 已转股比例（小数） |
-| `remainingYears` | float | — | [0, 100] | 剩余年限（年） |
-| `remainSize` | float | — | [0, 1e+11] | 剩余规模（元） |
-| `ytmPreTax` | float | — | — | 税前到期收益率（小数） |
+| `convertedRatio` | float? | — | [0, 1] | 已转股比例（小数） |
+| `remainingYears` | float? | — | [0, 100] | 剩余年限（年） |
+| `remainSize` | float? | — | [0, 1e+11] | 剩余规模（元） |
+| `ytmPreTax` | float? | — | — | 税前到期收益率（小数） |
 | `amount` | float? | — | — | 成交额（元） |
 | `turnover` | float? | — | — | 换手率 |
 
@@ -5792,8 +5792,8 @@ cli.equity.query_national_team("600519", limit=10)
 | `secucode` | string | — | — | 证券代码 |
 | `lift_date` | string | — | — | 解禁日期 |
 | `lift_num` | float? | — | — | 解禁数量（股） |
-| `total_shares_ratio` | float? | 百分数→小数 | [0, 1] | 解禁占总股本比（小数） |
-| `unlimited_ratio` | float? | 百分数→小数 | [0, 1] | 解禁占无限售流通股比（小数） |
+| `total_shares_ratio` | float? | — | [0, 1] | 解禁占总股本比（小数） |
+| `unlimited_ratio` | float? | — | [0, 5] | 解禁占无限售流通股比（小数） |
 | `lift_type` | string? | — | — | 解禁类型 |
 
 **示例**
@@ -7500,7 +7500,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 | `equity.query_institution_summary` | 机构持仓占比 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 机构占比行；字段 report_date:string（报告期） / org_type:string（机构类型） / org_num:float?（机构家数） / total_shares_ratio:float?（持股比例合计（小数）） / org_name_type:string?（统计口径） / is_increase:string?（增减仓标识） / change_ratio:float?（持股变化比例（小数）） / all_shares_ratio:float?（占总股本比（小数）） | `all_shares_ratio`:百分数→小数；量级界 `all_shares_ratio`、`total_shares_ratio`、`change_ratio` | 例：`cli.call("equity.query_institution_summary", sym='600900', limit=40)`
 | `equity.query_hgt` | 沪港通持股 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 沪港通行；字段 org_name:string（持股机构） / hold_shares:float?（持股数量（股）） / hold_market_cap:float?（持股市值（元）） / add_market_cap:float?（增持市值（元）） / free_shares_ratio:float?（流通股占比（小数）） / total_shares_ratio:float?（总股本占比（小数）） / add_shares_pct:float?（持股变动比例（小数）） | `add_shares_pct`:百分数→小数；量级界 `add_shares_pct`、`free_shares_ratio`、`total_shares_ratio` | 例：`cli.call("equity.query_hgt", sym='600900', limit=40)`
 | `equity.query_national_team` | 国家队持股 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 国家队行；字段 security_code:string（证券代码） / security_name:string（证券简称） / org_num:float?（机构家数） / report_date:string?（报告期） / total_shares:float?（持股数量（股）） / market_cap:float?（持股市值（元）） / shares_ratio:float?（持股比例合计（小数）） / shares_ratio_change:float?（持股比例变动（小数）） | `shares_ratio`:百分数→小数；`shares_ratio_change`:百分数→小数；量级界 `shares_ratio`、`shares_ratio_change` | 例：`cli.call("equity.query_national_team", sym='000088', limit=40)`
-| `equity.query_release` | 限售解禁日程 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 解禁行；字段 secucode:string（证券代码） / lift_date:string（解禁日期） / lift_num:float?（解禁数量（股）） / total_shares_ratio:float?（解禁占总股本比（小数）） / unlimited_ratio:float?（解禁占无限售流通股比（小数）） / lift_type:string?（解禁类型） | `total_shares_ratio`:百分数→小数；`unlimited_ratio`:百分数→小数；量级界 `total_shares_ratio`、`unlimited_ratio` | 例：`cli.call("equity.query_release", sym='600900', limit=40)`
+| `equity.query_release` | 限售解禁日程 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 解禁行；字段 secucode:string（证券代码） / lift_date:string（解禁日期） / lift_num:float?（解禁数量（股）） / total_shares_ratio:float?（解禁占总股本比（小数）） / unlimited_ratio:float?（解禁占无限售流通股比（小数）） / lift_type:string?（解禁类型） | 量级界 `total_shares_ratio`、`unlimited_ratio` | 例：`cli.call("equity.query_release", sym='600900', limit=40)`
 | `equity.query_buyback_plan` | 回购方案全览 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 回购方案行；字段 security_code:string（股票代码） / security_name:string（股票简称） / repur_code:string（回购代码） / progress:string?（回购进度） / purpose:string（回购目的） / start_date:string?（开始日期） / end_date:string?（截止日期） / price_cap:float?（回购价格上限（元）） / price_lower:float?（回购价格下限（元）） / amount_limit:float?（回购金额上限（元）） / amount_lower:float?（回购金额下限（元）） / num_cap:float?（回购数量上限（股）） / num_lower:float?（回购数量下限（股）） / update_date:string?（更新日期） | — | 例：`cli.call("equity.query_buyback_plan", sym='688496', limit=40)`
 | `equity.query_buyback_detail` | 回购执行明细 | 原始数据 | L0 | `sym:string`（签名） | MAP · 回购明细；字段 repurchase_shares:float?（回购数量） / repurchase_amount:float?（回购金额） / notice_date:string?（公告日期） | — | 例：`cli.call("equity.query_buyback_detail", sym='300347')`
 | `buyback.snapshot` | 回购六口径快照 | 原始数据 | L0 | `sym:string` — 6 位裸码；港股 5 位需 market=hk 客户端（plan_* 为 nil，仅 exec_* 明细口径） | MAP · 回购六口径（元/原币；无数据源字段 nil，不伪造 0） | 量级界 `exec_1y`、`exec_total`、`plan_1y`、`plan_total`、`plan_1y_cancel`、`plan_total_cancel` | 例：`cli.call("buyback.snapshot", sym='600519')`

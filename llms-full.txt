@@ -59,7 +59,7 @@
 - `equity.query_pledge_industry`: {"ranges": {"avg_pledge_ratio": [0, 1]}}
 - `equity.query_pledge_market`: {"ranges": {"csi300_chg": [-1, 1], "pledge_market_value": [0, 100000000000000.0], "pledge_ratio_total": [0, 1], "total_pledged_shares": [0, 10000000000000.0]}}
 - `equity.query_pledge_summary`: {"ranges": {"pledge_ratio": [0, 1]}}
-- `equity.query_release`: {"ranges": {"total_shares_ratio": [0, 1], "unlimited_ratio": [0, 1]}, "units": {"total_shares_ratio": "percent", "unlimited_ratio": "percent"}}
+- `equity.query_release`: {"ranges": {"total_shares_ratio": [0, 1], "unlimited_ratio": [0, 5]}}
 - `equity.query_reorg`: {"ranges": {"transfer_ratio": [0, 1]}, "units": {"transfer_ratio": "percent"}}
 - `equity.query_violation`: {"ranges": {"punish_amt": [0, 100000000000.0]}}
 - `estimates.query_forecast`: {"ranges": {"eps1": [0, 10000.0], "eps2": [0, 10000.0], "eps3": [0, 10000.0], "eps4": [0, 10000.0], "pe1": [0, 10000.0], "pe2": [0, 10000.0], "pe3": [0, 10000.0], "pe4": [0, 10000.0]}}
@@ -4065,14 +4065,14 @@ cli.cbond.counts("123291")
 |---|---|---|---|---|
 | `date` | string | — | — | 日期 |
 | `close` | float | — | [0, 2000] | 转债收盘价（元） |
-| `convertPrice` | float | — | [0, 2000] | 转股价（元） |
-| `transferValue` | float | — | [0, 2000] | 转股价值（元） |
-| `stockPrice` | float | — | [0, 5000] | 正股收盘价（元） |
+| `convertPrice` | float? | — | [0, 2000] | 转股价（元） |
+| `transferValue` | float? | — | [0, 2000] | 转股价值（元） |
+| `stockPrice` | float? | — | [0, 5000] | 正股收盘价（元） |
 | `premiumRatio` | float | — | — | 溢价率（百分数口径） |
-| `convertedRatio` | float | — | [0, 1] | 已转股比例（小数） |
-| `remainingYears` | float | — | [0, 100] | 剩余年限（年） |
-| `remainSize` | float | — | [0, 1e+11] | 剩余规模（元） |
-| `ytmPreTax` | float | — | — | 税前到期收益率（小数） |
+| `convertedRatio` | float? | — | [0, 1] | 已转股比例（小数） |
+| `remainingYears` | float? | — | [0, 100] | 剩余年限（年） |
+| `remainSize` | float? | — | [0, 1e+11] | 剩余规模（元） |
+| `ytmPreTax` | float? | — | — | 税前到期收益率（小数） |
 | `amount` | float? | — | — | 成交额（元） |
 | `turnover` | float? | — | — | 换手率 |
 
@@ -7686,8 +7686,8 @@ cli.equity.query_national_team("600519", limit=10)
 | `secucode` | string | — | — | 证券代码 |
 | `lift_date` | string | — | — | 解禁日期 |
 | `lift_num` | float? | — | — | 解禁数量（股） |
-| `total_shares_ratio` | float? | 百分数→小数 | [0, 1] | 解禁占总股本比（小数） |
-| `unlimited_ratio` | float? | 百分数→小数 | [0, 1] | 解禁占无限售流通股比（小数） |
+| `total_shares_ratio` | float? | — | [0, 1] | 解禁占总股本比（小数） |
+| `unlimited_ratio` | float? | — | [0, 5] | 解禁占无限售流通股比（小数） |
 | `lift_type` | string? | — | — | 解禁类型 |
 
 **示例**
