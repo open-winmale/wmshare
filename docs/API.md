@@ -2887,7 +2887,7 @@ cli.macro.nev_monthly(brand="零跑", field="sales")
 | `brand` | string | 是 | — | 品牌披露名 |
 | `field` | string | 是 | — | 取值列（sales/rank） |
 
-**输出**：当周单值（掉榜返回 nil）
+**输出**：当周单值（掉榜返回 nil）。源（中汽中心 NEV 周榜经 OFweek 转载）自 2025-09 起行业停发，采集任务已暂停；接口保留历史末档，恢复发布或换源后自动续更
 
 **示例**
 
@@ -2963,7 +2963,7 @@ cli.macro.cpca_top(manufacturer="比亚迪汽车", field="wholesale")
 | `brand` | string | 是 | — | 品牌披露名（如「小米」） |
 | `field` | string | 否 | `'share'` | 取值列（share/rank） |
 
-**输出**：当周单值（掉榜返回 nil）
+**输出**：当周单值（掉榜返回 nil）。源（网易号作者页，疑似已注销）自 2026-09 起停发，采集任务已暂停；接口保留历史末档，换源后自动续更
 
 **示例**
 
@@ -7390,7 +7390,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 
 #### 宏观（`market.macro`）
 
-**性质**：原始数据 · **版本**：1.2.1  
+**性质**：原始数据 · **版本**：1.2.2  
 宏观与行业时序——宏观指标原生点列/as-of/采样频率（$CPI/$GDP/$M2 等指标码 经本域取数）、中债收益率曲线按曲线名+期限取值，以及乘联会厂商排行、手机品牌周份额、 新势力周销量与月交付、家电月度产销等市场情报单值查询。指标码层（cli.indicator）可 直接取宏观当前值；本域提供时序结构与原生频率。
 数据来源：平台数据服务。
 单位口径：value=上游原值（宏观指标为原生口径，非全库小数比率口径；见 notes）。
@@ -7399,6 +7399,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 - bond_curve 返回小数口径收益率（10年 0.0168 = 1.68%，2026-11 实测）；曲线名/期限 须与服务端披露名一致
 - query.series 与 spots 按期降序（最新在前），期点格式如 "2026:M09"/"2026:Q3"； 指标码大小写与 $ 前缀可省（"cpi" 等价 "$CPI"）
 - 行业情报按披露名单精确匹配取值（厂商「比亚迪汽车」、品牌「小米」），当期无行/ 名单不含该名返回 nil（实测 nev_weekly/avc/chinaiol 部分名单在库为空即返回 nil）； share/rank 为披露原值（小米 share=11、rank=4）
+- nev_weekly/phone_share 源已停发（分别自 2025-09 / 2026-09 起，采集任务暂停）： 接口返回的是停发前最后值而非当期，调用方勿当作实时数据使用； nev_monthly/avc_monthly/chinaiol_monthly 采集正常持续更新
 - 指标码层等价物：cli.indicator.get(sym, "$CPI") 与宏观 as-of 同源（指标码层走 单位换算管线，本域返回上游原值）
 - 官方储备（reserve.*）：forex/gold 有数据、sdr/total 上游无生产者（reserve.list 以 available=false 如实标注）；返回美元数值（实测 forex=3.405e12=3.4 万亿美元、 gold=3.064e11=3064 亿美元），不是亿元也不是亿美元——上游 Base=亿美元×1e8， 展示层 /1e8 还原成亿美元；黄金为美元市值口径（非吨数/盎司）
 - 储备数据来自已停摆的采集链，末值可能滞后（实测 forex/gold 最新期 2026-10）； reserve.asof/query 返回真实期次，调用方自行判断新鲜度，勿假定当月
@@ -7411,11 +7412,11 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 | `macro.sampling_of` | 宏观指标原生采样频率 | 原始数据 | L0 | `code:string` — 指标码或名称 | "month"/"quarter"/"year"/"day"（无法判定时回退 "month"） | — | 例：`cli.call("macro.sampling_of", code='$CPI')`
 | `macro.bond_curve` | 中债收益率按曲线名+期限 | 原始数据 | L0 | `curve_name:string` — 曲线披露名（如「中债国债收益率曲线」） · `tenor:string` — 期限列名（如「10年」「1年」） | 该曲线该期限的最新收益率原值 | — | 例：`cli.call("macro.bond_curve", curve_name='中债国债收益率曲线', tenor='10年')`
 | `macro.nev_monthly` | 新势力月交付 | 原始数据 | L0 | `brand:string` — 品牌披露名（如「零跑」「小米」） · `field:string` — 取值列（sales/rank） | 当月单值（掉榜返回 nil） | — | 例：`cli.call("macro.nev_monthly", brand='零跑', field='sales')`
-| `macro.nev_weekly` | 新势力周销量 | 原始数据 | L0 | `brand:string` — 品牌披露名 · `field:string` — 取值列（sales/rank） | 当周单值（掉榜返回 nil） | — | 例：`cli.call("macro.nev_weekly", brand='小米', field='sales')`
+| `macro.nev_weekly` | 新势力周销量 | 原始数据 | L0 | `brand:string` — 品牌披露名 · `field:string` — 取值列（sales/rank） | 当周单值（掉榜返回 nil）。源（中汽中心 NEV 周榜经 OFweek 转载）自 2025-09 起行业停发，采集任务已暂停；接口保留历史末档，恢复发布或换源后自动续更 | — | 例：`cli.call("macro.nev_weekly", brand='小米', field='sales')`
 | `macro.avc_monthly` | 奥维家电品类月度 | 原始数据 | L0 | `category:string` — 品类披露名（如「消费级摄像头」） · `field:string` — 取值列（volume/volume_yoy/value/value_yoy） | 当月单值（掉榜返回 nil） | — | 例：`cli.call("macro.avc_monthly", category='消费级摄像头', field='volume')`
 | `macro.chinaiol_monthly` | 家电产销月度 | 原始数据 | L0 | `category:string` — 品类披露名（如「洗衣机」） · `field:string` — 取值列（volume=内销量/volume_yoy/value=内销额/value_yoy） | 当月单值（掉榜返回 nil） | — | 例：`cli.call("macro.chinaiol_monthly", category='洗衣机', field='volume')`
 | `macro.cpca_top` | 乘联会厂商排行 | 原始数据 | L0 | `manufacturer:string` — 厂商披露名（如「比亚迪汽车」） · `field:string` — 取值列（如 wholesale/retail） | 当月单值（掉榜返回 nil） | — | 例：`cli.call("macro.cpca_top", manufacturer='比亚迪汽车', field='wholesale')`
-| `macro.phone_share` | 手机品牌周份额 | 原始数据 | L0 | `brand:string` — 品牌披露名（如「小米」） · `field:string="share"` — 取值列（share/rank） | 当周单值（掉榜返回 nil） | — | 例：`cli.call("macro.phone_share", brand='小米', field='share')`
+| `macro.phone_share` | 手机品牌周份额 | 原始数据 | L0 | `brand:string` — 品牌披露名（如「小米」） · `field:string="share"` — 取值列（share/rank） | 当周单值（掉榜返回 nil）。源（网易号作者页，疑似已注销）自 2026-09 起停发，采集任务已暂停；接口保留历史末档，换源后自动续更 | — | 例：`cli.call("macro.phone_share", brand='小米', field='share')`
 | `reserve.list` | 储备项清单 | 原始数据 | L0 | — | ARR · 储备项（kind/label/available/date/value/unit；缺生产者项 available=false）；字段 kind:string（储备项代码 forex/gold/sdr/total） / label:string（中文标签） / available:bool（是否已有数据） / date:string（最新数据期 YYYY-MM，无数据为空） / value:float（最新值，美元数值；无数据为 nil） / unit:string（量纲说明） | 量级界 `value` | 例：`cli.call("reserve.list")`
 | `reserve.query` | 储备时序 | 原始数据 | L0 | `kind:string` — 储备项（forex=国家外汇储备 / gold=黄金储备） · `n:int=12` — 期数（1..48，月频） | ARR · 储备时序（date 升序 YYYY-MM；date/kind/value）；字段 date:string（期次 YYYY-MM） / kind:string（储备项代码） / value:float（美元数值） | 量级界 `value` | 例：`cli.call("reserve.query", kind='forex', n=12)`
 | `reserve.asof` | 储备最新值 | 原始数据 | L0 | `kind:string` — 储备项（forex / gold；sdr 无数据返回 nil） | MAP · 储备快照；字段 kind:string（储备项代码） / date:string（最新数据期 YYYY-MM） / value:float（美元数值） / unit:string（量纲说明） | 量级界 `value` | 例：`cli.call("reserve.asof", kind='forex')`

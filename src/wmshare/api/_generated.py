@@ -2276,6 +2276,7 @@ class MacroNS(_Ns):
     - bond_curve 返回小数口径收益率（10年 0.0168 = 1.68%，2026-11 实测）；曲线名/期限 须与服务端披露名一致
     - query.series 与 spots 按期降序（最新在前），期点格式如 "2026:M09"/"2026:Q3"； 指标码大小写与 $ 前缀可省（"cpi" 等价 "$CPI"）
     - 行业情报按披露名单精确匹配取值（厂商「比亚迪汽车」、品牌「小米」），当期无行/ 名单不含该名返回 nil（实测 nev_weekly/avc/chinaiol 部分名单在库为空即返回 nil）； share/rank 为披露原值（小米 share=11、rank=4）
+    - nev_weekly/phone_share 源已停发（分别自 2025-09 / 2026-09 起，采集任务暂停）： 接口返回的是停发前最后值而非当期，调用方勿当作实时数据使用； nev_monthly/avc_monthly/chinaiol_monthly 采集正常持续更新
     - 指标码层等价物：cli.indicator.get(sym, "$CPI") 与宏观 as-of 同源（指标码层走 单位换算管线，本域返回上游原值）
     - 官方储备（reserve.*）：forex/gold 有数据、sdr/total 上游无生产者（reserve.list 以 available=false 如实标注）；返回美元数值（实测 forex=3.405e12=3.4 万亿美元、 gold=3.064e11=3064 亿美元），不是亿元也不是亿美元——上游 Base=亿美元×1e8， 展示层 /1e8 还原成亿美元；黄金为美元市值口径（非吨数/盎司）
     - 储备数据来自已停摆的采集链，末值可能滞后（实测 forex/gold 最新期 2026-10）； reserve.asof/query 返回真实期次，调用方自行判断新鲜度，勿假定当月
@@ -2351,7 +2352,7 @@ class MacroNS(_Ns):
 :param brand: 品牌披露名
 :param field: 取值列（sales/rank）
 
-:returns: 当周单值（掉榜返回 nil）
+:returns: 当周单值（掉榜返回 nil）。源（中汽中心 NEV 周榜经 OFweek 转载）自 2025-09 起行业停发，采集任务已暂停；接口保留历史末档，恢复发布或换源后自动续更
         """
         return _out(self._client.call("macro.nev_weekly", brand=brand, field=field, _raw=_raw), _raw)
 
@@ -2391,7 +2392,7 @@ class MacroNS(_Ns):
 :param brand: 品牌披露名（如「小米」）
 :param field: 取值列（share/rank）
 
-:returns: 当周单值（掉榜返回 nil）
+:returns: 当周单值（掉榜返回 nil）。源（网易号作者页，疑似已注销）自 2026-09 起停发，采集任务已暂停；接口保留历史末档，换源后自动续更
         """
         kw: dict[str, Any] = {"brand": brand}
         if field is not None:
@@ -2949,6 +2950,7 @@ class ReserveNS(_Ns):
     - bond_curve 返回小数口径收益率（10年 0.0168 = 1.68%，2026-11 实测）；曲线名/期限 须与服务端披露名一致
     - query.series 与 spots 按期降序（最新在前），期点格式如 "2026:M09"/"2026:Q3"； 指标码大小写与 $ 前缀可省（"cpi" 等价 "$CPI"）
     - 行业情报按披露名单精确匹配取值（厂商「比亚迪汽车」、品牌「小米」），当期无行/ 名单不含该名返回 nil（实测 nev_weekly/avc/chinaiol 部分名单在库为空即返回 nil）； share/rank 为披露原值（小米 share=11、rank=4）
+    - nev_weekly/phone_share 源已停发（分别自 2025-09 / 2026-09 起，采集任务暂停）： 接口返回的是停发前最后值而非当期，调用方勿当作实时数据使用； nev_monthly/avc_monthly/chinaiol_monthly 采集正常持续更新
     - 指标码层等价物：cli.indicator.get(sym, "$CPI") 与宏观 as-of 同源（指标码层走 单位换算管线，本域返回上游原值）
     - 官方储备（reserve.*）：forex/gold 有数据、sdr/total 上游无生产者（reserve.list 以 available=false 如实标注）；返回美元数值（实测 forex=3.405e12=3.4 万亿美元、 gold=3.064e11=3064 亿美元），不是亿元也不是亿美元——上游 Base=亿美元×1e8， 展示层 /1e8 还原成亿美元；黄金为美元市值口径（非吨数/盎司）
     - 储备数据来自已停摆的采集链，末值可能滞后（实测 forex/gold 最新期 2026-10）； reserve.asof/query 返回真实期次，调用方自行判断新鲜度，勿假定当月

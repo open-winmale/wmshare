@@ -4781,7 +4781,7 @@ cli.macro.nev_monthly(brand="零跑", field="sales")
 | `brand` | string | 是 | — | 品牌披露名 |
 | `field` | string | 是 | — | 取值列（sales/rank） |
 
-**输出**：当周单值（掉榜返回 nil）
+**输出**：当周单值（掉榜返回 nil）。源（中汽中心 NEV 周榜经 OFweek 转载）自 2025-09 起行业停发，采集任务已暂停；接口保留历史末档，恢复发布或换源后自动续更
 
 **示例**
 
@@ -4857,7 +4857,7 @@ cli.macro.cpca_top(manufacturer="比亚迪汽车", field="wholesale")
 | `brand` | string | 是 | — | 品牌披露名（如「小米」） |
 | `field` | string | 否 | `'share'` | 取值列（share/rank） |
 
-**输出**：当周单值（掉榜返回 nil）
+**输出**：当周单值（掉榜返回 nil）。源（网易号作者页，疑似已注销）自 2026-09 起停发，采集任务已暂停；接口保留历史末档，换源后自动续更
 
 **示例**
 
@@ -8570,7 +8570,7 @@ cli.info.profile("600519")
 - `kline.query_last_adj`（最新一根 K 线（复权））：单行 MAP 无 normalize_with；上游 volume 为手、percent 为百分数，按 query_last 同款单位声明换算；量级界同 query_last；复权价不套 volume_amount 不变量
 - `kline.query_at_anchor`（锚点日前 K 线）：输出字段与行合同和 query_bars 完全一致（date/open/high/low/close/volume/amount/percent）， 只是窗口右端锚在 anchor_date（读 ≤ 锚点的最近 limit 根）； kline.bars 区间查询的锚点分页切片入口——只物化 ≤end 的行、覆盖 begin 即停， 计费 ≈ 区间实际根数
 - `kline.query_at_anchor_adj`（锚点日前 K 线（复权））：输出字段与行合同和 query_at_anchor 一致；close 为复权价， volume×close 与 amount 不再可比，故不套 volume_amount 不变量
-- **宏观 域**：可用性：中国内地宏观口径；宏观数值为上游原生口径不做换算：$CPI 等价格指数=点（上年同期=100，实测 100.9）， $GDP/$M2 等流量存量=元（asof 实测 $GDP 107107120000000 ≈ 107.1 万亿元）；使用时 按指标含义解读，勿套用全库小数比率口径；bond_curve 返回小数口径收益率（10年 0.0168 = 1.68%，2026-11 实测）；曲线名/期限 须与服务端披露名一致；query.series 与 spots 按期降序（最新在前），期点格式如 "2026:M09"/"2026:Q3"； 指标码大小写与 $ 前缀可省（"cpi" 等价 "$CPI"）；行业情报按披露名单精确匹配取值（厂商「比亚迪汽车」、品牌「小米」），当期无行/ 名单不含该名返回 nil（实测 nev_weekly/avc/chinaiol 部分名单在库为空即返回 nil）； share/rank 为披露原值（小米 share=11、rank=4）；指标码层等价物：cli.indicator.get(sym, "$CPI") 与宏观 as-of 同源（指标码层走 单位换算管线，本域返回上游原值）；官方储备（reserve.*）：forex/gold 有数据、sdr/total 上游无生产者（reserve.list 以 available=false 如实标注）；返回美元数值（实测 forex=3.405e12=3.4 万亿美元、 gold=3.064e11=3064 亿美元），不是亿元也不是亿美元——上游 Base=亿美元×1e8， 展示层 /1e8 还原成亿美元；黄金为美元市值口径（非吨数/盎司）；储备数据来自已停摆的采集链，末值可能滞后（实测 forex/gold 最新期 2026-10）； reserve.asof/query 返回真实期次，调用方自行判断新鲜度，勿假定当月
+- **宏观 域**：可用性：中国内地宏观口径；宏观数值为上游原生口径不做换算：$CPI 等价格指数=点（上年同期=100，实测 100.9）， $GDP/$M2 等流量存量=元（asof 实测 $GDP 107107120000000 ≈ 107.1 万亿元）；使用时 按指标含义解读，勿套用全库小数比率口径；bond_curve 返回小数口径收益率（10年 0.0168 = 1.68%，2026-11 实测）；曲线名/期限 须与服务端披露名一致；query.series 与 spots 按期降序（最新在前），期点格式如 "2026:M09"/"2026:Q3"； 指标码大小写与 $ 前缀可省（"cpi" 等价 "$CPI"）；行业情报按披露名单精确匹配取值（厂商「比亚迪汽车」、品牌「小米」），当期无行/ 名单不含该名返回 nil（实测 nev_weekly/avc/chinaiol 部分名单在库为空即返回 nil）； share/rank 为披露原值（小米 share=11、rank=4）；nev_weekly/phone_share 源已停发（分别自 2025-09 / 2026-09 起，采集任务暂停）： 接口返回的是停发前最后值而非当期，调用方勿当作实时数据使用； nev_monthly/avc_monthly/chinaiol_monthly 采集正常持续更新；指标码层等价物：cli.indicator.get(sym, "$CPI") 与宏观 as-of 同源（指标码层走 单位换算管线，本域返回上游原值）；官方储备（reserve.*）：forex/gold 有数据、sdr/total 上游无生产者（reserve.list 以 available=false 如实标注）；返回美元数值（实测 forex=3.405e12=3.4 万亿美元、 gold=3.064e11=3064 亿美元），不是亿元也不是亿美元——上游 Base=亿美元×1e8， 展示层 /1e8 还原成亿美元；黄金为美元市值口径（非吨数/盎司）；储备数据来自已停摆的采集链，末值可能滞后（实测 forex/gold 最新期 2026-10）； reserve.asof/query 返回真实期次，调用方自行判断新鲜度，勿假定当月
 - `reserve.list`（储备项清单）：forex/gold 有数据；sdr/total 上游无生产者，如实标注 available=false 而不是返回空冒充
 - `reserve.query`（储备时序）：value 为美元数值（forex 约 3.4e12 量级、gold 约 3e11 量级）；月频，末值可能滞后
 - **融资融券 域**：可用性：仅 A 股（沪深交易所两融披露口径，无港美形态）；1.1.0 起含市场级面：market_summary（沪深两融汇总日表，BSE 无公开口径缺席） 与 universe（当前可两融标的 ≈4,010 行；源为沪深保证金比例表，不含调入调出 日期故 in_date/out_date 为空）——采集腿 airflow tasks/cn_margin_summary.py 与 tasks/cn_margin_universe.py；此前「上游无独立数据集」声明就此移除；latest(sym) 返回最新一日单行；市场级 EC（2026-11-17 live 实测）：逐行物化 ≈100~115 EC/行—— market_summary 默认 60 行 ≈6 千 EC；universe 不传 limit = 全量 ≈4,010 行 ≈45 万 EC，按需传 limit 线性降低（cli.cost_estimate 可先估）；market_summary 偿还列口径：SSE 融资偿还额（fin_repay_amt）为交易所直报； SZSE 交易所汇总与明细均未单列偿还额，取平台汇总/余额差额口径；沪深融券 偿还量（loan_repay_vol）增量段为余量差额口径，历史回补段可为 null

@@ -1,5 +1,5 @@
 id: market.macro
-version: 1.2.1
+version: 1.2.2
 cn: 宏观
 kind: raw
 category: reference
@@ -25,6 +25,9 @@ notes:
   - '行业情报按披露名单精确匹配取值（厂商「比亚迪汽车」、品牌「小米」），当期无行/
     名单不含该名返回 nil（实测 nev_weekly/avc/chinaiol 部分名单在库为空即返回 nil）；
     share/rank 为披露原值（小米 share=11、rank=4）'
+  - 'nev_weekly/phone_share 源已停发（分别自 2025-09 / 2026-09 起，采集任务暂停）：
+    接口返回的是停发前最后值而非当期，调用方勿当作实时数据使用；
+    nev_monthly/avc_monthly/chinaiol_monthly 采集正常持续更新'
   - '指标码层等价物：cli.indicator.get(sym, "$CPI") 与宏观 as-of 同源（指标码层走
     单位换算管线，本域返回上游原值）'
   - '官方储备（reserve.*）：forex/gold 有数据、sdr/total 上游无生产者（reserve.list 以
@@ -98,7 +101,8 @@ functions:
     params:
       - {name: brand, type: string, required: true, desc: 品牌披露名}
       - {name: field, type: string, required: true, desc: 取值列（sales/rank）}
-    returns: {desc: 当周单值（掉榜返回 nil）}
+    returns: {desc: '当周单值（掉榜返回 nil）。源（中汽中心 NEV 周榜经 OFweek 转载）自
+      2025-09 起行业停发，采集任务已暂停；接口保留历史末档，恢复发布或换源后自动续更'}
     example: 'macro.nev_weekly("小米", "sales")'
   - name: macro.avc_monthly
     cn: 奥维家电品类月度
@@ -130,7 +134,8 @@ functions:
     params:
       - {name: brand, type: string, required: true, desc: 品牌披露名（如「小米」）}
       - {name: field, type: string, required: false, default: share, desc: 取值列（share/rank）}
-    returns: {desc: 当周单值（掉榜返回 nil）}
+    returns: {desc: '当周单值（掉榜返回 nil）。源（网易号作者页，疑似已注销）自 2026-09
+      起停发，采集任务已暂停；接口保留历史末档，换源后自动续更'}
     example: 'macro.phone_share("小米", "share")'  # ---- 官方储备（reserve.*，跨命名空间条目；数据在 alt.bssaa cn.currency.reserve.*） ----
   - name: reserve.list
     cn: 储备项清单
