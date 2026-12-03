@@ -222,12 +222,12 @@ def test_provenance_uses_single_clock_snapshot_in_local_date(monkeypatch):
     import datetime as _dt
 
     cst = _dt.timezone(_dt.timedelta(hours=8))
-    fixed_utc = _dt.datetime(2026, 12, 2, 17, 0, 0, tzinfo=_dt.timezone.utc)  # CST 2026-12-03 01:00
 
     class _FakeDateTime(_dt.datetime):
         @classmethod
         def now(cls, tz=None):
-            return fixed_utc if tz is _dt.timezone.utc else fixed_utc.astimezone(cst)
+            base = cls(2026, 12, 2, 17, 0, 0, tzinfo=_dt.timezone.utc)  # CST 2026-12-03 01:00
+            return base if tz is _dt.timezone.utc else base.astimezone(cst)
 
         def astimezone(self, tz=None):
             return super().astimezone(cst if tz is None else tz)
