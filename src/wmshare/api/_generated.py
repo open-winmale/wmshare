@@ -639,12 +639,18 @@ class CbondNS(_Ns):
         """正股收盘<触发价天数（下修/回售用）"""
         return _out(self._client.call("cbond.count_below", code=code, trig=trig, window=window, _raw=_raw), _raw)
 
-    def history(self, code: Any, n: Any, _raw: bool = False) -> Any:
+    def history(self, code: str, n: int = 60, _raw: bool = False) -> Any:
         """转债近 N 日历史（快照+债 K；快照上线前区间自动补齐）
+
+:param code: 6 位转债代码
+:param n: 条数，默认 60
 
 :returns: ARR · 转债历史行
         """
-        return _out(self._client.call("cbond.history", code=code, n=n, _raw=_raw), _raw)
+        kw: dict[str, Any] = {"code": code}
+        if n is not None:
+            kw["n"] = n
+        return _out(self._client.call("cbond.history", **kw, _raw=_raw), _raw)
 
     def notices(self, code: Any, limit: Any, _raw: bool = False) -> Any:
         """正股近 5 年转债相关公告（上限 200）

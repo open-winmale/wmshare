@@ -1541,6 +1541,58 @@ def test_cbond_domain_smoke(cli):
     assert codes is not None and len(codes) >= 50
 
 
+def test_cbond_terms_and_counts(cli):
+    """条款档案与触发计数：terms 15 键、counts 三类窗口与计数。"""
+    terms = _call_or_xfail(lambda: cli.cbond.terms("127119"))
+    assert isinstance(terms, dict)
+    assert {"bondCode", "bondName", "asOf"} <= set(terms)
+    assert "resetClause" in terms and "callClause" in terms
+
+    counts = _call_or_xfail(lambda: cli.cbond.counts("127119"))
+    assert isinstance(counts, dict)
+    assert {"callNeed", "callWindow", "resetNeed", "resetWindow"} <= set(counts)
+    # 触发需天数应为正（窗口也是），计数非负
+    assert counts["callNeed"] > 0 and counts["callWindow"] > 0
+    for k in ("callHits", "resetHits", "putHits"):
+        if k in counts and _is_num(counts[k]):
+            assert counts[k] >= 0
+
+
+def test_cbond_history_market_holders_share(cli):
+    """近 N 日历史 / 市场截面 / 十大持有人 / 最新转股结果。"""
+    hist = _call_or_xfail(lambda: cli.cbond.history("127119", 30))
+    hist_rows = _rows(hist)
+    assert len(hist_rows) > 0
+    assert {"date", "close"} <= set(hist_rows[0])
+    dates = [str(r["date"]) for r in hist_rows]
+    assert dates == sorted(dates), "转债历史应按日期升序（旧→新）"
+
+    mkt = _call_or_xfail(lambda: cli.cbond.market())
+    assert isinstance(mkt, dict)
+    assert {"n", "priceMedian", "premiumMedian", "discountN"} <= set(mkt)
+    assert mkt["n"] > 50, "全市场转债只数应在百级"
+    # 价格中位数应在面值 100 附近的合理区间
+    if _is_num(mkt["priceMedian"]):
+        assert 20 <= mkt["priceMedian"] <= 500
+
+    holders = _call_or_xfail(lambda: cli.cbond.holders("127119"))
+    # 十大持有人：契约是 dict 或行数组；两者都要求非空且有可识别的持有人键
+    assert holders, "cbond.holders 返回空——报告未跑或该债无披露"
+    if isinstance(holders, dict):
+        assert any("holder" in str(k).lower() or "name" in str(k).lower()
+                   for k in holders), f"持有人字段缺失：{sorted(holders)[:8]}"
+    else:
+        assert len(holders) > 0 and any(
+            "holder" in str(k).lower() or "name" in str(k).lower()
+            for k in holders[0]), "持有人行缺 name/holder 字段"
+
+    share = _call_or_xfail(lambda: cli.cbond.latest_share("127119"))
+    assert share, "cbond.latest_share 返回空——该债无转股结果披露"
+    assert any(k in share for k in ("convertPrice", "convert_price", "remainSize",
+                                    "remain_size", "convertedRatio")), (
+        f"转股结果缺关键字段：{sorted(share)[:8]}")
+
+
 def test_cbond_bars_row_shape(cli):
     """转债日线表：列转行后字段齐全、日期升序（2.0）、OHLC 关系成立、无缺失结构。"""
     rows = _call_or_xfail(cli.cbond.bars, "113050", n=5)

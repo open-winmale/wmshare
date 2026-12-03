@@ -1281,6 +1281,87 @@ class CbondApi(_Api):
                             klines=klines or payload.get("featured_klines"))
         return {k: str(v) for k, v in outs.items()}
 
+    def terms(self, symbol: str) -> Any:
+        """单只转债的条款档案（15 字段 dict：下修/强赎/回售条款原文 + 三级评级 + 担保）。
+
+        看「这只债的保护条款有多硬」的场景：下修条款、强赎条款、回售条款的
+        合同原文，加担保人与担保方式、发行对象、适当性要求，以及债项/发行时/
+        最新三级评级。条款触发条件的**实时计数**用 ``counts()``；条款事件流
+        （实际发生的下修/强赎公告）用 ``event_list()`` / ``event_rows_of()``。
+        未收录该债（terms DAG 未跑到）时返回空对象 dict，不是 None。
+
+        :param symbol: 6 位转债代码（也接受 .SH/.SZ 后缀）
+        """
+        return self._c.call("cbond.terms", code=symbol)
+
+    def counts(self, symbol: str) -> Any:
+        """单只转债的强赎/下修/回售触发计数与窗口（9 字段 dict）。
+
+        「这只债离触发还有多远」的场景：三类条款各自的触发所需天数
+        （callNeed/resetNeed/putNeed）、计数窗口（callWindow 等，交易日），
+        以及当前窗口内已满足的天数（callHits/resetHits/putHits，快照 DAG
+        未给计数时这三个键缺席）。
+
+        计数是**离散达标天数**，不是连续天数；达阈值后是否真的公告执行看
+        ``call_hits()`` 与 ``event_list()``。
+
+        :param symbol: 6 位转债代码
+        """
+        return self._c.call("cbond.counts", code=symbol)
+
+    def history(self, symbol: str, n: int = 60) -> Any:
+        """单只转债近 N 日历史（行表：日期/收盘/成交额/转股价/剩余规模/转股价值…）。
+
+        看「转股价被下修过几次、现在在哪一档」的场景：逐日给出转债收盘、
+        成交额、当期转股价、正股价、转股价值、剩余规模与剩余年限。快照
+        上线前的区间由上游自动补齐。
+
+        单位：率=小数、额=元、价=元（``ranges`` 已声明六项量级界）。近端窗
+        完整（上游约 90 文档滚动窗），全历史无源——更早的转股价变动走公告链
+        （``event_rows_of()`` 带 PDF 链接）。
+
+        :param symbol: 6 位转债代码
+        :param n: 条数，默认 60
+        """
+        return _out(_sort_rows_by_date(self._c.call("cbond.history", code=symbol, n=n)))
+
+    def market(self) -> Any:
+        """转债市场截面统计（4 字段 dict：只数 / 价格中位数 / 溢价率中位数 / 折价只数）。
+
+        「今天转债市场整体贵不贵」的场景：全市场转债价中位数（元）、溢价率
+        中位数（**百分数口径**，可为负）、折价（溢价率为负）只数。剔除无价
+        与已到期券。
+
+        与 ``board()`` 的分工：``board()`` 是逐债行面板（可排序筛选）；
+        ``market()`` 是全市场 4 个聚合数字，一次拿到市场温度。
+
+        只读最新快照，不跑 live overlay、不逐债读 K，成本极低。
+        """
+        return self._c.call("cbond.market")
+
+    def holders(self, symbol: str) -> Any:
+        """单只转债的十大持有人最新报告（dict）。
+
+        「谁在持有这只债」的场景：按报告期与来源取最新一档十大持有人。
+        机构持仓集中度与换手判断用。无报告时返回空对象。
+
+        :param symbol: 6 位转债代码
+        """
+        return self._c.call("cbond.holders", code=symbol)
+
+    def latest_share(self, symbol: str) -> Any:
+        """单只转债的最新转股结果（余额/累计转股比例/转股价格，dict）。
+
+        「有多少已经转成股票了」的场景：最新一次披露的转股结果——剩余
+        规模、累计转股比例、当期转股价。转股进度影响后续强赎压力评估。
+
+        转股价变动的完整台阶用 ``history()``；转股结果公告的逐次明细用
+        ``share_list()``。
+
+        :param symbol: 6 位转债代码
+        """
+        return self._c.call("cbond.latest_share", code=symbol)
+
 
 class IndexApi(_Api):
     """指数维度——指数键/成分股/权重股/宽基估值时序。
@@ -5826,6 +5907,12 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "cbond", "kline_window", "转债日K窗口", "cbond.kline_window"),
     ("market", "cbond", "bars", "转债日线表（行式）", "cbond.kline_window"),
     ("market", "cbond", "universe_codes", "转债代码全集", "cbond.universe_codes"),
+    ("market", "cbond", "terms", "转债条款档案", "cbond.terms"),
+    ("market", "cbond", "counts", "强赎/下修/回售计数", "cbond.counts"),
+    ("market", "cbond", "history", "转债近 N 日历史", "cbond.history"),
+    ("market", "cbond", "market", "转债市场截面", "cbond.market"),
+    ("market", "cbond", "holders", "转债十大持有人", "cbond.holders"),
+    ("market", "cbond", "latest_share", "最新转股结果", "cbond.latest_share"),
     ("market", "index", "keys", "指数键列表", "indices.keys"),
     ("market", "index", "members", "指数成分", "indices.members"),
     ("market", "index", "members_history", "指数成分日快照（前向PIT）",

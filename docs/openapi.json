@@ -3990,6 +3990,543 @@
         }
       }
     },
+    "/cbond/terms": {
+      "post": {
+        "operationId": "cbond_terms",
+        "summary": "单只转债的条款档案（15 字段 dict：下修/强赎/回售条款原文 + 三级评级 + 担保）。",
+        "description": "看「这只债的保护条款有多硬」的场景：下修条款、强赎条款、回售条款的、合同原文，加担保人与担保方式、发行对象、适当性要求，以及债项/发行时/、最新三级评级。条款触发条件的**实时计数**用 ``counts()``；条款事件流、（实际发生的下修/强赎公告）用 ``event_list()`` / ``event_rows_of()``。、未收录该债（terms DAG 未跑到）时返回空对象 dict，不是 None。、底层目录函数 `cbond.terms`。SDK 调用：`cli.cbond.terms(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位转债代码（也接受 .SH/.SZ 后缀）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "条款档案行",
+                  "type": "object",
+                  "properties": {
+                    "bondCode": {
+                      "type": "string",
+                      "description": "转债代码"
+                    },
+                    "bondName": {
+                      "type": "string",
+                      "description": "转债简称"
+                    },
+                    "asOf": {
+                      "type": "string",
+                      "description": "档案日 YYYY-MM-DD"
+                    },
+                    "resetClause": {
+                      "type": "string",
+                      "description": "下修条款原文"
+                    },
+                    "callClause": {
+                      "type": "string",
+                      "description": "强赎条款原文"
+                    },
+                    "putClause": {
+                      "type": "string",
+                      "description": "回售条款原文"
+                    },
+                    "guarantor": {
+                      "type": "string",
+                      "description": "担保人"
+                    },
+                    "guaranteeType": {
+                      "type": "string",
+                      "description": "担保方式"
+                    },
+                    "issueObject": {
+                      "type": "string",
+                      "description": "发行对象"
+                    },
+                    "remark": {
+                      "type": "string",
+                      "description": "备注"
+                    },
+                    "suitability": {
+                      "type": "string",
+                      "description": "适当性要求"
+                    },
+                    "bondRating": {
+                      "type": "string",
+                      "description": "债项评级"
+                    },
+                    "issueRating": {
+                      "type": "string",
+                      "description": "发行时评级"
+                    },
+                    "newestRating": {
+                      "type": "string",
+                      "description": "最新评级"
+                    },
+                    "ratingComp": {
+                      "type": "string",
+                      "description": "评级信息（源 rating_comp 透传）"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cbond/counts": {
+      "post": {
+        "operationId": "cbond_counts",
+        "summary": "单只转债的强赎/下修/回售触发计数与窗口（9 字段 dict）。",
+        "description": "「这只债离触发还有多远」的场景：三类条款各自的触发所需天数、（callNeed/resetNeed/putNeed）、计数窗口（callWindow 等，交易日），、以及当前窗口内已满足的天数（callHits/resetHits/putHits，快照 DAG、未给计数时这三个键缺席）。、计数是**离散达标天数**，不是连续天数；达阈值后是否真的公告执行看、``call_hits()`` 与 ``event_list()``。、底层目录函数 `cbond.counts`。SDK 调用：`cli.cbond.counts(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位转债代码"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "强赎/下修/回售计数",
+                  "type": "object",
+                  "properties": {
+                    "callNeed": {
+                      "type": "integer",
+                      "description": "强赎触发需天数（15）"
+                    },
+                    "callWindow": {
+                      "type": "integer",
+                      "description": "强赎计数窗口（30 交易日）"
+                    },
+                    "resetNeed": {
+                      "type": "integer",
+                      "description": "下修触发需天数（15）"
+                    },
+                    "resetWindow": {
+                      "type": "integer",
+                      "description": "下修计数窗口（30 交易日）"
+                    },
+                    "putNeed": {
+                      "type": "integer",
+                      "description": "回售触发需天数（30）"
+                    },
+                    "putWindow": {
+                      "type": "integer",
+                      "description": "回售计数窗口（30 交易日）"
+                    },
+                    "callHits": {
+                      "type": "integer",
+                      "description": "近窗口正股收盘≥强赎触发价天数"
+                    },
+                    "resetHits": {
+                      "type": "integer",
+                      "description": "近窗口正股收盘≤下修触发价天数"
+                    },
+                    "putHits": {
+                      "type": "integer",
+                      "description": "近窗口正股收盘≤回售触发价天数"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "callHits": [
+              0,
+              30
+            ],
+            "resetHits": [
+              0,
+              30
+            ],
+            "putHits": [
+              0,
+              30
+            ]
+          }
+        }
+      }
+    },
+    "/cbond/history": {
+      "post": {
+        "operationId": "cbond_history",
+        "summary": "单只转债近 N 日历史（行表：日期/收盘/成交额/转股价/剩余规模/转股价值…）。",
+        "description": "看「转股价被下修过几次、现在在哪一档」的场景：逐日给出转债收盘、、成交额、当期转股价、正股价、转股价值、剩余规模与剩余年限。快照、上线前的区间由上游自动补齐。、单位：率=小数、额=元、价=元（``ranges`` 已声明六项量级界）。近端窗、完整（上游约 90 文档滚动窗），全历史无源——更早的转股价变动走公告链、（``event_rows_of()`` 带 PDF 链接）。、底层目录函数 `cbond.history`。SDK 调用：`cli.cbond.history(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位转债代码"
+                  },
+                  "n": {
+                    "type": "integer",
+                    "description": "条数，默认 60"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "日期"
+                      },
+                      "close": {
+                        "type": "number",
+                        "description": "转债收盘价（元）"
+                      },
+                      "convertPrice": {
+                        "type": "number",
+                        "description": "转股价（元）"
+                      },
+                      "transferValue": {
+                        "type": "number",
+                        "description": "转股价值（元）"
+                      },
+                      "stockPrice": {
+                        "type": "number",
+                        "description": "正股收盘价（元）"
+                      },
+                      "premiumRatio": {
+                        "type": "number",
+                        "description": "溢价率（百分数口径）"
+                      },
+                      "convertedRatio": {
+                        "type": "number",
+                        "description": "已转股比例（小数）"
+                      },
+                      "remainingYears": {
+                        "type": "number",
+                        "description": "剩余年限（年）"
+                      },
+                      "remainSize": {
+                        "type": "number",
+                        "description": "剩余规模（元）"
+                      },
+                      "ytmPreTax": {
+                        "type": "number",
+                        "description": "税前到期收益率（小数）"
+                      },
+                      "amount": {
+                        "type": "number",
+                        "description": "成交额（元）"
+                      },
+                      "turnover": {
+                        "type": "number",
+                        "description": "换手率"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "convertedRatio": [
+              0,
+              1
+            ],
+            "remainingYears": [
+              0,
+              100
+            ],
+            "close": [
+              0,
+              2000
+            ],
+            "transferValue": [
+              0,
+              2000
+            ],
+            "convertPrice": [
+              0,
+              2000
+            ],
+            "stockPrice": [
+              0,
+              5000
+            ],
+            "remainSize": [
+              0,
+              100000000000.0
+            ]
+          }
+        }
+      }
+    },
+    "/cbond/market": {
+      "post": {
+        "operationId": "cbond_market",
+        "summary": "转债市场截面统计（4 字段 dict：只数 / 价格中位数 / 溢价率中位数 / 折价只数）。",
+        "description": "「今天转债市场整体贵不贵」的场景：全市场转债价中位数（元）、溢价率、中位数（**百分数口径**，可为负）、折价（溢价率为负）只数。剔除无价、与已到期券。、与 ``board()`` 的分工：``board()`` 是逐债行面板（可排序筛选）；、``market()`` 是全市场 4 个聚合数字，一次拿到市场温度。、只读最新快照，不跑 live overlay、不逐债读 K，成本极低。、底层目录函数 `cbond.market`。SDK 调用：`cli.cbond.market(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "市场截面",
+                  "type": "object",
+                  "properties": {
+                    "n": {
+                      "type": "integer",
+                      "description": "计入截面的只数（剔除无价与已到期）"
+                    },
+                    "priceMedian": {
+                      "type": "number",
+                      "description": "转债价中位数（元）"
+                    },
+                    "premiumMedian": {
+                      "type": "number",
+                      "description": "溢价率中位数（百分数口径，可为负）"
+                    },
+                    "discountN": {
+                      "type": "integer",
+                      "description": "折价只数（溢价率为负）"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "units": {
+            "premiumMedian": "percent"
+          },
+          "ranges": {
+            "premiumMedian": [
+              -100,
+              1000
+            ],
+            "discountN": [
+              0,
+              2000
+            ]
+          }
+        }
+      }
+    },
+    "/cbond/holders": {
+      "post": {
+        "operationId": "cbond_holders",
+        "summary": "单只转债的十大持有人最新报告（dict）。",
+        "description": "「谁在持有这只债」的场景：按报告期与来源取最新一档十大持有人。、机构持仓集中度与换手判断用。无报告时返回空对象。、底层目录函数 `cbond.holders`。SDK 调用：`cli.cbond.holders(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位转债代码"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "持有人报告",
+                  "type": "object",
+                  "properties": {
+                    "bondCode": {
+                      "type": "string",
+                      "description": "转债代码"
+                    },
+                    "asOf": {
+                      "type": "string",
+                      "description": "公告日"
+                    },
+                    "reportDate": {
+                      "type": "string",
+                      "description": "报告期"
+                    },
+                    "sourceKind": {
+                      "type": "string",
+                      "description": "报告来源（listing/annual/semi）"
+                    },
+                    "holders": {
+                      "description": "持有人名单"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cbond/latest_share": {
+      "post": {
+        "operationId": "cbond_latest_share",
+        "summary": "单只转债的最新转股结果（余额/累计转股比例/转股价格，dict）。",
+        "description": "「有多少已经转成股票了」的场景：最新一次披露的转股结果——剩余、规模、累计转股比例、当期转股价。转股进度影响后续强赎压力评估。、转股价变动的完整台阶用 ``history()``；转股结果公告的逐次明细用、``share_list()``。、底层目录函数 `cbond.latest_share`。SDK 调用：`cli.cbond.latest_share(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位转债代码"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "转股结果行",
+                  "type": "object",
+                  "properties": {
+                    "bondCode": {
+                      "type": "string",
+                      "description": "转债代码"
+                    },
+                    "asOf": {
+                      "type": "string",
+                      "description": "公告日 YYYY-MM-DD"
+                    },
+                    "endDate": {
+                      "type": "string",
+                      "description": "截止日 YYYY-MM-DD"
+                    },
+                    "remainSize": {
+                      "type": "number",
+                      "description": "剩余规模（元）"
+                    },
+                    "convertedRatio": {
+                      "type": "number",
+                      "description": "累计已转股比例（小数；源百分比数值已 /100）"
+                    },
+                    "convertPrice": {
+                      "type": "number",
+                      "description": "当期转股价（元）"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "convertedRatio": [
+              0,
+              1
+            ]
+          }
+        }
+      }
+    },
     "/index/keys": {
       "post": {
         "operationId": "index_keys",
@@ -10148,7 +10685,7 @@
                   },
                   "limit": {
                     "type": "integer",
-                    "description": "最近事件条数，默认 100"
+                    "description": "最近事件条数，默认 100（上限 200，SDK 侧同帽预检，超限抛``LimitError`` 且零 EC；更长历史用 ``by_date()`` 按公告日分段取）"
                   }
                 },
                 "required": [

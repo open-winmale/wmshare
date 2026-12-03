@@ -483,6 +483,7 @@ functions:
   - name: cbond.terms
     cn: 转债条款档案（条款原文/评级/担保）
     layer: L0
+    markets: [cn]
     returns:
       desc: MAP · 条款原文与评级（terms DAG 未跑/未收录该债返空对象）
       shape:
@@ -512,6 +513,7 @@ functions:
   - name: cbond.counts
     cn: 强赎/下修/回售三项计数与窗口
     layer: L0
+    markets: [cn]
     ranges: {callHits: [0, 30], resetHits: [0, 30], putHits: [0, 30]}
     returns:
       desc: MAP · 计数与窗口（快照 DAG 未给计数时缺 hits 三键）
@@ -534,6 +536,10 @@ functions:
   - name: cbond.history
     cn: 转债近 N 日历史（快照+债 K；快照上线前区间自动补齐）
     layer: L0
+    markets: [cn]
+    params:
+      - {name: code, type: string, required: true, desc: 6 位转债代码}
+      - {name: n, type: int, required: false, default: 60, desc: 条数，默认 60}
     ranges:
       convertedRatio: [0, 1]
       remainingYears: [0, 100]
@@ -586,6 +592,7 @@ functions:
   - name: cbond.market
     cn: 转债市场截面（价格/溢价中位数与折价只数）
     layer: L0
+    markets: [cn]
     units: {premiumMedian: percent}
     ranges: {premiumMedian: [-100, 1000], discountN: [0, 2000]}
     returns:
@@ -606,6 +613,7 @@ functions:
   - name: cbond.holders
     cn: 十大持有人最新报告
     layer: L0
+    markets: [cn]
     returns:
       desc: MAP · 持有人报告（按报告期+来源取最新；无报告返回空对象）
       shape:
@@ -662,6 +670,7 @@ functions:
   - name: cbond.latest_share
     cn: 最新转股结果（剩余规模与已转股比例）
     layer: L0
+    markets: [cn]
     ranges: {convertedRatio: [0, 1]}
     returns:
       desc: MAP · 最新转股结果行（该债未披露过转股结果返空对象）
