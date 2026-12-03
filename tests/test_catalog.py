@@ -7,8 +7,8 @@ def test_load_and_stats():
     cat = load()
     s = cat.stats()
     assert s["domains"] == 32, s  # +deriv.option（期权，2026-11-29）
-    assert s["functions"] == 405, s  # +intl/estimates 10 窄 normalizer + 3 区间/筛选查询（2026-12-03）
-    assert s["raw"] == 301 and s["computed"] == 104, s  # +13 全 raw（2026-12-03）
+    assert s["functions"] == 409, s  # +equity 解禁批次/股东两读面 + 两个 fmt（2026-12-03）
+    assert s["raw"] == 305 and s["computed"] == 104, s  # +4 全 raw：解禁两读面+两个 fmt（2026-12-03）
     assert s["metric_catalog_total"] == 2990, s  # 2983→2990：上游 catalog 2026-11-30 refresh（显示名批连带积压补账）
     assert s["upstream_rev"], "inventory 应锚定 upstream rev"
 
@@ -99,7 +99,7 @@ def test_scope_and_categories():
     # 股本股东（v1.5 起具备函数面；requires 指向 sys/equity 预载链）
     assert cat.domain("corp.equity")["stores"] == ["biz.equity", "ref.info"]
     assert cat.domain("corp.equity")["requires"]["path"] == "sys/equity/init.xs"
-    assert len(cat.domain("corp.equity")["functions"]) == 52  # +buyback.snapshot；+户数历史（查询+规范化）
+    assert len(cat.domain("corp.equity")["functions"]) == 56  # +解禁批次/股东两读面 + 两个 fmt（2026-12-03）
 
 
 def test_curated_metric_groups_exist():

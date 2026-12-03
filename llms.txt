@@ -1,6 +1,6 @@
 # wmshare
 
-> 覆盖 A 股、港股、美股的 Python 财经数据 SDK：32 个数据域、405 个底层函数、2990 个指标码、208 个核心接口 + 23 个组合接口（共 231 个 friendly API）。BSD-3-Clause 开源；取数需开放平台凭证（环境变量 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。
+> 覆盖 A 股、港股、美股的 Python 财经数据 SDK：32 个数据域、409 个底层函数、2990 个指标码、210 个核心接口 + 23 个组合接口（共 233 个 friendly API）。BSD-3-Clause 开源；取数需开放平台凭证（环境变量 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。
 
 ## Docs
 
@@ -12,7 +12,7 @@
 - [指标库 INDICATORS](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/INDICATORS.md)：全量指标码按族导航——命名语法、11 组精选口径、死码清单与场景速查（先查码，禁止自算已有指标）
 - [指标单页索引](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/indicators/README.md)：逐码一页（类型/市场/单位/取数示例），长尾检索与 AI 引用入口
 - [AI 用法](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)：MCP server、skill、文档上下文与报错驱动的 Agent 接入路径
-- [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)：208 个核心接口 + 23 个组合接口的参数 / 返回 / 单位口径（字段字典 [fields.json](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/fields.json)）
+- [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)：210 个核心接口 + 23 个组合接口的参数 / 返回 / 单位口径（字段字典 [fields.json](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/fields.json)）
 - [限制与配额](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/LIMITS.md)：单次/批量/限流/重试硬限制、先估后取（`cli.cost_estimate`）与取数配方
 - [错误码](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/ERRORS.md)：异常层级 + 全部 `code`（含义/可重试/处理）
 - [数据日历](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/DATA_CALENDAR.md)：各数据集更新频率与过期阈值；[兼容政策](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/COMPATIBILITY.md)：弃用窗口与迁移表
@@ -102,7 +102,7 @@
 
 ## 单位与守护声明（机器可读）
 
-> 共 114 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
+> 共 115 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
 
 - `blocktrade.by_date`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
 - `blocktrade.by_symbol`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
@@ -142,6 +142,7 @@
 - `equity.query_pledge_market`: {"ranges": {"csi300_chg": [-1, 1], "pledge_market_value": [0, 100000000000000.0], "pledge_ratio_total": [0, 1], "total_pledged_shares": [0, 10000000000000.0]}}
 - `equity.query_pledge_summary`: {"ranges": {"pledge_ratio": [0, 1]}}
 - `equity.query_release`: {"ranges": {"total_shares_ratio": [0, 1], "unlimited_ratio": [0, 5]}}
+- `equity.query_release_batches`: {"ranges": {"a20_pct": [-100, 10000.0], "able_wan": [0, 1000000000.0], "b20_pct": [-100, 10000.0], "cap_yi": [0, 10000000.0], "free_pct": [0, 100000.0], "price": [0, 100000.0], "total_pct": [0, 100]}}
 - `equity.query_reorg`: {"ranges": {"transfer_ratio": [0, 1]}, "units": {"transfer_ratio": "percent"}}
 - `equity.query_violation`: {"ranges": {"punish_amt": [0, 100000000000.0]}}
 - `estimates.query_forecast`: {"ranges": {"eps1": [0, 10000.0], "eps2": [0, 10000.0], "eps3": [0, 10000.0], "eps4": [0, 10000.0], "pe1": [0, 10000.0], "pe2": [0, 10000.0], "pe3": [0, 10000.0], "pe4": [0, 10000.0]}}

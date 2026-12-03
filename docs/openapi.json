@@ -14157,7 +14157,7 @@
       "post": {
         "operationId": "equity_query_release",
         "summary": "限售解禁日程（解禁日期/数量/占比/类型）。",
-        "description": "解禁压力日历场景（供给冲击预判）：把解禁窗口叠加进持仓与回测计划、的时点风险检查；数量=股、占比换算以目录 units 声明为准。、底层目录函数 `equity.query_release`。SDK 调用：`cli.equity.query_release(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "解禁压力日历场景（供给冲击预判）：把解禁窗口叠加进持仓与回测计划、的时点风险检查；``lift_num``=股、``total_shares_ratio``/``unlimited_ratio``、=小数（0.5755 表示 57.55%；``unlimited_ratio`` 可 >1，表示该批解禁量、大于现有流通盘）。、覆盖较薄（部分标的本源为空），要厚口径用 :meth:`query_release_batches`。、底层目录函数 `equity.query_release`。SDK 调用：`cli.equity.query_release(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "参考数据"
         ],
@@ -14234,6 +14234,201 @@
               0,
               5
             ]
+          }
+        }
+      }
+    },
+    "/equity/query_release_batches": {
+      "post": {
+        "operationId": "equity_query_release_batches",
+        "summary": "限售解禁批次明细（厚口径：解禁市值/当日价/20日涨跌/持有人数）。",
+        "description": "比 :meth:`query_release` 厚得多且覆盖更广——同一只票经常是「这里全有、、老接口只有 1~2 批，或者干脆为空」。历史与待解禁都含在内。、字段口径（与网页版解禁限售页一致）：、- ``able_wan`` / ``current_free_wan`` / ``non_free_wan``：万股、- ``total_pct`` / ``free_pct``：百分数（57.55 = 57.55%）；``free_pct``、可 >100（这批解禁量大于现有流通盘，次新股常态）、- ``cap_yi``：亿元。**待解禁批次是按抓取日现价估的**，不是解禁日真实、市值——做「解禁冲击」测算时要标估算、- ``a20_pct``：解禁后 20 日涨跌幅（百分数）；未发生的批次恒 ``None``、底层目录函数 `equity.query_release_batches`。SDK 调用：`cli.equity.query_release_batches(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "参考数据"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "批次条数，默认 40（源为 PROPS 形态，limit 生效）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "解禁日期"
+                      },
+                      "type": {
+                        "type": "string",
+                        "description": "解禁类型"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "证券简称"
+                      },
+                      "able_wan": {
+                        "type": "number",
+                        "description": "解禁数量（万股）"
+                      },
+                      "current_free_wan": {
+                        "type": "number",
+                        "description": "当前可流通股数（万股）"
+                      },
+                      "non_free_wan": {
+                        "type": "number",
+                        "description": "解禁后仍受限（万股）"
+                      },
+                      "total_pct": {
+                        "type": "number",
+                        "description": "解禁占总股本比（百分数）"
+                      },
+                      "free_pct": {
+                        "type": "number",
+                        "description": "解禁占流通盘比（百分数，可 >100）"
+                      },
+                      "cap_yi": {
+                        "type": "number",
+                        "description": "解禁市值（亿元，待解禁按抓取日现价估算）"
+                      },
+                      "price": {
+                        "type": "number",
+                        "description": "解禁当日价（元）"
+                      },
+                      "a20_pct": {
+                        "type": "number",
+                        "description": "解禁后 20 日涨跌幅（百分数）"
+                      },
+                      "b20_pct": {
+                        "type": "number",
+                        "description": "B 股 20 日涨跌幅（百分数）"
+                      },
+                      "holders": {
+                        "type": "number",
+                        "description": "批内持有人数"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "able_wan": [
+              0,
+              1000000000.0
+            ],
+            "total_pct": [
+              0,
+              100
+            ],
+            "free_pct": [
+              0,
+              100000.0
+            ],
+            "cap_yi": [
+              0,
+              10000000.0
+            ],
+            "price": [
+              0,
+              100000.0
+            ],
+            "a20_pct": [
+              -100,
+              10000.0
+            ],
+            "b20_pct": [
+              -100,
+              10000.0
+            ]
+          }
+        }
+      }
+    },
+    "/equity/query_release_holders": {
+      "post": {
+        "operationId": "equity_query_release_holders",
+        "summary": "历史解禁股东（前 N 大，按新增上市股份降序）。",
+        "description": "返回 ``{rows, total, shown, truncated}``——``total`` 是该标的全量股东、行数，可能到数千（网下配售获配对象逐个账户一行：公募产品/社保组合/、年金/保险资管，300910 实测 6,133 行）。``truncated=True`` 时务必标、「前 N 大」而不是完整名单。、**截断在 SDK 侧做**：源的 ``limit`` 只约束季度文档数，不约束数组、元素数（实测 cap=60 仍回 6,133 行），故 SDK 取回后按数组切片。、底层目录函数 `equity.query_release_holders`。SDK 调用：`cli.equity.query_release_holders(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "参考数据"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "返回前 N 大，默认 40"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "股东切片信封",
+                  "type": "object",
+                  "properties": {
+                    "rows": {
+                      "description": "股东行（前 N 大）"
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "该标的全量股东行数"
+                    },
+                    "shown": {
+                      "type": "integer",
+                      "description": "实际返回行数"
+                    },
+                    "truncated": {
+                      "type": "boolean",
+                      "description": "是否被截断（total > shown）"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

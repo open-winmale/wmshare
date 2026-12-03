@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——405 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——409 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -4188,11 +4188,51 @@ class EquityApi(_Api):
         """限售解禁日程（解禁日期/数量/占比/类型）。
 
         解禁压力日历场景（供给冲击预判）：把解禁窗口叠加进持仓与回测计划
-        的时点风险检查；数量=股、占比换算以目录 units 声明为准。
+        的时点风险检查；``lift_num``=股、``total_shares_ratio``/``unlimited_ratio``
+        =小数（0.5755 表示 57.55%；``unlimited_ratio`` 可 >1，表示该批解禁量
+        大于现有流通盘）。
+
+        覆盖较薄（部分标的本源为空），要厚口径用 :meth:`query_release_batches`。
 
         :param limit: 条数，默认 20
         """
         return _out(self._c.call("equity.query_release", sym=symbol, limit=limit))
+
+    def query_release_batches(self, symbol: str, limit: int = 40) -> Any:
+        """限售解禁批次明细（厚口径：解禁市值/当日价/20日涨跌/持有人数）。
+
+        比 :meth:`query_release` 厚得多且覆盖更广——同一只票经常是「这里全有、
+        老接口只有 1~2 批，或者干脆为空」。历史与待解禁都含在内。
+
+        字段口径（与网页版解禁限售页一致）：
+
+        - ``able_wan`` / ``current_free_wan`` / ``non_free_wan``：万股
+        - ``total_pct`` / ``free_pct``：百分数（57.55 = 57.55%）；``free_pct``
+          可 >100（这批解禁量大于现有流通盘，次新股常态）
+        - ``cap_yi``：亿元。**待解禁批次是按抓取日现价估的**，不是解禁日真实
+          市值——做「解禁冲击」测算时要标估算
+        - ``a20_pct``：解禁后 20 日涨跌幅（百分数）；未发生的批次恒 ``None``
+
+        :param limit: 批次条数，默认 40（源为 PROPS 形态，limit 生效）
+        """
+        return _out(self._c.call("equity.query_release_batches",
+                                 sym=symbol, limit=limit))
+
+    def query_release_holders(self, symbol: str, limit: int = 40) -> Any:
+        """历史解禁股东（前 N 大，按新增上市股份降序）。
+
+        返回 ``{rows, total, shown, truncated}``——``total`` 是该标的全量股东
+        行数，可能到数千（网下配售获配对象逐个账户一行：公募产品/社保组合/
+        年金/保险资管，300910 实测 6,133 行）。``truncated=True`` 时务必标
+        「前 N 大」而不是完整名单。
+
+        **截断在 SDK 侧做**：源的 ``limit`` 只约束季度文档数，不约束数组
+        元素数（实测 cap=60 仍回 6,133 行），故 SDK 取回后按数组切片。
+
+        :param limit: 返回前 N 大，默认 40
+        """
+        return _out(self._c.call("equity.query_release_holders",
+                                 sym=symbol, limit=limit))
 
     def query_buyback_plan(self, symbol: str, limit: int = 20) -> Any:
         """回购方案全览（进度/价格上限/金额上限/起始日）。
@@ -6044,6 +6084,8 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("reference", "equity", "query_hgt", "沪港通持股", "equity.query_hgt"),
     ("reference", "equity", "query_national_team", "国家队持股", "equity.query_national_team"),
     ("reference", "equity", "query_release", "限售解禁日程", "equity.query_release"),
+    ("reference", "equity", "query_release_batches", "限售解禁批次明细", "equity.query_release_batches"),
+    ("reference", "equity", "query_release_holders", "历史解禁股东（前N大）", "equity.query_release_holders"),
     ("reference", "equity", "query_buyback_plan", "回购方案全览", "equity.query_buyback_plan"),
     ("reference", "equity", "query_buyback_detail", "回购执行明细",
      "equity.query_buyback_detail"),

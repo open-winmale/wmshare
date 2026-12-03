@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 312,
+  "count": 314,
   "domains": [
     {
       "id": "corp.equity",
@@ -1122,6 +1122,187 @@
               "type": "string",
               "optional": true,
               "desc": "解禁类型"
+            }
+          ]
+        },
+        {
+          "name": "equity.query_release_batches",
+          "cn": "限售解禁批次明细",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "able_wan": [
+              0,
+              1000000000.0
+            ],
+            "total_pct": [
+              0,
+              100
+            ],
+            "free_pct": [
+              0,
+              100000.0
+            ],
+            "cap_yi": [
+              0,
+              10000000.0
+            ],
+            "price": [
+              0,
+              100000.0
+            ],
+            "a20_pct": [
+              -100,
+              10000.0
+            ],
+            "b20_pct": [
+              -100,
+              10000.0
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "解禁日期"
+            },
+            {
+              "name": "type",
+              "type": "string",
+              "optional": false,
+              "desc": "解禁类型"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": true,
+              "desc": "证券简称"
+            },
+            {
+              "name": "able_wan",
+              "type": "float64",
+              "optional": true,
+              "desc": "解禁数量（万股）",
+              "range": [
+                0,
+                1000000000.0
+              ]
+            },
+            {
+              "name": "current_free_wan",
+              "type": "float64",
+              "optional": true,
+              "desc": "当前可流通股数（万股）"
+            },
+            {
+              "name": "non_free_wan",
+              "type": "float64",
+              "optional": true,
+              "desc": "解禁后仍受限（万股）"
+            },
+            {
+              "name": "total_pct",
+              "type": "float64",
+              "optional": true,
+              "desc": "解禁占总股本比（百分数）",
+              "range": [
+                0,
+                100
+              ]
+            },
+            {
+              "name": "free_pct",
+              "type": "float64",
+              "optional": true,
+              "desc": "解禁占流通盘比（百分数，可 >100）",
+              "range": [
+                0,
+                100000.0
+              ]
+            },
+            {
+              "name": "cap_yi",
+              "type": "float64",
+              "optional": true,
+              "desc": "解禁市值（亿元，待解禁按抓取日现价估算）",
+              "range": [
+                0,
+                10000000.0
+              ]
+            },
+            {
+              "name": "price",
+              "type": "float64",
+              "optional": true,
+              "desc": "解禁当日价（元）",
+              "range": [
+                0,
+                100000.0
+              ]
+            },
+            {
+              "name": "a20_pct",
+              "type": "float64",
+              "optional": true,
+              "desc": "解禁后 20 日涨跌幅（百分数）",
+              "range": [
+                -100,
+                10000.0
+              ]
+            },
+            {
+              "name": "b20_pct",
+              "type": "float64",
+              "optional": true,
+              "desc": "B 股 20 日涨跌幅（百分数）",
+              "range": [
+                -100,
+                10000.0
+              ]
+            },
+            {
+              "name": "holders",
+              "type": "float64",
+              "optional": true,
+              "desc": "批内持有人数"
+            }
+          ]
+        },
+        {
+          "name": "equity.query_release_holders",
+          "cn": "历史解禁股东（前 N 大）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "rows",
+              "type": "array",
+              "optional": false,
+              "desc": "股东行（前 N 大）"
+            },
+            {
+              "name": "total",
+              "type": "int",
+              "optional": false,
+              "desc": "该标的全量股东行数"
+            },
+            {
+              "name": "shown",
+              "type": "int",
+              "optional": false,
+              "desc": "实际返回行数"
+            },
+            {
+              "name": "truncated",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否被截断（total > shown）"
             }
           ]
         },

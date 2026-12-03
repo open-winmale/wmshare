@@ -4,9 +4,9 @@
   "provenance": {
     "captured_at": "2026-12-03",
     "credentials": "maintainer",
-    "total_ec": 3179150.0,
-    "ok": 231,
-    "total": 231
+    "total_ec": 3179339.0,
+    "ok": 233,
+    "total": 233
   },
   "samples": [
     {
@@ -15317,6 +15317,24 @@
           "unlimited_ratio": 0.0006
         }
       ]
+    },
+    {
+      "key": "equity.query_release_batches",
+      "kwargs": {
+        "symbol": "600519",
+        "limit": 10
+      },
+      "ec": 7.0,
+      "result": null
+    },
+    {
+      "key": "equity.query_release_holders",
+      "kwargs": {
+        "symbol": "600519",
+        "limit": 10
+      },
+      "ec": 3.0,
+      "result": null
     }
   ]
 }

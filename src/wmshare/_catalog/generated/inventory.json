@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "8757e0ff",
+ "upstream_rev": "14f1c3b1",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -173,7 +173,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 419,
+ "function_count": 423,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -3859,6 +3859,34 @@
    ]
   },
   {
+   "name": "equity.fmt_release_batches",
+   "cn": "解禁批次规范化",
+   "example": "equity.fmt_release_batches(equity.query_release_batches(\"001389\", 60))",
+   "returns": "ARR · 规范化批次行",
+   "returns_shape": null,
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "array"
+    }
+   ]
+  },
+  {
+   "name": "equity.fmt_release_holders",
+   "cn": "解禁股东规范化",
+   "example": "equity.fmt_release_holders(equity.query_release_holders(\"300910\", 60).rows)",
+   "returns": "ARR · 规范化股东行",
+   "returns_shape": null,
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "array"
+    }
+   ]
+  },
+  {
    "name": "equity.fmt_reorg",
    "cn": "并购重组规范化",
    "example": "equity.fmt_reorg(equity.query_reorg(\"603363\", 10))",
@@ -4331,6 +4359,42 @@
    "cn": "限售解禁日程",
    "example": "equity.query_release(\"600900\", 40)",
    "returns": "ARR · 解禁行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "equity.query_release_batches",
+   "cn": "限售解禁批次明细",
+   "example": "equity.query_release_batches(\"001389\", 60)",
+   "returns": "ARR · 解禁批次行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "equity.query_release_holders",
+   "cn": "历史解禁股东（前N大）",
+   "example": "equity.query_release_holders(\"300910\", 60)",
+   "returns": "MAP · 股东切片",
    "returns_shape": null,
    "min_args": 1,
    "params": [

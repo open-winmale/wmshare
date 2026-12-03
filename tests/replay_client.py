@@ -656,7 +656,14 @@ class ReplayClient:
             category_regex=self._notice_category_regex,
         )
         # 批次1/3 暴露层：equity/pdf_doc/toplist 快照未拍摄 → 显式 replay_unsupported（签名同形）
-        self.equity = SimpleNamespace(buyback_snapshot=self._equity_buyback_snapshot)
+        # 解禁厚口径两接口（2026-12-03）：与 live 同形（symbol/limit），未拍摄 → 显式报。
+        self.equity = SimpleNamespace(
+            buyback_snapshot=self._equity_buyback_snapshot,
+            query_release_batches=lambda symbol, limit=40: (_ for _ in ()).throw(
+                _unsupported("equity.query_release_batches", "底层函数")),
+            query_release_holders=lambda symbol, limit=40: (_ for _ in ()).throw(
+                _unsupported("equity.query_release_holders", "底层函数")),
+        )
         self.toplist = SimpleNamespace(
             by_date=self._toplist_by_date,
             by_symbol=self._toplist_by_symbol,

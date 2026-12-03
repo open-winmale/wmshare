@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 208,
+    "core": 210,
     "composite": 23,
-    "docs_visible": 208,
+    "docs_visible": 210,
     "variants": 21,
     "domains": 32,
     "categories": [
@@ -25,14 +25,14 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 222,
-    "sampled": 231,
+    "test_ready": 224,
+    "sampled": 233,
     "samples_provenance": {
       "captured_at": "2026-12-03",
       "credentials": "maintainer",
-      "total_ec": 3179150.0,
-      "ok": 231,
-      "total": 231
+      "total_ec": 3179339.0,
+      "ok": 233,
+      "total": 233
     }
   },
   "namespaces": [
@@ -32299,7 +32299,8 @@
             }
           ],
           "intro": [
-            "解禁压力日历场景（供给冲击预判）：把解禁窗口叠加进持仓与回测计划 的时点风险检查；数量=股、占比换算以目录 units 声明为准。"
+            "解禁压力日历场景（供给冲击预判）：把解禁窗口叠加进持仓与回测计划 的时点风险检查；`lift_num`=股、`total_shares_ratio`/`unlimited_ratio` =小数（0.5755 表示 57.55%；`unlimited_ratio` 可 >1，表示该批解禁量 大于现有流通盘）。",
+            "覆盖较薄（部分标的本源为空），要厚口径用 :meth:`query_release_batches`。"
           ],
           "returns": {
             "kind": "array",
@@ -32383,6 +32384,253 @@
                 "unlimited_ratio": 0.0006
               }
             ]
+          }
+        },
+        {
+          "key": "equity.query_release_batches",
+          "ns": "equity",
+          "method": "query_release_batches",
+          "cn": "限售解禁批次明细",
+          "composite": false,
+          "desc": "限售解禁批次明细（厚口径：解禁市值/当日价/20日涨跌/持有人数）。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "股票代码"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "40",
+              "desc": "批次条数，默认 40（源为 PROPS 形态，limit 生效）"
+            }
+          ],
+          "intro": [
+            "比 :meth:`query_release` 厚得多且覆盖更广——同一只票经常是「这里全有、 老接口只有 1~2 批，或者干脆为空」。历史与待解禁都含在内。",
+            "字段口径（与网页版解禁限售页一致）：",
+            "`able_wan` / `current_free_wan` / `non_free_wan`：万股",
+            "`total_pct` / `free_pct`：百分数（57.55 = 57.55%）；`free_pct`可 >100（这批解禁量大于现有流通盘，次新股常态）",
+            "`cap_yi`：亿元。**待解禁批次是按抓取日现价估的**，不是解禁日真实市值——做「解禁冲击」测算时要标估算",
+            "`a20_pct`：解禁后 20 日涨跌幅（百分数）；未发生的批次恒 `None`"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "解禁日期"
+              },
+              {
+                "name": "type",
+                "type": "string",
+                "unit": null,
+                "desc": "解禁类型"
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "证券简称"
+              },
+              {
+                "name": "able_wan",
+                "type": "float",
+                "unit": null,
+                "desc": "解禁数量（万股）"
+              },
+              {
+                "name": "current_free_wan",
+                "type": "float",
+                "unit": null,
+                "desc": "当前可流通股数（万股）"
+              },
+              {
+                "name": "non_free_wan",
+                "type": "float",
+                "unit": null,
+                "desc": "解禁后仍受限（万股）"
+              },
+              {
+                "name": "total_pct",
+                "type": "float",
+                "unit": null,
+                "desc": "解禁占总股本比（百分数）"
+              },
+              {
+                "name": "free_pct",
+                "type": "float",
+                "unit": null,
+                "desc": "解禁占流通盘比（百分数，可 >100）"
+              },
+              {
+                "name": "cap_yi",
+                "type": "float",
+                "unit": null,
+                "desc": "解禁市值（亿元，待解禁按抓取日现价估算）"
+              },
+              {
+                "name": "price",
+                "type": "float",
+                "unit": null,
+                "desc": "解禁当日价（元）"
+              },
+              {
+                "name": "a20_pct",
+                "type": "float",
+                "unit": null,
+                "desc": "解禁后 20 日涨跌幅（百分数）"
+              },
+              {
+                "name": "b20_pct",
+                "type": "float",
+                "unit": null,
+                "desc": "B 股 20 日涨跌幅（百分数）"
+              },
+              {
+                "name": "holders",
+                "type": "float",
+                "unit": null,
+                "desc": "批内持有人数"
+              }
+            ]
+          },
+          "notes": [
+            "源 cn.xsjjjjpc.PROPS：「限售解禁-解禁批次」，含历史与待解禁，字段比 query_release（gdyjxsjj）厚得多——解禁市值/当日价/20日涨跌/批内持有人数/余量递推",
+            "覆盖实测（2026-12-03，8 票抽样）：本接口 7/8 有数共 94 行；query_release 仅 4/8 有数共 11 行（600519/600900 旧源为空）",
+            "待解禁批次的 cap_yi 是按抓取日现价估的，不是解禁日真实市值——用它做「解禁冲击」时要标估算；a20_pct 对未发生批次恒 nil",
+            "free_pct 可 >100%：表示这批解禁量大于现有流通盘（次新股常态）"
+          ],
+          "docs_visible": true,
+          "example": "cli.equity.query_release_batches(\"600519\", limit=10)",
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "__r := equity.query_release_batches(\"600519\", 10)",
+                "return equity.fmt_release_batches(__r)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "equity.query_release_batches",
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "ec": 7.0,
+            "result": null
+          }
+        },
+        {
+          "key": "equity.query_release_holders",
+          "ns": "equity",
+          "method": "query_release_holders",
+          "cn": "历史解禁股东（前N大）",
+          "composite": false,
+          "desc": "历史解禁股东（前 N 大，按新增上市股份降序）。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "股票代码"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "40",
+              "desc": "返回前 N 大，默认 40"
+            }
+          ],
+          "intro": [
+            "返回 `{rows, total, shown, truncated}`——`total` 是该标的全量股东 行数，可能到数千（网下配售获配对象逐个账户一行：公募产品/社保组合/ 年金/保险资管，300910 实测 6,133 行）。`truncated=True` 时务必标 「前 N 大」而不是完整名单。",
+            "**截断在 SDK 侧做**：源的 `limit` 只约束季度文档数，不约束数组 元素数（实测 cap=60 仍回 6,133 行），故 SDK 取回后按数组切片。"
+          ],
+          "returns": {
+            "kind": "object",
+            "desc": null,
+            "fields": [
+              {
+                "name": "rows",
+                "type": "array",
+                "unit": null,
+                "desc": "股东行（前 N 大）"
+              },
+              {
+                "name": "total",
+                "type": "int",
+                "unit": null,
+                "desc": "该标的全量股东行数"
+              },
+              {
+                "name": "shown",
+                "type": "int",
+                "unit": null,
+                "desc": "实际返回行数"
+              },
+              {
+                "name": "truncated",
+                "type": "bool",
+                "unit": null,
+                "desc": "是否被截断（total > shown）"
+              }
+            ]
+          },
+          "notes": [
+            "**limit 必须由 SDK/脚本侧切片**：store.query 的 limit 对该源不生效（2026-12-03 实测 cap=60 仍回 6133 行）——源是 LIST 形态，limit 只约束季度文档数、unwrap 后不约束数组元素数",
+            "该源单票可到数千行（网下配售获配对象逐个账户一行：公募产品/社保组合/年金/保险资管），300910 实测 6133 行",
+            "源端 sortColumns=ADD_LISTING_SHARES 降序，返回的头部即前 N 大股东，不再排序",
+            "只展示前 N 大，不是完整名单——truncated=true 时务必标「前 N 大」"
+          ],
+          "docs_visible": true,
+          "example": "cli.equity.query_release_holders(\"600519\", limit=10)",
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return equity.query_release_holders(\"600519\", 10)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "equity.query_release_holders",
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "ec": 3.0,
+            "result": null
           }
         },
         {

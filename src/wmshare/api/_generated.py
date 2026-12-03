@@ -49,6 +49,7 @@ CbondHoldersRow = TypedDict("CbondHoldersRow", {"bondCode": str, "asOf": str, "r
 CbondInstitutionRow = TypedDict("CbondInstitutionRow", {"bondCode": str, "asOf": str, "period": str, "fundCount": int, "holdValue": NotRequired[float], "holdRatio": NotRequired[float], "funds": Any})
 CbondLatest_shareRow = TypedDict("CbondLatest_shareRow", {"bondCode": str, "asOf": str, "endDate": str, "remainSize": float, "convertedRatio": float, "convertPrice": float})
 CbondProjectsRow = TypedDict("CbondProjectsRow", {"bondCode": str, "asOf": str, "itemCount": int, "items": Any, "planInputTotal": float, "summary": str, "progress": str})
+EquityQuery_release_holdersRow = TypedDict("EquityQuery_release_holdersRow", {"rows": Any, "total": int, "shown": int, "truncated": bool})
 EquityQuery_buyback_detailRow = TypedDict("EquityQuery_buyback_detailRow", {"repurchase_shares": NotRequired[float], "repurchase_amount": NotRequired[float], "notice_date": NotRequired[str]})
 EquityQuery_exec_changeRow = TypedDict("EquityQuery_exec_changeRow", {"end_date": NotRequired[str], "holder_name": NotRequired[str], "change_num": NotRequired[float], "average_price": NotRequired[float]})
 EquityQuery_exec_change_atRow = TypedDict("EquityQuery_exec_change_atRow", {"end_date": NotRequired[str], "holder_name": NotRequired[str], "change_num": NotRequired[float], "average_price": NotRequired[float]})
@@ -824,6 +825,32 @@ class EquityNS(_Ns):
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("equity.query_release", **kw, _raw=_raw), _raw)
+
+    def query_release_batches(self, sym: str, limit: int = 40, _raw: bool = False) -> Any:
+        """限售解禁批次明细
+
+:param sym: 股票代码
+:param limit: 批次条数（PROPS 形态受 limit 约束）
+
+:returns: ARR · 解禁批次行（股数=万股、市值=亿元；*_pct 字段为 57.55=57.55% 口径）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("equity.query_release_batches", **kw, _raw=_raw), _raw)
+
+    def query_release_holders(self, sym: str, limit: int = 40, _raw: bool = False) -> EquityQuery_release_holdersRow | dict[str, Any]:
+        """历史解禁股东（前 N 大）
+
+:param sym: 股票代码
+:param limit: 返回前 N 大（按新增上市股份降序）
+
+:returns: MAP · {rows, total, shown, truncated}
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("equity.query_release_holders", **kw, _raw=_raw), _raw)
 
     def query_buyback_plan(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
         """回购方案全览

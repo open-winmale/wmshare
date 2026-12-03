@@ -161,6 +161,70 @@ functions:
   # unlimited_ratio 上界放宽到 5：「这批解禁量 / 现有流通盘」可 >100%（次新股
   # 解禁盘大于当前流通盘是常态），原 [0,1] 把错误值守成合规、反而掩盖了量级错。
   - {name: equity.query_release, cn: 限售解禁日程, layer: L0, normalize_with: equity.fmt_release, ranges: {total_shares_ratio: [0, 1], unlimited_ratio: [0, 5]}}
+  - name: equity.query_release_batches
+    cn: 限售解禁批次明细
+    layer: L0
+    markets: [cn]
+    normalize_with: equity.fmt_release_batches
+    params:
+      - {name: sym, type: string, required: true, desc: 股票代码}
+      - {name: limit, type: int, required: false, default: 40, desc: 批次条数（PROPS 形态受 limit 约束）}
+    notes:
+      - '源 cn.xsjjjjpc.PROPS：「限售解禁-解禁批次」，含历史与待解禁，字段比 query_release（gdyjxsjj）厚得多——解禁市值/当日价/20日涨跌/批内持有人数/余量递推'
+      - '覆盖实测（2026-12-03，8 票抽样）：本接口 7/8 有数共 94 行；query_release 仅 4/8 有数共 11 行（600519/600900 旧源为空）'
+      - '待解禁批次的 cap_yi 是按抓取日现价估的，不是解禁日真实市值——用它做「解禁冲击」时要标估算；a20_pct 对未发生批次恒 nil'
+      - 'free_pct 可 >100%：表示这批解禁量大于现有流通盘（次新股常态）'
+    returns:
+      desc: ARR · 解禁批次行（股数=万股、市值=亿元；*_pct 字段为 57.55=57.55% 口径）
+      shape:
+        kind: array
+        items:
+          kind: object
+          cn: 解禁批次行
+          fields:
+            - {name: date, type: string, cn: 解禁日期}
+            - {name: type, type: string, cn: 解禁类型}
+            - {name: name, type: string, cn: 证券简称, optional: true}
+            - {name: able_wan, type: float64, cn: 解禁数量（万股）, optional: true}
+            - {name: current_free_wan, type: float64, cn: 当前可流通股数（万股）, optional: true}
+            - {name: non_free_wan, type: float64, cn: 解禁后仍受限（万股）, optional: true}
+            - {name: total_pct, type: float64, cn: 解禁占总股本比（百分数）, optional: true}
+            - {name: free_pct, type: float64, cn: 解禁占流通盘比（百分数，可 >100）, optional: true}
+            - {name: cap_yi, type: float64, cn: 解禁市值（亿元，待解禁按抓取日现价估算）, optional: true}
+            - {name: price, type: float64, cn: 解禁当日价（元）, optional: true}
+            - {name: a20_pct, type: float64, cn: 解禁后 20 日涨跌幅（百分数）, optional: true}
+            - {name: b20_pct, type: float64, cn: B 股 20 日涨跌幅（百分数）, optional: true}
+            - {name: holders, type: float64, cn: 批内持有人数, optional: true}
+    ranges:
+      able_wan: [0, 1.0e+9]
+      total_pct: [0, 100]
+      free_pct: [0, 1.0e+5]
+      cap_yi: [0, 1.0e+7]
+      price: [0, 1.0e+5]
+      a20_pct: [-100, 1.0e+4]
+      b20_pct: [-100, 1.0e+4]
+  - name: equity.query_release_holders
+    cn: 历史解禁股东（前 N 大）
+    layer: L0
+    markets: [cn]
+    params:
+      - {name: sym, type: string, required: true, desc: 股票代码}
+      - {name: limit, type: int, required: false, default: 40, desc: 返回前 N 大（按新增上市股份降序）}
+    notes:
+      - '**limit 必须由 SDK/脚本侧切片**：store.query 的 limit 对该源不生效（2026-12-03 实测 cap=60 仍回 6133 行）——源是 LIST 形态，limit 只约束季度文档数、unwrap 后不约束数组元素数'
+      - '该源单票可到数千行（网下配售获配对象逐个账户一行：公募产品/社保组合/年金/保险资管），300910 实测 6133 行'
+      - '源端 sortColumns=ADD_LISTING_SHARES 降序，返回的头部即前 N 大股东，不再排序'
+      - '只展示前 N 大，不是完整名单——truncated=true 时务必标「前 N 大」'
+    returns:
+      desc: MAP · {rows, total, shown, truncated}
+      shape:
+        kind: object
+        cn: 股东切片信封
+        fields:
+          - {name: rows, type: array, cn: 股东行（前 N 大）}
+          - {name: total, type: int, cn: 该标的全量股东行数}
+          - {name: shown, type: int, cn: 实际返回行数}
+          - {name: truncated, type: bool, cn: 是否被截断（total > shown）}
   - name: equity.query_buyback_plan
     cn: 回购方案全览
     layer: L0
@@ -561,6 +625,51 @@ functions:
             - {name: total_shares_ratio, type: float64, cn: 解禁占总股本比（小数）, optional: true}
             - {name: unlimited_ratio, type: float64, cn: 解禁占无限售流通股比（小数）, optional: true}
             - {name: lift_type, type: string, cn: 解禁类型, optional: true}
+  - name: equity.fmt_release_batches
+    internal: true
+    cn: 解禁批次规范化
+    layer: L1
+    returns:
+      desc: ARR · 规范化解禁批次行（万股/亿元/百分数）
+      shape:
+        kind: array
+        items:
+          kind: object
+          cn: 解禁批次行
+          fields:
+            - {name: date, type: string, cn: 解禁日期}
+            - {name: type, type: string, cn: 解禁类型}
+            - {name: name, type: string, cn: 证券简称, optional: true}
+            - {name: able_wan, type: float64, cn: 解禁数量（万股）, optional: true}
+            - {name: current_free_wan, type: float64, cn: 当前可流通股数（万股）, optional: true}
+            - {name: non_free_wan, type: float64, cn: 解禁后仍受限（万股）, optional: true}
+            - {name: total_pct, type: float64, cn: 解禁占总股本比（百分数）, optional: true}
+            - {name: free_pct, type: float64, cn: 解禁占流通盘比（百分数，可 >100）, optional: true}
+            - {name: cap_yi, type: float64, cn: 解禁市值（亿元）, optional: true}
+            - {name: price, type: float64, cn: 解禁当日价（元）, optional: true}
+            - {name: a20_pct, type: float64, cn: 解禁后 20 日涨跌幅（百分数）, optional: true}
+            - {name: b20_pct, type: float64, cn: B 股 20 日涨跌幅（百分数）, optional: true}
+            - {name: holders, type: float64, cn: 批内持有人数, optional: true}
+  - name: equity.fmt_release_holders
+    internal: true
+    cn: 解禁股东规范化
+    layer: L1
+    returns:
+      desc: ARR · 规范化解禁股东行（万股/亿元）
+      shape:
+        kind: array
+        items:
+          kind: object
+          cn: 解禁股东行
+          fields:
+            - {name: holder, type: string, cn: 股东名称}
+            - {name: type, type: string, cn: 限售类型}
+            - {name: lock_month, type: float64, cn: 锁定月数, optional: true}
+            - {name: add_wan, type: float64, cn: 新增上市股份（万股）, optional: true}
+            - {name: add_cap_yi, type: float64, cn: 新增上市市值（亿元）, optional: true}
+            - {name: actual_wan, type: float64, cn: 实际上市股份（万股）, optional: true}
+            - {name: residual_wan, type: float64, cn: 剩余限售股份（万股）, optional: true}
+            - {name: plan, type: string, cn: 计划特征, optional: true}
   - {name: equity.fmt_buyback_plan, cn: 回购方案行规范化, layer: L1, internal: true}
   - {name: equity.fmt_buyback_detail, cn: 回购明细规范化, layer: L1, internal: true}
   - name: equity.fmt_reorg

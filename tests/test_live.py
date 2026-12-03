@@ -1049,6 +1049,42 @@ def test_equity_domain_smoke(cli):
         assert obj is None or (isinstance(obj, dict) and bool(obj)), f"{label}: {obj!r}"
 
 
+def test_equity_release_thick_view(cli):
+    """解禁厚口径两接口（2026-12-03）：语义断言，禁纯类型+None。
+
+    001389 是实锤有数据的次新股（10 个批次），用它做正例而非 600519（本源为空）。
+    """
+    # 批次：非空 + 必含日期 + 数量为正 + 占比可换算回总股本
+    rows = _call_or_xfail(lambda: cli.equity.query_release_batches("001389", 60))
+    records = rows.to_dict("records") if hasattr(rows, "to_dict") else list(rows)
+    assert len(records) >= 5, f"001389 应有多个解禁批次，实测 {len(records)}"
+    assert any(r.get("able_wan") and float(r["able_wan"]) > 0 for r in records), \
+        "至少一批应有正的解禁数量"
+    assert all(r.get("date") for r in records), "每批都必须有解禁日期"
+    # 占比量级：total_pct 是百分数（不是 0.0057 这类小数）
+    pcts = [float(r["total_pct"]) for r in records if r.get("total_pct") is not None]
+    assert pcts and max(pcts) > 1.0, (
+        f"total_pct 应为百分数量级（如 57.55），实测最大值 {max(pcts) if pcts else None}"
+        "——若全是 0.00x 说明 ×100 错标回潮")
+    # 用股数/占比反推总股本，各批应互相吻合（口径自洽的最强证据）
+    implied = [float(r["able_wan"]) / (float(r["total_pct"]) / 100)
+               for r in records
+               if r.get("able_wan") and r.get("total_pct")]
+    if len(implied) >= 2:
+        lo, hi = min(implied), max(implied)
+        assert hi / lo < 1.5, f"反推总股本各批应接近（{lo:.0f}~{hi:.0f} 万股），口径不一致"
+
+    # 股东：信封四键齐 + total > shown（300910 实测 6,133 行）
+    hold = _call_or_xfail(lambda: cli.equity.query_release_holders("300910", 20))
+    assert isinstance(hold, dict) and {"rows", "total", "shown", "truncated"} <= set(hold), hold
+    assert int(hold["total"]) > int(hold["shown"]), (
+        f"300910 全量股东数应远超切片（total={hold['total']} shown={hold['shown']}）")
+    assert bool(hold["truncated"]) is True, "截断时 truncated 必须为 True"
+    assert len(hold["rows"]) == int(hold["shown"]), "rows 长度应与 shown 一致"
+    assert all(r.get("LIMITED_HOLDER_NAME") for r in hold["rows"]), \
+        "每行都应有股东名称（源端字段名原样）"
+
+
 def test_blocktrade_read_face(cli):
     """大宗交易：单票历史 date 升序、成交额≈价×量；单日榜成交额降序。"""
     out = _call_or_xfail(lambda: cli.blocktrade.by_symbol("000001", 5))
