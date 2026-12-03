@@ -1,9 +1,9 @@
 # 数据更新日历
 
 本页由 `tools/gen_data_calendar.py` 从兄弟仓 `../airflow/data_monitor/stats_config.py` 的 `STATS_CHECKS` 生成（禁止手改）。用途：说明每个数据集**多久没更新算过期**、提前预警阈值与优先级；精确 cron 见 airflow `dag_registry.yaml`。
-> 阈值快照：`STATS_CHECKS@602e43d51e5d`（源文件 sha256 前 12 位；上游配置变更即触发 `--check` 漂移，须重生本页）。
+> 阈值快照：`STATS_CHECKS@9627d1fe40ce`（源文件 sha256 前 12 位；上游配置变更即触发 `--check` 漂移，须重生本页）。
 
-共 **154** 个监控数据集。`过期阈值` = 最新业务期龄超过即 FAIL（红）；`预警阈值` = 提前降级 WARN（黄）。
+共 **156** 个监控数据集。`过期阈值` = 最新业务期龄超过即 FAIL（红）；`预警阈值` = 提前降级 WARN（黄）。
 
 ## 分组概览
 
@@ -17,7 +17,7 @@
 | 同行比较 | 3 | 0 | 3 | 0 |
 | 回购 | 1 | 0 | 0 | 1 |
 | 大宗交易 | 1 | 0 | 0 | 1 |
-| 宏观 | 88 | 0 | 73 | 15 |
+| 宏观 | 90 | 0 | 73 | 17 |
 | 并购重组 | 1 | 0 | 0 | 1 |
 | 指数 | 2 | 0 | 0 | 2 |
 | 期权 | 6 | 0 | 0 | 6 |
@@ -158,10 +158,12 @@
 | 宏观 | 手机份额 | cn | `cn_macro_intel_phone_share` | 月 | 45 天 | — | P2 |
 | 宏观 | 新势力周交付 | cn | `cn_macro_intel_nev_weekly` | weekly | 21 天 | — | P2 |
 | 宏观 | 新势力月交付 | cn | `cn_macro_intel_nev_monthly` | 月 | 70 天 | — | P2 |
+| 宏观 | 汇率(服务层) | cn | `bssaa` | 日 | 10 天 | — | P2 |
 | 宏观 | 生鲜乳周价 | cn | `cn_macro_moa_raw_milk` | weekly | 14 天 | — | P2 |
 | 宏观 | 白酒产量 | cn | `cn_macro_nbs_baijiu` | 月 | 120 天 | — | P2 |
 | 宏观 | 社融存量 | cn | `cn_macro_tsf_stock` | 月 | 60 天 | — | P2 |
 | 宏观 | 股基成交额 | cn | `cn_macro_stockfund_turnover` | 月 | 45 天 | — | P2 |
+| 宏观 | 财经日历 | cn | `第三方源_finance_calendar` | 日 | 3 天 | — | P2 |
 | 宏观 | 食饮产量 | cn | `cn_macro_nbs_food` | 月 | 60 天 | — | P2 |
 | 并购重组 | 并购重组 | cn | `cn_stock_bgcz` | 时间戳 | 10 天 | — | P2 |
 | 指数 | 指数成分日快照 | cn | `cn_index_members_daily` | 日 | 4 天 | — | P2 |
@@ -197,7 +199,7 @@
 | 资金流 | 概念板块资金流 | cn | `cn_sector_moneyflow_ths` | 日 | 10 天 | — | P2 |
 | 资金流 | 沪深港通资金流 | cn | `moneyflow_hsgt` | 日 | 10 天 | — | P2 |
 | 资金流 | 行业板块资金流 | cn | `cn_industry_moneyflow_ths` | 日 | 10 天 | — | P2 |
-| 龙虎榜 | 港股通持股 | hk | `hk_hold` | 日 | 10 天 | — | P2 |
+| 龙虎榜 | 港股通持股 | hk | `hk_hold` | quarterly | 110 天 | — | P2 |
 | 龙虎榜 | 龙虎榜 | cn | `cn_top_list` | 日 | 10 天 | — | P2 |
 
 ## 口径说明
