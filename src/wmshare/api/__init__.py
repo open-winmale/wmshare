@@ -4863,8 +4863,9 @@ class EtfApi(_Api):
             if v is None:
                 continue
             if key == "net_asset" and v > 1e14:
-                # 上游规模字段量级异常（2026-11-24 实测全 ETF 为 1e18 量级，疑管道
-                # 口径变更）：置空该字段并在 note 明示，不拖垮净值/份额等可用字段。
+                # 上游规模字段量级异常兜底：置空该字段并在 note 明示，不拖垮净值/
+                # 份额等可用字段。（2026-12-03 前此处频繁命中，根因是 apply_facade_units
+                # 对期间 MAP 二次换算——已修；保留分支防上游真异常。）
                 if isinstance(raw, dict):
                     result[key] = {**raw, "net_asset": None}
                 else:
@@ -4952,9 +4953,10 @@ class EtfApi(_Api):
 
         净值/规模跟踪场景：``mode="latest"``（默认）取最新净值与规模
         ``net_asset``（元），``mode="series"`` 展开近 N 期净值序列——九视图
-        中唯一消费 ``mode`` 的视图。坑位：``net_asset`` 上游量级异常（疑
-        管道口径变更），门面已置空该字段并在 ``data.note`` 说明——净值/
-        份额照常返回，上游修复前**不要用 ``net_asset`` 估算基金规模**。
+        中唯一消费 ``mode`` 的视图。注意 ``net_asset`` 在 latest 下是
+        ``{date, net_asset}`` 期间 MAP，取值需下探一层；SDK 已按元换算一次
+        （2026-12-03 修二次换算缺陷），若 ``data.note`` 提示置空则为上游量级
+        异常。
         """
         return self._etf("nav", symbol, mode)
 

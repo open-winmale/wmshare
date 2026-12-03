@@ -206,9 +206,11 @@
     `source_url`（形如 `pdf_doc://filing/600519/2018-12-31`）可命中。
   - `pdf_doc.search` `text_chars` 超声明：**已修**——上限 1e7→5e7（巨型年报实测
     1,450 万字符）。
-  - `etf.nav` `net_asset` 差 6 个量级：**上游异常**（2026-11-24 全 ETF 实测 1e18
-    量级，疑管道口径变更）；门面把该字段置空并在 `data.note` 说明，净值/份额
-    照常返回，等上游修复。
+  - `etf.nav` `net_asset` 差 6 个量级：**已闭环（2026-12-03）**——根因不是上游
+    异常，而是 SDK `units.apply_facade_units` 的 `walk()` 对期间 MAP
+    （`net_asset={"date":…, "net_asset":…}`）二次换算：948.72 亿 ×1e8 → 9.49e10，
+    递归命中内层同名键再 ×1e8 → 9.49e18。修复后返回真实元值；`data.note` 的
+    1e14 置空分支保留作上游真异常兜底。
 - **汇率/储备未纳入新鲜度看板**：`../airflow/data_monitor/stats_config.py` 的
   `STATS_CHECKS` 无 `currencyrate` 与 `currency.reserve.*` 条目（上游 Go 采集链已
   paused）。故 `docs/DATA_CALENDAR.md` 不含这两项——**不伪造新鲜度条目**，

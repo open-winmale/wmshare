@@ -122,12 +122,21 @@ def apply_facade_units(name: str, payload: Any) -> Any:
     if not fields:
         return payload
 
+    def _redundant_map(key: str, value: Any) -> bool:
+        """形如 ``{date: ..., <key>: 值}`` 的期间 MAP 且内层同名——只能换算一次。"""
+        return isinstance(value, dict) and key in value
+
     def walk(node: Any) -> Any:
         if isinstance(node, dict):
             for k, tok in fields.items():
                 if k in node:
                     node[k] = convert_field(tok, node[k])
-            for v in node.values():
+            for k, v in node.items():
+                # 期间 MAP 形状（etf.nav 的 net_asset={date, net_asset}）：上面
+                # convert_field 已把数值叶换算过，内层同名键是同一字段的重复
+                # 命名；再递归会二次换算（2026-12-03：948.72 亿 → 9.49e18）。
+                if k in fields and _redundant_map(k, v):
+                    continue
                 walk(v)
         elif isinstance(node, list):
             for x in node:

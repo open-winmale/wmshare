@@ -37309,7 +37309,7 @@
             }
           ],
           "intro": [
-            "净值/规模跟踪场景：`mode=\"latest\"`（默认）取最新净值与规模 `net_asset`（元），`mode=\"series\"` 展开近 N 期净值序列——九视图 中唯一消费 `mode` 的视图。坑位：`net_asset` 上游量级异常（疑 管道口径变更），门面已置空该字段并在 `data.note` 说明——净值/ 份额照常返回，上游修复前**不要用 `net_asset` 估算基金规模**。"
+            "净值/规模跟踪场景：`mode=\"latest\"`（默认）取最新净值与规模 `net_asset`（元），`mode=\"series\"` 展开近 N 期净值序列——九视图 中唯一消费 `mode` 的视图。注意 `net_asset` 在 latest 下是 `{date, net_asset}` 期间 MAP，取值需下探一层；SDK 已按元换算一次 （2026-12-03 修二次换算缺陷），若 `data.note` 提示置空则为上游量级 异常。"
           ],
           "returns": {
             "kind": "object",

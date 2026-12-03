@@ -6445,7 +6445,7 @@ cli.intl.holdings13f_holders("AAPL")
 
 以下方法同样是 `cli.<命名空间>.<方法>()` 门面，**可直接调用**；区别只在于底层不是单一目录函数，而是跨多个接口 + 本地计算串成一条链路。**取数仍走客户端**（请求次数与 EC 照常计，EC 按请求行数），本地只负责规则与汇总。
 
-读取已发布的 skillhub `skhub.etf_build` 脚本（九视图：card/nav/share/div/portfolio/profile/premium/asset/rank）；不走目录合同的单位换算层，由 SDK 本地补数值守护（量级/不变量异常抛 DataError）。取数与目录函数同端点、同价计费，不省 EC；落库为原生口径（比例/百分数/亿元），禁二次换算。**已知缺口**：`nav` 视图的 `net_asset` 上游实测约 9.49e18 元，与真实规模（约 1,600 亿元）差 6 个量级；门面已将该字段置空并在 `data.note` 说明，净值/份额照常返回。上游口径修复前该字段不可用，不要用其估算基金规模。
+读取已发布的 skillhub `skhub.etf_build` 脚本（九视图：card/nav/share/div/portfolio/profile/premium/asset/rank）；不走目录合同的单位换算层，由 SDK 本地补数值守护（量级/不变量异常抛 DataError）。取数与目录函数同端点、同价计费，不省 EC；落库为原生口径（比例/百分数/亿元），禁二次换算。`nav` 视图的 `net_asset` 是 {date, net_asset} 期间 MAP：SDK 已修二次换算（2026-12-03），换算一次即真实元值；若仍见 `data.note` 置空说明，才是上游真异常。
 
 | 方法 | 签名 | 输出 |
 |---|---|---|
@@ -6488,7 +6488,7 @@ ETF 一页通览场景（标的一览/概览卡）：合并档案、净值、份
 
 **`cli.etf.nav`** — ETF 净值（信封：基金净值 + 规模 net_asset 元；mode=latest\|series）。
 
-净值/规模跟踪场景：`mode="latest"`（默认）取最新净值与规模 `net_asset`（元），`mode="series"` 展开近 N 期净值序列——九视图 中唯一消费 `mode` 的视图。坑位：`net_asset` 上游量级异常（疑 管道口径变更），门面已置空该字段并在 `data.note` 说明——净值/ 份额照常返回，上游修复前**不要用 `net_asset` 估算基金规模**。
+净值/规模跟踪场景：`mode="latest"`（默认）取最新净值与规模 `net_asset`（元），`mode="series"` 展开近 N 期净值序列——九视图 中唯一消费 `mode` 的视图。注意 `net_asset` 在 latest 下是 `{date, net_asset}` 期间 MAP，取值需下探一层；SDK 已按元换算一次 （2026-12-03 修二次换算缺陷），若 `data.note` 提示置空则为上游量级 异常。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -6724,7 +6724,7 @@ A 股大宗交易（日频全市场）——指定交易日全市场大宗明细
 数据来源：平台采集。
 - 与个股日 K 同构的行情走 cli.kline（``cli.kline.bars("510300")``）； ETF 分钟线走 cli.kline.min1 / min_bars（与股票同一 seal 链路：1 分钟收盘+ 当日累计量额、无 OHLC；15:40 etf_min1_seal_cn 落 raw__min1/cn_kline_min）。 query_last_live / query_bars_live 仍拦截（ETF 日 K warm 未做）
 - 九视图返回统一信封 {ok, as_of, data, meta}；占比/涨幅/折溢价为小数、 规模（net_asset）为元、份额（fd_share）为份（2.0 标准化换算）
-- 2026-11-24 上游 net_asset 量级异常（全 ETF 实测 1e18 量级，疑管道口径变更）： 门面把该字段置空并在 data.note 说明，净值/份额等其余字段照常返回
+- 2026-12-03 已闭环：曾观测到 net_asset 达 1e18 量级，根因是 SDK apply_facade_units 对期间 MAP（{date, net_asset}）二次换算，已修 （units.py walk 不再递归已换算字段）；data.note 的 1e14 置空分支保留作 上游真异常兜底
 - 方法名 asset/rank 内部映射，内部映射 script view ``fund_asset``/``etf_rank``
 - LOF/封闭式/场外/货基不在采集范围（etf_fund_data.py 生产端排除声明）
 

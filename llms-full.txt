@@ -8339,7 +8339,7 @@ cli.intl.holdings13f_holders("AAPL")
 
 以下方法同样是 `cli.<命名空间>.<方法>()` 门面，**可直接调用**；区别只在于底层不是单一目录函数，而是跨多个接口 + 本地计算串成一条链路。**取数仍走客户端**（请求次数与 EC 照常计，EC 按请求行数），本地只负责规则与汇总。
 
-读取已发布的 skillhub `skhub.etf_build` 脚本（九视图：card/nav/share/div/portfolio/profile/premium/asset/rank）；不走目录合同的单位换算层，由 SDK 本地补数值守护（量级/不变量异常抛 DataError）。取数与目录函数同端点、同价计费，不省 EC；落库为原生口径（比例/百分数/亿元），禁二次换算。**已知缺口**：`nav` 视图的 `net_asset` 上游实测约 9.49e18 元，与真实规模（约 1,600 亿元）差 6 个量级；门面已将该字段置空并在 `data.note` 说明，净值/份额照常返回。上游口径修复前该字段不可用，不要用其估算基金规模。
+读取已发布的 skillhub `skhub.etf_build` 脚本（九视图：card/nav/share/div/portfolio/profile/premium/asset/rank）；不走目录合同的单位换算层，由 SDK 本地补数值守护（量级/不变量异常抛 DataError）。取数与目录函数同端点、同价计费，不省 EC；落库为原生口径（比例/百分数/亿元），禁二次换算。`nav` 视图的 `net_asset` 是 {date, net_asset} 期间 MAP：SDK 已修二次换算（2026-12-03），换算一次即真实元值；若仍见 `data.note` 置空说明，才是上游真异常。
 
 | 方法 | 签名 | 输出 |
 |---|---|---|
@@ -8382,7 +8382,7 @@ ETF 一页通览场景（标的一览/概览卡）：合并档案、净值、份
 
 **`cli.etf.nav`** — ETF 净值（信封：基金净值 + 规模 net_asset 元；mode=latest\|series）。
 
-净值/规模跟踪场景：`mode="latest"`（默认）取最新净值与规模 `net_asset`（元），`mode="series"` 展开近 N 期净值序列——九视图 中唯一消费 `mode` 的视图。坑位：`net_asset` 上游量级异常（疑 管道口径变更），门面已置空该字段并在 `data.note` 说明——净值/ 份额照常返回，上游修复前**不要用 `net_asset` 估算基金规模**。
+净值/规模跟踪场景：`mode="latest"`（默认）取最新净值与规模 `net_asset`（元），`mode="series"` 展开近 N 期净值序列——九视图 中唯一消费 `mode` 的视图。注意 `net_asset` 在 latest 下是 `{date, net_asset}` 期间 MAP，取值需下探一层；SDK 已按元换算一次 （2026-12-03 修二次换算缺陷），若 `data.note` 提示置空则为上游量级 异常。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -8535,7 +8535,7 @@ cli.info.profile("600519")
 - `cbond.market`（转债市场截面（价格/溢价中位数与折价只数））：双源一致：上游 query.xs 显式返回（:950 四键）+ 2026-12-01 实拍四键一致； 只读最新快照，不跑 live overlay 不逐债读 K
 - `cbond.latest_share`（最新转股结果（剩余规模与已转股比例））：双源一致：上游 fmt_share 显式投影（query.xs:672，/100 转小数）+ 2026-12-01 实拍 127110/110077 六键逐一命中
 - `cbond.projects`（转债募集资金投向）：双源一致：上游 fmt_project 显式投影（query.xs:630，金额单位元已由 DAG 从 万元换算）+ 2026-12-01 实拍 127119 七键+items 六键逐一命中
-- **场内基金（ETF） 域**：与个股日 K 同构的行情走 cli.kline（``cli.kline.bars("510300")``）； ETF 分钟线走 cli.kline.min1 / min_bars（与股票同一 seal 链路：1 分钟收盘+ 当日累计量额、无 OHLC；15:40 etf_min1_seal_cn 落 raw__min1/cn_kline_min）。 query_last_live / query_bars_live 仍拦截（ETF 日 K warm 未做）；九视图返回统一信封 {ok, as_of, data, meta}；占比/涨幅/折溢价为小数、 规模（net_asset）为元、份额（fd_share）为份（2.0 标准化换算）；2026-11-24 上游 net_asset 量级异常（全 ETF 实测 1e18 量级，疑管道口径变更）： 门面把该字段置空并在 data.note 说明，净值/份额等其余字段照常返回；方法名 asset/rank 内部映射，内部映射 script view ``fund_asset``/``etf_rank``；LOF/封闭式/场外/货基不在采集范围（etf_fund_data.py 生产端排除声明）
+- **场内基金（ETF） 域**：与个股日 K 同构的行情走 cli.kline（``cli.kline.bars("510300")``）； ETF 分钟线走 cli.kline.min1 / min_bars（与股票同一 seal 链路：1 分钟收盘+ 当日累计量额、无 OHLC；15:40 etf_min1_seal_cn 落 raw__min1/cn_kline_min）。 query_last_live / query_bars_live 仍拦截（ETF 日 K warm 未做）；九视图返回统一信封 {ok, as_of, data, meta}；占比/涨幅/折溢价为小数、 规模（net_asset）为元、份额（fd_share）为份（2.0 标准化换算）；2026-12-03 已闭环：曾观测到 net_asset 达 1e18 量级，根因是 SDK apply_facade_units 对期间 MAP（{date, net_asset}）二次换算，已修 （units.py walk 不再递归已换算字段）；data.note 的 1e14 置空分支保留作 上游真异常兜底；方法名 asset/rank 内部映射，内部映射 script view ``fund_asset``/``etf_rank``；LOF/封闭式/场外/货基不在采集范围（etf_fund_data.py 生产端排除声明）
 - **期货 域**：主力连续码形如 "RB.SHF"（品种.交易所）；82 品种（74 商品 + 8 金融）见 cli.futures.snapshot 的品种寻址；外盘键形如 "global.CL"（仅日线有数据）；门面统一走 `futures.query_bars`（store 直读：日频只含交易日、最新一根随上游 日更、同数据版本复跑近零成本）；FUT 前缀标量 eval 会继承 A 股锚点的报告期 上下文（锚到锚点股最新财报期末），只适合显式 cursor 点读；映射行不可变（换月历史固定），fmt_maps 结果按行指纹缓存（36a5de20 范式）；周/月线是上游周期 bar（上游周/月线原样直存，成交量为周期合计），SDK 不做 二次聚合；外盘周/月线上游未提供（返回空）；成本：query_bars 按行计费（≈190+126 EC/行 冷、同日复跑版本键缓存 ≈135 EC）； mapping 全历史冷 ≈21 万 EC，建议传 begin/end 收窄窗口
 - `futures.query_bars`（主力连续历史 K 线（store 直读））：与 cli.futures.bars 分工：门面=本函数的归一化封装（date 换周期起点、 金额万元、补齐 sas）；本函数=原始行（date=交易日、金额=元、含 percent）；郑商所后缀 .ZCE（store 键系），与门面 czce 系口径不同；量/持仓=手、额=元、 percent=小数（对前结算）——期货原生单位，不做 SDK 单位换算；begin 含、end 为开区间（实测 begin=09-01/end=09-30 不含 09-30）；数据版本键缓存（最新日 K 日期入键）：同日复跑近零成本，跨日自动取到新 bar；外盘 global.* 同样可读，但上游仅日线有数据（周/月为空）
 - `futures.receipts`（交易所仓单快照（按业务月））：非逐日历史：上游按业务月 REPLACE 写入，只保留当月最后一次抓取那天的快照 （2026-11-24 实测：202610=10-30、202611=11-23，各 61 个品种）；逐日序列需上游改按日分档；覆盖 SHFE/CZCE/GFEX 三所；DCE 反爬未采（上游如实排除）；仓单量口径=交易所披露的注册仓单量（吨/张逐行），不是成交量/持仓量

@@ -487,3 +487,68 @@ def test_moneyflow_snapshot_guard_ok():
                   "trend_20d": "falling_volatile"}])
     out = c.moneyflow.snapshot("600519")
     assert out[0]["net_mv_ratio"] == 0.00347
+
+
+# ---- apply_facade_units：期间 MAP 只换算一次（2026-12-03 双重换算修复） ----
+
+def test_facade_units_nav_period_map_converts_once():
+    """etf.nav 的 net_asset 是 {date, net_asset} 期间 MAP：内层同名键是同一
+    字段的重复命名，只允许换算一次。
+
+    回归 2026-12-03 缺陷：walk() 换完再无条件递归其值，命中内层同名键二次
+    换算——948.7218 亿 → 9.487218e10 → 9.487218e18，撞穿 1e14 守护被置空。
+    """
+    from wmshare.units import apply_facade_units
+
+    payload = {"ok": True,
+               "data": {"view": "nav",
+                        "net_asset": {"date": "2026-06-30", "net_asset": 948.7218}}}
+    out = apply_facade_units("etf.views", payload)
+    inner = out["data"]["net_asset"]["net_asset"]
+    assert inner == pytest.approx(9.487218e10), f"二次换算：{inner}"
+
+
+def test_facade_units_nav_period_map_fd_share_converts_once():
+    """同款形状的 fd_share（份额亿份 → 份）同规则。"""
+    from wmshare.units import apply_facade_units
+
+    payload = {"data": {"fd_share": {"date": "2026-06-30", "fd_share": 561.0289}}}
+    out = apply_facade_units("etf.views", payload)
+    assert out["data"]["fd_share"]["fd_share"] == pytest.approx(5.610289e10)
+
+
+def test_facade_units_scalar_and_series_still_convert():
+    """标量路径与 mode=series 行级标量不受修复影响（仍换算一次）。"""
+    from wmshare.units import apply_facade_units
+
+    out = apply_facade_units("etf.views", {"data": {"net_asset": 948.7218}})
+    assert out["data"]["net_asset"] == pytest.approx(9.487218e10)
+
+    out = apply_facade_units(
+        "etf.views", {"data": {"series": [{"date": "2026-06-30", "net_asset": 948.7218}]}})
+    assert out["data"]["series"][0]["net_asset"] == pytest.approx(9.487218e10)
+
+    out = apply_facade_units("etf.views", {"data": {"premium_pct": 3.66}})
+    assert out["data"]["premium_pct"] == pytest.approx(0.0366)
+
+
+def test_facade_units_other_groups_unaffected():
+    """其余六组 facades 走审计 token（price/zhang/money/lot/text），修复零影响。
+
+    futures.bars 的 volume 用 lot（手→股 ×100）但值为标量，不触发双重换算。
+    """
+    from wmshare.units import apply_facade_units
+
+    out = apply_facade_units("cbond.bars", {"rows": [{"close": 132.0, "volume": 220864,
+                                                     "amount": 29107595}]})
+    assert out["rows"][0]["close"] == 132.0 and out["rows"][0]["volume"] == 220864
+
+    out = apply_facade_units("futures.bars", {"rows": [{"close": 3800.0, "volume": 100,
+                                                       "amount": 999, "open_interest": 50}]})
+    assert out["rows"][0]["close"] == 3800.0
+    assert out["rows"][0]["volume"] == 10000          # lot：手 → 股（×100）
+    assert out["rows"][0]["open_interest"] == 5000
+
+    out = apply_facade_units("option.bars", {"rows": [{"close": 0.05, "vol": 100,
+                                                      "amount": 500, "oi": 200}]})
+    assert out["rows"][0]["vol"] == 100 and out["rows"][0]["oi"] == 200
