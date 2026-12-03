@@ -990,12 +990,14 @@ def build_fields_json() -> str:
 
 API_PACK_OUT = REPO / "docs" / "api_pack.json"
 API_PACK_SAMPLES = REPO / "docs" / "api_pack_samples.json"
-API_PACK_BUDGET = 1_400_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+API_PACK_BUDGET = 1_500_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
 # 900K 定于示例 826K 时代；2026-12-01 G5-A fields 补齐批为 10 接口新增 returns
 # 字段表（真实合同内容 ≈+84KB，样本 ROW/TEXT caps 未动）上调至 1M；同日 G6 批
 # cbond board/latest_quotes/of_stock 三面 fmt_quote 全键合同（75/100/75 字段表，
 # ≈+100KB）上调至 1.1M；2026-12-02 接口文档对标批：接口 intro（docstring 正文
-# 进包）+ 参数 type/default + 字段 type/unit 结构化列（估算 ≈+150KB）上调至 1.4M。
+# 进包）+ 参数 type/default + 字段 type/unit 结构化列（估算 ≈+150KB）上调至 1.4M；
+# 2026-12-03 第一战：26 个原空/误参样本重拍出真实数据 + 新增 18 个一键测试 payload
+# （实测 1.41M）上调至 1.5M。
 ROW_CAP = 10              # 每接口示例响应最多保留行数
 TEXT_CAP = 400             # 字符串字段截断长度（如公告 PDF 正文）
 SAMPLE_ROW_CAP = 6          # 真实拍摄响应保留行数（更紧，控制体积）
@@ -1071,11 +1073,15 @@ def _example_kwargs(ns: str, method: str, params: list, minimal: bool) -> dict:
     「文档示例写 AAPL、一键测试 payload 却发 00700」的自相矛盾：intl 命名空间
     级默认是港股 00700，而 SEC 申报/13F 是美股面，hk 客户端必 MARKET_MISMATCH。
     """
-    values = {**EXAMPLE_VALUES, **METHOD_EXAMPLE_VALUES.get((ns, method), {})}
+    overrides = METHOD_EXAMPLE_VALUES.get((ns, method), {})
+    values = {**EXAMPLE_VALUES, **overrides}
+    skip = overrides.get("_skip") or ()
     sym_raw = values.get("_symbol") or SYMBOL_EXAMPLES.get(ns, '"600519"')
     sym = _py_literal(sym_raw)
     kwargs: dict = {}
     for p in params:
+        if p.name in skip:
+            continue
         if p.name == "symbol":
             if sym is not None:
                 kwargs[p.name] = sym
@@ -1181,6 +1187,18 @@ def _method_market(ns: str, method: str, kwargs: dict) -> str:
     if hint in ("cn", "hk", "us"):
         return hint
     return "us" if _looks_like_us_ticker(kwargs.get("symbol")) else "cn"
+
+
+# 多次 eval 或纯离线后处理的组合接口（PlaygroundRun 单次代理不可等价回放，显式 test=null）；
+# 其余单次 eval 组合面（etf 9 视图、statements 非 rptdom 五面、dividend.diagnose、index.bars）
+# 与核心接口一样捕获真实 eval payload，打通开放平台一键测试。
+_MULTI_EVAL_COMPOSITES = frozenset({
+    ("cbond", "daily"),
+    ("cbond", "article"),
+    ("cbond", "figures"),
+    ("backtest", "run"),
+    ("kline", "adj_factor"),
+})
 
 
 def _capture_eval_payload(ns: str, method: str, attempts: list[dict]) -> dict | None:
@@ -1393,9 +1411,13 @@ def build_api_pack() -> str:
             entry["variant"] = meta.get("variant") or cn
         entry["example"] = None if composite else method_example(ns, method, params)
         attempts = _attempt_kwargs_list(ns, method, params)
-        # 组合链路（多次 eval）PlaygroundRun 单次代理不可回放，显式 null；
-        # eval 型核心门面（$FUT_*/宿主 spec/档案指标等）同样是单次 eval，可测。
-        entry["test"] = None if composite else _capture_eval_payload(ns, method, attempts)
+        # 多步 eval / 纯离线组合面 PlaygroundRun 不可单次回放，显式 null；
+        # 其余单次 eval 组合面（etf 九视图 / statements 五面 / dividend.diagnose / index.bars）
+        # 与核心接口同源捕获一键测试 payload（rptdom 内部命名空间由 _payload_usable 自动拦截）。
+        entry["test"] = (
+            None if (ns, method) in _MULTI_EVAL_COMPOSITES
+            else _capture_eval_payload(ns, method, attempts)
+        )
         return entry
 
     namespaces_out: list[dict] = []

@@ -103,7 +103,7 @@ ReserveAsofRow = TypedDict("ReserveAsofRow", {"kind": str, "date": str, "value":
 SegmentsQuery_regionRow = TypedDict("SegmentsQuery_regionRow", {"source": str, "report_sas": str, "domestic": Any, "overseas": Any})
 SegmentsSnapshotRow = TypedDict("SegmentsSnapshotRow", {"symbol": str, "name": NotRequired[str], "report_sas": NotRequired[str], "goods_sas": NotRequired[str], "note": NotRequired[str], "overview": NotRequired[Any], "income": Any, "region": Any, "products": Any, "business": Any, "coverage": Any, "sources": Any})
 SegmentsCoverageRow = TypedDict("SegmentsCoverageRow", {"income": NotRequired[bool], "region": NotRequired[bool], "product": NotRequired[bool], "business": NotRequired[bool]})
-SegmentsList_sasRow = TypedDict("SegmentsList_sasRow", {"income": NotRequired[str], "region": NotRequired[str], "product": NotRequired[str], "business": NotRequired[str]})
+SegmentsList_sasRow = TypedDict("SegmentsList_sasRow", {"clean_last": NotRequired[str], "clean_last_q4": NotRequired[str]})
 StocksLimit_priceRow = TypedDict("StocksLimit_priceRow", {"close": float, "percent": float, "basis": float, "limit_up": float, "limit_down": float, "rule": str})
 ValuationDaily_basicRow = TypedDict("ValuationDaily_basicRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
 ValuationDaily_basic_multiRow = TypedDict("ValuationDaily_basic_multiRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
@@ -1648,8 +1648,14 @@ class IntlNS(_Ns):
             kw["limit"] = limit
         return _out(self._client.call("intl.query_org_rating", **kw, _raw=_raw), _raw)
 
-    def query_profit_forecast(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
-        """港股盈利预测"""
+    def query_profit_forecast(self, sym: str, limit: int = 20, _raw: bool = False) -> Any:
+        """港股盈利预测
+
+:param sym: 港股代码（00700 / 09988）
+:param limit: 条数（按财政年度降序）
+
+:returns: ARR · 一致预期盈利预测汇总窄行（8 列：财政年度/币种/纯利/每股盈利/每股派息/每股资产净值/最高/最低）
+        """
         kw: dict[str, Any] = {"sym": sym}
         if limit is not None:
             kw["limit"] = limit
@@ -1661,19 +1667,88 @@ class IntlNS(_Ns):
 :param sym: 港股代码（00700 / 09988）
 :param limit: 条数（按更新日期降序）
 
-:returns: ARR · 分券商盈利预测明细行（证券商/财政年度/纯利/每股盈利/评级/目标价/更新日期；经 intl.fmt_maps 规范化，row_kind=forecast_detail）
+:returns: ARR · 分券商盈利预测明细窄行（10 列：发布日/证券商/财政年度/币种/纯利/每股盈利/每股派息/评级/目标价/目标价币种）
         """
         kw: dict[str, Any] = {"sym": sym}
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("intl.query_profit_forecast_detail", **kw, _raw=_raw), _raw)
 
-    def query_sellshort(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
-        """港美沽空"""
+    def query_profit_forecast_detail_filtered(self, sym: str, fiscal_year: int = 0, org_name: str = '', begin: str = '', end: str = '', limit: int = 20, _raw: bool = False) -> Any:
+        """港股盈利预测明细（按需筛选）
+
+:param sym: 港股代码（00700 / 09988）
+:param fiscal_year: 财政年度过滤（0=全部，如 2026）
+:param org_name: 券商名子串过滤（空=全部，如 美银）
+:param begin: 更新日期起（含，YYYY-MM-DD）
+:param end: 更新日期止（含，YYYY-MM-DD）
+:param limit: 条数（按更新日期降序）
+
+:returns: ARR · 按财年/券商/日期窗按需筛选的港股分券商盈利预测明细窄行（10 列）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if fiscal_year is not None:
+            kw["fiscal_year"] = fiscal_year
+        if org_name is not None:
+            kw["org_name"] = org_name
+        if begin is not None:
+            kw["begin"] = begin
+        if end is not None:
+            kw["end"] = end
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("intl.query_profit_forecast_detail_filtered", **kw, _raw=_raw), _raw)
+
+    def query_sellshort(self, sym: str, limit: int = 20, _raw: bool = False) -> Any:
+        """港美沽空
+
+:param sym: 港股 5 位码（00700）或美股 ticker（AAPL）
+:param limit: 条数（最新在前）
+
+:returns: ARR · 港股日频卖空成交（7 列：trade_date/short_vol/short_amt/short_avg_price/total_amt/short_to_tot_rate/cur_price）或美股双周未平仓空头（3 列：settle_date/short_selling_shares/cover_days）
+        """
         kw: dict[str, Any] = {"sym": sym}
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("intl.query_sellshort", **kw, _raw=_raw), _raw)
+
+    def query_hk_sellshort(self, sym: str, begin: str = '', end: str = '', limit: int = 20, _raw: bool = False) -> Any:
+        """港股日频卖空成交
+
+:param sym: 港股 5 位码（00700 / 09988）
+:param begin: 交易日期起（含，YYYY-MM-DD）
+:param end: 交易日期止（含，YYYY-MM-DD）
+:param limit: 条数（最新在前）
+
+:returns: ARR · 港股日频卖空成交窄行（7 列，支持 begin/end 区间筛选）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if begin is not None:
+            kw["begin"] = begin
+        if end is not None:
+            kw["end"] = end
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("intl.query_hk_sellshort", **kw, _raw=_raw), _raw)
+
+    def query_us_short_interest(self, sym: str, begin: str = '', end: str = '', limit: int = 20, _raw: bool = False) -> Any:
+        """美股双周空头头寸
+
+:param sym: 美股 ticker（AAPL / BRK_B）
+:param begin: 结算日期起（含，YYYY-MM-DD）
+:param end: 结算日期止（含，YYYY-MM-DD）
+:param limit: 条数（最新在前）
+
+:returns: ARR · 美股双周未平仓空头头寸窄行（3 列，支持 begin/end 区间筛选）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if begin is not None:
+            kw["begin"] = begin
+        if end is not None:
+            kw["end"] = end
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("intl.query_us_short_interest", **kw, _raw=_raw), _raw)
 
     def query_filings(self, sym: str, form: str | None = None, begin: str | None = None, end: str | None = None, limit: int = 40, _raw: bool = False) -> Any:
         """美股SEC申报清单
@@ -2200,7 +2275,7 @@ class MacroNS(_Ns):
     - 储备数据来自已停摆的采集链，末值可能滞后（实测 forex/gold 最新期 2026-10）； reserve.asof/query 返回真实期次，调用方自行判断新鲜度，勿假定当月
     """
 
-    def query(self, code: str, n: int = 4, _raw: bool = False) -> MacroQueryRow | dict[str, Any]:
+    def query(self, code: str, n: int = 6, _raw: bool = False) -> MacroQueryRow | dict[str, Any]:
         """宏观时序
 
 :param code: 指标码或名称（$CPI / cpi 均可，服务端自动归一为 $CPI 形态）

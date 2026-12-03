@@ -4,6 +4,7 @@ cn: 契约套利
 kind: raw
 category: disclosure
 priority: P2
+markets: [cn]
 description: 契约套利条款事件——要约收购/换股吸收合并/现金选择权等（披露原文提取），
   提供进行中看板与单票条款查询。同业数据商暂无对应接口，属平台独有面。
 data_origin: [披露原文提取, 平台数据服务]

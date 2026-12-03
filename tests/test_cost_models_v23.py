@@ -147,3 +147,13 @@ def test_kline_min_bars_both_names_recognized():
     # 实测 123 EC 必须落在区间内（2026-11-30 live，冷热同价）
     assert facade["ec_lo"] <= 123 <= facade["ec_hi"], facade
     assert "冷热同价" in facade["note"], facade
+
+
+def test_fx_bars_friendly_name_maps_to_fx_query_bars_not_reserve():
+    """fx.bars 门面名必须命中 fx.query_bars（111~1901），不得误落 reserve.query（90~889）。"""
+    facade = _est("fx.bars", {"ccy": "USD", "begin": "2026-01-01", "end": "2026-03-31"})
+    catalog = _est("fx.query_bars", {"ccy": "USD", "begin": "2026-01-01", "end": "2026-03-31"})
+    assert facade["ec_lo"] == catalog["ec_lo"] == 111
+    assert facade["ec_hi"] == catalog["ec_hi"] == 1_901
+    assert "月频" not in facade["note"]
+

@@ -37,9 +37,16 @@ EXAMPLE_VALUES = {
 METHOD_EXAMPLE_VALUES = {
     # 2.0 新面（fut_code 必填缺表会落 … 占位并打红示例执行测试）
     ("futures", "get"): {"fut_code": '"RB.SHF"', "field": '"close"'},
+    ("futures", "receipts"): {"month": '"202611"'},
+    ("futures", "mapping"): {"_symbol": '"RB.SHF"', "begin": '"2025-01-01"', "end": '"2026-12-01"'},
+    ("futures", "holding"): {"_skip": ("date",), "contract": '"CU"', "limit": "10"},
+    ("futures", "settle"): {"_skip": ("date",), "contract": '"CU"'},
     # 批次1 暴露层：类目键真实示例；PDF 定位参数指向取值来源
     ("notice", "category_regex"): {"key": '"buyback"'},
+    ("notice", "list"): {"window": '"6m"', "keyword": '""', "limit": "10"},
+    ("notice", "read_text"): {"_symbol": '"600031"', "date": '"2026-12-03"'},
     ("toplist", "by_date"): {"trade_date": '"2026-11-18"', "limit": "10"},
+    ("toplist", "by_symbol"): {"_symbol": '"000530"', "limit": "10"},
     # 板块资金流：来源与交易日是必填（缺表会让示例落 … 占位并打红示例执行测试）
     ("board", "moneyflow"): {"src": '"ths_concept"',
                              "trade_date": '"2026-11-20"', "limit": "10"},
@@ -50,10 +57,26 @@ METHOD_EXAMPLE_VALUES = {
     # 股东增减持：单日榜需公告日（上游不返回交易发生日 trade_date 列）；单票历史用裸码
     ("holdertrade", "by_date"): {"ann_date": '"2026-11-27"', "limit": "10"},
     ("holdertrade", "by_symbol"): {"limit": "10"},
-    # 期权：标的必须带后缀；bars 用 ETF 期权合约码（8 位数字 .SH）
-    ("option", "contracts"): {"underlying": '"510050.SH"'},
+    # 期权：标的必须带后缀；date 留空走最新交易日（防固定过期日返空）；bars 用 ETF 期权合约码（8 位数字 .SH）
+    ("option", "contracts"): {"underlying": '"510050.SH"', "_skip": ("date",)},
     ("option", "bars"): {"contract": '"10004567.SH"', "limit": "20"},
-    ("option", "chain"): {"underlying": '"510050.SH"', "limit": "20"},
+    ("option", "chain"): {"underlying": '"510050.SH"', "_skip": ("date",), "limit": "20"},
+    # 经营分部：茅台无 products 维，用美的 000333（与域 yaml 示例同源）
+    ("segments", "products"): {"_symbol": '"000333"', "limit": "10"},
+    # 分红历史：避开仅 Q1 空白窗，给近两年真实区间
+    ("dividend", "history"): {"begin": '"2024-01-01"', "end": '"2026-12-01"', "limit": "10"},
+    # 要约/套利：用真实活跃要约标的（山鹰国际 600567），避免茅台无要约白烧 EC 返空
+    ("workout", "query"): {"_symbol": '"600567"'},
+    # 指数成分日快照：前向 PIT 自 2026-11 累积，示例给有效窗口
+    ("index", "members_history"): {"key": '"index.hs300"', "begin": '"2026-11-01"', "end": '"2026-12-02"'},
+    # 美宏观：参数名为 series_id（非 code），用 10 年美债 DGS10
+    ("us_macro", "series_meta"): {"series_id": '"DGS10"'},
+    ("us_macro", "points"): {"series_id": '"DGS10"', "begin": '"2026-01-01"', "end": '"2026-11-30"', "limit": "10"},
+    # 官方储备：kind 为储备项（forex/gold），不可落通用 "annual"
+    ("macro", "reserves_asof"): {"kind": '"forex"'},
+    ("macro", "reserves_history"): {"kind": '"forex"', "n": "12"},
+    # 可转债按正股查：入参为正股 6 位码（300181 佐力药业 → 123291 佐力转债），不可传债码
+    ("cbond", "of_stock"): {"_symbol": '"300181"'},
     # ST/停复牌史：停复牌可带区间；简称史/时间轴按票
     ("stocks", "suspend_history"): {"begin": '"2026-01-01"', "end": '"2026-11-23"'},
     # 历史涨跌停价：n 与 begin/end 互斥，示例取 n 缺省形态
@@ -88,7 +111,8 @@ METHOD_EXAMPLE_VALUES = {
     # `_market` 供文档捕获期选客户端：无 symbol 参数的美股面（filing_forms /
     # holdings13f_roster / holdings13f_holdings）拿不到形态线索，不标就会以
     # cn 会话编译出 market=cn 的 payload，站点一键测试必报 MARKET_MISMATCH。
-    ("intl", "query_filings"): {"_symbol": '"AAPL"', "_market": "us"},
+    ("intl", "query_filings"): {"_symbol": '"AAPL"', "_market": "us",
+                                "begin": '"2026-08-01"', "end": '"2026-11-30"'},
     ("intl", "query_filings_recent"): {"_market": "us"},
     ("intl", "filing_forms"): {"_market": "us"},
     ("intl", "holdings13f_roster"): {"_market": "us"},
@@ -405,19 +429,42 @@ class Param:
 
 
 def parse_docstring(doc: str | None) -> tuple[str, str, dict[str, str]]:
-    """docstring → (summary 首行, body 其余文本, {param: desc})。"""
+    """docstring → (summary 首行, body 其余文本, {param: desc})。
+
+    支持 reST ``:param name:`` 79 列硬换行续行拼接（直到空行或下一个 ``:``
+    指令行），避免 ``kline.bars n`` / ``backtest.run begin`` 等长参数说明在
+    docs/API.md 与 api_pack.json 中被截断成半句。
+    """
     if not doc:
         return "", "", {}
     lines = doc.strip().splitlines()
     summary = lines[0].strip()
     params: dict[str, str] = {}
     body: list[str] = []
-    for ln in lines[1:]:
-        m = _PARAM_RE.match(ln.strip())
+    cur_param: str | None = None
+    for raw_ln in lines[1:]:
+        t = raw_ln.strip()
+        if not t:
+            cur_param = None
+            continue
+        m = _PARAM_RE.match(t)
         if m:
-            params[m.group(1)] = m.group(2).strip()
-        elif ln.strip():
-            body.append(ln.strip())
+            cur_param = m.group(1)
+            params[cur_param] = m.group(2).strip()
+            continue
+        if t.startswith(":"):
+            cur_param = None
+            body.append(t)
+            continue
+        if cur_param is not None and raw_ln[:1].isspace():
+            sep = "" if (params[cur_param] and params[cur_param][-1] in "（(「『—") else ""
+            # 中文续行不插空格，ASCII 词间补空格防粘连
+            if params[cur_param] and params[cur_param][-1].isascii() and t[0].isascii():
+                sep = " "
+            params[cur_param] = f"{params[cur_param]}{sep}{t}"
+            continue
+        cur_param = None
+        body.append(t)
     return summary, "、".join(body) if body else "", params
 
 
@@ -460,9 +507,11 @@ def method_doc(cls: type, method: str) -> tuple[str, str]:
     return parse_docstring(inspect.getdoc(getattr(cls, method)))[:2]
 
 
-# symbol 参数的示例值：默认是 A 股代码；转债/指数/港美股命名空间用各自真实代码。
+# symbol 参数的示例值：默认是 A 股代码；转债/指数/港美股/黄金/ETF 命名空间用各自真实代码。
 SYMBOL_EXAMPLES = {
-    "cbond": '"113050"',
+    "cbond": '"123291"',
+    "etf": '"510300"',
+    "gold": '"Au99.99"',
     "index": '"index.hs300"',
     "intl": '"00700"',
 }

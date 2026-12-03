@@ -4,6 +4,7 @@ cn: 可转债
 kind: raw
 category: market
 priority: P1
+markets: [cn]
 description: 可转债合约快照、条款事件（下修/回售/赎回等）、正股关联、强赎触发计数、
   独立日 K 与盘中 1 分钟。日 K 无复权（转债无除权口径）。
 data_origin: [发行条款披露, 平台数据服务]

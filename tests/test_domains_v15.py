@@ -81,7 +81,7 @@ EXPLICIT_CALL_CASES: dict[str, tuple[str, dict[str, Any]]] = {
     "disc.workout": ("board", {}),
     "fund.estimates": ("query_rating", {"symbol": "600519", "limit": 1}),
     "market.index": ("keys", {}),
-    "market.intl": ("issue_info", {"symbol": "600519"}),
+    "market.intl": ("issue_info", {"symbol": "00700"}),
     "market.macro": ("asof", {"code": "$CPI"}),
 }
 
@@ -268,9 +268,11 @@ def test_low_level_call_normalizes(cli, domain):
     name = sorted(normalized)[0]
     params = CAT.inventory_params(name)
     kw: dict[str, Any] = {}
+    markets = CAT.function(name).get("markets") or ["cn"]
+    sym_sample = {"cn": "600519", "hk": "00700", "us": "AAPL"}.get(markets[0], "600519")
     for p in params:
         if p.get("required"):
-            kw[p["name"]] = "600519" if p["name"] in ("sym", "stk") else 1
+            kw[p["name"]] = sym_sample if p["name"] in ("sym", "stk") else 1
     cli.call(name, **kw)
     xs = last_xs(cli)
     target = CAT.function(name)["normalize_with"]

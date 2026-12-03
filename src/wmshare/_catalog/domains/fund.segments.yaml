@@ -1,9 +1,10 @@
 id: fund.segments
-version: 1.0.3
+version: 1.0.4
 cn: 经营分部
 kind: raw
 category: fundamentals
 priority: P1
+markets: [cn]
 description: 主营构成的多维分解——分产品 / 分业务 / 分区域（境内外）/ 主营标签占比，
   外加合并快照与披露覆盖度。数据来自定期报告分部披露与平台清洗归一（clean 口径），
   可选 raw 直采明细。收入构成见分部明细，指标层 revenue_mix 组为其指标化引用。
@@ -255,7 +256,14 @@ functions:
     layer: L0
     params:
       - {name: sym, type: string, required: true}
-    returns: {desc: 'MAP · {clean_last, clean_last_q4} 清洗口径锚点报告期'}
+    returns:
+      desc: 'MAP · {clean_last, clean_last_q4} 清洗口径锚点报告期'
+      shape:
+        kind: object
+        cn: 分部可用报告期
+        fields:
+          - {name: clean_last, type: string, cn: 最新清洗报告期（如 2026:Q3）, optional: true}
+          - {name: clean_last_q4, type: string, cn: 最新清洗年报期（如 2026:Q4）, optional: true}
     example: 'segments.list_sas("600519")'
   # ---- L1：规范化工具 ----
   - name: segments.fmt_maps

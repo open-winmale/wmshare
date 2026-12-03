@@ -57,14 +57,44 @@ REQUIRED_LOT_CODES = {
 }
 
 
+class _UniqueKeySafeLoader(yaml.SafeLoader):
+    """SafeLoader 变体：拒绝映射重复键（防 units.yaml 多处编辑残留覆盖）。"""
+
+
+def _construct_unique_mapping(
+    loader: _UniqueKeySafeLoader, node: yaml.MappingNode, deep: bool = False
+) -> dict[Any, Any]:
+    mapping: dict[Any, Any] = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node, deep=deep)
+        if key in mapping:
+            line = key_node.start_mark.line + 1
+            raise ValueError(f"重复键 {key!r}（第 {line} 行）")
+        mapping[key] = loader.construct_object(value_node, deep=deep)
+    return mapping
+
+
+_UniqueKeySafeLoader.add_constructor(
+    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
+    _construct_unique_mapping,
+)
+
+
 def _load_yaml(path: Path) -> dict[str, Any]:
-    return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    try:
+        doc = yaml.load(path.read_text(encoding="utf-8"), Loader=_UniqueKeySafeLoader)
+    except ValueError as exc:
+        raise ValueError(f"{path}: {exc}") from exc
+    return doc or {}
 
 
 def validate(units_path: Path = UNITS, metrics_path: Path = METRICS,
              sidecar_path: Path = SIDECAR) -> list[str]:
     errors: list[str] = []
-    ledger = _load_yaml(units_path)
+    try:
+        ledger = _load_yaml(units_path)
+    except ValueError as exc:
+        return [str(exc)]
     metrics_doc = json.loads(metrics_path.read_text(encoding="utf-8"))
     codes = {m["code"] for m in metrics_doc.get("metrics") or []}
     side = {r["code"]: r for r in

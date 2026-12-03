@@ -54,7 +54,9 @@ FULL_PARTS = [
 # 按需查 API.md。全文回落到 ~310 KB，M2（⑧⑨⑦-B）新增接口有充足余量。
 # 2026-12-02：港股盈利预测双口径（query_profit_forecast 口径改写 + 分券商明细
 # query_profit_forecast_detail 新接口章节）实测 470,376 B，按先例提预算留余量。
-FULL_SIZE_BUDGET = 472_000  # 2026-12-02 hk 明细接口批次；bytes（UTF-8）；禁内联 INDICATORS 全文与 API 附录
+# 2026-12-03：补齐 hk_short 7 字段进 intl.fmt_maps 及 segments.list_sas 字段表后
+# 实测 477,105 B（待第二战拆解超级宽表后将显著回落）；按先例微调至 482K。
+FULL_SIZE_BUDGET = 482_000  # 2026-12-03 hk_short 字段同步；bytes（UTF-8）；禁内联 INDICATORS 全文与 API 附录
 
 API_APPENDIX_HEADING = "## 附录：全量底层函数目录"
 

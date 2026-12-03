@@ -4,6 +4,7 @@ cn: 资金流向
 kind: raw
 category: market
 priority: P0
+markets: [cn]
 description: 个股日频资金流向（主力 / 超大单 / 大单 / 中单 / 小单净流入）、最新一行、
   全市场快照一次取数（board）。非 Level2 逐笔数据。
 data_origin: [外部行情源]

@@ -4,6 +4,7 @@ cn: 分红
 kind: raw
 category: disclosure
 priority: P0
+markets: [cn, hk, us]
 description: 分红历史明细（预案/实施）、每股股利、窗口合计。列表与 DPS 为披露原值；
   股息率/派息率 TTM 快照及全市场筛选为计算派生（函数级标注性质）。
 data_origin: [公司公告披露]

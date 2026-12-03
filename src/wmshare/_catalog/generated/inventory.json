@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "e6fd3161",
+ "upstream_rev": "21c6de8f",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -173,7 +173,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 406,
+ "function_count": 419,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -4434,6 +4434,34 @@
    ]
   },
   {
+   "name": "estimates.fmt_rating",
+   "cn": "综合评级窄行规范化",
+   "example": "estimates.fmt_rating(estimates.query_rating(\"600900\", 5))",
+   "returns": "ARR · 综合评级窄行",
+   "returns_shape": null,
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "array"
+    }
+   ]
+  },
+  {
+   "name": "estimates.fmt_reports",
+   "cn": "研报列表窄行规范化",
+   "example": "estimates.fmt_reports(estimates.query_reports(\"600900\", 5))",
+   "returns": "ARR · 研报窄行",
+   "returns_shape": null,
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "array"
+    }
+   ]
+  },
+  {
    "name": "estimates.query_forecast",
    "cn": "机构盈利预测",
    "example": "estimates.query_forecast(\"600900\", 20)",
@@ -6503,6 +6531,34 @@
    "params": []
   },
   {
+   "name": "intl.fmt_ccass",
+   "cn": "港股CCASS窄行规范化",
+   "example": "intl.fmt_ccass(intl.query_ccass(\"00700\", 5))",
+   "returns": "ARR · CCASS窄行",
+   "returns_shape": null,
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "array"
+    }
+   ]
+  },
+  {
+   "name": "intl.fmt_hk_sellshort",
+   "cn": "港股日频卖空成交窄行规范化",
+   "example": "intl.fmt_hk_sellshort(intl.query_hk_sellshort(\"00700\", \"\", \"\", 20))",
+   "returns": "ARR · 港股日频卖空成交窄行",
+   "returns_shape": null,
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "array"
+    }
+   ]
+  },
+  {
    "name": "intl.fmt_issue",
    "cn": "美股发行规范化",
    "example": "intl.fmt_issue(intl.issue_info(\"BRK_B\"))",
@@ -6645,6 +6701,90 @@
    ]
   },
   {
+   "name": "intl.fmt_org_rating",
+   "cn": "港股机构评级窄行规范化",
+   "example": "intl.fmt_org_rating(intl.query_org_rating(\"00700\", 5))",
+   "returns": "ARR · 机构评级窄行",
+   "returns_shape": null,
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "array"
+    }
+   ]
+  },
+  {
+   "name": "intl.fmt_profit_forecast",
+   "cn": "港股盈利预测窄行规范化",
+   "example": "intl.fmt_profit_forecast(intl.query_profit_forecast(\"00700\", 5))",
+   "returns": "ARR · 盈利预测一致预期窄行",
+   "returns_shape": null,
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "array"
+    }
+   ]
+  },
+  {
+   "name": "intl.fmt_profit_forecast_detail",
+   "cn": "港股盈利预测明细窄行规范化",
+   "example": "intl.fmt_profit_forecast_detail(intl.query_profit_forecast_detail(\"00700\", 10))",
+   "returns": "ARR · 盈利预测明细窄行",
+   "returns_shape": null,
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "array"
+    }
+   ]
+  },
+  {
+   "name": "intl.fmt_sellshort",
+   "cn": "港美沽空按市场窄行规范化",
+   "example": "intl.fmt_sellshort(intl.query_sellshort(\"00700\", 10))",
+   "returns": "ARR · 港股7列或美股3列沽空窄行",
+   "returns_shape": null,
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "array"
+    }
+   ]
+  },
+  {
+   "name": "intl.fmt_shareholders",
+   "cn": "港股主要股东窄行规范化",
+   "example": "intl.fmt_shareholders(intl.query_shareholders(\"00700\", 5))",
+   "returns": "ARR · 主要股东窄行",
+   "returns_shape": null,
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "array"
+    }
+   ]
+  },
+  {
+   "name": "intl.fmt_us_short_interest",
+   "cn": "美股双周空头头寸窄行规范化",
+   "example": "intl.fmt_us_short_interest(intl.query_us_short_interest(\"BRK_B\", \"\", \"\", 20))",
+   "returns": "ARR · 美股双周空头头寸窄行",
+   "returns_shape": null,
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "array"
+    }
+   ]
+  },
+  {
    "name": "intl.holdings13f_holders",
    "cn": "13F按股票找人",
    "example": "intl.holdings13f_holders(\"AAPL\")",
@@ -6770,6 +6910,32 @@
    ]
   },
   {
+   "name": "intl.query_hk_sellshort",
+   "cn": "港股日频卖空成交",
+   "example": "intl.query_hk_sellshort(\"00700\", \"2026-11-01\", \"2026-12-02\", 40)",
+   "returns": "ARR · 港股日频卖空原始行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
    "name": "intl.query_org_rating",
    "cn": "港股机构评级",
    "example": "intl.query_org_rating(\"00700\", 20)",
@@ -6824,6 +6990,40 @@
    ]
   },
   {
+   "name": "intl.query_profit_forecast_detail_filtered",
+   "cn": "港股盈利预测明细（按需筛选）",
+   "example": "intl.query_profit_forecast_detail_filtered(\"00700\", 2026, \"\", \"2026-10-01\", \"\", 40)",
+   "returns": "ARR · 按需筛选后的机构预测明细行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "fiscal_year",
+     "type": "int"
+    },
+    {
+     "name": "org_name",
+     "type": "string"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
    "name": "intl.query_sellshort",
    "cn": "港美沽空",
    "example": "intl.query_sellshort(\"BRK_B\", 10)",
@@ -6851,6 +7051,32 @@
    "params": [
     {
      "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "intl.query_us_short_interest",
+   "cn": "美股双周空头头寸",
+   "example": "intl.query_us_short_interest(\"BRK_B\", \"2025-01-01\", \"2026-12-01\", 20)",
+   "returns": "ARR · 美股双周空头原始行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
      "type": "string"
     },
     {

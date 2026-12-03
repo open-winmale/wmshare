@@ -4,6 +4,7 @@ cn: 行情K线
 kind: raw
 category: market
 priority: P0
+markets: [cn, hk, us]
 description: 个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时
   （盘中当日 + 历史 seal 档）、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线与
   分钟线同链路入库；指数键自动桥接指数点位。

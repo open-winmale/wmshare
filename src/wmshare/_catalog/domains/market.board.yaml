@@ -4,6 +4,7 @@ cn: 板块资金流
 kind: raw
 category: market
 priority: P1
+markets: [cn]
 description: 板块级日频资金流——ths 概念/行业与 dc 概念·行业三张全市场榜单（每交易日
   一档，按主力净流入降序）。额=元、率=小数、指数点位保持点位；三源板块代码不互通。
 data_origin: [平台数据服务]

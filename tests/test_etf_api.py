@@ -231,3 +231,15 @@ def test_every_view_has_live_call_point():
     # test_etf_views 的参数化列表须含全部 9 view（getattr 动态调用，字面量在列表里）
     assert '"card", "nav", "share", "div", "portfolio", "profile", "premium", "asset", "rank"' in live
     assert "getattr(cli.etf, view)" in live
+
+
+def test_portfolio_nested_holdings_ratio_converted_to_decimal():
+    """portfolio.holdings[].ratio 原生百分数（如 3.66）须经 etf.views 换算为小数 0.0366。"""
+    sess = FakeSession({
+        "ok": True, "view": "portfolio", "date": "2026-09-30",
+        "holdings": [{"code": "600519", "ratio": 3.66, "mkv": 33.0}],
+    })
+    out = _api(sess).portfolio("510300")
+    assert out["ok"] is True
+    assert out["data"]["holdings"][0]["ratio"] == pytest.approx(0.0366)
+

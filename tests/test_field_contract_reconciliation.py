@@ -34,10 +34,12 @@ EXACT_BASELINE = frozenset({
     "equity.query_pledge_org", "equity.query_pledge_summary",
     "equity.query_related_trade", "equity.query_reorg", "equity.query_violation",
     "estimates.query_forecast", "estimates.query_forecast_detail",
-    "estimates.query_rating", "filings.list", "forecast.disclosure_history",
+    "estimates.query_rating", "estimates.query_reports",
+    "filings.list", "forecast.disclosure_history",
     "forecast.yjkb", "forecast.yjyg", "futures.receipts", "fx.bars", "fx.history",
     "fx.list", "gold.symbols", "holdertrade.by_date", "intl.query_ccass",
-    "intl.query_org_rating", "intl.query_profit_forecast", "intl.query_sellshort",
+    "intl.query_filings", "intl.query_org_rating", "intl.query_profit_forecast",
+    "intl.query_profit_forecast_detail", "intl.query_sellshort",
     "intl.query_shareholders", "kline.bars", "macro.reserves",
     "margin.market_summary", "margin.query", "margin.universe", "moneyflow.bars",
     "moneyflow.board", "notice.by_category", "notice.find", "notice.on_date",
@@ -50,6 +52,12 @@ EXACT_BASELINE = frozenset({
 KNOWN_MISMATCH = frozenset({
     "holdertrade.by_symbol",
 })
+# 跨市场多态遗留接口（单市场样本只能命中一个分支；两市场各自窄 Schema 见独立函数
+# intl.query_hk_sellshort / intl.query_us_short_interest）。2026-12-03 拆除 38 列宽表后，
+# HK 样本只返回 7 列港股字段，美股 3 列分支字段在 HK 样本中合法不出现。
+POLYMORPHIC_BRANCH_FIELDS: dict[str, frozenset[str]] = {
+    "intl.query_sellshort": frozenset({"settle_date", "short_selling_shares", "cover_days"}),
+}
 # 守护声明里有 range 且 shape 未声明 optional 的字段按「必填」审计（阈值 0%）。
 # optional: true 的字段契约允许 None、运行时 units.walk() 对缺失值也不校验——
 # 「有 range=必填」的旧启发式比契约更严，曾误伤 15 个 optional 字段（含 couponIr
@@ -74,6 +82,7 @@ def _reconcilable():
         declared = {f["name"] for f in ((item.get("returns") or {}).get("fields") or [])}
         if not declared:
             continue
+        declared = declared - POLYMORPHIC_BRANCH_FIELDS.get(item["key"], frozenset())
         runtime = set().union(*(set(row) for row in result))
         out.append((item["key"], declared, runtime))
     return out

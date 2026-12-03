@@ -4,6 +4,7 @@ cn: 收息
 kind: computed
 category: disclosure
 priority: P1
+markets: [cn]
 description: 收息流投研闭环——全市场收息排行（四维评分+档位+股息分）、单票收息诊断
   （评分逐项解释+静态下限双腿复原+榜内位置）、分红日历、N 年持有收益拆解。
   与 web 应用台「收息佬」、开放平台 wm-income 技能共享同一评分 SoT

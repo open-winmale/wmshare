@@ -51,4 +51,5 @@ wmshare 的文档按「教程 / 怎么做 / 参考 / 解释」四层组织
   改 `tools/gen_*.py` 后重新生成，漂移由 CI 门禁拦截，不手改；
 - 公开文档零竞品名、零导流话术（check_leak 与 test_docs 门禁强制）；
 - 新示例必须带编号进课程表并在 tests 里端到端覆盖（约定见 [examples/README](../examples/README.md)）；
+- 新增/修改接口的设计规范、数据质量三核、EC 与开放平台闭环及六阶段验收清单见 [INTERFACE_SPEC.md](INTERFACE_SPEC.md)；
 - 贡献流程见 [CONTRIBUTING](../CONTRIBUTING.md)，安全披露见 [SECURITY](../SECURITY.md)。

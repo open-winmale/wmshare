@@ -4,7 +4,7 @@
   "provenance": {
     "captured_at": "2026-12-03",
     "credentials": "maintainer",
-    "total_ec": 1341956.0,
+    "total_ec": 2644781.0,
     "ok": 224,
     "total": 224
   },
@@ -1782,15 +1782,6 @@
           "turnover_rate": 0.1494
         }
       ]
-    },
-    {
-      "key": "toplist.by_symbol",
-      "kwargs": {
-        "symbol": "600519",
-        "limit": 10
-      },
-      "ec": 153.0,
-      "result": []
     },
     {
       "key": "board.moneyflow",
@@ -3707,23 +3698,6 @@
       ]
     },
     {
-      "key": "cbond.of_stock",
-      "kwargs": {
-        "symbol": "113050"
-      },
-      "ec": 5624.0,
-      "result": []
-    },
-    {
-      "key": "cbond.query",
-      "kwargs": {
-        "symbol": "113050",
-        "limit": 10
-      },
-      "ec": 10194.0,
-      "result": []
-    },
-    {
       "key": "cbond.call_hits",
       "kwargs": {
         "symbol": "113050",
@@ -3731,24 +3705,6 @@
       },
       "ec": 5103.0,
       "result": 0
-    },
-    {
-      "key": "cbond.kline_window",
-      "kwargs": {
-        "symbol": "113050",
-        "n": 30
-      },
-      "ec": 285.0,
-      "result": null
-    },
-    {
-      "key": "cbond.bars",
-      "kwargs": {
-        "symbol": "113050",
-        "n": 30
-      },
-      "ec": 285.0,
-      "result": []
     },
     {
       "key": "cbond.universe_codes",
@@ -5338,33 +5294,6 @@
       ]
     },
     {
-      "key": "index.members_history",
-      "kwargs": {
-        "key": "index.hs300",
-        "begin": "2026-01-01",
-        "end": "2026-03-31"
-      },
-      "ec": 304.0,
-      "result": {
-        "as_of": "2026-12-02",
-        "data": [],
-        "meta": {
-          "count": 0,
-          "db": "alt.index_members_daily",
-          "key": "hs300",
-          "window": {
-            "oldest_scanned": "",
-            "pushed_down": true,
-            "requested_begin": "2026-01-01",
-            "scan_days": 0,
-            "scan_limit": 76,
-            "truncated": false
-          }
-        },
-        "ok": false
-      }
-    },
-    {
       "key": "index.weights",
       "kwargs": {
         "key": "index.hs300",
@@ -5757,16 +5686,6 @@
       ]
     },
     {
-      "key": "futures.mapping",
-      "kwargs": {
-        "symbol": "600519",
-        "begin": "2026-01-01",
-        "end": "2026-03-31"
-      },
-      "ec": 93.0,
-      "result": []
-    },
-    {
       "key": "futures.receipts",
       "kwargs": {},
       "ec": 101.0,
@@ -5840,23 +5759,6 @@
       ]
     },
     {
-      "key": "futures.holding",
-      "kwargs": {
-        "date": "2026-06-30",
-        "limit": 10
-      },
-      "ec": 92.0,
-      "result": []
-    },
-    {
-      "key": "futures.settle",
-      "kwargs": {
-        "date": "2026-06-30"
-      },
-      "ec": 81.0,
-      "result": []
-    },
-    {
       "key": "gold.symbols",
       "kwargs": {},
       "ec": 64.0,
@@ -5898,35 +5800,6 @@
           "symbol": "cn.mAu(T+D).SGE"
         }
       ]
-    },
-    {
-      "key": "gold.bars",
-      "kwargs": {
-        "symbol": "600519",
-        "n": 30
-      },
-      "ec": 82.0,
-      "result": []
-    },
-    {
-      "key": "gold.query_bars",
-      "kwargs": {
-        "symbol": "600519",
-        "begin": "2026-01-01",
-        "end": "2026-03-31",
-        "limit": 10
-      },
-      "ec": 100.0,
-      "result": []
-    },
-    {
-      "key": "option.contracts",
-      "kwargs": {
-        "underlying": "510050.SH",
-        "date": "2026-06-30"
-      },
-      "ec": 365.0,
-      "result": []
     },
     {
       "key": "option.bars",
@@ -6009,16 +5882,6 @@
           "vol": 1551
         }
       ]
-    },
-    {
-      "key": "option.chain",
-      "kwargs": {
-        "underlying": "510050.SH",
-        "date": "2026-06-30",
-        "limit": 20
-      },
-      "ec": 329.0,
-      "result": []
     },
     {
       "key": "macro.query",
@@ -6212,23 +6075,6 @@
           "value": null
         }
       ]
-    },
-    {
-      "key": "macro.reserves_history",
-      "kwargs": {
-        "kind": "annual",
-        "n": 30
-      },
-      "ec": 24.0,
-      "result": []
-    },
-    {
-      "key": "macro.reserves_asof",
-      "kwargs": {
-        "kind": "annual"
-      },
-      "ec": 23.0,
-      "result": null
     },
     {
       "key": "fx.rate",
@@ -6484,16 +6330,6 @@
         "title_zh": "国内生产总值",
         "units": "Billions of Dollars"
       }
-    },
-    {
-      "key": "us_macro.points",
-      "kwargs": {
-        "begin": "2026-01-01",
-        "end": "2026-03-31",
-        "limit": 10
-      },
-      "ec": 346.0,
-      "result": []
     },
     {
       "key": "statements.audit",
@@ -8007,334 +7843,6 @@
       ]
     },
     {
-      "key": "estimates.query_rating",
-      "kwargs": {
-        "symbol": "600519",
-        "limit": 10
-      },
-      "ec": 168.0,
-      "result": [
-        {
-          "author": null,
-          "compre_rating": "买入",
-          "compre_rating_num": 5,
-          "date_type": "1月内",
-          "eps1": null,
-          "eps2": null,
-          "eps3": null,
-          "eps4": null,
-          "industry": "",
-          "info_code": "",
-          "org_code": "10002602",
-          "org_name": "",
-          "org_sname": "",
-          "parent_netprofit1": null,
-          "parent_netprofit2": null,
-          "parent_netprofit3": null,
-          "parent_netprofit4": null,
-          "pe1": null,
-          "pe2": null,
-          "pe3": null,
-          "pe4": null,
-          "publish_date": "",
-          "rating": "",
-          "rating_add_num": null,
-          "rating_buy_num": 1,
-          "rating_neutral_num": null,
-          "rating_org_num": 1,
-          "rating_reduce_num": null,
-          "rating_sale_num": null,
-          "report_url": "",
-          "researcher": "",
-          "security_code": "600519",
-          "security_name": "贵州茅台",
-          "title": "",
-          "year1": null,
-          "year2": null,
-          "year3": null,
-          "year4": null,
-          "year_mark1": "",
-          "year_mark2": "",
-          "year_mark3": "",
-          "year_mark4": ""
-        }
-      ]
-    },
-    {
-      "key": "estimates.query_reports",
-      "kwargs": {
-        "symbol": "600519",
-        "limit": 10
-      },
-      "ec": 294.0,
-      "result": [
-        {
-          "author": null,
-          "compre_rating": "",
-          "compre_rating_num": null,
-          "date_type": "",
-          "eps1": null,
-          "eps2": null,
-          "eps3": null,
-          "eps4": null,
-          "industry": "白酒Ⅱ",
-          "info_code": "",
-          "org_code": "",
-          "org_name": "",
-          "org_sname": "中邮证券",
-          "parent_netprofit1": null,
-          "parent_netprofit2": null,
-          "parent_netprofit3": null,
-          "parent_netprofit4": null,
-          "pe1": null,
-          "pe2": null,
-          "pe3": null,
-          "pe4": null,
-          "publish_date": "1795046400",
-          "rating": "",
-          "rating_add_num": null,
-          "rating_buy_num": null,
-          "rating_neutral_num": null,
-          "rating_org_num": null,
-          "rating_reduce_num": null,
-          "rating_sale_num": null,
-          "report_url": "https://pdf.dfcfw.com/pdf/H3_AP202611191831864270_1.pdf",
-          "researcher": "",
-          "security_code": "",
-          "security_name": "",
-          "title": "利润略超预期，盈利筑底企稳",
-          "year1": null,
-          "year2": null,
-          "year3": null,
-          "year4": null,
-          "year_mark1": "",
-          "year_mark2": "",
-          "year_mark3": "",
-          "year_mark4": ""
-        },
-        {
-          "author": null,
-          "compre_rating": "",
-          "compre_rating_num": null,
-          "date_type": "",
-          "eps1": null,
-          "eps2": null,
-          "eps3": null,
-          "eps4": null,
-          "industry": "白酒Ⅱ",
-          "info_code": "",
-          "org_code": "",
-          "org_name": "",
-          "org_sname": "太平洋",
-          "parent_netprofit1": null,
-          "parent_netprofit2": null,
-          "parent_netprofit3": null,
-          "parent_netprofit4": null,
-          "pe1": null,
-          "pe2": null,
-          "pe3": null,
-          "pe4": null,
-          "publish_date": "1794528000",
-          "rating": "",
-          "rating_add_num": null,
-          "rating_buy_num": null,
-          "rating_neutral_num": null,
-          "rating_org_num": null,
-          "rating_reduce_num": null,
-          "rating_sale_num": null,
-          "report_url": "https://pdf.dfcfw.com/pdf/H3_AP202611131831700667_1.pdf",
-          "researcher": "",
-          "security_code": "",
-          "security_name": "",
-          "title": "三季度业绩增速转正，市场化改革重塑渠道和价格体系",
-          "year1": null,
-          "year2": null,
-          "year3": null,
-          "year4": null,
-          "year_mark1": "",
-          "year_mark2": "",
-          "year_mark3": "",
-          "year_mark4": ""
-        },
-        {
-          "author": null,
-          "compre_rating": "",
-          "compre_rating_num": null,
-          "date_type": "",
-          "eps1": null,
-          "eps2": null,
-          "eps3": null,
-          "eps4": null,
-          "industry": "白酒Ⅱ",
-          "info_code": "",
-          "org_code": "",
-          "org_name": "",
-          "org_sname": "西南证券",
-          "parent_netprofit1": null,
-          "parent_netprofit2": null,
-          "parent_netprofit3": null,
-          "parent_netprofit4": null,
-          "pe1": null,
-          "pe2": null,
-          "pe3": null,
-          "pe4": null,
-          "publish_date": "1794268800",
-          "rating": "",
-          "rating_add_num": null,
-          "rating_buy_num": null,
-          "rating_neutral_num": null,
-          "rating_org_num": null,
-          "rating_reduce_num": null,
-          "rating_sale_num": null,
-          "report_url": "https://pdf.dfcfw.com/pdf/H3_AP202611101831583829_1.pdf",
-          "researcher": "",
-          "security_code": "",
-          "security_name": "",
-          "title": "2026年三季报点评：茅台酒增长平稳，直销占比持续提升",
-          "year1": null,
-          "year2": null,
-          "year3": null,
-          "year4": null,
-          "year_mark1": "",
-          "year_mark2": "",
-          "year_mark3": "",
-          "year_mark4": ""
-        },
-        {
-          "author": null,
-          "compre_rating": "",
-          "compre_rating_num": null,
-          "date_type": "",
-          "eps1": null,
-          "eps2": null,
-          "eps3": null,
-          "eps4": null,
-          "industry": "白酒Ⅱ",
-          "info_code": "",
-          "org_code": "",
-          "org_name": "",
-          "org_sname": "华安证券",
-          "parent_netprofit1": null,
-          "parent_netprofit2": null,
-          "parent_netprofit3": null,
-          "parent_netprofit4": null,
-          "pe1": null,
-          "pe2": null,
-          "pe3": null,
-          "pe4": null,
-          "publish_date": "1794096000",
-          "rating": "",
-          "rating_add_num": null,
-          "rating_buy_num": null,
-          "rating_neutral_num": null,
-          "rating_org_num": null,
-          "rating_reduce_num": null,
-          "rating_sale_num": null,
-          "report_url": "https://pdf.dfcfw.com/pdf/H3_AP202611081831533384_1.pdf",
-          "researcher": "",
-          "security_code": "",
-          "security_name": "",
-          "title": "贵州茅台26Q3点评：市场化改革持续兑现",
-          "year1": null,
-          "year2": null,
-          "year3": null,
-          "year4": null,
-          "year_mark1": "",
-          "year_mark2": "",
-          "year_mark3": "",
-          "year_mark4": ""
-        },
-        {
-          "author": null,
-          "compre_rating": "",
-          "compre_rating_num": null,
-          "date_type": "",
-          "eps1": null,
-          "eps2": null,
-          "eps3": null,
-          "eps4": null,
-          "industry": "白酒Ⅱ",
-          "info_code": "",
-          "org_code": "",
-          "org_name": "",
-          "org_sname": "国信证券",
-          "parent_netprofit1": null,
-          "parent_netprofit2": null,
-          "parent_netprofit3": null,
-          "parent_netprofit4": null,
-          "pe1": null,
-          "pe2": null,
-          "pe3": null,
-          "pe4": null,
-          "publish_date": "1793750400",
-          "rating": "",
-          "rating_add_num": null,
-          "rating_buy_num": null,
-          "rating_neutral_num": null,
-          "rating_org_num": null,
-          "rating_reduce_num": null,
-          "rating_sale_num": null,
-          "report_url": "https://pdf.dfcfw.com/pdf/H3_AP202611041831416424_1.pdf",
-          "researcher": "",
-          "security_code": "",
-          "security_name": "",
-          "title": "2026Q3收入同比增长3%，以销定产、全面向C持续推进",
-          "year1": null,
-          "year2": null,
-          "year3": null,
-          "year4": null,
-          "year_mark1": "",
-          "year_mark2": "",
-          "year_mark3": "",
-          "year_mark4": ""
-        },
-        {
-          "author": null,
-          "compre_rating": "",
-          "compre_rating_num": null,
-          "date_type": "",
-          "eps1": null,
-          "eps2": null,
-          "eps3": null,
-          "eps4": null,
-          "industry": "白酒Ⅱ",
-          "info_code": "",
-          "org_code": "",
-          "org_name": "",
-          "org_sname": "开源证券",
-          "parent_netprofit1": null,
-          "parent_netprofit2": null,
-          "parent_netprofit3": null,
-          "parent_netprofit4": null,
-          "pe1": null,
-          "pe2": null,
-          "pe3": null,
-          "pe4": null,
-          "publish_date": "1793664000",
-          "rating": "",
-          "rating_add_num": null,
-          "rating_buy_num": null,
-          "rating_neutral_num": null,
-          "rating_org_num": null,
-          "rating_reduce_num": null,
-          "rating_sale_num": null,
-          "report_url": "https://pdf.dfcfw.com/pdf/H3_AP202611031831375931_1.pdf",
-          "researcher": "",
-          "security_code": "",
-          "security_name": "",
-          "title": "公司信息更新报告：营收业绩均超预期，后续增长仍有余力",
-          "year1": null,
-          "year2": null,
-          "year3": null,
-          "year4": null,
-          "year_mark1": "",
-          "year_mark2": "",
-          "year_mark3": "",
-          "year_mark4": ""
-        }
-      ]
-    },
-    {
       "key": "indicator.get",
       "kwargs": {
         "symbol": "600519",
@@ -8382,17 +7890,6 @@
         "roe_avg": 0.3424666666666667,
         "eps_ttm": 65.72430656184821
       }
-    },
-    {
-      "key": "notice.list",
-      "kwargs": {
-        "symbol": "600519",
-        "window": "3m",
-        "keyword": "回购",
-        "limit": 10
-      },
-      "ec": 464.0,
-      "result": []
     },
     {
       "key": "notice.recent",
@@ -8672,27 +8169,6 @@
       ]
     },
     {
-      "key": "notice.read_text",
-      "kwargs": {
-        "symbol": "600519",
-        "date": "2026-06-30"
-      },
-      "ec": 277.0,
-      "result": {
-        "announce_date": "2026-06-30",
-        "error": "no_pdf_url",
-        "file_key": "",
-        "note": "未定位到 PDF 链接（未入队）；可传 url 直读",
-        "ok": false,
-        "source_url": "",
-        "status": "no_pdf_url",
-        "text": "",
-        "text_chars": 0,
-        "text_truncated": false,
-        "title": ""
-      }
-    },
-    {
       "key": "notice.has_buyback",
       "kwargs": {
         "symbol": "600519",
@@ -8923,17 +8399,6 @@
         "title": "贵州茅台：贵州茅台2021年年度报告",
         "updated_at": 1795265235
       }
-    },
-    {
-      "key": "dividend.history",
-      "kwargs": {
-        "symbol": "600519",
-        "limit": 10,
-        "begin": "2026-01-01",
-        "end": "2026-03-31"
-      },
-      "ec": 109.0,
-      "result": []
     },
     {
       "key": "dividend.last",
@@ -10915,1366 +10380,6 @@
       "result": null
     },
     {
-      "key": "workout.board",
-      "kwargs": {},
-      "ec": 74933.0,
-      "result": {
-        "ok": true,
-        "as_of": "2026-12-02",
-        "data": {
-          "deals": [
-            {
-              "acquirerCode": "",
-              "acquirerName": "",
-              "adjunctUrl": "finalpage/2026-12-02/1225700242.PDF",
-              "announceDate": "2026-12-02",
-              "cashOption": null,
-              "computable": true,
-              "currency": "CNY",
-              "dealType": "tender",
-              "declareEnd": "",
-              "declareStart": "",
-              "eventKey": "02d5fde39a3ce7fc9e7b9c3835cd22c0b5375d72",
-              "exchangeRatio": null,
-              "id": "57d9b06666ffdb56f19c1f5508a9b0a81c9c4e7d",
-              "offerPrice": 1.18,
-              "pageUrl": "http://www.cninfo.com.cn/new/disclosure/detail?announcementId=1225700242&orgId=gssh0600567&stockCode=600567&announcementTime=2026-12-02",
-              "pool": "main",
-              "recordDate": "",
-              "source": "cninfo",
-              "sourceUrl": "http://static.cninfo.com.cn/finalpage/2026-12-02/1225700242.PDF",
-              "targetCode": "600567",
-              "targetName": "山鹰国际",
-              "title": "山鹰国际控股股份公司<em>要约</em><em>收购</em><em>报告书</em>"
-            },
-            {
-              "acquirerCode": "",
-              "acquirerName": "",
-              "adjunctUrl": "finalpage/2026-12-01/1225697226.PDF",
-              "announceDate": "2026-12-01",
-              "cashOption": null,
-              "computable": true,
-              "currency": "CNY",
-              "dealType": "tender",
-              "declareEnd": "",
-              "declareStart": "",
-              "eventKey": "4b74c2fe7b119d73f456b16c7f48a9625ab7e753",
-              "exchangeRatio": null,
-              "id": "33ce3a3405dd8ccbfb79a967058f5ec0deb89f1b",
-              "offerPrice": 4.15,
-              "pageUrl": "http://www.cninfo.com.cn/new/disclosure/detail?announcementId=1225697226&orgId=gssh0600738&stockCode=600738&announcementTime=2026-12-01",
-              "pool": "main",
-              "recordDate": "",
-              "source": "cninfo",
-              "sourceUrl": "http://static.cninfo.com.cn/finalpage/2026-12-01/1225697226.PDF",
-              "targetCode": "600738",
-              "targetName": "丽尚国潮",
-              "title": "丽尚国潮<em>要约</em><em>收购</em><em>报告书</em>摘要"
-            },
-            {
-              "acquirerCode": "",
-              "acquirerName": "司关于浙江沪杭甬高速公路股份有限公司",
-              "adjunctUrl": "finalpage/2026-11-28/1225692557.PDF",
-              "announceDate": "2026-11-28",
-              "cashOption": null,
-              "computable": false,
-              "currency": "CNY",
-              "dealType": "cash_option",
-              "declareEnd": "",
-              "declareStart": "",
-              "eventKey": "89dd0731459d83d84755004e47f6e43d54f5e720",
-              "exchangeRatio": null,
-              "id": "5a88ec73f7f689e39125959a65f10fa1b729308e",
-              "offerPrice": null,
-              "pageUrl": "http://www.cninfo.com.cn/new/disclosure/detail?announcementId=1225692557&orgId=nssc1000627&stockCode=603213&announcementTime=2026-11-28",
-              "pool": "watch",
-              "recordDate": "",
-              "source": "cninfo",
-              "sourceUrl": "http://static.cninfo.com.cn/finalpage/2026-11-28/1225692557.PDF",
-              "targetCode": "603213",
-              "targetName": "镇洋发展",
-              "title": "浙江镇洋发展股份有限公司关于异议股东<em>现金</em><em>选择权</em><em>实施</em>、镇洋转债承继安排的补充<em>公告</em>"
-            },
-            {
-              "acquirerCode": "",
-              "acquirerName": "浙江沪杭甬高速公路股份有限公司",
-              "adjunctUrl": "finalpage/2026-11-27/1225691001.PDF",
-              "announceDate": "2026-11-27",
-              "cashOption": 12.96,
-              "computable": true,
-              "currency": "CNY",
-              "dealType": "cash_option",
-              "declareEnd": "2026-12-10",
-              "declareStart": "2026-12-04",
-              "eventKey": "178aa3f20189da0cb118ad1490230cfe5e82a7bb",
-              "exchangeRatio": null,
-              "id": "fa38d4ae2bb1ac84c76847bbc9ac15d7247c7e8d",
-              "offerPrice": null,
-              "pageUrl": "http://www.cninfo.com.cn/new/disclosure/detail?announcementId=1225691001&orgId=nssc1000627&stockCode=603213&announcementTime=2026-11-27",
-              "pool": "main",
-              "recordDate": "2026-12-03",
-              "source": "cninfo",
-              "sourceUrl": "http://static.cninfo.com.cn/finalpage/2026-11-27/1225691001.PDF",
-              "targetCode": "603213",
-              "targetName": "镇洋发展",
-              "title": "浙江镇洋发展股份有限公司关于浙江沪杭甬高速公路股份有限公司换股吸收合并浙江镇洋发展股份有限公司暨关联交易事项异议股东<em>现金</em><em>选择权</em><em>实施</em><em>公告</em>"
-            },
-            {
-              "acquirerCode": "",
-              "acquirerName": "",
-              "adjunctUrl": "finalpage/2026-11-26/1225688885.PDF",
-              "announceDate": "2026-11-26",
-              "cashOption": null,
-              "computable": false,
-              "currency": "CNY",
-              "dealType": "restructure",
-              "declareEnd": "",
-              "declareStart": "",
-              "eventKey": "d89814b38fee4fab8ae3f4b23d4e4b44fdb244dd",
-              "exchangeRatio": null,
-              "id": "f70be895acf6c383d0efcce7dc80bd99478cf9e8",
-              "offerPrice": null,
-              "pageUrl": "http://www.cninfo.com.cn/new/disclosure/detail?announcementId=1225688885&orgId=gssh0600185&stockCode=600185&announcementTime=2026-11-26",
-              "pool": "watch",
-              "recordDate": "",
-              "source": "cninfo",
-              "sourceUrl": "http://static.cninfo.com.cn/finalpage/2026-11-26/1225688885.PDF",
-              "targetCode": "600185",
-              "targetName": "珠免集团",
-              "title": "发行股份及支付现金<em>购买</em><em>资产</em><em>并</em><em>募集</em><em>配套</em><em>资金</em>暨关联交易<em>预案</em>摘要"
-            },
-            {
-              "acquirerCode": "",
-              "acquirerName": "",
-              "adjunctUrl": "finalpage/2026-11-24/1225683774.PDF",
-              "announceDate": "2026-11-24",
-              "cashOption": null,
-              "computable": true,
-              "currency": "CNY",
-              "dealType": "tender",
-              "declareEnd": "",
-              "declareStart": "",
-              "eventKey": "ec88610eb23b404b2730fb1b7638753345df6981",
-              "exchangeRatio": null,
-              "id": "010c0da7314b13699eb59ed1087f5c9297871a84",
-              "offerPrice": 6.27,
-              "pageUrl": "http://www.cninfo.com.cn/new/disclosure/detail?announcementId=1225683774&orgId=gssz0000635&stockCode=000635&announcementTime=2026-11-24",
-              "pool": "main",
-              "recordDate": "",
-              "source": "cninfo",
-              "sourceUrl": "http://static.cninfo.com.cn/finalpage/2026-11-24/1225683774.PDF",
-              "targetCode": "000635",
-              "targetName": "英 力 特",
-              "title": "<em>要约</em><em>收购</em><em>报告书</em>摘要"
-            }
-          ],
-          "quotes": {
-            "000016": 2.46,
-            "000582": 7.73,
-            "000635": 7.53,
-            "000659": 2.22,
-            "000831": 44.95,
-            "000911": 4.7,
-            "002129": 7.96,
-            "002241": 21.9,
-            "002388": 5.62,
-            "002472": 41.26,
-            "002528": 5.42,
-            "002675": 12.02,
-            "002813": 23.7,
-            "002827": 51.2,
-            "002870": 32.73,
-            "300449": 5.81,
-            "300746": 14.79,
-            "300862": 30.41,
-            "301314": 44.83,
-            "301468": 24.46,
-            "600185": 4.85,
-            "600293": 3.2,
-            "600438": 11.63,
-            "600567": 1.03,
-            "600738": 3.91,
-            "600929": 4.41,
-            "601059": 15.56,
-            "601198": 13.06,
-            "601238": 4.4,
-            "601326": 3.59,
-            "601995": 26.51,
-            "603159": 20.02,
-            "603183": 4.75,
-            "603213": 14.79,
-            "603400": 32.33,
-            "603580": 57.79,
-            "603950": 31.28,
-            "605303": 18.83,
-            "688072": 592.97,
-            "688432": 35.58,
-            "688689": 33.48,
-            "688798": 63.75,
-            "920675": 6.53
-          }
-        },
-        "meta": {}
-      }
-    },
-    {
-      "key": "workout.query",
-      "kwargs": {
-        "symbol": "600519"
-      },
-      "ec": 74951.0,
-      "result": []
-    },
-    {
-      "key": "intl.query_ccass",
-      "kwargs": {
-        "symbol": "00700",
-        "limit": 10
-      },
-      "ec": 356.0,
-      "result": [
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "",
-          "org_name": "",
-          "participant_id": "C00019",
-          "participant_name": "THE HONGKONG AND SHANGHAI BANKING",
-          "pct_of_issued": 0.32280000000000003,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "",
-          "query_date": "2026-12-02",
-          "rating_name": "",
-          "report_date": "",
-          "row_kind": "ccass",
-          "settle_date": "",
-          "shareholding": 2935543657,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "",
-          "org_name": "",
-          "participant_id": "A00003",
-          "participant_name": "CHINA SECURITIES DEPOSITORY AND CLEARING",
-          "pct_of_issued": 0.0689,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "",
-          "query_date": "2026-12-02",
-          "rating_name": "",
-          "report_date": "",
-          "row_kind": "ccass",
-          "settle_date": "",
-          "shareholding": 627333826,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "",
-          "org_name": "",
-          "participant_id": "C00010",
-          "participant_name": "CITIBANK N.A.",
-          "pct_of_issued": 0.0652,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "",
-          "query_date": "2026-12-02",
-          "rating_name": "",
-          "report_date": "",
-          "row_kind": "ccass",
-          "settle_date": "",
-          "shareholding": 593701919,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "",
-          "org_name": "",
-          "participant_id": "A00004",
-          "participant_name": "CHINA SECURITIES DEPOSITORY AND CLEARING",
-          "pct_of_issued": 0.053099999999999994,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "",
-          "query_date": "2026-12-02",
-          "rating_name": "",
-          "report_date": "",
-          "row_kind": "ccass",
-          "settle_date": "",
-          "shareholding": 483162888,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "",
-          "org_name": "",
-          "participant_id": "B01451",
-          "participant_name": "GOLDMAN SACHS (ASIA) SECURITIES LTD",
-          "pct_of_issued": 0.0404,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "",
-          "query_date": "2026-12-02",
-          "rating_name": "",
-          "report_date": "",
-          "row_kind": "ccass",
-          "settle_date": "",
-          "shareholding": 367949458,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "",
-          "org_name": "",
-          "participant_id": "C00039",
-          "participant_name": "STANDARD CHARTERED BANK (HONG KONG) LTD",
-          "pct_of_issued": 0.0385,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "",
-          "query_date": "2026-12-02",
-          "rating_name": "",
-          "report_date": "",
-          "row_kind": "ccass",
-          "settle_date": "",
-          "shareholding": 350438561,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        }
-      ]
-    },
-    {
-      "key": "intl.query_shareholders",
-      "kwargs": {
-        "symbol": "00700",
-        "limit": 10
-      },
-      "ec": 452.0,
-      "result": [
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "董事",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "受控制企业权益",
-          "holder_name": "马化腾",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "2026-08-25",
-          "org_name": "",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "",
-          "query_date": "",
-          "rating_name": "",
-          "report_date": "2026-06-30",
-          "row_kind": "holder",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "普通股",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": 804859700,
-          "total_shares_ratio": 0.088522
-        },
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "董事",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "实益拥有人,家族权益",
-          "holder_name": "Ian Charles Stone",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "2026-08-25",
-          "org_name": "",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "",
-          "query_date": "",
-          "rating_name": "",
-          "report_date": "2026-06-30",
-          "row_kind": "holder",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "普通股",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": 333733,
-          "total_shares_ratio": 3.7000000000000005e-05
-        },
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "董事",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "实益拥有人",
-          "holder_name": "李东生",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "2026-08-25",
-          "org_name": "",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "",
-          "query_date": "",
-          "rating_name": "",
-          "report_date": "2026-06-30",
-          "row_kind": "holder",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "普通股",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": 92241,
-          "total_shares_ratio": 1e-05
-        },
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "董事",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "实益拥有人",
-          "holder_name": "柯杨",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "2026-08-25",
-          "org_name": "",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "",
-          "query_date": "",
-          "rating_name": "",
-          "report_date": "2026-06-30",
-          "row_kind": "holder",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "普通股",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": 74610,
-          "total_shares_ratio": 8.000000000000001e-06
-        },
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "董事",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "实益拥有人",
-          "holder_name": "杨绍信",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "2026-08-25",
-          "org_name": "",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "",
-          "query_date": "",
-          "rating_name": "",
-          "report_date": "2026-06-30",
-          "row_kind": "holder",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "普通股",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": 63494,
-          "total_shares_ratio": 7e-06
-        },
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "董事",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "实益拥有人",
-          "holder_name": "张秀兰",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "2026-08-25",
-          "org_name": "",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "",
-          "query_date": "",
-          "rating_name": "",
-          "report_date": "2026-06-30",
-          "row_kind": "holder",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "普通股",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": 44172,
-          "total_shares_ratio": 5e-06
-        }
-      ]
-    },
-    {
-      "key": "intl.query_org_rating",
-      "kwargs": {
-        "symbol": "00700",
-        "limit": 10
-      },
-      "ec": 404.0,
-      "result": [
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "",
-          "org_name": "华安证券股份有限公司",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "买入",
-          "pre_target_price": null,
-          "publish_date": "2026-11-25",
-          "query_date": "",
-          "rating_name": "买入",
-          "report_date": "",
-          "row_kind": "rating",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "",
-          "org_name": "交银国际证券有限公司",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "买入",
-          "pre_target_price": null,
-          "publish_date": "2026-11-25",
-          "query_date": "",
-          "rating_name": "买入",
-          "report_date": "",
-          "row_kind": "rating",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": "488.0",
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "",
-          "org_name": "国联民生证券股份有限公司",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "推荐",
-          "pre_target_price": null,
-          "publish_date": "2026-11-25",
-          "query_date": "",
-          "rating_name": "推荐",
-          "report_date": "",
-          "row_kind": "rating",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "",
-          "org_name": "华兴证券(香港)有限公司",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "买入",
-          "pre_target_price": "668.0",
-          "publish_date": "2026-11-24",
-          "query_date": "",
-          "rating_name": "买入",
-          "report_date": "",
-          "row_kind": "rating",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": "600.0",
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "",
-          "org_name": "财通证券股份有限公司",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "增持",
-          "pre_target_price": null,
-          "publish_date": "2026-11-23",
-          "query_date": "",
-          "rating_name": "增持",
-          "report_date": "",
-          "row_kind": "rating",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "",
-          "org_name": "国海证券股份有限公司",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "买入",
-          "pre_target_price": null,
-          "publish_date": "2026-11-23",
-          "query_date": "",
-          "rating_name": "买入",
-          "report_date": "",
-          "row_kind": "rating",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": "539.0",
-          "total_shares": null,
-          "total_shares_ratio": null
-        }
-      ]
-    },
-    {
-      "key": "intl.query_profit_forecast",
-      "kwargs": {
-        "symbol": "00700",
-        "limit": 10
-      },
-      "ec": 548.0,
-      "result": [
-        {
-          "cover_days": null,
-          "currency": "CNY",
-          "dps": 497.5,
-          "eps": 2648.0,
-          "equity_type": "",
-          "fiscal_year": 2028,
-          "high": 299900,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": 187607,
-          "nav": null,
-          "net_profit": 245784.0,
-          "notice_date": "",
-          "org_name": "",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "",
-          "query_date": "",
-          "rating_name": "",
-          "report_date": "",
-          "row_kind": "forecast",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "CNY",
-          "dps": 470.0,
-          "eps": 2478.9,
-          "equity_type": "",
-          "fiscal_year": 2027,
-          "high": 280700,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": 191503,
-          "nav": null,
-          "net_profit": 219490.5,
-          "notice_date": "",
-          "org_name": "",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "",
-          "query_date": "",
-          "rating_name": "",
-          "report_date": "",
-          "row_kind": "forecast",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "CNY",
-          "dps": 479.0,
-          "eps": 2493.55,
-          "equity_type": "",
-          "fiscal_year": 2026,
-          "high": 265300,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": 206235,
-          "nav": null,
-          "net_profit": 226795.0,
-          "notice_date": "",
-          "org_name": "",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "",
-          "query_date": "",
-          "rating_name": "",
-          "report_date": "",
-          "row_kind": "forecast",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        }
-      ]
-    },
-    {
-      "key": "intl.query_profit_forecast_detail",
-      "kwargs": {
-        "symbol": "00700",
-        "limit": 10
-      },
-      "ec": 518.0,
-      "result": [
-        {
-          "cover_days": null,
-          "currency": "CNY",
-          "dps": null,
-          "eps": 2805.0,
-          "equity_type": "",
-          "fiscal_year": 2026,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": 230228,
-          "notice_date": "",
-          "org_name": "海通",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "2026-11-25",
-          "query_date": "",
-          "rating_name": "增持",
-          "report_date": "",
-          "row_kind": "forecast_detail",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": 430.0,
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "CNY",
-          "dps": null,
-          "eps": 2491.0,
-          "equity_type": "",
-          "fiscal_year": 2027,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": 199527,
-          "notice_date": "",
-          "org_name": "海通",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "2026-11-25",
-          "query_date": "",
-          "rating_name": "",
-          "report_date": "",
-          "row_kind": "forecast_detail",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "CNY",
-          "dps": null,
-          "eps": 2362.0,
-          "equity_type": "",
-          "fiscal_year": 2028,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": 187607,
-          "notice_date": "",
-          "org_name": "海通",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "2026-11-25",
-          "query_date": "",
-          "rating_name": "",
-          "report_date": "",
-          "row_kind": "forecast_detail",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "CNY",
-          "dps": 472.0,
-          "eps": 2844.0,
-          "equity_type": "",
-          "fiscal_year": 2026,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": 224083,
-          "notice_date": "",
-          "org_name": "美银",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "2026-11-23",
-          "query_date": "",
-          "rating_name": "买入",
-          "report_date": "",
-          "row_kind": "forecast_detail",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": 700.0,
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "CNY",
-          "dps": 493.0,
-          "eps": 2580.0,
-          "equity_type": "",
-          "fiscal_year": 2027,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": 191503,
-          "notice_date": "",
-          "org_name": "美银",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "2026-11-23",
-          "query_date": "",
-          "rating_name": "",
-          "report_date": "",
-          "row_kind": "forecast_detail",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "CNY",
-          "dps": 423.0,
-          "eps": 2648.0,
-          "equity_type": "",
-          "fiscal_year": 2028,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": 196785,
-          "notice_date": "",
-          "org_name": "美银",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "2026-11-23",
-          "query_date": "",
-          "rating_name": "",
-          "report_date": "",
-          "row_kind": "forecast_detail",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        }
-      ]
-    },
-    {
-      "key": "intl.query_sellshort",
-      "kwargs": {
-        "symbol": "00700",
-        "limit": 10
-      },
-      "ec": 542.0,
-      "result": [
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "",
-          "org_name": "",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "",
-          "query_date": "",
-          "rating_name": "",
-          "report_date": "",
-          "row_kind": "",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "",
-          "org_name": "",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "",
-          "query_date": "",
-          "rating_name": "",
-          "report_date": "",
-          "row_kind": "",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "",
-          "org_name": "",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "",
-          "query_date": "",
-          "rating_name": "",
-          "report_date": "",
-          "row_kind": "",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "",
-          "org_name": "",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "",
-          "query_date": "",
-          "rating_name": "",
-          "report_date": "",
-          "row_kind": "",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "",
-          "org_name": "",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "",
-          "query_date": "",
-          "rating_name": "",
-          "report_date": "",
-          "row_kind": "",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        },
-        {
-          "cover_days": null,
-          "currency": "",
-          "dps": null,
-          "eps": null,
-          "equity_type": "",
-          "fiscal_year": null,
-          "high": null,
-          "hold_identity": "",
-          "holder_name": "",
-          "low": null,
-          "nav": null,
-          "net_profit": null,
-          "notice_date": "",
-          "org_name": "",
-          "participant_id": "",
-          "participant_name": "",
-          "pct_of_issued": null,
-          "pre_rating_name": "",
-          "pre_target_price": null,
-          "publish_date": "",
-          "query_date": "",
-          "rating_name": "",
-          "report_date": "",
-          "row_kind": "",
-          "settle_date": "",
-          "shareholding": null,
-          "shares_type": "",
-          "short_selling_shares": null,
-          "target_price": null,
-          "total_shares": null,
-          "total_shares_ratio": null
-        }
-      ]
-    },
-    {
       "key": "intl.issue_info",
       "kwargs": {
         "symbol": "00700"
@@ -12293,202 +10398,6 @@
         "TRADE_MARKET": "香港交易所",
         "TRADE_UNIT": 100
       }
-    },
-    {
-      "key": "intl.query_filings",
-      "kwargs": {
-        "symbol": "AAPL",
-        "begin": "2026-01-01",
-        "end": "2026-03-31",
-        "limit": 10
-      },
-      "ec": 88.0,
-      "result": []
-    },
-    {
-      "key": "intl.query_filings_recent",
-      "kwargs": {
-        "limit": 10
-      },
-      "ec": 1228.0,
-      "result": [
-        {
-          "_id": "0001918704-26-037878",
-          "acceptance_datetime": "",
-          "ciks": [
-            "0000019617",
-            "0001665650"
-          ],
-          "display_name": "JPMORGAN CHASE & CO  (JPM, AMJB, VYLD, JPM-PC, JPM-PD, JPM-PJ, JPM-PK, JPM-PL, JPM-PM)  (CIK 0000019617)",
-          "events": {
-            "dividend_review": false,
-            "fn_flash": false
-          },
-          "file_date": "2026-12-02",
-          "file_description": "PRELIMINARY PRICING SUPPLEMENT",
-          "first_seen_at": "2026-12-02T11:05:02.480060+00:00",
-          "form": "424B2",
-          "forms": [
-            "424B2"
-          ],
-          "items": [],
-          "period_ending": "",
-          "primary_document": "form424b2.htm",
-          "source": "fts",
-          "tickers": [
-            "AMJB",
-            "JPM",
-            "VYLD"
-          ],
-          "url": "https://www.sec.gov/Archives/edgar/data/19617/000191870426037878/form424b2.htm"
-        },
-        {
-          "_id": "0001918704-26-037879",
-          "acceptance_datetime": "",
-          "ciks": [
-            "0000831001",
-            "0000200245"
-          ],
-          "display_name": "CITIGROUP INC  (C, C-PN, C-PR)  (CIK 0000831001)",
-          "events": {
-            "dividend_review": false,
-            "fn_flash": false
-          },
-          "file_date": "2026-12-02",
-          "file_description": "PRELIMINARY PRICING SUPPLEMENT",
-          "first_seen_at": "2026-12-02T11:05:02.480060+00:00",
-          "form": "424B2",
-          "forms": [
-            "424B2"
-          ],
-          "items": [],
-          "period_ending": "",
-          "primary_document": "form424b2.htm",
-          "source": "fts",
-          "tickers": [
-            "C"
-          ],
-          "url": "https://www.sec.gov/Archives/edgar/data/831001/000191870426037879/form424b2.htm"
-        },
-        {
-          "_id": "0001918704-26-037875",
-          "acceptance_datetime": "",
-          "ciks": [
-            "0000019617",
-            "0001665650"
-          ],
-          "display_name": "JPMORGAN CHASE & CO  (JPM, AMJB, VYLD, JPM-PC, JPM-PD, JPM-PJ, JPM-PK, JPM-PL, JPM-PM)  (CIK 0000019617)",
-          "events": {
-            "dividend_review": false,
-            "fn_flash": false
-          },
-          "file_date": "2026-12-02",
-          "file_description": "PRELIMINARY PRICING SUPPLEMENT",
-          "first_seen_at": "2026-12-02T11:05:02.480060+00:00",
-          "form": "424B2",
-          "forms": [
-            "424B2"
-          ],
-          "items": [],
-          "period_ending": "",
-          "primary_document": "form424b2.htm",
-          "source": "fts",
-          "tickers": [
-            "AMJB",
-            "JPM",
-            "VYLD"
-          ],
-          "url": "https://www.sec.gov/Archives/edgar/data/19617/000191870426037875/form424b2.htm"
-        },
-        {
-          "_id": "0001918704-26-037877",
-          "acceptance_datetime": "",
-          "ciks": [
-            "0000019617",
-            "0001665650"
-          ],
-          "display_name": "JPMORGAN CHASE & CO  (JPM, AMJB, VYLD, JPM-PC, JPM-PD, JPM-PJ, JPM-PK, JPM-PL, JPM-PM)  (CIK 0000019617)",
-          "events": {
-            "dividend_review": false,
-            "fn_flash": false
-          },
-          "file_date": "2026-12-02",
-          "file_description": "PRELIMINARY PRICING SUPPLEMENT",
-          "first_seen_at": "2026-12-02T11:05:02.480060+00:00",
-          "form": "424B2",
-          "forms": [
-            "424B2"
-          ],
-          "items": [],
-          "period_ending": "",
-          "primary_document": "form424b2.htm",
-          "source": "fts",
-          "tickers": [
-            "AMJB",
-            "JPM",
-            "VYLD"
-          ],
-          "url": "https://www.sec.gov/Archives/edgar/data/19617/000191870426037877/form424b2.htm"
-        },
-        {
-          "_id": "0001918704-26-037881",
-          "acceptance_datetime": "",
-          "ciks": [
-            "0001682472",
-            "0000070858"
-          ],
-          "display_name": "BofA Finance LLC  (CIK 0001682472)",
-          "events": {
-            "dividend_review": false,
-            "fn_flash": false
-          },
-          "file_date": "2026-12-02",
-          "file_description": "424B2",
-          "first_seen_at": "2026-12-02T11:05:02.480060+00:00",
-          "form": "424B2",
-          "forms": [
-            "424B2"
-          ],
-          "items": [],
-          "period_ending": "",
-          "primary_document": "form424b2.htm",
-          "source": "fts",
-          "tickers": [
-            "BAC"
-          ],
-          "url": "https://www.sec.gov/Archives/edgar/data/1682472/000191870426037881/form424b2.htm"
-        },
-        {
-          "_id": "0001918704-26-037876",
-          "acceptance_datetime": "",
-          "ciks": [
-            "0000019617",
-            "0001665650"
-          ],
-          "display_name": "JPMORGAN CHASE & CO  (JPM, AMJB, VYLD, JPM-PC, JPM-PD, JPM-PJ, JPM-PK, JPM-PL, JPM-PM)  (CIK 0000019617)",
-          "events": {
-            "dividend_review": false,
-            "fn_flash": false
-          },
-          "file_date": "2026-12-02",
-          "file_description": "PRELIMINARY PRICING SUPPLEMENT",
-          "first_seen_at": "2026-12-02T11:05:02.480060+00:00",
-          "form": "424B2",
-          "forms": [
-            "424B2"
-          ],
-          "items": [],
-          "period_ending": "",
-          "primary_document": "form424b2.htm",
-          "source": "fts",
-          "tickers": [
-            "AMJB",
-            "JPM",
-            "VYLD"
-          ],
-          "url": "https://www.sec.gov/Archives/edgar/data/19617/000191870426037876/form424b2.htm"
-        }
-      ]
     },
     {
       "key": "intl.filing_forms",
@@ -13788,41 +11697,6 @@
       }
     },
     {
-      "key": "segments.products",
-      "kwargs": {
-        "symbol": "600519",
-        "limit": 10
-      },
-      "ec": 165.0,
-      "result": []
-    },
-    {
-      "key": "segments.business",
-      "kwargs": {
-        "symbol": "600519",
-        "limit": 10
-      },
-      "ec": 408.0,
-      "result": [
-        {
-          "cost": null,
-          "margin": null,
-          "name": "茅台酒",
-          "ratio": 0,
-          "tr": 112925452300,
-          "tr_text": ""
-        },
-        {
-          "cost": null,
-          "margin": null,
-          "name": "其他系列酒",
-          "ratio": 0,
-          "tr": 17968542700,
-          "tr_text": ""
-        }
-      ]
-    },
-    {
       "key": "segments.region",
       "kwargs": {
         "symbol": "600519",
@@ -14596,6 +12470,2364 @@
         },
         "meta": {}
       }
+    },
+    {
+      "key": "macro.reserves_asof",
+      "kwargs": {
+        "kind": "forex"
+      },
+      "ec": 96.0,
+      "result": {
+        "date": "2026-10",
+        "kind": "forex",
+        "unit": "美元数值（非亿元/非亿美元；黄金为美元市值口径）",
+        "value": 3405178000000
+      }
+    },
+    {
+      "key": "toplist.by_symbol",
+      "kwargs": {
+        "symbol": "000530",
+        "limit": 10
+      },
+      "ec": 185.0,
+      "result": [
+        {
+          "amount": 6030102561,
+          "amount_ratio": 0.2165,
+          "close": 16.17,
+          "date": "2026-11-26",
+          "float_mv": 10138587443.25,
+          "name": "冰山冷热",
+          "net_amount": 118728260.45,
+          "net_ratio": 0.0197,
+          "pct_chg": 0.1,
+          "reason": "连续三个交易日内，涨幅偏离值累计达到20%的证券",
+          "seat_amount": 1305712534.13,
+          "seat_buy": 712220397.29,
+          "seat_sell": 593492136.84,
+          "symbol": "000530",
+          "turnover_rate": 0.292
+        },
+        {
+          "amount": 4369715096,
+          "amount_ratio": 0.22870000000000001,
+          "close": 15.45,
+          "date": "2026-11-27",
+          "float_mv": 9699258401.25,
+          "name": "冰山冷热",
+          "net_amount": -341617877.31,
+          "net_ratio": -0.0782,
+          "pct_chg": -0.044527000000000004,
+          "reason": "日换手率达到20%的前5只证券",
+          "seat_amount": 999431143.75,
+          "seat_buy": 328906633.22,
+          "seat_sell": 670524510.53,
+          "symbol": "000530",
+          "turnover_rate": 0.4612
+        },
+        {
+          "amount": 3788420463,
+          "amount_ratio": 0.15990000000000001,
+          "close": 15.98,
+          "date": "2026-11-30",
+          "float_mv": 10022150265.5,
+          "name": "冰山冷热",
+          "net_amount": -61594312.05,
+          "net_ratio": -0.0163,
+          "pct_chg": 0.034304,
+          "reason": "日振幅值达到15%的前5只证券",
+          "seat_amount": 605935002.59,
+          "seat_buy": 272170345.27,
+          "seat_sell": 333764657.32,
+          "symbol": "000530",
+          "turnover_rate": 0.40549999999999997
+        },
+        {
+          "amount": 3788420463,
+          "amount_ratio": 0.15990000000000001,
+          "close": 15.98,
+          "date": "2026-11-30",
+          "float_mv": 10022150265.5,
+          "name": "冰山冷热",
+          "net_amount": -61594312.05,
+          "net_ratio": -0.0163,
+          "pct_chg": 0.034304,
+          "reason": "日换手率达到20%的前5只证券",
+          "seat_amount": 605935002.59,
+          "seat_buy": 272170345.27,
+          "seat_sell": 333764657.32,
+          "symbol": "000530",
+          "turnover_rate": 0.40549999999999997
+        },
+        {
+          "amount": 1911367421,
+          "amount_ratio": 0.1565,
+          "close": 14.38,
+          "date": "2026-12-01",
+          "float_mv": 9049888505.5,
+          "name": "冰山冷热",
+          "net_amount": 49029463.34,
+          "net_ratio": 0.025699999999999997,
+          "pct_chg": -0.10012499999999999,
+          "reason": "日跌幅偏离值达到7%的前5只证券",
+          "seat_amount": 299084691.32,
+          "seat_buy": 174057077.33,
+          "seat_sell": 125027613.99,
+          "symbol": "000530",
+          "turnover_rate": 0.2175
+        },
+        {
+          "amount": 10069502980,
+          "amount_ratio": 0.1886,
+          "close": 14.38,
+          "date": "2026-12-01",
+          "float_mv": 9049888505.5,
+          "name": "冰山冷热",
+          "net_amount": -292710316.75,
+          "net_ratio": -0.0291,
+          "pct_chg": -0.10012499999999999,
+          "reason": "连续三个交易日内，跌幅偏离值累计达到20%的证券",
+          "seat_amount": 1899038395.17,
+          "seat_buy": 803164039.21,
+          "seat_sell": 1095874355.96,
+          "symbol": "000530",
+          "turnover_rate": 0.2175
+        }
+      ]
+    },
+    {
+      "key": "cbond.of_stock",
+      "kwargs": {
+        "symbol": "300181"
+      },
+      "ec": 6444.0,
+      "result": [
+        {
+          "addRate": 8,
+          "allotCode": "380181",
+          "applyCode": "370181",
+          "asOf": "2026-12-02",
+          "bias20": null,
+          "bondAmount": null,
+          "bondCode": "123291",
+          "bondExpire": 6,
+          "bondFloor": 95.48946876344526,
+          "bondName": "佐力转债",
+          "bondPrice": 132.397,
+          "bondRating": "AA",
+          "canConvert": false,
+          "ceaseDate": "2032-10-28",
+          "chg20d": null,
+          "convCode": "",
+          "convertPrice": 13.13,
+          "convertPriceInitial": 13.13,
+          "convertedRatio": 0,
+          "countWindow": 30,
+          "couponExplain": "第一年0.10%、第二年0.30%、第三年0.60%、第四年1.00%、第五年1.50%、第六年2.00%。",
+          "couponIr": 0.001,
+          "couponRates": [
+            0.001,
+            0.003,
+            0.006,
+            0.01,
+            0.015,
+            0.02
+          ],
+          "detailUrl": "https://data.eastmoney.com/kzz/detail/123291.html",
+          "expireDate": "2032-10-29",
+          "guaranteeType": "",
+          "guarantor": "",
+          "issueRating": "AA",
+          "issueScale": 1370929700,
+          "listDate": "2026-11-13",
+          "listed": true,
+          "maturityCallPrice": 110,
+          "metricsAsOf": "2026-12-02",
+          "modifiedDuration": 6.007975202420047,
+          "newestRating": "AA",
+          "onlineWinRate": 0.0038604778,
+          "optionValueModel": 31.21158814603422,
+          "outstanding": true,
+          "payPerYear": 1,
+          "perShareAllot": 1.9704,
+          "premiumRatio": 0.4355,
+          "putCount": 0,
+          "putNeed": 30,
+          "putStartDate": "2030-10-28",
+          "quoteUrl": "https://quote.eastmoney.com/bond/sz123291.html",
+          "ratingComp": "东方金诚国际信用评估有限公司",
+          "redeemCount": 0,
+          "redeemNeed": 15,
+          "redeemTrig": 17.07,
+          "redeemValue": 110,
+          "remainSize": 1370929700,
+          "remainingInterest": 113.5,
+          "resaleTrig": 9.19,
+          "resetCount": 0,
+          "resetNeed": 15,
+          "resetRatio": 0.85,
+          "resetTrigPrice": 11.1605,
+          "shdRationRatio": null,
+          "stockBias20": -0.029141780574818532,
+          "stockChg20d": -0.0365950676213207,
+          "stockCode": "300181",
+          "stockName": "佐力药业",
+          "stockPrice": 12.11,
+          "stockRoe": null,
+          "stockVol20": 0.33405082435274713,
+          "suitability": "",
+          "theoreticalDeviation": 0.04495576619056885,
+          "theoreticalValue": 126.70105690947948,
+          "transferEnd": "2032-10-28",
+          "transferStart": "2027-05-06",
+          "transferValue": 92.2315,
+          "valueDate": "2026-10-29",
+          "vol20": null,
+          "ytmAfterTax": -0.029926918752962585,
+          "ytmPreTax": -0.025982010039912205
+        }
+      ]
+    },
+    {
+      "key": "cbond.query",
+      "kwargs": {
+        "symbol": "123291",
+        "limit": 10
+      },
+      "ec": 10194.0,
+      "result": []
+    },
+    {
+      "key": "cbond.kline_window",
+      "kwargs": {
+        "symbol": "123291",
+        "n": 30
+      },
+      "ec": 285.0,
+      "result": {
+        "amount": [
+          17565351.299999997,
+          17874619.8,
+          24578540.799999997,
+          56204793.599999994,
+          94509324.39999999,
+          29107595
+        ],
+        "annual": [
+          2026,
+          2026,
+          2026,
+          2026,
+          2026,
+          2026
+        ],
+        "close": [
+          127.898,
+          128.474,
+          129.301,
+          129.58,
+          125.8,
+          132
+        ],
+        "high": [
+          129.3,
+          130.06,
+          130.31,
+          129.88,
+          131.5,
+          132
+        ],
+        "low": [
+          126.584,
+          128.12,
+          127.898,
+          125,
+          125,
+          130
+        ],
+        "open": [
+          128.198,
+          129.17,
+          129.345,
+          125.5,
+          130.91,
+          130
+        ],
+        "sampling": [
+          "D324",
+          "D323",
+          "D322",
+          "D321",
+          "D320",
+          "D317"
+        ],
+        "samplingName": [
+          "2026-11-20",
+          "2026-11-19",
+          "2026-11-18",
+          "2026-11-17",
+          "2026-11-16",
+          "2026-11-13"
+        ],
+        "volume": [
+          137146,
+          138218,
+          190271,
+          437182,
+          738152,
+          220864
+        ]
+      }
+    },
+    {
+      "key": "cbond.bars",
+      "kwargs": {
+        "symbol": "123291",
+        "n": 30
+      },
+      "ec": 285.0,
+      "result": [
+        {
+          "date": "2026-11-25",
+          "open": 132.894,
+          "high": 133.978,
+          "low": 130.001,
+          "close": 130.156,
+          "volume": 87899,
+          "amount": 11576602.1
+        },
+        {
+          "date": "2026-11-26",
+          "open": 130.949,
+          "high": 131.15,
+          "low": 128.0,
+          "close": 128.9,
+          "volume": 79259,
+          "amount": 10301846.7
+        },
+        {
+          "date": "2026-11-27",
+          "open": 128.944,
+          "high": 133.94,
+          "low": 128.1,
+          "close": 132.989,
+          "volume": 138896,
+          "amount": 18287194.200000003
+        },
+        {
+          "date": "2026-11-30",
+          "open": 132.989,
+          "high": 134.842,
+          "low": 132.2,
+          "close": 133.5,
+          "volume": 126421,
+          "amount": 16905487.8
+        },
+        {
+          "date": "2026-12-01",
+          "open": 133.7,
+          "high": 134.508,
+          "low": 132.167,
+          "close": 132.341,
+          "volume": 67542,
+          "amount": 8969829.799999999
+        },
+        {
+          "date": "2026-12-02",
+          "open": 132.8,
+          "high": 133.1,
+          "low": 130.676,
+          "close": 132.397,
+          "volume": 70933,
+          "amount": 9355835.8
+        }
+      ]
+    },
+    {
+      "key": "index.members_history",
+      "kwargs": {
+        "key": "index.hs300",
+        "begin": "2026-11-01",
+        "end": "2026-12-02"
+      },
+      "ec": 61828.0,
+      "result": {
+        "as_of": "2026-12-02",
+        "data": [
+          {
+            "date": "2026-12-02",
+            "mv": 1852345914729.78,
+            "name": "贵州茅台",
+            "symbol": "600519",
+            "weight": 0.03912
+          },
+          {
+            "date": "2026-12-02",
+            "mv": 1006060589242.2001,
+            "name": "中国平安",
+            "symbol": "601318",
+            "weight": 0.0254
+          },
+          {
+            "date": "2026-12-02",
+            "mv": 582605887535.01,
+            "name": "中际旭创",
+            "symbol": "300308",
+            "weight": 0.02535
+          },
+          {
+            "date": "2026-12-02",
+            "mv": 984678733180.8,
+            "name": "宁德时代",
+            "symbol": "300750",
+            "weight": 0.02471
+          },
+          {
+            "date": "2026-12-02",
+            "mv": 1058981316785.99,
+            "name": "招商银行",
+            "symbol": "600036",
+            "weight": 0.0222
+          },
+          {
+            "date": "2026-12-02",
+            "mv": 700275330588.6,
+            "name": "美的集团",
+            "symbol": "000333",
+            "weight": 0.01923
+          }
+        ],
+        "meta": {
+          "count": 2700,
+          "db": "alt.index_members_daily",
+          "key": "hs300",
+          "window": {
+            "oldest_scanned": "2026-11-20",
+            "pushed_down": true,
+            "requested_begin": "2026-11-01",
+            "scan_days": 9,
+            "scan_limit": 34,
+            "truncated": true
+          }
+        },
+        "ok": true
+      }
+    },
+    {
+      "key": "futures.mapping",
+      "kwargs": {
+        "symbol": "RB.SHF",
+        "begin": "2025-01-01",
+        "end": "2026-12-01"
+      },
+      "ec": 23333.0,
+      "result": [
+        {
+          "date": "2026-11-24",
+          "mapping_symbol": "RB2701.SHF",
+          "symbol": "RB.SHF"
+        },
+        {
+          "date": "2026-11-25",
+          "mapping_symbol": "RB2701.SHF",
+          "symbol": "RB.SHF"
+        },
+        {
+          "date": "2026-11-26",
+          "mapping_symbol": "RB2701.SHF",
+          "symbol": "RB.SHF"
+        },
+        {
+          "date": "2026-11-27",
+          "mapping_symbol": "RB2701.SHF",
+          "symbol": "RB.SHF"
+        },
+        {
+          "date": "2026-11-30",
+          "mapping_symbol": "RB2701.SHF",
+          "symbol": "RB.SHF"
+        },
+        {
+          "date": "2026-12-01",
+          "mapping_symbol": "RB2701.SHF",
+          "symbol": "RB.SHF"
+        }
+      ]
+    },
+    {
+      "key": "futures.holding",
+      "kwargs": {
+        "contract": "CU",
+        "limit": 10
+      },
+      "ec": 83255.0,
+      "result": [
+        {
+          "broker": "期货公司会员/境外特殊经纪参与者",
+          "contract": "CU",
+          "date": "20261202",
+          "long_chg": -7001,
+          "long_hld": 614954,
+          "short_chg": -7446,
+          "short_hld": 598974,
+          "vol": 568865,
+          "vol_chg": -49029
+        },
+        {
+          "broker": "非期货公司会员/境外特殊非经纪参与者",
+          "contract": "CU",
+          "date": "20261202",
+          "long_chg": -162,
+          "long_hld": 2823,
+          "short_chg": 283,
+          "short_hld": 18803,
+          "vol": 2685,
+          "vol_chg": 1449
+        }
+      ]
+    },
+    {
+      "key": "futures.settle",
+      "kwargs": {
+        "contract": "CU"
+      },
+      "ec": 12063.0,
+      "result": [
+        {
+          "b_hedge_margin_rate": 0.15,
+          "contract": "CU2612.SHF",
+          "date": "20261202",
+          "delivery_fee": 0,
+          "fee": 0,
+          "fee_rate": 0.05,
+          "long_margin_rate": 0.15,
+          "s_hedge_margin_rate": 0.15,
+          "settle": 95880,
+          "short_margin_rate": 0.15
+        },
+        {
+          "b_hedge_margin_rate": 0.1,
+          "contract": "CU2701.SHF",
+          "date": "20261202",
+          "delivery_fee": 0,
+          "fee": 0,
+          "fee_rate": 0.05,
+          "long_margin_rate": 0.11,
+          "s_hedge_margin_rate": 0.1,
+          "settle": 93010,
+          "short_margin_rate": 0.11
+        },
+        {
+          "b_hedge_margin_rate": 0.1,
+          "contract": "CU2702.SHF",
+          "date": "20261202",
+          "delivery_fee": 0,
+          "fee": 0,
+          "fee_rate": 0.05,
+          "long_margin_rate": 0.11,
+          "s_hedge_margin_rate": 0.1,
+          "settle": 92300,
+          "short_margin_rate": 0.11
+        },
+        {
+          "b_hedge_margin_rate": 0.08,
+          "contract": "CU2703.SHF",
+          "date": "20261202",
+          "delivery_fee": 0,
+          "fee": 0,
+          "fee_rate": 0.05,
+          "long_margin_rate": 0.09,
+          "s_hedge_margin_rate": 0.08,
+          "settle": 92250,
+          "short_margin_rate": 0.09
+        },
+        {
+          "b_hedge_margin_rate": 0.08,
+          "contract": "CU2704.SHF",
+          "date": "20261202",
+          "delivery_fee": 0,
+          "fee": 0,
+          "fee_rate": 0.05,
+          "long_margin_rate": 0.09,
+          "s_hedge_margin_rate": 0.08,
+          "settle": 92220,
+          "short_margin_rate": 0.09
+        },
+        {
+          "b_hedge_margin_rate": 0.08,
+          "contract": "CU2705.SHF",
+          "date": "20261202",
+          "delivery_fee": 0,
+          "fee": 0,
+          "fee_rate": 0.05,
+          "long_margin_rate": 0.09,
+          "s_hedge_margin_rate": 0.08,
+          "settle": 92180,
+          "short_margin_rate": 0.09
+        }
+      ]
+    },
+    {
+      "key": "gold.bars",
+      "kwargs": {
+        "symbol": "Au99.99",
+        "n": 30
+      },
+      "ec": 3117.0,
+      "result": [
+        {
+          "amount": 7628404142.0,
+          "close": 757.35,
+          "date": "2026-11-25",
+          "high": 784.0,
+          "low": 755.0,
+          "open": 780.0,
+          "percent": -0.02619194568739392,
+          "symbol": "Au99.99.SGE",
+          "volume": 10034.88
+        },
+        {
+          "amount": 5159121506.8,
+          "close": 765.82,
+          "date": "2026-11-26",
+          "high": 775.0,
+          "low": 736.51,
+          "open": 757.8,
+          "percent": 0.011183732752360204,
+          "symbol": "Au99.99.SGE",
+          "volume": 6722.92
+        },
+        {
+          "amount": 4257143528.4,
+          "close": 784.0,
+          "date": "2026-11-27",
+          "high": 788.0,
+          "low": 755.0,
+          "open": 767.9,
+          "percent": 0.023739259878300382,
+          "symbol": "Au99.99.SGE",
+          "volume": 5473.36
+        },
+        {
+          "amount": 4275020136.8,
+          "close": 784.93,
+          "date": "2026-11-30",
+          "high": 800.0,
+          "low": 775.0,
+          "open": 785.0,
+          "percent": 0.0011862244897959185,
+          "symbol": "Au99.99.SGE",
+          "volume": 5443.26
+        },
+        {
+          "amount": 4131902047.6,
+          "close": 779.99,
+          "date": "2026-12-01",
+          "high": 786.0,
+          "low": 768.2,
+          "open": 782.5,
+          "percent": -0.006293554839285032,
+          "symbol": "Au99.99.SGE",
+          "volume": 5328.08
+        },
+        {
+          "amount": 4429393902.8,
+          "close": 773.8,
+          "date": "2026-12-02",
+          "high": 787.7,
+          "low": 766.51,
+          "open": 784.0,
+          "percent": -0.00793599917947666,
+          "symbol": "Au99.99.SGE",
+          "volume": 5749.48
+        }
+      ]
+    },
+    {
+      "key": "gold.query_bars",
+      "kwargs": {
+        "symbol": "Au99.99",
+        "begin": "2026-01-01",
+        "end": "2026-03-31",
+        "limit": 10
+      },
+      "ec": 1176.0,
+      "result": [
+        {
+          "amount": 16545614345.2,
+          "close": 924.65,
+          "date": "2026-03-23",
+          "high": 1046.0,
+          "low": 911.0,
+          "open": 1040.0,
+          "percent": -0.11227066312080569,
+          "symbol": "Au99.99.SGE",
+          "volume": 17189.5
+        },
+        {
+          "amount": 17509448344.6,
+          "close": 979.56,
+          "date": "2026-03-24",
+          "high": 999.0,
+          "low": 953.2,
+          "open": 965.0,
+          "percent": 0.05938463202292759,
+          "symbol": "Au99.99.SGE",
+          "volume": 18123.16
+        },
+        {
+          "amount": 13778028880.0,
+          "close": 1015.45,
+          "date": "2026-03-25",
+          "high": 1028.99,
+          "low": 965.1,
+          "open": 980.0,
+          "percent": 0.036638899097554,
+          "symbol": "Au99.99.SGE",
+          "volume": 13543.72
+        },
+        {
+          "amount": 13369783155.2,
+          "close": 991.36,
+          "date": "2026-03-26",
+          "high": 1022.5,
+          "low": 982.0,
+          "open": 1015.45,
+          "percent": -0.02372347235215914,
+          "symbol": "Au99.99.SGE",
+          "volume": 13363.36
+        },
+        {
+          "amount": 10289638034.0,
+          "close": 993.9,
+          "date": "2026-03-27",
+          "high": 999.5,
+          "low": 977.0,
+          "open": 988.0,
+          "percent": 0.0025621368624919303,
+          "symbol": "Au99.99.SGE",
+          "volume": 10391.86
+        },
+        {
+          "amount": 11149836990.0,
+          "close": 1008.75,
+          "date": "2026-03-30",
+          "high": 1015.0,
+          "low": 986.0,
+          "open": 990.0,
+          "percent": 0.014941140959855116,
+          "symbol": "Au99.99.SGE",
+          "volume": 11089.54
+        }
+      ]
+    },
+    {
+      "key": "option.contracts",
+      "kwargs": {
+        "underlying": "510050.SH"
+      },
+      "ec": 286.0,
+      "result": [
+        {
+          "call_put": "P",
+          "code": "10013060.SH",
+          "cp": "认沽",
+          "delist_date": "2027-06-23",
+          "exercise_price": 3.2,
+          "exercise_type": "欧式",
+          "list_date": "2026-12-02",
+          "maturity_date": "2027-06-23",
+          "month": "202706",
+          "name": "XD50ETF沽6月3200",
+          "opt_type": "ETF期权",
+          "per_unit": 10000
+        },
+        {
+          "call_put": "P",
+          "code": "10013059.SH",
+          "cp": "认沽",
+          "delist_date": "2027-06-23",
+          "exercise_price": 3.1,
+          "exercise_type": "欧式",
+          "list_date": "2026-12-02",
+          "maturity_date": "2027-06-23",
+          "month": "202706",
+          "name": "XD50ETF沽6月3100",
+          "opt_type": "ETF期权",
+          "per_unit": 10000
+        },
+        {
+          "call_put": "P",
+          "code": "10013058.SH",
+          "cp": "认沽",
+          "delist_date": "2027-06-23",
+          "exercise_price": 3.0,
+          "exercise_type": "欧式",
+          "list_date": "2026-12-02",
+          "maturity_date": "2027-06-23",
+          "month": "202706",
+          "name": "XD50ETF沽6月3000",
+          "opt_type": "ETF期权",
+          "per_unit": 10000
+        },
+        {
+          "call_put": "P",
+          "code": "10013057.SH",
+          "cp": "认沽",
+          "delist_date": "2027-06-23",
+          "exercise_price": 2.95,
+          "exercise_type": "欧式",
+          "list_date": "2026-12-02",
+          "maturity_date": "2027-06-23",
+          "month": "202706",
+          "name": "XD50ETF沽6月2950",
+          "opt_type": "ETF期权",
+          "per_unit": 10000
+        },
+        {
+          "call_put": "P",
+          "code": "10013056.SH",
+          "cp": "认沽",
+          "delist_date": "2027-06-23",
+          "exercise_price": 2.9,
+          "exercise_type": "欧式",
+          "list_date": "2026-12-02",
+          "maturity_date": "2027-06-23",
+          "month": "202706",
+          "name": "XD50ETF沽6月2900",
+          "opt_type": "ETF期权",
+          "per_unit": 10000
+        },
+        {
+          "call_put": "P",
+          "code": "10013055.SH",
+          "cp": "认沽",
+          "delist_date": "2027-06-23",
+          "exercise_price": 2.85,
+          "exercise_type": "欧式",
+          "list_date": "2026-12-02",
+          "maturity_date": "2027-06-23",
+          "month": "202706",
+          "name": "XD50ETF沽6月2850",
+          "opt_type": "ETF期权",
+          "per_unit": 10000
+        }
+      ]
+    },
+    {
+      "key": "macro.reserves_history",
+      "kwargs": {
+        "kind": "forex",
+        "n": 12
+      },
+      "ec": 883.0,
+      "result": [
+        {
+          "date": "2026-05",
+          "kind": "forex",
+          "value": 3442237999999.9995
+        },
+        {
+          "date": "2026-06",
+          "kind": "forex",
+          "value": 3416262000000.0005
+        },
+        {
+          "date": "2026-07",
+          "kind": "forex",
+          "value": 3418776000000.0
+        },
+        {
+          "date": "2026-08",
+          "kind": "forex",
+          "value": 3438325000000.0
+        },
+        {
+          "date": "2026-09",
+          "kind": "forex",
+          "value": 3400251000000.0
+        },
+        {
+          "date": "2026-10",
+          "kind": "forex",
+          "value": 3405178000000.0
+        }
+      ]
+    },
+    {
+      "key": "us_macro.points",
+      "kwargs": {
+        "series_id": "DGS10",
+        "begin": "2026-01-01",
+        "end": "2026-11-30",
+        "limit": 10
+      },
+      "ec": 823.0,
+      "result": [
+        {
+          "date": "2026-11-20",
+          "id": "DGS10",
+          "value": 4.92
+        },
+        {
+          "date": "2026-11-23",
+          "id": "DGS10",
+          "value": 4.92
+        },
+        {
+          "date": "2026-11-24",
+          "id": "DGS10",
+          "value": 4.91
+        },
+        {
+          "date": "2026-11-25",
+          "id": "DGS10",
+          "value": 4.85
+        },
+        {
+          "date": "2026-11-26",
+          "id": "DGS10",
+          "value": 0.0
+        },
+        {
+          "date": "2026-11-27",
+          "id": "DGS10",
+          "value": 4.94
+        }
+      ]
+    },
+    {
+      "key": "segments.products",
+      "kwargs": {
+        "symbol": "000333",
+        "limit": 10
+      },
+      "ec": 510.0,
+      "result": [
+        {
+          "cost": 171497489000,
+          "margin": 0.2654818803012346,
+          "name": "制造业",
+          "ratio": 0,
+          "tr": 233482993000,
+          "tr_text": "2334.83亿"
+        },
+        {
+          "cost": 22869282000,
+          "margin": 0.13894144907940087,
+          "name": "其他(补充)",
+          "ratio": 0,
+          "tr": 26559497000,
+          "tr_text": "265.59亿"
+        }
+      ]
+    },
+    {
+      "key": "notice.list",
+      "kwargs": {
+        "symbol": "600519",
+        "window": "6m",
+        "keyword": "",
+        "limit": 10
+      },
+      "ec": 1395.0,
+      "result": [
+        {
+          "announce_date": "2026-10-31",
+          "available_at": "2026-10-30 18:55:24",
+          "code": "600519",
+          "date": "2026-10-31",
+          "name": "贵州茅台",
+          "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202610301831245502_1.pdf?1793385163000.pdf",
+          "title": "贵州茅台:贵州茅台2026年第三季度主要经营数据公告",
+          "type": "月度经营情况",
+          "url": "https://data.eastmoney.com/notices/detail/600519/AN202610301831245502.html"
+        },
+        {
+          "announce_date": "2026-10-31",
+          "available_at": "2026-10-30 18:55:24",
+          "code": "600519",
+          "date": "2026-10-31",
+          "name": "贵州茅台",
+          "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202610301831245499_1.pdf?1793385219000.pdf",
+          "title": "贵州茅台:贵州茅台关于公司高级管理人员2026年度薪酬兑现方案的公告",
+          "type": "其他",
+          "url": "https://data.eastmoney.com/notices/detail/600519/AN202610301831245499.html"
+        },
+        {
+          "announce_date": "2026-10-31",
+          "available_at": "2026-10-30 18:55:24",
+          "code": "600519",
+          "date": "2026-10-31",
+          "name": "贵州茅台",
+          "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202610301831245500_1.pdf?1793385159000.pdf",
+          "title": "贵州茅台:贵州茅台2026年第三季度报告",
+          "type": "三季度报告全文",
+          "url": "https://data.eastmoney.com/notices/detail/600519/AN202610301831245500.html"
+        },
+        {
+          "announce_date": "2026-11-03",
+          "available_at": "2026-11-02 17:01:18",
+          "code": "600519",
+          "date": "2026-11-03",
+          "name": "贵州茅台",
+          "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202611021831320924_1.pdf?1793638819000.pdf",
+          "title": "贵州茅台:贵州茅台关于召开2026年第三季度业绩说明会的公告",
+          "type": "其他",
+          "url": "https://data.eastmoney.com/notices/detail/600519/AN202611021831320924.html"
+        },
+        {
+          "announce_date": "2026-11-28",
+          "available_at": "2026-11-27 17:37:24",
+          "code": "600519",
+          "date": "2026-11-28",
+          "name": "贵州茅台",
+          "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202611271832113728_1.pdf?1795801015000.pdf",
+          "title": "贵州茅台:贵州茅台2026年中期利润分配方案公告",
+          "type": "分配预案",
+          "url": "https://data.eastmoney.com/notices/detail/600519/AN202611271832113728.html"
+        },
+        {
+          "announce_date": "2026-11-28",
+          "available_at": "2026-11-27 17:37:24",
+          "code": "600519",
+          "date": "2026-11-28",
+          "name": "贵州茅台",
+          "pdf_url": "http://www.sse.com.cn/disclosure/listedinfo/announcement/c/new/2026-11-28/600519_20261128_XFS4.pdf",
+          "title": "贵州茅台:贵州茅台第五届董事会2026年度第八次会议决议公告",
+          "type": "",
+          "url": "https://data.eastmoney.com/notices/detail/600519/AN202611271832113732.html"
+        }
+      ]
+    },
+    {
+      "key": "notice.read_text",
+      "kwargs": {
+        "symbol": "600031",
+        "date": "2026-12-03"
+      },
+      "ec": 537.0,
+      "result": {
+        "announce_date": "2026-12-03",
+        "error": "not_found",
+        "file_key": "",
+        "note": "正文未就绪（未入队）；可稍后重试",
+        "ok": false,
+        "source_url": "https://pdf.dfcfw.com/pdf/H2_AN202612021832309558_1.pdf?1796243873000.pdf",
+        "status": "missing",
+        "text": "",
+        "text_chars": 0,
+        "text_truncated": false,
+        "title": "三一重工:三一重工股份有限公司第九届董事会第十五次会议决议公告"
+      }
+    },
+    {
+      "key": "dividend.history",
+      "kwargs": {
+        "symbol": "600519",
+        "limit": 10,
+        "begin": "2024-01-01",
+        "end": "2026-12-01"
+      },
+      "ec": 109.0,
+      "result": [
+        {
+          "announce": "2024-11-09",
+          "bonus_share": 0,
+          "ccy": "CNY",
+          "content": "",
+          "dps": 23.882,
+          "ex_date": "2024-12-20",
+          "ex_div": "2024-12-20",
+          "net_profit": 0,
+          "pay": "2024-12-20",
+          "payout_ratio": 0.0,
+          "record_date": "2024-12-19",
+          "sas": "2024:Q3",
+          "total": 30000515860.0
+        },
+        {
+          "announce": "2025-04-03",
+          "bonus_share": 0,
+          "ccy": "CNY",
+          "content": "",
+          "dps": 27.673,
+          "ex_date": "2025-06-26",
+          "ex_div": "2025-06-26",
+          "net_profit": 86228146422,
+          "pay": "2025-06-26",
+          "payout_ratio": 0.4021,
+          "record_date": "2025-06-25",
+          "sas": "2024:Q4",
+          "total": 34671161737.0
+        },
+        {
+          "announce": "2025-08-13",
+          "bonus_share": 0,
+          "ccy": "CNY",
+          "content": "",
+          "dps": 0.0,
+          "ex_date": "2025-06-30",
+          "ex_div": "2025-06-30",
+          "net_profit": 0,
+          "pay": "",
+          "payout_ratio": 0.0,
+          "record_date": "",
+          "sas": "2025:Q2",
+          "total": 0.0
+        },
+        {
+          "announce": "2025-11-06",
+          "bonus_share": 0,
+          "ccy": "CNY",
+          "content": "",
+          "dps": 23.957,
+          "ex_date": "2025-12-19",
+          "ex_div": "2025-12-19",
+          "net_profit": 0,
+          "pay": "2025-12-19",
+          "payout_ratio": 0.0,
+          "record_date": "2025-12-18",
+          "sas": "2025:Q3",
+          "total": 30000637541.0
+        },
+        {
+          "announce": "2026-06-22",
+          "bonus_share": 0,
+          "ccy": "CNY",
+          "content": "",
+          "dps": 28.02423,
+          "ex_date": "2026-06-26",
+          "ex_div": "2026-06-26",
+          "net_profit": 0,
+          "pay": "2026-06-26",
+          "payout_ratio": 0.0,
+          "record_date": "2026-06-25",
+          "sas": "2025:Q4",
+          "total": 35032574305.19223
+        },
+        {
+          "announce": "2026-08-15",
+          "bonus_share": 0,
+          "ccy": "CNY",
+          "content": "",
+          "dps": 0.0,
+          "ex_date": "2026-06-30",
+          "ex_div": "2026-06-30",
+          "net_profit": 0,
+          "pay": "",
+          "payout_ratio": 0.0,
+          "record_date": "",
+          "sas": "2026:Q2",
+          "total": 0.0
+        }
+      ]
+    },
+    {
+      "key": "intl.query_filings",
+      "kwargs": {
+        "symbol": "AAPL",
+        "begin": "2026-08-01",
+        "end": "2026-11-30",
+        "limit": 10
+      },
+      "ec": 730.0,
+      "result": [
+        {
+          "_id": "0001140361-26-042798",
+          "acceptance_datetime": "",
+          "ciks": [
+            "0000320193"
+          ],
+          "display_name": "Apple Inc.  (AAPL)  (CIK 0000320193)",
+          "dn_enqueued": "2026-11-16T21:10:04.053899+00:00",
+          "events": {
+            "dividend_review": true,
+            "fn_flash": false
+          },
+          "file_date": "2026-11-09",
+          "file_description": "",
+          "first_seen_at": "2026-11-09T21:35:03.224926+00:00",
+          "form": "8-K",
+          "forms": [
+            "8-K"
+          ],
+          "items": [
+            "8.01",
+            "9.01"
+          ],
+          "period_ending": "2026-11-05",
+          "primary_document": "ef20085077_8k.htm",
+          "source": "fts",
+          "tickers": [
+            "AAPL"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126042798/ef20085077_8k.htm",
+          "PDF_KIND": null,
+          "PDF_OSS_URL": null,
+          "PDF_UPLOADED_AT": null,
+          "ec_enqueued": null
+        },
+        {
+          "_id": "0001140361-26-042173",
+          "acceptance_datetime": "",
+          "ciks": [
+            "0000320193"
+          ],
+          "display_name": "Apple Inc.  (AAPL)  (CIK 0000320193)",
+          "dn_enqueued": null,
+          "events": {
+            "dividend_review": false,
+            "fn_flash": false
+          },
+          "file_date": "2026-11-06",
+          "file_description": "FWP",
+          "first_seen_at": "2026-11-06T11:05:03.069084+00:00",
+          "form": "FWP",
+          "forms": [
+            "FWP"
+          ],
+          "items": [],
+          "period_ending": "",
+          "primary_document": "ny20084621x3_fwp.htm",
+          "source": "fts",
+          "tickers": [
+            "AAPL"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126042173/ny20084621x3_fwp.htm",
+          "PDF_KIND": null,
+          "PDF_OSS_URL": null,
+          "PDF_UPLOADED_AT": null,
+          "ec_enqueued": null
+        },
+        {
+          "_id": "0001140361-26-042505",
+          "acceptance_datetime": "",
+          "ciks": [
+            "0000320193"
+          ],
+          "display_name": "Apple Inc.  (AAPL)  (CIK 0000320193)",
+          "dn_enqueued": null,
+          "events": {
+            "dividend_review": false,
+            "fn_flash": false
+          },
+          "file_date": "2026-11-06",
+          "file_description": "424B2",
+          "first_seen_at": "2026-11-06T21:35:02.445765+00:00",
+          "form": "424B2",
+          "forms": [
+            "424B2"
+          ],
+          "items": [],
+          "period_ending": "",
+          "primary_document": "ny20084621x2_424b2.htm",
+          "source": "fts",
+          "tickers": [
+            "AAPL"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126042505/ny20084621x2_424b2.htm",
+          "PDF_KIND": null,
+          "PDF_OSS_URL": null,
+          "PDF_UPLOADED_AT": null,
+          "ec_enqueued": null
+        },
+        {
+          "_id": "0001140361-26-042046",
+          "acceptance_datetime": "",
+          "ciks": [
+            "0000320193"
+          ],
+          "display_name": "Apple Inc.  (AAPL)  (CIK 0000320193)",
+          "dn_enqueued": null,
+          "events": {
+            "dividend_review": false,
+            "fn_flash": false
+          },
+          "file_date": "2026-11-05",
+          "file_description": "424B2",
+          "first_seen_at": "2026-11-05T13:15:03.256416+00:00",
+          "form": "424B2",
+          "forms": [
+            "424B2"
+          ],
+          "items": [],
+          "period_ending": "",
+          "primary_document": "ny20084621x1_424b2.htm",
+          "source": "fts",
+          "tickers": [
+            "AAPL"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126042046/ny20084621x1_424b2.htm",
+          "PDF_KIND": null,
+          "PDF_OSS_URL": null,
+          "PDF_UPLOADED_AT": null,
+          "ec_enqueued": null
+        },
+        {
+          "_id": "0000320193-26-000026",
+          "acceptance_datetime": "",
+          "ciks": [
+            "0000320193"
+          ],
+          "display_name": "Apple Inc.  (AAPL)  (CIK 0000320193)",
+          "dn_enqueued": null,
+          "events": {
+            "dividend_review": false,
+            "fn_flash": false
+          },
+          "file_date": "2026-11-03",
+          "file_description": "10-K",
+          "first_seen_at": "2026-11-03T13:10:04.895954+00:00",
+          "form": "10-K",
+          "forms": [
+            "10-K"
+          ],
+          "items": [],
+          "period_ending": "2026-09-26",
+          "primary_document": "aapl-20260926.htm",
+          "source": "fts",
+          "tickers": [
+            "AAPL"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm",
+          "PDF_KIND": "pdf",
+          "PDF_OSS_URL": "https://res.winmale.com/fr/us/AAPL_2026FY_4f97bb7a6321.pdf",
+          "PDF_UPLOADED_AT": "2026-11-03T13:23:47.761044+00:00",
+          "ec_enqueued": "2026-11-10T23:50:04.451564+00:00"
+        },
+        {
+          "_id": "0000320193-26-000024",
+          "acceptance_datetime": "",
+          "ciks": [
+            "0000320193"
+          ],
+          "display_name": "Apple Inc.  (AAPL)  (CIK 0000320193)",
+          "dn_enqueued": "2026-11-05T21:30:06.453903+00:00",
+          "events": {
+            "dividend_review": true,
+            "fn_flash": true
+          },
+          "file_date": "2026-11-02",
+          "file_description": "8-K",
+          "first_seen_at": "2026-11-02T21:35:03.558915+00:00",
+          "form": "8-K",
+          "forms": [
+            "8-K"
+          ],
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "period_ending": "2026-11-02",
+          "primary_document": "aapl-20261102.htm",
+          "source": "fts",
+          "tickers": [
+            "AAPL"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/aapl-20261102.htm",
+          "PDF_KIND": null,
+          "PDF_OSS_URL": null,
+          "PDF_UPLOADED_AT": null,
+          "ec_enqueued": null
+        }
+      ]
+    },
+    {
+      "key": "intl.query_filings_recent",
+      "kwargs": {
+        "limit": 10
+      },
+      "ec": 1228.0,
+      "result": [
+        {
+          "_id": "0001918704-26-037878",
+          "acceptance_datetime": "",
+          "ciks": [
+            "0000019617",
+            "0001665650"
+          ],
+          "display_name": "JPMORGAN CHASE & CO  (JPM, AMJB, VYLD, JPM-PC, JPM-PD, JPM-PJ, JPM-PK, JPM-PL, JPM-PM)  (CIK 0000019617)",
+          "events": {
+            "dividend_review": false,
+            "fn_flash": false
+          },
+          "file_date": "2026-12-02",
+          "file_description": "PRELIMINARY PRICING SUPPLEMENT",
+          "first_seen_at": "2026-12-02T11:05:02.480060+00:00",
+          "form": "424B2",
+          "forms": [
+            "424B2"
+          ],
+          "items": [],
+          "period_ending": "",
+          "primary_document": "form424b2.htm",
+          "source": "fts",
+          "tickers": [
+            "AMJB",
+            "JPM",
+            "VYLD"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/19617/000191870426037878/form424b2.htm"
+        },
+        {
+          "_id": "0001918704-26-037879",
+          "acceptance_datetime": "",
+          "ciks": [
+            "0000831001",
+            "0000200245"
+          ],
+          "display_name": "CITIGROUP INC  (C, C-PN, C-PR)  (CIK 0000831001)",
+          "events": {
+            "dividend_review": false,
+            "fn_flash": false
+          },
+          "file_date": "2026-12-02",
+          "file_description": "PRELIMINARY PRICING SUPPLEMENT",
+          "first_seen_at": "2026-12-02T11:05:02.480060+00:00",
+          "form": "424B2",
+          "forms": [
+            "424B2"
+          ],
+          "items": [],
+          "period_ending": "",
+          "primary_document": "form424b2.htm",
+          "source": "fts",
+          "tickers": [
+            "C"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/831001/000191870426037879/form424b2.htm"
+        },
+        {
+          "_id": "0001918704-26-037875",
+          "acceptance_datetime": "",
+          "ciks": [
+            "0000019617",
+            "0001665650"
+          ],
+          "display_name": "JPMORGAN CHASE & CO  (JPM, AMJB, VYLD, JPM-PC, JPM-PD, JPM-PJ, JPM-PK, JPM-PL, JPM-PM)  (CIK 0000019617)",
+          "events": {
+            "dividend_review": false,
+            "fn_flash": false
+          },
+          "file_date": "2026-12-02",
+          "file_description": "PRELIMINARY PRICING SUPPLEMENT",
+          "first_seen_at": "2026-12-02T11:05:02.480060+00:00",
+          "form": "424B2",
+          "forms": [
+            "424B2"
+          ],
+          "items": [],
+          "period_ending": "",
+          "primary_document": "form424b2.htm",
+          "source": "fts",
+          "tickers": [
+            "AMJB",
+            "JPM",
+            "VYLD"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/19617/000191870426037875/form424b2.htm"
+        },
+        {
+          "_id": "0001918704-26-037877",
+          "acceptance_datetime": "",
+          "ciks": [
+            "0000019617",
+            "0001665650"
+          ],
+          "display_name": "JPMORGAN CHASE & CO  (JPM, AMJB, VYLD, JPM-PC, JPM-PD, JPM-PJ, JPM-PK, JPM-PL, JPM-PM)  (CIK 0000019617)",
+          "events": {
+            "dividend_review": false,
+            "fn_flash": false
+          },
+          "file_date": "2026-12-02",
+          "file_description": "PRELIMINARY PRICING SUPPLEMENT",
+          "first_seen_at": "2026-12-02T11:05:02.480060+00:00",
+          "form": "424B2",
+          "forms": [
+            "424B2"
+          ],
+          "items": [],
+          "period_ending": "",
+          "primary_document": "form424b2.htm",
+          "source": "fts",
+          "tickers": [
+            "AMJB",
+            "JPM",
+            "VYLD"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/19617/000191870426037877/form424b2.htm"
+        },
+        {
+          "_id": "0001918704-26-037881",
+          "acceptance_datetime": "",
+          "ciks": [
+            "0001682472",
+            "0000070858"
+          ],
+          "display_name": "BofA Finance LLC  (CIK 0001682472)",
+          "events": {
+            "dividend_review": false,
+            "fn_flash": false
+          },
+          "file_date": "2026-12-02",
+          "file_description": "424B2",
+          "first_seen_at": "2026-12-02T11:05:02.480060+00:00",
+          "form": "424B2",
+          "forms": [
+            "424B2"
+          ],
+          "items": [],
+          "period_ending": "",
+          "primary_document": "form424b2.htm",
+          "source": "fts",
+          "tickers": [
+            "BAC"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/1682472/000191870426037881/form424b2.htm"
+        },
+        {
+          "_id": "0001918704-26-037876",
+          "acceptance_datetime": "",
+          "ciks": [
+            "0000019617",
+            "0001665650"
+          ],
+          "display_name": "JPMORGAN CHASE & CO  (JPM, AMJB, VYLD, JPM-PC, JPM-PD, JPM-PJ, JPM-PK, JPM-PL, JPM-PM)  (CIK 0000019617)",
+          "events": {
+            "dividend_review": false,
+            "fn_flash": false
+          },
+          "file_date": "2026-12-02",
+          "file_description": "PRELIMINARY PRICING SUPPLEMENT",
+          "first_seen_at": "2026-12-02T11:05:02.480060+00:00",
+          "form": "424B2",
+          "forms": [
+            "424B2"
+          ],
+          "items": [],
+          "period_ending": "",
+          "primary_document": "form424b2.htm",
+          "source": "fts",
+          "tickers": [
+            "AMJB",
+            "JPM",
+            "VYLD"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/19617/000191870426037876/form424b2.htm"
+        }
+      ]
+    },
+    {
+      "key": "option.chain",
+      "kwargs": {
+        "underlying": "510050.SH",
+        "limit": 20
+      },
+      "ec": 254.0,
+      "result": [
+        {
+          "amount": null,
+          "call_put": "C",
+          "close": null,
+          "code": "10000393.SH",
+          "cp": "认购",
+          "date": "2026-12-03",
+          "exercise_price": 1.8,
+          "name": "50ETF购12月1800",
+          "oi": null,
+          "settle": null,
+          "vol": null
+        },
+        {
+          "amount": null,
+          "call_put": "C",
+          "close": null,
+          "code": "10000567.SH",
+          "cp": "认购",
+          "date": "2026-12-03",
+          "exercise_price": 1.8,
+          "name": "50ETF购6月1800",
+          "oi": null,
+          "settle": null,
+          "vol": null
+        },
+        {
+          "amount": null,
+          "call_put": "C",
+          "close": null,
+          "code": "10000381.SH",
+          "cp": "认购",
+          "date": "2026-12-03",
+          "exercise_price": 1.8,
+          "name": "50ETF购8月1800",
+          "oi": null,
+          "settle": null,
+          "vol": null
+        },
+        {
+          "amount": null,
+          "call_put": "C",
+          "close": null,
+          "code": "10000399.SH",
+          "cp": "认购",
+          "date": "2026-12-03",
+          "exercise_price": 1.8,
+          "name": "50ETF购3月1800",
+          "oi": null,
+          "settle": null,
+          "vol": null
+        },
+        {
+          "amount": null,
+          "call_put": "C",
+          "close": null,
+          "code": "10000569.SH",
+          "cp": "认购",
+          "date": "2026-12-03",
+          "exercise_price": 1.8,
+          "name": "50ETF购9月1800",
+          "oi": null,
+          "settle": null,
+          "vol": null
+        },
+        {
+          "amount": null,
+          "call_put": "C",
+          "close": null,
+          "code": "10000387.SH",
+          "cp": "认购",
+          "date": "2026-12-03",
+          "exercise_price": 1.8,
+          "name": "50ETF购9月1800",
+          "oi": null,
+          "settle": null,
+          "vol": null
+        }
+      ]
+    },
+    {
+      "key": "segments.business",
+      "kwargs": {
+        "symbol": "600519",
+        "limit": 10
+      },
+      "ec": 454.0,
+      "result": [
+        {
+          "cost": null,
+          "margin": null,
+          "name": "茅台酒",
+          "ratio": 0.8627244687580969,
+          "tr": 112925452300,
+          "tr_text": ""
+        },
+        {
+          "cost": null,
+          "margin": null,
+          "name": "其他系列酒",
+          "ratio": 0.13727553124190303,
+          "tr": 17968542700,
+          "tr_text": ""
+        }
+      ]
+    },
+    {
+      "key": "estimates.query_rating",
+      "kwargs": {
+        "symbol": "600519",
+        "limit": 10
+      },
+      "ec": 180.0,
+      "result": [
+        {
+          "compre_rating": "买入",
+          "compre_rating_num": 5,
+          "date_type": "1月内",
+          "org_code": "10002602",
+          "rating_add_num": null,
+          "rating_buy_num": 1,
+          "rating_neutral_num": null,
+          "rating_org_num": 1,
+          "rating_reduce_num": null,
+          "rating_sale_num": null,
+          "security_code": "600519",
+          "security_name": "贵州茅台"
+        }
+      ]
+    },
+    {
+      "key": "estimates.query_reports",
+      "kwargs": {
+        "symbol": "600519",
+        "limit": 10
+      },
+      "ec": 1845.0,
+      "result": [
+        {
+          "industry": "白酒Ⅱ",
+          "org_sname": "中邮证券",
+          "publish_date": "2026-11-19",
+          "rating": "买入",
+          "report_url": "https://pdf.dfcfw.com/pdf/H3_AP202611191831864270_1.pdf",
+          "security_code": "600519",
+          "security_name": "贵州茅台",
+          "title": "利润略超预期，盈利筑底企稳"
+        },
+        {
+          "industry": "白酒Ⅱ",
+          "org_sname": "太平洋",
+          "publish_date": "2026-11-13",
+          "rating": "增持",
+          "report_url": "https://pdf.dfcfw.com/pdf/H3_AP202611131831700667_1.pdf",
+          "security_code": "600519",
+          "security_name": "贵州茅台",
+          "title": "三季度业绩增速转正，市场化改革重塑渠道和价格体系"
+        },
+        {
+          "industry": "白酒Ⅱ",
+          "org_sname": "西南证券",
+          "publish_date": "2026-11-10",
+          "rating": "买入",
+          "report_url": "https://pdf.dfcfw.com/pdf/H3_AP202611101831583829_1.pdf",
+          "security_code": "600519",
+          "security_name": "贵州茅台",
+          "title": "2026年三季报点评：茅台酒增长平稳，直销占比持续提升"
+        },
+        {
+          "industry": "白酒Ⅱ",
+          "org_sname": "华安证券",
+          "publish_date": "2026-11-08",
+          "rating": "买入",
+          "report_url": "https://pdf.dfcfw.com/pdf/H3_AP202611081831533384_1.pdf",
+          "security_code": "600519",
+          "security_name": "贵州茅台",
+          "title": "贵州茅台26Q3点评：市场化改革持续兑现"
+        },
+        {
+          "industry": "白酒Ⅱ",
+          "org_sname": "国信证券",
+          "publish_date": "2026-11-04",
+          "rating": "增持",
+          "report_url": "https://pdf.dfcfw.com/pdf/H3_AP202611041831416424_1.pdf",
+          "security_code": "600519",
+          "security_name": "贵州茅台",
+          "title": "2026Q3收入同比增长3%，以销定产、全面向C持续推进"
+        },
+        {
+          "industry": "白酒Ⅱ",
+          "org_sname": "开源证券",
+          "publish_date": "2026-11-03",
+          "rating": "买入",
+          "report_url": "https://pdf.dfcfw.com/pdf/H3_AP202611031831375931_1.pdf",
+          "security_code": "600519",
+          "security_name": "贵州茅台",
+          "title": "公司信息更新报告：营收业绩均超预期，后续增长仍有余力"
+        }
+      ]
+    },
+    {
+      "key": "workout.board",
+      "kwargs": {},
+      "ec": 1128.0,
+      "result": {
+        "ok": true,
+        "as_of": "2026-12-02",
+        "data": {
+          "deals": [
+            {
+              "acquirerCode": "",
+              "acquirerName": "",
+              "adjunctUrl": "finalpage/2026-12-02/1225700242.PDF",
+              "announceDate": "2026-12-02",
+              "cashOption": null,
+              "computable": true,
+              "currency": "CNY",
+              "dealType": "tender",
+              "declareEnd": "",
+              "declareStart": "",
+              "eventKey": "02d5fde39a3ce7fc9e7b9c3835cd22c0b5375d72",
+              "exchangeRatio": null,
+              "id": "57d9b06666ffdb56f19c1f5508a9b0a81c9c4e7d",
+              "offerPrice": 1.18,
+              "pageUrl": "http://www.cninfo.com.cn/new/disclosure/detail?announcementId=1225700242&orgId=gssh0600567&stockCode=600567&announcementTime=2026-12-02",
+              "pool": "main",
+              "recordDate": "",
+              "source": "cninfo",
+              "sourceUrl": "http://static.cninfo.com.cn/finalpage/2026-12-02/1225700242.PDF",
+              "targetCode": "600567",
+              "targetName": "山鹰国际",
+              "title": "山鹰国际控股股份公司<em>要约</em><em>收购</em><em>报告书</em>"
+            },
+            {
+              "acquirerCode": "",
+              "acquirerName": "",
+              "adjunctUrl": "finalpage/2026-12-01/1225697226.PDF",
+              "announceDate": "2026-12-01",
+              "cashOption": null,
+              "computable": true,
+              "currency": "CNY",
+              "dealType": "tender",
+              "declareEnd": "",
+              "declareStart": "",
+              "eventKey": "4b74c2fe7b119d73f456b16c7f48a9625ab7e753",
+              "exchangeRatio": null,
+              "id": "33ce3a3405dd8ccbfb79a967058f5ec0deb89f1b",
+              "offerPrice": 4.15,
+              "pageUrl": "http://www.cninfo.com.cn/new/disclosure/detail?announcementId=1225697226&orgId=gssh0600738&stockCode=600738&announcementTime=2026-12-01",
+              "pool": "main",
+              "recordDate": "",
+              "source": "cninfo",
+              "sourceUrl": "http://static.cninfo.com.cn/finalpage/2026-12-01/1225697226.PDF",
+              "targetCode": "600738",
+              "targetName": "丽尚国潮",
+              "title": "丽尚国潮<em>要约</em><em>收购</em><em>报告书</em>摘要"
+            },
+            {
+              "acquirerCode": "",
+              "acquirerName": "司关于浙江沪杭甬高速公路股份有限公司",
+              "adjunctUrl": "finalpage/2026-11-28/1225692557.PDF",
+              "announceDate": "2026-11-28",
+              "cashOption": null,
+              "computable": false,
+              "currency": "CNY",
+              "dealType": "cash_option",
+              "declareEnd": "",
+              "declareStart": "",
+              "eventKey": "89dd0731459d83d84755004e47f6e43d54f5e720",
+              "exchangeRatio": null,
+              "id": "5a88ec73f7f689e39125959a65f10fa1b729308e",
+              "offerPrice": null,
+              "pageUrl": "http://www.cninfo.com.cn/new/disclosure/detail?announcementId=1225692557&orgId=nssc1000627&stockCode=603213&announcementTime=2026-11-28",
+              "pool": "watch",
+              "recordDate": "",
+              "source": "cninfo",
+              "sourceUrl": "http://static.cninfo.com.cn/finalpage/2026-11-28/1225692557.PDF",
+              "targetCode": "603213",
+              "targetName": "镇洋发展",
+              "title": "浙江镇洋发展股份有限公司关于异议股东<em>现金</em><em>选择权</em><em>实施</em>、镇洋转债承继安排的补充<em>公告</em>"
+            },
+            {
+              "acquirerCode": "",
+              "acquirerName": "浙江沪杭甬高速公路股份有限公司",
+              "adjunctUrl": "finalpage/2026-11-27/1225691001.PDF",
+              "announceDate": "2026-11-27",
+              "cashOption": 12.96,
+              "computable": true,
+              "currency": "CNY",
+              "dealType": "cash_option",
+              "declareEnd": "2026-12-10",
+              "declareStart": "2026-12-04",
+              "eventKey": "178aa3f20189da0cb118ad1490230cfe5e82a7bb",
+              "exchangeRatio": null,
+              "id": "fa38d4ae2bb1ac84c76847bbc9ac15d7247c7e8d",
+              "offerPrice": null,
+              "pageUrl": "http://www.cninfo.com.cn/new/disclosure/detail?announcementId=1225691001&orgId=nssc1000627&stockCode=603213&announcementTime=2026-11-27",
+              "pool": "main",
+              "recordDate": "2026-12-03",
+              "source": "cninfo",
+              "sourceUrl": "http://static.cninfo.com.cn/finalpage/2026-11-27/1225691001.PDF",
+              "targetCode": "603213",
+              "targetName": "镇洋发展",
+              "title": "浙江镇洋发展股份有限公司关于浙江沪杭甬高速公路股份有限公司换股吸收合并浙江镇洋发展股份有限公司暨关联交易事项异议股东<em>现金</em><em>选择权</em><em>实施</em><em>公告</em>"
+            },
+            {
+              "acquirerCode": "",
+              "acquirerName": "",
+              "adjunctUrl": "finalpage/2026-11-26/1225688885.PDF",
+              "announceDate": "2026-11-26",
+              "cashOption": null,
+              "computable": false,
+              "currency": "CNY",
+              "dealType": "restructure",
+              "declareEnd": "",
+              "declareStart": "",
+              "eventKey": "d89814b38fee4fab8ae3f4b23d4e4b44fdb244dd",
+              "exchangeRatio": null,
+              "id": "f70be895acf6c383d0efcce7dc80bd99478cf9e8",
+              "offerPrice": null,
+              "pageUrl": "http://www.cninfo.com.cn/new/disclosure/detail?announcementId=1225688885&orgId=gssh0600185&stockCode=600185&announcementTime=2026-11-26",
+              "pool": "watch",
+              "recordDate": "",
+              "source": "cninfo",
+              "sourceUrl": "http://static.cninfo.com.cn/finalpage/2026-11-26/1225688885.PDF",
+              "targetCode": "600185",
+              "targetName": "珠免集团",
+              "title": "发行股份及支付现金<em>购买</em><em>资产</em><em>并</em><em>募集</em><em>配套</em><em>资金</em>暨关联交易<em>预案</em>摘要"
+            },
+            {
+              "acquirerCode": "",
+              "acquirerName": "",
+              "adjunctUrl": "finalpage/2026-11-24/1225683774.PDF",
+              "announceDate": "2026-11-24",
+              "cashOption": null,
+              "computable": true,
+              "currency": "CNY",
+              "dealType": "tender",
+              "declareEnd": "",
+              "declareStart": "",
+              "eventKey": "ec88610eb23b404b2730fb1b7638753345df6981",
+              "exchangeRatio": null,
+              "id": "010c0da7314b13699eb59ed1087f5c9297871a84",
+              "offerPrice": 6.27,
+              "pageUrl": "http://www.cninfo.com.cn/new/disclosure/detail?announcementId=1225683774&orgId=gssz0000635&stockCode=000635&announcementTime=2026-11-24",
+              "pool": "main",
+              "recordDate": "",
+              "source": "cninfo",
+              "sourceUrl": "http://static.cninfo.com.cn/finalpage/2026-11-24/1225683774.PDF",
+              "targetCode": "000635",
+              "targetName": "英 力 特",
+              "title": "<em>要约</em><em>收购</em><em>报告书</em>摘要"
+            }
+          ],
+          "quotes": {
+            "000016": 2.46,
+            "000582": 7.77,
+            "000635": 7.55,
+            "000659": 2.23,
+            "000831": 44.09,
+            "000911": 4.7,
+            "002129": 7.99,
+            "002241": 22.23,
+            "002388": 5.74,
+            "002472": 40.89,
+            "002528": 5.8,
+            "002675": 12.06,
+            "002813": 23.62,
+            "002827": 56.11,
+            "002870": 32.75,
+            "300449": 5.91,
+            "300746": 14.36,
+            "300862": 30.64,
+            "301314": 45.1,
+            "301468": 25.89,
+            "600185": 4.82,
+            "600293": 3.21,
+            "600438": 11.6,
+            "600567": 1.01,
+            "600738": 3.87,
+            "600929": 4.52,
+            "601059": 15.56,
+            "601198": 13.06,
+            "601238": 4.4,
+            "601326": 3.52,
+            "601995": 26.5,
+            "603159": 20.8,
+            "603183": 4.78,
+            "603213": 14.75,
+            "603400": 32.84,
+            "603580": 58.4,
+            "603950": 32.49,
+            "605303": 19.22,
+            "688072": 600.74,
+            "688432": 38.73,
+            "688689": 33.66,
+            "688798": 60.71,
+            "920675": 6.64
+          }
+        },
+        "meta": {}
+      }
+    },
+    {
+      "key": "workout.query",
+      "kwargs": {
+        "symbol": "600567"
+      },
+      "ec": 1151.0,
+      "result": [
+        {
+          "acquirerCode": "",
+          "acquirerName": "",
+          "adjunctUrl": "finalpage/2026-12-02/1225700242.PDF",
+          "announceDate": "2026-12-02",
+          "cashOption": null,
+          "computable": true,
+          "currency": "CNY",
+          "dealType": "tender",
+          "declareEnd": "",
+          "declareStart": "",
+          "eventKey": "02d5fde39a3ce7fc9e7b9c3835cd22c0b5375d72",
+          "exchangeRatio": null,
+          "id": "57d9b06666ffdb56f19c1f5508a9b0a81c9c4e7d",
+          "offerPrice": 1.18,
+          "pageUrl": "http://www.cninfo.com.cn/new/disclosure/detail?announcementId=1225700242&orgId=gssh0600567&stockCode=600567&announcementTime=2026-12-02",
+          "pool": "main",
+          "recordDate": "",
+          "source": "cninfo",
+          "sourceUrl": "http://static.cninfo.com.cn/finalpage/2026-12-02/1225700242.PDF",
+          "targetCode": "600567",
+          "targetName": "山鹰国际",
+          "title": "山鹰国际控股股份公司<em>要约</em><em>收购</em><em>报告书</em>"
+        }
+      ]
+    },
+    {
+      "key": "intl.query_ccass",
+      "kwargs": {
+        "symbol": "00700",
+        "limit": 10
+      },
+      "ec": 1124.0,
+      "result": [
+        {
+          "participant_id": "C00019",
+          "participant_name": "THE HONGKONG AND SHANGHAI BANKING",
+          "pct_of_issued": 0.32280000000000003,
+          "query_date": "2026-12-02",
+          "shareholding": 2935543657
+        },
+        {
+          "participant_id": "A00003",
+          "participant_name": "CHINA SECURITIES DEPOSITORY AND CLEARING",
+          "pct_of_issued": 0.0689,
+          "query_date": "2026-12-02",
+          "shareholding": 627333826
+        },
+        {
+          "participant_id": "C00010",
+          "participant_name": "CITIBANK N.A.",
+          "pct_of_issued": 0.0652,
+          "query_date": "2026-12-02",
+          "shareholding": 593701919
+        },
+        {
+          "participant_id": "A00004",
+          "participant_name": "CHINA SECURITIES DEPOSITORY AND CLEARING",
+          "pct_of_issued": 0.053099999999999994,
+          "query_date": "2026-12-02",
+          "shareholding": 483162888
+        },
+        {
+          "participant_id": "B01451",
+          "participant_name": "GOLDMAN SACHS (ASIA) SECURITIES LTD",
+          "pct_of_issued": 0.0404,
+          "query_date": "2026-12-02",
+          "shareholding": 367949458
+        },
+        {
+          "participant_id": "C00039",
+          "participant_name": "STANDARD CHARTERED BANK (HONG KONG) LTD",
+          "pct_of_issued": 0.0385,
+          "query_date": "2026-12-02",
+          "shareholding": 350438561
+        }
+      ]
+    },
+    {
+      "key": "intl.query_shareholders",
+      "kwargs": {
+        "symbol": "00700",
+        "limit": 10
+      },
+      "ec": 1760.0,
+      "result": [
+        {
+          "equity_type": "董事",
+          "hold_identity": "受控制企业权益",
+          "holder_name": "马化腾",
+          "notice_date": "2026-08-25",
+          "report_date": "2026-06-30",
+          "shares_type": "普通股",
+          "total_shares": 804859700,
+          "total_shares_ratio": 0.088522
+        },
+        {
+          "equity_type": "董事",
+          "hold_identity": "实益拥有人,家族权益",
+          "holder_name": "Ian Charles Stone",
+          "notice_date": "2026-08-25",
+          "report_date": "2026-06-30",
+          "shares_type": "普通股",
+          "total_shares": 333733,
+          "total_shares_ratio": 3.7000000000000005e-05
+        },
+        {
+          "equity_type": "董事",
+          "hold_identity": "实益拥有人",
+          "holder_name": "李东生",
+          "notice_date": "2026-08-25",
+          "report_date": "2026-06-30",
+          "shares_type": "普通股",
+          "total_shares": 92241,
+          "total_shares_ratio": 1e-05
+        },
+        {
+          "equity_type": "董事",
+          "hold_identity": "实益拥有人",
+          "holder_name": "柯杨",
+          "notice_date": "2026-08-25",
+          "report_date": "2026-06-30",
+          "shares_type": "普通股",
+          "total_shares": 74610,
+          "total_shares_ratio": 8.000000000000001e-06
+        },
+        {
+          "equity_type": "董事",
+          "hold_identity": "实益拥有人",
+          "holder_name": "杨绍信",
+          "notice_date": "2026-08-25",
+          "report_date": "2026-06-30",
+          "shares_type": "普通股",
+          "total_shares": 63494,
+          "total_shares_ratio": 7e-06
+        },
+        {
+          "equity_type": "董事",
+          "hold_identity": "实益拥有人",
+          "holder_name": "张秀兰",
+          "notice_date": "2026-08-25",
+          "report_date": "2026-06-30",
+          "shares_type": "普通股",
+          "total_shares": 44172,
+          "total_shares_ratio": 5e-06
+        }
+      ]
+    },
+    {
+      "key": "intl.query_org_rating",
+      "kwargs": {
+        "symbol": "00700",
+        "limit": 10
+      },
+      "ec": 1398.0,
+      "result": [
+        {
+          "org_name": "华安证券股份有限公司",
+          "pre_rating_name": "买入",
+          "pre_target_price": null,
+          "publish_date": "2026-11-25",
+          "rating_name": "买入",
+          "target_price": null
+        },
+        {
+          "org_name": "交银国际证券有限公司",
+          "pre_rating_name": "买入",
+          "pre_target_price": null,
+          "publish_date": "2026-11-25",
+          "rating_name": "买入",
+          "target_price": "488.0"
+        },
+        {
+          "org_name": "国联民生证券股份有限公司",
+          "pre_rating_name": "推荐",
+          "pre_target_price": null,
+          "publish_date": "2026-11-25",
+          "rating_name": "推荐",
+          "target_price": null
+        },
+        {
+          "org_name": "华兴证券(香港)有限公司",
+          "pre_rating_name": "买入",
+          "pre_target_price": "668.0",
+          "publish_date": "2026-11-24",
+          "rating_name": "买入",
+          "target_price": "600.0"
+        },
+        {
+          "org_name": "财通证券股份有限公司",
+          "pre_rating_name": "增持",
+          "pre_target_price": null,
+          "publish_date": "2026-11-23",
+          "rating_name": "增持",
+          "target_price": null
+        },
+        {
+          "org_name": "国海证券股份有限公司",
+          "pre_rating_name": "买入",
+          "pre_target_price": null,
+          "publish_date": "2026-11-23",
+          "rating_name": "买入",
+          "target_price": "539.0"
+        }
+      ]
+    },
+    {
+      "key": "intl.query_profit_forecast",
+      "kwargs": {
+        "symbol": "00700",
+        "limit": 10
+      },
+      "ec": 598.0,
+      "result": [
+        {
+          "currency": "CNY",
+          "dps": 497.5,
+          "eps": 2648.0,
+          "fiscal_year": 2028,
+          "high": 299900,
+          "low": 187607,
+          "nav": null,
+          "net_profit": 245784.0
+        },
+        {
+          "currency": "CNY",
+          "dps": 470.0,
+          "eps": 2478.9,
+          "fiscal_year": 2027,
+          "high": 280700,
+          "low": 191503,
+          "nav": null,
+          "net_profit": 219490.5
+        },
+        {
+          "currency": "CNY",
+          "dps": 479.0,
+          "eps": 2493.55,
+          "fiscal_year": 2026,
+          "high": 265300,
+          "low": 206235,
+          "nav": null,
+          "net_profit": 226795.0
+        }
+      ]
+    },
+    {
+      "key": "intl.query_profit_forecast_detail",
+      "kwargs": {
+        "symbol": "00700",
+        "limit": 10
+      },
+      "ec": 2813.0,
+      "result": [
+        {
+          "currency": "CNY",
+          "dps": null,
+          "eps": 2805.0,
+          "fiscal_year": 2026,
+          "net_profit": 230228,
+          "org_name": "海通",
+          "publish_date": "2026-11-25",
+          "rating_name": "增持",
+          "target_price": 430.0,
+          "target_price_currency": "HKD"
+        },
+        {
+          "currency": "CNY",
+          "dps": null,
+          "eps": 2491.0,
+          "fiscal_year": 2027,
+          "net_profit": 199527,
+          "org_name": "海通",
+          "publish_date": "2026-11-25",
+          "rating_name": "",
+          "target_price": null,
+          "target_price_currency": ""
+        },
+        {
+          "currency": "CNY",
+          "dps": null,
+          "eps": 2362.0,
+          "fiscal_year": 2028,
+          "net_profit": 187607,
+          "org_name": "海通",
+          "publish_date": "2026-11-25",
+          "rating_name": "",
+          "target_price": null,
+          "target_price_currency": ""
+        },
+        {
+          "currency": "CNY",
+          "dps": 472.0,
+          "eps": 2844.0,
+          "fiscal_year": 2026,
+          "net_profit": 224083,
+          "org_name": "美银",
+          "publish_date": "2026-11-23",
+          "rating_name": "买入",
+          "target_price": 700.0,
+          "target_price_currency": "HKD"
+        },
+        {
+          "currency": "CNY",
+          "dps": 493.0,
+          "eps": 2580.0,
+          "fiscal_year": 2027,
+          "net_profit": 191503,
+          "org_name": "美银",
+          "publish_date": "2026-11-23",
+          "rating_name": "",
+          "target_price": null,
+          "target_price_currency": ""
+        },
+        {
+          "currency": "CNY",
+          "dps": 423.0,
+          "eps": 2648.0,
+          "fiscal_year": 2028,
+          "net_profit": 196785,
+          "org_name": "美银",
+          "publish_date": "2026-11-23",
+          "rating_name": "",
+          "target_price": null,
+          "target_price_currency": ""
+        }
+      ]
+    },
+    {
+      "key": "intl.query_sellshort",
+      "kwargs": {
+        "symbol": "00700",
+        "limit": 10
+      },
+      "ec": 2534.0,
+      "result": [
+        {
+          "cur_price": 345.0,
+          "short_amt": 711586000,
+          "short_avg_price": 343.78,
+          "short_to_tot_rate": 0.0862,
+          "short_vol": 2069900,
+          "total_amt": 8252315400.0,
+          "trade_date": "2026-12-02"
+        },
+        {
+          "cur_price": 350.0,
+          "short_amt": 898092600,
+          "short_avg_price": 349.59,
+          "short_to_tot_rate": 0.1246,
+          "short_vol": 2569000,
+          "total_amt": 7209767400.0,
+          "trade_date": "2026-12-01"
+        },
+        {
+          "cur_price": 359.2,
+          "short_amt": 2117857300,
+          "short_avg_price": 357.82,
+          "short_to_tot_rate": 0.1594,
+          "short_vol": 5918800,
+          "total_amt": 13283293100.0,
+          "trade_date": "2026-11-30"
+        },
+        {
+          "cur_price": 352.0,
+          "short_amt": 1069894800,
+          "short_avg_price": 349.62,
+          "short_to_tot_rate": 0.0863,
+          "short_vol": 3060200,
+          "total_amt": 12403560900.0,
+          "trade_date": "2026-11-27"
+        },
+        {
+          "cur_price": 341.0,
+          "short_amt": 695758800,
+          "short_avg_price": 343.52,
+          "short_to_tot_rate": 0.0891,
+          "short_vol": 2025400,
+          "total_amt": 7809139399.999999,
+          "trade_date": "2026-11-26"
+        },
+        {
+          "cur_price": 337.4,
+          "short_amt": 582869900,
+          "short_avg_price": 342.84,
+          "short_to_tot_rate": 0.0724,
+          "short_vol": 1700100,
+          "total_amt": 8047984800.0,
+          "trade_date": "2026-11-25"
+        }
+      ]
     }
   ]
 }

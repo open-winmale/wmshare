@@ -155,6 +155,7 @@ class Catalog:
         return {
             **fn,
             "domain": domain_id,
+            "markets": fn.get("markets") or self.domains[domain_id].get("markets"),
             "inventory_example": inv.get("example", ""),
             "returns_shape": shape or inv.get("returns_shape"),
             "min_args": inv.get("min_args"),

@@ -4,6 +4,7 @@ cn: 大宗交易
 kind: raw
 category: market
 priority: P1
+markets: [cn]
 description: A 股大宗交易（日频全市场）——指定交易日全市场大宗明细（成交额降序）与
   单票历史。额=元、量=股、价=元（上游 vol 万股/amount 万元已 ×1e4），日期=ISO。
 data_origin: [平台数据服务]

@@ -4,6 +4,7 @@ cn: 定期报告清单
 kind: raw
 category: disclosure
 priority: P0
+markets: [cn]
 description: 年报/半年报/季报清单（报告期、标题、PDF 链接）。与 fund.statements
   （结构化数字）分工：清单与原文链接走本域，结构化科目数字走三表。
 data_origin: [交易所披露]

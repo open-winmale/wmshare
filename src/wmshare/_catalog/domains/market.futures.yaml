@@ -4,6 +4,7 @@ cn: 期货
 kind: raw
 category: market
 priority: P1
+markets: [cn]
 description: 国内期货辅助读面。主力连续行情经 `futures.query_bars`（store 直读，
   cli.futures.get / snapshot / bars）或 FUT 前缀指标码 + `fut_symbol`（eval 点读）；
   本域目录函数提供**换月映射**——主力连续码 → 当日实际合约（换月追踪，随日线日更）

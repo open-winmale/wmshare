@@ -4,6 +4,7 @@ cn: 每日估值
 kind: computed
 category: fundamentals
 priority: P0
+markets: [cn]
 description: 个股每日估值宽表（服务端物化 alt.valuation_daily，airflow
   pipeline.cn.valuation_daily 每日 17:05 物化。**引擎估值通常 T+1 交付**：
   最新行通常为上一交易日（引擎当日提前交付时落当日，17:30 前未交付回退 T-1）。

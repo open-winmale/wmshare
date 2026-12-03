@@ -4,6 +4,7 @@ cn: 期权
 kind: raw
 category: market
 priority: P2
+markets: [cn]
 description: A 股期权（仅金融期权 SSE/SZSE/CFFEX 起步）——标的全部合约主档、单合约
   日行情与 T 型截面。价=元、量=张（1 手=1 张）、日期=ISO。
 data_origin: [平台数据服务]

@@ -97,6 +97,88 @@ def test_normalize_symbol_non_us_keeps_suffix():
     assert normalize_symbol("AAPL.O", market="hk", catalog=load()) == "AAPL.O"
 
 
+@pytest.mark.parametrize("raw,market,expected", [
+    ("00700.HK", "cn", "00700"),
+    ("hk.00700", "cn", "00700"),
+    ("700.HK", "cn", "00700"),
+    ("hk.700", "cn", "00700"),
+    ("700", "hk", "00700"),
+    ("us.AAPL", "cn", "AAPL"),
+    ("us.BRK.B", "cn", "BRK_B"),
+])
+def test_normalize_symbol_hk_and_us_explicit_markers(raw, market, expected):
+    assert normalize_symbol(raw, market=market, catalog=load()) == expected
+
+
+def test_call_limit_non_positive_fail_fast(cli):
+    """limit/n <= 0 客户端 0 EC 前置拦截（board.concept_list default=0 除外）。"""
+    with pytest.raises(UsageError) as exc:
+        cli.call("kline.query_bars", sym="600519", limit=0)
+    assert exc.value.code == "params"
+    with pytest.raises(UsageError) as exc2:
+        cli.call("intl.query_sellshort", sym="00700", limit=-5)
+    assert exc2.value.code == "params"
+    # 0 网关请求
+    assert not [x for x in cli.session.calls if x["url"].endswith("/xs/eval")]
+
+
+def test_call_market_guard_rejects_wrong_market_and_autoroutes_symbolless(cli):
+    """目录 markets 单一源守卫：错市场标的 0 EC 拒绝；无标的跨市场接口自动路由。"""
+    # A 股专属 margin 传港股 00700 → 0 EC 报错（不再静默空表）
+    with pytest.raises(UsageError) as exc:
+        cli.margin.query("00700")
+    assert exc.value.code == "market"
+    # 港股专属 query_profit_forecast 传 A 股 600519 → 0 EC 报错
+    with pytest.raises(UsageError) as exc2:
+        cli.intl.query_profit_forecast("600519")
+    assert exc2.value.code == "market"
+    assert not [x for x in cli.session.calls if x["url"].endswith("/xs/eval")]
+    # 无标的美股面在 cn 默认客户端自动路由到 market="us"
+    cli.intl.filing_forms()
+    assert last_ev(cli)["market"] == "us"
+
+
+def test_date_order_fail_fast_across_range_methods(cli):
+    """begin > end 客户端 0 EC 拦截（覆盖 7 个补齐后的区间接口）。"""
+    for call in (
+        lambda: cli.stocks.suspend_history("600519", begin="2026-06-01", end="2026-01-01"),
+        lambda: cli.index.members_history("index.hs300", begin="2026-06-01", end="2026-01-01"),
+        lambda: cli.intl.query_filings("AAPL", begin="2026-06-01", end="2026-01-01"),
+        lambda: cli.fx.bars("USD", begin="2026-06-01", end="2026-01-01"),
+        lambda: cli.us_macro.points("DGS10", begin="2026-06-01", end="2026-01-01"),
+        lambda: cli.valuation.daily_basic("600519", begin="2026-06-01", end="2026-01-01"),
+        lambda: cli.intl.query_sellshort("00700", begin="2026-06-01", end="2026-01-01"),
+        lambda: cli.intl.query_profit_forecast_detail("00700", begin="2026-06-01", end="2026-01-01"),
+    ):
+        with pytest.raises(UsageError) as exc:
+            call()
+        assert exc.value.code == "range"
+    assert not [x for x in cli.session.calls if x["url"].endswith("/xs/eval")]
+
+
+def test_intl_filtered_routing_and_narrow_normalizers(cli):
+    """intl 按需筛选自动路由到独立窄 Schema 函数且保持旧调用兼容。"""
+    cli.intl.query_profit_forecast_detail("00700", limit=5)
+    ev1 = last_ev(cli)
+    assert 'intl.fmt_profit_forecast_detail(__r)' in ev1["xs_lines"][-1]
+    assert 'intl.query_profit_forecast_detail("00700", 5)' in ev1["xs_lines"][0]
+
+    cli.intl.query_profit_forecast_detail("00700", fiscal_year=2026, org_name="美银", begin="2026-10-01", limit=10)
+    ev2 = last_ev(cli)
+    assert 'intl.query_profit_forecast_detail_filtered("00700", 2026, "美银", "2026-10-01", "", 10)' in ev2["xs_lines"][0]
+    assert 'intl.fmt_profit_forecast_detail(__r)' in ev2["xs_lines"][-1]
+
+    cli.intl.query_sellshort("00700", begin="2026-11-01", end="2026-12-02", limit=10)
+    ev3 = last_ev(cli)
+    assert 'intl.query_hk_sellshort("00700", "2026-11-01", "2026-12-02", 10)' in ev3["xs_lines"][0]
+    assert 'intl.fmt_hk_sellshort(__r)' in ev3["xs_lines"][-1]
+
+    cli.intl.query_sellshort("BRK_B", begin="2025-01-01", end="2026-12-01", limit=10)
+    ev4 = last_ev(cli)
+    assert 'intl.query_us_short_interest("BRK_B", "2025-01-01", "2026-12-01", 10)' in ev4["xs_lines"][0]
+    assert 'intl.fmt_us_short_interest(__r)' in ev4["xs_lines"][-1]
+
+
 def test_call_normalizes_symbol_everywhere(cli):
     cli.call("kline.query_bars", sym="sh.600519.SH", limit=1)
     ev = last_ev(cli)

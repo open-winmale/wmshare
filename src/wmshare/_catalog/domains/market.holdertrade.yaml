@@ -4,6 +4,7 @@ cn: 股东增减持
 kind: raw
 category: market
 priority: P2
+markets: [cn]
 description: A 股股东增减持（按公告日全市场）——指定公告日全市场增减持明细（变动股数
   降序）与单票历史。量=股、率=小数（上游百分数已 ×0.01）、价=元，日期=ISO 公告日。
 data_origin: [平台数据服务]

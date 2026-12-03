@@ -4,6 +4,7 @@ cn: 证券与行业基础
 kind: computed
 category: market
 priority: P1
+markets: [cn, hk, us]
 description: 证券基础库——全市场证券列表（代码/名称/交易所/三级行业/上市日期/ST）、
   行业目录（申万 sw2021、恒生 hsi）、行业成分股（支持行业键/代码/中文名）、
   涨跌停价快照、ST/停复牌变动史。代码池与行业过滤的取数底座；行情/指标等按 symbol 走各自域。

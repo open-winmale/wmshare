@@ -68,6 +68,9 @@ DEFAULT_SYMBOLS = {"cn": "600519", "hk": "00700", "us": "AAPL"}
 
 _SYM_PREFIX = re.compile(r"^(?:cn|sh|sz|bj)\.", re.IGNORECASE)
 _SYM_SUFFIX = re.compile(r"\.(?:SH|SZ|BJ)$", re.IGNORECASE)
+_HK_PREFIX = re.compile(r"^hk\.", re.IGNORECASE)
+_HK_SUFFIX = re.compile(r"\.HK$", re.IGNORECASE)
+_US_PREFIX = re.compile(r"^us\.", re.IGNORECASE)
 # 美股：交易所后缀（AAPL.O=纳斯达克、BRK.N=纽交所 …）与类别股分隔符。
 # 上游 symbol 注册表只有裸代码（AAPL、BRK_B）：带后缀的代码会被网关当作宏观序列
 # （SYMBOL_TYPE_MACRO），跳过 SETCURSOR，指标脚本里的 symbol 变量因此未绑定——
@@ -101,19 +104,28 @@ def _normalize_us(s: str, catalog: "Catalog | None") -> str:
 
 def normalize_symbol(symbol: str, *, market: str | None = None,
                      catalog: "Catalog | None" = None) -> str:
-    """标的代码归一：去 cn./sh./sz./bj. 前缀与 .SH/.SZ/.BJ 后缀，字母转大写。
+    """三市场对称标的代码归一：
+    - A 股：去 ``cn./sh./sz./bj.`` 前缀与 ``.SH/.SZ/.BJ`` 后缀；
+    - 港股：去 ``hk.`` 前缀与 ``.HK`` 后缀，港股语境或显式 HK 标记下 1–4 位数字左补零至 5 位（``700.HK``/``hk.700`` → ``00700``）；
+    - 美股：去 ``us.`` 前缀，在 ``market="us"`` 或显式美股后缀/类别写法下按代码表消解（``AAPL.O`` → ``AAPL``、``BRK.B``/``BRK-B`` → ``BRK_B``）。
 
-    传 ``market="us"`` + ``catalog`` 时，再按随包美股代码表消解交易所后缀与类别股
-    写法：``AAPL.O`` → ``AAPL``、``BRK.B``／``BRK-B`` → ``BRK_B``。改名仅在代码表
-    命中时发生（未命中保持原样，不猜）。
-
-    例：``sh.600519.SH`` → ``600519``；``cn.000001`` → ``000001``；``aapl`` → ``AAPL``。
+    例：``sh.600519.SH`` → ``600519``；``00700.HK`` → ``00700``；``aapl`` → ``AAPL``。
     """
     s = str(symbol).strip()
+    is_hk_explicit = bool(_HK_PREFIX.match(s) or _HK_SUFFIX.search(s))
+    is_us_explicit = bool(_US_PREFIX.match(s))
     s = _SYM_PREFIX.sub("", s)
     s = _SYM_SUFFIX.sub("", s)
+    if is_hk_explicit:
+        s = _HK_PREFIX.sub("", s)
+        s = _HK_SUFFIX.sub("", s)
+    if is_us_explicit:
+        s = _US_PREFIX.sub("", s)
     s = s.upper()
-    if str(market or "").lower() == "us":
+    mkt = str(market or "").lower()
+    if (is_hk_explicit or mkt == "hk") and s.isdigit() and 1 <= len(s) <= 4:
+        s = s.zfill(5)
+    if mkt == "us" or is_us_explicit:
         s = _normalize_us(s, catalog)
     return s
 
@@ -333,6 +345,31 @@ def _days_between(begin: Any, end: Any) -> int:
         return 365
 
 
+# 友好门面名 → 目录实测成本模型名映射（确保用户传 cli.cost_estimate("us_macro.points")
+# 与传底层目录名 "fred.points_asc" 得到完全一致的实测档位，不再返 None）。
+_COST_FRIENDLY_ALIASES: dict[str, str] = {
+    "dividend.history": "bonus.query_list",
+    "dividend.last": "bonus.query_last",
+    "equity.buyback_snapshot": "buyback.snapshot",
+    "fx.bars": "fx.query_bars",
+    "index.trend": "indices.trend",
+    "kline.last": "kline.query_last",
+    "kline.live": "kline.query_last_live",
+    "kline.batch_live": "kline.query_last_live_many",
+    "macro.reserves": "reserve.list",
+    "macro.reserves_asof": "reserve.asof",
+    "macro.reserves_history": "reserve.query",
+    "moneyflow.last": "moneyflow.query_last",
+    "moneyflow.live": "moneyflow.query_last_live",
+    "notice.categories": "notice.type_keys",
+    "notice.category_regex": "notice.type_regex",
+    "us_macro.points": "fred.points_asc",
+    "us_macro.search": "fred.search",
+    "us_macro.series_meta": "fred.series_meta",
+    "us_macro.topics": "fred.topics",
+}
+
+
 def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
                   native_batch_min: int = 3) -> dict:
     """EC 消耗区间估算（纯离线，发不发请求都在此返回）。
@@ -340,9 +377,35 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
     ``Client.cost_estimate`` 的模型本体；没有成本模型的接口如实
     返回 ``ec_lo=ec_hi=None``（绝不编造数字）。
     """
-    out: dict[str, Any] = {"name": name, "requests": 1,
+    orig_name = name
+    name = _COST_FRIENDLY_ALIASES.get(name, name)
+    out: dict[str, Any] = {"name": orig_name, "requests": 1,
                            "ec_lo": None, "ec_hi": None, "model": "", "note": ""}
     p = params or {}
+    # 2026-12-03 实测高耗与面板校准档（来自 metering.ec_cost 实拍）：
+    if name == "calendar.days":
+        out.update(ec_lo=40, ec_hi=200, model="measured",
+                   note="交易日历区间点查（2026-12-03 实测 ≈50~150 EC，热缓存恒低）")
+        return out
+    if name in ("workout.board", "workout.query"):
+        out.update(ec_lo=1_100, ec_hi=80_000, model="measured",
+                   note="全市场要约事件表：当日冷首查 ≈75,000 EC，复跑走 m_workout_open:v1 "
+                        "memo 仅 ≈1,150 EC（2026-12-03 实测 board 1,128 / query 1,151）")
+        return out
+    if name == "statements.notes_index":
+        out.update(ec_lo=200_000, ec_hi=350_000, model="measured",
+                   note="红线高耗：全量年报附注索引扫描（2026-12-03 实测 294,951 EC，"
+                        "单次即超 MCP 默认预算帽，按需调用勿循环）")
+        return out
+    if name == "cbond.board":
+        out.update(ec_lo=50_000, ec_hi=80_000, model="measured",
+                   note="全市场可转债面板（2026-12-03 实测 64,403 EC，按日更新一次取全量）")
+        return out
+    if name == "option.chain" and not p.get("date"):
+        out.update(ec_lo=50_000, ec_hi=1_000_000, model="measured",
+                   note="未传 date 时可能触发大窗全链扫描（2026-12-03 实测触 1,000,000 EC 封顶）；"
+                        "强烈建议显式传近期 date=YYYY-MM-DD")
+        return out
     limit = p.get("limit") or p.get("n") or p.get("lim")
     rows = None
     try:
@@ -673,16 +736,15 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
                         "（2026-11-30 实测 5 行 1,069、120 行 25,458）；"
                         "复跑走版本键 memo ≈236 EC")
     elif name == "option.chain":
-        # 实测（2026-11-30 live，limit=200）：冷 = u 档读（已索引近乎免费）+
-        # 全所日行情档（memo 物化全所共用）+ CONOF 合并 ≈250 EC/行 × 合约全集
-        # （线性，与 limit 无关——截面前先合并全集）：510500 实测 466K（1,868 行）、
-        # 510300 757K（2,998 行）、588000 367K（1,452 行）；复跑走结果 memo ≈254。
+        # 实测（2026-12-03 live，script@21c6de8f TOPK 前置后）：先对主档行做 O(n)
+        # TOPK(cap) 选出目标合约再仅合并命中行，510050 limit=20 从旧 1M 封顶降至
+        # 冷 94,543 EC、同日复跑命中 m_option_chain:v5 memo 仅 254 EC。
         _oc = rows if (rows and rows > 0) else 200
         _oc = min(_oc, 500)
-        out.update(ec_lo=260, ec_hi=1_000_000, model="measured",
-                   note=f"limit={_oc} 冷态实测 37~95 万 EC，随标的合约全集行数线性"
-                        "（≈250 EC/行 × 1.4k~5.1k 行，大标的近 1M；2026-11-30"
-                        "实测）；首查新标的叠加 u 档冷读；复跑走结果 memo ≈254 EC")
+        out.update(ec_lo=250, ec_hi=120_000 + 200 * _oc, model="measured",
+                   note=f"limit={_oc}：2026-12-03 TOPK 前置优化后冷态约 9.5 万起（510050 "
+                        "limit=20 实测 94,543 EC，视标的合约全集大小浮动）；"
+                        "同日复跑命中结果 memo 仅 ≈254 EC")
     elif name == "futures.mapping":
         # 实测（2026-11-19 live）：窗口 13 行 冷 833 → 热 160 EC；
         # 全历史 4,287 行 冷 214,514 EC（CONOF 逐行计费），必须传窗口。
@@ -766,7 +828,7 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
         elif name == "fx.history":
             out.update(ec_lo=85, ec_hi=85, model="measured",
                        note="数据版本键缓存后恒定 ≈85 EC（n 大小不改变成本；冷首次同价）")
-        elif name == "fx.query_bars":
+        elif name in ("fx.query_bars", "fx.bars"):
             out.update(ec_lo=111, ec_hi=1_901, model="measured",
                        note="区间读面：冷态按行数（100 行 ≈1,901 EC）→ 热态走数据版本键"
                             "缓存 ≈111 EC")
@@ -1694,24 +1756,31 @@ class Client:
 
     # 市场推断白名单域：字母码 ticker 只在这些域推断为 us——其余域的字母参数可能是
     # 指标码/宏观码/品种码（macro、"Au99.99"），猜市场会把请求误路由到错误注册表。
-    _MARKET_INFER_ALPHA_PREFIXES = ("kline.", "notice.")
+    _MARKET_INFER_ALPHA_PREFIXES = ("kline.", "notice.", "intl.")
 
     def _resolve_call_market(self, name: str, sym_value: str | None,
                              kwargs: dict[str, Any]) -> str | None:
-        """解析本次调用的 market：显式 kwargs > 代码形态推断 > None（回落会话默认）。
+        """解析本次调用的 market：显式 kwargs > 标的显式前后缀/形态推断 > None（回落会话默认）。
 
         4.9.0 行为修正：此前 ``call()`` 从不向 eval 传 market，body.market 恒为
         会话默认（默认 "cn"）——5 位港股码在 cn 客户端发出必报 MARKET_MISMATCH；
         notice 族显式传的 market= 只是目录参数、落到 XS 脚本层，到不了网关路由
         读的 body 层（两层 market 互不校验）。推断与 ``_stmt_xs.infer_market``
-        同表（6 位=cn / 5 位=hk / 字母=us），但只认 5/6 位纯数字码，码长不足
-        不猜；显式 kwargs market 优先（不 pop，目录参数仍需它进脚本行）。
+        同表（6 位=cn / 5 位=hk / 字母=us），支持 ``00700.HK``/``hk.700``/``us.AAPL``
+        显式标记；显式 kwargs market 优先（不 pop，目录参数仍需它进脚本行）。
         """
         explicit = kwargs.get("market")
         if isinstance(explicit, str) and explicit.strip():
             return explicit.strip().lower()
         if sym_value:
-            s = str(sym_value).strip()
+            raw_s = str(sym_value).strip()
+            if _HK_PREFIX.match(raw_s) or _HK_SUFFIX.search(raw_s):
+                return "hk"
+            if _US_PREFIX.match(raw_s):
+                return "us"
+            if _SYM_PREFIX.match(raw_s) or _SYM_SUFFIX.search(raw_s):
+                return "cn"
+            s = self._canon_symbol(raw_s)
             if s.isdigit() and len(s) in (5, 6):
                 return infer_market(s)
             if not s.isdigit() and name.startswith(self._MARKET_INFER_ALPHA_PREFIXES):
@@ -1719,7 +1788,7 @@ class Client:
                 # 399300.INDEX 的市场由会话（或显式 market）决定。此前一律猜 us，
                 # 把 cn 指数查到 us 库 → index.bars/kline.bars(index.*) 全空
                 # （2026-12-03 生产实证）。
-                low = s.lower()
+                low = raw_s.lower()
                 if low.startswith(("index.", "industry.")) or low.endswith(".index"):
                     return None
                 return "us"
@@ -1844,6 +1913,19 @@ class Client:
                 _validate(p, kwargs[p["name"]])
             if not provided and "default" not in p and p.get("required"):
                 raise UsageError(f"{name}: 缺少必填参数 {p['name']}", code="params")
+        # 下界 Fail-Fast（0 EC）：limit/lim/n <= 0 不得穿透到服务端静默回落默认条数
+        # 或内核默认 200 行（docs/INTERFACE_SPEC.md §2.2 规则 3）；
+        # 目录显式声明 default=0 的受控枚举面（如 board.concept_list limit=0 全量）放行 0。
+        for p in params:
+            if p["name"] in ("limit", "lim", "n") and p["type"] in ("int", "any"):
+                if p["name"] in kwargs:
+                    v = kwargs[p["name"]]
+                    if isinstance(v, int) and not isinstance(v, bool):
+                        if v < 0 or (v == 0 and p.get("default") != 0):
+                            raise UsageError(
+                                f"{name}: {p['name']}={v} 必须为正整数（>= 1；"
+                                "不支持传 0 表示不限条数）",
+                                code="params")
         if self.max_limit is not None:
             # "n" 也是窗口根数参数（kline.bars / cbond.bars / cbond.kline_window 都用
             # n）——此前只认 limit/lim，导致 cbond.*(n=10**9) 完全绕过保险丝
@@ -1961,11 +2043,31 @@ class Client:
         symbol = DEFAULT_SYMBOLS.get(str(self.market or "cn").lower(), "600519")
         sym_value = None
         for p in params:
-            if p["name"] in kwargs and p["name"] in self.SYMBOL_PARAMS:
+            if (p["name"] in kwargs and p["name"] in self.SYMBOL_PARAMS
+                    and str(kwargs[p["name"]] or "").strip()):
                 sym_value = str(kwargs[p["name"]])
                 symbol = self._canon_symbol(sym_value)
                 break
         mkt = self._resolve_call_market(name, sym_value, kwargs)
+        # 目录单一源市场守卫（0 EC Fail-Fast）：
+        # - internal L1 辅助函数无市场绑定，跳过；
+        # - 无标的参数且未显式传 market= 时（如 intl.holdings13f_roster/filing_forms），
+        #   若会话默认市场不在函数允许集合，自动路由到函数首个允许市场（免建多市场客户端）；
+        # - 其余情形（错市场标的或显式传了不支持的 market=）前置抛 UsageError(code="market")。
+        allowed_markets = None if fn.get("internal") else fn.get("markets")
+        explicit_mkt = kwargs.get("market")
+        has_explicit_mkt = isinstance(explicit_mkt, str) and bool(explicit_mkt.strip())
+        if allowed_markets:
+            if mkt is None and sym_value is None and not has_explicit_mkt:
+                if str(self.market or "cn").lower() not in allowed_markets:
+                    mkt = allowed_markets[0]
+            effective_market = (mkt or str(self.market or "cn")).lower()
+            if effective_market not in allowed_markets:
+                raise UsageError(
+                    f"{name} 仅支持市场 {'/'.join(allowed_markets)}，"
+                    f"当前解析为 {effective_market}（标的 {sym_value or symbol}）；"
+                    "请切换对应市场标的或改用对应市场接口",
+                    code="market")
         if mkt is not None:
             # 锚点跟随本次市场：eval 内按 market 归一锚点、网关按 (symbol, market)
             # 对注册表校验——会话默认锚（如 cn=600519）撞 hk/us 求值必 MARKET_MISMATCH。

@@ -35,8 +35,19 @@ SAMPLES = {
     # begin 必传（4.9.6 按需取数护栏：缺省开区间按票 × 全窗口回拉）
     "symbols": ["600519"],
     "begin": "2026-11-01",
+    "market": "cn",
 }
 _BY_TYPE = {"string": "x", "int": 1, "float": 1.0, "bool": True, "array": [], "object": {}}
+_MARKET_SYMBOL = {"cn": "600519", "hk": "00700", "us": "AAPL"}
+
+
+def _sample_for_fn(fn: dict, name: str, typ: str):
+    markets = fn.get("markets") or ["cn"]
+    if name in ("symbol", "sym", "stk"):
+        return _MARKET_SYMBOL.get(markets[0], "600519")
+    if name == "market":
+        return markets[0]
+    return sample(name, typ)
 
 
 def sample(name: str, typ: str):
@@ -105,14 +116,24 @@ def test_core_interface_dispatches(cli, core_id):
     ns, method = core_id.split(".", 1)
     cls = FRIENDLY_NAMESPACES[ns]
     sig = inspect.signature(getattr(cls, method))
+    # 查底层函数允许市场，使 intl 等非 cn 域用对应市场样例标的（如 00700/AAPL）
+    fn_meta: dict = {}
+    for _, fns, fm, _, underlying in FRIENDLY_INDEX:
+        if fns == ns and fm == method:
+            key = underlying.split("[")[0].strip()
+            try:
+                fn_meta = CAT.function(key)
+            except Exception:
+                fn_meta = {}
+            break
     kwargs = {}
     for name, p in sig.parameters.items():
         if name == "self" or name.startswith("_") or p.default is not inspect.Parameter.empty:
             continue
         ann = p.annotation if isinstance(p.annotation, str) else "any"
-        kwargs[name] = sample(name, {"str": "string", "int": "int", "float": "float",
-                                     "bool": "bool", "list[str]": "array",
-                                     "list": "array", "dict": "object"}.get(ann, "any"))
+        kwargs[name] = _sample_for_fn(fn_meta, name, {"str": "string", "int": "int", "float": "float",
+                                      "bool": "bool", "list[str]": "array",
+                                      "list": "array", "dict": "object"}.get(ann, "any"))
     # 全可选签名但业务上需「至少给一个」定位参数（pdf_doc 读面）：
     # 必填循环拿不到参数时用 file_key 兜底，避免把合法前置校验当成缺陷。
     if not kwargs and "file_key" in sig.parameters:
@@ -131,7 +152,7 @@ def test_low_level_function_accepts_all_catalog_params(cli, full_name):
     """底层函数：把目录声明的每个参数都显式传入，必须全部被接受。"""
     fn = CAT.function(full_name)
     params = fn.get("params") or CAT.inventory_params(full_name)
-    kwargs = {p["name"]: sample(p["name"], p.get("type", "any")) for p in params}
+    kwargs = {p["name"]: _sample_for_fn(fn, p["name"], p.get("type", "any")) for p in params}
     if "limit" in kwargs and isinstance(kwargs["limit"], int):
         kwargs["limit"] = min(kwargs["limit"], 100)
     cli.call(full_name, **kwargs)
@@ -144,7 +165,7 @@ def test_low_level_function_required_only(cli, full_name):
     """只传必填参数也必须可调用（可选参数走目录默认值/省略）。"""
     fn = CAT.function(full_name)
     params = fn.get("params") or CAT.inventory_params(full_name)
-    kwargs = {p["name"]: sample(p["name"], p.get("type", "any"))
+    kwargs = {p["name"]: _sample_for_fn(fn, p["name"], p.get("type", "any"))
               for p in params if p.get("required") and "default" not in p}
     cli.call(full_name, **kwargs)
     assert last_xs(cli)[-1].startswith("return")

@@ -972,11 +972,24 @@ def intl(
     """Fetch HK/US disclosure-facing international facts through the selected market."""
     if action not in INTL_ACTIONS:
         raise ValueError(f"action 只支持 {'/'.join(INTL_ACTIONS)}")
-    selected_market = _market(market or runtime.market)
+    # 与 SDK 同源市场推断：未显式传 market 时，先按标的形态推断（5位/00700.HK→hk、字母→us），
+    # 再回落 runtime.market，消除「SDK 自动推断成功而 MCP 报错」的分裂行为。
+    if market:
+        selected_market = _market(market)
+    else:
+        from wmshare.client import normalize_symbol
+        raw_s = str(symbol or "").strip()
+        norm_s = normalize_symbol(raw_s)
+        if raw_s.lower().startswith("hk.") or raw_s.upper().endswith(".HK") or (norm_s.isdigit() and len(norm_s) == 5):
+            selected_market = "hk"
+        elif raw_s.lower().startswith("us.") or (norm_s and not norm_s.isdigit() and norm_s.replace("_", "").isalnum()):
+            selected_market = "us"
+        else:
+            selected_market = _market(runtime.market)
     if selected_market not in {"hk", "us"}:
         raise ValueError("intl API 只支持 market=hk/us；不要用 cn client")
     limit = _optional_limit(limit)
-    cli = runtime.client(market)
+    cli = runtime.client(selected_market)
     fn = getattr(cli.intl, action)
     sig_kwargs: dict[str, Any] = {"symbol": str(symbol)}
     if action != "issue_info":

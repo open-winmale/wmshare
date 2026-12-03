@@ -4,6 +4,7 @@ cn: 公告
 kind: raw
 category: disclosure
 priority: P0
+markets: [cn, hk, us]
 description: 公告检索（单票/日期/类别/区间）与公告信号（回购/减持/增持/股权激励证据行）。
   公告标题与元数据为资讯源直采；signal_* 为窗口判定的薄计算（证据行仍为公告原值）。
 data_origin: [披露公告库(含港股)]

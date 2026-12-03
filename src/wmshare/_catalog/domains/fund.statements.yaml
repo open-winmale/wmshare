@@ -4,6 +4,7 @@ cn: 财务报表
 kind: raw
 category: fundamentals
 priority: P0
+markets: [cn, hk, us]
 description: 三大报表科目原值（资产负债 / 利润 / 现金流）多期透视、合并 vs 母公司比较、
   报表目录树与审计意见——本域目录函数族服务平台内部页面（含合并/母公司口径、
   目录树与溯源列）。对外报表走 `cli.statements`（组合门面：三表 + 主要指标 ×

@@ -1,6 +1,6 @@
 # wmshare
 
-> 覆盖 A 股、港股、美股的 Python 财经数据 SDK：32 个数据域、392 个底层函数、2990 个指标码、201 个核心接口 + 23 个组合接口（共 224 个 friendly API）。BSD-3-Clause 开源；取数需开放平台凭证（环境变量 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。
+> 覆盖 A 股、港股、美股的 Python 财经数据 SDK：32 个数据域、405 个底层函数、2990 个指标码、201 个核心接口 + 23 个组合接口（共 224 个 friendly API）。BSD-3-Clause 开源；取数需开放平台凭证（环境变量 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。
 
 ## Docs
 
@@ -102,7 +102,7 @@
 
 ## 单位与守护声明（机器可读）
 
-> 共 109 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
+> 共 114 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
 
 - `blocktrade.by_date`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
 - `blocktrade.by_symbol`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
@@ -170,8 +170,13 @@
 - `income.rating_rows`: {"ranges": {"rows[].dividend_score": [0, 0.5], "rows[].payout": [0, 20], "rows[].score.total": [0, 100], "rows[].yield_ttm": [0, 0.5], "universe": [0, 100000.0]}}
 - `indices.weights`: {"ranges": {"weight": [0, 1]}}
 - `intl.query_ccass`: {"ranges": {"pct_of_issued": [0, 1]}, "units": {"pct_of_issued": "percent"}}
+- `intl.query_hk_sellshort`: {"ranges": {"short_amt": [0, 10000000000000.0], "short_to_tot_rate": [0, 1], "short_vol": [0, 1000000000000.0], "total_amt": [0, 100000000000000.0]}}
+- `intl.query_profit_forecast`: {"ranges": {"dps": [0, 10000.0], "eps": [-10000.0, 10000.0], "high": [-1000000.0, 1000000.0], "low": [-1000000.0, 1000000.0], "nav": [-10000.0, 10000.0], "net_profit": [-1000000.0, 1000000.0]}}
 - `intl.query_profit_forecast_detail`: {"ranges": {"dps": [0, 10000.0], "eps": [-10000.0, 10000.0], "net_profit": [-1000000.0, 1000000.0], "target_price": [0, 10000.0]}}
+- `intl.query_profit_forecast_detail_filtered`: {"ranges": {"dps": [0, 10000.0], "eps": [-10000.0, 10000.0], "net_profit": [-1000000.0, 1000000.0], "target_price": [0, 10000.0]}}
+- `intl.query_sellshort`: {"ranges": {"short_amt": [0, 10000000000000.0], "short_to_tot_rate": [0, 1], "short_vol": [0, 1000000000000.0], "total_amt": [0, 100000000000000.0]}}
 - `intl.query_shareholders`: {"ranges": {"total_shares_ratio": [0, 1]}}
+- `intl.query_us_short_interest`: {"ranges": {"cover_days": [0, 1000], "short_selling_shares": [0, 1000000000000.0]}}
 - `kline.query_at_anchor`: {"checks": ["volume_amount"], "ranges": {"percent": [-1, 30], "volume": [0, 1000000000000.0]}, "units": {"volume": "lot"}}
 - `kline.query_at_anchor_adj`: {"units": {"volume": "lot"}}
 - `kline.query_bars`: {"checks": ["volume_amount"], "ranges": {"percent": [-1, 30], "volume": [0, 1000000000000.0]}, "units": {"volume": "lot"}}

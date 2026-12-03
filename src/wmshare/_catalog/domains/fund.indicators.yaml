@@ -4,6 +4,7 @@ cn: 指标层
 kind: computed
 category: fundamentals
 priority: P0
+markets: [cn, hk, us]
 description: 平台公式计算的派生指标——数值不存在于任何披露文件中，由平台以行情/报表/股本/
   分红等原始数据计算得出。11 个指标组精选 78 个常用指标代码按用途分组；全量指标代码清单
   随包内数据目录分发（generated/metrics.json，以生成时计数为准）。

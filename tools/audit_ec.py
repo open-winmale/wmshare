@@ -66,6 +66,13 @@ HEAVY_PANEL: list[tuple[str, str, dict]] = [
      {"symbol": "600519", "begin": "2025-01-01", "end": "2025-12-31"}),
     ("全市场快照捷径", "kline.snapshot",
      {"symbol": [f"{i:06d}" for i in range(4000)]}),
+    # 2026-12-03 全量审计补登（50K–295K 高耗与红线接口回归跟踪）
+    ("可转债全市场面板", "cbond.board", {}),
+    ("全市场要约看板", "workout.board", {}),
+    ("单票要约条款", "workout.query", {"sym": "600567"}),
+    ("指数估值趋势（冷态 75K）", "indices.trend", {"key": "index.hs300", "window": "5y"}),
+    ("股息质量榜（物化/冷态 90K）", "income.rating_rows", {"top_n": 10}),
+    ("年报附注索引（红线 295K）", "statements.notes_index", {"symbol": "600519"}),
 ]
 
 

@@ -4,6 +4,7 @@ cn: 指数
 kind: computed
 category: market
 priority: P1
+markets: [cn]
 description: 指数维度数据——指数键列表、成分股（含市值/估值中枢，可按 mv/pe/pb/roe/ps
   排序）、权重股（披露权重降序）、指数与行业估值趋势（周频整体法 PE/PB，约 14 年，
   带 3/5/10 年分位）、宽基估值时序（整体法 PE/PB 季采样 + 当前值/股息率）。

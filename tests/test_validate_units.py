@@ -89,3 +89,21 @@ def test_invariant_unknown_code_is_rejected(tmp_path):
     broken["invariants"] = [{"id": "x", "desc": "y", "codes": ["$NOT_A_CODE"]}]
     errors = V.validate(*_write(tmp_path, broken, metrics, sidecar))
     assert any("目录外的码" in e for e in errors)
+
+
+def test_duplicate_yaml_keys_in_units_ledger_are_rejected(tmp_path):
+    _ledger, metrics, sidecar = _base()
+    units_path = tmp_path / "units.yaml"
+    metrics_path = tmp_path / "metrics.json"
+    sidecar_path = tmp_path / "metric_taxonomy.json"
+    units_path.write_text(
+        "schema_version: 1\noverrides:\n  $VOLUME:\n    base_unit: shares\n"
+        "    native_unit: lot\n    note: a\n  $VOLUME:\n    base_unit: shares\n"
+        "    native_unit: lot\n    note: b\n",
+        encoding="utf-8",
+    )
+    metrics_path.write_text(json.dumps(metrics), encoding="utf-8")
+    sidecar_path.write_text(json.dumps(sidecar), encoding="utf-8")
+    errors = V.validate(units_path, metrics_path, sidecar_path)
+    assert any("重复键 '$VOLUME'" in e for e in errors)
+

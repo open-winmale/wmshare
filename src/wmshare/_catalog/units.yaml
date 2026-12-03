@@ -93,6 +93,7 @@ facades:
       cash_ratio: percent
       other_ratio: percent
       fund_ratio: percent
+      ratio: percent      # portfolio.holdings[].ratio 十大重仓占净值比（原生百分数如 3.66 → 0.0366）
       net_asset: yi_yuan
       fd_share: yi_yuan
     invariant: "五类 *_ratio 合计 ≤ 1.0（换算后小数）；net_asset ≥ 0"

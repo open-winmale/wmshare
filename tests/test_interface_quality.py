@@ -330,3 +330,35 @@ def test_replay_unbacked_calls_raise_replay_unsupported():
             checked += 1
     assert checked > 150, f"只扫描到 {checked} 个回放方法，扫描面可能被改坏"
 
+
+def _api_pack_entries():
+    import json
+
+    pack = json.loads((REPO / "docs" / "api_pack.json").read_text(encoding="utf-8"))
+    for ns in pack.get("namespaces") or []:
+        yield from ns.get("interfaces") or []
+        yield from ns.get("composites") or []
+
+
+def test_api_pack_no_empty_param_desc():
+    """开放平台数据包 api_pack.json 的参数说明不得出现 D 档（空串或 '—'）。"""
+    missing = [
+        f"{item['key']}.{p['name']}"
+        for item in _api_pack_entries()
+        for p in item.get("params") or []
+        if not (p.get("desc") or "").strip() or (p.get("desc") or "").strip() == "—"
+    ]
+    assert not missing, f"api_pack.json 存在 D 档空参数说明：{missing[:10]}"
+
+
+def test_api_pack_no_return_prefix_leak():
+    """开放平台数据包 returns.desc 不得泄漏内部形态前缀（ARR · / MAP · / 标量 · / 数值 ·）。"""
+    prefixes = ("ARR · ", "MAP · ", "标量 · ", "数值 · ")
+    leaks = [
+        f"{item['key']}: {(item.get('returns') or {}).get('desc', '')[:40]}"
+        for item in _api_pack_entries()
+        if any(((item.get("returns") or {}).get("desc") or "").startswith(px) for px in prefixes)
+    ]
+    assert not leaks, f"api_pack.json returns.desc 泄漏内部形态前缀：{leaks[:10]}"
+
+

@@ -4,6 +4,7 @@ cn: 交易日历
 kind: raw
 category: market
 priority: P1
+markets: [cn, hk, us]
 description: 交易日历——区间交易日、是否开市、之后 N 个交易日。**按客户端市场路由**
   （cn → A 股交易所年历；hk → 港交所年历；us → NYSE 年历），回测/窗口计算的前置面
   （此前交易日历上游缺失，靠日 K 存在性隐式判定的坑就此移除）。

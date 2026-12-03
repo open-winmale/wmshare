@@ -1,9 +1,10 @@
 id: fund.estimates
-version: 1.1.1
+version: 1.2.0
 cn: 盈利预测与研报
 kind: raw
 category: fundamentals
 priority: P1
+markets: [cn]
 description: 卖方研究数据——机构盈利预测（逐年 EPS/PE，A=实际 E=预测）、预测明细
   （机构/研究员/归母净利/评级）、评级统计（综合评级与买卖家数按窗口）、个股研报列表。
   金额=元、EPS=元/股、PE=倍。
@@ -20,8 +21,52 @@ notes:
 functions:
   - {name: estimates.query_forecast, cn: 机构盈利预测, layer: L0, normalize_with: estimates.fmt_maps, ranges: {eps1: [0, 1.0e+4], eps2: [0, 1.0e+4], eps3: [0, 1.0e+4], eps4: [0, 1.0e+4], pe1: [0, 1.0e+4], pe2: [0, 1.0e+4], pe3: [0, 1.0e+4], pe4: [0, 1.0e+4]}}
   - {name: estimates.query_forecast_detail, cn: 盈利预测明细, layer: L0, normalize_with: estimates.fmt_maps, ranges: {eps1: [0, 1.0e+4], eps2: [0, 1.0e+4], eps3: [0, 1.0e+4], eps4: [0, 1.0e+4], pe1: [0, 1.0e+4], pe2: [0, 1.0e+4], pe3: [0, 1.0e+4], pe4: [0, 1.0e+4]}}
-  - {name: estimates.query_rating, cn: 评级统计, layer: L0, normalize_with: estimates.fmt_maps}
-  - {name: estimates.query_reports, cn: 个股研报, layer: L0, normalize_with: estimates.fmt_maps}
+  - {name: estimates.query_rating, cn: 评级统计, layer: L0, normalize_with: estimates.fmt_rating}
+  - {name: estimates.query_reports, cn: 个股研报, layer: L0, normalize_with: estimates.fmt_reports}
+  - name: estimates.fmt_rating
+    internal: true
+    cn: 综合评级窄行规范化
+    layer: L1
+    returns:
+      desc: ARR · 综合评级统计窄行（12 列，无预测/研报无关列）
+      shape:
+        kind: array
+        items:
+          kind: object
+          cn: 综合评级行
+          fields:
+            - {name: security_code, type: string, cn: 证券代码}
+            - {name: security_name, type: string, cn: 证券简称, optional: true}
+            - {name: date_type, type: string, cn: 统计窗口（如 1月内/3月内）, optional: true}
+            - {name: org_code, type: string, cn: 机构代码, optional: true}
+            - {name: compre_rating, type: string, cn: 综合评级, optional: true}
+            - {name: compre_rating_num, type: float64, cn: 综合评级数值, optional: true}
+            - {name: rating_org_num, type: float64, cn: 评级机构家数, optional: true}
+            - {name: rating_buy_num, type: float64, cn: 买入家数, optional: true}
+            - {name: rating_add_num, type: float64, cn: 增持家数, optional: true}
+            - {name: rating_neutral_num, type: float64, cn: 中性家数, optional: true}
+            - {name: rating_reduce_num, type: float64, cn: 减持家数, optional: true}
+            - {name: rating_sale_num, type: float64, cn: 卖出家数, optional: true}
+  - name: estimates.fmt_reports
+    internal: true
+    cn: 研报列表窄行规范化
+    layer: L1
+    returns:
+      desc: ARR · 个股研报窄行（8 列，publish_date 已由 epoch 归一为 YYYY-MM-DD）
+      shape:
+        kind: array
+        items:
+          kind: object
+          cn: 个股研报行
+          fields:
+            - {name: security_code, type: string, cn: 证券代码}
+            - {name: security_name, type: string, cn: 证券简称, optional: true}
+            - {name: publish_date, type: string, cn: 报告发布日（YYYY-MM-DD）}
+            - {name: title, type: string, cn: 报告标题}
+            - {name: org_sname, type: string, cn: 机构简称, optional: true}
+            - {name: rating, type: string, cn: 评级, optional: true}
+            - {name: industry, type: string, cn: 所属行业, optional: true}
+            - {name: report_url, type: string, cn: 报告链接, optional: true}
   - name: estimates.fmt_maps
     internal: true
     cn: 预测行规范化

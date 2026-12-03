@@ -7,8 +7,8 @@ def test_load_and_stats():
     cat = load()
     s = cat.stats()
     assert s["domains"] == 32, s  # +deriv.option（期权，2026-11-29）
-    assert s["functions"] == 392, s  # +holdertrade 3（4.7）+option 六函数（4.8）+kline.query_min_bars（4.9，2026-11-30）+notice.window_error（2026-12-02）+intl SEC 申报 3 +13F 3（2026-12-02）+intl.query_profit_forecast_detail（2026-12-02）
-    assert s["raw"] == 288 and s["computed"] == 104, s  # +holdertrade 3 全 raw（4.7）+option 6 全 raw（4.8）+min_bars raw（4.9）+window_error raw（2026-12-02）+intl SEC 申报 3+13F 3 全 raw（2026-12-02）+盈利预测明细 raw（2026-12-02）
+    assert s["functions"] == 405, s  # +intl/estimates 10 窄 normalizer + 3 区间/筛选查询（2026-12-03）
+    assert s["raw"] == 301 and s["computed"] == 104, s  # +13 全 raw（2026-12-03）
     assert s["metric_catalog_total"] == 2990, s  # 2983→2990：上游 catalog 2026-11-30 refresh（显示名批连带积压补账）
     assert s["upstream_rev"], "inventory 应锚定 upstream rev"
 
@@ -21,7 +21,7 @@ def test_macro_domain_contract():
     assert len(dom["functions"]) == 14  # +3 reserve（2026-11-23）
     fn = cat.function("macro.query")
     assert [p["name"] for p in fn["params"]] == ["code", "n"]
-    assert fn["params"][1]["default"] == 4
+    assert fn["params"][1]["default"] == 6  # 与 MacroApi.query / MCP 三层对齐（2026-12-03）
     assert "macro" in cat.inventory["preloaded_libs"]
 
 

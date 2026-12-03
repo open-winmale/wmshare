@@ -4,6 +4,7 @@ cn: 公告 PDF 全文
 kind: raw
 category: disclosure
 priority: P1
+markets: [cn]
 description: 公告 PDF 正文库——按票/日期/标题/状态检索、按 file_key/原文链接定位、
   读提取正文（pdftotext 预览）与财报 markdown/经营评述、查转换任务状态。
   notice.read_text 是公告口径的薄封装，本域提供库级检索与多形态读面。

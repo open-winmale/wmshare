@@ -4,6 +4,7 @@ cn: 场内基金（ETF）
 kind: computed
 category: market
 priority: P1
+markets: [cn]
 description: 场内交易基金（ETF）的产品档案、净值、份额、分红、持仓、资产配置、折溢价与
   榜单九视图。数据由平台 airflow 每日 22:30 灌库（LOF/封闭/场外/货基为生产端明确排除，
   不是欠账）；读取走 skillhub 脚本 skhub.etf_build，SDK 门面为 cli.etf 九方法，

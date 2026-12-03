@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——392 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——405 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -91,6 +91,15 @@ def _range_bounds(begin: str, end: str) -> tuple[date, date]:
         raise LimitError(
             f"区间跨度 {span} 天超过上限 {MAX_RANGE_DAYS} 天（5 年）；"
             "更早数据请缩短区间或分批用 limit 获取", code="range")
+    return b, e
+
+
+def _check_date_order(begin: str | None, end: str | None) -> tuple[str, str]:
+    """可选区间 (begin, end) 的 0 EC Fail-Fast 校验：归一 YYYY-MM-DD 且 begin <= end。"""
+    b = _normalize_date(begin) if begin else ""
+    e = _normalize_date(end) if end else ""
+    if b and e and b > e:
+        raise UsageError(f"begin({b}) 不能晚于 end({e})", code="range")
     return b, e
 
 
@@ -1331,9 +1340,8 @@ class IndexApi(_Api):
         k = (key or "").strip()
         if not k:
             raise UsageError("key 只支持非空指数键（见 keys()）", code="params")
-        xs = (
-            f'return indices.members_daily("{k}", "{begin or ""}", "{end or ""}")'
-        )
+        b, e = _check_date_order(begin, end)
+        xs = f'return indices.members_daily("{k}", "{b}", "{e}")'
         res = self._c.eval_result(xs)
         if not isinstance(res, dict):
             return {"ok": False, "as_of": "", "data": [], "meta": {"note": "upstream non-map"}}
@@ -1841,8 +1849,9 @@ class StocksApi(_Api):
         :returns: DataFrame/行表 · date/type（S=停牌 / R=复牌）/timing；
             长停个股每日一行，单次上限 2000 条
         """
+        b, e = _check_date_order(begin, end)
         rows = self._c.call("stocks.suspend_history", sym=symbol,
-                            begin=begin, end=end)
+                            begin=b, end=e)
         return _out(_sort_rows_by_date(rows))
 
     def name_history(self, symbol: str) -> Any:
@@ -2796,7 +2805,7 @@ class ValuationApi(_Api):
            仍是旧口径，同一条序列可能有一次跳变；需要口径一致的长历史请用
            ``total_mv``。
 
-        :param begin: ISO 起日（含），必传——缺省开区间按票回拉全窗口（上限 1,500 日文档，≈2~2.6 万 EC/票）
+        :param begin: ISO 起日（含），建议显式传入——缺省开区间按票回拉全窗口（上限 1,500 日文档，≈2~2.6 万 EC/票）
         :param end: ISO 止日（含），``None``/``""`` = 今天
         :param fields: list[str] / 逗号字符串 / ``None``（全部 10 个）
         :returns: 统一信封 ``{ok, as_of, data, meta}``；``data`` 为长表
@@ -2810,8 +2819,7 @@ class ValuationApi(_Api):
         ``begin`` 最省。
         """
         req = self._daily_fields(fields)
-        b = _normalize_date(begin) if begin else ""
-        e = _normalize_date(end) if end else ""
+        b, e = _check_date_order(begin, end)
         raw = self._c.call(
             "valuation.daily_basic", sym=symbol, begin=b, end=e, fields=req)
         if not isinstance(raw, dict):
@@ -2901,11 +2909,10 @@ class ValuationApi(_Api):
                 f" ≈{len(syms) * 1700:,} EC 量级；大清单建议先抽样确认口径",
                 stacklevel=2)
         req = self._daily_fields(fields)
+        b, e = _check_date_order(begin, end)
         raw = self._c.call(
             "valuation.daily_basic_multi", syms=syms,
-            begin=_normalize_date(begin) if begin else "",
-            end=_normalize_date(end) if end else "",
-            fields=req)
+            begin=b, end=e, fields=req)
         if not isinstance(raw, dict):
             return _envelope(False, {}, note="上游返回非 MAP")
         rows = list(raw.get("data") or [])
@@ -4284,12 +4291,11 @@ class IntlApi(_Api):
         return _out(self._c.call("intl.query_org_rating", sym=symbol, limit=limit))
 
     def query_profit_forecast(self, symbol: str, limit: int = 20) -> Any:
-        """港股盈利预测（市场一致预期汇总：财政年度/纯利/每股盈利等）。
+        """港股盈利预测（市场一致预期汇总：财政年度/币种/纯利/每股盈利等 8 列窄表）。
 
-        港股盈利预测场景：按财政年度的市场一致预期汇总行（纯利/每股盈利/
-        每股派息/每股资产净值/最高/最低），**无分券商数据**——``org_name``/
-        ``rating_name``/``target_price`` 恒为空串/空值；证券商/评级/目标价/
-        更新日期走 ``query_profit_forecast_detail()``。
+        港股盈利预测场景：按财政年度的市场一致预期汇总行（财政年度/币种/
+        纯利/每股盈利/每股派息/每股资产净值/最高/最低）；分券商明细
+        （证券商/评级/目标价/更新日期）走 ``query_profit_forecast_detail()``。
         数值为披露原文口径**不做换算**，币种随披露主体（``currency`` 列
         =CNY/HKD/USD 等）：纯利=百万披露币、每股盈利/每股派息=分或仙
         （如 00700 每股 2493.55 分 = 24.94 元人民币、00005 每股 167.1 美仙
@@ -4297,31 +4303,72 @@ class IntlApi(_Api):
 
         :param limit: 条数，默认 20
         """
-        return _out(self._c.call("intl.query_profit_forecast", sym=symbol,limit=limit, ))
+        return _out(self._c.call("intl.query_profit_forecast", sym=symbol, limit=limit))
 
-    def query_profit_forecast_detail(self, symbol: str, limit: int = 20) -> Any:
-        """港股盈利预测明细（分券商：证券商/评级/目标价/更新日期）。
+    def query_profit_forecast_detail(
+        self,
+        symbol: str,
+        limit: int = 20,
+        *,
+        fiscal_year: int | None = None,
+        org_name: str | None = None,
+        begin: str | None = None,
+        end: str | None = None,
+    ) -> Any:
+        """港股盈利预测明细（分券商 10 列窄表，支持按财年/券商/日期窗按需筛选）。
 
-        港股卖方预测明细场景：逐券商逐财年的预测行（证券商/纯利/每股盈利/
-        每股派息/评级/目标价(港元)/更新日期），按更新日期降序——跟踪单家
-        券商的预测调整与目标价变化。一致预期汇总（逐年聚合口径）用
+        港股卖方预测明细场景：逐券商逐财年的预测行（发布日/证券商/财政年度/
+        币种/纯利/每股盈利/每股派息/评级/目标价/目标价币种），按更新日期降序——
+        跟踪单家券商的预测调整与目标价变化。一致预期汇总（逐年聚合口径）用
         ``query_profit_forecast()``；纯评级流水走 ``query_org_rating()``。
         单位口径同上：纯利=百万披露币（``currency`` 列）、每股=分/仙、
-        目标价=港元原值，不做汇率换算。
+        目标价币种见独立列 ``target_price_currency``（HKD），不做汇率换算。
 
         :param limit: 条数，默认 20
+        :param fiscal_year: 财政年度过滤（如 2026）；缺省不过滤
+        :param org_name: 券商名子串过滤（如 ``"美银"``）；缺省不过滤
+        :param begin: 更新日期起（含，YYYY-MM-DD）；缺省不过滤
+        :param end: 更新日期止（含，YYYY-MM-DD）；缺省不过滤
         """
+        _check_date_order(begin, end)
+        if any(v is not None and v != "" for v in (fiscal_year, org_name, begin, end)):
+            return _out(self._c.call(
+                "intl.query_profit_forecast_detail_filtered",
+                sym=symbol,
+                fiscal_year=int(fiscal_year) if fiscal_year is not None else 0,
+                org_name=org_name or "",
+                begin=begin or "",
+                end=end or "",
+                limit=limit,
+            ))
         return _out(self._c.call("intl.query_profit_forecast_detail",
                                  sym=symbol, limit=limit))
 
-    def query_sellshort(self, symbol: str, limit: int = 20) -> Any:
-        """港美沽空（沽空量/占比，shares=股）。
+    def query_sellshort(
+        self,
+        symbol: str,
+        limit: int = 20,
+        *,
+        begin: str | None = None,
+        end: str | None = None,
+    ) -> Any:
+        """港美沽空（港股 7 列日频卖空成交 / 美股 3 列双周未平仓空头，支持日期区间筛选）。
 
-        沽空压力场景：未平仓做空股数（股）/占比/回补天数等行——空头拥挤度
-        与回补压力跟踪；占比字段已由百分数换算小数。
+        沽空压力场景：
+        - 港股（如 ``"00700"``）：日频卖空成交（交易日/沽空股数/沽空金额/均价/总成交额/沽空占比/股价）；
+        - 美股（如 ``"BRK_B"`` / ``"AAPL"``）：双周未平仓空头头寸（结算日/未平仓做空股数/回补天数）。
+        传入 ``begin``/``end`` 时自动路由到对应市场的区间筛选接口。
 
         :param limit: 条数，默认 20
+        :param begin: 交易日/结算日起（含，YYYY-MM-DD）；缺省取最新 N 条
+        :param end: 交易日/结算日止（含，YYYY-MM-DD）；缺省取最新 N 条
         """
+        _check_date_order(begin, end)
+        if begin or end:
+            mkt = self._c._resolve_call_market("intl.query_sellshort", symbol, {}) or self._c.market
+            fn = "intl.query_us_short_interest" if mkt == "us" else "intl.query_hk_sellshort"
+            return _out(self._c.call(fn, sym=symbol, begin=begin or "",
+                                     end=end or "", limit=limit))
         return _out(self._c.call("intl.query_sellshort", sym=symbol, limit=limit))
 
     def issue_info(self, symbol: str) -> Any:
@@ -4354,8 +4401,9 @@ class IntlApi(_Api):
         :param end: 文件日期止（含，YYYY-MM-DD）；可单边传
         :param limit: 条数，默认 40，上限 500
         """
+        b, e = _check_date_order(begin, end)
         return _out(self._c.call("intl.query_filings", sym=symbol,
-                                 form=form or "", begin=begin or "", end=end or "",
+                                 form=form or "", begin=b, end=e,
                                  limit=limit))
 
     def query_filings_recent(self, window_days: int = 7,
@@ -4652,11 +4700,12 @@ class FxApi(_Api):
         :param _raw: True 返回上游原始行
         :param _fields: 列投影（字段名列表或逗号串）
         """
+        b, e = _check_date_order(begin, end)
         kwargs: dict[str, Any] = {"ccy": ccy, "limit": limit}
-        if begin:
-            kwargs["begin"] = begin
-        if end:
-            kwargs["end"] = end
+        if b:
+            kwargs["begin"] = b
+        if e:
+            kwargs["end"] = e
         return _out(self._c.call("fx.query_bars", **kwargs),
                     raw=_raw, _fields=_fields)
 
@@ -4741,11 +4790,12 @@ class UsMacroApi(_Api):
         :param _raw: True 返回上游原始行
         :param _fields: 列投影（字段名列表或逗号串）
         """
+        b, e = _check_date_order(begin, end)
         kwargs: dict[str, Any] = {"id": series_id, "limit": limit}
-        if begin:
-            kwargs["begin"] = begin
-        if end:
-            kwargs["end"] = end
+        if b:
+            kwargs["begin"] = b
+        if e:
+            kwargs["end"] = e
         return _out(self._c.call("fred.points_asc", **kwargs),
                     raw=_raw, _fields=_fields)
 

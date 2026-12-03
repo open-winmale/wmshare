@@ -1157,11 +1157,26 @@ def test_api_pack_contract():
         else:
             assert e["docs_visible"] is False, f"{ns}.{method} 应隐藏"
 
+    multi_eval_or_internal_composites = {
+        ("cbond", "daily"), ("cbond", "article"), ("cbond", "figures"),
+        ("backtest", "run"), ("kline", "adj_factor"),
+        ("statements", "notes"), ("statements", "notes_index"),
+    }
     for ns, methods in COMPOSITE_METHODS.items():
         for method in methods:
             e = entries[f"{ns}.{method}"]
-            assert e["composite"] and e["test"] is None and e["example"] is None, \
-                f"组合接口 cli.{ns}.{method} 不应带一键测试/单行示例"
+            assert e["composite"] and e["example"] is None, \
+                f"组合接口 cli.{ns}.{method} 标记异常"
+            if (ns, method) in multi_eval_or_internal_composites:
+                assert e["test"] is None, f"多步/内部组合接口 cli.{ns}.{method} 不应带单次 eval test"
+            else:
+                t = e["test"]
+                assert t is not None and t["path"] == "/v1/analysis/xs/eval", \
+                    f"单次 eval 组合接口 cli.{ns}.{method} 应具备开放平台一键测试 payload"
+                body = t["body"]
+                assert body.get("symbol") and body.get("xs_lines") and body.get("mode") == "call"
+                assert any(ln.lstrip().startswith("return") for ln in body["xs_lines"]), \
+                    f"组合接口 cli.{ns}.{method} eval payload 缺 return 行"
             # cn 必须是 docstring 首句截短名（与 desc 整句重复会让站内标题
             # 和正文两段一模一样——_short_cn 的存在意义）
             assert e["cn"] != e["desc"], \

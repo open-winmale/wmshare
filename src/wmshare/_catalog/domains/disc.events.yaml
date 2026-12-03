@@ -4,6 +4,7 @@ cn: 业绩披露事件
 kind: raw
 category: disclosure
 priority: P0
+markets: [cn]
 description: 业绩预告（yjyg：净利/扣非/营收区间+同比+修正轨迹）、业绩快报（yjkb）、
   财报预约披露日历（disclosure）。均为交易所披露文件的结构化直采。
 data_origin: [交易所披露]

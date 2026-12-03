@@ -4,6 +4,7 @@ cn: 金交所现货
 kind: raw
 category: market
 priority: P2
+markets: [cn]
 description: 上海黄金交易所现货品种日线（Au99.99 / Au(T+D) / Ag(T+D) / Pt99.95 等）。
   数据由 airflow market.cn.gold_spot_daily 每个交易日 17:30 落库到
   `mkt.futures_kline`（exchange=SGE，与国内期货主力连续同集合、不同品种族），

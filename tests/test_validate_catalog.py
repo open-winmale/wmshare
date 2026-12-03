@@ -54,3 +54,22 @@ def test_function_count_mismatch_is_rejected():
     inventory["function_count"] = 999
     errors = mod.reverse_diff(inventory, _real_curated(mod))
     assert any("function_count=999" in e for e in errors)
+
+
+def test_duplicate_yaml_keys_are_rejected():
+    import pytest
+
+    mod = _load()
+    raw = "id: demo\nfunctions:\n  - name: demo.a\n    ranges:\n      close: [0, 10]\n      close: [0, 20]\n"
+    with pytest.raises(ValueError, match="重复键 'close'"):
+        mod.load_yaml_unique(raw, "demo.yaml")
+
+
+def test_all_real_domain_yamls_have_no_duplicate_keys():
+    mod = _load()
+    files = sorted(mod.DOMAINS.glob("*.yaml"))
+    assert files
+    for path in files:
+        doc = mod.load_yaml_unique(path.read_text(encoding="utf-8"), str(path))
+        assert isinstance(doc, dict)
+

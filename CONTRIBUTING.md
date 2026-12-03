@@ -25,7 +25,7 @@ python3 tools/extract_metric_taxonomy.py --check  # 指标适配层 sidecar 漂�
 python3 tools/validate_metric_taxonomy.py         # sidecar 与 metrics.json 1:1
 python3 tools/validate_units.py                   # 单位台账（手/亿元/百分数）
 python3 tools/check_version.py --check  # 六处版本声明互校（含 SECURITY.md 表头）
-python3 tools/guard_coverage.py --min 0.2260  # 守护声明覆盖率下限（防回退；阈值以 tests/test_guard_baseline.py 基线为准）
+python3 tools/guard_coverage.py --min 0.25    # 守护声明覆盖率下限（防回退；阈值以 tests/test_guard_baseline.py 基线为准）
 python3 tools/gen_api_docs.py       # 重生成 docs/API.md + docs/fields.json（改了目录必须重跑）
 python3 tools/gen_typed_api.py      # 重生成类型化门面 docs 同源
 python3 tools/gen_openapi.py        # 重生成 docs/openapi.json + swagger.html
@@ -124,7 +124,8 @@ python examples/08_pandas_analysis.py  # DataFrame 分析（pandas；凭证可�
 - **可理解性**：字段级返回表只增不减（`FIELD_TABLE_MIN`）；方法级 `:param` 债务
   ratchet（`PARAM_DOC_DEBT`）；单位/守护范围随目录声明进字段表。
 
-新增/修改接口的完整操作步骤（三条落地路线、文件级联、基线索引、验收 checklist）见
+新增/修改接口的完整设计规范与验收闭环（接口建模与参数/返回/单位/自说明、数据质量三核、
+EC 成本与开放平台文档、六层闭环测试、上下游工程闭环与六阶段总验收 checklist）见
 [docs/INTERFACE_SPEC.md](docs/INTERFACE_SPEC.md)。
 
 ## 提交信息

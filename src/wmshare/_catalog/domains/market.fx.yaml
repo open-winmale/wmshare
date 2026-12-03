@@ -4,6 +4,7 @@ cn: 外汇汇率
 kind: raw
 category: reference
 priority: P2
+markets: [cn, hk, us]
 description: 人民币外汇汇率——央行中间价与中行牌价日线。数据由平台日更入库
   （17 币种中行牌价 + 外管局/央行中间价，中间价缺失按前值填充），本域提供
   最新汇率、日线序列与区间查询三个读面。

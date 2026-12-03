@@ -1,9 +1,10 @@
 id: market.intl
-version: 1.5.0
+version: 1.7.0
 cn: 港美股披露
 kind: raw
 category: reference
 priority: P2
+markets: [hk, us]
 description: 港美股公司披露维度——港股 CCASS 经纪持仓、主要股东/董事权益、机构评级、
   盈利预测（一致预期汇总与分券商明细，披露原文中文键），港美沽空 interest，
   美股发行信息，美股 SEC 申报清单（含 EDGAR 原文链接）。客户端须用对应市场
@@ -29,25 +30,93 @@ notes:
     代理类不在面内，见 filing_forms）；PDF 层约 9.6% 行有 PDF_OSS_URL，缺失不阻塞行；
     url 由 cik+accession+primary_document 拼出，缺料时为空串'
 functions:
-  - {name: intl.query_ccass, cn: 港股CCASS持仓, layer: L0, normalize_with: intl.fmt_maps, units: {pct_of_issued: percent}, ranges: {pct_of_issued: [0, 1]}}
-  - {name: intl.query_shareholders, cn: 港股主要股东, layer: L0, normalize_with: intl.fmt_maps, ranges: {total_shares_ratio: [0, 1]}}
-  - {name: intl.query_org_rating, cn: 港股机构评级, layer: L0, normalize_with: intl.fmt_maps}
-  - {name: intl.query_profit_forecast, cn: 港股盈利预测, layer: L0, normalize_with: intl.fmt_maps}
+  - {name: intl.query_ccass, cn: 港股CCASS持仓, layer: L0, markets: [hk], normalize_with: intl.fmt_ccass, units: {pct_of_issued: percent}, ranges: {pct_of_issued: [0, 1]}}
+  - {name: intl.query_shareholders, cn: 港股主要股东, layer: L0, markets: [hk], normalize_with: intl.fmt_shareholders, ranges: {total_shares_ratio: [0, 1]}}
+  - {name: intl.query_org_rating, cn: 港股机构评级, layer: L0, markets: [hk], normalize_with: intl.fmt_org_rating}
+  - name: intl.query_profit_forecast
+    cn: 港股盈利预测
+    layer: L0
+    markets: [hk]
+    normalize_with: intl.fmt_profit_forecast
+    ranges: {net_profit: [-1.0e+6, 1.0e+6], eps: [-1.0e+4, 1.0e+4], dps: [0, 1.0e+4], nav: [-1.0e+4, 1.0e+4], high: [-1.0e+6, 1.0e+6], low: [-1.0e+6, 1.0e+6]}
+    params:
+      - {name: sym, type: string, required: true, desc: '港股代码（00700 / 09988）'}
+      - {name: limit, type: int, required: false, default: 20, desc: 条数（按财政年度降序）}
+    returns:
+      desc: ARR · 一致预期盈利预测汇总窄行（8 列：财政年度/币种/纯利/每股盈利/每股派息/每股资产净值/最高/最低）
+    example: 'intl.query_profit_forecast("00700", 20)'
   - name: intl.query_profit_forecast_detail
     cn: 港股盈利预测明细
     layer: L0
-    normalize_with: intl.fmt_maps
+    markets: [hk]
+    normalize_with: intl.fmt_profit_forecast_detail
     ranges: {net_profit: [-1.0e+6, 1.0e+6], eps: [-1.0e+4, 1.0e+4], dps: [0, 1.0e+4], target_price: [0, 1.0e+4]}
     params:
       - {name: sym, type: string, required: true, desc: '港股代码（00700 / 09988）'}
       - {name: limit, type: int, required: false, default: 20, desc: 条数（按更新日期降序）}
     returns:
-      desc: ARR · 分券商盈利预测明细行（证券商/财政年度/纯利/每股盈利/评级/目标价/更新日期；经 intl.fmt_maps 规范化，row_kind=forecast_detail）
+      desc: ARR · 分券商盈利预测明细窄行（10 列：发布日/证券商/财政年度/币种/纯利/每股盈利/每股派息/评级/目标价/目标价币种）
     example: 'intl.query_profit_forecast_detail("00700", 20)'
-  - {name: intl.query_sellshort, cn: 港美沽空, layer: L0, normalize_with: intl.fmt_maps}
+  - name: intl.query_profit_forecast_detail_filtered
+    cn: 港股盈利预测明细（按需筛选）
+    layer: L0
+    markets: [hk]
+    normalize_with: intl.fmt_profit_forecast_detail
+    ranges: {net_profit: [-1.0e+6, 1.0e+6], eps: [-1.0e+4, 1.0e+4], dps: [0, 1.0e+4], target_price: [0, 1.0e+4]}
+    params:
+      - {name: sym, type: string, required: true, desc: '港股代码（00700 / 09988）'}
+      - {name: fiscal_year, type: int, required: false, default: 0, desc: '财政年度过滤（0=全部，如 2026）'}
+      - {name: org_name, type: string, required: false, default: '', desc: '券商名子串过滤（空=全部，如 美银）'}
+      - {name: begin, type: string, required: false, default: '', desc: '更新日期起（含，YYYY-MM-DD）'}
+      - {name: end, type: string, required: false, default: '', desc: '更新日期止（含，YYYY-MM-DD）'}
+      - {name: limit, type: int, required: false, default: 20, desc: 条数（按更新日期降序）}
+    returns:
+      desc: ARR · 按财年/券商/日期窗按需筛选的港股分券商盈利预测明细窄行（10 列）
+    example: 'intl.query_profit_forecast_detail_filtered("00700", 2026, "", "2026-10-01", "", 40)'
+  - name: intl.query_sellshort
+    cn: 港美沽空
+    layer: L0
+    markets: [hk, us]
+    normalize_with: intl.fmt_sellshort
+    ranges: {short_to_tot_rate: [0, 1], short_vol: [0, 1.0e+12], short_amt: [0, 1.0e+13], total_amt: [0, 1.0e+14]}
+    params:
+      - {name: sym, type: string, required: true, desc: '港股 5 位码（00700）或美股 ticker（AAPL）'}
+      - {name: limit, type: int, required: false, default: 20, desc: 条数（最新在前）}
+    returns:
+      desc: ARR · 港股日频卖空成交（7 列：trade_date/short_vol/short_amt/short_avg_price/total_amt/short_to_tot_rate/cur_price）或美股双周未平仓空头（3 列：settle_date/short_selling_shares/cover_days）
+    example: 'intl.query_sellshort("00700", 20)'
+  - name: intl.query_hk_sellshort
+    cn: 港股日频卖空成交
+    layer: L0
+    markets: [hk]
+    normalize_with: intl.fmt_hk_sellshort
+    ranges: {short_to_tot_rate: [0, 1], short_vol: [0, 1.0e+12], short_amt: [0, 1.0e+13], total_amt: [0, 1.0e+14]}
+    params:
+      - {name: sym, type: string, required: true, desc: '港股 5 位码（00700 / 09988）'}
+      - {name: begin, type: string, required: false, default: '', desc: '交易日期起（含，YYYY-MM-DD）'}
+      - {name: end, type: string, required: false, default: '', desc: '交易日期止（含，YYYY-MM-DD）'}
+      - {name: limit, type: int, required: false, default: 20, desc: 条数（最新在前）}
+    returns:
+      desc: ARR · 港股日频卖空成交窄行（7 列，支持 begin/end 区间筛选）
+    example: 'intl.query_hk_sellshort("00700", "2026-11-01", "2026-12-02", 40)'
+  - name: intl.query_us_short_interest
+    cn: 美股双周空头头寸
+    layer: L0
+    markets: [us]
+    normalize_with: intl.fmt_us_short_interest
+    ranges: {short_selling_shares: [0, 1.0e+12], cover_days: [0, 1000]}
+    params:
+      - {name: sym, type: string, required: true, desc: '美股 ticker（AAPL / BRK_B）'}
+      - {name: begin, type: string, required: false, default: '', desc: '结算日期起（含，YYYY-MM-DD）'}
+      - {name: end, type: string, required: false, default: '', desc: '结算日期止（含，YYYY-MM-DD）'}
+      - {name: limit, type: int, required: false, default: 20, desc: 条数（最新在前）}
+    returns:
+      desc: ARR · 美股双周未平仓空头头寸窄行（3 列，支持 begin/end 区间筛选）
+    example: 'intl.query_us_short_interest("BRK_B", "2025-01-01", "2026-12-01", 20)'
   - name: intl.query_filings
     cn: 美股SEC申报清单
     layer: L0
+    markets: [us]
     params:
       - {name: sym, type: string, required: true, desc: '美股 ticker（AAPL / BRK_B）'}
       - {name: form, type: string, required: false, desc: '申报类别（10-K/8-K/424B2…；空=全部已发现类别，见 filing_forms）'}
@@ -74,12 +143,22 @@ functions:
             - {name: items, type: array, cn: '8-K item 码（如 2.02）', optional: true}
             - {name: events, type: object, cn: '事件标记（fn_flash/dividend_review）', optional: true}
             - {name: url, type: string, cn: EDGAR 原文 URL（缺料为空串）}
+            - {name: display_name, type: string, cn: 申报主体展示名, optional: true}
+            - {name: acceptance_datetime, type: string, cn: SEC 受理时间, optional: true}
+            - {name: file_description, type: string, cn: 文件描述, optional: true}
+            - {name: first_seen_at, type: string, cn: 首次发现时间（ISO）, optional: true}
+            - {name: source, type: string, cn: 发现源标识（如 fts）, optional: true}
+            - {name: dn_enqueued, type: string, cn: 分红核查入队时间, optional: true}
+            - {name: ec_enqueued, type: string, cn: 财报提取入队时间, optional: true}
             - {name: PDF_OSS_URL, type: string, cn: 结构化 PDF 链接（约 9.6% 行有）, optional: true}
+            - {name: PDF_KIND, type: string, cn: PDF 文档类别, optional: true}
+            - {name: PDF_UPLOADED_AT, type: string, cn: PDF 上传时间, optional: true}
     example: 'intl.query_filings("AAPL", "10-K", "", "", 20)'
     # 不声明 date_iso：该不变量只校验 date 字段，本域行日期键是 file_date
   - name: intl.query_filings_recent
     cn: 美股近期SEC申报
     layer: L0
+    markets: [us]
     params:
       - {name: window_days, type: int, required: false, default: 7, desc: 回看自然日（<=0 或 >90 归 7）}
       - {name: form, type: string, required: false, desc: 申报类别过滤（空=全部）}
@@ -90,12 +169,14 @@ functions:
   - name: intl.filing_forms
     cn: 美股申报类别清单
     layer: L0
+    markets: [us]
     params: []
     returns: {desc: 'ARR · 已纳入发现面的 18 类申报类别'}
     example: 'intl.filing_forms()'
   - name: intl.holdings13f_roster
     cn: 13F机构名单
     layer: L0
+    markets: [us]
     params: []
     returns:
       desc: ARR · 机构行（名单制 8 人）
@@ -121,6 +202,7 @@ functions:
   - name: intl.holdings13f_holdings
     cn: 13F单季账本
     layer: L0
+    markets: [us]
     params:
       - {name: who, type: string, required: false, default: buffett, desc: 'person_id（见 holdings13f_roster，缺省 buffett）'}
       - {name: period, type: string, required: false, desc: '报告期 YYYY-MM-DD（空=该人最新季）'}
@@ -144,6 +226,7 @@ functions:
   - name: intl.holdings13f_holders
     cn: 13F按股票找人
     layer: L0
+    markets: [us]
     params:
       - {name: sym, type: string, required: true, desc: '美股 ticker（AAPL / BRK.B / BRK_B）'}
     returns:
@@ -162,6 +245,7 @@ functions:
   - name: intl.issue_info
     cn: 美股发行信息
     layer: L0
+    markets: [hk, us]
     normalize_with: intl.fmt_issue
     returns:
       desc: MAP · 发行信息（上游 UPPER 键原样透传；2026-11-30 实拍键位）
@@ -192,7 +276,7 @@ functions:
           kind: object
           cn: 港美股行
           fields:
-            - {name: row_kind, type: string, cn: '行种 ccass/holder/rating/short/forecast/forecast_detail'}
+            - {name: row_kind, type: string, cn: '行种 ccass/holder/rating/short/hk_short/forecast/forecast_detail'}
             - {name: query_date, type: string, cn: 查询日期, optional: true}
             - {name: participant_id, type: string, cn: 参与者ID, optional: true}
             - {name: participant_name, type: string, cn: 参与者名称, optional: true}
@@ -209,18 +293,178 @@ functions:
             - {name: publish_date, type: string, cn: 发布日期, optional: true}
             - {name: org_name, type: string, cn: 券商机构, optional: true}
             - {name: rating_name, type: string, cn: 评级, optional: true}
-            - {name: target_price, type: float64, cn: 目标价, optional: true}
+            - {name: target_price, type: float64, cn: 目标价（港元）, optional: true}
             - {name: pre_rating_name, type: string, cn: 前次评级, optional: true}
             - {name: pre_target_price, type: float64, cn: 前次目标价, optional: true}
-            - {name: settle_date, type: string, cn: 结算日期, optional: true}
-            - {name: short_selling_shares, type: float64, cn: 未平仓做空股数（股）, optional: true}
-            - {name: cover_days, type: float64, cn: 回补天数, optional: true}
-            - {name: fiscal_year, type: string, cn: 财政年度, optional: true}
+            - {name: settle_date, type: string, cn: 结算日期（美股空头）, optional: true}
+            - {name: short_selling_shares, type: float64, cn: 未平仓做空股数（股，美股）, optional: true}
+            - {name: cover_days, type: float64, cn: 回补天数（美股）, optional: true}
+            - {name: trade_date, type: string, cn: 交易日期（港股沽空）, optional: true}
+            - {name: short_vol, type: float64, cn: 沽空股数（股，港股）, optional: true}
+            - {name: short_amt, type: float64, cn: 沽空金额（港元，港股）, optional: true}
+            - {name: short_avg_price, type: float64, cn: 沽空均价（港元，港股）, optional: true}
+            - {name: total_amt, type: float64, cn: 总成交额（港元，港股）, optional: true}
+            - {name: short_to_tot_rate, type: float64, cn: 沽空占成交比（小数，港股）, optional: true}
+            - {name: cur_price, type: float64, cn: 股价（港元，港股）, optional: true}
+            - {name: fiscal_year, type: int, cn: 财政年度, optional: true}
             - {name: net_profit, type: float64, cn: 纯利（百万披露币，见 currency）, optional: true}
             - {name: eps, type: float64, cn: 每股盈利（分/仙，披露币）, optional: true}
             - {name: dps, type: float64, cn: 每股派息（分/仙，披露币）, optional: true}
             - {name: nav, type: float64, cn: 每股资产净值（披露币）, optional: true}
-            - {name: high, type: float64, cn: 最高, optional: true}
-            - {name: low, type: float64, cn: 最低, optional: true}
+            - {name: high, type: float64, cn: 纯利一致预期最高（百万披露币）, optional: true}
+            - {name: low, type: float64, cn: 纯利一致预期最低（百万披露币）, optional: true}
             - {name: currency, type: string, cn: 披露币种（CNY/HKD/USD…）, optional: true}
   - {name: intl.fmt_issue, cn: 发行行规范化, layer: L1, internal: true}
+  - name: intl.fmt_ccass
+    internal: true
+    cn: 港股CCASS窄行规范化
+    layer: L1
+    returns:
+      desc: ARR · 港股 CCASS 经纪持仓窄行（5 列）
+      shape:
+        kind: array
+        items:
+          kind: object
+          cn: CCASS持仓行
+          fields:
+            - {name: query_date, type: string, cn: 查询日期}
+            - {name: participant_id, type: string, cn: 参与者ID}
+            - {name: participant_name, type: string, cn: 参与者名称}
+            - {name: shareholding, type: float64, cn: 持股数（股）}
+            - {name: pct_of_issued, type: float64, cn: 占已发行股份比（小数）}
+  - name: intl.fmt_shareholders
+    internal: true
+    cn: 港股主要股东窄行规范化
+    layer: L1
+    returns:
+      desc: ARR · 港股主要股东/董事权益窄行（8 列）
+      shape:
+        kind: array
+        items:
+          kind: object
+          cn: 主要股东行
+          fields:
+            - {name: holder_name, type: string, cn: 股东名称}
+            - {name: hold_identity, type: string, cn: 权益身份, optional: true}
+            - {name: report_date, type: string, cn: 报告期, optional: true}
+            - {name: notice_date, type: string, cn: 申报日期, optional: true}
+            - {name: total_shares, type: float64, cn: 总股本（股）, optional: true}
+            - {name: shares_type, type: string, cn: 股份类型, optional: true}
+            - {name: equity_type, type: string, cn: 权益类型, optional: true}
+            - {name: total_shares_ratio, type: float64, cn: 占总股本比（小数）, optional: true}
+  - name: intl.fmt_org_rating
+    internal: true
+    cn: 港股机构评级窄行规范化
+    layer: L1
+    returns:
+      desc: ARR · 港股机构评级窄行（6 列）
+      shape:
+        kind: array
+        items:
+          kind: object
+          cn: 机构评级行
+          fields:
+            - {name: publish_date, type: string, cn: 发布日期}
+            - {name: org_name, type: string, cn: 券商机构}
+            - {name: rating_name, type: string, cn: 评级, optional: true}
+            - {name: target_price, type: float64, cn: 目标价（港元）, optional: true}
+            - {name: pre_rating_name, type: string, cn: 前次评级, optional: true}
+            - {name: pre_target_price, type: float64, cn: 前次目标价, optional: true}
+  - name: intl.fmt_profit_forecast
+    internal: true
+    cn: 港股盈利预测窄行规范化
+    layer: L1
+    returns:
+      desc: ARR · 港股一致预期盈利预测窄行（8 列）
+      shape:
+        kind: array
+        items:
+          kind: object
+          cn: 盈利预测行
+          fields:
+            - {name: fiscal_year, type: int, cn: 财政年度}
+            - {name: currency, type: string, cn: 披露币种（CNY/HKD/USD…）, optional: true}
+            - {name: net_profit, type: float64, cn: 纯利（百万披露币，见 currency）, optional: true}
+            - {name: eps, type: float64, cn: 每股盈利（分/仙，披露币）, optional: true}
+            - {name: dps, type: float64, cn: 每股派息（分/仙，披露币）, optional: true}
+            - {name: nav, type: float64, cn: 每股资产净值（披露币）, optional: true}
+            - {name: high, type: float64, cn: 纯利一致预期最高（百万披露币）, optional: true}
+            - {name: low, type: float64, cn: 纯利一致预期最低（百万披露币）, optional: true}
+  - name: intl.fmt_profit_forecast_detail
+    internal: true
+    cn: 港股盈利预测明细窄行规范化
+    layer: L1
+    returns:
+      desc: ARR · 港股分券商盈利预测明细窄行（10 列，含独立目标价币种列）
+      shape:
+        kind: array
+        items:
+          kind: object
+          cn: 盈利预测明细行
+          fields:
+            - {name: publish_date, type: string, cn: 更新日期（YYYY-MM-DD）, optional: true}
+            - {name: org_name, type: string, cn: 券商机构}
+            - {name: fiscal_year, type: int, cn: 财政年度}
+            - {name: currency, type: string, cn: 披露币种（CNY/HKD/USD…）, optional: true}
+            - {name: net_profit, type: float64, cn: 纯利（百万披露币，见 currency）, optional: true}
+            - {name: eps, type: float64, cn: 每股盈利（分/仙，披露币）, optional: true}
+            - {name: dps, type: float64, cn: 每股派息（分/仙，披露币）, optional: true}
+            - {name: rating_name, type: string, cn: 评级, optional: true}
+            - {name: target_price, type: float64, cn: 目标价（见 target_price_currency）, optional: true}
+            - {name: target_price_currency, type: string, cn: 目标价币种（HKD）, optional: true}
+  - name: intl.fmt_hk_sellshort
+    internal: true
+    cn: 港股日频卖空成交窄行规范化
+    layer: L1
+    returns:
+      desc: ARR · 港股日频卖空成交窄行（7 列）
+      shape:
+        kind: array
+        items:
+          kind: object
+          cn: 港股卖空成交行
+          fields:
+            - {name: trade_date, type: string, cn: 交易日期（YYYY-MM-DD）}
+            - {name: short_vol, type: float64, cn: 沽空股数（股）, optional: true}
+            - {name: short_amt, type: float64, cn: 沽空金额（港元）, optional: true}
+            - {name: short_avg_price, type: float64, cn: 沽空均价（港元）, optional: true}
+            - {name: total_amt, type: float64, cn: 总成交额（港元）, optional: true}
+            - {name: short_to_tot_rate, type: float64, cn: 沽空占成交比（小数）, optional: true}
+            - {name: cur_price, type: float64, cn: 股价（港元）, optional: true}
+  - name: intl.fmt_us_short_interest
+    internal: true
+    cn: 美股双周空头头寸窄行规范化
+    layer: L1
+    returns:
+      desc: ARR · 美股双周未平仓空头头寸窄行（3 列）
+      shape:
+        kind: array
+        items:
+          kind: object
+          cn: 美股空头头寸行
+          fields:
+            - {name: settle_date, type: string, cn: 结算日期（YYYY-MM-DD）}
+            - {name: short_selling_shares, type: float64, cn: 未平仓做空股数（股）, optional: true}
+            - {name: cover_days, type: float64, cn: 回补天数, optional: true}
+  - name: intl.fmt_sellshort
+    internal: true
+    cn: 港美沽空按市场窄行规范化
+    layer: L1
+    returns:
+      desc: ARR · 港股日频卖空 7 列或美股双周空头 3 列窄行（按行派发，零无关列）
+      shape:
+        kind: array
+        items:
+          kind: object
+          cn: 港美沽空行
+          fields:
+            - {name: trade_date, type: string, cn: 交易日期（港股）, optional: true}
+            - {name: short_vol, type: float64, cn: 沽空股数（股，港股）, optional: true}
+            - {name: short_amt, type: float64, cn: 沽空金额（港元，港股）, optional: true}
+            - {name: short_avg_price, type: float64, cn: 沽空均价（港元，港股）, optional: true}
+            - {name: total_amt, type: float64, cn: 总成交额（港元，港股）, optional: true}
+            - {name: short_to_tot_rate, type: float64, cn: 沽空占成交比（小数，港股）, optional: true}
+            - {name: cur_price, type: float64, cn: 股价（港元，港股）, optional: true}
+            - {name: settle_date, type: string, cn: 结算日期（美股）, optional: true}
+            - {name: short_selling_shares, type: float64, cn: 未平仓做空股数（股，美股）, optional: true}
+            - {name: cover_days, type: float64, cn: 回补天数（美股）, optional: true}

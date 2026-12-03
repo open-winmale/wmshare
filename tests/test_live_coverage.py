@@ -140,3 +140,122 @@ def test_us_macro_paging_contract():
     # ④ 非法日期预校验必须在 DATE() 之前
     assert "fred.iso_date(sd) == false" in text, "begin 须先经 iso_date 校验再传 DATE()"
     assert "fred.iso_date(ed) == false" in text, "end 须先经 iso_date 校验再传 DATE()"
+
+
+# 2026-12-03 反橡皮图章守卫：历史遗留的「纯类型 + None 兜底」断言计数基线（只许减不许增）。
+# 这类 `assert r is None or hasattr(r, "columns") or isinstance(r, list)` 会对 10 行全空壳、
+# 跨票串号、4 倍重复堆积全绿放行。新接口禁止写入此类伪测试；旧测试升级为语义断言后须同步扣减基线。
+_RUBBER_STAMP_LIVE_DEBT = {
+    "test_cbond_domain_smoke": 1,
+    "test_equity_domain_smoke": 3,
+    "test_estimates_domain_smoke": 1,
+    "test_forecast_yjkb": 1,
+    "test_forecast_yjyg": 1,
+    "test_index_trend_long_history_and_industries": 2,
+    "test_margin_domain_smoke": 2,
+    "test_v2_new_faces_smoke": 1,
+    "test_workout_index_intl_domain_smoke": 3,
+}
+
+
+def _is_is_none(expr: ast.AST) -> bool:
+    return (
+        isinstance(expr, ast.Compare)
+        and len(expr.ops) == 1
+        and isinstance(expr.ops[0], ast.Is)
+        and len(expr.comparators) == 1
+        and isinstance(expr.comparators[0], ast.Constant)
+        and expr.comparators[0].value is None
+    )
+
+
+def _is_type_check_call(expr: ast.AST) -> bool:
+    return (
+        isinstance(expr, ast.Call)
+        and isinstance(expr.func, ast.Name)
+        and expr.func.id in ("isinstance", "hasattr")
+    )
+
+
+def _is_rubber_stamp_assert(stmt: ast.AST) -> bool:
+    """判定是否为纯类型 + None 兜底的橡皮图章断言（不含任何值/键/行数检查）。"""
+    if not isinstance(stmt, ast.Assert):
+        return False
+    test = stmt.test
+    if not (isinstance(test, ast.BoolOp) and isinstance(test.op, ast.Or)):
+        return False
+    has_none = any(_is_is_none(v) for v in test.values)
+    has_type = any(_is_type_check_call(v) for v in test.values)
+    all_pure = all(_is_is_none(v) or _is_type_check_call(v) for v in test.values)
+    return has_none and has_type and all_pure
+
+
+def _scan_rubber_stamp_live_asserts(src: str) -> dict[str, int]:
+    tree = ast.parse(src)
+    counts: dict[str, int] = {}
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef) and node.name.startswith("test_"):
+            n = sum(1 for sub in ast.walk(node) if _is_rubber_stamp_assert(sub))
+            if n:
+                counts[node.name] = n
+    return counts
+
+
+def test_no_new_rubber_stamp_live_assertions():
+    """禁止在 tests/test_live.py 中新增纯类型 + None 兜底的橡皮图章断言。"""
+    current = _scan_rubber_stamp_live_asserts(LIVE.read_text(encoding="utf-8"))
+    added = {k: v for k, v in current.items() if v > _RUBBER_STAMP_LIVE_DEBT.get(k, 0)}
+    reduced = {k: v for k, v in _RUBBER_STAMP_LIVE_DEBT.items() if current.get(k, 0) < v}
+    assert not added, (
+        f"tests/test_live.py 新增橡皮图章纯类型断言（请改为非空/主键唯一/数值合理性语义断言）：{added}"
+    )
+    assert not reduced, (
+        f"历史橡皮图章债务已减少，请同步收紧 _RUBBER_STAMP_LIVE_DEBT：{reduced}"
+    )
+
+
+def test_rubber_stamp_detector_catches_pseudo_assert_and_allows_semantic_checks():
+    sample = (
+        "def test_bad():\n"
+        "    assert r is None or hasattr(r, 'columns') or isinstance(r, list)\n"
+        "def test_good():\n"
+        "    assert len(r) > 0 and r['close'].iloc[-1] > 0\n"
+        "    assert r is None or len(r) > 0\n"
+    )
+    assert _scan_rubber_stamp_live_asserts(sample) == {"test_bad": 1}
+
+
+# 2026-12-03 组合面 Live 覆盖静态守护（补齐原 test_every_core_interface_has_a_live_call
+# 只扫 FRIENDLY_INDEX 漏检 23 个 COMPOSITE_METHODS 的盲区；存量 5 个缺口走精确棘轮只减不增）。
+_MISSING_COMPOSITE_LIVE_DEBT = frozenset({
+    "backtest.run",
+    "cbond.article",
+    "cbond.daily",
+    "cbond.figures",
+    "statements.indicators",
+})
+
+
+def test_composite_interfaces_live_coverage_ratchet():
+    """新增组合接口必须在 tests/test_live.py 中有调用点（存量 5 项只许减不许增）。"""
+    from wmshare.api import COMPOSITE_METHODS
+
+    src = LIVE.read_text(encoding="utf-8")
+    missing: set[str] = set()
+    for ns, methods in COMPOSITE_METHODS.items():
+        for method in methods:
+            needle = VERBATIM_GROUPS.get((ns, method))
+            if needle is not None:
+                if needle not in src:
+                    missing.add(f"{ns}.{method}")
+                continue
+            if ns == "etf" and f'"{method}"' in src and "etf" in src:
+                continue
+            if f".{ns}.{method}(" not in src and f".{ns}.{method}," not in src:
+                missing.add(f"{ns}.{method}")
+    assert missing == _MISSING_COMPOSITE_LIVE_DEBT, (
+        f"组合面 Live 覆盖与棘轮不符（新增漏测 {sorted(missing - _MISSING_COMPOSITE_LIVE_DEBT)} / "
+        f"已补齐 {sorted(_MISSING_COMPOSITE_LIVE_DEBT - missing)}）"
+    )
+
+

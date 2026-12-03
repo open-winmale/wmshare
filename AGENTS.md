@@ -77,8 +77,9 @@ pytest -q --cov-branch                # 离线全量（行/分支覆盖率 ≥85
   未拍摄面显式 `replay_unsupported`）→ 计数级联（README/AI/GUIDE/SKILL/llms）→
   测试基线级联（`test_catalog` / `test_guard_baseline` / `test_audit_drift` /
   `test_mcp_apis`，数字以各测试内基线常量为准，不写进本文件）。
-  完整操作手册（三条落地路线、文件级联表、基线索引、验收 checklist、已知缺口）见
-  `docs/INTERFACE_SPEC.md`。
+  完整接口设计规范（参数/返回/单位/自说明、正确性·完整性·及时性三核、EC 成本与开放平台文档、
+  六层闭环测试与反橡皮图章守卫、五层上下游工程闭环与总验收 checklist）见
+  `docs/INTERFACE_SPEC.md`；跨仓内部运维命令与调度/监控/发布细则见 `~/INTERFACE_CLOSURE_SPEC.md`。
 
 ## 防坑清单（都踩过，别再踩）
 

@@ -4,6 +4,7 @@ cn: 美宏观
 kind: raw
 category: reference
 priority: P2
+markets: [cn, hk, us]
 description: 美国宏观序列（精选 88 条 × 11 主题，随上游日更/月更/季更落库）。
   读面是「主题树 → 检索 → 元信息 → 升序点序列」四件：单位随序列而变
   （Percent / Billions of Dollars / Thousands of Persons…），必须读

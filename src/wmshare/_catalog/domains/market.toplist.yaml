@@ -4,6 +4,7 @@ cn: 龙虎榜
 kind: raw
 category: market
 priority: P1
+markets: [cn]
 description: A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易所披露口径，
   日频落库直读）。同票多上榜原因各一行（榜单原值行合同）。席位/营业部明细
   （top_inst）上游无落库，不提供按席位查询。

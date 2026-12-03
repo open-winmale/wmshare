@@ -4,6 +4,7 @@ cn: 融资融券
 kind: raw
 category: market
 priority: P1
+markets: [cn]
 description: 个股融资融券日频——融资买入/偿还/余额，融券卖出/偿还/余量。金额=元、
   量=股，与全库基础单位一致。
 data_origin: [交易所披露, 平台数据服务]

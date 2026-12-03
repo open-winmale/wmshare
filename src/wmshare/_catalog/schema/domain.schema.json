@@ -87,6 +87,19 @@
       },
       "description": "底层 store catalog 名"
     },
+    "markets": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "cn",
+          "hk",
+          "us"
+        ]
+      },
+      "description": "本域支持的市场集合（运行时市场守卫与文档单一来源；函数级可覆盖）"
+    },
     "notes": {
       "type": "array",
       "items": {
@@ -217,6 +230,19 @@
         "internal": {
           "type": "boolean",
           "description": "2.0：内部辅助（fmt_* 等），不进类型化/友好门面属性直达"
+        },
+        "markets": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "cn",
+              "hk",
+              "us"
+            ]
+          },
+          "description": "函数级支持市场覆盖（缺省继承域级 markets）"
         }
       },
       "additionalProperties": false

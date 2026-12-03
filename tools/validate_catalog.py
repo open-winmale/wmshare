@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 import jsonschema
 import yaml
@@ -86,6 +87,37 @@ def reverse_diff(inventory: dict, curated: set[str],
     return errors
 
 
+class _UniqueKeySafeLoader(yaml.SafeLoader):
+    """SafeLoader 变体：映射节点出现重复键即抛 ValueError（防 yaml.safe_load 静默覆盖）。"""
+
+
+def _construct_unique_mapping(
+    loader: _UniqueKeySafeLoader, node: yaml.MappingNode, deep: bool = False
+) -> dict[Any, Any]:
+    mapping: dict[Any, Any] = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node, deep=deep)
+        if key in mapping:
+            line = key_node.start_mark.line + 1
+            raise ValueError(f"重复键 {key!r}（第 {line} 行）")
+        mapping[key] = loader.construct_object(value_node, deep=deep)
+    return mapping
+
+
+_UniqueKeySafeLoader.add_constructor(
+    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
+    _construct_unique_mapping,
+)
+
+
+def load_yaml_unique(text: str, source: str = "<yaml>") -> Any:
+    """解析 YAML 并在出现重复键时抛出带来源标注的 ValueError。"""
+    try:
+        return yaml.load(text, Loader=_UniqueKeySafeLoader)
+    except ValueError as exc:
+        raise ValueError(f"{source}: {exc}") from exc
+
+
 def main() -> int:
     errors: list[str] = []
     curated: set[str] = set()
@@ -96,8 +128,12 @@ def main() -> int:
 
     total_fns = raw_fns = computed_fns = 0
     for path in files:
-        doc = yaml.safe_load(path.read_text(encoding="utf-8"))
         where = str(path.relative_to(REPO))
+        try:
+            doc = load_yaml_unique(path.read_text(encoding="utf-8"), where)
+        except (ValueError, yaml.YAMLError) as exc:
+            errors.append(str(exc))
+            continue
         try:
             jsonschema.validate(doc, SCHEMA)
         except jsonschema.ValidationError as e:
@@ -140,8 +176,8 @@ def main() -> int:
 
     if errors:
         print("\nFAIL:", file=sys.stderr)
-        for e in errors:
-            print(f"  - {e}", file=sys.stderr)
+        for err in errors:
+            print(f"  - {err}", file=sys.stderr)
         return 1
     print(f"\ncatalog valid: {len(files)} domains, {total_fns} functions "
           f"(raw={raw_fns}, computed={computed_fns})")

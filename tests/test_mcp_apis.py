@@ -178,7 +178,7 @@ def test_catalog_contract_surface_is_complete() -> None:
         for domain in cat.domains.values()
         for function in domain.get("functions", [])
     }
-    assert len(names) == cat.stats()["functions"] == 392
+    assert len(names) == cat.stats()["functions"] == 405
     for name in names:
         assert cat.function(name)
     assert len(batchable_catalog_functions()) >= 100
@@ -271,9 +271,16 @@ def test_every_friendly_route_is_invokable() -> None:
 
 def test_intl_requires_non_cn_market() -> None:
     rt = MCPRuntime(market="cn")
-    rt._clients = {"cn": GatewayFakeClient(), "hk": GatewayFakeClient()}
+    rt._clients = {"cn": GatewayFakeClient(), "hk": GatewayFakeClient(), "us": GatewayFakeClient()}
+    # A 股标的或显式 market="cn" 必须前置拒绝
     with pytest.raises(ValueError, match="hk/us"):
-        tools.intl(rt, "query_ccass", "00700")
+        tools.intl(rt, "query_ccass", "600519")
+    with pytest.raises(ValueError, match="hk/us"):
+        tools.intl(rt, "query_ccass", "00700", market="cn")
+    # 5 位港股码自动推断 hk（与 SDK 同源），免手动传 market
+    auto = tools.intl(rt, "query_ccass", "00700", limit=1)
+    assert auto["meta"]["market"] == "hk"
+    assert auto["data"]["args"]["symbol"] == "00700"
     result = tools.intl(rt, "query_ccass", "00700", market="hk", limit=1)
     assert result["data"]["args"]["symbol"] == "00700"
 

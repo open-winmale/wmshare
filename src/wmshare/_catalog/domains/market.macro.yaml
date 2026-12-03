@@ -1,9 +1,10 @@
 id: market.macro
-version: 1.2.0
+version: 1.2.1
 cn: 宏观
 kind: raw
 category: reference
 priority: P2
+markets: [cn, hk, us]
 description: 宏观与行业时序——宏观指标原生点列/as-of/采样频率（$CPI/$GDP/$M2 等指标码
   经本域取数）、中债收益率曲线按曲线名+期限取值，以及乘联会厂商排行、手机品牌周份额、
   新势力周销量与月交付、家电月度产销等市场情报单值查询。指标码层（cli.indicator）可
@@ -38,7 +39,7 @@ functions:
     layer: L0
     params:
       - {name: code, type: string, required: true, desc: 指标码或名称（$CPI / cpi 均可，服务端自动归一为 $CPI 形态）}
-      - {name: n, type: int, required: false, default: 4, desc: 期数（1–48，超出按边界取）}
+      - {name: n, type: int, required: false, default: 6, desc: 期数（1–48，超出按边界取）}
     returns:
       desc: 'MAP · ok/metric/store/frequency/periods/latest/series（目录原生面；series 每点含 sas/annual/sampling/value）'
       shape:
