@@ -983,6 +983,10 @@ forecast / call_hits）已改块式。llms-full 505,064→509,564 B（+4.5KB，�
 `cli.notice.by_symbol`（应为 `cli.notice.list`）——该缺陷单测与站点均拦不住，
 是「文案方法名」类缺陷的第一个机器化守卫；另把 2 处目录式名归一为门面名
 （`notice.query_recent`→`notice.recent`、`kline.query_bars`→`kline.bars`）。
+**另修 2 处事实误述**（逐句对照代码/notes 抓出）：`kline.snapshot` 原写「盘中实时
+逐笔用 cli.kline.live」——live 只是最新报价快照、无逐笔，已改为「盘中最新价
+（单票单次快照，非逐笔）」；`equity.query_institution_detail` 域级 `markets: [cn]`，
+boundary 补「仅 A 股」防港美股误用。其余 16 个已填接口的问法/边界与代码逐项对照无异议。
 **登记（非缺陷）**：`kline.query_at_anchor` 与 `bonus.snapshot` 已填元数据但不在
 FRIENDLY_INDEX，站点 API.md 不渲染其场景块（主站要上图需另批把它们加入门面索引，
 属接口暴露面变更）。
