@@ -74,6 +74,10 @@ FILLED_FACADE = {
     "notice.list", "cbond.call_hits",
 }
 
+# 同一底层目录函数的第二个门面（FRIENDLY_INDEX 双行）会随目录 when_to_use
+# 一起进 api_pack：cbond.bars ↔ cbond.kline_window、moneyflow.last ↔ moneyflow.query_bars。
+PACK_ALSO = {"cbond.bars", "moneyflow.last"}
+
 
 def test_api_pack_carries_filled_only():
     data = json.loads((REPO / "docs/api_pack.json").read_text(encoding="utf-8"))
@@ -83,9 +87,11 @@ def test_api_pack_carries_filled_only():
             if entry.get("when_to_use"):
                 got.add(entry["key"])
                 assert entry.get("boundary"), f"{entry['key']} 有问法却无 boundary"
-    # 只断言「有值的数量与本批填写量一致」+ 每条都有 boundary；
-    # 不逐名比对门面名（FRIENDLY_INDEX 命名与目录名不同源，易误报）
-    assert len(got) == len(FILLED_FACADE), f"api_pack 覆盖数量漂移：{sorted(got)}"
+    # 精确名比对（2026-12-04 门面索引批收紧）：此前只比数量，
+    # 「17==17」的巧合曾掩盖 kline.at_anchor / dividend.snapshot 两行缺登记。
+    assert got == FILLED_FACADE | PACK_ALSO, (
+        f"api_pack 覆盖漂移：多 {got - FILLED_FACADE - PACK_ALSO} / "
+        f"缺 {FILLED_FACADE | PACK_ALSO - got}")
 
 
 def test_api_md_renders_scenario_blocks():

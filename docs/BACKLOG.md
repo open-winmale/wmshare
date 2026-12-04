@@ -1014,3 +1014,31 @@ P1 候选=`available_at`（跨仓 STATS_CHECKS）与股息率日频族。
 
 **后续**：三项均无「本端改一行就能上」的接口；W3-1/W3-2 若要落地都是四层整链项目，
 需单独立项。探针脚本未入库（一次性）。
+
+## 2026-12-04 门面索引批：`kline.at_anchor` / `dividend.snapshot` 进 FRIENDLY_INDEX
+
+上一段登记的「不进站点登记」两项已闭环：两个目录函数原有经属性直达的调用面
+（`cli.kline.query_at_anchor` / `cli.dividend.snapshot`）但无显式门面、不进
+FRIENDLY_INDEX，API.md/api_pack/站点不渲染。本批补齐（核心接口 219→221）：
+
+- 新增显式薄封装 `KlineApi.at_anchor`（n/anchor_date/_raw/_fields，date 升序，
+  n>1000 显式拒绝）与 `DividendApi.snapshot`（MAP 19 字段）；FRIENDLY_INDEX 各 +1 行。
+- 成本实测档（live 探针，600519/000001，2026-12-04）：`at_anchor` 冷读 ≈50 EC/根
+  （120 根 5,795、5 根 253）、memo 热 ≈238/页；`dividend.snapshot` memo 热 173~278 EC、
+  首算冷 ≈2,155 EC（按票缓存）。
+- `test_when_to_use.py` 的 api_pack 断言由「数量比对」收紧为**精确名比对**
+  （`FILLED_FACADE | {cbond.bars, moneyflow.last}`）——此前「17==17」的数量巧合
+  掩盖了这两行实际缺登记（api_pack 里顶名的是同底层双门面 cbond.bars/moneyflow.last）。
+- live 冒烟 +2 用例；replay 垫片按 live 签名自动镜像，零改动；计数级联
+  README/GUIDE/docs/README/AI/SKILL/QUICKSTART_EN 219→221、242→244。
+
+## 上游新增待收编：`board.highlow` 等（2026-12-04 并发推进，锚点未随）
+
+上游 script 于当日持续推进（b721aafb→2cc4818a+，含 brief_facts 扩展、
+holder_national_team 个股国家队快照、board.highlow 60 日新高/新低截面等）。
+本批（门面索引）**不随锚点**：inventory/metrics/taxonomy 三份生成物保持
+60f68788 基线，等上游树沉降后由锚点收口提交统一前移——届时需同步处理：
+①新函数按 `kline.bars` 先例登记 `INTERNAL_HELPERS`（真实用户面候选写明
+「非 helper、公开待独立立项」）；②README inventory 对账行；③各自是否
+走完整收编模板（目录 yaml → FRIENDLY → 成本探针 → live/replay →
+INDICATORS 锚点 → 计数级联）另批评估。

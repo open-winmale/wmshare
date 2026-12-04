@@ -500,12 +500,28 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
         out.update(ec_lo=120, ec_hi=180, model="measured",
                    note="单票资金流快照 16 字段（2026-12-03 实拍 141 EC）")
         return out
+    if name in ("dividend.snapshot", "bonus.snapshot"):
+        out.update(ec_lo=170, ec_hi=2200, model="measured",
+                   note="单票股息 MAP 快照 19 字段：memo 热 173~278 EC、"
+                        "首算冷 ≈2,155 EC（2026-12-04 live，600519/000001；"
+                        "按票缓存，逐票循环按票数线性）")
+        return out
     limit = p.get("limit") or p.get("n") or p.get("lim")
     rows = None
     try:
         rows = int(limit) if limit is not None else None
     except (TypeError, ValueError):
         rows = None
+    if name == "kline.at_anchor":
+        # 锚点日前 K 线单页直读（2026-12-04 live 实测，600519）：冷读 ≈48 EC/根
+        # 线性（120 根 5,795 EC、5 根 253 EC），memo 热 ≈238/页（eval 网关底价，
+        # 与 anchor_page 家族口径一致）。区间全史勿逐页手撸：
+        # cli.kline.bars(begin=, end=) 自动锚点分页、计费 ≈ 区间实际根数。
+        _n = rows if (rows and rows > 0) else 120
+        out.update(ec_lo=240, ec_hi=max(6000, _n * 50), model="measured",
+                   note=f"n={_n}：冷读 ≈50 EC/根（120 根实测 5,795 EC）、"
+                        "memo 热 ≈238/页；区间全史用 cli.kline.bars(begin=, end=)")
+        return out
     if name.startswith(("kline.query_bars", "moneyflow.query_bars",
                         "kline.bars", "moneyflow.bars",
                         "bonus.query_list", "cbond.query")):

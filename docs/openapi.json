@@ -170,6 +170,114 @@
         }
       }
     },
+    "/kline/at_anchor": {
+      "post": {
+        "operationId": "kline_at_anchor",
+        "summary": "锚点日前 K 线（DataFrame：date/open/high/low/close/volume/amount/percent）。",
+        "description": "读 ≤ ``anchor_date`` 的最近 ``n`` 根日 K（缺省锚=当天）——回测按日期、定位、窗口分页切片的直读入口；输出字段与行合同和 ``bars(n=)`` 完全、一致，2.0 契约：按 ``date`` **升序**（旧→新）。区间全史查询不要逐页、手撸本方法：``bars(begin=, end=)`` 已内置同款锚点切片（覆盖 begin、即停、计费 ≈ 区间实际根数）。、底层目录函数 `kline.query_at_anchor`。SDK 调用：`cli.kline.at_anchor(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string"
+                  },
+                  "n": {
+                    "type": "integer",
+                    "description": "根数，默认 120（服务端单次窗口上限 1000，超限显式报错）"
+                  },
+                  "anchor_date": {
+                    "type": "string",
+                    "description": "锚点日 YYYY-MM-DD（缺省=当天；读 ≤ 锚点的最近 n 根）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "K 线序列",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "sas": {
+                        "type": "string",
+                        "description": "SAS"
+                      },
+                      "date": {
+                        "type": "string",
+                        "description": "日期"
+                      },
+                      "open": {
+                        "type": "number",
+                        "description": "开"
+                      },
+                      "high": {
+                        "type": "number",
+                        "description": "高"
+                      },
+                      "low": {
+                        "type": "number",
+                        "description": "低"
+                      },
+                      "close": {
+                        "type": "number",
+                        "description": "收"
+                      },
+                      "volume": {
+                        "type": "number",
+                        "description": "量"
+                      },
+                      "amount": {
+                        "type": "number",
+                        "description": "额"
+                      },
+                      "percent": {
+                        "type": "number",
+                        "description": "涨跌幅"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "units": {
+            "volume": "lot"
+          },
+          "ranges": {
+            "percent": [
+              -1,
+              30
+            ],
+            "volume": [
+              0,
+              1000000000000.0
+            ]
+          },
+          "checks": [
+            "volume_amount"
+          ]
+        }
+      }
+    },
     "/kline/last": {
       "post": {
         "operationId": "kline_last",
@@ -13344,11 +13452,183 @@
         }
       }
     },
+    "/dividend/snapshot": {
+      "post": {
+        "operationId": "dividend_snapshot",
+        "summary": "股息快照（MAP：TTM/LYR/3 年均值/分位/趋势标记；率均为小数）。",
+        "description": "单票全维度股息体检一次取回（19 字段：yield_ttm/lyr/3y_avg/3y_min/、pct_yield_3y、payout_ttm、dps_ttm、bonus_ttm/total、pe_ttm/mv 等）。、只看滚动两要素用 ``yield_ttm()``/``payout_ttm()``（更省）；历史全史、用 ``history()``；筛组合用 ``screen_high_yield()``（服务端批量）。、成本按票缓存：首算冷 ≈2,155 EC、memo 热 ≈173~278 EC（2026-12-04 实测）。、底层目录函数 `bonus.snapshot`。SDK 调用：`cli.dividend.snapshot(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "信息披露"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "标的代码（cn/hk/us，如 \"600519\"/\"00700\"）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "股息快照（比率字段全部为小数，金额为元）",
+                  "type": "object",
+                  "properties": {
+                    "symbol": {
+                      "type": "string",
+                      "description": "标的代码"
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "标的简称"
+                    },
+                    "industry": {
+                      "type": "string",
+                      "description": "行业码（如 industry.S34）"
+                    },
+                    "quote_date": {
+                      "type": "string",
+                      "description": "行情日期"
+                    },
+                    "is_suspend": {
+                      "type": "boolean",
+                      "description": "是否停牌"
+                    },
+                    "yield_ttm": {
+                      "type": "number",
+                      "description": "TTM 股息率（小数）"
+                    },
+                    "yield_lyr": {
+                      "type": "number",
+                      "description": "LYR 股息率（小数）"
+                    },
+                    "yield_3y_avg": {
+                      "type": "number",
+                      "description": "近 3 年股息率均值（小数）"
+                    },
+                    "yield_3y_min": {
+                      "type": "number",
+                      "description": "近 3 年股息率最小值（小数）"
+                    },
+                    "yield_3y_trend": {
+                      "type": "string",
+                      "description": "近 3 年股息率趋势标记（如 valley）"
+                    },
+                    "pct_yield_3y": {
+                      "type": "number",
+                      "description": "股息率 3 年分位比例（小数，0~1）"
+                    },
+                    "payout_ttm": {
+                      "type": "number",
+                      "description": "TTM 分红率（小数）"
+                    },
+                    "dps_ttm": {
+                      "type": "number",
+                      "description": "TTM 每股分红（元）"
+                    },
+                    "pe_ttm": {
+                      "type": "number",
+                      "description": "TTM 市盈率（倍）"
+                    },
+                    "mv": {
+                      "type": "number",
+                      "description": "总市值（元）"
+                    },
+                    "bonus_ttm": {
+                      "type": "number",
+                      "description": "TTM 分红总额（元）"
+                    },
+                    "bonus_total": {
+                      "type": "number",
+                      "description": "上市以来分红总额（元）"
+                    },
+                    "bonus_3y_trend": {
+                      "type": "string",
+                      "description": "3 年分红趋势标记"
+                    },
+                    "bonus_npts_rate": {
+                      "type": "number",
+                      "description": "分红分位比例（小数，0~1）"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "yield_ttm": [
+              0,
+              0.5
+            ],
+            "yield_lyr": [
+              0,
+              0.5
+            ],
+            "yield_3y_avg": [
+              0,
+              0.5
+            ],
+            "yield_3y_min": [
+              0,
+              0.5
+            ],
+            "payout_ttm": [
+              0,
+              5
+            ],
+            "pct_yield_3y": [
+              0,
+              1
+            ],
+            "bonus_npts_rate": [
+              0,
+              1
+            ],
+            "dps_ttm": [
+              0,
+              200
+            ],
+            "pe_ttm": [
+              -500,
+              5000
+            ],
+            "mv": [
+              0,
+              5000000000000.0
+            ],
+            "bonus_ttm": [
+              0,
+              1000000000000.0
+            ],
+            "bonus_total": [
+              0,
+              2000000000000.0
+            ]
+          }
+        }
+      }
+    },
     "/dividend/yield_ttm": {
       "post": {
         "operationId": "dividend_yield_ttm",
         "summary": "TTM 股息率（小数，0.0396 = 3.96%；= TTM 分红总额 / 最新市值）。",
-        "description": "少量标的快查的标量场景：滚动 12 个月分红 ÷ 最新市值。全市场横扫/、筛选走 ``screen_high_yield()``/``rating()``（服务端批量），逐票循环、本方法不划算；更全的股息快照（LYR/3 年均值/分位/趋势标记）经属性、直达 ``cli.dividend.snapshot``。、底层目录函数 `bonus.snapshot_yield_ttm`。SDK 调用：`cli.dividend.yield_ttm(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "少量标的快查的标量场景：滚动 12 个月分红 ÷ 最新市值。全市场横扫/、筛选走 ``screen_high_yield()``/``rating()``（服务端批量），逐票循环、本方法不划算；更全的股息快照（LYR/3 年均值/分位/趋势标记）见、``snapshot()``。、底层目录函数 `bonus.snapshot_yield_ttm`。SDK 调用：`cli.dividend.yield_ttm(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "信息披露"
         ],

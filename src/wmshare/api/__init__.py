@@ -618,6 +618,34 @@ class KlineApi(_Api):
         out = _per_symbol(self._c.call(fn, **kwargs), _sort_rows_by_date)
         return _out(out, raw=_raw, _fields=_fields)
 
+    def at_anchor(self, symbol: str, n: int = 120,
+                  anchor_date: str | None = None,
+                  _raw: bool = False, _fields: Any = None) -> Any:
+        """锚点日前 K 线（DataFrame：date/open/high/low/close/volume/amount/percent）。
+
+        读 ≤ ``anchor_date`` 的最近 ``n`` 根日 K（缺省锚=当天）——回测按日期
+        定位、窗口分页切片的直读入口；输出字段与行合同和 ``bars(n=)`` 完全
+        一致，2.0 契约：按 ``date`` **升序**（旧→新）。区间全史查询不要逐页
+        手撸本方法：``bars(begin=, end=)`` 已内置同款锚点切片（覆盖 begin
+        即停、计费 ≈ 区间实际根数）。
+
+        :param n: 根数，默认 120（服务端单次窗口上限 1000，超限显式报错）
+        :param anchor_date: 锚点日 YYYY-MM-DD（缺省=当天；读 ≤ 锚点的最近 n 根）
+        :param _raw: True=上游原始行（跳过规范化/单位换算）
+        :param _fields: 列投影（list/逗号串），在排序过滤后执行；不降 EC
+        """
+        if int(n) > _KLINE_SERVER_CAP:
+            raise LimitError(
+                f"kline.at_anchor: n={n} 超过单次上限 {_KLINE_SERVER_CAP}"
+                "（服务端单次窗口上限；更长历史请用 cli.kline.bars(begin=, end=)"
+                "，SDK 自动锚点分页、计费≈区间实际根数）", code="limit")
+        kwargs: dict[str, Any] = {"sym": symbol, "limit": int(n), "_raw": _raw}
+        if anchor_date is not None:
+            kwargs["anchor_date"] = _normalize_date(anchor_date)
+        rows = self._c.call("kline.query_at_anchor", **kwargs)
+        out = _per_symbol(rows, _sort_rows_by_date)
+        return _out(out, raw=_raw, _fields=_fields)
+
     def last(self, symbol: str, _raw: bool = False) -> Any:
         """最新一根日 K（dict：date/open/high/low/close/volume/amount/percent），无数据返回 None。
 
@@ -3953,13 +3981,26 @@ class DividendApi(_Api):
                     and str(r.get("ex_div") or r.get("ex_date") or "")[:10] >= cutoff)
         return {"dps": res.get("dps"), "total": res.get("total"), "count": count}
 
+    def snapshot(self, symbol: str) -> Any:
+        """股息快照（MAP：TTM/LYR/3 年均值/分位/趋势标记；率均为小数）。
+
+        单票全维度股息体检一次取回（19 字段：yield_ttm/lyr/3y_avg/3y_min/
+        pct_yield_3y、payout_ttm、dps_ttm、bonus_ttm/total、pe_ttm/mv 等）。
+        只看滚动两要素用 ``yield_ttm()``/``payout_ttm()``（更省）；历史全史
+        用 ``history()``；筛组合用 ``screen_high_yield()``（服务端批量）。
+        成本按票缓存：首算冷 ≈2,155 EC、memo 热 ≈173~278 EC（2026-12-04 实测）。
+
+        :param symbol: 标的代码（cn/hk/us，如 "600519"/"00700"）
+        """
+        return self._c.call("bonus.snapshot", sym=symbol)
+
     def yield_ttm(self, symbol: str) -> Any:
         """TTM 股息率（小数，0.0396 = 3.96%；= TTM 分红总额 / 最新市值）。
 
         少量标的快查的标量场景：滚动 12 个月分红 ÷ 最新市值。全市场横扫/
         筛选走 ``screen_high_yield()``/``rating()``（服务端批量），逐票循环
-        本方法不划算；更全的股息快照（LYR/3 年均值/分位/趋势标记）经属性
-        直达 ``cli.dividend.snapshot``。
+        本方法不划算；更全的股息快照（LYR/3 年均值/分位/趋势标记）见
+        ``snapshot()``。
         """
         return self._c.call("bonus.snapshot_yield_ttm", sym=symbol)
 
@@ -6257,6 +6298,7 @@ FRIENDLY_NAMESPACES: dict[str, type[_Api]] = {
 # 文档索引用注册表：(category, namespace, method, cn, 底层函数)
 FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "kline", "bars", "日 K 序列", "kline.query_bars[_adj]"),
+    ("market", "kline", "at_anchor", "锚点日前 K 线", "kline.query_at_anchor"),
     ("market", "kline", "last", "最新一根日 K", "kline.query_last"),
     ("market", "kline", "live", "盘中最新快照", "kline.query_last_live"),
     ("market", "kline", "batch_live", "多标的盘中快照", "kline.query_last_live_many"),
@@ -6410,6 +6452,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("disclosure", "dividend", "last", "最近一次分红", "bonus.query_list"),
     ("disclosure", "dividend", "dps", "财报期每股分红", "bonus.dps_rpt"),
     ("disclosure", "dividend", "window_stats", "窗口分红统计", "bonus.query_*_window"),
+    ("disclosure", "dividend", "snapshot", "股息快照（LYR/分位/趋势）", "bonus.snapshot"),
     ("disclosure", "dividend", "yield_ttm", "TTM 股息率", "bonus.snapshot_yield_ttm"),
     ("disclosure", "dividend", "payout_ttm", "TTM 派息率", "bonus.snapshot_payout_ttm"),
     ("disclosure", "dividend", "screen_quality", "分红质量优筛选", "bonus.screen_quality"),

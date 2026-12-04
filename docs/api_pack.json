@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 219,
+    "core": 221,
     "composite": 23,
-    "docs_visible": 219,
+    "docs_visible": 221,
     "variants": 21,
     "domains": 32,
     "categories": [
@@ -25,7 +25,7 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 231,
+    "test_ready": 233,
     "sampled": 240,
     "samples_provenance": {
       "captured_at": "2026-12-04",
@@ -274,6 +274,131 @@
                 "volume": 3982800.0
               }
             ]
+          }
+        },
+        {
+          "key": "kline.at_anchor",
+          "ns": "kline",
+          "method": "at_anchor",
+          "cn": "锚点日前 K 线",
+          "composite": false,
+          "desc": "锚点日前 K 线（DataFrame：date/open/high/low/close/volume/amount/percent）。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀）"
+            },
+            {
+              "name": "n",
+              "type": "integer",
+              "required": false,
+              "default": "120",
+              "desc": "根数，默认 120（服务端单次窗口上限 1000，超限显式报错）"
+            },
+            {
+              "name": "anchor_date",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "锚点日 YYYY-MM-DD（缺省=当天；读 ≤ 锚点的最近 n 根）"
+            }
+          ],
+          "intro": [
+            "读 ≤ `anchor_date` 的最近 `n` 根日 K（缺省锚=当天）——回测按日期 定位、窗口分页切片的直读入口；输出字段与行合同和 `bars(n=)` 完全 一致，2.0 契约：按 `date` **升序**（旧→新）。区间全史查询不要逐页 手撸本方法：`bars(begin=, end=)` 已内置同款锚点切片（覆盖 begin 即停、计费 ≈ 区间实际根数）。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "sas",
+                "type": "string",
+                "unit": null,
+                "desc": "SAS"
+              },
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "日期"
+              },
+              {
+                "name": "open",
+                "type": "float",
+                "unit": null,
+                "desc": "开"
+              },
+              {
+                "name": "high",
+                "type": "float",
+                "unit": null,
+                "desc": "高"
+              },
+              {
+                "name": "low",
+                "type": "float",
+                "unit": null,
+                "desc": "低"
+              },
+              {
+                "name": "close",
+                "type": "float",
+                "unit": null,
+                "desc": "收"
+              },
+              {
+                "name": "volume",
+                "type": "float",
+                "unit": "手→股",
+                "desc": "量"
+              },
+              {
+                "name": "amount",
+                "type": "float",
+                "unit": null,
+                "desc": "额"
+              },
+              {
+                "name": "percent",
+                "type": "float",
+                "unit": null,
+                "desc": "涨跌幅"
+              }
+            ]
+          },
+          "notes": [
+            "输出字段与行合同和 query_bars 完全一致（date/open/high/low/close/volume/amount/percent）， 只是窗口右端锚在 anchor_date（读 ≤ 锚点的最近 limit 根）； kline.bars 区间查询的锚点分页切片入口——只物化 ≤end 的行、覆盖 begin 即停， 计费 ≈ 区间实际根数"
+          ],
+          "when_to_use": [
+            "取某个日期之前的 K 线",
+            "按窗口锚点分页拉历史",
+            "回测里按日期定位取数"
+          ],
+          "boundary": "直接按根数取最新用 cli.kline.bars；需要复权口径用 bar 的 adj 参数。",
+          "docs_visible": true,
+          "example": "cli.kline.at_anchor(\"600519\", n=30)",
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "n": 30
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "__r := kline.query_at_anchor(\"600519\", 30)",
+                "return kline.fmt_maps(__r)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
           }
         },
         {
@@ -30471,6 +30596,173 @@
           }
         },
         {
+          "key": "dividend.snapshot",
+          "ns": "dividend",
+          "method": "snapshot",
+          "cn": "股息快照（LYR/分位/趋势）",
+          "composite": false,
+          "desc": "股息快照（MAP：TTM/LYR/3 年均值/分位/趋势标记；率均为小数）。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "标的代码（cn/hk/us，如 \"600519\"/\"00700\"）"
+            }
+          ],
+          "intro": [
+            "单票全维度股息体检一次取回（19 字段：yield_ttm/lyr/3y_avg/3y_min/ pct_yield_3y、payout_ttm、dps_ttm、bonus_ttm/total、pe_ttm/mv 等）。 只看滚动两要素用 `yield_ttm()`/`payout_ttm()`（更省）；历史全史 用 `history()`；筛组合用 `screen_high_yield()`（服务端批量）。 成本按票缓存：首算冷 ≈2,155 EC、memo 热 ≈173~278 EC（2026-12-04 实测）。"
+          ],
+          "returns": {
+            "kind": "object",
+            "desc": null,
+            "fields": [
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "标的代码"
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "标的简称"
+              },
+              {
+                "name": "industry",
+                "type": "string",
+                "unit": null,
+                "desc": "行业码（如 industry.S34）"
+              },
+              {
+                "name": "quote_date",
+                "type": "string",
+                "unit": null,
+                "desc": "行情日期"
+              },
+              {
+                "name": "is_suspend",
+                "type": "bool",
+                "unit": null,
+                "desc": "是否停牌"
+              },
+              {
+                "name": "yield_ttm",
+                "type": "float",
+                "unit": null,
+                "desc": "TTM 股息率（小数）"
+              },
+              {
+                "name": "yield_lyr",
+                "type": "float",
+                "unit": null,
+                "desc": "LYR 股息率（小数）"
+              },
+              {
+                "name": "yield_3y_avg",
+                "type": "float",
+                "unit": null,
+                "desc": "近 3 年股息率均值（小数）"
+              },
+              {
+                "name": "yield_3y_min",
+                "type": "float",
+                "unit": null,
+                "desc": "近 3 年股息率最小值（小数）"
+              },
+              {
+                "name": "yield_3y_trend",
+                "type": "string",
+                "unit": null,
+                "desc": "近 3 年股息率趋势标记（如 valley）"
+              },
+              {
+                "name": "pct_yield_3y",
+                "type": "float",
+                "unit": null,
+                "desc": "股息率 3 年分位比例（小数，0~1）"
+              },
+              {
+                "name": "payout_ttm",
+                "type": "float",
+                "unit": null,
+                "desc": "TTM 分红率（小数）"
+              },
+              {
+                "name": "dps_ttm",
+                "type": "float",
+                "unit": null,
+                "desc": "TTM 每股分红（元）"
+              },
+              {
+                "name": "pe_ttm",
+                "type": "float",
+                "unit": null,
+                "desc": "TTM 市盈率（倍）"
+              },
+              {
+                "name": "mv",
+                "type": "float",
+                "unit": null,
+                "desc": "总市值（元）"
+              },
+              {
+                "name": "bonus_ttm",
+                "type": "float",
+                "unit": null,
+                "desc": "TTM 分红总额（元）"
+              },
+              {
+                "name": "bonus_total",
+                "type": "float",
+                "unit": null,
+                "desc": "上市以来分红总额（元）"
+              },
+              {
+                "name": "bonus_3y_trend",
+                "type": "string",
+                "unit": null,
+                "desc": "3 年分红趋势标记"
+              },
+              {
+                "name": "bonus_npts_rate",
+                "type": "float",
+                "unit": null,
+                "desc": "分红分位比例（小数，0~1）"
+              }
+            ]
+          },
+          "notes": [],
+          "when_to_use": [
+            "这只票最近分红多少？",
+            "股息率多少？",
+            "分红方案/除权日"
+          ],
+          "boundary": "要看历史分红全史用 cli.dividend.history；要筛高股息组合用 cli.dividend.screen_high_yield。",
+          "docs_visible": true,
+          "example": "cli.dividend.snapshot(\"600519\")",
+          "test": {
+            "kwargs": {
+              "symbol": "600519"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return bonus.snapshot(\"600519\")"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          }
+        },
+        {
           "key": "dividend.yield_ttm",
           "ns": "dividend",
           "method": "yield_ttm",
@@ -30487,7 +30779,7 @@
             }
           ],
           "intro": [
-            "少量标的快查的标量场景：滚动 12 个月分红 ÷ 最新市值。全市场横扫/ 筛选走 `screen_high_yield()`/`rating()`（服务端批量），逐票循环 本方法不划算；更全的股息快照（LYR/3 年均值/分位/趋势标记）经属性 直达 `cli.dividend.snapshot`。"
+            "少量标的快查的标量场景：滚动 12 个月分红 ÷ 最新市值。全市场横扫/ 筛选走 `screen_high_yield()`/`rating()`（服务端批量），逐票循环 本方法不划算；更全的股息快照（LYR/3 年均值/分位/趋势标记）见 `snapshot()`。"
           ],
           "returns": {
             "kind": "text",

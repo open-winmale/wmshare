@@ -103,6 +103,21 @@ def test_kline_last(cli):
     assert _is_num(bar["volume"]) and bar["volume"] >= 0
 
 
+def test_kline_at_anchor(cli):
+    bars = cli.kline.at_anchor(MAIN, n=5, anchor_date="2026-09-30")
+    assert len(bars) == 5
+    dates = [str(d) for d in bars["date"]]
+    assert dates == sorted(dates), "锚点窗口也应升序（2.0：旧→新）"
+    assert all(d <= "2026-09-30" for d in dates), "全部行应 ≤ 锚点日"
+
+
+def test_dividend_snapshot(cli):
+    snap = cli.dividend.snapshot(MAIN)
+    assert isinstance(snap, dict)
+    assert _is_num(snap["yield_ttm"]) and 0 <= snap["yield_ttm"] <= 0.5
+    assert _is_num(snap["payout_ttm"]) and snap["payout_ttm"] >= 0
+
+
 def test_kline_live(cli):
     bar = _call_or_xfail(cli.kline.live, MAIN)
     assert bar is None or (isinstance(bar, dict) and _is_num(bar["close"]))
