@@ -953,3 +953,24 @@ script 侧本就按 `quote.market(sym)` 分市场；唯一误拦是 `corp.equity
 跑过目录同步，带这段逻辑的 winmale 还没部署」，全仓无 `owid.LIST.*` 生产数字），
 且 12.7% 指标不可再分发、最新观测年中位 2022。按「定义存在≠数据在」判据，
 本轮不立项（重开前置=先跑生产目录同步 + 首次 ingest + StatsCheck + registry 登记）。
+
+**M 批 函数级 when_to_use/boundary（已上线，`739f15e`）**：元数据面对标 P0 落地。
+`domain.schema.json` 的 `$defs.function` 加两键（`when_to_use` array minItems 1 /
+`boundary` string）；**必须先扩 schema**——`additionalProperties: false`（:248）
+会直接拒未登记键。四消费方：`gen_api_docs` 三处（fields.json 函数条目 /
+api_pack entry / API.md「适用场景」+「边界」块）+ `gen_llms` notes digest
+（boundary 一行摘要）。**落键策略=只在有值时落键**（未填接口零噪音，老档结构不变）。
+INTERFACE_SPEC §5.3 目录 YAML 字段表补两行（含「勿与 notes 混写」纪律）。
+
+**首批 9 接口**（按生产 30 天调用量 Top 选）：`kline.snapshot` / `kline.query_bars` /
+`kline.query_at_anchor` / `moneyflow.query_bars` / `notice.query_find` /
+`bonus.snapshot` / `indices.trend` / `indices.valuation` / `cbond.kline_window`。
+
+**预算实测修正**：原计划「问法不进 llms-full」以省预算——**实测不可行**，
+llms-full 内联 API.md 全文，问法随 API.md 一起进入。好在增量极小
+（501,598→505,033 B，+3.4KB，预算 520,000 余 15KB），故两字段一并进入
+（对 Agent 更有用）。测试 `test_when_to_use.py` 锁死预算断言。
+
+**遗留（M 批续）**：其余 414 个目录函数未填（本批只做 Top-9）；`quote.market`
+不在目录（生产日志里的 XS 直调名），Top 清单里这条无法注册，已从选型中剔除；
+P1 候选=`available_at`（跨仓 STATS_CHECKS）与股息率日频族。
