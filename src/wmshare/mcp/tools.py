@@ -936,6 +936,12 @@ def market(
         data = cli.board.concept_members(name, limit=n or 100)
     elif domain == "board" and action == "concept_list":
         data = cli.board.concept_list(limit=n or 0)
+    elif domain == "board" and action in ("highlow", "highlow_low"):
+        # 盘口异动：hi60（action=highlow）/ lo60（action=highlow_low）单页截面；
+        # n=每页行数（1–100，超出钳到上限），52 周（hi52w/lo52w）本期不提供
+        data = cli.board.highlow(
+            "lo60" if action == "highlow_low" else "hi60",
+            page=1, size=min(n or 20, 100))
     elif domain == "board":
         board_src = src or "ths_concept"
         if board_src not in ("ths_concept", "ths_industry", "dc"):

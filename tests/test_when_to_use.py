@@ -22,6 +22,8 @@ FILLED = {
     "kline.query_min1_live", "kline.query_min_bars", "kline.query_min1_live_meta",
     "equity.query_institution_detail", "estimates.query_forecast",
     "notice.query_by_symbol", "cbond.call_hits",
+    # 4.16.0（2026-12-04）：盘口异动收编批
+    "board.highlow",
 }
 
 
@@ -72,6 +74,7 @@ FILLED_FACADE = {
     "kline.live", "kline.batch_live", "kline.min1", "kline.min_bars",
     "equity.query_institution_detail", "estimates.query_forecast",
     "notice.list", "cbond.call_hits",
+    "board.highlow",
 }
 
 # 同一底层目录函数的第二个门面（FRIENDLY_INDEX 双行）会随目录 when_to_use

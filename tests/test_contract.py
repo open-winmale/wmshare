@@ -36,6 +36,8 @@ SAMPLES = {
     "symbols": ["600519"],
     "begin": "2026-11-01",
     "market": "cn",
+    # board.highlow（4.16.0）indicator 是枚举入参：'x' 会被门面按 params 拒
+    "indicator": "hi60",
 }
 _BY_TYPE = {"string": "x", "int": 1, "float": 1.0, "bool": True, "array": [], "object": {}}
 _MARKET_SYMBOL = {"cn": "600519", "hk": "00700", "us": "AAPL"}
@@ -76,6 +78,18 @@ class FakeSession:
                 if url.endswith("/v1/oauth/token"):
                     return {"data": {"access_token": "tok", "expires_in": 3600}}
                 lines = (json or {}).get("xs_lines") or []
+                # board.highlow（4.16.0）：门面校验信封形态（ok/total/rows）
+                if any("board.highlow(" in ln for ln in lines):
+                    return {"success": True, "data": {"result": {
+                        "ok": True, "indicator": "hi60", "window": "60d",
+                        "direction": "high", "total": 1, "page": 1, "size": 20,
+                        "pages": 1, "sort": "position", "desc": True,
+                        "asof": "2026-12-04",
+                        "rows": [{"symbol": "600519", "name": "贵州茅台",
+                                  "industry": "白酒", "board": "上交所主板",
+                                  "close": 1500.0, "pct": 0.01, "amount": 1.0e9,
+                                  "mv": 1.9e12, "turnover": 0.003,
+                                  "position": 1.0, "is_st": False}]}}}
                 # futures 门面：store 直读行（futures.query_bars）
                 if any("futures.query_bars" in ln for ln in lines):
                     return {"success": True, "data": {"result": [{

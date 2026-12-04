@@ -51,6 +51,8 @@ _HAND_EXAMPLES: dict[str, str] = {
     "stocks.limit_price_history": 'cli.stocks.limit_price_history("600519", n=120)',
     "board.concepts_of": 'cli.board.concepts_of("600519")',
     "board.concept_members": 'cli.board.concept_members("白酒", limit=10)',
+    "board.highlow": 'cli.board.highlow("hi60", size=20)',
+    "board.highlow_low": 'cli.board.highlow("lo60", size=20)',
     "toplist.by_symbol": 'cli.toplist.by_symbol("000530", limit=10)',
     "futures.bars": 'cli.futures.bars("AL.SHF", n=12, freq="m")',
     "valuation.daily_basic_multi":

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 323,
+  "count": 324,
   "domains": [
     {
       "id": "corp.equity",
@@ -9409,6 +9409,116 @@
               ]
             }
           ]
+        },
+        {
+          "name": "board.highlow",
+          "cn": "盘口异动——60日新高/新低个股截面",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "position": [
+              0,
+              1
+            ],
+            "pct": [
+              -1,
+              1
+            ],
+            "turnover": [
+              0,
+              1
+            ],
+            "close": [
+              0,
+              10000.0
+            ],
+            "amount": [
+              0,
+              100000000000.0
+            ],
+            "mv": [
+              0,
+              10000000000000.0
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "ok",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否成功"
+            },
+            {
+              "name": "indicator",
+              "type": "string",
+              "optional": false,
+              "desc": "指标 hi60/lo60"
+            },
+            {
+              "name": "window",
+              "type": "string",
+              "optional": false,
+              "desc": "窗口 60d"
+            },
+            {
+              "name": "direction",
+              "type": "string",
+              "optional": false,
+              "desc": "方向 high/low"
+            },
+            {
+              "name": "total",
+              "type": "int",
+              "optional": false,
+              "desc": "命中家数（上限 7000）"
+            },
+            {
+              "name": "page",
+              "type": "int",
+              "optional": false,
+              "desc": "页码"
+            },
+            {
+              "name": "size",
+              "type": "int",
+              "optional": false,
+              "desc": "每页行数"
+            },
+            {
+              "name": "pages",
+              "type": "int",
+              "optional": false,
+              "desc": "总页数"
+            },
+            {
+              "name": "sort",
+              "type": "string",
+              "optional": false,
+              "desc": "排序列"
+            },
+            {
+              "name": "desc",
+              "type": "bool",
+              "optional": false,
+              "desc": "排序方向"
+            },
+            {
+              "name": "rows",
+              "type": "array",
+              "optional": false,
+              "desc": "当页个股行（DataFrame 交付）"
+            }
+          ],
+          "when_to_use": [
+            "今天有哪些股票创 60 日新高",
+            "哪些股票创 60 日新低",
+            "盘口异动榜（新高/新低名单）",
+            "强势股创新高名单导出",
+            "弱势股创新低名单监控轮询"
+          ],
+          "boundary": "要 52 周/一年新高新低本接口不提供（待 250 日窗口立项）；要盘中最高价突破不是本接口口径（收盘价位置，EOD）；单票自己的 60 日位置用 cli.kline 的指标码经 cli.screener.query 自查。"
         }
       ]
     },

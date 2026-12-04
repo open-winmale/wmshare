@@ -33,6 +33,7 @@ class _Ns:
 
 # object-kind 返回结构（字段级类型；复合字段退化 Any）
 BoardConcepts_ofRow = TypedDict("BoardConcepts_ofRow", {"symbol": str, "name": str, "tags": Any})
+BoardHighlowRow = TypedDict("BoardHighlowRow", {"ok": bool, "indicator": str, "window": str, "direction": str, "total": int, "page": int, "size": int, "pages": int, "sort": str, "desc": bool, "rows": Any})
 BonusQuery_lastRow = TypedDict("BonusQuery_lastRow", {"sas": NotRequired[str], "dps": NotRequired[float], "total": NotRequired[float], "announce_date": NotRequired[str], "ex_div_date": NotRequired[str], "pay_date": NotRequired[str], "content": NotRequired[str], "payout_ratio": NotRequired[float]})
 BonusQuery_at_sasRow = TypedDict("BonusQuery_at_sasRow", {"sas": NotRequired[str], "dps": NotRequired[float], "total": NotRequired[float], "announce_date": NotRequired[str], "ex_div_date": NotRequired[str], "pay_date": NotRequired[str], "content": NotRequired[str], "payout_ratio": NotRequired[float]})
 BonusSnapshotRow = TypedDict("BonusSnapshotRow", {"symbol": str, "name": str, "industry": str, "quote_date": str, "is_suspend": bool, "yield_ttm": float, "yield_lyr": float, "yield_3y_avg": float, "yield_3y_min": float, "yield_3y_trend": str, "pct_yield_3y": float, "payout_ttm": float, "dps_ttm": float, "pe_ttm": float, "mv": float, "bonus_ttm": float, "bonus_total": float, "bonus_3y_trend": str, "bonus_npts_rate": float})
@@ -156,6 +157,7 @@ class BoardNS(_Ns):
     - ths 有买卖总额与领涨股涨跌幅，dc 有四档单量金额与净额占比；缺失字段 nil（不补 0）
     - 市场广度 market_breadth（2025-04-15 起，日频，每交易日收盘后更新）：涵盖全市场涨跌家数、四板块涨跌停（主板 10% / 主板 ST 2026-05-06 起 5%→10% / 创业板与科创板 20% / 北交所 30%）、炸板与封板率、连板高度、昨日涨停晋级率与溢价、情绪阶段标签及五大指数涨跌；额=元、率=小数，缺失数值返回 nil（不补 0）
     - 涨跌停个股池 limit_pool / limit_pool_by_symbol（2025-04-15 起，与广度表同源双写）：指定/最新交易日全市场涨跌停/炸板/连板名单（status ∈ limit_up/limit_down/broken，连板数 streak 涨停首板=1），name 为当日历史简称（非现名回溯）；单票历史走 items_symbol 索引直查
+    - 盘口异动 highlow（2026-12-04 起，60 日窗口）：全市场 60 日新高/新低个股截面（hi60 ≥0.99 / lo60 ≤0.01，与广度表 hi60/lo60 家数同口径），分页信封 + 行情/行业/市值列；EOD 选样，52 周（250 日窗口）本期不提供
     """
 
     def moneyflow(self, src: str, trade_date: str, limit: int = 100, _raw: bool = False) -> Any:
@@ -267,6 +269,37 @@ class BoardNS(_Ns):
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("board.limit_pool_by_symbol", **kw, _raw=_raw), _raw)
+
+    def highlow(self, indicator: str, page: int = 1, size: int = 20, sort: str = 'position', desc: bool | None = None, min_amount: float = 0, exclude_st: bool = True, exclude_new: bool = True, _raw: bool = False) -> BoardHighlowRow | dict[str, Any]:
+        """盘口异动——60日新高/新低个股截面
+
+:param indicator: hi60（60日新高）/ lo60（60日新低）；hi52w/lo52w 明确拒绝（52 周本期不提供）
+:param page: 页码（1 起）
+:param size: 每页行数（1–100）
+:param sort: 排序列 position/pct/amount/mv/turnover
+:param desc: 降序开关；缺省 hi60=true、lo60=false（榜单语义：最强/最弱在前）
+:param min_amount: 成交额下限（元，过滤流动性）
+:param exclude_st: 剔除 ST
+:param exclude_new: 剔除上市不足 0.25 年（窗口不足判定偏松）
+
+:returns: MAP · 分页信封（ok/as_of/data 详见字段表；rows 为个股行表）
+        """
+        kw: dict[str, Any] = {"indicator": indicator}
+        if page is not None:
+            kw["page"] = page
+        if size is not None:
+            kw["size"] = size
+        if sort is not None:
+            kw["sort"] = sort
+        if desc is not None:
+            kw["desc"] = desc
+        if min_amount is not None:
+            kw["min_amount"] = min_amount
+        if exclude_st is not None:
+            kw["exclude_st"] = exclude_st
+        if exclude_new is not None:
+            kw["exclude_new"] = exclude_new
+        return _out(self._client.call("board.highlow", **kw, _raw=_raw), _raw)
 
 class BonusNS(_Ns):
     """分红（disc.bonus）。

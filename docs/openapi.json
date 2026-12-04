@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.15.1",
+    "version": "4.16.0",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 2990 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -11403,6 +11403,149 @@
             "turnover_rate": [
               0,
               1
+            ]
+          }
+        }
+      }
+    },
+    "/board/highlow": {
+      "post": {
+        "operationId": "board_highlow",
+        "summary": "盘口异动：60 日新高/新低个股截面（分页信封，rows 为 DataFrame）。",
+        "description": "全市场轮询「哪些票创 60 日新高/新低」的场景：``indicator=\"hi60\"``/、``\"lo60\"`` 各取一榜，行含行情（close/pct/amount/turnover）、市值与、行业/板块标签；轮询方按 ``as_of``/``data.total``/``data.rows`` 自行、判断变化。与 ``market_breadth()`` 的 hi60/lo60 家数同口径（收盘价在、60 日高低区间的位置 ≥0.99 / ≤0.01，前复权）——是 **EOD 截面**：盘中、轮询返回上一交易日收盘选样，**不是盘中最高价突破**；当日 17:30 后、position 列盖回为当日收盘口径。52 周（一年）新高/新低本接口**不、提供**：``hi52w/lo52w`` 直接抛 ``UsageError``（勿拿 90 日口径替代，、250 日窗口见 docs/BACKLOG 待立项）。任意条件组合筛选用、``screener.query()``；单票口径自查同样走指标码。、返回统一信封：``data.rows`` 为 DataFrame（symbol/name/industry/board/、close/pct/amount/mv/turnover/position/is_st），``data.total`` 为全市场、命中家数（上限 7000，与 size 无关），``as_of`` 为行情交易日。、额=元、率与 position=小数。默认剔除停牌与 B 股。成本实测 ≈1.9k、EC/页（size=20，2026-12-04；查询路径零缓存恒价，随 size 缓增），、``cli.cost_estimate(\"board.highlow\")`` 可查。、底层目录函数 `board.highlow`。SDK 调用：`cli.board.highlow(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "indicator": {
+                    "type": "string",
+                    "description": "``hi60``（60 日新高）/ ``lo60``（60 日新低）"
+                  },
+                  "page": {
+                    "type": "integer",
+                    "description": "页码（1 起）"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "description": "每页行数（1–100，默认 20）"
+                  },
+                  "sort": {
+                    "type": "string",
+                    "description": "排序列 position/pct/amount/mv/turnover（默认 position）"
+                  },
+                  "desc": {
+                    "type": "boolean",
+                    "description": "降序开关；``None``（缺省）= 榜单语义（hi60 降序、lo60 升序）"
+                  },
+                  "min_amount": {
+                    "type": "number",
+                    "description": "成交额下限（元，默认 0 不过滤流动性）"
+                  },
+                  "exclude_st": {
+                    "type": "boolean",
+                    "description": "剔除 ST（默认 True）"
+                  },
+                  "exclude_new": {
+                    "type": "boolean",
+                    "description": "剔除上市不足 0.25 年（默认 True；窗口不足判定偏松）"
+                  }
+                },
+                "required": [
+                  "indicator"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "60日新高/新低分页信封",
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "description": "是否成功"
+                    },
+                    "indicator": {
+                      "type": "string",
+                      "description": "指标 hi60/lo60"
+                    },
+                    "window": {
+                      "type": "string",
+                      "description": "窗口 60d"
+                    },
+                    "direction": {
+                      "type": "string",
+                      "description": "方向 high/low"
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "命中家数（上限 7000）"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "description": "页码"
+                    },
+                    "size": {
+                      "type": "integer",
+                      "description": "每页行数"
+                    },
+                    "pages": {
+                      "type": "integer",
+                      "description": "总页数"
+                    },
+                    "sort": {
+                      "type": "string",
+                      "description": "排序列"
+                    },
+                    "desc": {
+                      "type": "boolean",
+                      "description": "排序方向"
+                    },
+                    "rows": {
+                      "description": "当页个股行（DataFrame 交付）"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "position": [
+              0,
+              1
+            ],
+            "pct": [
+              -1,
+              1
+            ],
+            "turnover": [
+              0,
+              1
+            ],
+            "close": [
+              0,
+              10000.0
+            ],
+            "amount": [
+              0,
+              100000000000.0
+            ],
+            "mv": [
+              0,
+              10000000000000.0
             ]
           }
         }

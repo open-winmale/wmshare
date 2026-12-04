@@ -1032,13 +1032,16 @@ FRIENDLY_INDEX，API.md/api_pack/站点不渲染。本批补齐（核心接口 2
 - live 冒烟 +2 用例；replay 垫片按 live 签名自动镜像，零改动；计数级联
   README/GUIDE/docs/README/AI/SKILL/QUICKSTART_EN 219→221、242→244。
 
-## 上游新增待收编：`board.highlow` 等（2026-12-04 并发推进，锚点未随）
+## 上游新增收编：`board.highlow` 完成（2026-12-04 两批接力）
 
-上游 script 于当日持续推进（b721aafb→2cc4818a+，含 brief_facts 扩展、
-holder_national_team 个股国家队快照、board.highlow 60 日新高/新低截面等）。
-本批（门面索引）**不随锚点**：inventory/metrics/taxonomy 三份生成物保持
-60f68788 基线，等上游树沉降后由锚点收口提交统一前移——届时需同步处理：
-①新函数按 `kline.bars` 先例登记 `INTERNAL_HELPERS`（真实用户面候选写明
-「非 helper、公开待独立立项」）；②README inventory 对账行；③各自是否
-走完整收编模板（目录 yaml → FRIENDLY → 成本探针 → live/replay →
-INDICATORS 锚点 → 计数级联）另批评估。
+上游 script 当日推进（b721aafb→d9554116+）：brief_facts 扩展、equity 国家队
+快照（已随 corp.equity.yaml 先行收编）、board.highlow 60 日新高/新低截面。
+
+- **board.highlow 已收编**（4.16.0，同日批）：完整收编模板走完——目录 yaml
+  1.3.0 → `BoardApi.highlow` + FRIENDLY_INDEX 221→222 → 成本实测 ≈1.9k EC/页
+  → live 冒烟 +1 → 实拍样本 241/241 → 计数级联 8 处 → MCP `highlow`/
+  `highlow_low` 双 action。锚点一并前移（upstream_rev → d3d7ca74），
+  inventory/metrics/taxonomy 三份生成物随本批再生。
+- **52 周（一年）新高/新低**：上游明确本期不提供（250 日窗口不在查询索引，
+  仅 $KLINE_WIN150_LAST 150 根）；SDK 已前置 `UsageError(code="params")`。
+  待上游索引补 250 日窗口后立项（hi52w/lo52w），勿拿 90 日口径替代。

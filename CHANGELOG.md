@@ -9,6 +9,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.16.0] - 2026-12-04
+
+盘口异动批：上游 `board.highlow`（60 日新高/新低截面）收编 + MCP 两个新 action。
+
+### Added
+
+- **`cli.board.highlow`**（FRIENDLY_INDEX 221→222）：CN 全市场 60 日新高/新低
+  个股截面（`indicator="hi60"/"lo60"`），统一信封 `{ok, as_of, data, meta}`：
+  `data` 含 indicator/window/direction/total（上限 7,000）/page/size/pages/sort/
+  desc/rows，`rows` 为 DataFrame（symbol/name/industry/board/close/pct/amount/
+  mv/turnover/position/is_st），`as_of` 为行情交易日。口径与市场广度 hi60/lo60
+  家数同源（60 日价格位置 ≥0.99 / ≤0.01，前复权收盘价，**EOD 截面**——不是
+  盘中最高价突破，盘中轮询返回上一交易日收盘选样）；默认剔除停牌与 B 股，
+  `exclude_st`/`exclude_new`/`min_amount` 可再收紧。52 周（`hi52w/lo52w`）本期
+  **不提供**：SDK 前置 `UsageError(code="params")` 零 EC（250 日窗口见
+  docs/BACKLOG，勿拿 90 日口径冒充一年）。成本实测 ≈1.9k EC/页（2026-12-04，
+  hi60 size=20；查询路径零缓存恒价，随 size 缓增）。
+- MCP `wmshare_market` 新 action：`board/highlow`（hi60 榜）与
+  `board/highlow_low`（lo60 榜），`n`=每页行数（钳 1–100）。
+- 实拍样本 `api_pack_samples.json` +1（241/241，ec=1866 @hi60 size=20）；
+  live 冒烟 +1（position 界 / 缺省排序方向 / 52 周显式拒绝）；质量棘轮
+  `_ANCHOR_BASELINE` 锁 `board.highlow`；示例 `41_board_highlow.py`
+  （含轮询姿势与 NaN 安全打印，课程表 40→41）。
+- docs/LIMITS §1：`board.highlow` 单次 100/页、`data.total` 7,000 帽、
+  52 周拒绝语义登记。
+
 ## [4.15.1] - 2026-12-04
 
 逐接口质量审计批（对拍 / 恒等式 / 监控纳管 / 棘轮四维核验后的问题修复与执法补强）。

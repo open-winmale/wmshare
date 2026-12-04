@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 221,
+    "core": 222,
     "composite": 23,
-    "docs_visible": 221,
+    "docs_visible": 222,
     "variants": 21,
     "domains": 32,
     "categories": [
@@ -25,14 +25,14 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 233,
-    "sampled": 240,
+    "test_ready": 234,
+    "sampled": 241,
     "samples_provenance": {
       "captured_at": "2026-12-04",
       "credentials": "maintainer",
-      "total_ec": 3187601.0,
-      "ok": 240,
-      "total": 240
+      "total_ec": 3189467.0,
+      "ok": 241,
+      "total": 241
     }
   },
   "namespaces": [
@@ -8638,6 +8638,290 @@
             },
             "ec": 223.0,
             "result": []
+          }
+        },
+        {
+          "key": "board.highlow",
+          "ns": "board",
+          "method": "highlow",
+          "cn": "60日新高/新低截面（盘口异动）",
+          "composite": false,
+          "desc": "盘口异动：60 日新高/新低个股截面（分页信封，rows 为 DataFrame）。",
+          "params": [
+            {
+              "name": "indicator",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "``hi60``（60 日新高）/ ``lo60``（60 日新低）"
+            },
+            {
+              "name": "page",
+              "type": "integer",
+              "required": false,
+              "default": "1",
+              "desc": "页码（1 起）"
+            },
+            {
+              "name": "size",
+              "type": "integer",
+              "required": false,
+              "default": "20",
+              "desc": "每页行数（1–100，默认 20）"
+            },
+            {
+              "name": "sort",
+              "type": "string",
+              "required": false,
+              "default": "'position'",
+              "desc": "排序列 position/pct/amount/mv/turnover（默认 position）"
+            },
+            {
+              "name": "desc",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "desc": "降序开关；``None``（缺省）= 榜单语义（hi60 降序、lo60 升序）"
+            },
+            {
+              "name": "min_amount",
+              "type": "number",
+              "required": false,
+              "default": "0.0",
+              "desc": "成交额下限（元，默认 0 不过滤流动性）"
+            },
+            {
+              "name": "exclude_st",
+              "type": "boolean",
+              "required": false,
+              "default": "True",
+              "desc": "剔除 ST（默认 True）"
+            },
+            {
+              "name": "exclude_new",
+              "type": "boolean",
+              "required": false,
+              "default": "True",
+              "desc": "剔除上市不足 0.25 年（默认 True；窗口不足判定偏松）"
+            }
+          ],
+          "intro": [
+            "全市场轮询「哪些票创 60 日新高/新低」的场景：`indicator=\"hi60\"`/ `\"lo60\"` 各取一榜，行含行情（close/pct/amount/turnover）、市值与 行业/板块标签；轮询方按 `as_of`/`data.total`/`data.rows` 自行 判断变化。与 `market_breadth()` 的 hi60/lo60 家数同口径（收盘价在 60 日高低区间的位置 ≥0.99 / ≤0.01，前复权）——是 **EOD 截面**：盘中 轮询返回上一交易日收盘选样，**不是盘中最高价突破**；当日 17:30 后 position 列盖回为当日收盘口径。52 周（一年）新高/新低本接口**不 提供**：`hi52w/lo52w` 直接抛 `UsageError`（勿拿 90 日口径替代， 250 日窗口见 docs/BACKLOG 待立项）。任意条件组合筛选用 `screener.query()`；单票口径自查同样走指标码。"
+          ],
+          "returns": {
+            "kind": "object",
+            "desc": null,
+            "fields": [
+              {
+                "name": "ok",
+                "type": "bool",
+                "unit": null,
+                "desc": "是否成功"
+              },
+              {
+                "name": "indicator",
+                "type": "string",
+                "unit": null,
+                "desc": "指标 hi60/lo60"
+              },
+              {
+                "name": "window",
+                "type": "string",
+                "unit": null,
+                "desc": "窗口 60d"
+              },
+              {
+                "name": "direction",
+                "type": "string",
+                "unit": null,
+                "desc": "方向 high/low"
+              },
+              {
+                "name": "total",
+                "type": "int",
+                "unit": null,
+                "desc": "命中家数（上限 7000）"
+              },
+              {
+                "name": "page",
+                "type": "int",
+                "unit": null,
+                "desc": "页码"
+              },
+              {
+                "name": "size",
+                "type": "int",
+                "unit": null,
+                "desc": "每页行数"
+              },
+              {
+                "name": "pages",
+                "type": "int",
+                "unit": null,
+                "desc": "总页数"
+              },
+              {
+                "name": "sort",
+                "type": "string",
+                "unit": null,
+                "desc": "排序列"
+              },
+              {
+                "name": "desc",
+                "type": "bool",
+                "unit": null,
+                "desc": "排序方向"
+              },
+              {
+                "name": "rows",
+                "type": "array",
+                "unit": null,
+                "desc": "当页个股行（DataFrame 交付）"
+              }
+            ]
+          },
+          "notes": [
+            "口径：$PRICE_POSITION_60_LAST=（收盘价−60日最低）/（60日最高−60日最低）∈[0,1]，≥0.99 即新高、≤0.01 即新低（与市场广度 hi60/lo60 家数同口径，前复权收盘价，**不是盘中最高价突破**）",
+            "时效：EOD 截面——盘中轮询返回上一交易日收盘选样（行情列实时、position 列当日 17:30 后盖回）；52 周（250 日窗口）本期不提供，SDK 侧 hi52w/lo52w 直接 UsageError(params)",
+            "默认剔除停牌与 B 股；数据源为全市场查询索引（Redis 侧物化缓存，查询路径零写），total 上限 7000"
+          ],
+          "when_to_use": [
+            "今天有哪些股票创 60 日新高",
+            "哪些股票创 60 日新低",
+            "盘口异动榜（新高/新低名单）",
+            "强势股创新高名单导出",
+            "弱势股创新低名单监控轮询"
+          ],
+          "boundary": "要 52 周/一年新高新低本接口不提供（待 250 日窗口立项）；要盘中最高价突破不是本接口口径（收盘价位置，EOD）；单票自己的 60 日位置用 cli.kline 的指标码经 cli.screener.query 自查。",
+          "docs_visible": true,
+          "example": "cli.board.highlow(indicator=\"hi60\", size=20, desc=True)",
+          "test": {
+            "kwargs": {
+              "indicator": "hi60",
+              "size": 20,
+              "desc": true
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "xs.require(\"sys/board/init.xs\")",
+                "return board.highlow(\"hi60\", 1, 20, \"position\", true, 0.0, true, true)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "board.highlow",
+            "kwargs": {
+              "indicator": "hi60",
+              "size": 20,
+              "desc": true
+            },
+            "ec": 1866.0,
+            "result": {
+              "ok": true,
+              "as_of": "2026-12-04",
+              "data": {
+                "indicator": "hi60",
+                "window": "60d",
+                "direction": "high",
+                "total": 15,
+                "page": 1,
+                "size": 20,
+                "pages": 1,
+                "sort": "position",
+                "desc": true,
+                "rows": [
+                  {
+                    "amount": 1858665675.21,
+                    "board": "深交所主板",
+                    "close": 3.97,
+                    "industry": "面板",
+                    "is_st": false,
+                    "mv": 10981150227.91,
+                    "name": "华映科技",
+                    "pct": 0.099723,
+                    "position": 1.0,
+                    "symbol": "000536",
+                    "turnover": 0.1783997281105274
+                  },
+                  {
+                    "amount": 208107289.8,
+                    "board": "深交所主板",
+                    "close": 11.8,
+                    "industry": "IT服务",
+                    "is_st": false,
+                    "mv": 11514138356.6,
+                    "name": "神州信息",
+                    "pct": 0.09971999999999999,
+                    "position": 1.0,
+                    "symbol": "000555",
+                    "turnover": 0.01807405413716531
+                  },
+                  {
+                    "amount": 1212587576.88,
+                    "board": "深交所主板",
+                    "close": 16.08,
+                    "industry": "金属制品",
+                    "is_st": false,
+                    "mv": 7083753579.119999,
+                    "name": "山东威达",
+                    "pct": 0.099863,
+                    "position": 1.0,
+                    "symbol": "002026",
+                    "turnover": 0.1747371602039506
+                  },
+                  {
+                    "amount": 1422989240.8799999,
+                    "board": "深交所主板",
+                    "close": 7.46,
+                    "industry": "民爆制品",
+                    "is_st": false,
+                    "mv": 19760964498.3,
+                    "name": "江南化工",
+                    "pct": 0.10029500000000001,
+                    "position": 1.0,
+                    "symbol": "002226",
+                    "turnover": 0.0720101001204884
+                  },
+                  {
+                    "amount": 269531872.0,
+                    "board": "深交所主板",
+                    "close": 16.91,
+                    "industry": "其他计算机设备",
+                    "is_st": false,
+                    "mv": 14299706163.53,
+                    "name": "电科网安",
+                    "pct": 0.100195,
+                    "position": 1.0,
+                    "symbol": "002268",
+                    "turnover": 0.018848769961960103
+                  },
+                  {
+                    "amount": 11492991047.0,
+                    "board": "上交所主板",
+                    "close": 27.5,
+                    "industry": "IT服务",
+                    "is_st": false,
+                    "mv": 30153603782.5,
+                    "name": "华胜天成",
+                    "pct": 0.1,
+                    "position": 1.0,
+                    "symbol": "600410",
+                    "turnover": 0.38606662354422017
+                  }
+                ]
+              },
+              "meta": {
+                "freshness": "eod"
+              }
+            }
           }
         }
       ],

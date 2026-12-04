@@ -506,6 +506,12 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
                         "首算冷 ≈2,155 EC（2026-12-04 live，600519/000001；"
                         "按票缓存，逐票循环按票数线性）")
         return out
+    if name in ("board.highlow", "board.highlow_page"):
+        out.update(ec_lo=1_500, ec_hi=8_000, model="measured",
+                   note="盘口异动 60 日新高/新低截面单页（2026-12-04 live 实测 "
+                        "1,932 EC @hi60 size=20；查询路径零 memo 恒价，"
+                        "成本随 size 缓增 ≈60 EC/行，全量翻页按页数乘）")
+        return out
     limit = p.get("limit") or p.get("n") or p.get("lim")
     rows = None
     try:

@@ -1205,6 +1205,34 @@ def test_board_concept_tags(cli):
     assert syms == sorted(syms), f"成份应代码升序：{syms[:5]}"
 
 
+def test_board_highlow(cli):
+    """盘口异动：hi60 榜 position≥0.99 降序、信封字段齐；52 周显式拒绝。"""
+    res = _call_or_xfail(lambda: cli.board.highlow("hi60", size=20))
+    assert res["ok"] is True and isinstance(res["data"], dict)
+    data = res["data"]
+    assert data["indicator"] == "hi60" and data["window"] == "60d"
+    assert data["direction"] == "high" and data["total"] >= 0
+    rows = data["rows"]
+    df = rows.to_dict("records") if hasattr(rows, "to_dict") else list(rows)
+    assert len(df) <= 20
+    for r in df:
+        pos = r.get("position")
+        if pos is not None:
+            assert 0.99 <= float(pos) <= 1.0, f"hi60 position 越界：{pos}"
+    positions = [float(r["position"]) for r in df
+                 if r.get("position") is not None]
+    assert positions == sorted(positions, reverse=True), "hi60 缺省应 position 降序"
+
+    lo = _call_or_xfail(lambda: cli.board.highlow("lo60", size=5))
+    assert lo["data"]["direction"] == "low"
+    assert lo["data"]["desc"] is False, "lo60 缺省应升序（最弱在前）"
+
+    with pytest.raises(Exception) as ei:
+        cli.board.highlow("hi52w")
+    assert "52 周" in str(ei.value) or "不提供" in str(ei.value), \
+        f"52 周应显式拒绝：{ei.value}"
+
+
 def test_futures_receipts(cli):
     """交易所仓单快照：行形齐、unit 非空、title 基本唯一（按月口径，非逐日历史）。"""
     df = _call_or_xfail(lambda: cli.futures.receipts())

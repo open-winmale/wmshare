@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——423 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——424 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -5633,6 +5633,102 @@ class BoardApi(_Api):
                                  limit=limit),
                     raw=_raw, _fields=_fields)
 
+    def highlow(
+        self,
+        indicator: str,
+        page: int = 1,
+        size: int = 20,
+        sort: str = "position",
+        desc: bool | None = None,
+        min_amount: float = 0.0,
+        exclude_st: bool = True,
+        exclude_new: bool = True,
+        *,
+        _raw: bool = False,
+        _fields: Any = None,
+    ) -> Any:
+        """盘口异动：60 日新高/新低个股截面（分页信封，rows 为 DataFrame）。
+
+        全市场轮询「哪些票创 60 日新高/新低」的场景：``indicator="hi60"``/
+        ``"lo60"`` 各取一榜，行含行情（close/pct/amount/turnover）、市值与
+        行业/板块标签；轮询方按 ``as_of``/``data.total``/``data.rows`` 自行
+        判断变化。与 ``market_breadth()`` 的 hi60/lo60 家数同口径（收盘价在
+        60 日高低区间的位置 ≥0.99 / ≤0.01，前复权）——是 **EOD 截面**：盘中
+        轮询返回上一交易日收盘选样，**不是盘中最高价突破**；当日 17:30 后
+        position 列盖回为当日收盘口径。52 周（一年）新高/新低本接口**不
+        提供**：``hi52w/lo52w`` 直接抛 ``UsageError``（勿拿 90 日口径替代，
+        250 日窗口见 docs/BACKLOG 待立项）。任意条件组合筛选用
+        ``screener.query()``；单票口径自查同样走指标码。
+
+        :param indicator: ``hi60``（60 日新高）/ ``lo60``（60 日新低）
+        :param page: 页码（1 起）
+        :param size: 每页行数（1–100，默认 20）
+        :param sort: 排序列 position/pct/amount/mv/turnover（默认 position）
+        :param desc: 降序开关；``None``（缺省）= 榜单语义（hi60 降序、lo60 升序）
+        :param min_amount: 成交额下限（元，默认 0 不过滤流动性）
+        :param exclude_st: 剔除 ST（默认 True）
+        :param exclude_new: 剔除上市不足 0.25 年（默认 True；窗口不足判定偏松）
+        :param _raw: True=上游原始行（跳过 DataFrame 包装）
+        :param _fields: 列投影（list/逗号串），在排序过滤后执行；不降 EC
+
+        返回统一信封：``data.rows`` 为 DataFrame（symbol/name/industry/board/
+        close/pct/amount/mv/turnover/position/is_st），``data.total`` 为全市场
+        命中家数（上限 7000，与 size 无关），``as_of`` 为行情交易日。
+        额=元、率与 position=小数。默认剔除停牌与 B 股。成本实测 ≈1.9k
+        EC/页（size=20，2026-12-04；查询路径零缓存恒价，随 size 缓增），
+        ``cli.cost_estimate("board.highlow")`` 可查。
+        """
+        _require_cn_market(self._c, "board.highlow")
+        ind = str(indicator or "").strip().lower()
+        if ind in ("hi52w", "lo52w", "hi250", "lo250"):
+            raise UsageError(
+                f"board.highlow: {indicator!r}（52 周/一年窗口）本期不提供——"
+                "需要 250 日窗口口径，已登记 docs/BACKLOG 待立项；"
+                "勿拿 90 日窗口冒充一年", code="params")
+        if ind not in ("hi60", "lo60"):
+            raise UsageError(
+                f"board.highlow: indicator 只接受 'hi60'/'lo60'，收到 {indicator!r}",
+                code="params")
+        try:
+            page_n, size_n = int(page), int(size)
+        except (TypeError, ValueError):
+            raise UsageError(f"page/size 必须是整数（收到 {page!r}/{size!r}）",
+                             code="params") from None
+        if page_n < 1 or size_n < 1 or size_n > 100:
+            raise LimitError(
+                f"board.highlow: page={page_n}/size={size_n} 超出 1..100/页"
+                "（data.total 全量命中翻页，page 递增即可）", code="limit")
+        if str(sort or "position") not in (
+                "position", "pct", "amount", "mv", "turnover"):
+            raise UsageError(
+                f"board.highlow: sort 只接受 position/pct/amount/mv/turnover，"
+                f"收到 {sort!r}", code="params")
+        kwargs: dict[str, Any] = {
+            "indicator": ind, "page": page_n, "size": size_n, "sort": sort,
+            "min_amount": float(min_amount),
+            "exclude_st": bool(exclude_st), "exclude_new": bool(exclude_new),
+        }
+        if desc is not None:
+            kwargs["desc"] = bool(desc)
+        res = self._c.call("board.highlow", **kwargs)
+        if not isinstance(res, dict) or not res.get("ok"):
+            note = res.get("note") if isinstance(res, dict) else res
+            raise UsageError(f"board.highlow 上游拒绝：{note}", code="params")
+        data = {
+            "indicator": res.get("indicator", ind),
+            "window": res.get("window", "60d"),
+            "direction": res.get("direction"),
+            "total": int(res.get("total") or 0),
+            "page": int(res.get("page") or page_n),
+            "size": int(res.get("size") or size_n),
+            "pages": int(res.get("pages") or 0),
+            "sort": res.get("sort", sort),
+            "desc": bool(res.get("desc")),
+            "rows": _out(res.get("rows") or [], raw=_raw, _fields=_fields),
+        }
+        return _envelope(True, data, as_of=str(res.get("asof") or ""),
+                         freshness="eod")
+
 
 class BlocktradeApi(_Api):
     """A 股大宗交易（日频全市场，成交额降序；额=元/量=股/价=元）。
@@ -6430,6 +6526,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "board", "market_breadth", "全市场每日广度与涨跌停情绪", "board.market_breadth"),
     ("market", "board", "limit_pool", "每日涨跌停/炸板/连板个股池", "board.limit_pool"),
     ("market", "board", "limit_pool_by_symbol", "单票历史涨跌停/炸板记录", "board.limit_pool_by_symbol"),
+    ("market", "board", "highlow", "60日新高/新低截面（盘口异动）", "board.highlow"),
     ("market", "blocktrade", "by_date", "指定交易日大宗交易", "blocktrade.by_date"),
     ("market", "blocktrade", "by_symbol", "单票大宗交易历史",
      "blocktrade.by_symbol"),

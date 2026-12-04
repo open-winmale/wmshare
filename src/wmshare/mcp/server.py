@@ -105,6 +105,7 @@ MarketAction = Literal[
     "moneyflow_last",
     "by_date", "by_symbol", "suspend_history", "name_history", "lifecycle",
     "concepts_of", "concept_members", "concept_list", "contracts", "chain",
+    "highlow", "highlow_low",
 ]
 
 

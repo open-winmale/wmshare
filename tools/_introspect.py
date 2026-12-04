@@ -125,6 +125,8 @@ METHOD_EXAMPLE_VALUES = {
     ("board", "market_breadth"): {"limit": "5", "_skip": ("begin", "end")},
     ("board", "limit_pool"): {"status": '"limit_up"', "limit": "5", "_skip": ("trade_date",)},
     ("board", "limit_pool_by_symbol"): {"symbol": '"000158"', "limit": "5"},
+    # 盘口异动（2026-12-04）：hi60 榜 size=20；desc 留 None 走榜单语义（hi60 降序）
+    ("board", "highlow"): {"indicator": '"hi60"', "size": "20"},
     ("macro", "calendar"): {"importance": "3", "record_type": '"economic"', "limit": "5", "_skip": ("begin", "end", "country")},
     ("moneyflow", "hsgt"): {"limit": "5", "_skip": ("begin", "end")},
     ("moneyflow", "market"): {"limit": "5", "_skip": ("begin", "end")},

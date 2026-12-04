@@ -129,6 +129,18 @@ class FakeSession:
                     return {"success": True, "data": {"result": {
                         "sas": ["2026:M2", "2026:M1"],
                         "vals": [[1.0] * 8, [2.0] * 8]}}}
+                # board.highlow 信封：门面校验 ok/total/direction 形态
+                if any("board.highlow(" in ln for ln in lines):
+                    return {"success": True, "data": {"result": {
+                        "ok": True, "schema": "cn-board-highlow/v1",
+                        "indicator": "hi60", "window": "60d", "direction": "high",
+                        "total": 1, "page": 1, "size": 20, "pages": 1,
+                        "sort": "position", "desc": True, "asof": "2026-12-04",
+                        "rows": [{"symbol": "600519", "name": "贵州茅台",
+                                  "industry": "白酒", "board": "上交所主板",
+                                  "close": 1500.0, "pct": 0.01, "amount": 1.0e9,
+                                  "mv": 1.9e12, "turnover": 0.003,
+                                  "position": 1.0, "is_st": False}]}}}
                 # window_stats 的脚本显式返回 MAP（rows/dps/total）
                 if any("bonus.query_list" in ln for ln in lines) and \
                         any('"rows"' in ln for ln in lines):

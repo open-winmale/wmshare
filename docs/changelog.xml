@@ -8,6 +8,17 @@
     <lastBuildDate>Fri, 04 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.16.0 (2026-12-04)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.16.0</link>
+      <guid isPermaLink="false">wmshare:4.16.0</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **`cli.board.highlow`**（FRIENDLY_INDEX 221→222）：CN 全市场 60 日新高/新低 个股截面（`indicator=&quot;hi60&quot;/&quot;lo60&quot;`），统一信封 `{ok, as_of, data, meta}`： `data` 含 indicator/window/direction/total（上限 7,000）/page/size/pages/sort/ desc/rows，`rows` 为 DataFrame（symbol/name/industry/board/close/pct/amount/ mv/turnover/position/is_st），`as_of` 为行情交易日。口径与市场广度 hi60/lo60 家数同源（60 日价格位置 ≥0.99 / ≤0.01，前复权收盘价，**EOD 截面**——不是 盘中最高价突破，盘中轮询返回上一交易日收盘选样）；默认剔除停牌与 B 股， `exclude_st`/`exclude_new`/`min_amount` 可再收紧。52 周（`hi52w/lo52w`）本期 **不提供**：SDK 前置 `UsageError(code=&quot;params&quot;)` 零 EC（250 日窗口见 docs/BACKLOG，勿拿 90 日口径冒充一年）。成本实测 ≈1.9k EC/页（2026-12-04， hi60 size=20；查询路径零缓存恒价，随 size 缓增）。
+- MCP `wmshare_market` 新 action：`board/highlow`（hi60 榜）与 `board/highlow_low`（lo60 榜），`n`=每页行数（钳 1–100）。
+- 实拍样本 `api_pack_samples.json` +1（241/241，ec=1866 @hi60 size=20）； live 冒烟 +1（position 界 / 缺省排序方向 / 52 周显式拒绝）；质量棘轮 `_ANCHOR_BASELINE` 锁 `board.highlow`；示例 `41_board_highlow.py` （含轮询姿势与 NaN 安全打印，课程表 40→41）。
+- docs/LIMITS §1：`board.highlow` 单次 100/页、`data.total` 7,000 帽、 52 周拒绝语义登记。</description>
+    </item>
+    <item>
       <title>wmshare 4.15.1 (2026-12-04)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.15.1</link>
       <guid isPermaLink="false">wmshare:4.15.1</guid>
@@ -277,14 +288,6 @@ Fixed
 Fixed
 - **`estimate_cost(&quot;kline.min_bars&quot;)` 落到兜底「暂无成本模型」**：4.9.1 补登的 档位分支只匹配目录名 `kline.query_min_bars`，而用户实际入口与 MCP `cost_estimate(mode=&#x27;cost&#x27;)` 的 target 都是门面名 `kline.min_bars`——两个都指向 同一份服务端读取，档位必须一致。现改为双轨匹配（门面名 + 目录名）， `cli.cost_estimate(&quot;kline.min_bars&quot;)` 返回实测档 `ec_lo=100 / ec_hi=200 / model=&quot;measured&quot;`（123 EC，2026-11-30 live，冷热同价）。
 - **MCP `wmshare_market(domain=&#x27;kline&#x27;, action=&#x27;min_bars&#x27;)` 丢下午尾盘**：`bars` 是 dict 内的普通 list，既非 DataFrame（无 date/sas 列可判升序）也非顶层列表， 于是走 `MAX_ROWS=200` 的**头部**截断——241 桶只回 09:30..13:44，下午 41 桶 （13:45..15:00）不可达，而分时最新时段恰恰在尾盘。现对分时包的 `bars` 键 按时间序列**尾部保留**（新增 `_TAIL_LIST_KEYS` 键名白名单，精确锁定 `bars`， 不影响 holdertrade/by_date 等行数组的头部截断语义）；该场景的 `next_action` 也从对定长单日包无意义的「缩小查询范围」改为可执行建议。</description>
-    </item>
-    <item>
-      <title>wmshare 4.9.1 (2026-11-30)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.9.1</link>
-      <guid isPermaLink="false">wmshare:4.9.1</guid>
-      <pubDate>Mon, 30 Nov 2026 00:00:00 +0800</pubDate>
-      <description>Fixed
-- **`kline.min_bars`（4.9.0 新面）的 `estimate_cost` 档位补登**：单票单交易日 一档直读实测 **123 EC**（2026-11-30 live，冷热同价——历史档不可变+服务端 memo 永久缓存，复跑不再省；固定底=eval 网关底价）。4.9.0 包内该门面可用 但成本档缺位（模型在发版 tag 后半小时补齐）；4.9.1 一并补登 4.9.0 变更 日志漏写的 min_bars 条目（见 4.9.0 Added）。</description>
     </item>
   </channel>
 </rss>

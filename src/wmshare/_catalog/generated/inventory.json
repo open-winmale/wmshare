@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "60f68788",
+ "upstream_rev": "f8b93843",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -173,7 +173,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 437,
+ "function_count": 438,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -812,6 +812,187 @@
    "params": [
     {
      "name": "rows",
+     "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "board.highlow",
+   "cn": "60日新高/新低个股截面（盘口异动，EOD）",
+   "example": "board.highlow(\"hi60\", 1, 20, \"position\", true)",
+   "returns": "MAP · 分页信封（total/page/size/pages/rows；额=元、率/位置=小数）",
+   "returns_shape": {
+    "kind": "object",
+    "cn": "60日新高/新低分页信封",
+    "fields": [
+     {
+      "name": "ok",
+      "type": "bool",
+      "cn": "是否成功（不支持窗口=false + note）"
+     },
+     {
+      "name": "indicator",
+      "type": "string",
+      "cn": "指标 hi60/lo60"
+     },
+     {
+      "name": "window",
+      "type": "string",
+      "cn": "窗口 60d"
+     },
+     {
+      "name": "direction",
+      "type": "string",
+      "cn": "方向 high/low"
+     },
+     {
+      "name": "total",
+      "type": "int",
+      "cn": "命中家数（上限 7000）"
+     },
+     {
+      "name": "page",
+      "type": "int",
+      "cn": "页码（1 起）"
+     },
+     {
+      "name": "size",
+      "type": "int",
+      "cn": "每页行数（1–100）"
+     },
+     {
+      "name": "pages",
+      "type": "int",
+      "cn": "总页数"
+     },
+     {
+      "name": "sort",
+      "type": "string",
+      "cn": "排序列 position/pct/amount/mv/turnover"
+     },
+     {
+      "name": "desc",
+      "type": "bool",
+      "cn": "是否降序（默认 hi60=true/lo60=false）"
+     },
+     {
+      "name": "asof",
+      "type": "string",
+      "cn": "行情交易日 YYYY-MM-DD（空=未取到）"
+     },
+     {
+      "name": "rows",
+      "type": "array",
+      "cn": "当页个股行",
+      "items": {
+       "kind": "object",
+       "cn": "个股行",
+       "fields": [
+        {
+         "name": "symbol",
+         "type": "string",
+         "cn": "6 位代码"
+        },
+        {
+         "name": "name",
+         "type": "string",
+         "cn": "证券简称"
+        },
+        {
+         "name": "industry",
+         "type": "string",
+         "cn": "申万一级行业名"
+        },
+        {
+         "name": "board",
+         "type": "string",
+         "cn": "上市板块（TRADE_MARKET 原文）"
+        },
+        {
+         "name": "close",
+         "type": "float64",
+         "cn": "最新价（元）",
+         "optional": true
+        },
+        {
+         "name": "pct",
+         "type": "float64",
+         "cn": "涨跌幅（小数）",
+         "optional": true
+        },
+        {
+         "name": "amount",
+         "type": "float64",
+         "cn": "成交额（元）",
+         "optional": true
+        },
+        {
+         "name": "mv",
+         "type": "float64",
+         "cn": "总市值（元）",
+         "optional": true
+        },
+        {
+         "name": "turnover",
+         "type": "float64",
+         "cn": "换手率（小数）",
+         "optional": true
+        },
+        {
+         "name": "position",
+         "type": "float64",
+         "cn": "60日价格位置（0–1，≥0.99 新高/≤0.01 新低）",
+         "optional": true
+        },
+        {
+         "name": "is_st",
+         "type": "bool",
+         "cn": "是否 ST（exclude_st=true 时已剔除）",
+         "optional": true
+        }
+       ]
+      }
+     },
+     {
+      "name": "note",
+      "type": "string",
+      "cn": "口径说明/不支持窗口提示",
+      "optional": true
+     }
+    ]
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "indicator",
+     "type": "any"
+    },
+    {
+     "name": "page",
+     "type": "any"
+    },
+    {
+     "name": "size",
+     "type": "any"
+    },
+    {
+     "name": "sort",
+     "type": "any"
+    },
+    {
+     "name": "desc",
+     "type": "any"
+    },
+    {
+     "name": "min_amount",
+     "type": "any"
+    },
+    {
+     "name": "exclude_st",
+     "type": "any"
+    },
+    {
+     "name": "exclude_new",
      "type": "any"
     }
    ]

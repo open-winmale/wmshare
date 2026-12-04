@@ -1,5 +1,5 @@
 id: market.board
-version: 1.2.0
+version: 1.3.0
 cn: 板块资金流
 kind: raw
 category: market
@@ -19,6 +19,7 @@ notes:
   - ths 有买卖总额与领涨股涨跌幅，dc 有四档单量金额与净额占比；缺失字段 nil（不补 0）
   - 市场广度 market_breadth（2025-04-15 起，日频，每交易日收盘后更新）：涵盖全市场涨跌家数、四板块涨跌停（主板 10% / 主板 ST 2026-05-06 起 5%→10% / 创业板与科创板 20% / 北交所 30%）、炸板与封板率、连板高度、昨日涨停晋级率与溢价、情绪阶段标签及五大指数涨跌；额=元、率=小数，缺失数值返回 nil（不补 0）
   - 涨跌停个股池 limit_pool / limit_pool_by_symbol（2025-04-15 起，与广度表同源双写）：指定/最新交易日全市场涨跌停/炸板/连板名单（status ∈ limit_up/limit_down/broken，连板数 streak 涨停首板=1），name 为当日历史简称（非现名回溯）；单票历史走 items_symbol 索引直查
+  - 盘口异动 highlow（2026-12-04 起，60 日窗口）：全市场 60 日新高/新低个股截面（hi60 ≥0.99 / lo60 ≤0.01，与广度表 hi60/lo60 家数同口径），分页信封 + 行情/行业/市值列；EOD 选样，52 周（250 日窗口）本期不提供
 functions:
   - name: board.moneyflow
     cn: 指定交易日板块资金流
@@ -275,6 +276,67 @@ functions:
     example: 'board.limit_pool_by_symbol("000158", 20)'
     notes:
       - 走 items_symbol 复合索引直查，成本随命中天数线性；数据版本键缓存（最新交易日入库即换键）
+  - name: board.highlow
+    cn: 盘口异动——60日新高/新低个股截面
+    kind: computed
+    layer: L0
+    markets: [cn]
+    when_to_use:
+      - "今天有哪些股票创 60 日新高"
+      - "哪些股票创 60 日新低"
+      - "盘口异动榜（新高/新低名单）"
+      - "强势股创新高名单导出"
+      - "弱势股创新低名单监控轮询"
+    boundary: "要 52 周/一年新高新低本接口不提供（待 250 日窗口立项）；要盘中最高价突破不是本接口口径（收盘价位置，EOD）；单票自己的 60 日位置用 cli.kline 的指标码经 cli.screener.query 自查。"
+    params:
+      - {name: indicator, type: string, required: true, desc: hi60（60日新高）/ lo60（60日新低）；hi52w/lo52w 明确拒绝（52 周本期不提供）}
+      - {name: page, type: int, required: false, default: 1, desc: 页码（1 起）}
+      - {name: size, type: int, required: false, default: 20, desc: 每页行数（1–100）}
+      - {name: sort, type: string, required: false, default: position, desc: 排序列 position/pct/amount/mv/turnover}
+      - {name: desc, type: bool, required: false, desc: 降序开关；缺省 hi60=true、lo60=false（榜单语义：最强/最弱在前）}
+      - {name: min_amount, type: float, required: false, default: 0, desc: 成交额下限（元，过滤流动性）}
+      - {name: exclude_st, type: bool, required: false, default: true, desc: 剔除 ST}
+      - {name: exclude_new, type: bool, required: false, default: true, desc: 剔除上市不足 0.25 年（窗口不足判定偏松）}
+    ranges:
+      position: [0, 1]
+      pct: [-1, 1]
+      turnover: [0, 1]
+      close: [0, 1.0e+4]
+      amount: [0, 1.0e+11]
+      mv: [0, 1.0e+13]
+    returns:
+      desc: MAP · 分页信封（ok/as_of/data 详见字段表；rows 为个股行表）
+      shape:
+        kind: object
+        cn: 60日新高/新低分页信封
+        fields:
+          - {name: ok, type: bool, cn: 是否成功}
+          - {name: indicator, type: string, cn: 指标 hi60/lo60}
+          - {name: window, type: string, cn: 窗口 60d}
+          - {name: direction, type: string, cn: 方向 high/low}
+          - {name: total, type: int, cn: 命中家数（上限 7000）}
+          - {name: page, type: int, cn: 页码}
+          - {name: size, type: int, cn: 每页行数}
+          - {name: pages, type: int, cn: 总页数}
+          - {name: sort, type: string, cn: 排序列}
+          - {name: desc, type: bool, cn: 排序方向}
+          - {name: rows, type: array, cn: 当页个股行（DataFrame 交付）, items: {kind: object, cn: 个股行, fields: [
+              {name: symbol, type: string, cn: 6 位代码},
+              {name: name, type: string, cn: 证券简称},
+              {name: industry, type: string, cn: 申万一级行业名},
+              {name: board, type: string, cn: 上市板块（TRADE_MARKET 原文）},
+              {name: close, type: float64, cn: 最新价（元）, optional: true},
+              {name: pct, type: float64, cn: 涨跌幅（小数）, optional: true},
+              {name: amount, type: float64, cn: 成交额（元）, optional: true},
+              {name: mv, type: float64, cn: 总市值（元）, optional: true},
+              {name: turnover, type: float64, cn: 换手率（小数）, optional: true},
+              {name: position, type: float64, cn: 60日价格位置（0–1，≥0.99 新高/≤0.01 新低）, optional: true},
+              {name: is_st, type: bool, cn: 是否 ST（exclude_st=true 时已剔除）, optional: true}]}}
+    example: 'board.highlow("hi60", 1, 20, "position", true)'
+    notes:
+      - 口径：$PRICE_POSITION_60_LAST=（收盘价−60日最低）/（60日最高−60日最低）∈[0,1]，≥0.99 即新高、≤0.01 即新低（与市场广度 hi60/lo60 家数同口径，前复权收盘价，**不是盘中最高价突破**）
+      - 时效：EOD 截面——盘中轮询返回上一交易日收盘选样（行情列实时、position 列当日 17:30 后盖回）；52 周（250 日窗口）本期不提供，SDK 侧 hi52w/lo52w 直接 UsageError(params)
+      - 默认剔除停牌与 B 股；数据源为全市场查询索引（Redis 侧物化缓存，查询路径零写），total 上限 7000
   - name: board.fmt_limit_pool
     internal: true
     cn: 涨跌停个股池行规范化
