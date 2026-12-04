@@ -977,6 +977,16 @@ INTERFACE_SPEC §5.3 目录 YAML 字段表补两行（含「勿与 notes 混写�
 `quote.market` 不在目录，XS 直调名无法注册）。3 条 flow 式条目（institution_detail /
 forecast / call_hits）已改块式。llms-full 505,064→509,564 B（+4.5KB，预算 520,000）。
 
+**M 批质量复核（2026-12-04，新增门禁）**：新增 `tests/test_catalog_refs.py`——扫描全部
+域函数 notes/boundary/when_to_use 里的 `cli.<ns>.<method>` 引用（41 处）并逐个校验
+门面可达。**抓到 1 处真错**：`notice.query_find` 的 boundary 引用不存在的
+`cli.notice.by_symbol`（应为 `cli.notice.list`）——该缺陷单测与站点均拦不住，
+是「文案方法名」类缺陷的第一个机器化守卫；另把 2 处目录式名归一为门面名
+（`notice.query_recent`→`notice.recent`、`kline.query_bars`→`kline.bars`）。
+**登记（非缺陷）**：`kline.query_at_anchor` 与 `bonus.snapshot` 已填元数据但不在
+FRIENDLY_INDEX，站点 API.md 不渲染其场景块（主站要上图需另批把它们加入门面索引，
+属接口暴露面变更）。
+
 **预算实测修正**：原计划「问法不进 llms-full」以省预算——**实测不可行**，
 llms-full 内联 API.md 全文，问法随 API.md 一起进入。好在增量极小
 （501,598→505,033 B，+3.4KB，预算 520,000 余 15KB），故两字段一并进入

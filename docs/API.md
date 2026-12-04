@@ -4706,7 +4706,7 @@ TTM 聚合（最近四个季度滚动求和）与单期披露值（单位 元（
 - 按公告类型筛（分红/减持/回购等）
 - 港股某只票的公告
 
-**边界**：全市场当日公告用 cli.notice.query_recent；要正文/PDF 内容用 cli.notice.read_text；本接口只给标题/类型/链接元数据。
+**边界**：全市场当日公告用 cli.notice.recent；要正文/PDF 内容用 cli.notice.read_text；本接口只给标题/类型/链接元数据。
 
 **输入参数**
 
@@ -4815,7 +4815,7 @@ cli.notice.by_category(category="回购", window="3m", limit=10)
 - 查某票某天的公告
 - 市场公告扫描
 
-**边界**：已知股票代码要单票清单用 cli.notice.by_symbol；只想要近期摘要用 cli.notice.recent。
+**边界**：已知股票代码要单票清单用 cli.notice.list；只想要近期摘要用 cli.notice.recent。
 
 **输入参数**
 

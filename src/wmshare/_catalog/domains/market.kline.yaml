@@ -511,7 +511,7 @@ functions:
       - "取某个日期之前的 K 线"
       - "按窗口锚点分页拉历史"
       - "回测里按日期定位取数"
-    boundary: "直接按根数取最新用 cli.kline.query_bars；需要复权口径用带 _adj 的变体。"
+    boundary: "直接按根数取最新用 cli.kline.bars；需要复权口径用 bar 的 adj 参数。"
     cn: 锚点日前 K 线
     kind: raw
     layer: L1

@@ -6608,7 +6608,7 @@ TTM 聚合（最近四个季度滚动求和）与单期披露值（单位 元（
 - 按公告类型筛（分红/减持/回购等）
 - 港股某只票的公告
 
-**边界**：全市场当日公告用 cli.notice.query_recent；要正文/PDF 内容用 cli.notice.read_text；本接口只给标题/类型/链接元数据。
+**边界**：全市场当日公告用 cli.notice.recent；要正文/PDF 内容用 cli.notice.read_text；本接口只给标题/类型/链接元数据。
 
 **输入参数**
 
@@ -6717,7 +6717,7 @@ cli.notice.by_category(category="回购", window="3m", limit=10)
 - 查某票某天的公告
 - 市场公告扫描
 
-**边界**：已知股票代码要单票清单用 cli.notice.by_symbol；只想要近期摘要用 cli.notice.recent。
+**边界**：已知股票代码要单票清单用 cli.notice.list；只想要近期摘要用 cli.notice.recent。
 
 **输入参数**
 
@@ -9254,8 +9254,8 @@ cli.info.profile("600519")
 - `income.diag_fields`（收息取数字段包（27 字段））：单一事实源：评分/下限复原/榜单取数共用同一字段清单，改字段只改这一处
 - `income.floor_explain`（静态收益下限双腿复原（扣非盈利腿×PE 分位门 + 可持续股息腿×质量门））：残差 |residual|>0.002 = 复原走了通用档而实际是行业档（周期/金融），如实标注
 - **公告 域**：type_regex 按公告标题/类型正则过滤；market 缺省 cn，港股自动路由
-- `notice.query_by_symbol`（单票公告列表）：**边界**：全市场当日公告用 cli.notice.query_recent；要正文/PDF 内容用 cli.notice.read_text；本接口只给标题/类型/链接元数据。
-- `notice.query_find`（按日期区间查公告）：**边界**：已知股票代码要单票清单用 cli.notice.by_symbol；只想要近期摘要用 cli.notice.recent。
+- `notice.query_by_symbol`（单票公告列表）：**边界**：全市场当日公告用 cli.notice.recent；要正文/PDF 内容用 cli.notice.read_text；本接口只给标题/类型/链接元数据。
+- `notice.query_find`（按日期区间查公告）：**边界**：已知股票代码要单票清单用 cli.notice.list；只想要近期摘要用 cli.notice.recent。
 - `notice.type_keys`（公告类目键列表）：类目表含简繁对照，同一类目可扫 A股 + 港股表；配合 query_* 的 type_regex 参数使用
 - **公告 PDF 全文 域**：短文走 pdftotext 正文（read_text）；财报类走 report.md markdown 与经营评述 （read_markdown）；未就绪时 read_text 不入队（纯读）；submit/ensure 为写面（触发抓取任务，需 ops:pipeline 能力），默认 internal 不进公开门面； 无能力时 submit 返回 submit_unavailable 软失败
 - `pdf_doc.search`（PDF 文档检索）：text_chars 上限按巨型年报实测放宽（2026-11-24：单篇 1,450 万字符 > 旧上限 1e7）
@@ -9334,7 +9334,7 @@ cli.info.profile("600519")
 - `kline.snapshot_batch`（多标的行情快照（索引按量投影，60~90 EC/票））：双路径计费（2026-11-17 实测）：codes 去重后 1~1999 逐票点查+一次投影，60~90 EC/票（500 票纯 A 股 3.3~4.4 万 EC，比逐票拼接首触便宜约 130 倍）；≥2000 全市场无过滤扫描（含停牌）+ 内存过滤（~14.8 万 EC）；空参非停牌全市场投影 142,260 EC；全市场（空参）结果按自然日 memo 缓存，重复调用 ~28 EC；codes 非空路径不 memo（成本已按量）；返回索引原始结构（非扁平化）：逐行构造 21 字段 MAP 会额外烧约 107 万 EC（AST 节点 × 行数），故保持 values 原样；均线/涨跌类字段与逐票 snapshot 完全一致；价格类为索引快照值（非实时 tick），盘中需实时价请叠加 query_last_live；索引未收录的代码（ETF/新上市/无效码）自动回退 kline.snapshot（memo 化；无效码返回全零，与逐票拼接语义一致），回退行 row=-1
 - `kline.query_bars_adj`（历史 K 线（复权））：输出字段与 query_bars 一致（date/open/high/low/close/volume/amount/percent）； close 为复权价，volume×close 与 amount 不再可比，故不套 volume_amount 不变量
 - `kline.query_last_adj`（最新一根 K 线（复权））：单行 MAP 无 normalize_with；上游 volume 为手、percent 为百分数，按 query_last 同款单位声明换算；量级界同 query_last；复权价不套 volume_amount 不变量
-- `kline.query_at_anchor`（锚点日前 K 线）：输出字段与行合同和 query_bars 完全一致（date/open/high/low/close/volume/amount/percent）， 只是窗口右端锚在 anchor_date（读 ≤ 锚点的最近 limit 根）； kline.bars 区间查询的锚点分页切片入口——只物化 ≤end 的行、覆盖 begin 即停， 计费 ≈ 区间实际根数｜**边界**：直接按根数取最新用 cli.kline.query_bars；需要复权口径用带 _adj 的变体。
+- `kline.query_at_anchor`（锚点日前 K 线）：输出字段与行合同和 query_bars 完全一致（date/open/high/low/close/volume/amount/percent）， 只是窗口右端锚在 anchor_date（读 ≤ 锚点的最近 limit 根）； kline.bars 区间查询的锚点分页切片入口——只物化 ≤end 的行、覆盖 begin 即停， 计费 ≈ 区间实际根数｜**边界**：直接按根数取最新用 cli.kline.bars；需要复权口径用 bar 的 adj 参数。
 - `kline.query_at_anchor_adj`（锚点日前 K 线（复权））：输出字段与行合同和 query_at_anchor 一致；close 为复权价， volume×close 与 amount 不再可比，故不套 volume_amount 不变量
 - **宏观 域**：可用性：中国内地宏观口径；宏观数值为上游原生口径不做换算：$CPI 等价格指数=点（上年同期=100，实测 100.9）， $GDP/$M2 等流量存量=元（asof 实测 $GDP 107107120000000 ≈ 107.1 万亿元）；使用时 按指标含义解读，勿套用全库小数比率口径；bond_curve 返回小数口径收益率（10年 0.0168 = 1.68%，2026-11 实测）；曲线名/期限 须与服务端披露名一致；query.series 与 spots 按期降序（最新在前），期点格式如 "2026:M09"/"2026:Q3"； 指标码大小写与 $ 前缀可省（"cpi" 等价 "$CPI"）；行业情报按披露名单精确匹配取值（厂商「比亚迪汽车」、品牌「小米」），当期无行/ 名单不含该名返回 nil（实测 nev_weekly/avc/chinaiol 部分名单在库为空即返回 nil）； share/rank 为披露原值（小米 share=11、rank=4）；nev_weekly/phone_share 源已停发（分别自 2025-09 / 2026-09 起，采集任务暂停）： 接口返回的是停发前最后值而非当期，调用方勿当作实时数据使用； nev_monthly/avc_monthly/chinaiol_monthly 采集正常持续更新；指标码层等价物：cli.indicator.get(sym, "$CPI") 与宏观 as-of 同源（指标码层走 单位换算管线，本域返回上游原值）；官方储备（reserve.*）：forex/gold 有数据、sdr/total 上游无生产者（reserve.list 以 available=false 如实标注）；返回美元数值（实测 forex=3.405e12=3.4 万亿美元、 gold=3.064e11=3064 亿美元），不是亿元也不是亿美元——上游 Base=亿美元×1e8， 展示层 /1e8 还原成亿美元；黄金为美元市值口径（非吨数/盎司）；储备数据来自已停摆的采集链，末值可能滞后（实测 forex/gold 最新期 2026-10）； reserve.asof/query 返回真实期次，调用方自行判断新鲜度，勿假定当月；全球财经日历（macro.calendar）：覆盖 77 个国家/地区的经济数据公布（economic）、 重大财经事件（event）、交易所休市安排（holiday）与专题会议（meet）；importance=1/2/3 （一般/重要/极重要）；经济数据 actual/forecast/previous 保留原披露口径并配 unit 列 自说明，未公布或缺失字段返回 nil（不补 0）
 - `reserve.list`（储备项清单）：forex/gold 有数据；sdr/total 上游无生产者，如实标注 available=false 而不是返回空冒充
