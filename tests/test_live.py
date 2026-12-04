@@ -2248,3 +2248,34 @@ def test_cbond_price_steps_live(cli):
         assert set(steps["src"].dropna()) <= {"A", "B"}
 
 
+
+
+def test_intl_query_delisted_live(cli):
+    """N+1b 退市池清单：classify/prefix 过滤、symbol 升序、list_date 空串原样。"""
+    df = _call_or_xfail(lambda: cli.intl.query_delisted("EQ", "A", 50))
+    assert hasattr(df, "columns") and 1 <= len(df) <= 50
+    assert (df["classify"] == "EQ").all(), "classify 过滤必须生效"
+    assert all(str(s).startswith("A") for s in df["symbol"]), "prefix 过滤必须生效"
+    assert list(df["symbol"]) == sorted(df["symbol"]), "symbol 升序（服务端原生序）"
+    non_empty = [d for d in df["list_date"] if str(d)]
+    import re as _re
+    assert all(_re.match(r"^\d{4}-\d{2}-\d{2}$", str(d)) for d in non_empty), \
+        "list_date 非 ISO 形态（上游污染）"
+    # 非法枚举回空（不查库不报错，yaml 契约）
+    bad = _call_or_xfail(lambda: cli.intl.query_delisted("NOPE", "", 10))
+    assert len(bad) == 0
+
+
+def test_intl_query_etf_list_live(cli):
+    """N+1b ETF 现役清单：exchange 过滤、symbol 升序、行合同 7 键。"""
+    df = _call_or_xfail(lambda: cli.intl.query_etf_list("NYSEARCA", "", "", 50))
+    assert hasattr(df, "columns") and 1 <= len(df) <= 50
+    assert (df["exchange"] == "NYSEARCA").all(), "exchange 过滤必须生效"
+    assert list(df["symbol"]) == sorted(df["symbol"]), "symbol 升序（服务端原生序）"
+    for col in ("symbol", "name", "exchange", "list_date"):
+        assert col in df.columns, f"行合同缺列 {col}"
+    # 与退市池的池边界核对：ETF 清单不应混入退市票（各自独立快照，抽查首行
+    # symbol 在退市池同前缀段中可能同名复用——不做跨池互斥断言，只查面内一致）
+    ft = _call_or_xfail(lambda: cli.intl.query_etf_list("", "债券型", "", 20))
+    if len(ft):
+        assert (ft["fund_type"] == "债券型").all(), "fund_type 过滤必须生效"

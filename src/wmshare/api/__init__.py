@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——421 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——423 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -4721,6 +4721,59 @@ class IntlApi(_Api):
         """
         return _out(self._c.call("intl.holdings13f_holders", sym=symbol))
 
+    # ---- 美股 universe 清单（2026-12 新增；周更单文档快照直读）----
+    def query_delisted(self, classify: str = "",
+                       symbol_prefix: str = "",
+                       limit: int = 200,
+                       *,
+                       _raw: bool = False,
+                       _fields: Any = None) -> Any:
+        """美股退市/历史代码池清单 → DataFrame（symbol 升序）。
+
+        回测生存偏差场景：拿「当时活着」的票集——池 ≈22,717 只
+        （EQ/ADR/PF/GDR 四类），含已退市、代码复用（GE/FITB 同现两池，
+        活跃态判定以现役票池为准）。**行内无退市日**（上游不可得，如实不提供）；
+        ``list_date`` 约 26% 行缺失（空串原样）。周更快照，结果 ≤12h 陈旧。
+
+        :param classify: 类别过滤（``""`` 全部 / ``EQ`` / ``ADR`` / ``PF`` / ``GDR``，
+            大小写归一；非法枚举返回空）
+        :param symbol_prefix: 代码前缀过滤（大小写归一；全量游标=prefix 逐段
+            ``"A"``/``"B"``/…，单次上限 500 不做 offset 分页）
+        :param limit: 条数，默认 200，上限 500（越界归 200）
+        :param _raw: True 返回原始行列表（服务端序），跳过 DataFrame 包装
+        :param _fields: 列投影（字段名列表或逗号串）
+        """
+        rows = self._c.call("intl.query_delisted", classify=classify or "",
+                            prefix=symbol_prefix or "", limit=limit)
+        return _out(rows, raw=_raw, _fields=_fields)
+
+    def query_etf_list(self, exchange: str = "", fund_type: str = "",
+                       symbol_prefix: str = "",
+                       limit: int = 200,
+                       *,
+                       _raw: bool = False,
+                       _fields: Any = None) -> Any:
+        """美股 ETF 现役清单 → DataFrame（symbol 升序）。
+
+        选品/映射场景：现役池 ≈4,702 只（交易所挂牌含市场号 3,932，场外行
+        ``mkt`` 为空）——按交易所/基金类型筛、ticker 反查名称与投资领域。
+        **不含已清盘 ETF**；日 K 暂缓（清单只读控制面，日线走 ``kline.bars``）。
+        周更快照，结果 ≤12h 陈旧。
+
+        :param exchange: 交易所过滤（``""`` 全部 / ``NYSEARCA`` / ``NASDAQ`` /
+            ``NYSE`` / …，大小写归一）
+        :param fund_type: 基金类型过滤（``""`` 全部；中文枚举原文，如
+            ``"股票型"``/``"债券型"``）
+        :param symbol_prefix: 代码前缀过滤（大小写归一；全量游标=prefix 逐段）
+        :param limit: 条数，默认 200，上限 500（越界归 200）
+        :param _raw: True 返回原始行列表（服务端序），跳过 DataFrame 包装
+        :param _fields: 列投影（字段名列表或逗号串）
+        """
+        rows = self._c.call("intl.query_etf_list", exchange=exchange or "",
+                            fund_type=fund_type or "",
+                            prefix=symbol_prefix or "", limit=limit)
+        return _out(rows, raw=_raw, _fields=_fields)
+
 
 class MacroApi(_Api):
     """宏观与行业时序。
@@ -6412,6 +6465,8 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("reference", "intl", "holdings13f_roster", "13F机构名单", "intl.holdings13f_roster"),
     ("reference", "intl", "holdings13f_holdings", "13F单季账本", "intl.holdings13f_holdings"),
     ("reference", "intl", "holdings13f_holders", "13F按股票找人", "intl.holdings13f_holders"),
+    ("reference", "intl", "query_delisted", "美股退市池清单", "intl.query_delisted"),
+    ("reference", "intl", "query_etf_list", "美股ETF清单", "intl.query_etf_list"),
     # ---- macro：宏观时序与行业情报（v1.11.0）----
     ("reference", "macro", "query", "宏观指标时序", "macro.query"),
     ("reference", "macro", "asof", "宏观最新单值", "macro.asof"),

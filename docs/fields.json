@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 321,
+  "count": 323,
   "domains": [
     {
       "id": "corp.equity",
@@ -15051,6 +15051,100 @@
               "type": "string",
               "optional": false,
               "desc": "变动（add 新建或加仓 / trim 减持 / hold 未动 / exit 清仓）"
+            }
+          ]
+        },
+        {
+          "name": "intl.query_delisted",
+          "cn": "美股退市池清单",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "代码（历史 ticker，可能与现役票复用）"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "中文名"
+            },
+            {
+              "name": "enname",
+              "type": "string",
+              "optional": false,
+              "desc": "英文名"
+            },
+            {
+              "name": "classify",
+              "type": "string",
+              "optional": false,
+              "desc": "类别（EQ/ADR/PF/GDR）"
+            },
+            {
+              "name": "list_date",
+              "type": "string",
+              "optional": false,
+              "desc": "上市日（约 26% 行缺，空串原样）"
+            }
+          ]
+        },
+        {
+          "name": "intl.query_etf_list",
+          "cn": "美股ETF清单",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "代码"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "名称"
+            },
+            {
+              "name": "exchange",
+              "type": "string",
+              "optional": false,
+              "desc": "交易所"
+            },
+            {
+              "name": "mkt",
+              "type": "string",
+              "optional": true,
+              "desc": "上游市场号（挂牌标识，可空；不当语义用）"
+            },
+            {
+              "name": "list_date",
+              "type": "string",
+              "optional": false,
+              "desc": "上市日（可空原样）"
+            },
+            {
+              "name": "fund_type",
+              "type": "string",
+              "optional": true,
+              "desc": "基金类型（可空）"
+            },
+            {
+              "name": "invest_field",
+              "type": "string",
+              "optional": true,
+              "desc": "投资领域（可空）"
             }
           ]
         },

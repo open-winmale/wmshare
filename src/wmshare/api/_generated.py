@@ -1737,6 +1737,7 @@ class IntlNS(_Ns):
     - 港股盈利预测 = 市场一致预期汇总（按财政年度；org_name/rating_name/ target_price 恒为空串/空值，不是分券商数据）；分券商明细 （证券商/评级/目标价/更新日期）走 query_profit_forecast_detail。数值为披露 原文口径不做换算，币种随披露主体（currency 字段=CNY/HKD/USD 等）：纯利=百万 披露币、每股盈利/每股派息=分或仙（如 00700 纯利 226795 = 2.27 千亿人民币、 00005 每股 167.1 美仙 = 1.671 美元），目标价为港元（2026-12-02 三币种实测）
     - issue_info 为美股发行快照（发行价/数量/日期），字段以披露源为准
     - SEC 申报（2026-12 新增）覆盖边界：来自 EDGAR 全市场日窗发现链，自 2026-07-31 起累积，**不是历史申报全量**；发现面 18 类（内部人 3/4/5 与 DEF 14A / SC 13G 代理类不在面内，见 filing_forms）；PDF 层约 9.6% 行有 PDF_OSS_URL，缺失不阻塞行； url 由 cik+accession+primary_document 拼出，缺料时为空串
+    - 美股 universe 两清单（2026-12 新增）=周更单文档快照直读（退市池 ≈22,717 只 / ETF 现役 ≈4,702 只，行序=symbol 升序上游原生序）；不做 offset 分页（SDK 单次 帽 500，全量游标用 prefix 逐段 A/B/…）；早退扫描+TTL 结果缓存，快照周更下 ≤12h 陈旧无业务风险；list_date 缺失原样空串不伪造；退市票 ticker 可能与 现役池复用（GE/FITB 同现两池），活跃态判定以 usall 为准
     """
 
     def query_ccass(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
@@ -1939,6 +1940,45 @@ class IntlNS(_Ns):
 :returns: ARR · 持有人行（action: add|trim|hold|exit）
         """
         return _out(self._client.call("intl.holdings13f_holders", sym=sym, _raw=_raw), _raw)
+
+    def query_delisted(self, classify: str | None = None, prefix: str | None = None, limit: int = 200, _raw: bool = False) -> Any:
+        """美股退市池清单
+
+:param classify: 类别过滤（空=全部；EQ 主板普通股 / ADR / PF 优先股 / GDR，大小写归一，非法枚举回空）
+:param prefix: 代码前缀过滤（大小写归一，空=不过滤；全量游标用 prefix 逐段）
+:param limit: 条数 1~500（<=0 或 >500 归 200）
+
+:returns: ARR · 退市票行（symbol 升序=上游原生序；周更快照，池 ≈22,717 只）
+        """
+        kw: dict[str, Any] = {}
+        if classify is not None:
+            kw["classify"] = classify
+        if prefix is not None:
+            kw["prefix"] = prefix
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("intl.query_delisted", **kw, _raw=_raw), _raw)
+
+    def query_etf_list(self, exchange: str | None = None, fund_type: str | None = None, prefix: str | None = None, limit: int = 200, _raw: bool = False) -> Any:
+        """美股ETF清单
+
+:param exchange: 交易所过滤（空=全部；NYSEARCA / NASDAQ / NYSE / …，大小写归一）
+:param fund_type: 基金类型过滤（空=全部；股票型 / 债券型 / 商品型 / … 中文枚举原文匹配）
+:param prefix: 代码前缀过滤（大小写归一，空=不过滤）
+:param limit: 条数 1~500（<=0 或 >500 归 200）
+
+:returns: ARR · ETF 行（symbol 升序=上游原生序；现役池 ≈4,702 只，不含已清盘）
+        """
+        kw: dict[str, Any] = {}
+        if exchange is not None:
+            kw["exchange"] = exchange
+        if fund_type is not None:
+            kw["fund_type"] = fund_type
+        if prefix is not None:
+            kw["prefix"] = prefix
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("intl.query_etf_list", **kw, _raw=_raw), _raw)
 
     def issue_info(self, sym: str, _raw: bool = False) -> IntlIssue_infoRow | dict[str, Any]:
         """美股发行信息

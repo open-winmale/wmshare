@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "772141ab",
+ "upstream_rev": "438f257b",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -173,7 +173,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 435,
+ "function_count": 437,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -7737,6 +7737,133 @@
     {
      "name": "limit",
      "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "intl.query_delisted",
+   "cn": "美股退市池清单",
+   "example": "intl.query_delisted(\"EQ\", \"A\", 200)",
+   "returns": "ARR · 退市票行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "退市票行列表",
+    "items": {
+     "kind": "object",
+     "cn": "退市票行",
+     "fields": [
+      {
+       "name": "symbol",
+       "type": "string",
+       "cn": "代码"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "中文名"
+      },
+      {
+       "name": "enname",
+       "type": "string",
+       "cn": "英文名"
+      },
+      {
+       "name": "classify",
+       "type": "string",
+       "cn": "类别(EQ/ADR/PF/GDR)"
+      },
+      {
+       "name": "list_date",
+       "type": "string",
+       "cn": "上市日(可空)"
+      }
+     ]
+    }
+   },
+   "min_args": 0,
+   "params": [
+    {
+     "name": "classify",
+     "type": "string"
+    },
+    {
+     "name": "prefix",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "intl.query_etf_list",
+   "cn": "美股ETF清单",
+   "example": "intl.query_etf_list(\"NYSEARCA\", \"\", \"\", 200)",
+   "returns": "ARR · ETF行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "ETF行列表",
+    "items": {
+     "kind": "object",
+     "cn": "ETF行",
+     "fields": [
+      {
+       "name": "symbol",
+       "type": "string",
+       "cn": "代码"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "名称"
+      },
+      {
+       "name": "exchange",
+       "type": "string",
+       "cn": "交易所"
+      },
+      {
+       "name": "mkt",
+       "type": "string",
+       "cn": "上游市场号(挂牌标识,可空)",
+       "optional": true
+      },
+      {
+       "name": "list_date",
+       "type": "string",
+       "cn": "上市日(可空)"
+      },
+      {
+       "name": "fund_type",
+       "type": "string",
+       "cn": "基金类型(可空)"
+      },
+      {
+       "name": "invest_field",
+       "type": "string",
+       "cn": "投资领域(可空)"
+      }
+     ]
+    }
+   },
+   "min_args": 0,
+   "params": [
+    {
+     "name": "exchange",
+     "type": "string"
+    },
+    {
+     "name": "fund_type",
+     "type": "string"
+    },
+    {
+     "name": "prefix",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "any"
     }
    ]
   },

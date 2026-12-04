@@ -1,5 +1,5 @@
 id: market.intl
-version: 1.7.0
+version: 1.8.0
 cn: 港美股披露
 kind: raw
 category: reference
@@ -29,6 +29,11 @@ notes:
     起累积，**不是历史申报全量**；发现面 18 类（内部人 3/4/5 与 DEF 14A / SC 13G
     代理类不在面内，见 filing_forms）；PDF 层约 9.6% 行有 PDF_OSS_URL，缺失不阻塞行；
     url 由 cik+accession+primary_document 拼出，缺料时为空串'
+  - '美股 universe 两清单（2026-12 新增）=周更单文档快照直读（退市池 ≈22,717 只 /
+    ETF 现役 ≈4,702 只，行序=symbol 升序上游原生序）；不做 offset 分页（SDK 单次
+    帽 500，全量游标用 prefix 逐段 A/B/…）；早退扫描+TTL 结果缓存，快照周更下
+    ≤12h 陈旧无业务风险；list_date 缺失原样空串不伪造；退市票 ticker 可能与
+    现役池复用（GE/FITB 同现两池），活跃态判定以 usall 为准'
 functions:
   - {name: intl.query_ccass, cn: 港股CCASS持仓, layer: L0, markets: [hk], normalize_with: intl.fmt_ccass, units: {pct_of_issued: percent}, ranges: {pct_of_issued: [0, 1]}}
   - {name: intl.query_shareholders, cn: 港股主要股东, layer: L0, markets: [hk], normalize_with: intl.fmt_shareholders, ranges: {total_shares_ratio: [0, 1]}}
@@ -242,6 +247,59 @@ functions:
             - {name: name, type: string, cn: 中文名}
             - {name: action, type: string, cn: '变动（add 新建或加仓 / trim 减持 / hold 未动 / exit 清仓）'}
     example: 'intl.holdings13f_holders("AAPL")'
+  - name: intl.query_delisted
+    cn: 美股退市池清单
+    layer: L0
+    markets: [us]
+    params:
+      - {name: classify, type: string, required: false, desc: '类别过滤（空=全部；EQ 主板普通股 / ADR / PF 优先股 / GDR，大小写归一，非法枚举回空）'}
+      - {name: prefix, type: string, required: false, desc: '代码前缀过滤（大小写归一，空=不过滤；全量游标用 prefix 逐段）'}
+      - {name: limit, type: int, required: false, default: 200, desc: '条数 1~500（<=0 或 >500 归 200）'}
+    returns:
+      desc: 'ARR · 退市票行（symbol 升序=上游原生序；周更快照，池 ≈22,717 只）'
+      shape:
+        kind: array
+        cn: 退市票行
+        items:
+          kind: object
+          cn: 退市票
+          fields:
+            - {name: symbol, type: string, cn: '代码（历史 ticker，可能与现役票复用）'}
+            - {name: name, type: string, cn: 中文名}
+            - {name: enname, type: string, cn: 英文名}
+            - {name: classify, type: string, cn: '类别（EQ/ADR/PF/GDR）'}
+            - {name: list_date, type: string, cn: 上市日（约 26% 行缺，空串原样）}
+    example: 'intl.query_delisted("EQ", "A", 200)'
+    notes:
+      - 'delist_date 上游不可得（逐票日线反推被 1 次/分钟限频实锤否决，2.3 万票 ≈16 天连续轮询）——行内不含，勿猜；回测生存偏差用途=拿池子做「当时活着」的票集，配 list_date 过滤上市前段'
+  - name: intl.query_etf_list
+    cn: 美股ETF清单
+    layer: L0
+    markets: [us]
+    params:
+      - {name: exchange, type: string, required: false, desc: '交易所过滤（空=全部；NYSEARCA / NASDAQ / NYSE / …，大小写归一）'}
+      - {name: fund_type, type: string, required: false, desc: '基金类型过滤（空=全部；股票型 / 债券型 / 商品型 / … 中文枚举原文匹配）'}
+      - {name: prefix, type: string, required: false, desc: '代码前缀过滤（大小写归一，空=不过滤）'}
+      - {name: limit, type: int, required: false, default: 200, desc: '条数 1~500（<=0 或 >500 归 200）'}
+    returns:
+      desc: 'ARR · ETF 行（symbol 升序=上游原生序；现役池 ≈4,702 只，不含已清盘）'
+      shape:
+        kind: array
+        cn: ETF 行
+        items:
+          kind: object
+          cn: ETF
+          fields:
+            - {name: symbol, type: string, cn: 代码}
+            - {name: name, type: string, cn: 名称}
+            - {name: exchange, type: string, cn: 交易所}
+            - {name: mkt, type: string, cn: 上游市场号（挂牌标识，可空；不当语义用）, optional: true}
+            - {name: list_date, type: string, cn: 上市日（可空原样）}
+            - {name: fund_type, type: string, cn: 基金类型（可空）, optional: true}
+            - {name: invest_field, type: string, cn: 投资领域（可空）, optional: true}
+    example: 'intl.query_etf_list("NYSEARCA", "", "", 200)'
+    notes:
+      - '日 K 采集腿暂缓（2026-12-03 拍板）——本清单只读控制面；日线启用时复用 kline.bars（BACKLOG 美股 ETF 行）'
   - name: intl.issue_info
     cn: 美股发行信息
     layer: L0

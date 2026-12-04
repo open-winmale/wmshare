@@ -442,6 +442,18 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
                    note="港美沽空窄表（2026-12-04 实测 HK 3,619 / US 1,403 EC @limit=20；"
                         "合并面按行内市场分发同档）")
         return out
+    if name == "intl.query_delisted":
+        out.update(ec_lo=350, ec_hi=280_000, model="measured",
+                   note="退市池清单（2026-12-04 直呼 probe 实测：小 limit 浏览 336~436 冷/"
+                        "≈54 热；limit=500 常用类 EQ ≈23,000；稀有类×大 limit 冷全扫"
+                        " 22,717 行 ≈277,000——12h 结果缓存内仅付一次，稀有类建议"
+                        "配 prefix 限定扫描段")
+        return out
+    if name == "intl.query_etf_list":
+        out.update(ec_lo=350, ec_hi=60_000, model="measured",
+                   note="ETF 现役清单（2026-12-04 直呼 probe 实测：小 limit 592 冷/"
+                        "≈63 热；limit=500 全扫 4,702 行 ≈28,000；12h 结果缓存）")
+        return out
     if name == "equity.query_release_batches":
         out.update(ec_lo=150, ec_hi=250, model="measured",
                    note="解禁批次厚口径（2026-12-03 实拍 181 EC @001389 limit=40）")

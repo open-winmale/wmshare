@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 217,
+    "core": 219,
     "composite": 23,
-    "docs_visible": 217,
+    "docs_visible": 219,
     "variants": 21,
     "domains": 32,
     "categories": [
@@ -25,7 +25,7 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 229,
+    "test_ready": 231,
     "sampled": 240,
     "samples_provenance": {
       "captured_at": "2026-12-04",
@@ -39416,6 +39416,213 @@
                 "person_id": "lilu"
               }
             ]
+          }
+        },
+        {
+          "key": "intl.query_delisted",
+          "ns": "intl",
+          "method": "query_delisted",
+          "cn": "美股退市池清单",
+          "composite": false,
+          "desc": "美股退市/历史代码池清单 → DataFrame（symbol 升序）。",
+          "params": [
+            {
+              "name": "classify",
+              "type": "string",
+              "required": false,
+              "default": "''",
+              "desc": "类别过滤（``\"\"`` 全部 / ``EQ`` / ``ADR`` / ``PF`` / ``GDR``，大小写归一；非法枚举返回空）"
+            },
+            {
+              "name": "symbol_prefix",
+              "type": "string",
+              "required": false,
+              "default": "''",
+              "desc": "代码前缀过滤（大小写归一；全量游标=prefix 逐段``\"A\"``/``\"B\"``/…，单次上限 500 不做 offset 分页）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "200",
+              "desc": "条数，默认 200，上限 500（越界归 200）"
+            }
+          ],
+          "intro": [
+            "回测生存偏差场景：拿「当时活着」的票集——池 ≈22,717 只 （EQ/ADR/PF/GDR 四类），含已退市、代码复用（GE/FITB 同现两池， 活跃态判定以现役票池为准）。**行内无退市日**（上游不可得，如实不提供）； `list_date` 约 26% 行缺失（空串原样）。周更快照，结果 ≤12h 陈旧。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "代码（历史 ticker，可能与现役票复用）"
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "中文名"
+              },
+              {
+                "name": "enname",
+                "type": "string",
+                "unit": null,
+                "desc": "英文名"
+              },
+              {
+                "name": "classify",
+                "type": "string",
+                "unit": null,
+                "desc": "类别（EQ/ADR/PF/GDR）"
+              },
+              {
+                "name": "list_date",
+                "type": "string",
+                "unit": null,
+                "desc": "上市日（约 26% 行缺，空串原样）"
+              }
+            ]
+          },
+          "notes": [
+            "delist_date 上游不可得（逐票日线反推被 1 次/分钟限频实锤否决，2.3 万票 ≈16 天连续轮询）——行内不含，勿猜；回测生存偏差用途=拿池子做「当时活着」的票集，配 list_date 过滤上市前段"
+          ],
+          "docs_visible": true,
+          "example": "cli.intl.query_delisted(classify=\"EQ\", limit=5)",
+          "test": {
+            "kwargs": {
+              "classify": "EQ",
+              "limit": 5
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "AAPL",
+              "xs_lines": [
+                "return intl.query_delisted(\"EQ\", \"\", 5)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "us"
+            }
+          }
+        },
+        {
+          "key": "intl.query_etf_list",
+          "ns": "intl",
+          "method": "query_etf_list",
+          "cn": "美股ETF清单",
+          "composite": false,
+          "desc": "美股 ETF 现役清单 → DataFrame（symbol 升序）。",
+          "params": [
+            {
+              "name": "exchange",
+              "type": "string",
+              "required": false,
+              "default": "''",
+              "desc": "交易所过滤（``\"\"`` 全部 / ``NYSEARCA`` / ``NASDAQ`` / ``NYSE`` / …，大小写归一）"
+            },
+            {
+              "name": "fund_type",
+              "type": "string",
+              "required": false,
+              "default": "''",
+              "desc": "基金类型过滤（``\"\"`` 全部；中文枚举原文，如``\"股票型\"``/``\"债券型\"``）"
+            },
+            {
+              "name": "symbol_prefix",
+              "type": "string",
+              "required": false,
+              "default": "''",
+              "desc": "代码前缀过滤（大小写归一；全量游标=prefix 逐段）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "200",
+              "desc": "条数，默认 200，上限 500（越界归 200）"
+            }
+          ],
+          "intro": [
+            "选品/映射场景：现役池 ≈4,702 只（交易所挂牌含市场号 3,932，场外行 `mkt` 为空）——按交易所/基金类型筛、ticker 反查名称与投资领域。 **不含已清盘 ETF**；日 K 暂缓（清单只读控制面，日线走 `kline.bars`）。 周更快照，结果 ≤12h 陈旧。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "代码"
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "名称"
+              },
+              {
+                "name": "exchange",
+                "type": "string",
+                "unit": null,
+                "desc": "交易所"
+              },
+              {
+                "name": "mkt",
+                "type": "string",
+                "unit": null,
+                "desc": "上游市场号（挂牌标识，可空；不当语义用）"
+              },
+              {
+                "name": "list_date",
+                "type": "string",
+                "unit": null,
+                "desc": "上市日（可空原样）"
+              },
+              {
+                "name": "fund_type",
+                "type": "string",
+                "unit": null,
+                "desc": "基金类型（可空）"
+              },
+              {
+                "name": "invest_field",
+                "type": "string",
+                "unit": null,
+                "desc": "投资领域（可空）"
+              }
+            ]
+          },
+          "notes": [
+            "日 K 采集腿暂缓（2026-12-03 拍板）——本清单只读控制面；日线启用时复用 kline.bars（BACKLOG 美股 ETF 行）"
+          ],
+          "docs_visible": true,
+          "example": "cli.intl.query_etf_list(exchange=\"NYSEARCA\", limit=5)",
+          "test": {
+            "kwargs": {
+              "exchange": "NYSEARCA",
+              "limit": 5
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "AAPL",
+              "xs_lines": [
+                "return intl.query_etf_list(\"NYSEARCA\", \"\", \"\", 5)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "us"
+            }
           }
         }
       ],

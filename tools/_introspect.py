@@ -151,6 +151,11 @@ METHOD_EXAMPLE_VALUES = {
     ("intl", "holdings13f_roster"): {"_market": "us"},
     ("intl", "holdings13f_holdings"): {"_market": "us"},
     ("intl", "holdings13f_holders"): {"_symbol": '"AAPL"', "_market": "us"},
+    # 美股 universe 清单（无 symbol 参数的美股面）：_market 锁 us；limit 压小控样本 EC
+    ("intl", "query_delisted"): {"_market": "us", "classify": '"EQ"',
+                                 "prefix": '"A"', "limit": "5"},
+    ("intl", "query_etf_list"): {"_market": "us", "exchange": '"NYSEARCA"',
+                                 "limit": "5"},
     ("margin", "market_summary"): {"limit": "6"},
     ("margin", "universe"): {"limit": "20"},
     ("statements", "compare"): {"kind": '"income"'},

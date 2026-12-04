@@ -17682,6 +17682,164 @@
         }
       }
     },
+    "/intl/query_delisted": {
+      "post": {
+        "operationId": "intl_query_delisted",
+        "summary": "美股退市/历史代码池清单 → DataFrame（symbol 升序）。",
+        "description": "回测生存偏差场景：拿「当时活着」的票集——池 ≈22,717 只、（EQ/ADR/PF/GDR 四类），含已退市、代码复用（GE/FITB 同现两池，、活跃态判定以现役票池为准）。**行内无退市日**（上游不可得，如实不提供）；、``list_date`` 约 26% 行缺失（空串原样）。周更快照，结果 ≤12h 陈旧。、底层目录函数 `intl.query_delisted`。SDK 调用：`cli.intl.query_delisted(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "参考数据"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "classify": {
+                    "type": "string",
+                    "description": "类别过滤（``\"\"`` 全部 / ``EQ`` / ``ADR`` / ``PF`` / ``GDR``，大小写归一；非法枚举返回空）"
+                  },
+                  "symbol_prefix": {
+                    "type": "string",
+                    "description": "代码前缀过滤（大小写归一；全量游标=prefix 逐段``\"A\"``/``\"B\"``/…，单次上限 500 不做 offset 分页）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "条数，默认 200，上限 500（越界归 200）"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "退市票行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "symbol": {
+                        "type": "string",
+                        "description": "代码（历史 ticker，可能与现役票复用）"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "中文名"
+                      },
+                      "enname": {
+                        "type": "string",
+                        "description": "英文名"
+                      },
+                      "classify": {
+                        "type": "string",
+                        "description": "类别（EQ/ADR/PF/GDR）"
+                      },
+                      "list_date": {
+                        "type": "string",
+                        "description": "上市日（约 26% 行缺，空串原样）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/intl/query_etf_list": {
+      "post": {
+        "operationId": "intl_query_etf_list",
+        "summary": "美股 ETF 现役清单 → DataFrame（symbol 升序）。",
+        "description": "选品/映射场景：现役池 ≈4,702 只（交易所挂牌含市场号 3,932，场外行、``mkt`` 为空）——按交易所/基金类型筛、ticker 反查名称与投资领域。、**不含已清盘 ETF**；日 K 暂缓（清单只读控制面，日线走 ``kline.bars``）。、周更快照，结果 ≤12h 陈旧。、底层目录函数 `intl.query_etf_list`。SDK 调用：`cli.intl.query_etf_list(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "参考数据"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "exchange": {
+                    "type": "string",
+                    "description": "交易所过滤（``\"\"`` 全部 / ``NYSEARCA`` / ``NASDAQ`` / ``NYSE`` / …，大小写归一）"
+                  },
+                  "fund_type": {
+                    "type": "string",
+                    "description": "基金类型过滤（``\"\"`` 全部；中文枚举原文，如``\"股票型\"``/``\"债券型\"``）"
+                  },
+                  "symbol_prefix": {
+                    "type": "string",
+                    "description": "代码前缀过滤（大小写归一；全量游标=prefix 逐段）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "条数，默认 200，上限 500（越界归 200）"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "ETF 行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "symbol": {
+                        "type": "string",
+                        "description": "代码"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "名称"
+                      },
+                      "exchange": {
+                        "type": "string",
+                        "description": "交易所"
+                      },
+                      "mkt": {
+                        "type": "string",
+                        "description": "上游市场号（挂牌标识，可空；不当语义用）"
+                      },
+                      "list_date": {
+                        "type": "string",
+                        "description": "上市日（可空原样）"
+                      },
+                      "fund_type": {
+                        "type": "string",
+                        "description": "基金类型（可空）"
+                      },
+                      "invest_field": {
+                        "type": "string",
+                        "description": "投资领域（可空）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/macro/query": {
       "post": {
         "operationId": "macro_query",
