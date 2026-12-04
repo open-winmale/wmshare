@@ -251,11 +251,13 @@ functions:
     returns:
       desc: ARR · 沪深港通资金流行（date/hgt/sgt/north_money/ggt_ss/ggt_sz/south_money，额=元）
       shape_ref: inventory
+    checks: [hsgt_identity]
     example: 'moneyflow.hsgt("", "", 20)'
     notes:
       - 2014-11-17 起日频落库，金额统一为元（服务端已将原值百万元 ×1e6）
       - 口径切换警戒：2024-08-19 起交易所停止披露北向每日净买入额、改披露北向成交总额（2024-08-16 为最后一日净流入）
       - 2016-12-05 前深股通/港股通（深）未开通，对应列返回 nil 不补 0；数据版本键缓存，同日复跑走 memo
+      - 行不变量 hsgt_identity：north=hgt+sgt、south=ggt_ss+ggt_sz（容差 1.5 万元=源端百万元两位小数舍入残差，2026-12-04 全库 2,297 天扫描实测）；唯一例外 2024-07-08 上游单日 north 与两分项自身不符（-3,209.23 vs -1,190.61），原值照录
   - name: moneyflow.market
     cn: A 股大盘每日资金流（主力与四档单量）
     kind: raw
@@ -283,9 +285,11 @@ functions:
     returns:
       desc: ARR · 大盘资金流行（额=元、率=小数、指数收盘=点）
       shape_ref: inventory
+    checks: [mf_market_identity]
     example: 'moneyflow.market("", "", 20)'
     notes:
       - 2026-06-29 起日频落库，服务端已将比率统一换算为小数、金额保持元；数据版本键缓存，同日复跑走 memo
+      - 行不变量 mf_market_identity：net_amount==elg_net+lg_net（主力=超大单+大单，全库 108 日精确恒等）
   # ---- L1：格式化 ----
   - {name: moneyflow.fmt_hsgt, cn: 沪深港通资金流行规范化, kind: raw, layer: L1, internal: true}
   - {name: moneyflow.fmt_market, cn: 大盘资金流行规范化, kind: raw, layer: L1, internal: true}

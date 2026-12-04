@@ -29,6 +29,9 @@ FIELDS = json.loads((REPO / "docs" / "fields.json").read_text(encoding="utf-8"))
 ASC_CONTRACT_NS = frozenset({
     "kline", "moneyflow", "valuation", "index", "macro",
     "margin", "cbond", "indicator",
+    # board（2026-12-04 逐接口审计补）：market_breadth 序列升序；moneyflow_last/
+    # limit_pool 单日档行日期恒等，天然满足非降序
+    "board",
 })
 DATE_KEY_RE = re.compile(r"^(date|trade_date|trading_day|day|time)$", re.I)
 DATE_VALUE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}")

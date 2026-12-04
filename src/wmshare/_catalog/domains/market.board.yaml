@@ -224,6 +224,7 @@ functions:
     returns:
       desc: ARR · 市场广度行（额=元、率=小数；底层按交易日降序，门面按 date 升序）
       shape_ref: inventory
+    checks: [breadth_alive]
     example: 'board.market_breadth("", "", 20)'
     notes:
       - 全市场收盘后日更（2025-04-15 起），覆盖涨跌家数、四板块涨跌停、炸板/封板率、连板高度、昨日涨停溢价与情绪阶段标签

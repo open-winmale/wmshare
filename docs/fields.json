@@ -8788,7 +8788,9 @@
               0.3
             ]
           },
-          "checks": [],
+          "checks": [
+            "breadth_alive"
+          ],
           "fields": [
             {
               "name": "date",
@@ -11318,7 +11320,9 @@
               5
             ]
           },
-          "checks": [],
+          "checks": [
+            "price_step_change"
+          ],
           "fields": [
             {
               "name": "date",
@@ -11355,6 +11359,12 @@
                 -1,
                 5
               ]
+            },
+            {
+              "name": "src",
+              "type": "string",
+              "optional": true,
+              "desc": "来源 A=转股结果采样/B=公告事件解析"
             }
           ]
         },
@@ -18463,7 +18473,9 @@
               4000000000000.0
             ]
           },
-          "checks": [],
+          "checks": [
+            "hsgt_identity"
+          ],
           "fields": [
             {
               "name": "date",
@@ -18597,7 +18609,9 @@
               1
             ]
           },
-          "checks": [],
+          "checks": [
+            "mf_market_identity"
+          ],
           "fields": [
             {
               "name": "date",

@@ -386,12 +386,16 @@ functions:
       prev: [0, 10000]
       change: [-1, 5]
     returns:
-      desc: ARR · 转股价台阶行（date/price/prev/change；底层最新在前，门面按 date 升序）
+      desc: ARR · 转股价台阶行（date/price/prev/change/src；底层最新在前，门面按 date 升序）
       shape_ref: inventory
+    checks: [price_step_change]
     example: 'cbond.price_steps("128136", 60)'
     notes:
-      - 2008-01-02 起 992 只债完整转股价历史（分红除权微调 + 下修跳变一体覆盖；价变才成行）
-      - 首行 prev/change 为 nil（不补 0）；按债索引点查 + 该债最新公告日版本键缓存，复跑走 memo 低成本返回
+      - 双源合并（v2）：A=转股结果公告采样（2008-01-02 起 18 年深史）+ B=公告事件解析
+        （2025-10-29 起 price_adj/reset 逐事件精确）；同日 B 覆盖 A，有效价变化才成行
+      - 覆盖边界：B 覆盖期内台阶完整；更早历史仍受 A 采样边界限制（停转股期间无转股
+        结果公告，期间调整缺失）——src 列如实标注来源
+      - 首行 prev/change 为 nil（不补 0）；按债索引点查 + 双源版本键缓存（v2），复跑走 memo
   - {name: cbond.kline_window, cn: 转债日K窗口, layer: L0}
   - {name: cbond.min1_live, cn: 转债盘中1分钟, layer: L0}
   - name: cbond.min1_meta

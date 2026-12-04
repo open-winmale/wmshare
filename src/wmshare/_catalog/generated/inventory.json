@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "b6b5cf85",
+ "upstream_rev": "0b9e2fe9",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -3500,7 +3500,7 @@
    "name": "cbond.price_steps",
    "cn": "单债转股价全历史台阶",
    "example": "cbond.price_steps(\"128136\", 60)",
-   "returns": "ARR · 转股价台阶行（date/price/prev，最新在前）",
+   "returns": "ARR · 转股价台阶行（date/price/prev/change/src，最新在前）",
    "returns_shape": {
     "kind": "array",
     "cn": "转股价台阶序列",
@@ -3528,6 +3528,12 @@
        "name": "change",
        "type": "float64",
        "cn": "较上一台阶变动比例(小数,(price-prev)/prev)",
+       "optional": true
+      },
+      {
+       "name": "src",
+       "type": "string",
+       "cn": "来源 A=转股结果采样/B=公告事件解析",
        "optional": true
       }
      ]

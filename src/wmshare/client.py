@@ -726,6 +726,14 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
         out.update(ec_lo=200, ec_hi=150_000, model="measured",
                    note="单票涨跌停历史：走 items_symbol 索引 ≈300 EC/命中日"
                         "（limit=60 约 1.5 万 EC 上界），复跑走数据版本键缓存 ≈200 EC")
+    elif name == "cbond.price_steps":
+        # v2 双源合并（2026-12-04 实测）：A 骨架 cb_share 索引点查（300 行老债）+
+        # B 覆盖层公告事件点查（bond_announce_idx），冷 1,091 EC（118005 实测）、
+        # 台阶压缩后缓存热读 ≈310 EC；缓存键 m_cbond_steps:v2。
+        out.update(ec_lo=310, ec_hi=15_000, model="measured",
+                   note="单债转股价台阶（v2 双源）：冷态老债 ≈1.1 千~1.1 万 EC"
+                        "（cb_share 行数×30 + 事件点查），复跑走双源版本键缓存 ≈310 EC"
+                        "（2026-12-04 实测）")
 
     elif name == "blocktrade.by_date":
         # 实测（2026-11-23 live，全量回补后 4,100 日 / 68 万行）：

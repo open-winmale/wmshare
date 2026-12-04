@@ -9,6 +9,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.15.1] - 2026-12-04
+
+逐接口质量审计批（对拍 / 恒等式 / 监控纳管 / 棘轮四维核验后的问题修复与执法补强）。
+
+### Fixed
+
+- **`cbond.price_steps` 台阶缺口**（独立对拍发现）：纯转股结果公告采样在停转股期
+  整段缺失（实测 123215 复牌大修 19.19→12.0 无台阶）。script v2 双源合并——cb_share
+  骨架（18 年）+ 公告事件链覆盖层（2025-10 起 price_adj/reset 逐事件精确），
+  同日事件优先；行补 `src` 列。
+- **`moneyflow.hsgt` 上游单日异常如实标注**：2024-07-08 north 与 hgt+sgt 自身不符
+  （差 2,018.62 百万，1/2,327 天），原值照录并登记 notes。
+
+### Added
+
+- 四个 SDK 运行时行级不变量 checker（违例抛 `DataError`，缺值行跳过）：
+  `hsgt_identity`（north=hgt+sgt / south=ggt_ss+ggt_sz，容差 1.5 万元=源端舍入残差）、
+  `mf_market_identity`（net=elg+lg）、`breadth_alive`（alive=up+down+flat）、
+  `price_step_change`（change≈(price-prev)/prev）——分别在四域 yaml 声明执法。
+- `board` 纳入离线样本日期方向契约（`ASC_CONTRACT_NS`）；质量棘轮 `_ANCHOR_BASELINE`
+  延伸至本波 7 个新接口（数值锚点只增不减）。
+- 新增 `tests/test_data_invariants.py`（4 checker × 正反例 11 用例）；live 测试补
+  恒等式断言与「个股池 ↔ 广度表同源对账」。
+
+### 4.15.0 数据面监控（airflow 侧，同批）
+
+- 涨跌停个股池、转股结果两张集合补入 STATS_CHECKS
+  （DATA_CALENDAR 156→158）；财经日历 `warn_days=1` T+1 预警（源端当日行晚间才
+  可取，12-03 22:00 run 漏 132 行已手动回补）；事件表补 `bond_announce_idx` 索引。
+
 ## [4.15.0] - 2026-12-04
 
 Wave 1 底座变现 + Wave 2 首两批自派生：新增六个读面（零新采集，全部复用已激活的

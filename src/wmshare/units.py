@@ -279,10 +279,83 @@ def _check_date_iso(row: dict, fname: str, path: str) -> None:
             f"{ESCAPE_HINT}", code="invariant") from e
 
 
+def _check_hsgt_identity(row: dict, fname: str, path: str) -> None:
+    """沪深港通行：north=hgt+sgt、south=ggt_ss+ggt_sz（元口径）。
+
+    双方都缺（如 2014-2016 深股通未开通）跳过。容差 1.5 万元：源端原值为
+    百万元两位小数（1 万元精度），两数相加的舍入残差实测最大恰 0.01 百万
+    （106/2,297 天全为 0.01 百万，2026-12-04 全库扫描）。
+    """
+    tol = 15_000.0
+    for total, *parts in (("north_money", "hgt", "sgt"),
+                          ("south_money", "ggt_ss", "ggt_sz")):
+        t = _num(row.get(total))
+        p = [_num(row.get(k)) for k in parts]
+        if t is None or p[0] is None or p[1] is None:
+            continue
+        if abs(p[0] + p[1] - t) > tol:
+            raise DataError(
+                f"{fname}: 不变量 hsgt_identity 违例（{path or '行'}）："
+                f"{total}={t} 与 {'+'.join(parts)}={p[0] + p[1]} 相差 "
+                f"{abs(p[0] + p[1] - t):.0f} 元（>1.5 万元舍入容差，疑似口径变化）。{ESCAPE_HINT}",
+                code="invariant")
+
+
+def _check_mf_market_identity(row: dict, fname: str, path: str) -> None:
+    """大盘资金流行：net_amount == elg_net + lg_net（主力=超大单+大单，元）。
+
+    任一缺失跳过；容差 1 元（2026-12-04 全库 108 日扫描 0 违例，恒等精确）。
+    """
+    net = _num(row.get("net_amount"))
+    elg = _num(row.get("elg_net"))
+    lg = _num(row.get("lg_net"))
+    if net is None or elg is None or lg is None:
+        return
+    if abs(elg + lg - net) > 1.0:
+        raise DataError(
+            f"{fname}: 不变量 mf_market_identity 违例（{path or '行'}）："
+            f"net_amount={net} 与 elg_net+lg_net={elg + lg} 不一致（主力应为两者之和）。"
+            f"{ESCAPE_HINT}", code="invariant")
+
+
+def _check_breadth_alive(row: dict, fname: str, path: str) -> None:
+    """市场广度行：alive == up + down + flat（家数三分完备）。"""
+    alive = _num(row.get("alive"))
+    up = _num(row.get("up"))
+    down = _num(row.get("down"))
+    flat = _num(row.get("flat"))
+    if alive is None or up is None or down is None or flat is None:
+        return
+    if int(up + down + flat) != int(alive):
+        raise DataError(
+            f"{fname}: 不变量 breadth_alive 违例（{path or '行'}）："
+            f"alive={alive} 与 up+down+flat={int(up + down + flat)} 不一致。{ESCAPE_HINT}",
+            code="invariant")
+
+
+def _check_price_step_change(row: dict, fname: str, path: str) -> None:
+    """转股价台阶行：change ≈ (price-prev)/prev，相对容差 1e-6（首行 change 缺失跳过）。"""
+    price = _num(row.get("price"))
+    prev = _num(row.get("prev"))
+    ch = _num(row.get("change"))
+    if price is None or prev is None or ch is None or abs(prev) < 1e-9:
+        return
+    expected = (price - prev) / prev
+    if abs(ch - expected) > max(1e-6, abs(expected) * 1e-6):
+        raise DataError(
+            f"{fname}: 不变量 price_step_change 违例（{path or '行'}）："
+            f"change={ch} 与 (price-prev)/prev={expected:.6g} 不一致。{ESCAPE_HINT}",
+            code="invariant")
+
+
 CHECKS: dict[str, Any] = {
     "diffp_ratio": _check_diffp_ratio,
     "volume_amount": _check_volume_amount,
     "date_iso": _check_date_iso,
+    "hsgt_identity": _check_hsgt_identity,
+    "mf_market_identity": _check_mf_market_identity,
+    "breadth_alive": _check_breadth_alive,
+    "price_step_change": _check_price_step_change,
 }
 
 

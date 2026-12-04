@@ -2121,6 +2121,9 @@ def test_board_market_breadth_and_macro_calendar_live(cli):
         "limit_up_main", "limit_up_st", "limit_up_chinext",
         "limit_up_star", "limit_up_bse"))
     assert parts == int(last["limit_up"]), (parts, int(last["limit_up"]))
+    # 家数三分完备恒等式（SDK checker breadth_alive 同款）
+    assert (bd["up"] + bd["down"] + bd["flat"] == bd["alive"]).all(), \
+        "alive 必须 == up+down+flat（全行）"
 
     cal = _call_or_xfail(
         lambda: cli.macro.calendar(importance=3, record_type="economic", limit=5))
@@ -2128,6 +2131,11 @@ def test_board_market_breadth_and_macro_calendar_live(cli):
     assert set(cal["record_type"]) == {"economic"}
     assert all(int(x) >= 3 for x in cal["importance"])
     assert list(cal["date"]) == sorted(cal["date"]), "calendar 必须按 date 升序"
+    # 无纲量指数/信心类源端无 unit 属正常语义（约 15.6%）；有 actual 且 title 含
+    # 「率/%」的条目应带 unit
+    pct_rows = cal[cal["title"].str.contains("%|率", na=False)]
+    if len(pct_rows):
+        assert pct_rows["unit"].notna().any(), "率类指标应有 unit 列"
 
 
 def test_moneyflow_hsgt_and_market_live(cli):
@@ -2136,6 +2144,14 @@ def test_moneyflow_hsgt_and_market_live(cli):
     assert hasattr(hsgt, "columns") and len(hsgt) >= 3
     assert list(hsgt["date"]) == sorted(hsgt["date"])
     assert float(hsgt.iloc[-1]["north_money"]) > 1e10, "北向成交总额应为百亿/千亿元量级"
+    # 恒等式（SDK checker hsgt_identity 同款；容差 1.5 万元=源端百万元舍入残差；
+    # 2024-07-08 上游单日自身不符除外——该日不在近窗样本内）
+    full = hsgt.dropna(subset=["north_money", "hgt", "sgt"])
+    assert (abs(full["hgt"] + full["sgt"] - full["north_money"]) <= 15000).all(), \
+        "north_money 必须 == hgt+sgt（容差 1.5 万）"
+    full_s = hsgt.dropna(subset=["south_money", "ggt_ss", "ggt_sz"])
+    if len(full_s):
+        assert (abs(full_s["ggt_ss"] + full_s["ggt_sz"] - full_s["south_money"]) <= 15000).all()
 
     sw = _call_or_xfail(
         lambda: cli.moneyflow.hsgt(begin="2024-08-16", end="2024-08-19", limit=5))
@@ -2148,11 +2164,14 @@ def test_moneyflow_hsgt_and_market_live(cli):
     assert list(mkt["date"]) == sorted(mkt["date"])
     assert -1.0 <= float(mkt.iloc[-1]["net_amount_ratio"]) <= 1.0
     assert abs(float(mkt.iloc[-1]["net_amount"])) > 1e7, "大盘净额应为元量级"
+    # 主力恒等式（SDK checker mf_market_identity 同款：net == elg + lg）
+    assert (abs(mkt["elg_net"] + mkt["lg_net"] - mkt["net_amount"]) <= 1.0).all(), \
+        "net_amount 必须 == elg_net+lg_net（全行）"
 
 
 def test_board_limit_pool_live(cli):
     """W2-1 个股池双视角：单日名单 + 单票历史，streak/小数率/元成交额交叉核验。"""
-    lp = _call_or_xfail(lambda: cli.board.limit_pool(status="limit_up", limit=10))
+    lp = _call_or_xfail(lambda: cli.board.limit_pool(status="limit_up", limit=1000))
     assert hasattr(lp, "columns") and len(lp) >= 1
     assert set(lp["status"]) == {"limit_up"}
     assert (lp["streak"] >= 1).all(), "涨停行 streak 必须 >= 1"
@@ -2166,6 +2185,13 @@ def test_board_limit_pool_live(cli):
     assert set(hist["symbol"]) == {sym}, "单票历史只能含该票自身"
     assert (hist["streak"] >= 1).all(), "该票历史应全为涨停事件"
 
+    # 同源双写对账：个股池涨停总数 == 广度表最新日 limit_up（宁缺毋滥验收项）
+    bd = _call_or_xfail(lambda: cli.board.market_breadth(limit=1))
+    pool_day = str(lp.iloc[0]["date"])
+    if str(bd.iloc[-1]["date"]) == pool_day:
+        assert len(lp) == int(bd.iloc[-1]["limit_up"]), \
+            (len(lp), int(bd.iloc[-1]["limit_up"]))
+
 
 def test_cbond_price_steps_live(cli):
     """W2-2 转股价全历史台阶：date 升序、全史首行 prev 为缺失、台阶变化核验。"""
@@ -2178,5 +2204,12 @@ def test_cbond_price_steps_live(cli):
     changed = steps.iloc[1:]
     assert (changed["prev"].astype(float) != changed["price"].astype(float)).all(), \
         "非首行 price 必须异于 prev（台阶定义）"
+    # change 恒等式（SDK checker price_step_change 同款，相对容差 1e-6）
+    ch = changed.dropna(subset=["change"])
+    expected = (ch["price"].astype(float) - ch["prev"].astype(float)) / ch["prev"].astype(float)
+    assert (abs(ch["change"].astype(float) - expected) <= abs(expected) * 1e-6 + 1e-12).all()
+    # v2 双源：src 列存在且枚举合法
+    if "src" in steps.columns:
+        assert set(steps["src"].dropna()) <= {"A", "B"}
 
 

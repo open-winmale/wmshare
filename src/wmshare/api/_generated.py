@@ -639,7 +639,7 @@ class CbondNS(_Ns):
 :param code: 6 位转债代码（也接受 .SH/.SZ 后缀）
 :param limit: 最近 N 个台阶（1–500，默认 60）
 
-:returns: ARR · 转股价台阶行（date/price/prev/change；底层最新在前，门面按 date 升序）
+:returns: ARR · 转股价台阶行（date/price/prev/change/src；底层最新在前，门面按 date 升序）
         """
         kw: dict[str, Any] = {"code": code}
         if limit is not None:
