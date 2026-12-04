@@ -154,6 +154,7 @@ class BoardNS(_Ns):
     - 来源 src ∈ ths_concept（ths 概念 386 行/日）/ ths_industry（ths 行业 90 行/日）/ dc（dc 概念+行业 1,081 行/日，content_type 区分）
     - 单日榜按 net_amount 降序取前 N，不是时间序列；ths 与 dc 板块代码/名称不互通，不做跨源映射
     - ths 有买卖总额与领涨股涨跌幅，dc 有四档单量金额与净额占比；缺失字段 nil（不补 0）
+    - 市场广度 market_breadth（2025-04-15 起，日频，每交易日收盘后更新）：涵盖全市场涨跌家数、四板块涨跌停（主板 10% / 主板 ST 2026-05-06 起 5%→10% / 创业板与科创板 20% / 北交所 30%）、炸板与封板率、连板高度、昨日涨停晋级率与溢价、情绪阶段标签及五大指数涨跌；额=元、率=小数，缺失数值返回 nil（不补 0）
     """
 
     def moneyflow(self, src: str, trade_date: str, limit: int = 100, _raw: bool = False) -> Any:
@@ -216,6 +217,24 @@ class BoardNS(_Ns):
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("board.concept_list", **kw, _raw=_raw), _raw)
+
+    def market_breadth(self, begin: str = '', end: str = '', limit: int = 60, _raw: bool = False) -> Any:
+        """全市场每日广度与涨跌停情绪
+
+:param begin: 开始日期 YYYY-MM-DD（可空）
+:param end: 结束日期 YYYY-MM-DD（可空）
+:param limit: 返回最近 N 个交易日（1–1000，默认 60）
+
+:returns: ARR · 市场广度行（额=元、率=小数；底层按交易日降序，门面按 date 升序）
+        """
+        kw: dict[str, Any] = {}
+        if begin is not None:
+            kw["begin"] = begin
+        if end is not None:
+            kw["end"] = end
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("board.market_breadth", **kw, _raw=_raw), _raw)
 
 class BonusNS(_Ns):
     """分红（disc.bonus）。
@@ -2313,6 +2332,7 @@ class MacroNS(_Ns):
     - 指标码层等价物：cli.indicator.get(sym, "$CPI") 与宏观 as-of 同源（指标码层走 单位换算管线，本域返回上游原值）
     - 官方储备（reserve.*）：forex/gold 有数据、sdr/total 上游无生产者（reserve.list 以 available=false 如实标注）；返回美元数值（实测 forex=3.405e12=3.4 万亿美元、 gold=3.064e11=3064 亿美元），不是亿元也不是亿美元——上游 Base=亿美元×1e8， 展示层 /1e8 还原成亿美元；黄金为美元市值口径（非吨数/盎司）
     - 储备数据来自已停摆的采集链，末值可能滞后（实测 forex/gold 最新期 2026-10）； reserve.asof/query 返回真实期次，调用方自行判断新鲜度，勿假定当月
+    - 全球财经日历（macro.calendar）：覆盖 77 个国家/地区的经济数据公布（economic）、 重大财经事件（event）、交易所休市安排（holiday）与专题会议（meet）；importance=1/2/3 （一般/重要/极重要）；经济数据 actual/forecast/previous 保留原披露口径并配 unit 列 自说明，未公布或缺失字段返回 nil（不补 0）
     """
 
     def query(self, code: str, n: int = 6, _raw: bool = False) -> MacroQueryRow | dict[str, Any]:
@@ -2431,6 +2451,33 @@ class MacroNS(_Ns):
         if field is not None:
             kw["field"] = field
         return _out(self._client.call("macro.phone_share", **kw, _raw=_raw), _raw)
+
+    def calendar(self, begin: str = '', end: str = '', country: str = '', importance: int = 0, record_type: str = '', limit: int = 100, _raw: bool = False) -> Any:
+        """全球财经日历（经济数据/事件/休市/会议）
+
+:param begin: 开始日期 YYYY-MM-DD（可空）
+:param end: 结束日期 YYYY-MM-DD（可空）
+:param country: 国家或地区中文名（如 中国/美国/欧元区，空不限）
+:param importance: 最小重要度（0=不限，1=一般，2=重要，3=极重要，筛 >=importance）
+:param record_type: 类型 economic/event/holiday/meet（空不限）
+:param limit: 返回条数上限（1–500，默认 100）
+
+:returns: ARR · 财经日历行（date/time/record_type/country/importance/title/period/actual/forecast/previous/unit/area/content）
+        """
+        kw: dict[str, Any] = {}
+        if begin is not None:
+            kw["begin"] = begin
+        if end is not None:
+            kw["end"] = end
+        if country is not None:
+            kw["country"] = country
+        if importance is not None:
+            kw["importance"] = importance
+        if record_type is not None:
+            kw["record_type"] = record_type
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("macro.calendar", **kw, _raw=_raw), _raw)
 
 class MarginNS(_Ns):
     """融资融券（market.margin）。
@@ -2987,6 +3034,7 @@ class ReserveNS(_Ns):
     - 指标码层等价物：cli.indicator.get(sym, "$CPI") 与宏观 as-of 同源（指标码层走 单位换算管线，本域返回上游原值）
     - 官方储备（reserve.*）：forex/gold 有数据、sdr/total 上游无生产者（reserve.list 以 available=false 如实标注）；返回美元数值（实测 forex=3.405e12=3.4 万亿美元、 gold=3.064e11=3064 亿美元），不是亿元也不是亿美元——上游 Base=亿美元×1e8， 展示层 /1e8 还原成亿美元；黄金为美元市值口径（非吨数/盎司）
     - 储备数据来自已停摆的采集链，末值可能滞后（实测 forex/gold 最新期 2026-10）； reserve.asof/query 返回真实期次，调用方自行判断新鲜度，勿假定当月
+    - 全球财经日历（macro.calendar）：覆盖 77 个国家/地区的经济数据公布（economic）、 重大财经事件（event）、交易所休市安排（holiday）与专题会议（meet）；importance=1/2/3 （一般/重要/极重要）；经济数据 actual/forecast/previous 保留原披露口径并配 unit 列 自说明，未公布或缺失字段返回 nil（不补 0）
     """
 
     def list(self, _raw: bool = False) -> Any:

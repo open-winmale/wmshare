@@ -2105,3 +2105,27 @@ def test_composite_cbond_daily_article_figures(cli, tmp_path):
     for p in figs.values():
         assert Path(p).is_file() and Path(p).stat().st_size > 1000
 
+
+def test_board_market_breadth_and_macro_calendar_live(cli):
+    """Wave 1 底座读面：市场广度（额=元、率=小数、date 升序）与全球财经日历。"""
+    bd = _call_or_xfail(lambda: cli.board.market_breadth(limit=5))
+    assert hasattr(bd, "columns") and len(bd) >= 3
+    dates = list(bd["date"])
+    assert dates == sorted(dates), "market_breadth 必须按 date 升序"
+    last = bd.iloc[-1]
+    assert 0 <= float(last["up_ratio"]) <= 1, "up_ratio 须为小数口径"
+    assert float(last["amount"]) > 1e11, "amount 须为元口径（千亿以上）"
+    # 四板块涨停之和必须等于总涨停
+    parts = sum(int(last[k]) for k in (
+        "limit_up_main", "limit_up_st", "limit_up_chinext",
+        "limit_up_star", "limit_up_bse"))
+    assert parts == int(last["limit_up"]), (parts, int(last["limit_up"]))
+
+    cal = _call_or_xfail(
+        lambda: cli.macro.calendar(importance=3, record_type="economic", limit=5))
+    assert hasattr(cal, "columns") and len(cal) >= 1
+    assert set(cal["record_type"]) == {"economic"}
+    assert all(int(x) >= 3 for x in cal["importance"])
+    assert list(cal["date"]) == sorted(cal["date"]), "calendar 必须按 date 升序"
+
+

@@ -1,0 +1,96 @@
+"""Wave 1 底座读面（board.market_breadth / macro.calendar）门面契约与参数守卫单测。"""
+from __future__ import annotations
+
+from unittest.mock import MagicMock
+
+import pandas as pd
+import pytest
+
+from wmshare import Client
+from wmshare.errors import LimitError, UsageError
+
+
+def _fake_client(market: str = "cn", return_value=None) -> Client:
+    cli = Client(base_url="https://example.invalid", client_id="id",
+                 client_secret="sec", market=market)
+    cli.call = MagicMock(return_value=return_value if return_value is not None else [])
+    return cli
+
+
+class TestBoardMarketBreadth:
+    def test_sorts_date_ascending_and_preserves_none(self):
+        rows = [
+            {"date": "2026-12-03", "alive": 5576, "up_ratio": 0.634,
+             "amount": 1.62827e12, "limit_up": 92, "promotion_rate": 0.157},
+            {"date": "2025-04-15", "alive": 5380, "up_ratio": 0.512,
+             "amount": 1.1e12, "limit_up": 65, "promotion_rate": None},
+        ]
+        cli = _fake_client("cn", rows)
+        df = cli.board.market_breadth(limit=10)
+        assert isinstance(df, pd.DataFrame)
+        assert list(df["date"]) == ["2025-04-15", "2026-12-03"]
+        assert pd.isna(df.iloc[0]["promotion_rate"])
+        cli.call.assert_called_once_with(
+            "board.market_breadth", begin="", end="", limit=10)
+
+    def test_raw_preserves_server_order(self):
+        rows = [{"date": "2026-12-03"}, {"date": "2026-12-02"}]
+        cli = _fake_client("cn", rows)
+        out = cli.board.market_breadth(limit=2, _raw=True)
+        assert isinstance(out, list)
+        assert [r["date"] for r in out] == ["2026-12-03", "2026-12-02"]
+
+    def test_rejects_non_cn_market(self):
+        cli = _fake_client("hk")
+        with pytest.raises(UsageError) as exc:
+            cli.board.market_breadth()
+        assert exc.value.code == "market"
+        cli.call.assert_not_called()
+
+    def test_rejects_bad_date_order_and_limit(self):
+        cli = _fake_client("cn")
+        with pytest.raises(UsageError):
+            cli.board.market_breadth(begin="2026-12-05", end="2026-12-01")
+        with pytest.raises(LimitError):
+            cli.board.market_breadth(limit=1001)
+        with pytest.raises(LimitError):
+            cli.board.market_breadth(limit=0)
+        cli.call.assert_not_called()
+
+
+class TestMacroCalendar:
+    def test_sorts_date_ascending_and_passes_filters(self):
+        rows = [
+            {"date": "2026-12-02", "record_type": "economic", "country": "美国",
+             "importance": 3, "actual": -119.1, "forecast": -41.0, "unit": "万桶"},
+            {"date": "2026-12-01", "record_type": "economic", "country": "美国",
+             "importance": 3, "actual": 1031.58, "forecast": None, "unit": "吨"},
+        ]
+        cli = _fake_client("cn", rows)
+        df = cli.macro.calendar(
+            begin="2026-12-01", end="2026-12-02", country="美国",
+            importance=3, record_type="economic", limit=50,
+        )
+        assert isinstance(df, pd.DataFrame)
+        assert list(df["date"]) == ["2026-12-01", "2026-12-02"]
+        assert pd.isna(df.iloc[0]["forecast"])
+        cli.call.assert_called_once_with(
+            "macro.calendar", begin="2026-12-01", end="2026-12-02",
+            country="美国", importance=3, record_type="economic", limit=50,
+        )
+
+    def test_rejects_invalid_filters_and_limit_zero_ec(self):
+        cli = _fake_client("cn")
+        with pytest.raises(UsageError):
+            cli.macro.calendar(record_type="bogus")
+        with pytest.raises(UsageError):
+            cli.macro.calendar(importance=4)
+        with pytest.raises(UsageError):
+            cli.macro.calendar(importance=-1)
+        with pytest.raises(UsageError):
+            cli.macro.calendar(begin="2026-12-05", end="2026-12-01")
+        with pytest.raises(LimitError):
+            cli.macro.calendar(limit=501)
+        with pytest.raises(LimitError):
+            cli.macro.calendar(limit=0)
+        cli.call.assert_not_called()

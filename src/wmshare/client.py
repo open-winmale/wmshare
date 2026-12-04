@@ -687,6 +687,20 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
         out.update(ec_lo=100, ec_hi=150, model="measured",
                    note="日更物化档 memo 点查 ≈110 EC（2026-11-24 实测）；"
                         "未物化时段受控报错（EC≈0）")
+    elif name == "board.market_breadth":
+        # 实测（2026-12-04 live）：5 日冷 3,628 / 热 180 EC；60 日冷 40,639 EC
+        # （≈675 EC/日，CONOF 37 字段映射）；复跑走数据版本键缓存 ≈180 EC。
+        lim = max(1, min(1000, int(p.get("limit") or 60)))
+        out.update(ec_lo=180, ec_hi=max(1_000, int(lim * 700)), model="measured",
+                   note=f"全市场广度（limit={lim}）：冷态约 675 EC/日（60 日冷 40,639 EC），"
+                        "同日复跑走数据版本键缓存 ≈180 EC（2026-12-04 实测）")
+    elif name == "macro.calendar":
+        # 实测（2026-12-04 live）：5 条冷 1,203 / 热 116 EC；100 条冷 20,803 EC
+        # （≈205 EC/条）；复跑走数据版本键缓存 ≈116 EC。
+        lim = max(1, min(500, int(p.get("limit") or 100)))
+        out.update(ec_lo=116, ec_hi=max(600, int(lim * 220)), model="measured",
+                   note=f"全球财经日历（limit={lim}）：冷态约 205 EC/条（100 条冷 20,803 EC），"
+                        "同日复跑走数据版本键缓存 ≈116 EC（2026-12-04 实测）")
     elif name == "blocktrade.by_date":
         # 实测（2026-11-23 live，全量回补后 4,100 日 / 68 万行）：
         # 单日档点查 1,272~1,703 EC（按当日行数浮动，档内行数即读取量）。

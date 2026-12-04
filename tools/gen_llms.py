@@ -56,7 +56,10 @@ FULL_PARTS = [
 # query_profit_forecast_detail 新接口章节）实测 470,376 B，按先例提预算留余量。
 # 2026-12-03：补齐 hk_short 7 字段进 intl.fmt_maps 及 segments.list_sas 字段表后
 # 实测 477,105 B（待第二战拆解超级宽表后将显著回落）；按先例微调至 482K。
-FULL_SIZE_BUDGET = 482_000  # 2026-12-03 hk_short 字段同步；bytes（UTF-8）；禁内联 INDICATORS 全文与 API 附录
+# 2026-12-04：Wave 1 底座变现（board.market_breadth + macro.calendar，后续衔接 W1-1 /
+# W2-1 / W2-2）；实测已达 477.8K，真内联 INDICATORS (226K) 或 API 附录 (186K)
+# 会破 660K+，按先例提预算至 520K，守护「不内联 INDICATORS 与 API 附录」语义不变。
+FULL_SIZE_BUDGET = 520_000  # 2026-12-04 Wave 1 扩展预算；bytes（UTF-8）；禁内联 INDICATORS 全文与 API 附录
 
 API_APPENDIX_HEADING = "## 附录：全量底层函数目录"
 

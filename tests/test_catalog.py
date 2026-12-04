@@ -7,8 +7,8 @@ def test_load_and_stats():
     cat = load()
     s = cat.stats()
     assert s["domains"] == 32, s  # +deriv.option（期权，2026-11-29）
-    assert s["functions"] == 409, s  # +equity 解禁批次/股东两读面 + 两个 fmt（2026-12-03）
-    assert s["raw"] == 305 and s["computed"] == 104, s  # +4 全 raw：解禁两读面+两个 fmt（2026-12-03）
+    assert s["functions"] == 413, s  # +board.market_breadth/fmt_breadth + macro.calendar/fmt_calendar（2026-12-04）
+    assert s["raw"] == 309 and s["computed"] == 104, s  # +4 全 raw：市场广度+财经日历两读面+两个 fmt（2026-12-04）
     assert s["metric_catalog_total"] == 2990, s  # 2983→2990：上游 catalog 2026-11-30 refresh（显示名批连带积压补账）
     assert s["upstream_rev"], "inventory 应锚定 upstream rev"
 
@@ -18,7 +18,7 @@ def test_macro_domain_contract():
     cat = load()
     dom = cat.domain("market.macro")
     assert dom["kind"] == "raw" and dom["category"] == "reference"
-    assert len(dom["functions"]) == 14  # +3 reserve（2026-11-23）
+    assert len(dom["functions"]) == 16  # +3 reserve（2026-11-23）+2 calendar/fmt_calendar（2026-12-04）
     fn = cat.function("macro.query")
     assert [p["name"] for p in fn["params"]] == ["code", "n"]
     assert fn["params"][1]["default"] == 6  # 与 MacroApi.query / MCP 三层对齐（2026-12-03）

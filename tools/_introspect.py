@@ -121,6 +121,9 @@ METHOD_EXAMPLE_VALUES = {
     ("futures", "bars"): {"fut_code": '"AL.SHF"', "freq": '"m"', "_skip": ("n", "begin", "end")},  # 互斥组：示例取 n 缺省形态
     ("calendar", "is_open"): {"date": '"2026-01-05"'},
     ("calendar", "next"): {"date": '"2026-01-30"', "n": "3"},
+    # 市场广度与财经日历（2026-12-04）：limit=5 精炼样本，财经日历筛重要经济数据演示公布/预测/前值形态
+    ("board", "market_breadth"): {"limit": "5", "_skip": ("begin", "end")},
+    ("macro", "calendar"): {"importance": "3", "record_type": '"economic"', "limit": "5", "_skip": ("begin", "end", "country")},
     # intl 跨市场：命名空间级 symbol 示例是港股 00700，美股的申报/13F 必须
     # 方法级覆盖为 AAPL，否则文档示例在 us 客户端跑不通（且 query_filings 的
     # 语义是 SEC 申报，港股码恒空——示例等于教人拿错码）。

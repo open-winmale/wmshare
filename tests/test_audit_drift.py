@@ -62,12 +62,13 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     # +3 = P1-2 第一批 moneyflow.query_bars/query_bars_anchor/query_valid 补 ranges（2026-12-01，界复用 moneyflow.snapshot 实测）。
     # +5 = P1-2 第二批 moneyflow.query_last_live、bonus.query_last/query_at_sas/query_valid、
     # kline.query_bars_live（界分别复用 snapshot / query_list / query_min_bars 已验证声明）。
-    # 116 = 公开面 115 + rptdom.statement_compare（内部命名空间）。
+    # 118 = 公开面 117 + rptdom.statement_compare（内部命名空间）。
     # +1 = equity.query_release_batches（2026-12-03 解禁厚口径：7 个量级界）。
+    # +2 = board.market_breadth + macro.calendar（2026-12-04 市场广度与财经日历 ranges）。
     # 对外文案（llms.txt:105 / llms-full.txt:23）只报公开面，由
     # tools/gen_llms.py::_guard_manifest_lines 过滤 INTERNAL_CATALOG_NS 产出；
     # 此处同时断言两个口径，防止文案与基线再漂。
-    assert info["guard_declared"] == 116  # +intl 3 个区间/筛选查询 ranges（2026-12-03）
+    assert info["guard_declared"] == 118  # +board.market_breadth / macro.calendar（2026-12-04）
     from wmshare import load as _load_catalog
     from wmshare.catalog import INTERNAL_CATALOG_NS
 
@@ -75,8 +76,8 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     public_guarded = sum(
         1 for fn in manifest if fn.split(".", 1)[0] not in INTERNAL_CATALOG_NS
     )
-    assert public_guarded == 115, "llms 文案报的公开面守护数应与 gen_llms 同源"
-    assert info["functions"] == 409  # +equity 解禁批次/股东两读面 + 两个 fmt（2026-12-03）
+    assert public_guarded == 117, "llms 文案报的公开面守护数应与 gen_llms 同源"
+    assert info["functions"] == 413  # +board.market_breadth/fmt_breadth + macro.calendar/fmt_calendar（2026-12-04）
     assert info["markets"]["total"] == 2990  # 2983→2990：上游 catalog 2026-11-30 refresh（+7 全 cn 新码）
     assert info["markets"]["declared"] == 734  # -1：$CCY_FIN 上游收回 hk 声明（scripts f0087668，2026-11-28）；+7 cn（2026-11-30 refresh）
     assert info["markets"]["undeclared"] == 2256

@@ -649,6 +649,11 @@ class ReplayClient:
             chinaiol_monthly=lambda category, field: None,
             cpca_top=lambda manufacturer, field: 45.5113,
             phone_share=lambda brand, field="share": 11,
+            calendar=(
+                lambda begin=None, end=None, country="", importance=0,
+                record_type="", limit=100, *, _raw=False, _fields=None: (
+                    _ for _ in ()).throw(_unsupported("macro.calendar", "底层函数"))
+            ),
         )
         self.notice = SimpleNamespace(
             list=self._notice_list,

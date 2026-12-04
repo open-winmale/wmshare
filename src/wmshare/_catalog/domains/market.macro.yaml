@@ -36,6 +36,10 @@ notes:
     展示层 /1e8 还原成亿美元；黄金为美元市值口径（非吨数/盎司）'
   - '储备数据来自已停摆的采集链，末值可能滞后（实测 forex/gold 最新期 2026-10）；
     reserve.asof/query 返回真实期次，调用方自行判断新鲜度，勿假定当月'
+  - '全球财经日历（macro.calendar）：覆盖 77 个国家/地区的经济数据公布（economic）、
+    重大财经事件（event）、交易所休市安排（holiday）与专题会议（meet）；importance=1/2/3
+    （一般/重要/极重要）；经济数据 actual/forecast/previous 保留原披露口径并配 unit 列
+    自说明，未公布或缺失字段返回 nil（不补 0）'
 functions:
   - name: macro.query
     cn: 宏观时序
@@ -175,3 +179,33 @@ functions:
     example: 'reserve.asof("forex")'
     ranges:
       value: [0, 1000000000000000]
+  # ---- 全球财经日历（macro.calendar） ----
+  - name: macro.calendar
+    cn: 全球财经日历（经济数据/事件/休市/会议）
+    kind: raw
+    layer: L0
+    params:
+      - {name: begin, type: string, required: false, default: "", desc: 开始日期 YYYY-MM-DD（可空）}
+      - {name: end, type: string, required: false, default: "", desc: 结束日期 YYYY-MM-DD（可空）}
+      - {name: country, type: string, required: false, default: "", desc: 国家或地区中文名（如 中国/美国/欧元区，空不限）}
+      - {name: importance, type: int, required: false, default: 0, desc: 最小重要度（0=不限，1=一般，2=重要，3=极重要，筛 >=importance）}
+      - {name: record_type, type: string, required: false, default: "", desc: 类型 economic/event/holiday/meet（空不限）}
+      - {name: limit, type: int, required: false, default: 100, desc: 返回条数上限（1–500，默认 100）}
+    ranges:
+      importance: [1, 3]
+    returns:
+      desc: ARR · 财经日历行（date/time/record_type/country/importance/title/period/actual/forecast/previous/unit/area/content）
+      shape_ref: inventory
+    example: 'macro.calendar("2026-12-01", "2026-12-02", "", 3, "economic", 50)'
+    notes:
+      - 覆盖 2026-01-01 起每日更新的全球财经日程（4 类 record_type：economic/event/holiday/meet）
+      - 经济数据 actual/forecast/previous 保持原披露数值配 unit 列自说明（跨国异构指标不做统一换算）；未公布或非经济类条目返回 nil 不补 0
+      - 数据版本键缓存：最新入库日变化即换键，高频同参查询走 memo 低成本返回
+  - name: macro.fmt_calendar
+    internal: true
+    cn: 财经日历行规范化
+    layer: L1
+    params:
+      - {name: rows, type: any, required: true, desc: 财经日历原始文档行}
+    returns:
+      desc: ARR · 规范化财经日历行（屏蔽源端内部元数据）

@@ -17,6 +17,7 @@ notes:
   - 来源 src ∈ ths_concept（ths 概念 386 行/日）/ ths_industry（ths 行业 90 行/日）/ dc（dc 概念+行业 1,081 行/日，content_type 区分）
   - 单日榜按 net_amount 降序取前 N，不是时间序列；ths 与 dc 板块代码/名称不互通，不做跨源映射
   - ths 有买卖总额与领涨股涨跌幅，dc 有四档单量金额与净额占比；缺失字段 nil（不补 0）
+  - 市场广度 market_breadth（2025-04-15 起，日频，每交易日收盘后更新）：涵盖全市场涨跌家数、四板块涨跌停（主板 10% / 主板 ST 2026-05-06 起 5%→10% / 创业板与科创板 20% / 北交所 30%）、炸板与封板率、连板高度、昨日涨停晋级率与溢价、情绪阶段标签及五大指数涨跌；额=元、率=小数，缺失数值返回 nil（不补 0）
 functions:
   - name: board.moneyflow
     cn: 指定交易日板块资金流
@@ -183,6 +184,58 @@ functions:
       - 周更物化档（周六 09:00 分片 / 09:15 merge，TTL 720h；读 memo 点查，成本以 estimate_cost 为准）；members 物化序无序，SDK 门面本地升序排序
       - 与 concepts_of/concept_members 同源（上游概念标签口径），含指数/风格标签不分流；当前截面无 PIT 历史
       - 未物化（首跑前）返回受控错误并引导等 cron，不静默空表
+  - name: board.market_breadth
+    cn: 全市场每日广度与涨跌停情绪
+    kind: raw
+    layer: L0
+    markets: [cn]
+    params:
+      - {name: begin, type: string, required: false, default: "", desc: 开始日期 YYYY-MM-DD（可空）}
+      - {name: end, type: string, required: false, default: "", desc: 结束日期 YYYY-MM-DD（可空）}
+      - {name: limit, type: int, required: false, default: 60, desc: 返回最近 N 个交易日（1–1000，默认 60）}
+    ranges:
+      alive: [0, 20000]
+      up: [0, 20000]
+      down: [0, 20000]
+      flat: [0, 20000]
+      up_ratio: [0, 1]
+      down_ratio: [0, 1]
+      median_chg: [-0.3, 0.3]
+      amount: [0, 2.0e+13]
+      above_ma20_ratio: [0, 1]
+      above_ma60_ratio: [0, 1]
+      hi60: [0, 20000]
+      lo60: [0, 20000]
+      hi_lo_60_diff: [-20000, 20000]
+      limit_up: [0, 5000]
+      limit_down: [0, 5000]
+      broken_limit_up: [0, 5000]
+      seal_rate: [0, 1]
+      streak_up: [0, 5000]
+      max_streak: [0, 100]
+      promotion_rate: [0, 1]
+      prev_limit_up_premium: [-0.5, 0.5]
+      shzs_chg: [-0.3, 0.3]
+      szcz_chg: [-0.3, 0.3]
+      cybz_chg: [-0.3, 0.3]
+      hs300_chg: [-0.3, 0.3]
+      star50_chg: [-0.3, 0.3]
+    returns:
+      desc: ARR · 市场广度行（额=元、率=小数；底层按交易日降序，门面按 date 升序）
+      shape_ref: inventory
+    example: 'board.market_breadth("", "", 20)'
+    notes:
+      - 全市场收盘后日更（2025-04-15 起），覆盖涨跌家数、四板块涨跌停、炸板/封板率、连板高度、昨日涨停溢价与情绪阶段标签
+      - 服务端已完成单位归一（率=小数、成交额=元），不重复换算；首两日无前日涨停池时 promotion_rate / prev_limit_up_premium 为 nil（不补 0）
+      - 数据版本键缓存：最新交易日入库即换键，日内复跑走 memo 低成本返回
+  - name: board.fmt_breadth
+    internal: true
+    cn: 市场广度行规范化
+    layer: L1
+    params:
+      - {name: rows, type: any, required: true, desc: 广度原始文档行}
+    returns:
+      desc: ARR · 规范化市场广度行（额=元、率=小数，剥离代码数组）
   - name: board.fmt_maps
     internal: true
     cn: 板块资金流行规范化

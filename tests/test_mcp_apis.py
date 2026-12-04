@@ -178,7 +178,7 @@ def test_catalog_contract_surface_is_complete() -> None:
         for domain in cat.domains.values()
         for function in domain.get("functions", [])
     }
-    assert len(names) == cat.stats()["functions"] == 409  # +equity 解禁两读面 + 两个 fmt（2026-12-03）
+    assert len(names) == cat.stats()["functions"] == 413  # +board.market_breadth/fmt_breadth + macro.calendar/fmt_calendar（2026-12-04）
     for name in names:
         assert cat.function(name)
     assert len(batchable_catalog_functions()) >= 100

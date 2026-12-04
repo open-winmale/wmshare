@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——409 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——413 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -4777,6 +4777,68 @@ class MacroApi(_Api):
         """
         return self._c.call("reserve.asof", kind=kind)
 
+    def calendar(
+        self,
+        begin: str | None = None,
+        end: str | None = None,
+        country: str = "",
+        importance: int = 0,
+        record_type: str = "",
+        limit: int = 100,
+        *,
+        _raw: bool = False,
+        _fields: Any = None,
+    ) -> Any:
+        """全球财经日历——经济数据公布、重大事件、交易所休市与专题会议（DataFrame，date 升序）。
+
+        事件驱动与宏观跟踪场景：按日期区间、国家/地区、重要度（1=一般/2=重要/3=极重要）
+        与条目类型（``economic`` / ``event`` / ``holiday`` / ``meet``）筛选日程。
+        **口径注意**：``economic`` 条目的 ``actual`` / ``forecast`` / ``previous`` 保留原披露
+        数值，务必结合同行的 ``unit`` 列解读（跨 77 国异构指标，不强行换算）；未公布值及
+        非经济类条目的数值列为缺失（不补 0）。
+
+        :param begin: 开始日期 YYYY-MM-DD（可空）
+        :param end: 结束日期 YYYY-MM-DD（可空）
+        :param country: 国家/地区中文名（如 ``"中国"`` / ``"美国"`` / ``"欧元区"``，空不限）
+        :param importance: 最小重要度（0=不限，1–3 筛 ``importance >= importance``）
+        :param record_type: ``economic`` / ``event`` / ``holiday`` / ``meet``（空不限）
+        :param limit: 返回条数上限（1–500，默认 100）
+        :param _raw: True 返回原始行列表（最新在前），跳过 DataFrame 包装与升序排序
+        :param _fields: 列投影（字段名列表或逗号串）
+        :returns: DataFrame/行表 · date/time/record_type/country/importance/title/
+            period/actual/forecast/previous/unit/area/content
+        """
+        b, e = _check_date_order(begin, end)
+        rt = str(record_type or "").strip()
+        if rt not in {"", "economic", "event", "holiday", "meet"}:
+            raise UsageError(
+                f"record_type={record_type!r} 非法；可选 economic / event / holiday / meet 或空串",
+                code="range",
+            )
+        imp = int(importance or 0)
+        if imp < 0 or imp > 3:
+            raise UsageError(
+                f"importance={importance!r} 超出 0..3（0=不限，1=一般，2=重要，3=极重要）",
+                code="range",
+            )
+        if limit < 1 or limit > 500:
+            raise LimitError(
+                f"limit={limit} 超出单次上限 1..500，请缩小日期区间分批拉取",
+                code="limit",
+            )
+        rows = self._c.call(
+            "macro.calendar",
+            begin=b,
+            end=e,
+            country=str(country or "").strip(),
+            importance=imp,
+            record_type=rt,
+            limit=limit,
+        )
+        if not _raw:
+            rows = _sort_rows_by_date(rows, "date")
+        return _out(rows, raw=_raw, _fields=_fields)
+
 
 class FxApi(_Api):
     """人民币外汇汇率（央行中间价 + 中行牌价，日频）。
@@ -5239,6 +5301,50 @@ class BoardApi(_Api):
             for r in rows:
                 r["members"] = sorted(r["members"])
         return _out(rows)
+
+    def market_breadth(
+        self,
+        begin: str | None = None,
+        end: str | None = None,
+        limit: int = 60,
+        *,
+        _raw: bool = False,
+        _fields: Any = None,
+    ) -> Any:
+        """A 股全市场每日广度与涨跌停情绪（DataFrame，date 升序）。
+
+        大盘情绪与市场宽度跟踪场景：涵盖全市场涨跌平家数与中位数、站上 20/60 日均线占比、
+        60 日新高/新低家数、四板块涨跌停明细（主板非 ST / 主板 ST / 创业板 / 科创板 / 北交所）、
+        炸板与封板率、连板高度、昨日涨停晋级率与溢价、情绪阶段标签（冰点/修复/涨潮/高位分歧/
+        退潮等）及五大宽基指数日涨跌。
+
+        **口径**：额=元（``amount``）、所有比率与涨跌幅=小数（如 ``0.634`` = 63.4%）；
+        主板 ST 涨跌幅限制自 2026-05-06 起由 5% 调整为 10%（历史日均按当日规则判定）。
+        数据自 2025-04-15 起，每个交易日收盘后自动更新；首两日无前日涨停池时
+        ``promotion_rate`` / ``prev_limit_up_premium`` 为缺失（不补 0）。
+
+        :param begin: 开始日期 YYYY-MM-DD（可空）
+        :param end: 结束日期 YYYY-MM-DD（可空）
+        :param limit: 返回最近 N 个交易日（1–1000，默认 60）
+        :param _raw: True 返回原始行列表（最新在前），跳过 DataFrame 包装与升序排序
+        :param _fields: 列投影（字段名列表或逗号串）
+        :returns: DataFrame/行表 · date/alive/up/down/flat/up_ratio/down_ratio/
+            median_chg/amount/above_ma20_ratio/above_ma60_ratio/hi60/lo60/
+            hi_lo_60_diff/limit_up/limit_up_*/limit_down/limit_down_*/
+            broken_limit_up/seal_rate/streak_up/max_streak/promotion_rate/
+            prev_limit_up_premium/regime/shzs_chg/szcz_chg/cybz_chg/hs300_chg/star50_chg
+        """
+        _require_cn_market(self._c, "board.market_breadth")
+        b, e = _check_date_order(begin, end)
+        if limit < 1 or limit > 1000:
+            raise LimitError(
+                f"limit={limit} 超出单次上限 1..1000，请缩小日期区间分批拉取",
+                code="limit",
+            )
+        rows = self._c.call("board.market_breadth", begin=b, end=e, limit=limit)
+        if not _raw:
+            rows = _sort_rows_by_date(rows, "date")
+        return _out(rows, raw=_raw, _fields=_fields)
 
 
 class BlocktradeApi(_Api):
@@ -6030,6 +6136,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "board", "concepts_of", "单票概念标签", "board.concepts_of"),
     ("market", "board", "concept_members", "概念成份股", "board.concept_members"),
     ("market", "board", "concept_list", "概念板块目录", "board.concept_list"),
+    ("market", "board", "market_breadth", "全市场每日广度与涨跌停情绪", "board.market_breadth"),
     ("market", "blocktrade", "by_date", "指定交易日大宗交易", "blocktrade.by_date"),
     ("market", "blocktrade", "by_symbol", "单票大宗交易历史",
      "blocktrade.by_symbol"),
@@ -6136,6 +6243,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("reference", "macro", "reserves", "储备项清单", "reserve.list"),
     ("reference", "macro", "reserves_history", "储备时序", "reserve.query"),
     ("reference", "macro", "reserves_asof", "储备最新值", "reserve.asof"),
+    ("reference", "macro", "calendar", "全球财经日历", "macro.calendar"),
     # ---- fx：人民币外汇汇率（每 1 单位外币折人民币）----
     ("reference", "fx", "rate", "最新汇率", "fx.rate"),
     ("reference", "fx", "history", "汇率日线", "fx.history"),

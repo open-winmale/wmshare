@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "810b642d",
+ "upstream_rev": "dd5467bd",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -173,7 +173,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 423,
+ "function_count": 427,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -350,6 +350,256 @@
    ]
   },
   {
+   "name": "board.fmt_breadth",
+   "cn": "市场广度行规范化",
+   "example": "board.fmt_breadth(rows)",
+   "returns": "ARR · 规范化市场广度行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "市场广度序列",
+    "items": {
+     "kind": "object",
+     "cn": "单日市场广度",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日 YYYY-MM-DD"
+      },
+      {
+       "name": "alive",
+       "type": "int",
+       "cn": "当日交易股票家数",
+       "optional": true
+      },
+      {
+       "name": "up",
+       "type": "int",
+       "cn": "上涨家数",
+       "optional": true
+      },
+      {
+       "name": "down",
+       "type": "int",
+       "cn": "下跌家数",
+       "optional": true
+      },
+      {
+       "name": "flat",
+       "type": "int",
+       "cn": "平盘家数",
+       "optional": true
+      },
+      {
+       "name": "up_ratio",
+       "type": "float64",
+       "cn": "上涨家数占比(小数)",
+       "optional": true
+      },
+      {
+       "name": "down_ratio",
+       "type": "float64",
+       "cn": "下跌家数占比(小数)",
+       "optional": true
+      },
+      {
+       "name": "median_chg",
+       "type": "float64",
+       "cn": "全市场涨跌幅中位数(小数)",
+       "optional": true
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "全市场成交额(元)",
+       "optional": true
+      },
+      {
+       "name": "above_ma20_ratio",
+       "type": "float64",
+       "cn": "站上20日均线占比(小数)",
+       "optional": true
+      },
+      {
+       "name": "above_ma60_ratio",
+       "type": "float64",
+       "cn": "站上60日均线占比(小数)",
+       "optional": true
+      },
+      {
+       "name": "hi60",
+       "type": "int",
+       "cn": "创60日新高家数",
+       "optional": true
+      },
+      {
+       "name": "lo60",
+       "type": "int",
+       "cn": "创60日新低家数",
+       "optional": true
+      },
+      {
+       "name": "hi_lo_60_diff",
+       "type": "int",
+       "cn": "60日新高减新低家数",
+       "optional": true
+      },
+      {
+       "name": "limit_up",
+       "type": "int",
+       "cn": "总涨停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_up_main",
+       "type": "int",
+       "cn": "主板非ST涨停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_up_st",
+       "type": "int",
+       "cn": "主板ST涨停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_up_chinext",
+       "type": "int",
+       "cn": "创业板涨停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_up_star",
+       "type": "int",
+       "cn": "科创板涨停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_up_bse",
+       "type": "int",
+       "cn": "北交所涨停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_down",
+       "type": "int",
+       "cn": "总跌停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_down_main",
+       "type": "int",
+       "cn": "主板非ST跌停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_down_st",
+       "type": "int",
+       "cn": "主板ST跌停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_down_chinext",
+       "type": "int",
+       "cn": "创业板跌停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_down_star",
+       "type": "int",
+       "cn": "科创板跌停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_down_bse",
+       "type": "int",
+       "cn": "北交所跌停家数",
+       "optional": true
+      },
+      {
+       "name": "broken_limit_up",
+       "type": "int",
+       "cn": "涨停炸板家数",
+       "optional": true
+      },
+      {
+       "name": "seal_rate",
+       "type": "float64",
+       "cn": "涨停封板率(小数)",
+       "optional": true
+      },
+      {
+       "name": "streak_up",
+       "type": "int",
+       "cn": "2连板及以上家数",
+       "optional": true
+      },
+      {
+       "name": "max_streak",
+       "type": "int",
+       "cn": "当日最高连板高度",
+       "optional": true
+      },
+      {
+       "name": "promotion_rate",
+       "type": "float64",
+       "cn": "昨日涨停今日晋级率(小数)",
+       "optional": true
+      },
+      {
+       "name": "prev_limit_up_premium",
+       "type": "float64",
+       "cn": "昨日涨停今日平均溢价(小数)",
+       "optional": true
+      },
+      {
+       "name": "regime",
+       "type": "string",
+       "cn": "市场情绪阶段标签",
+       "optional": true
+      },
+      {
+       "name": "shzs_chg",
+       "type": "float64",
+       "cn": "上证指数涨跌幅(小数)",
+       "optional": true
+      },
+      {
+       "name": "szcz_chg",
+       "type": "float64",
+       "cn": "深证成指涨跌幅(小数)",
+       "optional": true
+      },
+      {
+       "name": "cybz_chg",
+       "type": "float64",
+       "cn": "创业板指涨跌幅(小数)",
+       "optional": true
+      },
+      {
+       "name": "hs300_chg",
+       "type": "float64",
+       "cn": "沪深300涨跌幅(小数)",
+       "optional": true
+      },
+      {
+       "name": "star50_chg",
+       "type": "float64",
+       "cn": "科创50涨跌幅(小数)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "any"
+    }
+   ]
+  },
+  {
    "name": "board.fmt_maps",
    "cn": "板块资金流行规范化",
    "example": "board.fmt_maps(board.moneyflow_last(\"ths_concept\", 10))",
@@ -478,6 +728,264 @@
    "params": [
     {
      "name": "rows",
+     "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "board.market_breadth",
+   "cn": "全市场每日广度与涨跌停情绪",
+   "example": "board.market_breadth(\"\", \"\", 20)",
+   "returns": "ARR · 市场广度行（额=元、率=小数）",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "市场广度序列",
+    "items": {
+     "kind": "object",
+     "cn": "单日市场广度",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日 YYYY-MM-DD"
+      },
+      {
+       "name": "alive",
+       "type": "int",
+       "cn": "当日交易股票家数",
+       "optional": true
+      },
+      {
+       "name": "up",
+       "type": "int",
+       "cn": "上涨家数",
+       "optional": true
+      },
+      {
+       "name": "down",
+       "type": "int",
+       "cn": "下跌家数",
+       "optional": true
+      },
+      {
+       "name": "flat",
+       "type": "int",
+       "cn": "平盘家数",
+       "optional": true
+      },
+      {
+       "name": "up_ratio",
+       "type": "float64",
+       "cn": "上涨家数占比(小数)",
+       "optional": true
+      },
+      {
+       "name": "down_ratio",
+       "type": "float64",
+       "cn": "下跌家数占比(小数)",
+       "optional": true
+      },
+      {
+       "name": "median_chg",
+       "type": "float64",
+       "cn": "全市场涨跌幅中位数(小数)",
+       "optional": true
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "全市场成交额(元)",
+       "optional": true
+      },
+      {
+       "name": "above_ma20_ratio",
+       "type": "float64",
+       "cn": "站上20日均线占比(小数)",
+       "optional": true
+      },
+      {
+       "name": "above_ma60_ratio",
+       "type": "float64",
+       "cn": "站上60日均线占比(小数)",
+       "optional": true
+      },
+      {
+       "name": "hi60",
+       "type": "int",
+       "cn": "创60日新高家数",
+       "optional": true
+      },
+      {
+       "name": "lo60",
+       "type": "int",
+       "cn": "创60日新低家数",
+       "optional": true
+      },
+      {
+       "name": "hi_lo_60_diff",
+       "type": "int",
+       "cn": "60日新高减新低家数",
+       "optional": true
+      },
+      {
+       "name": "limit_up",
+       "type": "int",
+       "cn": "总涨停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_up_main",
+       "type": "int",
+       "cn": "主板非ST涨停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_up_st",
+       "type": "int",
+       "cn": "主板ST涨停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_up_chinext",
+       "type": "int",
+       "cn": "创业板涨停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_up_star",
+       "type": "int",
+       "cn": "科创板涨停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_up_bse",
+       "type": "int",
+       "cn": "北交所涨停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_down",
+       "type": "int",
+       "cn": "总跌停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_down_main",
+       "type": "int",
+       "cn": "主板非ST跌停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_down_st",
+       "type": "int",
+       "cn": "主板ST跌停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_down_chinext",
+       "type": "int",
+       "cn": "创业板跌停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_down_star",
+       "type": "int",
+       "cn": "科创板跌停家数",
+       "optional": true
+      },
+      {
+       "name": "limit_down_bse",
+       "type": "int",
+       "cn": "北交所跌停家数",
+       "optional": true
+      },
+      {
+       "name": "broken_limit_up",
+       "type": "int",
+       "cn": "涨停炸板家数",
+       "optional": true
+      },
+      {
+       "name": "seal_rate",
+       "type": "float64",
+       "cn": "涨停封板率(小数)",
+       "optional": true
+      },
+      {
+       "name": "streak_up",
+       "type": "int",
+       "cn": "2连板及以上家数",
+       "optional": true
+      },
+      {
+       "name": "max_streak",
+       "type": "int",
+       "cn": "当日最高连板高度",
+       "optional": true
+      },
+      {
+       "name": "promotion_rate",
+       "type": "float64",
+       "cn": "昨日涨停今日晋级率(小数)",
+       "optional": true
+      },
+      {
+       "name": "prev_limit_up_premium",
+       "type": "float64",
+       "cn": "昨日涨停今日平均溢价(小数)",
+       "optional": true
+      },
+      {
+       "name": "regime",
+       "type": "string",
+       "cn": "市场情绪阶段标签",
+       "optional": true
+      },
+      {
+       "name": "shzs_chg",
+       "type": "float64",
+       "cn": "上证指数涨跌幅(小数)",
+       "optional": true
+      },
+      {
+       "name": "szcz_chg",
+       "type": "float64",
+       "cn": "深证成指涨跌幅(小数)",
+       "optional": true
+      },
+      {
+       "name": "cybz_chg",
+       "type": "float64",
+       "cn": "创业板指涨跌幅(小数)",
+       "optional": true
+      },
+      {
+       "name": "hs300_chg",
+       "type": "float64",
+       "cn": "沪深300涨跌幅(小数)",
+       "optional": true
+      },
+      {
+       "name": "star50_chg",
+       "type": "float64",
+       "cn": "科创50涨跌幅(小数)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": 0,
+   "params": [
+    {
+     "name": "begin",
+     "type": "any"
+    },
+    {
+     "name": "end",
+     "type": "any"
+    },
+    {
+     "name": "limit",
      "type": "any"
     }
    ]
@@ -9287,6 +9795,123 @@
    ]
   },
   {
+   "name": "macro.calendar",
+   "cn": "全球财经日历（经济数据/事件/休市/会议）",
+   "example": "macro.calendar(\"2026-12-01\", \"2026-12-02\", \"\", 3, \"economic\", 50)",
+   "returns": "ARR · 财经日历行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "财经日历序列",
+    "items": {
+     "kind": "object",
+     "cn": "财经日历条目",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "发布日期 YYYY-MM-DD"
+      },
+      {
+       "name": "time",
+       "type": "string",
+       "cn": "发布或开始时间",
+       "optional": true
+      },
+      {
+       "name": "record_type",
+       "type": "string",
+       "cn": "条目类型 economic/event/holiday/meet"
+      },
+      {
+       "name": "country",
+       "type": "string",
+       "cn": "国家或地区"
+      },
+      {
+       "name": "importance",
+       "type": "int",
+       "cn": "重要度 1=一般/2=重要/3=极重要",
+       "optional": true
+      },
+      {
+       "name": "title",
+       "type": "string",
+       "cn": "指标或事件标题"
+      },
+      {
+       "name": "period",
+       "type": "string",
+       "cn": "统计期(仅economic)",
+       "optional": true
+      },
+      {
+       "name": "actual",
+       "type": "float64",
+       "cn": "公布值(原披露口径,仅economic)",
+       "optional": true
+      },
+      {
+       "name": "forecast",
+       "type": "float64",
+       "cn": "市场预测值(原披露口径,仅economic)",
+       "optional": true
+      },
+      {
+       "name": "previous",
+       "type": "float64",
+       "cn": "前值(原披露口径,仅economic)",
+       "optional": true
+      },
+      {
+       "name": "unit",
+       "type": "string",
+       "cn": "披露单位(仅economic)",
+       "optional": true
+      },
+      {
+       "name": "area",
+       "type": "string",
+       "cn": "交易所或举办地(holiday/meet)",
+       "optional": true
+      },
+      {
+       "name": "content",
+       "type": "string",
+       "cn": "事件或会议正文(event/holiday/meet)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": 0,
+   "params": [
+    {
+     "name": "begin",
+     "type": "any"
+    },
+    {
+     "name": "end",
+     "type": "any"
+    },
+    {
+     "name": "country",
+     "type": "any"
+    },
+    {
+     "name": "importance",
+     "type": "any"
+    },
+    {
+     "name": "record_type",
+     "type": "any"
+    },
+    {
+     "name": "limit",
+     "type": "any"
+    }
+   ]
+  },
+  {
    "name": "macro.chinaiol_monthly",
    "cn": "家电产销月度按品类名取字段（volume=内销量/volume_yoy/value=内销额/value_yoy）",
    "example": "macro.chinaiol_monthly(\"洗衣机\",\"volume\")",
@@ -9318,6 +9943,103 @@
     },
     {
      "name": "field",
+     "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "macro.fmt_calendar",
+   "cn": "财经日历行规范化",
+   "example": "macro.fmt_calendar(rows)",
+   "returns": "ARR · 规范化财经日历行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "财经日历序列",
+    "items": {
+     "kind": "object",
+     "cn": "财经日历条目",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "发布日期 YYYY-MM-DD"
+      },
+      {
+       "name": "time",
+       "type": "string",
+       "cn": "发布或开始时间",
+       "optional": true
+      },
+      {
+       "name": "record_type",
+       "type": "string",
+       "cn": "条目类型 economic/event/holiday/meet"
+      },
+      {
+       "name": "country",
+       "type": "string",
+       "cn": "国家或地区"
+      },
+      {
+       "name": "importance",
+       "type": "int",
+       "cn": "重要度 1=一般/2=重要/3=极重要",
+       "optional": true
+      },
+      {
+       "name": "title",
+       "type": "string",
+       "cn": "指标或事件标题"
+      },
+      {
+       "name": "period",
+       "type": "string",
+       "cn": "统计期(仅economic)",
+       "optional": true
+      },
+      {
+       "name": "actual",
+       "type": "float64",
+       "cn": "公布值(原披露口径,仅economic)",
+       "optional": true
+      },
+      {
+       "name": "forecast",
+       "type": "float64",
+       "cn": "市场预测值(原披露口径,仅economic)",
+       "optional": true
+      },
+      {
+       "name": "previous",
+       "type": "float64",
+       "cn": "前值(原披露口径,仅economic)",
+       "optional": true
+      },
+      {
+       "name": "unit",
+       "type": "string",
+       "cn": "披露单位(仅economic)",
+       "optional": true
+      },
+      {
+       "name": "area",
+       "type": "string",
+       "cn": "交易所或举办地(holiday/meet)",
+       "optional": true
+      },
+      {
+       "name": "content",
+       "type": "string",
+       "cn": "事件或会议正文(event/holiday/meet)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
      "type": "any"
     }
    ]

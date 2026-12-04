@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 210,
+    "core": 212,
     "composite": 23,
-    "docs_visible": 210,
+    "docs_visible": 212,
     "variants": 21,
     "domains": 32,
     "categories": [
@@ -25,14 +25,14 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 224,
-    "sampled": 233,
+    "test_ready": 226,
+    "sampled": 235,
     "samples_provenance": {
-      "captured_at": "2026-12-03",
+      "captured_at": "2026-12-04",
       "credentials": "maintainer",
-      "total_ec": 3179837.0,
-      "ok": 233,
-      "total": 233
+      "total_ec": 3182700.0,
+      "ok": 235,
+      "total": 235
     }
   },
   "namespaces": [
@@ -7236,6 +7236,510 @@
                   "920992"
                 ],
                 "name": "央国企改革"
+              }
+            ]
+          }
+        },
+        {
+          "key": "board.market_breadth",
+          "ns": "board",
+          "method": "market_breadth",
+          "cn": "全市场每日广度与涨跌停情绪",
+          "composite": false,
+          "desc": "A 股全市场每日广度与涨跌停情绪（DataFrame，date 升序）。",
+          "params": [
+            {
+              "name": "begin",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "开始日期 YYYY-MM-DD（可空）"
+            },
+            {
+              "name": "end",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "结束日期 YYYY-MM-DD（可空）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "60",
+              "desc": "返回最近 N 个交易日（1–1000，默认 60）"
+            }
+          ],
+          "intro": [
+            "大盘情绪与市场宽度跟踪场景：涵盖全市场涨跌平家数与中位数、站上 20/60 日均线占比、 60 日新高/新低家数、四板块涨跌停明细（主板非 ST / 主板 ST / 创业板 / 科创板 / 北交所）、 炸板与封板率、连板高度、昨日涨停晋级率与溢价、情绪阶段标签（冰点/修复/涨潮/高位分歧/ 退潮等）及五大宽基指数日涨跌。",
+            "**口径**：额=元（`amount`）、所有比率与涨跌幅=小数（如 `0.634` = 63.4%）； 主板 ST 涨跌幅限制自 2026-05-06 起由 5% 调整为 10%（历史日均按当日规则判定）。 数据自 2025-04-15 起，每个交易日收盘后自动更新；首两日无前日涨停池时 `promotion_rate` / `prev_limit_up_premium` 为缺失（不补 0）。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "交易日 YYYY-MM-DD"
+              },
+              {
+                "name": "alive",
+                "type": "int",
+                "unit": null,
+                "desc": "当日交易股票家数"
+              },
+              {
+                "name": "up",
+                "type": "int",
+                "unit": null,
+                "desc": "上涨家数"
+              },
+              {
+                "name": "down",
+                "type": "int",
+                "unit": null,
+                "desc": "下跌家数"
+              },
+              {
+                "name": "flat",
+                "type": "int",
+                "unit": null,
+                "desc": "平盘家数"
+              },
+              {
+                "name": "up_ratio",
+                "type": "float",
+                "unit": null,
+                "desc": "上涨家数占比(小数)"
+              },
+              {
+                "name": "down_ratio",
+                "type": "float",
+                "unit": null,
+                "desc": "下跌家数占比(小数)"
+              },
+              {
+                "name": "median_chg",
+                "type": "float",
+                "unit": null,
+                "desc": "全市场涨跌幅中位数(小数)"
+              },
+              {
+                "name": "amount",
+                "type": "float",
+                "unit": null,
+                "desc": "全市场成交额(元)"
+              },
+              {
+                "name": "above_ma20_ratio",
+                "type": "float",
+                "unit": null,
+                "desc": "站上20日均线占比(小数)"
+              },
+              {
+                "name": "above_ma60_ratio",
+                "type": "float",
+                "unit": null,
+                "desc": "站上60日均线占比(小数)"
+              },
+              {
+                "name": "hi60",
+                "type": "int",
+                "unit": null,
+                "desc": "创60日新高家数"
+              },
+              {
+                "name": "lo60",
+                "type": "int",
+                "unit": null,
+                "desc": "创60日新低家数"
+              },
+              {
+                "name": "hi_lo_60_diff",
+                "type": "int",
+                "unit": null,
+                "desc": "60日新高减新低家数"
+              },
+              {
+                "name": "limit_up",
+                "type": "int",
+                "unit": null,
+                "desc": "总涨停家数"
+              },
+              {
+                "name": "limit_up_main",
+                "type": "int",
+                "unit": null,
+                "desc": "主板非ST涨停家数"
+              },
+              {
+                "name": "limit_up_st",
+                "type": "int",
+                "unit": null,
+                "desc": "主板ST涨停家数"
+              },
+              {
+                "name": "limit_up_chinext",
+                "type": "int",
+                "unit": null,
+                "desc": "创业板涨停家数"
+              },
+              {
+                "name": "limit_up_star",
+                "type": "int",
+                "unit": null,
+                "desc": "科创板涨停家数"
+              },
+              {
+                "name": "limit_up_bse",
+                "type": "int",
+                "unit": null,
+                "desc": "北交所涨停家数"
+              },
+              {
+                "name": "limit_down",
+                "type": "int",
+                "unit": null,
+                "desc": "总跌停家数"
+              },
+              {
+                "name": "limit_down_main",
+                "type": "int",
+                "unit": null,
+                "desc": "主板非ST跌停家数"
+              },
+              {
+                "name": "limit_down_st",
+                "type": "int",
+                "unit": null,
+                "desc": "主板ST跌停家数"
+              },
+              {
+                "name": "limit_down_chinext",
+                "type": "int",
+                "unit": null,
+                "desc": "创业板跌停家数"
+              },
+              {
+                "name": "limit_down_star",
+                "type": "int",
+                "unit": null,
+                "desc": "科创板跌停家数"
+              },
+              {
+                "name": "limit_down_bse",
+                "type": "int",
+                "unit": null,
+                "desc": "北交所跌停家数"
+              },
+              {
+                "name": "broken_limit_up",
+                "type": "int",
+                "unit": null,
+                "desc": "涨停炸板家数"
+              },
+              {
+                "name": "seal_rate",
+                "type": "float",
+                "unit": null,
+                "desc": "涨停封板率(小数)"
+              },
+              {
+                "name": "streak_up",
+                "type": "int",
+                "unit": null,
+                "desc": "2连板及以上家数"
+              },
+              {
+                "name": "max_streak",
+                "type": "int",
+                "unit": null,
+                "desc": "当日最高连板高度"
+              },
+              {
+                "name": "promotion_rate",
+                "type": "float",
+                "unit": null,
+                "desc": "昨日涨停今日晋级率(小数)"
+              },
+              {
+                "name": "prev_limit_up_premium",
+                "type": "float",
+                "unit": null,
+                "desc": "昨日涨停今日平均溢价(小数)"
+              },
+              {
+                "name": "regime",
+                "type": "string",
+                "unit": null,
+                "desc": "市场情绪阶段标签"
+              },
+              {
+                "name": "shzs_chg",
+                "type": "float",
+                "unit": null,
+                "desc": "上证指数涨跌幅(小数)"
+              },
+              {
+                "name": "szcz_chg",
+                "type": "float",
+                "unit": null,
+                "desc": "深证成指涨跌幅(小数)"
+              },
+              {
+                "name": "cybz_chg",
+                "type": "float",
+                "unit": null,
+                "desc": "创业板指涨跌幅(小数)"
+              },
+              {
+                "name": "hs300_chg",
+                "type": "float",
+                "unit": null,
+                "desc": "沪深300涨跌幅(小数)"
+              },
+              {
+                "name": "star50_chg",
+                "type": "float",
+                "unit": null,
+                "desc": "科创50涨跌幅(小数)"
+              }
+            ]
+          },
+          "notes": [
+            "全市场收盘后日更（2025-04-15 起），覆盖涨跌家数、四板块涨跌停、炸板/封板率、连板高度、昨日涨停溢价与情绪阶段标签",
+            "服务端已完成单位归一（率=小数、成交额=元），不重复换算；首两日无前日涨停池时 promotion_rate / prev_limit_up_premium 为 nil（不补 0）",
+            "数据版本键缓存：最新交易日入库即换键，日内复跑走 memo 低成本返回"
+          ],
+          "docs_visible": true,
+          "example": "cli.board.market_breadth(limit=5)",
+          "test": {
+            "kwargs": {
+              "limit": 5
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "xs.require(\"sys/board/init.xs\")",
+                "return board.market_breadth(\"\", \"\", 5)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "board.market_breadth",
+            "kwargs": {
+              "limit": 5
+            },
+            "ec": 180.0,
+            "result": [
+              {
+                "above_ma20_ratio": 0.185,
+                "above_ma60_ratio": 0.12300000000000001,
+                "alive": 5576,
+                "amount": 1999790000000.0002,
+                "broken_limit_up": 68,
+                "cybz_chg": 0.1161,
+                "date": "2026-11-27",
+                "down": 181,
+                "down_ratio": 0.032,
+                "flat": 13,
+                "hi60": 17,
+                "hi_lo_60_diff": 16,
+                "hs300_chg": 0.0417,
+                "limit_down": 1,
+                "limit_down_bse": 0,
+                "limit_down_chinext": 0,
+                "limit_down_main": 1,
+                "limit_down_st": 0,
+                "limit_down_star": 0,
+                "limit_up": 439,
+                "limit_up_bse": 4,
+                "limit_up_chinext": 41,
+                "limit_up_main": 327,
+                "limit_up_st": 9,
+                "limit_up_star": 58,
+                "lo60": 1,
+                "max_streak": 6,
+                "median_chg": 0.0691,
+                "prev_limit_up_premium": 0.0536,
+                "promotion_rate": 0.429,
+                "regime": "涨潮",
+                "seal_rate": 0.866,
+                "shzs_chg": 0.0373,
+                "star50_chg": 0.1507,
+                "streak_up": 30,
+                "szcz_chg": 0.0724,
+                "up": 5382,
+                "up_ratio": 0.965
+              },
+              {
+                "above_ma20_ratio": 0.38,
+                "above_ma60_ratio": 0.175,
+                "alive": 5578,
+                "amount": 2323740000000.0,
+                "broken_limit_up": 43,
+                "cybz_chg": 0.04019999999999999,
+                "date": "2026-11-30",
+                "down": 525,
+                "down_ratio": 0.094,
+                "flat": 95,
+                "hi60": 32,
+                "hi_lo_60_diff": 32,
+                "hs300_chg": 0.0126,
+                "limit_down": 0,
+                "limit_down_bse": 0,
+                "limit_down_chinext": 0,
+                "limit_down_main": 0,
+                "limit_down_st": 0,
+                "limit_down_star": 0,
+                "limit_up": 235,
+                "limit_up_bse": 5,
+                "limit_up_chinext": 22,
+                "limit_up_main": 189,
+                "limit_up_st": 7,
+                "limit_up_star": 12,
+                "lo60": 0,
+                "max_streak": 5,
+                "median_chg": 0.0302,
+                "prev_limit_up_premium": 0.0855,
+                "promotion_rate": 0.342,
+                "regime": "涨潮",
+                "seal_rate": 0.845,
+                "shzs_chg": 0.0189,
+                "star50_chg": 0.056299999999999996,
+                "streak_up": 150,
+                "szcz_chg": 0.031400000000000004,
+                "up": 4958,
+                "up_ratio": 0.889
+              },
+              {
+                "above_ma20_ratio": 0.31,
+                "above_ma60_ratio": 0.154,
+                "alive": 5573,
+                "amount": 1899559999999.9998,
+                "broken_limit_up": 56,
+                "cybz_chg": -0.0288,
+                "date": "2026-12-01",
+                "down": 3904,
+                "down_ratio": 0.701,
+                "flat": 136,
+                "hi60": 5,
+                "hi_lo_60_diff": 3,
+                "hs300_chg": -0.0078000000000000005,
+                "limit_down": 18,
+                "limit_down_bse": 0,
+                "limit_down_chinext": 1,
+                "limit_down_main": 16,
+                "limit_down_st": 1,
+                "limit_down_star": 0,
+                "limit_up": 72,
+                "limit_up_bse": 1,
+                "limit_up_chinext": 3,
+                "limit_up_main": 60,
+                "limit_up_st": 7,
+                "limit_up_star": 1,
+                "lo60": 2,
+                "max_streak": 5,
+                "median_chg": -0.011000000000000001,
+                "prev_limit_up_premium": 0.0039000000000000003,
+                "promotion_rate": 0.098,
+                "regime": "退潮",
+                "seal_rate": 0.562,
+                "shzs_chg": -0.0058,
+                "star50_chg": -0.0354,
+                "streak_up": 23,
+                "szcz_chg": -0.0137,
+                "up": 1533,
+                "up_ratio": 0.275
+              },
+              {
+                "above_ma20_ratio": 0.401,
+                "above_ma60_ratio": 0.175,
+                "alive": 5575,
+                "amount": 1818280000000.0,
+                "broken_limit_up": 39,
+                "cybz_chg": 0.0062,
+                "date": "2026-12-02",
+                "down": 1598,
+                "down_ratio": 0.287,
+                "flat": 174,
+                "hi60": 21,
+                "hi_lo_60_diff": 17,
+                "hs300_chg": -0.0015,
+                "limit_down": 1,
+                "limit_down_bse": 0,
+                "limit_down_chinext": 1,
+                "limit_down_main": 0,
+                "limit_down_st": 0,
+                "limit_down_star": 0,
+                "limit_up": 89,
+                "limit_up_bse": 2,
+                "limit_up_chinext": 5,
+                "limit_up_main": 73,
+                "limit_up_st": 4,
+                "limit_up_star": 5,
+                "lo60": 4,
+                "max_streak": 6,
+                "median_chg": 0.009000000000000001,
+                "prev_limit_up_premium": 0.027200000000000002,
+                "promotion_rate": 0.19399999999999998,
+                "regime": "涨潮",
+                "seal_rate": 0.695,
+                "shzs_chg": 0.004,
+                "star50_chg": 0.019,
+                "streak_up": 14,
+                "szcz_chg": 0.0055000000000000005,
+                "up": 3803,
+                "up_ratio": 0.682
+              },
+              {
+                "above_ma20_ratio": 0.512,
+                "above_ma60_ratio": 0.185,
+                "alive": 5576,
+                "amount": 1628270000000.0,
+                "broken_limit_up": 39,
+                "cybz_chg": -0.008,
+                "date": "2026-12-03",
+                "down": 1866,
+                "down_ratio": 0.335,
+                "flat": 176,
+                "hi60": 13,
+                "hi_lo_60_diff": 12,
+                "hs300_chg": -0.004,
+                "limit_down": 15,
+                "limit_down_bse": 0,
+                "limit_down_chinext": 0,
+                "limit_down_main": 15,
+                "limit_down_st": 0,
+                "limit_down_star": 0,
+                "limit_up": 92,
+                "limit_up_bse": 1,
+                "limit_up_chinext": 7,
+                "limit_up_main": 74,
+                "limit_up_st": 4,
+                "limit_up_star": 6,
+                "lo60": 1,
+                "max_streak": 6,
+                "median_chg": 0.005600000000000001,
+                "prev_limit_up_premium": 0.011399999999999999,
+                "promotion_rate": 0.157,
+                "regime": "修复",
+                "seal_rate": 0.7020000000000001,
+                "shzs_chg": -0.001,
+                "star50_chg": -0.0104,
+                "streak_up": 14,
+                "szcz_chg": -0.0025,
+                "up": 3534,
+                "up_ratio": 0.634
               }
             ]
           }
@@ -18632,6 +19136,258 @@
               "unit": "美元数值（非亿元/非亿美元；黄金为美元市值口径）",
               "value": 3405178000000
             }
+          }
+        },
+        {
+          "key": "macro.calendar",
+          "ns": "macro",
+          "method": "calendar",
+          "cn": "全球财经日历",
+          "composite": false,
+          "desc": "全球财经日历——经济数据公布、重大事件、交易所休市与专题会议（DataFrame，date 升序）。",
+          "params": [
+            {
+              "name": "begin",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "开始日期 YYYY-MM-DD（可空）"
+            },
+            {
+              "name": "end",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "结束日期 YYYY-MM-DD（可空）"
+            },
+            {
+              "name": "country",
+              "type": "string",
+              "required": false,
+              "default": "''",
+              "desc": "国家/地区中文名（如 ``\"中国\"`` / ``\"美国\"`` / ``\"欧元区\"``，空不限）"
+            },
+            {
+              "name": "importance",
+              "type": "integer",
+              "required": false,
+              "default": "0",
+              "desc": "最小重要度（0=不限，1–3 筛 ``importance >= importance``）"
+            },
+            {
+              "name": "record_type",
+              "type": "string",
+              "required": false,
+              "default": "''",
+              "desc": "``economic`` / ``event`` / ``holiday`` / ``meet``（空不限）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "100",
+              "desc": "返回条数上限（1–500，默认 100）"
+            }
+          ],
+          "intro": [
+            "事件驱动与宏观跟踪场景：按日期区间、国家/地区、重要度（1=一般/2=重要/3=极重要） 与条目类型（`economic` / `event` / `holiday` / `meet`）筛选日程。 **口径注意**：`economic` 条目的 `actual` / `forecast` / `previous` 保留原披露 数值，务必结合同行的 `unit` 列解读（跨 77 国异构指标，不强行换算）；未公布值及 非经济类条目的数值列为缺失（不补 0）。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "发布日期 YYYY-MM-DD"
+              },
+              {
+                "name": "time",
+                "type": "string",
+                "unit": null,
+                "desc": "发布或开始时间"
+              },
+              {
+                "name": "record_type",
+                "type": "string",
+                "unit": null,
+                "desc": "条目类型 economic/event/holiday/meet"
+              },
+              {
+                "name": "country",
+                "type": "string",
+                "unit": null,
+                "desc": "国家或地区"
+              },
+              {
+                "name": "importance",
+                "type": "int",
+                "unit": null,
+                "desc": "重要度 1=一般/2=重要/3=极重要"
+              },
+              {
+                "name": "title",
+                "type": "string",
+                "unit": null,
+                "desc": "指标或事件标题"
+              },
+              {
+                "name": "period",
+                "type": "string",
+                "unit": null,
+                "desc": "统计期(仅economic)"
+              },
+              {
+                "name": "actual",
+                "type": "float",
+                "unit": null,
+                "desc": "公布值(原披露口径,仅economic)"
+              },
+              {
+                "name": "forecast",
+                "type": "float",
+                "unit": null,
+                "desc": "市场预测值(原披露口径,仅economic)"
+              },
+              {
+                "name": "previous",
+                "type": "float",
+                "unit": null,
+                "desc": "前值(原披露口径,仅economic)"
+              },
+              {
+                "name": "unit",
+                "type": "string",
+                "unit": null,
+                "desc": "披露单位(仅economic)"
+              },
+              {
+                "name": "area",
+                "type": "string",
+                "unit": null,
+                "desc": "交易所或举办地(holiday/meet)"
+              },
+              {
+                "name": "content",
+                "type": "string",
+                "unit": null,
+                "desc": "事件或会议正文(event/holiday/meet)"
+              }
+            ]
+          },
+          "notes": [
+            "覆盖 2026-01-01 起每日更新的全球财经日程（4 类 record_type：economic/event/holiday/meet）",
+            "经济数据 actual/forecast/previous 保持原披露数值配 unit 列自说明（跨国异构指标不做统一换算）；未公布或非经济类条目返回 nil 不补 0",
+            "数据版本键缓存：最新入库日变化即换键，高频同参查询走 memo 低成本返回"
+          ],
+          "docs_visible": true,
+          "example": "cli.macro.calendar(importance=3, record_type=\"economic\", limit=5)",
+          "test": {
+            "kwargs": {
+              "importance": 3,
+              "record_type": "economic",
+              "limit": 5
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return macro.calendar(\"\", \"\", \"\", 3, \"economic\", 5)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "macro.calendar",
+            "kwargs": {
+              "importance": 3,
+              "record_type": "economic",
+              "limit": 5
+            },
+            "ec": 116.0,
+            "result": [
+              {
+                "actual": -119.1,
+                "area": "",
+                "content": "",
+                "country": "美国",
+                "date": "2026-12-02",
+                "forecast": -41.0,
+                "importance": 3,
+                "period": "截至11月27日当周",
+                "previous": 12.6,
+                "record_type": "economic",
+                "time": "2026-12-02 05:30:00",
+                "title": "美国 截至11月27日当周 API原油库存变动(万桶)",
+                "unit": "万桶"
+              },
+              {
+                "actual": 290.8,
+                "area": "",
+                "content": "",
+                "country": "美国",
+                "date": "2026-12-02",
+                "forecast": null,
+                "importance": 3,
+                "period": "截至11月27日当周",
+                "previous": -4.7,
+                "record_type": "economic",
+                "time": "2026-12-02 05:30:00",
+                "title": "美国 截至11月27日当周 API汽油库存变动(万桶)",
+                "unit": "万桶"
+              },
+              {
+                "actual": -14.4,
+                "area": "",
+                "content": "",
+                "country": "澳大利亚",
+                "date": "2026-12-02",
+                "forecast": null,
+                "importance": 3,
+                "period": "11月",
+                "previous": -26.9,
+                "record_type": "economic",
+                "time": "2026-12-02 06:00:00",
+                "title": "澳大利亚 11月 AIG制造业表现指数",
+                "unit": ""
+              },
+              {
+                "actual": 1031.58,
+                "area": "",
+                "content": "",
+                "country": "美国",
+                "date": "2026-12-02",
+                "forecast": null,
+                "importance": 3,
+                "period": "12月1日",
+                "previous": 1032.44,
+                "record_type": "economic",
+                "time": "2026-12-02 06:30:00",
+                "title": "美国 12月1日 SPDR黄金持仓-每日更新(吨)",
+                "unit": "吨"
+              },
+              {
+                "actual": 15704.16,
+                "area": "",
+                "content": "",
+                "country": "美国",
+                "date": "2026-12-02",
+                "forecast": null,
+                "importance": 3,
+                "period": "12月1日",
+                "previous": 15660.66,
+                "record_type": "economic",
+                "time": "2026-12-02 06:30:00",
+                "title": "美国 12月1日 iShares白银持仓-每日更新(吨)",
+                "unit": "吨"
+              }
+            ]
           }
         }
       ],
@@ -38688,17 +39444,17 @@
               "as_of": "",
               "data": {
                 "latest": {
-                  "_id": "6b102d2ac9f592f10b9675b1",
+                  "_id": "6b117eebc9f592f10b97dfab",
                   "accum_div": 0.01,
-                  "accum_nav": 1.8693,
-                  "adj_nav": 1.95261,
-                  "date": "2026-12-01",
+                  "accum_nav": 1.8609,
+                  "adj_nav": 1.942047,
+                  "date": "2026-12-03",
                   "mk": "cn",
                   "net_asset": null,
                   "statement": {
                     "accountingstandard": "",
                     "annual": 2026,
-                    "created_at": "2026-12-02T14:37:12.889Z",
+                    "created_at": "2026-12-03T14:38:22.668Z",
                     "currency": "",
                     "currencyname": "",
                     "exchange": "",
@@ -38708,27 +39464,26 @@
                     "orgtype": 0,
                     "orgtypename": "",
                     "quotename": "华泰柏瑞沪深300ETF",
-                    "sampling": "D335",
-                    "samplingend": "2026-12-02 00:00:00",
-                    "samplingname": "2026-12-01",
-                    "samplingstart": "2026-11-30 00:00:00",
-                    "samplingts": 1796054400,
+                    "sampling": "D337",
+                    "samplingend": "2026-12-04 00:00:00",
+                    "samplingname": "2026-12-03",
+                    "samplingstart": "2026-12-02 00:00:00",
+                    "samplingts": 1796227200,
                     "samplingtype": 5,
-                    "settledate": "2026-12-02 00:00:00",
+                    "settledate": "2026-12-04 00:00:00",
                     "statuses": "",
                     "symbol": "cn.510300",
                     "tip": "",
-                    "updated_at": "2026-12-02T14:37:12.889Z"
+                    "updated_at": "2026-12-03T14:38:22.668Z"
                   },
-                  "unit_nav": 4.1591
+                  "unit_nav": 4.1366
                 },
                 "net_asset": {
                   "date": "2026-06-30",
-                  "net_asset": null
+                  "net_asset": 94872180000.0
                 },
                 "symbol": "510300",
-                "view": "nav",
-                "note": "net_asset 上游数值超出量级上限 1e14，已置空（净值等其余字段可用）"
+                "view": "nav"
               },
               "meta": {
                 "view": "nav",
