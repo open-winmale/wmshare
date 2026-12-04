@@ -410,6 +410,8 @@ schema 见 [../src/wmshare/_catalog/schema/domain.schema.json](../src/wmshare/_c
    - 快照抓取显式覆写、滚动抓取写时去重并保护历史不可变列、缺失日期禁填 `today()`；历史回补统一经受控 CLI 触发编排任务（分页翻页 + 去重），禁止脚本直连生产库手写。
 2. **自动化监控、告警与自愈补偿**：
    - 必入统一新鲜度监控清单（设定频率、预警/过期阈值与优先级）并自动同步 `docs/DATA_CALENDAR.md`；
+   - **新采集腿双登记**：采集腿不得只登 `dag_registry.yaml`——凡产数据集必须同时登记新鲜度监控（raw 表进 `STATS_CHECKS`，V2 datastore 表进 `v2_health_check_dag._FRESHNESS_TARGETS`）；airflow 仓 `test_monitor_cadence_guard.py::test_new_collection_legs_are_monitored` 以显式映射表机械拦截漏登（2026-12-04 起五腿事故形态封死）；
+   - **单例 doc 型采集必须带 ISO `date` 字段**（`YYYY-MM-DD` 字符串）：看板 collector 按 `date_field` 字符串比较取最新档，epoch 时间戳（`timestamp`）会解析失败恒绿假阳（2026-12-04 监控接线实锤）；存量 doc 由下一次刷新自然替换补齐；
    - 必核销历史暂停/超长阈值豁免，保证监控阈值与实际调度频率一致；
    - 关键数据集接入统一日巡检守护：自动检出缺数/滞后/一致性异常 → 聚合告警 → 条件自动触发原子补偿任务自愈；
    - 网关层纳入调用日志、EC 异常与单次封顶观测，确认新接口不暴露任何内部写原语或未授权命名空间。
