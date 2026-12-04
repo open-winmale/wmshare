@@ -30,6 +30,11 @@ notes:
     附沪深两市当日指数点位与涨跌幅（小数）
 functions:
   - name: moneyflow.query_bars
+    when_to_use:
+      - "这只票最近的主力资金净流入"
+      - "超大单/大单净额历史"
+      - "个股资金流趋势"
+    boundary: "要看全市场/板块资金流用 cli.moneyflow.board；沪深港通用 cli.moneyflow.hsgt。"
     cn: 资金流向历史
     kind: raw
     layer: L0

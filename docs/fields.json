@@ -3244,7 +3244,13 @@
                 1
               ]
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只票最近分红多少？",
+            "股息率多少？",
+            "分红方案/除权日"
+          ],
+          "boundary": "要看历史分红全史用 cli.dividend.history；要筛高股息组合用 cli.dividend.screen_high_yield。"
         },
         {
           "name": "bonus.snapshot_yield_ttm",
@@ -5408,7 +5414,14 @@
               "optional": true,
               "desc": "PDF 链接"
             }
-          ]
+          ],
+          "when_to_use": [
+            "这段时间有哪些公告？",
+            "按关键词筛公告类型",
+            "查某票某天的公告",
+            "市场公告扫描"
+          ],
+          "boundary": "已知股票代码要单票清单用 cli.notice.by_symbol；只想要近期摘要用 cli.notice.recent。"
         },
         {
           "name": "notice.signal_has_buyback",
@@ -11376,7 +11389,13 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [],
+          "when_to_use": [
+            "这只转债最近的 K 线",
+            "转债价格走势",
+            "转债与正股联动看盘"
+          ],
+          "boundary": "要转债条款/强赎进度用 cli.cbond.terms / cli.cbond.call_hits；要正股 K 线用 cli.kline.bars。"
         },
         {
           "name": "cbond.min1_live",
@@ -13919,7 +13938,13 @@
               "optional": false,
               "desc": "股息率是否有历史序列"
             }
-          ]
+          ],
+          "when_to_use": [
+            "这个指数的估值走势",
+            "指数的 PE/PB 历史分位",
+            "宽基指数趋势对比"
+          ],
+          "boundary": "要单点当前估值用 cli.index.valuation；要成分股明细用 cli.index.members。"
         },
         {
           "name": "indices.members_daily",
@@ -13977,7 +14002,13 @@
               "optional": false,
               "desc": "季频历史序列（新→旧）"
             }
-          ]
+          ],
+          "when_to_use": [
+            "这个指数现在的 PE/PB 是多少？",
+            "指数当前估值水平",
+            "沪深300 现在贵不贵？"
+          ],
+          "boundary": "要看历史趋势与分位用 cli.index.trend（周频序列）。"
         },
         {
           "name": "indices.universe_keys",
@@ -15320,7 +15351,14 @@
                 30
               ]
             }
-          ]
+          ],
+          "when_to_use": [
+            "拉这只票最近 N 天的日 K",
+            "算某票的近 20 日均线",
+            "回测取历史收盘价序列",
+            "某票过去一年的量价数据"
+          ],
+          "boundary": "要前复权/后复权价用 cli.kline.bars(adj=...)(组合面)；要分钟级用 cli.kline.min_bars。"
         },
         {
           "name": "kline.query_bars_period",
@@ -16035,7 +16073,14 @@
               "optional": false,
               "desc": "是否停牌"
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只票现在多少钱？",
+            "今天涨跌幅多少？",
+            "最新成交量/成交额",
+            "这几只票的当前行情对比"
+          ],
+          "boundary": "要历史序列用 cli.kline.bars；要盘中实时逐笔用 cli.kline.live（单票单次快照）。"
         },
         {
           "name": "kline.snapshot_batch",
@@ -16660,7 +16705,13 @@
                 30
               ]
             }
-          ]
+          ],
+          "when_to_use": [
+            "取某个日期之前的 K 线",
+            "按窗口锚点分页拉历史",
+            "回测里按日期定位取数"
+          ],
+          "boundary": "直接按根数取最新用 cli.kline.query_bars；需要复权口径用带 _adj 的变体。"
         },
         {
           "name": "kline.query_at_anchor_adj",
@@ -17888,7 +17939,13 @@
               "optional": false,
               "desc": "数据来源（store=日更落库）"
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只票最近的主力资金净流入",
+            "超大单/大单净额历史",
+            "个股资金流趋势"
+          ],
+          "boundary": "要看全市场/板块资金流用 cli.moneyflow.board；沪深港通用 cli.moneyflow.hsgt。"
         },
         {
           "name": "moneyflow.query_bars_anchor",

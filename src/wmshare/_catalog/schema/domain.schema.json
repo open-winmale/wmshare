@@ -243,6 +243,20 @@
             ]
           },
           "description": "函数级支持市场覆盖（缺省继承域级 markets）"
+        },
+        "when_to_use": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "description": "高频使用问法（3-8 条，自然语言）。回答「用户问什么时该用这个接口」——面向 AI/检索的场景锚点，与 notes（坑位/限制）语义不同，勿混写。"
+        },
+        "boundary": {
+          "type": "string",
+          "minLength": 1,
+          "description": "边界一句话：「别用这个，用那个」——指向应改用的接口名或明确说明不适用场景。"
         }
       },
       "additionalProperties": false

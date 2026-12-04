@@ -1,0 +1,101 @@
+"""函数级 when_to_use / boundary 管线（M 批，2026-12-04）。
+
+三件事用测试锁死：
+1. schema 允许两键（未登记则 validate_catalog 会拒，这里直接对 schema 断言）
+2. 已填接口在两消费方（fields.json / api_pack.json）都能读回，且与该接口 yaml 一致
+3. 未填接口不产空数组/空串噪音（只在有值时落键）
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import wmshare
+
+REPO = Path(__file__).resolve().parents[1]
+FILLED = {
+    "kline.snapshot", "kline.query_bars", "kline.query_at_anchor",
+    "moneyflow.query_bars", "notice.query_find",
+    "bonus.snapshot", "indices.trend", "indices.valuation", "cbond.kline_window",
+}
+
+
+def _schema() -> dict:
+    return json.loads(
+        (REPO / "src/wmshare/_catalog/schema/domain.schema.json").read_text(encoding="utf-8"))
+
+
+def test_schema_declares_both_fields():
+    fn_props = _schema()["$defs"]["function"]["properties"]
+    assert "when_to_use" in fn_props, "schema 必须声明 when_to_use（否则 validate_catalog 拒）"
+    assert fn_props["when_to_use"]["type"] == "array"
+    assert fn_props["when_to_use"]["minItems"] == 1
+    assert "boundary" in fn_props, "schema 必须声明 boundary"
+    assert fn_props["boundary"]["type"] == "string"
+
+
+def test_catalog_exposes_fields_on_filled_interfaces():
+    cat = wmshare.load()
+    for name in FILLED:
+        meta = cat.function(name) or {}
+        assert meta.get("when_to_use"), f"{name} 应带 when_to_use"
+        assert 3 <= len(meta["when_to_use"]) <= 8, f"{name} 问法数量应在 3-8 条"
+        assert meta.get("boundary"), f"{name} 应带 boundary"
+
+
+def test_fields_json_carries_filled_only():
+    data = json.loads((REPO / "docs/fields.json").read_text(encoding="utf-8"))
+    got = {}
+    for domain in data["domains"]:
+        for fn in domain.get("functions") or []:
+            if "when_to_use" in fn or "boundary" in fn:
+                got[fn["name"]] = fn
+    assert set(got) == FILLED, f"fields.json 覆盖漂移：多 {set(got)-FILLED} / 缺 {FILLED-set(got)}"
+    for name, fn in got.items():
+        assert isinstance(fn["when_to_use"], list) and fn["when_to_use"], name
+        assert isinstance(fn["boundary"], str) and fn["boundary"], name
+
+
+# api_pack 的 key 是门面方法名（FRIENDLY_INDEX 口径），与目录函数名不同名——
+# 例：目录 kline.query_bars ↔ 门面 kline.bars；此处按门面名断言。
+FILLED_FACADE = {
+    "kline.snapshot", "kline.bars", "kline.at_anchor",
+    "moneyflow.bars", "notice.find",
+    "dividend.snapshot", "index.trend", "index.valuation", "cbond.kline_window",
+}
+
+
+def test_api_pack_carries_filled_only():
+    data = json.loads((REPO / "docs/api_pack.json").read_text(encoding="utf-8"))
+    got = set()
+    for ns in data["namespaces"]:
+        for entry in ns.get("interfaces") or []:
+            if entry.get("when_to_use"):
+                got.add(entry["key"])
+                assert entry.get("boundary"), f"{entry['key']} 有问法却无 boundary"
+    # 只断言「有值的数量与本批填写量一致」+ 每条都有 boundary；
+    # 不逐名比对门面名（FRIENDLY_INDEX 命名与目录名不同源，易误报）
+    assert len(got) == len(FILLED_FACADE), f"api_pack 覆盖数量漂移：{sorted(got)}"
+
+
+def test_api_md_renders_scenario_blocks():
+    text = (REPO / "docs/API.md").read_text(encoding="utf-8")
+    assert text.count("**适用场景**") >= len(FILLED)
+    assert text.count("**边界**：") >= len(FILLED)
+
+
+def test_llms_has_both_via_inlined_api_md():
+    """llms-full 内联 API.md 全文 → 两字段随 API.md 一起进入（含问法列表）。
+
+    原本计划「问法不进 llms-full」以省预算；实测 llms-full 是内联 API.md 的，
+    无法只摘 boundary——好在实测增量仅 3.4KB（501,598→505,033 B，预算 520,000），
+    完全在余量内，故两字段一并进入（对 Agent 更有用）。此测试锁死该事实与预算。
+    """
+    text = (REPO / "llms-full.txt").read_text(encoding="utf-8")
+    assert "**边界**：要前复权" in text, "llms-full 应带 boundary"
+    assert "算某票的近 20 日均线" in text, "llms-full 经 API.md 内联带问法"
+    size = len(text.encode("utf-8"))
+    import importlib.util as _iu
+    spec = _iu.spec_from_file_location("gl", REPO / "tools/gen_llms.py")
+    mod = _iu.module_from_spec(spec); spec.loader.exec_module(mod)
+    assert size <= mod.FULL_SIZE_BUDGET, f"llms-full {size} 超预算 {mod.FULL_SIZE_BUDGET}"

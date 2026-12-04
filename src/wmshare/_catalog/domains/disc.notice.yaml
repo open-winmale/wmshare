@@ -65,6 +65,12 @@ functions:
     example: 'notice.query_on_date("2026-09-30")'
     normalize_with: notice.fmt_maps
   - name: notice.query_find
+    when_to_use:
+      - "这段时间有哪些公告？"
+      - "按关键词筛公告类型"
+      - "查某票某天的公告"
+      - "市场公告扫描"
+    boundary: "已知股票代码要单票清单用 cli.notice.by_symbol；只想要近期摘要用 cli.notice.recent。"
     cn: 按日期区间查公告
     kind: raw
     layer: L0

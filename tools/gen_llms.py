@@ -140,6 +140,16 @@ def _function_notes_digest(cat) -> str:
             # （indices.weights 等坑位只在 inventory 侧），必须走 cat.function。
             meta = cat.function(name) or {}
             notes = meta.get("notes") or fn.get("notes") or []
+            # boundary（2026-12-04 M 批）：只渲染这一行短文本——when_to_use 问法列表
+            # 不进 llms-full（预算仅余 ~18KB，问法属检索面，见 fields.json/openapi）
+            bnd = str((meta.get("boundary") or fn.get("boundary") or "")).strip()
+            if bnd and notes:
+                rows.append(f"- `{name}`（{fn.get('cn') or ''}）：" + "；".join(notes)
+                            + f"｜**边界**：{bnd}")
+                continue
+            if bnd:
+                rows.append(f"- `{name}`（{fn.get('cn') or ''}）：**边界**：{bnd}")
+                continue
             if not notes:
                 continue
             rows.append(f"- `{name}`（{fn.get('cn') or ''}）：" + "；".join(notes))

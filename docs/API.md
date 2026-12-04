@@ -130,6 +130,15 @@ df = cli.batch_all("kline.snapshot", ["600519", "000001"]).to_df()   # 需 panda
 
 K 线序列（日/周/月）→ DataFrame：date/open/high/low/close/volume/amount/percent。
 
+**适用场景**
+
+- 拉这只票最近 N 天的日 K
+- 算某票的近 20 日均线
+- 回测取历史收盘价序列
+- 某票过去一年的量价数据
+
+**边界**：要前复权/后复权价用 cli.kline.bars(adj=...)(组合面)；要分钟级用 cli.kline.min_bars。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -296,6 +305,15 @@ cli.kline.min_bars("600519")
 #### `cli.kline.snapshot` — 行情摘要
 
 行情快照（23 字段：价量、涨跌、均线、市值、标识）。
+
+**适用场景**
+
+- 这只票现在多少钱？
+- 今天涨跌幅多少？
+- 最新成交量/成交额
+- 这几只票的当前行情对比
+
+**边界**：要历史序列用 cli.kline.bars；要盘中实时逐笔用 cli.kline.live（单票单次快照）。
 
 **输入参数**
 
@@ -713,6 +731,14 @@ res["summary"]["max_drawdown"]                      # 净值汇总（8 个数字
 
 资金流历史（DataFrame：date/net_mf/elg_net/lg_net/md_net/sm_net，date 升序）。
 
+**适用场景**
+
+- 这只票最近的主力资金净流入
+- 超大单/大单净额历史
+- 个股资金流趋势
+
+**边界**：要看全市场/板块资金流用 cli.moneyflow.board；沪深港通用 cli.moneyflow.hsgt。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -744,6 +770,14 @@ cli.moneyflow.bars("600519", n=30, begin="2026-01-01", end="2026-03-31")
 #### `cli.moneyflow.last` — 最新资金流
 
 最新一行资金流（date/net_mf/elg_net/lg_net/md_net/sm_net），无数据返回 None。
+
+**适用场景**
+
+- 这只票最近的主力资金净流入
+- 超大单/大单净额历史
+- 个股资金流趋势
+
+**边界**：要看全市场/板块资金流用 cli.moneyflow.board；沪深港通用 cli.moneyflow.hsgt。
 
 **输入参数**
 
@@ -2236,6 +2270,14 @@ cli.cbond.call_hits("123291", trig=130.0)
 
 转债日 K 窗口（列式 MAP：open/close/high/low/volume/amount；不复权）。
 
+**适用场景**
+
+- 这只转债最近的 K 线
+- 转债价格走势
+- 转债与正股联动看盘
+
+**边界**：要转债条款/强赎进度用 cli.cbond.terms / cli.cbond.call_hits；要正股 K 线用 cli.kline.bars。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -2254,6 +2296,14 @@ cli.cbond.kline_window("123291", n=30)
 #### `cli.cbond.bars` — 转债日线表（行式）
 
 转债日线表 → DataFrame：date/open/high/low/close/volume/amount（date 升序）。
+
+**适用场景**
+
+- 这只转债最近的 K 线
+- 转债价格走势
+- 转债与正股联动看盘
+
+**边界**：要转债条款/强赎进度用 cli.cbond.terms / cli.cbond.call_hits；要正股 K 线用 cli.kline.bars。
 
 **输入参数**
 
@@ -2643,6 +2693,14 @@ cli.index.weights(key="index.hs300", top_n=10)
 
 宽基估值时序（信封：``data.series`` 为 DataFrame，d/pe/pb 按 d 升序）。
 
+**适用场景**
+
+- 这个指数现在的 PE/PB 是多少？
+- 指数当前估值水平
+- 沪深300 现在贵不贵？
+
+**边界**：要看历史趋势与分位用 cli.index.trend（周频序列）。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -2666,6 +2724,14 @@ cli.index.valuation(key="index.hs300", points=12)
 #### `cli.index.trend` — 指数估值趋势(周频)
 
 周频整体法估值趋势（平台预热缓存，指数估值分位的推荐基座）。
+
+**适用场景**
+
+- 这个指数的估值走势
+- 指数的 PE/PB 历史分位
+- 宽基指数趋势对比
+
+**边界**：要单点当前估值用 cli.index.valuation；要成分股明细用 cli.index.members。
 
 **输入参数**
 
@@ -4681,6 +4747,15 @@ cli.notice.by_category(category="回购", window="3m", limit=10)
 #### `cli.notice.find` — 按日期区间查公告
 
 按日期区间查单票公告（DataFrame，date 升序；begin/end 均含当日，YYYY-MM-DD）。
+
+**适用场景**
+
+- 这段时间有哪些公告？
+- 按关键词筛公告类型
+- 查某票某天的公告
+- 市场公告扫描
+
+**边界**：已知股票代码要单票清单用 cli.notice.by_symbol；只想要近期摘要用 cli.notice.recent。
 
 **输入参数**
 

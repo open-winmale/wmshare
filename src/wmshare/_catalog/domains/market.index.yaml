@@ -69,6 +69,11 @@ functions:
             - {name: pe_ttm, type: float64, cn: 市盈率 TTM（倍）, optional: true}
             - {name: roe_ttm, type: float64, cn: 净资产收益率 TTM（小数）, optional: true}
   - name: indices.trend
+    when_to_use:
+      - "这个指数的估值走势"
+      - "指数的 PE/PB 历史分位"
+      - "宽基指数趋势对比"
+    boundary: "要单点当前估值用 cli.index.valuation；要成分股明细用 cli.index.members。"
     cn: 指数估值趋势(周频整体法)
     layer: L0
     returns:
@@ -116,6 +121,11 @@ functions:
       - {name: end, type: string, required: false, desc: '截止日，缺省最新'}
     example: 'indices.members_daily("index.hs300", "2026-11-01", "")'
   - name: indices.valuation
+    when_to_use:
+      - "这个指数现在的 PE/PB 是多少？"
+      - "指数当前估值水平"
+      - "沪深300 现在贵不贵？"
+    boundary: "要看历史趋势与分位用 cli.index.trend（周频序列）。"
     cn: 指数估值时序（key 为指数键，如 index.hs300；可用键由 indices.universe_keys 枚举）
     layer: L0
     params:

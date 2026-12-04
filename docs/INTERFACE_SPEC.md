@@ -281,6 +281,8 @@ schema 见 [../src/wmshare/_catalog/schema/domain.schema.json](../src/wmshare/_c
 | `normalize_with` | 指向专属窄 L1 规范化函数；声明漂移由 `python3 -m tools.audit_units drift --strict` 拦截 |
 | `params` / `returns` | `returns` 声明窄字段表（字段级返回表只增不减 `FIELD_TABLE_MIN`）；`type` 必须与运行时实测类型一致 |
 | `example` | 可 AST 绑定真实签名的可执行示例（禁省略号、MCP 侧禁 `<REQUIRED>`） |
+| `when_to_use` | **场景锚点（SHOULD，2026-12-04 起）**：3-8 条高频自然语言问法，回答「用户问什么时该用这个接口」。面向 AI 检索与开放平台导购；与 `notes`（坑位/限制）语义分离，**勿混写**。流向 `fields.json` / `api_pack.json` / `API.md`（不进 llms-full——体积预算约 15KB 余量，问法属检索面） |
+| `boundary` | **边界一句话（SHOULD）**：`「别用这个，用那个」`——指向应改用的接口名或说明不适用场景。流向同上四处 + llms-full（一行摘要） |
 
 - **防编造与防重复键**：`tools/validate_catalog.py` 与 `tools/validate_units.py` 强制禁止 YAML 重复键，并校验 `functions[].name` 全部可回溯至 `inventory.json` 且反向差集与 `INTERNAL_HELPERS` 严格一致。
 - **内部命名空间收敛**：隐藏命名空间由 `catalog.py::INTERNAL_CATALOG_NS` 单一常量驱动，统一拦截四处出口（`catalog.search`、`Client.__getattr__` 在 `_Namespace` 兜底之前、`_Api.__getattr__`、MCP 合约/资源与搜索），并核查开放平台发现索引与技能安装文档不外泄内部原语。

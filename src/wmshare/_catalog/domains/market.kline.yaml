@@ -61,6 +61,12 @@ notes:
 functions:
   # ---- L0：查询 ----
   - name: kline.query_bars
+    when_to_use:
+      - "拉这只票最近 N 天的日 K"
+      - "算某票的近 20 日均线"
+      - "回测取历史收盘价序列"
+      - "某票过去一年的量价数据"
+    boundary: "要前复权/后复权价用 cli.kline.bars(adj=...)(组合面)；要分钟级用 cli.kline.min_bars。"
     cn: 历史 K 线
     kind: raw
     layer: L0
@@ -292,6 +298,12 @@ functions:
         （airflow data_guard）
   # ---- L0：快照与筛选 ----
   - name: kline.snapshot
+    when_to_use:
+      - "这只票现在多少钱？"
+      - "今天涨跌幅多少？"
+      - "最新成交量/成交额"
+      - "这几只票的当前行情对比"
+    boundary: "要历史序列用 cli.kline.bars；要盘中实时逐笔用 cli.kline.live（单票单次快照）。"
     cn: 行情快照（单票 MAP；列表 ≥3 票自动路由批量）
     kind: raw
     layer: L0
@@ -467,6 +479,11 @@ functions:
       - {name: limit, type: int, required: false, default: 120, desc: 根数，默认 120（与 query_bars 同族缺省）}
       - {name: adj, type: string, required: false, desc: 复权口径 nr/qfq/hfq（缺省 nr=不复权）}
   - name: kline.query_at_anchor
+    when_to_use:
+      - "取某个日期之前的 K 线"
+      - "按窗口锚点分页拉历史"
+      - "回测里按日期定位取数"
+    boundary: "直接按根数取最新用 cli.kline.query_bars；需要复权口径用带 _adj 的变体。"
     cn: 锚点日前 K 线
     kind: raw
     layer: L1

@@ -386,6 +386,16 @@ def interface_block(ns: str, method: str, cn: str, underlying: str,
 
     out = [f"#### `cli.{ns}.{method}` — {esc(cn)}", "", esc(desc), ""]
 
+    # 场景锚点（2026-12-04 M 批）：问法列表 + 边界一句话，紧跟 desc
+    wtu = fn.get("when_to_use") or []
+    bnd = fn.get("boundary") or ""
+    if wtu:
+        out += ["**适用场景**", ""]
+        out += [f"- {esc(str(w))}" for w in wtu]
+        out += [""]
+    if bnd:
+        out += [f"**边界**：{esc(str(bnd))}", ""]
+
     # 输入参数表
     if params:
         out += ["**输入参数**", "",
@@ -958,7 +968,7 @@ def build_fields_json() -> str:
                     rng = ranges[f["name"]]
                     if isinstance(rng, (list, tuple)) and len(rng) == 2:
                         f["range"] = [rng[0], rng[1]]
-            fns.append({
+            entry_fn = {
                 "name": name,
                 "cn": fn.get("cn") or "",
                 "layer": fn.get("layer") or "",
@@ -967,7 +977,13 @@ def build_fields_json() -> str:
                 "ranges": ranges,
                 "checks": fn.get("checks") or [],
                 "fields": fields,
-            })
+            }
+            # 场景锚点（2026-12-04 M 批）：仅在有值时落键——未填接口不产生空数组噪音
+            if fn.get("when_to_use"):
+                entry_fn["when_to_use"] = list(fn["when_to_use"])
+            if fn.get("boundary"):
+                entry_fn["boundary"] = str(fn["boundary"])
+            fns.append(entry_fn)
             total += 1
         domains.append({
             "id": d.get("id"),
@@ -1399,6 +1415,11 @@ def build_api_pack() -> str:
                 "fields": _pack_fields(fn, underlying),
             }
             entry["notes"] = fn.get("notes") or []
+            # 场景锚点（2026-12-04 M 批）：AI/检索面用，与 notes（坑位）语义分离
+            if fn.get("when_to_use"):
+                entry["when_to_use"] = list(fn["when_to_use"])
+            if fn.get("boundary"):
+                entry["boundary"] = str(fn["boundary"])
         else:  # eval 型门面（$CODE 求值/宿主 spec 等）与组合接口：无 shape
             kind, rest = _split_kind_prefix(FALLBACK_RETURNS.get((ns, method), ""))
             entry["returns"] = {"kind": kind, "desc": rest or None, "fields": []}

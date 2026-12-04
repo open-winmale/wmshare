@@ -396,7 +396,14 @@ functions:
       - 覆盖边界：B 覆盖期内台阶完整；更早历史仍受 A 采样边界限制（停转股期间无转股
         结果公告，期间调整缺失）——src 列如实标注来源
       - 首行 prev/change 为 nil（不补 0）；按债索引点查 + 双源版本键缓存（v2），复跑走 memo
-  - {name: cbond.kline_window, cn: 转债日K窗口, layer: L0}
+  - name: cbond.kline_window
+    cn: 转债日K窗口
+    layer: L0
+    when_to_use:
+      - "这只转债最近的 K 线"
+      - "转债价格走势"
+      - "转债与正股联动看盘"
+    boundary: "要转债条款/强赎进度用 cli.cbond.terms / cli.cbond.call_hits；要正股 K 线用 cli.kline.bars。"
   - {name: cbond.min1_live, cn: 转债盘中1分钟, layer: L0}
   - name: cbond.min1_meta
     cn: 转债盘中元信息

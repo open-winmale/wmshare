@@ -126,6 +126,11 @@ functions:
     # 界来源同 bonus.query_list；过滤空行后仍是同一扁平行，字段逐一对应。
     ranges: {dps: [0, 500], total: [0, 2.0e+12], payout_ratio: [0, 20]}
   - name: bonus.snapshot
+    when_to_use:
+      - "这只票最近分红多少？"
+      - "股息率多少？"
+      - "分红方案/除权日"
+    boundary: "要看历史分红全史用 cli.dividend.history；要筛高股息组合用 cli.dividend.screen_high_yield。"
     cn: 股息快照（比率均为小数：yield_ttm=0.036 即 3.6%）
     kind: computed
     layer: L0
