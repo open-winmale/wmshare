@@ -524,16 +524,15 @@
 
 ## 目录重生成欠账（登记备忘，勿静默欠账）
 
-- **当前欠账（2026-12-04 复核更新，已大幅收窄）**：inventory/metrics 锚点已随
-  前序批次推进到 `a0e23ca5`（12-04 晨 klinelive 定盘价修复）；唯一漂移=script
-  树再前进 1 个提交 `846cabfa`（indices 港股指数键分组 universe_hk，
-  **并发会话已提交未推送**）。纪律：不烤入未推送 SHA——**等 `846cabfa` 落
-  origin/main 后**（或与并发会话确认）再重跑 extract + 六 gen + 基线级联；
-  该提交只新增指数键分组读面，预计级联为 inventory/metrics 小步 + 可能的
-  typed api/docstring 增量。notice.query_by_symbol 的 market 参数
-  （`cb189422`，已推）一并由该窗口的 inventory 重抽捕捉。
-- **~~历史欠账 6e5258d3→450ab426~~（已随前序批次重生成清偿）**：锚点现
-  `a0e23ca5`，extract --check 仅剩上述单提交漂移。
+- **~~当前欠账~~（2026-12-04 13:39 已清偿）**：script `846cabfa`（universe_hk）+
+  `772141ab`（index_quote_keys 再生）落地 origin 后完成窗口重生成——extract 重抽
+  结果=**纯锚点推进**（`a0e23ca5`→`772141ab`，846cabfa 只改既有函数行为+键分组、
+  无可抽新函数；435 functions/2,990 metrics 计数不变）+ 六 gen 顺带把并发
+  `9c2c661`（cbond.latest_share 样本回真值 127110）的生成物传播落盘
+  （api_pack.json/llms-full.txt）。18 门禁 + mypy + pytest 全量 exit=0 全绿。
+  notice market 参数（`cb189422`）已随本窗口 inventory 重抽捕捉。**当前无欠账**；
+  scripts 树再前进时按本节流程重跑（`extract_from_scripts.py` → 六 gen → 基线）。
+- **~~历史欠账 6e5258d3→450ab426~~（已随前序批次重生成清偿）**。
 - **~~`extract_from_scripts.py --check` 本地红~~（2026-11-28 已清）**：inventory/
   metrics/metric_taxonomy 已随本批重生成（`upstream_rev b58b0586`，391 = 377 对外 +
   14 内部 allowlist），validate_catalog 全绿。extractor `INCLUDED_NS` 白名单同步放行
