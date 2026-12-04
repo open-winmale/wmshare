@@ -562,9 +562,13 @@
 - **~~kline 同族签名缺省不齐~~（4.9.5 已修）**：六个 L1 变体显式 params，limit
   缺省齐平 120（cli.call 注入字面量，与 script DEFAULT 逐字一致）；required
   后置者在 typed 签名成 keyword-only。
-- **两层门面默认漂移（仍登记）**：notice.recent（友好 limit=50）vs NoticeNS.query_recent
-  （typed 交服务端默认）；kline.snapshot 友好层收列表自动批量、typed 层仅单票。
-  行为一致性敏感，需独立评估后再动。
+- **~~两层门面默认漂移~~（2026-12-04 评估收口：维持现状，不做）**：
+  notice.recent（友好 limit=50）vs NoticeNS.query_recent（typed 交服务端默认）、
+  kline.snapshot（友好层收列表自动批量）vs typed 层仅单票——评估结论=这是 2.0
+  契约的**有意分层**：友好层取「易用语义」（贴用户直觉的缺省/自动批量），
+  typed 层取「保真语义」（交服务端缺省、签名所见即所得）；强行对齐要么破坏
+  友好层既有用户行为（兼容风险），要么让 typed 层吞掉隐性批量（EC 透明度损失）。
+  维持现状；如未来出现两层行为不一致导致的真实用户事故再单独立项。
 - **~~notice.query_by_symbol 无 market 覆盖参数~~（script 侧已闭环 2026-12-01）**：
   script `cb189422` 已尾插 market 参数（签名 (sym, window, type_regex, limit, market)，
   显式传 "hk"/"cn" 覆盖 `infer_market` 推断，透传 `query_find` 市场路由），
