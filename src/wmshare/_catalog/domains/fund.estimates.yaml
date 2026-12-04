@@ -19,7 +19,16 @@ notes:
   - 'year_mark A=实际值 E=预测值；YEAR1..YEAR4 为预测年份序列'
   - '研报行含标题/机构/作者/行业/报告链接；研报正文不在接口范围'
 functions:
-  - {name: estimates.query_forecast, cn: 机构盈利预测, layer: L0, normalize_with: estimates.fmt_maps, ranges: {eps1: [0, 1.0e+4], eps2: [0, 1.0e+4], eps3: [0, 1.0e+4], eps4: [0, 1.0e+4], pe1: [0, 1.0e+4], pe2: [0, 1.0e+4], pe3: [0, 1.0e+4], pe4: [0, 1.0e+4]}}
+  - name: estimates.query_forecast
+    when_to_use:
+      - "券商对这只票未来几年的 EPS/净利润预测"
+      - "机构一致预期（预测市盈率 PE）"
+      - "某票的盈利预测速览（按年份）"
+    boundary: "要分券商/分报告的预测明细用 cli.estimates.query_forecast_detail；研报列表与原文链接用 cli.estimates.query_reports；仅 A 股（卖方研报口径）。"
+    cn: 机构盈利预测
+    layer: L0
+    normalize_with: estimates.fmt_maps
+    ranges: {eps1: [0, 1.0e+4], eps2: [0, 1.0e+4], eps3: [0, 1.0e+4], eps4: [0, 1.0e+4], pe1: [0, 1.0e+4], pe2: [0, 1.0e+4], pe3: [0, 1.0e+4], pe4: [0, 1.0e+4]}
   - {name: estimates.query_forecast_detail, cn: 盈利预测明细, layer: L0, normalize_with: estimates.fmt_maps, ranges: {eps1: [0, 1.0e+4], eps2: [0, 1.0e+4], eps3: [0, 1.0e+4], eps4: [0, 1.0e+4], pe1: [0, 1.0e+4], pe2: [0, 1.0e+4], pe3: [0, 1.0e+4], pe4: [0, 1.0e+4]}}
   - {name: estimates.query_rating, cn: 评级统计, layer: L0, normalize_with: estimates.fmt_rating}
   - name: estimates.query_reports

@@ -968,11 +968,19 @@ INTERFACE_SPEC §5.3 目录 YAML 字段表补两行（含「勿与 notes 混写�
 `kline.query_at_anchor` / `moneyflow.query_bars` / `notice.query_find` /
 `bonus.snapshot` / `indices.trend` / `indices.valuation` / `cbond.kline_window`。
 
+**M-2 续填 9 接口（2026-12-04）**：`kline.query_last_live`（21.1 万/30 天，全站第一，
+首批漏填）/ `kline.query_last_live_many` / `kline.query_min1_live` / `kline.query_min_bars` /
+`kline.query_min1_live_meta` / `equity.query_institution_detail` / `estimates.query_forecast` /
+`notice.query_by_symbol` / `cbond.call_hits`。**至此生产 Top-20 全覆盖**（唯一缺口
+`quote.market` 不在目录，XS 直调名无法注册）。3 条 flow 式条目（institution_detail /
+forecast / call_hits）已改块式。llms-full 505,064→509,564 B（+4.5KB，预算 520,000）。
+
 **预算实测修正**：原计划「问法不进 llms-full」以省预算——**实测不可行**，
 llms-full 内联 API.md 全文，问法随 API.md 一起进入。好在增量极小
 （501,598→505,033 B，+3.4KB，预算 520,000 余 15KB），故两字段一并进入
 （对 Agent 更有用）。测试 `test_when_to_use.py` 锁死预算断言。
 
-**遗留（M 批续）**：其余 414 个目录函数未填（本批只做 Top-9）；`quote.market`
-不在目录（生产日志里的 XS 直调名），Top 清单里这条无法注册，已从选型中剔除；
+**遗留（M 批长尾）**：其余 241 个目录函数（259−18）未填；按「新接口必填 +
+存量按用量」执行，不批量填（全量需把 llms 预算提到约 600KB + 大量内容工作）。
+`quote.market` 不在目录（生产日志里的 XS 直调名），Top 清单里这条无法注册，已从选型中剔除；
 P1 候选=`available_at`（跨仓 STATS_CHECKS）与股息率日频族。

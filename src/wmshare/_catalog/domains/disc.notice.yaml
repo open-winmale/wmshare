@@ -16,6 +16,12 @@ notes:
   - type_regex 按公告标题/类型正则过滤；market 缺省 cn，港股自动路由
 functions:
   - name: notice.query_by_symbol
+    when_to_use:
+      - "这只票最近发了什么公告"
+      - "某票近三个月的公告列表"
+      - "按公告类型筛（分红/减持/回购等）"
+      - "港股某只票的公告"
+    boundary: "全市场当日公告用 cli.notice.query_recent；要正文/PDF 内容用 cli.notice.read_text；本接口只给标题/类型/链接元数据。"
     cn: 单票公告列表
     kind: raw
     layer: L0

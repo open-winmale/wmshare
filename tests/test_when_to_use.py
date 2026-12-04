@@ -17,6 +17,11 @@ FILLED = {
     "kline.snapshot", "kline.query_bars", "kline.query_at_anchor",
     "moneyflow.query_bars", "notice.query_find",
     "bonus.snapshot", "indices.trend", "indices.valuation", "cbond.kline_window",
+    # M-2（2026-12-04）：生产 Top 剩余高用量接口（kline.query_last_live 21.1 万/30 天）
+    "kline.query_last_live", "kline.query_last_live_many",
+    "kline.query_min1_live", "kline.query_min_bars", "kline.query_min1_live_meta",
+    "equity.query_institution_detail", "estimates.query_forecast",
+    "notice.query_by_symbol", "cbond.call_hits",
 }
 
 
@@ -62,6 +67,11 @@ FILLED_FACADE = {
     "kline.snapshot", "kline.bars", "kline.at_anchor",
     "moneyflow.bars", "notice.find",
     "dividend.snapshot", "index.trend", "index.valuation", "cbond.kline_window",
+    # M-2：8 个有门面的接口（kline.query_min1_live_meta 不在 FRIENDLY_INDEX，
+    # 只进 fields.json，不进 api_pack）
+    "kline.live", "kline.batch_live", "kline.min1", "kline.min_bars",
+    "equity.query_institution_detail", "estimates.query_forecast",
+    "notice.list", "cbond.call_hits",
 }
 
 
@@ -80,8 +90,10 @@ def test_api_pack_carries_filled_only():
 
 def test_api_md_renders_scenario_blocks():
     text = (REPO / "docs/API.md").read_text(encoding="utf-8")
-    assert text.count("**适用场景**") >= len(FILLED)
-    assert text.count("**边界**：") >= len(FILLED)
+    # API.md 只渲染 FRIENDLY_INDEX 里的接口；kline.query_min1_live_meta 无门面
+    # （只进 fields.json），故以 FILLED_FACADE 为基数而非 FILLED。
+    assert text.count("**适用场景**") >= len(FILLED_FACADE)
+    assert text.count("**边界**：") >= len(FILLED_FACADE)
 
 
 def test_llms_has_both_via_inlined_api_md():

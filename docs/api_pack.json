@@ -481,6 +481,13 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "这只票现在多少钱？",
+            "盘中最新价/涨跌幅（最新一根日K）",
+            "最新成交量、成交额",
+            "盘中盯盘做价格提醒"
+          ],
+          "boundary": "要历史日K用 cli.kline.bars；要多票一起看用 cli.kline.batch_live；分钟级分时用 cli.kline.min1。",
           "docs_visible": true,
           "example": "cli.kline.live(\"600519\")",
           "test": {
@@ -553,6 +560,12 @@
           "notes": [
             "批量与单票 query_last_live 同源同单位；apply_units 会下探到每只票的 bar， 缺此声明会使 batch_live() 的 volume 比 live() 小 100 倍且不报错"
           ],
+          "when_to_use": [
+            "一次拿多只票的盘中最新价",
+            "自选股列表的实时行情对比",
+            "批量看多只票当日涨跌幅"
+          ],
+          "boundary": "单票用 cli.kline.live；要 23 字段完整快照（均线/市值/标识）用 cli.kline.snapshot（列表 ≥3 票自动批量）。",
           "docs_visible": true,
           "example": "cli.kline.batch_live(symbols=[\"600519\", \"000001\"])",
           "test": {
@@ -689,6 +702,13 @@
             "HK/US 同入口（memo 三市场；US 仅盘中 core 时段写入，北京时间夜间查询有效； 休市读上一交易日包）。本函数历史档请用 query_min_bars（三市场同入口）",
             "EC 警告：单票单次实测 63,726 EC（2026-12-01 live，241 桶逐行构造）；全市场遍历按票数线性放大，批量/全市场勿用；历史档用 query_min_bars（≈123 EC/票/日）"
           ],
+          "when_to_use": [
+            "今天的 1 分钟分时走势",
+            "画盘中分时图（分钟收盘+量额）",
+            "A股/港股/美股的当日分时",
+            "场内 ETF 的当日分时"
+          ],
+          "boundary": "历史某日分时用 cli.kline.min_bars（≈123 EC/票/日）；本接口单票单次实测 ≈63,726 EC（2026-12-01），全市场遍历勿用；只有分钟收盘+量额，无 OHLC。",
           "docs_visible": true,
           "example": "cli.kline.min1(\"600519\")",
           "test": {
@@ -856,6 +876,13 @@
             "ETF（场内，沪 51/52/56/58、深 159）同入口：与股票同一 raw__min1/cn_kline_min， 15:40 etf_min1_seal_cn 落档；从上线日起累积，day 早于上线日返回 []",
             "HK/US 同入口（2026-12-02 三市场补齐）：raw 落 raw__min1/hk_kline_min / us_kline_min；seal 时刻 HK 16:40 / US 凌晨 05:40（US 的 day=刚结束的美股 交易日，跨北京午夜）；从上线日起累积，day 早于上线日返回 []。hk/us 无 对账源（上游分钟端点不支持港美码），质量监控走 seal 台账新鲜度 （airflow data_guard）"
           ],
+          "when_to_use": [
+            "某一天的分钟级历史数据",
+            "回测取某个交易日的分时",
+            "港股/美股某日分时",
+            "ETF 历史分时"
+          ],
+          "boundary": "当日盘中分时用 cli.kline.min1；本接口是收盘后 seal 档，只保留近期交易日（窗外/未 seal 返回空），无 OHLC。",
           "docs_visible": true,
           "example": "cli.kline.min_bars(\"600519\")",
           "test": {
@@ -12553,6 +12580,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "这只转债离强赎还差几天",
+            "正股有多少天收盘价超过强赎触发价",
+            "强赎条件满足了没"
+          ],
+          "boundary": "别用单日价判断是否满足强赎——条件是近 30 个交易日累计天数；全市场批量盯强赎用 cli.cbond.board（面板自带 callHits 列）；条款与触发价用 cli.cbond.terms。",
           "docs_visible": true,
           "example": "cli.cbond.call_hits(\"123291\", trig=130.0)",
           "test": {
@@ -24445,6 +24478,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "券商对这只票未来几年的 EPS/净利润预测",
+            "机构一致预期（预测市盈率 PE）",
+            "某票的盈利预测速览（按年份）"
+          ],
+          "boundary": "要分券商/分报告的预测明细用 cli.estimates.query_forecast_detail；研报列表与原文链接用 cli.estimates.query_reports；仅 A 股（卖方研报口径）。",
           "docs_visible": true,
           "example": "cli.estimates.query_forecast(\"600519\", limit=10)",
           "test": {
@@ -26084,6 +26123,13 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "这只票最近发了什么公告",
+            "某票近三个月的公告列表",
+            "按公告类型筛（分红/减持/回购等）",
+            "港股某只票的公告"
+          ],
+          "boundary": "全市场当日公告用 cli.notice.query_recent；要正文/PDF 内容用 cli.notice.read_text；本接口只给标题/类型/链接元数据。",
           "docs_visible": true,
           "example": "cli.notice.list(\"600519\", window=\"6m\", keyword=\"\", limit=10)",
           "test": {
@@ -33450,6 +33496,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "这只票有哪些机构持仓？各持多少",
+            "某机构在某报告期的持股数/市值/占比",
+            "机构持仓穿透（机构×报告期明细）"
+          ],
+          "boundary": "看机构家数/合计占比的时序用 cli.equity.query_institution_summary；沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。",
           "docs_visible": true,
           "example": "cli.equity.query_institution_detail(\"600519\", limit=3)",
           "test": {

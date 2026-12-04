@@ -810,7 +810,13 @@
                 1
               ]
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只票有哪些机构持仓？各持多少",
+            "某机构在某报告期的持股数/市值/占比",
+            "机构持仓穿透（机构×报告期明细）"
+          ],
+          "boundary": "看机构家数/合计占比的时序用 cli.equity.query_institution_summary；沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。"
         },
         {
           "name": "equity.query_institution_summary",
@@ -5154,7 +5160,14 @@
               "optional": true,
               "desc": "PDF 链接"
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只票最近发了什么公告",
+            "某票近三个月的公告列表",
+            "按公告类型筛（分红/减持/回购等）",
+            "港股某只票的公告"
+          ],
+          "boundary": "全市场当日公告用 cli.notice.query_recent；要正文/PDF 内容用 cli.notice.read_text；本接口只给标题/类型/链接元数据。"
         },
         {
           "name": "notice.query_recent",
@@ -6946,7 +6959,13 @@
               "optional": true,
               "desc": "报告链接"
             }
-          ]
+          ],
+          "when_to_use": [
+            "券商对这只票未来几年的 EPS/净利润预测",
+            "机构一致预期（预测市盈率 PE）",
+            "某票的盈利预测速览（按年份）"
+          ],
+          "boundary": "要分券商/分报告的预测明细用 cli.estimates.query_forecast_detail；研报列表与原文链接用 cli.estimates.query_reports；仅 A 股（卖方研报口径）。"
         },
         {
           "name": "estimates.query_forecast_detail",
@@ -11311,7 +11330,13 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [],
+          "when_to_use": [
+            "这只转债离强赎还差几天",
+            "正股有多少天收盘价超过强赎触发价",
+            "强赎条件满足了没"
+          ],
+          "boundary": "别用单日价判断是否满足强赎——条件是近 30 个交易日累计天数；全市场批量盯强赎用 cli.cbond.board（面板自带 callHits 列）；条款与触发价用 cli.cbond.terms。"
         },
         {
           "name": "cbond.price_steps",
@@ -15709,7 +15734,14 @@
               "optional": true,
               "desc": "multi_source|multi_source_rt|source_a|source_b|source_c|source_d"
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只票现在多少钱？",
+            "盘中最新价/涨跌幅（最新一根日K）",
+            "最新成交量、成交额",
+            "盘中盯盘做价格提醒"
+          ],
+          "boundary": "要历史日K用 cli.kline.bars；要多票一起看用 cli.kline.batch_live；分钟级分时用 cli.kline.min1。"
         },
         {
           "name": "kline.query_last_live_many",
@@ -15721,7 +15753,13 @@
           },
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [],
+          "when_to_use": [
+            "一次拿多只票的盘中最新价",
+            "自选股列表的实时行情对比",
+            "批量看多只票当日涨跌幅"
+          ],
+          "boundary": "单票用 cli.kline.live；要 23 字段完整快照（均线/市值/标识）用 cli.kline.snapshot（列表 ≥3 票自动批量）。"
         },
         {
           "name": "kline.query_bars_live",
@@ -15803,7 +15841,14 @@
               "optional": false,
               "desc": "已落桶数"
             }
-          ]
+          ],
+          "when_to_use": [
+            "今天的 1 分钟分时走势",
+            "画盘中分时图（分钟收盘+量额）",
+            "A股/港股/美股的当日分时",
+            "场内 ETF 的当日分时"
+          ],
+          "boundary": "历史某日分时用 cli.kline.min_bars（≈123 EC/票/日）；本接口单票单次实测 ≈63,726 EC（2026-12-01），全市场遍历勿用；只有分钟收盘+量额，无 OHLC。"
         },
         {
           "name": "kline.query_min1_live_meta",
@@ -15844,7 +15889,13 @@
               "optional": false,
               "desc": "已落桶数"
             }
-          ]
+          ],
+          "when_to_use": [
+            "分时数据更新到哪一分钟了",
+            "判断盘中分时缓存是否就绪",
+            "查分时的交易日与已落桶数"
+          ],
+          "boundary": "要分时数据本体用 cli.kline.min1；本接口只回头信息（symbol/market/trading_day/updated_at/bar_n），不带 bars。"
         },
         {
           "name": "kline.query_min_bars",
@@ -15896,7 +15947,14 @@
               "optional": false,
               "desc": "分钟桶列表（volume/amount 为当日累计）"
             }
-          ]
+          ],
+          "when_to_use": [
+            "某一天的分钟级历史数据",
+            "回测取某个交易日的分时",
+            "港股/美股某日分时",
+            "ETF 历史分时"
+          ],
+          "boundary": "当日盘中分时用 cli.kline.min1；本接口是收盘后 seal 档，只保留近期交易日（窗外/未 seal 返回空），无 OHLC。"
         },
         {
           "name": "kline.snapshot",
