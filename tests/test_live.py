@@ -2149,3 +2149,20 @@ def test_moneyflow_hsgt_and_market_live(cli):
     assert abs(float(mkt.iloc[-1]["net_amount"])) > 1e7, "大盘净额应为元量级"
 
 
+def test_board_limit_pool_live(cli):
+    """W2-1 个股池双视角：单日名单 + 单票历史，streak/小数率/元成交额交叉核验。"""
+    lp = _call_or_xfail(lambda: cli.board.limit_pool(status="limit_up", limit=10))
+    assert hasattr(lp, "columns") and len(lp) >= 1
+    assert set(lp["status"]) == {"limit_up"}
+    assert (lp["streak"] >= 1).all(), "涨停行 streak 必须 >= 1"
+    assert set(lp["board"]) <= {"main", "main_st", "chinext", "star", "bse"}
+    assert (lp["pct_chg"].abs() <= 0.3).all(), "涨停涨幅应为小数口径"
+
+    top = lp.sort_values("streak", ascending=False).iloc[0]
+    sym = str(top["symbol"])
+    hist = _call_or_xfail(lambda: cli.board.limit_pool_by_symbol(sym, limit=10))
+    assert hasattr(hist, "columns") and len(hist) >= 1
+    assert set(hist["symbol"]) == {sym}, "单票历史只能含该票自身"
+    assert (hist["streak"] >= 1).all(), "该票历史应全为涨停事件"
+
+

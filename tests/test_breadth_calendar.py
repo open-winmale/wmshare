@@ -126,3 +126,42 @@ class TestMoneyflowHsgtAndMarket:
             cli.moneyflow.market(limit=1001)
         with pytest.raises(UsageError):
             cli.moneyflow.market(begin="2026-12-05", end="2026-12-01")
+
+
+class TestBoardLimitPool:
+    def test_limit_pool_sorts_by_streak_and_guards(self):
+        rows = [
+            {"date": "2026-12-03", "symbol": "000158", "name": "常山北明", "board": "main",
+             "status": "limit_up", "streak": 6, "close": 22.36, "high": 22.36,
+             "pct_chg": 0.0999, "amount": 6.44e9, "turnover_rate": 0.1817},
+            {"date": "2026-12-03", "symbol": "000062", "name": "深圳华强", "board": "main",
+             "status": "limit_up", "streak": 2, "close": 11.2, "high": 11.2,
+             "pct_chg": 0.1002, "amount": 8.1e8, "turnover_rate": 0.09},
+        ]
+        cli = _fake_client("cn", rows)
+        df = cli.board.limit_pool(status="limit_up", limit=50)
+        assert isinstance(df, pd.DataFrame)
+        assert set(df["status"]) == {"limit_up"}
+        assert list(df["streak"]) == [6, 2]
+        cli.call.assert_called_once_with("board.limit_pool", trade_date="", status="limit_up", limit=50)
+
+    def test_limit_pool_rejects_bad_status_and_market(self):
+        cli = _fake_client("cn")
+        with pytest.raises(UsageError):
+            cli.board.limit_pool(status="bogus")
+        with pytest.raises(LimitError):
+            cli.board.limit_pool(limit=1001)
+        hk = _fake_client("hk")
+        with pytest.raises(UsageError) as exc:
+            hk.board.limit_pool()
+        assert exc.value.code == "market"
+        cli.call.assert_not_called()
+
+    def test_limit_pool_by_symbol_guards_market_and_limit(self):
+        cli = _fake_client("cn", [{"date": "2026-12-03", "symbol": "000158",
+                                   "status": "limit_up", "streak": 6}])
+        df = cli.board.limit_pool_by_symbol("000158", limit=5)
+        assert len(df) == 1
+        cli.call.assert_called_once_with("board.limit_pool_by_symbol", sym="000158", limit=5)
+        with pytest.raises(LimitError):
+            cli.board.limit_pool_by_symbol("000158", limit=501)

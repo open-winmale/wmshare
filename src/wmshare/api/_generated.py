@@ -155,6 +155,7 @@ class BoardNS(_Ns):
     - 单日榜按 net_amount 降序取前 N，不是时间序列；ths 与 dc 板块代码/名称不互通，不做跨源映射
     - ths 有买卖总额与领涨股涨跌幅，dc 有四档单量金额与净额占比；缺失字段 nil（不补 0）
     - 市场广度 market_breadth（2025-04-15 起，日频，每交易日收盘后更新）：涵盖全市场涨跌家数、四板块涨跌停（主板 10% / 主板 ST 2026-05-06 起 5%→10% / 创业板与科创板 20% / 北交所 30%）、炸板与封板率、连板高度、昨日涨停晋级率与溢价、情绪阶段标签及五大指数涨跌；额=元、率=小数，缺失数值返回 nil（不补 0）
+    - 涨跌停个股池 limit_pool / limit_pool_by_symbol（2025-04-15 起，与广度表同源双写）：指定/最新交易日全市场涨跌停/炸板/连板名单（status ∈ limit_up/limit_down/broken，连板数 streak 涨停首板=1），name 为当日历史简称（非现名回溯）；单票历史走 items_symbol 索引直查
     """
 
     def moneyflow(self, src: str, trade_date: str, limit: int = 100, _raw: bool = False) -> Any:
@@ -235,6 +236,37 @@ class BoardNS(_Ns):
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("board.market_breadth", **kw, _raw=_raw), _raw)
+
+    def limit_pool(self, trade_date: str = '', status: str = '', limit: int = 200, _raw: bool = False) -> Any:
+        """每日涨跌停/炸板/连板个股池
+
+:param trade_date: 交易日 YYYY-MM-DD（空=最新交易日）
+:param status: 状态筛选 limit_up/limit_down/broken（空=全部）
+:param limit: 返回前 N 条（1–1000，默认 200；档内排序=涨停按连板数降序→炸板→跌停）
+
+:returns: ARR · 个股涨跌停/炸板行（date/symbol/name/board/status/streak/close/high/pct_chg/amount/turnover_rate）
+        """
+        kw: dict[str, Any] = {}
+        if trade_date is not None:
+            kw["trade_date"] = trade_date
+        if status is not None:
+            kw["status"] = status
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("board.limit_pool", **kw, _raw=_raw), _raw)
+
+    def limit_pool_by_symbol(self, sym: str, limit: int = 60, _raw: bool = False) -> Any:
+        """单票历史涨跌停/炸板记录
+
+:param sym: 6 位裸码（也接受 .SH/.SZ/.BJ 后缀）
+:param limit: 最近 N 条事件（1–500，默认 60）
+
+:returns: ARR · 单票历史涨跌停/炸板事件行（字段同 limit_pool，最新在前）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("board.limit_pool_by_symbol", **kw, _raw=_raw), _raw)
 
 class BonusNS(_Ns):
     """分红（disc.bonus）。

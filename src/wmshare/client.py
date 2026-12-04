@@ -715,6 +715,18 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
         out.update(ec_lo=84, ec_hi=max(800, int(lim * 340)), model="measured",
                    note=f"A 股大盘每日资金流（limit={lim}）：冷态约 325 EC/日（60 日冷 19,593 EC），"
                         "同日复跑走数据版本键缓存 ≈84 EC（2026-12-04 实测）")
+    elif name == "board.limit_pool":
+        # 实测（2026-12-04 live，探针 eval）：单日档点查整档 11,641 EC（146 条档内全读
+        # + CONOF 投影）；limit 截断在档内切片，档已整读故成本与 limit 基本无关。
+        out.update(ec_lo=6_000, ec_hi=20_000, model="measured",
+                   note="单日个股池档点查 ≈1.2 万 EC（档内整读+投影，2026-12-04 实测）；"
+                        "历史日走 720h 不可变缓存 ≈100 EC")
+    elif name == "board.limit_pool_by_symbol":
+        # items.symbol 索引点查逐档提取；成本随命中天数线性（≈300 EC/命中日）。
+        out.update(ec_lo=200, ec_hi=150_000, model="measured",
+                   note="单票涨跌停历史：走 items_symbol 索引 ≈300 EC/命中日"
+                        "（limit=60 约 1.5 万 EC 上界），复跑走数据版本键缓存 ≈200 EC")
+
     elif name == "blocktrade.by_date":
         # 实测（2026-11-23 live，全量回补后 4,100 日 / 68 万行）：
         # 单日档点查 1,272~1,703 EC（按当日行数浮动，档内行数即读取量）。

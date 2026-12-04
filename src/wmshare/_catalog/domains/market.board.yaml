@@ -18,6 +18,7 @@ notes:
   - 单日榜按 net_amount 降序取前 N，不是时间序列；ths 与 dc 板块代码/名称不互通，不做跨源映射
   - ths 有买卖总额与领涨股涨跌幅，dc 有四档单量金额与净额占比；缺失字段 nil（不补 0）
   - 市场广度 market_breadth（2025-04-15 起，日频，每交易日收盘后更新）：涵盖全市场涨跌家数、四板块涨跌停（主板 10% / 主板 ST 2026-05-06 起 5%→10% / 创业板与科创板 20% / 北交所 30%）、炸板与封板率、连板高度、昨日涨停晋级率与溢价、情绪阶段标签及五大指数涨跌；额=元、率=小数，缺失数值返回 nil（不补 0）
+  - 涨跌停个股池 limit_pool / limit_pool_by_symbol（2025-04-15 起，与广度表同源双写）：指定/最新交易日全市场涨跌停/炸板/连板名单（status ∈ limit_up/limit_down/broken，连板数 streak 涨停首板=1），name 为当日历史简称（非现名回溯）；单票历史走 items_symbol 索引直查
 functions:
   - name: board.moneyflow
     cn: 指定交易日板块资金流
@@ -228,6 +229,60 @@ functions:
       - 全市场收盘后日更（2025-04-15 起），覆盖涨跌家数、四板块涨跌停、炸板/封板率、连板高度、昨日涨停溢价与情绪阶段标签
       - 服务端已完成单位归一（率=小数、成交额=元），不重复换算；首两日无前日涨停池时 promotion_rate / prev_limit_up_premium 为 nil（不补 0）
       - 数据版本键缓存：最新交易日入库即换键，日内复跑走 memo 低成本返回
+  - name: board.limit_pool
+    cn: 每日涨跌停/炸板/连板个股池
+    kind: raw
+    layer: L0
+    markets: [cn]
+    params:
+      - {name: trade_date, type: string, required: false, default: "", desc: 交易日 YYYY-MM-DD（空=最新交易日）}
+      - {name: status, type: string, required: false, default: "", desc: 状态筛选 limit_up/limit_down/broken（空=全部）}
+      - {name: limit, type: int, required: false, default: 200, desc: 返回前 N 条（1–1000，默认 200；档内排序=涨停按连板数降序→炸板→跌停）}
+    ranges:
+      streak: [0, 100]
+      close: [0, 1.0e+4]
+      high: [0, 1.0e+4]
+      pct_chg: [-0.3, 0.3]
+      amount: [0, 1.0e+12]
+      turnover_rate: [0, 1]
+    returns:
+      desc: ARR · 个股涨跌停/炸板行（date/symbol/name/board/status/streak/close/high/pct_chg/amount/turnover_rate）
+      shape_ref: inventory
+    example: 'board.limit_pool("", "limit_up", 50)'
+    notes:
+      - 2025-04-15 起日频落库（与 market_breadth 同源双写，收盘后 17:30 更新）；历史日缓存 720h 不可变
+      - name 为当日历史简称（ST/摘帽回溯精确）；status=broken 为盘中触板未封住的炸板票
+      - 涨停首板 streak=1、二连板=2…；跌停/炸板 streak=0
+  - name: board.limit_pool_by_symbol
+    cn: 单票历史涨跌停/炸板记录
+    kind: raw
+    layer: L0
+    markets: [cn]
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码（也接受 .SH/.SZ/.BJ 后缀）}
+      - {name: limit, type: int, required: false, default: 60, desc: 最近 N 条事件（1–500，默认 60）}
+    ranges:
+      streak: [0, 100]
+      close: [0, 1.0e+4]
+      high: [0, 1.0e+4]
+      pct_chg: [-0.3, 0.3]
+      amount: [0, 1.0e+12]
+      turnover_rate: [0, 1]
+    returns:
+      desc: ARR · 单票历史涨跌停/炸板事件行（字段同 limit_pool，最新在前）
+      shape_ref: inventory
+    example: 'board.limit_pool_by_symbol("000158", 20)'
+    notes:
+      - 走 items_symbol 复合索引直查，成本随命中天数线性；数据版本键缓存（最新交易日入库即换键）
+  - name: board.fmt_limit_pool
+    internal: true
+    cn: 涨跌停个股池行规范化
+    layer: L1
+    params:
+      - {name: trade_day, type: string, required: true, desc: 交易日}
+      - {name: items, type: any, required: true, desc: 个股池原始明细行}
+    returns:
+      desc: ARR · 规范化个股涨跌停/炸板行（额=元、率=小数）
   - name: board.fmt_breadth
     internal: true
     cn: 市场广度行规范化

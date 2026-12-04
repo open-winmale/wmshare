@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 318,
+  "count": 320,
   "domains": [
     {
       "id": "corp.equity",
@@ -9120,6 +9120,258 @@
               "range": [
                 -0.3,
                 0.3
+              ]
+            }
+          ]
+        },
+        {
+          "name": "board.limit_pool",
+          "cn": "每日涨跌停/炸板/连板个股池",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "streak": [
+              0,
+              100
+            ],
+            "close": [
+              0,
+              10000.0
+            ],
+            "high": [
+              0,
+              10000.0
+            ],
+            "pct_chg": [
+              -0.3,
+              0.3
+            ],
+            "amount": [
+              0,
+              1000000000000.0
+            ],
+            "turnover_rate": [
+              0,
+              1
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "交易日 YYYY-MM-DD"
+            },
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "6 位股票代码"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "当日历史股票简称"
+            },
+            {
+              "name": "board",
+              "type": "string",
+              "optional": false,
+              "desc": "板块 main/main_st/chinext/star/bse"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "optional": false,
+              "desc": "状态 limit_up/limit_down/broken"
+            },
+            {
+              "name": "streak",
+              "type": "int",
+              "optional": false,
+              "desc": "连板高度(涨停首板=1,跌停/炸板=0)",
+              "range": [
+                0,
+                100
+              ]
+            },
+            {
+              "name": "close",
+              "type": "float64",
+              "optional": false,
+              "desc": "收盘价(元)",
+              "range": [
+                0,
+                10000.0
+              ]
+            },
+            {
+              "name": "high",
+              "type": "float64",
+              "optional": false,
+              "desc": "最高价(元)",
+              "range": [
+                0,
+                10000.0
+              ]
+            },
+            {
+              "name": "pct_chg",
+              "type": "float64",
+              "optional": false,
+              "desc": "涨跌幅(小数)",
+              "range": [
+                -0.3,
+                0.3
+              ]
+            },
+            {
+              "name": "amount",
+              "type": "float64",
+              "optional": true,
+              "desc": "成交额(元)",
+              "range": [
+                0,
+                1000000000000.0
+              ]
+            },
+            {
+              "name": "turnover_rate",
+              "type": "float64",
+              "optional": true,
+              "desc": "换手率(小数)",
+              "range": [
+                0,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "name": "board.limit_pool_by_symbol",
+          "cn": "单票历史涨跌停/炸板记录",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "streak": [
+              0,
+              100
+            ],
+            "close": [
+              0,
+              10000.0
+            ],
+            "high": [
+              0,
+              10000.0
+            ],
+            "pct_chg": [
+              -0.3,
+              0.3
+            ],
+            "amount": [
+              0,
+              1000000000000.0
+            ],
+            "turnover_rate": [
+              0,
+              1
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "交易日 YYYY-MM-DD"
+            },
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "6 位股票代码"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "当日历史股票简称"
+            },
+            {
+              "name": "board",
+              "type": "string",
+              "optional": false,
+              "desc": "板块 main/main_st/chinext/star/bse"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "optional": false,
+              "desc": "状态 limit_up/limit_down/broken"
+            },
+            {
+              "name": "streak",
+              "type": "int",
+              "optional": false,
+              "desc": "连板高度(涨停首板=1,跌停/炸板=0)",
+              "range": [
+                0,
+                100
+              ]
+            },
+            {
+              "name": "close",
+              "type": "float64",
+              "optional": false,
+              "desc": "收盘价(元)",
+              "range": [
+                0,
+                10000.0
+              ]
+            },
+            {
+              "name": "high",
+              "type": "float64",
+              "optional": false,
+              "desc": "最高价(元)",
+              "range": [
+                0,
+                10000.0
+              ]
+            },
+            {
+              "name": "pct_chg",
+              "type": "float64",
+              "optional": false,
+              "desc": "涨跌幅(小数)",
+              "range": [
+                -0.3,
+                0.3
+              ]
+            },
+            {
+              "name": "amount",
+              "type": "float64",
+              "optional": true,
+              "desc": "成交额(元)",
+              "range": [
+                0,
+                1000000000000.0
+              ]
+            },
+            {
+              "name": "turnover_rate",
+              "type": "float64",
+              "optional": true,
+              "desc": "换手率(小数)",
+              "range": [
+                0,
+                1
               ]
             }
           ]

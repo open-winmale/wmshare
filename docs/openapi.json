@@ -10950,6 +10950,254 @@
         }
       }
     },
+    "/board/limit_pool": {
+      "post": {
+        "operationId": "board_limit_pool",
+        "summary": "每日涨跌停/炸板/连板个股池明细（DataFrame，档内排序=涨停连板数降序→炸板→跌停）。",
+        "description": "打板与情绪结构分析场景：指定交易日（缺省=最新交易日）全市场涨停/跌停/炸板、名单逐票明细——当日历史简称（``name``，ST/摘帽按当日身份回溯）、板块、（``board`` ∈ main/main_st/chinext/star/bse）、状态（``status`` ∈、``limit_up`` / ``limit_down`` / ``broken``）、连板高度（``streak``，、涨停首板=1、二连板=2…，跌停/炸板=0）、收盘/最高价（元）、涨跌幅（小数）、、成交额（元）与换手率（小数，缺失为 NaN 不补 0）。、单票历史回溯用 ``limit_pool_by_symbol()``；全市场汇总面（涨停家数/封板率/、晋级率）用 ``market_breadth()``。、底层目录函数 `board.limit_pool`。SDK 调用：`cli.board.limit_pool(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "trade_date": {
+                    "type": "string",
+                    "description": "交易日 YYYY-MM-DD（空=最新交易日）"
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "``limit_up`` / ``limit_down`` / ``broken``（空=全部）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "返回前 N 条（1–1000，默认 200）"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "涨跌停个股池明细",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "交易日 YYYY-MM-DD"
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "description": "6 位股票代码"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "当日历史股票简称"
+                      },
+                      "board": {
+                        "type": "string",
+                        "description": "板块 main/main_st/chinext/star/bse"
+                      },
+                      "status": {
+                        "type": "string",
+                        "description": "状态 limit_up/limit_down/broken"
+                      },
+                      "streak": {
+                        "type": "integer",
+                        "description": "连板高度(涨停首板=1,跌停/炸板=0)"
+                      },
+                      "close": {
+                        "type": "number",
+                        "description": "收盘价(元)"
+                      },
+                      "high": {
+                        "type": "number",
+                        "description": "最高价(元)"
+                      },
+                      "pct_chg": {
+                        "type": "number",
+                        "description": "涨跌幅(小数)"
+                      },
+                      "amount": {
+                        "type": "number",
+                        "description": "成交额(元)"
+                      },
+                      "turnover_rate": {
+                        "type": "number",
+                        "description": "换手率(小数)"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "streak": [
+              0,
+              100
+            ],
+            "close": [
+              0,
+              10000.0
+            ],
+            "high": [
+              0,
+              10000.0
+            ],
+            "pct_chg": [
+              -0.3,
+              0.3
+            ],
+            "amount": [
+              0,
+              1000000000000.0
+            ],
+            "turnover_rate": [
+              0,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "/board/limit_pool_by_symbol": {
+      "post": {
+        "operationId": "board_limit_pool_by_symbol",
+        "summary": "单票历史涨跌停/炸板事件序列（DataFrame，最新在前）。",
+        "description": "个股打板强度回溯场景：一只票在窗口内的每次涨停（含连板高度）、跌停与、炸板事件逐条明细，字段与 ``limit_pool()`` 一致（``date`` 最新在前）。、当日全市场名单用 ``limit_pool()``。、底层目录函数 `board.limit_pool_by_symbol`。SDK 调用：`cli.board.limit_pool_by_symbol(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位裸码（也接受 .SH/.SZ/.BJ 后缀）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "最近 N 条事件（1–500，默认 60）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "单票涨跌停历史",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "交易日 YYYY-MM-DD"
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "description": "6 位股票代码"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "当日历史股票简称"
+                      },
+                      "board": {
+                        "type": "string",
+                        "description": "板块 main/main_st/chinext/star/bse"
+                      },
+                      "status": {
+                        "type": "string",
+                        "description": "状态 limit_up/limit_down/broken"
+                      },
+                      "streak": {
+                        "type": "integer",
+                        "description": "连板高度(涨停首板=1,跌停/炸板=0)"
+                      },
+                      "close": {
+                        "type": "number",
+                        "description": "收盘价(元)"
+                      },
+                      "high": {
+                        "type": "number",
+                        "description": "最高价(元)"
+                      },
+                      "pct_chg": {
+                        "type": "number",
+                        "description": "涨跌幅(小数)"
+                      },
+                      "amount": {
+                        "type": "number",
+                        "description": "成交额(元)"
+                      },
+                      "turnover_rate": {
+                        "type": "number",
+                        "description": "换手率(小数)"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "streak": [
+              0,
+              100
+            ],
+            "close": [
+              0,
+              10000.0
+            ],
+            "high": [
+              0,
+              10000.0
+            ],
+            "pct_chg": [
+              -0.3,
+              0.3
+            ],
+            "amount": [
+              0,
+              1000000000000.0
+            ],
+            "turnover_rate": [
+              0,
+              1
+            ]
+          }
+        }
+      }
+    },
     "/blocktrade/by_date": {
       "post": {
         "operationId": "blocktrade_by_date",

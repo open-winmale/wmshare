@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 214,
+    "core": 216,
     "composite": 23,
-    "docs_visible": 214,
+    "docs_visible": 216,
     "variants": 21,
     "domains": 32,
     "categories": [
@@ -25,14 +25,14 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 226,
-    "sampled": 237,
+    "test_ready": 228,
+    "sampled": 239,
     "samples_provenance": {
       "captured_at": "2026-12-04",
       "credentials": "maintainer",
-      "total_ec": 3182868.0,
-      "ok": 237,
-      "total": 237
+      "total_ec": 3185125.0,
+      "ok": 239,
+      "total": 239
     }
   },
   "namespaces": [
@@ -8116,6 +8116,348 @@
                 "up_ratio": 0.634
               }
             ]
+          }
+        },
+        {
+          "key": "board.limit_pool",
+          "ns": "board",
+          "method": "limit_pool",
+          "cn": "每日涨跌停/炸板/连板个股池",
+          "composite": false,
+          "desc": "每日涨跌停/炸板/连板个股池明细（DataFrame，档内排序=涨停连板数降序→炸板→跌停）。",
+          "params": [
+            {
+              "name": "trade_date",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "交易日 YYYY-MM-DD（空=最新交易日）"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "required": false,
+              "default": "''",
+              "desc": "``limit_up`` / ``limit_down`` / ``broken``（空=全部）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "200",
+              "desc": "返回前 N 条（1–1000，默认 200）"
+            }
+          ],
+          "intro": [
+            "打板与情绪结构分析场景：指定交易日（缺省=最新交易日）全市场涨停/跌停/炸板 名单逐票明细——当日历史简称（`name`，ST/摘帽按当日身份回溯）、板块 （`board` ∈ main/main_st/chinext/star/bse）、状态（`status` ∈ `limit_up` / `limit_down` / `broken`）、连板高度（`streak`， 涨停首板=1、二连板=2…，跌停/炸板=0）、收盘/最高价（元）、涨跌幅（小数）、 成交额（元）与换手率（小数，缺失为 NaN 不补 0）。",
+            "单票历史回溯用 `limit_pool_by_symbol()`；全市场汇总面（涨停家数/封板率/ 晋级率）用 `market_breadth()`。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "交易日 YYYY-MM-DD"
+              },
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "6 位股票代码"
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "当日历史股票简称"
+              },
+              {
+                "name": "board",
+                "type": "string",
+                "unit": null,
+                "desc": "板块 main/main_st/chinext/star/bse"
+              },
+              {
+                "name": "status",
+                "type": "string",
+                "unit": null,
+                "desc": "状态 limit_up/limit_down/broken"
+              },
+              {
+                "name": "streak",
+                "type": "int",
+                "unit": null,
+                "desc": "连板高度(涨停首板=1,跌停/炸板=0)"
+              },
+              {
+                "name": "close",
+                "type": "float",
+                "unit": null,
+                "desc": "收盘价(元)"
+              },
+              {
+                "name": "high",
+                "type": "float",
+                "unit": null,
+                "desc": "最高价(元)"
+              },
+              {
+                "name": "pct_chg",
+                "type": "float",
+                "unit": null,
+                "desc": "涨跌幅(小数)"
+              },
+              {
+                "name": "amount",
+                "type": "float",
+                "unit": null,
+                "desc": "成交额(元)"
+              },
+              {
+                "name": "turnover_rate",
+                "type": "float",
+                "unit": null,
+                "desc": "换手率(小数)"
+              }
+            ]
+          },
+          "notes": [
+            "2025-04-15 起日频落库（与 market_breadth 同源双写，收盘后 17:30 更新）；历史日缓存 720h 不可变",
+            "name 为当日历史简称（ST/摘帽回溯精确）；status=broken 为盘中触板未封住的炸板票",
+            "涨停首板 streak=1、二连板=2…；跌停/炸板 streak=0"
+          ],
+          "docs_visible": true,
+          "example": "cli.board.limit_pool(status=\"limit_up\", limit=5)",
+          "test": {
+            "kwargs": {
+              "status": "limit_up",
+              "limit": 5
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "xs.require(\"sys/board/init.xs\")",
+                "return board.limit_pool(\"\", \"limit_up\", 5)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "board.limit_pool",
+            "kwargs": {
+              "status": "limit_up",
+              "limit": 5
+            },
+            "ec": 2034.0,
+            "result": [
+              {
+                "amount": 6443822429.31,
+                "board": "main",
+                "close": 22.36,
+                "date": "2026-12-03",
+                "high": 22.36,
+                "name": "常山北明",
+                "pct_chg": 0.099852,
+                "status": "limit_up",
+                "streak": 6,
+                "symbol": "000158",
+                "turnover_rate": 0.181739
+              },
+              {
+                "amount": 839259119.17,
+                "board": "main",
+                "close": 5.7,
+                "date": "2026-12-03",
+                "high": 5.7,
+                "name": "红太阳",
+                "pct_chg": 0.100386,
+                "status": "limit_up",
+                "streak": 3,
+                "symbol": "000525",
+                "turnover_rate": 0.138228
+              },
+              {
+                "amount": 549009961.0,
+                "board": "star",
+                "close": 20.4,
+                "date": "2026-12-03",
+                "high": 20.4,
+                "name": "山石网科",
+                "pct_chg": 0.2,
+                "status": "limit_up",
+                "streak": 2,
+                "symbol": "688030",
+                "turnover_rate": 0.158888
+              },
+              {
+                "amount": 299642692.83,
+                "board": "main",
+                "close": 3.61,
+                "date": "2026-12-03",
+                "high": 3.61,
+                "name": "华映科技",
+                "pct_chg": 0.10061,
+                "status": "limit_up",
+                "streak": 2,
+                "symbol": "000536",
+                "turnover_rate": 0.030095
+              },
+              {
+                "amount": 1268624473.84,
+                "board": "main",
+                "close": 12.6,
+                "date": "2026-12-03",
+                "high": 12.6,
+                "name": "荣联科技",
+                "pct_chg": 0.100437,
+                "status": "limit_up",
+                "streak": 2,
+                "symbol": "002642",
+                "turnover_rate": 0.156741
+              }
+            ]
+          }
+        },
+        {
+          "key": "board.limit_pool_by_symbol",
+          "ns": "board",
+          "method": "limit_pool_by_symbol",
+          "cn": "单票历史涨跌停/炸板记录",
+          "composite": false,
+          "desc": "单票历史涨跌停/炸板事件序列（DataFrame，最新在前）。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位裸码（也接受 .SH/.SZ/.BJ 后缀）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "60",
+              "desc": "最近 N 条事件（1–500，默认 60）"
+            }
+          ],
+          "intro": [
+            "个股打板强度回溯场景：一只票在窗口内的每次涨停（含连板高度）、跌停与 炸板事件逐条明细，字段与 `limit_pool()` 一致（`date` 最新在前）。 当日全市场名单用 `limit_pool()`。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "交易日 YYYY-MM-DD"
+              },
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "6 位股票代码"
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "当日历史股票简称"
+              },
+              {
+                "name": "board",
+                "type": "string",
+                "unit": null,
+                "desc": "板块 main/main_st/chinext/star/bse"
+              },
+              {
+                "name": "status",
+                "type": "string",
+                "unit": null,
+                "desc": "状态 limit_up/limit_down/broken"
+              },
+              {
+                "name": "streak",
+                "type": "int",
+                "unit": null,
+                "desc": "连板高度(涨停首板=1,跌停/炸板=0)"
+              },
+              {
+                "name": "close",
+                "type": "float",
+                "unit": null,
+                "desc": "收盘价(元)"
+              },
+              {
+                "name": "high",
+                "type": "float",
+                "unit": null,
+                "desc": "最高价(元)"
+              },
+              {
+                "name": "pct_chg",
+                "type": "float",
+                "unit": null,
+                "desc": "涨跌幅(小数)"
+              },
+              {
+                "name": "amount",
+                "type": "float",
+                "unit": null,
+                "desc": "成交额(元)"
+              },
+              {
+                "name": "turnover_rate",
+                "type": "float",
+                "unit": null,
+                "desc": "换手率(小数)"
+              }
+            ]
+          },
+          "notes": [
+            "走 items_symbol 复合索引直查，成本随命中天数线性；数据版本键缓存（最新交易日入库即换键）"
+          ],
+          "docs_visible": true,
+          "example": "cli.board.limit_pool_by_symbol(\"600519\", limit=5)",
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 5
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "xs.require(\"sys/board/init.xs\")",
+                "return board.limit_pool_by_symbol(\"600519\", 5)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "board.limit_pool_by_symbol",
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 5
+            },
+            "ec": 223.0,
+            "result": []
           }
         }
       ],

@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——417 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——420 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -5419,6 +5419,74 @@ class BoardApi(_Api):
             rows = _sort_rows_by_date(rows, "date")
         return _out(rows, raw=_raw, _fields=_fields)
 
+    def limit_pool(
+        self,
+        trade_date: str | None = None,
+        status: str = "",
+        limit: int = 200,
+        *,
+        _raw: bool = False,
+        _fields: Any = None,
+    ) -> Any:
+        """每日涨跌停/炸板/连板个股池明细（DataFrame，档内排序=涨停连板数降序→炸板→跌停）。
+
+        打板与情绪结构分析场景：指定交易日（缺省=最新交易日）全市场涨停/跌停/炸板
+        名单逐票明细——当日历史简称（``name``，ST/摘帽按当日身份回溯）、板块
+        （``board`` ∈ main/main_st/chinext/star/bse）、状态（``status`` ∈
+        ``limit_up`` / ``limit_down`` / ``broken``）、连板高度（``streak``，
+        涨停首板=1、二连板=2…，跌停/炸板=0）、收盘/最高价（元）、涨跌幅（小数）、
+        成交额（元）与换手率（小数，缺失为 NaN 不补 0）。
+
+        单票历史回溯用 ``limit_pool_by_symbol()``；全市场汇总面（涨停家数/封板率/
+        晋级率）用 ``market_breadth()``。
+
+        :param trade_date: 交易日 YYYY-MM-DD（空=最新交易日）
+        :param status: ``limit_up`` / ``limit_down`` / ``broken``（空=全部）
+        :param limit: 返回前 N 条（1–1000，默认 200）
+        :param _raw: True 返回原始行列表，跳过 DataFrame 包装
+        :param _fields: 列投影（字段名列表或逗号串）
+        """
+        _require_cn_market(self._c, "board.limit_pool")
+        rt = str(status or "").strip()
+        if rt not in {"", "limit_up", "limit_down", "broken"}:
+            raise UsageError(
+                f"status={status!r} 非法；可选 limit_up / limit_down / broken 或空串",
+                code="range",
+            )
+        if limit < 1 or limit > 1000:
+            raise LimitError(
+                f"limit={limit} 超出单次上限 1..1000", code="limit")
+        return _out(self._c.call("board.limit_pool", trade_date=trade_date or "",
+                                 status=rt, limit=limit),
+                    raw=_raw, _fields=_fields)
+
+    def limit_pool_by_symbol(
+        self,
+        symbol: str,
+        limit: int = 60,
+        *,
+        _raw: bool = False,
+        _fields: Any = None,
+    ) -> Any:
+        """单票历史涨跌停/炸板事件序列（DataFrame，最新在前）。
+
+        个股打板强度回溯场景：一只票在窗口内的每次涨停（含连板高度）、跌停与
+        炸板事件逐条明细，字段与 ``limit_pool()`` 一致（``date`` 最新在前）。
+        当日全市场名单用 ``limit_pool()``。
+
+        :param symbol: 6 位裸码（也接受 .SH/.SZ/.BJ 后缀）
+        :param limit: 最近 N 条事件（1–500，默认 60）
+        :param _raw: True 返回原始行列表，跳过 DataFrame 包装
+        :param _fields: 列投影（字段名列表或逗号串）
+        """
+        _require_cn_market(self._c, "board.limit_pool_by_symbol")
+        if limit < 1 or limit > 500:
+            raise LimitError(
+                f"limit={limit} 超出单次上限 1..500", code="limit")
+        return _out(self._c.call("board.limit_pool_by_symbol", sym=symbol,
+                                 limit=limit),
+                    raw=_raw, _fields=_fields)
+
 
 class BlocktradeApi(_Api):
     """A 股大宗交易（日频全市场，成交额降序；额=元/量=股/价=元）。
@@ -6212,6 +6280,8 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "board", "concept_members", "概念成份股", "board.concept_members"),
     ("market", "board", "concept_list", "概念板块目录", "board.concept_list"),
     ("market", "board", "market_breadth", "全市场每日广度与涨跌停情绪", "board.market_breadth"),
+    ("market", "board", "limit_pool", "每日涨跌停/炸板/连板个股池", "board.limit_pool"),
+    ("market", "board", "limit_pool_by_symbol", "单票历史涨跌停/炸板记录", "board.limit_pool_by_symbol"),
     ("market", "blocktrade", "by_date", "指定交易日大宗交易", "blocktrade.by_date"),
     ("market", "blocktrade", "by_symbol", "单票大宗交易历史",
      "blocktrade.by_symbol"),

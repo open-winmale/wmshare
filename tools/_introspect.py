@@ -123,6 +123,8 @@ METHOD_EXAMPLE_VALUES = {
     ("calendar", "next"): {"date": '"2026-01-30"', "n": "3"},
     # 市场广度与财经日历（2026-12-04）：limit=5 精炼样本，财经日历筛重要经济数据演示公布/预测/前值形态
     ("board", "market_breadth"): {"limit": "5", "_skip": ("begin", "end")},
+    ("board", "limit_pool"): {"status": '"limit_up"', "limit": "5", "_skip": ("trade_date",)},
+    ("board", "limit_pool_by_symbol"): {"symbol": '"000158"', "limit": "5"},
     ("macro", "calendar"): {"importance": "3", "record_type": '"economic"', "limit": "5", "_skip": ("begin", "end", "country")},
     ("moneyflow", "hsgt"): {"limit": "5", "_skip": ("begin", "end")},
     ("moneyflow", "market"): {"limit": "5", "_skip": ("begin", "end")},

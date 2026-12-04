@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "01bf08bb",
+ "upstream_rev": "700ac713",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -173,7 +173,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 431,
+ "function_count": 434,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -600,6 +600,90 @@
    ]
   },
   {
+   "name": "board.fmt_limit_pool",
+   "cn": "涨跌停个股池行规范化",
+   "example": "board.fmt_limit_pool(\"2026-12-03\", items)",
+   "returns": "ARR · 规范化涨跌停个股行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "涨跌停个股池明细",
+    "items": {
+     "kind": "object",
+     "cn": "个股涨跌停行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日 YYYY-MM-DD"
+      },
+      {
+       "name": "symbol",
+       "type": "string",
+       "cn": "6 位股票代码"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "当日历史股票简称"
+      },
+      {
+       "name": "board",
+       "type": "string",
+       "cn": "板块 main/main_st/chinext/star/bse"
+      },
+      {
+       "name": "status",
+       "type": "string",
+       "cn": "状态 limit_up/limit_down/broken"
+      },
+      {
+       "name": "streak",
+       "type": "int",
+       "cn": "连板高度(涨停首板=1,跌停/炸板=0)"
+      },
+      {
+       "name": "close",
+       "type": "float64",
+       "cn": "收盘价(元)"
+      },
+      {
+       "name": "high",
+       "type": "float64",
+       "cn": "最高价(元)"
+      },
+      {
+       "name": "pct_chg",
+       "type": "float64",
+       "cn": "涨跌幅(小数)"
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "成交额(元)",
+       "optional": true
+      },
+      {
+       "name": "turnover_rate",
+       "type": "float64",
+       "cn": "换手率(小数)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": null,
+   "params": [
+    {
+     "name": "trade_day",
+     "type": "string"
+    },
+    {
+     "name": "items",
+     "type": "any"
+    }
+   ]
+  },
+  {
    "name": "board.fmt_maps",
    "cn": "板块资金流行规范化",
    "example": "board.fmt_maps(board.moneyflow_last(\"ths_concept\", 10))",
@@ -728,6 +812,178 @@
    "params": [
     {
      "name": "rows",
+     "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "board.limit_pool",
+   "cn": "每日涨跌停/炸板/连板个股池",
+   "example": "board.limit_pool(\"\", \"limit_up\", 50)",
+   "returns": "ARR · 个股涨跌停/炸板明细行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "涨跌停个股池明细",
+    "items": {
+     "kind": "object",
+     "cn": "个股涨跌停行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日 YYYY-MM-DD"
+      },
+      {
+       "name": "symbol",
+       "type": "string",
+       "cn": "6 位股票代码"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "当日历史股票简称"
+      },
+      {
+       "name": "board",
+       "type": "string",
+       "cn": "板块 main/main_st/chinext/star/bse"
+      },
+      {
+       "name": "status",
+       "type": "string",
+       "cn": "状态 limit_up/limit_down/broken"
+      },
+      {
+       "name": "streak",
+       "type": "int",
+       "cn": "连板高度(涨停首板=1,跌停/炸板=0)"
+      },
+      {
+       "name": "close",
+       "type": "float64",
+       "cn": "收盘价(元)"
+      },
+      {
+       "name": "high",
+       "type": "float64",
+       "cn": "最高价(元)"
+      },
+      {
+       "name": "pct_chg",
+       "type": "float64",
+       "cn": "涨跌幅(小数)"
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "成交额(元)",
+       "optional": true
+      },
+      {
+       "name": "turnover_rate",
+       "type": "float64",
+       "cn": "换手率(小数)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": 0,
+   "params": [
+    {
+     "name": "trade_date",
+     "type": "any"
+    },
+    {
+     "name": "status",
+     "type": "any"
+    },
+    {
+     "name": "limit",
+     "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "board.limit_pool_by_symbol",
+   "cn": "单票历史涨跌停/炸板记录",
+   "example": "board.limit_pool_by_symbol(\"000158\", 20)",
+   "returns": "ARR · 单票涨跌停/炸板事件行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "单票涨跌停历史",
+    "items": {
+     "kind": "object",
+     "cn": "个股涨跌停行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日 YYYY-MM-DD"
+      },
+      {
+       "name": "symbol",
+       "type": "string",
+       "cn": "6 位股票代码"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "当日历史股票简称"
+      },
+      {
+       "name": "board",
+       "type": "string",
+       "cn": "板块 main/main_st/chinext/star/bse"
+      },
+      {
+       "name": "status",
+       "type": "string",
+       "cn": "状态 limit_up/limit_down/broken"
+      },
+      {
+       "name": "streak",
+       "type": "int",
+       "cn": "连板高度(涨停首板=1,跌停/炸板=0)"
+      },
+      {
+       "name": "close",
+       "type": "float64",
+       "cn": "收盘价(元)"
+      },
+      {
+       "name": "high",
+       "type": "float64",
+       "cn": "最高价(元)"
+      },
+      {
+       "name": "pct_chg",
+       "type": "float64",
+       "cn": "涨跌幅(小数)"
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "成交额(元)",
+       "optional": true
+      },
+      {
+       "name": "turnover_rate",
+       "type": "float64",
+       "cn": "换手率(小数)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "any"
+    },
+    {
+     "name": "limit",
      "type": "any"
     }
    ]

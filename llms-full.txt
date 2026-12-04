@@ -20,12 +20,14 @@
 
 ## 单位与守护声明（机器可读）
 
-> 共 119 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
+> 共 121 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
 
 - `blocktrade.by_date`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
 - `blocktrade.by_symbol`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
 - `board.concept_list`: {"ranges": {"count": [0, 5000]}}
 - `board.concept_members`: {"ranges": {"close": [0, 10000.0], "percent": [-2, 2]}}
+- `board.limit_pool`: {"ranges": {"amount": [0, 1000000000000.0], "close": [0, 10000.0], "high": [0, 10000.0], "pct_chg": [-0.3, 0.3], "streak": [0, 100], "turnover_rate": [0, 1]}}
+- `board.limit_pool_by_symbol`: {"ranges": {"amount": [0, 1000000000000.0], "close": [0, 10000.0], "high": [0, 10000.0], "pct_chg": [-0.3, 0.3], "streak": [0, 100], "turnover_rate": [0, 1]}}
 - `board.market_breadth`: {"ranges": {"above_ma20_ratio": [0, 1], "above_ma60_ratio": [0, 1], "alive": [0, 20000], "amount": [0, 20000000000000.0], "broken_limit_up": [0, 5000], "cybz_chg": [-0.3, 0.3], "down": [0, 20000], "down_ratio": [0, 1], "flat": [0, 20000], "hi60": [0, 20000], "hi_lo_60_diff": [-20000, 20000], "hs300_chg": [-0.3, 0.3], "limit_down": [0, 5000], "limit_up": [0, 5000], "lo60": [0, 20000], "max_streak": [0, 100], "median_chg": [-0.3, 0.3], "prev_limit_up_premium": [-0.5, 0.5], "promotion_rate": [0, 1], "seal_rate": [0, 1], "shzs_chg": [-0.3, 0.3], "star50_chg": [-0.3, 0.3], "streak_up": [0, 5000], "szcz_chg": [-0.3, 0.3], "up": [0, 20000], "up_ratio": [0, 1]}}
 - `board.moneyflow`: {"ranges": {"buy_elg": [-1000000000000.0, 1000000000000.0], "buy_lg": [-1000000000000.0, 1000000000000.0], "buy_md": [-1000000000000.0, 1000000000000.0], "buy_sm": [-1000000000000.0, 1000000000000.0], "company_num": [0, 5000], "index_close": [0, 1000000.0], "net_amount": [-1000000000000.0, 1000000000000.0], "net_buy": [0, 1000000000000.0], "net_sell": [0, 1000000000000.0], "pct_change": [-1, 1], "pct_change_stock": [-1, 1], "rank": [0, 5000]}}
 - `board.moneyflow_last`: {"ranges": {"net_amount": [-1000000000000.0, 1000000000000.0]}}
@@ -223,8 +225,8 @@
 
 ## 包含什么数据
 
-随包离线目录：**32 个数据域 · 417 个底层函数 · 2990 个指标代码**
-（上游 inventory 431 = 417 对外 + 14 个 internal helper）；友好层 **214 个核心接口**，
+随包离线目录：**32 个数据域 · 420 个底层函数 · 2990 个指标代码**
+（上游 inventory 434 = 420 对外 + 14 个 internal helper）；友好层 **216 个核心接口**，
 按使用视角组织为 11 个指标组、78 个精选常用指标代码。全库统一口径：率=小数（指标层
 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
@@ -386,8 +388,8 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
 ## 给 AI / Agent
 
 - **先查目录再写代码**：`python3 -c "import wmshare; print(wmshare.load().search('股息'))"`
-- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 237 个 friendly API**
-  （214 登记 + 23 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
+- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 239 个 friendly API**
+  （216 登记 + 23 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
   配置：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`
   （提示后粘贴 API Key，`wmshare-mcp doctor` 体检）；最小配置
   `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。接入路径见 [AI.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)。
@@ -553,7 +555,7 @@ cat.metrics_in_group("dividend")                         # 指标组内全部精
 | 行业目录 / 行业成分 | `cli.stocks.industries(1)`（申万/恒生；美股目录树暂缺）/ `cli.stocks.industry_members("银行")`（中文名或代码 S48） |
 | 少量标的单批（≤500） | `cli.call_batch("kline.snapshot", ["600519", "000001"])` 或任意单标的接口传 list：`cli.kline.last(["600519", "000001"])`；`to_df()` 出每标的一行长表 |
 
-完整 214 个核心接口 + 23 个组合接口（可转债 3 + 回测 1 + 报表 7〔三加一 + 附注明细/覆盖角标 + 会计政策卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与
+完整 216 个核心接口 + 23 个组合接口（可转债 3 + 回测 1 + 报表 7〔三加一 + 附注明细/覆盖角标 + 会计政策卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与
 docs/API.md（参考）；pip 用户用 `cat.search(...)` / `cat.function(...)` 查（同一份合同）。
 全量指标码（2990 个）按数据类型分章的导航、命名语法与死码清单见 docs/INDICATORS.md（生成物）。
 
@@ -666,7 +668,7 @@ cp -r "$(python3 -c 'import wmshare; print(wmshare.skill_dir())')" ~/.agents/ski
 
 本指南是 **how-to + 解释层**：会做什么 → 怎么做好。其他层各有其位——
 教程看 [README](https://raw.githubusercontent.com/open-winmale/wmshare/main/README.md) 与 [examples/](https://raw.githubusercontent.com/open-winmale/wmshare/main/examples/README.md)（可运行课程），
-接口参考看 [API.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)（按资产类别分章的 214 个核心接口，生成物），
+接口参考看 [API.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)（按资产类别分章的 216 个核心接口，生成物），
 AI 用法看 [AI.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)。
 
 > 代码块里的输出注释都是**真实运行结果**（2026-10-29，cn 市场，免费档凭证），
@@ -703,9 +705,9 @@ export WMSHARE_CLIENT_ID=<AppId> WMSHARE_CLIENT_SECRET=<API Key>
 
 ### 2.1 双层 API：门面 + 目录
 
-- **门面层** `cli.<命名空间>.<方法>()`：34 个命名空间、214 个核心接口，方法名动宾化可猜
+- **门面层** `cli.<命名空间>.<方法>()`：34 个命名空间、216 个核心接口，方法名动宾化可猜
   （`kline.bars`、`dividend.yield_ttm`、`screener.screen_limit_up`）。
-- **目录层** `cli.call("<域>.<函数名>", ...)`：417 个底层函数按目录合同直调，
+- **目录层** `cli.call("<域>.<函数名>", ...)`：420 个底层函数按目录合同直调，
   参数名以 `cat.function(name)["params"]` 为准。**取数优先走门面**——门面带默认值、
   上限预检与成本估算；`cli.call` 直调会绕过这些保护，参数（尤其 `limit`）自行负责。
   门面未包装的函数经属性直达
@@ -1739,7 +1741,7 @@ wmshare 取数代码**。优先用 MCP；没有 MCP 时用 skill 或文档上下
 - **目录先行**：指标码与函数可编程检索（`cat.search("中文")`），AI 不需要"背"接口，
   查一下再用；编造的码在发请求前就被 `CatalogError` 拦下。
 - **本地 MCP server**：29 个 task tools 覆盖发现、行情、财务、治理、披露、收息、估值、
-  ETF、回测、宏观、龙虎榜、期货、公告结构化与批量；全部 237 个 friendly API（214 登记 +
+  ETF、回测、宏观、龙虎榜、期货、公告结构化与批量；全部 239 个 friendly API（216 登记 +
   23 个组合接口）均可经 `wmshare_call(mode="api")` 兜底（macro 长尾与
   `cbond.article/figures` 仅网关路径）。输出统一 units/rows/next_action。
   结果是**结构化行数组**（DataFrame 在 MCP 边界统一转 records，NaN/NaT→null，
@@ -1901,7 +1903,7 @@ python3 -c "import wmshare; print(wmshare.load().metric('\$PE_TTM_LAST'))"
 
 <!-- GENERATED by tools/gen_api_docs.py — do not hand-edit -->
 
-共 **32** 个数据域 · **214** 个核心接口 · **11** 个指标组（指标目录全量 2990 个指标代码）；全量 417 个底层函数见文末折叠附录。核心接口按资产类别分章，每接口一节（输入参数 / 输出字段 / 示例）。
+共 **32** 个数据域 · **216** 个核心接口 · **11** 个指标组（指标目录全量 2990 个指标代码）；全量 420 个底层函数见文末折叠附录。核心接口按资产类别分章，每接口一节（输入参数 / 输出字段 / 示例）。
 
 ## 能力总览
 
@@ -1998,7 +2000,7 @@ cat.function("bonus.snapshot_yield_ttm")["params"]   # 函数合同：参数/返
 
 **三原则**：① 批次只能同一市场（跨市场混批 SDK 直接报错）；② 容错用批级`on_batch_error="skip"`（跳过失败批继续），**不要**用 `call_batch(on_error="skip")`——它是票级逐票请求，会放大请求数正好制造 429；③ 单批撞 `CALC_LIMIT_EXCEEDED`（算力超限）减小 `batch_size`，遇 429 停止并按消息里的 `codes[done:]` 续跑。
 
-**指标码不是批量 `name`**：`name` 必须是目录函数名（417 个，如 `kline.snapshot`），传 `indicator.get` 会报 CatalogError。一票多码用 `cli.indicator.metrics(sym, codes)`；全市场指标码没有批量入口，需逐票调用（指标取数是按 `(标的, 码)` 寻址，不是按标的切片）。
+**指标码不是批量 `name`**：`name` 必须是目录函数名（420 个，如 `kline.snapshot`），传 `indicator.get` 会报 CatalogError。一票多码用 `cli.indicator.metrics(sym, codes)`；全市场指标码没有批量入口，需逐票调用（指标取数是按 `(标的, 码)` 寻址，不是按标的切片）。
 
 ```python
 codes = [r["symbol"] for r in cli.stocks.list()]      # 全市场代码池（A 股 5,375 家）
@@ -3548,6 +3550,73 @@ A 股全市场每日广度与涨跌停情绪（DataFrame，date 升序）。
 
 ```python
 cli.board.market_breadth(limit=5)
+```
+
+#### `cli.board.limit_pool` — 每日涨跌停/炸板/连板个股池
+
+每日涨跌停/炸板/连板个股池明细（DataFrame，档内排序=涨停连板数降序→炸板→跌停）。
+
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `trade_date` | string | 否 | `None` | 交易日 YYYY-MM-DD（空=最新交易日） |
+| `status` | string | 否 | `''` | ``limit_up`` / ``limit_down`` / ``broken``（空=全部） |
+| `limit` | integer | 否 | `200` | 返回前 N 条（1–1000，默认 200） |
+
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `date` | string | — | — | 交易日 YYYY-MM-DD |
+| `symbol` | string | — | — | 6 位股票代码 |
+| `name` | string | — | — | 当日历史股票简称 |
+| `board` | string | — | — | 板块 main/main_st/chinext/star/bse |
+| `status` | string | — | — | 状态 limit_up/limit_down/broken |
+| `streak` | int | — | [0, 100] | 连板高度(涨停首板=1,跌停/炸板=0) |
+| `close` | float | — | [0, 10000] | 收盘价(元) |
+| `high` | float | — | [0, 10000] | 最高价(元) |
+| `pct_chg` | float | — | [-0.3, 0.3] | 涨跌幅(小数) |
+| `amount` | float? | — | [0, 1e+12] | 成交额(元) |
+| `turnover_rate` | float? | — | [0, 1] | 换手率(小数) |
+
+**示例**
+
+```python
+cli.board.limit_pool(status="limit_up", limit=5)
+```
+
+#### `cli.board.limit_pool_by_symbol` — 单票历史涨跌停/炸板记录
+
+单票历史涨跌停/炸板事件序列（DataFrame，最新在前）。
+
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | 是 | — | 6 位裸码（也接受 .SH/.SZ/.BJ 后缀） |
+| `limit` | integer | 否 | `60` | 最近 N 条事件（1–500，默认 60） |
+
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `date` | string | — | — | 交易日 YYYY-MM-DD |
+| `symbol` | string | — | — | 6 位股票代码 |
+| `name` | string | — | — | 当日历史股票简称 |
+| `board` | string | — | — | 板块 main/main_st/chinext/star/bse |
+| `status` | string | — | — | 状态 limit_up/limit_down/broken |
+| `streak` | int | — | [0, 100] | 连板高度(涨停首板=1,跌停/炸板=0) |
+| `close` | float | — | [0, 10000] | 收盘价(元) |
+| `high` | float | — | [0, 10000] | 最高价(元) |
+| `pct_chg` | float | — | [-0.3, 0.3] | 涨跌幅(小数) |
+| `amount` | float? | — | [0, 1e+12] | 成交额(元) |
+| `turnover_rate` | float? | — | [0, 1] | 换手率(小数) |
+
+**示例**
+
+```python
+cli.board.limit_pool_by_symbol("600519", limit=5)
 ```
 
 ### A 股大宗交易（`cli.blocktrade`）
@@ -8965,13 +9034,15 @@ cli.info.profile("600519")
 - **大宗交易 域**：行内只有证券代码（无简称）；要名称请用 cli.stocks.list 或 cli.info.profile 关联；单日榜按成交额降序取前 N；单票历史按日期收集、SDK 门面统一升序（date 升序）；买卖方为营业部/机构名称原文；同一交易日同票可有多笔（不同价格/买卖方）；B 股（900xxx.SH / 200xxx.SZ）price 为外币报价（美元/港币）、amount 仍为人民币， price×volume≠amount 属正常口径差；本接口不做汇率换算，跨市场比较需自行折算；2010 年至今全量（约 3,900 个交易日 / 60 万行）；早于 2010 年上游无数据
 - `blocktrade.by_date`（指定交易日大宗交易）：非交易日/未采集日返回空数组；同一票多笔各一行
 - `blocktrade.by_symbol`（单票大宗交易历史）：以最新落库交易日做数据版本键缓存（历史只增不改，落库即换键）
-- **板块资金流 域**：来源 src ∈ ths_concept（ths 概念 386 行/日）/ ths_industry（ths 行业 90 行/日）/ dc（dc 概念+行业 1,081 行/日，content_type 区分）；单日榜按 net_amount 降序取前 N，不是时间序列；ths 与 dc 板块代码/名称不互通，不做跨源映射；ths 有买卖总额与领涨股涨跌幅，dc 有四档单量金额与净额占比；缺失字段 nil（不补 0）；市场广度 market_breadth（2025-04-15 起，日频，每交易日收盘后更新）：涵盖全市场涨跌家数、四板块涨跌停（主板 10% / 主板 ST 2026-05-06 起 5%→10% / 创业板与科创板 20% / 北交所 30%）、炸板与封板率、连板高度、昨日涨停晋级率与溢价、情绪阶段标签及五大指数涨跌；额=元、率=小数，缺失数值返回 nil（不补 0）
+- **板块资金流 域**：来源 src ∈ ths_concept（ths 概念 386 行/日）/ ths_industry（ths 行业 90 行/日）/ dc（dc 概念+行业 1,081 行/日，content_type 区分）；单日榜按 net_amount 降序取前 N，不是时间序列；ths 与 dc 板块代码/名称不互通，不做跨源映射；ths 有买卖总额与领涨股涨跌幅，dc 有四档单量金额与净额占比；缺失字段 nil（不补 0）；市场广度 market_breadth（2025-04-15 起，日频，每交易日收盘后更新）：涵盖全市场涨跌家数、四板块涨跌停（主板 10% / 主板 ST 2026-05-06 起 5%→10% / 创业板与科创板 20% / 北交所 30%）、炸板与封板率、连板高度、昨日涨停晋级率与溢价、情绪阶段标签及五大指数涨跌；额=元、率=小数，缺失数值返回 nil（不补 0）；涨跌停个股池 limit_pool / limit_pool_by_symbol（2025-04-15 起，与广度表同源双写）：指定/最新交易日全市场涨跌停/炸板/连板名单（status ∈ limit_up/limit_down/broken，连板数 streak 涨停首板=1），name 为当日历史简称（非现名回溯）；单票历史走 items_symbol 索引直查
 - `board.moneyflow`（指定交易日板块资金流）：空日期/未知 src 返回空数组；非交易日无该档 → 空
 - `board.moneyflow_last`（最新交易日板块资金流）：以该来源最新 trade_date 做数据版本键缓存，落库即换键（复跑近乎免费）
 - `board.concepts_of`（单票概念标签）：当前截面（上游只给最新标签，无 PIT 历史）；索引点查 ≈90 EC；概念名含指数/风格标签（HS300_/MSCI中国/融资融券…），不做概念/风格分流
 - `board.concept_members`（概念成份股）：名称包含匹配（"白酒" 命中 白酒/白酒概念 等标签）；无命中返回空数组；索引全表扫描：冷 ≈8 万 EC、当日复跑走 memo ≈200 EC；停牌股也在成份内
 - `board.concept_list`（概念板块目录）：周更物化档（周六 09:00 分片 / 09:15 merge，TTL 720h；读 memo 点查，成本以 estimate_cost 为准）；members 物化序无序，SDK 门面本地升序排序；与 concepts_of/concept_members 同源（上游概念标签口径），含指数/风格标签不分流；当前截面无 PIT 历史；未物化（首跑前）返回受控错误并引导等 cron，不静默空表
 - `board.market_breadth`（全市场每日广度与涨跌停情绪）：全市场收盘后日更（2025-04-15 起），覆盖涨跌家数、四板块涨跌停、炸板/封板率、连板高度、昨日涨停溢价与情绪阶段标签；服务端已完成单位归一（率=小数、成交额=元），不重复换算；首两日无前日涨停池时 promotion_rate / prev_limit_up_premium 为 nil（不补 0）；数据版本键缓存：最新交易日入库即换键，日内复跑走 memo 低成本返回
+- `board.limit_pool`（每日涨跌停/炸板/连板个股池）：2025-04-15 起日频落库（与 market_breadth 同源双写，收盘后 17:30 更新）；历史日缓存 720h 不可变；name 为当日历史简称（ST/摘帽回溯精确）；status=broken 为盘中触板未封住的炸板票；涨停首板 streak=1、二连板=2…；跌停/炸板 streak=0
+- `board.limit_pool_by_symbol`（单票历史涨跌停/炸板记录）：走 items_symbol 复合索引直查，成本随命中天数线性；数据版本键缓存（最新交易日入库即换键）
 - **交易日历 域**：可用性：cn / hk / us 三市场全覆盖（1.1.0 起按 market 路由，1.2.0 补齐 hk 港交所年历）；days 返回 date 升序（旧→新，2.0 标准）；跨年区间自动合并年档， 年档缺失（如次年历未灌）按空处理——返回行数即覆盖度，**返空不代表休市**；hk 档来自港交所年历（香港回归纪念日/佛诞/重阳/圣诞/复活节等休市）；us 档来自 NYSE 年历 （感恩节/独立日/圣诞等休市），均只含交易日行，与 A 股档同形（is_open 由「有行」表达）；next 交易日不足 N 个时如实返回（LEN 判断），绝不静默循环补齐
 - **可转债 域**：可用性：仅 A 股（沪深可转债）；quote_list/latest_quotes/board 为全市场快照（按日更新）；of_stock 按正股取关联债；在市判据用 outstanding 字段（余额>0 且未到期）。仅判 remainSize>0 会把已到期债当在标；callHits 统计正股无复权收盘 ≥ 强赎触发价的近 30 个交易日天数，仅股价已跨线时返回；勿以单日价判定已满足；resetFloor / resetMeeting 等 reset* 字段取自 resetEvent（仍在进行中的下修提议），不是 event；event 是最新一条公告，不分类型——回售/转股结果会挤掉下修提议，取下修信息须用 resetEvent；kline_window 返回 store 列式窗口（open/close/high/low/volume/amount），samplingName 为降序需自行反转；min1_live 为缓存命中制，miss 返回 nil；event_list 深度是 90 个 YEAR_DAY 文档（约 111 自然日），更老的条款公告不在返回内；board 不含 volume/amount——成交额与换手率须经 kline_window 批量取（call_batch，每批 ≤120 只）；board 不含债券信用评级、基金持仓、正股流通市值；需评级时用 notice 域公告原文抽取，勿以其他指标冒充；kline_window 可批量：标的参数名为 code，call_batch 一次 eval 拼 MAP 即覆盖全表（省请求次数，不省 EC）
 - `cbond.board`（转债全市场面板（快照+最新事件+盘中价+callHits+下修地板价））：bondPercent 仅盘中 live 命中时返回；callHits 仅正股收盘已跨触发价时返回；缓存读（m_cbond_board:v1，cron 预热），盘中债价 overlay 分钟级新鲜度
