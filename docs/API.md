@@ -2455,7 +2455,7 @@ cli.cbond.holders("123291")
 **示例**
 
 ```python
-cli.cbond.latest_share("123291")
+cli.cbond.latest_share("127110")
 ```
 
 #### `cli.cbond.price_steps` — 单债转股价全历史台阶

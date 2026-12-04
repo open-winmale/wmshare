@@ -4,7 +4,7 @@
   "provenance": {
     "captured_at": "2026-12-04",
     "credentials": "maintainer",
-    "total_ec": 3186687.0,
+    "total_ec": 3187601.0,
     "ok": 240,
     "total": 240
   },
@@ -15208,14 +15208,6 @@
       "result": {}
     },
     {
-      "key": "cbond.latest_share",
-      "kwargs": {
-        "symbol": "123291"
-      },
-      "ec": 284.0,
-      "result": {}
-    },
-    {
       "key": "equity.query_release",
       "kwargs": {
         "symbol": "000333",
@@ -16017,6 +16009,21 @@
           "unit": "百盎司"
         }
       ]
+    },
+    {
+      "key": "cbond.latest_share",
+      "kwargs": {
+        "symbol": "127110"
+      },
+      "ec": 615.0,
+      "result": {
+        "asOf": "2026-11-12",
+        "bondCode": "127110",
+        "convertPrice": 3.58,
+        "convertedRatio": 0.07019199999999999,
+        "endDate": "2026-11-11",
+        "remainSize": 4556057100
+      }
     }
   ]
 }
