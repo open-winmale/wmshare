@@ -9,6 +9,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.15.0] - 2026-12-04
+
+Wave 1 底座变现 + Wave 2 首两批自派生：新增六个读面（零新采集，全部复用已激活的
+airflow 底座表与索引直查）。
+
+### Added
+
+- **市场广度** `cli.board.market_breadth(begin, end, limit=60)`：全市场每日广度与
+  涨跌停情绪（2025-04-15 起日频；四板块涨跌停、炸板/封板率、连板高度、昨日涨停
+  晋级率与溢价、情绪阶段标签、五大指数；额=元、率=小数）。实测 5 日冷 3,628 /
+  热 180 EC，60 日冷 40,639 EC。
+- **全球财经日历** `cli.macro.calendar(begin, end, country, importance,
+  record_type, limit=100)`：77 国 4 类日程（economic/event/holiday/meet），
+  actual/forecast/previous 保留原披露口径配 unit 列自说明。实测 5 条冷 1,203 /
+  热 116 EC。
+- **沪深港通资金流** `cli.moneyflow.hsgt(begin, end, limit=60)`：2014-11-17 起
+  2,838 交易日；明示 2024-08-19 北向净流入→成交总额口径切换。实测 5 日冷 1,003 /
+  热 84 EC。
+- **A 股大盘资金流** `cli.moneyflow.market(begin, end, limit=60)`：主力与四档单量
+  净流入额/占比 + 沪深指数点位（2026-06-29 起）。实测 5 日冷 1,773 / 热 84 EC。
+- **涨跌停个股池** `cli.board.limit_pool(trade_date, status, limit=200)` 与
+  `cli.board.limit_pool_by_symbol(symbol, limit=60)`：与广度表同源双写的
+  每交易日个股明细（当日历史简称/四板块/连板高度/元额/小数率）与单票历史回溯。
+- **转股价全历史** `cli.cbond.price_steps(symbol, limit=60)`：2008-01-02 起 992 只债
+  完整转股价台阶（分红除权 + 下修一体覆盖）——治理 `cbond.event_rows_of` 111 天
+  窗口 + 70.4 万 EC 双痛点，单债全史热 ≈313 EC。
+
+### Changed
+
+- `llms-full.txt` 预算 482K→520K（当前 495,972 B；真内联 INDICATORS 226 KB /
+  API 附录 186 KB 仍直接击穿，守护语义不变）。
+- 计数级联：底层函数 409→421、核心接口 210→217、friendly API 233→240。
+
 ## [4.14.2] - 2026-12-03
 
 补丁批次：解禁数据面修复与厚口径补齐——解禁比率错标修正 + 批次/股东两读面接入。

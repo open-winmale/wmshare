@@ -5,8 +5,25 @@
     <link>https://github.com/open-winmale/wmshare</link>
     <description>wmshare 版本变更与接口弃用公告（由 CHANGELOG.md 生成）</description>
     <language>zh-CN</language>
-    <lastBuildDate>Thu, 03 Dec 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Fri, 04 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>wmshare 4.15.0 (2026-12-04)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.15.0</link>
+      <guid isPermaLink="false">wmshare:4.15.0</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **市场广度** `cli.board.market_breadth(begin, end, limit=60)`：全市场每日广度与 涨跌停情绪（2025-04-15 起日频；四板块涨跌停、炸板/封板率、连板高度、昨日涨停 晋级率与溢价、情绪阶段标签、五大指数；额=元、率=小数）。实测 5 日冷 3,628 / 热 180 EC，60 日冷 40,639 EC。
+- **全球财经日历** `cli.macro.calendar(begin, end, country, importance, record_type, limit=100)`：77 国 4 类日程（economic/event/holiday/meet）， actual/forecast/previous 保留原披露口径配 unit 列自说明。实测 5 条冷 1,203 / 热 116 EC。
+- **沪深港通资金流** `cli.moneyflow.hsgt(begin, end, limit=60)`：2014-11-17 起 2,838 交易日；明示 2024-08-19 北向净流入→成交总额口径切换。实测 5 日冷 1,003 / 热 84 EC。
+- **A 股大盘资金流** `cli.moneyflow.market(begin, end, limit=60)`：主力与四档单量 净流入额/占比 + 沪深指数点位（2026-06-29 起）。实测 5 日冷 1,773 / 热 84 EC。
+- **涨跌停个股池** `cli.board.limit_pool(trade_date, status, limit=200)` 与 `cli.board.limit_pool_by_symbol(symbol, limit=60)`：与广度表同源双写的 每交易日个股明细（当日历史简称/四板块/连板高度/元额/小数率）与单票历史回溯。
+- **转股价全历史** `cli.cbond.price_steps(symbol, limit=60)`：2008-01-02 起 992 只债 完整转股价台阶（分红除权 + 下修一体覆盖）——治理 `cbond.event_rows_of` 111 天 窗口 + 70.4 万 EC 双痛点，单债全史热 ≈313 EC。
+
+Changed
+- `llms-full.txt` 预算 482K→520K（当前 495,972 B；真内联 INDICATORS 226 KB / API 附录 186 KB 仍直接击穿，守护语义不变）。
+- 计数级联：底层函数 409→421、核心接口 210→217、friendly API 233→240。</description>
+    </item>
     <item>
       <title>wmshare 4.14.2 (2026-12-03)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.14.2</link>
@@ -270,15 +287,6 @@ Changed
 - **成本提示修正**：`range_rows` 档同时命中目录名与友好门面名（此前只认 `kline.query_bars` 这个目录合同不接受 begin/end 的名字）；超限引导文案补 `cli.` 前缀（`cli.kline.bars(begin=, end=)`）并按域附服务端上限（kline 1000 / moneyflow 500）；无模型 fallback 删除「多数读接口在数百 EC 量级」的误导表述。 `api/__init__` 区间未覆盖报错的「上游单次硬上限 10000 行」过期文案更新为 现行域级帽（2026-11-24 起 kline 1000 / moneyflow 500）。
 - GUIDE：K 线取数选型表 + 「回补 vs 日更」配方（§5.5）、market 优先级语义（§2.5）、 statements 双视图与期次键连字符口径订正（§3）；LIMITS：通用熔断与域级帽对照、 回补脚本 `ec_warn_threshold` 建议；AI.md/SKILL.md 同步日更与双视图指引； notice 目录 market 参数补 desc。
 - examples/38_minute_bars.py：历史分时用法（`day` 缺省=最新已 seal 交易日； 量额为当日累计，分钟增量=相邻行 diff）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.8.1 (2026-11-30)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.8.1</link>
-      <guid isPermaLink="false">wmshare:4.8.1</guid>
-      <pubDate>Mon, 30 Nov 2026 00:00:00 +0800</pubDate>
-      <description>Fixed
-- **期权 `estimate_cost` 三面模型落档（live 实测校准）**：`option.contracts` 冷态首查=标的 u 档冷读 ≈700 EC/行 × 合约全集（1,452~5,114 行），普遍触单次 1M EC 封顶、复跑走结果 memo ≈200；`option.bars` 冷 ≈210 EC/行 + ≈1K 底 （实测 5 行 1,069、120 行 25,458）、复跑 ≈236；`option.chain` 冷态实测 37~95 万 EC（CONOF 合并 ≈250 EC/行 × 合约全集，随标的大小线性）、复跑 ≈254。 配套服务端成本治理（script `37a7bc64`）：contracts/chain 的标的档双读合一、 memo 检查前置、chain 合并 CONOF 化（逐行 append O(n²) 与 contracts 事故同病）。
-- **`option.chain` T 型排序反向修复（script `c265a780`）**：XS `SORTBY` 数值键 为降序——T 型截面此前整表反向（行权价降序、同价 P 前 C），键取负得升序， 域测试补「行权价升序 + C/P 分组」断言防回退。</description>
     </item>
   </channel>
 </rss>
