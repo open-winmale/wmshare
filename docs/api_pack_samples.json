@@ -2,9 +2,9 @@
   "schema_version": 1,
   "generated_by": "tools/generate_api_pack_samples.py",
   "provenance": {
-    "captured_at": "2026-12-03",
+    "captured_at": "2026-12-04",
     "credentials": "maintainer",
-    "total_ec": 3179837.0,
+    "total_ec": 3182404.0,
     "ok": 233,
     "total": 233
   },
@@ -10625,32 +10625,6 @@
       ]
     },
     {
-      "key": "etf.asset",
-      "kwargs": {
-        "symbol": "510300"
-      },
-      "ec": 1246.0,
-      "result": {
-        "ok": true,
-        "as_of": "2026-09-30",
-        "data": {
-          "bond_ratio": null,
-          "cash_ratio": 0.0269,
-          "date": "2026-09-30",
-          "fund_ratio": null,
-          "net_asset": 106879400000.00002,
-          "other_ratio": 0.0011,
-          "stock_ratio": 0.9720000000000001,
-          "symbol": "510300",
-          "view": "fund_asset"
-        },
-        "meta": {
-          "view": "asset",
-          "mode": "latest"
-        }
-      }
-    },
-    {
       "key": "etf.card",
       "kwargs": {
         "symbol": "510300"
@@ -11232,65 +11206,6 @@
         },
         "meta": {
           "view": "div",
-          "mode": "latest"
-        }
-      }
-    },
-    {
-      "key": "etf.nav",
-      "kwargs": {
-        "symbol": "510300"
-      },
-      "ec": 1321.0,
-      "result": {
-        "ok": true,
-        "as_of": "",
-        "data": {
-          "latest": {
-            "_id": "6b102d2ac9f592f10b9675b1",
-            "accum_div": 0.01,
-            "accum_nav": 1.8693,
-            "adj_nav": 1.95261,
-            "date": "2026-12-01",
-            "mk": "cn",
-            "net_asset": null,
-            "statement": {
-              "accountingstandard": "",
-              "annual": 2026,
-              "created_at": "2026-12-02T14:37:12.889Z",
-              "currency": "",
-              "currencyname": "",
-              "exchange": "",
-              "fiscalyear": "",
-              "monthnum": 0,
-              "orgcode": "",
-              "orgtype": 0,
-              "orgtypename": "",
-              "quotename": "华泰柏瑞沪深300ETF",
-              "sampling": "D335",
-              "samplingend": "2026-12-02 00:00:00",
-              "samplingname": "2026-12-01",
-              "samplingstart": "2026-11-30 00:00:00",
-              "samplingts": 1796054400,
-              "samplingtype": 5,
-              "settledate": "2026-12-02 00:00:00",
-              "statuses": "",
-              "symbol": "cn.510300",
-              "tip": "",
-              "updated_at": "2026-12-02T14:37:12.889Z"
-            },
-            "unit_nav": 4.1591
-          },
-          "net_asset": {
-            "date": "2026-06-30",
-            "net_asset": null
-          },
-          "symbol": "510300",
-          "view": "nav",
-          "note": "net_asset 上游数值超出量级上限 1e14，已置空（净值等其余字段可用）"
-        },
-        "meta": {
-          "view": "nav",
           "mode": "latest"
         }
       }
@@ -15481,6 +15396,90 @@
         "shown": 5,
         "total": 6133,
         "truncated": true
+      }
+    },
+    {
+      "key": "etf.nav",
+      "kwargs": {
+        "symbol": "510300"
+      },
+      "ec": 1321.0,
+      "result": {
+        "ok": true,
+        "as_of": "",
+        "data": {
+          "latest": {
+            "_id": "6b117eebc9f592f10b97dfab",
+            "accum_div": 0.01,
+            "accum_nav": 1.8609,
+            "adj_nav": 1.942047,
+            "date": "2026-12-03",
+            "mk": "cn",
+            "net_asset": null,
+            "statement": {
+              "accountingstandard": "",
+              "annual": 2026,
+              "created_at": "2026-12-03T14:38:22.668Z",
+              "currency": "",
+              "currencyname": "",
+              "exchange": "",
+              "fiscalyear": "",
+              "monthnum": 0,
+              "orgcode": "",
+              "orgtype": 0,
+              "orgtypename": "",
+              "quotename": "华泰柏瑞沪深300ETF",
+              "sampling": "D337",
+              "samplingend": "2026-12-04 00:00:00",
+              "samplingname": "2026-12-03",
+              "samplingstart": "2026-12-02 00:00:00",
+              "samplingts": 1796227200,
+              "samplingtype": 5,
+              "settledate": "2026-12-04 00:00:00",
+              "statuses": "",
+              "symbol": "cn.510300",
+              "tip": "",
+              "updated_at": "2026-12-03T14:38:22.668Z"
+            },
+            "unit_nav": 4.1366
+          },
+          "net_asset": {
+            "date": "2026-06-30",
+            "net_asset": 94872180000.0
+          },
+          "symbol": "510300",
+          "view": "nav"
+        },
+        "meta": {
+          "view": "nav",
+          "mode": "latest"
+        }
+      }
+    },
+    {
+      "key": "etf.asset",
+      "kwargs": {
+        "symbol": "510300"
+      },
+      "ec": 1246.0,
+      "result": {
+        "ok": true,
+        "as_of": "2026-09-30",
+        "data": {
+          "bond_ratio": null,
+          "cash_ratio": 0.0269,
+          "date": "2026-09-30",
+          "fund_ratio": null,
+          "net_asset": 106879400000.00002,
+          "other_ratio": 0.0011,
+          "stock_ratio": 0.9720000000000001,
+          "symbol": "510300",
+          "view": "fund_asset"
+        },
+        "meta": {
+          "view": "asset",
+          "mode": "latest"
+        }
       }
     }
   ]
