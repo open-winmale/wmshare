@@ -423,8 +423,15 @@ functions:
   - name: equity.query_executives
     cn: 高管名册
     layer: L0
+    # 2026-12-04（N+2-3）：script 读面 store_mkt_latest_list 本就按 quote.market(sym)
+    # 自动路由 CN/HK/US，域级 markets:[cn] 是唯一误拦——函数级覆盖放开港美。
+    markets: [cn, hk, us]
     normalize_with: equity.fmt_executives
     ranges: {salary: [0, 1.0e+8], hold_num: [0, 1.0e+10]}
+    notes:
+      - '市场口径：CN=董监高（沪深披露）；HK=董事及最高行政人员（披露易权益披露镜像，口径略窄于 A 股「董监高」）；US=SEC 申报口径'
+      - '港股字段差异（2026-12-04 实测 00700）：person_name/position/salary/high_degree/age/birth_year 齐全；nationality 与 hold_num 在 hk 源缺失（返空，不是 0）'
+      - '快照口径：行内 DATA_DATE=本票最近一次抓取日（非各行独立更新日），每票一份当前名单快照'
     returns:
       desc: ARR · 高管行
       shape:
@@ -436,11 +443,11 @@ functions:
           fields:
             - {name: person_name, type: string, cn: 姓名}
             - {name: position, type: string, cn: 职位, optional: true}
-            - {name: sex, type: string, cn: 性别}
-            - {name: high_degree, type: string, cn: 学历}
+            - {name: sex, type: string, cn: 性别, optional: true}
+            - {name: high_degree, type: string, cn: 学历, optional: true}
             - {name: age, type: int, cn: 年龄, optional: true}
             - {name: salary, type: float64, cn: 薪酬（元）, optional: true}
-            - {name: incumbent_time, type: string, cn: 任职起始日}
+            - {name: incumbent_time, type: string, cn: 任职起始日, optional: true}
             - {name: birth_year, type: int, cn: 出生年份, optional: true}
             - {name: nationality, type: string, cn: 国籍}
             - {name: hold_num, type: float64, cn: 持股数（股）, optional: true}

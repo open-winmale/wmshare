@@ -74,6 +74,7 @@ wmshare = [
     "_catalog/domains/*.yaml",
     "_catalog/taxonomy.yaml",
     "_catalog/units.yaml",
+    "_catalog/statements_fields.yaml",
     "_catalog/generated/*.json",
     "_catalog/symbols/*.json",
     "skills/wmshare/*.md",

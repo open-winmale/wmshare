@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "911327fb",
+ "upstream_rev": "3e5e72da",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -5336,11 +5336,15 @@
    "example": "estimates.fmt_reports(estimates.query_reports(\"600900\", 5))",
    "returns": "ARR · 研报窄行",
    "returns_shape": null,
-   "min_args": null,
+   "min_args": 1,
    "params": [
     {
      "name": "rows",
      "type": "array"
+    },
+    {
+     "name": "report_type",
+     "type": "any"
     }
    ]
   },
@@ -5400,7 +5404,7 @@
   },
   {
    "name": "estimates.query_reports",
-   "cn": "个股研报",
+   "cn": "研报列表（个股/行业/策略/宏观）",
    "example": "estimates.query_reports(\"000001\", 20)",
    "returns": "ARR · 研报行",
    "returns_shape": null,
@@ -5413,6 +5417,10 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "report_type",
+     "type": "any"
     }
    ]
   },

@@ -22,7 +22,19 @@ functions:
   - {name: estimates.query_forecast, cn: 机构盈利预测, layer: L0, normalize_with: estimates.fmt_maps, ranges: {eps1: [0, 1.0e+4], eps2: [0, 1.0e+4], eps3: [0, 1.0e+4], eps4: [0, 1.0e+4], pe1: [0, 1.0e+4], pe2: [0, 1.0e+4], pe3: [0, 1.0e+4], pe4: [0, 1.0e+4]}}
   - {name: estimates.query_forecast_detail, cn: 盈利预测明细, layer: L0, normalize_with: estimates.fmt_maps, ranges: {eps1: [0, 1.0e+4], eps2: [0, 1.0e+4], eps3: [0, 1.0e+4], eps4: [0, 1.0e+4], pe1: [0, 1.0e+4], pe2: [0, 1.0e+4], pe3: [0, 1.0e+4], pe4: [0, 1.0e+4]}}
   - {name: estimates.query_rating, cn: 评级统计, layer: L0, normalize_with: estimates.fmt_rating}
-  - {name: estimates.query_reports, cn: 个股研报, layer: L0, normalize_with: estimates.fmt_reports}
+  - name: estimates.query_reports
+    cn: 研报列表（个股/行业/策略/宏观）
+    layer: L0
+    normalize_with: estimates.fmt_reports
+    params:
+      - {name: sym, type: string, required: false, desc: '个股腿=股票码；行业腿=数字行业码（数据源行业口径，如 481 汽车零部件）；策略/宏观腿忽略'}
+      - {name: limit, type: int, required: false, default: 8, desc: 条数（1~500）}
+      - {name: report_type, type: string, required: false, default: stock, desc: 'stock 个股 / industry 行业 / strategy 策略 / macro 宏观（大小写归一；未知值回空）'}
+    notes:
+      - '四腿键形态不同（2026-12-04 生产实测）：个股 cn.research_report.LIST.<股票码>；行业 cn.industry_research_report.LIST.<数字行业码>（82 个，行内带 INDUSTRY_NAME）；策略/宏观单 global 桶按发布日倒序'
+      - '行业腿 security_code 位=行业码、security_name 与 industry=行业名（该腿无证券字段，不造假码）；策略/宏观腿 security_code/security_name/industry 为空串'
+      - '行业码为数据源行业口径（非申万/中信），无对照表——用返回的 industry 名反查'
+      - '清洗腿当前无日更调度承载（周更采集 + 手动清洗维持），详见 docs/BACKLOG.md 研报链条目'
   - name: estimates.fmt_rating
     internal: true
     cn: 综合评级窄行规范化

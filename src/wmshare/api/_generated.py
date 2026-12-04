@@ -1049,11 +1049,20 @@ class EstimatesNS(_Ns):
             kw["limit"] = limit
         return _out(self._client.call("estimates.query_rating", **kw, _raw=_raw), _raw)
 
-    def query_reports(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
-        """个股研报"""
-        kw: dict[str, Any] = {"sym": sym}
+    def query_reports(self, sym: str | None = None, limit: int = 8, report_type: str = 'stock', _raw: bool = False) -> Any:
+        """研报列表（个股/行业/策略/宏观）
+
+:param sym: 个股腿=股票码；行业腿=数字行业码（数据源行业口径，如 481 汽车零部件）；策略/宏观腿忽略
+:param limit: 条数（1~500）
+:param report_type: stock 个股 / industry 行业 / strategy 策略 / macro 宏观（大小写归一；未知值回空）
+        """
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
+        if report_type is not None:
+            kw["report_type"] = report_type
         return _out(self._client.call("estimates.query_reports", **kw, _raw=_raw), _raw)
 
 class FilingsNS(_Ns):

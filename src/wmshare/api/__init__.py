@@ -3209,17 +3209,30 @@ class EstimatesApi(_Api):
         """
         return _out(self._c.call("estimates.query_rating", sym=symbol, limit=limit))
 
-    def query_reports(self, symbol: str, limit: int = 8) -> Any:
-        """个股研报列表（标题/机构/作者/行业/报告链接）。
+    def query_reports(self, symbol: str = "", limit: int = 8,
+                      report_type: str = "stock") -> Any:
+        """研报列表（个股 / 行业 / 策略 / 宏观四腿，标题/机构/报告链接）。
 
-        研报跟踪/溯源场景：某票最近有哪些券商出了报告（标题/机构简称/作者/
-        行业/报告链接），``limit`` 控制返回条数。**研报正文不在接口
-        范围**——正文请循 ``report_url`` 自取；预测数值与评级统计分别用
+        研报跟踪/溯源场景，按 ``report_type`` 切腿：
+
+        - ``"stock"``（默认）：某票最近有哪些券商出了报告，``symbol`` 传股票码
+        - ``"industry"``：某行业的研报，``symbol`` 传**数字行业码**（数据源行业口径，
+          如 ``481`` 汽车零部件；82 个码无对照表，可用返回的 ``industry`` 名反查）
+        - ``"strategy"`` / ``"macro"``：策略/宏观研报，``symbol`` 忽略（单 global 桶
+          按发布日倒序）
+
+        **行形态差异**：行业腿 ``security_code`` 位是行业码、``security_name`` 与
+        ``industry`` 是行业名（该腿无证券字段，不造假码）；策略/宏观腿这三列为空串。
+        **正文不在接口范围**——循 ``report_url`` 自取；预测数值与评级统计分别用
         ``query_forecast()``/``query_rating()``。
 
+        :param symbol: 股票码（stock 腿）/ 数字行业码（industry 腿）/ 忽略（策略宏观）
         :param limit: 条数，默认 8
+        :param report_type: ``stock`` / ``industry`` / ``strategy`` / ``macro``
+            （大小写归一；未知值返回空表不报错）
         """
-        return _out(self._c.call("estimates.query_reports", sym=symbol, limit=limit))
+        return _out(self._c.call("estimates.query_reports", sym=symbol,
+                                 limit=limit, report_type=report_type or ""))
 
 
 # 截面字段 → 指标码：一一对应且全部经指标目录校验，防止凭空造码。

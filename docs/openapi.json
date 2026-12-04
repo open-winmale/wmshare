@@ -8482,29 +8482,32 @@
     "/estimates/query_reports": {
       "post": {
         "operationId": "estimates_query_reports",
-        "summary": "个股研报列表（标题/机构/作者/行业/报告链接）。",
-        "description": "研报跟踪/溯源场景：某票最近有哪些券商出了报告（标题/机构简称/作者/、行业/报告链接），``limit`` 控制返回条数。**研报正文不在接口、范围**——正文请循 ``report_url`` 自取；预测数值与评级统计分别用、``query_forecast()``/``query_rating()``。、底层目录函数 `estimates.query_reports`。SDK 调用：`cli.estimates.query_reports(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "summary": "研报列表（个股 / 行业 / 策略 / 宏观四腿，标题/机构/报告链接）。",
+        "description": "研报跟踪/溯源场景，按 ``report_type`` 切腿：、- ``\"stock\"``（默认）：某票最近有哪些券商出了报告，``symbol`` 传股票码、- ``\"industry\"``：某行业的研报，``symbol`` 传**数字行业码**（数据源行业口径，、如 ``481`` 汽车零部件；82 个码无对照表，可用返回的 ``industry`` 名反查）、- ``\"strategy\"`` / ``\"macro\"``：策略/宏观研报，``symbol`` 忽略（单 global 桶、按发布日倒序）、**行形态差异**：行业腿 ``security_code`` 位是行业码、``security_name`` 与、``industry`` 是行业名（该腿无证券字段，不造假码）；策略/宏观腿这三列为空串。、**正文不在接口范围**——循 ``report_url`` 自取；预测数值与评级统计分别用、``query_forecast()``/``query_rating()``。、底层目录函数 `estimates.query_reports`。SDK 调用：`cli.estimates.query_reports(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "财务基本面"
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
                 "properties": {
                   "symbol": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "股票码（stock 腿）/ 数字行业码（industry 腿）/ 忽略（策略宏观）"
                   },
                   "limit": {
                     "type": "integer",
                     "description": "条数，默认 8"
+                  },
+                  "report_type": {
+                    "type": "string",
+                    "description": "``stock`` / ``industry`` / ``strategy`` / ``macro``（大小写归一；未知值返回空表不报错）"
                   }
                 },
-                "required": [
-                  "symbol"
-                ]
+                "required": []
               }
             }
           }

@@ -25432,14 +25432,14 @@
           "method": "query_reports",
           "cn": "个股研报",
           "composite": false,
-          "desc": "个股研报列表（标题/机构/作者/行业/报告链接）。",
+          "desc": "研报列表（个股 / 行业 / 策略 / 宏观四腿，标题/机构/报告链接）。",
           "params": [
             {
               "name": "symbol",
               "type": "string",
-              "required": true,
-              "default": null,
-              "desc": "6 位 A 股裸码（自动归一前缀/后缀）"
+              "required": false,
+              "default": "''",
+              "desc": "股票码（stock 腿）/ 数字行业码（industry 腿）/ 忽略（策略宏观）"
             },
             {
               "name": "limit",
@@ -25447,10 +25447,21 @@
               "required": false,
               "default": "8",
               "desc": "条数，默认 8"
+            },
+            {
+              "name": "report_type",
+              "type": "string",
+              "required": false,
+              "default": "'stock'",
+              "desc": "``stock`` / ``industry`` / ``strategy`` / ``macro``（大小写归一；未知值返回空表不报错）"
             }
           ],
           "intro": [
-            "研报跟踪/溯源场景：某票最近有哪些券商出了报告（标题/机构简称/作者/ 行业/报告链接），`limit` 控制返回条数。**研报正文不在接口 范围**——正文请循 `report_url` 自取；预测数值与评级统计分别用 `query_forecast()`/`query_rating()`。"
+            "研报跟踪/溯源场景，按 `report_type` 切腿：",
+            "`\"stock\"`（默认）：某票最近有哪些券商出了报告，`symbol` 传股票码",
+            "`\"industry\"`：某行业的研报，`symbol` 传**数字行业码**（数据源行业口径，如 `481` 汽车零部件；82 个码无对照表，可用返回的 `industry` 名反查）",
+            "`\"strategy\"` / `\"macro\"`：策略/宏观研报，`symbol` 忽略（单 global 桶按发布日倒序）",
+            "**行形态差异**：行业腿 `security_code` 位是行业码、`security_name` 与 `industry` 是行业名（该腿无证券字段，不造假码）；策略/宏观腿这三列为空串。 **正文不在接口范围**——循 `report_url` 自取；预测数值与评级统计分别用 `query_forecast()`/`query_rating()`。"
           ],
           "returns": {
             "kind": "array",
@@ -25506,7 +25517,12 @@
               }
             ]
           },
-          "notes": [],
+          "notes": [
+            "四腿键形态不同（2026-12-04 生产实测）：个股 cn.research_report.LIST.<股票码>；行业 cn.industry_research_report.LIST.<数字行业码>（82 个，行内带 INDUSTRY_NAME）；策略/宏观单 global 桶按发布日倒序",
+            "行业腿 security_code 位=行业码、security_name 与 industry=行业名（该腿无证券字段，不造假码）；策略/宏观腿 security_code/security_name/industry 为空串",
+            "行业码为数据源行业口径（非申万/中信），无对照表——用返回的 industry 名反查",
+            "清洗腿当前无日更调度承载（周更采集 + 手动清洗维持），详见 docs/BACKLOG.md 研报链条目"
+          ],
           "docs_visible": true,
           "example": "cli.estimates.query_reports(\"600519\", limit=10)",
           "test": {
@@ -25518,7 +25534,7 @@
             "body": {
               "symbol": "600519",
               "xs_lines": [
-                "__r := estimates.query_reports(\"600519\", 10)",
+                "__r := estimates.query_reports(\"600519\", 10, \"stock\")",
                 "return estimates.fmt_reports(__r)"
               ],
               "args": {
@@ -36025,7 +36041,11 @@
               }
             ]
           },
-          "notes": [],
+          "notes": [
+            "市场口径：CN=董监高（沪深披露）；HK=董事及最高行政人员（披露易权益披露镜像，口径略窄于 A 股「董监高」）；US=SEC 申报口径",
+            "港股字段差异（2026-12-04 实测 00700）：person_name/position/salary/high_degree/age/birth_year 齐全；nationality 与 hold_num 在 hk 源缺失（返空，不是 0）",
+            "快照口径：行内 DATA_DATE=本票最近一次抓取日（非各行独立更新日），每票一份当前名单快照"
+          ],
           "docs_visible": true,
           "example": "cli.equity.query_executives(\"600519\")",
           "test": {

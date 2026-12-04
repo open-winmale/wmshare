@@ -31,7 +31,7 @@
 | `market.moneyflow`（资金流向） | 资金流向历史、最新资金流向、有效资金流向（过滤空行）、资金流当日读数（外部源）、资金流向快照（金额均为元；net_mv_ratio 为小数）… | net=元（净流入金额）；date=YYYY-MM-DD |
 | `market.stocks`（证券与行业基础） | 全市场证券列表、行业目录、行业成分股、全市场涨跌停价（当日快照）、单票涨跌停价（当日快照）… | flag=布尔（is_st）；date=YYYY-MM-DD（listed，档案缺失为空串） |
 | `market.toplist`（龙虎榜） | 指定交易日龙虎榜、单票上榜历史 | date=YYYY-MM-DD |
-| `fund.estimates`（盈利预测与研报） | 机构盈利预测、盈利预测明细、评级统计、个股研报 | eps=元/股；money=元（归母净利润）；pe=倍（预测市盈率） |
+| `fund.estimates`（盈利预测与研报） | 机构盈利预测、盈利预测明细、评级统计、研报列表（个股/行业/策略/宏观） | eps=元/股；money=元（归母净利润）；pe=倍（预测市盈率） |
 | `fund.indicators`（指标层） | 指标组：估值、盈利与回报（含杜邦）、成长、营收与利润规模、现金流… | ratio=小数（如 0.332 = 33.2%；指标层比率统一为小数，不是 15.0=15%）；money=元（与报表/资金流同口径；精选指标声明了量级守护范围） |
 | `fund.segments`（经营分部） | 产品/商品分部、业务线分部、主营标签占比、地区/境内外分部、经营分部截面快照… | money=元（分部收入 tr / 成本 cost 原币口径，实测元；tr_text 为披露展示串如「2334.83亿」）；ratio=小数（占比 ratio/pct、毛利率 margin、同比 yoy；0.332 = 33.2%） |
 | `fund.statements`（财务报表） | 三报表科目×期次透视、报表可用年报（Q4 档，降序）、合并 vs 母公司报表比较、三表目录树视图（树序 + 比率/占比行）、审计意见（Q4 年轴）… | amount=报表原币（CN=元，HK=港币，US=美元）；ratio=小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）；period=报告期（年-采样，如 2024-Q4 / 2024 年报） |
@@ -4311,14 +4311,15 @@ cli.estimates.query_rating("600519", limit=10)
 
 #### `cli.estimates.query_reports` — 个股研报
 
-个股研报列表（标题/机构/作者/行业/报告链接）。
+研报列表（个股 / 行业 / 策略 / 宏观四腿，标题/机构/报告链接）。
 
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `symbol` | string | 是 | — | 6 位 A 股裸码（自动归一前缀/后缀） |
+| `symbol` | string | 否 | `''` | 股票码（stock 腿）/ 数字行业码（industry 腿）/ 忽略（策略宏观） |
 | `limit` | integer | 否 | `8` | 条数，默认 8 |
+| `report_type` | string | 否 | `'stock'` | ``stock`` / ``industry`` / ``strategy`` / ``macro``（大小写归一；未知值返回空表不报错） |
 
 **输出字段**
 
@@ -6421,11 +6422,11 @@ cli.equity.query_violation("600519", limit=10)
 |---|---|---|---|---|
 | `person_name` | string | — | — | 姓名 |
 | `position` | string? | — | — | 职位 |
-| `sex` | string | — | — | 性别 |
-| `high_degree` | string | — | — | 学历 |
+| `sex` | string? | — | — | 性别 |
+| `high_degree` | string? | — | — | 学历 |
 | `age` | int? | — | — | 年龄 |
 | `salary` | float? | — | [0, 1e+08] | 薪酬（元） |
-| `incumbent_time` | string | — | — | 任职起始日 |
+| `incumbent_time` | string? | — | — | 任职起始日 |
 | `birth_year` | int? | — | — | 出生年份 |
 | `nationality` | string | — | — | 国籍 |
 | `hold_num` | float? | — | [0, 1e+10] | 持股数（股） |
@@ -7612,9 +7613,9 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 | `estimates.query_forecast` | 机构盈利预测 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 预测行；字段 security_code:string（证券代码） / security_name:string?（证券简称） / publish_date:string?（报告发布日） / org_name:string?（机构名称） / org_code:string?（机构代码） / researcher:string?（分析师） / date_type:string?（预测年度口径） / year1:float?（预测年度1） / year_mark1:string?（年度1标记） / eps1:float?（每股收益1（元）） / pe1:float?（市盈率1（倍）） / parent_netprofit1:float?（归母净利1（元）） / year2:float?（预测年度2） / year_mark2:string?（年度2标记） / eps2:float?（每股收益2（元）） / pe2:float?（市盈率2（倍）） / parent_netprofit2:float?（归母净利2（元）） / year3:float?（预测年度3） / year_mark3:string?（年度3标记） / eps3:float?（每股收益3（元）） / pe3:float?（市盈率3（倍）） / parent_netprofit3:float?（归母净利3（元）） / year4:float?（预测年度4） / year_mark4:string?（年度4标记） / eps4:float?（每股收益4（元）） / pe4:float?（市盈率4（倍）） / parent_netprofit4:float?（归母净利4（元）） / rating:string?（评级） / compre_rating:string?（综合评级） / compre_rating_num:float?（综合评级数值） / rating_org_num:float?（评级机构家数） / rating_buy_num:float?（买入家数） / rating_add_num:float?（增持家数） / rating_neutral_num:float?（中性家数） / rating_reduce_num:float?（减持家数） / rating_sale_num:float?（卖出家数） / title:string?（报告标题） / org_sname:string?（机构简称） / author:string?（作者） / info_code:string?（报告编码） / industry:string?（行业） / report_url:string?（报告链接） | 量级界 `eps1`、`eps2`、`eps3`、`eps4`、`pe1`、`pe2`、`pe3`、`pe4` | 例：`cli.call("estimates.query_forecast", sym='600900', limit=20)`
 | `estimates.query_forecast_detail` | 盈利预测明细 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 明细行；字段 security_code:string（证券代码） / security_name:string?（证券简称） / publish_date:string?（报告发布日） / org_name:string?（机构名称） / org_code:string?（机构代码） / researcher:string?（分析师） / date_type:string?（预测年度口径） / year1:float?（预测年度1） / year_mark1:string?（年度1标记） / eps1:float?（每股收益1（元）） / pe1:float?（市盈率1（倍）） / parent_netprofit1:float?（归母净利1（元）） / year2:float?（预测年度2） / year_mark2:string?（年度2标记） / eps2:float?（每股收益2（元）） / pe2:float?（市盈率2（倍）） / parent_netprofit2:float?（归母净利2（元）） / year3:float?（预测年度3） / year_mark3:string?（年度3标记） / eps3:float?（每股收益3（元）） / pe3:float?（市盈率3（倍）） / parent_netprofit3:float?（归母净利3（元）） / year4:float?（预测年度4） / year_mark4:string?（年度4标记） / eps4:float?（每股收益4（元）） / pe4:float?（市盈率4（倍）） / parent_netprofit4:float?（归母净利4（元）） / rating:string?（评级） / compre_rating:string?（综合评级） / compre_rating_num:float?（综合评级数值） / rating_org_num:float?（评级机构家数） / rating_buy_num:float?（买入家数） / rating_add_num:float?（增持家数） / rating_neutral_num:float?（中性家数） / rating_reduce_num:float?（减持家数） / rating_sale_num:float?（卖出家数） / title:string?（报告标题） / org_sname:string?（机构简称） / author:string?（作者） / info_code:string?（报告编码） / industry:string?（行业） / report_url:string?（报告链接） | 量级界 `eps1`、`eps2`、`eps3`、`eps4`、`pe1`、`pe2`、`pe3`、`pe4` | 例：`cli.call("estimates.query_forecast_detail", sym='600900', limit=20)`
 | `estimates.query_rating` | 评级统计 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 评级行；字段 security_code:string（证券代码） / security_name:string?（证券简称） / date_type:string?（统计窗口（如 1月内/3月内）） / org_code:string?（机构代码） / compre_rating:string?（综合评级） / compre_rating_num:float?（综合评级数值） / rating_org_num:float?（评级机构家数） / rating_buy_num:float?（买入家数） / rating_add_num:float?（增持家数） / rating_neutral_num:float?（中性家数） / rating_reduce_num:float?（减持家数） / rating_sale_num:float?（卖出家数） | — | 例：`cli.call("estimates.query_rating", sym='600660', limit=20)`
-| `estimates.query_reports` | 个股研报 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 研报行；字段 security_code:string（证券代码） / security_name:string?（证券简称） / publish_date:string（报告发布日（YYYY-MM-DD）） / title:string（报告标题） / org_sname:string?（机构简称） / rating:string?（评级） / industry:string?（所属行业） / report_url:string?（报告链接） | — | 例：`cli.call("estimates.query_reports", sym='000001', limit=20)`
+| `estimates.query_reports` | 研报列表（个股/行业/策略/宏观） | 原始数据 | L0 | `sym:string?` — 个股腿=股票码；行业腿=数字行业码（数据源行业口径，如 481 汽车零部件）；策略/宏观腿忽略 · `limit:int=8` — 条数（1~500） · `report_type:string="stock"` — stock 个股 / industry 行业 / strategy 策略 / macro 宏观（大小写归一；未知值回空） | ARR · 研报行；字段 security_code:string（证券代码） / security_name:string?（证券简称） / publish_date:string（报告发布日（YYYY-MM-DD）） / title:string（报告标题） / org_sname:string?（机构简称） / rating:string?（评级） / industry:string?（所属行业） / report_url:string?（报告链接） | — | 例：`cli.call("estimates.query_reports", sym='000001', limit=20)`
 | `estimates.fmt_rating` | 综合评级窄行规范化 | 原始数据 | L1 | `rows:array`（签名） | ARR · 综合评级统计窄行（12 列，无预测/研报无关列） | — |
-| `estimates.fmt_reports` | 研报列表窄行规范化 | 原始数据 | L1 | `rows:array`（签名） | ARR · 个股研报窄行（8 列，publish_date 已由 epoch 归一为 YYYY-MM-DD） | — |
+| `estimates.fmt_reports` | 研报列表窄行规范化 | 原始数据 | L1 | `rows:array` · `report_type:any`（签名） | ARR · 个股研报窄行（8 列，publish_date 已由 epoch 归一为 YYYY-MM-DD） | — |
 | `estimates.fmt_maps` | 预测行规范化 | 原始数据 | L1 | `rows:array`（签名） | ARR · 规范化预测/研报行（字段并集按行取，缺字段为空） | — |
 
 #### 指标层（`fund.indicators`）
@@ -7909,7 +7910,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 | `equity.query_guarantee` | 对外担保 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 担保行；字段 notice_date:string?（公告日期） / guarantor:string?（担保方） / guaranteed:string?（被担保方） / guarantee_way:string?（担保方式） / guarantee_amt:float?（担保金额（元）） / ccy:string?（币种） / start_date:string?（担保起始日） / end_date:string?（担保到期日） / is_performed:string?（是否履行完毕） / is_related_trade:string?（是否关联交易） / explain:string?（担保情况说明） | — | 例：`cli.call("equity.query_guarantee", sym='600900', limit=40)`
 | `equity.query_litigation` | 诉讼记录 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 诉讼行；字段 case_name:string?（案件名称） / case_profile:string?（案件基本情况） / plaintiff:string?（原告） / defence:string?（被告） / litigation_type:string?（诉讼类型） / case_amount:float?（涉案金额（元）） / ccy:string?（币种） / fi_prosecute_date:string?（起诉（受理）日期） / fi_court:string?（受理法院） / fi_judgment_date:string?（判决日期） / fi_judgment_content:string?（判决内容） / execute_situation:string?（执行情况） | — | 例：`cli.call("equity.query_litigation", sym='600900', limit=40)`
 | `equity.query_violation` | 违规处罚 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 违规处罚行；字段 notice_date:string?（公告日期） / solve_org:string（处理机构） / violate_type:string?（违规类型） / punish_type:string?（处罚类型） / punish_amt:float?（处罚金额（元）） / punish_object:string（处罚对象） / violate_behaviour:string（违规行为） / punish_step:string（处理阶段） | 量级界 `punish_amt` | 例：`cli.call("equity.query_violation", sym='600900', limit=40)`
-| `equity.query_executives` | 高管名册 | 原始数据 | L0 | `sym:string`（签名） | ARR · 高管行；字段 person_name:string（姓名） / position:string?（职位） / sex:string（性别） / high_degree:string（学历） / age:int?（年龄） / salary:float?（薪酬（元）） / incumbent_time:string（任职起始日） / birth_year:int?（出生年份） / nationality:string（国籍） / hold_num:float?（持股数（股）） | 量级界 `salary`、`hold_num` | 例：`cli.call("equity.query_executives", sym='600519')`
+| `equity.query_executives` | 高管名册 | 原始数据 | L0 | `sym:string`（签名） | ARR · 高管行；字段 person_name:string（姓名） / position:string?（职位） / sex:string?（性别） / high_degree:string?（学历） / age:int?（年龄） / salary:float?（薪酬（元）） / incumbent_time:string?（任职起始日） / birth_year:int?（出生年份） / nationality:string（国籍） / hold_num:float?（持股数（股）） | 量级界 `salary`、`hold_num` | 例：`cli.call("equity.query_executives", sym='600519')`
 | `equity.query_exec_change` | 高管增减持最新 | 原始数据 | L0 | `sym:string`（签名） | MAP · 增减持行；字段 end_date:string?（截止日期） / holder_name:string?（持股人名称） / change_num:float?（变动数量(股)） / average_price:float?（交易均价(元)） | — | 例：`cli.call("equity.query_exec_change", sym='600519')`
 | `equity.query_exec_change_at` | 指定报告期增减持 | 原始数据 | L1 | `sym:string` · `annual:int` · `sampling:string`（签名） | MAP · 增减持行；字段 end_date:string?（截止日期） / holder_name:string?（持股人名称） / change_num:float?（变动数量(股)） / average_price:float?（交易均价(元)） | — | 例：`cli.call("equity.query_exec_change_at", sym='600519', annual=2024, sampling='Q4')`
 | `equity.query_capital_change` | 股本结构最新 | 原始数据 | L0 | `sym:string`（签名） | MAP · 股本行；字段 total_shares:float?（总股份） / free_shares:float?（流通股份） | 量级界 `total_shares`、`free_shares` | 例：`cli.call("equity.query_capital_change", sym='600519')`

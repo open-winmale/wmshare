@@ -2024,13 +2024,13 @@
             {
               "name": "sex",
               "type": "string",
-              "optional": false,
+              "optional": true,
               "desc": "性别"
             },
             {
               "name": "high_degree",
               "type": "string",
-              "optional": false,
+              "optional": true,
               "desc": "学历"
             },
             {
@@ -2052,7 +2052,7 @@
             {
               "name": "incumbent_time",
               "type": "string",
-              "optional": false,
+              "optional": true,
               "desc": "任职起始日"
             },
             {
@@ -7348,7 +7348,7 @@
         },
         {
           "name": "estimates.query_reports",
-          "cn": "个股研报",
+          "cn": "研报列表（个股/行业/策略/宏观）",
           "layer": "L0",
           "internal": false,
           "units": {},

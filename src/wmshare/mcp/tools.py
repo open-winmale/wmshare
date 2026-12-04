@@ -739,16 +739,20 @@ def estimates(
     symbol: str | None = None,
     market: str | None = None,
     limit: int = 8,
+    report_type: str = "stock",
     output: str = "sample",
     max_rows: int = MAX_ROWS,
 ) -> dict[str, Any]:
-    """Fetch forecasts, ratings, reports, and scheduled disclosure events."""
+    """Fetch forecasts, ratings, reports (stock/industry/strategy/macro), and scheduled disclosure events."""
     if action not in ESTIMATE_ACTIONS:
         raise ValueError(f"action 只支持 {'/'.join(ESTIMATE_ACTIONS)}")
     limit = _optional_limit(limit)
     selected_market = _market(market or runtime.market)
     cli = runtime.client(market)
-    symbol_value = _symbol(action, symbol, allow_empty=False)
+    # 策略/宏观研报无标的语义（单 global 桶），symbol 可空；其余 action 仍必填
+    _rt = (report_type or "stock").strip().lower()
+    _symbol_optional = action == "reports" and _rt in ("strategy", "macro")
+    symbol_value = _symbol(action, symbol, allow_empty=_symbol_optional)
     if action == "forecast":
         data = cli.estimates.query_forecast(symbol_value, limit=limit)
     elif action == "forecast_detail":
@@ -756,7 +760,8 @@ def estimates(
     elif action == "rating":
         data = cli.estimates.query_rating(symbol_value, limit=limit)
     elif action == "reports":
-        data = cli.estimates.query_reports(symbol_value, limit=limit)
+        data = cli.estimates.query_reports(symbol_value, limit=limit,
+                                           report_type=_rt)
     elif action == "disclosure_history":
         data = cli.forecast.disclosure_history(symbol_value, limit=limit)
     elif action == "next_disclosure":

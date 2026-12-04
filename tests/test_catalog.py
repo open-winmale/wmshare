@@ -152,3 +152,7 @@ def test_catalog_shipped_inside_package():
     assert len(list((cdir / "domains").glob("*.yaml"))) == 32  # +deriv.option（2026-11-29）
     for g in ("inventory.json", "metrics.json"):
         assert (cdir / "generated" / g).is_file()
+    # 财报科目注册表：StatementsAdapter 运行时读它，不在包内则装包用户必崩
+    # （2026-12-04 发现 package-data 漏登记，此前 CI 无断言覆盖）
+    assert (cdir / "statements_fields.yaml").is_file(), \
+        "_catalog/statements_fields.yaml 必须随包分发（StatementsAdapter 依赖）"

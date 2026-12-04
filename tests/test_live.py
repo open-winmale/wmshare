@@ -2279,3 +2279,51 @@ def test_intl_query_etf_list_live(cli):
     ft = _call_or_xfail(lambda: cli.intl.query_etf_list("", "债券型", "", 20))
     if len(ft):
         assert (ft["fund_type"] == "债券型").all(), "fund_type 过滤必须生效"
+
+
+def test_estimates_query_reports_three_legs_live(cli):
+    """N+2-1 研报三腿：行业腿按行业码取（INDUSTRY_NAME 非空）、策略/宏观 global 桶可读。
+
+    行业码用数据源口径（481=汽车零部件，2026-12-04 生产实测有数据）。
+    腿间行形态差异是本测试重点：行业腿 security_code 位是行业码、策略/宏观为空串。
+    """
+    ind = _call_or_xfail(
+        lambda: cli.estimates.query_reports("481", limit=5, report_type="industry"))
+    assert hasattr(ind, "columns") and len(ind) >= 1
+    row = ind.iloc[0]
+    assert str(row["security_code"]) == "481", "行业腿 security_code 位应为行业码"
+    assert str(row["industry"]), "行业腿 industry 名不得为空"
+    assert str(row["security_name"]), "行业腿 security_name 位应为行业名"
+    assert len(str(row["publish_date"])) == 10
+
+    for rt in ("strategy", "macro"):
+        df = _call_or_xfail(
+            lambda rt=rt: cli.estimates.query_reports(limit=5, report_type=rt))
+        assert hasattr(df, "columns"), f"{rt} 腿应返回表"
+        if len(df):
+            first = df.iloc[0]
+            # 策略/宏观无证券/行业语义——留空串而非造假码
+            assert str(first["security_code"]) == "", f"{rt} 腿 security_code 应空"
+            assert str(first["industry"]) == "", f"{rt} 腿 industry 应空"
+            assert str(first["title"]), f"{rt} 腿 title 不得为空"
+
+    # 未知腿回空（不猜不报错）
+    bad = _call_or_xfail(
+        lambda: cli.estimates.query_reports("000001", limit=3, report_type="nope"))
+    assert len(bad) == 0
+
+
+def test_equity_query_executives_hk_live():
+    """N+2-3 港股高管名册：域级 markets:[cn] 曾误拦（script 本就按 sym 分市场）。
+
+    验证 00700 可读、行内必填列非空、HK 源缺失列（nationality/hold_num）为空非 0。
+    """
+    cli_hk = Client.from_env(market="hk")
+    df = _call_or_xfail(lambda: cli_hk.equity.query_executives("00700"))
+    assert hasattr(df, "columns") and len(df) >= 5, "00700 高管名册行数异常"
+    assert set(df.columns) >= {"person_name", "position"}, "缺必填列"
+    assert df["person_name"].notna().all(), "person_name 不得为空"
+    # HK 源缺失列：空值而非 0（与 A 股口径差异，yaml notes 已声明）
+    if "nationality" in df.columns:
+        assert df["nationality"].isna().all() or (df["nationality"] == "").all(), \
+            "HK 源 nationality 应全空（缺失≠0）"

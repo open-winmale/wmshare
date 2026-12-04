@@ -68,6 +68,25 @@
 > 流程走 MINOR：入口、旗标、签名与返回形态全部不变，只有 `refresh` 参数进入弃用
 > 窗口、`anon_*` 四个码转为保留码。
 
+### 4.1 财报科目弃用登记（2026-12-04）
+
+`statements_fields.yaml` 注册表引入 `deprecated` 第三态。**服务端行为不变**（列若
+存在照旧返回），弃用为**元数据级**公告：`StatementsAdapter` 摘要单列 deprecated 档，
+消费侧不应再把下列键当可用字段。物理移除按本文档 §3 走 ≥1 MINOR 窗口，最早 5.0.0。
+
+| 弃用键（canonical id） | 弃用理由 | 替代写法 | 计划移除 |
+|---|---|---|---|
+| `broker_ni` / `finance_adviser_ni` / `fund_manage_ni` / `fund_sale_ni` / `recommend_ni` / `commission_ni_other` | 证券手续费子项：结构化主表无源（仅年报附注有值），净额已并入聚合列 | `netIncomefromFeesandCommissions`（净额）/ `incomefromFeesandCommissions`（毛收入） | 5.0.0 |
+| `earned_premium_balance` | 唯一全程无源的保险键 | 已赚保费用 `indicators.earnedPremium` | 5.0.0 |
+| `operate_expense_balance` / `operate_income_balance` / `other_operating_revenue_items` | 恒 0/null 实测，无独立行 | 无（并入上级聚合行） | 5.0.0 |
+| `nonoperating_items_bs` / `nonoperating_items_us` / `nonoperational_items_hk` / `cf_nonoperating_items` | 厂商模板尾注平衡桶**误译**：映射存在但语义错误 | 无（勿消费；按 statement 取对应正确科目） | 5.0.0 |
+| `roic_yearly` | 黑箱透传：13 种基均不逐位，分子分母定义非标准口径；数据供应侧确认弃列 | 无 | 5.0.0 |
+
+**年段保留（不弃用，仅注记）**：`claim_expense` / `amortize_claim_expense` /
+`insurance_reserve_provision` / `amortize_insurance_reserve` / `extract_unexpire_reserve` /
+`reinsure_income` / `reinsure_premium` / `amortize_reinsure_expense` /
+`other_operating_expense` —— ≤2022 有值、2023+ 新准则无行，仍为 pending 态。
+
 ## 5. 变更公告模板（写入 CHANGELOG 对应版本段）
 
 ```markdown

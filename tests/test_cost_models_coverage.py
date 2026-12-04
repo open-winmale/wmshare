@@ -33,7 +33,7 @@ _COST_NONE_DEBT = frozenset({
     "stocks.industries", "stocks.industry_members", "gold.symbols", "gold.bars", "gold.query_bars", "statements.audit",
     "indicator.get", "indicator.metrics", "indicator.basic", "indicator.financials", "segments.products", "segments.business",
     "segments.region", "segments.income", "segments.snapshot", "segments.coverage", "segments.periods", "estimates.query_forecast",
-    "estimates.query_forecast_detail", "estimates.query_rating", "estimates.query_reports", "notice.list", "notice.recent", "notice.by_category",
+    "estimates.query_forecast_detail", "estimates.query_rating", "notice.list", "notice.recent", "notice.by_category",
     "notice.find", "notice.on_date", "notice.read_text", "notice.has_buyback", "notice.has_reduction", "filings.list",
     "filings.latest", "forecast.yjyg", "forecast.yjyg_latest", "forecast.yjkb", "forecast.yjkb_latest", "forecast.disclosure_history",
     "forecast.next_disclosure", "dividend.last", "dividend.dps", "dividend.window_stats", "dividend.yield_ttm", "dividend.payout_ttm",

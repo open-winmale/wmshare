@@ -432,6 +432,18 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
         out.update(ec_lo=5_000, ec_hi=6_500, model="measured",
                    note="单标的持牌机构反查（2026-12-03 实拍 5,755 EC @AAPL；热度越高越贵）")
         return out
+    if name == "estimates.query_reports":
+        rt = str((p or {}).get("report_type") or "stock").lower()
+        if rt == "industry":
+            out.update(ec_lo=30, ec_hi=80, model="measured",
+                       note="行业研报（2026-12-04 生产实测 42 EC @行业码 481 limit≤5）")
+        elif rt in ("strategy", "macro"):
+            out.update(ec_lo=30, ec_hi=80, model="measured",
+                       note="策略/宏观研报 global 桶（2026-12-04 生产实测 42 EC @limit≤5）")
+        else:
+            out.update(ec_lo=50, ec_hi=150, model="measured",
+                       note="个股研报（2026-12-04 生产实测 68~91 EC @limit≤5；随 limit 微增）")
+        return out
     if name == "intl.query_profit_forecast_detail":
         out.update(ec_lo=2_500, ec_hi=3_200, model="measured",
                    note="港股逐券商盈利预测明细（2026-12-03 实拍 2,813 EC @00700 limit=20）")
