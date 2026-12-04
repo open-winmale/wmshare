@@ -2250,7 +2250,7 @@ cli.kline.min_bars("600519")
 - 最新成交量/成交额
 - 这几只票的当前行情对比
 
-**边界**：要历史序列用 cli.kline.bars；要盘中实时逐笔用 cli.kline.live（单票单次快照）。
+**边界**：要历史序列用 cli.kline.bars；要盘中最新价用 cli.kline.live（单票单次快照，非逐笔）。
 
 **输入参数**
 
@@ -7966,7 +7966,7 @@ cli.equity.query_pledge_org(limit=10)
 - 某机构在某报告期的持股数/市值/占比
 - 机构持仓穿透（机构×报告期明细）
 
-**边界**：看机构家数/合计占比的时序用 cli.equity.query_institution_summary；沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。
+**边界**：仅 A 股；看机构家数/合计占比的时序用 cli.equity.query_institution_summary；沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。
 
 **输入参数**
 
@@ -9224,7 +9224,7 @@ cli.info.profile("600519")
 - `equity.query_holder10`（最新一期十大流通股东）：2026-11-29 起为流通口径（上游流通股东报告全史回补）：榜单=流通股东前十、hold_num_ratio=占流通股本比例（小数）；限售控股股东不入榜；出参键不变；仅 A 股：非 cn 客户端调用抛 UsageError(code="market")；港股没有「十大流通股东」同口径数据，主要股东权益披露用 cli.intl.query_shareholders
 - `equity.query_holdernum`（最新股东户数）：total_num_ratio 为股东户数环比变化率，可为负（户数减少），下界取 -1；原下界 0 会让默认调用抛 DataError
 - `equity.query_holdernum_history`（股东户数历史序列）：raw 层单票多期档（600519 实测 108 期，2001-12-31 起）；清洗层按期分档只留最新快照；raw 比例为百分数，规范化后与 query_holdernum 同为小数；total_num_ratio 上界 1e5（小数）：次新股首期户数可从个位数跳到数万户，实测 301269 首期 +8535 倍，属真实口径；缺值不补 0；end_date 截断为 YYYY-MM-DD
-- `equity.query_institution_detail`（机构持股明细）：**边界**：看机构家数/合计占比的时序用 cli.equity.query_institution_summary；沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。
+- `equity.query_institution_detail`（机构持股明细）：**边界**：仅 A 股；看机构家数/合计占比的时序用 cli.equity.query_institution_summary；沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。
 - `equity.query_release_batches`（限售解禁批次明细）：源 cn.xsjjjjpc.PROPS：「限售解禁-解禁批次」，含历史与待解禁，字段比 query_release（gdyjxsjj）厚得多——解禁市值/当日价/20日涨跌/批内持有人数/余量递推；覆盖实测（2026-12-03，8 票抽样）：本接口 7/8 有数共 94 行；query_release 仅 4/8 有数共 11 行（600519/600900 旧源为空）；待解禁批次的 cap_yi 是按抓取日现价估的，不是解禁日真实市值——用它做「解禁冲击」时要标估算；a20_pct 对未发生批次恒 nil；free_pct 可 >100%：表示这批解禁量大于现有流通盘（次新股常态）
 - `equity.query_release_holders`（历史解禁股东（前 N 大））：**limit 必须由 SDK/脚本侧切片**：store.query 的 limit 对该源不生效（2026-12-03 实测 cap=60 仍回 6133 行）——源是 LIST 形态，limit 只约束季度文档数、unwrap 后不约束数组元素数；该源单票可到数千行（网下配售获配对象逐个账户一行：公募产品/社保组合/年金/保险资管），300910 实测 6133 行；源端 sortColumns=ADD_LISTING_SHARES 降序，返回的头部即前 N 大股东，不再排序；只展示前 N 大，不是完整名单——truncated=true 时务必标「前 N 大」
 - `equity.query_buyback_plan`（回购方案全览）：仅 A 股有方案面；港股标的返回空表（港股回购数据走 cli.equity.buyback_snapshot 的 exec_* 口径）
@@ -9330,7 +9330,7 @@ cli.info.profile("600519")
 - `kline.query_min1_live`（当日 1 分钟分时（有损滚桶））：bars 字段口径（2026-11-26 盘中实测）：volume/amount=当日**累计**（volume 换算后为股、amount 元，累计满足 volume×close≈amount）；volume_delta/amount_delta=**当分钟增量**（volume_delta 换算后为股、amount_delta 元）；n=该分钟聚合 tick 数；旧注「每分钟成交量上游为手」有误——上游 volume 是当日累计而非每分钟，每分钟量在 volume_delta（此前未换算，漏在声明外）；ETF 同入口（2026-12 起）：独立 15s warm（ETF 权威清单缓存）写同一 memo；无上线前历史；HK/US 同入口（memo 三市场；US 仅盘中 core 时段写入，北京时间夜间查询有效； 休市读上一交易日包）。本函数历史档请用 query_min_bars（三市场同入口）；EC 警告：单票单次实测 63,726 EC（2026-12-01 live，241 桶逐行构造）；全市场遍历按票数线性放大，批量/全市场勿用；历史档用 query_min_bars（≈123 EC/票/日）｜**边界**：历史某日分时用 cli.kline.min_bars（≈123 EC/票/日）；本接口单票单次实测 ≈63,726 EC（2026-12-01），全市场遍历勿用；只有分钟收盘+量额，无 OHLC。
 - `kline.query_min1_live_meta`（分时头（无 bars））：**边界**：要分时数据本体用 cli.kline.min1；本接口只回头信息（symbol/market/trading_day/updated_at/bar_n），不带 bars。
 - `kline.query_min_bars`（历史分钟分时（seal 档；cn/hk/us 三市场））：分时语义=分钟收盘+量额，**无 OHLC**（不做 OHLC 伪造）；volume/amount 为当日累计， 分钟增量=相邻行差分（SDK 客户端一行 diff 可得，零 EC）；滚动保留近期交易日（超窗受控报错，窗外=设计内淘汰）；无档（未 seal/停牌/ 非交易日/早于上线日）返回 []。ranges 为量级界（close 上界 2026-12-02 放宽以覆盖 美股高价股 BRK.A 量级；CN 实测样本远低于界，hk/us 分布以上线后 live 探针复核）；EC 保护三铁律（2026-11-30）：bars 原样数组直出（服务端不逐行构造不做差分）、 服务端 memo 缓存（冷读一档、复跑趋零）、单票单日受控面（无多日循环口， 全市场遍历请逐票发起）。estimate_cost 冷/热实测档位见该分支 note；ETF（场内，沪 51/52/56/58、深 159）同入口：与股票同一 raw__min1/cn_kline_min， 15:40 etf_min1_seal_cn 落档；从上线日起累积，day 早于上线日返回 []；HK/US 同入口（2026-12-02 三市场补齐）：raw 落 raw__min1/hk_kline_min / us_kline_min；seal 时刻 HK 16:40 / US 凌晨 05:40（US 的 day=刚结束的美股 交易日，跨北京午夜）；从上线日起累积，day 早于上线日返回 []。hk/us 无 对账源（上游分钟端点不支持港美码），质量监控走 seal 台账新鲜度 （airflow data_guard）｜**边界**：当日盘中分时用 cli.kline.min1；本接口是收盘后 seal 档，只保留近期交易日（窗外/未 seal 返回空），无 OHLC。
-- `kline.snapshot`（行情快照（单票 MAP；列表 ≥3 票自动路由批量））：快照内 percent 已是小数、volume 上游为手；缺此声明会让同一 MAP 混用两套单位；本仓精修 returns.shape 列全 23 字段；上游 xs:catalog 注释仍只列 4 字段，待跨仓补齐后可移除本覆盖；按标的+自然日缓存。CN/HK 首个新标的约 270 EC（序列字段读当日 EOD 索引，与批量同源），US 约 1.1 万 EC（US 索引未物化均线列，需回看 K 线序列）；重复调用约 30 EC；传代码列表（≥3 票）时 SDK 自动路由 kline.snapshot_batch（单次 eval 按量计费 60~90 EC/票），返回 BatchResult，results 为「代码→23 字段 MAP」；kline_date/kline_sas 为 None（索引未物化），价格为索引 EOD 快照值。ETF/新上市等索引外标的自动回退逐票快照（数值与单票一致）。<3 票或 Client(native_batch=False) 保持逐票语义｜**边界**：要历史序列用 cli.kline.bars；要盘中实时逐笔用 cli.kline.live（单票单次快照）。
+- `kline.snapshot`（行情快照（单票 MAP；列表 ≥3 票自动路由批量））：快照内 percent 已是小数、volume 上游为手；缺此声明会让同一 MAP 混用两套单位；本仓精修 returns.shape 列全 23 字段；上游 xs:catalog 注释仍只列 4 字段，待跨仓补齐后可移除本覆盖；按标的+自然日缓存。CN/HK 首个新标的约 270 EC（序列字段读当日 EOD 索引，与批量同源），US 约 1.1 万 EC（US 索引未物化均线列，需回看 K 线序列）；重复调用约 30 EC；传代码列表（≥3 票）时 SDK 自动路由 kline.snapshot_batch（单次 eval 按量计费 60~90 EC/票），返回 BatchResult，results 为「代码→23 字段 MAP」；kline_date/kline_sas 为 None（索引未物化），价格为索引 EOD 快照值。ETF/新上市等索引外标的自动回退逐票快照（数值与单票一致）。<3 票或 Client(native_batch=False) 保持逐票语义｜**边界**：要历史序列用 cli.kline.bars；要盘中最新价用 cli.kline.live（单票单次快照，非逐笔）。
 - `kline.snapshot_batch`（多标的行情快照（索引按量投影，60~90 EC/票））：双路径计费（2026-11-17 实测）：codes 去重后 1~1999 逐票点查+一次投影，60~90 EC/票（500 票纯 A 股 3.3~4.4 万 EC，比逐票拼接首触便宜约 130 倍）；≥2000 全市场无过滤扫描（含停牌）+ 内存过滤（~14.8 万 EC）；空参非停牌全市场投影 142,260 EC；全市场（空参）结果按自然日 memo 缓存，重复调用 ~28 EC；codes 非空路径不 memo（成本已按量）；返回索引原始结构（非扁平化）：逐行构造 21 字段 MAP 会额外烧约 107 万 EC（AST 节点 × 行数），故保持 values 原样；均线/涨跌类字段与逐票 snapshot 完全一致；价格类为索引快照值（非实时 tick），盘中需实时价请叠加 query_last_live；索引未收录的代码（ETF/新上市/无效码）自动回退 kline.snapshot（memo 化；无效码返回全零，与逐票拼接语义一致），回退行 row=-1
 - `kline.query_bars_adj`（历史 K 线（复权））：输出字段与 query_bars 一致（date/open/high/low/close/volume/amount/percent）； close 为复权价，volume×close 与 amount 不再可比，故不套 volume_amount 不变量
 - `kline.query_last_adj`（最新一根 K 线（复权））：单行 MAP 无 normalize_with；上游 volume 为手、percent 为百分数，按 query_last 同款单位声明换算；量级界同 query_last；复权价不套 volume_amount 不变量

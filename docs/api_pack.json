@@ -1148,7 +1148,7 @@
             "最新成交量/成交额",
             "这几只票的当前行情对比"
           ],
-          "boundary": "要历史序列用 cli.kline.bars；要盘中实时逐笔用 cli.kline.live（单票单次快照）。",
+          "boundary": "要历史序列用 cli.kline.bars；要盘中最新价用 cli.kline.live（单票单次快照，非逐笔）。",
           "docs_visible": true,
           "example": "cli.kline.snapshot(\"600519\")",
           "test": {
@@ -33501,7 +33501,7 @@
             "某机构在某报告期的持股数/市值/占比",
             "机构持仓穿透（机构×报告期明细）"
           ],
-          "boundary": "看机构家数/合计占比的时序用 cli.equity.query_institution_summary；沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。",
+          "boundary": "仅 A 股；看机构家数/合计占比的时序用 cli.equity.query_institution_summary；沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。",
           "docs_visible": true,
           "example": "cli.equity.query_institution_detail(\"600519\", limit=3)",
           "test": {

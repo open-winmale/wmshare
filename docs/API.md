@@ -348,7 +348,7 @@ cli.kline.min_bars("600519")
 - 最新成交量/成交额
 - 这几只票的当前行情对比
 
-**边界**：要历史序列用 cli.kline.bars；要盘中实时逐笔用 cli.kline.live（单票单次快照）。
+**边界**：要历史序列用 cli.kline.bars；要盘中最新价用 cli.kline.live（单票单次快照，非逐笔）。
 
 **输入参数**
 
@@ -6064,7 +6064,7 @@ cli.equity.query_pledge_org(limit=10)
 - 某机构在某报告期的持股数/市值/占比
 - 机构持仓穿透（机构×报告期明细）
 
-**边界**：看机构家数/合计占比的时序用 cli.equity.query_institution_summary；沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。
+**边界**：仅 A 股；看机构家数/合计占比的时序用 cli.equity.query_institution_summary；沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。
 
 **输入参数**
 

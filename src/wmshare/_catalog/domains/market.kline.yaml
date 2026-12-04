@@ -331,7 +331,7 @@ functions:
       - "今天涨跌幅多少？"
       - "最新成交量/成交额"
       - "这几只票的当前行情对比"
-    boundary: "要历史序列用 cli.kline.bars；要盘中实时逐笔用 cli.kline.live（单票单次快照）。"
+    boundary: "要历史序列用 cli.kline.bars；要盘中最新价用 cli.kline.live（单票单次快照，非逐笔）。"
     cn: 行情快照（单票 MAP；列表 ≥3 票自动路由批量）
     kind: raw
     layer: L0

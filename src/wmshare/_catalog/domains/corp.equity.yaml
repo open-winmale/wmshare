@@ -154,7 +154,7 @@ functions:
       - "这只票有哪些机构持仓？各持多少"
       - "某机构在某报告期的持股数/市值/占比"
       - "机构持仓穿透（机构×报告期明细）"
-    boundary: "看机构家数/合计占比的时序用 cli.equity.query_institution_summary；沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。"
+    boundary: "仅 A 股；看机构家数/合计占比的时序用 cli.equity.query_institution_summary；沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。"
     cn: 机构持股明细
     layer: L0
     normalize_with: equity.fmt_institution_detail
