@@ -2171,7 +2171,7 @@ def test_moneyflow_hsgt_and_market_live(cli):
 
 def test_board_limit_pool_live(cli):
     """W2-1 个股池双视角：单日名单 + 单票历史，streak/小数率/元成交额交叉核验。"""
-    lp = _call_or_xfail(lambda: cli.board.limit_pool(status="limit_up", limit=1000))
+    lp = _call_or_xfail(lambda: cli.board.limit_pool(status="limit_up", limit=500))
     assert hasattr(lp, "columns") and len(lp) >= 1
     assert set(lp["status"]) == {"limit_up"}
     assert (lp["streak"] >= 1).all(), "涨停行 streak 必须 >= 1"

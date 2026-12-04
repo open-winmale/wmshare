@@ -224,7 +224,7 @@ class BoardNS(_Ns):
 
 :param begin: 开始日期 YYYY-MM-DD（可空）
 :param end: 结束日期 YYYY-MM-DD（可空）
-:param limit: 返回最近 N 个交易日（1–1000，默认 60）
+:param limit: 返回最近 N 个交易日（1–500，默认 60；Client 单次上限）
 
 :returns: ARR · 市场广度行（额=元、率=小数；底层按交易日降序，门面按 date 升序）
         """
@@ -242,7 +242,7 @@ class BoardNS(_Ns):
 
 :param trade_date: 交易日 YYYY-MM-DD（空=最新交易日）
 :param status: 状态筛选 limit_up/limit_down/broken（空=全部）
-:param limit: 返回前 N 条（1–1000，默认 200；档内排序=涨停按连板数降序→炸板→跌停）
+:param limit: 返回前 N 条（1–500，默认 200；档内排序=涨停按连板数降序→炸板→跌停）
 
 :returns: ARR · 个股涨跌停/炸板行（date/symbol/name/board/status/streak/close/high/pct_chg/amount/turnover_rate）
         """
@@ -2655,7 +2655,7 @@ class MoneyflowNS(_Ns):
 
 :param begin: 开始日期 YYYY-MM-DD（可空）
 :param end: 结束日期 YYYY-MM-DD（可空）
-:param limit: 返回最近 N 个交易日（1–1000，默认 60）
+:param limit: 返回最近 N 个交易日（1–500，默认 60；Client 单次上限）
 
 :returns: ARR · 沪深港通资金流行（date/hgt/sgt/north_money/ggt_ss/ggt_sz/south_money，额=元）
         """
@@ -2673,7 +2673,7 @@ class MoneyflowNS(_Ns):
 
 :param begin: 开始日期 YYYY-MM-DD（可空）
 :param end: 结束日期 YYYY-MM-DD（可空）
-:param limit: 返回最近 N 个交易日（1–1000，默认 60）
+:param limit: 返回最近 N 个交易日（1–500，默认 60；Client 单次上限）
 
 :returns: ARR · 大盘资金流行（额=元、率=小数、指数收盘=点）
         """

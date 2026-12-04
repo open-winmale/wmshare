@@ -52,7 +52,7 @@ class TestBoardMarketBreadth:
         with pytest.raises(UsageError):
             cli.board.market_breadth(begin="2026-12-05", end="2026-12-01")
         with pytest.raises(LimitError):
-            cli.board.market_breadth(limit=1001)
+            cli.board.market_breadth(limit=501)
         with pytest.raises(LimitError):
             cli.board.market_breadth(limit=0)
         cli.call.assert_not_called()
@@ -123,7 +123,7 @@ class TestMoneyflowHsgtAndMarket:
         df = cli.moneyflow.market(begin="2026-12-01", end="2026-12-03", limit=5)
         assert list(df["date"]) == ["2026-12-02", "2026-12-03"]
         with pytest.raises(LimitError):
-            cli.moneyflow.market(limit=1001)
+            cli.moneyflow.market(limit=501)
         with pytest.raises(UsageError):
             cli.moneyflow.market(begin="2026-12-05", end="2026-12-01")
 
@@ -150,7 +150,7 @@ class TestBoardLimitPool:
         with pytest.raises(UsageError):
             cli.board.limit_pool(status="bogus")
         with pytest.raises(LimitError):
-            cli.board.limit_pool(limit=1001)
+            cli.board.limit_pool(limit=501)
         hk = _fake_client("hk")
         with pytest.raises(UsageError) as exc:
             hk.board.limit_pool()

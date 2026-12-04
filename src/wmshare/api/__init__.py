@@ -975,16 +975,17 @@ class MoneyflowApi(_Api):
 
         :param begin: 开始日期 YYYY-MM-DD（可空）
         :param end: 结束日期 YYYY-MM-DD（可空）
-        :param limit: 返回最近 N 个交易日（1–1000，默认 60）
+        :param limit: 返回最近 N 个交易日（1–500，默认 60；Client 单次上限）
         :param _raw: True 返回原始行列表（最新在前），跳过 DataFrame 包装与升序排序
         :param _fields: 列投影（字段名列表或逗号串）
         :returns: DataFrame/行表 · date/hgt/sgt/north_money/ggt_ss/ggt_sz/south_money
         """
         _require_cn_market(self._c, "moneyflow.hsgt")
         b, e = _check_date_order(begin, end)
-        if limit < 1 or limit > 1000:
+        if limit < 1 or limit > 500:
             raise LimitError(
-                f"limit={limit} 超出单次上限 1..1000，请缩小日期区间分批拉取",
+                f"limit={limit} 超出单次上限 1..500（Client 默认 max_limit），"
+                "请缩小日期区间分批拉取",
                 code="limit",
             )
         rows = self._c.call("moneyflow.hsgt", begin=b, end=e, limit=limit)
@@ -1010,7 +1011,7 @@ class MoneyflowApi(_Api):
 
         :param begin: 开始日期 YYYY-MM-DD（可空）
         :param end: 结束日期 YYYY-MM-DD（可空）
-        :param limit: 返回最近 N 个交易日（1–1000，默认 60）
+        :param limit: 返回最近 N 个交易日（1–500，默认 60；Client 单次上限）
         :param _raw: True 返回原始行列表（最新在前），跳过 DataFrame 包装与升序排序
         :param _fields: 列投影（字段名列表或逗号串）
         :returns: DataFrame/行表 · date/close_sh/pct_change_sh/close_sz/pct_change_sz/
@@ -1019,9 +1020,10 @@ class MoneyflowApi(_Api):
         """
         _require_cn_market(self._c, "moneyflow.market")
         b, e = _check_date_order(begin, end)
-        if limit < 1 or limit > 1000:
+        if limit < 1 or limit > 500:
             raise LimitError(
-                f"limit={limit} 超出单次上限 1..1000，请缩小日期区间分批拉取",
+                f"limit={limit} 超出单次上限 1..500（Client 默认 max_limit），"
+                "请缩小日期区间分批拉取",
                 code="limit",
             )
         rows = self._c.call("moneyflow.market", begin=b, end=e, limit=limit)
@@ -5430,7 +5432,7 @@ class BoardApi(_Api):
 
         :param begin: 开始日期 YYYY-MM-DD（可空）
         :param end: 结束日期 YYYY-MM-DD（可空）
-        :param limit: 返回最近 N 个交易日（1–1000，默认 60）
+        :param limit: 返回最近 N 个交易日（1–500，默认 60；Client 单次上限）
         :param _raw: True 返回原始行列表（最新在前），跳过 DataFrame 包装与升序排序
         :param _fields: 列投影（字段名列表或逗号串）
         :returns: DataFrame/行表 · date/alive/up/down/flat/up_ratio/down_ratio/
@@ -5441,9 +5443,10 @@ class BoardApi(_Api):
         """
         _require_cn_market(self._c, "board.market_breadth")
         b, e = _check_date_order(begin, end)
-        if limit < 1 or limit > 1000:
+        if limit < 1 or limit > 500:
             raise LimitError(
-                f"limit={limit} 超出单次上限 1..1000，请缩小日期区间分批拉取",
+                f"limit={limit} 超出单次上限 1..500（Client 默认 max_limit），"
+                "请缩小日期区间分批拉取",
                 code="limit",
             )
         rows = self._c.call("board.market_breadth", begin=b, end=e, limit=limit)
@@ -5474,7 +5477,7 @@ class BoardApi(_Api):
 
         :param trade_date: 交易日 YYYY-MM-DD（空=最新交易日）
         :param status: ``limit_up`` / ``limit_down`` / ``broken``（空=全部）
-        :param limit: 返回前 N 条（1–1000，默认 200）
+        :param limit: 返回前 N 条（1–500，默认 200；Client 单次上限）
         :param _raw: True 返回原始行列表，跳过 DataFrame 包装
         :param _fields: 列投影（字段名列表或逗号串）
         """
@@ -5485,9 +5488,9 @@ class BoardApi(_Api):
                 f"status={status!r} 非法；可选 limit_up / limit_down / broken 或空串",
                 code="range",
             )
-        if limit < 1 or limit > 1000:
+        if limit < 1 or limit > 500:
             raise LimitError(
-                f"limit={limit} 超出单次上限 1..1000", code="limit")
+                f"limit={limit} 超出单次上限 1..500（Client 默认 max_limit）", code="limit")
         return _out(self._c.call("board.limit_pool", trade_date=trade_date or "",
                                  status=rt, limit=limit),
                     raw=_raw, _fields=_fields)

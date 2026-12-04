@@ -1354,7 +1354,7 @@
                   },
                   "limit": {
                     "type": "integer",
-                    "description": "返回最近 N 个交易日（1–1000，默认 60）"
+                    "description": "返回最近 N 个交易日（1–500，默认 60；Client 单次上限）"
                   }
                 },
                 "required": []
@@ -1466,7 +1466,7 @@
                   },
                   "limit": {
                     "type": "integer",
-                    "description": "返回最近 N 个交易日（1–1000，默认 60）"
+                    "description": "返回最近 N 个交易日（1–500，默认 60；Client 单次上限）"
                   }
                 },
                 "required": []
@@ -10758,7 +10758,7 @@
                   },
                   "limit": {
                     "type": "integer",
-                    "description": "返回最近 N 个交易日（1–1000，默认 60）"
+                    "description": "返回最近 N 个交易日（1–500，默认 60；Client 单次上限）"
                   }
                 },
                 "required": []
@@ -11074,7 +11074,7 @@
                   },
                   "limit": {
                     "type": "integer",
-                    "description": "返回前 N 条（1–1000，默认 200）"
+                    "description": "返回前 N 条（1–500，默认 200；Client 单次上限）"
                   }
                 },
                 "required": []

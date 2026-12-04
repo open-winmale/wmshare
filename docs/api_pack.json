@@ -30,7 +30,7 @@
     "samples_provenance": {
       "captured_at": "2026-12-04",
       "credentials": "maintainer",
-      "total_ec": 3185438.0,
+      "total_ec": 3186687.0,
       "ok": 240,
       "total": 240
     }
@@ -3551,7 +3551,7 @@
               "type": "integer",
               "required": false,
               "default": "60",
-              "desc": "返回最近 N 个交易日（1–1000，默认 60）"
+              "desc": "返回最近 N 个交易日（1–500，默认 60；Client 单次上限）"
             }
           ],
           "intro": [
@@ -3696,7 +3696,7 @@
               "type": "integer",
               "required": false,
               "default": "60",
-              "desc": "返回最近 N 个交易日（1–1000，默认 60）"
+              "desc": "返回最近 N 个交易日（1–500，默认 60；Client 单次上限）"
             }
           ],
           "intro": [
@@ -7643,7 +7643,7 @@
               "type": "integer",
               "required": false,
               "default": "60",
-              "desc": "返回最近 N 个交易日（1–1000，默认 60）"
+              "desc": "返回最近 N 个交易日（1–500，默认 60；Client 单次上限）"
             }
           ],
           "intro": [
@@ -7915,7 +7915,7 @@
             "kwargs": {
               "limit": 5
             },
-            "ec": 180.0,
+            "ec": 201.0,
             "result": [
               {
                 "above_ma20_ratio": 0.185,
@@ -8147,7 +8147,7 @@
               "type": "integer",
               "required": false,
               "default": "200",
-              "desc": "返回前 N 条（1–1000，默认 200）"
+              "desc": "返回前 N 条（1–500，默认 200；Client 单次上限）"
             }
           ],
           "intro": [
@@ -8259,7 +8259,7 @@
               "status": "limit_up",
               "limit": 5
             },
-            "ec": 2034.0,
+            "ec": 203.0,
             "result": [
               {
                 "amount": 6443822429.31,
@@ -13766,7 +13766,7 @@
               "symbol": "123291",
               "limit": 10
             },
-            "ec": 313.0,
+            "ec": 338.0,
             "result": []
           }
         }
@@ -20131,79 +20131,79 @@
             "ec": 116.0,
             "result": [
               {
-                "actual": -119.1,
+                "actual": 6.79,
                 "area": "",
                 "content": "",
                 "country": "美国",
-                "date": "2026-12-02",
-                "forecast": -41.0,
+                "date": "2026-12-04",
+                "forecast": null,
                 "importance": 3,
-                "period": "截至11月27日当周",
-                "previous": 12.6,
+                "period": "截至12月2日",
+                "previous": 6.79,
                 "record_type": "economic",
-                "time": "2026-12-02 05:30:00",
-                "title": "美国 截至11月27日当周 API原油库存变动(万桶)",
-                "unit": "万桶"
+                "time": "2026-12-04 05:30:00",
+                "title": "美国 截至12月2日 美联储资产负债表(万亿美元)",
+                "unit": "万亿美元"
               },
               {
-                "actual": 290.8,
+                "actual": 1032.72,
                 "area": "",
                 "content": "",
                 "country": "美国",
-                "date": "2026-12-02",
+                "date": "2026-12-04",
                 "forecast": null,
                 "importance": 3,
-                "period": "截至11月27日当周",
-                "previous": -4.7,
+                "period": "12月3日",
+                "previous": 1029.87,
                 "record_type": "economic",
-                "time": "2026-12-02 05:30:00",
-                "title": "美国 截至11月27日当周 API汽油库存变动(万桶)",
-                "unit": "万桶"
-              },
-              {
-                "actual": -14.4,
-                "area": "",
-                "content": "",
-                "country": "澳大利亚",
-                "date": "2026-12-02",
-                "forecast": null,
-                "importance": 3,
-                "period": "11月",
-                "previous": -26.9,
-                "record_type": "economic",
-                "time": "2026-12-02 06:00:00",
-                "title": "澳大利亚 11月 AIG制造业表现指数",
-                "unit": ""
-              },
-              {
-                "actual": 1031.58,
-                "area": "",
-                "content": "",
-                "country": "美国",
-                "date": "2026-12-02",
-                "forecast": null,
-                "importance": 3,
-                "period": "12月1日",
-                "previous": 1032.44,
-                "record_type": "economic",
-                "time": "2026-12-02 06:30:00",
-                "title": "美国 12月1日 SPDR黄金持仓-每日更新(吨)",
+                "time": "2026-12-04 06:30:00",
+                "title": "美国 12月3日 SPDR黄金持仓-每日更新(吨)",
                 "unit": "吨"
               },
               {
-                "actual": 15704.16,
+                "actual": 15600.42,
                 "area": "",
                 "content": "",
                 "country": "美国",
-                "date": "2026-12-02",
+                "date": "2026-12-04",
                 "forecast": null,
                 "importance": 3,
-                "period": "12月1日",
-                "previous": 15660.66,
+                "period": "12月3日",
+                "previous": 15642.51,
                 "record_type": "economic",
-                "time": "2026-12-02 06:30:00",
-                "title": "美国 12月1日 iShares白银持仓-每日更新(吨)",
+                "time": "2026-12-04 06:30:00",
+                "title": "美国 12月3日 iShares白银持仓-每日更新(吨)",
                 "unit": "吨"
+              },
+              {
+                "actual": 460.04,
+                "area": "",
+                "content": "",
+                "country": "美国",
+                "date": "2026-12-04",
+                "forecast": null,
+                "importance": 3,
+                "period": "12月3日",
+                "previous": 459.34,
+                "record_type": "economic",
+                "time": "2026-12-04 06:30:00",
+                "title": "美国 12月3日 iShares黄金持仓-每日更新(吨)",
+                "unit": "吨"
+              },
+              {
+                "actual": 224472.81,
+                "area": "",
+                "content": "",
+                "country": "美国",
+                "date": "2026-12-04",
+                "forecast": null,
+                "importance": 3,
+                "period": "12月2日",
+                "previous": 224652.55,
+                "record_type": "economic",
+                "time": "2026-12-04 06:30:00",
+                "title": "美国 12月2日 COMEX黄金库存-每日更新(百盎司)",
+                "unit": "百盎司"
               }
             ]
           }

@@ -4,7 +4,7 @@
   "provenance": {
     "captured_at": "2026-12-04",
     "credentials": "maintainer",
-    "total_ec": 3185438.0,
+    "total_ec": 3186687.0,
     "ok": 240,
     "total": 240
   },
@@ -15483,11 +15483,159 @@
       }
     },
     {
+      "key": "moneyflow.hsgt",
+      "kwargs": {
+        "limit": 5
+      },
+      "ec": 84.0,
+      "result": [
+        {
+          "date": "2026-11-27",
+          "ggt_ss": 32493220000,
+          "ggt_sz": 22718030000,
+          "hgt": 140668900000.0,
+          "north_money": 292528660000,
+          "sgt": 151859760000,
+          "south_money": 55211250000
+        },
+        {
+          "date": "2026-11-30",
+          "ggt_ss": 32511490000,
+          "ggt_sz": 22752720000,
+          "hgt": 179027080000.0,
+          "north_money": 355167180000,
+          "sgt": 176140100000,
+          "south_money": 55264210000
+        },
+        {
+          "date": "2026-12-01",
+          "ggt_ss": 32521650000,
+          "ggt_sz": 22755570000,
+          "hgt": 132670739999.99998,
+          "north_money": 269357110000,
+          "sgt": 136686370000,
+          "south_money": 55277210000
+        },
+        {
+          "date": "2026-12-02",
+          "ggt_ss": 32574020000,
+          "ggt_sz": 22778210000,
+          "hgt": 110556510000.0,
+          "north_money": 234162680000,
+          "sgt": 123606170000,
+          "south_money": 55352230000
+        },
+        {
+          "date": "2026-12-03",
+          "ggt_ss": 32583420000,
+          "ggt_sz": 22780930000,
+          "hgt": 101104590000.0,
+          "north_money": 208828870000,
+          "sgt": 107724280000,
+          "south_money": 55364350000
+        }
+      ]
+    },
+    {
+      "key": "moneyflow.market",
+      "kwargs": {
+        "limit": 5
+      },
+      "ec": 84.0,
+      "result": [
+        {
+          "close_sh": 3606.49,
+          "close_sz": 10814.02,
+          "date": "2026-11-27",
+          "elg_net": 89297780736,
+          "elg_ratio": 0.0447,
+          "lg_net": 18374762496,
+          "lg_ratio": 0.0092,
+          "md_net": -67973332992,
+          "md_ratio": -0.034,
+          "net_amount": 107672543232,
+          "net_amount_ratio": 0.0538,
+          "pct_change_sh": 0.0373,
+          "pct_change_sz": 0.0724,
+          "sm_net": -39699206144,
+          "sm_ratio": -0.0199
+        },
+        {
+          "close_sh": 3674.49,
+          "close_sz": 11153.74,
+          "date": "2026-11-30",
+          "elg_net": 33526931456,
+          "elg_ratio": 0.0144,
+          "lg_net": 14632505344,
+          "lg_ratio": 0.0063,
+          "md_net": -18909708288,
+          "md_ratio": -0.008100000000000001,
+          "net_amount": 48159436800,
+          "net_amount_ratio": 0.0207,
+          "pct_change_sh": 0.0189,
+          "pct_change_sz": 0.031400000000000004,
+          "sm_net": -29249732608,
+          "sm_ratio": -0.0126
+        },
+        {
+          "close_sh": 3653.22,
+          "close_sz": 11001.46,
+          "date": "2026-12-01",
+          "elg_net": -28251344896,
+          "elg_ratio": -0.0149,
+          "lg_net": -27407925248,
+          "lg_ratio": -0.0144,
+          "md_net": 9105604608,
+          "md_ratio": 0.0048,
+          "net_amount": -55659270144,
+          "net_amount_ratio": -0.029300000000000003,
+          "pct_change_sh": -0.0058,
+          "pct_change_sz": -0.0137,
+          "sm_net": 46553661440,
+          "sm_ratio": 0.0245
+        },
+        {
+          "close_sh": 3667.76,
+          "close_sz": 11062.43,
+          "date": "2026-12-02",
+          "elg_net": 14317920256,
+          "elg_ratio": 0.0079,
+          "lg_net": -1225674752,
+          "lg_ratio": -0.0007000000000000001,
+          "md_net": -9406427136,
+          "md_ratio": -0.0052,
+          "net_amount": 13092245504,
+          "net_amount_ratio": 0.0072,
+          "pct_change_sh": 0.004,
+          "pct_change_sz": 0.0055000000000000005,
+          "sm_net": -3685818368,
+          "sm_ratio": -0.002
+        },
+        {
+          "close_sh": 3664.02,
+          "close_sz": 11035.2,
+          "date": "2026-12-03",
+          "elg_net": -6892552192,
+          "elg_ratio": -0.0042,
+          "lg_net": -18317598720,
+          "lg_ratio": -0.011200000000000002,
+          "md_net": -2969399296,
+          "md_ratio": -0.0018,
+          "net_amount": -25210150912,
+          "net_amount_ratio": -0.0155,
+          "pct_change_sh": -0.001,
+          "pct_change_sz": -0.0025,
+          "sm_net": 28179546112,
+          "sm_ratio": 0.0173
+        }
+      ]
+    },
+    {
       "key": "board.market_breadth",
       "kwargs": {
         "limit": 5
       },
-      "ec": 180.0,
+      "ec": 201.0,
       "result": [
         {
           "above_ma20_ratio": 0.185,
@@ -15692,246 +15840,12 @@
       ]
     },
     {
-      "key": "macro.calendar",
-      "kwargs": {
-        "importance": 3,
-        "record_type": "economic",
-        "limit": 5
-      },
-      "ec": 116.0,
-      "result": [
-        {
-          "actual": -119.1,
-          "area": "",
-          "content": "",
-          "country": "美国",
-          "date": "2026-12-02",
-          "forecast": -41.0,
-          "importance": 3,
-          "period": "截至11月27日当周",
-          "previous": 12.6,
-          "record_type": "economic",
-          "time": "2026-12-02 05:30:00",
-          "title": "美国 截至11月27日当周 API原油库存变动(万桶)",
-          "unit": "万桶"
-        },
-        {
-          "actual": 290.8,
-          "area": "",
-          "content": "",
-          "country": "美国",
-          "date": "2026-12-02",
-          "forecast": null,
-          "importance": 3,
-          "period": "截至11月27日当周",
-          "previous": -4.7,
-          "record_type": "economic",
-          "time": "2026-12-02 05:30:00",
-          "title": "美国 截至11月27日当周 API汽油库存变动(万桶)",
-          "unit": "万桶"
-        },
-        {
-          "actual": -14.4,
-          "area": "",
-          "content": "",
-          "country": "澳大利亚",
-          "date": "2026-12-02",
-          "forecast": null,
-          "importance": 3,
-          "period": "11月",
-          "previous": -26.9,
-          "record_type": "economic",
-          "time": "2026-12-02 06:00:00",
-          "title": "澳大利亚 11月 AIG制造业表现指数",
-          "unit": ""
-        },
-        {
-          "actual": 1031.58,
-          "area": "",
-          "content": "",
-          "country": "美国",
-          "date": "2026-12-02",
-          "forecast": null,
-          "importance": 3,
-          "period": "12月1日",
-          "previous": 1032.44,
-          "record_type": "economic",
-          "time": "2026-12-02 06:30:00",
-          "title": "美国 12月1日 SPDR黄金持仓-每日更新(吨)",
-          "unit": "吨"
-        },
-        {
-          "actual": 15704.16,
-          "area": "",
-          "content": "",
-          "country": "美国",
-          "date": "2026-12-02",
-          "forecast": null,
-          "importance": 3,
-          "period": "12月1日",
-          "previous": 15660.66,
-          "record_type": "economic",
-          "time": "2026-12-02 06:30:00",
-          "title": "美国 12月1日 iShares白银持仓-每日更新(吨)",
-          "unit": "吨"
-        }
-      ]
-    },
-    {
-      "key": "moneyflow.hsgt",
-      "kwargs": {
-        "limit": 5
-      },
-      "ec": 84.0,
-      "result": [
-        {
-          "date": "2026-11-27",
-          "ggt_ss": 32493220000,
-          "ggt_sz": 22718030000,
-          "hgt": 140668900000.0,
-          "north_money": 292528660000,
-          "sgt": 151859760000,
-          "south_money": 55211250000
-        },
-        {
-          "date": "2026-11-30",
-          "ggt_ss": 32511490000,
-          "ggt_sz": 22752720000,
-          "hgt": 179027080000.0,
-          "north_money": 355167180000,
-          "sgt": 176140100000,
-          "south_money": 55264210000
-        },
-        {
-          "date": "2026-12-01",
-          "ggt_ss": 32521650000,
-          "ggt_sz": 22755570000,
-          "hgt": 132670739999.99998,
-          "north_money": 269357110000,
-          "sgt": 136686370000,
-          "south_money": 55277210000
-        },
-        {
-          "date": "2026-12-02",
-          "ggt_ss": 32574020000,
-          "ggt_sz": 22778210000,
-          "hgt": 110556510000.0,
-          "north_money": 234162680000,
-          "sgt": 123606170000,
-          "south_money": 55352230000
-        },
-        {
-          "date": "2026-12-03",
-          "ggt_ss": 32583420000,
-          "ggt_sz": 22780930000,
-          "hgt": 101104590000.0,
-          "north_money": 208828870000,
-          "sgt": 107724280000,
-          "south_money": 55364350000
-        }
-      ]
-    },
-    {
-      "key": "moneyflow.market",
-      "kwargs": {
-        "limit": 5
-      },
-      "ec": 84.0,
-      "result": [
-        {
-          "close_sh": 3606.49,
-          "close_sz": 10814.02,
-          "date": "2026-11-27",
-          "elg_net": 89297780736,
-          "elg_ratio": 0.0447,
-          "lg_net": 18374762496,
-          "lg_ratio": 0.0092,
-          "md_net": -67973332992,
-          "md_ratio": -0.034,
-          "net_amount": 107672543232,
-          "net_amount_ratio": 0.0538,
-          "pct_change_sh": 0.0373,
-          "pct_change_sz": 0.0724,
-          "sm_net": -39699206144,
-          "sm_ratio": -0.0199
-        },
-        {
-          "close_sh": 3674.49,
-          "close_sz": 11153.74,
-          "date": "2026-11-30",
-          "elg_net": 33526931456,
-          "elg_ratio": 0.0144,
-          "lg_net": 14632505344,
-          "lg_ratio": 0.0063,
-          "md_net": -18909708288,
-          "md_ratio": -0.008100000000000001,
-          "net_amount": 48159436800,
-          "net_amount_ratio": 0.0207,
-          "pct_change_sh": 0.0189,
-          "pct_change_sz": 0.031400000000000004,
-          "sm_net": -29249732608,
-          "sm_ratio": -0.0126
-        },
-        {
-          "close_sh": 3653.22,
-          "close_sz": 11001.46,
-          "date": "2026-12-01",
-          "elg_net": -28251344896,
-          "elg_ratio": -0.0149,
-          "lg_net": -27407925248,
-          "lg_ratio": -0.0144,
-          "md_net": 9105604608,
-          "md_ratio": 0.0048,
-          "net_amount": -55659270144,
-          "net_amount_ratio": -0.029300000000000003,
-          "pct_change_sh": -0.0058,
-          "pct_change_sz": -0.0137,
-          "sm_net": 46553661440,
-          "sm_ratio": 0.0245
-        },
-        {
-          "close_sh": 3667.76,
-          "close_sz": 11062.43,
-          "date": "2026-12-02",
-          "elg_net": 14317920256,
-          "elg_ratio": 0.0079,
-          "lg_net": -1225674752,
-          "lg_ratio": -0.0007000000000000001,
-          "md_net": -9406427136,
-          "md_ratio": -0.0052,
-          "net_amount": 13092245504,
-          "net_amount_ratio": 0.0072,
-          "pct_change_sh": 0.004,
-          "pct_change_sz": 0.0055000000000000005,
-          "sm_net": -3685818368,
-          "sm_ratio": -0.002
-        },
-        {
-          "close_sh": 3664.02,
-          "close_sz": 11035.2,
-          "date": "2026-12-03",
-          "elg_net": -6892552192,
-          "elg_ratio": -0.0042,
-          "lg_net": -18317598720,
-          "lg_ratio": -0.011200000000000002,
-          "md_net": -2969399296,
-          "md_ratio": -0.0018,
-          "net_amount": -25210150912,
-          "net_amount_ratio": -0.0155,
-          "pct_change_sh": -0.001,
-          "pct_change_sz": -0.0025,
-          "sm_net": 28179546112,
-          "sm_ratio": 0.0173
-        }
-      ]
-    },
-    {
       "key": "board.limit_pool",
       "kwargs": {
         "status": "limit_up",
         "limit": 5
       },
-      "ec": 2034.0,
+      "ec": 203.0,
       "result": [
         {
           "amount": 6443822429.31,
@@ -16015,8 +15929,94 @@
         "symbol": "123291",
         "limit": 10
       },
-      "ec": 313.0,
+      "ec": 338.0,
       "result": []
+    },
+    {
+      "key": "macro.calendar",
+      "kwargs": {
+        "importance": 3,
+        "record_type": "economic",
+        "limit": 5
+      },
+      "ec": 116.0,
+      "result": [
+        {
+          "actual": 6.79,
+          "area": "",
+          "content": "",
+          "country": "美国",
+          "date": "2026-12-04",
+          "forecast": null,
+          "importance": 3,
+          "period": "截至12月2日",
+          "previous": 6.79,
+          "record_type": "economic",
+          "time": "2026-12-04 05:30:00",
+          "title": "美国 截至12月2日 美联储资产负债表(万亿美元)",
+          "unit": "万亿美元"
+        },
+        {
+          "actual": 1032.72,
+          "area": "",
+          "content": "",
+          "country": "美国",
+          "date": "2026-12-04",
+          "forecast": null,
+          "importance": 3,
+          "period": "12月3日",
+          "previous": 1029.87,
+          "record_type": "economic",
+          "time": "2026-12-04 06:30:00",
+          "title": "美国 12月3日 SPDR黄金持仓-每日更新(吨)",
+          "unit": "吨"
+        },
+        {
+          "actual": 15600.42,
+          "area": "",
+          "content": "",
+          "country": "美国",
+          "date": "2026-12-04",
+          "forecast": null,
+          "importance": 3,
+          "period": "12月3日",
+          "previous": 15642.51,
+          "record_type": "economic",
+          "time": "2026-12-04 06:30:00",
+          "title": "美国 12月3日 iShares白银持仓-每日更新(吨)",
+          "unit": "吨"
+        },
+        {
+          "actual": 460.04,
+          "area": "",
+          "content": "",
+          "country": "美国",
+          "date": "2026-12-04",
+          "forecast": null,
+          "importance": 3,
+          "period": "12月3日",
+          "previous": 459.34,
+          "record_type": "economic",
+          "time": "2026-12-04 06:30:00",
+          "title": "美国 12月3日 iShares黄金持仓-每日更新(吨)",
+          "unit": "吨"
+        },
+        {
+          "actual": 224472.81,
+          "area": "",
+          "content": "",
+          "country": "美国",
+          "date": "2026-12-04",
+          "forecast": null,
+          "importance": 3,
+          "period": "12月2日",
+          "previous": 224652.55,
+          "record_type": "economic",
+          "time": "2026-12-04 06:30:00",
+          "title": "美国 12月2日 COMEX黄金库存-每日更新(百盎司)",
+          "unit": "百盎司"
+        }
+      ]
     }
   ]
 }

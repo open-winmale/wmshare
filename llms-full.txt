@@ -2774,7 +2774,7 @@ cli.moneyflow.live("600519")
 |---|---|---|---|---|
 | `begin` | string | 否 | `None` | 开始日期 YYYY-MM-DD（可空） |
 | `end` | string | 否 | `None` | 结束日期 YYYY-MM-DD（可空） |
-| `limit` | integer | 否 | `60` | 返回最近 N 个交易日（1–1000，默认 60） |
+| `limit` | integer | 否 | `60` | 返回最近 N 个交易日（1–500，默认 60；Client 单次上限） |
 
 **输出字段**
 
@@ -2804,7 +2804,7 @@ A 股大盘每日主力与四档单量资金流（DataFrame，date 升序）。
 |---|---|---|---|---|
 | `begin` | string | 否 | `None` | 开始日期 YYYY-MM-DD（可空） |
 | `end` | string | 否 | `None` | 结束日期 YYYY-MM-DD（可空） |
-| `limit` | integer | 否 | `60` | 返回最近 N 个交易日（1–1000，默认 60） |
+| `limit` | integer | 否 | `60` | 返回最近 N 个交易日（1–500，默认 60；Client 单次上限） |
 
 **输出字段**
 
@@ -3502,7 +3502,7 @@ A 股全市场每日广度与涨跌停情绪（DataFrame，date 升序）。
 |---|---|---|---|---|
 | `begin` | string | 否 | `None` | 开始日期 YYYY-MM-DD（可空） |
 | `end` | string | 否 | `None` | 结束日期 YYYY-MM-DD（可空） |
-| `limit` | integer | 否 | `60` | 返回最近 N 个交易日（1–1000，默认 60） |
+| `limit` | integer | 否 | `60` | 返回最近 N 个交易日（1–500，默认 60；Client 单次上限） |
 
 **输出字段**
 
@@ -3563,7 +3563,7 @@ cli.board.market_breadth(limit=5)
 |---|---|---|---|---|
 | `trade_date` | string | 否 | `None` | 交易日 YYYY-MM-DD（空=最新交易日） |
 | `status` | string | 否 | `''` | ``limit_up`` / ``limit_down`` / ``broken``（空=全部） |
-| `limit` | integer | 否 | `200` | 返回前 N 条（1–1000，默认 200） |
+| `limit` | integer | 否 | `200` | 返回前 N 条（1–500，默认 200；Client 单次上限） |
 
 **输出字段**
 

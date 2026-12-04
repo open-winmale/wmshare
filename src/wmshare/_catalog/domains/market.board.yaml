@@ -193,7 +193,7 @@ functions:
     params:
       - {name: begin, type: string, required: false, default: "", desc: 开始日期 YYYY-MM-DD（可空）}
       - {name: end, type: string, required: false, default: "", desc: 结束日期 YYYY-MM-DD（可空）}
-      - {name: limit, type: int, required: false, default: 60, desc: 返回最近 N 个交易日（1–1000，默认 60）}
+      - {name: limit, type: int, required: false, default: 60, desc: 返回最近 N 个交易日（1–500，默认 60；Client 单次上限）}
     ranges:
       alive: [0, 20000]
       up: [0, 20000]
@@ -238,7 +238,7 @@ functions:
     params:
       - {name: trade_date, type: string, required: false, default: "", desc: 交易日 YYYY-MM-DD（空=最新交易日）}
       - {name: status, type: string, required: false, default: "", desc: 状态筛选 limit_up/limit_down/broken（空=全部）}
-      - {name: limit, type: int, required: false, default: 200, desc: 返回前 N 条（1–1000，默认 200；档内排序=涨停按连板数降序→炸板→跌停）}
+      - {name: limit, type: int, required: false, default: 200, desc: 返回前 N 条（1–500，默认 200；档内排序=涨停按连板数降序→炸板→跌停）}
     ranges:
       streak: [0, 100]
       close: [0, 1.0e+4]

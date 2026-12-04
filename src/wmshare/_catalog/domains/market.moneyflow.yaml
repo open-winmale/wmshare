@@ -240,7 +240,7 @@ functions:
     params:
       - {name: begin, type: string, required: false, default: "", desc: 开始日期 YYYY-MM-DD（可空）}
       - {name: end, type: string, required: false, default: "", desc: 结束日期 YYYY-MM-DD（可空）}
-      - {name: limit, type: int, required: false, default: 60, desc: 返回最近 N 个交易日（1–1000，默认 60）}
+      - {name: limit, type: int, required: false, default: 60, desc: 返回最近 N 个交易日（1–500，默认 60；Client 单次上限）}
     ranges:
       hgt: [-1.0e+12, 2.0e+12]
       sgt: [-1.0e+12, 2.0e+12]
@@ -266,7 +266,7 @@ functions:
     params:
       - {name: begin, type: string, required: false, default: "", desc: 开始日期 YYYY-MM-DD（可空）}
       - {name: end, type: string, required: false, default: "", desc: 结束日期 YYYY-MM-DD（可空）}
-      - {name: limit, type: int, required: false, default: 60, desc: 返回最近 N 个交易日（1–1000，默认 60）}
+      - {name: limit, type: int, required: false, default: 60, desc: 返回最近 N 个交易日（1–500，默认 60；Client 单次上限）}
     ranges:
       close_sh: [0, 1.0e+5]
       pct_change_sh: [-0.3, 0.3]
