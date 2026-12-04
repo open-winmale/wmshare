@@ -406,6 +406,76 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
                    note="未传 date 时可能触发大窗全链扫描（2026-12-03 实测触 1,000,000 EC 封顶）；"
                         "强烈建议显式传近期 date=YYYY-MM-DD")
         return out
+    # 2026-12-04 实测档（2026-12-02~04 新增面，来自 api_pack 实拍与直呼 probe 的
+    # metering 计费；单点实测标区间两端同值，参数变化按比例外推仅供参考）：
+    if name == "intl.query_filings":
+        out.update(ec_lo=700, ec_hi=1_500, model="measured",
+                   note="EDGAR 申报清单（2026-12-03 实拍 730 EC @limit=20；随 limit 线性增长）")
+        return out
+    if name == "intl.query_filings_recent":
+        out.update(ec_lo=1_000, ec_hi=2_000, model="measured",
+                   note="全市场近期申报日窗发现链（2026-12-03 实拍 1,228 EC @limit=10）")
+        return out
+    if name == "intl.filing_forms":
+        out.update(ec_lo=4, ec_hi=8, model="measured",
+                   note="恒 18 类静态枚举（2026-12-03 实拍 4 EC）")
+        return out
+    if name == "intl.holdings13f_roster":
+        out.update(ec_lo=500, ec_hi=600, model="measured",
+                   note="13F 名单制 8 位投资者（2026-12-03 实拍 524 EC）")
+        return out
+    if name == "intl.holdings13f_holdings":
+        out.update(ec_lo=70, ec_hi=120, model="measured",
+                   note="单机构单季账本（2026-12-03 实拍 75 EC @period 缺省最新季）")
+        return out
+    if name == "intl.holdings13f_holders":
+        out.update(ec_lo=5_000, ec_hi=6_500, model="measured",
+                   note="单标的持牌机构反查（2026-12-03 实拍 5,755 EC @AAPL；热度越高越贵）")
+        return out
+    if name == "intl.query_profit_forecast_detail":
+        out.update(ec_lo=2_500, ec_hi=3_200, model="measured",
+                   note="港股逐券商盈利预测明细（2026-12-03 实拍 2,813 EC @00700 limit=20）")
+        return out
+    if name in ("intl.query_hk_sellshort", "intl.query_us_short_interest",
+                "intl.query_sellshort"):
+        out.update(ec_lo=1_400, ec_hi=3_700, model="measured",
+                   note="港美沽空窄表（2026-12-04 实测 HK 3,619 / US 1,403 EC @limit=20；"
+                        "合并面按行内市场分发同档）")
+        return out
+    if name == "equity.query_release_batches":
+        out.update(ec_lo=150, ec_hi=250, model="measured",
+                   note="解禁批次厚口径（2026-12-03 实拍 181 EC @001389 limit=40）")
+        return out
+    if name == "equity.query_release_holders":
+        out.update(ec_lo=50, ec_hi=150, model="measured",
+                   note="历史解禁前 N 大（2026-12-03 实拍 55 EC @300910 limit=40）")
+        return out
+    if name == "cbond.terms":
+        out.update(ec_lo=350, ec_hi=500, model="measured",
+                   note="转债条款档案（2026-12-03 实拍 403 EC）")
+        return out
+    if name == "cbond.counts":
+        out.update(ec_lo=5_000, ec_hi=8_000, model="measured",
+                   note="强赎/下修/回售计数需读正股窗口序列（2026-12-03 实拍 6,451 EC）")
+        return out
+    if name == "cbond.history":
+        out.update(ec_lo=250_000, ec_hi=400_000, model="measured",
+                   note="红线高耗：近 N 日历史逐日快照+债 K 合成（2026-12-03 实拍 376,223 EC "
+                        "@n=60；N 越大越贵，单次近 MCP 预算帽，勿循环调用）")
+        return out
+    if name == "cbond.market":
+        out.update(ec_lo=100_000, ec_hi=130_000, model="measured",
+                   note="全市场转债截面（2026-12-03 实拍 118,206 EC，按日更新一次取全量）")
+        return out
+    if name in ("cbond.holders", "cbond.latest_share"):
+        out.update(ec_lo=250, ec_hi=350, model="measured",
+                   note="转债持有人/转股结果单债点查（2026-12-03 实拍 284 EC；"
+                        "查无披露返空对象照常计费）")
+        return out
+    if name == "moneyflow.snapshot":
+        out.update(ec_lo=120, ec_hi=180, model="measured",
+                   note="单票资金流快照 16 字段（2026-12-03 实拍 141 EC）")
+        return out
     limit = p.get("limit") or p.get("n") or p.get("lim")
     rows = None
     try:

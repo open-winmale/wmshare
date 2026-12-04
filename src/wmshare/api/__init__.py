@@ -4336,6 +4336,10 @@ class EquityApi(_Api):
         **截断在 SDK 侧做**：源的 ``limit`` 只约束季度文档数，不约束数组
         元素数（实测 cap=60 仍回 6,133 行），故 SDK 取回后按数组切片。
 
+        ``rows`` 行键为**源端大写透传**（LIMITED_HOLDER_NAME / FREE_SHARES_TYPE /
+        ADD_LISTING_SHARES / ADD_LISTING_CAP / ACTUAL_LISTED_SHARES /
+        RESIDUAL_LIMITED_SHARES / LOCK_MONTH / PLAN_FEATURE）。
+
         :param limit: 返回前 N 大，默认 40
         """
         return _out(self._c.call("equity.query_release_holders",

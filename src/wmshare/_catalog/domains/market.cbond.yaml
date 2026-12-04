@@ -508,6 +508,8 @@ functions:
     cn: 转债条款档案（条款原文/评级/担保）
     layer: L0
     markets: [cn]
+    params:
+      - {name: code, type: string, required: true, desc: 6 位转债代码}
     returns:
       desc: MAP · 条款原文与评级（terms DAG 未跑/未收录该债返空对象）
       shape:
@@ -538,6 +540,8 @@ functions:
     cn: 强赎/下修/回售三项计数与窗口
     layer: L0
     markets: [cn]
+    params:
+      - {name: code, type: string, required: true, desc: 6 位转债代码}
     ranges: {callHits: [0, 30], resetHits: [0, 30], putHits: [0, 30]}
     returns:
       desc: MAP · 计数与窗口（快照 DAG 未给计数时缺 hits 三键）
@@ -641,6 +645,8 @@ functions:
     cn: 十大持有人最新报告
     layer: L0
     markets: [cn]
+    params:
+      - {name: code, type: string, required: true, desc: 6 位转债代码}
     returns:
       desc: MAP · 持有人报告（按报告期+来源取最新；无报告返回空对象）
       shape:
@@ -698,6 +704,8 @@ functions:
     cn: 最新转股结果（剩余规模与已转股比例）
     layer: L0
     markets: [cn]
+    params:
+      - {name: code, type: string, required: true, desc: 6 位转债代码}
     ranges: {convertedRatio: [0, 1]}
     returns:
       desc: MAP · 最新转股结果行（该债未披露过转股结果返空对象）

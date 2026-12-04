@@ -7243,20 +7243,20 @@ A 股大宗交易（日频全市场）——指定交易日全市场大宗明细
 | `cbond.universe_codes` | 转债代码全集 | 原始数据 | L0 | — | ARR · 代码 | — | 例：`cli.call("cbond.universe_codes")`
 | `cbond.card` | 转债个券详情（一次全量返回九键；退市/停牌债 quote 为空、counts 为 nil，其余按债键照常返回） | 原始数据 | L0 | `code:any`（签名） | MAP · {quote, terms, counts, region, concepts, projects, share, holders, institution} | — | 例：`cli.call("cbond.card", code='127119')`
 | `cbond.one_quote` | 单债最新快照（只 fmt 命中行） | 原始数据 | L0 | `code:any`（签名） | MAP · 规范化快照行（键位同 cbond.latest_quotes 行；未收录返空对象） | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；量级界 `premiumRatio`、`couponIr` | 例：`cli.call("cbond.one_quote", code='127119')`
-| `cbond.terms` | 转债条款档案（条款原文/评级/担保） | 原始数据 | L0 | `code:any`（签名） | MAP · 条款原文与评级（terms DAG 未跑/未收录该债返空对象） | — | 例：`cli.call("cbond.terms", code='127119')`
+| `cbond.terms` | 转债条款档案（条款原文/评级/担保） | 原始数据 | L0 | `code:string` — 6 位转债代码 | MAP · 条款原文与评级（terms DAG 未跑/未收录该债返空对象） | — | 例：`cli.call("cbond.terms", code='127119')`
 | `cbond.terms_list` | 转债条款档案全表（terms DAG 未跑返回空） | 原始数据 | L1 | — | ARR · 条款档案行 | — | 例：`cli.call("cbond.terms_list")`
-| `cbond.counts` | 强赎/下修/回售三项计数与窗口 | 原始数据 | L0 | `code:any`（签名） | MAP · 计数与窗口（快照 DAG 未给计数时缺 hits 三键） | 量级界 `callHits`、`resetHits`、`putHits` | 例：`cli.call("cbond.counts", code='127119')`
+| `cbond.counts` | 强赎/下修/回售三项计数与窗口 | 原始数据 | L0 | `code:string` — 6 位转债代码 | MAP · 计数与窗口（快照 DAG 未给计数时缺 hits 三键） | 量级界 `callHits`、`resetHits`、`putHits` | 例：`cli.call("cbond.counts", code='127119')`
 | `cbond.count_hits` | 正股收盘≥触发价天数（按交易日窗） | 原始数据 | L0 | `code:any` · `trig:any` · `window:any`（签名） | int | — | 例：`cli.call("cbond.count_hits", code='113050', trig=130, window=30)`
 | `cbond.count_below` | 正股收盘<触发价天数（下修/回售用） | 原始数据 | L0 | `code:any` · `trig:any` · `window:any`（签名） | int | — | 例：`cli.call("cbond.count_below", code='113050', trig=12, window=30)`
 | `cbond.history` | 转债近 N 日历史（快照+债 K；快照上线前区间自动补齐） | 原始数据 | L0 | `code:string` — 6 位转债代码 · `n:int=60` — 条数，默认 60 | ARR · 转债历史行 | 量级界 `convertedRatio`、`remainingYears`、`close`、`transferValue`、`convertPrice`、`stockPrice`、`remainSize` | 例：`cli.call("cbond.history", code='127119', n=60)`
 | `cbond.notices` | 正股近 5 年转债相关公告（上限 200） | 原始数据 | L0 | `code:any` · `limit:any`（签名） | ARR · 公告行（notice.fmt_maps 同合同，按转债关键词过滤） | — | 例：`cli.call("cbond.notices", code='127119', limit=80)`
 | `cbond.market` | 转债市场截面（价格/溢价中位数与折价只数） | 原始数据 | L0 | — | MAP · 中位数与折价只数 | `premiumMedian`:百分数→小数；量级界 `premiumMedian`、`discountN` | 例：`cli.call("cbond.market")`
 | `cbond.concepts_of` | 正股概念标签（精确题材匹配前 12） | 原始数据 | L0 | `stk:any`（签名） | ARR · 概念名 | — | 例：`cli.call("cbond.concepts_of", stk='000887')`
-| `cbond.holders` | 十大持有人最新报告 | 原始数据 | L0 | `code:any`（签名） | MAP · 持有人报告（按报告期+来源取最新；无报告返回空对象） | — | 例：`cli.call("cbond.holders", code='127119')`
+| `cbond.holders` | 十大持有人最新报告 | 原始数据 | L0 | `code:string` — 6 位转债代码 | MAP · 持有人报告（按报告期+来源取最新；无报告返回空对象） | — | 例：`cli.call("cbond.holders", code='127119')`
 | `cbond.holders_list` | 十大持有人报告序列 | 原始数据 | L1 | `code:any`（签名） | ARR · 持有人报告 | — | 例：`cli.call("cbond.holders_list", code='127119')`
 | `cbond.institution` | 机构持仓（基金数与持仓市值下限） | 原始数据 | L0 | `code:any`（签名） | MAP · 基金持仓聚合（季报只披露前五名债，聚合值为下限；无数据返回空对象） | — | 例：`cli.call("cbond.institution", code='127119')`
 | `cbond.fund_hold_of` | 机构持仓聚合（底层读取） | 原始数据 | L1 | `code:any`（签名） | MAP · 基金数与持仓市值 | — | 例：`cli.call("cbond.fund_hold_of", code='127119')`
-| `cbond.latest_share` | 最新转股结果（剩余规模与已转股比例） | 原始数据 | L0 | `code:any`（签名） | MAP · 最新转股结果行（该债未披露过转股结果返空对象） | 量级界 `convertedRatio` | 例：`cli.call("cbond.latest_share", code='127110')`
+| `cbond.latest_share` | 最新转股结果（剩余规模与已转股比例） | 原始数据 | L0 | `code:string` — 6 位转债代码 | MAP · 最新转股结果行（该债未披露过转股结果返空对象） | 量级界 `convertedRatio` | 例：`cli.call("cbond.latest_share", code='127110')`
 | `cbond.share_list` | 转股结果公告序列（约 24 份覆盖 6 年） | 原始数据 | L1 | `code:any`（签名） | ARR · 剩余规模/已转股比例 | — | 例：`cli.call("cbond.share_list", code='127119')`
 | `cbond.projects` | 转债募集资金投向 | 原始数据 | L0 | `code:any`（签名） | MAP · 募投项目与用途说明（募投 DAG 未跑/未收录该债返空对象） | — | 例：`cli.call("cbond.projects", code='127119')`
 | `cbond.project_of` | 募集资金投向档案（底层读取） | 原始数据 | L1 | `code:any`（签名） | MAP · 募投项目与用途说明 | — | 例：`cli.call("cbond.project_of", code='127119')`

@@ -1732,6 +1732,10 @@ def test_index_trend_long_history_and_industries(cli):
         required={"publish_date", "org_name", "fiscal_year", "currency", "target_price_currency"},
     )
     assert len(pfd[0]) == 10
+    pfd_dates = [str(r["publish_date"]) for r in pfd]
+    assert pfd_dates == sorted(pfd_dates, reverse=True), (
+        f"盈利预测明细应按更新日期降序：{pfd_dates}"
+    )
     hk_ss = _assert_nonempty_rows_no_shells(
         _call_or_xfail(lambda: hk.intl.query_sellshort("00700", 5)),
         "intl.query_sellshort(hk)",
@@ -1747,6 +1751,29 @@ def test_index_trend_long_history_and_industries(cli):
         required={"settle_date", "short_selling_shares"},
     )
     assert len(us_ss[0]) == 3 and float(us_ss[0]["short_selling_shares"]) > 0
+    # begin/end 路由分支（→ 底层 intl.query_hk_sellshort / query_us_short_interest，
+    # 2026-12-04 补：两窄面此前 live/样本双缺，守护网圈外）
+    today = datetime.date.today()
+    win_end = today.strftime("%Y-%m-%d")
+    win_begin = (today - datetime.timedelta(days=90)).strftime("%Y-%m-%d")
+    hk_ss_win = _assert_nonempty_rows_no_shells(
+        _call_or_xfail(
+            lambda: hk.intl.query_sellshort("00700", 5, begin=win_begin, end=win_end)
+        ),
+        "intl.query_hk_sellshort(经 begin/end 路由)",
+        required={"trade_date", "short_vol", "short_amt"},
+    )
+    assert len(hk_ss_win[0]) == 7, "港股窄面恒 7 列"
+    win_dates = [str(r["trade_date"]) for r in hk_ss_win]
+    assert all(win_begin <= d <= win_end for d in win_dates), "日期滤窗必须生效"
+    us_si_win = _assert_nonempty_rows_no_shells(
+        _call_or_xfail(
+            lambda: us.intl.query_sellshort("BRK_B", 5, begin=win_begin, end=win_end)
+        ),
+        "intl.query_us_short_interest(经 begin/end 路由)",
+        required={"settle_date", "short_selling_shares"},
+    )
+    assert len(us_si_win[0]) == 3, "美股窄面恒 3 列"
     info = _call_or_xfail(lambda: us.intl.issue_info("BRK_B"))
     assert isinstance(info, dict) and bool(info)
 
@@ -1787,6 +1814,14 @@ def test_us_sec_filings_and_13f_smoke():
         lambda: us.intl.query_filings_recent(7, form="8-K", limit=5)))
     assert recent
     assert all(r.get("form") == "8-K" for r in recent)
+    recent_dates = [r.get("file_date") for r in recent]
+    assert recent_dates == sorted(recent_dates, reverse=True), (
+        f"近期申报必须按 file_date 降序：{recent_dates}"
+    )
+    week_floor = (datetime.date.today() - datetime.timedelta(days=8)).strftime("%Y-%m-%d")
+    assert recent_dates[0] >= week_floor, (
+        f"days=7 窗口下界必须生效（最新行 {recent_dates[0]} < {week_floor}）"
+    )
 
     roster = _records(_call_or_xfail(lambda: us.intl.holdings13f_roster()))
     assert len(roster) == 8, f"13F 名单制应 8 人，实际 {len(roster)}"

@@ -679,8 +679,10 @@ class CbondNS(_Ns):
         """
         return _out(self._client.call("cbond.one_quote", code=code, _raw=_raw), _raw)
 
-    def terms(self, code: Any, _raw: bool = False) -> CbondTermsRow | dict[str, Any]:
+    def terms(self, code: str, _raw: bool = False) -> CbondTermsRow | dict[str, Any]:
         """转债条款档案（条款原文/评级/担保）
+
+:param code: 6 位转债代码
 
 :returns: MAP · 条款原文与评级（terms DAG 未跑/未收录该债返空对象）
         """
@@ -690,8 +692,10 @@ class CbondNS(_Ns):
         """转债条款档案全表（terms DAG 未跑返回空）"""
         return _out(self._client.call("cbond.terms_list", _raw=_raw), _raw)
 
-    def counts(self, code: Any, _raw: bool = False) -> CbondCountsRow | dict[str, Any]:
+    def counts(self, code: str, _raw: bool = False) -> CbondCountsRow | dict[str, Any]:
         """强赎/下修/回售三项计数与窗口
+
+:param code: 6 位转债代码
 
 :returns: MAP · 计数与窗口（快照 DAG 未给计数时缺 hits 三键）
         """
@@ -736,8 +740,10 @@ class CbondNS(_Ns):
         """正股概念标签（精确题材匹配前 12）"""
         return _out(self._client.call("cbond.concepts_of", stk=stk, _raw=_raw), _raw)
 
-    def holders(self, code: Any, _raw: bool = False) -> CbondHoldersRow | dict[str, Any]:
+    def holders(self, code: str, _raw: bool = False) -> CbondHoldersRow | dict[str, Any]:
         """十大持有人最新报告
+
+:param code: 6 位转债代码
 
 :returns: MAP · 持有人报告（按报告期+来源取最新；无报告返回空对象）
         """
@@ -758,8 +764,10 @@ class CbondNS(_Ns):
         """机构持仓聚合（底层读取）"""
         return _out(self._client.call("cbond.fund_hold_of", code=code, _raw=_raw), _raw)
 
-    def latest_share(self, code: Any, _raw: bool = False) -> CbondLatest_shareRow | dict[str, Any]:
+    def latest_share(self, code: str, _raw: bool = False) -> CbondLatest_shareRow | dict[str, Any]:
         """最新转股结果（剩余规模与已转股比例）
+
+:param code: 6 位转债代码
 
 :returns: MAP · 最新转股结果行（该债未披露过转股结果返空对象）
         """

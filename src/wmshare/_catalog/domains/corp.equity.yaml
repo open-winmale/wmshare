@@ -221,7 +221,21 @@ functions:
         kind: object
         cn: 股东切片信封
         fields:
-          - {name: rows, type: array, cn: 股东行（前 N 大）}
+          - name: rows
+            type: array
+            cn: 股东行（前 N 大）
+            shape:
+              kind: array
+              cn: 源端大写键透传行
+              fields:
+                - {name: LIMITED_HOLDER_NAME, type: string, cn: 限售股东名称}
+                - {name: FREE_SHARES_TYPE, type: string, cn: 解禁类型（如首发原股东限售股份）}
+                - {name: ADD_LISTING_SHARES, type: int, cn: 新增上市股份（股）}
+                - {name: ADD_LISTING_CAP, type: float, cn: 新增上市市值（元）}
+                - {name: ACTUAL_LISTED_SHARES, type: int, cn: 实际上市股份（股）}
+                - {name: RESIDUAL_LIMITED_SHARES, type: int, cn: 剩余限售股份（股）}
+                - {name: LOCK_MONTH, type: int, cn: 锁定期（月）}
+                - {name: PLAN_FEATURE, type: string, cn: 方案特征}
           - {name: total, type: int, cn: 该标的全量股东行数}
           - {name: shown, type: int, cn: 实际返回行数}
           - {name: truncated, type: bool, cn: 是否被截断（total > shown）}
