@@ -66,6 +66,7 @@ MarketDomain = Literal[
 IntlAction = Literal[
     "query_ccass", "query_shareholders", "query_org_rating",
     "query_profit_forecast", "query_profit_forecast_detail", "query_sellshort",
+    "query_hk_sellshort", "query_us_short_interest",
     "issue_info",
 ]
 NoticeAction = Literal[
