@@ -915,20 +915,22 @@ B 类尾注误译 4 + C 类黑箱 1）+ 年段保留注记 9（仍 pending）。
 （待上游切模板填充后升格，现在升格=暴露恒 0 字段）。物理移除按 COMPATIBILITY
 走 ≥1 MINOR 窗口后、最早 5.0.0。
 
-**S 批遗留（调研发现的两处真缺口，已修一处）**：
+**S 批遗留 → S-2 已全部收口（2026-12-04）**：
 - ✅ **打包缺口已修**：`pyproject.toml` package-data 漏 `_catalog/statements_fields.yaml`
   → 装包用户 `StatementsAdapter` 必抛 `CatalogError`（`test_catalog_shipped` 原本
   不查此文件，CI 不拦）。已补 package-data + 补测试断言。
-- **待办：10 键无上游回复**（OCI 7 键 `unable_oci`/`creditor_impairment_reserve`/
+- ✅ **10 键无上游回复已声明不处置**（OCI 7 键 `unable_oci`/`creditor_impairment_reserve`/
   `cashflow_hedge_valid`/`able_oci_other`/`unable_oci_other`/`acf_end_income`/
-  `setup_profit_change` + NBV 3 键 `kf_nbvRate`/`kf_nbvLife`/`kf_nhjzCurrentAmt`）
-  ——FWT-001 回复稿完全未覆盖，本批无法处置；需发上游二次问询或显式声明不处置。
-- **待办：6 个 C 键定义未落注册表**（`operate_outflow_other`/`kf_xsjxlyysr`/
-  `kf_kfjlrgdhbzc`/`kf_total_operating_income_qoq`/`kf_np_parent_qoq`/
-  `kf_gross_profit_qoq`）——上游已给公式，但注册表 note 仍是旧「待上游」，
-  且 4 个 kf 键量纲应为 percent 非 ratio。属下一批（C 键升格）。
-- **待办：13 补映射键 note 反向误导**：note 仍写「银行/其他确认弃列」，与 FWT-001
-  纠偏相反——消费者按 note 会误弃活键。下一批重写。
+  `setup_profit_change` + NBV 3 键 `kf_nbvRate`/`kf_nbvLife`/`kf_nhjzCurrentAmt`）：
+  note 统一追加「FWT-001 未覆盖，判定暂不处置」，重开条件=上游二次回复。
+- ✅ **C 键 5 个已自证升格**（`kf_xsjxlyysr`/`kf_kfjlrgdhbzc`/`kf_total_operating_income_qoq`/
+  `kf_np_parent_qoq`/`kf_gross_profit_qoq`）：生产库近 12 季按「累计差分→4 季滚动」
+  自算 TTM 滚动环比，与存储值逐期对拍（600519 10 期、00700 12 期全中）→ active；
+  `operate_outflow_other` 因跨司映射不同维持 pending。
+  **★量纲更正（旧说法作废）**：5 键全部存小数（-0.087081 即 -8.71%），
+  此前「4 个 kf 键应为 percent」的登记是误判，`unit_kind` 保持 ratio。
+- ✅ **note 反向误导已纠**：`确认弃列` 句在 31 个键里（非 13），本批改 21 个
+  （12 补映射 + 9 年段保留；`reinsure_premium` 无此句），10 个已弃用键保留原文。
 
 **N+2-1 研报三腿读面（已上线，script `861963fe`+`3e5e72da` / wmshare `deebe1a`）**：
 `estimates.query_reports(symbol, limit, report_type)` 四腿（stock/industry/strategy/macro）。

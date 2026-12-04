@@ -149,20 +149,17 @@ hk `inventoryTr`、us `totalAssetTdays` 为 active（缺省），穷举排除结
 | `taxEbt`（hk） | 实际税率=所得税/税前利润（00700 逐位） | 独立键，**不是** CN `taxrate` 别名 |
 | `currentRatio`（hk/us） | 流动比率=流动资产/流动负债（逐位） | 独立键，**不是** CN `ld` 别名 |
 
-保持 `pending_identify` 的键（穷举结论已写入注册表 note）：`roicYearly`
-（9 种基全不逐位，最近差 ≥3.4e-3；数据供应侧 2026-12-02 回复=厂商黑箱原生透传，
-建议弃列）、`grossProfitQoq`/`totalOperatingIncomeQoq`/`npParentQoq`
-（数据供应侧 2026-12-02 已给定义：**TTM 滚动环比**，00700 2026Q3 三键逐位命中——
-注册表升格另批执行）、4 条 `nonoperatingItems` 条目（3 种拼写，映射污染；数据供应侧
-确认=厂商模板「非运算项目」尾注平衡桶误译，建议弃列）。hk `inventoryTr` 为 active
+保持 `pending_identify` 的键（穷举结论已写入注册表 note）：4 条 `nonoperatingItems`
+条目（3 种拼写，映射污染；数据供应侧确认=厂商模板「非运算项目」尾注平衡桶误译，
+2026-12-04 已转 deprecated）、`roicYearly`（厂商黑箱透传，2026-12-04 已转
+deprecated）、`operate_outflow_other`（跨司映射不同，供应商未给映射表）。原
+`grossProfitQoq`/`totalOperatingIncomeQoq`/`npParentQoq`/`kfjlrgdhbzc`/`xsjxlyysr`
+已于 2026-12-04 自证升格 active（见 §9.3）。hk `inventoryTr` 为 active
 （缺省，见 §8.2 修订——分子基已补出，非 pending）。
 
-注册表 pending 实测口径（2026-12-02 年报 PDF 源复核后）：共 53 键 = 恒空族 32 + 非恒空 21
-（B1 升格 taxrate/ld/zzcjll/zzcjlltz 4 键；交叉核对升格 `feInterestIncome`/`feInterestExpense`
-2 键——财务费用项下利息收支，随机 283 司中 276/268 司非零；C 类升格
-`creditorFairvalueChange`/`faIrDepr`/`ableOci` 3 键——年报 PDF 源逐位；同日金融业实拍
-补登记 OCI/其他 7 条 + NBV 三键 3 条 pending）；条目总数 528
-（`test_statements_adapter` 锁死）。
+注册表待定口径（2026-12-04 S-2 后）：pending 33 键 = 恒空族 22（补映射 13 +
+年段保留 9）+ 非恒空 11（`operate_outflow_other` 1 + OCI 7 + NBV 3）；deprecated 15；
+active 480；条目总数 528（`test_statements_adapter` 锁死）。
 
 ### 8.3 结构性发现（逐位实锚）
 
@@ -276,3 +273,32 @@ hk `inventoryTr`、us `totalAssetTdays` 为 active（缺省），穷举排除结
 
 **未做的部分（明确登记）**：补映射 13 键升格（前置=上游 v2 摄取切模板）；
 弃用键的物理移除（按 COMPATIBILITY 走 ≥1 MINOR 弃用窗口 + 下一 MAJOR 移除）。
+
+### 9.3 S-2 收尾：C 键自证升格 + note 纠偏（2026-12-04）
+
+**方法（零 EC，生产库只读）**：`datastore.fin_indicator` / `fin_cashflow` / `fin_income`
+近 12 季（600519 + 00700）。先由累计值差分得单季，再 4 季滚动得 TTM；TTM 环比
+= TTM(本期)/TTM(上期)−1。旧登记曾把「累计同比」「单季环比」当候选，均不匹配；
+本次两种构造分别实算后，五键定义全部逐期命中。
+
+| 键 | 自证定义 | 对拍（示例 2025-12-31） | 量纲 |
+|---|---|---|---|
+| `kf_kfjlrgdhbzc` | 扣非归母净利 TTM 滚动环比 | −0.0870814557461 = 82.293/90.143−1（600519 10 期） | ratio |
+| `kf_total_operating_income_qoq` | 营业总收入 TTM 滚动环比 | −0.0542598458275 = 172.054/181.933−1（600519 10 期） | ratio |
+| `kf_np_parent_qoq` | 归母净利 TTM 滚动环比 | −0.08561036932437 = 82.320/90.027−1（600519 10 期） | ratio |
+| `kf_gross_profit_qoq` | 毛利 TTM 滚动环比（hk） | 0.04355030287166 = 422.593/404.957−1（00700 12 期） | ratio |
+| `kf_xsjxlyysr` | （销售收现−购买付现）÷营业收入 | 1.021927260362（600519 10 期；分母=营业收入非营业总收入） | ratio |
+
+**★量纲更正**：五键全部存小数（−0.087081 即 −8.71%）。此前 BACKLOG「4 个 kf 键
+应为 percent」与 2026-12-02 注记「原生百分数存储」均为误判，本轮以逐期对拍作废，
+`unit_kind` 全部保持 `ratio`。`operate_outflow_other` 供应商未给映射，维持 pending。
+
+**note 纠偏**：`确认弃列` 句实际在 31 个键中（12 补映射 + 9 年段保留 + 10 已弃用；
+`reinsure_premium` 无此句）。本批改前 21 个为 FWT-001 实际处置（补映射 12=活键待
+切模板、年段 9=≤2022 有值），已弃用 10 个保留原文。10 个上游未回复键（OCI 7 +
+NBV 3）note 统一追加「FWT-001 未覆盖，判定暂不处置」。
+
+**状态基线（S-2 后）**：pending 33（恒空 22 + 非恒空 11）/ deprecated 15 / active 480，
+条目总数 528 不变。测试新增 `test_upstream_defined_keys_now_active`、
+`test_unreplied_keys_no_action_declared`；`kf_gross_profit_qoq` 从 hk pending 族
+移入 active 族。

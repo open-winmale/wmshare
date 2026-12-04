@@ -425,9 +425,9 @@ def test_hk_registry_pending_family_locked() -> None:
                 "kf_roa_sq", "kf_toi_qoq_sq", "kf_np_parent_qoq_sq",
                 "kf_tax_ebt", "kf_current_ratio_hk"):
         assert items[iid].get("status", "active") == "active", iid
-    # 穷举后仍不可解 —— 必须 pending
-    for iid in ("kf_gross_profit_qoq",):
-        assert items[iid]["status"] == "pending_identify", iid
+    # 2026-12-04 供应商定义+自证：毛利 TTM 滚动环比（00700 12 期逐位）→ 升格 active
+    assert items["kf_gross_profit_qoq"]["status"] == "active"
+    assert "供应商定义+自证" in items["kf_gross_profit_qoq"]["note"]
     # roic_yearly 2026-12-04 起 deprecated（数据供应侧 FWT-001 建议弃列）；
     # 穷举排除证据保留在 note 里作为弃列依据
     assert items["roic_yearly"]["status"] == "deprecated", "roic_yearly"
@@ -498,18 +498,27 @@ def test_cn_kf_zzcjlltz_identities() -> None:
 
 # ---- 11. B1b 上游口径键锁定（2026-12-02 12 季度面穷举后仍不可解） ----
 
-def test_b1b_upstream_defined_keys_locked(registry: dict) -> None:
-    """穷举后仍不可解的键必须保持 pending（或已弃列），note 写明 2026-12-02 结论。"""
+def test_upstream_defined_keys_now_active(registry: dict) -> None:
+    """2026-12-04 供应商定义 + 自证后升格：4 个 kf 环比键 active，量纲保持小数。
+
+    自证方法：生产库 datastore.fin_indicator 近 12 季，按「累计值差分得单季 → 4 季
+    滚动」构造 TTM 滚动环比，与存储值逐期对拍（600519 10 期、00700 12 期）。
+    """
     items = {x["id"]: x for x in registry["items"]}
     for iid in ("kf_kfjlrgdhbzc", "kf_total_operating_income_qoq",
                 "kf_gross_profit_qoq", "kf_np_parent_qoq"):
-        assert items[iid]["status"] == "pending_identify", iid
-        assert "2026-12-02" in (items[iid].get("note") or ""), iid
+        row = items[iid]
+        assert row["status"] == "active", iid
+        assert row["cn"], iid
+        # 存储形态=小数（-0.0871 即 -8.71%）；旧「原生百分数」判断作废
+        assert row["unit_kind"] == "ratio", iid
+        assert "2026-12-02" in (row.get("note") or ""), iid
+        assert "供应商定义+自证" in (row.get("note") or ""), iid
+    # 穷举口径写死：kfjlrgdhbzc 单季环比差 0.01pp / roic 追加 4 基
+    assert "0.01pp" in items["kf_kfjlrgdhbzc"]["note"]
     # roic_yearly：2026-12-04 FWT-001 确认弃列 → deprecated（穷举证据保留）
     assert items["roic_yearly"]["status"] == "deprecated", "roic_yearly"
     assert "2026-12-02" in (items["roic_yearly"].get("note") or "")
-    # 穷举口径写死：kfjlrgdhbzc 单季环比差 0.01pp / roic 追加 4 基
-    assert "0.01pp" in items["kf_kfjlrgdhbzc"]["note"]
     assert "追加 4 基排除" in items["roic_yearly"]["note"]
 
 
@@ -573,12 +582,39 @@ def test_c_resolved_anchor_values() -> None:
 
 
 def test_c_unresolved_keys_keep_pending(registry: dict) -> None:
-    """年报 PDF 源复核后仍不可解的 C 键必须保持 pending 且留排除证据。"""
+    """只有跨司映射不一致的 operate_outflow_other 维持 pending；xsjxlyysr 已自证升格。"""
     items = {x["id"]: x for x in registry["items"]}
-    for iid in ("operate_outflow_other", "kf_xsjxlyysr", "kf_kfjlrgdhbzc"):
+    row = items["operate_outflow_other"]
+    assert row["status"] == "pending_identify", "operate_outflow_other"
+    assert "年报 PDF" in (row.get("note") or "")
+    # xsjxlyysr：供应商定义（销售收现−购买付现）/营业收入，600519 10 期逐位吻合
+    x = items["kf_xsjxlyysr"]
+    assert x["status"] == "active", "kf_xsjxlyysr"
+    assert x["unit_kind"] == "ratio"  # 1.0054 形态=小数，不是百分数
+    assert "÷营业收入" in x["note"]
+    assert "10 期逐位吻合" in x["note"]
+
+
+# ---- 13b. 上游未回复键：显式不处置声明（2026-12-04 S-2） ----
+UNREPLIED_NO_ACTION = {
+    # OCI 7（601318 2024/2025 有值但无逐位锚，供应商 FWT-001 未覆盖）
+    "unable_oci", "creditor_impairment_reserve", "cashflow_hedge_valid",
+    "able_oci_other", "unable_oci_other", "acf_end_income", "setup_profit_change",
+    # NBV 3（无结构体 cn 标签；FWT-001 未覆盖）
+    "kf_nbvRate", "kf_nbvLife", "kf_nhjzCurrentAmt",
+}
+
+
+def test_unreplied_keys_no_action_declared(registry: dict) -> None:
+    """10 个上游未回复键必须保持 pending，且 note 写明「暂不处置」与重开条件。"""
+    items = {x["id"]: x for x in registry["items"]}
+    for iid in UNREPLIED_NO_ACTION:
         row = items[iid]
         assert row["status"] == "pending_identify", iid
-        assert "年报 PDF" in (row.get("note") or ""), iid
+        note = row.get("note") or ""
+        assert "FWT-001 未覆盖" in note, iid
+        assert "暂不处置" in note, iid
+        assert "重开=上游二次回复" in note, iid
 
 
 # ---- 14. 恒空族 32 键棘轮（2026-12-02 v2 + 年报 PDF 分族复核） ----
