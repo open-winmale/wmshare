@@ -1,15 +1,16 @@
 # 数据更新日历
 
 本页由 `tools/gen_data_calendar.py` 从兄弟仓 `../airflow/data_monitor/stats_config.py` 的 `STATS_CHECKS` 生成（禁止手改）。用途：说明每个数据集**多久没更新算过期**、提前预警阈值与优先级；精确 cron 见 airflow `dag_registry.yaml`。
-> 阈值快照：`STATS_CHECKS@f2fbf8b6b351`（源文件 sha256 前 12 位；上游配置变更即触发 `--check` 漂移，须重生本页）。
+> 阈值快照：`STATS_CHECKS@e2f25ead8f3b`（源文件 sha256 前 12 位；上游配置变更即触发 `--check` 漂移，须重生本页）。
 
-共 **158** 个监控数据集。`过期阈值` = 最新业务期龄超过即 FAIL（红）；`预警阈值` = 提前降级 WARN（黄）。
+共 **166** 个监控数据集。`过期阈值` = 最新业务期龄超过即 FAIL（红）；`预警阈值` = 提前降级 WARN（黄）。
 
 ## 分组概览
 
 | 分组 | 数据集数 | P0 | P1 | P2 |
 |---|---|---|---|---|
 | 两融 | 1 | 0 | 0 | 1 |
+| 交易日历 | 3 | 0 | 3 | 0 |
 | 停复牌史 | 1 | 0 | 0 | 1 |
 | 分红 | 1 | 0 | 1 | 0 |
 | 利率 | 1 | 0 | 0 | 1 |
@@ -28,7 +29,9 @@
 | 涨跌停 | 2 | 0 | 2 | 0 |
 | 港股披露 | 5 | 0 | 0 | 5 |
 | 盈利预测 | 4 | 0 | 4 | 0 |
+| 研报 | 3 | 0 | 3 | 0 |
 | 简称变更史 | 1 | 0 | 0 | 1 |
+| 美股基础面 | 2 | 0 | 2 | 0 |
 | 股东 | 2 | 0 | 0 | 2 |
 | 股东增减持 | 1 | 0 | 0 | 1 |
 | 股本变动 | 1 | 0 | 1 | 0 |
@@ -55,6 +58,9 @@
 | 财报三+一 | 财务指标 | hk | `hk_stock_fn_main` | 季（港股） | 120 天 | — | P0 |
 | 财报三+一 | 资产负债表 | cn | `cn_stock_fn_balance` | 季（A 股） | 120 天 | — | P0 |
 | 财报三+一 | 资产负债表 | hk | `hk_stock_fn_balance` | 季（港股） | 120 天 | — | P0 |
+| 交易日历 | A股交易日历 | cn | `cn_trade_calendar` | 月 | 400 天 | — | P1 |
+| 交易日历 | NYSE交易日历 | us | `us_trade_calendar` | 月 | 400 天 | — | P1 |
+| 交易日历 | 港交所交易日历 | hk | `hk_trade_calendar` | 月 | 400 天 | — | P1 |
 | 分红 | 分红(第三方源) | cn | `cn_stock_dividend_lxr` | 时间戳 | 90 天 | — | P1 |
 | 可转债 | 转债合约快照 | cn | `cn_kzz_cb_list` | 日 | 4 天 | — | P1 |
 | 同行比较 | 估值比较 | cn | `cn_stock_thbj_gzbj` | 季（A 股） | 90 天 | — | P1 |
@@ -142,6 +148,11 @@
 | 盈利预测 | 港股一致预期 | hk | `hk_stock_profit_forecast` | 时间戳 | 7 天 | — | P1 |
 | 盈利预测 | 港股机构预测明细 | hk | `hk_stock_profit_forecast_detail` | 时间戳 | 7 天 | — | P1 |
 | 盈利预测 | 评级统计 | cn | `cn_stock_ylyc_pjtj` | 季（A 股） | 90 天 | — | P1 |
+| 研报 | 宏观研报 | cn | `cn_macro_research_report` | weekly | 10 天 | 8 天 | P1 |
+| 研报 | 策略研报 | cn | `cn_strategy_research_report` | weekly | 10 天 | 8 天 | P1 |
+| 研报 | 行业研报 | cn | `cn_industry_research_report` | weekly | 10 天 | 8 天 | P1 |
+| 美股基础面 | 美股ETF清单 | us | `us_etf_listed` | weekly | 10 天 | 8 天 | P1 |
+| 美股基础面 | 美股退市池 | us | `us_delisted` | weekly | 10 天 | 8 天 | P1 |
 | 股本变动 | 股本变动 | cn | `cn_stock_equity_change` | 时间戳 | 90 天 | — | P1 |
 | 资本运作 | 资金募集进度 | cn | `cn_stock_zbyz_zjmjjd` | 时间戳 | 90 天 | — | P1 |
 | 两融 | 个股融资融券 | cn | `cn_stock_margin` | 日 | 10 天 | — | P2 |
