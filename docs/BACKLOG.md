@@ -273,7 +273,13 @@
 - **已闭环、无需再做**：期货仓单/结算/持仓（3.7.0）、可转债 P1 四项（评级/票息/
   十大持有人/转股结果均在 `cbond.terms`/`holders`/`latest_share`）、LPR
   （`$LPR_1Y/$LPR_5Y` 在指标目录）。
-- **无上源、登记不做**：SHIBOR（script/airflow 全仓无落库）、沪深港通十大成交股
+- **无上源、登记不做**：SHIBOR（script/airflow 全仓无落库；**2026-12-04 生产库
+  终核实闭环**：宏观第三方采集 raw 集合全库仅 78 文档、最后成功时间戳=2024-09-15，
+  `macro_china_shibor_all`/`repo_rate_hist` **0 文档**、
+  `repo_rate_query` 仅 1 条 2024-09-15 枯档；调度侧对应宏观采集 DAG 注册为
+  **manual-only 无 schedule**——12-03 勘误发现的第三方采集任务定义不构成
+  数据源，「定义存在≠数据在」。维持不做；重开前置=恢复该宏观采集族调度
+  （生产行为变更）+ 实证落库，再走读面）、沪深港通十大成交股
   （上游无落库 + 交易所披露口径已收紧）、基金公司/基金经理主档（无源）、
   龙虎榜营业部席位明细（`sys/toplist/query.xs` 明示上游无落库）、
   十大流通股东（~~只有总口径~~ **2026-11-29 起有源**：freeholder 改接线落地，
@@ -518,12 +524,16 @@
 
 ## 目录重生成欠账（登记备忘，勿静默欠账）
 
-- **当前欠账（2026-11-30 晚登记）**：script 树自 `6e5258d3` 前进到 `450ab426`
-  （equity-tags 读侧级联防护 + ops seat/room/member/turn 运维面挂载，均为并发
-  会话推的）——本地 `extract_from_scripts.py --check` 红（inventory/metrics 漂移），
-  CI 无 scripts 树自动 SKIP 不受影响。ops 提交含新函数挂载，**重生成可能牵入
-  typed api/docs/计数基线/MCP 路由级联 → 归下一个动 catalog 的独立发版窗口**，
-  不随纯文档批顺带。
+- **当前欠账（2026-12-04 复核更新，已大幅收窄）**：inventory/metrics 锚点已随
+  前序批次推进到 `a0e23ca5`（12-04 晨 klinelive 定盘价修复）；唯一漂移=script
+  树再前进 1 个提交 `846cabfa`（indices 港股指数键分组 universe_hk，
+  **并发会话已提交未推送**）。纪律：不烤入未推送 SHA——**等 `846cabfa` 落
+  origin/main 后**（或与并发会话确认）再重跑 extract + 六 gen + 基线级联；
+  该提交只新增指数键分组读面，预计级联为 inventory/metrics 小步 + 可能的
+  typed api/docstring 增量。notice.query_by_symbol 的 market 参数
+  （`cb189422`，已推）一并由该窗口的 inventory 重抽捕捉。
+- **~~历史欠账 6e5258d3→450ab426~~（已随前序批次重生成清偿）**：锚点现
+  `a0e23ca5`，extract --check 仅剩上述单提交漂移。
 - **~~`extract_from_scripts.py --check` 本地红~~（2026-11-28 已清）**：inventory/
   metrics/metric_taxonomy 已随本批重生成（`upstream_rev b58b0586`，391 = 377 对外 +
   14 内部 allowlist），validate_catalog 全绿。extractor `INCLUDED_NS` 白名单同步放行
@@ -556,12 +566,11 @@
 - **两层门面默认漂移（仍登记）**：notice.recent（友好 limit=50）vs NoticeNS.query_recent
   （typed 交服务端默认）；kline.snapshot 友好层收列表自动批量、typed 层仅单票。
   行为一致性敏感，需独立评估后再动。
-- **~~notice.query_by_symbol 无 market 覆盖参数~~（划出 SDK 侧，登记新证据）**：
-  实锤 script 读面 `sys/notice/query.xs` 的 `notice.query_by_symbol` **硬编码**
-  `notice.infer_market(sym)`——函数签名只收 (sym, window, type_regex, limit)，
-  纯 SDK 侧加 market 参数是死参数（值到不了过滤层）。须 script 读面加参 +
-  inventory 重抽取，**归下一个动 catalog 的独立发版窗口**（与 450ab426 欠账
-  同窗口顺带）。
+- **~~notice.query_by_symbol 无 market 覆盖参数~~（script 侧已闭环 2026-12-01）**：
+  script `cb189422` 已尾插 market 参数（签名 (sym, window, type_regex, limit, market)，
+  显式传 "hk"/"cn" 覆盖 `infer_market` 推断，透传 `query_find` 市场路由），
+  **已随 script 树推 origin/main**。剩余动作仅 wmshare 侧 inventory 重抽取
+  （随下一个动 catalog 的窗口执行，见「目录重生成欠账」节）。
 - **~~`cli.call("kline.bars", ...)` 错误提示优化~~（4.9.5 已修）**：组合门面名
   命中 FRIENDLY_INDEX 时错误指回 `cli.<ns>.<method>(...)` 属性访问。
 - **~~snapshot_batch 空参全市场投影的 US 覆盖~~（2026-12-01 P-E 一级探针否决，US 未收录）**：
@@ -749,8 +758,20 @@ wmshare 侧=4.11.0（目录 1.10.0 + 门面 docstring + MCP + README/GUIDE/SKILL
 
 ## 2026-12-01 两融与 ETF 分时上线附带独立债（已核实，未排期）
 
-- **`margin.query` kernel 缺省 limit=200**：未显式传 limit 时底层默认截断 200 行，待后续按窗口分段规范统一收口。
-- **`fmt_maps` 12h memo 指纹无内容 hash**：结果缓存键仅靠行数/首末时间戳，若上游同日覆写行值而不改首末时间戳，12h 内可能命中旧缓存；待统一补采样值指纹。
+- ~~**`margin.query` kernel 缺省 limit=200**~~ **已闭环（2026-12-03）**：
+  script `56859e6c`「三域行表读面 limit 下推」已把 limit 显式下推 `store.query`
+  （`margin.norm_limit` 归一 nil/非法→60、上限 500，内核 clampQueryLimit 默认 200
+  不再静默截断 201~500 区间）；已随 script 树推 origin/main。
+- **`fmt_maps` 12h memo 指纹无内容 hash（2026-12-04 调研后维持登记，附精确触发条件）**：
+  16 域 `rows_fingerprint` 现组成=owner+行数+首末 samplingTs，注释声明「日频 EOD
+  历史不可变故无需内容哈希」。逐域核实：16 域读面全部为 append-only 日更采集
+  （无同日覆写机制）；有同日覆写实证的两处——`valuation_daily`（repair/backfill
+  机器）不走这些 fmt 缓存，`cn_kzz_cb_share` 历史回补会被 `cbond.price_steps`
+  的双源版本键（A/B 源最新 announce_date 组合）自然换键。结论=**现状无暴露面，
+  暂不实施 16 域 × 版本号递增的机械改造**（错误指纹=缓存串号，风险大于收益）。
+  **触发条件（满足其一再启动）**：①任一 fmt 缓存面出现「同日覆写行值且行集/
+  时间戳不变」的真实事故；②新增 repair/回补机制波及这 16 张表。启动时照抄
+  kline v4 行内数值指纹范式（`ee87a56e` 先例），逐域独立发版窗口。
 - **网页端 `margin_memo` 周更口径滞后（T-2）**：与 SDK/数据库 T+1 链路分离，待后续评估改为日更。
 - **数据巡检存量缺口（airflow 仓）**：`data_health/freshness.py` 排除 migrated 任务导致迁移后任务不被旧 freshness 巡检覆盖，且 `dbtool_diagnose` 仍以抓取时间戳而非业务日期判定新鲜度；两融已由独立业务日期巡检 DAG（`monitor.cn.margin_freshness.daily`）补位，其余任务待统一收口。
 
@@ -835,3 +856,37 @@ US 索引现有 68 个物化列（CN 125 个），补 11 列等于把 US 物化�
 类比 CN 的 `_query_index_flags`）；③ 实测确认常驻增量在可接受区间——再立项。
 在此之前，美股批量快照请继续用逐票 `kline.snapshot`，或对小清单显式接受
 ≈11,928 EC/票。
+
+## 元数据批候选输入：生产调用 Top（2026-12-04 采样，M 批 P0 选型依据）
+
+> 取自生产 `winmale.open_api_call_logs` 近 30 天 eval 路径（analysis.xs.eval /
+> bailian.xs_eval / sdkagent.eval_script），对 `xs_script_preview` 正则聚合
+> `ns.method(` 形态（共 1,586,505 次 eval 调用/30 天；去顶层内部函数
+> xs.*/store.*/cursor.*/out.append 等；fmt_* 为 L1 内部规范化由门面包装，
+> 按所属域并入同门面计数）。用途=函数级 `when_to_use`/`boundary` 两字段的
+> Top-20 选型（ Datayes 对标 P0），**按真实用量排序，不拍脑袋**。
+
+| 目录函数（XS 层） | 30 天命中 | 对应门面域 |
+|---|---|---|
+| kline.query_last_live | 210,949 | kline（实时快照点查） |
+| moneyflow.query_bars（+fmt_maps 150,840） | 150,028 | moneyflow（个股资金流） |
+| notice.query_find（+fmt_maps 39,645） | 37,186 | notice（公告检索） |
+| kline.query_at_anchor（+_adj 8,027） | 35,843 | kline（锚点窗口取数） |
+| quote.market | 25,244 | market（全市场快照） |
+| kline.snapshot | 22,455 | kline（单票快照） |
+| kline.query_min1_live/min_bars/meta | ≈13,200 | kline（分时族） |
+| kline.query_bars（+_adj 4,316） | 10,259 | kline（日 K） |
+| bonus.snapshot（+yield_ttm 3,367） | 7,829 | dividend（分红/股息率） |
+| equity.query_institution_detail | 5,903 | equity（机构持仓明细） |
+| cbond.kline_window | 4,196 | cbond（转债 K 线） |
+| indices.trend | 3,733 | index（指数趋势） |
+| notice.query_by_symbol | 2,929 | notice（单票公告） |
+| cbond.call_hits | 2,058 | cbond（强赎计数） |
+| estimates.fmt_maps + query_forecast | 3,629 | estimates（盈利预测） |
+| indices.valuation | 1,689 | index（指数估值） |
+
+M 批实施顺序（待排期）：① 以本表 Top-20 定接口清单 → ② `$defs.function` 加
+`when_to_use`(3-8 高频问法)+`boundary`(「别用这个用那个」) 两字段 +
+INTERFACE_SPEC 合同条款 → ③ 流到 fields.json/api_pack/openapi/llms/MCP
+五消费方（生成器跟随，不手改）。P1 后续=`available_at`（跨仓 STATS_CHECKS）、
+股息率日频族。
