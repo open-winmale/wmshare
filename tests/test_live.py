@@ -17,6 +17,7 @@ import datetime
 import os
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 from wmshare.api import FRIENDLY_INDEX
@@ -2164,5 +2165,18 @@ def test_board_limit_pool_live(cli):
     assert hasattr(hist, "columns") and len(hist) >= 1
     assert set(hist["symbol"]) == {sym}, "单票历史只能含该票自身"
     assert (hist["streak"] >= 1).all(), "该票历史应全为涨停事件"
+
+
+def test_cbond_price_steps_live(cli):
+    """W2-2 转股价全历史台阶：date 升序、全史首行 prev 为缺失、台阶变化核验。"""
+    steps = _call_or_xfail(lambda: cli.cbond.price_steps("128136", limit=500))
+    assert hasattr(steps, "columns") and len(steps) >= 20
+    assert list(steps["date"]) == sorted(steps["date"]), "price_steps 必须按 date 升序"
+    first = steps.iloc[0]
+    assert pd.isna(first["prev"]), "全史首行 prev 应为缺失（不补 0）"
+    assert pd.isna(first["change"])
+    changed = steps.iloc[1:]
+    assert (changed["prev"].astype(float) != changed["price"].astype(float)).all(), \
+        "非首行 price 必须异于 prev（台阶定义）"
 
 

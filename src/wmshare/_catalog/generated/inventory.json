@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "700ac713",
+ "upstream_rev": "b6b5cf85",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -173,7 +173,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 434,
+ "function_count": 435,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -3492,6 +3492,55 @@
    "params": [
     {
      "name": "code",
+     "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "cbond.price_steps",
+   "cn": "单债转股价全历史台阶",
+   "example": "cbond.price_steps(\"128136\", 60)",
+   "returns": "ARR · 转股价台阶行（date/price/prev，最新在前）",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "转股价台阶序列",
+    "items": {
+     "kind": "object",
+     "cn": "转股价台阶",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "台阶生效公告日 YYYY-MM-DD"
+      },
+      {
+       "name": "price",
+       "type": "float64",
+       "cn": "当期转股价(元/股)"
+      },
+      {
+       "name": "prev",
+       "type": "float64",
+       "cn": "上一台阶转股价(元/股,首行nil)",
+       "optional": true
+      },
+      {
+       "name": "change",
+       "type": "float64",
+       "cn": "较上一台阶变动比例(小数,(price-prev)/prev)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "code",
+     "type": "any"
+    },
+    {
+     "name": "limit",
      "type": "any"
     }
    ]

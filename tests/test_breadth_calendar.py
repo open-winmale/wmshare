@@ -165,3 +165,22 @@ class TestBoardLimitPool:
         cli.call.assert_called_once_with("board.limit_pool_by_symbol", sym="000158", limit=5)
         with pytest.raises(LimitError):
             cli.board.limit_pool_by_symbol("000158", limit=501)
+
+
+class TestCbondPriceSteps:
+    def test_price_steps_sorts_asc_and_guards_limit(self):
+        rows = [
+            {"date": "2026-10-23", "price": 55.45, "prev": 55.67, "change": -0.004},
+            {"date": "2021-05-11", "price": 58.36, "prev": None, "change": None},
+        ]
+        cli = _fake_client("cn", rows)
+        df = cli.cbond.price_steps("128136", limit=10)
+        assert isinstance(df, pd.DataFrame)
+        assert list(df["date"]) == ["2021-05-11", "2026-10-23"]
+        assert pd.isna(df.iloc[0]["prev"])
+        cli.call.assert_called_once_with("cbond.price_steps", code="128136", limit=10)
+        with pytest.raises(LimitError):
+            cli.cbond.price_steps("128136", limit=501)
+        with pytest.raises(LimitError):
+            cli.cbond.price_steps("128136", limit=0)
+        cli.call.assert_called_once()

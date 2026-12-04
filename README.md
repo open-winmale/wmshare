@@ -73,8 +73,8 @@
 
 ## 包含什么数据
 
-随包离线目录：**32 个数据域 · 420 个底层函数 · 2990 个指标代码**
-（上游 inventory 434 = 420 对外 + 14 个 internal helper）；友好层 **216 个核心接口**，
+随包离线目录：**32 个数据域 · 421 个底层函数 · 2990 个指标代码**
+（上游 inventory 435 = 421 对外 + 14 个 internal helper）；友好层 **217 个核心接口**，
 按使用视角组织为 11 个指标组、78 个精选常用指标代码。全库统一口径：率=小数（指标层
 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
@@ -236,8 +236,8 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
 ## 给 AI / Agent
 
 - **先查目录再写代码**：`python3 -c "import wmshare; print(wmshare.load().search('股息'))"`
-- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 239 个 friendly API**
-  （216 登记 + 23 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
+- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 240 个 friendly API**
+  （217 登记 + 23 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
   配置：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`
   （提示后粘贴 API Key，`wmshare-mcp doctor` 体检）；最小配置
   `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。接入路径见 [AI.md](docs/AI.md)。

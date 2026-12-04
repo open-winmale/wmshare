@@ -7,8 +7,8 @@ def test_load_and_stats():
     cat = load()
     s = cat.stats()
     assert s["domains"] == 32, s  # +deriv.option（期权，2026-11-29）
-    assert s["functions"] == 420, s  # +board.limit_pool/limit_pool_by_symbol/fmt_limit_pool（2026-12-04）
-    assert s["raw"] == 316 and s["computed"] == 104, s  # +3 全 raw：个股池双视角+fmt（2026-12-04）
+    assert s["functions"] == 421, s  # +cbond.price_steps（2026-12-04 转股价全史台阶）
+    assert s["raw"] == 317 and s["computed"] == 104, s  # +1 全 raw（2026-12-04）
     assert s["metric_catalog_total"] == 2990, s  # 2983→2990：上游 catalog 2026-11-30 refresh（显示名批连带积压补账）
     assert s["upstream_rev"], "inventory 应锚定 upstream rev"
 

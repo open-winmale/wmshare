@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 216,
+    "core": 217,
     "composite": 23,
-    "docs_visible": 216,
+    "docs_visible": 217,
     "variants": 21,
     "domains": 32,
     "categories": [
@@ -25,14 +25,14 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 228,
-    "sampled": 239,
+    "test_ready": 229,
+    "sampled": 240,
     "samples_provenance": {
       "captured_at": "2026-12-04",
       "credentials": "maintainer",
-      "total_ec": 3185125.0,
-      "ok": 239,
-      "total": 239
+      "total_ec": 3185438.0,
+      "ok": 240,
+      "total": 240
     }
   },
   "namespaces": [
@@ -13666,6 +13666,99 @@
             },
             "ec": 284.0,
             "result": {}
+          }
+        },
+        {
+          "key": "cbond.price_steps",
+          "ns": "cbond",
+          "method": "price_steps",
+          "cn": "单债转股价全历史台阶",
+          "composite": false,
+          "desc": "单债转股价全历史台阶（DataFrame，date 升序）。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位转债代码（也接受 .SH/.SZ 后缀）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "60",
+              "desc": "最近 N 个台阶（1–500，默认 60）"
+            }
+          ],
+          "intro": [
+            "下修博弈与除权跟踪场景：一只转债自上市（2008-01-02 起，992 只债）以来 转股价的每一次变动台阶——分红除权微调与下修跳变一体覆盖（价变才成行， 逐公告披露日定位）。首行 `prev` / `change` 为缺失（不补 0）； `change` = (price - prev) / prev 为小数口径。",
+            "当期转股价单点用 `latest_share()`；条款事件（含下修提议/股东大会） 用 `query()`。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "台阶生效公告日 YYYY-MM-DD"
+              },
+              {
+                "name": "price",
+                "type": "float",
+                "unit": null,
+                "desc": "当期转股价(元/股)"
+              },
+              {
+                "name": "prev",
+                "type": "float",
+                "unit": null,
+                "desc": "上一台阶转股价(元/股,首行nil)"
+              },
+              {
+                "name": "change",
+                "type": "float",
+                "unit": null,
+                "desc": "较上一台阶变动比例(小数,(price-prev)/prev)"
+              }
+            ]
+          },
+          "notes": [
+            "2008-01-02 起 992 只债完整转股价历史（分红除权微调 + 下修跳变一体覆盖；价变才成行）",
+            "首行 prev/change 为 nil（不补 0）；按债索引点查 + 该债最新公告日版本键缓存，复跑走 memo 低成本返回"
+          ],
+          "docs_visible": true,
+          "example": "cli.cbond.price_steps(\"123291\", limit=10)",
+          "test": {
+            "kwargs": {
+              "symbol": "123291",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "123291",
+              "xs_lines": [
+                "xs.require(\"sys/cbond/init.xs\")",
+                "return cbond.price_steps(\"123291\", 10)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "cbond.price_steps",
+            "kwargs": {
+              "symbol": "123291",
+              "limit": 10
+            },
+            "ec": 313.0,
+            "result": []
           }
         }
       ],

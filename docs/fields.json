@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 320,
+  "count": 321,
   "domains": [
     {
       "id": "corp.equity",
@@ -11297,6 +11297,66 @@
           "ranges": {},
           "checks": [],
           "fields": []
+        },
+        {
+          "name": "cbond.price_steps",
+          "cn": "单债转股价全历史台阶",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "price": [
+              0,
+              10000
+            ],
+            "prev": [
+              0,
+              10000
+            ],
+            "change": [
+              -1,
+              5
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "台阶生效公告日 YYYY-MM-DD"
+            },
+            {
+              "name": "price",
+              "type": "float64",
+              "optional": false,
+              "desc": "当期转股价(元/股)",
+              "range": [
+                0,
+                10000
+              ]
+            },
+            {
+              "name": "prev",
+              "type": "float64",
+              "optional": true,
+              "desc": "上一台阶转股价(元/股,首行nil)",
+              "range": [
+                0,
+                10000
+              ]
+            },
+            {
+              "name": "change",
+              "type": "float64",
+              "optional": true,
+              "desc": "较上一台阶变动比例(小数,(price-prev)/prev)",
+              "range": [
+                -1,
+                5
+              ]
+            }
+          ]
         },
         {
           "name": "cbond.kline_window",

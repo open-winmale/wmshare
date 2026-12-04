@@ -4809,6 +4809,89 @@
         }
       }
     },
+    "/cbond/price_steps": {
+      "post": {
+        "operationId": "cbond_price_steps",
+        "summary": "单债转股价全历史台阶（DataFrame，date 升序）。",
+        "description": "下修博弈与除权跟踪场景：一只转债自上市（2008-01-02 起，992 只债）以来、转股价的每一次变动台阶——分红除权微调与下修跳变一体覆盖（价变才成行，、逐公告披露日定位）。首行 ``prev`` / ``change`` 为缺失（不补 0）；、``change`` = (price - prev) / prev 为小数口径。、当期转股价单点用 ``latest_share()``；条款事件（含下修提议/股东大会）、用 ``query()``。、:returns: DataFrame/行表 · date/price/prev/change、底层目录函数 `cbond.price_steps`。SDK 调用：`cli.cbond.price_steps(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位转债代码（也接受 .SH/.SZ 后缀）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "最近 N 个台阶（1–500，默认 60）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "转股价台阶序列",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "台阶生效公告日 YYYY-MM-DD"
+                      },
+                      "price": {
+                        "type": "number",
+                        "description": "当期转股价(元/股)"
+                      },
+                      "prev": {
+                        "type": "number",
+                        "description": "上一台阶转股价(元/股,首行nil)"
+                      },
+                      "change": {
+                        "type": "number",
+                        "description": "较上一台阶变动比例(小数,(price-prev)/prev)"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "price": [
+              0,
+              10000
+            ],
+            "prev": [
+              0,
+              10000
+            ],
+            "change": [
+              -1,
+              5
+            ]
+          }
+        }
+      }
+    },
     "/index/keys": {
       "post": {
         "operationId": "index_keys",

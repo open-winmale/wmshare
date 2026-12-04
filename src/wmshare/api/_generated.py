@@ -574,6 +574,7 @@ class CbondNS(_Ns):
     - kline_window 返回 store 列式窗口（open/close/high/low/volume/amount），samplingName 为降序需自行反转
     - min1_live 为缓存命中制，miss 返回 nil
     - event_list 深度是 90 个 YEAR_DAY 文档（约 111 自然日），更老的条款公告不在返回内
+    - 转股价全历史走 cbond.price_steps（2008-01-02 起 18 年，992 只债）：按债索引点查 + 台阶压缩（分红除权微调与下修跳变一体覆盖），解决 event_rows_of 仅 111 天窗且全市场扫描成本高的问题
     - board 不含 volume/amount——成交额与换手率须经 kline_window 批量取（call_batch，每批 ≤120 只）
     - board 不含债券信用评级、基金持仓、正股流通市值；需评级时用 notice 域公告原文抽取，勿以其他指标冒充
     - kline_window 可批量：标的参数名为 code，call_batch 一次 eval 拼 MAP 即覆盖全表（省请求次数，不省 EC）
@@ -631,6 +632,19 @@ class CbondNS(_Ns):
 :returns: int · 近 30 个交易日正股收盘 ≥ 触发价的天数
         """
         return _out(self._client.call("cbond.call_hits", code=code, trig=trig, _raw=_raw), _raw)
+
+    def price_steps(self, code: str, limit: int = 60, _raw: bool = False) -> Any:
+        """单债转股价全历史台阶
+
+:param code: 6 位转债代码（也接受 .SH/.SZ 后缀）
+:param limit: 最近 N 个台阶（1–500，默认 60）
+
+:returns: ARR · 转股价台阶行（date/price/prev/change；底层最新在前，门面按 date 升序）
+        """
+        kw: dict[str, Any] = {"code": code}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("cbond.price_steps", **kw, _raw=_raw), _raw)
 
     def kline_window(self, code: Any, n: Any, _raw: bool = False) -> Any:
         """转债日K窗口"""

@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——420 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——421 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -1434,6 +1434,38 @@ class CbondApi(_Api):
         :param symbol: 6 位转债代码
         """
         return self._c.call("cbond.latest_share", code=symbol)
+
+    def price_steps(
+        self,
+        symbol: str,
+        limit: int = 60,
+        *,
+        _raw: bool = False,
+        _fields: Any = None,
+    ) -> Any:
+        """单债转股价全历史台阶（DataFrame，date 升序）。
+
+        下修博弈与除权跟踪场景：一只转债自上市（2008-01-02 起，992 只债）以来
+        转股价的每一次变动台阶——分红除权微调与下修跳变一体覆盖（价变才成行，
+        逐公告披露日定位）。首行 ``prev`` / ``change`` 为缺失（不补 0）；
+        ``change`` = (price - prev) / prev 为小数口径。
+
+        当期转股价单点用 ``latest_share()``；条款事件（含下修提议/股东大会）
+        用 ``query()``。
+
+        :param symbol: 6 位转债代码（也接受 .SH/.SZ 后缀）
+        :param limit: 最近 N 个台阶（1–500，默认 60）
+        :param _raw: True 返回原始行列表（最新在前），跳过 DataFrame 包装与升序排序
+        :param _fields: 列投影（字段名列表或逗号串）
+        :returns: DataFrame/行表 · date/price/prev/change
+        """
+        if limit < 1 or limit > 500:
+            raise LimitError(
+                f"limit={limit} 超出单次上限 1..500", code="limit")
+        rows = self._c.call("cbond.price_steps", code=symbol, limit=limit)
+        if not _raw:
+            rows = _sort_rows_by_date(rows, "date")
+        return _out(rows, raw=_raw, _fields=_fields)
 
 
 class IndexApi(_Api):
@@ -6202,6 +6234,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "cbond", "market", "转债市场截面", "cbond.market"),
     ("market", "cbond", "holders", "转债十大持有人", "cbond.holders"),
     ("market", "cbond", "latest_share", "最新转股结果", "cbond.latest_share"),
+    ("market", "cbond", "price_steps", "单债转股价全历史台阶", "cbond.price_steps"),
     ("market", "index", "keys", "指数键列表", "indices.keys"),
     ("market", "index", "members", "指数成分", "indices.members"),
     ("market", "index", "members_history", "指数成分日快照（前向PIT）",
