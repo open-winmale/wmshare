@@ -22,6 +22,12 @@ notes:
   - 单次行数上限 500（2026-11-24 起 store_limit 无条件拒绝超限请求；背景 11-16
     limit=10000 全历史单笔 5.15M EC）——更长历史走 cli.moneyflow.bars(begin=, end=)
     锚点分页（计费 ≈ 区间实际行数），不做服务端跨段拼接
+  - 沪深港通每日资金流（moneyflow.hsgt，2014-11-17 起）：金额统一为元（百万元原值已 ×1e6）；
+    2024-08-19 起交易所停止披露北向每日净买入额、改披露北向每日成交总额（2024-08-16 为最后一日
+    净流入口径，2024-08-19 起 north_money/hgt/sgt 恒正且量级跳升至千亿元）；2016-12-05 前深股通未开通
+    对应字段为 nil（不补 0）
+  - A 股大盘每日资金流（moneyflow.market，2026-06-29 起）：主力与四档单量净流入（元）及占比（小数），
+    附沪深两市当日指数点位与涨跌幅（小数）
 functions:
   - name: moneyflow.query_bars
     cn: 资金流向历史
@@ -226,7 +232,63 @@ functions:
     notes:
       - 服务端索引一次取数（免逐票批量）
       - 日频 EOD 口径，非交易日数据不变；仅 A 股（不含停牌）
+  - name: moneyflow.hsgt
+    cn: 沪深港通每日资金流（北向/南向）
+    kind: raw
+    layer: L0
+    markets: [cn]
+    params:
+      - {name: begin, type: string, required: false, default: "", desc: 开始日期 YYYY-MM-DD（可空）}
+      - {name: end, type: string, required: false, default: "", desc: 结束日期 YYYY-MM-DD（可空）}
+      - {name: limit, type: int, required: false, default: 60, desc: 返回最近 N 个交易日（1–1000，默认 60）}
+    ranges:
+      hgt: [-1.0e+12, 2.0e+12]
+      sgt: [-1.0e+12, 2.0e+12]
+      north_money: [-1.0e+12, 4.0e+12]
+      ggt_ss: [-1.0e+12, 2.0e+12]
+      ggt_sz: [-1.0e+12, 2.0e+12]
+      south_money: [-1.0e+12, 4.0e+12]
+    returns:
+      desc: ARR · 沪深港通资金流行（date/hgt/sgt/north_money/ggt_ss/ggt_sz/south_money，额=元）
+      shape_ref: inventory
+    example: 'moneyflow.hsgt("", "", 20)'
+    notes:
+      - 2014-11-17 起日频落库，金额统一为元（服务端已将原值百万元 ×1e6）
+      - 口径切换警戒：2024-08-19 起交易所停止披露北向每日净买入额、改披露北向成交总额（2024-08-16 为最后一日净流入）
+      - 2016-12-05 前深股通/港股通（深）未开通，对应列返回 nil 不补 0；数据版本键缓存，同日复跑走 memo
+  - name: moneyflow.market
+    cn: A 股大盘每日资金流（主力与四档单量）
+    kind: raw
+    layer: L0
+    markets: [cn]
+    params:
+      - {name: begin, type: string, required: false, default: "", desc: 开始日期 YYYY-MM-DD（可空）}
+      - {name: end, type: string, required: false, default: "", desc: 结束日期 YYYY-MM-DD（可空）}
+      - {name: limit, type: int, required: false, default: 60, desc: 返回最近 N 个交易日（1–1000，默认 60）}
+    ranges:
+      close_sh: [0, 1.0e+5]
+      pct_change_sh: [-0.3, 0.3]
+      close_sz: [0, 1.0e+5]
+      pct_change_sz: [-0.3, 0.3]
+      net_amount: [-2.0e+12, 2.0e+12]
+      net_amount_ratio: [-1, 1]
+      elg_net: [-2.0e+12, 2.0e+12]
+      elg_ratio: [-1, 1]
+      lg_net: [-2.0e+12, 2.0e+12]
+      lg_ratio: [-1, 1]
+      md_net: [-2.0e+12, 2.0e+12]
+      md_ratio: [-1, 1]
+      sm_net: [-2.0e+12, 2.0e+12]
+      sm_ratio: [-1, 1]
+    returns:
+      desc: ARR · 大盘资金流行（额=元、率=小数、指数收盘=点）
+      shape_ref: inventory
+    example: 'moneyflow.market("", "", 20)'
+    notes:
+      - 2026-06-29 起日频落库，服务端已将比率统一换算为小数、金额保持元；数据版本键缓存，同日复跑走 memo
   # ---- L1：格式化 ----
+  - {name: moneyflow.fmt_hsgt, cn: 沪深港通资金流行规范化, kind: raw, layer: L1, internal: true}
+  - {name: moneyflow.fmt_market, cn: 大盘资金流行规范化, kind: raw, layer: L1, internal: true}
   - {name: moneyflow.fmt_maps, cn: 资金流行规范化, kind: raw, layer: L1, internal: true}
   - {name: moneyflow.fmt_lines, cn: 资金流文本行, kind: raw, layer: L1, internal: true}
   - {name: moneyflow.fmt_line, cn: 单条资金流文本, kind: raw, layer: L1, internal: true}

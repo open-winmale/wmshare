@@ -1,6 +1,6 @@
 # wmshare
 
-> 覆盖 A 股、港股、美股的 Python 财经数据 SDK：32 个数据域、413 个底层函数、2990 个指标码、212 个核心接口 + 23 个组合接口（共 235 个 friendly API）。BSD-3-Clause 开源；取数需开放平台凭证（环境变量 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。
+> 覆盖 A 股、港股、美股的 Python 财经数据 SDK：32 个数据域、417 个底层函数、2990 个指标码、214 个核心接口 + 23 个组合接口（共 237 个 friendly API）。BSD-3-Clause 开源；取数需开放平台凭证（环境变量 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。
 
 ## Docs
 
@@ -12,7 +12,7 @@
 - [指标库 INDICATORS](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/INDICATORS.md)：全量指标码按族导航——命名语法、11 组精选口径、死码清单与场景速查（先查码，禁止自算已有指标）
 - [指标单页索引](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/indicators/README.md)：逐码一页（类型/市场/单位/取数示例），长尾检索与 AI 引用入口
 - [AI 用法](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)：MCP server、skill、文档上下文与报错驱动的 Agent 接入路径
-- [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)：212 个核心接口 + 23 个组合接口的参数 / 返回 / 单位口径（字段字典 [fields.json](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/fields.json)）
+- [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)：214 个核心接口 + 23 个组合接口的参数 / 返回 / 单位口径（字段字典 [fields.json](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/fields.json)）
 - [限制与配额](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/LIMITS.md)：单次/批量/限流/重试硬限制、先估后取（`cli.cost_estimate`）与取数配方
 - [错误码](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/ERRORS.md)：异常层级 + 全部 `code`（含义/可重试/处理）
 - [数据日历](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/DATA_CALENDAR.md)：各数据集更新频率与过期阈值；[兼容政策](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/COMPATIBILITY.md)：弃用窗口与迁移表
@@ -102,7 +102,7 @@
 
 ## 单位与守护声明（机器可读）
 
-> 共 117 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
+> 共 119 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
 
 - `blocktrade.by_date`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
 - `blocktrade.by_symbol`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
@@ -196,6 +196,8 @@
 - `macro.calendar`: {"ranges": {"importance": [1, 3]}}
 - `margin.market_summary`: {"ranges": {"fin_balance": [0, 10000000000000.0], "fin_buy_amt": [0, 1000000000000.0], "fin_repay_amt": [0, 1000000000000.0], "loan_balance": [0, 100000000000.0], "loan_sell_vol": [0, 100000000000.0]}}
 - `moneyflow.board`: {"ranges": {"elg_net": [-100000000000.0, 100000000000.0], "lg_net": [-100000000000.0, 100000000000.0], "md_net": [-100000000000.0, 100000000000.0], "net_mf": [-100000000000.0, 100000000000.0], "net_mv_ratio": [-0.5, 0.5], "sm_net": [-100000000000.0, 100000000000.0]}}
+- `moneyflow.hsgt`: {"ranges": {"ggt_ss": [-1000000000000.0, 2000000000000.0], "ggt_sz": [-1000000000000.0, 2000000000000.0], "hgt": [-1000000000000.0, 2000000000000.0], "north_money": [-1000000000000.0, 4000000000000.0], "sgt": [-1000000000000.0, 2000000000000.0], "south_money": [-1000000000000.0, 4000000000000.0]}}
+- `moneyflow.market`: {"ranges": {"close_sh": [0, 100000.0], "close_sz": [0, 100000.0], "elg_net": [-2000000000000.0, 2000000000000.0], "elg_ratio": [-1, 1], "lg_net": [-2000000000000.0, 2000000000000.0], "lg_ratio": [-1, 1], "md_net": [-2000000000000.0, 2000000000000.0], "md_ratio": [-1, 1], "net_amount": [-2000000000000.0, 2000000000000.0], "net_amount_ratio": [-1, 1], "pct_change_sh": [-0.3, 0.3], "pct_change_sz": [-0.3, 0.3], "sm_net": [-2000000000000.0, 2000000000000.0], "sm_ratio": [-1, 1]}}
 - `moneyflow.query_bars`: {"ranges": {"elg_net": [-100000000000.0, 100000000000.0], "lg_net": [-100000000000.0, 100000000000.0], "md_net": [-100000000000.0, 100000000000.0], "net_mf": [-100000000000.0, 100000000000.0], "sm_net": [-100000000000.0, 100000000000.0]}}
 - `moneyflow.query_bars_anchor`: {"ranges": {"elg_net": [-100000000000.0, 100000000000.0], "lg_net": [-100000000000.0, 100000000000.0], "md_net": [-100000000000.0, 100000000000.0], "net_mf": [-100000000000.0, 100000000000.0], "sm_net": [-100000000000.0, 100000000000.0]}}
 - `moneyflow.query_last_live`: {"ranges": {"elg_net": [-100000000000.0, 100000000000.0], "lg_net": [-100000000000.0, 100000000000.0], "md_net": [-100000000000.0, 100000000000.0], "net_mf": [-100000000000.0, 100000000000.0], "sm_net": [-100000000000.0, 100000000000.0]}}

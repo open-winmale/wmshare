@@ -609,6 +609,14 @@ class ReplayClient:
         self.moneyflow = SimpleNamespace(
             last=self._moneyflow_last, bars=self._moneyflow_bars,
             board=self._moneyflow_board, snapshot=self._moneyflow_snapshot,
+            hsgt=(
+                lambda begin=None, end=None, limit=60, *, _raw=False, _fields=None: (
+                    _ for _ in ()).throw(_unsupported("moneyflow.hsgt", "底层函数"))
+            ),
+            market=(
+                lambda begin=None, end=None, limit=60, *, _raw=False, _fields=None: (
+                    _ for _ in ()).throw(_unsupported("moneyflow.market", "底层函数"))
+            ),
         )
         self.statements = SimpleNamespace(
             income=self._statement("income"),

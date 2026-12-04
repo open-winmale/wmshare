@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 316,
+  "count": 318,
   "domains": [
     {
       "id": "corp.equity",
@@ -18115,6 +18115,322 @@
               "range": [
                 -0.5,
                 0.5
+              ]
+            }
+          ]
+        },
+        {
+          "name": "moneyflow.hsgt",
+          "cn": "沪深港通每日资金流（北向/南向）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "hgt": [
+              -1000000000000.0,
+              2000000000000.0
+            ],
+            "sgt": [
+              -1000000000000.0,
+              2000000000000.0
+            ],
+            "north_money": [
+              -1000000000000.0,
+              4000000000000.0
+            ],
+            "ggt_ss": [
+              -1000000000000.0,
+              2000000000000.0
+            ],
+            "ggt_sz": [
+              -1000000000000.0,
+              2000000000000.0
+            ],
+            "south_money": [
+              -1000000000000.0,
+              4000000000000.0
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "交易日 YYYY-MM-DD"
+            },
+            {
+              "name": "hgt",
+              "type": "float64",
+              "optional": true,
+              "desc": "沪股通(元；2024-08-19前净流入/后成交总额)",
+              "range": [
+                -1000000000000.0,
+                2000000000000.0
+              ]
+            },
+            {
+              "name": "sgt",
+              "type": "float64",
+              "optional": true,
+              "desc": "深股通(元；2024-08-19前净流入/后成交总额)",
+              "range": [
+                -1000000000000.0,
+                2000000000000.0
+              ]
+            },
+            {
+              "name": "north_money",
+              "type": "float64",
+              "optional": true,
+              "desc": "北向合计(元；2024-08-19起为成交总额)",
+              "range": [
+                -1000000000000.0,
+                4000000000000.0
+              ]
+            },
+            {
+              "name": "ggt_ss",
+              "type": "float64",
+              "optional": true,
+              "desc": "港股通沪(元)",
+              "range": [
+                -1000000000000.0,
+                2000000000000.0
+              ]
+            },
+            {
+              "name": "ggt_sz",
+              "type": "float64",
+              "optional": true,
+              "desc": "港股通深(元)",
+              "range": [
+                -1000000000000.0,
+                2000000000000.0
+              ]
+            },
+            {
+              "name": "south_money",
+              "type": "float64",
+              "optional": true,
+              "desc": "南向合计(元)",
+              "range": [
+                -1000000000000.0,
+                4000000000000.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "moneyflow.market",
+          "cn": "A 股大盘每日资金流（主力与四档单量）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "close_sh": [
+              0,
+              100000.0
+            ],
+            "pct_change_sh": [
+              -0.3,
+              0.3
+            ],
+            "close_sz": [
+              0,
+              100000.0
+            ],
+            "pct_change_sz": [
+              -0.3,
+              0.3
+            ],
+            "net_amount": [
+              -2000000000000.0,
+              2000000000000.0
+            ],
+            "net_amount_ratio": [
+              -1,
+              1
+            ],
+            "elg_net": [
+              -2000000000000.0,
+              2000000000000.0
+            ],
+            "elg_ratio": [
+              -1,
+              1
+            ],
+            "lg_net": [
+              -2000000000000.0,
+              2000000000000.0
+            ],
+            "lg_ratio": [
+              -1,
+              1
+            ],
+            "md_net": [
+              -2000000000000.0,
+              2000000000000.0
+            ],
+            "md_ratio": [
+              -1,
+              1
+            ],
+            "sm_net": [
+              -2000000000000.0,
+              2000000000000.0
+            ],
+            "sm_ratio": [
+              -1,
+              1
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "交易日 YYYY-MM-DD"
+            },
+            {
+              "name": "close_sh",
+              "type": "float64",
+              "optional": true,
+              "desc": "上证指数收盘点位",
+              "range": [
+                0,
+                100000.0
+              ]
+            },
+            {
+              "name": "pct_change_sh",
+              "type": "float64",
+              "optional": true,
+              "desc": "上证指数涨跌幅(小数)",
+              "range": [
+                -0.3,
+                0.3
+              ]
+            },
+            {
+              "name": "close_sz",
+              "type": "float64",
+              "optional": true,
+              "desc": "深证成指收盘点位",
+              "range": [
+                0,
+                100000.0
+              ]
+            },
+            {
+              "name": "pct_change_sz",
+              "type": "float64",
+              "optional": true,
+              "desc": "深证成指涨跌幅(小数)",
+              "range": [
+                -0.3,
+                0.3
+              ]
+            },
+            {
+              "name": "net_amount",
+              "type": "float64",
+              "optional": true,
+              "desc": "主力净流入额(元)",
+              "range": [
+                -2000000000000.0,
+                2000000000000.0
+              ]
+            },
+            {
+              "name": "net_amount_ratio",
+              "type": "float64",
+              "optional": true,
+              "desc": "主力净流入占比(小数)",
+              "range": [
+                -1,
+                1
+              ]
+            },
+            {
+              "name": "elg_net",
+              "type": "float64",
+              "optional": true,
+              "desc": "超大单净流入额(元)",
+              "range": [
+                -2000000000000.0,
+                2000000000000.0
+              ]
+            },
+            {
+              "name": "elg_ratio",
+              "type": "float64",
+              "optional": true,
+              "desc": "超大单净流入占比(小数)",
+              "range": [
+                -1,
+                1
+              ]
+            },
+            {
+              "name": "lg_net",
+              "type": "float64",
+              "optional": true,
+              "desc": "大单净流入额(元)",
+              "range": [
+                -2000000000000.0,
+                2000000000000.0
+              ]
+            },
+            {
+              "name": "lg_ratio",
+              "type": "float64",
+              "optional": true,
+              "desc": "大单净流入占比(小数)",
+              "range": [
+                -1,
+                1
+              ]
+            },
+            {
+              "name": "md_net",
+              "type": "float64",
+              "optional": true,
+              "desc": "中单净流入额(元)",
+              "range": [
+                -2000000000000.0,
+                2000000000000.0
+              ]
+            },
+            {
+              "name": "md_ratio",
+              "type": "float64",
+              "optional": true,
+              "desc": "中单净流入占比(小数)",
+              "range": [
+                -1,
+                1
+              ]
+            },
+            {
+              "name": "sm_net",
+              "type": "float64",
+              "optional": true,
+              "desc": "小单净流入额(元)",
+              "range": [
+                -2000000000000.0,
+                2000000000000.0
+              ]
+            },
+            {
+              "name": "sm_ratio",
+              "type": "float64",
+              "optional": true,
+              "desc": "小单净流入占比(小数)",
+              "range": [
+                -1,
+                1
               ]
             }
           ]

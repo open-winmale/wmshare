@@ -2129,3 +2129,23 @@ def test_board_market_breadth_and_macro_calendar_live(cli):
     assert list(cal["date"]) == sorted(cal["date"]), "calendar 必须按 date 升序"
 
 
+def test_moneyflow_hsgt_and_market_live(cli):
+    """W1-1 沪深港通与 A 股大盘资金流（额=元、率=小数、date 升序 + 口径切换核验）。"""
+    hsgt = _call_or_xfail(lambda: cli.moneyflow.hsgt(limit=5))
+    assert hasattr(hsgt, "columns") and len(hsgt) >= 3
+    assert list(hsgt["date"]) == sorted(hsgt["date"])
+    assert float(hsgt.iloc[-1]["north_money"]) > 1e10, "北向成交总额应为百亿/千亿元量级"
+
+    sw = _call_or_xfail(
+        lambda: cli.moneyflow.hsgt(begin="2024-08-16", end="2024-08-19", limit=5))
+    assert len(sw) == 2
+    assert float(sw.iloc[0]["north_money"]) < 0, "2024-08-16 应为净流出负值"
+    assert float(sw.iloc[1]["north_money"]) > 5e10, "2024-08-19 起改为成交总额"
+
+    mkt = _call_or_xfail(lambda: cli.moneyflow.market(limit=5))
+    assert hasattr(mkt, "columns") and len(mkt) >= 3
+    assert list(mkt["date"]) == sorted(mkt["date"])
+    assert -1.0 <= float(mkt.iloc[-1]["net_amount_ratio"]) <= 1.0
+    assert abs(float(mkt.iloc[-1]["net_amount"])) > 1e7, "大盘净额应为元量级"
+
+

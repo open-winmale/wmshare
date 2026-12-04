@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 212,
+    "core": 214,
     "composite": 23,
-    "docs_visible": 212,
+    "docs_visible": 214,
     "variants": 21,
     "domains": 32,
     "categories": [
@@ -26,13 +26,13 @@
       }
     ],
     "test_ready": 226,
-    "sampled": 235,
+    "sampled": 237,
     "samples_provenance": {
       "captured_at": "2026-12-04",
       "credentials": "maintainer",
-      "total_ec": 3182700.0,
-      "ok": 235,
-      "total": 235
+      "total_ec": 3182868.0,
+      "ok": 237,
+      "total": 237
     }
   },
   "namespaces": [
@@ -3522,6 +3522,380 @@
             },
             "ec": 120.0,
             "result": null
+          }
+        },
+        {
+          "key": "moneyflow.hsgt",
+          "ns": "moneyflow",
+          "method": "hsgt",
+          "cn": "沪深港通每日资金流",
+          "composite": false,
+          "desc": "沪深港通每日资金流——北向（沪股通/深股通）与南向（港股通沪/深）（DataFrame，date 升序）。",
+          "params": [
+            {
+              "name": "begin",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "开始日期 YYYY-MM-DD（可空）"
+            },
+            {
+              "name": "end",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "结束日期 YYYY-MM-DD（可空）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "60",
+              "desc": "返回最近 N 个交易日（1–1000，默认 60）"
+            }
+          ],
+          "intro": [
+            "互联互通跨境资金跟踪场景：覆盖 2014-11-17 起完整交易日序列，金额统一为**元**。 **口径切换警戒**：2024-08-19 起沪深交易所停止披露北向每日净买入额，改披露北向 每日**成交总额**（2024-08-16 为最后一日净流入，可正可负；2024-08-19 起 `north_money` / `hgt` / `sgt` 恒正且量级跳升至千亿元，勿跨切换日直接对比绝对值）。 2016-12-05 前深股通/港股通（深）尚未开通，对应列返回缺失（不补 0）。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "交易日 YYYY-MM-DD"
+              },
+              {
+                "name": "hgt",
+                "type": "float",
+                "unit": null,
+                "desc": "沪股通(元；2024-08-19前净流入/后成交总额)"
+              },
+              {
+                "name": "sgt",
+                "type": "float",
+                "unit": null,
+                "desc": "深股通(元；2024-08-19前净流入/后成交总额)"
+              },
+              {
+                "name": "north_money",
+                "type": "float",
+                "unit": null,
+                "desc": "北向合计(元；2024-08-19起为成交总额)"
+              },
+              {
+                "name": "ggt_ss",
+                "type": "float",
+                "unit": null,
+                "desc": "港股通沪(元)"
+              },
+              {
+                "name": "ggt_sz",
+                "type": "float",
+                "unit": null,
+                "desc": "港股通深(元)"
+              },
+              {
+                "name": "south_money",
+                "type": "float",
+                "unit": null,
+                "desc": "南向合计(元)"
+              }
+            ]
+          },
+          "notes": [
+            "2014-11-17 起日频落库，金额统一为元（服务端已将原值百万元 ×1e6）",
+            "口径切换警戒：2024-08-19 起交易所停止披露北向每日净买入额、改披露北向成交总额（2024-08-16 为最后一日净流入）",
+            "2016-12-05 前深股通/港股通（深）未开通，对应列返回 nil 不补 0；数据版本键缓存，同日复跑走 memo"
+          ],
+          "docs_visible": true,
+          "example": "cli.moneyflow.hsgt(limit=5)",
+          "test": null,
+          "sample": {
+            "key": "moneyflow.hsgt",
+            "kwargs": {
+              "limit": 5
+            },
+            "ec": 84.0,
+            "result": [
+              {
+                "date": "2026-11-27",
+                "ggt_ss": 32493220000,
+                "ggt_sz": 22718030000,
+                "hgt": 140668900000.0,
+                "north_money": 292528660000,
+                "sgt": 151859760000,
+                "south_money": 55211250000
+              },
+              {
+                "date": "2026-11-30",
+                "ggt_ss": 32511490000,
+                "ggt_sz": 22752720000,
+                "hgt": 179027080000.0,
+                "north_money": 355167180000,
+                "sgt": 176140100000,
+                "south_money": 55264210000
+              },
+              {
+                "date": "2026-12-01",
+                "ggt_ss": 32521650000,
+                "ggt_sz": 22755570000,
+                "hgt": 132670739999.99998,
+                "north_money": 269357110000,
+                "sgt": 136686370000,
+                "south_money": 55277210000
+              },
+              {
+                "date": "2026-12-02",
+                "ggt_ss": 32574020000,
+                "ggt_sz": 22778210000,
+                "hgt": 110556510000.0,
+                "north_money": 234162680000,
+                "sgt": 123606170000,
+                "south_money": 55352230000
+              },
+              {
+                "date": "2026-12-03",
+                "ggt_ss": 32583420000,
+                "ggt_sz": 22780930000,
+                "hgt": 101104590000.0,
+                "north_money": 208828870000,
+                "sgt": 107724280000,
+                "south_money": 55364350000
+              }
+            ]
+          }
+        },
+        {
+          "key": "moneyflow.market",
+          "ns": "moneyflow",
+          "method": "market",
+          "cn": "A 股大盘每日资金流",
+          "composite": false,
+          "desc": "A 股大盘每日主力与四档单量资金流（DataFrame，date 升序）。",
+          "params": [
+            {
+              "name": "begin",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "开始日期 YYYY-MM-DD（可空）"
+            },
+            {
+              "name": "end",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "结束日期 YYYY-MM-DD（可空）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "60",
+              "desc": "返回最近 N 个交易日（1–1000，默认 60）"
+            }
+          ],
+          "intro": [
+            "全市场资金面与主力/散户博弈跟踪场景：返回每日沪深两市指数收盘点位与涨跌幅， 以及主力（超大单+大单）、超大单、大单、中单、小单净流入额与占比。 **口径**：金额=**元**，比率与涨跌幅=**小数**（如 `-0.0155` = -1.55%）， 指数收盘=点位。数据自 2026-06-29 起，每个交易日盘后更新。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "交易日 YYYY-MM-DD"
+              },
+              {
+                "name": "close_sh",
+                "type": "float",
+                "unit": null,
+                "desc": "上证指数收盘点位"
+              },
+              {
+                "name": "pct_change_sh",
+                "type": "float",
+                "unit": null,
+                "desc": "上证指数涨跌幅(小数)"
+              },
+              {
+                "name": "close_sz",
+                "type": "float",
+                "unit": null,
+                "desc": "深证成指收盘点位"
+              },
+              {
+                "name": "pct_change_sz",
+                "type": "float",
+                "unit": null,
+                "desc": "深证成指涨跌幅(小数)"
+              },
+              {
+                "name": "net_amount",
+                "type": "float",
+                "unit": null,
+                "desc": "主力净流入额(元)"
+              },
+              {
+                "name": "net_amount_ratio",
+                "type": "float",
+                "unit": null,
+                "desc": "主力净流入占比(小数)"
+              },
+              {
+                "name": "elg_net",
+                "type": "float",
+                "unit": null,
+                "desc": "超大单净流入额(元)"
+              },
+              {
+                "name": "elg_ratio",
+                "type": "float",
+                "unit": null,
+                "desc": "超大单净流入占比(小数)"
+              },
+              {
+                "name": "lg_net",
+                "type": "float",
+                "unit": null,
+                "desc": "大单净流入额(元)"
+              },
+              {
+                "name": "lg_ratio",
+                "type": "float",
+                "unit": null,
+                "desc": "大单净流入占比(小数)"
+              },
+              {
+                "name": "md_net",
+                "type": "float",
+                "unit": null,
+                "desc": "中单净流入额(元)"
+              },
+              {
+                "name": "md_ratio",
+                "type": "float",
+                "unit": null,
+                "desc": "中单净流入占比(小数)"
+              },
+              {
+                "name": "sm_net",
+                "type": "float",
+                "unit": null,
+                "desc": "小单净流入额(元)"
+              },
+              {
+                "name": "sm_ratio",
+                "type": "float",
+                "unit": null,
+                "desc": "小单净流入占比(小数)"
+              }
+            ]
+          },
+          "notes": [
+            "2026-06-29 起日频落库，服务端已将比率统一换算为小数、金额保持元；数据版本键缓存，同日复跑走 memo"
+          ],
+          "docs_visible": true,
+          "example": "cli.moneyflow.market(limit=5)",
+          "test": null,
+          "sample": {
+            "key": "moneyflow.market",
+            "kwargs": {
+              "limit": 5
+            },
+            "ec": 84.0,
+            "result": [
+              {
+                "close_sh": 3606.49,
+                "close_sz": 10814.02,
+                "date": "2026-11-27",
+                "elg_net": 89297780736,
+                "elg_ratio": 0.0447,
+                "lg_net": 18374762496,
+                "lg_ratio": 0.0092,
+                "md_net": -67973332992,
+                "md_ratio": -0.034,
+                "net_amount": 107672543232,
+                "net_amount_ratio": 0.0538,
+                "pct_change_sh": 0.0373,
+                "pct_change_sz": 0.0724,
+                "sm_net": -39699206144,
+                "sm_ratio": -0.0199
+              },
+              {
+                "close_sh": 3674.49,
+                "close_sz": 11153.74,
+                "date": "2026-11-30",
+                "elg_net": 33526931456,
+                "elg_ratio": 0.0144,
+                "lg_net": 14632505344,
+                "lg_ratio": 0.0063,
+                "md_net": -18909708288,
+                "md_ratio": -0.008100000000000001,
+                "net_amount": 48159436800,
+                "net_amount_ratio": 0.0207,
+                "pct_change_sh": 0.0189,
+                "pct_change_sz": 0.031400000000000004,
+                "sm_net": -29249732608,
+                "sm_ratio": -0.0126
+              },
+              {
+                "close_sh": 3653.22,
+                "close_sz": 11001.46,
+                "date": "2026-12-01",
+                "elg_net": -28251344896,
+                "elg_ratio": -0.0149,
+                "lg_net": -27407925248,
+                "lg_ratio": -0.0144,
+                "md_net": 9105604608,
+                "md_ratio": 0.0048,
+                "net_amount": -55659270144,
+                "net_amount_ratio": -0.029300000000000003,
+                "pct_change_sh": -0.0058,
+                "pct_change_sz": -0.0137,
+                "sm_net": 46553661440,
+                "sm_ratio": 0.0245
+              },
+              {
+                "close_sh": 3667.76,
+                "close_sz": 11062.43,
+                "date": "2026-12-02",
+                "elg_net": 14317920256,
+                "elg_ratio": 0.0079,
+                "lg_net": -1225674752,
+                "lg_ratio": -0.0007000000000000001,
+                "md_net": -9406427136,
+                "md_ratio": -0.0052,
+                "net_amount": 13092245504,
+                "net_amount_ratio": 0.0072,
+                "pct_change_sh": 0.004,
+                "pct_change_sz": 0.0055000000000000005,
+                "sm_net": -3685818368,
+                "sm_ratio": -0.002
+              },
+              {
+                "close_sh": 3664.02,
+                "close_sz": 11035.2,
+                "date": "2026-12-03",
+                "elg_net": -6892552192,
+                "elg_ratio": -0.0042,
+                "lg_net": -18317598720,
+                "lg_ratio": -0.011200000000000002,
+                "md_net": -2969399296,
+                "md_ratio": -0.0018,
+                "net_amount": -25210150912,
+                "net_amount_ratio": -0.0155,
+                "pct_change_sh": -0.001,
+                "pct_change_sz": -0.0025,
+                "sm_net": 28179546112,
+                "sm_ratio": 0.0173
+              }
+            ]
           }
         }
       ],

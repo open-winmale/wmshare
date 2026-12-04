@@ -124,6 +124,8 @@ METHOD_EXAMPLE_VALUES = {
     # 市场广度与财经日历（2026-12-04）：limit=5 精炼样本，财经日历筛重要经济数据演示公布/预测/前值形态
     ("board", "market_breadth"): {"limit": "5", "_skip": ("begin", "end")},
     ("macro", "calendar"): {"importance": "3", "record_type": '"economic"', "limit": "5", "_skip": ("begin", "end", "country")},
+    ("moneyflow", "hsgt"): {"limit": "5", "_skip": ("begin", "end")},
+    ("moneyflow", "market"): {"limit": "5", "_skip": ("begin", "end")},
     # intl 跨市场：命名空间级 symbol 示例是港股 00700，美股的申报/13F 必须
     # 方法级覆盖为 AAPL，否则文档示例在 us 客户端跑不通（且 query_filings 的
     # 语义是 SEC 申报，港股码恒空——示例等于教人拿错码）。

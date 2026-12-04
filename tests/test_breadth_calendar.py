@@ -94,3 +94,35 @@ class TestMacroCalendar:
         with pytest.raises(LimitError):
             cli.macro.calendar(limit=0)
         cli.call.assert_not_called()
+
+
+class TestMoneyflowHsgtAndMarket:
+    def test_hsgt_sorts_date_asc_and_guards_market(self):
+        rows = [
+            {"date": "2026-12-03", "north_money": 2.088e11, "south_money": 5.536e10},
+            {"date": "2014-11-17", "north_money": 1.3e10, "sgt": None},
+        ]
+        cli = _fake_client("cn", rows)
+        df = cli.moneyflow.hsgt(limit=10)
+        assert isinstance(df, pd.DataFrame)
+        assert list(df["date"]) == ["2014-11-17", "2026-12-03"]
+        assert pd.isna(df.iloc[0]["sgt"])
+
+        hk = _fake_client("hk")
+        with pytest.raises(UsageError) as exc:
+            hk.moneyflow.hsgt()
+        assert exc.value.code == "market"
+        hk.call.assert_not_called()
+
+    def test_market_sorts_date_asc_and_guards_limit(self):
+        rows = [
+            {"date": "2026-12-03", "net_amount": -2.521e10, "net_amount_ratio": -0.0155},
+            {"date": "2026-12-02", "net_amount": 1.309e10, "net_amount_ratio": 0.0072},
+        ]
+        cli = _fake_client("cn", rows)
+        df = cli.moneyflow.market(begin="2026-12-01", end="2026-12-03", limit=5)
+        assert list(df["date"]) == ["2026-12-02", "2026-12-03"]
+        with pytest.raises(LimitError):
+            cli.moneyflow.market(limit=1001)
+        with pytest.raises(UsageError):
+            cli.moneyflow.market(begin="2026-12-05", end="2026-12-01")

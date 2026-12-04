@@ -2530,6 +2530,8 @@ class MoneyflowNS(_Ns):
     - 非 Level2：为单子分级聚合口径，非逐笔委托
     - query_last 上游返回单条 MAP 而非数组，XS normalizer 只吃数组；命中 NotSupportedType:record 属上游返回形态问题，SDK 以 ServerError 透出且 不重试、不静默转空，需要数组口径请用 query_bars(limit=1) / query_valid(limit=1)
     - 单次行数上限 500（2026-11-24 起 store_limit 无条件拒绝超限请求；背景 11-16 limit=10000 全历史单笔 5.15M EC）——更长历史走 cli.moneyflow.bars(begin=, end=) 锚点分页（计费 ≈ 区间实际行数），不做服务端跨段拼接
+    - 沪深港通每日资金流（moneyflow.hsgt，2014-11-17 起）：金额统一为元（百万元原值已 ×1e6）； 2024-08-19 起交易所停止披露北向每日净买入额、改披露北向每日成交总额（2024-08-16 为最后一日 净流入口径，2024-08-19 起 north_money/hgt/sgt 恒正且量级跳升至千亿元）；2016-12-05 前深股通未开通 对应字段为 nil（不补 0）
+    - A 股大盘每日资金流（moneyflow.market，2026-06-29 起）：主力与四档单量净流入（元）及占比（小数）， 附沪深两市当日指数点位与涨跌幅（小数）
     """
 
     def query_bars(self, sym: str, limit: int = 20, _raw: bool = False) -> Any:
@@ -2601,6 +2603,42 @@ class MoneyflowNS(_Ns):
 :returns: ARR · 资金流行（symbol/name/net_mf/net_mv_ratio/lg_net/elg_net/md_net/sm_net/industry，按主力净流入降序）
         """
         return _out(self._client.call("moneyflow.board", _raw=_raw), _raw)
+
+    def hsgt(self, begin: str = '', end: str = '', limit: int = 60, _raw: bool = False) -> Any:
+        """沪深港通每日资金流（北向/南向）
+
+:param begin: 开始日期 YYYY-MM-DD（可空）
+:param end: 结束日期 YYYY-MM-DD（可空）
+:param limit: 返回最近 N 个交易日（1–1000，默认 60）
+
+:returns: ARR · 沪深港通资金流行（date/hgt/sgt/north_money/ggt_ss/ggt_sz/south_money，额=元）
+        """
+        kw: dict[str, Any] = {}
+        if begin is not None:
+            kw["begin"] = begin
+        if end is not None:
+            kw["end"] = end
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("moneyflow.hsgt", **kw, _raw=_raw), _raw)
+
+    def market(self, begin: str = '', end: str = '', limit: int = 60, _raw: bool = False) -> Any:
+        """A 股大盘每日资金流（主力与四档单量）
+
+:param begin: 开始日期 YYYY-MM-DD（可空）
+:param end: 结束日期 YYYY-MM-DD（可空）
+:param limit: 返回最近 N 个交易日（1–1000，默认 60）
+
+:returns: ARR · 大盘资金流行（额=元、率=小数、指数收盘=点）
+        """
+        kw: dict[str, Any] = {}
+        if begin is not None:
+            kw["begin"] = begin
+        if end is not None:
+            kw["end"] = end
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("moneyflow.market", **kw, _raw=_raw), _raw)
 
 class NoticeNS(_Ns):
     """公告（disc.notice）。

@@ -1329,6 +1329,288 @@
         }
       }
     },
+    "/moneyflow/hsgt": {
+      "post": {
+        "operationId": "moneyflow_hsgt",
+        "summary": "沪深港通每日资金流——北向（沪股通/深股通）与南向（港股通沪/深）（DataFrame，date 升序）。",
+        "description": "互联互通跨境资金跟踪场景：覆盖 2014-11-17 起完整交易日序列，金额统一为**元**。、**口径切换警戒**：2024-08-19 起沪深交易所停止披露北向每日净买入额，改披露北向、每日**成交总额**（2024-08-16 为最后一日净流入，可正可负；2024-08-19 起 ``north_money`` /、``hgt`` / ``sgt`` 恒正且量级跳升至千亿元，勿跨切换日直接对比绝对值）。、2016-12-05 前深股通/港股通（深）尚未开通，对应列返回缺失（不补 0）。、:returns: DataFrame/行表 · date/hgt/sgt/north_money/ggt_ss/ggt_sz/south_money、底层目录函数 `moneyflow.hsgt`。SDK 调用：`cli.moneyflow.hsgt(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "begin": {
+                    "type": "string",
+                    "description": "开始日期 YYYY-MM-DD（可空）"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "结束日期 YYYY-MM-DD（可空）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "返回最近 N 个交易日（1–1000，默认 60）"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "沪深港通资金流序列",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "交易日 YYYY-MM-DD"
+                      },
+                      "hgt": {
+                        "type": "number",
+                        "description": "沪股通(元；2024-08-19前净流入/后成交总额)"
+                      },
+                      "sgt": {
+                        "type": "number",
+                        "description": "深股通(元；2024-08-19前净流入/后成交总额)"
+                      },
+                      "north_money": {
+                        "type": "number",
+                        "description": "北向合计(元；2024-08-19起为成交总额)"
+                      },
+                      "ggt_ss": {
+                        "type": "number",
+                        "description": "港股通沪(元)"
+                      },
+                      "ggt_sz": {
+                        "type": "number",
+                        "description": "港股通深(元)"
+                      },
+                      "south_money": {
+                        "type": "number",
+                        "description": "南向合计(元)"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "hgt": [
+              -1000000000000.0,
+              2000000000000.0
+            ],
+            "sgt": [
+              -1000000000000.0,
+              2000000000000.0
+            ],
+            "north_money": [
+              -1000000000000.0,
+              4000000000000.0
+            ],
+            "ggt_ss": [
+              -1000000000000.0,
+              2000000000000.0
+            ],
+            "ggt_sz": [
+              -1000000000000.0,
+              2000000000000.0
+            ],
+            "south_money": [
+              -1000000000000.0,
+              4000000000000.0
+            ]
+          }
+        }
+      }
+    },
+    "/moneyflow/market": {
+      "post": {
+        "operationId": "moneyflow_market",
+        "summary": "A 股大盘每日主力与四档单量资金流（DataFrame，date 升序）。",
+        "description": "全市场资金面与主力/散户博弈跟踪场景：返回每日沪深两市指数收盘点位与涨跌幅，、以及主力（超大单+大单）、超大单、大单、中单、小单净流入额与占比。、**口径**：金额=**元**，比率与涨跌幅=**小数**（如 ``-0.0155`` = -1.55%），、指数收盘=点位。数据自 2026-06-29 起，每个交易日盘后更新。、:returns: DataFrame/行表 · date/close_sh/pct_change_sh/close_sz/pct_change_sz/、net_amount/net_amount_ratio/elg_net/elg_ratio/lg_net/lg_ratio/、md_net/md_ratio/sm_net/sm_ratio、底层目录函数 `moneyflow.market`。SDK 调用：`cli.moneyflow.market(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "begin": {
+                    "type": "string",
+                    "description": "开始日期 YYYY-MM-DD（可空）"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "结束日期 YYYY-MM-DD（可空）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "返回最近 N 个交易日（1–1000，默认 60）"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "大盘资金流序列",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "交易日 YYYY-MM-DD"
+                      },
+                      "close_sh": {
+                        "type": "number",
+                        "description": "上证指数收盘点位"
+                      },
+                      "pct_change_sh": {
+                        "type": "number",
+                        "description": "上证指数涨跌幅(小数)"
+                      },
+                      "close_sz": {
+                        "type": "number",
+                        "description": "深证成指收盘点位"
+                      },
+                      "pct_change_sz": {
+                        "type": "number",
+                        "description": "深证成指涨跌幅(小数)"
+                      },
+                      "net_amount": {
+                        "type": "number",
+                        "description": "主力净流入额(元)"
+                      },
+                      "net_amount_ratio": {
+                        "type": "number",
+                        "description": "主力净流入占比(小数)"
+                      },
+                      "elg_net": {
+                        "type": "number",
+                        "description": "超大单净流入额(元)"
+                      },
+                      "elg_ratio": {
+                        "type": "number",
+                        "description": "超大单净流入占比(小数)"
+                      },
+                      "lg_net": {
+                        "type": "number",
+                        "description": "大单净流入额(元)"
+                      },
+                      "lg_ratio": {
+                        "type": "number",
+                        "description": "大单净流入占比(小数)"
+                      },
+                      "md_net": {
+                        "type": "number",
+                        "description": "中单净流入额(元)"
+                      },
+                      "md_ratio": {
+                        "type": "number",
+                        "description": "中单净流入占比(小数)"
+                      },
+                      "sm_net": {
+                        "type": "number",
+                        "description": "小单净流入额(元)"
+                      },
+                      "sm_ratio": {
+                        "type": "number",
+                        "description": "小单净流入占比(小数)"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "close_sh": [
+              0,
+              100000.0
+            ],
+            "pct_change_sh": [
+              -0.3,
+              0.3
+            ],
+            "close_sz": [
+              0,
+              100000.0
+            ],
+            "pct_change_sz": [
+              -0.3,
+              0.3
+            ],
+            "net_amount": [
+              -2000000000000.0,
+              2000000000000.0
+            ],
+            "net_amount_ratio": [
+              -1,
+              1
+            ],
+            "elg_net": [
+              -2000000000000.0,
+              2000000000000.0
+            ],
+            "elg_ratio": [
+              -1,
+              1
+            ],
+            "lg_net": [
+              -2000000000000.0,
+              2000000000000.0
+            ],
+            "lg_ratio": [
+              -1,
+              1
+            ],
+            "md_net": [
+              -2000000000000.0,
+              2000000000000.0
+            ],
+            "md_ratio": [
+              -1,
+              1
+            ],
+            "sm_net": [
+              -2000000000000.0,
+              2000000000000.0
+            ],
+            "sm_ratio": [
+              -1,
+              1
+            ]
+          }
+        }
+      }
+    },
     "/screener/screen_limit_up": {
       "post": {
         "operationId": "screener_screen_limit_up",

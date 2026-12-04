@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "dd5467bd",
+ "upstream_rev": "01bf08bb",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -173,7 +173,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 427,
+ "function_count": 431,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -10586,6 +10586,70 @@
    "params": []
   },
   {
+   "name": "moneyflow.fmt_hsgt",
+   "cn": "沪深港通资金流行规范化",
+   "example": "moneyflow.fmt_hsgt(rows)",
+   "returns": "ARR · 规范化沪深港通资金流行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "沪深港通资金流序列",
+    "items": {
+     "kind": "object",
+     "cn": "单日沪深港通资金流",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日 YYYY-MM-DD"
+      },
+      {
+       "name": "hgt",
+       "type": "float64",
+       "cn": "沪股通(元；2024-08-19前净流入/后成交总额)",
+       "optional": true
+      },
+      {
+       "name": "sgt",
+       "type": "float64",
+       "cn": "深股通(元；2024-08-19前净流入/后成交总额)",
+       "optional": true
+      },
+      {
+       "name": "north_money",
+       "type": "float64",
+       "cn": "北向合计(元；2024-08-19起为成交总额)",
+       "optional": true
+      },
+      {
+       "name": "ggt_ss",
+       "type": "float64",
+       "cn": "港股通沪(元)",
+       "optional": true
+      },
+      {
+       "name": "ggt_sz",
+       "type": "float64",
+       "cn": "港股通深(元)",
+       "optional": true
+      },
+      {
+       "name": "south_money",
+       "type": "float64",
+       "cn": "南向合计(元)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "any"
+    }
+   ]
+  },
+  {
    "name": "moneyflow.fmt_line",
    "cn": "单条资金流文本",
    "example": "moneyflow.fmt_line(row)",
@@ -10684,6 +10748,118 @@
    ]
   },
   {
+   "name": "moneyflow.fmt_market",
+   "cn": "大盘资金流行规范化",
+   "example": "moneyflow.fmt_market(rows)",
+   "returns": "ARR · 规范化大盘资金流行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "大盘资金流序列",
+    "items": {
+     "kind": "object",
+     "cn": "单日大盘资金流",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日 YYYY-MM-DD"
+      },
+      {
+       "name": "close_sh",
+       "type": "float64",
+       "cn": "上证指数收盘点位",
+       "optional": true
+      },
+      {
+       "name": "pct_change_sh",
+       "type": "float64",
+       "cn": "上证指数涨跌幅(小数)",
+       "optional": true
+      },
+      {
+       "name": "close_sz",
+       "type": "float64",
+       "cn": "深证成指收盘点位",
+       "optional": true
+      },
+      {
+       "name": "pct_change_sz",
+       "type": "float64",
+       "cn": "深证成指涨跌幅(小数)",
+       "optional": true
+      },
+      {
+       "name": "net_amount",
+       "type": "float64",
+       "cn": "主力净流入额(元)",
+       "optional": true
+      },
+      {
+       "name": "net_amount_ratio",
+       "type": "float64",
+       "cn": "主力净流入占比(小数)",
+       "optional": true
+      },
+      {
+       "name": "elg_net",
+       "type": "float64",
+       "cn": "超大单净流入额(元)",
+       "optional": true
+      },
+      {
+       "name": "elg_ratio",
+       "type": "float64",
+       "cn": "超大单净流入占比(小数)",
+       "optional": true
+      },
+      {
+       "name": "lg_net",
+       "type": "float64",
+       "cn": "大单净流入额(元)",
+       "optional": true
+      },
+      {
+       "name": "lg_ratio",
+       "type": "float64",
+       "cn": "大单净流入占比(小数)",
+       "optional": true
+      },
+      {
+       "name": "md_net",
+       "type": "float64",
+       "cn": "中单净流入额(元)",
+       "optional": true
+      },
+      {
+       "name": "md_ratio",
+       "type": "float64",
+       "cn": "中单净流入占比(小数)",
+       "optional": true
+      },
+      {
+       "name": "sm_net",
+       "type": "float64",
+       "cn": "小单净流入额(元)",
+       "optional": true
+      },
+      {
+       "name": "sm_ratio",
+       "type": "float64",
+       "cn": "小单净流入占比(小数)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "any"
+    }
+   ]
+  },
+  {
    "name": "moneyflow.fmt_snapshot_line",
    "cn": "资金流快照一行文本",
    "example": "moneyflow.fmt_snapshot_line(\"600519\")",
@@ -10694,6 +10870,198 @@
     {
      "name": "sym",
      "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "moneyflow.hsgt",
+   "cn": "沪深港通每日资金流（北向/南向）",
+   "example": "moneyflow.hsgt(\"\", \"\", 20)",
+   "returns": "ARR · 沪深港通资金流行（额=元）",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "沪深港通资金流序列",
+    "items": {
+     "kind": "object",
+     "cn": "单日沪深港通资金流",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日 YYYY-MM-DD"
+      },
+      {
+       "name": "hgt",
+       "type": "float64",
+       "cn": "沪股通(元；2024-08-19前净流入/后成交总额)",
+       "optional": true
+      },
+      {
+       "name": "sgt",
+       "type": "float64",
+       "cn": "深股通(元；2024-08-19前净流入/后成交总额)",
+       "optional": true
+      },
+      {
+       "name": "north_money",
+       "type": "float64",
+       "cn": "北向合计(元；2024-08-19起为成交总额)",
+       "optional": true
+      },
+      {
+       "name": "ggt_ss",
+       "type": "float64",
+       "cn": "港股通沪(元)",
+       "optional": true
+      },
+      {
+       "name": "ggt_sz",
+       "type": "float64",
+       "cn": "港股通深(元)",
+       "optional": true
+      },
+      {
+       "name": "south_money",
+       "type": "float64",
+       "cn": "南向合计(元)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": 0,
+   "params": [
+    {
+     "name": "begin",
+     "type": "any"
+    },
+    {
+     "name": "end",
+     "type": "any"
+    },
+    {
+     "name": "limit",
+     "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "moneyflow.market",
+   "cn": "A 股大盘每日资金流（主力与四档单量）",
+   "example": "moneyflow.market(\"\", \"\", 20)",
+   "returns": "ARR · 大盘资金流行（额=元、率=小数）",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "大盘资金流序列",
+    "items": {
+     "kind": "object",
+     "cn": "单日大盘资金流",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日 YYYY-MM-DD"
+      },
+      {
+       "name": "close_sh",
+       "type": "float64",
+       "cn": "上证指数收盘点位",
+       "optional": true
+      },
+      {
+       "name": "pct_change_sh",
+       "type": "float64",
+       "cn": "上证指数涨跌幅(小数)",
+       "optional": true
+      },
+      {
+       "name": "close_sz",
+       "type": "float64",
+       "cn": "深证成指收盘点位",
+       "optional": true
+      },
+      {
+       "name": "pct_change_sz",
+       "type": "float64",
+       "cn": "深证成指涨跌幅(小数)",
+       "optional": true
+      },
+      {
+       "name": "net_amount",
+       "type": "float64",
+       "cn": "主力净流入额(元)",
+       "optional": true
+      },
+      {
+       "name": "net_amount_ratio",
+       "type": "float64",
+       "cn": "主力净流入占比(小数)",
+       "optional": true
+      },
+      {
+       "name": "elg_net",
+       "type": "float64",
+       "cn": "超大单净流入额(元)",
+       "optional": true
+      },
+      {
+       "name": "elg_ratio",
+       "type": "float64",
+       "cn": "超大单净流入占比(小数)",
+       "optional": true
+      },
+      {
+       "name": "lg_net",
+       "type": "float64",
+       "cn": "大单净流入额(元)",
+       "optional": true
+      },
+      {
+       "name": "lg_ratio",
+       "type": "float64",
+       "cn": "大单净流入占比(小数)",
+       "optional": true
+      },
+      {
+       "name": "md_net",
+       "type": "float64",
+       "cn": "中单净流入额(元)",
+       "optional": true
+      },
+      {
+       "name": "md_ratio",
+       "type": "float64",
+       "cn": "中单净流入占比(小数)",
+       "optional": true
+      },
+      {
+       "name": "sm_net",
+       "type": "float64",
+       "cn": "小单净流入额(元)",
+       "optional": true
+      },
+      {
+       "name": "sm_ratio",
+       "type": "float64",
+       "cn": "小单净流入占比(小数)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": 0,
+   "params": [
+    {
+     "name": "begin",
+     "type": "any"
+    },
+    {
+     "name": "end",
+     "type": "any"
+    },
+    {
+     "name": "limit",
+     "type": "any"
     }
    ]
   },

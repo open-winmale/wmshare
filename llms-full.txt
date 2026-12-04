@@ -20,7 +20,7 @@
 
 ## 单位与守护声明（机器可读）
 
-> 共 117 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
+> 共 119 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
 
 - `blocktrade.by_date`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
 - `blocktrade.by_symbol`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
@@ -114,6 +114,8 @@
 - `macro.calendar`: {"ranges": {"importance": [1, 3]}}
 - `margin.market_summary`: {"ranges": {"fin_balance": [0, 10000000000000.0], "fin_buy_amt": [0, 1000000000000.0], "fin_repay_amt": [0, 1000000000000.0], "loan_balance": [0, 100000000000.0], "loan_sell_vol": [0, 100000000000.0]}}
 - `moneyflow.board`: {"ranges": {"elg_net": [-100000000000.0, 100000000000.0], "lg_net": [-100000000000.0, 100000000000.0], "md_net": [-100000000000.0, 100000000000.0], "net_mf": [-100000000000.0, 100000000000.0], "net_mv_ratio": [-0.5, 0.5], "sm_net": [-100000000000.0, 100000000000.0]}}
+- `moneyflow.hsgt`: {"ranges": {"ggt_ss": [-1000000000000.0, 2000000000000.0], "ggt_sz": [-1000000000000.0, 2000000000000.0], "hgt": [-1000000000000.0, 2000000000000.0], "north_money": [-1000000000000.0, 4000000000000.0], "sgt": [-1000000000000.0, 2000000000000.0], "south_money": [-1000000000000.0, 4000000000000.0]}}
+- `moneyflow.market`: {"ranges": {"close_sh": [0, 100000.0], "close_sz": [0, 100000.0], "elg_net": [-2000000000000.0, 2000000000000.0], "elg_ratio": [-1, 1], "lg_net": [-2000000000000.0, 2000000000000.0], "lg_ratio": [-1, 1], "md_net": [-2000000000000.0, 2000000000000.0], "md_ratio": [-1, 1], "net_amount": [-2000000000000.0, 2000000000000.0], "net_amount_ratio": [-1, 1], "pct_change_sh": [-0.3, 0.3], "pct_change_sz": [-0.3, 0.3], "sm_net": [-2000000000000.0, 2000000000000.0], "sm_ratio": [-1, 1]}}
 - `moneyflow.query_bars`: {"ranges": {"elg_net": [-100000000000.0, 100000000000.0], "lg_net": [-100000000000.0, 100000000000.0], "md_net": [-100000000000.0, 100000000000.0], "net_mf": [-100000000000.0, 100000000000.0], "sm_net": [-100000000000.0, 100000000000.0]}}
 - `moneyflow.query_bars_anchor`: {"ranges": {"elg_net": [-100000000000.0, 100000000000.0], "lg_net": [-100000000000.0, 100000000000.0], "md_net": [-100000000000.0, 100000000000.0], "net_mf": [-100000000000.0, 100000000000.0], "sm_net": [-100000000000.0, 100000000000.0]}}
 - `moneyflow.query_last_live`: {"ranges": {"elg_net": [-100000000000.0, 100000000000.0], "lg_net": [-100000000000.0, 100000000000.0], "md_net": [-100000000000.0, 100000000000.0], "net_mf": [-100000000000.0, 100000000000.0], "sm_net": [-100000000000.0, 100000000000.0]}}
@@ -221,8 +223,8 @@
 
 ## 包含什么数据
 
-随包离线目录：**32 个数据域 · 413 个底层函数 · 2990 个指标代码**
-（上游 inventory 427 = 413 对外 + 14 个 internal helper）；友好层 **212 个核心接口**，
+随包离线目录：**32 个数据域 · 417 个底层函数 · 2990 个指标代码**
+（上游 inventory 431 = 417 对外 + 14 个 internal helper）；友好层 **214 个核心接口**，
 按使用视角组织为 11 个指标组、78 个精选常用指标代码。全库统一口径：率=小数（指标层
 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
@@ -384,8 +386,8 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
 ## 给 AI / Agent
 
 - **先查目录再写代码**：`python3 -c "import wmshare; print(wmshare.load().search('股息'))"`
-- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 235 个 friendly API**
-  （212 登记 + 23 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
+- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 237 个 friendly API**
+  （214 登记 + 23 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
   配置：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`
   （提示后粘贴 API Key，`wmshare-mcp doctor` 体检）；最小配置
   `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。接入路径见 [AI.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)。
@@ -551,7 +553,7 @@ cat.metrics_in_group("dividend")                         # 指标组内全部精
 | 行业目录 / 行业成分 | `cli.stocks.industries(1)`（申万/恒生；美股目录树暂缺）/ `cli.stocks.industry_members("银行")`（中文名或代码 S48） |
 | 少量标的单批（≤500） | `cli.call_batch("kline.snapshot", ["600519", "000001"])` 或任意单标的接口传 list：`cli.kline.last(["600519", "000001"])`；`to_df()` 出每标的一行长表 |
 
-完整 212 个核心接口 + 23 个组合接口（可转债 3 + 回测 1 + 报表 7〔三加一 + 附注明细/覆盖角标 + 会计政策卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与
+完整 214 个核心接口 + 23 个组合接口（可转债 3 + 回测 1 + 报表 7〔三加一 + 附注明细/覆盖角标 + 会计政策卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与
 docs/API.md（参考）；pip 用户用 `cat.search(...)` / `cat.function(...)` 查（同一份合同）。
 全量指标码（2990 个）按数据类型分章的导航、命名语法与死码清单见 docs/INDICATORS.md（生成物）。
 
@@ -664,7 +666,7 @@ cp -r "$(python3 -c 'import wmshare; print(wmshare.skill_dir())')" ~/.agents/ski
 
 本指南是 **how-to + 解释层**：会做什么 → 怎么做好。其他层各有其位——
 教程看 [README](https://raw.githubusercontent.com/open-winmale/wmshare/main/README.md) 与 [examples/](https://raw.githubusercontent.com/open-winmale/wmshare/main/examples/README.md)（可运行课程），
-接口参考看 [API.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)（按资产类别分章的 212 个核心接口，生成物），
+接口参考看 [API.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)（按资产类别分章的 214 个核心接口，生成物），
 AI 用法看 [AI.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)。
 
 > 代码块里的输出注释都是**真实运行结果**（2026-10-29，cn 市场，免费档凭证），
@@ -701,9 +703,9 @@ export WMSHARE_CLIENT_ID=<AppId> WMSHARE_CLIENT_SECRET=<API Key>
 
 ### 2.1 双层 API：门面 + 目录
 
-- **门面层** `cli.<命名空间>.<方法>()`：34 个命名空间、212 个核心接口，方法名动宾化可猜
+- **门面层** `cli.<命名空间>.<方法>()`：34 个命名空间、214 个核心接口，方法名动宾化可猜
   （`kline.bars`、`dividend.yield_ttm`、`screener.screen_limit_up`）。
-- **目录层** `cli.call("<域>.<函数名>", ...)`：413 个底层函数按目录合同直调，
+- **目录层** `cli.call("<域>.<函数名>", ...)`：417 个底层函数按目录合同直调，
   参数名以 `cat.function(name)["params"]` 为准。**取数优先走门面**——门面带默认值、
   上限预检与成本估算；`cli.call` 直调会绕过这些保护，参数（尤其 `limit`）自行负责。
   门面未包装的函数经属性直达
@@ -1737,7 +1739,7 @@ wmshare 取数代码**。优先用 MCP；没有 MCP 时用 skill 或文档上下
 - **目录先行**：指标码与函数可编程检索（`cat.search("中文")`），AI 不需要"背"接口，
   查一下再用；编造的码在发请求前就被 `CatalogError` 拦下。
 - **本地 MCP server**：29 个 task tools 覆盖发现、行情、财务、治理、披露、收息、估值、
-  ETF、回测、宏观、龙虎榜、期货、公告结构化与批量；全部 235 个 friendly API（212 登记 +
+  ETF、回测、宏观、龙虎榜、期货、公告结构化与批量；全部 237 个 friendly API（214 登记 +
   23 个组合接口）均可经 `wmshare_call(mode="api")` 兜底（macro 长尾与
   `cbond.article/figures` 仅网关路径）。输出统一 units/rows/next_action。
   结果是**结构化行数组**（DataFrame 在 MCP 边界统一转 records，NaN/NaT→null，
@@ -1899,7 +1901,7 @@ python3 -c "import wmshare; print(wmshare.load().metric('\$PE_TTM_LAST'))"
 
 <!-- GENERATED by tools/gen_api_docs.py — do not hand-edit -->
 
-共 **32** 个数据域 · **212** 个核心接口 · **11** 个指标组（指标目录全量 2990 个指标代码）；全量 413 个底层函数见文末折叠附录。核心接口按资产类别分章，每接口一节（输入参数 / 输出字段 / 示例）。
+共 **32** 个数据域 · **214** 个核心接口 · **11** 个指标组（指标目录全量 2990 个指标代码）；全量 417 个底层函数见文末折叠附录。核心接口按资产类别分章，每接口一节（输入参数 / 输出字段 / 示例）。
 
 ## 能力总览
 
@@ -1996,7 +1998,7 @@ cat.function("bonus.snapshot_yield_ttm")["params"]   # 函数合同：参数/返
 
 **三原则**：① 批次只能同一市场（跨市场混批 SDK 直接报错）；② 容错用批级`on_batch_error="skip"`（跳过失败批继续），**不要**用 `call_batch(on_error="skip")`——它是票级逐票请求，会放大请求数正好制造 429；③ 单批撞 `CALC_LIMIT_EXCEEDED`（算力超限）减小 `batch_size`，遇 429 停止并按消息里的 `codes[done:]` 续跑。
 
-**指标码不是批量 `name`**：`name` 必须是目录函数名（413 个，如 `kline.snapshot`），传 `indicator.get` 会报 CatalogError。一票多码用 `cli.indicator.metrics(sym, codes)`；全市场指标码没有批量入口，需逐票调用（指标取数是按 `(标的, 码)` 寻址，不是按标的切片）。
+**指标码不是批量 `name`**：`name` 必须是目录函数名（417 个，如 `kline.snapshot`），传 `indicator.get` 会报 CatalogError。一票多码用 `cli.indicator.metrics(sym, codes)`；全市场指标码没有批量入口，需逐票调用（指标取数是按 `(标的, 码)` 寻址，不是按标的切片）。
 
 ```python
 codes = [r["symbol"] for r in cli.stocks.list()]      # 全市场代码池（A 股 5,375 家）
@@ -2757,6 +2759,74 @@ cli.moneyflow.snapshot("600519")
 
 ```python
 cli.moneyflow.live("600519")
+```
+
+#### `cli.moneyflow.hsgt` — 沪深港通每日资金流
+
+沪深港通每日资金流——北向（沪股通/深股通）与南向（港股通沪/深）（DataFrame，date 升序）。
+
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `begin` | string | 否 | `None` | 开始日期 YYYY-MM-DD（可空） |
+| `end` | string | 否 | `None` | 结束日期 YYYY-MM-DD（可空） |
+| `limit` | integer | 否 | `60` | 返回最近 N 个交易日（1–1000，默认 60） |
+
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `date` | string | — | — | 交易日 YYYY-MM-DD |
+| `hgt` | float? | — | [-1e+12, 2e+12] | 沪股通(元；2024-08-19前净流入/后成交总额) |
+| `sgt` | float? | — | [-1e+12, 2e+12] | 深股通(元；2024-08-19前净流入/后成交总额) |
+| `north_money` | float? | — | [-1e+12, 4e+12] | 北向合计(元；2024-08-19起为成交总额) |
+| `ggt_ss` | float? | — | [-1e+12, 2e+12] | 港股通沪(元) |
+| `ggt_sz` | float? | — | [-1e+12, 2e+12] | 港股通深(元) |
+| `south_money` | float? | — | [-1e+12, 4e+12] | 南向合计(元) |
+
+**示例**
+
+```python
+cli.moneyflow.hsgt(limit=5)
+```
+
+#### `cli.moneyflow.market` — A 股大盘每日资金流
+
+A 股大盘每日主力与四档单量资金流（DataFrame，date 升序）。
+
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `begin` | string | 否 | `None` | 开始日期 YYYY-MM-DD（可空） |
+| `end` | string | 否 | `None` | 结束日期 YYYY-MM-DD（可空） |
+| `limit` | integer | 否 | `60` | 返回最近 N 个交易日（1–1000，默认 60） |
+
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `date` | string | — | — | 交易日 YYYY-MM-DD |
+| `close_sh` | float? | — | [0, 100000] | 上证指数收盘点位 |
+| `pct_change_sh` | float? | — | [-0.3, 0.3] | 上证指数涨跌幅(小数) |
+| `close_sz` | float? | — | [0, 100000] | 深证成指收盘点位 |
+| `pct_change_sz` | float? | — | [-0.3, 0.3] | 深证成指涨跌幅(小数) |
+| `net_amount` | float? | — | [-2e+12, 2e+12] | 主力净流入额(元) |
+| `net_amount_ratio` | float? | — | [-1, 1] | 主力净流入占比(小数) |
+| `elg_net` | float? | — | [-2e+12, 2e+12] | 超大单净流入额(元) |
+| `elg_ratio` | float? | — | [-1, 1] | 超大单净流入占比(小数) |
+| `lg_net` | float? | — | [-2e+12, 2e+12] | 大单净流入额(元) |
+| `lg_ratio` | float? | — | [-1, 1] | 大单净流入占比(小数) |
+| `md_net` | float? | — | [-2e+12, 2e+12] | 中单净流入额(元) |
+| `md_ratio` | float? | — | [-1, 1] | 中单净流入占比(小数) |
+| `sm_net` | float? | — | [-2e+12, 2e+12] | 小单净流入额(元) |
+| `sm_ratio` | float? | — | [-1, 1] | 小单净流入占比(小数) |
+
+**示例**
+
+```python
+cli.moneyflow.market(limit=5)
 ```
 
 ### 融资融券（`cli.margin`）
@@ -8954,10 +9024,12 @@ cli.info.profile("600519")
 - `reserve.query`（储备时序）：value 为美元数值（forex 约 3.4e12 量级、gold 约 3e11 量级）；月频，末值可能滞后
 - `macro.calendar`（全球财经日历（经济数据/事件/休市/会议））：覆盖 2026-01-01 起每日更新的全球财经日程（4 类 record_type：economic/event/holiday/meet）；经济数据 actual/forecast/previous 保持原披露数值配 unit 列自说明（跨国异构指标不做统一换算）；未公布或非经济类条目返回 nil 不补 0；数据版本键缓存：最新入库日变化即换键，高频同参查询走 memo 低成本返回
 - **融资融券 域**：可用性：仅 A 股（沪深交易所两融披露口径，无港美形态）；1.1.0 起含市场级面：market_summary（沪深两融汇总日表，BSE 无公开口径缺席） 与 universe（当前可两融标的 ≈4,010 行；源为沪深保证金比例表，不含调入调出 日期故 in_date/out_date 为空）——采集腿 airflow tasks/cn_margin_summary.py 与 tasks/cn_margin_universe.py；此前「上游无独立数据集」声明就此移除；latest(sym) 返回最新一日单行；市场级 EC（2026-11-17 live 实测）：逐行物化 ≈100~115 EC/行—— market_summary 默认 60 行 ≈6 千 EC；universe 不传 limit = 全量 ≈4,010 行 ≈45 万 EC，按需传 limit 线性降低（cli.cost_estimate 可先估）；market_summary 偿还列口径：SSE 融资偿还额（fin_repay_amt）为交易所直报； SZSE 交易所汇总与明细均未单列偿还额，取平台汇总/余额差额口径；沪深融券 偿还量（loan_repay_vol）增量段为余量差额口径，历史回补段可为 null
-- **资金流向 域**：可用性：仅 A 股（EOD 日频，不含停牌）——bars/last/live 的 symbol 为 6 位 A 股裸码；日频为 EOD 落库；query_last_live 为外部公开源当日读数（HTTP，短 TTL；非盘中行情）；非 Level2：为单子分级聚合口径，非逐笔委托；query_last 上游返回单条 MAP 而非数组，XS normalizer 只吃数组；命中 NotSupportedType:record 属上游返回形态问题，SDK 以 ServerError 透出且 不重试、不静默转空，需要数组口径请用 query_bars(limit=1) / query_valid(limit=1)；单次行数上限 500（2026-11-24 起 store_limit 无条件拒绝超限请求；背景 11-16 limit=10000 全历史单笔 5.15M EC）——更长历史走 cli.moneyflow.bars(begin=, end=) 锚点分页（计费 ≈ 区间实际行数），不做服务端跨段拼接
+- **资金流向 域**：可用性：仅 A 股（EOD 日频，不含停牌）——bars/last/live 的 symbol 为 6 位 A 股裸码；日频为 EOD 落库；query_last_live 为外部公开源当日读数（HTTP，短 TTL；非盘中行情）；非 Level2：为单子分级聚合口径，非逐笔委托；query_last 上游返回单条 MAP 而非数组，XS normalizer 只吃数组；命中 NotSupportedType:record 属上游返回形态问题，SDK 以 ServerError 透出且 不重试、不静默转空，需要数组口径请用 query_bars(limit=1) / query_valid(limit=1)；单次行数上限 500（2026-11-24 起 store_limit 无条件拒绝超限请求；背景 11-16 limit=10000 全历史单笔 5.15M EC）——更长历史走 cli.moneyflow.bars(begin=, end=) 锚点分页（计费 ≈ 区间实际行数），不做服务端跨段拼接；沪深港通每日资金流（moneyflow.hsgt，2014-11-17 起）：金额统一为元（百万元原值已 ×1e6）； 2024-08-19 起交易所停止披露北向每日净买入额、改披露北向每日成交总额（2024-08-16 为最后一日 净流入口径，2024-08-19 起 north_money/hgt/sgt 恒正且量级跳升至千亿元）；2016-12-05 前深股通未开通 对应字段为 nil（不补 0）；A 股大盘每日资金流（moneyflow.market，2026-06-29 起）：主力与四档单量净流入（元）及占比（小数）， 附沪深两市当日指数点位与涨跌幅（小数）
 - `moneyflow.query_bars_anchor`（锚点前资金流）：行合同与 query_bars 完全一致，只是窗口右端锚在 anchor_date（store.query anchorTs 能力，与 kline.store_window_anchor 同款 opts）；参数取 inventory 合同 [sym, limit, anchor_date]；moneyflow.bars 区间查询的锚点分页切片入口——只物化 ≤end 的行、覆盖 begin 即停，计费 ≈ 区间实际行数；守护声明随 query_bars（金额=元已为基础单位；range 界须实测分布，不猜界）
 - `moneyflow.query_last`（最新资金流向）：上游返回单条 MAP 而非数组；XS normalizer 只吃数组，命中 NotSupportedType:record 属上游返回形态问题，不是参数或凭证错误；SDK 以 ServerError 透出，不重试、不静默转空；需要数组口径请用 moneyflow.query_bars(limit=1) 或 moneyflow.query_valid(limit=1)
 - `moneyflow.board`（全市场资金流快照（金额均为元；net_mv_ratio 为小数））：服务端索引一次取数（免逐票批量）；日频 EOD 口径，非交易日数据不变；仅 A 股（不含停牌）
+- `moneyflow.hsgt`（沪深港通每日资金流（北向/南向））：2014-11-17 起日频落库，金额统一为元（服务端已将原值百万元 ×1e6）；口径切换警戒：2024-08-19 起交易所停止披露北向每日净买入额、改披露北向成交总额（2024-08-16 为最后一日净流入）；2016-12-05 前深股通/港股通（深）未开通，对应列返回 nil 不补 0；数据版本键缓存，同日复跑走 memo
+- `moneyflow.market`（A 股大盘每日资金流（主力与四档单量））：2026-06-29 起日频落库，服务端已将比率统一换算为小数、金额保持元；数据版本键缓存，同日复跑走 memo
 - **证券与行业基础 域**：全表单次返回（cn≈5.7k / hk≈2.8k / us≈5.3k 行），排序不保证；SDK 侧可自行排序过滤；cn/hk universe 随上游每日刷新；us universe 为手动 DAG 刷新，新上市/退市有滞后；上游 usall 含空 symbol 占位行，域库侧已剔除（us 5560→5337）；返回行数恒等有效标的数；美股行业目录为 yahoo 三级分类（2026-12-02 实测：167 节点，L1=Y01..Y11 共 11 个），industry_list/industry_members 可用；行业键用裸码 Y01/Y0101/Y010102 或带前缀 industry.Y01（standard=yahoo，与 cn 的 sw2021 / hk 的 hsi 区分）；exchange 为小写交易所简称（sz/sh/bj/hk…），部分档案缺失为空串；ST/停复牌史为 A 股专项：停复牌按交易日、简称变更按生效日；无上市/退市日期源，时间轴不含上市事件
 - `stocks.query_list`（全市场证券列表）：全表 memo 缓存（12h TTL）：未命中时逐行 ref.info 点查（实测 ~359K EC/7-8s）， 命中后廉价读；新上市/退市最迟半天反映
 - `stocks.limit_prices`（全市场涨跌停价（当日快照））：当日快照（非历史序列）：索引一次投影，全市场冷 ≈14 万 EC、同日复跑 ≈75 EC；带宽按代码号段：30x/68x=20%、43/83/87/88/92（北交所）=30%、其余主板=10%；ST 按板块带宽（主板 ST 2026-05-06 起 10%，此前 5%；历史序列按日期切档）。2026-11-24 探针：2026-05-05 前主板 ST 样本 max|pct|≤5.08%、10% 档 0 命中；5/6 后 max 10.59%、10% 档命中；前收盘 = ROUND(close/(1+percent), 2)（A 股报价恒为分，snap 到分消除 percent 四位小数误差）；限价 ROUND 到分；除权除息日：全市场索引只有原始 percent，前收未按除权参考价调整；历史序列 cli.stocks.limit_price_history 已用 hfq/nr 因子还原（快照除权日以历史序列为准）；rule=unbounded（当日涨跌幅超带宽 0.2 个百分点，如新股无涨跌幅日）/delisting（退市整理期）/no_price 时价格字段为 nil，不猜；停牌股不返回；新股上市前 5 个交易日无涨跌停，索引未物化上市日期——快照按板块带宽给理论价，超带宽会被标 unbounded，其余次新股请用 listingdate 自查（已知边界）

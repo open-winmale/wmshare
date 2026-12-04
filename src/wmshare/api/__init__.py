@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——413 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——417 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -955,6 +955,79 @@ class MoneyflowApi(_Api):
         if isinstance(rows, list):
             return rows[0] if rows else None
         return rows
+
+    def hsgt(
+        self,
+        begin: str | None = None,
+        end: str | None = None,
+        limit: int = 60,
+        *,
+        _raw: bool = False,
+        _fields: Any = None,
+    ) -> Any:
+        """沪深港通每日资金流——北向（沪股通/深股通）与南向（港股通沪/深）（DataFrame，date 升序）。
+
+        互联互通跨境资金跟踪场景：覆盖 2014-11-17 起完整交易日序列，金额统一为**元**。
+        **口径切换警戒**：2024-08-19 起沪深交易所停止披露北向每日净买入额，改披露北向
+        每日**成交总额**（2024-08-16 为最后一日净流入，可正可负；2024-08-19 起 ``north_money`` /
+        ``hgt`` / ``sgt`` 恒正且量级跳升至千亿元，勿跨切换日直接对比绝对值）。
+        2016-12-05 前深股通/港股通（深）尚未开通，对应列返回缺失（不补 0）。
+
+        :param begin: 开始日期 YYYY-MM-DD（可空）
+        :param end: 结束日期 YYYY-MM-DD（可空）
+        :param limit: 返回最近 N 个交易日（1–1000，默认 60）
+        :param _raw: True 返回原始行列表（最新在前），跳过 DataFrame 包装与升序排序
+        :param _fields: 列投影（字段名列表或逗号串）
+        :returns: DataFrame/行表 · date/hgt/sgt/north_money/ggt_ss/ggt_sz/south_money
+        """
+        _require_cn_market(self._c, "moneyflow.hsgt")
+        b, e = _check_date_order(begin, end)
+        if limit < 1 or limit > 1000:
+            raise LimitError(
+                f"limit={limit} 超出单次上限 1..1000，请缩小日期区间分批拉取",
+                code="limit",
+            )
+        rows = self._c.call("moneyflow.hsgt", begin=b, end=e, limit=limit)
+        if not _raw:
+            rows = _sort_rows_by_date(rows, "date")
+        return _out(rows, raw=_raw, _fields=_fields)
+
+    def market(
+        self,
+        begin: str | None = None,
+        end: str | None = None,
+        limit: int = 60,
+        *,
+        _raw: bool = False,
+        _fields: Any = None,
+    ) -> Any:
+        """A 股大盘每日主力与四档单量资金流（DataFrame，date 升序）。
+
+        全市场资金面与主力/散户博弈跟踪场景：返回每日沪深两市指数收盘点位与涨跌幅，
+        以及主力（超大单+大单）、超大单、大单、中单、小单净流入额与占比。
+        **口径**：金额=**元**，比率与涨跌幅=**小数**（如 ``-0.0155`` = -1.55%），
+        指数收盘=点位。数据自 2026-06-29 起，每个交易日盘后更新。
+
+        :param begin: 开始日期 YYYY-MM-DD（可空）
+        :param end: 结束日期 YYYY-MM-DD（可空）
+        :param limit: 返回最近 N 个交易日（1–1000，默认 60）
+        :param _raw: True 返回原始行列表（最新在前），跳过 DataFrame 包装与升序排序
+        :param _fields: 列投影（字段名列表或逗号串）
+        :returns: DataFrame/行表 · date/close_sh/pct_change_sh/close_sz/pct_change_sz/
+            net_amount/net_amount_ratio/elg_net/elg_ratio/lg_net/lg_ratio/
+            md_net/md_ratio/sm_net/sm_ratio
+        """
+        _require_cn_market(self._c, "moneyflow.market")
+        b, e = _check_date_order(begin, end)
+        if limit < 1 or limit > 1000:
+            raise LimitError(
+                f"limit={limit} 超出单次上限 1..1000，请缩小日期区间分批拉取",
+                code="limit",
+            )
+        rows = self._c.call("moneyflow.market", begin=b, end=e, limit=limit)
+        if not _raw:
+            rows = _sort_rows_by_date(rows, "date")
+        return _out(rows, raw=_raw, _fields=_fields)
 
 class MarginApi(_Api):
     """融资融券（个股日频 + 市场级汇总/标的名单，2.0 P1 新增面）。
@@ -6023,6 +6096,8 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "moneyflow", "board", "全市场资金流快照", "moneyflow.board"),
     ("market", "moneyflow", "snapshot", "单票资金流快照", "moneyflow.snapshot"),
     ("market", "moneyflow", "live", "资金流当日读数", "moneyflow.query_last_live"),
+    ("market", "moneyflow", "hsgt", "沪深港通每日资金流", "moneyflow.hsgt"),
+    ("market", "moneyflow", "market", "A 股大盘每日资金流", "moneyflow.market"),
     ("market", "screener", "screen_limit_up", "今日涨停筛选", "kline.screen_limit_up"),
     ("market", "screener", "screen_limit_down", "今日跌停筛选", "kline.screen_limit_down"),
     ("market", "screener", "screen_above_ma20", "站上 MA20 筛选", "kline.screen_above_ma20"),

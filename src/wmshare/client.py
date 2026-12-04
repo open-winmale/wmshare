@@ -701,6 +701,20 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
         out.update(ec_lo=116, ec_hi=max(600, int(lim * 220)), model="measured",
                    note=f"全球财经日历（limit={lim}）：冷态约 205 EC/条（100 条冷 20,803 EC），"
                         "同日复跑走数据版本键缓存 ≈116 EC（2026-12-04 实测）")
+    elif name == "moneyflow.hsgt":
+        # 实测（2026-12-04 live）：5 日冷 1,003 / 热 84 EC；60 日冷 10,463 EC
+        # （≈175 EC/日）；复跑走数据版本键缓存 ≈84 EC。
+        lim = max(1, min(1000, int(p.get("limit") or 60)))
+        out.update(ec_lo=84, ec_hi=max(500, int(lim * 185)), model="measured",
+                   note=f"沪深港通每日资金流（limit={lim}）：冷态约 175 EC/日（60 日冷 10,463 EC），"
+                        "同日复跑走数据版本键缓存 ≈84 EC（2026-12-04 实测）")
+    elif name == "moneyflow.market":
+        # 实测（2026-12-04 live）：5 日冷 1,773 / 热 84 EC；60 日冷 19,593 EC
+        # （≈325 EC/日）；复跑走数据版本键缓存 ≈84 EC。
+        lim = max(1, min(1000, int(p.get("limit") or 60)))
+        out.update(ec_lo=84, ec_hi=max(800, int(lim * 340)), model="measured",
+                   note=f"A 股大盘每日资金流（limit={lim}）：冷态约 325 EC/日（60 日冷 19,593 EC），"
+                        "同日复跑走数据版本键缓存 ≈84 EC（2026-12-04 实测）")
     elif name == "blocktrade.by_date":
         # 实测（2026-11-23 live，全量回补后 4,100 日 / 68 万行）：
         # 单日档点查 1,272~1,703 EC（按当日行数浮动，档内行数即读取量）。
