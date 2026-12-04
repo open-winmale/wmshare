@@ -903,3 +903,53 @@ M 批实施顺序（待排期）：① 以本表 Top-20 定接口清单 → ② 
 INTERFACE_SPEC 合同条款 → ③ 流到 fields.json/api_pack/openapi/llms/MCP
 五消费方（生成器跟随，不手改）。P1 后续=`available_at`（跨仓 STATS_CHECKS）、
 股息率日频族。
+
+## 2026-12-04 S-1 + N+2 批落档（接口盘点方案后续批）
+
+**S-1 财报注册表弃用态（已上线，`fda7c45`）**：`statements_fields.yaml` 引入第三态
+`deprecated`（此前只有 active/pending_identify，「弃列」无处表达）。三处基线同步=
+校验器（`STATUSES`+`DEPRECATED_SCOPES`：all/cn/cn_pre2023/rptdom/note）、适配层
+（`statements()` 摘要三分，此前弃用键被算进 active）、测试（恒空族棘轮放宽 +
+新增三分分流棘轮 + 跨市场红线棘轮）。**实际处置 24 键**：弃列 15（A 类全市场 10 +
+B 类尾注误译 4 + C 类黑箱 1）+ 年段保留注记 9（仍 pending）。**补映射 13 键不动**
+（待上游切模板填充后升格，现在升格=暴露恒 0 字段）。物理移除按 COMPATIBILITY
+走 ≥1 MINOR 窗口后、最早 5.0.0。
+
+**S 批遗留（调研发现的两处真缺口，已修一处）**：
+- ✅ **打包缺口已修**：`pyproject.toml` package-data 漏 `_catalog/statements_fields.yaml`
+  → 装包用户 `StatementsAdapter` 必抛 `CatalogError`（`test_catalog_shipped` 原本
+  不查此文件，CI 不拦）。已补 package-data + 补测试断言。
+- **待办：10 键无上游回复**（OCI 7 键 `unable_oci`/`creditor_impairment_reserve`/
+  `cashflow_hedge_valid`/`able_oci_other`/`unable_oci_other`/`acf_end_income`/
+  `setup_profit_change` + NBV 3 键 `kf_nbvRate`/`kf_nbvLife`/`kf_nhjzCurrentAmt`）
+  ——FWT-001 回复稿完全未覆盖，本批无法处置；需发上游二次问询或显式声明不处置。
+- **待办：6 个 C 键定义未落注册表**（`operate_outflow_other`/`kf_xsjxlyysr`/
+  `kf_kfjlrgdhbzc`/`kf_total_operating_income_qoq`/`kf_np_parent_qoq`/
+  `kf_gross_profit_qoq`）——上游已给公式，但注册表 note 仍是旧「待上游」，
+  且 4 个 kf 键量纲应为 percent 非 ratio。属下一批（C 键升格）。
+- **待办：13 补映射键 note 反向误导**：note 仍写「银行/其他确认弃列」，与 FWT-001
+  纠偏相反——消费者按 note 会误弃活键。下一批重写。
+
+**N+2-1 研报三腿读面（已上线，script `861963fe`+`3e5e72da` / wmshare `deebe1a`）**：
+`estimates.query_reports(symbol, limit, report_type)` 四腿（stock/industry/strategy/macro）。
+**生产实锤的键形态**：个股 `research_report.LIST.<股票码>`；行业
+`industry_research_report.LIST.<数字行业码>`（82 个，行内 INDUSTRY_CODE/INDUSTRY_NAME）；
+策略/宏观单 `global` 桶。**旧样例误标纠正**：`INDV_INDU_*` 是个股腿的行业名字段，
+不是行业腿字段（`bssaa/config.py:5974` 注释已写明，本次读面按真实行键取）。
+**实现要点**：`fmt_reports` 未传腿时按首行键自动判腿（门面 `normalize_with` 只传
+rows 不传 report_type——实测抓到：不自动判腿则行业腿被按个股腿映射成空
+`security_code`）；缓存键 v4 带腿。**成本实测**：个股 68~91 / 行业 42 / 策略 42 EC。
+**遗留**：行业码是数据源行业口径（非申万/中信）无对照表——建议后续补码表；
+清洗腿无日更调度承载（周更采集 + 手动清洗）。
+
+**N+2-3 港股高管名册（已上线，同 `deebe1a`）**：**调研修正原假设**——原以为要对标
+A 股「增减持」新建接口，实为高管**名录**且 `equity.query_executives` 早就存在、
+script 侧本就按 `quote.market(sym)` 分市场；唯一误拦是 `corp.equity` 域级
+`markets: [cn]`。修法=函数级覆盖 `[cn, hk, us]`（1 行）。live 实测 00700：22 行、
+马化腾/执行董事/薪酬 4853.2 万、52 EC。yaml 补港股口径注记（HK=董事及最高行政
+人员 ≠ A 股董监高；nationality/hold_num 在 hk 源缺失返空非 0）。
+
+**owid 项结论（不做）**：调研确认**生产零数据**（airflow 文档三处明示「生产库还没有
+跑过目录同步，带这段逻辑的 winmale 还没部署」，全仓无 `owid.LIST.*` 生产数字），
+且 12.7% 指标不可再分发、最新观测年中位 2022。按「定义存在≠数据在」判据，
+本轮不立项（重开前置=先跑生产目录同步 + 首次 ingest + StatsCheck + registry 登记）。
