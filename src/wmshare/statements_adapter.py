@@ -63,14 +63,22 @@ class StatementsAdapter:
 
     # ------------------------------------------------------------ 摘要
     def statements(self) -> list[dict[str, Any]]:
-        """报表维度摘要：条目数 / active / pending 计数。"""
+        """报表维度摘要：条目数 / active / pending / deprecated 计数。
+
+        2026-12-04 起 deprecated 单独成档——此前并入 active 会让弃用键
+        在摘要里显得可用。三档互斥，合计 = items。
+        """
         counts: dict[str, dict[str, int]] = {}
         for row in self._items:
             st = str(row.get("statement"))
-            slot = counts.setdefault(st, {"items": 0, "active": 0, "pending": 0})
+            slot = counts.setdefault(
+                st, {"items": 0, "active": 0, "pending": 0, "deprecated": 0})
             slot["items"] += 1
-            if row.get("status", "active") == "pending_identify":
+            status = row.get("status", "active")
+            if status == "pending_identify":
                 slot["pending"] += 1
+            elif status == "deprecated":
+                slot["deprecated"] += 1
             else:
                 slot["active"] += 1
         return [{"statement": st, "cn": _CN_OF.get(st, st), **counts[st]}

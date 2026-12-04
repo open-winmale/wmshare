@@ -44,7 +44,19 @@ SECTION_PREFIX = {"bs_ca": "bs", "bs_nca": "bs", "bs_cl": "bs", "bs_ncl": "bs",
                   "cf_op": "cf", "cf_inv": "cf", "cf_fin": "cf", "cf_end": "cf",
                   "kf_headline": "kf"}
 KINDS = ("disclosed", "derived", "meta")
-STATUSES = ("active", "pending_identify")
+STATUSES = ("active", "pending_identify", "deprecated")
+
+# 弃用作用域（2026-12-04 引入）：弃列常只对某个市场/年段成立——
+# 跨市场红线（operateExpense/claimExpense/insuranceReserveProvision/
+# otherOperatingExpense/gainsLossesfromChangesinFairValue 在 hk/us 活跃消费）
+# 必须用 cn 前缀限定，严禁全市场同键弃用。
+DEPRECATED_SCOPES = (
+    "all",          # 全市场弃用（三面键都不再可用）
+    "cn",           # 仅 A 股弃用（hk/us 同键仍活跃）
+    "cn_pre2023",   # A 股 2023+ 新准则无行（年段保留语义）
+    "rptdom",       # 仅 rptdom 面弃用
+    "note",         # 仅附注面弃用
+)
 
 
 def _unit_vocab() -> set[str]:
@@ -120,6 +132,20 @@ def _check_item(idx: int, item: dict, *, calibers: set[str],
         errs.append(f"{ident}: active 条目 cn 必填（语义未定请标 pending_identify）")
     elif status == "pending_identify" and not item.get("note"):
         errs.append(f"{ident}: pending_identify 条目必须用 note 说明悬而未决点")
+    elif status == "deprecated":
+        # 弃用态（2026-12-04 引入）：上游确认无源/不可得，按 COMPATIBILITY 走弃用窗口。
+        # note 必填（留弃列依据）；deprecated_scope 限定作用域（缺省=全市场，
+        # 跨市场红线键必须显式标 CN 年段——hk/us 同键仍活跃，严禁全量弃用）。
+        if not item.get("note"):
+            errs.append(f"{ident}: deprecated 条目必须用 note 记录弃列依据")
+        scope = item.get("deprecated_scope")
+        if scope is not None:
+            if scope not in DEPRECATED_SCOPES:
+                errs.append(
+                    f"{ident}: deprecated_scope {scope!r} 非法（可选 {DEPRECATED_SCOPES}）")
+            elif scope.startswith("cn") and not item.get("deprecated_since"):
+                errs.append(
+                    f"{ident}: CN 限定弃用必须写 deprecated_since（生效年段/版本）")
 
     metric_code = item.get("metric_code")
     if metric_code and metric_code not in metric_codes:

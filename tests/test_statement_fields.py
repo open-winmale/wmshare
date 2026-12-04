@@ -426,8 +426,11 @@ def test_hk_registry_pending_family_locked() -> None:
                 "kf_tax_ebt", "kf_current_ratio_hk"):
         assert items[iid].get("status", "active") == "active", iid
     # 穷举后仍不可解 —— 必须 pending
-    for iid in ("roic_yearly", "kf_gross_profit_qoq"):
+    for iid in ("kf_gross_profit_qoq",):
         assert items[iid]["status"] == "pending_identify", iid
+    # roic_yearly 2026-12-04 起 deprecated（数据供应侧 FWT-001 建议弃列）；
+    # 穷举排除证据保留在 note 里作为弃列依据
+    assert items["roic_yearly"]["status"] == "deprecated", "roic_yearly"
     assert "穷举排除" in items["roic_yearly"]["note"]
     # 错挂别名已摘除：kf_taxrate / kf_ld 不应再有 hk/us 键
     assert "composite_hk" not in items["kf_taxrate"]
@@ -496,12 +499,15 @@ def test_cn_kf_zzcjlltz_identities() -> None:
 # ---- 11. B1b 上游口径键锁定（2026-12-02 12 季度面穷举后仍不可解） ----
 
 def test_b1b_upstream_defined_keys_locked(registry: dict) -> None:
-    """穷举后仍不可解的键必须保持 pending，且 note 写明 2026-12-02 穷举结论。"""
+    """穷举后仍不可解的键必须保持 pending（或已弃列），note 写明 2026-12-02 结论。"""
     items = {x["id"]: x for x in registry["items"]}
     for iid in ("kf_kfjlrgdhbzc", "kf_total_operating_income_qoq",
-                "kf_gross_profit_qoq", "kf_np_parent_qoq", "roic_yearly"):
+                "kf_gross_profit_qoq", "kf_np_parent_qoq"):
         assert items[iid]["status"] == "pending_identify", iid
         assert "2026-12-02" in (items[iid].get("note") or ""), iid
+    # roic_yearly：2026-12-04 FWT-001 确认弃列 → deprecated（穷举证据保留）
+    assert items["roic_yearly"]["status"] == "deprecated", "roic_yearly"
+    assert "2026-12-02" in (items["roic_yearly"].get("note") or "")
     # 穷举口径写死：kfjlrgdhbzc 单季环比差 0.01pp / roic 追加 4 基
     assert "0.01pp" in items["kf_kfjlrgdhbzc"]["note"]
     assert "追加 4 基排除" in items["roic_yearly"]["note"]
@@ -598,7 +604,12 @@ EMPTY_ALWAYS = {
 
 
 def test_always_empty_family_ratchet(registry: dict) -> None:
-    """32 个 A 类恒空键：集合冻结 + 全部 pending + note 含分族处置。"""
+    """32 个 A 类恒空键：集合冻结 + 状态三分（pending / deprecated）+ note 留证。
+
+    2026-12-04 起按 FWT-001 逐键回复分流：补映射 13 键仍 pending（待上游切模板）、
+    弃列 14 键转 deprecated（含 earned_premium_balance 等）、年段保留 9 键仍 pending
+    但 note 加年段语义（见 test_segment_retained_notes）。集合本身冻结不变。
+    """
     items = {x["id"]: x for x in registry["items"]}
     actual = {x["id"] for x in registry["items"]
               if "恒空实证" in (x.get("note") or "")}
@@ -606,9 +617,85 @@ def test_always_empty_family_ratchet(registry: dict) -> None:
         f"恒空族漂移：多 {sorted(actual - EMPTY_ALWAYS)} / "
         f"缺 {sorted(EMPTY_ALWAYS - actual)}")
     for iid in EMPTY_ALWAYS:
-        assert items[iid]["status"] == "pending_identify", iid
+        assert items[iid]["status"] in ("pending_identify", "deprecated"), iid
         note = items[iid].get("note") or ""
         assert "v2" in note and "年报 PDF" in note, iid
+
+
+# ---- 14b. FWT-001 逐键处置分流棘轮（2026-12-04） ----
+# 弃列确认（全市场无源/误译）→ deprecated。集合冻结：未来上游补映射时应显式更新。
+EMPTY_DEPRECATED = {
+    # 证券手续费子项 6（仅年报附注有值，结构化主表无源）
+    "broker_ni", "finance_adviser_ni", "fund_manage_ni", "fund_sale_ni",
+    "recommend_ni", "commission_ni_other",
+    # 保险 1（唯一全程无源保险键）
+    "earned_premium_balance",
+    # 其他经营项 3（恒 0/null 实测）
+    "operate_expense_balance", "operate_income_balance",
+    "other_operating_revenue_items",
+}
+
+# 年段保留（≤2022 有值、2023+ 新准则无行）→ 仍 pending，note 带年段语义
+EMPTY_SEGMENT_RETAINED = {
+    "claim_expense", "amortize_claim_expense", "insurance_reserve_provision",
+    "amortize_insurance_reserve", "extract_unexpire_reserve",
+    "reinsure_income", "reinsure_premium", "amortize_reinsure_expense",
+    "other_operating_expense",
+}
+
+
+def test_fwt001_three_way_dispatch(registry: dict) -> None:
+    """FWT-001 三分：弃列 deprecated / 年段 pending+注记 / 补映射仍 pending。"""
+    items = {x["id"]: x for x in registry["items"]}
+    for iid in EMPTY_DEPRECATED:
+        row = items[iid]
+        assert row["status"] == "deprecated", iid
+        assert row.get("deprecated_scope") == "all", iid
+        assert row.get("deprecated_since"), iid
+        assert "【弃列" in (row.get("note") or ""), iid
+    for iid in EMPTY_SEGMENT_RETAINED:
+        row = items[iid]
+        assert row["status"] == "pending_identify", iid
+        assert "【年段保留】" in (row.get("note") or ""), iid
+    # 补映射 13 键仍 pending 且不带弃列/年段标记（待上游切模板后升格）
+    backfill = EMPTY_ALWAYS - EMPTY_DEPRECATED - EMPTY_SEGMENT_RETAINED
+    assert len(backfill) == 13, sorted(backfill)
+    for iid in backfill:
+        row = items[iid]
+        assert row["status"] == "pending_identify", iid
+        assert "【弃列" not in (row.get("note") or ""), iid
+        assert "【年段保留】" not in (row.get("note") or ""), iid
+
+
+# B 类「映射误译」弃列：composite 键存在但映射语义错误（厂商模板尾注平衡桶），
+# 全市场弃用是正确处置——**不能**用「有 composite 映射」反推为活键。
+MISWIRED_DEPRECATED = {
+    # B 类：厂商模板尾注平衡桶误译
+    "nonoperating_items_bs", "nonoperating_items_us",
+    "nonoperational_items_hk", "cf_nonoperating_items",
+    # C 类：黑箱透传（映射存在但分子分母口径不可验证，数据供应侧建议弃列）
+    "roic_yearly",
+}
+
+
+def test_deprecated_scope_never_all_for_cross_market_live_keys(registry: dict) -> None:
+    """跨市场红线：hk/us 侧**活键**不得全市场弃用（映射误译/黑箱型除外，白名单管）。"""
+    for row in registry["items"]:
+        if row.get("status") != "deprecated":
+            continue
+        if row.get("deprecated_scope") != "all":
+            continue
+        iid = row["id"]
+        if iid in MISWIRED_DEPRECATED:
+            # 映射存在但语义不可信（误译/黑箱），全市场弃用正确；note 必须留证
+            note = row.get("note") or ""
+            assert ("误译" in note) or ("黑箱" in note), iid
+            continue
+        # 其余全市场弃用 ⇒ 不得同时有 hk/us 映射（否则弃用会砍掉活键）
+        assert not row.get("composite_hk"), (
+            f"{iid}: 全市场弃用但仍有 composite_hk={row['composite_hk']}")
+        assert not row.get("composite_us"), (
+            f"{iid}: 全市场弃用但仍有 composite_us={row['composite_us']}")
 
 
 # ---- 15. 金融业实拍键集棘轮（2026-12-02，600036/600030 income 年档） ----

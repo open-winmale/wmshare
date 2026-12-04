@@ -240,3 +240,39 @@ hk `inventoryTr`、us `totalAssetTdays` 为 active（缺省），穷举排除结
 补映射键待上游切模板填充后随注册表处置批升格；年段键补年段注记；弃列键按
 `docs/COMPATIBILITY.md` 走弃用窗口后再考虑移除（引入弃用态需同步校验器/适配层/
 测试三处基线）。
+
+### 9.2 逐键处置执行（2026-12-04，S-1 批）
+
+§9.1 的逐键回复已落地到注册表，引入第三态 `deprecated`（此前只有
+`active` / `pending_identify`）。三处基线同步：
+
+| 基线 | 改动 |
+|---|---|
+| 校验器 `tools/validate_statement_fields.py` | `STATUSES` 加 `deprecated`；新增 `DEPRECATED_SCOPES`（`all`/`cn`/`cn_pre2023`/`rptdom`/`note`）；`deprecated` 条 must 有 `note`（弃列依据），CN 限定必须写 `deprecated_since` |
+| 适配层 `src/wmshare/statements_adapter.py` | `statements()` 摘要从 active/pending 二分改为 **active/pending/deprecated 三分**（此前弃用键会被算进 active，显得可用） |
+| 测试 `tests/test_statement_fields.py` | `test_always_empty_family_ratchet` 放宽为「pending 或 deprecated」；新增 `test_fwt001_three_way_dispatch`（弃列 10 / 年段 9 / 补映射 13 三组棘轮）与 `test_deprecated_scope_never_all_for_cross_market_live_keys`（跨市场红线） |
+
+**本批实际处置 24 键**：
+
+- **弃列 15 键 → `deprecated`**
+  - 全市场弃列 10（A 类恒空，结构化主表无源）：`broker_ni`/`finance_adviser_ni`/
+    `fund_manage_ni`/`fund_sale_ni`/`recommend_ni`/`commission_ni_other`/
+    `earned_premium_balance`/`operate_expense_balance`/`operate_income_balance`/
+    `other_operating_revenue_items`
+  - B 类 4 键（厂商模板尾注平衡桶**误译**，映射存在但语义错误）：
+    `nonoperating_items_bs`/`nonoperating_items_us`/`nonoperational_items_hk`/
+    `cf_nonoperating_items` —— 归 `MISWIRED_DEPRECATED` 白名单，允许带 composite 键
+    全市场弃用（与「活键不得全市场弃用」红线区分：误译型不是活键）
+  - C 类 1 键（黑箱透传，分子分母口径不可验证）：`roic_yearly`
+- **年段保留 9 键 → 仍 `pending_identify` + note 前置【年段保留】**：`claim_expense`/
+  `amortize_claim_expense`/`insurance_reserve_provision`/`amortize_insurance_reserve`/
+  `extract_unexpire_reserve`/`reinsure_income`/`reinsure_premium`/
+  `amortize_reinsure_expense`/`other_operating_expense`
+- **补映射 13 键 → 仍 `pending_identify` 不变**（待上游切模板填充后升格；现在升格会暴露恒 0 字段）
+
+**跨市场红线（已在测试里机器化）**：全市场弃用除 `MISWIRED_DEPRECATED` 白名单外，
+不得同时带 `composite_hk`/`composite_us`——防止把 hk/us 活键一起砍掉。
+`operate_expense`/`gains_losses_fair_value` 属补映射组（未弃用），红线安全。
+
+**未做的部分（明确登记）**：补映射 13 键升格（前置=上游 v2 摄取切模板）；
+弃用键的物理移除（按 COMPATIBILITY 走 ≥1 MINOR 弃用窗口 + 下一 MAJOR 移除）。
