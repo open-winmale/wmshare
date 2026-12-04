@@ -1419,9 +1419,10 @@ class CbondApi(_Api):
         成交额、当期转股价、正股价、转股价值、剩余规模与剩余年限。快照
         上线前的区间由上游自动补齐。
 
-        单位：率=小数、额=元、价=元（``ranges`` 已声明六项量级界）。近端窗
-        完整（上游约 90 文档滚动窗），全历史无源——更早的转股价变动走公告链
-        （``event_rows_of()`` 带 PDF 链接）。
+        单位：率=小数、额=元、价=元（``premiumRatio`` 上游为百分数，SDK 已
+        统一换算为小数——4.16.x 起 ``cbond`` 全域同刻度，历史版本透传百分数，
+        升级后数值 ÷100）。近端窗完整（上游约 90 文档滚动窗），全历史无源
+        ——更早的转股价变动走公告链（``event_rows_of()`` 带 PDF 链接）。
 
         :param symbol: 6 位转债代码
         :param n: 条数，默认 60
@@ -1432,7 +1433,7 @@ class CbondApi(_Api):
         """转债市场截面统计（4 字段 dict：只数 / 价格中位数 / 溢价率中位数 / 折价只数）。
 
         「今天转债市场整体贵不贵」的场景：全市场转债价中位数（元）、溢价率
-        中位数（**百分数口径**，可为负）、折价（溢价率为负）只数。剔除无价
+        中位数（**小数**，0.03 = 3%，可为负）、折价（溢价率为负）只数。剔除无价
         与已到期券。
 
         与 ``board()`` 的分工：``board()`` 是逐债行面板（可排序筛选）；
@@ -2176,23 +2177,9 @@ class ScreenerApi(_Api):
     # ---- 全市场宽度（服务端索引直出，免本地计算）----
     # idx 不传时由服务端解析最新 A 股查询索引（LatestIndexKey，动态 cache_key，
     # 无稳定字面量——不要臆造 "index.cn.all" 之类的键，实测 500）。
-    # 1.x 的 up_pct/down_pct/flat_pct/pct_of_total 是百分数（全库唯一反例），
-    # 2.0 起统一 ×0.01 换算为小数，与 median_pct 同口径。
-    _PCT_FIELDS = ("up_pct", "down_pct", "flat_pct", "pct_of_total")
-
-    @classmethod
-    def _normalize_pct(cls, node: Any) -> Any:
-        if isinstance(node, dict):
-            for k in cls._PCT_FIELDS:
-                v = node.get(k)
-                if isinstance(v, (int, float)) and not isinstance(v, bool):
-                    node[k] = v * 0.01
-        elif isinstance(node, list):
-            for r in node:
-                if isinstance(r, dict):
-                    cls._normalize_pct(r)
-        return node
-
+    # 上游 kline.index_breadth_* 返回百分数；门面统一换算为小数（2.0 起）。
+    # 换算声明驱动：units.yaml facades."screener.breadth"（percent token），
+    # 2026-12-04 起替换原 _normalize_pct 手写散换算（规范：散换算必须登记）。
     def _breadth(self, fn: str, idx: str | None,
                  label_key: str | None = None) -> Any:
         if idx is None:
@@ -2201,7 +2188,7 @@ class ScreenerApi(_Api):
             rows = self._c.call(fn, idx=idx)
         if label_key is not None:
             rows = _strip_bin_prefixes(rows, label_key)
-        return _out(self._normalize_pct(rows))
+        return _out(apply_facade_units("screener.breadth", rows))
 
     def index_breadth_summary(self, idx: str | None = None) -> dict:
         """全市场涨跌全景（上涨/下跌/平盘家数、占比与涨跌幅中位数；占比=小数）。
@@ -4392,7 +4379,10 @@ class EquityApi(_Api):
 
         ``rows`` 行键为**源端大写透传**（LIMITED_HOLDER_NAME / FREE_SHARES_TYPE /
         ADD_LISTING_SHARES / ADD_LISTING_CAP / ACTUAL_LISTED_SHARES /
-        RESIDUAL_LIMITED_SHARES / LOCK_MONTH / PLAN_FEATURE）。
+        RESIDUAL_LIMITED_SHARES / LOCK_MONTH / PLAN_FEATURE）。单位为**基础
+        单位**（股 / 元，2026-12-04 实测 300910：ADD_LISTING_SHARES=1.06 亿股、
+        ADD_LISTING_CAP=50.9 亿元）——注意与 ``query_release_batches()`` 的
+        万股/亿元原始单位不是同一套量纲，跨接口 join 前先换算。
 
         :param limit: 返回前 N 大，默认 40
         """

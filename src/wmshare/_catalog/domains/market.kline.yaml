@@ -593,7 +593,7 @@ functions:
           fields:
             - {name: label, type: string, cn: 分桶标签}
             - {name: count, type: int, cn: 家数}
-            - {name: pct_of_total, type: float64, cn: 占比（百分数，1 位小数）}
+            - {name: pct_of_total, type: float64, cn: 占比（小数，SDK 已 ×0.01 换算）}
     # 键位以上游 kline.fmt_bins 显式字面量为准（format.xs:104-108）
   - name: kline.index_breadth_bin_industries
     cn: 分桶行业分布

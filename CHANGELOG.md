@@ -9,6 +9,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.16.1] - 2026-12-04
+
+单位口径治理批（全库单位审计后的问题修复与登记补齐；`print.plain` / 原始值
+合同为基准：值恒为基础单位或显式豁免，名称标签仅显示用）。
+
+### Changed
+
+- **`cbond.history` `premiumRatio` 百分数 → 小数（破坏性）**：上游百分数透传
+  与同域 board/latest_quotes/of_stock/query 的换算小数三刻度混排——同名跨函数
+  join 会 100× 错读。补 `units: {premiumRatio: percent}` + ranges [-100, 1000]
+  守护，SDK 输出统一小数（0.4371=43.71%）；`CbondApi.history` docstring 的
+  「率=小数」自此为真（此前与实际相反）。升级后该字段数值 ÷100。
+- `cbond.market` `premiumMedian` 文档口径修正：声明本就是 percent（输出小数），
+  目录字段与门面 docstring 的「百分数口径」双双漂移，已改小数；同域四处
+  premiumRatio 字段标签「百分比数值 4.87」改为「小数 0.0487」（描述 SDK 输出）。
+- **`cbond.board/latest_quotes/of_stock` `addRate` 百分数 → 小数（破坏性）**：
+  live 实测 1,047 只（min 0 / med 8 / max 27，百分数形态）后补
+  `units: {addRate: percent}` + ranges [0, 100]，输出统一 ÷100（8 → 0.08）。
+
+### Fixed
+
+- **`income.rating` 家族 `mv` 标签错标「亿元」**：实测 000651 mv=2.24e11 元
+  （≈2238 亿），值本来就是元——按 2026-12-03 ×100 错标同病处理，改「元」
+  并在域 units 注明实证，未做任何换算。
+- `screener` 宽度三面（`index_breadth_summary/bins/bin_industries`）的 ×0.01
+  手写散换算（`_normalize_pct`）改由 `units.yaml facades."screener.breadth"`
+  声明驱动（行为不变，散换算必须有台账背书）；`kline.yaml` 的
+  `pct_of_total` 标签「百分数」漂移一并修正为小数。
+- `equity.query_release_batches` 万股/亿元/百分数原始单位族补**豁免登记**
+  （域 notes：字段名后缀自描述、ranges 原生标定守护、与 query_release 不同
+  量纲勿跨函数 join）；`query_release_holders` 大写键实测已为基础单位
+  （股/元，300910：1.06 亿股 / 50.9 亿元），门面 docstring 补单位句与跨接口
+  join 警示。
+- `docs/LIMITS.md` §6：`cat.metric(native=True)` 为不存在的签名，改为实际
+  逃生口（`cli.call(..., _units="native")` / `cli.indicator.get(native=True)`）；
+  单位审计快照按 22 面 matrix 重跑刷新（未定论 344 + FIX-PERCENT 5，
+  WRONG-DECL=0）；`futures.bars` 万元豁免补消歧 note（store 原始函数
+  `futures.query_bars` 金额=元，门面统一 /1e4 折万元）。
+
 ## [4.16.0] - 2026-12-04
 
 盘口异动批：上游 `board.highlow`（60 日新高/新低截面）收编 + MCP 两个新 action。

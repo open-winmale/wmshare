@@ -2073,7 +2073,7 @@
                 "name": "pct_of_total",
                 "type": "float",
                 "unit": null,
-                "desc": "占比（百分数，1 位小数）"
+                "desc": "占比（小数，SDK 已 ×0.01 换算）"
               }
             ]
           },
@@ -9806,7 +9806,7 @@
                 "name": "premiumRatio",
                 "type": "float",
                 "unit": "百分数→小数",
-                "desc": "转股溢价率（百分比数值 4.87 = +4.87%，可为负）"
+                "desc": "转股溢价率（小数，0.0487 = +4.87%，可为负）"
               },
               {
                 "name": "remainSize",
@@ -10015,8 +10015,8 @@
               {
                 "name": "addRate",
                 "type": "float",
-                "unit": null,
-                "desc": "附加/补偿利率（源 add_rate）"
+                "unit": "百分数→小数",
+                "desc": "附加/补偿利率（小数，0.08 = 8%，源 add_rate）"
               },
               {
                 "name": "asOf",
@@ -11141,7 +11141,7 @@
                 "name": "premiumRatio",
                 "type": "float",
                 "unit": "百分数→小数",
-                "desc": "转股溢价率（百分比数值 4.87 = +4.87%，可为负）"
+                "desc": "转股溢价率（小数，0.0487 = +4.87%，可为负）"
               },
               {
                 "name": "remainSize",
@@ -11350,8 +11350,8 @@
               {
                 "name": "addRate",
                 "type": "float",
-                "unit": null,
-                "desc": "附加/补偿利率（源 add_rate）"
+                "unit": "百分数→小数",
+                "desc": "附加/补偿利率（小数，0.08 = 8%，源 add_rate）"
               },
               {
                 "name": "asOf",
@@ -12148,7 +12148,7 @@
                 "name": "premiumRatio",
                 "type": "float",
                 "unit": "百分数→小数",
-                "desc": "转股溢价率（百分比数值 4.87 = +4.87%，可为负）"
+                "desc": "转股溢价率（小数，0.0487 = +4.87%，可为负）"
               },
               {
                 "name": "remainSize",
@@ -12357,8 +12357,8 @@
               {
                 "name": "addRate",
                 "type": "float",
-                "unit": null,
-                "desc": "附加/补偿利率（源 add_rate）"
+                "unit": "百分数→小数",
+                "desc": "附加/补偿利率（小数，0.08 = 8%，源 add_rate）"
               },
               {
                 "name": "asOf",
@@ -13694,7 +13694,7 @@
           ],
           "intro": [
             "看「转股价被下修过几次、现在在哪一档」的场景：逐日给出转债收盘、 成交额、当期转股价、正股价、转股价值、剩余规模与剩余年限。快照 上线前的区间由上游自动补齐。",
-            "单位：率=小数、额=元、价=元（`ranges` 已声明六项量级界）。近端窗 完整（上游约 90 文档滚动窗），全历史无源——更早的转股价变动走公告链 （`event_rows_of()` 带 PDF 链接）。"
+            "单位：率=小数、额=元、价=元（`premiumRatio` 上游为百分数，SDK 已 统一换算为小数——4.16.x 起 `cbond` 全域同刻度，历史版本透传百分数， 升级后数值 ÷100）。近端窗完整（上游约 90 文档滚动窗），全历史无源 ——更早的转股价变动走公告链（`event_rows_of()` 带 PDF 链接）。"
           ],
           "returns": {
             "kind": "array",
@@ -13733,8 +13733,8 @@
               {
                 "name": "premiumRatio",
                 "type": "float",
-                "unit": null,
-                "desc": "溢价率（百分数口径）"
+                "unit": "百分数→小数",
+                "desc": "溢价率（小数）"
               },
               {
                 "name": "convertedRatio",
@@ -13901,7 +13901,7 @@
           "desc": "转债市场截面统计（4 字段 dict：只数 / 价格中位数 / 溢价率中位数 / 折价只数）。",
           "params": [],
           "intro": [
-            "「今天转债市场整体贵不贵」的场景：全市场转债价中位数（元）、溢价率 中位数（**百分数口径**，可为负）、折价（溢价率为负）只数。剔除无价 与已到期券。",
+            "「今天转债市场整体贵不贵」的场景：全市场转债价中位数（元）、溢价率 中位数（**小数**，0.03 = 3%，可为负）、折价（溢价率为负）只数。剔除无价 与已到期券。",
             "与 `board()` 的分工：`board()` 是逐债行面板（可排序筛选）； `market()` 是全市场 4 个聚合数字，一次拿到市场温度。",
             "只读最新快照，不跑 live overlay、不逐债读 K，成本极低。"
           ],
@@ -13925,7 +13925,7 @@
                 "name": "premiumMedian",
                 "type": "float",
                 "unit": "百分数→小数",
-                "desc": "溢价率中位数（百分数口径，可为负）"
+                "desc": "溢价率中位数（小数，0.03 = 3%，可为负）"
               },
               {
                 "name": "discountN",
@@ -34785,6 +34785,7 @@
           },
           "notes": [
             "源 cn.xsjjjjpc.PROPS：「限售解禁-解禁批次」，含历史与待解禁，字段比 query_release（gdyjxsjj）厚得多——解禁市值/当日价/20日涨跌/批内持有人数/余量递推",
+            "单位豁免登记（2026-12-04）：本函数字段为**原始单位**——`_wan` 后缀=万股、`_pct` 后缀=百分数（57.55=57.55%）、`cap_yi`=亿元，字段名后缀自描述、不做基础单位换算（ranges 按原生量纲标定守护）；与 query_release（已基础单位）不是同一套量纲，跨函数 join 勿混用",
             "覆盖实测（2026-12-03，8 票抽样）：本接口 7/8 有数共 94 行；query_release 仅 4/8 有数共 11 行（600519/600900 旧源为空）",
             "待解禁批次的 cap_yi 是按抓取日现价估的，不是解禁日真实市值——用它做「解禁冲击」时要标估算；a20_pct 对未发生批次恒 nil",
             "free_pct 可 >100%：表示这批解禁量大于现有流通盘（次新股常态）"
@@ -34938,7 +34939,7 @@
           "intro": [
             "返回 `{rows, total, shown, truncated}`——`total` 是该标的全量股东 行数，可能到数千（网下配售获配对象逐个账户一行：公募产品/社保组合/ 年金/保险资管，300910 实测 6,133 行）。`truncated=True` 时务必标 「前 N 大」而不是完整名单。",
             "**截断在 SDK 侧做**：源的 `limit` 只约束季度文档数，不约束数组 元素数（实测 cap=60 仍回 6,133 行），故 SDK 取回后按数组切片。",
-            "`rows` 行键为**源端大写透传**（LIMITED_HOLDER_NAME / FREE_SHARES_TYPE / ADD_LISTING_SHARES / ADD_LISTING_CAP / ACTUAL_LISTED_SHARES / RESIDUAL_LIMITED_SHARES / LOCK_MONTH / PLAN_FEATURE）。"
+            "`rows` 行键为**源端大写透传**（LIMITED_HOLDER_NAME / FREE_SHARES_TYPE / ADD_LISTING_SHARES / ADD_LISTING_CAP / ACTUAL_LISTED_SHARES / RESIDUAL_LIMITED_SHARES / LOCK_MONTH / PLAN_FEATURE）。单位为**基础 单位**（股 / 元，2026-12-04 实测 300910：ADD_LISTING_SHARES=1.06 亿股、 ADD_LISTING_CAP=50.9 亿元）——注意与 `query_release_batches()` 的 万股/亿元原始单位不是同一套量纲，跨接口 join 前先换算。"
           ],
           "returns": {
             "kind": "object",
@@ -34974,7 +34975,8 @@
             "**limit 必须由 SDK/脚本侧切片**：store.query 的 limit 对该源不生效（2026-12-03 实测 cap=60 仍回 6133 行）——源是 LIST 形态，limit 只约束季度文档数、unwrap 后不约束数组元素数",
             "该源单票可到数千行（网下配售获配对象逐个账户一行：公募产品/社保组合/年金/保险资管），300910 实测 6133 行",
             "源端 sortColumns=ADD_LISTING_SHARES 降序，返回的头部即前 N 大股东，不再排序",
-            "只展示前 N 大，不是完整名单——truncated=true 时务必标「前 N 大」"
+            "只展示前 N 大，不是完整名单——truncated=true 时务必标「前 N 大」",
+            "大写键单位（2026-12-04 实测 300910）：ADD_LISTING_SHARES / ACTUAL_LISTED_SHARES = 股、ADD_LISTING_CAP = 元（基础单位，无需换算）——与 fmt_release_holders 的 add_wan/add_cap_yi（万股/亿元）不是同一套键"
           ],
           "docs_visible": true,
           "example": "cli.equity.query_release_holders(\"300910\", limit=5)",

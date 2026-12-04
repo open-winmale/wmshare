@@ -39,7 +39,7 @@
 | `disc.bonus`（分红） | 分红历史明细、最近一次分红、指定报告期分红、财报期每股分红、财报期每股分红（截至日）… | dps=每股股利（本币；cn=元 / us=美元，按行 ccy 字段为准）；total=元（窗口合计金额）；window=如 "3y" / "5y" 窗口字符串；rate=小数（0.03 = 3%） |
 | `disc.events`（业绩披露事件） | 业绩预告历史、最新业绩预告、业绩快报历史、最新业绩快报、财报预约披露历史… | money=元（预告/快报区间与单期金额）；yoy=小数（0.1467 = 14.67%；SDK 自动由脚本的百分数口径换算）；date=YYYY-MM-DD |
 | `disc.filings`（定期报告清单） | 定期报告列表、最新一条定期报告 | date=YYYY-MM-DD |
-| `disc.income`（收息） | 全市场收息排行（四维评分+档位+股息分排序）、收息诊断（原生批量：评分逐项解释+静态下限复原+榜内位置）、分红日历（窗口查全市场分红事件）、收益拆解（≤10 票批量：总收益=价格+股息贡献）、收益拆解（单票）… | rate=小数（0.05 = 5%；股息率/支付率/分位/国债收益率同口径）；score=分（0~100，档位 ≥75 strong / ≥60 good / ≥45 watch / <45 avoid）；mv=亿元；amount=元；dps=元/股 |
+| `disc.income`（收息） | 全市场收息排行（四维评分+档位+股息分排序）、收息诊断（原生批量：评分逐项解释+静态下限复原+榜内位置）、分红日历（窗口查全市场分红事件）、收益拆解（≤10 票批量：总收益=价格+股息贡献）、收益拆解（单票）… | rate=小数（0.05 = 5%；股息率/支付率/分位/国债收益率同口径）；score=分（0~100，档位 ≥75 strong / ≥60 good / ≥45 watch / <45 avoid）；mv=元（2026-12-04 实测 000651 mv=2.24e11 元≈2238 亿——标签曾是「亿元」属错标，值本来就是元）；amount=元；dps=元/股 |
 | `disc.notice`（公告） | 单票公告列表、近期公告（全市场）、按类别查公告、指定日期公告、按日期区间查公告… | window=枚举 "7d"\|"1m"\|"3m"\|"6m"\|"1y"\|"3y"\|"5y" 或天数整数；date=YYYY-MM-DD |
 | `disc.pdf_doc`（公告 PDF 全文） | PDF 文档检索、读 PDF 提取正文、读财报 markdown/经营评述、PDF 文档状态、按原文链接定位文档… | date=YYYY-MM-DD；text=预览正文默认前 4000 字（TEXT_PREVIEW），截断时 text_truncated=true |
 | `disc.workout`（契约套利） | 进行中契约套利看板、单票契约套利条款 | price=元（公告对价/现价） |
@@ -2035,7 +2035,7 @@ cli.holdertrade.by_symbol("600519", limit=10)
 | `stockPrice` | float? | — | — | 正股现价（元） |
 | `stockRoe` | float? | — | — | 正股 ROE |
 | `transferValue` | float? | — | — | 转股价值（元） |
-| `premiumRatio` | float? | 百分数→小数 | [-100, 1000] | 转股溢价率（百分比数值 4.87 = +4.87%，可为负） |
+| `premiumRatio` | float? | 百分数→小数 | [-100, 1000] | 转股溢价率（小数，0.0487 = +4.87%，可为负） |
 | `remainSize` | float? | — | — | 未转股余额（元） |
 | `issueScale` | float? | — | — | 发行规模（元） |
 | `couponExplain` | string? | — | — | 票面利率说明（含分年票息表） |
@@ -2070,7 +2070,7 @@ cli.holdertrade.by_symbol("600519", limit=10)
 | `suitability` | string | — | — | 适当性要求 |
 | `maturityCallPrice` | float? | — | — | 到期赎回价（元） |
 | `payPerYear` | float? | — | — | 每年付息次数 |
-| `addRate` | float? | — | — | 附加/补偿利率（源 add_rate） |
+| `addRate` | float? | 百分数→小数 | [0, 100] | 附加/补偿利率（小数，0.08 = 8%，源 add_rate） |
 | `asOf` | string? | — | — | 快照日 YYYY-MM-DD |
 | `chg20d` | float? | — | — | 转债 20 日涨跌幅（小数） |
 | `bias20` | float? | — | — | 转债 20 日乖离率 |
@@ -2152,7 +2152,7 @@ cli.cbond.board()
 | `stockPrice` | float? | — | — | 正股现价（元） |
 | `stockRoe` | float? | — | — | 正股 ROE |
 | `transferValue` | float? | — | — | 转股价值（元） |
-| `premiumRatio` | float? | 百分数→小数 | [-100, 1000] | 转股溢价率（百分比数值 4.87 = +4.87%，可为负） |
+| `premiumRatio` | float? | 百分数→小数 | [-100, 1000] | 转股溢价率（小数，0.0487 = +4.87%，可为负） |
 | `remainSize` | float? | — | — | 未转股余额（元） |
 | `issueScale` | float? | — | — | 发行规模（元） |
 | `couponExplain` | string? | — | — | 票面利率说明（含分年票息表） |
@@ -2187,7 +2187,7 @@ cli.cbond.board()
 | `suitability` | string | — | — | 适当性要求 |
 | `maturityCallPrice` | float? | — | — | 到期赎回价（元） |
 | `payPerYear` | float? | — | — | 每年付息次数 |
-| `addRate` | float? | — | — | 附加/补偿利率（源 add_rate） |
+| `addRate` | float? | 百分数→小数 | [0, 100] | 附加/补偿利率（小数，0.08 = 8%，源 add_rate） |
 | `asOf` | string? | — | — | 快照日 YYYY-MM-DD |
 | `chg20d` | float? | — | — | 转债 20 日涨跌幅（小数） |
 | `bias20` | float? | — | — | 转债 20 日乖离率 |
@@ -2248,7 +2248,7 @@ cli.cbond.latest_quotes()
 | `stockPrice` | float? | — | — | 正股现价（元） |
 | `stockRoe` | float? | — | — | 正股 ROE |
 | `transferValue` | float? | — | — | 转股价值（元） |
-| `premiumRatio` | float? | 百分数→小数 | [-100, 1000] | 转股溢价率（百分比数值 4.87 = +4.87%，可为负） |
+| `premiumRatio` | float? | 百分数→小数 | [-100, 1000] | 转股溢价率（小数，0.0487 = +4.87%，可为负） |
 | `remainSize` | float? | — | — | 未转股余额（元） |
 | `issueScale` | float? | — | — | 发行规模（元） |
 | `couponExplain` | string? | — | — | 票面利率说明（含分年票息表） |
@@ -2283,7 +2283,7 @@ cli.cbond.latest_quotes()
 | `suitability` | string | — | — | 适当性要求 |
 | `maturityCallPrice` | float? | — | — | 到期赎回价（元） |
 | `payPerYear` | float? | — | — | 每年付息次数 |
-| `addRate` | float? | — | — | 附加/补偿利率（源 add_rate） |
+| `addRate` | float? | 百分数→小数 | [0, 100] | 附加/补偿利率（小数，0.08 = 8%，源 add_rate） |
 | `asOf` | string? | — | — | 快照日 YYYY-MM-DD |
 | `chg20d` | float? | — | — | 转债 20 日涨跌幅（小数） |
 | `bias20` | float? | — | — | 转债 20 日乖离率 |
@@ -2552,7 +2552,7 @@ cli.cbond.counts("123291")
 | `convertPrice` | float? | — | [0, 2000] | 转股价（元） |
 | `transferValue` | float? | — | [0, 2000] | 转股价值（元） |
 | `stockPrice` | float? | — | [0, 5000] | 正股收盘价（元） |
-| `premiumRatio` | float | — | — | 溢价率（百分数口径） |
+| `premiumRatio` | float? | 百分数→小数 | [-100, 1000] | 溢价率（小数） |
 | `convertedRatio` | float? | — | [0, 1] | 已转股比例（小数） |
 | `remainingYears` | float? | — | [0, 100] | 剩余年限（年） |
 | `remainSize` | float? | — | [0, 1e+11] | 剩余规模（元） |
@@ -2578,7 +2578,7 @@ cli.cbond.history("123291", n=30)
 |---|---|---|---|---|
 | `n` | int | — | — | 计入截面的只数（剔除无价与已到期） |
 | `priceMedian` | float | — | — | 转债价中位数（元） |
-| `premiumMedian` | float | 百分数→小数 | [-100, 1000] | 溢价率中位数（百分数口径，可为负） |
+| `premiumMedian` | float | 百分数→小数 | [-100, 1000] | 溢价率中位数（小数，0.03 = 3%，可为负） |
 | `discountN` | int | — | [0, 2000] | 折价只数（溢价率为负） |
 
 **示例**
@@ -7568,10 +7568,10 @@ A 股大宗交易（日频全市场）——指定交易日全市场大宗明细
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `cbond.board` | 转债全市场面板（快照+最新事件+盘中价+callHits+下修地板价） | 原始数据 | L0 | — | ARR · 面板行（fmt_quote 快照行 + 最新事件/下修地板/盘中价/计数合并） | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；量级界 `premiumRatio`、`couponIr` | 例：`cli.call("cbond.board")`
+| `cbond.board` | 转债全市场面板（快照+最新事件+盘中价+callHits+下修地板价） | 原始数据 | L0 | — | ARR · 面板行（fmt_quote 快照行 + 最新事件/下修地板/盘中价/计数合并） | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；`addRate`:百分数→小数；量级界 `premiumRatio`、`couponIr`、`addRate` | 例：`cli.call("cbond.board")`
 | `cbond.quote_list` | 转债合约快照全表 | 原始数据 | L0 | — | ARR · 原始快照行（snake_case，未规范化） | `premium_ratio`:百分数→小数；`coupon_ir`:百分数→小数；量级界 `premium_ratio`、`coupon_ir` | 例：`cli.call("cbond.quote_list")`
-| `cbond.latest_quotes` | 转债最新快照 | 原始数据 | L0 | — | ARR · 规范化快照行（每债取 asOf 最新一行；fmt_quote 全键合同） | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；量级界 `premiumRatio`、`couponIr` | 例：`cli.call("cbond.latest_quotes")`
-| `cbond.of_stock` | 正股关联转债 | 原始数据 | L0 | `stk:any`（签名） | ARR · 该公司全部转债快照行（含已到期历史债，按 outstanding 过滤；键位同 cbond.latest_quotes） | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；量级界 `premiumRatio`、`couponIr` | 例：`cli.call("cbond.of_stock", stk='600519')`
+| `cbond.latest_quotes` | 转债最新快照 | 原始数据 | L0 | — | ARR · 规范化快照行（每债取 asOf 最新一行；fmt_quote 全键合同） | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；`addRate`:百分数→小数；量级界 `premiumRatio`、`couponIr`、`addRate` | 例：`cli.call("cbond.latest_quotes")`
+| `cbond.of_stock` | 正股关联转债 | 原始数据 | L0 | `stk:any`（签名） | ARR · 该公司全部转债快照行（含已到期历史债，按 outstanding 过滤；键位同 cbond.latest_quotes） | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；`addRate`:百分数→小数；量级界 `premiumRatio`、`couponIr`、`addRate` | 例：`cli.call("cbond.of_stock", stk='600519')`
 | `cbond.fmt_quote` | 快照行规范化 | 原始数据 | L1 | `row:object`（签名） | MAP · 转债快照行；字段 bondCode:string（转债代码） / bondName:string（转债简称） / stockCode:string（正股代码） / stockName:string（正股简称） / convertPrice:float?（当期转股价） / convertPriceInitial:float?（初始转股价） / bondPrice:float?（转债价（元，面值 100）） / stockPrice:float?（正股现价） / transferValue:float?（转股价值） / premiumRatio:float?（转股溢价率（百分比数值 4.87 = +4.87%，可为负）） / remainSize:float?（未转股余额（元）） / issueScale:float?（发行规模（元）） / couponExplain:string?（票面利率说明（含分年票息表）） / couponIr:float?（当年票息（百分比数值，随剩余年限变化，非恒定）） / bondExpire:float?（债券年限（年，不是价格）） / redeemValue:float?（到期赎回价（元，面值的百分比数值）） / valueDate:string?（转股价值基准日） / redeemTrig:float?（强赎触发价（正股口径）） / resaleTrig:float?（回售触发价（正股口径）） / transferStart:string?（转股起始日） / expireDate:string?（到期日 YYYY-MM-DD） / listDate:string?（上市日） / asOf:string?（快照日 YYYY-MM-DD） / quoteUrl:string?（行情页链接） / detailUrl:string?（详情页链接） / outstanding:bool（在市（未转股余额>0 且未到期）） | — |
 | `cbond.event_list` | 转债条款事件列表 | 原始数据 | L0 | — | ARR · 条款事件行 | — | 例：`cli.call("cbond.event_list")`
 | `cbond.event_rows_of` | 单标的条款事件 | 原始数据 | L0 | `sym:any`（签名） | ARR · 条款事件行 | — | 例：`cli.call("cbond.event_rows_of", sym='600519')`
@@ -7590,7 +7590,7 @@ A 股大宗交易（日频全市场）——指定交易日全市场大宗明细
 | `cbond.counts` | 强赎/下修/回售三项计数与窗口 | 原始数据 | L0 | `code:string` — 6 位转债代码 | MAP · 计数与窗口（快照 DAG 未给计数时缺 hits 三键） | 量级界 `callHits`、`resetHits`、`putHits` | 例：`cli.call("cbond.counts", code='127119')`
 | `cbond.count_hits` | 正股收盘≥触发价天数（按交易日窗） | 原始数据 | L0 | `code:any` · `trig:any` · `window:any`（签名） | int | — | 例：`cli.call("cbond.count_hits", code='113050', trig=130, window=30)`
 | `cbond.count_below` | 正股收盘<触发价天数（下修/回售用） | 原始数据 | L0 | `code:any` · `trig:any` · `window:any`（签名） | int | — | 例：`cli.call("cbond.count_below", code='113050', trig=12, window=30)`
-| `cbond.history` | 转债近 N 日历史（快照+债 K；快照上线前区间自动补齐） | 原始数据 | L0 | `code:string` — 6 位转债代码 · `n:int=60` — 条数，默认 60 | ARR · 转债历史行 | 量级界 `convertedRatio`、`remainingYears`、`close`、`transferValue`、`convertPrice`、`stockPrice`、`remainSize` | 例：`cli.call("cbond.history", code='127119', n=60)`
+| `cbond.history` | 转债近 N 日历史（快照+债 K；快照上线前区间自动补齐） | 原始数据 | L0 | `code:string` — 6 位转债代码 · `n:int=60` — 条数，默认 60 | ARR · 转债历史行 | `premiumRatio`:百分数→小数；量级界 `premiumRatio`、`convertedRatio`、`remainingYears`、`close`、`transferValue`、`convertPrice`、`stockPrice`、`remainSize` | 例：`cli.call("cbond.history", code='127119', n=60)`
 | `cbond.notices` | 正股近 5 年转债相关公告（上限 200） | 原始数据 | L0 | `code:any` · `limit:any`（签名） | ARR · 公告行（notice.fmt_maps 同合同，按转债关键词过滤） | — | 例：`cli.call("cbond.notices", code='127119', limit=80)`
 | `cbond.market` | 转债市场截面（价格/溢价中位数与折价只数） | 原始数据 | L0 | — | MAP · 中位数与折价只数 | `premiumMedian`:百分数→小数；量级界 `premiumMedian`、`discountN` | 例：`cli.call("cbond.market")`
 | `cbond.concepts_of` | 正股概念标签（精确题材匹配前 12） | 原始数据 | L0 | `stk:any`（签名） | ARR · 概念名 | — | 例：`cli.call("cbond.concepts_of", stk='000887')`
@@ -8056,7 +8056,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 **性质**：指标 · **版本**：1.1.0  
 收息流投研闭环——全市场收息排行（四维评分+档位+股息分）、单票收息诊断 （评分逐项解释+静态下限双腿复原+榜内位置）、分红日历、N 年持有收益拆解。 与 web 应用台「收息佬」、开放平台 wm-income 技能共享同一评分 SoT （sys/income/score.xs，golden-sample 对照守护）；真值在服务端，SDK 不重算。
 数据来源：公司公告披露、指标层物化列、行情月K。
-单位口径：rate=小数（0.05 = 5%；股息率/支付率/分位/国债收益率同口径）；score=分（0~100，档位 ≥75 strong / ≥60 good / ≥45 watch / <45 avoid）；mv=亿元；amount=元；dps=元/股。
+单位口径：rate=小数（0.05 = 5%；股息率/支付率/分位/国债收益率同口径）；score=分（0~100，档位 ≥75 strong / ≥60 good / ≥45 watch / <45 avoid）；mv=元（2026-12-04 实测 000651 mv=2.24e11 元≈2238 亿——标签曾是「亿元」属错标，值本来就是元）；amount=元；dps=元/股。
 - 可用性：仅 A 股。收息榜依赖 cron 物化 memo（每交易日 16:50 EOD / 19:40 晚间补跑）， 未就绪时 income.rating_rows 显式返回 COLD_CACHE——如实告知稍后重试，绝不现场重算全市场评分
 - 硬修正 flags 必须透传不静默：payout_danger（支付率>100% 档位封顶观察）/ decaying_high_yield（衰退式高息降一档）/ verify_data（TTM>12% 复核）/ floor_blind（静态下限双缺数据盲区）
 - diagnose 的 bond_yield_10y 依赖 $BOND_YIELD_GOV_10Y 指标码（服务端可用， 指标目录暂未收录——同 $BUYBACK_AMT* 先例，缺失时该字段为 nil）

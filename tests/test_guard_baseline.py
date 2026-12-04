@@ -65,11 +65,19 @@ def test_drift_errors_stay_zero_and_warnings_cannot_grow(capsys):
 
 
 def test_audit_report_has_no_wrong_declarations():
-    """审计发现项：WRONG-DECL 必须为零；FIX-PERCENT 只剩已判定不修的 1 项。"""
+    """审计发现项：WRONG-DECL 必须为零；FIX-PERCENT 棘轮 ≤5。
+
+    2026-12-04 矩阵扩面 9→22 节后 FIX-PERCENT 1→5，构成已逐项定性：
+    hold_ratio_cn（raw 视图独有、fmt 剥离，登记即悬空）、
+    modifiedDuration ×2（分类器误报：修正久期单位是「年」不是 %，
+    禁补 percent，live 实测 0.015~7.14 年）——3 项已判定不修；
+    addRate ×2 本批已收口（units percent 声明，live 1,047 只坐实百分数），
+    下次 matrix 重跑后应回落至 3，届时收紧阈值。
+    """
     if not AUDIT_REPORT.is_file():
         return  # 报告由联网 matrix 生成，CI 外可能缺失
     text = AUDIT_REPORT.read_text(encoding="utf-8")
     summary = text.split("## 汇总")[-1]
     assert "WRONG-DECL" not in summary
     fix_line = next((l for l in summary.splitlines() if "FIX-PERCENT" in l), "")
-    assert fix_line and int(fix_line.split(":")[-1].strip()) <= 1
+    assert fix_line and int(fix_line.split(":")[-1].strip()) <= 5

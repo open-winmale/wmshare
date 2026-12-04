@@ -65,6 +65,9 @@ POLYMORPHIC_BRANCH_FIELDS: dict[str, frozenset[str]] = {
 # optional: true 的字段契约允许 None、运行时 units.walk() 对缺失值也不校验——
 # 「有 range=必填」的旧启发式比契约更严，曾误伤 15 个 optional 字段（含 couponIr
 # 5/6 非空两处），现已按 shape 声明豁免；REQUIRED_FIELD_WHITELIST 随之清空销账。
+# 2026-12-04：cbond.history premiumRatio 补 units/ranges 守护时同步把 shape
+# 改 optional: true——当日未 seal 行（K 线腿补齐行）该字段合法为 null，
+# 「有 range=必填」审计按 shape optional 自动豁免，白名单保持销账。
 REQUIRED_FIELD_WHITELIST = {}
 
 

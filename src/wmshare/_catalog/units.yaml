@@ -112,7 +112,7 @@ facades:
       open_interest: lot
       oi_chg: lot
       amount: money       # 万元（原生，不换算）
-    note: "主力连续历史K线（eval 点读面）；price/lot/money 为文档审计 token 不换算"
+    note: "主力连续历史K线（eval 点读面）；price/lot/money 为文档审计 token 不换算。门面两条取数路径（eval 直读与 store 包装）输出统一为万元——store 原始函数 futures.query_bars 金额=元，门面 /1e4 折算，fields.json 的「元」标签只描述 raw 层"
   "option.contracts":
     # 期权主档（2026-11-29 落地，仅金融期权 SSE/SZSE/CFFEX）：行权价=元、
     # 合约单位=张对应标的数量（原生不换算）。
@@ -156,3 +156,14 @@ facades:
       cn: text
       vals: money
     note: "财报提取面文档审计组；逐科目单位见 statements_fields.yaml，本组不触发运行时换算"
+  "screener.breadth":
+    # 全市场宽度三面（index_breadth_summary/bins/bin_industries，2026-12-04 登记）：
+    # 上游 kline.index_breadth_* 返回百分数（sys/kline/index.xs ROUND(up*100/total,1)），
+    # 门面 2.0 起统一 ×0.01 换算为小数——原 _normalize_pct 手写散换算改由本条声明驱动。
+    fields:
+      up_pct: percent
+      down_pct: percent
+      flat_pct: percent
+      pct_of_total: percent
+    invariant: "up_pct + down_pct + flat_pct ≈ 1（小数和为 1；2026-12-04 breadth_alive 同源对拍）"
+    note: "eval_result 直出面，绕过目录函数 apply_units，故经 apply_facade_units 消费本条"

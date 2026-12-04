@@ -491,6 +491,28 @@ def test_moneyflow_snapshot_guard_ok():
 
 # ---- apply_facade_units：期间 MAP 只换算一次（2026-12-03 双重换算修复） ----
 
+def test_facade_units_screener_breadth_percent():
+    """screener.breadth（index_breadth_* 三面共用）：百分数 → 小数声明驱动。
+
+    2026-12-04 起替换原 ScreenerApi._normalize_pct 手写散换算（规范：散换算
+    必须登记 units.yaml facades 段）；行为回归锚：×0.01、None/非数值透传。
+    """
+    from wmshare.units import apply_facade_units
+
+    rows = [{"up_pct": 63.4, "down_pct": 33.5, "flat_pct": 3.1},
+            {"up_pct": 2.0, "down_pct": 0.5, "flat_pct": 97.5}]
+    out = apply_facade_units("screener.breadth", rows)
+    assert out[0]["up_pct"] == pytest.approx(0.634)
+    assert out[0]["down_pct"] == pytest.approx(0.335)
+    assert out[1]["flat_pct"] == pytest.approx(0.975)
+    # 行内不变量：三档小数和 ≈ 1（与服务端 breadth_alive 同源）
+    for r in out:
+        assert r["up_pct"] + r["down_pct"] + r["flat_pct"] == pytest.approx(1.0, abs=1e-9)
+    # None / 非数值透传不换算
+    odd = apply_facade_units("screener.breadth", {"flat_pct": None, "pct_of_total": "x"})
+    assert odd["flat_pct"] is None and odd["pct_of_total"] == "x"
+
+
 def test_facade_units_nav_period_map_converts_once():
     """etf.nav 的 net_asset 是 {date, net_asset} 期间 MAP：内层同名键是同一
     字段的重复命名，只允许换算一次。

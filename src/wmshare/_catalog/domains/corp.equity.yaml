@@ -181,6 +181,7 @@ functions:
       - {name: limit, type: int, required: false, default: 40, desc: 批次条数（PROPS 形态受 limit 约束）}
     notes:
       - '源 cn.xsjjjjpc.PROPS：「限售解禁-解禁批次」，含历史与待解禁，字段比 query_release（gdyjxsjj）厚得多——解禁市值/当日价/20日涨跌/批内持有人数/余量递推'
+      - '单位豁免登记（2026-12-04）：本函数字段为**原始单位**——`_wan` 后缀=万股、`_pct` 后缀=百分数（57.55=57.55%）、`cap_yi`=亿元，字段名后缀自描述、不做基础单位换算（ranges 按原生量纲标定守护）；与 query_release（已基础单位）不是同一套量纲，跨函数 join 勿混用'
       - '覆盖实测（2026-12-03，8 票抽样）：本接口 7/8 有数共 94 行；query_release 仅 4/8 有数共 11 行（600519/600900 旧源为空）'
       - '待解禁批次的 cap_yi 是按抓取日现价估的，不是解禁日真实市值——用它做「解禁冲击」时要标估算；a20_pct 对未发生批次恒 nil'
       - 'free_pct 可 >100%：表示这批解禁量大于现有流通盘（次新股常态）'
@@ -225,6 +226,7 @@ functions:
       - '该源单票可到数千行（网下配售获配对象逐个账户一行：公募产品/社保组合/年金/保险资管），300910 实测 6133 行'
       - '源端 sortColumns=ADD_LISTING_SHARES 降序，返回的头部即前 N 大股东，不再排序'
       - '只展示前 N 大，不是完整名单——truncated=true 时务必标「前 N 大」'
+      - '大写键单位（2026-12-04 实测 300910）：ADD_LISTING_SHARES / ACTUAL_LISTED_SHARES = 股、ADD_LISTING_CAP = 元（基础单位，无需换算）——与 fmt_release_holders 的 add_wan/add_cap_yi（万股/亿元）不是同一套键'
     returns:
       desc: MAP · {rows, total, shown, truncated}
       shape:

@@ -122,13 +122,13 @@
 - `buyback.snapshot`: {"ranges": {"exec_1y": [0, 1000000000000.0], "exec_total": [0, 1000000000000.0], "plan_1y": [0, 1000000000000.0], "plan_1y_cancel": [0, 1000000000000.0], "plan_total": [0, 1000000000000.0], "plan_total_cancel": [0, 1000000000000.0]}}
 - `calendar.days`: {"checks": ["date_iso"]}
 - `calendar.next`: {"checks": ["date_iso"]}
-- `cbond.board`: {"ranges": {"couponIr": [0, 0.15], "premiumRatio": [-100, 1000]}, "units": {"couponIr": "percent", "premiumRatio": "percent"}}
+- `cbond.board`: {"ranges": {"addRate": [0, 100], "couponIr": [0, 0.15], "premiumRatio": [-100, 1000]}, "units": {"addRate": "percent", "couponIr": "percent", "premiumRatio": "percent"}}
 - `cbond.counts`: {"ranges": {"callHits": [0, 30], "putHits": [0, 30], "resetHits": [0, 30]}}
-- `cbond.history`: {"ranges": {"close": [0, 2000], "convertPrice": [0, 2000], "convertedRatio": [0, 1], "remainSize": [0, 100000000000.0], "remainingYears": [0, 100], "stockPrice": [0, 5000], "transferValue": [0, 2000]}}
-- `cbond.latest_quotes`: {"ranges": {"couponIr": [0, 0.15], "premiumRatio": [-100, 1000]}, "units": {"couponIr": "percent", "premiumRatio": "percent"}}
+- `cbond.history`: {"ranges": {"close": [0, 2000], "convertPrice": [0, 2000], "convertedRatio": [0, 1], "premiumRatio": [-100, 1000], "remainSize": [0, 100000000000.0], "remainingYears": [0, 100], "stockPrice": [0, 5000], "transferValue": [0, 2000]}, "units": {"premiumRatio": "percent"}}
+- `cbond.latest_quotes`: {"ranges": {"addRate": [0, 100], "couponIr": [0, 0.15], "premiumRatio": [-100, 1000]}, "units": {"addRate": "percent", "couponIr": "percent", "premiumRatio": "percent"}}
 - `cbond.latest_share`: {"ranges": {"convertedRatio": [0, 1]}}
 - `cbond.market`: {"ranges": {"discountN": [0, 2000], "premiumMedian": [-100, 1000]}, "units": {"premiumMedian": "percent"}}
-- `cbond.of_stock`: {"ranges": {"couponIr": [0, 0.15], "premiumRatio": [-100, 1000]}, "units": {"couponIr": "percent", "premiumRatio": "percent"}}
+- `cbond.of_stock`: {"ranges": {"addRate": [0, 100], "couponIr": [0, 0.15], "premiumRatio": [-100, 1000]}, "units": {"addRate": "percent", "couponIr": "percent", "premiumRatio": "percent"}}
 - `cbond.one_quote`: {"ranges": {"couponIr": [0, 0.15], "premiumRatio": [-100, 1000]}, "units": {"couponIr": "percent", "premiumRatio": "percent"}}
 - `cbond.price_steps`: {"checks": ["price_step_change"], "ranges": {"change": [-1, 5], "prev": [0, 10000], "price": [0, 10000]}}
 - `cbond.quote_list`: {"ranges": {"coupon_ir": [0, 0.15], "premium_ratio": [-100, 1000]}, "units": {"coupon_ir": "percent", "premium_ratio": "percent"}}

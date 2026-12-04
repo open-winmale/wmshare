@@ -30,8 +30,8 @@ functions:
   - name: cbond.board
     cn: 转债全市场面板（快照+最新事件+盘中价+callHits+下修地板价）
     layer: L0
-    units: {premiumRatio: percent, couponIr: percent}
-    ranges: {premiumRatio: [-100, 1000], couponIr: [0, 0.15]}
+    units: {premiumRatio: percent, couponIr: percent, addRate: percent}
+    ranges: {premiumRatio: [-100, 1000], couponIr: [0, 0.15], addRate: [0, 100]}
     returns:
       desc: ARR · 面板行（fmt_quote 快照行 + 最新事件/下修地板/盘中价/计数合并）
       shape:
@@ -52,7 +52,7 @@ functions:
             - {name: stockPrice, type: float64, cn: 正股现价（元）, optional: true}
             - {name: stockRoe, type: float64, cn: 正股 ROE, optional: true}
             - {name: transferValue, type: float64, cn: 转股价值（元）, optional: true}
-            - {name: premiumRatio, type: float64, cn: 转股溢价率（百分比数值 4.87 = +4.87%，可为负）, optional: true}
+            - {name: premiumRatio, type: float64, cn: 转股溢价率（小数，0.0487 = +4.87%，可为负）, optional: true}
             - {name: remainSize, type: float64, cn: 未转股余额（元）, optional: true}
             - {name: issueScale, type: float64, cn: 发行规模（元）, optional: true}
             - {name: couponExplain, type: string, cn: 票面利率说明（含分年票息表）, optional: true}
@@ -87,7 +87,7 @@ functions:
             - {name: suitability, type: string, cn: 适当性要求}
             - {name: maturityCallPrice, type: float64, cn: 到期赎回价（元）, optional: true}
             - {name: payPerYear, type: float64, cn: 每年付息次数, optional: true}
-            - {name: addRate, type: float64, cn: 附加/补偿利率（源 add_rate）, optional: true}
+            - {name: addRate, type: float64, cn: 附加/补偿利率（小数，0.08 = 8%，源 add_rate）, optional: true}
             - {name: asOf, type: string, cn: 快照日 YYYY-MM-DD, optional: true}
             - {name: chg20d, type: float64, cn: 转债 20 日涨跌幅（小数）, optional: true}
             - {name: bias20, type: float64, cn: 转债 20 日乖离率, optional: true}
@@ -149,8 +149,8 @@ functions:
   - name: cbond.latest_quotes
     cn: 转债最新快照
     layer: L0
-    units: {premiumRatio: percent, couponIr: percent}
-    ranges: {premiumRatio: [-100, 1000], couponIr: [0, 0.15]}
+    units: {premiumRatio: percent, couponIr: percent, addRate: percent}
+    ranges: {premiumRatio: [-100, 1000], couponIr: [0, 0.15], addRate: [0, 100]}
     returns:
       desc: ARR · 规范化快照行（每债取 asOf 最新一行；fmt_quote 全键合同）
       shape:
@@ -171,7 +171,7 @@ functions:
             - {name: stockPrice, type: float64, cn: 正股现价（元）, optional: true}
             - {name: stockRoe, type: float64, cn: 正股 ROE, optional: true}
             - {name: transferValue, type: float64, cn: 转股价值（元）, optional: true}
-            - {name: premiumRatio, type: float64, cn: 转股溢价率（百分比数值 4.87 = +4.87%，可为负）, optional: true}
+            - {name: premiumRatio, type: float64, cn: 转股溢价率（小数，0.0487 = +4.87%，可为负）, optional: true}
             - {name: remainSize, type: float64, cn: 未转股余额（元）, optional: true}
             - {name: issueScale, type: float64, cn: 发行规模（元）, optional: true}
             - {name: couponExplain, type: string, cn: 票面利率说明（含分年票息表）, optional: true}
@@ -206,7 +206,7 @@ functions:
             - {name: suitability, type: string, cn: 适当性要求}
             - {name: maturityCallPrice, type: float64, cn: 到期赎回价（元）, optional: true}
             - {name: payPerYear, type: float64, cn: 每年付息次数, optional: true}
-            - {name: addRate, type: float64, cn: 附加/补偿利率（源 add_rate）, optional: true}
+            - {name: addRate, type: float64, cn: 附加/补偿利率（小数，0.08 = 8%，源 add_rate）, optional: true}
             - {name: asOf, type: string, cn: 快照日 YYYY-MM-DD, optional: true}
             - {name: chg20d, type: float64, cn: 转债 20 日涨跌幅（小数）, optional: true}
             - {name: bias20, type: float64, cn: 转债 20 日乖离率, optional: true}
@@ -240,8 +240,8 @@ functions:
   - name: cbond.of_stock
     cn: 正股关联转债
     layer: L0
-    units: {premiumRatio: percent, couponIr: percent}
-    ranges: {premiumRatio: [-100, 1000], couponIr: [0, 0.15]}
+    units: {premiumRatio: percent, couponIr: percent, addRate: percent}
+    ranges: {premiumRatio: [-100, 1000], couponIr: [0, 0.15], addRate: [0, 100]}
     returns:
       desc: ARR · 该公司全部转债快照行（含已到期历史债，按 outstanding 过滤；键位同 cbond.latest_quotes）
       shape:
@@ -262,7 +262,7 @@ functions:
             - {name: stockPrice, type: float64, cn: 正股现价（元）, optional: true}
             - {name: stockRoe, type: float64, cn: 正股 ROE, optional: true}
             - {name: transferValue, type: float64, cn: 转股价值（元）, optional: true}
-            - {name: premiumRatio, type: float64, cn: 转股溢价率（百分比数值 4.87 = +4.87%，可为负）, optional: true}
+            - {name: premiumRatio, type: float64, cn: 转股溢价率（小数，0.0487 = +4.87%，可为负）, optional: true}
             - {name: remainSize, type: float64, cn: 未转股余额（元）, optional: true}
             - {name: issueScale, type: float64, cn: 发行规模（元）, optional: true}
             - {name: couponExplain, type: string, cn: 票面利率说明（含分年票息表）, optional: true}
@@ -297,7 +297,7 @@ functions:
             - {name: suitability, type: string, cn: 适当性要求}
             - {name: maturityCallPrice, type: float64, cn: 到期赎回价（元）, optional: true}
             - {name: payPerYear, type: float64, cn: 每年付息次数, optional: true}
-            - {name: addRate, type: float64, cn: 附加/补偿利率（源 add_rate）, optional: true}
+            - {name: addRate, type: float64, cn: 附加/补偿利率（小数，0.08 = 8%，源 add_rate）, optional: true}
             - {name: asOf, type: string, cn: 快照日 YYYY-MM-DD, optional: true}
             - {name: chg20d, type: float64, cn: 转债 20 日涨跌幅（小数）, optional: true}
             - {name: bias20, type: float64, cn: 转债 20 日乖离率, optional: true}
@@ -497,7 +497,7 @@ functions:
           - {name: bondPrice, type: float64, cn: 转债价（元，面值 100）, optional: true}
           - {name: stockPrice, type: float64, cn: 正股现价, optional: true}
           - {name: transferValue, type: float64, cn: 转股价值, optional: true}
-          - {name: premiumRatio, type: float64, cn: 转股溢价率（百分比数值 4.87 = +4.87%，可为负）, optional: true}
+          - {name: premiumRatio, type: float64, cn: 转股溢价率（小数，0.0487 = +4.87%，可为负）, optional: true}
           - {name: remainSize, type: float64, cn: 未转股余额（元）, optional: true}
           - {name: issueScale, type: float64, cn: 发行规模（元）, optional: true}
           - {name: couponExplain, type: string, cn: 票面利率说明（含分年票息表）, optional: true}
@@ -583,7 +583,9 @@ functions:
     params:
       - {name: code, type: string, required: true, desc: 6 位转债代码}
       - {name: n, type: int, required: false, default: 60, desc: 条数，默认 60}
+    units: {premiumRatio: percent}
     ranges:
+      premiumRatio: [-100, 1000]
       convertedRatio: [0, 1]
       remainingYears: [0, 100]
       close: [0, 2000]
@@ -597,7 +599,7 @@ functions:
         kind: array
         items:
           kind: object
-          cn: 转债历史行（premiumRatio 为百分数口径，如 43.71=43.71%；ytmPreTax 为小数）
+          cn: 转债历史行（premiumRatio 为小数，0.4371=43.71%，SDK 统一换算，4.16.x 起；ytmPreTax 为小数）
           fields:
             - {name: date, type: string, cn: 日期}
             - {name: close, type: float64, cn: 转债收盘价（元）}
@@ -607,7 +609,8 @@ functions:
             - {name: convertPrice, type: float64, cn: 转股价（元）, optional: true}
             - {name: transferValue, type: float64, cn: 转股价值（元）, optional: true}
             - {name: stockPrice, type: float64, cn: 正股收盘价（元）, optional: true}
-            - {name: premiumRatio, type: float64, cn: 溢价率（百分数口径）}
+            # 未 seal 的当日补齐行该字段为 null（快照腿未就绪），故 optional
+            - {name: premiumRatio, type: float64, cn: 溢价率（小数）, optional: true}
             - {name: convertedRatio, type: float64, cn: 已转股比例（小数）, optional: true}
             - {name: remainingYears, type: float64, cn: 剩余年限（年）, optional: true}
             - {name: remainSize, type: float64, cn: 剩余规模（元）, optional: true}
@@ -649,7 +652,7 @@ functions:
         fields:
           - {name: n, type: int, cn: 计入截面的只数（剔除无价与已到期）}
           - {name: priceMedian, type: float64, cn: 转债价中位数（元）}
-          - {name: premiumMedian, type: float64, cn: 溢价率中位数（百分数口径，可为负）}
+          - {name: premiumMedian, type: float64, cn: 溢价率中位数（小数，0.03 = 3%，可为负）}
           - {name: discountN, type: int, cn: 折价只数（溢价率为负）}
     example: 'cbond.market()'
     notes:

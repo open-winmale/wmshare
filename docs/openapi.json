@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.16.0",
+    "version": "4.16.1",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 2990 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -2165,7 +2165,7 @@
                       },
                       "pct_of_total": {
                         "type": "number",
-                        "description": "占比（百分数，1 位小数）"
+                        "description": "占比（小数，SDK 已 ×0.01 换算）"
                       }
                     }
                   }
@@ -2951,7 +2951,7 @@
                       },
                       "premiumRatio": {
                         "type": "number",
-                        "description": "转股溢价率（百分比数值 4.87 = +4.87%，可为负）"
+                        "description": "转股溢价率（小数，0.0487 = +4.87%，可为负）"
                       },
                       "remainSize": {
                         "type": "number",
@@ -3091,7 +3091,7 @@
                       },
                       "addRate": {
                         "type": "number",
-                        "description": "附加/补偿利率（源 add_rate）"
+                        "description": "附加/补偿利率（小数，0.08 = 8%，源 add_rate）"
                       },
                       "asOf": {
                         "type": "string",
@@ -3312,7 +3312,8 @@
         "x-wmshare-guards": {
           "units": {
             "premiumRatio": "percent",
-            "couponIr": "percent"
+            "couponIr": "percent",
+            "addRate": "percent"
           },
           "ranges": {
             "premiumRatio": [
@@ -3322,6 +3323,10 @@
             "couponIr": [
               0,
               0.15
+            ],
+            "addRate": [
+              0,
+              100
             ]
           }
         }
@@ -3404,7 +3409,7 @@
                       },
                       "premiumRatio": {
                         "type": "number",
-                        "description": "转股溢价率（百分比数值 4.87 = +4.87%，可为负）"
+                        "description": "转股溢价率（小数，0.0487 = +4.87%，可为负）"
                       },
                       "remainSize": {
                         "type": "number",
@@ -3544,7 +3549,7 @@
                       },
                       "addRate": {
                         "type": "number",
-                        "description": "附加/补偿利率（源 add_rate）"
+                        "description": "附加/补偿利率（小数，0.08 = 8%，源 add_rate）"
                       },
                       "asOf": {
                         "type": "string",
@@ -3667,7 +3672,8 @@
         "x-wmshare-guards": {
           "units": {
             "premiumRatio": "percent",
-            "couponIr": "percent"
+            "couponIr": "percent",
+            "addRate": "percent"
           },
           "ranges": {
             "premiumRatio": [
@@ -3677,6 +3683,10 @@
             "couponIr": [
               0,
               0.15
+            ],
+            "addRate": [
+              0,
+              100
             ]
           }
         }
@@ -3766,7 +3776,7 @@
                       },
                       "premiumRatio": {
                         "type": "number",
-                        "description": "转股溢价率（百分比数值 4.87 = +4.87%，可为负）"
+                        "description": "转股溢价率（小数，0.0487 = +4.87%，可为负）"
                       },
                       "remainSize": {
                         "type": "number",
@@ -3906,7 +3916,7 @@
                       },
                       "addRate": {
                         "type": "number",
-                        "description": "附加/补偿利率（源 add_rate）"
+                        "description": "附加/补偿利率（小数，0.08 = 8%，源 add_rate）"
                       },
                       "asOf": {
                         "type": "string",
@@ -4029,7 +4039,8 @@
         "x-wmshare-guards": {
           "units": {
             "premiumRatio": "percent",
-            "couponIr": "percent"
+            "couponIr": "percent",
+            "addRate": "percent"
           },
           "ranges": {
             "premiumRatio": [
@@ -4039,6 +4050,10 @@
             "couponIr": [
               0,
               0.15
+            ],
+            "addRate": [
+              0,
+              100
             ]
           }
         }
@@ -4590,7 +4605,7 @@
       "post": {
         "operationId": "cbond_history",
         "summary": "单只转债近 N 日历史（行表：日期/收盘/成交额/转股价/剩余规模/转股价值…）。",
-        "description": "看「转股价被下修过几次、现在在哪一档」的场景：逐日给出转债收盘、、成交额、当期转股价、正股价、转股价值、剩余规模与剩余年限。快照、上线前的区间由上游自动补齐。、单位：率=小数、额=元、价=元（``ranges`` 已声明六项量级界）。近端窗、完整（上游约 90 文档滚动窗），全历史无源——更早的转股价变动走公告链、（``event_rows_of()`` 带 PDF 链接）。、底层目录函数 `cbond.history`。SDK 调用：`cli.cbond.history(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "看「转股价被下修过几次、现在在哪一档」的场景：逐日给出转债收盘、、成交额、当期转股价、正股价、转股价值、剩余规模与剩余年限。快照、上线前的区间由上游自动补齐。、单位：率=小数、额=元、价=元（``premiumRatio`` 上游为百分数，SDK 已、统一换算为小数——4.16.x 起 ``cbond`` 全域同刻度，历史版本透传百分数，、升级后数值 ÷100）。近端窗完整（上游约 90 文档滚动窗），全历史无源、——更早的转股价变动走公告链（``event_rows_of()`` 带 PDF 链接）。、底层目录函数 `cbond.history`。SDK 调用：`cli.cbond.history(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -4649,7 +4664,7 @@
                       },
                       "premiumRatio": {
                         "type": "number",
-                        "description": "溢价率（百分数口径）"
+                        "description": "溢价率（小数）"
                       },
                       "convertedRatio": {
                         "type": "number",
@@ -4683,7 +4698,14 @@
           }
         },
         "x-wmshare-guards": {
+          "units": {
+            "premiumRatio": "percent"
+          },
           "ranges": {
+            "premiumRatio": [
+              -100,
+              1000
+            ],
             "convertedRatio": [
               0,
               1
@@ -4720,7 +4742,7 @@
       "post": {
         "operationId": "cbond_market",
         "summary": "转债市场截面统计（4 字段 dict：只数 / 价格中位数 / 溢价率中位数 / 折价只数）。",
-        "description": "「今天转债市场整体贵不贵」的场景：全市场转债价中位数（元）、溢价率、中位数（**百分数口径**，可为负）、折价（溢价率为负）只数。剔除无价、与已到期券。、与 ``board()`` 的分工：``board()`` 是逐债行面板（可排序筛选）；、``market()`` 是全市场 4 个聚合数字，一次拿到市场温度。、只读最新快照，不跑 live overlay、不逐债读 K，成本极低。、底层目录函数 `cbond.market`。SDK 调用：`cli.cbond.market(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "「今天转债市场整体贵不贵」的场景：全市场转债价中位数（元）、溢价率、中位数（**小数**，0.03 = 3%，可为负）、折价（溢价率为负）只数。剔除无价、与已到期券。、与 ``board()`` 的分工：``board()`` 是逐债行面板（可排序筛选）；、``market()`` 是全市场 4 个聚合数字，一次拿到市场温度。、只读最新快照，不跑 live overlay、不逐债读 K，成本极低。、底层目录函数 `cbond.market`。SDK 调用：`cli.cbond.market(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -4755,7 +4777,7 @@
                     },
                     "premiumMedian": {
                       "type": "number",
-                      "description": "溢价率中位数（百分数口径，可为负）"
+                      "description": "溢价率中位数（小数，0.03 = 3%，可为负）"
                     },
                     "discountN": {
                       "type": "integer",
@@ -15743,7 +15765,7 @@
       "post": {
         "operationId": "equity_query_release_holders",
         "summary": "历史解禁股东（前 N 大，按新增上市股份降序）。",
-        "description": "返回 ``{rows, total, shown, truncated}``——``total`` 是该标的全量股东、行数，可能到数千（网下配售获配对象逐个账户一行：公募产品/社保组合/、年金/保险资管，300910 实测 6,133 行）。``truncated=True`` 时务必标、「前 N 大」而不是完整名单。、**截断在 SDK 侧做**：源的 ``limit`` 只约束季度文档数，不约束数组、元素数（实测 cap=60 仍回 6,133 行），故 SDK 取回后按数组切片。、``rows`` 行键为**源端大写透传**（LIMITED_HOLDER_NAME / FREE_SHARES_TYPE /、ADD_LISTING_SHARES / ADD_LISTING_CAP / ACTUAL_LISTED_SHARES /、RESIDUAL_LIMITED_SHARES / LOCK_MONTH / PLAN_FEATURE）。、底层目录函数 `equity.query_release_holders`。SDK 调用：`cli.equity.query_release_holders(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "返回 ``{rows, total, shown, truncated}``——``total`` 是该标的全量股东、行数，可能到数千（网下配售获配对象逐个账户一行：公募产品/社保组合/、年金/保险资管，300910 实测 6,133 行）。``truncated=True`` 时务必标、「前 N 大」而不是完整名单。、**截断在 SDK 侧做**：源的 ``limit`` 只约束季度文档数，不约束数组、元素数（实测 cap=60 仍回 6,133 行），故 SDK 取回后按数组切片。、``rows`` 行键为**源端大写透传**（LIMITED_HOLDER_NAME / FREE_SHARES_TYPE /、ADD_LISTING_SHARES / ADD_LISTING_CAP / ACTUAL_LISTED_SHARES /、RESIDUAL_LIMITED_SHARES / LOCK_MONTH / PLAN_FEATURE）。单位为**基础、单位**（股 / 元，2026-12-04 实测 300910：ADD_LISTING_SHARES=1.06 亿股、、ADD_LISTING_CAP=50.9 亿元）——注意与 ``query_release_batches()`` 的、万股/亿元原始单位不是同一套量纲，跨接口 join 前先换算。、底层目录函数 `equity.query_release_holders`。SDK 调用：`cli.equity.query_release_holders(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "参考数据"
         ],

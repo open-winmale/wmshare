@@ -40,13 +40,13 @@
 - `buyback.snapshot`: {"ranges": {"exec_1y": [0, 1000000000000.0], "exec_total": [0, 1000000000000.0], "plan_1y": [0, 1000000000000.0], "plan_1y_cancel": [0, 1000000000000.0], "plan_total": [0, 1000000000000.0], "plan_total_cancel": [0, 1000000000000.0]}}
 - `calendar.days`: {"checks": ["date_iso"]}
 - `calendar.next`: {"checks": ["date_iso"]}
-- `cbond.board`: {"ranges": {"couponIr": [0, 0.15], "premiumRatio": [-100, 1000]}, "units": {"couponIr": "percent", "premiumRatio": "percent"}}
+- `cbond.board`: {"ranges": {"addRate": [0, 100], "couponIr": [0, 0.15], "premiumRatio": [-100, 1000]}, "units": {"addRate": "percent", "couponIr": "percent", "premiumRatio": "percent"}}
 - `cbond.counts`: {"ranges": {"callHits": [0, 30], "putHits": [0, 30], "resetHits": [0, 30]}}
-- `cbond.history`: {"ranges": {"close": [0, 2000], "convertPrice": [0, 2000], "convertedRatio": [0, 1], "remainSize": [0, 100000000000.0], "remainingYears": [0, 100], "stockPrice": [0, 5000], "transferValue": [0, 2000]}}
-- `cbond.latest_quotes`: {"ranges": {"couponIr": [0, 0.15], "premiumRatio": [-100, 1000]}, "units": {"couponIr": "percent", "premiumRatio": "percent"}}
+- `cbond.history`: {"ranges": {"close": [0, 2000], "convertPrice": [0, 2000], "convertedRatio": [0, 1], "premiumRatio": [-100, 1000], "remainSize": [0, 100000000000.0], "remainingYears": [0, 100], "stockPrice": [0, 5000], "transferValue": [0, 2000]}, "units": {"premiumRatio": "percent"}}
+- `cbond.latest_quotes`: {"ranges": {"addRate": [0, 100], "couponIr": [0, 0.15], "premiumRatio": [-100, 1000]}, "units": {"addRate": "percent", "couponIr": "percent", "premiumRatio": "percent"}}
 - `cbond.latest_share`: {"ranges": {"convertedRatio": [0, 1]}}
 - `cbond.market`: {"ranges": {"discountN": [0, 2000], "premiumMedian": [-100, 1000]}, "units": {"premiumMedian": "percent"}}
-- `cbond.of_stock`: {"ranges": {"couponIr": [0, 0.15], "premiumRatio": [-100, 1000]}, "units": {"couponIr": "percent", "premiumRatio": "percent"}}
+- `cbond.of_stock`: {"ranges": {"addRate": [0, 100], "couponIr": [0, 0.15], "premiumRatio": [-100, 1000]}, "units": {"addRate": "percent", "couponIr": "percent", "premiumRatio": "percent"}}
 - `cbond.one_quote`: {"ranges": {"couponIr": [0, 0.15], "premiumRatio": [-100, 1000]}, "units": {"couponIr": "percent", "premiumRatio": "percent"}}
 - `cbond.price_steps`: {"checks": ["price_step_change"], "ranges": {"change": [-1, 5], "prev": [0, 10000], "price": [0, 10000]}}
 - `cbond.quote_list`: {"ranges": {"coupon_ir": [0, 0.15], "premium_ratio": [-100, 1000]}, "units": {"coupon_ir": "percent", "premium_ratio": "percent"}}
@@ -1942,7 +1942,7 @@ python3 -c "import wmshare; print(wmshare.load().metric('\$PE_TTM_LAST'))"
 | `disc.bonus`（分红） | 分红历史明细、最近一次分红、指定报告期分红、财报期每股分红、财报期每股分红（截至日）… | dps=每股股利（本币；cn=元 / us=美元，按行 ccy 字段为准）；total=元（窗口合计金额）；window=如 "3y" / "5y" 窗口字符串；rate=小数（0.03 = 3%） |
 | `disc.events`（业绩披露事件） | 业绩预告历史、最新业绩预告、业绩快报历史、最新业绩快报、财报预约披露历史… | money=元（预告/快报区间与单期金额）；yoy=小数（0.1467 = 14.67%；SDK 自动由脚本的百分数口径换算）；date=YYYY-MM-DD |
 | `disc.filings`（定期报告清单） | 定期报告列表、最新一条定期报告 | date=YYYY-MM-DD |
-| `disc.income`（收息） | 全市场收息排行（四维评分+档位+股息分排序）、收息诊断（原生批量：评分逐项解释+静态下限复原+榜内位置）、分红日历（窗口查全市场分红事件）、收益拆解（≤10 票批量：总收益=价格+股息贡献）、收益拆解（单票）… | rate=小数（0.05 = 5%；股息率/支付率/分位/国债收益率同口径）；score=分（0~100，档位 ≥75 strong / ≥60 good / ≥45 watch / <45 avoid）；mv=亿元；amount=元；dps=元/股 |
+| `disc.income`（收息） | 全市场收息排行（四维评分+档位+股息分排序）、收息诊断（原生批量：评分逐项解释+静态下限复原+榜内位置）、分红日历（窗口查全市场分红事件）、收益拆解（≤10 票批量：总收益=价格+股息贡献）、收益拆解（单票）… | rate=小数（0.05 = 5%；股息率/支付率/分位/国债收益率同口径）；score=分（0~100，档位 ≥75 strong / ≥60 good / ≥45 watch / <45 avoid）；mv=元（2026-12-04 实测 000651 mv=2.24e11 元≈2238 亿——标签曾是「亿元」属错标，值本来就是元）；amount=元；dps=元/股 |
 | `disc.notice`（公告） | 单票公告列表、近期公告（全市场）、按类别查公告、指定日期公告、按日期区间查公告… | window=枚举 "7d"\|"1m"\|"3m"\|"6m"\|"1y"\|"3y"\|"5y" 或天数整数；date=YYYY-MM-DD |
 | `disc.pdf_doc`（公告 PDF 全文） | PDF 文档检索、读 PDF 提取正文、读财报 markdown/经营评述、PDF 文档状态、按原文链接定位文档… | date=YYYY-MM-DD；text=预览正文默认前 4000 字（TEXT_PREVIEW），截断时 text_truncated=true |
 | `disc.workout`（契约套利） | 进行中契约套利看板、单票契约套利条款 | price=元（公告对价/现价） |
@@ -3938,7 +3938,7 @@ cli.holdertrade.by_symbol("600519", limit=10)
 | `stockPrice` | float? | — | — | 正股现价（元） |
 | `stockRoe` | float? | — | — | 正股 ROE |
 | `transferValue` | float? | — | — | 转股价值（元） |
-| `premiumRatio` | float? | 百分数→小数 | [-100, 1000] | 转股溢价率（百分比数值 4.87 = +4.87%，可为负） |
+| `premiumRatio` | float? | 百分数→小数 | [-100, 1000] | 转股溢价率（小数，0.0487 = +4.87%，可为负） |
 | `remainSize` | float? | — | — | 未转股余额（元） |
 | `issueScale` | float? | — | — | 发行规模（元） |
 | `couponExplain` | string? | — | — | 票面利率说明（含分年票息表） |
@@ -3973,7 +3973,7 @@ cli.holdertrade.by_symbol("600519", limit=10)
 | `suitability` | string | — | — | 适当性要求 |
 | `maturityCallPrice` | float? | — | — | 到期赎回价（元） |
 | `payPerYear` | float? | — | — | 每年付息次数 |
-| `addRate` | float? | — | — | 附加/补偿利率（源 add_rate） |
+| `addRate` | float? | 百分数→小数 | [0, 100] | 附加/补偿利率（小数，0.08 = 8%，源 add_rate） |
 | `asOf` | string? | — | — | 快照日 YYYY-MM-DD |
 | `chg20d` | float? | — | — | 转债 20 日涨跌幅（小数） |
 | `bias20` | float? | — | — | 转债 20 日乖离率 |
@@ -4055,7 +4055,7 @@ cli.cbond.board()
 | `stockPrice` | float? | — | — | 正股现价（元） |
 | `stockRoe` | float? | — | — | 正股 ROE |
 | `transferValue` | float? | — | — | 转股价值（元） |
-| `premiumRatio` | float? | 百分数→小数 | [-100, 1000] | 转股溢价率（百分比数值 4.87 = +4.87%，可为负） |
+| `premiumRatio` | float? | 百分数→小数 | [-100, 1000] | 转股溢价率（小数，0.0487 = +4.87%，可为负） |
 | `remainSize` | float? | — | — | 未转股余额（元） |
 | `issueScale` | float? | — | — | 发行规模（元） |
 | `couponExplain` | string? | — | — | 票面利率说明（含分年票息表） |
@@ -4090,7 +4090,7 @@ cli.cbond.board()
 | `suitability` | string | — | — | 适当性要求 |
 | `maturityCallPrice` | float? | — | — | 到期赎回价（元） |
 | `payPerYear` | float? | — | — | 每年付息次数 |
-| `addRate` | float? | — | — | 附加/补偿利率（源 add_rate） |
+| `addRate` | float? | 百分数→小数 | [0, 100] | 附加/补偿利率（小数，0.08 = 8%，源 add_rate） |
 | `asOf` | string? | — | — | 快照日 YYYY-MM-DD |
 | `chg20d` | float? | — | — | 转债 20 日涨跌幅（小数） |
 | `bias20` | float? | — | — | 转债 20 日乖离率 |
@@ -4151,7 +4151,7 @@ cli.cbond.latest_quotes()
 | `stockPrice` | float? | — | — | 正股现价（元） |
 | `stockRoe` | float? | — | — | 正股 ROE |
 | `transferValue` | float? | — | — | 转股价值（元） |
-| `premiumRatio` | float? | 百分数→小数 | [-100, 1000] | 转股溢价率（百分比数值 4.87 = +4.87%，可为负） |
+| `premiumRatio` | float? | 百分数→小数 | [-100, 1000] | 转股溢价率（小数，0.0487 = +4.87%，可为负） |
 | `remainSize` | float? | — | — | 未转股余额（元） |
 | `issueScale` | float? | — | — | 发行规模（元） |
 | `couponExplain` | string? | — | — | 票面利率说明（含分年票息表） |
@@ -4186,7 +4186,7 @@ cli.cbond.latest_quotes()
 | `suitability` | string | — | — | 适当性要求 |
 | `maturityCallPrice` | float? | — | — | 到期赎回价（元） |
 | `payPerYear` | float? | — | — | 每年付息次数 |
-| `addRate` | float? | — | — | 附加/补偿利率（源 add_rate） |
+| `addRate` | float? | 百分数→小数 | [0, 100] | 附加/补偿利率（小数，0.08 = 8%，源 add_rate） |
 | `asOf` | string? | — | — | 快照日 YYYY-MM-DD |
 | `chg20d` | float? | — | — | 转债 20 日涨跌幅（小数） |
 | `bias20` | float? | — | — | 转债 20 日乖离率 |
@@ -4455,7 +4455,7 @@ cli.cbond.counts("123291")
 | `convertPrice` | float? | — | [0, 2000] | 转股价（元） |
 | `transferValue` | float? | — | [0, 2000] | 转股价值（元） |
 | `stockPrice` | float? | — | [0, 5000] | 正股收盘价（元） |
-| `premiumRatio` | float | — | — | 溢价率（百分数口径） |
+| `premiumRatio` | float? | 百分数→小数 | [-100, 1000] | 溢价率（小数） |
 | `convertedRatio` | float? | — | [0, 1] | 已转股比例（小数） |
 | `remainingYears` | float? | — | [0, 100] | 剩余年限（年） |
 | `remainSize` | float? | — | [0, 1e+11] | 剩余规模（元） |
@@ -4481,7 +4481,7 @@ cli.cbond.history("123291", n=30)
 |---|---|---|---|---|
 | `n` | int | — | — | 计入截面的只数（剔除无价与已到期） |
 | `priceMedian` | float | — | — | 转债价中位数（元） |
-| `premiumMedian` | float | 百分数→小数 | [-100, 1000] | 溢价率中位数（百分数口径，可为负） |
+| `premiumMedian` | float | 百分数→小数 | [-100, 1000] | 溢价率中位数（小数，0.03 = 3%，可为负） |
 | `discountN` | int | — | [0, 2000] | 折价只数（溢价率为负） |
 
 **示例**
@@ -9363,8 +9363,8 @@ cli.info.profile("600519")
 - `equity.query_holdernum`（最新股东户数）：total_num_ratio 为股东户数环比变化率，可为负（户数减少），下界取 -1；原下界 0 会让默认调用抛 DataError
 - `equity.query_holdernum_history`（股东户数历史序列）：raw 层单票多期档（600519 实测 108 期，2001-12-31 起）；清洗层按期分档只留最新快照；raw 比例为百分数，规范化后与 query_holdernum 同为小数；total_num_ratio 上界 1e5（小数）：次新股首期户数可从个位数跳到数万户，实测 301269 首期 +8535 倍，属真实口径；缺值不补 0；end_date 截断为 YYYY-MM-DD
 - `equity.query_institution_detail`（机构持股明细）：**边界**：仅 A 股；看机构家数/合计占比的时序用 cli.equity.query_institution_summary；沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。
-- `equity.query_release_batches`（限售解禁批次明细）：源 cn.xsjjjjpc.PROPS：「限售解禁-解禁批次」，含历史与待解禁，字段比 query_release（gdyjxsjj）厚得多——解禁市值/当日价/20日涨跌/批内持有人数/余量递推；覆盖实测（2026-12-03，8 票抽样）：本接口 7/8 有数共 94 行；query_release 仅 4/8 有数共 11 行（600519/600900 旧源为空）；待解禁批次的 cap_yi 是按抓取日现价估的，不是解禁日真实市值——用它做「解禁冲击」时要标估算；a20_pct 对未发生批次恒 nil；free_pct 可 >100%：表示这批解禁量大于现有流通盘（次新股常态）
-- `equity.query_release_holders`（历史解禁股东（前 N 大））：**limit 必须由 SDK/脚本侧切片**：store.query 的 limit 对该源不生效（2026-12-03 实测 cap=60 仍回 6133 行）——源是 LIST 形态，limit 只约束季度文档数、unwrap 后不约束数组元素数；该源单票可到数千行（网下配售获配对象逐个账户一行：公募产品/社保组合/年金/保险资管），300910 实测 6133 行；源端 sortColumns=ADD_LISTING_SHARES 降序，返回的头部即前 N 大股东，不再排序；只展示前 N 大，不是完整名单——truncated=true 时务必标「前 N 大」
+- `equity.query_release_batches`（限售解禁批次明细）：源 cn.xsjjjjpc.PROPS：「限售解禁-解禁批次」，含历史与待解禁，字段比 query_release（gdyjxsjj）厚得多——解禁市值/当日价/20日涨跌/批内持有人数/余量递推；单位豁免登记（2026-12-04）：本函数字段为**原始单位**——`_wan` 后缀=万股、`_pct` 后缀=百分数（57.55=57.55%）、`cap_yi`=亿元，字段名后缀自描述、不做基础单位换算（ranges 按原生量纲标定守护）；与 query_release（已基础单位）不是同一套量纲，跨函数 join 勿混用；覆盖实测（2026-12-03，8 票抽样）：本接口 7/8 有数共 94 行；query_release 仅 4/8 有数共 11 行（600519/600900 旧源为空）；待解禁批次的 cap_yi 是按抓取日现价估的，不是解禁日真实市值——用它做「解禁冲击」时要标估算；a20_pct 对未发生批次恒 nil；free_pct 可 >100%：表示这批解禁量大于现有流通盘（次新股常态）
+- `equity.query_release_holders`（历史解禁股东（前 N 大））：**limit 必须由 SDK/脚本侧切片**：store.query 的 limit 对该源不生效（2026-12-03 实测 cap=60 仍回 6133 行）——源是 LIST 形态，limit 只约束季度文档数、unwrap 后不约束数组元素数；该源单票可到数千行（网下配售获配对象逐个账户一行：公募产品/社保组合/年金/保险资管），300910 实测 6133 行；源端 sortColumns=ADD_LISTING_SHARES 降序，返回的头部即前 N 大股东，不再排序；只展示前 N 大，不是完整名单——truncated=true 时务必标「前 N 大」；大写键单位（2026-12-04 实测 300910）：ADD_LISTING_SHARES / ACTUAL_LISTED_SHARES = 股、ADD_LISTING_CAP = 元（基础单位，无需换算）——与 fmt_release_holders 的 add_wan/add_cap_yi（万股/亿元）不是同一套键
 - `equity.query_buyback_plan`（回购方案全览）：仅 A 股有方案面；港股标的返回空表（港股回购数据走 cli.equity.buyback_snapshot 的 exec_* 口径）
 - `equity.query_buyback_detail`（回购执行明细）：仅 A 股有明细面；港股标的返回空表（走 cli.equity.buyback_snapshot）
 - `buyback.snapshot`（回购六口径快照）：金额 ranges 为结构性宽界（上界=万亿，拦 ×1e6 以上数量级错位；A股无单票累计回购破千亿）， 待 live 分布实测后收紧；CN 已实施口径=方案最新累计（近1年按更新日期近似）；HK 为明细逐日精确加总 （原币直加不换汇率）；注销式口径仅 CN（方案目的字段仅外部行情源提供）；依赖 sys/buyback 库（sys/init 预载）；窗口=滚动 365 天事件窗，命名 _1Y 对齐 HAS_BUYBACK_*M 惯例，TTM 保留给财报报告期口径

@@ -9607,7 +9607,8 @@
           "internal": false,
           "units": {
             "premiumRatio": "percent",
-            "couponIr": "percent"
+            "couponIr": "percent",
+            "addRate": "percent"
           },
           "ranges": {
             "premiumRatio": [
@@ -9617,6 +9618,10 @@
             "couponIr": [
               0,
               0.15
+            ],
+            "addRate": [
+              0,
+              100
             ]
           },
           "checks": [],
@@ -9691,7 +9696,7 @@
               "name": "premiumRatio",
               "type": "float64",
               "optional": true,
-              "desc": "转股溢价率（百分比数值 4.87 = +4.87%，可为负）",
+              "desc": "转股溢价率（小数，0.0487 = +4.87%，可为负）",
               "unit": "百分数→小数",
               "range": [
                 -100,
@@ -9911,7 +9916,12 @@
               "name": "addRate",
               "type": "float64",
               "optional": true,
-              "desc": "附加/补偿利率（源 add_rate）"
+              "desc": "附加/补偿利率（小数，0.08 = 8%，源 add_rate）",
+              "unit": "百分数→小数",
+              "range": [
+                0,
+                100
+              ]
             },
             {
               "name": "asOf",
@@ -10262,7 +10272,8 @@
           "internal": false,
           "units": {
             "premiumRatio": "percent",
-            "couponIr": "percent"
+            "couponIr": "percent",
+            "addRate": "percent"
           },
           "ranges": {
             "premiumRatio": [
@@ -10272,6 +10283,10 @@
             "couponIr": [
               0,
               0.15
+            ],
+            "addRate": [
+              0,
+              100
             ]
           },
           "checks": [],
@@ -10346,7 +10361,7 @@
               "name": "premiumRatio",
               "type": "float64",
               "optional": true,
-              "desc": "转股溢价率（百分比数值 4.87 = +4.87%，可为负）",
+              "desc": "转股溢价率（小数，0.0487 = +4.87%，可为负）",
               "unit": "百分数→小数",
               "range": [
                 -100,
@@ -10566,7 +10581,12 @@
               "name": "addRate",
               "type": "float64",
               "optional": true,
-              "desc": "附加/补偿利率（源 add_rate）"
+              "desc": "附加/补偿利率（小数，0.08 = 8%，源 add_rate）",
+              "unit": "百分数→小数",
+              "range": [
+                0,
+                100
+              ]
             },
             {
               "name": "asOf",
@@ -10745,7 +10765,8 @@
           "internal": false,
           "units": {
             "premiumRatio": "percent",
-            "couponIr": "percent"
+            "couponIr": "percent",
+            "addRate": "percent"
           },
           "ranges": {
             "premiumRatio": [
@@ -10755,6 +10776,10 @@
             "couponIr": [
               0,
               0.15
+            ],
+            "addRate": [
+              0,
+              100
             ]
           },
           "checks": [],
@@ -10829,7 +10854,7 @@
               "name": "premiumRatio",
               "type": "float64",
               "optional": true,
-              "desc": "转股溢价率（百分比数值 4.87 = +4.87%，可为负）",
+              "desc": "转股溢价率（小数，0.0487 = +4.87%，可为负）",
               "unit": "百分数→小数",
               "range": [
                 -100,
@@ -11049,7 +11074,12 @@
               "name": "addRate",
               "type": "float64",
               "optional": true,
-              "desc": "附加/补偿利率（源 add_rate）"
+              "desc": "附加/补偿利率（小数，0.08 = 8%，源 add_rate）",
+              "unit": "百分数→小数",
+              "range": [
+                0,
+                100
+              ]
             },
             {
               "name": "asOf",
@@ -11737,7 +11767,7 @@
               "name": "premiumRatio",
               "type": "float64",
               "optional": true,
-              "desc": "转股溢价率（百分比数值 4.87 = +4.87%，可为负）",
+              "desc": "转股溢价率（小数，0.0487 = +4.87%，可为负）",
               "unit": "百分数→小数",
               "range": [
                 -100,
@@ -12073,8 +12103,14 @@
           "cn": "转债近 N 日历史（快照+债 K；快照上线前区间自动补齐）",
           "layer": "L0",
           "internal": false,
-          "units": {},
+          "units": {
+            "premiumRatio": "percent"
+          },
           "ranges": {
+            "premiumRatio": [
+              -100,
+              1000
+            ],
             "convertedRatio": [
               0,
               1
@@ -12155,8 +12191,13 @@
             {
               "name": "premiumRatio",
               "type": "float64",
-              "optional": false,
-              "desc": "溢价率（百分数口径）"
+              "optional": true,
+              "desc": "溢价率（小数）",
+              "unit": "百分数→小数",
+              "range": [
+                -100,
+                1000
+              ]
             },
             {
               "name": "convertedRatio",
@@ -12309,7 +12350,7 @@
               "name": "premiumMedian",
               "type": "float64",
               "optional": false,
-              "desc": "溢价率中位数（百分数口径，可为负）",
+              "desc": "溢价率中位数（小数，0.03 = 3%，可为负）",
               "unit": "百分数→小数",
               "range": [
                 -100,
@@ -17195,7 +17236,7 @@
               "name": "pct_of_total",
               "type": "float64",
               "optional": false,
-              "desc": "占比（百分数，1 位小数）"
+              "desc": "占比（小数，SDK 已 ×0.01 换算）"
             }
           ]
         },

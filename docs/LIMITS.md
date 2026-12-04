@@ -118,7 +118,7 @@ Mongo 集合可运行时覆盖，运营可调）——任何写死的表格都�
 | ~~`cli.etf.nav`~~ | ~~`net_asset` 实测约 9.49e18 元~~ **已闭环 2026-12-03**：根因是 SDK `apply_facade_units` 对期间 MAP（`{date, net_asset}`）二次换算（948.72 亿 → 9.49e18），非上游异常 | 已返回真实元值；`data.note` 置空分支保留作上游真异常兜底 | 正常使用；若仍见 `note` 说明上游确有量级问题 |
 | 股本族长历史 | 全史重算后残余约 695 万行 pre-2022-11 尾巴；上游「流通股份」恒等于「总股份」，无逐日无限售源 | `total_mv = close × total_share` 行内恒等；`circ_mv == total_mv` | 2022-11 前的 `circ_mv` 不当真实自由流通市值使用 |
 | 估值 PE band | 约 1,319 票 + 34,440 行 PE 快照永久缺档（上游 Mongo standalone 无 oplog，日志兜底不可行） | 缺值如实为缺，不补 0、不外推 | 这些票/行的长历史估值分位按缺值处理 |
-| 单位口径审计 | 40 项未定论（RAW-NOTED 27 + SAMPLE-NULL 13） | 未声明字段按基础单位透传，不替调用方猜测 | 需要精确单位时读 `cat.metric(native=True)` / `units.yaml` overrides，或用 `_units="native"` 自判 |
+| 单位口径审计 | `audit_units matrix` 快照（2026-12-04，覆盖 22 面）：未定论 344（RAW-NOTED 309 + SAMPLE-NULL 35）+ FIX-PERCENT 5 候选，**WRONG-DECL=0**；数字随矩阵扩面增长，多为 raw 视图元数据/缺数占位（如 `hold_ratio_cn` 仅存在于 raw 视图、fmt 层已剥离，门面合同无此字段，不补声明以免悬空） | 未声明字段按基础单位透传，不替调用方猜测 | 需要精确单位时读 `cat.metric()` 的声明 + `units.yaml` overrides，或用 `cli.call(..., _units="native")` / `cli.indicator.get(native=True)` 自判原始值 |
 
 以上缺口均在上游数据面；本仓只做声明与登记，不做无依据的修复承诺。
 
