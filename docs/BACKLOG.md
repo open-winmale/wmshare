@@ -15,16 +15,17 @@
 | 规则 | 数量 | 含义 | 处置 |
 |---|---|---|---|
 | R2 单位 | 64 | 数值字段 cn 无单位词、units 未声明（money/share/ratio 三类） | P0/P1 按域补 |
-| R5 旧名 | 39 | 裸 `close`/`percent`/`pct`/`turnover`/`mv`/`position`（存量约定不一） | P1 命名迁移（新名+别名，5.0 移除） |
+| R5 旧名 | 39 | 裸 `close`/`percent`/`pct`/`turnover`/`mv`/`position`（存量约定不一） | P1 命名迁移（**直接改 canonical，无别名期**——2026-12-05 用户定谳） |
 | R3 容器 | 15 | 数组字段无行字段说明（rows/items/series/base…） | P0 清单已补 11（嵌套管线）；余 15 逐域补 |
 | R4 时点 | 18 | 行情类字段接口未声明 实时/EOD/交易日/as_of | P0 补 boundary 一句 |
 | R6 锚点 | 1 | 派生比值无锚点字段/公式 | 随 R5 迁移一并处理 |
 
 分档：
 - **P0（4.19.0 本批）**：highlow v2（口径/last_price/window_high-low/rows 说明）已清 0；
-  生成器嵌套行字段修复（11 接口）；门禁 + 规范 + allowlist 上线。
+  **4.19.0 收口追加：highlow 行字段 canonical-only（删 close/pct/turnover/mv/position 别名，
+  无 5.0.0 过渡）**；生成器嵌套行字段修复（11 接口）；门禁 + 规范 + allowlist 上线。
 - **P1**：R2 单位与 R4 时点按高频域（kline/moneyflow/toplist/screener/board/valuation）先清；
-  R5 命名迁移按域分批（新名 + 旧名 deprecated 同值别名，5.0.0 移除）。
+  R5 命名迁移按域分批（**直接改 canonical 名，CHANGELOG Breaking 登记，无别名期**）。
 - **P2**：低频参考数据域补齐。
 
 每次清欠后跑 `python tools/audit_field_spec.py --write-allowlist` 收缩冻结清单，

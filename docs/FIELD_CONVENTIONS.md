@@ -2,6 +2,7 @@
 
 > 适用范围：`docs_visible` 接口的**返回字段**（行字段与信封字段）的命名、单位、时点声明与容器形状。
 > 违反本规范的存量接口登记在 `tools/audit_field_spec.py` 的 allowlist，只降不增；新增接口零容忍（CI 硬门禁 `tools/validate_field_spec.py`）。
+> **别名政策（2026-12-05 用户定谳）：不留兼容期**——新接口出厂即 canonical-only，禁止输出「旧名别名（5.0 移除）」过渡条目；存量旧名直接改名（CHANGELOG Breaking 登记），不设双名期。board.highlow 4.19.0 起为示范（19 canonical 行键）。
 
 ## 1. 字段字典（canonical 名）
 
@@ -56,7 +57,7 @@
 
 ## 5. 反例库（来自真实返修）
 
-- ① `close` 被用作「盘中实时最新价」——名不符实，用户无法判断是收盘还是现价。→ 改 `last_price`，`close` 降为别名。
+- ① `close` 被用作「盘中实时最新价」——名不符实，用户无法判断是收盘还是现价。→ 改 `last_price`（2026-12-05 起直接改名，不再保留别名）。
 - ② `position` 只给 0–1 比值、不给窗口高/低——用户看到 `position=1` 不知道新高是多少钱。→ 补 `window_high/window_low/pct_to_high`。
 - ③ `rows` 只写「当页个股行」，行字段说明被生成器丢弃——用户对着 JSON 猜字段。→ 容器字段必须声明 `items.fields`（生成器已修）。
 

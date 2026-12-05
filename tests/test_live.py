@@ -1277,12 +1277,12 @@ def test_board_highlow(cli):
     df = rows.to_dict("records") if hasattr(rows, "to_dict") else list(rows)
     assert len(df) <= 20
     for r in df:
-        pos = r.get("position")
+        pos = r.get("range_position")
         if pos is not None:
-            assert 0.99 <= float(pos) <= 1.0, f"hi60 position 越界：{pos}"
-    positions = [float(r["position"]) for r in df
-                 if r.get("position") is not None]
-    assert positions == sorted(positions, reverse=True), "hi60 缺省应 position 降序"
+            assert 0.99 <= float(pos) <= 1.0, f"hi60 range_position 越界：{pos}"
+    positions = [float(r["range_position"]) for r in df
+                 if r.get("range_position") is not None]
+    assert positions == sorted(positions, reverse=True), "hi60 缺省应 range_position 降序"
 
     lo = _call_or_xfail(lambda: cli.board.highlow("lo60", size=5))
     assert lo["data"]["direction"] == "low"
@@ -1298,13 +1298,13 @@ def test_board_highlow(cli):
         rr = r["data"]["rows"]
         rdf = rr.to_dict("records") if hasattr(rr, "to_dict") else list(rr)
         for row in rdf:
-            pos = row.get("position")
+            pos = row.get("range_position")
             if pos is None:
                 continue
             if direction == "high":
-                assert 0.99 <= float(pos) <= 1.0, f"{ind} position 越界：{pos}"
+                assert 0.99 <= float(pos) <= 1.0, f"{ind} range_position 越界：{pos}"
             else:
-                assert 0.0 <= float(pos) <= 0.01, f"{ind} position 越界：{pos}"
+                assert 0.0 <= float(pos) <= 0.01, f"{ind} range_position 越界：{pos}"
 
     with pytest.raises(Exception) as ei:
         cli.board.highlow("hi52w")

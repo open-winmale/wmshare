@@ -26,7 +26,7 @@
 - `blocktrade.by_symbol`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
 - `board.concept_list`: {"ranges": {"count": [0, 5000]}}
 - `board.concept_members`: {"ranges": {"close": [0, 10000.0], "percent": [-2, 2]}}
-- `board.highlow`: {"ranges": {"amount": [0, 100000000000.0], "close": [0, 10000.0], "float_mv": [0, 10000000000000.0], "high": [0, 10000.0], "last_price": [0, 10000.0], "low": [0, 10000.0], "mv": [0, 10000000000000.0], "open": [0, 10000.0], "pct": [-1, 1], "pct_chg": [-1, 1], "pct_to_high": [-1, 1], "position": [0, 1], "range_position": [0, 1], "total_mv": [0, 10000000000000.0], "turnover": [0, 1], "turnover_rate": [0, 1], "window_high": [0, 10000.0], "window_low": [0, 10000.0]}}
+- `board.highlow`: {"ranges": {"amount": [0, 100000000000.0], "float_mv": [0, 10000000000000.0], "high": [0, 10000.0], "last_price": [0, 10000.0], "low": [0, 10000.0], "open": [0, 10000.0], "pct_chg": [-1, 1], "pct_to_high": [-1, 1], "range_position": [0, 1], "total_mv": [0, 10000000000000.0], "turnover_rate": [0, 1], "window_high": [0, 10000.0], "window_low": [0, 10000.0]}}
 - `board.limit_pool`: {"ranges": {"amount": [0, 1000000000000.0], "close": [0, 10000.0], "high": [0, 10000.0], "pct_chg": [-0.3, 0.3], "streak": [0, 100], "turnover_rate": [0, 1]}}
 - `board.limit_pool_by_symbol`: {"ranges": {"amount": [0, 1000000000000.0], "close": [0, 10000.0], "high": [0, 10000.0], "pct_chg": [-0.3, 0.3], "streak": [0, 100], "turnover_rate": [0, 1]}}
 - `board.market_breadth`: {"checks": ["breadth_alive"], "ranges": {"above_ma20_ratio": [0, 1], "above_ma60_ratio": [0, 1], "alive": [0, 20000], "amount": [0, 20000000000000.0], "broken_limit_up": [0, 5000], "cybz_chg": [-0.3, 0.3], "down": [0, 20000], "down_ratio": [0, 1], "flat": [0, 20000], "hi60": [0, 20000], "hi_lo_60_diff": [-20000, 20000], "hs300_chg": [-0.3, 0.3], "limit_down": [0, 5000], "limit_up": [0, 5000], "lo60": [0, 20000], "max_streak": [0, 100], "median_chg": [-0.3, 0.3], "prev_limit_up_premium": [-0.5, 0.5], "promotion_rate": [0, 1], "seal_rate": [0, 1], "shzs_chg": [-0.3, 0.3], "star50_chg": [-0.3, 0.3], "streak_up": [0, 5000], "szcz_chg": [-0.3, 0.3], "up": [0, 20000], "up_ratio": [0, 1]}}
@@ -4064,7 +4064,7 @@ cli.board.limit_pool_by_symbol("600519", limit=5)
 | `indicator` | string | 是 | — | 榜单方向与窗口：``hi20``/``lo20``（20 日）、``hi60``/``lo60``（60 日）、``hi90``/``lo90``（90 日）、``hi240``/``lo240``（240 日≈一年）<br>取值：`hi20`—20 日新高榜（收盘价 20 日位置 ≥ 0.99）、`lo20`—20 日新低榜（位置 ≤ 0.01）、`hi60`—60 日新高榜（位置 ≥ 0.99；与市场广度 hi60 家数同口径）、`lo60`—60 日新低榜（位置 ≤ 0.01）、`hi90`—90 日新高榜（位置 ≥ 0.99）、`lo90`—90 日新低榜（位置 ≤ 0.01）、`hi240`—240 日（≈一年）新高榜（位置 ≥ 0.99；要求满 240 根日K）、`lo240`—240 日（≈一年）新低榜（位置 ≤ 0.01；要求满 240 根日K） |
 | `page` | integer | 否 | `1` | 页码（1 起） |
 | `size` | integer | 否 | `20` | 每页行数（1–100，缺省 20） |
-| `sort` | string | 否 | `'position'` | 排序列（canonical 与旧名都接受）：``range_position``/``position``（缺省）、``pct_chg``/``pct``、``amount``、``total_mv``/``mv``、``turnover_rate``/``turnover``<br>取值：`range_position`—窗口位置（canonical，缺省；hi* 降序/lo* 升序）、`position`—[旧名别名=range_position，计划 5.0.0 移除]、`pct_chg`—涨跌幅（canonical）、`pct`—[旧名别名=pct_chg]、`amount`—成交额、`total_mv`—总市值（canonical）、`mv`—[旧名别名=total_mv]、`turnover_rate`—换手率（canonical）、`turnover`—[旧名别名=turnover_rate] |
+| `sort` | string | 否 | `'range_position'` | 排序列（canonical）：``range_position``（缺省）、``pct_chg``、``amount``、``total_mv``、``turnover_rate``<br>取值：`range_position`—窗口位置（缺省；hi* 降序/lo* 升序）、`pct_chg`—涨跌幅、`amount`—成交额、`total_mv`—总市值、`turnover_rate`—换手率 |
 | `desc` | boolean | 否 | `None` | 降序开关；``None``（缺省）= 榜单语义（hi* 降序、lo* 升序） |
 | `min_amount` | number | 否 | `0.0` | 成交额下限（元，缺省 0 不过滤流动性） |
 | `exclude_st` | boolean | 否 | `True` | 剔除 ST（缺省 True） |
@@ -4082,8 +4082,9 @@ cli.board.limit_pool_by_symbol("600519", limit=5)
 | `page` | int | — | — | 页码 |
 | `size` | int | — | — | 每页行数 |
 | `pages` | int | — | — | 总页数 |
-| `sort` | string | — | — | 排序列 |
+| `sort` | string | — | — | 排序列（range_position/pct_chg/amount/total_mv/turnover_rate） |
 | `desc` | bool | — | — | 排序方向 |
+| `as_of` | string | — | — | 行情交易日 YYYY-MM-DD（空=未取到） |
 | `rows` | array | — | — | 当页数据行（≤size 条；行字段见下） |
 | ↳ `symbol` | string | — | — | 证券代码（6 位） |
 | ↳ `name` | string | — | — | 证券简称 |
@@ -4104,11 +4105,6 @@ cli.board.limit_pool_by_symbol("600519", limit=5)
 | ↳ `window_low` | float? | — | [0, 10000] | 窗口最低价（元，前复权日K；截至 as_of，与 range_position 同源同锚） |
 | ↳ `pct_to_high` | float? | — | [-1, 1] | 距窗口最高价（小数，=last_price/window_high−1；最新价创窗口新高时为正） |
 | ↳ `range_position` | float? | — | [0, 1] | 收盘价在窗口区间的位置（0–1；≥0.99 新高/≤0.01 新低） |
-| ↳ `close` | float? | — | [0, 10000] | [旧名别名=last_price，计划 5.0.0 移除] |
-| ↳ `pct` | float? | — | [-1, 1] | [旧名别名=pct_chg，计划 5.0.0 移除] |
-| ↳ `turnover` | float? | — | [0, 1] | [旧名别名=turnover_rate，计划 5.0.0 移除] |
-| ↳ `mv` | float? | — | [0, 1e+13] | [旧名别名=total_mv，计划 5.0.0 移除] |
-| ↳ `position` | float? | — | [0, 1] | [旧名别名=range_position，计划 5.0.0 移除] |
 
 **示例**
 

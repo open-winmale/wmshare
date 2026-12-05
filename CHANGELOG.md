@@ -61,7 +61,7 @@ turnover/turnover_rate、mv/float_mv/mv_free/market_cap；close 混指最新价�
 
 - `board.highlow` 口径文档写清：最近一个交易日（as_of）**收盘价**在窗口（前复权
   日K，截至 as_of）中的位置 ≥0.99/≤0.01 = 新高/新低，**不是盘中突破**；240 需满
-  240 根；行情列盘中实时、选样 EOD。`sort` 同时接受 canonical 名与旧名。
+  240 根；行情列盘中实时、选样 EOD。`sort` 缺省 `range_position`，只收 canonical 名。
 - `window_high/window_low/pct_to_high` 口径修正（script `b43faa49`+`d4d72e98`，极值随索引列物化）：极值与
   `range_position` **同源同锚（截至 as_of 的 EOD 日K）**，此前裸 `$MAX_DAY_N`
   在 eval 会话锚报告期会给出数周前的极值；因 `last_price` 是实时价，最新价创窗口
@@ -69,11 +69,15 @@ turnover/turnover_rate、mv/float_mv/mv_free/market_cap；close 混指最新价�
 - 字段契约存量冻结：首轮审计 137 项/70 接口进 `tools/field_spec_allowlist.json`
   （只降不增），分档清欠登记 `docs/BACKLOG.md`。
 
-### Deprecated
+### Removed
 
-- `board.highlow` 行字段旧名 `close/pct/turnover/mv/position` → 新名
-  `last_price/pct_chg/turnover_rate/total_mv/range_position`（同值别名并存，
-  计划 **5.0.0** 移除；`docs/COMPATIBILITY.md` 已登记）。
+- **`board.highlow` 旧名别名字段（发布前定谳取消兼容期）**：`close/pct/turnover/
+  mv/position` 五个别名键与信封冗余键 `asof`（只留 `as_of`）自 4.19.0 起**不存在**
+  ——别名未发布即删，无 5.0.0 过渡；行字段为 19 个 canonical 键
+  （`last_price/pct_chg/turnover_rate/total_mv/float_mv/range_position` 等）。
+  `sort` 参数只收 `range_position/pct_chg/amount/total_mv/turnover_rate`（缺省
+  `range_position`）。字段契约政策同步改为「canonical-only、无别名期」
+  （`docs/FIELD_CONVENTIONS.md`；`docs/COMPATIBILITY.md` §4 已改记）。
 
 ## [4.18.0] - 2026-12-05
 

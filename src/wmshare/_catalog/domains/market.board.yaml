@@ -371,37 +371,28 @@ functions:
       - name: sort
         type: string
         required: false
-        default: position
-        desc: 排序列（缺省 position）
+        default: range_position
+        desc: 排序列（缺省 range_position；canonical-only，无旧名别名）
         options:
-          - {value: range_position, desc: 窗口位置（canonical，缺省；hi* 降序/lo* 升序）}
-          - {value: position, desc: '[旧名别名=range_position，计划 5.0.0 移除]'}
-          - {value: pct_chg, desc: 涨跌幅（canonical）}
-          - {value: pct, desc: '[旧名别名=pct_chg]'}
+          - {value: range_position, desc: 窗口位置（缺省；hi* 降序/lo* 升序）}
+          - {value: pct_chg, desc: 涨跌幅}
           - {value: amount, desc: 成交额}
-          - {value: total_mv, desc: 总市值（canonical）}
-          - {value: mv, desc: '[旧名别名=total_mv]'}
-          - {value: turnover_rate, desc: 换手率（canonical）}
-          - {value: turnover, desc: '[旧名别名=turnover_rate]'}
+          - {value: total_mv, desc: 总市值}
+          - {value: turnover_rate, desc: 换手率}
       - {name: desc, type: bool, required: false, desc: 降序开关；缺省 hi*=true、lo*=false（榜单语义：最强/最弱在前）}
       - {name: min_amount, type: float, required: false, default: 0, desc: 成交额下限（元，过滤流动性）}
       - {name: exclude_st, type: bool, required: false, default: true, desc: 剔除 ST}
       - {name: exclude_new, type: bool, required: false, default: true, desc: 剔除上市不足 0.25 年（20/60/90 窗口的短史票主要靠它挡；240 窗口另有满 240 根门闩）}
     ranges:
       range_position: [0, 1]
-      position: [0, 1]
       pct_chg: [-1, 1]
-      pct: [-1, 1]
       turnover_rate: [0, 1]
-      turnover: [0, 1]
       last_price: [0, 1.0e+4]
-      close: [0, 1.0e+4]
       open: [0, 1.0e+4]
       high: [0, 1.0e+4]
       low: [0, 1.0e+4]
       amount: [0, 1.0e+11]
       total_mv: [0, 1.0e+13]
-      mv: [0, 1.0e+13]
       float_mv: [0, 1.0e+13]
       window_high: [0, 1.0e+4]
       window_low: [0, 1.0e+4]
@@ -420,8 +411,9 @@ functions:
           - {name: page, type: int, cn: 页码}
           - {name: size, type: int, cn: 每页行数}
           - {name: pages, type: int, cn: 总页数}
-          - {name: sort, type: string, cn: 排序列}
+          - {name: sort, type: string, cn: 排序列（range_position/pct_chg/amount/total_mv/turnover_rate）}
           - {name: desc, type: bool, cn: 排序方向}
+          - {name: as_of, type: string, cn: 行情交易日 YYYY-MM-DD（空=未取到）}
           - name: rows
             type: array
             cn: 当页数据行（≤size 条；行字段见下）
@@ -448,12 +440,7 @@ functions:
                 - {name: window_low, type: float64, cn: 窗口最低价（元，前复权日K；截至 as_of，与 range_position 同源同锚）, optional: true}
                 - {name: pct_to_high, type: float64, cn: 距窗口最高价（小数，=last_price/window_high−1；最新价创窗口新高时为正）, optional: true}
                 - {name: range_position, type: float64, cn: 收盘价在窗口区间的位置（0–1；≥0.99 新高/≤0.01 新低）, optional: true}
-                - {name: close, type: float64, cn: '[旧名别名=last_price，计划 5.0.0 移除]', optional: true}
-                - {name: pct, type: float64, cn: '[旧名别名=pct_chg，计划 5.0.0 移除]', optional: true}
-                - {name: turnover, type: float64, cn: '[旧名别名=turnover_rate，计划 5.0.0 移除]', optional: true}
-                - {name: mv, type: float64, cn: '[旧名别名=total_mv，计划 5.0.0 移除]', optional: true}
-                - {name: position, type: float64, cn: '[旧名别名=range_position，计划 5.0.0 移除]', optional: true}
-    example: 'board.highlow("hi60", 1, 20, "position", true)'
+    example: 'board.highlow("hi60", 1, 20, "range_position", true)'
     notes:
       - 口径：range_position=（最近交易日收盘价−N日最低价）/（N日最高价−N日最低价）∈[0,1]（N∈20/60/90/240；前复权日K、截至 as_of），≥0.99 即新高、≤0.01 即新低（与市场广度 hi60/lo60 家数同口径，**不是盘中突破**）；window_high/low 已随行返回（截至 as_of，与 range_position 同源同锚；最新价创窗口新高时 pct_to_high>0），无需另查
       - 时效：选样/range_position 为 EOD（盘中=上一交易日收盘榜，当日 17:30 后盖回）；last_price/open/high/low/pct_chg/amount/turnover_rate/total_mv/float_mv 为盘中实时行情。240 窗口要求满 240 根日K（不足自动落榜）；52 周（250 日）不提供（SDK hi52w/lo52w 抛 UsageError）

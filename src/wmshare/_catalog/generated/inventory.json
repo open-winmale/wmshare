@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "b43faa49",
+ "upstream_rev": "e1eb8834",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -819,7 +819,7 @@
   {
    "name": "board.highlow",
    "cn": "新高/新低个股截面（盘口异动，EOD；20/60/90/240日窗口）",
-   "example": "board.highlow(\"hi60\", 1, 20, \"position\", true)",
+   "example": "board.highlow(\"hi60\", 1, 20, \"range_position\", true)",
    "returns": "MAP · 分页信封（total/page/size/pages/rows；额=元、率/位置=小数）",
    "returns_shape": {
     "kind": "object",
@@ -868,7 +868,7 @@
      {
       "name": "sort",
       "type": "string",
-      "cn": "排序列 position/pct/amount/mv/turnover"
+      "cn": "排序列 range_position/pct_chg/amount/total_mv/turnover_rate"
      },
      {
       "name": "desc",
@@ -876,7 +876,7 @@
       "cn": "是否降序（默认 hi*=true/lo*=false）"
      },
      {
-      "name": "asof",
+      "name": "as_of",
       "type": "string",
       "cn": "行情交易日 YYYY-MM-DD（空=未取到）"
      },
@@ -995,36 +995,6 @@
          "name": "range_position",
          "type": "float64",
          "cn": "收盘价在窗口区间的位置（0–1；≥0.99 新高/≤0.01 新低）",
-         "optional": true
-        },
-        {
-         "name": "close",
-         "type": "float64",
-         "cn": "[旧名别名=last_price，5.0 移除]",
-         "optional": true
-        },
-        {
-         "name": "pct",
-         "type": "float64",
-         "cn": "[旧名别名=pct_chg，5.0 移除]",
-         "optional": true
-        },
-        {
-         "name": "turnover",
-         "type": "float64",
-         "cn": "[旧名别名=turnover_rate，5.0 移除]",
-         "optional": true
-        },
-        {
-         "name": "mv",
-         "type": "float64",
-         "cn": "[旧名别名=total_mv，5.0 移除]",
-         "optional": true
-        },
-        {
-         "name": "position",
-         "type": "float64",
-         "cn": "[旧名别名=range_position，5.0 移除]",
          "optional": true
         }
        ]

@@ -41,7 +41,7 @@
 
 | 旧写法 | 新写法 | 起始 | 状态 |
 |---|---|---|---|
-| `board.highlow` 行字段 `close` / `pct` / `turnover` / `mv` / `position` | `last_price` / `pct_chg` / `turnover_rate` / `total_mv` / `range_position`（旧名同值别名保留，计划 **5.0.0** 移除） | 4.19.0 | 生效（纯增量：新名与旧名并存同值；含新增 `open/high/low/float_mv/window_days/window_high/window_low/pct_to_high`） |
+| `board.highlow` 行字段 `close` / `pct` / `turnover` / `mv` / `position` | `last_price` / `pct_chg` / `turnover_rate` / `total_mv` / `range_position`；**4.19.0 起 canonical-only、无别名**（别名从未发布即删除，无 5.0.0 过渡；4.19.0 曾计划保留别名至 5.0.0，发布前定谳取消） | 4.19.0 | 生效（行字段 19 canonical 键；含新增 `open/high/low/float_mv/window_days/window_high/window_low/pct_to_high`） |
 | `cli.call(..., _df=True)` | 门面默认 DataFrame；底层用 `_raw=True` 取原始行 | 2.0.0 | 已移除（调用即报 `UsageError`） |
 | `cli.kline.bars(..., _df=False)` | 同上（`_df` 参数已废除） | 2.0.0 | 已移除 |
 | `_units="native"` 之外的原生单位默认 | 默认基础单位（率=小数/额=元/量=股） | 2.0.0 | 已切换（逃生口 `_units="native"` / `native=True`） |

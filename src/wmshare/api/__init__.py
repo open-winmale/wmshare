@@ -5839,7 +5839,7 @@ class BoardApi(_Api):
         indicator: str,
         page: int = 1,
         size: int = 20,
-        sort: str = "position",
+        sort: str = "range_position",
         desc: bool | None = None,
         min_amount: float = 0.0,
         exclude_st: bool = True,
@@ -5869,18 +5869,16 @@ class BoardApi(_Api):
         ``pct_to_high`` = last_price/window_high − 1；因 last_price 是实时价，
         最新价创出窗口新高时 ``pct_to_high`` 为正（as_of 窗口极值尚未含当日）。
 
-        字段命名遵循 ``docs/FIELD_CONVENTIONS.md``：``last_price``（最新价，不是收盘价）、
-        ``pct_chg``/``turnover_rate``/``total_mv``/``float_mv``/``range_position``。
-        兼容期保留旧名同值别名 ``close/pct/turnover/mv/position``（计划 5.0.0 移除，
-        见 docs/COMPATIBILITY.md）。
+        字段命名遵循 ``docs/FIELD_CONVENTIONS.md``，canonical-only 无旧名别名
+        （4.19.0 起）：``last_price``（最新价，不是收盘价）、``pct_chg``/
+        ``turnover_rate``/``total_mv``/``float_mv``/``range_position``。
 
         :param indicator: 榜单方向与窗口：``hi20``/``lo20``（20 日）、``hi60``/``lo60``
             （60 日）、``hi90``/``lo90``（90 日）、``hi240``/``lo240``（240 日≈一年）
         :param page: 页码（1 起）
         :param size: 每页行数（1–100，缺省 20）
-        :param sort: 排序列（canonical 与旧名都接受）：``range_position``/``position``
-            （缺省）、``pct_chg``/``pct``、``amount``、``total_mv``/``mv``、
-            ``turnover_rate``/``turnover``
+        :param sort: 排序列（canonical）：``range_position``（缺省）、``pct_chg``、
+            ``amount``、``total_mv``、``turnover_rate``
         :param desc: 降序开关；``None``（缺省）= 榜单语义（hi* 降序、lo* 升序）
         :param min_amount: 成交额下限（元，缺省 0 不过滤流动性）
         :param exclude_st: 剔除 ST（缺省 True）
@@ -5909,12 +5907,11 @@ class BoardApi(_Api):
             raise LimitError(
                 f"board.highlow: page={page_n}/size={size_n} 超出 1..100/页"
                 "（data.total 全量命中翻页，page 递增即可）", code="limit")
-        if str(sort or "position") not in (
-                "position", "range_position", "pct", "pct_chg",
-                "amount", "mv", "total_mv", "turnover", "turnover_rate"):
+        if str(sort or "range_position") not in (
+                "range_position", "pct_chg", "amount", "total_mv", "turnover_rate"):
             raise UsageError(
-                f"board.highlow: sort 只接受 range_position/position、pct_chg/pct、"
-                f"amount、total_mv/mv、turnover_rate/turnover，收到 {sort!r}",
+                f"board.highlow: sort 只接受 range_position/pct_chg/amount/"
+                f"total_mv/turnover_rate，收到 {sort!r}",
                 code="params")
         kwargs: dict[str, Any] = {
             "indicator": ind, "page": page_n, "size": size_n, "sort": sort,
@@ -5940,7 +5937,7 @@ class BoardApi(_Api):
             "rows": _out(res.get("rows") or [], raw=_raw, _fields=_fields),
         }
         return _envelope(True, data,
-                         as_of=str(res.get("as_of") or res.get("asof") or ""),
+                         as_of=str(res.get("as_of") or ""),
                          freshness="eod")
 
 

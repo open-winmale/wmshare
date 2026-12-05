@@ -9333,24 +9333,16 @@
               "name": "sort",
               "type": "string",
               "required": false,
-              "default": "'position'",
-              "desc": "排序列（canonical 与旧名都接受）：``range_position``/``position``（缺省）、``pct_chg``/``pct``、``amount``、``total_mv``/``mv``、``turnover_rate``/``turnover``",
+              "default": "'range_position'",
+              "desc": "排序列（canonical）：``range_position``（缺省）、``pct_chg``、``amount``、``total_mv``、``turnover_rate``",
               "options": [
                 {
                   "value": "range_position",
-                  "desc": "窗口位置（canonical，缺省；hi* 降序/lo* 升序）"
-                },
-                {
-                  "value": "position",
-                  "desc": "[旧名别名=range_position，计划 5.0.0 移除]"
+                  "desc": "窗口位置（缺省；hi* 降序/lo* 升序）"
                 },
                 {
                   "value": "pct_chg",
-                  "desc": "涨跌幅（canonical）"
-                },
-                {
-                  "value": "pct",
-                  "desc": "[旧名别名=pct_chg]"
+                  "desc": "涨跌幅"
                 },
                 {
                   "value": "amount",
@@ -9358,19 +9350,11 @@
                 },
                 {
                   "value": "total_mv",
-                  "desc": "总市值（canonical）"
-                },
-                {
-                  "value": "mv",
-                  "desc": "[旧名别名=total_mv]"
+                  "desc": "总市值"
                 },
                 {
                   "value": "turnover_rate",
-                  "desc": "换手率（canonical）"
-                },
-                {
-                  "value": "turnover",
-                  "desc": "[旧名别名=turnover_rate]"
+                  "desc": "换手率"
                 }
               ]
             },
@@ -9407,7 +9391,7 @@
             "全市场轮询「哪些票**收盘**创 N 日新高/新低」的入口：`hi*`/`lo*` 各取一榜， N ∈ {20, 60, 90, 240}（240 交易日≈一年）。判定口径：**最近一个交易日 （`as_of`）的收盘价**在前复权日K窗口中的相对位置 `range_position` ≥0.99 为新高、≤0.01 为新低——不是盘中突破，与 `market_breadth()` 的 hi60/lo60 家数同口径；240 窗口要求满 240 根日K （不足自动落榜）。52 周（250 日）不提供：`hi52w/lo52w` 抛 `UsageError`。",
             "时点：选样与 `range_position` 为 **EOD**（盘中调用返回上一交易日收盘榜， 当日 17:30 后盖回当日）；`last_price/open/high/low/pct_chg/amount/ turnover_rate/total_mv/float_mv` 为**盘中实时**行情，收盘后等于当日收盘。 要纯实时快照用 `cli.kline.live()`。",
             "`rows` 是**当前页数据行**（≤`size` 条）：`total` 为全市场命中家数、 `pages` = ceil(total/size)、`page` 从 1 起翻页；行字段含义见下表 （API.md/站点「输出字段」逐列列出，含单位）。`window_high/window_low` 给出所选窗口的前复权极值（**截至 as_of**，与 `range_position` 同源同锚）， `pct_to_high` = last_price/window_high − 1；因 last_price 是实时价， 最新价创出窗口新高时 `pct_to_high` 为正（as_of 窗口极值尚未含当日）。",
-            "字段命名遵循 `docs/FIELD_CONVENTIONS.md`：`last_price`（最新价，不是收盘价）、 `pct_chg`/`turnover_rate`/`total_mv`/`float_mv`/`range_position`。 兼容期保留旧名同值别名 `close/pct/turnover/mv/position`（计划 5.0.0 移除， 见 docs/COMPATIBILITY.md）。"
+            "字段命名遵循 `docs/FIELD_CONVENTIONS.md`，canonical-only 无旧名别名 （4.19.0 起）：`last_price`（最新价，不是收盘价）、`pct_chg`/ `turnover_rate`/`total_mv`/`float_mv`/`range_position`。"
           ],
           "returns": {
             "kind": "object",
@@ -9465,13 +9449,19 @@
                 "name": "sort",
                 "type": "string",
                 "unit": null,
-                "desc": "排序列"
+                "desc": "排序列（range_position/pct_chg/amount/total_mv/turnover_rate）"
               },
               {
                 "name": "desc",
                 "type": "bool",
                 "unit": null,
                 "desc": "排序方向"
+              },
+              {
+                "name": "as_of",
+                "type": "string",
+                "unit": null,
+                "desc": "行情交易日 YYYY-MM-DD（空=未取到）"
               },
               {
                 "name": "rows",
@@ -9592,36 +9582,6 @@
                     "type": "float",
                     "unit": null,
                     "desc": "收盘价在窗口区间的位置（0–1；≥0.99 新高/≤0.01 新低）"
-                  },
-                  {
-                    "name": "close",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "[旧名别名=last_price，计划 5.0.0 移除]"
-                  },
-                  {
-                    "name": "pct",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "[旧名别名=pct_chg，计划 5.0.0 移除]"
-                  },
-                  {
-                    "name": "turnover",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "[旧名别名=turnover_rate，计划 5.0.0 移除]"
-                  },
-                  {
-                    "name": "mv",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "[旧名别名=total_mv，计划 5.0.0 移除]"
-                  },
-                  {
-                    "name": "position",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "[旧名别名=range_position，计划 5.0.0 移除]"
                   }
                 ]
               }
@@ -9653,7 +9613,7 @@
               "symbol": "600519",
               "xs_lines": [
                 "xs.require(\"sys/board/init.xs\")",
-                "return board.highlow(\"hi60\", 1, 20, \"position\", true, 0.0, true, true)"
+                "return board.highlow(\"hi60\", 1, 20, \"range_position\", true, 0.0, true, true)"
               ],
               "args": {
                 "print.plain": true

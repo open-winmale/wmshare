@@ -10392,15 +10392,7 @@
               0,
               1
             ],
-            "position": [
-              0,
-              1
-            ],
             "pct_chg": [
-              -1,
-              1
-            ],
-            "pct": [
               -1,
               1
             ],
@@ -10408,15 +10400,7 @@
               0,
               1
             ],
-            "turnover": [
-              0,
-              1
-            ],
             "last_price": [
-              0,
-              10000.0
-            ],
-            "close": [
               0,
               10000.0
             ],
@@ -10437,10 +10421,6 @@
               100000000000.0
             ],
             "total_mv": [
-              0,
-              10000000000000.0
-            ],
-            "mv": [
               0,
               10000000000000.0
             ],
@@ -10515,13 +10495,19 @@
               "name": "sort",
               "type": "string",
               "optional": false,
-              "desc": "排序列"
+              "desc": "排序列（range_position/pct_chg/amount/total_mv/turnover_rate）"
             },
             {
               "name": "desc",
               "type": "bool",
               "optional": false,
               "desc": "排序方向"
+            },
+            {
+              "name": "as_of",
+              "type": "string",
+              "optional": false,
+              "desc": "行情交易日 YYYY-MM-DD（空=未取到）"
             },
             {
               "name": "rows",
@@ -10642,36 +10628,6 @@
                   "type": "float64",
                   "optional": true,
                   "desc": "收盘价在窗口区间的位置（0–1；≥0.99 新高/≤0.01 新低）"
-                },
-                {
-                  "name": "close",
-                  "type": "float64",
-                  "optional": true,
-                  "desc": "[旧名别名=last_price，计划 5.0.0 移除]"
-                },
-                {
-                  "name": "pct",
-                  "type": "float64",
-                  "optional": true,
-                  "desc": "[旧名别名=pct_chg，计划 5.0.0 移除]"
-                },
-                {
-                  "name": "turnover",
-                  "type": "float64",
-                  "optional": true,
-                  "desc": "[旧名别名=turnover_rate，计划 5.0.0 移除]"
-                },
-                {
-                  "name": "mv",
-                  "type": "float64",
-                  "optional": true,
-                  "desc": "[旧名别名=total_mv，计划 5.0.0 移除]"
-                },
-                {
-                  "name": "position",
-                  "type": "float64",
-                  "optional": true,
-                  "desc": "[旧名别名=range_position，计划 5.0.0 移除]"
                 }
               ]
             }

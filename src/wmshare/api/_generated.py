@@ -33,7 +33,7 @@ class _Ns:
 
 # object-kind 返回结构（字段级类型；复合字段退化 Any）
 BoardConcepts_ofRow = TypedDict("BoardConcepts_ofRow", {"symbol": str, "name": str, "tags": Any})
-BoardHighlowRow = TypedDict("BoardHighlowRow", {"ok": bool, "indicator": str, "window": str, "direction": str, "total": int, "page": int, "size": int, "pages": int, "sort": str, "desc": bool, "rows": Any})
+BoardHighlowRow = TypedDict("BoardHighlowRow", {"ok": bool, "indicator": str, "window": str, "direction": str, "total": int, "page": int, "size": int, "pages": int, "sort": str, "desc": bool, "as_of": str, "rows": Any})
 BonusQuery_lastRow = TypedDict("BonusQuery_lastRow", {"sas": NotRequired[str], "dps": NotRequired[float], "total": NotRequired[float], "announce_date": NotRequired[str], "ex_div_date": NotRequired[str], "pay_date": NotRequired[str], "content": NotRequired[str], "payout_ratio": NotRequired[float]})
 BonusQuery_at_sasRow = TypedDict("BonusQuery_at_sasRow", {"sas": NotRequired[str], "dps": NotRequired[float], "total": NotRequired[float], "announce_date": NotRequired[str], "ex_div_date": NotRequired[str], "pay_date": NotRequired[str], "content": NotRequired[str], "payout_ratio": NotRequired[float]})
 BonusSnapshotRow = TypedDict("BonusSnapshotRow", {"symbol": str, "name": str, "industry": str, "quote_date": str, "is_suspend": bool, "yield_ttm": float, "yield_lyr": float, "yield_3y_avg": float, "yield_3y_min": float, "yield_3y_trend": str, "pct_yield_3y": float, "payout_ttm": float, "dps_ttm": float, "pe_ttm": float, "mv": float, "bonus_ttm": float, "bonus_total": float, "bonus_3y_trend": str, "bonus_npts_rate": float})
@@ -270,13 +270,13 @@ class BoardNS(_Ns):
             kw["limit"] = limit
         return _out(self._client.call("board.limit_pool_by_symbol", **kw, _raw=_raw), _raw)
 
-    def highlow(self, indicator: str, page: int = 1, size: int = 20, sort: str = 'position', desc: bool | None = None, min_amount: float = 0, exclude_st: bool = True, exclude_new: bool = True, _raw: bool = False) -> BoardHighlowRow | dict[str, Any]:
+    def highlow(self, indicator: str, page: int = 1, size: int = 20, sort: str = 'range_position', desc: bool | None = None, min_amount: float = 0, exclude_st: bool = True, exclude_new: bool = True, _raw: bool = False) -> BoardHighlowRow | dict[str, Any]:
         """盘口异动——新高/新低个股截面（20/60/90/240 日窗口）
 
 :param indicator: 榜单方向与窗口（4 档窗口 × 新高/新低，枚举见取值）
 :param page: 页码（1 起）
 :param size: 每页行数（1–100，缺省 20）
-:param sort: 排序列（缺省 position）
+:param sort: 排序列（缺省 range_position；canonical-only，无旧名别名）
 :param desc: 降序开关；缺省 hi*=true、lo*=false（榜单语义：最强/最弱在前）
 :param min_amount: 成交额下限（元，过滤流动性）
 :param exclude_st: 剔除 ST
