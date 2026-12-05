@@ -1110,6 +1110,6 @@ FRIENDLY_INDEX，API.md/api_pack/站点不渲染。本批补齐（核心接口 2
   误伤风险点：`:param` 续行会被误判为尾段，逐个手工过。
 - **LONG-INTRO 32 个**：单段 >200 字的混排 intro（kline.bars/screener.query/
   kline.snapshot 等）——按「概述短段化、细节进 when_to_use/boundary」拆写。
-- **fund.statements/fund.estimates 6 条**：与并行会话写冲突让位，协调后补填。
+- ~~fund.statements/fund.estimates 6 条~~：冲突让位后已随组三补齐（现无缺料源接口）。
 - 两项均为软规范（audit 报告不拦门禁）；结构规范（when_to_use/boundary/options）
   已翻硬（validate_doc_spec 挂 AGENTS 门禁清单 + ci.yml gates）。
