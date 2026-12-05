@@ -16982,7 +16982,7 @@
             "回测取历史收盘价序列",
             "某票过去一年的量价数据"
           ],
-          "boundary": "要前复权/后复权价用 cli.kline.bars(adj=...)(组合面)；要分钟级用 cli.kline.min_bars。"
+          "boundary": "日K为交易日 EOD 收盘口径（每交易日收盘后更新，盘中不含当日未收盘 bar；要盘中实时价用 cli.kline.live）；要前复权/后复权价用 cli.kline.bars(adj=...)(组合面)；要分钟级用 cli.kline.min_bars。"
         },
         {
           "name": "kline.query_bars_period",
@@ -17346,7 +17346,7 @@
             "最新成交量、成交额",
             "盘中盯盘做价格提醒"
           ],
-          "boundary": "要历史日K用 cli.kline.bars；要多票一起看用 cli.kline.batch_live；分钟级分时用 cli.kline.min1。"
+          "boundary": "盘中实时快照（最新一根日K，含当日实时价/量/额；收盘后=当日收盘）；要历史日K用 cli.kline.bars；要多票一起看用 cli.kline.batch_live；分钟级分时用 cli.kline.min1。"
         },
         {
           "name": "kline.query_last_live_many",

@@ -127,7 +127,7 @@ def test_llms_has_both_via_inlined_api_md():
     完全在余量内，故两字段一并进入（对 Agent 更有用）。此测试锁死该事实与预算。
     """
     text = (REPO / "llms-full.txt").read_text(encoding="utf-8")
-    assert "**边界**：要前复权" in text, "llms-full 应带 boundary"
+    assert "**边界**：" in text, "llms-full 应带 boundary（经 API.md 内联）"
     assert "算某票的近 20 日均线" in text, "llms-full 经 API.md 内联带问法"
     size = len(text.encode("utf-8"))
     import importlib.util as _iu

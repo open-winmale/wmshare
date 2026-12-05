@@ -2041,7 +2041,7 @@ K 线序列（日/周/月）→ DataFrame：date/open/high/low/close/volume/amou
 - 回测取历史收盘价序列
 - 某票过去一年的量价数据
 
-**边界**：要前复权/后复权价用 cli.kline.bars(adj=...)(组合面)；要分钟级用 cli.kline.min_bars。
+**边界**：日K为交易日 EOD 收盘口径（每交易日收盘后更新，盘中不含当日未收盘 bar；要盘中实时价用 cli.kline.live）；要前复权/后复权价用 cli.kline.bars(adj=...)(组合面)；要分钟级用 cli.kline.min_bars。
 
 **输入参数**
 
@@ -2163,7 +2163,7 @@ cli.kline.last("600519")
 - 最新成交量、成交额
 - 盘中盯盘做价格提醒
 
-**边界**：要历史日K用 cli.kline.bars；要多票一起看用 cli.kline.batch_live；分钟级分时用 cli.kline.min1。
+**边界**：盘中实时快照（最新一根日K，含当日实时价/量/额；收盘后=当日收盘）；要历史日K用 cli.kline.bars；要多票一起看用 cli.kline.batch_live；分钟级分时用 cli.kline.min1。
 
 **输入参数**
 
@@ -10858,12 +10858,12 @@ cli.info.profile("600519")
 - `intl.query_delisted`（美股退市池清单）：delist_date 上游不可得（逐票日线反推被 1 次/分钟限频实锤否决，2.3 万票 ≈16 天连续轮询）——行内不含，勿猜；回测生存偏差用途=拿池子做「当时活着」的票集，配 list_date 过滤上市前段
 - `intl.query_etf_list`（美股ETF清单）：日 K 采集腿暂缓（2026-12-03 拍板）——本清单只读控制面；日线启用时复用 kline.bars（BACKLOG 美股 ETF 行）
 - **行情K线 域**：复权 adj 取值 nr(不复权,默认)/qfq(前复权)/hfq(后复权)；周期 period 取值 D(日,默认)/W(周)/M(月)——周/月为服务端预派生（日期=周期末交易日）； 指数键只有日频，period 非 D 返回空数组。美股 after 原为历史快照（止于 2026-03-13）， **2026-12-02 起换源公开行情源的美股日线接口（后复权档）日更**（airflow us_kline_after 腿，基线 2016 起单因子基；基线回填完成前快照缺口段仍会缺行）。 港股 hfq 因子真实（实测 00700 累计 5.9453，ipo 起算）；指数键（index.hs300 / 399xxx 等）自动分流指数点位；指数无复权，*_adj 忽略 adj；盘中三分工：query_last_live=最新一根快照；query_bars_live=最近 n 根日 K（外部行情源）； query_min1_live=当日 1 分钟分时（有损合成采样，非逐笔 Level2）；快照入口：cli.kline.snapshot 单票快照（23 字段 MAP）；门面传 ≥3 票列表自动路由 snapshot_batch（单次 eval 按量计费），<3 票或 Client(native_batch=False) 逐票—— 目录函数本身只收单票 sym，批量请走门面列表或 kline.snapshot_batch；分时历史分工（2026-11-30；2026-12-02 三市场补齐+改窗）：query_min1_live=盘中当日 memo（休市读上一交易日；cn/hk/us 三市场，US 仅盘中 core 时段写入）；query_min_bars= 历史 seal 档（raw__min1 按市场集合，盘后落库：CN 15:40 2026-11-28 起、HK 16:40 / US 凌晨 05:40 北京时间自 2026-12 起，滚动保留近期交易日，超窗受控报错）。 两面包字段同形（trading_day/bars{t,hm,close,volume,amount,n,...}）；分时（含 query_min_bars 与 query_min1_live）语义=分钟收盘+量额，**无 OHLC**； volume/amount 为当日**累计**，分钟增量=相邻行差分（SDK 客户端一行 diff 可得，零 EC）；ETF（沪 51/52/56/58、深 159，共 1600+ 只）日线有数据；分钟线（2026-12 起） 与股票同链路：15s warm 独立 cron（ETF 权威清单缓存）+ 15:40 etf_min1_seal_cn 落同一 raw__min1/cn_kline_min 与 mkt.kline_min。min1/min_bars 已放开；query_last_live / query_bars_live 仍拦截（ETF 日 K warm 未做）。ETF 档 从上线日起累积，无上线前历史；HK/US 分钟线（2026-12-02 三市场补齐）：min1（盘中 live memo）与 min_bars（历史 seal 档）同入口；码制=港股 5 位补零（00700，hk. 前缀可选）/美股裸 ticker（AAPL）。 seal 链 min1_seal_hk（16:40）/min1_seal_us（05:40，US trading_day=刚结束的美股 交易日）；raw 落 raw__min1/{hk,us}_kline_min，V2 同集合 mkt.kline_min 靠 hk./us. 前缀区分（对 SDK 透明）。从上线日起累积，无上线前历史；query_bars_live 读预热变量而非实时请求：冷缓存返回空数组（尚未预热）， 语义不是「该标的无数据」；按防坑清单不得把空数组当 0 或静默降级， 需显式标注缓存状态，或改用 query_bars 取已入库日 K；指数键（index.hs300 / 399xxx）在 query_last_live / query_last_live_many / query_min1_live 三个个股盘中入口下无数据；上游另有 query_index_last_live / query_index_last_live_many / query_index_min1_live / query_index_min1_live_meta。 SDK 不自动改写路由，调用方须显式选指数入口；返回空 MAP 或 nil 属入口不匹配， 不得解读为「指数无行情」；返回根数：财报季 query_bars 不因披露进度截断；日频回测口径仍按已披露数据截断；脚本原生 volume 为手（仅 cn/ETF）；港美上游即股——SDK 的手×100 换算只在 market="cn" 生效，港美原值直出；换算后守护 volume×close≈amount 不变量 （query_bars_adj 为复权价，不套该不变量）；_units="native"/_raw=True 可取原值
-- `kline.query_bars`（历史 K 线）：财报季不因披露进度截断｜**边界**：要前复权/后复权价用 cli.kline.bars(adj=...)(组合面)；要分钟级用 cli.kline.min_bars。
+- `kline.query_bars`（历史 K 线）：财报季不因披露进度截断｜**边界**：日K为交易日 EOD 收盘口径（每交易日收盘后更新，盘中不含当日未收盘 bar；要盘中实时价用 cli.kline.live）；要前复权/后复权价用 cli.kline.bars(adj=...)(组合面)；要分钟级用 cli.kline.min_bars。
 - `kline.query_bars_period`（历史 K 线（周/月周期））：周/月 K 为服务端预派生（由日线聚合，日期=周期末交易日），不是客户端重采样；指数键只有日频：period 非 D 返回空数组（不静默降级成日K）；美股周/月自 2026-11 起由上游日更管线派生；更早周期为历史快照；不套 volume_amount 不变量：volume×close/amount 恒等于「期末价/期内成交均价」， 日线两者近似相等，聚合周期则天然偏离（实测月线 2,269 样本落在 [0.07, 2.59]， 周线 3,600 样本 [0.85, 1.15]）；拆股月与早年 amount 口径差异会放大到数倍， 套用 [0.4, 2.5] 会把正常序列判成单位漂移
 - `kline.query_bars_period_adj`（历史 K 线（周/月周期·复权））：close 为复权价，volume×close 与 amount 不再可比，故不套 volume_amount 不变量；复权在日线上先行完成，再按周期聚合（除权周口径比「原生 bar×周末因子」更正确）
 - `kline.query_last`（最新一根 K 线）：**边界**：返回最近一根日 K（dict 非序列）；盘中=上一交易日收盘 bar（当日 bar 收盘后才生成）；要盘中实时价用 query_last_live，要序列用 bars/query_at_anchor。
 - `kline.is_etf`（是否场内 ETF）：ETF 判定唯一入口：stocktype 数据驱动优先，号段兜底
-- `kline.query_last_live`（盘中日K快照）：**边界**：要历史日K用 cli.kline.bars；要多票一起看用 cli.kline.batch_live；分钟级分时用 cli.kline.min1。
+- `kline.query_last_live`（盘中日K快照）：**边界**：盘中实时快照（最新一根日K，含当日实时价/量/额；收盘后=当日收盘）；要历史日K用 cli.kline.bars；要多票一起看用 cli.kline.batch_live；分钟级分时用 cli.kline.min1。
 - `kline.query_last_live_many`（盘中日K批量快照）：批量与单票 query_last_live 同源同单位；apply_units 会下探到每只票的 bar， 缺此声明会使 batch_live() 的 volume 比 live() 小 100 倍且不报错｜**边界**：单票用 cli.kline.live；要 23 字段完整快照（均线/市值/标识）用 cli.kline.snapshot（列表 ≥3 票自动批量）。
 - `kline.query_bars_live`（盘中拉最近 n 根日K（外部行情源 HTTP，≠分时））：读预热变量：冷缓存返回空数组（尚未预热），不是「该标的无数据」；不得把空数组当作 0 或静默降级；需显式标注或改用 query_bars 取已入库日 K
 - `kline.query_min1_live`（当日 1 分钟分时（有损滚桶））：bars 字段口径（2026-11-26 盘中实测）：volume/amount=当日**累计**（volume 换算后为股、amount 元，累计满足 volume×close≈amount）；volume_delta/amount_delta=**当分钟增量**（volume_delta 换算后为股、amount_delta 元）；n=该分钟聚合 tick 数；旧注「每分钟成交量上游为手」有误——上游 volume 是当日累计而非每分钟，每分钟量在 volume_delta（此前未换算，漏在声明外）；ETF 同入口（2026-12 起）：独立 15s warm（ETF 权威清单缓存）写同一 memo；无上线前历史；HK/US 同入口（memo 三市场；US 仅盘中 core 时段写入，北京时间夜间查询有效； 休市读上一交易日包）。本函数历史档请用 query_min_bars（三市场同入口）；EC 警告：单票单次实测 63,726 EC（2026-12-01 live，241 桶逐行构造）；全市场遍历按票数线性放大，批量/全市场勿用；历史档用 query_min_bars（≈123 EC/票/日）｜**边界**：历史某日分时用 cli.kline.min_bars（≈123 EC/票/日）；本接口单票单次实测 ≈63,726 EC（2026-12-01），全市场遍历勿用；只有分钟收盘+量额，无 OHLC。
