@@ -7148,11 +7148,11 @@
               "options": [
                 {
                   "value": "ths_concept",
-                  "desc": "同花顺概念板块（约 386 行/日）"
+                  "desc": "ths 概念板块榜（约 386 行/日）"
                 },
                 {
                   "value": "ths_industry",
-                  "desc": "同花顺行业板块（约 90 行/日）"
+                  "desc": "ths 行业板块榜（约 90 行/日）"
                 },
                 {
                   "value": "dc",
@@ -7487,11 +7487,11 @@
               "options": [
                 {
                   "value": "ths_concept",
-                  "desc": "同花顺概念板块（约 386 行/日）"
+                  "desc": "ths 概念板块榜（约 386 行/日）"
                 },
                 {
                   "value": "ths_industry",
-                  "desc": "同花顺行业板块（约 90 行/日）"
+                  "desc": "ths 行业板块榜（约 90 行/日）"
                 },
                 {
                   "value": "dc",

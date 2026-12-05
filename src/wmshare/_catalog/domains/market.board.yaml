@@ -37,8 +37,8 @@ functions:
         required: true
         desc: 数据来源（枚举见取值）
         options:
-          - {value: ths_concept, desc: 同花顺概念板块（约 386 行/日）}
-          - {value: ths_industry, desc: 同花顺行业板块（约 90 行/日）}
+          - {value: ths_concept, desc: "ths 概念板块榜（约 386 行/日）"}
+          - {value: ths_industry, desc: "ths 行业板块榜（约 90 行/日）"}
           - {value: dc, desc: "全量概念+行业（约 1,081 行/日，content_type 区分）"}
       - {name: trade_date, type: string, required: true, desc: 交易日 YYYY-MM-DD 或 YYYYMMDD}
       - {name: limit, type: int, required: false, default: 100, desc: 返回前 N 个板块（按主力净流入降序）}
@@ -102,8 +102,8 @@ functions:
         required: true
         desc: 数据来源（枚举见取值）
         options:
-          - {value: ths_concept, desc: 同花顺概念板块（约 386 行/日）}
-          - {value: ths_industry, desc: 同花顺行业板块（约 90 行/日）}
+          - {value: ths_concept, desc: "ths 概念板块榜（约 386 行/日）"}
+          - {value: ths_industry, desc: "ths 行业板块榜（约 90 行/日）"}
           - {value: dc, desc: "全量概念+行业（约 1,081 行/日，content_type 区分）"}
       - {name: limit, type: int, required: false, default: 100, desc: 返回前 N 个板块（按主力净流入降序）}
     ranges:

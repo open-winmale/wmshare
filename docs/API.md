@@ -1669,7 +1669,7 @@ cli.toplist.by_symbol("000530", limit=10)
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `src` | string | 是 | — | ths_concept / ths_industry / dc<br>取值：`ths_concept`—同花顺概念板块（约 386 行/日）、`ths_industry`—同花顺行业板块（约 90 行/日）、`dc`—全量概念+行业（约 1,081 行/日，content_type 区分） |
+| `src` | string | 是 | — | ths_concept / ths_industry / dc<br>取值：`ths_concept`—ths 概念板块榜（约 386 行/日）、`ths_industry`—ths 行业板块榜（约 90 行/日）、`dc`—全量概念+行业（约 1,081 行/日，content_type 区分） |
 | `trade_date` | string | 是 | — | 交易日 YYYY-MM-DD（或 YYYYMMDD） |
 | `limit` | integer | 否 | `100` | 返回前 N 个板块，默认 100 |
 
@@ -1719,7 +1719,7 @@ cli.board.moneyflow(src="ths_concept", trade_date="2026-11-20", limit=10)
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `src` | string | 是 | — | ths_concept / ths_industry / dc<br>取值：`ths_concept`—同花顺概念板块（约 386 行/日）、`ths_industry`—同花顺行业板块（约 90 行/日）、`dc`—全量概念+行业（约 1,081 行/日，content_type 区分） |
+| `src` | string | 是 | — | ths_concept / ths_industry / dc<br>取值：`ths_concept`—ths 概念板块榜（约 386 行/日）、`ths_industry`—ths 行业板块榜（约 90 行/日）、`dc`—全量概念+行业（约 1,081 行/日，content_type 区分） |
 | `limit` | integer | 否 | `100` | 返回前 N 个板块，默认 100 |
 
 **输出字段**
