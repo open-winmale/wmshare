@@ -9,6 +9,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.17.2] - 2026-12-05
+
+接口文档结构化批（对齐 datayes 式分节 + 参数枚举完整罗列；全部为文档/料源变更，
+无任何运行时行为变化）。
+
+### Added
+
+- **参数枚举 `options`**：目录 yaml 参数新增 `options: [{value, desc}]`（兼容存量
+  `enum` 纯值），流入 API.md 输入参数表与 api_pack `params[].options`——枚举取值
+  完整罗列（如 board.highlow 的 indicator=hi60/lo60、sort 五列）。
+- **分节料源全量覆盖**：`when_to_use`（应用场景）/`boundary`（口径与边界）从
+  M 批 23 接口推广到 **205 个 docs_visible 接口全覆盖**；无目录位的门面
+  （equity/intl/indicator/screener 等 61 条）走新增 `DOC_SPEC` 料源。
+- **`tools/validate_doc_spec.py`（翻硬）**：when_to_use/boundary 必填 +
+  options↔门面源码白名单一致性——后续新增接口缺料源或枚举漂移直接红
+  （挂 AGENTS 门禁清单与 ci.yml gates）。
+- **`tools/audit_doc_structure.py`**：文档结构只读审计（长 intro/缺料源/丢尾段
+  清单，软规范追踪）。
+
+### Changed
+
+- `_doc_paragraphs`：`:param` 字段区后的收尾段（首个空行分隔）不再静默丢弃，
+  恢复进 intro（42 接口曾整段丢失）；`.. note::` 指令前缀剥离。
+- `gen_llms` 预算 532K→590K（when_to_use/boundary 全量料源 + API.md 内联节增长，
+  实测 578,647B；硬帽 test 同步 600K）。
+- api_pack 预算 1.6M→1.7M（同批料源增长余量）。
+
 ## [4.17.1] - 2026-12-05
 
 发布件纠偏：v4.17.0 tag 命中 gates（`docs/changelog.xml` 在 CHANGELOG 内部名
