@@ -1137,3 +1137,12 @@ FRIENDLY_INDEX，API.md/api_pack/站点不渲染。本批补齐（核心接口 2
 - ~~fund.statements/fund.estimates 6 条~~：冲突让位后已随组三补齐（现无缺料源接口）。
 - 两项均为软规范（audit 报告不拦门禁）；结构规范（when_to_use/boundary/options）
   已翻硬（validate_doc_spec 挂 AGENTS 门禁清单 + ci.yml gates）。
+
+## `statements` 经营分部合集读面（未收编）
+
+- **segments.collection 两源合集**（scripts 484aab623；skill wm-operating-segments
+  1.3.0 已带同源块）：clean 标准清洗截面 × rptdom 自研结构化并列（源生字段
+  不换算、cross_source/xg 勾稽组）——下一收编批增 `cli.statements.collection`
+  门面（EC 实测 ~10K/股，inline 探针 2026-12-05）。
+- 储量域 601088/601899 单位污染修复（fin-extract clean-1.12/engine v1.2）
+  生产装配进行中；锚值落库后同步本清单与 LIMITS 残余挂账销账。
