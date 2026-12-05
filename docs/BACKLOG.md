@@ -724,7 +724,7 @@ wmshare 侧=4.11.0（目录 1.10.0 + 门面 docstring + MCP + README/GUIDE/SKILL
   **更正**：`incomefromFeesandCommissions` 此前已由 `fees_commissions_income` 的
   `composite_hk` 认领（适配层三字段同索引），「未登记」系误判。
   **遗留**：OCI 兜底项（ableOciOther 601318 −296.6B/86.1B 大额）与 NBV 三键语义待上游。
-- **P2 `ops.*`（产销量/产能/经销商等，rptdom 内部域）未来暴露时按路线注册✅ 已收口（4.17.0，2026-12-05）**：`cli.statements.ops/ops_domains` 收编（18 域白名单二维表直读，fund.statements.yaml 1.6.0 合同）；储量域 ops.reserves 随上游 RES-001 落地（600497/601212 等 255 股普查面，601088/601899 单位污染面见上游台账）；
+- **P2 `ops.*`（产销量/产能/经销商等，内部报表域）未来暴露时按路线注册✅ 已收口（4.17.0，2026-12-05）**：`cli.statements.ops/ops_domains` 收编（18 域白名单二维表直读，fund.statements.yaml 1.6.0 合同）；储量域 ops.reserves 随上游 RES-001 落地（600497/601212 等 255 股普查面，601088/601899 单位污染面见上游台账）；
   **残余挂账**：ops.capacity 产能域仍在 rpt_tab_misc 未探形（上游 data-gaps-ledger P2 待接入）；
   `fund.segments` 已核实由 catalog 契约完整治理（shape/ranges/units 齐全），无需登记注册表。
   （2026-12-02 修正：此前登记为「需登记注册表」系误判——该域单一命名体系无键名映射需求）
@@ -754,10 +754,10 @@ wmshare 侧=4.11.0（目录 1.10.0 + 门面 docstring + MCP + README/GUIDE/SKILL
   保留为设计文档口径（原「收敛」是重构建议非缺陷）。
   ③ **note_index 目录码 53 vs 52 ✅ 已修**：根因=SDK 注册表 `note_codes` 漏登记
   `ProL`（预计负债）；已补条目并把测试锚改 53；上游提取仓生成器新增伴生清单
-  `script/sys/rptdom/note_codes.json`（与 note_links.xs 同源），SDK 新增跨仓对账
+  上游提取仓 sys 报表域 `note_codes.json` 伴生清单（与 note_links.xs 同源），SDK 新增跨仓对账
   测试（兄弟仓缺失时跳过），同类漂移从此机器可拦。
   ④ **deepread 手写政策数据 ✅ 已管线化**：script 新增
-  `sys/rptdom/policy.xs`（`depreciation_policy(sym, period)`，直读 `rpt_policy`）；
+  上游提取仓 sys 报表域新增 `policy.xs`（`depreciation_policy(sym, period)`，直读 `rpt_policy`）；
   600900 `assets/deepread/cn/600900/money.xs` 折旧政策块改由库内政策卡生成（原手写
   常量保留为兜底）；2026-12-02 实测 2025-12-31：直线法 / 挡水 40-60（1.67-2.50）/
   机器设备 5-32，与手写值一致（method 文案由「平均年限法」改为库内「直线法」）。
@@ -911,7 +911,7 @@ INTERFACE_SPEC 合同条款 → ③ 流到 fields.json/api_pack/openapi/llms/MCP
 
 **S-1 财报注册表弃用态（已上线，`fda7c45`）**：`statements_fields.yaml` 引入第三态
 `deprecated`（此前只有 active/pending_identify，「弃列」无处表达）。三处基线同步=
-校验器（`STATUSES`+`DEPRECATED_SCOPES`：all/cn/cn_pre2023/rptdom/note）、适配层
+校验器（`STATUSES`+`DEPRECATED_SCOPES`：all/cn/cn_pre2023/内部报表域/note）、适配层
 （`statements()` 摘要三分，此前弃用键被算进 active）、测试（恒空族棘轮放宽 +
 新增三分分流棘轮 + 跨市场红线棘轮）。**实际处置 24 键**：弃列 15（A 类全市场 10 +
 B 类尾注误译 4 + C 类黑箱 1）+ 年段保留注记 9（仍 pending）。**补映射 13 键不动**
@@ -1091,7 +1091,7 @@ FRIENDLY_INDEX，API.md/api_pack/站点不渲染。本批补齐（核心接口 2
 
 ### 合流与销账补记（2026-12-05 下午）
 
-本批与并发会话的 rptdom ops 批（4.17.0）同日交付：工作区在飞改动被并发会话整批
+本批与并发会话的 内部报表域 ops 批（4.17.0）同日交付：工作区在飞改动被并发会话整批
 合流入 70cd30b（「并合流接口收尾批」——计数 226→228 由 ops 批续推，gen 预算再上调
 至 api_pack 1.6M / llms 532K+硬顶 535K）。
 
@@ -1103,22 +1103,22 @@ FRIENDLY_INDEX，API.md/api_pack/站点不渲染。本批补齐（核心接口 2
 四档净额，与 query_bars 同日行**逐值一致**对拍），`_raw=True` 保留原始行逃生口；
 `--reshoot moneyflow.valid` 定向重拍自证（226 EC），字段双向对账恢复 EXACT。
 
-## 2026-12-05 rptdom 剩余 7 面结案：statement* 暂缓 + 附注面已被组合面承载
+## 2026-12-05 内部报表域 剩余 7 面结案：statement* 暂缓 + 附注面已被组合面承载
 
-盘点的最后 7 个 rptdom 面逐面评估完毕，本轮 **0 个新增**，FRIENDLY 维持 228：
+盘点的最后 7 个 内部报表域 面逐面评估完毕，本轮 **0 个新增**，FRIENDLY 维持 228：
 
 | 面 | 结论 | 依据 |
 |---|---|---|
-| rptdom.statement / statement_years / statement_compare / statement_tree | **暂缓**（歧义未解前不出） | 与 `cli.statements` 三加一「同名异源」：rptdom 读年报深研库（A 股、Q4 年轴），三加一读 fin_* 宽表（cn/hk/us、季度粒度）——同名「利润表」两套数据源两种覆盖，并列会让人误以为可互换。解歧义要件：命名区分（如独立 extract 线）+ 文档双口径声明，解后再评估 |
-| rptdom.note_index / notes_for | **不新增** | 已由组合面 `cli.statements.notes_index` / `notes` 承载；`notes` 还认科目中文名、归一 `found` 语义（直连原始门面是倒退） |
-| rptdom.note_stmt_values | **不新增** | yaml 自注「勿与三表混用」：附注提取车道重建值，定位内部对拍轨，正式数值结论以三表宽表为准 |
+| 内部报表域.statement / statement_years / statement_compare / statement_tree | **暂缓**（歧义未解前不出） | 与 `cli.statements` 三加一「同名异源」：内部报表域 读年报深研库（A 股、Q4 年轴），三加一读 fin_* 宽表（cn/hk/us、季度粒度）——同名「利润表」两套数据源两种覆盖，并列会让人误以为可互换。解歧义要件：命名区分（如独立 extract 线）+ 文档双口径声明，解后再评估 |
+| 内部报表域.note_index / notes_for | **不新增** | 已由组合面 `cli.statements.notes_index` / `notes` 承载；`notes` 还认科目中文名、归一 `found` 语义（直连原始门面是倒退） |
+| 内部报表域.note_stmt_values | **不新增** | yaml 自注「勿与三表混用」：附注提取车道重建值，定位内部对拍轨，正式数值结论以三表宽表为准 |
 
-- **原则更新**：「rptdom 是内部命名空间」不再作为拒绝理由（附注三面 / ops 两面的
+- **原则更新**：「内部报表域是内部命名空间」不再作为拒绝理由（附注三面 / ops 两面的
   先例已经放出）；判据统一为**用户面价值增量**。按此判据，3 个附注面是「已有更好
   的承载、重复暴露为负」，4 个 statement* 是「歧义未解、暂缓」。
 - **母公司口径产品调研（同日，主站前端）**：主站专业版三报表页**只出合并口径**——
   页头为静态「合并报表」标签，测试锁死无母公司切换 / 并排 / 差异视图；取数走独立
-  脚本线（read.xs + schema.xs 的 $ 指标 + 静态树），不经过 rptdom.statement*——
+  脚本线（read.xs + schema.xs 的 $ 指标 + 静态树），不经过 内部报表域.statement*——
   statement* 仅出现在 XS 编辑器补全符号表、产品代码零调用（statement_years 仅
   员工页脚本间接使用）。产品编辑口径明写「母公司报表不看，看合并归母净利润」。
   全站唯一把合并 / 母公司 / 差额 / 差额占比摆成表的，是上游「年报提取」XS 脚本线
