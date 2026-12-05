@@ -34,6 +34,6 @@ jobs:
         with:
           languages: python
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@9418214df1f2c4b8128c770156c409013b07d6b9  # v3
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934  # v3
         with:
           category: "/language:python"
