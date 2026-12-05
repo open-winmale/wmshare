@@ -1043,14 +1043,14 @@ FRIENDLY_INDEX，API.md/api_pack/站点不渲染。本批补齐（核心接口 2
   → live 冒烟 +1 → 实拍样本 241/241 → 计数级联 8 处 → MCP `highlow`/
   `highlow_low` 双 action。锚点一并前移（upstream_rev → d3d7ca74），
   inventory/metrics/taxonomy 三份生成物随本批再生。
-- **52 周（一年）新高/新低**：上游明确本期不提供（250 日窗口不在查询索引，
-  仅 $KLINE_WIN150_LAST 150 根）；SDK 已前置 `UsageError(code="params")`。
-  待上游索引补 250 日窗口后立项（hi52w/lo52w），勿拿 90 日口径替代。
-- **position 值类型抖动（P3，2026-12-05 live 探针发现）**：上游索引行值序列化
-  偶发把 0 写成字符串 `"0"`（多数调用为数值 `0`，值语义一致、类型不保证数值）；
-  XS 层透传、SDK `_out` 对 object 列不强转，故偶发漏进行表。下游短期自保
-  `pd.to_numeric(df["position"], errors="coerce")`；收口候选=上游
-  `sys/board/highlow.xs` 出行时 `FLOAT()` 归一（一行改动，另批）。
+- **52 周（一年）新高/新低 → 已以 240 日窗口收编**（2026-12-05，wmshare 4.18.0）：
+  放开 4 档窗口 hi20/lo20/hi60/lo60/hi90/lo90/hi240/lo240；240 交易日 ≈ 一年，
+  新增 `$PRICE_POSITION_240_LAST`（leftover_rest 逐日 EOD 刷新，带「满 240 根」
+  count 门闩——不足 240 根自动落榜，不拿短窗凑）。250 日/52 周口径仍不提供：
+  `hi52w/lo52w` 继续 `UsageError(code="params")`，240≠250 不冒充。
+- **position 值类型抖动（P3，2026-12-05 已修）**：上游索引行值偶发把 0 写成
+  字符串 `"0"`；已在 `sys/board/highlow.xs` 出行时 `FLOAT()` 归一（nil 保 nil），
+  下游不再需要 `pd.to_numeric` 自保。
 
 ## 2026-12-05 接口收尾批：moneyflow×2 + dividend×2 门面 + 1 补档（222→226）
 
@@ -1103,13 +1103,3 @@ FRIENDLY_INDEX，API.md/api_pack/站点不渲染。本批补齐（核心接口 2
 四档净额，与 query_bars 同日行**逐值一致**对拍），`_raw=True` 保留原始行逃生口；
 `--reshoot moneyflow.valid` 定向重拍自证（226 EC），字段双向对账恢复 EXACT。
 
-## 文档结构化清欠（2026-12-05 规范批遗留，audit_doc_structure 追踪）
-
-- **LOST-TAIL 39 个**：docstring `:param` 字段区后无空行分隔的收尾段仍被丢弃
-  （`audit_doc_structure` LOST-TAIL 清单）——修法=补空行（机械）或迁 notes；
-  误伤风险点：`:param` 续行会被误判为尾段，逐个手工过。
-- **LONG-INTRO 32 个**：单段 >200 字的混排 intro（kline.bars/screener.query/
-  kline.snapshot 等）——按「概述短段化、细节进 when_to_use/boundary」拆写。
-- ~~fund.statements/fund.estimates 6 条~~：冲突让位后已随组三补齐（现无缺料源接口）。
-- 两项均为软规范（audit 报告不拦门禁）；结构规范（when_to_use/boundary/options）
-  已翻硬（validate_doc_spec 挂 AGENTS 门禁清单 + ci.yml gates）。

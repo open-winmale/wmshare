@@ -9,6 +9,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.18.0] - 2026-12-05
+
+**`board.highlow` 多窗口**：从 60 日单档扩到 20/60/90/240 交易日 4 档窗口
+（`hi20/lo20/hi60/lo60/hi90/lo90/hi240/lo240`）。240 交易日 ≈ 一年，用于
+「一年新高/新低」；250 日/52 周口径仍不提供（240≠250 不冒充）。
+
+### Added
+
+- **`board.highlow` indicator 扩 8 值**：4 档窗口 × 新高/新低。240 窗口要求上市满
+  240 个交易日（上游聚合在历史不足时会用可用 bar 凑，故新增 `$PRICE_POSITION_240_LAST`
+  带「满 240 根」count 门闩，不足自动落榜）；`window` 返回 20d/60d/90d/240d。
+- 平台指标 `$PRICE_POSITION_240/_LAST`、`$KLINE_BARS_240`（近 240 根日K 可用数）。
+
+### Changed
+
+- `hi52w/lo52w/hi250/lo250` 的拒绝文案改为指向 `hi240/lo240`（仍 `UsageError(params)`）。
+- 查询索引新增 `$PRICE_POSITION_240_LAST` 列，随每日 EOD leftover_rest 刷新
+  （同 MA120_LAST 路径，非一次性物化）。
+- `position` 行值统一 FLOAT 归一（上游偶发把 0 写成字符串 "0" 的 P3 类型抖动收口，
+  nil 保 nil）。
+
+### Fixed
+
+- `board.highlow` 60 日榜在极少数行上 position 漏进行表（类型抖动）已随上一条归一一并修复。
+
 ## [4.17.2] - 2026-12-05
 
 接口文档结构化批（对齐 datayes 式分节 + 参数枚举完整罗列；全部为文档/料源变更，

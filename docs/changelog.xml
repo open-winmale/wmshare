@@ -8,6 +8,23 @@
     <lastBuildDate>Sat, 05 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.18.0 (2026-12-05)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.18.0</link>
+      <guid isPermaLink="false">wmshare:4.18.0</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **`board.highlow` indicator 扩 8 值**：4 档窗口 × 新高/新低。240 窗口要求上市满 240 个交易日（上游聚合在历史不足时会用可用 bar 凑，故新增 `$PRICE_POSITION_240_LAST` 带「满 240 根」count 门闩，不足自动落榜）；`window` 返回 20d/60d/90d/240d。
+- 平台指标 `$PRICE_POSITION_240/_LAST`、`$KLINE_BARS_240`（近 240 根日K 可用数）。
+
+Changed
+- `hi52w/lo52w/hi250/lo250` 的拒绝文案改为指向 `hi240/lo240`（仍 `UsageError(params)`）。
+- 查询索引新增 `$PRICE_POSITION_240_LAST` 列，随每日 EOD leftover_rest 刷新 （同 MA120_LAST 路径，非一次性物化）。
+- `position` 行值统一 FLOAT 归一（上游偶发把 0 写成字符串 &quot;0&quot; 的 P3 类型抖动收口， nil 保 nil）。
+
+Fixed
+- `board.highlow` 60 日榜在极少数行上 position 漏进行表（类型抖动）已随上一条归一一并修复。</description>
+    </item>
+    <item>
       <title>wmshare 4.17.2 (2026-12-05)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.17.2</link>
       <guid isPermaLink="false">wmshare:4.17.2</guid>
@@ -278,16 +295,6 @@ Changed
 - **分时保留窗收紧为滚动保留近期交易日**（2026-12-02 改拍板，替代 2026-11-28 的「滚动 1 年」，对外不承诺固定天数）：目录 notes、门面 docstring、 GUIDE/README/SKILL 同步；服务端查询守卫同窗收紧（超窗受控报错）。动机= 只提供实际留存期内的近期数据，避免冷数据请求；1 年口径从未真正到达（数据 2026-11-28 起累积）。旧口径文档（含 4.10.0 段「滚动保留 1 年」）以本段为准。
 - `min1` docstring 美股「保留 36 小时」表述统一为「盘中写入、休市读上一交易日」 （与 memo TTL 实际口径一致）。
 - `kline.min_bars` estimate_cost note 补 hk/us 同档首发说明（档位仍 100~200， 123 EC 为 CN 实测；hk/us 以 live 探针复核）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.10.0 (2026-12-01)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.10.0</link>
-      <guid isPermaLink="false">wmshare:4.10.0</guid>
-      <pubDate>Tue, 01 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **财报科目注册表治理（`statements_fields.yaml` 271→528 条目）**：hk/us composite 键集盘点 263 未认领键全归位（键集 100% 认领棘轮）；hk 口径攻坚 13 键实证升格 （Sq 族=上年比值×100、快照族=最新截面等，消费陷阱见 `docs/STATEMENTS_GOVERNANCE.md` §8）；恒空键族 32 键分族处置（金融业细分科目 恒 0 键登记 pending 挡位 + 聚合替代指引）；`feInterestIncome`/`feInterestExpense` 与 C 类 3 键（其他债权投资公允价值变动/折旧摊销/可重分类 OCI）经年报 PDF 源 逐位实证升格；金融业实拍键集补登记（income 面 14 键 + bs/cf/kf 三面 86 落点）； `note_codes` 补登记 `ProL`（53 码）并加兄弟仓伴生清单跨仓对账测试；kf 面量纲 实证（金融业 10 比率键结构体标签(%)但存储小数）。
-- **用户面**：`cli.statements` 类文档新增「恒空子项」聚合替代段（API.md/llms-full 同步）；`docs/STATEMENTS_GOVERNANCE.md` 新增 §9.1 恒空键替代表与 §9 债务清单。
-- **ETF 分钟线（1 分钟 close + 当日累计量额，无 OHLC）**：`cli.kline.min1(&quot;510300&quot;)` 盘中当日、`cli.kline.min_bars(&quot;510300&quot;, day)` 历史档；与股票同一套链路—— 独立 15s warm（ETF 权威清单缓存（`cn_etf_listed`））写 `klinelive:min1:cn:{sym}`， 15:40 `etf_min1_seal_cn` 落同一 `raw__min1/cn_kline_min` + V2 `mkt.kline_min`， 滚动保留 1 年。ETF 档从上线日起累积，无上线前历史；`live`/`bars_live` 仍仅股票。 EC：`min1` 单票单次实测 63,726 EC（241 桶逐行构造，批量/全市场勿用）； `min_bars` 沿用单票单日 ≈123 EC（历史档 memo 永久缓存）。</description>
     </item>
   </channel>
 </rss>

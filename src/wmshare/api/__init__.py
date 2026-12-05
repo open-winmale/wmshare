@@ -1710,6 +1710,12 @@ class IndexApi(_Api):
           行业近期整体亏损时 ``ΣNPTS_TTM ≤ 0``，价格侧指标为 nil；实测
           ``industry.S11`` 最新 PE=None 而 PB 正常）。与「窗口不够」造成的 None
           是两回事，看这两个标志区分
+        - ``data.dy``/``data.dy_pct``/``data.dy_missing``：股息率 TTM 当期值（小数，
+          **0 合法**=成分当期无分红）、股息率历史分位（0 值参与，高分位=股息吸引力
+          高，与 PE 分位反向）、最新点缺失标志。2026-12-05 v2 起 base 行第 4 列随
+          缓存逐键就绪：``meta.dv_has_history=False``（或 ``dy_missing=True``）时
+          该键股息率历史尚在预热，``dy``/``dy_pct`` 为 None——不静默给错值；
+          ``dy_pct`` 仅服务端分位路径提供（``meta.pct_source="client"`` 时为 None）
         - ``meta.pct_source``：``server``（服务端分位）/ ``client``（本地补算）；
           ``meta.dv_has_history``：股息率是否有历史序列
 
@@ -1735,8 +1741,16 @@ class IndexApi(_Api):
             # 预热缓存未命中：显式降级（ok=False + meta.cache="miss"），不静默给错值
             return _envelope(False, {}, as_of="", cache="miss", pct_source="client")
         base = raw.get("base") or []
-        pts = [{"date": str(p[0])[:10], "pe": p[1], "pb": p[2]}
-               for p in base if isinstance(p, (list, tuple)) and len(p) >= 3]
+        pts = []
+        for p in base:
+            if not isinstance(p, (list, tuple)) or len(p) < 3:
+                continue
+            row = {"date": str(p[0])[:10], "pe": p[1], "pb": p[2]}
+            # 2026-12-05 v2：第 4 列 dy（股息率TTM 小数；0 合法=成分当期无分红）。
+            # v1 期缓存行无此列，len 守卫兼容（过渡期 dy 缺列→None）。
+            if len(p) > 3:
+                row["dy"] = p[3]
+            pts.append(row)
         server_pct = raw.get("pct") or {}
         # 服务端 base 是「新→旧」：当前值就是 pts[0]。
         # 这里曾经写成 reversed(pts)，取到的是**最旧点**，把 2020 年的分位当今天用。
@@ -1744,6 +1758,10 @@ class IndexApi(_Api):
                         if isinstance(p.get("pe"), (int, float)) and p["pe"] > 0), None)
         last_pb = next((p["pb"] for p in pts
                         if isinstance(p.get("pb"), (int, float)) and p["pb"] > 0), None)
+        # dy 当期值：与 pe/pb 不同，**不做 >0 过滤**——0（成分当期无分红）是合法读数，
+        # None 才是缺失（v1 缓存缺列/断供）；最新点缺失与否用 dy_missing 区分。
+        last_dy = next((p["dy"] for p in pts
+                        if isinstance(p.get("dy"), (int, float))), None)
 
         def _pct(cur: float | None, vals: list[float]) -> float | None:
             """本地分位（服务端未部署 pct 时的兜底）：rank0/(n-1)，并列取中点。"""
@@ -1813,6 +1831,8 @@ class IndexApi(_Api):
         head = pts[0] if pts else {}
         pe_missing = not (isinstance(head.get("pe"), (int, float)) and head["pe"] > 0)
         pb_missing = not (isinstance(head.get("pb"), (int, float)) and head["pb"] > 0)
+        # dy 最新点缺失判定：0 是合法值不算缺失；None（v1 缺列/断供）才算。
+        dy_missing = not isinstance(head.get("dy"), (int, float))
         source = "server"
         win_n = int(raw.get("win_n") or 0)
         win_trunc = bool(raw.get("win_trunc", False))
@@ -1833,13 +1853,19 @@ class IndexApi(_Api):
         med_df = _out([{"date": str(m[0])[:10], "pe_med": m[1]}
                        for m in med if isinstance(m, (list, tuple)) and len(m) >= 2]) \
             if med and isinstance(med[0], (list, tuple)) else med
+        # dy 分位只走服务端路径（pct.dy，0 值参与是服务端 min_v=-1e-9 语义）；
+        # 本地兜底路径（source=client，旧服务端无 pct）不给 dy_pct——诚实 None，
+        # 避免客户端再实现一套「0 参与」分位口径造成双源漂移。
+        dy_pct = _pick("dy")
         return _envelope(
             True,
             {"key": key, "density": str(raw.get("density") or "weekly"),
              "n": len(pts), "points": _out(pts_asc),
-             "pe_pct": pe_pct, "pb_pct": pb_pct,
+             "pe_pct": pe_pct, "pb_pct": pb_pct, "dy_pct": dy_pct,
              "pe_pct_window": eff_win,
              "pe_missing": pe_missing, "pb_missing": pb_missing,
+             "dy_missing": dy_missing,
+             "dy": last_dy,
              "med": med_df,
              "pct": server_pct,
              "window": str(raw.get("window") or w),
@@ -2668,6 +2694,15 @@ class StatementsApi(_Api):
         return int(years)
 
     def _statement(self, kind: str, symbol: str, years: int, period: str) -> Any:
+        """三表/指标跨期透视公共通道（kind ∈ income/balance/cashflow/indicator）。
+
+        PIT 提示：本面按报告期回填、行内无披露时间戳——同一报告期的历史版本
+        修正链上游无源。回测需严格 point-in-time 时配
+        ``forecast.disclosure_rows(symbol)`` 的 ``actual_publish_date``（实际
+        披露日）做披露日过滤：quarter 期次键 ``YYYY-Qn`` ↔ 报告期末日
+        （Q1=03-31 / Q2=06-30 / Q3=09-30 / Q4=12-31）标准映射后与
+        ``report_date`` 对齐。
+        """
         from wmshare._stmt_xs import (build_statement_both_xs, build_statement_xs,
                                       infer_market)
 
@@ -5802,33 +5837,38 @@ class BoardApi(_Api):
         _raw: bool = False,
         _fields: Any = None,
     ) -> Any:
-        """盘口异动：60 日新高/新低个股截面（分页信封，rows 为 DataFrame）。
+        """盘口异动：新高/新低个股截面（分页信封，rows 为 DataFrame）。
 
-        全市场轮询「哪些票创 60 日新高/新低」的入口：``hi60``/``lo60`` 各取
-        一榜，行含行情（close/pct/amount/turnover）、市值与行业/板块标签；
-        轮询方按 ``as_of``/``data.total``/``data.rows`` 自行判断变化。
+        全市场轮询「哪些票创新高/新低」的入口：``hi*``/``lo*`` 各取一榜，窗口
+        4 档——20/60/90/240 交易日（240≈一年，``hi240``/``lo240``）：行含行情
+        （close/pct/amount/turnover）、市值与行业/板块标签；轮询方按
+        ``as_of``/``data.total``/``data.rows`` 自行判断变化。
 
-        口径为收盘价在 60 日高低区间的位置（≥0.99 新高 / ≤0.01 新低，前复权，
-        与 ``market_breadth()`` 家数同口径）的 **EOD 截面**：盘中轮询返回上一
-        交易日收盘选样，不是盘中最高价突破；当日 17:30 后 position 盖回当日
-        收盘。52 周（一年）窗口不提供：``hi52w/lo52w`` 直接抛 ``UsageError``
-        （勿拿 90 日口径冒充，250 日窗口见 docs/BACKLOG）。任意条件组合筛选
-        用 ``screener.query()``；单票自查走指标码。
+        口径为收盘价在 N 日高低区间的位置（≥0.99 新高 / ≤0.01 新低，前复权，
+        60 日与 ``market_breadth()`` 家数同口径）的 **EOD 截面**：盘中轮询返回
+        上一交易日收盘选样，不是盘中最高价突破；当日 17:30 后 position 盖回
+        当日收盘。240 窗口要求上市满 240 个交易日（不足自动落榜，不拿短窗凑）；
+        52 周（250 日）窗口仍不提供：``hi52w/lo52w`` 直接抛 ``UsageError``
+        （240 日 ≠ 250 日，不冒充；见 docs/BACKLOG）。任意条件组合筛选用
+        ``screener.query()``；单票自查走指标码。
 
         返回统一信封：``data.rows`` 为 DataFrame（symbol/name/industry/board/
         close/pct/amount/mv/turnover/position/is_st），``data.total`` 为全市场
         命中家数（上限 7000，与 size 无关），``as_of`` 为行情交易日；额=元、
         率与 position=小数；默认剔除停牌与 B 股。成本实测 ≈1.9k EC/页
-        （size=20，2026-12-04），``cli.cost_estimate("board.highlow")`` 可查。
+        （size=20，2026-12-04；多窗口批参数解析为常量级，未增行数成本），
+        ``cli.cost_estimate("board.highlow")`` 可查。
 
-        :param indicator: 榜单方向：``hi60``（60 日新高）/ ``lo60``（60 日新低）
+        :param indicator: 榜单方向与窗口：``hi20``/``lo20``（20 日）、``hi60``/``lo60``
+            （60 日）、``hi90``/``lo90``（90 日）、``hi240``/``lo240``（240 日≈一年）
         :param page: 页码（1 起）
         :param size: 每页行数（1–100，缺省 20）
         :param sort: 排序列 position/pct/amount/mv/turnover（缺省 position）
-        :param desc: 降序开关；``None``（缺省）= 榜单语义（hi60 降序、lo60 升序）
+        :param desc: 降序开关；``None``（缺省）= 榜单语义（hi* 降序、lo* 升序）
         :param min_amount: 成交额下限（元，缺省 0 不过滤流动性）
         :param exclude_st: 剔除 ST（缺省 True）
-        :param exclude_new: 剔除上市不足 0.25 年（缺省 True；窗口不足判定偏松）
+        :param exclude_new: 剔除上市不足 0.25 年（缺省 True；20/60/90 窗口的短史
+            票主要靠它挡，240 窗口另有满 240 根门闩）
         :param _raw: True=上游原始行（跳过 DataFrame 包装）
         :param _fields: 列投影（list/逗号串），在排序过滤后执行；不降 EC
         """
@@ -5836,13 +5876,13 @@ class BoardApi(_Api):
         ind = str(indicator or "").strip().lower()
         if ind in ("hi52w", "lo52w", "hi250", "lo250"):
             raise UsageError(
-                f"board.highlow: {indicator!r}（52 周/一年窗口）本期不提供——"
-                "需要 250 日窗口口径，已登记 docs/BACKLOG 待立项；"
-                "勿拿 90 日窗口冒充一年", code="params")
-        if ind not in ("hi60", "lo60"):
-            raise UsageError(
-                f"board.highlow: indicator 只接受 'hi60'/'lo60'，收到 {indicator!r}",
+                f"board.highlow: {indicator!r}（52 周/250 日窗口）不提供——"
+                "一年量级请用 hi240/lo240（240 交易日 ≈ 一年）；240 ≠ 250，不冒充",
                 code="params")
+        if ind not in ("hi20", "lo20", "hi60", "lo60", "hi90", "lo90", "hi240", "lo240"):
+            raise UsageError(
+                f"board.highlow: indicator 只接受 hi20/lo20/hi60/lo60/hi90/lo90/"
+                f"hi240/lo240，收到 {indicator!r}", code="params")
         try:
             page_n, size_n = int(page), int(size)
         except (TypeError, ValueError):
@@ -5870,7 +5910,7 @@ class BoardApi(_Api):
             raise UsageError(f"board.highlow 上游拒绝：{note}", code="params")
         data = {
             "indicator": res.get("indicator", ind),
-            "window": res.get("window", "60d"),
+            "window": res.get("window", ""),
             "direction": res.get("direction"),
             "total": int(res.get("total") or 0),
             "page": int(res.get("page") or page_n),
@@ -6690,7 +6730,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "board", "market_breadth", "全市场每日广度与涨跌停情绪", "board.market_breadth"),
     ("market", "board", "limit_pool", "每日涨跌停/炸板/连板个股池", "board.limit_pool"),
     ("market", "board", "limit_pool_by_symbol", "单票历史涨跌停/炸板记录", "board.limit_pool_by_symbol"),
-    ("market", "board", "highlow", "60日新高/新低截面（盘口异动）", "board.highlow"),
+    ("market", "board", "highlow", "新高/新低截面（盘口异动，20/60/90/240日）", "board.highlow"),
     ("market", "blocktrade", "by_date", "指定交易日大宗交易", "blocktrade.by_date"),
     ("market", "blocktrade", "by_symbol", "单票大宗交易历史",
      "blocktrade.by_symbol"),

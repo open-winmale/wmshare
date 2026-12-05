@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "c8fbeaf0",
+ "upstream_rev": "378e1301",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -818,12 +818,12 @@
   },
   {
    "name": "board.highlow",
-   "cn": "60日新高/新低个股截面（盘口异动，EOD）",
+   "cn": "新高/新低个股截面（盘口异动，EOD；20/60/90/240日窗口）",
    "example": "board.highlow(\"hi60\", 1, 20, \"position\", true)",
    "returns": "MAP · 分页信封（total/page/size/pages/rows；额=元、率/位置=小数）",
    "returns_shape": {
     "kind": "object",
-    "cn": "60日新高/新低分页信封",
+    "cn": "新高/新低分页信封",
     "fields": [
      {
       "name": "ok",
@@ -833,12 +833,12 @@
      {
       "name": "indicator",
       "type": "string",
-      "cn": "指标 hi60/lo60"
+      "cn": "指标 hi20/lo20/hi60/lo60/hi90/lo90/hi240/lo240"
      },
      {
       "name": "window",
       "type": "string",
-      "cn": "窗口 60d"
+      "cn": "窗口 20d/60d/90d/240d"
      },
      {
       "name": "direction",
@@ -873,7 +873,7 @@
      {
       "name": "desc",
       "type": "bool",
-      "cn": "是否降序（默认 hi60=true/lo60=false）"
+      "cn": "是否降序（默认 hi*=true/lo*=false）"
      },
      {
       "name": "asof",
@@ -941,7 +941,7 @@
         {
          "name": "position",
          "type": "float64",
-         "cn": "60日价格位置（0–1，≥0.99 新高/≤0.01 新低）",
+         "cn": "N日价格位置（0–1，≥0.99 新高/≤0.01 新低）",
          "optional": true
         },
         {

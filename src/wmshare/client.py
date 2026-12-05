@@ -507,7 +507,7 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
         return out
     if name in ("board.highlow", "board.highlow_page"):
         out.update(ec_lo=1_500, ec_hi=8_000, model="measured",
-                   note="盘口异动 60 日新高/新低截面单页（2026-12-04 live 实测 "
+                   note="盘口异动新高/新低截面单页（20/60/90/240 日窗口；2026-12-04 live 实测 "
                         "1,932 EC @hi60 size=20；查询路径零 memo 恒价，"
                         "成本随 size 缓增 ≈60 EC/行，全量翻页按页数乘）")
         return out

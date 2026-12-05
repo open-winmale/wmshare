@@ -1267,7 +1267,7 @@ def test_board_concept_tags(cli):
 
 
 def test_board_highlow(cli):
-    """盘口异动：hi60 榜 position≥0.99 降序、信封字段齐；52 周显式拒绝。"""
+    """盘口异动：4 档窗口（20/60/90/240）position 边界与缺省排序；52 周显式拒绝。"""
     res = _call_or_xfail(lambda: cli.board.highlow("hi60", size=20))
     assert res["ok"] is True and isinstance(res["data"], dict)
     data = res["data"]
@@ -1287,6 +1287,24 @@ def test_board_highlow(cli):
     lo = _call_or_xfail(lambda: cli.board.highlow("lo60", size=5))
     assert lo["data"]["direction"] == "low"
     assert lo["data"]["desc"] is False, "lo60 缺省应升序（最弱在前）"
+
+    # 多窗口批（4.18.0）：20/90/240 三档各验 window 串 + 方向 + position 边界
+    for ind, win, direction in (("hi20", "20d", "high"), ("lo90", "90d", "low"),
+                                ("hi240", "240d", "high"), ("lo240", "240d", "low")):
+        r = _call_or_xfail(lambda ind=ind: cli.board.highlow(ind, size=5))
+        assert r["ok"] is True, f"{ind} 应 ok"
+        assert r["data"]["window"] == win and r["data"]["direction"] == direction, \
+            f"{ind} window/direction 不符：{r['data']['window']}/{r['data']['direction']}"
+        rr = r["data"]["rows"]
+        rdf = rr.to_dict("records") if hasattr(rr, "to_dict") else list(rr)
+        for row in rdf:
+            pos = row.get("position")
+            if pos is None:
+                continue
+            if direction == "high":
+                assert 0.99 <= float(pos) <= 1.0, f"{ind} position 越界：{pos}"
+            else:
+                assert 0.0 <= float(pos) <= 0.01, f"{ind} position 越界：{pos}"
 
     with pytest.raises(Exception) as ei:
         cli.board.highlow("hi52w")

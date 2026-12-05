@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.17.2",
+    "version": "4.18.0",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 2990 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -5489,7 +5489,7 @@
       "post": {
         "operationId": "index_trend",
         "summary": "周频整体法估值趋势（平台预热缓存，指数估值分位的推荐基座）。",
-        "description": "2.0 统一信封 ``{ok, as_of, data, meta}``：、- ``data.points`` 为 DataFrame（date/pe/pb），**升序（旧→新）**——最新点、用 ``points.iloc[-1]``；预热缓存未命中时 ``ok=False``、、``meta.cache=\"miss\"``、``data`` 为空（绝不静默给错值）、- ``data.pe_pct``/``data.pb_pct`` 是最新点在 ``window`` 窗口内的历史分位、（0=最低，1=最高）；口径 ``rank0/(n-1)``、并列取中点，与前端一致、- ``data.pe_pct_window`` 是分位**实际生效**的窗口：正常等于入参、``window``；该窗口被截断或拿不到分位时为 None、- ``data.pct`` 给出 3y/5y/10y 三档原始分位束（p3/p5/p10 与样本数）。、注意服务端的 ``p`` 恒为 5 年分位（与入参 window 无关），本方法按窗口、取 ``p3``/``p5``/``p10``，不读 ``p``、- ``data.win_trunc=True`` 表示缓存序列盖不住所选窗口，此时相关分位为 None、（**不拿短窗口冒充长窗口**，不降级到更短窗口）、- ``data.pe_missing``/``data.pb_missing``：该口径**最新点本身**无值（整体法下、行业近期整体亏损时 ``ΣNPTS_TTM ≤ 0``，价格侧指标为 nil；实测、``industry.S11`` 最新 PE=None 而 PB 正常）。与「窗口不够」造成的 None、是两回事，看这两个标志区分、- ``meta.pct_source``：``server``（服务端分位）/ ``client``（本地补算）；、``meta.dv_has_history``：股息率是否有历史序列、.. note::、指数/行业 PE 历史的本入口是 **周频整体法**（平台预热缓存，约 14 年跨度）。、个股的 ``$PCT_PE_TTM_*`` 分位码按求值会话 ``$SYMBOL`` 绑定，**不随指数/行业、键切换**——给指数或行业算分位只能用本方法（或 ``valuation().data.series`` 自算）。、底层目录函数 `indices.trend`。SDK 调用：`cli.index.trend(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "2.0 统一信封 ``{ok, as_of, data, meta}``：、- ``data.points`` 为 DataFrame（date/pe/pb），**升序（旧→新）**——最新点、用 ``points.iloc[-1]``；预热缓存未命中时 ``ok=False``、、``meta.cache=\"miss\"``、``data`` 为空（绝不静默给错值）、- ``data.pe_pct``/``data.pb_pct`` 是最新点在 ``window`` 窗口内的历史分位、（0=最低，1=最高）；口径 ``rank0/(n-1)``、并列取中点，与前端一致、- ``data.pe_pct_window`` 是分位**实际生效**的窗口：正常等于入参、``window``；该窗口被截断或拿不到分位时为 None、- ``data.pct`` 给出 3y/5y/10y 三档原始分位束（p3/p5/p10 与样本数）。、注意服务端的 ``p`` 恒为 5 年分位（与入参 window 无关），本方法按窗口、取 ``p3``/``p5``/``p10``，不读 ``p``、- ``data.win_trunc=True`` 表示缓存序列盖不住所选窗口，此时相关分位为 None、（**不拿短窗口冒充长窗口**，不降级到更短窗口）、- ``data.pe_missing``/``data.pb_missing``：该口径**最新点本身**无值（整体法下、行业近期整体亏损时 ``ΣNPTS_TTM ≤ 0``，价格侧指标为 nil；实测、``industry.S11`` 最新 PE=None 而 PB 正常）。与「窗口不够」造成的 None、是两回事，看这两个标志区分、- ``data.dy``/``data.dy_pct``/``data.dy_missing``：股息率 TTM 当期值（小数，、**0 合法**=成分当期无分红）、股息率历史分位（0 值参与，高分位=股息吸引力、高，与 PE 分位反向）、最新点缺失标志。2026-12-05 v2 起 base 行第 4 列随、缓存逐键就绪：``meta.dv_has_history=False``（或 ``dy_missing=True``）时、该键股息率历史尚在预热，``dy``/``dy_pct`` 为 None——不静默给错值；、``dy_pct`` 仅服务端分位路径提供（``meta.pct_source=\"client\"`` 时为 None）、- ``meta.pct_source``：``server``（服务端分位）/ ``client``（本地补算）；、``meta.dv_has_history``：股息率是否有历史序列、.. note::、指数/行业 PE 历史的本入口是 **周频整体法**（平台预热缓存，约 14 年跨度）。、个股的 ``$PCT_PE_TTM_*`` 分位码按求值会话 ``$SYMBOL`` 绑定，**不随指数/行业、键切换**——给指数或行业算分位只能用本方法（或 ``valuation().data.series`` 自算）。、底层目录函数 `indices.trend`。SDK 调用：`cli.index.trend(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -11705,8 +11705,8 @@
     "/board/highlow": {
       "post": {
         "operationId": "board_highlow",
-        "summary": "盘口异动：60 日新高/新低个股截面（分页信封，rows 为 DataFrame）。",
-        "description": "全市场轮询「哪些票创 60 日新高/新低」的入口：``hi60``/``lo60`` 各取、一榜，行含行情（close/pct/amount/turnover）、市值与行业/板块标签；、轮询方按 ``as_of``/``data.total``/``data.rows`` 自行判断变化。、口径为收盘价在 60 日高低区间的位置（≥0.99 新高 / ≤0.01 新低，前复权，、与 ``market_breadth()`` 家数同口径）的 **EOD 截面**：盘中轮询返回上一、交易日收盘选样，不是盘中最高价突破；当日 17:30 后 position 盖回当日、收盘。52 周（一年）窗口不提供：``hi52w/lo52w`` 直接抛 ``UsageError``、（勿拿 90 日口径冒充，250 日窗口见 docs/BACKLOG）。任意条件组合筛选、用 ``screener.query()``；单票自查走指标码。、返回统一信封：``data.rows`` 为 DataFrame（symbol/name/industry/board/、close/pct/amount/mv/turnover/position/is_st），``data.total`` 为全市场、命中家数（上限 7000，与 size 无关），``as_of`` 为行情交易日；额=元、、率与 position=小数；默认剔除停牌与 B 股。成本实测 ≈1.9k EC/页、（size=20，2026-12-04），``cli.cost_estimate(\"board.highlow\")`` 可查。、底层目录函数 `board.highlow`。SDK 调用：`cli.board.highlow(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "summary": "盘口异动：新高/新低个股截面（分页信封，rows 为 DataFrame）。",
+        "description": "全市场轮询「哪些票创新高/新低」的入口：``hi*``/``lo*`` 各取一榜，窗口、4 档——20/60/90/240 交易日（240≈一年，``hi240``/``lo240``）：行含行情、（close/pct/amount/turnover）、市值与行业/板块标签；轮询方按、``as_of``/``data.total``/``data.rows`` 自行判断变化。、口径为收盘价在 N 日高低区间的位置（≥0.99 新高 / ≤0.01 新低，前复权，、60 日与 ``market_breadth()`` 家数同口径）的 **EOD 截面**：盘中轮询返回、上一交易日收盘选样，不是盘中最高价突破；当日 17:30 后 position 盖回、当日收盘。240 窗口要求上市满 240 个交易日（不足自动落榜，不拿短窗凑）；、52 周（250 日）窗口仍不提供：``hi52w/lo52w`` 直接抛 ``UsageError``、（240 日 ≠ 250 日，不冒充；见 docs/BACKLOG）。任意条件组合筛选用、``screener.query()``；单票自查走指标码。、返回统一信封：``data.rows`` 为 DataFrame（symbol/name/industry/board/、close/pct/amount/mv/turnover/position/is_st），``data.total`` 为全市场、命中家数（上限 7000，与 size 无关），``as_of`` 为行情交易日；额=元、、率与 position=小数；默认剔除停牌与 B 股。成本实测 ≈1.9k EC/页、（size=20，2026-12-04；多窗口批参数解析为常量级，未增行数成本），、``cli.cost_estimate(\"board.highlow\")`` 可查。、底层目录函数 `board.highlow`。SDK 调用：`cli.board.highlow(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -11719,7 +11719,7 @@
                 "properties": {
                   "indicator": {
                     "type": "string",
-                    "description": "榜单方向：``hi60``（60 日新高）/ ``lo60``（60 日新低）"
+                    "description": "榜单方向与窗口：``hi20``/``lo20``（20 日）、``hi60``/``lo60``（60 日）、``hi90``/``lo90``（90 日）、``hi240``/``lo240``（240 日≈一年）"
                   },
                   "page": {
                     "type": "integer",
@@ -11735,7 +11735,7 @@
                   },
                   "desc": {
                     "type": "boolean",
-                    "description": "降序开关；``None``（缺省）= 榜单语义（hi60 降序、lo60 升序）"
+                    "description": "降序开关；``None``（缺省）= 榜单语义（hi* 降序、lo* 升序）"
                   },
                   "min_amount": {
                     "type": "number",
@@ -11747,7 +11747,7 @@
                   },
                   "exclude_new": {
                     "type": "boolean",
-                    "description": "剔除上市不足 0.25 年（缺省 True；窗口不足判定偏松）"
+                    "description": "剔除上市不足 0.25 年（缺省 True；20/60/90 窗口的短史票主要靠它挡，240 窗口另有满 240 根门闩）"
                   }
                 },
                 "required": [
@@ -11772,11 +11772,11 @@
                     },
                     "indicator": {
                       "type": "string",
-                      "description": "指标 hi60/lo60"
+                      "description": "指标 hi20/lo20/hi60/lo60/hi90/lo90/hi240/lo240"
                     },
                     "window": {
                       "type": "string",
-                      "description": "窗口 60d"
+                      "description": "窗口 20d/60d/90d/240d"
                     },
                     "direction": {
                       "type": "string",
