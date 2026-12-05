@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.17.1] - 2026-12-05
+
+发布件纠偏：v4.17.0 tag 命中 gates（`docs/changelog.xml` 在 CHANGELOG 内部名
+清洗后未随 `gen_changelog_feed` 再生——tag 不可变规则下按惯例 bump 改线）。
+本版包含 4.17.0 全部内容：经营域二维表收编（`cli.statements.ops/ops_domains`
++ MCP action=ops）与并行接口收尾批。v4.17.0 tag 无 Release、未上传 PyPI。
+
+### Fixed
+
+- `docs/changelog.xml` 随 CHANGELOG 4.17.0 段再生入库。
+
 ## [4.17.0] - 2026-12-05
 
 **经营域二维表收编（年报经营数据=第五张表）**：上游 script 经营域读面
