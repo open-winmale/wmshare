@@ -8,6 +8,21 @@
     <lastBuildDate>Sat, 05 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.19.0 (2026-12-05)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.19.0</link>
+      <guid isPermaLink="false">wmshare:4.19.0</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **`index.trend` `data.points` 行新增 `dy` 列**：股息率 TTM 小数，**0 合法** （成分当期无分红）；`dv_has_history=false`（预热未到该键）时列缺省，不静默给错值。
+- **`data.dy`/`data.dy_pct`/`data.dy_missing`/`meta.dv_has_history`**：当期值、 历史分位（0 值参与——无分红期是真实低分位点，高分位=股息吸引力高，与 PE 反向）、 最新点缺失标志、是否有历史序列（dy 有效点 ≥30）。
+- **`data.ok`**：是否命中预热缓存（显式空态——False 时 `n=0`、分位全 None）。
+- **`data.cache_v`**：缓存版本（`2`=v2 含 dy；`1`=服务端回退 v1 旧缓存，PE/PB 照常、dy 系列为空；旧服务端不出现）。
+- 财报 PIT 披露日防前视指引：`statement` 文档补「报告期取数防前视」段 （`forecast.disclosure_rows` 按 (symbol, period) join 首披日的写法与边界）。
+
+Changed
+- 服务端估值趋势缓存 v1→v2（`m_valtrend_series`，周频 base 行 3 列→4 列）， 由既有 cron 网格逐键重建；未预热键读侧回退 v1 旧缓存，`cache_v=1` 显式标注。</description>
+    </item>
+    <item>
       <title>wmshare 4.18.0 (2026-12-05)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.18.0</link>
       <guid isPermaLink="false">wmshare:4.18.0</guid>
@@ -281,20 +296,6 @@ Changed
 
 Fixed
 - **leak gate 对二进制资产的误报**：`tools/check_leak.py` 此前对全部跟踪文件做正文 扫描，新增的 `docs/img/open-platform-api.png` 其 zlib 压缩流恰好出现一段四字节 大写 ASCII 片段、命中第三方禁词正则，CI gates 三个 Python 版本全红（v4.11.1 tag 的 release workflow 因此在 gates 停下、未发布任何东西）。修复：二进制后缀 （png/jpg/gif/pdf/zip/whl/字体等）跳过正文扫描——压缩流是像素不是行文，与既有 「.ipynb 剥 base64 图片载荷」同一性质；内部标识/机器路径/凭证扫描仍按原文执行。 新增 `tests/test_host_allowlist.py::test_leak_gate_skips_binary_assets_but_not_prose` 守两侧：二进制确实跳过，且文本面（md/py/json/ipynb）一个都不许进白名单。 另一个坑：本地跑 gate 时新图尚未 `git add`，而 gate 只扫已跟踪文件，所以本地 全绿、CI 才红——新增二进制资产后要先 `git add` 再跑门禁。</description>
-    </item>
-    <item>
-      <title>wmshare 4.11.0 (2026-12-02)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.11.0</link>
-      <guid isPermaLink="false">wmshare:4.11.0</guid>
-      <pubDate>Wed, 02 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **历史分钟分时三市场（cn/hk/us）**：`cli.kline.min_bars` 扩港股（5 位补零 `00700`，`hk.` 前缀可选）与美股（裸 ticker `AAPL`，`.NASDAQ/.NYSE` 等后缀 服务端自动剥离）；`cli.kline.min1` 盘中当日同步三市场（US 仅盘中 core 时段 写入）。落库链：HK 16:40 / US 凌晨 05:40（北京时间）盘后 seal 落 `raw__min1/{hk,us}_kline_min` + V2 同集合 `mkt.kline_min`（`hk.`/`us.` symbol 前缀区分）；收盘档桶数 CN 241 / HK ≈331（半日市减半）/ US ≈391（跨北京 午夜连续会话）。从上线日起累积，无上线前历史；hk/us 无对账源（上游分钟端点 不支持港美码），质量监控走 seal 台账新鲜度。
-- **min_bars 目录条目 1.10.0**：sym/returns/notes 三市场口径；`ranges.close` 上界放宽至 1e6（覆盖美股高价股 BRK.A 量级，CN 实测样本远低于界）。
-
-Changed
-- **分时保留窗收紧为滚动保留近期交易日**（2026-12-02 改拍板，替代 2026-11-28 的「滚动 1 年」，对外不承诺固定天数）：目录 notes、门面 docstring、 GUIDE/README/SKILL 同步；服务端查询守卫同窗收紧（超窗受控报错）。动机= 只提供实际留存期内的近期数据，避免冷数据请求；1 年口径从未真正到达（数据 2026-11-28 起累积）。旧口径文档（含 4.10.0 段「滚动保留 1 年」）以本段为准。
-- `min1` docstring 美股「保留 36 小时」表述统一为「盘中写入、休市读上一交易日」 （与 memo TTL 实际口径一致）。
-- `kline.min_bars` estimate_cost note 补 hk/us 同档首发说明（档位仍 100~200， 123 EC 为 CN 实测；hk/us 以 live 探针复核）。</description>
     </item>
   </channel>
 </rss>

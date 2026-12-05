@@ -5850,31 +5850,35 @@ class BoardApi(_Api):
     ) -> Any:
         """盘口异动：新高/新低个股截面（分页信封，rows 为 DataFrame）。
 
-        全市场轮询「哪些票创新高/新低」的入口：``hi*``/``lo*`` 各取一榜，窗口
-        4 档——20/60/90/240 交易日（240≈一年，``hi240``/``lo240``）：行含行情
-        （close/pct/amount/turnover）、市值与行业/板块标签；轮询方按
-        ``as_of``/``data.total``/``data.rows`` 自行判断变化。
+        全市场轮询「哪些票**收盘**创 N 日新高/新低」的入口：``hi*``/``lo*`` 各取一榜，
+        N ∈ {20, 60, 90, 240}（240 交易日≈一年）。判定口径：**最近一个交易日
+        （``as_of``）的收盘价**在前复权日K窗口（含盘中极值）中的相对位置
+        ``range_position`` ≥0.99 为新高、≤0.01 为新低——不是盘中突破，与
+        ``market_breadth()`` 的 hi60/lo60 家数同口径；240 窗口要求满 240 根日K
+        （不足自动落榜）。52 周（250 日）不提供：``hi52w/lo52w`` 抛 ``UsageError``。
 
-        口径为收盘价在 N 日高低区间的位置（≥0.99 新高 / ≤0.01 新低，前复权，
-        60 日与 ``market_breadth()`` 家数同口径）的 **EOD 截面**：盘中轮询返回
-        上一交易日收盘选样，不是盘中最高价突破；当日 17:30 后 position 盖回
-        当日收盘。240 窗口要求上市满 240 个交易日（不足自动落榜，不拿短窗凑）；
-        52 周（250 日）窗口仍不提供：``hi52w/lo52w`` 直接抛 ``UsageError``
-        （240 日 ≠ 250 日，不冒充；见 docs/BACKLOG）。任意条件组合筛选用
-        ``screener.query()``；单票自查走指标码。
+        时点：选样与 ``range_position`` 为 **EOD**（盘中调用返回上一交易日收盘榜，
+        当日 17:30 后盖回当日）；``last_price/open/high/low/pct_chg/amount/
+        turnover_rate/total_mv/float_mv`` 为**盘中实时**行情，收盘后等于当日收盘。
+        要纯实时快照用 ``cli.kline.live()``。
 
-        返回统一信封：``data.rows`` 为 DataFrame（symbol/name/industry/board/
-        close/pct/amount/mv/turnover/position/is_st），``data.total`` 为全市场
-        命中家数（上限 7000，与 size 无关），``as_of`` 为行情交易日；额=元、
-        率与 position=小数；默认剔除停牌与 B 股。成本实测 ≈1.9k EC/页
-        （size=20，2026-12-04；多窗口批参数解析为常量级，未增行数成本），
-        ``cli.cost_estimate("board.highlow")`` 可查。
+        ``rows`` 是**当前页数据行**（≤``size`` 条）：``total`` 为全市场命中家数、
+        ``pages`` = ceil(total/size)、``page`` 从 1 起翻页；行字段含义见下表
+        （API.md/站点「输出字段」逐列列出，含单位）。``window_high/window_low``
+        给出所选窗口的前复权极值，``pct_to_high`` = last_price/window_high − 1。
+
+        字段命名遵循 ``docs/FIELD_CONVENTIONS.md``：``last_price``（最新价，不是收盘价）、
+        ``pct_chg``/``turnover_rate``/``total_mv``/``float_mv``/``range_position``。
+        兼容期保留旧名同值别名 ``close/pct/turnover/mv/position``（计划 5.0.0 移除，
+        见 docs/COMPATIBILITY.md）。
 
         :param indicator: 榜单方向与窗口：``hi20``/``lo20``（20 日）、``hi60``/``lo60``
             （60 日）、``hi90``/``lo90``（90 日）、``hi240``/``lo240``（240 日≈一年）
         :param page: 页码（1 起）
         :param size: 每页行数（1–100，缺省 20）
-        :param sort: 排序列 position/pct/amount/mv/turnover（缺省 position）
+        :param sort: 排序列（canonical 与旧名都接受）：``range_position``/``position``
+            （缺省）、``pct_chg``/``pct``、``amount``、``total_mv``/``mv``、
+            ``turnover_rate``/``turnover``
         :param desc: 降序开关；``None``（缺省）= 榜单语义（hi* 降序、lo* 升序）
         :param min_amount: 成交额下限（元，缺省 0 不过滤流动性）
         :param exclude_st: 剔除 ST（缺省 True）
@@ -5904,10 +5908,12 @@ class BoardApi(_Api):
                 f"board.highlow: page={page_n}/size={size_n} 超出 1..100/页"
                 "（data.total 全量命中翻页，page 递增即可）", code="limit")
         if str(sort or "position") not in (
-                "position", "pct", "amount", "mv", "turnover"):
+                "position", "range_position", "pct", "pct_chg",
+                "amount", "mv", "total_mv", "turnover", "turnover_rate"):
             raise UsageError(
-                f"board.highlow: sort 只接受 position/pct/amount/mv/turnover，"
-                f"收到 {sort!r}", code="params")
+                f"board.highlow: sort 只接受 range_position/position、pct_chg/pct、"
+                f"amount、total_mv/mv、turnover_rate/turnover，收到 {sort!r}",
+                code="params")
         kwargs: dict[str, Any] = {
             "indicator": ind, "page": page_n, "size": size_n, "sort": sort,
             "min_amount": float(min_amount),
@@ -5931,7 +5937,8 @@ class BoardApi(_Api):
             "desc": bool(res.get("desc")),
             "rows": _out(res.get("rows") or [], raw=_raw, _fields=_fields),
         }
-        return _envelope(True, data, as_of=str(res.get("asof") or ""),
+        return _envelope(True, data,
+                         as_of=str(res.get("as_of") or res.get("asof") or ""),
                          freshness="eod")
 
 

@@ -39,6 +39,9 @@ jobs:
         run: python tools/validate_units.py
       - name: Doc spec gate (when_to_use/boundary/options vs facade)
         run: python tools/validate_doc_spec.py
+
+      - name: Field contract gate (naming/units/timepoint/containers)
+        run: python tools/validate_field_spec.py
       - name: Version consistency gate (six sources)
         run: python tools/check_version.py --check
       - name: License consistency gate (BSD-3-Clause)

@@ -5,6 +5,31 @@
 > 本清单由 2026-11-19 消费端盘点产出，均不改现有合同；落地后应在此标记
 > 状态并同步 CHANGELOG 的对应版本段。
 
+## 接口字段契约清欠（2026-12-05 起，量化跟踪）
+
+> 规范：`docs/FIELD_CONVENTIONS.md`；门禁：`tools/validate_field_spec.py`（CI 硬失败，
+> 存量 `tools/field_spec_allowlist.json` 冻结只降不增）；清单：`tools/audit_field_spec.py`。
+
+首轮审计（228 个 docs_visible 接口）：**违规 137 项 / 70 接口**，按规则：
+
+| 规则 | 数量 | 含义 | 处置 |
+|---|---|---|---|
+| R2 单位 | 64 | 数值字段 cn 无单位词、units 未声明（money/share/ratio 三类） | P0/P1 按域补 |
+| R5 旧名 | 39 | 裸 `close`/`percent`/`pct`/`turnover`/`mv`/`position`（存量约定不一） | P1 命名迁移（新名+别名，5.0 移除） |
+| R3 容器 | 15 | 数组字段无行字段说明（rows/items/series/base…） | P0 清单已补 11（嵌套管线）；余 15 逐域补 |
+| R4 时点 | 18 | 行情类字段接口未声明 实时/EOD/交易日/as_of | P0 补 boundary 一句 |
+| R6 锚点 | 1 | 派生比值无锚点字段/公式 | 随 R5 迁移一并处理 |
+
+分档：
+- **P0（4.19.0 本批）**：highlow v2（口径/last_price/window_high-low/rows 说明）已清 0；
+  生成器嵌套行字段修复（11 接口）；门禁 + 规范 + allowlist 上线。
+- **P1**：R2 单位与 R4 时点按高频域（kline/moneyflow/toplist/screener/board/valuation）先清；
+  R5 命名迁移按域分批（新名 + 旧名 deprecated 同值别名，5.0.0 移除）。
+- **P2**：低频参考数据域补齐。
+
+每次清欠后跑 `python tools/audit_field_spec.py --write-allowlist` 收缩冻结清单，
+并在本表更新数字（只降不增）。
+
 ## `valuation.daily_basic` 增强候选
 
 | 候选 | 预期效果 | 状态 |
@@ -1144,5 +1169,5 @@ FRIENDLY_INDEX，API.md/api_pack/站点不渲染。本批补齐（核心接口 2
   1.3.0 已带同源块）：clean 标准清洗截面 × rptdom 自研结构化并列（源生字段
   不换算、cross_source/xg 勾稽组）——下一收编批增 `cli.statements.collection`
   门面（EC 实测 ~10K/股，inline 探针 2026-12-05）。
-- 储量域 601088/601899 单位污染修复（fin-extract clean-1.12/engine v1.2）
+- 储量域 601088/601899 单位污染修复（上游提取链 clean-1.12/engine v1.2）
   生产装配进行中；锚值落库后同步本清单与 LIMITS 残余挂账销账。

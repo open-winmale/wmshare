@@ -434,16 +434,26 @@ def interface_block(ns: str, method: str, cn: str, underlying: str,
         else:
             out += ["**输出字段**", "",
                     "| 字段 | 类型 | 说明 |", "|---|---|---|"]
-        for f in fields:
+        def _md_rows(f: dict, depth: int = 0) -> list[str]:
+            """单字段 → 表格行；数组字段的嵌套行字段以 `name[].child` 追加（缩进 ↳）。"""
+            rows = []
             t = TYPE_SHORT.get(f.get("type", "any"), f.get("type", "any"))
             if f.get("optional"):
                 t += "?"
+            label = ("↳ " * depth) + f"`{f['name']}`" if depth else f"`{f['name']}`"
             if guarded:
-                out.append(f"| `{f['name']}` | {t} | {_field_unit(fn, f['name'])} "
-                           f"| {_field_range(fn, f['name'])} "
-                           f"| {esc(field_cn(f)) or '—'} |")
+                rows.append(f"| {label} | {t} | {_field_unit(fn, f['name'])} "
+                            f"| {_field_range(fn, f['name'])} "
+                            f"| {esc(field_cn(f)) or '—'} |")
             else:
-                out.append(f"| `{f['name']}` | {t} | {esc(field_cn(f)) or '—'} |")
+                rows.append(f"| {label} | {t} | {esc(field_cn(f)) or '—'} |")
+            if depth < 2:
+                for c in _child_fields(f):
+                    rows.extend(_md_rows(c, depth + 1))
+            return rows
+
+        for f in fields:
+            out.extend(_md_rows(f))
         out.append("")
     else:
         out += [f"**输出**：{ret}", ""]
@@ -929,15 +939,23 @@ def _shape_fields(name: str) -> list[dict]:
         return {}
     items = sh.get("items") if isinstance(sh.get("items"), dict) else sh
     out: list[dict] = []
-    for f in (items or {}).get("fields") or []:
-        if not f.get("name"):
-            continue
-        out.append({
+    def _row(f: dict, depth: int = 0) -> dict:
+        row = {
             "name": f["name"],
             "type": f.get("type", "any"),
             "optional": bool(f.get("optional")),
             "desc": field_cn(f) or "",
-        })
+        }
+        if depth < 2:
+            kids = [_row(c, depth + 1) for c in _child_fields(f)]
+            if kids:
+                row["fields"] = kids
+        return row
+
+    for f in (items or {}).get("fields") or []:
+        if not f.get("name"):
+            continue
+        out.append(_row(f))
     return out
 
 
@@ -1311,6 +1329,37 @@ def _json_safe(v: object, depth: int = 0,
 _KIND_PREFIX = {"ARR": "array", "MAP": "object", "标量": "scalar", "数值": "scalar"}
 
 
+def _child_fields(f: dict) -> list[dict]:
+    """数组字段的嵌套行字段（yaml field.items.fields）——多行返回（rows/items/bars…）
+    的字段说明在此，历史上被生成器整体丢弃（只平铺顶层）。
+    """
+    items = f.get("items")
+    if not isinstance(items, dict):
+        return []
+    return [c for c in (items.get("fields") or []) if isinstance(c, dict) and c.get("name")]
+
+
+def _nested_field_rows(f: dict, units: dict, depth: int = 0) -> list[dict]:
+    """递归展开嵌套行字段（{name,type,unit,desc[,fields]}），深度上限 2 防环。"""
+    if depth >= 2:
+        return []
+    out: list[dict] = []
+    for c in _child_fields(f):
+        tok = units.get(c["name"])
+        t = TYPE_SHORT.get(c.get("type", "any"), c.get("type", "any"))
+        row = {
+            "name": c["name"],
+            "type": t,
+            "unit": UNIT_CN.get(tok, tok) if tok else None,
+            "desc": field_cn(c) or "—",
+        }
+        sub = _nested_field_rows(c, units, depth + 1)
+        if sub:
+            row["fields"] = sub
+        out.append(row)
+    return out
+
+
 def _pack_fields(fn: dict, fn_key: str) -> list[dict]:
     """返回字段行四字段：字段 | 类型 | 单位 | 说明（列名对齐 API.md 输出字段表）。
 
@@ -1331,12 +1380,17 @@ def _pack_fields(fn: dict, fn_key: str) -> list[dict]:
     for f in fields:
         tok = units.get(f["name"])
         t = TYPE_SHORT.get(f.get("type", "any"), f.get("type", "any"))
-        out.append({
+        row = {
             "name": f["name"],
             "type": t,
             "unit": UNIT_CN.get(tok, tok) if tok else None,
             "desc": field_cn(f) or "—",
-        })
+        }
+        nested = _nested_field_rows(f, units)
+        if nested:
+            # 多行返回：把数组内部行字段一并交付（页面渲染 rows[].xxx 子表）
+            row["fields"] = nested
+        out.append(row)
     return out
 
 

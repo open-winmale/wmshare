@@ -1149,11 +1149,19 @@ def test_api_pack_contract():
                 f"{ns}.{method}.{p['name']} 参数类型缺失"
         # 字段表四字段对齐 API.md 输出字段表：name/type/unit/desc
         # （类型/单位结构化列；守护范围/可空语义仍不上用户面）
+        def _assert_field(f: dict, owner: str) -> None:
+            assert set(f) <= {"name", "type", "unit", "desc", "fields"}, \
+                f"{owner} 返回字段行结构漂移"
+            assert isinstance(f["type"], str) and f["type"], f"{owner}.{f['name']} 字段类型缺失"
+            kids = f.get("fields")
+            if kids is not None:
+                # 多行返回的行级字段（rows[].xxx）：非空数组，结构同顶层
+                assert isinstance(kids, list) and kids, f"{owner}.{f['name']} 嵌套字段为空"
+                for k in kids:
+                    _assert_field(k, f"{owner}.{f['name']}[]")
+
         for f in e["returns"]["fields"]:
-            assert set(f) == {"name", "type", "unit", "desc"}, \
-                f"{ns}.{method} 返回字段行结构漂移"
-            assert isinstance(f["type"], str) and f["type"], \
-                f"{ns}.{method}.{f['name']} 字段类型缺失"
+            _assert_field(f, f"{ns}.{method}")
         # intro（docstring 正文段落，可选键）：要么缺席要么字符串数组
         intro = e.get("intro")
         if intro is not None:

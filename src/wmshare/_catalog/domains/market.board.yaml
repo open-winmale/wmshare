@@ -346,12 +346,12 @@ functions:
     layer: L0
     markets: [cn]
     when_to_use:
-      - "今天有哪些股票创 60 日新高"
+      - "今天有哪些股票收盘创 60 日新高"
       - "哪些股票创 20 日/90 日新低"
-      - "一年新高股（240 日窗口）名单"
+      - "一年新高股（240 日窗口，收盘口径）名单"
       - "盘口异动榜（新高/新低名单）"
       - "强势股创新高名单导出/弱势股新低监控轮询"
-    boundary: "要 52 周/250 日新高新低本接口不提供（一年量级用 hi240/lo240，240≠250 不冒充）；要盘中最高价突破不是本接口口径（收盘价位置，EOD）；240 窗口要求上市满 240 个交易日（不足自动落榜）；单票自己的 N 日位置用 cli.kline 的指标码经 cli.screener.query 自查。"
+    boundary: "判定口径：最近一个交易日（as_of）的收盘价，在前复权日K窗口（20/60/90/240 交易日，含盘中极值）中的位置 ≥0.99 为新高、≤0.01 为新低——不是盘中突破；240 窗口要求满 240 根日K（不足自动落榜）。时点：选样与 range_position 为 EOD（盘中返回上一交易日收盘榜），last_price/open/high/low/pct_chg/amount/turnover_rate 盘中实时、收盘后=当日收盘。52 周/250 日不提供（一年量级用 hi240/lo240，240≠250）；单票自查用 cli.kline 指标码经 cli.screener.query。"
     params:
       - name: indicator
         type: string
@@ -374,27 +374,43 @@ functions:
         default: position
         desc: 排序列（缺省 position）
         options:
-          - {value: position, desc: 所选窗口的 N 日价格位置（缺省；hi* 降序/lo* 升序）}
-          - {value: pct, desc: 涨跌幅}
+          - {value: range_position, desc: 窗口位置（canonical，缺省；hi* 降序/lo* 升序）}
+          - {value: position, desc: '[旧名别名=range_position，计划 5.0.0 移除]'}
+          - {value: pct_chg, desc: 涨跌幅（canonical）}
+          - {value: pct, desc: '[旧名别名=pct_chg]'}
           - {value: amount, desc: 成交额}
-          - {value: mv, desc: 总市值}
-          - {value: turnover, desc: 换手率}
+          - {value: total_mv, desc: 总市值（canonical）}
+          - {value: mv, desc: '[旧名别名=total_mv]'}
+          - {value: turnover_rate, desc: 换手率（canonical）}
+          - {value: turnover, desc: '[旧名别名=turnover_rate]'}
       - {name: desc, type: bool, required: false, desc: 降序开关；缺省 hi*=true、lo*=false（榜单语义：最强/最弱在前）}
       - {name: min_amount, type: float, required: false, default: 0, desc: 成交额下限（元，过滤流动性）}
       - {name: exclude_st, type: bool, required: false, default: true, desc: 剔除 ST}
       - {name: exclude_new, type: bool, required: false, default: true, desc: 剔除上市不足 0.25 年（20/60/90 窗口的短史票主要靠它挡；240 窗口另有满 240 根门闩）}
     ranges:
+      range_position: [0, 1]
       position: [0, 1]
+      pct_chg: [-1, 1]
       pct: [-1, 1]
+      turnover_rate: [0, 1]
       turnover: [0, 1]
+      last_price: [0, 1.0e+4]
       close: [0, 1.0e+4]
+      open: [0, 1.0e+4]
+      high: [0, 1.0e+4]
+      low: [0, 1.0e+4]
       amount: [0, 1.0e+11]
+      total_mv: [0, 1.0e+13]
       mv: [0, 1.0e+13]
+      float_mv: [0, 1.0e+13]
+      window_high: [0, 1.0e+4]
+      window_low: [0, 1.0e+4]
+      pct_to_high: [-1, 0]
     returns:
-      desc: MAP · 分页信封（ok/as_of/data 详见字段表；rows 为个股行表）
+      desc: MAP · 分页信封（ok/as_of/total/page/size/pages/rows；rows 为当页个股行表）
       shape:
         kind: object
-        cn: 60日新高/新低分页信封
+        cn: 新高/新低分页信封（20/60/90/240 日窗口）
         fields:
           - {name: ok, type: bool, cn: 是否成功}
           - {name: indicator, type: string, cn: 指标 hi20/lo20/hi60/lo60/hi90/lo90/hi240/lo240}
@@ -406,22 +422,41 @@ functions:
           - {name: pages, type: int, cn: 总页数}
           - {name: sort, type: string, cn: 排序列}
           - {name: desc, type: bool, cn: 排序方向}
-          - {name: rows, type: array, cn: 当页个股行（DataFrame 交付）, items: {kind: object, cn: 个股行, fields: [
-              {name: symbol, type: string, cn: 6 位代码},
-              {name: name, type: string, cn: 证券简称},
-              {name: industry, type: string, cn: 申万一级行业名},
-              {name: board, type: string, cn: 上市板块（TRADE_MARKET 原文）},
-              {name: close, type: float64, cn: 最新价（元）, optional: true},
-              {name: pct, type: float64, cn: 涨跌幅（小数）, optional: true},
-              {name: amount, type: float64, cn: 成交额（元）, optional: true},
-              {name: mv, type: float64, cn: 总市值（元）, optional: true},
-              {name: turnover, type: float64, cn: 换手率（小数）, optional: true},
-              {name: position, type: float64, cn: 所选窗口 N 日价格位置（0–1，≥0.99 新高/≤0.01 新低）, optional: true},
-              {name: is_st, type: bool, cn: 是否 ST（exclude_st=true 时已剔除）, optional: true}]}}
+          - name: rows
+            type: array
+            cn: 当页数据行（≤size 条；行字段见下）
+            items:
+              kind: object
+              cn: 个股行
+              fields:
+                - {name: symbol, type: string, cn: 证券代码（6 位）}
+                - {name: name, type: string, cn: 证券简称}
+                - {name: industry, type: string, cn: 申万一级行业名}
+                - {name: board, type: string, cn: 上市板块（交易所原文）}
+                - {name: is_st, type: bool, cn: 是否 ST（exclude_st=true 时已剔除）}
+                - {name: last_price, type: float64, cn: 最新价（元；盘中实时、收盘后=当日收盘）, optional: true}
+                - {name: open, type: float64, cn: 最新交易日开盘价（元）, optional: true}
+                - {name: high, type: float64, cn: 最新交易日最高价（元）, optional: true}
+                - {name: low, type: float64, cn: 最新交易日最低价（元）, optional: true}
+                - {name: pct_chg, type: float64, cn: 涨跌幅（小数，0.05=+5%）, optional: true}
+                - {name: amount, type: float64, cn: 成交额（元）, optional: true}
+                - {name: turnover_rate, type: float64, cn: 换手率（小数，0.02=2%）, optional: true}
+                - {name: total_mv, type: float64, cn: 总市值（元）, optional: true}
+                - {name: float_mv, type: float64, cn: 流通市值（元）, optional: true}
+                - {name: window_days, type: int, cn: 统计窗口交易日数（20/60/90/240）, optional: true}
+                - {name: window_high, type: float64, cn: 窗口最高价（元，前复权，含盘中极值）, optional: true}
+                - {name: window_low, type: float64, cn: 窗口最低价（元，前复权，含盘中极值）, optional: true}
+                - {name: pct_to_high, type: float64, cn: 距窗口最高价（小数，=last_price/window_high−1，≤0）, optional: true}
+                - {name: range_position, type: float64, cn: 收盘价在窗口区间的位置（0–1；≥0.99 新高/≤0.01 新低）, optional: true}
+                - {name: close, type: float64, cn: '[旧名别名=last_price，计划 5.0.0 移除]', optional: true}
+                - {name: pct, type: float64, cn: '[旧名别名=pct_chg，计划 5.0.0 移除]', optional: true}
+                - {name: turnover, type: float64, cn: '[旧名别名=turnover_rate，计划 5.0.0 移除]', optional: true}
+                - {name: mv, type: float64, cn: '[旧名别名=total_mv，计划 5.0.0 移除]', optional: true}
+                - {name: position, type: float64, cn: '[旧名别名=range_position，计划 5.0.0 移除]', optional: true}
     example: 'board.highlow("hi60", 1, 20, "position", true)'
     notes:
-      - 口径：$PRICE_POSITION_N_LAST=（收盘价−N日最低）/（N日最高−N日最低）∈[0,1]，≥0.99 即新高、≤0.01 即新低（N∈20/60/90/240；60 日与市场广度 hi60/lo60 家数同口径，前复权收盘价，**不是盘中最高价突破**）
-      - 时效：EOD 截面——盘中轮询返回上一交易日收盘选样（行情列实时、position 列当日 17:30 后盖回）；240 窗口要求满 240 根日K（不足自动落榜）；52 周（250 日）不提供，SDK 侧 hi52w/lo52w 直接 UsageError(params)
+      - 口径：range_position=（最近交易日收盘价−N日最低价）/（N日最高价−N日最低价）∈[0,1]（N∈20/60/90/240；前复权日K，区间含盘中极值），≥0.99 即新高、≤0.01 即新低（与市场广度 hi60/lo60 家数同口径，**不是盘中突破**）；window_high/low 已随行返回，无需另查
+      - 时效：选样/range_position 为 EOD（盘中=上一交易日收盘榜，当日 17:30 后盖回）；last_price/open/high/low/pct_chg/amount/turnover_rate/total_mv/float_mv 为盘中实时行情。240 窗口要求满 240 根日K（不足自动落榜）；52 周（250 日）不提供（SDK hi52w/lo52w 抛 UsageError）
       - 默认剔除停牌与 B 股；数据源为全市场查询索引（Redis 侧物化缓存，查询路径零写），total 上限 7000
   - name: board.fmt_limit_pool
     internal: true

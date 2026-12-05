@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "bfa8b8f0",
+ "upstream_rev": "bcb5481d",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -173,7 +173,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 440,
+ "function_count": 443,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -883,7 +883,7 @@
      {
       "name": "rows",
       "type": "array",
-      "cn": "当页个股行",
+      "cn": "当页数据行（≤size 条；行字段见下）",
       "items": {
        "kind": "object",
        "cn": "个股行",
@@ -891,7 +891,7 @@
         {
          "name": "symbol",
          "type": "string",
-         "cn": "6 位代码"
+         "cn": "证券代码（6 位）"
         },
         {
          "name": "name",
@@ -906,18 +906,41 @@
         {
          "name": "board",
          "type": "string",
-         "cn": "上市板块（TRADE_MARKET 原文）"
+         "cn": "上市板块（交易所原文）"
         },
         {
-         "name": "close",
+         "name": "is_st",
+         "type": "bool",
+         "cn": "是否 ST"
+        },
+        {
+         "name": "last_price",
          "type": "float64",
-         "cn": "最新价（元）",
+         "cn": "最新价（元；盘中实时、收盘后=当日收盘）",
          "optional": true
         },
         {
-         "name": "pct",
+         "name": "open",
          "type": "float64",
-         "cn": "涨跌幅（小数）",
+         "cn": "最新交易日开盘价（元）",
+         "optional": true
+        },
+        {
+         "name": "high",
+         "type": "float64",
+         "cn": "最新交易日最高价（元）",
+         "optional": true
+        },
+        {
+         "name": "low",
+         "type": "float64",
+         "cn": "最新交易日最低价（元）",
+         "optional": true
+        },
+        {
+         "name": "pct_chg",
+         "type": "float64",
+         "cn": "涨跌幅（小数，0.05=+5%）",
          "optional": true
         },
         {
@@ -927,27 +950,81 @@
          "optional": true
         },
         {
-         "name": "mv",
+         "name": "turnover_rate",
+         "type": "float64",
+         "cn": "换手率（小数，0.02=2%）",
+         "optional": true
+        },
+        {
+         "name": "total_mv",
          "type": "float64",
          "cn": "总市值（元）",
          "optional": true
         },
         {
+         "name": "float_mv",
+         "type": "float64",
+         "cn": "流通市值（元）",
+         "optional": true
+        },
+        {
+         "name": "window_days",
+         "type": "int",
+         "cn": "统计窗口交易日数（20/60/90/240）",
+         "optional": true
+        },
+        {
+         "name": "window_high",
+         "type": "float64",
+         "cn": "窗口最高价（元，前复权，含盘中极值）",
+         "optional": true
+        },
+        {
+         "name": "window_low",
+         "type": "float64",
+         "cn": "窗口最低价（元，前复权，含盘中极值）",
+         "optional": true
+        },
+        {
+         "name": "pct_to_high",
+         "type": "float64",
+         "cn": "距窗口最高价（小数，=last_price/window_high−1，≤0）",
+         "optional": true
+        },
+        {
+         "name": "range_position",
+         "type": "float64",
+         "cn": "收盘价在窗口区间的位置（0–1；≥0.99 新高/≤0.01 新低）",
+         "optional": true
+        },
+        {
+         "name": "close",
+         "type": "float64",
+         "cn": "[旧名别名=last_price，5.0 移除]",
+         "optional": true
+        },
+        {
+         "name": "pct",
+         "type": "float64",
+         "cn": "[旧名别名=pct_chg，5.0 移除]",
+         "optional": true
+        },
+        {
          "name": "turnover",
          "type": "float64",
-         "cn": "换手率（小数）",
+         "cn": "[旧名别名=turnover_rate，5.0 移除]",
+         "optional": true
+        },
+        {
+         "name": "mv",
+         "type": "float64",
+         "cn": "[旧名别名=total_mv，5.0 移除]",
          "optional": true
         },
         {
          "name": "position",
          "type": "float64",
-         "cn": "N日价格位置（0–1，≥0.99 新高/≤0.01 新低）",
-         "optional": true
-        },
-        {
-         "name": "is_st",
-         "type": "bool",
-         "cn": "是否 ST（exclude_st=true 时已剔除）",
+         "cn": "[旧名别名=range_position，5.0 移除]",
          "optional": true
         }
        ]
@@ -13927,6 +14004,49 @@
    ]
   },
   {
+   "name": "segments.collection",
+   "cn": "经营分部两源合集（clean 截面 × rptdom 多期并列，源生字段不换算）",
+   "example": "segments.collection(\"600519\", {})",
+   "returns": "MAP · {rows, sources, completeness, note}",
+   "returns_shape": {
+    "kind": "object",
+    "cn": "两源合集",
+    "fields": [
+     {
+      "name": "rows",
+      "type": "[]any",
+      "cn": "合集行（dimension/source/period/name+源生字段；双源同键行带 cross_source/xg）"
+     },
+     {
+      "name": "sources",
+      "type": "map[string]any",
+      "cn": "两源 as-of 与管线声明"
+     },
+     {
+      "name": "completeness",
+      "type": "map[string]any",
+      "cn": "分源覆盖"
+     },
+     {
+      "name": "note",
+      "type": "string",
+      "cn": "口径声明"
+     }
+    ]
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "opts",
+     "type": "object"
+    }
+   ]
+  },
+  {
    "name": "segments.coverage",
    "cn": "各维数据覆盖",
    "example": "segments.coverage(\"600519\")",
@@ -14639,6 +14759,42 @@
     {
      "name": "rows",
      "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "toplist.seats_by_date",
+   "cn": "指定交易日龙虎榜席位明细",
+   "example": "toplist.seats_by_date(\"2026-12-04\", 50)",
+   "returns": "ARR · 席位行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "trade_date",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "toplist.seats_by_symbol",
+   "cn": "单票席位明细历史",
+   "example": "toplist.seats_by_symbol(\"000066\", 50)",
+   "returns": "ARR · 席位行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
     }
    ]
   },

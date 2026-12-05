@@ -4646,7 +4646,189 @@
               "name": "rows",
               "type": "array",
               "optional": false,
-              "desc": "榜单行（股息分降序；过资格门块在前）"
+              "desc": "榜单行（股息分降序；过资格门块在前）",
+              "fields": [
+                {
+                  "name": "rank",
+                  "type": "int",
+                  "optional": false,
+                  "desc": "榜内名次"
+                },
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "证券代码"
+                },
+                {
+                  "name": "name",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "证券简称"
+                },
+                {
+                  "name": "industry",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "行业键（industry.SXX 申万一级）"
+                },
+                {
+                  "name": "yield_ttm",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "TTM 股息率（小数）"
+                },
+                {
+                  "name": "yield_lyr",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "LYR 股息率（小数）"
+                },
+                {
+                  "name": "yield_pct_3y",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "TTM 股息率 3 年分位（0~1）"
+                },
+                {
+                  "name": "min_3y",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "近 3 年最低股息率（小数）"
+                },
+                {
+                  "name": "min_5y",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "近 5 年最低股息率（小数）"
+                },
+                {
+                  "name": "min_10y",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "近 10 年最低股息率（小数）"
+                },
+                {
+                  "name": "avg_3y",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "近 3 年均值（小数）"
+                },
+                {
+                  "name": "avg_5y",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "近 5 年均值（小数）"
+                },
+                {
+                  "name": "avg_10y",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "近 10 年均值（小数）"
+                },
+                {
+                  "name": "trend_3y",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "3 年趋势 up/down/shrinking"
+                },
+                {
+                  "name": "dividend_trend_3y",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "3 年分红趋势"
+                },
+                {
+                  "name": "payout",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "派息率（小数）"
+                },
+                {
+                  "name": "pe_ttm",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "市盈率 TTM（倍）"
+                },
+                {
+                  "name": "mv",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "总市值（元）"
+                },
+                {
+                  "name": "floor_yield",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "静态收益下限（小数）"
+                },
+                {
+                  "name": "amount",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "成交额（元）"
+                },
+                {
+                  "name": "roe_dppr_min_5y",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "近 5 年最低扣非 ROE（小数）"
+                },
+                {
+                  "name": "dppr_ttm",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "扣非净利润 TTM（元）"
+                },
+                {
+                  "name": "pe_dppr",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "扣非市盈率（倍）"
+                },
+                {
+                  "name": "pe_pct_5y",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "扣非 PE 5 年分位（0~1）"
+                },
+                {
+                  "name": "bonus_min_5y",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "近 5 年最低股息率（小数，下限腿输入）"
+                },
+                {
+                  "name": "roe_dppr_ttm",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "扣非 ROE TTM（小数）"
+                },
+                {
+                  "name": "score",
+                  "type": "object",
+                  "optional": false,
+                  "desc": "四维评分（total/grade/dimensions/max/flags）"
+                },
+                {
+                  "name": "dividend_score",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "股息排序分（0.6×TTM+0.4×近3年最低；非收益率）"
+                },
+                {
+                  "name": "gate_pass",
+                  "type": "bool",
+                  "optional": false,
+                  "desc": "资格门是否全过"
+                },
+                {
+                  "name": "gate",
+                  "type": "object",
+                  "optional": false,
+                  "desc": "五门明细（continuity/liquidity/tradable/payout_safe/profit_continuous/pass）"
+                }
+              ]
             },
             {
               "name": "facets_industries",
@@ -4732,7 +4914,57 @@
               "name": "items",
               "type": "array",
               "optional": false,
-              "desc": "逐票诊断行"
+              "desc": "逐票诊断行",
+              "fields": [
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "证券代码"
+                },
+                {
+                  "name": "found",
+                  "type": "bool",
+                  "optional": false,
+                  "desc": "是否命中评分"
+                },
+                {
+                  "name": "score",
+                  "type": "object",
+                  "optional": false,
+                  "desc": "四维评分与解释"
+                },
+                {
+                  "name": "floor_explain",
+                  "type": "object",
+                  "optional": true,
+                  "desc": "静态下限双腿复原（含残差/gate_uncertain）"
+                },
+                {
+                  "name": "rank",
+                  "type": "object",
+                  "optional": true,
+                  "desc": "榜内位置（rank/universe/asof）"
+                },
+                {
+                  "name": "bond_yield_10y",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "十年国债参照（小数）"
+                },
+                {
+                  "name": "dividend_history",
+                  "type": "object",
+                  "optional": true,
+                  "desc": "分红史（include_history=true 时）"
+                },
+                {
+                  "name": "dps_rpt",
+                  "type": "object",
+                  "optional": true,
+                  "desc": "财报期每股分红"
+                }
+              ]
             },
             {
               "name": "note",
@@ -4865,7 +5097,93 @@
               "name": "items",
               "type": "array",
               "optional": false,
-              "desc": "逐票拆解行"
+              "desc": "逐票拆解行",
+              "fields": [
+                {
+                  "name": "ok",
+                  "type": "bool",
+                  "optional": false,
+                  "desc": "是否成功"
+                },
+                {
+                  "name": "schema",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "版本标识"
+                },
+                {
+                  "name": "code",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "证券代码"
+                },
+                {
+                  "name": "years",
+                  "type": "int",
+                  "optional": false,
+                  "desc": "持有年限"
+                },
+                {
+                  "name": "reason",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "失败原因（K 线覆盖不足）"
+                },
+                {
+                  "name": "total_return",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "总收益（hfq，含分红再投；小数）"
+                },
+                {
+                  "name": "price_return",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "价格收益（nr；小数）"
+                },
+                {
+                  "name": "dividend_return",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "股息贡献（差值口径；小数）"
+                },
+                {
+                  "name": "cagr_total",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "总收益年化"
+                },
+                {
+                  "name": "cagr_price",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "价格收益年化"
+                },
+                {
+                  "name": "cagr_dividend",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "股息贡献年化"
+                },
+                {
+                  "name": "monthly",
+                  "type": "array",
+                  "optional": false,
+                  "desc": "月末累计序列（close_nr/close_hfq/yield_ttm）"
+                },
+                {
+                  "name": "yearly",
+                  "type": "array",
+                  "optional": false,
+                  "desc": "逐年表"
+                },
+                {
+                  "name": "attribution",
+                  "type": "object",
+                  "optional": true,
+                  "desc": "EPS×PE 归因"
+                }
+              ]
             },
             {
               "name": "note",
@@ -5161,7 +5479,189 @@
               "name": "rows",
               "type": "array",
               "optional": false,
-              "desc": "榜单行（股息分降序；过资格门块在前）"
+              "desc": "榜单行（股息分降序；过资格门块在前）",
+              "fields": [
+                {
+                  "name": "rank",
+                  "type": "int",
+                  "optional": false,
+                  "desc": "榜内名次"
+                },
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "证券代码"
+                },
+                {
+                  "name": "name",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "证券简称"
+                },
+                {
+                  "name": "industry",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "行业键（industry.SXX 申万一级）"
+                },
+                {
+                  "name": "yield_ttm",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "TTM 股息率（小数）"
+                },
+                {
+                  "name": "yield_lyr",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "LYR 股息率（小数）"
+                },
+                {
+                  "name": "yield_pct_3y",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "TTM 股息率 3 年分位（0~1）"
+                },
+                {
+                  "name": "min_3y",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "近 3 年最低股息率（小数）"
+                },
+                {
+                  "name": "min_5y",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "近 5 年最低股息率（小数）"
+                },
+                {
+                  "name": "min_10y",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "近 10 年最低股息率（小数）"
+                },
+                {
+                  "name": "avg_3y",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "近 3 年均值（小数）"
+                },
+                {
+                  "name": "avg_5y",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "近 5 年均值（小数）"
+                },
+                {
+                  "name": "avg_10y",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "近 10 年均值（小数）"
+                },
+                {
+                  "name": "trend_3y",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "3 年趋势 up/down/shrinking"
+                },
+                {
+                  "name": "dividend_trend_3y",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "3 年分红趋势"
+                },
+                {
+                  "name": "payout",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "派息率（小数）"
+                },
+                {
+                  "name": "pe_ttm",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "市盈率 TTM（倍）"
+                },
+                {
+                  "name": "mv",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "总市值（元）"
+                },
+                {
+                  "name": "floor_yield",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "静态收益下限（小数）"
+                },
+                {
+                  "name": "amount",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "成交额（元）"
+                },
+                {
+                  "name": "roe_dppr_min_5y",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "近 5 年最低扣非 ROE（小数）"
+                },
+                {
+                  "name": "dppr_ttm",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "扣非净利润 TTM（元）"
+                },
+                {
+                  "name": "pe_dppr",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "扣非市盈率（倍）"
+                },
+                {
+                  "name": "pe_pct_5y",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "扣非 PE 5 年分位（0~1）"
+                },
+                {
+                  "name": "bonus_min_5y",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "近 5 年最低股息率（小数，下限腿输入）"
+                },
+                {
+                  "name": "roe_dppr_ttm",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "扣非 ROE TTM（小数）"
+                },
+                {
+                  "name": "score",
+                  "type": "object",
+                  "optional": false,
+                  "desc": "四维评分（total/grade/dimensions/max/flags）"
+                },
+                {
+                  "name": "dividend_score",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "股息排序分（0.6×TTM+0.4×近3年最低；非收益率）"
+                },
+                {
+                  "name": "gate_pass",
+                  "type": "bool",
+                  "optional": false,
+                  "desc": "资格门是否全过"
+                },
+                {
+                  "name": "gate",
+                  "type": "object",
+                  "optional": false,
+                  "desc": "五门明细（continuity/liquidity/tradable/payout_safe/profit_continuous/pass）"
+                }
+              ]
             },
             {
               "name": "facets_industries",
@@ -8074,7 +8574,45 @@
               "name": "income",
               "type": "array",
               "optional": false,
-              "desc": "主营标签行（结构同 query_income）"
+              "desc": "主营标签行（结构同 query_income）",
+              "fields": [
+                {
+                  "name": "name",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "标签名称"
+                },
+                {
+                  "name": "tr",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "收入（元）"
+                },
+                {
+                  "name": "tr_text",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "收入展示串"
+                },
+                {
+                  "name": "cost",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "成本（元）"
+                },
+                {
+                  "name": "margin",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "毛利率（小数）"
+                },
+                {
+                  "name": "ratio",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "占比（小数）"
+                }
+              ]
             },
             {
               "name": "region",
@@ -8086,13 +8624,89 @@
               "name": "products",
               "type": "array",
               "optional": false,
-              "desc": "产品分部行（结构同 query_products）"
+              "desc": "产品分部行（结构同 query_products）",
+              "fields": [
+                {
+                  "name": "name",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "分部名称"
+                },
+                {
+                  "name": "tr",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "收入（元）"
+                },
+                {
+                  "name": "tr_text",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "收入展示串"
+                },
+                {
+                  "name": "cost",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "成本（元）"
+                },
+                {
+                  "name": "margin",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "毛利率（小数）"
+                },
+                {
+                  "name": "ratio",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "占比占位（income 维才有值）"
+                }
+              ]
             },
             {
               "name": "business",
               "type": "array",
               "optional": false,
-              "desc": "业务分部行（结构同 query_business）"
+              "desc": "业务分部行（结构同 query_business）",
+              "fields": [
+                {
+                  "name": "name",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "分部名称"
+                },
+                {
+                  "name": "tr",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "收入（元）"
+                },
+                {
+                  "name": "tr_text",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "收入展示串"
+                },
+                {
+                  "name": "cost",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "成本（元）"
+                },
+                {
+                  "name": "margin",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "毛利率（小数）"
+                },
+                {
+                  "name": "ratio",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "占比（小数，income 维填充）"
+                }
+              ]
             },
             {
               "name": "coverage",
@@ -9774,19 +10388,47 @@
           "internal": false,
           "units": {},
           "ranges": {
+            "range_position": [
+              0,
+              1
+            ],
             "position": [
               0,
+              1
+            ],
+            "pct_chg": [
+              -1,
               1
             ],
             "pct": [
               -1,
               1
             ],
+            "turnover_rate": [
+              0,
+              1
+            ],
             "turnover": [
               0,
               1
             ],
+            "last_price": [
+              0,
+              10000.0
+            ],
             "close": [
+              0,
+              10000.0
+            ],
+            "open": [
+              0,
+              10000.0
+            ],
+            "high": [
+              0,
+              10000.0
+            ],
+            "low": [
               0,
               10000.0
             ],
@@ -9794,9 +10436,29 @@
               0,
               100000000000.0
             ],
+            "total_mv": [
+              0,
+              10000000000000.0
+            ],
             "mv": [
               0,
               10000000000000.0
+            ],
+            "float_mv": [
+              0,
+              10000000000000.0
+            ],
+            "window_high": [
+              0,
+              10000.0
+            ],
+            "window_low": [
+              0,
+              10000.0
+            ],
+            "pct_to_high": [
+              -1,
+              0
             ]
           },
           "checks": [],
@@ -9865,17 +10527,163 @@
               "name": "rows",
               "type": "array",
               "optional": false,
-              "desc": "当页个股行（DataFrame 交付）"
+              "desc": "当页数据行（≤size 条；行字段见下）",
+              "fields": [
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "证券代码（6 位）"
+                },
+                {
+                  "name": "name",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "证券简称"
+                },
+                {
+                  "name": "industry",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "申万一级行业名"
+                },
+                {
+                  "name": "board",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "上市板块（交易所原文）"
+                },
+                {
+                  "name": "is_st",
+                  "type": "bool",
+                  "optional": false,
+                  "desc": "是否 ST（exclude_st=true 时已剔除）"
+                },
+                {
+                  "name": "last_price",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "最新价（元；盘中实时、收盘后=当日收盘）"
+                },
+                {
+                  "name": "open",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "最新交易日开盘价（元）"
+                },
+                {
+                  "name": "high",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "最新交易日最高价（元）"
+                },
+                {
+                  "name": "low",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "最新交易日最低价（元）"
+                },
+                {
+                  "name": "pct_chg",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "涨跌幅（小数，0.05=+5%）"
+                },
+                {
+                  "name": "amount",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "成交额（元）"
+                },
+                {
+                  "name": "turnover_rate",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "换手率（小数，0.02=2%）"
+                },
+                {
+                  "name": "total_mv",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "总市值（元）"
+                },
+                {
+                  "name": "float_mv",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "流通市值（元）"
+                },
+                {
+                  "name": "window_days",
+                  "type": "int",
+                  "optional": true,
+                  "desc": "统计窗口交易日数（20/60/90/240）"
+                },
+                {
+                  "name": "window_high",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "窗口最高价（元，前复权，含盘中极值）"
+                },
+                {
+                  "name": "window_low",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "窗口最低价（元，前复权，含盘中极值）"
+                },
+                {
+                  "name": "pct_to_high",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "距窗口最高价（小数，=last_price/window_high−1，≤0）"
+                },
+                {
+                  "name": "range_position",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "收盘价在窗口区间的位置（0–1；≥0.99 新高/≤0.01 新低）"
+                },
+                {
+                  "name": "close",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "[旧名别名=last_price，计划 5.0.0 移除]"
+                },
+                {
+                  "name": "pct",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "[旧名别名=pct_chg，计划 5.0.0 移除]"
+                },
+                {
+                  "name": "turnover",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "[旧名别名=turnover_rate，计划 5.0.0 移除]"
+                },
+                {
+                  "name": "mv",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "[旧名别名=total_mv，计划 5.0.0 移除]"
+                },
+                {
+                  "name": "position",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "[旧名别名=range_position，计划 5.0.0 移除]"
+                }
+              ]
             }
           ],
           "when_to_use": [
-            "今天有哪些股票创 60 日新高",
+            "今天有哪些股票收盘创 60 日新高",
             "哪些股票创 20 日/90 日新低",
-            "一年新高股（240 日窗口）名单",
+            "一年新高股（240 日窗口，收盘口径）名单",
             "盘口异动榜（新高/新低名单）",
             "强势股创新高名单导出/弱势股新低监控轮询"
           ],
-          "boundary": "要 52 周/250 日新高新低本接口不提供（一年量级用 hi240/lo240，240≠250 不冒充）；要盘中最高价突破不是本接口口径（收盘价位置，EOD）；240 窗口要求上市满 240 个交易日（不足自动落榜）；单票自己的 N 日位置用 cli.kline 的指标码经 cli.screener.query 自查。"
+          "boundary": "判定口径：最近一个交易日（as_of）的收盘价，在前复权日K窗口（20/60/90/240 交易日，含盘中极值）中的位置 ≥0.99 为新高、≤0.01 为新低——不是盘中突破；240 窗口要求满 240 根日K（不足自动落榜）。时点：选样与 range_position 为 EOD（盘中返回上一交易日收盘榜），last_price/open/high/low/pct_chg/amount/turnover_rate 盘中实时、收盘后=当日收盘。52 周/250 日不提供（一年量级用 hi240/lo240，240≠250）；单票自查用 cli.kline 指标码经 cli.screener.query。"
         }
       ]
     },
@@ -12839,7 +13647,45 @@
               "name": "holders",
               "type": "array",
               "optional": false,
-              "desc": "持有人名单"
+              "desc": "持有人名单",
+              "fields": [
+                {
+                  "name": "rank",
+                  "type": "int",
+                  "optional": false,
+                  "desc": "名次"
+                },
+                {
+                  "name": "name",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "持有人名称"
+                },
+                {
+                  "name": "holderType",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "持有人类型"
+                },
+                {
+                  "name": "qty",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "持有数量"
+                },
+                {
+                  "name": "amount",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "持有金额（元）"
+                },
+                {
+                  "name": "ratio",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "占比（小数）"
+                }
+              ]
             }
           ],
           "when_to_use": [
@@ -12908,7 +13754,33 @@
               "name": "funds",
               "type": "array",
               "optional": false,
-              "desc": "基金明细"
+              "desc": "基金明细",
+              "fields": [
+                {
+                  "name": "code",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "基金代码"
+                },
+                {
+                  "name": "name",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "基金名称"
+                },
+                {
+                  "name": "value",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "持仓市值（元）"
+                },
+                {
+                  "name": "ratio",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "占比（小数）"
+                }
+              ]
             }
           ]
         },
@@ -14726,7 +15598,27 @@
               "name": "series",
               "type": "array",
               "optional": false,
-              "desc": "季频历史序列（新→旧）"
+              "desc": "季频历史序列（新→旧）",
+              "fields": [
+                {
+                  "name": "d",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "报告期"
+                },
+                {
+                  "name": "pe",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "市盈率（倍）"
+                },
+                {
+                  "name": "pb",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "市净率（倍）"
+                }
+              ]
             }
           ],
           "when_to_use": [
@@ -16546,7 +17438,63 @@
               "name": "bars",
               "type": "array",
               "optional": false,
-              "desc": "分钟桶列表（有损滚桶）"
+              "desc": "分钟桶列表（有损滚桶）",
+              "fields": [
+                {
+                  "name": "t",
+                  "type": "int",
+                  "optional": false,
+                  "desc": "桶序"
+                },
+                {
+                  "name": "hm",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "时分（HHMM）"
+                },
+                {
+                  "name": "close",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "分钟收盘（元）"
+                },
+                {
+                  "name": "volume",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "当日累计成交量（手→股）"
+                },
+                {
+                  "name": "amount",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "当日累计成交额（元）"
+                },
+                {
+                  "name": "volume_delta",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "当分钟成交量增量（手→股）"
+                },
+                {
+                  "name": "amount_delta",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "当分钟成交额增量（元）"
+                },
+                {
+                  "name": "n",
+                  "type": "int",
+                  "optional": true,
+                  "desc": "该分钟聚合 tick 数"
+                },
+                {
+                  "name": "source",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "数据源档"
+                }
+              ]
             },
             {
               "name": "bar_n",
@@ -16658,7 +17606,51 @@
               "name": "bars",
               "type": "array",
               "optional": false,
-              "desc": "分钟桶列表（volume/amount 为当日累计）"
+              "desc": "分钟桶列表（volume/amount 为当日累计）",
+              "fields": [
+                {
+                  "name": "t",
+                  "type": "int",
+                  "optional": false,
+                  "desc": "桶序"
+                },
+                {
+                  "name": "hm",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "时分（HHMM）"
+                },
+                {
+                  "name": "close",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "分钟收盘（本币）"
+                },
+                {
+                  "name": "volume",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "当日累计成交量（手→股；港美上游即股）"
+                },
+                {
+                  "name": "amount",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "当日累计成交额（本币）"
+                },
+                {
+                  "name": "n",
+                  "type": "int",
+                  "optional": true,
+                  "desc": "桶内成交笔数"
+                },
+                {
+                  "name": "source",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "数据源档（seal/live）"
+                }
+              ]
             }
           ],
           "when_to_use": [

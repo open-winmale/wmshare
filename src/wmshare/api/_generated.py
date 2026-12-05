@@ -282,7 +282,7 @@ class BoardNS(_Ns):
 :param exclude_st: 剔除 ST
 :param exclude_new: 剔除上市不足 0.25 年（20/60/90 窗口的短史票主要靠它挡；240 窗口另有满 240 根门闩）
 
-:returns: MAP · 分页信封（ok/as_of/data 详见字段表；rows 为个股行表）
+:returns: MAP · 分页信封（ok/as_of/total/page/size/pages/rows；rows 为当页个股行表）
         """
         kw: dict[str, Any] = {"indicator": indicator}
         if page is not None:

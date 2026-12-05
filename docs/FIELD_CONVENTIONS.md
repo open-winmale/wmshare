@@ -1,0 +1,78 @@
+# 接口字段契约规范（FIELD_CONVENTIONS）
+
+> 适用范围：`docs_visible` 接口的**返回字段**（行字段与信封字段）的命名、单位、时点声明与容器形状。
+> 违反本规范的存量接口登记在 `tools/audit_field_spec.py` 的 allowlist，只降不增；新增接口零容忍（CI 硬门禁 `tools/validate_field_spec.py`）。
+
+## 1. 字段字典（canonical 名）
+
+| 概念 | canonical | 单位 | 说明 | 旧名/别名（deprecated） |
+|---|---|---|---|---|
+| 最新价 | `last_price` | 元 | 盘中为实时最新成交价；收盘后=当日收盘价 | `close`（仅当确为「最新价」语义） |
+| 收盘价 | `close` | 元 | **只用于确为收盘价的字段**（日K/历史序列） | — |
+| 昨收 | `pre_close` | 元 | — | — |
+| 开/高/低 | `open` / `high` / `low` | 元 | 当日行情 | — |
+| 涨跌幅 | `pct_chg` | 小数 | 0.05 = +5%（禁止存百分数，除非字段名带 `_pct` 且说明百分数） | `pct`、`percent` |
+| 换手率 | `turnover_rate` | 小数 | 0.02 = 2% | `turnover` |
+| 成交量 | `volume` | 股 | 禁止手/万股混用（非股口径必须写进单位） | `vol` |
+| 成交额 | `amount` | 元 | — | — |
+| 总市值 | `total_mv` | 元 | — | `mv`、`market_cap` |
+| 流通市值 | `float_mv` | 元 | 自由流通口径须在说明中注明 | `mv_free` |
+| 区间位置 | `range_position` | 小数 0–1 | 必须同时提供区间边界字段（`window_high`/`window_low`）或说明分母 | `position` |
+| 区间极值 | `window_high` / `window_low` | 元 | 必须注明复权口径（前复权/不复权） | — |
+| 距高点 | `pct_to_high` | 小数 | `last_price / window_high − 1`，≤0 | — |
+| 比率族 | `*_rate` / `*_pct` / `*_ratio` | 小数 | 一律小数；百分数口径必须在 cn 注明 | — |
+
+**规则**：
+1. 比率/占比/位置一律**小数**；百分数仅当字段说明明确写「百分数」且字段名带 `_pct`。
+2. 金额一律**元**、量一律**股**、价一律**元**；不得用「亿/万/手」作默认单位（除非字段名与说明同时声明）。
+3. 禁止裸名：`price`、`value`、`data`、`info`、`pos`、`num`（无上下文的数字）。
+4. 新字段一律进本表；本表没有的概念先补表再写代码。
+
+## 2. 时点声明（三分类）
+
+| 类别 | 要求 |
+|---|---|
+| 数据截止日 | 信封必须有 `as_of`（YYYY-MM-DD，空串=未知） |
+| 实时字段 | 字段名必须带 `last_` 前缀（如 `last_price`）；说明写「盘中实时；收盘后=当日收盘」 |
+| EOD 字段 | 必须在接口 `boundary` 或 `notes` 出现「EOD / 交易日 / 收盘后」之一，写清「选样/计算用哪一日收盘」 |
+
+同一行混用实时与 EOD 是允许的，但**必须在文档中显式声明**（反例见 §5-①）。
+
+## 3. 容器与分页模板
+
+| 形态 | 适用 | 契约 |
+|---|---|---|
+| 分页榜单 | 全市场筛选/榜单 | `{ok, as_of, data:{..., total, page, size, pages, rows:[行]}}`；`total`=全市场命中数、`pages=ceil(total/size)`、`page` 从 1 起 |
+| 行数组 | 单票序列 | `rows`（array of object）或直接 DataFrame；行字段必须声明 |
+| 单对象 | 快照/摘要 | `data` 为对象；字段必须声明 |
+
+**规则**：任何 `type: array` 的容器字段**必须**在目录 yaml 里给出 `items.fields`（行字段的 name/type/cn），否则视为文档不完整（CI 硬失败）。行字段的说明会在 API.md/站点渲染为 `rows[].xxx` 子表。
+
+## 4. 派生字段规则
+
+派生值（位置/分位/占比/比率）必须满足其一：
+1. 同接口提供分子/分母的原始字段（如 `range_position` + `window_high`/`window_low`）；
+2. 在 `boundary` 里写明计算公式与数据来源。
+
+## 5. 反例库（来自真实返修）
+
+- ① `close` 被用作「盘中实时最新价」——名不符实，用户无法判断是收盘还是现价。→ 改 `last_price`，`close` 降为别名。
+- ② `position` 只给 0–1 比值、不给窗口高/低——用户看到 `position=1` 不知道新高是多少钱。→ 补 `window_high/window_low/pct_to_high`。
+- ③ `rows` 只写「当页个股行」，行字段说明被生成器丢弃——用户对着 JSON 猜字段。→ 容器字段必须声明 `items.fields`（生成器已修）。
+
+## 6. 新增接口自检四问（PR 必答）
+
+1. 每个返回字段都在字典里吗？单位是什么？
+2. 哪些字段是实时、哪些是 EOD？`as_of` 是什么？
+3. 数组容器有行字段说明吗？
+4. 派生值有锚点字段或公式说明吗？
+
+## 7. 门禁
+
+- `python tools/validate_field_spec.py`：硬门禁（CI：`.github/workflows/ci.yml`）
+  - 字段 `cn` 非空；数值字段单位可判定（money/share/ratio 强制）
+  - 数组容器必须有 `items.fields`
+  - 含行情字段的接口必须有 EOD/实时声明
+  - 命名黑名单（新接口零容忍；存量 allowlist 只降不增）
+  - 派生字段有锚点或在 boundary 说明
+- `python tools/audit_field_spec.py`：只读清单（P0/P1/P2 分档、allowlist 余量），输出到终端并登记 `docs/BACKLOG.md`。

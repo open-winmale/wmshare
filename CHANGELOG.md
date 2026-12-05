@@ -34,6 +34,40 @@ PE/PB 同批锚点求值），支持「股息率历史与分位」（股债性�
 - 服务端估值趋势缓存 v1→v2（`m_valtrend_series`，周频 base 行 3 列→4 列），
   由既有 cron 网格逐键重建；未预热键读侧回退 v1 旧缓存，`cache_v=1` 显式标注。
 
+## [4.19.0] - 2026-12-05（续：字段契约批）
+
+**`board.highlow` 行字段 v2 + 全库字段契约规范/门禁**：用户反馈「close 命名看不懂、
+rows 没说明、口径没写清」，核查为全库通病（同义异名：percent/pct/pct_chg、
+turnover/turnover_rate、mv/float_mv/mv_free/market_cap；close 混指最新价；数组
+容器行字段被生成器丢弃）。
+
+### Added
+
+- **`board.highlow` 行新增**：`last_price`（最新价，盘中实时/收盘后=当日收盘）、
+  `open/high/low`、`pct_chg`、`turnover_rate`、`total_mv/float_mv`、`window_days`
+  （20/60/90/240）、`window_high/window_low`（前复权窗口极值）、`pct_to_high`
+  （=last_price/window_high−1）、`range_position`（窗口位置 0–1）。
+- **`docs/FIELD_CONVENTIONS.md`**：字段字典（canonical 名/单位/旧名）、时点三分类
+  （as_of / last_* 实时 / EOD 声明）、容器与分页模板、反例库、新增接口四问。
+- **`tools/validate_field_spec.py`**（CI 硬门禁）+ **`tools/audit_field_spec.py`**
+  （只读清欠清单，支持 `--write-allowlist` 收缩冻结清单）。
+- 文档生成器支持**数组字段的嵌套行字段**：`rows[].xxx` 进入 API.md/api_pack/
+  fields.json 与站点输出字段子表（此前 11 个接口的行字段说明被整体丢弃）。
+
+### Changed
+
+- `board.highlow` 口径文档写清：最近一个交易日（as_of）**收盘价**在窗口（前复权
+  日K，含盘中极值）中的位置 ≥0.99/≤0.01 = 新高/新低，**不是盘中突破**；240 需满
+  240 根；行情列盘中实时、选样 EOD。`sort` 同时接受 canonical 名与旧名。
+- 字段契约存量冻结：首轮审计 137 项/70 接口进 `tools/field_spec_allowlist.json`
+  （只降不增），分档清欠登记 `docs/BACKLOG.md`。
+
+### Deprecated
+
+- `board.highlow` 行字段旧名 `close/pct/turnover/mv/position` → 新名
+  `last_price/pct_chg/turnover_rate/total_mv/range_position`（同值别名并存，
+  计划 **5.0.0** 移除；`docs/COMPATIBILITY.md` 已登记）。
+
 ## [4.18.0] - 2026-12-05
 
 **`board.highlow` 多窗口**：从 60 日单档扩到 20/60/90/240 交易日 4 档窗口
