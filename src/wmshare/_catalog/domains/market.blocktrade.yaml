@@ -23,6 +23,11 @@ notes:
 functions:
   - name: blocktrade.by_date
     cn: 指定交易日大宗交易
+    when_to_use:
+      - "某交易日全市场大宗交易明细"
+      - "大宗折溢价/机构专用席位筛查"
+      - "解禁期大宗减持观察"
+    boundary: "交易所披露口径（盘后）；同一交易日同票可多笔（不同价格/买卖方）各占一行；行内只有代码无简称（要名称自行 join stocks.list）；单票历史用 by_symbol。"
     kind: raw
     layer: L0
     params:
@@ -54,6 +59,11 @@ functions:
       - 非交易日/未采集日返回空数组；同一票多笔各一行
   - name: blocktrade.by_symbol
     cn: 单票大宗交易历史
+    when_to_use:
+      - "这只票的大宗交易历史"
+      - "股东大宗减持通道复盘"
+      - "单票大宗折溢价序列"
+    boundary: "最近 N 条事件、date 升序；同日多笔各占一行；全市场单日用 by_date。"
     kind: raw
     layer: L0
     params:

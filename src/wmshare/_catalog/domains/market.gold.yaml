@@ -35,6 +35,11 @@ notes:
     双向计量（交易所口径），与股票日线不可直接对比'
 functions:
   - name: gold.symbols
+    when_to_use:
+      - "金交所在库现货品种清单"
+      - "品种码枚举（Au99.99/Au(T+D) 等）"
+      - "数据覆盖面核对"
+    boundary: "只有探到数据的品种（探不到不出现、不造 0）。"
     cn: 在库现货品种清单
     kind: raw
     layer: L0
@@ -58,6 +63,11 @@ functions:
     checks: [date_iso]
     notes: [结果按整表版本键缓存（以 Au99.99 最新日期代表），日内复跑只付首次探测成本]
   - name: gold.bars
+    when_to_use:
+      - "现货黄金/白银日线（最近 N 根）"
+      - "贵金属行情序列"
+      - "金银比计算底表"
+    boundary: "date 升序；code 为品种码（Au99.99/Au(T+D)/Ag(T+D)/Pt99.95，带 .SGE 后缀也接受，大小写敏感）；limit≤0 归一 60（非取全部，全历史用 query_bars）。"
     cn: 金交所现货日线窗口
     kind: raw
     layer: L0
@@ -94,6 +104,11 @@ functions:
     checks: [date_iso]
     notes: [数据版本键缓存——最新交易日变化即换键，日内复跑命中缓存]
   - name: gold.query_bars
+    when_to_use:
+      - "现货区间日线（begin/end）"
+      - "长窗口贵金属序列"
+      - "回测价格底表"
+    boundary: "区间查询（服务端 startTs/endTs 下推）；limit 上限 2000；品种码大小写敏感（勿传 AU99.99）。"
     cn: 金交所现货区间日线
     kind: raw
     layer: L0

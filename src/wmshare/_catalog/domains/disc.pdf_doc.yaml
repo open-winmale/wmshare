@@ -21,6 +21,11 @@ notes:
     无能力时 submit 返回 submit_unavailable 软失败
 functions:
   - name: pdf_doc.search
+    when_to_use:
+      - "检索 PDF 文档元数据"
+      - "按公司/标题/日期窗找文档"
+      - "公告 PDF 池检索"
+    boundary: "元数据检索（不含正文）；按更新时间降序；正文提取用 read_text/read_markdown。"
     cn: PDF 文档检索
     kind: raw
     layer: L0
@@ -56,6 +61,11 @@ functions:
       - text_chars 上限按巨型年报实测放宽（2026-11-24：单篇 1,450 万字符 > 旧上限 1e7）
     example: 'pdf_doc.search({"stock_code": "600519", "limit": 10})'
   - name: pdf_doc.read_text
+    when_to_use:
+      - "读 PDF 提取正文（前 4000 字预览）"
+      - "公告正文快速预览"
+      - "全文提取前的预检"
+    boundary: "纯读、未就绪不入队（要触发转换走 status 的 convert_policy）；file_key 与 source_url 至少给一个。"
     cn: 读 PDF 提取正文
     kind: raw
     layer: L0
@@ -78,6 +88,11 @@ functions:
           - {name: note, type: string, cn: 说明（未就绪时引导 read_markdown）}
     example: 'pdf_doc.read_text("xxx", "")'
   - name: pdf_doc.read_markdown
+    when_to_use:
+      - "读财报 markdown 挂接"
+      - "经营评述文本"
+      - "结构化财报正文"
+    boundary: "file_key / source_url / stock_code 至少给一个（stock_code+period 用于定期报告定位）；未就绪含 error/note 引导。"
     cn: 读财报 markdown/经营评述
     kind: raw
     layer: L0
@@ -105,6 +120,11 @@ functions:
       - 优先返回经营评述（rpt_txt_mda，按 stock+period 命中）；全量 report.md 在
         财报抽取管线缓存，本接口返回挂接信息
   - name: pdf_doc.status
+    when_to_use:
+      - "文档转换状态查询"
+      - "转换策略（convert_policy）确认"
+      - "异步任务（task）跟踪"
+    boundary: "状态行（status/convert_policy/kind/has_markdown/task）；只查不触发。"
     cn: PDF 文档状态
     kind: raw
     layer: L0
@@ -127,6 +147,11 @@ functions:
           - {name: oss_url, type: string, cn: PDF 存储链接}
     example: 'pdf_doc.status("xxx", "")'
   - name: pdf_doc.find_by_url
+    when_to_use:
+      - "按原文链接找文档行"
+      - "URL 反查文档键"
+      - "外部链接对账"
+    boundary: "精确 URL 匹配，无则 None。"
     cn: 按原文链接定位文档
     kind: raw
     layer: L0
@@ -159,6 +184,11 @@ functions:
           - {name: error, type: string, cn: 错误码（无错为空）, optional: true}
     example: 'pdf_doc.find_by_url("pdf_doc://filing/600519/2021-12-31")'
   - name: pdf_doc.find_by_key
+    when_to_use:
+      - "按文档键找文档行"
+      - "file_key 反查元数据"
+      - "键存在性校验"
+    boundary: "精确 file_key 匹配，无则 None。"
     cn: 按文档键定位文档
     kind: raw
     layer: L0

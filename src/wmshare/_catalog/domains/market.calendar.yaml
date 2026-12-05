@@ -20,7 +20,16 @@ notes:
     （感恩节/独立日/圣诞等休市），均只含交易日行，与 A 股档同形（is_open 由「有行」表达）'
   - next 交易日不足 N 个时如实返回（LEN 判断），绝不静默循环补齐
 functions:
-  - {name: calendar.days, cn: 交易日历区间, layer: L0, normalize_with: calendar.fmt_maps, checks: [date_iso]}
+  - name: calendar.days
+    cn: 交易日历区间
+    layer: L0
+    normalize_with: calendar.fmt_maps
+    checks: [date_iso]
+    when_to_use:
+      - "区间内交易日列表"
+      - "交易日/自然日换算"
+      - "回测日历底表"
+    boundary: "date 升序、跨年自动合并年档；节假日调休以交易所日历为准。"
   - {name: calendar.is_open, cn: 是否交易日, layer: L0}
   - {name: calendar.next, cn: 之后 N 个交易日, layer: L0, normalize_with: calendar.fmt_maps, checks: [date_iso]}
   - {name: calendar.fmt_maps, cn: 交易日行规范化, layer: L1, internal: true}

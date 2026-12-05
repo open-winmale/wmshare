@@ -26,6 +26,11 @@ notes:
     mapping 全历史冷 ≈21 万 EC，建议传 begin/end 收窄窗口
 functions:
   - name: futures.mapping
+    when_to_use:
+      - "主力连续码对应哪只实际合约"
+      - "换月事件日期序列"
+      - "连续价差与真实合约对齐"
+    boundary: "date 升序映射（换月事件≈每年 4-6 次）；映射历史不可变、复跑走指纹缓存；begin/end 可空=全历史。"
     cn: 主力换月映射
     kind: raw
     layer: L0
@@ -48,6 +53,11 @@ functions:
     example: 'futures.mapping("RB.SHF", "2026-11-01", "2026-11-18")'
     normalize_with: futures.fmt_maps
   - name: futures.query_bars
+    when_to_use:
+      - "期货合约/主力连续 K 线底表"
+      - "get/snapshot/bars 三门面的共同底层"
+      - "期货行情序列原始读取"
+    boundary: "底层直读函数——SDK 用户走 cli.futures.bars/snapshot/get 归一化封装（周期起点换算等在门面层）；本条目仅作目录合同锚点。"
     cn: 主力连续历史 K 线（store 直读）
     kind: raw
     layer: L0
@@ -77,6 +87,11 @@ functions:
       - 数据版本键缓存（最新日 K 日期入键）：同日复跑近零成本，跨日自动取到新 bar
       - 外盘 global.* 同样可读，但上游仅日线有数据（周/月为空）
   - name: futures.receipts
+    when_to_use:
+      - "交易所仓单（库存）快照"
+      - "SHFE/CZCE/GFEX 库存变化"
+      - "商品库存周期跟踪"
+    boundary: "SHFE/CZCE/GFEX 三所；按业务月（REPLACE 写入只留当月最后一次抓取，非逐日历史）；月份空=最新月。"
     cn: 交易所仓单快照（按业务月）
     kind: raw
     layer: L0
@@ -112,6 +127,11 @@ functions:
   - {name: futures.receipts_latest, cn: 最新仓单快照, kind: raw, layer: L1, internal: true}
   - {name: futures.receipts_months, cn: 仓单可用月份, kind: raw, layer: L1, internal: true}
   - name: futures.holding
+    when_to_use:
+      - "合约会员持仓排名（多空榜）"
+      - "主力席位动向"
+      - "持仓集中度分析"
+    boundary: "按合约查会员排名；contract 空=全市场按上游顺序截 limit；量=手/张（上游原值）；给 contract 时按成交量降序取前 limit。"
     cn: 期货每日持仓排名（按合约查会员排名）
     kind: raw
     layer: L0
@@ -151,6 +171,11 @@ functions:
       - 成本：先在原始行层按合约过滤/截断再规范化（单日全量规范化约 121 万 EC，按合约查询约数百 EC）
       - 不给 contract 时不做跨合约成交量排序（1 万行 SORTBY 会放大 EC 数百倍），按上游顺序截前 limit
   - name: futures.settle
+    when_to_use:
+      - "合约结算价/手续费/保证金率"
+      - "保证金比例监控"
+      - "交易成本测算底表"
+    boundary: "contract 支持合约码（CU2612.SHF）或品种前缀（CU）；空=全市场；比率=上游原值不做换算。"
     cn: 期货每日结算参数
     kind: raw
     layer: L0

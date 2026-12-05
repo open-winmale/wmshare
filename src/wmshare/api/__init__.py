@@ -6852,5 +6852,447 @@ DOC_META: dict[tuple[str, str], dict] = {
     ("cbond", "bars"): {"page": "cbond.kline_window", "variant": "转债日线（行式）"},
 }
 
+
+DOC_SPEC: dict[tuple[str, str], dict] = {
+    ("equity", "buyback_snapshot"): {
+        "when_to_use": [
+            "回购六口径快照（执行/方案 × 近一年/累计 × 含/不含注销式）",
+            "回购力度横向对比",
+            "回购兑现率评估",
+        ],
+        "boundary": ("单行六口径 dict（金额=元）；口径定义见 notes；事件行分别用 query_buyback_plan/detail。"),
+    },
+    ("equity", "query_buyback_detail"): {
+        "when_to_use": [
+            "这只票回购执行到什么程度",
+            "已回购股数/金额单行速览",
+            "回购进度公告对账",
+        ],
+        "boundary": ("执行明细最新一行（披露口径）；金额=元；方案与六口径分别用 query_buyback_plan/buyback_snapshot。"),
+    },
+    ("equity", "query_buyback_plan"): {
+        "when_to_use": [
+            "回购方案全览（进度/价格上限/金额上限）",
+            "回购进展跟踪",
+            "注销式回购筛选",
+        ],
+        "boundary": ("方案披露口径（进度随公告更新）；金额=元；执行明细用 query_buyback_detail、六口径快照用 buyback_snapshot。"),
+    },
+    ("equity", "query_capital_change"): {
+        "when_to_use": [
+            "最新股本结构（总股本/流通股本）",
+            "市值计算的分母底表",
+            "解禁占比计算基础",
+        ],
+        "boundary": ("最新披露一行；股数=股；历史各期用 query_capital_change_at。"),
+    },
+    ("equity", "query_capital_change_at"): {
+        "when_to_use": [
+            "指定报告期股本结构",
+            "历史股本变动追溯",
+            "报告期市值精确重算",
+        ],
+        "boundary": ("annual/sampling 选择报告期；单行返回。"),
+    },
+    ("equity", "query_concert"): {
+        "when_to_use": [
+            "一致行动人组合持股",
+            "实控人控制权结构",
+            "举牌/收购主体识别",
+        ],
+        "boundary": ("披露口径的组合行；比例=小数。"),
+    },
+    ("equity", "query_exec_change"): {
+        "when_to_use": [
+            "高管增减持最新一笔",
+            "高管买卖动向监控",
+            "内部人交易信号",
+        ],
+        "boundary": ("最新一行（变动股数=股、均价=元）；按报告期回溯用 query_exec_change_at。"),
+    },
+    ("equity", "query_exec_change_at"): {
+        "when_to_use": [
+            "指定报告期的高管增减持",
+            "报告期对齐的内部人交易",
+            "定期报告交叉核对",
+        ],
+        "boundary": ("annual/sampling 选择报告期（口径见 notes）；单行返回。"),
+    },
+    ("equity", "query_executives"): {
+        "when_to_use": [
+            "高管名册（职务/薪酬/持股）",
+            "治理结构速览",
+            "高管持股底表",
+        ],
+        "boundary": ("最新披露截面；薪酬=元；增减持动态用 query_exec_change。"),
+    },
+    ("equity", "query_guarantee"): {
+        "when_to_use": [
+            "对外担保明细",
+            "担保金额与逾期风险",
+            "担保链排查",
+        ],
+        "boundary": ("披露口径；金额=元；履行状态为布尔列。"),
+    },
+    ("equity", "query_hgt"): {
+        "when_to_use": [
+            "北向资金（沪股通）持这只票多少",
+            "陆股通持股变动",
+            "外资持股占比跟踪",
+        ],
+        "boundary": ("沪港通持股披露口径（T+1）；占比=小数、市值=元；沪深港通大盘资金流用 moneyflow.hsgt。"),
+    },
+    ("equity", "query_holder10"): {
+        "when_to_use": [
+            "最新一期前十大股东名单",
+            "股东集中度与新进/退出观察",
+            "报表披露的持股结构速览",
+        ],
+        "boundary": ("报告期披露口径（季报/年报更新，非实时）；比例=小数；单票股本结构用 query_capital_change，户数序列用 query_holdernum_history。"),
+    },
+    ("equity", "query_holdernum"): {
+        "when_to_use": [
+            "最新股东户数（筹码集中度）",
+            "户均持股金额速览",
+            "股东人数变化起点查询",
+        ],
+        "boundary": ("公司定期披露口径（滞后于行情）；hold_focus 为集中度比例（小数）；历史序列用 query_holdernum_history。"),
+    },
+    ("equity", "query_holdernum_history"): {
+        "when_to_use": [
+            "股东户数历史序列（筹码集中度趋势）",
+            "户数变化与股价对照",
+            "户均持股市值时序",
+        ],
+        "boundary": ("按披露期升序；比例=小数、户数=户、金额=元；limit 截断最近 N 期。"),
+    },
+    ("equity", "query_institution_detail"): {
+        "when_to_use": [
+            "机构持股明细（哪家机构持多少）",
+            "基金/QFII/保险持仓明细表",
+            "机构建仓动向排查",
+        ],
+        "boundary": ("机构 × 报告期披露口径；持股数=股、市值=元、占比=小数；占比时序用 query_institution_summary。"),
+    },
+    ("equity", "query_institution_summary"): {
+        "when_to_use": [
+            "机构持仓占比时序",
+            "机构关注度（家数）变化",
+            "筹码机构化程度跟踪",
+        ],
+        "boundary": ("报告期时序、披露滞后；占比=小数；机构明细用 query_institution_detail。"),
+    },
+    ("equity", "query_litigation"): {
+        "when_to_use": [
+            "诉讼记录明细",
+            "涉案金额风险敞口",
+            "重大诉讼筛查",
+        ],
+        "boundary": ("公告诉讼（披露口径）；金额=元；不含未公告的未决诉讼。"),
+    },
+    ("equity", "query_national_team"): {
+        "when_to_use": [
+            "国家队（证金/汇金）持有哪些",
+            "国家队持股占比时序",
+            "救市资金进出观察",
+        ],
+        "boundary": ("证券主体 × 报告期披露口径；占比=小数。"),
+    },
+    ("equity", "query_pledge_detail"): {
+        "when_to_use": [
+            "主要股东质押明细（谁押了多少）",
+            "质押风险排查（状态/比例）",
+            "大股东质押压力评估",
+        ],
+        "boundary": ("披露口径的股东级质押记录；比例=小数；公司整体时序用 query_pledge_summary。"),
+    },
+    ("equity", "query_pledge_industry"): {
+        "when_to_use": [
+            "各行业质押比例对比",
+            "质押风险行业分布",
+            "高质押行业筛查",
+        ],
+        "boundary": ("全市场按行业归集（不传标的）；比例=小数；行业内公司下钻用 query_pledge_summary。"),
+    },
+    ("equity", "query_pledge_market"): {
+        "when_to_use": [
+            "全市场质押总量与占比时序",
+            "系统性质押风险监控",
+            "市场质押市值规模走势",
+        ],
+        "boundary": ("全市场时序（不传标的）；比例=小数、市值=元；单票用 query_pledge_summary。"),
+    },
+    ("equity", "query_pledge_org"): {
+        "when_to_use": [
+            "质权人类型分布（银行/信托等）",
+            "质押机构集中度",
+            "质押融资来源结构",
+        ],
+        "boundary": ("质权人类型维度横截面（不传标的）；比例=小数。"),
+    },
+    ("equity", "query_pledge_summary"): {
+        "when_to_use": [
+            "公司整体质押比例时序",
+            "质押风险监控（平仓风险预警）",
+            "质押股数/市值占比较量",
+        ],
+        "boundary": ("交易日时序（全市场口径归集到公司）；比例=小数；股东明细用 query_pledge_detail，市场/行业横截面用 query_pledge_market/industry。"),
+    },
+    ("equity", "query_related_trade"): {
+        "when_to_use": [
+            "关联交易明细",
+            "关联方交易金额监控",
+            "利益输送风险排查",
+        ],
+        "boundary": ("披露口径；金额=元；按公告更新。"),
+    },
+    ("equity", "query_release"): {
+        "when_to_use": [
+            "这只票什么时候解禁、解禁多少",
+            "限售解禁日程表",
+            "解禁压力（占比）评估",
+        ],
+        "boundary": ("披露口径的解禁日程；数量=股、占比=小数；批次厚口径（市值/当日价/20 日涨跌）用 query_release_batches。"),
+    },
+    ("equity", "query_release_batches"): {
+        "when_to_use": [
+            "解禁批次明细（每批市值/价格）",
+            "解禁日前后股价表现复盘",
+            "解禁持有人结构",
+        ],
+        "boundary": ("厚口径批次行；字段单位后缀自描述（_wan=万股/_yi=亿元）不做统一换算，勿与 query_release 跨函数按列名 join；轻口径日程用 query_release。"),
+    },
+    ("equity", "query_release_holders"): {
+        "when_to_use": [
+            "历史解禁时的股东名单（前 N 大）",
+            "解禁股东获配结构",
+            "首发原始股东解禁溯源",
+        ],
+        "boundary": ("按新增上市股份降序；大写键单位（ADD_WAN=万股/ADD_CAP_YI=亿元）后缀自描述不换算；键名与 query_release 不同，跨函数 join 注意。"),
+    },
+    ("equity", "query_reorg"): {
+        "when_to_use": [
+            "并购重组事件与进度",
+            "重大资产重组跟踪",
+            "重组进程复盘（终止也留痕）",
+        ],
+        "boundary": ("披露口径（进度以最新公告为准）；金额=元。"),
+    },
+    ("equity", "query_violation"): {
+        "when_to_use": [
+            "违规处罚记录",
+            "监管处分类型/罚款金额",
+            "合规风险筛查",
+        ],
+        "boundary": ("披露口径；罚款金额=元。"),
+    },
+    ("indicator", "basic"): {
+        "when_to_use": [
+            "单票每日估值截面（PE/PB/换手/市值）",
+            "估值速览",
+            "估值因子底表",
+        ],
+        "boundary": ("仅四字段当前截面（pe_ttm/pb/turnover_rate/total_mv）；估值序列与分位用 index.trend 或 valuation 域。"),
+    },
+    ("indicator", "financials"): {
+        "when_to_use": [
+            "单票财务指标截面（ROE/EPS）",
+            "盈利能力速览",
+            "财务因子底表",
+        ],
+        "boundary": ("三字段当前截面（roe_ttm/roe_avg/eps_ttm）；完整三表用 statements 域。"),
+    },
+    ("indicator", "get"): {
+        "when_to_use": [
+            "取单票单指标当前值",
+            "快速查一个指标码",
+            "单点估值/财务指标速查",
+        ],
+        "boundary": ("一次一票一码（批量用 indicator.metrics）；成本随标的数线性；码表见指标目录。"),
+    },
+    ("indicator", "metrics"): {
+        "when_to_use": [
+            "单票批量取多个指标",
+            "多指标诊断卡",
+            "台账码换算与量级守护批量读",
+        ],
+        "boundary": ("返回 {code: value}；精选/台账码带换算与量级守护；仍是单票接口（多票循环按票计费）。"),
+    },
+    ("indices", "members_history"): {
+        "when_to_use": [
+            "指数历史成分（成员变更史）",
+            "某期成分复盘",
+            "成分调整（调入调出）分析",
+        ],
+        "boundary": ("按期返回历史成分；键口径同 members。"),
+    },
+    ("info", "profile"): {
+        "when_to_use": [
+            "公司档案摘要（10 字段）",
+            "标的基本信息卡",
+            "上市/行业/注册地速览",
+        ],
+        "boundary": ("缺码字段显式 None（不造 0/空串）；更完整档案用 stocks 域与披露文件。"),
+    },
+    ("intl", "filing_forms"): {
+        "when_to_use": [
+            "已纳入的 SEC 申报类别清单",
+            "form 参数的合法取值参照",
+            "发现面覆盖范围核对",
+        ],
+        "boundary": ("静态 18 类清单（单列 form）；query_filings/query_filings_recent 的 form 入参以此为准。"),
+    },
+    ("intl", "holdings13f_holders"): {
+        "when_to_use": [
+            "这只票被哪些 13F 机构持有",
+            "按股票找持有人",
+            "机构进出（action 列）",
+        ],
+        "boundary": ("13(f) 证券多头口径；person_id 可回链 roster/holdings。"),
+    },
+    ("intl", "holdings13f_holdings"): {
+        "when_to_use": [
+            "13F 单季持仓账本",
+            "机构 positions/changes 明细",
+            "季度持仓变动对比",
+        ],
+        "boundary": ("MAP（positions[] + changes[] + counts + scope）；value 单位随申报（value_unit 自描述）；按股票找人用 holdings13f_holders。"),
+    },
+    ("intl", "holdings13f_roster"): {
+        "when_to_use": [
+            "13F 跟踪机构名单",
+            "按机构找持仓（roster→holdings）",
+            "机构覆盖范围核对",
+        ],
+        "boundary": ("名单制 8 人、13(f) 证券多头口径（空头/现金/港 A 股不在账内）；单季账本用 holdings13f_holdings。"),
+    },
+    ("intl", "issue_info"): {
+        "when_to_use": [
+            "美股发行信息（发行价/数量/日期）",
+            "IPO 定价速览",
+            "增发披露对照",
+        ],
+        "boundary": ("以披露源为准的快照（非行情、无序列）。"),
+    },
+    ("intl", "query_ccass"): {
+        "when_to_use": [
+            "港股筹码在谁手里（经纪商持仓）",
+            "CCASS 集中度分析",
+            "经纪商席位异动",
+        ],
+        "boundary": ("港交所 CCASS 披露口径（约 T+2）；占发行股比=小数；主要股东权益披露用 query_shareholders。"),
+    },
+    ("intl", "query_delisted"): {
+        "when_to_use": [
+            "美股退市/历史代码池",
+            "已退市代码前缀检索",
+            "历史数据对齐（退市码映射）",
+        ],
+        "boundary": ("classify 分类的退市池清单（symbol 升序）；symbol_prefix 前缀过滤；现役清单用 query_etf_list 或 stocks.list。"),
+    },
+    ("intl", "query_etf_list"): {
+        "when_to_use": [
+            "美股 ETF 现役清单",
+            "按交易所/类型筛 ETF",
+            "ETF 标的池底表",
+        ],
+        "boundary": ("现役（未退市）清单（symbol 升序）；exchange/fund_type/symbol_prefix 过滤；ETF 深度数据走 etf 域。"),
+    },
+    ("intl", "query_filings"): {
+        "when_to_use": [
+            "美股 SEC 申报清单",
+            "某公司申报历史（含原文 url）",
+            "8-K/13G 等按 form 筛选",
+        ],
+        "boundary": ("EDGAR 日窗发现链覆盖自 2026-07-31 起（非历史全量）、发现面 18 类（内部人 3/4/5 与代理类不在面内）；file_date 降序；全市场近期申报用 query_filings_recent，类别清单用 filing_forms。"),
+    },
+    ("intl", "query_filings_recent"): {
+        "when_to_use": [
+            "全市场近期 SEC 申报",
+            "按 form 扫全市场申报流",
+            "申报事件驱动的筛选",
+        ],
+        "boundary": ("window_days 受发现范围约束（2026-07-31 起）；单票清单用 query_filings。"),
+    },
+    ("intl", "query_org_rating"): {
+        "when_to_use": [
+            "港股机构评级与目标价",
+            "卖方观点汇总",
+            "评级变动跟踪",
+        ],
+        "boundary": ("机构披露口径、币种随披露主体（currency 列为准，勿跨币直接比目标价）；非一致预期（一致预期用 query_profit_forecast）。"),
+    },
+    ("intl", "query_profit_forecast"): {
+        "when_to_use": [
+            "港股盈利预测（一致预期汇总）",
+            "财年纯利/EPS 预期序列",
+            "预期差交易基准",
+        ],
+        "boundary": ("一致预期按财年一行、无机构名；纯利=百万披露币、每股=分/仙——先读 currency 再比数量级；分券商明细用 query_profit_forecast_detail。"),
+    },
+    ("intl", "query_profit_forecast_detail"): {
+        "when_to_use": [
+            "港股盈利预测分券商明细",
+            "某券商的预期/目标价",
+            "预期修正跟踪（按日期窗）",
+        ],
+        "boundary": ("分券商 10 列窄表，支持财年/券商/日期窗筛选；数值为披露原文口径（币种随机构）；汇总口径用 query_profit_forecast。"),
+    },
+    ("intl", "query_sellshort"): {
+        "when_to_use": [
+            "港股沽空（日频卖空成交）",
+            "美股空头（双周未平仓）",
+            "沽空比率/空头压力跟踪",
+        ],
+        "boundary": ("港股 7 列日频卖空成交 / 美股 3 列双周未平仓空头（披露节奏不同，勿直接对齐）；支持日期区间筛选。"),
+    },
+    ("intl", "query_shareholders"): {
+        "when_to_use": [
+            "港股主要股东/董事权益",
+            "大股东持股变动",
+            "权益披露（SFO）速览",
+        ],
+        "boundary": ("披露权益口径；占总股比=小数；经纪商口径用 query_ccass。"),
+    },
+    ("screener", "query"): {
+        "when_to_use": [
+            "全市场条件选股（一条表达式扫索引）",
+            "按指标组合筛票（免逐票 eval）",
+            "把索引命中数当全市场统计",
+        ],
+        "boundary": ("表达式只接受查询索引已物化的 $码（见指标目录）；data.count 是全市场真实命中数（与 limit 无关，防把 topN 当全市场）；逐票复杂计算不走本接口（indicator 批量后本地筛）。"),
+    },
+    ("stocks", "industry_list"): {
+        "when_to_use": [
+            "行业分类目录（申万/恒生树）",
+            "行业下拉框选项",
+            "行业节点代码查询",
+        ],
+        "boundary": ("standard 两套分类树（节点代码供 industry_members 使用）。"),
+        "options": {
+            "standard": [
+                {"value": "sw2021", "desc": "申万 2021 分类（A 股）"},
+                {"value": "hsi", "desc": "恒生行业分类（港股）"},
+            ],
+        },
+    },
+    ("stocks", "query_list"): {
+        "when_to_use": [
+            "全市场证券列表（代码池）",
+            "筛选器标的全集",
+            "批量任务的标的清单底表",
+        ],
+        "boundary": ("当前市场全量截面（A≈5.7k / 港≈2.8k / 美≈5.3k 行），排序不保证——按代码处理前自行排序；含退市标识列；状态时间线用 lifecycle。"),
+    },
+    ("valuation", "hist_stats"): {
+        "when_to_use": [
+            "估值历史均值/中位/分位（窗口统计）",
+            "当前估值在历史中的位置",
+            "贵不贵的量化参照",
+        ],
+        "boundary": ("窗口 3y/5y/10y（引擎按日历月回溯，深度受上市时长限制，实际长度以返回为准）；分位=小数。"),
+    },
+}
+
 # 类型化门面（生成层）：目录命名空间的完整类型签名；运行时仍走 client.call()。
 from wmshare.api._generated import NAMESPACES as GENERATED_NAMESPACES  # noqa: E402

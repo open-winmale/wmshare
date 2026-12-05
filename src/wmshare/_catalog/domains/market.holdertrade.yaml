@@ -32,6 +32,11 @@ notes:
 functions:
   - name: holdertrade.by_date
     cn: 指定公告日股东增减持
+    when_to_use:
+      - "某公告日全市场股东增减持明细"
+      - "增减持公告当日全市场扫榜"
+      - "重要股东变动日历（按公告日）"
+    boundary: "按公告日聚合（披露口径非成交日）；变动股数降序；单票历史用 by_symbol。"
     kind: raw
     layer: L0
     params:
@@ -69,6 +74,11 @@ functions:
       - 非公告日/未采集日返回空数组；同一票同一公告日可有多行（不同股东各一行）
   - name: holdertrade.by_symbol
     cn: 单票股东增减持历史
+    when_to_use:
+      - "这只票股东增减持历史"
+      - "大股东/高管买卖时点复盘"
+      - "减持计划执行跟踪"
+    boundary: "按 date 升序；limit 上限 200（SDK 同帽预检），逐行收集超线性计费（limit=100 冷 ≈5 万 EC）——控制 limit 或按公告日分批；全市场单日榜用 by_date。"
     kind: raw
     layer: L0
     params:

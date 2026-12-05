@@ -25,6 +25,11 @@ notes:
     默认调用抛 DataError。量级错配仍由 units.percent 与单位矩阵审计守护
 functions:
   - name: forecast.yjyg_rows
+    when_to_use:
+      - "业绩预告历史（净利/扣非/营收区间）"
+      - "预告修正轨迹复盘"
+      - "业绩披露节奏分析"
+    boundary: "预告区间+同比+修正轨迹；金额与区间为披露原文口径；历史序列，最新一笔用 yjyg_latest。"
     cn: 业绩预告历史
     kind: raw
     layer: L0
@@ -61,6 +66,11 @@ functions:
     units: {np_amp_lower: percent, np_amp_upper: percent, rev_amp_lower: percent, rev_amp_upper: percent}
     ranges: {np_amp_lower: [-100, 1000], np_amp_upper: [-100, 1000], rev_amp_lower: [-100, 1000], rev_amp_upper: [-100, 1000]}
   - name: forecast.yjyg_latest
+    when_to_use:
+      - "最新一期业绩预告"
+      - "预告速览单行"
+      - "预告同比区间速读"
+    boundary: "最新一笔单行；无预告返回空/None；历史轨迹用 yjyg_rows。"
     cn: 最新业绩预告
     kind: raw
     layer: L0
@@ -94,6 +104,11 @@ functions:
     units: {np_amp_lower: percent, np_amp_upper: percent, rev_amp_lower: percent, rev_amp_upper: percent}
     ranges: {np_amp_lower: [-100, 1000], np_amp_upper: [-100, 1000], rev_amp_lower: [-100, 1000], rev_amp_upper: [-100, 1000]}
   - name: forecast.yjkb_rows
+    when_to_use:
+      - "业绩快报历史序列"
+      - "快报 vs 预告 vs 正式报对照"
+      - "快报营收/净利单列抽取"
+    boundary: "快报披露口径（未经审计）；历史序列，最新用 yjkb_latest。"
     cn: 业绩快报历史
     kind: raw
     layer: L0
@@ -124,6 +139,11 @@ functions:
     units: {np_yoy: percent, rev_yoy: percent, roe: percent}
     ranges: {np_yoy: [-100, 1000], rev_yoy: [-100, 1000], roe: [-2, 5]}
   - name: forecast.yjkb_latest
+    when_to_use:
+      - "最新一期业绩快报"
+      - "快报单行速览"
+      - "未经审计的最近业绩"
+    boundary: "最新一笔单行（未经审计口径）；历史用 yjkb_rows。"
     cn: 最新业绩快报
     kind: raw
     layer: L0
@@ -151,6 +171,11 @@ functions:
     units: {np_yoy: percent, rev_yoy: percent, roe: percent}
     ranges: {np_yoy: [-100, 1000], rev_yoy: [-100, 1000], roe: [-2, 5]}
   - name: forecast.disclosure_rows
+    when_to_use:
+      - "历史财报预约披露时间（计划 vs 实际）"
+      - "披露迟到/提前分析"
+      - "披露日历复盘"
+    boundary: "报告期/计划披露日/实际日三列；预约可变更（以最新计划为准）。"
     cn: 财报预约披露历史
     kind: raw
     layer: L0
@@ -177,6 +202,11 @@ functions:
     # 键位双源：上游 forecast.yysj_map 显式投影（row.xs:102-117）+ 2026-12-01 实拍八键
     example: 'forecast.disclosure_rows("600519", 8)'
   - name: forecast.disclosure_next
+    when_to_use:
+      - "下次财报什么时候披露"
+      - "预约披露日提醒"
+      - "财报季时间锚点"
+    boundary: "下次预约单行（预约日可变更）；历史用 disclosure_rows。"
     cn: 下次财报披露
     kind: raw
     layer: L0

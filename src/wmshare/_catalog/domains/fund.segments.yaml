@@ -24,6 +24,11 @@ notes:
   - 脚本原生输出即基础单位（元/小数），SDK 不做换算，仅做量级守护
 functions:
   - name: segments.query_products
+    when_to_use:
+      - "分产品收入构成（收入降序）"
+      - "产品线营收结构分析"
+      - "主营产品占比拆解"
+    boundary: "clean 口径优先（raw=上游原表）；行按收入降序；额=元、占比/毛利率=小数；披露缺失维度的公司返回空。"
     cn: 产品/商品分部
     kind: raw
     layer: L0
@@ -47,6 +52,11 @@ functions:
     example: 'segments.query_products("000333", {})'
     ranges: {tr: [-1.0e+13, 1.0e+13], cost: [0, 1.0e+13], margin: [-5, 1], ratio: [0, 1]}
   - name: segments.query_business
+    when_to_use:
+      - "分业务线收入构成"
+      - "业务板块营收拆解"
+      - "多元化公司业务结构分析"
+    boundary: "行按收入降序；opts 同 query_products（source clean|raw）；披露缺失返回空。"
     cn: 业务线分部
     kind: raw
     layer: L0
@@ -71,6 +81,11 @@ functions:
     example: 'segments.query_business("600519", {})'
     ranges: {tr: [-1.0e+13, 1.0e+13], cost: [0, 1.0e+13], margin: [-5, 1], ratio: [0, 1]}
   - name: segments.query_income
+    when_to_use:
+      - "主营标签占比（行业归类）"
+      - "主营构成占比速览"
+      - "行业归属校验"
+    boundary: "固定标签口径（source 不适用）；tr/cost 恒 0、margin 为 None——只取占比列。"
     cn: 主营标签占比
     kind: raw
     layer: L0
@@ -95,6 +110,11 @@ functions:
     example: 'segments.query_income("600519", {})'
     ranges: {ratio: [0, 1]}
   - name: segments.query_region
+    when_to_use:
+      - "境内外收入拆分"
+      - "海外收入占比分析"
+      - "地缘敞口（内外销结构）"
+    boundary: "clean 口径返回 MAP（domestic/overseas 各含 tr/pct/margin/yoy）；raw 口径为行表；披露缺失返回空。"
     cn: 地区/境内外分部
     kind: raw
     layer: L0
@@ -129,6 +149,11 @@ functions:
     example: 'segments.query_region("600519", {})'
     ranges: {tr: [-1.0e+13, 1.0e+13], pct: [0, 1], margin: [-5, 1], yoy: [-1, 100]}
   - name: segments.snapshot
+    when_to_use:
+      - "分部四维合并快照（overview/income/region/product/business）"
+      - "经营构成一页卡"
+      - "披露覆盖度与分部数据同屏"
+    boundary: "一次取数四维合并 dict；各维有无数据先看 coverage；opts 同 query_products。"
     cn: 经营分部截面快照
     kind: raw
     layer: L0
@@ -243,6 +268,11 @@ functions:
     example: 'segments.snapshot("600519", {})'
     ranges: {tr: [-1.0e+13, 1.0e+13], cost: [0, 1.0e+13], margin: [-5, 1], ratio: [0, 1], pct: [0, 1], yoy: [-1, 100]}
   - name: segments.coverage
+    when_to_use:
+      - "这家公司分部披露了哪些维度"
+      - "分部数据可用性预检"
+      - "has_* 布尔矩阵"
+    boundary: "四维布尔（has_income/has_region/has_products/has_business）；纯预检不返回数据。"
     cn: 分部披露覆盖度
     kind: raw
     layer: L0
@@ -251,6 +281,11 @@ functions:
     returns: {desc: 'MAP · 各维是否有数据（has_income/has_region/has_products/has_business）'}
     example: 'segments.coverage("600519")'
   - name: segments.list_sas
+    when_to_use:
+      - "清洗口径可用报告期"
+      - "分部数据的期次探针"
+      - "clean_last/clean_last_q4 查询"
+    boundary: "仅清洗口径期次（{clean_last, clean_last_q4}）；取数前用本接口锚定可用期。"
     cn: 可用报告期
     kind: raw
     layer: L0

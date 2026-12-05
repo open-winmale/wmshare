@@ -28,6 +28,11 @@ notes:
   - 'kline_window 可批量：标的参数名为 code，call_batch 一次 eval 拼 MAP 即覆盖全表（省请求次数，不省 EC）'
 functions:
   - name: cbond.board
+    when_to_use:
+      - "转债全市场一页看清（快照+条款事件+盘中价）"
+      - "转债选债总览面板"
+      - "强赎/下修事件与债价同屏"
+    boundary: "一次取数组合面（快照 + 最新条款事件 + 盘中债价 overlay）；非历史序列；分域细节分别用 latest_quotes/query/kline_window。"
     cn: 转债全市场面板（快照+最新事件+盘中价+callHits+下修地板价）
     layer: L0
     units: {premiumRatio: percent, couponIr: percent, addRate: percent}
@@ -147,6 +152,11 @@ functions:
       '缓存读（m_cbond_board:v1，cron 预热），盘中债价 overlay 分钟级新鲜度']
   - {name: cbond.quote_list, cn: 转债合约快照全表, layer: L0, units: {premium_ratio: percent, coupon_ir: percent}, ranges: {premium_ratio: [-100, 1000], coupon_ir: [0, 0.15]}, returns: {desc: ARR · 原始快照行（snake_case，未规范化）}, notes: ['量级界与同域 board / latest_quotes / of_stock 对齐（同一快照源）']}
   - name: cbond.latest_quotes
+    when_to_use:
+      - "全市场转债最新价格快照"
+      - "转债收盘价/溢价率截面"
+      - "转债池底表（按日更新）"
+    boundary: "按日更新（非盘中 tick）；行字段经 fmt_quote 规范化（率=小数、额=元）；盘中价 overlay 用 board。"
     cn: 转债最新快照
     layer: L0
     units: {premiumRatio: percent, couponIr: percent, addRate: percent}
@@ -238,6 +248,11 @@ functions:
     # 键位双源：上游 fmt_quote 显式字面量（query.xs:405-500）+ 2026-12-01 实拍
     # 样本 75 键逐一命中；可空性=num_or_nil 族源值缺失即掉键（nil-drop 语义）
   - name: cbond.of_stock
+    when_to_use:
+      - "这只正股有哪些关联转债"
+      - "正股-转债映射"
+      - "转股博弈的正股侧入口"
+    boundary: "返回关联转债快照行（口径同 latest_quotes）；无关联返回空。"
     cn: 正股关联转债
     layer: L0
     units: {premiumRatio: percent, couponIr: percent, addRate: percent}
@@ -330,6 +345,11 @@ functions:
   - {name: cbond.event_list, cn: 转债条款事件列表, layer: L0}
   - {name: cbond.event_rows_of, cn: 单标的条款事件, layer: L0}
   - name: cbond.query
+    when_to_use:
+      - "这只转债的强赎/下修/回售事件史"
+      - "条款事件时间线"
+      - "条款博弈复盘"
+    boundary: "规范化事件行（下修/回售/赎回等）；触发计数用 counts、触发价近窗天数用 call_hits。"
     cn: 按标的查条款事件
     layer: L0
     returns:
@@ -382,6 +402,11 @@ functions:
     layer: L0
     returns: {desc: int · 近 30 个交易日正股收盘 ≥ 触发价的天数}
   - name: cbond.price_steps
+    when_to_use:
+      - "这只转债转股价下修历史台阶"
+      - "转股价变动全史"
+      - "下修博弈的价格台阶复盘"
+    boundary: "date 升序台阶序列（1–500 条）；转股价当前值以最新台阶为准；条款原文用 terms。"
     cn: 单债转股价全历史台阶
     kind: raw
     layer: L0
@@ -428,7 +453,14 @@ functions:
           - {name: updated_at, type: string, cn: 更新时间}
           - {name: bar_n, type: int, cn: 已落桶数}
     notes: ['键位双源：上游 cbond.min1_meta 显式返回（kline.xs:205-211 五键）+ 2026-12-01 实拍 113050 冷缓存返 nil 语义核对']
-  - {name: cbond.universe_codes, cn: 转债代码全集, layer: L0}
+  - name: cbond.universe_codes
+    cn: 转债代码全集
+    layer: L0
+    when_to_use:
+      - "转债代码全集（池底表）"
+      - "全市场转债清单"
+      - "批量任务的转债标的池"
+    boundary: "与快照口径一致的代码列表（排序不保证）；单债详情用 terms/history。"
   - name: cbond.card
     cn: 转债个券详情（一次全量返回九键；退市/停牌债 quote 为空、counts 为 nil，其余按债键照常返回）
     layer: L0
@@ -520,6 +552,11 @@ functions:
         fmt_quote 投影）+ 2026-12-01 实拍 127119 键位超集命中；声明的是平台注解的
         26 核心键，实拍另有逐债指标/评级/理论价值等约 50 扩展键暂不入合同
   - name: cbond.terms
+    when_to_use:
+      - "这只转债的下修/强赎/回售条款原文"
+      - "评级与担保档案"
+      - "条款要素速查（15 字段）"
+    boundary: "单债 15 字段 dict（条款原文 + 三级评级 + 担保）；触发计数用 counts；事件时间线用 query。"
     cn: 转债条款档案（条款原文/评级/担保）
     layer: L0
     markets: [cn]
@@ -552,6 +589,11 @@ functions:
         127119 键位逐一命中
   - {name: cbond.terms_list, cn: 转债条款档案全表（terms DAG 未跑返回空）, layer: L1}
   - name: cbond.counts
+    when_to_use:
+      - "强赎/下修/回售触发计数与窗口"
+      - "条款触发进度监控"
+      - "触发价临近度评估"
+    boundary: "单债 9 字段 dict（计数+窗口）；近窗收盘 ≥ 触发价天数用 call_hits。"
     cn: 强赎/下修/回售三项计数与窗口
     layer: L0
     markets: [cn]
@@ -577,6 +619,11 @@ functions:
   - {name: cbond.count_hits, cn: 正股收盘≥触发价天数（按交易日窗）, layer: L0, notes: ['窗口按交易日非日历日；序列新→旧须配 $KLINE_HAS 掩码']}
   - {name: cbond.count_below, cn: 正股收盘<触发价天数（下修/回售用）, layer: L0}
   - name: cbond.history
+    when_to_use:
+      - "这只转债近 N 日价格史"
+      - "转债行情序列（收盘/成交额/转股价值）"
+      - "转股溢价率时序底表"
+    boundary: "行表 date 升序、n 默认 60；premiumRatio 已统一小数（4.16.1 起与全库同刻度）；不复权 K 窗口用 kline_window。"
     cn: 转债近 N 日历史（快照+债 K；快照上线前区间自动补齐）
     layer: L0
     markets: [cn]
@@ -639,6 +686,11 @@ functions:
             - {name: url, type: string, cn: 网页链接, optional: true}
             - {name: pdf_url, type: string, cn: PDF 链接, optional: true}
   - name: cbond.market
+    when_to_use:
+      - "转债市场整体温度（中位数价格/溢价率）"
+      - "折价只数（负溢价机会）"
+      - "市场规模与估值截面"
+    boundary: "4 字段截面 dict（只数/价格中位数/溢价率中位数（小数）/折价只数）；非时序（时序自行逐日拉取）。"
     cn: 转债市场截面（价格/溢价中位数与折价只数）
     layer: L0
     markets: [cn]
@@ -660,6 +712,11 @@ functions:
         只读最新快照，不跑 live overlay 不逐债读 K
   - {name: cbond.concepts_of, cn: 正股概念标签（精确题材匹配前 12）, layer: L0}
   - name: cbond.holders
+    when_to_use:
+      - "这只转债的十大持有人"
+      - "转债筹码结构（机构占比）"
+      - "大持有人的报告期截面"
+    boundary: "最新报告期 dict（披露滞后）；非时序。"
     cn: 十大持有人最新报告
     layer: L0
     markets: [cn]
@@ -719,6 +776,11 @@ functions:
     # 键位双源：上游 fmt_fund_hold 显式字面量（query.xs:755-774）
   - {name: cbond.fund_hold_of, cn: 机构持仓聚合（底层读取）, layer: L1}
   - name: cbond.latest_share
+    when_to_use:
+      - "这只转债最新转股结果（余额/累计转股比例）"
+      - "转股进度监控"
+      - "强赎前的转股节奏观察"
+    boundary: "最新转股结果 dict（余额/累计转股比例=小数/转股价）；历史转股价台阶用 price_steps。"
     cn: 最新转股结果（剩余规模与已转股比例）
     layer: L0
     markets: [cn]

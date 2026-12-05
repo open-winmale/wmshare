@@ -74,6 +74,17 @@ functions:
       - "指数的 PE/PB 历史分位"
       - "宽基指数趋势对比"
     boundary: "要单点当前估值用 cli.index.valuation；要成分股明细用 cli.index.members。"
+    params:
+      - {name: key, type: string, required: true, desc: 指数键（index.hs300 等，用 indices.universe_keys 枚举）}
+      - name: window
+        type: string
+        required: false
+        default: 3y
+        desc: 分位回溯窗口（缺省 3y；pct.<col>.p 恒为 5 年分位，SDK 按 window 回显对应分位）
+        options:
+          - {value: 3y, desc: 近 3 年分位}
+          - {value: 5y, desc: 近 5 年分位}
+          - {value: 10y, desc: 近 10 年分位}
     cn: 指数估值趋势(周频整体法)
     layer: L0
     returns:
@@ -154,4 +165,11 @@ functions:
                 - {name: d, type: string, cn: 报告期}
                 - {name: pe, type: float64, cn: 市盈率（倍）, optional: true}
                 - {name: pb, type: float64, cn: 市净率（倍）}
-  - {name: indices.universe_keys, cn: 指数域可用键, layer: L0}
+  - name: indices.universe_keys
+    cn: 指数域可用键
+    layer: L0
+    when_to_use:
+      - "指数域可用键（按组）"
+      - "榜单/估值场景推荐键域"
+      - "dividend/all 组键枚举"
+    boundary: "按组返回（dividend 红利类 / all 三组并集）；与 keys 的差异见各自键集。"

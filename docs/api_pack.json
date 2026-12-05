@@ -2505,6 +2505,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "全市场条件选股（一条表达式扫索引）",
+            "按指标组合筛票（免逐票 eval）",
+            "把索引命中数当全市场统计"
+          ],
+          "boundary": "表达式只接受查询索引已物化的 $码（见指标目录）；data.count 是全市场真实命中数（与 limit 无关，防把 topN 当全市场）；逐票复杂计算不走本接口（indicator 批量后本地筛）。",
           "docs_visible": true,
           "example": "cli.screener.query(where=\"$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15\", order=\"$BONUS_RATE_3Y_AVG_LAST\", desc=True, limit=10)",
           "test": {
@@ -5616,6 +5622,12 @@
             "rule=unbounded（当日涨跌幅超带宽 0.2 个百分点，如新股无涨跌幅日）/delisting（退市整理期）/no_price 时价格字段为 nil，不猜",
             "停牌股不返回；新股上市前 5 个交易日无涨跌停，索引未物化上市日期——快照按板块带宽给理论价，超带宽会被标 unbounded，其余次新股请用 listingdate 自查（已知边界）"
           ],
+          "when_to_use": [
+            "今天全市场涨跌停价一览",
+            "涨跌停触及筛查的基准价表",
+            "回测涨跌停无法成交的价格边界"
+          ],
+          "boundary": "规则价（按交易所规则计算，非实际成交价）；非停牌全市场、按代码升序；单票用 limit_price、历史逐日用 limit_price_history；新股/无涨跌限制日 rule 列为 unbounded。",
           "docs_visible": true,
           "example": "cli.stocks.limit_prices()",
           "test": {
@@ -5779,6 +5791,12 @@
           "notes": [
             "索引单票点查（≈30-50 EC），口径与全市场快照完全一致"
           ],
+          "when_to_use": [
+            "这只票今天的涨停价/跌停价",
+            "挂单价格边界校验",
+            "涨跌停触及判断的基准价"
+          ],
+          "boundary": "规则价（按交易所规则计算）；未收录/停牌返回 None；历史逐日用 limit_price_history。",
           "docs_visible": true,
           "example": "cli.stocks.limit_price(\"600519\")",
           "test": {
@@ -6030,6 +6048,12 @@
             "停牌事件按交易日逐条（长停个股每天一行）；单票全史一次返回（清洗档一票一日一档，档数≈停牌天数）",
             "自 1999 年起的全量历史；日更采集自 2026-11 起（窗口回看 40 天，采集后当日清洗）"
           ],
+          "when_to_use": [
+            "这只票历史上何时停牌/复牌",
+            "回测的停牌处理（停牌期间剔除）",
+            "重大事项停牌复盘"
+          ],
+          "boundary": "按交易日升序的事件序列；begin/end 可空；长停个股每日一行、单次上限 2000 条（回测长窗分段取）。",
           "docs_visible": true,
           "example": "cli.stocks.suspend_history(\"600837\", begin=\"2024-01-01\", end=\"2026-12-01\")",
           "test": {
@@ -6160,6 +6184,12 @@
             "简称段首尾相接（end_date=下一段生效日前一日）；is_st 由简称含 ST 判定",
             "只覆盖发生简称变更的进出，无变更的上市初期不在表内"
           ],
+          "when_to_use": [
+            "这只票改过哪些简称",
+            "ST 戴帽/摘帽时点（is_st 标记）",
+            "证券简称回溯（历史公告对齐历史名）"
+          ],
+          "boundary": "按生效日升序；ST 段带 is_st 标记；当前截面简称用 list()。",
           "docs_visible": true,
           "example": "cli.stocks.name_history(\"600519\")",
           "test": {
@@ -6264,6 +6294,12 @@
             "不含上市/退市事件（无历史日期源；当前状态看 stocks.query_list 的 is_st/listed）",
             "单票全史一次返回（简称史档数少，通常 1-10 档）"
           ],
+          "when_to_use": [
+            "单票 ST/停复牌变动时间轴",
+            "风险状态（ST/退市整理）变迁复盘",
+            "回测的状态过滤时间线"
+          ],
+          "boundary": "日期升序合并视图（ST 与停复牌事件合一）；单事件明细分别用 suspend_history/name_history。",
           "docs_visible": true,
           "example": "cli.stocks.lifecycle(\"600519\")",
           "test": {
@@ -6494,6 +6530,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "某行业的成分股名单",
+            "行业内存量个股及其行情",
+            "行业轮动的成员池底表"
+          ],
+          "boundary": "任意层级节点可查（用 industry_list 的节点代码）；行字段同 list()；成员为当前截面。",
           "docs_visible": true,
           "example": "cli.stocks.industry_members(industry=\"银行\", top_n=10)",
           "test": {
@@ -6719,6 +6761,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "某交易日哪些票上龙虎榜",
+            "龙虎榜席位买卖明细（营业部/机构席位）",
+            "游资动向/机构席位跟踪"
+          ],
+          "boundary": "交易所披露口径（T+0 盘后）；单票历史用 by_symbol；榜单为当日全市场（非个股序列）。",
           "docs_visible": true,
           "example": "cli.toplist.by_date(trade_date=\"2026-11-18\", limit=10)",
           "test": {
@@ -6979,6 +7027,12 @@
           "notes": [
             "龙虎榜是事件表——未上榜的日子无行；判断「近 N 日是否上榜」用行数与 date 字段推断，不是补零序列"
           ],
+          "when_to_use": [
+            "这只票历史上过几次龙虎榜",
+            "单票席位买卖历史复盘",
+            "妖股上榜史查询"
+          ],
+          "boundary": "按日期升序的事件序列；自动拼交易所后缀；当日全市场榜用 by_date。",
           "docs_visible": true,
           "example": "cli.toplist.by_symbol(\"000530\", limit=10)",
           "test": {
@@ -9476,6 +9530,12 @@
           "notes": [
             "非交易日/未采集日返回空数组；同一票多笔各一行"
           ],
+          "when_to_use": [
+            "某交易日全市场大宗交易明细",
+            "大宗折溢价/机构专用席位筛查",
+            "解禁期大宗减持观察"
+          ],
+          "boundary": "交易所披露口径（盘后）；同一交易日同票可多笔（不同价格/买卖方）各占一行；行内只有代码无简称（要名称自行 join stocks.list）；单票历史用 by_symbol。",
           "docs_visible": true,
           "example": "cli.blocktrade.by_date(trade_date=\"2026-11-20\", limit=10)",
           "test": {
@@ -9641,6 +9701,12 @@
           "notes": [
             "以最新落库交易日做数据版本键缓存（历史只增不改，落库即换键）"
           ],
+          "when_to_use": [
+            "这只票的大宗交易历史",
+            "股东大宗减持通道复盘",
+            "单票大宗折溢价序列"
+          ],
+          "boundary": "最近 N 条事件、date 升序；同日多笔各占一行；全市场单日用 by_date。",
           "docs_visible": true,
           "example": "cli.blocktrade.by_symbol(\"600519\", limit=10)",
           "test": {
@@ -9849,6 +9915,12 @@
           "notes": [
             "非公告日/未采集日返回空数组；同一票同一公告日可有多行（不同股东各一行）"
           ],
+          "when_to_use": [
+            "某公告日全市场股东增减持明细",
+            "增减持公告当日全市场扫榜",
+            "重要股东变动日历（按公告日）"
+          ],
+          "boundary": "按公告日聚合（披露口径非成交日）；变动股数降序；单票历史用 by_symbol。",
           "docs_visible": true,
           "example": "cli.holdertrade.by_date(ann_date=\"2026-11-27\", limit=10)",
           "test": {
@@ -10062,6 +10134,12 @@
           "notes": [
             "以最新落库公告日做数据版本键缓存（历史只增不改，落库即换键）"
           ],
+          "when_to_use": [
+            "这只票股东增减持历史",
+            "大股东/高管买卖时点复盘",
+            "减持计划执行跟踪"
+          ],
+          "boundary": "按 date 升序；limit 上限 200（SDK 同帽预检），逐行收集超线性计费（limit=100 冷 ≈5 万 EC）——控制 limit 或按公告日分批；全市场单日榜用 by_date。",
           "docs_visible": true,
           "example": "cli.holdertrade.by_symbol(\"600519\", limit=10)",
           "test": {
@@ -10801,6 +10879,12 @@
             "callHits 仅正股收盘已跨触发价时返回",
             "缓存读（m_cbond_board:v1，cron 预热），盘中债价 overlay 分钟级新鲜度"
           ],
+          "when_to_use": [
+            "转债全市场一页看清（快照+条款事件+盘中价）",
+            "转债选债总览面板",
+            "强赎/下修事件与债价同屏"
+          ],
+          "boundary": "一次取数组合面（快照 + 最新条款事件 + 盘中债价 overlay）；非历史序列；分域细节分别用 latest_quotes/query/kline_window。",
           "docs_visible": true,
           "example": "cli.cbond.board()",
           "test": {
@@ -11982,6 +12066,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "全市场转债最新价格快照",
+            "转债收盘价/溢价率截面",
+            "转债池底表（按日更新）"
+          ],
+          "boundary": "按日更新（非盘中 tick）；行字段经 fmt_quote 规范化（率=小数、额=元）；盘中价 overlay 用 board。",
           "docs_visible": true,
           "example": "cli.cbond.latest_quotes()",
           "test": {
@@ -12989,6 +13079,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "这只正股有哪些关联转债",
+            "正股-转债映射",
+            "转股博弈的正股侧入口"
+          ],
+          "boundary": "返回关联转债快照行（口径同 latest_quotes）；无关联返回空。",
           "docs_visible": true,
           "example": "cli.cbond.of_stock(\"300181\")",
           "test": {
@@ -13317,6 +13413,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "这只转债的强赎/下修/回售事件史",
+            "条款事件时间线",
+            "条款博弈复盘"
+          ],
+          "boundary": "规范化事件行（下修/回售/赎回等）；触发计数用 counts、触发价近窗天数用 call_hits。",
           "docs_visible": true,
           "example": "cli.cbond.query(\"113649\", limit=10)",
           "test": {
@@ -13795,6 +13897,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "转债代码全集（池底表）",
+            "全市场转债清单",
+            "批量任务的转债标的池"
+          ],
+          "boundary": "与快照口径一致的代码列表（排序不保证）；单债详情用 terms/history。",
           "docs_visible": true,
           "example": "cli.cbond.universe_codes()",
           "test": {
@@ -13958,6 +14066,12 @@
           "notes": [
             "双源一致：上游 fmt_terms 显式投影（query.xs:591 十五键）+ 2026-12-01 实拍 127119 键位逐一命中"
           ],
+          "when_to_use": [
+            "这只转债的下修/强赎/回售条款原文",
+            "评级与担保档案",
+            "条款要素速查（15 字段）"
+          ],
+          "boundary": "单债 15 字段 dict（条款原文 + 三级评级 + 担保）；触发计数用 counts；事件时间线用 query。",
           "docs_visible": true,
           "example": "cli.cbond.terms(\"123291\")",
           "test": {
@@ -14087,6 +14201,12 @@
           "notes": [
             "键位以上游 counts_of 显式字面量为准（query.xs:791-812，hits 三键条件补入）；计数优先读快照 DAG 列"
           ],
+          "when_to_use": [
+            "强赎/下修/回售触发计数与窗口",
+            "条款触发进度监控",
+            "触发价临近度评估"
+          ],
+          "boundary": "单债 9 字段 dict（计数+窗口）；近窗收盘 ≥ 触发价天数用 call_hits。",
           "docs_visible": true,
           "example": "cli.cbond.counts(\"123291\")",
           "test": {
@@ -14233,6 +14353,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "这只转债近 N 日价格史",
+            "转债行情序列（收盘/成交额/转股价值）",
+            "转股溢价率时序底表"
+          ],
+          "boundary": "行表 date 升序、n 默认 60；premiumRatio 已统一小数（4.16.1 起与全库同刻度）；不复权 K 窗口用 kline_window。",
           "docs_visible": true,
           "example": "cli.cbond.history(\"123291\", n=30)",
           "test": {
@@ -14396,6 +14522,12 @@
           "notes": [
             "双源一致：上游 query.xs 显式返回（:950 四键）+ 2026-12-01 实拍四键一致； 只读最新快照，不跑 live overlay 不逐债读 K"
           ],
+          "when_to_use": [
+            "转债市场整体温度（中位数价格/溢价率）",
+            "折价只数（负溢价机会）",
+            "市场规模与估值截面"
+          ],
+          "boundary": "4 字段截面 dict（只数/价格中位数/溢价率中位数（小数）/折价只数）；非时序（时序自行逐日拉取）。",
           "docs_visible": true,
           "example": "cli.cbond.market()",
           "test": {
@@ -14483,6 +14615,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "这只转债的十大持有人",
+            "转债筹码结构（机构占比）",
+            "大持有人的报告期截面"
+          ],
+          "boundary": "最新报告期 dict（披露滞后）；非时序。",
           "docs_visible": true,
           "example": "cli.cbond.holders(\"123291\")",
           "test": {
@@ -14578,6 +14716,12 @@
           "notes": [
             "双源一致：上游 fmt_share 显式投影（query.xs:672，/100 转小数）+ 2026-12-01 实拍 127110/110077 六键逐一命中"
           ],
+          "when_to_use": [
+            "这只转债最新转股结果（余额/累计转股比例）",
+            "转股进度监控",
+            "强赎前的转股节奏观察"
+          ],
+          "boundary": "最新转股结果 dict（余额/累计转股比例=小数/转股价）；历史转股价台阶用 price_steps。",
           "docs_visible": true,
           "example": "cli.cbond.latest_share(\"127110\")",
           "test": {
@@ -14683,6 +14827,12 @@
             "覆盖边界：B 覆盖期内台阶完整；更早历史仍受 A 采样边界限制（停转股期间无转股 结果公告，期间调整缺失）——src 列如实标注来源",
             "首行 prev/change 为 nil（不补 0）；按债索引点查 + 双源版本键缓存（v2），复跑走 memo"
           ],
+          "when_to_use": [
+            "这只转债转股价下修历史台阶",
+            "转股价变动全史",
+            "下修博弈的价格台阶复盘"
+          ],
+          "boundary": "date 升序台阶序列（1–500 条）；转股价当前值以最新台阶为准；条款原文用 terms。",
           "docs_visible": true,
           "example": "cli.cbond.price_steps(\"123291\", limit=10)",
           "test": {
@@ -27158,6 +27308,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "取单票单指标当前值",
+            "快速查一个指标码",
+            "单点估值/财务指标速查"
+          ],
+          "boundary": "一次一票一码（批量用 indicator.metrics）；成本随标的数线性；码表见指标目录。",
           "docs_visible": true,
           "example": "cli.indicator.get(\"600519\", code=\"$PE_TTM_LAST\")",
           "test": {
@@ -27235,6 +27391,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "单票批量取多个指标",
+            "多指标诊断卡",
+            "台账码换算与量级守护批量读"
+          ],
+          "boundary": "返回 {code: value}；精选/台账码带换算与量级守护；仍是单票接口（多票循环按票计费）。",
           "docs_visible": true,
           "example": "cli.indicator.metrics(\"600519\", codes=[\"$PE_TTM_LAST\", \"$ROE_TTM_LAST\"])",
           "test": {
@@ -27301,6 +27463,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "单票每日估值截面（PE/PB/换手/市值）",
+            "估值速览",
+            "估值因子底表"
+          ],
+          "boundary": "仅四字段当前截面（pe_ttm/pb/turnover_rate/total_mv）；估值序列与分位用 index.trend 或 valuation 域。",
           "docs_visible": true,
           "example": "cli.indicator.basic(\"600519\")",
           "test": {
@@ -27360,6 +27528,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "单票财务指标截面（ROE/EPS）",
+            "盈利能力速览",
+            "财务因子底表"
+          ],
+          "boundary": "三字段当前截面（roe_ttm/roe_avg/eps_ttm）；完整三表用 statements 域。",
           "docs_visible": true,
           "example": "cli.indicator.financials(\"600519\")",
           "test": {
@@ -34597,6 +34771,12 @@
             "2026-11-29 起为流通口径（上游流通股东报告全史回补）：榜单=流通股东前十、hold_num_ratio=占流通股本比例（小数）；限售控股股东不入榜；出参键不变",
             "仅 A 股：非 cn 客户端调用抛 UsageError(code=\"market\")；港股没有「十大流通股东」同口径数据，主要股东权益披露用 cli.intl.query_shareholders"
           ],
+          "when_to_use": [
+            "最新一期前十大股东名单",
+            "股东集中度与新进/退出观察",
+            "报表披露的持股结构速览"
+          ],
+          "boundary": "报告期披露口径（季报/年报更新，非实时）；比例=小数；单票股本结构用 query_capital_change，户数序列用 query_holdernum_history。",
           "docs_visible": true,
           "example": "cli.equity.query_holder10(\"600519\")",
           "test": {
@@ -34746,6 +34926,12 @@
           "notes": [
             "total_num_ratio 为股东户数环比变化率，可为负（户数减少），下界取 -1；原下界 0 会让默认调用抛 DataError"
           ],
+          "when_to_use": [
+            "最新股东户数（筹码集中度）",
+            "户均持股金额速览",
+            "股东人数变化起点查询"
+          ],
+          "boundary": "公司定期披露口径（滞后于行情）；hold_focus 为集中度比例（小数）；历史序列用 query_holdernum_history。",
           "docs_visible": true,
           "example": "cli.equity.query_holdernum(\"600519\")",
           "test": {
@@ -34885,6 +35071,12 @@
             "total_num_ratio 上界 1e5（小数）：次新股首期户数可从个位数跳到数万户，实测 301269 首期 +8535 倍，属真实口径",
             "缺值不补 0；end_date 截断为 YYYY-MM-DD"
           ],
+          "when_to_use": [
+            "股东户数历史序列（筹码集中度趋势）",
+            "户数变化与股价对照",
+            "户均持股市值时序"
+          ],
+          "boundary": "按披露期升序；比例=小数、户数=户、金额=元；limit 截断最近 N 期。",
           "docs_visible": true,
           "example": "cli.equity.query_holdernum_history(\"600519\", limit=10)",
           "test": {
@@ -35107,6 +35299,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "主要股东质押明细（谁押了多少）",
+            "质押风险排查（状态/比例）",
+            "大股东质押压力评估"
+          ],
+          "boundary": "披露口径的股东级质押记录；比例=小数；公司整体时序用 query_pledge_summary。",
           "docs_visible": true,
           "example": "cli.equity.query_pledge_detail(\"600031\", limit=10)",
           "test": {
@@ -35255,6 +35453,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "公司整体质押比例时序",
+            "质押风险监控（平仓风险预警）",
+            "质押股数/市值占比较量"
+          ],
+          "boundary": "交易日时序（全市场口径归集到公司）；比例=小数；股东明细用 query_pledge_detail，市场/行业横截面用 query_pledge_market/industry。",
           "docs_visible": true,
           "example": "cli.equity.query_pledge_summary(\"600519\", limit=10)",
           "test": {
@@ -35440,6 +35644,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "全市场质押总量与占比时序",
+            "系统性质押风险监控",
+            "市场质押市值规模走势"
+          ],
+          "boundary": "全市场时序（不传标的）；比例=小数、市值=元；单票用 query_pledge_summary。",
           "docs_visible": true,
           "example": "cli.equity.query_pledge_market(limit=10)",
           "test": {
@@ -35605,6 +35815,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "各行业质押比例对比",
+            "质押风险行业分布",
+            "高质押行业筛查"
+          ],
+          "boundary": "全市场按行业归集（不传标的）；比例=小数；行业内公司下钻用 query_pledge_summary。",
           "docs_visible": true,
           "example": "cli.equity.query_pledge_industry(limit=10)",
           "test": {
@@ -35770,6 +35986,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "质权人类型分布（银行/信托等）",
+            "质押机构集中度",
+            "质押融资来源结构"
+          ],
+          "boundary": "质权人类型维度横截面（不传标的）；比例=小数。",
           "docs_visible": true,
           "example": "cli.equity.query_pledge_org(limit=10)",
           "test": {
@@ -36083,6 +36305,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "机构持仓占比时序",
+            "机构关注度（家数）变化",
+            "筹码机构化程度跟踪"
+          ],
+          "boundary": "报告期时序、披露滞后；占比=小数；机构明细用 query_institution_detail。",
           "docs_visible": true,
           "example": "cli.equity.query_institution_summary(\"600519\", limit=3)",
           "test": {
@@ -36221,6 +36449,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "北向资金（沪股通）持这只票多少",
+            "陆股通持股变动",
+            "外资持股占比跟踪"
+          ],
+          "boundary": "沪港通持股披露口径（T+1）；占比=小数、市值=元；沪深港通大盘资金流用 moneyflow.hsgt。",
           "docs_visible": true,
           "example": "cli.equity.query_hgt(\"600519\", limit=10)",
           "test": {
@@ -36389,6 +36623,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "国家队（证金/汇金）持有哪些",
+            "国家队持股占比时序",
+            "救市资金进出观察"
+          ],
+          "boundary": "证券主体 × 报告期披露口径；占比=小数。",
           "docs_visible": true,
           "example": "cli.equity.query_national_team(\"600519\", limit=10)",
           "test": {
@@ -36491,6 +36731,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "这只票什么时候解禁、解禁多少",
+            "限售解禁日程表",
+            "解禁压力（占比）评估"
+          ],
+          "boundary": "披露口径的解禁日程；数量=股、占比=小数；批次厚口径（市值/当日价/20 日涨跌）用 query_release_batches。",
           "docs_visible": true,
           "example": "cli.equity.query_release(\"000333\", limit=10)",
           "test": {
@@ -36654,6 +36900,12 @@
             "待解禁批次的 cap_yi 是按抓取日现价估的，不是解禁日真实市值——用它做「解禁冲击」时要标估算；a20_pct 对未发生批次恒 nil",
             "free_pct 可 >100%：表示这批解禁量大于现有流通盘（次新股常态）"
           ],
+          "when_to_use": [
+            "解禁批次明细（每批市值/价格）",
+            "解禁日前后股价表现复盘",
+            "解禁持有人结构"
+          ],
+          "boundary": "厚口径批次行；字段单位后缀自描述（_wan=万股/_yi=亿元）不做统一换算，勿与 query_release 跨函数按列名 join；轻口径日程用 query_release。",
           "docs_visible": true,
           "example": "cli.equity.query_release_batches(\"001389\", limit=20)",
           "test": {
@@ -36842,6 +37094,12 @@
             "只展示前 N 大，不是完整名单——truncated=true 时务必标「前 N 大」",
             "大写键单位（2026-12-04 实测 300910）：ADD_LISTING_SHARES / ACTUAL_LISTED_SHARES = 股、ADD_LISTING_CAP = 元（基础单位，无需换算）——与 fmt_release_holders 的 add_wan/add_cap_yi（万股/亿元）不是同一套键"
           ],
+          "when_to_use": [
+            "历史解禁时的股东名单（前 N 大）",
+            "解禁股东获配结构",
+            "首发原始股东解禁溯源"
+          ],
+          "boundary": "按新增上市股份降序；大写键单位（ADD_WAN=万股/ADD_CAP_YI=亿元）后缀自描述不换算；键名与 query_release 不同，跨函数 join 注意。",
           "docs_visible": true,
           "example": "cli.equity.query_release_holders(\"300910\", limit=5)",
           "test": {
@@ -37048,6 +37306,12 @@
           "notes": [
             "仅 A 股有方案面；港股标的返回空表（港股回购数据走 cli.equity.buyback_snapshot 的 exec_* 口径）"
           ],
+          "when_to_use": [
+            "回购方案全览（进度/价格上限/金额上限）",
+            "回购进展跟踪",
+            "注销式回购筛选"
+          ],
+          "boundary": "方案披露口径（进度随公告更新）；金额=元；执行明细用 query_buyback_detail、六口径快照用 buyback_snapshot。",
           "docs_visible": true,
           "example": "cli.equity.query_buyback_plan(\"600519\", limit=10)",
           "test": {
@@ -37160,6 +37424,12 @@
           "notes": [
             "仅 A 股有明细面；港股标的返回空表（走 cli.equity.buyback_snapshot）"
           ],
+          "when_to_use": [
+            "这只票回购执行到什么程度",
+            "已回购股数/金额单行速览",
+            "回购进度公告对账"
+          ],
+          "boundary": "执行明细最新一行（披露口径）；金额=元；方案与六口径分别用 query_buyback_plan/buyback_snapshot。",
           "docs_visible": true,
           "example": "cli.equity.query_buyback_detail(\"000002\")",
           "test": {
@@ -37268,6 +37538,12 @@
             "CN 已实施口径=方案最新累计（近1年按更新日期近似）；HK 为明细逐日精确加总 （原币直加不换汇率）；注销式口径仅 CN（方案目的字段仅外部行情源提供）",
             "依赖 sys/buyback 库（sys/init 预载）；窗口=滚动 365 天事件窗，命名 _1Y 对齐 HAS_BUYBACK_*M 惯例，TTM 保留给财报报告期口径"
           ],
+          "when_to_use": [
+            "回购六口径快照（执行/方案 × 近一年/累计 × 含/不含注销式）",
+            "回购力度横向对比",
+            "回购兑现率评估"
+          ],
+          "boundary": "单行六口径 dict（金额=元）；口径定义见 notes；事件行分别用 query_buyback_plan/detail。",
           "docs_visible": true,
           "example": "cli.equity.buyback_snapshot(\"600519\")",
           "test": {
@@ -37412,6 +37688,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "并购重组事件与进度",
+            "重大资产重组跟踪",
+            "重组进程复盘（终止也留痕）"
+          ],
+          "boundary": "披露口径（进度以最新公告为准）；金额=元。",
           "docs_visible": true,
           "example": "cli.equity.query_reorg(\"600519\", limit=10)",
           "test": {
@@ -37622,6 +37904,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "关联交易明细",
+            "关联方交易金额监控",
+            "利益输送风险排查"
+          ],
+          "boundary": "披露口径；金额=元；按公告更新。",
           "docs_visible": true,
           "example": "cli.equity.query_related_trade(\"600519\", limit=10)",
           "test": {
@@ -37808,6 +38096,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "一致行动人组合持股",
+            "实控人控制权结构",
+            "举牌/收购主体识别"
+          ],
+          "boundary": "披露口径的组合行；比例=小数。",
           "docs_visible": true,
           "example": "cli.equity.query_concert(\"600519\", limit=10)",
           "test": {
@@ -38000,6 +38294,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "对外担保明细",
+            "担保金额与逾期风险",
+            "担保链排查"
+          ],
+          "boundary": "披露口径；金额=元；履行状态为布尔列。",
           "docs_visible": true,
           "example": "cli.equity.query_guarantee(\"600900\", limit=10)",
           "test": {
@@ -38216,6 +38516,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "诉讼记录明细",
+            "涉案金额风险敞口",
+            "重大诉讼筛查"
+          ],
+          "boundary": "公告诉讼（披露口径）；金额=元；不含未公告的未决诉讼。",
           "docs_visible": true,
           "example": "cli.equity.query_litigation(\"000002\", limit=10)",
           "test": {
@@ -38414,6 +38720,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "违规处罚记录",
+            "监管处分类型/罚款金额",
+            "合规风险筛查"
+          ],
+          "boundary": "披露口径；罚款金额=元。",
           "docs_visible": true,
           "example": "cli.equity.query_violation(\"600519\", limit=10)",
           "test": {
@@ -38597,6 +38909,12 @@
             "港股字段差异（2026-12-04 实测 00700）：person_name/position/salary/high_degree/age/birth_year 齐全；nationality 与 hold_num 在 hk 源缺失（返空，不是 0）",
             "快照口径：行内 DATA_DATE=本票最近一次抓取日（非各行独立更新日），每票一份当前名单快照"
           ],
+          "when_to_use": [
+            "高管名册（职务/薪酬/持股）",
+            "治理结构速览",
+            "高管持股底表"
+          ],
+          "boundary": "最新披露截面；薪酬=元；增减持动态用 query_exec_change。",
           "docs_visible": true,
           "example": "cli.equity.query_executives(\"600519\")",
           "test": {
@@ -38750,6 +39068,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "高管增减持最新一笔",
+            "高管买卖动向监控",
+            "内部人交易信号"
+          ],
+          "boundary": "最新一行（变动股数=股、均价=元）；按报告期回溯用 query_exec_change_at。",
           "docs_visible": true,
           "example": "cli.equity.query_exec_change(\"600519\")",
           "test": {
@@ -38854,6 +39178,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "指定报告期的高管增减持",
+            "报告期对齐的内部人交易",
+            "定期报告交叉核对"
+          ],
+          "boundary": "annual/sampling 选择报告期（口径见 notes）；单行返回。",
           "docs_visible": true,
           "example": "cli.equity.query_exec_change_at(\"600519\", annual=2024, sampling=\"Q4\")",
           "test": {
@@ -38926,6 +39256,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "最新股本结构（总股本/流通股本）",
+            "市值计算的分母底表",
+            "解禁占比计算基础"
+          ],
+          "boundary": "最新披露一行；股数=股；历史各期用 query_capital_change_at。",
           "docs_visible": true,
           "example": "cli.equity.query_capital_change(\"600519\")",
           "test": {
@@ -39011,6 +39347,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "指定报告期股本结构",
+            "历史股本变动追溯",
+            "报告期市值精确重算"
+          ],
+          "boundary": "annual/sampling 选择报告期；单行返回。",
           "docs_visible": true,
           "example": "cli.equity.query_capital_change_at(\"000002\", annual=2025, sampling=\"Q4\")",
           "test": {
@@ -39482,6 +39824,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "港股筹码在谁手里（经纪商持仓）",
+            "CCASS 集中度分析",
+            "经纪商席位异动"
+          ],
+          "boundary": "港交所 CCASS 披露口径（约 T+2）；占发行股比=小数；主要股东权益披露用 query_shareholders。",
           "docs_visible": true,
           "example": "cli.intl.query_ccass(\"00700\", limit=10)",
           "test": {
@@ -39638,6 +39986,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "港股主要股东/董事权益",
+            "大股东持股变动",
+            "权益披露（SFO）速览"
+          ],
+          "boundary": "披露权益口径；占总股比=小数；经纪商口径用 query_ccass。",
           "docs_visible": true,
           "example": "cli.intl.query_shareholders(\"00700\", limit=10)",
           "test": {
@@ -39800,6 +40154,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "港股机构评级与目标价",
+            "卖方观点汇总",
+            "评级变动跟踪"
+          ],
+          "boundary": "机构披露口径、币种随披露主体（currency 列为准，勿跨币直接比目标价）；非一致预期（一致预期用 query_profit_forecast）。",
           "docs_visible": true,
           "example": "cli.intl.query_org_rating(\"00700\", limit=10)",
           "test": {
@@ -39962,6 +40322,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "港股盈利预测（一致预期汇总）",
+            "财年纯利/EPS 预期序列",
+            "预期差交易基准"
+          ],
+          "boundary": "一致预期按财年一行、无机构名；纯利=百万披露币、每股=分/仙——先读 currency 再比数量级；分券商明细用 query_profit_forecast_detail。",
           "docs_visible": true,
           "example": "cli.intl.query_profit_forecast(\"00700\", limit=10)",
           "test": {
@@ -40146,6 +40512,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "港股盈利预测分券商明细",
+            "某券商的预期/目标价",
+            "预期修正跟踪（按日期窗）"
+          ],
+          "boundary": "分券商 10 列窄表，支持财年/券商/日期窗筛选；数值为披露原文口径（币种随机构）；汇总口径用 query_profit_forecast。",
           "docs_visible": true,
           "example": "cli.intl.query_profit_forecast_detail(\"00700\", limit=10)",
           "test": {
@@ -40360,6 +40732,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "港股沽空（日频卖空成交）",
+            "美股空头（双周未平仓）",
+            "沽空比率/空头压力跟踪"
+          ],
+          "boundary": "港股 7 列日频卖空成交 / 美股 3 列双周未平仓空头（披露节奏不同，勿直接对齐）；支持日期区间筛选。",
           "docs_visible": true,
           "example": "cli.intl.query_sellshort(\"00700\", limit=10)",
           "test": {
@@ -40539,6 +40917,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "美股发行信息（发行价/数量/日期）",
+            "IPO 定价速览",
+            "增发披露对照"
+          ],
+          "boundary": "以披露源为准的快照（非行情、无序列）。",
           "docs_visible": true,
           "example": "cli.intl.issue_info(\"00700\")",
           "test": {
@@ -40762,6 +41146,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "美股 SEC 申报清单",
+            "某公司申报历史（含原文 url）",
+            "8-K/13G 等按 form 筛选"
+          ],
+          "boundary": "EDGAR 日窗发现链覆盖自 2026-07-31 起（非历史全量）、发现面 18 类（内部人 3/4/5 与代理类不在面内）；file_date 降序；全市场近期申报用 query_filings_recent，类别清单用 filing_forms。",
           "docs_visible": true,
           "example": "cli.intl.query_filings(\"AAPL\", begin=\"2026-08-01\", end=\"2026-11-30\", limit=10)",
           "test": {
@@ -41035,6 +41425,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "全市场近期 SEC 申报",
+            "按 form 扫全市场申报流",
+            "申报事件驱动的筛选"
+          ],
+          "boundary": "window_days 受发现范围约束（2026-07-31 起）；单票清单用 query_filings。",
           "docs_visible": true,
           "example": "cli.intl.query_filings_recent(limit=10)",
           "test": {
@@ -41258,6 +41654,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "已纳入的 SEC 申报类别清单",
+            "form 参数的合法取值参照",
+            "发现面覆盖范围核对"
+          ],
+          "boundary": "静态 18 类清单（单列 form）；query_filings/query_filings_recent 的 form 入参以此为准。",
           "docs_visible": true,
           "example": "cli.intl.filing_forms()",
           "test": {
@@ -41386,6 +41788,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "13F 跟踪机构名单",
+            "按机构找持仓（roster→holdings）",
+            "机构覆盖范围核对"
+          ],
+          "boundary": "名单制 8 人、13(f) 证券多头口径（空头/现金/港 A 股不在账内）；单季账本用 holdings13f_holdings。",
           "docs_visible": true,
           "example": "cli.intl.holdings13f_roster()",
           "test": {
@@ -41626,6 +42034,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "13F 单季持仓账本",
+            "机构 positions/changes 明细",
+            "季度持仓变动对比"
+          ],
+          "boundary": "MAP（positions[] + changes[] + counts + scope）；value 单位随申报（value_unit 自描述）；按股票找人用 holdings13f_holders。",
           "docs_visible": true,
           "example": "cli.intl.holdings13f_holdings()",
           "test": {
@@ -41939,6 +42353,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "这只票被哪些 13F 机构持有",
+            "按股票找持有人",
+            "机构进出（action 列）"
+          ],
+          "boundary": "13(f) 证券多头口径；person_id 可回链 roster/holdings。",
           "docs_visible": true,
           "example": "cli.intl.holdings13f_holders(\"AAPL\")",
           "test": {
@@ -42061,6 +42481,12 @@
           "notes": [
             "delist_date 上游不可得（逐票日线反推被 1 次/分钟限频实锤否决，2.3 万票 ≈16 天连续轮询）——行内不含，勿猜；回测生存偏差用途=拿池子做「当时活着」的票集，配 list_date 过滤上市前段"
           ],
+          "when_to_use": [
+            "美股退市/历史代码池",
+            "已退市代码前缀检索",
+            "历史数据对齐（退市码映射）"
+          ],
+          "boundary": "classify 分类的退市池清单（symbol 升序）；symbol_prefix 前缀过滤；现役清单用 query_etf_list 或 stocks.list。",
           "docs_visible": true,
           "example": "cli.intl.query_delisted(classify=\"EQ\", limit=5)",
           "test": {
@@ -42219,6 +42645,12 @@
           "notes": [
             "日 K 采集腿暂缓（2026-12-03 拍板）——本清单只读控制面；日线启用时复用 kline.bars（BACKLOG 美股 ETF 行）"
           ],
+          "when_to_use": [
+            "美股 ETF 现役清单",
+            "按交易所/类型筛 ETF",
+            "ETF 标的池底表"
+          ],
+          "boundary": "现役（未退市）清单（symbol 升序）；exchange/fund_type/symbol_prefix 过滤；ETF 深度数据走 etf 域。",
           "docs_visible": true,
           "example": "cli.intl.query_etf_list(exchange=\"NYSEARCA\", limit=5)",
           "test": {
@@ -43694,6 +44126,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "公司档案摘要（10 字段）",
+            "标的基本信息卡",
+            "上市/行业/注册地速览"
+          ],
+          "boundary": "缺码字段显式 None（不造 0/空串）；更完整档案用 stocks 域与披露文件。",
           "docs_visible": true,
           "example": "cli.info.profile(\"600519\")",
           "test": {

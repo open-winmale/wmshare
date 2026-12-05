@@ -32,7 +32,7 @@ from _introspect import (  # noqa: E402
     return_shape_for, underlying_fn,
 )
 from wmshare.api import (  # noqa: E402
-    COMPOSITE_METHODS, DOC_META, FRIENDLY_INDEX, FRIENDLY_NAMESPACES)
+    COMPOSITE_METHODS, DOC_META, DOC_SPEC, FRIENDLY_INDEX, FRIENDLY_NAMESPACES)
 from wmshare.catalog import catalog_dir, load  # noqa: E402
 
 DOMAINS = catalog_dir() / "domains"
@@ -1469,6 +1469,19 @@ def build_api_pack() -> str:
             entry["returns"] = {"kind": kind, "desc": rest or None, "fields": []}
             entry["notes"] = []
         meta = DOC_META.get((ns, method)) or {}
+        # 文档规范料源第二位：无目录 yaml 的门面（手编译组合面）走 DOC_SPEC
+        # （when_to_use/boundary/options，与 yaml 料源同合同）；yaml 已给的键不覆盖
+        spec = DOC_SPEC.get((ns, method)) or {}
+        if spec.get("when_to_use") and "when_to_use" not in entry:
+            entry["when_to_use"] = list(spec["when_to_use"])
+        if spec.get("boundary") and "boundary" not in entry:
+            entry["boundary"] = str(spec["boundary"])
+        if spec.get("options"):
+            for row in entry["params"]:
+                opts = spec["options"].get(row["name"])
+                if opts and "options" not in row:
+                    row["options"] = [{"value": str(o.get("value", "")),
+                                       "desc": str(o.get("desc") or "")} for o in opts]
         # 变体（page=宿主）不成独立页：渲染在宿主页 variants 表里
         entry["docs_visible"] = bool(meta.get("docs_visible", True)) and "page" not in meta
         if "page" in meta:

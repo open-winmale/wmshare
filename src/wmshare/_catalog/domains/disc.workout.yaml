@@ -28,4 +28,11 @@ functions:
           - {name: as_of, type: string, cn: 快照日（YYYY-MM-DD）}
           - {name: deals, type: array, cn: 进行中条款行数组}
           - {name: quotes, type: array, cn: 现价行数组}
-  - {name: workout.query, cn: 单票契约套利条款, layer: L0}
+  - name: workout.query
+    cn: 单票契约套利条款
+    layer: L0
+    when_to_use:
+      - "单票契约套利条款（规范化行）"
+      - "要约收购条款明细"
+      - "套利公式参数底表"
+    boundary: "规范化条款行（单票）；看板全览用 board。"

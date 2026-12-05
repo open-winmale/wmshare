@@ -31,6 +31,11 @@ notes:
     `startTs/endTs` 过滤，不全量取回再筛。'
 functions:
   - name: fred.topics
+    when_to_use:
+      - "美宏观精选主题树（11 主题 88 序列）"
+      - "宏观序列导航"
+      - "按主题找序列 id"
+    boundary: "精选清单（非 FRED 全量）；序列 id 供 search/series_meta/points_asc 使用。"
     cn: 精选主题树
     kind: raw
     layer: L0
@@ -42,6 +47,11 @@ functions:
     notes:
       - '静态包直读（`xs/data/fred/topics.json`），**零 store 成本**——不知道有哪些 序列时先调它，再按主题取点，避免盲目试 id。'
   - name: fred.search
+    when_to_use:
+      - "美宏观序列关键词检索"
+      - "按中文/英文名找序列"
+      - "宏观序列发现"
+    boundary: "只在精选序列内检索（空串返回全部精选）；上限 88 条。"
     cn: 精选序列检索
     kind: raw
     layer: L0
@@ -56,6 +66,11 @@ functions:
       - '只在 88 条精选内匹配，不扫上游全量目录（约 85 万行）——成本差三个数量级。'
       - '中文关键词可命中（按精选中文名与说明匹配），不必先知道英文 id。'
   - name: fred.series_meta
+    when_to_use:
+      - "序列元信息（单位/频率/状态）"
+      - "取数前的口径确认"
+      - "序列 availability 检查"
+    boundary: "单序列 dict（id/title/units/frequency_short/status 等）；序列 id 大写自动归一。"
     cn: 序列元信息
     kind: raw
     layer: L0
@@ -70,6 +85,11 @@ functions:
       - '`has_data=false` 表示库里还没有该序列观测（未抓取或需授权），不是「值为 0」。'
       - '不返回点序列（避免元信息面拉全历史）；点走 fred.points_asc。'
   - name: fred.points_asc
+    when_to_use:
+      - "美宏观序列数据点（date 升序）"
+      - "宏观时序拉取（GDP/UNRATE/DGS10 等）"
+      - "宏观与资产价格对齐底表"
+    boundary: "空值已跳过不补 0；两层上限（Client max_limit=500，更多须 Client(max_limit=None)）；begin/end 可空=全历史。"
     cn: 序列点（date 升序）
     kind: raw
     layer: L0

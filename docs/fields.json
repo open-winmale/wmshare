@@ -8156,7 +8156,13 @@
               "optional": true,
               "desc": "卖方营业部"
             }
-          ]
+          ],
+          "when_to_use": [
+            "某交易日全市场大宗交易明细",
+            "大宗折溢价/机构专用席位筛查",
+            "解禁期大宗减持观察"
+          ],
+          "boundary": "交易所披露口径（盘后）；同一交易日同票可多笔（不同价格/买卖方）各占一行；行内只有代码无简称（要名称自行 join stocks.list）；单票历史用 by_symbol。"
         },
         {
           "name": "blocktrade.by_symbol",
@@ -8234,7 +8240,13 @@
               "optional": true,
               "desc": "卖方营业部"
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只票的大宗交易历史",
+            "股东大宗减持通道复盘",
+            "单票大宗折溢价序列"
+          ],
+          "boundary": "最近 N 条事件、date 升序；同日多笔各占一行；全市场单日用 by_date。"
         }
       ]
     },
@@ -10303,7 +10315,13 @@
               "optional": true,
               "desc": "正股股息率"
             }
-          ]
+          ],
+          "when_to_use": [
+            "转债全市场一页看清（快照+条款事件+盘中价）",
+            "转债选债总览面板",
+            "强赎/下修事件与债价同屏"
+          ],
+          "boundary": "一次取数组合面（快照 + 最新条款事件 + 盘中债价 overlay）；非历史序列；分域细节分别用 latest_quotes/query/kline_window。"
         },
         {
           "name": "cbond.quote_list",
@@ -10818,7 +10836,13 @@
               "optional": false,
               "desc": "在市（未转股余额>0 且未到期）"
             }
-          ]
+          ],
+          "when_to_use": [
+            "全市场转债最新价格快照",
+            "转债收盘价/溢价率截面",
+            "转债池底表（按日更新）"
+          ],
+          "boundary": "按日更新（非盘中 tick）；行字段经 fmt_quote 规范化（率=小数、额=元）；盘中价 overlay 用 board。"
         },
         {
           "name": "cbond.of_stock",
@@ -11311,7 +11335,13 @@
               "optional": false,
               "desc": "在市（未转股余额>0 且未到期）"
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只正股有哪些关联转债",
+            "正股-转债映射",
+            "转股博弈的正股侧入口"
+          ],
+          "boundary": "返回关联转债快照行（口径同 latest_quotes）；无关联返回空。"
         },
         {
           "name": "cbond.event_list",
@@ -11522,7 +11552,13 @@
               "optional": false,
               "desc": "股东会来源"
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只转债的强赎/下修/回售事件史",
+            "条款事件时间线",
+            "条款博弈复盘"
+          ],
+          "boundary": "规范化事件行（下修/回售/赎回等）；触发计数用 counts、触发价近窗天数用 call_hits。"
         },
         {
           "name": "cbond.call_hits",
@@ -11606,7 +11642,13 @@
               "optional": true,
               "desc": "来源 A=转股结果采样/B=公告事件解析"
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只转债转股价下修历史台阶",
+            "转股价变动全史",
+            "下修博弈的价格台阶复盘"
+          ],
+          "boundary": "date 升序台阶序列（1–500 条）；转股价当前值以最新台阶为准；条款原文用 terms。"
         },
         {
           "name": "cbond.kline_window",
@@ -11683,7 +11725,13 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [],
+          "when_to_use": [
+            "转债代码全集（池底表）",
+            "全市场转债清单",
+            "批量任务的转债标的池"
+          ],
+          "boundary": "与快照口径一致的代码列表（排序不保证）；单债详情用 terms/history。"
         },
         {
           "name": "cbond.card",
@@ -12038,7 +12086,13 @@
               "optional": false,
               "desc": "评级信息（源 rating_comp 透传）"
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只转债的下修/强赎/回售条款原文",
+            "评级与担保档案",
+            "条款要素速查（15 字段）"
+          ],
+          "boundary": "单债 15 字段 dict（条款原文 + 三级评级 + 担保）；触发计数用 counts；事件时间线用 query。"
         },
         {
           "name": "cbond.terms_list",
@@ -12138,7 +12192,13 @@
                 30
               ]
             }
-          ]
+          ],
+          "when_to_use": [
+            "强赎/下修/回售触发计数与窗口",
+            "条款触发进度监控",
+            "触发价临近度评估"
+          ],
+          "boundary": "单债 9 字段 dict（计数+窗口）；近窗收盘 ≥ 触发价天数用 call_hits。"
         },
         {
           "name": "cbond.count_hits",
@@ -12309,7 +12369,13 @@
               "optional": true,
               "desc": "换手率"
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只转债近 N 日价格史",
+            "转债行情序列（收盘/成交额/转股价值）",
+            "转股溢价率时序底表"
+          ],
+          "boundary": "行表 date 升序、n 默认 60；premiumRatio 已统一小数（4.16.1 起与全库同刻度）；不复权 K 窗口用 kline_window。"
         },
         {
           "name": "cbond.notices",
@@ -12429,7 +12495,13 @@
                 2000
               ]
             }
-          ]
+          ],
+          "when_to_use": [
+            "转债市场整体温度（中位数价格/溢价率）",
+            "折价只数（负溢价机会）",
+            "市场规模与估值截面"
+          ],
+          "boundary": "4 字段截面 dict（只数/价格中位数/溢价率中位数（小数）/折价只数）；非时序（时序自行逐日拉取）。"
         },
         {
           "name": "cbond.concepts_of",
@@ -12480,7 +12552,13 @@
               "optional": false,
               "desc": "持有人名单"
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只转债的十大持有人",
+            "转债筹码结构（机构占比）",
+            "大持有人的报告期截面"
+          ],
+          "boundary": "最新报告期 dict（披露滞后）；非时序。"
         },
         {
           "name": "cbond.holders_list",
@@ -12609,7 +12687,13 @@
               "optional": false,
               "desc": "当期转股价（元）"
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只转债最新转股结果（余额/累计转股比例）",
+            "转股进度监控",
+            "强赎前的转股节奏观察"
+          ],
+          "boundary": "最新转股结果 dict（余额/累计转股比例=小数/转股价）；历史转股价台阶用 price_steps。"
         },
         {
           "name": "cbond.share_list",
@@ -13817,7 +13901,13 @@
                 100000.0
               ]
             }
-          ]
+          ],
+          "when_to_use": [
+            "某公告日全市场股东增减持明细",
+            "增减持公告当日全市场扫榜",
+            "重要股东变动日历（按公告日）"
+          ],
+          "boundary": "按公告日聚合（披露口径非成交日）；变动股数降序；单票历史用 by_symbol。"
         },
         {
           "name": "holdertrade.by_symbol",
@@ -13935,7 +14025,13 @@
                 100000.0
               ]
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只票股东增减持历史",
+            "大股东/高管买卖时点复盘",
+            "减持计划执行跟踪"
+          ],
+          "boundary": "按 date 升序；limit 上限 200（SDK 同帽预检），逐行收集超线性计费（limit=100 冷 ≈5 万 EC）——控制 limit 或按公告日分批；全市场单日榜用 by_date。"
         }
       ]
     },
@@ -19354,7 +19450,13 @@
               "optional": false,
               "desc": "是否 ST"
             }
-          ]
+          ],
+          "when_to_use": [
+            "某行业的成分股名单",
+            "行业内存量个股及其行情",
+            "行业轮动的成员池底表"
+          ],
+          "boundary": "任意层级节点可查（用 industry_list 的节点代码）；行字段同 list()；成员为当前截面。"
         },
         {
           "name": "stocks.limit_prices",
@@ -19466,7 +19568,13 @@
               "optional": false,
               "desc": "是否 ST"
             }
-          ]
+          ],
+          "when_to_use": [
+            "今天全市场涨跌停价一览",
+            "涨跌停触及筛查的基准价表",
+            "回测涨跌停无法成交的价格边界"
+          ],
+          "boundary": "规则价（按交易所规则计算，非实际成交价）；非停牌全市场、按代码升序；单票用 limit_price、历史逐日用 limit_price_history；新股/无涨跌限制日 rule 列为 unbounded。"
         },
         {
           "name": "stocks.limit_price",
@@ -19554,7 +19662,13 @@
               "optional": false,
               "desc": "涨跌停规则标识（主板/创业板带宽或 unbounded/delisting/no_price）"
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只票今天的涨停价/跌停价",
+            "挂单价格边界校验",
+            "涨跌停触及判断的基准价"
+          ],
+          "boundary": "规则价（按交易所规则计算）；未收录/停牌返回 None；历史逐日用 limit_price_history。"
         },
         {
           "name": "stocks.suspend_history",
@@ -19585,7 +19699,13 @@
               "optional": true,
               "desc": "停牌时段说明"
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只票历史上何时停牌/复牌",
+            "回测的停牌处理（停牌期间剔除）",
+            "重大事项停牌复盘"
+          ],
+          "boundary": "按交易日升序的事件序列；begin/end 可空；长停个股每日一行、单次上限 2000 条（回测长窗分段取）。"
         },
         {
           "name": "stocks.name_history",
@@ -19632,7 +19752,13 @@
               "optional": false,
               "desc": "该简称段是否 ST（含 *ST/SST）"
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只票改过哪些简称",
+            "ST 戴帽/摘帽时点（is_st 标记）",
+            "证券简称回溯（历史公告对齐历史名）"
+          ],
+          "boundary": "按生效日升序；ST 段带 is_st 标记；当前截面简称用 list()。"
         },
         {
           "name": "stocks.lifecycle",
@@ -19663,7 +19789,13 @@
               "optional": false,
               "desc": "事件说明（简称或停牌时段；停复牌无时段为空串）"
             }
-          ]
+          ],
+          "when_to_use": [
+            "单票 ST/停复牌变动时间轴",
+            "风险状态（ST/退市整理）变迁复盘",
+            "回测的状态过滤时间线"
+          ],
+          "boundary": "日期升序合并视图（ST 与停复牌事件合一）；单事件明细分别用 suspend_history/name_history。"
         }
       ]
     },
@@ -19862,7 +19994,13 @@
               "optional": false,
               "desc": "上榜原因"
             }
-          ]
+          ],
+          "when_to_use": [
+            "某交易日哪些票上龙虎榜",
+            "龙虎榜席位买卖明细（营业部/机构席位）",
+            "游资动向/机构席位跟踪"
+          ],
+          "boundary": "交易所披露口径（T+0 盘后）；单票历史用 by_symbol；榜单为当日全市场（非个股序列）。"
         },
         {
           "name": "toplist.by_symbol",
@@ -20052,7 +20190,13 @@
               "optional": false,
               "desc": "上榜原因"
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只票历史上过几次龙虎榜",
+            "单票席位买卖历史复盘",
+            "妖股上榜史查询"
+          ],
+          "boundary": "按日期升序的事件序列；自动拼交易所后缀；当日全市场榜用 by_date。"
         }
       ]
     },

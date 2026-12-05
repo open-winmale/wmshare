@@ -32,6 +32,11 @@ notes:
     自行计数绕开该缺陷）'
 functions:
   - name: bonus.query_list
+    when_to_use:
+      - "这只票历年分红明细"
+      - "除权除息日与每股分红史"
+      - "分红节奏（年度/中期）梳理"
+    boundary: "ex_date 升序；dps=元/股、payout_ratio=小数；limit 截断；TTM 口径用快照族接口。"
     cn: 分红历史明细
     kind: raw
     layer: L0
@@ -70,6 +75,11 @@ functions:
     # 界来源同 bonus.query_list；与 query_last 同一分红行合同，仅按报告期切片。
     ranges: {dps: [0, 500], total: [0, 2.0e+12], payout_ratio: [0, 20]}
   - name: bonus.dps_rpt
+    when_to_use:
+      - "按财报期看每股分红"
+      - "报告期口径的 DPS"
+      - "分红与业绩同表对照"
+    boundary: "报告期口径单值（元/股）；分红史序列用 query_list。"
     cn: 财报期每股分红
     kind: raw
     layer: L0
@@ -175,6 +185,11 @@ functions:
           - {name: bonus_npts_rate, type: float64, cn: 分红分位比例（小数，0~1）}
     example: 'bonus.snapshot("600519")'
   - name: bonus.snapshot_yield_ttm
+    when_to_use:
+      - "这只票当前 TTM 股息率"
+      - "股息率速查（小数）"
+      - "高股息筛选的基准值"
+    boundary: "TTM 分红总额 / 最新市值（小数，0.0396=3.96%）；无分红记录返回 None；分位与趋势用 snapshot。"
     cn: LTM 股息率
     kind: computed
     layer: L0
@@ -184,6 +199,11 @@ functions:
     example: 'bonus.snapshot_yield_ttm("600519")'
     notes: [股息率 = TTM 分红总额 / 最新市值；数值为小数口径]
   - name: bonus.snapshot_payout_ttm
+    when_to_use:
+      - "这只票当前派息率（分红/净利）"
+      - "派息可持续性速览"
+      - "分红政策强度评估"
+    boundary: "TTM 分红 / 归母净利 TTM（小数，0.799=79.9%）；净利为负时口径失真（见 notes）；快照全貌用 snapshot。"
     cn: TTM 派息率
     kind: computed
     layer: L0
@@ -195,15 +215,39 @@ functions:
   # ---- L1：单票质量筛选（computed）----
   - {name: bonus.screen_active, cn: 近年有分红, kind: computed, layer: L1}
   - {name: bonus.screen_has_dividend, cn: 有分红记录, kind: computed, layer: L1}
-  - {name: bonus.screen_high_yield, cn: 高股息, kind: computed, layer: L1}
+  - name: bonus.screen_high_yield
+    cn: 高股息
+    kind: computed
+    layer: L1
+    when_to_use:
+      - "高股息个股筛选"
+      - "股息率超阈值名单"
+      - "红利策略底表"
+    boundary: "min_yield 为小数（0.04=4%）；单票布尔判定（非全市场榜单——全市场请配合 screener.query 或逐池遍历）。"
   - {name: bonus.screen_ample_payout, cn: 慷慨派息, kind: computed, layer: L1}
   - {name: bonus.screen_danger_payout, cn: 派息不可持续, kind: computed, layer: L1}
-  - {name: bonus.screen_quality, cn: 分红质量优, kind: computed, layer: L1}
+  - name: bonus.screen_quality
+    cn: 分红质量优
+    kind: computed
+    layer: L1
+    when_to_use:
+      - "分红质量优（高股息+派息可持续）筛选"
+      - "红利质量策略因子"
+      - "可持续分红标的池"
+    boundary: "高股息 + 派息可持续的组合判定，阈值可调；单票布尔判定；评分/排名用 rating。"
   - {name: bonus.screen_stable_yield, cn: 股息稳定, kind: computed, layer: L1}
   - {name: bonus.screen_improving_yield, cn: 股息改善, kind: computed, layer: L1}
   - {name: bonus.screen_trend_ok, cn: 分红趋势健康, kind: computed, layer: L1}
   - {name: bonus.screen_declining_yield, cn: 股息下滑, kind: computed, layer: L1}
-  - {name: bonus.screen_undervalued_yield, cn: 低估+高股息, kind: computed, layer: L1}
+  - name: bonus.screen_undervalued_yield
+    cn: 低估+高股息
+    kind: computed
+    layer: L1
+    when_to_use:
+      - "低估+高股息双条件筛选"
+      - "价值+红利复合策略因子"
+      - "估值分位门槛下的高息名单"
+    boundary: "min_yield（小数）+ min_pct（估值分位门槛）双阈值；单票布尔判定。"
   # ---- L1：全市场筛选积木（computed，内部用途）----
   - {name: bonus.index_where_active, cn: where·有分红, kind: computed, layer: L1}
   - {name: bonus.index_where_no_dividend, cn: where·无分红, kind: computed, layer: L1}

@@ -33,6 +33,11 @@ notes:
     单位台账 units.yaml facades 显式豁免不换算
 functions:
   - name: option.contracts
+    when_to_use:
+      - "标的全部期权合约主档"
+      - "期权链合约枚举"
+      - "含已摘牌合约的历史核查"
+    boundary: "快照日缺省=最新、含已摘牌合约；underlying 必须带 .SH/.SZ 后缀（可带 OP 前缀，裸 6 位受控报错）。"
     cn: 标的期权合约主档
     kind: raw
     layer: L0
@@ -68,6 +73,11 @@ functions:
     notes:
       - 无该标的/未采集快照日返回空数组
   - name: option.bars
+    when_to_use:
+      - "单合约期权日行情（最近 N 日）"
+      - "期权价格序列"
+      - "隐含波动率分析的底表"
+    boundary: "date 升序、上限 1000（超限受控报错）；合约码后缀路由交易所（.SH/.SZ/.CFX）。"
     cn: 单合约期权日行情
     kind: raw
     layer: L0
@@ -108,6 +118,11 @@ functions:
     notes:
       - 期权日中可能有无成交行（OHLC 缺失），缺失字段不落键
   - name: option.chain
+    when_to_use:
+      - "标的期权 T 型报价（行权价 × C/P）"
+      - "期权链截面分析"
+      - "Greek/持仓量截面底表"
+    boundary: "主档 × 当日行情合并，行权价升序 C/P 分组；limit 截前 N 行（上限 500 超限受控报错）。"
     cn: 标的期权 T 型截面
     kind: raw
     layer: L0

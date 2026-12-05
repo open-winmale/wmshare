@@ -35,6 +35,11 @@ functions:
     example: 'notice.query_by_symbol("600519", "3m", "", 20)'
     normalize_with: notice.fmt_maps
   - name: notice.query_recent
+    when_to_use:
+      - "全市场最近有哪些公告"
+      - "公告流扫描（cn/hk）"
+      - "按类型正则扫全市场公告"
+    boundary: "date 升序（cn/hk）；market 缺省 cn；window/limit 截断；单票列表用 query_by_symbol。"
     cn: 近期公告（全市场）
     kind: raw
     layer: L0
@@ -47,6 +52,11 @@ functions:
     example: 'notice.query_recent("7d", "", 50)'
     normalize_with: notice.fmt_maps
   - name: notice.query_by_category
+    when_to_use:
+      - "按类别查公告（如回购）"
+      - "公告分类筛查"
+      - "回购/减持等主题公告流"
+    boundary: "类别为平台归类键（类别清单用 categories/type_keys）；date 升序；market 缺省 cn（港/美股显式传）。"
     cn: 按类别查公告
     kind: raw
     layer: L0
@@ -59,6 +69,11 @@ functions:
     example: 'notice.query_by_category("回购", "1m", 20)'
     normalize_with: notice.fmt_maps
   - name: notice.query_on_date
+    when_to_use:
+      - "某天全市场发了哪些公告"
+      - "财报季单日公告扫榜"
+      - "重大事件日的公告全览"
+    boundary: "单日截面（YYYY-MM-DD）；market 缺省 cn（港/美股显式传）；区间查询用 query_find。"
     cn: 指定日期公告
     kind: raw
     layer: L0
@@ -92,6 +107,11 @@ functions:
     normalize_with: notice.fmt_maps
   # ---- L0：信号（窗口判定薄计算，证据行=公告原值）----
   - name: notice.signal_has_buyback
+    when_to_use:
+      - "这只票最近有没有回购公告"
+      - "回购信号布尔筛查"
+      - "回购事件监控（窗口内）"
+    boundary: "窗口内布尔判定（非公告明细）；明细走 query_by_symbol + type_regex。"
     cn: 窗口内是否有回购公告
     kind: computed
     layer: L0
@@ -101,6 +121,11 @@ functions:
     returns: {desc: bool}
     example: 'notice.signal_has_buyback("600519", "6m")'
   - name: notice.signal_has_reduction
+    when_to_use:
+      - "这只票最近有没有减持公告"
+      - "减持信号布尔筛查"
+      - "减持风险监控（窗口内）"
+    boundary: "窗口内布尔判定；明细走 query_by_symbol + type_regex（减持类目）。"
     cn: 窗口内是否有减持公告
     kind: computed
     layer: L0

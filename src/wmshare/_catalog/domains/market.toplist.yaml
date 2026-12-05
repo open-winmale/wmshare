@@ -21,6 +21,11 @@ notes:
 functions:
   - name: toplist.by_date
     cn: 指定交易日龙虎榜
+    when_to_use:
+      - "某交易日哪些票上龙虎榜"
+      - "龙虎榜席位买卖明细（营业部/机构席位）"
+      - "游资动向/机构席位跟踪"
+    boundary: "交易所披露口径（T+0 盘后）；单票历史用 by_symbol；榜单为当日全市场（非个股序列）。"
     kind: raw
     layer: L0
     params:
@@ -55,6 +60,11 @@ functions:
     normalize_with: toplist.fmt_maps
   - name: toplist.by_symbol
     cn: 单票上榜历史
+    when_to_use:
+      - "这只票历史上过几次龙虎榜"
+      - "单票席位买卖历史复盘"
+      - "妖股上榜史查询"
+    boundary: "按日期升序的事件序列；自动拼交易所后缀；当日全市场榜用 by_date。"
     kind: raw
     layer: L0
     params:
