@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import time
@@ -36,6 +37,21 @@ from gen_api_docs import (  # noqa: E402
 from wmshare.client import Client  # noqa: E402
 
 CALL_GAP_SEC = 0.3
+
+
+def shape_fp(iface: dict) -> str:
+    """声明形状指纹（name+type 排序序化后 sha1 前 12 位）。
+
+    拍摄时定格「当时目录的返回形状」；validate_examples 比对当前形状——
+    漂移即样本过期（字段改名/增删后旧样本还在展示旧键，正是 4.19.0
+    board.highlow 站点 v1 样本事故的形态）。desc/unit 措辞变更不算漂移。
+    """
+    r = iface.get("returns") or {}
+    payload = json.dumps({
+        "kind": r.get("kind"),
+        "fields": sorted([f.get("name"), f.get("type")] for f in r.get("fields") or []),
+    }, ensure_ascii=False, sort_keys=True)
+    return hashlib.sha1(payload.encode("utf-8")).hexdigest()[:12]
 
 
 def build_client(market: str = "cn") -> tuple[Client, str]:
@@ -70,6 +86,12 @@ def main() -> int:
                    if not any(pat in s["key"] for pat in args.reshoot)]
     done = {s["key"] for s in samples}
     total_ec = float(prev.get("provenance", {}).get("total_ec") or 0)
+    # 存量样本回填捕获日（文件级 provenance 即其拍摄日）；shape_fp 不回填——
+    # 无 fp = legacy 样本，validate_examples 单独标记「待重拍升级」，不得伪造
+    prev_date = prev.get("provenance", {}).get("captured_at") or ""
+    for s in samples:
+        if not s.get("captured_at"):
+            s["captured_at"] = prev_date
 
     cli, cred = build_client()
     cli_hk, _ = build_client(market="hk")
@@ -118,6 +140,8 @@ def main() -> int:
                 ec = float(getattr(use_cli, "last_ec_cost", 0) or 0)
                 # result=None 是合法真实响应（标的在该面无数据），照常入样本
                 got = {"key": key, "kwargs": kw, "ec": ec,
+                       "captured_at": time.strftime("%Y-%m-%d"),
+                       "shape_fp": shape_fp(i),
                        "result": _json_safe(result, row_cap=SAMPLE_ROW_CAP,
                                             text_cap=SAMPLE_TEXT_CAP)}
                 total_ec += ec
@@ -200,8 +224,13 @@ def main() -> int:
                     continue
                 ec = float(getattr(cli2, "last_ec_cost", 0) or 0)
                 total_ec += ec
+                iface = next((x for n2 in pack["namespaces"]
+                              for x in (*n2["interfaces"], *n2["composites"])
+                              if x["key"] == key), {})
                 s.clear()
                 s.update({"key": key, "kwargs": kw, "ec": ec,
+                          "captured_at": time.strftime("%Y-%m-%d"),
+                          "shape_fp": shape_fp(iface),
                           "result": _json_safe(r, row_cap=SAMPLE_ROW_CAP,
                                                text_cap=SAMPLE_TEXT_CAP)})
                 print(f"[samples] {key:<40} ok(special)  ec={ec}")

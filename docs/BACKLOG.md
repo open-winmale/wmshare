@@ -31,6 +31,40 @@
 每次清欠后跑 `python tools/audit_field_spec.py --write-allowlist` 收缩冻结清单，
 并在本表更新数字（只降不增）。
 
+### 五维勾销表（2026-12-05 起，验收标准见 FIELD_CONVENTIONS §0；对象=全部 docs_visible）
+
+> ①命名余 = `field_spec_allowlist.json` 条数；④example 余 = `examples_allowlist.json`
+> 中 example_missing/example 违规；④样本余 = legacy/漂移/陈旧样本（重拍即销）。
+> ③业务矩阵与⑤数据验证在批次内逐接口过，域行打 ✔ 表示该域全量通过。
+
+| 域 | 接口(docs_visible) | ①命名余 | ③业务矩阵 | ④example 余 | ④样本余 | ⑤数据验证 | 批次 |
+|---|---|---|---|---|---|---|---|
+| kline | 53 | 29 | 待批次 | 1 | 9 | 待批次 | 1 |
+| equity | 29 | 15 | 待批次 | 0 | 29 | 待批次 | 3 |
+| cbond | 32 | 8 | 待批次 | 3 | 17 | 待批次 | 4 |
+| dividend(bonus/income) | 54 | 14 | 待批次 | 1 | 16 | 待批次 | 2 |
+| intl | 18 | 10 | 待批次 | 0 | 15 | 待批次 | 5 |
+| index | 7 | 10 | 待批次 | 1 | 8 | 待批次 | 6 |
+| statements(rptdom) | 10 | 1 | 待批次 | 7 | 10 | 待批次 | 2 |
+| etf | 9 | 0 | 待批次 | 9 | 9 | 待批次 | 6 |
+| board | 9 | 6 | 待批次 | 0 | 9 | 待批次 | 6 |
+| moneyflow | 10 | 5 | 待批次 | 0 | 9 | 待批次 | 6 |
+| stocks | 8 | 4 | 待批次 | 0 | 9 | 待批次 | 6 |
+| macro | 15 | 4 | 待批次 | 0 | 9 | 待批次 | 5 |
+| futures | 5 | 5 | 待批次 | 0 | 7 | 待批次 | 6 |
+| gold | 3 | 8 | 待批次 | 0 | 3 | 待批次 | 6 |
+| notice | 26 | 0 | 待批次 | 0 | 10 | 待批次 | 4 |
+| segments | 7 | 2 | 待批次 | 0 | 7 | 待批次 | 6 |
+| fx | 4 | 4 | 待批次 | 0 | 4 | 待批次 | 6 |
+| estimates | 4 | 3 | 待批次 | 0 | 4 | 待批次 | 6 |
+| us_macro | 4 | 2 | 待批次 | 0 | 4 | 待批次 | 5 |
+| option | 3 | 2 | 待批次 | 0 | 3 | 待批次 | 6 |
+| blocktrade | 2 | 2 | 待批次 | 0 | 2 | 待批次 | 3 |
+| toplist | 2 | 2 | 待批次 | 0 | 2 | 待批次 | 3 |
+| forecast/pdf_doc/margin/valuation/backtest/其余 | ~30 | 0 | 待批次 | 2 | ~30 | 待批次 | 7 |
+
+全局账（只降不增，收口归零）：field_spec allowlist **136**；examples allowlist **251**。
+
 ## `valuation.daily_basic` 增强候选
 
 | 候选 | 预期效果 | 状态 |

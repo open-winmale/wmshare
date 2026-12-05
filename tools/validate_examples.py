@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""示例与样本一致性硬门禁（FIELD_CONVENTIONS §0 维度④；CI 硬失败）。
+
+规范见 ``docs/FIELD_CONVENTIONS.md``。数据源：docs/api_pack.json（接口/参数/
+returns 形状）+ docs/api_pack_samples.json（真实拍摄样本）。
+
+规则（FAIL）：
+  E1 docs_visible 接口缺 example
+  E2 example 参数违规：无法解析 / 参数名未知 / 位置参数超参 /
+     枚举参数取值不在 options（含旧名取值——sort="position" 类）
+  E3 样本拍摄失败（error 挂在样本上）
+  E4 样本形状漂移：拍摄时 shape_fp ≠ 当前声明形状指纹（字段改名/增删后
+     旧样本还在展示旧键——board.highlow 站点 v1 样本事故形态）
+  E5 legacy 样本：无 shape_fp（fp 上线前拍摄，待重拍升级）
+  E6 样本陈旧：captured_at 距今 > STALE_DAYS
+  E7 docs_visible 接口无样本
+
+存量允许清单：``tools/examples_allowlist.json``（{key: 原因}）。清单只降不增：
+新增违规一律失败；已合规条目提示可清理。
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import json
+import re
+import sys
+from datetime import date, datetime
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+ALLOWLIST_PATH = REPO / "tools" / "examples_allowlist.json"
+SAMPLES_PATH = REPO / "docs" / "api_pack_samples.json"
+PACK_PATH = REPO / "docs" / "api_pack.json"
+STALE_DAYS = 90
+
+sys.path.insert(0, str(REPO / "tools"))
+from generate_api_pack_samples import shape_fp  # noqa: E402
+
+
+def _load_interfaces() -> list[dict]:
+    if not PACK_PATH.is_file():
+        print("FAIL: docs/api_pack.json 缺失（先跑 gen_api_docs.py）")
+        sys.exit(1)
+    pack = json.loads(PACK_PATH.read_text(encoding="utf-8"))
+    out = []
+    for ns in pack.get("namespaces") or []:
+        for e in (*(ns.get("interfaces") or []), *(ns.get("composites") or [])):
+            if e.get("docs_visible"):
+                out.append(e)
+    return out
+
+
+_TOKEN_TRUE = re.compile(r"\btrue\b")
+_TOKEN_FALSE = re.compile(r"\bfalse\b")
+_TOKEN_NONE = re.compile(r"\bnull\b")
+
+
+def _parse_example(example: str, key: str) -> tuple[dict | None, str]:
+    """解析 example 的调用参数 → {"#pos": [位置值], name: kwargs值}。
+
+    兼容 ``cli.ns.method(...)`` 与 ``ns.method(...)`` 两种前缀；XS 风格
+    true/false/null 归一为 Python 字面量。ast.parse 整体调用后逐参数
+    literal_eval（嵌套调用/复合字面量如实报不可解析）。返回 (kwargs, err)。
+    """
+    s = str(example or "").strip()
+    m = re.match(r"^(?:cli\.)?[A-Za-z_][\w.]*\((.*)\)\s*$", s, re.S)
+    if not m:
+        return None, "无法解析（非 fn(...) 形态）"
+    body = _TOKEN_NONE.sub("None", _TOKEN_FALSE.sub("False", _TOKEN_TRUE.sub("True", m.group(1))))
+    if not body.strip():
+        return {"#pos": []}, ""
+    try:
+        call = ast.parse(f"_f({body})").body[0].value
+        pos = [ast.literal_eval(a) for a in call.args]
+        kw = {k.arg: ast.literal_eval(k.value) for k in call.keywords}
+    except (ValueError, SyntaxError):
+        return None, "参数无法字面量化（嵌套调用/复合字面量）"
+    kw["#pos"] = pos
+    return kw, ""
+
+
+def _check_example(e: dict) -> list[str]:
+    """E2：example 参数名/枚举/个数静态校验。返回违规消息列表。"""
+    example = str(e.get("example") or "").strip()
+    if not example:
+        return []
+    kwargs, err = _parse_example(example, e["key"])
+    if kwargs is None:
+        return [f"E2 example 无法解析：{err}（example={example[:60]}）"]
+    pos = kwargs.pop("#pos", [])
+    params = e.get("params") or []
+    pnames = [p.get("name") for p in params]
+    msgs: list[str] = []
+    if len(pos) > len(params):
+        msgs.append(f"E2 位置参数 {len(pos)} 超过参数表 {len(params)}")
+    for i, v in enumerate(pos):
+        if i < len(params):
+            kwargs[pnames[i]] = v
+    by_name = {p.get("name"): p for p in params}
+    for name, v in kwargs.items():
+        if name not in by_name:
+            msgs.append(f"E2 未知参数名 {name!r}")
+            continue
+        p = by_name[name]
+        opts = p.get("options") or []
+        if opts:
+            allowed = {str(o.get("value")) for o in opts}
+            if str(v) not in allowed:
+                msgs.append(f"E2 参数 {name}={v!r} 不在枚举 {sorted(allowed)}（旧名取值？）")
+    return msgs
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--list", action="store_true", help="全量逐条输出")
+    ap.add_argument("--write-allowlist", action="store_true", help="冻结当前违规为 allowlist")
+    args = ap.parse_args()
+
+    ifaces = _load_interfaces()
+    allow = json.loads(ALLOWLIST_PATH.read_text(encoding="utf-8")) if ALLOWLIST_PATH.is_file() else {}
+    samples: dict[str, dict] = {}
+    if SAMPLES_PATH.is_file():
+        doc = json.loads(SAMPLES_PATH.read_text(encoding="utf-8"))
+        samples = {s["key"]: s for s in doc.get("samples") or []}
+    today = date.today()
+
+    fails: list[str] = []
+    warns: list[str] = []
+    used_allow: set[str] = set()
+
+    def _issue(key: str, msg: str) -> None:
+        reason = allow.get(key)
+        if reason:
+            used_allow.add(key)
+            warns.append(f"ALLOW {key}: {msg}")
+        else:
+            fails.append(f"FAIL {key}: {msg}")
+
+    for e in ifaces:
+        key = e["key"]
+        # E1/E2 example
+        if not str(e.get("example") or "").strip():
+            _issue(f"{key}:example_missing", "E1 docs_visible 接口缺 example")
+        else:
+            for msg in _check_example(e):
+                _issue(f"{key}:example", msg)
+        # E3–E7 sample
+        s = samples.get(key)
+        if s is None:
+            _issue(f"{key}:sample_missing", "E7 docs_visible 接口无拍摄样本")
+            continue
+        if "error" in s and "result" not in s:
+            _issue(f"{key}:sample_error", f"E3 样本拍摄失败：{str(s.get('error'))[:80]}")
+            continue
+        fp = s.get("shape_fp")
+        cur = shape_fp(e)
+        if not fp:
+            _issue(f"{key}:sample_legacy", "E5 legacy 样本无 shape_fp（待重拍升级）")
+        elif fp != cur:
+            _issue(f"{key}:sample_drift", "E4 样本形状漂移（shape_fp ≠ 当前声明）→ --reshoot")
+        ca = s.get("captured_at")
+        if not ca:
+            pass  # 无日期已并入 E5；不重复计
+        else:
+            try:
+                age = (today - datetime.strptime(str(ca), "%Y-%m-%d").date()).days
+                if age > STALE_DAYS:
+                    _issue(f"{key}:sample_stale", f"E6 样本已 {age} 天未重拍（>{STALE_DAYS}）")
+            except ValueError:
+                _issue(f"{key}:sample_date", f"E6 captured_at 非法：{ca!r}")
+
+    stale = sorted(set(allow) - used_allow)
+    print(f"docs_visible 接口 {len(ifaces)}：FAIL {len(fails)} / ALLOW 命中 {len(used_allow)} / "
+          f"样本 {len(samples)} / 可清理 {len(stale)}")
+    if args.list or fails:
+        for line in (fails + warns) if args.list else fails:
+            print("  " + line)
+    if stale:
+        print("  （allowlist 中以下条目已不再违规，可删除）")
+        for s2 in stale[:20]:
+            print("    - " + s2)
+    if args.write_allowlist:
+        merged = {k: v for k, v in allow.items() if k in used_allow}
+        for line in fails:
+            k = line.split(" ", 2)[1].rstrip(":")
+            merged[k] = "示例/样本存量冻结（清欠后删除；validate_examples）"
+        ALLOWLIST_PATH.write_text(
+            json.dumps(merged, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(f"已写入 {ALLOWLIST_PATH.relative_to(REPO)}（{len(merged)} 条）")
+    if fails:
+        print("examples INVALID")
+        return 1
+    print("examples valid")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

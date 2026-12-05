@@ -4,6 +4,18 @@
 > 违反本规范的存量接口登记在 `tools/audit_field_spec.py` 的 allowlist，只降不增；新增接口零容忍（CI 硬门禁 `tools/validate_field_spec.py`）。
 > **别名政策（2026-12-05 用户定谳）：不留兼容期**——新接口出厂即 canonical-only，禁止输出「旧名别名（5.0 移除）」过渡条目；存量旧名直接改名（CHANGELOG Breaking 登记），不设双名期。board.highlow 4.19.0 起为示范（19 canonical 行键）。
 
+## 0. 验收五维（2026-12-05 用户定谳，适用**全部** docs_visible 接口）
+
+| # | 维度 | 机制 / 门禁 |
+|---|---|---|
+| 1 | **命名规范** | §1 字典 + validate_field_spec R5（含 shape_ref 跟随后全量生效）；DEPRECATED_NAMES 全量启用；无别名期 |
+| 2 | **内层字段有接口说明** | 任何用户面接口的 array/object 返回必须声明行级 fields（R3 硬门禁）；desc-only 的内联 L1 逐个定性：用户面→补说明，纯管道→`internal: true` |
+| 3 | **字段设计满足业务需求** | 逐接口「when_to_use 场景 × 字段集」矩阵审查（批次必备步）：场景答不了→补字段（先例：highlow 补 `window_high/low/pct_to_high`）；有争议→登记 BACKLOG 不擅自造字段 |
+| 4 | **示例与接口匹配** | validate_examples 门禁：docs_visible 必有 example、参数静态校验（类型/枚举/ranges/canonical）、样本行键↔声明 fields 双向 diff、样本 `shape_fp` 过期检测（漂移即重拍） |
+| 5 | **数据正确、更新正常** | 逐域数据验证探针（计算型独立复算 delta、原始暴露型自洽断言）+ 新鲜度断言（`tools/check_data_freshness.py` 走 DATA_CALENDAR staleness 声明）；EOD 接口 as_of 必须等于最近交易日 |
+
+五维勾销表按域维护在 `docs/BACKLOG.md`，逐批清零。
+
 ## 1. 字段字典（canonical 名）
 
 | 概念 | canonical | 单位 | 说明 | 旧名/别名（deprecated） |

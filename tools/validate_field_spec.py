@@ -26,6 +26,37 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 ALLOWLIST = REPO / "tools" / "field_spec_allowlist.json"
 
+_sys_inv_index: dict[str, dict] | None = None
+
+
+def _inv_shape(name: str) -> dict:
+    """inventory 生成物的 returns_shape（shape_ref: inventory 接口的实际字段源）。
+
+    shape_ref 接口（kline.query_bars/board.limit_pool/fx 族等 27 个）在目录里
+    只留引用、加载后 returns_shape 无字段——此前整类接口绕过 R1–R6 校验。
+    这里跟随引用到 extract_from_scripts 的生成物取真实字段。
+    """
+    global _sys_inv_index
+    if _sys_inv_index is None:
+        _sys_inv_index = {}
+        inv_path = REPO / "src" / "wmshare" / "_catalog" / "generated" / "inventory.json"
+        if inv_path.is_file():
+            inv = json.loads(inv_path.read_text(encoding="utf-8"))
+
+            def _walk(o: object) -> None:
+                if isinstance(o, dict):
+                    n = o.get("name")
+                    if isinstance(n, str) and isinstance(o.get("returns_shape"), dict):
+                        _sys_inv_index[n] = o["returns_shape"]
+                    for v in o.values():
+                        _walk(v)
+                elif isinstance(o, list):
+                    for v in o:
+                        _walk(v)
+
+            _walk(inv)
+    return _sys_inv_index.get(name) or {}
+
 sys.path.insert(0, str(REPO / "src"))
 import wmshare  # noqa: E402
 from wmshare.api import FRIENDLY_INDEX  # noqa: E402
@@ -105,6 +136,21 @@ def _visible_functions(cat) -> list[dict]:
     return out
 
 
+def _resolve_fields(cat, e: dict, underlying: str | None, fd: dict) -> list:
+    """接口的行字段源：目录 returns_shape → 空（shape_ref: inventory）时跟随生成物。"""
+    sh = (fd.get("returns_shape") or {})
+    top = sh.get("items") if isinstance(sh.get("items"), dict) else sh
+    fields = (top or {}).get("fields") or []
+    if not fields and underlying:
+        # shape_ref 接口（kline.query_bars/board.limit_pool/fx 族等）目录里只留
+        # 引用，加载后无字段——此前整类绕过 R1–R6；underlying 带变体后缀
+        # （如 kline.query_bars[_adj]），剥离后查 inventory。
+        sh2 = _inv_shape(str(underlying).split("[")[0])
+        top2 = sh2.get("items") if isinstance(sh2.get("items"), dict) else sh2
+        fields = (top2 or {}).get("fields") or []
+    return fields
+
+
 def main() -> int:
     cat = wmshare.load()
     entries = _visible_functions(cat)
@@ -120,9 +166,7 @@ def main() -> int:
             fd = cat.function(underlying) if underlying else {}
         except Exception:
             fd = {}
-        sh = (fd.get("returns_shape") or {})
-        top = sh.get("items") if isinstance(sh.get("items"), dict) else sh
-        fields = (top or {}).get("fields") or []
+        fields = _resolve_fields(cat, e, underlying, fd)
         units = fd.get("units") or {}
         boundary = str((fd.get("boundary") or "")) or str(e.get("boundary") or "")
         notes = " ".join(str(x) for x in (fd.get("notes") or e.get("notes") or []))

@@ -36,9 +36,7 @@ def collect() -> list[tuple[str, str, str, str]]:
             fd = cat.function(underlying) if underlying else {}
         except Exception:
             fd = {}
-        sh = fd.get("returns_shape") or {}
-        top = sh.get("items") if isinstance(sh.get("items"), dict) else sh
-        fields = (top or {}).get("fields") or []
+        fields = vfs._resolve_fields(cat, e, underlying, fd)
         units = fd.get("units") or {}
         boundary = str(fd.get("boundary") or "") or str(e.get("boundary") or "")
         notes = " ".join(str(x) for x in (fd.get("notes") or e.get("notes") or []))

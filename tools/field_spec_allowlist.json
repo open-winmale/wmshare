@@ -1,4 +1,11 @@
 {
+ "kline.bars.open": "R2 money 缺单位（存量冻结，清理后删除）",
+ "kline.bars.high": "R2 money 缺单位（存量冻结，清理后删除）",
+ "kline.bars.low": "R2 money 缺单位（存量冻结，清理后删除）",
+ "kline.bars.close": "R5 旧名 close（存量冻结，清理后删除）",
+ "kline.bars.volume": "R2 share 缺单位（存量冻结，清理后删除）",
+ "kline.bars.amount": "R2 money 缺单位（存量冻结，清理后删除）",
+ "kline.bars.percent": "R5 旧名 percent（存量冻结，清理后删除）",
  "kline.at_anchor.<interface>": "R4 时点未声明（存量冻结，清理后删除）",
  "kline.at_anchor.open": "R2 money 缺单位（存量冻结，清理后删除）",
  "kline.at_anchor.high": "R2 money 缺单位（存量冻结，清理后删除）",

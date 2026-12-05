@@ -42,6 +42,8 @@ jobs:
 
       - name: Field contract gate (naming/units/timepoint/containers)
         run: python tools/validate_field_spec.py
+      - name: Examples & samples gate (presence/params/freshness/shape-drift)
+        run: python tools/validate_examples.py
       - name: Version consistency gate (six sources)
         run: python tools/check_version.py --check
       - name: License consistency gate (BSD-3-Clause)
