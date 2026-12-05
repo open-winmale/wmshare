@@ -175,7 +175,8 @@ functions:
       - "历史财报预约披露时间（计划 vs 实际）"
       - "披露迟到/提前分析"
       - "披露日历复盘"
-    boundary: "报告期/计划披露日/实际日三列；预约可变更（以最新计划为准）。"
+      - "财报回测防前视（配 statements 面按实际披露日过滤）"
+    boundary: "报告期/计划披露日/实际日三列；预约可变更（以最新计划为准）。statements 面按报告期回填无披露时间戳——严格 PIT 时用本面 actual_publish_date 过滤（quarter 期次键 YYYY-Qn ↔ 03-31/06-30/09-30/12-31 标准映射对齐 report_date）。"
     cn: 财报预约披露历史
     kind: raw
     layer: L0

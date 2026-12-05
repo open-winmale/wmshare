@@ -3309,9 +3309,10 @@ cli.index.valuation(key="index.hs300", points=12)
 
 - 这个指数的估值走势
 - 指数的 PE/PB 历史分位
+- 指数股息率历史与分位（股债性价比/红利策略）
 - 宽基指数趋势对比
 
-**边界**：要单点当前估值用 cli.index.valuation；要成分股明细用 cli.index.members。
+**边界**：要单点当前估值用 cli.index.valuation；要成分股明细用 cli.index.members；dy 序列随 v2 缓存逐键就绪（dv_has_history=false 时该键股息率历史尚在预热，pct.dy 与 dy 为空）。v2 未预热的键服务端回退 v1 旧缓存（cache_v=1）：PE/PB/中位数照常，仅股息率系列为空；两者都未命中时 ok=false 且 n=0——显式空态，不冒充数据。
 
 **输入参数**
 
@@ -3328,17 +3329,19 @@ cli.index.valuation(key="index.hs300", points=12)
 | `key` | string | 指数键 |
 | `asof` | string? | 数据截止日 |
 | `density` | string? | 采样密度（weekly） |
+| `cache_v` | int? | 缓存版本（2=v2 含 dy 腿；1=回退 v1 旧缓存 dy 空；未命中不出现） |
 | `n` | int? | 样本点数 |
-| `base` | array? | 整体法 PE/PB 序列（[date,pe,pb] 点，新→旧） |
+| `base` | array? | 整体法估值序列（[date,pe,pb,dy] 点，新→旧；dy=股息率TTM 小数 0 合法，v1 期缓存无第 4 列） |
 | `med` | array? | 中位数序列（[date,med] 点，新→旧） |
 | `window` | string | 分位窗口（3y/5y/10y） |
 | `win_start` | string? | 窗口起点日 |
 | `win_n` | int? | 窗口内点数 |
 | `win_trunc` | bool? | 窗口是否不足整段（历史不足时 true） |
-| `pct` | object? | 分位结果（键=指标，值为 p/win_start/win_n/win_trunc 组） |
-| `pct_p` | float? | 当前分位（0~1） |
+| `pct` | object? | 分位结果（键=指标 pe/pb/pe_med/dy，值为 p/win_start/win_n/win_trunc 组；dy 分位 0 值参与，高分位=股息吸引力高） |
+| `pct_p` | float? | 当前分位（0~1，window 选档回显 pe 分位） |
 | `pct_method` | string | 分位方法说明 |
-| `dv_has_history` | bool | 股息率是否有历史序列 |
+| `dy` | float? | 股息率TTM 当期值（小数，0=成分当期无分红；v2 缓存键起有） |
+| `dv_has_history` | bool | 股息率是否有历史序列（dy 有效点 ≥30） |
 
 **示例**
 
@@ -6498,8 +6501,9 @@ cli.forecast.yjkb_latest("600519")
 - 历史财报预约披露时间（计划 vs 实际）
 - 披露迟到/提前分析
 - 披露日历复盘
+- 财报回测防前视（配 statements 面按实际披露日过滤）
 
-**边界**：报告期/计划披露日/实际日三列；预约可变更（以最新计划为准）。
+**边界**：报告期/计划披露日/实际日三列；预约可变更（以最新计划为准）。statements 面按报告期回填无披露时间戳——严格 PIT 时用本面 actual_publish_date 过滤（quarter 期次键 YYYY-Qn ↔ 03-31/06-30/09-30/12-31 标准映射对齐 report_date）。
 
 **输入参数**
 

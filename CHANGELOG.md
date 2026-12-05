@@ -9,6 +9,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.19.0] - 2026-12-05
+
+**`index.trend` 股息率历史序列（对标补齐 A1）**：全平台此前股息率只有当前值
+（个股 `dv_ttm` 日频、指数 `valuation().current.dv`），无任何历史序列。本批把
+周频整体法估值序列升级 v2，base 行追加第 4 列股息率 TTM（Σ分红TTM/ΣMV，与
+PE/PB 同批锚点求值），支持「股息率历史与分位」（股债性价比/红利策略场景）。
+
+### Added
+
+- **`index.trend` `data.points` 行新增 `dy` 列**：股息率 TTM 小数，**0 合法**
+  （成分当期无分红）；`dv_has_history=false`（预热未到该键）时列缺省，不静默给错值。
+- **`data.dy`/`data.dy_pct`/`data.dy_missing`/`meta.dv_has_history`**：当期值、
+  历史分位（0 值参与——无分红期是真实低分位点，高分位=股息吸引力高，与 PE 反向）、
+  最新点缺失标志、是否有历史序列（dy 有效点 ≥30）。
+- **`data.ok`**：是否命中预热缓存（显式空态——False 时 `n=0`、分位全 None）。
+- **`data.cache_v`**：缓存版本（`2`=v2 含 dy；`1`=服务端回退 v1 旧缓存，PE/PB
+  照常、dy 系列为空；旧服务端不出现）。
+- 财报 PIT 披露日防前视指引：`statement` 文档补「报告期取数防前视」段
+  （`forecast.disclosure_rows` 按 (symbol, period) join 首披日的写法与边界）。
+
+### Changed
+
+- 服务端估值趋势缓存 v1→v2（`m_valtrend_series`，周频 base 行 3 列→4 列），
+  由既有 cron 网格逐键重建；未预热键读侧回退 v1 旧缓存，`cache_v=1` 显式标注。
+
 ## [4.18.0] - 2026-12-05
 
 **`board.highlow` 多窗口**：从 60 日单档扩到 20/60/90/240 交易日 4 档窗口

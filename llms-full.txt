@@ -5213,9 +5213,10 @@ cli.index.valuation(key="index.hs300", points=12)
 
 - 这个指数的估值走势
 - 指数的 PE/PB 历史分位
+- 指数股息率历史与分位（股债性价比/红利策略）
 - 宽基指数趋势对比
 
-**边界**：要单点当前估值用 cli.index.valuation；要成分股明细用 cli.index.members。
+**边界**：要单点当前估值用 cli.index.valuation；要成分股明细用 cli.index.members；dy 序列随 v2 缓存逐键就绪（dv_has_history=false 时该键股息率历史尚在预热，pct.dy 与 dy 为空）。v2 未预热的键服务端回退 v1 旧缓存（cache_v=1）：PE/PB/中位数照常，仅股息率系列为空；两者都未命中时 ok=false 且 n=0——显式空态，不冒充数据。
 
 **输入参数**
 
@@ -5232,17 +5233,19 @@ cli.index.valuation(key="index.hs300", points=12)
 | `key` | string | 指数键 |
 | `asof` | string? | 数据截止日 |
 | `density` | string? | 采样密度（weekly） |
+| `cache_v` | int? | 缓存版本（2=v2 含 dy 腿；1=回退 v1 旧缓存 dy 空；未命中不出现） |
 | `n` | int? | 样本点数 |
-| `base` | array? | 整体法 PE/PB 序列（[date,pe,pb] 点，新→旧） |
+| `base` | array? | 整体法估值序列（[date,pe,pb,dy] 点，新→旧；dy=股息率TTM 小数 0 合法，v1 期缓存无第 4 列） |
 | `med` | array? | 中位数序列（[date,med] 点，新→旧） |
 | `window` | string | 分位窗口（3y/5y/10y） |
 | `win_start` | string? | 窗口起点日 |
 | `win_n` | int? | 窗口内点数 |
 | `win_trunc` | bool? | 窗口是否不足整段（历史不足时 true） |
-| `pct` | object? | 分位结果（键=指标，值为 p/win_start/win_n/win_trunc 组） |
-| `pct_p` | float? | 当前分位（0~1） |
+| `pct` | object? | 分位结果（键=指标 pe/pb/pe_med/dy，值为 p/win_start/win_n/win_trunc 组；dy 分位 0 值参与，高分位=股息吸引力高） |
+| `pct_p` | float? | 当前分位（0~1，window 选档回显 pe 分位） |
 | `pct_method` | string | 分位方法说明 |
-| `dv_has_history` | bool | 股息率是否有历史序列 |
+| `dy` | float? | 股息率TTM 当期值（小数，0=成分当期无分红；v2 缓存键起有） |
+| `dv_has_history` | bool | 股息率是否有历史序列（dy 有效点 ≥30） |
 
 **示例**
 
@@ -8402,8 +8405,9 @@ cli.forecast.yjkb_latest("600519")
 - 历史财报预约披露时间（计划 vs 实际）
 - 披露迟到/提前分析
 - 披露日历复盘
+- 财报回测防前视（配 statements 面按实际披露日过滤）
 
-**边界**：报告期/计划披露日/实际日三列；预约可变更（以最新计划为准）。
+**边界**：报告期/计划披露日/实际日三列；预约可变更（以最新计划为准）。statements 面按报告期回填无披露时间戳——严格 PIT 时用本面 actual_publish_date 过滤（quarter 期次键 YYYY-Qn ↔ 03-31/06-30/09-30/12-31 标准映射对齐 report_date）。
 
 **输入参数**
 
@@ -10594,7 +10598,7 @@ cli.info.profile("600519")
 - `forecast.yjyg_latest`（最新业绩预告）：**边界**：最新一笔单行；无预告返回空/None；历史轨迹用 yjyg_rows。
 - `forecast.yjkb_rows`（业绩快报历史）：**边界**：快报披露口径（未经审计）；历史序列，最新用 yjkb_latest。
 - `forecast.yjkb_latest`（最新业绩快报）：**边界**：最新一笔单行（未经审计口径）；历史用 yjkb_rows。
-- `forecast.disclosure_rows`（财报预约披露历史）：**边界**：报告期/计划披露日/实际日三列；预约可变更（以最新计划为准）。
+- `forecast.disclosure_rows`（财报预约披露历史）：**边界**：报告期/计划披露日/实际日三列；预约可变更（以最新计划为准）。statements 面按报告期回填无披露时间戳——严格 PIT 时用本面 actual_publish_date 过滤（quarter 期次键 YYYY-Qn ↔ 03-31/06-30/09-30/12-31 标准映射对齐 report_date）。
 - `forecast.disclosure_next`（下次财报披露）：**边界**：下次预约单行（预约日可变更）；历史用 disclosure_rows。
 - **定期报告清单 域**：可用性：仅 A 股（交易所定期报告披露）；type_key 取值：all | annual(年报) | semi(半年报) | quarter(季报)
 - `filings.query`（定期报告列表）：**边界**：type_key 取值域见 enum（annual/semi/quarter/all 等，以 enum 与报告期为口径）；最新一条用 latest。
@@ -10706,7 +10710,7 @@ cli.info.profile("600519")
 - `indices.keys`（指数键列表）：**边界**：键可见性按会话市场（冲突 cn 胜出）；未注册键上游 500（SDK 以 ServerError 透出，不降级空表）。
 - `indices.members`（指数成分）：**边界**：含市值/估值中枢；可按 mv/pe/pb/roe/ps 排序；历史成分用 members_history。
 - `indices.weights`（指数权重股）：**边界**：weight 小数（0.071=7.1%）；未注册键上游 500（先 keys/universe_keys 校验）。
-- `indices.trend`（指数估值趋势(周频整体法)）：双源一致：上游 indices.trend 显式返回（query.xs:303-305 防御性全键 + 2026-12-01 实拍 hs300 键集命中）；成本注意——memo 缓存未命中时现算分位冷读 ≈7.5 万 EC/次 （2026-12-01 实测），cron 预热键命中后为廉价读；序列 base/med 为**新→旧**｜**边界**：要单点当前估值用 cli.index.valuation；要成分股明细用 cli.index.members。
+- `indices.trend`（指数估值趋势(周频整体法)）：双源一致：上游 indices.trend 显式返回（query.xs 防御性全键 + 2026-12-01 实拍 hs300 键集命中）；成本注意——memo 缓存未命中时现算分位冷读 ≈7.5 万 EC/次 （2026-12-01 实测），cron 预热键命中后为廉价读；序列 base/med 为**新→旧**；2026-12-05 dy 腿（SCHEMA v2）：base 第 4 列=股息率TTM（Σ分红TTM/ΣMV，与 PE/PB 同批锚点求值，live 实证 hs300 2015-2025 逐点 2.4~3.8%）；v1→v2 全键由既有 cron 网格重建，dv_has_history 随逐键翻真；dy/成分绑定为当前截面（非逐日 PIT 成分）｜**边界**：要单点当前估值用 cli.index.valuation；要成分股明细用 cli.index.members；dy 序列随 v2 缓存逐键就绪（dv_has_history=false 时该键股息率历史尚在预热，pct.dy 与 dy 为空）。v2 未预热的键服务端回退 v1 旧缓存（cache_v=1）：PE/PB/中位数照常，仅股息率系列为空；两者都未命中时 ok=false 且 n=0——显式空态，不冒充数据。
 - `indices.valuation`（指数估值时序（key 为指数键，如 index.hs300；可用键由 indices.universe_keys 枚举））：**边界**：要看历史趋势与分位用 cli.index.trend（周频序列）。
 - `indices.universe_keys`（指数域可用键）：**边界**：按组返回（dividend 红利类 / all 三组并集）；与 keys 的差异见各自键集。
 - **港美股披露 域**：客户端 market 参数须与标的注册市场一致：cn 客户端调港美股代码会 400 market mismatch（v1.1.0 起如实标注）；A股标的调用多返回空（对应数据集为港美股口径）；港股盈利预测 = 市场一致预期汇总（按财政年度；org_name/rating_name/ target_price 恒为空串/空值，不是分券商数据）；分券商明细 （证券商/评级/目标价/更新日期）走 query_profit_forecast_detail。数值为披露 原文口径不做换算，币种随披露主体（currency 字段=CNY/HKD/USD 等）：纯利=百万 披露币、每股盈利/每股派息=分或仙（如 00700 纯利 226795 = 2.27 千亿人民币、 00005 每股 167.1 美仙 = 1.671 美元），目标价为港元（2026-12-02 三币种实测）；issue_info 为美股发行快照（发行价/数量/日期），字段以披露源为准；SEC 申报（2026-12 新增）覆盖边界：来自 EDGAR 全市场日窗发现链，自 2026-07-31 起累积，**不是历史申报全量**；发现面 18 类（内部人 3/4/5 与 DEF 14A / SC 13G 代理类不在面内，见 filing_forms）；PDF 层约 9.6% 行有 PDF_OSS_URL，缺失不阻塞行； url 由 cik+accession+primary_document 拼出，缺料时为空串；美股 universe 两清单（2026-12 新增）=周更单文档快照直读（退市池 ≈22,717 只 / ETF 现役 ≈4,702 只，行序=symbol 升序上游原生序）；不做 offset 分页（SDK 单次 帽 500，全量游标用 prefix 逐段 A/B/…）；早退扫描+TTL 结果缓存，快照周更下 ≤12h 陈旧无业务风险；list_date 缺失原样空串不伪造；退市票 ticker 可能与 现役池复用（GE/FITB 同现两池），活跃态判定以 usall 为准

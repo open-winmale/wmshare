@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.18.0",
+    "version": "4.19.0",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 2990 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -5489,7 +5489,7 @@
       "post": {
         "operationId": "index_trend",
         "summary": "周频整体法估值趋势（平台预热缓存，指数估值分位的推荐基座）。",
-        "description": "2.0 统一信封 ``{ok, as_of, data, meta}``：、- ``data.points`` 为 DataFrame（date/pe/pb），**升序（旧→新）**——最新点、用 ``points.iloc[-1]``；预热缓存未命中时 ``ok=False``、、``meta.cache=\"miss\"``、``data`` 为空（绝不静默给错值）、- ``data.pe_pct``/``data.pb_pct`` 是最新点在 ``window`` 窗口内的历史分位、（0=最低，1=最高）；口径 ``rank0/(n-1)``、并列取中点，与前端一致、- ``data.pe_pct_window`` 是分位**实际生效**的窗口：正常等于入参、``window``；该窗口被截断或拿不到分位时为 None、- ``data.pct`` 给出 3y/5y/10y 三档原始分位束（p3/p5/p10 与样本数）。、注意服务端的 ``p`` 恒为 5 年分位（与入参 window 无关），本方法按窗口、取 ``p3``/``p5``/``p10``，不读 ``p``、- ``data.win_trunc=True`` 表示缓存序列盖不住所选窗口，此时相关分位为 None、（**不拿短窗口冒充长窗口**，不降级到更短窗口）、- ``data.pe_missing``/``data.pb_missing``：该口径**最新点本身**无值（整体法下、行业近期整体亏损时 ``ΣNPTS_TTM ≤ 0``，价格侧指标为 nil；实测、``industry.S11`` 最新 PE=None 而 PB 正常）。与「窗口不够」造成的 None、是两回事，看这两个标志区分、- ``data.dy``/``data.dy_pct``/``data.dy_missing``：股息率 TTM 当期值（小数，、**0 合法**=成分当期无分红）、股息率历史分位（0 值参与，高分位=股息吸引力、高，与 PE 分位反向）、最新点缺失标志。2026-12-05 v2 起 base 行第 4 列随、缓存逐键就绪：``meta.dv_has_history=False``（或 ``dy_missing=True``）时、该键股息率历史尚在预热，``dy``/``dy_pct`` 为 None——不静默给错值；、``dy_pct`` 仅服务端分位路径提供（``meta.pct_source=\"client\"`` 时为 None）、- ``meta.pct_source``：``server``（服务端分位）/ ``client``（本地补算）；、``meta.dv_has_history``：股息率是否有历史序列、.. note::、指数/行业 PE 历史的本入口是 **周频整体法**（平台预热缓存，约 14 年跨度）。、个股的 ``$PCT_PE_TTM_*`` 分位码按求值会话 ``$SYMBOL`` 绑定，**不随指数/行业、键切换**——给指数或行业算分位只能用本方法（或 ``valuation().data.series`` 自算）。、底层目录函数 `indices.trend`。SDK 调用：`cli.index.trend(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "2.0 统一信封 ``{ok, as_of, data, meta}``：、- ``data.points`` 为 DataFrame（date/pe/pb），**升序（旧→新）**——最新点、用 ``points.iloc[-1]``；预热缓存未命中时 ``ok=False``、、``meta.cache=\"miss\"``、``data`` 为空（绝不静默给错值）、- ``data.pe_pct``/``data.pb_pct`` 是最新点在 ``window`` 窗口内的历史分位、（0=最低，1=最高）；口径 ``rank0/(n-1)``、并列取中点，与前端一致、- ``data.pe_pct_window`` 是分位**实际生效**的窗口：正常等于入参、``window``；该窗口被截断或拿不到分位时为 None、- ``data.pct`` 给出 3y/5y/10y 三档原始分位束（p3/p5/p10 与样本数）。、注意服务端的 ``p`` 恒为 5 年分位（与入参 window 无关），本方法按窗口、取 ``p3``/``p5``/``p10``，不读 ``p``、- ``data.win_trunc=True`` 表示缓存序列盖不住所选窗口，此时相关分位为 None、（**不拿短窗口冒充长窗口**，不降级到更短窗口）、- ``data.pe_missing``/``data.pb_missing``：该口径**最新点本身**无值（整体法下、行业近期整体亏损时 ``ΣNPTS_TTM ≤ 0``，价格侧指标为 nil；实测、``industry.S11`` 最新 PE=None 而 PB 正常）。与「窗口不够」造成的 None、是两回事，看这两个标志区分、- ``data.ok``：是否命中趋势预热缓存。False 时 ``n=0``、``points`` 空、、分位全 None（缓存未就绪——cron 逐键预热中），**显式空态不冒充数据**、- ``data.cache_v``：缓存版本（``2``=v2 含股息率腿；``1``=v2 未预热、服务端、回退 v1 旧缓存，此时 ``dy`` 系列为空但 PE/PB 照常）；旧服务端不出现该键、- ``data.dy``/``data.dy_pct``/``data.dy_missing``：股息率 TTM 当期值（小数，、**0 合法**=成分当期无分红）、股息率历史分位（0 值参与，高分位=股息吸引力、高，与 PE 分位反向）、最新点缺失标志。2026-12-05 v2 起 base 行第 4 列随、缓存逐键就绪：``meta.dv_has_history=False``（或 ``dy_missing=True``）时、该键股息率历史尚在预热，``dy``/``dy_pct`` 为 None——不静默给错值；、``dy_pct`` 仅服务端分位路径提供（``meta.pct_source=\"client\"`` 时为 None）、- ``meta.pct_source``：``server``（服务端分位）/ ``client``（本地补算）；、``meta.dv_has_history``：股息率是否有历史序列、.. note::、指数/行业 PE 历史的本入口是 **周频整体法**（平台预热缓存，约 14 年跨度）。、个股的 ``$PCT_PE_TTM_*`` 分位码按求值会话 ``$SYMBOL`` 绑定，**不随指数/行业、键切换**——给指数或行业算分位只能用本方法（或 ``valuation().data.series`` 自算）。、底层目录函数 `indices.trend`。SDK 调用：`cli.index.trend(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -5541,12 +5541,16 @@
                       "type": "string",
                       "description": "采样密度（weekly）"
                     },
+                    "cache_v": {
+                      "type": "integer",
+                      "description": "缓存版本（2=v2 含 dy 腿；1=回退 v1 旧缓存 dy 空；未命中不出现）"
+                    },
                     "n": {
                       "type": "integer",
                       "description": "样本点数"
                     },
                     "base": {
-                      "description": "整体法 PE/PB 序列（[date,pe,pb] 点，新→旧）"
+                      "description": "整体法估值序列（[date,pe,pb,dy] 点，新→旧；dy=股息率TTM 小数 0 合法，v1 期缓存无第 4 列）"
                     },
                     "med": {
                       "description": "中位数序列（[date,med] 点，新→旧）"
@@ -5568,19 +5572,23 @@
                       "description": "窗口是否不足整段（历史不足时 true）"
                     },
                     "pct": {
-                      "description": "分位结果（键=指标，值为 p/win_start/win_n/win_trunc 组）"
+                      "description": "分位结果（键=指标 pe/pb/pe_med/dy，值为 p/win_start/win_n/win_trunc 组；dy 分位 0 值参与，高分位=股息吸引力高）"
                     },
                     "pct_p": {
                       "type": "number",
-                      "description": "当前分位（0~1）"
+                      "description": "当前分位（0~1，window 选档回显 pe 分位）"
                     },
                     "pct_method": {
                       "type": "string",
                       "description": "分位方法说明"
                     },
+                    "dy": {
+                      "type": "number",
+                      "description": "股息率TTM 当期值（小数，0=成分当期无分红；v2 缓存键起有）"
+                    },
                     "dv_has_history": {
                       "type": "boolean",
-                      "description": "股息率是否有历史序列"
+                      "description": "股息率是否有历史序列（dy 有效点 ≥30）"
                     }
                   }
                 }

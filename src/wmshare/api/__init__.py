@@ -1710,6 +1710,10 @@ class IndexApi(_Api):
           行业近期整体亏损时 ``ΣNPTS_TTM ≤ 0``，价格侧指标为 nil；实测
           ``industry.S11`` 最新 PE=None 而 PB 正常）。与「窗口不够」造成的 None
           是两回事，看这两个标志区分
+        - ``data.ok``：是否命中趋势预热缓存。False 时 ``n=0``、``points`` 空、
+          分位全 None（缓存未就绪——cron 逐键预热中），**显式空态不冒充数据**
+        - ``data.cache_v``：缓存版本（``2``=v2 含股息率腿；``1``=v2 未预热、服务端
+          回退 v1 旧缓存，此时 ``dy`` 系列为空但 PE/PB 照常）；旧服务端不出现该键
         - ``data.dy``/``data.dy_pct``/``data.dy_missing``：股息率 TTM 当期值（小数，
           **0 合法**=成分当期无分红）、股息率历史分位（0 值参与，高分位=股息吸引力
           高，与 PE 分位反向）、最新点缺失标志。2026-12-05 v2 起 base 行第 4 列随
@@ -1857,21 +1861,28 @@ class IndexApi(_Api):
         # 本地兜底路径（source=client，旧服务端无 pct）不给 dy_pct——诚实 None，
         # 避免客户端再实现一套「0 参与」分位口径造成双源漂移。
         dy_pct = _pick("dy")
+        _data = {"ok": bool(raw.get("ok", False)),
+                 "key": key, "density": str(raw.get("density") or "weekly"),
+                 "n": len(pts), "points": _out(pts_asc),
+                 "pe_pct": pe_pct, "pb_pct": pb_pct, "dy_pct": dy_pct,
+                 "pe_pct_window": eff_win,
+                 "pe_missing": pe_missing, "pb_missing": pb_missing,
+                 "dy_missing": dy_missing,
+                 "dy": last_dy,
+                 "med": med_df,
+                 "pct": server_pct,
+                 "window": str(raw.get("window") or w),
+                 "win_start": str(raw.get("win_start") or ""),
+                 "win_n": win_n,
+                 "win_trunc": win_trunc}
+        _cv = raw.get("cache_v")
+        if isinstance(_cv, int):
+            # 缓存版本（2=v2 含 dy 腿；1=v2 未预热回退 v1 旧缓存，dy 系列为空）。
+            # 服务端 2026-12-05 起提供；旧服务端缺省不出现。
+            _data["cache_v"] = _cv
         return _envelope(
             True,
-            {"key": key, "density": str(raw.get("density") or "weekly"),
-             "n": len(pts), "points": _out(pts_asc),
-             "pe_pct": pe_pct, "pb_pct": pb_pct, "dy_pct": dy_pct,
-             "pe_pct_window": eff_win,
-             "pe_missing": pe_missing, "pb_missing": pb_missing,
-             "dy_missing": dy_missing,
-             "dy": last_dy,
-             "med": med_df,
-             "pct": server_pct,
-             "window": str(raw.get("window") or w),
-             "win_start": str(raw.get("win_start") or ""),
-             "win_n": win_n,
-             "win_trunc": win_trunc},
+            _data,
             as_of=str(raw.get("asof") or ""),
             pct_source=source, dv_has_history=bool(raw.get("dv_has_history", False)))
 

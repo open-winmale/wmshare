@@ -6,13 +6,13 @@
 
 | Version | Supported |
 |---------|-----------|
-| 4.18.x  | ✅（当前 minor 线） |
-| 4.17.x  | ✅（上一 minor 线） |
+| 4.19.x  | ✅（当前 minor 线） |
+| 4.18.x  | ✅（上一 minor 线） |
 | 4.16.x  | ✅ |
 | 4.15.x 及更早 | ❌（旧版本，不接收安全修复，请升级到当前线） |
 | 其余旧版本 | ❌（不接收安全修复，请升级到当前线） |
 
-Last reviewed: 2026-12-05（as_of `4.18.0`）。策略为「仅当前 minor 线 +
+Last reviewed: 2026-12-05（as_of `4.19.0`）。策略为「仅当前 minor 线 +
 上一 minor 线」，发版时必须同步本表；`tools/check_version.py --check` 会把
 六处版本声明（pyproject / `__version__` / `server.json`×2 / `openapi.info.version` /
 CHANGELOG 顶部 release 段）与表头、`as_of` 一并互校，防止再次腐化。

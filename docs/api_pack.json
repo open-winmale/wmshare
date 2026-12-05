@@ -17295,6 +17295,8 @@
             "`data.pct` 给出 3y/5y/10y 三档原始分位束（p3/p5/p10 与样本数）。注意服务端的 `p` 恒为 5 年分位（与入参 window 无关），本方法按窗口取 `p3`/`p5`/`p10`，不读 `p`",
             "`data.win_trunc=True` 表示缓存序列盖不住所选窗口，此时相关分位为 None（**不拿短窗口冒充长窗口**，不降级到更短窗口）",
             "`data.pe_missing`/`data.pb_missing`：该口径**最新点本身**无值（整体法下行业近期整体亏损时 `ΣNPTS_TTM ≤ 0`，价格侧指标为 nil；实测`industry.S11` 最新 PE=None 而 PB 正常）。与「窗口不够」造成的 None是两回事，看这两个标志区分",
+            "`data.ok`：是否命中趋势预热缓存。False 时 `n=0`、`points` 空、分位全 None（缓存未就绪——cron 逐键预热中），**显式空态不冒充数据**",
+            "`data.cache_v`：缓存版本（`2`=v2 含股息率腿；`1`=v2 未预热、服务端回退 v1 旧缓存，此时 `dy` 系列为空但 PE/PB 照常）；旧服务端不出现该键",
             "`data.dy`/`data.dy_pct`/`data.dy_missing`：股息率 TTM 当期值（小数，**0 合法**=成分当期无分红）、股息率历史分位（0 值参与，高分位=股息吸引力高，与 PE 分位反向）、最新点缺失标志。2026-12-05 v2 起 base 行第 4 列随缓存逐键就绪：`meta.dv_has_history=False`（或 `dy_missing=True`）时该键股息率历史尚在预热，`dy`/`dy_pct` 为 None——不静默给错值；`dy_pct` 仅服务端分位路径提供（`meta.pct_source=\"client\"` 时为 None）",
             "`meta.pct_source`：`server`（服务端分位）/ `client`（本地补算）；`meta.dv_has_history`：股息率是否有历史序列",
             " 指数/行业 PE 历史的本入口是 **周频整体法**（平台预热缓存，约 14 年跨度）。 个股的 `$PCT_PE_TTM_*` 分位码按求值会话 `$SYMBOL` 绑定，**不随指数/行业 键切换**——给指数或行业算分位只能用本方法（或 `valuation().data.series` 自算）。"
@@ -17328,6 +17330,12 @@
                 "desc": "采样密度（weekly）"
               },
               {
+                "name": "cache_v",
+                "type": "int",
+                "unit": null,
+                "desc": "缓存版本（2=v2 含 dy 腿；1=回退 v1 旧缓存 dy 空；未命中不出现）"
+              },
+              {
                 "name": "n",
                 "type": "int",
                 "unit": null,
@@ -17337,7 +17345,7 @@
                 "name": "base",
                 "type": "array",
                 "unit": null,
-                "desc": "整体法 PE/PB 序列（[date,pe,pb] 点，新→旧）"
+                "desc": "整体法估值序列（[date,pe,pb,dy] 点，新→旧；dy=股息率TTM 小数 0 合法，v1 期缓存无第 4 列）"
               },
               {
                 "name": "med",
@@ -17373,13 +17381,13 @@
                 "name": "pct",
                 "type": "object",
                 "unit": null,
-                "desc": "分位结果（键=指标，值为 p/win_start/win_n/win_trunc 组）"
+                "desc": "分位结果（键=指标 pe/pb/pe_med/dy，值为 p/win_start/win_n/win_trunc 组；dy 分位 0 值参与，高分位=股息吸引力高）"
               },
               {
                 "name": "pct_p",
                 "type": "float",
                 "unit": null,
-                "desc": "当前分位（0~1）"
+                "desc": "当前分位（0~1，window 选档回显 pe 分位）"
               },
               {
                 "name": "pct_method",
@@ -17388,22 +17396,30 @@
                 "desc": "分位方法说明"
               },
               {
+                "name": "dy",
+                "type": "float",
+                "unit": null,
+                "desc": "股息率TTM 当期值（小数，0=成分当期无分红；v2 缓存键起有）"
+              },
+              {
                 "name": "dv_has_history",
                 "type": "bool",
                 "unit": null,
-                "desc": "股息率是否有历史序列"
+                "desc": "股息率是否有历史序列（dy 有效点 ≥30）"
               }
             ]
           },
           "notes": [
-            "双源一致：上游 indices.trend 显式返回（query.xs:303-305 防御性全键 + 2026-12-01 实拍 hs300 键集命中）；成本注意——memo 缓存未命中时现算分位冷读 ≈7.5 万 EC/次 （2026-12-01 实测），cron 预热键命中后为廉价读；序列 base/med 为**新→旧**"
+            "双源一致：上游 indices.trend 显式返回（query.xs 防御性全键 + 2026-12-01 实拍 hs300 键集命中）；成本注意——memo 缓存未命中时现算分位冷读 ≈7.5 万 EC/次 （2026-12-01 实测），cron 预热键命中后为廉价读；序列 base/med 为**新→旧**",
+            "2026-12-05 dy 腿（SCHEMA v2）：base 第 4 列=股息率TTM（Σ分红TTM/ΣMV，与 PE/PB 同批锚点求值，live 实证 hs300 2015-2025 逐点 2.4~3.8%）；v1→v2 全键由既有 cron 网格重建，dv_has_history 随逐键翻真；dy/成分绑定为当前截面（非逐日 PIT 成分）"
           ],
           "when_to_use": [
             "这个指数的估值走势",
             "指数的 PE/PB 历史分位",
+            "指数股息率历史与分位（股债性价比/红利策略）",
             "宽基指数趋势对比"
           ],
-          "boundary": "要单点当前估值用 cli.index.valuation；要成分股明细用 cli.index.members。",
+          "boundary": "要单点当前估值用 cli.index.valuation；要成分股明细用 cli.index.members；dy 序列随 v2 缓存逐键就绪（dv_has_history=false 时该键股息率历史尚在预热，pct.dy 与 dy 为空）。v2 未预热的键服务端回退 v1 旧缓存（cache_v=1）：PE/PB/中位数照常，仅股息率系列为空；两者都未命中时 ok=false 且 n=0——显式空态，不冒充数据。",
           "docs_visible": true,
           "example": "cli.index.trend(key=\"index.hs300\", window=\"5y\")",
           "test": {
@@ -31868,9 +31884,10 @@
           "when_to_use": [
             "历史财报预约披露时间（计划 vs 实际）",
             "披露迟到/提前分析",
-            "披露日历复盘"
+            "披露日历复盘",
+            "财报回测防前视（配 statements 面按实际披露日过滤）"
           ],
-          "boundary": "报告期/计划披露日/实际日三列；预约可变更（以最新计划为准）。",
+          "boundary": "报告期/计划披露日/实际日三列；预约可变更（以最新计划为准）。statements 面按报告期回填无披露时间戳——严格 PIT 时用本面 actual_publish_date 过滤（quarter 期次键 YYYY-Qn ↔ 03-31/06-30/09-30/12-31 标准映射对齐 report_date）。",
           "docs_visible": true,
           "example": "cli.forecast.disclosure_history(\"600519\", limit=10)",
           "test": {
