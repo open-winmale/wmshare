@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.16.2] - 2026-12-05
+
+发布件纠偏：v4.16.1 tag 命中 GitHub 仓库 tag 不可变规则无法重打（首次推送的
+tag 在 llms-full.txt 漂移拦截后发现料源遗漏），按惯例补丁线推进——本版包含
+4.16.0（board.highlow 盘口异动）与 4.16.1（单位口径治理批）全部内容。
+
+### Fixed
+
+- `llms-full.txt` 再生：`41_board_highlow.py` docstring 的 GUIDE 章节指针修正
+  （悬空的「A 股盘面」→ §2.6/§2.7 实际章节）后未重跑 `gen_llms`，生成物漂移
+  被 release.yml 门禁拦截；已再生收口，PyPI 发布件以本版为准（4.16.0/4.16.1
+  未曾上传 PyPI，无已发布件需要迁移）。
+
 ## [4.16.1] - 2026-12-04
 
 单位口径治理批（全库单位审计后的问题修复与登记补齐；`print.plain` / 原始值

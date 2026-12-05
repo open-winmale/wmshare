@@ -5,8 +5,16 @@
     <link>https://github.com/open-winmale/wmshare</link>
     <description>wmshare 版本变更与接口弃用公告（由 CHANGELOG.md 生成）</description>
     <language>zh-CN</language>
-    <lastBuildDate>Fri, 04 Dec 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Sat, 05 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>wmshare 4.16.2 (2026-12-05)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.16.2</link>
+      <guid isPermaLink="false">wmshare:4.16.2</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Fixed
+- `llms-full.txt` 再生：`41_board_highlow.py` docstring 的 GUIDE 章节指针修正 （悬空的「A 股盘面」→ §2.6/§2.7 实际章节）后未重跑 `gen_llms`，生成物漂移 被 release.yml 门禁拦截；已再生收口，PyPI 发布件以本版为准（4.16.0/4.16.1 未曾上传 PyPI，无已发布件需要迁移）。</description>
+    </item>
     <item>
       <title>wmshare 4.16.1 (2026-12-04)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.16.1</link>
@@ -282,14 +290,6 @@ Fixed
       <pubDate>Mon, 30 Nov 2026 00:00:00 +0800</pubDate>
       <description>Fixed
 - **MCP 分时包截断提示给出无解建议**：4.9.2 修尾盘截断时把 `next_action` 写成 「提高 `max_rows`（&lt;= 200 为默认可调上限）」，但 `MAX_ROWS=200` 是 schema （`MaxRowsArg` 的 `le=MAX_ROWS`）与 `_max_rows()` 的双重硬上限，而 `wmshare_market` 的默认值本就是 200——调用方照此建议操作会被 schema 直接 拒绝；且 `min_bars` 全天 241 桶 &gt; 硬上限，MCP 单次永远拿不全。现按上限分档： 未到上限时仍引导提 `max_rows`；已在硬上限时明示「单次硬上限 200」，并把 全量的真正出口指向 SDK 门面 `cli.kline.min_bars(...)`（或 `output=summary` 看聚合）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.9.3 (2026-11-30)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.9.3</link>
-      <guid isPermaLink="false">wmshare:4.9.3</guid>
-      <pubDate>Mon, 30 Nov 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **旧版客户端升级提示（服务端下发，SDK 读取）**：平台网关按 `X-WM-Client` 判定 SDK 版本（最新版每 6 小时从 PyPI 刷新），落后时在响应挂 `X-WM-SDK-Upgrade: latest=…; min=…; client=wmshare-py/…` 与 `X-WM-SDK-Latest`。 SDK 现在读取该头并转成一条 `RuntimeWarning`（同进程同一版本组合只提示一次）， 文案区分「低于最低支持版本」与「落后于最新版」两种措辞，并给出 `pip install -U &quot;wmshare&gt;=&lt;latest&gt;&quot;`（服务端尚未拿到最新版时退化为 `pip install -U wmshare`，不拼空约束）。 平台侧低于最低支持版（内置 1.22.2）时还会给 App 属主发一条站内通知 （open.winmale.com 消息中心，同 App 同客户端族 24h 一条），并把 `LEGACY_SNAPSHOT_SPLICE_BLOCKED` 拦截文案与企微告警里的版本号改为动态解析。 背景：2026-11-16/23/30 三次「500 票 `kline.snapshot` 逐票拼接」告警都来自 停在 1.19.0 的自动化任务——服务端能拦（400，EC 0），但用户看不到，升级提示 必须出现在他每天都会读的那条响应上。</description>
     </item>
   </channel>
 </rss>
