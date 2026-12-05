@@ -13,8 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 **`index.trend` 股息率历史序列（对标补齐 A1）**：全平台此前股息率只有当前值
 （个股 `dv_ttm` 日频、指数 `valuation().current.dv`），无任何历史序列。本批把
-周频整体法估值序列升级 v2，base 行追加第 4 列股息率 TTM（Σ分红TTM/ΣMV，与
-PE/PB 同批锚点求值），支持「股息率历史与分位」（股债性价比/红利策略场景）。
+周频整体法估值序列升级 v2，base 行追加第 4 列股息率 TTM（Σ分红TTM/ΣMV，报告期
+LTM 口径，与 PE/PB 同批锚点求值），支持「股息率历史与分位」（股债性价比/红利
+策略场景）。live 实证（2026-12-05）：hs300 序列 801 点（2015-12→2026-12），
+min/med/max=1.86%/2.78%/4.17%，EC 实测 v2 命中 139,063 / v1 回退 91,307；
+分红归属为报告期 LTM 而非逐除息日 trailing（系统性差 ≈0.83pp，boundary 已注明）。
 
 ### Added
 

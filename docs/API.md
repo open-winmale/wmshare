@@ -3361,7 +3361,7 @@ cli.index.valuation(key="index.hs300", points=12)
 - 指数股息率历史与分位（股债性价比/红利策略）
 - 宽基指数趋势对比
 
-**边界**：要单点当前估值用 cli.index.valuation；要成分股明细用 cli.index.members；dy 序列随 v2 缓存逐键就绪（dv_has_history=false 时该键股息率历史尚在预热，pct.dy 与 dy 为空）。v2 未预热的键服务端回退 v1 旧缓存（cache_v=1）：PE/PB/中位数照常，仅股息率系列为空；两者都未命中时 ok=false 且 n=0——显式空态，不冒充数据。
+**边界**：要单点当前估值用 cli.index.valuation；要成分股明细用 cli.index.members；dy 序列随 v2 缓存逐键就绪（dv_has_history=false 时该键股息率历史尚在预热，pct.dy 与 dy 为空）。v2 未预热的键服务端回退 v1 旧缓存（cache_v=1）：PE/PB/中位数照常，仅股息率系列为空；两者都未命中时 ok=false 且 n=0——显式空态，不冒充数据。dy 的分红归属为**报告期 LTM**（分红计入所属报告期），非数据商常见的逐除息日 trailing 12 个月（后者在年度分红换挡期会把相邻两个报告期的分红同时计入窗口）——实测（2026-12-05）hs300 @2026-11-24 本口径 2.31% vs 逐除息日口径 3.14%，系统性差 ≈0.83pp，跨口径对拍须先归一归属口径。
 
 **输入参数**
 
@@ -3389,7 +3389,7 @@ cli.index.valuation(key="index.hs300", points=12)
 | `pct` | object? | 分位结果（键=指标 pe/pb/pe_med/dy，值为 p/win_start/win_n/win_trunc 组；dy 分位 0 值参与，高分位=股息吸引力高） |
 | `pct_p` | float? | 当前分位（0~1，window 选档回显 pe 分位） |
 | `pct_method` | string | 分位方法说明 |
-| `dy` | float? | 股息率TTM 当期值（小数，0=成分当期无分红；v2 缓存键起有） |
+| `dy` | float? | 股息率TTM 当期值（小数，**报告期 LTM 口径**，见 boundary；0=成分当期无分红；v2 缓存键起有） |
 | `dv_has_history` | bool | 股息率是否有历史序列（dy 有效点 ≥30） |
 
 **示例**

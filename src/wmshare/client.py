@@ -564,6 +564,15 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
                         "同价；过滤区间不影响计费，as_of=表内最新快照日）。"
                         "现时点成分清单用 cli.index.members")
         return out
+    if name in ("index.trend", "indices.trend"):
+        # 实测（2026-12-05 live，hs300 5y 窗）：v2 命中 139,063 / v1 回退命中 91,307——
+        # memo 缓存命中不降本，服务端分位现算主导；窗口参数不影响计费。
+        out.update(ec_lo=91_307, ec_hi=139_063, model="measured",
+                   note="单键序列+服务端分位现算（2026-12-05 实测：v2 含 dy 分位 "
+                        "139,063 EC、v1 回退 91,307 EC，缓存命中不显著降本，窗口"
+                        "不影响计费）。批量取多键指数估值序列请逐键调用并先 "
+                        "cost_estimate 评估预算")
+        return out
     if name.startswith(("kline.query_bars", "moneyflow.query_bars",
                         "kline.bars", "moneyflow.bars",
                         "bonus.query_list", "cbond.query")):

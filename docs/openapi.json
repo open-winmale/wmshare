@@ -5584,7 +5584,7 @@
                     },
                     "dy": {
                       "type": "number",
-                      "description": "股息率TTM 当期值（小数，0=成分当期无分红；v2 缓存键起有）"
+                      "description": "股息率TTM 当期值（小数，**报告期 LTM 口径**，见 boundary；0=成分当期无分红；v2 缓存键起有）"
                     },
                     "dv_has_history": {
                       "type": "boolean",

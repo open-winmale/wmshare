@@ -91,7 +91,7 @@ functions:
       - "指数的 PE/PB 历史分位"
       - "指数股息率历史与分位（股债性价比/红利策略）"
       - "宽基指数趋势对比"
-    boundary: "要单点当前估值用 cli.index.valuation；要成分股明细用 cli.index.members；dy 序列随 v2 缓存逐键就绪（dv_has_history=false 时该键股息率历史尚在预热，pct.dy 与 dy 为空）。v2 未预热的键服务端回退 v1 旧缓存（cache_v=1）：PE/PB/中位数照常，仅股息率系列为空；两者都未命中时 ok=false 且 n=0——显式空态，不冒充数据。"
+    boundary: "要单点当前估值用 cli.index.valuation；要成分股明细用 cli.index.members；dy 序列随 v2 缓存逐键就绪（dv_has_history=false 时该键股息率历史尚在预热，pct.dy 与 dy 为空）。v2 未预热的键服务端回退 v1 旧缓存（cache_v=1）：PE/PB/中位数照常，仅股息率系列为空；两者都未命中时 ok=false 且 n=0——显式空态，不冒充数据。dy 的分红归属为**报告期 LTM**（分红计入所属报告期），非数据商常见的逐除息日 trailing 12 个月（后者在年度分红换挡期会把相邻两个报告期的分红同时计入窗口）——实测（2026-12-05）hs300 @2026-11-24 本口径 2.31% vs 逐除息日口径 3.14%，系统性差 ≈0.83pp，跨口径对拍须先归一归属口径。"
     params:
       - {name: key, type: string, required: true, desc: 指数键（index.hs300 等，用 indices.universe_keys 枚举）}
       - name: window
@@ -126,15 +126,18 @@ functions:
           - {name: pct, type: object, cn: '分位结果（键=指标 pe/pb/pe_med/dy，值为 p/win_start/win_n/win_trunc 组；dy 分位 0 值参与，高分位=股息吸引力高）', optional: true}
           - {name: pct_p, type: float64, cn: 当前分位（0~1，window 选档回显 pe 分位）, optional: true}
           - {name: pct_method, type: string, cn: 分位方法说明}
-          - {name: dy, type: float64, cn: 股息率TTM 当期值（小数，0=成分当期无分红；v2 缓存键起有）, optional: true}
+          - {name: dy, type: float64, cn: 股息率TTM 当期值（小数，**报告期 LTM 口径**，见 boundary；0=成分当期无分红；v2 缓存键起有）, optional: true}
           - {name: dv_has_history, type: bool, cn: 股息率是否有历史序列（dy 有效点 ≥30）}
     notes:
       - 双源一致：上游 indices.trend 显式返回（query.xs 防御性全键 + 2026-12-01
-        实拍 hs300 键集命中）；成本注意——memo 缓存未命中时现算分位冷读 ≈7.5 万 EC/次
-        （2026-12-01 实测），cron 预热键命中后为廉价读；序列 base/med 为**新→旧**
-      - 2026-12-05 dy 腿（SCHEMA v2）：base 第 4 列=股息率TTM（Σ分红TTM/ΣMV，与 PE/PB
-        同批锚点求值，live 实证 hs300 2015-2025 逐点 2.4~3.8%）；v1→v2 全键由既有 cron
-        网格重建，dv_has_history 随逐键翻真；dy/成分绑定为当前截面（非逐日 PIT 成分）
+        实拍 hs300 键集命中）；成本注意（2026-12-05 实测）——缓存命中**不降本**，
+        服务端分位现算主导：v1 回退命中 ≈91,307 EC/次、v2 含 dy 分位 ≈139,063 EC/次，
+        窗口参数不影响计费；批量多键请先 cost_estimate 评估预算；序列 base/med 为**新→旧**
+      - 2026-12-05 dy 腿（SCHEMA v2）：base 第 4 列=股息率TTM（$ID_BONUS_TTM/$ID_MV=
+        Σ分红TTM/ΣMV，报告期 LTM 口径，与 PE/PB 同批锚点求值）；live 实证 hs300 序列
+        801 点（2015-12→2026-12），min/med/max=1.86%/2.78%/4.17%，逐年中位
+        2016:2.81%→2025:3.04%；v1→v2 全键由既有 cron 网格重建，dv_has_history
+        随逐键翻真；dy/成分绑定为当前截面（非逐日 PIT 成分）
   - name: indices.members_daily
     cn: 指数成分日快照（前向 PIT：begin 时点的成分名单）
     layer: L0
