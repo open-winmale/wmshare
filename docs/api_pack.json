@@ -4525,6 +4525,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "个股两融历史（融资买入/偿还/余额）",
+            "杠杆资金动向时序",
+            "两融余额占流通市值比"
+          ],
+          "boundary": "DataFrame trade_date 升序；额=元、率=小数；标的名单用 universe。",
           "docs_visible": true,
           "example": "cli.margin.query(\"600519\", limit=10)",
           "test": {
@@ -4698,6 +4704,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "最新一日两融单行",
+            "单票两融速览",
+            "融资余额当前值"
+          ],
+          "boundary": "最新一行、字段同 query；序列用 query。",
           "docs_visible": true,
           "example": "cli.margin.latest(\"600519\")",
           "test": {
@@ -4825,6 +4837,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "市场级两融汇总（分交易所）",
+            "两融余额大盘走势",
+            "杠杆情绪水平监控"
+          ],
+          "boundary": "trade_date/exchange 升序；额=元；个股用 query。",
           "docs_visible": true,
           "example": "cli.margin.market_summary(limit=6)",
           "test": {
@@ -4990,6 +5008,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "两融标的名单",
+            "可融资融券标的池",
+            "两融 universe 底表"
+          ],
+          "boundary": "security_code/name/exchange/in_date 列；名单随交易所调整（时效见域说明）。",
           "docs_visible": true,
           "example": "cli.margin.universe(limit=20)",
           "test": {
@@ -5137,6 +5161,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "区间内交易日列表",
+            "交易日/自然日换算",
+            "回测日历底表"
+          ],
+          "boundary": "date 升序、跨年自动合并年档；节假日调休以交易所日历为准。",
           "docs_visible": true,
           "example": "cli.calendar.days(begin=\"2026-01-01\", end=\"2026-03-31\", limit=10)",
           "test": {
@@ -5456,6 +5486,12 @@
           "notes": [
             "全表 memo 缓存（12h TTL）：未命中时逐行 ref.info 点查（实测 ~359K EC/7-8s）， 命中后廉价读；新上市/退市最迟半天反映"
           ],
+          "when_to_use": [
+            "全市场证券列表（代码池）",
+            "筛选器标的全集",
+            "批量任务的标的清单底表"
+          ],
+          "boundary": "当前市场全量截面（A≈5.7k / 港≈2.8k / 美≈5.3k 行），排序不保证——按代码处理前自行排序；含退市标识列；状态时间线用 lifecycle。",
           "docs_visible": true,
           "example": "cli.stocks.list()",
           "test": {
@@ -5890,6 +5926,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "单票历史涨跌停价序列",
+            "回测的价格边界回补",
+            "涨跌停规则变化（rule 列）复盘"
+          ],
+          "boundary": "组合面（K 线区间 × 涨跌停规则）；date 升序；单票当日用 limit_price。",
           "docs_visible": true,
           "example": "cli.stocks.limit_price_history(\"600519\", n=30)",
           "test": null,
@@ -6386,6 +6428,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "行业分类目录（申万/恒生树）",
+            "行业下拉框选项",
+            "行业节点代码查询"
+          ],
+          "boundary": "standard 两套分类树（节点代码供 industry_members 使用）。",
           "docs_visible": true,
           "example": "cli.stocks.industries()",
           "test": {
@@ -16513,6 +16561,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "可用指数键列表",
+            "members/weights/valuation 的 key 取值域",
+            "指数键下拉枚举"
+          ],
+          "boundary": "键可见性按会话市场（冲突 cn 胜出）；未注册键上游 500（SDK 以 ServerError 透出，不降级空表）。",
           "docs_visible": true,
           "example": "cli.index.keys()",
           "test": {
@@ -16648,6 +16702,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "指数成分股名单",
+            "成分按市值/估值排序",
+            "成分调整观察"
+          ],
+          "boundary": "含市值/估值中枢；可按 mv/pe/pb/roe/ps 排序；历史成分用 members_history。",
           "docs_visible": true,
           "example": "cli.index.members(key=\"index.hs300\", top_n=10)",
           "test": {
@@ -16786,6 +16846,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "指数历史成分（成员变更史）",
+            "某期成分复盘",
+            "成分调整（调入调出）分析"
+          ],
+          "boundary": "按期返回历史成分；键口径同 members。",
           "docs_visible": true,
           "example": "cli.index.members_history(key=\"index.hs300\", begin=\"2026-11-01\", end=\"2026-12-02\")",
           "test": {
@@ -16948,6 +17014,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "指数权重股（披露权重降序）",
+            "权重集中度分析",
+            "权重因子底表"
+          ],
+          "boundary": "weight 小数（0.071=7.1%）；未注册键上游 500（先 keys/universe_keys 校验）。",
           "docs_visible": true,
           "example": "cli.index.weights(key=\"index.hs300\", top_n=10)",
           "test": {
@@ -17174,7 +17246,21 @@
               "type": "string",
               "required": false,
               "default": "'5y'",
-              "desc": "分位窗口 ``3y``/``5y``/``10y``，默认 ``5y``"
+              "desc": "分位窗口 ``3y``/``5y``/``10y``，默认 ``5y``",
+              "options": [
+                {
+                  "value": "3y",
+                  "desc": "近 3 年分位"
+                },
+                {
+                  "value": "5y",
+                  "desc": "近 5 年分位"
+                },
+                {
+                  "value": "10y",
+                  "desc": "近 10 年分位"
+                }
+              ]
             }
           ],
           "intro": [
@@ -17460,6 +17546,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "指数域可用键（按组）",
+            "榜单/估值场景推荐键域",
+            "dividend/all 组键枚举"
+          ],
+          "boundary": "按组返回（dividend 红利类 / all 三组并集）；与 keys 的差异见各自键集。",
           "docs_visible": true,
           "example": "cli.index.universe_keys()",
           "test": {
@@ -17708,6 +17800,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "取期货指标当前值（如 $FUT_SETTLE）",
+            "期货 $码 单点速查",
+            "结算价/持仓等指标读数"
+          ],
+          "boundary": "$码 求值面（一次一码）；周期由码后缀判定（_WEEK/_MONTH，无后缀=日频）；码表见指标目录。",
           "docs_visible": true,
           "example": "cli.futures.get(fut_code=\"RB.SHF\", field=\"close\")",
           "test": {
@@ -17771,6 +17869,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "期货合约最新快照",
+            "主力合约价格速览",
+            "期货行情状态卡"
+          ],
+          "boundary": "快照截面（非序列）；序列用 bars；指标读数用 get。",
           "docs_visible": true,
           "example": "cli.futures.snapshot(fut_code=\"RB.SHF\")",
           "test": {
@@ -17873,6 +17977,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "期货合约 K 线（日/周/月）",
+            "主力连续行情序列",
+            "期货回测价格底表"
+          ],
+          "boundary": "最近 N 根窗口（日频只含交易日）；周/月 K 为服务端预派生；量=手（上游原值）；排序新→旧。",
           "docs_visible": true,
           "example": "cli.futures.bars(fut_code=\"AL.SHF\", freq=\"m\")",
           "test": {
@@ -18052,6 +18162,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "主力连续码对应哪只实际合约",
+            "换月事件日期序列",
+            "连续价差与真实合约对齐"
+          ],
+          "boundary": "date 升序映射（换月事件≈每年 4-6 次）；映射历史不可变、复跑走指纹缓存；begin/end 可空=全历史。",
           "docs_visible": true,
           "example": "cli.futures.mapping(\"RB.SHF\", begin=\"2025-01-01\", end=\"2026-12-01\")",
           "test": {
@@ -18201,6 +18317,12 @@
             "覆盖 SHFE/CZCE/GFEX 三所；DCE 反爬未采（上游如实排除）",
             "仓单量口径=交易所披露的注册仓单量（吨/张逐行），不是成交量/持仓量"
           ],
+          "when_to_use": [
+            "交易所仓单（库存）快照",
+            "SHFE/CZCE/GFEX 库存变化",
+            "商品库存周期跟踪"
+          ],
+          "boundary": "SHFE/CZCE/GFEX 三所；按业务月（REPLACE 写入只留当月最后一次抓取，非逐日历史）；月份空=最新月。",
           "docs_visible": true,
           "example": "cli.futures.receipts(month=\"202611\")",
           "test": {
@@ -18394,6 +18516,12 @@
             "成本：先在原始行层按合约过滤/截断再规范化（单日全量规范化约 121 万 EC，按合约查询约数百 EC）",
             "不给 contract 时不做跨合约成交量排序（1 万行 SORTBY 会放大 EC 数百倍），按上游顺序截前 limit"
           ],
+          "when_to_use": [
+            "合约会员持仓排名（多空榜）",
+            "主力席位动向",
+            "持仓集中度分析"
+          ],
+          "boundary": "按合约查会员排名；contract 空=全市场按上游顺序截 limit；量=手/张（上游原值）；给 contract 时按成交量降序取前 limit。",
           "docs_visible": true,
           "example": "cli.futures.holding(contract=\"CU\", limit=10)",
           "test": {
@@ -18547,6 +18675,12 @@
             "settle 价格单位随合约（元/吨、元/桶等），不是统一元；跨品种比较前先看合约单位",
             "成本：先在原始行层按合约代码前缀过滤再规范化（全量约 8.2 万 EC，前缀过滤后通常数十行）"
           ],
+          "when_to_use": [
+            "合约结算价/手续费/保证金率",
+            "保证金比例监控",
+            "交易成本测算底表"
+          ],
+          "boundary": "contract 支持合约码（CU2612.SHF）或品种前缀（CU）；空=全市场；比率=上游原值不做换算。",
           "docs_visible": true,
           "example": "cli.futures.settle(contract=\"CU\")",
           "test": {
@@ -18712,6 +18846,12 @@
           "notes": [
             "结果按整表版本键缓存（以 Au99.99 最新日期代表），日内复跑只付首次探测成本"
           ],
+          "when_to_use": [
+            "金交所在库现货品种清单",
+            "品种码枚举（Au99.99/Au(T+D) 等）",
+            "数据覆盖面核对"
+          ],
+          "boundary": "只有探到数据的品种（探不到不出现、不造 0）。",
           "docs_visible": true,
           "example": "cli.gold.symbols()",
           "test": {
@@ -18863,6 +19003,12 @@
           "notes": [
             "数据版本键缓存——最新交易日变化即换键，日内复跑命中缓存"
           ],
+          "when_to_use": [
+            "现货黄金/白银日线（最近 N 根）",
+            "贵金属行情序列",
+            "金银比计算底表"
+          ],
+          "boundary": "date 升序；code 为品种码（Au99.99/Au(T+D)/Ag(T+D)/Pt99.95，带 .SGE 后缀也接受，大小写敏感）；limit≤0 归一 60（非取全部，全历史用 query_bars）。",
           "docs_visible": true,
           "example": "cli.gold.bars(\"Au99.99\", n=30)",
           "test": {
@@ -19064,6 +19210,12 @@
           "notes": [
             "begin/end 通过服务端 startTs/endTs 下推（不客户端过滤）；区间无数据返回空数组"
           ],
+          "when_to_use": [
+            "现货区间日线（begin/end）",
+            "长窗口贵金属序列",
+            "回测价格底表"
+          ],
+          "boundary": "区间查询（服务端 startTs/endTs 下推）；limit 上限 2000；品种码大小写敏感（勿传 AU99.99）。",
           "docs_visible": true,
           "example": "cli.gold.query_bars(\"Au99.99\", begin=\"2026-01-01\", end=\"2026-03-31\", limit=10)",
           "test": {
@@ -19293,6 +19445,12 @@
           "notes": [
             "无该标的/未采集快照日返回空数组"
           ],
+          "when_to_use": [
+            "标的全部期权合约主档",
+            "期权链合约枚举",
+            "含已摘牌合约的历史核查"
+          ],
+          "boundary": "快照日缺省=最新、含已摘牌合约；underlying 必须带 .SH/.SZ 后缀（可带 OP 前缀，裸 6 位受控报错）。",
           "docs_visible": true,
           "example": "cli.option.contracts(underlying=\"510050.SH\")",
           "test": {
@@ -19504,6 +19662,12 @@
           "notes": [
             "期权日中可能有无成交行（OHLC 缺失），缺失字段不落键"
           ],
+          "when_to_use": [
+            "单合约期权日行情（最近 N 日）",
+            "期权价格序列",
+            "隐含波动率分析的底表"
+          ],
+          "boundary": "date 升序、上限 1000（超限受控报错）；合约码后缀路由交易所（.SH/.SZ/.CFX）。",
           "docs_visible": true,
           "example": "cli.option.bars(contract=\"10004567.SH\", limit=20)",
           "test": {
@@ -19718,6 +19882,12 @@
           "notes": [
             "行情缺失（未交易/新挂）行行情字段不落键；主档字段恒有"
           ],
+          "when_to_use": [
+            "标的期权 T 型报价（行权价 × C/P）",
+            "期权链截面分析",
+            "Greek/持仓量截面底表"
+          ],
+          "boundary": "主档 × 当日行情合并，行权价升序 C/P 分组；limit 截前 N 行（上限 500 超限受控报错）。",
           "docs_visible": true,
           "example": "cli.option.chain(underlying=\"510050.SH\", limit=20)",
           "test": {
@@ -19921,6 +20091,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "宏观指标时序（$CPI 等）",
+            "宏观序列拉取（sas 升序）",
+            "宏观与资产价格对照底表"
+          ],
+          "boundary": "信封 data.series（sas 升序）；n 1–48；code 自动归一（cpi→$CPI）；码表见指标目录。",
           "docs_visible": true,
           "example": "cli.macro.query(code=\"$CPI\", n=6)",
           "test": {
@@ -20157,6 +20333,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "宏观指标最新一期值",
+            "单点宏观读数（CPI/PMI 等）",
+            "宏观最新值速查"
+          ],
+          "boundary": "最新一期单值（无数据 None；人口类序列勿用）；时序用 query。",
           "docs_visible": true,
           "example": "cli.macro.asof(code=\"$CPI\")",
           "test": {
@@ -20218,6 +20400,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "宏观原生采样期点（如 2026:M08）",
+            "采样节奏与缺口检查",
+            "原生期次对齐"
+          ],
+          "boundary": "原生期点列表（升序、1–48）；期点为 cursor 周期戳格式；数据序列用 query。",
           "docs_visible": true,
           "example": "cli.macro.spots(code=\"$GDP\", n=4)",
           "test": {
@@ -20279,6 +20467,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "宏观指标原生采样频率",
+            "月/季/年频判定",
+            "取数前的频率探针"
+          ],
+          "boundary": "返回 month/quarter/year/day 字符串。",
           "docs_visible": true,
           "example": "cli.macro.sampling_of(code=\"$GDP\")",
           "test": {
@@ -20340,6 +20534,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "中债收益率按期限取最新值",
+            "国债收益率曲线点位",
+            "利差分析基准"
+          ],
+          "boundary": "小数口径（0.0168=1.68%）；curve_name 用披露名（如「中债国债收益率曲线」）+ tenor 列名（如「10年」）。",
           "docs_visible": true,
           "example": "cli.macro.bond_curve(curve_name=\"中债国债收益率曲线\", tenor=\"10年\")",
           "test": {
@@ -20806,6 +21006,12 @@
           "notes": [
             "forex/gold 有数据；sdr/total 上游无生产者，如实标注 available=false 而不是返回空冒充"
           ],
+          "when_to_use": [
+            "外汇/黄金储备可用序列清单",
+            "储备数据可用性核对",
+            "储备项导航"
+          ],
+          "boundary": "sdr/total 上游无生产者标 available=False（不冒充可用）。",
           "docs_visible": true,
           "example": "cli.macro.reserves()",
           "test": {
@@ -20918,6 +21124,12 @@
           "notes": [
             "value 为美元数值（forex 约 3.4e12 量级、gold 约 3e11 量级）；月频，末值可能滞后"
           ],
+          "when_to_use": [
+            "国家外汇储备/黄金储备时序",
+            "储备资产月频序列",
+            "国际收支研究底表"
+          ],
+          "boundary": "date 升序、月频 1..48；kind=forex/gold。",
           "docs_visible": true,
           "example": "cli.macro.reserves_history(kind=\"forex\", n=12)",
           "test": {
@@ -21030,6 +21242,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "储备最新值（外汇/黄金）",
+            "单点储备读数",
+            "月度储备速览"
+          ],
+          "boundary": "dict；无数据返回 None（不返回 0 冒充）；sdr 无数据 nil。",
           "docs_visible": true,
           "example": "cli.macro.reserves_asof(kind=\"forex\")",
           "test": {
@@ -21098,7 +21316,25 @@
               "type": "integer",
               "required": false,
               "default": "0",
-              "desc": "最小重要度（0=不限，1–3 筛 ``importance >= importance``）"
+              "desc": "最小重要度（0=不限，1–3 筛 ``importance >= importance``）",
+              "options": [
+                {
+                  "value": "0",
+                  "desc": "不限"
+                },
+                {
+                  "value": "1",
+                  "desc": "一般及以上"
+                },
+                {
+                  "value": "2",
+                  "desc": "重要及以上"
+                },
+                {
+                  "value": "3",
+                  "desc": "仅极重要"
+                }
+              ]
             },
             {
               "name": "record_type",
@@ -21207,6 +21443,12 @@
             "经济数据 actual/forecast/previous 保持原披露数值配 unit 列自说明（跨国异构指标不做统一换算）；未公布或非经济类条目返回 nil 不补 0",
             "数据版本键缓存：最新入库日变化即换键，高频同参查询走 memo 低成本返回"
           ],
+          "when_to_use": [
+            "全球财经日历（数据公布/大事/休市）",
+            "议息日/财报季事件提醒",
+            "按重要度筛事件"
+          ],
+          "boundary": "date 升序；country 中文名过滤（中国/美国/欧元区，空不限）；importance 筛 ≥N。",
           "docs_visible": true,
           "example": "cli.macro.calendar(importance=3, record_type=\"economic\", limit=5)",
           "test": {
@@ -21395,6 +21637,12 @@
           "notes": [
             "量级界覆盖日元/韩元（每单位约 0.005-0.05）到英镑/欧元（约 8-10）；越界即疑似未归一的每 100 外币原值"
           ],
+          "when_to_use": [
+            "最新中间价/现汇买入价",
+            "单币种汇率速查",
+            "换算基准价（人民币口径）"
+          ],
+          "boundary": "中间价口径 dict（middle/buy/cash_buy）；无数据返回 None；币种 ISO 代码（RMB/CNH 归一 CNY）。",
           "docs_visible": true,
           "example": "cli.fx.rate()",
           "test": {
@@ -21486,6 +21734,12 @@
           "notes": [
             "数据版本键缓存——最新入库日期变化即换键，日内复跑命中缓存"
           ],
+          "when_to_use": [
+            "汇率日线序列（最近 N 根）",
+            "汇率走势分析",
+            "汇率波动观察"
+          ],
+          "boundary": "date 升序；n≤0 归一 30（不是取全部——全历史用 query_bars 的 begin/end）；根数 1..2000。",
           "docs_visible": true,
           "example": "cli.fx.history(n=30)",
           "test": {
@@ -21625,6 +21879,12 @@
           "notes": [
             "begin/end 通过服务端 startTs/endTs 下推（不客户端过滤）；区间无数据返回空数组"
           ],
+          "when_to_use": [
+            "汇率区间日线（begin/end）",
+            "长窗口汇率序列",
+            "回测汇率折算底表"
+          ],
+          "boundary": "date 升序、区间查询（服务端 startTs/endTs 下推）；limit 上限 500（Client 单次上限）。",
           "docs_visible": true,
           "example": "cli.fx.bars(begin=\"2026-01-01\", end=\"2026-03-31\", limit=10)",
           "test": {
@@ -21731,6 +21991,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "在库币种清单",
+            "可查询币种枚举",
+            "汇率数据覆盖面核对"
+          ],
+          "boundary": "ccy/date/middle 三列；只有探到数据的币种（不造 0）。",
           "docs_visible": true,
           "example": "cli.fx.list()",
           "test": {
@@ -21840,6 +22106,12 @@
           "notes": [
             "静态包直读（`xs/data/fred/topics.json`），**零 store 成本**——不知道有哪些 序列时先调它，再按主题取点，避免盲目试 id。"
           ],
+          "when_to_use": [
+            "美宏观精选主题树（11 主题 88 序列）",
+            "宏观序列导航",
+            "按主题找序列 id"
+          ],
+          "boundary": "精选清单（非 FRED 全量）；序列 id 供 search/series_meta/points_asc 使用。",
           "docs_visible": true,
           "example": "cli.us_macro.topics()",
           "test": {
@@ -21997,6 +22269,12 @@
             "只在 88 条精选内匹配，不扫上游全量目录（约 85 万行）——成本差三个数量级。",
             "中文关键词可命中（按精选中文名与说明匹配），不必先知道英文 id。"
           ],
+          "when_to_use": [
+            "美宏观序列关键词检索",
+            "按中文/英文名找序列",
+            "宏观序列发现"
+          ],
+          "boundary": "只在精选序列内检索（空串返回全部精选）；上限 88 条。",
           "docs_visible": true,
           "example": "cli.us_macro.search(keyword=\"回购\", limit=10)",
           "test": {
@@ -22137,6 +22415,12 @@
             "`has_data=false` 表示库里还没有该序列观测（未抓取或需授权），不是「值为 0」。",
             "不返回点序列（避免元信息面拉全历史）；点走 fred.points_asc。"
           ],
+          "when_to_use": [
+            "序列元信息（单位/频率/状态）",
+            "取数前的口径确认",
+            "序列 availability 检查"
+          ],
+          "boundary": "单序列 dict（id/title/units/frequency_short/status 等）；序列 id 大写自动归一。",
           "docs_visible": true,
           "example": "cli.us_macro.series_meta(series_id=\"DGS10\")",
           "test": {
@@ -22249,6 +22533,12 @@
             "**非法日期不再抛异常**：`begin`/`end` 非 YYYY-MM-DD 时视为未提供该端（原来 DATE() 会抛宿主错误 → HTTP 500）。",
             "ranges 的 value 界是**跨序列宽界**（只拦量级灾难）：88 条序列单位各异 （百分数到万亿美元），真实量级以 series_meta 的 units 为准。"
           ],
+          "when_to_use": [
+            "美宏观序列数据点（date 升序）",
+            "宏观时序拉取（GDP/UNRATE/DGS10 等）",
+            "宏观与资产价格对齐底表"
+          ],
+          "boundary": "空值已跳过不补 0；两层上限（Client max_limit=500，更多须 Client(max_limit=None)）；begin/end 可空=全历史。",
           "docs_visible": true,
           "example": "cli.us_macro.points(series_id=\"DGS10\", begin=\"2026-01-01\", end=\"2026-11-30\", limit=10)",
           "test": {
@@ -22357,6 +22647,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "年报审计意见（按年份）",
+            "非标意见筛查",
+            "财报可信度核对"
+          ],
+          "boundary": "按年报返回 {年份: 意见}（cn）；仅审计意见维度。",
           "docs_visible": true,
           "example": "cli.statements.audit(\"600519\")",
           "test": null,
@@ -22493,6 +22789,12 @@
             "空态合同：域未投影/无行时返回 {error: NO_ROWS, ...} 诚实空态，不是 异常；比较期（comparative）行已剔除；scope=\"母公司\" 只显式过滤口径列， 母公司 nil 行保留",
             "coverage 提示：储量域（ops.reserves）首期以铅锌/铜等有色矿山为主 （600497/601212 等已入册；601088/601899 等单位污染面见上游台账）"
           ],
+          "when_to_use": [
+            "年报经营数据卡（产销/产能/储量/采购/客户）",
+            "经营数据结构化提取",
+            "产销量与储量表"
+          ],
+          "boundary": "domain 用 ops_index 枚举；opts 支持 years 过滤/scope 母公司口径/limit；行自带 entity_scope 列。",
           "docs_visible": true,
           "example": "cli.statements.ops(\"600519\", domain=\"ops.reserves\", years=[2024], scope=\"合并\", limit=10)",
           "test": null,
@@ -22767,6 +23069,12 @@
             "目录=数据面已投影域白名单（单点派生），随上游域扩张自动增长 ——调单域卡前先以此枚举可用面",
             "目录中带列清单的域才有二维表可读；仅声明无列目录的域是「声明对齐、 投影待跑」占位（单域卡会诚实返回 NO_ROWS）"
           ],
+          "when_to_use": [
+            "年报经营数据入册目录",
+            "ops 卡的 domain 取值参照",
+            "经营域覆盖面核对"
+          ],
+          "boundary": "行列表=可用域名清单；取数用 ops(domain=…)。",
           "docs_visible": true,
           "example": "cli.statements.ops_domains()",
           "test": null,
@@ -24435,6 +24743,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "分产品收入构成（收入降序）",
+            "产品线营收结构分析",
+            "主营产品占比拆解"
+          ],
+          "boundary": "clean 口径优先（raw=上游原表）；行按收入降序；额=元、占比/毛利率=小数；披露缺失维度的公司返回空。",
           "docs_visible": true,
           "example": "cli.segments.products(\"000333\", limit=10)",
           "test": {
@@ -24559,6 +24873,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "分业务线收入构成",
+            "业务板块营收拆解",
+            "多元化公司业务结构分析"
+          ],
+          "boundary": "行按收入降序；opts 同 query_products（source clean|raw）；披露缺失返回空。",
           "docs_visible": true,
           "example": "cli.segments.business(\"600519\", limit=10)",
           "test": {
@@ -24671,6 +24991,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "境内外收入拆分",
+            "海外收入占比分析",
+            "地缘敞口（内外销结构）"
+          ],
+          "boundary": "clean 口径返回 MAP（domestic/overseas 各含 tr/pct/margin/yoy）；raw 口径为行表；披露缺失返回空。",
           "docs_visible": true,
           "example": "cli.segments.region(\"600519\", limit=10)",
           "test": {
@@ -24786,6 +25112,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "主营标签占比（行业归类）",
+            "主营构成占比速览",
+            "行业归属校验"
+          ],
+          "boundary": "固定标签口径（source 不适用）；tr/cost 恒 0、margin 为 None——只取占比列。",
           "docs_visible": true,
           "example": "cli.segments.income(\"600519\", limit=10)",
           "test": {
@@ -24939,6 +25271,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "分部四维合并快照（overview/income/region/product/business）",
+            "经营构成一页卡",
+            "披露覆盖度与分部数据同屏"
+          ],
+          "boundary": "一次取数四维合并 dict；各维有无数据先看 coverage；opts 同 query_products。",
           "docs_visible": true,
           "example": "cli.segments.snapshot(\"600519\")",
           "test": {
@@ -25101,6 +25439,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "这家公司分部披露了哪些维度",
+            "分部数据可用性预检",
+            "has_* 布尔矩阵"
+          ],
+          "boundary": "四维布尔（has_income/has_region/has_products/has_business）；纯预检不返回数据。",
           "docs_visible": true,
           "example": "cli.segments.coverage(\"600519\")",
           "test": {
@@ -25177,6 +25521,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "清洗口径可用报告期",
+            "分部数据的期次探针",
+            "clean_last/clean_last_q4 查询"
+          ],
+          "boundary": "仅清洗口径期次（{clean_last, clean_last_q4}）；取数前用本接口锚定可用期。",
           "docs_visible": true,
           "example": "cli.segments.periods(\"600519\")",
           "test": {
@@ -25261,6 +25611,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "估值历史均值/中位/分位（窗口统计）",
+            "当前估值在历史中的位置",
+            "贵不贵的量化参照"
+          ],
+          "boundary": "窗口 3y/5y/10y（引擎按日历月回溯，深度受上市时长限制，实际长度以返回为准）；分位=小数。",
           "docs_visible": true,
           "example": "cli.valuation.hist_stats(\"600519\", metric=\"pe\", window=\"3y\")",
           "test": {
@@ -25384,6 +25740,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "单票区间估值序列（pe_ttm/pb/total_mv…）",
+            "估值时序底表",
+            "估值因子回补"
+          ],
+          "boundary": "单票区间序列（fields 投影）；额=元、率=小数；多票批量用 daily_basic_multi。",
           "docs_visible": true,
           "example": "cli.valuation.daily_basic(\"600519\", begin=\"2026-01-01\", end=\"2026-03-31\")",
           "test": {
@@ -25525,6 +25887,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "多票区间估值批量（一次取数）",
+            "组合估值因子批量回补",
+            "横截面估值对比"
+          ],
+          "boundary": "多票 × 区间一次取数（免逐票批量，EC 仍按票计价）；字段投影 fields；额=元、率=小数。",
           "docs_visible": true,
           "example": "cli.valuation.daily_basic_multi(symbols=[\"600519\", \"000001\"], begin=\"2026-11-01\", end=\"2026-11-18\", fields=[\"pe_ttm\"])",
           "test": {
@@ -26610,6 +26978,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "机构盈利预测明细（机构/研究员/净利/评级）",
+            "分机构预测对照",
+            "分析师跟踪底表"
+          ],
+          "boundary": "机构披露口径；year_mark A=实际 E=预测；汇总用 query_forecast。",
           "docs_visible": true,
           "example": "cli.estimates.query_forecast_detail(\"600519\", limit=10)",
           "test": {
@@ -27012,6 +27386,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "综合评级与买卖家数（按窗口）",
+            "评级变化统计",
+            "卖方共识倾向"
+          ],
+          "boundary": "窗口聚合口径；机构明细用 query_forecast_detail。",
           "docs_visible": true,
           "example": "cli.estimates.query_rating(\"600519\", limit=10)",
           "test": {
@@ -27156,6 +27536,12 @@
             "行业码为数据源行业口径（非申万/中信），无对照表——用返回的 industry 名反查",
             "清洗腿当前无日更调度承载（周更采集 + 手动清洗维持），详见 docs/BACKLOG.md 研报链条目"
           ],
+          "when_to_use": [
+            "个股研报列表（标题/机构/链接）",
+            "行业/策略/宏观研报检索",
+            "研报覆盖度跟踪"
+          ],
+          "boundary": "四腿入口：个股传股票码、行业传数字行业码（数据源口径如 481）、策略/宏观不传 sym；report_type 大小写归一、未知值回空；limit 1~500。",
           "docs_visible": true,
           "example": "cli.estimates.query_reports(\"600519\", limit=10)",
           "test": {
@@ -27902,6 +28288,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "全市场最近有哪些公告",
+            "公告流扫描（cn/hk）",
+            "按类型正则扫全市场公告"
+          ],
+          "boundary": "date 升序（cn/hk）；market 缺省 cn；window/limit 截断；单票列表用 query_by_symbol。",
           "docs_visible": true,
           "example": "cli.notice.recent(window=\"3m\", keyword=\"回购\", limit=10)",
           "test": {
@@ -28104,6 +28496,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "按类别查公告（如回购）",
+            "公告分类筛查",
+            "回购/减持等主题公告流"
+          ],
+          "boundary": "类别为平台归类键（类别清单用 categories/type_keys）；date 升序；market 缺省 cn（港/美股显式传）。",
           "docs_visible": true,
           "example": "cli.notice.by_category(category=\"回购\", window=\"3m\", limit=10)",
           "test": {
@@ -28500,6 +28898,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "某天全市场发了哪些公告",
+            "财报季单日公告扫榜",
+            "重大事件日的公告全览"
+          ],
+          "boundary": "单日截面（YYYY-MM-DD）；market 缺省 cn（港/美股显式传）；区间查询用 query_find。",
           "docs_visible": true,
           "example": "cli.notice.on_date(date=\"2026-06-30\", keyword=\"回购\", limit=10)",
           "test": {
@@ -28714,6 +29118,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "读公告正文（已提取文本）",
+            "正文内容预览",
+            "标题之外的正文检索底料"
+          ],
+          "boundary": "依赖正文提取链路（未覆盖返回引导）；列表入口用 query_by_symbol/recent。",
           "docs_visible": true,
           "example": "cli.notice.read_text(\"600519\", date=\"2026-10-31\")",
           "test": {
@@ -28789,6 +29199,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "这只票最近有没有回购公告",
+            "回购信号布尔筛查",
+            "回购事件监控（窗口内）"
+          ],
+          "boundary": "窗口内布尔判定（非公告明细）；明细走 query_by_symbol + type_regex。",
           "docs_visible": true,
           "example": "cli.notice.has_buyback(\"600519\", window=\"3m\")",
           "test": {
@@ -28852,6 +29268,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "这只票最近有没有减持公告",
+            "减持信号布尔筛查",
+            "减持风险监控（窗口内）"
+          ],
+          "boundary": "窗口内布尔判定；明细走 query_by_symbol + type_regex（减持类目）。",
           "docs_visible": true,
           "example": "cli.notice.has_reduction(\"600519\", window=\"3m\")",
           "test": {
@@ -28902,6 +29324,12 @@
           "notes": [
             "类目表含简繁对照，同一类目可扫 A股 + 港股表；配合 query_* 的 type_regex 参数使用"
           ],
+          "when_to_use": [
+            "公告类目键列表",
+            "category/type_regex 合法取值参照",
+            "分类覆盖面核对"
+          ],
+          "boundary": "类目键静态清单；query_by_category 的 category 与 type_regex 由此取值。",
           "docs_visible": true,
           "example": "cli.notice.categories()",
           "test": {
@@ -28959,6 +29387,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "type_regex 写法示例",
+            "公告分类正则调试",
+            "正则筛选参照"
+          ],
+          "boundary": "type_regex 的语法/示例参照；配合 query_by_symbol/query_recent 使用。",
           "docs_visible": true,
           "example": "cli.notice.category_regex(key=\"buyback\")",
           "test": {
@@ -29073,6 +29507,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "定期报告列表（报告期/标题/PDF 链接）",
+            "财报原文入口",
+            "type_key 分类筛选"
+          ],
+          "boundary": "type_key 取值域见 enum（annual/semi/quarter/all 等，以 enum 与报告期为口径）；最新一条用 latest。",
           "docs_visible": true,
           "example": "cli.filings.list(\"600519\", kind=\"annual\", limit=10)",
           "test": {
@@ -29212,6 +29652,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "最新一条定期报告（PDF 入口）",
+            "最近财报速取",
+            "披露状态确认"
+          ],
+          "boundary": "最新一条单行；历史列表用 query；type_key 同 query。",
           "docs_visible": true,
           "example": "cli.filings.latest(\"600519\", kind=\"annual\")",
           "test": {
@@ -29444,6 +29890,12 @@
           "notes": [
             "text_chars 上限按巨型年报实测放宽（2026-11-24：单篇 1,450 万字符 > 旧上限 1e7）"
           ],
+          "when_to_use": [
+            "检索 PDF 文档元数据",
+            "按公司/标题/日期窗找文档",
+            "公告 PDF 池检索"
+          ],
+          "boundary": "元数据检索（不含正文）；按更新时间降序；正文提取用 read_text/read_markdown。",
           "docs_visible": true,
           "example": "cli.pdf_doc.search(kind=\"annual\", limit=10)",
           "test": {
@@ -29737,6 +30189,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "读 PDF 提取正文（前 4000 字预览）",
+            "公告正文快速预览",
+            "全文提取前的预检"
+          ],
+          "boundary": "纯读、未就绪不入队（要触发转换走 status 的 convert_policy）；file_key 与 source_url 至少给一个。",
           "docs_visible": true,
           "example": "cli.pdf_doc.read_text(file_key=\"df5d5c6c7932f148d290f4903e60577af9a9cda2\")",
           "test": {
@@ -29870,6 +30328,12 @@
           "notes": [
             "优先返回经营评述（rpt_txt_mda，按 stock+period 命中）；全量 report.md 在 财报抽取管线缓存，本接口返回挂接信息"
           ],
+          "when_to_use": [
+            "读财报 markdown 挂接",
+            "经营评述文本",
+            "结构化财报正文"
+          ],
+          "boundary": "file_key / source_url / stock_code 至少给一个（stock_code+period 用于定期报告定位）；未就绪含 error/note 引导。",
           "docs_visible": true,
           "example": "cli.pdf_doc.read_markdown(file_key=\"24ee091286398acebd9c44f354b64b8a73f8522f\")",
           "test": {
@@ -29995,6 +30459,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "文档转换状态查询",
+            "转换策略（convert_policy）确认",
+            "异步任务（task）跟踪"
+          ],
+          "boundary": "状态行（status/convert_policy/kind/has_markdown/task）；只查不触发。",
           "docs_visible": true,
           "example": "cli.pdf_doc.status(file_key=\"24ee091286398acebd9c44f354b64b8a73f8522f\")",
           "test": {
@@ -30174,6 +30644,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "按原文链接找文档行",
+            "URL 反查文档键",
+            "外部链接对账"
+          ],
+          "boundary": "精确 URL 匹配，无则 None。",
           "docs_visible": true,
           "example": "cli.pdf_doc.find_by_url(url=\"pdf_doc://filing/600519/2021-12-31\")",
           "test": {
@@ -30369,6 +30845,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "按文档键找文档行",
+            "file_key 反查元数据",
+            "键存在性校验"
+          ],
+          "boundary": "精确 file_key 匹配，无则 None。",
           "docs_visible": true,
           "example": "cli.pdf_doc.find_by_key(file_key=\"24ee091286398acebd9c44f354b64b8a73f8522f\")",
           "test": {
@@ -30582,6 +31064,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "业绩预告历史（净利/扣非/营收区间）",
+            "预告修正轨迹复盘",
+            "业绩披露节奏分析"
+          ],
+          "boundary": "预告区间+同比+修正轨迹；金额与区间为披露原文口径；历史序列，最新一笔用 yjyg_latest。",
           "docs_visible": true,
           "example": "cli.forecast.yjyg(\"600519\", limit=10)",
           "test": {
@@ -30869,6 +31357,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "最新一期业绩预告",
+            "预告速览单行",
+            "预告同比区间速读"
+          ],
+          "boundary": "最新一笔单行；无预告返回空/None；历史轨迹用 yjyg_rows。",
           "docs_visible": true,
           "example": "cli.forecast.yjyg_latest(\"600519\")",
           "test": {
@@ -31023,6 +31517,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "业绩快报历史序列",
+            "快报 vs 预告 vs 正式报对照",
+            "快报营收/净利单列抽取"
+          ],
+          "boundary": "快报披露口径（未经审计）；历史序列，最新用 yjkb_latest。",
           "docs_visible": true,
           "example": "cli.forecast.yjkb(\"600519\", limit=10)",
           "test": {
@@ -31210,6 +31710,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "最新一期业绩快报",
+            "快报单行速览",
+            "未经审计的最近业绩"
+          ],
+          "boundary": "最新一笔单行（未经审计口径）；历史用 yjkb_rows。",
           "docs_visible": true,
           "example": "cli.forecast.yjkb_latest(\"600519\")",
           "test": {
@@ -31334,6 +31840,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "历史财报预约披露时间（计划 vs 实际）",
+            "披露迟到/提前分析",
+            "披露日历复盘"
+          ],
+          "boundary": "报告期/计划披露日/实际日三列；预约可变更（以最新计划为准）。",
           "docs_visible": true,
           "example": "cli.forecast.disclosure_history(\"600519\", limit=10)",
           "test": {
@@ -31461,6 +31973,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "下次财报什么时候披露",
+            "预约披露日提醒",
+            "财报季时间锚点"
+          ],
+          "boundary": "下次预约单行（预约日可变更）；历史用 disclosure_rows。",
           "docs_visible": true,
           "example": "cli.forecast.next_disclosure(\"600519\")",
           "test": {
@@ -31638,6 +32156,12 @@
           "notes": [
             "输出为规范化的扁平行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date），不再嵌套 props"
           ],
+          "when_to_use": [
+            "这只票历年分红明细",
+            "除权除息日与每股分红史",
+            "分红节奏（年度/中期）梳理"
+          ],
+          "boundary": "ex_date 升序；dps=元/股、payout_ratio=小数；limit 截断；TTM 口径用快照族接口。",
           "docs_visible": true,
           "example": "cli.dividend.history(\"600519\", limit=10, begin=\"2024-01-01\", end=\"2026-12-01\")",
           "test": {
@@ -31871,6 +32395,12 @@
           "notes": [
             "输出为规范化的扁平行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date），不再嵌套 props"
           ],
+          "when_to_use": [
+            "这只票历年分红明细",
+            "除权除息日与每股分红史",
+            "分红节奏（年度/中期）梳理"
+          ],
+          "boundary": "ex_date 升序；dps=元/股、payout_ratio=小数；limit 截断；TTM 口径用快照族接口。",
           "docs_visible": true,
           "example": "cli.dividend.last(\"600519\")",
           "test": {
@@ -31940,6 +32470,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "按财报期看每股分红",
+            "报告期口径的 DPS",
+            "分红与业绩同表对照"
+          ],
+          "boundary": "报告期口径单值（元/股）；分红史序列用 query_list。",
           "docs_visible": true,
           "example": "cli.dividend.dps(\"600519\")",
           "test": {
@@ -32001,6 +32537,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "窗口期分红统计（近 1/3/5/10 年）",
+            "分红稳定性量化",
+            "股息政策长周期观察"
+          ],
+          "boundary": "窗口聚合口径（_window 族）；率=小数、额=元；明细史用 history。",
           "docs_visible": true,
           "example": "cli.dividend.window_stats(\"600519\", window=\"3m\")",
           "test": {
@@ -32260,6 +32802,12 @@
           "notes": [
             "股息率 = TTM 分红总额 / 最新市值；数值为小数口径"
           ],
+          "when_to_use": [
+            "这只票当前 TTM 股息率",
+            "股息率速查（小数）",
+            "高股息筛选的基准值"
+          ],
+          "boundary": "TTM 分红总额 / 最新市值（小数，0.0396=3.96%）；无分红记录返回 None；分位与趋势用 snapshot。",
           "docs_visible": true,
           "example": "cli.dividend.yield_ttm(\"600519\")",
           "test": {
@@ -32316,6 +32864,12 @@
           "notes": [
             "派息率 = TTM 分红 / 归母净利 TTM；数值为小数口径"
           ],
+          "when_to_use": [
+            "这只票当前派息率（分红/净利）",
+            "派息可持续性速览",
+            "分红政策强度评估"
+          ],
+          "boundary": "TTM 分红 / 归母净利 TTM（小数，0.799=79.9%）；净利为负时口径失真（见 notes）；快照全貌用 snapshot。",
           "docs_visible": true,
           "example": "cli.dividend.payout_ttm(\"600519\")",
           "test": {
@@ -32391,6 +32945,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "分红质量优（高股息+派息可持续）筛选",
+            "红利质量策略因子",
+            "可持续分红标的池"
+          ],
+          "boundary": "高股息 + 派息可持续的组合判定，阈值可调；单票布尔判定；评分/排名用 rating。",
           "docs_visible": true,
           "example": "cli.dividend.screen_quality(\"600519\")",
           "test": {
@@ -32452,6 +33012,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "高股息个股筛选",
+            "股息率超阈值名单",
+            "红利策略底表"
+          ],
+          "boundary": "min_yield 为小数（0.04=4%）；单票布尔判定（非全市场榜单——全市场请配合 screener.query 或逐池遍历）。",
           "docs_visible": true,
           "example": "cli.dividend.screen_high_yield(\"600519\")",
           "test": {
@@ -32520,6 +33086,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "低估+高股息双条件筛选",
+            "价值+红利复合策略因子",
+            "估值分位门槛下的高息名单"
+          ],
+          "boundary": "min_yield（小数）+ min_pct（估值分位门槛）双阈值；单票布尔判定。",
           "docs_visible": true,
           "example": "cli.dividend.screen_undervalued_yield(\"600519\")",
           "test": {
@@ -32569,7 +33141,25 @@
               "type": "string",
               "required": false,
               "default": null,
-              "desc": "档位过滤 ``strong``(≥75)/``good``(≥60)/``watch``(≥45)/``avoid``"
+              "desc": "档位过滤 ``strong``(≥75)/``good``(≥60)/``watch``(≥45)/``avoid``",
+              "options": [
+                {
+                  "value": "strong",
+                  "desc": "强档（评分最优）"
+                },
+                {
+                  "value": "good",
+                  "desc": "良好档"
+                },
+                {
+                  "value": "watch",
+                  "desc": "观察档"
+                },
+                {
+                  "value": "avoid",
+                  "desc": "回避档"
+                }
+              ]
             },
             {
               "name": "industry",
@@ -32702,6 +33292,12 @@
             "排序 = 股息分(0.6×TTM+0.4×近3年最低) 降序，过资格门块在前、未过块沉底",
             "memo 直读零冷算（全市场评分循环在 cron 物化侧，分 5 片防 fuel 顶）"
           ],
+          "when_to_use": [
+            "全市场收息排行（评分榜）",
+            "高股息组合排名",
+            "收息评分筛选"
+          ],
+          "boundary": "信封 {ok, as_of, data.rows, meta}；top_n 上限 100；grade 档位 strong/good/watch/avoid；行业过滤 industry.SXX/SXX/申万一级中文名；mv 为亿元（域内豁免）。",
           "docs_visible": true,
           "example": "cli.dividend.rating(top_n=10)",
           "test": {
@@ -33794,6 +34390,12 @@
           "notes": [
             "预告行无确定除息日不入库（清洗层过滤）；ex_date 升序单键排序，二级排序调用方补"
           ],
+          "when_to_use": [
+            "分红日历（除权除息日程）",
+            "未来分红事件提醒",
+            "股权登记日/除息日跟踪"
+          ],
+          "boundary": "信封 {ok, as_of, events, stocks, meta}；cal_from/cal_to 缺省当月 1 日~月末；cal_codes 可选过滤。",
           "docs_visible": true,
           "example": "cli.dividend.calendar(codes=[\"$PE_TTM_LAST\", \"$ROE_TTM_LAST\"])",
           "test": {
@@ -33932,6 +34534,12 @@
             "全部小数；股息贡献 = hfq 后复权 − nr 不复权（差值口径，含再投效应）",
             "monthly 行带 close_nr/close_hfq/yield_ttm 供阈值触达判定"
           ],
+          "when_to_use": [
+            "N 年持有收益拆解（股息 vs 价差）",
+            "收息策略归因",
+            "≤10 票组合收益分解"
+          ],
+          "boundary": "≤10 票批量（超出截断并标 truncated）；years 3/5/10（缺省 10）；单票原生 MAP 用 decomp_one。",
           "docs_visible": true,
           "example": "cli.dividend.decomp(symbols=[\"600519\", \"000001\"], years=3)",
           "test": {
@@ -39441,6 +40049,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "进行中契约套利机会看板",
+            "要约收购/吸收合并交易一览",
+            "套利事件与报价同屏"
+          ],
+          "boundary": "信封 data.deals/data.quotes（进行中交易，非历史全集）；单票条款用 query。",
           "docs_visible": true,
           "example": "cli.workout.board()",
           "test": {
@@ -39689,6 +40303,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "单票契约套利条款（规范化行）",
+            "要约收购条款明细",
+            "套利公式参数底表"
+          ],
+          "boundary": "规范化条款行（单票）；看板全览用 board。",
           "docs_visible": true,
           "example": "cli.workout.query(\"600567\")",
           "test": {

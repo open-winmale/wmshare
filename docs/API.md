@@ -1157,6 +1157,14 @@ cli.moneyflow.market(limit=5)
 
 个股两融历史（DataFrame：trade_date/fin_buy_amt/fin_repay_amt/fin_balance/…，升序）。
 
+**适用场景**
+
+- 个股两融历史（融资买入/偿还/余额）
+- 杠杆资金动向时序
+- 两融余额占流通市值比
+
+**边界**：DataFrame trade_date 升序；额=元、率=小数；标的名单用 universe。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -1189,6 +1197,14 @@ cli.margin.query("600519", limit=10)
 
 最新一日两融单行，字段同 ``query()``。
 
+**适用场景**
+
+- 最新一日两融单行
+- 单票两融速览
+- 融资余额当前值
+
+**边界**：最新一行、字段同 query；序列用 query。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -1216,6 +1232,14 @@ cli.margin.latest("600519")
 #### `cli.margin.market_summary` — 市场级两融汇总
 
 市场级两融汇总（DataFrame：trade_date/exchange/fin_buy_amt/…，升序）。
+
+**适用场景**
+
+- 市场级两融汇总（分交易所）
+- 两融余额大盘走势
+- 杠杆情绪水平监控
+
+**边界**：trade_date/exchange 升序；额=元；个股用 query。
 
 **输入参数**
 
@@ -1248,6 +1272,14 @@ cli.margin.market_summary(limit=6)
 
 两融标的名单（DataFrame：security_code/security_name/exchange/in_date/out_date/…）。
 
+**适用场景**
+
+- 两融标的名单
+- 可融资融券标的池
+- 两融 universe 底表
+
+**边界**：security_code/name/exchange/in_date 列；名单随交易所调整（时效见域说明）。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -1279,6 +1311,14 @@ cli.margin.universe(limit=20)
 #### `cli.calendar.days` — 交易日历区间
 
 区间内交易日（DataFrame：date 升序；跨年自动合并年档）。
+
+**适用场景**
+
+- 区间内交易日列表
+- 交易日/自然日换算
+- 回测日历底表
+
+**边界**：date 升序、跨年自动合并年档；节假日调休以交易所日历为准。
 
 **输入参数**
 
@@ -1350,6 +1390,14 @@ cli.calendar.next(date="2026-01-30", n=3)
 #### `cli.stocks.list` — 全市场证券列表
 
 全市场证券列表（当前市场；A≈5.7k / 港≈2.8k / 美≈5.3k 行，排序不保证）。
+
+**适用场景**
+
+- 全市场证券列表（代码池）
+- 筛选器标的全集
+- 批量任务的标的清单底表
+
+**边界**：当前市场全量截面（A≈5.7k / 港≈2.8k / 美≈5.3k 行），排序不保证——按代码处理前自行排序；含退市标识列；状态时间线用 lifecycle。
 
 **输入参数**：无。
 
@@ -1566,6 +1614,14 @@ cli.stocks.lifecycle("600519")
 #### `cli.stocks.industries` — 行业目录
 
 行业目录（standard: sw2021 申万 \| hsi 恒生）。
+
+**适用场景**
+
+- 行业分类目录（申万/恒生树）
+- 行业下拉框选项
+- 行业节点代码查询
+
+**边界**：standard 两套分类树（节点代码供 industry_members 使用）。
 
 **输入参数**
 
@@ -3099,6 +3155,14 @@ cli.cbond.figures(payload, "/tmp/cb", date="20261107")  # 需 wmshare[figures]
 
 可用指数键列表（``members``/``weights``/``valuation`` 的 key 取值域）。
 
+**适用场景**
+
+- 可用指数键列表
+- members/weights/valuation 的 key 取值域
+- 指数键下拉枚举
+
+**边界**：键可见性按会话市场（冲突 cn 胜出）；未注册键上游 500（SDK 以 ServerError 透出，不降级空表）。
+
 **输入参数**：无。
 
 **输出**：ARR · 指数键
@@ -3112,6 +3176,14 @@ cli.index.keys()
 #### `cli.index.members` — 指数成分
 
 指数成分股（含市值/估值中枢，可按 mv/pe/pb/roe/ps 排序）。
+
+**适用场景**
+
+- 指数成分股名单
+- 成分按市值/估值排序
+- 成分调整观察
+
+**边界**：含市值/估值中枢；可按 mv/pe/pb/roe/ps 排序；历史成分用 members_history。
 
 **输入参数**
 
@@ -3164,6 +3236,14 @@ cli.index.members_history(key="index.hs300", begin="2026-11-01", end="2026-12-02
 #### `cli.index.weights` — 指数权重股
 
 指数权重股（披露权重降序；weight 为小数，0.071 = 7.1%）。
+
+**适用场景**
+
+- 指数权重股（披露权重降序）
+- 权重集中度分析
+- 权重因子底表
+
+**边界**：weight 小数（0.071=7.1%）；未注册键上游 500（先 keys/universe_keys 校验）。
 
 **输入参数**
 
@@ -3238,7 +3318,7 @@ cli.index.valuation(key="index.hs300", points=12)
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `key` | string | 是 | — | 指数/行业/红利键（见 ``universe_keys()``） |
-| `window` | string | 否 | `'5y'` | 分位窗口 ``3y``/``5y``/``10y``，默认 ``5y`` |
+| `window` | string | 否 | `'5y'` | 分位窗口 ``3y``/``5y``/``10y``，默认 ``5y``<br>取值：`3y`—近 3 年分位、`5y`—近 5 年分位、`10y`—近 10 年分位 |
 
 **输出字段**
 
@@ -3269,6 +3349,14 @@ cli.index.trend(key="index.hs300", window="5y")
 #### `cli.index.universe_keys` — 指数域可用键
 
 指数域可用键（榜单/估值场景的推荐取值域，按组返回）。
+
+**适用场景**
+
+- 指数域可用键（按组）
+- 榜单/估值场景推荐键域
+- dividend/all 组键枚举
+
+**边界**：按组返回（dividend 红利类 / all 三组并集）；与 keys 的差异见各自键集。
 
 **输入参数**
 
@@ -3435,6 +3523,14 @@ cli.futures.bars(fut_code="AL.SHF", freq="m")
 
 主力换月映射（主力连续码 → 当日实际合约；date 升序）。
 
+**适用场景**
+
+- 主力连续码对应哪只实际合约
+- 换月事件日期序列
+- 连续价差与真实合约对齐
+
+**边界**：date 升序映射（换月事件≈每年 4-6 次）；映射历史不可变、复跑走指纹缓存；begin/end 可空=全历史。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -3460,6 +3556,14 @@ cli.futures.mapping("RB.SHF", begin="2025-01-01", end="2026-12-01")
 #### `cli.futures.receipts` — 交易所仓单快照
 
 交易所仓单快照（SHFE/CZCE/GFEX；按业务月，月份空=最新月）。
+
+**适用场景**
+
+- 交易所仓单（库存）快照
+- SHFE/CZCE/GFEX 库存变化
+- 商品库存周期跟踪
+
+**边界**：SHFE/CZCE/GFEX 三所；按业务月（REPLACE 写入只留当月最后一次抓取，非逐日历史）；月份空=最新月。
 
 **输入参数**
 
@@ -3490,6 +3594,14 @@ cli.futures.receipts(month="202611")
 #### `cli.futures.holding` — 期货每日持仓排名
 
 期货每日持仓排名（按合约查会员排名）。
+
+**适用场景**
+
+- 合约会员持仓排名（多空榜）
+- 主力席位动向
+- 持仓集中度分析
+
+**边界**：按合约查会员排名；contract 空=全市场按上游顺序截 limit；量=手/张（上游原值）；给 contract 时按成交量降序取前 limit。
 
 **输入参数**
 
@@ -3522,6 +3634,14 @@ cli.futures.holding(contract="CU", limit=10)
 #### `cli.futures.settle` — 期货每日结算参数
 
 期货每日结算参数（结算价/手续费/保证金率）。
+
+**适用场景**
+
+- 合约结算价/手续费/保证金率
+- 保证金比例监控
+- 交易成本测算底表
+
+**边界**：contract 支持合约码（CU2612.SHF）或品种前缀（CU）；空=全市场；比率=上游原值不做换算。
 
 **输入参数**
 
@@ -3562,6 +3682,14 @@ cli.futures.settle(contract="CU")
 
 在库现货品种清单（探不到的不出现，不造 0）。
 
+**适用场景**
+
+- 金交所在库现货品种清单
+- 品种码枚举（Au99.99/Au(T+D) 等）
+- 数据覆盖面核对
+
+**边界**：只有探到数据的品种（探不到不出现、不造 0）。
+
 **输入参数**：无。
 
 **输出字段**
@@ -3582,6 +3710,14 @@ cli.gold.symbols()
 #### `cli.gold.bars` — 金交所现货日线
 
 现货日线窗口（最近 N 根，date 升序）。
+
+**适用场景**
+
+- 现货黄金/白银日线（最近 N 根）
+- 贵金属行情序列
+- 金银比计算底表
+
+**边界**：date 升序；code 为品种码（Au99.99/Au(T+D)/Ag(T+D)/Pt99.95，带 .SGE 后缀也接受，大小写敏感）；limit≤0 归一 60（非取全部，全历史用 query_bars）。
 
 **输入参数**
 
@@ -3613,6 +3749,14 @@ cli.gold.bars("Au99.99", n=30)
 #### `cli.gold.query_bars` — 金交所现货区间日线
 
 现货区间日线（begin/end 可空；服务端 startTs/endTs 下推）。
+
+**适用场景**
+
+- 现货区间日线（begin/end）
+- 长窗口贵金属序列
+- 回测价格底表
+
+**边界**：区间查询（服务端 startTs/endTs 下推）；limit 上限 2000；品种码大小写敏感（勿传 AU99.99）。
 
 **输入参数**
 
@@ -3653,6 +3797,14 @@ cli.gold.query_bars("Au99.99", begin="2026-01-01", end="2026-03-31", limit=10)
 
 标的全部期权合约主档（快照日缺省=最新；含已摘牌合约）。
 
+**适用场景**
+
+- 标的全部期权合约主档
+- 期权链合约枚举
+- 含已摘牌合约的历史核查
+
+**边界**：快照日缺省=最新、含已摘牌合约；underlying 必须带 .SH/.SZ 后缀（可带 OP 前缀，裸 6 位受控报错）。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -3687,6 +3839,14 @@ cli.option.contracts(underlying="510050.SH")
 
 单合约期权日行情（最近 N 个交易日，date 升序）。
 
+**适用场景**
+
+- 单合约期权日行情（最近 N 日）
+- 期权价格序列
+- 隐含波动率分析的底表
+
+**边界**：date 升序、上限 1000（超限受控报错）；合约码后缀路由交易所（.SH/.SZ/.CFX）。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -3718,6 +3878,14 @@ cli.option.bars(contract="10004567.SH", limit=20)
 #### `cli.option.chain` — 标的期权T型截面
 
 标的期权 T 型截面（主档 × 当日行情合并，行权价升序 C/P 分组）。
+
+**适用场景**
+
+- 标的期权 T 型报价（行权价 × C/P）
+- 期权链截面分析
+- Greek/持仓量截面底表
+
+**边界**：主档 × 当日行情合并，行权价升序 C/P 分组；limit 截前 N 行（上限 500 超限受控报错）。
 
 **输入参数**
 
@@ -3759,6 +3927,14 @@ cli.option.chain(underlying="510050.SH", limit=20)
 
 宏观指标时序（信封：data.series 为 DataFrame，sas 升序）。
 
+**适用场景**
+
+- 宏观指标时序（$CPI 等）
+- 宏观序列拉取（sas 升序）
+- 宏观与资产价格对照底表
+
+**边界**：信封 data.series（sas 升序）；n 1–48；code 自动归一（cpi→$CPI）；码表见指标目录。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -3788,6 +3964,14 @@ cli.macro.query(code="$CPI", n=6)
 
 宏观指标最新一期值（无数据返回 None；人口类序列勿用）。
 
+**适用场景**
+
+- 宏观指标最新一期值
+- 单点宏观读数（CPI/PMI 等）
+- 宏观最新值速查
+
+**边界**：最新一期单值（无数据 None；人口类序列勿用）；时序用 query。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -3805,6 +3989,14 @@ cli.macro.asof(code="$CPI")
 #### `cli.macro.spots` — 宏观原生期点
 
 宏观指标原生采样期点（升序，如 ["2026:M08", "2026:M09"]）。
+
+**适用场景**
+
+- 宏观原生采样期点（如 2026:M08）
+- 采样节奏与缺口检查
+- 原生期次对齐
+
+**边界**：原生期点列表（升序、1–48）；期点为 cursor 周期戳格式；数据序列用 query。
 
 **输入参数**
 
@@ -3825,6 +4017,14 @@ cli.macro.spots(code="$GDP", n=4)
 
 宏观指标原生采样频率："month"/"quarter"/"year"/"day"。
 
+**适用场景**
+
+- 宏观指标原生采样频率
+- 月/季/年频判定
+- 取数前的频率探针
+
+**边界**：返回 month/quarter/year/day 字符串。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -3842,6 +4042,14 @@ cli.macro.sampling_of(code="$GDP")
 #### `cli.macro.bond_curve` — 中债收益率按期限
 
 中债收益率按曲线名+期限取最新值（小数口径，0.0168 = 1.68%）。
+
+**适用场景**
+
+- 中债收益率按期限取最新值
+- 国债收益率曲线点位
+- 利差分析基准
+
+**边界**：小数口径（0.0168=1.68%）；curve_name 用披露名（如「中债国债收益率曲线」）+ tenor 列名（如「10年」）。
 
 **输入参数**
 
@@ -3976,6 +4184,14 @@ cli.macro.phone_share(brand="小米", field="share")
 
 储备项清单（DataFrame；含可用性——sdr/total 上游无生产者标 available=False）。
 
+**适用场景**
+
+- 外汇/黄金储备可用序列清单
+- 储备数据可用性核对
+- 储备项导航
+
+**边界**：sdr/total 上游无生产者标 available=False（不冒充可用）。
+
 **输入参数**：无。
 
 **输出字段**
@@ -3998,6 +4214,14 @@ cli.macro.reserves()
 #### `cli.macro.reserves_history` — 储备时序
 
 储备时序（DataFrame，date 升序）。
+
+**适用场景**
+
+- 国家外汇储备/黄金储备时序
+- 储备资产月频序列
+- 国际收支研究底表
+
+**边界**：date 升序、月频 1..48；kind=forex/gold。
 
 **输入参数**
 
@@ -4024,6 +4248,14 @@ cli.macro.reserves_history(kind="forex", n=12)
 
 储备最新值（dict；无数据返回 None——不返回 0 冒充）。
 
+**适用场景**
+
+- 储备最新值（外汇/黄金）
+- 单点储备读数
+- 月度储备速览
+
+**边界**：dict；无数据返回 None（不返回 0 冒充）；sdr 无数据 nil。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -4049,6 +4281,14 @@ cli.macro.reserves_asof(kind="forex")
 
 全球财经日历——经济数据公布、重大事件、交易所休市与专题会议（DataFrame，date 升序）。
 
+**适用场景**
+
+- 全球财经日历（数据公布/大事/休市）
+- 议息日/财报季事件提醒
+- 按重要度筛事件
+
+**边界**：date 升序；country 中文名过滤（中国/美国/欧元区，空不限）；importance 筛 ≥N。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -4056,7 +4296,7 @@ cli.macro.reserves_asof(kind="forex")
 | `begin` | string | 否 | `None` | 开始日期 YYYY-MM-DD（可空） |
 | `end` | string | 否 | `None` | 结束日期 YYYY-MM-DD（可空） |
 | `country` | string | 否 | `''` | 国家/地区中文名（如 ``"中国"`` / ``"美国"`` / ``"欧元区"``，空不限） |
-| `importance` | integer | 否 | `0` | 最小重要度（0=不限，1–3 筛 ``importance >= importance``） |
+| `importance` | integer | 否 | `0` | 最小重要度（0=不限，1–3 筛 ``importance >= importance``）<br>取值：`0`—不限、`1`—一般及以上、`2`—重要及以上、`3`—仅极重要 |
 | `record_type` | string | 否 | `''` | ``economic`` / ``event`` / ``holiday`` / ``meet``（空不限） |
 | `limit` | integer | 否 | `100` | 返回条数上限（1–500，默认 100） |
 
@@ -4093,6 +4333,14 @@ cli.macro.calendar(importance=3, record_type="economic", limit=5)
 
 最新汇率（dict：ccy/date/middle/buy/cash_buy；无数据返回 None）。
 
+**适用场景**
+
+- 最新中间价/现汇买入价
+- 单币种汇率速查
+- 换算基准价（人民币口径）
+
+**边界**：中间价口径 dict（middle/buy/cash_buy）；无数据返回 None；币种 ISO 代码（RMB/CNH 归一 CNY）。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -4120,6 +4368,14 @@ cli.fx.rate()
 
 汇率日线（DataFrame，date 升序）。
 
+**适用场景**
+
+- 汇率日线序列（最近 N 根）
+- 汇率走势分析
+- 汇率波动观察
+
+**边界**：date 升序；n≤0 归一 30（不是取全部——全历史用 query_bars 的 begin/end）；根数 1..2000。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -4145,6 +4401,14 @@ cli.fx.history(n=30)
 #### `cli.fx.bars` — 汇率区间日线
 
 汇率区间日线（DataFrame，date 升序）。
+
+**适用场景**
+
+- 汇率区间日线（begin/end）
+- 长窗口汇率序列
+- 回测汇率折算底表
+
+**边界**：date 升序、区间查询（服务端 startTs/endTs 下推）；limit 上限 500（Client 单次上限）。
 
 **输入参数**
 
@@ -4174,6 +4438,14 @@ cli.fx.bars(begin="2026-01-01", end="2026-03-31", limit=10)
 
 在库币种清单（DataFrame：ccy/date/middle）。
 
+**适用场景**
+
+- 在库币种清单
+- 可查询币种枚举
+- 汇率数据覆盖面核对
+
+**边界**：ccy/date/middle 三列；只有探到数据的币种（不造 0）。
+
 **输入参数**：无。
 
 **输出字段**
@@ -4200,6 +4472,14 @@ cli.fx.list()
 
 精选主题树（DataFrame：topic/name/series；11 主题合计 88 条序列）。
 
+**适用场景**
+
+- 美宏观精选主题树（11 主题 88 序列）
+- 宏观序列导航
+- 按主题找序列 id
+
+**边界**：精选清单（非 FRED 全量）；序列 id 供 search/series_meta/points_asc 使用。
+
 **输入参数**：无。
 
 **输出字段**
@@ -4219,6 +4499,14 @@ cli.us_macro.topics()
 #### `cli.us_macro.search` — 美宏观序列检索
 
 在精选序列内检索（DataFrame：id/title_zh/blurb_zh/topic）。
+
+**适用场景**
+
+- 美宏观序列关键词检索
+- 按中文/英文名找序列
+- 宏观序列发现
+
+**边界**：只在精选序列内检索（空串返回全部精选）；上限 88 条。
 
 **输入参数**
 
@@ -4245,6 +4533,14 @@ cli.us_macro.search(keyword="回购", limit=10)
 #### `cli.us_macro.series_meta` — 美宏观序列元信息
 
 序列元信息（dict：id/title/title_zh/units/frequency_short/status/has_data/…）。
+
+**适用场景**
+
+- 序列元信息（单位/频率/状态）
+- 取数前的口径确认
+- 序列 availability 检查
+
+**边界**：单序列 dict（id/title/units/frequency_short/status 等）；序列 id 大写自动归一。
 
 **输入参数**
 
@@ -4278,6 +4574,14 @@ cli.us_macro.series_meta(series_id="DGS10")
 #### `cli.us_macro.points` — 美宏观序列点（升序）
 
 序列点（DataFrame，date 升序=旧→新；空值已跳过不补 0）。
+
+**适用场景**
+
+- 美宏观序列数据点（date 升序）
+- 宏观时序拉取（GDP/UNRATE/DGS10 等）
+- 宏观与资产价格对齐底表
+
+**边界**：空值已跳过不补 0；两层上限（Client max_limit=500，更多须 Client(max_limit=None)）；begin/end 可空=全历史。
 
 **输入参数**
 
@@ -4316,6 +4620,14 @@ cli.us_macro.points(series_id="DGS10", begin="2026-01-01", end="2026-11-30", lim
 
 审计意见（按年报，返回 {年份: 意见}；cn）。
 
+**适用场景**
+
+- 年报审计意见（按年份）
+- 非标意见筛查
+- 财报可信度核对
+
+**边界**：按年报返回 {年份: 意见}（cn）；仅审计意见维度。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -4333,6 +4645,14 @@ cli.statements.audit("600519")
 #### `cli.statements.ops` — 经营域二维表卡（产销/产能/储量/采购/客户）
 
 经营域二维表卡：年报经营数据（产销/产能/储量/采购/客户等）→ dict。
+
+**适用场景**
+
+- 年报经营数据卡（产销/产能/储量/采购/客户）
+- 经营数据结构化提取
+- 产销量与储量表
+
+**边界**：domain 用 ops_index 枚举；opts 支持 years 过滤/scope 母公司口径/limit；行自带 entity_scope 列。
 
 **输入参数**
 
@@ -4364,6 +4684,14 @@ cli.statements.ops("600519", domain="ops.reserves", years=[2024], scope="合并"
 #### `cli.statements.ops_domains` — 经营域目录（年报经营数据入册面）
 
 经营域目录（年报经营数据入册面）→ 行列表。
+
+**适用场景**
+
+- 年报经营数据入册目录
+- ops 卡的 domain 取值参照
+- 经营域覆盖面核对
+
+**边界**：行列表=可用域名清单；取数用 ops(domain=…)。
 
 **输入参数**：无。
 
@@ -4484,6 +4812,14 @@ audit = cli.statements.audit("600519")               # 审计意见（按年报�
 
 分产品/商品收入构成（行按收入降序）。
 
+**适用场景**
+
+- 分产品收入构成（收入降序）
+- 产品线营收结构分析
+- 主营产品占比拆解
+
+**边界**：clean 口径优先（raw=上游原表）；行按收入降序；额=元、占比/毛利率=小数；披露缺失维度的公司返回空。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -4512,6 +4848,14 @@ cli.segments.products("000333", limit=10)
 #### `cli.segments.business` — 分业务收入构成
 
 分业务线收入构成（行按收入降序）。
+
+**适用场景**
+
+- 分业务线收入构成
+- 业务板块营收拆解
+- 多元化公司业务结构分析
+
+**边界**：行按收入降序；opts 同 query_products（source clean\|raw）；披露缺失返回空。
 
 **输入参数**
 
@@ -4542,6 +4886,14 @@ cli.segments.business("600519", limit=10)
 
 境内外分部。clean 口径返回 MAP（domestic/overseas 各含 tr/pct/margin/yoy），
 
+**适用场景**
+
+- 境内外收入拆分
+- 海外收入占比分析
+- 地缘敞口（内外销结构）
+
+**边界**：clean 口径返回 MAP（domestic/overseas 各含 tr/pct/margin/yoy）；raw 口径为行表；披露缺失返回空。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -4568,6 +4920,14 @@ cli.segments.region("600519", limit=10)
 #### `cli.segments.income` — 主营标签占比
 
 主营标签占比（name + ratio 小数；tr/cost 恒 0，margin 为 None）。
+
+**适用场景**
+
+- 主营标签占比（行业归类）
+- 主营构成占比速览
+- 行业归属校验
+
+**边界**：固定标签口径（source 不适用）；tr/cost 恒 0、margin 为 None——只取占比列。
 
 **输入参数**
 
@@ -4596,6 +4956,14 @@ cli.segments.income("600519", limit=10)
 #### `cli.segments.snapshot` — 分部截面快照
 
 四维合并快照：{overview, income, region, product, business, coverage}。
+
+**适用场景**
+
+- 分部四维合并快照（overview/income/region/product/business）
+- 经营构成一页卡
+- 披露覆盖度与分部数据同屏
+
+**边界**：一次取数四维合并 dict；各维有无数据先看 coverage；opts 同 query_products。
 
 **输入参数**
 
@@ -4631,6 +4999,14 @@ cli.segments.snapshot("600519")
 
 各维是否有数据（has_income/has_region/has_products/has_business 布尔）。
 
+**适用场景**
+
+- 这家公司分部披露了哪些维度
+- 分部数据可用性预检
+- has_* 布尔矩阵
+
+**边界**：四维布尔（has_income/has_region/has_products/has_business）；纯预检不返回数据。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -4655,6 +5031,14 @@ cli.segments.coverage("600519")
 #### `cli.segments.periods` — 分部可用报告期
 
 清洗口径可用报告期（{clean_last, clean_last_q4}）。
+
+**适用场景**
+
+- 清洗口径可用报告期
+- 分部数据的期次探针
+- clean_last/clean_last_q4 查询
+
+**边界**：仅清洗口径期次（{clean_last, clean_last_q4}）；取数前用本接口锚定可用期。
 
 **输入参数**
 
@@ -4841,6 +5225,14 @@ cli.estimates.query_forecast("600519", limit=10)
 
 盈利预测明细（机构/研究员/归母净利/评级）。
 
+**适用场景**
+
+- 机构盈利预测明细（机构/研究员/净利/评级）
+- 分机构预测对照
+- 分析师跟踪底表
+
+**边界**：机构披露口径；year_mark A=实际 E=预测；汇总用 query_forecast。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -4905,6 +5297,14 @@ cli.estimates.query_forecast_detail("600519", limit=10)
 
 评级统计（综合评级与买卖家数按窗口）。
 
+**适用场景**
+
+- 综合评级与买卖家数（按窗口）
+- 评级变化统计
+- 卖方共识倾向
+
+**边界**：窗口聚合口径；机构明细用 query_forecast_detail。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -4938,6 +5338,14 @@ cli.estimates.query_rating("600519", limit=10)
 #### `cli.estimates.query_reports` — 个股研报
 
 研报列表（个股 / 行业 / 策略 / 宏观四腿，标题/机构/报告链接）。
+
+**适用场景**
+
+- 个股研报列表（标题/机构/链接）
+- 行业/策略/宏观研报检索
+- 研报覆盖度跟踪
+
+**边界**：四腿入口：个股传股票码、行业传数字行业码（数据源口径如 481）、策略/宏观不传 sym；report_type 大小写归一、未知值回空；limit 1~500。
 
 **输入参数**
 
@@ -5251,6 +5659,14 @@ cli.notice.list("600519", window="6m", keyword="", limit=10)
 
 全市场近期公告（DataFrame：date/title/type/symbol/url，date 升序；cn/hk）。
 
+**适用场景**
+
+- 全市场最近有哪些公告
+- 公告流扫描（cn/hk）
+- 按类型正则扫全市场公告
+
+**边界**：date 升序（cn/hk）；market 缺省 cn；window/limit 截断；单票列表用 query_by_symbol。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -5283,6 +5699,14 @@ cli.notice.recent(window="3m", keyword="回购", limit=10)
 #### `cli.notice.by_category` — 按类别查公告
 
 按类别查公告（DataFrame，date 升序；如 "回购"；cn/hk）。
+
+**适用场景**
+
+- 按类别查公告（如回购）
+- 公告分类筛查
+- 回购/减持等主题公告流
+
+**边界**：类别为平台归类键（类别清单用 categories/type_keys）；date 升序；market 缺省 cn（港/美股显式传）。
 
 **输入参数**
 
@@ -5361,6 +5785,14 @@ cli.notice.find("600519", begin="2026-01-01", end="2026-03-31", keyword="回购"
 
 指定日期的全市场公告（DataFrame；date 格式 YYYY-MM-DD；cn/hk）。
 
+**适用场景**
+
+- 某天全市场发了哪些公告
+- 财报季单日公告扫榜
+- 重大事件日的公告全览
+
+**边界**：单日截面（YYYY-MM-DD）；market 缺省 cn（港/美股显式传）；区间查询用 query_find。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -5393,6 +5825,14 @@ cli.notice.on_date(date="2026-06-30", keyword="回购", limit=10)
 #### `cli.notice.read_text` — 公告正文读取
 
 公告正文读取（纯读；未就绪不入队，不触发入队/生成）。
+
+**适用场景**
+
+- 读公告正文（已提取文本）
+- 正文内容预览
+- 标题之外的正文检索底料
+
+**边界**：依赖正文提取链路（未覆盖返回引导）；列表入口用 query_by_symbol/recent。
 
 **输入参数**
 
@@ -5429,6 +5869,14 @@ cli.notice.read_text("600519", date="2026-10-31")
 
 窗口内是否有回购公告。
 
+**适用场景**
+
+- 这只票最近有没有回购公告
+- 回购信号布尔筛查
+- 回购事件监控（窗口内）
+
+**边界**：窗口内布尔判定（非公告明细）；明细走 query_by_symbol + type_regex。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -5447,6 +5895,14 @@ cli.notice.has_buyback("600519", window="3m")
 #### `cli.notice.has_reduction` — 窗口内有减持
 
 窗口内是否有减持公告。
+
+**适用场景**
+
+- 这只票最近有没有减持公告
+- 减持信号布尔筛查
+- 减持风险监控（窗口内）
+
+**边界**：窗口内布尔判定；明细走 query_by_symbol + type_regex（减持类目）。
 
 **输入参数**
 
@@ -5467,6 +5923,14 @@ cli.notice.has_reduction("600519", window="3m")
 
 公告类目键列表（14 类目，含简繁对照；配合 category_regex / type_regex 参数）。
 
+**适用场景**
+
+- 公告类目键列表
+- category/type_regex 合法取值参照
+- 分类覆盖面核对
+
+**边界**：类目键静态清单；query_by_category 的 category 与 type_regex 由此取值。
+
 **输入参数**：无。
 
 **输出**：ARR · 类目键列表（reduction/insider_buy/buyback/equity_incentive/forecast/dividend/risk/mna/contract/pledge/issue/report/suspend/correct）
@@ -5480,6 +5944,14 @@ cli.notice.categories()
 #### `cli.notice.category_regex` — 公告类目匹配正则
 
 公告类目键 → 匹配正则（未知键原样透传，可直接传自定义正则）。
+
+**适用场景**
+
+- type_regex 写法示例
+- 公告分类正则调试
+- 正则筛选参照
+
+**边界**：type_regex 的语法/示例参照；配合 query_by_symbol/query_recent 使用。
 
 **输入参数**
 
@@ -5500,6 +5972,14 @@ cli.notice.category_regex(key="buyback")
 #### `cli.filings.list` — 定期报告列表
 
 定期报告列表（报告期/标题/PDF 链接）。
+
+**适用场景**
+
+- 定期报告列表（报告期/标题/PDF 链接）
+- 财报原文入口
+- type_key 分类筛选
+
+**边界**：type_key 取值域见 enum（annual/semi/quarter/all 等，以 enum 与报告期为口径）；最新一条用 latest。
 
 **输入参数**
 
@@ -5528,6 +6008,14 @@ cli.filings.list("600519", kind="annual", limit=10)
 #### `cli.filings.latest` — 最新定期报告
 
 最新一条定期报告。
+
+**适用场景**
+
+- 最新一条定期报告（PDF 入口）
+- 最近财报速取
+- 披露状态确认
+
+**边界**：最新一条单行；历史列表用 query；type_key 同 query。
 
 **输入参数**
 
@@ -5559,6 +6047,14 @@ cli.filings.latest("600519", kind="annual")
 #### `cli.pdf_doc.search` — PDF 文档检索
 
 检索 PDF 文档元数据（不含正文；按更新时间降序）。
+
+**适用场景**
+
+- 检索 PDF 文档元数据
+- 按公司/标题/日期窗找文档
+- 公告 PDF 池检索
+
+**边界**：元数据检索（不含正文）；按更新时间降序；正文提取用 read_text/read_markdown。
 
 **输入参数**
 
@@ -5605,6 +6101,14 @@ cli.pdf_doc.search(kind="annual", limit=10)
 
 读 PDF 提取正文（前 4000 字预览；纯读，未就绪不入队）。
 
+**适用场景**
+
+- 读 PDF 提取正文（前 4000 字预览）
+- 公告正文快速预览
+- 全文提取前的预检
+
+**边界**：纯读、未就绪不入队（要触发转换走 status 的 convert_policy）；file_key 与 source_url 至少给一个。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -5634,6 +6138,14 @@ cli.pdf_doc.read_text(file_key="df5d5c6c7932f148d290f4903e60577af9a9cda2")
 #### `cli.pdf_doc.read_markdown` — 读财报 markdown/经营评述
 
 读财报 markdown 挂接 / 经营评述。
+
+**适用场景**
+
+- 读财报 markdown 挂接
+- 经营评述文本
+- 结构化财报正文
+
+**边界**：file_key / source_url / stock_code 至少给一个（stock_code+period 用于定期报告定位）；未就绪含 error/note 引导。
 
 **输入参数**
 
@@ -5667,6 +6179,14 @@ cli.pdf_doc.read_markdown(file_key="24ee091286398acebd9c44f354b64b8a73f8522f")
 
 文档转换状态（status/convert_policy/kind/has_markdown/task）。
 
+**适用场景**
+
+- 文档转换状态查询
+- 转换策略（convert_policy）确认
+- 异步任务（task）跟踪
+
+**边界**：状态行（status/convert_policy/kind/has_markdown/task）；只查不触发。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -5696,6 +6216,14 @@ cli.pdf_doc.status(file_key="24ee091286398acebd9c44f354b64b8a73f8522f")
 #### `cli.pdf_doc.find_by_url` — 按原文链接定位文档
 
 按原文链接定位文档行（无则 None）。
+
+**适用场景**
+
+- 按原文链接找文档行
+- URL 反查文档键
+- 外部链接对账
+
+**边界**：精确 URL 匹配，无则 None。
 
 **输入参数**
 
@@ -5736,6 +6264,14 @@ cli.pdf_doc.find_by_url(url="pdf_doc://filing/600519/2021-12-31")
 #### `cli.pdf_doc.find_by_key` — 按文档键定位文档
 
 按文档键定位文档行（无则 None）。
+
+**适用场景**
+
+- 按文档键找文档行
+- file_key 反查元数据
+- 键存在性校验
+
+**边界**：精确 file_key 匹配，无则 None。
 
 **输入参数**
 
@@ -5779,6 +6315,14 @@ cli.pdf_doc.find_by_key(file_key="24ee091286398acebd9c44f354b64b8a73f8522f")
 
 业绩预告历史（净利/扣非/营收区间 + 同比 + 修正轨迹）。
 
+**适用场景**
+
+- 业绩预告历史（净利/扣非/营收区间）
+- 预告修正轨迹复盘
+- 业绩披露节奏分析
+
+**边界**：预告区间+同比+修正轨迹；金额与区间为披露原文口径；历史序列，最新一笔用 yjyg_latest。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -5819,6 +6363,14 @@ cli.forecast.yjyg("600519", limit=10)
 
 最新业绩预告。
 
+**适用场景**
+
+- 最新一期业绩预告
+- 预告速览单行
+- 预告同比区间速读
+
+**边界**：最新一笔单行；无预告返回空/None；历史轨迹用 yjyg_rows。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -5858,6 +6410,14 @@ cli.forecast.yjyg_latest("600519")
 
 业绩快报历史。
 
+**适用场景**
+
+- 业绩快报历史序列
+- 快报 vs 预告 vs 正式报对照
+- 快报营收/净利单列抽取
+
+**边界**：快报披露口径（未经审计）；历史序列，最新用 yjkb_latest。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -5892,6 +6452,14 @@ cli.forecast.yjkb("600519", limit=10)
 
 最新业绩快报。
 
+**适用场景**
+
+- 最新一期业绩快报
+- 快报单行速览
+- 未经审计的最近业绩
+
+**边界**：最新一笔单行（未经审计口径）；历史用 yjkb_rows。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -5925,6 +6493,14 @@ cli.forecast.yjkb_latest("600519")
 
 历史财报预约披露（报告期/计划披露日/实际日）。
 
+**适用场景**
+
+- 历史财报预约披露时间（计划 vs 实际）
+- 披露迟到/提前分析
+- 披露日历复盘
+
+**边界**：报告期/计划披露日/实际日三列；预约可变更（以最新计划为准）。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -5954,6 +6530,14 @@ cli.forecast.disclosure_history("600519", limit=10)
 #### `cli.forecast.next_disclosure` — 下次预约披露
 
 下次财报预约披露。
+
+**适用场景**
+
+- 下次财报什么时候披露
+- 预约披露日提醒
+- 财报季时间锚点
+
+**边界**：下次预约单行（预约日可变更）；历史用 disclosure_rows。
 
 **输入参数**
 
@@ -5988,6 +6572,14 @@ cli.forecast.next_disclosure("600519")
 #### `cli.dividend.history` — 分红历史
 
 分红历史明细 → DataFrame（ex_date 升序；dps=元/股、payout_ratio=小数）。
+
+**适用场景**
+
+- 这只票历年分红明细
+- 除权除息日与每股分红史
+- 分红节奏（年度/中期）梳理
+
+**边界**：ex_date 升序；dps=元/股、payout_ratio=小数；limit 截断；TTM 口径用快照族接口。
 
 **输入参数**
 
@@ -6026,6 +6618,14 @@ cli.dividend.history("600519", limit=10, begin="2024-01-01", end="2026-12-01")
 
 最近一次分红（dict，无数据返回 None），字段与 ``history`` 列一致。
 
+**适用场景**
+
+- 这只票历年分红明细
+- 除权除息日与每股分红史
+- 分红节奏（年度/中期）梳理
+
+**边界**：ex_date 升序；dps=元/股、payout_ratio=小数；limit 截断；TTM 口径用快照族接口。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -6059,6 +6659,14 @@ cli.dividend.last("600519")
 #### `cli.dividend.dps` — 财报期每股分红
 
 财报期每股分红（元/股）。
+
+**适用场景**
+
+- 按财报期看每股分红
+- 报告期口径的 DPS
+- 分红与业绩同表对照
+
+**边界**：报告期口径单值（元/股）；分红史序列用 query_list。
 
 **输入参数**
 
@@ -6145,6 +6753,14 @@ cli.dividend.snapshot("600519")
 
 TTM 股息率（小数，0.0396 = 3.96%；= TTM 分红总额 / 最新市值）。
 
+**适用场景**
+
+- 这只票当前 TTM 股息率
+- 股息率速查（小数）
+- 高股息筛选的基准值
+
+**边界**：TTM 分红总额 / 最新市值（小数，0.0396=3.96%）；无分红记录返回 None；分位与趋势用 snapshot。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -6163,6 +6779,14 @@ cli.dividend.yield_ttm("600519")
 
 TTM 派息率（小数，0.799 = 79.9%；= TTM 分红 / 归母净利 TTM）。
 
+**适用场景**
+
+- 这只票当前派息率（分红/净利）
+- 派息可持续性速览
+- 分红政策强度评估
+
+**边界**：TTM 分红 / 归母净利 TTM（小数，0.799=79.9%）；净利为负时口径失真（见 notes）；快照全貌用 snapshot。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -6180,6 +6804,14 @@ cli.dividend.payout_ttm("600519")
 #### `cli.dividend.screen_quality` — 分红质量优筛选
 
 分红质量优（高股息 + 派息可持续，阈值可调）。
+
+**适用场景**
+
+- 分红质量优（高股息+派息可持续）筛选
+- 红利质量策略因子
+- 可持续分红标的池
+
+**边界**：高股息 + 派息可持续的组合判定，阈值可调；单票布尔判定；评分/排名用 rating。
 
 **输入参数**
 
@@ -6202,6 +6834,14 @@ cli.dividend.screen_quality("600519")
 
 高股息（min_yield 为小数，如 0.04 = 4%）。
 
+**适用场景**
+
+- 高股息个股筛选
+- 股息率超阈值名单
+- 红利策略底表
+
+**边界**：min_yield 为小数（0.04=4%）；单票布尔判定（非全市场榜单——全市场请配合 screener.query 或逐池遍历）。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -6220,6 +6860,14 @@ cli.dividend.screen_high_yield("600519")
 #### `cli.dividend.screen_undervalued_yield` — 低估+高股息筛选
 
 低估 + 高股息（min_yield 为小数；min_pct 为低估值百分位门槛）。
+
+**适用场景**
+
+- 低估+高股息双条件筛选
+- 价值+红利复合策略因子
+- 估值分位门槛下的高息名单
+
+**边界**：min_yield（小数）+ min_pct（估值分位门槛）双阈值；单票布尔判定。
 
 **输入参数**
 
@@ -6241,12 +6889,20 @@ cli.dividend.screen_undervalued_yield("600519")
 
 全市场收息排行 → 信封 ``{ok, as_of, data.rows, meta}``。
 
+**适用场景**
+
+- 全市场收息排行（评分榜）
+- 高股息组合排名
+- 收息评分筛选
+
+**边界**：信封 {ok, as_of, data.rows, meta}；top_n 上限 100；grade 档位 strong/good/watch/avoid；行业过滤 industry.SXX/SXX/申万一级中文名；mv 为亿元（域内豁免）。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `top_n` | integer | 否 | `20` | 返回条数（默认 20，上限 100） |
-| `grade` | string | 否 | `None` | 档位过滤 ``strong``(≥75)/``good``(≥60)/``watch``(≥45)/``avoid`` |
+| `grade` | string | 否 | `None` | 档位过滤 ``strong``(≥75)/``good``(≥60)/``watch``(≥45)/``avoid``<br>取值：`strong`—强档（评分最优）、`good`—良好档、`watch`—观察档、`avoid`—回避档 |
 | `industry` | string | 否 | `None` | 行业过滤——``industry.S48`` / ``S48`` / 申万一级中文名（如 "银行"） |
 | `min_yield` | number | 否 | `None` | TTM 股息率下限（小数，0.04 = 4%） |
 | `gates` | boolean | 否 | `True` | 资格门开关（默认 True；False 连未过门行一起看） |
@@ -6330,6 +6986,14 @@ cli.dividend.rating_all()
 
 分红日历 → 信封 ``{ok, as_of, data.events, data.stocks, meta}``。
 
+**适用场景**
+
+- 分红日历（除权除息日程）
+- 未来分红事件提醒
+- 股权登记日/除息日跟踪
+
+**边界**：信封 {ok, as_of, events, stocks, meta}；cal_from/cal_to 缺省当月 1 日~月末；cal_codes 可选过滤。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -6360,6 +7024,14 @@ cli.dividend.calendar(codes=["$PE_TTM_LAST", "$ROE_TTM_LAST"])
 #### `cli.dividend.decomp` — 持有收益拆解
 
 N 年持有收益拆解（≤10 票批量）→ 信封 ``{ok, as_of, data.items, meta}``。
+
+**适用场景**
+
+- N 年持有收益拆解（股息 vs 价差）
+- 收息策略归因
+- ≤10 票组合收益分解
+
+**边界**：≤10 票批量（超出截断并标 truncated）；years 3/5/10（缺省 10）；单票原生 MAP 用 decomp_one。
 
 **输入参数**
 
@@ -7342,6 +8014,14 @@ cli.equity.query_capital_change_at("000002", annual=2025, sampling="Q4")
 
 进行中契约套利看板（信封：data.deals / data.quotes）。
 
+**适用场景**
+
+- 进行中契约套利机会看板
+- 要约收购/吸收合并交易一览
+- 套利事件与报价同屏
+
+**边界**：信封 data.deals/data.quotes（进行中交易，非历史全集）；单票条款用 query。
+
 **输入参数**：无。
 
 **输出字段**
@@ -7361,6 +8041,14 @@ cli.workout.board()
 #### `cli.workout.query` — 单票契约套利条款
 
 单票契约套利条款（规范化条款行）。
+
+**适用场景**
+
+- 单票契约套利条款（规范化行）
+- 要约收购条款明细
+- 套利公式参数底表
+
+**边界**：规范化条款行（单票）；看板全览用 board。
 
 **输入参数**
 
@@ -8217,7 +8905,7 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 | `indices.keys` | 指数键列表 | 指标 | L0 | — | ARR · 指数键 | — | 例：`cli.call("indices.keys")`
 | `indices.members` | 指数成分 | 指标 | L0 | `key:string` · `sort_by:string` · `top_n:int`（签名） | ARR · 成分行（可按 mv/pe/pb/roe/ps 排序取前 N） | — | 例：`cli.call("indices.members", key='index.hs300', sort_by='mv', top_n=10)`
 | `indices.weights` | 指数权重股 | 指标 | L0 | `key:string` · `top_n:int`（签名） | ARR · 权重行（披露权重降序） | 量级界 `weight` | 例：`cli.call("indices.weights", key='index.hs300', top_n=10)`
-| `indices.trend` | 指数估值趋势(周频整体法) | 指标 | L0 | `key:string` · `window:string`（签名） | MAP · 周频趋势信封（约 14 年周采样 + 3/5/10 年分位） | — | 例：`cli.call("indices.trend", key='index.hs300', window='5y')`
+| `indices.trend` | 指数估值趋势(周频整体法) | 指标 | L0 | `key:string` — 指数键（index.hs300 等，用 indices.universe_keys 枚举） · `window:string="3y"` — 分位回溯窗口（缺省 3y；pct.<col>.p 恒为 5 年分位，SDK 按 window 回显对应分位） | MAP · 周频趋势信封（约 14 年周采样 + 3/5/10 年分位） | — | 例：`cli.call("indices.trend", key='index.hs300', window='5y')`
 | `indices.members_daily` | 指数成分日快照（前向 PIT：begin 时点的成分名单） | 指标 | L0 | `key:string` — 指数键（如 index.hs300） · `begin:string` — 起始日 YYYY-MM-DD · `end:string?` — 截止日，缺省最新 | MAP · 成分快照信封（as_of=表内最新快照日，与过滤区间无关） | — | 例：`cli.call("indices.members_daily", key='index.hs300', begin='2026-11-01', end='')`
 | `indices.valuation` | 指数估值时序（key 为指数键，如 index.hs300；可用键由 indices.universe_keys 枚举） | 指标 | L0 | `key:string` — 指数键（index.hs300 等，用 indices.universe_keys 枚举） · `points:int?` — 季采样点数；series 可自行算分位 | MAP · 估值序列 | — | 例：`cli.call("indices.valuation", key='index.hs300', points=12)`
 | `indices.universe_keys` | 指数域可用键 | 指标 | L0 | `group:string`（签名） | ARR · 指数键 | — | 例：`cli.call("indices.universe_keys", group='broad')`
@@ -8370,7 +9058,7 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
 | `stocks.query_list` | 全市场证券列表 | 指标 | L0 | — | ARR · 全市场证券行（cn≈5.7k / hk≈2.8k / us≈5.3k；排序不保证） | — | 例：`cli.call("stocks.query_list")`
-| `stocks.industry_list` | 行业目录 | 指标 | L0 | `level:int`（签名） | ARR · 行业行(symbol/name/level/parent/standard) | — | 例：`cli.call("stocks.industry_list", level=1)`
+| `stocks.industry_list` | 行业目录 | 指标 | L0 | `level:int?` — 行业层级（按树层级过滤） | ARR · 行业行(symbol/name/level/parent/standard) | — | 例：`cli.call("stocks.industry_list", level=1)`
 | `stocks.industry_members` | 行业成分股 | 指标 | L0 | `ind:string`（签名） | ARR · 行业成分股行（2026-11-30 实拍键位） | — | 例：`cli.call("stocks.industry_members", ind='银行')`
 | `stocks.limit_prices` | 全市场涨跌停价（当日快照） | 指标 | L0 | — | ARR · 涨跌停价行（非停牌全市场，按代码升序） | 量级界 `close`、`percent`、`basis`、`limit_up`、`limit_down` | 例：`cli.call("stocks.limit_prices")`
 | `stocks.limit_price` | 单票涨跌停价（当日快照） | 指标 | L0 | `sym:string` — 6 位裸码或带 .SH/.SZ/.BJ 后缀 | MAP · 涨跌停价行（字段同 stocks.limit_prices；未收录/停牌返回 nil） | 量级界 `close`、`percent`、`basis`、`limit_up`、`limit_down` | 例：`cli.call("stocks.limit_price", sym='600519')`
@@ -8581,7 +9269,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `income.rating_rows` | 全市场收息排行（四维评分+档位+股息分排序） | 指标 | L0 | `top_n:int?` — 返回条数，默认 20，上限 100 · `grade:string?` — 档位过滤 strong/good/watch/avoid · `industry:string?` — 行业：industry.SXX / SXX / 申万一级中文名 · `min_yield:float?` — TTM 股息率下限（小数 0.04=4%） · `gates:bool?` — 资格门开关，默认 true | MAP · 收息榜（rows 行 + facets 全集 + 元数据；COLD_CACHE 时 ok=false 并带 error/message/hint） | 量级界 `rows[].yield_ttm`、`rows[].score.total`、`rows[].dividend_score`、`rows[].payout`、`universe` | 例：`cli.call("income.rating_rows", top_n=20, grade='strong', industry='industry.S48', min_yield=0.04, gates=True)`
+| `income.rating_rows` | 全市场收息排行（四维评分+档位+股息分排序） | 指标 | L0 | `top_n:int?` — 返回条数，默认 20，上限 100 · `grade:string?` — 收息档位过滤（空=全部） · `industry:string?` — 行业：industry.SXX / SXX / 申万一级中文名 · `min_yield:float?` — TTM 股息率下限（小数 0.04=4%） · `gates:bool?` — 资格门开关，默认 true | MAP · 收息榜（rows 行 + facets 全集 + 元数据；COLD_CACHE 时 ok=false 并带 error/message/hint） | 量级界 `rows[].yield_ttm`、`rows[].score.total`、`rows[].dividend_score`、`rows[].payout`、`universe` | 例：`cli.call("income.rating_rows", top_n=20, grade='strong', industry='industry.S48', min_yield=0.04, gates=True)`
 | `income.diagnose` | 收息诊断（原生批量：评分逐项解释+静态下限复原+榜内位置） | 指标 | L0 | `symbols:array` — A 股代码数组（原生批量，一次 eval 按票计价；也接受单码带后缀写法） · `include_history:bool?` — 默认 false 只回评分/档位/flags/榜内 rank；true 才逐票带分红史+方案（批量不要开） | MAP · 批量诊断（items[] 逐票评分解释/下限复原/榜内位置） | 量级界 `items[].score.total`、`items[].bond_yield_10y` |
 | `income.calendar_events` | 分红日历（窗口查全市场分红事件） | 原始数据 | L0 | `cal_from:string?` — YYYY-MM-DD，缺省当月 1 日 · `cal_to:string?` — YYYY-MM-DD，缺省当月末 · `cal_codes:array?` — 可选代码过滤 | MAP · 分红日历（events 事件行 + stocks 指标 enrich） | — |
 | `income.decomp` | 收益拆解（≤10 票批量：总收益=价格+股息贡献） | 指标 | L0 | `symbols:array` — A 股代码数组，≤10（超出截断并标 truncated） · `years:int?` — 持有年限 3/5/10，默认 10 | MAP · 批量拆解（items[] 逐票收益归因） | 量级界 `items[].total_return`、`items[].dividend_return` |
@@ -8837,7 +9525,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 | `reserve.list` | 储备项清单 | 原始数据 | L0 | — | ARR · 储备项（kind/label/available/date/value/unit；缺生产者项 available=false）；字段 kind:string（储备项代码 forex/gold/sdr/total） / label:string（中文标签） / available:bool（是否已有数据） / date:string（最新数据期 YYYY-MM，无数据为空） / value:float（最新值，美元数值；无数据为 nil） / unit:string（量纲说明） | 量级界 `value` | 例：`cli.call("reserve.list")`
 | `reserve.query` | 储备时序 | 原始数据 | L0 | `kind:string` — 储备项（forex=国家外汇储备 / gold=黄金储备） · `n:int=12` — 期数（1..48，月频） | ARR · 储备时序（date 升序 YYYY-MM；date/kind/value）；字段 date:string（期次 YYYY-MM） / kind:string（储备项代码） / value:float（美元数值） | 量级界 `value` | 例：`cli.call("reserve.query", kind='forex', n=12)`
 | `reserve.asof` | 储备最新值 | 原始数据 | L0 | `kind:string` — 储备项（forex / gold；sdr 无数据返回 nil） | MAP · 储备快照；字段 kind:string（储备项代码） / date:string（最新数据期 YYYY-MM） / value:float（美元数值） / unit:string（量纲说明） | 量级界 `value` | 例：`cli.call("reserve.asof", kind='forex')`
-| `macro.calendar` | 全球财经日历（经济数据/事件/休市/会议） | 原始数据 | L0 | `begin:string=""` — 开始日期 YYYY-MM-DD（可空） · `end:string=""` — 结束日期 YYYY-MM-DD（可空） · `country:string=""` — 国家或地区中文名（如 中国/美国/欧元区，空不限） · `importance:int=0` — 最小重要度（0=不限，1=一般，2=重要，3=极重要，筛 >=importance） · `record_type:string=""` — 类型 economic/event/holiday/meet（空不限） · `limit:int=100` — 返回条数上限（1–500，默认 100） | ARR · 财经日历行（date/time/record_type/country/importance/title/period/actual/forecast/previous/unit/area/content）；字段 date:string（发布日期 YYYY-MM-DD） / time:string?（发布或开始时间） / record_type:string（条目类型 economic/event/holiday/meet） / country:string（国家或地区） / importance:int?（重要度 1=一般/2=重要/3=极重要） / title:string（指标或事件标题） / period:string?（统计期(仅economic)） / actual:float?（公布值(原披露口径,仅economic)） / forecast:float?（市场预测值(原披露口径,仅economic)） / previous:float?（前值(原披露口径,仅economic)） / unit:string?（披露单位(仅economic)） / area:string?（交易所或举办地(holiday/meet)） / content:string?（事件或会议正文(event/holiday/meet)） | 量级界 `importance` | 例：`cli.call("macro.calendar", begin='2026-12-01', end='2026-12-02', country='', importance=3, record_type='economic', limit=50)`
+| `macro.calendar` | 全球财经日历（经济数据/事件/休市/会议） | 原始数据 | L0 | `begin:string=""` — 开始日期 YYYY-MM-DD（可空） · `end:string=""` — 结束日期 YYYY-MM-DD（可空） · `country:string=""` — 国家或地区中文名（如 中国/美国/欧元区，空不限） · `importance:int=0` — 最小重要度（0=不限） · `record_type:string=""` — 类型 economic/event/holiday/meet（空不限） · `limit:int=100` — 返回条数上限（1–500，默认 100） | ARR · 财经日历行（date/time/record_type/country/importance/title/period/actual/forecast/previous/unit/area/content）；字段 date:string（发布日期 YYYY-MM-DD） / time:string?（发布或开始时间） / record_type:string（条目类型 economic/event/holiday/meet） / country:string（国家或地区） / importance:int?（重要度 1=一般/2=重要/3=极重要） / title:string（指标或事件标题） / period:string?（统计期(仅economic)） / actual:float?（公布值(原披露口径,仅economic)） / forecast:float?（市场预测值(原披露口径,仅economic)） / previous:float?（前值(原披露口径,仅economic)） / unit:string?（披露单位(仅economic)） / area:string?（交易所或举办地(holiday/meet)） / content:string?（事件或会议正文(event/holiday/meet)） | 量级界 `importance` | 例：`cli.call("macro.calendar", begin='2026-12-01', end='2026-12-02', country='', importance=3, record_type='economic', limit=50)`
 | `macro.fmt_calendar` | 财经日历行规范化 | 原始数据 | L1 | `rows:any` — 财经日历原始文档行 | ARR · 规范化财经日历行（屏蔽源端内部元数据） | — |
 
 #### 美宏观（`market.us_macro`）

@@ -6854,6 +6854,14 @@ DOC_META: dict[tuple[str, str], dict] = {
 
 
 DOC_SPEC: dict[tuple[str, str], dict] = {
+    ("dividend", "window_stats"): {
+        "when_to_use": [
+            "窗口期分红统计（近 1/3/5/10 年）",
+            "分红稳定性量化",
+            "股息政策长周期观察",
+        ],
+        "boundary": ("窗口聚合口径（_window 族）；率=小数、额=元；明细史用 history。"),
+    },
     ("equity", "buyback_snapshot"): {
         "when_to_use": [
             "回购六口径快照（执行/方案 × 近一年/累计 × 含/不含注销式）",
@@ -7086,6 +7094,38 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
         ],
         "boundary": ("披露口径；罚款金额=元。"),
     },
+    ("futures", "bars"): {
+        "when_to_use": [
+            "期货合约 K 线（日/周/月）",
+            "主力连续行情序列",
+            "期货回测价格底表",
+        ],
+        "boundary": ("最近 N 根窗口（日频只含交易日）；周/月 K 为服务端预派生；量=手（上游原值）；排序新→旧。"),
+    },
+    ("futures", "get"): {
+        "when_to_use": [
+            "取期货指标当前值（如 $FUT_SETTLE）",
+            "期货 $码 单点速查",
+            "结算价/持仓等指标读数",
+        ],
+        "boundary": ("$码 求值面（一次一码）；周期由码后缀判定（_WEEK/_MONTH，无后缀=日频）；码表见指标目录。"),
+    },
+    ("futures", "snapshot"): {
+        "when_to_use": [
+            "期货合约最新快照",
+            "主力合约价格速览",
+            "期货行情状态卡",
+        ],
+        "boundary": ("快照截面（非序列）；序列用 bars；指标读数用 get。"),
+    },
+    ("index", "members_history"): {
+        "when_to_use": [
+            "指数历史成分（成员变更史）",
+            "某期成分复盘",
+            "成分调整（调入调出）分析",
+        ],
+        "boundary": ("按期返回历史成分；键口径同 members。"),
+    },
     ("indicator", "basic"): {
         "when_to_use": [
             "单票每日估值截面（PE/PB/换手/市值）",
@@ -7117,14 +7157,6 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "台账码换算与量级守护批量读",
         ],
         "boundary": ("返回 {code: value}；精选/台账码带换算与量级守护；仍是单票接口（多票循环按票计费）。"),
-    },
-    ("indices", "members_history"): {
-        "when_to_use": [
-            "指数历史成分（成员变更史）",
-            "某期成分复盘",
-            "成分调整（调入调出）分析",
-        ],
-        "boundary": ("按期返回历史成分；键口径同 members。"),
     },
     ("info", "profile"): {
         "when_to_use": [
@@ -7262,7 +7294,7 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
         ],
         "boundary": ("表达式只接受查询索引已物化的 $码（见指标目录）；data.count 是全市场真实命中数（与 limit 无关，防把 topN 当全市场）；逐票复杂计算不走本接口（indicator 批量后本地筛）。"),
     },
-    ("stocks", "industry_list"): {
+    ("stocks", "industries"): {
         "when_to_use": [
             "行业分类目录（申万/恒生树）",
             "行业下拉框选项",
@@ -7276,6 +7308,14 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             ],
         },
     },
+    ("stocks", "limit_price_history"): {
+        "when_to_use": [
+            "单票历史涨跌停价序列",
+            "回测的价格边界回补",
+            "涨跌停规则变化（rule 列）复盘",
+        ],
+        "boundary": ("组合面（K 线区间 × 涨跌停规则）；date 升序；单票当日用 limit_price。"),
+    },
     ("stocks", "query_list"): {
         "when_to_use": [
             "全市场证券列表（代码池）",
@@ -7283,6 +7323,22 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "批量任务的标的清单底表",
         ],
         "boundary": ("当前市场全量截面（A≈5.7k / 港≈2.8k / 美≈5.3k 行），排序不保证——按代码处理前自行排序；含退市标识列；状态时间线用 lifecycle。"),
+    },
+    ("valuation", "daily_basic"): {
+        "when_to_use": [
+            "单票区间估值序列（pe_ttm/pb/total_mv…）",
+            "估值时序底表",
+            "估值因子回补",
+        ],
+        "boundary": ("单票区间序列（fields 投影）；额=元、率=小数；多票批量用 daily_basic_multi。"),
+    },
+    ("valuation", "daily_basic_multi"): {
+        "when_to_use": [
+            "多票区间估值批量（一次取数）",
+            "组合估值因子批量回补",
+            "横截面估值对比",
+        ],
+        "boundary": ("多票 × 区间一次取数（免逐票批量，EC 仍按票计价）；字段投影 fields；额=元、率=小数。"),
     },
     ("valuation", "hist_stats"): {
         "when_to_use": [

@@ -1102,3 +1102,14 @@ FRIENDLY_INDEX，API.md/api_pack/站点不渲染。本批补齐（核心接口 2
 门面客户端投影（`props.trade_date`→`date`、`net_mf_amount`→`net_mf`、买卖额差→
 四档净额，与 query_bars 同日行**逐值一致**对拍），`_raw=True` 保留原始行逃生口；
 `--reshoot moneyflow.valid` 定向重拍自证（226 EC），字段双向对账恢复 EXACT。
+
+## 文档结构化清欠（2026-12-05 规范批遗留，audit_doc_structure 追踪）
+
+- **LOST-TAIL 39 个**：docstring `:param` 字段区后无空行分隔的收尾段仍被丢弃
+  （`audit_doc_structure` LOST-TAIL 清单）——修法=补空行（机械）或迁 notes；
+  误伤风险点：`:param` 续行会被误判为尾段，逐个手工过。
+- **LONG-INTRO 32 个**：单段 >200 字的混排 intro（kline.bars/screener.query/
+  kline.snapshot 等）——按「概述短段化、细节进 when_to_use/boundary」拆写。
+- **fund.statements/fund.estimates 6 条**：与并行会话写冲突让位，协调后补填。
+- 两项均为软规范（audit 报告不拦门禁）；结构规范（when_to_use/boundary/options）
+  已翻硬（validate_doc_spec 挂 AGENTS 门禁清单 + ci.yml gates）。

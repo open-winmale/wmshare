@@ -60,7 +60,10 @@ def test_fields_json_carries_filled_only():
         for fn in domain.get("functions") or []:
             if "when_to_use" in fn or "boundary" in fn:
                 got[fn["name"]] = fn
-    assert set(got) == FILLED, f"fields.json 覆盖漂移：多 {set(got)-FILLED} / 缺 {FILLED-set(got)}"
+    # 文档规范批（2026-12-05）起 when_to_use/boundary 推广为全量料源（205
+    # docs_visible 全覆盖，validate_doc_spec 硬门禁）——本测试退守两条不变式：
+    # M 批首批集合必须仍在（防回退），且全量形状合法。
+    assert FILLED <= set(got), f"fields.json 缺 M 批首批：{FILLED - set(got)}"
     for name, fn in got.items():
         assert isinstance(fn["when_to_use"], list) and fn["when_to_use"], name
         assert isinstance(fn["boundary"], str) and fn["boundary"], name
@@ -89,18 +92,23 @@ PACK_ALSO = {"cbond.bars", "moneyflow.last"}
 
 
 def test_api_pack_carries_filled_only():
+    """文档规范批（2026-12-05）起升级为全量不变式：docs_visible 接口全部带
+    when_to_use/boundary（新增接口缺料源由 validate_doc_spec 拦，此处双保险）。
+    M 批的精确集合断言退守为 FILLED_FACADE ⊆ got（首批防回退）。"""
     data = json.loads((REPO / "docs/api_pack.json").read_text(encoding="utf-8"))
     got = set()
+    visible = set()
     for ns in data["namespaces"]:
         for entry in ns.get("interfaces") or []:
+            if not entry.get("docs_visible"):
+                continue
+            visible.add(entry["key"])
             if entry.get("when_to_use"):
                 got.add(entry["key"])
                 assert entry.get("boundary"), f"{entry['key']} 有问法却无 boundary"
-    # 精确名比对（2026-12-04 门面索引批收紧）：此前只比数量，
-    # 「17==17」的巧合曾掩盖 kline.at_anchor / dividend.snapshot 两行缺登记。
-    assert got == FILLED_FACADE | PACK_ALSO, (
-        f"api_pack 覆盖漂移：多 {got - FILLED_FACADE - PACK_ALSO} / "
-        f"缺 {FILLED_FACADE | PACK_ALSO - got}")
+    assert got == visible, (
+        f"api_pack 覆盖漂移：多 {got - visible} / 缺 {visible - got}")
+    assert FILLED_FACADE <= got, f"M 批首批缺：{FILLED_FACADE - got}"
 
 
 def test_api_md_renders_scenario_blocks():

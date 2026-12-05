@@ -26,6 +26,11 @@ functions:
   - name: stocks.query_list
     cn: 全市场证券列表
     layer: L0
+    when_to_use:
+      - "全市场证券列表（代码池）"
+      - "筛选器标的全集"
+      - "批量任务的标的清单底表"
+    boundary: "当前市场全量截面（A≈5.7k / 港≈2.8k / 美≈5.3k 行），排序不保证——按代码处理前自行排序；含退市标识列；状态时间线用 lifecycle。"
     returns:
       desc: ARR · 全市场证券行（cn≈5.7k / hk≈2.8k / us≈5.3k；排序不保证）
       shape:
@@ -47,7 +52,16 @@ functions:
     notes:
       - 全表 memo 缓存（12h TTL）：未命中时逐行 ref.info 点查（实测 ~359K EC/7-8s），
         命中后廉价读；新上市/退市最迟半天反映
-  - {name: stocks.industry_list, cn: 行业目录, layer: L0}
+  - name: stocks.industry_list
+    cn: 行业目录
+    layer: L0
+    when_to_use:
+      - "行业分类目录（申万/恒生树）"
+      - "行业下拉框选项"
+      - "行业节点代码查询"
+    boundary: "standard 两套分类树（节点代码供 industry_members 使用）。"
+    params:
+      - {name: level, type: int, required: false, desc: 行业层级（按树层级过滤）}
   - name: stocks.industry_members
     cn: 行业成分股
     when_to_use:

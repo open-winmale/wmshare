@@ -29,6 +29,11 @@ functions:
   - name: margin.query
     cn: 个股融资融券
     layer: L0
+    when_to_use:
+      - "个股两融历史（融资买入/偿还/余额）"
+      - "杠杆资金动向时序"
+      - "两融余额占流通市值比"
+    boundary: "DataFrame trade_date 升序；额=元、率=小数；标的名单用 universe。"
     normalize_with: margin.fmt_maps
     returns:
       desc: ARR · 两融行
@@ -49,11 +54,33 @@ functions:
             - {name: loan_sell_vol, type: float64, cn: 融券卖出量（股）, optional: true}
             - {name: loan_repay_vol, type: float64, cn: 融券偿还量（股）, optional: true}
             - {name: loan_balance, type: float64, cn: 融券余量（股）, optional: true}
-  - {name: margin.latest, cn: 最新两融, layer: L0, normalize_with: margin.fmt_maps}
-  - {name: margin.market_summary, cn: 市场级两融汇总, layer: L0, normalize_with: margin.fmt_summary_maps, ranges: {fin_balance: [0, 1.0e+13], loan_balance: [0, 1.0e+11], fin_buy_amt: [0, 1.0e+12], fin_repay_amt: [0, 1.0e+12], loan_sell_vol: [0, 1.0e+11]}}
+  - name: margin.latest
+    cn: 最新两融
+    layer: L0
+    when_to_use:
+      - "最新一日两融单行"
+      - "单票两融速览"
+      - "融资余额当前值"
+    boundary: "最新一行、字段同 query；序列用 query。"
+    normalize_with: margin.fmt_maps
+  - name: margin.market_summary
+    cn: 市场级两融汇总
+    layer: L0
+    when_to_use:
+      - "市场级两融汇总（分交易所）"
+      - "两融余额大盘走势"
+      - "杠杆情绪水平监控"
+    boundary: "trade_date/exchange 升序；额=元；个股用 query。"
+    normalize_with: margin.fmt_summary_maps
+    ranges: {fin_balance: [0, 1.0e+13], loan_balance: [0, 1.0e+11], fin_buy_amt: [0, 1.0e+12], fin_repay_amt: [0, 1.0e+12], loan_sell_vol: [0, 1.0e+11]}
   - name: margin.universe
     cn: 两融标的名单
     layer: L0
+    when_to_use:
+      - "两融标的名单"
+      - "可融资融券标的池"
+      - "两融 universe 底表"
+    boundary: "security_code/name/exchange/in_date 列；名单随交易所调整（时效见域说明）。"
     normalize_with: margin.fmt_universe_maps
     returns:
       desc: ARR · 两融标的行

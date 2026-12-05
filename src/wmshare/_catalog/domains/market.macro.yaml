@@ -42,6 +42,11 @@ notes:
     自说明，未公布或缺失字段返回 nil（不补 0）'
 functions:
   - name: macro.query
+    when_to_use:
+      - "宏观指标时序（$CPI 等）"
+      - "宏观序列拉取（sas 升序）"
+      - "宏观与资产价格对照底表"
+    boundary: "信封 data.series（sas 升序）；n 1–48；code 自动归一（cpi→$CPI）；码表见指标目录。"
     cn: 宏观时序
     layer: L0
     params:
@@ -62,6 +67,11 @@ functions:
           - {name: series, type: array, cn: 序列（每点 sas/annual/sampling/value）}
     example: 'macro.query("$CPI", 6)'
   - name: macro.asof
+    when_to_use:
+      - "宏观指标最新一期值"
+      - "单点宏观读数（CPI/PMI 等）"
+      - "宏观最新值速查"
+    boundary: "最新一期单值（无数据 None；人口类序列勿用）；时序用 query。"
     cn: 宏观 as-of 单点
     layer: L0
     params:
@@ -69,6 +79,11 @@ functions:
     returns: {desc: 最新一期原生值（无数据返回 nil）}
     example: 'macro.asof("$CPI")'
   - name: macro.spots
+    when_to_use:
+      - "宏观原生采样期点（如 2026:M08）"
+      - "采样节奏与缺口检查"
+      - "原生期次对齐"
+    boundary: "原生期点列表（升序、1–48）；期点为 cursor 周期戳格式；数据序列用 query。"
     cn: 宏观原生点列
     layer: L0
     params:
@@ -77,6 +92,11 @@ functions:
     returns: {desc: ARR · 原生采样期点}
     example: 'macro.spots("$GDP", 4)'
   - name: macro.sampling_of
+    when_to_use:
+      - "宏观指标原生采样频率"
+      - "月/季/年频判定"
+      - "取数前的频率探针"
+    boundary: "返回 month/quarter/year/day 字符串。"
     cn: 宏观指标原生采样频率
     layer: L0
     params:
@@ -84,6 +104,11 @@ functions:
     returns: {desc: '"month"/"quarter"/"year"/"day"（无法判定时回退 "month"）'}
     example: 'macro.sampling_of("$CPI")'
   - name: macro.bond_curve
+    when_to_use:
+      - "中债收益率按期限取最新值"
+      - "国债收益率曲线点位"
+      - "利差分析基准"
+    boundary: "小数口径（0.0168=1.68%）；curve_name 用披露名（如「中债国债收益率曲线」）+ tenor 列名（如「10年」）。"
     cn: 中债收益率按曲线名+期限
     layer: L0
     params:
@@ -142,6 +167,11 @@ functions:
       起停发，采集任务已暂停；接口保留历史末档，换源后自动续更'}
     example: 'macro.phone_share("小米", "share")'  # ---- 官方储备（reserve.*，跨命名空间条目；数据在 alt.bssaa cn.currency.reserve.*） ----
   - name: reserve.list
+    when_to_use:
+      - "外汇/黄金储备可用序列清单"
+      - "储备数据可用性核对"
+      - "储备项导航"
+    boundary: "sdr/total 上游无生产者标 available=False（不冒充可用）。"
     cn: 储备项清单
     kind: raw
     layer: L0
@@ -154,6 +184,11 @@ functions:
       value: [0, 1000000000000000]
     notes: ['forex/gold 有数据；sdr/total 上游无生产者，如实标注 available=false 而不是返回空冒充']
   - name: reserve.query
+    when_to_use:
+      - "国家外汇储备/黄金储备时序"
+      - "储备资产月频序列"
+      - "国际收支研究底表"
+    boundary: "date 升序、月频 1..48；kind=forex/gold。"
     cn: 储备时序
     kind: raw
     layer: L0
@@ -168,6 +203,11 @@ functions:
       value: [0, 1000000000000000]
     notes: ['value 为美元数值（forex 约 3.4e12 量级、gold 约 3e11 量级）；月频，末值可能滞后']
   - name: reserve.asof
+    when_to_use:
+      - "储备最新值（外汇/黄金）"
+      - "单点储备读数"
+      - "月度储备速览"
+    boundary: "dict；无数据返回 None（不返回 0 冒充）；sdr 无数据 nil。"
     cn: 储备最新值
     kind: raw
     layer: L0
@@ -181,6 +221,11 @@ functions:
       value: [0, 1000000000000000]
   # ---- 全球财经日历（macro.calendar） ----
   - name: macro.calendar
+    when_to_use:
+      - "全球财经日历（数据公布/大事/休市）"
+      - "议息日/财报季事件提醒"
+      - "按重要度筛事件"
+    boundary: "date 升序；country 中文名过滤（中国/美国/欧元区，空不限）；importance 筛 ≥N。"
     cn: 全球财经日历（经济数据/事件/休市/会议）
     kind: raw
     layer: L0
@@ -188,7 +233,16 @@ functions:
       - {name: begin, type: string, required: false, default: "", desc: 开始日期 YYYY-MM-DD（可空）}
       - {name: end, type: string, required: false, default: "", desc: 结束日期 YYYY-MM-DD（可空）}
       - {name: country, type: string, required: false, default: "", desc: 国家或地区中文名（如 中国/美国/欧元区，空不限）}
-      - {name: importance, type: int, required: false, default: 0, desc: 最小重要度（0=不限，1=一般，2=重要，3=极重要，筛 >=importance）}
+      - name: importance
+        type: int
+        required: false
+        default: 0
+        desc: "最小重要度（0=不限）"
+        options:
+          - {value: "0", desc: "不限"}
+          - {value: "1", desc: "一般及以上"}
+          - {value: "2", desc: "重要及以上"}
+          - {value: "3", desc: "仅极重要"}
       - {name: record_type, type: string, required: false, default: "", desc: 类型 economic/event/holiday/meet（空不限）}
       - {name: limit, type: int, required: false, default: 100, desc: 返回条数上限（1–500，默认 100）}
     ranges:

@@ -1522,7 +1522,7 @@ class IncomeNS(_Ns):
         """全市场收息排行（四维评分+档位+股息分排序）
 
 :param top_n: 返回条数，默认 20，上限 100
-:param grade: 档位过滤 strong/good/watch/avoid
+:param grade: 收息档位过滤（空=全部）
 :param industry: 行业：industry.SXX / SXX / 申万一级中文名
 :param min_yield: TTM 股息率下限（小数 0.04=4%）
 :param gates: 资格门开关，默认 true
@@ -1726,8 +1726,11 @@ class IndicesNS(_Ns):
             kw["top_n"] = top_n
         return _out(self._client.call("indices.weights", **kw, _raw=_raw), _raw)
 
-    def trend(self, key: str, window: str | None = None, _raw: bool = False) -> IndicesTrendRow | dict[str, Any]:
+    def trend(self, key: str, window: str = '3y', _raw: bool = False) -> IndicesTrendRow | dict[str, Any]:
         """指数估值趋势(周频整体法)
+
+:param key: 指数键（index.hs300 等，用 indices.universe_keys 枚举）
+:param window: 分位回溯窗口（缺省 3y；pct.<col>.p 恒为 5 年分位，SDK 按 window 回显对应分位）
 
 :returns: MAP · 周频趋势信封（约 14 年周采样 + 3/5/10 年分位）
         """
@@ -2594,7 +2597,7 @@ class MacroNS(_Ns):
 :param begin: 开始日期 YYYY-MM-DD（可空）
 :param end: 结束日期 YYYY-MM-DD（可空）
 :param country: 国家或地区中文名（如 中国/美国/欧元区，空不限）
-:param importance: 最小重要度（0=不限，1=一般，2=重要，3=极重要，筛 >=importance）
+:param importance: 最小重要度（0=不限）
 :param record_type: 类型 economic/event/holiday/meet（空不限）
 :param limit: 返回条数上限（1–500，默认 100）
 
@@ -3347,7 +3350,10 @@ class StocksNS(_Ns):
         return _out(self._client.call("stocks.query_list", _raw=_raw), _raw)
 
     def industry_list(self, level: int | None = None, _raw: bool = False) -> Any:
-        """行业目录"""
+        """行业目录
+
+:param level: 行业层级（按树层级过滤）
+        """
         kw: dict[str, Any] = {}
         if level is not None:
             kw["level"] = level

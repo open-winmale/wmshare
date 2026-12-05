@@ -132,6 +132,11 @@ functions:
       pct 行 vals 为原生百分数（未换算，如 DART 16.4 = 16.4%）、fmt="x" 行为倍数、
       其余科目行为报表原币元——树视图适合展示核对，跨接口运算请用 statement_compare']
   - name: rptdom.statement_audit
+    when_to_use:
+      - "年报审计意见（按年份）"
+      - "非标意见筛查"
+      - "财报可信度核对"
+    boundary: "按年报返回 {年份: 意见}（cn）；仅审计意见维度。"
     cn: 审计意见（Q4 年轴）
     kind: raw
     layer: L0
@@ -209,6 +214,11 @@ functions:
       '正式数值结论一律以三表宽表（cli.statements 组合面）为准；本函数定位是
       附注穿透时的辅助对拍']
   - name: rptdom.ops_index
+    when_to_use:
+      - "年报经营数据入册目录"
+      - "ops 卡的 domain 取值参照"
+      - "经营域覆盖面核对"
+    boundary: "行列表=可用域名清单；取数用 ops(domain=…)。"
     cn: 经营域目录（年报经营数据入册面）
     kind: raw
     layer: L0
@@ -231,6 +241,11 @@ functions:
       '目录中带列清单的域才有二维表可读；仅声明无列目录的域是「声明对齐、
       投影待跑」占位（单域卡会诚实返回 NO_ROWS）']
   - name: rptdom.ops
+    when_to_use:
+      - "年报经营数据卡（产销/产能/储量/采购/客户）"
+      - "经营数据结构化提取"
+      - "产销量与储量表"
+    boundary: "domain 用 ops_index 枚举；opts 支持 years 过滤/scope 母公司口径/limit；行自带 entity_scope 列。"
     cn: 经营域二维表卡（年报经营数据直出：产销/产能/储量/采购/客户等）
     kind: raw
     layer: L0

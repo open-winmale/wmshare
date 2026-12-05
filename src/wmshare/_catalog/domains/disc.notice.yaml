@@ -207,6 +207,11 @@ functions:
   - {name: notice.query_symbols_on_date, cn: 指定日期出现公告的代码列表, kind: raw, layer: L1}
   - {name: notice.query_stats_recent, cn: 近期公告类别计数, kind: raw, layer: L1}
   - name: notice.type_keys
+    when_to_use:
+      - "公告类目键列表"
+      - "category/type_regex 合法取值参照"
+      - "分类覆盖面核对"
+    boundary: "类目键静态清单；query_by_category 的 category 与 type_regex 由此取值。"
     cn: 公告类目键列表
     kind: raw
     layer: L1
@@ -216,6 +221,11 @@ functions:
     notes:
       - 类目表含简繁对照，同一类目可扫 A股 + 港股表；配合 query_* 的 type_regex 参数使用
   - name: notice.type_regex
+    when_to_use:
+      - "type_regex 写法示例"
+      - "公告分类正则调试"
+      - "正则筛选参照"
+    boundary: "type_regex 的语法/示例参照；配合 query_by_symbol/query_recent 使用。"
     cn: 公告类目匹配正则
     kind: raw
     layer: L1
@@ -229,6 +239,11 @@ functions:
   - {name: notice.query_ts_range, cn: 入库时间区间条件, kind: raw, layer: L1, status: internal}
   # ---- L1：正文读取（纯读，未就绪不入队）----
   - name: notice.read_text
+    when_to_use:
+      - "读公告正文（已提取文本）"
+      - "正文内容预览"
+      - "标题之外的正文检索底料"
+    boundary: "依赖正文提取链路（未覆盖返回引导）；列表入口用 query_by_symbol/recent。"
     cn: 公告正文读取（纯读，未就绪不入队）
     kind: raw
     layer: L1

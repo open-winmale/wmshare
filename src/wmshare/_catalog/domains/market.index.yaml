@@ -27,8 +27,20 @@ notes:
   - '股息率只有当前值、没有历史序列（DV 无 series），因此不出股息率分位'
   - 'indices.weights 传入未注册的指数键时上游返回 HTTP 500（不是空结果）；SDK 以 ServerError 透出，不自动重试、不降级为空数组。先用 indices.keys / indices.universe_keys 校验键'
 functions:
-  - {name: indices.keys, cn: 指数键列表, layer: L0}
+  - name: indices.keys
+    cn: 指数键列表
+    layer: L0
+    when_to_use:
+      - "可用指数键列表"
+      - "members/weights/valuation 的 key 取值域"
+      - "指数键下拉枚举"
+    boundary: "键可见性按会话市场（冲突 cn 胜出）；未注册键上游 500（SDK 以 ServerError 透出，不降级空表）。"
   - name: indices.members
+    when_to_use:
+      - "指数成分股名单"
+      - "成分按市值/估值排序"
+      - "成分调整观察"
+    boundary: "含市值/估值中枢；可按 mv/pe/pb/roe/ps 排序；历史成分用 members_history。"
     cn: 指数成分
     layer: L0
     returns:
@@ -50,6 +62,11 @@ functions:
             - {name: close, type: float64, cn: 最新价（元）, optional: true}
             - {name: percent, type: float64, cn: 当日涨跌幅（小数）, optional: true}
   - name: indices.weights
+    when_to_use:
+      - "指数权重股（披露权重降序）"
+      - "权重集中度分析"
+      - "权重因子底表"
+    boundary: "weight 小数（0.071=7.1%）；未注册键上游 500（先 keys/universe_keys 校验）。"
     cn: 指数权重股
     layer: L0
     ranges: {weight: [0, 1]}

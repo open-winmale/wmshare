@@ -59,7 +59,10 @@ FULL_PARTS = [
 # 2026-12-04：Wave 1 底座变现（board.market_breadth + macro.calendar，后续衔接 W1-1 /
 # W2-1 / W2-2）；实测已达 477.8K，真内联 INDICATORS (226K) 或 API 附录 (186K)
 # 会破 660K+，按先例提预算至 520K，守护「不内联 INDICATORS 与 API 附录」语义不变。
-FULL_SIZE_BUDGET = 532_000  # 2026-12-05 收尾批扩展预算（实测 524,711）→ 4.17.0 经营域两面（statements.ops/ops_domains 章节+示例，实测 527,613）再扩；bytes（UTF-8）；禁内联 INDICATORS 全文与 API 附录
+# 2026-12-05 文档规范批：when_to_use/boundary/options 全量料源（~150 接口，API.md 内联节
+# 相应增长）实测 578,647 B，按先例同步提预算与硬帽至 600K；守护语义不变（不内联
+# INDICATORS 全文——test 仍断言其独有 H2 不在文中）。
+FULL_SIZE_BUDGET = 590_000  # bytes（UTF-8）
 
 API_APPENDIX_HEADING = "## 附录：全量底层函数目录"
 

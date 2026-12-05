@@ -29,11 +29,33 @@ functions:
     layer: L0
     normalize_with: estimates.fmt_maps
     ranges: {eps1: [0, 1.0e+4], eps2: [0, 1.0e+4], eps3: [0, 1.0e+4], eps4: [0, 1.0e+4], pe1: [0, 1.0e+4], pe2: [0, 1.0e+4], pe3: [0, 1.0e+4], pe4: [0, 1.0e+4]}
-  - {name: estimates.query_forecast_detail, cn: 盈利预测明细, layer: L0, normalize_with: estimates.fmt_maps, ranges: {eps1: [0, 1.0e+4], eps2: [0, 1.0e+4], eps3: [0, 1.0e+4], eps4: [0, 1.0e+4], pe1: [0, 1.0e+4], pe2: [0, 1.0e+4], pe3: [0, 1.0e+4], pe4: [0, 1.0e+4]}}
-  - {name: estimates.query_rating, cn: 评级统计, layer: L0, normalize_with: estimates.fmt_rating}
+  - name: estimates.query_forecast_detail
+    cn: 盈利预测明细
+    layer: L0
+    when_to_use:
+      - "机构盈利预测明细（机构/研究员/净利/评级）"
+      - "分机构预测对照"
+      - "分析师跟踪底表"
+    boundary: "机构披露口径；year_mark A=实际 E=预测；汇总用 query_forecast。"
+    normalize_with: estimates.fmt_maps
+    ranges: {eps1: [0, 1.0e+4], eps2: [0, 1.0e+4], eps3: [0, 1.0e+4], eps4: [0, 1.0e+4], pe1: [0, 1.0e+4], pe2: [0, 1.0e+4], pe3: [0, 1.0e+4], pe4: [0, 1.0e+4]}
+  - name: estimates.query_rating
+    cn: 评级统计
+    layer: L0
+    when_to_use:
+      - "综合评级与买卖家数（按窗口）"
+      - "评级变化统计"
+      - "卖方共识倾向"
+    boundary: "窗口聚合口径；机构明细用 query_forecast_detail。"
+    normalize_with: estimates.fmt_rating
   - name: estimates.query_reports
     cn: 研报列表（个股/行业/策略/宏观）
     layer: L0
+    when_to_use:
+      - "个股研报列表（标题/机构/链接）"
+      - "行业/策略/宏观研报检索"
+      - "研报覆盖度跟踪"
+    boundary: "四腿入口：个股传股票码、行业传数字行业码（数据源口径如 481）、策略/宏观不传 sym；report_type 大小写归一、未知值回空；limit 1~500。"
     normalize_with: estimates.fmt_reports
     params:
       - {name: sym, type: string, required: false, desc: '个股腿=股票码；行业腿=数字行业码（数据源行业口径，如 481 汽车零部件）；策略/宏观腿忽略'}

@@ -17,6 +17,11 @@ notes:
   - '现价 < 公告对价 的折价窗口由调用方自行判定，SDK 不内置收益测算（算法放工具仓）'
 functions:
   - name: workout.board
+    when_to_use:
+      - "进行中契约套利机会看板"
+      - "要约收购/吸收合并交易一览"
+      - "套利事件与报价同屏"
+    boundary: "信封 data.deals/data.quotes（进行中交易，非历史全集）；单票条款用 query。"
     cn: 进行中契约套利看板
     layer: L0
     returns:

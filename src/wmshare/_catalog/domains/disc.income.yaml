@@ -30,12 +30,25 @@ notes:
     复查热态 ≈1 万 EC/票'
 functions:
   - name: income.rating_rows
+    when_to_use:
+      - "全市场收息排行（评分榜）"
+      - "高股息组合排名"
+      - "收息评分筛选"
+    boundary: "信封 {ok, as_of, data.rows, meta}；top_n 上限 100；grade 档位 strong/good/watch/avoid；行业过滤 industry.SXX/SXX/申万一级中文名；mv 为亿元（域内豁免）。"
     cn: 全市场收息排行（四维评分+档位+股息分排序）
     kind: computed
     layer: L0
     params:
       - {name: top_n, type: int, required: false, desc: '返回条数，默认 20，上限 100'}
-      - {name: grade, type: string, required: false, desc: '档位过滤 strong/good/watch/avoid'}
+      - name: grade
+        type: string
+        required: false
+        desc: "收息档位过滤（空=全部）"
+        options:
+          - {value: "strong", desc: "强档（评分最优）"}
+          - {value: "good", desc: "良好档"}
+          - {value: "watch", desc: "观察档"}
+          - {value: "avoid", desc: "回避档"}
       - {name: industry, type: string, required: false, desc: '行业：industry.SXX / SXX / 申万一级中文名'}
       - {name: min_yield, type: float, required: false, desc: 'TTM 股息率下限（小数 0.04=4%）'}
       - {name: gates, type: bool, required: false, desc: '资格门开关，默认 true'}
@@ -164,6 +177,11 @@ functions:
     notes: ['评分解释 parts 按收益30/持续25/稳定25/成长20 四维逐项加减分',
             'floor_explain 复原 $FLOOR_YIELD 双腿（残差 |residual|>0.002 标 gate_uncertain）']
   - name: income.calendar_events
+    when_to_use:
+      - "分红日历（除权除息日程）"
+      - "未来分红事件提醒"
+      - "股权登记日/除息日跟踪"
+    boundary: "信封 {ok, as_of, events, stocks, meta}；cal_from/cal_to 缺省当月 1 日~月末；cal_codes 可选过滤。"
     cn: 分红日历（窗口查全市场分红事件）
     kind: raw
     layer: L0
@@ -188,6 +206,11 @@ functions:
     example: 'income.calendar_events("2026-11-01", "2026-11-30", ARR{"600900"})'
     notes: ['预告行无确定除息日不入库（清洗层过滤）；ex_date 升序单键排序，二级排序调用方补']
   - name: income.decomp
+    when_to_use:
+      - "N 年持有收益拆解（股息 vs 价差）"
+      - "收息策略归因"
+      - "≤10 票组合收益分解"
+    boundary: "≤10 票批量（超出截断并标 truncated）；years 3/5/10（缺省 10）；单票原生 MAP 用 decomp_one。"
     cn: 收益拆解（≤10 票批量：总收益=价格+股息贡献）
     kind: computed
     layer: L0
