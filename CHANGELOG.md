@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.16.3] - 2026-12-05
+
+发布件纠偏第二跳：4.16.2 的 tag 携带提交漏入了 `docs/swagger.html`（`gen_openapi`
+写盘时连带再生，打包清单未含），release.yml 门禁在 swagger.html 漂移上拦截；
+tag 不可变规则下按惯例再走补丁线。本版为 **PyPI 首发版**（4.16.0/4.16.1/4.16.2
+均未上传 PyPI），内容包含三版全部变更：board.highlow 盘口异动、单位口径治理批、
+GUIDE 速查条目与 llms-full.txt 再生。
+
+### Fixed
+
+- `docs/swagger.html` 随 openapi 版本号再生入库（4.16.2 携带提交遗漏）。
+
 ## [4.16.2] - 2026-12-05
 
 发布件纠偏：v4.16.1 tag 命中 GitHub 仓库 tag 不可变规则无法重打（首次推送的
