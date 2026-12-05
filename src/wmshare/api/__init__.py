@@ -238,6 +238,37 @@ def _sort_rows_by_date(rows: Any, key: str = "date") -> Any:
     return rows
 
 
+def _moneyflow_unit_rows(rows: Any) -> list[dict[str, Any]]:
+    """alt.bssaa 原始 store Unit → 资金流 6 字段行（与 query_bars 行合同逐值一致）。
+
+    引擎内建 ``moneyflow.query_valid`` 返回原始 Units（五档净额嵌 ``props``，
+    忽略 ``_raw`` 下行——``sys/moneyflow/query.xs`` 的 CONFT 规范化版被内建
+    遮蔽是上游死代码），SDK 侧投影为 bars 同族面：``props.trade_date`` →
+    ``date``、``net_mf_amount`` → ``net_mf``、买卖额差 → 四档净额。投影公式
+    以 query_bars 同日行对拍逐值一致（2026-12-05，600519）；缺失不补 0。
+    """
+
+    def _net(p: dict[str, Any], buy: str, sell: str) -> Any:
+        b, s = p.get(buy), p.get(sell)
+        return None if b is None or s is None else b - s
+
+    out: list[dict[str, Any]] = []
+    for r in rows or []:
+        if not isinstance(r, dict):
+            continue
+        p = r.get("props") or {}
+        td = str(p.get("trade_date") or r.get("time") or "")
+        out.append({
+            "date": f"{td[:4]}-{td[4:6]}-{td[6:8]}" if len(td) >= 8 else td,
+            "net_mf": p.get("net_mf_amount"),
+            "elg_net": _net(p, "buy_elg_amount", "sell_elg_amount"),
+            "lg_net": _net(p, "buy_lg_amount", "sell_lg_amount"),
+            "md_net": _net(p, "buy_md_amount", "sell_md_amount"),
+            "sm_net": _net(p, "buy_sm_amount", "sell_sm_amount"),
+        })
+    return out
+
+
 def _covers_dates(left: Any, right: Any) -> bool:
     """右表（复权档）是否覆盖左表（不复权）的**全部**日期。
 
@@ -943,22 +974,26 @@ class MoneyflowApi(_Api):
         return _per_symbol(rows, lambda r: r[0] if r else None)
 
     def valid(self, symbol: str, limit: int = 20, _raw: bool = False) -> Any:
-        """有效资金流历史（服务端过滤无数据空行）→ 行表，字段与 ``bars()`` 一致。
+        """有效资金流历史（过滤无数据空行）→ 行表，字段与 ``bars()`` 一致。
 
         ``bars()`` 的同族替代口径：该日无资金流记录的空行不出现在结果里
-        （长期停牌票没有空日期占位行），五字段
-        （net_mf/elg_net/lg_net/md_net/sm_net）金额=元、date 升序。
-        单次上限 500；更长历史走 ``bars(begin=, end=)`` 锚点分页。
+        （长期停牌票没有空日期占位行），六字段
+        （date/net_mf/elg_net/lg_net/md_net/sm_net）金额=元、date 升序。
+        上游内建返回原始 Units（净额嵌 ``props``），SDK 侧投影为 bars 同族
+        行（对拍逐值一致）；单次上限 500，更长历史走 ``bars(begin=, end=)``
+        锚点分页。
 
         :param symbol: 6 位裸码或带后缀代码
         :param limit: 根数，默认 20；单次上限 500（超限服务端拒绝）
-        :param _raw: True=上游原始行（跳过规范化与单位换算）
+        :param _raw: True=store 原始行（字段嵌 props 下，不排序不投影）
         """
         _warn_large_moneyflow_list(symbol)
-        out = _per_symbol(self._c.call("moneyflow.query_valid", sym=symbol,
-                                       limit=int(limit), _raw=_raw),
-                          _sort_rows_by_date)
-        return _out(out, raw=_raw)
+        rows = self._c.call("moneyflow.query_valid", sym=symbol, limit=int(limit))
+        if _raw:
+            return rows
+        out = _moneyflow_unit_rows(rows)
+        out.sort(key=lambda r: str(r.get("date") or ""))
+        return _out(out)
 
     def live(self, symbol: str, _raw: bool = False) -> Any:
         """资金流当日读数（外部公开源、短 TTL、非盘中行情、仅 A 股）；无快照时返回 None。

@@ -1088,3 +1088,17 @@ FRIENDLY_INDEX，API.md/api_pack/站点不渲染。本批补齐（核心接口 2
 | moneyflow.query_bars_anchor | **维持现状**：已是 bars 区间分页底层切片（有 anchor_page 如实 None 档），公开化与 kline.at_anchor 重复 |
 | moneyflow.query_last | **维持门面绕开**：上游返回单条 MAP、XS normalizer 只吃数组，SDK 以 ServerError 透出（yaml:114 注记）；本批仅修 cost 别名脱节 |
 | income score 族原语（dividend_score/gate/grade_of/score/score_explain/diag_fields/floor_explain） | **维持不登记**：评分构件（L1 公开只读），承载在 rating/diagnose 组合面内 |
+
+### 合流与销账补记（2026-12-05 下午）
+
+本批与并发会话的 rptdom ops 批（4.17.0）同日交付：工作区在飞改动被并发会话整批
+合流入 70cd30b（「并合流接口收尾批」——计数 226→228 由 ops 批续推，gen 预算再上调
+至 api_pack 1.6M / llms 532K+硬顶 535K）。
+
+**moneyflow.valid 字段债务已销账（KNOWN_MISMATCH 2→1）**：上游引擎内建
+`moneyflow.query_valid` 返回原始 store Units（五档净额嵌 props、忽略 `_raw` 下行；
+`sys/moneyflow/query.xs` 的 CONFT 规范化版被内建遮蔽是死代码，生产与 test 网关
+同形实证）——首拍样本因此是 36 列原始行、与声明的 bars 同族 6 字段对不上。处置：
+门面客户端投影（`props.trade_date`→`date`、`net_mf_amount`→`net_mf`、买卖额差→
+四档净额，与 query_bars 同日行**逐值一致**对拍），`_raw=True` 保留原始行逃生口；
+`--reshoot moneyflow.valid` 定向重拍自证（226 EC），字段双向对账恢复 EXACT。

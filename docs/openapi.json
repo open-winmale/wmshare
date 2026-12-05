@@ -1091,8 +1091,8 @@
     "/moneyflow/valid": {
       "post": {
         "operationId": "moneyflow_valid",
-        "summary": "有效资金流历史（服务端过滤无数据空行）→ 行表，字段与 ``bars()`` 一致。",
-        "description": "``bars()`` 的同族替代口径：该日无资金流记录的空行不出现在结果里、（长期停牌票没有空日期占位行），五字段、（net_mf/elg_net/lg_net/md_net/sm_net）金额=元、date 升序。、单次上限 500；更长历史走 ``bars(begin=, end=)`` 锚点分页。、底层目录函数 `moneyflow.query_valid`。SDK 调用：`cli.moneyflow.valid(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "summary": "有效资金流历史（过滤无数据空行）→ 行表，字段与 ``bars()`` 一致。",
+        "description": "``bars()`` 的同族替代口径：该日无资金流记录的空行不出现在结果里、（长期停牌票没有空日期占位行），六字段、（date/net_mf/elg_net/lg_net/md_net/sm_net）金额=元、date 升序。、上游内建返回原始 Units（净额嵌 ``props``），SDK 侧投影为 bars 同族、行（对拍逐值一致）；单次上限 500，更长历史走 ``bars(begin=, end=)``、锚点分页。、底层目录函数 `moneyflow.query_valid`。SDK 调用：`cli.moneyflow.valid(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
