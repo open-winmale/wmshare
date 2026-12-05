@@ -1135,10 +1135,15 @@ def test_api_pack_contract():
                .parameters.items() if n != "self" and not n.startswith("_")]
         assert [p["name"] for p in e["params"]] == sig, f"{ns}.{method} 参数表漂移"
         for p in e["params"]:
-            # 五字段对齐 API.md 输入参数表：name/type/required/default/desc；
+            # 五字段+可选枚举对齐 API.md 输入参数表：name/type/required/default/desc
+            # （options=枚举完整罗列，value+desc 对，料源目录 yaml）；
             # 必填 ⇔ 该参数签名无默认值；default 为签名 repr 串或 None
-            assert set(p) == {"name", "type", "required", "default", "desc"} and p["desc"], \
+            allowed = {"name", "type", "required", "default", "desc", "options"}
+            assert set(p) <= allowed and {"name", "type", "required", "desc"} <= set(p) and p["desc"], \
                 f"{ns}.{method}.{p['name']} 参数行结构漂移或缺说明"
+            for o in p.get("options") or []:
+                assert set(o) == {"value", "desc"} and o["value"], \
+                    f"{ns}.{method}.{p['name']} options 行结构漂移"
             assert p["desc"] != "—", f"{ns}.{method}.{p['name']} 参数说明缺失"
             assert isinstance(p["type"], str) and p["type"], \
                 f"{ns}.{method}.{p['name']} 参数类型缺失"

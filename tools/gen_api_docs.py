@@ -278,16 +278,21 @@ def _doc_paragraphs(doc: str) -> list[str]:
     ``- `` 条目行各自成段（条目续行并入该段，79 列硬换行不打碎条目）。
     命名空间节头注记（API.md）与 api_pack 接口 intro 同用此解析——生成器
     单一事实源，两处口径不会漂移。遇到 ``:param`` / ``:returns:`` 等 reST
-    字段行即视为正文结束（字段区续行不属叙述文案，曾泄漏进 intro——
-    valuation.daily_basic_multi 的「日文档 ≈2~2.6 万 EC/票）计费」残段）。
+    字段行进入字段区（字段区续行不属叙述文案，曾泄漏进 intro——
+    valuation.daily_basic_multi 的「日文档 ≈2~2.6 万 EC/票）计费」残段）；
+    字段区后的首个**空行**即字段区结束、恢复正文收集——字段区之后的收尾段
+    （返回口径/成本/注意事项）不再静默丢弃（曾致 board.highlow
+    「返回统一信封…」整段在文档页不可见）。``.. note::`` 指令前缀剥离。
     """
     paras: list[str] = []
     buf: list[str] = []
     in_bullet = False  # 上一弹点是否待续行（硬换行的条目内容并入该弹点）
-    in_fields = False  # 进入 reST 字段区（:param/:returns/…）后正文到此为止
+    in_fields = False  # 进入 reST 字段区（:param/:returns/…）
     for ln in doc.strip().splitlines()[1:]:
         t = ln.strip()
         if in_fields:
+            if not t:  # 字段区后的首个空行 = 字段区结束，恢复正文
+                in_fields = False
             continue
         if not t:
             if buf:
@@ -312,7 +317,7 @@ def _doc_paragraphs(doc: str) -> list[str]:
         if in_bullet and paras:
             paras[-1] += t  # 条目续行（docstring 79 列硬换行）
             continue
-        buf.append(t)
+        buf.append(re.sub(r"^\.\. note::\s*", "", t))
     if buf:
         paras.append(" ".join(buf))
     return [re.sub(r"``([^`]+)``", r"`\1`", p) for p in paras]
@@ -404,7 +409,8 @@ def interface_block(ns: str, method: str, cn: str, underlying: str,
             req = "是" if p.required else "否"
             dflt = f"`{p.default}`" if p.default is not None else "—"
             out.append(f"| `{p.name}` | {p.json_type} | {req} | {dflt} "
-                       f"| {_param_desc(ns, method, p, fn)} |")
+                       f"| {_param_desc(ns, method, p, fn)}"
+                       f"{_param_options_md(fn, p.name)} |")
         out.append("")
     else:
         out += ["**输入参数**：无。", ""]
@@ -1340,20 +1346,56 @@ def _split_kind_prefix(desc: str) -> tuple[str, str]:
     return "text", desc
 
 
+def _param_options_md(fn: dict, p_name: str) -> str:
+    """参数枚举 → 说明列追加串（取值：`v`—释义、…）；无枚举返回空串。
+
+    料源同 _pack_param：yaml ``options``（value+desc）或存量 ``enum``（纯值）。
+    """
+    names = (p_name,) + _PARAM_ALIASES.get(p_name, ())
+    cp = next((c for c in (fn.get("params") or []) if c.get("name") in names), None)
+    opts = (cp or {}).get("options") or []
+    if not opts and (cp or {}).get("enum"):
+        opts = [{"value": v} for v in cp["enum"]]
+    if not opts:
+        return ""
+    parts = []
+    for o in opts:
+        v = str(o.get("value", o)) if isinstance(o, dict) else str(o)
+        d = str(o.get("desc") or "") if isinstance(o, dict) else ""
+        parts.append(f"`{v}`" + (f"—{esc(d)}" if d else ""))
+    return "<br>取值：" + "、".join(parts)
+
+
 def _pack_param(p, ns: str, method: str, fn: dict) -> dict:
-    """参数行五字段：参数 | 类型 | 必填 | 默认 | 说明（列名对齐 API.md 输入参数表）。
+    """参数行：参数 | 类型 | 必填 | 默认 | 说明（+枚举 options，有才落键）。
 
     类型/默认为结构化字段（default 取签名 repr 串，None=无默认值）；说明
-    不再把默认值融进文字——列即事实，文案不重复。
+    不再把默认值融进文字——列即事实，文案不重复。``options`` 取目录 yaml
+    参数的 ``options``（value+desc 对，枚举完整罗列）或存量 ``enum``（纯值
+    列表，desc 留空）；取值白名单的事实源在门面校验代码，一致性由
+    validate_doc_spec 门禁对拍。
     """
     has_default = p.default is not None and p.default != "None"
-    return {
+    names = (p.name,) + _PARAM_ALIASES.get(p.name, ())
+    cp = next((c for c in (fn.get("params") or []) if c.get("name") in names), None)
+    row = {
         "name": p.name,
         "type": p.json_type,
         "required": p.required,
         "default": p.default if has_default else None,
         "desc": _param_desc(ns, method, p, fn),
     }
+    opts: list[dict] = []
+    for o in (cp or {}).get("options") or []:
+        if isinstance(o, dict):
+            opts.append({"value": str(o.get("value", "")), "desc": str(o.get("desc") or "")})
+        else:
+            opts.append({"value": str(o), "desc": ""})
+    if not opts and (cp or {}).get("enum"):
+        opts = [{"value": str(v), "desc": ""} for v in cp["enum"]]
+    if opts:
+        row["options"] = opts
+    return row
 
 
 def build_api_pack() -> str:

@@ -289,10 +289,26 @@ functions:
       - "弱势股创新低名单监控轮询"
     boundary: "要 52 周/一年新高新低本接口不提供（待 250 日窗口立项）；要盘中最高价突破不是本接口口径（收盘价位置，EOD）；单票自己的 60 日位置用 cli.kline 的指标码经 cli.screener.query 自查。"
     params:
-      - {name: indicator, type: string, required: true, desc: hi60（60日新高）/ lo60（60日新低）；hi52w/lo52w 明确拒绝（52 周本期不提供）}
+      - name: indicator
+        type: string
+        required: true
+        desc: 榜单方向（60 日窗口，枚举见取值）
+        options:
+          - {value: hi60, desc: 60 日新高榜（收盘价 60 日位置 ≥ 0.99）}
+          - {value: lo60, desc: 60 日新低榜（位置 ≤ 0.01）}
       - {name: page, type: int, required: false, default: 1, desc: 页码（1 起）}
-      - {name: size, type: int, required: false, default: 20, desc: 每页行数（1–100）}
-      - {name: sort, type: string, required: false, default: position, desc: 排序列 position/pct/amount/mv/turnover}
+      - {name: size, type: int, required: false, default: 20, desc: 每页行数（1–100，缺省 20）}
+      - name: sort
+        type: string
+        required: false
+        default: position
+        desc: 排序列（缺省 position）
+        options:
+          - {value: position, desc: 60 日价格位置（缺省；hi60 降序/lo60 升序）}
+          - {value: pct, desc: 涨跌幅}
+          - {value: amount, desc: 成交额}
+          - {value: mv, desc: 总市值}
+          - {value: turnover, desc: 换手率}
       - {name: desc, type: bool, required: false, desc: 降序开关；缺省 hi60=true、lo60=false（榜单语义：最强/最弱在前）}
       - {name: min_amount, type: float, required: false, default: 0, desc: 成交额下限（元，过滤流动性）}
       - {name: exclude_st, type: bool, required: false, default: true, desc: 剔除 ST}

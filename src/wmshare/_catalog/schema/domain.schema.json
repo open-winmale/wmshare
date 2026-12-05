@@ -289,6 +289,25 @@
         "enum": {
           "type": "array"
         },
+        "options": {
+          "type": "array",
+          "description": "枚举取值完整罗列（value 必填 + desc 释义可省）；一致性由 validate_doc_spec 对拍门面白名单",
+          "items": {
+            "type": "object",
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "desc": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
         "unit": {
           "type": "string"
         },

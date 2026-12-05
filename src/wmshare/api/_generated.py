@@ -273,10 +273,10 @@ class BoardNS(_Ns):
     def highlow(self, indicator: str, page: int = 1, size: int = 20, sort: str = 'position', desc: bool | None = None, min_amount: float = 0, exclude_st: bool = True, exclude_new: bool = True, _raw: bool = False) -> BoardHighlowRow | dict[str, Any]:
         """盘口异动——60日新高/新低个股截面
 
-:param indicator: hi60（60日新高）/ lo60（60日新低）；hi52w/lo52w 明确拒绝（52 周本期不提供）
+:param indicator: 榜单方向（60 日窗口，枚举见取值）
 :param page: 页码（1 起）
-:param size: 每页行数（1–100）
-:param sort: 排序列 position/pct/amount/mv/turnover
+:param size: 每页行数（1–100，缺省 20）
+:param sort: 排序列（缺省 position）
 :param desc: 降序开关；缺省 hi60=true、lo60=false（榜单语义：最强/最弱在前）
 :param min_amount: 成交额下限（元，过滤流动性）
 :param exclude_st: 剔除 ST

@@ -5804,34 +5804,33 @@ class BoardApi(_Api):
     ) -> Any:
         """盘口异动：60 日新高/新低个股截面（分页信封，rows 为 DataFrame）。
 
-        全市场轮询「哪些票创 60 日新高/新低」的场景：``indicator="hi60"``/
-        ``"lo60"`` 各取一榜，行含行情（close/pct/amount/turnover）、市值与
-        行业/板块标签；轮询方按 ``as_of``/``data.total``/``data.rows`` 自行
-        判断变化。与 ``market_breadth()`` 的 hi60/lo60 家数同口径（收盘价在
-        60 日高低区间的位置 ≥0.99 / ≤0.01，前复权）——是 **EOD 截面**：盘中
-        轮询返回上一交易日收盘选样，**不是盘中最高价突破**；当日 17:30 后
-        position 列盖回为当日收盘口径。52 周（一年）新高/新低本接口**不
-        提供**：``hi52w/lo52w`` 直接抛 ``UsageError``（勿拿 90 日口径替代，
-        250 日窗口见 docs/BACKLOG 待立项）。任意条件组合筛选用
-        ``screener.query()``；单票口径自查同样走指标码。
+        全市场轮询「哪些票创 60 日新高/新低」的入口：``hi60``/``lo60`` 各取
+        一榜，行含行情（close/pct/amount/turnover）、市值与行业/板块标签；
+        轮询方按 ``as_of``/``data.total``/``data.rows`` 自行判断变化。
 
-        :param indicator: ``hi60``（60 日新高）/ ``lo60``（60 日新低）
-        :param page: 页码（1 起）
-        :param size: 每页行数（1–100，默认 20）
-        :param sort: 排序列 position/pct/amount/mv/turnover（默认 position）
-        :param desc: 降序开关；``None``（缺省）= 榜单语义（hi60 降序、lo60 升序）
-        :param min_amount: 成交额下限（元，默认 0 不过滤流动性）
-        :param exclude_st: 剔除 ST（默认 True）
-        :param exclude_new: 剔除上市不足 0.25 年（默认 True；窗口不足判定偏松）
-        :param _raw: True=上游原始行（跳过 DataFrame 包装）
-        :param _fields: 列投影（list/逗号串），在排序过滤后执行；不降 EC
+        口径为收盘价在 60 日高低区间的位置（≥0.99 新高 / ≤0.01 新低，前复权，
+        与 ``market_breadth()`` 家数同口径）的 **EOD 截面**：盘中轮询返回上一
+        交易日收盘选样，不是盘中最高价突破；当日 17:30 后 position 盖回当日
+        收盘。52 周（一年）窗口不提供：``hi52w/lo52w`` 直接抛 ``UsageError``
+        （勿拿 90 日口径冒充，250 日窗口见 docs/BACKLOG）。任意条件组合筛选
+        用 ``screener.query()``；单票自查走指标码。
 
         返回统一信封：``data.rows`` 为 DataFrame（symbol/name/industry/board/
         close/pct/amount/mv/turnover/position/is_st），``data.total`` 为全市场
-        命中家数（上限 7000，与 size 无关），``as_of`` 为行情交易日。
-        额=元、率与 position=小数。默认剔除停牌与 B 股。成本实测 ≈1.9k
-        EC/页（size=20，2026-12-04；查询路径零缓存恒价，随 size 缓增），
-        ``cli.cost_estimate("board.highlow")`` 可查。
+        命中家数（上限 7000，与 size 无关），``as_of`` 为行情交易日；额=元、
+        率与 position=小数；默认剔除停牌与 B 股。成本实测 ≈1.9k EC/页
+        （size=20，2026-12-04），``cli.cost_estimate("board.highlow")`` 可查。
+
+        :param indicator: 榜单方向：``hi60``（60 日新高）/ ``lo60``（60 日新低）
+        :param page: 页码（1 起）
+        :param size: 每页行数（1–100，缺省 20）
+        :param sort: 排序列 position/pct/amount/mv/turnover（缺省 position）
+        :param desc: 降序开关；``None``（缺省）= 榜单语义（hi60 降序、lo60 升序）
+        :param min_amount: 成交额下限（元，缺省 0 不过滤流动性）
+        :param exclude_st: 剔除 ST（缺省 True）
+        :param exclude_new: 剔除上市不足 0.25 年（缺省 True；窗口不足判定偏松）
+        :param _raw: True=上游原始行（跳过 DataFrame 包装）
+        :param _fields: 列投影（list/逗号串），在排序过滤后执行；不降 EC
         """
         _require_cn_market(self._c, "board.highlow")
         ind = str(indicator or "").strip().lower()

@@ -3811,14 +3811,14 @@ cli.board.limit_pool_by_symbol("600519", limit=5)
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `indicator` | string | 是 | — | ``hi60``（60 日新高）/ ``lo60``（60 日新低） |
+| `indicator` | string | 是 | — | 榜单方向：``hi60``（60 日新高）/ ``lo60``（60 日新低）<br>取值：`hi60`—60 日新高榜（收盘价 60 日位置 ≥ 0.99）、`lo60`—60 日新低榜（位置 ≤ 0.01） |
 | `page` | integer | 否 | `1` | 页码（1 起） |
-| `size` | integer | 否 | `20` | 每页行数（1–100，默认 20） |
-| `sort` | string | 否 | `'position'` | 排序列 position/pct/amount/mv/turnover（默认 position） |
+| `size` | integer | 否 | `20` | 每页行数（1–100，缺省 20） |
+| `sort` | string | 否 | `'position'` | 排序列 position/pct/amount/mv/turnover（缺省 position）<br>取值：`position`—60 日价格位置（缺省；hi60 降序/lo60 升序）、`pct`—涨跌幅、`amount`—成交额、`mv`—总市值、`turnover`—换手率 |
 | `desc` | boolean | 否 | `None` | 降序开关；``None``（缺省）= 榜单语义（hi60 降序、lo60 升序） |
-| `min_amount` | number | 否 | `0.0` | 成交额下限（元，默认 0 不过滤流动性） |
-| `exclude_st` | boolean | 否 | `True` | 剔除 ST（默认 True） |
-| `exclude_new` | boolean | 否 | `True` | 剔除上市不足 0.25 年（默认 True；窗口不足判定偏松） |
+| `min_amount` | number | 否 | `0.0` | 成交额下限（元，缺省 0 不过滤流动性） |
+| `exclude_st` | boolean | 否 | `True` | 剔除 ST（缺省 True） |
+| `exclude_new` | boolean | 否 | `True` | 剔除上市不足 0.25 年（缺省 True；窗口不足判定偏松） |
 
 **输出字段**
 
@@ -5792,6 +5792,7 @@ cli.fx.list()
 
 - **口径铁律**：本域**不做统一单位换算**——GDP 是十亿美元（Billions of Dollars）、 UNRATE 是百分数（Percent）、PAYEMS 是千人（Thousands of Persons）。跨序列比较 前必须先读 :meth:`series_meta` 的 `units`，否则量级必错。这与 `cli.macro` （国产指标码，单位已归一为元/点/小数）是两套东西，勿混。
 - 典型动线：:meth:`topics` 看有哪些序列 → :meth:`search` 按中文/英文找 id →
+- `status="pre_approval_required"` 的序列在上游即被版权粘住，永不抓取 （`has_data=False` 如实标注，不会自动补数）。
 
 #### `cli.us_macro.topics` — 美宏观主题树
 

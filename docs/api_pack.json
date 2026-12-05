@@ -103,7 +103,8 @@
             }
           ],
           "intro": [
-            "**按需取数**：绝大多数分析用 `n=`（默认 120）取最近根数即可——成本随根数 线性放大（冷读每根 46~75 EC 量级），先 `cost_estimate` 后取。 周/月 K 为服务端预派生（由日线先复权再聚合，date 为周期末交易日）。 2.0 契约：按 `date` **升序**（旧→新）返回；`_raw=True` 返回上游原始行 （诊断逃生口，不支持 begin/end）。指数只有日频：`freq` 非 D 显式报错 （1.x 静默返回空序列的坑已移除）。"
+            "**按需取数**：绝大多数分析用 `n=`（默认 120）取最近根数即可——成本随根数 线性放大（冷读每根 46~75 EC 量级），先 `cost_estimate` 后取。 周/月 K 为服务端预派生（由日线先复权再聚合，date 为周期末交易日）。 2.0 契约：按 `date` **升序**（旧→新）返回；`_raw=True` 返回上游原始行 （诊断逃生口，不支持 begin/end）。指数只有日频：`freq` 非 D 显式报错 （1.x 静默返回空序列的坑已移除）。",
+            "区间查询（日 K，不传 n，**高成本进阶场景**）：按「锚点切片」自动分页——每片走 `kline.query_at_anchor(_adj)`（窗口右端锚在已取最早一根），只物化 ≤ end 的行、覆盖 begin 即停；任意区间拿到全量、不静默截断， 计费 ≈ 区间实际根数（服务端窗口读取，不在客户端砍量）。 长区间/全史属高成本用法（一只票全史数十万 EC 量级，全市场全史属亿级）： 仅回测/研究确需历史序列时使用，先 `cost_estimate` 估再取；日常分析按需 `n=` 足够。 周/月 K 与显式 n 为单次请求，超出单次上限显式报错（不静默截断）。"
           ],
           "returns": {
             "kind": "array",
@@ -2489,7 +2490,8 @@
             }
           ],
           "intro": [
-            "`where` 是 XS 布尔表达式（与/或用 `&&` / `||`、非用 `!`；比率一律 小数，0.03 = 3%），服务端索引引擎一次查完，**不是**逐票 eval、也不需要先 拉全市场再本地过滤。返回统一信封，数据在 `data` 内——`data.count` 是 全市场真实命中数，与 `limit` 无关（防把 topN 当全市场）。"
+            "`where` 是 XS 布尔表达式（与/或用 `&&` / `||`、非用 `!`；比率一律 小数，0.03 = 3%），服务端索引引擎一次查完，**不是**逐票 eval、也不需要先 拉全市场再本地过滤。返回统一信封，数据在 `data` 内——`data.count` 是 全市场真实命中数，与 `limit` 无关（防把 topN 当全市场）。",
+            "返回统一信封：`data.count` 是全市场真实命中数（与 limit 无关，防把 topN 当全市场）、`data.rows` 为 DataFrame（列=symbol/name+$码原文）。 口径与成本：索引为**日频 EOD**（盘中不刷新）；返回列与 indicator/macro 同一台账换算管线（登记码默认换算到基础单位）。`$IS_ST`/`$IS_SUSPEND` 仅 A 股索引有列，港美请改用其它条件。成本 = 1 次请求，EC 随 where/order 引用列的物化成本变化（实测 70~4.8 万，不计标的数），远低于全市场逐票 eval（≈45.6 万且按标的数放大）。"
           ],
           "returns": {
             "kind": "object",
@@ -2881,7 +2883,9 @@
           ],
           "intro": [
             "两种规则（成交/费用/净值口径完全相同）： `rule=\"ma_cross\"`（默认）用收盘价 SMA：`fast` 上穿 `slow` 买、下穿卖； `rule=\"pe\"/\"pb\"/\"ps\"/\"pr\"` 用估值：当根估值 `<= buy` 买、`>= sell` 卖。 **估值回测核默认取 3 年窗口**（`cli.valuation.hist_stats` 支持 6m~10y，公告日 TTM、PIT），所以估值回测区间自动限制在序列覆盖内， 亏损期等无估值的日子不出信号。",
-            "成交：信号当根收盘后确定、**次日开盘**成交（T+1）；100 股整手；现金不足一手 则放弃该次买入（见 `warnings`）。一字板（open==high==low==close）与零量 （停牌占位）顺延到下一根，次数见 `caliber.skipped`。期末未平仓按最后一根 收盘平仓（`reason=\"期末平仓\"`）。"
+            "成交：信号当根收盘后确定、**次日开盘**成交（T+1）；100 股整手；现金不足一手 则放弃该次买入（见 `warnings`）。一字板（open==high==low==close）与零量 （停牌占位）顺延到下一根，次数见 `caliber.skipped`。期末未平仓按最后一根 收盘平仓（`reason=\"期末平仓\"`）。",
+            "`trades` 每行一笔成交：买入带 date/side/price/shares/amount/fee/reason； 卖出额外带本次闭环的 pnl/ret/hold_days。`summary` 只有 8 个数字； `equity` 是逐日 `[{date, nav}]`。成本口径：佣金 0.03%（最低 5 元）、 卖出印花 0.05%，见 `caliber`；估值规则的 `caliber.valuation` 记录 `{metric, window: \"3y\"}`。",
+            "取数成本：不给 begin/end 时取全历史（1 万根，约 40 万 EC，EC 按请求行数计费）； 给了区间就只取该区间需要的根数，EC 同步下降——看近两年请显式传 begin/end。"
           ],
           "returns": {
             "kind": "object",
@@ -3061,7 +3065,8 @@
             }
           ],
           "intro": [
-            "个股资金流向历史序列，资金面走势与买卖力量分析；最新一日用 `last()`，全市场当日截面用 `live()`，板块口径走 `board` 域。"
+            "个股资金流向历史序列，资金面走势与买卖力量分析；最新一日用 `last()`，全市场当日截面用 `live()`，板块口径走 `board` 域。",
+            "区间完整性（不传 n）：与 `kline.bars` 同款锚点切片——每片走 `moneyflow.query_bars_anchor`（窗口右端锚在已取最早一根），只物化 ≤ end 的行、覆盖 begin 即停；任意区间完整返回、计费 ≈ 区间实际行数。 显式传 n 为单次请求，超出单次上限显式报错（不静默截断）。"
           ],
           "returns": {
             "kind": "array",
@@ -8944,7 +8949,17 @@
               "type": "string",
               "required": true,
               "default": null,
-              "desc": "``hi60``（60 日新高）/ ``lo60``（60 日新低）"
+              "desc": "榜单方向：``hi60``（60 日新高）/ ``lo60``（60 日新低）",
+              "options": [
+                {
+                  "value": "hi60",
+                  "desc": "60 日新高榜（收盘价 60 日位置 ≥ 0.99）"
+                },
+                {
+                  "value": "lo60",
+                  "desc": "60 日新低榜（位置 ≤ 0.01）"
+                }
+              ]
             },
             {
               "name": "page",
@@ -8958,14 +8973,36 @@
               "type": "integer",
               "required": false,
               "default": "20",
-              "desc": "每页行数（1–100，默认 20）"
+              "desc": "每页行数（1–100，缺省 20）"
             },
             {
               "name": "sort",
               "type": "string",
               "required": false,
               "default": "'position'",
-              "desc": "排序列 position/pct/amount/mv/turnover（默认 position）"
+              "desc": "排序列 position/pct/amount/mv/turnover（缺省 position）",
+              "options": [
+                {
+                  "value": "position",
+                  "desc": "60 日价格位置（缺省；hi60 降序/lo60 升序）"
+                },
+                {
+                  "value": "pct",
+                  "desc": "涨跌幅"
+                },
+                {
+                  "value": "amount",
+                  "desc": "成交额"
+                },
+                {
+                  "value": "mv",
+                  "desc": "总市值"
+                },
+                {
+                  "value": "turnover",
+                  "desc": "换手率"
+                }
+              ]
             },
             {
               "name": "desc",
@@ -8979,25 +9016,27 @@
               "type": "number",
               "required": false,
               "default": "0.0",
-              "desc": "成交额下限（元，默认 0 不过滤流动性）"
+              "desc": "成交额下限（元，缺省 0 不过滤流动性）"
             },
             {
               "name": "exclude_st",
               "type": "boolean",
               "required": false,
               "default": "True",
-              "desc": "剔除 ST（默认 True）"
+              "desc": "剔除 ST（缺省 True）"
             },
             {
               "name": "exclude_new",
               "type": "boolean",
               "required": false,
               "default": "True",
-              "desc": "剔除上市不足 0.25 年（默认 True；窗口不足判定偏松）"
+              "desc": "剔除上市不足 0.25 年（缺省 True；窗口不足判定偏松）"
             }
           ],
           "intro": [
-            "全市场轮询「哪些票创 60 日新高/新低」的场景：`indicator=\"hi60\"`/ `\"lo60\"` 各取一榜，行含行情（close/pct/amount/turnover）、市值与 行业/板块标签；轮询方按 `as_of`/`data.total`/`data.rows` 自行 判断变化。与 `market_breadth()` 的 hi60/lo60 家数同口径（收盘价在 60 日高低区间的位置 ≥0.99 / ≤0.01，前复权）——是 **EOD 截面**：盘中 轮询返回上一交易日收盘选样，**不是盘中最高价突破**；当日 17:30 后 position 列盖回为当日收盘口径。52 周（一年）新高/新低本接口**不 提供**：`hi52w/lo52w` 直接抛 `UsageError`（勿拿 90 日口径替代， 250 日窗口见 docs/BACKLOG 待立项）。任意条件组合筛选用 `screener.query()`；单票口径自查同样走指标码。"
+            "全市场轮询「哪些票创 60 日新高/新低」的入口：`hi60`/`lo60` 各取 一榜，行含行情（close/pct/amount/turnover）、市值与行业/板块标签； 轮询方按 `as_of`/`data.total`/`data.rows` 自行判断变化。",
+            "口径为收盘价在 60 日高低区间的位置（≥0.99 新高 / ≤0.01 新低，前复权， 与 `market_breadth()` 家数同口径）的 **EOD 截面**：盘中轮询返回上一 交易日收盘选样，不是盘中最高价突破；当日 17:30 后 position 盖回当日 收盘。52 周（一年）窗口不提供：`hi52w/lo52w` 直接抛 `UsageError` （勿拿 90 日口径冒充，250 日窗口见 docs/BACKLOG）。任意条件组合筛选 用 `screener.query()`；单票自查走指标码。",
+            "返回统一信封：`data.rows` 为 DataFrame（symbol/name/industry/board/ close/pct/amount/mv/turnover/position/is_st），`data.total` 为全市场 命中家数（上限 7000，与 size 无关），`as_of` 为行情交易日；额=元、 率与 position=小数；默认剔除停牌与 B 股。成本实测 ≈1.9k EC/页 （size=20，2026-12-04），`cli.cost_estimate(\"board.highlow\")` 可查。"
           ],
           "returns": {
             "kind": "object",
@@ -16868,7 +16907,8 @@
             "`data.pct` 给出 3y/5y/10y 三档原始分位束（p3/p5/p10 与样本数）。注意服务端的 `p` 恒为 5 年分位（与入参 window 无关），本方法按窗口取 `p3`/`p5`/`p10`，不读 `p`",
             "`data.win_trunc=True` 表示缓存序列盖不住所选窗口，此时相关分位为 None（**不拿短窗口冒充长窗口**，不降级到更短窗口）",
             "`data.pe_missing`/`data.pb_missing`：该口径**最新点本身**无值（整体法下行业近期整体亏损时 `ΣNPTS_TTM ≤ 0`，价格侧指标为 nil；实测`industry.S11` 最新 PE=None 而 PB 正常）。与「窗口不够」造成的 None是两回事，看这两个标志区分",
-            "`meta.pct_source`：`server`（服务端分位）/ `client`（本地补算）；`meta.dv_has_history`：股息率是否有历史序列"
+            "`meta.pct_source`：`server`（服务端分位）/ `client`（本地补算）；`meta.dv_has_history`：股息率是否有历史序列",
+            " 指数/行业 PE 历史的本入口是 **周频整体法**（平台预热缓存，约 14 年跨度）。 个股的 `$PCT_PE_TTM_*` 分位码按求值会话 `$SYMBOL` 绑定，**不随指数/行业 键切换**——给指数或行业算分位只能用本方法（或 `valuation().data.series` 自算）。"
           ],
           "returns": {
             "kind": "object",
@@ -25057,7 +25097,8 @@
           ],
           "intro": [
             "每股每交易日一行（airflow pipeline.cn.valuation_daily 每日 17:05 物化、 就绪探针至 17:30；**引擎估值通常 T+1 交付，最新行通常为上一交易日**， 引擎当日提前交付时落当日、17:30 前未交付则回退 T-1），10 字段全部 服务端现成口径直出、2.0 基础单位 （率=小数、额=元、量=股）：`pe_ttm/pb/ps/pr`（HIST_STATS 同核，公告日 PIT）、`total_mv/total_share`（**当日**收盘 × **当日**总股本）、 `circ_mv/float_share`（**当日**收盘 × **当日无限售股份** = 自由流通 口径，2026-11-26 起；行内自洽 `circ_mv / float_share` == 当日 close， 且常态 `circ_mv ≤ total_mv`）、`turnover_rate`、`dv_ttm`。数据自 物化日起可用；历史回填深度见域目录 notes（诚实缺行，不伪造）。",
-            ".. note:: `circ_mv`/`float_share` 的口径在 4.3.0 由上游「流通股份」（恒等于 总股本）改为「无限售股份」。**历史行以 repair 窗口为界**：窗口外旧行 仍是旧口径，同一条序列可能有一次跳变；需要口径一致的长历史请用 `total_mv`。"
+            " `circ_mv`/`float_share` 的口径在 4.3.0 由上游「流通股份」（恒等于 总股本）改为「无限售股份」。**历史行以 repair 窗口为界**：窗口外旧行 仍是旧口径，同一条序列可能有一次跳变；需要口径一致的长历史请用 `total_mv`。",
+            "成本与窗口：服务端单次读窗口上限 1,500 个日文档；超窗时 `meta.window.truncated=True`，SDK 按 `oldest_scanned` 自动翻页 补齐（上限 10 片）。全窗口回拉 ≈2~2.6 万 EC/票，按需给近期 `begin` 最省。"
           ],
           "returns": {
             "kind": "object",
@@ -36962,7 +37003,7 @@
           ],
           "intro": [
             "仅 A 股有明细面；港股标的返回**空行数组**（港股回购数据走 `buyback_snapshot`，只给 `exec_*` 口径）。",
-            ".. note:: 本方法历史上直接返回行数组（不经 `_out`），2.0 起未改；为免静默 改变返回形态，这里保持「行数组」不变，只在无数据时把 `None` 归一为 `[]`（此前港股会返回 `None`，调用方 `len()` 直接崩）。"
+            " 本方法历史上直接返回行数组（不经 `_out`），2.0 起未改；为免静默 改变返回形态，这里保持「行数组」不变，只在无数据时把 `None` 归一为 `[]`（此前港股会返回 `None`，调用方 `len()` 直接崩）。"
           ],
           "returns": {
             "kind": "object",

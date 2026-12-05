@@ -1907,14 +1907,14 @@ cli.board.limit_pool_by_symbol("600519", limit=5)
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `indicator` | string | 是 | — | ``hi60``（60 日新高）/ ``lo60``（60 日新低） |
+| `indicator` | string | 是 | — | 榜单方向：``hi60``（60 日新高）/ ``lo60``（60 日新低）<br>取值：`hi60`—60 日新高榜（收盘价 60 日位置 ≥ 0.99）、`lo60`—60 日新低榜（位置 ≤ 0.01） |
 | `page` | integer | 否 | `1` | 页码（1 起） |
-| `size` | integer | 否 | `20` | 每页行数（1–100，默认 20） |
-| `sort` | string | 否 | `'position'` | 排序列 position/pct/amount/mv/turnover（默认 position） |
+| `size` | integer | 否 | `20` | 每页行数（1–100，缺省 20） |
+| `sort` | string | 否 | `'position'` | 排序列 position/pct/amount/mv/turnover（缺省 position）<br>取值：`position`—60 日价格位置（缺省；hi60 降序/lo60 升序）、`pct`—涨跌幅、`amount`—成交额、`mv`—总市值、`turnover`—换手率 |
 | `desc` | boolean | 否 | `None` | 降序开关；``None``（缺省）= 榜单语义（hi60 降序、lo60 升序） |
-| `min_amount` | number | 否 | `0.0` | 成交额下限（元，默认 0 不过滤流动性） |
-| `exclude_st` | boolean | 否 | `True` | 剔除 ST（默认 True） |
-| `exclude_new` | boolean | 否 | `True` | 剔除上市不足 0.25 年（默认 True；窗口不足判定偏松） |
+| `min_amount` | number | 否 | `0.0` | 成交额下限（元，缺省 0 不过滤流动性） |
+| `exclude_st` | boolean | 否 | `True` | 剔除 ST（缺省 True） |
+| `exclude_new` | boolean | 否 | `True` | 剔除上市不足 0.25 年（缺省 True；窗口不足判定偏松） |
 
 **输出字段**
 
@@ -3888,6 +3888,7 @@ cli.fx.list()
 
 - **口径铁律**：本域**不做统一单位换算**——GDP 是十亿美元（Billions of Dollars）、 UNRATE 是百分数（Percent）、PAYEMS 是千人（Thousands of Persons）。跨序列比较 前必须先读 :meth:`series_meta` 的 `units`，否则量级必错。这与 `cli.macro` （国产指标码，单位已归一为元/点/小数）是两套东西，勿混。
 - 典型动线：:meth:`topics` 看有哪些序列 → :meth:`search` 按中文/英文找 id →
+- `status="pre_approval_required"` 的序列在上游即被版权粘住，永不抓取 （`has_data=False` 如实标注，不会自动补数）。
 
 #### `cli.us_macro.topics` — 美宏观主题树
 
@@ -7733,7 +7734,7 @@ A 股大宗交易（日频全市场）——指定交易日全市场大宗明细
 | `board.market_breadth` | 全市场每日广度与涨跌停情绪 | 原始数据 | L0 | `begin:string=""` — 开始日期 YYYY-MM-DD（可空） · `end:string=""` — 结束日期 YYYY-MM-DD（可空） · `limit:int=60` — 返回最近 N 个交易日（1–500，默认 60；Client 单次上限） | ARR · 市场广度行（额=元、率=小数；底层按交易日降序，门面按 date 升序）；字段 date:string（交易日 YYYY-MM-DD） / alive:int?（当日交易股票家数） / up:int?（上涨家数） / down:int?（下跌家数） / flat:int?（平盘家数） / up_ratio:float?（上涨家数占比(小数)） / down_ratio:float?（下跌家数占比(小数)） / median_chg:float?（全市场涨跌幅中位数(小数)） / amount:float?（全市场成交额(元)） / above_ma20_ratio:float?（站上20日均线占比(小数)） / above_ma60_ratio:float?（站上60日均线占比(小数)） / hi60:int?（创60日新高家数） / lo60:int?（创60日新低家数） / hi_lo_60_diff:int?（60日新高减新低家数） / limit_up:int?（总涨停家数） / limit_up_main:int?（主板非ST涨停家数） / limit_up_st:int?（主板ST涨停家数） / limit_up_chinext:int?（创业板涨停家数） / limit_up_star:int?（科创板涨停家数） / limit_up_bse:int?（北交所涨停家数） / limit_down:int?（总跌停家数） / limit_down_main:int?（主板非ST跌停家数） / limit_down_st:int?（主板ST跌停家数） / limit_down_chinext:int?（创业板跌停家数） / limit_down_star:int?（科创板跌停家数） / limit_down_bse:int?（北交所跌停家数） / broken_limit_up:int?（涨停炸板家数） / seal_rate:float?（涨停封板率(小数)） / streak_up:int?（2连板及以上家数） / max_streak:int?（当日最高连板高度） / promotion_rate:float?（昨日涨停今日晋级率(小数)） / prev_limit_up_premium:float?（昨日涨停今日平均溢价(小数)） / regime:string?（市场情绪阶段标签） / shzs_chg:float?（上证指数涨跌幅(小数)） / szcz_chg:float?（深证成指涨跌幅(小数)） / cybz_chg:float?（创业板指涨跌幅(小数)） / hs300_chg:float?（沪深300涨跌幅(小数)） / star50_chg:float?（科创50涨跌幅(小数)） | 量级界 `alive`、`up`、`down`、`flat`、`up_ratio`、`down_ratio`、`median_chg`、`amount`、`above_ma20_ratio`、`above_ma60_ratio`、`hi60`、`lo60`、`hi_lo_60_diff`、`limit_up`、`limit_down`、`broken_limit_up`、`seal_rate`、`streak_up`、`max_streak`、`promotion_rate`、`prev_limit_up_premium`、`shzs_chg`、`szcz_chg`、`cybz_chg`、`hs300_chg`、`star50_chg`；不变量 `breadth_alive` | 例：`cli.call("board.market_breadth", begin='', end='', limit=20)`
 | `board.limit_pool` | 每日涨跌停/炸板/连板个股池 | 原始数据 | L0 | `trade_date:string=""` — 交易日 YYYY-MM-DD（空=最新交易日） · `status:string=""` — 状态筛选 limit_up/limit_down/broken（空=全部） · `limit:int=200` — 返回前 N 条（1–500，默认 200；档内排序=涨停按连板数降序→炸板→跌停） | ARR · 个股涨跌停/炸板行（date/symbol/name/board/status/streak/close/high/pct_chg/amount/turnover_rate）；字段 date:string（交易日 YYYY-MM-DD） / symbol:string（6 位股票代码） / name:string（当日历史股票简称） / board:string（板块 main/main_st/chinext/star/bse） / status:string（状态 limit_up/limit_down/broken） / streak:int（连板高度(涨停首板=1,跌停/炸板=0)） / close:float（收盘价(元)） / high:float（最高价(元)） / pct_chg:float（涨跌幅(小数)） / amount:float?（成交额(元)） / turnover_rate:float?（换手率(小数)） | 量级界 `streak`、`close`、`high`、`pct_chg`、`amount`、`turnover_rate` | 例：`cli.call("board.limit_pool", trade_date='', status='limit_up', limit=50)`
 | `board.limit_pool_by_symbol` | 单票历史涨跌停/炸板记录 | 原始数据 | L0 | `sym:string` — 6 位裸码（也接受 .SH/.SZ/.BJ 后缀） · `limit:int=60` — 最近 N 条事件（1–500，默认 60） | ARR · 单票历史涨跌停/炸板事件行（字段同 limit_pool，最新在前）；字段 date:string（交易日 YYYY-MM-DD） / symbol:string（6 位股票代码） / name:string（当日历史股票简称） / board:string（板块 main/main_st/chinext/star/bse） / status:string（状态 limit_up/limit_down/broken） / streak:int（连板高度(涨停首板=1,跌停/炸板=0)） / close:float（收盘价(元)） / high:float（最高价(元)） / pct_chg:float（涨跌幅(小数)） / amount:float?（成交额(元)） / turnover_rate:float?（换手率(小数)） | 量级界 `streak`、`close`、`high`、`pct_chg`、`amount`、`turnover_rate` | 例：`cli.call("board.limit_pool_by_symbol", sym='000158', limit=20)`
-| `board.highlow` | 盘口异动——60日新高/新低个股截面 | 指标 | L0 | `indicator:string` — hi60（60日新高）/ lo60（60日新低）；hi52w/lo52w 明确拒绝（52 周本期不提供） · `page:int=1` — 页码（1 起） · `size:int=20` — 每页行数（1–100） · `sort:string="position"` — 排序列 position/pct/amount/mv/turnover · `desc:bool?` — 降序开关；缺省 hi60=true、lo60=false（榜单语义：最强/最弱在前） · `min_amount:float=0` — 成交额下限（元，过滤流动性） · `exclude_st:bool=true` — 剔除 ST · `exclude_new:bool=true` — 剔除上市不足 0.25 年（窗口不足判定偏松） | MAP · 分页信封（ok/as_of/data 详见字段表；rows 为个股行表） | 量级界 `position`、`pct`、`turnover`、`close`、`amount`、`mv` | 例：`cli.call("board.highlow", indicator='hi60', page=1, size=20, sort='position', desc=True)`
+| `board.highlow` | 盘口异动——60日新高/新低个股截面 | 指标 | L0 | `indicator:string` — 榜单方向（60 日窗口，枚举见取值） · `page:int=1` — 页码（1 起） · `size:int=20` — 每页行数（1–100，缺省 20） · `sort:string="position"` — 排序列（缺省 position） · `desc:bool?` — 降序开关；缺省 hi60=true、lo60=false（榜单语义：最强/最弱在前） · `min_amount:float=0` — 成交额下限（元，过滤流动性） · `exclude_st:bool=true` — 剔除 ST · `exclude_new:bool=true` — 剔除上市不足 0.25 年（窗口不足判定偏松） | MAP · 分页信封（ok/as_of/data 详见字段表；rows 为个股行表） | 量级界 `position`、`pct`、`turnover`、`close`、`amount`、`mv` | 例：`cli.call("board.highlow", indicator='hi60', page=1, size=20, sort='position', desc=True)`
 | `board.fmt_limit_pool` | 涨跌停个股池行规范化 | 原始数据 | L1 | `trade_day:string` — 交易日 · `items:any` — 个股池原始明细行 | ARR · 规范化个股涨跌停/炸板行（额=元、率=小数） | — |
 | `board.fmt_breadth` | 市场广度行规范化 | 原始数据 | L1 | `rows:any` — 广度原始文档行 | ARR · 规范化市场广度行（额=元、率=小数，剥离代码数组） | — |
 | `board.fmt_maps` | 板块资金流行规范化 | 原始数据 | L1 | `rows:any` — moneyflow/moneyflow_last 的原始行 | ARR · 规范化板块行（额=元、率=小数、点位=指数点） | — |
