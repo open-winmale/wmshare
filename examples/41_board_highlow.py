@@ -4,7 +4,7 @@
 运行：python examples/41_board_highlow.py
 学到：cli.board.highlow 的 hi60/lo60 两榜分工、信封字段（as_of/total/pages）
 与轮询判断、52 周（hi52w/lo52w）显式拒绝的语义
-文档：docs/GUIDE.md（A 股盘面）、API·行情与选股章（board.highlow）、docs/LIMITS.md §1
+文档：docs/GUIDE.md §2.6/§2.7（全市场速查）、API·行情与选股章（board.highlow）、docs/LIMITS.md §1
 
 关键边界（照抄前先读）：
   - 口径是收盘价在 60 日高低区间的位置（≥0.99 新高 / ≤0.01 新低，与市场广度

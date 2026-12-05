@@ -1045,3 +1045,8 @@ FRIENDLY_INDEX，API.md/api_pack/站点不渲染。本批补齐（核心接口 2
 - **52 周（一年）新高/新低**：上游明确本期不提供（250 日窗口不在查询索引，
   仅 $KLINE_WIN150_LAST 150 根）；SDK 已前置 `UsageError(code="params")`。
   待上游索引补 250 日窗口后立项（hi52w/lo52w），勿拿 90 日口径替代。
+- **position 值类型抖动（P3，2026-12-05 live 探针发现）**：上游索引行值序列化
+  偶发把 0 写成字符串 `"0"`（多数调用为数值 `0`，值语义一致、类型不保证数值）；
+  XS 层透传、SDK `_out` 对 object 列不强转，故偶发漏进行表。下游短期自保
+  `pd.to_numeric(df["position"], errors="coerce")`；收口候选=上游
+  `sys/board/highlow.xs` 出行时 `FLOAT()` 归一（一行改动，另批）。
