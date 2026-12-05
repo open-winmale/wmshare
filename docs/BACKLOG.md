@@ -1103,3 +1103,37 @@ FRIENDLY_INDEX，API.md/api_pack/站点不渲染。本批补齐（核心接口 2
 四档净额，与 query_bars 同日行**逐值一致**对拍），`_raw=True` 保留原始行逃生口；
 `--reshoot moneyflow.valid` 定向重拍自证（226 EC），字段双向对账恢复 EXACT。
 
+## 2026-12-05 rptdom 剩余 7 面结案：statement* 暂缓 + 附注面已被组合面承载
+
+盘点的最后 7 个 rptdom 面逐面评估完毕，本轮 **0 个新增**，FRIENDLY 维持 228：
+
+| 面 | 结论 | 依据 |
+|---|---|---|
+| rptdom.statement / statement_years / statement_compare / statement_tree | **暂缓**（歧义未解前不出） | 与 `cli.statements` 三加一「同名异源」：rptdom 读年报深研库（A 股、Q4 年轴），三加一读 fin_* 宽表（cn/hk/us、季度粒度）——同名「利润表」两套数据源两种覆盖，并列会让人误以为可互换。解歧义要件：命名区分（如独立 extract 线）+ 文档双口径声明，解后再评估 |
+| rptdom.note_index / notes_for | **不新增** | 已由组合面 `cli.statements.notes_index` / `notes` 承载；`notes` 还认科目中文名、归一 `found` 语义（直连原始门面是倒退） |
+| rptdom.note_stmt_values | **不新增** | yaml 自注「勿与三表混用」：附注提取车道重建值，定位内部对拍轨，正式数值结论以三表宽表为准 |
+
+- **原则更新**：「rptdom 是内部命名空间」不再作为拒绝理由（附注三面 / ops 两面的
+  先例已经放出）；判据统一为**用户面价值增量**。按此判据，3 个附注面是「已有更好
+  的承载、重复暴露为负」，4 个 statement* 是「歧义未解、暂缓」。
+- **母公司口径产品调研（同日，主站前端）**：主站专业版三报表页**只出合并口径**——
+  页头为静态「合并报表」标签，测试锁死无母公司切换 / 并排 / 差异视图；取数走独立
+  脚本线（read.xs + schema.xs 的 $ 指标 + 静态树），不经过 rptdom.statement*——
+  statement* 仅出现在 XS 编辑器补全符号表、产品代码零调用（statement_years 仅
+  员工页脚本间接使用）。产品编辑口径明写「母公司报表不看，看合并归母净利润」。
+  全站唯一把合并 / 母公司 / 差额 / 差额占比摆成表的，是上游「年报提取」XS 脚本线
+  的五列表（合并(亿) / 母公司(亿) / 差额(亿) / 差额占合并%），前端零消费。
+- **未来若解歧义后暴露母公司口径**：形态参照应是上面五列表（组合面单方法：
+  科目 / 合并 / 母公司 / 差额 / 差额占比），而不是把 statement* 目录门面并列
+  放出来。本段结论供下次重开时直接引用，不必重跑调研。
+
+## 文档结构化清欠（2026-12-05 规范批遗留，audit_doc_structure 追踪）
+
+- **LOST-TAIL 39 个**：docstring `:param` 字段区后无空行分隔的收尾段仍被丢弃
+  （`audit_doc_structure` LOST-TAIL 清单）——修法=补空行（机械）或迁 notes；
+  误伤风险点：`:param` 续行会被误判为尾段，逐个手工过。
+- **LONG-INTRO 32 个**：单段 >200 字的混排 intro（kline.bars/screener.query/
+  kline.snapshot 等）——按「概述短段化、细节进 when_to_use/boundary」拆写。
+- ~~fund.statements/fund.estimates 6 条~~：冲突让位后已随组三补齐（现无缺料源接口）。
+- 两项均为软规范（audit 报告不拦门禁）；结构规范（when_to_use/boundary/options）
+  已翻硬（validate_doc_spec 挂 AGENTS 门禁清单 + ci.yml gates）。
