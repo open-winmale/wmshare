@@ -9,6 +9,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.17.0] - 2026-12-05
+
+**经营域二维表收编（年报经营数据=第五张表）**：上游 script 经营域读面
+（产销量/产能/储量/采购/客户集中度等 18 域白名单直读，附注做法同构：目录 +
+单域卡）走完完整收编模板。同版并入并行「接口收尾批」（moneyflow.valid /
+moneyflow.net_mf / dividend.rating_all / dividend.decomp_one / index.members_history
+五面实测成本档与 live 冒烟）。
+
+### Added
+
+- `cli.statements.ops_domains()`：经营域目录（域×中文名×列清单，白名单随上游
+  域扩张自动增长）；实测 ≈8k EC。
+- `cli.statements.ops(symbol, domain, years=, scope=, limit=)`：经营域二维表卡
+  （columns 列目录含声明族键 unit；rows null=未披露/未过单位门诚实空；无行
+  `{error: NO_ROWS}` 空态合同）；实测 ≈7.2k~8.4k EC/卡。
+- MCP `wmshare_statement` 新 action `ops`（code=域名、period=逗号分隔年份可选）。
+- 目录 `fund.statements.yaml` 1.6.0：两函数合同（params/returns shape/example/
+  notes 口径警示）；inventory 重抽取 upstream 锚点 f8b93843→4f09656d
+  （440 functions，+2 全为经营域族、经 statements 组合面暴露）。
+- 示例 `examples/42_statements_ops.py`（目录枚举→储量/采购卡读取→NO_ROWS
+  空态处理）；api_pack 两面实拍样本（ops 600497 储量 20 行 / ops_domains 18 域）。
+
 ## [4.16.3] - 2026-12-05
 
 发布件纠偏第二跳：4.16.2 的 tag 携带提交漏入了 `docs/swagger.html`（`gen_openapi`

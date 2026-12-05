@@ -4877,7 +4877,13 @@
               "optional": true,
               "desc": "逐年表"
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只票十年持有收益拆解",
+            "股息贡献占总收益多少",
+            "EPS×PE 归因单票直取（原生 MAP，不套信封）"
+          ],
+          "boundary": "口径同 cli.dividend.decomp（总收益 hfq − 价格收益 nr = 股息贡献，小数）；批量/信封口径用 cli.dividend.decomp（≤10 票一次调用）；冷首查有 AT 锚点序列物化尖刺（见成本档），复查即热；次新股 K 线覆盖不足 ok=false 如实呈现。"
         },
         {
           "name": "income.dividend_score",
@@ -5066,7 +5072,13 @@
               "optional": true,
               "desc": "处置提示"
             }
-          ]
+          ],
+          "when_to_use": [
+            "全市场收息排行完整榜（不限条数）",
+            "收息榜整表浏览/导出",
+            "按行业/档位过滤后的全量收息名单"
+          ],
+          "boundary": "成本重：全量 append ≈600 EC/行、无过滤单次触 1M 封顶；常规取数一律 cli.dividend.rating（够数即停 ≈15k~70k EC）。COLD_CACHE 显式失败（ok=false + hint），勿现场重算全市场评分。"
         },
         {
           "name": "income.diag_fields",
@@ -18395,7 +18407,13 @@
                 100000000000.0
               ]
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只票最近的有效资金流序列",
+            "过滤无数据空行后的资金流历史",
+            "五档净额逐日序列（与 bars 同字段口径）"
+          ],
+          "boundary": "字段与 cli.moneyflow.bars 完全一致、金额=元；单次上限 500，更长历史走 cli.moneyflow.bars(begin=, end=) 锚点分页。"
         },
         {
           "name": "moneyflow.query_last_live",
@@ -18685,7 +18703,13 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [],
+          "when_to_use": [
+            "这只票最新主力净流入多少（只要一个数）",
+            "资金面方向快判（正=净流入、负=净流出）",
+            "轻量读数：单个标量、固定低成本"
+          ],
+          "boundary": "只要主力净流入一个数用本面；多字段单票快照（含累计与趋势）用 cli.moneyflow.snapshot；历史序列用 cli.moneyflow.bars。"
         },
         {
           "name": "moneyflow.board",

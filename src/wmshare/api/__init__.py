@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——424 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——426 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -27,7 +27,7 @@ import json
 import re
 import warnings
 from datetime import date, timedelta
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Sequence
 
 from wmshare.backtest import (
     VALUATION_RULES,
@@ -942,6 +942,24 @@ class MoneyflowApi(_Api):
         rows = self._c.call("moneyflow.query_bars", sym=symbol, limit=1, _raw=_raw)
         return _per_symbol(rows, lambda r: r[0] if r else None)
 
+    def valid(self, symbol: str, limit: int = 20, _raw: bool = False) -> Any:
+        """有效资金流历史（服务端过滤无数据空行）→ 行表，字段与 ``bars()`` 一致。
+
+        ``bars()`` 的同族替代口径：该日无资金流记录的空行不出现在结果里
+        （长期停牌票没有空日期占位行），五字段
+        （net_mf/elg_net/lg_net/md_net/sm_net）金额=元、date 升序。
+        单次上限 500；更长历史走 ``bars(begin=, end=)`` 锚点分页。
+
+        :param symbol: 6 位裸码或带后缀代码
+        :param limit: 根数，默认 20；单次上限 500（超限服务端拒绝）
+        :param _raw: True=上游原始行（跳过规范化与单位换算）
+        """
+        _warn_large_moneyflow_list(symbol)
+        out = _per_symbol(self._c.call("moneyflow.query_valid", sym=symbol,
+                                       limit=int(limit), _raw=_raw),
+                          _sort_rows_by_date)
+        return _out(out, raw=_raw)
+
     def live(self, symbol: str, _raw: bool = False) -> Any:
         """资金流当日读数（外部公开源、短 TTL、非盘中行情、仅 A 股）；无快照时返回 None。
 
@@ -983,6 +1001,16 @@ class MoneyflowApi(_Api):
         if isinstance(rows, list):
             return rows[0] if rows else None
         return rows
+
+    def net_mf(self, symbol: str) -> float | None:
+        """单票最新主力净流入标量（元，正=净流入；无记录返回 None）。
+
+        「只要一个数」的轻量读数：固定低成本（实测 16 EC），不拉 16 字段
+        快照。多字段（累计/趋势/占比）用 ``snapshot()``；历史序列用 ``bars()``。
+
+        :param symbol: 6 位裸码或带后缀代码
+        """
+        return self._c.call("moneyflow.snapshot_net_mf", sym=symbol)
 
     def hsgt(
         self,
@@ -2847,6 +2875,69 @@ class StatementsApi(_Api):
                 "policies: 底层未返回政策卡包（上游异常）", code="response")
         return doc
 
+    def ops_domains(self) -> Any:
+        """经营域目录（年报经营数据入册面）→ 行列表。
+
+        返回 ``[{id, cn, cols}]``：每域一条，``cols`` 为列目录
+        ``[{k, cn, unit}]``（``unit`` 为声明族键如 吨/元）。目录由数据面
+        已投影域白名单单点派生（OPS_TBL∩DOMAINS），随上游域扩张自动增长
+        ——调 :meth:`ops` 前先以此枚举可用面；带列清单的域才有二维表可读，
+        仅声明无列的域是占位（:meth:`ops` 会诚实返回 ``NO_ROWS``）。
+        实测 ≈8k EC/次（2026-12-05）。
+
+        """
+        from wmshare._stmt_xs import build_ops_domains_xs
+
+        rows = self._c.eval_result(build_ops_domains_xs(),
+                                   symbol="600519", market="cn")
+        if not isinstance(rows, list):
+            raise UsageError(
+                "ops_domains: 底层未返回目录数组（上游异常）", code="response")
+        return rows
+
+    def ops(self, symbol: str, domain: str,
+            years: Sequence[int] | None = None, scope: str | None = None,
+            limit: int = 200) -> Any:
+        """经营域二维表卡：年报经营数据（产销/产能/储量/采购/客户等）→ dict。
+
+        **年报经营数据=第五张表**：与三表同源提取车道（同 grain 纪律：
+        period×product×口径），返回
+        ``{sym, domain, cn, periods, columns, rows}``——``columns`` 为列
+        目录 ``[{key, cn, unit}]``（unit=声明族键，值已换算进该族：金额=元、
+        重量=吨、率=原生百分数形态）；``rows`` 为域宽行，列键见 columns，
+        另带溯源字段（``period`` / ``product`` / ``product_raw`` /
+        ``entity_scope`` / ``filing_period`` 等）。**null=未披露或未过单位
+        门（诚实空），勿当 0 消费**；比较期行已剔除。``domain`` 只认白名单
+        （:meth:`ops_domains` 枚举；``fin.*`` 与未知域上游拒绝）。
+        空态合同：域未投影/无行时返回 ``{error: NO_ROWS, ...}``，不是异常。
+        实测 ≈7.2k~8.4k EC/卡（2026-12-05，幅度随行数缓增）。本方法为组合
+        门面，不经过目录合同的单位换算与量级守护层。
+
+        :param symbol: 6 位 A 股代码（经营数据提取库仅覆盖 A 股）
+        :param domain: 域名（如 ``ops.production_sales`` / ``ops.reserves`` /
+            ``ops.procurement_structure`` / ``notes.top5_customers``）
+        :param years: 年份过滤列表（如 ``[2024, 2023]``）；缺省全期
+        :param scope: ``"母公司"`` 只保留该口径（缺省全部口径行，行自带
+            ``entity_scope`` 列；母公司 nil 行保留）
+        :param limit: 行数上限（缺省 200，上游封顶）
+        """
+        from wmshare._stmt_xs import build_ops_xs
+
+        sym = self._cn_symbol(symbol)
+        dom = str(domain or "").strip()
+        if not dom:
+            raise UsageError("domain 必填：先 ops_domains() 枚举可用面",
+                             code="params") from None
+        if years is not None:
+            years = [int(y) for y in years]
+        card = self._c.eval_result(
+            build_ops_xs(sym, dom, years, scope, limit),
+            symbol=sym, market="cn")
+        if not isinstance(card, dict):
+            raise UsageError(
+                "ops: 底层未返回二维表卡（上游异常）", code="response")
+        return card
+
 
 class SegmentsApi(_Api):
     """经营分部：主营构成的多维分解（分产品 / 分业务 / 分区域 / 主营标签占比）。
@@ -4092,6 +4183,30 @@ class DividendApi(_Api):
             bool(res.get("ok")), res,
             count=res.get("count"), schema=res.get("schema"), note=res.get("note"))
 
+    def rating_all(self, grade: str | None = None, industry: str | None = None,
+                   min_yield: float | None = None, gates: bool = True) -> Any:
+        """全市场收息排行·全量（无 top_n 上限）→ 原生信封 MAP。
+
+        ``rating()`` 的全量版：``rows`` 不截断（2026-12-05 实测全量 1,687 行）。
+        **成本重**：全量 append ≈600 EC/行，无过滤单次触 1M 封顶——整表浏览/
+        导出才用本面，常规取数一律 ``rating()``（够数即停 ≈15k~70k EC）。
+        排序与行字段同 ``rating()``（股息分降序、过门块在前）；memo 直读，
+        COLD_CACHE 时 ``ok=false`` 显式失败（不现场重算全市场评分）。
+
+        :param grade: 档位过滤 ``strong``(≥75)/``good``(≥60)/``watch``(≥45)/``avoid``
+        :param industry: 行业过滤——``industry.S48`` / ``S48`` / 申万一级中文名（如 "银行"）
+        :param min_yield: TTM 股息率下限（小数，0.04 = 4%）
+        :param gates: 资格门开关（默认 True；False 连未过门行一起看）
+        """
+        kw: dict[str, Any] = {"gates": bool(gates)}
+        if grade:
+            kw["grade"] = str(grade)
+        if industry:
+            kw["industry"] = str(industry)
+        if min_yield is not None:
+            kw["min_yield"] = float(min_yield)
+        return self._c.call("income.rating_all", **kw)
+
     def decomp(self, symbols: str | list[str] | tuple[str, ...],
                years: int = 10, *, _raw: bool = False) -> Any:
         """N 年持有收益拆解（≤10 票批量）→ 信封 ``{ok, as_of, data.items, meta}``。
@@ -4115,6 +4230,21 @@ class DividendApi(_Api):
             years=res.get("years"), count=res.get("count"),
             mode=res.get("mode"), truncated=res.get("truncated"),
             note=res.get("note"))
+
+    def decomp_one(self, symbol: str, years: int = 10) -> dict[str, Any] | None:
+        """单票 N 年持有收益拆解 → 原生 MAP（成功 19 键，不套信封）。
+
+        口径同 ``decomp()``：总收益（hfq）− 价格收益（nr）= 股息贡献（小数），
+        带 ``monthly`` 月末累计序列、``yearly`` 逐年表与 EPS×PE ``attribution``；
+        ``ok=false``（K 线覆盖不足）如实返回并带 ``reason``。**成本**：冷首查
+        有 AT 锚点序列物化尖刺（单票实测 20 万~72 万 EC），复查即热 ≈3.5 万；
+        批量/信封口径用 ``decomp()``（≤10 票一次调用）。
+
+        :param symbol: 6 位代码
+        :param years: 持有年限 3/5/10（默认 10）
+        """
+        return self._c.call("income.decomp_one",
+                            sym=self._c._canon_symbol(str(symbol)), years=int(years))
 
 
 # ---------------------------------------------------------------- 参考 reference
@@ -6333,6 +6463,10 @@ COMPOSITE_METHODS: dict[str, set[str]] = {
                    # 4.4：财报深研提取库（附注明细/覆盖角标/会计政策卡，
                    # 读取脚本同构上游 sys/rptdom 与专业版会计政策页）
                    "notes", "notes_index", "policies"},
+                   # 4.17 经营域两面（ops/ops_domains）不入 composite：它们是
+                   # 单一目录函数直调（非多源组合），已按「核心接口↔底层目录
+                   # 函数」映射登记 FRIENDLY_INDEX——双登记会破坏
+                   # route_count == FRIENDLY + composite 的不重叠不变量
     "etf": {"card", "nav", "share", "div", "portfolio", "profile", "premium", "asset", "rank"},
     # 2.5：收息诊断（索引读+四维评分+静态下限复原+榜内 rank 多源编排，真组合；
     # rating/calendar/decomp 是 income.* 直通面，在 FRIENDLY_INDEX 登记）
@@ -6394,8 +6528,10 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "kline", "is_etf", "是否场内 ETF", "kline.is_etf"),
     ("market", "moneyflow", "bars", "资金流历史", "moneyflow.query_bars"),
     ("market", "moneyflow", "last", "最新资金流", "moneyflow.query_bars"),
+    ("market", "moneyflow", "valid", "有效资金流向（过滤空行）", "moneyflow.query_valid"),
     ("market", "moneyflow", "board", "全市场资金流快照", "moneyflow.board"),
     ("market", "moneyflow", "snapshot", "单票资金流快照", "moneyflow.snapshot"),
+    ("market", "moneyflow", "net_mf", "主力净流入标量", "moneyflow.snapshot_net_mf"),
     ("market", "moneyflow", "live", "资金流当日读数", "moneyflow.query_last_live"),
     ("market", "moneyflow", "hsgt", "沪深港通每日资金流", "moneyflow.hsgt"),
     ("market", "moneyflow", "market", "A 股大盘每日资金流", "moneyflow.market"),
@@ -6465,6 +6601,10 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "gold", "bars", "金交所现货日线", "gold.bars"),
     ("market", "gold", "query_bars", "金交所现货区间日线", "gold.query_bars"),
     ("fundamentals", "statements", "audit", "审计意见", "rptdom.statement_audit"),
+    ("fundamentals", "statements", "ops", "经营域二维表卡（产销/产能/储量/采购/客户）",
+     "rptdom.ops"),
+    ("fundamentals", "statements", "ops_domains", "经营域目录（年报经营数据入册面）",
+     "rptdom.ops_index"),
     ("fundamentals", "indicator", "get", "取单个指标", "指标代码直查"),
     ("fundamentals", "indicator", "metrics", "批量取指标", "指标代码批量直查"),
     ("fundamentals", "indicator", "basic", "每日估值当前截面", "指标代码批量直查"),
@@ -6548,8 +6688,10 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
      "bonus.screen_undervalued_yield"),
     # ---- 收息场景闭环（sys/income，评分 SoT 与 web 收息佬 / wm-income 技能共享）----
     ("disclosure", "dividend", "rating", "全市场收息排行", "income.rating_rows"),
+    ("disclosure", "dividend", "rating_all", "收息排行·全量（重）", "income.rating_all"),
     ("disclosure", "dividend", "calendar", "分红日历", "income.calendar_events"),
     ("disclosure", "dividend", "decomp", "持有收益拆解", "income.decomp"),
+    ("disclosure", "dividend", "decomp_one", "持有收益拆解（单票）", "income.decomp_one"),
     ("reference", "info", "profile", "公司档案摘要", "档案指标（$NAME 等）"),
     # ---- equity：全部 query_*（fmt_* 规范化工具经属性直达）----
     ("reference", "equity", "query_holder10", "最新一期十大股东", "equity.query_holder10"),

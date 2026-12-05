@@ -178,7 +178,7 @@ def test_catalog_contract_surface_is_complete() -> None:
         for domain in cat.domains.values()
         for function in domain.get("functions", [])
     }
-    assert len(names) == cat.stats()["functions"] == 424  # +intl 两面 +board.highlow（4.16.0）
+    assert len(names) == cat.stats()["functions"] == 426  # +intl 两面 +board.highlow（4.16.0）+rptdom.ops/ops_index（4.17.0）
     for name in names:
         assert cat.function(name)
     assert len(batchable_catalog_functions()) >= 100

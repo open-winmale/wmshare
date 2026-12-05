@@ -24,6 +24,9 @@ FILLED = {
     "notice.query_by_symbol", "cbond.call_hits",
     # 4.16.0（2026-12-04）：盘口异动收编批
     "board.highlow",
+    # 4.16.2（2026-12-05）：接口收尾批——moneyflow 有效口径/标量 + income 单票拆解/全量榜
+    "moneyflow.query_valid", "moneyflow.snapshot_net_mf",
+    "income.decomp_one", "income.rating_all",
 }
 
 
@@ -75,6 +78,9 @@ FILLED_FACADE = {
     "equity.query_institution_detail", "estimates.query_forecast",
     "notice.list", "cbond.call_hits",
     "board.highlow",
+    # 4.16.2（2026-12-05）：接口收尾批
+    "moneyflow.valid", "moneyflow.net_mf",
+    "dividend.rating_all", "dividend.decomp_one",
 }
 
 # 同一底层目录函数的第二个门面（FRIENDLY_INDEX 双行）会随目录 when_to_use

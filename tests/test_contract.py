@@ -78,6 +78,15 @@ class FakeSession:
                 if url.endswith("/v1/oauth/token"):
                     return {"data": {"access_token": "tok", "expires_in": 3600}}
                 lines = (json or {}).get("xs_lines") or []
+                # statements.ops（4.17.0）：经营域二维表卡形态
+                if any('rptdom.ops("' in ln for ln in lines):
+                    return {"success": True, "data": {"result": {
+                        "sym": "600497", "domain": "ops.reserves",
+                        "cn": "资源储量", "periods": [2024],
+                        "columns": [{"key": "resource", "cn": "资源量", "unit": "吨"},
+                                    {"key": "reserve", "cn": "储量", "unit": "吨"}],
+                        "rows": [{"period": "2024-12-31", "product_raw": "驰宏锌锗合计/铅",
+                                  "resource": 1760558.0, "reserve": 720114.0}]}}}
                 # board.highlow（4.16.0）：门面校验信封形态（ok/total/rows）
                 if any("board.highlow(" in ln for ln in lines):
                     return {"success": True, "data": {"result": {

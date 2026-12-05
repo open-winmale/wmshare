@@ -631,6 +631,20 @@ def statement(
                                     period=period)
     elif action == "notes_index":
         data = cli.statements.notes_index(_symbol(action, symbol))
+    elif action == "ops":
+        dom = str(code or "").strip()
+        if not dom:
+            raise ValueError(
+                "ops 需要 code：经营域域名（如 ops.reserves / "
+                "ops.production_sales——可用面以 SDK statements.ops_domains() "
+                "枚举为准）")
+        year_list: list[int] | None = None
+        ps = str(period or "").strip()
+        if ps:
+            year_list = [int(y) for y in ps.replace("，", ",").split(",")
+                         if y.strip().isdigit()]
+        data = cli.statements.ops(_symbol(action, symbol), dom,
+                                  years=year_list)
     else:  # policies
         data = cli.statements.policies(_symbol(action, symbol), period=period,
                                        hist_years=int(hist_years or 0),

@@ -359,7 +359,6 @@ _COST_FRIENDLY_ALIASES: dict[str, str] = {
     "macro.reserves": "reserve.list",
     "macro.reserves_asof": "reserve.asof",
     "macro.reserves_history": "reserve.query",
-    "moneyflow.last": "moneyflow.query_last",
     "moneyflow.live": "moneyflow.query_last_live",
     "notice.categories": "notice.type_keys",
     "notice.category_regex": "notice.type_regex",
@@ -527,6 +526,43 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
         out.update(ec_lo=240, ec_hi=max(6000, _n * 50), model="measured",
                    note=f"n={_n}：冷读 ≈50 EC/根（120 根实测 5,795 EC）、"
                         "memo 热 ≈238/页；区间全史用 cli.kline.bars(begin=, end=)")
+        return out
+    if name == "moneyflow.last":
+        # 实现口径=资金流日更序列取最新一行（query_bars limit=1）；此前别名指向
+        # moneyflow.query_last（上游单 MAP 缺陷口径、无档）与实现脱节，2026-12-05 修正。
+        out.update(ec_lo=EC_PER_ROW[0], ec_hi=EC_PER_ROW[1], model="rows",
+                   note="按 1 行估算（query_bars limit=1 实现口径）× "
+                        f"{EC_PER_ROW} EC/行；多字段单票快照用 moneyflow.snapshot")
+        return out
+    if name in ("moneyflow.valid", "moneyflow.query_valid"):
+        # 实测（2026-12-05 live，600519）：20 行 396 / 120 行 2,096——≈17.5 EC/行线性。
+        _n = rows if (rows and rows > 0) else 20
+        out.update(ec_lo=400, ec_hi=max(2_100, _n * 18), model="measured",
+                   note=f"limit={_n}：过滤空行的资金流行 ≈17.5 EC/行（20 行实测 396、"
+                        "120 行 2,096）；单次上限 500，长历史走 "
+                        "cli.moneyflow.bars(begin=, end=) 锚点分页")
+        return out
+    if name in ("moneyflow.net_mf", "moneyflow.snapshot_net_mf"):
+        # 实测（2026-12-05 live，600519）：16 EC 固定标量读。
+        out.update(ec_lo=16, ec_hi=16, model="measured",
+                   note="固定标量读（2026-12-05 实测 16 EC）：只取主力净流入一个数；"
+                        "多字段单票快照用 moneyflow.snapshot（≈120~180 EC）")
+        return out
+    if name in ("dividend.rating_all", "income.rating_all"):
+        # 实测（2026-12-05 live）：grade=strong（267 行）160,379；无过滤全量 1,687
+        #   行触单次 1M 封顶——append ≈600 EC/行 主导，过滤只省 append 不省扫描。
+        out.update(ec_lo=160_000, ec_hi=1_000_000, model="measured",
+                   note="全量收息榜 append ≈600 EC/行（2026-12-05 实测：grade=strong "
+                        "267 行 160k；无过滤全量触单次 1M 封顶）。整表浏览/导出用本面；"
+                        "常规取数一律 cli.dividend.rating（够数即停 ≈15k~70k）。"
+                        "COLD_CACHE 显式失败不重算")
+        return out
+    if name in ("index.members_history", "indices.members_daily"):
+        # 实测（2026-12-05 live）：hs300 1 个月与 12 个月窗口同价 54,994——固定整表读。
+        out.update(ec_lo=54_994, ec_hi=54_994, model="measured",
+                   note="固定整表读（2026-12-05 实测 54,994 EC，1 个月与 12 个月窗口"
+                        "同价；过滤区间不影响计费，as_of=表内最新快照日）。"
+                        "现时点成分清单用 cli.index.members")
         return out
     if name.startswith(("kline.query_bars", "moneyflow.query_bars",
                         "kline.bars", "moneyflow.bars",
@@ -741,6 +777,15 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
         out.update(ec_lo=4_000, ec_hi=12_000, model="measured",
                    note="派生集合单档读取 ≈5.4k EC（2026-11-26 test-api 实测 "
                         "600519/2025-12-31，anchors 全科目值一次返回）")
+    elif name in ("statements.ops", "rptdom.ops"):
+        out.update(ec_lo=5_000, ec_hi=15_000, model="measured",
+                   note="经营域单卡直读 ≈7.2k~8.4k EC（2026-12-05 实测 "
+                        "600519 采购 4 行=7,198 / 600497 储量 20 行=8,392），"
+                        "幅度随行数缓增（rows limit 缺省 200 封顶）")
+    elif name in ("statements.ops_domains", "rptdom.ops_index"):
+        out.update(ec_lo=5_000, ec_hi=12_000, model="measured",
+                   note="域目录一次聚合 ≈8k EC（2026-12-05 实测 7,987，"
+                        "18 域白名单）")
     elif name == "statements.policies":
         hy = p.get("hist_years")
         full_hist = not hy
@@ -1128,17 +1173,19 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
                         " 147 事件）；窗口越宽事件越多，建议按月查询")
     elif name.startswith("dividend.decomp") or name.startswith("income.decomp"):
         # 实测（2026-11-20 live）：热态 ≈9.9k/票线性（月 K 双序列 + AT 锚点序列）。
-        # **冷首查尖刺**：AT 锚点指标序列（$PE_TTM/$BONUS_RATE_TTM 月频）首查物化，
-        #   单票可达 ~20 万 EC（600036 首查实测 217k，复查即热 9.9k），与票无关、间歇出现
+        # **冷首查尖刺**：AT 锚点指标序列（$PE_TTM/$BONUS_RATE_TTM 月频）首查物化——
+        #   600036 217k（2026-11-20）；2026-12-05 decomp_one 复测 600900(3y) 208k、
+        #   600519(10y) 720k，复查即热 35k。上界按实测最大尖刺 720k 留量。
         n_syms = 1
         s = p.get("symbols") or p.get("symbol")
         if isinstance(s, (list, tuple)):
             n_syms = max(1, len(s))
         out.update(ec_lo=int(8_000 * n_syms),
-                   ec_hi=int(max(15_000, 200_000) * n_syms), model="measured",
-                   note=(f"热态 ≈10k EC/票 线性（≤10 票一次调用）；**AT 锚点指标序列"
-                         "首查有冷物化惩罚，单票尖刺可达 ~20 万 EC（复查即热 ≈10k）**，"
-                         "上界按尖刺留量。次新股 K 线覆盖不足 ok=false 如实呈现"))
+                   ec_hi=int(max(15_000, 720_000) * n_syms), model="measured",
+                   note=(f"热态 ≈10k~35k EC/票 线性（≤10 票一次调用）；**AT 锚点指标"
+                         "序列首查有冷物化惩罚，单票尖刺实测 20.8 万~72 万 EC，"
+                         "复查即热**，上界按尖刺留量。次新股 K 线覆盖不足 ok=false "
+                         "如实呈现"))
     else:
         out["note"] = ("暂无该接口的成本模型：EC 按实际计算量计费，随数据量与缓存冷热浮动，"
                        "未实测前不编造数字。可用 cli.last_ec_cost 观测本次实际消耗；"

@@ -53,6 +53,9 @@ _HAND_EXAMPLES: dict[str, str] = {
     "board.concept_members": 'cli.board.concept_members("白酒", limit=10)',
     "board.highlow": 'cli.board.highlow("hi60", size=20)',
     "board.highlow_low": 'cli.board.highlow("lo60", size=20)',
+    # 4.17 经营域：domain 是白名单枚举（机器推不出，与生产样本同源）
+    "statements.ops": 'cli.statements.ops("600497", "ops.reserves")',
+    "statements.ops_domains": 'cli.statements.ops_domains()',
     "toplist.by_symbol": 'cli.toplist.by_symbol("000530", limit=10)',
     "futures.bars": 'cli.futures.bars("AL.SHF", n=12, freq="m")',
     "valuation.daily_basic_multi":

@@ -454,3 +454,51 @@ def build_policy_xs(symbol: str, period: str = "", hist_years: int = 0,
         '  "hist": hist_cards,',
         "}",
     ]
+
+
+def build_ops_domains_xs() -> list[str]:
+    """生成经营域目录（rptdom.ops_index）的 XS 行列表（A 股）。
+
+    4.17.0 经营域二维表族：目录=数据面已投影域白名单（OPS_TBL∩DOMAINS
+    单点派生，随上游域扩张自动增长），逐域展平为行
+    ``{id, cn, cols}``（cols=列目录 [{k, cn, unit}]，unit 为声明族键）。
+    行序由上游目录序决定，此处不排序。
+    """
+    return [
+        'xs.require("sys/rptdom/init.xs")',
+        "idx := rptdom.ops_index()",
+        "rows := []",
+        "for _, e := range idx {",
+        '  rows = rows.append({"id": STRING(DEFAULT(e["id"], "")),',
+        '                      "cn": STRING(DEFAULT(e["cn"], "")),',
+        '                      "cols": DEFAULT(e["cols"], [])})',
+        "}",
+        "return rows",
+    ]
+
+
+def build_ops_xs(symbol: str, domain: str, years: list[int] | None = None,
+                 scope: str | None = None, limit: int = 200) -> list[str]:
+    """生成经营域二维表卡（rptdom.ops）的 XS 行列表（A 股）。
+
+    ``domain`` 只认白名单（``rptdom.ops_index`` 枚举面，fin.* 与未知域
+    上游 VALIDATION_FAILED 拒绝）；``years`` 年份过滤、``scope="母公司"``
+    口径过滤、``limit`` 行数上限（上游缺省 200 封顶）。返回卡
+    ``{sym, domain, cn, periods, columns, rows}``——rows 为域宽行透传，
+    列键见 columns；null=未披露或未过单位门（诚实空）。
+    """
+    sym = str(symbol).strip()
+    dom = str(domain).strip().replace('"', "").replace("\\", "")
+    parts = [
+        'xs.require("sys/rptdom/init.xs")',
+        f'card := rptdom.ops("{sym}", "{dom}", {{',
+    ]
+    if years:
+        ys = ", ".join(str(int(y)) for y in years)
+        parts.append(f'  "years": [{ys}],')
+    if scope:
+        sc = str(scope).replace('"', "").replace("\\", "")
+        parts.append(f'  "scope": "{sc}",')
+    parts.append(f'  "limit": {max(1, int(limit))},')
+    parts += ["})", "return card"]
+    return parts

@@ -2,11 +2,11 @@
   "schema_version": 1,
   "generated_by": "tools/generate_api_pack_samples.py",
   "provenance": {
-    "captured_at": "2026-12-04",
+    "captured_at": "2026-12-05",
     "credentials": "maintainer",
-    "total_ec": 3189467.0,
-    "ok": 241,
-    "total": 241
+    "total_ec": 4206557.0,
+    "ok": 251,
+    "total": 251
   },
   "samples": [
     {
@@ -16130,6 +16130,1474 @@
         "meta": {
           "freshness": "eod"
         }
+      }
+    },
+    {
+      "key": "kline.at_anchor",
+      "kwargs": {
+        "symbol": "600519",
+        "n": 30
+      },
+      "ec": 1655.0,
+      "result": [
+        {
+          "amount": 5849112431,
+          "close": 1472.36,
+          "date": "2026-11-27",
+          "high": 1481.41,
+          "low": 1452.99,
+          "open": 1469.99,
+          "percent": 0.002287,
+          "sas": "2026:D331",
+          "volume": 3980800.0
+        },
+        {
+          "amount": 7007969842,
+          "close": 1465.5,
+          "date": "2026-11-30",
+          "high": 1490.0,
+          "low": 1456.36,
+          "open": 1465.0,
+          "percent": -0.004659,
+          "sas": "2026:D334",
+          "volume": 4775400.0
+        },
+        {
+          "amount": 5679880937,
+          "close": 1481.06,
+          "date": "2026-12-01",
+          "high": 1486.43,
+          "low": 1450.1,
+          "open": 1464.33,
+          "percent": 0.010618,
+          "sas": "2026:D335",
+          "volume": 3856000.0
+        },
+        {
+          "amount": 5897556354,
+          "close": 1481.78,
+          "date": "2026-12-02",
+          "high": 1494.74,
+          "low": 1462.0,
+          "open": 1470.58,
+          "percent": 0.000486,
+          "sas": "2026:D336",
+          "volume": 3982800.0
+        },
+        {
+          "amount": 4403979322,
+          "close": 1485.0,
+          "date": "2026-12-03",
+          "high": 1485.0,
+          "low": 1466.0,
+          "open": 1477.02,
+          "percent": 0.002173,
+          "sas": "2026:D337",
+          "volume": 2983400.0
+        },
+        {
+          "amount": 8658151399,
+          "close": 1513.0,
+          "date": "2026-12-04",
+          "high": 1518.51,
+          "low": 1472.8,
+          "open": 1489.88,
+          "percent": 0.018855,
+          "sas": "2026:D338",
+          "volume": 5751500.0
+        }
+      ]
+    },
+    {
+      "key": "moneyflow.valid",
+      "kwargs": {
+        "symbol": "600519",
+        "limit": 10
+      },
+      "ec": 226.0,
+      "result": [
+        {
+          "CreatedAt": "2026-12-04T16:32:57.751Z",
+          "UpdatedAt": "2026-12-04T16:32:57.751Z",
+          "ValueType": 1,
+          "accountingStandard": "",
+          "accumulate": 0,
+          "accumulateSame": 0,
+          "annual": 2026,
+          "base": 0,
+          "catalog": "alt.bssaa",
+          "currency": "",
+          "currencyName": "",
+          "exchange": "",
+          "fiscalYear": "",
+          "midx": 1,
+          "monthNum": 0,
+          "num": 20,
+          "orderedKeys": null,
+          "orgCode": "",
+          "orgType": 0,
+          "orgTypeName": "",
+          "props": {
+            "buy_elg_amount": 2715185700,
+            "buy_elg_vol": 18045,
+            "buy_lg_amount": 2736449400,
+            "buy_lg_vol": 18169,
+            "buy_md_amount": 3210024099.9999995,
+            "buy_md_vol": 21325,
+            "buy_sm_amount": 274700,
+            "buy_sm_vol": 2,
+            "net_mf_amount": 1823512300,
+            "net_mf_vol": 12096,
+            "sell_elg_amount": 2490143900,
+            "sell_elg_vol": 16540,
+            "sell_lg_amount": 2349348800,
+            "sell_lg_vol": 15597,
+            "sell_md_amount": 3821483600,
+            "sell_md_vol": 25397,
+            "sell_sm_amount": 957600,
+            "sell_sm_vol": 6,
+            "trade_date": "20261204",
+            "ts_code": "600519.SH"
+          },
+          "quoteName": "个股资金流向",
+          "remark": "个股资金流向",
+          "reportDate": "20261204",
+          "same": 0,
+          "sampling": "D338",
+          "samplingEnd": "2026-12-05",
+          "samplingName": "20261204",
+          "samplingStart": "2026-12-04",
+          "samplingTs": 1796399999,
+          "samplingType": 5,
+          "sequential": 0,
+          "settleDate": "20261204",
+          "statuses": "",
+          "symbol": "moneyflow.PROPS.600519",
+          "time": "20261204",
+          "tip": ""
+        },
+        {
+          "CreatedAt": "2026-12-04T16:32:54.471Z",
+          "UpdatedAt": "2026-12-04T16:32:54.471Z",
+          "ValueType": 1,
+          "accountingStandard": "",
+          "accumulate": 0,
+          "accumulateSame": 0,
+          "annual": 2026,
+          "base": 0,
+          "catalog": "alt.bssaa",
+          "currency": "",
+          "currencyName": "",
+          "exchange": "",
+          "fiscalYear": "",
+          "midx": 1,
+          "monthNum": 0,
+          "num": 20,
+          "orderedKeys": null,
+          "orgCode": "",
+          "orgType": 0,
+          "orgTypeName": "",
+          "props": {
+            "buy_elg_amount": 994931400,
+            "buy_elg_vol": 6731,
+            "buy_lg_amount": 1396009400,
+            "buy_lg_vol": 9456,
+            "buy_md_amount": 2013429300,
+            "buy_md_vol": 13650,
+            "buy_sm_amount": 54700,
+            "buy_sm_vol": 0,
+            "net_mf_amount": 374941700,
+            "net_mf_vol": 2538,
+            "sell_elg_amount": 846018200.0000001,
+            "sell_elg_vol": 5728,
+            "sell_lg_amount": 1706356600,
+            "sell_lg_vol": 11561,
+            "sell_md_amount": 1851912500,
+            "sell_md_vol": 12547,
+            "sell_sm_amount": 137400,
+            "sell_sm_vol": 1,
+            "trade_date": "20261203",
+            "ts_code": "600519.SH"
+          },
+          "quoteName": "个股资金流向",
+          "remark": "个股资金流向",
+          "reportDate": "20261203",
+          "same": 0,
+          "sampling": "D337",
+          "samplingEnd": "2026-12-04",
+          "samplingName": "20261203",
+          "samplingStart": "2026-12-03",
+          "samplingTs": 1796313599,
+          "samplingType": 5,
+          "sequential": 0,
+          "settleDate": "20261203",
+          "statuses": "",
+          "symbol": "moneyflow.PROPS.600519",
+          "time": "20261203",
+          "tip": ""
+        },
+        {
+          "CreatedAt": "2026-12-03T16:28:59.688Z",
+          "UpdatedAt": "2026-12-03T16:28:59.688Z",
+          "ValueType": 1,
+          "accountingStandard": "",
+          "accumulate": 0,
+          "accumulateSame": 0,
+          "annual": 2026,
+          "base": 0,
+          "catalog": "alt.bssaa",
+          "currency": "",
+          "currencyName": "",
+          "exchange": "",
+          "fiscalYear": "",
+          "midx": 1,
+          "monthNum": 0,
+          "num": 20,
+          "orderedKeys": null,
+          "orgCode": "",
+          "orgType": 0,
+          "orgTypeName": "",
+          "props": {
+            "buy_elg_amount": 1676470200,
+            "buy_elg_vol": 11315,
+            "buy_lg_amount": 1643754000,
+            "buy_lg_vol": 11105,
+            "buy_md_amount": 2579585600,
+            "buy_md_vol": 17424,
+            "buy_sm_amount": 117400,
+            "buy_sm_vol": 1,
+            "net_mf_amount": 1052969800,
+            "net_mf_vol": 7084,
+            "sell_elg_amount": 1097567800,
+            "sell_elg_vol": 7410,
+            "sell_lg_amount": 2385037000,
+            "sell_lg_vol": 16110,
+            "sell_md_amount": 2417155900,
+            "sell_md_vol": 16323,
+            "sell_sm_amount": 166500,
+            "sell_sm_vol": 1,
+            "trade_date": "20261202",
+            "ts_code": "600519.SH"
+          },
+          "quoteName": "个股资金流向",
+          "remark": "个股资金流向",
+          "reportDate": "20261202",
+          "same": 0,
+          "sampling": "D336",
+          "samplingEnd": "2026-12-03",
+          "samplingName": "20261202",
+          "samplingStart": "2026-12-02",
+          "samplingTs": 1796227199,
+          "samplingType": 5,
+          "sequential": 0,
+          "settleDate": "20261202",
+          "statuses": "",
+          "symbol": "moneyflow.PROPS.600519",
+          "time": "20261202",
+          "tip": ""
+        },
+        {
+          "CreatedAt": "2026-12-02T16:30:33.969Z",
+          "UpdatedAt": "2026-12-02T16:30:33.969Z",
+          "ValueType": 1,
+          "accountingStandard": "",
+          "accumulate": 0,
+          "accumulateSame": 0,
+          "annual": 2026,
+          "base": 0,
+          "catalog": "alt.bssaa",
+          "currency": "",
+          "currencyName": "",
+          "exchange": "",
+          "fiscalYear": "",
+          "midx": 1,
+          "monthNum": 0,
+          "num": 20,
+          "orderedKeys": null,
+          "orgCode": "",
+          "orgType": 0,
+          "orgTypeName": "",
+          "props": {
+            "buy_elg_amount": 1250364500,
+            "buy_elg_vol": 8491,
+            "buy_lg_amount": 1628185400,
+            "buy_lg_vol": 11043,
+            "buy_md_amount": 2803038300,
+            "buy_md_vol": 19038,
+            "buy_sm_amount": 218100,
+            "buy_sm_vol": 1,
+            "net_mf_amount": 504843700,
+            "net_mf_vol": 3403,
+            "sell_elg_amount": 1337677800,
+            "sell_elg_vol": 9086,
+            "sell_lg_amount": 1795840000,
+            "sell_lg_vol": 12189,
+            "sell_md_amount": 2548018200,
+            "sell_md_vol": 17297,
+            "sell_sm_amount": 270300,
+            "sell_sm_vol": 2,
+            "trade_date": "20261201",
+            "ts_code": "600519.SH"
+          },
+          "quoteName": "个股资金流向",
+          "remark": "个股资金流向",
+          "reportDate": "20261201",
+          "same": 0,
+          "sampling": "D335",
+          "samplingEnd": "2026-12-02",
+          "samplingName": "20261201",
+          "samplingStart": "2026-12-01",
+          "samplingTs": 1796140799,
+          "samplingType": 5,
+          "sequential": 0,
+          "settleDate": "20261201",
+          "statuses": "",
+          "symbol": "moneyflow.PROPS.600519",
+          "time": "20261201",
+          "tip": ""
+        },
+        {
+          "CreatedAt": "2026-12-01T16:16:19.594Z",
+          "UpdatedAt": "2026-12-01T16:16:19.594Z",
+          "ValueType": 1,
+          "accountingStandard": "",
+          "accumulate": 0,
+          "accumulateSame": 0,
+          "annual": 2026,
+          "base": 0,
+          "catalog": "alt.bssaa",
+          "currency": "",
+          "currencyName": "",
+          "exchange": "",
+          "fiscalYear": "",
+          "midx": 1,
+          "monthNum": 0,
+          "num": 20,
+          "orderedKeys": null,
+          "orgCode": "",
+          "orgType": 0,
+          "orgTypeName": "",
+          "props": {
+            "buy_elg_amount": 1858526000,
+            "buy_elg_vol": 12659,
+            "buy_lg_amount": 1967077400,
+            "buy_lg_vol": 13405,
+            "buy_md_amount": 3184208600,
+            "buy_md_vol": 21703,
+            "buy_sm_amount": 63000,
+            "buy_sm_vol": 0,
+            "net_mf_amount": -812854600.0000001,
+            "net_mf_vol": -5562,
+            "sell_elg_amount": 1650305100,
+            "sell_elg_vol": 11245,
+            "sell_lg_amount": 2433286400,
+            "sell_lg_vol": 16583,
+            "sell_md_amount": 2925956700,
+            "sell_md_vol": 19937,
+            "sell_sm_amount": 326800,
+            "sell_sm_vol": 2,
+            "trade_date": "20261130",
+            "ts_code": "600519.SH"
+          },
+          "quoteName": "个股资金流向",
+          "remark": "个股资金流向",
+          "reportDate": "20261130",
+          "same": 0,
+          "sampling": "D334",
+          "samplingEnd": "2026-12-01",
+          "samplingName": "20261130",
+          "samplingStart": "2026-11-30",
+          "samplingTs": 1796054399,
+          "samplingType": 5,
+          "sequential": 0,
+          "settleDate": "20261130",
+          "statuses": "",
+          "symbol": "moneyflow.PROPS.600519",
+          "time": "20261130",
+          "tip": ""
+        },
+        {
+          "CreatedAt": "2026-11-28T17:10:19.4Z",
+          "UpdatedAt": "2026-11-28T17:10:19.4Z",
+          "ValueType": 1,
+          "accountingStandard": "",
+          "accumulate": 0,
+          "accumulateSame": 0,
+          "annual": 2026,
+          "base": 0,
+          "catalog": "alt.bssaa",
+          "currency": "",
+          "currencyName": "",
+          "exchange": "",
+          "fiscalYear": "",
+          "midx": 1,
+          "monthNum": 0,
+          "num": 20,
+          "orderedKeys": null,
+          "orgCode": "",
+          "orgType": 0,
+          "orgTypeName": "",
+          "props": {
+            "buy_elg_amount": 1094466000,
+            "buy_elg_vol": 7442,
+            "buy_lg_amount": 1913808800,
+            "buy_lg_vol": 13026,
+            "buy_md_amount": 2842282400,
+            "buy_md_vol": 19350,
+            "buy_sm_amount": 174899.99999999997,
+            "buy_sm_vol": 1,
+            "net_mf_amount": 639942500,
+            "net_mf_vol": 4324,
+            "sell_elg_amount": 1165701500,
+            "sell_elg_vol": 7936,
+            "sell_lg_amount": 1952743299.9999998,
+            "sell_lg_vol": 13291,
+            "sell_md_amount": 2731864699.9999995,
+            "sell_md_vol": 18589,
+            "sell_sm_amount": 422500,
+            "sell_sm_vol": 3,
+            "trade_date": "20261127",
+            "ts_code": "600519.SH"
+          },
+          "quoteName": "个股资金流向",
+          "remark": "个股资金流向",
+          "reportDate": "20261127",
+          "same": 0,
+          "sampling": "D331",
+          "samplingEnd": "2026-11-28",
+          "samplingName": "20261127",
+          "samplingStart": "2026-11-27",
+          "samplingTs": 1795795199,
+          "samplingType": 5,
+          "sequential": 0,
+          "settleDate": "20261127",
+          "statuses": "",
+          "symbol": "moneyflow.PROPS.600519",
+          "time": "20261127",
+          "tip": ""
+        }
+      ]
+    },
+    {
+      "key": "moneyflow.net_mf",
+      "kwargs": {
+        "symbol": "600519"
+      },
+      "ec": 16.0,
+      "result": 374941700
+    },
+    {
+      "key": "dividend.snapshot",
+      "kwargs": {
+        "symbol": "600519"
+      },
+      "ec": 173.0,
+      "result": {
+        "bonus_3y_trend": "valley",
+        "bonus_npts_rate": 0.6382372279424673,
+        "bonus_total": 433147526238.79224,
+        "bonus_ttm": 67034663290.79224,
+        "dps_ttm": 53.62423,
+        "industry": "industry.S34",
+        "is_suspend": false,
+        "mv": 1891373462313,
+        "name": "贵州茅台",
+        "payout_ttm": 0.8158964743057163,
+        "pct_yield_3y": 0.4303448275862069,
+        "pe_ttm": 23.020402635609848,
+        "quote_date": "2026-12-04",
+        "symbol": "600519",
+        "yield_3y_avg": 0.04370825584035135,
+        "yield_3y_min": 0.03837691616949489,
+        "yield_3y_trend": "valley",
+        "yield_lyr": 0.035442319894249834,
+        "yield_ttm": 0.035442319894249834
+      }
+    },
+    {
+      "key": "dividend.rating_all",
+      "kwargs": {},
+      "ec": 1000000.0,
+      "result": {
+        "after_filter": 1687,
+        "asof": "2026-12-04",
+        "bond_yield_10y": 0.016822,
+        "facets_grades": {
+          "avoid": 528,
+          "good": 480,
+          "strong": 267,
+          "watch": 412
+        },
+        "facets_industries": {
+          "industry.S11": 63,
+          "industry.S22": 328,
+          "industry.S23": 31,
+          "industry.S24": 122,
+          "industry.S27": 346,
+          "industry.S28": 249,
+          "industry.S33": 86,
+          "industry.S34": 99,
+          "industry.S35": 80,
+          "industry.S36": 116,
+          "industry.S37": 351,
+          "industry.S41": 106,
+          "industry.S42": 109,
+          "industry.S43": 38,
+          "industry.S45": 63,
+          "industry.S46": 54,
+          "industry.S48": 40,
+          "industry.S49": 64,
+          "industry.S51": 9,
+          "industry.S61": 42,
+          "industry.S62": 94,
+          "industry.S63": 280,
+          "industry.S64": 454,
+          "industry.S65": 87,
+          "industry.S71": 190,
+          "industry.S72": 76,
+          "industry.S73": 77,
+          "industry.S74": 21,
+          "industry.S75": 28,
+          "industry.S76": 88,
+          "industry.S77": 27
+        },
+        "filters": {
+          "gates": true,
+          "grade": "",
+          "industry": "",
+          "min_yield": null,
+          "top_n": 0
+        },
+        "floor_degraded": false,
+        "missing_slices": [],
+        "note": "排序 = 股息分(0.6×TTM+0.4×3年最低) 降序，过资格门块在前、未过块沉底（块内同样降序）；yield_ttm/yield_pct_3y/min_*/avg_*/payout/floor_yield/dividend_score/bond_yield_10y 均小数；mv 亿元、amount 元；industry 为 industry.SXX 申万一级键（facets 可选行业再过滤）…(截断，原长 232)",
+        "ok": true,
+        "rows": [
+          {
+            "amount": 465273234.42,
+            "avg_10y": 0.04308441742395718,
+            "avg_3y": 0.05391076486587157,
+            "avg_5y": 0.052509613625051896,
+            "bonus_min_5y": 0.038842824623429695,
+            "dividend_score": 0.07408136713411592,
+            "dividend_trend_3y": "up",
+            "dppr_ttm": 7765795367.59,
+            "floor_yield": 0.10493288681539284,
+            "gate": {
+              "continuity": true,
+              "liquidity": true,
+              "pass": true,
+              "payout_safe": true,
+              "profit_continuous": true,
+              "tradable": true
+            },
+            "gate_pass": true,
+            "industry": "industry.S24",
+            "min_10y": 0,
+            "min_3y": 0.039943478997369344,
+            "min_5y": 0.038842824623429695,
+            "mv": 45407914041.15,
+            "name": "天山铝业",
+            "payout": 0.5536041828223782,
+            "pe_dppr": 5.847168498755032,
+            "pe_pct_5y": 0.0008257638315441783,
+            "pe_ttm": 5.747345301309506,
+            "rank": 1,
+            "roe_dppr_min_5y": 0.08011368810437496,
+            "roe_dppr_ttm": 0.251663636340071,
+            "score": {
+              "dimensions": {
+                "continuity": 25,
+                "growth": 20,
+                "stability": 25,
+                "yield": 30
+              },
+              "flags": [],
+              "grade": "strong",
+              "max": {
+                "continuity": 25,
+                "growth": 20,
+                "stability": 25,
+                "yield": 30
+              },
+              "total": 100
+            },
+            "symbol": "002532",
+            "trend_3y": "valley",
+            "yield_lyr": 0.08664627930682978,
+            "yield_pct_3y": 0.9986225895316805,
+            "yield_ttm": 0.09683995922528031
+          },
+          {
+            "amount": 1880786294.08,
+            "avg_10y": 0.0762718567897934,
+            "avg_3y": 0.07294961401683309,
+            "avg_5y": 0.08274668997229137,
+            "bonus_min_5y": 0.06015376803796872,
+            "dividend_score": 0.06839648258464562,
+            "dividend_trend_3y": "up",
+            "dppr_ttm": 23524320464.399994,
+            "floor_yield": 0.004216555960359605,
+            "gate": {
+              "continuity": true,
+              "liquidity": true,
+              "pass": true,
+              "payout_safe": true,
+              "profit_continuous": true,
+              "tradable": true
+            },
+            "gate_pass": true,
+            "industry": "industry.S33",
+            "min_10y": 0.027214490722038114,
+            "min_3y": 0.06015376803796872,
+            "min_5y": 0.06015376803796872,
+            "mv": 227417073084.6,
+            "name": "格力电器",
+            "payout": 0.6771639365150061,
+            "pe_dppr": 9.667317422781949,
+            "pe_pct_5y": 0.9636663914120561,
+            "pe_ttm": 9.16428527416975,
+            "rank": 2,
+            "roe_dppr_min_5y": 0.15953578694248732,
+            "roe_dppr_ttm": 0.15953578694248732,
+            "score": {
+              "dimensions": {
+                "continuity": 25,
+                "growth": 16,
+                "stability": 25,
+                "yield": 17
+              },
+              "flags": [],
+              "grade": "strong",
+              "max": {
+                "continuity": 25,
+                "growth": 20,
+                "stability": 25,
+                "yield": 30
+              },
+              "total": 83
+            },
+            "symbol": "000651",
+            "trend_3y": "peak",
+            "yield_lyr": 0.07389162561576354,
+            "yield_pct_3y": 0.9710743801652892,
+            "yield_ttm": 0.07389162561576354
+          },
+          {
+            "amount": 218304542,
+            "avg_10y": 0.03780696138204466,
+            "avg_3y": 0.06913505099149723,
+            "avg_5y": 0.059493681670086854,
+            "bonus_min_5y": 0.04322680658239923,
+            "dividend_score": 0.06791652448231425,
+            "dividend_trend_3y": "peak",
+            "dppr_ttm": 2521207814.15,
+            "floor_yield": 0.02185743198381489,
+            "gate": {
+              "continuity": true,
+              "liquidity": true,
+              "pass": true,
+              "payout_safe": true,
+              "profit_continuous": true,
+              "tradable": true
+            },
+            "gate_pass": true,
+            "industry": "industry.S64",
+            "min_10y": 0.002076020080776054,
+            "min_3y": 0.049057248102115314,
+            "min_5y": 0.04322680658239923,
+            "mv": 27727260912.899998,
+            "name": "中创智领",
+            "payout": 0.6191755310282853,
+            "pe_dppr": 10.997610255403705,
+            "pe_pct_5y": 0.5978530140379852,
+            "pe_ttm": 8.905938533443964,
+            "rank": 3,
+            "roe_dppr_min_5y": 0.10278999481032944,
+            "roe_dppr_ttm": 0.10278999481032944,
+            "score": {
+              "dimensions": {
+                "continuity": 25,
+                "growth": 14,
+                "stability": 25,
+                "yield": 20
+              },
+              "flags": [],
+              "grade": "strong",
+              "max": {
+                "continuity": 25,
+                "growth": 20,
+                "stability": 25,
+                "yield": 30
+              },
+              "total": 84
+            },
+            "symbol": "601717",
+            "trend_3y": "valley",
+            "yield_lyr": 0.08048937540244688,
+            "yield_pct_3y": 0.8787878787878788,
+            "yield_ttm": 0.08048937540244688
+          },
+          {
+            "amount": 234751092.56,
+            "avg_10y": 0.052952320118056936,
+            "avg_3y": 0.06132541467309397,
+            "avg_5y": 0.062380134704974576,
+            "bonus_min_5y": 0.053689710427789215,
+            "dividend_score": 0.06612704696181336,
+            "dividend_trend_3y": "peak",
+            "dppr_ttm": 2096444000,
+            "floor_yield": 0.03924232062591708,
+            "gate": {
+              "continuity": true,
+              "liquidity": true,
+              "pass": true,
+              "payout_safe": true,
+              "profit_continuous": true,
+              "tradable": true
+            },
+            "gate_pass": true,
+            "industry": "industry.S48",
+            "min_10y": 0.01669714950794459,
+            "min_3y": 0.053689710427789215,
+            "min_5y": 0.053689710427789215,
+            "mv": 11642387888.1,
+            "name": "江阴银行",
+            "payout": 0.3873482613201484,
+            "pe_dppr": 5.5533979863521274,
+            "pe_pct_5y": 0.6449215524360034,
+            "pe_ttm": 5.551991744346022,
+            "rank": 4,
+            "roe_dppr_min_5y": 0.10474959543666296,
+            "roe_dppr_ttm": 0.10474959543666296,
+            "score": {
+              "dimensions": {
+                "continuity": 25,
+                "growth": 14,
+                "stability": 25,
+                "yield": 23
+              },
+              "flags": [],
+              "grade": "strong",
+              "max": {
+                "continuity": 25,
+                "growth": 20,
+                "stability": 25,
+                "yield": 30
+              },
+              "total": 87
+            },
+            "symbol": "002807",
+            "trend_3y": "peak",
+            "yield_lyr": 0.05116279069767442,
+            "yield_pct_3y": 0.7920110192837465,
+            "yield_ttm": 0.07441860465116279
+          },
+          {
+            "amount": 1519175922,
+            "avg_10y": 0.07775224796669543,
+            "avg_3y": 0.07148643630623215,
+            "avg_5y": 0.07679161866191038,
+            "bonus_min_5y": 0.061779123189793915,
+            "dividend_score": 0.06394241850668679,
+            "dividend_trend_3y": "valley",
+            "dppr_ttm": 21561000000,
+            "floor_yield": -0.009966644145585433,
+            "gate": {
+              "continuity": true,
+              "liquidity": true,
+              "pass": true,
+              "payout_safe": true,
+              "profit_continuous": true,
+              "tradable": true
+            },
+            "gate_pass": true,
+            "industry": "industry.S48",
+            "min_10y": 0.05865955737214185,
+            "min_3y": 0.061779123189793915,
+            "min_5y": 0.061779123189793915,
+            "mv": 131932221857.28,
+            "name": "北京银行",
+            "payout": 0.4036468851705582,
+            "pe_dppr": 6.11902146733825,
+            "pe_pct_5y": 0.9933938893476466,
+            "pe_ttm": 6.173422949664499,
+            "rank": 5,
+            "roe_dppr_min_5y": 0.07442939924314096,
+            "roe_dppr_ttm": 0.07577826396394022,
+            "score": {
+              "dimensions": {
+                "continuity": 25,
+                "growth": 6,
+                "stability": 25,
+                "yield": 11
+              },
+              "flags": [],
+              "grade": "good",
+              "max": {
+                "continuity": 25,
+                "growth": 20,
+                "stability": 25,
+                "yield": 30
+              },
+              "total": 67
+            },
+            "symbol": "601169",
+            "trend_3y": "valley",
+            "yield_lyr": 0.044551282051282046,
+            "yield_pct_3y": 0.01652892561983471,
+            "yield_ttm": 0.06538461538461537
+          },
+          {
+            "amount": 581401778,
+            "avg_10y": 0.06769103172582755,
+            "avg_3y": 0.07184471333776314,
+            "avg_5y": 0.07487965446011993,
+            "bonus_min_5y": 0.06486882923984011,
+            "dividend_score": 0.0638382800382158,
+            "dividend_trend_3y": "down_eq",
+            "dppr_ttm": 5062946640.02,
+            "floor_yield": 0.06853877011562583,
+            "gate": {
+              "continuity": true,
+              "liquidity": true,
+              "pass": true,
+              "payout_safe": true,
+              "profit_continuous": true,
+              "tradable": true
+            },
+            "gate_pass": true,
+            "industry": "industry.S28",
+            "min_10y": 0.048556889251446994,
+            "min_3y": 0.06486882923984011,
+            "min_5y": 0.06486882923984011,
+            "mv": 70115455192.41,
+            "name": "宇通客车",
+            "payout": 0.8131011367686619,
+            "pe_dppr": 13.848744649643992,
+            "pe_pct_5y": 0.1,
+            "pe_ttm": 12.875456500731762,
+            "rank": 6,
+            "roe_dppr_min_5y": 0.01682973822015953,
+            "roe_dppr_ttm": 0.36556901732045527,
+            "score": {
+              "dimensions": {
+                "continuity": 25,
+                "growth": 6,
+                "stability": 20,
+                "yield": 29
+              },
+              "flags": [],
+              "grade": "strong",
+              "max": {
+                "continuity": 25,
+                "growth": 20,
+                "stability": 25,
+                "yield": 30
+              },
+              "total": 80
+            },
+            "symbol": "600066",
+            "trend_3y": "valley",
+            "yield_lyr": 0.07893905904641617,
+            "yield_pct_3y": 0.7451790633608816,
+            "yield_ttm": 0.06315124723713293
+          }
+        ],
+        "source": "memo:m_income_rating:v1",
+        "universe": 3818
+      }
+    },
+    {
+      "key": "dividend.decomp_one",
+      "kwargs": {
+        "symbol": "600519",
+        "years": 3
+      },
+      "ec": 9937.0,
+      "result": {
+        "attribution": {
+          "eps_end": 65.7243,
+          "eps_start": 59.4923,
+          "g_eps": 0.1048,
+          "g_pe": -0.2314,
+          "pe_end": 22.29768675643505,
+          "pe_start": 29.01216751355013
+        },
+        "cagr_dividend": 0.028393930810254764,
+        "cagr_price": -0.05443045985203565,
+        "cagr_total": -0.022956405083322085,
+        "close_end": 1465.5,
+        "close_start": 1726,
+        "code": "600519",
+        "dividend_return": 0.08528982384119843,
+        "end_date": "2026-11-30",
+        "monthly": [
+          {
+            "close_hfq": 10250.813481000001,
+            "close_nr": 1185.49,
+            "cum_price": -0.3131575898030128,
+            "cum_total": -0.24416391306094354,
+            "date": "2026-06-30",
+            "yield_ttm": 0.04384788568440054
+          },
+          {
+            "close_hfq": 11678.50314,
+            "close_nr": 1350.6,
+            "cum_price": -0.21749710312862114,
+            "cum_total": -0.13889428082911748,
+            "date": "2026-07-31",
+            "yield_ttm": 0.03848750925514586
+          },
+          {
+            "close_hfq": 11236.819488000001,
+            "close_nr": 1299.52,
+            "cum_price": -0.24709154113557363,
+            "cum_total": -0.17146149550055878,
+            "date": "2026-08-31",
+            "yield_ttm": 0.040000330891406054
+          },
+          {
+            "close_hfq": 10883.161278,
+            "close_nr": 1258.62,
+            "cum_price": -0.27078794901506376,
+            "cum_total": -0.19753821985572628,
+            "date": "2026-09-30",
+            "yield_ttm": 0.04130017797270026
+          },
+          {
+            "close_hfq": 12036.917145,
+            "close_nr": 1392.05,
+            "cum_price": -0.1934820393974508,
+            "cum_total": -0.11246689147650901,
+            "date": "2026-10-30",
+            "yield_ttm": 0.037341496354297614
+          },
+          {
+            "close_hfq": 12672.03195,
+            "close_nr": 1465.5,
+            "cum_price": -0.1509269988412515,
+            "cum_total": -0.06563717500005306,
+            "date": "2026-11-30",
+            "yield_ttm": 0.036591081542135785
+          }
+        ],
+        "ok": true,
+        "price_return": -0.1509269988412515,
+        "schema": "income-decomp/v1",
+        "span_years": 2.92,
+        "start_date": "2023-12-29",
+        "total_return": -0.06563717500005306,
+        "yearly": [
+          {
+            "div_pct": 0,
+            "price_pct": 0,
+            "total_pct": 0,
+            "year": "2023"
+          },
+          {
+            "div_pct": 0.03239656027934523,
+            "price_pct": -0.11703360370799532,
+            "total_pct": -0.08463704342865008,
+            "year": "2024"
+          },
+          {
+            "div_pct": 0.033402380676893495,
+            "price_pct": -0.09633858267716533,
+            "total_pct": -0.06293620200027183,
+            "year": "2025"
+          },
+          {
+            "div_pct": 0.025182881138443358,
+            "price_pct": 0.064131050407354,
+            "total_pct": 0.08931393154579736,
+            "year": "2026"
+          }
+        ],
+        "years": 3
+      }
+    },
+    {
+      "key": "intl.query_delisted",
+      "kwargs": {
+        "classify": "EQ",
+        "limit": 5
+      },
+      "ec": 335.0,
+      "result": [
+        {
+          "classify": "EQ",
+          "enname": "AGILENT TECHNOLOGIES, INC.",
+          "list_date": "1999-11-18",
+          "name": "安捷伦科技",
+          "symbol": "A"
+        },
+        {
+          "classify": "EQ",
+          "enname": "ALCOA CORPORATION",
+          "list_date": "1951-06-11",
+          "name": "美国铝业",
+          "symbol": "AA"
+        },
+        {
+          "classify": "EQ",
+          "enname": "ASIA BROADBAND, INC.",
+          "list_date": "",
+          "name": "Asia Broadband, Inc.",
+          "symbol": "AABB"
+        },
+        {
+          "classify": "EQ",
+          "enname": "ABERDEEN INTERNATIONAL INC.",
+          "list_date": "",
+          "name": "Aberdeen International Inc.",
+          "symbol": "AABVF"
+        },
+        {
+          "classify": "EQ",
+          "enname": "ARES ACQUISITION CORP. III CLASS A",
+          "list_date": "2026-08-27",
+          "name": "Ares Acquisition Corp. III Class A",
+          "symbol": "AAC"
+        }
+      ]
+    },
+    {
+      "key": "intl.query_etf_list",
+      "kwargs": {
+        "exchange": "NYSEARCA",
+        "limit": 5
+      },
+      "ec": 588.0,
+      "result": [
+        {
+          "exchange": "NYSEARCA",
+          "fund_type": "债券型",
+          "invest_field": "Fixed Income: U.S. - Corporate, Bank Loans Investment Grade Floating Rate",
+          "list_date": "",
+          "mkt": "107",
+          "name": "Alternative Access First Priority CLO Bond ETF",
+          "symbol": "AAA"
+        },
+        {
+          "exchange": "NYSEARCA",
+          "fund_type": "债券型",
+          "invest_field": "Fixed Income: Global - Corporate, Bank Loans Investment Grade Floating Rate",
+          "list_date": "2025-12-11",
+          "mkt": "107",
+          "name": "Columbia AAA CLO ETF",
+          "symbol": "AAAC"
+        },
+        {
+          "exchange": "NYSEARCA",
+          "fund_type": "债券型",
+          "invest_field": "Fixed Income: U.S. - Broad Market, Broad-based Investment Grade",
+          "list_date": "2026-06-02",
+          "mkt": "107",
+          "name": "PGIM AAA CLO Aggregate Duration ETF",
+          "symbol": "AAAD"
+        },
+        {
+          "exchange": "NYSEARCA",
+          "fund_type": "股票型",
+          "invest_field": "Equity: U.S. - Total Market Value",
+          "list_date": "2020-01-21",
+          "mkt": "107",
+          "name": "Absolute Select Value ETF",
+          "symbol": "ABEQ"
+        },
+        {
+          "exchange": "NYSEARCA",
+          "fund_type": "另类资产型",
+          "invest_field": "Alternatives: U.S. - Income S&P 500",
+          "list_date": "2025-09-25",
+          "mkt": "107",
+          "name": "Innovator Equity Autocallable Income Strategy ETF",
+          "symbol": "ACEI"
+        }
+      ]
+    },
+    {
+      "key": "statements.ops_domains",
+      "kwargs": {},
+      "ec": 2354.0,
+      "result": [
+        {
+          "cn": "产销量",
+          "cols": [
+            {
+              "cn": "设计产能",
+              "k": "capacity",
+              "unit": "吨"
+            },
+            {
+              "cn": "产量",
+              "k": "production",
+              "unit": "吨"
+            },
+            {
+              "cn": "销量",
+              "k": "sales_volume",
+              "unit": "吨"
+            },
+            {
+              "cn": "库存量",
+              "k": "inventory",
+              "unit": "吨"
+            }
+          ],
+          "id": "ops.production_sales"
+        },
+        {
+          "cn": "分产品收入与毛利率",
+          "cols": [
+            {
+              "cn": "营业收入",
+              "k": "revenue",
+              "unit": "元"
+            },
+            {
+              "cn": "营业成本",
+              "k": "cost",
+              "unit": "元"
+            },
+            {
+              "cn": "毛利率",
+              "k": "gross_margin"
+            }
+          ],
+          "id": "ops.product_revenue"
+        },
+        {
+          "cn": "产能（现有/在建）",
+          "cols": [
+            {
+              "cn": "设计产能",
+              "k": "designed_capacity"
+            },
+            {
+              "cn": "实际产能",
+              "k": "actual_capacity"
+            }
+          ],
+          "id": "ops.capacity"
+        },
+        {
+          "cn": "经销商数量",
+          "cols": [
+            {
+              "cn": "期末经销商数量",
+              "k": "count_end"
+            },
+            {
+              "cn": "本期增加数量",
+              "k": "count_added"
+            },
+            {
+              "cn": "本期减少数量",
+              "k": "count_reduced"
+            }
+          ],
+          "id": "ops.distributors"
+        },
+        {
+          "cn": "成本分析（分产品成本构成）",
+          "cols": [
+            {
+              "cn": "直接材料",
+              "k": "direct_material",
+              "unit": "元"
+            },
+            {
+              "cn": "直接人工",
+              "k": "direct_labor",
+              "unit": "元"
+            },
+            {
+              "cn": "燃料及动力",
+              "k": "fuel_power",
+              "unit": "元"
+            },
+            {
+              "cn": "制造费用",
+              "k": "manufacturing_overhead",
+              "unit": "元"
+            },
+            {
+              "cn": "折旧费",
+              "k": "depreciation_cost",
+              "unit": "元"
+            },
+            {
+              "cn": "其他",
+              "k": "other_cost"
+            }
+          ],
+          "id": "ops.cost_analysis"
+        },
+        {
+          "cn": "研发投入",
+          "cols": [
+            {
+              "cn": "研发投入金额",
+              "k": "rnd_amount",
+              "unit": "元"
+            },
+            {
+              "cn": "研发投入占营业收入比例",
+              "k": "rnd_ratio"
+            },
+            {
+              "cn": "研发投入资本化的金额",
+              "k": "rnd_cap_amount",
+              "unit": "元"
+            },
+            {
+              "cn": "资本化研发投入占研发投入的比例",
+              "k": "rnd_cap_ratio"
+            },
+            {
+              "cn": "研发人员数量",
+              "k": "rnd_staff_count"
+            },
+            {
+              "cn": "研发人员数量占比",
+              "k": "rnd_staff_ratio"
+            }
+          ],
+          "id": "ops.rnd"
+        }
+      ]
+    },
+    {
+      "key": "statements.ops",
+      "kwargs": {
+        "symbol": "600497",
+        "domain": "ops.reserves"
+      },
+      "ec": 1806.0,
+      "result": {
+        "cn": "资源储量",
+        "columns": [
+          {
+            "cn": "报告期",
+            "key": "period"
+          },
+          {
+            "cn": "项目",
+            "key": "product"
+          },
+          {
+            "cn": "项目原文",
+            "key": "product_raw"
+          },
+          {
+            "cn": "维度",
+            "key": "dimension_kind"
+          },
+          {
+            "cn": "口径",
+            "key": "entity_scope"
+          },
+          {
+            "cn": "资源量",
+            "key": "resource",
+            "unit": "吨"
+          }
+        ],
+        "domain": "ops.reserves",
+        "periods": [
+          2024
+        ],
+        "rows": [
+          {
+            "TITLE": "ops.reserves:600497:2024-12-31:raw:驰宏锌锗合计/铅",
+            "clean": "tbl-clean-v1.15",
+            "deal_id": "ops.reserves:600497:2024-12-31:raw:驰宏锌锗合计/铅",
+            "dimension_kind": "product",
+            "domain": "ops.reserves",
+            "engine": "tbl-engine-v1.1",
+            "entity_scope": null,
+            "filing_period": null,
+            "lexicon": "tbl-lexicon-v1.11",
+            "null_reasons": {
+              "note_block": "missing",
+              "notes_section": "missing"
+            },
+            "period": "2024-12-31 00:00:00",
+            "period_role": null,
+            "product": null,
+            "product_raw": "驰宏锌锗合计/铅",
+            "reserve": 720114,
+            "resource": 1760558,
+            "schema": "tbl-schema-v1.78",
+            "slice_key": "600497",
+            "src_page": 33,
+            "src_table_id": "32f63c494004-33-66",
+            "stock_code": "600497",
+            "unaudited": false,
+            "units": {
+              "reserve": "吨",
+              "resource": "吨"
+            }
+          },
+          {
+            "TITLE": "ops.reserves:600497:2024-12-31:raw:驰宏锌锗合计/锌",
+            "clean": "tbl-clean-v1.15",
+            "deal_id": "ops.reserves:600497:2024-12-31:raw:驰宏锌锗合计/锌",
+            "dimension_kind": "product",
+            "domain": "ops.reserves",
+            "engine": "tbl-engine-v1.1",
+            "entity_scope": null,
+            "filing_period": null,
+            "lexicon": "tbl-lexicon-v1.11",
+            "null_reasons": {
+              "note_block": "missing",
+              "notes_section": "missing"
+            },
+            "period": "2024-12-31 00:00:00",
+            "period_role": null,
+            "product": null,
+            "product_raw": "驰宏锌锗合计/锌",
+            "reserve": 1358719,
+            "resource": 3487233,
+            "schema": "tbl-schema-v1.78",
+            "slice_key": "600497",
+            "src_page": 33,
+            "src_table_id": "32f63c494004-33-66",
+            "stock_code": "600497",
+            "unaudited": false,
+            "units": {
+              "reserve": "吨",
+              "resource": "吨"
+            }
+          },
+          {
+            "TITLE": "ops.reserves:600497:2024-12-31:raw:驰宏锌锗合计/银",
+            "clean": "tbl-clean-v1.15",
+            "deal_id": "ops.reserves:600497:2024-12-31:raw:驰宏锌锗合计/银",
+            "dimension_kind": "product",
+            "domain": "ops.reserves",
+            "engine": "tbl-engine-v1.1",
+            "entity_scope": null,
+            "filing_period": null,
+            "lexicon": "tbl-lexicon-v1.11",
+            "null_reasons": {
+              "note_block": "missing",
+              "notes_section": "missing"
+            },
+            "period": "2024-12-31 00:00:00",
+            "period_role": null,
+            "product": null,
+            "product_raw": "驰宏锌锗合计/银",
+            "reserve": 1381,
+            "resource": 4149,
+            "schema": "tbl-schema-v1.78",
+            "slice_key": "600497",
+            "src_page": 33,
+            "src_table_id": "32f63c494004-33-66",
+            "stock_code": "600497",
+            "unaudited": false,
+            "units": {
+              "reserve": "吨",
+              "resource": "吨"
+            }
+          },
+          {
+            "TITLE": "ops.reserves:600497:2024-12-31:raw:会泽矿业/铅",
+            "clean": "tbl-clean-v1.15",
+            "deal_id": "ops.reserves:600497:2024-12-31:raw:会泽矿业/铅",
+            "dimension_kind": "product",
+            "domain": "ops.reserves",
+            "engine": "tbl-engine-v1.1",
+            "entity_scope": null,
+            "filing_period": null,
+            "lexicon": "tbl-lexicon-v1.11",
+            "null_reasons": {
+              "note_block": "missing",
+              "notes_section": "missing"
+            },
+            "period": "2024-12-31 00:00:00",
+            "period_role": null,
+            "product": null,
+            "product_raw": "会泽矿业/铅",
+            "reserve": 204463,
+            "resource": 598350,
+            "schema": "tbl-schema-v1.78",
+            "slice_key": "600497",
+            "src_page": 33,
+            "src_table_id": "32f63c494004-33-66",
+            "stock_code": "600497",
+            "unaudited": false,
+            "units": {
+              "reserve": "吨",
+              "resource": "吨"
+            }
+          },
+          {
+            "TITLE": "ops.reserves:600497:2024-12-31:raw:会泽矿业/锌",
+            "clean": "tbl-clean-v1.15",
+            "deal_id": "ops.reserves:600497:2024-12-31:raw:会泽矿业/锌",
+            "dimension_kind": "product",
+            "domain": "ops.reserves",
+            "engine": "tbl-engine-v1.1",
+            "entity_scope": null,
+            "filing_period": null,
+            "lexicon": "tbl-lexicon-v1.11",
+            "null_reasons": {
+              "note_block": "missing",
+              "notes_section": "missing"
+            },
+            "period": "2024-12-31 00:00:00",
+            "period_role": null,
+            "product": null,
+            "product_raw": "会泽矿业/锌",
+            "reserve": 562714,
+            "resource": 1577741,
+            "schema": "tbl-schema-v1.78",
+            "slice_key": "600497",
+            "src_page": 33,
+            "src_table_id": "32f63c494004-33-66",
+            "stock_code": "600497",
+            "unaudited": false,
+            "units": {
+              "reserve": "吨",
+              "resource": "吨"
+            }
+          },
+          {
+            "TITLE": "ops.reserves:600497:2024-12-31:raw:会泽矿业/银",
+            "clean": "tbl-clean-v1.15",
+            "deal_id": "ops.reserves:600497:2024-12-31:raw:会泽矿业/银",
+            "dimension_kind": "product",
+            "domain": "ops.reserves",
+            "engine": "tbl-engine-v1.1",
+            "entity_scope": null,
+            "filing_period": null,
+            "lexicon": "tbl-lexicon-v1.11",
+            "null_reasons": {
+              "note_block": "missing",
+              "notes_section": "missing"
+            },
+            "period": "2024-12-31 00:00:00",
+            "period_role": null,
+            "product": null,
+            "product_raw": "会泽矿业/银",
+            "reserve": 224,
+            "resource": 684,
+            "schema": "tbl-schema-v1.78",
+            "slice_key": "600497",
+            "src_page": 33,
+            "src_table_id": "32f63c494004-33-66",
+            "stock_code": "600497",
+            "unaudited": false,
+            "units": {
+              "reserve": "吨",
+              "resource": "吨"
+            }
+          }
+        ],
+        "sym": "600497"
       }
     }
   ]

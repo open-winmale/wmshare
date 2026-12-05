@@ -101,10 +101,13 @@ INCLUDED_NS = frozenset({
 # 经 cli.call 直调；域仍属 INTERNAL_CATALOG_NS，friendly/cat.search/docs/MCP 不露出）。
 # note_stmt_values 是提取车道重建的报表行值（全文车道优先回落存量），与认证三表
 # fin.balance/income/cashflow 口径分离——yaml 合同层负责歧义声明。
+# 4.17.0：+经营域二维表（ops/ops_index，年报产销/产能/储量/采购/客户等 18 域
+# 白名单直读，附注做法同构——ops_index 目录 + ops(sym, domain) 卡）。
 # 仍不放行：rows / periods / stmt_sas_years / describe / store 内部 helpers。
 RPTDOM_KEEP = frozenset({
     "statement", "statement_years", "statement_compare", "statement_tree",
     "statement_audit", "note_index", "notes_for", "note_stmt_values",
+    "ops", "ops_index",
 })
 
 # 第三方数据商/竞品名 → 中性词的净化映射：词表本身即第三方痕迹，不入库，

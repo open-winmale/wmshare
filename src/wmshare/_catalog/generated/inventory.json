@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "f8b93843",
+ "upstream_rev": "c8fbeaf0",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -173,7 +173,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 438,
+ "function_count": 440,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -13724,6 +13724,95 @@
      "type": "string"
     }
    ]
+  },
+  {
+   "name": "rptdom.ops",
+   "cn": "经营域二维表卡（产销量/产能/客户等 16 域直出；金额=元、率=百分数形态、单位见 columns.unit）",
+   "example": "rptdom.ops(\"600519\", \"ops.production_sales\")",
+   "returns": "MAP · {sym, domain, cn, periods, columns, rows}",
+   "returns_shape": {
+    "kind": "object",
+    "cn": "经营域二维表卡",
+    "fields": [
+     {
+      "name": "sym",
+      "type": "string",
+      "cn": "股票代码"
+     },
+     {
+      "name": "domain",
+      "type": "string",
+      "cn": "域名"
+     },
+     {
+      "name": "cn",
+      "type": "string",
+      "cn": "域中文名"
+     },
+     {
+      "name": "periods",
+      "type": "array",
+      "cn": "卡内实际期次年份"
+     },
+     {
+      "name": "columns",
+      "type": "array",
+      "cn": "列目录 key/cn/unit"
+     },
+     {
+      "name": "rows",
+      "type": "array",
+      "cn": "行（域宽行透传，键=目录 key 与溯源字段）"
+     }
+    ]
+   },
+   "min_args": 2,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "domain",
+     "type": "string"
+    },
+    {
+     "name": "opts",
+     "type": "object"
+    }
+   ]
+  },
+  {
+   "name": "rptdom.ops_index",
+   "cn": "经营域目录（域×中文名×列清单）",
+   "example": "rptdom.ops_index()",
+   "returns": "ARR · {id, cn, cols:[{k, cn, unit?}]}",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "kind": "object",
+     "cn": "经营域条目",
+     "fields": [
+      {
+       "name": "id",
+       "type": "string",
+       "cn": "域名（ops.*/notes.*）"
+      },
+      {
+       "name": "cn",
+       "type": "string",
+       "cn": "域中文名"
+      },
+      {
+       "name": "cols",
+       "type": "array",
+       "cn": "列目录 k/cn/unit"
+      }
+     ]
+    }
+   },
+   "min_args": 0,
+   "params": []
   },
   {
    "name": "rptdom.statement",

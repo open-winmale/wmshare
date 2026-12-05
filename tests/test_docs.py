@@ -129,6 +129,15 @@ class FakeSession:
                     return {"success": True, "data": {"result": {
                         "sas": ["2026:M2", "2026:M1"],
                         "vals": [[1.0] * 8, [2.0] * 8]}}}
+                # statements.ops（4.17.0）：经营域二维表卡形态
+                if any('rptdom.ops("' in ln for ln in lines):
+                    return {"success": True, "data": {"result": {
+                        "sym": "600497", "domain": "ops.reserves",
+                        "cn": "资源储量", "periods": [2024],
+                        "columns": [{"key": "resource", "cn": "资源量", "unit": "吨"}],
+                        "rows": [{"period": "2024-12-31",
+                                  "product_raw": "驰宏锌锗合计/铅",
+                                  "resource": 1760558.0, "reserve": 720114.0}]}}}
                 # board.highlow 信封：门面校验 ok/total/direction 形态
                 if any("board.highlow(" in ln for ln in lines):
                     return {"success": True, "data": {"result": {

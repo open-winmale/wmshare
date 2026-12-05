@@ -236,6 +236,22 @@ def test_moneyflow_snapshot(cli):
         assert -0.5 <= snap["net_mv_ratio"] <= 0.5, "net_mv_ratio 应为小数"
 
 
+def test_moneyflow_valid(cli):
+    """有效资金流（过滤空行）：行字段与 bars 同族、date 升序。"""
+    rows = cli.moneyflow.valid(MAIN, limit=5)
+    assert len(rows) == 5
+    assert {"date", "net_mf"} <= set(rows.columns)
+    assert all(_is_num(v) for v in rows["net_mf"])
+    dates = [str(d) for d in rows["date"]]
+    assert dates == sorted(dates), "有效资金流应按日期升序（2.0：旧→新）"
+
+
+def test_moneyflow_net_mf(cli):
+    """主力净流入标量：单值轻量读数（实测固定 16 EC）。"""
+    v = cli.moneyflow.net_mf(MAIN)
+    assert v is None or _is_num(v), "net_mf 应为数值标量或 None（无记录）"
+
+
 # ---------------------------------------------------------------- 财务 fundamentals
 @pytest.mark.parametrize("method", ["balance", "income", "cashflow"])
 def test_statements_three_tables(cli, method):
@@ -276,6 +292,30 @@ def test_statements_notes_index(cli):
     assert isinstance(records, list)
     if records:
         assert {"code", "cn", "period"} <= set(records[0])
+
+
+def test_statements_ops_domains(cli):
+    """经营域目录：白名单入册面（4.17.0，实测 ≈8k EC）。"""
+    rows = cli.statements.ops_domains()
+    assert isinstance(rows, list) and rows, "ops_domains 应返回非空目录"
+    assert {"id", "cn", "cols"} <= set(rows[0])
+    ids = {r["id"] for r in rows}
+    assert any(i.startswith("ops.") for i in ids), "目录应含 ops.* 域"
+
+
+def test_statements_ops(cli):
+    """经营域二维表卡：储量域锚点股（4.17.0，实测 ≈8.4k EC）。
+
+    锚值=600497 2024 驰宏锌锗合计/铅 资源量 1,760,558 吨（生产 rpt_dom
+    装配值，2026-12-05 逐分核真——单位门+reject_pct 双防线后净态）。"""
+    card = cli.statements.ops("600497", "ops.reserves", years=[2024])
+    assert card.get("error") != "NO_ROWS", "600497 储量已入册，不应诚实空态"
+    assert {"sym", "domain", "cn", "periods", "columns", "rows"} <= set(card)
+    assert card["sym"] == "600497" and card["domain"] == "ops.reserves"
+    by_raw = {r.get("product_raw"): r for r in card["rows"]}
+    anchor = by_raw.get("驰宏锌锗合计/铅") or {}
+    assert anchor.get("resource") == 1760558, f"储量锚值漂移: {anchor}"
+    assert anchor.get("reserve") == 720114, f"储量锚值漂移: {anchor}"
 
 
 def test_statements_policies(cli):
@@ -743,6 +783,27 @@ def test_income_decomp_smoke(cli):
     for key in ("total_return", "price_return", "dividend_return"):
         v = item.get(key)
         assert v is None or -1 <= v <= 50
+
+
+def test_income_rating_all_smoke(cli):
+    """全量收息榜（无 top_n 上限）：用 grade 过滤控制成本（全量触 1M 封顶）。"""
+    env = cli.dividend.rating_all(grade="strong")
+    if not env.get("ok"):
+        assert env.get("error") == "COLD_CACHE"
+        pytest.skip("收息榜 memo 未就绪（cron 未跑），稍后重试")
+    rows = env.get("rows") or []
+    assert rows and rows[0]["rank"] == 1
+    assert isinstance(env.get("universe"), int) and env["universe"] > 0
+
+
+def test_income_decomp_one_smoke(cli):
+    """单票拆解原生 MAP（19 键）：口径与 decomp 一致、不套信封。"""
+    pkg = cli.dividend.decomp_one(MAIN, years=3)
+    assert isinstance(pkg, dict) and pkg.get("ok") is True
+    for key in ("total_return", "price_return", "dividend_return"):
+        v = pkg.get(key)
+        assert v is None or -1 <= v <= 50
+    assert isinstance(pkg.get("monthly"), list) and pkg.get("monthly")
 
 
 def test_index_members_history_smoke(cli):

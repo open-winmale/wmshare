@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.16.3",
+    "version": "4.17.0",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 2990 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -1088,6 +1088,104 @@
         }
       }
     },
+    "/moneyflow/valid": {
+      "post": {
+        "operationId": "moneyflow_valid",
+        "summary": "有效资金流历史（服务端过滤无数据空行）→ 行表，字段与 ``bars()`` 一致。",
+        "description": "``bars()`` 的同族替代口径：该日无资金流记录的空行不出现在结果里、（长期停牌票没有空日期占位行），五字段、（net_mf/elg_net/lg_net/md_net/sm_net）金额=元、date 升序。、单次上限 500；更长历史走 ``bars(begin=, end=)`` 锚点分页。、底层目录函数 `moneyflow.query_valid`。SDK 调用：`cli.moneyflow.valid(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位裸码或带后缀代码"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "根数，默认 20；单次上限 500（超限服务端拒绝）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "日期"
+                      },
+                      "net_mf": {
+                        "type": "number",
+                        "description": "主力净流入（元）"
+                      },
+                      "elg_net": {
+                        "type": "number",
+                        "description": "超大单净额（元）"
+                      },
+                      "lg_net": {
+                        "type": "number",
+                        "description": "大单净额（元）"
+                      },
+                      "md_net": {
+                        "type": "number",
+                        "description": "中单净额（元）"
+                      },
+                      "sm_net": {
+                        "type": "number",
+                        "description": "小单净额（元）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "net_mf": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "elg_net": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "lg_net": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "md_net": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "sm_net": [
+              -100000000000.0,
+              100000000000.0
+            ]
+          }
+        }
+      }
+    },
     "/moneyflow/board": {
       "post": {
         "operationId": "moneyflow_board",
@@ -1338,6 +1436,47 @@
               -100000000000.0,
               100000000000.0
             ]
+          }
+        }
+      }
+    },
+    "/moneyflow/net_mf": {
+      "post": {
+        "operationId": "moneyflow_net_mf",
+        "summary": "单票最新主力净流入标量（元，正=净流入；无记录返回 None）。",
+        "description": "「只要一个数」的轻量读数：固定低成本（实测 16 EC），不拉 16 字段、快照。多字段（累计/趋势/占比）用 ``snapshot()``；历史序列用 ``bars()``。、底层目录函数 `moneyflow.snapshot_net_mf`。SDK 调用：`cli.moneyflow.net_mf(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位裸码或带后缀代码"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -7028,6 +7167,139 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/statements/ops": {
+      "post": {
+        "operationId": "statements_ops",
+        "summary": "经营域二维表卡：年报经营数据（产销/产能/储量/采购/客户等）→ dict。",
+        "description": "**年报经营数据=第五张表**：与三表同源提取车道（同 grain 纪律：、period×product×口径），返回、``{sym, domain, cn, periods, columns, rows}``——``columns`` 为列、目录 ``[{key, cn, unit}]``（unit=声明族键，值已换算进该族：金额=元、、重量=吨、率=原生百分数形态）；``rows`` 为域宽行，列键见 columns，、另带溯源字段（``period`` / ``product`` / ``product_raw`` /、``entity_scope`` / ``filing_period`` 等）。**null=未披露或未过单位、门（诚实空），勿当 0 消费**；比较期行已剔除。``domain`` 只认白名单、（:meth:`ops_domains` 枚举；``fin.*`` 与未知域上游拒绝）。、空态合同：域未投影/无行时返回 ``{error: NO_ROWS, ...}``，不是异常。、实测 ≈7.2k~8.4k EC/卡（2026-12-05，幅度随行数缓增）。本方法为组合、门面，不经过目录合同的单位换算与量级守护层。。SDK 调用：`cli.statements.ops(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股代码（经营数据提取库仅覆盖 A 股）"
+                  },
+                  "domain": {
+                    "type": "string",
+                    "description": "域名（如 ``ops.production_sales`` / ``ops.reserves`` / ``ops.procurement_structure`` / ``notes.top5_customers``）"
+                  },
+                  "years": {
+                    "type": "object",
+                    "description": "年份过滤列表（如 ``[2024, 2023]``）；缺省全期"
+                  },
+                  "scope": {
+                    "type": "string",
+                    "description": "``\"母公司\"`` 只保留该口径（缺省全部口径行，行自带``entity_scope`` 列；母公司 nil 行保留）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "行数上限（缺省 200，上游封顶）"
+                  }
+                },
+                "required": [
+                  "symbol",
+                  "domain"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MAP · {sym, domain, cn, periods, columns, rows}（经营域二维表卡：columns 列目录含声明族键 unit；rows null=未披露/未过单位门诚实空；无行时 {error: NO_ROWS} 空态合同）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "经营域二维表卡",
+                  "type": "object",
+                  "properties": {
+                    "sym": {
+                      "type": "string",
+                      "description": "股票代码"
+                    },
+                    "domain": {
+                      "type": "string",
+                      "description": "域名"
+                    },
+                    "cn": {
+                      "type": "string",
+                      "description": "域中文名"
+                    },
+                    "periods": {
+                      "description": "卡内实际期次年份"
+                    },
+                    "columns": {
+                      "description": "列目录 {key, cn, unit}——unit 是声明族键（吨/元），值已换算进该族"
+                    },
+                    "rows": {
+                      "description": "行：列目录 key 取值 + 溯源字段（period/product/product_raw/entity_scope/filing_period 等）；null=未披露或未过单位门，诚实空"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/statements/ops_domains": {
+      "post": {
+        "operationId": "statements_ops_domains",
+        "summary": "经营域目录（年报经营数据入册面）→ 行列表。",
+        "description": "返回 ``[{id, cn, cols}]``：每域一条，``cols`` 为列目录、``[{k, cn, unit}]``（``unit`` 为声明族键如 吨/元）。目录由数据面、已投影域白名单单点派生（OPS_TBL∩DOMAINS），随上游域扩张自动增长、——调 :meth:`ops` 前先以此枚举可用面；带列清单的域才有二维表可读，、仅声明无列的域是占位（:meth:`ops` 会诚实返回 ``NO_ROWS``）。、实测 ≈8k EC/次（2026-12-05）。。SDK 调用：`cli.statements.ops_domains(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ARR · 经营域目录 {id, cn, cols:[{k, cn, unit}]}（年报经营数据入册面白名单，随上游域扩张自动增长）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "经营域条目",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "域名（ops.*/notes.*）"
+                      },
+                      "cn": {
+                        "type": "string",
+                        "description": "域中文名"
+                      },
+                      "cols": {
+                        "description": "列目录 k/cn/unit（unit=声明族键，如 吨/元；随域而异）"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -14154,6 +14426,119 @@
         }
       }
     },
+    "/dividend/rating_all": {
+      "post": {
+        "operationId": "dividend_rating_all",
+        "summary": "全市场收息排行·全量（无 top_n 上限）→ 原生信封 MAP。",
+        "description": "``rating()`` 的全量版：``rows`` 不截断（2026-12-05 实测全量 1,687 行）。、**成本重**：全量 append ≈600 EC/行，无过滤单次触 1M 封顶——整表浏览/、导出才用本面，常规取数一律 ``rating()``（够数即停 ≈15k~70k EC）。、排序与行字段同 ``rating()``（股息分降序、过门块在前）；memo 直读，、COLD_CACHE 时 ``ok=false`` 显式失败（不现场重算全市场评分）。、底层目录函数 `income.rating_all`。SDK 调用：`cli.dividend.rating_all(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "信息披露"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "grade": {
+                    "type": "string",
+                    "description": "档位过滤 ``strong``(≥75)/``good``(≥60)/``watch``(≥45)/``avoid``"
+                  },
+                  "industry": {
+                    "type": "string",
+                    "description": "行业过滤——``industry.S48`` / ``S48`` / 申万一级中文名（如 \"银行\"）"
+                  },
+                  "min_yield": {
+                    "type": "number",
+                    "description": "TTM 股息率下限（小数，0.04 = 4%）"
+                  },
+                  "gates": {
+                    "type": "boolean",
+                    "description": "资格门开关（默认 True；False 连未过门行一起看）"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "全量收息榜信封",
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "description": "是否可用"
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "数据源（memo:m_income_rating:v1）"
+                    },
+                    "asof": {
+                      "type": "string",
+                      "description": "榜单数据日"
+                    },
+                    "universe": {
+                      "type": "integer",
+                      "description": "全市场参与评分数"
+                    },
+                    "after_filter": {
+                      "type": "integer",
+                      "description": "过滤后行数"
+                    },
+                    "missing_slices": {
+                      "description": "缺失片号（物化未跑全的片）"
+                    },
+                    "floor_degraded": {
+                      "type": "boolean",
+                      "description": "下限是否降级档"
+                    },
+                    "bond_yield_10y": {
+                      "type": "number",
+                      "description": "十年国债参照收益率（小数）"
+                    },
+                    "filters": {
+                      "description": "生效过滤条件（gates/grade/industry/min_yield/top_n）"
+                    },
+                    "rows": {
+                      "description": "榜单行（股息分降序；过资格门块在前）"
+                    },
+                    "facets_industries": {
+                      "description": "行业计数（industry 键→家数）"
+                    },
+                    "facets_grades": {
+                      "description": "档位计数（过门+当前行业口径）"
+                    },
+                    "note": {
+                      "type": "string",
+                      "description": "口径说明"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "错误码（COLD_CACHE 时）"
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "错误说明"
+                    },
+                    "hint": {
+                      "type": "string",
+                      "description": "处置提示"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/dividend/calendar": {
       "post": {
         "operationId": "dividend_calendar",
@@ -14321,6 +14706,127 @@
               -0.5,
               10
             ]
+          }
+        }
+      }
+    },
+    "/dividend/decomp_one": {
+      "post": {
+        "operationId": "dividend_decomp_one",
+        "summary": "单票 N 年持有收益拆解 → 原生 MAP（成功 19 键，不套信封）。",
+        "description": "口径同 ``decomp()``：总收益（hfq）− 价格收益（nr）= 股息贡献（小数），、带 ``monthly`` 月末累计序列、``yearly`` 逐年表与 EPS×PE ``attribution``；、``ok=false``（K 线覆盖不足）如实返回并带 ``reason``。**成本**：冷首查、有 AT 锚点序列物化尖刺（单票实测 20 万~72 万 EC），复查即热 ≈3.5 万；、批量/信封口径用 ``decomp()``（≤10 票一次调用）。、底层目录函数 `income.decomp_one`。SDK 调用：`cli.dividend.decomp_one(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "信息披露"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位代码"
+                  },
+                  "years": {
+                    "type": "integer",
+                    "description": "持有年限 3/5/10（默认 10）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "单票拆解",
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "description": "是否成功"
+                    },
+                    "schema": {
+                      "type": "string",
+                      "description": "版本标识（income-decomp/v1）"
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "证券代码"
+                    },
+                    "years": {
+                      "type": "integer",
+                      "description": "持有年限"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "description": "失败原因"
+                    },
+                    "start_date": {
+                      "type": "string",
+                      "description": "起点日"
+                    },
+                    "end_date": {
+                      "type": "string",
+                      "description": "终点日"
+                    },
+                    "close_start": {
+                      "type": "number",
+                      "description": "起点不复权价（元）"
+                    },
+                    "close_end": {
+                      "type": "number",
+                      "description": "终点不复权价（元）"
+                    },
+                    "total_return": {
+                      "type": "number",
+                      "description": "总收益（hfq，小数）"
+                    },
+                    "price_return": {
+                      "type": "number",
+                      "description": "价格收益（nr，小数）"
+                    },
+                    "dividend_return": {
+                      "type": "number",
+                      "description": "股息贡献（小数）"
+                    },
+                    "cagr_total": {
+                      "type": "number",
+                      "description": "总收益年化"
+                    },
+                    "cagr_price": {
+                      "type": "number",
+                      "description": "价格收益年化"
+                    },
+                    "cagr_dividend": {
+                      "type": "number",
+                      "description": "股息贡献年化"
+                    },
+                    "span_years": {
+                      "type": "number",
+                      "description": "实际跨度（年）"
+                    },
+                    "attribution": {
+                      "description": "EPS×PE 归因"
+                    },
+                    "monthly": {
+                      "description": "月末累计序列"
+                    },
+                    "yearly": {
+                      "description": "逐年表"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

@@ -114,6 +114,11 @@ functions:
       - SDK 以 ServerError 透出，不重试、不静默转空；需要数组口径请用
         moneyflow.query_bars(limit=1) 或 moneyflow.query_valid(limit=1)
   - name: moneyflow.query_valid
+    when_to_use:
+      - "这只票最近的有效资金流序列"
+      - "过滤无数据空行后的资金流历史"
+      - "五档净额逐日序列（与 bars 同字段口径）"
+    boundary: "字段与 cli.moneyflow.bars 完全一致、金额=元；单次上限 500，更长历史走 cli.moneyflow.bars(begin=, end=) 锚点分页。"
     cn: 有效资金流向（过滤空行）
     kind: raw
     layer: L0
@@ -197,6 +202,11 @@ functions:
           - {name: trend_20d, type: string, cn: 20 日趋势标记}
     example: 'moneyflow.snapshot("600519")'
   - name: moneyflow.snapshot_net_mf
+    when_to_use:
+      - "这只票最新主力净流入多少（只要一个数）"
+      - "资金面方向快判（正=净流入、负=净流出）"
+      - "轻量读数：单个标量、固定低成本"
+    boundary: "只要主力净流入一个数用本面；多字段单票快照（含累计与趋势）用 cli.moneyflow.snapshot；历史序列用 cli.moneyflow.bars。"
     cn: 最新主力净流入
     kind: raw
     layer: L0

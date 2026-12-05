@@ -163,6 +163,9 @@ METHOD_EXAMPLE_VALUES = {
     ("statements", "compare"): {"kind": '"income"'},
     ("statements", "tree"): {"kind": '"balance"'},
     ("statements", "years"): {"kind": '"income"'},
+    # 4.17 经营域：domain 是白名单枚举（机器推不出，600497 储量与生产样本同源）
+    ("statements", "ops"): {"domain": '"ops.reserves"', "years": "[2024]"},
+    ("statements", "ops_domains"): {},
     ("valuation", "hist_stats"): {"metric": '"pe"', "window": '"3y"'},
     # 多票估值序列：symbols 必须是 list/tuple（裸串会被拒）
     ("valuation", "daily_basic_multi"): {
@@ -294,6 +297,13 @@ FALLBACK_RETURNS = {
     ("statements", "policies"):
         "MAP · {symbol, periods, period, cards, hist}"
         "（会计政策卡；cards 当期含 quote 原文，hist 全期卡不含 quote）",
+    ("statements", "ops_domains"):
+        "ARR · 经营域目录 {id, cn, cols:[{k, cn, unit}]}"
+        "（年报经营数据入册面白名单，随上游域扩张自动增长）",
+    ("statements", "ops"):
+        "MAP · {sym, domain, cn, periods, columns, rows}"
+        "（经营域二维表卡：columns 列目录含声明族键 unit；rows null=未披露/"
+        "未过单位门诚实空；无行时 {error: NO_ROWS} 空态合同）",
     ("indicator", "get"): "数值 · 单指标当前值",
     ("indicator", "metrics"): "MAP · {code: 值}",
     ("indicator", "basic"):
@@ -646,7 +656,9 @@ def shape_to_schema(shape: dict | None) -> dict:
         elif items.get("type") in SHAPE_TYPE:
             out["items"] = {"type": SHAPE_TYPE[items["type"]]}
         return out
-    if kind == "object" and shape.get("fields"):
+    if kind in ("object", "map") and shape.get("fields"):
+        # map=XS MAP 返回（inventory TYPE_MAP 的 MAP→object 在字段层，shape.kind
+        # 保留上游原词）——4.17.0 statements.ops 首次让 map 形走 OpenAPI 路径实证
         out.update(_fields_object(shape["fields"]))
     return out
 

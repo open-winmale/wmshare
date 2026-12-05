@@ -155,6 +155,10 @@ def main() -> int:
                     cli2 = client_of("nolimit")
                     kw = {"symbol": "600519"}
                     r = cli2.backtest.run(**kw)
+                elif key == "statements.ops":  # 域参数机器推不出（白名单语义）
+                    cli2 = client_of("nolimit")
+                    r = cli2.statements.ops("600497", "ops.reserves")
+                    kw = {"symbol": "600497", "domain": "ops.reserves"}
                 elif key == "etf.nav":  # 真实上游值触发量级守护 → 关校验取原始值
                     cli2 = client_of("novalidate")
                     r = cli2.etf.nav(symbol="510300")

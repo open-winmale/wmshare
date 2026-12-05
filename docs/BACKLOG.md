@@ -724,7 +724,8 @@ wmshare 侧=4.11.0（目录 1.10.0 + 门面 docstring + MCP + README/GUIDE/SKILL
   **更正**：`incomefromFeesandCommissions` 此前已由 `fees_commissions_income` 的
   `composite_hk` 认领（适配层三字段同索引），「未登记」系误判。
   **遗留**：OCI 兜底项（ableOciOther 601318 −296.6B/86.1B 大额）与 NBV 三键语义待上游。
-- **P2 `ops.*`（产销量/产能/经销商等，rptdom 内部域）未来暴露时按路线注册**；
+- **P2 `ops.*`（产销量/产能/经销商等，rptdom 内部域）未来暴露时按路线注册✅ 已收口（4.17.0，2026-12-05）**：`cli.statements.ops/ops_domains` 收编（18 域白名单二维表直读，fund.statements.yaml 1.6.0 合同）；储量域 ops.reserves 随上游 RES-001 落地（600497/601212 等 255 股普查面，601088/601899 单位污染面见上游台账）；
+  **残余挂账**：ops.capacity 产能域仍在 rpt_tab_misc 未探形（上游 data-gaps-ledger P2 待接入）；
   `fund.segments` 已核实由 catalog 契约完整治理（shape/ranges/units 齐全），无需登记注册表。
   （2026-12-02 修正：此前登记为「需登记注册表」系误判——该域单一命名体系无键名映射需求）
 - **P2 hk/us composite 键集盘点登记 ✅ 已收口（2026-12-01-hkus）**：四司实拍
@@ -1050,3 +1051,40 @@ FRIENDLY_INDEX，API.md/api_pack/站点不渲染。本批补齐（核心接口 2
   XS 层透传、SDK `_out` 对 object 列不强转，故偶发漏进行表。下游短期自保
   `pd.to_numeric(df["position"], errors="coerce")`；收口候选=上游
   `sys/board/highlow.xs` 出行时 `FLOAT()` 归一（一行改动，另批）。
+
+## 2026-12-05 接口收尾批：moneyflow×2 + dividend×2 门面 + 1 补档（222→226）
+
+「还有哪些接口要新增」盘点（2026-12-05，上游 4f09656d 时点）的落地批。真实缺口
+比初盘的「~20 个候选」大幅收敛——期货 4 个 helper 是设计性 internal、futures.query_bars
+与 valuation.daily_basic(_multi) 三件套本就齐全：
+
+- **+4 门面行**：`MoneyflowApi.valid`（moneyflow.query_valid，过滤空行同族口径）、
+  `MoneyflowApi.net_mf`（moneyflow.snapshot_net_mf，主力净流入标量）、
+  `DividendApi.rating_all`（income.rating_all，全量收息榜）、
+  `DividendApi.decomp_one`（income.decomp_one，单票拆解原生 MAP）。后两者此前受
+  「dividend ns→bonus 域」映射限制**连属性直达都没有**（只能 `cli.call` 逃生口）。
+- **成本实测档 5 面（2026-12-05 生产 probe）**：`valid` 396@20 行 / 2,096@120 行
+  （≈17.5 EC/行线性）；`net_mf` 固定 16 EC；`rating_all` grade=strong 267 行 160k /
+  无过滤全量 1,687 行**触单次 1M 封顶**（append ≈600 EC/行 主导，过滤只省 append
+  不省扫描）；`decomp_one` 热 ≈3.5 万/票、冷首查尖刺实测 600900(3y) 208k、
+  600519(10y) 720k——`income.decomp*` 共享档上界由 ~20 万放宽至 72 万；
+  `index.members_history` 固定整表读 54,994 EC（1 个月与 12 个月窗口同价）。
+- **顺带修复**：`cost_estimate("moneyflow.last")` 别名原指向 `moneyflow.query_last`
+  （上游单 MAP 缺陷口径、无档）与实现（query_bars limit=1）脱节——改为专属 1 行档，
+  并从 `_COST_NONE_DEBT` 摘除 `moneyflow.last` / `index.members_history`（123→121）。
+- **预算上调**（提交内明示）：api_pack 1.50M→1.52M（实测 1,505,683B）、
+  llms-full 520K→525K（实测 524,711B，硬顶 530K 内）。
+- 计数级联：核心接口 222→226、friendly API 245→249（README 内层「217 登记」
+  陈旧值一并修为 226）；FILLED 20→24 / FILLED_FACADE 19→23；live 冒烟 +4。
+
+### 同日销案（盘点结论，不再重开除非条件变化）
+
+| 项 | 结论 |
+|---|---|
+| `quote.market`（生产 Top-20 唯一「漏项」） | **销案**：引擎 builtin 纯函数（symbol→市场代码，零 EC，builtin-symbols.json），不是接口、不进目录 |
+| `brief_facts` 指数估值块（eac49b5b） | **销案**：App 页渲染块（web_echo/v2market/brief_facts.xs），数据与 SDK 已有 invest-rating 读面同源（同一 memo 缓存 m_invest_rating:v4），无需新开接口 |
+| `holder_national_team.xs` | **受阻登记**：web_echo App 页通道脚本（ARGS symbol/limit_periods，读 alt.bssaa `cn.freeholder.LIST`，国家队判定 HOLDER_NEWTYPE=="国家队"），不在提取宇宙——SDK 收编需上游先目录化（sys 域 + xs:catalog 注解），重开=上游入册 inventory |
+| futures.receipts_latest/receipts_months/holding_dates/settle_dates | **维持 internal**：目录显式 `internal: true`（属性直达设计性拦截），公开化需先摘 internal 并立项，当前无需求 |
+| moneyflow.query_bars_anchor | **维持现状**：已是 bars 区间分页底层切片（有 anchor_page 如实 None 档），公开化与 kline.at_anchor 重复 |
+| moneyflow.query_last | **维持门面绕开**：上游返回单条 MAP、XS normalizer 只吃数组，SDK 以 ServerError 透出（yaml:114 注记）；本批仅修 cost 别名脱节 |
+| income score 族原语（dividend_score/gate/grade_of/score/score_explain/diag_fields/floor_explain） | **维持不登记**：评分构件（L1 公开只读），承载在 rating/diagnose 组合面内 |

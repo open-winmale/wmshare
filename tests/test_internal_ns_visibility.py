@@ -66,6 +66,9 @@ def test_friendly_statements_facade_is_intact():
     composite = COMPOSITE_METHODS.get("statements", set())
     assert composite == {"balance", "income", "cashflow", "indicators",
                          "notes", "notes_index", "policies"}
+    # 4.17 经营域两面（ops/ops_domains）按「核心接口↔目录函数」登记
+    # FRIENDLY_INDEX，不入 composite（单函数直调非组合；双登记破坏
+    # route_count == FRIENDLY + composite 不重叠不变量）
     assert _FRIENDLY_NS_TO_CATALOG.get("statements") == "rptdom"
     for method in sorted(composite | {"audit"}):
         assert f"cli.statements.{method}" in docs, f"docs/API.md 缺少 {method}"
@@ -95,7 +98,7 @@ def test_internal_ns_set_covers_inventory_prefixes():
     internal = {n for n in names if ext.is_internal_catalog_name(n)}
     assert internal, "内部命名空间函数应仍保留在目录中（门面委托依赖）"
     assert all(n.partition(".")[0] in ext.INTERNAL_CATALOG_NS for n in internal)
-    assert len(internal) == 8, f"内部命名空间函数数量变化：{len(internal)}"  # 4.5 放行附注三函数
+    assert len(internal) == 10, f"内部命名空间函数数量变化：{len(internal)}"  # 4.5 附注三函数 + 4.17 经营域两面
 
 
 def test_doc_hidden_rule_covers_internal_namespace():

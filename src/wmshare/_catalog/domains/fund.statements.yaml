@@ -1,5 +1,5 @@
 id: fund.statements
-version: 1.5.0
+version: 1.6.0
 cn: 财务报表
 kind: raw
 category: fundamentals
@@ -11,6 +11,8 @@ description: 三大报表科目原值（资产负债 / 利润 / 现金流）多�
   cn/hk/us，读 fin_* 宽表，科目为披露原值、披露原币）。4.5 起本域另含附注
   提取三函数（note_index/notes_for/note_stmt_values）——**提取原文口径，与
   上方认证三表（fin_* 宽表披露原值）口径分离**，各函数 notes 内有对账警示。
+  4.17 起另含经营域二维表族（ops/ops_index）——年报经营数据（产销/产能/
+  储量/采购/客户等）直出二维表卡，附注做法同构（目录+单域卡）。
 data_origin: [定期报告披露原值, 外部数据服务(主要指标)]
 units:
   amount: 报表原币（CN=元，HK=港币，US=美元）
@@ -206,3 +208,56 @@ functions:
       差异行以三表（披露宽表）为准并注明双口径',
       '正式数值结论一律以三表宽表（cli.statements 组合面）为准；本函数定位是
       附注穿透时的辅助对拍']
+  - name: rptdom.ops_index
+    cn: 经营域目录（年报经营数据入册面）
+    kind: raw
+    layer: L0
+    params: []
+    returns:
+      desc: 'ARR · {id, cn, cols:[{k, cn, unit?}]}（每域一条）'
+      shape:
+        kind: array
+        cn: 经营域条目
+        items:
+          kind: map
+          cn: 域条目
+          fields:
+            - {name: id, type: string, cn: 域名（ops.*/notes.*）}
+            - {name: cn, type: string, cn: 域中文名}
+            - {name: cols, type: array, cn: '列目录 k/cn/unit（unit=声明族键，如 吨/元；随域而异）'}
+    example: 'rptdom.ops_index()'
+    notes: ['目录=数据面已投影域白名单（单点派生），随上游域扩张自动增长
+      ——调单域卡前先以此枚举可用面',
+      '目录中带列清单的域才有二维表可读；仅声明无列目录的域是「声明对齐、
+      投影待跑」占位（单域卡会诚实返回 NO_ROWS）']
+  - name: rptdom.ops
+    cn: 经营域二维表卡（年报经营数据直出：产销/产能/储量/采购/客户等）
+    kind: raw
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码（A 股年报经营数据提取库）}
+      - {name: domain, type: string, required: true, desc: 域名（本域目录函数枚举；如 ops.production_sales / ops.reserves / ops.procurement_structure / notes.top5_customers——仅白名单域，fin.* 与未知域拒绝）}
+      - {name: opts, type: object, required: false, desc: '{years: [2024,2023] 年份过滤；scope: "母公司"（缺省=全部口径行，行自带 entity_scope 列）；limit: 行数上限（默认 200）}'}
+    returns:
+      desc: 'MAP · {sym, domain, cn, periods, columns, rows}'
+      shape:
+        kind: map
+        cn: 经营域二维表卡
+        fields:
+          - {name: sym, type: string, cn: 股票代码}
+          - {name: domain, type: string, cn: 域名}
+          - {name: cn, type: string, cn: 域中文名}
+          - {name: periods, type: array, cn: 卡内实际期次年份}
+          - {name: columns, type: array, cn: '列目录 {key, cn, unit}——unit 是声明族键（吨/元），值已换算进该族'}
+          - {name: rows, type: array, cn: '行：列目录 key 取值 + 溯源字段（period/product/product_raw/entity_scope/filing_period 等）；null=未披露或未过单位门，诚实空'}
+    example: 'rptdom.ops("600497", "ops.reserves")'
+    notes: ['**年报经营数据=第五张表**：产销量/产能/储量/采购/客户集中度等
+      经营域二维表，与三表同源提取车道（同 grain 纪律：period×product×口径）',
+      '单位口径：金额=元、重量族=吨（万吨/亿吨列头内嵌自动换算）、率=原生
+      百分数形态；列 unit 是族键——储量域单位元数据被污染的表整表诚实 0 行
+      （数据面缺口登记，勿当 0 消费）',
+      '空态合同：域未投影/无行时返回 {error: NO_ROWS, ...} 诚实空态，不是
+      异常；比较期（comparative）行已剔除；scope="母公司" 只显式过滤口径列，
+      母公司 nil 行保留',
+      'coverage 提示：储量域（ops.reserves）首期以铅锌/铜等有色矿山为主
+      （600497/601212 等已入册；601088/601899 等单位污染面见上游台账）']
