@@ -25,8 +25,21 @@ functions:
     cn: 指定交易日板块资金流
     kind: raw
     layer: L0
+    when_to_use:
+      - "某交易日哪些板块主力净流入最多"
+      - "按来源拉全市场概念/行业板块资金流榜单"
+      - "比较 ths 概念与 dc 全量板块的资金流向差异"
+      - "导出某日板块级主力资金净额排名"
+    boundary: "单日截面不是时间序列（序列逐日调取）；ths 与 dc 板块代码/名称不互通，不做跨源映射；ths/dc 字段集不同（ths 有买卖总额与领涨股、dc 有四档单量与净额占比），缺失字段 nil 不补 0；非交易日无该档返回空数组。"
     params:
-      - {name: src, type: string, required: true, desc: ths_concept / ths_industry / dc}
+      - name: src
+        type: string
+        required: true
+        desc: 数据来源（枚举见取值）
+        options:
+          - {value: ths_concept, desc: 同花顺概念板块（约 386 行/日）}
+          - {value: ths_industry, desc: 同花顺行业板块（约 90 行/日）}
+          - {value: dc, desc: "全量概念+行业（约 1,081 行/日，content_type 区分）"}
       - {name: trade_date, type: string, required: true, desc: 交易日 YYYY-MM-DD 或 YYYYMMDD}
       - {name: limit, type: int, required: false, default: 100, desc: 返回前 N 个板块（按主力净流入降序）}
     ranges:
@@ -78,8 +91,20 @@ functions:
     cn: 最新交易日板块资金流
     kind: raw
     layer: L0
+    when_to_use:
+      - "最新交易日哪些板块主力资金净流入最强"
+      - "盘后快速看板块资金流榜单（不用自己传日期）"
+      - "日内轮询最新板块资金动向"
+    boundary: "返回该来源最新 trade_date 档（落库即换数据版本键，日内复跑走缓存近乎免费）；单日截面非时间序列；ths 与 dc 板块不互通、字段集差异同 board.moneyflow。"
     params:
-      - {name: src, type: string, required: true, desc: ths_concept / ths_industry / dc}
+      - name: src
+        type: string
+        required: true
+        desc: 数据来源（枚举见取值）
+        options:
+          - {value: ths_concept, desc: 同花顺概念板块（约 386 行/日）}
+          - {value: ths_industry, desc: 同花顺行业板块（约 90 行/日）}
+          - {value: dc, desc: "全量概念+行业（约 1,081 行/日，content_type 区分）"}
       - {name: limit, type: int, required: false, default: 100, desc: 返回前 N 个板块（按主力净流入降序）}
     ranges:
       net_amount: [-1.0e+12, 1.0e+12]
@@ -119,6 +144,11 @@ functions:
     cn: 单票概念标签
     kind: computed
     layer: L0
+    when_to_use:
+      - "这只股票属于哪些概念板块"
+      - "给持仓/名单批量打概念标签"
+      - "按票查概念归属做板块关联分析"
+    boundary: "当前截面（上游只给最新标签，无 PIT 历史，不能回答某历史日期的归属）；概念名含指数/风格标签（HS300_/MSCI中国/融资融券等）不做概念/风格分流；未收录返回 nil。"
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码或带 .SH/.SZ/.BJ 后缀}
     returns:
@@ -138,6 +168,11 @@ functions:
     cn: 概念成份股
     kind: computed
     layer: L0
+    when_to_use:
+      - "白酒/机器人这类概念里有哪些成份股"
+      - "按概念名找板块成员名单"
+      - "概念成员及其最新价涨跌幅一页拉齐"
+    boundary: "概念名按名称包含匹配（'白酒' 命中 白酒/白酒概念 等标签）；全索引扫描冷读 ≈8 万 EC（当日复跑走 memo ≈200 EC）；停牌股也在成份内；无命中返回空数组。"
     params:
       - {name: name, type: string, required: true, desc: 概念名（名称包含匹配，如 白酒/机器人）}
       - {name: limit, type: int, required: false, default: 100, desc: 返回前 N 只（按代码升序截断）}
@@ -165,6 +200,11 @@ functions:
     cn: 概念板块目录
     kind: computed
     layer: L0
+    when_to_use:
+      - "全市场有哪些概念板块（目录）"
+      - "按成员数找最大的概念板块"
+      - "给筛选器/下拉框提供概念选项列表"
+    boundary: "周更物化档（周六 09:00 cron，非实时）；含指数/风格标签不分流；当前截面无 PIT 历史；未物化（首跑前）返回受控错误引导等 cron，不静默空表。"
     params:
       - {name: limit, type: int, required: false, default: 0, desc: 返回前 N 个概念（按成员数降序）；0 或缺省=全量}
     ranges:
@@ -191,6 +231,12 @@ functions:
     kind: raw
     layer: L0
     markets: [cn]
+    when_to_use:
+      - "今天市场涨跌家数/赚钱效应如何"
+      - "全市场涨跌停/炸板/连板情绪跟踪序列"
+      - "60 日新高新低家数（市场宽度）走势"
+      - "大盘情绪阶段（冰点/修复/退潮等）判定"
+    boundary: "2025-04-15 起日频、每交易日收盘后更新（无盘中数据）；率=小数/额=元由服务端归一；首两日无前日涨停池时 promotion_rate/prev_limit_up_premium 为 nil 不补 0；最新交易日入库即换数据版本键。"
     params:
       - {name: begin, type: string, required: false, default: "", desc: 开始日期 YYYY-MM-DD（可空）}
       - {name: end, type: string, required: false, default: "", desc: 结束日期 YYYY-MM-DD（可空）}
@@ -236,9 +282,22 @@ functions:
     kind: raw
     layer: L0
     markets: [cn]
+    when_to_use:
+      - "今天哪些股票涨停/跌停/炸板"
+      - "连板梯队名单（几连板各是谁）"
+      - "打板策略的涨跌停池监控"
+    boundary: "2025-04-15 起与市场广度同源双写（收盘后 17:30 更新）；status=broken 为盘中触板未封住的炸板票；涨停首板 streak=1、二连板=2…，跌停/炸板 streak=0；name 为当日历史简称（非现名回溯）。"
     params:
       - {name: trade_date, type: string, required: false, default: "", desc: 交易日 YYYY-MM-DD（空=最新交易日）}
-      - {name: status, type: string, required: false, default: "", desc: 状态筛选 limit_up/limit_down/broken（空=全部）}
+      - name: status
+        type: string
+        required: false
+        default: ""
+        desc: 状态筛选（空=全部）
+        options:
+          - {value: limit_up, desc: 涨停（含连板）}
+          - {value: limit_down, desc: 跌停}
+          - {value: broken, desc: 炸板（盘中触板未封住）}
       - {name: limit, type: int, required: false, default: 200, desc: 返回前 N 条（1–500，默认 200；档内排序=涨停按连板数降序→炸板→跌停）}
     ranges:
       streak: [0, 100]
@@ -260,6 +319,11 @@ functions:
     kind: raw
     layer: L0
     markets: [cn]
+    when_to_use:
+      - "这只票历史上有哪些涨停/炸板记录"
+      - "单票打板/连板历史复盘"
+      - "妖股连续涨停史查询"
+    boundary: "走 items_symbol 复合索引直查，成本随命中天数线性；事件行字段同 limit_pool、最新在前；数据版本键缓存（最新交易日入库即换键）。"
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码（也接受 .SH/.SZ/.BJ 后缀）}
       - {name: limit, type: int, required: false, default: 60, desc: 最近 N 条事件（1–500，默认 60）}

@@ -121,6 +121,11 @@ functions:
     cn: 最新一根 K 线
     kind: raw
     layer: L0
+    when_to_use:
+      - "这只票最新收盘价/最新一根日 K"
+      - "收盘后取当日日 K 一根"
+      - "单票最新行情锚点（不拉序列）"
+    boundary: "返回最近一根日 K（dict 非序列）；盘中=上一交易日收盘 bar（当日 bar 收盘后才生成）；要盘中实时价用 query_last_live，要序列用 bars/query_at_anchor。"
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码}
     returns: {desc: MAP · bar 或 nil, shape_ref: inventory}

@@ -151,6 +151,11 @@ functions:
     cn: 资金流当日读数（外部源）
     kind: raw
     layer: L0
+    when_to_use:
+      - "这只票今天主力净流入多少"
+      - "盘中看单票资金流当日读数"
+      - "资金流实时监控的单票读数"
+    boundary: "外部公开源、短 TTL，非交易所口径主力资金（与 EOD 资金流口径可能有差）；仅 A 股；无快照返回 None；当日/历史序列用 query_bars/query_valid。"
     params:
       - {name: sym, type: string, required: true}
     returns: {desc: MAP · 资金流快照}
@@ -164,6 +169,11 @@ functions:
     cn: 资金流向快照（金额均为元；net_mv_ratio 为小数）
     kind: raw
     layer: L0
+    when_to_use:
+      - "单票资金流全景（当日五档净额+多日累计+趋势标记）"
+      - "个股资金流向诊断卡"
+      - "主力/超大单/大单分层净额一览"
+    boundary: "16 字段 dict（当日五档净额 + 5/10/20 日累计 + 趋势标记）；额=元、net_mv_ratio=小数；EOD 口径非盘中；序列与全市场榜分别用 query_bars/board。"
     markets: [cn]
     params:
       - {name: sym, type: string, required: true}
@@ -218,6 +228,11 @@ functions:
     cn: 全市场资金流快照（金额均为元；net_mv_ratio 为小数）
     kind: raw
     layer: L0
+    when_to_use:
+      - "今天全市场哪些票主力净流入最多"
+      - "全市场资金流榜单（一次取数降序）"
+      - "主力资金异动筛查/热榜"
+    boundary: "日频 EOD、仅 A 股非停牌；服务端索引一次取数按主力净流入降序（免逐票批量，勿与 screener 全市场扫混用）；单票序列用 query_bars。"
     params: []
     ranges:
       net_mv_ratio: [-0.5, 0.5]
@@ -251,6 +266,11 @@ functions:
     cn: 沪深港通每日资金流（北向/南向）
     kind: raw
     layer: L0
+    when_to_use:
+      - "北向资金今天净流入多少"
+      - "沪深港通南向/北向资金序列"
+      - "外资动向（沪股通/深股通/港股通）跟踪"
+    boundary: "2014-11-17 起日频序列、金额统一为元（服务端已将原值百万元 ×1e6）；口径切换警戒：2024-08-19 起交易所停止披露北向每日净买入额、改披露成交总额（2024-08-16 为最后一日净流入）；2016-12-05 前深股通/港股通（深）未开通对应列 nil 不补 0。"
     markets: [cn]
     params:
       - {name: begin, type: string, required: false, default: "", desc: 开始日期 YYYY-MM-DD（可空）}
@@ -277,6 +297,11 @@ functions:
     cn: A 股大盘每日资金流（主力与四档单量）
     kind: raw
     layer: L0
+    when_to_use:
+      - "A 股大盘每日主力资金流向"
+      - "全市场资金净流入序列（大盘级）"
+      - "大盘资金面与指数涨跌对照"
+    boundary: "2026-06-29 起日频落库的大盘级序列（非个股）；率=小数、金额=元（服务端已归一）；行不变量 net_amount==elg_net+lg_net（主力=超大单+大单，全库 108 日精确恒等）。"
     markets: [cn]
     params:
       - {name: begin, type: string, required: false, default: "", desc: 开始日期 YYYY-MM-DD（可空）}

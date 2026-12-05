@@ -163,7 +163,7 @@ class BoardNS(_Ns):
     def moneyflow(self, src: str, trade_date: str, limit: int = 100, _raw: bool = False) -> Any:
         """指定交易日板块资金流
 
-:param src: ths_concept / ths_industry / dc
+:param src: 数据来源（枚举见取值）
 :param trade_date: 交易日 YYYY-MM-DD 或 YYYYMMDD
 :param limit: 返回前 N 个板块（按主力净流入降序）
 
@@ -177,7 +177,7 @@ class BoardNS(_Ns):
     def moneyflow_last(self, src: str, limit: int = 100, _raw: bool = False) -> Any:
         """最新交易日板块资金流
 
-:param src: ths_concept / ths_industry / dc
+:param src: 数据来源（枚举见取值）
 :param limit: 返回前 N 个板块（按主力净流入降序）
 
 :returns: ARR · 最新交易日板块资金流行（净额降序；其余字段同 board.moneyflow）
@@ -243,7 +243,7 @@ class BoardNS(_Ns):
         """每日涨跌停/炸板/连板个股池
 
 :param trade_date: 交易日 YYYY-MM-DD（空=最新交易日）
-:param status: 状态筛选 limit_up/limit_down/broken（空=全部）
+:param status: 状态筛选（空=全部）
 :param limit: 返回前 N 条（1–500，默认 200；档内排序=涨停按连板数降序→炸板→跌停）
 
 :returns: ARR · 个股涨跌停/炸板行（date/symbol/name/board/status/streak/close/high/pct_chg/amount/turnover_rate）

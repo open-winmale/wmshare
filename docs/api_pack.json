@@ -558,6 +558,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "这只票最新收盘价/最新一根日 K",
+            "收盘后取当日日 K 一根",
+            "单票最新行情锚点（不拉序列）"
+          ],
+          "boundary": "返回最近一根日 K（dict 非序列）；盘中=上一交易日收盘 bar（当日 bar 收盘后才生成）；要盘中实时价用 query_last_live，要序列用 bars/query_at_anchor。",
           "docs_visible": true,
           "example": "cli.kline.last(\"600519\")",
           "test": {
@@ -3572,6 +3578,12 @@
             "服务端索引一次取数（免逐票批量）",
             "日频 EOD 口径，非交易日数据不变；仅 A 股（不含停牌）"
           ],
+          "when_to_use": [
+            "今天全市场哪些票主力净流入最多",
+            "全市场资金流榜单（一次取数降序）",
+            "主力资金异动筛查/热榜"
+          ],
+          "boundary": "日频 EOD、仅 A 股非停牌；服务端索引一次取数按主力净流入降序（免逐票批量，勿与 screener 全市场扫混用）；单票序列用 query_bars。",
           "docs_visible": true,
           "example": "cli.moneyflow.board()",
           "test": {
@@ -3793,6 +3805,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "单票资金流全景（当日五档净额+多日累计+趋势标记）",
+            "个股资金流向诊断卡",
+            "主力/超大单/大单分层净额一览"
+          ],
+          "boundary": "16 字段 dict（当日五档净额 + 5/10/20 日累计 + 趋势标记）；额=元、net_mv_ratio=小数；EOD 口径非盘中；序列与全市场榜分别用 query_bars/board。",
           "docs_visible": true,
           "example": "cli.moneyflow.snapshot(\"600519\")",
           "test": {
@@ -3969,6 +3987,12 @@
             ]
           },
           "notes": [],
+          "when_to_use": [
+            "这只票今天主力净流入多少",
+            "盘中看单票资金流当日读数",
+            "资金流实时监控的单票读数"
+          ],
+          "boundary": "外部公开源、短 TTL，非交易所口径主力资金（与 EOD 资金流口径可能有差）；仅 A 股；无快照返回 None；当日/历史序列用 query_bars/query_valid。",
           "docs_visible": true,
           "example": "cli.moneyflow.live(\"600519\")",
           "test": {
@@ -4085,6 +4109,12 @@
             "2016-12-05 前深股通/港股通（深）未开通，对应列返回 nil 不补 0；数据版本键缓存，同日复跑走 memo",
             "行不变量 hsgt_identity：north=hgt+sgt、south=ggt_ss+ggt_sz（容差 1.5 万元=源端百万元两位小数舍入残差，2026-12-04 全库 2,297 天扫描实测）；唯一例外 2024-07-08 上游单日 north 与两分项自身不符（-3,209.23 vs -1,190.61），原值照录"
           ],
+          "when_to_use": [
+            "北向资金今天净流入多少",
+            "沪深港通南向/北向资金序列",
+            "外资动向（沪股通/深股通/港股通）跟踪"
+          ],
+          "boundary": "2014-11-17 起日频序列、金额统一为元（服务端已将原值百万元 ×1e6）；口径切换警戒：2024-08-19 起交易所停止披露北向每日净买入额、改披露成交总额（2024-08-16 为最后一日净流入）；2016-12-05 前深股通/港股通（深）未开通对应列 nil 不补 0。",
           "docs_visible": true,
           "example": "cli.moneyflow.hsgt(limit=5)",
           "test": null,
@@ -4276,6 +4306,12 @@
             "2026-06-29 起日频落库，服务端已将比率统一换算为小数、金额保持元；数据版本键缓存，同日复跑走 memo",
             "行不变量 mf_market_identity：net_amount==elg_net+lg_net（主力=超大单+大单，全库 108 日精确恒等）"
           ],
+          "when_to_use": [
+            "A 股大盘每日主力资金流向",
+            "全市场资金净流入序列（大盘级）",
+            "大盘资金面与指数涨跌对照"
+          ],
+          "boundary": "2026-06-29 起日频落库的大盘级序列（非个股）；率=小数、金额=元（服务端已归一）；行不变量 net_amount==elg_net+lg_net（主力=超大单+大单，全库 108 日精确恒等）。",
           "docs_visible": true,
           "example": "cli.moneyflow.market(limit=5)",
           "test": null,
@@ -7108,7 +7144,21 @@
               "type": "string",
               "required": true,
               "default": null,
-              "desc": "ths_concept / ths_industry / dc"
+              "desc": "ths_concept / ths_industry / dc",
+              "options": [
+                {
+                  "value": "ths_concept",
+                  "desc": "同花顺概念板块（约 386 行/日）"
+                },
+                {
+                  "value": "ths_industry",
+                  "desc": "同花顺行业板块（约 90 行/日）"
+                },
+                {
+                  "value": "dc",
+                  "desc": "全量概念+行业（约 1,081 行/日，content_type 区分）"
+                }
+              ]
             },
             {
               "name": "trade_date",
@@ -7251,6 +7301,13 @@
           "notes": [
             "空日期/未知 src 返回空数组；非交易日无该档 → 空"
           ],
+          "when_to_use": [
+            "某交易日哪些板块主力净流入最多",
+            "按来源拉全市场概念/行业板块资金流榜单",
+            "比较 ths 概念与 dc 全量板块的资金流向差异",
+            "导出某日板块级主力资金净额排名"
+          ],
+          "boundary": "单日截面不是时间序列（序列逐日调取）；ths 与 dc 板块代码/名称不互通，不做跨源映射；ths/dc 字段集不同（ths 有买卖总额与领涨股、dc 有四档单量与净额占比），缺失字段 nil 不补 0；非交易日无该档返回空数组。",
           "docs_visible": true,
           "example": "cli.board.moneyflow(src=\"ths_concept\", trade_date=\"2026-11-20\", limit=10)",
           "test": {
@@ -7426,7 +7483,21 @@
               "type": "string",
               "required": true,
               "default": null,
-              "desc": "ths_concept / ths_industry / dc"
+              "desc": "ths_concept / ths_industry / dc",
+              "options": [
+                {
+                  "value": "ths_concept",
+                  "desc": "同花顺概念板块（约 386 行/日）"
+                },
+                {
+                  "value": "ths_industry",
+                  "desc": "同花顺行业板块（约 90 行/日）"
+                },
+                {
+                  "value": "dc",
+                  "desc": "全量概念+行业（约 1,081 行/日，content_type 区分）"
+                }
+              ]
             },
             {
               "name": "limit",
@@ -7562,6 +7633,12 @@
           "notes": [
             "以该来源最新 trade_date 做数据版本键缓存，落库即换键（复跑近乎免费）"
           ],
+          "when_to_use": [
+            "最新交易日哪些板块主力资金净流入最强",
+            "盘后快速看板块资金流榜单（不用自己传日期）",
+            "日内轮询最新板块资金动向"
+          ],
+          "boundary": "返回该来源最新 trade_date 档（落库即换数据版本键，日内复跑走缓存近乎免费）；单日截面非时间序列；ths 与 dc 板块不互通、字段集差异同 board.moneyflow。",
           "docs_visible": true,
           "example": "cli.board.moneyflow_last(src=\"ths_concept\", limit=10)",
           "test": {
@@ -7769,6 +7846,12 @@
             "当前截面（上游只给最新标签，无 PIT 历史）；索引点查 ≈90 EC",
             "概念名含指数/风格标签（HS300_/MSCI中国/融资融券…），不做概念/风格分流"
           ],
+          "when_to_use": [
+            "这只股票属于哪些概念板块",
+            "给持仓/名单批量打概念标签",
+            "按票查概念归属做板块关联分析"
+          ],
+          "boundary": "当前截面（上游只给最新标签，无 PIT 历史，不能回答某历史日期的归属）；概念名含指数/风格标签（HS300_/MSCI中国/融资融券等）不做概念/风格分流；未收录返回 nil。",
           "docs_visible": true,
           "example": "cli.board.concepts_of(\"600519\")",
           "test": {
@@ -7870,6 +7953,12 @@
             "名称包含匹配（\"白酒\" 命中 白酒/白酒概念 等标签）；无命中返回空数组",
             "索引全表扫描：冷 ≈8 万 EC、当日复跑走 memo ≈200 EC；停牌股也在成份内"
           ],
+          "when_to_use": [
+            "白酒/机器人这类概念里有哪些成份股",
+            "按概念名找板块成员名单",
+            "概念成员及其最新价涨跌幅一页拉齐"
+          ],
+          "boundary": "概念名按名称包含匹配（'白酒' 命中 白酒/白酒概念 等标签）；全索引扫描冷读 ≈8 万 EC（当日复跑走 memo ≈200 EC）；停牌股也在成份内；无命中返回空数组。",
           "docs_visible": true,
           "example": "cli.board.concept_members(name=\"白酒\", limit=10)",
           "test": {
@@ -7987,6 +8076,12 @@
             "与 concepts_of/concept_members 同源（上游概念标签口径），含指数/风格标签不分流；当前截面无 PIT 历史",
             "未物化（首跑前）返回受控错误并引导等 cron，不静默空表"
           ],
+          "when_to_use": [
+            "全市场有哪些概念板块（目录）",
+            "按成员数找最大的概念板块",
+            "给筛选器/下拉框提供概念选项列表"
+          ],
+          "boundary": "周更物化档（周六 09:00 cron，非实时）；含指数/风格标签不分流；当前截面无 PIT 历史；未物化（首跑前）返回受控错误引导等 cron，不静默空表。",
           "docs_visible": true,
           "example": "cli.board.concept_list(limit=20)",
           "test": {
@@ -8363,6 +8458,13 @@
             "服务端已完成单位归一（率=小数、成交额=元），不重复换算；首两日无前日涨停池时 promotion_rate / prev_limit_up_premium 为 nil（不补 0）",
             "数据版本键缓存：最新交易日入库即换键，日内复跑走 memo 低成本返回"
           ],
+          "when_to_use": [
+            "今天市场涨跌家数/赚钱效应如何",
+            "全市场涨跌停/炸板/连板情绪跟踪序列",
+            "60 日新高新低家数（市场宽度）走势",
+            "大盘情绪阶段（冰点/修复/退潮等）判定"
+          ],
+          "boundary": "2025-04-15 起日频、每交易日收盘后更新（无盘中数据）；率=小数/额=元由服务端归一；首两日无前日涨停池时 promotion_rate/prev_limit_up_premium 为 nil 不补 0；最新交易日入库即换数据版本键。",
           "docs_visible": true,
           "example": "cli.board.market_breadth(limit=5)",
           "test": {
@@ -8614,7 +8716,21 @@
               "type": "string",
               "required": false,
               "default": "''",
-              "desc": "``limit_up`` / ``limit_down`` / ``broken``（空=全部）"
+              "desc": "``limit_up`` / ``limit_down`` / ``broken``（空=全部）",
+              "options": [
+                {
+                  "value": "limit_up",
+                  "desc": "涨停（含连板）"
+                },
+                {
+                  "value": "limit_down",
+                  "desc": "跌停"
+                },
+                {
+                  "value": "broken",
+                  "desc": "炸板（盘中触板未封住）"
+                }
+              ]
             },
             {
               "name": "limit",
@@ -8705,6 +8821,12 @@
             "name 为当日历史简称（ST/摘帽回溯精确）；status=broken 为盘中触板未封住的炸板票",
             "涨停首板 streak=1、二连板=2…；跌停/炸板 streak=0"
           ],
+          "when_to_use": [
+            "今天哪些股票涨停/跌停/炸板",
+            "连板梯队名单（几连板各是谁）",
+            "打板策略的涨跌停池监控"
+          ],
+          "boundary": "2025-04-15 起与市场广度同源双写（收盘后 17:30 更新）；status=broken 为盘中触板未封住的炸板票；涨停首板 streak=1、二连板=2…，跌停/炸板 streak=0；name 为当日历史简称（非现名回溯）。",
           "docs_visible": true,
           "example": "cli.board.limit_pool(status=\"limit_up\", limit=5)",
           "test": {
@@ -8904,6 +9026,12 @@
           "notes": [
             "走 items_symbol 复合索引直查，成本随命中天数线性；数据版本键缓存（最新交易日入库即换键）"
           ],
+          "when_to_use": [
+            "这只票历史上有哪些涨停/炸板记录",
+            "单票打板/连板历史复盘",
+            "妖股连续涨停史查询"
+          ],
+          "boundary": "走 items_symbol 复合索引直查，成本随命中天数线性；事件行字段同 limit_pool、最新在前；数据版本键缓存（最新交易日入库即换键）。",
           "docs_visible": true,
           "example": "cli.board.limit_pool_by_symbol(\"600519\", limit=5)",
           "test": {
