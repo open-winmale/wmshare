@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "386bd76f",
+ "upstream_rev": "b43faa49",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -976,19 +976,19 @@
         {
          "name": "window_high",
          "type": "float64",
-         "cn": "窗口最高价（元，前复权，含盘中极值）",
+         "cn": "窗口最高价（元，前复权日K；截至 as_of）",
          "optional": true
         },
         {
          "name": "window_low",
          "type": "float64",
-         "cn": "窗口最低价（元，前复权，含盘中极值）",
+         "cn": "窗口最低价（元，前复权日K；截至 as_of）",
          "optional": true
         },
         {
          "name": "pct_to_high",
          "type": "float64",
-         "cn": "距窗口最高价（小数，=last_price/window_high−1，≤0）",
+         "cn": "距窗口最高价（小数，=last_price/window_high−1；最新价创窗口新高时为正）",
          "optional": true
         },
         {

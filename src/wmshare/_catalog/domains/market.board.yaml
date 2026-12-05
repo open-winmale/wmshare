@@ -351,7 +351,7 @@ functions:
       - "一年新高股（240 日窗口，收盘口径）名单"
       - "盘口异动榜（新高/新低名单）"
       - "强势股创新高名单导出/弱势股新低监控轮询"
-    boundary: "判定口径：最近一个交易日（as_of）的收盘价，在前复权日K窗口（20/60/90/240 交易日，含盘中极值）中的位置 ≥0.99 为新高、≤0.01 为新低——不是盘中突破；240 窗口要求满 240 根日K（不足自动落榜）。时点：选样与 range_position 为 EOD（盘中返回上一交易日收盘榜），last_price/open/high/low/pct_chg/amount/turnover_rate 盘中实时、收盘后=当日收盘。52 周/250 日不提供（一年量级用 hi240/lo240，240≠250）；单票自查用 cli.kline 指标码经 cli.screener.query。"
+    boundary: "判定口径：最近一个交易日（as_of）的收盘价，在前复权日K窗口（20/60/90/240 交易日，截至 as_of）中的位置 ≥0.99 为新高、≤0.01 为新低——不是盘中突破；240 窗口要求满 240 根日K（不足自动落榜）。时点：选样与 range_position 为 EOD（盘中返回上一交易日收盘榜），last_price/open/high/low/pct_chg/amount/turnover_rate 盘中实时、收盘后=当日收盘；window_high/window_low 与 range_position 同源同锚（截至 as_of），最新价创窗口新高时 pct_to_high>0。52 周/250 日不提供（一年量级用 hi240/lo240，240≠250）；单票自查用 cli.kline 指标码经 cli.screener.query。"
     params:
       - name: indicator
         type: string
@@ -405,7 +405,7 @@ functions:
       float_mv: [0, 1.0e+13]
       window_high: [0, 1.0e+4]
       window_low: [0, 1.0e+4]
-      pct_to_high: [-1, 0]
+      pct_to_high: [-1, 1]
     returns:
       desc: MAP · 分页信封（ok/as_of/total/page/size/pages/rows；rows 为当页个股行表）
       shape:
@@ -444,9 +444,9 @@ functions:
                 - {name: total_mv, type: float64, cn: 总市值（元）, optional: true}
                 - {name: float_mv, type: float64, cn: 流通市值（元）, optional: true}
                 - {name: window_days, type: int, cn: 统计窗口交易日数（20/60/90/240）, optional: true}
-                - {name: window_high, type: float64, cn: 窗口最高价（元，前复权，含盘中极值）, optional: true}
-                - {name: window_low, type: float64, cn: 窗口最低价（元，前复权，含盘中极值）, optional: true}
-                - {name: pct_to_high, type: float64, cn: 距窗口最高价（小数，=last_price/window_high−1，≤0）, optional: true}
+                - {name: window_high, type: float64, cn: 窗口最高价（元，前复权日K；截至 as_of，与 range_position 同源同锚）, optional: true}
+                - {name: window_low, type: float64, cn: 窗口最低价（元，前复权日K；截至 as_of，与 range_position 同源同锚）, optional: true}
+                - {name: pct_to_high, type: float64, cn: 距窗口最高价（小数，=last_price/window_high−1；最新价创窗口新高时为正）, optional: true}
                 - {name: range_position, type: float64, cn: 收盘价在窗口区间的位置（0–1；≥0.99 新高/≤0.01 新低）, optional: true}
                 - {name: close, type: float64, cn: '[旧名别名=last_price，计划 5.0.0 移除]', optional: true}
                 - {name: pct, type: float64, cn: '[旧名别名=pct_chg，计划 5.0.0 移除]', optional: true}
@@ -455,7 +455,7 @@ functions:
                 - {name: position, type: float64, cn: '[旧名别名=range_position，计划 5.0.0 移除]', optional: true}
     example: 'board.highlow("hi60", 1, 20, "position", true)'
     notes:
-      - 口径：range_position=（最近交易日收盘价−N日最低价）/（N日最高价−N日最低价）∈[0,1]（N∈20/60/90/240；前复权日K，区间含盘中极值），≥0.99 即新高、≤0.01 即新低（与市场广度 hi60/lo60 家数同口径，**不是盘中突破**）；window_high/low 已随行返回，无需另查
+      - 口径：range_position=（最近交易日收盘价−N日最低价）/（N日最高价−N日最低价）∈[0,1]（N∈20/60/90/240；前复权日K、截至 as_of），≥0.99 即新高、≤0.01 即新低（与市场广度 hi60/lo60 家数同口径，**不是盘中突破**）；window_high/low 已随行返回（截至 as_of，与 range_position 同源同锚；最新价创窗口新高时 pct_to_high>0），无需另查
       - 时效：选样/range_position 为 EOD（盘中=上一交易日收盘榜，当日 17:30 后盖回）；last_price/open/high/low/pct_chg/amount/turnover_rate/total_mv/float_mv 为盘中实时行情。240 窗口要求满 240 根日K（不足自动落榜）；52 周（250 日）不提供（SDK hi52w/lo52w 抛 UsageError）
       - 默认剔除停牌与 B 股；数据源为全市场查询索引（Redis 侧物化缓存，查询路径零写），total 上限 7000
   - name: board.fmt_limit_pool

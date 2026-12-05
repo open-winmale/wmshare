@@ -5852,7 +5852,7 @@ class BoardApi(_Api):
 
         全市场轮询「哪些票**收盘**创 N 日新高/新低」的入口：``hi*``/``lo*`` 各取一榜，
         N ∈ {20, 60, 90, 240}（240 交易日≈一年）。判定口径：**最近一个交易日
-        （``as_of``）的收盘价**在前复权日K窗口（含盘中极值）中的相对位置
+        （``as_of``）的收盘价**在前复权日K窗口中的相对位置
         ``range_position`` ≥0.99 为新高、≤0.01 为新低——不是盘中突破，与
         ``market_breadth()`` 的 hi60/lo60 家数同口径；240 窗口要求满 240 根日K
         （不足自动落榜）。52 周（250 日）不提供：``hi52w/lo52w`` 抛 ``UsageError``。
@@ -5865,7 +5865,9 @@ class BoardApi(_Api):
         ``rows`` 是**当前页数据行**（≤``size`` 条）：``total`` 为全市场命中家数、
         ``pages`` = ceil(total/size)、``page`` 从 1 起翻页；行字段含义见下表
         （API.md/站点「输出字段」逐列列出，含单位）。``window_high/window_low``
-        给出所选窗口的前复权极值，``pct_to_high`` = last_price/window_high − 1。
+        给出所选窗口的前复权极值（**截至 as_of**，与 ``range_position`` 同源同锚），
+        ``pct_to_high`` = last_price/window_high − 1；因 last_price 是实时价，
+        最新价创出窗口新高时 ``pct_to_high`` 为正（as_of 窗口极值尚未含当日）。
 
         字段命名遵循 ``docs/FIELD_CONVENTIONS.md``：``last_price``（最新价，不是收盘价）、
         ``pct_chg``/``turnover_rate``/``total_mv``/``float_mv``/``range_position``。

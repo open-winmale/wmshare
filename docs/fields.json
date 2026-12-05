@@ -10458,7 +10458,7 @@
             ],
             "pct_to_high": [
               -1,
-              0
+              1
             ]
           },
           "checks": [],
@@ -10623,19 +10623,19 @@
                   "name": "window_high",
                   "type": "float64",
                   "optional": true,
-                  "desc": "窗口最高价（元，前复权，含盘中极值）"
+                  "desc": "窗口最高价（元，前复权日K；截至 as_of，与 range_position 同源同锚）"
                 },
                 {
                   "name": "window_low",
                   "type": "float64",
                   "optional": true,
-                  "desc": "窗口最低价（元，前复权，含盘中极值）"
+                  "desc": "窗口最低价（元，前复权日K；截至 as_of，与 range_position 同源同锚）"
                 },
                 {
                   "name": "pct_to_high",
                   "type": "float64",
                   "optional": true,
-                  "desc": "距窗口最高价（小数，=last_price/window_high−1，≤0）"
+                  "desc": "距窗口最高价（小数，=last_price/window_high−1；最新价创窗口新高时为正）"
                 },
                 {
                   "name": "range_position",
@@ -10683,7 +10683,7 @@
             "盘口异动榜（新高/新低名单）",
             "强势股创新高名单导出/弱势股新低监控轮询"
           ],
-          "boundary": "判定口径：最近一个交易日（as_of）的收盘价，在前复权日K窗口（20/60/90/240 交易日，含盘中极值）中的位置 ≥0.99 为新高、≤0.01 为新低——不是盘中突破；240 窗口要求满 240 根日K（不足自动落榜）。时点：选样与 range_position 为 EOD（盘中返回上一交易日收盘榜），last_price/open/high/low/pct_chg/amount/turnover_rate 盘中实时、收盘后=当日收盘。52 周/250 日不提供（一年量级用 hi240/lo240，240≠250）；单票自查用 cli.kline 指标码经 cli.screener.query。"
+          "boundary": "判定口径：最近一个交易日（as_of）的收盘价，在前复权日K窗口（20/60/90/240 交易日，截至 as_of）中的位置 ≥0.99 为新高、≤0.01 为新低——不是盘中突破；240 窗口要求满 240 根日K（不足自动落榜）。时点：选样与 range_position 为 EOD（盘中返回上一交易日收盘榜），last_price/open/high/low/pct_chg/amount/turnover_rate 盘中实时、收盘后=当日收盘；window_high/window_low 与 range_position 同源同锚（截至 as_of），最新价创窗口新高时 pct_to_high>0。52 周/250 日不提供（一年量级用 hi240/lo240，240≠250）；单票自查用 cli.kline 指标码经 cli.screener.query。"
         }
       ]
     },

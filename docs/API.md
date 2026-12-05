@@ -2151,7 +2151,7 @@ cli.board.limit_pool_by_symbol("600519", limit=5)
 - 盘口异动榜（新高/新低名单）
 - 强势股创新高名单导出/弱势股新低监控轮询
 
-**边界**：判定口径：最近一个交易日（as_of）的收盘价，在前复权日K窗口（20/60/90/240 交易日，含盘中极值）中的位置 ≥0.99 为新高、≤0.01 为新低——不是盘中突破；240 窗口要求满 240 根日K（不足自动落榜）。时点：选样与 range_position 为 EOD（盘中返回上一交易日收盘榜），last_price/open/high/low/pct_chg/amount/turnover_rate 盘中实时、收盘后=当日收盘。52 周/250 日不提供（一年量级用 hi240/lo240，240≠250）；单票自查用 cli.kline 指标码经 cli.screener.query。
+**边界**：判定口径：最近一个交易日（as_of）的收盘价，在前复权日K窗口（20/60/90/240 交易日，截至 as_of）中的位置 ≥0.99 为新高、≤0.01 为新低——不是盘中突破；240 窗口要求满 240 根日K（不足自动落榜）。时点：选样与 range_position 为 EOD（盘中返回上一交易日收盘榜），last_price/open/high/low/pct_chg/amount/turnover_rate 盘中实时、收盘后=当日收盘；window_high/window_low 与 range_position 同源同锚（截至 as_of），最新价创窗口新高时 pct_to_high>0。52 周/250 日不提供（一年量级用 hi240/lo240，240≠250）；单票自查用 cli.kline 指标码经 cli.screener.query。
 
 **输入参数**
 
@@ -2196,9 +2196,9 @@ cli.board.limit_pool_by_symbol("600519", limit=5)
 | ↳ `total_mv` | float? | — | [0, 1e+13] | 总市值（元） |
 | ↳ `float_mv` | float? | — | [0, 1e+13] | 流通市值（元） |
 | ↳ `window_days` | int? | — | — | 统计窗口交易日数（20/60/90/240） |
-| ↳ `window_high` | float? | — | [0, 10000] | 窗口最高价（元，前复权，含盘中极值） |
-| ↳ `window_low` | float? | — | [0, 10000] | 窗口最低价（元，前复权，含盘中极值） |
-| ↳ `pct_to_high` | float? | — | [-1, 0] | 距窗口最高价（小数，=last_price/window_high−1，≤0） |
+| ↳ `window_high` | float? | — | [0, 10000] | 窗口最高价（元，前复权日K；截至 as_of，与 range_position 同源同锚） |
+| ↳ `window_low` | float? | — | [0, 10000] | 窗口最低价（元，前复权日K；截至 as_of，与 range_position 同源同锚） |
+| ↳ `pct_to_high` | float? | — | [-1, 1] | 距窗口最高价（小数，=last_price/window_high−1；最新价创窗口新高时为正） |
 | ↳ `range_position` | float? | — | [0, 1] | 收盘价在窗口区间的位置（0–1；≥0.99 新高/≤0.01 新低） |
 | ↳ `close` | float? | — | [0, 10000] | [旧名别名=last_price，计划 5.0.0 移除] |
 | ↳ `pct` | float? | — | [-1, 1] | [旧名别名=pct_chg，计划 5.0.0 移除] |
