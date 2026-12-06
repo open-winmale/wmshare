@@ -2,9 +2,9 @@
   "schema_version": 1,
   "generated_by": "tools/generate_api_pack_samples.py",
   "provenance": {
-    "captured_at": "2026-12-05",
+    "captured_at": "2026-12-06",
     "credentials": "maintainer",
-    "total_ec": 4345846.0,
+    "total_ec": 4349042.0,
     "ok": 251,
     "total": 251
   },
@@ -82,7 +82,8 @@
           "sas": "2026:D336",
           "volume": 3982800.0
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "kline.last",
@@ -100,7 +101,8 @@
         "volume": 3982800.0,
         "amount": 5897556354.0,
         "percent": 0.000486
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "kline.live",
@@ -122,7 +124,8 @@
         "refreshed_at": "",
         "sas": "2026:D336",
         "volume": 3982800.0
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "kline.batch_live",
@@ -164,7 +167,8 @@
           "sas": "2026:D336",
           "volume": 3982800.0
         }
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "kline.min1",
@@ -246,7 +250,8 @@
         "symbol": "600519",
         "trading_day": "2026-12-02",
         "updated_at": "2026-12-02 15:29:55"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "kline.min_bars",
@@ -314,7 +319,8 @@
         ],
         "trading_day": "2026-12-02",
         "updated_at": "2026-12-02 15:29:55"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "kline.snapshot",
@@ -346,7 +352,8 @@
         "symbol": "600519",
         "vol_ratio_5": 1.0039423668316882,
         "volume": 3982800.0
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "kline.is_etf",
@@ -354,7 +361,8 @@
         "symbol": "600519"
       },
       "ec": 80.0,
-      "result": false
+      "result": false,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "kline.adj_factor",
@@ -390,7 +398,8 @@
           "date": "2026-03-30",
           "factor": 8.4464
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "screener.screen_limit_up",
@@ -398,7 +407,8 @@
         "symbol": "600519"
       },
       "ec": 42.0,
-      "result": false
+      "result": false,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "screener.screen_limit_down",
@@ -406,7 +416,8 @@
         "symbol": "600519"
       },
       "ec": 42.0,
-      "result": false
+      "result": false,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "screener.screen_above_ma20",
@@ -414,7 +425,8 @@
         "symbol": "600519"
       },
       "ec": 84.0,
-      "result": true
+      "result": true,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "screener.screen_ma60_up",
@@ -422,7 +434,8 @@
         "symbol": "600519"
       },
       "ec": 53.0,
-      "result": true
+      "result": true,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "screener.screen_breakout_ma20",
@@ -430,7 +443,8 @@
         "symbol": "600519"
       },
       "ec": 151.0,
-      "result": true
+      "result": true,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "screener.screen_momentum_20d",
@@ -439,7 +453,8 @@
         "min_chg": 0.1
       },
       "ec": 52.0,
-      "result": false
+      "result": false,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "screener.screen_pullback_20d",
@@ -448,7 +463,8 @@
         "min_chg": -0.1
       },
       "ec": 53.0,
-      "result": false
+      "result": false,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "screener.screen_volume_spike",
@@ -457,7 +473,8 @@
         "min_ratio": 1.5
       },
       "ec": 60.0,
-      "result": false
+      "result": false,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "screener.index_breadth_summary",
@@ -472,7 +489,8 @@
         "total": 5686,
         "up": 3842,
         "up_pct": 0.6759999999999999
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "screener.index_breadth_bins",
@@ -509,7 +527,8 @@
           "label": "-3%~0%",
           "pct_of_total": 0.268
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "screener.index_breadth_bin_industries",
@@ -546,7 +565,8 @@
           "count": 4,
           "industry": "industry.S64"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "screener.index_top_movers",
@@ -586,7 +606,8 @@
           "percent": 0.2,
           "symbol": "300541"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "screener.query",
@@ -642,7 +663,8 @@
           ]
         },
         "meta": {}
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "backtest.run",
@@ -751,7 +773,8 @@
         },
         "warnings": [],
         "symbol": "600519"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "moneyflow.bars",
@@ -820,7 +843,8 @@
           "sm_net": -49100.0,
           "source": "store"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "moneyflow.last",
@@ -837,7 +861,8 @@
         "sas": "2026:D336",
         "sm_net": -49100,
         "source": "store"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "moneyflow.board",
@@ -910,7 +935,8 @@
           "sm_net": 63509000.0,
           "symbol": "300454"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "moneyflow.live",
@@ -918,7 +944,8 @@
         "symbol": "600519"
       },
       "ec": 120.0,
-      "result": null
+      "result": null,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "margin.query",
@@ -1000,7 +1027,8 @@
           "security_name": "贵州茅台",
           "trade_date": "2026-12-01"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "margin.latest",
@@ -1019,7 +1047,8 @@
         "security_code": "600519",
         "security_name": "贵州茅台",
         "trade_date": "2026-12-01"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "margin.market_summary",
@@ -1100,7 +1129,8 @@
           "total_balance": 1162544135621,
           "trade_date": "2026-12-01"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "margin.universe",
@@ -1157,7 +1187,8 @@
           "security_code": "000012",
           "security_name": "南  玻Ａ"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "calendar.days",
@@ -1192,7 +1223,8 @@
           "date": "2026-01-16",
           "is_open": true
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "calendar.is_open",
@@ -1200,7 +1232,8 @@
         "date": "2026-01-05"
       },
       "ec": 103.0,
-      "result": true
+      "result": true,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "calendar.next",
@@ -1222,7 +1255,8 @@
           "date": "2026-02-04",
           "is_open": true
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "stocks.list",
@@ -1283,7 +1317,8 @@
           "name": "中国宝安",
           "symbol": "000009"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "stocks.limit_prices",
@@ -1362,7 +1397,8 @@
           "rule": "main10",
           "symbol": "000009"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "stocks.limit_price",
@@ -1381,7 +1417,8 @@
         "percent": 0.000486,
         "rule": "main10",
         "symbol": "600519"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "stocks.limit_price_history",
@@ -1474,7 +1511,8 @@
           "rule": "main10",
           "is_st": false
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "stocks.name_history",
@@ -1507,7 +1545,8 @@
           "reason": "其他",
           "start_date": "2006-10-09"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "stocks.lifecycle",
@@ -1546,7 +1585,8 @@
           "detail": "",
           "kind": "resume"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "stocks.industries",
@@ -1595,7 +1635,8 @@
           "standard": "sw2021",
           "parent": "S1101"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "stocks.industry_members",
@@ -1659,7 +1700,8 @@
           "name": "郑州银行",
           "symbol": "002936"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "toplist.by_date",
@@ -1771,7 +1813,8 @@
           "symbol": "000707",
           "turnover_rate": 0.1494
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "board.moneyflow",
@@ -1908,7 +1951,8 @@
           "rank": null,
           "source": "ths_concept"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "board.moneyflow_last",
@@ -2044,7 +2088,8 @@
           "rank": null,
           "source": "ths_concept"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "board.concepts_of",
@@ -2063,7 +2108,8 @@
           "近期新高",
           "酿酒概念"
         ]
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "board.concept_members",
@@ -2109,7 +2155,8 @@
           "percent": -0.008715,
           "symbol": "000930"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "board.concept_list",
@@ -2190,7 +2237,8 @@
           ],
           "name": "央国企改革"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "blocktrade.by_date",
@@ -2254,7 +2302,8 @@
           "symbol": "510330",
           "volume": 4000000
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "blocktrade.by_symbol",
@@ -2318,7 +2367,8 @@
           "symbol": "600519",
           "volume": 26400.0
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "holdertrade.by_date",
@@ -2406,7 +2456,8 @@
           "symbol": "002039",
           "avg_price": null
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "holdertrade.by_symbol",
@@ -2482,7 +2533,8 @@
           "holder_type": "P",
           "symbol": "600519"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "cbond.board",
@@ -3174,7 +3226,8 @@
           "callHits": null,
           "callWindow": null
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "cbond.latest_quotes",
@@ -3685,7 +3738,8 @@
           "ytmAfterTax": -0.03939606684213115,
           "ytmPreTax": -0.03549427831656203
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "cbond.call_hits",
@@ -3694,7 +3748,8 @@
         "trig": 130.0
       },
       "ec": 5103.0,
-      "result": 0
+      "result": 0,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "cbond.universe_codes",
@@ -3719,7 +3774,8 @@
         {
           "0": "118078"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "cbond.article",
@@ -3733,7 +3789,8 @@
         "summary": "在市转债 312 只，过三道闸后 262 只：双低均值 219.14、中位 199.20，税后 YTM 为正 53 只；剔除的 57 只各有各的原因。",
         "date": "20261201",
         "campaign": "day20261201cb"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "cbond.daily",
@@ -5171,7 +5228,8 @@
         "data_date": "2026-12-01",
         "requested_date": "",
         "date_mismatch_days": null
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "cbond.figures",
@@ -5183,7 +5241,8 @@
       "result": {
         "table": "/var/folders/fn/lh4g3t353lg875kwd1hh5dj80000gn/T/wmshare-figures-qin86uzs/day20261201_cb_table.png",
         "scatter": "/var/folders/fn/lh4g3t353lg875kwd1hh5dj80000gn/T/wmshare-figures-qin86uzs/day20261201_cb_scatter.png"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "index.keys",
@@ -5205,7 +5264,8 @@
         {
           "0": "idx_1_ef4386c95f345e4f"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "index.members",
@@ -5281,7 +5341,8 @@
           "roe_ttm": 0.09262698200673454,
           "symbol": "600941"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "index.weights",
@@ -5339,7 +5400,8 @@
           "symbol": "000333",
           "weight": 0.01923
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "index.universe_keys",
@@ -5352,7 +5414,8 @@
         "index.szzzs",
         "index.gz2000",
         "index.kc200"
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "index.bars",
@@ -5424,7 +5487,8 @@
           "amount": 929187632.7224,
           "percent": -0.011664560980265248
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "futures.get",
@@ -5433,7 +5497,8 @@
         "field": "close"
       },
       "ec": 151.0,
-      "result": 3053
+      "result": 3053,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "futures.snapshot",
@@ -5454,7 +5519,8 @@
         "oi_chg": 82298,
         "has_kline": true,
         "date": "2026-12-02"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "futures.bars",
@@ -5553,7 +5619,8 @@
           "oi_chg": -2386,
           "has_kline": true
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "futures.receipts",
@@ -5626,7 +5693,8 @@
           "variety_code": "早籼RI",
           "variety_name": "早籼"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "gold.symbols",
@@ -5669,7 +5737,8 @@
           "date": "2026-12-02",
           "symbol": "cn.mAu(T+D).SGE"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "option.bars",
@@ -5751,7 +5820,8 @@
           "settle": 0.469,
           "vol": 1551
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "macro.query",
@@ -5812,7 +5882,8 @@
           ]
         },
         "meta": {}
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "macro.asof",
@@ -5820,7 +5891,8 @@
         "code": "$CPI"
       },
       "ec": 105.0,
-      "result": 100.7
+      "result": 100.7,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "macro.spots",
@@ -5834,7 +5906,8 @@
         "2026:Q1",
         "2026:Q2",
         "2026:Q3"
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "macro.sampling_of",
@@ -5842,7 +5915,8 @@
         "code": "$GDP"
       },
       "ec": 94.0,
-      "result": "quarter"
+      "result": "quarter",
+      "captured_at": "2026-12-05"
     },
     {
       "key": "macro.bond_curve",
@@ -5851,7 +5925,8 @@
         "tenor": "10年"
       },
       "ec": 36.0,
-      "result": 0.016822
+      "result": 0.016822,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "macro.cpca_top",
@@ -5860,7 +5935,8 @@
         "field": "wholesale"
       },
       "ec": 36.0,
-      "result": 45.5113
+      "result": 45.5113,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "macro.reserves",
@@ -5899,7 +5975,8 @@
           "unit": "美元数值（非亿元/非亿美元；黄金为美元市值口径）",
           "value": null
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "fx.rate",
@@ -5912,7 +5989,8 @@
         "currency": "",
         "date": "2026-12-02",
         "middle": 6.7078999999999995
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "fx.history",
@@ -5957,7 +6035,8 @@
           "date": "2026-12-02",
           "middle": 6.7078999999999995
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "fx.bars",
@@ -6004,7 +6083,8 @@
           "date": "2026-03-30",
           "middle": 6.9223
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "fx.list",
@@ -6041,7 +6121,8 @@
           "date": "2026-12-02",
           "middle": 4.4296
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "us_macro.topics",
@@ -6119,7 +6200,8 @@
           ],
           "topic": "money_fx"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "us_macro.search",
@@ -6135,7 +6217,8 @@
           "title_zh": "隔夜逆回购用量",
           "topic": "money_fx"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "us_macro.series_meta",
@@ -6154,7 +6237,8 @@
         "title": "Gross Domestic Product",
         "title_zh": "国内生产总值",
         "units": "Billions of Dollars"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "statements.audit",
@@ -6191,7 +6275,8 @@
         "2023": "标准无保留意见",
         "2024": "标准无保留意见",
         "2025": "标准无保留意见"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "statements.balance",
@@ -6253,7 +6338,8 @@
             "2025": 61427421796.18
           }
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "statements.cashflow",
@@ -6317,7 +6403,8 @@
             "2025": 5491211.47
           }
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "statements.income",
@@ -6381,7 +6468,8 @@
             "2025": 0
           }
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "statements.indicators",
@@ -6445,7 +6533,8 @@
             "2025": -33.254707819466
           }
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "statements.notes",
@@ -6461,7 +6550,8 @@
         "period": "",
         "sections": [],
         "source": ""
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "statements.notes_index",
@@ -6500,7 +6590,8 @@
           "code": "ADIS",
           "period": "2023-12-31"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "statements.policies",
@@ -6889,7 +6980,8 @@
           "2016-12-31"
         ],
         "symbol": "600519"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "valuation.hist_stats",
@@ -6941,7 +7033,8 @@
           "metric": "pe",
           "window": "3y"
         }
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "valuation.daily_basic",
@@ -7013,7 +7106,8 @@
           }
         },
         "ok": true
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "valuation.daily_basic_multi",
@@ -7093,7 +7187,8 @@
           "symbols": 2
         },
         "ok": true
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "valuation.daily_basic_coverage",
@@ -7117,7 +7212,8 @@
         "meta": {
           "symbol": "600519"
         }
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "estimates.query_forecast",
@@ -7391,7 +7487,8 @@
           "year_mark3": "E",
           "year_mark4": "E"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "estimates.query_forecast_detail",
@@ -7665,7 +7762,8 @@
           "year_mark3": "E",
           "year_mark4": "E"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "indicator.get",
@@ -7674,7 +7772,8 @@
         "code": "$PE_TTM_LAST"
       },
       "ec": 13.0,
-      "result": 22.545388114602748
+      "result": 22.545388114602748,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "indicator.metrics",
@@ -7689,7 +7788,8 @@
       "result": {
         "$PE_TTM_LAST": 22.545388114602748,
         "$ROE_TTM_LAST": 0.3110531153774236
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "indicator.basic",
@@ -7702,7 +7802,8 @@
         "pb": 6.830064662698787,
         "turnover_rate": 0.0031860320132813475,
         "total_mv": 1852345914729.78
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "indicator.financials",
@@ -7714,7 +7815,8 @@
         "roe_ttm": 0.3110531153774236,
         "roe_avg": 0.3424666666666667,
         "eps_ttm": 65.72430656184821
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "notice.recent",
@@ -7791,7 +7893,8 @@
           "type": "回购进展情况",
           "url": "https://data.eastmoney.com/notices/detail/300209/AN202612021832308255.html"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "notice.by_category",
@@ -7868,7 +7971,8 @@
           "type": "回购进展情况",
           "url": "https://data.eastmoney.com/notices/detail/300209/AN202612021832308255.html"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "notice.find",
@@ -7914,7 +8018,8 @@
           "type": "回购进展情况",
           "url": "https://data.eastmoney.com/notices/detail/600519/AN202603031820229544.html"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "notice.on_date",
@@ -7991,7 +8096,8 @@
           "type": "回购预案",
           "url": "https://data.eastmoney.com/notices/detail/603088/AN202606291826537184.html"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "notice.has_buyback",
@@ -8000,7 +8106,8 @@
         "window": "3m"
       },
       "ec": 280.0,
-      "result": false
+      "result": false,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "notice.has_reduction",
@@ -8009,7 +8116,8 @@
         "window": "3m"
       },
       "ec": 280.0,
-      "result": false
+      "result": false,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "notice.categories",
@@ -8022,7 +8130,8 @@
         "mna",
         "report",
         "suspend"
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "notice.category_regex",
@@ -8030,7 +8139,8 @@
         "key": "buyback"
       },
       "ec": 14.0,
-      "result": "回购|購回"
+      "result": "回购|購回",
+      "captured_at": "2026-12-05"
     },
     {
       "key": "filings.list",
@@ -8083,7 +8193,8 @@
           "report_date": "2021-12-31",
           "title": "600519:贵州茅台2021年年度报告(英文版)"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "filings.latest",
@@ -8098,7 +8209,8 @@
         "pdf_url": "https://res.winmale.com/fr/600519_2025Y_cecbdffed7984d60.pdf",
         "report_date": "2025-12-31",
         "title": "贵州茅台:贵州茅台2025年年度报告"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "pdf_doc.read_markdown",
@@ -8121,7 +8233,8 @@
         "source_url": "pdf_doc://filing/600519/2021-12-31",
         "status": "fetched",
         "stock_code": "600519"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "pdf_doc.status",
@@ -8139,7 +8252,8 @@
         "source_url": "pdf_doc://filing/600519/2021-12-31",
         "status": "fetched",
         "task": {}
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "pdf_doc.find_by_url",
@@ -8173,7 +8287,8 @@
         "text": "",
         "title": "贵州茅台：贵州茅台2021年年度报告",
         "updated_at": 1795265235
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "pdf_doc.find_by_key",
@@ -8207,7 +8322,8 @@
         "text": "",
         "title": "贵州茅台：贵州茅台2021年年度报告",
         "updated_at": 1795265235
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "dividend.last",
@@ -8229,7 +8345,8 @@
         "record_date": "",
         "sas": "2026:Q3",
         "total": 32002088985.600002
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "dividend.dps",
@@ -8237,7 +8354,8 @@
         "symbol": "600519"
       },
       "ec": 8327.0,
-      "result": 53.62423
+      "result": 53.62423,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "dividend.window_stats",
@@ -8250,7 +8368,8 @@
         "dps": 25.6,
         "total": 32002088985.600002,
         "count": 1
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "dividend.yield_ttm",
@@ -8258,7 +8377,8 @@
         "symbol": "600519"
       },
       "ec": 23.0,
-      "result": 0.036189063153774514
+      "result": 0.036189063153774514,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "dividend.payout_ttm",
@@ -8266,7 +8386,8 @@
         "symbol": "600519"
       },
       "ec": 24.0,
-      "result": 0.8158964743057163
+      "result": 0.8158964743057163,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "dividend.screen_quality",
@@ -8274,7 +8395,8 @@
         "symbol": "600519"
       },
       "ec": 624.0,
-      "result": false
+      "result": false,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "dividend.screen_high_yield",
@@ -8282,7 +8404,8 @@
         "symbol": "600519"
       },
       "ec": 219.0,
-      "result": true
+      "result": true,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "dividend.screen_undervalued_yield",
@@ -8290,7 +8413,8 @@
         "symbol": "600519"
       },
       "ec": 478.0,
-      "result": false
+      "result": false,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "dividend.rating",
@@ -8704,7 +8828,8 @@
           },
           "note": "排序 = 股息分(0.6×TTM+0.4×3年最低) 降序，过资格门块在前、未过块沉底（块内同样降序）；yield_ttm/yield_pct_3y/min_*/avg_*/payout/floor_yield/dividend_score/bond_yield_10y 均小数；mv 亿元、amount 元；industry 为 industry.SXX 申万一级键（facets 可选行业再过滤）…(截断，原长 232)"
         }
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "dividend.calendar",
@@ -8733,7 +8858,8 @@
           "schema": "income-calendar/v1",
           "note": "一个事件文档含公告/登记/除息/到账四个日期，窗口内任一日期命中即返回（调用方按四类展开）；预告行无确定除息日不入库；stocks 为指标快照 enrich（name/yield/mv，yield 小数）；单键 ex_date 升序，二级排序调用方补。"
         }
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "dividend.decomp",
@@ -8968,7 +9094,8 @@
           "truncated": false,
           "note": "总收益(hfq后复权含分红再投) − 价格收益(nr不复权) = 股息贡献（差值口径，含再投效应非精确现金分红率）；全部小数；ok=false 为 K 线覆盖不足如实呈现；monthly 行带 close_nr/close_hfq/yield_ttm 供阈值触达判定。"
         }
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "dividend.diagnose",
@@ -9133,7 +9260,8 @@
           "include_history": false,
           "note": "score.parts 逐项加减分可解释；floor_explain 复原 $FLOOR_YIELD 双腿（残差 |residual|>0.002 大概率走了行业档，如实标注 gate_uncertain）；flags 硬修正必须透传不静默；比率小数、金额元；include_history=false 的批量档不含分红史/方案（逐票读贵，批量不要）；金融票 FCF 覆盖整列空不补零。"
         }
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_holder10",
@@ -9172,7 +9300,8 @@
           "hold_num_ratio": 0.00394244423409,
           "holder_name": "中国银行股份有限公司-招商中证白酒指数分级证券投资基金"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_holdernum",
@@ -9191,7 +9320,8 @@
         "holder_total_num": 278364,
         "price": 1258.62,
         "total_num_ratio": -0.060863
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_pledge_summary",
@@ -9279,7 +9409,8 @@
           "trade_date": "2026-10-23",
           "unlimited_pledge_shares": 864000
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_pledge_market",
@@ -9348,7 +9479,8 @@
           "total_pledged_shares": 276535327500,
           "trade_date": "2026-10-23"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_pledge_industry",
@@ -9417,7 +9549,8 @@
           "total_pledge_shares": 5978300500.0,
           "trade_date": "2026-11-20"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_pledge_org",
@@ -9486,7 +9619,8 @@
           "warning2_rate": 0.036885245902,
           "warning3_rate": 0.190573770492
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_institution_detail",
@@ -9523,7 +9657,8 @@
           "total_shares": 681282935,
           "total_shares_ratio": 0.5440382809
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_institution_summary",
@@ -9563,7 +9698,8 @@
           "report_date": "2025-12-31",
           "total_shares_ratio": 0.7421983360000001
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_hgt",
@@ -9627,7 +9763,8 @@
           "org_name": "招商银行股份有限公司",
           "total_shares_ratio": 1.6e-05
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_national_team",
@@ -9636,7 +9773,8 @@
         "limit": 10
       },
       "ec": 72.0,
-      "result": null
+      "result": null,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_buyback_plan",
@@ -9678,7 +9816,8 @@
           "start_date": "2024-11-27",
           "update_date": "2025-08-30"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.buyback_snapshot",
@@ -9696,7 +9835,8 @@
         "plan_covered": true,
         "plan_total": 9000000000,
         "plan_total_cancel": 9000000000
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_reorg",
@@ -9790,7 +9930,8 @@
           "transferee": "中华片区油沟坝弃土场用地范围土地",
           "transferor": ""
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_related_trade",
@@ -9872,7 +10013,8 @@
           "trade_amt": 2274601.2600000002,
           "trade_way": "租赁"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_concert",
@@ -9942,7 +10084,8 @@
           "security_code": "600519",
           "security_name": "贵州茅台"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_violation",
@@ -10012,7 +10155,8 @@
           "violate_behaviour": "贵州茅台酒股份有限公司公告\n\n    本公司及董事会成员保证公告内容的真实、准确和完整，对公告的虚假记载、误导性陈述或者重大遗漏负连带责任。\n    本公司控股股东中国贵州茅台酒厂有限责任公司于2007年5月18日晚接到贵州省人民政府国有资产监督管理委员会通知，本公司董事乔洪在2002年组织销售业绩较好的部分经销商及茅台集团部分先进工作者赴韩国观看世界杯足球赛活动中，涉嫌接受承办单位贿赂。中共贵州…(截断，原长 255)",
           "violate_type": "涉嫌违反证券法律法规"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_exec_change",
@@ -10030,7 +10174,8 @@
         "holder_name": "万波",
         "position": "高级管理人员",
         "trade_way": "二级市场买卖"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_exec_change_at",
@@ -10040,7 +10185,8 @@
         "sampling": "Q4"
       },
       "ec": 37.0,
-      "result": null
+      "result": null,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_capital_change",
@@ -10051,7 +10197,8 @@
       "result": {
         "free_shares": 1250081601,
         "total_shares": 1250081601
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "intl.issue_info",
@@ -10071,7 +10218,8 @@
         "SECURITY_TYPE": "非H股",
         "TRADE_MARKET": "香港交易所",
         "TRADE_UNIT": 100
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "intl.filing_forms",
@@ -10096,7 +10244,8 @@
         {
           "form": "40-F"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "intl.holdings13f_roster",
@@ -10223,7 +10372,8 @@
           "value_sum": 1543219087,
           "value_unit": "usd"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "intl.holdings13f_holdings",
@@ -10473,7 +10623,8 @@
         "status": "fetched",
         "value_sum": 304196581325,
         "value_unit": "usd"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "intl.holdings13f_holders",
@@ -10502,7 +10653,8 @@
           "name": "李录",
           "person_id": "lilu"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "etf.card",
@@ -10844,7 +10996,8 @@
           "view": "card",
           "mode": "latest"
         }
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "etf.div",
@@ -11088,7 +11241,8 @@
           "view": "div",
           "mode": "latest"
         }
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "etf.portfolio",
@@ -11154,7 +11308,8 @@
           "view": "portfolio",
           "mode": "latest"
         }
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "etf.premium",
@@ -11178,7 +11333,8 @@
           "view": "premium",
           "mode": "latest"
         }
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "etf.profile",
@@ -11215,7 +11371,8 @@
           "view": "profile",
           "mode": "latest"
         }
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "etf.rank",
@@ -11243,7 +11400,8 @@
           "view": "rank",
           "mode": "latest"
         }
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "etf.share",
@@ -11264,7 +11422,8 @@
           "view": "share",
           "mode": "latest"
         }
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "info.profile",
@@ -11283,7 +11442,8 @@
         "listing_date": "2001-08-27",
         "listing_board": "上交所主板",
         "business_scope": "茅台酒及系列酒的生产与销售;饮料、食品、包装材料的生产、销售;防伪技术开发、信息产业相关产品的研制、开发;酒店经营管理、住宿、餐饮、娱乐、洗浴及停车场管理服务;车辆运输、维修保养;第二类增值电信业务。(具体内容以工商核定登记为准)"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "segments.region",
@@ -11307,7 +11467,8 @@
         },
         "report_sas": "2026:Q3",
         "source": "clean"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "segments.income",
@@ -11333,7 +11494,8 @@
           "tr": null,
           "tr_text": ""
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "segments.snapshot",
@@ -11424,7 +11586,8 @@
           "region": "optrarea_clean → $OP_TR_AREA_*_LAST"
         },
         "symbol": "600519"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "segments.coverage",
@@ -11441,7 +11604,8 @@
         "has_region": false,
         "report_sas": "2026:Q3",
         "symbol": "600519"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "segments.periods",
@@ -11452,7 +11616,8 @@
       "result": {
         "clean_last": "2026:Q3",
         "clean_last_q4": "2026:Q4"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "pdf_doc.search",
@@ -11642,7 +11807,8 @@
           "title": "贵州茅台2018年年度报告",
           "updated_at": 1795265235
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "forecast.yjyg",
@@ -11772,7 +11938,8 @@
           "revised_count": 1,
           "source": ""
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "forecast.yjyg_latest",
@@ -11799,7 +11966,8 @@
         "rev_upper": 173800000000,
         "revised_count": 1,
         "source": ""
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "forecast.yjkb",
@@ -11865,7 +12033,8 @@
           "roe": 0.2621,
           "source": ""
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "forecast.yjkb_latest",
@@ -11886,7 +12055,8 @@
         "revenue_ly": 35251464783.33,
         "roe": null,
         "source": ""
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "forecast.disclosure_history",
@@ -11916,7 +12086,8 @@
           "report_type_name": "2026年 半年报",
           "source": "eastmoney"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "forecast.next_disclosure",
@@ -11924,7 +12095,8 @@
         "symbol": "600519"
       },
       "ec": 454.0,
-      "result": null
+      "result": null,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_holdernum_history",
@@ -12006,7 +12178,8 @@
           "price": 1258.62,
           "total_num_ratio": -0.060862999999999993
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "index.valuation",
@@ -12058,7 +12231,8 @@
           ]
         },
         "meta": {}
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "macro.reserves_asof",
@@ -12071,7 +12245,8 @@
         "kind": "forex",
         "unit": "美元数值（非亿元/非亿美元；黄金为美元市值口径）",
         "value": 3405178000000
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "toplist.by_symbol",
@@ -12183,7 +12358,8 @@
           "symbol": "000530",
           "turnover_rate": 0.2175
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "cbond.of_stock",
@@ -12276,7 +12452,8 @@
           "ytmAfterTax": -0.029926918752962585,
           "ytmPreTax": -0.025982010039912205
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "cbond.kline_window",
@@ -12358,7 +12535,8 @@
           738152,
           220864
         ]
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "cbond.bars",
@@ -12422,7 +12600,8 @@
           "volume": 70933,
           "amount": 9355835.8
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "index.members_history",
@@ -12492,7 +12671,8 @@
           }
         },
         "ok": true
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "futures.mapping",
@@ -12533,7 +12713,8 @@
           "mapping_symbol": "RB2701.SHF",
           "symbol": "RB.SHF"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "futures.holding",
@@ -12565,7 +12746,8 @@
           "vol": 2685,
           "vol_chg": 1449
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "futures.settle",
@@ -12646,7 +12828,8 @@
           "settle": 92180,
           "short_margin_rate": 0.09
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "gold.bars",
@@ -12722,7 +12905,8 @@
           "symbol": "Au99.99.SGE",
           "volume": 5749.48
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "gold.query_bars",
@@ -12800,7 +12984,8 @@
           "symbol": "Au99.99.SGE",
           "volume": 11089.54
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "option.contracts",
@@ -12893,7 +13078,8 @@
           "opt_type": "ETF期权",
           "per_unit": 10000
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "macro.reserves_history",
@@ -12933,7 +13119,8 @@
           "kind": "forex",
           "value": 3405178000000.0
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "us_macro.points",
@@ -12975,7 +13162,8 @@
           "id": "DGS10",
           "value": 4.94
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "segments.products",
@@ -13001,7 +13189,8 @@
           "tr": 26559497000,
           "tr_text": "265.59亿"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "notice.list",
@@ -13079,7 +13268,8 @@
           "type": "",
           "url": "https://data.eastmoney.com/notices/detail/600519/AN202611271832113732.html"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "dividend.history",
@@ -13181,7 +13371,8 @@
           "sas": "2026:Q2",
           "total": 0.0
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "intl.query_filings",
@@ -13391,7 +13582,8 @@
           "PDF_UPLOADED_AT": null,
           "ec_enqueued": null
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "intl.query_filings_recent",
@@ -13576,7 +13768,8 @@
           ],
           "url": "https://www.sec.gov/Archives/edgar/data/19617/000191870426037876/form424b2.htm"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "option.chain",
@@ -13664,7 +13857,8 @@
           "settle": null,
           "vol": null
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "segments.business",
@@ -13690,7 +13884,8 @@
           "tr": 17968542700,
           "tr_text": ""
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "estimates.query_rating",
@@ -13714,7 +13909,8 @@
           "security_code": "600519",
           "security_name": "贵州茅台"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "estimates.query_reports",
@@ -13784,7 +13980,8 @@
           "security_name": "贵州茅台",
           "title": "公司信息更新报告：营收业绩均超预期，后续增长仍有余力"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "workout.board",
@@ -13987,7 +14184,8 @@
           }
         },
         "meta": {}
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "workout.query",
@@ -14020,7 +14218,8 @@
           "targetName": "山鹰国际",
           "title": "山鹰国际控股股份公司<em>要约</em><em>收购</em><em>报告书</em>"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "intl.query_ccass",
@@ -14072,7 +14271,8 @@
           "query_date": "2026-12-02",
           "shareholding": 350438561
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "intl.query_shareholders",
@@ -14142,7 +14342,8 @@
           "total_shares": 44172,
           "total_shares_ratio": 5e-06
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "intl.query_profit_forecast",
@@ -14182,7 +14383,8 @@
           "nav": null,
           "net_profit": 226795.0
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "intl.query_profit_forecast_detail",
@@ -14264,7 +14466,8 @@
           "target_price": null,
           "target_price_currency": ""
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "intl.query_sellshort",
@@ -14328,7 +14531,8 @@
           "total_amt": 8047984800.0,
           "trade_date": "2026-11-25"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "stocks.suspend_history",
@@ -14369,7 +14573,8 @@
           "timing": "",
           "type": "S"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "notice.read_text",
@@ -14390,7 +14595,8 @@
         "text_chars": 843,
         "text_truncated": false,
         "title": "贵州茅台:贵州茅台第五届董事会2026年度第七次会议决议公告"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "pdf_doc.read_text",
@@ -14405,7 +14611,8 @@
         "status": "ready",
         "text": "適用於主板及創業板上市發行人\n\n\n\n\n股份發行人的證券變動月報表\n\n截至月份（日 ╱ 月 ╱ 年）：    31/01/2012\n\n致：香港交易及結算所有限公司\n\n公司名稱                新華文軒出版傳媒股份有限公司\n\n呈交日期                01/02/2012\n\nI.   法定股本變動\n\n1.   普通股\n\n\n (1) 股份代號：    不適用         …(截断，原长 4000)",
         "text_truncated": true
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_pledge_detail",
@@ -14431,7 +14638,8 @@
           "unfreeze_state": "已解押",
           "warning_state": "未达预警线"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_buyback_detail",
@@ -14451,7 +14659,8 @@
         "security_code": "000002",
         "security_name": "万科A",
         "trade_date": "2022-06-24"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_executives",
@@ -14532,7 +14741,8 @@
           "salary": 1138100.0,
           "sex": "男"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_capital_change_at",
@@ -14545,7 +14755,8 @@
       "result": {
         "free_shares": 11930709471,
         "total_shares": 11930709471
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "intl.query_org_rating",
@@ -14603,7 +14814,8 @@
           "rating_name": "买入",
           "target_price": 539.0
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "cbond.query",
@@ -14677,7 +14889,8 @@
           "title": "关于可<em>转</em>债<em>转</em><em>股</em><em>结果</em><em>暨</em><em>股</em><em>份</em><em>变动</em>的公告",
           "waiveIfAbove": false
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_guarantee",
@@ -14765,7 +14978,8 @@
           "notice_date": "2022-08-31",
           "start_date": ""
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_litigation",
@@ -14859,7 +15073,8 @@
           "litigation_type": "民事诉讼",
           "plaintiff": "成都众鸿屹企业管理咨询有限公司"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "macro.nev_monthly",
@@ -14868,7 +15083,8 @@
         "field": "sales"
       },
       "ec": 91.0,
-      "result": 106127
+      "result": 106127,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "macro.nev_weekly",
@@ -14877,7 +15093,8 @@
         "field": "sales"
       },
       "ec": 86.0,
-      "result": 9900
+      "result": 9900,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "macro.avc_monthly",
@@ -14886,7 +15103,8 @@
         "field": "volume"
       },
       "ec": 32.0,
-      "result": null
+      "result": null,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "macro.chinaiol_monthly",
@@ -14895,7 +15113,8 @@
         "field": "volume"
       },
       "ec": 86.0,
-      "result": 368.5
+      "result": 368.5,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "macro.phone_share",
@@ -14904,7 +15123,8 @@
         "field": "share"
       },
       "ec": 67.0,
-      "result": 11
+      "result": 11,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "moneyflow.snapshot",
@@ -14930,7 +15150,8 @@
         "symbol": "600519",
         "trend_20d": "rising_volatile",
         "trend_5d": "rising_volatile"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "cbond.terms",
@@ -14954,7 +15175,8 @@
         "remark": "本次发行的佐力转债向发行人在股权登记日(2026年10月28日,T-1日)收市后中国结算深圳分公司登记在册的原股东优先配售,原股东优先配售后余额部分(含原股东放弃优先配售部分)通过深交所交易系统网上向社会公众投资者发行。认购金额不足137,092.97万元的部分由国金证券包销。",
         "resetClause": "(九)转股价格向下修正条款\r\n1、修正权限与修正幅度\r\n在本次发行的可转债存续期间,当公司股票在任意连续三十个交易日中至少有十五个交易日的收盘价低于当期转股价格的85%时,公司董事会有权提出转股价格向下修正方案并提交公司股东会表决。\r\n上述方案须经出席会议的股东所持表决权的三分之二以上通过方可实施。股东会进行表决时,持有本次发行的可转债的股东应当回避。修正后的转股价格应不低于股东会召开日前二十个交…(截断，原长 547)",
         "suitability": ""
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "cbond.counts",
@@ -14972,7 +15194,8 @@
         "resetHits": 0,
         "resetNeed": 15,
         "resetWindow": 30
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "cbond.history",
@@ -15066,7 +15289,8 @@
           "turnover": null,
           "ytmPreTax": -0.02600408198899913
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "cbond.market",
@@ -15077,7 +15301,8 @@
         "n": 310,
         "premiumMedian": 0.6329000000000001,
         "priceMedian": 126.743
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "cbond.holders",
@@ -15085,7 +15310,8 @@
         "symbol": "123291"
       },
       "ec": 284.0,
-      "result": {}
+      "result": {},
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_release",
@@ -15103,7 +15329,8 @@
           "total_shares_ratio": 0.0006,
           "unlimited_ratio": 0.0006
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_release_batches",
@@ -15203,7 +15430,8 @@
           "total_pct": 57.5498056556,
           "type": "首发原股东限售股份"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "equity.query_release_holders",
@@ -15268,7 +15496,8 @@
         "shown": 5,
         "total": 6133,
         "truncated": true
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "etf.nav",
@@ -15326,7 +15555,8 @@
           "view": "nav",
           "mode": "latest"
         }
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "etf.asset",
@@ -15352,7 +15582,8 @@
           "view": "asset",
           "mode": "latest"
         }
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "moneyflow.hsgt",
@@ -15406,7 +15637,8 @@
           "sgt": 107724280000,
           "south_money": 55364350000
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "moneyflow.market",
@@ -15500,7 +15732,8 @@
           "sm_net": 28179546112,
           "sm_ratio": 0.0173
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "board.market_breadth",
@@ -15709,7 +15942,8 @@
           "up": 3534,
           "up_ratio": 0.634
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "board.limit_pool",
@@ -15784,7 +16018,8 @@
           "symbol": "002642",
           "turnover_rate": 0.156741
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "board.limit_pool_by_symbol",
@@ -15793,7 +16028,8 @@
         "limit": 5
       },
       "ec": 223.0,
-      "result": []
+      "result": [],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "cbond.price_steps",
@@ -15802,7 +16038,8 @@
         "limit": 10
       },
       "ec": 338.0,
-      "result": []
+      "result": [],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "macro.calendar",
@@ -15888,7 +16125,8 @@
           "title": "美国 12月2日 COMEX黄金库存-每日更新(百盎司)",
           "unit": "百盎司"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "cbond.latest_share",
@@ -15903,114 +16141,8 @@
         "convertedRatio": 0.07019199999999999,
         "endDate": "2026-11-11",
         "remainSize": 4556057100
-      }
-    },
-    {
-      "key": "board.highlow",
-      "kwargs": {
-        "indicator": "hi60",
-        "size": 20,
-        "desc": true
       },
-      "ec": 1866.0,
-      "result": {
-        "ok": true,
-        "as_of": "2026-12-04",
-        "data": {
-          "indicator": "hi60",
-          "window": "60d",
-          "direction": "high",
-          "total": 15,
-          "page": 1,
-          "size": 20,
-          "pages": 1,
-          "sort": "position",
-          "desc": true,
-          "rows": [
-            {
-              "amount": 1858665675.21,
-              "board": "深交所主板",
-              "close": 3.97,
-              "industry": "面板",
-              "is_st": false,
-              "mv": 10981150227.91,
-              "name": "华映科技",
-              "pct": 0.099723,
-              "position": 1.0,
-              "symbol": "000536",
-              "turnover": 0.1783997281105274
-            },
-            {
-              "amount": 208107289.8,
-              "board": "深交所主板",
-              "close": 11.8,
-              "industry": "IT服务",
-              "is_st": false,
-              "mv": 11514138356.6,
-              "name": "神州信息",
-              "pct": 0.09971999999999999,
-              "position": 1.0,
-              "symbol": "000555",
-              "turnover": 0.01807405413716531
-            },
-            {
-              "amount": 1212587576.88,
-              "board": "深交所主板",
-              "close": 16.08,
-              "industry": "金属制品",
-              "is_st": false,
-              "mv": 7083753579.119999,
-              "name": "山东威达",
-              "pct": 0.099863,
-              "position": 1.0,
-              "symbol": "002026",
-              "turnover": 0.1747371602039506
-            },
-            {
-              "amount": 1422989240.8799999,
-              "board": "深交所主板",
-              "close": 7.46,
-              "industry": "民爆制品",
-              "is_st": false,
-              "mv": 19760964498.3,
-              "name": "江南化工",
-              "pct": 0.10029500000000001,
-              "position": 1.0,
-              "symbol": "002226",
-              "turnover": 0.0720101001204884
-            },
-            {
-              "amount": 269531872.0,
-              "board": "深交所主板",
-              "close": 16.91,
-              "industry": "其他计算机设备",
-              "is_st": false,
-              "mv": 14299706163.53,
-              "name": "电科网安",
-              "pct": 0.100195,
-              "position": 1.0,
-              "symbol": "002268",
-              "turnover": 0.018848769961960103
-            },
-            {
-              "amount": 11492991047.0,
-              "board": "上交所主板",
-              "close": 27.5,
-              "industry": "IT服务",
-              "is_st": false,
-              "mv": 30153603782.5,
-              "name": "华胜天成",
-              "pct": 0.1,
-              "position": 1.0,
-              "symbol": "600410",
-              "turnover": 0.38606662354422017
-            }
-          ]
-        },
-        "meta": {
-          "freshness": "eod"
-        }
-      }
+      "captured_at": "2026-12-05"
     },
     {
       "key": "kline.at_anchor",
@@ -16086,7 +16218,8 @@
           "sas": "2026:D338",
           "volume": 5751500.0
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "moneyflow.net_mf",
@@ -16094,7 +16227,8 @@
         "symbol": "600519"
       },
       "ec": 16.0,
-      "result": 374941700
+      "result": 374941700,
+      "captured_at": "2026-12-05"
     },
     {
       "key": "dividend.snapshot",
@@ -16122,7 +16256,8 @@
         "yield_3y_trend": "valley",
         "yield_lyr": 0.035442319894249834,
         "yield_ttm": 0.035442319894249834
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "dividend.rating_all",
@@ -16516,7 +16651,8 @@
         ],
         "source": "memo:m_income_rating:v1",
         "universe": 3818
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "dividend.decomp_one",
@@ -16625,7 +16761,8 @@
           }
         ],
         "years": 3
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "intl.query_delisted",
@@ -16670,7 +16807,8 @@
           "name": "Ares Acquisition Corp. III Class A",
           "symbol": "AAC"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "intl.query_etf_list",
@@ -16725,7 +16863,8 @@
           "name": "Innovator Equity Autocallable Income Strategy ETF",
           "symbol": "ACEI"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "statements.ops_domains",
@@ -16877,7 +17016,8 @@
           ],
           "id": "ops.rnd"
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "statements.ops",
@@ -17108,7 +17248,8 @@
           }
         ],
         "sym": "600497"
-      }
+      },
+      "captured_at": "2026-12-05"
     },
     {
       "key": "moneyflow.valid",
@@ -17166,7 +17307,8 @@
           "md_net": -611459500.0000005,
           "sm_net": -682900.0
         }
-      ]
+      ],
+      "captured_at": "2026-12-05"
     },
     {
       "key": "index.trend",
@@ -17306,6 +17448,164 @@
         "meta": {
           "pct_source": "server",
           "dv_has_history": true
+        }
+      },
+      "captured_at": "2026-12-05"
+    },
+    {
+      "key": "board.highlow",
+      "kwargs": {
+        "indicator": "hi60",
+        "size": 20,
+        "desc": true
+      },
+      "ec": 3196.0,
+      "captured_at": "2026-12-06",
+      "shape_fp": "60cef0ccf00e",
+      "result": {
+        "ok": true,
+        "as_of": "2026-12-04",
+        "data": {
+          "indicator": "hi60",
+          "window": "60d",
+          "direction": "high",
+          "total": 15,
+          "page": 1,
+          "size": 20,
+          "pages": 1,
+          "sort": "range_position",
+          "desc": true,
+          "rows": [
+            {
+              "amount": 1858665675.21,
+              "board": "深交所主板",
+              "float_mv": 10981150227.91,
+              "high": 3.97,
+              "industry": "面板",
+              "is_st": false,
+              "last_price": 3.97,
+              "low": 3.38,
+              "name": "华映科技",
+              "open": 3.67,
+              "pct_chg": 0.099723,
+              "pct_to_high": 0.0,
+              "range_position": 1.0,
+              "symbol": "000536",
+              "total_mv": 10981150227.91,
+              "turnover_rate": 0.1783997281105274,
+              "window_days": 60,
+              "window_high": 3.97,
+              "window_low": 2.7
+            },
+            {
+              "amount": 208107289.8,
+              "board": "深交所主板",
+              "float_mv": 11514138356.6,
+              "high": 11.8,
+              "industry": "IT服务",
+              "is_st": false,
+              "last_price": 11.8,
+              "low": 11.8,
+              "name": "神州信息",
+              "open": 11.8,
+              "pct_chg": 0.09971999999999999,
+              "pct_to_high": 0.0,
+              "range_position": 1.0,
+              "symbol": "000555",
+              "total_mv": 11514138356.6,
+              "turnover_rate": 0.01807405413716531,
+              "window_days": 60,
+              "window_high": 11.8,
+              "window_low": 7.86
+            },
+            {
+              "amount": 1212587576.88,
+              "board": "深交所主板",
+              "float_mv": 7083753579.119999,
+              "high": 16.08,
+              "industry": "金属制品",
+              "is_st": false,
+              "last_price": 16.08,
+              "low": 14.62,
+              "name": "山东威达",
+              "open": 14.7,
+              "pct_chg": 0.099863,
+              "pct_to_high": 0.0,
+              "range_position": 1.0,
+              "symbol": "002026",
+              "total_mv": 7083753579.119999,
+              "turnover_rate": 0.1747371602039506,
+              "window_days": 60,
+              "window_high": 16.08,
+              "window_low": 9.61
+            },
+            {
+              "amount": 1422989240.8799999,
+              "board": "深交所主板",
+              "float_mv": 19760964498.3,
+              "high": 7.46,
+              "industry": "民爆制品",
+              "is_st": false,
+              "last_price": 7.46,
+              "low": 7.46,
+              "name": "江南化工",
+              "open": 7.46,
+              "pct_chg": 0.10029500000000001,
+              "pct_to_high": 0.0,
+              "range_position": 1.0,
+              "symbol": "002226",
+              "total_mv": 19760964498.3,
+              "turnover_rate": 0.0720101001204884,
+              "window_days": 60,
+              "window_high": 7.46,
+              "window_low": 4.78
+            },
+            {
+              "amount": 269531872.0,
+              "board": "深交所主板",
+              "float_mv": 14299706163.53,
+              "high": 16.91,
+              "industry": "其他计算机设备",
+              "is_st": false,
+              "last_price": 16.91,
+              "low": 16.91,
+              "name": "电科网安",
+              "open": 16.91,
+              "pct_chg": 0.100195,
+              "pct_to_high": 0.0,
+              "range_position": 1.0,
+              "symbol": "002268",
+              "total_mv": 14299706163.53,
+              "turnover_rate": 0.018848769961960103,
+              "window_days": 60,
+              "window_high": 16.91,
+              "window_low": 11.13
+            },
+            {
+              "amount": 11492991047.0,
+              "board": "上交所主板",
+              "float_mv": 30153603782.5,
+              "high": 27.5,
+              "industry": "IT服务",
+              "is_st": false,
+              "last_price": 27.5,
+              "low": 25.02,
+              "name": "华胜天成",
+              "open": 25.52,
+              "pct_chg": 0.1,
+              "pct_to_high": 0.0,
+              "range_position": 1.0,
+              "symbol": "600410",
+              "total_mv": 30153603782.5,
+              "turnover_rate": 0.38606662354422017,
+              "window_days": 60,
+              "window_high": 27.5,
+              "window_low": 10.75
+            }
+          ]
+        },
+        "meta": {
+          "freshness": "eod"
         }
       }
     }

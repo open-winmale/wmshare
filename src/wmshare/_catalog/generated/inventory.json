@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "bb6158db",
+ "upstream_rev": "52e65e4b",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -976,13 +976,13 @@
         {
          "name": "window_high",
          "type": "float64",
-         "cn": "窗口最高价（元，前复权日K；截至 as_of）",
+         "cn": "窗口最高价（元，前复权日K盘中最高价；截至 as_of）",
          "optional": true
         },
         {
          "name": "window_low",
          "type": "float64",
-         "cn": "窗口最低价（元，前复权日K；截至 as_of）",
+         "cn": "窗口最低价（元，前复权日K盘中最低价；截至 as_of）",
          "optional": true
         },
         {
@@ -994,7 +994,7 @@
         {
          "name": "range_position",
          "type": "float64",
-         "cn": "收盘价在窗口区间的位置（0–1；≥0.99 新高/≤0.01 新低）",
+         "cn": "收盘价在窗口区间的位置（0–1，区间=[窗口盘中最低,窗口盘中最高]；≥0.99 新高/≤0.01 新低）",
          "optional": true
         }
        ]

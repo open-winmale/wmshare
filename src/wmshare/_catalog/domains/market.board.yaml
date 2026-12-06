@@ -436,13 +436,13 @@ functions:
                 - {name: total_mv, type: float64, cn: 总市值（元）, optional: true}
                 - {name: float_mv, type: float64, cn: 流通市值（元）, optional: true}
                 - {name: window_days, type: int, cn: 统计窗口交易日数（20/60/90/240）, optional: true}
-                - {name: window_high, type: float64, cn: 窗口最高价（元，前复权日K；截至 as_of，与 range_position 同源同锚）, optional: true}
-                - {name: window_low, type: float64, cn: 窗口最低价（元，前复权日K；截至 as_of，与 range_position 同源同锚）, optional: true}
+                - {name: window_high, type: float64, cn: 窗口最高价（元，前复权日K盘中最高价；截至 as_of，与 range_position 同源同锚）, optional: true}
+                - {name: window_low, type: float64, cn: 窗口最低价（元，前复权日K盘中最低价；截至 as_of，与 range_position 同源同锚）, optional: true}
                 - {name: pct_to_high, type: float64, cn: 距窗口最高价（小数，=last_price/window_high−1；最新价创窗口新高时为正）, optional: true}
                 - {name: range_position, type: float64, cn: 收盘价在窗口区间的位置（0–1；≥0.99 新高/≤0.01 新低）, optional: true}
     example: 'board.highlow("hi60", 1, 20, "range_position", true)'
     notes:
-      - 口径：range_position=（最近交易日收盘价−N日最低价）/（N日最高价−N日最低价）∈[0,1]（N∈20/60/90/240；前复权日K、截至 as_of），≥0.99 即新高、≤0.01 即新低（与市场广度 hi60/lo60 家数同口径，**不是盘中突破**）；window_high/low 已随行返回（截至 as_of，与 range_position 同源同锚；最新价创窗口新高时 pct_to_high>0），无需另查
+      - 口径：range_position=（最近交易日收盘价−窗口盘中最低价）/（窗口盘中最高价−窗口盘中最低价）∈[0,1]（N∈20/60/90/240；前复权日K**盘中价**口径、截至 as_of，非收盘价极值），≥0.99 即新高、≤0.01 即新低（与市场广度 hi60/lo60 家数同口径，**不是盘中突破**）；window_high/low 已随行返回（区间内前复权日K盘中最高/最低价，截至 as_of，与 range_position 同源同锚；最新价创窗口新高时 pct_to_high>0），无需另查；分红股的极值随逐 bar 历史复权因子、比统一前复权约低 1%（包口径更保守，同源自洽）
       - 时效：选样/range_position 为 EOD（盘中=上一交易日收盘榜，当日 17:30 后盖回）；last_price/open/high/low/pct_chg/amount/turnover_rate/total_mv/float_mv 为盘中实时行情。240 窗口要求满 240 根日K（不足自动落榜）；52 周（250 日）不提供（SDK hi52w/lo52w 抛 UsageError）
       - 默认剔除停牌与 B 股；数据源为全市场查询索引（Redis 侧物化缓存，查询路径零写），total 上限 7000
   - name: board.fmt_limit_pool

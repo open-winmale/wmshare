@@ -10609,13 +10609,13 @@
                   "name": "window_high",
                   "type": "float64",
                   "optional": true,
-                  "desc": "窗口最高价（元，前复权日K；截至 as_of，与 range_position 同源同锚）"
+                  "desc": "窗口最高价（元，前复权日K盘中最高价；截至 as_of，与 range_position 同源同锚）"
                 },
                 {
                   "name": "window_low",
                   "type": "float64",
                   "optional": true,
-                  "desc": "窗口最低价（元，前复权日K；截至 as_of，与 range_position 同源同锚）"
+                  "desc": "窗口最低价（元，前复权日K盘中最低价；截至 as_of，与 range_position 同源同锚）"
                 },
                 {
                   "name": "pct_to_high",

@@ -2197,8 +2197,8 @@ cli.board.limit_pool_by_symbol("600519", limit=5)
 | ↳ `total_mv` | float? | — | [0, 1e+13] | 总市值（元） |
 | ↳ `float_mv` | float? | — | [0, 1e+13] | 流通市值（元） |
 | ↳ `window_days` | int? | — | — | 统计窗口交易日数（20/60/90/240） |
-| ↳ `window_high` | float? | — | [0, 10000] | 窗口最高价（元，前复权日K；截至 as_of，与 range_position 同源同锚） |
-| ↳ `window_low` | float? | — | [0, 10000] | 窗口最低价（元，前复权日K；截至 as_of，与 range_position 同源同锚） |
+| ↳ `window_high` | float? | — | [0, 10000] | 窗口最高价（元，前复权日K盘中最高价；截至 as_of，与 range_position 同源同锚） |
+| ↳ `window_low` | float? | — | [0, 10000] | 窗口最低价（元，前复权日K盘中最低价；截至 as_of，与 range_position 同源同锚） |
 | ↳ `pct_to_high` | float? | — | [-1, 1] | 距窗口最高价（小数，=last_price/window_high−1；最新价创窗口新高时为正） |
 | ↳ `range_position` | float? | — | [0, 1] | 收盘价在窗口区间的位置（0–1；≥0.99 新高/≤0.01 新低） |
 
