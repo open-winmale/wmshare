@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
-## [4.19.0] - 2026-12-05
+## [4.19.1] - 2026-12-06
 
 **`index.trend` 股息率历史序列（对标补齐 A1）**：全平台此前股息率只有当前值
 （个股 `dv_ttm` 日频、指数 `valuation().current.dv`），无任何历史序列。本批把
@@ -37,7 +37,7 @@ min/med/max=1.86%/2.78%/4.17%，EC 实测 v2 命中 139,063 / v1 回退 91,307�
 - 服务端估值趋势缓存 v1→v2（`m_valtrend_series`，周频 base 行 3 列→4 列），
   由既有 cron 网格逐键重建；未预热键读侧回退 v1 旧缓存，`cache_v=1` 显式标注。
 
-## [4.19.0] - 2026-12-05（续：字段契约批）
+## [4.19.1] - 2026-12-06（续：字段契约批）
 
 **`board.highlow` 行字段 v2 + 全库字段契约规范/门禁**：用户反馈「close 命名看不懂、
 rows 没说明、口径没写清」，核查为全库通病（同义异名：percent/pct/pct_chg、
@@ -72,7 +72,7 @@ turnover/turnover_rate、mv/float_mv/mv_free/market_cap；close 混指最新价�
 ### Removed
 
 - **`board.highlow` 旧名别名字段（发布前定谳取消兼容期）**：`close/pct/turnover/
-  mv/position` 五个别名键与信封冗余键 `asof`（只留 `as_of`）自 4.19.0 起**不存在**
+  mv/position` 五个别名键与信封冗余键 `asof`（只留 `as_of`）自 4.19.1 起**不存在**
   ——别名未发布即删，无 5.0.0 过渡；行字段为 19 个 canonical 键
   （`last_price/pct_chg/turnover_rate/total_mv/float_mv/range_position` 等）。
   `sort` 参数只收 `range_position/pct_chg/amount/total_mv/turnover_rate`（缺省
