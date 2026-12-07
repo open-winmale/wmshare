@@ -2,11 +2,11 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 228,
+    "core": 231,
     "composite": 23,
-    "docs_visible": 228,
+    "docs_visible": 231,
     "variants": 21,
-    "domains": 32,
+    "domains": 33,
     "categories": [
       {
         "key": "market",
@@ -25,7 +25,7 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 238,
+    "test_ready": 241,
     "sampled": 251,
     "samples_provenance": {
       "captured_at": "2026-12-06",
@@ -44544,6 +44544,200 @@
               }
             ],
             "captured_at": "2026-12-05"
+          }
+        }
+      ],
+      "composites": []
+    },
+    {
+      "ns": "text",
+      "cn": "财经语料",
+      "chapter": "财经语料",
+      "category": "market",
+      "domain": "market.text",
+      "domain_cn": "财经语料",
+      "domain_description": "财经语料（新闻联播/互动易问答/7x24 快讯双源）——**元数据行**（标题/时间/ 标的/分类），正文层不透出（版权与合规拍板前仅 raw 内部留存）。字段合同就高对标 Datayes 语料族/互动问答族 ∩ 源可得性。",
+      "domain_units": {
+        "date": "YYYY-MM-DD"
+      },
+      "interfaces": [
+        {
+          "key": "text.cctv_daily",
+          "ns": "text",
+          "method": "cctv_daily",
+          "cn": "新闻联播条目（元数据）",
+          "composite": false,
+          "desc": "指定日期新闻联播条目（元数据行：date/title/url）。",
+          "params": [
+            {
+              "name": "date",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "日期 YYYY-MM-DD 或 YYYYMMDD（2016-02 起有档）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "50",
+              "desc": "返回条数上限（缺省 50）"
+            }
+          ],
+          "intro": [
+            "联播内容时间序列与政策信号面研究的入口；正文需后续拍板。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": "元数据行（date/title/url）",
+            "fields": []
+          },
+          "notes": [],
+          "when_to_use": [
+            "某天新闻联播播了什么（条目清单）",
+            "联播内容的时间序列研究（政策信号面）",
+            "按日检索联播标题与原文链接"
+          ],
+          "boundary": "只透元数据行（date/title/url），正文不透出（版权拍板前）；date 支持 YYYY-MM-DD/YYYYMMDD；2016-02 起有档（个别日期空档跳过）；当日 22:30 后可取。",
+          "docs_visible": true,
+          "example": "cli.text.cctv_daily(date=\"2026-06-30\", limit=10)",
+          "test": {
+            "kwargs": {
+              "date": "2026-06-30",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return text.cctv_daily(\"2026-06-30\", 10)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          }
+        },
+        {
+          "key": "text.irm_qa",
+          "ns": "text",
+          "method": "irm_qa",
+          "cn": "互动易问答元数据",
+          "composite": false,
+          "desc": "互动易问答元数据（时间/标的/公司/行业/板块/状态）。",
+          "params": [
+            {
+              "name": "date",
+              "type": "string",
+              "required": false,
+              "default": "''",
+              "desc": "提问日 YYYY-MM-DD（空=最新 limit 条）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "50",
+              "desc": "返回条数上限（缺省 50，上限 200）"
+            }
+          ],
+          "intro": [
+            "投资者互动动态与董秘回复活跃度画像；问答正文待拍板。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": "元数据行（es_id/pub_date/answer_date/symbol/company/industry/board/qa_status）",
+            "fields": []
+          },
+          "notes": [],
+          "when_to_use": [
+            "投资者正在问这家公司什么（互动易动态）",
+            "某天的全市场互动问答流",
+            "董秘回复活跃度与公司互动画像"
+          ],
+          "boundary": "只透元数据行（es_id/pub_date/answer_date/symbol/company/industry/ board/qa_status），问答正文不透出（透出策略待拍板）；date=提问日 YYYY-MM-DD （空=最新 limit 条）；limit 上限 200；2024 年前后覆盖度不均（源侧历史深度 以采集回补为准）。",
+          "docs_visible": true,
+          "example": "cli.text.irm_qa(date=\"2026-06-30\", limit=10)",
+          "test": {
+            "kwargs": {
+              "date": "2026-06-30",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return text.irm_qa(\"2026-06-30\", 10)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          }
+        },
+        {
+          "key": "text.flash_latest",
+          "ns": "text",
+          "method": "flash_latest",
+          "cn": "7x24 快讯元数据（双源）",
+          "composite": false,
+          "desc": "7x24 快讯元数据（双源合并，time 降序）。",
+          "params": [
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "50",
+              "desc": "返回条数上限（缺省 50）"
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "required": false,
+              "default": "''",
+              "desc": "\"em\" \\| \"sl\" \\| 空=双源合并（em=源 A，sl=源 B）"
+            }
+          ],
+          "intro": [
+            "事件驱动第一时间监测；em 行带关联标的（symbol）。历史仅自采集 上线起积累，不做回补承诺。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": "元数据行（time/source/title/symbol/id）",
+            "fields": []
+          },
+          "notes": [],
+          "when_to_use": [
+            "此刻市场在传什么（7x24 快讯流）",
+            "事件驱动的第一时间监测",
+            "快讯与个股行情的联动研究（em 行带关联标的）"
+          ],
+          "boundary": "只透元数据行（time/source/title/symbol/id），快讯正文不透出；source= em/sl/空（双源合并 time 降序）；源 B 腿仅元数据骨架（无 title/symbol——源 行无独立标题字段）；**历史仅自采集上线起积累**（源 B 5 天滚动窗，源 A sortEnd 游标深度有限），不做历史回补承诺。",
+          "docs_visible": true,
+          "example": "cli.text.flash_latest(limit=10)",
+          "test": {
+            "kwargs": {
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return text.flash_latest(10, \"\")"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
           }
         }
       ],

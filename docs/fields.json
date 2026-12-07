@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 324,
+  "count": 327,
   "domains": [
     {
       "id": "corp.equity",
@@ -21232,6 +21232,66 @@
             "回测的状态过滤时间线"
           ],
           "boundary": "日期升序合并视图（ST 与停复牌事件合一）；单事件明细分别用 suspend_history/name_history。"
+        }
+      ]
+    },
+    {
+      "id": "market.text",
+      "kind": "raw",
+      "data_origin": [
+        "央视网新闻联播文字档",
+        "深证互动易（公开披露渠道）",
+        "第三方 7x24 快讯源 A",
+        "第三方 7x24 快讯源 B"
+      ],
+      "functions": [
+        {
+          "name": "text.cctv_daily",
+          "cn": "指定日期新闻联播条目（元数据）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [],
+          "when_to_use": [
+            "某天新闻联播播了什么（条目清单）",
+            "联播内容的时间序列研究（政策信号面）",
+            "按日检索联播标题与原文链接"
+          ],
+          "boundary": "只透元数据行（date/title/url），正文不透出（版权拍板前）；date 支持 YYYY-MM-DD/YYYYMMDD；2016-02 起有档（个别日期空档跳过）；当日 22:30 后可取。"
+        },
+        {
+          "name": "text.irm_qa",
+          "cn": "互动易问答元数据",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [],
+          "when_to_use": [
+            "投资者正在问这家公司什么（互动易动态）",
+            "某天的全市场互动问答流",
+            "董秘回复活跃度与公司互动画像"
+          ],
+          "boundary": "只透元数据行（es_id/pub_date/answer_date/symbol/company/industry/ board/qa_status），问答正文不透出（透出策略待拍板）；date=提问日 YYYY-MM-DD （空=最新 limit 条）；limit 上限 200；2024 年前后覆盖度不均（源侧历史深度 以采集回补为准）。"
+        },
+        {
+          "name": "text.flash_latest",
+          "cn": "7x24 快讯元数据（双源）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [],
+          "when_to_use": [
+            "此刻市场在传什么（7x24 快讯流）",
+            "事件驱动的第一时间监测",
+            "快讯与个股行情的联动研究（em 行带关联标的）"
+          ],
+          "boundary": "只透元数据行（time/source/title/symbol/id），快讯正文不透出；source= em/sl/空（双源合并 time 降序）；源 B 腿仅元数据骨架（无 title/symbol——源 行无独立标题字段）；**历史仅自采集上线起积累**（源 B 5 天滚动窗，源 A sortEnd 游标深度有限），不做历史回补承诺。"
         }
       ]
     },

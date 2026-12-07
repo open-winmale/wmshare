@@ -3416,6 +3416,58 @@ class StocksNS(_Ns):
         """
         return _out(self._client.call("stocks.lifecycle", sym=sym, _raw=_raw), _raw)
 
+class TextNS(_Ns):
+    """财经语料（market.text）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 正文=元数据先行（2026-12-05 拍板）：联播 content（央视版权）、互动易问答 mainContent/attachedContent（公开披露属性）、快讯 summary/rich_text（平台汇编） 均只在 raw 层留存，透出策略后续单独拍板
+    - 及时性：快讯双腿 */5 轮询（SLA 5-15 分钟）；联播 22:30 日更（19:00 播后）； 互动易 20:30 日更；回补深度=联播 2016-02 起（单日空档跳过）、互动易全库 ≈4.2 万条、快讯自上线起积累——**快讯源 B 腿历史仅 ≈5 天滚动窗，停机缺口不可回补**
+    - 上线节奏：读面与采集层同批交付，采集部署前读面为诚实空态（空数组）
+    """
+
+    def cctv_daily(self, date: str, limit: int | None = None, _raw: bool = False) -> Any:
+        """指定日期新闻联播条目（元数据）
+
+:param date: 日期 YYYY-MM-DD 或 YYYYMMDD
+:param limit: 返回条数上限（缺省 50）
+
+:returns: ARR · 元数据行（date/title/url）
+        """
+        kw: dict[str, Any] = {"date": date}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("text.cctv_daily", **kw, _raw=_raw), _raw)
+
+    def irm_qa(self, date: str | None = None, limit: int | None = None, _raw: bool = False) -> Any:
+        """互动易问答元数据
+
+:param date: 提问日 YYYY-MM-DD（空=最新）
+:param limit: 返回条数上限（缺省 50，上限 200）
+
+:returns: ARR · 元数据行（es_id/pub_date/answer_date/symbol/company/industry/board/qa_status）
+        """
+        kw: dict[str, Any] = {}
+        if date is not None:
+            kw["date"] = date
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("text.irm_qa", **kw, _raw=_raw), _raw)
+
+    def flash_latest(self, limit: int | None = None, source: str | None = None, _raw: bool = False) -> Any:
+        """7x24 快讯元数据（双源）
+
+:param limit: 返回条数上限（缺省 50）
+:param source: "em"|"sl"|空=双源合并（em=源 A，sl=源 B）
+
+:returns: ARR · 元数据行（time/source/title/symbol/id）
+        """
+        kw: dict[str, Any] = {}
+        if limit is not None:
+            kw["limit"] = limit
+        if source is not None:
+            kw["source"] = source
+        return _out(self._client.call("text.flash_latest", **kw, _raw=_raw), _raw)
+
 class ToplistNS(_Ns):
     """龙虎榜（market.toplist）。
 
@@ -3551,6 +3603,7 @@ NAMESPACES: dict[str, type[_Ns]] = {
     "reserve": ReserveNS,
     "segments": SegmentsNS,
     "stocks": StocksNS,
+    "text": TextNS,
     "toplist": ToplistNS,
     "valuation": ValuationNS,
     "workout": WorkoutNS,

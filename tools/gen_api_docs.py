@@ -60,6 +60,7 @@ CHAPTERS: list[tuple[str, list[str]]] = [
     ("财务基本面", ["statements", "segments", "valuation", "estimates", "indicator"]),
     ("信息披露与公司行动", ["notice", "filings", "pdf_doc", "forecast", "dividend", "equity", "workout"]),
     ("港股与美股", ["intl"]),
+    ("财经语料", ["text"]),  # 4.20：联播/互动易/7x24 快讯（元数据先行，正文待拍板）
     ("基金与 ETF", ["etf"]),  # 组合门面（无核心接口），读 skillhub etf_build 九视图
     ("参考数据", ["info"]),
 ]

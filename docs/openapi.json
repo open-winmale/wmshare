@@ -2841,6 +2841,137 @@
         }
       }
     },
+    "/text/cctv_daily": {
+      "post": {
+        "operationId": "text_cctv_daily",
+        "summary": "指定日期新闻联播条目（元数据行：date/title/url）。",
+        "description": "联播内容时间序列与政策信号面研究的入口；正文需后续拍板。、:returns: DataFrame/行表 · date/title/url、底层目录函数 `text.cctv_daily`。SDK 调用：`cli.text.cctv_daily(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "description": "日期 YYYY-MM-DD 或 YYYYMMDD（2016-02 起有档）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "返回条数上限（缺省 50）"
+                  }
+                },
+                "required": [
+                  "date"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/text/irm_qa": {
+      "post": {
+        "operationId": "text_irm_qa",
+        "summary": "互动易问答元数据（时间/标的/公司/行业/板块/状态）。",
+        "description": "投资者互动动态与董秘回复活跃度画像；问答正文待拍板。、:returns: DataFrame/行表 · es_id/pub_date/answer_date/symbol/company/industry/board/qa_status、底层目录函数 `text.irm_qa`。SDK 调用：`cli.text.irm_qa(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "description": "提问日 YYYY-MM-DD（空=最新 limit 条）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "返回条数上限（缺省 50，上限 200）"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/text/flash_latest": {
+      "post": {
+        "operationId": "text_flash_latest",
+        "summary": "7x24 快讯元数据（双源合并，time 降序）。",
+        "description": "事件驱动第一时间监测；em 行带关联标的（symbol）。历史仅自采集、上线起积累，不做回补承诺。、:returns: DataFrame/行表 · time/source/title/symbol/id、底层目录函数 `text.flash_latest`。SDK 调用：`cli.text.flash_latest(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "limit": {
+                    "type": "integer",
+                    "description": "返回条数上限（缺省 50）"
+                  },
+                  "source": {
+                    "type": "string",
+                    "description": "\"em\" | \"sl\" | 空=双源合并（em=源 A，sl=源 B）"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/calendar/days": {
       "post": {
         "operationId": "calendar_days",

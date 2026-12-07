@@ -6569,6 +6569,54 @@ COMPOSITE_METHODS: dict[str, set[str]] = {
     "index": {"bars"},
 }
 
+class TextApi(_Api):
+    """财经语料（新闻联播/互动易问答/7x24 快讯）——元数据行，正文不透出。
+
+    正文=元数据先行（版权与合规拍板前仅 raw 留存）；字段合同就高对标
+    Datayes 语料族/互动问答族 ∩ 源可得性。快讯源 B 腿历史仅自采集上线起
+    积累（源 5 天滚动窗），不做历史回补承诺。
+    """
+
+    def cctv_daily(self, date: str, limit: int = 50, _raw: bool = False) -> Any:
+        """指定日期新闻联播条目（元数据行：date/title/url）。
+
+        联播内容时间序列与政策信号面研究的入口；正文需后续拍板。
+
+        :param date: 日期 YYYY-MM-DD 或 YYYYMMDD（2016-02 起有档）
+        :param limit: 返回条数上限（缺省 50）
+        :returns: DataFrame/行表 · date/title/url
+        """
+        rows = self._c.call("text.cctv_daily", date=date, limit=limit, _raw=_raw)
+        return _out(rows, raw=_raw)
+
+    def irm_qa(self, date: str = "", limit: int = 50, _raw: bool = False) -> Any:
+        """互动易问答元数据（时间/标的/公司/行业/板块/状态）。
+
+        投资者互动动态与董秘回复活跃度画像；问答正文待拍板。
+
+        :param date: 提问日 YYYY-MM-DD（空=最新 limit 条）
+        :param limit: 返回条数上限（缺省 50，上限 200）
+        :returns: DataFrame/行表 · es_id/pub_date/answer_date/symbol/company/industry/board/qa_status
+        """
+        rows = self._c.call("text.irm_qa", date=date, limit=limit, _raw=_raw)
+        return _out(rows, raw=_raw)
+
+    def flash_latest(self, limit: int = 50, source: str = "",
+                     _raw: bool = False) -> Any:
+        """7x24 快讯元数据（双源合并，time 降序）。
+
+        事件驱动第一时间监测；em 行带关联标的（symbol）。历史仅自采集
+        上线起积累，不做回补承诺。
+
+        :param limit: 返回条数上限（缺省 50）
+        :param source: "em" | "sl" | 空=双源合并（em=源 A，sl=源 B）
+        :returns: DataFrame/行表 · time/source/title/symbol/id
+        """
+        rows = self._c.call("text.flash_latest", limit=limit, source=source,
+                            _raw=_raw)
+        return _out(rows, raw=_raw)
+
+
 FRIENDLY_NAMESPACES: dict[str, type[_Api]] = {
     "kline": KlineApi,
     "screener": ScreenerApi,
@@ -6603,6 +6651,7 @@ FRIENDLY_NAMESPACES: dict[str, type[_Api]] = {
     "futures": FuturesApi,
     "gold": GoldApi,
     "option": OptionApi,
+    "text": TextApi,
     "calendar": CalendarApi,
 }
 
@@ -6645,6 +6694,9 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "margin", "latest", "最新两融单行", "margin.latest"),
     ("market", "margin", "market_summary", "市场级两融汇总", "margin.market_summary"),
     ("market", "margin", "universe", "两融标的名单", "margin.universe"),
+    ("market", "text", "cctv_daily", "新闻联播条目（元数据）", "text.cctv_daily"),
+    ("market", "text", "irm_qa", "互动易问答元数据", "text.irm_qa"),
+    ("market", "text", "flash_latest", "7x24 快讯元数据（双源）", "text.flash_latest"),
     ("market", "calendar", "days", "交易日历区间", "calendar.days"),
     ("market", "calendar", "is_open", "是否交易日", "calendar.is_open"),
     ("market", "calendar", "next", "之后 N 个交易日", "calendar.next"),
