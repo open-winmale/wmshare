@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.20.1] - 2026-12-07
+
+**修复示例与离线夹具的返回形态漂移（无接口语义变更）**：`cli.text` 三面门面
+默认 DataFrame，但示例 43 按 list 写、replay 夹具也返回 list——离线测试全绿、
+live 实跑在 `r['date']` 处 TypeError。已把示例改为 DataFrame 惯用式
+（`head/iterrows/empty`），夹具同形返回 DataFrame（`_raw=True` 仍返行数组），
+并新增回归测试锁住返回形态。
+
+### Fixed
+
+- `examples/43_text_corpus.py`：改为 DataFrame 取值；无档判断用 `rows.empty`；
+  文档边界注「空 DataFrame」。
+- `tests/replay_client.py`：text 三面夹具默认 DataFrame、`_raw=True` 行数组，
+  与 live 门面同形。
+- `tests/test_replay_fixture.py::test_text_facades_mirror_live_dataframe_contract`：
+  锁住三面返回形态，防夹具再次漂移。
+
 ## [4.20.0] - 2026-12-07
 
 **新增 `cli.text` 财经语料域（B1）**：新闻联播、互动易问答、7x24 快讯三面，

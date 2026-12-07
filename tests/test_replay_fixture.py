@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 from replay_client import load_replay_snapshot, replay_client
@@ -58,3 +59,22 @@ def test_repr_shows_snapshot_provenance():
     assert "非实时行情" in text
     assert "Client.from_env()" in text
     assert len(text.splitlines()) >= 2
+
+
+def test_text_facades_mirror_live_dataframe_contract():
+    """财经语料三面：live 门面默认 DataFrame（_raw=True 行数组），夹具必须同形。
+
+    2026-12-07 实证：夹具曾返回 list、示例按 list 写，live 实跑 TypeError；
+    此测试锁住返回形态，防再次漂移。
+    """
+    cli = replay_client()
+    for call in (
+        lambda: cli.text.cctv_daily("2026-12-05", 3),
+        lambda: cli.text.irm_qa(limit=3),
+        lambda: cli.text.flash_latest(limit=3),
+    ):
+        frame = call()
+        assert isinstance(frame, pd.DataFrame)
+        assert len(frame) > 0
+    raw = cli.text.cctv_daily("2026-12-05", 3, _raw=True)
+    assert isinstance(raw, list) and raw

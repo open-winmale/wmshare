@@ -8,6 +8,16 @@
     <lastBuildDate>Mon, 07 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.20.1 (2026-12-07)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.20.1</link>
+      <guid isPermaLink="false">wmshare:4.20.1</guid>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Fixed
+- `examples/43_text_corpus.py`：改为 DataFrame 取值；无档判断用 `rows.empty`； 文档边界注「空 DataFrame」。
+- `tests/replay_client.py`：text 三面夹具默认 DataFrame、`_raw=True` 行数组， 与 live 门面同形。
+- `tests/test_replay_fixture.py::test_text_facades_mirror_live_dataframe_contract`： 锁住三面返回形态，防夹具再次漂移。</description>
+    </item>
+    <item>
       <title>wmshare 4.20.0 (2026-12-07)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.20.0</link>
       <guid isPermaLink="false">wmshare:4.20.0</guid>
@@ -277,22 +287,6 @@ Fixed
 - `intl` 两处示例符号改 `AAPL`（原示例在 cn 客户端会撞市场校验）。
 - README/AI/GUIDE/QUICKSTART_EN/INDICATORS/examples 课程表/llms 全链计数与新增面 同步（391 底层 / 200 核心 / 223 friendly / 39 示例）。
 - `docs/BACKLOG.md` 新增「2026-12-02 美股披露面补齐」节，登记 9 项**不做/待立项** 并逐项写明理由（后复权新鲜度、ETF 列表、退市票池、指数成分权重、`snapshot_batch` 收录美股、粉单/期权/两融/tick 不做）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.11.2 (2026-12-02)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.11.2</link>
-      <guid isPermaLink="false">wmshare:4.11.2</guid>
-      <pubDate>Wed, 02 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **README「账号档位与权益」节**：三档定性对照（免费版只讲免费可用）、匿名访问的真实 边界（免注册可用，但额度由全体匿名用户共享、**单次算力有上限**，重负载请求会被 服务端拒绝而非静默给错值）、平台默认应用 `wm_def_*` 随会员周补 vs 自建 `wm_open_*` 独立钱包、以及会员（周补给）与充 EC（即时到账、相互独立）的区别。目标是把用户从 「缺额度就充 EC」引导到「先看升档是否够用」。
-- **权威入口**：权益对比链接改指 `https://open.winmale.com/benefits`——新增的公开页， **免登录可浏览**三档对比与功能门槛（此前档位信息只活在开放平台 console 的登录后 弹层里，外部用户看不到购买决策的前置信息）。
-- **`docs/LIMITS.md`「会员档与额度体系」**：承接机制说明与入口链接。
-- **门禁 `test_readme_tier_links_are_authoritative`**：四个权威链接必须存在、机制说明 齐全、不得出现 `/vip` 等不存在路由，且 **README 不得出现配额数值**。
-
-Changed
-- **配额数字一律不进 README**。真值在 winmale 的 `membership_quota_profiles`（Mongo 运行时覆盖、运营可调，代码中多个 `MembershipQuotaRevision*` 常量证明已多次调整）， 免费档还按注册天数分四级衰减——任何静态表格都会写错。README 只给定性描述。
-- **README 上限 250 → 270 行**（新增节后实测 264）。
-- 修正两处与后端实现矛盾的口径：自建应用**并非**「一次性、不参与每周补充」，而是每周 补到一个固定的小目标额度（`TierFree.WeeklyTopUpTarget`）；quickstart 里写死的 starter 窗口数字改为链接，不再复述。</description>
     </item>
   </channel>
 </rss>
