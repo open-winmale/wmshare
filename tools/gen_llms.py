@@ -62,7 +62,9 @@ FULL_PARTS = [
 # 2026-12-05 文档规范批：when_to_use/boundary/options 全量料源（~150 接口，API.md 内联节
 # 相应增长）实测 578,647 B，按先例同步提预算与硬帽至 600K；守护语义不变（不内联
 # INDICATORS 全文——test 仍断言其独有 H2 不在文中）。
-FULL_SIZE_BUDGET = 595_000  # bytes（UTF-8）
+# 2026-12-07 B1 语料批前置提额：当前 593,992 B 余量 1,008 B，cli.text 三新面 ≈+6~12KB
+# 必穿；按先例提预算至 610K、硬帽 615K；守护语义不变。
+FULL_SIZE_BUDGET = 610_000  # bytes（UTF-8）
 
 API_APPENDIX_HEADING = "## 附录：全量底层函数目录"
 
