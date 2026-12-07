@@ -23,8 +23,9 @@ from wmshare.catalog import (  # noqa: E402,F401
 
 # 示例值（按参数名；文档示例口径，非编造合同）
 EXAMPLE_VALUES = {
-    "adj": '"qfq"', "code": '"$PE_TTM_LAST"',
-    "codes": '["$PE_TTM_LAST", "$ROE_TTM_LAST"]',
+    # indicator.history（4.21.0）拒绝 _LAST 截面码——样例码用报告期口径码
+    "adj": '"qfq"', "code": '"$PE_TTM"',
+    "codes": '["$PE_TTM", "$ROE_TTM"]',
     "category": '"回购"', "begin": '"2026-01-01"', "end": '"2026-03-31"',
     "kind": '"annual"', "keyword": '"回购"', "window": '"3m"',
     "years": "3", "scope": '"合并"', "n": "30", "limit": "10",

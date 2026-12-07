@@ -7,8 +7,8 @@ def test_load_and_stats():
     cat = load()
     s = cat.stats()
     assert s["domains"] == 33, s  # +deriv.option（期权，2026-11-29）；+market.text（B1 语料，2026-12-07）
-    assert s["functions"] == 429, s  # +rptdom.ops/ops_index（4.17.0）；+text 三面（B1 语料 2026-12-07）
-    assert s["raw"] == 324 and s["computed"] == 105, s  # +rptdom.ops/ops_index raw（4.17.0）；+text 三面全 raw（B1 语料，2026-12-07）
+    assert s["functions"] == 447, s  # +equity 逐笔/员工/股东多期 + metric.history + 公司投资/合同 6 面 + 6 fmt internal（2026-12-07）
+    assert s["raw"] == 342 and s["computed"] == 105, s  # +metric.history + 公司投资/合同 6 读面 + 6 fmt（2026-12-07）
     assert s["metric_catalog_total"] == 2990, s  # 2983→2990：上游 catalog 2026-11-30 refresh（显示名批连带积压补账）
     assert s["upstream_rev"], "inventory 应锚定 upstream rev"
 
@@ -85,7 +85,8 @@ def test_namespaces_and_metrics():
             "income", "fx", "reserve", "fred", "board", "blocktrade",
             "holdertrade", "option",
             "gold",
-            "text"} == cat.namespaces()  # +…+4.8 option；+text（B1 语料，2026-12-07）
+            "text",
+            "metric"} == cat.namespaces()  # +…+text（B1 语料）；+metric（指标序列，2026-12-07）
     m = cat.metric("$PE_TTM_LAST")
     assert m and m["cn"]
     assert cat.metric("$NOT_EXIST") is None
@@ -100,7 +101,7 @@ def test_scope_and_categories():
     # 股本股东（v1.5 起具备函数面；requires 指向 sys/equity 预载链）
     assert cat.domain("corp.equity")["stores"] == ["biz.equity", "ref.info"]
     assert cat.domain("corp.equity")["requires"]["path"] == "sys/equity/init.xs"
-    assert len(cat.domain("corp.equity")["functions"]) == 56  # +解禁批次/股东两读面 + 两个 fmt（2026-12-03）
+    assert len(cat.domain("corp.equity")["functions"]) == 73  # +高管/员工/股东多期 + 公司投资/合同 6 面 + 6 fmt internal（2026-12-07）
 
 
 def test_curated_metric_groups_exist():

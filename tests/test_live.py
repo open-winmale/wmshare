@@ -354,6 +354,27 @@ def test_indicator_basic(cli):
     assert mv is None or mv > 1e8, f"市值应为元量级（个股），实际 {mv}"
 
 
+def test_indicator_history_live(cli):
+    """指标多期序列：期次升序 / units 口径 / ROE 小数量级 / 拒绝语义（2026-12-07）。"""
+    frame = _call_or_xfail(lambda: cli.indicator.history(
+        "600519", ["$ROE_TTM", "$GM", "$TR_TTM"], freq="annual", periods=5))
+    assert not frame.empty, "600519 年报序列不应为空"
+    assert list(frame["period"]) == sorted(frame["period"]), "period 应升序"
+    assert set(frame["code"]) == {"$ROE_TTM", "$GM", "$TR_TTM"}, frame["code"].unique()
+    assert frame["end_date"].notna().all(), "缺报告日"
+    # units 口径列：三码的 units 各自恒定且在已知标签域内
+    for code, group in frame.groupby("code"):
+        assert group["units"].nunique() == 1, f"{code} units 漂移"
+        assert group["units"].iloc[0] in {"ratio", "money", "native"}, code
+    roe = frame[frame["code"] == "$ROE_TTM"]["value"]
+    assert roe.between(-1, 2).all(), f"ROE_TTM 应为小数量级：{roe.tolist()}"
+    tr = frame[frame["code"] == "$TR_TTM"]["value"]
+    assert (tr > 1e9).all(), "TR_TTM 应为元量级（茅台千亿）"
+    # 拒绝语义：_LAST 截面码 fail-fast（0 EC）
+    with pytest.raises(Exception, match="_LAST"):
+        cli.indicator.history("600519", ["$PE_TTM_LAST"], freq="annual", periods=3)
+
+
 def test_indicator_financials(cli):
     """财务截面：ROE 小数量级、近3年平均 ROE 与 TTM 同量级、EPS 元。"""
     v = _call_or_xfail(cli.indicator.financials, MAIN)
@@ -1093,8 +1114,41 @@ def test_equity_domain_smoke(cli):
         ("equity.query_institution_summary", lambda: cli.equity.query_institution_summary("600519", 5), {"report_date"}),
         ("equity.query_hgt", lambda: cli.equity.query_hgt("600519", 5), {"org_name", "hold_shares"}),
         ("equity.query_executives", lambda: cli.equity.query_executives("600519"), {"person_name"}),
+        ("equity.query_staff", lambda: cli.equity.query_staff("600519", 5), {"total"}),
+        ("equity.query_holder10_history", lambda: cli.equity.query_holder10_history("600900", 3), {"holder_name"}),
+        ("equity.query_exec_change_history", lambda: cli.equity.query_exec_change_history("600519", 20), {"holder_name"}),
+        # 公司投资/重大合同六面（2026-12-07；600519 募投 1 行、000333 理财/证券、601668 合同）
+        ("equity.query_raise_projects", lambda: cli.equity.query_raise_projects("600519", 20), {"item_name"}),
+        ("equity.query_lt_equity", lambda: cli.equity.query_lt_equity("600519", 3), {"end_date", "book_value"}),
+        ("equity.query_wealth_mgmt", lambda: cli.equity.query_wealth_mgmt("000333", 10), {"kind", "amount"}),
+        ("equity.query_securities", lambda: cli.equity.query_securities("000333", 3), {"end_date", "market_value"}),
+        ("equity.query_contract_stats", lambda: cli.equity.query_contract_stats("601668", 5), {"year"}),
+        ("equity.query_contracts", lambda: cli.equity.query_contracts("601668", 10), {"contract_name"}),
     ):
-        _assert_nonempty_rows_no_shells(_call_or_xfail(fn), label, required=req)
+        frame = _call_or_xfail(fn)
+        _assert_nonempty_rows_no_shells(frame, label, required=req)
+        # 2026-12-07 新面语义：期次/事件升序、比例小数（复用同一响应，不重复计费）
+        if label == "equity.query_staff":
+            assert list(frame["year"]) == sorted(frame["year"]), "员工构成应按 year 升序"
+        elif label == "equity.query_holder10_history":
+            assert list(frame["end_date"]) == sorted(frame["end_date"]), "十大股东多期应按期次升序"
+            hkeys = list(zip(frame["end_date"], frame["rank"]))
+            for d in set(frame["end_date"]):
+                ranks = [r for dd, r in hkeys if dd == d]
+                assert ranks == sorted(ranks), "同一期内 rank 应升序"
+            assert frame["hold_ratio"].dropna().between(0, 1).all(), "hold_ratio 应为小数"
+        elif label == "equity.query_exec_change_history":
+            assert list(frame["end_date"]) == sorted(frame["end_date"]), "逐笔事件应按日期升序"
+        elif label == "equity.query_lt_equity" or label == "equity.query_securities":
+            assert list(frame["end_date"]) == sorted(frame["end_date"]), f"{label} 应按报告期升序"
+        elif label == "equity.query_contract_stats":
+            assert list(frame["year"]) == sorted(frame["year"]), "合同统计应按 year 升序"
+        elif label == "equity.query_contracts":
+            ykeys = list(frame["year"])
+            assert ykeys == sorted(ykeys, reverse=True), "合同明细应按年度新→旧"
+        elif label == "equity.query_wealth_mgmt":
+            assert set(frame["kind"]) <= {"quota", "item"}, "kind 只允许 quota/item"
+            assert frame["amount"].dropna().gt(0).all(), "额度/认购金额应为正（元）"
 
     # 事件稀疏面（600519 未必有质押/解禁/诉讼/违规）：若非空必无空壳行
     for label, fn in (

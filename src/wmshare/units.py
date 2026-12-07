@@ -419,6 +419,27 @@ def finish_metric(value: Any, meta: dict | None, *, code: str,
     return value
 
 
+def metric_unit_kind(code: str, taxonomy_row: dict | None) -> str:
+    """指标序列 units 列的口径标签（indicator.history 用）。
+
+    台账登记码返回**换算后**的基础单位（percent→ratio、yi_yuan→money、
+    lot→shares）；未登记码返回指标分类 sidecar 的 ``unit_kind``（ratio/money/
+    multiple/days/...，原生=有效口径，指标层比率全库已是小数）；两者皆缺
+    返回 ``"native"``（原值口径，勿套全库单位惯例）。
+    """
+    token = _ledger_tokens().get(_ledger_key(code))
+    if token == "percent":
+        return "ratio"
+    if token == "yi_yuan":
+        return "money"
+    if token == "lot":
+        return "shares"
+    if token:
+        return token
+    kind = (taxonomy_row or {}).get("unit_kind")
+    return str(kind) if kind else "native"
+
+
 def apply_units(result: Any, meta: dict, *, fname: str, validate: bool = True,
                 market: str = "cn", symbol: str | None = None) -> Any:
     """对一次目录调用的结果做单位换算（就地修改并返回）+ 量级/不变量校验。

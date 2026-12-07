@@ -99,6 +99,10 @@ INCLUDED_NS = frozenset({
     # B1：财经语料（新闻联播/互动易/7x24 快讯 raw 直读，market.text 域；
     # 元数据先行读面，正文列仅 raw 留存）
     "text",
+    # 4.21：指标多期序列（sys/metric/series.xs metric.history 直读，fund.indicators 域；
+    # 专业版基本面 14 子页/主要指标序列的通用底座。metric 命名空间其余函数是
+    # MEMO/METRIC 声明面，不挂 xs:catalog 注解，进白名单不带来额外条目）
+    "metric",
 })
 # rptdom 放行面：三表透视族 + 4.5 附注提取三函数（note_index/notes_for/note_stmt_values，
 # 经 cli.call 直调；域仍属 INTERNAL_CATALOG_NS，friendly/cat.search/docs/MCP 不露出）。

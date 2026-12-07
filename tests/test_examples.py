@@ -510,7 +510,7 @@ def test_examples_index_covers_dir():
     """examples/README.md 课程表必须覆盖目录里每个脚本（防孤儿示例）。"""
     index = (EXAMPLES / "README.md").read_text(encoding="utf-8")
     scripts = sorted(p.name for p in EXAMPLES.glob("*.py"))
-    assert len(scripts) == 43, f"示例应恰为 43 个（编号课程），实际 {len(scripts)}：{scripts}"
+    assert len(scripts) == 46, f"示例应恰为 46 个（编号课程），实际 {len(scripts)}：{scripts}"
     for name in scripts:
         assert f"`{name}`" in index, f"examples/README.md 缺 {name} 的索引行"
 
@@ -569,3 +569,8 @@ def test_42_statements_ops_replay_raises_explicitly():
 def test_43_text_corpus_replay_runs():
     """财经语料三面：text 域已回放（元数据罐头）——离线端到端跑通。"""
     _load("43_text_corpus.py").main(fake_client())
+
+
+def test_44_exec_staff_holders_replay_runs():
+    """高管逐笔/员工构成/十大股东多期：equity_pro 罐头——离线端到端跑通。"""
+    _load("44_exec_staff_holders.py").main(fake_client())

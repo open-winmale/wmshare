@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "baf416d3",
+ "upstream_rev": "1a377b74",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -169,6 +169,7 @@
   "kline",
   "macro",
   "margin",
+  "metric",
   "moneyflow",
   "notice",
   "pdf_doc",
@@ -178,7 +179,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 446,
+ "function_count": 464,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -4035,6 +4036,192 @@
    ]
   },
   {
+   "name": "equity.fmt_contract_stats",
+   "cn": "重大合同年度统计规范化",
+   "example": "equity.fmt_contract_stats(equity.query_contract_stats(\"601668\"))",
+   "returns": "ARR · 规范化行",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "kind": "object",
+     "cn": "重大合同年度行",
+     "fields": [
+      {
+       "name": "year",
+       "type": "int",
+       "cn": "年度"
+      },
+      {
+       "name": "total_amount",
+       "type": "float64",
+       "cn": "当年合同总金额(元)",
+       "optional": true
+      },
+      {
+       "name": "total_count",
+       "type": "float64",
+       "cn": "当年合同总笔数(笔)",
+       "optional": true
+      },
+      {
+       "name": "amount_yoy",
+       "type": "float64",
+       "cn": "合同总金额同比(小数)",
+       "optional": true
+      },
+      {
+       "name": "ratio_to_prev_revenue",
+       "type": "float64",
+       "cn": "合同总金额占上年营收比(小数)",
+       "optional": true
+      },
+      {
+       "name": "domestic_amount",
+       "type": "float64",
+       "cn": "境内合同总金额(元)",
+       "optional": true
+      },
+      {
+       "name": "domestic_count",
+       "type": "float64",
+       "cn": "境内合同总笔数(笔)",
+       "optional": true
+      },
+      {
+       "name": "prev_amount",
+       "type": "float64",
+       "cn": "上年合同总金额(元)",
+       "optional": true
+      },
+      {
+       "name": "prev_count",
+       "type": "float64",
+       "cn": "上年合同总笔数(笔)",
+       "optional": true
+      },
+      {
+       "name": "revenue",
+       "type": "float64",
+       "cn": "当年营业收入(元)",
+       "optional": true
+      },
+      {
+       "name": "prev_revenue",
+       "type": "float64",
+       "cn": "上年营业收入(元)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "array"
+    }
+   ]
+  },
+  {
+   "name": "equity.fmt_contracts",
+   "cn": "重大合同明细规范化",
+   "example": "equity.fmt_contracts(equity.query_contracts(\"601668\", 100, 0))",
+   "returns": "ARR · 规范化行",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "kind": "object",
+     "cn": "重大合同行",
+     "fields": [
+      {
+       "name": "year",
+       "type": "int",
+       "cn": "年度",
+       "optional": true
+      },
+      {
+       "name": "contract_name",
+       "type": "string",
+       "cn": "合同/项目名称"
+      },
+      {
+       "name": "type_code",
+       "type": "string",
+       "cn": "合同类型码",
+       "optional": true
+      },
+      {
+       "name": "type_name",
+       "type": "string",
+       "cn": "合同类型名",
+       "optional": true
+      },
+      {
+       "name": "counterparty",
+       "type": "string",
+       "cn": "交易对手方",
+       "optional": true
+      },
+      {
+       "name": "counterparty_rel",
+       "type": "string",
+       "cn": "对手方关系",
+       "optional": true
+      },
+      {
+       "name": "signatory",
+       "type": "string",
+       "cn": "签署/中标单位",
+       "optional": true
+      },
+      {
+       "name": "signatory_rel",
+       "type": "string",
+       "cn": "签署方关系",
+       "optional": true
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "合同金额(元,结构化字段常空,金额嵌 contents 文本)",
+       "optional": true
+      },
+      {
+       "name": "ratio_to_revenue",
+       "type": "float64",
+       "cn": "占上年营收比(小数)",
+       "optional": true
+      },
+      {
+       "name": "announce_date",
+       "type": "string",
+       "cn": "披露日 YYYY-MM-DD",
+       "optional": true
+      },
+      {
+       "name": "abolished",
+       "type": "string",
+       "cn": "是否废止",
+       "optional": true
+      },
+      {
+       "name": "contents",
+       "type": "string",
+       "cn": "公告原文摘要",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "array"
+    }
+   ]
+  },
+  {
    "name": "equity.fmt_exec_change",
    "cn": "增减持规范化",
    "example": "equity.fmt_exec_change(equity.query_exec_change(\"600519\"))",
@@ -4078,6 +4265,93 @@
    ]
   },
   {
+   "name": "equity.fmt_exec_change_history",
+   "cn": "逐笔增减持规范化",
+   "example": "equity.fmt_exec_change_history(rows)",
+   "returns": "ARR · 规范化行",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "kind": "object",
+     "cn": "增减持事件",
+     "fields": [
+      {
+       "name": "end_date",
+       "type": "string",
+       "cn": "截止日期"
+      },
+      {
+       "name": "holder_name",
+       "type": "string",
+       "cn": "持股人名称",
+       "optional": true
+      },
+      {
+       "name": "executive_name",
+       "type": "string",
+       "cn": "执行人名称",
+       "optional": true
+      },
+      {
+       "name": "job_title",
+       "type": "string",
+       "cn": "职位",
+       "optional": true
+      },
+      {
+       "name": "executive_relation",
+       "type": "string",
+       "cn": "与执行人关系",
+       "optional": true
+      },
+      {
+       "name": "trade_way",
+       "type": "string",
+       "cn": "交易方式",
+       "optional": true
+      },
+      {
+       "name": "direction",
+       "type": "string",
+       "cn": "方向(增持/减持)",
+       "optional": true
+      },
+      {
+       "name": "change_num",
+       "type": "float64",
+       "cn": "变动数量(股,带符号)",
+       "optional": true
+      },
+      {
+       "name": "avg_price",
+       "type": "float64",
+       "cn": "交易均价(元)",
+       "optional": true
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "变动金额(元,带符号；缺均价为 null)",
+       "optional": true
+      },
+      {
+       "name": "after_hold_num",
+       "type": "float64",
+       "cn": "结存股数(股)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "array"
+    }
+   ]
+  },
+  {
    "name": "equity.fmt_executives",
    "cn": "高管名册规范化",
    "example": "equity.fmt_executives(equity.query_executives(\"600519\"))",
@@ -4100,9 +4374,81 @@
        "optional": true
       },
       {
+       "name": "position_type_code",
+       "type": "string",
+       "cn": "职务类型码",
+       "optional": true
+      },
+      {
+       "name": "rank_code",
+       "type": "int",
+       "cn": "职务层级码",
+       "optional": true
+      },
+      {
+       "name": "is_director",
+       "type": "bool",
+       "cn": "是否董事",
+       "optional": true
+      },
+      {
+       "name": "is_supervisor",
+       "type": "bool",
+       "cn": "是否监事",
+       "optional": true
+      },
+      {
+       "name": "is_executive",
+       "type": "bool",
+       "cn": "是否高管",
+       "optional": true
+      },
+      {
+       "name": "sex",
+       "type": "string",
+       "cn": "性别",
+       "optional": true
+      },
+      {
+       "name": "high_degree",
+       "type": "string",
+       "cn": "学历",
+       "optional": true
+      },
+      {
+       "name": "age",
+       "type": "int",
+       "cn": "年龄",
+       "optional": true
+      },
+      {
        "name": "salary",
        "type": "float64",
-       "cn": "薪酬",
+       "cn": "薪酬(元)",
+       "optional": true
+      },
+      {
+       "name": "incumbent_date",
+       "type": "string",
+       "cn": "任职起始日",
+       "optional": true
+      },
+      {
+       "name": "incumbent_time",
+       "type": "string",
+       "cn": "任职时间文本",
+       "optional": true
+      },
+      {
+       "name": "birth_year",
+       "type": "int",
+       "cn": "出生年份",
+       "optional": true
+      },
+      {
+       "name": "nationality",
+       "type": "string",
+       "cn": "国籍",
        "optional": true
       },
       {
@@ -4110,9 +4456,38 @@
        "type": "float64",
        "cn": "持股数(股)",
        "optional": true
+      },
+      {
+       "name": "hold_ratio",
+       "type": "float64",
+       "cn": "持股比例(小数)",
+       "optional": true
+      },
+      {
+       "name": "hold_market_cap",
+       "type": "float64",
+       "cn": "持股市值(元)",
+       "optional": true
+      },
+      {
+       "name": "industry",
+       "type": "string",
+       "cn": "二级行业",
+       "optional": true
+      },
+      {
+       "name": "report_date",
+       "type": "string",
+       "cn": "记录报告日",
+       "optional": true
+      },
+      {
+       "name": "resume",
+       "type": "string",
+       "cn": "简历",
+       "optional": true
       }
-     ],
-     "name": ""
+     ]
     }
    },
    "min_args": null,
@@ -4234,6 +4609,92 @@
       }
      ],
      "name": ""
+    }
+   },
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "array"
+    }
+   ]
+  },
+  {
+   "name": "equity.fmt_holder10_history",
+   "cn": "十大流通股东多期规范化",
+   "example": "equity.fmt_holder10_history(rows)",
+   "returns": "ARR · 规范化行",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "kind": "object",
+     "cn": "股东行",
+     "fields": [
+      {
+       "name": "end_date",
+       "type": "string",
+       "cn": "截止日期"
+      },
+      {
+       "name": "rank",
+       "type": "int",
+       "cn": "期内名次",
+       "optional": true
+      },
+      {
+       "name": "holder_name",
+       "type": "string",
+       "cn": "股东名称"
+      },
+      {
+       "name": "hold_num",
+       "type": "float64",
+       "cn": "持股数量(股)",
+       "optional": true
+      },
+      {
+       "name": "hold_ratio",
+       "type": "float64",
+       "cn": "占流通股本比例(小数)",
+       "optional": true
+      },
+      {
+       "name": "hold_market_cap",
+       "type": "float64",
+       "cn": "持股市值(元)",
+       "optional": true
+      },
+      {
+       "name": "hold_state",
+       "type": "string",
+       "cn": "增减状态(加仓/减仓/新进/不变)",
+       "optional": true
+      },
+      {
+       "name": "hold_num_change",
+       "type": "float64",
+       "cn": "较上期变动(股,带符号)",
+       "optional": true
+      },
+      {
+       "name": "hold_ratio_qoq",
+       "type": "float64",
+       "cn": "占比环比(小数)",
+       "optional": true
+      },
+      {
+       "name": "shares_type",
+       "type": "string",
+       "cn": "股份类型",
+       "optional": true
+      },
+      {
+       "name": "total_shares",
+       "type": "float64",
+       "cn": "总股本(股)",
+       "optional": true
+      }
+     ]
     }
    },
    "min_args": null,
@@ -4570,6 +5031,81 @@
    ]
   },
   {
+   "name": "equity.fmt_lt_equity",
+   "cn": "长期股权投资多期规范化",
+   "example": "equity.fmt_lt_equity(equity.query_lt_equity(\"600519\"))",
+   "returns": "ARR · 规范化行",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "kind": "object",
+     "cn": "长期股权行",
+     "fields": [
+      {
+       "name": "end_date",
+       "type": "string",
+       "cn": "报告期截止日 YYYY-MM-DD"
+      },
+      {
+       "name": "hold_companies",
+       "type": "float64",
+       "cn": "持股公司家数(家)",
+       "optional": true
+      },
+      {
+       "name": "book_value",
+       "type": "float64",
+       "cn": "期末账面价值合计(元)",
+       "optional": true
+      },
+      {
+       "name": "year_profit",
+       "type": "float64",
+       "cn": "年内损益(元)",
+       "optional": true
+      },
+      {
+       "name": "profit_total",
+       "type": "float64",
+       "cn": "损益合计(元)",
+       "optional": true
+      },
+      {
+       "name": "profit_yoy",
+       "type": "float64",
+       "cn": "损益同比(小数)",
+       "optional": true
+      },
+      {
+       "name": "net_profit",
+       "type": "float64",
+       "cn": "公司净利润(元)",
+       "optional": true
+      },
+      {
+       "name": "net_profit_yoy",
+       "type": "float64",
+       "cn": "净利润同比(小数)",
+       "optional": true
+      },
+      {
+       "name": "asset_ratio",
+       "type": "float64",
+       "cn": "期末账面占总资产比(小数)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "array"
+    }
+   ]
+  },
+  {
    "name": "equity.fmt_national_team",
    "cn": "国家队持股规范化",
    "example": "equity.fmt_national_team(equity.query_national_team(\"000088\", 10))",
@@ -4826,6 +5362,63 @@
    ]
   },
   {
+   "name": "equity.fmt_raise_projects",
+   "cn": "募集资金项目规范化",
+   "example": "equity.fmt_raise_projects(equity.query_raise_projects(\"600519\"))",
+   "returns": "ARR · 规范化行",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "kind": "object",
+     "cn": "募投项目行",
+     "fields": [
+      {
+       "name": "item_name",
+       "type": "string",
+       "cn": "项目名称"
+      },
+      {
+       "name": "plan_invest",
+       "type": "float64",
+       "cn": "计划投资金额(元)",
+       "optional": true
+      },
+      {
+       "name": "actual_invest",
+       "type": "float64",
+       "cn": "实际投入金额(元)",
+       "optional": true
+      },
+      {
+       "name": "notice_date",
+       "type": "string",
+       "cn": "公告日 YYYY-MM-DD",
+       "optional": true
+      },
+      {
+       "name": "build_period",
+       "type": "float64",
+       "cn": "建设周期(年)",
+       "optional": true
+      },
+      {
+       "name": "recovery_period",
+       "type": "float64",
+       "cn": "投资回收期(年)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "array"
+    }
+   ]
+  },
+  {
    "name": "equity.fmt_related_trade",
    "cn": "关联交易规范化",
    "example": "equity.fmt_related_trade(equity.query_related_trade(\"600900\", 10))",
@@ -4980,6 +5573,81 @@
    ]
   },
   {
+   "name": "equity.fmt_securities",
+   "cn": "证券投资多期规范化",
+   "example": "equity.fmt_securities(equity.query_securities(\"000333\"))",
+   "returns": "ARR · 规范化行",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "kind": "object",
+     "cn": "证券投资行",
+     "fields": [
+      {
+       "name": "end_date",
+       "type": "string",
+       "cn": "报告期截止日 YYYY-MM-DD"
+      },
+      {
+       "name": "securities_count",
+       "type": "float64",
+       "cn": "持有证券数(只)",
+       "optional": true
+      },
+      {
+       "name": "market_value",
+       "type": "float64",
+       "cn": "期末投资价值合计(元)",
+       "optional": true
+      },
+      {
+       "name": "asset_ratio",
+       "type": "float64",
+       "cn": "占总资产比(小数)",
+       "optional": true
+      },
+      {
+       "name": "profit",
+       "type": "float64",
+       "cn": "年内损益(元)",
+       "optional": true
+      },
+      {
+       "name": "profit_total",
+       "type": "float64",
+       "cn": "损益合计(元)",
+       "optional": true
+      },
+      {
+       "name": "profit_yoy",
+       "type": "float64",
+       "cn": "损益同比(小数)",
+       "optional": true
+      },
+      {
+       "name": "net_profit",
+       "type": "float64",
+       "cn": "公司净利润(元)",
+       "optional": true
+      },
+      {
+       "name": "net_profit_yoy",
+       "type": "float64",
+       "cn": "净利润同比(小数)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "array"
+    }
+   ]
+  },
+  {
    "name": "equity.fmt_violation",
    "cn": "处罚规范化",
    "example": "equity.fmt_violation(equity.query_violation(\"600900\", 10))",
@@ -5010,6 +5678,110 @@
       }
      ],
      "name": ""
+    }
+   },
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "array"
+    }
+   ]
+  },
+  {
+   "name": "equity.fmt_wealth_mgmt",
+   "cn": "委托理财规范化",
+   "example": "equity.fmt_wealth_mgmt(equity.query_wealth_mgmt(\"000333\"))",
+   "returns": "ARR · 规范化行",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "kind": "object",
+     "cn": "委托理财行",
+     "fields": [
+      {
+       "name": "announce_date",
+       "type": "string",
+       "cn": "公告日 YYYY-MM-DD",
+       "optional": true
+      },
+      {
+       "name": "report_period",
+       "type": "string",
+       "cn": "报告期 YYYY-MM-DD",
+       "optional": true
+      },
+      {
+       "name": "year",
+       "type": "int",
+       "cn": "年度",
+       "optional": true
+      },
+      {
+       "name": "product",
+       "type": "string",
+       "cn": "产品/额度名称"
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "cn": "行类型(quota=现金管理额度公告/item=逐笔)"
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "认购金额/额度上限(元)",
+       "optional": true
+      },
+      {
+       "name": "funds_source",
+       "type": "string",
+       "cn": "资金来源",
+       "optional": true
+      },
+      {
+       "name": "progress",
+       "type": "string",
+       "cn": "进展阶段",
+       "optional": true
+      },
+      {
+       "name": "currency",
+       "type": "string",
+       "cn": "币种",
+       "optional": true
+      },
+      {
+       "name": "trustee",
+       "type": "string",
+       "cn": "受托方(quota 行为空)",
+       "optional": true
+      },
+      {
+       "name": "income",
+       "type": "float64",
+       "cn": "实际收益(元)",
+       "optional": true
+      },
+      {
+       "name": "net_asset",
+       "type": "float64",
+       "cn": "公司净资产(元)",
+       "optional": true
+      },
+      {
+       "name": "net_profit",
+       "type": "float64",
+       "cn": "公司净利润(元)",
+       "optional": true
+      },
+      {
+       "name": "summary",
+       "type": "string",
+       "cn": "公告摘要原文",
+       "optional": true
+      }
+     ]
     }
    },
    "min_args": null,
@@ -5107,6 +5879,46 @@
    ]
   },
   {
+   "name": "equity.query_contract_stats",
+   "cn": "重大合同年度统计",
+   "example": "equity.query_contract_stats(\"601668\", 10)",
+   "returns": "ARR · 年度原始行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "years",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "equity.query_contracts",
+   "cn": "重大合同逐笔明细",
+   "example": "equity.query_contracts(\"601668\", 100, 0)",
+   "returns": "ARR · 合同原始行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    },
+    {
+     "name": "year",
+     "type": "int"
+    }
+   ]
+  },
+  {
    "name": "equity.query_exec_change",
    "cn": "高管增减持最新",
    "example": "equity.query_exec_change(\"600519\")",
@@ -5139,6 +5951,98 @@
     {
      "name": "sampling",
      "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "equity.query_exec_change_history",
+   "cn": "高管逐笔增减持历史",
+   "example": "equity.query_exec_change_history(\"600519\", 20)",
+   "returns": "ARR · 增减持事件行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "高管逐笔增减持行",
+    "items": {
+     "kind": "object",
+     "cn": "增减持事件",
+     "fields": [
+      {
+       "name": "end_date",
+       "type": "string",
+       "cn": "截止日期"
+      },
+      {
+       "name": "holder_name",
+       "type": "string",
+       "cn": "持股人名称",
+       "optional": true
+      },
+      {
+       "name": "executive_name",
+       "type": "string",
+       "cn": "执行人名称",
+       "optional": true
+      },
+      {
+       "name": "job_title",
+       "type": "string",
+       "cn": "职位",
+       "optional": true
+      },
+      {
+       "name": "executive_relation",
+       "type": "string",
+       "cn": "与执行人关系",
+       "optional": true
+      },
+      {
+       "name": "trade_way",
+       "type": "string",
+       "cn": "交易方式",
+       "optional": true
+      },
+      {
+       "name": "direction",
+       "type": "string",
+       "cn": "方向(增持/减持)",
+       "optional": true
+      },
+      {
+       "name": "change_num",
+       "type": "float64",
+       "cn": "变动数量(股,带符号)",
+       "optional": true
+      },
+      {
+       "name": "avg_price",
+       "type": "float64",
+       "cn": "交易均价(元)",
+       "optional": true
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "变动金额(元,带符号；缺均价为 null)",
+       "optional": true
+      },
+      {
+       "name": "after_hold_num",
+       "type": "float64",
+       "cn": "结存股数(股)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
     }
    ]
   },
@@ -5203,6 +6107,96 @@
     {
      "name": "sym",
      "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "equity.query_holder10_history",
+   "cn": "十大流通股东多期历史",
+   "example": "equity.query_holder10_history(\"600519\", 8)",
+   "returns": "ARR · 股东行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "十大流通股东多期行",
+    "items": {
+     "kind": "object",
+     "cn": "股东行",
+     "fields": [
+      {
+       "name": "end_date",
+       "type": "string",
+       "cn": "截止日期"
+      },
+      {
+       "name": "rank",
+       "type": "int",
+       "cn": "期内名次"
+      },
+      {
+       "name": "holder_name",
+       "type": "string",
+       "cn": "股东名称"
+      },
+      {
+       "name": "hold_num",
+       "type": "float64",
+       "cn": "持股数量(股)",
+       "optional": true
+      },
+      {
+       "name": "hold_ratio",
+       "type": "float64",
+       "cn": "占流通股本比例(小数)",
+       "optional": true
+      },
+      {
+       "name": "hold_market_cap",
+       "type": "float64",
+       "cn": "持股市值(元)",
+       "optional": true
+      },
+      {
+       "name": "hold_state",
+       "type": "string",
+       "cn": "增减状态(加仓/减仓/新进/不变)",
+       "optional": true
+      },
+      {
+       "name": "hold_num_change",
+       "type": "float64",
+       "cn": "较上期变动(股,带符号)",
+       "optional": true
+      },
+      {
+       "name": "hold_ratio_qoq",
+       "type": "float64",
+       "cn": "占比环比(小数)",
+       "optional": true
+      },
+      {
+       "name": "shares_type",
+       "type": "string",
+       "cn": "股份类型",
+       "optional": true
+      },
+      {
+       "name": "total_shares",
+       "type": "float64",
+       "cn": "总股本(股)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit_periods",
+     "type": "int"
     }
    ]
   },
@@ -5293,6 +6287,24 @@
    ]
   },
   {
+   "name": "equity.query_lt_equity",
+   "cn": "长期股权投资多期统计",
+   "example": "equity.query_lt_equity(\"600519\", 10)",
+   "returns": "ARR · 报告期原始行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "years",
+     "type": "int"
+    }
+   ]
+  },
+  {
    "name": "equity.query_national_team",
    "cn": "国家队持股",
    "example": "equity.query_national_team(\"000088\", 40)",
@@ -5375,6 +6387,24 @@
    "cn": "公司质押比例",
    "example": "equity.query_pledge_summary(\"600196\", 40)",
    "returns": "ARR · 质押比例行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "equity.query_raise_projects",
+   "cn": "募集资金项目",
+   "example": "equity.query_raise_projects(\"600519\", 100)",
+   "returns": "ARR · 募投项目原始行",
    "returns_shape": null,
    "min_args": 1,
    "params": [
@@ -5479,10 +6509,209 @@
    ]
   },
   {
+   "name": "equity.query_securities",
+   "cn": "证券投资多期汇总",
+   "example": "equity.query_securities(\"000333\", 10)",
+   "returns": "ARR · 报告期原始行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "years",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "equity.query_staff",
+   "cn": "员工构成（年度）",
+   "example": "equity.query_staff(\"600519\", 10)",
+   "returns": "ARR · 年度员工行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "年度员工构成行",
+    "items": {
+     "kind": "object",
+     "cn": "员工构成行",
+     "fields": [
+      {
+       "name": "year",
+       "type": "int",
+       "cn": "年份"
+      },
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "报告日"
+      },
+      {
+       "name": "total",
+       "type": "float64",
+       "cn": "员工总数(人)",
+       "optional": true
+      },
+      {
+       "name": "production",
+       "type": "float64",
+       "cn": "生产人员(人)",
+       "optional": true
+      },
+      {
+       "name": "sales",
+       "type": "float64",
+       "cn": "销售人员(人)",
+       "optional": true
+      },
+      {
+       "name": "technical",
+       "type": "float64",
+       "cn": "技术人员(人)",
+       "optional": true
+      },
+      {
+       "name": "financial",
+       "type": "float64",
+       "cn": "财务人员(人)",
+       "optional": true
+      },
+      {
+       "name": "admin",
+       "type": "float64",
+       "cn": "行政人员(人)",
+       "optional": true
+      },
+      {
+       "name": "other",
+       "type": "float64",
+       "cn": "其他人员(人)",
+       "optional": true
+      },
+      {
+       "name": "phd",
+       "type": "float64",
+       "cn": "博士(人)",
+       "optional": true
+      },
+      {
+       "name": "master",
+       "type": "float64",
+       "cn": "硕士(人)",
+       "optional": true
+      },
+      {
+       "name": "bachelor",
+       "type": "float64",
+       "cn": "本科(人)",
+       "optional": true
+      },
+      {
+       "name": "associate",
+       "type": "float64",
+       "cn": "专科(人)",
+       "optional": true
+      },
+      {
+       "name": "education_basic",
+       "type": "float64",
+       "cn": "高中及以下(人)",
+       "optional": true
+      },
+      {
+       "name": "parent",
+       "type": "float64",
+       "cn": "母公司在职员工(人)",
+       "optional": true
+      },
+      {
+       "name": "subsidiary",
+       "type": "float64",
+       "cn": "主要子公司在职员工(人)",
+       "optional": true
+      },
+      {
+       "name": "retired",
+       "type": "float64",
+       "cn": "离退休(人)",
+       "optional": true
+      },
+      {
+       "name": "revenue",
+       "type": "float64",
+       "cn": "营业总收入(元)",
+       "optional": true
+      },
+      {
+       "name": "net_profit",
+       "type": "float64",
+       "cn": "净利润(元)",
+       "optional": true
+      },
+      {
+       "name": "salary_total",
+       "type": "float64",
+       "cn": "薪酬总额(元)",
+       "optional": true
+      },
+      {
+       "name": "revenue_per_head",
+       "type": "float64",
+       "cn": "人均营业总收入(元/人)",
+       "optional": true
+      },
+      {
+       "name": "profit_per_head",
+       "type": "float64",
+       "cn": "人均净利润(元/人)",
+       "optional": true
+      },
+      {
+       "name": "salary_per_head",
+       "type": "float64",
+       "cn": "人均薪酬(元/人)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "years",
+     "type": "int"
+    }
+   ]
+  },
+  {
    "name": "equity.query_violation",
    "cn": "违规处罚",
    "example": "equity.query_violation(\"600900\", 40)",
    "returns": "ARR · 处罚行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "equity.query_wealth_mgmt",
+   "cn": "委托理财逐笔",
+   "example": "equity.query_wealth_mgmt(\"000333\", 100)",
+   "returns": "ARR · 理财原始行",
    "returns_shape": null,
    "min_args": 1,
    "params": [
@@ -11191,6 +12420,56 @@
     {
      "name": "limit",
      "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "metric.history",
+   "cn": "指标多期序列（基本面深度指标通用底座）",
+   "example": "metric.history(\"600519\", [\"ROE_TTM\",\"GM\",\"TR_TTM\"], \"annual\", 10)",
+   "returns": "ARR · 期次行（values 键=$指标码，nil 不出键）",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "指标序列期次行",
+    "items": {
+     "kind": "object",
+     "cn": "期次行",
+     "fields": [
+      {
+       "name": "period",
+       "type": "string",
+       "cn": "报告期键(YYYY:Qn)"
+      },
+      {
+       "name": "end_date",
+       "type": "string",
+       "cn": "报告日 YYYY-MM-DD"
+      },
+      {
+       "name": "values",
+       "type": "object",
+       "cn": "指标值映射（键=$指标码，随入参 codes 变化；nil 不出键，缺行=该期无值）"
+      }
+     ]
+    }
+   },
+   "min_args": 2,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "codes",
+     "type": "array"
+    },
+    {
+     "name": "freq",
+     "type": "string"
+    },
+    {
+     "name": "periods",
+     "type": "int"
     }
    ]
   },

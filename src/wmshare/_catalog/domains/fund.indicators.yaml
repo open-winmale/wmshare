@@ -1,5 +1,5 @@
 id: fund.indicators
-version: 1.4.0
+version: 1.5.0
 cn: 指标层
 kind: computed
 category: fundamentals
@@ -169,3 +169,45 @@ metric_groups:
       - {code: '$OP_TR_AREA_FOREIGN_PCT_LAST', cn: 国外收入占比, range: [0, 1]}
       - {code: '$OP_TR_AREA_DOMESTIC_MARGIN_LAST', cn: 国内毛利率, range: [-1, 1]}
       - {code: '$OP_TR_AREA_FOREIGN_MARGIN_LAST', cn: 国外毛利率, range: [-1, 1]}
+# metric.history（4.21.0）：指标多期序列通用底座——专业版基本面 14 子页与主要指标
+# 序列的数据源。上游滑期机制与页层一致（cursor 报告期轴），2026-12-07 远程实测
+# 与年报披露对拍一致；now 锚码上游拒绝（见 notes），SDK 另按 taxonomy scope/window
+# 双层拦截。values 为动态键容器（键随入参 codes 变化，INTERFACE_SPEC §2.3 条款）。
+functions:
+  - name: metric.history
+    cn: 指标多期序列（基本面深度指标通用底座）
+    kind: raw
+    layer: L0
+    markets: [cn, hk, us]
+    when_to_use:
+      - "盈利/成长/偿债等指标最近几年的年报序列"
+      - "基本面指标按报告期的走势画图"
+      - "自选指标码的多期取数（cat.search 选码后取史）"
+      - "季节性观察（quarter 频累计披露值）"
+    boundary: "报告期口径序列，不是日频估值序列（走 valuation.daily_basic / index.trend）；_LAST 截面码、分位/窗口平均/一致预期/DCF/行业聚合码会被拒绝；单季差分口径不做（quarter 为披露累计值）；指数/行业键不支持。"
+    params:
+      - {name: sym, type: string, required: true, desc: 标的裸码}
+      - {name: codes, type: array, required: true, desc: '指标码数组（$ 可省，1–40 个；码须在指标目录内且为个股 active 码）'}
+      - {name: freq, type: string, required: false, default: annual, desc: 'annual=年报轴 / quarter=季报累计披露值',
+        options: [{value: annual, desc: 年报轴（该票全部 Q4，取最近 N 期）}, {value: quarter, desc: 季报轴（披露累计值）}]}
+      - {name: periods, type: int, required: false, default: 10, desc: '期数：annual 1–16（缺省 10）/ quarter 1–28（缺省 12）'}
+    returns:
+      desc: ARR · 期次行（period 升序；values 键=$指标码，nil 不出键）
+      shape:
+        kind: array
+        cn: 指标序列期次行
+        items:
+          kind: object
+          cn: 期次行
+          fields:
+            - {name: period, type: string, cn: '报告期（annual=YYYY / quarter=YYYY-Qn）'}
+            - {name: end_date, type: string, cn: 报告日 YYYY-MM-DD}
+            - {name: values, type: object, cn: '指标值映射（键=$指标码，随入参 codes 变化；nil 不出键=该期无值；率=小数/额=元/量=股，门面逐码台账换算并附 units 列）'}
+    example: 'metric.history("600519", ["ROE_TTM", "GM", "TR_TTM"], "annual", 10)'
+    notes:
+      - 'now 锚码上游拒绝（_LAST 后缀/PCT_ 前缀/FC_ 前缀/DCF2 前缀/_AVG<期数>与 AVGIPO 后缀/ID_ IDW_ INDEX_ CUR_IND_ 行业聚合前缀）——滑期恒定=静默错数据，2026-12-07 逐族实测留证 script/tmp/phase0'
+      - '$PR_AVG 等含窗口成分的快照码随期可返回，但跨期口径未经逐码认证，谨慎用于时间序列'
+      - '缓存 m_mhist:v1:{sym}:{freq}:{n}:{codes}:{asof}（asof=该票最新报告日），新披露自然失效'
+      - '成本实测（600519，2026-12-07）：10 码×14 期 1,176 EC（cn）/ 2,599 EC（hk），≈8–13 EC/值；40 码×15 年约 6k EC'
+      - '值为 nil 的码不出键（缺行=nil，不补 0）；亏损期 PE 无值与无数据同形'
+      - 'CN 专属码（如 $SALARY_TOTAL）在 hk/us 会话未注册会报错；码的市场可用性随上游注册'

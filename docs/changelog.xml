@@ -8,6 +8,30 @@
     <lastBuildDate>Mon, 07 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.21.0 (2026-12-07)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.21.0</link>
+      <guid isPermaLink="false">wmshare:4.21.0</guid>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **`cli.indicator.history(symbol, codes, freq=&quot;annual&quot;, periods=None)`**：指标多期 序列通用底座（专业版基本面 14 子页与主要指标图表的数据源）。报告期轴 （年报=Q4 轴 / 季报=披露累计值），长表 `period/end_date/code/value/units` period 升序；逐码台账换算并附 units 口径列；nil 不出行（缺行=该期无值）。 `_LAST` 截面码 / 分位 / 窗口平均 / 一致预期 / DCF / 行业聚合码 fail-fast 拒绝 （滑期恒定=静默错数据，2026-12-07 逐族实测）。成本 ≈8–13 EC/值 （10 码×14 期实测 1,176 EC），结果按披露进度（asof）缓存。
+- **`cli.equity.query_raise_projects(symbol, limit=100)`**：募集资金项目清单 （募投名称/计划 vs 实际投入/公告日/建设周期，公告新→旧；金额=元）。
+- **`cli.equity.query_lt_equity(symbol, years=10)`**：长期股权投资多期统计 （持股家数/期末账面/损益/占总资产比，end_date 升序）。
+- **`cli.equity.query_wealth_mgmt(symbol, limit=100)`**：委托理财逐笔，行分 `kind=quota` 现金管理额度公告行（受托方空、amount=额度上限）与 `kind=item` 逐笔行；含公告原文摘要。
+- **`cli.equity.query_securities(symbol, years=10)`**：证券投资多期汇总 （持仓数/期末价值/占总资产比/损益；源 QMJZTB 口径未定不透出）。
+- **`cli.equity.query_contract_stats(symbol, years=10)`**：重大合同年度统计 （总金额/笔数/占上年营收比；当年未披露完 total_amount=null、上年值滚动在 prev_amount，nil-not-zero）。
+- **`cli.equity.query_contracts(symbol, limit=100, year=None)`**：重大合同逐笔 明细（合同名/类型/对手方/签署单位/披露日；结构化金额常空——金额嵌 contents 文本，v1 不做文本抽取）；年度+披露日新→旧，year 过滤。 以上六面均为 A 股口径（F10 披露口径，store alt.bssaa 直读），空态诚实空表。
+- **`cli.equity.query_exec_change_history(symbol, limit=120)`**：高管逐笔增减持 全史（`end_date` 升序）。含执行人/职位/与执行人关系（本人/配偶…）/交易方式/ 带符号变动股数/均价/变动金额/结存股数。金额缺均价为 null；方向按带符号股数， 0 量为 null。与 `holdertrade.by_symbol`（公告日口径、无关联关系维度）不是 同一口径；最新单条仍用 `query_exec_change`。仅 A 股，limit ≤200。
+- **`cli.equity.query_staff(symbol, years=10)`**：员工构成年度序列（仅 Q4 年报）。 员工总数/生产/销售/技术/财务/行政/其他、学历五项、母子公司/离退休人数，以及 人均营收/人均净利/人均薪酬（金额=元、人效=元/人；源指标标签的「亿/万」是展示值）。 字段名逐家不同按候选键兼容；缺数 null 不补 0。仅 A 股。
+- **`cli.equity.query_holder10_history(symbol, limit_periods=8)`**：十大流通股东 多期（期次升序、期内名次升序），含持股数/流通占比/持股市值/增减状态 （加仓/减仓/新进/不变）/较上期变动/占比环比。`hold_ratio`/`hold_ratio_qoq` 均为小数；成本随期数线性（8 期约 3 万 EC 量级），最新一期用 `query_holder10` 更省。仅 A 股。
+
+Changed
+- **`cli.equity.query_executives` 字段扩展（CN）**：新增 `rank_code`（职务层级码）、 `position_type_code`、`is_director/is_supervisor/is_executive`、`hold_ratio`（小数， 源百分数点 ÷100）、`hold_market_cap`、`industry`、`report_date`、`resume`、 `incumbent_date`。HK/US 新字段多为 null（源缺失）；名册不返回累计增减持金额 （逐笔用 `query_exec_change_history`）。normalizer 缓存键定向升级 `executives_v2`， 旧 v3 档不再污染。
+- `api_pack` 预算 1.70M→1.71M、`llms-full` 预算 610K→614K（本批料源增长； 硬顶 615K 不变）。
+
+Fixed
+- `equity.fmt_executives` / `equity.fmt_exec_change_history` / `equity.fmt_holder10_history` 的窄 normalizer：比例/增减字段按小数口径归一，非数字字符串（不变/新进）为 null， 缺失不补 0。</description>
+    </item>
+    <item>
       <title>wmshare 4.20.1 (2026-12-07)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.20.1</link>
       <guid isPermaLink="false">wmshare:4.20.1</guid>
@@ -262,31 +286,6 @@ Fixed
 - **`cli.kline.adj_factor` 美股口径更新**：美股后复权表由历史快照（止于 2026-03）换源重建（采集腿上线、基线 2016 起）。基线回填完成前，快照外区间 hfq 缺行时仍自动回退前复权（`factor = qfq_close / nr_close`，末值 1， `attrs[&quot;adj_basis&quot;]=&quot;qfq&quot;`）；回填完成后走 hfq 主路径（累计因子、长期递增）。 docstring 与目录 notes 的「需等上游补因子源」表述同步更新。
 - README「港股与美股」行补 **美股 SEC 申报原文与 13F 机构持仓**，深链改指 `sdk-api/intl/query_filings`。PyPI 项目描述取自 README，此项让 4.12.0 新增的 美股披露面出现在包描述里。
 - `docs/COMPATIBILITY.md` / `docs/GUIDE.md` §6 的交易日历条目由「hk 无档」更新为 三市场全覆盖。</description>
-    </item>
-    <item>
-      <title>wmshare 4.12.0 (2026-12-02)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.12.0</link>
-      <guid isPermaLink="false">wmshare:4.12.0</guid>
-      <pubDate>Wed, 02 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **美股披露面 6 个门面**（`market.intl` 目录 1.3.0→1.4.0）： - `cli.intl.query_filings(symbol, form=None, begin=None, end=None, limit=20)`—— EDGAR 申报清单，行含 `file_date`/`form`/`accession`/`url`（原文直链）。 - `cli.intl.query_filings_recent(days=7, form=None, limit=20)`——全市场近期申报 （日窗发现链，按 `file_date` 降序）。 - `cli.intl.filing_forms()`——发现面收录的 18 类申报类别。 - `cli.intl.holdings13f_roster()` / `_holdings(who, period=&quot;&quot;)` / `_holders(symbol)`——13F 机构持仓：名单制 8 位投资者、13(f) 证券多头口径。 **三条边界照抄前必读**（目录 notes 与示例 39 同口径）：① 申报来自 EDGAR 日窗 发现链，**覆盖自 2026-07-31 起、不是历史全量**，发现面 18 类（内部人 3/4/5 与 DEF 14A / SC 13G 等代理类不在面内）；② 13F 是**名单制**而非全市场机构，且为 13(f) 证券**多头**口径——空头/现金/港股/A 股不在账内；③ `value` 单位随申报 （多数 `usd`，个别 `thousands_usd`），跨人比金额前先看 `value_unit` 字段。
-- **示例 39 `examples/39_us_disclosure.py`**：SEC 申报 + 13F 抄作业实跑，docstring 写明上述三条边界；离线回放显式抛 `replay_unsupported`（发现链无夹具）。
-- **美股交易日历**：`cli.calendar` 对 `us` 客户端走 NYSE 年历（airflow 新增 `us_trade_calendar` 采集，按 NYSE 交易所年历落库、只写开市日）。
-- **美股行业树**：实测可用（yahoo 三级 167 节点），修正此前「恒空/不可用」的 陈旧声明；`industry_key` 补 Y 前缀裸码。
-- **NDX 日频**：指数日频序列补齐（IXIC 键仍未注册，登记在 BACKLOG）。
-- `cli.kline.adj_factor` 美股回退路径新增 `DataFrame.attrs[&quot;adj_basis&quot;]=&quot;qfq&quot;` 与 `attrs[&quot;adj_note&quot;]`（见 Fixed）。
-
-Changed
-- **美股分红能力放开**（`disc.bonus`）：「仅 A 股」改为 **cn/hk/us**。实测 `dividend.history(&quot;AAPL&quot;)` 返 15 条（dps/除权日/派息日/公告日齐全、货币 USD）， 美股窗口固定 cash 口径（除权日往前 12 个月）。两点如实注记：① 美股分红上游 record-level 自动链已于 2026-10-15 退役，当前靠 8-K/6-K 公告抽取增量 + 手动回补， **不承诺日更**——查询前先看 `announce` 列判断覆盖到哪一期；② `payout_ratio` / `net_profit` 对美股**恒 0**（上游未回填），要派息率请用 DPS ÷ 对应期 EPS 自算。
-- `disc.bonus` 的 `dps` 单位描述由「元/股」改为「**每股股利（本币）**——cn=元 / us=美元，以行内 `ccy` 字段为准」。跨市场拼表时不再默认人民币。
-- **`cli.calendar` 行为修正（此前是错标，不是缺数据）**：脚本层此前硬编码 `cn_trade_calendar` 集合、不读会话市场，所以 **hk/us 客户端拿到的是沪深交易日** ——实测 2026-11-26 感恩节，旧实现 `us.is_open` 返 True（A 股开市），真实 NYSE 休市。现按市场路由本地年历：`cn`→沪深年历、`us`→NYSE 年历、`hk`→港交所年历 （1.2.0 补齐），三市场全覆盖。某档年历缺失时该市场返回空、**不回落到 A 股年历** ——宁可空也不给错数。签名与返回形态不变；依赖旧行为的代码本就在用错数据， 无需迁移路径。登记见 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)。
-- `cli.statements.*` 等既有面不变；`docs/GUIDE.md` §6 补日历市场边界与港美示例。
-
-Fixed
-- **美股 `adj_factor` 返空表或直接抛错**：美股后复权表是 2026-03 的停更快照， 此前 `AAPL` 返空表、`BRK_B` 因空表缺列抛 `adj_factor: 底层缺 date/close 列`。 现在按「**全覆盖**」判据（不是有交集——部分重叠会给出错位残段因子，属静默给错 值）回退前复权：`factor = qfq_close / nr_close`，末值恒 1，并在 `attrs` 标注 `adj_basis=&quot;qfq&quot;` + 说明长周期研究需交叉验证上游 qfq 老段因子。hfq 与 qfq 均未 覆盖请求区间时显式抛 `UsageError(code=&quot;range&quot;)`，不静默返残段。
-- `intl` 两处示例符号改 `AAPL`（原示例在 cn 客户端会撞市场校验）。
-- README/AI/GUIDE/QUICKSTART_EN/INDICATORS/examples 课程表/llms 全链计数与新增面 同步（391 底层 / 200 核心 / 223 friendly / 39 示例）。
-- `docs/BACKLOG.md` 新增「2026-12-02 美股披露面补齐」节，登记 9 项**不做/待立项** 并逐项写明理由（后复权新鲜度、ETF 列表、退市票池、指数成分权重、`snapshot_batch` 收录美股、粉单/期权/两融/tick 不做）。</description>
     </item>
   </channel>
 </rss>

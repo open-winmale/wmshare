@@ -5,6 +5,54 @@
 > 本清单由 2026-11-19 消费端盘点产出，均不改现有合同；落地后应在此标记
 > 状态并同步 CHANGELOG 的对应版本段。
 
+## 2026-12-07 Dream 专业版批（批次 1+2 已交付待发 + 批次 C 未排期）
+
+**15 tab 覆盖矩阵结论（批次 2 方案，已按页结构全面调研）**：三大报表/主要指标/
+财报政策/股东股权/机构持仓/资金流向/舆情公告/盈利预测/经营分析主营构成 高coverage
+已覆盖不重做；真缺口三块=指标多期序列、公司投资+重大合同、行业比较同业对比。
+
+**已交付（4.21.0 待发，批次 1+2 同车）**：
+- `equity.query_exec_change_history`（高管逐笔增减持全史：交易日口径、关联人/交易方式/结存；
+  与 `holdertrade.by_symbol` 公告日口径不同；`direction` 0 量为 null）
+- `equity.query_executives` 字段扩展（`rank_code`/角色位/`hold_ratio` 小数/`hold_market_cap`/
+  `industry`/`report_date`/`resume`；定向换缓存键 `executives_v2`，旧 v3 档不污染）
+- `equity.query_staff`（员工构成：`m_employee` 主源、只取 Q4、金额=元/人效=元/人；
+  母子公司/离退休为源披露字段，缺失 null；不依赖 rptdom）
+- `equity.query_holder10_history`（十大流通股东多期 + 加仓/减仓/新进/不变三件套；
+  期次升序、`hold_ratio`/`hold_ratio_qoq` 小数；8 期约 3 万 EC 量级）
+- `indicator.history`（指标多期序列通用底座：报告期轴长表 period/end_date/code/value/units、
+  逐码台账换算、nil 不出行；`_LAST`/分位/窗口平均/一致预期/DCF/行业聚合码双层拒绝
+  ——上游 metric.hist_deny_reason + SDK taxonomy scope/window/status；
+  now 锚码逐族实测留证 script/tmp/phase0；缓存 m_mhist:v1 带 asof 门控；
+  成本 ≈8–13 EC/值。覆盖专业版 盈利/成长/运营/偿债/现金流/估值等 10 个只有当前值的子页）
+- 公司投资四页 + 重大合同两页（F10 披露口径源 alt.bssaa 直读，A 股）：
+  `equity.query_raise_projects`（募投项目）/ `query_lt_equity`（长期股权多期，asset_ratio 已对拍）/
+  `query_wealth_mgmt`（委托理财，kind=quota/item 两类行）/ `query_securities`（证券投资多期，
+  源 QMJZTB 口径未定不透出）/ `query_contract_stats`（年度统计，当年未披露完 total_amount=null）/
+  `query_contracts`（逐笔明细，金额嵌 contents 文本 v1 不抽取、year 过滤）
+
+**边界/已覆盖不重做**：股东增减持 `holdertrade.by_symbol` 内容已覆盖（公告日口径）；
+机构持仓、三表/附注/会计政策/经营域/盈利预测/公告/质押/解禁/回购/并购重组/
+对外担保/诉讼/违规处罚均已暴露；行业估值序列已有 index.trend/valuation。
+
+**批次 C（未排期，下一批优先）**：
+- `industry.compare` 同业对比（专业版行业比较 6 视图：self/med/pct/rows；上游
+  `行业比较/read.xs` 用 $ORG_INDUSTRY_INDEX_SYMS 成员集；Dream 刚提交
+  `web_echo/industry/industry_valcompare_list.xs` 行业估值比较快照可复用，
+  成本探针先行）
+- CN 一致预期净利历史/目标价（`cn.ylycjgyc.LIST` ORG_CODE=00000000 共识行；
+  HK 已有 intl.query_profit_forecast）
+- 经营评述逐期正文（`cn.askcibizreview.PROPS`，上游提取管线+外部兜底合并档）
+- 季节性单季派生（quarter 轴累计值已由 indicator.history 承载；单季差分需按码定义
+  口径——流量码可差分、比率码不可）
+- `bonus.fmt_maps` 补 `status/announce_caliber/pay_arrival_date/payout_annual`，缓存
+  `m_bonus_fmtmaps:v3→v4`
+- `holdertrade.by_symbol` 读路径优化：内部换 BSSAA `cn.holdertrade.LIST`（页面实测
+  61 行≈4.3k EC vs 现 limit=100≈5 万 EC；签名/字段不变，逐票对拍后切）
+- HK 高管专属结构（两册/角色位/学历档）另立 `intl` 接口；HK 员工自由键值不做 typed API
+- 按需再立项：分机构类型持仓聚合、增发配股明细、薪酬结构明细、股权激励行权；
+  不做：新闻正文/情感打分、US 盈利预测
+
 ## 接口字段契约清欠（2026-12-05 起，量化跟踪）
 
 > 规范：`docs/FIELD_CONVENTIONS.md`；门禁：`tools/validate_field_spec.py`（CI 硬失败，

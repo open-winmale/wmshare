@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 231,
+    "core": 241,
     "composite": 23,
-    "docs_visible": 231,
+    "docs_visible": 241,
     "variants": 21,
     "domains": 33,
     "categories": [
@@ -25,7 +25,7 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 240,
+    "test_ready": 250,
     "sampled": 254,
     "samples_provenance": {
       "captured_at": "2026-12-07",
@@ -28358,17 +28358,17 @@
           ],
           "boundary": "一次一票一码（批量用 indicator.metrics）；成本随标的数线性；码表见指标目录。",
           "docs_visible": true,
-          "example": "cli.indicator.get(\"600519\", code=\"$PE_TTM_LAST\")",
+          "example": "cli.indicator.get(\"600519\", code=\"$PE_TTM\")",
           "test": {
             "kwargs": {
               "symbol": "600519",
-              "code": "$PE_TTM_LAST"
+              "code": "$PE_TTM"
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
               "symbol": "600519",
               "xs_lines": [
-                "return $PE_TTM_LAST"
+                "return $PE_TTM"
               ],
               "args": {
                 "print.plain": true
@@ -28442,20 +28442,20 @@
           ],
           "boundary": "返回 {code: value}；精选/台账码带换算与量级守护；仍是单票接口（多票循环按票计费）。",
           "docs_visible": true,
-          "example": "cli.indicator.metrics(\"600519\", codes=[\"$PE_TTM_LAST\", \"$ROE_TTM_LAST\"])",
+          "example": "cli.indicator.metrics(\"600519\", codes=[\"$PE_TTM\", \"$ROE_TTM\"])",
           "test": {
             "kwargs": {
               "symbol": "600519",
               "codes": [
-                "$PE_TTM_LAST",
-                "$ROE_TTM_LAST"
+                "$PE_TTM",
+                "$ROE_TTM"
               ]
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
               "symbol": "600519",
               "xs_lines": [
-                "return {\"$PE_TTM_LAST\": $PE_TTM_LAST, \"$ROE_TTM_LAST\": $ROE_TTM_LAST}"
+                "return {\"$PE_TTM\": $PE_TTM, \"$ROE_TTM\": $ROE_TTM}"
               ],
               "args": {
                 "print.plain": true
@@ -28612,6 +28612,128 @@
               "eps_ttm": 65.72430656184821
             },
             "captured_at": "2026-12-05"
+          }
+        },
+        {
+          "key": "indicator.history",
+          "ns": "indicator",
+          "method": "history",
+          "cn": "指标多期序列",
+          "composite": false,
+          "desc": "指标多期序列（基本面深度指标通用底座）→ DataFrame 长表。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "标的裸码"
+            },
+            {
+              "name": "codes",
+              "type": "array",
+              "required": true,
+              "default": null,
+              "desc": "指标码列表（1–40 个；``$`` 前缀可省；用 ``cat.search`` 查码）"
+            },
+            {
+              "name": "freq",
+              "type": "string",
+              "required": false,
+              "default": "'annual'",
+              "desc": "``\"annual\"``（年报轴，缺省）或 ``\"quarter\"``（季报累计披露值）",
+              "options": [
+                {
+                  "value": "annual",
+                  "desc": "年报轴（该票全部 Q4，取最近 N 期）"
+                },
+                {
+                  "value": "quarter",
+                  "desc": "季报轴（披露累计值）"
+                }
+              ]
+            },
+            {
+              "name": "periods",
+              "type": "integer",
+              "required": false,
+              "default": null,
+              "desc": "期数——annual 1–16（缺省 10）/ quarter 1–28（缺省 12）"
+            },
+            {
+              "name": "native",
+              "type": "boolean",
+              "required": false,
+              "default": "False",
+              "desc": "True=保留上游原值与原口径（跳过台账换算与量级守护）"
+            }
+          ],
+          "intro": [
+            "专业版基本面子页（盈利能力/成长分析/债务安全/现金流量/运营能力等） 与主要指标图表的数据底座：按报告期轴（年报轴/季报轴）对任意目录内 指标码取多期序列。行 = 期次 × 码（长表，`period` 升序），每行 `period/end_date/code/value/units`；`units` 是该码的口径标签 （ratio=小数、money=元、multiple=倍、days=天……台账登记码为换算后 基础单位）；值为 nil 的期**不出行**（缺行=该期无值，nil-not-zero）。",
+            "拒绝的码（滑期恒定=静默错数据，上游+SDK 双层拦）：`_LAST` 截面码、 分位码（`$PCT_*`）、窗口平均码（`$ROE_AVG3` 等）、一致预期/DCF 现值码（`$FC_*`/`$DCF2*`）、行业/指数聚合码（scope!=stock）。 `$PR_AVG` 这类含窗口成分的快照码随期可返回，但跨期口径未经逐码 认证，谨慎用于时间序列。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "period",
+                "type": "string",
+                "unit": null,
+                "desc": "报告期（annual=YYYY / quarter=YYYY-Qn）"
+              },
+              {
+                "name": "end_date",
+                "type": "string",
+                "unit": null,
+                "desc": "报告日 YYYY-MM-DD"
+              },
+              {
+                "name": "values",
+                "type": "object",
+                "unit": null,
+                "desc": "指标值映射（键=$指标码，随入参 codes 变化；nil 不出键=该期无值；率=小数/额=元/量=股，门面逐码台账换算并附 units 列）"
+              }
+            ]
+          },
+          "notes": [
+            "now 锚码上游拒绝（_LAST 后缀/PCT_ 前缀/FC_ 前缀/DCF2 前缀/_AVG<期数>与 AVGIPO 后缀/ID_ IDW_ INDEX_ CUR_IND_ 行业聚合前缀）——滑期恒定=静默错数据，2026-12-07 逐族实测留证 script/tmp/phase0",
+            "$PR_AVG 等含窗口成分的快照码随期可返回，但跨期口径未经逐码认证，谨慎用于时间序列",
+            "缓存 m_mhist:v1:{sym}:{freq}:{n}:{codes}:{asof}（asof=该票最新报告日），新披露自然失效",
+            "成本实测（600519，2026-12-07）：10 码×14 期 1,176 EC（cn）/ 2,599 EC（hk），≈8–13 EC/值；40 码×15 年约 6k EC",
+            "值为 nil 的码不出键（缺行=nil，不补 0）；亏损期 PE 无值与无数据同形",
+            "CN 专属码（如 $SALARY_TOTAL）在 hk/us 会话未注册会报错；码的市场可用性随上游注册"
+          ],
+          "when_to_use": [
+            "盈利/成长/偿债等指标最近几年的年报序列",
+            "基本面指标按报告期的走势画图",
+            "自选指标码的多期取数（cat.search 选码后取史）",
+            "季节性观察（quarter 频累计披露值）"
+          ],
+          "boundary": "报告期口径序列，不是日频估值序列（走 valuation.daily_basic / index.trend）；_LAST 截面码、分位/窗口平均/一致预期/DCF/行业聚合码会被拒绝；单季差分口径不做（quarter 为披露累计值）；指数/行业键不支持。",
+          "docs_visible": true,
+          "example": "cli.indicator.history(\"600519\", codes=[\"$PE_TTM\", \"$ROE_TTM\"])",
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "codes": [
+                "$PE_TTM",
+                "$ROE_TTM"
+              ]
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return metric.history(\"600519\", [\"PE_TTM\", \"ROE_TTM\"], \"annual\", 10)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
           }
         }
       ],
@@ -35459,12 +35581,12 @@
           ],
           "boundary": "信封 {ok, as_of, events, stocks, meta}；cal_from/cal_to 缺省当月 1 日~月末；cal_codes 可选过滤。",
           "docs_visible": true,
-          "example": "cli.dividend.calendar(codes=[\"$PE_TTM_LAST\", \"$ROE_TTM_LAST\"])",
+          "example": "cli.dividend.calendar(codes=[\"$PE_TTM\", \"$ROE_TTM\"])",
           "test": {
             "kwargs": {
               "codes": [
-                "$PE_TTM_LAST",
-                "$ROE_TTM_LAST"
+                "$PE_TTM",
+                "$ROE_TTM"
               ]
             },
             "path": "/v1/analysis/xs/eval",
@@ -35472,7 +35594,7 @@
               "symbol": "600519",
               "xs_lines": [
                 "xs.require(\"sys/income/init.xs\")",
-                "return income.calendar_events(nil, nil, [\"$PE_TTM_LAST\", \"$ROE_TTM_LAST\"])"
+                "return income.calendar_events(nil, nil, [\"$PE_TTM\", \"$ROE_TTM\"])"
               ],
               "args": {
                 "print.plain": true
@@ -36597,6 +36719,139 @@
               }
             ],
             "captured_at": "2026-12-05"
+          }
+        },
+        {
+          "key": "equity.query_holder10_history",
+          "ns": "equity",
+          "method": "query_holder10_history",
+          "cn": "十大流通股东多期历史",
+          "composite": false,
+          "desc": "十大流通股东多期历史（含加仓/减仓/新进/不变三件套）→ DataFrame。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀）"
+            },
+            {
+              "name": "limit_periods",
+              "type": "integer",
+              "required": false,
+              "default": "8",
+              "desc": "最近 N 个报告期（1–48，缺省 8）"
+            }
+          ],
+          "intro": [
+            "筹码变化场景：最近 N 个报告期的十大流通股东，行含期内名次、持股数/ 流通占比、持股市值、增减状态、较上期变动（股，带符号）、占比环比 （小数，0.0613=6.13%）。期次升序、期内名次升序；2026-11-29 起为 流通口径。最新一期用 `query_holder10()`（更省 EC）；本接口成本随 `limit_periods` 线性增长（8 期约 3 万 EC 量级），按需取数。仅 A 股， 港股无同口径。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "end_date",
+                "type": "string",
+                "unit": null,
+                "desc": "截止日期"
+              },
+              {
+                "name": "rank",
+                "type": "int",
+                "unit": null,
+                "desc": "期内名次"
+              },
+              {
+                "name": "holder_name",
+                "type": "string",
+                "unit": null,
+                "desc": "股东名称"
+              },
+              {
+                "name": "hold_num",
+                "type": "float",
+                "unit": null,
+                "desc": "持股数量（股）"
+              },
+              {
+                "name": "hold_ratio",
+                "type": "float",
+                "unit": null,
+                "desc": "占流通股本比例（小数）"
+              },
+              {
+                "name": "hold_market_cap",
+                "type": "float",
+                "unit": null,
+                "desc": "持股市值（元）"
+              },
+              {
+                "name": "hold_state",
+                "type": "string",
+                "unit": null,
+                "desc": "增减状态（加仓/减仓/新进/不变）"
+              },
+              {
+                "name": "hold_num_change",
+                "type": "float",
+                "unit": null,
+                "desc": "较上期变动（股，带符号）"
+              },
+              {
+                "name": "hold_ratio_qoq",
+                "type": "float",
+                "unit": null,
+                "desc": "占比环比（小数，0.0613=6.13%）"
+              },
+              {
+                "name": "shares_type",
+                "type": "string",
+                "unit": null,
+                "desc": "股份类型"
+              },
+              {
+                "name": "total_shares",
+                "type": "float",
+                "unit": null,
+                "desc": "总股本（股）"
+              }
+            ]
+          },
+          "notes": [
+            "2026-11-29 起为流通口径（榜单=流通股东前十、hold_ratio=占流通股本比例小数）；限售控股股东不入榜",
+            "HOLD_NUM_CHANGE / HOLD_RATIO_QOQ 源为字符串（\"不变\"/\"新进\"/数字串）；非数字一律 null，不补 0",
+            "hold_ratio 源 HOLD_NUM_RATIO 已是小数；缺失回退 HOLD_RATIO（百分数点值）/100；>1 的脏行按缺失",
+            "成本与期数线性相关：3 期≈8.2k、12 期≈43k、48 期≈345k EC（2026-12-07 页面头实测快照，实施当天重测）"
+          ],
+          "when_to_use": [
+            "十大流通股东最近几期的变化",
+            "股东加仓/减仓/新进/不变三件套",
+            "筹码集中度多期对比",
+            "某股东连续几期增持还是减持"
+          ],
+          "boundary": "最新一期用 query_holder10（更省 EC）；本接口按 limit_periods 多期取数，成本随期数线性增长（8 期约 3 万 EC 量级），按需取数；港股无同口径。",
+          "docs_visible": true,
+          "example": "cli.equity.query_holder10_history(\"600519\")",
+          "test": {
+            "kwargs": {
+              "symbol": "600519"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "__r := equity.query_holder10_history(\"600519\", 8)",
+                "return equity.fmt_holder10_history(__r)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
           }
         },
         {
@@ -40609,7 +40864,7 @@
           "method": "query_executives",
           "cn": "高管名册",
           "composite": false,
-          "desc": "高管名册（姓名/职务/薪酬/持股）。",
+          "desc": "高管名册（姓名/职务/薪酬/持股/履历/角色位）。",
           "params": [
             {
               "name": "symbol",
@@ -40620,7 +40875,7 @@
             }
           ],
           "intro": [
-            "高管档案场景：姓名/职务/薪酬/持股名册——治理研究与激励分析用 （薪酬列为元/年，2026-10-28 审计核验）。高管买卖股票的增减持记录 见 `query_exec_change()`。"
+            "高管档案场景：姓名/职务/薪酬/持股/履历名册——治理研究与激励分析用 （薪酬列为元/年，2026-10-28 审计核验）。2026-12-07 起 CN 新增 `rank_code`/角色位（`is_director` 等）/`hold_ratio`（小数）/ `hold_market_cap`/`industry`/`report_date`/`resume` 字段； HK/US 新字段多为 null（源缺失）。高管买卖股票的逐笔记录用 `query_exec_change_history()`；名册不返回累计增减持金额。"
           ],
           "returns": {
             "kind": "array",
@@ -40637,6 +40892,36 @@
                 "type": "string",
                 "unit": null,
                 "desc": "职位"
+              },
+              {
+                "name": "position_type_code",
+                "type": "string",
+                "unit": null,
+                "desc": "职务类型码"
+              },
+              {
+                "name": "rank_code",
+                "type": "int",
+                "unit": null,
+                "desc": "职务层级码"
+              },
+              {
+                "name": "is_director",
+                "type": "bool",
+                "unit": null,
+                "desc": "是否董事"
+              },
+              {
+                "name": "is_supervisor",
+                "type": "bool",
+                "unit": null,
+                "desc": "是否监事"
+              },
+              {
+                "name": "is_executive",
+                "type": "bool",
+                "unit": null,
+                "desc": "是否高管"
               },
               {
                 "name": "sex",
@@ -40663,10 +40948,16 @@
                 "desc": "薪酬（元）"
               },
               {
-                "name": "incumbent_time",
+                "name": "incumbent_date",
                 "type": "string",
                 "unit": null,
                 "desc": "任职起始日"
+              },
+              {
+                "name": "incumbent_time",
+                "type": "string",
+                "unit": null,
+                "desc": "任职时间文本"
               },
               {
                 "name": "birth_year",
@@ -40685,13 +40976,45 @@
                 "type": "float",
                 "unit": null,
                 "desc": "持股数（股）"
+              },
+              {
+                "name": "hold_ratio",
+                "type": "float",
+                "unit": null,
+                "desc": "持股比例（小数）"
+              },
+              {
+                "name": "hold_market_cap",
+                "type": "float",
+                "unit": null,
+                "desc": "持股市值（元）"
+              },
+              {
+                "name": "industry",
+                "type": "string",
+                "unit": null,
+                "desc": "二级行业"
+              },
+              {
+                "name": "report_date",
+                "type": "string",
+                "unit": null,
+                "desc": "记录报告日"
+              },
+              {
+                "name": "resume",
+                "type": "string",
+                "unit": null,
+                "desc": "简历"
               }
             ]
           },
           "notes": [
             "市场口径：CN=董监高（沪深披露）；HK=董事及最高行政人员（披露易权益披露镜像，口径略窄于 A 股「董监高」）；US=SEC 申报口径",
             "港股字段差异（2026-12-04 实测 00700）：person_name/position/salary/high_degree/age/birth_year 齐全；nationality 与 hold_num 在 hk 源缺失（返空，不是 0）",
-            "快照口径：行内 DATA_DATE=本票最近一次抓取日（非各行独立更新日），每票一份当前名单快照"
+            "快照口径：行内 DATA_DATE=本票最近一次抓取日（非各行独立更新日），每票一份当前名单快照",
+            "2026-12-07 新增（CN）：rank_code/角色位/incumbent_date/hold_ratio/hold_market_cap/industry/report_date/resume；hold_ratio 由源百分数点 ÷100 为小数；HK/US 新字段多为 null（源缺失）",
+            "change_amount/change_total 不在名册：逐笔事件用 query_exec_change_history，按人员汇总由消费侧自行聚合，避免名册与事件两条口径"
           ],
           "when_to_use": [
             "高管名册（职务/薪酬/持股）",
@@ -40801,6 +41124,212 @@
               }
             ],
             "captured_at": "2026-12-05"
+          }
+        },
+        {
+          "key": "equity.query_staff",
+          "ns": "equity",
+          "method": "query_staff",
+          "cn": "员工构成（年度）",
+          "composite": false,
+          "desc": "员工构成（年度；人数/专业构成/学历/母子公司/人效）→ DataFrame。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位 A 股代码"
+            },
+            {
+              "name": "years",
+              "type": "integer",
+              "required": false,
+              "default": "10",
+              "desc": "最近 N 个年报期（1–30，缺省 10）"
+            }
+          ],
+          "intro": [
+            "员工结构与投入效率场景：员工总数、生产/销售/技术/财务/行政构成、 学历结构、母子公司/离退休人数，以及人均营收/人均净利/人均薪酬 （金额=元、人效=元/人）。只取 Q4 年报档，`year` 升序；字段名逐家 披露不同，脚本已做候选键兼容，缺数为 null 不补 0。仅 A 股： `statements.ops(\"notes.staff\")` 是 rptdom 提取口径（覆盖极窄）， 与本接口全市场口径不同，勿混用。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "year",
+                "type": "int",
+                "unit": null,
+                "desc": "年份"
+              },
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "报告日"
+              },
+              {
+                "name": "total",
+                "type": "float",
+                "unit": null,
+                "desc": "员工总数（人）"
+              },
+              {
+                "name": "production",
+                "type": "float",
+                "unit": null,
+                "desc": "生产人员（人）"
+              },
+              {
+                "name": "sales",
+                "type": "float",
+                "unit": null,
+                "desc": "销售人员（人）"
+              },
+              {
+                "name": "technical",
+                "type": "float",
+                "unit": null,
+                "desc": "技术人员（人）"
+              },
+              {
+                "name": "financial",
+                "type": "float",
+                "unit": null,
+                "desc": "财务人员（人）"
+              },
+              {
+                "name": "admin",
+                "type": "float",
+                "unit": null,
+                "desc": "行政人员（人）"
+              },
+              {
+                "name": "other",
+                "type": "float",
+                "unit": null,
+                "desc": "其他人员（人）"
+              },
+              {
+                "name": "phd",
+                "type": "float",
+                "unit": null,
+                "desc": "博士（人）"
+              },
+              {
+                "name": "master",
+                "type": "float",
+                "unit": null,
+                "desc": "硕士（人）"
+              },
+              {
+                "name": "bachelor",
+                "type": "float",
+                "unit": null,
+                "desc": "本科（人）"
+              },
+              {
+                "name": "associate",
+                "type": "float",
+                "unit": null,
+                "desc": "专科（人）"
+              },
+              {
+                "name": "education_basic",
+                "type": "float",
+                "unit": null,
+                "desc": "高中及以下（人）"
+              },
+              {
+                "name": "parent",
+                "type": "float",
+                "unit": null,
+                "desc": "母公司在职员工（人）"
+              },
+              {
+                "name": "subsidiary",
+                "type": "float",
+                "unit": null,
+                "desc": "主要子公司在职员工（人）"
+              },
+              {
+                "name": "retired",
+                "type": "float",
+                "unit": null,
+                "desc": "离退休（人）"
+              },
+              {
+                "name": "revenue",
+                "type": "float",
+                "unit": null,
+                "desc": "营业总收入（元）"
+              },
+              {
+                "name": "net_profit",
+                "type": "float",
+                "unit": null,
+                "desc": "净利润（元）"
+              },
+              {
+                "name": "salary_total",
+                "type": "float",
+                "unit": null,
+                "desc": "薪酬总额（元）"
+              },
+              {
+                "name": "revenue_per_head",
+                "type": "float",
+                "unit": null,
+                "desc": "人均营业总收入（元/人）"
+              },
+              {
+                "name": "profit_per_head",
+                "type": "float",
+                "unit": null,
+                "desc": "人均净利润（元/人）"
+              },
+              {
+                "name": "salary_per_head",
+                "type": "float",
+                "unit": null,
+                "desc": "人均薪酬（元/人）"
+              }
+            ]
+          },
+          "notes": [
+            "年度口径（只取 Q4 年报档）；金额=元、人效=元/人——源指标中文标签的「亿/万」是展示值，勿按标签换算",
+            "专业构成/学历字段名逐家不同（博士人数/博士、本科人数/本科…），脚本已按候选键兼容；缺数 nil 不补 0",
+            "母子公司/离退休为 employee 源披露字段，部分公司缺失；rptdom notes.staff 是另一提取补源（仅装配公司），未并入本接口",
+            "人效三项复用已注册指标 $TR_EMP_AVG/$NP_EMP_AVG/$SALARY_EMP_AVG（年报期求值）；不重算"
+          ],
+          "when_to_use": [
+            "员工总数与专业构成（生产/销售/技术/财务/行政）",
+            "学历结构多年变化",
+            "人效与薪酬趋势（人均营收/人均净利/人均薪酬）",
+            "员工构成年度序列",
+            "母子公司/离退休人数"
+          ],
+          "boundary": "仅 A 股；statements.ops(\"notes.staff\") 是 rptdom 提取口径（覆盖极窄），本接口读 m_employee 全市场；HK 员工自由键值不提供 typed 接口。",
+          "docs_visible": true,
+          "example": "cli.equity.query_staff(\"600519\", years=3)",
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "years": 3
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return equity.query_staff(\"600519\", 3)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
           }
         },
         {
@@ -41003,6 +41532,910 @@
             "ec": 37.0,
             "result": null,
             "captured_at": "2026-12-05"
+          }
+        },
+        {
+          "key": "equity.query_exec_change_history",
+          "ns": "equity",
+          "method": "query_exec_change_history",
+          "cn": "高管逐笔增减持历史",
+          "composite": false,
+          "desc": "高管逐笔增减持历史（含关联人/交易方式/结存）→ DataFrame。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位 A 股代码"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "120",
+              "desc": "最近 N 笔事件（1–200，缺省 120）"
+            }
+          ],
+          "intro": [
+            "高管交易复盘场景：逐笔事件（`end_date` 升序），含执行人、职位、 与执行人关系（本人/配偶/兄弟姐妹…）、交易方式、带符号变动股数、 均价、变动金额与结存股数。金额=`change_num × avg_price`（减持为 负，缺均价为 null）。与股东增减持页（`holdertrade.by_symbol`， 公告日口径、无关联关系维度）不是同一口径，同一笔数字可能不同； 最新单条用 `query_exec_change()`。仅 A 股，`limit` 上限 200。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "end_date",
+                "type": "string",
+                "unit": null,
+                "desc": "截止日期"
+              },
+              {
+                "name": "holder_name",
+                "type": "string",
+                "unit": null,
+                "desc": "持股人名称"
+              },
+              {
+                "name": "executive_name",
+                "type": "string",
+                "unit": null,
+                "desc": "执行人名称"
+              },
+              {
+                "name": "job_title",
+                "type": "string",
+                "unit": null,
+                "desc": "职位"
+              },
+              {
+                "name": "executive_relation",
+                "type": "string",
+                "unit": null,
+                "desc": "与执行人关系"
+              },
+              {
+                "name": "trade_way",
+                "type": "string",
+                "unit": null,
+                "desc": "交易方式"
+              },
+              {
+                "name": "direction",
+                "type": "string",
+                "unit": null,
+                "desc": "方向（增持/减持）"
+              },
+              {
+                "name": "change_num",
+                "type": "float",
+                "unit": null,
+                "desc": "变动数量（股，带符号）"
+              },
+              {
+                "name": "avg_price",
+                "type": "float",
+                "unit": null,
+                "desc": "交易均价（元）"
+              },
+              {
+                "name": "amount",
+                "type": "float",
+                "unit": null,
+                "desc": "变动金额（元，带符号；缺均价为 null）"
+              },
+              {
+                "name": "after_hold_num",
+                "type": "float",
+                "unit": null,
+                "desc": "结存股数（股）"
+              }
+            ]
+          },
+          "notes": [
+            "方向：源只有带符号 CHANGE_NUM（正增负减）；0/缺失为 null，不按减持兜底",
+            "金额=change_num×avg_price（带符号，减持为负）；缺均价为 null，不补 0",
+            "源只有交易截止日 END_DATE，没有公告日：与 holdertrade 的公告日口径不同，同一笔数字可能不同",
+            "executive_relation（本人/配偶/兄弟姐妹…）是本接口与股东增减持页的核心差别"
+          ],
+          "when_to_use": [
+            "这只票高管逐笔增减持全史",
+            "高管及关联人（配偶/兄弟姐妹）买卖明细",
+            "高管减持密度与连续减持复盘",
+            "大宗交易/二级市场买卖的方式区分"
+          ],
+          "boundary": "最新单条用 query_exec_change；股东口径用 holdertrade.by_symbol（公告日、无关联关系维度，两页同一笔数字可能不同）；limit 上限 200，逐笔按事件计费；事件为交易截止日 END_DATE 口径，数据截至 as_of 以返回为准。",
+          "docs_visible": true,
+          "example": "cli.equity.query_exec_change_history(\"600519\", limit=10)",
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "__r := equity.query_exec_change_history(\"600519\", 10)",
+                "return equity.fmt_exec_change_history(__r)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          }
+        },
+        {
+          "key": "equity.query_raise_projects",
+          "ns": "equity",
+          "method": "query_raise_projects",
+          "cn": "募集资金项目",
+          "composite": false,
+          "desc": "募集资金项目清单（募投投向/计划 vs 实际投入）→ DataFrame。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "100",
+              "desc": "最多返回条数（1–200，缺省 100）"
+            }
+          ],
+          "intro": [
+            "募资用途核查场景：逐项目行（公告新→旧），plan_invest/actual_invest 为元——承诺 vs 实际投入的差额即进度缺口。转债募投走 `cbond.projects`；收益率字段源口径未验证不透出。仅 A 股。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "item_name",
+                "type": "string",
+                "unit": null,
+                "desc": "项目名称"
+              },
+              {
+                "name": "plan_invest",
+                "type": "float",
+                "unit": null,
+                "desc": "计划投资金额(元)"
+              },
+              {
+                "name": "actual_invest",
+                "type": "float",
+                "unit": null,
+                "desc": "实际投入金额(元)"
+              },
+              {
+                "name": "notice_date",
+                "type": "string",
+                "unit": null,
+                "desc": "公告日 YYYY-MM-DD"
+              },
+              {
+                "name": "build_period",
+                "type": "float",
+                "unit": null,
+                "desc": "建设周期(年)"
+              },
+              {
+                "name": "recovery_period",
+                "type": "float",
+                "unit": null,
+                "desc": "投资回收期(年)"
+              }
+            ]
+          },
+          "notes": [
+            "金额源已是元（600519 PLAN_INVEST_AMT=1.993e8=1.993 亿实测）；空态返空表",
+            "YIELD/INVEST_RECOVERY_PERIOD 源常空；probes 全 nil 的字段按缺失透出"
+          ],
+          "when_to_use": [
+            "募投项目投向与投入进度",
+            "定增/配股资金用途核查",
+            "募集资金承诺 vs 实际投入对比"
+          ],
+          "boundary": "仅披露的募集资金项目清单（历史全量，公告新→旧）；金额=元；YIELD 收益率源口径未验证不透出；转债募投走 cbond.projects。",
+          "docs_visible": true,
+          "example": "cli.equity.query_raise_projects(\"600519\", limit=10)",
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "__r := equity.query_raise_projects(\"600519\", 10)",
+                "return equity.fmt_raise_projects(__r)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          }
+        },
+        {
+          "key": "equity.query_lt_equity",
+          "ns": "equity",
+          "method": "query_lt_equity",
+          "cn": "长期股权投资多期统计",
+          "composite": false,
+          "desc": "长期股权投资多期统计（持股家数/账面价值/占比/损益）→ DataFrame。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀）"
+            },
+            {
+              "name": "years",
+              "type": "integer",
+              "required": false,
+              "default": "10",
+              "desc": "最近 N 个报告期（1–30，缺省 10）"
+            }
+          ],
+          "intro": [
+            "对外投资布局场景：每报告期一行（end_date 升序；断年缺口如实缺行）。 `asset_ratio` =期末账面占总资产比（小数，已对拍）；金额=元、 同比=小数。仅 A 股。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "end_date",
+                "type": "string",
+                "unit": null,
+                "desc": "报告期截止日 YYYY-MM-DD"
+              },
+              {
+                "name": "hold_companies",
+                "type": "float",
+                "unit": null,
+                "desc": "持股公司家数(家)"
+              },
+              {
+                "name": "book_value",
+                "type": "float",
+                "unit": null,
+                "desc": "期末账面价值合计(元)"
+              },
+              {
+                "name": "year_profit",
+                "type": "float",
+                "unit": null,
+                "desc": "年内损益(元)"
+              },
+              {
+                "name": "profit_total",
+                "type": "float",
+                "unit": null,
+                "desc": "损益合计(元)"
+              },
+              {
+                "name": "profit_yoy",
+                "type": "float",
+                "unit": null,
+                "desc": "损益同比(小数)"
+              },
+              {
+                "name": "net_profit",
+                "type": "float",
+                "unit": null,
+                "desc": "公司净利润(元)"
+              },
+              {
+                "name": "net_profit_yoy",
+                "type": "float",
+                "unit": null,
+                "desc": "净利润同比(小数)"
+              },
+              {
+                "name": "asset_ratio",
+                "type": "float",
+                "unit": null,
+                "desc": "期末账面占总资产比(小数)"
+              }
+            ]
+          },
+          "notes": [
+            "asset_ratio 源 ZB 小数口径已对拍（中国建筑 2026H1：3427.3 亿/36773 亿≈9.3%=0.0932）"
+          ],
+          "when_to_use": [
+            "长期股权投资规模与占比走势",
+            "对外投资布局（持股家数）变化",
+            "股权投资损益贡献"
+          ],
+          "boundary": "报告期统计（每期一档，end_date 升序；断年缺口如实缺行）；asset_ratio=期末账面占总资产比（小数，已对拍）；金额=元、同比=小数。",
+          "docs_visible": true,
+          "example": "cli.equity.query_lt_equity(\"600519\", years=3)",
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "years": 3
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "__r := equity.query_lt_equity(\"600519\", 3)",
+                "return equity.fmt_lt_equity(__r)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          }
+        },
+        {
+          "key": "equity.query_wealth_mgmt",
+          "ns": "equity",
+          "method": "query_wealth_mgmt",
+          "cn": "委托理财逐笔",
+          "composite": false,
+          "desc": "委托理财逐笔（含现金管理额度公告行）→ DataFrame。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "100",
+              "desc": "最多返回条数（1–500，缺省 100）"
+            }
+          ],
+          "intro": [
+            "现金管理追踪场景：行含 `kind`——`quota`=额度公告行（受托方为空、 amount=额度上限）、`item`=逐笔行；amount 为元；公告新→旧； `summary` 为公告原文摘要。预期收益率源口径未验证不透出。仅 A 股。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "announce_date",
+                "type": "string",
+                "unit": null,
+                "desc": "公告日 YYYY-MM-DD"
+              },
+              {
+                "name": "report_period",
+                "type": "string",
+                "unit": null,
+                "desc": "报告期 YYYY-MM-DD"
+              },
+              {
+                "name": "year",
+                "type": "int",
+                "unit": null,
+                "desc": "年度"
+              },
+              {
+                "name": "product",
+                "type": "string",
+                "unit": null,
+                "desc": "产品/额度名称"
+              },
+              {
+                "name": "kind",
+                "type": "string",
+                "unit": null,
+                "desc": "行类型（quota=额度公告/item=逐笔）"
+              },
+              {
+                "name": "amount",
+                "type": "float",
+                "unit": null,
+                "desc": "认购金额/额度上限(元)"
+              },
+              {
+                "name": "funds_source",
+                "type": "string",
+                "unit": null,
+                "desc": "资金来源"
+              },
+              {
+                "name": "progress",
+                "type": "string",
+                "unit": null,
+                "desc": "进展阶段"
+              },
+              {
+                "name": "currency",
+                "type": "string",
+                "unit": null,
+                "desc": "币种"
+              },
+              {
+                "name": "trustee",
+                "type": "string",
+                "unit": null,
+                "desc": "受托方(quota 行为空)"
+              },
+              {
+                "name": "income",
+                "type": "float",
+                "unit": null,
+                "desc": "实际收益(元)"
+              },
+              {
+                "name": "net_asset",
+                "type": "float",
+                "unit": null,
+                "desc": "公司净资产(元)"
+              },
+              {
+                "name": "net_profit",
+                "type": "float",
+                "unit": null,
+                "desc": "公司净利润(元)"
+              },
+              {
+                "name": "summary",
+                "type": "string",
+                "unit": null,
+                "desc": "公告摘要原文"
+              }
+            ]
+          },
+          "notes": [
+            "2026-12-07 实测 000333/000651 现存行均为 quota 额度公告行；逐笔行 trustee/TRADEDATE 出现时 kind=item",
+            "时点口径：随公告披露更新（announce_date=公告日），非实时快照",
+            "PREYIELD 预期收益率源口径未验证不透出"
+          ],
+          "when_to_use": [
+            "委托理财规模与资金来源",
+            "现金管理额度公告追踪",
+            "理财公告原文摘要"
+          ],
+          "boundary": "含两类行：kind=quota 现金管理额度公告行（受托方/成交日为空，amount=额度上限）与 kind=item 逐笔行；金额=元；公告新→旧。",
+          "docs_visible": true,
+          "example": "cli.equity.query_wealth_mgmt(\"600519\", limit=10)",
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "__r := equity.query_wealth_mgmt(\"600519\", 10)",
+                "return equity.fmt_wealth_mgmt(__r)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          }
+        },
+        {
+          "key": "equity.query_securities",
+          "ns": "equity",
+          "method": "query_securities",
+          "cn": "证券投资多期汇总",
+          "composite": false,
+          "desc": "证券投资多期汇总（持仓数/期末价值/占总资产比/损益）→ DataFrame。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀）"
+            },
+            {
+              "name": "years",
+              "type": "integer",
+              "required": false,
+              "default": "10",
+              "desc": "最近 N 个报告期（1–30，缺省 10）"
+            }
+          ],
+          "intro": [
+            "证券投资敞口场景：每报告期一行（end_date 升序）。`asset_ratio` =期末投资价值占总资产比（小数，已对拍）；源 QMJZTB 字段口径未定 不透出。仅 A 股。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "end_date",
+                "type": "string",
+                "unit": null,
+                "desc": "报告期截止日 YYYY-MM-DD"
+              },
+              {
+                "name": "securities_count",
+                "type": "float",
+                "unit": null,
+                "desc": "持有证券数(只)"
+              },
+              {
+                "name": "market_value",
+                "type": "float",
+                "unit": null,
+                "desc": "期末投资价值合计(元)"
+              },
+              {
+                "name": "asset_ratio",
+                "type": "float",
+                "unit": null,
+                "desc": "占总资产比(小数)"
+              },
+              {
+                "name": "profit",
+                "type": "float",
+                "unit": null,
+                "desc": "年内损益(元)"
+              },
+              {
+                "name": "profit_total",
+                "type": "float",
+                "unit": null,
+                "desc": "损益合计(元)"
+              },
+              {
+                "name": "profit_yoy",
+                "type": "float",
+                "unit": null,
+                "desc": "损益同比(小数)"
+              },
+              {
+                "name": "net_profit",
+                "type": "float",
+                "unit": null,
+                "desc": "公司净利润(元)"
+              },
+              {
+                "name": "net_profit_yoy",
+                "type": "float",
+                "unit": null,
+                "desc": "净利润同比(小数)"
+              }
+            ]
+          },
+          "notes": [
+            "asset_ratio 源 ZQTZBL 小数口径已对拍（中国建筑/美的 2026H1：投资价值/总资产=ZQTZBL 全等）",
+            "源 QMJZTB 与 ZQTZBL 口径不一致（美的 2025 QMJZTB=-0.81 而实际占比为正），QMJZTB 不透出"
+          ],
+          "when_to_use": [
+            "证券投资规模与占总资产比走势",
+            "持仓证券数量变化",
+            "证券投资损益贡献"
+          ],
+          "boundary": "报告期统计（end_date 升序）；asset_ratio=期末投资价值占总资产比（小数，已对拍）；源 QMJZTB 字段口径未定不透出；金额=元、同比=小数。",
+          "docs_visible": true,
+          "example": "cli.equity.query_securities(\"600519\", years=3)",
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "years": 3
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "__r := equity.query_securities(\"600519\", 3)",
+                "return equity.fmt_securities(__r)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          }
+        },
+        {
+          "key": "equity.query_contract_stats",
+          "ns": "equity",
+          "method": "query_contract_stats",
+          "cn": "重大合同年度统计",
+          "composite": false,
+          "desc": "重大合同年度统计（总金额/笔数/占营收比）→ DataFrame。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀）"
+            },
+            {
+              "name": "years",
+              "type": "integer",
+              "required": false,
+              "default": "10",
+              "desc": "最近 N 个年度（1–30，缺省 10）"
+            }
+          ],
+          "intro": [
+            "订单景气度场景：每年度一行（year 升序）。当年未披露完时 `total_amount` 为 None（上年值在 `prev_amount` 滚动）——nil 不补 0。 金额=元、占比/同比=小数。仅 A 股。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "year",
+                "type": "int",
+                "unit": null,
+                "desc": "年度"
+              },
+              {
+                "name": "total_amount",
+                "type": "float",
+                "unit": null,
+                "desc": "当年合同总金额(元)"
+              },
+              {
+                "name": "total_count",
+                "type": "float",
+                "unit": null,
+                "desc": "当年合同总笔数(笔)"
+              },
+              {
+                "name": "amount_yoy",
+                "type": "float",
+                "unit": null,
+                "desc": "合同总金额同比(小数)"
+              },
+              {
+                "name": "ratio_to_prev_revenue",
+                "type": "float",
+                "unit": null,
+                "desc": "合同总金额占上年营收比(小数)"
+              },
+              {
+                "name": "domestic_amount",
+                "type": "float",
+                "unit": null,
+                "desc": "境内合同总金额(元)"
+              },
+              {
+                "name": "domestic_count",
+                "type": "float",
+                "unit": null,
+                "desc": "境内合同总笔数(笔)"
+              },
+              {
+                "name": "prev_amount",
+                "type": "float",
+                "unit": null,
+                "desc": "上年合同总金额(元)"
+              },
+              {
+                "name": "prev_count",
+                "type": "float",
+                "unit": null,
+                "desc": "上年合同总笔数(笔)"
+              },
+              {
+                "name": "revenue",
+                "type": "float",
+                "unit": null,
+                "desc": "当年营业收入(元)"
+              },
+              {
+                "name": "prev_revenue",
+                "type": "float",
+                "unit": null,
+                "desc": "上年营业收入(元)"
+              }
+            ]
+          },
+          "notes": [
+            "601668 实测：2026 行（未披露完）ZJE=nil + ZSL=16、2025 行 ZJE=534.7 亿 + ZSL=35",
+            "多数公司无重大合同披露，空态返空表（600519/000333 实测为空）"
+          ],
+          "when_to_use": [
+            "重大合同年度金额/笔数走势",
+            "合同金额占营收比变化",
+            "订单景气度年度对比"
+          ],
+          "boundary": "年度统计（year 升序）；当年未披露完时 total_amount=nil（上年值在 prev_amount 滚动），nil-not-zero；金额=元、占比/同比=小数。",
+          "docs_visible": true,
+          "example": "cli.equity.query_contract_stats(\"600519\", years=3)",
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "years": 3
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "__r := equity.query_contract_stats(\"600519\", 3)",
+                "return equity.fmt_contract_stats(__r)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          }
+        },
+        {
+          "key": "equity.query_contracts",
+          "ns": "equity",
+          "method": "query_contracts",
+          "cn": "重大合同逐笔明细",
+          "composite": false,
+          "desc": "重大合同逐笔明细（项目中标等）→ DataFrame。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "100",
+              "desc": "最多返回条数（1–200，缺省 100）"
+            },
+            {
+              "name": "year",
+              "type": "integer",
+              "required": false,
+              "default": null,
+              "desc": "按年度过滤（如 2025；None/0=全部）"
+            }
+          ],
+          "intro": [
+            "合同清单场景：行含合同名/类型/对手方/签署单位/金额（结构化字段 常空，金额嵌 `contents` 公告原文，v1 不做文本抽取）；年度+披露日 新→旧；`year` 传 4 位年份过滤（None=全部）。仅 A 股。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "year",
+                "type": "int",
+                "unit": null,
+                "desc": "年度"
+              },
+              {
+                "name": "contract_name",
+                "type": "string",
+                "unit": null,
+                "desc": "合同/项目名称"
+              },
+              {
+                "name": "type_code",
+                "type": "string",
+                "unit": null,
+                "desc": "合同类型码"
+              },
+              {
+                "name": "type_name",
+                "type": "string",
+                "unit": null,
+                "desc": "合同类型名"
+              },
+              {
+                "name": "counterparty",
+                "type": "string",
+                "unit": null,
+                "desc": "交易对手方"
+              },
+              {
+                "name": "counterparty_rel",
+                "type": "string",
+                "unit": null,
+                "desc": "对手方关系"
+              },
+              {
+                "name": "signatory",
+                "type": "string",
+                "unit": null,
+                "desc": "签署/中标单位"
+              },
+              {
+                "name": "signatory_rel",
+                "type": "string",
+                "unit": null,
+                "desc": "签署方关系"
+              },
+              {
+                "name": "amount",
+                "type": "float",
+                "unit": null,
+                "desc": "合同金额(元"
+              },
+              {
+                "name": "ratio_to_revenue",
+                "type": "float",
+                "unit": null,
+                "desc": "占上年营收比(小数)"
+              },
+              {
+                "name": "announce_date",
+                "type": "string",
+                "unit": null,
+                "desc": "披露日 YYYY-MM-DD"
+              },
+              {
+                "name": "abolished",
+                "type": "string",
+                "unit": null,
+                "desc": "是否废止"
+              },
+              {
+                "name": "contents",
+                "type": "string",
+                "unit": null,
+                "desc": "公告原文摘要"
+              }
+            ]
+          },
+          "notes": [
+            "601668 实测 2025 年 35 笔；amount 源 AMOUNTS 常空、金额嵌在 contents 文本（\"项目金额(亿元):47\"）",
+            "时点口径：随公告披露更新（announce_date=披露日），非实时快照",
+            "公告原文（CONTENTS）随行透出是成本大头（含原文页 ≈3-5k EC/调用）"
+          ],
+          "when_to_use": [
+            "重大合同逐笔清单（项目中标等）",
+            "单年度合同明细",
+            "合同对手方/签署单位核查"
+          ],
+          "boundary": "逐笔行（年度+披露日新→旧）；结构化金额常空（金额嵌 contents 文本，v1 不做文本抽取）；type/status 枚举随披露、v1 不做全文搜索；仅 A 股。",
+          "docs_visible": true,
+          "example": "cli.equity.query_contracts(\"600519\", limit=10)",
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "__r := equity.query_contracts(\"600519\", 10, 0)",
+                "return equity.fmt_contracts(__r)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
           }
         },
         {

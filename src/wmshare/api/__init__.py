@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——429 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——447 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -40,7 +40,7 @@ from wmshare.catalog import is_internal_name
 from wmshare.errors import (
     ApiError, CatalogError, DataError, LimitError, ServerError, UsageError, WmshareError)
 from wmshare.units import (apply_facade_units, finish_metric, is_index_symbol,
-                           ledger_convert)
+                           ledger_convert, metric_unit_kind)
 
 # 期货门面的求值锚点（cn 默认锚）与日期归一（client.py 单一事实源）
 from wmshare.client import DEFAULT_SYMBOLS as _DEFAULT_SYMBOLS  # noqa: E402
@@ -3422,6 +3422,17 @@ class EstimatesApi(_Api):
                                  limit=limit, report_type=report_type or ""))
 
 
+def _metric_taxonomy_map(catalog) -> dict:
+    """指标分类 sidecar → {码: 行}（indicator.history 的 scope/window/status 判定源）。"""
+    from pathlib import Path
+    path = Path(catalog.root) / "generated" / "metric_taxonomy.json"
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except OSError:
+        return {}
+    return {r.get("code"): r for r in doc.get("metrics") or [] if r.get("code")}
+
+
 # 截面字段 → 指标码：一一对应且全部经指标目录校验，防止凭空造码。
 # 这些码只有当前值，没有按交易日的历史序列；不据此合成历史宽表。
 #
@@ -3542,6 +3553,110 @@ class IndicatorApi(_Api):
         if not isinstance(values, dict):
             return values
         return {field: values.get(code) for field, code in FINANCIAL_FIELDS.items()}
+
+    def history(self, symbol: str, codes: list[str], freq: str = "annual",
+                periods: int | None = None, *, native: bool = False) -> Any:
+        """指标多期序列（基本面深度指标通用底座）→ DataFrame 长表。
+
+        专业版基本面子页（盈利能力/成长分析/债务安全/现金流量/运营能力等）
+        与主要指标图表的数据底座：按报告期轴（年报轴/季报轴）对任意目录内
+        指标码取多期序列。行 = 期次 × 码（长表，``period`` 升序），每行
+        ``period/end_date/code/value/units``；``units`` 是该码的口径标签
+        （ratio=小数、money=元、multiple=倍、days=天……台账登记码为换算后
+        基础单位）；值为 nil 的期**不出行**（缺行=该期无值，nil-not-zero）。
+
+        拒绝的码（滑期恒定=静默错数据，上游+SDK 双层拦）：``_LAST`` 截面码、
+        分位码（``$PCT_*``）、窗口平均码（``$ROE_AVG3`` 等）、一致预期/DCF
+        现值码（``$FC_*``/``$DCF2*``）、行业/指数聚合码（scope!=stock）。
+        ``$PR_AVG`` 这类含窗口成分的快照码随期可返回，但跨期口径未经逐码
+        认证，谨慎用于时间序列。
+
+        :param symbol: 标的裸码
+        :param codes: 指标码列表（1–40 个；``$`` 前缀可省；用 ``cat.search`` 查码）
+        :param freq: ``"annual"``（年报轴，缺省）或 ``"quarter"``（季报累计披露值）
+        :param periods: 期数——annual 1–16（缺省 10）/ quarter 1–28（缺省 12）
+        :param native: True=保留上游原值与原口径（跳过台账换算与量级守护）
+        :returns: DataFrame · period/end_date/code/value/units
+        """
+        if isinstance(codes, str) or not isinstance(codes, (list, tuple)) \
+                or not 1 <= len(codes) <= 40:
+            raise UsageError(
+                f"codes 需为 1–40 个指标码的列表，收到 {codes!r}", code="range") from None
+        f = str(freq or "annual").strip().lower()
+        if f in ("year", "y"):
+            f = "annual"
+        if f == "q":
+            f = "quarter"
+        if f not in ("annual", "quarter"):
+            raise UsageError(
+                f"freq 只支持 annual/quarter，收到 {freq!r}", code="range") from None
+        cap = 16 if f == "annual" else 28
+        p = (10 if f == "annual" else 12) if periods is None else periods
+        if isinstance(p, bool) or not isinstance(p, int) or not 1 <= p <= cap:
+            raise UsageError(
+                f"periods 只支持 1~{cap}（{f}），收到 {periods!r}", code="range") from None
+        canon: list[str] = []
+        seen: set[str] = set()
+        for c in codes:
+            cc = str(c).strip().upper()
+            if cc.startswith("$"):
+                cc = cc[1:]
+            if not cc:
+                raise UsageError("codes 含空指标码", code="metric") from None
+            if cc not in seen:
+                seen.add(cc)
+                canon.append(cc)
+        tax = _metric_taxonomy_map(self._c.catalog)
+        for cc in canon:
+            full = "$" + cc
+            if self._c.catalog.metric(full) is None:
+                raise CatalogError(
+                    f"未知指标 {full!r}（防编造：用 cat.search 查可用码）", code="metric")
+            row = tax.get(full) or {}
+            if row.get("status") == "dead":
+                raise UsageError(f"{full} 已下线（dead），不提供序列", code="metric") from None
+            if row.get("scope") != "stock":
+                raise UsageError(
+                    f"{full} 是 {row.get('scope') or '非个股'} 聚合码，报告期序列仅支持个股码；"
+                    "行业对比走 screener.query / index 域", code="metric") from None
+            if cc.endswith("_LAST"):
+                raise UsageError(
+                    f"{full} 是最新截面码（_LAST 恒为当前值，不随报告期滑动）；"
+                    f"请去掉 _LAST 用报告期口径码（如 {full} → ${cc[:-5]}）",
+                    code="metric") from None
+            w = row.get("window")
+            if w and w != "none":
+                raise UsageError(
+                    f"{full} 是窗口平均码（window={w}，锚定当前窗口不随报告期滑动）",
+                    code="metric") from None
+        raw_rows = self._c.call("metric.history", sym=symbol, codes=canon,
+                                freq=f, periods=p)
+        if not isinstance(raw_rows, list):
+            return raw_rows
+        out = []
+        for r in raw_rows:
+            if not isinstance(r, dict):
+                continue
+            period_raw = str(r.get("period") or "")
+            period = period_raw.split(":")[0] if f == "annual" \
+                else period_raw.replace(":", "-")
+            vals = r.get("values")
+            if not isinstance(vals, dict):
+                continue
+            for code, v in vals.items():
+                full = code if str(code).startswith("$") else "$" + str(code)
+                meta = self._c.catalog.metric_meta(full)
+                value = finish_metric(v, meta, code=full,
+                                      validate=self._c._validate, native=native)
+                out.append({
+                    "period": period,
+                    "end_date": r.get("end_date"),
+                    "code": full,
+                    "value": value,
+                    "units": "native" if native
+                    else metric_unit_kind(full, tax.get(full)),
+                })
+        return _out(out)
 
     def _eval_metric(self, xs: str, *, symbol: str, label: str,
                      fut_symbol: str | None = None) -> Any:
@@ -4417,6 +4532,34 @@ class EquityApi(_Api):
             alt="cli.intl.query_shareholders（港股主要股东权益披露）")
         return _out(self._c.call("equity.query_holder10", sym=symbol))
 
+    def query_holder10_history(self, symbol: str,
+                               limit_periods: int = 8) -> Any:
+        """十大流通股东多期历史（含加仓/减仓/新进/不变三件套）→ DataFrame。
+
+        筹码变化场景：最近 N 个报告期的十大流通股东，行含期内名次、持股数/
+        流通占比、持股市值、增减状态、较上期变动（股，带符号）、占比环比
+        （小数，0.0613=6.13%）。期次升序、期内名次升序；2026-11-29 起为
+        流通口径。最新一期用 ``query_holder10()``（更省 EC）；本接口成本随
+        ``limit_periods`` 线性增长（8 期约 3 万 EC 量级），按需取数。仅 A 股，
+        港股无同口径。
+
+        :param symbol: 6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀）
+        :param limit_periods: 最近 N 个报告期（1–48，缺省 8）
+        :returns: DataFrame · end_date/rank/holder_name/hold_num/hold_ratio/
+            hold_market_cap/hold_state/hold_num_change/hold_ratio_qoq/
+            shares_type/total_shares
+        """
+        _require_cn_market(
+            self._c, "equity.query_holder10_history",
+            alt="cli.intl.query_shareholders（港股主要股东权益披露）")
+        if isinstance(limit_periods, bool) or not isinstance(limit_periods, int) \
+                or not 1 <= limit_periods <= 48:
+            raise UsageError(
+                f"limit_periods 只支持 1~48，收到 {limit_periods!r}",
+                code="range") from None
+        return _out(self._c.call("equity.query_holder10_history",
+                                 sym=symbol, limit_periods=limit_periods))
+
     def query_holdernum(self, symbol: str) -> Any:
         """最新股东户数（end_date/holder_total_num/hold_focus/avg_hold_amt 单行）。
 
@@ -4701,13 +4844,39 @@ class EquityApi(_Api):
 
     # ---- 高管与股本 ----
     def query_executives(self, symbol: str) -> Any:
-        """高管名册（姓名/职务/薪酬/持股）。
+        """高管名册（姓名/职务/薪酬/持股/履历/角色位）。
 
-        高管档案场景：姓名/职务/薪酬/持股名册——治理研究与激励分析用
-        （薪酬列为元/年，2026-10-28 审计核验）。高管买卖股票的增减持记录
-        见 ``query_exec_change()``。
+        高管档案场景：姓名/职务/薪酬/持股/履历名册——治理研究与激励分析用
+        （薪酬列为元/年，2026-10-28 审计核验）。2026-12-07 起 CN 新增
+        ``rank_code``/角色位（``is_director`` 等）/``hold_ratio``（小数）/
+        ``hold_market_cap``/``industry``/``report_date``/``resume`` 字段；
+        HK/US 新字段多为 null（源缺失）。高管买卖股票的逐笔记录用
+        ``query_exec_change_history()``；名册不返回累计增减持金额。
         """
         return _out(self._c.call("equity.query_executives", sym=symbol))
+
+    def query_staff(self, symbol: str, years: int = 10) -> Any:
+        """员工构成（年度；人数/专业构成/学历/母子公司/人效）→ DataFrame。
+
+        员工结构与投入效率场景：员工总数、生产/销售/技术/财务/行政构成、
+        学历结构、母子公司/离退休人数，以及人均营收/人均净利/人均薪酬
+        （金额=元、人效=元/人）。只取 Q4 年报档，``year`` 升序；字段名逐家
+        披露不同，脚本已做候选键兼容，缺数为 null 不补 0。仅 A 股：
+        ``statements.ops("notes.staff")`` 是 rptdom 提取口径（覆盖极窄），
+        与本接口全市场口径不同，勿混用。
+
+        :param symbol: 6 位 A 股代码
+        :param years: 最近 N 个年报期（1–30，缺省 10）
+        :returns: DataFrame · year/date/total/production/sales/technical/
+            financial/admin/other/phd/master/bachelor/associate/education_basic/
+            parent/subsidiary/retired/revenue/net_profit/salary_total/
+            revenue_per_head/profit_per_head/salary_per_head
+        """
+        if isinstance(years, bool) or not isinstance(years, int) \
+                or not 1 <= years <= 30:
+            raise UsageError(f"years 只支持 1~30，收到 {years!r}",
+                             code="range") from None
+        return _out(self._c.call("equity.query_staff", sym=symbol, years=years))
 
     def query_exec_change(self, symbol: str) -> Any:
         """高管增减持最新一行（日期/高管/变动股数/均价）。
@@ -4729,6 +4898,149 @@ class EquityApi(_Api):
         """
         return self._c.call("equity.query_exec_change_at", sym=symbol,
                             annual=annual, sampling=sampling)
+
+    def query_exec_change_history(self, symbol: str, limit: int = 120) -> Any:
+        """高管逐笔增减持历史（含关联人/交易方式/结存）→ DataFrame。
+
+        高管交易复盘场景：逐笔事件（``end_date`` 升序），含执行人、职位、
+        与执行人关系（本人/配偶/兄弟姐妹…）、交易方式、带符号变动股数、
+        均价、变动金额与结存股数。金额=``change_num × avg_price``（减持为
+        负，缺均价为 null）。与股东增减持页（``holdertrade.by_symbol``，
+        公告日口径、无关联关系维度）不是同一口径，同一笔数字可能不同；
+        最新单条用 ``query_exec_change()``。仅 A 股，``limit`` 上限 200。
+
+        :param symbol: 6 位 A 股代码
+        :param limit: 最近 N 笔事件（1–200，缺省 120）
+        :returns: DataFrame · end_date/holder_name/executive_name/job_title/
+            executive_relation/trade_way/direction/change_num/avg_price/
+            amount/after_hold_num
+        """
+        if isinstance(limit, bool) or not isinstance(limit, int) \
+                or not 1 <= limit <= 200:
+            raise UsageError(f"limit 只支持 1~200，收到 {limit!r}",
+                             code="range") from None
+        return _out(self._c.call("equity.query_exec_change_history",
+                                 sym=symbol, limit=limit))
+
+    # ---- 公司投资 / 重大合同（2026-12-07，F10 披露口径；金额=元、率=小数）----
+
+    def query_raise_projects(self, symbol: str, limit: int = 100) -> Any:
+        """募集资金项目清单（募投投向/计划 vs 实际投入）→ DataFrame。
+
+        募资用途核查场景：逐项目行（公告新→旧），plan_invest/actual_invest
+        为元——承诺 vs 实际投入的差额即进度缺口。转债募投走
+        ``cbond.projects``；收益率字段源口径未验证不透出。仅 A 股。
+
+        :param symbol: 6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀）
+        :param limit: 最多返回条数（1–200，缺省 100）
+        :returns: DataFrame · item_name/plan_invest/actual_invest/notice_date/
+            build_period/recovery_period
+        """
+        _require_cn_market(self._c, "equity.query_raise_projects")
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 200:
+            raise UsageError(
+                f"limit 只支持 1~200，收到 {limit!r}", code="range") from None
+        return _out(self._c.call("equity.query_raise_projects", sym=symbol, limit=limit))
+
+    def query_lt_equity(self, symbol: str, years: int = 10) -> Any:
+        """长期股权投资多期统计（持股家数/账面价值/占比/损益）→ DataFrame。
+
+        对外投资布局场景：每报告期一行（end_date 升序；断年缺口如实缺行）。
+        ``asset_ratio`` =期末账面占总资产比（小数，已对拍）；金额=元、
+        同比=小数。仅 A 股。
+
+        :param symbol: 6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀）
+        :param years: 最近 N 个报告期（1–30，缺省 10）
+        :returns: DataFrame · end_date/hold_companies/book_value/year_profit/
+            profit_total/profit_yoy/net_profit/net_profit_yoy/asset_ratio
+        """
+        _require_cn_market(self._c, "equity.query_lt_equity")
+        if isinstance(years, bool) or not isinstance(years, int) or not 1 <= years <= 30:
+            raise UsageError(
+                f"years 只支持 1~30，收到 {years!r}", code="range") from None
+        return _out(self._c.call("equity.query_lt_equity", sym=symbol, years=years))
+
+    def query_wealth_mgmt(self, symbol: str, limit: int = 100) -> Any:
+        """委托理财逐笔（含现金管理额度公告行）→ DataFrame。
+
+        现金管理追踪场景：行含 ``kind``——``quota``=额度公告行（受托方为空、
+        amount=额度上限）、``item``=逐笔行；amount 为元；公告新→旧；
+        ``summary`` 为公告原文摘要。预期收益率源口径未验证不透出。仅 A 股。
+
+        :param symbol: 6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀）
+        :param limit: 最多返回条数（1–500，缺省 100）
+        :returns: DataFrame · announce_date/report_period/year/product/kind/
+            amount/funds_source/progress/currency/trustee/income/net_asset/
+            net_profit/summary
+        """
+        _require_cn_market(self._c, "equity.query_wealth_mgmt")
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
+            raise UsageError(
+                f"limit 只支持 1~500，收到 {limit!r}", code="range") from None
+        return _out(self._c.call("equity.query_wealth_mgmt", sym=symbol, limit=limit))
+
+    def query_securities(self, symbol: str, years: int = 10) -> Any:
+        """证券投资多期汇总（持仓数/期末价值/占总资产比/损益）→ DataFrame。
+
+        证券投资敞口场景：每报告期一行（end_date 升序）。``asset_ratio``
+        =期末投资价值占总资产比（小数，已对拍）；源 QMJZTB 字段口径未定
+        不透出。仅 A 股。
+
+        :param symbol: 6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀）
+        :param years: 最近 N 个报告期（1–30，缺省 10）
+        :returns: DataFrame · end_date/securities_count/market_value/
+            asset_ratio/profit/profit_total/profit_yoy/net_profit/net_profit_yoy
+        """
+        _require_cn_market(self._c, "equity.query_securities")
+        if isinstance(years, bool) or not isinstance(years, int) or not 1 <= years <= 30:
+            raise UsageError(
+                f"years 只支持 1~30，收到 {years!r}", code="range") from None
+        return _out(self._c.call("equity.query_securities", sym=symbol, years=years))
+
+    def query_contract_stats(self, symbol: str, years: int = 10) -> Any:
+        """重大合同年度统计（总金额/笔数/占营收比）→ DataFrame。
+
+        订单景气度场景：每年度一行（year 升序）。当年未披露完时
+        ``total_amount`` 为 None（上年值在 ``prev_amount`` 滚动）——nil 不补 0。
+        金额=元、占比/同比=小数。仅 A 股。
+
+        :param symbol: 6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀）
+        :param years: 最近 N 个年度（1–30，缺省 10）
+        :returns: DataFrame · year/total_amount/total_count/amount_yoy/
+            ratio_to_prev_revenue/domestic_amount/domestic_count/prev_amount/
+            prev_count/revenue/prev_revenue
+        """
+        _require_cn_market(self._c, "equity.query_contract_stats")
+        if isinstance(years, bool) or not isinstance(years, int) or not 1 <= years <= 30:
+            raise UsageError(
+                f"years 只支持 1~30，收到 {years!r}", code="range") from None
+        return _out(self._c.call("equity.query_contract_stats", sym=symbol, years=years))
+
+    def query_contracts(self, symbol: str, limit: int = 100,
+                        year: int | None = None) -> Any:
+        """重大合同逐笔明细（项目中标等）→ DataFrame。
+
+        合同清单场景：行含合同名/类型/对手方/签署单位/金额（结构化字段
+        常空，金额嵌 ``contents`` 公告原文，v1 不做文本抽取）；年度+披露日
+        新→旧；``year`` 传 4 位年份过滤（None=全部）。仅 A 股。
+
+        :param symbol: 6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀）
+        :param limit: 最多返回条数（1–200，缺省 100）
+        :param year: 按年度过滤（如 2025；None/0=全部）
+        :returns: DataFrame · year/contract_name/type_code/type_name/
+            counterparty/counterparty_rel/signatory/signatory_rel/amount/
+            ratio_to_revenue/announce_date/abolished/contents
+        """
+        _require_cn_market(self._c, "equity.query_contracts")
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 200:
+            raise UsageError(
+                f"limit 只支持 1~200，收到 {limit!r}", code="range") from None
+        y = int(year or 0)
+        if y < 0 or y > 2100:
+            raise UsageError(
+                f"year 需为 4 位年份或 None，收到 {year!r}", code="range") from None
+        return _out(self._c.call("equity.query_contracts", sym=symbol,
+                                 limit=limit, year=y))
 
     def query_capital_change(self, symbol: str) -> Any:
         """股本结构最新一行（总股本/流通股本）。
@@ -6752,6 +7064,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("fundamentals", "indicator", "metrics", "批量取指标", "指标代码批量直查"),
     ("fundamentals", "indicator", "basic", "每日估值当前截面", "指标代码批量直查"),
     ("fundamentals", "indicator", "financials", "财务指标当前截面", "指标代码批量直查"),
+    ("fundamentals", "indicator", "history", "指标多期序列", "metric.history"),
     ("fundamentals", "segments", "products", "分产品收入构成", "segments.query_products"),
     ("fundamentals", "segments", "business", "分业务收入构成", "segments.query_business"),
     ("fundamentals", "segments", "region", "境内外分部", "segments.query_region"),
@@ -6838,6 +7151,8 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("reference", "info", "profile", "公司档案摘要", "档案指标（$NAME 等）"),
     # ---- equity：全部 query_*（fmt_* 规范化工具经属性直达）----
     ("reference", "equity", "query_holder10", "最新一期十大股东", "equity.query_holder10"),
+    ("reference", "equity", "query_holder10_history", "十大流通股东多期历史",
+     "equity.query_holder10_history"),
     ("reference", "equity", "query_holdernum", "最新股东户数", "equity.query_holdernum"),
     ("reference", "equity", "query_holdernum_history", "股东户数历史",
      "equity.query_holdernum_history"),
@@ -6870,9 +7185,24 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("reference", "equity", "query_litigation", "诉讼记录", "equity.query_litigation"),
     ("reference", "equity", "query_violation", "违规处罚", "equity.query_violation"),
     ("reference", "equity", "query_executives", "高管名册", "equity.query_executives"),
+    ("reference", "equity", "query_staff", "员工构成（年度）", "equity.query_staff"),
     ("reference", "equity", "query_exec_change", "高管增减持最新", "equity.query_exec_change"),
     ("reference", "equity", "query_exec_change_at", "指定报告期增减持",
      "equity.query_exec_change_at"),
+    ("reference", "equity", "query_exec_change_history", "高管逐笔增减持历史",
+     "equity.query_exec_change_history"),
+    ("reference", "equity", "query_raise_projects", "募集资金项目",
+     "equity.query_raise_projects"),
+    ("reference", "equity", "query_lt_equity", "长期股权投资多期统计",
+     "equity.query_lt_equity"),
+    ("reference", "equity", "query_wealth_mgmt", "委托理财逐笔",
+     "equity.query_wealth_mgmt"),
+    ("reference", "equity", "query_securities", "证券投资多期汇总",
+     "equity.query_securities"),
+    ("reference", "equity", "query_contract_stats", "重大合同年度统计",
+     "equity.query_contract_stats"),
+    ("reference", "equity", "query_contracts", "重大合同逐笔明细",
+     "equity.query_contracts"),
     ("reference", "equity", "query_capital_change", "股本结构最新",
      "equity.query_capital_change"),
     ("reference", "equity", "query_capital_change_at", "指定报告期股本",
@@ -7266,6 +7596,17 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "台账码换算与量级守护批量读",
         ],
         "boundary": ("返回 {code: value}；精选/台账码带换算与量级守护；仍是单票接口（多票循环按票计费）。"),
+    },
+    ("indicator", "history"): {
+        "when_to_use": [
+            "盈利/成长/偿债等指标最近几年的年报序列",
+            "基本面指标按报告期的走势画图",
+            "自选指标码的多期取数（cat.search 选码后取史）",
+            "季节性观察（quarter 频累计披露值）",
+        ],
+        "boundary": ("报告期口径序列，不是日频估值序列（走 valuation.daily_basic / index.trend）；"
+                     "_LAST 截面码、分位/窗口平均/一致预期/DCF/行业聚合码会被拒绝；"
+                     "单季差分口径不做（quarter 为披露累计值）；指数/行业键不支持。"),
     },
     ("info", "profile"): {
         "when_to_use": [

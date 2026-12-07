@@ -359,6 +359,7 @@ _COST_FRIENDLY_ALIASES: dict[str, str] = {
     "macro.reserves": "reserve.list",
     "macro.reserves_asof": "reserve.asof",
     "macro.reserves_history": "reserve.query",
+    "indicator.history": "metric.history",
     "moneyflow.live": "moneyflow.query_last_live",
     "notice.categories": "notice.type_keys",
     "notice.category_regex": "notice.type_regex",
@@ -756,6 +757,65 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
                    note=f"按返回期数线性：8 期冷 ≈2,000 / 热 ≈800 EC，95 期冷 ≈1.6 万 / 热 ≈1,850 EC"
                         f"（实测 2026-11-23）；此 limit={n} 冷态 ≈{800 + n * 170} EC，"
                         "复跑走 fmt 指纹缓存；单票上限 300 期（上游档宽）")
+    elif name == "equity.query_exec_change_history":
+        n = rows or p.get("limit") or 120
+        out.update(ec_lo=int(n * 10), ec_hi=int(n * 120), model="estimate",
+                   note=f"逐笔事件按行计费：专业版页面实测 ≈90 EC/行（{n} 行≈{n * 90}）；"
+                        "SDK 端到端待 live 校准（2026-12-07 调研快照）")
+    elif name == "equity.query_holder10_history":
+        n = int(p.get("limit_periods") or 8)
+        out.update(ec_lo=int(n * 5_000), ec_hi=int(n * 9_000), model="estimate",
+                   note=f"按 {n} 期估算：专业版页面实测 3 期 8,159 / 12 期 43,159 / "
+                        "20 期 87,859 / 48 期 344,912 EC（2026-12-07）；SDK 端到端待校准")
+    elif name == "equity.query_staff":
+        n = int(p.get("years") or 10)
+        out.update(ec_lo=int(n * 100), ec_hi=int(n * 300), model="estimate",
+                   note=f"按 {n} 年估算：2026-12-07 probe 2 期×7 指标 205 EC；"
+                        "SDK 端到端待 live 校准")
+    elif name == "metric.history":
+        codes = p.get("codes") or []
+        n_codes = len(codes) if isinstance(codes, (list, tuple)) else 1
+        freq = str(p.get("freq") or "annual").lower()
+        n = int(p.get("periods") or (10 if freq == "annual" else 12))
+        values = n_codes * n
+        out.update(ec_lo=100 + int(values * 8), ec_hi=100 + int(values * 13),
+                   model="estimate",
+                   note=f"按值计费（{n_codes} 码×{n} 期={values} 值）：2026-12-07 远程实测 "
+                        "600519 10 码×14 期 1,176 EC（cn）/ 2,599 EC（hk）≈8–13 EC/值；"
+                        "结果按 asof 指纹缓存，复跑近零")
+    elif name == "equity.query_raise_projects":
+        out.update(ec_lo=200, ec_hi=2_000, model="estimate",
+                   note="逐项目文档直读（金额已是元），limit 下推 store；"
+                        "2026-12-07 probe 单票 1 行全链 ≈500 EC 量级；SDK 端到端待校准")
+    elif name == "equity.query_lt_equity":
+        n = int(p.get("years") or 10)
+        out.update(ec_lo=200 + int(n * 30), ec_hi=200 + int(n * 120),
+                   model="estimate",
+                   note=f"按报告期文档直读（{n} 期）；2026-12-07 probe 3 期全链 ≈500 EC；"
+                        "SDK 端到端待校准")
+    elif name == "equity.query_wealth_mgmt":
+        n = int(p.get("limit") or 100)
+        out.update(ec_lo=int(n * 20), ec_hi=int(n * 60), model="estimate",
+                   note=f"逐笔文档直读、summary 含公告原文（{n} 行）；"
+                        "2026-12-07 probe 000333 9 行额度档 ≈700 EC；SDK 端到端待校准")
+    elif name == "equity.query_securities":
+        n = int(p.get("years") or 10)
+        out.update(ec_lo=200 + int(n * 30), ec_hi=200 + int(n * 120),
+                   model="estimate",
+                   note=f"按报告期文档直读（{n} 期）；SDK 端到端待校准")
+    elif name == "equity.query_contract_stats":
+        n = int(p.get("years") or 10)
+        out.update(ec_lo=200 + int(n * 30), ec_hi=200 + int(n * 120),
+                   model="estimate",
+                   note=f"按年度文档直读（{n} 期）；2026-12-07 probe 601668 2 年档 ≈300 EC；"
+                        "SDK 端到端待校准")
+    elif name == "equity.query_contracts":
+        n = int(p.get("limit") or 100)
+        out.update(ec_lo=500 + int(n * 20), ec_hi=5_000 + int(n * 60),
+                   model="estimate",
+                   note=f"逐笔文档直读、contents 含公告原文是成本大头（{n} 行）；"
+                        f"year 过滤需全集（单票 <500 行）；2026-12-07 probe 601668 含原文页 ≈3–5k EC；"
+                        "SDK 端到端待校准")
     elif name in {"board.moneyflow", "board.moneyflow_last"}:
         # 实测（2026-11-23 live，limit=20）：ths_concept 冷 16,137 → 热 185；
         # dc 冷 53,663 → 热 185（整档行数与冷态成本成正比）。
@@ -1379,6 +1439,8 @@ def _public_pool_disabled(env: dict[str, str]) -> bool:
 # 语义与 LimitError 一致、零 EC。帽值以服务端常量为准（holdertrade.MAX_SYMBOL_LIMIT）。
 _FACADE_LIMIT_CAPS: dict[str, int] = {
     "holdertrade.by_symbol": 200,
+    "equity.query_exec_change_history": 200,
+    "equity.query_contracts": 200,
 }
 
 

@@ -2,7 +2,7 @@
 
 **编号即学习路径**：每个脚本独立可跑；输出里的数值都带单位注释——读输出就能学会
 「率/分位=小数（0.0396 = 3.96%）、金额=元、量=股」的基础口径。
-43 个示例的测试策略：4 个纯离线在 CI 里子进程真实执行（02/03/09/12）；其余在 CI
+46 个示例的测试策略：4 个纯离线在 CI 里子进程真实执行（02/03/09/12）；其余在 CI
 注入离线回放夹具端到端跑 `main(cli)`（签名/输出不回退）；20 号在免注册回落关闭时
 走确定性的降级路径。运行时统一 `main(cli=None)`，无凭证自动免注册免费试用。
 可放心照抄。
@@ -67,6 +67,11 @@ export WMSHARE_CLIENT_ID=... WMSHARE_CLIENT_SECRET=...   # 长期额度：配置
 | 42 | `42_statements_ops.py` | 2026-12 经营域二维表（年报经营数据第五张表） | 免注册/凭证 | 先 `ops_domains()` 枚举白名单入册面再 `ops(symbol, domain)` 点查（domain 只认白名单，fin.*/未知域上游拒绝）；columns 列目录含声明族键 unit（储量=吨、采购金额=元）；rows **null=未披露或未过单位门（诚实空），勿当 0**；无行返回 `{error: NO_ROWS}` 空态合同；≈7.2k~8.4k EC/卡 | API·财务章（statements.ops/ops_domains）、BACKLOG（域覆盖现状）、LIMITS |
 
 | 43 | `43_text_corpus.py` | 2026-12 财经语料三面（联播/互动易/7x24 快讯元数据流） | 免注册/凭证 | 三面**只透元数据行**（联播 content、问答正文、快讯 summary/rich_text 均仅 raw 留存）；联播 2016-02 起有档、无档日诚实空数组；快讯=最新流语义（≈15 分钟滚动窗，limit 不加回看深度；源 B 行仅时间骨架；source=`sl`/`em`/空=双源合并）；联播点查 ≈65~96 EC、互动易/快讯 memo 热 ≈30 EC（互动易冷首查可达 ≈2 万 EC） | API·财经语料章（text.*）、DATA_CALENDAR（更新时点）、LIMITS |
+
+| 44 | `44_exec_staff_holders.py` | 2026-12 专业版高管员工/股东多期数据面 | 免注册/凭证 | 高管逐笔增减持=exchangehold 交易截止日口径（含关联人/交易方式，与 holdertrade 公告日口径不同）；员工构成只取 Q4 年报、金额=元/人效=元/人（指标标签「亿/万」是展示值）；十大流通股东多期 hold_ratio/qoq=小数，成本随 limit_periods 线性（8 期约 3 万 EC），最新一期用 query_holder10 更省 | API·参考数据章（equity 三面）、BACKLOG（员工/高管口径边界） |
+
+| 45 | `45_indicator_history.py` | 2026-12 指标多期序列（基本面深度指标通用底座） | 免注册/凭证 | 报告期轴（年报/季报累计）对任意目录内指标码取多期长表（period 升序、逐码 units 口径列）；`_LAST`/分位/窗口平均/一致预期/DCF/行业聚合码 fail-fast 拒绝（滑期恒定=静默错数据）；nil 不出行（缺行=该期无值）；成本 ≈8–13 EC/值、结果按披露进度缓存 | API·指标层章（indicator.history）、INDICATORS（选码） |
+| 46 | `46_company_investment.py` | 2026-12 公司投资四页 / 重大合同两页 | 免注册/凭证 | 金额一律=元（页面亿元是前端换算）、率=小数；委托理财行分 kind=quota 额度公告与 item 逐笔两类；重大合同当年未披露完 total_amount=None（上年值滚动在 prev_amount）、结构化金额常空（金额嵌 contents 文本）；六面 A 股口径、空态诚实空表 | API·参考数据章（equity 六面）、BACKLOG |
 
 ## 约定（新增示例请遵守）
 

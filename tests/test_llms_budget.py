@@ -34,7 +34,7 @@ def test_full_text_has_brief_and_respects_budget():
 def test_indicators_full_text_is_not_inlined():
     mod = _load()
     assert "docs/INDICATORS.md" not in mod.FULL_PARTS
-    assert mod.FULL_SIZE_BUDGET < 615_000  # 内联 226 KB 会直接击穿（硬顶随预算提额同步：…2026-12-05 文档规范批 600K；2026-12-07 B1 语料批 cli.text 三面前置提额 615K）
+    assert mod.FULL_SIZE_BUDGET < 630_000  # 见 tools/gen_llms.py 同步注释  # 内联 226 KB 会直接击穿（硬顶随预算提额同步：…2026-12-07 B1 语料批 615K；同日指标序列+公司投资/合同 7 面入册提额 630K）
     content = mod.build_llms_full_txt()
     assert "## 4. 股票指标码" not in content  # INDICATORS 全文的独有 H2
 

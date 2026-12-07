@@ -1031,7 +1031,9 @@ def build_fields_json() -> str:
 
 API_PACK_OUT = REPO / "docs" / "api_pack.json"
 API_PACK_SAMPLES = REPO / "docs" / "api_pack_samples.json"
-API_PACK_BUDGET = 1_700_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+API_PACK_BUDGET = 1_745_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+# 1,710,000 → 1,745,000（2026-12-07 指标序列 + 公司投资/合同 7 面入册后 1,734,799B）。
+# 2026-12-07：1.70M→1.71M——本批新增 3 接口 + 高管名册 11 字段（实测 1,703,077B）。
 # 1.6M 定于结构化文档批前；2026-12-05 文档规范批（when_to_use/boundary/options 全量
 # 料源 + 丢段恢复）+4.5KB 预算上探触顶，上调至 1.7M——超限语义不变（失控即失败）。
 # 900K 定于示例 826K 时代；2026-12-01 G5-A fields 补齐批为 10 接口新增 returns

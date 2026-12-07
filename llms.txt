@@ -1,6 +1,6 @@
 # wmshare
 
-> 覆盖 A 股、港股、美股的 Python 财经数据 SDK：33 个数据域、429 个底层函数、2990 个指标码、231 个核心接口 + 23 个组合接口（共 254 个 friendly API）。BSD-3-Clause 开源；取数需开放平台凭证（环境变量 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。
+> 覆盖 A 股、港股、美股的 Python 财经数据 SDK：33 个数据域、447 个底层函数、2990 个指标码、241 个核心接口 + 23 个组合接口（共 264 个 friendly API）。BSD-3-Clause 开源；取数需开放平台凭证（环境变量 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。
 
 ## Docs
 
@@ -12,12 +12,12 @@
 - [指标库 INDICATORS](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/INDICATORS.md)：全量指标码按族导航——命名语法、11 组精选口径、死码清单与场景速查（先查码，禁止自算已有指标）
 - [指标单页索引](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/indicators/README.md)：逐码一页（类型/市场/单位/取数示例），长尾检索与 AI 引用入口
 - [AI 用法](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)：MCP server、skill、文档上下文与报错驱动的 Agent 接入路径
-- [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)：231 个核心接口 + 23 个组合接口的参数 / 返回 / 单位口径（字段字典 [fields.json](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/fields.json)）
+- [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)：241 个核心接口 + 23 个组合接口的参数 / 返回 / 单位口径（字段字典 [fields.json](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/fields.json)）
 - [限制与配额](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/LIMITS.md)：单次/批量/限流/重试硬限制、先估后取（`cli.cost_estimate`）与取数配方
 - [错误码](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/ERRORS.md)：异常层级 + 全部 `code`（含义/可重试/处理）
 - [数据日历](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/DATA_CALENDAR.md)：各数据集更新频率与过期阈值；[兼容政策](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/COMPATIBILITY.md)：弃用窗口与迁移表
 - [Agent Skill](https://raw.githubusercontent.com/open-winmale/wmshare/main/src/wmshare/skills/wmshare/SKILL.md)：随包分发的 agent 用法合同（目录先行、单位铁律、决策树、坑位）
-- [可运行示例](https://raw.githubusercontent.com/open-winmale/wmshare/main/examples/README.md)：43 个编号示例（全部支持演示客户端离线试跑），CI 端到端覆盖
+- [可运行示例](https://raw.githubusercontent.com/open-winmale/wmshare/main/examples/README.md)：46 个编号示例（全部支持演示客户端离线试跑），CI 端到端覆盖
 - [CHANGELOG](https://raw.githubusercontent.com/open-winmale/wmshare/main/CHANGELOG.md)：版本历史
 
 ## Key Concepts
@@ -103,7 +103,7 @@
 
 ## 单位与守护声明（机器可读）
 
-> 共 124 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
+> 共 127 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
 
 - `blocktrade.by_date`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
 - `blocktrade.by_symbol`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
@@ -135,9 +135,11 @@
 - `cbond.quote_list`: {"ranges": {"coupon_ir": [0, 0.15], "premium_ratio": [-100, 1000]}, "units": {"coupon_ir": "percent", "premium_ratio": "percent"}}
 - `equity.query_capital_change`: {"ranges": {"free_shares": [0, 10000000000000.0], "total_shares": [0, 10000000000000.0]}}
 - `equity.query_concert`: {"ranges": {"hold_ratio": [0, 1]}, "units": {"hold_ratio": "percent"}}
-- `equity.query_executives`: {"ranges": {"hold_num": [0, 10000000000.0], "salary": [0, 100000000.0]}}
+- `equity.query_exec_change_history`: {"ranges": {"after_hold_num": [0, 100000000000.0], "amount": [-1000000000000.0, 1000000000000.0], "avg_price": [0, 100000.0], "change_num": [-10000000000.0, 10000000000.0]}}
+- `equity.query_executives`: {"ranges": {"age": [0, 120], "hold_market_cap": [0, 1000000000000000.0], "hold_num": [0, 10000000000.0], "hold_ratio": [0, 1], "rank_code": [0, 10000], "salary": [0, 100000000.0]}}
 - `equity.query_hgt`: {"ranges": {"add_shares_pct": [-1, 50], "free_shares_ratio": [0, 20], "total_shares_ratio": [0, 20]}, "units": {"add_shares_pct": "percent"}}
 - `equity.query_holder10`: {"ranges": {"hold_num_ratio": [0, 1]}}
+- `equity.query_holder10_history`: {"ranges": {"hold_market_cap": [0, 1000000000000000.0], "hold_num": [0, 100000000000.0], "hold_num_change": [-100000000000.0, 100000000000.0], "hold_ratio": [0, 1], "hold_ratio_qoq": [-10000.0, 10000.0], "rank": [0, 100], "total_shares": [0, 10000000000000.0]}}
 - `equity.query_holdernum`: {"ranges": {"avg_free_shares": [0, 10000000000.0], "avg_freeshares_ratio": [-1, 1], "avg_hold_amt": [0, 1000000000.0], "freehold_ratio_total": [0, 1], "hold_ratio_total": [0, 1], "total_num_ratio": [-1, 1]}}
 - `equity.query_holdernum_history`: {"ranges": {"avg_free_shares": [0, 10000000000.0], "avg_freeshares_ratio": [-2, 3], "avg_hold_amt": [0, 1000000000.0], "freehold_ratio_total": [0, 1], "hold_ratio_total": [0, 1], "holder_total_num": [0, 100000000.0], "price": [0, 10000.0], "total_num_ratio": [-1, 100000.0]}}
 - `equity.query_institution_detail`: {"ranges": {"free_shares_ratio": [0, 1], "total_shares_ratio": [0, 1]}, "units": {"free_shares_ratio": "percent", "total_shares_ratio": "percent"}}
@@ -150,6 +152,7 @@
 - `equity.query_release`: {"ranges": {"total_shares_ratio": [0, 1], "unlimited_ratio": [0, 5]}}
 - `equity.query_release_batches`: {"ranges": {"a20_pct": [-100, 10000.0], "able_wan": [0, 1000000000.0], "b20_pct": [-100, 10000.0], "cap_yi": [0, 10000000.0], "free_pct": [0, 100000.0], "price": [0, 100000.0], "total_pct": [0, 100]}}
 - `equity.query_reorg`: {"ranges": {"transfer_ratio": [0, 1]}, "units": {"transfer_ratio": "percent"}}
+- `equity.query_staff`: {"ranges": {"admin": [0, 10000000.0], "associate": [0, 10000000.0], "bachelor": [0, 10000000.0], "education_basic": [0, 10000000.0], "financial": [0, 10000000.0], "master": [0, 10000000.0], "net_profit": [-10000000000000.0, 10000000000000.0], "other": [0, 10000000.0], "parent": [0, 10000000.0], "phd": [0, 10000000.0], "production": [0, 10000000.0], "profit_per_head": [-1000000000.0, 1000000000.0], "retired": [0, 10000000.0], "revenue": [-10000000000000.0, 10000000000000.0], "revenue_per_head": [-1000000000.0, 1000000000.0], "salary_per_head": [-1000000000.0, 1000000000.0], "salary_total": [-10000000000000.0, 10000000000000.0], "sales": [0, 10000000.0], "subsidiary": [0, 10000000.0], "technical": [0, 10000000.0], "total": [0, 10000000.0], "year": [1990, 2100]}}
 - `equity.query_violation`: {"ranges": {"punish_amt": [0, 100000000000.0]}}
 - `estimates.query_forecast`: {"ranges": {"eps1": [0, 10000.0], "eps2": [0, 10000.0], "eps3": [0, 10000.0], "eps4": [0, 10000.0], "pe1": [0, 10000.0], "pe2": [0, 10000.0], "pe3": [0, 10000.0], "pe4": [0, 10000.0]}}
 - `estimates.query_forecast_detail`: {"ranges": {"eps1": [0, 10000.0], "eps2": [0, 10000.0], "eps3": [0, 10000.0], "eps4": [0, 10000.0], "pe1": [0, 10000.0], "pe2": [0, 10000.0], "pe3": [0, 10000.0], "pe4": [0, 10000.0]}}

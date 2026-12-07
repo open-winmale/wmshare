@@ -17,7 +17,9 @@ ALL_FNS = sorted(n for names in CAT.functions_by_domain().values() for n in name
 # 语义敏感参数的合法样例值（其余按类型生成）
 SAMPLES = {
     "symbol": "600519", "sym": "600519", "stk": "600519", "syms": ["600519"],
-    "code": "$PE_TTM_LAST", "codes": ["$PE_TTM_LAST", "$ROE_TTM_LAST"],
+    # indicator.history（4.21.0）拒绝 _LAST 截面码（滑期恒定=静默错数据）——
+    # 样例码必须用报告期口径码；_LAST 码的守护语义由 test_indicator_* 专项断言
+    "code": "$PE_TTM", "codes": ["$PE_TTM", "$ROE_TTM"],
     "begin": "2026-01-01", "end": "2026-03-31",
     "from_date": "2026-01-01", "to_date": "2026-03-31",
     "domain": "fin.income_statement", "type_key": "annual", "kind": "annual",

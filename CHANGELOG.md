@@ -9,6 +9,73 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.21.0] - 2026-12-07
+
+**Dream 专业版批：高管员工 / 股东多期 / 指标序列 / 公司投资（11 新面 + 名册字段扩展）**：
+把平台专业版「高管员工」「股东股权」「公司投资」「重大合同」页面与基本面 14 子页
+共同依赖的指标多期序列补进 SDK——`indicator.history` 通用底座（任意目录内指标码按
+年报/季报轴取多期长表）、公司投资四页 + 重大合同两页六面；高管逐笔增减持全史、
+员工构成年度序列、十大流通股东多期三件套；高管名册补履历/角色位/持股比例字段。
+目录 33 域 / 441 函数，inventory 464（含 23 helper），示例课程 46。
+
+### Added
+
+- **`cli.indicator.history(symbol, codes, freq="annual", periods=None)`**：指标多期
+  序列通用底座（专业版基本面 14 子页与主要指标图表的数据源）。报告期轴
+  （年报=Q4 轴 / 季报=披露累计值），长表 `period/end_date/code/value/units`
+  period 升序；逐码台账换算并附 units 口径列；nil 不出行（缺行=该期无值）。
+  `_LAST` 截面码 / 分位 / 窗口平均 / 一致预期 / DCF / 行业聚合码 fail-fast 拒绝
+  （滑期恒定=静默错数据，2026-12-07 逐族实测）。成本 ≈8–13 EC/值
+  （10 码×14 期实测 1,176 EC），结果按披露进度（asof）缓存。
+- **`cli.equity.query_raise_projects(symbol, limit=100)`**：募集资金项目清单
+  （募投名称/计划 vs 实际投入/公告日/建设周期，公告新→旧；金额=元）。
+- **`cli.equity.query_lt_equity(symbol, years=10)`**：长期股权投资多期统计
+  （持股家数/期末账面/损益/占总资产比，end_date 升序）。
+- **`cli.equity.query_wealth_mgmt(symbol, limit=100)`**：委托理财逐笔，行分
+  `kind=quota` 现金管理额度公告行（受托方空、amount=额度上限）与 `kind=item`
+  逐笔行；含公告原文摘要。
+- **`cli.equity.query_securities(symbol, years=10)`**：证券投资多期汇总
+  （持仓数/期末价值/占总资产比/损益；源 QMJZTB 口径未定不透出）。
+- **`cli.equity.query_contract_stats(symbol, years=10)`**：重大合同年度统计
+  （总金额/笔数/占上年营收比；当年未披露完 total_amount=null、上年值滚动在
+  prev_amount，nil-not-zero）。
+- **`cli.equity.query_contracts(symbol, limit=100, year=None)`**：重大合同逐笔
+  明细（合同名/类型/对手方/签署单位/披露日；结构化金额常空——金额嵌 contents
+  文本，v1 不做文本抽取）；年度+披露日新→旧，year 过滤。
+  以上六面均为 A 股口径（F10 披露口径，store alt.bssaa 直读），空态诚实空表。
+
+- **`cli.equity.query_exec_change_history(symbol, limit=120)`**：高管逐笔增减持
+  全史（`end_date` 升序）。含执行人/职位/与执行人关系（本人/配偶…）/交易方式/
+  带符号变动股数/均价/变动金额/结存股数。金额缺均价为 null；方向按带符号股数，
+  0 量为 null。与 `holdertrade.by_symbol`（公告日口径、无关联关系维度）不是
+  同一口径；最新单条仍用 `query_exec_change`。仅 A 股，limit ≤200。
+- **`cli.equity.query_staff(symbol, years=10)`**：员工构成年度序列（仅 Q4 年报）。
+  员工总数/生产/销售/技术/财务/行政/其他、学历五项、母子公司/离退休人数，以及
+  人均营收/人均净利/人均薪酬（金额=元、人效=元/人；源指标标签的「亿/万」是展示值）。
+  字段名逐家不同按候选键兼容；缺数 null 不补 0。仅 A 股。
+- **`cli.equity.query_holder10_history(symbol, limit_periods=8)`**：十大流通股东
+  多期（期次升序、期内名次升序），含持股数/流通占比/持股市值/增减状态
+  （加仓/减仓/新进/不变）/较上期变动/占比环比。`hold_ratio`/`hold_ratio_qoq`
+  均为小数；成本随期数线性（8 期约 3 万 EC 量级），最新一期用 `query_holder10`
+  更省。仅 A 股。
+
+### Changed
+
+- **`cli.equity.query_executives` 字段扩展（CN）**：新增 `rank_code`（职务层级码）、
+  `position_type_code`、`is_director/is_supervisor/is_executive`、`hold_ratio`（小数，
+  源百分数点 ÷100）、`hold_market_cap`、`industry`、`report_date`、`resume`、
+  `incumbent_date`。HK/US 新字段多为 null（源缺失）；名册不返回累计增减持金额
+  （逐笔用 `query_exec_change_history`）。normalizer 缓存键定向升级 `executives_v2`，
+  旧 v3 档不再污染。
+- `api_pack` 预算 1.70M→1.71M、`llms-full` 预算 610K→614K（本批料源增长；
+  硬顶 615K 不变）。
+
+### Fixed
+
+- `equity.fmt_executives` / `equity.fmt_exec_change_history` / `equity.fmt_holder10_history`
+  的窄 normalizer：比例/增减字段按小数口径归一，非数字字符串（不变/新进）为 null，
+  缺失不补 0。
+
 ## [4.20.1] - 2026-12-07
 
 **修复示例与离线夹具的返回形态漂移（无接口语义变更）**：`cli.text` 三面门面

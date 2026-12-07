@@ -20,7 +20,7 @@
 
 ## 单位与守护声明（机器可读）
 
-> 共 124 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
+> 共 127 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
 
 - `blocktrade.by_date`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
 - `blocktrade.by_symbol`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
@@ -52,9 +52,11 @@
 - `cbond.quote_list`: {"ranges": {"coupon_ir": [0, 0.15], "premium_ratio": [-100, 1000]}, "units": {"coupon_ir": "percent", "premium_ratio": "percent"}}
 - `equity.query_capital_change`: {"ranges": {"free_shares": [0, 10000000000000.0], "total_shares": [0, 10000000000000.0]}}
 - `equity.query_concert`: {"ranges": {"hold_ratio": [0, 1]}, "units": {"hold_ratio": "percent"}}
-- `equity.query_executives`: {"ranges": {"hold_num": [0, 10000000000.0], "salary": [0, 100000000.0]}}
+- `equity.query_exec_change_history`: {"ranges": {"after_hold_num": [0, 100000000000.0], "amount": [-1000000000000.0, 1000000000000.0], "avg_price": [0, 100000.0], "change_num": [-10000000000.0, 10000000000.0]}}
+- `equity.query_executives`: {"ranges": {"age": [0, 120], "hold_market_cap": [0, 1000000000000000.0], "hold_num": [0, 10000000000.0], "hold_ratio": [0, 1], "rank_code": [0, 10000], "salary": [0, 100000000.0]}}
 - `equity.query_hgt`: {"ranges": {"add_shares_pct": [-1, 50], "free_shares_ratio": [0, 20], "total_shares_ratio": [0, 20]}, "units": {"add_shares_pct": "percent"}}
 - `equity.query_holder10`: {"ranges": {"hold_num_ratio": [0, 1]}}
+- `equity.query_holder10_history`: {"ranges": {"hold_market_cap": [0, 1000000000000000.0], "hold_num": [0, 100000000000.0], "hold_num_change": [-100000000000.0, 100000000000.0], "hold_ratio": [0, 1], "hold_ratio_qoq": [-10000.0, 10000.0], "rank": [0, 100], "total_shares": [0, 10000000000000.0]}}
 - `equity.query_holdernum`: {"ranges": {"avg_free_shares": [0, 10000000000.0], "avg_freeshares_ratio": [-1, 1], "avg_hold_amt": [0, 1000000000.0], "freehold_ratio_total": [0, 1], "hold_ratio_total": [0, 1], "total_num_ratio": [-1, 1]}}
 - `equity.query_holdernum_history`: {"ranges": {"avg_free_shares": [0, 10000000000.0], "avg_freeshares_ratio": [-2, 3], "avg_hold_amt": [0, 1000000000.0], "freehold_ratio_total": [0, 1], "hold_ratio_total": [0, 1], "holder_total_num": [0, 100000000.0], "price": [0, 10000.0], "total_num_ratio": [-1, 100000.0]}}
 - `equity.query_institution_detail`: {"ranges": {"free_shares_ratio": [0, 1], "total_shares_ratio": [0, 1]}, "units": {"free_shares_ratio": "percent", "total_shares_ratio": "percent"}}
@@ -67,6 +69,7 @@
 - `equity.query_release`: {"ranges": {"total_shares_ratio": [0, 1], "unlimited_ratio": [0, 5]}}
 - `equity.query_release_batches`: {"ranges": {"a20_pct": [-100, 10000.0], "able_wan": [0, 1000000000.0], "b20_pct": [-100, 10000.0], "cap_yi": [0, 10000000.0], "free_pct": [0, 100000.0], "price": [0, 100000.0], "total_pct": [0, 100]}}
 - `equity.query_reorg`: {"ranges": {"transfer_ratio": [0, 1]}, "units": {"transfer_ratio": "percent"}}
+- `equity.query_staff`: {"ranges": {"admin": [0, 10000000.0], "associate": [0, 10000000.0], "bachelor": [0, 10000000.0], "education_basic": [0, 10000000.0], "financial": [0, 10000000.0], "master": [0, 10000000.0], "net_profit": [-10000000000000.0, 10000000000000.0], "other": [0, 10000000.0], "parent": [0, 10000000.0], "phd": [0, 10000000.0], "production": [0, 10000000.0], "profit_per_head": [-1000000000.0, 1000000000.0], "retired": [0, 10000000.0], "revenue": [-10000000000000.0, 10000000000000.0], "revenue_per_head": [-1000000000.0, 1000000000.0], "salary_per_head": [-1000000000.0, 1000000000.0], "salary_total": [-10000000000000.0, 10000000000000.0], "sales": [0, 10000000.0], "subsidiary": [0, 10000000.0], "technical": [0, 10000000.0], "total": [0, 10000000.0], "year": [1990, 2100]}}
 - `equity.query_violation`: {"ranges": {"punish_amt": [0, 100000000000.0]}}
 - `estimates.query_forecast`: {"ranges": {"eps1": [0, 10000.0], "eps2": [0, 10000.0], "eps3": [0, 10000.0], "eps4": [0, 10000.0], "pe1": [0, 10000.0], "pe2": [0, 10000.0], "pe3": [0, 10000.0], "pe4": [0, 10000.0]}}
 - `estimates.query_forecast_detail`: {"ranges": {"eps1": [0, 10000.0], "eps2": [0, 10000.0], "eps3": [0, 10000.0], "eps4": [0, 10000.0], "pe1": [0, 10000.0], "pe2": [0, 10000.0], "pe3": [0, 10000.0], "pe4": [0, 10000.0]}}
@@ -228,8 +231,8 @@
 
 ## 包含什么数据
 
-随包离线目录：**33 个数据域 · 429 个底层函数 · 2990 个指标代码**
-（上游 inventory 446 = 429 对外 + 17 个 internal helper）；友好层 **231 个核心接口**，
+随包离线目录：**33 个数据域 · 447 个底层函数 · 2990 个指标代码**
+（上游 inventory 464 = 447 对外 + 17 个 internal helper）；友好层 **241 个核心接口**，
 按使用视角组织为 11 个指标组、78 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
 
@@ -361,7 +364,7 @@ wmshare index trend --keys index.hs300,index.csi500 --out trend.md   # PE/PB 历
 wmshare call kline.query_bars sym=600519 limit=30 --json             # 其余函数透传
 ```
 
-系统学一遍：43 个编号示例见 [examples/](https://raw.githubusercontent.com/open-winmale/wmshare/main/examples/README.md)（入门 → 进阶 → 生产 → AI →
+系统学一遍：46 个编号示例见 [examples/](https://raw.githubusercontent.com/open-winmale/wmshare/main/examples/README.md)（入门 → 进阶 → 生产 → AI →
 成品出口，CI 端到端覆盖）；完整指南见 [GUIDE.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/GUIDE.md)。
 
 <!-- mcp-name: io.github.open-winmale/wmshare -->
@@ -391,8 +394,8 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
 ## 给 AI / Agent
 
 - **先查目录再写代码**：`python3 -c "import wmshare; print(wmshare.load().search('股息'))"`
-- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 254 个 friendly API**
-  （228 登记 + 23 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
+- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 264 个 friendly API**
+  （234 登记 + 23 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
   配置：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`
   （提示后粘贴 API Key，`wmshare-mcp doctor` 体检）；最小配置
   `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。接入路径见 [AI.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)。
@@ -558,7 +561,7 @@ cat.metrics_in_group("dividend")                         # 指标组内全部精
 | 行业目录 / 行业成分 | `cli.stocks.industries(1)`（申万/恒生；美股目录树暂缺）/ `cli.stocks.industry_members("银行")`（中文名或代码 S48） |
 | 少量标的单批（≤500） | `cli.call_batch("kline.snapshot", ["600519", "000001"])` 或任意单标的接口传 list：`cli.kline.last(["600519", "000001"])`；`to_df()` 出每标的一行长表 |
 
-完整 231 个核心接口 + 23 个组合接口（可转债 3 + 回测 1 + 报表 9〔三加一 + 附注明细/覆盖角标 + 会计政策卡 + 经营域目录/二维表卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与
+完整 241 个核心接口 + 23 个组合接口（可转债 3 + 回测 1 + 报表 9〔三加一 + 附注明细/覆盖角标 + 会计政策卡 + 经营域目录/二维表卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与
 docs/API.md（参考）；pip 用户用 `cat.search(...)` / `cat.function(...)` 查（同一份合同）。
 全量指标码（2990 个）按数据类型分章的导航、命名语法与死码清单见 docs/INDICATORS.md（生成物）。
 
@@ -671,7 +674,7 @@ cp -r "$(python3 -c 'import wmshare; print(wmshare.skill_dir())')" ~/.agents/ski
 
 本指南是 **how-to + 解释层**：会做什么 → 怎么做好。其他层各有其位——
 教程看 [README](https://raw.githubusercontent.com/open-winmale/wmshare/main/README.md) 与 [examples/](https://raw.githubusercontent.com/open-winmale/wmshare/main/examples/README.md)（可运行课程），
-接口参考看 [API.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)（按资产类别分章的 231 个核心接口，生成物），
+接口参考看 [API.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)（按资产类别分章的 241 个核心接口，生成物），
 AI 用法看 [AI.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)。
 
 > 代码块里的输出注释都是**真实运行结果**（2026-10-29，cn 市场，免费档凭证），
@@ -708,9 +711,9 @@ export WMSHARE_CLIENT_ID=<AppId> WMSHARE_CLIENT_SECRET=<API Key>
 
 ### 2.1 双层 API：门面 + 目录
 
-- **门面层** `cli.<命名空间>.<方法>()`：35 个命名空间、231 个核心接口，方法名动宾化可猜
+- **门面层** `cli.<命名空间>.<方法>()`：35 个命名空间、241 个核心接口，方法名动宾化可猜
   （`kline.bars`、`dividend.yield_ttm`、`screener.screen_limit_up`）。
-- **目录层** `cli.call("<域>.<函数名>", ...)`：429 个底层函数按目录合同直调，
+- **目录层** `cli.call("<域>.<函数名>", ...)`：447 个底层函数按目录合同直调，
   参数名以 `cat.function(name)["params"]` 为准。**取数优先走门面**——门面带默认值、
   上限预检与成本估算；`cli.call` 直调会绕过这些保护，参数（尤其 `limit`）自行负责。
   门面未包装的函数经属性直达
@@ -1745,7 +1748,7 @@ wmshare 取数代码**。优先用 MCP；没有 MCP 时用 skill 或文档上下
 - **目录先行**：指标码与函数可编程检索（`cat.search("中文")`），AI 不需要"背"接口，
   查一下再用；编造的码在发请求前就被 `CatalogError` 拦下。
 - **本地 MCP server**：29 个 task tools 覆盖发现、行情、财务、治理、披露、收息、估值、
-  ETF、回测、宏观、龙虎榜、期货、公告结构化与批量；全部 254 个 friendly API（231 登记 +
+  ETF、回测、宏观、龙虎榜、期货、公告结构化与批量；全部 264 个 friendly API（241 登记 +
   23 个组合接口）均可经 `wmshare_call(mode="api")` 兜底（macro 长尾与
   `cbond.article/figures` 仅网关路径）。输出统一 units/rows/next_action。
   结果是**结构化行数组**（DataFrame 在 MCP 边界统一转 records，NaN/NaT→null，
@@ -1907,7 +1910,7 @@ python3 -c "import wmshare; print(wmshare.load().metric('\$PE_TTM_LAST'))"
 
 <!-- GENERATED by tools/gen_api_docs.py — do not hand-edit -->
 
-共 **33** 个数据域 · **231** 个核心接口 · **11** 个指标组（指标目录全量 2990 个指标代码）；全量 429 个底层函数见文末折叠附录。核心接口按资产类别分章，每接口一节（输入参数 / 输出字段 / 示例）。
+共 **33** 个数据域 · **241** 个核心接口 · **11** 个指标组（指标目录全量 2990 个指标代码）；全量 447 个底层函数见文末折叠附录。核心接口按资产类别分章，每接口一节（输入参数 / 输出字段 / 示例）。
 
 ## 能力总览
 
@@ -1938,7 +1941,7 @@ python3 -c "import wmshare; print(wmshare.load().metric('\$PE_TTM_LAST'))"
 | `market.text`（财经语料） | 指定日期新闻联播条目（元数据）、互动易问答元数据、7x24 快讯元数据（双源） | date=YYYY-MM-DD |
 | `market.toplist`（龙虎榜） | 指定交易日龙虎榜、单票上榜历史 | date=YYYY-MM-DD |
 | `fund.estimates`（盈利预测与研报） | 机构盈利预测、盈利预测明细、评级统计、研报列表（个股/行业/策略/宏观） | eps=元/股；money=元（归母净利润）；pe=倍（预测市盈率） |
-| `fund.indicators`（指标层） | 指标组：估值、盈利与回报（含杜邦）、成长、营收与利润规模、现金流… | ratio=小数（如 0.332 = 33.2%；指标层比率统一为小数，不是 15.0=15%）；money=元（与报表/资金流同口径；精选指标声明了量级守护范围） |
+| `fund.indicators`（指标层） | 指标多期序列（基本面深度指标通用底座） | ratio=小数（如 0.332 = 33.2%；指标层比率统一为小数，不是 15.0=15%）；money=元（与报表/资金流同口径；精选指标声明了量级守护范围） |
 | `fund.segments`（经营分部） | 产品/商品分部、业务线分部、主营标签占比、地区/境内外分部、经营分部截面快照… | money=元（分部收入 tr / 成本 cost 原币口径，实测元；tr_text 为披露展示串如「2334.83亿」）；ratio=小数（占比 ratio/pct、毛利率 margin、同比 yoy；0.332 = 33.2%） |
 | `fund.statements`（财务报表） | 三报表科目×期次透视、报表可用年报（Q4 档，降序）、合并 vs 母公司报表比较、三表目录树视图（树序 + 比率/占比行）、审计意见（Q4 年轴）… | amount=报表原币（CN=元，HK=港币，US=美元）；ratio=小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）；period=报告期（年-采样，如 2024-Q4 / 2024 年报） |
 | `fund.valuation`（每日估值） | 个股每日估值序列、多票每日估值序列 | pe_ttm=倍（MV ÷ NPTS_TTM，公告日 TTM）；pb=倍（MV ÷ 净资产，公告日时点前向填充）；ps=倍（MV ÷ TR_TTM）；pr=倍（PE_TTM ÷ ROE_TTM ÷ 100，市赚率）；total_mv=元（**当日**不复权收盘 × **当日**总股份，变更日含当日生效）；circ_mv=元（**当日**不复权收盘 × **当日无限售股份**——自由流通口径，2026-11-26 起）；turnover_rate=小数（0.012 = 1.2%）；dv_ttm=小数（0.03 = 3%，DPS_TTM ÷ CLOSE）；total_share=股（当日总股本）；float_share=股（当日**无限售股份**——自由流通股本，2026-11-26 起；早年档位无该字段时回退「流通股份」） |
@@ -1949,7 +1952,7 @@ python3 -c "import wmshare; print(wmshare.load().metric('\$PE_TTM_LAST'))"
 | `disc.notice`（公告） | 单票公告列表、近期公告（全市场）、按类别查公告、指定日期公告、按日期区间查公告… | window=枚举 "7d"\|"1m"\|"3m"\|"6m"\|"1y"\|"3y"\|"5y" 或天数整数；date=YYYY-MM-DD |
 | `disc.pdf_doc`（公告 PDF 全文） | PDF 文档检索、读 PDF 提取正文、读财报 markdown/经营评述、PDF 文档状态、按原文链接定位文档… | date=YYYY-MM-DD；text=预览正文默认前 4000 字（TEXT_PREVIEW），截断时 text_truncated=true |
 | `disc.workout`（契约套利） | 进行中契约套利看板、单票契约套利条款 | price=元（公告对价/现价） |
-| `corp.equity`（股东与股本） | 最新一期十大流通股东、最新股东户数、股东户数历史序列、主要股东质押明细、公司质押比例… | ratio=小数（比例字段以各函数 units 声明为准：上游 fmt 部分接口已预换算小数、 部分仍为百分数——2026-10-28 全量审计逐函数核验，勿按字段名臆断）；money=元（持股市值/质押市值/回购金额等，披露源口径）；shares=股（持股数/解禁数量/质押数量）；price=元（交易均价/回购价） |
+| `corp.equity`（股东与股本） | 最新一期十大流通股东、十大流通股东多期历史、最新股东户数、股东户数历史序列、主要股东质押明细… | ratio=小数（比例字段以各函数 units 声明为准：上游 fmt 部分接口已预换算小数、 部分仍为百分数——2026-10-28 全量审计逐函数核验，勿按字段名臆断）；money=元（持股市值/质押市值/回购金额等，披露源口径）；shares=股（持股数/解禁数量/质押数量）；price=元（交易均价/回购价） |
 | `market.fx`（外汇汇率） | 最新汇率、汇率日线序列、在库币种清单、汇率区间日线 | date=YYYY-MM-DD |
 | `market.intl`（港美股披露） | 港股CCASS持仓、港股主要股东、港股机构评级、港股盈利预测、港股盈利预测明细… | shares=股（持股数/沽空量）；ratio=小数（占比字段已由百分数换算）；price=披露币种（目标价/发行价随市场币种，不做汇率换算） |
 | `market.macro`（宏观） | 宏观时序、宏观 as-of 单点、宏观原生点列、宏观指标原生采样频率、中债收益率按曲线名+期限… | value=上游原值（宏观指标为原生口径，非全库小数比率口径；见 notes） |
@@ -2005,7 +2008,7 @@ cat.function("bonus.snapshot_yield_ttm")["params"]   # 函数合同：参数/返
 
 **三原则**：① 批次只能同一市场（跨市场混批 SDK 直接报错）；② 容错用批级`on_batch_error="skip"`（跳过失败批继续），**不要**用 `call_batch(on_error="skip")`——它是票级逐票请求，会放大请求数正好制造 429；③ 单批撞 `CALC_LIMIT_EXCEEDED`（算力超限）减小 `batch_size`，遇 429 停止并按消息里的 `codes[done:]` 续跑。
 
-**指标码不是批量 `name`**：`name` 必须是目录函数名（429 个，如 `kline.snapshot`），传 `indicator.get` 会报 CatalogError。一票多码用 `cli.indicator.metrics(sym, codes)`；全市场指标码没有批量入口，需逐票调用（指标取数是按 `(标的, 码)` 寻址，不是按标的切片）。
+**指标码不是批量 `name`**：`name` 必须是目录函数名（447 个，如 `kline.snapshot`），传 `indicator.get` 会报 CatalogError。一票多码用 `cli.indicator.metrics(sym, codes)`；全市场指标码没有批量入口，需逐票调用（指标取数是按 `(标的, 码)` 寻址，不是按标的切片）。
 
 ```python
 codes = [r["symbol"] for r in cli.stocks.list()]      # 全市场代码池（A 股 5,375 家）
@@ -7370,7 +7373,7 @@ cli.estimates.query_reports("600519", limit=10)
 **示例**
 
 ```python
-cli.indicator.get("600519", code="$PE_TTM_LAST")
+cli.indicator.get("600519", code="$PE_TTM")
 ```
 
 #### `cli.indicator.metrics` — 批量取指标
@@ -7391,7 +7394,7 @@ cli.indicator.get("600519", code="$PE_TTM_LAST")
 **示例**
 
 ```python
-cli.indicator.metrics("600519", codes=["$PE_TTM_LAST", "$ROE_TTM_LAST"])
+cli.indicator.metrics("600519", codes=["$PE_TTM", "$ROE_TTM"])
 ```
 
 #### `cli.indicator.basic` — 每日估值当前截面
@@ -7428,6 +7431,43 @@ cli.indicator.basic("600519")
 
 ```python
 cli.indicator.financials("600519")
+```
+
+#### `cli.indicator.history` — 指标多期序列
+
+指标多期序列（基本面深度指标通用底座）→ DataFrame 长表。
+
+**适用场景**
+
+- 盈利/成长/偿债等指标最近几年的年报序列
+- 基本面指标按报告期的走势画图
+- 自选指标码的多期取数（cat.search 选码后取史）
+- 季节性观察（quarter 频累计披露值）
+
+**边界**：报告期口径序列，不是日频估值序列（走 valuation.daily_basic / index.trend）；_LAST 截面码、分位/窗口平均/一致预期/DCF/行业聚合码会被拒绝；单季差分口径不做（quarter 为披露累计值）；指数/行业键不支持。
+
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | 是 | — | 标的裸码 |
+| `codes` | array | 是 | — | 指标码列表（1–40 个；``$`` 前缀可省；用 ``cat.search`` 查码） |
+| `freq` | string | 否 | `'annual'` | ``"annual"``（年报轴，缺省）或 ``"quarter"``（季报累计披露值）<br>取值：`annual`—年报轴（该票全部 Q4，取最近 N 期）、`quarter`—季报轴（披露累计值） |
+| `periods` | integer | 否 | `None` | 期数——annual 1–16（缺省 10）/ quarter 1–28（缺省 12） |
+| `native` | boolean | 否 | `False` | True=保留上游原值与原口径（跳过台账换算与量级守护） |
+
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `period` | string | 报告期（annual=YYYY / quarter=YYYY-Qn） |
+| `end_date` | string | 报告日 YYYY-MM-DD |
+| `values` | object | 指标值映射（键=$指标码，随入参 codes 变化；nil 不出键=该期无值；率=小数/额=元/量=股，门面逐码台账换算并附 units 列） |
+
+**示例**
+
+```python
+cli.indicator.history("600519", codes=["$PE_TTM", "$ROE_TTM"])
 ```
 
 ---
@@ -9051,7 +9091,7 @@ cli.dividend.rating_all()
 **示例**
 
 ```python
-cli.dividend.calendar(codes=["$PE_TTM_LAST", "$ROE_TTM_LAST"])
+cli.dividend.calendar(codes=["$PE_TTM", "$ROE_TTM"])
 ```
 
 #### `cli.dividend.decomp` — 持有收益拆解
@@ -9206,6 +9246,48 @@ deep = cli.dividend.diagnose("600519", include_history=True)  # 逐票带分红�
 
 ```python
 cli.equity.query_holder10("600519")
+```
+
+#### `cli.equity.query_holder10_history` — 十大流通股东多期历史
+
+十大流通股东多期历史（含加仓/减仓/新进/不变三件套）→ DataFrame。
+
+**适用场景**
+
+- 十大流通股东最近几期的变化
+- 股东加仓/减仓/新进/不变三件套
+- 筹码集中度多期对比
+- 某股东连续几期增持还是减持
+
+**边界**：最新一期用 query_holder10（更省 EC）；本接口按 limit_periods 多期取数，成本随期数线性增长（8 期约 3 万 EC 量级），按需取数；港股无同口径。
+
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | 是 | — | 6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀） |
+| `limit_periods` | integer | 否 | `8` | 最近 N 个报告期（1–48，缺省 8） |
+
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `end_date` | string | — | — | 截止日期 |
+| `rank` | int? | — | [0, 100] | 期内名次 |
+| `holder_name` | string | — | — | 股东名称 |
+| `hold_num` | float? | — | [0, 1e+11] | 持股数量（股） |
+| `hold_ratio` | float? | — | [0, 1] | 占流通股本比例（小数） |
+| `hold_market_cap` | float? | — | [0, 1e+15] | 持股市值（元） |
+| `hold_state` | string? | — | — | 增减状态（加仓/减仓/新进/不变） |
+| `hold_num_change` | float? | — | [-1e+11, 1e+11] | 较上期变动（股，带符号） |
+| `hold_ratio_qoq` | float? | — | [-10000, 10000] | 占比环比（小数，0.0613=6.13%） |
+| `shares_type` | string? | — | — | 股份类型 |
+| `total_shares` | float? | — | [0, 1e+13] | 总股本（股） |
+
+**示例**
+
+```python
+cli.equity.query_holder10_history("600519")
 ```
 
 #### `cli.equity.query_holdernum` — 最新股东户数
@@ -9924,7 +10006,7 @@ cli.equity.query_violation("600519", limit=10)
 
 #### `cli.equity.query_executives` — 高管名册
 
-高管名册（姓名/职务/薪酬/持股）。
+高管名册（姓名/职务/薪酬/持股/履历/角色位）。
 
 **输入参数**
 
@@ -9938,19 +10020,85 @@ cli.equity.query_violation("600519", limit=10)
 |---|---|---|---|---|
 | `person_name` | string | — | — | 姓名 |
 | `position` | string? | — | — | 职位 |
+| `position_type_code` | string? | — | — | 职务类型码 |
+| `rank_code` | int? | — | [0, 10000] | 职务层级码 |
+| `is_director` | bool? | — | — | 是否董事 |
+| `is_supervisor` | bool? | — | — | 是否监事 |
+| `is_executive` | bool? | — | — | 是否高管 |
 | `sex` | string? | — | — | 性别 |
 | `high_degree` | string? | — | — | 学历 |
-| `age` | int? | — | — | 年龄 |
+| `age` | int? | — | [0, 120] | 年龄 |
 | `salary` | float? | — | [0, 1e+08] | 薪酬（元） |
-| `incumbent_time` | string? | — | — | 任职起始日 |
+| `incumbent_date` | string? | — | — | 任职起始日 |
+| `incumbent_time` | string? | — | — | 任职时间文本 |
 | `birth_year` | int? | — | — | 出生年份 |
 | `nationality` | string | — | — | 国籍 |
 | `hold_num` | float? | — | [0, 1e+10] | 持股数（股） |
+| `hold_ratio` | float? | — | [0, 1] | 持股比例（小数） |
+| `hold_market_cap` | float? | — | [0, 1e+15] | 持股市值（元） |
+| `industry` | string? | — | — | 二级行业 |
+| `report_date` | string? | — | — | 记录报告日 |
+| `resume` | string? | — | — | 简历 |
 
 **示例**
 
 ```python
 cli.equity.query_executives("600519")
+```
+
+#### `cli.equity.query_staff` — 员工构成（年度）
+
+员工构成（年度；人数/专业构成/学历/母子公司/人效）→ DataFrame。
+
+**适用场景**
+
+- 员工总数与专业构成（生产/销售/技术/财务/行政）
+- 学历结构多年变化
+- 人效与薪酬趋势（人均营收/人均净利/人均薪酬）
+- 员工构成年度序列
+- 母子公司/离退休人数
+
+**边界**：仅 A 股；statements.ops("notes.staff") 是 rptdom 提取口径（覆盖极窄），本接口读 m_employee 全市场；HK 员工自由键值不提供 typed 接口。
+
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | 是 | — | 6 位 A 股代码 |
+| `years` | integer | 否 | `10` | 最近 N 个年报期（1–30，缺省 10） |
+
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `year` | int | — | [1990, 2100] | 年份 |
+| `date` | string | — | — | 报告日 |
+| `total` | float? | — | [0, 1e+07] | 员工总数（人） |
+| `production` | float? | — | [0, 1e+07] | 生产人员（人） |
+| `sales` | float? | — | [0, 1e+07] | 销售人员（人） |
+| `technical` | float? | — | [0, 1e+07] | 技术人员（人） |
+| `financial` | float? | — | [0, 1e+07] | 财务人员（人） |
+| `admin` | float? | — | [0, 1e+07] | 行政人员（人） |
+| `other` | float? | — | [0, 1e+07] | 其他人员（人） |
+| `phd` | float? | — | [0, 1e+07] | 博士（人） |
+| `master` | float? | — | [0, 1e+07] | 硕士（人） |
+| `bachelor` | float? | — | [0, 1e+07] | 本科（人） |
+| `associate` | float? | — | [0, 1e+07] | 专科（人） |
+| `education_basic` | float? | — | [0, 1e+07] | 高中及以下（人） |
+| `parent` | float? | — | [0, 1e+07] | 母公司在职员工（人） |
+| `subsidiary` | float? | — | [0, 1e+07] | 主要子公司在职员工（人） |
+| `retired` | float? | — | [0, 1e+07] | 离退休（人） |
+| `revenue` | float? | — | [-1e+13, 1e+13] | 营业总收入（元） |
+| `net_profit` | float? | — | [-1e+13, 1e+13] | 净利润（元） |
+| `salary_total` | float? | — | [-1e+13, 1e+13] | 薪酬总额（元） |
+| `revenue_per_head` | float? | — | [-1e+09, 1e+09] | 人均营业总收入（元/人） |
+| `profit_per_head` | float? | — | [-1e+09, 1e+09] | 人均净利润（元/人） |
+| `salary_per_head` | float? | — | [-1e+09, 1e+09] | 人均薪酬（元/人） |
+
+**示例**
+
+```python
+cli.equity.query_staff("600519", years=3)
 ```
 
 #### `cli.equity.query_exec_change` — 高管增减持最新
@@ -10003,6 +10151,291 @@ cli.equity.query_exec_change("600519")
 
 ```python
 cli.equity.query_exec_change_at("600519", annual=2024, sampling="Q4")
+```
+
+#### `cli.equity.query_exec_change_history` — 高管逐笔增减持历史
+
+高管逐笔增减持历史（含关联人/交易方式/结存）→ DataFrame。
+
+**适用场景**
+
+- 这只票高管逐笔增减持全史
+- 高管及关联人（配偶/兄弟姐妹）买卖明细
+- 高管减持密度与连续减持复盘
+- 大宗交易/二级市场买卖的方式区分
+
+**边界**：最新单条用 query_exec_change；股东口径用 holdertrade.by_symbol（公告日、无关联关系维度，两页同一笔数字可能不同）；limit 上限 200，逐笔按事件计费；事件为交易截止日 END_DATE 口径，数据截至 as_of 以返回为准。
+
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | 是 | — | 6 位 A 股代码 |
+| `limit` | integer | 否 | `120` | 最近 N 笔事件（1–200，缺省 120） |
+
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `end_date` | string | — | — | 截止日期 |
+| `holder_name` | string? | — | — | 持股人名称 |
+| `executive_name` | string? | — | — | 执行人名称 |
+| `job_title` | string? | — | — | 职位 |
+| `executive_relation` | string? | — | — | 与执行人关系 |
+| `trade_way` | string? | — | — | 交易方式 |
+| `direction` | string? | — | — | 方向（增持/减持） |
+| `change_num` | float? | — | [-1e+10, 1e+10] | 变动数量（股，带符号） |
+| `avg_price` | float? | — | [0, 100000] | 交易均价（元） |
+| `amount` | float? | — | [-1e+12, 1e+12] | 变动金额（元，带符号；缺均价为 null） |
+| `after_hold_num` | float? | — | [0, 1e+11] | 结存股数（股） |
+
+**示例**
+
+```python
+cli.equity.query_exec_change_history("600519", limit=10)
+```
+
+#### `cli.equity.query_raise_projects` — 募集资金项目
+
+募集资金项目清单（募投投向/计划 vs 实际投入）→ DataFrame。
+
+**适用场景**
+
+- 募投项目投向与投入进度
+- 定增/配股资金用途核查
+- 募集资金承诺 vs 实际投入对比
+
+**边界**：仅披露的募集资金项目清单（历史全量，公告新→旧）；金额=元；YIELD 收益率源口径未验证不透出；转债募投走 cbond.projects。
+
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | 是 | — | 6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀） |
+| `limit` | integer | 否 | `100` | 最多返回条数（1–200，缺省 100） |
+
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `item_name` | string | 项目名称 |
+| `plan_invest` | float? | 计划投资金额(元) |
+| `actual_invest` | float? | 实际投入金额(元) |
+| `notice_date` | string? | 公告日 YYYY-MM-DD |
+| `build_period` | float? | 建设周期(年) |
+| `recovery_period` | float? | 投资回收期(年) |
+
+**示例**
+
+```python
+cli.equity.query_raise_projects("600519", limit=10)
+```
+
+#### `cli.equity.query_lt_equity` — 长期股权投资多期统计
+
+长期股权投资多期统计（持股家数/账面价值/占比/损益）→ DataFrame。
+
+**适用场景**
+
+- 长期股权投资规模与占比走势
+- 对外投资布局（持股家数）变化
+- 股权投资损益贡献
+
+**边界**：报告期统计（每期一档，end_date 升序；断年缺口如实缺行）；asset_ratio=期末账面占总资产比（小数，已对拍）；金额=元、同比=小数。
+
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | 是 | — | 6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀） |
+| `years` | integer | 否 | `10` | 最近 N 个报告期（1–30，缺省 10） |
+
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `end_date` | string | 报告期截止日 YYYY-MM-DD |
+| `hold_companies` | float? | 持股公司家数(家) |
+| `book_value` | float? | 期末账面价值合计(元) |
+| `year_profit` | float? | 年内损益(元) |
+| `profit_total` | float? | 损益合计(元) |
+| `profit_yoy` | float? | 损益同比(小数) |
+| `net_profit` | float? | 公司净利润(元) |
+| `net_profit_yoy` | float? | 净利润同比(小数) |
+| `asset_ratio` | float? | 期末账面占总资产比(小数) |
+
+**示例**
+
+```python
+cli.equity.query_lt_equity("600519", years=3)
+```
+
+#### `cli.equity.query_wealth_mgmt` — 委托理财逐笔
+
+委托理财逐笔（含现金管理额度公告行）→ DataFrame。
+
+**适用场景**
+
+- 委托理财规模与资金来源
+- 现金管理额度公告追踪
+- 理财公告原文摘要
+
+**边界**：含两类行：kind=quota 现金管理额度公告行（受托方/成交日为空，amount=额度上限）与 kind=item 逐笔行；金额=元；公告新→旧。
+
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | 是 | — | 6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀） |
+| `limit` | integer | 否 | `100` | 最多返回条数（1–500，缺省 100） |
+
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `announce_date` | string? | 公告日 YYYY-MM-DD |
+| `report_period` | string? | 报告期 YYYY-MM-DD |
+| `year` | int? | 年度 |
+| `product` | string | 产品/额度名称 |
+| `kind` | string | 行类型（quota=额度公告/item=逐笔） |
+| `amount` | float? | 认购金额/额度上限(元) |
+| `funds_source` | string? | 资金来源 |
+| `progress` | string? | 进展阶段 |
+| `currency` | string? | 币种 |
+| `trustee` | string? | 受托方(quota 行为空) |
+| `income` | float? | 实际收益(元) |
+| `net_asset` | float? | 公司净资产(元) |
+| `net_profit` | float? | 公司净利润(元) |
+| `summary` | string? | 公告摘要原文 |
+
+**示例**
+
+```python
+cli.equity.query_wealth_mgmt("600519", limit=10)
+```
+
+#### `cli.equity.query_securities` — 证券投资多期汇总
+
+证券投资多期汇总（持仓数/期末价值/占总资产比/损益）→ DataFrame。
+
+**适用场景**
+
+- 证券投资规模与占总资产比走势
+- 持仓证券数量变化
+- 证券投资损益贡献
+
+**边界**：报告期统计（end_date 升序）；asset_ratio=期末投资价值占总资产比（小数，已对拍）；源 QMJZTB 字段口径未定不透出；金额=元、同比=小数。
+
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | 是 | — | 6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀） |
+| `years` | integer | 否 | `10` | 最近 N 个报告期（1–30，缺省 10） |
+
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `end_date` | string | 报告期截止日 YYYY-MM-DD |
+| `securities_count` | float? | 持有证券数(只) |
+| `market_value` | float? | 期末投资价值合计(元) |
+| `asset_ratio` | float? | 占总资产比(小数) |
+| `profit` | float? | 年内损益(元) |
+| `profit_total` | float? | 损益合计(元) |
+| `profit_yoy` | float? | 损益同比(小数) |
+| `net_profit` | float? | 公司净利润(元) |
+| `net_profit_yoy` | float? | 净利润同比(小数) |
+
+**示例**
+
+```python
+cli.equity.query_securities("600519", years=3)
+```
+
+#### `cli.equity.query_contract_stats` — 重大合同年度统计
+
+重大合同年度统计（总金额/笔数/占营收比）→ DataFrame。
+
+**适用场景**
+
+- 重大合同年度金额/笔数走势
+- 合同金额占营收比变化
+- 订单景气度年度对比
+
+**边界**：年度统计（year 升序）；当年未披露完时 total_amount=nil（上年值在 prev_amount 滚动），nil-not-zero；金额=元、占比/同比=小数。
+
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | 是 | — | 6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀） |
+| `years` | integer | 否 | `10` | 最近 N 个年度（1–30，缺省 10） |
+
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `year` | int | 年度 |
+| `total_amount` | float? | 当年合同总金额(元) |
+| `total_count` | float? | 当年合同总笔数(笔) |
+| `amount_yoy` | float? | 合同总金额同比(小数) |
+| `ratio_to_prev_revenue` | float? | 合同总金额占上年营收比(小数) |
+| `domestic_amount` | float? | 境内合同总金额(元) |
+| `domestic_count` | float? | 境内合同总笔数(笔) |
+| `prev_amount` | float? | 上年合同总金额(元) |
+| `prev_count` | float? | 上年合同总笔数(笔) |
+| `revenue` | float? | 当年营业收入(元) |
+| `prev_revenue` | float? | 上年营业收入(元) |
+
+**示例**
+
+```python
+cli.equity.query_contract_stats("600519", years=3)
+```
+
+#### `cli.equity.query_contracts` — 重大合同逐笔明细
+
+重大合同逐笔明细（项目中标等）→ DataFrame。
+
+**适用场景**
+
+- 重大合同逐笔清单（项目中标等）
+- 单年度合同明细
+- 合同对手方/签署单位核查
+
+**边界**：逐笔行（年度+披露日新→旧）；结构化金额常空（金额嵌 contents 文本，v1 不做文本抽取）；type/status 枚举随披露、v1 不做全文搜索；仅 A 股。
+
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | 是 | — | 6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀） |
+| `limit` | integer | 否 | `100` | 最多返回条数（1–200，缺省 100） |
+| `year` | integer | 否 | `None` | 按年度过滤（如 2025；None/0=全部） |
+
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `year` | int? | 年度 |
+| `contract_name` | string | 合同/项目名称 |
+| `type_code` | string? | 合同类型码 |
+| `type_name` | string? | 合同类型名 |
+| `counterparty` | string? | 交易对手方 |
+| `counterparty_rel` | string? | 对手方关系 |
+| `signatory` | string? | 签署/中标单位 |
+| `signatory_rel` | string? | 签署方关系 |
+| `amount` | float? | 合同金额(元 |
+| `ratio_to_revenue` | float? | 占上年营收比(小数) |
+| `announce_date` | string? | 披露日 YYYY-MM-DD |
+| `abolished` | string? | 是否废止 |
+| `contents` | string? | 公告原文摘要 |
+
+**示例**
+
+```python
+cli.equity.query_contracts("600519", limit=10)
 ```
 
 #### `cli.equity.query_capital_change` — 股本结构最新
@@ -10796,6 +11229,7 @@ cli.info.profile("600519")
 
 - **股东与股本 域**：可用性：仅 A 股（沪深交易所披露口径；公司档案部分经 cli.info 含 hk/us）；公司档案（名称/行业/上市日期/简介）经 cli.info.profile() 与 fund.indicators 的 profile 指标组（$NAME/$INDUSTRY_CUR/$ORG_ORGTYPE/$ORG_LISTINGDATE）获取；比例字段换算以各函数 units 声明为准（同接口内可能混排：institution_summary 的 all_shares_ratio 为百分数、total_shares_ratio 已是小数）；ranges 为 2026-10-28 live 审计实测界；其余未声明字段保持披露原值；2026-10-28 审计已核验为元/股/小数并补 ranges：reorg.deal_amount（元）、 violation.punish_amt（元）、executives.salary（元/年）、capital_change.total_shares （股）、holdernum 比例族（小数）、pledge_market.pledge_ratio_total（小数， 上游 inventory cn「百分数」为遗留标注）；guarantee_amt、exec_change 族仍待样本；query_exec_change_at / query_capital_change_at 按报告期取数（annual 如 2024、 sampling 如 Q4）
 - `equity.query_holder10`（最新一期十大流通股东）：2026-11-29 起为流通口径（上游流通股东报告全史回补）：榜单=流通股东前十、hold_num_ratio=占流通股本比例（小数）；限售控股股东不入榜；出参键不变；仅 A 股：非 cn 客户端调用抛 UsageError(code="market")；港股没有「十大流通股东」同口径数据，主要股东权益披露用 cli.intl.query_shareholders
+- `equity.query_holder10_history`（十大流通股东多期历史）：2026-11-29 起为流通口径（榜单=流通股东前十、hold_ratio=占流通股本比例小数）；限售控股股东不入榜；HOLD_NUM_CHANGE / HOLD_RATIO_QOQ 源为字符串（"不变"/"新进"/数字串）；非数字一律 null，不补 0；hold_ratio 源 HOLD_NUM_RATIO 已是小数；缺失回退 HOLD_RATIO（百分数点值）/100；>1 的脏行按缺失；成本与期数线性相关：3 期≈8.2k、12 期≈43k、48 期≈345k EC（2026-12-07 页面头实测快照，实施当天重测）｜**边界**：最新一期用 query_holder10（更省 EC）；本接口按 limit_periods 多期取数，成本随期数线性增长（8 期约 3 万 EC 量级），按需取数；港股无同口径。
 - `equity.query_holdernum`（最新股东户数）：total_num_ratio 为股东户数环比变化率，可为负（户数减少），下界取 -1；原下界 0 会让默认调用抛 DataError
 - `equity.query_holdernum_history`（股东户数历史序列）：raw 层单票多期档（600519 实测 108 期，2001-12-31 起）；清洗层按期分档只留最新快照；raw 比例为百分数，规范化后与 query_holdernum 同为小数；total_num_ratio 上界 1e5（小数）：次新股首期户数可从个位数跳到数万户，实测 301269 首期 +8535 倍，属真实口径；缺值不补 0；end_date 截断为 YYYY-MM-DD
 - `equity.query_institution_detail`（机构持股明细）：**边界**：仅 A 股；看机构家数/合计占比的时序用 cli.equity.query_institution_summary；沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。
@@ -10804,7 +11238,15 @@ cli.info.profile("600519")
 - `equity.query_buyback_plan`（回购方案全览）：仅 A 股有方案面；港股标的返回空表（港股回购数据走 cli.equity.buyback_snapshot 的 exec_* 口径）
 - `equity.query_buyback_detail`（回购执行明细）：仅 A 股有明细面；港股标的返回空表（走 cli.equity.buyback_snapshot）
 - `buyback.snapshot`（回购六口径快照）：金额 ranges 为结构性宽界（上界=万亿，拦 ×1e6 以上数量级错位；A股无单票累计回购破千亿）， 待 live 分布实测后收紧；CN 已实施口径=方案最新累计（近1年按更新日期近似）；HK 为明细逐日精确加总 （原币直加不换汇率）；注销式口径仅 CN（方案目的字段仅外部行情源提供）；依赖 sys/buyback 库（sys/init 预载）；窗口=滚动 365 天事件窗，命名 _1Y 对齐 HAS_BUYBACK_*M 惯例，TTM 保留给财报报告期口径
-- `equity.query_executives`（高管名册）：市场口径：CN=董监高（沪深披露）；HK=董事及最高行政人员（披露易权益披露镜像，口径略窄于 A 股「董监高」）；US=SEC 申报口径；港股字段差异（2026-12-04 实测 00700）：person_name/position/salary/high_degree/age/birth_year 齐全；nationality 与 hold_num 在 hk 源缺失（返空，不是 0）；快照口径：行内 DATA_DATE=本票最近一次抓取日（非各行独立更新日），每票一份当前名单快照
+- `equity.query_executives`（高管名册）：市场口径：CN=董监高（沪深披露）；HK=董事及最高行政人员（披露易权益披露镜像，口径略窄于 A 股「董监高」）；US=SEC 申报口径；港股字段差异（2026-12-04 实测 00700）：person_name/position/salary/high_degree/age/birth_year 齐全；nationality 与 hold_num 在 hk 源缺失（返空，不是 0）；快照口径：行内 DATA_DATE=本票最近一次抓取日（非各行独立更新日），每票一份当前名单快照；2026-12-07 新增（CN）：rank_code/角色位/incumbent_date/hold_ratio/hold_market_cap/industry/report_date/resume；hold_ratio 由源百分数点 ÷100 为小数；HK/US 新字段多为 null（源缺失）；change_amount/change_total 不在名册：逐笔事件用 query_exec_change_history，按人员汇总由消费侧自行聚合，避免名册与事件两条口径
+- `equity.query_exec_change_history`（高管逐笔增减持历史）：方向：源只有带符号 CHANGE_NUM（正增负减）；0/缺失为 null，不按减持兜底；金额=change_num×avg_price（带符号，减持为负）；缺均价为 null，不补 0；源只有交易截止日 END_DATE，没有公告日：与 holdertrade 的公告日口径不同，同一笔数字可能不同；executive_relation（本人/配偶/兄弟姐妹…）是本接口与股东增减持页的核心差别｜**边界**：最新单条用 query_exec_change；股东口径用 holdertrade.by_symbol（公告日、无关联关系维度，两页同一笔数字可能不同）；limit 上限 200，逐笔按事件计费；事件为交易截止日 END_DATE 口径，数据截至 as_of 以返回为准。
+- `equity.query_staff`（员工构成（年度））：年度口径（只取 Q4 年报档）；金额=元、人效=元/人——源指标中文标签的「亿/万」是展示值，勿按标签换算；专业构成/学历字段名逐家不同（博士人数/博士、本科人数/本科…），脚本已按候选键兼容；缺数 nil 不补 0；母子公司/离退休为 employee 源披露字段，部分公司缺失；rptdom notes.staff 是另一提取补源（仅装配公司），未并入本接口；人效三项复用已注册指标 $TR_EMP_AVG/$NP_EMP_AVG/$SALARY_EMP_AVG（年报期求值）；不重算｜**边界**：仅 A 股；statements.ops("notes.staff") 是 rptdom 提取口径（覆盖极窄），本接口读 m_employee 全市场；HK 员工自由键值不提供 typed 接口。
+- `equity.query_raise_projects`（募集资金项目）：金额源已是元（600519 PLAN_INVEST_AMT=1.993e8=1.993 亿实测）；空态返空表；YIELD/INVEST_RECOVERY_PERIOD 源常空；probes 全 nil 的字段按缺失透出｜**边界**：仅披露的募集资金项目清单（历史全量，公告新→旧）；金额=元；YIELD 收益率源口径未验证不透出；转债募投走 cbond.projects。
+- `equity.query_lt_equity`（长期股权投资多期统计）：asset_ratio 源 ZB 小数口径已对拍（中国建筑 2026H1：3427.3 亿/36773 亿≈9.3%=0.0932）｜**边界**：报告期统计（每期一档，end_date 升序；断年缺口如实缺行）；asset_ratio=期末账面占总资产比（小数，已对拍）；金额=元、同比=小数。
+- `equity.query_wealth_mgmt`（委托理财逐笔）：2026-12-07 实测 000333/000651 现存行均为 quota 额度公告行；逐笔行 trustee/TRADEDATE 出现时 kind=item；时点口径：随公告披露更新（announce_date=公告日），非实时快照；PREYIELD 预期收益率源口径未验证不透出｜**边界**：含两类行：kind=quota 现金管理额度公告行（受托方/成交日为空，amount=额度上限）与 kind=item 逐笔行；金额=元；公告新→旧。
+- `equity.query_securities`（证券投资多期汇总）：asset_ratio 源 ZQTZBL 小数口径已对拍（中国建筑/美的 2026H1：投资价值/总资产=ZQTZBL 全等）；源 QMJZTB 与 ZQTZBL 口径不一致（美的 2025 QMJZTB=-0.81 而实际占比为正），QMJZTB 不透出｜**边界**：报告期统计（end_date 升序）；asset_ratio=期末投资价值占总资产比（小数，已对拍）；源 QMJZTB 字段口径未定不透出；金额=元、同比=小数。
+- `equity.query_contract_stats`（重大合同年度统计）：601668 实测：2026 行（未披露完）ZJE=nil + ZSL=16、2025 行 ZJE=534.7 亿 + ZSL=35；多数公司无重大合同披露，空态返空表（600519/000333 实测为空）｜**边界**：年度统计（year 升序）；当年未披露完时 total_amount=nil（上年值在 prev_amount 滚动），nil-not-zero；金额=元、占比/同比=小数。
+- `equity.query_contracts`（重大合同逐笔明细）：601668 实测 2025 年 35 笔；amount 源 AMOUNTS 常空、金额嵌在 contents 文本（"项目金额(亿元):47"）；时点口径：随公告披露更新（announce_date=披露日），非实时快照；公告原文（CONTENTS）随行透出是成本大头（含原文页 ≈3-5k EC/调用）｜**边界**：逐笔行（年度+披露日新→旧）；结构化金额常空（金额嵌 contents 文本，v1 不做文本抽取）；type/status 枚举随披露、v1 不做全文搜索；仅 A 股。
 - **期权 域**：起步范围=金融期权（ETF 期权+股指期权，三所）；商品期权登记不做（上游无参调用 会混入商品且单次 12,000 行帽截断——2026-11-29 探针，采集侧已分所三任务规避）；主档为「曾存在」全集（含已摘牌合约，delist_date 预填到期日非摘牌标记）； 日快照增量 upsert 不删；日行情 exchange 多值参数上游不支持 → 分所采集三任务；读面按合约码后缀路由 （.SH→SSE/.SZ→SZSE/.CFX→CFFEX）；标的所属所不能按代码后缀推断（CFFEX 指数 期权的标的是 .SH/.SZ 结尾），读面按 basic_u 前缀命中；上游无合约调整事件字段（除权除息导致的合约调整）→ 读面不做调整推断，以交易所 公告为准；IV/希腊字母为派生层登记不做；T 型截面（chain）行情侧读 raw 一日档 memo 永久物化（历史日期键不可变）；主档 侧走按标的分档 V2 小文档——按合约分档文档 1.3 万行，raw 直读按行计费不可接受；历史起点：SSE 2015-02-09、SZSE/CFFEX 2019-12-23（2026-11-29 实测）；量=张（1 手=1 张）；amount 上游万元，清洗层 ×1e4（bars/chain 读面均为元）； 单位台账 units.yaml facades 显式豁免不换算
 - `option.contracts`（标的期权合约主档）：无该标的/未采集快照日返回空数组｜**边界**：快照日缺省=最新、含已摘牌合约；underlying 必须带 .SH/.SZ 后缀（可带 OP 前缀，裸 6 位受控报错）。
 - `option.bars`（单合约期权日行情）：期权日中可能有无成交行（OHLC 缺失），缺失字段不落键｜**边界**：date 升序、上限 1000（超限受控报错）；合约码后缀路由交易所（.SH/.SZ/.CFX）。
@@ -10867,6 +11309,7 @@ cli.info.profile("600519")
 - `estimates.query_rating`（评级统计）：**边界**：窗口聚合口径；机构明细用 query_forecast_detail。
 - `estimates.query_reports`（研报列表（个股/行业/策略/宏观））：四腿键形态不同（2026-12-04 生产实测）：个股 cn.research_report.LIST.<股票码>；行业 cn.industry_research_report.LIST.<数字行业码>（82 个，行内带 INDUSTRY_NAME）；策略/宏观单 global 桶按发布日倒序；行业腿 security_code 位=行业码、security_name 与 industry=行业名（该腿无证券字段，不造假码）；策略/宏观腿 security_code/security_name/industry 为空串；行业码为数据源行业口径（非申万/中信），无对照表——用返回的 industry 名反查；清洗腿当前无日更调度承载（周更采集 + 手动清洗维持），详见 docs/BACKLOG.md 研报链条目｜**边界**：四腿入口：个股传股票码、行业传数字行业码（数据源口径如 481）、策略/宏观不传 sym；report_type 大小写归一、未知值回空；limit 1~500。
 - **指标层 域**：指标代码带 _LAST 后缀 = 最新截面值；不带后缀 = 随最新财报期取值；指标层比率统一为小数（0.332=33.2%），金额统一为元（上游 cn 名偶带 "(%)"/"(亿)" 后缀， 是命名遗留、不代表数值口径）；业绩预告的同比/幅度字段 SDK 已换算为小数（disc.events 域）；新旧会计准则适配在指标计算内部完成，输出口径已归一；精选指标中声明 range 的代码由 SDK 在返回前做量级守护（违例抛 DataError）；units.yaml 台账登记的码（成交量族=手、宏观房地产=亿元、$ROC_TTM 族=百分数） 由 SDK 默认换算到基础单位；非登记且未精选的代码按上游原值返回。 原始口径逃生口：indicator.get/metrics(native=True)、cli.call(_units="native")
+- `metric.history`（指标多期序列（基本面深度指标通用底座））：now 锚码上游拒绝（_LAST 后缀/PCT_ 前缀/FC_ 前缀/DCF2 前缀/_AVG<期数>与 AVGIPO 后缀/ID_ IDW_ INDEX_ CUR_IND_ 行业聚合前缀）——滑期恒定=静默错数据，2026-12-07 逐族实测留证 script/tmp/phase0；$PR_AVG 等含窗口成分的快照码随期可返回，但跨期口径未经逐码认证，谨慎用于时间序列；缓存 m_mhist:v1:{sym}:{freq}:{n}:{codes}:{asof}（asof=该票最新报告日），新披露自然失效；成本实测（600519，2026-12-07）：10 码×14 期 1,176 EC（cn）/ 2,599 EC（hk），≈8–13 EC/值；40 码×15 年约 6k EC；值为 nil 的码不出键（缺行=nil，不补 0）；亏损期 PE 无值与无数据同形；CN 专属码（如 $SALARY_TOTAL）在 hk/us 会话未注册会报错；码的市场可用性随上游注册｜**边界**：报告期口径序列，不是日频估值序列（走 valuation.daily_basic / index.trend）；_LAST 截面码、分位/窗口平均/一致预期/DCF/行业聚合码会被拒绝；单季差分口径不做（quarter 为披露累计值）；指数/行业键不支持。
 - **经营分部 域**：可用性：仅 A 股（定期报告分部披露）；opts = {source: clean|raw, limit: 截断条数}；clean 为平台清洗归一口径，raw 为披露明细；行结构 {name, tr, tr_text, cost, margin, ratio}；margin = (tr - cost) / tr（小数）， cost 缺失时为 nil；ratio 仅 income 维填充占比、其余维为 0 占位；query_region 双形态：opts.source=clean（默认）返回 MAP {domestic, overseas, report_sas}， source=raw 返回披露明细 ARR；无数据时返回 nil；各维可用报告期不同（coverage/list_sas 可查）；products 维在部分公司为空；脚本原生输出即基础单位（元/小数），SDK 不做换算，仅做量级守护
 - `segments.query_products`（产品/商品分部）：**边界**：clean 口径优先（raw=上游原表）；行按收入降序；额=元、占比/毛利率=小数；披露缺失维度的公司返回空。
 - `segments.query_business`（业务线分部）：**边界**：行按收入降序；opts 同 query_products（source clean|raw）；披露缺失返回空。

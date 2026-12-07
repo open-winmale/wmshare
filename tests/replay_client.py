@@ -638,6 +638,7 @@ class ReplayClient:
         self.indicator = SimpleNamespace(
             get=self._indicator_get,
             metrics=self._indicator_metrics,
+            history=self._indicator_history,
         )
         # 宏观域罐头：形状与真实返回同构（series 最新在前、CPI=价格指数点、GDP=元）
         self.macro = SimpleNamespace(
@@ -680,6 +681,15 @@ class ReplayClient:
         # 解禁厚口径两接口（2026-12-03）：与 live 同形（symbol/limit），未拍摄 → 显式报。
         self.equity = SimpleNamespace(
             buyback_snapshot=self._equity_buyback_snapshot,
+            query_exec_change_history=self._equity_query_exec_change_history,
+            query_staff=self._equity_query_staff,
+            query_holder10_history=self._equity_query_holder10_history,
+            query_raise_projects=self._equity_query_raise_projects,
+            query_lt_equity=self._equity_query_lt_equity,
+            query_wealth_mgmt=self._equity_query_wealth_mgmt,
+            query_securities=self._equity_query_securities,
+            query_contract_stats=self._equity_query_contract_stats,
+            query_contracts=self._equity_query_contracts,
             query_release_batches=lambda symbol, limit=40: (_ for _ in ()).throw(
                 _unsupported("equity.query_release_batches", "底层函数")),
             query_release_holders=lambda symbol, limit=40: (_ for _ in ()).throw(
@@ -885,6 +895,107 @@ class ReplayClient:
         """2.3：回购六口径快照（回放宇宙 10 票已拍；其余报 replay_symbol）。"""
         sym = self._require_symbol(symbol)
         return dict(self._data["buyback"][sym])
+
+    def _equity_pro_rows(self, key: str, symbol: str) -> list[dict[str, Any]]:
+        sym = self._require_symbol(symbol)
+        return [dict(r) for r in
+                ((self._data.get("equity_pro") or {}).get(key) or {}).get(sym) or []]
+
+    def _equity_query_exec_change_history(self, symbol: str,
+                                          limit: int = 120) -> Any:
+        if isinstance(limit, bool) or not isinstance(limit, int) \
+                or not 1 <= limit <= 200:
+            raise UsageError(f"limit 只支持 1~200，收到 {limit!r}", code="range")
+        rows = self._equity_pro_rows("exec_change_history", symbol)
+        return self._df_asc(rows[:int(limit)], "end_date")
+
+    def _equity_query_staff(self, symbol: str, years: int = 10) -> Any:
+        if isinstance(years, bool) or not isinstance(years, int) \
+                or not 1 <= years <= 30:
+            raise UsageError(f"years 只支持 1~30，收到 {years!r}", code="range")
+        rows = self._equity_pro_rows("staff", symbol)
+        rows = sorted(rows, key=lambda r: int(r.get("year") or 0))
+        return self._df_asc(rows[-int(years):], "year")
+
+    def _equity_query_holder10_history(self, symbol: str,
+                                       limit_periods: int = 8) -> Any:
+        if isinstance(limit_periods, bool) or not isinstance(limit_periods, int) \
+                or not 1 <= limit_periods <= 48:
+            raise UsageError(f"limit_periods 只支持 1~48，收到 {limit_periods!r}",
+                             code="range")
+        rows = self._equity_pro_rows("holder10_history", symbol)
+        periods = sorted({str(r.get("end_date") or "") for r in rows})
+        keep = set(periods[-int(limit_periods):])
+        rows = [r for r in rows if str(r.get("end_date") or "") in keep]
+        return self._df_asc(rows, "end_date")
+
+    def _indicator_history(self, symbol: str, codes: list, freq: str = "annual",
+                           periods: int | None = None, *,
+                           native: bool = False) -> Any:
+        """指标多期序列（长表罐头，签名与 live 逐参同形）。"""
+        if isinstance(codes, str) or not isinstance(codes, (list, tuple)) \
+                or not 1 <= len(codes) <= 40:
+            raise UsageError(f"codes 需为 1–40 个指标码的列表，收到 {codes!r}",
+                             code="range")
+        f = str(freq or "annual").strip().lower()
+        if f in ("year", "y"):
+            f = "annual"
+        if f == "q":
+            f = "quarter"
+        if f not in ("annual", "quarter"):
+            raise UsageError(f"freq 只支持 annual/quarter，收到 {freq!r}", code="range")
+        cap = 16 if f == "annual" else 28
+        p = (10 if f == "annual" else 12) if periods is None else periods
+        if isinstance(p, bool) or not isinstance(p, int) or not 1 <= p <= cap:
+            raise UsageError(f"periods 只支持 1~{cap}（{f}），收到 {periods!r}",
+                             code="range")
+        want = {str(c).strip().upper().lstrip("$") for c in codes}
+        rows = self._equity_pro_rows("indicator_history", symbol)
+        rows = [r for r in rows if str(r.get("freq")) == f
+                and str(r.get("code")).lstrip("$") in want]
+        if periods is not None:
+            keep = sorted({str(r.get("period")) for r in rows})[-int(p):]
+            rows = [r for r in rows if str(r.get("period")) in keep]
+        return self._df_asc(rows, "period")
+
+    def _equity_query_raise_projects(self, symbol: str, limit: int = 100) -> Any:
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 200:
+            raise UsageError(f"limit 只支持 1~200，收到 {limit!r}", code="range")
+        rows = self._equity_pro_rows("raise_projects", symbol)
+        return self._df_asc(rows[:int(limit)], "notice_date")
+
+    def _equity_query_lt_equity(self, symbol: str, years: int = 10) -> Any:
+        if isinstance(years, bool) or not isinstance(years, int) or not 1 <= years <= 30:
+            raise UsageError(f"years 只支持 1~30，收到 {years!r}", code="range")
+        rows = self._equity_pro_rows("lt_equity", symbol)
+        return self._df_asc(rows[-int(years):], "end_date")
+
+    def _equity_query_wealth_mgmt(self, symbol: str, limit: int = 100) -> Any:
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
+            raise UsageError(f"limit 只支持 1~500，收到 {limit!r}", code="range")
+        rows = self._equity_pro_rows("wealth_mgmt", symbol)
+        return self._df_asc(rows[:int(limit)], "announce_date")
+
+    def _equity_query_securities(self, symbol: str, years: int = 10) -> Any:
+        if isinstance(years, bool) or not isinstance(years, int) or not 1 <= years <= 30:
+            raise UsageError(f"years 只支持 1~30，收到 {years!r}", code="range")
+        rows = self._equity_pro_rows("securities", symbol)
+        return self._df_asc(rows[-int(years):], "end_date")
+
+    def _equity_query_contract_stats(self, symbol: str, years: int = 10) -> Any:
+        if isinstance(years, bool) or not isinstance(years, int) or not 1 <= years <= 30:
+            raise UsageError(f"years 只支持 1~30，收到 {years!r}", code="range")
+        rows = self._equity_pro_rows("contract_stats", symbol)
+        return self._df_asc(rows[-int(years):], "year")
+
+    def _equity_query_contracts(self, symbol: str, limit: int = 100,
+                                year: int | None = None) -> Any:
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 200:
+            raise UsageError(f"limit 只支持 1~200，收到 {limit!r}", code="range")
+        rows = self._equity_pro_rows("contracts", symbol)
+        if year:
+            rows = [r for r in rows if int(r.get("year") or 0) == int(year)]
+        return self._df_asc(rows[:int(limit)], "announce_date")
 
     # ---- 2.3 pdf_doc：全库检索 / 点查 / 正文预览（快照含检索结果 + 一条正文）----
 

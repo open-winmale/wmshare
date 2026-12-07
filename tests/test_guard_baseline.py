@@ -25,6 +25,10 @@ AUDIT_REPORT = REPO / ".internal" / "UNIT_AUDIT.md"
 # market.macro：储备三函数带 ranges（2026-11-23），同样移除（基线不得登记不实项）。
 ZERO_GUARD_BASELINE = {
     "disc.filings", "disc.notice", "disc.workout",
+    # fund.indicators：唯一函数 metric.history 的 values 是动态键容器（键随 codes
+    # 变化），数值守护在门面逐码 finish_metric（curated range + 台账缩放），
+    # 域级 ranges 声明不适用（2026-12-07）。
+    "fund.indicators",
 }
 DRIFT_WARN_BASELINE = 0
 
@@ -40,7 +44,7 @@ def _load(path: Path, name: str):
 def test_guard_coverage_cannot_regress():
     mod = _load(GUARD_TOOL, "guard_coverage_baseline")
     result = mod.collect(mod.DEFAULT_DOMAINS)
-    assert result["functions"] == 429  # +rptdom.ops/ops_index（4.17.0）；+text 三面（B1 语料 2026-12-07）
+    assert result["functions"] == 447  # +metric.history + 公司投资/合同 6 面 + 6 fmt internal（2026-12-07）
     assert result["guarded"] >= 90
     # 分子 87 = 83（板块资金流）+ blocktrade.by_date/by_symbol（价格/量/额 ranges）
     # + holdertrade.by_date/by_symbol（量/率/价 ranges，2026-11-28）。

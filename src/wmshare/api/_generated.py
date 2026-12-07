@@ -836,6 +836,19 @@ class EquityNS(_Ns):
         """最新一期十大流通股东"""
         return _out(self._client.call("equity.query_holder10", sym=sym, _raw=_raw), _raw)
 
+    def query_holder10_history(self, sym: str, limit_periods: int = 8, _raw: bool = False) -> Any:
+        """十大流通股东多期历史
+
+:param sym: 6 位裸码（A 股）
+:param limit_periods: 最近 N 个报告期（1–48；按期下推 store.query，8 期约 3 万 EC 量级）
+
+:returns: ARR · 多期十大流通股东行（期次升序、期内名次升序）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit_periods is not None:
+            kw["limit_periods"] = limit_periods
+        return _out(self._client.call("equity.query_holder10_history", **kw, _raw=_raw), _raw)
+
     def query_holdernum(self, sym: str, _raw: bool = False) -> Any:
         """最新股东户数"""
         return _out(self._client.call("equity.query_holdernum", sym=sym, _raw=_raw), _raw)
@@ -1043,6 +1056,113 @@ class EquityNS(_Ns):
     def query_exec_change_at(self, sym: str, annual: int, sampling: str, _raw: bool = False) -> EquityQuery_exec_change_atRow | dict[str, Any]:
         """指定报告期增减持"""
         return _out(self._client.call("equity.query_exec_change_at", sym=sym, annual=annual, sampling=sampling, _raw=_raw), _raw)
+
+    def query_exec_change_history(self, sym: str, limit: int = 120, _raw: bool = False) -> Any:
+        """高管逐笔增减持历史
+
+:param sym: 6 位裸码（A 股）
+:param limit: 最近 N 笔事件（1–200；上限同专业版，逐笔按事件计费）
+
+:returns: ARR · 逐笔增减持事件行（日期升序）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("equity.query_exec_change_history", **kw, _raw=_raw), _raw)
+
+    def query_staff(self, sym: str, years: int = 10, _raw: bool = False) -> Any:
+        """员工构成（年度）
+
+:param sym: 6 位裸码（A 股）
+:param years: 最近 N 个年报期（1–30；只取 Q4 年报档）
+
+:returns: ARR · 年度员工构成行（year 升序）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if years is not None:
+            kw["years"] = years
+        return _out(self._client.call("equity.query_staff", **kw, _raw=_raw), _raw)
+
+    def query_raise_projects(self, sym: str, limit: int = 100, _raw: bool = False) -> Any:
+        """募集资金项目
+
+:param sym: 6 位裸码（A 股）
+:param limit: 最多返回条数（1–200）
+
+:returns: ARR · 募投项目行（公告日新→旧）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("equity.query_raise_projects", **kw, _raw=_raw), _raw)
+
+    def query_lt_equity(self, sym: str, years: int = 10, _raw: bool = False) -> Any:
+        """长期股权投资多期统计
+
+:param sym: 6 位裸码（A 股）
+:param years: 最近 N 个报告期（1–30）
+
+:returns: ARR · 报告期行（end_date 升序）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if years is not None:
+            kw["years"] = years
+        return _out(self._client.call("equity.query_lt_equity", **kw, _raw=_raw), _raw)
+
+    def query_wealth_mgmt(self, sym: str, limit: int = 100, _raw: bool = False) -> Any:
+        """委托理财逐笔
+
+:param sym: 6 位裸码（A 股）
+:param limit: 最多返回条数（1–500）
+
+:returns: ARR · 理财行（公告日新→旧）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("equity.query_wealth_mgmt", **kw, _raw=_raw), _raw)
+
+    def query_securities(self, sym: str, years: int = 10, _raw: bool = False) -> Any:
+        """证券投资多期汇总
+
+:param sym: 6 位裸码（A 股）
+:param years: 最近 N 个报告期（1–30）
+
+:returns: ARR · 报告期行（end_date 升序）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if years is not None:
+            kw["years"] = years
+        return _out(self._client.call("equity.query_securities", **kw, _raw=_raw), _raw)
+
+    def query_contract_stats(self, sym: str, years: int = 10, _raw: bool = False) -> Any:
+        """重大合同年度统计
+
+:param sym: 6 位裸码（A 股）
+:param years: 最近 N 个年度（1–30）
+
+:returns: ARR · 年度行（year 升序）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if years is not None:
+            kw["years"] = years
+        return _out(self._client.call("equity.query_contract_stats", **kw, _raw=_raw), _raw)
+
+    def query_contracts(self, sym: str, limit: int = 100, year: int = 0, _raw: bool = False) -> Any:
+        """重大合同逐笔明细
+
+:param sym: 6 位裸码（A 股）
+:param limit: 最多返回条数（1–200）
+:param year: 按年度过滤（0=全部）
+
+:returns: ARR · 合同行（年度+披露日新→旧）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
+        if year is not None:
+            kw["year"] = year
+        return _out(self._client.call("equity.query_contracts", **kw, _raw=_raw), _raw)
 
     def query_capital_change(self, sym: str, _raw: bool = False) -> EquityQuery_capital_changeRow | dict[str, Any]:
         """股本结构最新"""
@@ -2660,6 +2780,34 @@ class MarginNS(_Ns):
             kw["limit"] = limit
         return _out(self._client.call("margin.universe", **kw, _raw=_raw), _raw)
 
+class MetricNS(_Ns):
+    """指标层（fund.indicators）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 指标代码带 _LAST 后缀 = 最新截面值；不带后缀 = 随最新财报期取值
+    - 指标层比率统一为小数（0.332=33.2%），金额统一为元（上游 cn 名偶带 "(%)"/"(亿)" 后缀， 是命名遗留、不代表数值口径）；业绩预告的同比/幅度字段 SDK 已换算为小数（disc.events 域）
+    - 新旧会计准则适配在指标计算内部完成，输出口径已归一
+    - 精选指标中声明 range 的代码由 SDK 在返回前做量级守护（违例抛 DataError）
+    - units.yaml 台账登记的码（成交量族=手、宏观房地产=亿元、$ROC_TTM 族=百分数） 由 SDK 默认换算到基础单位；非登记且未精选的代码按上游原值返回。 原始口径逃生口：indicator.get/metrics(native=True)、cli.call(_units="native")
+    """
+
+    def history(self, sym: str, codes: list, freq: str = 'annual', periods: int = 10, _raw: bool = False) -> Any:
+        """指标多期序列（基本面深度指标通用底座）
+
+:param sym: 标的裸码
+:param codes: 指标码数组（$ 可省，1–40 个；码须在指标目录内且为个股 active 码）
+:param freq: annual=年报轴 / quarter=季报累计披露值
+:param periods: 期数：annual 1–16（缺省 10）/ quarter 1–28（缺省 12）
+
+:returns: ARR · 期次行（period 升序；values 键=$指标码，nil 不出键）
+        """
+        kw: dict[str, Any] = {"sym": sym, "codes": codes}
+        if freq is not None:
+            kw["freq"] = freq
+        if periods is not None:
+            kw["periods"] = periods
+        return _out(self._client.call("metric.history", **kw, _raw=_raw), _raw)
+
 class MoneyflowNS(_Ns):
     """资金流向（market.moneyflow）。
 
@@ -3596,6 +3744,7 @@ NAMESPACES: dict[str, type[_Ns]] = {
     "kline": KlineNS,
     "macro": MacroNS,
     "margin": MarginNS,
+    "metric": MetricNS,
     "moneyflow": MoneyflowNS,
     "notice": NoticeNS,
     "option": OptionNS,

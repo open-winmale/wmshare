@@ -1,5 +1,5 @@
 id: corp.equity
-version: 2.4.0
+version: 2.6.0
 cn: 股东与股本
 kind: raw
 category: reference
@@ -34,6 +34,55 @@ notes:
 functions:
   # ---- 股东 ----
   - {name: equity.query_holder10, cn: 最新一期十大流通股东, layer: L0, normalize_with: equity.fmt_holder10, ranges: {hold_num_ratio: [0, 1]}, notes: ['2026-11-29 起为流通口径（上游流通股东报告全史回补）：榜单=流通股东前十、hold_num_ratio=占流通股本比例（小数）；限售控股股东不入榜；出参键不变', '仅 A 股：非 cn 客户端调用抛 UsageError(code="market")；港股没有「十大流通股东」同口径数据，主要股东权益披露用 cli.intl.query_shareholders']}
+  - name: equity.query_holder10_history
+    cn: 十大流通股东多期历史
+    kind: raw
+    layer: L0
+    markets: [cn]
+    normalize_with: equity.fmt_holder10_history
+    when_to_use:
+      - "十大流通股东最近几期的变化"
+      - "股东加仓/减仓/新进/不变三件套"
+      - "筹码集中度多期对比"
+      - "某股东连续几期增持还是减持"
+    boundary: "最新一期用 query_holder10（更省 EC）；本接口按 limit_periods 多期取数，成本随期数线性增长（8 期约 3 万 EC 量级），按需取数；港股无同口径。"
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码（A 股）}
+      - {name: limit_periods, type: int, required: false, default: 8, desc: '最近 N 个报告期（1–48；按期下推 store.query，8 期约 3 万 EC 量级）'}
+    ranges:
+      rank: [0, 100]
+      hold_num: [0, 1.0e+11]
+      hold_ratio: [0, 1]
+      hold_market_cap: [0, 1.0e+15]
+      hold_num_change: [-1.0e+11, 1.0e+11]
+      hold_ratio_qoq: [-1.0e+4, 1.0e+4]
+      total_shares: [0, 1.0e+13]
+    returns:
+      desc: ARR · 多期十大流通股东行（期次升序、期内名次升序）
+      shape:
+        kind: array
+        cn: 十大流通股东多期行
+        items:
+          kind: object
+          cn: 股东行
+          fields:
+            - {name: end_date, type: string, cn: 截止日期}
+            - {name: rank, type: int, cn: 期内名次, optional: true}
+            - {name: holder_name, type: string, cn: 股东名称}
+            - {name: hold_num, type: float64, cn: 持股数量（股）, optional: true}
+            - {name: hold_ratio, type: float64, cn: 占流通股本比例（小数）, optional: true}
+            - {name: hold_market_cap, type: float64, cn: 持股市值（元）, optional: true}
+            - {name: hold_state, type: string, cn: '增减状态（加仓/减仓/新进/不变）', optional: true}
+            - {name: hold_num_change, type: float64, cn: 较上期变动（股，带符号）, optional: true}
+            - {name: hold_ratio_qoq, type: float64, cn: 占比环比（小数，0.0613=6.13%）, optional: true}
+            - {name: shares_type, type: string, cn: 股份类型, optional: true}
+            - {name: total_shares, type: float64, cn: 总股本（股）, optional: true}
+    example: 'equity.query_holder10_history("600519", 8)'
+    notes:
+      - '2026-11-29 起为流通口径（榜单=流通股东前十、hold_ratio=占流通股本比例小数）；限售控股股东不入榜'
+      - 'HOLD_NUM_CHANGE / HOLD_RATIO_QOQ 源为字符串（"不变"/"新进"/数字串）；非数字一律 null，不补 0'
+      - 'hold_ratio 源 HOLD_NUM_RATIO 已是小数；缺失回退 HOLD_RATIO（百分数点值）/100；>1 的脏行按缺失'
+      - '成本与期数线性相关：3 期≈8.2k、12 期≈43k、48 期≈345k EC（2026-12-07 页面头实测快照，实施当天重测）'
   - {name: equity.query_holdernum, cn: 最新股东户数, layer: L0, normalize_with: equity.fmt_holdernum, ranges: {hold_ratio_total: [0, 1], freehold_ratio_total: [0, 1], total_num_ratio: [-1, 1], avg_freeshares_ratio: [-1, 1], avg_hold_amt: [0, 1.0e+09], avg_free_shares: [0, 1.0e+10]}, notes: [total_num_ratio 为股东户数环比变化率，可为负（户数减少），下界取 -1；原下界 0 会让默认调用抛 DataError]}
   - name: equity.query_holdernum_history
     cn: 股东户数历史序列
@@ -439,11 +488,13 @@ functions:
     # 自动路由 CN/HK/US，域级 markets:[cn] 是唯一误拦——函数级覆盖放开港美。
     markets: [cn, hk, us]
     normalize_with: equity.fmt_executives
-    ranges: {salary: [0, 1.0e+8], hold_num: [0, 1.0e+10]}
+    ranges: {salary: [0, 1.0e+8], hold_num: [0, 1.0e+10], hold_ratio: [0, 1], hold_market_cap: [0, 1.0e+15], rank_code: [0, 10000], age: [0, 120]}
     notes:
       - '市场口径：CN=董监高（沪深披露）；HK=董事及最高行政人员（披露易权益披露镜像，口径略窄于 A 股「董监高」）；US=SEC 申报口径'
       - '港股字段差异（2026-12-04 实测 00700）：person_name/position/salary/high_degree/age/birth_year 齐全；nationality 与 hold_num 在 hk 源缺失（返空，不是 0）'
       - '快照口径：行内 DATA_DATE=本票最近一次抓取日（非各行独立更新日），每票一份当前名单快照'
+      - '2026-12-07 新增（CN）：rank_code/角色位/incumbent_date/hold_ratio/hold_market_cap/industry/report_date/resume；hold_ratio 由源百分数点 ÷100 为小数；HK/US 新字段多为 null（源缺失）'
+      - 'change_amount/change_total 不在名册：逐笔事件用 query_exec_change_history，按人员汇总由消费侧自行聚合，避免名册与事件两条口径'
     returns:
       desc: ARR · 高管行
       shape:
@@ -455,20 +506,388 @@ functions:
           fields:
             - {name: person_name, type: string, cn: 姓名}
             - {name: position, type: string, cn: 职位, optional: true}
+            - {name: position_type_code, type: string, cn: 职务类型码, optional: true}
+            - {name: rank_code, type: int, cn: 职务层级码, optional: true}
+            - {name: is_director, type: bool, cn: 是否董事, optional: true}
+            - {name: is_supervisor, type: bool, cn: 是否监事, optional: true}
+            - {name: is_executive, type: bool, cn: 是否高管, optional: true}
             - {name: sex, type: string, cn: 性别, optional: true}
             - {name: high_degree, type: string, cn: 学历, optional: true}
             - {name: age, type: int, cn: 年龄, optional: true}
             - {name: salary, type: float64, cn: 薪酬（元）, optional: true}
-            - {name: incumbent_time, type: string, cn: 任职起始日, optional: true}
+            - {name: incumbent_date, type: string, cn: 任职起始日, optional: true}
+            - {name: incumbent_time, type: string, cn: 任职时间文本, optional: true}
             - {name: birth_year, type: int, cn: 出生年份, optional: true}
             - {name: nationality, type: string, cn: 国籍}
             - {name: hold_num, type: float64, cn: 持股数（股）, optional: true}
+            - {name: hold_ratio, type: float64, cn: 持股比例（小数）, optional: true}
+            - {name: hold_market_cap, type: float64, cn: 持股市值（元）, optional: true}
+            - {name: industry, type: string, cn: 二级行业, optional: true}
+            - {name: report_date, type: string, cn: 记录报告日, optional: true}
+            - {name: resume, type: string, cn: 简历, optional: true}
   - {name: equity.query_exec_change, cn: 高管增减持最新, layer: L0, normalize_with: equity.fmt_exec_change}
   - {name: equity.query_exec_change_at, cn: 指定报告期增减持, layer: L1, normalize_with: equity.fmt_exec_change}
+  - name: equity.query_exec_change_history
+    cn: 高管逐笔增减持历史
+    kind: raw
+    layer: L0
+    markets: [cn]
+    normalize_with: equity.fmt_exec_change_history
+    when_to_use:
+      - "这只票高管逐笔增减持全史"
+      - "高管及关联人（配偶/兄弟姐妹）买卖明细"
+      - "高管减持密度与连续减持复盘"
+      - "大宗交易/二级市场买卖的方式区分"
+    boundary: "最新单条用 query_exec_change；股东口径用 holdertrade.by_symbol（公告日、无关联关系维度，两页同一笔数字可能不同）；limit 上限 200，逐笔按事件计费；事件为交易截止日 END_DATE 口径，数据截至 as_of 以返回为准。"
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码（A 股）}
+      - {name: limit, type: int, required: false, default: 120, desc: '最近 N 笔事件（1–200；上限同专业版，逐笔按事件计费）'}
+    ranges:
+      change_num: [-1.0e+10, 1.0e+10]
+      avg_price: [0, 1.0e+5]
+      amount: [-1.0e+12, 1.0e+12]
+      after_hold_num: [0, 1.0e+11]
+    returns:
+      desc: ARR · 逐笔增减持事件行（日期升序）
+      shape:
+        kind: array
+        cn: 高管逐笔增减持行
+        items:
+          kind: object
+          cn: 增减持事件
+          fields:
+            - {name: end_date, type: string, cn: 截止日期}
+            - {name: holder_name, type: string, cn: 持股人名称, optional: true}
+            - {name: executive_name, type: string, cn: 执行人名称, optional: true}
+            - {name: job_title, type: string, cn: 职位, optional: true}
+            - {name: executive_relation, type: string, cn: 与执行人关系, optional: true}
+            - {name: trade_way, type: string, cn: 交易方式, optional: true}
+            - {name: direction, type: string, cn: '方向（增持/减持）', optional: true}
+            - {name: change_num, type: float64, cn: 变动数量（股，带符号）, optional: true}
+            - {name: avg_price, type: float64, cn: 交易均价（元）, optional: true}
+            - {name: amount, type: float64, cn: 变动金额（元，带符号；缺均价为 null）, optional: true}
+            - {name: after_hold_num, type: float64, cn: 结存股数（股）, optional: true}
+    example: 'equity.query_exec_change_history("600519", 20)'
+    notes:
+      - '方向：源只有带符号 CHANGE_NUM（正增负减）；0/缺失为 null，不按减持兜底'
+      - '金额=change_num×avg_price（带符号，减持为负）；缺均价为 null，不补 0'
+      - '源只有交易截止日 END_DATE，没有公告日：与 holdertrade 的公告日口径不同，同一笔数字可能不同'
+      - 'executive_relation（本人/配偶/兄弟姐妹…）是本接口与股东增减持页的核心差别'
+  - name: equity.query_staff
+    cn: 员工构成（年度）
+    kind: raw
+    layer: L0
+    markets: [cn]
+    when_to_use:
+      - "员工总数与专业构成（生产/销售/技术/财务/行政）"
+      - "学历结构多年变化"
+      - "人效与薪酬趋势（人均营收/人均净利/人均薪酬）"
+      - "员工构成年度序列"
+      - "母子公司/离退休人数"
+    boundary: "仅 A 股；statements.ops(\"notes.staff\") 是 rptdom 提取口径（覆盖极窄），本接口读 m_employee 全市场；HK 员工自由键值不提供 typed 接口。"
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码（A 股）}
+      - {name: years, type: int, required: false, default: 10, desc: '最近 N 个年报期（1–30；只取 Q4 年报档）'}
+    ranges:
+      year: [1990, 2100]
+      total: [0, 1.0e+7]
+      production: [0, 1.0e+7]
+      sales: [0, 1.0e+7]
+      technical: [0, 1.0e+7]
+      financial: [0, 1.0e+7]
+      admin: [0, 1.0e+7]
+      other: [0, 1.0e+7]
+      phd: [0, 1.0e+7]
+      master: [0, 1.0e+7]
+      bachelor: [0, 1.0e+7]
+      associate: [0, 1.0e+7]
+      education_basic: [0, 1.0e+7]
+      parent: [0, 1.0e+7]
+      subsidiary: [0, 1.0e+7]
+      retired: [0, 1.0e+7]
+      revenue: [-1.0e+13, 1.0e+13]
+      net_profit: [-1.0e+13, 1.0e+13]
+      salary_total: [-1.0e+13, 1.0e+13]
+      revenue_per_head: [-1.0e+9, 1.0e+9]
+      profit_per_head: [-1.0e+9, 1.0e+9]
+      salary_per_head: [-1.0e+9, 1.0e+9]
+    returns:
+      desc: ARR · 年度员工构成行（year 升序）
+      shape:
+        kind: array
+        cn: 年度员工构成行
+        items:
+          kind: object
+          cn: 员工构成行
+          fields:
+            - {name: year, type: int, cn: 年份}
+            - {name: date, type: string, cn: 报告日}
+            - {name: total, type: float64, cn: 员工总数（人）, optional: true}
+            - {name: production, type: float64, cn: 生产人员（人）, optional: true}
+            - {name: sales, type: float64, cn: 销售人员（人）, optional: true}
+            - {name: technical, type: float64, cn: 技术人员（人）, optional: true}
+            - {name: financial, type: float64, cn: 财务人员（人）, optional: true}
+            - {name: admin, type: float64, cn: 行政人员（人）, optional: true}
+            - {name: other, type: float64, cn: 其他人员（人）, optional: true}
+            - {name: phd, type: float64, cn: 博士（人）, optional: true}
+            - {name: master, type: float64, cn: 硕士（人）, optional: true}
+            - {name: bachelor, type: float64, cn: 本科（人）, optional: true}
+            - {name: associate, type: float64, cn: 专科（人）, optional: true}
+            - {name: education_basic, type: float64, cn: 高中及以下（人）, optional: true}
+            - {name: parent, type: float64, cn: 母公司在职员工（人）, optional: true}
+            - {name: subsidiary, type: float64, cn: 主要子公司在职员工（人）, optional: true}
+            - {name: retired, type: float64, cn: 离退休（人）, optional: true}
+            - {name: revenue, type: float64, cn: 营业总收入（元）, optional: true}
+            - {name: net_profit, type: float64, cn: 净利润（元）, optional: true}
+            - {name: salary_total, type: float64, cn: 薪酬总额（元）, optional: true}
+            - {name: revenue_per_head, type: float64, cn: 人均营业总收入（元/人）, optional: true}
+            - {name: profit_per_head, type: float64, cn: 人均净利润（元/人）, optional: true}
+            - {name: salary_per_head, type: float64, cn: 人均薪酬（元/人）, optional: true}
+    example: 'equity.query_staff("600519", 10)'
+    notes:
+      - '年度口径（只取 Q4 年报档）；金额=元、人效=元/人——源指标中文标签的「亿/万」是展示值，勿按标签换算'
+      - '专业构成/学历字段名逐家不同（博士人数/博士、本科人数/本科…），脚本已按候选键兼容；缺数 nil 不补 0'
+      - '母子公司/离退休为 employee 源披露字段，部分公司缺失；rptdom notes.staff 是另一提取补源（仅装配公司），未并入本接口'
+      - '人效三项复用已注册指标 $TR_EMP_AVG/$NP_EMP_AVG/$SALARY_EMP_AVG（年报期求值）；不重算'
+
+  # ---- 公司投资 / 重大合同（2026-12-07，F10 披露口径；源 cn.zbyzzjmjjd 等 6 族）----
+  - name: equity.query_raise_projects
+    cn: 募集资金项目
+    kind: raw
+    layer: L0
+    markets: [cn]
+    normalize_with: equity.fmt_raise_projects
+    when_to_use:
+      - "募投项目投向与投入进度"
+      - "定增/配股资金用途核查"
+      - "募集资金承诺 vs 实际投入对比"
+    boundary: "仅披露的募集资金项目清单（历史全量，公告新→旧）；金额=元；YIELD 收益率源口径未验证不透出；转债募投走 cbond.projects。"
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码（A 股）}
+      - {name: limit, type: int, required: false, default: 100, desc: '最多返回条数（1–200）'}
+    returns:
+      desc: ARR · 募投项目行（公告日新→旧）
+      shape:
+        kind: array
+        cn: 募投项目行
+        items:
+          kind: object
+          cn: 项目行
+          fields:
+            - {name: item_name, type: string, cn: 项目名称}
+            - {name: plan_invest, type: float64, cn: 计划投资金额(元), optional: true}
+            - {name: actual_invest, type: float64, cn: 实际投入金额(元), optional: true}
+            - {name: notice_date, type: string, cn: 公告日 YYYY-MM-DD, optional: true}
+            - {name: build_period, type: float64, cn: 建设周期(年), optional: true}
+            - {name: recovery_period, type: float64, cn: 投资回收期(年), optional: true}
+    example: 'equity.query_raise_projects("600519", 100)'
+    notes:
+      - '金额源已是元（600519 PLAN_INVEST_AMT=1.993e8=1.993 亿实测）；空态返空表'
+      - 'YIELD/INVEST_RECOVERY_PERIOD 源常空；probes 全 nil 的字段按缺失透出'
+  - name: equity.query_lt_equity
+    cn: 长期股权投资多期统计
+    kind: raw
+    layer: L0
+    markets: [cn]
+    normalize_with: equity.fmt_lt_equity
+    when_to_use:
+      - "长期股权投资规模与占比走势"
+      - "对外投资布局（持股家数）变化"
+      - "股权投资损益贡献"
+    boundary: "报告期统计（每期一档，end_date 升序；断年缺口如实缺行）；asset_ratio=期末账面占总资产比（小数，已对拍）；金额=元、同比=小数。"
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码（A 股）}
+      - {name: years, type: int, required: false, default: 10, desc: '最近 N 个报告期（1–30）'}
+    returns:
+      desc: ARR · 报告期行（end_date 升序）
+      shape:
+        kind: array
+        cn: 长期股权投资行
+        items:
+          kind: object
+          cn: 报告期行
+          fields:
+            - {name: end_date, type: string, cn: 报告期截止日 YYYY-MM-DD}
+            - {name: hold_companies, type: float64, cn: 持股公司家数(家), optional: true}
+            - {name: book_value, type: float64, cn: 期末账面价值合计(元), optional: true}
+            - {name: year_profit, type: float64, cn: 年内损益(元), optional: true}
+            - {name: profit_total, type: float64, cn: 损益合计(元), optional: true}
+            - {name: profit_yoy, type: float64, cn: 损益同比(小数), optional: true}
+            - {name: net_profit, type: float64, cn: 公司净利润(元), optional: true}
+            - {name: net_profit_yoy, type: float64, cn: 净利润同比(小数), optional: true}
+            - {name: asset_ratio, type: float64, cn: 期末账面占总资产比(小数), optional: true}
+    example: 'equity.query_lt_equity("600519", 10)'
+    notes:
+      - 'asset_ratio 源 ZB 小数口径已对拍（中国建筑 2026H1：3427.3 亿/36773 亿≈9.3%=0.0932）'
+  - name: equity.query_wealth_mgmt
+    cn: 委托理财逐笔
+    kind: raw
+    layer: L0
+    markets: [cn]
+    normalize_with: equity.fmt_wealth_mgmt
+    when_to_use:
+      - "委托理财规模与资金来源"
+      - "现金管理额度公告追踪"
+      - "理财公告原文摘要"
+    boundary: "含两类行：kind=quota 现金管理额度公告行（受托方/成交日为空，amount=额度上限）与 kind=item 逐笔行；金额=元；公告新→旧。"
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码（A 股）}
+      - {name: limit, type: int, required: false, default: 100, desc: '最多返回条数（1–500）'}
+    returns:
+      desc: ARR · 理财行（公告日新→旧）
+      shape:
+        kind: array
+        cn: 委托理财行
+        items:
+          kind: object
+          cn: 理财行
+          fields:
+            - {name: announce_date, type: string, cn: 公告日 YYYY-MM-DD, optional: true}
+            - {name: report_period, type: string, cn: 报告期 YYYY-MM-DD, optional: true}
+            - {name: year, type: int, cn: 年度, optional: true}
+            - {name: product, type: string, cn: 产品/额度名称}
+            - {name: kind, type: string, cn: '行类型（quota=额度公告/item=逐笔）'}
+            - {name: amount, type: float64, cn: 认购金额/额度上限(元), optional: true}
+            - {name: funds_source, type: string, cn: 资金来源, optional: true}
+            - {name: progress, type: string, cn: 进展阶段, optional: true}
+            - {name: currency, type: string, cn: 币种, optional: true}
+            - {name: trustee, type: string, cn: 受托方(quota 行为空), optional: true}
+            - {name: income, type: float64, cn: 实际收益(元), optional: true}
+            - {name: net_asset, type: float64, cn: 公司净资产(元), optional: true}
+            - {name: net_profit, type: float64, cn: 公司净利润(元), optional: true}
+            - {name: summary, type: string, cn: 公告摘要原文, optional: true}
+    example: 'equity.query_wealth_mgmt("000333", 100)'
+    notes:
+      - '2026-12-07 实测 000333/000651 现存行均为 quota 额度公告行；逐笔行 trustee/TRADEDATE 出现时 kind=item'
+      - '时点口径：随公告披露更新（announce_date=公告日），非实时快照'
+      - 'PREYIELD 预期收益率源口径未验证不透出'
+  - name: equity.query_securities
+    cn: 证券投资多期汇总
+    kind: raw
+    layer: L0
+    markets: [cn]
+    normalize_with: equity.fmt_securities
+    when_to_use:
+      - "证券投资规模与占总资产比走势"
+      - "持仓证券数量变化"
+      - "证券投资损益贡献"
+    boundary: "报告期统计（end_date 升序）；asset_ratio=期末投资价值占总资产比（小数，已对拍）；源 QMJZTB 字段口径未定不透出；金额=元、同比=小数。"
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码（A 股）}
+      - {name: years, type: int, required: false, default: 10, desc: '最近 N 个报告期（1–30）'}
+    returns:
+      desc: ARR · 报告期行（end_date 升序）
+      shape:
+        kind: array
+        cn: 证券投资行
+        items:
+          kind: object
+          cn: 报告期行
+          fields:
+            - {name: end_date, type: string, cn: 报告期截止日 YYYY-MM-DD}
+            - {name: securities_count, type: float64, cn: 持有证券数(只), optional: true}
+            - {name: market_value, type: float64, cn: 期末投资价值合计(元), optional: true}
+            - {name: asset_ratio, type: float64, cn: 占总资产比(小数), optional: true}
+            - {name: profit, type: float64, cn: 年内损益(元), optional: true}
+            - {name: profit_total, type: float64, cn: 损益合计(元), optional: true}
+            - {name: profit_yoy, type: float64, cn: 损益同比(小数), optional: true}
+            - {name: net_profit, type: float64, cn: 公司净利润(元), optional: true}
+            - {name: net_profit_yoy, type: float64, cn: 净利润同比(小数), optional: true}
+    example: 'equity.query_securities("000333", 10)'
+    notes:
+      - 'asset_ratio 源 ZQTZBL 小数口径已对拍（中国建筑/美的 2026H1：投资价值/总资产=ZQTZBL 全等）'
+      - '源 QMJZTB 与 ZQTZBL 口径不一致（美的 2025 QMJZTB=-0.81 而实际占比为正），QMJZTB 不透出'
+  - name: equity.query_contract_stats
+    cn: 重大合同年度统计
+    kind: raw
+    layer: L0
+    markets: [cn]
+    normalize_with: equity.fmt_contract_stats
+    when_to_use:
+      - "重大合同年度金额/笔数走势"
+      - "合同金额占营收比变化"
+      - "订单景气度年度对比"
+    boundary: "年度统计（year 升序）；当年未披露完时 total_amount=nil（上年值在 prev_amount 滚动），nil-not-zero；金额=元、占比/同比=小数。"
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码（A 股）}
+      - {name: years, type: int, required: false, default: 10, desc: '最近 N 个年度（1–30）'}
+    returns:
+      desc: ARR · 年度行（year 升序）
+      shape:
+        kind: array
+        cn: 重大合同年度行
+        items:
+          kind: object
+          cn: 年度行
+          fields:
+            - {name: year, type: int, cn: 年度}
+            - {name: total_amount, type: float64, cn: 当年合同总金额(元), optional: true}
+            - {name: total_count, type: float64, cn: 当年合同总笔数(笔), optional: true}
+            - {name: amount_yoy, type: float64, cn: 合同总金额同比(小数), optional: true}
+            - {name: ratio_to_prev_revenue, type: float64, cn: 合同总金额占上年营收比(小数), optional: true}
+            - {name: domestic_amount, type: float64, cn: 境内合同总金额(元), optional: true}
+            - {name: domestic_count, type: float64, cn: 境内合同总笔数(笔), optional: true}
+            - {name: prev_amount, type: float64, cn: 上年合同总金额(元), optional: true}
+            - {name: prev_count, type: float64, cn: 上年合同总笔数(笔), optional: true}
+            - {name: revenue, type: float64, cn: 当年营业收入(元), optional: true}
+            - {name: prev_revenue, type: float64, cn: 上年营业收入(元), optional: true}
+    example: 'equity.query_contract_stats("601668", 10)'
+    notes:
+      - '601668 实测：2026 行（未披露完）ZJE=nil + ZSL=16、2025 行 ZJE=534.7 亿 + ZSL=35'
+      - '多数公司无重大合同披露，空态返空表（600519/000333 实测为空）'
+  - name: equity.query_contracts
+    cn: 重大合同逐笔明细
+    kind: raw
+    layer: L0
+    markets: [cn]
+    normalize_with: equity.fmt_contracts
+    when_to_use:
+      - "重大合同逐笔清单（项目中标等）"
+      - "单年度合同明细"
+      - "合同对手方/签署单位核查"
+    boundary: "逐笔行（年度+披露日新→旧）；结构化金额常空（金额嵌 contents 文本，v1 不做文本抽取）；type/status 枚举随披露、v1 不做全文搜索；仅 A 股。"
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码（A 股）}
+      - {name: limit, type: int, required: false, default: 100, desc: '最多返回条数（1–200）'}
+      - {name: year, type: int, required: false, default: 0, desc: '按年度过滤（0=全部）'}
+    returns:
+      desc: ARR · 合同行（年度+披露日新→旧）
+      shape:
+        kind: array
+        cn: 重大合同行
+        items:
+          kind: object
+          cn: 合同行
+          fields:
+            - {name: year, type: int, cn: 年度, optional: true}
+            - {name: contract_name, type: string, cn: 合同/项目名称}
+            - {name: type_code, type: string, cn: 合同类型码, optional: true}
+            - {name: type_name, type: string, cn: 合同类型名, optional: true}
+            - {name: counterparty, type: string, cn: 交易对手方, optional: true}
+            - {name: counterparty_rel, type: string, cn: 对手方关系, optional: true}
+            - {name: signatory, type: string, cn: 签署/中标单位, optional: true}
+            - {name: signatory_rel, type: string, cn: 签署方关系, optional: true}
+            - {name: amount, type: float64, cn: 合同金额(元,结构化字段常空), optional: true}
+            - {name: ratio_to_revenue, type: float64, cn: 占上年营收比(小数), optional: true}
+            - {name: announce_date, type: string, cn: 披露日 YYYY-MM-DD, optional: true}
+            - {name: abolished, type: string, cn: 是否废止, optional: true}
+            - {name: contents, type: string, cn: 公告原文摘要, optional: true}
+    example: 'equity.query_contracts("601668", 100, 2025)'
+    notes:
+      - '601668 实测 2025 年 35 笔；amount 源 AMOUNTS 常空、金额嵌在 contents 文本（"项目金额(亿元):47"）'
+      - '时点口径：随公告披露更新（announce_date=披露日），非实时快照'
+      - '公告原文（CONTENTS）随行透出是成本大头（含原文页 ≈3-5k EC/调用）'
   - {name: equity.query_capital_change, cn: 股本结构最新, layer: L0, normalize_with: equity.fmt_capital_change, ranges: {total_shares: [0, 1.0e+13], free_shares: [0, 1.0e+13]}}
   - {name: equity.query_capital_change_at, cn: 指定报告期股本, layer: L1, normalize_with: equity.fmt_capital_change}
   # ---- L1：规范化工具 ----
   - {name: equity.fmt_holder10, cn: 十大股东行规范化, layer: L1, internal: true}
+  - {name: equity.fmt_holder10_history, cn: 十大流通股东多期规范化, layer: L1, internal: true}
+  - {name: equity.fmt_raise_projects, cn: 募集资金项目行规范化, layer: L1, internal: true}
+  - {name: equity.fmt_lt_equity, cn: 长期股权投资行规范化, layer: L1, internal: true}
+  - {name: equity.fmt_wealth_mgmt, cn: 委托理财行规范化, layer: L1, internal: true}
+  - {name: equity.fmt_securities, cn: 证券投资行规范化, layer: L1, internal: true}
+  - {name: equity.fmt_contract_stats, cn: 重大合同年度行规范化, layer: L1, internal: true}
+  - {name: equity.fmt_contracts, cn: 重大合同行规范化, layer: L1, internal: true}
   - name: equity.fmt_holdernum
     internal: true
     cn: 股东户数规范化
@@ -736,5 +1155,6 @@ functions:
   - {name: equity.fmt_violation, cn: 处罚行规范化, layer: L1, internal: true}
   - {name: equity.fmt_executives, cn: 高管行规范化, layer: L1, internal: true}
   - {name: equity.fmt_exec_change, cn: 增减持行规范化, layer: L1, internal: true}
+  - {name: equity.fmt_exec_change_history, cn: 逐笔增减持规范化, layer: L1, internal: true}
   - {name: equity.fmt_capital_change, cn: 股本行规范化, layer: L1, internal: true}
   - {name: equity.fmt_lines, cn: 规范化行转文本, layer: L1, internal: true}
