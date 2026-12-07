@@ -32,7 +32,7 @@ def test_empty_guard_declaration_does_not_count():
 def test_collect_is_self_consistent_and_floor_is_enforced():
     mod = _load()
     result = mod.collect(mod.DEFAULT_DOMAINS)
-    assert result["domains"] == 32  # +deriv.option（2026-11-29）
+    assert result["domains"] == 33  # +deriv.option（2026-11-29）；+market.text（B1 语料 2026-12-07）
     assert 0 < result["guarded"] <= result["functions"]
     assert result["ratio"] == round(result["guarded"] / result["functions"], 6)
     floor = str(result["ratio"])

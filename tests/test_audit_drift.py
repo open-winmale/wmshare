@@ -71,7 +71,7 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     # 对外文案（llms.txt:105 / llms-full.txt:23）只报公开面，由
     # tools/gen_llms.py::_guard_manifest_lines 过滤 INTERNAL_CATALOG_NS 产出；
     # 此处同时断言两个口径，防止文案与基线再漂。
-    assert info["guard_declared"] == 124  # +cbond.price_steps（2026-12-04）；+board.highlow（4.16.0）
+    assert info["guard_declared"] == 125  # +board.highlow（4.16.0）；+text.irm_qa qa_status 档（B1 语料 2026-12-07）
     from wmshare import load as _load_catalog
     from wmshare.catalog import INTERNAL_CATALOG_NS
 
@@ -79,8 +79,8 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     public_guarded = sum(
         1 for fn in manifest if fn.split(".", 1)[0] not in INTERNAL_CATALOG_NS
     )
-    assert public_guarded == 123, "llms 文案报的公开面守护数应与 gen_llms 同源"
-    assert info["functions"] == 426  # +intl 两面（2026-12-04）；+board.highlow（4.16.0）；+rptdom.ops/ops_index（4.17.0）
+    assert public_guarded == 124, "llms 文案报的公开面守护数应与 gen_llms 同源"
+    assert info["functions"] == 429  # +rptdom.ops/ops_index（4.17.0）；+text 三面（B1 语料 2026-12-07）
     assert info["markets"]["total"] == 2990  # 2983→2990：上游 catalog 2026-11-30 refresh（+7 全 cn 新码）
     assert info["markets"]["declared"] == 734  # -1：$CCY_FIN 上游收回 hk 声明（scripts f0087668，2026-11-28）；+7 cn（2026-11-30 refresh）
     assert info["markets"]["undeclared"] == 2256

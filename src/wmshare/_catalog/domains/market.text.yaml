@@ -1,0 +1,73 @@
+id: market.text
+version: 1.0.0
+cn: 财经语料
+kind: raw
+category: market
+priority: P1
+markets: [cn]
+description: 财经语料（新闻联播/互动易问答/7x24 快讯双源）——**元数据行**（标题/时间/
+  标的/分类），正文层不透出（版权与合规拍板前仅 raw 内部留存）。字段合同就高对标
+  Datayes 语料族/互动问答族 ∩ 源可得性。
+data_origin: [央视网新闻联播文字档, 深证互动易（公开披露渠道）, 第三方 7x24 快讯源 A,
+  第三方 7x24 快讯源 B]
+units:
+  date: YYYY-MM-DD
+requires: {path: sys/text/init.xs, preloaded: true}
+notes:
+  - 正文=元数据先行（2026-12-05 拍板）：联播 content（央视版权）、互动易问答
+    mainContent/attachedContent（公开披露属性）、快讯 summary/rich_text（平台汇编）
+    均只在 raw 层留存，透出策略后续单独拍板
+  - 及时性：快讯双腿 */5 轮询（SLA 5-15 分钟）；联播 22:30 日更（19:00 播后）；
+    互动易 20:30 日更；回补深度=联播 2016-02 起（单日空档跳过）、互动易全库
+    1.0 万条（2026-12-07 回补实证：分页 101 页即空，探针 totalRecord 4.2 万为
+    源侧不可达口径）、快讯自上线起积累——**快讯源 B 腿历史仅 ≈5 天滚动窗，停机缺口不可回补**
+  - 上线节奏：读面与采集层同批交付，采集部署前读面为诚实空态（空数组）
+functions:
+  - name: text.cctv_daily
+    when_to_use:
+      - "某天新闻联播播了什么（条目清单）"
+      - "联播内容的时间序列研究（政策信号面）"
+      - "按日检索联播标题与原文链接"
+    boundary: "只透元数据行（date/title/url），正文不透出（版权拍板前）；date 支持
+      YYYY-MM-DD/YYYYMMDD；2016-02 起有档（个别日期空档跳过）；当日 22:30 后可取。"
+    cn: 指定日期新闻联播条目（元数据）
+    kind: raw
+    layer: L0
+    params:
+      - {name: date, type: string, required: true, desc: 日期 YYYY-MM-DD 或 YYYYMMDD}
+      - {name: limit, type: int, required: false, desc: 返回条数上限（缺省 50）}
+    returns: {desc: "ARR · 元数据行（date/title/url）"}
+  - name: text.irm_qa
+    when_to_use:
+      - "投资者正在问这家公司什么（互动易动态）"
+      - "某天的全市场互动问答流"
+      - "董秘回复活跃度与公司互动画像"
+    boundary: "只透元数据行（es_id/pub_date/answer_date/symbol/company/industry/
+      board/qa_status），问答正文不透出（透出策略待拍板）；date=提问日 YYYY-MM-DD
+      （空=最新 limit 条）；limit 上限 200；2024 年前后覆盖度不均（源侧历史深度
+      以采集回补为准）。"
+    cn: 互动易问答元数据
+    kind: raw
+    layer: L0
+    params:
+      - {name: date, type: string, required: false, desc: 提问日 YYYY-MM-DD（空=最新）}
+      - {name: limit, type: int, required: false, desc: 返回条数上限（缺省 50，上限 200）}
+    ranges:
+      qa_status: [0, 5]
+    returns: {desc: "ARR · 元数据行（es_id/pub_date/answer_date/symbol/company/industry/board/qa_status）"}
+  - name: text.flash_latest
+    when_to_use:
+      - "此刻市场在传什么（7x24 快讯流）"
+      - "事件驱动的第一时间监测"
+      - "快讯与个股行情的联动研究（em 行带关联标的）"
+    boundary: "只透元数据行（time/source/title/symbol/id），快讯正文不透出；source=
+      em/sl/空（双源合并 time 降序）；源 B 腿仅元数据骨架（无 title/symbol——源
+      行无独立标题字段）；**历史仅自采集上线起积累**（源 B 5 天滚动窗，源 A
+      sortEnd 游标深度有限），不做历史回补承诺。"
+    cn: 7x24 快讯元数据（双源）
+    kind: raw
+    layer: L0
+    params:
+      - {name: limit, type: int, required: false, desc: 返回条数上限（缺省 50）}
+      - {name: source, type: string, required: false, desc: '"em"|"sl"|空=双源合并（em=源 A，sl=源 B）'}
+    returns: {desc: "ARR · 元数据行（time/source/title/symbol/id）"}

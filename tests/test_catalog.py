@@ -6,9 +6,9 @@ from wmshare.catalog import load
 def test_load_and_stats():
     cat = load()
     s = cat.stats()
-    assert s["domains"] == 32, s  # +deriv.option（期权，2026-11-29）
-    assert s["functions"] == 426, s  # +intl 两面（2026-12-04）；+board.highlow（4.16.0）；+rptdom.ops/ops_index（4.17.0）
-    assert s["raw"] == 321 and s["computed"] == 105, s  # +intl 两面全 raw（2026-12-04）；+board.highlow computed（4.16.0）；+rptdom.ops/ops_index raw（4.17.0）
+    assert s["domains"] == 33, s  # +deriv.option（期权，2026-11-29）；+market.text（B1 语料，2026-12-07）
+    assert s["functions"] == 429, s  # +rptdom.ops/ops_index（4.17.0）；+text 三面（B1 语料 2026-12-07）
+    assert s["raw"] == 324 and s["computed"] == 105, s  # +rptdom.ops/ops_index raw（4.17.0）；+text 三面全 raw（B1 语料，2026-12-07）
     assert s["metric_catalog_total"] == 2990, s  # 2983→2990：上游 catalog 2026-11-30 refresh（显示名批连带积压补账）
     assert s["upstream_rev"], "inventory 应锚定 upstream rev"
 
@@ -84,7 +84,8 @@ def test_namespaces_and_metrics():
             "calendar", "buyback", "toplist", "futures",
             "income", "fx", "reserve", "fred", "board", "blocktrade",
             "holdertrade", "option",
-            "gold"} == cat.namespaces()  # 2.5 income + 3.3 blocktrade + 3.6 gold + 4.7 holdertrade + 4.8 option
+            "gold",
+            "text"} == cat.namespaces()  # +…+4.8 option；+text（B1 语料，2026-12-07）
     m = cat.metric("$PE_TTM_LAST")
     assert m and m["cn"]
     assert cat.metric("$NOT_EXIST") is None
@@ -149,7 +150,7 @@ def test_catalog_shipped_inside_package():
     cdir = catmod.catalog_dir()
     assert cdir == pkg_root / "_catalog"
     assert (cdir / "schema" / "domain.schema.json").is_file()
-    assert len(list((cdir / "domains").glob("*.yaml"))) == 32  # +deriv.option（2026-11-29）
+    assert len(list((cdir / "domains").glob("*.yaml"))) == 33  # +deriv.option（2026-11-29）；+market.text（2026-12-07）
     for g in ("inventory.json", "metrics.json"):
         assert (cdir / "generated" / g).is_file()
     # 财报科目注册表：StatementsAdapter 运行时读它，不在包内则装包用户必崩
