@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "0dea728a",
+ "upstream_rev": "42594723",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -137,6 +137,10 @@
    "entry": "sys/stocks/init.xs",
    "exports": []
   },
+  "text": {
+   "entry": "sys/text/init.xs",
+   "exports": []
+  },
   "toplist": {
    "entry": "sys/toplist/init.xs",
    "exports": []
@@ -170,10 +174,11 @@
   "pdf_doc",
   "reserve",
   "segments",
+  "text",
   "toplist",
   "valuation"
  ],
- "function_count": 443,
+ "function_count": 446,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -14594,6 +14599,60 @@
     {
      "name": "end",
      "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "text.cctv_daily",
+   "cn": "指定日期新闻联播条目（元数据）",
+   "example": "text.cctv_daily(\"2026-12-04\", 50)",
+   "returns": "ARR · 元数据行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "date",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "text.flash_latest",
+   "cn": "7x24 快讯元数据（双源）",
+   "example": "text.flash_latest(50, \"\")",
+   "returns": "ARR · 元数据行",
+   "returns_shape": null,
+   "min_args": 0,
+   "params": [
+    {
+     "name": "limit",
+     "type": "int"
+    },
+    {
+     "name": "source",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "text.irm_qa",
+   "cn": "互动易问答元数据",
+   "example": "text.irm_qa(\"2026-12-04\", 50)",
+   "returns": "ARR · 元数据行",
+   "returns_shape": null,
+   "min_args": 0,
+   "params": [
+    {
+     "name": "date",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
     }
    ]
   },

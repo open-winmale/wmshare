@@ -21267,7 +21267,12 @@
           "layer": "L0",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "qa_status": [
+              0,
+              5
+            ]
+          },
           "checks": [],
           "fields": [],
           "when_to_use": [

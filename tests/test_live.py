@@ -2449,3 +2449,36 @@ def test_equity_query_executives_hk_live():
     if "nationality" in df.columns:
         assert df["nationality"].isna().all() or (df["nationality"] == "").all(), \
             "HK 源 nationality 应全空（缺失≠0）"
+
+
+# ---------------------------------------------------------------- 财经语料 text（B1 2026-12-07）
+def test_text_cctv_daily_live(cli):
+    """联播单日元数据行：2016-02 起有档；行=date/title/url 三键、无 content 正文列。"""
+    rows = _rows(cli.text.cctv_daily("2026-12-05", limit=5))
+    assert rows, "2026-12-05 联播应有档（回补+日更双覆盖）"
+    assert all({"date", "title", "url"} <= set(r) for r in rows), "联播行应含元数据三键"
+    assert all("content" not in r for r in rows), "正文列不得透出（元数据先行）"
+    empty = _rows(cli.text.cctv_daily("1990-01-01", limit=5))
+    assert empty == [], "无档日期应诚实空数组"
+
+
+def test_text_irm_qa_live(cli):
+    """互动易问答元数据：最新流非空；行含元数据八键、无问答正文列。"""
+    rows = _rows(cli.text.irm_qa("", limit=10))
+    assert rows, "最新流应有行（日更+全库回补）"
+    keys = {"es_id", "pub_date", "answer_date", "symbol", "company",
+            "industry", "board", "qa_status"}
+    assert all(keys <= set(r) for r in rows), "互动易行应含元数据全键"
+    assert all(not ({"main_content", "attached_content"} & set(r)) for r in rows), \
+        "问答正文不得透出"
+
+
+def test_text_flash_latest_live(cli):
+    """7x24 快讯最新流：双源合并 time 降序；行含元数据键、无正文列。"""
+    rows = _rows(cli.text.flash_latest(limit=10, source=""))
+    assert rows, "快讯最新流应有行（*/5 轮询双源）"
+    assert all({"time", "source", "title", "symbol", "id"} <= set(r) for r in rows), \
+        "快讯行应含元数据键（源 B 骨架行 title/symbol 为空串）"
+    times = [r["time"] for r in rows]
+    assert times == sorted(times, reverse=True), "time 应降序（最新在前）"
+    assert all(not ({"summary", "rich_text"} & set(r)) for r in rows), "快讯正文不得透出"

@@ -25,14 +25,14 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 241,
-    "sampled": 251,
+    "test_ready": 240,
+    "sampled": 254,
     "samples_provenance": {
-      "captured_at": "2026-12-06",
+      "captured_at": "2026-12-07",
       "credentials": "maintainer",
-      "total_ec": 4349042.0,
-      "ok": 251,
-      "total": 251
+      "total_ec": 4366716.0,
+      "ok": 254,
+      "total": 254
     }
   },
   "namespaces": [
@@ -44600,17 +44600,17 @@
           ],
           "boundary": "只透元数据行（date/title/url），正文不透出（版权拍板前）；date 支持 YYYY-MM-DD/YYYYMMDD；2016-02 起有档（个别日期空档跳过）；当日 22:30 后可取。",
           "docs_visible": true,
-          "example": "cli.text.cctv_daily(date=\"2026-06-30\", limit=10)",
+          "example": "cli.text.cctv_daily(date=\"2026-12-05\", limit=10)",
           "test": {
             "kwargs": {
-              "date": "2026-06-30",
+              "date": "2026-12-05",
               "limit": 10
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
               "symbol": "600519",
               "xs_lines": [
-                "return text.cctv_daily(\"2026-06-30\", 10)"
+                "return text.cctv_daily(\"2026-12-05\", 10)"
               ],
               "args": {
                 "print.plain": true
@@ -44619,6 +44619,48 @@
               "mode": "call",
               "market": "cn"
             }
+          },
+          "sample": {
+            "key": "text.cctv_daily",
+            "kwargs": {
+              "date": "2026-12-05",
+              "limit": 10
+            },
+            "ec": 61.0,
+            "captured_at": "2026-12-07",
+            "shape_fp": "e9dc665d548d",
+            "result": [
+              {
+                "date": "2026-12-05",
+                "title": "【勇毅前行开新局——2026年中国经济回望】全国统一大市场建设向纵深推进",
+                "url": "https://tv.cctv.com/2026/12/05/VIDEt7d5HeqVWGYDuOQ3PPkS261205.shtml"
+              },
+              {
+                "date": "2026-12-05",
+                "title": "丁薛祥出席2026年郑州—卢森堡“空中丝绸之路”国际合作论坛并会见与会外国领导人",
+                "url": "https://tv.cctv.com/2026/12/05/VIDEhqGVMI6ByZTdR0HQYoLB261205.shtml"
+              },
+              {
+                "date": "2026-12-05",
+                "title": "夯实粮食丰产基础 高标准农田加紧建设",
+                "url": "https://tv.cctv.com/2026/12/05/VIDEKrv7E5C8hBIRalxKfKdW261205.shtml"
+              },
+              {
+                "date": "2026-12-05",
+                "title": "【学习贯彻五中全会精神在基层】江西南昌：把民生实事办到群众心坎上 内蒙古包头：把服务新就业群体的工作做细做实",
+                "url": "https://tv.cctv.com/2026/12/05/VIDEKnkZ1JXNWIlanbQsTxJV261205.shtml"
+              },
+              {
+                "date": "2026-12-05",
+                "title": "天问二号探测器首次成功开展小行星采样",
+                "url": "https://tv.cctv.com/2026/12/05/VIDE8bPJNHMwDZHsVsKqFHAs261205.shtml"
+              },
+              {
+                "date": "2026-12-05",
+                "title": "CR450动车组完成设计定型 主要技术指标国际领先",
+                "url": "https://tv.cctv.com/2026/12/05/VIDEnmlRe2j9XgNNPNA2mDtb261205.shtml"
+              }
+            ]
           }
         },
         {
@@ -44660,25 +44702,79 @@
           ],
           "boundary": "只透元数据行（es_id/pub_date/answer_date/symbol/company/industry/ board/qa_status），问答正文不透出（透出策略待拍板）；date=提问日 YYYY-MM-DD （空=最新 limit 条）；limit 上限 200；2024 年前后覆盖度不均（源侧历史深度 以采集回补为准）。",
           "docs_visible": true,
-          "example": "cli.text.irm_qa(date=\"2026-06-30\", limit=10)",
-          "test": {
+          "example": "cli.text.irm_qa(date=\"\", limit=10)",
+          "test": null,
+          "sample": {
+            "key": "text.irm_qa",
             "kwargs": {
-              "date": "2026-06-30",
+              "date": "",
               "limit": 10
             },
-            "path": "/v1/analysis/xs/eval",
-            "body": {
-              "symbol": "600519",
-              "xs_lines": [
-                "return text.irm_qa(\"2026-06-30\", 10)"
-              ],
-              "args": {
-                "print.plain": true
+            "ec": 12109.0,
+            "captured_at": "2026-12-07",
+            "shape_fp": "e9dc665d548d",
+            "result": [
+              {
+                "answer_date": "2026-12-07 12:36:59",
+                "board": "012002",
+                "company": "大华股份",
+                "es_id": "11_2419166743947075584",
+                "industry": "制造业",
+                "pub_date": "2026-12-04 14:01:16",
+                "qa_status": 2,
+                "symbol": "002236"
               },
-              "script_files": {},
-              "mode": "call",
-              "market": "cn"
-            }
+              {
+                "answer_date": "2026-12-07 11:47:24",
+                "board": "012002",
+                "company": "科伦药业",
+                "es_id": "11_2418768834286018560",
+                "industry": "制造业",
+                "pub_date": "2026-12-04 01:09:13",
+                "qa_status": 2,
+                "symbol": "002422"
+              },
+              {
+                "answer_date": "2026-12-04 15:27:17",
+                "board": "012002",
+                "company": "金河生物",
+                "es_id": "11_2418664722668150784",
+                "industry": "制造业",
+                "pub_date": "2026-12-03 21:47:12",
+                "qa_status": 2,
+                "symbol": "002688"
+              },
+              {
+                "answer_date": "2026-12-03 16:23:14",
+                "board": "012015",
+                "company": "无线传媒",
+                "es_id": "11_2417939595018067968",
+                "industry": "信息传输、软件和信息技术服务业",
+                "pub_date": "2026-12-02 22:20:16",
+                "qa_status": 2,
+                "symbol": "301551"
+              },
+              {
+                "answer_date": "2026-12-03 15:54:50",
+                "board": "012015",
+                "company": "设研院",
+                "es_id": "11_2416997167397580800",
+                "industry": "科学研究和技术服务业",
+                "pub_date": "2026-12-01 15:51:43",
+                "qa_status": 2,
+                "symbol": "300732"
+              },
+              {
+                "answer_date": "2026-12-03 16:11:06",
+                "board": "012002",
+                "company": "浙农股份",
+                "es_id": "11_2416982014074249216",
+                "industry": "批发和零售业",
+                "pub_date": "2026-12-01 15:22:20",
+                "qa_status": 2,
+                "symbol": "002758"
+              }
+            ]
           }
         },
         {
@@ -44720,10 +44816,11 @@
           ],
           "boundary": "只透元数据行（time/source/title/symbol/id），快讯正文不透出；source= em/sl/空（双源合并 time 降序）；源 B 腿仅元数据骨架（无 title/symbol——源 行无独立标题字段）；**历史仅自采集上线起积累**（源 B 5 天滚动窗，源 A sortEnd 游标深度有限），不做历史回补承诺。",
           "docs_visible": true,
-          "example": "cli.text.flash_latest(limit=10)",
+          "example": "cli.text.flash_latest(limit=10, source=\"\")",
           "test": {
             "kwargs": {
-              "limit": 10
+              "limit": 10,
+              "source": ""
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
@@ -44738,6 +44835,60 @@
               "mode": "call",
               "market": "cn"
             }
+          },
+          "sample": {
+            "key": "text.flash_latest",
+            "kwargs": {
+              "limit": 10,
+              "source": ""
+            },
+            "ec": 30.0,
+            "captured_at": "2026-12-07",
+            "shape_fp": "e9dc665d548d",
+            "result": [
+              {
+                "id": "202612073948815154",
+                "source": "em",
+                "symbol": "202612073948815154",
+                "time": "2026-12-07 13:28:10",
+                "title": "澳大利亚标普/ASX 200指数收跌0.2%报9,142.10点"
+              },
+              {
+                "id": "202612073948815335",
+                "source": "em",
+                "symbol": "202612073948815335",
+                "time": "2026-12-07 13:28:32",
+                "title": "卓越睿新跌逾60% 近6000万股限售股将解禁"
+              },
+              {
+                "id": "202612073948815513",
+                "source": "em",
+                "symbol": "202612073948815513",
+                "time": "2026-12-07 13:31:29",
+                "title": "长信科技：“Token调优”主要围绕模型适配、参数优化、算力调度等相关服务开展"
+              },
+              {
+                "id": "202612073948816073",
+                "source": "em",
+                "symbol": "202612073948816073",
+                "time": "2026-12-07 13:33:49",
+                "title": "林清轩回应脱口秀观众收到“过期”伴手礼：日期写错"
+              },
+              {
+                "id": "202612073948816411",
+                "source": "em",
+                "symbol": "202612073948816411",
+                "time": "2026-12-07 13:34:19",
+                "title": "台交所加权股价指数收跌5.07%报38886.28点"
+              },
+              {
+                "id": "202612073948816312",
+                "source": "em",
+                "symbol": "202612073948816312",
+                "time": "2026-12-07 13:34:29",
+                "title": "杰富瑞将渤健目标价从300美元上调至350美元"
+              }
+            ]
           }
         }
       ],

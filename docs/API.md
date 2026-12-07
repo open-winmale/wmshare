@@ -8686,7 +8686,7 @@ cli.intl.query_etf_list(exchange="NYSEARCA", limit=5)
 **示例**
 
 ```python
-cli.text.cctv_daily(date="2026-06-30", limit=10)
+cli.text.cctv_daily(date="2026-12-05", limit=10)
 ```
 
 #### `cli.text.irm_qa` — 互动易问答元数据
@@ -8713,7 +8713,7 @@ cli.text.cctv_daily(date="2026-06-30", limit=10)
 **示例**
 
 ```python
-cli.text.irm_qa(date="2026-06-30", limit=10)
+cli.text.irm_qa(date="", limit=10)
 ```
 
 #### `cli.text.flash_latest` — 7x24 快讯元数据（双源）
@@ -8740,7 +8740,7 @@ cli.text.irm_qa(date="2026-06-30", limit=10)
 **示例**
 
 ```python
-cli.text.flash_latest(limit=10)
+cli.text.flash_latest(limit=10, source="")
 ```
 
 ## 基金与 ETF
@@ -9302,14 +9302,14 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 数据来源：央视网新闻联播文字档、深证互动易（公开披露渠道）、第三方 7x24 快讯源 A、第三方 7x24 快讯源 B。
 单位口径：date=YYYY-MM-DD。
 - 正文=元数据先行（2026-12-05 拍板）：联播 content（央视版权）、互动易问答 mainContent/attachedContent（公开披露属性）、快讯 summary/rich_text（平台汇编） 均只在 raw 层留存，透出策略后续单独拍板
-- 及时性：快讯双腿 */5 轮询（SLA 5-15 分钟）；联播 22:30 日更（19:00 播后）； 互动易 20:30 日更；回补深度=联播 2016-02 起（单日空档跳过）、互动易全库 ≈4.2 万条、快讯自上线起积累——**快讯源 B 腿历史仅 ≈5 天滚动窗，停机缺口不可回补**
+- 及时性：快讯双腿 */5 轮询（SLA 5-15 分钟）；联播 22:30 日更（19:00 播后）； 互动易 20:30 日更；回补深度=联播 2016-02 起（单日空档跳过）、互动易全库 1.0 万条（2026-12-07 回补实证：分页 101 页即空，探针 totalRecord 4.2 万为 源侧不可达口径）、快讯自上线起积累——**快讯源 B 腿历史仅 ≈5 天滚动窗，停机缺口不可回补**
 - 上线节奏：读面与采集层同批交付，采集部署前读面为诚实空态（空数组）
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `text.cctv_daily` | 指定日期新闻联播条目（元数据） | 原始数据 | L0 | `date:string` — 日期 YYYY-MM-DD 或 YYYYMMDD · `limit:int?` — 返回条数上限（缺省 50） | ARR · 元数据行（date/title/url） | — |
-| `text.irm_qa` | 互动易问答元数据 | 原始数据 | L0 | `date:string?` — 提问日 YYYY-MM-DD（空=最新） · `limit:int?` — 返回条数上限（缺省 50，上限 200） | ARR · 元数据行（es_id/pub_date/answer_date/symbol/company/industry/board/qa_status） | — |
-| `text.flash_latest` | 7x24 快讯元数据（双源） | 原始数据 | L0 | `limit:int?` — 返回条数上限（缺省 50） · `source:string?` — "em"\|"sl"\|空=双源合并（em=源 A，sl=源 B） | ARR · 元数据行（time/source/title/symbol/id） | — |
+| `text.cctv_daily` | 指定日期新闻联播条目（元数据） | 原始数据 | L0 | `date:string` — 日期 YYYY-MM-DD 或 YYYYMMDD · `limit:int?` — 返回条数上限（缺省 50） | ARR · 元数据行（date/title/url） | — | 例：`cli.call("text.cctv_daily", date='2026-12-04', limit=50)`
+| `text.irm_qa` | 互动易问答元数据 | 原始数据 | L0 | `date:string?` — 提问日 YYYY-MM-DD（空=最新） · `limit:int?` — 返回条数上限（缺省 50，上限 200） | ARR · 元数据行（es_id/pub_date/answer_date/symbol/company/industry/board/qa_status） | 量级界 `qa_status` | 例：`cli.call("text.irm_qa", date='2026-12-04', limit=50)`
+| `text.flash_latest` | 7x24 快讯元数据（双源） | 原始数据 | L0 | `limit:int?` — 返回条数上限（缺省 50） · `source:string?` — "em"\|"sl"\|空=双源合并（em=源 A，sl=源 B） | ARR · 元数据行（time/source/title/symbol/id） | — | 例：`cli.call("text.flash_latest", limit=50, source='')`
 
 #### 龙虎榜（`market.toplist`）
 

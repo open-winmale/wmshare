@@ -35,6 +35,12 @@ EXAMPLE_VALUES = {
 
 # 方法级示例值覆盖（同一参数名在不同接口语义不同，如 kind）
 METHOD_EXAMPLE_VALUES = {
+    # 财经语料（2026-12-07 B1）：联播示例取已回补且历史不可变日（memo 720h）；
+    # 互动易/快讯走最新流语义（date/source 留空=最新），固定历史日会随
+    # 采集窗口老化返空
+    ("text", "cctv_daily"): {"date": '"2026-12-05"', "limit": "10"},
+    ("text", "irm_qa"): {"date": '""', "limit": "10"},
+    ("text", "flash_latest"): {"limit": "10", "source": '""'},
     # 2.0 新面（fut_code 必填缺表会落 … 占位并打红示例执行测试）
     ("futures", "get"): {"fut_code": '"RB.SHF"', "field": '"close"'},
     ("futures", "receipts"): {"month": '"202611"'},

@@ -681,6 +681,42 @@ class ReplayClient:
             by_date=self._toplist_by_date,
             by_symbol=self._toplist_by_symbol,
         )
+        # 财经语料（2026-12-07 B1）：元数据行罐头，与 api_pack_samples 实拍同形
+        # （正文列 live 即不透出，夹具天然无 content/main_content/rich_text 键）；
+        # 方向与 live 同向：最新在前
+        self.text = SimpleNamespace(
+            cctv_daily=lambda date, limit=50, *, _raw=False: [
+                {"date": "2026-12-05",
+                 "title": "【勇毅前行开新局——2026年中国经济回望】全国统一大市场建设向纵深推进",
+                 "url": "https://tv.cctv.com/2026/12/05/VIDEt7d5HeqVWGYDuOQ3PPkS261205.shtml"},
+                {"date": "2026-12-05",
+                 "title": "丁薛祥出席2026年郑州—卢森堡“空中丝绸之路”国际合作论坛并会见与会外国领导人",
+                 "url": "https://tv.cctv.com/2026/12/05/VIDEhqGVMI6ByZTdR0HQYoLB261205.shtml"},
+                {"date": "2026-12-05",
+                 "title": "国内联播快讯",
+                 "url": "https://tv.cctv.com/2026/12/05/VIDEmufbSndFN8M6EJJZQSbW261205.shtml"},
+            ][: max(0, int(limit))] if str(date).strip() else [],
+            irm_qa=lambda date="", limit=50, *, _raw=False: [
+                {"answer_date": "2026-12-07 12:36:59", "board": "012002",
+                 "company": "大华股份", "es_id": "11_2419166743947075584",
+                 "industry": "制造业", "pub_date": "2026-12-04 14:01:16",
+                 "qa_status": 2, "symbol": "002236"},
+                {"answer_date": "2026-12-07 11:47:24", "board": "012002",
+                 "company": "科伦药业", "es_id": "11_2418768834286018560",
+                 "industry": "制造业", "pub_date": "2026-12-04 01:09:13",
+                 "qa_status": 2, "symbol": "002422"},
+            ][: max(0, int(limit))],
+            flash_latest=lambda limit=50, source="", *, _raw=False: [
+                {"id": "202612073948815154", "source": "em",
+                 "symbol": "202612073948815154",
+                 "time": "2026-12-07 13:28:10",
+                 "title": "澳大利亚标普/ASX 200指数收跌0.2%报9,142.10点"},
+                {"id": "202612073948815335", "source": "em",
+                 "symbol": "202612073948815335",
+                 "time": "2026-12-07 13:28:32",
+                 "title": "卓越睿新跌逾60% 近6000万股限售股将解禁"},
+            ][: max(0, int(limit))],
+        )
         self.pdf_doc = SimpleNamespace(
             search=self._pdf_search,
             read_text=self._pdf_read_text,

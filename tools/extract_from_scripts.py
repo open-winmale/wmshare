@@ -96,6 +96,9 @@ INCLUDED_NS = frozenset({
     # 4.8：A 股期权（opt_basic/opt_daily 采集清洗档直读，deriv.option 域；
     # 仅金融期权 SSE/SZSE/CFFEX 起步——主档按标的分档小文档读面，商品期权登记不做）
     "option",
+    # B1：财经语料（新闻联播/互动易/7x24 快讯 raw 直读，market.text 域；
+    # 元数据先行读面，正文列仅 raw 留存）
+    "text",
 })
 # rptdom 放行面：三表透视族 + 4.5 附注提取三函数（note_index/notes_for/note_stmt_values，
 # 经 cli.call 直调；域仍属 INTERNAL_CATALOG_NS，friendly/cat.search/docs/MCP 不露出）。

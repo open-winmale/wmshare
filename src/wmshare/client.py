@@ -486,6 +486,25 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
                    note="红线高耗：近 N 日历史逐日快照+债 K 合成（2026-12-03 实拍 376,223 EC "
                         "@n=60；N 越大越贵，单次近 MCP 预算帽，勿循环调用）")
         return out
+    if name == "text.cctv_daily":
+        out.update(ec_lo=60, ec_hi=150, model="measured",
+                   note="单日联播条目（2026-12-07 下推后 live 实测：命中日 65、诚实空/扫描 96 EC；"
+                        "日期过滤下推 mongo 信封点查，memo 720h 按日缓存）")
+        return out
+    if name == "text.irm_qa":
+        out.update(ec_lo=30, ec_hi=29_000, model="measured",
+                   note="互动易问答元数据（2026-12-07 live 实测：memo 热 ≈30~32 EC；冷看形态——"
+                        "date 空=最新 N 条走最近 200 信封窗 ≈18,000；date 指定日走信封点查但"
+                        "命中全库回补大信封 22,800~28,900；按 (date,limit) memo 1h。"
+                        "冷高耗根因=信封携带问答全文，读面剥离发生在展平后；"
+                        "回补信封按月分片为 v2 候选）")
+        return out
+    if name == "text.flash_latest":
+        out.update(ec_lo=30, ec_hi=16_000, model="measured",
+                   note="7x24 快讯最新流（2026-12-07 live 实测：memo 热 ≈29~30 EC；冷 ≈13,600~"
+                        "15,400——双腿最近 3 信封全文展平；memo 10m。返回行数受最近 ≈15 分钟"
+                        "窗口约束，limit>50 不增加扫描深度）")
+        return out
     if name == "cbond.market":
         out.update(ec_lo=100_000, ec_hi=130_000, model="measured",
                    note="全市场转债截面（2026-12-03 实拍 118,206 EC，按日更新一次取全量）")

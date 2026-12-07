@@ -52,6 +52,8 @@ functions:
     params:
       - {name: date, type: string, required: false, desc: 提问日 YYYY-MM-DD（空=最新）}
       - {name: limit, type: int, required: false, desc: 返回条数上限（缺省 50，上限 200）}
+    ranges:
+      qa_status: [0, 5]
     returns: {desc: "ARR · 元数据行（es_id/pub_date/answer_date/symbol/company/industry/board/qa_status）"}
   - name: text.flash_latest
     when_to_use:

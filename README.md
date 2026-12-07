@@ -73,10 +73,9 @@
 
 ## 包含什么数据
 
-随包离线目录：**32 个数据域 · 426 个底层函数 · 2990 个指标代码**
-（上游 inventory 443 = 426 对外 + 17 个 internal helper）；友好层 **228 个核心接口**，
-按使用视角组织为 11 个指标组、78 个精选常用指标代码。全库统一口径：率=小数（指标层
-0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](docs/API.md)。
+随包离线目录：**33 个数据域 · 429 个底层函数 · 2990 个指标代码**
+（上游 inventory 446 = 429 对外 + 17 个 internal helper）；友好层 **231 个核心接口**，
+按使用视角组织为 11 个指标组、78 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
 
 | 数据类别 | 市场 | 包含什么 | 开放平台文档 |
@@ -93,6 +92,7 @@
 | **港股与美股** | hk / us | 港股 CCASS 筹码、主要股东、机构评级、盈利预测、港美沽空、**美股 SEC 申报原文与 13F 机构持仓**、美股发行信息 | [intl.query_filings](https://open.winmale.com/sdk-api/intl/query_filings) |
 | **金交所现货** | cn | 在库品种清单、金交所现货日线与区间 | [gold.bars](https://open.winmale.com/sdk-api/gold/bars) |
 | **参考数据** | cn / hk / us | 公司档案（名称/全称/行业/组织类型/上市日期/经营范围）、全市场代码表、行业目录 | [info.profile](https://open.winmale.com/sdk-api/info/profile) |
+| **财经语料** | cn | 新闻联播逐日条目、互动易问答、7x24 快讯双源——均为元数据行（正文层拍板前不透出） | [text.cctv_daily](https://open.winmale.com/sdk-api/text/cctv_daily) |
 
 **预置指标 2990 个**：历史分位（`$PCT_PE_TTM_10Y_LAST` = PE 十年分位）、多窗口均值/最低
 （`$BONUS_RATE_3Y_AVG_LAST` = 近 3 年股息率 TTM 均值）、行业内分位
@@ -206,7 +206,7 @@ wmshare index trend --keys index.hs300,index.csi500 --out trend.md   # PE/PB 历
 wmshare call kline.query_bars sym=600519 limit=30 --json             # 其余函数透传
 ```
 
-系统学一遍：42 个编号示例见 [examples/](examples/README.md)（入门 → 进阶 → 生产 → AI →
+系统学一遍：43 个编号示例见 [examples/](examples/README.md)（入门 → 进阶 → 生产 → AI →
 成品出口，CI 端到端覆盖）；完整指南见 [GUIDE.md](docs/GUIDE.md)。
 
 <!-- mcp-name: io.github.open-winmale/wmshare -->
@@ -236,7 +236,7 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
 ## 给 AI / Agent
 
 - **先查目录再写代码**：`python3 -c "import wmshare; print(wmshare.load().search('股息'))"`
-- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 251 个 friendly API**
+- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 254 个 friendly API**
   （228 登记 + 23 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
   配置：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`
   （提示后粘贴 API Key，`wmshare-mcp doctor` 体检）；最小配置
