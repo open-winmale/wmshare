@@ -1,9 +1,9 @@
 # 数据更新日历
 
 本页由 `tools/gen_data_calendar.py` 从兄弟仓 `../airflow/data_monitor/stats_config.py` 的 `STATS_CHECKS` 生成（禁止手改）。用途：说明每个数据集**多久没更新算过期**、提前预警阈值与优先级；精确 cron 见 airflow `dag_registry.yaml`。
-> 阈值快照：`STATS_CHECKS@ce63257e89ac`（源文件 sha256 前 12 位；上游配置变更即触发 `--check` 漂移，须重生本页）。
+> 阈值快照：`STATS_CHECKS@3d09bd040372`（源文件 sha256 前 12 位；上游配置变更即触发 `--check` 漂移，须重生本页）。
 
-共 **167** 个监控数据集。`过期阈值` = 最新业务期龄超过即 FAIL（红）；`预警阈值` = 提前降级 WARN（黄）。
+共 **173** 个监控数据集。`过期阈值` = 最新业务期龄超过即 FAIL（红）；`预警阈值` = 提前降级 WARN（黄）。
 
 ## 分组概览
 
@@ -37,12 +37,13 @@
 | 股本变动 | 1 | 0 | 1 | 0 |
 | 行业分类 | 1 | 0 | 0 | 1 |
 | 行情 | 1 | 0 | 0 | 1 |
+| 语料 | 4 | 0 | 2 | 2 |
 | 财报PDF | 2 | 2 | 0 | 0 |
 | 财报三+一 | 8 | 8 | 0 | 0 |
 | 质押 | 1 | 0 | 0 | 1 |
 | 资本运作 | 1 | 0 | 1 | 0 |
 | 资金流 | 8 | 0 | 0 | 8 |
-| 龙虎榜 | 2 | 0 | 0 | 2 |
+| 龙虎榜 | 4 | 0 | 0 | 4 |
 
 ## 数据集明细
 
@@ -154,6 +155,8 @@
 | 美股基础面 | 美股ETF清单 | us | `us_etf_listed` | weekly | 10 天 | 8 天 | P1 |
 | 美股基础面 | 美股退市池 | us | `us_delisted` | weekly | 10 天 | 8 天 | P1 |
 | 股本变动 | 股本变动 | cn | `cn_stock_equity_change` | 时间戳 | 90 天 | — | P1 |
+| 语料 | 第三方源快讯 | cn | `cn_news_flash_em` | 日 | 1 天 | — | P1 |
+| 语料 | 第三方源快讯 | cn | `cn_news_flash_第三方源` | 日 | 1 天 | — | P1 |
 | 资本运作 | 资金募集进度 | cn | `cn_stock_zbyz_zjmjjd` | 时间戳 | 90 天 | — | P1 |
 | 两融 | 个股融资融券 | cn | `cn_stock_margin` | 日 | 10 天 | — | P2 |
 | 停复牌史 | 停复牌史 | cn | `cn_suspend_d` | 日 | 10 天 | — | P2 |
@@ -204,6 +207,8 @@
 | 股东增减持 | 股东增减持 | cn | `cn_holder_trade` | 日 | 10 天 | — | P2 |
 | 行业分类 | 申万行业分类 | cn | `industry` | 月 | 40 天 | — | P2 |
 | 行情 | 分钟线 | cn | `cn_kline_min` | 日 | 4 天 | — | P2 |
+| 语料 | 互动易问答 | cn | `cn_irm_qa` | 日 | 2 天 | — | P2 |
+| 语料 | 新闻联播 | cn | `cn_cctv_news` | 日 | 2 天 | — | P2 |
 | 质押 | 质押概况 | cn | `cn_gqzy_sctj` | 事件驱动 | 10 天 | — | P2 |
 | 资金流 | 第三方源板块资金流 | cn | `cn_sector_moneyflow_dc` | 日 | 10 天 | — | P2 |
 | 资金流 | 第三方源资金流 | cn | `cn_stock_moneyflow_dc` | 日 | 10 天 | — | P2 |
@@ -213,6 +218,8 @@
 | 资金流 | 概念板块资金流 | cn | `cn_sector_moneyflow_ths` | 日 | 10 天 | — | P2 |
 | 资金流 | 沪深港通资金流 | cn | `moneyflow_hsgt` | 日 | 10 天 | — | P2 |
 | 资金流 | 行业板块资金流 | cn | `cn_industry_moneyflow_ths` | 日 | 10 天 | — | P2 |
+| 龙虎榜 | 席位明细 | cn | `cn_top_inst` | 日 | 2 天 | — | P2 |
+| 龙虎榜 | 涨跌停榜单 | cn | `cn_limit_list_d` | 日 | 2 天 | — | P2 |
 | 龙虎榜 | 港股通持股 | hk | `hk_hold` | quarterly | 110 天 | — | P2 |
 | 龙虎榜 | 龙虎榜 | cn | `cn_top_list` | 日 | 10 天 | — | P2 |
 

@@ -9,6 +9,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.20.0] - 2026-12-07
+
+**新增 `cli.text` 财经语料域（B1）**：新闻联播、互动易问答、7x24 快讯三面，
+元数据先行——联播正文、问答正文、快讯摘要/富文本均留在 raw 层，公开面只透
+时间/标题/代码/分类等元数据（版权与合规拍板前不扩大透出）。目录 33 域 /
+429 函数，inventory 446（含 17 helper），示例课程 43。
+
+### Added
+
+- **`cli.text.cctv_daily(date, limit=50)`**：单日新闻联播条目
+  （`date/title/url`）。2016-02 起有档，个别日期空档返回空数组（诚实空态）；
+  按日缓存 + 日期过滤下推，实测 ≈65–96 EC。
+- **`cli.text.irm_qa(date="", limit=50)`**：互动易问答元数据
+  （`es_id/pub_date/answer_date/symbol/company/industry/board/qa_status`）；
+  `date` 空=最新流，指定日=按提问日过滤；正文 `mainContent/attachedContent`
+  不透出。热读 ≈30 EC，冷首查可达约 2.9 万 EC（`estimate_cost` 已实测注记）。
+- **`cli.text.flash_latest(limit=50, source="")`**：7x24 快讯双源合并
+  （`time/source/title/symbol/id`；`source="em"/"sl"/""`）。最新流语义——
+  只覆盖最近约 15 分钟滚动窗，`limit` 调大不增加回看深度；源 B 腿仅时间骨架。
+  热读 ≈30 EC，冷读约 1.5 万 EC（实测注记）。
+- **`estimate_cost` 三面 measured 档**：以生产 metering 探针为准，模型标注实测日期。
+- **示例 `43_text_corpus.py` + replay 夹具 + live 冒烟**：三面端到端课程。
+
+### Changed
+
+- 目录/文档计数：33 域、429 函数、43 示例、inventory 446；`text` 进入
+  wmshare inventory（含 `cctv_daily/irm_qa/flash_latest` 三面）。
+
+### Boundary
+
+- 互动易全库量级约 1.0 万条（分页 101 页即空）；更早历史与源侧未公开部分无承诺。
+- 快讯是「最新流」不是历史库；断采窗口不可回补，长历史需求当前无源。
+- 联播 2016-02 之前走旧站，不在本批范围。
+
 ## [4.19.2] - 2026-12-06
 
 **`index.trend` 股息率历史序列（对标补齐 A1）**：全平台此前股息率只有当前值
