@@ -17108,10 +17108,6 @@
             "div_mcw": [
               0,
               1
-            ],
-            "payout": [
-              0,
-              20
             ]
           },
           "checks": [],
@@ -17262,11 +17258,7 @@
               "name": "payout",
               "type": "float64",
               "optional": false,
-              "desc": "行业分红比例（小数）",
-              "range": [
-                0,
-                20
-              ]
+              "desc": "行业分红比例（小数）"
             },
             {
               "name": "pe_pct_3y",

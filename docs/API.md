@@ -6319,7 +6319,7 @@ cli.indicator.history("600519", codes=["$PE_TTM", "$ROE_TTM"])
 | `tl` | float | — | [0, 1] | 行业资产负债率（小数） |
 | `div` | float | — | [0, 1] | 行业股息率（小数，_LAST 锚） |
 | `div_mcw` | float | — | [0, 1] | 行业股息率加权（小数） |
-| `payout` | float | — | [0, 20] | 行业分红比例（小数） |
+| `payout` | float | — | — | 行业分红比例（小数） |
 | `pe_pct_3y` | float? | — | [0, 1] | 整体法 PE 3 年分位（0..1） |
 | `pe_pct_5y` | float? | — | [0, 1] | 整体法 PE 5 年分位（0..1） |
 | `pe_pct_10y` | float? | — | [0, 1] | 整体法 PE 10 年分位（0..1） |
@@ -11660,7 +11660,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `sw.valuation` | 行业估值比较快照（申万兄弟行业） | 指标 | L0 | `level:int=2` — 申万层级：1=一级 31 行 / 2=二级 134 行 / 3=三级 346 行 | ARR · 行业估值比较行（上游快照 v2 原形，行=申万行业） | 量级界 `level`、`members`、`market_value`、`pe_pct_3y`、`pe_pct_5y`、`pe_pct_10y`、`pb_pct_3y`、`pb_pct_5y`、`pb_pct_10y`、`roe`、`roe_dppr`、`roa`、`pt`、`tl`、`div`、`div_mcw`、`payout` | 例：`cli.call("sw.valuation", level=2)`
+| `sw.valuation` | 行业估值比较快照（申万兄弟行业） | 指标 | L0 | `level:int=2` — 申万层级：1=一级 31 行 / 2=二级 134 行 / 3=三级 346 行 | ARR · 行业估值比较行（上游快照 v2 原形，行=申万行业） | 量级界 `level`、`members`、`market_value`、`pe_pct_3y`、`pe_pct_5y`、`pe_pct_10y`、`pb_pct_3y`、`pb_pct_5y`、`pb_pct_10y`、`roe`、`roe_dppr`、`roa`、`pt`、`tl`、`div`、`div_mcw` | 例：`cli.call("sw.valuation", level=2)`
 | `sw.share` | 行业内占比分析 | 指标 | L0 | `sym:string?` — 个股裸码（取其所属申万三级行业；缺省用会话标的；node 传入时忽略） · `node:string?` — 行业节点码（裸 S 码或 industry. 前缀，如 S3300；优先于 sym） | ARR · 成员占比行（成员自然序） | 量级界 `revenue`、`net_profit`、`total_assets`、`market_value`、`revenue_share`、`net_profit_share`、`total_assets_share`、`market_value_share` | 例：`cli.call("sw.share", sym='600519')`
 | `sw.returns` | 行业内收益率比较 | 指标 | L0 | `sym:string?` — 个股裸码（取其所属申万三级行业；缺省用会话标的；node 传入时忽略） · `node:string?` — 行业节点码（裸 S 码或 industry. 前缀；优先于 sym） | ARR · 成员质量行（成员自然序） | 量级界 `roe_dupont`、`roe_deducted`、`roa_weighted`、`gross_margin`、`net_margin`、`expense_ratio` | 例：`cli.call("sw.returns", sym='600519')`
 | `sw.efficiency` | 行业内人效比较 | 指标 | L0 | `sym:string?` — 个股裸码（取其所属申万三级行业；缺省用会话标的；node 传入时忽略） · `node:string?` — 行业节点码（裸 S 码或 industry. 前缀；优先于 sym） | ARR · 成员人效行（成员自然序） | 量级界 `revenue_per_emp`、`profit_per_emp`、`employees` | 例：`cli.call("sw.efficiency", sym='600519')`
