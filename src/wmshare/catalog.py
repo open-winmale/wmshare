@@ -222,28 +222,87 @@ class Catalog:
         return out
 
     def search(self, query: str, *, kind: str = "all", limit: int = 20) -> list[dict]:
-        """按关键字（英文名/中文名，大小写不敏感）搜索函数与指标代码。
+        """按关键字搜索函数与指标代码（多词空白切分，按匹配质量排序）。
 
-        kind: "all" | "function" | "metric"；返回 [{kind,name/code,cn,domain?}]。
+        函数检索语料 = name + cn + when_to_use 各条 + boundary（目录 yaml 已随
+        包急切加载进内存，接入零新管道）。单词分级：0 精确名 > 1 名前缀 >
+        2 cn 前缀 > 3 name/cn 包含 > 4 when_to_use 词命中 > 5 boundary 词命中；
+        多词 OR：按「命中词数降序 → 累计 rank 升序」排序（全词命中排在单词
+        命中前，次词罕见时单词结果保留不至于零召回），消除旧版按域插入序截断
+        的占坑偏差。返回行新增 ``matched``（最优 rank 的语料类型）与
+        ``terms_hit``（命中的查询词），既有键不变。
         内部命名空间（``INTERNAL_CATALOG_NS``）不参与函数检索——它们是实现细节，
         露出来只会让调用方照着调内部函数（对外能力另有友好门面）。
         """
-        q = query.strip().lower()
-        if not q:
+        tokens = [t for t in query.strip().lower().split() if t]
+        if not tokens:
             return []
         out: list[dict] = []
         if kind in ("all", "function"):
+            scored: list[tuple[int, int, str, dict]] = []
             for name, fn in self._functions.items():
-                if is_internal_name(name):
+                if is_internal_name(name) or fn.get("internal"):
                     continue
-                if q in f"{name} {fn.get('cn', '')}".lower():
-                    out.append({"kind": "function", "name": name,
-                                "cn": fn.get("cn", ""), "domain": fn["domain"]})
+                hit = self._match_terms(name, fn, tokens)
+                if hit is None:
+                    continue
+                coverage, score, matched, terms_hit = hit
+                scored.append((-coverage, score, name, {
+                    "kind": "function", "name": name,
+                    "cn": fn.get("cn", ""), "domain": fn["domain"],
+                    "matched": matched, "terms_hit": terms_hit,
+                }))
+            # scored 已按 (-命中词数, 累计 rank, 名称) 排序
+            scored.sort(key=lambda t: (t[0], t[1], t[2]))
+            out.extend(row for _, _, _, row in scored)
         if kind in ("all", "metric"):
+            metric_rows: list[dict] = []
             for m in self.metrics["metrics"]:
-                if q in f"{m['code']} {m.get('cn', '')}".lower():
-                    out.append({"kind": "metric", "code": m["code"], "cn": m.get("cn", "")})
+                code_l = m["code"].lower()
+                cn_l = (m.get("cn", "") or "").lower()
+                hit_tokens = [t for t in tokens if t in code_l or t in cn_l]
+                if not hit_tokens:
+                    continue
+                matched = "code" if any(t in code_l for t in hit_tokens) else "cn"
+                metric_rows.append({"kind": "metric", "code": m["code"],
+                                    "cn": m.get("cn", ""), "matched": matched,
+                                    "terms_hit": hit_tokens})
+            # 指标段同款覆盖度优先（命中词数降序 → 码名升序）；只排指标段，
+            # 函数段排序（-coverage, score, name）不受影响
+            metric_rows.sort(key=lambda r: (-len(r["terms_hit"]), r["code"]))
+            out.extend(metric_rows)
         return out[:limit]
+
+    def _match_terms(self, name: str, fn: dict,
+                     tokens: list[str]) -> tuple[int, int, str, list[str]] | None:
+        """多词逐词对单函数取最优 rank；全部词零命中返回 None（OR 语义）。
+
+        返回 (命中词数, 累计 rank, 最优语料类型, 命中词列表)。
+        """
+        name_l = name.lower()
+        cn_l = (fn.get("cn", "") or "").lower()
+        wtu_l = [str(w).lower() for w in (fn.get("when_to_use") or [])]
+        bnd_l = str(fn.get("boundary") or "").lower()
+        hits: list[tuple[int, str, str]] = []
+        for t in tokens:
+            if name_l == t:
+                hits.append((0, "name", t))
+            elif name_l.startswith(t):
+                hits.append((1, "name", t))
+            elif cn_l.startswith(t):
+                hits.append((2, "cn", t))
+            elif t in name_l or t in cn_l:
+                hits.append((3, "name" if t in name_l else "cn", t))
+            elif any(t in w for w in wtu_l):
+                hits.append((4, "scenario", t))
+            elif t in bnd_l:
+                hits.append((5, "boundary", t))
+        if not hits:
+            return None
+        coverage = len(hits)
+        score = sum(r for r, _, _ in hits)
+        _, best_type, _t = min(hits, key=lambda x: x[0])
+        return coverage, score, best_type, [t for _, _, t in hits]
 
     def functions_by_domain(self) -> dict[str, list[str]]:
         out: dict[str, list[str]] = {}

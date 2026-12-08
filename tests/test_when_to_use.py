@@ -134,3 +134,32 @@ def test_llms_has_both_via_inlined_api_md():
     spec = _iu.spec_from_file_location("gl", REPO / "tools/gen_llms.py")
     mod = _iu.module_from_spec(spec); spec.loader.exec_module(mod)
     assert size <= mod.FULL_SIZE_BUDGET, f"llms-full {size} 超预算 {mod.FULL_SIZE_BUDGET}"
+
+
+def test_when_to_use_recallable_by_search():
+    """目录树消费闭环（2026-12-08）：每条已填 when_to_use 的函数，其首条原文
+    问法必须能被 cat.search 召回自身——场景锚不许是「写完不进检索的死数据」。
+
+    语料在域 yaml 随包急切加载（零新管道）；检索 OR 语义下，原文整句/其词根
+    均应命中自身。
+    """
+    from wmshare.catalog import is_internal_name
+
+    cat = wmshare.load()
+    checked = 0
+    misses: list[str] = []
+    for name, fn in cat._functions.items():
+        # 可检索面 = 搜索自身的排除口径（internal helper + 内部命名空间 rptdom
+        # 不参与检索；rptdom 的对外面是 statements.* 组合接口，语料在 DOC_SPEC）
+        if fn.get("internal") or is_internal_name(name):
+            continue
+        wtu = fn.get("when_to_use") or []
+        if not wtu:
+            continue
+        checked += 1
+        question = str(wtu[0]).strip()
+        rows = cat.search(question, kind="function", limit=50)
+        if name not in {r["name"] for r in rows}:
+            misses.append(f"{name} :: {question!r}")
+    assert checked > 100, f"语料覆盖异常：仅 {checked} 条可检"
+    assert not misses, f"场景锚检索不可达（{len(misses)} 条）：{misses[:10]}"

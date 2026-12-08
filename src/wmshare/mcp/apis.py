@@ -12,7 +12,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any, Callable
 
-from wmshare.api import FRIENDLY_NAMESPACES
+from wmshare.api import (DOC_SPEC, FRIENDLY_GROUPS, FRIENDLY_INDEX,
+                         FRIENDLY_NAMESPACES)
 from wmshare.catalog import is_internal_name
 
 _SYMBOL_NAMES = {"symbol", "sym", "stk", "code"}
@@ -324,6 +325,48 @@ def route_count() -> int:
     return len(api_routes())
 
 
+@lru_cache(maxsize=1)
+def _index_underlying() -> dict[tuple[str, str], str]:
+    """(ns, method) → 归一目录函数名（FRIENDLY_INDEX 第 5 列权威映射）。
+
+    去变体后缀（``kline.query_bars[_adj]`` → ``kline.query_bars``）；组合/eval
+    型底层（中文占位）不可映射则省略。比 ``route.catalog_function``（源码正则
+    提取，组合式门面为 None）覆盖更全，作为检索配对键的兜底。
+    """
+    out: dict[tuple[str, str], str] = {}
+    for _cat, ns, method, _cn, underlying in FRIENDLY_INDEX:
+        m = re.fullmatch(r"([a-z][a-z0-9_]*\.[A-Za-z0-9_]+)(?:\[.*\])?", underlying or "")
+        if m:
+            out[(ns, method)] = m.group(1)
+    return out
+
+
+def route_catalog_fn(domain: str, method: str) -> str | None:
+    """friendly 门面的归一目录函数名（FRIENDLY_INDEX 权威键）。"""
+    return _index_underlying().get((domain, method))
+
+
+@lru_cache(maxsize=1)
+def routes_by_catalog_function() -> dict[str, list[dict[str, Any]]]:
+    """目录函数名 → friendly API 行（含 group/kind）。检索配对提升用。
+
+    一个底层函数可对应多个门面（如 ``moneyflow.query_bars`` 同时支撑
+    ``moneyflow.bars`` 与 ``moneyflow.last``）——多对一全列出，由
+    ``tools.search`` 在函数命中时把配对面无条件拉入结果（类目导购主路径：
+    函数行命中即代表其 friendly 面相关，即便该面自身未被检索词命中）。
+    """
+    out: dict[str, list[dict[str, Any]]] = {}
+    for route in api_routes():
+        key = route.catalog_function or route_catalog_fn(route.domain, route.method)
+        if not key:
+            continue
+        row = route.as_dict()
+        row["kind"] = "api"
+        row["group"] = FRIENDLY_GROUPS.get((route.domain, route.method))
+        out.setdefault(key, []).append(row)
+    return out
+
+
 # 低层 Client 方法不接受 LLM 输入：eval() 会把字符串原样拼进服务端 XS。
 # 网关本就只内省 FRIENDLY_NAMESPACES（这些方法到不了），此处再显式拒绝一次
 # 作为纵深防御，防止未来扩展 registry 时被无意带上。
@@ -352,20 +395,53 @@ def find_route(target: str) -> ApiRoute:
 
 
 def search_routes(query: str, limit: int) -> list[dict[str, Any]]:
-    needle = str(query).strip().casefold()
-    rows: list[dict[str, Any]] = []
+    """Friendly API 检索（多词空白切分，按匹配质量排序）。
+
+    语料 = target/recommended_tool + 描述 + when_to_use + boundary。组合接口的
+    场景语料在 DOC_SPEC（无目录 yaml 函数），目录 yaml 语料由 ``cat.search``
+    覆盖——两层在 ``tools.search`` 汇合，各自覆盖自己的料源。单词分级：
+    0 target/recommended_tool > 1 描述 > 2 when_to_use > 3 boundary；多词 AND
+    （全部词须命中），按累计 rank 升序截断——旧版「够 limit 即 break」按
+    FRIENDLY_NAMESPACES 插入序占坑（字典序前的域永远赢），已修。命中行附
+    ``group``（章内业务类目，目录树重组批元数据）与 ``matched``。
+    """
+    tokens = [t for t in str(query).strip().casefold().split() if t]
+    if not tokens:
+        return []
+    scored: list[tuple[int, str, dict[str, Any]]] = []
     for route in api_routes():
-        haystack = " ".join((
-            route.target, route.domain, route.method, route.description,
-            route.recommended_tool,
-        )).casefold()
-        if needle in haystack:
-            row = route.as_dict()
-            row["kind"] = "api"
-            rows.append(row)
-            if len(rows) >= limit:
+        spec = DOC_SPEC.get((route.domain, route.method)) or {}
+        sections = (
+            f"{route.target} {route.recommended_tool}".casefold(),
+            route.description.casefold(),
+            " ".join(str(w).casefold() for w in (spec.get("when_to_use") or [])),
+            str(spec.get("boundary") or "").casefold(),
+        )
+        type_names = ("target", "desc", "scenario", "boundary")
+        score = 0
+        best_rank, best_type = 99, "target"
+        ok = True
+        for t in tokens:
+            token_best: tuple[int, str] | None = None
+            for rank, (section, type_name) in enumerate(zip(sections, type_names)):
+                if section and t in section:
+                    token_best = (rank, type_name)
+                    break
+            if token_best is None:
+                ok = False
                 break
-    return rows
+            score += token_best[0]
+            if token_best[0] < best_rank:
+                best_rank, best_type = token_best
+        if not ok:
+            continue
+        row = route.as_dict()
+        row["kind"] = "api"
+        row["group"] = FRIENDLY_GROUPS.get((route.domain, route.method))
+        row["matched"] = best_type
+        scored.append((score, route.target, row))
+    scored.sort(key=lambda t: (t[0], t[1]))
+    return [row for _, _, row in scored[:limit]]
 
 
 def route_contract(target: str) -> dict[str, Any]:

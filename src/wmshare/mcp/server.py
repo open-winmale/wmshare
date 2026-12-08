@@ -170,7 +170,7 @@ def build_server(runtime: MCPRuntime | None = None) -> FastMCP:
     @mcp.tool()
     @protocol
     def wmshare_search(
-        query: Annotated[str, Field(description="中文关键词、英文函数名、指标码、标的名或代码")],
+        query: Annotated[str, Field(description="中文关键词、英文函数名、指标码、标的名或代码；多词空白切分（AND），命中行附类目 group、场景匹配类型 matched 与推荐门面")],
         kind: Annotated[
             Literal["all", "function", "metric", "symbol", "api"],
             Field(description=f"检索类型；api 搜索 {apis.route_count()} 个 SDK friendly API"),

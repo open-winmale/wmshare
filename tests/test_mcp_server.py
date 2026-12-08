@@ -316,3 +316,27 @@ def _shape_rows(runtime: MCPRuntime, rows: list[dict[str, Any]], *, output: str,
     from wmshare.mcp.core import success
 
     return success(runtime, rows, output=output, max_rows=max_rows)
+
+
+def test_search_rows_carry_group_and_merge(runtime: MCPRuntime) -> None:
+    """目录树消费闭环：api 命中行带 group/underlying；函数+接口双命中归并为
+    一行（同 target/name 键不重复）；场景词经 DOC_SPEC 语料召回并标 matched。"""
+    from wmshare.mcp.apis import routes_by_catalog_function
+
+    hits = tools.search(runtime, "涨跌停", limit=10)["data"]
+    api_rows = [r for r in hits if r["kind"] == "api"]
+    assert api_rows, "涨跌停应有 friendly API 命中"
+    assert all(r.get("group") for r in api_rows)
+
+    fn_names = [r.get("name") for r in hits if r["kind"] == "function"]
+    targets = [r.get("target") for r in hits if r["kind"] == "api"]
+    assert len(targets) == len(set(targets)), "api 行 target 重复"
+    idx = routes_by_catalog_function()
+    for n in fn_names:
+        paired = idx.get(n) or []
+        for p_ in paired:
+            assert p_["target"] in targets, (
+                f"函数 {n} 的配对面 {p_['target']} 未被提升（归并漏收）")
+
+    hits2 = tools.search(runtime, "股息率 历史", limit=5)["data"]
+    assert any(r.get("matched") == "scenario" and r.get("group") for r in hits2)

@@ -158,3 +158,42 @@ def test_catalog_shipped_inside_package():
     # （2026-12-04 发现 package-data 漏登记，此前 CI 无断言覆盖）
     assert (cdir / "statements_fields.yaml").is_file(), \
         "_catalog/statements_fields.yaml 必须随包分发（StatementsAdapter 依赖）"
+
+
+# ---------------------------------------------------------------- 检索语义（2026-12-08 目录树消费闭环批）
+def test_search_multiword_coverage_first():
+    """多词 OR：全词命中排在单词命中前；场景语料词可召回（matched=scenario）。"""
+    cat = load()
+    rows = cat.search("股息率 历史", limit=10)
+    names = [r["name"] for r in rows]
+    assert "bonus.snapshot" in names and "indices.trend" in names
+    full = [i for i, r in enumerate(rows) if len(r["terms_hit"]) == 2]
+    partial = [i for i, r in enumerate(rows) if len(r["terms_hit"]) == 1]
+    assert full, "应存在双词命中"
+    if partial:
+        assert min(full) < max(partial), "全词命中必须排在单词命中前"
+    assert any(rows[i]["matched"] == "scenario" for i in full)
+
+
+def test_search_exact_name_rank0():
+    """单词精确名 rank 0 优先（名同按字母序），不被 cn/场景命中挤坑。"""
+    cat = load()
+    rows = cat.search("query_bars", limit=5)
+    assert rows, "query_bars 应有命中"
+    assert rows[0]["matched"] == "name" and rows[0]["name"].endswith(".query_bars")
+
+
+def test_search_scenario_recall():
+    """场景/边界语料进入检索：强赎 → cbond 强赎计数族。"""
+    cat = load()
+    names = [r["name"] for r in cat.search("强赎", limit=5)]
+    assert "cbond.call_hits" in names or "cbond.counts" in names
+
+
+def test_search_empty_and_kind_and_new_columns():
+    """空 query 零命中；kind=function 只出函数；新列 matched/terms_hit 恒在。"""
+    cat = load()
+    assert cat.search("", limit=5) == []
+    fns = cat.search("分红", kind="function", limit=3)
+    assert fns and all(r["kind"] == "function" for r in fns)
+    assert all("matched" in r and "terms_hit" in r for r in fns)

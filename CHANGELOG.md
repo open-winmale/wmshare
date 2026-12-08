@@ -9,6 +9,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.22.0] - 2026-12-08
+
+**目录树消费闭环：检索接线（api_mix_search 对位）**——把第一轮写进目录树的场景
+语料（when_to_use/boundary，160/291 目录函数）与类目归属（264 条 group）接进
+检索面，场景锚不再是「写完不进检索的死数据」。零生成物变化（API.md/llms/
+api_pack 不动），纯客户端运行时改造。
+
+### Changed
+
+- **`cat.search` 多词语义 + 相关性排序**：查询按空白切词（OR 语义，按「命中
+  词数降序 → 累计 rank 升序」排序，全词命中排在单词命中前）；检索语料从
+  name+cn 扩到 **when_to_use/boundary**；单词分级 0 精确名 > 1 名前缀 >
+  2 cn 前缀 > 3 name/cn 包含 > 4 场景 > 5 边界（照 `symbols_search` 分级范式，
+  消除旧版按域插入序截断的占坑偏差）；internal helper 与内部命名空间（rptdom）
+  不参与（口径不变）。返回行新增 `matched`（最优语料类型）与 `terms_hit`
+  （命中词列表），既有键零变化；排序差异属行为修正。
+- **`wmshare_search`（MCP）函数/接口双命中归并**：同一门面既以目录函数又以
+  friendly API 命中时合并为一行——api 行为主（含 `group` 章内类目），附
+  `underlying` 列，`matched` 取两层中更强的语料类型；函数命中而 friendly 面
+  自身未命中检索词时**配对面无条件提升入结果**（类目/导购列随行）。修复旧版
+  「够 limit 即 break」按字典序占坑（api 路全量打分后截断）。
+- **`wmshare_search` 工具描述**补多词与命中行新列说明。
+
+### Added
+
+- **CLI `wmshare search "问法"`**：离线检索出口（零网络、免凭证，`--kind`/
+  `--limit`；输出匹配类型/名称/中文/域/场景词表）。
+- `mcp.apis.routes_by_catalog_function()` / `route_catalog_fn()`：目录函数 ↔
+  friendly 面权威配对索引（FRIENDLY_INDEX 归一键，组合/eval 型不可映射省略），
+  检索归并与后续导购共用。
+
 ## [4.21.0] - 2026-12-07
 
 **Dream 专业版批：高管员工 / 股东多期 / 指标序列 / 公司投资（11 新面 + 名册字段扩展）**：

@@ -5,8 +5,22 @@
     <link>https://github.com/open-winmale/wmshare</link>
     <description>wmshare 版本变更与接口弃用公告（由 CHANGELOG.md 生成）</description>
     <language>zh-CN</language>
-    <lastBuildDate>Mon, 07 Dec 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>wmshare 4.22.0 (2026-12-08)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.22.0</link>
+      <guid isPermaLink="false">wmshare:4.22.0</guid>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **CLI `wmshare search &quot;问法&quot;`**：离线检索出口（零网络、免凭证，`--kind`/ `--limit`；输出匹配类型/名称/中文/域/场景词表）。
+- `mcp.apis.routes_by_catalog_function()` / `route_catalog_fn()`：目录函数 ↔ friendly 面权威配对索引（FRIENDLY_INDEX 归一键，组合/eval 型不可映射省略）， 检索归并与后续导购共用。
+
+Changed
+- **`cat.search` 多词语义 + 相关性排序**：查询按空白切词（OR 语义，按「命中 词数降序 → 累计 rank 升序」排序，全词命中排在单词命中前）；检索语料从 name+cn 扩到 **when_to_use/boundary**；单词分级 0 精确名 &gt; 1 名前缀 &gt; 2 cn 前缀 &gt; 3 name/cn 包含 &gt; 4 场景 &gt; 5 边界（照 `symbols_search` 分级范式， 消除旧版按域插入序截断的占坑偏差）；internal helper 与内部命名空间（rptdom） 不参与（口径不变）。返回行新增 `matched`（最优语料类型）与 `terms_hit` （命中词列表），既有键零变化；排序差异属行为修正。
+- **`wmshare_search`（MCP）函数/接口双命中归并**：同一门面既以目录函数又以 friendly API 命中时合并为一行——api 行为主（含 `group` 章内类目），附 `underlying` 列，`matched` 取两层中更强的语料类型；函数命中而 friendly 面 自身未命中检索词时**配对面无条件提升入结果**（类目/导购列随行）。修复旧版 「够 limit 即 break」按字典序占坑（api 路全量打分后截断）。
+- **`wmshare_search` 工具描述**补多词与命中行新列说明。</description>
+    </item>
     <item>
       <title>wmshare 4.21.0 (2026-12-07)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.21.0</link>
@@ -277,20 +291,6 @@ Fixed
 Fixed
 - **港股盈利预测口径修正**：`query_profit_forecast` 文档明示其为**一致预期 汇总**（按财政年度，无机构名称字段）；数值币种随披露主体（CNY/HKD/USD， 读 `currency`），不再统一标「港元/仙」。
 - **跨标的缓存串号修复**（上游 `intl.fmt_maps`）：此前盈利预测行无标的标识， 规范化缓存键退化致同长度批次跨票串结果——已随上游升版修复，并换新缓存键 空间即时失效脏数据。</description>
-    </item>
-    <item>
-      <title>wmshare 4.12.1 (2026-12-02)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.12.1</link>
-      <guid isPermaLink="false">wmshare:4.12.1</guid>
-      <pubDate>Wed, 02 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **港股交易日历**（`market.calendar` 1.2.0）：`hk` 客户端此前无日历档，现读 港交所年历（回归纪念日/佛诞/重阳/圣诞/复活节等休市），与 `cn`（沪深年历）、 `us`（NYSE 年历）三市场全覆盖。某档年历缺失时该市场仍返空、**不回落到 A 股 年历**——宁可空也不给错数。
-
-Fixed
-- **接口文档一键测试物料三处误判**（影响开放平台站点的「在线测试」）： 1. 捕获 eval payload 时恒用 cn 会话编译，美股面（`intl.query_filings` / `holdings13f_*`，标的 `AAPL`）的 payload 带 `market=cn`，点击测试必报 `MARKET_MISMATCH`。改为按方法级市场标注 &gt; 标的形态推断选会话。 2. `_example_kwargs` 不读方法级 `_symbol` 覆盖，文档示例写 `AAPL`、payload 却 从命名空间默认取 `00700`（港股）。改为「方法级覆盖 &gt; 命名空间默认」， 与示例生成同表同源。 3. `_payload_usable` 把「出现空串实参」一律判废，但可选参数的空串是合法语义 （`query_filings(sym, form=&quot;&quot;)` 的 form 空串=全部类别，实测正常返行）， 使 6 个面的一键测试被误置为 null。改判「全部字符串实参皆空**且**首参 不可定位」才是废。 - 净效果：`test=null` 的接口 14 → 6，本轮新增的 6 个美股披露面全部可一键测试。 - 样本拍摄器同步修正：`intl` 命名空间原先整体固定用 hk 客户端，美股面样本 必报 `MARKET_MISMATCH`；改为按方法级市场标注选 cn/hk/us。6 个新接口样本补齐 （`sampled` 213 → 219）。
-- **`cli.kline.adj_factor` 美股口径更新**：美股后复权表由历史快照（止于 2026-03）换源重建（采集腿上线、基线 2016 起）。基线回填完成前，快照外区间 hfq 缺行时仍自动回退前复权（`factor = qfq_close / nr_close`，末值 1， `attrs[&quot;adj_basis&quot;]=&quot;qfq&quot;`）；回填完成后走 hfq 主路径（累计因子、长期递增）。 docstring 与目录 notes 的「需等上游补因子源」表述同步更新。
-- README「港股与美股」行补 **美股 SEC 申报原文与 13F 机构持仓**，深链改指 `sdk-api/intl/query_filings`。PyPI 项目描述取自 README，此项让 4.12.0 新增的 美股披露面出现在包描述里。
-- `docs/COMPATIBILITY.md` / `docs/GUIDE.md` §6 的交易日历条目由「hk 无档」更新为 三市场全覆盖。</description>
     </item>
   </channel>
 </rss>

@@ -14,6 +14,8 @@ from wmshare.mcp.apis import (
     invoke_api,
     route_contract,
     route_count,
+    route_catalog_fn,
+    routes_by_catalog_function,
     search_routes,
 )
 from wmshare.mcp.constants import (
@@ -48,6 +50,13 @@ from wmshare.mcp.core import (
     flatten_batch,
     success,
 )
+
+# matched 语料类型强度（合并函数/接口双命中时取更强者；
+# scenario/boundary 是场景级信号，不应被 name/target 弱命中覆盖）
+_MATCHED_STRENGTH: dict[str, int] = {
+    "name": 0, "code": 0, "target": 1, "cn": 2, "desc": 3,
+    "scenario": 4, "boundary": 5,
+}
 
 
 def status(
@@ -99,11 +108,59 @@ def search(
         raise ValueError("limit 只支持 1~50")
     selected_market = _market(market or runtime.market)
     cat = wmshare.load()
-    hits: list[dict[str, Any]] = []
+    fn_metric_hits: list[dict[str, Any]] = []
     if kind in ("all", "function", "metric"):
-        hits.extend(cat.search(query, kind="all" if kind == "all" else kind, limit=int(limit)))
+        fn_metric_hits.extend(
+            cat.search(query, kind="all" if kind == "all" else kind, limit=int(limit)))
+    api_hits: list[dict[str, Any]] = []
     if kind in ("all", "api"):
-        hits.extend(search_routes(query, int(limit)))
+        api_hits.extend(search_routes(query, int(limit)))
+    fn_rows = [r for r in fn_metric_hits if r.get("kind") == "function"]
+    metric_rows = [r for r in fn_metric_hits if r.get("kind") != "function"]
+    # 函数/接口双命中归并：同一门面既以目录函数（cat.search）又以 friendly API
+    # （search_routes）命中时合并为一行——api 行为主（含 group/推荐门面），附
+    # ``underlying`` 列，matched 取两层中更强的语料类型（场景/边界信号不应被
+    # 弱命中覆盖）。函数命中而 friendly 面自身未命中检索词时，**配对面无条件
+    # 拉入结果**——函数行命中即代表其 friendly 面相关，类目/导购列才能随行。
+    # 未配对的函数行原样保留（无 friendly 面的实现函数）。
+    fn_rows_by_name: dict[str, dict[str, Any]] = {}
+    for row in fn_rows:
+        fn_rows_by_name.setdefault(row["name"], row)
+    merged_api: list[dict[str, Any]] = []
+    unmatched_fn: list[dict[str, Any]] = []
+    seen_api: set[int] = set()
+    cat_fn_index = routes_by_catalog_function()
+    for row in fn_rows:
+        pair = [a for a in api_hits
+                if (a.get("catalog_function")
+                    or route_catalog_fn(a.get("domain") or "", a.get("method") or ""))
+                == row["name"]]
+        if pair:
+            for a in pair:
+                seen_api.add(id(a))
+                a.setdefault("underlying", row["name"])
+                merged_api.append(a)
+            continue
+        lift = [dict(a) for a in cat_fn_index.get(row["name"], [])]
+        if lift:
+            for a in lift:
+                a["underlying"] = row["name"]
+                a["matched"] = row.get("matched")
+                a["terms_hit"] = row.get("terms_hit")
+            merged_api.extend(lift)
+            continue
+        unmatched_fn.append(row)
+    for a in merged_api:
+        fn_row = fn_rows_by_name.get(a.get("underlying") or "")
+        if fn_row:
+            a["terms_hit"] = fn_row.get("terms_hit") or a.get("terms_hit")
+            if fn_row.get("matched") and (
+                    not a.get("matched")
+                    or _MATCHED_STRENGTH.get(fn_row["matched"], 0)
+                    > _MATCHED_STRENGTH.get(a["matched"], 0)):
+                a["matched"] = fn_row["matched"]
+    pure_api = [a for a in api_hits if id(a) not in seen_api]
+    hits: list[dict[str, Any]] = merged_api + unmatched_fn + metric_rows + pure_api
     if kind in ("all", "symbol"):
         for row in cat.symbols_search(query, market=market or runtime.market,
                                       limit=int(limit)):
