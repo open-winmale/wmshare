@@ -3697,6 +3697,19 @@ class TextNS(_Ns):
             kw["source"] = source
         return _out(self._client.call("text.flash_latest", **kw, _raw=_raw), _raw)
 
+    def biz_review(self, symbol: str, limit: int | None = None, _raw: bool = False) -> Any:
+        """管理层经营评述逐期正文
+
+:param symbol: 标的裸码（CN 6 位 / HK 5 位）
+:param limit: 返回期数上限（缺省 10，上限 60）
+
+:returns: ARR · 逐期正文行（报告期升序；CN/HK 字段族不同，见 boundary）
+        """
+        kw: dict[str, Any] = {"symbol": symbol}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("text.biz_review", **kw, _raw=_raw), _raw)
+
 class ToplistNS(_Ns):
     """龙虎榜（market.toplist）。
 

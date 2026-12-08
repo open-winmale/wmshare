@@ -417,6 +417,22 @@ def test_sw_member_faces_live(cli):
     assert (div["payout_ratio_ttm"].dropna() >= 0).all()
 
 
+def test_text_biz_review_live(cli):
+    """经营评述：报告期升序 / CN 全文万字节级 / char_count 与 content 自洽（2026-12-08）。"""
+    frame = _call_or_xfail(cli.text.biz_review, "600519")
+    assert not frame.empty, "600519 应有经营评述"
+    assert list(frame["period"]) == sorted(frame["period"]), "period 应升序"
+    lens = frame["content"].str.len()
+    assert (lens > 1000).all(), f"正文应千字节级：{lens.tolist()}"
+    for _, r in frame.iterrows():
+        if "char_count" in frame.columns and pd.notna(r.get("char_count")):
+            assert abs(int(r["char_count"]) - len(str(r["content"]))) < 200, \
+                "char_count 应与 content 长度自洽"
+    # 未披露族诚实空态：新上市无评述史标的（上市即披露的除外，取 ETF 桩）
+    empty = _call_or_xfail(cli.text.biz_review, "510300")
+    assert isinstance(empty, pd.DataFrame) and empty.empty, "无评述族应空表"
+
+
 def test_indicator_financials(cli):
     """财务截面：ROE 小数量级、近3年平均 ROE 与 TTM 同量级、EPS 元。"""
     v = _call_or_xfail(cli.indicator.financials, MAIN)

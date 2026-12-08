@@ -28,9 +28,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   绑定）；**`sw.dividend`** 股息率 TTM+分红比例 TTM（当前截面，历史分位禁造）。
   成员面传个股代码取其所属申万三级行业（页面同语义），或传任意行业节点码
   （`node="S3300"`）；成员含 B 股，自然序输出。
-- `cli.sw.*` 门面 + MCP 兜底 + 开放平台文档五页（成本档 model=measured，
+- **`text.biz_review`** 管理层经营评述逐期正文：CN 定期报告「管理层讨论与分析」
+  全文（fin-extract 提取 + 旧源兜底；单期 9K~35K 字，char_count/extract_partial
+  质量旗标）/ HK 业务回顾+未来展望分离（东财 RPT_HKF10）；报告期升序、上限 60 期、
+  ≈14 EC/期（store 直读实测）；披露原文属性例外口径见 market.text 域 notes。
+- `cli.sw.*` 门面 + MCP 兜底 + 开放平台文档页（成本档 model=measured，
   2026-12-08 生产整面实测：share 3,500 / dividend 1,302 / returns 7,310 /
   efficiency 2,220 EC/21 员，与成员数线性，一级最大 554 员）。
+- 批次 C 缺口③④⑤调研销账（不立项，证据链见 BACKLOG）：一致预期历史已被
+  estimates.query_forecast 承载（共识行 org_code=00000000）、净利/目标价上游
+  无字段；单季序列已由 indicator.history + `_SQ` 四流量码承载（GUIDE 速查表
+  补使用行）；HK 高管字段已由 equity.query_executives 全量透出（学历档/
+  角色位），两册无第二族源。
 
 ### Changed
 

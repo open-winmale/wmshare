@@ -821,6 +821,12 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
                    note=f"逐笔文档直读、contents 含公告原文是成本大头（{n} 行）；"
                         f"year 过滤需全集（单票 <500 行）；2026-12-08 生产采样实测 "
                         "601668 limit=10 3,852 EC")
+    elif name == "text.biz_review":
+        n = int(p.get("limit") or 10)
+        out.update(ec_lo=50 + int(n * 10), ec_hi=150 + int(n * 40), model="measured",
+                   note=f"store 直读 ≈14 EC/期（{n} 期）：2026-12-08 实测 600519 "
+                        "10 期 140 EC、00700 3 期 67 EC；正文大小进响应载荷不进计费；"
+                        "结果 1h 缓存，复跑近零")
     elif name == "sw.valuation":
         out.update(ec_lo=60, ec_hi=400, model="measured",
                    note="上游 cron 写暖快照直读（memo 键守卫+读取），暖读与行数无关；"

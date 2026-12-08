@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 342,
+  "count": 343,
   "domains": [
     {
       "id": "corp.equity",
@@ -23191,6 +23191,65 @@
             "快讯与个股行情的联动研究（em 行带关联标的）"
           ],
           "boundary": "只透元数据行（time/source/title/symbol/id），快讯正文不透出；source= em/sl/空（双源合并 time 降序）；源 B 腿仅元数据骨架（无 title/symbol——源 行无独立标题字段）；**历史仅自采集上线起积累**（源 B 5 天滚动窗，源 A sortEnd 游标深度有限），不做历史回补承诺。"
+        },
+        {
+          "name": "text.biz_review",
+          "cn": "管理层经营评述逐期正文",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码"
+            },
+            {
+              "name": "period",
+              "type": "string",
+              "optional": false,
+              "desc": "报告期 YYYY-MM-DD"
+            },
+            {
+              "name": "content",
+              "type": "string",
+              "optional": true,
+              "desc": "经营评述正文（CN，单期可达数万字）"
+            },
+            {
+              "name": "char_count",
+              "type": "int",
+              "optional": true,
+              "desc": "正文字符数（CN）"
+            },
+            {
+              "name": "extract_partial",
+              "type": "bool",
+              "optional": true,
+              "desc": "提取不完整旗标（CN）"
+            },
+            {
+              "name": "business_review",
+              "type": "string",
+              "optional": true,
+              "desc": "业务回顾（HK）"
+            },
+            {
+              "name": "future_expect",
+              "type": "string",
+              "optional": true,
+              "desc": "未来展望（HK）"
+            }
+          ],
+          "when_to_use": [
+            "管理层怎么讲这一年（经营评述逐期全文）",
+            "年报/半年报「管理层讨论与分析」文本研究（口径变化/重心迁移）",
+            "跨年管理层叙事对比（HK 回顾+展望分离）"
+          ],
+          "boundary": "内容面：正文即产品（披露原文属性，见域 notes 例外口径）。CN 行= content/char_count/extract_partial（partial=true=提取不完整旗标）；HK 行= business_review/future_expect（东财 RPT_HKF10 口径）。period=报告期升序 （旧→新）；limit 上限 60（单期正文可达数万字）；缓存 1h；无正文族标的 （未披露/未入库）返回空数组不造空串。"
         }
       ]
     },

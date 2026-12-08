@@ -2980,6 +2980,85 @@
         }
       }
     },
+    "/text/biz_review": {
+      "post": {
+        "operationId": "text_biz_review",
+        "summary": "管理层经营评述逐期正文（CN 全文 / HK 回顾+展望）→ DataFrame。",
+        "description": "内容面：正文即产品——上市公司定期报告「管理层讨论与分析」节选（披露、原文属性，与专业版「经营评述」页同源；区别于本域其余三面的元数据、先行口径）。CN 行=content/char_count/extract_partial（单期正文可达、数万字）；HK 行=business_review/future_expect（回顾/展望分离）。、period 报告期升序；limit 上限 60；无正文族标的返回空表不造空串。、:returns: DataFrame · symbol/period/content|business_review+future_expect/、char_count/extract_partial、底层目录函数 `text.biz_review`。SDK 调用：`cli.text.biz_review(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "标的裸码（CN 6 位 / HK 5 位，按客户端市场取族）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "返回期数上限（缺省 10，上限 60）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "评述行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "symbol": {
+                        "type": "string",
+                        "description": "证券代码"
+                      },
+                      "period": {
+                        "type": "string",
+                        "description": "报告期 YYYY-MM-DD"
+                      },
+                      "content": {
+                        "type": "string",
+                        "description": "经营评述正文（CN，单期可达数万字）"
+                      },
+                      "char_count": {
+                        "type": "integer",
+                        "description": "正文字符数（CN）"
+                      },
+                      "extract_partial": {
+                        "type": "boolean",
+                        "description": "提取不完整旗标（CN）"
+                      },
+                      "business_review": {
+                        "type": "string",
+                        "description": "业务回顾（HK）"
+                      },
+                      "future_expect": {
+                        "type": "string",
+                        "description": "未来展望（HK）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/calendar/days": {
       "post": {
         "operationId": "calendar_days",

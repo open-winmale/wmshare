@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 246,
+    "core": 247,
     "composite": 23,
-    "docs_visible": 246,
+    "docs_visible": 247,
     "variants": 21,
     "domains": 34,
     "categories": [
@@ -25,14 +25,14 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 255,
-    "sampled": 268,
+    "test_ready": 256,
+    "sampled": 269,
     "samples_provenance": {
       "captured_at": "2026-12-08",
       "credentials": "maintainer",
-      "total_ec": 4394185.0,
-      "ok": 268,
-      "total": 268
+      "total_ec": 4394745.0,
+      "ok": 269,
+      "total": 269
     }
   },
   "namespaces": [
@@ -47785,7 +47785,7 @@
       "category": "market",
       "domain": "market.text",
       "domain_cn": "财经语料",
-      "domain_description": "财经语料（新闻联播/互动易问答/7x24 快讯双源）——**元数据行**（标题/时间/ 标的/分类），正文层不透出（版权与合规拍板前仅 raw 内部留存）。字段合同就高对标 Datayes 语料族/互动问答族 ∩ 源可得性。",
+      "domain_description": "财经语料（新闻联播/互动易问答/7x24 快讯双源/管理层经营评述）——联播/ 互动易/快讯三面为**元数据行**（标题/时间/标的/分类），正文层不透出（版权与合规 拍板前仅 raw 内部留存）。字段合同就高对标 Datayes 语料族/互动问答族 ∩ 源可得性。",
       "domain_units": {
         "date": "YYYY-MM-DD"
       },
@@ -48119,6 +48119,161 @@
                 "symbol": "202612073948816312",
                 "time": "2026-12-07 13:34:29",
                 "title": "杰富瑞将渤健目标价从300美元上调至350美元"
+              }
+            ]
+          }
+        },
+        {
+          "key": "text.biz_review",
+          "ns": "text",
+          "method": "biz_review",
+          "cn": "管理层经营评述逐期正文",
+          "composite": false,
+          "group": "语料源",
+          "desc": "管理层经营评述逐期正文（CN 全文 / HK 回顾+展望）→ DataFrame。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "标的裸码（CN 6 位 / HK 5 位，按客户端市场取族）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "10",
+              "desc": "返回期数上限（缺省 10，上限 60）"
+            }
+          ],
+          "intro": [
+            "内容面：正文即产品——上市公司定期报告「管理层讨论与分析」节选（披露 原文属性，与专业版「经营评述」页同源；区别于本域其余三面的元数据 先行口径）。CN 行=content/char_count/extract_partial（单期正文可达 数万字）；HK 行=business_review/future_expect（回顾/展望分离）。 period 报告期升序；limit 上限 60；无正文族标的返回空表不造空串。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "证券代码"
+              },
+              {
+                "name": "period",
+                "type": "string",
+                "unit": null,
+                "desc": "报告期 YYYY-MM-DD"
+              },
+              {
+                "name": "content",
+                "type": "string",
+                "unit": null,
+                "desc": "经营评述正文（CN，单期可达数万字）"
+              },
+              {
+                "name": "char_count",
+                "type": "int",
+                "unit": null,
+                "desc": "正文字符数（CN）"
+              },
+              {
+                "name": "extract_partial",
+                "type": "bool",
+                "unit": null,
+                "desc": "提取不完整旗标（CN）"
+              },
+              {
+                "name": "business_review",
+                "type": "string",
+                "unit": null,
+                "desc": "业务回顾（HK）"
+              },
+              {
+                "name": "future_expect",
+                "type": "string",
+                "unit": null,
+                "desc": "未来展望（HK）"
+              }
+            ]
+          },
+          "notes": [
+            "EC 实测（2026-12-08）：store 直读 ≈14 EC/期（600519 10 期 140 EC、00700 3 期 67 EC），正文大小进响应载荷不进计费；缓存 m_text_bizrev:v1 1h",
+            "CN 正文 9K~35K 字/期（600519 实测分布）；提取管线 fin-extract 优先 + 旧中商情报网兜底合并（pipeline.cn.biz_review_merge）"
+          ],
+          "when_to_use": [
+            "管理层怎么讲这一年（经营评述逐期全文）",
+            "年报/半年报「管理层讨论与分析」文本研究（口径变化/重心迁移）",
+            "跨年管理层叙事对比（HK 回顾+展望分离）"
+          ],
+          "boundary": "内容面：正文即产品（披露原文属性，见域 notes 例外口径）。CN 行= content/char_count/extract_partial（partial=true=提取不完整旗标）；HK 行= business_review/future_expect（东财 RPT_HKF10 口径）。period=报告期升序 （旧→新）；limit 上限 60（单期正文可达数万字）；缓存 1h；无正文族标的 （未披露/未入库）返回空数组不造空串。",
+          "docs_visible": true,
+          "example": "cli.text.biz_review(\"600519\", limit=10)",
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return text.biz_review(\"600519\", 10)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "text.biz_review",
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "ec": 560.0,
+            "captured_at": "2026-12-08",
+            "shape_fp": "bfb6e84b3a2a",
+            "result": [
+              {
+                "char_count": 33827,
+                "content": "一、经营情况讨论与分析\n\n2023年，公司坚持以习近平新时代中国特色社会主义思想为指导，深入学习贯彻党的二十大精神和习近平总书记视察贵州重要讲话精神，主动抢抓国发〔2022〕2号文件机遇，全面落实省委、省政府决策部署，聚焦集团公司“双一流、三突破、五跨越”战略目标，持续走好以茅台美学为价值内涵的“五线”高质量发展道路，“棋心”拼搏，团结奋斗，圆满完成各项目标任务，推动公司高质量发展取得了重要进展，…(截断，原长 33827)",
+                "period": "2023-12-31",
+                "symbol": "600519"
+              },
+              {
+                "char_count": 11370,
+                "content": "一、报告期内公司所属行业及主营业务情况说明\n\n公司主要业务是茅台酒及系列酒的生产与销售。主导产品“贵州茅台酒”是我国大曲酱香型白酒的鼻祖和典型代表,集国家地理标志产品、有机食品和国家非物质文化遗产于一身,公司营销网络覆盖国内市场及五大洲 64 个国家和地区。多年来,公司始终以对产品品质的极致追求,对酿造生态的精心呵护,对传统工法的传承创新,对企业文化的赓续发展,持续为企业赋能,推动企业高质量发展、…(截断，原长 11370)",
+                "period": "2024-06-30",
+                "symbol": "600519"
+              },
+              {
+                "char_count": 34261,
+                "content": "一、经营情况讨论与分析\n\n2024年，公司坚持以习近平新时代中国特色社会主义思想为指导，深入贯彻党的二十大和二十届二中、三中全会精神，习近平总书记视察贵州重要讲话精神，全面落实省委、省政府决策部署，锚定年度目标，统筹生产经营和改革发展各项任务，凝心聚力、全力拼搏、攻坚克难，圆满完成各项目标任务，推动公司高质量发展、现代化建设再上新台阶。\n\n二、报告期内公司所处行业情况\n\n详见本报告第 14 页“行…(截断，原长 34261)",
+                "period": "2024-12-31",
+                "symbol": "600519"
+              },
+              {
+                "char_count": 11968,
+                "content": "一、报告期内公司所属行业及主营业务情况说明\n\n公司主要业务是茅台酒及系列酒的生产与销售。主导产品“贵州茅台酒”是我国大曲酱香型白酒的鼻祖和典型代表,集国家地理标志产品、有机食品和国家非物质文化遗产于一身,公司营销网络覆盖国内市场及五大洲 64 个国家和地区。\n\n公司经营模式为:采购原料—生产产品—销售产品。原料采购模式为:茅台酒用高粱采取“公司+地方政府+供应商+合作社或农户”的模式,小麦采取“公…(截断，原长 11968)",
+                "period": "2025-06-30",
+                "symbol": "600519"
+              },
+              {
+                "char_count": 34483,
+                "content": "一、报告期内公司从事的业务情况\n\n公司主要业务是茅台酒及系列酒的生产与销售。主导产品“贵州茅台酒”是我国大曲酱香型白酒的鼻祖和典型代表,集国家地理标志产品、有机食品和国家非物质文化遗产于一身,公司营销网络覆盖国内市场及五大洲 66 个国家和地区。\n\n2025 年度,公司经营模式为:采购原料—生产产品—销售产品。原料采购模式为:茅台酒用高粱采取“公司+地方政府+供应商+合作社或农户”的模式,小麦采取…(截断，原长 34483)",
+                "period": "2025-12-31",
+                "symbol": "600519"
+              },
+              {
+                "char_count": 12522,
+                "content": "一、报告期内公司所属行业及主营业务情况说明\n\n公司主要业务是茅台酒及系列酒的生产与销售。公司经营模式为:采购原料—生产产品—销售产品。原料采购模式为:茅台酒用高粱采取“公司+地方政府+供应商+合作社或农户”的模式,小麦采取“公司+供应商+合作社或农场”的模式,其他原辅料及包装材料采购主要根据公司生产和销售计划,通过集中采购方式向市场采购;产品生产工艺流程为:制曲—制酒—贮存—勾兑—包装;销售模式为…(截断，原长 12522)",
+                "period": "2026-06-30",
+                "symbol": "600519"
               }
             ]
           }

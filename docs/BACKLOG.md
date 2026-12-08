@@ -55,11 +55,22 @@
    整面实测 21 员 share 3,500 / dividend 1,302 / returns 7,310 / efficiency 2,220 EC）。
    **白酒竞争坐标不做**：上游 `行业比较.白酒竞争坐标.xs:9` 硬编码 3 家公司字典
    （600519/000858/000568），行业特定无通用化价值（宁缺毋滥）
-2. **经营评述逐期正文**（`cn.askcibizreview.PROPS`，上游提取管线+外部兜底合并档）
-3. **CN 一致预期净利历史/目标价**（`cn.ylycjgyc.LIST` ORG_CODE=00000000 共识行；
-   HK 已有 intl.query_profit_forecast）
-4. **季节性单季派生**（quarter 轴累计值已由 indicator.history 承载；先立口径——
-   流量码可差分、比率码不可，产出可差分码白名单再定暴露面）
+2. ✅ **经营评述逐期正文 → 4.23.0 `text.biz_review` 已交付**（alt.bssaa
+   `cn/hk.askcibizreview.PROPS` 直读；CN=fin-extract 全文 content/char_count/
+   extract_partial，HK=回顾+展望分离；报告期升序；≈14 EC/期；内容面披露原文
+   属性例外口径见 market.text 域 notes）
+3. **销账（2026-12-08 Phase 0 实证，不立项）**：①一致预期历史已被
+   `estimates.query_forecast` 承载——org_code=00000000 共识快照行在族内
+   （600519 实测 7 期，eps/pe 逐发布日变化，org_name=近六月平均）；②一致预期
+   **净利**上游恒 nil（共识行只有 EPS/PE，净利在明细族且分机构），硬造=推算；
+   ③**目标价**：ylycjgyc/ylycycmx 两族全键均无 TARGET_PRICE（detail 族 25 键
+   实测），上游不存在该字段。HK 侧已有 intl.query_profit_forecast
+4. **销账（2026-12-08 Phase 0 实证，不立项）**：可差分白名单=上游已有
+   `_SQ` 单季码族且全部 active（$TR_SQ/$NP_SQ/$NCFO_SQ/$DPPR_SQ 四流量码，
+   scope=stock window=none；比率码不可差分不设码）——单季序列已由
+   `indicator.history(codes=["TR_SQ",...], freq="quarter")` 承载（600519
+   实测 Q2 396.5 亿→Q3 398.1 亿逐季变化）；暴露面补一条使用示例即可
+   （indicator.history 使用指南，随车）
 5. **HK 高管专属结构**（两册/角色位/学历档）另立 `intl` 接口；HK 员工自由键值不做 typed API
 
 **🟡 底座组合可达（不立项，落 indicator.history 使用指南组合示例）**：市赚率

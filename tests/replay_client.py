@@ -754,6 +754,10 @@ class ReplayClient:
                 limit,
                 _raw,
             ),
+            # 4.23 经营评述：快照未拍摄 → 显式 replay_unsupported（签名同形）
+            biz_review=lambda symbol, limit=10, *, _raw=False: (
+                _unsupported("text.biz_review", "门面方法") if symbol else None
+            ),
         )
         self.pdf_doc = SimpleNamespace(
             search=self._pdf_search,

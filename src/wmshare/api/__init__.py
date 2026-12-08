@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——452 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——453 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -6932,6 +6932,30 @@ class TextApi(_Api):
                             _raw=_raw)
         return _out(rows, raw=_raw)
 
+    def biz_review(self, symbol: str, limit: int = 10, _raw: bool = False) -> Any:
+        """管理层经营评述逐期正文（CN 全文 / HK 回顾+展望）→ DataFrame。
+
+        内容面：正文即产品——上市公司定期报告「管理层讨论与分析」节选（披露
+        原文属性，与专业版「经营评述」页同源；区别于本域其余三面的元数据
+        先行口径）。CN 行=content/char_count/extract_partial（单期正文可达
+        数万字）；HK 行=business_review/future_expect（回顾/展望分离）。
+        period 报告期升序；limit 上限 60；无正文族标的返回空表不造空串。
+
+        :param symbol: 标的裸码（CN 6 位 / HK 5 位，按客户端市场取族）
+        :param limit: 返回期数上限（缺省 10，上限 60）
+        :returns: DataFrame · symbol/period/content|business_review+future_expect/
+            char_count/extract_partial
+        """
+        if not str(symbol or "").strip():
+            raise UsageError("symbol 不能为空", code="params") from None
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 60:
+            raise UsageError(
+                f"limit 只支持 1~60（单期正文可达数万字），收到 {limit!r}",
+                code="range") from None
+        rows = self._c.call("text.biz_review", symbol=symbol, limit=limit,
+                            _raw=_raw)
+        return _out(rows, raw=_raw)
+
 
 class SwApi(_Api):
     """行业比较 sw.*（专业版「行业比较」页签的 API 化，4.23.0；
@@ -7146,6 +7170,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "text", "cctv_daily", "新闻联播条目（元数据）", "text.cctv_daily"),
     ("market", "text", "irm_qa", "互动易问答元数据", "text.irm_qa"),
     ("market", "text", "flash_latest", "7x24 快讯元数据（双源）", "text.flash_latest"),
+    ("market", "text", "biz_review", "管理层经营评述逐期正文", "text.biz_review"),
     ("market", "calendar", "days", "交易日历区间", "calendar.days"),
     ("market", "calendar", "is_open", "是否交易日", "calendar.is_open"),
     ("market", "calendar", "next", "之后 N 个交易日", "calendar.next"),
@@ -7703,6 +7728,7 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("text", "cctv_daily"): "语料源",
     ("text", "irm_qa"): "语料源",
     ("text", "flash_latest"): "语料源",
+    ("text", "biz_review"): "语料源",
     # ---- 基金与 ETF ----
     ("etf", "card"): "档案与卡片",
     ("etf", "profile"): "档案与卡片",

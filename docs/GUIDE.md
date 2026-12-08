@@ -2,7 +2,7 @@
 
 本指南是 **how-to + 解释层**：会做什么 → 怎么做好。其他层各有其位——
 教程看 [README](../README.md) 与 [examples/](../examples/README.md)（可运行课程），
-接口参考看 [API.md](API.md)（按资产类别分章的 246 个核心接口，生成物），
+接口参考看 [API.md](API.md)（按资产类别分章的 247 个核心接口，生成物），
 AI 用法看 [AI.md](AI.md)。
 
 > 代码块里的输出注释都是**真实运行结果**（2026-10-29，cn 市场，免费档凭证），
@@ -39,9 +39,9 @@ export WMSHARE_CLIENT_ID=<AppId> WMSHARE_CLIENT_SECRET=<API Key>
 
 ### 2.1 双层 API：门面 + 目录
 
-- **门面层** `cli.<命名空间>.<方法>()`：36 个命名空间、246 个核心接口，方法名动宾化可猜
+- **门面层** `cli.<命名空间>.<方法>()`：36 个命名空间、247 个核心接口，方法名动宾化可猜
   （`kline.bars`、`dividend.yield_ttm`、`screener.screen_limit_up`）。
-- **目录层** `cli.call("<域>.<函数名>", ...)`：452 个底层函数按目录合同直调，
+- **目录层** `cli.call("<域>.<函数名>", ...)`：453 个底层函数按目录合同直调，
   参数名以 `cat.function(name)["params"]` 为准。**取数优先走门面**——门面带默认值、
   上限预检与成本估算；`cli.call` 直调会绕过这些保护，参数（尤其 `limit`）自行负责。
   门面未包装的函数经属性直达
@@ -114,7 +114,9 @@ cat.functions_by_domain()             # 按域列全部函数名（cli.call 的�
 | 指数成分 / 权重 / **指数与行业估值历史** / 指数层指标码 | `cli.index`（`trend` 取周频 PE/PB 序列与 3/5/10 年分位；全量码见 INDICATORS.md「指数及 ETF」章） | 指数 |
 | 盈利预测 / 业绩预告 | `cli.estimates`（`year_mark`：A=实际、E=预测）+ `cli.forecast`（预告/快报/日历）；港股一致预期与分券商明细走 `cli.intl.query_profit_forecast(_detail)`（币种随披露主体，见 `currency`） | 预测 |
 | 分红 / 股息率 | `cli.dividend`（`disc.bonus` 域 45 个函数）+ dividend 指标组 | 股息 |
-| 行业目录 / 成分股 / 行业均值与行业内分位 / **行业估值历史** | `cli.stocks.industries()`、`cli.stocks.industry_members()`、`cli.index.trend("industry.SXX")`（码族见 INDICATORS.md「行业数据」章） | 行业 |
+| 行业目录 / 成分股 / 行业均值与行业内分位 / **行业估值历史** | `cli.stocks.industries()`、`cli.stocks.industry_members()`、`cli.index.trend("industry.SXX")`（码族见 INDICATORS.md「行业数据」章）；**行业横截面**（兄弟行业估值快照 / 成员占比·质量·人效·股息）走 `cli.sw` | 行业 |
+| **单季序列（季节性）** | `cli.indicator.history(sym, ["TR_SQ", "NP_SQ", "NCFO_SQ", "DPPR_SQ"], freq="quarter")`——单季仅这四个流量码有现成码（`_SQ` 族），比率码不可差分、不要自算 | 单季 |
+| 管理层经营评述（年报/半年报正文） | `cli.text.biz_review("600519")`（CN 全文 / HK 回顾+展望，报告期升序） | 评述 |
 | 宏观 / 中债收益率 / 期货主力 | `cli.macro`、`cli.indicator.get(sym, "$FUT_CLOSE", fut_symbol="cn.RB.SHF")` | 宏观 |
 
 全量指标码按数据类型的分章导航（每类码数、命名语法与死码清单）见 [INDICATORS.md](INDICATORS.md)；

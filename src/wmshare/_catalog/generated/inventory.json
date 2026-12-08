@@ -179,7 +179,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 469,
+ "function_count": 470,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -15963,6 +15963,24 @@
    "params": [
     {
      "name": "level",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "text.biz_review",
+   "cn": "管理层经营评述逐期正文（CN 全文/HK 回顾+展望）",
+   "example": "text.biz_review(\"600519\", 10)",
+   "returns": "ARR · 逐期正文行（报告期升序）",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "symbol",
+     "type": "string"
+    },
+    {
+     "name": "limit",
      "type": "int"
     }
    ]

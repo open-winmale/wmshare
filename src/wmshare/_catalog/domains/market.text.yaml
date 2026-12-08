@@ -1,13 +1,13 @@
 id: market.text
-version: 1.0.0
+version: 1.1.0
 cn: 财经语料
 kind: raw
 category: market
 priority: P1
 markets: [cn]
-description: 财经语料（新闻联播/互动易问答/7x24 快讯双源）——**元数据行**（标题/时间/
-  标的/分类），正文层不透出（版权与合规拍板前仅 raw 内部留存）。字段合同就高对标
-  Datayes 语料族/互动问答族 ∩ 源可得性。
+description: 财经语料（新闻联播/互动易问答/7x24 快讯双源/管理层经营评述）——联播/
+  互动易/快讯三面为**元数据行**（标题/时间/标的/分类），正文层不透出（版权与合规
+  拍板前仅 raw 内部留存）。字段合同就高对标 Datayes 语料族/互动问答族 ∩ 源可得性。
 data_origin: [央视网新闻联播文字档, 深证互动易（公开披露渠道）, 第三方 7x24 快讯源 A,
   第三方 7x24 快讯源 B]
 units:
@@ -71,3 +71,41 @@ functions:
       - {name: limit, type: int, required: false, desc: 返回条数上限（缺省 50）}
       - {name: source, type: string, required: false, desc: '"em"|"sl"|空=双源合并（em=源 A，sl=源 B）'}
     returns: {desc: "ARR · 元数据行（time/source/title/symbol/id）"}
+  - name: text.biz_review
+    when_to_use:
+      - "管理层怎么讲这一年（经营评述逐期全文）"
+      - "年报/半年报「管理层讨论与分析」文本研究（口径变化/重心迁移）"
+      - "跨年管理层叙事对比（HK 回顾+展望分离）"
+    boundary: "内容面：正文即产品（披露原文属性，见域 notes 例外口径）。CN 行=
+      content/char_count/extract_partial（partial=true=提取不完整旗标）；HK 行=
+      business_review/future_expect（东财 RPT_HKF10 口径）。period=报告期升序
+      （旧→新）；limit 上限 60（单期正文可达数万字）；缓存 1h；无正文族标的
+      （未披露/未入库）返回空数组不造空串。"
+    cn: 管理层经营评述逐期正文
+    kind: raw
+    layer: L0
+    markets: [cn, hk]
+    params:
+      - {name: symbol, type: string, required: true, desc: 标的裸码（CN 6 位 / HK 5 位）}
+      - {name: limit, type: int, required: false, desc: 返回期数上限（缺省 10，上限 60）}
+    returns:
+      desc: ARR · 逐期正文行（报告期升序；CN/HK 字段族不同，见 boundary）
+      shape:
+        kind: array
+        cn: 评述行
+        items:
+          kind: object
+          cn: 评述行
+          fields:
+            - {name: symbol, type: string, cn: 证券代码}
+            - {name: period, type: string, cn: 报告期 YYYY-MM-DD}
+            - {name: content, type: string, cn: 经营评述正文（CN，单期可达数万字）, optional: true}
+            - {name: char_count, type: int, cn: 正文字符数（CN）, optional: true}
+            - {name: extract_partial, type: bool, cn: 提取不完整旗标（CN）, optional: true}
+            - {name: business_review, type: string, cn: 业务回顾（HK）, optional: true}
+            - {name: future_expect, type: string, cn: 未来展望（HK）, optional: true}
+    notes:
+      - 'EC 实测（2026-12-08）：store 直读 ≈14 EC/期（600519 10 期 140 EC、00700
+        3 期 67 EC），正文大小进响应载荷不进计费；缓存 m_text_bizrev:v1 1h'
+      - 'CN 正文 9K~35K 字/期（600519 实测分布）；提取管线 fin-extract 优先 +
+        旧中商情报网兜底合并（pipeline.cn.biz_review_merge）'
