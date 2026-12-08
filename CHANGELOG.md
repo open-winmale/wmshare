@@ -32,6 +32,12 @@ api_pack 不动），纯客户端运行时改造。
   「够 limit 即 break」按字典序占坑（api 路全量打分后截断）。
 - **`wmshare_search` 工具描述**补多词与命中行新列说明。
 
+### Fixed
+
+- `screener.query` 去掉 `INDEX_FIELD_LOAD` 字段预载：索引缓存写在标准生产沙箱
+  被 403（`state.write.runtime`），改 `INDEX_QUERY_SPEC` 惰性加载字段——实测
+  等价（同 count/rows），标准沙箱不再 403（同车 `dbdd73b`）。
+
 ### Added
 
 - **CLI `wmshare search "问法"`**：离线检索出口（零网络、免凭证，`--kind`/

@@ -19,7 +19,10 @@
 Changed
 - **`cat.search` 多词语义 + 相关性排序**：查询按空白切词（OR 语义，按「命中 词数降序 → 累计 rank 升序」排序，全词命中排在单词命中前）；检索语料从 name+cn 扩到 **when_to_use/boundary**；单词分级 0 精确名 &gt; 1 名前缀 &gt; 2 cn 前缀 &gt; 3 name/cn 包含 &gt; 4 场景 &gt; 5 边界（照 `symbols_search` 分级范式， 消除旧版按域插入序截断的占坑偏差）；internal helper 与内部命名空间（rptdom） 不参与（口径不变）。返回行新增 `matched`（最优语料类型）与 `terms_hit` （命中词列表），既有键零变化；排序差异属行为修正。
 - **`wmshare_search`（MCP）函数/接口双命中归并**：同一门面既以目录函数又以 friendly API 命中时合并为一行——api 行为主（含 `group` 章内类目），附 `underlying` 列，`matched` 取两层中更强的语料类型；函数命中而 friendly 面 自身未命中检索词时**配对面无条件提升入结果**（类目/导购列随行）。修复旧版 「够 limit 即 break」按字典序占坑（api 路全量打分后截断）。
-- **`wmshare_search` 工具描述**补多词与命中行新列说明。</description>
+- **`wmshare_search` 工具描述**补多词与命中行新列说明。
+
+Fixed
+- `screener.query` 去掉 `INDEX_FIELD_LOAD` 字段预载：索引缓存写在标准生产沙箱 被 403（`state.write.runtime`），改 `INDEX_QUERY_SPEC` 惰性加载字段——实测 等价（同 count/rows），标准沙箱不再 403（同车 `dbdd73b`）。</description>
     </item>
     <item>
       <title>wmshare 4.21.0 (2026-12-07)</title>
