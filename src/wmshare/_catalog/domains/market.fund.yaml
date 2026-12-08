@@ -13,9 +13,9 @@ data_origin: [平台采集]
 requires: {path: xs/skillhub/lib, preloaded: false}
 notes:
   - 与个股日 K 同构的行情走 cli.kline（``cli.kline.bars("510300")``）；
-    ETF 分钟线走 cli.kline.min1 / min_bars（与股票同一 seal 链路：1 分钟收盘+
-    当日累计量额、无 OHLC；15:40 etf_min1_seal_cn 落 raw__min1/cn_kline_min）。
-    query_last_live / query_bars_live 仍拦截（ETF 日 K warm 未做）
+    ETF 分钟线走 cli.kline.min1 / min_bars（与股票同一 seal 链路：min1 含采样
+    OHLC，min_bars 最近 5 日回补 OHLC/缺口；15:40 etf_min1_seal_cn 落
+    raw__min1/cn_kline_min）。query_last_live / query_bars_live 仍拦截（ETF 日 K warm 未做）
   - 九视图返回统一信封 {ok, as_of, data, meta}；占比/涨幅/折溢价为小数、
     规模（net_asset）为元、份额（fd_share）为份（2.0 标准化换算）
   - 2026-12-03 已闭环：曾观测到 net_asset 达 1e18 量级，根因是 SDK

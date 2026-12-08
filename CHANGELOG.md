@@ -9,6 +9,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.24.0] - 2026-12-08
+
+**分部多期序列 + 分钟/Tick 补全**——`segments.history` 补三维多期读面；1 分钟分时
+补采样/回补 OHLC 与质量档，新增当日 3 秒成交/3s K 与 CN 长周期分钟兜底。
+
+### Added
+
+- **`segments.history`** 分部多期序列：business/products/region 三维逐期（clean
+  清洗档优先、raw 披露兜底），行 11 字段含 period/end_date/report_type/dimension/
+  source/total；期次升序×期内收入降序；n 1–28 / years / sampling / limit；冷
+  7,918~21,814 / 热 828~1,357 EC（11 期×单维），实拍 3,802 EC（000333 business
+  3 期 6 行）。
+- **`cli.kline.trades_today` / `min3s` / `min_bars_coarse`**（同车 script
+  2026-12-08）：当日 3 秒成交快照（time/last_price/volume/trades/side，CN 限流
+  回落公开逐笔源）、3 秒 K（桶 OHLC/量/笔数）、CN 5/15/30/60m 长周期兜底
+  （最多 1023 根）。三者均单票按需、不落库；3s 是快照不是逐笔/Level-2。
+  端点字段 canonical 化（time/last_price），默认 limit=500 受 SDK 单次上限保护。
+- **`cli.kline.min1` / `min_bars` 补 OHLC**：min1 桶新增 open/high/low/quality
+  （实时 15s/5s 采样，quality=sampled）；min_bars 最近 5 个交易日读时回补精确
+  OHLC/缺口（CN 优先公开 1m 源，港美/指数/转债走 trends2），新增
+  volume_delta/amount_delta/quality/ohlc_source 字段；更早仍为 close+累计量额
+  （quality=sealed），不伪造 OHLC。读窗口对齐 120 天。
+
+### Changed
+
+- `estimate_cost` 补分钟/Tick 四档（2026-12-08 live）：min_bars 400~1000、
+  trades_today ≈50 EC/行、min3s ≈12.3k/次、min_bars_coarse ≈44 EC/行。
+
 ## [4.23.0] - 2026-12-08
 
 **行业比较五面（批次 C 缺口①，专业版「行业比较」页签 API 化）**——申万兄弟行业

@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 248,
+    "core": 251,
     "composite": 23,
-    "docs_visible": 248,
+    "docs_visible": 251,
     "variants": 21,
     "domains": 34,
     "categories": [
@@ -25,14 +25,14 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 257,
-    "sampled": 271,
+    "test_ready": 260,
+    "sampled": 274,
     "samples_provenance": {
       "captured_at": "2026-12-08",
-      "credentials": "maintainer",
-      "total_ec": 4403235.0,
-      "ok": 271,
-      "total": 271
+      "credentials": "anonymous",
+      "total_ec": 4415951.0,
+      "ok": 274,
+      "total": 274
     }
   },
   "namespaces": [
@@ -43,7 +43,7 @@
       "category": "market",
       "domain": "market.kline",
       "domain_cn": "行情K线",
-      "domain_description": "个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时 （盘中当日 + 历史 seal 档）、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线与 分钟线同链路入库；指数键自动桥接指数点位。",
+      "domain_description": "个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时 （盘中当日采样 OHLC + 历史 seal 档及最近 5 日回补）、当日 3 秒快照/3s K、CN 长周期 分钟兜底、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线与分钟线同链路入库； 指数键自动桥接指数点位。",
       "domain_units": {
         "price": "元",
         "volume": "股（cn 由脚本的手 ×100 换算；港美上游即披露股，不再换算）",
@@ -855,7 +855,7 @@
           "cn": "当日 1 分钟分时（cn/hk/us）",
           "composite": false,
           "group": "行情与快照",
-          "desc": "当日 1 分钟分时（有损合成采样，非逐笔；休市返回上一交易日）。",
+          "desc": "当日 1 分钟分时（含采样 OHLC；有损合成采样，非逐笔；休市返回上一交易日）。",
           "params": [
             {
               "name": "symbol",
@@ -867,7 +867,8 @@
           ],
           "intro": [
             "cn/hk/us 三市场同入口（码制：A股 6 位 / 港股 5 位补零 / 美股 ticker； 美股仅盘中 core 时段写入，北京夜间查询有效）。股票与场内 ETF 同入口 （ETF 2026-12 起）：ETF 由独立 15s warm（ETF 权威清单缓存）写同一 memo，15:40 由 `etf_min1_seal_cn` 落到与股票相同的 `raw__min1/cn_kline_min` + `mkt.kline_min`。ETF 无上线前历史， 历史档请用 `min_bars`。",
-            "**EC 警告**：单票单次实测 63,726 EC（2026-12-01 live，241 桶逐行构造）， 全市场遍历按票数线性放大；批量/全市场勿用 `min1`，历史档用 `min_bars`（≈123 EC/票/日），盘中单票按需读。",
+            "bars 每桶含 `t/hm/open/high/low/close/volume/amount/quality/n/source`； 实时 OHLC 为 15s/5s tip 采样值（`quality=sampled`），**不是交易所完整 1m bar**。要精确 OHLC 用 `min_bars` 的最近 5 日回补。",
+            "**EC 警告**：单票单次实测 63,726 EC（2026-12-01 live，241 桶逐行构造）， 全市场遍历按票数线性放大；批量/全市场勿用 `min1`，历史档用 `min_bars`（≈420~912 EC/票/日），盘中单票按需读。",
             "休市返回上一交易日包；当日未写入（如美股北京白天）查询为空属预期， 取最新价量请用 `live/snapshot`。"
           ],
           "returns": {
@@ -902,19 +903,37 @@
                 "name": "bars",
                 "type": "array",
                 "unit": null,
-                "desc": "分钟桶列表（有损滚桶）",
+                "desc": "分钟桶列表（有损滚桶 + 采样 OHLC）",
                 "fields": [
                   {
                     "name": "t",
-                    "type": "int",
+                    "type": "string",
                     "unit": null,
-                    "desc": "桶序"
+                    "desc": "时分（HH:MM）"
                   },
                   {
                     "name": "hm",
                     "type": "string",
                     "unit": null,
                     "desc": "时分（HHMM）"
+                  },
+                  {
+                    "name": "open",
+                    "type": "float",
+                    "unit": null,
+                    "desc": "分钟开盘（元；sampled/repaired）"
+                  },
+                  {
+                    "name": "high",
+                    "type": "float",
+                    "unit": null,
+                    "desc": "分钟最高（元；sampled/repaired）"
+                  },
+                  {
+                    "name": "low",
+                    "type": "float",
+                    "unit": null,
+                    "desc": "分钟最低（元；sampled/repaired）"
                   },
                   {
                     "name": "close",
@@ -947,6 +966,12 @@
                     "desc": "当分钟成交额增量（元）"
                   },
                   {
+                    "name": "quality",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "质量档：sampled/sealed/repaired/exact"
+                  },
+                  {
                     "name": "n",
                     "type": "int",
                     "unit": null,
@@ -969,19 +994,19 @@
             ]
           },
           "notes": [
-            "bars 字段口径（2026-11-26 盘中实测）：volume/amount=当日**累计**（volume 换算后为股、amount 元，累计满足 volume×close≈amount）；volume_delta/amount_delta=**当分钟增量**（volume_delta 换算后为股、amount_delta 元）；n=该分钟聚合 tick 数",
-            "旧注「每分钟成交量上游为手」有误——上游 volume 是当日累计而非每分钟，每分钟量在 volume_delta（此前未换算，漏在声明外）",
+            "bars 字段口径（2026-12-08 实测）：open/high/low/close 为分钟采样 OHLC；实时采样 quality=sampled，开盘/收盘吸收窗可能为 sealed。volume/amount=当日**累计**（volume 换算后为股、amount 元，累计满足 volume×close≈amount）；volume_delta/amount_delta=**当分钟增量**；n=该分钟聚合 tick 数",
+            "实时 OHLC 是 15s/5s tip 采样滚桶值，不是交易所完整 1m bar；要精确 OHLC 用 query_min_bars 的最近 5 日回补",
             "ETF 同入口（2026-12 起）：独立 15s warm（ETF 权威清单缓存）写同一 memo；无上线前历史",
             "HK/US 同入口（memo 三市场；US 仅盘中 core 时段写入，北京时间夜间查询有效； 休市读上一交易日包）。本函数历史档请用 query_min_bars（三市场同入口）",
-            "EC 警告：单票单次实测 63,726 EC（2026-12-01 live，241 桶逐行构造）；全市场遍历按票数线性放大，批量/全市场勿用；历史档用 query_min_bars（≈123 EC/票/日）"
+            "EC 警告：单票单次实测 63,726 EC（2026-12-01 live，241 桶逐行构造）；全市场遍历按票数线性放大，批量/全市场勿用；历史档用 query_min_bars（≈420~912 EC/票/日）"
           ],
           "when_to_use": [
             "今天的 1 分钟分时走势",
-            "画盘中分时图（分钟收盘+量额）",
+            "画盘中分时图（分钟采样 OHLC + 量额）",
             "A股/港股/美股的当日分时",
             "场内 ETF 的当日分时"
           ],
-          "boundary": "历史某日分时用 cli.kline.min_bars（≈123 EC/票/日）；本接口单票单次实测 ≈63,726 EC（2026-12-01），全市场遍历勿用；只有分钟收盘+量额，无 OHLC。",
+          "boundary": "历史某日分时用 cli.kline.min_bars（≈420~912 EC/票/日；最近 5 日会回补精确 OHLC/缺口）；本接口单票单次实测 ≈63,726 EC（2026-12-01），全市场遍历勿用；实时 OHLC 为 15s/5s 采样值（quality=sampled），不是交易所完整 bar。",
           "docs_visible": true,
           "example": "cli.kline.min1(\"600519\")",
           "test": {
@@ -1093,14 +1118,14 @@
           "cn": "历史分钟分时（seal 档；cn/hk/us）",
           "composite": false,
           "group": "行情与快照",
-          "desc": "历史分钟分时（seal 档，cn/hk/us 三市场）：单票单交易日分时包。",
+          "desc": "历史分钟分时（seal 档 + 最近 5 日 OHLC/缺口回补；cn/hk/us/指数/转债）。",
           "params": [
             {
               "name": "symbol",
               "type": "string",
               "required": true,
               "default": null,
-              "desc": "标的裸码：A股 6 位（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ后缀）/ 港股 5 位补零（00700）/ 美股 ticker（AAPL，.NASDAQ/.NYSE等后缀自动剥离）；场内 ETF 与 A 股股票同入口"
+              "desc": "标的裸码：A股 6 位（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ后缀）/ 港股 5 位补零（00700）/ 美股 ticker（AAPL，.NASDAQ/.NYSE等后缀自动剥离）；场内 ETF/指数/可转债同入口"
             },
             {
               "name": "day",
@@ -1111,13 +1136,25 @@
             }
           ],
           "intro": [
-            "返回 `{trading_day, updated_at, bar_n, bars}`；bars 每桶 `t/hm/close/volume/amount/n/source`——收盘档桶数 CN 241 / HK ≈331 （半日市减半）/ US ≈391（跨北京午夜连续会话）。分时语义=分钟收盘+ 量额，**无 OHLC**；`volume/amount` 为当日**累计**，分钟增量 = 相邻 行差分（客户端一行 diff 可得，零 EC）。",
-            "落库链（盘后 seal）：CN 15:40（2026-11-28 起累积）/ HK 16:40 / US 凌晨 05:40（2026-12 起；US 的 `day` = 刚结束的美股交易日）。 滚动保留近期交易日（超窗受控报错）；`day` 早于上线日或无档返回 `[]`。`day` 缺省 = 最新已 seal 交易日。EC 保护：服务端 bars 原样 直出 + memo 缓存（冷读一档、复跑趋零）；全市场遍历请逐票发起。历史/当日 分工：当日实时请用 `min1`。"
+            "返回 `{trading_day, updated_at, bar_n, bars}`；bars 每桶 `t/hm/open/high/low/close/volume/amount/volume_delta/amount_delta/quality/n/source` ——收盘档桶数 CN 241 / HK ≈331（半日市减半）/ US ≈391（跨北京午夜连续 会话）。最近 5 个交易日会按需回补精确 OHLC/缺口（CN 优先公开 1m 源，港美/指数/ 转债走 trends2 源），`quality=exact/repaired`；更早为 seal 档 `quality=sealed`（只有 close + 累计量额，不伪造 OHLC）。 `volume/amount` 为当日**累计**，分钟增量用 `volume_delta/amount_delta` 或相邻行差分。",
+            "落库链（盘后 seal）：CN 15:40（2026-11-28 起累积）/ HK 16:40 / US 凌晨 05:40（2026-12 起；US 的 `day` = 刚结束的美股交易日）。 读窗口 120 自然日（raw 与 V2 保留 120 天）；`day` 早于上线日或无档返回 `[]`。`day` 缺省 = 最新已 seal 交易日。EC 保护：服务端 bars 原样 直出 + memo 缓存（冷读一档、复跑趋零）；全市场遍历请逐票发起。历史/当日 分工：当日实时请用 `min1`。"
           ],
           "returns": {
             "kind": "object",
             "desc": null,
             "fields": [
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "证券代码"
+              },
+              {
+                "name": "market",
+                "type": "string",
+                "unit": null,
+                "desc": "市场（cn/hk/us）"
+              },
               {
                 "name": "trading_day",
                 "type": "string",
@@ -1129,6 +1166,12 @@
                 "type": "string",
                 "unit": null,
                 "desc": "更新时间"
+              },
+              {
+                "name": "source",
+                "type": "string",
+                "unit": null,
+                "desc": "数据源档（seal/repair）"
               },
               {
                 "name": "bar_n",
@@ -1144,15 +1187,33 @@
                 "fields": [
                   {
                     "name": "t",
-                    "type": "int",
+                    "type": "string",
                     "unit": null,
-                    "desc": "桶序"
+                    "desc": "时分（HH:MM）"
                   },
                   {
                     "name": "hm",
                     "type": "string",
                     "unit": null,
                     "desc": "时分（HHMM）"
+                  },
+                  {
+                    "name": "open",
+                    "type": "float",
+                    "unit": null,
+                    "desc": "分钟开盘（本币；exact/repaired）"
+                  },
+                  {
+                    "name": "high",
+                    "type": "float",
+                    "unit": null,
+                    "desc": "分钟最高（本币；exact/repaired）"
+                  },
+                  {
+                    "name": "low",
+                    "type": "float",
+                    "unit": null,
+                    "desc": "分钟最低（本币；exact/repaired）"
                   },
                   {
                     "name": "close",
@@ -1173,6 +1234,30 @@
                     "desc": "当日累计成交额（本币）"
                   },
                   {
+                    "name": "volume_delta",
+                    "type": "float",
+                    "unit": null,
+                    "desc": "当分钟成交量增量（手→股）"
+                  },
+                  {
+                    "name": "amount_delta",
+                    "type": "float",
+                    "unit": null,
+                    "desc": "当分钟成交额增量（本币）"
+                  },
+                  {
+                    "name": "quality",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "质量档：exact/repaired/sealed/sampled"
+                  },
+                  {
+                    "name": "ohlc_source",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "OHLC 回补来源（repair）"
+                  },
+                  {
                     "name": "n",
                     "type": "int",
                     "unit": null,
@@ -1182,26 +1267,29 @@
                     "name": "source",
                     "type": "string",
                     "unit": null,
-                    "desc": "数据源档（seal/live）"
+                    "desc": "数据源档（seal/live/repair）"
                   }
                 ]
               }
             ]
           },
           "notes": [
-            "分时语义=分钟收盘+量额，**无 OHLC**（不做 OHLC 伪造）；volume/amount 为当日累计， 分钟增量=相邻行差分（SDK 客户端一行 diff 可得，零 EC）",
-            "滚动保留近期交易日（超窗受控报错，窗外=设计内淘汰）；无档（未 seal/停牌/ 非交易日/早于上线日）返回 []。ranges 为量级界（close 上界 2026-12-02 放宽以覆盖 美股高价股 BRK.A 量级；CN 实测样本远低于界，hk/us 分布以上线后 live 探针复核）",
+            "分时 OHLC（2026-12-08 起）：最近 5 个交易日读时回补精确 open/high/low 并补缺口 （quality=exact/repaired）；更早只有 close+累计量额（quality=sealed），不伪造 OHLC。 volume/amount 为当日累计，分钟增量=volume_delta/amount_delta 或相邻行差分",
+            "回补来源：CN 优先公开 1m 源，港美/指数/可转债走 trends2 源；已有完整 OHLC 的 票/日零外网，只补缺口时才访问源并缓存（历史 15 天/当日 60 秒）",
+            "读窗口 120 自然日、raw 与 V2 保留 120 天（2026-12-08 对齐）；无档（未 seal/ 停牌/非交易日/早于上线日）返回 []。ranges 为量级界（close 上界 2026-12-02 放宽以覆盖美股高价股 BRK.A 量级；CN 实测样本远低于界）",
             "EC 保护三铁律（2026-11-30）：bars 原样数组直出（服务端不逐行构造不做差分）、 服务端 memo 缓存（冷读一档、复跑趋零）、单票单日受控面（无多日循环口， 全市场遍历请逐票发起）。estimate_cost 冷/热实测档位见该分支 note",
             "ETF（场内，沪 51/52/56/58、深 159）同入口：与股票同一 raw__min1/cn_kline_min， 15:40 etf_min1_seal_cn 落档；从上线日起累积，day 早于上线日返回 []",
-            "HK/US 同入口（2026-12-02 三市场补齐）：raw 落 raw__min1/hk_kline_min / us_kline_min；seal 时刻 HK 16:40 / US 凌晨 05:40（US 的 day=刚结束的美股 交易日，跨北京午夜）；从上线日起累积，day 早于上线日返回 []。hk/us 无 对账源（上游分钟端点不支持港美码），质量监控走 seal 台账新鲜度 （airflow data_guard）"
+            "HK/US 同入口（2026-12-02 三市场补齐）：raw 落 raw__min1/hk_kline_min / us_kline_min；seal 时刻 HK 16:40 / US 凌晨 05:40（US 的 day=刚结束的美股 交易日，跨北京午夜）；从上线日起累积，day 早于上线日返回 []",
+            "指数/可转债（2026-12-08 起）：指数走行情源 secid（或 CN 公开源），可转债走行情源 secid（11x→1./12x→0.）；约 238/239 桶（公开源轴不含 09:30/13:00 边界）， 不是 241"
           ],
           "when_to_use": [
             "某一天的分钟级历史数据",
             "回测取某个交易日的分时",
             "港股/美股某日分时",
-            "ETF 历史分时"
+            "ETF/指数/可转债历史分时",
+            "要精确的分钟 OHLC 而不是采样值"
           ],
-          "boundary": "当日盘中分时用 cli.kline.min1；本接口是收盘后 seal 档，只保留近期交易日（窗外/未 seal 返回空），无 OHLC。",
+          "boundary": "当日盘中分时用 cli.kline.min1；本接口是收盘后 seal 档，读窗口 120 自然日（窗外/未 seal 返回空）；最近 5 个交易日会按需回补精确 OHLC/缺口（CN 优先公开 1m 源，港美/指数/转债走 trends2 源），更早只有 close+累计量额。",
           "docs_visible": true,
           "example": "cli.kline.min_bars(\"600519\")",
           "test": {
@@ -1290,6 +1378,524 @@
               "updated_at": "2026-12-02 15:29:55"
             },
             "captured_at": "2026-12-05"
+          }
+        },
+        {
+          "key": "kline.trades_today",
+          "ns": "kline",
+          "method": "trades_today",
+          "cn": "当日 3 秒成交（3 秒快照源）",
+          "composite": false,
+          "group": "行情与快照",
+          "desc": "当日 3 秒成交快照（公开快照源；单票按需，不落库）。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "标的裸码（A股 6 位 / 港股 5 位补零 / 美股 ticker / 指数键 / 可转债）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "500",
+              "desc": "条数（SDK 默认 500；脚本上限 5000，需调大 Client(max_limit)）"
+            }
+          ],
+          "intro": [
+            "返回按 `time` 升序的成交行：`time/last_price/volume/trades/side`。 3 秒是快照源的采集粒度（约 3s 一档），**不是逐笔、不是 Level-2**； 仅当日，跨日不保留。`volume` 默认换算为股（CN 手→股，港美上游即股）； `side` 为原始方向码（1/2/4），CN 限流回落公开逐笔源时 `trades=0`、 方向 1=买/2=卖/0=中性。单票 3 秒 memo；全市场遍历勿用。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "time",
+                "type": "string",
+                "unit": null,
+                "desc": "时间（HH:MM:SS）"
+              },
+              {
+                "name": "last_price",
+                "type": "float",
+                "unit": null,
+                "desc": "成交价（元，本币；快照价）"
+              },
+              {
+                "name": "volume",
+                "type": "float",
+                "unit": "手→股",
+                "desc": "成交量（股；CN 手→股，港美上游即股）"
+              },
+              {
+                "name": "trades",
+                "type": "int",
+                "unit": null,
+                "desc": "成交笔数（回落源为 0）"
+              },
+              {
+                "name": "side",
+                "type": "int",
+                "unit": null,
+                "desc": "方向码（原始 1/2/4；回落源 1=买/2=卖/0=中性）"
+              },
+              {
+                "name": "kind",
+                "type": "string",
+                "unit": null,
+                "desc": "回落源方向原文（B/S）"
+              }
+            ]
+          },
+          "notes": [
+            "3 秒是快照源的采集粒度（约 3s 一档），不是交易所逐笔；不提供全量逐笔/ Level-2 历史",
+            "单票按需、3 秒 memo；不参与全市场轮询。CN 限流回落公开逐笔源（最近约 100 笔， 真实逐笔但窗口很短）",
+            "仅当日；收盘后当日数据仍可读，跨日不保留"
+          ],
+          "when_to_use": [
+            "看当日逐 3 秒成交明细",
+            "盘中大单/成交方向观察",
+            "补 tick 级成交（单票按需，不落库）"
+          ],
+          "boundary": "3 秒快照源约 3s 一档，不是逐笔、不是 Level-2；仅当日，不落库；SDK 默认 500、脚本上限 5000；CN 被限流时回落公开逐笔源最近约 100 笔（trades=0）。",
+          "docs_visible": true,
+          "example": "cli.kline.trades_today(\"600519\", limit=10)",
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return kline.trades_today(\"600519\", 10)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "kline.trades_today",
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "ec": 4827.0,
+            "captured_at": "2026-12-08",
+            "shape_fp": "13c14b81b8c7",
+            "result": [
+              {
+                "kind": "D",
+                "side": 0,
+                "trades": 0,
+                "volume": 900.0,
+                "time": "14:51:42",
+                "last_price": 1507.33
+              },
+              {
+                "kind": "U",
+                "side": 0,
+                "trades": 0,
+                "volume": 500.0,
+                "time": "14:51:45",
+                "last_price": 1507.48
+              },
+              {
+                "kind": "D",
+                "side": 0,
+                "trades": 0,
+                "volume": 600.0,
+                "time": "14:51:48",
+                "last_price": 1507.26
+              },
+              {
+                "kind": "U",
+                "side": 0,
+                "trades": 0,
+                "volume": 1100.0,
+                "time": "14:51:54",
+                "last_price": 1507.43
+              },
+              {
+                "kind": "E",
+                "side": 0,
+                "trades": 0,
+                "volume": 1000.0,
+                "time": "14:51:57",
+                "last_price": 1507.41
+              },
+              {
+                "kind": "D",
+                "side": 0,
+                "trades": 0,
+                "volume": 4400.0,
+                "time": "14:52:00",
+                "last_price": 1507.0
+              }
+            ]
+          }
+        },
+        {
+          "key": "kline.min3s",
+          "ns": "kline",
+          "method": "min3s",
+          "cn": "当日 3 秒 K",
+          "composite": false,
+          "group": "行情与快照",
+          "desc": "当日 3 秒 K（由 ``trades_today`` 的 3 秒快照聚合）。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "标的裸码（A股 6 位 / 港股 5 位补零 / 美股 ticker / 指数键 / 可转债）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "500",
+              "desc": "参与聚合的成交条数（SDK 默认 500；脚本上限 5000，需调大 Client(max_limit)）"
+            }
+          ],
+          "intro": [
+            "返回按 `time` 升序的桶：`time/open/high/low/close/volume/trades`。 OHLC 是快照价的桶内高低，**不是交易所完整 3s bar**；仅当日、不落库， 与 `trades_today` 共享 3 秒 memo。`volume` 默认换算为股（CN 手→股， 港美上游即股）。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "time",
+                "type": "string",
+                "unit": null,
+                "desc": "桶时间（HH:MM:SS，向下取整到 3 秒）"
+              },
+              {
+                "name": "open",
+                "type": "float",
+                "unit": null,
+                "desc": "桶开盘（元，本币）"
+              },
+              {
+                "name": "high",
+                "type": "float",
+                "unit": null,
+                "desc": "桶最高（元，本币）"
+              },
+              {
+                "name": "low",
+                "type": "float",
+                "unit": null,
+                "desc": "桶最低（元，本币）"
+              },
+              {
+                "name": "close",
+                "type": "float",
+                "unit": null,
+                "desc": "桶收盘（元，本币）"
+              },
+              {
+                "name": "volume",
+                "type": "float",
+                "unit": "手→股",
+                "desc": "成交量（股；CN 手→股，港美上游即股）"
+              },
+              {
+                "name": "trades",
+                "type": "int",
+                "unit": null,
+                "desc": "桶内成交笔数"
+              }
+            ]
+          },
+          "notes": [
+            "3 秒桶由快照聚合，OHLC 是快照价的桶内高低，不是交易所完整 3s bar",
+            "仅当日、不落库；与 kline.trades_today 共享 3 秒 memo"
+          ],
+          "when_to_use": [
+            "当日 3 秒 K 线",
+            "比 1 分钟更细的盘中走势",
+            "按 3 秒桶看量价/笔数"
+          ],
+          "boundary": "盘中实时由 kline.trades_today 的 3 秒快照按 HH:MM:SS 向下取整聚合，不是交易所完整 3s bar；仅当日，不落库；时间按升序返回。",
+          "docs_visible": true,
+          "example": "cli.kline.min3s(\"600519\", limit=10)",
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return kline.min3s(\"600519\", 10)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "kline.min3s",
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "ec": 7746.0,
+            "captured_at": "2026-12-08",
+            "shape_fp": "a44a8e3bddbd",
+            "result": [
+              {
+                "close": 1507.33,
+                "high": 1507.33,
+                "low": 1507.33,
+                "open": 1507.33,
+                "trades": 0,
+                "volume": 900.0,
+                "time": "14:51:42"
+              },
+              {
+                "close": 1507.48,
+                "high": 1507.48,
+                "low": 1507.48,
+                "open": 1507.48,
+                "trades": 0,
+                "volume": 500.0,
+                "time": "14:51:45"
+              },
+              {
+                "close": 1507.26,
+                "high": 1507.26,
+                "low": 1507.26,
+                "open": 1507.26,
+                "trades": 0,
+                "volume": 600.0,
+                "time": "14:51:48"
+              },
+              {
+                "close": 1507.43,
+                "high": 1507.43,
+                "low": 1507.43,
+                "open": 1507.43,
+                "trades": 0,
+                "volume": 1100.0,
+                "time": "14:51:54"
+              },
+              {
+                "close": 1507.41,
+                "high": 1507.41,
+                "low": 1507.41,
+                "open": 1507.41,
+                "trades": 0,
+                "volume": 1000.0,
+                "time": "14:51:57"
+              },
+              {
+                "close": 1507.0,
+                "high": 1507.0,
+                "low": 1507.0,
+                "open": 1507.0,
+                "trades": 0,
+                "volume": 4400.0,
+                "time": "14:52:00"
+              }
+            ]
+          }
+        },
+        {
+          "key": "kline.min_bars_coarse",
+          "ns": "kline",
+          "method": "min_bars_coarse",
+          "cn": "CN 长周期分钟兜底",
+          "composite": false,
+          "group": "行情与快照",
+          "desc": "CN 长周期分钟兜底（公开源 5/15/30/60m，最多 1023 根）。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "A股 6 位裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）"
+            },
+            {
+              "name": "scale",
+              "type": "integer",
+              "required": true,
+              "default": null,
+              "desc": "周期 5/15/30/60 分钟"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "500",
+              "desc": "根数（SDK 默认 500；脚本上限 1023，需调大 Client(max_limit)）"
+            }
+          ],
+          "intro": [
+            "返回按 `time` 升序的 bar：`time/open/high/low/close/volume/amount`。 **仅 CN**；港美码上游公开源不支，返回空。1023 根上限：5m≈21 天、 15m≈64 天、30m≈128 天、60m≈256 天。单票按需、1 小时 memo； `volume` 已是股、`amount` 元。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "time",
+                "type": "string",
+                "unit": null,
+                "desc": "周期末时间（YYYY-MM-DD HH:MM:SS）"
+              },
+              {
+                "name": "open",
+                "type": "float",
+                "unit": null,
+                "desc": "开（元）"
+              },
+              {
+                "name": "high",
+                "type": "float",
+                "unit": null,
+                "desc": "高（元）"
+              },
+              {
+                "name": "low",
+                "type": "float",
+                "unit": null,
+                "desc": "低（元）"
+              },
+              {
+                "name": "close",
+                "type": "float",
+                "unit": null,
+                "desc": "收盘价（元）"
+              },
+              {
+                "name": "volume",
+                "type": "float",
+                "unit": null,
+                "desc": "成交量（股）"
+              },
+              {
+                "name": "amount",
+                "type": "float",
+                "unit": null,
+                "desc": "成交额（元）"
+              }
+            ]
+          },
+          "notes": [
+            "仅 CN；港美码上游公开源该接口不支持，返回 []",
+            "1023 根上限：5m≈21 天、15m≈64 天、30m≈128 天、60m≈256 天",
+            "单票按需、1 小时 memo；不参与全市场轮询"
+          ],
+          "when_to_use": [
+            "CN 5/15/30/60 分钟长周期分钟线",
+            "1m 历史不够长时的粗粒度兜底",
+            "公开源 1023 根窗口内的分钟走势"
+          ],
+          "boundary": "仅 CN（沪 6/5/9、深其余）；港美返回空；按交易日向后取，公开源 getKLineData 最多 1023 根，不是完整历史；volume=股、amount=元；1 小时 memo。",
+          "docs_visible": true,
+          "example": "cli.kline.min_bars_coarse(\"600519\", scale=15, limit=10)",
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "scale": 15,
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return kline.min_bars_coarse(\"600519\", 15, 10)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "kline.min_bars_coarse",
+            "kwargs": {
+              "symbol": "600519",
+              "scale": 15,
+              "limit": 10
+            },
+            "ec": 143.0,
+            "captured_at": "2026-12-08",
+            "shape_fp": "7d153fd534a7",
+            "result": [
+              {
+                "amount": 211979393.9873,
+                "close": 1516.0,
+                "high": 1519.88,
+                "low": 1514.01,
+                "open": 1519.29,
+                "volume": 139800,
+                "time": "2026-12-08 11:15:00"
+              },
+              {
+                "amount": 261581711.458,
+                "close": 1512.47,
+                "high": 1517.77,
+                "low": 1512.0,
+                "open": 1516.0,
+                "volume": 172710,
+                "time": "2026-12-08 11:30:00"
+              },
+              {
+                "amount": 748604245.9199,
+                "close": 1512.98,
+                "high": 1516.0,
+                "low": 1508.0,
+                "open": 1512.01,
+                "volume": 495314,
+                "time": "2026-12-08 13:15:00"
+              },
+              {
+                "amount": 279978380.9688,
+                "close": 1516.1,
+                "high": 1518.65,
+                "low": 1512.01,
+                "open": 1512.95,
+                "volume": 184700,
+                "time": "2026-12-08 13:30:00"
+              },
+              {
+                "amount": 151719852.2031,
+                "close": 1516.54,
+                "high": 1519.27,
+                "low": 1515.01,
+                "open": 1516.11,
+                "volume": 99970,
+                "time": "2026-12-08 13:45:00"
+              },
+              {
+                "amount": 192918517.6484,
+                "close": 1514.74,
+                "high": 1517.67,
+                "low": 1514.0,
+                "open": 1516.01,
+                "volume": 127273,
+                "time": "2026-12-08 14:00:00"
+              }
+            ]
           }
         },
         {
@@ -1687,7 +2293,7 @@
       "category": "market",
       "domain": "market.kline",
       "domain_cn": "行情K线",
-      "domain_description": "个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时 （盘中当日 + 历史 seal 档）、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线与 分钟线同链路入库；指数键自动桥接指数点位。",
+      "domain_description": "个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时 （盘中当日采样 OHLC + 历史 seal 档及最近 5 日回补）、当日 3 秒快照/3s K、CN 长周期 分钟兜底、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线与分钟线同链路入库； 指数键自动桥接指数点位。",
       "domain_units": {
         "price": "元",
         "volume": "股（cn 由脚本的手 ×100 换算；港美上游即披露股，不再换算）",

@@ -616,8 +616,8 @@ def etf_note() -> list[str]:
     return [
         "**场内 ETF 说明**：ETF 日 K 与个股同构：`cli.kline.bars(\"510300\", n=30)`；"
         "`cli.kline.is_etf(...)` 判别场内基金。ETF 分钟线与股票同一 seal 链路："
-        "`cli.kline.min1(\"510300\")`（盘中当日）与 `cli.kline.min_bars(\"510300\", day)`"
-        "（历史，1 分钟 close + 当日累计量额、无 OHLC；从上线日起累积）。"
+        "`cli.kline.min1(\"510300\")`（盘中当日，含采样 OHLC）与 "
+        "`cli.kline.min_bars(\"510300\", day)`（历史，最近 5 日回补 OHLC/缺口；从上线日起累积）。"
         "`live`/`bars_live` 仍拦截（ETF 日 K warm 未做）。",
         "",
     ]
@@ -1113,7 +1113,9 @@ def build_fields_json() -> str:
 
 API_PACK_OUT = REPO / "docs" / "api_pack.json"
 API_PACK_SAMPLES = REPO / "docs" / "api_pack_samples.json"
-API_PACK_BUDGET = 1_860_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+API_PACK_BUDGET = 1_900_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+# 2026-12-08 4.24.0 分钟/Tick 批：+3 接口与 min1/min_bars OHLC 字段入册，实测 1,873,038B；
+# 按先例提额 1860K→1900K（为段 B 期次锚点清欠留余量）。
 # 2026-12-08 字段契约清欠批（D4-A）：R3 容器行字段补齐——dividend.decomp
 # monthly/yearly、13F positions/changes、分红日历 events、macro series、
 # statements.ops rows 等约 50 个嵌套字段入册，实测 1,835,089B；按先例 1830K→1840K。

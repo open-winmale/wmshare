@@ -46,6 +46,8 @@ METHOD_EXAMPLE_VALUES = {
     ("text", "flash_latest"): {"limit": "10", "source": '""'},
     # 2.0 新面（fut_code 必填缺表会落 … 占位并打红示例执行测试）
     ("futures", "get"): {"fut_code": '"RB.SHF"', "field": '"close"'},
+    # 分钟/Tick（2026-12-08）：scale 是必填枚举，缺表会让示例落 … 占位
+    ("kline", "min_bars_coarse"): {"scale": "15", "limit": "10"},
     ("futures", "receipts"): {"month": '"202611"'},
     ("futures", "mapping"): {"_symbol": '"RB.SHF"', "begin": '"2025-01-01"', "end": '"2026-12-01"'},
     ("futures", "holding"): {"_skip": ("date",), "contract": '"CU"', "limit": "10"},

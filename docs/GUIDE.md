@@ -2,7 +2,7 @@
 
 本指南是 **how-to + 解释层**：会做什么 → 怎么做好。其他层各有其位——
 教程看 [README](../README.md) 与 [examples/](../examples/README.md)（可运行课程），
-接口参考看 [API.md](API.md)（按资产类别分章的 248 个核心接口，生成物），
+接口参考看 [API.md](API.md)（按资产类别分章的 251 个核心接口，生成物），
 AI 用法看 [AI.md](AI.md)。
 
 > 代码块里的输出注释都是**真实运行结果**（2026-10-29，cn 市场，免费档凭证），
@@ -39,9 +39,9 @@ export WMSHARE_CLIENT_ID=<AppId> WMSHARE_CLIENT_SECRET=<API Key>
 
 ### 2.1 双层 API：门面 + 目录
 
-- **门面层** `cli.<命名空间>.<方法>()`：36 个命名空间、248 个核心接口，方法名动宾化可猜
+- **门面层** `cli.<命名空间>.<方法>()`：36 个命名空间、251 个核心接口，方法名动宾化可猜
   （`kline.bars`、`dividend.yield_ttm`、`screener.screen_limit_up`）。
-- **目录层** `cli.call("<域>.<函数名>", ...)`：454 个底层函数按目录合同直调，
+- **目录层** `cli.call("<域>.<函数名>", ...)`：457 个底层函数按目录合同直调，
   参数名以 `cat.function(name)["params"]` 为准。**取数优先走门面**——门面带默认值、
   上限预检与成本估算；`cli.call` 直调会绕过这些保护，参数（尤其 `limit`）自行负责。
   门面未包装的函数经属性直达
@@ -109,7 +109,7 @@ cat.functions_by_domain()             # 按域列全部函数名（cli.call 的�
 
 | 要找什么 | 在哪 | `cat.search` 关键词 |
 |---|---|---|
-| ETF 日 K / 分钟线 / 判别场内基金 | `cli.kline.bars("510300")`、`cli.kline.min1`/`min_bars`（与股票同一 seal 链路，无 OHLC）、`cli.kline.is_etf` | ETF |
+| ETF 日 K / 分钟线 / 判别场内基金 | `cli.kline.bars("510300")`、`cli.kline.min1`/`min_bars`（与股票同一 seal 链路；min1 含采样 OHLC，min_bars 最近 5 日回补 OHLC）、`cli.kline.is_etf` | ETF |
 | 全市场筛选 / 涨跌宽度 / 盘口异动 | `cli.screener`（`query` 条件选股 + 单票筛选器 + 全景/分桶/涨跌榜）、`cli.board.highlow("hi60"/"lo60")`（新高/新低截面榜，20/60/90/240 日窗口，EOD） | 筛选 |
 | 指数成分 / 权重 / **指数与行业估值历史** / 指数层指标码 | `cli.index`（`trend` 取周频 PE/PB 序列与 3/5/10 年分位；全量码见 INDICATORS.md「指数及 ETF」章） | 指数 |
 | 盈利预测 / 业绩预告 | `cli.estimates`（`year_mark`：A=实际、E=预测）+ `cli.forecast`（预告/快报/日历）；港股一致预期与分券商明细走 `cli.intl.query_profit_forecast(_detail)`（币种随披露主体，见 `currency`） | 预测 |
@@ -197,8 +197,16 @@ cli.kline.min_bars("600519")                # 最新已 seal 交易日（CN 收�
 cli.kline.min_bars("600519", "2026-12-01")  # 指定交易日
 cli.kline.min_bars("00700")                 # 港股 5 位补零（HK ≈331 桶）
 cli.kline.min_bars("AAPL")                  # 美股 ticker（US ≈391 桶，跨北京午夜）
-# 语义=分钟收盘+量额、无 OHLC；volume/amount 为当日累计，分钟增量=相邻行 diff
-# （客户端一行可得，零 EC）。单票单日 ≈123 EC/次（冷热同价），全市场遍历按票线性
+# 最近 5 个交易日回补精确 OHLC/缺口（quality=exact/repaired），更早为 seal 档
+# close+累计量额（quality=sealed）；volume/amount 为当日累计，分钟增量用
+# volume_delta/amount_delta 或相邻行 diff。单票单日 ≈420~912 EC，全市场遍历按票线性。
+
+# 当日 3 秒快照 / 3s K（公开快照源，单票按需，不落库；不是逐笔/Level-2）
+cli.kline.trades_today("600519", 100)        # 3 秒成交行（time/last_price/volume/trades/side）
+cli.kline.min3s("600519", 600)               # 3 秒 K（time/open/high/low/close/volume/trades）
+
+# CN 长周期分钟兜底（公开源 5/15/30/60m，最多 1023 根；港美不支持）
+cli.kline.min_bars_coarse("600519", 15, 200)
 
 # 主力资金净流入（元）
 cli.moneyflow.last("600519")            # net_mf = 821186700（8.2 亿元）
@@ -547,7 +555,9 @@ close/涨跌幅不可信（实测同一港股标的混批后涨跌方向都相�
 | 补区间缺口（漏采/停牌恢复） | `cli.kline.bars(sym, begin=, end=)`——自动锚点切片补齐区间，计费 ≈区间实际根数 ×60~75 | 只为缺口付费 |
 | **全史回拉**（仅回测/研究确需） | `cli.kline.bars(sym, begin=上市日, end=今天)`——**高成本进阶**：一只票全史数十万 EC、全市场全史属亿级；先 `cost_estimate` 估再取 | 慎用 |
 | 分页翻全史（底层原语） | `kline.query_at_anchor(sym, N, anchor)`——**仅作 bars 区间分页的切片用**；anchor_date 缺省=今天 | 千根页冷 2.3万~7.2万 EC、memo 热 ≈232（2026-11-28/11-30 实测） |
-| **历史分时**（分钟级回看） | `cli.kline.min_bars(sym, day=None)`——seal 档单票单交易日一包（CN 241 / HK ≈331 / US ≈391 桶），day 缺省=最新已 seal，滚动保留近期交易日；**当日盘中分时用 `cli.kline.min1(sym)`** | ≈123 EC/次（冷热同价，2026-11-30 实测） |
+| **历史分时**（分钟级回看） | `cli.kline.min_bars(sym, day=None)`——seal 档单票单交易日一包（CN 241 / HK ≈331 / US ≈391 桶），day 缺省=最新已 seal，读窗口 120 天；最近 5 日回补 OHLC；**当日盘中分时用 `cli.kline.min1(sym)`** | ≈420~912 EC/次（2026-12-08 实测） |
+| **3 秒快照 / 3s K**（当日） | `cli.kline.trades_today(sym, limit=)` / `cli.kline.min3s(sym, limit=)`——公开快照源约 3s 一档，单票按需、不落库；不是逐笔 | 百~千级 EC，随返回行数线性（≈50 EC/行） |
+| **CN 长周期分钟** | `cli.kline.min_bars_coarse(sym, scale, limit)`——公开源 5/15/30/60m，最多 1023 根；港美不支持 | ≈44 EC/行（2026-12-08 实测） |
 
 三条纪律：
 

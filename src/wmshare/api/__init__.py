@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——454 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——457 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -736,7 +736,7 @@ class KlineApi(_Api):
         return self._c.call("kline.query_last_live_many", syms=symbols, _raw=_raw)
 
     def min1(self, symbol: str) -> Any:
-        """当日 1 分钟分时（有损合成采样，非逐笔；休市返回上一交易日）。
+        """当日 1 分钟分时（含采样 OHLC；有损合成采样，非逐笔；休市返回上一交易日）。
 
         cn/hk/us 三市场同入口（码制：A股 6 位 / 港股 5 位补零 / 美股 ticker；
         美股仅盘中 core 时段写入，北京夜间查询有效）。股票与场内 ETF 同入口
@@ -745,9 +745,13 @@ class KlineApi(_Api):
         ``raw__min1/cn_kline_min`` + ``mkt.kline_min``。ETF 无上线前历史，
         历史档请用 ``min_bars``。
 
+        bars 每桶含 ``t/hm/open/high/low/close/volume/amount/quality/n/source``；
+        实时 OHLC 为 15s/5s tip 采样值（``quality=sampled``），**不是交易所完整
+        1m bar**。要精确 OHLC 用 ``min_bars`` 的最近 5 日回补。
+
         **EC 警告**：单票单次实测 63,726 EC（2026-12-01 live，241 桶逐行构造），
         全市场遍历按票数线性放大；批量/全市场勿用 ``min1``，历史档用
-        ``min_bars``（≈123 EC/票/日），盘中单票按需读。
+        ``min_bars``（≈420~912 EC/票/日），盘中单票按需读。
 
         休市返回上一交易日包；当日未写入（如美股北京白天）查询为空属预期，
         取最新价量请用 ``live/snapshot``。
@@ -755,30 +759,106 @@ class KlineApi(_Api):
         return self._c.call("kline.query_min1_live", sym=symbol)
 
     def min_bars(self, symbol: str, day: str | None = None) -> Any:
-        """历史分钟分时（seal 档，cn/hk/us 三市场）：单票单交易日分时包。
+        """历史分钟分时（seal 档 + 最近 5 日 OHLC/缺口回补；cn/hk/us/指数/转债）。
 
         返回 ``{trading_day, updated_at, bar_n, bars}``；bars 每桶
-        ``t/hm/close/volume/amount/n/source``——收盘档桶数 CN 241 / HK ≈331
-        （半日市减半）/ US ≈391（跨北京午夜连续会话）。分时语义=分钟收盘+
-        量额，**无 OHLC**；``volume/amount`` 为当日**累计**，分钟增量 = 相邻
-        行差分（客户端一行 diff 可得，零 EC）。
+        ``t/hm/open/high/low/close/volume/amount/volume_delta/amount_delta/quality/n/source``
+        ——收盘档桶数 CN 241 / HK ≈331（半日市减半）/ US ≈391（跨北京午夜连续
+        会话）。最近 5 个交易日会按需回补精确 OHLC/缺口（CN 优先公开 1m 源，港美/指数/
+        转债走 trends2 源），``quality=exact/repaired``；更早为 seal 档
+        ``quality=sealed``（只有 close + 累计量额，不伪造 OHLC）。
+        ``volume/amount`` 为当日**累计**，分钟增量用 ``volume_delta/amount_delta``
+        或相邻行差分。
 
         落库链（盘后 seal）：CN 15:40（2026-11-28 起累积）/ HK 16:40 /
         US 凌晨 05:40（2026-12 起；US 的 ``day`` = 刚结束的美股交易日）。
-        滚动保留近期交易日（超窗受控报错）；``day`` 早于上线日或无档返回
+        读窗口 120 自然日（raw 与 V2 保留 120 天）；``day`` 早于上线日或无档返回
         ``[]``。``day`` 缺省 = 最新已 seal 交易日。EC 保护：服务端 bars 原样
         直出 + memo 缓存（冷读一档、复跑趋零）；全市场遍历请逐票发起。历史/当日
         分工：当日实时请用 ``min1``。
 
         :param symbol: 标的裸码：A股 6 位（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ
             后缀）/ 港股 5 位补零（00700）/ 美股 ticker（AAPL，.NASDAQ/.NYSE
-            等后缀自动剥离）；场内 ETF 与 A 股股票同入口
+            等后缀自动剥离）；场内 ETF/指数/可转债同入口
         :param day: 交易日 ``YYYY-MM-DD``；缺省 = 最新已 seal 交易日
         """
         params: dict[str, Any] = {"sym": symbol}
         if day:
             params["day"] = day
         return self._c.call("kline.query_min_bars", **params)
+
+    def trades_today(self, symbol: str, limit: int = 500,
+                     _raw: bool = False, _fields: Any = None) -> Any:
+        """当日 3 秒成交快照（公开快照源；单票按需，不落库）。
+
+        返回按 ``time`` 升序的成交行：``time/last_price/volume/trades/side``。
+        3 秒是快照源的采集粒度（约 3s 一档），**不是逐笔、不是 Level-2**；
+        仅当日，跨日不保留。``volume`` 默认换算为股（CN 手→股，港美上游即股）；
+        ``side`` 为原始方向码（1/2/4），CN 限流回落公开逐笔源时 ``trades=0``、
+        方向 1=买/2=卖/0=中性。单票 3 秒 memo；全市场遍历勿用。
+
+        :param symbol: 标的裸码（A股 6 位 / 港股 5 位补零 / 美股 ticker / 指数键 / 可转债）
+        :param limit: 条数（SDK 默认 500；脚本上限 5000，需调大 Client(max_limit)）
+        """
+        rows = self._c.call("kline.trades_today", sym=symbol, limit=limit, _raw=_raw)
+        if _raw:
+            return rows
+        out = []
+        for row in rows or []:
+            item = dict(row)
+            item["time"] = item.pop("t", "")
+            item["last_price"] = item.pop("price", None)
+            out.append(item)
+        out.sort(key=lambda r: str(r.get("time") or ""))
+        return _out(out, _fields=_fields)
+
+    def min3s(self, symbol: str, limit: int = 500,
+              _raw: bool = False, _fields: Any = None) -> Any:
+        """当日 3 秒 K（由 ``trades_today`` 的 3 秒快照聚合）。
+
+        返回按 ``time`` 升序的桶：``time/open/high/low/close/volume/trades``。
+        OHLC 是快照价的桶内高低，**不是交易所完整 3s bar**；仅当日、不落库，
+        与 ``trades_today`` 共享 3 秒 memo。``volume`` 默认换算为股（CN 手→股，
+        港美上游即股）。
+
+        :param symbol: 标的裸码（A股 6 位 / 港股 5 位补零 / 美股 ticker / 指数键 / 可转债）
+        :param limit: 参与聚合的成交条数（SDK 默认 500；脚本上限 5000，需调大 Client(max_limit)）
+        """
+        rows = self._c.call("kline.min3s", sym=symbol, limit=limit, _raw=_raw)
+        if _raw:
+            return rows
+        out = []
+        for row in rows or []:
+            item = dict(row)
+            item["time"] = item.pop("t", "")
+            out.append(item)
+        out.sort(key=lambda r: str(r.get("time") or ""))
+        return _out(out, _fields=_fields)
+
+    def min_bars_coarse(self, symbol: str, scale: int, limit: int = 500,
+                        _raw: bool = False, _fields: Any = None) -> Any:
+        """CN 长周期分钟兜底（公开源 5/15/30/60m，最多 1023 根）。
+
+        返回按 ``time`` 升序的 bar：``time/open/high/low/close/volume/amount``。
+        **仅 CN**；港美码上游公开源不支，返回空。1023 根上限：5m≈21 天、
+        15m≈64 天、30m≈128 天、60m≈256 天。单票按需、1 小时 memo；
+        ``volume`` 已是股、``amount`` 元。
+
+        :param symbol: A股 6 位裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）
+        :param scale: 周期 5/15/30/60 分钟
+        :param limit: 根数（SDK 默认 500；脚本上限 1023，需调大 Client(max_limit)）
+        """
+        rows = self._c.call("kline.min_bars_coarse", sym=symbol, scale=scale,
+                            limit=limit, _raw=_raw)
+        if _raw:
+            return rows
+        out = []
+        for row in rows or []:
+            item = dict(row)
+            item["time"] = item.pop("day", "")
+            out.append(item)
+        out.sort(key=lambda r: str(r.get("time") or ""))
+        return _out(out, _fields=_fields)
 
     def snapshot(self, symbol: str | list[str], _fields: Any = None) -> Any:
         """行情快照（23 字段：价量、涨跌、均线、市值、标识）。
@@ -7199,6 +7279,9 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "kline", "batch_live", "多标的盘中快照", "kline.query_last_live_many"),
     ("market", "kline", "min1", "当日 1 分钟分时（cn/hk/us）", "kline.query_min1_live"),
     ("market", "kline", "min_bars", "历史分钟分时（seal 档；cn/hk/us）", "kline.query_min_bars"),
+    ("market", "kline", "trades_today", "当日 3 秒成交（3 秒快照源）", "kline.trades_today"),
+    ("market", "kline", "min3s", "当日 3 秒 K", "kline.min3s"),
+    ("market", "kline", "min_bars_coarse", "CN 长周期分钟兜底", "kline.min_bars_coarse"),
     ("market", "kline", "snapshot", "行情摘要", "kline.snapshot"),
     ("market", "kline", "is_etf", "是否场内 ETF", "kline.is_etf"),
     ("market", "moneyflow", "bars", "资金流历史", "moneyflow.query_bars"),
@@ -7519,6 +7602,9 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("kline", "batch_live"): "行情与快照",
     ("kline", "min1"): "行情与快照",
     ("kline", "min_bars"): "行情与快照",
+    ("kline", "trades_today"): "行情与快照",
+    ("kline", "min3s"): "行情与快照",
+    ("kline", "min_bars_coarse"): "行情与快照",
     ("kline", "snapshot"): "行情与快照",
     ("kline", "is_etf"): "行情与快照",
     ("kline", "adj_factor"): "行情与快照",

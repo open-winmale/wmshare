@@ -2360,6 +2360,34 @@ def test_kline_min_bars(cli):
                 f"{label}: volume 非单调不减——累计语义被破坏")
 
 
+def test_kline_trades_min3s_coarse(cli):
+    """当日 3 秒快照 / 3s K / CN 长周期兜底（2026-12-08 分钟/Tick 批）。
+
+    三者都是 on-demand 外网面：收盘后/源限流可能返回空表，故只锁字段面，
+    不强制有行；真正的数据可用性由 live 探针与成本实测单独守护。
+    """
+    trades = _call_or_xfail(cli.kline.trades_today, MAIN, 20)
+    cols = set(getattr(trades, "columns", []))
+    if cols:
+        assert {"time", "last_price", "volume", "trades", "side"} <= cols, cols
+        times = list(trades["time"])
+        assert times == sorted(times), "trades_today 应按 time 升序"
+
+    min3s = _call_or_xfail(cli.kline.min3s, MAIN, 20)
+    cols3 = set(getattr(min3s, "columns", []))
+    if cols3:
+        assert {"time", "open", "high", "low", "close", "volume", "trades"} <= cols3, cols3
+        times3 = list(min3s["time"])
+        assert times3 == sorted(times3), "min3s 应按 time 升序"
+
+    coarse = _call_or_xfail(cli.kline.min_bars_coarse, MAIN, 15, 20)
+    cols_c = set(getattr(coarse, "columns", []))
+    if cols_c:
+        assert {"time", "open", "high", "low", "close", "volume", "amount"} <= cols_c, cols_c
+        times_c = list(coarse["time"])
+        assert times_c == sorted(times_c), "min_bars_coarse 应按 time 升序"
+
+
 def test_composite_backtest_and_statements_indicators(cli):
     """组合面补齐：backtest.run 与 statements.indicators 端到端语义断言。"""
     bt = _call_or_xfail(

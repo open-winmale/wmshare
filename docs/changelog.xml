@@ -8,6 +8,19 @@
     <lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.24.0 (2026-12-08)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.24.0</link>
+      <guid isPermaLink="false">wmshare:4.24.0</guid>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **`segments.history`** 分部多期序列：business/products/region 三维逐期（clean 清洗档优先、raw 披露兜底），行 11 字段含 period/end_date/report_type/dimension/ source/total；期次升序×期内收入降序；n 1–28 / years / sampling / limit；冷 7,918~21,814 / 热 828~1,357 EC（11 期×单维），实拍 3,802 EC（000333 business 3 期 6 行）。
+- **`cli.kline.trades_today` / `min3s` / `min_bars_coarse`**（同车 script 2026-12-08）：当日 3 秒成交快照（time/last_price/volume/trades/side，CN 限流 回落公开逐笔源）、3 秒 K（桶 OHLC/量/笔数）、CN 5/15/30/60m 长周期兜底 （最多 1023 根）。三者均单票按需、不落库；3s 是快照不是逐笔/Level-2。 端点字段 canonical 化（time/last_price），默认 limit=500 受 SDK 单次上限保护。
+- **`cli.kline.min1` / `min_bars` 补 OHLC**：min1 桶新增 open/high/low/quality （实时 15s/5s 采样，quality=sampled）；min_bars 最近 5 个交易日读时回补精确 OHLC/缺口（CN 优先公开 1m 源，港美/指数/转债走 trends2），新增 volume_delta/amount_delta/quality/ohlc_source 字段；更早仍为 close+累计量额 （quality=sealed），不伪造 OHLC。读窗口对齐 120 天。
+
+Changed
+- `estimate_cost` 补分钟/Tick 四档（2026-12-08 live）：min_bars 400~1000、 trades_today ≈50 EC/行、min3s ≈12.3k/次、min_bars_coarse ≈44 EC/行。</description>
+    </item>
+    <item>
       <title>wmshare 4.23.0 (2026-12-08)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.23.0</link>
       <guid isPermaLink="false">wmshare:4.23.0</guid>
@@ -287,19 +300,6 @@ Fixed
 - **字段类型漂移全核销**：机构评级 `target_price`/`pre_target_price` 字符串转浮点、高管 `age`/`birth_year` 字符串转整数、质押机构 `pledge_num` 浮点转整数（上游 `script@ece2bf86` 源头修复，同步 `equity.fmt_cached` 高阶 CONOF 同会话串表 P0）；样本质量门禁类型匹配表与 `fields.json` 类型词表对齐（`int`/`int64`/`float64`），pandas 空值整值浮点按合同豁免。
 - **信封失败样本清零**：`ENVELOPE_FAIL_DEBT` 2→0；四个样本质量棘轮（空壳/宽表/类型/信封）全部归零，224/224 接口具备 Live 语义断言（橡皮图章 15→0、组合面缺口 5→0）。
 - **文档生成链**：`gen_api_docs` 参数说明兜底表按市场收窄（仅 A 股门面不再宣传港美标的）；`llms-full.txt` 随样本重拍同步重烤。</description>
-    </item>
-    <item>
-      <title>wmshare 4.13.1 (2026-12-03)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.13.1</link>
-      <guid isPermaLink="false">wmshare:4.13.1</guid>
-      <pubDate>Thu, 03 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Fixed
-- **指数 K 线市场误判**：`client._resolve_call_market` 此前对 `kline.*` 字母码一律推断 `market=&quot;us&quot;`，把 `index.hs300`/`industry.S11`/`*.INDEX` 送去查美股库——选择器键改为跟随会话市场；配合上游 `index_quote_lib` 迁 V2 过滤，`index.bars`/`kline.bars(index.*)` 恢复返数。
-- **MCP `outputSchema` 在 Python 3.14 退化为空 object**：3.14 起 `functools.wraps` 不再共享内层注解、`inspect.signature` 沿 `__wrapped__` 读内层签名导致 `__annotations__` 覆写失效；改为显式设置 `wrapped.__signature__`（`eval_str=True`），29 个工具的字段级信封 schema 全量恢复。
-- **MCP `data_age_days` 跨日单时钟对齐**：`_provenance` 由同一 `now` 快照换算调用端本地自然日（`now.astimezone().date()`），与 `retrieved_at` 共享单次取时钟且与本地 `date.today()` 口径一致，避免 UTC 跨日差 1 天或跨午夜竞态。
-- **缺失数值不补 0 口径与目录说明**：配合上游 `forecast.p_num`、`segments`（`cost`/`tr`）与 `pdf_doc.search`（`text_chars`）在源未披露时改返 `null`，同步更新目录与文档说明；`valuation.daily_basic` 更新为引擎通常 T+1 交付口径。
-- **文档示例样本方向与一键测试刷新**：`gen_api_docs._sample_slice` 改为日期严格升序序列取尾部最新、榜单/新→旧披露取头部（覆盖 `file_date`/`settle_date`/`notice_date`/`sas` 等键）；`pdf_doc.find_by_url`/`find_by_key` 改用稳定真实键，全量样本刷新至 224/224 成功。
-- **示例与 live 冒烟修复**：`examples/40_hk_profit_forecast.py` 修正缺失目标价 `NaN` 打印为 `&quot;nan 港元&quot;`；`tests/test_live.py` 断言统一走 2.0 DataFrame `_rows()` 适配。</description>
     </item>
   </channel>
 </rss>

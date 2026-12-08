@@ -378,11 +378,37 @@ def _cost_chain_1(name: str, p: dict[str, Any], out: dict[str, Any], *,
         # 惯例是只写门面名（futures.bars / fx.history / margin.universe 等），
         # 但 min_bars 与区间模型一样曾有「只认一个名字」的漏配（4.9.1 实测
         # cli.cost_estimate("kline.min_bars") 落到兜底「暂无成本模型」）。
-        out.update(ec_lo=100, ec_hi=200, model="measured",
-                   note="单票单交易日一档直读实测 123 EC（2026-11-30，冷热同价："
-                        "历史档不可变+memo 永久缓存）；无 OHLC、量额为当日累计；"
-                        "无多日循环口，全市场遍历按票数 ×123 EC 量级线性；"
-                        "hk/us 同链路（2026-12）按同档首发，以 live 探针复核")
+        out.update(ec_lo=400, ec_hi=1_000, model="measured",
+                   note="单票单日实测 420~912 EC（2026-12-08：CN 420~580、HK 回补 912）；"
+                        "含 OHLC/quality/增量字段，历史档 memo 15 天；"
+                        "最近 5 日缺 OHLC/缺口才访问源；全市场遍历按票数线性")
+    elif name in ("kline.trades_today", "kline.trades"):
+        # 2026-12-08 live 实测（600519）：100/500/1000/2000/3600 行
+        # ≈4.8k/27k/4.8k/107k/193k EC（CONFT+CONOF 线性构造后 ≈50 EC/行）。
+        n = rows if (rows and rows > 0) else 500
+        if n > 5000:
+            n = 5000
+        out.update(ec_lo=max(1_000, n * 50), ec_hi=max(2_000, n * 60),
+                   model="rows",
+                   note=f"limit={n}：3 秒快照行 ≈50 EC/行（2026-12-08 live："
+                        "100 行 4.8k、2000 行 107k、3600 行 193k）；单票 3 秒 memo；"
+                        "上限 5000，全市场遍历勿用")
+    elif name == "kline.min3s":
+        # 2026-12-08 live 实测：600/2000 条均 ≈12.3k EC（details 返回条数封顶，
+        # 聚合为 CONOF 线性，主要成本在 trades_today + 桶构造）。
+        out.update(ec_lo=10_000, ec_hi=20_000, model="measured",
+                   note="单票实测 ≈12.3k EC（2026-12-08，600/2000 条同档）；"
+                        "3 秒快照聚合、仅当日、不落库，全市场遍历勿用")
+    elif name == "kline.min_bars_coarse":
+        # 2026-12-08 live 实测（600519/15m）：500 行 22.5k、1000 行 44.6k
+        # ≈44 EC/行；1023 根上限。
+        n = rows if (rows and rows > 0) else 500
+        if n > 1023:
+            n = 1023
+        out.update(ec_lo=n * 40 + 2_000, ec_hi=n * 50 + 3_000,
+                   model="rows",
+                   note=f"n={n}：公开源长周期分钟 ≈44 EC/行（2026-12-08 live："
+                        "500 行 22.5k、1000 行 44.6k）；仅 CN、上限 1023、1h memo")
     elif name in ("kline.query_min1_live", "kline.min1"):
         # 当日 1 分钟分时（live memo 读面）：241 桶逐行构造，实测单票单次
         # 63,726 EC（2026-12-01 live，600519；与指数分时 ~6.4 万 EC 同档）。
@@ -390,8 +416,9 @@ def _cost_chain_1(name: str, p: dict[str, Any], out: dict[str, Any], *,
         # 勿用 min1；历史档用 min_bars（≈123 EC/票/日），盘中单票按需读。
         out.update(ec_lo=60000, ec_hi=70000, model="measured",
                    note="单票单次实测 63,726 EC（2026-12-01 live，241 桶逐行构造）；"
-                        "全市场遍历按票数线性放大（1,638 ETF ≈ 1.04 亿 EC），"
-                        "批量/全市场勿用；历史档用 min_bars（≈123 EC/票/日）")
+                        "2026-12-08 起桶内含采样 OHLC/quality；全市场遍历按票数"
+                        "线性放大（1,638 ETF ≈ 1.04 亿 EC），批量/全市场勿用；"
+                        "历史档用 min_bars（≈420~912 EC/票/日）")
     elif name == "kline.snapshot" or name == "kline.snapshot_batch":
         # 门面参数名是 symbol，底层目录参数名是 sym；两者都认，避免按门面习惯
         # 传 symbol=[...] 时被当成单票低估（2026-11-18 修）。
