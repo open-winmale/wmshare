@@ -58,6 +58,7 @@ STATEMENT_ACTIONS = (
 )
 SEGMENT_ACTIONS = (
     "business", "products", "region", "income", "coverage", "periods", "snapshot",
+    "history",
 )
 DIVIDEND_ACTIONS = (
     "history", "last", "dps", "yield_ttm", "payout_ttm", "window_stats",

@@ -1,5 +1,5 @@
 id: fund.segments
-version: 1.0.4
+version: 1.1.0
 cn: 经营分部
 kind: raw
 category: fundamentals
@@ -21,6 +21,14 @@ notes:
   - 'query_region 双形态：opts.source=clean（默认）返回 MAP {domestic, overseas, report_sas}，
     source=raw 返回披露明细 ARR；无数据时返回 nil'
   - 各维可用报告期不同（coverage/list_sas 可查）；products 维在部分公司为空
+  - '多期序列用 history（business/products/region 三维，按报告期出行、带 period/end_date/
+    report_type/source 判别列）；单期截面仍用 query_*。income 维无历史（symbol 快照）'
+  - 'cost 可为负：分部间抵销/内部交易抵消是真实披露口径（2026-12-08 实测
+    601398 region -2,200 万、600028 products -1.37 万亿），ranges 下限 -1e13'
+  - 'margin=(tr-cost)/tr 在 cost 为负时可>1（601398 region 实测 1.3377），
+    用 [-10,10] 宽界：负 cost 合法可>1（601398 实测 1.3377），但百分数混入（92.28）仍被拦'
+  - 'ratio=tr/当期有效行合计，含负值行（抵销）时分母可小于单行 tr → ratio>1
+    （600585 region 实测 1.2775）；history 维给 [-10,10] 宽松界（实测最大 1.2775），仍可拦百分数混入（如 127.75）'
   - 脚本原生输出即基础单位（元/小数），SDK 不做换算，仅做量级守护
 functions:
   - name: segments.query_products
@@ -51,7 +59,7 @@ functions:
             - {name: ratio, type: float64, cn: 占比占位（income 维才有值）, optional: true}
     example: 'segments.query_products("000333", {})'
     field_units: {ratio: 小数}
-    ranges: {tr: [-1.0e+13, 1.0e+13], cost: [0, 1.0e+13], margin: [-5, 1], ratio: [0, 1]}
+    ranges: {tr: [-1.0e+13, 1.0e+13], cost: [-1.0e+13, 1.0e+13], margin: [-10, 10], ratio: [0, 1]}
   - name: segments.query_business
     when_to_use:
       - "分业务线收入构成"
@@ -80,7 +88,7 @@ functions:
             - {name: ratio, type: float64, cn: 占比（小数，income 维填充）, optional: true}
 
     example: 'segments.query_business("600519", {})'
-    ranges: {tr: [-1.0e+13, 1.0e+13], cost: [0, 1.0e+13], margin: [-5, 1], ratio: [0, 1]}
+    ranges: {tr: [-1.0e+13, 1.0e+13], cost: [-1.0e+13, 1.0e+13], margin: [-10, 10], ratio: [0, 1]}
   - name: segments.query_income
     when_to_use:
       - "主营标签占比（行业归类）"
@@ -148,7 +156,7 @@ functions:
               - {name: margin, type: float64, cn: 毛利率（小数）}
               - {name: yoy, type: float64, cn: 同比（小数）}
     example: 'segments.query_region("600519", {})'
-    ranges: {tr: [-1.0e+13, 1.0e+13], pct: [0, 1], margin: [-5, 1], yoy: [-1, 100]}
+    ranges: {tr: [-1.0e+13, 1.0e+13], pct: [0, 1], margin: [-10, 10], yoy: [-1, 100]}
   - name: segments.snapshot
     when_to_use:
       - "分部四维合并快照（overview/income/region/product/business）"
@@ -268,7 +276,7 @@ functions:
               - {name: product, type: string, cn: 产品维来源, optional: true}
               - {name: region, type: string, cn: 地区维来源, optional: true}
     example: 'segments.snapshot("600519", {})'
-    ranges: {tr: [-1.0e+13, 1.0e+13], cost: [0, 1.0e+13], margin: [-5, 1], ratio: [0, 1], pct: [0, 1], yoy: [-1, 100]}
+    ranges: {tr: [-1.0e+13, 1.0e+13], cost: [-1.0e+13, 1.0e+13], margin: [-10, 10], ratio: [0, 1], pct: [0, 1], yoy: [-1, 100]}
   - name: segments.coverage
     when_to_use:
       - "这家公司分部披露了哪些维度"
@@ -302,6 +310,57 @@ functions:
           - {name: clean_last, type: string, cn: 最新清洗报告期（如 2026:Q3）, optional: true}
           - {name: clean_last_q4, type: string, cn: 最新清洗年报期（如 2026:Q4）, optional: true}
     example: 'segments.list_sas("600519")'
+  - name: segments.history
+    when_to_use:
+      - "分部结构多期变化（近 N 年主营构成演进）"
+      - "产品/业务/地区收入占比的趋势与结构变迁"
+      - "跨报告期对比同一家公司的分部构成"
+      - "需要 period/end_date 自证期次的多期建模"
+    boundary: "clean 清洗口径优先、raw 披露明细兜底，行级 source 自证口径。只支持
+      business/products/region 三维；income 维（上游主营标签快照）无历史——$INCOME_STRU_*
+      是 symbol 快照、非 SAS-keyed。rptdom 原文口径的多期分部（分产品/渠道/地区收入与
+      毛利率）走 statements.ops('ops.product_revenue')，与本面口径不同不可混算。
+      各维期次独立（实测 600519 area 68 期 vs goods 30 期），缺档期不出行、不造空期；
+      跨期分部名不对齐（各期「其他」桶与披露口径可能变化），做趋势前先按 name 对齐。
+      保留负值行（银行「抵销」等分部间抵消是真实会计口径，ratio 可为负）；只丢
+      num==0 的占位行。cost 按分部名对齐，对不上为 nil（business 维成本常是「其中:」
+      子项粒度），绝不补 0。sampling=annual 只取年报（Q4）、quarter 取全部采样点；
+      years 显式时忽略 n。无 clean 档的公司（如 B 股）落 raw 兜底，raw 也无则返回空表。"
+    cn: 分部多期序列
+    kind: raw
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码}
+      - {name: dim, type: string, required: false, default: business,
+         desc: '维度：business 业务线 / products 分产品 / region 分地区（per_stock 明细）',
+         options: [{value: 'business', desc: 业务线}, {value: 'products', desc: 分产品}, {value: 'region', desc: 分地区}]}
+      - {name: n, type: int, required: false, default: 11, desc: '最近 N 期（1–28；years 显式时忽略）'}
+      - {name: years, type: array, required: false, desc: '显式年份列表（如 [2023, 2024, 2025]），给定时忽略 n'}
+      - {name: sampling, type: string, required: false, default: annual,
+         desc: 'annual 仅年报（Q4）/ quarter 全部采样点',
+         options: [{value: 'annual', desc: 仅年报（Q4）}, {value: 'quarter', desc: 全部采样点（Q1–Q4）}]}
+      - {name: limit, type: int, required: false, default: 200, desc: '每期行数帽（1–2000；按期截断，不撕裂业务块）'}
+    returns:
+      desc: 'ARR · 分部多期行（period 升序、期内收入降序；nil 不出行、不补 0）'
+      shape:
+        kind: array
+        items:
+          kind: object
+          cn: 分部多期行
+          fields:
+            - {name: period, type: string, cn: 报告期（annual 档 "2025"；quarter 档 "2025-Q2"）}
+            - {name: end_date, type: string, cn: 报告期末日（YYYY-MM-DD，由采样点推导）}
+            - {name: report_type, type: string, cn: 年报/中报判别列（annual|interim）}
+            - {name: dimension, type: string, cn: 维度（business|product|region）}
+            - {name: source, type: string, cn: 数据源判别列（clean 清洗归一|raw 披露明细）}
+            - {name: name, type: string, cn: 分部名称}
+            - {name: tr, type: float64, cn: 收入（元）}
+            - {name: cost, type: float64, cn: 成本（元；未披露或名目对不上为 null）, optional: true}
+            - {name: margin, type: float64, cn: 毛利率（小数；cost 缺失或 tr<=0 为 null）, optional: true}
+            - {name: ratio, type: float64, cn: 占比（小数；分母=当期该维有效行合计，负值行为负）}
+            - {name: total, type: float64, cn: 当期该维有效行合计（元；占比分母，冗余到行供复算）}
+    example: 'segments.history("600519", "business", 11, [], "annual", 200)'
+    ranges: {tr: [-1.0e+13, 1.0e+13], cost: [-1.0e+13, 1.0e+13], margin: [-10, 10], ratio: [-10, 10], total: [-1.0e+13, 1.0e+13]}
   # ---- L1：规范化工具 ----
   - name: segments.fmt_maps
     internal: true

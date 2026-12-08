@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——453 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——454 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -234,6 +234,17 @@ def _sort_rows_by_date(rows: Any, key: str = "date") -> Any:
     if isinstance(rows, list) and rows and isinstance(rows[0], dict):
         return sorted(rows, key=lambda r: str(r.get(key) or ""))
     return rows
+
+
+def _neg_tr_key(row: dict) -> tuple[str, float]:
+    """分部多期行排序键：期次升序 × 期内收入降序（NaN 归 0，稳定排序）。"""
+    try:
+        v = float(row.get("tr") or 0)
+    except (TypeError, ValueError):
+        v = 0.0
+    if v != v:  # NaN
+        v = 0.0
+    return str(row.get("end_date") or ""), -v
 
 
 def _moneyflow_unit_rows(rows: Any) -> list[dict[str, Any]]:
@@ -3040,7 +3051,7 @@ class SegmentsApi(_Api):
         margin=(tr-cost)/tr 为小数（cost 缺失时为 ``None``）；``ratio`` 仅
         income 维填充、本维为 0 占位。``products`` 维在部分公司为空（披露
         粒度差异），批跑前先用 ``coverage()`` 探明；可用报告期用
-        ``periods()`` 查。分业务线用 ``business()``。
+        ``periods()`` 查。分业务线用 ``business()``；多期结构变化用 ``history()``。
         """
         return _out(self._c.call("segments.query_products", sym=symbol, opts={"source": source, "limit": limit}, ))
 
@@ -3050,13 +3061,15 @@ class SegmentsApi(_Api):
         业务线拆解场景（多元化公司的板块收入/毛利率对比）：行结构同
         ``products()``（tr/cost=元、margin 小数、cost 缺失为 ``None``）。
         业务线与产品线的披露粒度不同——一家公司两维覆盖度可能不一样，
-        批跑前用 ``coverage()`` 探明；要一次取全四维用 ``snapshot()``。
+        批跑前用 ``coverage()`` 探明；要一次取全四维用 ``snapshot()``；
+        多期结构变化用 ``history()``。
         """
         return _out(self._c.call("segments.query_business", sym=symbol, opts={"source": source, "limit": limit}, ))
 
     def region(self, symbol: str, source: str = "clean", limit: int = 20) -> Any:
         """境内外分部。clean 口径返回 MAP（domestic/overseas 各含 tr/pct/margin/yoy），
-        source="raw" 返回披露明细 ARR；无分部披露时为 None。"""
+        source="raw" 返回披露明细 ARR；无分部披露时为 None。
+        分地区多期明细（per_stock 口径，含总行/抵销等披露原行）用 ``history(dimension="region")``。"""
         return _out(self._c.call("segments.query_region", sym=symbol, opts={"source": source, "limit": limit}, ))
 
     def income(self, symbol: str, limit: int = 20) -> Any:
@@ -3096,6 +3109,57 @@ class SegmentsApi(_Api):
         时先查这里。仅 A 股（定期报告分部披露）。
         """
         return self._c.call("segments.list_sas", sym=symbol)
+
+    def history(self, symbol: str, dimension: str = "business", n: int = 11,
+                years: Sequence[int] | None = None, sampling: str = "annual",
+                limit: int = 200) -> Any:
+        """分部多期序列：按报告期返回分部行（period 升序、期内收入降序）。
+
+        分部结构多期变化/趋势场景：行结构 ``{period, end_date, report_type,
+        dimension, source, name, tr, cost, margin, ratio, total}``——``tr``/``cost``
+        为元、``margin``/``ratio`` 为小数，``total`` 是当期该维有效行合计（占比分母，
+        冗余到行供复算）。``source`` 自证口径（clean 清洗归一 / raw 披露明细兜底），
+        ``report_type`` 区分年报/中报。
+
+        只支持 ``business``/``products``/``region`` 三维；``income`` 维（上游主营
+        标签）无历史。rptdom 原文口径的多期分部走 ``cli.statements.ops``。
+        各维期次独立（缺档期不出行、不造空期）；跨期分部名不对齐，做趋势前先按
+        ``name`` 对齐。保留负值行（银行「抵销」等分部间抵消），``ratio`` 可为负；
+        ``cost`` 按分部名对齐，对不上为 ``None``（不补 0）。
+
+        :param symbol: 6 位裸码（A 股）。
+        :param dimension: ``business`` 业务线（缺省）/ ``products`` 分产品 /
+            ``region`` 分地区明细。
+        :param n: 最近 N 期，1–28，缺省 11；``years`` 显式时忽略。
+        :param years: 显式年份列表（如 ``[2023, 2024, 2025]``），给定时忽略 ``n``。
+        :param sampling: ``annual`` 仅年报 Q4（缺省）/ ``quarter`` 全部采样点。
+        :param limit: 每期行数帽，1–2000，缺省 200（按期截断，不撕裂业务块）。
+        """
+        # 越界不静默回落（规范红线）：脚本侧对未知 dim 返回空、未知 sampling
+        # 回落 annual、n/limit 夹取——门面必须先按目录 options/ranges 拒绝，
+        # 否则调用方无法区分「真的没数据」与「参数写错被吞」。
+        if dimension not in ("business", "products", "region"):
+            raise UsageError(
+                "dimension 只支持 business/products/region（income 维无历史），"
+                f"收到 {dimension!r}", code="params") from None
+        if sampling not in ("annual", "quarter"):
+            raise UsageError(
+                f"sampling 只支持 annual/quarter，收到 {sampling!r}",
+                code="params") from None
+        if isinstance(n, bool) or not isinstance(n, int):
+            raise UsageError(f"n 需为整数，收到 {n!r}", code="range") from None
+        if not years and not 1 <= n <= 28:
+            raise UsageError(f"n 支持 1–28（years 显式时忽略 n），收到 {n}",
+                             code="range") from None
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 2000:
+            raise UsageError(f"limit 支持 1–2000，收到 {limit!r}",
+                             code="range") from None
+        rows = self._c.call("segments.history", sym=symbol, dim=dimension, n=n,
+                            years=list(years) if years else [], sampling=sampling, limit=limit)
+        # 期次升序 × 期内收入降序（目录契约；script 行序是 stdlist 序，不可依赖）
+        if isinstance(rows, list) and rows and isinstance(rows[0], dict):
+            rows = sorted(rows, key=_neg_tr_key)
+        return _out(rows)
 
 
 class ValuationApi(_Api):
@@ -7237,6 +7301,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("fundamentals", "segments", "snapshot", "分部截面快照", "segments.snapshot"),
     ("fundamentals", "segments", "coverage", "分部披露覆盖度", "segments.coverage"),
     ("fundamentals", "segments", "periods", "分部可用报告期", "segments.list_sas"),
+    ("fundamentals", "segments", "history", "分部多期序列", "segments.history"),
     ("fundamentals", "valuation", "hist_stats", "估值历史统计", "组合接口（宿主 HIST_STATS）"),
     ("fundamentals", "valuation", "daily_basic", "个股每日估值序列",
      "valuation.daily_basic（服务端物化 alt.valuation_daily）"),
@@ -7604,6 +7669,7 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("segments", "snapshot"): "经营分部",
     ("segments", "coverage"): "经营分部",
     ("segments", "periods"): "经营分部",
+    ("segments", "history"): "经营分部",
     ("statements", "ops"): "经营分部",
     ("statements", "ops_domains"): "经营分部",
     ("valuation", "hist_stats"): "估值",

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 343,
+  "count": 344,
   "domains": [
     {
       "id": "corp.equity",
@@ -9649,12 +9649,12 @@
               10000000000000.0
             ],
             "cost": [
-              0,
+              -10000000000000.0,
               10000000000000.0
             ],
             "margin": [
-              -5,
-              1
+              -10,
+              10
             ],
             "ratio": [
               0,
@@ -9691,7 +9691,7 @@
               "optional": true,
               "desc": "成本（元）",
               "range": [
-                0,
+                -10000000000000.0,
                 10000000000000.0
               ]
             },
@@ -9701,8 +9701,8 @@
               "optional": true,
               "desc": "毛利率（小数）",
               "range": [
-                -5,
-                1
+                -10,
+                10
               ]
             },
             {
@@ -9735,12 +9735,12 @@
               10000000000000.0
             ],
             "cost": [
-              0,
+              -10000000000000.0,
               10000000000000.0
             ],
             "margin": [
-              -5,
-              1
+              -10,
+              10
             ],
             "ratio": [
               0,
@@ -9777,7 +9777,7 @@
               "optional": true,
               "desc": "成本（元）",
               "range": [
-                0,
+                -10000000000000.0,
                 10000000000000.0
               ]
             },
@@ -9787,8 +9787,8 @@
               "optional": true,
               "desc": "毛利率（小数）",
               "range": [
-                -5,
-                1
+                -10,
+                10
               ]
             },
             {
@@ -9887,8 +9887,8 @@
               1
             ],
             "margin": [
-              -5,
-              1
+              -10,
+              10
             ],
             "yoy": [
               -1,
@@ -9941,12 +9941,12 @@
               10000000000000.0
             ],
             "cost": [
-              0,
+              -10000000000000.0,
               10000000000000.0
             ],
             "margin": [
-              -5,
-              1
+              -10,
+              10
             ],
             "ratio": [
               0,
@@ -10226,6 +10226,131 @@
             "clean_last/clean_last_q4 查询"
           ],
           "boundary": "仅清洗口径期次（{clean_last, clean_last_q4}）；取数前用本接口锚定可用期。"
+        },
+        {
+          "name": "segments.history",
+          "cn": "分部多期序列",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "tr": [
+              -10000000000000.0,
+              10000000000000.0
+            ],
+            "cost": [
+              -10000000000000.0,
+              10000000000000.0
+            ],
+            "margin": [
+              -10,
+              10
+            ],
+            "ratio": [
+              -10,
+              10
+            ],
+            "total": [
+              -10000000000000.0,
+              10000000000000.0
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "period",
+              "type": "string",
+              "optional": false,
+              "desc": "报告期（annual 档 \"2025\"；quarter 档 \"2025-Q2\"）"
+            },
+            {
+              "name": "end_date",
+              "type": "string",
+              "optional": false,
+              "desc": "报告期末日（YYYY-MM-DD，由采样点推导）"
+            },
+            {
+              "name": "report_type",
+              "type": "string",
+              "optional": false,
+              "desc": "年报/中报判别列（annual|interim）"
+            },
+            {
+              "name": "dimension",
+              "type": "string",
+              "optional": false,
+              "desc": "维度（business|product|region）"
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "optional": false,
+              "desc": "数据源判别列（clean 清洗归一|raw 披露明细）"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "分部名称"
+            },
+            {
+              "name": "tr",
+              "type": "float64",
+              "optional": false,
+              "desc": "收入（元）",
+              "range": [
+                -10000000000000.0,
+                10000000000000.0
+              ]
+            },
+            {
+              "name": "cost",
+              "type": "float64",
+              "optional": true,
+              "desc": "成本（元；未披露或名目对不上为 null）",
+              "range": [
+                -10000000000000.0,
+                10000000000000.0
+              ]
+            },
+            {
+              "name": "margin",
+              "type": "float64",
+              "optional": true,
+              "desc": "毛利率（小数；cost 缺失或 tr<=0 为 null）",
+              "range": [
+                -10,
+                10
+              ]
+            },
+            {
+              "name": "ratio",
+              "type": "float64",
+              "optional": false,
+              "desc": "占比（小数；分母=当期该维有效行合计，负值行为负）",
+              "range": [
+                -10,
+                10
+              ]
+            },
+            {
+              "name": "total",
+              "type": "float64",
+              "optional": false,
+              "desc": "当期该维有效行合计（元；占比分母，冗余到行供复算）",
+              "range": [
+                -10000000000000.0,
+                10000000000000.0
+              ]
+            }
+          ],
+          "when_to_use": [
+            "分部结构多期变化（近 N 年主营构成演进）",
+            "产品/业务/地区收入占比的趋势与结构变迁",
+            "跨报告期对比同一家公司的分部构成",
+            "需要 period/end_date 自证期次的多期建模"
+          ],
+          "boundary": "clean 清洗口径优先、raw 披露明细兜底，行级 source 自证口径。只支持 business/products/region 三维；income 维（上游主营标签快照）无历史——$INCOME_STRU_* 是 symbol 快照、非 SAS-keyed。rptdom 原文口径的多期分部（分产品/渠道/地区收入与 毛利率）走 statements.ops('ops.product_revenue')，与本面口径不同不可混算。 各维期次独立（实测 600519 area 68 期 vs goods 30 期），缺档期不出行、不造空期； 跨期分部名不对齐（各期「其他」桶与披露口径可能变化），做趋势前先按 name 对齐。 保留负值行（银行「抵销」等分部间抵消是真实会计口径，ratio 可为负）；只丢 num==0 的占位行。cost 按分部名对齐，对不上为 nil（business 维成本常是「其中:」 子项粒度），绝不补 0。sampling=annual 只取年报（Q4）、quarter 取全部采样点； years 显式时忽略 n。无 clean 档的公司（如 B 股）落 raw 兜底，raw 也无则返回空表。"
         }
       ]
     },

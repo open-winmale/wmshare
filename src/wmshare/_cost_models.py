@@ -563,6 +563,14 @@ def _cost_chain_2(name: str, p: dict[str, Any], out: dict[str, Any], *,
                         f"整面实测 {anchor} EC（含码/名解析与行组装开销，高于裸 CONOF "
                         f"探针）；一级最大 554 员按每成员 {lo_rate}~{hi_rate} EC 推上界；"
                         "传细分行业节点码可显著降本")
+    elif name == "segments.history":
+        # 2026-12-08 生产实测（600585/600276/000002 × 11 期 × 三维）：
+        # 冷态 7,918~21,814 EC（逐期 store.get，期数×行数线性；raw 兜底期更贵），
+        # 同 asof 复跑缓存 828~1,357 EC；空维票 152 EC。
+        out.update(ec_lo=800, ec_hi=22_000, model="measured",
+                   note="单票×单维×11 期：冷态实测 7,918~21,814 EC、复跑缓存 "
+                        "828~1,357 EC（2026-12-08 生产 probe）；n 与行数近似线性，"
+                        "raw 兜底期成本高于 clean；空维票 ≈152 EC")
     elif name in {"board.moneyflow", "board.moneyflow_last"}:
         # 实测（2026-11-23 live，limit=20）：ths_concept 冷 16,137 → 热 185；
         # dc 冷 53,663 → 热 185（整档行数与冷态成本成正比）。

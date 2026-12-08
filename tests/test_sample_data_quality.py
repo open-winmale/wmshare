@@ -32,8 +32,10 @@ ASC_CONTRACT_NS = frozenset({
     # board（2026-12-04 逐接口审计补）：market_breadth 序列升序；moneyflow_last/
     # limit_pool 单日档行日期恒等，天然满足非降序
     "board",
+    # 4.24.0：分部多期序列（period 升序，行按 end_date 收口）
+    "segments",
 })
-DATE_KEY_RE = re.compile(r"^(date|trade_date|trading_day|day|time)$", re.I)
+DATE_KEY_RE = re.compile(r"^(date|trade_date|trading_day|day|time|end_date)$", re.I)
 DATE_VALUE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}")
 
 # 2026-12-03 第一战清债后基线（只许减不许增；修复后必须从集合中移除对应条目）。

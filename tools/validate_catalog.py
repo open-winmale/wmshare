@@ -7,8 +7,9 @@ Gates:
   3. returns.shape_ref=inventory requires the inventory entry to carry returns_shape
   4. metric_groups[].metrics[].code exists in metrics.json
   5. domain id matches filename stem
-  6. inventory 反向差集：inventory 里多出来的函数必须在 INTERNAL_HELPERS 显式登记，
-     且 function_count 与 functions 列表长度一致（上游新增 helper 不能静默漏检）
+  6. inventory 反向差集：inventory 里多出来的函数必须在 INTERNAL_HELPERS 或
+     DEFERRED_SURFACES 显式登记，且 function_count 与 functions 列表长度一致
+     （上游新增面不能静默漏检）
 
 Usage: python3 tools/validate_catalog.py
 """
@@ -73,9 +74,27 @@ INTERNAL_HELPERS = {
     "kline.bars",
 }
 
+# 上游已发布、SDK 尚未收编的公开读面（**不是内部 helper**）：这些函数带
+# xs:catalog 注解、可被底层直调，但 SDK 既没有域 yaml 契约（when_to_use/
+# boundary/params/returns_shape），也没有成本档位、样本与文档——按「宁缺毋滥」
+# 收编需要专批（EC 实测 + 样本 + replay + 结构说明）。
+#
+# 与 INTERNAL_HELPERS 的区别：后者是「实现细节，不给用户直调」；本清单是
+# 「公开面，SDK 主动暂不暴露」。登记在此只为防反向差集静默漏检，不是宣称
+# internal；收编进域 yaml 后必须从此处删除（stale 即报错）。
+DEFERRED_SURFACES = {
+    # 2026-12-08 并发 kline 分钟/逐笔档三面（sys/kline/min3s.xs:18,109,162）：
+    # 当日 3 秒成交/3 秒 K（上游逐笔聚合）与长周期分钟兜底（5/15/30/60m）。
+    # 归 kline 专批收编（含上游源可用性、限频与 EC 实测）。
+    "kline.min3s",
+    "kline.min_bars_coarse",
+    "kline.trades_today",
+}
+
 
 def reverse_diff(inventory: dict, curated: set[str],
-                 helpers: set[str] = INTERNAL_HELPERS) -> list[str]:
+                 helpers: set[str] = INTERNAL_HELPERS,
+                 deferred: set[str] = DEFERRED_SURFACES) -> list[str]:
     """Gate 6：inventory 反向差集 + function_count 自洽。纯函数，便于单测。"""
     errors: list[str] = []
     funcs = inventory["functions"]
@@ -84,16 +103,21 @@ def reverse_diff(inventory: dict, curated: set[str],
             f"inventory.function_count={inventory.get('function_count')} "
             f"!= len(functions)={len(funcs)}（生成物不自洽）")
     extra = {f["name"] for f in funcs} - curated
-    unexpected = sorted(extra - helpers)
+    unexpected = sorted(extra - helpers - deferred)
     stale = sorted(helpers - extra)
+    stale_deferred = sorted(deferred - extra)
     if unexpected:
         errors.append(
-            f"inventory 有 {len(unexpected)} 个未登记的内部函数（上游新增？）："
-            f"{unexpected}；请在 INTERNAL_HELPERS 登记或补域 YAML 声明")
+            f"inventory 有 {len(unexpected)} 个未登记的公开面（上游新增？）："
+            f"{unexpected}；请补域 YAML 声明、或登记 INTERNAL_HELPERS / DEFERRED_SURFACES")
     if stale:
         errors.append(
             f"INTERNAL_HELPERS 有 {len(stale)} 个名字已不在反向差集（已被收录或上游删除）："
             f"{stale}；请同步更新白名单")
+    if stale_deferred:
+        errors.append(
+            f"DEFERRED_SURFACES 有 {len(stale_deferred)} 个名字已不在反向差集"
+            f"（已收编或上游删除）：{stale_deferred}；请同步更新待收编清单")
     return errors
 
 
@@ -181,8 +205,9 @@ def main() -> int:
               f"metric_groups={len(doc.get('metric_groups') or [])}")
 
     errors.extend(reverse_diff(INVENTORY, curated))
-    print(f"\ninventory 反向差集：{len(INV_FUNCS) - len(curated)} 个内部 helper"
-          f"（allowlist {len(INTERNAL_HELPERS)} 个），function_count={INVENTORY.get('function_count')}")
+    print(f"\ninventory 反向差集：{len(INV_FUNCS) - len(curated)} 个未收录面"
+          f"（内部 helper {len(INTERNAL_HELPERS)} + 待收编公开面 {len(DEFERRED_SURFACES)}），"
+          f"function_count={INVENTORY.get('function_count')}")
 
     if errors:
         print("\nFAIL:", file=sys.stderr)

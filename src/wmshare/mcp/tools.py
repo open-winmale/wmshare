@@ -718,10 +718,14 @@ def segments(
     market: str | None = None,
     source: str = "clean",
     limit: int = 20,
+    dimension: str = "business",
+    n: int = 11,
+    years: list[int] | None = None,
+    sampling: str = "annual",
     output: str = "sample",
     max_rows: int = MAX_ROWS,
 ) -> dict[str, Any]:
-    """Fetch business/product/region/income/coverage/period/snapshot segment views."""
+    """Fetch business/product/region/income/coverage/period/snapshot/history segment views."""
     if action not in SEGMENT_ACTIONS:
         raise ValueError(f"action 只支持 {'/'.join(SEGMENT_ACTIONS)}")
     if action in {"business", "products", "region", "income", "snapshot"}:
@@ -739,6 +743,13 @@ def segments(
         data = cli.segments.coverage(symbol_value)
     elif action == "periods":
         data = cli.segments.periods(symbol_value)
+    elif action == "history":
+        # 多期序列：dimension/n/years/sampling 是本 action 专属参数，
+        # source 不适用（行内 source 判别列自证 clean/raw 口径）。
+        data = cli.segments.history(
+            symbol_value, dimension=dimension, n=n, years=years,
+            sampling=sampling, limit=limit,
+        )
     else:  # pragma: no cover
         raise AssertionError(action)
     # meta.source 是信封的数据源标记（SOURCE 常量），不能被 segments 的

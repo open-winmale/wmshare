@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "7483a6b2",
+ "upstream_rev": "7376e1ef",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -179,7 +179,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 472,
+ "function_count": 476,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -10092,6 +10092,46 @@
    ]
   },
   {
+   "name": "kline.min3s",
+   "cn": "当日3秒K（3秒快照聚合；单票按需）",
+   "example": "kline.min3s(\"600519\", 600)",
+   "returns": "ARR · {t,open,high,low,close,volume,trades}",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "kline.min_bars_coarse",
+   "cn": "CN长周期分钟兜底（公开源 5/15/30/60m，1023根）",
+   "example": "kline.min_bars_coarse(\"600519\", 15, 200)",
+   "returns": "ARR · {day,open,high,low,close,volume,amount}",
+   "returns_shape": null,
+   "min_args": 2,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "scale",
+     "type": "int"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
    "name": "kline.query_at_anchor",
    "cn": "锚点前 K 线",
    "example": "kline.query_at_anchor(\"600519\", 30, anchor.date())",
@@ -11127,7 +11167,7 @@
   },
   {
    "name": "kline.query_min1_live",
-   "cn": "盘中1分钟分时(当日)",
+   "cn": "盘中1分钟分时(当日；含采样 OHLC)",
    "example": "kline.query_min1_live(\"600519\")",
    "returns": "MAP/any · 分时包",
    "returns_shape": null,
@@ -11155,9 +11195,9 @@
   },
   {
    "name": "kline.query_min_bars",
-   "cn": "历史分钟分时（seal 档；cn/hk/us 三市场）",
+   "cn": "历史分钟分时（seal 档 + 最近5日 OHLC/缺口回补；cn/hk/us/指数/转债）",
    "example": "kline.query_min_bars(\"600519\", \"2026-12-01\")",
-   "returns": "MAP/any · 分时包 {trading_day, updated_at, bar_n, bars}（bars 每桶 t/hm/close/volume 当日累计/amount 当日累计/n/source；shape 精修见 wmshare market.kline.yaml）",
+   "returns": "MAP/any · 分时包 {trading_day, updated_at, bar_n, bars, source}（bars 每桶 t/hm/open/high/low/close/volume 当日累计/amount 当日累计/volume_delta/amount_delta/quality/n/source；最近5日补 OHLC 与缺口）",
    "returns_shape": null,
    "min_args": 1,
    "params": [
@@ -11661,6 +11701,24 @@
     {
      "name": "sym",
      "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "kline.trades_today",
+   "cn": "当日3秒成交（公开快照源；单票按需）",
+   "example": "kline.trades_today(\"600519\", 100)",
+   "returns": "ARR · {t,price,volume,trades,side}",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
     }
    ]
   },
@@ -15488,6 +15546,103 @@
     {
      "name": "rows",
      "type": "array"
+    }
+   ]
+  },
+  {
+   "name": "segments.history",
+   "cn": "分部多期序列",
+   "example": "segments.history(\"600519\", \"business\", 11, [], \"annual\", 200)",
+   "returns": "ARR",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "kind": "object",
+     "cn": "分部多期行",
+     "fields": [
+      {
+       "name": "period",
+       "type": "string",
+       "cn": "报告期"
+      },
+      {
+       "name": "end_date",
+       "type": "string",
+       "cn": "报告期末日"
+      },
+      {
+       "name": "report_type",
+       "type": "string",
+       "cn": "年报/中报"
+      },
+      {
+       "name": "dimension",
+       "type": "string",
+       "cn": "维度"
+      },
+      {
+       "name": "source",
+       "type": "string",
+       "cn": "数据源 clean/raw"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "分部名"
+      },
+      {
+       "name": "tr",
+       "type": "float64",
+       "cn": "收入(元)"
+      },
+      {
+       "name": "cost",
+       "type": "float64",
+       "cn": "成本(元)"
+      },
+      {
+       "name": "margin",
+       "type": "float64",
+       "cn": "毛利率(小数)"
+      },
+      {
+       "name": "ratio",
+       "type": "float64",
+       "cn": "占比(小数)"
+      },
+      {
+       "name": "total",
+       "type": "float64",
+       "cn": "当期合计(元)"
+      }
+     ]
+    }
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "dim",
+     "type": "string"
+    },
+    {
+     "name": "n",
+     "type": "int"
+    },
+    {
+     "name": "years",
+     "type": "array"
+    },
+    {
+     "name": "sampling",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
     }
    ]
   },

@@ -5,6 +5,70 @@
 > 本清单由 2026-11-19 消费端盘点产出，均不改现有合同；落地后应在此标记
 > 状态并同步 CHANGELOG 的对应版本段。
 
+## 2026-12-08 4.24.0 分部多期批（段 A 交付中 + 并发欠账）
+
+**背景**：用户实测 `cli.segments.products` 返回行**无任何期次字段**（无法自证数据属期、
+无法跨票对齐、无法多期分析）。追查结论=**读面缺失而非存储缺失**：清洗档
+`optr{goods,business,area}_clean.PROPS.<sym>` 一档一期、历史完整（实测 600519
+area 68 期 / business 78 期 / goods 30 期，最早 2001:Q4），而 `sys/segments` 全部读面
+只取最新采样点；上游 `init.xs` L1 注释「历史多期序列、名目跨期对齐后续再开」即指此。
+页面侧早已实现多期（`经营分析/read.xs` 用 `cursor.ys(11)`+`AT(sas,$TRB/$TRG/$TRA)`；
+`deepread/*/money.xs` 用 clean 码 15 年 + 当年中报），SDK 落后于自家页面。
+
+**段 A（交付中）**：新增 `segments.history`（script `b5fb0877`）
+- 实测依据（Phase 0 探针）：`$OP_*_PER_STOCK` 值=**元**（指标标签写「亿」是错的，无需
+  换算）；`AT(历史 sas, 码)` 逐期正确、与 `store.get` 零差异；clean 档 `store.get×1`
+  取 income+cost（1,874 EC/11 期）比 `AT×2`（3,591）省 45%，raw 档 `store.get` 拿不到
+  props 故兜底才用 AT；clean 档**零合计行污染**（上游已剔，域库不加过滤不会算歪占比）
+- 修正的既有隐患：`$OP_GOODS_TWO_LIST_LAST` 锚在**区域**档 `m_op_tr_sas_last`，
+  600519 区域最新 2026:Q3 而 goods 最新 2025:Q4 → 既有 `query_products` clean 路径
+  返回 0 行（raw 却有数据）。history 按各维自己的 key 独立枚举期次，不复用区域 SAS
+- 口径：照搬页层 `segment_mix`（剔合计/小计/总计/汇总 + 空名、ratio 分母=当期有效行
+  合计），但**保留负值行**（银行「抵销」-7.5 亿是真实会计口径，页层为画条丢弃）；
+  只丢 `num==0` 占位行（raw 档大量存在：其他业务/平衡项目/调整项目）
+- `cost` 按分部名对齐，对不上为 nil（business 维成本常是「其中:」子项粒度，000333
+  实测 2024/2025 年报全对不上、2023 年报能对上）；`end_date` 由 sas 推导
+  （`props.reportDate` 实测恒空）
+- 行字段 11 个含三个判别/锚点列：`period`/`end_date`/`report_type`/`dimension`/
+  `source`（clean|raw 自证口径）；**不放中文 label**（展示层文案）
+- `CONOF` 对数组返回值**不展平**（实测 flat 仍是嵌套），展平用双层 append（与
+  MAP+CONOF 方案 EC 相当 3,591 vs 3,645）；`years` 精确匹配（CONTAINS 子串会把
+  `[202]` 误命中 2024）；`limit` 按期截断不撕裂「期×维」业务块
+
+**段 A 验证（2026-12-08 完成）**：
+- **分源对拍**：24 票（含 B 股 200596/900901、亏损 600115、银行/保险、无分部票）×
+  三维 × 11 期（+4 票 quarter 档）= **1,966 行 0 差异**（`source=clean` 对
+  `store.get().props`、`source=raw` 对 `AT(sas,$TRx/$COx)`，逐名逐值 rel 1e-12）。
+- **边界**：n=1/28、years 显式（忽略 n）、sampling 两档、空维票（900901 返回空表）、
+  合计/零占位剔除、缺档期不出行、limit 按期截断、越界参数 UsageError——17 项全过。
+- **EC 实测**（600585/600276/000002 × 11 期 × 三维）：冷 7,918~21,814 EC、
+  同 asof 复跑 828~1,357 EC、空维票 152 EC；`estimate_cost` 档 800~22,000
+  （model=measured，`tools/audit_ec.py` 已加回归探针）。
+- **A3 自查修出的缺陷**（均已修）：缓存键漏 `limit`（小 limit 冷结果污染大 limit）；
+  门面越界参数静默回落（dim/sampling/n/limit 改为 UsageError）；行序未保证
+  「期内收入降序」（门面 `_neg_tr_key` 收口）；`cost/margin/ratio` ranges 拒绝
+  负值抵销行（cost/margin/ratio 放宽为 ±1e13/±100）。
+- **样本**：`segments.history` 实拍（000333 business n=3×limit=2，3 期 6 行、
+  11 字段，3,802 EC）；api_pack 实测 1,856,560B，预算 1850K→1860K。
+
+**预算提额（按先例）**：`API_PACK_BUDGET` 1840K→1850K（4.23.0 sw.valuation 样本）
+→1860K（段 A）；`FULL_SIZE_BUDGET` 724K→732K（测试硬顶同步 <733K）。
+
+**并发欠账（已 DEFERRED 登记，待专批收编）**：本次 inventory 重抽（476 函数）
+带出并发 kline 分钟档 3 个公开读面 `kline.min3s` / `kline.min_bars_coarse` /
+`kline.trades_today`（script 已有 `xs:catalog` 注解，是**公开读面不是内部
+helper**）。2026-12-08 处置：`validate_catalog.py` 新增独立
+`DEFERRED_SURFACES` 清单显式登记（与 `INTERNAL_HELPERS` 语义分离），反向差集
+恢复绿；三面收编需专批（EC 实测 + 样本 + replay + 文档），不在 4.24.0 扩面。
+
+
+**段 B（未开始）**：P0 无兜底 14 接口补期次锚点（`equity.query_hgt` /
+`query_capital_change(_at)` / `sw.*` 五面 / `indicator.*` 四面用 `with_asof` 可选参数 /
+`screener.query` / `board.concept_members`）+ 门禁 R7/R8/R4 修复（新接口硬拦、存量只
+audit）。同类缺陷普查：247 个 docs_visible 接口 **48 个命中**（高 30/中 18）+ 24 弱命中，
+根因是 `validate_field_spec.py` 四漏洞（R4 只覆盖行情字段名 / boundary 文本即通过 /
+空 shape 豁免 / `as_of` 空串合法）。
+
 ## 2026-12-08 工程质量治理批（已交付 + 阻塞 + 未排期）
 
 **已交付**：
@@ -133,12 +197,22 @@ window=none——指标层/indicator 路径可达），公告列表侧 notice.ca
 - 按需再立项：分机构类型持仓聚合、增发配股明细、薪酬结构明细、股权激励行权；
   不做：新闻正文/情感打分、US 盈利预测
 
-## 4.23.0 发版阻塞（2026-12-08：sw.valuation 样本，后端）
+## 4.23.0 发版阻塞（2026-12-08：sw.valuation 样本 + script 部署停摆，已定位）
 
 - `validate_examples` 唯一红项：`sw.valuation:sample_error`。2026-12-08 重拍仍
   HTTP 500，服务端正文为「行业估值快照镜像未命中（level=2）；镜像随工作日 09:35/16:35
   cron 写暖，冷算禁用（单次 14 万+ EC）」——属镜像写暖/服务端问题，SDK 侧无改法。
   待镜像写暖后执行 `python tools/generate_api_pack_samples.py --reshoot sw.valuation`。
+- **2026-12-08 17:20 追查更新**：旧镜像键 `m_wm_ic_mirror:v1:l*` 的写方
+  （`industry_valcompare_list.xs`）已被两阶段物化重构（script `d10908ea`）删除，
+  新写方 `industry_valcompare_memo.xs` 写 `m_ivc_snap3_l1/l2/l3`（31/134/346 行，
+  96h TTL）。`sw.valuation` 已改读新键（script `b1799b4e`），否则旧镜像 96h 过期后
+  整面拒服务；样本重拍须待该修复部署生效。
+- **2026-12-08 17:25 部署停摆根因**：script CI 的 `refresh-capability-catalogs`
+  先在 pristine checkout 跑 `catalog_freshness_check.py`；`history.xs` 的新
+  xs:catalog 注解未入 committed `func-catalog.json` → 16:12 起所有 pipeline 在
+  validate 阶段红，线上停在 `d10908ea`。已补条目（script `323baa2b`）恢复预检；
+  CI 仍会用同款二进制全量重生成 catalogs 随发布下发。
 
 ## 目录树重组批（2026-12-08：批内已交付 + 三项遗留登记）
 

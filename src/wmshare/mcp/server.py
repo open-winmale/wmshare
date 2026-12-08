@@ -37,7 +37,8 @@ StatementAction = Literal[
     "notes", "notes_index", "policies", "ops",
 ]
 SegmentAction = Literal[
-    "business", "products", "region", "income", "coverage", "periods", "snapshot"
+    "business", "products", "region", "income", "coverage", "periods", "snapshot",
+    "history",
 ]
 DividendAction = Literal[
     "history", "last", "dps", "yield_ttm", "payout_ttm", "window_stats",
@@ -377,13 +378,24 @@ def build_server(runtime: MCPRuntime | None = None) -> FastMCP:
             Field(description="分部数据源：clean 规范视图或 raw 原始视图"),
         ] = "clean",
         limit: LimitArg = 20,
+        dimension: Annotated[
+            Literal["business", "products", "region"],
+            Field(description="history 专属：business 业务线 / products 分产品 / region 分地区"),
+        ] = "business",
+        n: Annotated[int, Field(description="history 专属：最近 N 期（1–28，缺省 11；years 显式时忽略）")] = 11,
+        years: Annotated[list[int] | None, Field(description="history 专属：显式年份列表，给定时忽略 n")] = None,
+        sampling: Annotated[
+            Literal["annual", "quarter"],
+            Field(description="history 专属：annual 仅年报 Q4 / quarter 全部采样点"),
+        ] = "annual",
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """取经营分部的业务、产品、区域、收入、覆盖期、期间或四维快照。"""
+        """取经营分部的业务、产品、区域、收入、覆盖期、期间、四维快照或多期序列。"""
         return tools.segments(rt, action, symbol=symbol, market=market,
-                              source=source, limit=limit, output=output,
-                              max_rows=max_rows)
+                              source=source, limit=limit, dimension=dimension,
+                              n=n, years=years, sampling=sampling,
+                              output=output, max_rows=max_rows)
 
     @mcp.tool()
     @protocol

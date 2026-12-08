@@ -72,6 +72,11 @@ METHOD_EXAMPLE_VALUES = {
     ("option", "chain"): {"underlying": '"510050.SH"', "_skip": ("date",), "limit": "20"},
     # 经营分部：茅台无 products 维，用美的 000333（与域 yaml 示例同源）
     ("segments", "products"): {"_symbol": '"000333"', "limit": "10"},
+    # 分部多期：n=3 × limit=2 让样本落在 3 个报告期（SAMPLE_ROW_CAP=6），
+    # 自证 period/end_date/source 判别列；years 跳过（互斥且数组字面量易误传）。
+    ("segments", "history"): {"_symbol": '"000333"', "dim": '"business"',
+                              "n": "3", "sampling": '"annual"', "limit": "2",
+                              "_skip": ("years",)},
     # 分红历史：避开仅 Q1 空白窗，给近两年真实区间
     ("dividend", "history"): {"begin": '"2024-01-01"', "end": '"2026-12-01"', "limit": "10"},
     # 要约/套利：用真实活跃要约标的（山鹰国际 600567），避免茅台无要约白烧 EC 返空

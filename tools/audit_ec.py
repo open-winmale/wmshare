@@ -73,6 +73,9 @@ PANEL: list[tuple[str, str, dict]] = [
     ("行业内质量 21 员", "sw.returns", {"sym": "600519"}),
     ("行业内人效 21 员", "sw.efficiency", {"sym": "600519"}),
     ("行业内股息 21 员", "sw.dividend", {"sym": "600519"}),
+    # 4.24 段 A：分部多期序列（2026-12-08 生产冷/热实测见 _cost_models 注记）
+    ("分部多期 11 期", "segments.history",
+     {"sym": "000333", "dim": "business", "n": 11}),
 ]
 
 # 高成本面板（--heavy）：单次 ≥ 5 万 EC，合计可能 ≥ 30 万 EC

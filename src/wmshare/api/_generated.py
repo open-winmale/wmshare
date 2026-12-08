@@ -3403,6 +3403,10 @@ class SegmentsNS(_Ns):
     - 行结构 {name, tr, tr_text, cost, margin, ratio}；margin = (tr - cost) / tr（小数）， cost 缺失时为 nil；ratio 仅 income 维填充占比、其余维为 0 占位
     - query_region 双形态：opts.source=clean（默认）返回 MAP {domestic, overseas, report_sas}， source=raw 返回披露明细 ARR；无数据时返回 nil
     - 各维可用报告期不同（coverage/list_sas 可查）；products 维在部分公司为空
+    - 多期序列用 history（business/products/region 三维，按报告期出行、带 period/end_date/ report_type/source 判别列）；单期截面仍用 query_*。income 维无历史（symbol 快照）
+    - cost 可为负：分部间抵销/内部交易抵消是真实披露口径（2026-12-08 实测 601398 region -2,200 万、600028 products -1.37 万亿），ranges 下限 -1e13
+    - margin=(tr-cost)/tr 在 cost 为负时可>1（601398 region 实测 1.3377）， 用 [-10,10] 宽界：负 cost 合法可>1（601398 实测 1.3377），但百分数混入（92.28）仍被拦
+    - ratio=tr/当期有效行合计，含负值行（抵销）时分母可小于单行 tr → ratio>1 （600585 region 实测 1.2775）；history 维给 [-10,10] 宽松界（实测最大 1.2775），仍可拦百分数混入（如 127.75）
     - 脚本原生输出即基础单位（元/小数），SDK 不做换算，仅做量级守护
     """
 
@@ -3480,6 +3484,31 @@ class SegmentsNS(_Ns):
 :returns: MAP · {clean_last, clean_last_q4} 清洗口径锚点报告期
         """
         return _out(self._client.call("segments.list_sas", sym=sym, _raw=_raw), _raw)
+
+    def history(self, sym: str, dim: str = 'business', n: int = 11, years: list | None = None, sampling: str = 'annual', limit: int = 200, _raw: bool = False) -> Any:
+        """分部多期序列
+
+:param sym: 6 位裸码
+:param dim: 维度：business 业务线 / products 分产品 / region 分地区（per_stock 明细）
+:param n: 最近 N 期（1–28；years 显式时忽略）
+:param years: 显式年份列表（如 [2023, 2024, 2025]），给定时忽略 n
+:param sampling: annual 仅年报（Q4）/ quarter 全部采样点
+:param limit: 每期行数帽（1–2000；按期截断，不撕裂业务块）
+
+:returns: ARR · 分部多期行（period 升序、期内收入降序；nil 不出行、不补 0）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if dim is not None:
+            kw["dim"] = dim
+        if n is not None:
+            kw["n"] = n
+        if years is not None:
+            kw["years"] = years
+        if sampling is not None:
+            kw["sampling"] = sampling
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("segments.history", **kw, _raw=_raw), _raw)
 
 class StocksNS(_Ns):
     """证券与行业基础（market.stocks）。

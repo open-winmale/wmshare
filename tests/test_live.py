@@ -1089,6 +1089,24 @@ def test_segments_periods_and_snapshot(cli):
     assert isinstance(snap, dict) and "business" in snap and "coverage" in snap
 
 
+def test_segments_history_multi_period(cli):
+    """history：行带期次/口径判别列、end_date 升序、ratio 分母（total）自洽。"""
+    rows = _rows(cli.segments.history("000333", dimension="business", n=3))
+    assert rows, "美的业务线多期应有数据"
+    need = {"period", "end_date", "report_type", "dimension", "source", "name",
+            "tr", "cost", "margin", "ratio", "total"}
+    assert need <= set(rows[0]), sorted(set(rows[0]))
+    assert {r["source"] for r in rows} <= {"clean", "raw"}
+    dates = [r["end_date"] for r in rows]
+    assert dates == sorted(dates), "期次必须升序"
+    by_period: dict[str, float] = {}
+    for r in rows:
+        by_period[r["period"]] = by_period.get(r["period"], 0.0) + r["tr"]
+    for r in rows:
+        assert r["total"] == pytest.approx(by_period[r["period"]], rel=1e-9)
+        assert r["ratio"] == pytest.approx(r["tr"] / r["total"], rel=1e-9)
+
+
 # ---------------------------------------------------------------- 估值历史统计
 def test_valuation_hist_stats_live(cli):
     """600900 PB 3y：字段齐全、序列升序且与 count 一致、分位在 [0,1]。"""

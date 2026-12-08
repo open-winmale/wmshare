@@ -4,9 +4,9 @@
   "provenance": {
     "captured_at": "2026-12-08",
     "credentials": "maintainer",
-    "total_ec": 4399433.0,
-    "ok": 270,
-    "total": 270
+    "total_ec": 4403235.0,
+    "ok": 271,
+    "total": 271
   },
   "samples": [
     {
@@ -19014,6 +19014,98 @@
           "roe_dppr": -0.12533754784436682,
           "tl": 0.574595344802205,
           "market_value": 517116943469.4099
+        }
+      ]
+    },
+    {
+      "key": "segments.history",
+      "kwargs": {
+        "symbol": "000333",
+        "n": 3,
+        "sampling": "annual",
+        "limit": 2
+      },
+      "ec": 3802.0,
+      "captured_at": "2026-12-08",
+      "shape_fp": "d86761e284e1",
+      "result": [
+        {
+          "cost": 24536296000.0,
+          "dimension": "business",
+          "end_date": "2023-12-31",
+          "margin": 0.12070683194235439,
+          "name": "其他(补充)",
+          "period": "2023",
+          "ratio": 0.07500476296353957,
+          "report_type": "annual",
+          "source": "clean",
+          "total": 372037280000,
+          "tr": 27904568000
+        },
+        {
+          "cost": 13566202000.0,
+          "dimension": "business",
+          "end_date": "2023-12-31",
+          "margin": 0.11411025173234382,
+          "name": "其他收入",
+          "period": "2023",
+          "ratio": 0.041161590042804314,
+          "report_type": "annual",
+          "source": "clean",
+          "total": 372037280000,
+          "tr": 15313646000
+        },
+        {
+          "cost": null,
+          "dimension": "business",
+          "end_date": "2024-12-31",
+          "margin": null,
+          "name": "智能家居业务",
+          "period": "2024",
+          "ratio": 0.6619983244488021,
+          "report_type": "annual",
+          "source": "clean",
+          "total": 407149600000,
+          "tr": 269532353000
+        },
+        {
+          "cost": null,
+          "dimension": "business",
+          "end_date": "2024-12-31",
+          "margin": null,
+          "name": "商业及工业解决方案",
+          "period": "2024",
+          "ratio": 0.2566532129713501,
+          "report_type": "annual",
+          "source": "clean",
+          "total": 407149600000,
+          "tr": 104496253000
+        },
+        {
+          "cost": null,
+          "dimension": "business",
+          "end_date": "2025-12-31",
+          "margin": null,
+          "name": "智能家居业务",
+          "period": "2025",
+          "ratio": 0.6570842405239997,
+          "report_type": "annual",
+          "source": "clean",
+          "total": 456451731000,
+          "tr": 299927239000
+        },
+        {
+          "cost": null,
+          "dimension": "business",
+          "end_date": "2025-12-31",
+          "margin": null,
+          "name": "其他(补充)",
+          "period": "2025",
+          "ratio": 0.07398708714722785,
+          "report_type": "annual",
+          "source": "clean",
+          "total": 456451731000,
+          "tr": 33771534000
         }
       ]
     }

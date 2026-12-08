@@ -70,11 +70,14 @@ FULL_PARTS = [
 # 2026-12-08 目录树批：API.md 章内类目分节 + 条目新增使用说明/同族变体/相关接口三小节
 # （适用场景料源补齐 DOC_SPEC 回退后 161→219 与 api_pack 对齐），实测 695,117 B；
 # 按先例提预算至 700K；守护语义不变（不内联 INDICATORS 全文）。
+# 2026-12-08 4.24.0 分部多期批：segments.history（11 行字段 + boundary）入册后
+# 实测 725,237 B；724K→732K（须 <733K，见 tests/test_llms_budget.py），并为段 B
+# 期次锚点 P0 清欠（14 接口补锚点字段声明）预留约 4–6KB。
 # 2026-12-08 字段契约清欠批（D4-A）：R3 容器行字段补齐（decomp monthly/yearly、
 # 13F positions/changes、分红日历 events、macro series、statements.ops rows 等）
 # 随 API.md 入册，实测 723,703 B；720K→724K（须 <725K，见 tests/test_llms_budget.py），
 # 守护语义不变（不内联 INDICATORS 全文）。
-FULL_SIZE_BUDGET = 724_000  # bytes（UTF-8）；硬顶随提额同步（720K→724K：2026-12-08 字段契约批）
+FULL_SIZE_BUDGET = 732_000  # bytes（UTF-8）；硬顶随提额同步（720K→724K：2026-12-08 字段契约批；724K→732K：2026-12-08 分部多期批）
 
 API_APPENDIX_HEADING = "## 附录：全量底层函数目录"
 

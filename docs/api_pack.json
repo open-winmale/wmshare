@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 247,
+    "core": 248,
     "composite": 23,
-    "docs_visible": 247,
+    "docs_visible": 248,
     "variants": 21,
     "domains": 34,
     "categories": [
@@ -25,14 +25,14 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 256,
-    "sampled": 270,
+    "test_ready": 257,
+    "sampled": 271,
     "samples_provenance": {
       "captured_at": "2026-12-08",
       "credentials": "maintainer",
-      "total_ec": 4399433.0,
-      "ok": 270,
-      "total": 270
+      "total_ec": 4403235.0,
+      "ok": 271,
+      "total": 271
     }
   },
   "namespaces": [
@@ -25419,7 +25419,7 @@
             }
           ],
           "intro": [
-            "主营产品拆解场景（收入结构/单品毛利率）：行结构 `{name, tr, tr_text, cost, margin, ratio}`——tr/cost=元（原币）、 margin=(tr-cost)/tr 为小数（cost 缺失时为 `None`）；`ratio` 仅 income 维填充、本维为 0 占位。`products` 维在部分公司为空（披露 粒度差异），批跑前先用 `coverage()` 探明；可用报告期用 `periods()` 查。分业务线用 `business()`。"
+            "主营产品拆解场景（收入结构/单品毛利率）：行结构 `{name, tr, tr_text, cost, margin, ratio}`——tr/cost=元（原币）、 margin=(tr-cost)/tr 为小数（cost 缺失时为 `None`）；`ratio` 仅 income 维填充、本维为 0 占位。`products` 维在部分公司为空（披露 粒度差异），批跑前先用 `coverage()` 探明；可用报告期用 `periods()` 查。分业务线用 `business()`；多期结构变化用 `history()`。"
           ],
           "returns": {
             "kind": "array",
@@ -25551,7 +25551,7 @@
             }
           ],
           "intro": [
-            "业务线拆解场景（多元化公司的板块收入/毛利率对比）：行结构同 `products()`（tr/cost=元、margin 小数、cost 缺失为 `None`）。 业务线与产品线的披露粒度不同——一家公司两维覆盖度可能不一样， 批跑前用 `coverage()` 探明；要一次取全四维用 `snapshot()`。"
+            "业务线拆解场景（多元化公司的板块收入/毛利率对比）：行结构同 `products()`（tr/cost=元、margin 小数、cost 缺失为 `None`）。 业务线与产品线的披露粒度不同——一家公司两维覆盖度可能不一样， 批跑前用 `coverage()` 探明；要一次取全四维用 `snapshot()`； 多期结构变化用 `history()`。"
           ],
           "returns": {
             "kind": "array",
@@ -25683,7 +25683,7 @@
             }
           ],
           "intro": [
-            "source=\"raw\" 返回披露明细 ARR；无分部披露时为 None。"
+            "source=\"raw\" 返回披露明细 ARR；无分部披露时为 None。 分地区多期明细（per_stock 口径，含总行/抵销等披露原行）用 `history(dimension=\"region\")`。"
           ],
           "returns": {
             "kind": "object",
@@ -26405,6 +26405,268 @@
               "clean_last_q4": "2026:Q4"
             },
             "captured_at": "2026-12-05"
+          }
+        },
+        {
+          "key": "segments.history",
+          "ns": "segments",
+          "method": "history",
+          "cn": "分部多期序列",
+          "composite": false,
+          "group": "经营分部",
+          "desc": "分部多期序列：按报告期返回分部行（period 升序、期内收入降序）。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位裸码（A 股）。"
+            },
+            {
+              "name": "dimension",
+              "type": "string",
+              "required": false,
+              "default": "'business'",
+              "desc": "``business`` 业务线（缺省）/ ``products`` 分产品 / ``region`` 分地区明细。"
+            },
+            {
+              "name": "n",
+              "type": "integer",
+              "required": false,
+              "default": "11",
+              "desc": "最近 N 期，1–28，缺省 11；``years`` 显式时忽略。"
+            },
+            {
+              "name": "years",
+              "type": "object",
+              "required": false,
+              "default": null,
+              "desc": "显式年份列表（如 ``[2023, 2024, 2025]``），给定时忽略 ``n``。"
+            },
+            {
+              "name": "sampling",
+              "type": "string",
+              "required": false,
+              "default": "'annual'",
+              "desc": "``annual`` 仅年报 Q4（缺省）/ ``quarter`` 全部采样点。",
+              "options": [
+                {
+                  "value": "annual",
+                  "desc": "仅年报（Q4）"
+                },
+                {
+                  "value": "quarter",
+                  "desc": "全部采样点（Q1–Q4）"
+                }
+              ]
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "200",
+              "desc": "每期行数帽，1–2000，缺省 200（按期截断，不撕裂业务块）。"
+            }
+          ],
+          "intro": [
+            "分部结构多期变化/趋势场景：行结构 `{period, end_date, report_type, dimension, source, name, tr, cost, margin, ratio, total}`——`tr`/`cost` 为元、`margin`/`ratio` 为小数，`total` 是当期该维有效行合计（占比分母， 冗余到行供复算）。`source` 自证口径（clean 清洗归一 / raw 披露明细兜底）， `report_type` 区分年报/中报。",
+            "只支持 `business`/`products`/`region` 三维；`income` 维（上游主营 标签）无历史。rptdom 原文口径的多期分部走 `cli.statements.ops`。 各维期次独立（缺档期不出行、不造空期）；跨期分部名不对齐，做趋势前先按 `name` 对齐。保留负值行（银行「抵销」等分部间抵消），`ratio` 可为负； `cost` 按分部名对齐，对不上为 `None`（不补 0）。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "period",
+                "type": "string",
+                "unit": null,
+                "desc": "报告期（annual 档 \"2025\"；quarter 档 \"2025-Q2\"）"
+              },
+              {
+                "name": "end_date",
+                "type": "string",
+                "unit": null,
+                "desc": "报告期末日（YYYY-MM-DD，由采样点推导）"
+              },
+              {
+                "name": "report_type",
+                "type": "string",
+                "unit": null,
+                "desc": "年报/中报判别列（annual|interim）"
+              },
+              {
+                "name": "dimension",
+                "type": "string",
+                "unit": null,
+                "desc": "维度（business|product|region）"
+              },
+              {
+                "name": "source",
+                "type": "string",
+                "unit": null,
+                "desc": "数据源判别列（clean 清洗归一|raw 披露明细）"
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "分部名称"
+              },
+              {
+                "name": "tr",
+                "type": "float",
+                "unit": null,
+                "desc": "收入（元）"
+              },
+              {
+                "name": "cost",
+                "type": "float",
+                "unit": null,
+                "desc": "成本（元；未披露或名目对不上为 null）"
+              },
+              {
+                "name": "margin",
+                "type": "float",
+                "unit": null,
+                "desc": "毛利率（小数；cost 缺失或 tr<=0 为 null）"
+              },
+              {
+                "name": "ratio",
+                "type": "float",
+                "unit": null,
+                "desc": "占比（小数；分母=当期该维有效行合计，负值行为负）"
+              },
+              {
+                "name": "total",
+                "type": "float",
+                "unit": null,
+                "desc": "当期该维有效行合计（元；占比分母，冗余到行供复算）"
+              }
+            ]
+          },
+          "notes": [],
+          "when_to_use": [
+            "分部结构多期变化（近 N 年主营构成演进）",
+            "产品/业务/地区收入占比的趋势与结构变迁",
+            "跨报告期对比同一家公司的分部构成",
+            "需要 period/end_date 自证期次的多期建模"
+          ],
+          "boundary": "clean 清洗口径优先、raw 披露明细兜底，行级 source 自证口径。只支持 business/products/region 三维；income 维（上游主营标签快照）无历史——$INCOME_STRU_* 是 symbol 快照、非 SAS-keyed。rptdom 原文口径的多期分部（分产品/渠道/地区收入与 毛利率）走 statements.ops('ops.product_revenue')，与本面口径不同不可混算。 各维期次独立（实测 600519 area 68 期 vs goods 30 期），缺档期不出行、不造空期； 跨期分部名不对齐（各期「其他」桶与披露口径可能变化），做趋势前先按 name 对齐。 保留负值行（银行「抵销」等分部间抵消是真实会计口径，ratio 可为负）；只丢 num==0 的占位行。cost 按分部名对齐，对不上为 nil（business 维成本常是「其中:」 子项粒度），绝不补 0。sampling=annual 只取年报（Q4）、quarter 取全部采样点； years 显式时忽略 n。无 clean 档的公司（如 B 股）落 raw 兜底，raw 也无则返回空表。",
+          "docs_visible": true,
+          "example": "cli.segments.history(\"000333\", n=3, sampling=\"annual\", limit=2)",
+          "test": {
+            "kwargs": {
+              "symbol": "000333",
+              "n": 3,
+              "sampling": "annual",
+              "limit": 2
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "000333",
+              "xs_lines": [
+                "return segments.history(\"000333\", \"business\", 3, [], \"annual\", 2)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "segments.history",
+            "kwargs": {
+              "symbol": "000333",
+              "n": 3,
+              "sampling": "annual",
+              "limit": 2
+            },
+            "ec": 3802.0,
+            "captured_at": "2026-12-08",
+            "shape_fp": "d86761e284e1",
+            "result": [
+              {
+                "cost": 24536296000.0,
+                "dimension": "business",
+                "end_date": "2023-12-31",
+                "margin": 0.12070683194235439,
+                "name": "其他(补充)",
+                "period": "2023",
+                "ratio": 0.07500476296353957,
+                "report_type": "annual",
+                "source": "clean",
+                "total": 372037280000,
+                "tr": 27904568000
+              },
+              {
+                "cost": 13566202000.0,
+                "dimension": "business",
+                "end_date": "2023-12-31",
+                "margin": 0.11411025173234382,
+                "name": "其他收入",
+                "period": "2023",
+                "ratio": 0.041161590042804314,
+                "report_type": "annual",
+                "source": "clean",
+                "total": 372037280000,
+                "tr": 15313646000
+              },
+              {
+                "cost": null,
+                "dimension": "business",
+                "end_date": "2024-12-31",
+                "margin": null,
+                "name": "智能家居业务",
+                "period": "2024",
+                "ratio": 0.6619983244488021,
+                "report_type": "annual",
+                "source": "clean",
+                "total": 407149600000,
+                "tr": 269532353000
+              },
+              {
+                "cost": null,
+                "dimension": "business",
+                "end_date": "2024-12-31",
+                "margin": null,
+                "name": "商业及工业解决方案",
+                "period": "2024",
+                "ratio": 0.2566532129713501,
+                "report_type": "annual",
+                "source": "clean",
+                "total": 407149600000,
+                "tr": 104496253000
+              },
+              {
+                "cost": null,
+                "dimension": "business",
+                "end_date": "2025-12-31",
+                "margin": null,
+                "name": "智能家居业务",
+                "period": "2025",
+                "ratio": 0.6570842405239997,
+                "report_type": "annual",
+                "source": "clean",
+                "total": 456451731000,
+                "tr": 299927239000
+              },
+              {
+                "cost": null,
+                "dimension": "business",
+                "end_date": "2025-12-31",
+                "margin": null,
+                "name": "其他(补充)",
+                "period": "2025",
+                "ratio": 0.07398708714722785,
+                "report_type": "annual",
+                "source": "clean",
+                "total": 456451731000,
+                "tr": 33771534000
+              }
+            ]
           }
         }
       ],

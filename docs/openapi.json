@@ -8414,7 +8414,7 @@
       "post": {
         "operationId": "segments_products",
         "summary": "分产品/商品收入构成（行按收入降序）。",
-        "description": "主营产品拆解场景（收入结构/单品毛利率）：行结构、``{name, tr, tr_text, cost, margin, ratio}``——tr/cost=元（原币）、、margin=(tr-cost)/tr 为小数（cost 缺失时为 ``None``）；``ratio`` 仅、income 维填充、本维为 0 占位。``products`` 维在部分公司为空（披露、粒度差异），批跑前先用 ``coverage()`` 探明；可用报告期用、``periods()`` 查。分业务线用 ``business()``。、底层目录函数 `segments.query_products`。SDK 调用：`cli.segments.products(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "主营产品拆解场景（收入结构/单品毛利率）：行结构、``{name, tr, tr_text, cost, margin, ratio}``——tr/cost=元（原币）、、margin=(tr-cost)/tr 为小数（cost 缺失时为 ``None``）；``ratio`` 仅、income 维填充、本维为 0 占位。``products`` 维在部分公司为空（披露、粒度差异），批跑前先用 ``coverage()`` 探明；可用报告期用、``periods()`` 查。分业务线用 ``business()``；多期结构变化用 ``history()``。、底层目录函数 `segments.query_products`。SDK 调用：`cli.segments.products(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "财务基本面"
         ],
@@ -8491,12 +8491,12 @@
               10000000000000.0
             ],
             "cost": [
-              0,
+              -10000000000000.0,
               10000000000000.0
             ],
             "margin": [
-              -5,
-              1
+              -10,
+              10
             ],
             "ratio": [
               0,
@@ -8510,7 +8510,7 @@
       "post": {
         "operationId": "segments_business",
         "summary": "分业务线收入构成（行按收入降序）。",
-        "description": "业务线拆解场景（多元化公司的板块收入/毛利率对比）：行结构同、``products()``（tr/cost=元、margin 小数、cost 缺失为 ``None``）。、业务线与产品线的披露粒度不同——一家公司两维覆盖度可能不一样，、批跑前用 ``coverage()`` 探明；要一次取全四维用 ``snapshot()``。、底层目录函数 `segments.query_business`。SDK 调用：`cli.segments.business(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "业务线拆解场景（多元化公司的板块收入/毛利率对比）：行结构同、``products()``（tr/cost=元、margin 小数、cost 缺失为 ``None``）。、业务线与产品线的披露粒度不同——一家公司两维覆盖度可能不一样，、批跑前用 ``coverage()`` 探明；要一次取全四维用 ``snapshot()``；、多期结构变化用 ``history()``。、底层目录函数 `segments.query_business`。SDK 调用：`cli.segments.business(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "财务基本面"
         ],
@@ -8587,12 +8587,12 @@
               10000000000000.0
             ],
             "cost": [
-              0,
+              -10000000000000.0,
               10000000000000.0
             ],
             "margin": [
-              -5,
-              1
+              -10,
+              10
             ],
             "ratio": [
               0,
@@ -8606,7 +8606,7 @@
       "post": {
         "operationId": "segments_region",
         "summary": "境内外分部。clean 口径返回 MAP（domestic/overseas 各含 tr/pct/margin/yoy），",
-        "description": "source=\"raw\" 返回披露明细 ARR；无分部披露时为 None。、底层目录函数 `segments.query_region`。SDK 调用：`cli.segments.region(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "source=\"raw\" 返回披露明细 ARR；无分部披露时为 None。、分地区多期明细（per_stock 口径，含总行/抵销等披露原行）用 ``history(dimension=\"region\")``。、底层目录函数 `segments.query_region`。SDK 调用：`cli.segments.region(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "财务基本面"
         ],
@@ -8675,8 +8675,8 @@
               1
             ],
             "margin": [
-              -5,
-              1
+              -10,
+              10
             ],
             "yoy": [
               -1,
@@ -8859,12 +8859,12 @@
               10000000000000.0
             ],
             "cost": [
-              0,
+              -10000000000000.0,
               10000000000000.0
             ],
             "margin": [
-              -5,
-              1
+              -10,
+              10
             ],
             "ratio": [
               0,
@@ -8988,6 +8988,140 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/segments/history": {
+      "post": {
+        "operationId": "segments_history",
+        "summary": "分部多期序列：按报告期返回分部行（period 升序、期内收入降序）。",
+        "description": "分部结构多期变化/趋势场景：行结构 ``{period, end_date, report_type,、dimension, source, name, tr, cost, margin, ratio, total}``——``tr``/``cost``、为元、``margin``/``ratio`` 为小数，``total`` 是当期该维有效行合计（占比分母，、冗余到行供复算）。``source`` 自证口径（clean 清洗归一 / raw 披露明细兜底），、``report_type`` 区分年报/中报。、只支持 ``business``/``products``/``region`` 三维；``income`` 维（上游主营、标签）无历史。rptdom 原文口径的多期分部走 ``cli.statements.ops``。、各维期次独立（缺档期不出行、不造空期）；跨期分部名不对齐，做趋势前先按、``name`` 对齐。保留负值行（银行「抵销」等分部间抵消），``ratio`` 可为负；、``cost`` 按分部名对齐，对不上为 ``None``（不补 0）。、底层目录函数 `segments.history`。SDK 调用：`cli.segments.history(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位裸码（A 股）。"
+                  },
+                  "dimension": {
+                    "type": "string",
+                    "description": "``business`` 业务线（缺省）/ ``products`` 分产品 / ``region`` 分地区明细。"
+                  },
+                  "n": {
+                    "type": "integer",
+                    "description": "最近 N 期，1–28，缺省 11；``years`` 显式时忽略。"
+                  },
+                  "years": {
+                    "type": "object",
+                    "description": "显式年份列表（如 ``[2023, 2024, 2025]``），给定时忽略 ``n``。"
+                  },
+                  "sampling": {
+                    "type": "string",
+                    "description": "``annual`` 仅年报 Q4（缺省）/ ``quarter`` 全部采样点。"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "每期行数帽，1–2000，缺省 200（按期截断，不撕裂业务块）。"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "period": {
+                        "type": "string",
+                        "description": "报告期（annual 档 \"2025\"；quarter 档 \"2025-Q2\"）"
+                      },
+                      "end_date": {
+                        "type": "string",
+                        "description": "报告期末日（YYYY-MM-DD，由采样点推导）"
+                      },
+                      "report_type": {
+                        "type": "string",
+                        "description": "年报/中报判别列（annual|interim）"
+                      },
+                      "dimension": {
+                        "type": "string",
+                        "description": "维度（business|product|region）"
+                      },
+                      "source": {
+                        "type": "string",
+                        "description": "数据源判别列（clean 清洗归一|raw 披露明细）"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "分部名称"
+                      },
+                      "tr": {
+                        "type": "number",
+                        "description": "收入（元）"
+                      },
+                      "cost": {
+                        "type": "number",
+                        "description": "成本（元；未披露或名目对不上为 null）"
+                      },
+                      "margin": {
+                        "type": "number",
+                        "description": "毛利率（小数；cost 缺失或 tr<=0 为 null）"
+                      },
+                      "ratio": {
+                        "type": "number",
+                        "description": "占比（小数；分母=当期该维有效行合计，负值行为负）"
+                      },
+                      "total": {
+                        "type": "number",
+                        "description": "当期该维有效行合计（元；占比分母，冗余到行供复算）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "tr": [
+              -10000000000000.0,
+              10000000000000.0
+            ],
+            "cost": [
+              -10000000000000.0,
+              10000000000000.0
+            ],
+            "margin": [
+              -10,
+              10
+            ],
+            "ratio": [
+              -10,
+              10
+            ],
+            "total": [
+              -10000000000000.0,
+              10000000000000.0
+            ]
           }
         }
       }

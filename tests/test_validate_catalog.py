@@ -25,10 +25,11 @@ def _real_curated(mod):
 def test_real_inventory_reverse_diff_is_empty():
     mod = _load()
     assert mod.reverse_diff(mod.INVENTORY, _real_curated(mod)) == []
-    # 不硬编码 275 / 6：上游新增 helper 且已登记 allowlist 是合法演进。
-    # 只锁自洽关系：inventory 条目数 == 目录函数数 + 内部 helper 数。
+    # 不硬编码 275 / 6：上游新增 helper/待收编面且已登记 allowlist 是合法演进。
+    # 只锁自洽关系：inventory 条目数 == 目录函数数 + 内部 helper 数 + 待收编面数。
     curated = _real_curated(mod)
-    assert len(mod.INVENTORY["functions"]) == len(curated) + len(mod.INTERNAL_HELPERS)
+    assert (len(mod.INVENTORY["functions"])
+            == len(curated) + len(mod.INTERNAL_HELPERS) + len(mod.DEFERRED_SURFACES))
     assert mod.INVENTORY["function_count"] == len(mod.INVENTORY["functions"])
 
 
@@ -46,6 +47,24 @@ def test_stale_allowlist_entry_is_rejected():
     errors = mod.reverse_diff(mod.INVENTORY, _real_curated(mod),
                               helpers=mod.INTERNAL_HELPERS | {"segments.gone"})
     assert any("segments.gone" in e for e in errors)
+
+
+def test_deferred_surface_not_in_inventory_is_rejected():
+    """待收编清单必须随 inventory 收敛：已收编/上游删除的名字留在清单即报错。"""
+    mod = _load()
+    errors = mod.reverse_diff(mod.INVENTORY, _real_curated(mod),
+                              deferred=mod.DEFERRED_SURFACES | {"kline.gone"})
+    assert any("kline.gone" in e for e in errors)
+
+
+def test_unregistered_public_surface_is_still_rejected():
+    """DEFERRED 不是兜底桶：未登记的新公开面仍要被拦下。"""
+    mod = _load()
+    inventory = copy.deepcopy(mod.INVENTORY)
+    inventory["functions"].append({"name": "kline.brand_new", "params": []})
+    inventory["function_count"] += 1
+    errors = mod.reverse_diff(inventory, _real_curated(mod))
+    assert len(errors) == 1 and "kline.brand_new" in errors[0]
 
 
 def test_function_count_mismatch_is_rejected():
