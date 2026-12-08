@@ -4,6 +4,7 @@ __pycache__/
 build/
 dist/
 .pytest_cache/
+.DS_Store
 .venv/
 .env
 .internal/
@@ -16,3 +17,5 @@ htmlcov/
 .internal/audit-cache/
 .virtual_documents/
 .ipynb_checkpoints/
+# 临时生成的配图/封面（可复现产物，不入库）
+generated-images/

@@ -134,6 +134,7 @@ ALLOWED_PATHS = {
     "server.json",
     "glama.json",
     "requirements-dev.lock",
+    ".pre-commit-config.yaml",
     ".gitignore",
 }
 
