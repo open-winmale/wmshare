@@ -19,12 +19,18 @@ name: release
 #     publish-pypi 保证门禁红时既不建 Release 也不上传 PyPI。
 #   * 门禁清单与 ci.yml 的 gates job 保持同款（离线部分）；live 审计需 Secrets，
 #     不放这里；
-#   * MCP registry 上架仍是人工步骤（JWT 短时效、每次发布前重新登录），
-#     流程见 MAINTAINERS.md。
+#   * MCP registry 上架由 publish-mcp-registry job 自动完成（2026-12-08 起，
+#     OIDC 免 token）；旧人工流程存档见 MAINTAINERS.md。
 
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      versions:
+        description: "逗号分隔的待回填版本（如 4.19.2,4.20.0）；留空 = 发布当前 HEAD 的 server.json"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -35,6 +41,7 @@ jobs:
     # 目的不是替代 CI（tag 通常来自已绿的 main），而是防「tag 打在未过 CI 的
     # 提交上」或「CI 绿了但生成物/目录在发版分支上已漂移」这两类事故——发布件
     # 一旦上传 PyPI 不可撤回，代价远高于多跑两分钟。
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
@@ -85,6 +92,7 @@ jobs:
 
   release:
     needs: gates
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
@@ -111,6 +119,7 @@ jobs:
 
   publish-pypi:
     needs: release
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -134,3 +143,63 @@ jobs:
           TWINE_USERNAME: __token__
           TWINE_PASSWORD: ${{ secrets.PYPI_TOKEN }}
         run: python -m twine upload --non-interactive --skip-existing dist/*
+
+  publish-mcp-registry:
+    # MCP Registry 自动同步（2026-12-08 加）：此前是人工步骤——设备码流程无人
+    # 值守必废（9 分钟超时）、gho_ OAuth token 被 registry 硬拒（只收 ghp_/
+    # github_pat_）、组织命名空间 io.github.open-winmale 又要求读组织角色的
+    # 凭证——于是 4.19.2～4.22.0 五个版本漏发（PyPI 在架而 registry 停在
+    # 4.18.0）。改走 GitHub Actions OIDC：身份自带 repo 归属上下文，可发布
+    # 组织命名空间，免任何 token。needs 链保证 PyPI 上架成功后才登记
+    # （registry 的 packages[].version 指向 PyPI 包，反向错位不可接受）。
+    # workflow_dispatch + inputs.versions 是回填通道：逐 tag 取真实 server.json
+    # （避免手工拼变体），校验 version 一致防手滑。
+    needs: publish-pypi
+    if: >-
+      always() && (
+        (github.event_name == 'push' && needs.publish-pypi.result == 'success') ||
+        github.event_name == 'workflow_dispatch'
+      )
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch all tags (backfill needs historical server.json)
+        run: git fetch --tags --force
+
+      - name: Install mcp-publisher (pinned official release)
+        run: |
+          curl -fsSL -o /tmp/mp.tgz \
+            https://github.com/modelcontextprotocol/registry/releases/download/v1.8.23/mcp-publisher_linux_amd64.tar.gz
+          tar -xzf /tmp/mp.tgz -C /usr/local/bin mcp-publisher
+          mcp-publisher --version
+
+      - name: Login via OIDC
+        run: mcp-publisher login github-oidc
+
+      - name: Publish (tag push) / backfill (workflow_dispatch)
+        env:
+          VERSIONS: ${{ inputs.versions }}
+        run: |
+          if [ -z "$VERSIONS" ]; then
+            echo "== publish HEAD server.json =="
+            mcp-publisher publish server.json
+          else
+            for V in $(echo "$VERSIONS" | tr ',' ' '); do
+              V="$(echo "$V" | xargs)"
+              [ -z "$V" ] && continue
+              echo "== publish $V =="
+              git show "v$V:server.json" > "/tmp/server-$V.json"
+              declared="$(python -c "import json;print(json.load(open('/tmp/server-$V.json'))['version'])")"
+              if [ "$declared" != "$V" ]; then
+                echo "::error::tag v$V 的 server.json version=$declared 与请求版本不一致，拒绝发布"
+                exit 1
+              fi
+              mcp-publisher publish "/tmp/server-$V.json"
+            done
+          fi
