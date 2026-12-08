@@ -205,7 +205,7 @@ def test_batch_all_skips_chunking_for_native_route():
 def test_batch_all_non_native_still_chunks():
     c = make_client()
     codes = [f"{i:06d}" for i in range(5691)]
-    res = c.batch_all("kline.query_bars", codes)
+    c.batch_all("kline.query_bars", codes)
     assert c.session.eval_calls == 12
 
 

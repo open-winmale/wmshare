@@ -9,10 +9,10 @@ import pytest
 
 from wmshare import DataError, UsageError
 from wmshare.api import (
-    BacktestApi,
     COMPOSITE_METHODS,
     FRIENDLY_INDEX,
     FRIENDLY_NAMESPACES,
+    BacktestApi,
 )
 from wmshare.catalog import load
 from wmshare.client import Client
@@ -248,10 +248,9 @@ def test_public_surface_is_cli_facade():
     """公开入口是 cli.backtest 门面（1.16.0 注册），wmshare.backtest 只是纯计算内核。"""
     import inspect
 
-    import wmshare
-    import wmshare.backtest as kernel
-
     from replay_client import replay_client
+
+    import wmshare.backtest as kernel
     cli = replay_client()
     assert "backtest" in dir(cli), "cli 命名空间缺 backtest（门面未暴露）"
     sig = inspect.signature(BacktestApi.run)

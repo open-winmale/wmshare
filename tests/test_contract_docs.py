@@ -69,7 +69,6 @@ def test_errors_doc_snippet_imports_resolve():
     只比较「生成器输出 == 文档」，生成器把错行硬编码进去了，门禁永远绿。
     这里独立执行 import 语句并校验用到的模块都已导入。
     """
-    import ast
 
     text = (DOCS / "ERRORS.md").read_text(encoding="utf-8")
     blocks = re.findall(r"```python\n(.*?)```", text, re.S)

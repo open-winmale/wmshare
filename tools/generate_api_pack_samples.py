@@ -30,8 +30,12 @@ sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(REPO / "tools"))
 
 from gen_api_docs import (  # noqa: E402
-    API_PACK_OUT, API_PACK_SAMPLES, SAMPLE_ROW_CAP, SAMPLE_TEXT_CAP,
-    _attempt_kwargs_list, _json_safe,
+    API_PACK_OUT,
+    API_PACK_SAMPLES,
+    SAMPLE_ROW_CAP,
+    SAMPLE_TEXT_CAP,
+    _attempt_kwargs_list,
+    _json_safe,
 )
 
 from wmshare.client import Client  # noqa: E402
@@ -171,7 +175,6 @@ def main() -> int:
                 lazy[kind] = Client.from_env(**kw)
             return lazy[kind]
 
-        by_key = {s["key"]: s for s in samples}
         for s in pending:
             key = s["key"]
             try:

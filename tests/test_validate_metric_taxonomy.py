@@ -7,8 +7,8 @@ from pathlib import Path
 
 import yaml
 
-from tools import validate_metric_taxonomy as V
 from tools import extract_metric_taxonomy as E
+from tools import validate_metric_taxonomy as V
 
 REPO = Path(__file__).resolve().parents[1]
 CATALOG = REPO / "src" / "wmshare" / "_catalog"

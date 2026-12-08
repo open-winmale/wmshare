@@ -20,7 +20,7 @@ SAMPLES = {
     # indicator.history（4.21.0）拒绝 _LAST 截面码（滑期恒定=静默错数据）——
     # 样例码必须用报告期口径码；_LAST 码的守护语义由 test_indicator_* 专项断言
     "code": "$PE_TTM", "codes": ["$PE_TTM", "$ROE_TTM"],
-    "begin": "2026-01-01", "end": "2026-03-31",
+    "end": "2026-03-31",
     "from_date": "2026-01-01", "to_date": "2026-03-31",
     "domain": "fin.income_statement", "type_key": "annual", "kind": "annual",
     "idx": None, "key": "index.hs300", "keys": ["index.hs300"],
@@ -30,7 +30,7 @@ SAMPLES = {
     "opts": {"scope": "合并", "n": 2}, "fields": ["percent"],
     "fut_code": "cn.RB.SHF", "fut_symbol": "cn.RB.SHF", "field": "close",
     "date": "2026-03-31", "n": 5, "curve_name": "中债国债收益率曲线",
-    "tenor": "10年", "brand": "比亚迪", "manufacturer": "比亚迪", "category": "回购",
+    "tenor": "10年", "brand": "比亚迪", "manufacturer": "比亚迪",
     # pdf_doc 读面要求 file_key/source_url 至少给一个（2026-11-24 前置校验）
     "file_key": "24ee091286398acebd9c44f354b64b8a73f8522f",
     # daily_basic_multi（2026-11-19）显式要求 list/tuple，空数组会被拒；

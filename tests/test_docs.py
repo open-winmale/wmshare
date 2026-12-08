@@ -17,8 +17,13 @@ from pathlib import Path
 
 import pytest
 
-from wmshare.api import (COMPOSITE_METHODS, FRIENDLY_INDEX, FRIENDLY_NAMESPACES,
-                         GENERATED_NAMESPACES, _FRIENDLY_NS_TO_CATALOG)
+from wmshare.api import (
+    _FRIENDLY_NS_TO_CATALOG,
+    COMPOSITE_METHODS,
+    FRIENDLY_INDEX,
+    FRIENDLY_NAMESPACES,
+    GENERATED_NAMESPACES,
+)
 from wmshare.catalog import load
 
 REPO = Path(__file__).resolve().parents[1]

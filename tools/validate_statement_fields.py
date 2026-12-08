@@ -28,7 +28,6 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any
 
 import yaml
 
@@ -222,7 +221,7 @@ def validate(registry: dict, metrics: dict, taxonomy: dict) -> list[str]:
             if a not in ids:
                 errors.append(f"note_codes[{code}]: anchor {a!r} 不是已登记条目")
 
-    for idx, item in enumerate(items):
+    for _idx, item in enumerate(items):
         for c in item.get("note_code") or []:
             if c not in code_seen:
                 errors.append(f"items[{item.get('id')}]: note_code {c!r} 未登记")

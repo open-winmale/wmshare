@@ -11,8 +11,7 @@ import tempfile
 from pathlib import Path
 
 import wmshare
-from wmshare import export
-from wmshare import WmshareError
+from wmshare import WmshareError, export
 
 
 def main(cli=None) -> None:

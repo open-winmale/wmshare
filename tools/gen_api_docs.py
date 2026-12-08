@@ -26,14 +26,32 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _introspect import (  # noqa: E402
-    COMPOSITE_EXAMPLES, COMPOSITE_NOTES, EXAMPLE_VALUES, FALLBACK_RETURNS,
-    METHOD_EXAMPLE_VALUES, RETURNS_OVERRIDES, SYMBOL_EXAMPLES, field_cn,
-    is_internal_catalog_name, method_doc, method_example, method_params,
-    return_shape_for, underlying_fn,
+    COMPOSITE_EXAMPLES,
+    COMPOSITE_NOTES,
+    EXAMPLE_VALUES,
+    FALLBACK_RETURNS,
+    METHOD_EXAMPLE_VALUES,
+    RETURNS_OVERRIDES,
+    SYMBOL_EXAMPLES,
+    field_cn,
+    is_internal_catalog_name,
+    method_doc,
+    method_example,
+    method_params,
+    return_shape_for,
+    underlying_fn,
 )
+
 from wmshare.api import (  # noqa: E402
-    CHAPTER_GROUPS, CHAPTERS, COMPOSITE_METHODS, DOC_META, DOC_SPEC,
-    FRIENDLY_GROUPS, FRIENDLY_INDEX, FRIENDLY_NAMESPACES)
+    CHAPTER_GROUPS,
+    CHAPTERS,
+    COMPOSITE_METHODS,
+    DOC_META,
+    DOC_SPEC,
+    FRIENDLY_GROUPS,
+    FRIENDLY_INDEX,
+    FRIENDLY_NAMESPACES,
+)
 from wmshare.catalog import catalog_dir, load  # noqa: E402
 
 DOMAINS = catalog_dir() / "domains"
@@ -236,7 +254,7 @@ def sdk_example(fn: dict, inv: dict) -> str:
     vals = [_py_literal(a) for a in args]
     if not all(v is not None for v in vals):
         return ""
-    kw = ", ".join(f"{n}={v!r}" for n, v in zip(names, vals))
+    kw = ", ".join(f"{n}={v!r}" for n, v in zip(names, vals, strict=False))
     return f'cli.call("{fn["name"]}"{", " + kw if kw else ""})'
 
 
@@ -681,8 +699,8 @@ def client_batch_section(total_fn: int) -> list[str]:
     """Client 批量方法章：签名随源码实时取，天然不漂移。"""
     import inspect
 
-    from wmshare.client import Client
     import wmshare
+    from wmshare.client import Client
 
     # 全市场代码池随包增长：批量请求数动态派生，杜绝「5,691 家 / 12 次」硬编码漂移。
     n_cn = wmshare.load().stats()["symbols"]["cn"]
@@ -870,13 +888,13 @@ def build() -> str:
         "```",
         "",
         "| 方法 | 说明 |", "|---|---|",
-        f"| `cat.function(name)` | 函数合同：params / returns_shape / 单位与守护声明 / 示例 |",
+        "| `cat.function(name)` | 函数合同：params / returns_shape / 单位与守护声明 / 示例 |",
         "| `cat.domain(id)` | 域合同：描述 / 单位口径 / notes |",
         "| `cat.metric(code)` | 指标条目（精选组带单位与守护声明） |",
         "| `cat.metric_meta(code)` | 精选指标的单位换算 / 量级守护声明 |",
         "| `cat.metric_groups()` | 全部指标组摘要（id / cn / 数量） |",
         "| `cat.metrics_in_group(group)` | 组内全部精选指标 |",
-        f"| `cat.search(query, kind=, limit=)` | 函数 + 指标混合检索（kind: all/function/metric） |",
+        "| `cat.search(query, kind=, limit=)` | 函数 + 指标混合检索（kind: all/function/metric） |",
         "| `cat.functions_by_domain()` | 域 → 函数名清单 |",
         "| `cat.namespaces()` | 全部 XS 命名空间 |",
         "| `cat.inventory_params(name)` | 底层签名参数（L1 精简条目兜底） |",

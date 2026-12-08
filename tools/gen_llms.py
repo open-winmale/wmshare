@@ -224,8 +224,14 @@ def _domain_line(domain: dict, facade: list[str]) -> str:
 def build_llms_txt() -> str:
     import wmshare
     from wmshare.api import (
-        CHAPTER_GROUPS, CHAPTERS, COMPOSITE_METHODS, FRIENDLY_GROUPS,
-        FRIENDLY_INDEX, FRIENDLY_NAMESPACES, _FRIENDLY_NS_TO_CATALOG)
+        _FRIENDLY_NS_TO_CATALOG,
+        CHAPTER_GROUPS,
+        CHAPTERS,
+        COMPOSITE_METHODS,
+        FRIENDLY_GROUPS,
+        FRIENDLY_INDEX,
+        FRIENDLY_NAMESPACES,
+    )
 
     cat = wmshare.load()
     stats = cat.stats()
@@ -241,7 +247,6 @@ def build_llms_txt() -> str:
             if d["id"] == cat_ns or d["id"].endswith("." + cat_ns):
                 facade_by_domain.setdefault(d["id"], []).append(ns)
                 break
-    by_domain = cat.functions_by_domain()
 
     out = [
         "# wmshare",

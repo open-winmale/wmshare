@@ -13,7 +13,6 @@ import shutil
 import subprocess
 import sys
 
-
 CLIENT_CONFIG = {
     "mcpServers": {
         "wmshare": {

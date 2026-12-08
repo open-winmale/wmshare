@@ -6,6 +6,7 @@
 ## 门禁（提交前全部跑一遍，CI 同款）
 
 ```bash
+ruff check .                          # lint（语法/未定义名/未使用/导入序/bugbear）
 python tools/check_leak.py            # 泄漏 / 竞品名 / 凭证字面量
 python tools/validate_catalog.py      # 目录合同 + 防编造
 python tools/extract_metric_taxonomy.py --check  # 指标适配层 sidecar 漂移

@@ -8,7 +8,13 @@
 from __future__ import annotations
 
 from wmshare import (
-    AuthError, CatalogError, Client, WmshareError, LimitError, UsageError, load,
+    AuthError,
+    CatalogError,
+    Client,
+    LimitError,
+    UsageError,
+    WmshareError,
+    load,
 )
 
 

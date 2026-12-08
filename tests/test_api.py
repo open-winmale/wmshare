@@ -1,8 +1,8 @@
 """友好 API 层测试：注册表同步、命名统一、调用翻译（mock 传输，不联网）。"""
 import inspect
 
-import pytest
 import pandas as pd
+import pytest
 
 from wmshare.api import FRIENDLY_INDEX, FRIENDLY_NAMESPACES
 from wmshare.catalog import load
@@ -350,10 +350,10 @@ def test_getattr_delegates_catalog_functions(cli):
 def test_getattr_rejects_non_catalog_names(cli):
     """目录之外的名字显式 AttributeError，且提示可发现性入口。"""
     with pytest.raises(AttributeError, match="cat.search"):
-        cli.kline.no_such_fn
+        cli.kline.no_such_fn  # noqa: B018
     # 双下划线永不委托（不干扰 pickle/copy 等协议探测）
     with pytest.raises(AttributeError):
-        cli.kline.__deepcopy__
+        cli.kline.__deepcopy__  # noqa: B018
 
 
 def test_dividend_screeners_promoted(cli):
@@ -383,7 +383,7 @@ def test_screener_translation(cli):
     cli.screener.screen_above_ma120("600519")
     assert last_xs(cli) == ['return kline.screen_above_ma120("600519")']
     with pytest.raises(AttributeError, match="cat.search"):
-        cli.screener.no_such_fn
+        cli.screener.no_such_fn  # noqa: B018
 
 
 def test_screener_top_movers_limit_clamped(cli):

@@ -376,9 +376,9 @@ def _load_units(catalog: Catalog) -> dict[str, dict[str, Any]]:
 
 
 def _flat_reason(row: dict[str, Any]) -> str | None:
-    for field in _UNKNOWN_FIELDS:
-        if row.get(field) == "unknown":
-            return f"{field}=unknown"
+    for fname in _UNKNOWN_FIELDS:
+        if row.get(fname) == "unknown":
+            return f"{fname}=unknown"
     if "unknown" in (row.get("caliber") or []):
         return "caliber=unknown"
     return None

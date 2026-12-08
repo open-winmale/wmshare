@@ -76,7 +76,7 @@ def main(cli=None) -> None:
     # ---- 强赎观测（board 行内直读，服务端 30 交易日窗计数）----
     active = sorted([r for r in traded if isinstance(r.get("callHits"), (int, float))
                      and r["callHits"] > 0], key=lambda r: -r["callHits"])
-    print(f"\n--- 强赎观测（callHits = 近窗满足天数；勿以单日价判定已满足，15/30 规则另行判读）---")
+    print("\n--- 强赎观测（callHits = 近窗满足天数；勿以单日价判定已满足，15/30 规则另行判读）---")
     print(f"  近窗已满足天数 >0 的 {len(active)} 只")
     for r in active[:5]:
         print(f"    {r.get('bondName')}（{r['bondCode']}）{int(r['callHits'])} 天（触发价 {r.get('redeemTrig')}）")
@@ -113,7 +113,7 @@ def main(cli=None) -> None:
         sample = next(f for f in pool if f["id"] == "mean_dl")
         print(f"  事实样例 mean_dl = {sample['value_text']} "
               f"（sources={sample['sources']}，as_of={sample['as_of']}）")
-        print(f"  榜单前 3：" + "、".join(t["bondName"] for t in (payload.get("top") or [])[:3]))
+        print("  榜单前 3：" + "、".join(t["bondName"] for t in (payload.get("top") or [])[:3]))
 
         art = cli.cbond.article(payload)
         print(f"\n--- cli.cbond.article()：源稿 {len(art['source'])} 字符 ---")

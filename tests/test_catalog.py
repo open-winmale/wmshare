@@ -146,8 +146,9 @@ def test_version_single_source_of_truth():
 
 def test_catalog_shipped_inside_package():
     """独立性合同：目录数据必须随包分发（pip 安装后离线可用，不依赖仓库/内部工程）。"""
-    import wmshare.catalog as catmod
     from pathlib import Path
+
+    import wmshare.catalog as catmod
     pkg_root = Path(catmod.__file__).resolve().parent
     cdir = catmod.catalog_dir()
     assert cdir == pkg_root / "_catalog"

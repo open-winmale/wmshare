@@ -372,7 +372,8 @@ def build_facts(rows: list[dict], events: Iterable[dict], as_of: str, *,
         common = {"subject": name, "window": "快照", "as_of": as_of,
                   "sources": [sid], "used_in": ["双低榜"]}
 
-        def add(fid: str, metric: str, vt: str, vn: Any, unit: str, *, note: str = "",
+        def add(fid: str, metric: str, vt: str, vn: Any, unit: str, *,
+                common: dict = common, code: str = code, note: str = "",
                 status: str = "SINGLE_SOURCE", used_in: list[str] | None = None) -> None:
             d = dict(common, id=f"{fid}_{code}", metric=metric, value_text=vt, value_num=vn,
                      unit=unit, status=status)

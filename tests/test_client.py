@@ -4,7 +4,6 @@ FakeSession 复现 OpenAPI 合同：
   POST /v1/oauth/token      → {"data": {"access_token": ..., "expires_in": ...}}
   POST /v1/analysis/xs/eval → {"success": true, "data": {"result": ...}}
 """
-import json
 import threading
 
 import pandas as pd
@@ -12,7 +11,6 @@ import pytest
 
 from wmshare.catalog import load
 from wmshare.client import Client, WmshareError, _xs_literal
-from wmshare.client import LimitError
 from wmshare.errors import ApiError, UsageError
 
 
@@ -110,7 +108,7 @@ def test_auto_require_for_unpreloaded_ns(client):
     # 预载域不补 require
     client.call("kline.query_last", sym="600519")
     lines = last_eval(client)["json"]["xs_lines"]
-    assert not any(l.startswith("xs.require") for l in lines)
+    assert not any(line.startswith("xs.require") for line in lines)
 
 
 def test_param_validation(client):
@@ -248,7 +246,7 @@ def test_object_param_serialized(client):
 def test_namespace_facade(client):
     # 内部命名空间不经属性直达，但底层直调仍可用（cli.statements.audit 依赖它）
     with pytest.raises(AttributeError, match="内部实现"):
-        client.rptdom
+        client.rptdom  # noqa: B018
     client.call("rptdom.statement", sym="600519", domain="fin.income_statement")
     xs = last_eval(client)["json"]["xs_lines"]
     assert xs[0] == 'xs.require("sys/rptdom/init.xs")'
@@ -417,7 +415,7 @@ def test_batch_iter_skip_records_structured_error(client, monkeypatch):
     keys = ["batch#1[0:1]", "batch#2[1:2]"]
     assert all(part.error_details[key].code == "isolated"
                and not part.error_details[key].retryable
-               for part, key in zip(parts, keys))
+               for part, key in zip(parts, keys, strict=False))
 
 
 def test_us_symbol_suffix_canonicalized_everywhere():
@@ -718,7 +716,9 @@ def test_kline_last_raw_and_batch(client):
 # ---- 服务端版本提示 X-WM-SDK-Upgrade ----
 
 from wmshare.client import (  # noqa: E402  (顶部已 import 其它 client 符号)
-    _UPGRADE_HINT_SEEN, _parse_sdk_upgrade_header, _semver_tuple,
+    _UPGRADE_HINT_SEEN,
+    _parse_sdk_upgrade_header,
+    _semver_tuple,
 )
 
 

@@ -28,7 +28,7 @@ def main(cli: Any = None) -> None:
     snap = cli.fx.rate("USD")
     if snap:
         print(f"  {snap['date']}  中间价={snap['middle']}  汇买价={snap['buy']}")
-        print(f"  自查：数值应在 6~8 区间；若看到 600+ 说明读的是未归一的每 100 外币原值")
+        print("  自查：数值应在 6~8 区间；若看到 600+ 说明读的是未归一的每 100 外币原值")
     else:
         print("  无数据（币种不在库）")
 

@@ -97,8 +97,8 @@ def _check(args: argparse.Namespace) -> int:
 
 
 def _doctor(args: argparse.Namespace) -> int:
-    from wmshare.mcp.core import credential_status, credential_values
     from wmshare.client import Client
+    from wmshare.mcp.core import credential_status, credential_values
 
     creds = credential_status()
     market = args.market or credential_values()["WMSHARE_MARKET"] or "cn"

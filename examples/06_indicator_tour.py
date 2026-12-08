@@ -54,4 +54,4 @@ if __name__ == "__main__":
     except wmshare.WmshareError as e:
         # 错误消息自带修复步骤（凭证/限流/参数合同），打印原文即可定位
         print(f"取数失败：{e}")
-        raise SystemExit(1)
+        raise SystemExit(1) from None

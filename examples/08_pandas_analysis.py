@@ -6,7 +6,6 @@
 文档：docs/GUIDE.md（pandas）
 """
 import wmshare
-from wmshare import Client
 
 
 def main(cli=None) -> None:

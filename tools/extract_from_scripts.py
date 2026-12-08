@@ -123,7 +123,7 @@ RPTDOM_KEEP = frozenset({
 
 # 第三方数据商/竞品名 → 中性词的净化映射：词表本身即第三方痕迹，不入库，
 # 存放在 .internal/extract_sanitize.json（本地存在时启用；CI 无上游树本就跳过本工具）
-import json as _json
+import json as _json  # noqa: E402
 
 _internal_map = Path(__file__).resolve().parents[1] / ".internal" / "extract_sanitize.json"
 _SANITIZE_MAP_BLOB = (

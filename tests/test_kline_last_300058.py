@@ -19,7 +19,7 @@ import pytest
 import wmshare
 from wmshare.catalog import load
 from wmshare.client import Client
-from wmshare.errors import AuthError, UsageError
+from wmshare.errors import AuthError
 
 SYM = "300058"
 FIELDS = {"sas", "date", "open", "high", "low", "close", "volume", "amount", "percent"}

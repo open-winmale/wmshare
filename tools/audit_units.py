@@ -196,7 +196,6 @@ def _classify_field(field: str, nums: list[float], token: str | None,
                     cn_hint: str, range_hi: float | None = None) -> tuple[str, str]:
     """返回 (verdict, 说明)。nums 为 native 口径实测值。"""
     med = statistics.median(nums) if nums else 0.0
-    hint = cn_hint.lower()
     name_l = field.lower()
     ratio_named = any(h in name_l for h in RATIO_NAME_HINTS)
 
@@ -555,7 +554,7 @@ def main(argv: list[str] | None = None) -> int:
           f"{cli.catalog.stats().get('upstream_rev')}")
 
     universe = [s.strip() for s in args.universe.split(",") if s.strip()]
-    for i, sym in enumerate(universe):
+    for _i, sym in enumerate(universe):
         try:
             audit_symbol(rep, cli, sym)
         except wmshare.WmshareError as e:

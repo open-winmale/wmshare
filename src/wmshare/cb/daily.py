@@ -15,13 +15,11 @@
 """
 from __future__ import annotations
 
-import time
 from datetime import date, datetime
 from typing import Any
 
 from . import facts as F
 from . import rules as R
-
 
 __all__ = ["DailyConfig", "fetch_snapshot", "run_daily", "CURVES"]
 

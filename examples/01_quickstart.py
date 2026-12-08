@@ -36,7 +36,7 @@ def main(cli=None) -> None:
 
     # ---- 信息披露 ----
     notices = cli.notice.list(SYMBOL, window="3m", limit=3)
-    print(f"近 3 个月公告（前 3 条）：")
+    print("近 3 个月公告（前 3 条）：")
     for n in notices.to_dict("records"):
         print(f"  {n.get('date', '')}  {str(n.get('title', ''))[:40]}")
 
@@ -69,4 +69,4 @@ if __name__ == "__main__":
     except wmshare.WmshareError as e:
         # 401/403/429 等会在这里直接显示 AppID 申请步骤，而不是裸 traceback。
         print(f"取数失败：{e}")
-        raise SystemExit(1)
+        raise SystemExit(1) from None

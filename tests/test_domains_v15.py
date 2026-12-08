@@ -15,7 +15,7 @@ from typing import Any
 
 import pytest
 
-from wmshare.api import FRIENDLY_INDEX, FRIENDLY_NAMESPACES, _FRIENDLY_NS_TO_CATALOG
+from wmshare.api import _FRIENDLY_NS_TO_CATALOG, FRIENDLY_INDEX, FRIENDLY_NAMESPACES
 from wmshare.catalog import load
 from wmshare.units import CONVERSIONS, apply_units
 
@@ -243,7 +243,7 @@ def test_facade_registered_and_delegates(cli, domain):
         assert callable(delegate), f"{ns}.{short} 应可动态委托"
         assert delegate.__name__ == short
     with pytest.raises(AttributeError):
-        getattr(facade, "no_such_catalog_function")
+        facade.no_such_catalog_function  # noqa: B018
 
 
 @pytest.mark.parametrize("domain", DOMAIN_IDS)
@@ -265,7 +265,6 @@ def test_explicit_method_generates_script(cli, domain):
 @pytest.mark.parametrize("domain", sorted(NORMALIZE_DOMAINS))
 def test_low_level_call_normalizes(cli, domain):
     """底层 call：声明 normalize_with 的函数生成 `return fmt(__r)` 脚本形态。"""
-    ns = NEW_DOMAINS[domain]["ns"]
     normalized = [n for n in domain_fns(domain) if CAT.function(n).get("normalize_with")]
     assert normalized, domain
     name = sorted(normalized)[0]

@@ -8,7 +8,6 @@
 from __future__ import annotations
 
 import pytest
-
 from replay_client import replay_client
 
 WEEKS = 120

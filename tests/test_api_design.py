@@ -9,8 +9,13 @@ import wmshare
 from wmshare.catalog import load
 from wmshare.client import BatchResult, Client, normalize_symbol
 from wmshare.errors import (
-    ApiError, AuthError, CatalogError, WmshareError, LimitError, TransportError,
+    ApiError,
+    AuthError,
+    CatalogError,
+    LimitError,
+    TransportError,
     UsageError,
+    WmshareError,
 )
 
 

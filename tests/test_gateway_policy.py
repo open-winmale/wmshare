@@ -13,6 +13,7 @@ import pytest
 pytest.importorskip("mcp")
 
 from fake_client import fake_runtime  # noqa: E402
+
 from wmshare.api import COMPOSITE_METHODS, FRIENDLY_INDEX  # noqa: E402
 from wmshare.errors import LimitError  # noqa: E402
 from wmshare.mcp import apis, core, tools  # noqa: E402

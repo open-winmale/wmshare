@@ -5,8 +5,12 @@ from __future__ import annotations
 import pytest
 
 from wmshare.errors import DataError
-from wmshare.units import _check_breadth_alive, _check_hsgt_identity
-from wmshare.units import _check_mf_market_identity, _check_price_step_change
+from wmshare.units import (
+    _check_breadth_alive,
+    _check_hsgt_identity,
+    _check_mf_market_identity,
+    _check_price_step_change,
+)
 
 
 class TestHsgtIdentity:

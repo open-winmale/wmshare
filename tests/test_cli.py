@@ -183,6 +183,7 @@ def test_screen_fields_on_public_client_warns_but_proceeds(capsys, monkeypatch):
     警告不写具体额度数字：免注册额度由服务端按来源网络统一核算，客户端不知道、
     也不该编一个数（旧文案写死的「50 万 EC」是匿名凭据时代的口径）。"""
     import types as _t
+
     from wmshare import WmshareError
 
     calls = {}

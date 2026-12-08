@@ -28,9 +28,8 @@ import argparse
 import json
 import re
 import sys
-from pathlib import Path
-
 import tomllib
+from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 INIT = REPO / "src" / "wmshare" / "__init__.py"
@@ -133,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
     if mismatches:
         bad = {where for where, _ in mismatches}
         print("check_version FAIL：版本声明不一致（逐处实际值如下）", file=sys.stderr)
-        for where, (got, ok) in sources.items():
+        for where, (got, _ok) in sources.items():
             print(f"  {'✗' if where in bad else '·'} {where}: {got}", file=sys.stderr)
         for where, got, expected in security_rows:
             print(f"  {'✗' if where in bad else '·'} {where}: {got}（应为 {expected}）",

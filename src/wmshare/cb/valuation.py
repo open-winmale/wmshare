@@ -60,7 +60,6 @@ _RE_REDEEM = re.compile(r"到期赎回[^。；]*?(\d{2,3}(?:\.\d+)?)\s*元")
 
 def remaining_years(expire_date: str | None, as_of: str | None) -> float | None:
     """剩余年限（自然日 / 365）。任一日期缺失返回 None。"""
-    from datetime import date, datetime
 
     def _d(s: str | None) -> date | None:
         if not s:
@@ -197,7 +196,7 @@ def _flows(row: dict, years: float, redeem: float,
         n = _periods(years, len(sched))
         rates = sched[len(sched) - n:]
         times = [years - (len(rates) - 1 - i) for i in range(len(rates))]
-        flows = [(float(t), 100.0 * r / 100.0 * (1 - tax)) for t, r in zip(times, rates[:-1])]
+        flows = [(float(t), 100.0 * r / 100.0 * (1 - tax)) for t, r in zip(times, rates[:-1], strict=False)]
         flows.append((years, redeem + 100.0 * rates[-1] / 100.0 * (1 - tax)))
         return flows, "schedule"
     cur = row.get("couponIr")
@@ -307,7 +306,7 @@ def interp_curve(curve: dict[float, float], years: float) -> float | None:
         return pts[0][1]
     if years >= pts[-1][0]:
         return pts[-1][1]
-    for (t0, r0), (t1, r1) in zip(pts, pts[1:]):
+    for (t0, r0), (t1, r1) in zip(pts, pts[1:], strict=False):
         if t0 <= years <= t1:
             if t1 == t0:
                 return r0

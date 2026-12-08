@@ -13,7 +13,10 @@ from wmshare.catalog import load
 from wmshare.client import Client
 from wmshare.errors import ApiError, AuthError, LimitError, StreamResetError, UsageError
 from wmshare.notice_stream import (
-    MAX_LIMIT, MarketProgress, NoticePoller, NoticeStreamEvent,
+    MAX_LIMIT,
+    MarketProgress,
+    NoticePoller,
+    NoticeStreamEvent,
 )
 
 

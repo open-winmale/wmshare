@@ -23,7 +23,6 @@ from wmshare.errors import (
     WmshareError,
 )
 from wmshare.mcp.constants import (
-    COMPANY_BLOCKS,
     CONSOLE_URL,
     CREDENTIAL_PATH,
     DEFAULT_MARKET,
@@ -32,7 +31,6 @@ from wmshare.mcp.constants import (
     MAX_ROWS,
     SOURCE,
 )
-
 
 #: MCP 工具统一返回信封——wire 级 outputSchema 的单一事实源。``server.protocol``
 #: 就地覆写工具返回注解为本类后，FastMCP（mcp≥1.10）据此生成字段级 outputSchema，
@@ -575,7 +573,6 @@ def batch_meta(result: BatchResult | None = None) -> dict[str, Any]:
     if result is None:
         return {}
     error_items = list(result.errors.items())
-    detail_items = list(result.error_details.items())
     return {
         "requests": result.requests,
         "requested": result.requested,

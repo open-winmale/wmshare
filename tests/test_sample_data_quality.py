@@ -201,7 +201,7 @@ def test_time_series_samples_are_date_ascending():
                 dates.append(dt.date.fromisoformat(str(row.get(dcol))[:10]))
             except (ValueError, TypeError):
                 continue
-        if len(dates) >= 2 and any(a > b for a, b in zip(dates, dates[1:])):
+        if len(dates) >= 2 and any(a > b for a, b in zip(dates, dates[1:], strict=False)):
             violations.append(f"{key}({dcol})")
     assert not violations, f"序列族样本日期非升序：{violations}"
 

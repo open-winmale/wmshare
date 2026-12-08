@@ -17,8 +17,8 @@ import re
 import threading
 import time
 import warnings
-from importlib.metadata import PackageNotFoundError, version
 from dataclasses import dataclass, field
+from importlib.metadata import version
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Iterator, NoReturn
 
@@ -32,8 +32,18 @@ from wmshare._endpoints import validate_base_url
 from wmshare._stmt_xs import infer_market
 from wmshare.catalog import Catalog, load
 from wmshare.errors import (
-    APPID_GUIDANCE, ApiError, AuthError, CatalogError, WmshareError, LimitError,
-    QUOTA_CODES, QUOTA_GUIDANCE, QuotaError, ServerError, TransportError, UsageError,
+    APPID_GUIDANCE,
+    QUOTA_CODES,
+    QUOTA_GUIDANCE,
+    ApiError,
+    AuthError,
+    CatalogError,
+    LimitError,
+    QuotaError,
+    ServerError,
+    TransportError,
+    UsageError,
+    WmshareError,
 )
 from wmshare.units import apply_units
 
@@ -772,7 +782,7 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
     elif name == "equity.query_exec_change_history":
         n = rows or p.get("limit") or 120
         out.update(ec_lo=int(n * 15), ec_hi=int(n * 120), model="measured",
-                   note=f"逐笔事件按行计费：2026-12-08 生产采样实测 10 行 180 EC（≈18/行，"
+                   note="逐笔事件按行计费：2026-12-08 生产采样实测 10 行 180 EC（≈18/行，"
                         "store 直读 limit 下推）；专业版页面口径 ≈90 EC/行为上限档")
     elif name == "equity.query_holder10_history":
         n = int(p.get("limit_periods") or 8)
@@ -1296,7 +1306,7 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
         if isinstance(s, (list, tuple)):
             n_syms = max(1, len(s))
         out.update(ec_lo=10_000 * n_syms, ec_hi=35_000 * n_syms, model="measured",
-                   note=(f"原生批量 ≈10k EC/票 + 榜内 rank 映射（2 票实测 21.7k）；"
+                   note=("原生批量 ≈10k EC/票 + 榜内 rank 映射（2 票实测 21.7k）；"
                          "deep 档 include_history=True 逐票加分红史/方案读 ≈28k/票。"
                          "批量一次调用，勿逐票循环"))
     elif name.startswith("dividend.calendar") or name.startswith("income.calendar_events"):
@@ -1315,7 +1325,7 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
             n_syms = max(1, len(s))
         out.update(ec_lo=int(8_000 * n_syms),
                    ec_hi=int(max(15_000, 720_000) * n_syms), model="measured",
-                   note=(f"热态 ≈10k~35k EC/票 线性（≤10 票一次调用）；**AT 锚点指标"
+                   note=("热态 ≈10k~35k EC/票 线性（≤10 票一次调用）；**AT 锚点指标"
                          "序列首查有冷物化惩罚，单票尖刺实测 20.8 万~72 万 EC，"
                          "复查即热**，上界按尖刺留量。次新股 K 线覆盖不足 ok=false "
                          "如实呈现"))

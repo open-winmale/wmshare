@@ -47,11 +47,6 @@ class FakeCbond:
         return self.windows.get(code, {})
 
 
-class FakeCli:
-    def __init__(self, cbond):
-        self.cbond = cbond
-
-
 class FakeMacro:
     """假 macro 命名空间：固定曲线点，记录调用（失败曲线用于验证降级）。"""
 

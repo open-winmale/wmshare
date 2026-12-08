@@ -85,7 +85,7 @@ def test_typed_dispatch(cli):
     assert xs[0] == 'xs.require("sys/rptdom/init.xs")'
     assert xs[-1] == 'return rptdom.statement("600519", "fin.income_statement", {"n": 5})'
     with pytest.raises(AttributeError, match="内部实现"):
-        cli.rptdom
+        cli.rptdom  # noqa: B018
 
 
 def test_typed_optional_param_omitted(cli):

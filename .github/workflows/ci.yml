@@ -27,6 +27,8 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Install
         run: pip install -e ".[dev]"
+      - name: Lint (ruff: syntax / undefined names / unused / import order / bugbear)
+        run: ruff check .
       - name: Leak gate (internal markers / secrets)
         run: python tools/check_leak.py
       - name: Catalog contract + anti-fabrication gate
@@ -85,8 +87,8 @@ jobs:
           /tmp/wmshare-venv/bin/python -c "import wmshare; c=wmshare.load(); s=c.stats(); assert s['domains'] >= 18 and s['functions'] >= 260 and s['metric_catalog_total'] >= 2700"
           /tmp/wmshare-venv/bin/python examples/02_catalog_tour.py > /tmp/catalog_tour.out
           grep -q "数据域：" /tmp/catalog_tour.out
-      - name: Dependency vulnerability scan (pip-audit)
-        # 供应链漏洞扫描：优先审计 hash 锁文件（requirements-dev.lock），
+      - name: Dependency vulnerability scan (pip-audit, hash lock)
+        # 供应链漏洞扫描：优先审计 hash 锁文件（requirements-dev.lock，uv 生成、
         # 缺锁文件时回退扫描已装 dev 环境。发现已知漏洞即非零退出。
         # 不用 --ignore-vuln：同一漏洞存在 PYSEC/GHSA/CVE 多源别名，逐 ID
         # 枚举会被别名击穿（1.18.x 曾在 3.10 腿踩到，1.19.0 随 3.10 出矩阵一并移除豁免表）。

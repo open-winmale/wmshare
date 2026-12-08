@@ -14,13 +14,11 @@ import types
 from pathlib import Path
 
 import pytest
-
-import wmshare
-from wmshare.errors import WmshareError
-from wmshare.errors import UsageError
-
 from fake_client import fake_client
 from replay_client import load_replay_snapshot
+
+import wmshare
+from wmshare.errors import UsageError, WmshareError
 
 REPO = Path(__file__).resolve().parents[1]
 SRC = REPO / "src"

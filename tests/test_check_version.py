@@ -31,7 +31,7 @@ def _load():
 @pytest.fixture
 def tree(tmp_path):
     """把六处声明复制到临时树，让门禁只读写副本，绝不碰仓内文件。"""
-    for attr, rel in SOURCES.items():
+    for _attr, rel in SOURCES.items():
         dest = tmp_path / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(REPO / rel, dest)

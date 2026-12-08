@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
-
 from replay_client import load_replay_snapshot, replay_client
+
 from wmshare.errors import UsageError
 
 REPO = Path(__file__).resolve().parents[1]

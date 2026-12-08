@@ -25,8 +25,17 @@
 from wmshare.catalog import Catalog, load
 from wmshare.client import BatchResult, Client, normalize_date, normalize_symbol
 from wmshare.errors import (
-    ApiError, AuthError, CatalogError, DataError, WmshareError, LimitError,
-    QuotaError, ServerError, StreamResetError, TransportError, UsageError,
+    ApiError,
+    AuthError,
+    CatalogError,
+    DataError,
+    LimitError,
+    QuotaError,
+    ServerError,
+    StreamResetError,
+    TransportError,
+    UsageError,
+    WmshareError,
 )
 from wmshare.notice_stream import NoticePoller, NoticeStreamEvent
 

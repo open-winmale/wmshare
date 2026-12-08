@@ -5,7 +5,6 @@ fmt_* 回到属性直达、单位退回原生默认）都应在这里立刻红�
 """
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 import pandas as pd
@@ -13,7 +12,7 @@ import pytest
 
 from wmshare.catalog import load
 from wmshare.client import Client, normalize_date
-from wmshare.errors import CatalogError, UsageError
+from wmshare.errors import UsageError
 
 REPO = Path(__file__).resolve().parents[1]
 

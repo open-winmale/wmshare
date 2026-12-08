@@ -6,7 +6,7 @@ import pytest
 import requests
 
 from wmshare.catalog import load
-from wmshare.client import Client, SDK_VERSION, WmshareError
+from wmshare.client import SDK_VERSION, Client, WmshareError
 from wmshare.errors import AuthError, LimitError, QuotaError
 
 

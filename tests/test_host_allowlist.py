@@ -13,8 +13,8 @@ import requests
 
 from wmshare._credentials import read_credentials_file
 from wmshare._endpoints import (
-    ALLOWED_API_HOSTS,
     ALLOW_CUSTOM_HOST_ENV,
+    ALLOWED_API_HOSTS,
     HOST_POLICY_ENV,
     validate_base_url,
 )

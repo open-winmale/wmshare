@@ -6,7 +6,7 @@
 文档：docs/GUIDE.md（单票菜谱）
 """
 import wmshare
-from wmshare import Client, WmshareError
+from wmshare import WmshareError
 
 WATCHLIST = ["600519", "000858", "601088", "600900", "601318"]  # 自选股，换成你的
 

@@ -63,10 +63,10 @@ def add_chi(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """红利健康指数 CHI = 0.35×估值 + 0.35×分红 + 0.30×现金流（候选集内 rank 标准化）。"""
     s_prr = [1.0 - v for v in _rank_pct([r["$PR_LAST"] for r in rows])]      # PRR 越低越好
     s_div = [0.5 * dv + 0.5 * payout_score(r["$BONUS_TTM_RATE_LAST"])
-             for dv, r in zip(_rank_pct([r["$BONUS_RATE_3Y_AVG_LAST"] for r in rows]), rows)]
+             for dv, r in zip(_rank_pct([r["$BONUS_RATE_3Y_AVG_LAST"] for r in rows]), rows, strict=False)]
     s_cash = _rank_pct([r["coverage"] for r in rows])                          # 覆盖倍数越高越好
     out = []
-    for r, v, d, c in zip(rows, s_prr, s_div, s_cash):
+    for r, v, d, c in zip(rows, s_prr, s_div, s_cash, strict=False):
         out.append({**r, "chi": W_VALUATION * v + W_DIVIDEND * d + W_CASHFLOW * c})
     return out
 
@@ -145,4 +145,4 @@ if __name__ == "__main__":
         main()
     except WmshareError as e:
         print(f"取数失败：{e}")   # 错误消息自带修复步骤，打印原文即可
-        raise SystemExit(1)
+        raise SystemExit(1) from None

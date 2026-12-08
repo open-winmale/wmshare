@@ -18,8 +18,7 @@ from pathlib import Path
 import pytest
 
 import wmshare
-from wmshare.api import COMPOSITE_METHODS
-from wmshare.api import FRIENDLY_INDEX, _FRIENDLY_NS_TO_CATALOG
+from wmshare.api import _FRIENDLY_NS_TO_CATALOG, COMPOSITE_METHODS, FRIENDLY_INDEX
 
 REPO = Path(__file__).resolve().parents[1]
 if str(REPO / "tools") not in sys.path:

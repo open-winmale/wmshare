@@ -111,7 +111,6 @@ def render_table(fa: Facts, out_path: str | Path, *, title_date: str,
     plt.rcParams["axes.unicode_minus"] = False
     p = fa.p
     top = p.get("top") or []
-    gates = p.get("gates") or {}
     cal = p.get("calendar") or {}
     n = max(1, len(top))
 

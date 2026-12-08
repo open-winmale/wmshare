@@ -15,16 +15,17 @@ import pytest
 
 pytest.importorskip("mcp")
 
+from fake_client import fake_runtime  # noqa: E402
+
 from wmshare.api import FRIENDLY_NAMESPACES
 from wmshare.client import BatchResult
+from wmshare.mcp import tools
 from wmshare.mcp.apis import (
-    GatewayPolicyError,
     MCP_DENIED_ROUTES,
+    GatewayPolicyError,
     api_routes,
     batchable_catalog_functions,
-    find_route,
     invoke_api,
-    route_contract,
     route_count,
 )
 from wmshare.mcp.constants import (
@@ -44,15 +45,13 @@ from wmshare.mcp.constants import (
     PDF_ACTIONS,
     SEGMENT_ACTIONS,
     STATEMENT_ACTIONS,
-    TOPLIST_ACTIONS,
     TOOL_NAMES,
+    TOPLIST_ACTIONS,
     VALUATION_ACTIONS,
     VALUATION_METRICS,
 )
-from fake_client import fake_runtime  # noqa: E402
 from wmshare.mcp.core import MCPRuntime
 from wmshare.mcp.server import build_server
-from wmshare.mcp import tools
 
 
 class DomainSpy:
@@ -235,7 +234,6 @@ def test_batch_params_are_forwarded() -> None:
 
 
 def test_every_friendly_route_is_invokable() -> None:
-    rt = MCPRuntime(market="cn")
     client = GatewayFakeClient()
     for route in api_routes():
         # 有文件系统副作用的路由仍在 registry（SDK 层可用），但 MCP 网关
@@ -246,7 +244,6 @@ def test_every_friendly_route_is_invokable() -> None:
                            raw=False, units="base")
             continue
         kwargs: dict[str, Any] = {}
-        params = route.parameters
         # route.parameters includes optional params; only supply required values.
         fn = getattr(FRIENDLY_NAMESPACES[route.domain], route.method)
         for name, param in inspect.signature(fn).parameters.items():

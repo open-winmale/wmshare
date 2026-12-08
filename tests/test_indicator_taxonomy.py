@@ -5,9 +5,8 @@ import json
 from pathlib import Path
 
 import yaml
-
-import wmshare
 from fake_client import fake_client
+
 from wmshare.indicator_adapter import IndicatorAdapter
 
 REPO = Path(__file__).resolve().parents[1]

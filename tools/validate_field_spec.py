@@ -218,7 +218,7 @@ def main() -> int:
                            f"R5 旧名 {leaf!r} 未标 deprecated 别名（新接口应使用 canonical 名）")
 
         # R6 派生字段锚点
-        for path, f in _iter_fields(fields):
+        for path, _f in _iter_fields(fields):
             leaf = path.split("[")[-1].split(".")[-1]
             if leaf in DERIVED:
                 if not (field_names & ANCHORS) and not any(

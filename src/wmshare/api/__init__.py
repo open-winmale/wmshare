@@ -37,19 +37,17 @@ from wmshare.backtest import (
     valuation_signals,
 )
 from wmshare.catalog import is_internal_name
-from wmshare.errors import (
-    ApiError, CatalogError, DataError, LimitError, ServerError, UsageError, WmshareError)
-from wmshare.units import (apply_facade_units, finish_metric, is_index_symbol,
-                           ledger_convert, metric_unit_kind)
-
-# 期货门面的求值锚点（cn 默认锚）与日期归一（client.py 单一事实源）
-from wmshare.client import DEFAULT_SYMBOLS as _DEFAULT_SYMBOLS  # noqa: E402
 from wmshare.client import BONUS_SERVER_CAP as _BONUS_SERVER_CAP  # noqa: E402
 from wmshare.client import CBOND_KLINE_CAP as _CBOND_KLINE_CAP  # noqa: E402
 from wmshare.client import CBOND_QUERY_CAP as _CBOND_QUERY_CAP  # noqa: E402
+
+# 期货门面的求值锚点（cn 默认锚）与日期归一（client.py 单一事实源）
+from wmshare.client import DEFAULT_SYMBOLS as _DEFAULT_SYMBOLS  # noqa: E402
 from wmshare.client import KLINE_SERVER_CAP as _KLINE_SERVER_CAP  # noqa: E402
 from wmshare.client import MONEYFLOW_SERVER_CAP as _MONEYFLOW_SERVER_CAP  # noqa: E402
 from wmshare.client import normalize_date as _normalize_date  # noqa: E402
+from wmshare.errors import ApiError, CatalogError, DataError, LimitError, ServerError, UsageError, WmshareError
+from wmshare.units import apply_facade_units, finish_metric, is_index_symbol, ledger_convert, metric_unit_kind
 
 # 服务端分桶 label 的排序前缀（如 i_涨停 / h_+5%~10%），单字母+下划线，对用户是噪音
 _BIN_PREFIX = re.compile(r"^[a-z]_")
@@ -513,7 +511,7 @@ class _Api:
                     f"{qualified}: 最多接受 {len(param_names)} 个位置参数，"
                     f"收到 {len(args)} 个；参数顺序 {param_names}", code="params")
             bound = dict(kwargs)
-            for pname, value in zip(param_names, args):
+            for pname, value in zip(param_names, args, strict=False):
                 if pname in bound:
                     raise UsageError(
                         f"{qualified}: 参数 {pname!r} 同时以位置和关键字传入",
@@ -2447,7 +2445,7 @@ class ScreenerApi(_Api):
         rows = res.get("rows") or []
         keys = ["symbol", "name", *labels[2:]]
         metric_keys = labels[2:]
-        out = [dict(zip(keys, r)) if isinstance(r, (list, tuple)) else r for r in rows]
+        out = [dict(zip(keys, r, strict=False)) if isinstance(r, (list, tuple)) else r for r in rows]
         # 返回列与 indicator/macro 同一台账换算管线：登记码（成交量/亿元/百分数族）
         # 在选股结果里同样换算到基础单位，跨链路口径一致。
         for row in out:
@@ -2718,8 +2716,7 @@ class StatementsApi(_Api):
         （Q1=03-31 / Q2=06-30 / Q3=09-30 / Q4=12-31）标准映射后与
         ``report_date`` 对齐。
         """
-        from wmshare._stmt_xs import (build_statement_both_xs, build_statement_xs,
-                                      infer_market)
+        from wmshare._stmt_xs import build_statement_both_xs, build_statement_xs, infer_market
 
         catalog = self._kind_catalog(kind)
         years = self._validate_years(years)
@@ -4486,7 +4483,7 @@ class InfoApi(_Api):
         skip = set(self._PROFILE_SKIP_BY_MARKET.get(market, set())) \
             | self._dynamic_skip.setdefault(market, set())
         for attempt in range(2):  # 最多一次缺码降级重试
-            pairs = [(k, c) for k, c in zip(self._PROFILE_KEYS, self._PROFILE_CODES)
+            pairs = [(k, c) for k, c in zip(self._PROFILE_KEYS, self._PROFILE_CODES, strict=False)
                      if c not in skip]
             body = ", ".join(f'"{k}": {c}' for k, c in pairs)
             try:
@@ -5821,7 +5818,7 @@ class EtfApi(_Api):
                       ("stock_ratio", "bond_ratio", "cash_ratio", "other_ratio", "fund_ratio")]
             vals = [r for r in ratios if r is not None]
             for k, r in zip(("stock_ratio", "bond_ratio", "cash_ratio",
-                             "other_ratio", "fund_ratio"), ratios):
+                             "other_ratio", "fund_ratio"), ratios, strict=False):
                 if r is not None and not 0.0 <= r <= 1.0:
                     raise DataError(f"etf.{view} {k}={r} 占净值比越界 [0,1]（小数）", code="range")
             if vals and sum(vals) > 1.005:
@@ -6836,7 +6833,7 @@ class FuturesApi(_Api):
         else:
             try:
                 k = 120 if n is None else int(n)
-            except (TypeError, ValueError) as exc:
+            except (TypeError, ValueError):
                 raise UsageError(f"n 需为正整数：{n!r}", code="params") from None
             if k < 1:
                 raise UsageError(f"n 需 ≥1（freq={key}）", code="range")

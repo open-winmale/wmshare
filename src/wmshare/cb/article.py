@@ -98,7 +98,7 @@ def build_source(fa: Facts, date: str, asof: str, campaign: str,
         # 读者面不许出现「行情基座 / 闸门基座」这类内部口径词：读者不知道它们
         # 是什么，而且两个数一大一小（312 vs 320）看起来像有一处算错。
         f"- 样本：快照 {fa.text('total_n')} 行（含已退出合约的档案行）→ 有报价 {quote_base} 只",
-        f"（价与溢价率均非空，横截面统计口径）",
+        "（价与溢价率均非空，横截面统计口径）",
     ] + ([f"- 进闸：{fa.text('gate_base_n')} 只（= 有报价的 {quote_base} 只 + {gap} 只"
           "当日无报价但仍在档，一起送进三道闸逐只判定，不留盲区）"] if gap > 0 else []) + [
         f"- 过闸：{passed_n} 只（三道闸全过，进排行候选池）",

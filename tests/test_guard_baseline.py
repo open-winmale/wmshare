@@ -83,5 +83,5 @@ def test_audit_report_has_no_wrong_declarations():
     text = AUDIT_REPORT.read_text(encoding="utf-8")
     summary = text.split("## 汇总")[-1]
     assert "WRONG-DECL" not in summary
-    fix_line = next((l for l in summary.splitlines() if "FIX-PERCENT" in l), "")
+    fix_line = next((line for line in summary.splitlines() if "FIX-PERCENT" in line), "")
     assert fix_line and int(fix_line.split(":")[-1].strip()) <= 5

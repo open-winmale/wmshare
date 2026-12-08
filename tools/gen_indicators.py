@@ -302,7 +302,7 @@ def build() -> str:
         "| 数据类型 | raw 入口 / 门面 | 指标码族 | 码数 | 详见 |",
         "|---|---|---|---|---|",
     ]
-    slug_map = dict(zip(toc_titles, [f"{i + 1}." + t for i, t in enumerate(toc_titles)]))
+    slug_map = dict(zip(toc_titles, [f"{i + 1}." + t for i, t in enumerate(toc_titles)], strict=False))
     chapter_link = {
         "股票行情与筛选": "股票行情与筛选", "股票指标码": "股票指标码", "行业数据": "行业数据",
         "指数及 ETF": "指数及 ETF", "宏观数据": "宏观数据", "期货": "期货", "可转债": "可转债",

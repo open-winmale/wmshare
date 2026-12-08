@@ -9,6 +9,8 @@ import pytest
 
 pytest.importorskip("mcp")
 
+from fake_client import fake_runtime  # noqa: E402
+
 from wmshare.client import BatchResult
 from wmshare.errors import (
     AuthError,
@@ -17,11 +19,10 @@ from wmshare.errors import (
     LimitError,
     UsageError,
 )
+from wmshare.mcp import tools
 from wmshare.mcp.constants import TOOL_NAMES
-from fake_client import fake_runtime  # noqa: E402
 from wmshare.mcp.core import MCPRuntime, error
 from wmshare.mcp.server import build_server
-from wmshare.mcp import tools
 
 
 class FakeClient:

@@ -147,10 +147,10 @@ def write(data: Any, path: str | Path, *, title: str | None = None) -> Path:
         return target
 
     if suffix == ".png":
-        try:
-            import matplotlib
-        except ImportError as e:
-            raise _extra_error("png", "figures") from e
+        import importlib.util
+
+        if importlib.util.find_spec("matplotlib") is None:
+            raise _extra_error("png", "figures")
         fig = data if hasattr(data, "savefig") else None
         if fig is not None:
             fig.savefig(target, dpi=150, facecolor="white", bbox_inches="tight")
@@ -169,7 +169,6 @@ def _render_table_png(frame: Any, target: Path) -> None:
     不另造一套——否则 matplotlib 默认 DejaVu Sans 渲染中文全是方框。
     """
     import matplotlib.pyplot as plt
-    from matplotlib.font_manager import FontProperties
 
     from wmshare.cb.figures import _font as _cjk_font
 

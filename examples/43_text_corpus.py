@@ -58,4 +58,4 @@ if __name__ == "__main__":
         main()
     except wmshare.WmshareError as e:
         print(f"[wmshare] {e.message}")
-        raise SystemExit(1)
+        raise SystemExit(1) from None

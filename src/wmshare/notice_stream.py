@@ -29,7 +29,7 @@ import time
 from dataclasses import dataclass, field, replace
 from typing import Any, Callable
 
-from wmshare.errors import ApiError, LimitError, QUOTA_CODES, QuotaError, StreamResetError, UsageError, WmshareError
+from wmshare.errors import QUOTA_CODES, ApiError, LimitError, QuotaError, StreamResetError, UsageError, WmshareError
 
 MARKETS = ("cn", "hk")
 DEFAULT_INTERVAL = 300.0

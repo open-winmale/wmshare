@@ -12,8 +12,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any, Callable
 
-from wmshare.api import (DOC_SPEC, FRIENDLY_GROUPS, FRIENDLY_INDEX,
-                         FRIENDLY_NAMESPACES)
+from wmshare.api import DOC_SPEC, FRIENDLY_GROUPS, FRIENDLY_INDEX, FRIENDLY_NAMESPACES
 from wmshare.catalog import is_internal_name
 
 _SYMBOL_NAMES = {"symbol", "sym", "stk", "code"}
@@ -423,7 +422,7 @@ def search_routes(query: str, limit: int) -> list[dict[str, Any]]:
         ok = True
         for t in tokens:
             token_best: tuple[int, str] | None = None
-            for rank, (section, type_name) in enumerate(zip(sections, type_names)):
+            for rank, (section, type_name) in enumerate(zip(sections, type_names, strict=False)):
                 if section and t in section:
                     token_best = (rank, type_name)
                     break

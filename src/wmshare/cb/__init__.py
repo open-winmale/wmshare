@@ -33,8 +33,8 @@ from wmshare.cb.valuation import (
     double_low,
     nature_class,
     premium_pct,
-    remaining_years,
     redeem_value,
+    remaining_years,
     ytm_after_tax,
     ytm_floor,
 )

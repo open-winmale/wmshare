@@ -32,9 +32,11 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "requests>=2.28",
-    "PyYAML>=6",
-    "pandas>=1.5",
+    # 上界防止上游大版本（pandas 3.x / requests 3.x / PyYAML 7.x）未验证即被
+    # 自动解析进来；下界保留原承诺，实际支持矩阵以 CI 与 requirements-dev.lock 为准。
+    "requests>=2.28,<3",
+    "PyYAML>=6,<7",
+    "pandas>=1.5,<4",
 ]
 
 [project.optional-dependencies]
@@ -50,6 +52,7 @@ dev = [
     "mcp>=1.7,<2",
     "matplotlib>=3.6",
     "openpyxl>=3.1",
+    "ruff>=0.14,<1",
 ]
 mcp = ["mcp>=1.7,<2"]
 
@@ -97,6 +100,21 @@ omit = ["*/api/_generated.py", "*/cb/figures.py"]
 [tool.coverage.report]
 fail_under = 85
 show_missing = true
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+extend-exclude = ["build", "dist", "generated-images", "docs/notebooks"]
+
+[tool.ruff.lint]
+# 先上「能抓真实缺陷」的规则集：E4/E7/E9 语法级 + F 未定义/未使用 + I 导入序 + B bugbear。
+# E501 行宽与 UP 现代化改造另行批次 ratchet，避免一次性格式化数百行。
+select = ["E4", "E7", "E9", "F", "I", "B"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/__init__.py" = ["F401"]              # 公开再导出
+"src/wmshare/api/_generated.py" = ["F401", "F811", "I001"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

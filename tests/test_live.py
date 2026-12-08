@@ -1190,7 +1190,7 @@ def test_equity_domain_smoke(cli):
             assert list(frame["year"]) == sorted(frame["year"]), "员工构成应按 year 升序"
         elif label == "equity.query_holder10_history":
             assert list(frame["end_date"]) == sorted(frame["end_date"]), "十大股东多期应按期次升序"
-            hkeys = list(zip(frame["end_date"], frame["rank"]))
+            hkeys = list(zip(frame["end_date"], frame["rank"], strict=False))
             for d in set(frame["end_date"]):
                 ranks = [r for dd, r in hkeys if dd == d]
                 assert ranks == sorted(ranks), "同一期内 rank 应升序"
@@ -1621,8 +1621,8 @@ def test_board_concept_list(cli):
 
 def test_board_moneyflow_three_sources(cli):
     """板块资金流：三源同口径（额=元、率=小数），指定日与最新日逐行一致。"""
-    for src, min_rows in (("ths_concept", 300), ("ths_industry", 80), ("dc", 900)):
-        out = _call_or_xfail(lambda: cli.board.moneyflow_last(src, 5))
+    for src, _ in (("ths_concept", 300), ("ths_industry", 80), ("dc", 900)):
+        out = _call_or_xfail(lambda src=src: cli.board.moneyflow_last(src, 5))
         rows = out.to_dict("records") if hasattr(out, "to_dict") else list(out)
         assert len(rows) == 5, f"{src} 应返回 5 行，实际 {len(rows)}"
         first = rows[0]
@@ -2184,7 +2184,7 @@ def test_us_kline_week_month_bars():
         )
     # 同日一致性：周期末日的 close == 当日日 K 的 close（聚合规则 close=末日收）
     daily = _call_or_xfail(lambda: us.kline.bars("AAPL", n=60))
-    close_by_date = dict(zip(daily["date"], daily["close"]))
+    close_by_date = dict(zip(daily["date"], daily["close"], strict=False))
     for _, w in weekly.iterrows():
         wdate = str(w["date"])
         if wdate in close_by_date:
@@ -2304,7 +2304,7 @@ def test_kline_min_bars(cli):
         assert hms[-1] == "1500", f"{label}: 末桶 {hms[-1]} 不是收盘 1500"
         vols = [float(b.get("volume") or 0) for b in bars]
         assert vols[0] > 0, f"{label}: 首桶 volume 非正"
-        assert all(a <= b for a, b in zip(vols, vols[1:])), (
+        assert all(a <= b for a, b in zip(vols, vols[1:], strict=False)), (
             f"{label}: volume 非单调不减——累计语义被破坏（差分增量会为负）")
         return pkg
 
@@ -2338,7 +2338,7 @@ def test_kline_min_bars(cli):
             bars_x = x["bars"]
             assert x.get("bar_n") == len(bars_x), f"{label}: bar_n 与 bars 不一致"
             vols_x = [float(b.get("volume") or 0) for b in bars_x]
-            assert all(a <= b for a, b in zip(vols_x, vols_x[1:])), (
+            assert all(a <= b for a, b in zip(vols_x, vols_x[1:], strict=False)), (
                 f"{label}: volume 非单调不减——累计语义被破坏")
 
 

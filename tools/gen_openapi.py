@@ -22,11 +22,17 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wmshare  # noqa: E402
 from _introspect import (  # noqa: E402
-    FALLBACK_RETURNS, is_internal_catalog_name, method_doc, method_params,
-    return_shape_for, shape_to_schema, underlying_fn,
+    FALLBACK_RETURNS,
+    is_internal_catalog_name,
+    method_doc,
+    method_params,
+    return_shape_for,
+    shape_to_schema,
+    underlying_fn,
 )
+
+import wmshare  # noqa: E402
 from wmshare.api import FRIENDLY_INDEX, FRIENDLY_NAMESPACES  # noqa: E402
 from wmshare.catalog import load  # noqa: E402
 

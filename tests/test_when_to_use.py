@@ -132,7 +132,8 @@ def test_llms_has_both_via_inlined_api_md():
     size = len(text.encode("utf-8"))
     import importlib.util as _iu
     spec = _iu.spec_from_file_location("gl", REPO / "tools/gen_llms.py")
-    mod = _iu.module_from_spec(spec); spec.loader.exec_module(mod)
+    mod = _iu.module_from_spec(spec)
+    spec.loader.exec_module(mod)
     assert size <= mod.FULL_SIZE_BUDGET, f"llms-full {size} 超预算 {mod.FULL_SIZE_BUDGET}"
 
 

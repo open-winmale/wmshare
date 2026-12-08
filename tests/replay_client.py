@@ -1382,10 +1382,10 @@ class ReplayClient:
         v = self._data["moneyflow_last"].get(symbol)
         if v is None:
             return None
-        snap = self._data["kline_snapshot"].get(sym, {})
+        snap = self._data["kline_snapshot"].get(symbol, {})
         net_mf = v.get("net_mf", 0)
         return {
-            "symbol": sym,
+            "symbol": symbol,
             "name": snap.get("name", ""),
             "industry": snap.get("industry", ""),
             "mf_date": v.get("date", ""),
@@ -1441,7 +1441,7 @@ class ReplayClient:
         book = self._data["statements"].get("notes", {})
         card = book.get(key)
         if card is None:  # 中文名回退（与真实门面脚本内双匹配同语义）
-            for c, v in book.items():
+            for _c, v in book.items():
                 if str(v.get("cn", "")) == key:
                     card = v
                     break

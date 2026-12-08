@@ -13,7 +13,7 @@ from pydantic import Field
 
 import wmshare
 from wmshare.catalog import is_internal_name
-from wmshare.mcp import apis
+from wmshare.mcp import apis, tools
 from wmshare.mcp.constants import (
     DEFAULT_MARKET,
     MARKET_ACTIONS_TEXT,
@@ -23,7 +23,6 @@ from wmshare.mcp.constants import (
     TOOL_NAMES,
 )
 from wmshare.mcp.core import Envelope, MCPRuntime, credential_values, error
-from wmshare.mcp import tools
 
 OutputMode = Literal["sample", "count", "summary"]
 MarketName = Literal["cn", "hk", "us"]

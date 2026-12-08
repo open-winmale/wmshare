@@ -16,9 +16,11 @@ _PY2JSON = {"str": "string", "int": "integer", "float": "number", "bool": "boole
 
 # 内部目录命名空间的唯一事实源在包内（``wmshare.catalog``）——运行时收口
 # （client 属性直达 / 目录检索）与文档生成物都要用同一份集合，不能各存一份。
-from wmshare.catalog import (  # noqa: E402,F401
-    INTERNAL_CATALOG_NS,
-    is_internal_name as is_internal_catalog_name,
+from wmshare.catalog import (  # noqa: E402
+    INTERNAL_CATALOG_NS,  # noqa: F401
+)
+from wmshare.catalog import (  # noqa: E402
+    is_internal_name as is_internal_catalog_name,  # noqa: F401
 )
 
 # 示例值（按参数名；文档示例口径，非编造合同）

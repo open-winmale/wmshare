@@ -4,8 +4,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import wmshare
 from fake_client import fake_client
+
 from wmshare.indicator_adapter import IndicatorAdapter
 
 REPO = Path(__file__).resolve().parents[1]

@@ -23,6 +23,7 @@ sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(REPO / "tools"))
 
 from _introspect import FALLBACK_RETURNS, RETURNS_OVERRIDES, method_params  # noqa: E402
+
 from wmshare.api import COMPOSITE_METHODS, FRIENDLY_INDEX, FRIENDLY_NAMESPACES  # noqa: E402
 from wmshare.errors import QUOTA_CODES  # noqa: E402
 
@@ -120,7 +121,7 @@ def test_every_core_method_has_summary_and_bindable_example():
 def test_no_empty_param_or_return_cells():
     text = API_MD.read_text(encoding="utf-8")
     empty_params = [ln for ln in text.splitlines() if PARAM_EMPTY_RE.match(ln)]
-    assert not empty_params, f"参数说明为空的行：\n" + "\n".join(empty_params[:5])
+    assert not empty_params, "参数说明为空的行：\n" + "\n".join(empty_params[:5])
     assert "**输出**：—" not in text, "存在返回说明为空的接口（补 FALLBACK_RETURNS/目录 returns）"
 
 
@@ -212,7 +213,7 @@ def test_relative_links_exist_and_example_count_consistent():
             resolved = (path.parent / target).resolve()
             if not resolved.exists():
                 dead.append(f"{path.name} -> {target}")
-    assert not dead, f"悬空相对链接：\n" + "\n".join(dead[:10])
+    assert not dead, "悬空相对链接：\n" + "\n".join(dead[:10])
 
 
 def test_mcp_route_examples_quality():
@@ -307,8 +308,9 @@ def test_replay_unbacked_calls_raise_replay_unsupported():
     from pathlib import Path
 
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import wmshare
     from replay_client import replay_client
+
+    import wmshare
     from wmshare.errors import UsageError
 
     replay = replay_client()
