@@ -82,14 +82,9 @@ INTERNAL_HELPERS = {
 # 与 INTERNAL_HELPERS 的区别：后者是「实现细节，不给用户直调」；本清单是
 # 「公开面，SDK 主动暂不暴露」。登记在此只为防反向差集静默漏检，不是宣称
 # internal；收编进域 yaml 后必须从此处删除（stale 即报错）。
-DEFERRED_SURFACES = {
-    # 2026-12-08 并发 kline 分钟/逐笔档三面（sys/kline/min3s.xs:18,109,162）：
-    # 当日 3 秒成交/3 秒 K（上游逐笔聚合）与长周期分钟兜底（5/15/30/60m）。
-    # 归 kline 专批收编（含上游源可用性、限频与 EC 实测）。
-    "kline.min3s",
-    "kline.min_bars_coarse",
-    "kline.trades_today",
-}
+DEFERRED_SURFACES: set[str] = set()
+# 2026-12-08 分钟/Tick 专批已收编（kline.min3s / min_bars_coarse / trades_today），
+# 由 DEFERRED 迁入 market.kline 域；当前无待收编公开面。
 
 
 def reverse_diff(inventory: dict, curated: set[str],

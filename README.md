@@ -73,8 +73,8 @@
 
 ## 包含什么数据
 
-随包离线目录：**34 个数据域 · 454 个底层函数 · 2990 个指标代码**
-（上游 inventory 476 = 454 对外 + 22 个 internal helper（含 3 个待收编公开面））；友好层 **248 个核心接口**，
+随包离线目录：**34 个数据域 · 457 个底层函数 · 2990 个指标代码**
+（上游 inventory 476 = 457 对外 + 19 个 internal helper）；友好层 **251 个核心接口**，
 按使用视角组织为 11 个指标组、78 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
 
@@ -222,8 +222,8 @@ K 线尤其不要一次拉很久：全史回拉一只票就是数十万 EC，全
 | 看最近一段走势 | `cli.kline.bars(sym, n=30)` | 默认 120 根，按需要调小 |
 | 补最新一根 | `cli.kline.last(sym)` / `cli.kline.snapshot([...])` | 列表 ≥3 票自动走批量原生接口 |
 | 补区间缺口 | `cli.kline.bars(sym, begin=, end=)` | 自动分页，只为缺口付费 |
-| 当日盘中分时 | `cli.kline.min1(sym)` | 单票当日 |
-| 历史分时回看 | `cli.kline.min_bars(sym, day=)` | 单票单日一包，无 OHLC、量额累计 |
+| 当日盘中分时 | `cli.kline.min1(sym)` | 单票当日，含采样 OHLC |
+| 历史分时回看 | `cli.kline.min_bars(sym, day=)` | 单票单日一包；最近 5 日回补 OHLC，更早 close+累计量额 |
 | 全史回拉 | 仅回测/研究确需 | **先 `cost_estimate` 再取** |
 
 三条纪律：① 日更不要重拉大窗口（补最新一根用 `last`/`snapshot`）；② 多标的走
@@ -236,8 +236,8 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
 ## 给 AI / Agent
 
 - **先查目录再写代码**：`python3 -c "import wmshare; print(wmshare.load().search('股息'))"`
-- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 271 个 friendly API**
-  （248 登记 + 23 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
+- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 274 个 friendly API**
+  （251 登记 + 23 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
   配置：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`
   （提示后粘贴 API Key，`wmshare-mcp doctor` 体检）；最小配置
   `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。接入路径见 [AI.md](docs/AI.md)。

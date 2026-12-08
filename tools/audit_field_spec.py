@@ -27,6 +27,9 @@ import validate_field_spec as vfs  # noqa: E402
 ANCHOR_FIELDS = {
     "period", "end_date", "report_date", "report_period", "filing_period",
     "trade_date", "as_of", "sas", "year", "query_date", "quote_date", "date",
+    # 分钟/Tick 面：time=逐笔/桶时间、day=日粒度时间戳（kline.min3s/
+    # trades_today/min_bars_coarse 的行级时间锚）
+    "time", "t", "day",
 }
 # R8：信封 as_of 为空即视为「数据截止日不可自证」
 SAMPLE_DOC = REPO / "docs" / "api_pack_samples.json"

@@ -141,12 +141,12 @@ def test_kline_min_bars_both_names_recognized():
     """
     facade = _est("kline.min_bars", {"symbol": "600519", "day": "2026-11-27"})
     catalog = _est("kline.query_min_bars", {"sym": "600519", "day": "2026-11-27"})
-    assert facade["ec_lo"] == catalog["ec_lo"] == 100, (facade, catalog)
-    assert facade["ec_hi"] == catalog["ec_hi"] == 200, (facade, catalog)
+    assert facade["ec_lo"] == catalog["ec_lo"] == 400, (facade, catalog)
+    assert facade["ec_hi"] == catalog["ec_hi"] == 1000, (facade, catalog)
     assert facade["model"] == catalog["model"] == "measured"
-    # 实测 123 EC 必须落在区间内（2026-11-30 live，冷热同价）
-    assert facade["ec_lo"] <= 123 <= facade["ec_hi"], facade
-    assert "冷热同价" in facade["note"], facade
+    # 实测 420~912 EC 必须落在区间内（2026-12-08 live）
+    assert facade["ec_lo"] <= 500 <= facade["ec_hi"], facade
+    assert "420~912" in facade["note"], facade
 
 
 def test_fx_bars_friendly_name_maps_to_fx_query_bars_not_reserve():

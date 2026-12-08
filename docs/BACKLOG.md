@@ -52,14 +52,16 @@ area 68 期 / business 78 期 / goods 30 期，最早 2001:Q4），而 `sys/segm
   11 字段，3,802 EC）；api_pack 实测 1,856,560B，预算 1850K→1860K。
 
 **预算提额（按先例）**：`API_PACK_BUDGET` 1840K→1850K（4.23.0 sw.valuation 样本）
-→1860K（段 A）；`FULL_SIZE_BUDGET` 724K→732K（测试硬顶同步 <733K）。
+→1860K（段 A）→1900K（分钟/Tick 批，实测 1,873,038B）；`FULL_SIZE_BUDGET`
+724K→732K→745K（分钟/Tick 批实测 740,383B；测试硬顶同步 <748K）。
 
-**并发欠账（已 DEFERRED 登记，待专批收编）**：本次 inventory 重抽（476 函数）
-带出并发 kline 分钟档 3 个公开读面 `kline.min3s` / `kline.min_bars_coarse` /
-`kline.trades_today`（script 已有 `xs:catalog` 注解，是**公开读面不是内部
-helper**）。2026-12-08 处置：`validate_catalog.py` 新增独立
-`DEFERRED_SURFACES` 清单显式登记（与 `INTERNAL_HELPERS` 语义分离），反向差集
-恢复绿；三面收编需专批（EC 实测 + 样本 + replay + 文档），不在 4.24.0 扩面。
+**分钟/Tick 收编（2026-12-08 完成，随 4.24.0）**：原 DEFERRED 的 3 个公开读面
+`kline.min3s` / `kline.min_bars_coarse` / `kline.trades_today` 已按专批收编：
+目录/YAML 字段合同（time/last_price canonical、limit=500 SDK 默认）、门面、
+成本模型四档 live 校准（min_bars 400~1000 / trades_today ≈50 EC/行 /
+min3s ≈12.3k / min_bars_coarse ≈44 EC/行）、3s/长周期实拍样本、live 冒烟与
+reconciliation 分支字段（trades_today.kind）全齐；`min1`/`min_bars` 同批补
+采样/回补 OHLC、quality、volume_delta/amount_delta 与 120 天窗口。
 
 
 **段 B（2026-12-08 已交付）**：P0 14 接口期次锚点 + 门禁 R7/R8/R4。
@@ -76,7 +78,7 @@ helper**）。2026-12-08 处置：`validate_catalog.py` 新增独立
   取 serving 报价日（自定义 idx 留空，因 `INDEX_INFO` 对未加载索引会 500）。
 - **门禁**：R4「收盘」收紧为复合词（修「前收盘」假阳性）；R7/R8 采用
   「存量审计 + 棘轮」——`tools/audit_field_spec.py` 输出无锚点接口与空 `as_of`
-  信封，存量冻结在 `tools/period_anchor_baseline.json`（R7 138 / R8 12），
+  信封，存量冻结在 `tools/period_anchor_baseline.json`（合并后 R7 136 / R8 12），
   `tests/test_period_anchor_ratchet.py` 只降不增；新接口违规即 CI 红。
   **偏离**：原计划的域 yaml `caliber/period_anchor` 全量声明未落（34 域混合
   calibers + 静态面占比高，一次性加会引入 138 条噪声）；当前以字段白名单 +

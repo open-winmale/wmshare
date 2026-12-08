@@ -80,7 +80,7 @@ KlineQuery_lastRow = TypedDict("KlineQuery_lastRow", {"sas": NotRequired[str], "
 KlineQuery_last_liveRow = TypedDict("KlineQuery_last_liveRow", {"date": NotRequired[str], "open": NotRequired[float], "high": NotRequired[float], "low": NotRequired[float], "close": NotRequired[float], "volume": NotRequired[float], "amount": NotRequired[float], "percent": NotRequired[float], "mv": NotRequired[float], "source": NotRequired[str]})
 KlineQuery_min1_liveRow = TypedDict("KlineQuery_min1_liveRow", {"symbol": str, "market": str, "trading_day": str, "updated_at": str, "bars": Any, "bar_n": int})
 KlineQuery_min1_live_metaRow = TypedDict("KlineQuery_min1_live_metaRow", {"symbol": str, "market": str, "trading_day": str, "updated_at": str, "bar_n": int})
-KlineQuery_min_barsRow = TypedDict("KlineQuery_min_barsRow", {"trading_day": str, "updated_at": str, "bar_n": int, "bars": Any})
+KlineQuery_min_barsRow = TypedDict("KlineQuery_min_barsRow", {"symbol": NotRequired[str], "market": NotRequired[str], "trading_day": str, "updated_at": str, "source": NotRequired[str], "bar_n": int, "bars": Any})
 KlineSnapshotRow = TypedDict("KlineSnapshotRow", {"symbol": str, "name": str, "industry": str, "kline_date": str, "kline_sas": str, "close": float, "percent": float, "volume": float, "amount": float, "chg_5d": float, "chg_10d": float, "chg_20d": float, "chg_90d": float, "roi_1y": float, "ma20": float, "ma60": float, "ma120": float, "vol_ratio_5": float, "mv": float, "mv_free": float, "ma60_up": bool, "is_st": bool, "is_suspend": bool})
 KlineIndex_breadth_summaryRow = TypedDict("KlineIndex_breadth_summaryRow", {"up": NotRequired[int], "down": NotRequired[int], "flat": NotRequired[int], "limit_up": NotRequired[int], "limit_down": NotRequired[int]})
 KlineQuery_last_adjRow = TypedDict("KlineQuery_last_adjRow", {"sas": NotRequired[str], "date": NotRequired[str], "open": NotRequired[float], "high": NotRequired[float], "low": NotRequired[float], "close": NotRequired[float], "volume": NotRequired[float], "amount": NotRequired[float], "percent": NotRequired[float]})
@@ -2164,8 +2164,8 @@ class KlineNS(_Ns):
     - 指数键（index.hs300 / 399xxx 等）自动分流指数点位；指数无复权，*_adj 忽略 adj
     - 盘中三分工：query_last_live=最新一根快照；query_bars_live=最近 n 根日 K（外部行情源）； query_min1_live=当日 1 分钟分时（有损合成采样，非逐笔 Level2）
     - 快照入口：cli.kline.snapshot 单票快照（23 字段 MAP）；门面传 ≥3 票列表自动路由 snapshot_batch（单次 eval 按量计费），<3 票或 Client(native_batch=False) 逐票—— 目录函数本身只收单票 sym，批量请走门面列表或 kline.snapshot_batch
-    - 分时历史分工（2026-11-30；2026-12-02 三市场补齐+改窗）：query_min1_live=盘中当日 memo（休市读上一交易日；cn/hk/us 三市场，US 仅盘中 core 时段写入）；query_min_bars= 历史 seal 档（raw__min1 按市场集合，盘后落库：CN 15:40 2026-11-28 起、HK 16:40 / US 凌晨 05:40 北京时间自 2026-12 起，滚动保留近期交易日，超窗受控报错）。 两面包字段同形（trading_day/bars{t,hm,close,volume,amount,n,...}）
-    - 分时（含 query_min_bars 与 query_min1_live）语义=分钟收盘+量额，**无 OHLC**； volume/amount 为当日**累计**，分钟增量=相邻行差分（SDK 客户端一行 diff 可得，零 EC）
+    - 分时历史分工（2026-11-30；2026-12-02 三市场补齐；2026-12-08 补 OHLC）： query_min1_live=盘中当日 memo（休市读上一交易日；cn/hk/us 三市场，US 仅盘中 core 时段写入；实时 OHLC 为 15s/5s 采样值 quality=sampled）；query_min_bars=历史 seal 档 （raw__min1 按市场集合，盘后落库：CN 15:40 2026-11-28 起、HK 16:40 / US 凌晨 05:40 北京时间自 2026-12 起，滚动保留 120 天，超窗受控报错）。两面包字段同形 （trading_day/bars{t,hm,open,high,low,close,volume,amount,quality,n,...}）
+    - 分时 OHLC（2026-12-08 起）：query_min1_live 实时桶为采样 OHLC（quality=sampled）； query_min_bars 最近 5 个交易日读时回补精确 OHLC/缺口（CN 优先公开 1m 源，港美/指数/转债 走 trends2 源），更早为 seal 档 close+量额（quality=sealed）。volume/amount 为当日 **累计**，分钟增量用 volume_delta/amount_delta（服务端已算）或相邻行差分
     - ETF（沪 51/52/56/58、深 159，共 1600+ 只）日线有数据；分钟线（2026-12 起） 与股票同链路：15s warm 独立 cron（ETF 权威清单缓存）+ 15:40 etf_min1_seal_cn 落同一 raw__min1/cn_kline_min 与 mkt.kline_min。min1/min_bars 已放开；query_last_live / query_bars_live 仍拦截（ETF 日 K warm 未做）。ETF 档 从上线日起累积，无上线前历史
     - HK/US 分钟线（2026-12-02 三市场补齐）：min1（盘中 live memo）与 min_bars（历史 seal 档）同入口；码制=港股 5 位补零（00700，hk. 前缀可选）/美股裸 ticker（AAPL）。 seal 链 min1_seal_hk（16:40）/min1_seal_us（05:40，US trading_day=刚结束的美股 交易日）；raw 落 raw__min1/{hk,us}_kline_min，V2 同集合 mkt.kline_min 靠 hk./us. 前缀区分（对 SDK 透明）。从上线日起累积，无上线前历史
     - query_bars_live 读预热变量而非实时请求：冷缓存返回空数组（尚未预热）， 语义不是「该标的无数据」；按防坑清单不得把空数组当 0 或静默降级， 需显式标注缓存状态，或改用 query_bars 取已入库日 K
@@ -2267,7 +2267,7 @@ class KlineNS(_Ns):
         return _out(self._client.call("kline.query_bars_live", **kw, _raw=_raw), _raw)
 
     def query_min1_live(self, sym: str, _raw: bool = False) -> KlineQuery_min1_liveRow | dict[str, Any]:
-        """当日 1 分钟分时（有损滚桶）
+        """当日 1 分钟分时（含采样 OHLC）
 
 :param sym: 标的裸码：A股 6 位（600519）/ 港股 5 位补零（00700）/ 美股 ticker（AAPL）；场内 ETF 与 A 股股票同入口
 
@@ -2283,17 +2283,57 @@ class KlineNS(_Ns):
         return _out(self._client.call("kline.query_min1_live_meta", sym=sym, _raw=_raw), _raw)
 
     def query_min_bars(self, sym: str, day: str | None = None, _raw: bool = False) -> KlineQuery_min_barsRow | dict[str, Any]:
-        """历史分钟分时（seal 档；cn/hk/us 三市场）
+        """历史分钟分时（seal 档 + 最近 5 日 OHLC/缺口回补）
 
-:param sym: 标的裸码：A股 6 位（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）/ 港股 5 位补零（00700）/ 美股 ticker（AAPL，.NASDAQ/.NYSE 等后缀自动剥离）；场内 ETF 与 A 股股票同入口
+:param sym: 标的裸码：A股 6 位（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）/ 港股 5 位补零（00700）/ 美股 ticker（AAPL，.NASDAQ/.NYSE 等后缀自动剥离）；场内 ETF/指数/可转债同入口
 :param day: 交易日 YYYY-MM-DD，缺省=最新已 seal 交易日
 
-:returns: MAP · 分时包；bars 每桶 t/hm/close/volume(当日累计)/amount(当日累计)/n/source——收盘档桶数 CN 241（0930..1130+1305..1500）/ HK ≈331（0930..1200+1305..1600，半日市减半）/ US ≈391（0930..1600 美东，跨北京午夜连续会话）；bars 原样直出（与 query_min1_live 的 bars 同字段面）
+:returns: MAP · 分时包；bars 每桶 t/hm/open/high/low/close/volume(当日累计)/amount(当日累计)/volume_delta/amount_delta/quality/n/source——收盘档桶数 CN 241（0930..1130+1305..1500）/ HK ≈331（0930..1200+1305..1600，半日市减半）/ US ≈391（0930..1600 美东，跨北京午夜连续会话）；最近 5 日 OHLC 为 exact/repaired，更早为 sealed
         """
         kw: dict[str, Any] = {"sym": sym}
         if day is not None:
             kw["day"] = day
         return _out(self._client.call("kline.query_min_bars", **kw, _raw=_raw), _raw)
+
+    def trades_today(self, sym: str, limit: int = 500, _raw: bool = False) -> Any:
+        """当日 3 秒成交（3 秒快照源；单票按需）
+
+:param sym: 标的裸码：A股 6 位 / 港股 5 位补零 / 美股 ticker / 指数键 / 可转债 6 位
+:param limit: 条数（SDK 默认 500；脚本上限 5000，需调大 Client(max_limit)）
+
+:returns: ARR · 当日 3 秒成交行（time/last_price/volume/trades/side；按时间升序）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("kline.trades_today", **kw, _raw=_raw), _raw)
+
+    def min3s(self, sym: str, limit: int = 500, _raw: bool = False) -> Any:
+        """当日 3 秒 K（3 秒快照聚合；单票按需）
+
+:param sym: 标的裸码：A股 6 位 / 港股 5 位补零 / 美股 ticker / 指数键 / 可转债 6 位
+:param limit: 参与聚合的成交条数（SDK 默认 500；脚本上限 5000，需调大 Client(max_limit)）
+
+:returns: ARR · 3 秒桶（time/open/high/low/close/volume/trades；按时间升序）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("kline.min3s", **kw, _raw=_raw), _raw)
+
+    def min_bars_coarse(self, sym: str, scale: int, limit: int = 500, _raw: bool = False) -> Any:
+        """CN 长周期分钟兜底（公开源 5/15/30/60m，1023 根）
+
+:param sym: A股 6 位裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）
+:param scale: 周期 5/15/30/60 分钟
+:param limit: 根数（SDK 默认 500；脚本上限 1023，需调大 Client(max_limit)）
+
+:returns: ARR · 长周期分钟 bar（time/open/high/low/close/volume/amount；按时间升序）
+        """
+        kw: dict[str, Any] = {"sym": sym, "scale": scale}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("kline.min_bars_coarse", **kw, _raw=_raw), _raw)
 
     def snapshot(self, sym: str, _raw: bool = False) -> KlineSnapshotRow | dict[str, Any]:
         """行情快照（单票 MAP；列表 ≥3 票自动路由批量）

@@ -83,8 +83,6 @@
   "intl.query_profit_forecast_detail",
   "kline.adj_factor",
   "kline.batch_live",
-  "kline.min1",
-  "kline.min_bars",
   "kline.snapshot",
   "macro.asof",
   "macro.bond_curve",
