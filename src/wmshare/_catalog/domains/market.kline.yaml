@@ -79,7 +79,6 @@ functions:
     units: {volume: lot}
     ranges: {percent: [-1, 30], volume: [0, 1.0e+12]}
     checks: [volume_amount]
-    notes: [财报季不因披露进度截断]
   - name: kline.query_bars_period
     cn: 历史 K 线（周/月周期）
     kind: raw

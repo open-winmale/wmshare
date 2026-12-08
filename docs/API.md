@@ -183,10 +183,6 @@ K 线序列（日/周/月）→ DataFrame：date/open/high/low/close/volume/amou
 cli.kline.bars("600519", n=30, adj="qfq", begin="2026-01-01", end="2026-03-31")
 ```
 
-**使用说明**
-
-- 财报季不因披露进度截断
-
 **相关接口**：`cli.kline.at_anchor` · `cli.kline.last` · `cli.kline.live`
 
 #### `cli.kline.at_anchor` — 锚点日前 K 线
