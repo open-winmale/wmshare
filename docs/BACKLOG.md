@@ -35,21 +35,39 @@
 机构持仓、三表/附注/会计政策/经营域/盈利预测/公告/质押/解禁/回购/并购重组/
 对外担保/诉讼/违规处罚均已暴露；行业估值序列已有 index.trend/valuation。
 
-**批次 C（未排期，下一批优先）**：
-- `industry.compare` 同业对比（专业版行业比较 6 视图：self/med/pct/rows；上游
-  `行业比较/read.xs` 用 $ORG_INDUSTRY_INDEX_SYMS 成员集；Dream 刚提交
-  `web_echo/industry/industry_valcompare_list.xs` 行业估值比较快照可复用，
-  成本探针先行）
-- CN 一致预期净利历史/目标价（`cn.ylycjgyc.LIST` ORG_CODE=00000000 共识行；
-  HK 已有 intl.query_profit_forecast）
-- 经营评述逐期正文（`cn.askcibizreview.PROPS`，上游提取管线+外部兜底合并档）
-- 季节性单季派生（quarter 轴累计值已由 indicator.history 承载；单季差分需按码定义
-  口径——流量码可差分、比率码不可）
+**批次 C（2026-12-08 L1×L2 补调研后修订：五缺口全收，逐面 Phase 0 先行）**：
+
+> 对拍口径：以专业版截图 15 个 L1 tab 为需求源，`script/assets/cn/company/config.json`
+> （13 组 63 个 L2 子页）+ `assets/pages/cn/company/` 目录树为证据并集。三级判定：
+> ✅ 单一接口直达约 57 页（三表/主要指标/财报政策/股东股权 11/11/机构持仓 4/4/
+> 公司投资 4/4/舆情公告 5/5/业绩披露/盈利预测当前值/分红股息/资金流向龙虎榜两融主力）；
+> 🟡 底座组合可达不立项（见下）；❌ 真缺口 5 项如下。注意 config.json 与线上导航
+> 存在结构差异（缺资金流向/财报政策组），页面级字段清单以每面 Phase 0 读上游
+> `.xs` 实现为准（行号引用留证），不做名称级想当然。
+
+1. **`industry.compare` 行业比较六视图**（估值比较/收益率比较/人效比较/股息比较/
+   占比分析/白酒竞争坐标）：每视图独立 Phase 0——读上游 `行业比较.<视图>.xs` 提取
+   页面行字段清单 + EC 成本探针（成员集 $ORG_INDUSTRY_INDEX_SYMS；估值比较可复用
+   `web_echo/industry/industry_valcompare_list.xs` 快照）。股息比较用当前截面
+   （历史分位禁造）；白酒坐标若行业特定无通用化价值则如实登记不做
+2. **经营评述逐期正文**（`cn.askcibizreview.PROPS`，上游提取管线+外部兜底合并档）
+3. **CN 一致预期净利历史/目标价**（`cn.ylycjgyc.LIST` ORG_CODE=00000000 共识行；
+   HK 已有 intl.query_profit_forecast）
+4. **季节性单季派生**（quarter 轴累计值已由 indicator.history 承载；先立口径——
+   流量码可差分、比率码不可，产出可差分码白名单再定暴露面）
+5. **HK 高管专属结构**（两册/角色位/学历档）另立 `intl` 接口；HK 员工自由键值不做 typed API
+
+**🟡 底座组合可达（不立项，落 indicator.history 使用指南组合示例）**：市赚率
+（PE÷ROE 两码组合，目录无现成码）、盈余再投资、杠杆率（两融余额/流通市值）、
+成本分析部分视图、银行/保险/证券专项（statements 字段为主；净息差等专项指标码
+目录 0 命中）；PEG 族码存在（9 命中）但逐码过 taxonomy scope/window 认证。
+「公告之重大事件」类目映射待一次 notice.categories 探针核对。
+
+**批次 C 内优化项（随车）**：
 - `bonus.fmt_maps` 补 `status/announce_caliber/pay_arrival_date/payout_annual`，缓存
   `m_bonus_fmtmaps:v3→v4`
 - `holdertrade.by_symbol` 读路径优化：内部换 BSSAA `cn.holdertrade.LIST`（页面实测
   61 行≈4.3k EC vs 现 limit=100≈5 万 EC；签名/字段不变，逐票对拍后切）
-- HK 高管专属结构（两册/角色位/学历档）另立 `intl` 接口；HK 员工自由键值不做 typed API
 - 按需再立项：分机构类型持仓聚合、增发配股明细、薪酬结构明细、股权激励行权；
   不做：新闻正文/情感打分、US 盈利预测
 
