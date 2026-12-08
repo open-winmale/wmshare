@@ -70,6 +70,7 @@ functions:
             - {name: code, type: string, cn: '行业码（industry.Sxxxx）'}
             - {name: name, type: string, cn: 行业名}
             - {name: level, type: int, cn: 申万层级}
+            - {name: as_of, type: string, cn: 快照数据日（YYYY-MM-DD）}
             - {name: members, type: int, cn: 成员股数（只）}
             - {name: market_value, type: float64, cn: 行业总市值（元）}
             - {name: pe, type: object, cn: '滚动市盈率多口径 {total=整体法, median=中位数, mcw=加权, equal=平权}（_LAST 锚，倍）'}
@@ -137,6 +138,8 @@ functions:
           fields:
             - {name: symbol, type: string, cn: 证券代码（6 位）}
             - {name: name, type: string, cn: 证券简称}
+            - {name: report_period, type: string, cn: 成员报告期（YYYY-QN）}
+            - {name: period_mixed, type: bool, cn: 成员报告期是否混合（跨期对齐需注意）}
             - {name: revenue, type: float64, cn: 营业收入（元，最新报告期）, optional: true}
             - {name: net_profit, type: float64, cn: 净利润（元，最新报告期，亏损为负）, optional: true}
             - {name: total_assets, type: float64, cn: 总资产（元，最新报告期）, optional: true}
@@ -182,6 +185,8 @@ functions:
           fields:
             - {name: symbol, type: string, cn: 证券代码（6 位）}
             - {name: name, type: string, cn: 证券简称}
+            - {name: report_period, type: string, cn: 成员报告期（YYYY-QN）}
+            - {name: period_mixed, type: bool, cn: 成员报告期是否混合（跨期对齐需注意）}
             - {name: roe_dupont, type: float64, cn: 杜邦 ROE（小数）, optional: true}
             - {name: roe_deducted, type: float64, cn: 扣非 ROE（小数）, optional: true}
             - {name: roa_weighted, type: float64, cn: 加权 ROA（小数）, optional: true}
@@ -221,6 +226,8 @@ functions:
           fields:
             - {name: symbol, type: string, cn: 证券代码（6 位）}
             - {name: name, type: string, cn: 证券简称}
+            - {name: report_period, type: string, cn: 成员报告期（YYYY-QN）}
+            - {name: period_mixed, type: bool, cn: 成员报告期是否混合（跨期对齐需注意）}
             - {name: revenue_per_emp, type: float64, cn: 人均营收（元/人，最近年报）, optional: true}
             - {name: profit_per_emp, type: float64, cn: 人均利润（元/人，最近年报，亏损为负）, optional: true}
             - {name: employees, type: int, cn: 员工数（人，最近年报）, optional: true}
@@ -257,6 +264,8 @@ functions:
           fields:
             - {name: symbol, type: string, cn: 证券代码（6 位）}
             - {name: name, type: string, cn: 证券简称}
+            - {name: report_period, type: string, cn: 成员报告期（YYYY-QN）}
+            - {name: period_mixed, type: bool, cn: 成员报告期是否混合（跨期对齐需注意）}
             - {name: dividend_yield_ttm, type: float64, cn: 股息率 TTM（小数）, optional: true}
             - {name: payout_ratio_ttm, type: float64, cn: 分红比例 TTM（小数，利润现金滚动口径）, optional: true}
     example: 'sw.dividend("600519")'

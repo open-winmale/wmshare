@@ -30,7 +30,7 @@
     "samples_provenance": {
       "captured_at": "2026-12-08",
       "credentials": "anonymous",
-      "total_ec": 4415951.0,
+      "total_ec": 4433393.0,
       "ok": 274,
       "total": 274
     }
@@ -8860,6 +8860,12 @@
                 "type": "float",
                 "unit": null,
                 "desc": "当日涨跌幅（小数）"
+              },
+              {
+                "name": "trade_date",
+                "type": "string",
+                "unit": null,
+                "desc": "行情数据日（YYYY-MM-DD）"
               }
             ]
           },
@@ -8901,46 +8907,53 @@
               "name": "白酒",
               "limit": 10
             },
-            "ec": 117.0,
+            "ec": 162.0,
+            "captured_at": "2026-12-08",
+            "shape_fp": "aaa19f202236",
             "result": [
               {
-                "close": 81.75,
+                "close": 87.83,
                 "name": "泸州老窖",
-                "percent": 0.032588,
-                "symbol": "000568"
+                "percent": -0.0031,
+                "symbol": "000568",
+                "trade_date": "2026-12-08"
               },
               {
-                "close": 109.0,
+                "close": 115.5,
                 "name": "古井贡酒",
-                "percent": 0.028302,
-                "symbol": "000596"
+                "percent": -0.015300000000000001,
+                "symbol": "000596",
+                "trade_date": "2026-12-08"
               },
               {
-                "close": 31.72,
+                "close": 32.17,
                 "name": "酒鬼酒",
-                "percent": 0.002845,
-                "symbol": "000799"
+                "percent": -0.0070999999999999995,
+                "symbol": "000799",
+                "trade_date": "2026-12-08"
               },
               {
-                "close": 74.12,
+                "close": 76.59,
                 "name": "五粮液",
-                "percent": 0.02973,
-                "symbol": "000858"
+                "percent": -0.0032535137948984903,
+                "symbol": "000858",
+                "trade_date": "2026-12-08"
               },
               {
-                "close": 12.08,
+                "close": 12.2,
                 "name": "顺鑫农业",
-                "percent": 0.10018200000000001,
-                "symbol": "000860"
+                "percent": -0.03174603174603177,
+                "symbol": "000860",
+                "trade_date": "2026-12-08"
               },
               {
-                "close": 4.55,
+                "close": 4.61,
                 "name": "中粮科技",
-                "percent": -0.008715,
-                "symbol": "000930"
+                "percent": 0.026699999999999998,
+                "symbol": "000930",
+                "trade_date": "2026-12-08"
               }
-            ],
-            "captured_at": "2026-12-05"
+            ]
           }
         },
         {
@@ -29967,6 +29980,12 @@
                 "desc": "申万层级"
               },
               {
+                "name": "as_of",
+                "type": "string",
+                "unit": null,
+                "desc": "快照数据日（YYYY-MM-DD）"
+              },
+              {
                 "name": "members",
                 "type": "int",
                 "unit": null,
@@ -30131,11 +30150,12 @@
             "kwargs": {
               "level": 2
             },
-            "ec": 185.0,
+            "ec": 327.0,
             "captured_at": "2026-12-08",
-            "shape_fp": "b069d2471df8",
+            "shape_fp": "3e2df08b676a",
             "result": [
               {
+                "as_of": "2026-12-07",
                 "code": "industry.S1101",
                 "div": 0.014553914678208565,
                 "div_mcw": 0,
@@ -30182,6 +30202,7 @@
                 "market_value": 137201283135.17
               },
               {
+                "as_of": "2026-12-07",
                 "code": "industry.S1102",
                 "div": 0.0018408855603597825,
                 "div_mcw": 0,
@@ -30228,6 +30249,7 @@
                 "market_value": 17961008354.879997
               },
               {
+                "as_of": "2026-12-07",
                 "code": "industry.S1103",
                 "div": 0.0004041760121017887,
                 "div_mcw": 0,
@@ -30274,6 +30296,7 @@
                 "market_value": 16915709481.24
               },
               {
+                "as_of": "2026-12-07",
                 "code": "industry.S1104",
                 "div": 0.013636602033313688,
                 "div_mcw": 0,
@@ -30320,6 +30343,7 @@
                 "market_value": 205508558265.01
               },
               {
+                "as_of": "2026-12-07",
                 "code": "industry.S1105",
                 "div": 0.01321154291648065,
                 "div_mcw": 0,
@@ -30366,6 +30390,7 @@
                 "market_value": 282171795922.45996
               },
               {
+                "as_of": "2026-12-07",
                 "code": "industry.S1107",
                 "div": 0.012704641825035452,
                 "div_mcw": 0,
@@ -30458,6 +30483,18 @@
                 "desc": "证券简称"
               },
               {
+                "name": "report_period",
+                "type": "string",
+                "unit": null,
+                "desc": "成员报告期（YYYY-QN）"
+              },
+              {
+                "name": "period_mixed",
+                "type": "bool",
+                "unit": null,
+                "desc": "成员报告期是否混合（跨期对齐需注意）"
+              },
+              {
                 "name": "revenue",
                 "type": "float",
                 "unit": null,
@@ -30541,9 +30578,9 @@
             "kwargs": {
               "symbol": "600519"
             },
-            "ec": 3500.0,
+            "ec": 3978.0,
             "captured_at": "2026-12-08",
-            "shape_fp": "7ed612eab170",
+            "shape_fp": "e8b180fbc02a",
             "result": [
               {
                 "market_value": 106389037745.64,
@@ -30551,6 +30588,8 @@
                 "name": "泸州老窖",
                 "net_profit": 5720956296.0,
                 "net_profit_share": 0.055925924949223944,
+                "period_mixed": true,
+                "report_period": "2026-Q3",
                 "revenue": 14667616562.73,
                 "revenue_share": 0.05227389531577203,
                 "symbol": "000568",
@@ -30563,6 +30602,8 @@
                 "name": "古井贡酒",
                 "net_profit": 2299668208.47,
                 "net_profit_share": 0.02248069465675385,
+                "period_mixed": true,
+                "report_period": "2026-Q3",
                 "revenue": 12770107297.48,
                 "revenue_share": 0.045511365066349944,
                 "symbol": "000596",
@@ -30575,6 +30616,8 @@
                 "name": "酒鬼酒",
                 "net_profit": 5300334.96,
                 "net_profit_share": 5.181408838693004e-05,
+                "period_mixed": true,
+                "report_period": "2026-Q3",
                 "revenue": 700484413.07,
                 "revenue_share": 0.0024964552845071013,
                 "symbol": "000799",
@@ -30587,6 +30630,8 @@
                 "name": "五粮液",
                 "net_profit": 9969286777.24,
                 "net_profit_share": 0.09745601176695563,
+                "period_mixed": true,
+                "report_period": "2026-Q3",
                 "revenue": 32858473964.34,
                 "revenue_share": 0.11710426304791781,
                 "symbol": "000858",
@@ -30599,6 +30644,8 @@
                 "name": "顺鑫农业",
                 "net_profit": -187947082.24,
                 "net_profit_share": -0.001837300247010987,
+                "period_mixed": true,
+                "report_period": "2026-Q3",
                 "revenue": 4825573285.72,
                 "revenue_share": 0.01719785295023851,
                 "symbol": "000860",
@@ -30611,6 +30658,8 @@
                 "name": "皇台酒业",
                 "net_profit": -18012344.35,
                 "net_profit_share": -0.00017608192864224567,
+                "period_mixed": true,
+                "report_period": "2026-Q3",
                 "revenue": 71620456.7,
                 "revenue_share": 0.0002552480316070354,
                 "symbol": "000995",
@@ -30662,6 +30711,18 @@
                 "type": "string",
                 "unit": null,
                 "desc": "证券简称"
+              },
+              {
+                "name": "report_period",
+                "type": "string",
+                "unit": null,
+                "desc": "成员报告期（YYYY-QN）"
+              },
+              {
+                "name": "period_mixed",
+                "type": "bool",
+                "unit": null,
+                "desc": "成员报告期是否混合（跨期对齐需注意）"
               },
               {
                 "name": "roe_dupont",
@@ -30735,15 +30796,17 @@
             "kwargs": {
               "symbol": "600519"
             },
-            "ec": 7310.0,
+            "ec": 7809.0,
             "captured_at": "2026-12-08",
-            "shape_fp": "cdfafb379471",
+            "shape_fp": "7856adead1f5",
             "result": [
               {
                 "expense_ratio": 0.185375083463044,
                 "gross_margin": 0.8363753475511291,
                 "name": "泸州老窖",
                 "net_margin": 0.39003994081334176,
+                "period_mixed": true,
+                "report_period": "2026-Q3",
                 "roa_weighted": 0.0916508339166721,
                 "roe_deducted": 0.11620874040030163,
                 "roe_dupont": 0.11725121922336669,
@@ -30754,6 +30817,8 @@
                 "gross_margin": 0.7980527090474089,
                 "name": "古井贡酒",
                 "net_margin": 0.18008213673535906,
+                "period_mixed": true,
+                "report_period": "2026-Q3",
                 "roa_weighted": 0.06183413209561639,
                 "roe_deducted": 0.08867662729330777,
                 "roe_dupont": 0.08958967353021863,
@@ -30764,6 +30829,8 @@
                 "gross_margin": 0.6600210141632352,
                 "name": "酒鬼酒",
                 "net_margin": 0.0075666708082344335,
+                "period_mixed": true,
+                "report_period": "2026-Q3",
                 "roa_weighted": 0.0011492544590148304,
                 "roe_deducted": 0.001016467035970761,
                 "roe_dupont": 0.0014309239921734569,
@@ -30774,6 +30841,8 @@
                 "gross_margin": 0.7989295932589514,
                 "name": "五粮液",
                 "net_margin": 0.30340078446915314,
+                "period_mixed": true,
+                "report_period": "2026-Q3",
                 "roa_weighted": 0.05490577862469679,
                 "roe_deducted": 0.07678602936896321,
                 "roe_dupont": 0.07898174688833855,
@@ -30784,6 +30853,8 @@
                 "gross_margin": 0.30433636091817806,
                 "name": "顺鑫农业",
                 "net_margin": -0.03894813550882739,
+                "period_mixed": true,
+                "report_period": "2026-Q3",
                 "roa_weighted": -0.014813463125631083,
                 "roe_deducted": -0.029326097507066013,
                 "roe_dupont": -0.028754038473558667,
@@ -30794,6 +30865,8 @@
                 "gross_margin": 0.6664836723946777,
                 "name": "皇台酒业",
                 "net_margin": -0.2514972003801813,
+                "period_mixed": true,
+                "report_period": "2026-Q3",
                 "roa_weighted": -0.03638931257408235,
                 "roe_deducted": -0.12485719686847319,
                 "roe_dupont": -0.11897594540981214,
@@ -30844,6 +30917,18 @@
                 "type": "string",
                 "unit": null,
                 "desc": "证券简称"
+              },
+              {
+                "name": "report_period",
+                "type": "string",
+                "unit": null,
+                "desc": "成员报告期（YYYY-QN）"
+              },
+              {
+                "name": "period_mixed",
+                "type": "bool",
+                "unit": null,
+                "desc": "成员报告期是否混合（跨期对齐需注意）"
               },
               {
                 "name": "revenue_per_emp",
@@ -30900,49 +30985,61 @@
             "kwargs": {
               "symbol": "600519"
             },
-            "ec": 2220.0,
+            "ec": 2953.0,
             "captured_at": "2026-12-08",
-            "shape_fp": "d61b7c2f293a",
+            "shape_fp": "06e030b3fd02",
             "result": [
               {
                 "employees": 3912.0,
                 "name": "泸州老窖",
+                "period_mixed": false,
                 "profit_per_emp": 2804728.9979777895,
+                "report_period": "2025",
                 "revenue_per_emp": 6645405.642386364,
                 "symbol": "000568"
               },
               {
                 "employees": 13596.0,
                 "name": "古井贡酒",
+                "period_mixed": false,
                 "profit_per_emp": 269179.74642167916,
+                "report_period": "2025",
                 "revenue_per_emp": 1392434.6623712522,
                 "symbol": "000596"
               },
               {
                 "employees": 1725.0,
                 "name": "酒鬼酒",
+                "period_mixed": false,
                 "profit_per_emp": -18542.776488257783,
+                "report_period": "2025",
                 "revenue_per_emp": 605050.5995303113,
                 "symbol": "000799"
               },
               {
                 "employees": 25216.0,
                 "name": "五粮液",
+                "period_mixed": false,
                 "profit_per_emp": 370108.5717279733,
+                "report_period": "2025",
                 "revenue_per_emp": 1609935.2415281641,
                 "symbol": "000858"
               },
               {
                 "employees": 3580.0,
                 "name": "顺鑫农业",
+                "period_mixed": false,
                 "profit_per_emp": -39651.899294985655,
+                "report_period": "2025",
                 "revenue_per_emp": 1973994.9731766635,
                 "symbol": "000860"
               },
               {
                 "employees": 491.0,
                 "name": "皇台酒业",
+                "period_mixed": false,
                 "profit_per_emp": 31466.117576419212,
+                "report_period": "2025",
                 "revenue_per_emp": 370642.94338427944,
                 "symbol": "000995"
               }
@@ -30993,6 +31090,18 @@
                 "desc": "证券简称"
               },
               {
+                "name": "report_period",
+                "type": "string",
+                "unit": null,
+                "desc": "成员报告期（YYYY-QN）"
+              },
+              {
+                "name": "period_mixed",
+                "type": "bool",
+                "unit": null,
+                "desc": "成员报告期是否混合（跨期对齐需注意）"
+              },
+              {
                 "name": "dividend_yield_ttm",
                 "type": "float",
                 "unit": null,
@@ -31040,44 +31149,56 @@
             "kwargs": {
               "symbol": "600519"
             },
-            "ec": 1302.0,
+            "ec": 1801.0,
             "captured_at": "2026-12-08",
-            "shape_fp": "05ca80b93865",
+            "shape_fp": "377992d9f694",
             "result": [
               {
                 "dividend_yield_ttm": 0.07989930132816822,
                 "name": "泸州老窖",
                 "payout_ratio_ttm": 1.4811087359946853,
+                "period_mixed": true,
+                "report_period": "2026-Q3",
                 "symbol": "000568"
               },
               {
                 "dividend_yield_ttm": 0.04703367183324426,
                 "name": "古井贡酒",
                 "payout_ratio_ttm": 1.0373799434709023,
+                "period_mixed": true,
+                "report_period": "2026-Q3",
                 "symbol": "000596"
               },
               {
                 "dividend_yield_ttm": 0.008181074447777475,
                 "name": "酒鬼酒",
                 "payout_ratio_ttm": -5.172394419144483,
+                "period_mixed": true,
+                "report_period": "2026-Q3",
                 "symbol": "000799"
               },
               {
                 "dividend_yield_ttm": 0.07361811590065657,
                 "name": "五粮液",
                 "payout_ratio_ttm": 1.6422914377082831,
+                "period_mixed": true,
+                "report_period": "2026-Q3",
                 "symbol": "000858"
               },
               {
                 "dividend_yield_ttm": 0.0,
                 "name": "顺鑫农业",
                 "payout_ratio_ttm": 0.0,
+                "period_mixed": true,
+                "report_period": "2026-Q3",
                 "symbol": "000860"
               },
               {
                 "dividend_yield_ttm": 0.0,
                 "name": "皇台酒业",
                 "payout_ratio_ttm": 0.0,
+                "period_mixed": true,
+                "report_period": "2026-Q3",
                 "symbol": "000995"
               }
             ]
@@ -41163,6 +41284,12 @@
                 "type": "float",
                 "unit": "百分数→小数",
                 "desc": "持股变动比例（小数）"
+              },
+              {
+                "name": "trade_date",
+                "type": "string",
+                "unit": null,
+                "desc": "持股数据日期（YYYY-MM-DD）"
               }
             ]
           },
@@ -41201,7 +41328,9 @@
               "symbol": "600519",
               "limit": 10
             },
-            "ec": 332.0,
+            "ec": 412.0,
+            "captured_at": "2026-12-08",
+            "shape_fp": "69d854a3412c",
             "result": [
               {
                 "add_market_cap": 2781629.99999999,
@@ -41210,7 +41339,8 @@
                 "hold_market_cap": 53994798.0,
                 "hold_shares": 42900,
                 "org_name": "老虎证券(香港)环球有限公司",
-                "total_shares_ratio": 0.003432
+                "total_shares_ratio": 0.003432,
+                "trade_date": "2026-09-30"
               },
               {
                 "add_market_cap": 21938.9999999999,
@@ -41219,7 +41349,8 @@
                 "hold_market_cap": 377586.0,
                 "hold_shares": 300,
                 "org_name": "微牛证券有限公司",
-                "total_shares_ratio": 2.4e-05
+                "total_shares_ratio": 2.4e-05,
+                "trade_date": "2026-09-30"
               },
               {
                 "add_market_cap": 29251.9999999999,
@@ -41228,7 +41359,8 @@
                 "hold_market_cap": 503448.0,
                 "hold_shares": 400,
                 "org_name": "东吴证券国际经纪有限公司",
-                "total_shares_ratio": 3.2e-05
+                "total_shares_ratio": 3.2e-05,
+                "trade_date": "2026-09-30"
               },
               {
                 "add_market_cap": 336397.999999999,
@@ -41237,7 +41369,8 @@
                 "hold_market_cap": 5789652.0,
                 "hold_shares": 4600,
                 "org_name": "卓锐证券(香港)有限公司",
-                "total_shares_ratio": 0.000368
+                "total_shares_ratio": 0.000368,
+                "trade_date": "2026-09-30"
               },
               {
                 "add_market_cap": 7312.99999999999,
@@ -41246,7 +41379,8 @@
                 "hold_market_cap": 125862.0,
                 "hold_shares": 100,
                 "org_name": "汇信理财有限公司",
-                "total_shares_ratio": 8e-06
+                "total_shares_ratio": 8e-06,
+                "trade_date": "2026-09-30"
               },
               {
                 "add_market_cap": -1407962.0,
@@ -41255,10 +41389,10 @@
                 "hold_market_cap": 251724.0,
                 "hold_shares": 200,
                 "org_name": "招商银行股份有限公司",
-                "total_shares_ratio": 1.6e-05
+                "total_shares_ratio": 1.6e-05,
+                "trade_date": "2026-09-30"
               }
-            ],
-            "captured_at": "2026-12-05"
+            ]
           }
         },
         {
@@ -45719,6 +45853,12 @@
                 "type": "float",
                 "unit": null,
                 "desc": "流通股份"
+              },
+              {
+                "name": "end_date",
+                "type": "string",
+                "unit": null,
+                "desc": "股本变动截止日（YYYY-MM-DD）"
               }
             ]
           },
@@ -45812,6 +45952,12 @@
                 "type": "float",
                 "unit": null,
                 "desc": "流通股份"
+              },
+              {
+                "name": "end_date",
+                "type": "string",
+                "unit": null,
+                "desc": "股本变动截止日（YYYY-MM-DD）"
               }
             ]
           },

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.24.0",
+    "version": "4.24.1",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 2990 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -8153,6 +8153,10 @@
                         "type": "integer",
                         "description": "申万层级"
                       },
+                      "as_of": {
+                        "type": "string",
+                        "description": "快照数据日（YYYY-MM-DD）"
+                      },
                       "members": {
                         "type": "integer",
                         "description": "成员股数（只）"
@@ -8358,6 +8362,14 @@
                         "type": "string",
                         "description": "证券简称"
                       },
+                      "report_period": {
+                        "type": "string",
+                        "description": "成员报告期（YYYY-QN）"
+                      },
+                      "period_mixed": {
+                        "type": "boolean",
+                        "description": "成员报告期是否混合（跨期对齐需注意）"
+                      },
                       "revenue": {
                         "type": "number",
                         "description": "营业收入（元，最新报告期）"
@@ -8483,6 +8495,14 @@
                         "type": "string",
                         "description": "证券简称"
                       },
+                      "report_period": {
+                        "type": "string",
+                        "description": "成员报告期（YYYY-QN）"
+                      },
+                      "period_mixed": {
+                        "type": "boolean",
+                        "description": "成员报告期是否混合（跨期对齐需注意）"
+                      },
                       "roe_dupont": {
                         "type": "number",
                         "description": "杜邦 ROE（小数）"
@@ -8592,6 +8612,14 @@
                         "type": "string",
                         "description": "证券简称"
                       },
+                      "report_period": {
+                        "type": "string",
+                        "description": "成员报告期（YYYY-QN）"
+                      },
+                      "period_mixed": {
+                        "type": "boolean",
+                        "description": "成员报告期是否混合（跨期对齐需注意）"
+                      },
                       "revenue_per_emp": {
                         "type": "number",
                         "description": "人均营收（元/人，最近年报）"
@@ -8676,6 +8704,14 @@
                       "name": {
                         "type": "string",
                         "description": "证券简称"
+                      },
+                      "report_period": {
+                        "type": "string",
+                        "description": "成员报告期（YYYY-QN）"
+                      },
+                      "period_mixed": {
+                        "type": "boolean",
+                        "description": "成员报告期是否混合（跨期对齐需注意）"
                       },
                       "dividend_yield_ttm": {
                         "type": "number",
@@ -12400,6 +12436,10 @@
                       "percent": {
                         "type": "number",
                         "description": "当日涨跌幅（小数）"
+                      },
+                      "trade_date": {
+                        "type": "string",
+                        "description": "行情数据日（YYYY-MM-DD）"
                       }
                     }
                   }
@@ -17446,6 +17486,10 @@
                       "add_shares_pct": {
                         "type": "number",
                         "description": "持股变动比例（小数）"
+                      },
+                      "trade_date": {
+                        "type": "string",
+                        "description": "持股数据日期（YYYY-MM-DD）"
                       }
                     }
                   }
@@ -19910,6 +19954,10 @@
                     "free_shares": {
                       "type": "number",
                       "description": "流通股份"
+                    },
+                    "end_date": {
+                      "type": "string",
+                      "description": "股本变动截止日（YYYY-MM-DD）"
                     }
                   }
                 }
@@ -19983,6 +20031,10 @@
                     "free_shares": {
                       "type": "number",
                       "description": "流通股份"
+                    },
+                    "end_date": {
+                      "type": "string",
+                      "description": "股本变动截止日（YYYY-MM-DD）"
                     }
                   }
                 }

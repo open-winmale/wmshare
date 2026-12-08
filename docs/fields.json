@@ -1124,6 +1124,12 @@
                 -1,
                 50
               ]
+            },
+            {
+              "name": "trade_date",
+              "type": "string",
+              "optional": true,
+              "desc": "持股数据日期（YYYY-MM-DD）"
             }
           ]
         },
@@ -3394,6 +3400,12 @@
                 0,
                 10000000000000.0
               ]
+            },
+            {
+              "name": "end_date",
+              "type": "string",
+              "optional": true,
+              "desc": "股本变动截止日（YYYY-MM-DD）"
             }
           ]
         },
@@ -3417,6 +3429,12 @@
               "type": "float64",
               "optional": true,
               "desc": "流通股份"
+            },
+            {
+              "name": "end_date",
+              "type": "string",
+              "optional": true,
+              "desc": "股本变动截止日（YYYY-MM-DD）"
             }
           ]
         }
@@ -11161,6 +11179,12 @@
                 -2,
                 2
               ]
+            },
+            {
+              "name": "trade_date",
+              "type": "string",
+              "optional": false,
+              "desc": "行情数据日（YYYY-MM-DD）"
             }
           ],
           "when_to_use": [
@@ -17260,6 +17284,12 @@
               ]
             },
             {
+              "name": "as_of",
+              "type": "string",
+              "optional": false,
+              "desc": "快照数据日（YYYY-MM-DD）"
+            },
+            {
               "name": "members",
               "type": "int",
               "optional": false,
@@ -17508,6 +17538,18 @@
               "desc": "证券简称"
             },
             {
+              "name": "report_period",
+              "type": "string",
+              "optional": false,
+              "desc": "成员报告期（YYYY-QN）"
+            },
+            {
+              "name": "period_mixed",
+              "type": "bool",
+              "optional": false,
+              "desc": "成员报告期是否混合（跨期对齐需注意）"
+            },
+            {
               "name": "revenue",
               "type": "float64",
               "optional": true,
@@ -17642,6 +17684,18 @@
               "desc": "证券简称"
             },
             {
+              "name": "report_period",
+              "type": "string",
+              "optional": false,
+              "desc": "成员报告期（YYYY-QN）"
+            },
+            {
+              "name": "period_mixed",
+              "type": "bool",
+              "optional": false,
+              "desc": "成员报告期是否混合（跨期对齐需注意）"
+            },
+            {
               "name": "roe_dupont",
               "type": "float64",
               "optional": true,
@@ -17744,6 +17798,18 @@
               "desc": "证券简称"
             },
             {
+              "name": "report_period",
+              "type": "string",
+              "optional": false,
+              "desc": "成员报告期（YYYY-QN）"
+            },
+            {
+              "name": "period_mixed",
+              "type": "bool",
+              "optional": false,
+              "desc": "成员报告期是否混合（跨期对齐需注意）"
+            },
+            {
               "name": "revenue_per_emp",
               "type": "float64",
               "optional": true,
@@ -17810,6 +17876,18 @@
               "type": "string",
               "optional": false,
               "desc": "证券简称"
+            },
+            {
+              "name": "report_period",
+              "type": "string",
+              "optional": false,
+              "desc": "成员报告期（YYYY-QN）"
+            },
+            {
+              "name": "period_mixed",
+              "type": "bool",
+              "optional": false,
+              "desc": "成员报告期是否混合（跨期对齐需注意）"
             },
             {
               "name": "dividend_yield_ttm",

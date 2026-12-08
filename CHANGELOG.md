@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.24.1] - 2026-12-08
+
+**期次锚点批（P0 首批，目录锚 script@67581b27）**——给已有行补期次/数据日锚点，
+让跨期对齐与「数据截到哪一天」可自证；不新增接口、不改既有字段语义。
+
+### Added
+
+- **`board.concept_members`** 行补 `trade_date`（行情数据日 YYYY-MM-DD）。
+- **`equity.query_hgt`** 行补 `trade_date`（持股数据日 YYYY-MM-DD）。
+- **`sw.valuation`** 行补 `as_of`（快照数据日 YYYY-MM-DD）。
+- **`sw.share` / `sw.returns` / `sw.efficiency` / `sw.dividend`** 行补
+  `report_period`（成员报告期 YYYY-QN）与 `period_mixed`（成员报告期是否混合）。
+
+### Changed
+
+- 上述 7 个接口实拍样本重拍（shape_fp 更新）；`board.concept_members` /
+  `equity.query_hgt` 的 legacy 样本欠账销账，allowlist 减 2。
+
 ## [4.24.0] - 2026-12-08
 
 **分部多期序列 + 分钟/Tick 补全**——`segments.history` 补三维多期读面；1 分钟分时

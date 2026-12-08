@@ -192,6 +192,7 @@ functions:
             - {name: name, type: string, cn: 证券简称}
             - {name: close, type: float64, cn: 最新价（元）, optional: true}
             - {name: percent, type: float64, cn: 当日涨跌幅（小数）, optional: true}
+            - {name: trade_date, type: string, cn: 行情数据日（YYYY-MM-DD）}
     example: 'board.concept_members("白酒", 10)'
     notes:
       - 名称包含匹配（"白酒" 命中 白酒/白酒概念 等标签）；无命中返回空数组

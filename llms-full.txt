@@ -4344,6 +4344,7 @@ cli.board.concepts_of("600519")
 | `name` | string | — | — | 证券简称 |
 | `close` | float? | — | [0, 10000] | 最新价（元） |
 | `percent` | float? | — | [-2, 2] | 当日涨跌幅（小数） |
+| `trade_date` | string | — | — | 行情数据日（YYYY-MM-DD） |
 
 **示例**
 
@@ -8438,6 +8439,7 @@ cli.indicator.history("600519", codes=["$PE_TTM", "$ROE_TTM"])
 | `code` | string | — | — | 行业码（industry.Sxxxx） |
 | `name` | string | — | — | 行业名 |
 | `level` | int | — | [1, 3] | 申万层级 |
+| `as_of` | string | — | — | 快照数据日（YYYY-MM-DD） |
 | `members` | int | — | [0, 10000] | 成员股数（只） |
 | `market_value` | float | — | [0, 1e+14] | 行业总市值（元） |
 | `pe` | object | — | — | 滚动市盈率多口径 {total=整体法, median=中位数, mcw=加权, equal=平权}（_LAST 锚，倍） |
@@ -8500,6 +8502,8 @@ cli.sw.valuation(level=2)
 |---|---|---|---|---|
 | `symbol` | string | — | — | 证券代码（6 位） |
 | `name` | string | — | — | 证券简称 |
+| `report_period` | string | — | — | 成员报告期（YYYY-QN） |
+| `period_mixed` | bool | — | — | 成员报告期是否混合（跨期对齐需注意） |
 | `revenue` | float? | — | [0, 1e+13] | 营业收入（元，最新报告期） |
 | `net_profit` | float? | — | [-1e+12, 1e+12] | 净利润（元，最新报告期，亏损为负） |
 | `total_assets` | float? | — | [0, 1e+13] | 总资产（元，最新报告期） |
@@ -8546,6 +8550,8 @@ cli.sw.share("600519")
 |---|---|---|---|---|
 | `symbol` | string | — | — | 证券代码（6 位） |
 | `name` | string | — | — | 证券简称 |
+| `report_period` | string | — | — | 成员报告期（YYYY-QN） |
+| `period_mixed` | bool | — | — | 成员报告期是否混合（跨期对齐需注意） |
 | `roe_dupont` | float? | — | [-2, 2] | 杜邦 ROE（小数） |
 | `roe_deducted` | float? | — | [-2, 2] | 扣非 ROE（小数） |
 | `roa_weighted` | float? | — | [-2, 2] | 加权 ROA（小数） |
@@ -8590,6 +8596,8 @@ cli.sw.returns("600519")
 |---|---|---|---|---|
 | `symbol` | string | — | — | 证券代码（6 位） |
 | `name` | string | — | — | 证券简称 |
+| `report_period` | string | — | — | 成员报告期（YYYY-QN） |
+| `period_mixed` | bool | — | — | 成员报告期是否混合（跨期对齐需注意） |
 | `revenue_per_emp` | float? | — | [0, 1e+08] | 人均营收（元/人，最近年报） |
 | `profit_per_emp` | float? | — | [-1e+08, 1e+08] | 人均利润（元/人，最近年报，亏损为负） |
 | `employees` | int? | — | [0, 1e+07] | 员工数（人，最近年报） |
@@ -8632,6 +8640,8 @@ cli.sw.efficiency("600519")
 |---|---|---|---|---|
 | `symbol` | string | — | — | 证券代码（6 位） |
 | `name` | string | — | — | 证券简称 |
+| `report_period` | string | — | — | 成员报告期（YYYY-QN） |
+| `period_mixed` | bool | — | — | 成员报告期是否混合（跨期对齐需注意） |
 | `dividend_yield_ttm` | float? | — | [0, 1] | 股息率 TTM（小数） |
 | `payout_ratio_ttm` | float? | — | [-100, 100] | 分红比例 TTM（小数，利润现金滚动口径） |
 
@@ -10748,6 +10758,7 @@ cli.equity.query_concert("600519", limit=10)
 |---|---|---|---|---|
 | `total_shares` | float? | — | [0, 1e+13] | 总股份 |
 | `free_shares` | float? | — | [0, 1e+13] | 流通股份 |
+| `end_date` | string? | — | — | 股本变动截止日（YYYY-MM-DD） |
 
 **示例**
 
@@ -10783,6 +10794,7 @@ cli.equity.query_capital_change("600519")
 |---|---|---|
 | `total_shares` | float? | 总股份 |
 | `free_shares` | float? | 流通股份 |
+| `end_date` | string? | 股本变动截止日（YYYY-MM-DD） |
 
 **示例**
 
@@ -11641,6 +11653,7 @@ cli.equity.query_institution_summary("600519", limit=3)
 | `free_shares_ratio` | float? | — | [0, 20] | 流通股占比（小数） |
 | `total_shares_ratio` | float? | — | [0, 20] | 总股本占比（小数） |
 | `add_shares_pct` | float? | 百分数→小数 | [-1, 50] | 持股变动比例（小数） |
+| `trade_date` | string? | — | — | 持股数据日期（YYYY-MM-DD） |
 
 **示例**
 
