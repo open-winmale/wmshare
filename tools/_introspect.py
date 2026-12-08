@@ -364,7 +364,7 @@ FALLBACK_RETURNS = {
     ("valuation", "hist_stats"):
         "MAP · {avg, current, median, min, max, pct, count, series:[unix秒,值]}（窗口上限 3 年）",
     ("screener", "query"):
-        "MAP · {count: 全市场命中数（不受 limit 截断）, rows: [{symbol, name, $码: 值}]}",
+        "MAP · 信封 {ok, as_of: serving 报价日 YYYY-MM-DD, data: {count: 全市场命中数（不受 limit 截断）, rows: [{symbol, name, $码: 值}]}}",
     ("cbond", "daily"):
         "MAP · {facts, derived, gates, states, top, scatter, calendar, featured_band,"
         " caliber_layers, coverage}（口径分层 + 三道闸 + 状态机 + 事件日历）",

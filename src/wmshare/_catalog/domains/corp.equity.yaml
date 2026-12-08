@@ -877,7 +877,21 @@ functions:
       - '时点口径：随公告披露更新（announce_date=披露日），非实时快照'
       - '公告原文（CONTENTS）随行透出是成本大头（含原文页 ≈3-5k EC/调用）'
   - {name: equity.query_capital_change, cn: 股本结构最新, layer: L0, normalize_with: equity.fmt_capital_change, ranges: {total_shares: [0, 1.0e+13], free_shares: [0, 1.0e+13]}}
-  - {name: equity.query_capital_change_at, cn: 指定报告期股本, layer: L1, normalize_with: equity.fmt_capital_change}
+  - name: equity.query_capital_change_at
+    cn: 指定报告期股本
+    layer: L1
+    normalize_with: equity.fmt_capital_change
+    returns:
+      desc: MAP · 股本行 + 回显 annual/sampling + end_date
+      shape:
+        kind: object
+        cn: 股本行
+        fields:
+          - {name: total_shares, type: float64, cn: 总股份（股）, optional: true}
+          - {name: free_shares, type: float64, cn: 流通股份（股）, optional: true}
+          - {name: end_date, type: string, cn: 股本变动截止日（YYYY-MM-DD）, optional: true}
+          - {name: annual, type: int, cn: 请求的报告年度（回显）}
+          - {name: sampling, type: string, cn: 请求的采样期（回显，如 Q4）}
   # ---- L1：规范化工具 ----
   - {name: equity.fmt_holder10, cn: 十大股东行规范化, layer: L1, internal: true}
   - {name: equity.fmt_holder10_history, cn: 十大流通股东多期规范化, layer: L1, internal: true}
@@ -1038,6 +1052,7 @@ functions:
             - {name: free_shares_ratio, type: float64, cn: 流通股占比（小数）, optional: true}
             - {name: total_shares_ratio, type: float64, cn: 总股本占比（小数）, optional: true}
             - {name: add_shares_pct, type: float64, cn: 持股变动比例（小数）, optional: true}
+            - {name: trade_date, type: string, cn: 持股数据日期（YYYY-MM-DD）, optional: true}
   - name: equity.fmt_national_team
     internal: true
     cn: 国家队行规范化

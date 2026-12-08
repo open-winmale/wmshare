@@ -62,12 +62,28 @@ helper**）。2026-12-08 处置：`validate_catalog.py` 新增独立
 恢复绿；三面收编需专批（EC 实测 + 样本 + replay + 文档），不在 4.24.0 扩面。
 
 
-**段 B（未开始）**：P0 无兜底 14 接口补期次锚点（`equity.query_hgt` /
-`query_capital_change(_at)` / `sw.*` 五面 / `indicator.*` 四面用 `with_asof` 可选参数 /
-`screener.query` / `board.concept_members`）+ 门禁 R7/R8/R4 修复（新接口硬拦、存量只
-audit）。同类缺陷普查：247 个 docs_visible 接口 **48 个命中**（高 30/中 18）+ 24 弱命中，
-根因是 `validate_field_spec.py` 四漏洞（R4 只覆盖行情字段名 / boundary 文本即通过 /
-空 shape 豁免 / `as_of` 空串合法）。
+**段 B（2026-12-08 已交付）**：P0 14 接口期次锚点 + 门禁 R7/R8/R4。
+- script `67581b27`：`equity.query_hgt.trade_date`（raw TRADE_DATE 归一）、
+  `query_capital_change(_at).end_date`（结束日期/变更日期/公告日期跨市场归一，
+  TIME_FORMAT 解 epoch）、`sw.valuation.as_of`（payload.as_of）、
+  `sw.share/returns/dividend.report_period+period_mixed`（逐成员
+  `$REPORT_PERIOD_LAST`）、`sw.efficiency.report_period`（cursor.last(Q4) 取财年）、
+  `board.concept_members.trade_date`（`INDEX_INFO(idx).opts.quote_date`，实测
+  2026-12-08；缓存 v1→v2）；equity fmt 缓存 v3→v4。
+- SDK：`query_capital_change_at` 回显 annual/sampling；`indicator.get/metrics/
+  basic/financials` 新增 keyword-only `with_asof=False`（True 时
+  `{value(s), as_of, period}`，默认形态不变）；`screener.query` 信封 `as_of`
+  取 serving 报价日（自定义 idx 留空，因 `INDEX_INFO` 对未加载索引会 500）。
+- **门禁**：R4「收盘」收紧为复合词（修「前收盘」假阳性）；R7/R8 采用
+  「存量审计 + 棘轮」——`tools/audit_field_spec.py` 输出无锚点接口与空 `as_of`
+  信封，存量冻结在 `tools/period_anchor_baseline.json`（R7 138 / R8 12），
+  `tests/test_period_anchor_ratchet.py` 只降不增；新接口违规即 CI 红。
+  **偏离**：原计划的域 yaml `caliber/period_anchor` 全量声明未落（34 域混合
+  calibers + 静态面占比高，一次性加会引入 138 条噪声）；当前以字段白名单 +
+  棘轮达成同等「新接口硬拦」，caliber 声明留 P2。
+- 验证：14 项 live 逐个锚点在场（hgt 2026-09-30 / 股本 2026-05-28 / sw
+  as_of 2026-12-07 / 成员期 2026-Q3 / 人效 2025 / 概念 2026-12-08 / 选股 2026-12-08 /
+  indicator 2026-09-30·2026-Q3）；样本重拍 11 面；全量门禁 + pytest 绿。
 
 ## 2026-12-08 工程质量治理批（已交付 + 阻塞 + 未排期）
 

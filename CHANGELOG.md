@@ -9,6 +9,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.24.0] - 2026-12-08
+
+**分部多期序列 + 期次锚点 P0 清欠（单批两段）**
+
+### Added
+
+- **`segments.history`** 分部多期序列：business/products/region 三维 × clean/raw
+  双源，行带 `period`/`end_date`/`report_type`/`dimension`/`source` 判别列与
+  `total`（占比分母）；期次升序、期内收入降序；`n`(1–28)/`years` 显式/`sampling`/
+  `limit`（按期截断）。冷态 7,918~21,814 EC、同 asof 复跑 828~1,357 EC
+  （2026-12-08 生产实测，`model=measured`）。保留负值抵销行；`income` 维无历史
+  （上游主营标签是 symbol 快照），rptdom 原文多期走 `statements.ops`。
+- **P0 期次锚点（14 接口，纯加法）**：`equity.query_hgt.trade_date`、
+  `query_capital_change(_at).end_date`（`_at` 回显 annual/sampling）、
+  `sw.valuation.as_of`、`sw.share/returns/dividend.report_period+period_mixed`、
+  `sw.efficiency.report_period`、`board.concept_members.trade_date`、
+  `screener.query` 信封 `as_of`（serving 报价日）、
+  `indicator.get/metrics/basic/financials` 新增 keyword-only `with_asof=False`
+  （True 时返回 `{value(s), as_of, period}`，默认形态不变）。
+
+### Changed
+
+- 分部域 `cost/margin/ratio` 量级守护放宽：负 cost / 负值抵销行 / 负 ratio 是
+  真实会计口径（601398 region cost -2,200 万、600585 ratio 1.2775 实测）。
+- `sw.*` 成员面成本档按加锚后重测更新（21 员白酒：share 3,978 / returns 7,809 /
+  efficiency 2,953 / dividend 1,801 EC）。
+- `api_pack` 预算 1860K→1870K、`llms-full` 732K→740K（期次字段与样本纯增量）。
+
+### Fixed
+
+- `segments.history` 缓存键补 `limit`（小 limit 冷结果污染大 limit 调用）；
+  门面越界参数改 `UsageError`（dim/sampling/n/limit 不再静默回落）。
+- 门禁 R4 时点词「收盘」收紧为复合词，修「前收盘」子串假阳性；新增 R7/R8
+  期次锚点存量 audit + `tests/test_period_anchor_ratchet.py` 棘轮（新接口
+  无锚点、信封 `as_of` 空串即红）。
+- equity 归一缓存 v3→v4、概念成份缓存 v1→v2（输出形状变化防旧档）。
+
 ## [4.23.0] - 2026-12-08
 
 **行业比较五面（批次 C 缺口①，专业版「行业比较」页签 API 化）**——申万兄弟行业

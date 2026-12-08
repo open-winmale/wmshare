@@ -1486,7 +1486,11 @@ class ReplayClient:
         return snap
 
     def _indicator_get(self, symbol: str, code: str, fut_symbol: str | None = None,
-                       native: bool = False, **kw: Any) -> Any:
+                       native: bool = False, with_asof: bool = False,
+                       **kw: Any) -> Any:
+        if with_asof:
+            raise UsageError("回放快照不含期次锚点；with_asof 需 live 取数",
+                             code="replay_unsupported")
         if code in _FUT_CANS:  # 期货主力连续（合约键仅透传，罐头不随合约变化）
             return _FUT_CANS[code]
         self._require_symbol(symbol)
@@ -1500,7 +1504,11 @@ class ReplayClient:
 
     def _indicator_metrics(self, symbol: str, codes: list[str],
                            fut_symbol: str | None = None, native: bool = False,
+                           with_asof: bool = False,
                            **kw: Any) -> dict[str, Any]:
+        if with_asof:
+            raise UsageError("回放快照不含期次锚点；with_asof 需 live 取数",
+                             code="replay_unsupported")
         return {code: self._indicator_get(symbol, code, fut_symbol=fut_symbol,
                                           native=native, **kw) for code in codes}
 

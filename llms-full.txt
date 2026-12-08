@@ -2791,7 +2791,7 @@ cli.screener.screen_volume_spike("600519", min_ratio=1.5)
 - 按指标组合筛票（免逐票 eval）
 - 把索引命中数当全市场统计
 
-**边界**：表达式只接受查询索引已物化的 $码（见指标目录）；data.count 是全市场真实命中数（与 limit 无关，防把 topN 当全市场）；逐票复杂计算不走本接口（indicator 批量后本地筛）。
+**边界**：表达式只接受查询索引已物化的 $码（见指标目录）；data.count 是全市场真实命中数（与 limit 无关，防把 topN 当全市场）；信封 as_of=serving 报价日（缺省索引；显式 idx 留空）；逐票复杂计算不走本接口（indicator 批量后本地筛）。
 
 **输入参数**
 
@@ -2805,7 +2805,7 @@ cli.screener.screen_volume_spike("600519", min_ratio=1.5)
 | `fields` | array | 否 | `None` | 额外返回列（$码 列表）；传了就用它替代默认列集合 |
 | `idx` | string | 否 | `None` | 服务端索引键（高级；默认不传 = 当前市场最新查询索引） |
 
-**输出**：MAP · {count: 全市场命中数（不受 limit 截断）, rows: [{symbol, name, $码: 值}]}
+**输出**：MAP · 信封 {ok, as_of: serving 报价日 YYYY-MM-DD, data: {count: 全市场命中数（不受 limit 截断）, rows: [{symbol, name, $码: 值}]}}
 
 **示例**
 
@@ -4180,6 +4180,7 @@ cli.board.concepts_of("600519")
 | `name` | string | — | — | 证券简称 |
 | `close` | float? | — | [0, 10000] | 最新价（元） |
 | `percent` | float? | — | [-2, 2] | 当日涨跌幅（小数） |
+| `trade_date` | string? | — | — | 行情截面日期（YYYY-MM-DD；索引 serving 报价日） |
 
 **示例**
 
@@ -8097,6 +8098,7 @@ cli.estimates.query_reports("600519", limit=10)
 | `code` | string | 是 | — | 指标码（``$`` 开头，如 ``"$PE_TTM_LAST"``；用 ``cat.search`` 查） |
 | `fut_symbol` | string | 否 | `None` | 期货连续合约键（``$FUT_*`` 需要，如 ``"cn.RB.SHF"``） |
 | `native` | boolean | 否 | `False` | True=保留上游原生单位（默认换算基础单位） |
+| `with_asof` | boolean | 否 | `False` | True 时返回 ``{value, as_of, period}`` 信封（默认形态不变）；as_of=财报数据截止日、period=最近报告期；价格腿为最新收盘 |
 
 **输出**：数值 · 单指标当前值
 
@@ -8128,6 +8130,7 @@ cli.indicator.get("600519", code="$PE_TTM")
 | `codes` | array | 是 | — | 指标码列表（``$`` 开头；用 ``cat.search`` 查） |
 | `fut_symbol` | string | 否 | `None` | 期货连续合约键（``$FUT_*`` 需要） |
 | `native` | boolean | 否 | `False` | True=保留上游原生单位（默认换算基础单位） |
+| `with_asof` | boolean | 否 | `False` | True 时返回 ``{values: {code: value}, as_of, period}``（默认形态不变）；as_of=财报数据截止日、period=最近报告期 |
 
 **输出**：MAP · {code: 值}
 
@@ -8156,6 +8159,7 @@ cli.indicator.metrics("600519", codes=["$PE_TTM", "$ROE_TTM"])
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 标的裸码 |
+| `with_asof` | boolean | 否 | `False` | True 时返回 ``{values, as_of, period}``（默认形态不变）；as_of/period 为财报口径锚，turnover_rate/total_mv 的价格腿为最新收盘（无历史日期） |
 
 **输出**：MAP · {pe_ttm, pb, turnover_rate, total_mv}（最新 TTM 估值；市值=元）
 
@@ -8184,6 +8188,7 @@ cli.indicator.basic("600519")
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 标的裸码 |
+| `with_asof` | boolean | 否 | `False` | True 时返回 ``{values, as_of, period}``（默认形态不变）；as_of/period 为财报口径锚（eps_ttm/roe_ttm/roe_avg 同报告期） |
 
 **输出**：MAP · {roe_ttm, roe_avg, eps_ttm}（roe_avg=近3年平均；eps_ttm=归母）
 
@@ -8295,6 +8300,7 @@ cli.indicator.history("600519", codes=["$PE_TTM", "$ROE_TTM"])
 | `pb_pct_3y` | float? | — | [0, 1] | 整体法 PB 3 年分位（0..1） |
 | `pb_pct_5y` | float? | — | [0, 1] | 整体法 PB 5 年分位（0..1） |
 | `pb_pct_10y` | float? | — | [0, 1] | 整体法 PB 10 年分位（0..1） |
+| `as_of` | string | — | — | 快照数据口径日（YYYY-MM-DD；上游物化 payload.as_of） |
 
 **示例**
 
@@ -8344,6 +8350,8 @@ cli.sw.valuation(level=2)
 | `net_profit_share` | float? | — | [-1, 1] | 净利占比（小数 0..1） |
 | `total_assets_share` | float? | — | [0, 1] | 总资产占比（小数 0..1） |
 | `market_value_share` | float? | — | [0, 1] | 市值占比（小数 0..1） |
+| `report_period` | string | — | — | 成员报告期（如 2026-Q3） |
+| `period_mixed` | bool | — | — | 成员报告期是否混合（true=各成员最新期不同） |
 
 **示例**
 
@@ -8353,7 +8361,7 @@ cli.sw.share("600519")
 
 **使用说明**
 
-- 成本实测（2026-12-08，21 成员白酒三级行业）：933 EC（≈44 EC/成员·四码），与成员数 线性；一级最大 554 员（S37）≈2.6 万 EC
+- 成本实测（2026-12-08 加锚后，21 成员白酒三级行业）：3,978 EC（含 report_period/period_mixed），与成员数 线性；一级最大 554 员（S37）≈2.6 万 EC
 
 **相关接口**：`cli.sw.valuation` · `cli.sw.returns` · `cli.sw.efficiency`
 
@@ -8388,6 +8396,8 @@ cli.sw.share("600519")
 | `gross_margin` | float? | — | [-2, 2] | 毛利率（小数） |
 | `net_margin` | float? | — | [-2, 2] | 净利率（小数） |
 | `expense_ratio` | float? | — | [-2, 2] | 费用率（小数） |
+| `report_period` | string | — | — | 成员报告期（如 2026-Q3） |
+| `period_mixed` | bool | — | — | 成员报告期是否混合（true=各成员最新期不同） |
 
 **示例**
 
@@ -8397,7 +8407,7 @@ cli.sw.returns("600519")
 
 **使用说明**
 
-- 成本实测（2026-12-08，21 成员）：6,656 EC（杜邦腿 110 EC/成员是大头），554 员 大行业≈17.6 万 EC——大行业请改用 industry 节点码取细分行业
+- 成本实测（2026-12-08 加锚后，21 成员）：7,809 EC（杜邦腿 110 EC/成员是大头），554 员 大行业≈17.6 万 EC——大行业请改用 industry 节点码取细分行业
 
 **相关接口**：`cli.sw.valuation` · `cli.sw.share` · `cli.sw.efficiency`
 
@@ -8429,6 +8439,8 @@ cli.sw.returns("600519")
 | `revenue_per_emp` | float? | — | [0, 1e+08] | 人均营收（元/人，最近年报） |
 | `profit_per_emp` | float? | — | [-1e+08, 1e+08] | 人均利润（元/人，最近年报，亏损为负） |
 | `employees` | int? | — | [0, 1e+07] | 员工数（人，最近年报） |
+| `report_period` | string | — | — | 成员年报期（如 2025） |
+| `period_mixed` | bool | — | — | 成员年报期是否混合（true=各成员年报年份不同） |
 
 **示例**
 
@@ -8438,7 +8450,7 @@ cli.sw.efficiency("600519")
 
 **使用说明**
 
-- 成本实测（2026-12-08 分项）：AT 年报轴 15~20 EC/码·员，三码≈1,300 EC/21 员， 554 员≈3.4 万 EC
+- 成本实测（2026-12-08 加锚后）：AT 年报轴 15~20 EC/码·员 + Q4 期次，21 员 2,953 EC， 554 员≈3.4 万 EC
 - 000568 实测对拍：人均营收 664.5 万/人、员工 3,912 人，与公司年报相符
 
 **相关接口**：`cli.sw.valuation` · `cli.sw.share` · `cli.sw.returns`
@@ -8470,6 +8482,8 @@ cli.sw.efficiency("600519")
 | `name` | string | — | — | 证券简称 |
 | `dividend_yield_ttm` | float? | — | [0, 1] | 股息率 TTM（小数） |
 | `payout_ratio_ttm` | float? | — | [-100, 100] | 分红比例 TTM（小数，利润现金滚动口径） |
+| `report_period` | string | — | — | 成员报告期（如 2026-Q3） |
+| `period_mixed` | bool | — | — | 成员报告期是否混合（true=各成员最新期不同） |
 
 **示例**
 
@@ -8479,7 +8493,7 @@ cli.sw.dividend("600519")
 
 **使用说明**
 
-- 成本实测（2026-12-08，21 成员）：1,323 EC（≈63 EC/成员·两码，分红码族走披露表 偏贵），554 员≈3.5 万 EC
+- 成本实测（2026-12-08 加锚后，21 成员）：1,801 EC（≈86 EC/成员·两码+期次，分红码族走披露表 偏贵），554 员≈3.5 万 EC
 
 **相关接口**：`cli.sw.valuation` · `cli.sw.share` · `cli.sw.returns`
 
@@ -10570,7 +10584,7 @@ cli.equity.query_concert("600519", limit=10)
 - 市值计算的分母底表
 - 解禁占比计算基础
 
-**边界**：最新披露一行；股数=股；历史各期用 query_capital_change_at。
+**边界**：最新披露一行，end_date=股本变动截止日（跨市场键归一）；股数=股；历史各期用 query_capital_change_at。
 
 **输入参数**
 
@@ -10584,6 +10598,7 @@ cli.equity.query_concert("600519", limit=10)
 |---|---|---|---|---|
 | `total_shares` | float? | — | [0, 1e+13] | 总股份 |
 | `free_shares` | float? | — | [0, 1e+13] | 流通股份 |
+| `end_date` | string? | — | — | 股本变动截止日（YYYY-MM-DD） |
 
 **示例**
 
@@ -10603,7 +10618,7 @@ cli.equity.query_capital_change("600519")
 - 历史股本变动追溯
 - 报告期市值精确重算
 
-**边界**：annual/sampling 选择报告期；单行返回。
+**边界**：annual/sampling 选择报告期；单行返回并回显 annual/sampling 与 end_date。
 
 **输入参数**
 
@@ -10617,8 +10632,11 @@ cli.equity.query_capital_change("600519")
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `total_shares` | float? | 总股份 |
-| `free_shares` | float? | 流通股份 |
+| `total_shares` | float? | 总股份（股） |
+| `free_shares` | float? | 流通股份（股） |
+| `end_date` | string? | 股本变动截止日（YYYY-MM-DD） |
+| `annual` | int | 请求的报告年度（回显） |
+| `sampling` | string | 请求的采样期（回显，如 Q4） |
 
 **示例**
 
@@ -11457,7 +11475,7 @@ cli.equity.query_institution_summary("600519", limit=3)
 - 陆股通持股变动
 - 外资持股占比跟踪
 
-**边界**：沪港通持股披露口径（T+1）；占比=小数、市值=元；沪深港通大盘资金流用 moneyflow.hsgt。
+**边界**：沪港通持股披露口径（T+1，季度截面）；行带 trade_date=持股数据日期；占比=小数、市值=元；沪深港通大盘资金流用 moneyflow.hsgt。
 
 **输入参数**
 
@@ -11477,6 +11495,7 @@ cli.equity.query_institution_summary("600519", limit=3)
 | `free_shares_ratio` | float? | — | [0, 20] | 流通股占比（小数） |
 | `total_shares_ratio` | float? | — | [0, 20] | 总股本占比（小数） |
 | `add_shares_pct` | float? | 百分数→小数 | [-1, 50] | 持股变动比例（小数） |
+| `trade_date` | string? | — | — | 持股数据日期（YYYY-MM-DD） |
 
 **示例**
 
@@ -13246,10 +13265,10 @@ cli.info.profile("600519")
 - `indices.universe_keys`（指数域可用键）：**边界**：按组返回（dividend 红利类 / all 三组并集）；与 keys 的差异见各自键集。
 - **行业比较 域**：成员面解析：sym 缺省用会话标的；industry 节点码优先（裸 S 码或 industry. 前缀均可， 用 stocks.industry_list 查节点码）；成员=当前截面，含 B 股；估值快照由平台 cron 每工作日 09:35/16:35 写暖（TTL 96h），冷算禁用（单次 14 万+ EC）；缓存未命中受控报错而非降级冷算；白酒竞争坐标视图不提供：上游为硬编码 3 家公司的行业特定对比，无通用化价值（宁缺毋滥）
 - `sw.valuation`（行业估值比较快照（申万兄弟行业））：直读平台 cron 写暖快照（web_echo/industry/industry_valcompare_list.xs，MEMOXS 96h），暖读 EC 与行数无关；缓存未命中报错指引等待写暖，不降级冷算；分位=整体法 PE/PB 在自身周频序列（≈14.5 年）里的位置，非个股 HIST_PCT 均值； 其它口径无自有序列、不给分位（伪精度禁造）；成本实测（2026-12-08）：暖读 3 键 cachehas 守卫 18 EC；冷算 146,101~156,756 EC （已禁用）；上游快照头注释同令禁止页面冷调；客户端 parent 过滤：按 code 去 industry. 前缀后的 S 码做前缀匹配（申万层级编码 嵌套 S11 ⊂ S1101 ⊂ S1101xx），零 EC｜**边界**：行业级快照（行=申万行业），不是行业内成员股对比（成员面走 share/returns/ efficiency/dividend）；倍数优先 _LAST 锚点（最新价×最新财报），pe_dppr/ps.median/ ps.mcw/pcf.mcw 上游只有 TTM 锚点；pb 不含商誉、平权无上游定义恒 null；整体亏损 行业 PE 合法为空（不填 0）；数据时点=最近一次写暖的 EOD 截面（交易日 09:35/16:35 cron，收盘后终值）。
-- `sw.share`（行业内占比分析）：成本实测（2026-12-08，21 成员白酒三级行业）：933 EC（≈44 EC/成员·四码），与成员数 线性；一级最大 554 员（S37）≈2.6 万 EC｜**边界**：成员截面（含 B 股）；revenue/net_profit/total_assets 取各成员最新报告期 披露值（披露进度错位时占比存在期间混合），market_value 为当前市值；占比=成员值/ 行业合计（0..1 小数），成员缺数该维占比为 nil 不补 0；无历史序列（历史截面可自行 逐期取，成本按期线性）。
-- `sw.returns`（行业内收益率比较）：成本实测（2026-12-08，21 成员）：6,656 EC（杜邦腿 110 EC/成员是大头），554 员 大行业≈17.6 万 EC——大行业请改用 industry 节点码取细分行业｜**边界**：成员截面（含 B 股）；各码为上游最新截面锚（不滑报告期，非历史序列）； roe_dupont 为杜邦 ROE；亏损成员比率为负、如实透出；无历史序列（成员历史走 indicator.history，扣非 ROE/ROA/毛利率/费用率码可用，杜邦/净利率码不在指标目录）。
-- `sw.efficiency`（行业内人效比较）：成本实测（2026-12-08 分项）：AT 年报轴 15~20 EC/码·员，三码≈1,300 EC/21 员， 554 员≈3.4 万 EC；000568 实测对拍：人均营收 664.5 万/人、员工 3,912 人，与公司年报相符｜**边界**：成员截面（含 B 股）；人均值=最近年报口径（员工数/营收/净利的年报轴取值， AT 年报轴绑定——裸截面员工族码恒 0 已实测规避）；最新年报未披露的成员为 nil。
-- `sw.dividend`（行业内股息比较）：成本实测（2026-12-08，21 成员）：1,323 EC（≈63 EC/成员·两码，分红码族走披露表 偏贵），554 员≈3.5 万 EC｜**边界**：成员截面（含 B 股）当前值；股息率无历史序列（平台级硬边界），历史分位禁造； 分红比例=利润现金滚动口径（payout 可>1：分红超当期利润属真实口径）。
+- `sw.share`（行业内占比分析）：成本实测（2026-12-08 加锚后，21 成员白酒三级行业）：3,978 EC（含 report_period/period_mixed），与成员数 线性；一级最大 554 员（S37）≈2.6 万 EC｜**边界**：成员截面（含 B 股）；revenue/net_profit/total_assets 取各成员最新报告期 披露值（披露进度错位时占比存在期间混合），market_value 为当前市值；占比=成员值/ 行业合计（0..1 小数），成员缺数该维占比为 nil 不补 0；无历史序列（历史截面可自行 逐期取，成本按期线性）。
+- `sw.returns`（行业内收益率比较）：成本实测（2026-12-08 加锚后，21 成员）：7,809 EC（杜邦腿 110 EC/成员是大头），554 员 大行业≈17.6 万 EC——大行业请改用 industry 节点码取细分行业｜**边界**：成员截面（含 B 股）；各码为上游最新截面锚（不滑报告期，非历史序列）； roe_dupont 为杜邦 ROE；亏损成员比率为负、如实透出；无历史序列（成员历史走 indicator.history，扣非 ROE/ROA/毛利率/费用率码可用，杜邦/净利率码不在指标目录）。
+- `sw.efficiency`（行业内人效比较）：成本实测（2026-12-08 加锚后）：AT 年报轴 15~20 EC/码·员 + Q4 期次，21 员 2,953 EC， 554 员≈3.4 万 EC；000568 实测对拍：人均营收 664.5 万/人、员工 3,912 人，与公司年报相符｜**边界**：成员截面（含 B 股）；人均值=最近年报口径（员工数/营收/净利的年报轴取值， AT 年报轴绑定——裸截面员工族码恒 0 已实测规避）；最新年报未披露的成员为 nil。
+- `sw.dividend`（行业内股息比较）：成本实测（2026-12-08 加锚后，21 成员）：1,801 EC（≈86 EC/成员·两码+期次，分红码族走披露表 偏贵），554 员≈3.5 万 EC｜**边界**：成员截面（含 B 股）当前值；股息率无历史序列（平台级硬边界），历史分位禁造； 分红比例=利润现金滚动口径（payout 可>1：分红超当期利润属真实口径）。
 - **港美股披露 域**：客户端 market 参数须与标的注册市场一致：cn 客户端调港美股代码会 400 market mismatch（v1.1.0 起如实标注）；A股标的调用多返回空（对应数据集为港美股口径）；港股盈利预测 = 市场一致预期汇总（按财政年度；org_name/rating_name/ target_price 恒为空串/空值，不是分券商数据）；分券商明细 （证券商/评级/目标价/更新日期）走 query_profit_forecast_detail。数值为披露 原文口径不做换算，币种随披露主体（currency 字段=CNY/HKD/USD 等）：纯利=百万 披露币、每股盈利/每股派息=分或仙（如 00700 纯利 226795 = 2.27 千亿人民币、 00005 每股 167.1 美仙 = 1.671 美元），目标价为港元（2026-12-02 三币种实测）；issue_info 为美股发行快照（发行价/数量/日期），字段以披露源为准；SEC 申报（2026-12 新增）覆盖边界：来自 EDGAR 全市场日窗发现链，自 2026-07-31 起累积，**不是历史申报全量**；发现面 18 类（内部人 3/4/5 与 DEF 14A / SC 13G 代理类不在面内，见 filing_forms）；PDF 层约 9.6% 行有 PDF_OSS_URL，缺失不阻塞行； url 由 cik+accession+primary_document 拼出，缺料时为空串；美股 universe 两清单（2026-12 新增）=周更单文档快照直读（退市池 ≈22,717 只 / ETF 现役 ≈4,702 只，行序=symbol 升序上游原生序）；不做 offset 分页（SDK 单次 帽 500，全量游标用 prefix 逐段 A/B/…）；早退扫描+TTL 结果缓存，快照周更下 ≤12h 陈旧无业务风险；list_date 缺失原样空串不伪造；退市票 ticker 可能与 现役池复用（GE/FITB 同现两池），活跃态判定以 usall 为准
 - `intl.query_profit_forecast`（港股盈利预测）：**边界**：数据截止日 as_of=最新预测发布日（EOD 截面，非盘中实时）。
 - `intl.query_delisted`（美股退市池清单）：delist_date 上游不可得（逐票日线反推被 1 次/分钟限频实锤否决，2.3 万票 ≈16 天连续轮询）——行内不含，勿猜；回测生存偏差用途=拿池子做「当时活着」的票集，配 list_date 过滤上市前段

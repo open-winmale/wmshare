@@ -2436,8 +2436,17 @@ class ScreenerApi(_Api):
         # 惰性加载（2026-12-08 实测等价：同 count/rows）；FIELD_LOAD 属索引缓存写
         # （state.write.runtime），标准生产沙箱（openapi.preset.enforce_compute_sandbox v6）
         # 一律 403——预编译测试体与 SDK 用户全量踩坑。
-        lines = [
-            f"idx := {key}",
+        lines = [f"idx := {key}"]
+        if idx is None:
+            # as_of 取 serving 索引的报价日（真实截面日，不用 TODAY 冒充）；
+            # 自定义 idx 的索引不一定在 MetaCache 可读（实测 index.hs300 会 500），
+            # 因此只在缺省 LatestIndexKey 路径取，显式 idx 留空。
+            lines.append("info := INDEX_INFO(idx)")
+            lines.append(
+                'as_of := STRING(DEFAULT(DEFAULT(info.opts, {}).quote_date, ""))')
+        else:
+            lines.append('as_of := ""')
+        lines += [
             f'ids := INDEX_QUERY_SPEC(idx, {{"where": {cond}, "result": "row_ids"}})',
         ]
         if limit:
@@ -2447,9 +2456,9 @@ class ScreenerApi(_Api):
             spec += f', "limit": {limit}, "offset": {offset}'
             lines.append(f"rows := INDEX_QUERY_SPEC(idx, {{{spec}}})")
             it = ", ".join(labels)
-            lines.append(f'return {{"count": LEN(ids), "rows": CONOF(rows, ITER({it}))}}')
+            lines.append(f'return {{"count": LEN(ids), "rows": CONOF(rows, ITER({it})), "as_of": as_of}}')
         else:
-            lines.append('return {"count": LEN(ids), "rows": []}')
+            lines.append('return {"count": LEN(ids), "rows": [], "as_of": as_of}')
         res = self._c.eval_result(lines)
         if not isinstance(res, dict):
             return res  # 上游异常形态原样透传（同 indicator.metrics）
@@ -2464,7 +2473,8 @@ class ScreenerApi(_Api):
                 for k in metric_keys:
                     if k in row:
                         row[k] = ledger_convert(k, row[k])
-        return _envelope(True, {"count": int(res.get("count") or 0), "rows": _out(out)})
+        return _envelope(True, {"count": int(res.get("count") or 0), "rows": _out(out)},
+                         as_of=str(res.get("as_of") or ""))
 
 
 # ---------------------------------------------------------------- 回测 backtest
@@ -3521,6 +3531,14 @@ FINANCIAL_FIELDS: dict[str, str] = {
 }
 
 
+def _period_from_sas(sas: Any) -> str:
+    """`$SAS_LAST`（如 "600519:2026:Q3"）→ 归一报告期 "2026-Q3"；异常形态返回空串。"""
+    parts = str(sas or "").split(":")
+    if len(parts) >= 3:
+        return f"{parts[-2]}-{parts[-1]}"
+    return ""
+
+
 class IndicatorApi(_Api):
     """平台指标（按指标代码寻址）。
 
@@ -3542,7 +3560,7 @@ class IndicatorApi(_Api):
     """
 
     def get(self, symbol: str, code: str, fut_symbol: str | None = None,
-            *, native: bool = False) -> Any:
+            *, native: bool = False, with_asof: bool = False) -> Any:
         """取单个指标当前值，如 cli.indicator.get("600519", "$PE_TTM_LAST")。
 
         期货码传 fut_symbol（如 "global.CL"），symbol 传任意 A 股代码。
@@ -3551,18 +3569,33 @@ class IndicatorApi(_Api):
         :param code: 指标码（``$`` 开头，如 ``"$PE_TTM_LAST"``；用 ``cat.search`` 查）
         :param fut_symbol: 期货连续合约键（``$FUT_*`` 需要，如 ``"cn.RB.SHF"``）
         :param native: True=保留上游原生单位（默认换算基础单位）
+        :param with_asof: True 时返回 ``{value, as_of, period}`` 信封（默认形态不变）；
+            as_of=财报数据截止日、period=最近报告期；价格腿为最新收盘
         """
         meta = self._c.catalog.metric_meta(code)
         if meta is None and self._c.catalog.metric(code) is None:
             raise CatalogError(f"未知指标 {code!r}（防编造：code 必须在指标目录内）",
                                code="metric")
+        if with_asof:
+            res = self._eval_metric(
+                f'return {{"value": {code}, "sas": $SAS_LAST, "as_of": $DATE_SAS_LAST}}',
+                symbol=symbol, label=code, fut_symbol=fut_symbol)
+            if not isinstance(res, dict):
+                return res
+            return {
+                "value": finish_metric(res.get("value"), meta, code=code,
+                                       validate=self._c._validate, native=native),
+                "as_of": str(res.get("as_of") or ""),
+                "period": _period_from_sas(res.get("sas")),
+            }
         value = self._eval_metric(f"return {code}", symbol=symbol, label=code,
                                   fut_symbol=fut_symbol)
         return finish_metric(value, meta, code=code, validate=self._c._validate,
                              native=native)
 
     def metrics(self, symbol: str, codes: list[str],
-                fut_symbol: str | None = None, *, native: bool = False) -> dict:
+                fut_symbol: str | None = None, *, native: bool = False,
+                with_asof: bool = False) -> dict:
         """批量取多个指标当前值，返回 {code: value}（精选/台账码带换算与量级守护）。
 
         期货码传 fut_symbol（如 "cn.SR.ZCE"），symbol 传任意 A 股代码。
@@ -3571,12 +3604,28 @@ class IndicatorApi(_Api):
         :param codes: 指标码列表（``$`` 开头；用 ``cat.search`` 查）
         :param fut_symbol: 期货连续合约键（``$FUT_*`` 需要）
         :param native: True=保留上游原生单位（默认换算基础单位）
+        :param with_asof: True 时返回 ``{values: {code: value}, as_of, period}``
+            （默认形态不变）；as_of=财报数据截止日、period=最近报告期
         """
         missing = [c for c in codes if self._c.catalog.metric(c) is None]
         if missing:
             raise CatalogError(f"未知指标 {missing}（防编造：code 必须在指标目录内）",
                                code="metric")
         body = ", ".join(f'"{c}": {c}' for c in codes)
+        if with_asof:
+            res = self._eval_metric(
+                f'return {{"values": {{{body}}}, "sas": $SAS_LAST, "as_of": $DATE_SAS_LAST}}',
+                symbol=symbol, label=", ".join(codes), fut_symbol=fut_symbol) or {}
+            if not isinstance(res, dict):
+                return res
+            vals = res.get("values") or {}
+            return {
+                "values": {c: finish_metric(v, self._c.catalog.metric_meta(c), code=c,
+                                            validate=self._c._validate, native=native)
+                           for c, v in vals.items()},
+                "as_of": str(res.get("as_of") or ""),
+                "period": _period_from_sas(res.get("sas")),
+            }
         values = self._eval_metric(f"return {{{body}}}", symbol=symbol,
                                    label=", ".join(codes),
                                    fut_symbol=fut_symbol) or {}
@@ -3586,7 +3635,7 @@ class IndicatorApi(_Api):
                                  validate=self._c._validate, native=native)
                 for c, v in values.items()}
 
-    def basic(self, symbol: str) -> Any:
+    def basic(self, symbol: str, *, with_asof: bool = False) -> Any:
         """每日估值当前截面：``pe_ttm`` / ``pb`` / ``turnover_rate`` / ``total_mv``。
 
         **只有当前值，不提供按交易日的历史序列**；也不接受日期参数——上游没有
@@ -3598,13 +3647,21 @@ class IndicatorApi(_Api):
         字段名固定，缺失值以 ``None`` 表示。
 
         :param symbol: 标的裸码
+        :param with_asof: True 时返回 ``{values, as_of, period}``（默认形态不变）；
+            as_of/period 为财报口径锚，turnover_rate/total_mv 的价格腿为最新收盘（无历史日期）
         """
-        values = self.metrics(symbol, list(BASIC_FIELDS.values()))
+        values = self.metrics(symbol, list(BASIC_FIELDS.values()),
+                              with_asof=with_asof)
         if not isinstance(values, dict):
             return values
+        if with_asof:
+            vals = values.get("values") or {}
+            return {"values": {field: vals.get(code)
+                               for field, code in BASIC_FIELDS.items()},
+                    "as_of": values.get("as_of"), "period": values.get("period")}
         return {field: values.get(code) for field, code in BASIC_FIELDS.items()}
 
-    def financials(self, symbol: str) -> Any:
+    def financials(self, symbol: str, *, with_asof: bool = False) -> Any:
         """财务指标当前截面：``roe_ttm`` / ``roe_avg`` / ``eps_ttm``。
 
         **只有当前值，不是按报告期的百列宽表**。口径：``roe_ttm`` 是最新滚动
@@ -3613,10 +3670,18 @@ class IndicatorApi(_Api):
         比率类为小数，每股收益为元。
 
         :param symbol: 标的裸码
+        :param with_asof: True 时返回 ``{values, as_of, period}``（默认形态不变）；
+            as_of/period 为财报口径锚（eps_ttm/roe_ttm/roe_avg 同报告期）
         """
-        values = self.metrics(symbol, list(FINANCIAL_FIELDS.values()))
+        values = self.metrics(symbol, list(FINANCIAL_FIELDS.values()),
+                              with_asof=with_asof)
         if not isinstance(values, dict):
             return values
+        if with_asof:
+            vals = values.get("values") or {}
+            return {"values": {field: vals.get(code)
+                               for field, code in FINANCIAL_FIELDS.items()},
+                    "as_of": values.get("as_of"), "period": values.get("period")}
         return {field: values.get(code) for field, code in FINANCIAL_FIELDS.items()}
 
     def history(self, symbol: str, codes: list[str], freq: str = "annual",
@@ -5126,8 +5191,13 @@ class EquityApi(_Api):
         :param annual: 年报年度（如 2024）
         :param sampling: 报告期采样（如 "Q4"）
         """
-        return self._c.call("equity.query_capital_change_at", sym=symbol,
-                            annual=annual, sampling=sampling)
+        out = self._c.call("equity.query_capital_change_at", sym=symbol,
+                           annual=annual, sampling=sampling)
+        # 收参数必回显（4.24.0 P0 契约缺陷修复）：annual/sampling 只参与取数时，
+        # 调用方无法自证返回行属于哪一期；end_date 由 normalizer 从 props 日期归一。
+        if isinstance(out, dict):
+            out = {**out, "annual": int(annual), "sampling": str(sampling)}
+        return out
 
 
 class IntlApi(_Api):
@@ -7909,7 +7979,7 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "市值计算的分母底表",
             "解禁占比计算基础",
         ],
-        "boundary": ("最新披露一行；股数=股；历史各期用 query_capital_change_at。"),
+        "boundary": ("最新披露一行，end_date=股本变动截止日（跨市场键归一）；股数=股；历史各期用 query_capital_change_at。"),
     },
     ("equity", "query_capital_change_at"): {
         "when_to_use": [
@@ -7917,7 +7987,7 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "历史股本变动追溯",
             "报告期市值精确重算",
         ],
-        "boundary": ("annual/sampling 选择报告期；单行返回。"),
+        "boundary": ("annual/sampling 选择报告期；单行返回并回显 annual/sampling 与 end_date。"),
     },
     ("equity", "query_concert"): {
         "when_to_use": [
@@ -7965,7 +8035,7 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "陆股通持股变动",
             "外资持股占比跟踪",
         ],
-        "boundary": ("沪港通持股披露口径（T+1）；占比=小数、市值=元；沪深港通大盘资金流用 moneyflow.hsgt。"),
+        "boundary": ("沪港通持股披露口径（T+1，季度截面）；行带 trade_date=持股数据日期；占比=小数、市值=元；沪深港通大盘资金流用 moneyflow.hsgt。"),
     },
     ("equity", "query_holder10"): {
         "when_to_use": [
@@ -8320,7 +8390,7 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "按指标组合筛票（免逐票 eval）",
             "把索引命中数当全市场统计",
         ],
-        "boundary": ("表达式只接受查询索引已物化的 $码（见指标目录）；data.count 是全市场真实命中数（与 limit 无关，防把 topN 当全市场）；逐票复杂计算不走本接口（indicator 批量后本地筛）。"),
+        "boundary": ("表达式只接受查询索引已物化的 $码（见指标目录）；data.count 是全市场真实命中数（与 limit 无关，防把 topN 当全市场）；信封 as_of=serving 报价日（缺省索引；显式 idx 留空）；逐票复杂计算不走本接口（indicator 批量后本地筛）。"),
     },
     ("stocks", "industries"): {
         "when_to_use": [

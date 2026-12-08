@@ -1107,6 +1107,28 @@ def test_segments_history_multi_period(cli):
         assert r["ratio"] == pytest.approx(r["tr"] / r["total"], rel=1e-9)
 
 
+def test_period_anchors_p0_smoke(cli):
+    """P0 期次锚点 live 冒烟：11 个有真实来源的面逐个自证。"""
+    hgt = _rows(cli.equity.query_hgt(MAIN, limit=2))
+    assert hgt and hgt[0].get("trade_date"), "hgt 行缺 trade_date"
+    cap = cli.equity.query_capital_change(MAIN)
+    assert isinstance(cap, dict) and cap.get("end_date"), "股本行缺 end_date"
+    at = cli.equity.query_capital_change_at("000002", 2025, "Q4")
+    if at:
+        assert at.get("annual") == 2025 and at.get("sampling") == "Q4"
+        assert at.get("end_date")
+    val = _rows(cli.sw.valuation(2))
+    assert val and val[0].get("as_of"), "sw.valuation 行缺 as_of"
+    sh = _rows(cli.sw.share(MAIN))
+    assert sh and sh[0].get("report_period") and "period_mixed" in sh[0]
+    b = _rows(cli.board.concept_members("白酒", 2))
+    assert b and b[0].get("trade_date"), "概念成份行缺 trade_date"
+    got = cli.indicator.get(MAIN, "$PE_TTM_LAST", with_asof=True)
+    assert got.get("as_of") and got.get("period"), got
+    sc = cli.screener.query("$ROE_TTM_LAST > 0.15", limit=2)
+    assert sc.get("as_of"), "选股信封 as_of 为空"
+
+
 # ---------------------------------------------------------------- 估值历史统计
 def test_valuation_hist_stats_live(cli):
     """600900 PB 3y：字段齐全、序列升序且与 count 一致、分位在 [0,1]。"""

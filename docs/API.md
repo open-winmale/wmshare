@@ -870,7 +870,7 @@ cli.screener.screen_volume_spike("600519", min_ratio=1.5)
 - 按指标组合筛票（免逐票 eval）
 - 把索引命中数当全市场统计
 
-**边界**：表达式只接受查询索引已物化的 $码（见指标目录）；data.count 是全市场真实命中数（与 limit 无关，防把 topN 当全市场）；逐票复杂计算不走本接口（indicator 批量后本地筛）。
+**边界**：表达式只接受查询索引已物化的 $码（见指标目录）；data.count 是全市场真实命中数（与 limit 无关，防把 topN 当全市场）；信封 as_of=serving 报价日（缺省索引；显式 idx 留空）；逐票复杂计算不走本接口（indicator 批量后本地筛）。
 
 **输入参数**
 
@@ -884,7 +884,7 @@ cli.screener.screen_volume_spike("600519", min_ratio=1.5)
 | `fields` | array | 否 | `None` | 额外返回列（$码 列表）；传了就用它替代默认列集合 |
 | `idx` | string | 否 | `None` | 服务端索引键（高级；默认不传 = 当前市场最新查询索引） |
 
-**输出**：MAP · {count: 全市场命中数（不受 limit 截断）, rows: [{symbol, name, $码: 值}]}
+**输出**：MAP · 信封 {ok, as_of: serving 报价日 YYYY-MM-DD, data: {count: 全市场命中数（不受 limit 截断）, rows: [{symbol, name, $码: 值}]}}
 
 **示例**
 
@@ -2259,6 +2259,7 @@ cli.board.concepts_of("600519")
 | `name` | string | — | — | 证券简称 |
 | `close` | float? | — | [0, 10000] | 最新价（元） |
 | `percent` | float? | — | [-2, 2] | 当日涨跌幅（小数） |
+| `trade_date` | string? | — | — | 行情截面日期（YYYY-MM-DD；索引 serving 报价日） |
 
 **示例**
 
@@ -6176,6 +6177,7 @@ cli.estimates.query_reports("600519", limit=10)
 | `code` | string | 是 | — | 指标码（``$`` 开头，如 ``"$PE_TTM_LAST"``；用 ``cat.search`` 查） |
 | `fut_symbol` | string | 否 | `None` | 期货连续合约键（``$FUT_*`` 需要，如 ``"cn.RB.SHF"``） |
 | `native` | boolean | 否 | `False` | True=保留上游原生单位（默认换算基础单位） |
+| `with_asof` | boolean | 否 | `False` | True 时返回 ``{value, as_of, period}`` 信封（默认形态不变）；as_of=财报数据截止日、period=最近报告期；价格腿为最新收盘 |
 
 **输出**：数值 · 单指标当前值
 
@@ -6207,6 +6209,7 @@ cli.indicator.get("600519", code="$PE_TTM")
 | `codes` | array | 是 | — | 指标码列表（``$`` 开头；用 ``cat.search`` 查） |
 | `fut_symbol` | string | 否 | `None` | 期货连续合约键（``$FUT_*`` 需要） |
 | `native` | boolean | 否 | `False` | True=保留上游原生单位（默认换算基础单位） |
+| `with_asof` | boolean | 否 | `False` | True 时返回 ``{values: {code: value}, as_of, period}``（默认形态不变）；as_of=财报数据截止日、period=最近报告期 |
 
 **输出**：MAP · {code: 值}
 
@@ -6235,6 +6238,7 @@ cli.indicator.metrics("600519", codes=["$PE_TTM", "$ROE_TTM"])
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 标的裸码 |
+| `with_asof` | boolean | 否 | `False` | True 时返回 ``{values, as_of, period}``（默认形态不变）；as_of/period 为财报口径锚，turnover_rate/total_mv 的价格腿为最新收盘（无历史日期） |
 
 **输出**：MAP · {pe_ttm, pb, turnover_rate, total_mv}（最新 TTM 估值；市值=元）
 
@@ -6263,6 +6267,7 @@ cli.indicator.basic("600519")
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 标的裸码 |
+| `with_asof` | boolean | 否 | `False` | True 时返回 ``{values, as_of, period}``（默认形态不变）；as_of/period 为财报口径锚（eps_ttm/roe_ttm/roe_avg 同报告期） |
 
 **输出**：MAP · {roe_ttm, roe_avg, eps_ttm}（roe_avg=近3年平均；eps_ttm=归母）
 
@@ -6374,6 +6379,7 @@ cli.indicator.history("600519", codes=["$PE_TTM", "$ROE_TTM"])
 | `pb_pct_3y` | float? | — | [0, 1] | 整体法 PB 3 年分位（0..1） |
 | `pb_pct_5y` | float? | — | [0, 1] | 整体法 PB 5 年分位（0..1） |
 | `pb_pct_10y` | float? | — | [0, 1] | 整体法 PB 10 年分位（0..1） |
+| `as_of` | string | — | — | 快照数据口径日（YYYY-MM-DD；上游物化 payload.as_of） |
 
 **示例**
 
@@ -6423,6 +6429,8 @@ cli.sw.valuation(level=2)
 | `net_profit_share` | float? | — | [-1, 1] | 净利占比（小数 0..1） |
 | `total_assets_share` | float? | — | [0, 1] | 总资产占比（小数 0..1） |
 | `market_value_share` | float? | — | [0, 1] | 市值占比（小数 0..1） |
+| `report_period` | string | — | — | 成员报告期（如 2026-Q3） |
+| `period_mixed` | bool | — | — | 成员报告期是否混合（true=各成员最新期不同） |
 
 **示例**
 
@@ -6432,7 +6440,7 @@ cli.sw.share("600519")
 
 **使用说明**
 
-- 成本实测（2026-12-08，21 成员白酒三级行业）：933 EC（≈44 EC/成员·四码），与成员数 线性；一级最大 554 员（S37）≈2.6 万 EC
+- 成本实测（2026-12-08 加锚后，21 成员白酒三级行业）：3,978 EC（含 report_period/period_mixed），与成员数 线性；一级最大 554 员（S37）≈2.6 万 EC
 
 **相关接口**：`cli.sw.valuation` · `cli.sw.returns` · `cli.sw.efficiency`
 
@@ -6467,6 +6475,8 @@ cli.sw.share("600519")
 | `gross_margin` | float? | — | [-2, 2] | 毛利率（小数） |
 | `net_margin` | float? | — | [-2, 2] | 净利率（小数） |
 | `expense_ratio` | float? | — | [-2, 2] | 费用率（小数） |
+| `report_period` | string | — | — | 成员报告期（如 2026-Q3） |
+| `period_mixed` | bool | — | — | 成员报告期是否混合（true=各成员最新期不同） |
 
 **示例**
 
@@ -6476,7 +6486,7 @@ cli.sw.returns("600519")
 
 **使用说明**
 
-- 成本实测（2026-12-08，21 成员）：6,656 EC（杜邦腿 110 EC/成员是大头），554 员 大行业≈17.6 万 EC——大行业请改用 industry 节点码取细分行业
+- 成本实测（2026-12-08 加锚后，21 成员）：7,809 EC（杜邦腿 110 EC/成员是大头），554 员 大行业≈17.6 万 EC——大行业请改用 industry 节点码取细分行业
 
 **相关接口**：`cli.sw.valuation` · `cli.sw.share` · `cli.sw.efficiency`
 
@@ -6508,6 +6518,8 @@ cli.sw.returns("600519")
 | `revenue_per_emp` | float? | — | [0, 1e+08] | 人均营收（元/人，最近年报） |
 | `profit_per_emp` | float? | — | [-1e+08, 1e+08] | 人均利润（元/人，最近年报，亏损为负） |
 | `employees` | int? | — | [0, 1e+07] | 员工数（人，最近年报） |
+| `report_period` | string | — | — | 成员年报期（如 2025） |
+| `period_mixed` | bool | — | — | 成员年报期是否混合（true=各成员年报年份不同） |
 
 **示例**
 
@@ -6517,7 +6529,7 @@ cli.sw.efficiency("600519")
 
 **使用说明**
 
-- 成本实测（2026-12-08 分项）：AT 年报轴 15~20 EC/码·员，三码≈1,300 EC/21 员， 554 员≈3.4 万 EC
+- 成本实测（2026-12-08 加锚后）：AT 年报轴 15~20 EC/码·员 + Q4 期次，21 员 2,953 EC， 554 员≈3.4 万 EC
 - 000568 实测对拍：人均营收 664.5 万/人、员工 3,912 人，与公司年报相符
 
 **相关接口**：`cli.sw.valuation` · `cli.sw.share` · `cli.sw.returns`
@@ -6549,6 +6561,8 @@ cli.sw.efficiency("600519")
 | `name` | string | — | — | 证券简称 |
 | `dividend_yield_ttm` | float? | — | [0, 1] | 股息率 TTM（小数） |
 | `payout_ratio_ttm` | float? | — | [-100, 100] | 分红比例 TTM（小数，利润现金滚动口径） |
+| `report_period` | string | — | — | 成员报告期（如 2026-Q3） |
+| `period_mixed` | bool | — | — | 成员报告期是否混合（true=各成员最新期不同） |
 
 **示例**
 
@@ -6558,7 +6572,7 @@ cli.sw.dividend("600519")
 
 **使用说明**
 
-- 成本实测（2026-12-08，21 成员）：1,323 EC（≈63 EC/成员·两码，分红码族走披露表 偏贵），554 员≈3.5 万 EC
+- 成本实测（2026-12-08 加锚后，21 成员）：1,801 EC（≈86 EC/成员·两码+期次，分红码族走披露表 偏贵），554 员≈3.5 万 EC
 
 **相关接口**：`cli.sw.valuation` · `cli.sw.share` · `cli.sw.returns`
 
@@ -8649,7 +8663,7 @@ cli.equity.query_concert("600519", limit=10)
 - 市值计算的分母底表
 - 解禁占比计算基础
 
-**边界**：最新披露一行；股数=股；历史各期用 query_capital_change_at。
+**边界**：最新披露一行，end_date=股本变动截止日（跨市场键归一）；股数=股；历史各期用 query_capital_change_at。
 
 **输入参数**
 
@@ -8663,6 +8677,7 @@ cli.equity.query_concert("600519", limit=10)
 |---|---|---|---|---|
 | `total_shares` | float? | — | [0, 1e+13] | 总股份 |
 | `free_shares` | float? | — | [0, 1e+13] | 流通股份 |
+| `end_date` | string? | — | — | 股本变动截止日（YYYY-MM-DD） |
 
 **示例**
 
@@ -8682,7 +8697,7 @@ cli.equity.query_capital_change("600519")
 - 历史股本变动追溯
 - 报告期市值精确重算
 
-**边界**：annual/sampling 选择报告期；单行返回。
+**边界**：annual/sampling 选择报告期；单行返回并回显 annual/sampling 与 end_date。
 
 **输入参数**
 
@@ -8696,8 +8711,11 @@ cli.equity.query_capital_change("600519")
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `total_shares` | float? | 总股份 |
-| `free_shares` | float? | 流通股份 |
+| `total_shares` | float? | 总股份（股） |
+| `free_shares` | float? | 流通股份（股） |
+| `end_date` | string? | 股本变动截止日（YYYY-MM-DD） |
+| `annual` | int | 请求的报告年度（回显） |
+| `sampling` | string | 请求的采样期（回显，如 Q4） |
 
 **示例**
 
@@ -9536,7 +9554,7 @@ cli.equity.query_institution_summary("600519", limit=3)
 - 陆股通持股变动
 - 外资持股占比跟踪
 
-**边界**：沪港通持股披露口径（T+1）；占比=小数、市值=元；沪深港通大盘资金流用 moneyflow.hsgt。
+**边界**：沪港通持股披露口径（T+1，季度截面）；行带 trade_date=持股数据日期；占比=小数、市值=元；沪深港通大盘资金流用 moneyflow.hsgt。
 
 **输入参数**
 
@@ -9556,6 +9574,7 @@ cli.equity.query_institution_summary("600519", limit=3)
 | `free_shares_ratio` | float? | — | [0, 20] | 流通股占比（小数） |
 | `total_shares_ratio` | float? | — | [0, 20] | 总股本占比（小数） |
 | `add_shares_pct` | float? | 百分数→小数 | [-1, 50] | 持股变动比例（小数） |
+| `trade_date` | string? | — | — | 持股数据日期（YYYY-MM-DD） |
 
 **示例**
 
@@ -11935,7 +11954,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 | `equity.query_pledge_org` | 质押机构分布 | 原始数据 | L0 | `limit:int`（签名） | ARR · 质押机构行；字段 org_name:string（机构名称） / pforg_type:string（机构类型） / company_num:int?（涉及公司家数） / deal_num:int?（交易笔数） / pledge_num:int?（质押笔数） / warning1_rate:float?（一档预警占比） / warning2_rate:float?（二档预警占比） / warning3_rate:float?（三档预警占比） | — | 例：`cli.call("equity.query_pledge_org", limit=20)`
 | `equity.query_institution_detail` | 机构持股明细 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 机构明细行；字段 org_type:string（机构类型） / report_date:string（报告期） / holder_name:string（机构名称） / total_shares:float?（持股数量（股）） / hold_value:float?（持股市值（元）） / total_shares_ratio:float?（占总股本比（小数）） / free_shares_ratio:float?（占流通股比（小数）） | `total_shares_ratio`:百分数→小数；`free_shares_ratio`:百分数→小数；量级界 `total_shares_ratio`、`free_shares_ratio` | 例：`cli.call("equity.query_institution_detail", sym='600900', limit=40)`
 | `equity.query_institution_summary` | 机构持仓占比 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 机构占比行；字段 report_date:string（报告期） / org_type:string（机构类型） / org_num:float?（机构家数） / total_shares_ratio:float?（持股比例合计（小数）） / org_name_type:string?（统计口径） / is_increase:string?（增减仓标识） / change_ratio:float?（持股变化比例（小数）） / all_shares_ratio:float?（占总股本比（小数）） | `all_shares_ratio`:百分数→小数；量级界 `all_shares_ratio`、`total_shares_ratio`、`change_ratio` | 例：`cli.call("equity.query_institution_summary", sym='600900', limit=40)`
-| `equity.query_hgt` | 沪港通持股 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 沪港通行；字段 org_name:string（持股机构） / hold_shares:float?（持股数量（股）） / hold_market_cap:float?（持股市值（元）） / add_market_cap:float?（增持市值（元）） / free_shares_ratio:float?（流通股占比（小数）） / total_shares_ratio:float?（总股本占比（小数）） / add_shares_pct:float?（持股变动比例（小数）） | `add_shares_pct`:百分数→小数；量级界 `add_shares_pct`、`free_shares_ratio`、`total_shares_ratio` | 例：`cli.call("equity.query_hgt", sym='600900', limit=40)`
+| `equity.query_hgt` | 沪港通持股 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 沪港通行；字段 org_name:string（持股机构） / hold_shares:float?（持股数量（股）） / hold_market_cap:float?（持股市值（元）） / add_market_cap:float?（增持市值（元）） / free_shares_ratio:float?（流通股占比（小数）） / total_shares_ratio:float?（总股本占比（小数）） / add_shares_pct:float?（持股变动比例（小数）） / trade_date:string?（持股数据日期（YYYY-MM-DD）） | `add_shares_pct`:百分数→小数；量级界 `add_shares_pct`、`free_shares_ratio`、`total_shares_ratio` | 例：`cli.call("equity.query_hgt", sym='600900', limit=40)`
 | `equity.query_national_team` | 国家队持股 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 国家队行；字段 security_code:string（证券代码） / security_name:string（证券简称） / org_num:float?（机构家数） / report_date:string?（报告期） / total_shares:float?（持股数量（股）） / market_cap:float?（持股市值（元）） / shares_ratio:float?（持股比例合计（小数）） / shares_ratio_change:float?（持股比例变动（小数）） | `shares_ratio`:百分数→小数；`shares_ratio_change`:百分数→小数；量级界 `shares_ratio`、`shares_ratio_change` | 例：`cli.call("equity.query_national_team", sym='000088', limit=40)`
 | `equity.query_release` | 限售解禁日程 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 解禁行；字段 secucode:string（证券代码） / lift_date:string（解禁日期） / lift_num:float?（解禁数量（股）） / total_shares_ratio:float?（解禁占总股本比（小数）） / unlimited_ratio:float?（解禁占无限售流通股比（小数）） / lift_type:string?（解禁类型） | 量级界 `total_shares_ratio`、`unlimited_ratio` | 例：`cli.call("equity.query_release", sym='600900', limit=40)`
 | `equity.query_release_batches` | 限售解禁批次明细 | 原始数据 | L0 | `sym:string` — 股票代码 · `limit:int=40` — 批次条数（PROPS 形态受 limit 约束） | ARR · 解禁批次行（股数=万股、市值=亿元；*_pct 字段为 57.55=57.55% 口径）；字段 date:string（解禁日期） / type:string（解禁类型） / name:string?（证券简称） / able_wan:float?（解禁数量（万股）） / current_free_wan:float?（当前可流通股数（万股）） / non_free_wan:float?（解禁后仍受限（万股）） / total_pct:float?（解禁占总股本比（百分数）） / free_pct:float?（解禁占流通盘比（百分数，可 >100）） / cap_yi:float?（解禁市值（亿元，待解禁按抓取日现价估算）） / price:float?（解禁当日价（元）） / a20_pct:float?（解禁后 20 日涨跌幅（百分数）） / b20_pct:float?（B 股 20 日涨跌幅（百分数）） / holders:float?（批内持有人数） | 量级界 `able_wan`、`total_pct`、`free_pct`、`cap_yi`、`price`、`a20_pct`、`b20_pct` | 例：`cli.call("equity.query_release_batches", sym='001389', limit=60)`
@@ -11960,8 +11979,8 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 | `equity.query_securities` | 证券投资多期汇总 | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股） · `years:int=10` — 最近 N 个报告期（1–30） | ARR · 报告期行（end_date 升序）；字段 end_date:string（报告期截止日 YYYY-MM-DD） / securities_count:float?（持有证券数(只)） / market_value:float?（期末投资价值合计(元)） / asset_ratio:float?（占总资产比(小数)） / profit:float?（年内损益(元)） / profit_total:float?（损益合计(元)） / profit_yoy:float?（损益同比(小数)） / net_profit:float?（公司净利润(元)） / net_profit_yoy:float?（净利润同比(小数)） | — | 例：`cli.call("equity.query_securities", sym='000333', years=10)`
 | `equity.query_contract_stats` | 重大合同年度统计 | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股） · `years:int=10` — 最近 N 个年度（1–30） | ARR · 年度行（year 升序）；字段 year:int（年度） / total_amount:float?（当年合同总金额(元)） / total_count:float?（当年合同总笔数(笔)） / amount_yoy:float?（合同总金额同比(小数)） / ratio_to_prev_revenue:float?（合同总金额占上年营收比(小数)） / domestic_amount:float?（境内合同总金额(元)） / domestic_count:float?（境内合同总笔数(笔)） / prev_amount:float?（上年合同总金额(元)） / prev_count:float?（上年合同总笔数(笔)） / revenue:float?（当年营业收入(元)） / prev_revenue:float?（上年营业收入(元)） | — | 例：`cli.call("equity.query_contract_stats", sym='601668', years=10)`
 | `equity.query_contracts` | 重大合同逐笔明细 | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股） · `limit:int=100` — 最多返回条数（1–200） · `year:int=0` — 按年度过滤（0=全部） | ARR · 合同行（年度+披露日新→旧）；字段 year:int?（年度） / contract_name:string（合同/项目名称） / type_code:string?（合同类型码） / type_name:string?（合同类型名） / counterparty:string?（交易对手方） / counterparty_rel:string?（对手方关系） / signatory:string?（签署/中标单位） / signatory_rel:string?（签署方关系） / amount:float?（合同金额(元） / ratio_to_revenue:float?（占上年营收比(小数)） / announce_date:string?（披露日 YYYY-MM-DD） / abolished:string?（是否废止） / contents:string?（公告原文摘要） | — | 例：`cli.call("equity.query_contracts", sym='601668', limit=100, year=2025)`
-| `equity.query_capital_change` | 股本结构最新 | 原始数据 | L0 | `sym:string`（签名） | MAP · 股本行；字段 total_shares:float?（总股份） / free_shares:float?（流通股份） | 量级界 `total_shares`、`free_shares` | 例：`cli.call("equity.query_capital_change", sym='600519')`
-| `equity.query_capital_change_at` | 指定报告期股本 | 原始数据 | L1 | `sym:string` · `annual:int` · `sampling:string`（签名） | MAP · 股本行；字段 total_shares:float?（总股份） / free_shares:float?（流通股份） | — | 例：`cli.call("equity.query_capital_change_at", sym='600519', annual=2024, sampling='Q4')`
+| `equity.query_capital_change` | 股本结构最新 | 原始数据 | L0 | `sym:string`（签名） | MAP · 股本行；字段 total_shares:float?（总股份） / free_shares:float?（流通股份） / end_date:string?（股本变动截止日（YYYY-MM-DD）） | 量级界 `total_shares`、`free_shares` | 例：`cli.call("equity.query_capital_change", sym='600519')`
+| `equity.query_capital_change_at` | 指定报告期股本 | 原始数据 | L1 | `sym:string` · `annual:int` · `sampling:string`（签名） | MAP · 股本行；字段 total_shares:float?（总股份（股）） / free_shares:float?（流通股份（股）） / end_date:string?（股本变动截止日（YYYY-MM-DD）） / annual:int（请求的报告年度（回显）） / sampling:string（请求的采样期（回显，如 Q4）） | — | 例：`cli.call("equity.query_capital_change_at", sym='600519', annual=2024, sampling='Q4')`
 | `equity.fmt_holder10` | 十大股东行规范化 | 原始数据 | L1 | `rows:array`（签名） | ARR · 规范化行 | — |
 | `equity.fmt_holder10_history` | 十大流通股东多期规范化 | 原始数据 | L1 | `rows:array`（签名） | ARR · 规范化行 | — |
 | `equity.fmt_raise_projects` | 募集资金项目行规范化 | 原始数据 | L1 | `rows:array`（签名） | ARR · 规范化行 | — |
@@ -11995,7 +12014,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 | `equity.fmt_executives` | 高管行规范化 | 原始数据 | L1 | `rows:array`（签名） | ARR · 规范化行 | — |
 | `equity.fmt_exec_change` | 增减持行规范化 | 原始数据 | L1 | `props:any`（签名） | MAP · 增减持行 | — |
 | `equity.fmt_exec_change_history` | 逐笔增减持规范化 | 原始数据 | L1 | `rows:array`（签名） | ARR · 规范化行 | — |
-| `equity.fmt_capital_change` | 股本行规范化 | 原始数据 | L1 | `props:any`（签名） | MAP · 股本行 | — |
+| `equity.fmt_capital_change` | 股本行规范化 | 原始数据 | L1 | `props:any`（签名） | MAP · 股本行（含 end_date） | — |
 | `equity.fmt_lines` | 规范化行转文本 | 原始数据 | L1 | `maps:array`（签名） | ARR · 文本 | — |
 
 #### 外汇汇率（`market.fx`）

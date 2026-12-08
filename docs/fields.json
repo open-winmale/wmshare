@@ -1124,6 +1124,12 @@
                 -1,
                 50
               ]
+            },
+            {
+              "name": "trade_date",
+              "type": "string",
+              "optional": true,
+              "desc": "持股数据日期（YYYY-MM-DD）"
             }
           ]
         },
@@ -3394,6 +3400,12 @@
                 0,
                 10000000000000.0
               ]
+            },
+            {
+              "name": "end_date",
+              "type": "string",
+              "optional": true,
+              "desc": "股本变动截止日（YYYY-MM-DD）"
             }
           ]
         },
@@ -3410,13 +3422,31 @@
               "name": "total_shares",
               "type": "float64",
               "optional": true,
-              "desc": "总股份"
+              "desc": "总股份（股）"
             },
             {
               "name": "free_shares",
               "type": "float64",
               "optional": true,
-              "desc": "流通股份"
+              "desc": "流通股份（股）"
+            },
+            {
+              "name": "end_date",
+              "type": "string",
+              "optional": true,
+              "desc": "股本变动截止日（YYYY-MM-DD）"
+            },
+            {
+              "name": "annual",
+              "type": "int",
+              "optional": false,
+              "desc": "请求的报告年度（回显）"
+            },
+            {
+              "name": "sampling",
+              "type": "string",
+              "optional": false,
+              "desc": "请求的采样期（回显，如 Q4）"
             }
           ]
         }
@@ -11161,6 +11191,12 @@
                 -2,
                 2
               ]
+            },
+            {
+              "name": "trade_date",
+              "type": "string",
+              "optional": true,
+              "desc": "行情截面日期（YYYY-MM-DD；索引 serving 报价日）"
             }
           ],
           "when_to_use": [
@@ -17444,6 +17480,12 @@
                 0,
                 1
               ]
+            },
+            {
+              "name": "as_of",
+              "type": "string",
+              "optional": false,
+              "desc": "快照数据口径日（YYYY-MM-DD；上游物化 payload.as_of）"
             }
           ],
           "when_to_use": [
@@ -17586,6 +17628,18 @@
                 0,
                 1
               ]
+            },
+            {
+              "name": "report_period",
+              "type": "string",
+              "optional": false,
+              "desc": "成员报告期（如 2026-Q3）"
+            },
+            {
+              "name": "period_mixed",
+              "type": "bool",
+              "optional": false,
+              "desc": "成员报告期是否混合（true=各成员最新期不同）"
             }
           ],
           "when_to_use": [
@@ -17700,6 +17754,18 @@
                 -2,
                 2
               ]
+            },
+            {
+              "name": "report_period",
+              "type": "string",
+              "optional": false,
+              "desc": "成员报告期（如 2026-Q3）"
+            },
+            {
+              "name": "period_mixed",
+              "type": "bool",
+              "optional": false,
+              "desc": "成员报告期是否混合（true=各成员最新期不同）"
             }
           ],
           "when_to_use": [
@@ -17772,6 +17838,18 @@
                 0,
                 10000000.0
               ]
+            },
+            {
+              "name": "report_period",
+              "type": "string",
+              "optional": false,
+              "desc": "成员年报期（如 2025）"
+            },
+            {
+              "name": "period_mixed",
+              "type": "bool",
+              "optional": false,
+              "desc": "成员年报期是否混合（true=各成员年报年份不同）"
             }
           ],
           "when_to_use": [
@@ -17830,6 +17908,18 @@
                 -100,
                 100
               ]
+            },
+            {
+              "name": "report_period",
+              "type": "string",
+              "optional": false,
+              "desc": "成员报告期（如 2026-Q3）"
+            },
+            {
+              "name": "period_mixed",
+              "type": "bool",
+              "optional": false,
+              "desc": "成员报告期是否混合（true=各成员最新期不同）"
             }
           ],
           "when_to_use": [

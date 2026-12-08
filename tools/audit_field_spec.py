@@ -23,6 +23,51 @@ sys.path.insert(0, str(REPO / "tools"))
 
 import validate_field_spec as vfs  # noqa: E402
 
+# R7 期次锚点白名单（行字段/信封字段任一命中即视为可自证期次）
+ANCHOR_FIELDS = {
+    "period", "end_date", "report_date", "report_period", "filing_period",
+    "trade_date", "as_of", "sas", "year", "query_date", "quote_date", "date",
+}
+# R8：信封 as_of 为空即视为「数据截止日不可自证」
+SAMPLE_DOC = REPO / "docs" / "api_pack_samples.json"
+ANCHOR_BASELINE = REPO / "tools" / "period_anchor_baseline.json"
+
+
+def _iface_fields(cat, e):
+    """与门禁同口径解析接口字段（变体后缀剥离 + normalizer/inventory 形状）。"""
+    underlying = vfs.UNDERLYING.get((e.get("ns"), e.get("method")))
+    lookup = str(underlying).split("[")[0] if underlying else underlying
+    try:
+        fd = cat.function(lookup) if lookup else {}
+    except Exception:
+        fd = {}
+    return vfs._resolve_fields(cat, e, underlying, fd)
+
+
+def collect_anchors() -> list[str]:
+    """R7 audit：无任何期次/日期锚点字段的 docs_visible 接口（存量冻结）。"""
+    cat = vfs.wmshare.load()
+    out: list[str] = []
+    for e in vfs._visible_functions(cat):
+        fields = _iface_fields(cat, e)
+        names = {p.split("[")[-1].split(".")[-1] for p, _ in vfs._iter_fields(fields)}
+        if not (names & ANCHOR_FIELDS):
+            out.append(e["key"])
+    return sorted(out)
+
+
+def collect_asof() -> list[str]:
+    """R8 audit：样本为信封 MAP 且 as_of 为空串的接口（存量冻结）。"""
+    if not SAMPLE_DOC.is_file():
+        return []
+    doc = json.loads(SAMPLE_DOC.read_text(encoding="utf-8"))
+    out = []
+    for s in doc.get("samples") or []:
+        res = s.get("result")
+        if isinstance(res, dict) and "as_of" in res and not str(res.get("as_of") or "").strip():
+            out.append(str(s.get("key") or ""))
+    return sorted(x for x in out if x)
+
 
 def collect() -> list[tuple[str, str, str, str]]:
     """返回 [(interface_key, rule, field_path, message)]。"""
@@ -84,10 +129,15 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--list", action="store_true", help="全量逐条输出")
     ap.add_argument("--write-allowlist", action="store_true", help="冻结当前违规为 allowlist")
+    ap.add_argument("--write-anchor-baseline", action="store_true",
+                    help="冻结 R7/R8 存量清单（period_anchor_baseline.json，只降不增）")
     args = ap.parse_args()
 
     rows = collect()
+    anchors = collect_anchors()
+    asof = collect_asof()
     by_rule = Counter(r[1] for r in rows)
+    print(f"R7 无期次锚点接口 {len(anchors)}（存量冻结） | R8 信封 as_of 空串 {len(asof)}（存量冻结）")
     by_iface = Counter(r[0] for r in rows)
     print(f"违规合计 {len(rows)} | 按规则 {dict(by_rule)} | 涉及接口 {len(by_iface)}")
     print("\nTop 15 接口：")
@@ -99,6 +149,13 @@ def main() -> int:
         print("\n全量清单：")
         for key, rule, path, msg in rows:
             print(f"  {rule} {key}.{path}: {msg}")
+
+    if args.write_anchor_baseline:
+        ANCHOR_BASELINE.write_text(
+            json.dumps({"r7_missing": anchors, "r8_empty_asof": asof},
+                       ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(f"\n已写入 {ANCHOR_BASELINE.relative_to(REPO)}"
+              f"（R7 {len(anchors)} / R8 {len(asof)}）")
 
     if args.write_allowlist:
         allow = {f"{key}.{path}": f"{rule} {msg}（存量冻结，清理后删除）"

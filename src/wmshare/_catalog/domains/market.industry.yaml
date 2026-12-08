@@ -91,6 +91,7 @@ functions:
             - {name: pb_pct_3y, type: float64, cn: 整体法 PB 3 年分位（0..1）, optional: true}
             - {name: pb_pct_5y, type: float64, cn: 整体法 PB 5 年分位（0..1）, optional: true}
             - {name: pb_pct_10y, type: float64, cn: 整体法 PB 10 年分位（0..1）, optional: true}
+            - {name: as_of, type: string, cn: 快照数据口径日（YYYY-MM-DD；上游物化 payload.as_of）}
     example: 'sw.valuation(2)'
     notes:
       - '直读平台 cron 写暖快照（web_echo/industry/industry_valcompare_list.xs，MEMOXS
@@ -145,9 +146,11 @@ functions:
             - {name: net_profit_share, type: float64, cn: 净利占比（小数 0..1）, optional: true}
             - {name: total_assets_share, type: float64, cn: 总资产占比（小数 0..1）, optional: true}
             - {name: market_value_share, type: float64, cn: 市值占比（小数 0..1）, optional: true}
+            - {name: report_period, type: string, cn: 成员报告期（如 2026-Q3）}
+            - {name: period_mixed, type: bool, cn: 成员报告期是否混合（true=各成员最新期不同）}
     example: 'sw.share("600519")'
     notes:
-      - '成本实测（2026-12-08，21 成员白酒三级行业）：933 EC（≈44 EC/成员·四码），与成员数
+      - '成本实测（2026-12-08 加锚后，21 成员白酒三级行业）：3,978 EC（含 report_period/period_mixed），与成员数
         线性；一级最大 554 员（S37）≈2.6 万 EC'
   - name: sw.returns
     cn: 行业内收益率比较
@@ -188,9 +191,11 @@ functions:
             - {name: gross_margin, type: float64, cn: 毛利率（小数）, optional: true}
             - {name: net_margin, type: float64, cn: 净利率（小数）, optional: true}
             - {name: expense_ratio, type: float64, cn: 费用率（小数）, optional: true}
+            - {name: report_period, type: string, cn: 成员报告期（如 2026-Q3）}
+            - {name: period_mixed, type: bool, cn: 成员报告期是否混合（true=各成员最新期不同）}
     example: 'sw.returns("600519")'
     notes:
-      - '成本实测（2026-12-08，21 成员）：6,656 EC（杜邦腿 110 EC/成员是大头），554 员
+      - '成本实测（2026-12-08 加锚后，21 成员）：7,809 EC（杜邦腿 110 EC/成员是大头），554 员
         大行业≈17.6 万 EC——大行业请改用 industry 节点码取细分行业'
   - name: sw.efficiency
     cn: 行业内人效比较
@@ -224,9 +229,11 @@ functions:
             - {name: revenue_per_emp, type: float64, cn: 人均营收（元/人，最近年报）, optional: true}
             - {name: profit_per_emp, type: float64, cn: 人均利润（元/人，最近年报，亏损为负）, optional: true}
             - {name: employees, type: int, cn: 员工数（人，最近年报）, optional: true}
+            - {name: report_period, type: string, cn: 成员年报期（如 2025）}
+            - {name: period_mixed, type: bool, cn: 成员年报期是否混合（true=各成员年报年份不同）}
     example: 'sw.efficiency("600519")'
     notes:
-      - '成本实测（2026-12-08 分项）：AT 年报轴 15~20 EC/码·员，三码≈1,300 EC/21 员，
+      - '成本实测（2026-12-08 加锚后）：AT 年报轴 15~20 EC/码·员 + Q4 期次，21 员 2,953 EC，
         554 员≈3.4 万 EC'
       - '000568 实测对拍：人均营收 664.5 万/人、员工 3,912 人，与公司年报相符'
   - name: sw.dividend
@@ -259,7 +266,9 @@ functions:
             - {name: name, type: string, cn: 证券简称}
             - {name: dividend_yield_ttm, type: float64, cn: 股息率 TTM（小数）, optional: true}
             - {name: payout_ratio_ttm, type: float64, cn: 分红比例 TTM（小数，利润现金滚动口径）, optional: true}
+            - {name: report_period, type: string, cn: 成员报告期（如 2026-Q3）}
+            - {name: period_mixed, type: bool, cn: 成员报告期是否混合（true=各成员最新期不同）}
     example: 'sw.dividend("600519")'
     notes:
-      - '成本实测（2026-12-08，21 成员）：1,323 EC（≈63 EC/成员·两码，分红码族走披露表
+      - '成本实测（2026-12-08 加锚后，21 成员）：1,801 EC（≈86 EC/成员·两码+期次，分红码族走披露表
         偏贵），554 员≈3.5 万 EC'

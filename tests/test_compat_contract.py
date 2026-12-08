@@ -34,10 +34,12 @@ def test_metrics_json_schema_and_fields_unchanged():
 
 
 def test_indicator_api_signatures_unchanged():
+    # 2.0：native keyword-only；4.24.0 追加 with_asof keyword-only（默认 False，
+    # 形态不变——MINOR 兼容加法，见 tests/test_period_anchors.py 默认值守卫）。
     assert list(inspect.signature(IndicatorApi.get).parameters) == [
-        "self", "symbol", "code", "fut_symbol", "native"]  # 2.0：native keyword-only
+        "self", "symbol", "code", "fut_symbol", "native", "with_asof"]
     assert list(inspect.signature(IndicatorApi.metrics).parameters) == [
-        "self", "symbol", "codes", "fut_symbol", "native"]  # 2.0：native keyword-only
+        "self", "symbol", "codes", "fut_symbol", "native", "with_asof"]
 
 
 def test_catalog_public_signatures_unchanged():

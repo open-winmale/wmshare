@@ -85,7 +85,10 @@ QUOTE_FIELDS = {"last_price", "close", "open", "high", "low", "pct_chg", "pct",
                 "total_mv", "float_mv"}
 CONTAINER_NAMES = {"rows", "items", "bars", "series", "data", "list", "records",
                    "details", "members", "events", "points"}
-TIMEPOINT_WORDS = ("实时", "EOD", "交易日", "收盘", "盘中", "as_of", "asof")
+# 「收盘」收紧为复合词：裸词会因子串命中「前收盘」造成假阳性
+# （stocks.limit_prices 活例），不再把「前收盘」当 EOD 声明。
+TIMEPOINT_WORDS = ("实时", "EOD", "交易日", "收盘后", "收盘价",
+                   "收盘口径", "盘中", "as_of", "asof")
 
 
 def _iter_fields(fields, prefix=""):

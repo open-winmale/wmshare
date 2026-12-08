@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "7376e1ef",
+ "upstream_rev": "67581b27",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -327,7 +327,7 @@
    "name": "board.concept_members",
    "cn": "概念成份股",
    "example": "board.concept_members(\"白酒\", 10)",
-   "returns": "ARR · 成份行(symbol/name/close/percent)",
+   "returns": "ARR · 成份行(symbol/name/close/percent/trade_date)",
    "returns_shape": null,
    "min_args": 1,
    "params": [
@@ -3986,7 +3986,7 @@
    "name": "equity.fmt_capital_change",
    "cn": "股本结构规范化",
    "example": "equity.fmt_capital_change(equity.query_capital_change(\"600519\"))",
-   "returns": "MAP · 股本行",
+   "returns": "MAP · 股本行（含 end_date）",
    "returns_shape": {
     "kind": "object",
     "cn": "股本行",
@@ -4001,6 +4001,12 @@
       "name": "free_shares",
       "type": "float64",
       "cn": "流通股份",
+      "optional": true
+     },
+     {
+      "name": "end_date",
+      "type": "string",
+      "cn": "股本变动截止日（YYYY-MM-DD）",
       "optional": true
      }
     ]
@@ -4555,7 +4561,7 @@
    "name": "equity.fmt_hgt",
    "cn": "沪港通持股规范化",
    "example": "equity.fmt_hgt(equity.query_hgt(\"600900\", 10))",
-   "returns": "ARR · 规范化行",
+   "returns": "ARR · 规范化行（含 trade_date）",
    "returns_shape": {
     "kind": "array",
     "items": {
@@ -4577,6 +4583,12 @@
        "name": "hold_market_cap",
        "type": "float64",
        "cn": "持股市值",
+       "optional": true
+      },
+      {
+       "name": "trade_date",
+       "type": "string",
+       "cn": "持股数据日期（YYYY-MM-DD）",
        "optional": true
       }
      ],
@@ -16096,7 +16108,7 @@
    "name": "sw.dividend",
    "cn": "行业内股息比较",
    "example": "sw.dividend(\"600519\", \"\")",
-   "returns": "ARR · 成员股息行（成员自然序）",
+   "returns": "ARR · 成员股息行（成员自然序；含 report_period/period_mixed）",
    "returns_shape": null,
    "min_args": 0,
    "params": [
@@ -16114,7 +16126,7 @@
    "name": "sw.efficiency",
    "cn": "行业内人效比较",
    "example": "sw.efficiency(\"600519\", \"\")",
-   "returns": "ARR · 成员人效行（成员自然序）",
+   "returns": "ARR · 成员人效行（成员自然序；含 report_period/period_mixed）",
    "returns_shape": null,
    "min_args": 0,
    "params": [
@@ -16132,7 +16144,7 @@
    "name": "sw.returns",
    "cn": "行业内收益率比较",
    "example": "sw.returns(\"600519\", \"\")",
-   "returns": "ARR · 成员质量行（成员自然序）",
+   "returns": "ARR · 成员质量行（成员自然序；含 report_period/period_mixed）",
    "returns_shape": null,
    "min_args": 0,
    "params": [
@@ -16150,7 +16162,7 @@
    "name": "sw.share",
    "cn": "行业内占比分析",
    "example": "sw.share(\"600519\", \"\")",
-   "returns": "ARR · 成员占比行（成员自然序）",
+   "returns": "ARR · 成员占比行（成员自然序；含 report_period/period_mixed）",
    "returns_shape": null,
    "min_args": 0,
    "params": [
@@ -16168,7 +16180,7 @@
    "name": "sw.valuation",
    "cn": "行业估值比较快照",
    "example": "sw.valuation(2)",
-   "returns": "ARR · 行业估值比较行（上游快照 v2 原形）",
+   "returns": "ARR · 行业估值比较行（上游快照原形；含 as_of）",
    "returns_shape": null,
    "min_args": 0,
    "params": [

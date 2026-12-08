@@ -552,10 +552,13 @@ def _cost_chain_2(name: str, p: dict[str, Any], out: dict[str, Any], *,
     elif name in {"sw.share", "sw.returns", "sw.efficiency", "sw.dividend"}:
         # 成员面与行业成员数线性（客户端未知成员数）：带以实测 21 员白酒三级行业
         # 为锚的整面区间；一级最大 554 员（S37）。2026-12-08 生产实测。
-        measured = {"sw.share": (3_500, (150, 200)),
-               "sw.returns": (7_310, (300, 400)),
-               "sw.efficiency": (2_220, (90, 130)),
-               "sw.dividend": (1_302, (50, 90))}[name]
+        # 4.24.0 加 report_period/period_mixed（每成员多取 REPORT_PERIOD_LAST），
+        # 21 员白酒三级行业实测：share 3,978 / returns 7,809 / efficiency 2,953 /
+        # dividend 1,801 EC（2026-12-08 重拍样本）。
+        measured = {"sw.share": (3_978, (170, 230)),
+               "sw.returns": (7_809, (320, 430)),
+               "sw.efficiency": (2_953, (120, 170)),
+               "sw.dividend": (1_801, (70, 110))}[name]
         anchor = measured[0]
         lo_rate, hi_rate = measured[1]
         out.update(ec_lo=20 * lo_rate, ec_hi=554 * hi_rate, model="measured",

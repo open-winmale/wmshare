@@ -54,8 +54,8 @@ EquityQuery_release_holdersRow = TypedDict("EquityQuery_release_holdersRow", {"r
 EquityQuery_buyback_detailRow = TypedDict("EquityQuery_buyback_detailRow", {"repurchase_shares": NotRequired[float], "repurchase_amount": NotRequired[float], "notice_date": NotRequired[str]})
 EquityQuery_exec_changeRow = TypedDict("EquityQuery_exec_changeRow", {"end_date": NotRequired[str], "holder_name": NotRequired[str], "change_num": NotRequired[float], "average_price": NotRequired[float]})
 EquityQuery_exec_change_atRow = TypedDict("EquityQuery_exec_change_atRow", {"end_date": NotRequired[str], "holder_name": NotRequired[str], "change_num": NotRequired[float], "average_price": NotRequired[float]})
-EquityQuery_capital_changeRow = TypedDict("EquityQuery_capital_changeRow", {"total_shares": NotRequired[float], "free_shares": NotRequired[float]})
-EquityQuery_capital_change_atRow = TypedDict("EquityQuery_capital_change_atRow", {"total_shares": NotRequired[float], "free_shares": NotRequired[float]})
+EquityQuery_capital_changeRow = TypedDict("EquityQuery_capital_changeRow", {"total_shares": NotRequired[float], "free_shares": NotRequired[float], "end_date": NotRequired[str]})
+EquityQuery_capital_change_atRow = TypedDict("EquityQuery_capital_change_atRow", {"total_shares": NotRequired[float], "free_shares": NotRequired[float], "end_date": NotRequired[str], "annual": int, "sampling": str})
 FilingsLatestRow = TypedDict("FilingsLatestRow", {"title": NotRequired[str], "type": NotRequired[str], "notice_date": str, "report_date": str, "url": NotRequired[str]})
 ForecastYjyg_latestRow = TypedDict("ForecastYjyg_latestRow", {"report_date": str, "ann_date": str, "predict_type": str, "np_lower": float, "np_upper": float, "np_amp_lower": float, "np_amp_upper": float, "rev_amp_lower": float, "rev_amp_upper": float, "rev_lower": NotRequired[float], "rev_upper": NotRequired[float], "deduct_lower": NotRequired[float], "deduct_upper": NotRequired[float], "np_preyear": NotRequired[float], "revised_count": NotRequired[float], "first_ann_date": NotRequired[str], "content": NotRequired[str], "source": NotRequired[str]})
 ForecastYjkb_latestRow = TypedDict("ForecastYjkb_latestRow", {"report_date": str, "ann_date": str, "revenue": float, "netprofit": float, "np_yoy": float, "rev_yoy": float, "roe": float, "basic_eps": float, "bvps": float, "netprofit_ly": NotRequired[float], "revenue_ly": NotRequired[float], "source": NotRequired[str]})
@@ -1169,7 +1169,10 @@ class EquityNS(_Ns):
         return _out(self._client.call("equity.query_capital_change", sym=sym, _raw=_raw), _raw)
 
     def query_capital_change_at(self, sym: str, annual: int, sampling: str, _raw: bool = False) -> EquityQuery_capital_change_atRow | dict[str, Any]:
-        """指定报告期股本"""
+        """指定报告期股本
+
+:returns: MAP · 股本行 + 回显 annual/sampling + end_date
+        """
         return _out(self._client.call("equity.query_capital_change_at", sym=sym, annual=annual, sampling=sampling, _raw=_raw), _raw)
 
 class EstimatesNS(_Ns):

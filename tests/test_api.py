@@ -406,13 +406,17 @@ def test_screener_query_builds_index_spec(cli):
     xs = last_xs(cli)
     # 不再生成 INDEX_FIELD_LOAD（索引缓存写被标准沙箱 403，且 INDEX_QUERY_SPEC 惰性加载等价）
     assert xs[0] == "idx := LatestIndexKey()"
+    assert any(ln.startswith("info := INDEX_INFO(idx)") for ln in xs)
     assert not any("INDEX_FIELD_LOAD" in ln for ln in xs)
+    ids_line = next(ln for ln in xs if "INDEX_QUERY_SPEC" in ln and '"row_ids"' in ln)
     assert ('"where": "$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15 && !$IS_ST"'
-            in xs[1])
-    assert xs[1].endswith('"result": "row_ids"})')
+            in ids_line)
+    assert ids_line.endswith('"result": "row_ids"})')
+    rows_line = next(ln for ln in xs if "INDEX_QUERY_SPEC" in ln and '"limit"' in ln)
     assert ('"order": "$BONUS_RATE_3Y_AVG_LAST", "order_desc": true, "limit": 10, '
-            '"offset": 0') in xs[2]
-    assert xs[3].startswith("return") and "LEN(ids)" in xs[3]
+            '"offset": 0') in rows_line
+    ret = next(ln for ln in xs if ln.startswith("return"))
+    assert "LEN(ids)" in ret and '"as_of": as_of' in ret
     # 2.0 统一信封：count/rows 进 data；rows 为 DataFrame（行键 = symbol/name + 指标码原文）
     assert res["ok"] is True and res["data"]["count"] == 108
     rows = res["data"]["rows"]
@@ -428,15 +432,16 @@ def test_screener_query_fields_and_count_only(cli):
     cli.screener.query("$ROE_TTM_LAST > 0.3", fields=["$PE_TTM_LAST"])
     xs = last_xs(cli)
     assert not any("INDEX_FIELD_LOAD" in ln for ln in xs)
-    assert '"$PE_TTM_LAST"' not in xs[1]   # fields 只进返回列（ITER），不进 where
-    assert '"order"' not in xs[1]          # 未传 order 不生成 order 键
+    ids_line = next(ln for ln in xs if "INDEX_QUERY_SPEC" in ln and '"row_ids"' in ln)
+    assert '"$PE_TTM_LAST"' not in ids_line   # fields 只进返回列（ITER），不进 where
+    assert '"order"' not in ids_line          # 未传 order 不生成 order 键
     cli.session.eval_result = {"count": 164, "rows": []}
     res0 = cli.screener.query("$ROE_TTM_LAST > 0.3", limit=0)
     assert res0["data"]["count"] == 164  # 信封 + 空 DataFrame
     assert isinstance(res0["data"]["rows"], pd.DataFrame) and res0["data"]["rows"].empty
     xs = last_xs(cli)
     assert len([ln for ln in xs if "INDEX_QUERY_SPEC" in ln]) == 1
-    assert xs[-1] == 'return {"count": LEN(ids), "rows": []}'
+    assert xs[-1] == 'return {"count": LEN(ids), "rows": [], "as_of": as_of}'
 
 
 def test_screener_query_validates(cli):

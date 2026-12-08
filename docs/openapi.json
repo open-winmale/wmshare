@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.23.0",
+    "version": "4.24.0",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 2990 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -2489,7 +2489,7 @@
         },
         "responses": {
           "200": {
-            "description": "MAP · {count: 全市场命中数（不受 limit 截断）, rows: [{symbol, name, $码: 值}]}",
+            "description": "MAP · 信封 {ok, as_of: serving 报价日 YYYY-MM-DD, data: {count: 全市场命中数（不受 limit 截断）, rows: [{symbol, name, $码: 值}]}}",
             "content": {
               "application/json": {
                 "schema": {
@@ -7562,6 +7562,10 @@
                   "native": {
                     "type": "boolean",
                     "description": "True=保留上游原生单位（默认换算基础单位）"
+                  },
+                  "with_asof": {
+                    "type": "boolean",
+                    "description": "True 时返回 ``{value, as_of, period}`` 信封（默认形态不变）；as_of=财报数据截止日、period=最近报告期；价格腿为最新收盘"
                   }
                 },
                 "required": [
@@ -7615,6 +7619,10 @@
                   "native": {
                     "type": "boolean",
                     "description": "True=保留上游原生单位（默认换算基础单位）"
+                  },
+                  "with_asof": {
+                    "type": "boolean",
+                    "description": "True 时返回 ``{values: {code: value}, as_of, period}``（默认形态不变）；as_of=财报数据截止日、period=最近报告期"
                   }
                 },
                 "required": [
@@ -7657,6 +7665,10 @@
                   "symbol": {
                     "type": "string",
                     "description": "标的裸码"
+                  },
+                  "with_asof": {
+                    "type": "boolean",
+                    "description": "True 时返回 ``{values, as_of, period}``（默认形态不变）；as_of/period 为财报口径锚，turnover_rate/total_mv 的价格腿为最新收盘（无历史日期）"
                   }
                 },
                 "required": [
@@ -7698,6 +7710,10 @@
                   "symbol": {
                     "type": "string",
                     "description": "标的裸码"
+                  },
+                  "with_asof": {
+                    "type": "boolean",
+                    "description": "True 时返回 ``{values, as_of, period}``（默认形态不变）；as_of/period 为财报口径锚（eps_ttm/roe_ttm/roe_avg 同报告期）"
                   }
                 },
                 "required": [
@@ -7936,6 +7952,10 @@
                       "pb_pct_10y": {
                         "type": "number",
                         "description": "整体法 PB 10 年分位（0..1）"
+                      },
+                      "as_of": {
+                        "type": "string",
+                        "description": "快照数据口径日（YYYY-MM-DD；上游物化 payload.as_of）"
                       }
                     }
                   }
@@ -8093,6 +8113,14 @@
                       "market_value_share": {
                         "type": "number",
                         "description": "市值占比（小数 0..1）"
+                      },
+                      "report_period": {
+                        "type": "string",
+                        "description": "成员报告期（如 2026-Q3）"
+                      },
+                      "period_mixed": {
+                        "type": "boolean",
+                        "description": "成员报告期是否混合（true=各成员最新期不同）"
                       }
                     }
                   }
@@ -8210,6 +8238,14 @@
                       "expense_ratio": {
                         "type": "number",
                         "description": "费用率（小数）"
+                      },
+                      "report_period": {
+                        "type": "string",
+                        "description": "成员报告期（如 2026-Q3）"
+                      },
+                      "period_mixed": {
+                        "type": "boolean",
+                        "description": "成员报告期是否混合（true=各成员最新期不同）"
                       }
                     }
                   }
@@ -8307,6 +8343,14 @@
                       "employees": {
                         "type": "integer",
                         "description": "员工数（人，最近年报）"
+                      },
+                      "report_period": {
+                        "type": "string",
+                        "description": "成员年报期（如 2025）"
+                      },
+                      "period_mixed": {
+                        "type": "boolean",
+                        "description": "成员年报期是否混合（true=各成员年报年份不同）"
                       }
                     }
                   }
@@ -8388,6 +8432,14 @@
                       "payout_ratio_ttm": {
                         "type": "number",
                         "description": "分红比例 TTM（小数，利润现金滚动口径）"
+                      },
+                      "report_period": {
+                        "type": "string",
+                        "description": "成员报告期（如 2026-Q3）"
+                      },
+                      "period_mixed": {
+                        "type": "boolean",
+                        "description": "成员报告期是否混合（true=各成员最新期不同）"
                       }
                     }
                   }
@@ -12104,6 +12156,10 @@
                       "percent": {
                         "type": "number",
                         "description": "当日涨跌幅（小数）"
+                      },
+                      "trade_date": {
+                        "type": "string",
+                        "description": "行情截面日期（YYYY-MM-DD；索引 serving 报价日）"
                       }
                     }
                   }
@@ -17150,6 +17206,10 @@
                       "add_shares_pct": {
                         "type": "number",
                         "description": "持股变动比例（小数）"
+                      },
+                      "trade_date": {
+                        "type": "string",
+                        "description": "持股数据日期（YYYY-MM-DD）"
                       }
                     }
                   }
@@ -19614,6 +19674,10 @@
                     "free_shares": {
                       "type": "number",
                       "description": "流通股份"
+                    },
+                    "end_date": {
+                      "type": "string",
+                      "description": "股本变动截止日（YYYY-MM-DD）"
                     }
                   }
                 }
@@ -19682,11 +19746,23 @@
                   "properties": {
                     "total_shares": {
                       "type": "number",
-                      "description": "总股份"
+                      "description": "总股份（股）"
                     },
                     "free_shares": {
                       "type": "number",
-                      "description": "流通股份"
+                      "description": "流通股份（股）"
+                    },
+                    "end_date": {
+                      "type": "string",
+                      "description": "股本变动截止日（YYYY-MM-DD）"
+                    },
+                    "annual": {
+                      "type": "integer",
+                      "description": "请求的报告年度（回显）"
+                    },
+                    "sampling": {
+                      "type": "string",
+                      "description": "请求的采样期（回显，如 Q4）"
                     }
                   }
                 }

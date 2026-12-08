@@ -93,6 +93,7 @@ PARAM_DOCS: dict[str, str] = {
     "min_pct": "估值分位门槛（0~1 小数）",
     "fut_symbol": "期货连续合约键（如 \"cn.RB.SHF\"；$FUT_* 需要）",
     "native": "True=保留上游原生单位（默认换算基础单位）",
+    "with_asof": "True=返回 {value(s), as_of, period} 期次信封（默认 False 形态不变）",
     "codes": "指标码列表（$ 开头）",
     "skip": "翻页跳过条数",
     "url": "公告 PDF 原文链接（与 file_key 至少给一个）",
@@ -1113,7 +1114,7 @@ def build_fields_json() -> str:
 
 API_PACK_OUT = REPO / "docs" / "api_pack.json"
 API_PACK_SAMPLES = REPO / "docs" / "api_pack_samples.json"
-API_PACK_BUDGET = 1_860_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+API_PACK_BUDGET = 1_870_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
 # 2026-12-08 字段契约清欠批（D4-A）：R3 容器行字段补齐——dividend.decomp
 # monthly/yearly、13F positions/changes、分红日历 events、macro series、
 # statements.ops rows 等约 50 个嵌套字段入册，实测 1,835,089B；按先例 1830K→1840K。
@@ -1122,7 +1123,9 @@ API_PACK_BUDGET = 1_860_000   # 总量硬预算（字节）：超限即生成失
 # 2026-12-08 4.23.0 收口：sw.valuation 实拍样本 6 行 × 24 字段入册，实测
 # 1,845,662B；按先例 1840K→1850K（同时为 4.24.0 段 A segments.history 留余量）。
 # 2026-12-08 4.24.0 段 A：segments.history（11 行字段 + boundary）入册后
-# 1,853,418B（未含本面样本）；1850K→1860K，余量覆盖样本与段 B 期次锚点声明。
+# 1,853,418B（未含本面样本）；1850K→1860K。
+# 2026-12-08 4.24.0 段 B：P0 14 接口期次锚点 + 样本重拍，实测 1,864,451B；
+# 1860K→1870K（期次字段与样本行均为纯增量）。
 # 2026-12-08 目录树批：264 接口新增条目级 group 键（+10.4KB），按先例 1745K→1760K。
 # 1,710,000 → 1,745,000（2026-12-07 指标序列 + 公司投资/合同 7 面入册后 1,734,799B）。
 # 2026-12-07：1.70M→1.71M——本批新增 3 接口 + 高管名册 11 字段（实测 1,703,077B）。
