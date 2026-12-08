@@ -925,7 +925,10 @@ class EquityNS(_Ns):
         return _out(self._client.call("equity.query_institution_summary", **kw, _raw=_raw), _raw)
 
     def query_hgt(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
-        """沪港通持股"""
+        """沪港通持股
+
+:returns: ARR · 沪港通持股行（含数据日 trade_date）
+        """
         kw: dict[str, Any] = {"sym": sym}
         if limit is not None:
             kw["limit"] = limit

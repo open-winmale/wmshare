@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.24.0",
+    "version": "4.24.2",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 2990 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -8169,6 +8169,10 @@
                         "type": "integer",
                         "description": "申万层级"
                       },
+                      "as_of": {
+                        "type": "string",
+                        "description": "快照数据日（YYYY-MM-DD）"
+                      },
                       "members": {
                         "type": "integer",
                         "description": "成员股数（只）"
@@ -8248,10 +8252,6 @@
                       "pb_pct_10y": {
                         "type": "number",
                         "description": "整体法 PB 10 年分位（0..1）"
-                      },
-                      "as_of": {
-                        "type": "string",
-                        "description": "快照数据口径日（YYYY-MM-DD；上游物化 payload.as_of）"
                       }
                     }
                   }
@@ -8378,6 +8378,14 @@
                         "type": "string",
                         "description": "证券简称"
                       },
+                      "report_period": {
+                        "type": "string",
+                        "description": "成员报告期（YYYY-QN）"
+                      },
+                      "period_mixed": {
+                        "type": "boolean",
+                        "description": "成员报告期是否混合（跨期对齐需注意）"
+                      },
                       "revenue": {
                         "type": "number",
                         "description": "营业收入（元，最新报告期）"
@@ -8409,14 +8417,6 @@
                       "market_value_share": {
                         "type": "number",
                         "description": "市值占比（小数 0..1）"
-                      },
-                      "report_period": {
-                        "type": "string",
-                        "description": "成员报告期（如 2026-Q3）"
-                      },
-                      "period_mixed": {
-                        "type": "boolean",
-                        "description": "成员报告期是否混合（true=各成员最新期不同）"
                       }
                     }
                   }
@@ -8511,6 +8511,14 @@
                         "type": "string",
                         "description": "证券简称"
                       },
+                      "report_period": {
+                        "type": "string",
+                        "description": "成员报告期（YYYY-QN）"
+                      },
+                      "period_mixed": {
+                        "type": "boolean",
+                        "description": "成员报告期是否混合（跨期对齐需注意）"
+                      },
                       "roe_dupont": {
                         "type": "number",
                         "description": "杜邦 ROE（小数）"
@@ -8534,14 +8542,6 @@
                       "expense_ratio": {
                         "type": "number",
                         "description": "费用率（小数）"
-                      },
-                      "report_period": {
-                        "type": "string",
-                        "description": "成员报告期（如 2026-Q3）"
-                      },
-                      "period_mixed": {
-                        "type": "boolean",
-                        "description": "成员报告期是否混合（true=各成员最新期不同）"
                       }
                     }
                   }
@@ -8628,6 +8628,14 @@
                         "type": "string",
                         "description": "证券简称"
                       },
+                      "report_period": {
+                        "type": "string",
+                        "description": "成员报告期（YYYY-QN）"
+                      },
+                      "period_mixed": {
+                        "type": "boolean",
+                        "description": "成员报告期是否混合（跨期对齐需注意）"
+                      },
                       "revenue_per_emp": {
                         "type": "number",
                         "description": "人均营收（元/人，最近年报）"
@@ -8639,14 +8647,6 @@
                       "employees": {
                         "type": "integer",
                         "description": "员工数（人，最近年报）"
-                      },
-                      "report_period": {
-                        "type": "string",
-                        "description": "成员年报期（如 2025）"
-                      },
-                      "period_mixed": {
-                        "type": "boolean",
-                        "description": "成员年报期是否混合（true=各成员年报年份不同）"
                       }
                     }
                   }
@@ -8721,6 +8721,14 @@
                         "type": "string",
                         "description": "证券简称"
                       },
+                      "report_period": {
+                        "type": "string",
+                        "description": "成员报告期（YYYY-QN）"
+                      },
+                      "period_mixed": {
+                        "type": "boolean",
+                        "description": "成员报告期是否混合（跨期对齐需注意）"
+                      },
                       "dividend_yield_ttm": {
                         "type": "number",
                         "description": "股息率 TTM（小数）"
@@ -8728,14 +8736,6 @@
                       "payout_ratio_ttm": {
                         "type": "number",
                         "description": "分红比例 TTM（小数，利润现金滚动口径）"
-                      },
-                      "report_period": {
-                        "type": "string",
-                        "description": "成员报告期（如 2026-Q3）"
-                      },
-                      "period_mixed": {
-                        "type": "boolean",
-                        "description": "成员报告期是否混合（true=各成员最新期不同）"
                       }
                     }
                   }

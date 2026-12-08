@@ -30011,6 +30011,12 @@
                 "desc": "申万层级"
               },
               {
+                "name": "as_of",
+                "type": "string",
+                "unit": null,
+                "desc": "快照数据日（YYYY-MM-DD）"
+              },
+              {
                 "name": "members",
                 "type": "int",
                 "unit": null,
@@ -30135,12 +30141,6 @@
                 "type": "float",
                 "unit": null,
                 "desc": "整体法 PB 10 年分位（0..1）"
-              },
-              {
-                "name": "as_of",
-                "type": "string",
-                "unit": null,
-                "desc": "快照数据口径日（YYYY-MM-DD；上游物化 payload.as_of）"
               }
             ]
           },
@@ -30514,6 +30514,18 @@
                 "desc": "证券简称"
               },
               {
+                "name": "report_period",
+                "type": "string",
+                "unit": null,
+                "desc": "成员报告期（YYYY-QN）"
+              },
+              {
+                "name": "period_mixed",
+                "type": "bool",
+                "unit": null,
+                "desc": "成员报告期是否混合（跨期对齐需注意）"
+              },
+              {
                 "name": "revenue",
                 "type": "float",
                 "unit": null,
@@ -30560,18 +30572,6 @@
                 "type": "float",
                 "unit": null,
                 "desc": "市值占比（小数 0..1）"
-              },
-              {
-                "name": "report_period",
-                "type": "string",
-                "unit": null,
-                "desc": "成员报告期（如 2026-Q3）"
-              },
-              {
-                "name": "period_mixed",
-                "type": "bool",
-                "unit": null,
-                "desc": "成员报告期是否混合（true=各成员最新期不同）"
               }
             ]
           },
@@ -30744,6 +30744,18 @@
                 "desc": "证券简称"
               },
               {
+                "name": "report_period",
+                "type": "string",
+                "unit": null,
+                "desc": "成员报告期（YYYY-QN）"
+              },
+              {
+                "name": "period_mixed",
+                "type": "bool",
+                "unit": null,
+                "desc": "成员报告期是否混合（跨期对齐需注意）"
+              },
+              {
                 "name": "roe_dupont",
                 "type": "float",
                 "unit": null,
@@ -30778,18 +30790,6 @@
                 "type": "float",
                 "unit": null,
                 "desc": "费用率（小数）"
-              },
-              {
-                "name": "report_period",
-                "type": "string",
-                "unit": null,
-                "desc": "成员报告期（如 2026-Q3）"
-              },
-              {
-                "name": "period_mixed",
-                "type": "bool",
-                "unit": null,
-                "desc": "成员报告期是否混合（true=各成员最新期不同）"
               }
             ]
           },
@@ -30950,6 +30950,18 @@
                 "desc": "证券简称"
               },
               {
+                "name": "report_period",
+                "type": "string",
+                "unit": null,
+                "desc": "成员报告期（YYYY-QN）"
+              },
+              {
+                "name": "period_mixed",
+                "type": "bool",
+                "unit": null,
+                "desc": "成员报告期是否混合（跨期对齐需注意）"
+              },
+              {
                 "name": "revenue_per_emp",
                 "type": "float",
                 "unit": null,
@@ -30966,18 +30978,6 @@
                 "type": "int",
                 "unit": null,
                 "desc": "员工数（人，最近年报）"
-              },
-              {
-                "name": "report_period",
-                "type": "string",
-                "unit": null,
-                "desc": "成员年报期（如 2025）"
-              },
-              {
-                "name": "period_mixed",
-                "type": "bool",
-                "unit": null,
-                "desc": "成员年报期是否混合（true=各成员年报年份不同）"
               }
             ]
           },
@@ -31121,6 +31121,18 @@
                 "desc": "证券简称"
               },
               {
+                "name": "report_period",
+                "type": "string",
+                "unit": null,
+                "desc": "成员报告期（YYYY-QN）"
+              },
+              {
+                "name": "period_mixed",
+                "type": "bool",
+                "unit": null,
+                "desc": "成员报告期是否混合（跨期对齐需注意）"
+              },
+              {
                 "name": "dividend_yield_ttm",
                 "type": "float",
                 "unit": null,
@@ -31131,18 +31143,6 @@
                 "type": "float",
                 "unit": null,
                 "desc": "分红比例 TTM（小数，利润现金滚动口径）"
-              },
-              {
-                "name": "report_period",
-                "type": "string",
-                "unit": null,
-                "desc": "成员报告期（如 2026-Q3）"
-              },
-              {
-                "name": "period_mixed",
-                "type": "bool",
-                "unit": null,
-                "desc": "成员报告期是否混合（true=各成员最新期不同）"
               }
             ]
           },

@@ -70,6 +70,7 @@ functions:
             - {name: code, type: string, cn: '行业码（industry.Sxxxx）'}
             - {name: name, type: string, cn: 行业名}
             - {name: level, type: int, cn: 申万层级}
+            - {name: as_of, type: string, cn: 快照数据日（YYYY-MM-DD）}
             - {name: members, type: int, cn: 成员股数（只）}
             - {name: market_value, type: float64, cn: 行业总市值（元）}
             - {name: pe, type: object, cn: '滚动市盈率多口径 {total=整体法, median=中位数, mcw=加权, equal=平权}（_LAST 锚，倍）'}
@@ -91,7 +92,6 @@ functions:
             - {name: pb_pct_3y, type: float64, cn: 整体法 PB 3 年分位（0..1）, optional: true}
             - {name: pb_pct_5y, type: float64, cn: 整体法 PB 5 年分位（0..1）, optional: true}
             - {name: pb_pct_10y, type: float64, cn: 整体法 PB 10 年分位（0..1）, optional: true}
-            - {name: as_of, type: string, cn: 快照数据口径日（YYYY-MM-DD；上游物化 payload.as_of）}
     example: 'sw.valuation(2)'
     notes:
       - '直读平台 cron 写暖快照（web_echo/industry/industry_valcompare_list.xs，MEMOXS
@@ -138,6 +138,8 @@ functions:
           fields:
             - {name: symbol, type: string, cn: 证券代码（6 位）}
             - {name: name, type: string, cn: 证券简称}
+            - {name: report_period, type: string, cn: 成员报告期（YYYY-QN）}
+            - {name: period_mixed, type: bool, cn: 成员报告期是否混合（跨期对齐需注意）}
             - {name: revenue, type: float64, cn: 营业收入（元，最新报告期）, optional: true}
             - {name: net_profit, type: float64, cn: 净利润（元，最新报告期，亏损为负）, optional: true}
             - {name: total_assets, type: float64, cn: 总资产（元，最新报告期）, optional: true}
@@ -146,8 +148,6 @@ functions:
             - {name: net_profit_share, type: float64, cn: 净利占比（小数 0..1）, optional: true}
             - {name: total_assets_share, type: float64, cn: 总资产占比（小数 0..1）, optional: true}
             - {name: market_value_share, type: float64, cn: 市值占比（小数 0..1）, optional: true}
-            - {name: report_period, type: string, cn: 成员报告期（如 2026-Q3）}
-            - {name: period_mixed, type: bool, cn: 成员报告期是否混合（true=各成员最新期不同）}
     example: 'sw.share("600519")'
     notes:
       - '成本实测（2026-12-08 加锚后，21 成员白酒三级行业）：3,978 EC（含 report_period/period_mixed），与成员数
@@ -185,14 +185,14 @@ functions:
           fields:
             - {name: symbol, type: string, cn: 证券代码（6 位）}
             - {name: name, type: string, cn: 证券简称}
+            - {name: report_period, type: string, cn: 成员报告期（YYYY-QN）}
+            - {name: period_mixed, type: bool, cn: 成员报告期是否混合（跨期对齐需注意）}
             - {name: roe_dupont, type: float64, cn: 杜邦 ROE（小数）, optional: true}
             - {name: roe_deducted, type: float64, cn: 扣非 ROE（小数）, optional: true}
             - {name: roa_weighted, type: float64, cn: 加权 ROA（小数）, optional: true}
             - {name: gross_margin, type: float64, cn: 毛利率（小数）, optional: true}
             - {name: net_margin, type: float64, cn: 净利率（小数）, optional: true}
             - {name: expense_ratio, type: float64, cn: 费用率（小数）, optional: true}
-            - {name: report_period, type: string, cn: 成员报告期（如 2026-Q3）}
-            - {name: period_mixed, type: bool, cn: 成员报告期是否混合（true=各成员最新期不同）}
     example: 'sw.returns("600519")'
     notes:
       - '成本实测（2026-12-08 加锚后，21 成员）：7,809 EC（杜邦腿 110 EC/成员是大头），554 员
@@ -226,11 +226,11 @@ functions:
           fields:
             - {name: symbol, type: string, cn: 证券代码（6 位）}
             - {name: name, type: string, cn: 证券简称}
+            - {name: report_period, type: string, cn: 成员报告期（YYYY-QN）}
+            - {name: period_mixed, type: bool, cn: 成员报告期是否混合（跨期对齐需注意）}
             - {name: revenue_per_emp, type: float64, cn: 人均营收（元/人，最近年报）, optional: true}
             - {name: profit_per_emp, type: float64, cn: 人均利润（元/人，最近年报，亏损为负）, optional: true}
             - {name: employees, type: int, cn: 员工数（人，最近年报）, optional: true}
-            - {name: report_period, type: string, cn: 成员年报期（如 2025）}
-            - {name: period_mixed, type: bool, cn: 成员年报期是否混合（true=各成员年报年份不同）}
     example: 'sw.efficiency("600519")'
     notes:
       - '成本实测（2026-12-08 加锚后）：AT 年报轴 15~20 EC/码·员 + Q4 期次，21 员 2,953 EC，
@@ -264,10 +264,10 @@ functions:
           fields:
             - {name: symbol, type: string, cn: 证券代码（6 位）}
             - {name: name, type: string, cn: 证券简称}
+            - {name: report_period, type: string, cn: 成员报告期（YYYY-QN）}
+            - {name: period_mixed, type: bool, cn: 成员报告期是否混合（跨期对齐需注意）}
             - {name: dividend_yield_ttm, type: float64, cn: 股息率 TTM（小数）, optional: true}
             - {name: payout_ratio_ttm, type: float64, cn: 分红比例 TTM（小数，利润现金滚动口径）, optional: true}
-            - {name: report_period, type: string, cn: 成员报告期（如 2026-Q3）}
-            - {name: period_mixed, type: bool, cn: 成员报告期是否混合（true=各成员最新期不同）}
     example: 'sw.dividend("600519")'
     notes:
       - '成本实测（2026-12-08 加锚后，21 成员）：1,801 EC（≈86 EC/成员·两码+期次，分红码族走披露表

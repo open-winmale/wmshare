@@ -8,6 +8,39 @@
     <lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.24.2 (2026-12-08)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.24.2</link>
+      <guid isPermaLink="false">wmshare:4.24.2</guid>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **`equity.query_capital_change` / `query_capital_change_at`** 行补 `end_date` （结束日期/变更日期/公告日期跨市场归一，10/13 位 epoch 经 TIME_FORMAT 转 YYYY-MM-DD）；`_at` 回显 `annual`/`sampling`（收参数必回显）。
+- **`screener.query`** 信封 `as_of` = serving 索引报价日（YYYY-MM-DD，缺省 LatestIndexKey 路径；显式 `idx` 留空——未加载索引的 INDEX_INFO 会 500）。
+- **`indicator.get` / `metrics` / `basic` / `financials`** 新增 keyword-only `with_asof=False`：True 时返回 `{value(s), as_of, period}` 信封（默认形态 完全不变）；as_of=财报数据截止日、period=最近报告期（价格腿为最新收盘）。
+
+Changed
+- `sw.*` 成员面成本档按加锚后重测更新（21 员白酒：share 3,978 / returns 7,809 / efficiency 2,953 / dividend 1,801 EC）。
+- `api_pack` / `llms-full` 预算按合并后实测校准（1900K / 747K，见 tools 注释）。
+
+Fixed
+- `segments.history` 缓存键补 `limit`（防小 limit 冷结果污染大 limit 调用）； segments 门面越界参数改 `UsageError`（dim/sampling/n/limit 不静默回落）。
+- 门禁 R4 时点词「收盘」收紧为复合词，修「前收盘」子串假阳性；新增 R7/R8 期次锚点存量 audit + `tests/test_period_anchor_ratchet.py` 棘轮（新接口无锚点、 信封 `as_of` 空串即红；2026-12-08 基线 R7 136 / R8 12）。
+- equity 归一缓存 v3→v4、概念成份缓存 v1→v2（输出形状变化防旧档）。</description>
+    </item>
+    <item>
+      <title>wmshare 4.24.1 (2026-12-08)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.24.1</link>
+      <guid isPermaLink="false">wmshare:4.24.1</guid>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **`board.concept_members`** 行补 `trade_date`（行情数据日 YYYY-MM-DD）。
+- **`equity.query_hgt`** 行补 `trade_date`（持股数据日 YYYY-MM-DD）。
+- **`sw.valuation`** 行补 `as_of`（快照数据日 YYYY-MM-DD）。
+- **`sw.share` / `sw.returns` / `sw.efficiency` / `sw.dividend`** 行补 `report_period`（成员报告期 YYYY-QN）与 `period_mixed`（成员报告期是否混合）。
+
+Changed
+- 上述 7 个接口实拍样本重拍（shape_fp 更新）；`board.concept_members` / `equity.query_hgt` 的 legacy 样本欠账销账，allowlist 减 2。</description>
+    </item>
+    <item>
       <title>wmshare 4.24.0 (2026-12-08)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.24.0</link>
       <guid isPermaLink="false">wmshare:4.24.0</guid>
@@ -275,40 +308,6 @@ Changed
 
 Fixed
 - **`equity.query_release` 解禁比率 ×100 错标**：`total_shares_ratio` / `unlimited_ratio` 原声明 `units: percent` 会让 SDK 再除 100——源 `cn.bssaa/gdyjxsjj` 清洗时已过 `common_scale`（×0.01），库内本来就是小数。实测 001389 的 2027-04-02 批次解禁 272,057,420 股 / 总股本 472,727,000 股 = **57.55%**，此前返回 0.5755%。两字段改由 `ranges` 守护、不再换算；`unlimited_ratio` 上界由 1 放宽到 5（该批解禁量可大于现有流通盘，原上界把错误值「守」成合规，反而掩盖了量级错）。依赖旧值（偏小 100 倍）的代码需自行迁移——旧值不可能是正确口径。样本同步重拍（000333 2026-07-20：4,395,925 股 → 0.0006）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.14.1 (2026-12-03)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.14.1</link>
-      <guid isPermaLink="false">wmshare:4.14.1</guid>
-      <pubDate>Thu, 03 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Changed
-- **停发序列如实标注**：`macro.nev_weekly`（源：中汽中心 NEV 周榜经 OFweek 转载，2025-09 起行业停发）与 `macro.phone_share`（源：网易号作者页，疑似已注销，2026-09 起停发）在接口页与域 notes 标注暂停态——接口保留历史末档，返回的是停发前最后值而非当期；恢复发布或换源后自动续更（`market.macro` 1.2.2）。
-- **宏观情报样本回真值**：`macro.nev_monthly`（零跑 10 月交付 106,127）/ `nev_weekly`（小米 9,900）/ `chinaiol_monthly`（洗衣机 368.5）/ `phone_share`（小米 share 11）重拍为真实有数期；`avc_monthly` 源覆盖挂账维持 nil 如实呈现。
-- **DATA_CALENDAR 口径勘误同步**：`cn_macro_intel_avc_monthly`→「奥维家电月度」、`cn_macro_intel_chinaiol_monthly`→「产业在线家电月度」（上游 `airflow@f1dd9858`）。
-
-Fixed
-- **字段合同销账 3→1**：`equity.query_guarantee`（11 键）/ `equity.query_litigation`（12 键）目录 shape 按 `script` 上游 `fmt_guarantee`/`fmt_litigation` 实际输出键集补齐声明，字段双向对账恢复 EXACT；`KNOWN_MISMATCH` 仅剩 `holdertrade.by_symbol`（数据窗工件，平台注解已声明 optional）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.14.0 (2026-12-03)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.14.0</link>
-      <guid isPermaLink="false">wmshare:4.14.0</guid>
-      <pubDate>Thu, 03 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **三市场标的归一与目录市场守卫**：`normalize_symbol` 补齐港股（`.HK`/`hk.`/`700→00700`）与美股（`BRK_B↔BRK.B`）对称归一；32 个域 YAML 全量声明 `markets:`，SDK 与 MCP 共用同一市场推断函数，错市场标的在发出请求前 0 EC 报错（`code=&quot;market&quot;`）。
-- **0-EC 参数 Fail-Fast**：`limit/lim/n &lt;= 0` 前置 `UsageError`（豁免目录显式 `default=0` 的受控枚举面）；可选 `begin/end` 区间统一 `begin &gt; end` 校验，不再穿透服务端静默回落。
-- **intl 窄 Schema 新接口**（`market.intl` 1.7.0）：`query_hk_sellshort`（港股日频卖空 7 列）/ `query_us_short_interest`（美股双周空头 3 列）独立成面；`query_profit_forecast_detail` 补 `fiscal_year`/`org_name`/`begin`/`end` 筛选参数；`query_sellshort` 补 `begin`/`end`。
-- **`estimate_cost` 全量覆盖**：224/224 接口可查成本（`fx.bars` 错路由修复、友好名双轨映射），`option.chain`/`workout.board`/`workout.query` 成本模型按生产实测校准并注明日期。
-- **测试底座**：`tests/test_sample_data_quality.py` 七维离线样本棘轮（空壳/宽表/类型漂移/升序/值域/percent/信封）；`tests/test_live_coverage.py` 反橡皮图章 AST 守卫；`docs/DATA_CALENDAR.md` 同步 153 数据集。
-
-Changed
-- **intl/estimates 超级并集宽表默认拆窄 Schema**（`estimates.query_rating`/`query_reports`、`intl.query_ccass`/`shareholders`/`org_rating`/`profit_forecast`/`profit_forecast_detail`/`sellshort`）：默认返回由 21–38 列并集（多数恒空）改为每实体窄字段集，行语义与数值不变；旧宽表口径仍可经 `cli.call(..., _raw=True)` 获取。港美沽空按行内市场键自动分发（HK 7 列 / US 3 列）。
-- **Playground 默认示例活化**：`equity.query_pledge_detail`/`query_release`/`query_buyback_detail`/`query_guarantee`/`query_litigation`/`query_capital_change_at`、`cbond.query`、`stocks.suspend_history` 换真实有数标的；`notice.read_text`/`pdf_doc.read_text` 换就绪活靶；intl 盈利预测明细与沽空默认跳过日期滤窗——一键测试不再返空或高耗扫窗。
-
-Fixed
-- **字段类型漂移全核销**：机构评级 `target_price`/`pre_target_price` 字符串转浮点、高管 `age`/`birth_year` 字符串转整数、质押机构 `pledge_num` 浮点转整数（上游 `script@ece2bf86` 源头修复，同步 `equity.fmt_cached` 高阶 CONOF 同会话串表 P0）；样本质量门禁类型匹配表与 `fields.json` 类型词表对齐（`int`/`int64`/`float64`），pandas 空值整值浮点按合同豁免。
-- **信封失败样本清零**：`ENVELOPE_FAIL_DEBT` 2→0；四个样本质量棘轮（空壳/宽表/类型/信封）全部归零，224/224 接口具备 Live 语义断言（橡皮图章 15→0、组合面缺口 5→0）。
-- **文档生成链**：`gen_api_docs` 参数说明兜底表按市场收窄（仅 A 股门面不再宣传港美标的）；`llms-full.txt` 随样本重拍同步重烤。</description>
     </item>
   </channel>
 </rss>

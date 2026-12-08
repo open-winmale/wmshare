@@ -18567,64 +18567,6 @@
       ]
     },
     {
-      "key": "screener.query",
-      "kwargs": {
-        "where": "$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15",
-        "order": "$BONUS_RATE_3Y_AVG_LAST",
-        "desc": true,
-        "limit": 10
-      },
-      "ec": 230.0,
-      "captured_at": "2026-12-08",
-      "shape_fp": "683bbab06c79",
-      "result": {
-        "ok": true,
-        "as_of": "2026-12-08",
-        "data": {
-          "count": 109,
-          "rows": [
-            {
-              "symbol": "603519",
-              "name": "立霸股份",
-              "$BONUS_RATE_3Y_AVG_LAST": 0.11410043479300404,
-              "$ROE_TTM_LAST": 0.15618822497941576
-            },
-            {
-              "symbol": "002582",
-              "name": "好想你",
-              "$BONUS_RATE_3Y_AVG_LAST": 0.10614182601685,
-              "$ROE_TTM_LAST": 0.5078436373865618
-            },
-            {
-              "symbol": "603551",
-              "name": "奥普科技",
-              "$BONUS_RATE_3Y_AVG_LAST": 0.09574350495816376,
-              "$ROE_TTM_LAST": 0.18415045531483448
-            },
-            {
-              "symbol": "300770",
-              "name": "新媒股份",
-              "$BONUS_RATE_3Y_AVG_LAST": 0.08232184744965193,
-              "$ROE_TTM_LAST": 0.16239935627897475
-            },
-            {
-              "symbol": "000651",
-              "name": "格力电器",
-              "$BONUS_RATE_3Y_AVG_LAST": 0.07294961401683309,
-              "$ROE_TTM_LAST": 0.16829278514641852
-            },
-            {
-              "symbol": "603565",
-              "name": "中谷物流",
-              "$BONUS_RATE_3Y_AVG_LAST": 0.07284240956829596,
-              "$ROE_TTM_LAST": 0.23218229941986074
-            }
-          ]
-        },
-        "meta": {}
-      }
-    },
-    {
       "key": "board.concept_members",
       "kwargs": {
         "name": "白酒",
@@ -19344,6 +19286,64 @@
           "trade_date": "2026-09-30"
         }
       ]
+    },
+    {
+      "key": "screener.query",
+      "kwargs": {
+        "where": "$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15",
+        "order": "$BONUS_RATE_3Y_AVG_LAST",
+        "desc": true,
+        "limit": 10
+      },
+      "ec": 230.0,
+      "captured_at": "2026-12-08",
+      "shape_fp": "683bbab06c79",
+      "result": {
+        "ok": true,
+        "as_of": "2026-12-08",
+        "data": {
+          "count": 109,
+          "rows": [
+            {
+              "symbol": "603519",
+              "name": "立霸股份",
+              "$BONUS_RATE_3Y_AVG_LAST": 0.11410043479300404,
+              "$ROE_TTM_LAST": 0.15618822497941576
+            },
+            {
+              "symbol": "002582",
+              "name": "好想你",
+              "$BONUS_RATE_3Y_AVG_LAST": 0.10614182601685,
+              "$ROE_TTM_LAST": 0.5078436373865618
+            },
+            {
+              "symbol": "603551",
+              "name": "奥普科技",
+              "$BONUS_RATE_3Y_AVG_LAST": 0.09574350495816376,
+              "$ROE_TTM_LAST": 0.18415045531483448
+            },
+            {
+              "symbol": "300770",
+              "name": "新媒股份",
+              "$BONUS_RATE_3Y_AVG_LAST": 0.08232184744965193,
+              "$ROE_TTM_LAST": 0.16239935627897475
+            },
+            {
+              "symbol": "000651",
+              "name": "格力电器",
+              "$BONUS_RATE_3Y_AVG_LAST": 0.07294961401683309,
+              "$ROE_TTM_LAST": 0.16829278514641852
+            },
+            {
+              "symbol": "603565",
+              "name": "中谷物流",
+              "$BONUS_RATE_3Y_AVG_LAST": 0.07284240956829596,
+              "$ROE_TTM_LAST": 0.23218229941986074
+            }
+          ]
+        },
+        "meta": {}
+      }
     },
     {
       "key": "equity.query_capital_change",

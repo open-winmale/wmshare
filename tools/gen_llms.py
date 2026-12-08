@@ -77,7 +77,7 @@ FULL_PARTS = [
 # 13F positions/changes、分红日历 events、macro series、statements.ops rows 等）
 # 随 API.md 入册，实测 723,703 B；720K→724K（须 <725K，见 tests/test_llms_budget.py），
 # 守护语义不变（不内联 INDICATORS 全文）。
-FULL_SIZE_BUDGET = 745_000  # bytes（UTF-8）；硬顶随提额同步（720K→724K：2026-12-08 字段契约批；724K→732K：分部多期批；732K→745K：分钟/Tick 批，实测 740,383B）
+FULL_SIZE_BUDGET = 747_000  # bytes（UTF-8）；硬顶随提额同步（720K→724K：字段契约批；724K→732K：分部多期；732K→745K：分钟/Tick；745K→747K：4.24.2 锚点/门禁，实测 743,562B）
 
 API_APPENDIX_HEADING = "## 附录：全量底层函数目录"
 

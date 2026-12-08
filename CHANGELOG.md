@@ -9,6 +9,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.24.2] - 2026-12-08
+
+**期次锚点补齐（P0 二期）+ 字段契约门禁 R7/R8**
+
+### Added
+
+- **`equity.query_capital_change` / `query_capital_change_at`** 行补 `end_date`
+  （结束日期/变更日期/公告日期跨市场归一，10/13 位 epoch 经 TIME_FORMAT 转
+  YYYY-MM-DD）；`_at` 回显 `annual`/`sampling`（收参数必回显）。
+- **`screener.query`** 信封 `as_of` = serving 索引报价日（YYYY-MM-DD，缺省
+  LatestIndexKey 路径；显式 `idx` 留空——未加载索引的 INDEX_INFO 会 500）。
+- **`indicator.get` / `metrics` / `basic` / `financials`** 新增 keyword-only
+  `with_asof=False`：True 时返回 `{value(s), as_of, period}` 信封（默认形态
+  完全不变）；as_of=财报数据截止日、period=最近报告期（价格腿为最新收盘）。
+
+### Changed
+
+- `sw.*` 成员面成本档按加锚后重测更新（21 员白酒：share 3,978 / returns 7,809 /
+  efficiency 2,953 / dividend 1,801 EC）。
+- `api_pack` / `llms-full` 预算按合并后实测校准（1900K / 747K，见 tools 注释）。
+
+### Fixed
+
+- `segments.history` 缓存键补 `limit`（防小 limit 冷结果污染大 limit 调用）；
+  segments 门面越界参数改 `UsageError`（dim/sampling/n/limit 不静默回落）。
+- 门禁 R4 时点词「收盘」收紧为复合词，修「前收盘」子串假阳性；新增 R7/R8
+  期次锚点存量 audit + `tests/test_period_anchor_ratchet.py` 棘轮（新接口无锚点、
+  信封 `as_of` 空串即红；2026-12-08 基线 R7 136 / R8 12）。
+- equity 归一缓存 v3→v4、概念成份缓存 v1→v2（输出形状变化防旧档）。
+
+## [4.24.1] - 2026-12-08
+
+**期次锚点批（P0 首批，目录锚 script@67581b27）**——给已有行补期次/数据日锚点，
+让跨期对齐与「数据截到哪一天」可自证；不新增接口、不改既有字段语义。
+
+### Added
+
+- **`board.concept_members`** 行补 `trade_date`（行情数据日 YYYY-MM-DD）。
+- **`equity.query_hgt`** 行补 `trade_date`（持股数据日 YYYY-MM-DD）。
+- **`sw.valuation`** 行补 `as_of`（快照数据日 YYYY-MM-DD）。
+- **`sw.share` / `sw.returns` / `sw.efficiency` / `sw.dividend`** 行补
+  `report_period`（成员报告期 YYYY-QN）与 `period_mixed`（成员报告期是否混合）。
+
+### Changed
+
+- 上述 7 个接口实拍样本重拍（shape_fp 更新）；`board.concept_members` /
+  `equity.query_hgt` 的 legacy 样本欠账销账，allowlist 减 2。
+
 ## [4.24.0] - 2026-12-08
 
 **分部多期序列 + 期次锚点 P0 清欠 + 分钟/Tick 补全（单批多段）**
