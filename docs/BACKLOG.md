@@ -727,7 +727,16 @@ CHAPTER_GROUPS 三表同址 `wmshare/api/__init__.py`（单一事实源）；API
 
 ## 目录重生成欠账（登记备忘，勿静默欠账）
 
-- **~~当前欠账~~（2026-12-04 13:39 已清偿）**：script `846cabfa`（universe_hk）+
+- **当前欠账（2026-12-08 12:50 登记）**：script 树在 4.23.0 窗口内持续前进——
+  已推 `a94518f9`（旧写法门禁 CI 兼容，零函数变化）+ 工作树**未提交**在飞改动
+  （470→472 functions，新增 pdf_doc.locate/period_from_title 两个内部函数，非
+  docs_visible，六 gen 产物字节零变化）。inventory.json 本地已重抽至与工作树
+  一致（未提交，避免把他人 WIP 烤进历史）；本地 validate_catalog 因此暂红
+  （2 个未登记内部函数——并发会话 WIP，不代登记，落定后由其提交人或 tag 窗口
+  处理）。4.23.0 tag 前按本节流程再跑一次 `extract_from_scripts.py` → 六 gen →
+  基线（届时并发改动应已落定）。CI 无 scripts 树自动 SKIP，本地 extract --check
+  是唯一防线。
+- **~~上一轮欠账~~（2026-12-08 12:06 已清偿，随 ad53cb8）**：script `846cabfa`（universe_hk）+
   `772141ab`（index_quote_keys 再生）落地 origin 后完成窗口重生成——extract 重抽
   结果=**纯锚点推进**（`a0e23ca5`→`772141ab`，846cabfa 只改既有函数行为+键分组、
   无可抽新函数；435 functions/2,990 metrics 计数不变）+ 六 gen 顺带把并发
