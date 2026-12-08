@@ -366,9 +366,9 @@ def test_indicator_history_live(cli):
     for code, group in frame.groupby("code"):
         assert group["units"].nunique() == 1, f"{code} units 漂移"
         assert group["units"].iloc[0] in {"ratio", "money", "native"}, code
-    roe = frame[frame["code"] == "$ROE_TTM"]["value"]
+    roe = frame[frame["code"] == "$ROE_TTM"]["metric_value"]
     assert roe.between(-1, 2).all(), f"ROE_TTM 应为小数量级：{roe.tolist()}"
-    tr = frame[frame["code"] == "$TR_TTM"]["value"]
+    tr = frame[frame["code"] == "$TR_TTM"]["metric_value"]
     assert (tr > 1e9).all(), "TR_TTM 应为元量级（茅台千亿）"
     # 拒绝语义：_LAST 截面码 fail-fast（0 EC）
     with pytest.raises(Exception, match="_LAST"):

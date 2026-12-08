@@ -66,7 +66,7 @@ export WMSHARE_CLIENT_ID=... WMSHARE_CLIENT_SECRET=...   # 长期额度：配置
 | 41 | `41_board_highlow.py` | 2026-12 盘口异动轮询（60 日新高/新低截面） | 免注册/凭证 | 口径=收盘价在 60 日高低区间的位置（≥0.99 新高/≤0.01 新低，与广度 hi60/lo60 家数同口径），**EOD 截面**不是盘中最高价突破、盘中轮询返回上一交易日收盘选样（17:30 后盖回）；52 周（hi52w/lo52w）本期不提供显式 UsageError；额=元、率/position=小数，≈1.9k EC/页 | GUIDE·§2.6/§2.7 全市场速查、API·行情与选股章、LIMITS·§1 |
 | 42 | `42_statements_ops.py` | 2026-12 经营域二维表（年报经营数据第五张表） | 免注册/凭证 | 先 `ops_domains()` 枚举白名单入册面再 `ops(symbol, domain)` 点查（domain 只认白名单，fin.*/未知域上游拒绝）；columns 列目录含声明族键 unit（储量=吨、采购金额=元）；rows **null=未披露或未过单位门（诚实空），勿当 0**；无行返回 `{error: NO_ROWS}` 空态合同；≈7.2k~8.4k EC/卡 | API·财务章（statements.ops/ops_domains）、BACKLOG（域覆盖现状）、LIMITS |
 
-| 43 | `43_text_corpus.py` | 2026-12 财经语料三面（联播/互动易/7x24 快讯元数据流） | 免注册/凭证 | 三面**只透元数据行**（联播 content、问答正文、快讯 summary/rich_text 均仅 raw 留存）；联播 2016-02 起有档、无档日诚实空数组；快讯=最新流语义（≈15 分钟滚动窗，limit 不加回看深度；源 B 行仅时间骨架；source=`sl`/`em`/空=双源合并）；联播点查 ≈65~96 EC、互动易/快讯 memo 热 ≈30 EC（互动易冷首查可达 ≈2 万 EC） | API·财经语料章（text.*）、DATA_CALENDAR（更新时点）、LIMITS |
+| 43 | `43_text_corpus.py` | 2026-12 财经语料三面（联播/互动易/7x24 快讯元数据流） | 免注册/凭证 | 三面**只透元数据行**（联播 content、问答正文、快讯 summary/rich_text 均仅 raw 留存）；联播 2016-02 起有档、无档日诚实空数组；快讯=最新流语义（≈15 分钟滚动窗，limit 不加回看深度；源 B 行仅时间骨架；source=`sl`/`em`/空=双源合并）；联播 memo 命中 ≈65、冷首查 ≈0.8~1.6k EC、互动易/快讯 memo 热 ≈30 EC（互动易冷首查可达 ≈2~3 万 EC） | API·财经语料章（text.*）、DATA_CALENDAR（更新时点）、LIMITS |
 
 | 44 | `44_exec_staff_holders.py` | 2026-12 专业版高管员工/股东多期数据面 | 免注册/凭证 | 高管逐笔增减持=exchangehold 交易截止日口径（含关联人/交易方式，与 holdertrade 公告日口径不同）；员工构成只取 Q4 年报、金额=元/人效=元/人（指标标签「亿/万」是展示值）；十大流通股东多期 hold_ratio/qoq=小数，成本随 limit_periods 线性（8 期约 3 万 EC），最新一期用 query_holder10 更省 | API·参考数据章（equity 三面）、BACKLOG（员工/高管口径边界） |
 

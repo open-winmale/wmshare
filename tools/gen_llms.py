@@ -65,7 +65,10 @@ FULL_PARTS = [
 # 2026-12-07 B1 语料批前置提额：当前 593,992 B 余量 1,008 B，cli.text 三新面 ≈+6~12KB
 # 必穿；按先例提预算至 610K、硬帽 615K；守护语义不变。
 # 2026-12-07 高管/股东批：610K→614K（实测 610,303 B），硬顶 615K 不变。
-FULL_SIZE_BUDGET = 628_000  # bytes（UTF-8）；硬顶随提额同步（615K→630K：2026-12-07 指标序列+公司投资/合同 7 面入册后 624,219B）
+# 2026-12-08 目录树批：API.md 章内类目分节 + 条目新增使用说明/同族变体/相关接口三小节
+# （适用场景料源补齐 DOC_SPEC 回退后 161→219 与 api_pack 对齐），实测 695,117 B；
+# 按先例提预算至 700K、硬帽 705K；守护语义不变（不内联 INDICATORS 全文）。
+FULL_SIZE_BUDGET = 700_000  # bytes（UTF-8）；硬顶随提额同步（630K→705K：2026-12-08 目录树批）
 
 API_APPENDIX_HEADING = "## 附录：全量底层函数目录"
 
@@ -219,7 +222,8 @@ def _domain_line(domain: dict, facade: list[str]) -> str:
 def build_llms_txt() -> str:
     import wmshare
     from wmshare.api import (
-        COMPOSITE_METHODS, FRIENDLY_INDEX, FRIENDLY_NAMESPACES, _FRIENDLY_NS_TO_CATALOG)
+        CHAPTER_GROUPS, CHAPTERS, COMPOSITE_METHODS, FRIENDLY_GROUPS,
+        FRIENDLY_INDEX, FRIENDLY_NAMESPACES, _FRIENDLY_NS_TO_CATALOG)
 
     cat = wmshare.load()
     stats = cat.stats()
@@ -303,6 +307,34 @@ def build_llms_txt() -> str:
     ]
     for d in cat.domains.values():
         out.append(_domain_line(d, facade_by_domain.get(d["id"], [])))
+
+    # 目录树（2026-12-08）：章 → 类目两级导航，接口级归属见 FRIENDLY_GROUPS；
+    # 与 API.md 章节分节、api_pack 条目级 group 同源（gen_api_docs 同批落地）。
+    # 只列两级与接口计数，不展开接口清单（llms.txt 是导航层，接口由
+    # API.md / cat.search 承载）；组合接口计在各章总数内。
+    ns_chapter = {ns: title for title, nss in CHAPTERS for ns in nss}
+    tree: dict[str, dict[str, int]] = {title: {} for title, _ in CHAPTERS}
+    for _, ns, method, _, _ in FRIENDLY_INDEX:
+        g = FRIENDLY_GROUPS[(ns, method)]
+        tree[ns_chapter[ns]][g] = tree[ns_chapter[ns]].get(g, 0) + 1
+    for ns, methods in COMPOSITE_METHODS.items():
+        for m in methods:
+            g = FRIENDLY_GROUPS[(ns, m)]
+            tree[ns_chapter[ns]][g] = tree[ns_chapter[ns]].get(g, 0) + 1
+    out += [
+        "",
+        "## Interface Catalog Tree",
+        "",
+        f"{len(CHAPTERS)} 章 × 章内业务类目；接口级唯一归属（同命名空间可跨类目），"
+        "与 [API.md]({RAW}/docs/API.md) 章节分节同源。".replace("{RAW}", RAW),
+        "",
+    ]
+    for title, _ in CHAPTERS:
+        cats = [f"{g}({tree[title].get(g, 0)})" for g in CHAPTER_GROUPS[title]
+                if tree[title].get(g)]
+        total = sum(tree[title].values())
+        out.append(f"- **{title}**（{total}）：{' · '.join(cats)}")
+    out.append("")
 
     # 组合接口必须显式列出：它们是 cli.* 门面的一部分（只是底层不是单一目录函数），
     # 只靠按域索引会漏掉，AI 文档挖掘容易误判成「没有这个 cli 接口」。

@@ -7646,7 +7646,7 @@
       "post": {
         "operationId": "indicator_history",
         "summary": "指标多期序列（基本面深度指标通用底座）→ DataFrame 长表。",
-        "description": "专业版基本面子页（盈利能力/成长分析/债务安全/现金流量/运营能力等）、与主要指标图表的数据底座：按报告期轴（年报轴/季报轴）对任意目录内、指标码取多期序列。行 = 期次 × 码（长表，``period`` 升序），每行、``period/end_date/code/value/units``；``units`` 是该码的口径标签、（ratio=小数、money=元、multiple=倍、days=天……台账登记码为换算后、基础单位）；值为 nil 的期**不出行**（缺行=该期无值，nil-not-zero）。、拒绝的码（滑期恒定=静默错数据，上游+SDK 双层拦）：``_LAST`` 截面码、、分位码（``$PCT_*``）、窗口平均码（``$ROE_AVG3`` 等）、一致预期/DCF、现值码（``$FC_*``/``$DCF2*``）、行业/指数聚合码（scope!=stock）。、``$PR_AVG`` 这类含窗口成分的快照码随期可返回，但跨期口径未经逐码、认证，谨慎用于时间序列。、:returns: DataFrame · period/end_date/code/value/units、底层目录函数 `metric.history`。SDK 调用：`cli.indicator.history(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "专业版基本面子页（盈利能力/成长分析/债务安全/现金流量/运营能力等）、与主要指标图表的数据底座：按报告期轴（年报轴/季报轴）对任意目录内、指标码取多期序列。行 = 期次 × 码（长表，``period`` 升序），每行、``period/end_date/code/metric_value/units``；``units`` 是该码的口径标签、（ratio=小数、money=元、multiple=倍、days=天……台账登记码为换算后、基础单位）；值为 nil 的期**不出行**（缺行=该期无值，nil-not-zero）。、拒绝的码（滑期恒定=静默错数据，上游+SDK 双层拦）：``_LAST`` 截面码、、分位码（``$PCT_*``）、窗口平均码（``$ROE_AVG3`` 等）、一致预期/DCF、现值码（``$FC_*``/``$DCF2*``）、行业/指数聚合码（scope!=stock）。、``$PR_AVG`` 这类含窗口成分的快照码随期可返回，但跨期口径未经逐码、认证，谨慎用于时间序列。、:returns: DataFrame · period/end_date/code/metric_value/units、底层目录函数 `metric.history`。SDK 调用：`cli.indicator.history(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "财务基本面"
         ],
@@ -7692,7 +7692,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "指标序列期次行",
+                  "description": "指标序列行（长表）",
                   "type": "array",
                   "items": {
                     "type": "object",
@@ -7705,8 +7705,17 @@
                         "type": "string",
                         "description": "报告日 YYYY-MM-DD"
                       },
-                      "values": {
-                        "description": "指标值映射（键=$指标码，随入参 codes 变化；nil 不出键=该期无值；率=小数/额=元/量=股，门面逐码台账换算并附 units 列）"
+                      "code": {
+                        "type": "string",
+                        "description": "指标码（$ 前缀）"
+                      },
+                      "metric_value": {
+                        "type": "number",
+                        "description": "指标值（率=小数/额=元/量=股，门面逐码台账换算后口径；native=True 保留上游原值）"
+                      },
+                      "units": {
+                        "type": "string",
+                        "description": "值口径标签（ratio/money/shares/days/multiple…，units 列随行附）"
                       }
                     }
                   }
@@ -18305,17 +18314,9 @@
                         "type": "number",
                         "description": "期末账面价值合计(元)"
                       },
-                      "year_profit": {
-                        "type": "number",
-                        "description": "年内损益(元)"
-                      },
                       "profit_total": {
                         "type": "number",
                         "description": "损益合计(元)"
-                      },
-                      "profit_yoy": {
-                        "type": "number",
-                        "description": "损益同比(小数)"
                       },
                       "net_profit": {
                         "type": "number",
@@ -18389,8 +18390,8 @@
                         "description": "报告期 YYYY-MM-DD"
                       },
                       "year": {
-                        "type": "integer",
-                        "description": "年度"
+                        "type": "string",
+                        "description": "年度(YYYY，源串直出)"
                       },
                       "product": {
                         "type": "string",

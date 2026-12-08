@@ -210,6 +210,12 @@ METHOD_EXAMPLE_VALUES = {
     ("macro", "chinaiol_monthly"): {"category": '"洗衣机"', "field": '"volume"'},
     ("macro", "cpca_top"): {"manufacturer": '"比亚迪汽车"', "field": '"wholesale"'},
     ("macro", "phone_share"): {"brand": '"小米"', "field": '"share"'},
+    # 专业版批次 2（4.21.0）：委托理财/证券投资茅台为空集（资金在集团财务公司、
+    # 不做对外证券投资），样例取理财大户美的；重大合同取披露大户中国建筑
+    ("equity", "query_wealth_mgmt"): {"_symbol": '"000333"', "limit": "10"},
+    ("equity", "query_securities"): {"_symbol": '"000333"', "years": "3"},
+    ("equity", "query_contract_stats"): {"_symbol": '"601668"', "years": "3"},
+    ("equity", "query_contracts"): {"_symbol": '"601668"', "limit": "10"},
 }
 
 # 组合接口的文档补充：说明纯计算内核所在包（自备数据时不联网、不计 EC）

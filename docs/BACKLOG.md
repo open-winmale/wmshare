@@ -53,6 +53,27 @@
 - 按需再立项：分机构类型持仓聚合、增发配股明细、薪酬结构明细、股权激励行权；
   不做：新闻正文/情感打分、US 盈利预测
 
+## 目录树重组批（2026-12-08：批内已交付 + 三项遗留登记）
+
+**已交付（随下个版本发）**：文档目录树「13 章 × 章内业务类目」——CHAPTERS/FRIENDLY_GROUPS/
+CHAPTER_GROUPS 三表同址 `wmshare/api/__init__.py`（单一事实源）；API.md「章 → 类目 → 接口」
+三级分节（命名空间注记聚合章首）；api_pack 条目级可选键 `group`（chapter/ns/category/schema_version
+零变化，兼容红线）；条目新增 使用说明(notes 91)/同族变体(4 宿主)/相关接口(同类目兜底 3 条) 三小节；
+适用场景料源补 DOC_SPEC 回退（API.md 161→219 与 api_pack 对齐）；llms.txt 新增
+「Interface Catalog Tree」段；结构守卫测试两条（全集覆盖 + 章内类目序/不越章）。
+预算按先例提额：api_pack 1745K→1760K、llms-full 628K→700K（实测 695,117B）。
+
+**遗留三项（登记不装死）**：
+1. **跨章移动候选**（接口归属零移动的兼容承诺下不做，未来版本按 docs/COMPATIBILITY.md
+   弃用流程公告后再动）：`forecast`（业绩预告/预约披露 6 接口，信息披露章 → 财务基本面·盈利预测）、
+   `calendar`（交易日历 3 接口，A 股章 → 参考数据）、`stocks` 代码表拆分（list → 参考数据）。
+2. **成本行渲染通路**：条目模板预留「成本」小节位，但目录合同无机器可读 EC 声明字段
+   （17 处 "cost" 均为业务字段）；EC 档位必须 live 实测校准禁止拍脑袋——待
+   「目录 yaml `cost:` 声明字段 + estimate_cost 实测回填」立项后启用，当前不渲染。
+3. **开放平台仓联动**（跨仓独立提交）：`web/open-platform/scripts/gen-api-docs.py` 的
+   `validate()` 需放行条目级可选键 `group`（现行最小合同校验遇未知键可能拒收）；
+   `InterfacePanel.tsx` 可选增强类目面包屑；`pnpm gen:api-docs` → test 站验收。
+
 ## 接口字段契约清欠（2026-12-05 起，量化跟踪）
 
 > 规范：`docs/FIELD_CONVENTIONS.md`；门禁：`tools/validate_field_spec.py`（CI 硬失败，

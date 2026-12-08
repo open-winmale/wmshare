@@ -55,7 +55,7 @@ def main(cli: wmshare.Client | None = None) -> None:
             continue
         tail = one.tail(2)
         cells = "  ".join(
-            f"{r['period']}: {_pct(r['value'], 2)}" for _, r in tail.iterrows())
+            f"{r['period']}: {_pct(r['metric_value'], 2)}" for _, r in tail.iterrows())
         units = one["units"].iloc[0]
         print(f"  {code}（{units}）  {cells}")
 
@@ -63,7 +63,7 @@ def main(cli: wmshare.Client | None = None) -> None:
     q = cli.indicator.history("600519", ["$TR_TTM"], freq="quarter", periods=4)
     print(f"\n600519 营收 TTM 近 4 季（units={q['units'].iloc[0]}）：")
     for _, r in q.sort_values("period").iterrows():
-        print(f"  {r['period']}（{r['end_date']}）  {_num(r['value'], 0)} 元")
+        print(f"  {r['period']}（{r['end_date']}）  {_num(r['metric_value'], 0)} 元")
 
     # 3) 拒绝语义：_LAST 截面码 fail-fast（0 EC），提示去后缀
     try:

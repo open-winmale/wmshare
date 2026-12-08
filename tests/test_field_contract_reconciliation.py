@@ -63,6 +63,15 @@ KNOWN_MISMATCH = frozenset({
 # HK 样本只返回 7 列港股字段，美股 3 列分支字段在 HK 样本中合法不出现。
 POLYMORPHIC_BRANCH_FIELDS: dict[str, frozenset[str]] = {
     "intl.query_sellshort": frozenset({"settle_date", "short_selling_shares", "cover_days"}),
+    # 专业版批次 2（4.21.0）行级披露差异字段：仅部分行出现（2026-12-08 实拍样本
+    # 均不含——委托理财 quota 额度行无逐笔列、重大合同年度统计仅部分年度分拆
+    # 境内境外、募投项目仅部分披露回收期、合同逐笔列随合同类型变化），幻影≠漏列。
+    "equity.query_raise_projects": frozenset({"recovery_period"}),
+    "equity.query_wealth_mgmt": frozenset({"income", "trustee"}),
+    "equity.query_contract_stats": frozenset({"domestic_amount", "domestic_count"}),
+    "equity.query_contracts": frozenset({"abolished", "amount", "counterparty",
+                                         "counterparty_rel", "ratio_to_revenue",
+                                         "signatory_rel"}),
 }
 # 守护声明里有 range 且 shape 未声明 optional 的字段按「必填」审计（阈值 0%）。
 # optional: true 的字段契约允许 None、运行时 units.walk() 对缺失值也不校验——

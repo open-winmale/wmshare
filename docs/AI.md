@@ -88,6 +88,10 @@ cp -r "$(python3 -c 'import wmshare; print(wmshare.skill_dir())')" ~/.agents/ski
 
 ## 路径 C：文档作上下文（无 skill / 无 MCP 的 agent）
 
+接口按资产类别分章、章内按业务类目分组（接口级唯一归属），目录树见
+[API.md](API.md)「核心接口参考」与 [llms.txt](../llms.txt) 的「Interface Catalog Tree」段。
+
+
 把以下材料之一放进 system prompt / 项目上下文（按上下文预算从大到小）：
 `llms-full.txt`（接口章节全文）→ `README.md + docs/GUIDE.md` → `docs/GUIDE.md + docs/API.md`。
 

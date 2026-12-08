@@ -2,11 +2,11 @@
   "schema_version": 1,
   "generated_by": "tools/generate_api_pack_samples.py",
   "provenance": {
-    "captured_at": "2026-12-07",
+    "captured_at": "2026-12-08",
     "credentials": "maintainer",
-    "total_ec": 4366716.0,
-    "ok": 254,
-    "total": 254
+    "total_ec": 4378924.0,
+    "ok": 264,
+    "total": 264
   },
   "samples": [
     {
@@ -14663,88 +14663,6 @@
       "captured_at": "2026-12-05"
     },
     {
-      "key": "equity.query_executives",
-      "kwargs": {
-        "symbol": "600519"
-      },
-      "ec": 2550.0,
-      "result": [
-        {
-          "age": 54,
-          "birth_year": 1972,
-          "high_degree": "硕士",
-          "hold_num": null,
-          "incumbent_time": "2025-11-28至今",
-          "nationality": "",
-          "person_name": "陈华",
-          "position": "董事长,法定代表人,董事",
-          "salary": null,
-          "sex": "男"
-        },
-        {
-          "age": 54,
-          "birth_year": 1972,
-          "high_degree": "硕士",
-          "hold_num": null,
-          "incumbent_time": "2023-08-19至今",
-          "nationality": "中国",
-          "person_name": "王莉",
-          "position": "代理总经理,董事",
-          "salary": null,
-          "sex": "女"
-        },
-        {
-          "age": 51,
-          "birth_year": 1975,
-          "high_degree": "硕士",
-          "hold_num": null,
-          "incumbent_time": "2026-06-11至今",
-          "nationality": "中国",
-          "person_name": "涂华彬",
-          "position": "副总经理",
-          "salary": null,
-          "sex": "男"
-        },
-        {
-          "age": 52,
-          "birth_year": 1974,
-          "high_degree": "本科",
-          "hold_num": null,
-          "incumbent_time": "2024-08-16至今",
-          "nationality": "",
-          "person_name": "张旭",
-          "position": "副总经理",
-          "salary": 574400.0,
-          "sex": "男"
-        },
-        {
-          "age": 54,
-          "birth_year": 1972,
-          "high_degree": "硕士",
-          "hold_num": null,
-          "incumbent_time": "2024-08-16至今",
-          "nationality": "",
-          "person_name": "向平",
-          "position": "副总经理",
-          "salary": 628900.0,
-          "sex": "男"
-        },
-        {
-          "age": 55,
-          "birth_year": 1971,
-          "high_degree": "本科",
-          "hold_num": null,
-          "incumbent_time": "2015-07-13至今",
-          "nationality": "",
-          "person_name": "钟正强",
-          "position": "副总经理",
-          "salary": 1138100.0,
-          "sex": "男"
-        }
-      ],
-      "captured_at": "2026-12-05"
-    },
-    {
       "key": "equity.query_capital_change_at",
       "kwargs": {
         "symbol": "000002",
@@ -17774,6 +17692,725 @@
           "symbol": "202612073948816312",
           "time": "2026-12-07 13:34:29",
           "title": "杰富瑞将渤健目标价从300美元上调至350美元"
+        }
+      ]
+    },
+    {
+      "key": "equity.query_holder10_history",
+      "kwargs": {
+        "symbol": "600519"
+      },
+      "ec": 179.0,
+      "captured_at": "2026-12-08",
+      "shape_fp": "56c54a33f40d",
+      "result": [
+        {
+          "end_date": "2026-09-30",
+          "hold_market_cap": 6455073066.42,
+          "hold_num": 5128691,
+          "hold_num_change": -455206.0,
+          "hold_ratio": 0.00410268497344,
+          "hold_ratio_qoq": -0.0815212028,
+          "hold_state": "减仓",
+          "holder_name": "中国人寿保险股份有限公司-传统-普通保险产品-005L-CT001沪",
+          "rank": 5,
+          "shares_type": "A股",
+          "total_shares": null
+        },
+        {
+          "end_date": "2026-09-30",
+          "hold_market_cap": 6202953859.74,
+          "hold_num": 4928377,
+          "hold_num_change": 365918.0,
+          "hold_ratio": 0.00394244423409,
+          "hold_ratio_qoq": 0.0802019262,
+          "hold_state": "加仓",
+          "holder_name": "中国银行股份有限公司-招商中证白酒指数分级证券投资基金",
+          "rank": 6,
+          "shares_type": "A股",
+          "total_shares": null
+        },
+        {
+          "end_date": "2026-09-30",
+          "hold_market_cap": 5127469362.84,
+          "hold_num": 4073882,
+          "hold_num_change": null,
+          "hold_ratio": 0.00325889285687,
+          "hold_ratio_qoq": null,
+          "hold_state": "不变",
+          "holder_name": "国丰兴华(北京)私募基金管理有限公司-鸿鹄志远(上海)私募投资基金有限公司",
+          "rank": 7,
+          "shares_type": "A股",
+          "total_shares": null
+        },
+        {
+          "end_date": "2026-09-30",
+          "hold_market_cap": 5070793704.24,
+          "hold_num": 4028852,
+          "hold_num_change": null,
+          "hold_ratio": 0.00322287120839,
+          "hold_ratio_qoq": null,
+          "hold_state": "不变",
+          "holder_name": "华泰证券资管-华泰新启元FOF单一资产管理计划-华泰价值睿远单一资产管理计划",
+          "rank": 8,
+          "shares_type": "A股",
+          "total_shares": null
+        },
+        {
+          "end_date": "2026-09-30",
+          "hold_market_cap": 4692131584.14,
+          "hold_num": 3727997,
+          "hold_num_change": 12000.0,
+          "hold_ratio": 0.00298220291941,
+          "hold_ratio_qoq": 0.0032292813999999998,
+          "hold_state": "加仓",
+          "holder_name": "大成基金-大成基金启盛FOF单一资产管理计划-大成基金恒鑫单一资产管理计划",
+          "rank": 9,
+          "shares_type": "A股",
+          "total_shares": null
+        },
+        {
+          "end_date": "2026-09-30",
+          "hold_market_cap": 4389084836.4,
+          "hold_num": 3487220,
+          "hold_num_change": null,
+          "hold_ratio": 0.00278959389308,
+          "hold_ratio_qoq": null,
+          "hold_state": "不变",
+          "holder_name": "贵州金融控股集团有限责任公司(贵州贵民投资集团有限责任公司)",
+          "rank": 10,
+          "shares_type": "A股",
+          "total_shares": null
+        }
+      ]
+    },
+    {
+      "key": "equity.query_executives",
+      "kwargs": {
+        "symbol": "600519"
+      },
+      "ec": 171.0,
+      "captured_at": "2026-12-08",
+      "shape_fp": "d5854141c0b8",
+      "result": [
+        {
+          "age": 54,
+          "birth_year": 1972,
+          "high_degree": "硕士",
+          "hold_market_cap": null,
+          "hold_num": null,
+          "hold_ratio": null,
+          "incumbent_date": "2025-11-28",
+          "incumbent_time": "2025-11-28至今",
+          "industry": "饮料",
+          "is_director": true,
+          "is_executive": true,
+          "is_supervisor": false,
+          "nationality": "",
+          "person_name": "陈华",
+          "position": "董事长,法定代表人,董事",
+          "position_type_code": "1",
+          "rank_code": 1001,
+          "report_date": "2025-12-31",
+          "resume": "陈华先生:1972年3月出生,彝族,中共党员,贵州盘州人,大学学历、工程硕士、工商管理硕士。曾任贵州盘江煤电集团有限责任公司副董事长、总经理、党委副书记、党委书记、董事长,贵州省能源局局长、党组书记。现任中国贵州茅台酒厂(集团)有限责任公司党委书记、董事长、董事,贵州茅台酒股份有限公司党委书记、董事长、董事。",
+          "salary": null,
+          "sex": "男"
+        },
+        {
+          "age": 54,
+          "birth_year": 1972,
+          "high_degree": "硕士",
+          "hold_market_cap": null,
+          "hold_num": null,
+          "hold_ratio": null,
+          "incumbent_date": "2023-08-19",
+          "incumbent_time": "2023-08-19至今",
+          "industry": "饮料",
+          "is_director": true,
+          "is_executive": true,
+          "is_supervisor": false,
+          "nationality": "中国",
+          "person_name": "王莉",
+          "position": "代理总经理,董事",
+          "position_type_code": "8",
+          "rank_code": 2001,
+          "report_date": "2025-12-31",
+          "resume": "王莉女士:1972年10月出生,汉族,中共党员,中国国籍,陕西城固人,大学学历、工程硕士。曾任中国贵州茅台酒厂(集团)有限责任公司副总经理、总工程师,贵州茅台酒股份有限公司副总经理、总工程师。现任中国贵州茅台酒厂(集团)有限责任公司党委副书记、副董事长、董事、总经理,贵州茅台酒股份有限公司党委副书记、董事、代行总经理职责。",
+          "salary": null,
+          "sex": "女"
+        },
+        {
+          "age": 51,
+          "birth_year": 1975,
+          "high_degree": "硕士",
+          "hold_market_cap": null,
+          "hold_num": null,
+          "hold_ratio": null,
+          "incumbent_date": "2026-06-11",
+          "incumbent_time": "2026-06-11至今",
+          "industry": "饮料",
+          "is_director": false,
+          "is_executive": true,
+          "is_supervisor": false,
+          "nationality": "中国",
+          "person_name": "涂华彬",
+          "position": "副总经理",
+          "position_type_code": "9",
+          "rank_code": 5001,
+          "report_date": "",
+          "resume": "涂华彬,男,1975年6月生,中共党员,工程硕士。曾任贵州茅台酒股份有限公司总经理助理、生产管理部主任、新车间筹备组组长、生产党支部书记,贵州茅台酒厂(集团)习酒有限责任公司党委副书记、副董事长、总经理,贵州茅台酒股份有限公司党委委员、副总经理,贵州茅台酒股份有限公司和义兴酒业分公司党委书记、总经理,中国贵州茅台酒厂(集团)有限责任公司总经理助理、副总经理。现任中国贵州茅台酒厂(集团)有限责任公司…(截断，原长 226)",
+          "salary": null,
+          "sex": "男"
+        },
+        {
+          "age": 52,
+          "birth_year": 1974,
+          "high_degree": "本科",
+          "hold_market_cap": null,
+          "hold_num": null,
+          "hold_ratio": null,
+          "incumbent_date": "2024-08-16",
+          "incumbent_time": "2024-08-16至今",
+          "industry": "饮料",
+          "is_director": false,
+          "is_executive": true,
+          "is_supervisor": false,
+          "nationality": "",
+          "person_name": "张旭",
+          "position": "副总经理",
+          "position_type_code": "9",
+          "rank_code": 5001,
+          "report_date": "2025-12-31",
+          "resume": "张旭,男,1974年1月生,中共党员,大学本科学历。曾任贵州茅台酒销售有限公司副经理兼销售二部经理,贵州茅台酱香酒营销有限公司党委副书记、书记、董事长、总经理。现任贵州茅台酒股份有限公司党委委员、副总经理,贵州茅台酒销售有限公司党委书记、董事长。",
+          "salary": 574400.0,
+          "sex": "男"
+        },
+        {
+          "age": 54,
+          "birth_year": 1972,
+          "high_degree": "硕士",
+          "hold_market_cap": null,
+          "hold_num": null,
+          "hold_ratio": null,
+          "incumbent_date": "2024-08-16",
+          "incumbent_time": "2024-08-16至今",
+          "industry": "饮料",
+          "is_director": false,
+          "is_executive": true,
+          "is_supervisor": false,
+          "nationality": "",
+          "person_name": "向平",
+          "position": "副总经理",
+          "position_type_code": "9",
+          "rank_code": 5001,
+          "report_date": "2025-12-31",
+          "resume": "向平,男,1972年11月生,中共党员,研究生学历。曾任贵州茅台酒股份有限公司总经理助理,勾贮车间党委副书记、主任,生产管理部主任,贵州茅台集团营销有限公司党委书记、董事长,贵州茅台酒销售有限公司党委书记、董事长,中国贵州茅台酒厂(集团)有限责任公司副总经理。现任中国贵州茅台酒厂(集团)有限责任公司党委委员,贵州茅台酒股份有限公司党委委员、副总经理。",
+          "salary": 628900.0,
+          "sex": "男"
+        },
+        {
+          "age": 55,
+          "birth_year": 1971,
+          "high_degree": "本科",
+          "hold_market_cap": null,
+          "hold_num": null,
+          "hold_ratio": null,
+          "incumbent_date": "2015-07-13",
+          "incumbent_time": "2015-07-13至今",
+          "industry": "饮料",
+          "is_director": false,
+          "is_executive": true,
+          "is_supervisor": false,
+          "nationality": "",
+          "person_name": "钟正强",
+          "position": "副总经理",
+          "position_type_code": "9",
+          "rank_code": 5001,
+          "report_date": "2025-12-31",
+          "resume": "钟正强,男,1971年12月生,中共党员,大学本科学历。曾任贵州茅台酒股份有限公司制酒十三车间主任兼支部副书记、总经理助理兼生产管理部主任。现任贵州茅台酒股份有限公司党委委员、副总经理。",
+          "salary": 1138100.0,
+          "sex": "男"
+        }
+      ]
+    },
+    {
+      "key": "equity.query_staff",
+      "kwargs": {
+        "symbol": "600519",
+        "years": 3
+      },
+      "ec": 1079.0,
+      "captured_at": "2026-12-08",
+      "shape_fp": "130ce62c200c",
+      "result": [
+        {
+          "admin": 1867,
+          "associate": null,
+          "bachelor": null,
+          "date": "2023-12-31",
+          "education_basic": null,
+          "financial": 261,
+          "master": null,
+          "net_profit": 77521476277.8,
+          "other": null,
+          "parent": 31916,
+          "phd": null,
+          "production": 27616,
+          "profit_per_head": 2395780.770387082,
+          "retired": 2074,
+          "revenue": 150560330316.45,
+          "revenue_per_head": 4653027.283209457,
+          "salary_per_head": 447034.03781565325,
+          "salary_total": 14464903878.62,
+          "sales": 1198,
+          "subsidiary": 1386,
+          "technical": 740,
+          "total": 33302,
+          "year": 2023
+        },
+        {
+          "admin": 1794,
+          "associate": null,
+          "bachelor": null,
+          "date": "2024-12-31",
+          "education_basic": null,
+          "financial": 267,
+          "master": null,
+          "net_profit": 89334728025.9,
+          "other": null,
+          "parent": 33314,
+          "phd": null,
+          "production": 28900,
+          "profit_per_head": 2625484.277490742,
+          "retired": 2310,
+          "revenue": 174144069958.25,
+          "revenue_per_head": 5117970.668261035,
+          "salary_per_head": 463615.79925556923,
+          "salary_total": 15774991185.47,
+          "sales": 1239,
+          "subsidiary": 1436,
+          "technical": 934,
+          "total": 34750,
+          "year": 2024
+        },
+        {
+          "admin": 1828,
+          "associate": null,
+          "bachelor": null,
+          "date": "2025-12-31",
+          "education_basic": null,
+          "financial": 253,
+          "master": null,
+          "net_profit": 85310324833.67,
+          "other": null,
+          "parent": 33504,
+          "phd": null,
+          "production": 29092,
+          "profit_per_head": 2446454.7857437413,
+          "retired": 2547,
+          "revenue": 172054171890.91,
+          "revenue_per_head": 4934018.866419374,
+          "salary_per_head": 435104.6562223625,
+          "salary_total": 15172534467.130001,
+          "sales": 1205,
+          "subsidiary": 1488,
+          "technical": 1098,
+          "total": 34992,
+          "year": 2025
+        }
+      ]
+    },
+    {
+      "key": "equity.query_exec_change_history",
+      "kwargs": {
+        "symbol": "600519",
+        "limit": 10
+      },
+      "ec": 180.0,
+      "captured_at": "2026-12-08",
+      "shape_fp": "225d7e9ca76f",
+      "result": [
+        {
+          "after_hold_num": 700,
+          "amount": 482300,
+          "avg_price": 689.0,
+          "change_num": 700,
+          "direction": "增持",
+          "end_date": "2017-12-28",
+          "executive_name": "万波",
+          "executive_relation": "本人",
+          "holder_name": "万波",
+          "job_title": "高级管理人员",
+          "trade_way": "二级市场买卖"
+        },
+        {
+          "after_hold_num": 0,
+          "amount": -508144,
+          "avg_price": 725.92,
+          "change_num": -700,
+          "direction": "减持",
+          "end_date": "2018-09-26",
+          "executive_name": "万波",
+          "executive_relation": "本人",
+          "holder_name": "万波",
+          "job_title": "高级管理人员",
+          "trade_way": "二级市场买卖"
+        }
+      ]
+    },
+    {
+      "key": "equity.query_raise_projects",
+      "kwargs": {
+        "symbol": "600519",
+        "limit": 10
+      },
+      "ec": 186.0,
+      "captured_at": "2026-12-08",
+      "shape_fp": "46a07d60e7a8",
+      "result": [
+        {
+          "actual_invest": 199298400,
+          "build_period": 2,
+          "item_name": "第一、二包装生产线技改工程",
+          "notice_date": "2013-08-31",
+          "plan_invest": 199300000
+        }
+      ]
+    },
+    {
+      "key": "equity.query_lt_equity",
+      "kwargs": {
+        "symbol": "600519",
+        "years": 3
+      },
+      "ec": 406.0,
+      "captured_at": "2026-12-08",
+      "shape_fp": "f0df295fee95",
+      "result": [
+        {
+          "asset_ratio": 0.006334670000000001,
+          "book_value": 1957734374.09,
+          "end_date": "2026-06-30",
+          "hold_companies": 9,
+          "net_profit": 44516880421.86,
+          "net_profit_yoy": -0.019516000000000002,
+          "profit_total": 16912.87
+        },
+        {
+          "asset_ratio": 0.00578511,
+          "book_value": 1757717461.22,
+          "end_date": "2025-12-31",
+          "hold_companies": 8,
+          "net_profit": 82320067101.68,
+          "net_profit_yoy": -0.045323,
+          "profit_total": 181873.67
+        },
+        {
+          "asset_ratio": 0.00018141999999999998,
+          "book_value": 29000000.0,
+          "end_date": "2018-12-31",
+          "hold_companies": 2,
+          "net_profit": 35203625263.22,
+          "net_profit_yoy": 0.300017,
+          "profit_total": null
+        }
+      ]
+    },
+    {
+      "key": "equity.query_wealth_mgmt",
+      "kwargs": {
+        "symbol": "000333",
+        "limit": 10
+      },
+      "ec": 3228.0,
+      "captured_at": "2026-12-08",
+      "shape_fp": "49af8c5f3a9e",
+      "result": [
+        {
+          "amount": 35000000000,
+          "announce_date": "2018-03-31",
+          "currency": "人民币",
+          "funds_source": "自有资金",
+          "kind": "quota",
+          "net_asset": 92454517000,
+          "net_profit": 20230779000,
+          "product": "低风险投资理财产品",
+          "progress": "预案",
+          "report_period": "2018-12-31",
+          "summary": "美的集团股份有限公司(以下简称“本公司”、“公司”)于2018年3月29日召开的第二届董事会第三十次会议,审议通过了《关于2018年以自有闲置资金进行委托理财的议案》,同意公司在控制投资风险的前提下,以提高资金使用效率、增加现金资产收益为原则,拟使用合计不超过人民币350亿元自有闲置资金委托商业银行、信托公司、证券公司、基金公司、保险公司、资产管理公司等金融机构进行低风险投资理财",
+          "year": "2018"
+        },
+        {
+          "amount": 35000000000,
+          "announce_date": "2019-04-20",
+          "currency": "人民币",
+          "funds_source": "自有资金",
+          "kind": "quota",
+          "net_asset": 107496097000,
+          "net_profit": 24211222000,
+          "product": "低风险投资理财产品",
+          "progress": "预案",
+          "report_period": "2019-12-31",
+          "summary": "公司在控制投资风险的前提下,以提高资金使用效率、增加现金资产收益为原则,拟使用合计不超过人民币350亿元自有闲置资金委托商业银行、信托公司、证券公司、基金公司、保险公司、资产管理公司等金融机构进行低风险投资理财",
+          "year": "2019"
+        },
+        {
+          "amount": 40000000000,
+          "announce_date": "2020-04-30",
+          "currency": "人民币",
+          "funds_source": "自有资金",
+          "kind": "quota",
+          "net_asset": 124237100000,
+          "net_profit": 27222969000,
+          "product": "中短期低风险投资理财",
+          "progress": "预案",
+          "report_period": "2020-12-31",
+          "summary": "1、委托理财的目的\r\n在不影响正常经营及风险可控的前提下,使用自有闲置资金进行低风险与收益相对固定的委托理财,有利于提高公司的资金使用效率,为公司与股东创造更大的收益。\r\n2、投资金额\r\n使用合计不超过人民币400亿元的自有闲置资金进行委托理财,上述资金额度可滚动使用。\r\n3、投资方式\r\n公司委托商业银行、信托公司、证券公司、基金公司、保险公司、资产管理公司等金融机构进行中短期低风险投资理财,参与…(截断，原长 374)",
+          "year": "2020"
+        },
+        {
+          "amount": 30000000000,
+          "announce_date": "2021-04-30",
+          "currency": "人民币",
+          "funds_source": "自有资金",
+          "kind": "quota",
+          "net_asset": 134825076000,
+          "net_profit": 28573650000,
+          "product": "短期低风险投资理财",
+          "progress": "预案",
+          "report_period": "2021-12-31",
+          "summary": "1、委托理财的目的在不影响正常经营及风险可控的前提下,使用自有闲置资金进行低风险与收益相对固定的委托理财,有利于提高公司的资金使用效率,为公司与股东创造更大的收益。2、投资金额使用合计不超过人民币300亿元的自有闲置资金进行委托理财,上述资金额度可滚动使用。3、投资方式公司委托商业银行、信托公司、证券公司、基金公司、保险公司、资产管理公司等金融机构进行中短期低风险投资理财,参与银行理财产品、信托公…(截断，原长 358)",
+          "year": "2021"
+        },
+        {
+          "amount": 30000000000,
+          "announce_date": "2022-04-30",
+          "currency": "人民币",
+          "funds_source": "自有资金",
+          "kind": "quota",
+          "net_asset": 151923802000,
+          "net_profit": 29553507000,
+          "product": "中短期低风险投资理财产品",
+          "progress": "预案",
+          "report_period": "2022-12-31",
+          "summary": "公司在控制投资风险的前提下,以提高资金使用效率、增加现金资产收益为原则,拟使用合计不超过人民币300亿元自有闲置资金委托商业银行、信托公司、证券公司、基金公司、保险公司、资产管理公司等金融机构进行低风险投资理财",
+          "year": "2022"
+        },
+        {
+          "amount": 20000000000,
+          "announce_date": "2023-04-29",
+          "currency": "人民币",
+          "funds_source": "自有资金",
+          "kind": "quota",
+          "net_asset": 174299649000,
+          "net_profit": 33719935000,
+          "product": "中短期低风险投资理财",
+          "progress": "预案",
+          "report_period": "2023-12-31",
+          "summary": "1、委托理财的目的在不影响正常经营及风险可控的前提下,使用自有闲置资金进行低风险与收益相对固定的委托理财,有利于提高公司的资金使用效率,为公司与股东创造更大的收益。\r\n2、投资金额使用合计不超过人民币200亿元的自有闲置资金进行委托理财,上述资金额度可滚动使用。\r\n3、投资方式公司委托商业银行、信托公司、证券公司、基金公司、保险公司、资产管理公司等金融机构进行中短期低风险投资理财,参与银行理财产品…(截断，原长 364)",
+          "year": "2023"
+        }
+      ]
+    },
+    {
+      "key": "equity.query_securities",
+      "kwargs": {
+        "symbol": "000333",
+        "years": 3
+      },
+      "ec": 932.0,
+      "captured_at": "2026-12-08",
+      "shape_fp": "c2f008f77573",
+      "result": [
+        {
+          "asset_ratio": 0.023549597061,
+          "end_date": "2026-06-30",
+          "market_value": 15144788000,
+          "net_profit": 26446037000,
+          "net_profit_yoy": 0.01662,
+          "profit": -84950000,
+          "profit_total": 75921000,
+          "profit_yoy": 1.8937139500000002,
+          "securities_count": 9
+        },
+        {
+          "asset_ratio": 0.0007557296689999999,
+          "end_date": "2025-12-31",
+          "market_value": 460082000,
+          "net_profit": 43945411000,
+          "net_profit_yoy": 0.140336,
+          "profit": 874217000,
+          "profit_total": 323630000,
+          "profit_yoy": -0.62980587,
+          "securities_count": 9
+        },
+        {
+          "asset_ratio": 0.00225030344,
+          "end_date": "2025-06-30",
+          "market_value": 1435769000,
+          "net_profit": 26013690000,
+          "net_profit_yoy": 0.250407,
+          "profit": -287227000,
+          "profit_total": -84950000,
+          "profit_yoy": 0.7042409000000001,
+          "securities_count": 9
+        }
+      ]
+    },
+    {
+      "key": "equity.query_contract_stats",
+      "kwargs": {
+        "symbol": "601668",
+        "years": 3
+      },
+      "ec": 777.0,
+      "captured_at": "2026-12-08",
+      "shape_fp": "ffc4e477cd41",
+      "result": [
+        {
+          "prev_amount": 53470000000,
+          "prev_count": 35,
+          "prev_revenue": 2082141811000,
+          "revenue": 1335711672000,
+          "total_count": 16,
+          "year": 2026,
+          "amount_yoy": null,
+          "ratio_to_prev_revenue": null,
+          "total_amount": null
+        },
+        {
+          "prev_amount": 168950000000,
+          "prev_count": 52,
+          "prev_revenue": 2187147839000,
+          "revenue": 1558219881000,
+          "total_count": 35,
+          "year": 2025,
+          "amount_yoy": 0.31648,
+          "ratio_to_prev_revenue": 0.02445,
+          "total_amount": 53470000000.0
+        }
+      ]
+    },
+    {
+      "key": "equity.query_contracts",
+      "kwargs": {
+        "symbol": "601668",
+        "limit": 10
+      },
+      "ec": 3852.0,
+      "captured_at": "2026-12-08",
+      "shape_fp": "e7d595041b3d",
+      "result": [
+        {
+          "announce_date": "2026-02-28",
+          "contents": "项目获得单位:中建四局\r\n项目名称:福建福州闽台经贸可持续发展产业园区及配套基础设施项目(一期)建设运营一体化\r\n项目金额(亿元):82",
+          "contract_name": "福建福州闽台经贸可持续发展产业园区及配套基础设施项目(一期)建设运营一体化合同",
+          "signatory": "中国建筑第四工程局有限公司",
+          "type_code": "001014",
+          "type_name": "项目中标",
+          "year": 2026
+        },
+        {
+          "announce_date": "2026-07-30",
+          "contents": "项目获得单位:中建六局\r\n项目名称:北京云蒙山居养老社区项目工程\r\n项目金额(亿元):35.9",
+          "contract_name": "北京云蒙山居养老社区项目工程合同",
+          "signatory": "中国建筑第六工程局有限公司",
+          "type_code": "001014",
+          "type_name": "项目中标",
+          "year": 2026
+        },
+        {
+          "announce_date": "2026-07-30",
+          "contents": "项目获得单位:中建八局\r\n项目名称:辽宁恒力重工大连造船厂项目\r\n项目金额(亿元):25.1",
+          "contract_name": "辽宁恒力重工大连造船厂项目合同",
+          "signatory": "中国建筑第八工程局有限公司",
+          "type_code": "001014",
+          "type_name": "项目中标",
+          "year": 2026
+        },
+        {
+          "announce_date": "2026-07-30",
+          "contents": "项目获得单位:中建五局\r\n项目名称:新建深圳西丽站站房及相关工程施工总价承包(XLSG-7标)项目\r\n项目金额(亿元):47",
+          "contract_name": "新建深圳西丽站站房及相关工程施工总价承包(XLSG-7标)项目合同",
+          "signatory": "中国建筑第五工程局有限公司",
+          "type_code": "001014",
+          "type_name": "项目中标",
+          "year": 2026
+        },
+        {
+          "announce_date": "2026-07-30",
+          "contents": "项目获得单位:中建四局\r\n项目名称:新疆塔城地区托里县深城智算中心建设\r\n项目项目金额(亿元):25.9",
+          "contract_name": "新疆塔城地区托里县深城智算中心建设项目合同",
+          "signatory": "中国建筑第四工程局有限公司",
+          "type_code": "001014",
+          "type_name": "项目中标",
+          "year": 2026
+        },
+        {
+          "announce_date": "2026-08-28",
+          "contents": "项目获得单位:中建七局\r\n项目名称:安徽芜湖华粮鲜食智造基地项目一期(EPC)\r\n项目金额(亿元):40.0",
+          "contract_name": "安徽芜湖华粮鲜食智造基地项目一期(EPC)项目合同",
+          "signatory": "中国建筑第七工程局有限公司",
+          "type_code": "001014",
+          "type_name": "项目中标",
+          "year": 2026
+        }
+      ]
+    },
+    {
+      "key": "indicator.history",
+      "kwargs": {
+        "symbol": "600519",
+        "codes": [
+          "$PE_TTM",
+          "$ROE_TTM"
+        ]
+      },
+      "ec": 117.0,
+      "captured_at": "2026-12-08",
+      "shape_fp": "c2ef5aa4748d",
+      "result": [
+        {
+          "period": "2023",
+          "end_date": "2023-12-31",
+          "code": "$PE_TTM",
+          "metric_value": 29.01216751355013,
+          "units": "multiple"
+        },
+        {
+          "period": "2023",
+          "end_date": "2023-12-31",
+          "code": "$ROE_TTM",
+          "metric_value": 0.3419,
+          "units": "ratio"
+        },
+        {
+          "period": "2024",
+          "end_date": "2024-12-31",
+          "code": "$PE_TTM",
+          "metric_value": 22.202094404756807,
+          "units": "multiple"
+        },
+        {
+          "period": "2024",
+          "end_date": "2024-12-31",
+          "code": "$ROE_TTM",
+          "metric_value": 0.3602,
+          "units": "ratio"
+        },
+        {
+          "period": "2025",
+          "end_date": "2025-12-31",
+          "code": "$PE_TTM",
+          "metric_value": 20.94995248926983,
+          "units": "multiple"
+        },
+        {
+          "period": "2025",
+          "end_date": "2025-12-31",
+          "code": "$ROE_TTM",
+          "metric_value": 0.32530000000000003,
+          "units": "ratio"
         }
       ]
     }

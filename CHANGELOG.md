@@ -69,6 +69,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   旧 v3 档不再污染。
 - `api_pack` 预算 1.70M→1.71M、`llms-full` 预算 610K→614K（本批料源增长；
   硬顶 615K 不变）。
+- `estimate_cost("text.cctv_daily")` 冷档复测校正（2026-12-08，深回补 3.6k 单日
+  信封后）：memo 命中 65、诚实空 96、冷首查 **821~1,517 EC**（`ec_hi` 150→1,600）
+  ——点查成本随 raw 信封集规模线性增长；`result.data.date` 建索引登记 v2 候选。
+  示例 43 / examples/README 成本行同步。
 
 ### Fixed
 

@@ -710,9 +710,7 @@ functions:
             - {name: end_date, type: string, cn: 报告期截止日 YYYY-MM-DD}
             - {name: hold_companies, type: float64, cn: 持股公司家数(家), optional: true}
             - {name: book_value, type: float64, cn: 期末账面价值合计(元), optional: true}
-            - {name: year_profit, type: float64, cn: 年内损益(元), optional: true}
             - {name: profit_total, type: float64, cn: 损益合计(元), optional: true}
-            - {name: profit_yoy, type: float64, cn: 损益同比(小数), optional: true}
             - {name: net_profit, type: float64, cn: 公司净利润(元), optional: true}
             - {name: net_profit_yoy, type: float64, cn: 净利润同比(小数), optional: true}
             - {name: asset_ratio, type: float64, cn: 期末账面占总资产比(小数), optional: true}
@@ -744,7 +742,7 @@ functions:
           fields:
             - {name: announce_date, type: string, cn: 公告日 YYYY-MM-DD, optional: true}
             - {name: report_period, type: string, cn: 报告期 YYYY-MM-DD, optional: true}
-            - {name: year, type: int, cn: 年度, optional: true}
+            - {name: year, type: string, cn: 年度(YYYY，源串直出), optional: true}
             - {name: product, type: string, cn: 产品/额度名称}
             - {name: kind, type: string, cn: '行类型（quota=额度公告/item=逐笔）'}
             - {name: amount, type: float64, cn: 认购金额/额度上限(元), optional: true}

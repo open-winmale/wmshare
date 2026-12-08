@@ -488,9 +488,10 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
                         "@n=60；N 越大越贵，单次近 MCP 预算帽，勿循环调用）")
         return out
     if name == "text.cctv_daily":
-        out.update(ec_lo=60, ec_hi=150, model="measured",
-                   note="单日联播条目（2026-12-07 下推后 live 实测：命中日 65、诚实空/扫描 96 EC；"
-                        "日期过滤下推 mongo 信封点查，memo 720h 按日缓存）")
+        out.update(ec_lo=65, ec_hi=1_600, model="measured",
+                   note="单日联播条目（2026-12-08 深回补 3.6k 信封后 live 复测：memo 命中 65、"
+                        "诚实空 96、冷首查 821~1,517 EC——点查成本随 raw 信封集规模线性增长，"
+                        "未建 result.data.date 索引（建索引=v2 候选）；memo 720h 按日缓存）")
         return out
     if name == "text.irm_qa":
         out.update(ec_lo=30, ec_hi=29_000, model="measured",
@@ -759,63 +760,67 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
                         "复跑走 fmt 指纹缓存；单票上限 300 期（上游档宽）")
     elif name == "equity.query_exec_change_history":
         n = rows or p.get("limit") or 120
-        out.update(ec_lo=int(n * 10), ec_hi=int(n * 120), model="estimate",
-                   note=f"逐笔事件按行计费：专业版页面实测 ≈90 EC/行（{n} 行≈{n * 90}）；"
-                        "SDK 端到端待 live 校准（2026-12-07 调研快照）")
+        out.update(ec_lo=int(n * 15), ec_hi=int(n * 120), model="measured",
+                   note=f"逐笔事件按行计费：2026-12-08 生产采样实测 10 行 180 EC（≈18/行，"
+                        "store 直读 limit 下推）；专业版页面口径 ≈90 EC/行为上限档")
     elif name == "equity.query_holder10_history":
         n = int(p.get("limit_periods") or 8)
         out.update(ec_lo=int(n * 5_000), ec_hi=int(n * 9_000), model="estimate",
                    note=f"按 {n} 期估算：专业版页面实测 3 期 8,159 / 12 期 43,159 / "
-                        "20 期 87,859 / 48 期 344,912 EC（2026-12-07）；SDK 端到端待校准")
+                        "20 期 87,859 / 48 期 344,912 EC（2026-12-07）；"
+                        "2026-12-08 生产采样复跑 179 EC 为 fmt 指纹缓存命中（热值）")
     elif name == "equity.query_staff":
         n = int(p.get("years") or 10)
-        out.update(ec_lo=int(n * 100), ec_hi=int(n * 300), model="estimate",
-                   note=f"按 {n} 年估算：2026-12-07 probe 2 期×7 指标 205 EC；"
-                        "SDK 端到端待 live 校准")
+        out.update(ec_lo=int(n * 100), ec_hi=int(n * 300), model="measured",
+                   note=f"按 {n} 年估算：2026-12-08 生产采样实测 600519 全册 1,079 EC "
+                        "（10 年档，落在预估带内）")
     elif name == "metric.history":
         codes = p.get("codes") or []
         n_codes = len(codes) if isinstance(codes, (list, tuple)) else 1
         freq = str(p.get("freq") or "annual").lower()
         n = int(p.get("periods") or (10 if freq == "annual" else 12))
         values = n_codes * n
-        out.update(ec_lo=100 + int(values * 8), ec_hi=100 + int(values * 13),
-                   model="estimate",
-                   note=f"按值计费（{n_codes} 码×{n} 期={values} 值）：2026-12-07 远程实测 "
-                        "600519 10 码×14 期 1,176 EC（cn）/ 2,599 EC（hk）≈8–13 EC/值；"
+        out.update(ec_lo=900 + int(values * 2), ec_hi=1_100 + int(values * 11),
+                   model="measured",
+                   note=f"按值计费、链路有较固定开销（{n_codes} 码×{n} 期={values} 值）："
+                        "2026-12-08 生产采样实测 2 码×10 期=1,101 EC（冷）；"
+                        "2026-12-07 远程实测 10 码×14 期 1,176 EC（cn）/ 2,599 EC（hk）；"
                         "结果按 asof 指纹缓存，复跑近零")
     elif name == "equity.query_raise_projects":
-        out.update(ec_lo=200, ec_hi=2_000, model="estimate",
-                   note="逐项目文档直读（金额已是元），limit 下推 store；"
-                        "2026-12-07 probe 单票 1 行全链 ≈500 EC 量级；SDK 端到端待校准")
+        n = int(p.get("limit") or 100)
+        out.update(ec_lo=150 + int(n * 3), ec_hi=400 + int(n * 15), model="measured",
+                   note=f"逐项目文档直读（金额已是元），limit 下推 store（{n} 行）："
+                        "2026-12-08 生产采样实测 600519 limit=10（1 行）186 EC")
     elif name == "equity.query_lt_equity":
         n = int(p.get("years") or 10)
         out.update(ec_lo=200 + int(n * 30), ec_hi=200 + int(n * 120),
-                   model="estimate",
-                   note=f"按报告期文档直读（{n} 期）；2026-12-07 probe 3 期全链 ≈500 EC；"
-                        "SDK 端到端待校准")
+                   model="measured",
+                   note=f"按报告期文档直读（{n} 期）：2026-12-08 生产采样实测 "
+                        "600519 3 期 3 行 406 EC")
     elif name == "equity.query_wealth_mgmt":
         n = int(p.get("limit") or 100)
-        out.update(ec_lo=int(n * 20), ec_hi=int(n * 60), model="estimate",
-                   note=f"逐笔文档直读、summary 含公告原文（{n} 行）；"
-                        "2026-12-07 probe 000333 9 行额度档 ≈700 EC；SDK 端到端待校准")
+        out.update(ec_lo=int(n * 150), ec_hi=int(n * 400), model="measured",
+                   note=f"逐笔文档直读、summary 含公告原文是成本大头（{n} 行）："
+                        "2026-12-08 生产采样实测 000333 10 行 3,228 EC（≈320/行）")
     elif name == "equity.query_securities":
         n = int(p.get("years") or 10)
-        out.update(ec_lo=200 + int(n * 30), ec_hi=200 + int(n * 120),
-                   model="estimate",
-                   note=f"按报告期文档直读（{n} 期）；SDK 端到端待校准")
+        out.update(ec_lo=300 + int(n * 40), ec_hi=600 + int(n * 120),
+                   model="measured",
+                   note=f"按报告期文档直读（{n} 期）：2026-12-08 生产采样实测 "
+                        "000333 3 年档 932 EC")
     elif name == "equity.query_contract_stats":
         n = int(p.get("years") or 10)
-        out.update(ec_lo=200 + int(n * 30), ec_hi=200 + int(n * 120),
-                   model="estimate",
-                   note=f"按年度文档直读（{n} 期）；2026-12-07 probe 601668 2 年档 ≈300 EC；"
-                        "SDK 端到端待校准")
+        out.update(ec_lo=300 + int(n * 50), ec_hi=500 + int(n * 100),
+                   model="measured",
+                   note=f"按年度文档直读（{n} 期）：2026-12-08 生产采样实测 "
+                        "601668 3 年档 777 EC")
     elif name == "equity.query_contracts":
         n = int(p.get("limit") or 100)
         out.update(ec_lo=500 + int(n * 20), ec_hi=5_000 + int(n * 60),
-                   model="estimate",
+                   model="measured",
                    note=f"逐笔文档直读、contents 含公告原文是成本大头（{n} 行）；"
-                        f"year 过滤需全集（单票 <500 行）；2026-12-07 probe 601668 含原文页 ≈3–5k EC；"
-                        "SDK 端到端待校准")
+                        f"year 过滤需全集（单票 <500 行）；2026-12-08 生产采样实测 "
+                        "601668 limit=10 3,852 EC")
     elif name in {"board.moneyflow", "board.moneyflow_last"}:
         # 实测（2026-11-23 live，limit=20）：ths_concept 冷 16,137 → 热 185；
         # dc 冷 53,663 → 热 185（整档行数与冷态成本成正比）。

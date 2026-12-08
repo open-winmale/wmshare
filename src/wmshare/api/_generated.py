@@ -2799,7 +2799,7 @@ class MetricNS(_Ns):
 :param freq: annual=年报轴 / quarter=季报累计披露值
 :param periods: 期数：annual 1–16（缺省 10）/ quarter 1–28（缺省 12）
 
-:returns: ARR · 期次行（period 升序；values 键=$指标码，nil 不出键）
+:returns: DataFrame 长表 · period/end_date/code/metric_value/units（period 升序；值为 nil 的期·码不出行）
         """
         kw: dict[str, Any] = {"sym": sym, "codes": codes}
         if freq is not None:

@@ -3561,7 +3561,7 @@ class IndicatorApi(_Api):
         专业版基本面子页（盈利能力/成长分析/债务安全/现金流量/运营能力等）
         与主要指标图表的数据底座：按报告期轴（年报轴/季报轴）对任意目录内
         指标码取多期序列。行 = 期次 × 码（长表，``period`` 升序），每行
-        ``period/end_date/code/value/units``；``units`` 是该码的口径标签
+        ``period/end_date/code/metric_value/units``；``units`` 是该码的口径标签
         （ratio=小数、money=元、multiple=倍、days=天……台账登记码为换算后
         基础单位）；值为 nil 的期**不出行**（缺行=该期无值，nil-not-zero）。
 
@@ -3576,7 +3576,7 @@ class IndicatorApi(_Api):
         :param freq: ``"annual"``（年报轴，缺省）或 ``"quarter"``（季报累计披露值）
         :param periods: 期数——annual 1–16（缺省 10）/ quarter 1–28（缺省 12）
         :param native: True=保留上游原值与原口径（跳过台账换算与量级守护）
-        :returns: DataFrame · period/end_date/code/value/units
+        :returns: DataFrame · period/end_date/code/metric_value/units
         """
         if isinstance(codes, str) or not isinstance(codes, (list, tuple)) \
                 or not 1 <= len(codes) <= 40:
@@ -3652,7 +3652,7 @@ class IndicatorApi(_Api):
                     "period": period,
                     "end_date": r.get("end_date"),
                     "code": full,
-                    "value": value,
+                    "metric_value": value,
                     "units": "native" if native
                     else metric_unit_kind(full, tax.get(full)),
                 })
@@ -7252,6 +7252,346 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("reference", "us_macro", "series_meta", "美宏观序列元信息", "fred.series_meta"),
     ("reference", "us_macro", "points", "美宏观序列点（升序）", "fred.points_asc"),
 ]
+
+# 文档目录树·章级（资产类别分章，文档主轴，对齐主流数据平台的目录形态）：
+# FRIENDLY_INDEX 的每个 ns 恰好归入一章（gen_api_docs.build() 内校验，防漂移漏收）；
+# 每章内按命名空间分节；无友好层命名空间的章（期货）为指标码专题。
+# 2026-12-08 目录树批自 gen_api_docs 迁入：与 FRIENDLY_GROUPS/CHAPTER_GROUPS 同址
+# 单一事实源（接口归属零移动，章序冻结；跨章移动候选见 docs/BACKLOG.md）。
+CHAPTERS: list[tuple[str, list[str]]] = [
+    ("A 股行情与选股", ["kline", "screener", "backtest", "moneyflow", "margin", "calendar", "stocks", "toplist", "board", "blocktrade", "holdertrade"]),
+    ("可转债", ["cbond"]),
+    ("指数", ["index"]),
+    ("期货", ["futures"]),  # 2.0：连续合约快照门面（$FUT_* 指标码求值封装）
+    ("金交所现货", ["gold"]),  # 3.6：SGE 现货（价=元/克、量=千克，与期货口径不同）
+    ("期权", ["option"]),  # 4.8：金融期权三所（价=元、量=张；ETF 期权+股指期权起步）
+    ("宏观", ["macro", "fx", "us_macro"]),  # fx=人民币汇率（中间价/牌价日线）；us_macro=美国宏观序列（单位随序列而变）
+    ("财务基本面", ["statements", "segments", "valuation", "estimates", "indicator"]),
+    ("信息披露与公司行动", ["notice", "filings", "pdf_doc", "forecast", "dividend", "equity", "workout"]),
+    ("港股与美股", ["intl"]),
+    ("财经语料", ["text"]),  # 4.20：联播/互动易/7x24 快讯（元数据先行，正文待拍板）
+    ("基金与 ETF", ["etf"]),  # 组合门面（无核心接口），读 skillhub etf_build 九视图
+    ("参考数据", ["info"]),
+]
+
+# 文档目录树：章内二级业务类目（参照通联式目录组织，章归属沿用 CHAPTERS 冻结不变）。
+# 接口级唯一归属——同一命名空间可按业务语义拆入多个类目（如 board 的接口分属
+# 资金流向/市场广度/板块与概念）；消费方 = gen_api_docs（API.md 分节 + api_pack
+# 条目级 group 键）与 gen_llms（目录树段）。核心接口与组合接口都必须登记，
+# 完备性由 gen_api_docs.build() 与 tests/test_docs.py 结构守卫强制。
+FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
+    # ---- A 股行情与选股 ----
+    # 行情与快照：K 线/分时/快照 + 涨跌停价（ Datayes 行情类目同款归属）
+    ("kline", "bars"): "行情与快照",
+    ("kline", "at_anchor"): "行情与快照",
+    ("kline", "last"): "行情与快照",
+    ("kline", "live"): "行情与快照",
+    ("kline", "batch_live"): "行情与快照",
+    ("kline", "min1"): "行情与快照",
+    ("kline", "min_bars"): "行情与快照",
+    ("kline", "snapshot"): "行情与快照",
+    ("kline", "is_etf"): "行情与快照",
+    ("kline", "adj_factor"): "行情与快照",
+    ("stocks", "limit_prices"): "行情与快照",
+    ("stocks", "limit_price"): "行情与快照",
+    ("stocks", "limit_price_history"): "行情与快照",
+    # 条件选股与回测
+    ("screener", "screen_limit_up"): "条件选股与回测",
+    ("screener", "screen_limit_down"): "条件选股与回测",
+    ("screener", "screen_above_ma20"): "条件选股与回测",
+    ("screener", "screen_ma60_up"): "条件选股与回测",
+    ("screener", "screen_breakout_ma20"): "条件选股与回测",
+    ("screener", "screen_momentum_20d"): "条件选股与回测",
+    ("screener", "screen_pullback_20d"): "条件选股与回测",
+    ("screener", "screen_volume_spike"): "条件选股与回测",
+    ("screener", "query"): "条件选股与回测",
+    ("backtest", "run"): "条件选股与回测",
+    # 市场广度与情绪
+    ("screener", "index_breadth_summary"): "市场广度与情绪",
+    ("screener", "index_breadth_bins"): "市场广度与情绪",
+    ("screener", "index_breadth_bin_industries"): "市场广度与情绪",
+    ("screener", "index_top_movers"): "市场广度与情绪",
+    ("board", "market_breadth"): "市场广度与情绪",
+    ("board", "limit_pool"): "市场广度与情绪",
+    ("board", "limit_pool_by_symbol"): "市场广度与情绪",
+    ("board", "highlow"): "市场广度与情绪",
+    # 资金流向
+    ("moneyflow", "bars"): "资金流向",
+    ("moneyflow", "last"): "资金流向",
+    ("moneyflow", "valid"): "资金流向",
+    ("moneyflow", "board"): "资金流向",
+    ("moneyflow", "snapshot"): "资金流向",
+    ("moneyflow", "net_mf"): "资金流向",
+    ("moneyflow", "live"): "资金流向",
+    ("moneyflow", "hsgt"): "资金流向",
+    ("moneyflow", "market"): "资金流向",
+    ("board", "moneyflow"): "资金流向",
+    ("board", "moneyflow_last"): "资金流向",
+    # 融资融券
+    ("margin", "query"): "融资融券",
+    ("margin", "latest"): "融资融券",
+    ("margin", "market_summary"): "融资融券",
+    ("margin", "universe"): "融资融券",
+    # 龙虎榜与大宗交易
+    ("toplist", "by_date"): "龙虎榜与大宗交易",
+    ("toplist", "by_symbol"): "龙虎榜与大宗交易",
+    ("blocktrade", "by_date"): "龙虎榜与大宗交易",
+    ("blocktrade", "by_symbol"): "龙虎榜与大宗交易",
+    # 板块与概念
+    ("board", "concepts_of"): "板块与概念",
+    ("board", "concept_members"): "板块与概念",
+    ("board", "concept_list"): "板块与概念",
+    ("stocks", "industries"): "板块与概念",
+    ("stocks", "industry_members"): "板块与概念",
+    # 个股资料
+    ("stocks", "list"): "个股资料",
+    ("stocks", "suspend_history"): "个股资料",
+    ("stocks", "name_history"): "个股资料",
+    ("stocks", "lifecycle"): "个股资料",
+    # 股东增减持
+    ("holdertrade", "by_date"): "股东增减持",
+    ("holdertrade", "by_symbol"): "股东增减持",
+    # 日历与参考
+    ("calendar", "days"): "日历与参考",
+    ("calendar", "is_open"): "日历与参考",
+    ("calendar", "next"): "日历与参考",
+    # ---- 可转债 ----
+    ("cbond", "board"): "行情与估值",
+    ("cbond", "latest_quotes"): "行情与估值",
+    ("cbond", "market"): "行情与估值",
+    ("cbond", "history"): "行情与估值",
+    ("cbond", "kline_window"): "行情与估值",
+    ("cbond", "bars"): "行情与估值",
+    ("cbond", "terms"): "条款与基础信息",
+    ("cbond", "universe_codes"): "条款与基础信息",
+    ("cbond", "price_steps"): "条款与基础信息",
+    ("cbond", "of_stock"): "条款与基础信息",
+    ("cbond", "holders"): "条款与基础信息",
+    ("cbond", "query"): "转股赎回与回售",
+    ("cbond", "call_hits"): "转股赎回与回售",
+    ("cbond", "counts"): "转股赎回与回售",
+    ("cbond", "latest_share"): "转股赎回与回售",
+    ("cbond", "daily"): "双低组合与成稿",
+    ("cbond", "article"): "双低组合与成稿",
+    ("cbond", "figures"): "双低组合与成稿",
+    # ---- 指数 ----
+    ("index", "keys"): "指数行情与键目录",
+    ("index", "universe_keys"): "指数行情与键目录",
+    ("index", "bars"): "指数行情与键目录",
+    ("index", "members"): "成分与权重",
+    ("index", "members_history"): "成分与权重",
+    ("index", "weights"): "成分与权重",
+    ("index", "valuation"): "估值与趋势",
+    ("index", "trend"): "估值与趋势",
+    # ---- 期货 ----
+    ("futures", "get"): "行情与主力连续",
+    ("futures", "snapshot"): "行情与主力连续",
+    ("futures", "bars"): "行情与主力连续",
+    ("futures", "mapping"): "行情与主力连续",
+    ("futures", "receipts"): "仓单与结算",
+    ("futures", "settle"): "仓单与结算",
+    ("futures", "holding"): "持仓排名",
+    # ---- 金交所现货 ----
+    ("gold", "symbols"): "现货行情",
+    ("gold", "bars"): "现货行情",
+    ("gold", "query_bars"): "现货行情",
+    # ---- 期权 ----
+    ("option", "contracts"): "合约与链",
+    ("option", "chain"): "合约与链",
+    ("option", "bars"): "期权行情",
+    # ---- 宏观 ----
+    ("macro", "query"): "中国宏观",
+    ("macro", "asof"): "中国宏观",
+    ("macro", "spots"): "中国宏观",
+    ("macro", "sampling_of"): "中国宏观",
+    ("macro", "bond_curve"): "中国宏观",
+    ("macro", "calendar"): "中国宏观",
+    ("macro", "nev_monthly"): "行业与高频景气",
+    ("macro", "nev_weekly"): "行业与高频景气",
+    ("macro", "avc_monthly"): "行业与高频景气",
+    ("macro", "chinaiol_monthly"): "行业与高频景气",
+    ("macro", "cpca_top"): "行业与高频景气",
+    ("macro", "phone_share"): "行业与高频景气",
+    ("macro", "reserves"): "储备资产",
+    ("macro", "reserves_history"): "储备资产",
+    ("macro", "reserves_asof"): "储备资产",
+    ("fx", "rate"): "汇率",
+    ("fx", "history"): "汇率",
+    ("fx", "bars"): "汇率",
+    ("fx", "list"): "汇率",
+    ("us_macro", "topics"): "美国宏观",
+    ("us_macro", "search"): "美国宏观",
+    ("us_macro", "series_meta"): "美国宏观",
+    ("us_macro", "points"): "美国宏观",
+    # ---- 财务基本面 ----
+    ("statements", "audit"): "三大报表",
+    ("statements", "balance"): "三大报表",
+    ("statements", "income"): "三大报表",
+    ("statements", "cashflow"): "三大报表",
+    ("statements", "indicators"): "三大报表",
+    ("statements", "notes"): "三大报表",
+    ("statements", "notes_index"): "三大报表",
+    ("statements", "policies"): "三大报表",
+    ("segments", "products"): "经营分部",
+    ("segments", "business"): "经营分部",
+    ("segments", "region"): "经营分部",
+    ("segments", "income"): "经营分部",
+    ("segments", "snapshot"): "经营分部",
+    ("segments", "coverage"): "经营分部",
+    ("segments", "periods"): "经营分部",
+    ("statements", "ops"): "经营分部",
+    ("statements", "ops_domains"): "经营分部",
+    ("valuation", "hist_stats"): "估值",
+    ("valuation", "daily_basic"): "估值",
+    ("valuation", "daily_basic_multi"): "估值",
+    ("valuation", "daily_basic_coverage"): "估值",
+    ("estimates", "query_forecast"): "盈利预测与研报",
+    ("estimates", "query_forecast_detail"): "盈利预测与研报",
+    ("estimates", "query_rating"): "盈利预测与研报",
+    ("estimates", "query_reports"): "盈利预测与研报",
+    ("indicator", "get"): "财务指标",
+    ("indicator", "metrics"): "财务指标",
+    ("indicator", "basic"): "财务指标",
+    ("indicator", "financials"): "财务指标",
+    ("indicator", "history"): "财务指标",
+    # ---- 信息披露与公司行动 ----
+    ("notice", "list"): "公告",
+    ("notice", "recent"): "公告",
+    ("notice", "by_category"): "公告",
+    ("notice", "find"): "公告",
+    ("notice", "on_date"): "公告",
+    ("notice", "read_text"): "公告",
+    ("notice", "has_buyback"): "公告",
+    ("notice", "has_reduction"): "公告",
+    ("notice", "categories"): "公告",
+    ("notice", "category_regex"): "公告",
+    ("filings", "list"): "披露文件与财报原文",
+    ("filings", "latest"): "披露文件与财报原文",
+    ("pdf_doc", "search"): "披露文件与财报原文",
+    ("pdf_doc", "read_text"): "披露文件与财报原文",
+    ("pdf_doc", "read_markdown"): "披露文件与财报原文",
+    ("pdf_doc", "status"): "披露文件与财报原文",
+    ("pdf_doc", "find_by_url"): "披露文件与财报原文",
+    ("pdf_doc", "find_by_key"): "披露文件与财报原文",
+    ("dividend", "history"): "分红派息",
+    ("dividend", "last"): "分红派息",
+    ("dividend", "dps"): "分红派息",
+    ("dividend", "window_stats"): "分红派息",
+    ("dividend", "snapshot"): "分红派息",
+    ("dividend", "yield_ttm"): "分红派息",
+    ("dividend", "payout_ttm"): "分红派息",
+    ("dividend", "screen_quality"): "分红派息",
+    ("dividend", "screen_high_yield"): "分红派息",
+    ("dividend", "screen_undervalued_yield"): "分红派息",
+    ("dividend", "rating"): "分红派息",
+    ("dividend", "rating_all"): "分红派息",
+    ("dividend", "calendar"): "分红派息",
+    ("dividend", "decomp"): "分红派息",
+    ("dividend", "decomp_one"): "分红派息",
+    ("dividend", "diagnose"): "分红派息",
+    ("equity", "query_holder10"): "股本与质押",
+    ("equity", "query_holder10_history"): "股本与质押",
+    ("equity", "query_holdernum"): "股本与质押",
+    ("equity", "query_holdernum_history"): "股本与质押",
+    ("equity", "query_capital_change"): "股本与质押",
+    ("equity", "query_capital_change_at"): "股本与质押",
+    ("equity", "query_concert"): "股本与质押",
+    ("equity", "query_pledge_detail"): "股本与质押",
+    ("equity", "query_pledge_summary"): "股本与质押",
+    ("equity", "query_pledge_market"): "股本与质押",
+    ("equity", "query_pledge_industry"): "股本与质押",
+    ("equity", "query_pledge_org"): "股本与质押",
+    ("equity", "query_executives"): "高管与员工",
+    ("equity", "query_staff"): "高管与员工",
+    ("equity", "query_exec_change"): "高管与员工",
+    ("equity", "query_exec_change_at"): "高管与员工",
+    ("equity", "query_exec_change_history"): "高管与员工",
+    ("equity", "query_release"): "解禁回购与重大事项",
+    ("equity", "query_release_batches"): "解禁回购与重大事项",
+    ("equity", "query_release_holders"): "解禁回购与重大事项",
+    ("equity", "query_buyback_plan"): "解禁回购与重大事项",
+    ("equity", "query_buyback_detail"): "解禁回购与重大事项",
+    ("equity", "buyback_snapshot"): "解禁回购与重大事项",
+    ("equity", "query_reorg"): "解禁回购与重大事项",
+    ("equity", "query_related_trade"): "解禁回购与重大事项",
+    ("equity", "query_guarantee"): "解禁回购与重大事项",
+    ("equity", "query_litigation"): "解禁回购与重大事项",
+    ("equity", "query_violation"): "解禁回购与重大事项",
+    ("equity", "query_institution_detail"): "机构与北向持仓",
+    ("equity", "query_institution_summary"): "机构与北向持仓",
+    ("equity", "query_hgt"): "机构与北向持仓",
+    ("equity", "query_national_team"): "机构与北向持仓",
+    ("equity", "query_raise_projects"): "公司投资与合同",
+    ("equity", "query_lt_equity"): "公司投资与合同",
+    ("equity", "query_wealth_mgmt"): "公司投资与合同",
+    ("equity", "query_securities"): "公司投资与合同",
+    ("equity", "query_contract_stats"): "公司投资与合同",
+    ("equity", "query_contracts"): "公司投资与合同",
+    ("forecast", "yjyg"): "业绩预告与披露节奏",
+    ("forecast", "yjyg_latest"): "业绩预告与披露节奏",
+    ("forecast", "yjkb"): "业绩预告与披露节奏",
+    ("forecast", "yjkb_latest"): "业绩预告与披露节奏",
+    ("forecast", "disclosure_history"): "业绩预告与披露节奏",
+    ("forecast", "next_disclosure"): "业绩预告与披露节奏",
+    ("workout", "board"): "契约套利",
+    ("workout", "query"): "契约套利",
+    # ---- 港股与美股 ----
+    ("intl", "query_ccass"): "港股持仓与股东",
+    ("intl", "query_shareholders"): "港股持仓与股东",
+    ("intl", "query_org_rating"): "港股评级与盈利预测",
+    ("intl", "query_profit_forecast"): "港股评级与盈利预测",
+    ("intl", "query_profit_forecast_detail"): "港股评级与盈利预测",
+    ("intl", "query_sellshort"): "港美沽空",
+    ("intl", "query_filings"): "美股 SEC 与 13F",
+    ("intl", "query_filings_recent"): "美股 SEC 与 13F",
+    ("intl", "filing_forms"): "美股 SEC 与 13F",
+    ("intl", "holdings13f_roster"): "美股 SEC 与 13F",
+    ("intl", "holdings13f_holdings"): "美股 SEC 与 13F",
+    ("intl", "holdings13f_holders"): "美股 SEC 与 13F",
+    ("intl", "issue_info"): "美股清单与档案",
+    ("intl", "query_delisted"): "美股清单与档案",
+    ("intl", "query_etf_list"): "美股清单与档案",
+    # ---- 财经语料 ----
+    ("text", "cctv_daily"): "语料源",
+    ("text", "irm_qa"): "语料源",
+    ("text", "flash_latest"): "语料源",
+    # ---- 基金与 ETF ----
+    ("etf", "card"): "档案与卡片",
+    ("etf", "profile"): "档案与卡片",
+    ("etf", "asset"): "档案与卡片",
+    ("etf", "nav"): "净值与份额",
+    ("etf", "share"): "净值与份额",
+    ("etf", "div"): "分红与折溢价",
+    ("etf", "premium"): "分红与折溢价",
+    ("etf", "portfolio"): "持仓与排名",
+    ("etf", "rank"): "持仓与排名",
+    # ---- 参考数据 ----
+    ("info", "profile"): "代码与映射",
+}
+
+# 文档目录树：每章的类目展示顺序（渲染序；章内接口按 FRIENDLY_INDEX 原序排布）。
+# 类目名必须与 FRIENDLY_GROUPS 值逐字一致；完备性由 gen_api_docs.build() 强制
+# （每章类目非空、章内接口类目不越章、总数 == 核心 + 组合）。
+CHAPTER_GROUPS: dict[str, list[str]] = {
+    "A 股行情与选股": ["行情与快照", "条件选股与回测", "市场广度与情绪", "资金流向",
+                       "融资融券", "龙虎榜与大宗交易", "板块与概念", "个股资料",
+                       "股东增减持", "日历与参考"],
+    "可转债": ["行情与估值", "条款与基础信息", "转股赎回与回售", "双低组合与成稿"],
+    "指数": ["指数行情与键目录", "成分与权重", "估值与趋势"],
+    "期货": ["行情与主力连续", "仓单与结算", "持仓排名"],
+    "金交所现货": ["现货行情"],
+    "期权": ["合约与链", "期权行情"],
+    "宏观": ["中国宏观", "行业与高频景气", "储备资产", "汇率", "美国宏观"],
+    "财务基本面": ["三大报表", "经营分部", "估值", "盈利预测与研报", "财务指标"],
+    "信息披露与公司行动": ["公告", "披露文件与财报原文", "分红派息", "股本与质押",
+                           "高管与员工", "解禁回购与重大事项", "机构与北向持仓",
+                           "公司投资与合同", "业绩预告与披露节奏", "契约套利"],
+    "港股与美股": ["港股持仓与股东", "港股评级与盈利预测", "港美沽空",
+                   "美股 SEC 与 13F", "美股清单与档案"],
+    "财经语料": ["语料源"],
+    "基金与 ETF": ["档案与卡片", "净值与份额", "分红与折溢价", "持仓与排名"],
+    "参考数据": ["代码与映射"],
+}
 
 # 文档暴露面元数据（开放平台接口文档站消费；SDK 面 / openapi / llms 全量不变）。
 # 不在表内 = 默认完整成页。三类：

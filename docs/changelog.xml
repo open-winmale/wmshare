@@ -27,6 +27,7 @@
 Changed
 - **`cli.equity.query_executives` 字段扩展（CN）**：新增 `rank_code`（职务层级码）、 `position_type_code`、`is_director/is_supervisor/is_executive`、`hold_ratio`（小数， 源百分数点 ÷100）、`hold_market_cap`、`industry`、`report_date`、`resume`、 `incumbent_date`。HK/US 新字段多为 null（源缺失）；名册不返回累计增减持金额 （逐笔用 `query_exec_change_history`）。normalizer 缓存键定向升级 `executives_v2`， 旧 v3 档不再污染。
 - `api_pack` 预算 1.70M→1.71M、`llms-full` 预算 610K→614K（本批料源增长； 硬顶 615K 不变）。
+- `estimate_cost(&quot;text.cctv_daily&quot;)` 冷档复测校正（2026-12-08，深回补 3.6k 单日 信封后）：memo 命中 65、诚实空 96、冷首查 **821~1,517 EC**（`ec_hi` 150→1,600） ——点查成本随 raw 信封集规模线性增长；`result.data.date` 建索引登记 v2 候选。 示例 43 / examples/README 成本行同步。
 
 Fixed
 - `equity.fmt_executives` / `equity.fmt_exec_change_history` / `equity.fmt_holder10_history` 的窄 normalizer：比例/增减字段按小数口径归一，非数字字符串（不变/新进）为 null， 缺失不补 0。</description>

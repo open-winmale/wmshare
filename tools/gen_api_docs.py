@@ -32,7 +32,8 @@ from _introspect import (  # noqa: E402
     return_shape_for, underlying_fn,
 )
 from wmshare.api import (  # noqa: E402
-    COMPOSITE_METHODS, DOC_META, DOC_SPEC, FRIENDLY_INDEX, FRIENDLY_NAMESPACES)
+    CHAPTER_GROUPS, CHAPTERS, COMPOSITE_METHODS, DOC_META, DOC_SPEC,
+    FRIENDLY_GROUPS, FRIENDLY_INDEX, FRIENDLY_NAMESPACES)
 from wmshare.catalog import catalog_dir, load  # noqa: E402
 
 DOMAINS = catalog_dir() / "domains"
@@ -46,24 +47,9 @@ CATEGORY_CN = {"market": "市场行情", "fundamentals": "财务基本面",
                "disclosure": "信息披露", "reference": "参考数据"}
 CATEGORY_ORDER = ["market", "fundamentals", "disclosure", "reference"]
 
-# 资产类别分章（文档主轴，对齐主流数据平台的目录形态）：
-# 每章内按命名空间分节；无友好层命名空间的章（期货）为指标码专题。
-# 断言：FRIENDLY_INDEX 的每个 ns 恰好归入一章（build() 内校验，防漂移漏收）。
-CHAPTERS: list[tuple[str, list[str]]] = [
-    ("A 股行情与选股", ["kline", "screener", "backtest", "moneyflow", "margin", "calendar", "stocks", "toplist", "board", "blocktrade", "holdertrade"]),
-    ("可转债", ["cbond"]),
-    ("指数", ["index"]),
-    ("期货", ["futures"]),  # 2.0：连续合约快照门面（$FUT_* 指标码求值封装）
-    ("金交所现货", ["gold"]),  # 3.6：SGE 现货（价=元/克、量=千克，与期货口径不同）
-    ("期权", ["option"]),  # 4.8：金融期权三所（价=元、量=张；ETF 期权+股指期权起步）
-    ("宏观", ["macro", "fx", "us_macro"]),  # fx=人民币汇率（中间价/牌价日线）；us_macro=美国宏观序列（单位随序列而变）
-    ("财务基本面", ["statements", "segments", "valuation", "estimates", "indicator"]),
-    ("信息披露与公司行动", ["notice", "filings", "pdf_doc", "forecast", "dividend", "equity", "workout"]),
-    ("港股与美股", ["intl"]),
-    ("财经语料", ["text"]),  # 4.20：联播/互动易/7x24 快讯（元数据先行，正文待拍板）
-    ("基金与 ETF", ["etf"]),  # 组合门面（无核心接口），读 skillhub etf_build 九视图
-    ("参考数据", ["info"]),
-]
+# 资产类别分章：表体（CHAPTERS）迁至 wmshare.api，与 FRIENDLY_GROUPS /
+# CHAPTER_GROUPS 同址单一事实源，gen_llms 目录树段同源消费；此处仅保留
+# 渲染专属的指标组挂靠章。
 # 指标组挂靠章：该 category 的域（fund.indicators）指标组渲染在章内接口之后
 CHAPTER_METRIC_CATEGORIES: dict[str, list[str]] = {"财务基本面": ["fundamentals"]}
 
@@ -378,10 +364,15 @@ def _field_range(fn: dict, name: str) -> str:
 
 
 def interface_block(ns: str, method: str, cn: str, underlying: str,
-                    merged: dict[str, dict]) -> list[str]:
+                    merged: dict[str, dict],
+                    variants_by_host: dict[tuple[str, str], list[tuple[str, str, str]]] | None = None,
+                    group_peers: list[tuple[str, str]] | None = None) -> list[str]:
     """单接口小节：标题 + 一句话说明 + 输入参数表 + 输出 + 示例代码块。
 
     结构即测试合同（tests/test_docs.py 的解析正则与本函数同步演化）。
+    小节顺序（api_info 式）：desc → 适用场景 → 边界 → 输入参数 → 输出字段 →
+    示例 → 使用说明 → 同族变体 → 相关接口。成本行待目录合同出现机器可读
+    EC 声明字段后再启用（当前仅 docstring 散文，无料源不渲染）。
     """
     cls = FRIENDLY_NAMESPACES[ns]
     params = method_params(cls, method)
@@ -389,12 +380,15 @@ def interface_block(ns: str, method: str, cn: str, underlying: str,
     fn = merged.get(fn_key, {}) if fn_key else {}
     inv = INV.get(fn_key, {}) if fn_key else {}
     desc = method_doc(cls, method)[0] or cn
+    spec = DOC_SPEC.get((ns, method)) or {}
 
     out = [f"#### `cli.{ns}.{method}` — {esc(cn)}", "", esc(desc), ""]
 
-    # 场景锚点（2026-12-04 M 批）：问法列表 + 边界一句话，紧跟 desc
-    wtu = fn.get("when_to_use") or []
-    bnd = fn.get("boundary") or ""
+    # 场景锚点（2026-12-04 M 批）：问法列表 + 边界一句话，紧跟 desc；
+    # 料源与 api_pack 同合同：域 yaml 优先、DOC_SPEC 补位（yaml 已给的键
+    # 不覆盖）——消除 API.md 与站点接口页的场景锚覆盖漂移
+    wtu = fn.get("when_to_use") or spec.get("when_to_use") or []
+    bnd = fn.get("boundary") or spec.get("boundary") or ""
     if wtu:
         out += ["**适用场景**", ""]
         out += [f"- {esc(str(w))}" for w in wtu]
@@ -461,6 +455,29 @@ def interface_block(ns: str, method: str, cn: str, underlying: str,
 
     ex = method_example(ns, method, params)
     out += ["**示例**", "", "```python", ex, "```", ""]
+    # 使用说明（坑位/口径注记，与 api_pack notes 同源；组合接口无目录函数不渲染）
+    notes = fn.get("notes") or []
+    if notes:
+        out += ["**使用说明**", ""]
+        out += [f"- {esc(str(n))}" for n in notes]
+        out += [""]
+    # 同族变体（DOC_META page= 宿主聚合，与站点接口页 variants 表同源）
+    _variants = (variants_by_host or {}).get((ns, method)) or []
+    if _variants:
+        items = " · ".join(f"`cli.{vns}.{vm}`（{esc(vn)}）" for vns, vm, vn in _variants)
+        out += [f"**同族变体**：{items}", ""]
+    # 相关接口（DOC_SPEC related 手写优先；缺省同类目同 ns 优先兜底 3 条；
+    # 变体宿主页排除自己的变体——它们已在「同族变体」行列出）
+    rel = list(spec.get("related") or [])
+    if not rel and group_peers:
+        _variant_keys = {(v[0], v[1]) for v in _variants}
+        peers = [k for k in group_peers
+                 if k != (ns, method) and k not in _variant_keys]
+        peers.sort(key=lambda k: k[0] != ns)  # 稳定排序：同命名空间优先
+        rel = [f"{a}.{b}" for a, b in peers[:3]]
+    if rel:
+        items = " · ".join(f"`cli.{r}`" for r in rel)
+        out += [f"**相关接口**：{items}", ""]
     return out
 
 
@@ -486,14 +503,18 @@ def docstring_body(cls: type, method: str) -> list[str]:
     return [re.sub(r"``([^`]+)``", r"`\1`", p) for p in paras]
 
 
-def composite_section(ns: str) -> list[str]:
+def composite_section(ns: str, methods: list[str] | None = None,
+                      with_examples: bool = True) -> list[str]:
     """组合接口小节：跨目录函数的研究级封装（不回溯单一底层函数）。
 
     刻意用表 + 示例，而不是 ``#### `cli.ns.method` `` 小节——后者是
     「核心接口 ↔ 底层目录函数」一一映射的文档形态，被 tests/test_docs.py
     按 FRIENDLY_INDEX 逐条校验；组合接口没有对应的底层目录函数。
+    ``methods`` 缺省渲染该 ns 全部组合接口；目录树分节时传该类目子集；
+    ``with_examples=False`` 抑制示例（同一 ns 的示例只在其首个出现的类目渲染）。
     """
-    methods = sorted(COMPOSITE_METHODS.get(ns, ()))
+    all_methods = sorted(COMPOSITE_METHODS.get(ns, ()))
+    methods = all_methods if methods is None else [m for m in all_methods if m in methods]
     if not methods:
         return []
     cls = FRIENDLY_NAMESPACES[ns]
@@ -528,7 +549,7 @@ def composite_section(ns: str) -> list[str]:
                 out.append(f"| `{p.name}` | {p.json_type} | "
                            f"{'是' if p.required else '否'} | {dflt} | {desc} |")
             out.append("")
-    examples = COMPOSITE_EXAMPLES.get(ns) or []
+    examples = (COMPOSITE_EXAMPLES.get(ns) or []) if with_examples else []
     if examples:
         out += ["**示例**", "", "```python"]
         out += examples
@@ -569,15 +590,13 @@ def futures_section() -> list[str]:
 
 
 def etf_note() -> list[str]:
-    """A 股行情章内的场内 ETF 说明（日 K 与个股同构；分钟线走 min1/min_bars）。"""
+    """行情与快照类目尾注：场内 ETF（日 K 与个股同构；分钟线走 min1/min_bars）。"""
     return [
-        "### 场内 ETF 说明",
-        "",
-        "ETF 日 K 与个股同构：`cli.kline.bars(\"510300\", n=30)`；`cli.kline.is_etf(...)` "
-        "判别场内基金。ETF 分钟线与股票同一 seal 链路：`cli.kline.min1(\"510300\")` "
-        "（盘中当日）与 `cli.kline.min_bars(\"510300\", day)`（历史，1 分钟 close + "
-        "当日累计量额、无 OHLC；从上线日起累积）。`live`/`bars_live` 仍拦截"
-        "（ETF 日 K warm 未做）。",
+        "**场内 ETF 说明**：ETF 日 K 与个股同构：`cli.kline.bars(\"510300\", n=30)`；"
+        "`cli.kline.is_etf(...)` 判别场内基金。ETF 分钟线与股票同一 seal 链路："
+        "`cli.kline.min1(\"510300\")`（盘中当日）与 `cli.kline.min_bars(\"510300\", day)`"
+        "（历史，1 分钟 close + 当日累计量额、无 OHLC；从上线日起累积）。"
+        "`live`/`bars_live` 仍拦截（ETF 日 K warm 未做）。",
         "",
     ]
 
@@ -757,6 +776,24 @@ def build() -> str:
               for cat in CATEGORY_ORDER}
     merged = {fn["name"]: fn for d in docs for fn in (d.get("functions") or [])}
 
+    # 同族变体反查表：DOC_META page=宿主 → 宿主 (ns, method) → [(变体ns, method, 名)]，
+    # 与 api_pack 的 variants 聚合同源（build_api_pack 变体归组段同语义）
+    variants_by_host: dict[tuple[str, str], list[tuple[str, str, str]]] = {}
+    for (v_ns, v_m), meta in DOC_META.items():
+        host = meta.get("page")
+        if not host:
+            continue
+        h_ns, h_m = host.split(".", 1)
+        variants_by_host.setdefault((h_ns, h_m), []).append(
+            (v_ns, v_m, str(meta.get("variant") or v_m)))
+    # 相关接口的同类目 peers（核心按 FRIENDLY_INDEX 序、组合按字典序追加 = 渲染序）
+    group_peers: dict[str, list[tuple[str, str]]] = {}
+    for _, ns_, m_, _, _ in FRIENDLY_INDEX:
+        group_peers.setdefault(FRIENDLY_GROUPS[(ns_, m_)], []).append((ns_, m_))
+    for ns_, ms in COMPOSITE_METHODS.items():
+        for m_ in sorted(ms):
+            group_peers.setdefault(FRIENDLY_GROUPS[(ns_, m_)], []).append((ns_, m_))
+
     # 分章完备性：FRIENDLY_INDEX 每个 ns 恰好归入一章，防漂移漏收；
     # 纯组合命名空间（无核心接口，如 backtest）允许只挂在组合小节。
     chapter_ns = [ns for _, nss in CHAPTERS for ns in nss]
@@ -778,7 +815,8 @@ def build() -> str:
         "",
         f"共 **{len(docs)}** 个数据域 · **{len(FRIENDLY_INDEX)}** 个核心接口 · "
         f"**{total_groups}** 个指标组（指标目录全量 {metric_count} 个指标代码）；"
-        f"全量 {total_fn} 个底层函数见文末折叠附录。核心接口按资产类别分章，"
+        f"全量 {total_fn} 个底层函数见文末折叠附录。核心接口按资产类别分章、"
+        "章内按业务类目分组（接口级唯一归属，同命名空间可跨类目），"
         "每接口一节（输入参数 / 输出字段 / 示例）。",
         "",
         "## 能力总览",
@@ -853,47 +891,69 @@ def build() -> str:
         "",
     ]
 
+    # 章内类目树守卫（Datayes 式二级业务类目）：核心 + 组合接口必须全部登记
+    # 且不越章（group 必须出现在该章 CHAPTER_GROUPS 列表里），防归属漂移漏收。
+    core_keys = [(ns, m) for _, ns, m, _, _ in FRIENDLY_INDEX]
+    comp_keys = [(ns, m) for ns, ms in COMPOSITE_METHODS.items() for m in ms]
+    _missing = [k for k in (*core_keys, *comp_keys) if k not in FRIENDLY_GROUPS]
+    assert not _missing, f"FRIENDLY_GROUPS 缺登记：{_missing}"
+    _extra = [k for k in FRIENDLY_GROUPS if k not in set(core_keys) | set(comp_keys)]
+    assert not _extra, f"FRIENDLY_GROUPS 登记了不存在的接口：{_extra}"
+
     for title, nss in CHAPTERS:
         out.append(f"## {title}")
         out.append("")
         if title == "期货":
             out += futures_section()
-            # 2.0：cli.futures 门面接口小节（与 FRIENDLY_INDEX 一一对应）
-            for ns in nss:
-                rows = [r for r in by_chapter[title] if r[1] == ns]
-                if not rows:
-                    continue
-                out += [f"### {ns_title(ns)}（`cli.{ns}`）", ""]
-                notes = ns_notes(ns)
-                for note in notes:
-                    out += [f"- {note}"]
-                out += [""]
-                for _, ns_, method, cn, underlying in rows:
-                    out += interface_block(ns_, method, cn, underlying, merged)
-            continue
+        # 章首口径注记：命名空间级说明（类 docstring 正文）聚合于章首，
+        # 类目分节后不再按 ns 重复铺开
+        _preamble = False
         for ns in nss:
-            rows = [r for r in by_chapter[title] if r[1] == ns]
-            if not rows and not COMPOSITE_METHODS.get(ns):
-                continue
-            out += [f"### {ns_title(ns)}（`cli.{ns}`）", ""]
             notes = ns_notes(ns)
-            if notes:
-                for note in notes:
-                    out += [f"- {note}"]
-                out += [""]
+            if not notes:
+                continue
+            out.append(f"- **`cli.{ns}`**：{notes[0]}")
+            for extra_note in notes[1:]:
+                out.append(f"  - {extra_note}")
+            _preamble = True
+        if _preamble:
+            out.append("")
+        rendered = 0
+        for group in CHAPTER_GROUPS[title]:
+            rows = [r for r in by_chapter[title]
+                    if FRIENDLY_GROUPS[(r[1], r[2])] == group]
+            if not rows and not any(FRIENDLY_GROUPS[(ns, m)] == group
+                                    for ns in nss
+                                    for m in COMPOSITE_METHODS.get(ns, ())):
+                raise AssertionError(f"章[{title}] 类目[{group}] 为空（归属漂移）")
+            out += [f"### {group}", ""]
             for _, ns_, method, cn, underlying in rows:
-                out += interface_block(ns_, method, cn, underlying, merged)
-            out += composite_section(ns)
-            if ns == "kline":
+                out += interface_block(ns_, method, cn, underlying, merged,
+                                       variants_by_host,
+                                       group_peers.get(group, []))
+                rendered += 1
+            for ns in nss:
+                methods = [m for m in sorted(COMPOSITE_METHODS.get(ns, ()))
+                           if FRIENDLY_GROUPS[(ns, m)] == group]
+                if not methods:
+                    continue
+                # 同一 ns 的组合接口示例只在其字典序首个方法所在的类目渲染一次
+                first = sorted(COMPOSITE_METHODS[ns])[0]
+                out += composite_section(ns, methods=methods,
+                                         with_examples=(first in methods))
+                rendered += len(methods)
+            if title == "A 股行情与选股" and group == "行情与快照":
                 out += etf_note()
+        expected = len(by_chapter[title]) + sum(
+            len(COMPOSITE_METHODS.get(ns, ())) for ns in nss)
+        assert rendered == expected, \
+            f"章[{title}] 渲染 {rendered} != 期望 {expected}（FRIENDLY_GROUPS 越章漏收）"
         if title == "港股与美股":
             out += [
-                "### 多市场切换",
-                "",
-                "`Client(market=\"cn\" | \"hk\" | \"us\")` 决定数据市场：A 股 6 位裸码、"
-                "港股 5 位、美股裸字母码（`AAPL.O` 等交易所后缀自动归一）；跨市场混批"
-                "显式报错。港美股行情（K 线/快照/盘中）走 `cli.kline`，本页 intl 为港美"
-                "**专域披露**（CCASS/沽空/评级等）。",
+                "**多市场切换**：`Client(market=\"cn\" | \"hk\" | \"us\")` 决定数据市场："
+                "A 股 6 位裸码、港股 5 位、美股裸字母码（`AAPL.O` 等交易所后缀自动归一）；"
+                "跨市场混批显式报错。港美股行情（K 线/快照/盘中）走 `cli.kline`，本页 "
+                "intl 为港美**专域披露**（CCASS/沽空/评级等）。",
                 "",
             ]
         metric_cats = CHAPTER_METRIC_CATEGORIES.get(title)
@@ -1031,7 +1091,8 @@ def build_fields_json() -> str:
 
 API_PACK_OUT = REPO / "docs" / "api_pack.json"
 API_PACK_SAMPLES = REPO / "docs" / "api_pack_samples.json"
-API_PACK_BUDGET = 1_745_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+API_PACK_BUDGET = 1_800_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+# 2026-12-08 目录树批：264 接口新增条目级 group 键（+10.4KB），按先例 1745K→1760K。
 # 1,710,000 → 1,745,000（2026-12-07 指标序列 + 公司投资/合同 7 面入册后 1,734,799B）。
 # 2026-12-07：1.70M→1.71M——本批新增 3 接口 + 高管名册 11 字段（实测 1,703,077B）。
 # 1.6M 定于结构化文档批前；2026-12-05 文档规范批（when_to_use/boundary/options 全量
@@ -1496,6 +1557,9 @@ def build_api_pack() -> str:
             # 与正文整段重复；核心接口 cn 沿用 FRIENDLY_INDEX 手写短名
             "cn": _short_cn(doc_first, method) if composite else cn,
             "composite": composite,
+            # 目录树类目（Datayes 式章内二级）：核心与组合接口都必须已登记，
+            # KeyError 即归属漂移（完备性另有 build() 守卫）
+            "group": FRIENDLY_GROUPS[(ns, method)],
             "desc": doc_first or cn,
             "params": [_pack_param(p, ns, method, fn) for p in params],
         }

@@ -19,7 +19,7 @@ REPO = Path(__file__).resolve().parents[1]
 # 字节级锚：CI 是干净 checkout，快照数据被改动即红；若确为有意更新，
 # 须同步本常量并复核 content_hash。
 REPLAY_DATA_SHA256 = (
-    "eda17670c97c1105b073a921da394d2142ab1e702f61539af4f4606a957bd9b9"
+    "b473275941f6aed8f230cc2c4a9b147a10f95f6ce0048ed9a81140ce47bc5e81"
 )
 
 

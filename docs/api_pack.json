@@ -26,13 +26,13 @@
       }
     ],
     "test_ready": 250,
-    "sampled": 254,
+    "sampled": 264,
     "samples_provenance": {
-      "captured_at": "2026-12-07",
+      "captured_at": "2026-12-08",
       "credentials": "maintainer",
-      "total_ec": 4366716.0,
-      "ok": 254,
-      "total": 254
+      "total_ec": 4378924.0,
+      "ok": 264,
+      "total": 264
     }
   },
   "namespaces": [
@@ -57,6 +57,7 @@
           "method": "bars",
           "cn": "日 K 序列",
           "composite": false,
+          "group": "行情与快照",
           "desc": "K 线序列（日/周/月）→ DataFrame：date/open/high/low/close/volume/amount/percent。",
           "params": [
             {
@@ -284,6 +285,7 @@
           "method": "at_anchor",
           "cn": "锚点日前 K 线",
           "composite": false,
+          "group": "行情与快照",
           "desc": "锚点日前 K 线（DataFrame：date/open/high/low/close/volume/amount/percent）。",
           "params": [
             {
@@ -486,6 +488,7 @@
           "method": "last",
           "cn": "最新一根日 K",
           "composite": false,
+          "group": "行情与快照",
           "desc": "最新一根日 K（dict：date/open/high/low/close/volume/amount/percent），无数据返回 None。",
           "params": [
             {
@@ -612,6 +615,7 @@
           "method": "live",
           "cn": "盘中最新快照",
           "composite": false,
+          "group": "行情与快照",
           "desc": "盘中最新快照（盘中 tip；休市返回最近收盘快照）。",
           "params": [
             {
@@ -749,6 +753,7 @@
           "method": "batch_live",
           "cn": "多标的盘中快照",
           "composite": false,
+          "group": "行情与快照",
           "desc": "多标的盘中快照（单次请求，返回 {symbol: bar}）。",
           "params": [
             {
@@ -851,6 +856,7 @@
           "method": "min1",
           "cn": "当日 1 分钟分时（cn/hk/us）",
           "composite": false,
+          "group": "行情与快照",
           "desc": "当日 1 分钟分时（有损合成采样，非逐笔；休市返回上一交易日）。",
           "params": [
             {
@@ -1088,6 +1094,7 @@
           "method": "min_bars",
           "cn": "历史分钟分时（seal 档；cn/hk/us）",
           "composite": false,
+          "group": "行情与快照",
           "desc": "历史分钟分时（seal 档，cn/hk/us 三市场）：单票单交易日分时包。",
           "params": [
             {
@@ -1293,6 +1300,7 @@
           "method": "snapshot",
           "cn": "行情摘要",
           "composite": false,
+          "group": "行情与快照",
           "desc": "行情快照（23 字段：价量、涨跌、均线、市值、标识）。",
           "params": [
             {
@@ -1524,6 +1532,7 @@
           "method": "is_etf",
           "cn": "是否场内 ETF",
           "composite": false,
+          "group": "行情与快照",
           "desc": "是否场内 ETF。",
           "params": [
             {
@@ -1580,6 +1589,7 @@
           "method": "adj_factor",
           "cn": "累计复权因子",
           "composite": true,
+          "group": "行情与快照",
           "desc": "累计复权因子（DataFrame：date/factor；factor = 复权收盘 ÷ 不复权收盘）。",
           "params": [
             {
@@ -1693,6 +1703,7 @@
           "method": "screen_limit_up",
           "cn": "今日涨停筛选",
           "composite": false,
+          "group": "条件选股与回测",
           "desc": "今日涨停（涨幅 > 0.10；停牌返回 False）。",
           "params": [
             {
@@ -1747,6 +1758,7 @@
           "method": "screen_limit_down",
           "cn": "今日跌停筛选",
           "composite": false,
+          "group": "条件选股与回测",
           "desc": "今日跌停（涨幅 < -0.10；停牌返回 False）。",
           "params": [
             {
@@ -1801,6 +1813,7 @@
           "method": "screen_above_ma20",
           "cn": "站上 MA20 筛选",
           "composite": false,
+          "group": "条件选股与回测",
           "desc": "收盘价站上 MA20（60/120 日线变体经属性直达 screen_above_ma60/ma120）。",
           "params": [
             {
@@ -1855,6 +1868,7 @@
           "method": "screen_ma60_up",
           "cn": "MA60 上行筛选",
           "composite": false,
+          "group": "条件选股与回测",
           "desc": "MA60 上行（中期趋势向上）。",
           "params": [
             {
@@ -1909,6 +1923,7 @@
           "method": "screen_breakout_ma20",
           "cn": "突破 MA20 筛选",
           "composite": false,
+          "group": "条件选股与回测",
           "desc": "突破 MA20（站上 MA20 且 MA60 上行的组合确认）。",
           "params": [
             {
@@ -1963,6 +1978,7 @@
           "method": "screen_momentum_20d",
           "cn": "20 日动量筛选",
           "composite": false,
+          "group": "条件选股与回测",
           "desc": "近 20 日涨幅达标（动量强）。",
           "params": [
             {
@@ -2026,6 +2042,7 @@
           "method": "screen_pullback_20d",
           "cn": "20 日回撤筛选",
           "composite": false,
+          "group": "条件选股与回测",
           "desc": "近 20 日涨幅低于上限（回撤/未过热）。",
           "params": [
             {
@@ -2089,6 +2106,7 @@
           "method": "screen_volume_spike",
           "cn": "放量筛选",
           "composite": false,
+          "group": "条件选股与回测",
           "desc": "放量（5 日量比超阈值）。",
           "params": [
             {
@@ -2152,6 +2170,7 @@
           "method": "index_breadth_summary",
           "cn": "全市场涨跌全景",
           "composite": false,
+          "group": "市场广度与情绪",
           "desc": "全市场涨跌全景（上涨/下跌/平盘家数、占比与涨跌幅中位数；占比=小数）。",
           "params": [
             {
@@ -2242,6 +2261,7 @@
           "method": "index_breadth_bins",
           "cn": "涨跌幅分桶",
           "composite": false,
+          "group": "市场广度与情绪",
           "desc": "涨跌幅 9 档分桶（DataFrame：label/count/pct_of_total 小数）。",
           "params": [
             {
@@ -2345,6 +2365,7 @@
           "method": "index_breadth_bin_industries",
           "cn": "分桶行业分布",
           "composite": false,
+          "group": "市场广度与情绪",
           "desc": "涨跌幅分桶 × 一级行业分布（DataFrame：bin/industry/count；bin 同样剥前缀）。",
           "params": [
             {
@@ -2445,6 +2466,7 @@
           "method": "index_top_movers",
           "cn": "涨跌榜",
           "composite": false,
+          "group": "市场广度与情绪",
           "desc": "涨跌榜（按当日涨跌幅排序，行含 symbol/name/percent；percent 为小数）。",
           "params": [
             {
@@ -2565,6 +2587,7 @@
           "method": "query",
           "cn": "全市场条件选股",
           "composite": false,
+          "group": "条件选股与回测",
           "desc": "全市场条件选股：一条表达式扫最新索引，返回命中总数与前 N 行。",
           "params": [
             {
@@ -2943,6 +2966,7 @@
           "method": "run",
           "cn": "跑一次单股买卖点回测",
           "composite": true,
+          "group": "条件选股与回测",
           "desc": "跑一次单股买卖点回测，返回成交明细与净值汇总。",
           "params": [
             {
@@ -3169,6 +3193,7 @@
           "method": "bars",
           "cn": "资金流历史",
           "composite": false,
+          "group": "资金流向",
           "desc": "资金流历史（DataFrame：date/net_mf/elg_net/lg_net/md_net/sm_net，date 升序）。",
           "params": [
             {
@@ -3366,6 +3391,7 @@
           "method": "last",
           "cn": "最新资金流",
           "composite": false,
+          "group": "资金流向",
           "desc": "最新一行资金流（date/net_mf/elg_net/lg_net/md_net/sm_net），无数据返回 None。",
           "params": [
             {
@@ -3486,6 +3512,7 @@
           "method": "valid",
           "cn": "有效资金流向（过滤空行）",
           "composite": false,
+          "group": "资金流向",
           "desc": "有效资金流历史（过滤无数据空行）→ 行表，字段与 ``bars()`` 一致。",
           "params": [
             {
@@ -3642,6 +3669,7 @@
           "method": "board",
           "cn": "全市场资金流快照",
           "composite": false,
+          "group": "资金流向",
           "desc": "全市场资金流快照：一次取数，按主力净流入降序（日频 EOD，仅 A 股非停牌）。",
           "params": [],
           "intro": [
@@ -3816,6 +3844,7 @@
           "method": "snapshot",
           "cn": "单票资金流快照",
           "composite": false,
+          "group": "资金流向",
           "desc": "单票资金流快照（16 字段 dict：当日五档净额 + 5/10/20 日累计 + 趋势标记）。",
           "params": [
             {
@@ -3999,6 +4028,7 @@
           "method": "net_mf",
           "cn": "主力净流入标量",
           "composite": false,
+          "group": "资金流向",
           "desc": "单票最新主力净流入标量（元，正=净流入；无记录返回 None）。",
           "params": [
             {
@@ -4060,6 +4090,7 @@
           "method": "live",
           "cn": "资金流当日读数",
           "composite": false,
+          "group": "资金流向",
           "desc": "资金流当日读数（外部公开源、短 TTL、非盘中行情、仅 A 股）；无快照时返回 None。",
           "params": [
             {
@@ -4165,6 +4196,7 @@
           "method": "hsgt",
           "cn": "沪深港通每日资金流",
           "composite": false,
+          "group": "资金流向",
           "desc": "沪深港通每日资金流——北向（沪股通/深股通）与南向（港股通沪/深）（DataFrame，date 升序）。",
           "params": [
             {
@@ -4317,6 +4349,7 @@
           "method": "market",
           "cn": "A 股大盘每日资金流",
           "composite": false,
+          "group": "资金流向",
           "desc": "A 股大盘每日主力与四档单量资金流（DataFrame，date 升序）。",
           "params": [
             {
@@ -4571,6 +4604,7 @@
           "method": "query",
           "cn": "个股融资融券历史",
           "composite": false,
+          "group": "融资融券",
           "desc": "个股两融历史（DataFrame：trade_date/fin_buy_amt/fin_repay_amt/fin_balance/…，升序）。",
           "params": [
             {
@@ -4776,6 +4810,7 @@
           "method": "latest",
           "cn": "最新两融单行",
           "composite": false,
+          "group": "融资融券",
           "desc": "最新一日两融单行，字段同 ``query()``。",
           "params": [
             {
@@ -4892,6 +4927,7 @@
           "method": "market_summary",
           "cn": "市场级两融汇总",
           "composite": false,
+          "group": "融资融券",
           "desc": "市场级两融汇总（DataFrame：trade_date/exchange/fin_buy_amt/…，升序）。",
           "params": [
             {
@@ -5088,6 +5124,7 @@
           "method": "universe",
           "cn": "两融标的名单",
           "composite": false,
+          "group": "融资融券",
           "desc": "两融标的名单（DataFrame：security_code/security_name/exchange/in_date/out_date/…）。",
           "params": [
             {
@@ -5251,6 +5288,7 @@
           "method": "days",
           "cn": "交易日历区间",
           "composite": false,
+          "group": "日历与参考",
           "desc": "区间内交易日（DataFrame：date 升序；跨年自动合并年档）。",
           "params": [
             {
@@ -5408,6 +5446,7 @@
           "method": "is_open",
           "cn": "是否交易日",
           "composite": false,
+          "group": "日历与参考",
           "desc": "某日是否交易日（缺行=非交易日，含周末与节假日）。",
           "params": [
             {
@@ -5463,6 +5502,7 @@
           "method": "next",
           "cn": "之后 N 个交易日",
           "composite": false,
+          "group": "日历与参考",
           "desc": "某日之后 N 个交易日（DataFrame：date 升序；不足 N 个如实返回）。",
           "params": [
             {
@@ -5570,6 +5610,7 @@
           "method": "list",
           "cn": "全市场证券列表",
           "composite": false,
+          "group": "个股资料",
           "desc": "全市场证券列表（当前市场；A≈5.7k / 港≈2.8k / 美≈5.3k 行，排序不保证）。",
           "params": [],
           "intro": [
@@ -5720,6 +5761,7 @@
           "method": "limit_prices",
           "cn": "全市场涨跌停价",
           "composite": false,
+          "group": "行情与快照",
           "desc": "全市场当日涨跌停价（规则价；非停牌，按代码升序）。",
           "params": [],
           "intro": [
@@ -5911,6 +5953,7 @@
           "method": "limit_price",
           "cn": "单票涨跌停价",
           "composite": false,
+          "group": "行情与快照",
           "desc": "单票当日涨跌停价（未收录/停牌返回 None）。",
           "params": [
             {
@@ -6023,6 +6066,7 @@
           "method": "limit_price_history",
           "cn": "单票历史涨跌停价",
           "composite": false,
+          "group": "行情与快照",
           "desc": "单票历史涨跌停价（DataFrame，date 升序；规则价，非成交价）。",
           "params": [
             {
@@ -6179,6 +6223,7 @@
           "method": "suspend_history",
           "cn": "单票停复牌事件",
           "composite": false,
+          "group": "个股资料",
           "desc": "单票停复牌事件（按交易日升序）。",
           "params": [
             {
@@ -6312,6 +6357,7 @@
           "method": "name_history",
           "cn": "单票简称变更史",
           "composite": false,
+          "group": "个股资料",
           "desc": "单票简称变更史（按生效日升序；ST 段带 is_st 标记）。",
           "params": [
             {
@@ -6439,6 +6485,7 @@
           "method": "lifecycle",
           "cn": "单票 ST/停复牌时间轴",
           "composite": false,
+          "group": "个股资料",
           "desc": "单票 ST/停复牌变动时间轴（日期升序）。",
           "params": [
             {
@@ -6556,6 +6603,7 @@
           "method": "industries",
           "cn": "行业目录",
           "composite": false,
+          "group": "板块与概念",
           "desc": "行业目录（standard: sw2021 申万 | hsi 恒生）。",
           "params": [
             {
@@ -6657,6 +6705,7 @@
           "method": "industry_members",
           "cn": "行业成分股",
           "composite": false,
+          "group": "板块与概念",
           "desc": "行业成分股（任意层级节点；行字段同 ``list()``）。",
           "params": [
             {
@@ -6841,6 +6890,7 @@
           "method": "by_date",
           "cn": "指定交易日龙虎榜",
           "composite": false,
+          "group": "龙虎榜与大宗交易",
           "desc": "指定交易日的全市场龙虎榜。",
           "params": [
             {
@@ -7106,6 +7156,7 @@
           "method": "by_symbol",
           "cn": "单票上榜历史",
           "composite": false,
+          "group": "龙虎榜与大宗交易",
           "desc": "单票上榜历史（最近事件行，按日期升序）。",
           "params": [
             {
@@ -7390,6 +7441,7 @@
           "method": "moneyflow",
           "cn": "指定交易日板块资金流",
           "composite": false,
+          "group": "资金流向",
           "desc": "指定交易日板块资金流（净额降序）。",
           "params": [
             {
@@ -7730,6 +7782,7 @@
           "method": "moneyflow_last",
           "cn": "最新交易日板块资金流",
           "composite": false,
+          "group": "资金流向",
           "desc": "最新交易日板块资金流（净额降序；按最新日期做版本键缓存）。",
           "params": [
             {
@@ -8060,6 +8113,7 @@
           "method": "concepts_of",
           "cn": "单票概念标签",
           "composite": false,
+          "group": "板块与概念",
           "desc": "单票概念标签（当前截面；未收录返回 None）。",
           "params": [
             {
@@ -8155,6 +8209,7 @@
           "method": "concept_members",
           "cn": "概念成份股",
           "composite": false,
+          "group": "板块与概念",
           "desc": "概念成份股（名称包含匹配，按代码升序）。",
           "params": [
             {
@@ -8291,6 +8346,7 @@
           "method": "concept_list",
           "cn": "概念板块目录",
           "composite": false,
+          "group": "板块与概念",
           "desc": "概念板块目录（周更物化档；成员数降序，同数按概念名升序）。",
           "params": [
             {
@@ -8449,6 +8505,7 @@
           "method": "market_breadth",
           "cn": "全市场每日广度与涨跌停情绪",
           "composite": false,
+          "group": "市场广度与情绪",
           "desc": "A 股全市场每日广度与涨跌停情绪（DataFrame，date 升序）。",
           "params": [
             {
@@ -8961,6 +9018,7 @@
           "method": "limit_pool",
           "cn": "每日涨跌停/炸板/连板个股池",
           "composite": false,
+          "group": "市场广度与情绪",
           "desc": "每日涨跌停/炸板/连板个股池明细（DataFrame，档内排序=涨停连板数降序→炸板→跌停）。",
           "params": [
             {
@@ -9191,6 +9249,7 @@
           "method": "limit_pool_by_symbol",
           "cn": "单票历史涨跌停/炸板记录",
           "composite": false,
+          "group": "市场广度与情绪",
           "desc": "单票历史涨跌停/炸板事件序列（DataFrame，最新在前）。",
           "params": [
             {
@@ -9331,6 +9390,7 @@
           "method": "highlow",
           "cn": "新高/新低截面（盘口异动，20/60/90/240日）",
           "composite": false,
+          "group": "市场广度与情绪",
           "desc": "盘口异动：新高/新低个股截面（分页信封，rows 为 DataFrame）。",
           "params": [
             {
@@ -9863,6 +9923,7 @@
           "method": "by_date",
           "cn": "指定交易日大宗交易",
           "composite": false,
+          "group": "龙虎榜与大宗交易",
           "desc": "指定交易日全市场大宗交易（成交额降序）。",
           "params": [
             {
@@ -10035,6 +10096,7 @@
           "method": "by_symbol",
           "cn": "单票大宗交易历史",
           "composite": false,
+          "group": "龙虎榜与大宗交易",
           "desc": "单票大宗交易历史（最近 N 条事件，date 升序）。",
           "params": [
             {
@@ -10226,6 +10288,7 @@
           "method": "by_date",
           "cn": "指定公告日股东增减持",
           "composite": false,
+          "group": "股东增减持",
           "desc": "指定公告日全市场股东增减持（变动股数降序）。",
           "params": [
             {
@@ -10446,6 +10509,7 @@
           "method": "by_symbol",
           "cn": "单票股东增减持历史",
           "composite": false,
+          "group": "股东增减持",
           "desc": "单票股东增减持历史（最近 N 条事件，date 升序）。",
           "params": [
             {
@@ -10670,6 +10734,7 @@
           "method": "board",
           "cn": "转债全市场面板",
           "composite": false,
+          "group": "行情与估值",
           "desc": "转债全市场面板：快照行 + 每债最新条款事件 + 盘中债价 overlay",
           "params": [],
           "intro": [
@@ -12012,6 +12077,7 @@
           "method": "latest_quotes",
           "cn": "转债最新快照",
           "composite": false,
+          "group": "行情与估值",
           "desc": "全市场转债最新快照（按日更新；行字段经 fmt_quote 规范化）。",
           "params": [],
           "intro": [
@@ -13019,6 +13085,7 @@
           "method": "of_stock",
           "cn": "正股关联转债",
           "composite": false,
+          "group": "条款与基础信息",
           "desc": "正股关联的转债快照行。",
           "params": [
             {
@@ -13617,6 +13684,7 @@
           "method": "query",
           "cn": "按标的查条款事件",
           "composite": false,
+          "group": "转股赎回与回售",
           "desc": "按转债标的查条款事件（下修/回售/赎回等，规范化事件行）。",
           "params": [
             {
@@ -13934,6 +14002,7 @@
           "method": "call_hits",
           "cn": "强赎触发计数",
           "composite": false,
+          "group": "转股赎回与回售",
           "desc": "正股近窗收盘 ≥ 强赎触发价 trig 的交易日数（int）。",
           "params": [
             {
@@ -14006,6 +14075,7 @@
           "method": "kline_window",
           "cn": "转债日K窗口",
           "composite": false,
+          "group": "行情与估值",
           "desc": "转债日 K 窗口（列式 MAP：open/close/high/low/volume/amount；不复权）。",
           "params": [
             {
@@ -14173,6 +14243,7 @@
           "method": "bars",
           "cn": "转债日线表（行式）",
           "composite": false,
+          "group": "行情与估值",
           "desc": "转债日线表 → DataFrame：date/open/high/low/close/volume/amount（date 升序）。",
           "params": [
             {
@@ -14301,6 +14372,7 @@
           "method": "universe_codes",
           "cn": "转债代码全集",
           "composite": false,
+          "group": "条款与基础信息",
           "desc": "转债代码全集（与快照口径一致）。",
           "params": [],
           "intro": [
@@ -14370,6 +14442,7 @@
           "method": "terms",
           "cn": "转债条款档案",
           "composite": false,
+          "group": "条款与基础信息",
           "desc": "单只转债的条款档案（15 字段 dict：下修/强赎/回售条款原文 + 三级评级 + 担保）。",
           "params": [
             {
@@ -14541,6 +14614,7 @@
           "method": "counts",
           "cn": "强赎/下修/回售计数",
           "composite": false,
+          "group": "转股赎回与回售",
           "desc": "单只转债的强赎/下修/回售触发计数与窗口（9 字段 dict）。",
           "params": [
             {
@@ -14671,6 +14745,7 @@
           "method": "history",
           "cn": "转债近 N 日历史",
           "composite": false,
+          "group": "行情与估值",
           "desc": "单只转债近 N 日历史（行表：日期/收盘/成交额/转股价/剩余规模/转股价值…）。",
           "params": [
             {
@@ -14901,6 +14976,7 @@
           "method": "market",
           "cn": "转债市场截面",
           "composite": false,
+          "group": "行情与估值",
           "desc": "转债市场截面统计（4 字段 dict：只数 / 价格中位数 / 溢价率中位数 / 折价只数）。",
           "params": [],
           "intro": [
@@ -14985,6 +15061,7 @@
           "method": "holders",
           "cn": "转债十大持有人",
           "composite": false,
+          "group": "条款与基础信息",
           "desc": "单只转债的十大持有人最新报告（dict）。",
           "params": [
             {
@@ -15116,6 +15193,7 @@
           "method": "latest_share",
           "cn": "最新转股结果",
           "composite": false,
+          "group": "转股赎回与回售",
           "desc": "单只转债的最新转股结果（余额/累计转股比例/转股价格，dict）。",
           "params": [
             {
@@ -15225,6 +15303,7 @@
           "method": "price_steps",
           "cn": "单债转股价全历史台阶",
           "composite": false,
+          "group": "条款与基础信息",
           "desc": "单债转股价全历史台阶（DataFrame，date 升序）。",
           "params": [
             {
@@ -15334,6 +15413,7 @@
           "method": "article",
           "cn": "把事实包写成图文稿件",
           "composite": true,
+          "group": "双低组合与成稿",
           "desc": "把事实包写成图文稿件：源稿 Markdown + 公众号适配稿 + 摘要。",
           "params": [
             {
@@ -15399,6 +15479,7 @@
           "method": "daily",
           "cn": "跑一期可转债日更",
           "composite": true,
+          "group": "双低组合与成稿",
           "desc": "跑一期可转债日更，返回事实包（三层口径 + 三道闸 + 状态机 + 事件日历）。",
           "params": [
             {
@@ -16882,6 +16963,7 @@
           "method": "figures",
           "cn": "出当期图",
           "composite": true,
+          "group": "双低组合与成稿",
           "desc": "出当期图：双低榜表格、全市场价差散点、候选个券价格通道。",
           "params": [
             {
@@ -16966,6 +17048,7 @@
           "method": "keys",
           "cn": "指数键列表",
           "composite": false,
+          "group": "指数行情与键目录",
           "desc": "可用指数键列表（``members``/``weights``/``valuation`` 的 key 取值域）。",
           "params": [],
           "intro": [
@@ -17031,6 +17114,7 @@
           "method": "members",
           "cn": "指数成分",
           "composite": false,
+          "group": "成分与权重",
           "desc": "指数成分股（含市值/估值中枢，可按 mv/pe/pb/roe/ps 排序）。",
           "params": [
             {
@@ -17230,6 +17314,7 @@
           "method": "members_history",
           "cn": "指数成分日快照（前向PIT）",
           "composite": false,
+          "group": "成分与权重",
           "desc": "指数成分**日快照**长表（前向 PIT；信封 {ok, as_of, data, meta}）。",
           "params": [
             {
@@ -17370,6 +17455,7 @@
           "method": "weights",
           "cn": "指数权重股",
           "composite": false,
+          "group": "成分与权重",
           "desc": "指数权重股（披露权重降序；weight 为小数，0.071 = 7.1%）。",
           "params": [
             {
@@ -17526,6 +17612,7 @@
           "method": "valuation",
           "cn": "指数估值时序",
           "composite": false,
+          "group": "估值与趋势",
           "desc": "宽基估值时序（信封：``data.series`` 为 DataFrame，d/pe/pb 按 d 升序）。",
           "params": [
             {
@@ -17673,6 +17760,7 @@
           "method": "trend",
           "cn": "指数估值趋势(周频)",
           "composite": false,
+          "group": "估值与趋势",
           "desc": "周频整体法估值趋势（平台预热缓存，指数估值分位的推荐基座）。",
           "params": [
             {
@@ -18007,6 +18095,7 @@
           "method": "universe_keys",
           "cn": "指数域可用键",
           "composite": false,
+          "group": "指数行情与键目录",
           "desc": "指数域可用键（榜单/估值场景的推荐取值域，按组返回）。",
           "params": [
             {
@@ -18073,6 +18162,7 @@
           "method": "bars",
           "cn": "指数周/月 K 线",
           "composite": true,
+          "group": "指数行情与键目录",
           "desc": "指数周/月 K 线（DataFrame：date/open/high/low/close/volume/amount/percent）。",
           "params": [
             {
@@ -18242,6 +18332,7 @@
           "method": "get",
           "cn": "期货连续合约单字段",
           "composite": false,
+          "group": "行情与主力连续",
           "desc": "期货连续合约单字段值（价格=元、量=手、金额=万元）。",
           "params": [
             {
@@ -18326,6 +18417,7 @@
           "method": "snapshot",
           "cn": "期货连续合约快照",
           "composite": false,
+          "group": "行情与主力连续",
           "desc": "期货连续合约一族字段快照（最新一个周期 bar；含 ``date``）。",
           "params": [
             {
@@ -18407,6 +18499,7 @@
           "method": "bars",
           "cn": "期货主力连续历史K线",
           "composite": false,
+          "group": "行情与主力连续",
           "desc": "期货主力连续历史K线（store 直读；date 升序、DataFrame 默认）。",
           "params": [
             {
@@ -18595,6 +18688,7 @@
           "method": "mapping",
           "cn": "主力换月映射",
           "composite": false,
+          "group": "行情与主力连续",
           "desc": "主力换月映射（主力连续码 → 当日实际合约；date 升序）。",
           "params": [
             {
@@ -18725,6 +18819,7 @@
           "method": "receipts",
           "cn": "交易所仓单快照",
           "composite": false,
+          "group": "仓单与结算",
           "desc": "交易所仓单快照（SHFE/CZCE/GFEX；按业务月，月份空=最新月）。",
           "params": [
             {
@@ -18910,6 +19005,7 @@
           "method": "holding",
           "cn": "期货每日持仓排名",
           "composite": false,
+          "group": "持仓排名",
           "desc": "期货每日持仓排名（按合约查会员排名）。",
           "params": [
             {
@@ -19070,6 +19166,7 @@
           "method": "settle",
           "cn": "期货每日结算参数",
           "composite": false,
+          "group": "仓单与结算",
           "desc": "期货每日结算参数（结算价/手续费/保证金率）。",
           "params": [
             {
@@ -19297,6 +19394,7 @@
           "method": "symbols",
           "cn": "金交所现货品种清单",
           "composite": false,
+          "group": "现货行情",
           "desc": "在库现货品种清单（探不到的不出现，不造 0）。",
           "params": [],
           "intro": [
@@ -19410,6 +19508,7 @@
           "method": "bars",
           "cn": "金交所现货日线",
           "composite": false,
+          "group": "现货行情",
           "desc": "现货日线窗口（最近 N 根，date 升序）。",
           "params": [
             {
@@ -19604,6 +19703,7 @@
           "method": "query_bars",
           "cn": "金交所现货区间日线",
           "composite": false,
+          "group": "现货行情",
           "desc": "现货区间日线（begin/end 可空；服务端 startTs/endTs 下推）。",
           "params": [
             {
@@ -19836,6 +19936,7 @@
           "method": "contracts",
           "cn": "标的期权合约主档",
           "composite": false,
+          "group": "合约与链",
           "desc": "标的全部期权合约主档（快照日缺省=最新；含已摘牌合约）。",
           "params": [
             {
@@ -20066,6 +20167,7 @@
           "method": "bars",
           "cn": "单合约期权日行情",
           "composite": false,
+          "group": "期权行情",
           "desc": "单合约期权日行情（最近 N 个交易日，date 升序）。",
           "params": [
             {
@@ -20274,6 +20376,7 @@
           "method": "chain",
           "cn": "标的期权T型截面",
           "composite": false,
+          "group": "合约与链",
           "desc": "标的期权 T 型截面（主档 × 当日行情合并，行权价升序 C/P 分组）。",
           "params": [
             {
@@ -20516,6 +20619,7 @@
           "method": "query",
           "cn": "宏观指标时序",
           "composite": false,
+          "group": "中国宏观",
           "desc": "宏观指标时序（信封：data.series 为 DataFrame，sas 升序）。",
           "params": [
             {
@@ -20810,6 +20914,7 @@
           "method": "asof",
           "cn": "宏观最新单值",
           "composite": false,
+          "group": "中国宏观",
           "desc": "宏观指标最新一期值（无数据返回 None；人口类序列勿用）。",
           "params": [
             {
@@ -20871,6 +20976,7 @@
           "method": "spots",
           "cn": "宏观原生期点",
           "composite": false,
+          "group": "中国宏观",
           "desc": "宏观指标原生采样期点（升序，如 [\"2026:M08\", \"2026:M09\"]）。",
           "params": [
             {
@@ -20946,6 +21052,7 @@
           "method": "sampling_of",
           "cn": "宏观原生采样频率",
           "composite": false,
+          "group": "中国宏观",
           "desc": "宏观指标原生采样频率：\"month\"/\"quarter\"/\"year\"/\"day\"。",
           "params": [
             {
@@ -21007,6 +21114,7 @@
           "method": "bond_curve",
           "cn": "中债收益率按期限",
           "composite": false,
+          "group": "中国宏观",
           "desc": "中债收益率按曲线名+期限取最新值（小数口径，0.0168 = 1.68%）。",
           "params": [
             {
@@ -21077,6 +21185,7 @@
           "method": "nev_monthly",
           "cn": "新势力月交付",
           "composite": false,
+          "group": "行业与高频景气",
           "desc": "新势力月交付按品牌取值（field=sales/rank；掉榜返回 None）。",
           "params": [
             {
@@ -21140,6 +21249,7 @@
           "method": "nev_weekly",
           "cn": "新势力周销量",
           "composite": false,
+          "group": "行业与高频景气",
           "desc": "新势力周销量按品牌取值（field=sales/rank；当期无行返回 None）。",
           "params": [
             {
@@ -21203,6 +21313,7 @@
           "method": "avc_monthly",
           "cn": "奥维家电月度",
           "composite": false,
+          "group": "行业与高频景气",
           "desc": "奥维家电品类月度取值（field=volume/volume_yoy/value/value_yoy）。",
           "params": [
             {
@@ -21269,6 +21380,7 @@
           "method": "chinaiol_monthly",
           "cn": "家电产销月度",
           "composite": false,
+          "group": "行业与高频景气",
           "desc": "家电产销月度取值（field=volume=内销量/volume_yoy/value=内销额/value_yoy）。",
           "params": [
             {
@@ -21335,6 +21447,7 @@
           "method": "cpca_top",
           "cn": "乘联会厂商排行",
           "composite": false,
+          "group": "行业与高频景气",
           "desc": "乘联会厂商排行取值（如 field=wholesale；掉榜返回 None）。",
           "params": [
             {
@@ -21398,6 +21511,7 @@
           "method": "phone_share",
           "cn": "手机品牌周份额",
           "composite": false,
+          "group": "行业与高频景气",
           "desc": "手机品牌周份额取值（field=share/rank，披露原值；掉榜返回 None）。",
           "params": [
             {
@@ -21461,6 +21575,7 @@
           "method": "reserves",
           "cn": "储备项清单",
           "composite": false,
+          "group": "储备资产",
           "desc": "储备项清单（DataFrame；含可用性——sdr/total 上游无生产者标 available=False）。",
           "params": [],
           "intro": [
@@ -21583,6 +21698,7 @@
           "method": "reserves_history",
           "cn": "储备时序",
           "composite": false,
+          "group": "储备资产",
           "desc": "储备时序（DataFrame，date 升序）。",
           "params": [
             {
@@ -21706,6 +21822,7 @@
           "method": "reserves_asof",
           "cn": "储备最新值",
           "composite": false,
+          "group": "储备资产",
           "desc": "储备最新值（dict；无数据返回 None——不返回 0 冒充）。",
           "params": [
             {
@@ -21797,6 +21914,7 @@
           "method": "calendar",
           "cn": "全球财经日历",
           "composite": false,
+          "group": "中国宏观",
           "desc": "全球财经日历——经济数据公布、重大事件、交易所休市与专题会议（DataFrame，date 升序）。",
           "params": [
             {
@@ -22089,6 +22207,7 @@
           "method": "rate",
           "cn": "最新汇率",
           "composite": false,
+          "group": "汇率",
           "desc": "最新汇率（dict：ccy/date/middle/buy/cash_buy；无数据返回 None）。",
           "params": [
             {
@@ -22192,6 +22311,7 @@
           "method": "history",
           "cn": "汇率日线",
           "composite": false,
+          "group": "汇率",
           "desc": "汇率日线（DataFrame，date 升序）。",
           "params": [
             {
@@ -22324,6 +22444,7 @@
           "method": "bars",
           "cn": "汇率区间日线",
           "composite": false,
+          "group": "汇率",
           "desc": "汇率区间日线（DataFrame，date 升序）。",
           "params": [
             {
@@ -22474,6 +22595,7 @@
           "method": "list",
           "cn": "在库币种清单",
           "composite": false,
+          "group": "汇率",
           "desc": "在库币种清单（DataFrame：ccy/date/middle）。",
           "params": [],
           "intro": [
@@ -22588,6 +22710,7 @@
           "method": "topics",
           "cn": "美宏观主题树",
           "composite": false,
+          "group": "美国宏观",
           "desc": "精选主题树（DataFrame：topic/name/series；11 主题合计 88 条序列）。",
           "params": [],
           "intro": [
@@ -22730,6 +22853,7 @@
           "method": "search",
           "cn": "美宏观序列检索",
           "composite": false,
+          "group": "美国宏观",
           "desc": "在精选序列内检索（DataFrame：id/title_zh/blurb_zh/topic）。",
           "params": [
             {
@@ -22835,6 +22959,7 @@
           "method": "series_meta",
           "cn": "美宏观序列元信息",
           "composite": false,
+          "group": "美国宏观",
           "desc": "序列元信息（dict：id/title/title_zh/units/frequency_short/status/has_data/…）。",
           "params": [
             {
@@ -22984,6 +23109,7 @@
           "method": "points",
           "cn": "美宏观序列点（升序）",
           "composite": false,
+          "group": "美国宏观",
           "desc": "序列点（DataFrame，date 升序=旧→新；空值已跳过不补 0）。",
           "params": [
             {
@@ -23146,6 +23272,7 @@
           "method": "audit",
           "cn": "审计意见",
           "composite": false,
+          "group": "三大报表",
           "desc": "审计意见（按年报，返回 {年份: 意见}；cn）。",
           "params": [
             {
@@ -23219,6 +23346,7 @@
           "method": "ops",
           "cn": "经营域二维表卡（产销/产能/储量/采购/客户）",
           "composite": false,
+          "group": "经营分部",
           "desc": "经营域二维表卡：年报经营数据（产销/产能/储量/采购/客户等）→ dict。",
           "params": [
             {
@@ -23556,6 +23684,7 @@
           "method": "ops_domains",
           "cn": "经营域目录（年报经营数据入册面）",
           "composite": false,
+          "group": "经营分部",
           "desc": "经营域目录（年报经营数据入册面）→ 行列表。",
           "params": [],
           "intro": [
@@ -23760,6 +23889,7 @@
           "method": "balance",
           "cn": "资产负债表",
           "composite": true,
+          "group": "三大报表",
           "desc": "资产负债表（fin_balance 宽表；cn/hk/us）→ DataFrame（k=科目原文，vals=各期值）。",
           "params": [
             {
@@ -23936,6 +24066,7 @@
           "method": "cashflow",
           "cn": "现金流量表",
           "composite": true,
+          "group": "三大报表",
           "desc": "现金流量表（fin_cashflow 宽表；cn/hk/us）→ DataFrame（k=科目原文，vals=各期值）。",
           "params": [
             {
@@ -24114,6 +24245,7 @@
           "method": "income",
           "cn": "利润表",
           "composite": true,
+          "group": "三大报表",
           "desc": "利润表（fin_income 宽表；cn/hk/us）→ DataFrame（k=科目原文，vals=各期值）。",
           "params": [
             {
@@ -24292,6 +24424,7 @@
           "method": "indicators",
           "cn": "主要指标",
           "composite": true,
+          "group": "三大报表",
           "desc": "主要指标（fin_indicator 宽表；cn/hk/us）→ DataFrame（k=指标原文，vals=各期值）。",
           "params": [
             {
@@ -24470,6 +24603,7 @@
           "method": "notes",
           "cn": "财报附注明细",
           "composite": true,
+          "group": "三大报表",
           "desc": "财报附注明细：某科目某报告期的已提取附注（A 股）→ dict。",
           "params": [
             {
@@ -24530,6 +24664,7 @@
           "method": "notes_index",
           "cn": "财报附注覆盖角标",
           "composite": true,
+          "group": "三大报表",
           "desc": "财报附注覆盖角标：该司哪些科目哪些期有附注（A 股）→ DataFrame。",
           "params": [
             {
@@ -24599,6 +24734,7 @@
           "method": "policies",
           "cn": "会计政策卡",
           "composite": true,
+          "group": "三大报表",
           "desc": "会计政策卡：某期全套政策卡 + 全期历史卡（A 股，年报期）→ dict。",
           "params": [
             {
@@ -25201,6 +25337,7 @@
           "method": "products",
           "cn": "分产品收入构成",
           "composite": false,
+          "group": "经营分部",
           "desc": "分产品/商品收入构成（行按收入降序）。",
           "params": [
             {
@@ -25332,6 +25469,7 @@
           "method": "business",
           "cn": "分业务收入构成",
           "composite": false,
+          "group": "经营分部",
           "desc": "分业务线收入构成（行按收入降序）。",
           "params": [
             {
@@ -25463,6 +25601,7 @@
           "method": "region",
           "cn": "境内外分部",
           "composite": false,
+          "group": "经营分部",
           "desc": "境内外分部。clean 口径返回 MAP（domestic/overseas 各含 tr/pct/margin/yoy），",
           "params": [
             {
@@ -25580,6 +25719,7 @@
           "method": "income",
           "cn": "主营标签占比",
           "composite": false,
+          "group": "经营分部",
           "desc": "主营标签占比（name + ratio 小数；tr/cost 恒 0，margin 为 None）。",
           "params": [
             {
@@ -25704,6 +25844,7 @@
           "method": "snapshot",
           "cn": "分部截面快照",
           "composite": false,
+          "group": "经营分部",
           "desc": "四维合并快照：{overview, income, region, product, business, coverage}。",
           "params": [
             {
@@ -26042,6 +26183,7 @@
           "method": "coverage",
           "cn": "分部披露覆盖度",
           "composite": false,
+          "group": "经营分部",
           "desc": "各维是否有数据（has_income/has_region/has_products/has_business 布尔）。",
           "params": [
             {
@@ -26137,6 +26279,7 @@
           "method": "periods",
           "cn": "分部可用报告期",
           "composite": false,
+          "group": "经营分部",
           "desc": "清洗口径可用报告期（{clean_last, clean_last_q4}）。",
           "params": [
             {
@@ -26227,6 +26370,7 @@
           "method": "hist_stats",
           "cn": "估值历史统计",
           "composite": false,
+          "group": "估值",
           "desc": "估值指标的历史统计与每日序列（PE=TTM 口径；pr=市赚率 pr_base）。",
           "params": [
             {
@@ -26348,6 +26492,7 @@
           "method": "daily_basic",
           "cn": "个股每日估值序列",
           "composite": false,
+          "group": "估值",
           "desc": "个股每日估值序列（服务端物化宽表 ``valuation_daily``，仅 CN）。",
           "params": [
             {
@@ -26498,6 +26643,7 @@
           "method": "daily_basic_multi",
           "cn": "多票每日估值序列",
           "composite": false,
+          "group": "估值",
           "desc": "多票每日估值序列（一次 eval，行合同与 ``daily_basic`` 完全一致）。",
           "params": [
             {
@@ -26660,6 +26806,7 @@
           "method": "daily_basic_coverage",
           "cn": "估值序列可用范围",
           "composite": false,
+          "group": "估值",
           "desc": "可用日期范围发现（不拉序列，只取一个日窗口的元数据）。",
           "params": [
             {
@@ -26764,6 +26911,7 @@
           "method": "query_forecast",
           "cn": "机构盈利预测",
           "composite": false,
+          "group": "盈利预测与研报",
           "desc": "机构盈利预测（逐年 EPS/PE，A=实际 E=预测）。",
           "params": [
             {
@@ -27353,6 +27501,7 @@
           "method": "query_forecast_detail",
           "cn": "盈利预测明细",
           "composite": false,
+          "group": "盈利预测与研报",
           "desc": "盈利预测明细（机构/研究员/归母净利/评级）。",
           "params": [
             {
@@ -27942,6 +28091,7 @@
           "method": "query_rating",
           "cn": "评级统计",
           "composite": false,
+          "group": "盈利预测与研报",
           "desc": "评级统计（综合评级与买卖家数按窗口）。",
           "params": [
             {
@@ -28101,6 +28251,7 @@
           "method": "query_reports",
           "cn": "个股研报",
           "composite": false,
+          "group": "盈利预测与研报",
           "desc": "研报列表（个股 / 行业 / 策略 / 宏观四腿，标题/机构/报告链接）。",
           "params": [
             {
@@ -28311,6 +28462,7 @@
           "method": "get",
           "cn": "取单个指标",
           "composite": false,
+          "group": "财务指标",
           "desc": "取单个指标当前值，如 cli.indicator.get(\"600519\", \"$PE_TTM_LAST\")。",
           "params": [
             {
@@ -28395,6 +28547,7 @@
           "method": "metrics",
           "cn": "批量取指标",
           "composite": false,
+          "group": "财务指标",
           "desc": "批量取多个指标当前值，返回 {code: value}（精选/台账码带换算与量级守护）。",
           "params": [
             {
@@ -28488,6 +28641,7 @@
           "method": "basic",
           "cn": "每日估值当前截面",
           "composite": false,
+          "group": "财务指标",
           "desc": "每日估值当前截面：``pe_ttm`` / ``pb`` / ``turnover_rate`` / ``total_mv``。",
           "params": [
             {
@@ -28555,6 +28709,7 @@
           "method": "financials",
           "cn": "财务指标当前截面",
           "composite": false,
+          "group": "财务指标",
           "desc": "财务指标当前截面：``roe_ttm`` / ``roe_avg`` / ``eps_ttm``。",
           "params": [
             {
@@ -28620,6 +28775,7 @@
           "method": "history",
           "cn": "指标多期序列",
           "composite": false,
+          "group": "财务指标",
           "desc": "指标多期序列（基本面深度指标通用底座）→ DataFrame 长表。",
           "params": [
             {
@@ -28669,7 +28825,7 @@
             }
           ],
           "intro": [
-            "专业版基本面子页（盈利能力/成长分析/债务安全/现金流量/运营能力等） 与主要指标图表的数据底座：按报告期轴（年报轴/季报轴）对任意目录内 指标码取多期序列。行 = 期次 × 码（长表，`period` 升序），每行 `period/end_date/code/value/units`；`units` 是该码的口径标签 （ratio=小数、money=元、multiple=倍、days=天……台账登记码为换算后 基础单位）；值为 nil 的期**不出行**（缺行=该期无值，nil-not-zero）。",
+            "专业版基本面子页（盈利能力/成长分析/债务安全/现金流量/运营能力等） 与主要指标图表的数据底座：按报告期轴（年报轴/季报轴）对任意目录内 指标码取多期序列。行 = 期次 × 码（长表，`period` 升序），每行 `period/end_date/code/metric_value/units`；`units` 是该码的口径标签 （ratio=小数、money=元、multiple=倍、days=天……台账登记码为换算后 基础单位）；值为 nil 的期**不出行**（缺行=该期无值，nil-not-zero）。",
             "拒绝的码（滑期恒定=静默错数据，上游+SDK 双层拦）：`_LAST` 截面码、 分位码（`$PCT_*`）、窗口平均码（`$ROE_AVG3` 等）、一致预期/DCF 现值码（`$FC_*`/`$DCF2*`）、行业/指数聚合码（scope!=stock）。 `$PR_AVG` 这类含窗口成分的快照码随期可返回，但跨期口径未经逐码 认证，谨慎用于时间序列。"
           ],
           "returns": {
@@ -28689,10 +28845,22 @@
                 "desc": "报告日 YYYY-MM-DD"
               },
               {
-                "name": "values",
-                "type": "object",
+                "name": "code",
+                "type": "string",
                 "unit": null,
-                "desc": "指标值映射（键=$指标码，随入参 codes 变化；nil 不出键=该期无值；率=小数/额=元/量=股，门面逐码台账换算并附 units 列）"
+                "desc": "指标码（$ 前缀）"
+              },
+              {
+                "name": "metric_value",
+                "type": "float",
+                "unit": null,
+                "desc": "指标值（率=小数/额=元/量=股，门面逐码台账换算后口径；native=True 保留上游原值）"
+              },
+              {
+                "name": "units",
+                "type": "string",
+                "unit": null,
+                "desc": "值口径标签（ratio/money/shares/days/multiple…，units 列随行附）"
               }
             ]
           },
@@ -28702,6 +28870,7 @@
             "缓存 m_mhist:v1:{sym}:{freq}:{n}:{codes}:{asof}（asof=该票最新报告日），新披露自然失效",
             "成本实测（600519，2026-12-07）：10 码×14 期 1,176 EC（cn）/ 2,599 EC（hk），≈8–13 EC/值；40 码×15 年约 6k EC",
             "值为 nil 的码不出键（缺行=nil，不补 0）；亏损期 PE 无值与无数据同形",
+            "native 上游形态为期次行 {period, end_date, values{码:原值}}（values=动态键容器，键随入参 codes 变化，INTERFACE_SPEC §2.3）；门面默认展开为长表并附 units 列",
             "CN 专属码（如 $SALARY_TOTAL）在 hk/us 会话未注册会报错；码的市场可用性随上游注册"
           ],
           "when_to_use": [
@@ -28734,6 +28903,63 @@
               "mode": "call",
               "market": "cn"
             }
+          },
+          "sample": {
+            "key": "indicator.history",
+            "kwargs": {
+              "symbol": "600519",
+              "codes": [
+                "$PE_TTM",
+                "$ROE_TTM"
+              ]
+            },
+            "ec": 117.0,
+            "captured_at": "2026-12-08",
+            "shape_fp": "c2ef5aa4748d",
+            "result": [
+              {
+                "period": "2023",
+                "end_date": "2023-12-31",
+                "code": "$PE_TTM",
+                "metric_value": 29.01216751355013,
+                "units": "multiple"
+              },
+              {
+                "period": "2023",
+                "end_date": "2023-12-31",
+                "code": "$ROE_TTM",
+                "metric_value": 0.3419,
+                "units": "ratio"
+              },
+              {
+                "period": "2024",
+                "end_date": "2024-12-31",
+                "code": "$PE_TTM",
+                "metric_value": 22.202094404756807,
+                "units": "multiple"
+              },
+              {
+                "period": "2024",
+                "end_date": "2024-12-31",
+                "code": "$ROE_TTM",
+                "metric_value": 0.3602,
+                "units": "ratio"
+              },
+              {
+                "period": "2025",
+                "end_date": "2025-12-31",
+                "code": "$PE_TTM",
+                "metric_value": 20.94995248926983,
+                "units": "multiple"
+              },
+              {
+                "period": "2025",
+                "end_date": "2025-12-31",
+                "code": "$ROE_TTM",
+                "metric_value": 0.32530000000000003,
+                "units": "ratio"
+              }
+            ]
           }
         }
       ],
@@ -28758,6 +28984,7 @@
           "method": "list",
           "cn": "单票公告列表",
           "composite": false,
+          "group": "公告",
           "desc": "单票公告列表（DataFrame：date/title/type/url/pdf_url，date 升序）。",
           "params": [
             {
@@ -28977,6 +29204,7 @@
           "method": "recent",
           "cn": "全市场近期公告",
           "composite": false,
+          "group": "公告",
           "desc": "全市场近期公告（DataFrame：date/title/type/symbol/url，date 升序；cn/hk）。",
           "params": [
             {
@@ -29186,6 +29414,7 @@
           "method": "by_category",
           "cn": "按类别查公告",
           "composite": false,
+          "group": "公告",
           "desc": "按类别查公告（DataFrame，date 升序；如 \"回购\"；cn/hk）。",
           "params": [
             {
@@ -29395,6 +29624,7 @@
           "method": "find",
           "cn": "按日期区间查公告",
           "composite": false,
+          "group": "公告",
           "desc": "按日期区间查单票公告（DataFrame，date 升序；begin/end 均含当日，YYYY-MM-DD）。",
           "params": [
             {
@@ -29590,6 +29820,7 @@
           "method": "on_date",
           "cn": "指定日期全市场公告",
           "composite": false,
+          "group": "公告",
           "desc": "指定日期的全市场公告（DataFrame；date 格式 YYYY-MM-DD；cn/hk）。",
           "params": [
             {
@@ -29799,6 +30030,7 @@
           "method": "read_text",
           "cn": "公告正文读取",
           "composite": false,
+          "group": "公告",
           "desc": "公告正文读取（纯读；未就绪不入队，不触发入队/生成）。",
           "params": [
             {
@@ -29962,6 +30194,7 @@
           "method": "has_buyback",
           "cn": "窗口内有回购",
           "composite": false,
+          "group": "公告",
           "desc": "窗口内是否有回购公告。",
           "params": [
             {
@@ -30032,6 +30265,7 @@
           "method": "has_reduction",
           "cn": "窗口内有减持",
           "composite": false,
+          "group": "公告",
           "desc": "窗口内是否有减持公告。",
           "params": [
             {
@@ -30102,6 +30336,7 @@
           "method": "categories",
           "cn": "公告类目键列表",
           "composite": false,
+          "group": "公告",
           "desc": "公告类目键列表（14 类目，含简繁对照；配合 category_regex / type_regex 参数）。",
           "params": [],
           "intro": [
@@ -30160,6 +30395,7 @@
           "method": "category_regex",
           "cn": "公告类目匹配正则",
           "composite": false,
+          "group": "公告",
           "desc": "公告类目键 → 匹配正则（未知键原样透传，可直接传自定义正则）。",
           "params": [
             {
@@ -30236,6 +30472,7 @@
           "method": "list",
           "cn": "定期报告列表",
           "composite": false,
+          "group": "披露文件与财报原文",
           "desc": "定期报告列表（报告期/标题/PDF 链接）。",
           "params": [
             {
@@ -30389,6 +30626,7 @@
           "method": "latest",
           "cn": "最新定期报告",
           "composite": false,
+          "group": "披露文件与财报原文",
           "desc": "最新一条定期报告。",
           "params": [
             {
@@ -30512,6 +30750,7 @@
           "method": "search",
           "cn": "PDF 文档检索",
           "composite": false,
+          "group": "披露文件与财报原文",
           "desc": "检索 PDF 文档元数据（不含正文；按更新时间降序）。",
           "params": [
             {
@@ -30910,6 +31149,7 @@
           "method": "read_text",
           "cn": "读 PDF 提取正文",
           "composite": false,
+          "group": "披露文件与财报原文",
           "desc": "读 PDF 提取正文（前 4000 字预览；纯读，未就绪不入队）。",
           "params": [
             {
@@ -31034,6 +31274,7 @@
           "method": "read_markdown",
           "cn": "读财报 markdown/经营评述",
           "composite": false,
+          "group": "披露文件与财报原文",
           "desc": "读财报 markdown 挂接 / 经营评述。",
           "params": [
             {
@@ -31182,6 +31423,7 @@
           "method": "status",
           "cn": "PDF 文档状态",
           "composite": false,
+          "group": "披露文件与财报原文",
           "desc": "文档转换状态（status/convert_policy/kind/has_markdown/task）。",
           "params": [
             {
@@ -31309,6 +31551,7 @@
           "method": "find_by_url",
           "cn": "按原文链接定位文档",
           "composite": false,
+          "group": "披露文件与财报原文",
           "desc": "按原文链接定位文档行（无则 None）。",
           "params": [
             {
@@ -31511,6 +31754,7 @@
           "method": "find_by_key",
           "cn": "按文档键定位文档",
           "composite": false,
+          "group": "披露文件与财报原文",
           "desc": "按文档键定位文档行（无则 None）。",
           "params": [
             {
@@ -31730,6 +31974,7 @@
           "method": "yjyg",
           "cn": "业绩预告历史",
           "composite": false,
+          "group": "业绩预告与披露节奏",
           "desc": "业绩预告历史（净利/扣非/营收区间 + 同比 + 修正轨迹）。",
           "params": [
             {
@@ -32031,6 +32276,7 @@
           "method": "yjyg_latest",
           "cn": "最新业绩预告",
           "composite": false,
+          "group": "业绩预告与披露节奏",
           "desc": "最新业绩预告。",
           "params": [
             {
@@ -32221,6 +32467,7 @@
           "method": "yjkb",
           "cn": "业绩快报历史",
           "composite": false,
+          "group": "业绩预告与披露节奏",
           "desc": "业绩快报历史。",
           "params": [
             {
@@ -32422,6 +32669,7 @@
           "method": "yjkb_latest",
           "cn": "最新业绩快报",
           "composite": false,
+          "group": "业绩预告与披露节奏",
           "desc": "最新业绩快报。",
           "params": [
             {
@@ -32570,6 +32818,7 @@
           "method": "disclosure_history",
           "cn": "历史预约披露",
           "composite": false,
+          "group": "业绩预告与披露节奏",
           "desc": "历史财报预约披露（报告期/计划披露日/实际日）。",
           "params": [
             {
@@ -32712,6 +32961,7 @@
           "method": "next_disclosure",
           "cn": "下次预约披露",
           "composite": false,
+          "group": "业绩预告与披露节奏",
           "desc": "下次财报预约披露。",
           "params": [
             {
@@ -32841,6 +33091,7 @@
           "method": "history",
           "cn": "分红历史",
           "composite": false,
+          "group": "分红派息",
           "desc": "分红历史明细 → DataFrame（ex_date 升序；dps=元/股、payout_ratio=小数）。",
           "params": [
             {
@@ -33104,6 +33355,7 @@
           "method": "last",
           "cn": "最近一次分红",
           "composite": false,
+          "group": "分红派息",
           "desc": "最近一次分红（dict，无数据返回 None），字段与 ``history`` 列一致。",
           "params": [
             {
@@ -33261,6 +33513,7 @@
           "method": "dps",
           "cn": "财报期每股分红",
           "composite": false,
+          "group": "分红派息",
           "desc": "财报期每股分红（元/股）。",
           "params": [
             {
@@ -33322,6 +33575,7 @@
           "method": "window_stats",
           "cn": "窗口分红统计",
           "composite": false,
+          "group": "分红派息",
           "desc": "窗口统计（单次请求）：{\"dps\": 每股股利合计(元/股), \"total\": 总分红(元), \"count\": 次数}。",
           "params": [
             {
@@ -33398,6 +33652,7 @@
           "method": "snapshot",
           "cn": "股息快照（LYR/分位/趋势）",
           "composite": false,
+          "group": "分红派息",
           "desc": "股息快照（MAP：TTM/LYR/3 年均值/分位/趋势标记；率均为小数）。",
           "params": [
             {
@@ -33594,6 +33849,7 @@
           "method": "yield_ttm",
           "cn": "TTM 股息率",
           "composite": false,
+          "group": "分红派息",
           "desc": "TTM 股息率（小数，0.0396 = 3.96%；= TTM 分红总额 / 最新市值）。",
           "params": [
             {
@@ -33657,6 +33913,7 @@
           "method": "payout_ttm",
           "cn": "TTM 派息率",
           "composite": false,
+          "group": "分红派息",
           "desc": "TTM 派息率（小数，0.799 = 79.9%；= TTM 分红 / 归母净利 TTM）。",
           "params": [
             {
@@ -33720,6 +33977,7 @@
           "method": "screen_quality",
           "cn": "分红质量优筛选",
           "composite": false,
+          "group": "分红派息",
           "desc": "分红质量优（高股息 + 派息可持续，阈值可调）。",
           "params": [
             {
@@ -33802,6 +34060,7 @@
           "method": "screen_high_yield",
           "cn": "高股息筛选",
           "composite": false,
+          "group": "分红派息",
           "desc": "高股息（min_yield 为小数，如 0.04 = 4%）。",
           "params": [
             {
@@ -33870,6 +34129,7 @@
           "method": "screen_undervalued_yield",
           "cn": "低估+高股息筛选",
           "composite": false,
+          "group": "分红派息",
           "desc": "低估 + 高股息（min_yield 为小数；min_pct 为低估值百分位门槛）。",
           "params": [
             {
@@ -33945,6 +34205,7 @@
           "method": "rating",
           "cn": "全市场收息排行",
           "composite": false,
+          "group": "分红派息",
           "desc": "全市场收息排行 → 信封 ``{ok, as_of, data.rows, meta}``。",
           "params": [
             {
@@ -34741,6 +35002,7 @@
           "method": "rating_all",
           "cn": "收息排行·全量（重）",
           "composite": false,
+          "group": "分红派息",
           "desc": "全市场收息排行·全量（无 top_n 上限）→ 原生信封 MAP。",
           "params": [
             {
@@ -35490,6 +35752,7 @@
           "method": "calendar",
           "cn": "分红日历",
           "composite": false,
+          "group": "分红派息",
           "desc": "分红日历 → 信封 ``{ok, as_of, data.events, data.stocks, meta}``。",
           "params": [
             {
@@ -35641,6 +35904,7 @@
           "method": "decomp",
           "cn": "持有收益拆解",
           "composite": false,
+          "group": "分红派息",
           "desc": "N 年持有收益拆解（≤10 票批量）→ 信封 ``{ok, as_of, data.items, meta}``。",
           "params": [
             {
@@ -36079,6 +36343,7 @@
           "method": "decomp_one",
           "cn": "持有收益拆解（单票）",
           "composite": false,
+          "group": "分红派息",
           "desc": "单票 N 年持有收益拆解 → 原生 MAP（成功 19 键，不套信封）。",
           "params": [
             {
@@ -36367,6 +36632,7 @@
           "method": "diagnose",
           "cn": "收息诊断",
           "composite": true,
+          "group": "分红派息",
           "desc": "收息诊断（原生批量）→ 信封 ``{ok, as_of, data.items, meta}``。",
           "params": [
             {
@@ -36612,6 +36878,7 @@
           "method": "query_holder10",
           "cn": "最新一期十大股东",
           "composite": false,
+          "group": "股本与质押",
           "desc": "最新一期十大股东（holder_name/hold_num/hold_num_ratio）。",
           "params": [
             {
@@ -36727,6 +36994,7 @@
           "method": "query_holder10_history",
           "cn": "十大流通股东多期历史",
           "composite": false,
+          "group": "股本与质押",
           "desc": "十大流通股东多期历史（含加仓/减仓/新进/不变三件套）→ DataFrame。",
           "params": [
             {
@@ -36852,6 +37120,95 @@
               "mode": "call",
               "market": "cn"
             }
+          },
+          "sample": {
+            "key": "equity.query_holder10_history",
+            "kwargs": {
+              "symbol": "600519"
+            },
+            "ec": 179.0,
+            "captured_at": "2026-12-08",
+            "shape_fp": "56c54a33f40d",
+            "result": [
+              {
+                "end_date": "2026-09-30",
+                "hold_market_cap": 6455073066.42,
+                "hold_num": 5128691,
+                "hold_num_change": -455206.0,
+                "hold_ratio": 0.00410268497344,
+                "hold_ratio_qoq": -0.0815212028,
+                "hold_state": "减仓",
+                "holder_name": "中国人寿保险股份有限公司-传统-普通保险产品-005L-CT001沪",
+                "rank": 5,
+                "shares_type": "A股",
+                "total_shares": null
+              },
+              {
+                "end_date": "2026-09-30",
+                "hold_market_cap": 6202953859.74,
+                "hold_num": 4928377,
+                "hold_num_change": 365918.0,
+                "hold_ratio": 0.00394244423409,
+                "hold_ratio_qoq": 0.0802019262,
+                "hold_state": "加仓",
+                "holder_name": "中国银行股份有限公司-招商中证白酒指数分级证券投资基金",
+                "rank": 6,
+                "shares_type": "A股",
+                "total_shares": null
+              },
+              {
+                "end_date": "2026-09-30",
+                "hold_market_cap": 5127469362.84,
+                "hold_num": 4073882,
+                "hold_num_change": null,
+                "hold_ratio": 0.00325889285687,
+                "hold_ratio_qoq": null,
+                "hold_state": "不变",
+                "holder_name": "国丰兴华(北京)私募基金管理有限公司-鸿鹄志远(上海)私募投资基金有限公司",
+                "rank": 7,
+                "shares_type": "A股",
+                "total_shares": null
+              },
+              {
+                "end_date": "2026-09-30",
+                "hold_market_cap": 5070793704.24,
+                "hold_num": 4028852,
+                "hold_num_change": null,
+                "hold_ratio": 0.00322287120839,
+                "hold_ratio_qoq": null,
+                "hold_state": "不变",
+                "holder_name": "华泰证券资管-华泰新启元FOF单一资产管理计划-华泰价值睿远单一资产管理计划",
+                "rank": 8,
+                "shares_type": "A股",
+                "total_shares": null
+              },
+              {
+                "end_date": "2026-09-30",
+                "hold_market_cap": 4692131584.14,
+                "hold_num": 3727997,
+                "hold_num_change": 12000.0,
+                "hold_ratio": 0.00298220291941,
+                "hold_ratio_qoq": 0.0032292813999999998,
+                "hold_state": "加仓",
+                "holder_name": "大成基金-大成基金启盛FOF单一资产管理计划-大成基金恒鑫单一资产管理计划",
+                "rank": 9,
+                "shares_type": "A股",
+                "total_shares": null
+              },
+              {
+                "end_date": "2026-09-30",
+                "hold_market_cap": 4389084836.4,
+                "hold_num": 3487220,
+                "hold_num_change": null,
+                "hold_ratio": 0.00278959389308,
+                "hold_ratio_qoq": null,
+                "hold_state": "不变",
+                "holder_name": "贵州金融控股集团有限责任公司(贵州贵民投资集团有限责任公司)",
+                "rank": 10,
+                "shares_type": "A股",
+                "total_shares": null
+              }
+            ]
           }
         },
         {
@@ -36860,6 +37217,7 @@
           "method": "query_holdernum",
           "cn": "最新股东户数",
           "composite": false,
+          "group": "股本与质押",
           "desc": "最新股东户数（end_date/holder_total_num/hold_focus/avg_hold_amt 单行）。",
           "params": [
             {
@@ -36996,6 +37354,7 @@
           "method": "query_holdernum_history",
           "cn": "股东户数历史",
           "composite": false,
+          "group": "股本与质押",
           "desc": "股东户数历史序列（end_date 升序；比例=小数，户数=户，金额=元）。",
           "params": [
             {
@@ -37206,6 +37565,7 @@
           "method": "query_pledge_detail",
           "cn": "主要股东质押明细",
           "composite": false,
+          "group": "股本与质押",
           "desc": "主要股东质押明细（质押家数/数量/比例/状态）。",
           "params": [
             {
@@ -37379,6 +37739,7 @@
           "method": "query_pledge_summary",
           "cn": "公司质押比例",
           "composite": false,
+          "group": "股本与质押",
           "desc": "公司质押比例时序（trade_date/pledge_ratio/质押股数/质押市值）。",
           "params": [
             {
@@ -37596,6 +37957,7 @@
           "method": "query_pledge_market",
           "cn": "市场整体质押",
           "composite": false,
+          "group": "股本与质押",
           "desc": "市场整体质押（全市场两融式时序，不传标的）。",
           "params": [
             {
@@ -37768,6 +38130,7 @@
           "method": "query_pledge_industry",
           "cn": "行业质押比例",
           "composite": false,
+          "group": "股本与质押",
           "desc": "行业质押比例（全市场按行业，不传标的）。",
           "params": [
             {
@@ -37940,6 +38303,7 @@
           "method": "query_pledge_org",
           "cn": "质押机构分布",
           "composite": false,
+          "group": "股本与质押",
           "desc": "质押机构分布（质权人类型维度，不传标的）。",
           "params": [
             {
@@ -38112,6 +38476,7 @@
           "method": "query_institution_detail",
           "cn": "机构持股明细",
           "composite": false,
+          "group": "机构与北向持仓",
           "desc": "机构持股明细（机构 × 报告期持股数/市值/占比）。",
           "params": [
             {
@@ -38254,6 +38619,7 @@
           "method": "query_institution_summary",
           "cn": "机构持仓占比",
           "composite": false,
+          "group": "机构与北向持仓",
           "desc": "机构持仓占比时序（机构家数/合计占比/环比变动）。",
           "params": [
             {
@@ -38405,6 +38771,7 @@
           "method": "query_hgt",
           "cn": "沪港通持股",
           "composite": false,
+          "group": "机构与北向持仓",
           "desc": "沪港通持股（机构/持股数/市值/占比变动）。",
           "params": [
             {
@@ -38574,6 +38941,7 @@
           "method": "query_national_team",
           "cn": "国家队持股",
           "composite": false,
+          "group": "机构与北向持仓",
           "desc": "国家队持股（证券主体 × 报告期持股占比）。",
           "params": [
             {
@@ -38694,6 +39062,7 @@
           "method": "query_release",
           "cn": "限售解禁日程",
           "composite": false,
+          "group": "解禁回购与重大事项",
           "desc": "限售解禁日程（解禁日期/数量/占比/类型）。",
           "params": [
             {
@@ -38812,6 +39181,7 @@
           "method": "query_release_batches",
           "cn": "限售解禁批次明细",
           "composite": false,
+          "group": "解禁回购与重大事项",
           "desc": "限售解禁批次明细（厚口径：解禁市值/当日价/20日涨跌/持有人数）。",
           "params": [
             {
@@ -39064,6 +39434,7 @@
           "method": "query_release_holders",
           "cn": "历史解禁股东（前N大）",
           "composite": false,
+          "group": "解禁回购与重大事项",
           "desc": "历史解禁股东（前 N 大，按新增上市股份降序）。",
           "params": [
             {
@@ -39223,6 +39594,7 @@
           "method": "query_buyback_plan",
           "cn": "回购方案全览",
           "composite": false,
+          "group": "解禁回购与重大事项",
           "desc": "回购方案全览（进度/价格上限/金额上限/起始日）。",
           "params": [
             {
@@ -39414,6 +39786,7 @@
           "method": "query_buyback_detail",
           "cn": "回购执行明细",
           "composite": false,
+          "group": "解禁回购与重大事项",
           "desc": "回购执行明细单行（已回购股数/金额/公告日）。",
           "params": [
             {
@@ -39510,6 +39883,7 @@
           "method": "buyback_snapshot",
           "cn": "回购六口径快照",
           "composite": false,
+          "group": "解禁回购与重大事项",
           "desc": "回购六口径快照（exec/plan × 近1年/累计 × 含/不含注销式）。",
           "params": [
             {
@@ -39622,6 +39996,7 @@
           "method": "query_reorg",
           "cn": "并购重组",
           "composite": false,
+          "group": "解禁回购与重大事项",
           "desc": "并购重组（进度/交易金额/公告日）。",
           "params": [
             {
@@ -39851,6 +40226,7 @@
           "method": "query_related_trade",
           "cn": "关联交易",
           "composite": false,
+          "group": "解禁回购与重大事项",
           "desc": "关联交易（关联方/交易金额/公告日）。",
           "params": [
             {
@@ -40056,6 +40432,7 @@
           "method": "query_concert",
           "cn": "一致行动人",
           "composite": false,
+          "group": "股本与质押",
           "desc": "一致行动人（组合名称/合计持股比例）。",
           "params": [
             {
@@ -40237,6 +40614,7 @@
           "method": "query_guarantee",
           "cn": "对外担保",
           "composite": false,
+          "group": "解禁回购与重大事项",
           "desc": "对外担保（担保方/金额/是否履行完毕）。",
           "params": [
             {
@@ -40454,6 +40832,7 @@
           "method": "query_litigation",
           "cn": "诉讼记录",
           "composite": false,
+          "group": "解禁回购与重大事项",
           "desc": "诉讼记录（案名/涉案金额/原告/被告）。",
           "params": [
             {
@@ -40683,6 +41062,7 @@
           "method": "query_violation",
           "cn": "违规处罚",
           "composite": false,
+          "group": "解禁回购与重大事项",
           "desc": "违规处罚（类型/处分/罚款金额）。",
           "params": [
             {
@@ -40864,6 +41244,7 @@
           "method": "query_executives",
           "cn": "高管名册",
           "composite": false,
+          "group": "高管与员工",
           "desc": "高管名册（姓名/职务/薪酬/持股/履历/角色位）。",
           "params": [
             {
@@ -41048,17 +41429,30 @@
             "kwargs": {
               "symbol": "600519"
             },
-            "ec": 2550.0,
+            "ec": 171.0,
+            "captured_at": "2026-12-08",
+            "shape_fp": "d5854141c0b8",
             "result": [
               {
                 "age": 54,
                 "birth_year": 1972,
                 "high_degree": "硕士",
+                "hold_market_cap": null,
                 "hold_num": null,
+                "hold_ratio": null,
+                "incumbent_date": "2025-11-28",
                 "incumbent_time": "2025-11-28至今",
+                "industry": "饮料",
+                "is_director": true,
+                "is_executive": true,
+                "is_supervisor": false,
                 "nationality": "",
                 "person_name": "陈华",
                 "position": "董事长,法定代表人,董事",
+                "position_type_code": "1",
+                "rank_code": 1001,
+                "report_date": "2025-12-31",
+                "resume": "陈华先生:1972年3月出生,彝族,中共党员,贵州盘州人,大学学历、工程硕士、工商管理硕士。曾任贵州盘江煤电集团有限责任公司副董事长、总经理、党委副书记、党委书记、董事长,贵州省能源局局长、党组书记。现任中国贵州茅台酒厂(集团)有限责任公司党委书记、董事长、董事,贵州茅台酒股份有限公司党委书记、董事长、董事。",
                 "salary": null,
                 "sex": "男"
               },
@@ -41066,11 +41460,22 @@
                 "age": 54,
                 "birth_year": 1972,
                 "high_degree": "硕士",
+                "hold_market_cap": null,
                 "hold_num": null,
+                "hold_ratio": null,
+                "incumbent_date": "2023-08-19",
                 "incumbent_time": "2023-08-19至今",
+                "industry": "饮料",
+                "is_director": true,
+                "is_executive": true,
+                "is_supervisor": false,
                 "nationality": "中国",
                 "person_name": "王莉",
                 "position": "代理总经理,董事",
+                "position_type_code": "8",
+                "rank_code": 2001,
+                "report_date": "2025-12-31",
+                "resume": "王莉女士:1972年10月出生,汉族,中共党员,中国国籍,陕西城固人,大学学历、工程硕士。曾任中国贵州茅台酒厂(集团)有限责任公司副总经理、总工程师,贵州茅台酒股份有限公司副总经理、总工程师。现任中国贵州茅台酒厂(集团)有限责任公司党委副书记、副董事长、董事、总经理,贵州茅台酒股份有限公司党委副书记、董事、代行总经理职责。",
                 "salary": null,
                 "sex": "女"
               },
@@ -41078,11 +41483,22 @@
                 "age": 51,
                 "birth_year": 1975,
                 "high_degree": "硕士",
+                "hold_market_cap": null,
                 "hold_num": null,
+                "hold_ratio": null,
+                "incumbent_date": "2026-06-11",
                 "incumbent_time": "2026-06-11至今",
+                "industry": "饮料",
+                "is_director": false,
+                "is_executive": true,
+                "is_supervisor": false,
                 "nationality": "中国",
                 "person_name": "涂华彬",
                 "position": "副总经理",
+                "position_type_code": "9",
+                "rank_code": 5001,
+                "report_date": "",
+                "resume": "涂华彬,男,1975年6月生,中共党员,工程硕士。曾任贵州茅台酒股份有限公司总经理助理、生产管理部主任、新车间筹备组组长、生产党支部书记,贵州茅台酒厂(集团)习酒有限责任公司党委副书记、副董事长、总经理,贵州茅台酒股份有限公司党委委员、副总经理,贵州茅台酒股份有限公司和义兴酒业分公司党委书记、总经理,中国贵州茅台酒厂(集团)有限责任公司总经理助理、副总经理。现任中国贵州茅台酒厂(集团)有限责任公司…(截断，原长 226)",
                 "salary": null,
                 "sex": "男"
               },
@@ -41090,11 +41506,22 @@
                 "age": 52,
                 "birth_year": 1974,
                 "high_degree": "本科",
+                "hold_market_cap": null,
                 "hold_num": null,
+                "hold_ratio": null,
+                "incumbent_date": "2024-08-16",
                 "incumbent_time": "2024-08-16至今",
+                "industry": "饮料",
+                "is_director": false,
+                "is_executive": true,
+                "is_supervisor": false,
                 "nationality": "",
                 "person_name": "张旭",
                 "position": "副总经理",
+                "position_type_code": "9",
+                "rank_code": 5001,
+                "report_date": "2025-12-31",
+                "resume": "张旭,男,1974年1月生,中共党员,大学本科学历。曾任贵州茅台酒销售有限公司副经理兼销售二部经理,贵州茅台酱香酒营销有限公司党委副书记、书记、董事长、总经理。现任贵州茅台酒股份有限公司党委委员、副总经理,贵州茅台酒销售有限公司党委书记、董事长。",
                 "salary": 574400.0,
                 "sex": "男"
               },
@@ -41102,11 +41529,22 @@
                 "age": 54,
                 "birth_year": 1972,
                 "high_degree": "硕士",
+                "hold_market_cap": null,
                 "hold_num": null,
+                "hold_ratio": null,
+                "incumbent_date": "2024-08-16",
                 "incumbent_time": "2024-08-16至今",
+                "industry": "饮料",
+                "is_director": false,
+                "is_executive": true,
+                "is_supervisor": false,
                 "nationality": "",
                 "person_name": "向平",
                 "position": "副总经理",
+                "position_type_code": "9",
+                "rank_code": 5001,
+                "report_date": "2025-12-31",
+                "resume": "向平,男,1972年11月生,中共党员,研究生学历。曾任贵州茅台酒股份有限公司总经理助理,勾贮车间党委副书记、主任,生产管理部主任,贵州茅台集团营销有限公司党委书记、董事长,贵州茅台酒销售有限公司党委书记、董事长,中国贵州茅台酒厂(集团)有限责任公司副总经理。现任中国贵州茅台酒厂(集团)有限责任公司党委委员,贵州茅台酒股份有限公司党委委员、副总经理。",
                 "salary": 628900.0,
                 "sex": "男"
               },
@@ -41114,16 +41552,26 @@
                 "age": 55,
                 "birth_year": 1971,
                 "high_degree": "本科",
+                "hold_market_cap": null,
                 "hold_num": null,
+                "hold_ratio": null,
+                "incumbent_date": "2015-07-13",
                 "incumbent_time": "2015-07-13至今",
+                "industry": "饮料",
+                "is_director": false,
+                "is_executive": true,
+                "is_supervisor": false,
                 "nationality": "",
                 "person_name": "钟正强",
                 "position": "副总经理",
+                "position_type_code": "9",
+                "rank_code": 5001,
+                "report_date": "2025-12-31",
+                "resume": "钟正强,男,1971年12月生,中共党员,大学本科学历。曾任贵州茅台酒股份有限公司制酒十三车间主任兼支部副书记、总经理助理兼生产管理部主任。现任贵州茅台酒股份有限公司党委委员、副总经理。",
                 "salary": 1138100.0,
                 "sex": "男"
               }
-            ],
-            "captured_at": "2026-12-05"
+            ]
           }
         },
         {
@@ -41132,6 +41580,7 @@
           "method": "query_staff",
           "cn": "员工构成（年度）",
           "composite": false,
+          "group": "高管与员工",
           "desc": "员工构成（年度；人数/专业构成/学历/母子公司/人效）→ DataFrame。",
           "params": [
             {
@@ -41330,6 +41779,93 @@
               "mode": "call",
               "market": "cn"
             }
+          },
+          "sample": {
+            "key": "equity.query_staff",
+            "kwargs": {
+              "symbol": "600519",
+              "years": 3
+            },
+            "ec": 1079.0,
+            "captured_at": "2026-12-08",
+            "shape_fp": "130ce62c200c",
+            "result": [
+              {
+                "admin": 1867,
+                "associate": null,
+                "bachelor": null,
+                "date": "2023-12-31",
+                "education_basic": null,
+                "financial": 261,
+                "master": null,
+                "net_profit": 77521476277.8,
+                "other": null,
+                "parent": 31916,
+                "phd": null,
+                "production": 27616,
+                "profit_per_head": 2395780.770387082,
+                "retired": 2074,
+                "revenue": 150560330316.45,
+                "revenue_per_head": 4653027.283209457,
+                "salary_per_head": 447034.03781565325,
+                "salary_total": 14464903878.62,
+                "sales": 1198,
+                "subsidiary": 1386,
+                "technical": 740,
+                "total": 33302,
+                "year": 2023
+              },
+              {
+                "admin": 1794,
+                "associate": null,
+                "bachelor": null,
+                "date": "2024-12-31",
+                "education_basic": null,
+                "financial": 267,
+                "master": null,
+                "net_profit": 89334728025.9,
+                "other": null,
+                "parent": 33314,
+                "phd": null,
+                "production": 28900,
+                "profit_per_head": 2625484.277490742,
+                "retired": 2310,
+                "revenue": 174144069958.25,
+                "revenue_per_head": 5117970.668261035,
+                "salary_per_head": 463615.79925556923,
+                "salary_total": 15774991185.47,
+                "sales": 1239,
+                "subsidiary": 1436,
+                "technical": 934,
+                "total": 34750,
+                "year": 2024
+              },
+              {
+                "admin": 1828,
+                "associate": null,
+                "bachelor": null,
+                "date": "2025-12-31",
+                "education_basic": null,
+                "financial": 253,
+                "master": null,
+                "net_profit": 85310324833.67,
+                "other": null,
+                "parent": 33504,
+                "phd": null,
+                "production": 29092,
+                "profit_per_head": 2446454.7857437413,
+                "retired": 2547,
+                "revenue": 172054171890.91,
+                "revenue_per_head": 4934018.866419374,
+                "salary_per_head": 435104.6562223625,
+                "salary_total": 15172534467.130001,
+                "sales": 1205,
+                "subsidiary": 1488,
+                "technical": 1098,
+                "total": 34992,
+                "year": 2025
+              }
+            ]
           }
         },
         {
@@ -41338,6 +41874,7 @@
           "method": "query_exec_change",
           "cn": "高管增减持最新",
           "composite": false,
+          "group": "高管与员工",
           "desc": "高管增减持最新一行（日期/高管/变动股数/均价）。",
           "params": [
             {
@@ -41435,6 +41972,7 @@
           "method": "query_exec_change_at",
           "cn": "指定报告期增减持",
           "composite": false,
+          "group": "高管与员工",
           "desc": "指定报告期的高管增减持单行。",
           "params": [
             {
@@ -41540,6 +42078,7 @@
           "method": "query_exec_change_history",
           "cn": "高管逐笔增减持历史",
           "composite": false,
+          "group": "高管与员工",
           "desc": "高管逐笔增减持历史（含关联人/交易方式/结存）→ DataFrame。",
           "params": [
             {
@@ -41666,6 +42205,44 @@
               "mode": "call",
               "market": "cn"
             }
+          },
+          "sample": {
+            "key": "equity.query_exec_change_history",
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "ec": 180.0,
+            "captured_at": "2026-12-08",
+            "shape_fp": "225d7e9ca76f",
+            "result": [
+              {
+                "after_hold_num": 700,
+                "amount": 482300,
+                "avg_price": 689.0,
+                "change_num": 700,
+                "direction": "增持",
+                "end_date": "2017-12-28",
+                "executive_name": "万波",
+                "executive_relation": "本人",
+                "holder_name": "万波",
+                "job_title": "高级管理人员",
+                "trade_way": "二级市场买卖"
+              },
+              {
+                "after_hold_num": 0,
+                "amount": -508144,
+                "avg_price": 725.92,
+                "change_num": -700,
+                "direction": "减持",
+                "end_date": "2018-09-26",
+                "executive_name": "万波",
+                "executive_relation": "本人",
+                "holder_name": "万波",
+                "job_title": "高级管理人员",
+                "trade_way": "二级市场买卖"
+              }
+            ]
           }
         },
         {
@@ -41674,6 +42251,7 @@
           "method": "query_raise_projects",
           "cn": "募集资金项目",
           "composite": false,
+          "group": "公司投资与合同",
           "desc": "募集资金项目清单（募投投向/计划 vs 实际投入）→ DataFrame。",
           "params": [
             {
@@ -41767,6 +42345,25 @@
               "mode": "call",
               "market": "cn"
             }
+          },
+          "sample": {
+            "key": "equity.query_raise_projects",
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "ec": 186.0,
+            "captured_at": "2026-12-08",
+            "shape_fp": "46a07d60e7a8",
+            "result": [
+              {
+                "actual_invest": 199298400,
+                "build_period": 2,
+                "item_name": "第一、二包装生产线技改工程",
+                "notice_date": "2013-08-31",
+                "plan_invest": 199300000
+              }
+            ]
           }
         },
         {
@@ -41775,6 +42372,7 @@
           "method": "query_lt_equity",
           "cn": "长期股权投资多期统计",
           "composite": false,
+          "group": "公司投资与合同",
           "desc": "长期股权投资多期统计（持股家数/账面价值/占比/损益）→ DataFrame。",
           "params": [
             {
@@ -41818,22 +42416,10 @@
                 "desc": "期末账面价值合计(元)"
               },
               {
-                "name": "year_profit",
-                "type": "float",
-                "unit": null,
-                "desc": "年内损益(元)"
-              },
-              {
                 "name": "profit_total",
                 "type": "float",
                 "unit": null,
                 "desc": "损益合计(元)"
-              },
-              {
-                "name": "profit_yoy",
-                "type": "float",
-                "unit": null,
-                "desc": "损益同比(小数)"
               },
               {
                 "name": "net_profit",
@@ -41885,6 +42471,45 @@
               "mode": "call",
               "market": "cn"
             }
+          },
+          "sample": {
+            "key": "equity.query_lt_equity",
+            "kwargs": {
+              "symbol": "600519",
+              "years": 3
+            },
+            "ec": 406.0,
+            "captured_at": "2026-12-08",
+            "shape_fp": "f0df295fee95",
+            "result": [
+              {
+                "asset_ratio": 0.006334670000000001,
+                "book_value": 1957734374.09,
+                "end_date": "2026-06-30",
+                "hold_companies": 9,
+                "net_profit": 44516880421.86,
+                "net_profit_yoy": -0.019516000000000002,
+                "profit_total": 16912.87
+              },
+              {
+                "asset_ratio": 0.00578511,
+                "book_value": 1757717461.22,
+                "end_date": "2025-12-31",
+                "hold_companies": 8,
+                "net_profit": 82320067101.68,
+                "net_profit_yoy": -0.045323,
+                "profit_total": 181873.67
+              },
+              {
+                "asset_ratio": 0.00018141999999999998,
+                "book_value": 29000000.0,
+                "end_date": "2018-12-31",
+                "hold_companies": 2,
+                "net_profit": 35203625263.22,
+                "net_profit_yoy": 0.300017,
+                "profit_total": null
+              }
+            ]
           }
         },
         {
@@ -41893,6 +42518,7 @@
           "method": "query_wealth_mgmt",
           "cn": "委托理财逐笔",
           "composite": false,
+          "group": "公司投资与合同",
           "desc": "委托理财逐笔（含现金管理额度公告行）→ DataFrame。",
           "params": [
             {
@@ -41931,9 +42557,9 @@
               },
               {
                 "name": "year",
-                "type": "int",
+                "type": "string",
                 "unit": null,
-                "desc": "年度"
+                "desc": "年度(YYYY，源串直出)"
               },
               {
                 "name": "product",
@@ -42015,17 +42641,17 @@
           ],
           "boundary": "含两类行：kind=quota 现金管理额度公告行（受托方/成交日为空，amount=额度上限）与 kind=item 逐笔行；金额=元；公告新→旧。",
           "docs_visible": true,
-          "example": "cli.equity.query_wealth_mgmt(\"600519\", limit=10)",
+          "example": "cli.equity.query_wealth_mgmt(\"000333\", limit=10)",
           "test": {
             "kwargs": {
-              "symbol": "600519",
+              "symbol": "000333",
               "limit": 10
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
-              "symbol": "600519",
+              "symbol": "000333",
               "xs_lines": [
-                "__r := equity.query_wealth_mgmt(\"600519\", 10)",
+                "__r := equity.query_wealth_mgmt(\"000333\", 10)",
                 "return equity.fmt_wealth_mgmt(__r)"
               ],
               "args": {
@@ -42035,6 +42661,102 @@
               "mode": "call",
               "market": "cn"
             }
+          },
+          "sample": {
+            "key": "equity.query_wealth_mgmt",
+            "kwargs": {
+              "symbol": "000333",
+              "limit": 10
+            },
+            "ec": 3228.0,
+            "captured_at": "2026-12-08",
+            "shape_fp": "49af8c5f3a9e",
+            "result": [
+              {
+                "amount": 35000000000,
+                "announce_date": "2018-03-31",
+                "currency": "人民币",
+                "funds_source": "自有资金",
+                "kind": "quota",
+                "net_asset": 92454517000,
+                "net_profit": 20230779000,
+                "product": "低风险投资理财产品",
+                "progress": "预案",
+                "report_period": "2018-12-31",
+                "summary": "美的集团股份有限公司(以下简称“本公司”、“公司”)于2018年3月29日召开的第二届董事会第三十次会议,审议通过了《关于2018年以自有闲置资金进行委托理财的议案》,同意公司在控制投资风险的前提下,以提高资金使用效率、增加现金资产收益为原则,拟使用合计不超过人民币350亿元自有闲置资金委托商业银行、信托公司、证券公司、基金公司、保险公司、资产管理公司等金融机构进行低风险投资理财",
+                "year": "2018"
+              },
+              {
+                "amount": 35000000000,
+                "announce_date": "2019-04-20",
+                "currency": "人民币",
+                "funds_source": "自有资金",
+                "kind": "quota",
+                "net_asset": 107496097000,
+                "net_profit": 24211222000,
+                "product": "低风险投资理财产品",
+                "progress": "预案",
+                "report_period": "2019-12-31",
+                "summary": "公司在控制投资风险的前提下,以提高资金使用效率、增加现金资产收益为原则,拟使用合计不超过人民币350亿元自有闲置资金委托商业银行、信托公司、证券公司、基金公司、保险公司、资产管理公司等金融机构进行低风险投资理财",
+                "year": "2019"
+              },
+              {
+                "amount": 40000000000,
+                "announce_date": "2020-04-30",
+                "currency": "人民币",
+                "funds_source": "自有资金",
+                "kind": "quota",
+                "net_asset": 124237100000,
+                "net_profit": 27222969000,
+                "product": "中短期低风险投资理财",
+                "progress": "预案",
+                "report_period": "2020-12-31",
+                "summary": "1、委托理财的目的\r\n在不影响正常经营及风险可控的前提下,使用自有闲置资金进行低风险与收益相对固定的委托理财,有利于提高公司的资金使用效率,为公司与股东创造更大的收益。\r\n2、投资金额\r\n使用合计不超过人民币400亿元的自有闲置资金进行委托理财,上述资金额度可滚动使用。\r\n3、投资方式\r\n公司委托商业银行、信托公司、证券公司、基金公司、保险公司、资产管理公司等金融机构进行中短期低风险投资理财,参与…(截断，原长 374)",
+                "year": "2020"
+              },
+              {
+                "amount": 30000000000,
+                "announce_date": "2021-04-30",
+                "currency": "人民币",
+                "funds_source": "自有资金",
+                "kind": "quota",
+                "net_asset": 134825076000,
+                "net_profit": 28573650000,
+                "product": "短期低风险投资理财",
+                "progress": "预案",
+                "report_period": "2021-12-31",
+                "summary": "1、委托理财的目的在不影响正常经营及风险可控的前提下,使用自有闲置资金进行低风险与收益相对固定的委托理财,有利于提高公司的资金使用效率,为公司与股东创造更大的收益。2、投资金额使用合计不超过人民币300亿元的自有闲置资金进行委托理财,上述资金额度可滚动使用。3、投资方式公司委托商业银行、信托公司、证券公司、基金公司、保险公司、资产管理公司等金融机构进行中短期低风险投资理财,参与银行理财产品、信托公…(截断，原长 358)",
+                "year": "2021"
+              },
+              {
+                "amount": 30000000000,
+                "announce_date": "2022-04-30",
+                "currency": "人民币",
+                "funds_source": "自有资金",
+                "kind": "quota",
+                "net_asset": 151923802000,
+                "net_profit": 29553507000,
+                "product": "中短期低风险投资理财产品",
+                "progress": "预案",
+                "report_period": "2022-12-31",
+                "summary": "公司在控制投资风险的前提下,以提高资金使用效率、增加现金资产收益为原则,拟使用合计不超过人民币300亿元自有闲置资金委托商业银行、信托公司、证券公司、基金公司、保险公司、资产管理公司等金融机构进行低风险投资理财",
+                "year": "2022"
+              },
+              {
+                "amount": 20000000000,
+                "announce_date": "2023-04-29",
+                "currency": "人民币",
+                "funds_source": "自有资金",
+                "kind": "quota",
+                "net_asset": 174299649000,
+                "net_profit": 33719935000,
+                "product": "中短期低风险投资理财",
+                "progress": "预案",
+                "report_period": "2023-12-31",
+                "summary": "1、委托理财的目的在不影响正常经营及风险可控的前提下,使用自有闲置资金进行低风险与收益相对固定的委托理财,有利于提高公司的资金使用效率,为公司与股东创造更大的收益。\r\n2、投资金额使用合计不超过人民币200亿元的自有闲置资金进行委托理财,上述资金额度可滚动使用。\r\n3、投资方式公司委托商业银行、信托公司、证券公司、基金公司、保险公司、资产管理公司等金融机构进行中短期低风险投资理财,参与银行理财产品…(截断，原长 364)",
+                "year": "2023"
+              }
+            ]
           }
         },
         {
@@ -42043,6 +42765,7 @@
           "method": "query_securities",
           "cn": "证券投资多期汇总",
           "composite": false,
+          "group": "公司投资与合同",
           "desc": "证券投资多期汇总（持仓数/期末价值/占总资产比/损益）→ DataFrame。",
           "params": [
             {
@@ -42134,17 +42857,17 @@
           ],
           "boundary": "报告期统计（end_date 升序）；asset_ratio=期末投资价值占总资产比（小数，已对拍）；源 QMJZTB 字段口径未定不透出；金额=元、同比=小数。",
           "docs_visible": true,
-          "example": "cli.equity.query_securities(\"600519\", years=3)",
+          "example": "cli.equity.query_securities(\"000333\", years=3)",
           "test": {
             "kwargs": {
-              "symbol": "600519",
+              "symbol": "000333",
               "years": 3
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
-              "symbol": "600519",
+              "symbol": "000333",
               "xs_lines": [
-                "__r := equity.query_securities(\"600519\", 3)",
+                "__r := equity.query_securities(\"000333\", 3)",
                 "return equity.fmt_securities(__r)"
               ],
               "args": {
@@ -42154,6 +42877,51 @@
               "mode": "call",
               "market": "cn"
             }
+          },
+          "sample": {
+            "key": "equity.query_securities",
+            "kwargs": {
+              "symbol": "000333",
+              "years": 3
+            },
+            "ec": 932.0,
+            "captured_at": "2026-12-08",
+            "shape_fp": "c2f008f77573",
+            "result": [
+              {
+                "asset_ratio": 0.023549597061,
+                "end_date": "2026-06-30",
+                "market_value": 15144788000,
+                "net_profit": 26446037000,
+                "net_profit_yoy": 0.01662,
+                "profit": -84950000,
+                "profit_total": 75921000,
+                "profit_yoy": 1.8937139500000002,
+                "securities_count": 9
+              },
+              {
+                "asset_ratio": 0.0007557296689999999,
+                "end_date": "2025-12-31",
+                "market_value": 460082000,
+                "net_profit": 43945411000,
+                "net_profit_yoy": 0.140336,
+                "profit": 874217000,
+                "profit_total": 323630000,
+                "profit_yoy": -0.62980587,
+                "securities_count": 9
+              },
+              {
+                "asset_ratio": 0.00225030344,
+                "end_date": "2025-06-30",
+                "market_value": 1435769000,
+                "net_profit": 26013690000,
+                "net_profit_yoy": 0.250407,
+                "profit": -287227000,
+                "profit_total": -84950000,
+                "profit_yoy": 0.7042409000000001,
+                "securities_count": 9
+              }
+            ]
           }
         },
         {
@@ -42162,6 +42930,7 @@
           "method": "query_contract_stats",
           "cn": "重大合同年度统计",
           "composite": false,
+          "group": "公司投资与合同",
           "desc": "重大合同年度统计（总金额/笔数/占营收比）→ DataFrame。",
           "params": [
             {
@@ -42265,17 +43034,17 @@
           ],
           "boundary": "年度统计（year 升序）；当年未披露完时 total_amount=nil（上年值在 prev_amount 滚动），nil-not-zero；金额=元、占比/同比=小数。",
           "docs_visible": true,
-          "example": "cli.equity.query_contract_stats(\"600519\", years=3)",
+          "example": "cli.equity.query_contract_stats(\"601668\", years=3)",
           "test": {
             "kwargs": {
-              "symbol": "600519",
+              "symbol": "601668",
               "years": 3
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
-              "symbol": "600519",
+              "symbol": "601668",
               "xs_lines": [
-                "__r := equity.query_contract_stats(\"600519\", 3)",
+                "__r := equity.query_contract_stats(\"601668\", 3)",
                 "return equity.fmt_contract_stats(__r)"
               ],
               "args": {
@@ -42285,6 +43054,40 @@
               "mode": "call",
               "market": "cn"
             }
+          },
+          "sample": {
+            "key": "equity.query_contract_stats",
+            "kwargs": {
+              "symbol": "601668",
+              "years": 3
+            },
+            "ec": 777.0,
+            "captured_at": "2026-12-08",
+            "shape_fp": "ffc4e477cd41",
+            "result": [
+              {
+                "prev_amount": 53470000000,
+                "prev_count": 35,
+                "prev_revenue": 2082141811000,
+                "revenue": 1335711672000,
+                "total_count": 16,
+                "year": 2026,
+                "amount_yoy": null,
+                "ratio_to_prev_revenue": null,
+                "total_amount": null
+              },
+              {
+                "prev_amount": 168950000000,
+                "prev_count": 52,
+                "prev_revenue": 2187147839000,
+                "revenue": 1558219881000,
+                "total_count": 35,
+                "year": 2025,
+                "amount_yoy": 0.31648,
+                "ratio_to_prev_revenue": 0.02445,
+                "total_amount": 53470000000.0
+              }
+            ]
           }
         },
         {
@@ -42293,6 +43096,7 @@
           "method": "query_contracts",
           "cn": "重大合同逐笔明细",
           "composite": false,
+          "group": "公司投资与合同",
           "desc": "重大合同逐笔明细（项目中标等）→ DataFrame。",
           "params": [
             {
@@ -42416,17 +43220,17 @@
           ],
           "boundary": "逐笔行（年度+披露日新→旧）；结构化金额常空（金额嵌 contents 文本，v1 不做文本抽取）；type/status 枚举随披露、v1 不做全文搜索；仅 A 股。",
           "docs_visible": true,
-          "example": "cli.equity.query_contracts(\"600519\", limit=10)",
+          "example": "cli.equity.query_contracts(\"601668\", limit=10)",
           "test": {
             "kwargs": {
-              "symbol": "600519",
+              "symbol": "601668",
               "limit": 10
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
-              "symbol": "600519",
+              "symbol": "601668",
               "xs_lines": [
-                "__r := equity.query_contracts(\"600519\", 10, 0)",
+                "__r := equity.query_contracts(\"601668\", 10, 0)",
                 "return equity.fmt_contracts(__r)"
               ],
               "args": {
@@ -42436,6 +43240,72 @@
               "mode": "call",
               "market": "cn"
             }
+          },
+          "sample": {
+            "key": "equity.query_contracts",
+            "kwargs": {
+              "symbol": "601668",
+              "limit": 10
+            },
+            "ec": 3852.0,
+            "captured_at": "2026-12-08",
+            "shape_fp": "e7d595041b3d",
+            "result": [
+              {
+                "announce_date": "2026-02-28",
+                "contents": "项目获得单位:中建四局\r\n项目名称:福建福州闽台经贸可持续发展产业园区及配套基础设施项目(一期)建设运营一体化\r\n项目金额(亿元):82",
+                "contract_name": "福建福州闽台经贸可持续发展产业园区及配套基础设施项目(一期)建设运营一体化合同",
+                "signatory": "中国建筑第四工程局有限公司",
+                "type_code": "001014",
+                "type_name": "项目中标",
+                "year": 2026
+              },
+              {
+                "announce_date": "2026-07-30",
+                "contents": "项目获得单位:中建六局\r\n项目名称:北京云蒙山居养老社区项目工程\r\n项目金额(亿元):35.9",
+                "contract_name": "北京云蒙山居养老社区项目工程合同",
+                "signatory": "中国建筑第六工程局有限公司",
+                "type_code": "001014",
+                "type_name": "项目中标",
+                "year": 2026
+              },
+              {
+                "announce_date": "2026-07-30",
+                "contents": "项目获得单位:中建八局\r\n项目名称:辽宁恒力重工大连造船厂项目\r\n项目金额(亿元):25.1",
+                "contract_name": "辽宁恒力重工大连造船厂项目合同",
+                "signatory": "中国建筑第八工程局有限公司",
+                "type_code": "001014",
+                "type_name": "项目中标",
+                "year": 2026
+              },
+              {
+                "announce_date": "2026-07-30",
+                "contents": "项目获得单位:中建五局\r\n项目名称:新建深圳西丽站站房及相关工程施工总价承包(XLSG-7标)项目\r\n项目金额(亿元):47",
+                "contract_name": "新建深圳西丽站站房及相关工程施工总价承包(XLSG-7标)项目合同",
+                "signatory": "中国建筑第五工程局有限公司",
+                "type_code": "001014",
+                "type_name": "项目中标",
+                "year": 2026
+              },
+              {
+                "announce_date": "2026-07-30",
+                "contents": "项目获得单位:中建四局\r\n项目名称:新疆塔城地区托里县深城智算中心建设\r\n项目项目金额(亿元):25.9",
+                "contract_name": "新疆塔城地区托里县深城智算中心建设项目合同",
+                "signatory": "中国建筑第四工程局有限公司",
+                "type_code": "001014",
+                "type_name": "项目中标",
+                "year": 2026
+              },
+              {
+                "announce_date": "2026-08-28",
+                "contents": "项目获得单位:中建七局\r\n项目名称:安徽芜湖华粮鲜食智造基地项目一期(EPC)\r\n项目金额(亿元):40.0",
+                "contract_name": "安徽芜湖华粮鲜食智造基地项目一期(EPC)项目合同",
+                "signatory": "中国建筑第七工程局有限公司",
+                "type_code": "001014",
+                "type_name": "项目中标",
+                "year": 2026
+              }
+            ]
           }
         },
         {
@@ -42444,6 +43314,7 @@
           "method": "query_capital_change",
           "cn": "股本结构最新",
           "composite": false,
+          "group": "股本与质押",
           "desc": "股本结构最新一行（总股本/流通股本）。",
           "params": [
             {
@@ -42522,6 +43393,7 @@
           "method": "query_capital_change_at",
           "cn": "指定报告期股本",
           "composite": false,
+          "group": "股本与质押",
           "desc": "指定报告期的股本结构单行。",
           "params": [
             {
@@ -42633,6 +43505,7 @@
           "method": "board",
           "cn": "进行中契约套利看板",
           "composite": false,
+          "group": "契约套利",
           "desc": "进行中契约套利看板（信封：data.deals / data.quotes）。",
           "params": [],
           "intro": [
@@ -42899,6 +43772,7 @@
           "method": "query",
           "cn": "单票契约套利条款",
           "composite": false,
+          "group": "契约套利",
           "desc": "单票契约套利条款（规范化条款行）。",
           "params": [
             {
@@ -43003,6 +43877,7 @@
           "method": "query_ccass",
           "cn": "港股CCASS持仓",
           "composite": false,
+          "group": "港股持仓与股东",
           "desc": "港股 CCASS 经纪持仓（经纪商/持股数/占发行股比）。",
           "params": [
             {
@@ -43148,6 +44023,7 @@
           "method": "query_shareholders",
           "cn": "港股主要股东",
           "composite": false,
+          "group": "港股持仓与股东",
           "desc": "港股主要股东/董事权益（股东/持股数/占总股比）。",
           "params": [
             {
@@ -43329,6 +44205,7 @@
           "method": "query_org_rating",
           "cn": "港股机构评级",
           "composite": false,
+          "group": "港股评级与盈利预测",
           "desc": "港股机构评级（机构/评级/目标价，披露币种）。",
           "params": [
             {
@@ -43486,6 +44363,7 @@
           "method": "query_profit_forecast",
           "cn": "港股盈利预测",
           "composite": false,
+          "group": "港股评级与盈利预测",
           "desc": "港股盈利预测（市场一致预期汇总：财政年度/币种/纯利/每股盈利等 8 列窄表）。",
           "params": [
             {
@@ -43637,6 +44515,7 @@
           "method": "query_profit_forecast_detail",
           "cn": "港股盈利预测明细",
           "composite": false,
+          "group": "港股评级与盈利预测",
           "desc": "港股盈利预测明细（分券商 10 列窄表，支持按财年/券商/日期窗按需筛选）。",
           "params": [
             {
@@ -43870,6 +44749,7 @@
           "method": "query_sellshort",
           "cn": "港美沽空",
           "composite": false,
+          "group": "港美沽空",
           "desc": "港美沽空（港股 7 列日频卖空成交 / 美股 3 列双周未平仓空头，支持日期区间筛选）。",
           "params": [
             {
@@ -44073,6 +44953,7 @@
           "method": "issue_info",
           "cn": "美股发行信息",
           "composite": false,
+          "group": "美股清单与档案",
           "desc": "美股发行信息快照（发行价/数量/日期，以披露源为准）。",
           "params": [
             {
@@ -44214,6 +45095,7 @@
           "method": "query_filings",
           "cn": "美股SEC申报清单",
           "composite": false,
+          "group": "美股 SEC 与 13F",
           "desc": "美股 SEC 申报清单 → DataFrame（file_date 降序；含原文 url）。",
           "params": [
             {
@@ -44636,6 +45518,7 @@
           "method": "query_filings_recent",
           "cn": "美股近期SEC申报",
           "composite": false,
+          "group": "美股 SEC 与 13F",
           "desc": "全市场近期 SEC 申报 → DataFrame（file_date 降序）。",
           "params": [
             {
@@ -44888,6 +45771,7 @@
           "method": "filing_forms",
           "cn": "美股申报类别清单",
           "composite": false,
+          "group": "美股 SEC 与 13F",
           "desc": "已纳入发现面的 SEC 申报类别清单（18 类）→ DataFrame（单列 form）。",
           "params": [],
           "intro": [
@@ -44956,6 +45840,7 @@
           "method": "holdings13f_roster",
           "cn": "13F机构名单",
           "composite": false,
+          "group": "美股 SEC 与 13F",
           "desc": "13F 跟踪机构名单 → DataFrame（一人一行）。",
           "params": [],
           "intro": [
@@ -45193,6 +46078,7 @@
           "method": "holdings13f_holdings",
           "cn": "13F单季账本",
           "composite": false,
+          "group": "美股 SEC 与 13F",
           "desc": "13F 单季账本（MAP：positions[] + changes[] + counts + scope）。",
           "params": [
             {
@@ -45563,6 +46449,7 @@
           "method": "holdings13f_holders",
           "cn": "13F按股票找人",
           "composite": false,
+          "group": "美股 SEC 与 13F",
           "desc": "13F 按股票找人 → DataFrame（person_id/name/action）。",
           "params": [
             {
@@ -45664,6 +46551,7 @@
           "method": "query_delisted",
           "cn": "美股退市池清单",
           "composite": false,
+          "group": "美股清单与档案",
           "desc": "美股退市/历史代码池清单 → DataFrame（symbol 升序）。",
           "params": [
             {
@@ -45810,6 +46698,7 @@
           "method": "query_etf_list",
           "cn": "美股ETF清单",
           "composite": false,
+          "group": "美股清单与档案",
           "desc": "美股 ETF 现役清单 → DataFrame（symbol 升序）。",
           "params": [
             {
@@ -46000,6 +46889,7 @@
           "method": "cctv_daily",
           "cn": "新闻联播条目（元数据）",
           "composite": false,
+          "group": "语料源",
           "desc": "指定日期新闻联播条目（元数据行：date/title/url）。",
           "params": [
             {
@@ -46102,6 +46992,7 @@
           "method": "irm_qa",
           "cn": "互动易问答元数据",
           "composite": false,
+          "group": "语料源",
           "desc": "互动易问答元数据（时间/标的/公司/行业/板块/状态）。",
           "params": [
             {
@@ -46216,6 +47107,7 @@
           "method": "flash_latest",
           "cn": "7x24 快讯元数据（双源）",
           "composite": false,
+          "group": "语料源",
           "desc": "7x24 快讯元数据（双源合并，time 降序）。",
           "params": [
             {
@@ -46344,6 +47236,7 @@
           "method": "asset",
           "cn": "ETF 资产配置",
           "composite": true,
+          "group": "档案与卡片",
           "desc": "ETF 资产配置（信封：五类占净值比小数 + net_asset 元；→script view fund_asset）。",
           "params": [
             {
@@ -46425,6 +47318,7 @@
           "method": "card",
           "cn": "ETF 档案卡",
           "composite": true,
+          "group": "档案与卡片",
           "desc": "ETF 档案卡（信封：合并档案/净值/份额/分红；mode=latest|series）。",
           "params": [
             {
@@ -46822,6 +47716,7 @@
           "method": "div",
           "cn": "ETF 分红",
           "composite": true,
+          "group": "分红与折溢价",
           "desc": "ETF 分红（信封：历史分红行；mode=latest|series）。",
           "params": [
             {
@@ -47121,6 +48016,7 @@
           "method": "nav",
           "cn": "ETF 净值",
           "composite": true,
+          "group": "净值与份额",
           "desc": "ETF 净值（信封：基金净值 + 规模 net_asset 元；mode=latest|series）。",
           "params": [
             {
@@ -47234,6 +48130,7 @@
           "method": "portfolio",
           "cn": "ETF 持仓",
           "composite": true,
+          "group": "持仓与排名",
           "desc": "ETF 持仓（信封：最新披露季 top10；mode=latest|series）。",
           "params": [
             {
@@ -47355,6 +48252,7 @@
           "method": "premium",
           "cn": "ETF 折溢价率",
           "composite": true,
+          "group": "分红与折溢价",
           "desc": "ETF 折溢价率（信封：premium_pct 小数；mode=latest|series）。",
           "params": [
             {
@@ -47434,6 +48332,7 @@
           "method": "profile",
           "cn": "ETF 产品档案",
           "composite": true,
+          "group": "档案与卡片",
           "desc": "ETF 产品档案（信封：基金公司/跟踪标的/费率等；mode=latest|series）。",
           "params": [
             {
@@ -47526,6 +48425,7 @@
           "method": "rank",
           "cn": "ETF 榜单指标",
           "composite": true,
+          "group": "持仓与排名",
           "desc": "ETF 榜单指标（chg_w1/m1/m3、flow_20、premium_mean、net_asset；→script view etf_rank）。",
           "params": [
             {
@@ -47617,6 +48517,7 @@
           "method": "share",
           "cn": "ETF 份额",
           "composite": true,
+          "group": "净值与份额",
           "desc": "ETF 份额（信封：fd_share 份；mode=latest|series）。",
           "params": [
             {
@@ -47712,6 +48613,7 @@
           "method": "profile",
           "cn": "公司档案摘要",
           "composite": false,
+          "group": "代码与映射",
           "desc": "公司档案摘要（10 字段，缺码字段显式 None）。",
           "params": [
             {

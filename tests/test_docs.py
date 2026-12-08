@@ -172,6 +172,49 @@ def test_block_parser_finds_all_interfaces():
     blocks = interface_blocks()
     assert len(blocks) == len(FRIENDLY_INDEX), \
         f"解析出 {len(blocks)} 个接口小节，FRIENDLY_INDEX 有 {len(FRIENDLY_INDEX)} 个"
+    keys = [(b["ns"], b["method"]) for b in blocks]
+    assert len(set(keys)) == len(keys), "接口小节重复（目录树分节吞块/错位）"
+
+
+# ---------------------------------------------------------------- 目录树结构守卫
+def test_friendly_groups_cover_all_interfaces():
+    """目录树类目必须覆盖核心 + 组合接口全集，无缺漏、无幽灵登记。"""
+    from wmshare.api import FRIENDLY_GROUPS
+    core = {(ns, m) for _, ns, m, _, _ in FRIENDLY_INDEX}
+    comp = {(ns, m) for ns, ms in COMPOSITE_METHODS.items() for m in ms}
+    keys = set(FRIENDLY_GROUPS)
+    assert keys == core | comp, (
+        f"FRIENDLY_GROUPS 缺登记：{sorted((core | comp) - keys)}；"
+        f"多余登记：{sorted(keys - core - comp)}")
+
+
+def test_api_md_tree_chapter_category_interface():
+    """API.md 必须「章 → 类目 → 接口」三级组织：类目序在册、无 ns 平铺回退、
+    接口类目不越章（Datayes 式目录树的防漂移守卫）。"""
+    from wmshare.api import CHAPTER_GROUPS, CHAPTERS, FRIENDLY_GROUPS
+    core_md = API_MD.split("# 核心接口参考（按资产类别）", 1)[1] \
+        .split("## 附录：", 1)[0]
+    flat = [ln for ln in core_md.splitlines()
+            if ln.startswith("### ") and re.search(r"`cli\.\w+`", ln)]
+    assert not flat, f"出现命名空间平铺回退：{flat[:5]}"
+    ns_chapter = {ns: title for title, nss in CHAPTERS for ns in nss}
+    sections = re.split(r"^## (.+)$", core_md, flags=re.M)
+    titles = []
+    for i in range(1, len(sections) - 1, 2):
+        title, body = sections[i].strip(), sections[i + 1]
+        titles.append(title)
+        cats = re.findall(r"^### (.+)$", body, flags=re.M)
+        assert cats == CHAPTER_GROUPS.get(title), \
+            f"章[{title}] 类目序漂移：{cats}"
+        owned = {(ns, m) for _, ns, m, _, _ in FRIENDLY_INDEX
+                 if ns_chapter.get(ns) == title}
+        owned |= {(ns, m) for ns in CHAPTERS[[t for t, _ in CHAPTERS]
+                                             .index(title)][1]
+                  for m in COMPOSITE_METHODS.get(ns, ())}
+        for key in owned:
+            assert FRIENDLY_GROUPS[key] in CHAPTER_GROUPS.get(title, []), \
+                f"接口 {key} 类目[{FRIENDLY_GROUPS[key]}] 越出章[{title}]"
+    assert titles == [t for t, _ in CHAPTERS], f"章序漂移：{titles}"
 
 
 # ---------------------------------------------------------------- 计数与清单

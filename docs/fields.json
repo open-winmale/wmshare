@@ -2926,22 +2926,10 @@
               "desc": "期末账面价值合计(元)"
             },
             {
-              "name": "year_profit",
-              "type": "float64",
-              "optional": true,
-              "desc": "年内损益(元)"
-            },
-            {
               "name": "profit_total",
               "type": "float64",
               "optional": true,
               "desc": "损益合计(元)"
-            },
-            {
-              "name": "profit_yoy",
-              "type": "float64",
-              "optional": true,
-              "desc": "损益同比(小数)"
             },
             {
               "name": "net_profit",
@@ -2992,9 +2980,9 @@
             },
             {
               "name": "year",
-              "type": "int",
+              "type": "string",
               "optional": true,
-              "desc": "年度"
+              "desc": "年度(YYYY，源串直出)"
             },
             {
               "name": "product",
@@ -9385,10 +9373,22 @@
               "desc": "报告日 YYYY-MM-DD"
             },
             {
-              "name": "values",
-              "type": "object",
+              "name": "code",
+              "type": "string",
               "optional": false,
-              "desc": "指标值映射（键=$指标码，随入参 codes 变化；nil 不出键=该期无值；率=小数/额=元/量=股，门面逐码台账换算并附 units 列）"
+              "desc": "指标码（$ 前缀）"
+            },
+            {
+              "name": "metric_value",
+              "type": "float64",
+              "optional": false,
+              "desc": "指标值（率=小数/额=元/量=股，门面逐码台账换算后口径；native=True 保留上游原值）"
+            },
+            {
+              "name": "units",
+              "type": "string",
+              "optional": false,
+              "desc": "值口径标签（ratio/money/shares/days/multiple…，units 列随行附）"
             }
           ],
           "when_to_use": [
