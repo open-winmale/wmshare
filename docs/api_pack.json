@@ -2670,7 +2670,6 @@
               "symbol": "600519",
               "xs_lines": [
                 "idx := LatestIndexKey()",
-                "_ := INDEX_FIELD_LOAD(idx, $SYMBOL, $NAME, $BONUS_RATE_3Y_AVG_LAST, $ROE_TTM_LAST)",
                 "ids := INDEX_QUERY_SPEC(idx, {\"where\": \"$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15\", \"result\": \"row_ids\"})",
                 "rows := INDEX_QUERY_SPEC(idx, {\"where\": \"$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15\", \"order\": \"$BONUS_RATE_3Y_AVG_LAST\", \"order_desc\": true, \"limit\": 10, \"offset\": 0})",
                 "return {\"count\": LEN(ids), \"rows\": CONOF(rows, ITER($SYMBOL, $NAME, $BONUS_RATE_3Y_AVG_LAST, $ROE_TTM_LAST))}"

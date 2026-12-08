@@ -404,14 +404,15 @@ def test_screener_query_builds_index_spec(cli):
         "$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15 && !$IS_ST",
         order="$BONUS_RATE_3Y_AVG_LAST", limit=10)
     xs = last_xs(cli)
+    # 不再生成 INDEX_FIELD_LOAD（索引缓存写被标准沙箱 403，且 INDEX_QUERY_SPEC 惰性加载等价）
     assert xs[0] == "idx := LatestIndexKey()"
-    assert xs[1].startswith("_ := INDEX_FIELD_LOAD(idx, ") and "$IS_ST" in xs[1]
+    assert not any("INDEX_FIELD_LOAD" in ln for ln in xs)
     assert ('"where": "$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15 && !$IS_ST"'
-            in xs[2])
-    assert xs[2].endswith('"result": "row_ids"})')
+            in xs[1])
+    assert xs[1].endswith('"result": "row_ids"})')
     assert ('"order": "$BONUS_RATE_3Y_AVG_LAST", "order_desc": true, "limit": 10, '
-            '"offset": 0') in xs[3]
-    assert xs[4].startswith("return") and "LEN(ids)" in xs[4]
+            '"offset": 0') in xs[2]
+    assert xs[3].startswith("return") and "LEN(ids)" in xs[3]
     # 2.0 统一信封：count/rows 进 data；rows 为 DataFrame（行键 = symbol/name + 指标码原文）
     assert res["ok"] is True and res["data"]["count"] == 108
     rows = res["data"]["rows"]
@@ -426,8 +427,9 @@ def test_screener_query_fields_and_count_only(cli):
     cli.session.eval_result = {"count": 0, "rows": []}
     cli.screener.query("$ROE_TTM_LAST > 0.3", fields=["$PE_TTM_LAST"])
     xs = last_xs(cli)
-    assert xs[1] == "_ := INDEX_FIELD_LOAD(idx, $SYMBOL, $NAME, $PE_TTM_LAST)"
-    assert '"order"' not in xs[3]          # 未传 order 不生成 order 键
+    assert not any("INDEX_FIELD_LOAD" in ln for ln in xs)
+    assert '"$PE_TTM_LAST"' not in xs[1]   # fields 只进返回列（ITER），不进 where
+    assert '"order"' not in xs[1]          # 未传 order 不生成 order 键
     cli.session.eval_result = {"count": 164, "rows": []}
     res0 = cli.screener.query("$ROE_TTM_LAST > 0.3", limit=0)
     assert res0["data"]["count"] == 164  # 信封 + 空 DataFrame

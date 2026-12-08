@@ -2422,9 +2422,12 @@ class ScreenerApi(_Api):
                                  code="params")
             key = f'"{idx}"'
         cond = json.dumps(text, ensure_ascii=False)
+        # 不再显式 INDEX_FIELD_LOAD：INDEX_QUERY_SPEC 对 where/order/ITER 引用到的字段
+        # 惰性加载（2026-12-08 实测等价：同 count/rows）；FIELD_LOAD 属索引缓存写
+        # （state.write.runtime），标准生产沙箱（openapi.preset.enforce_compute_sandbox v6）
+        # 一律 403——预编译测试体与 SDK 用户全量踩坑。
         lines = [
             f"idx := {key}",
-            f'_ := INDEX_FIELD_LOAD(idx, {", ".join(labels)})',
             f'ids := INDEX_QUERY_SPEC(idx, {{"where": {cond}, "result": "row_ids"}})',
         ]
         if limit:
