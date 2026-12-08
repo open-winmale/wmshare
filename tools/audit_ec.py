@@ -65,6 +65,14 @@ PANEL: list[tuple[str, str, dict]] = [
     ("证券投资 3 期", "equity.query_securities", {"sym": "000333", "years": 3}),
     ("重大合同年度 3 期", "equity.query_contract_stats", {"sym": "601668", "years": 3}),
     ("重大合同明细 10 行", "equity.query_contracts", {"sym": "601668", "limit": 10}),
+    # 4.23 行业比较批（2026-12-08 生产整面实测锚点：21 员白酒三级行业 share 3,500/
+    # dividend 1,302 / returns 7,310 / efficiency 2,220 EC——含码名解析与行组装，
+    # 高于裸 CONOF 探针；valuation 暖读待 16:35 cron 镜像写暖后回填，冷算已禁用）
+    ("行业估值快照 L2", "sw.valuation", {"level": 2}),
+    ("行业内占比 21 员", "sw.share", {"sym": "600519"}),
+    ("行业内质量 21 员", "sw.returns", {"sym": "600519"}),
+    ("行业内人效 21 员", "sw.efficiency", {"sym": "600519"}),
+    ("行业内股息 21 员", "sw.dividend", {"sym": "600519"}),
 ]
 
 # 高成本面板（--heavy）：单次 ≥ 5 万 EC，合计可能 ≥ 30 万 EC

@@ -6,9 +6,9 @@ from wmshare.catalog import load
 def test_load_and_stats():
     cat = load()
     s = cat.stats()
-    assert s["domains"] == 33, s  # +deriv.option（期权，2026-11-29）；+market.text（B1 语料，2026-12-07）
-    assert s["functions"] == 447, s  # +equity 逐笔/员工/股东多期 + metric.history + 公司投资/合同 6 面 + 6 fmt internal（2026-12-07）
-    assert s["raw"] == 342 and s["computed"] == 105, s  # +metric.history + 公司投资/合同 6 读面 + 6 fmt（2026-12-07）
+    assert s["domains"] == 34, s  # +deriv.option（期权，2026-11-29）；+market.text（B1 语料，2026-12-07）；+market.industry（行业比较，2026-12-08）
+    assert s["functions"] == 452, s  # +公司投资/合同 6 面 + 6 fmt（2026-12-07）；+industry 五面（2026-12-08）
+    assert s["raw"] == 342 and s["computed"] == 110, s  # +公司投资/合同 6 读面 + 6 fmt（2026-12-07）；+industry 五面全 computed（2026-12-08）
     assert s["metric_catalog_total"] == 2990, s  # 2983→2990：上游 catalog 2026-11-30 refresh（显示名批连带积压补账）
     assert s["upstream_rev"], "inventory 应锚定 upstream rev"
 
@@ -86,7 +86,8 @@ def test_namespaces_and_metrics():
             "holdertrade", "option",
             "gold",
             "text",
-            "metric"} == cat.namespaces()  # +…+text（B1 语料）；+metric（指标序列，2026-12-07）
+            "metric",
+            "sw"} == cat.namespaces()  # +…+text（B1 语料）；+metric（指标序列，2026-12-07）；+sw（行业比较，2026-12-08；industry 是引擎内建符号）
     m = cat.metric("$PE_TTM_LAST")
     assert m and m["cn"]
     assert cat.metric("$NOT_EXIST") is None
@@ -151,7 +152,7 @@ def test_catalog_shipped_inside_package():
     cdir = catmod.catalog_dir()
     assert cdir == pkg_root / "_catalog"
     assert (cdir / "schema" / "domain.schema.json").is_file()
-    assert len(list((cdir / "domains").glob("*.yaml"))) == 33  # +deriv.option（2026-11-29）；+market.text（2026-12-07）
+    assert len(list((cdir / "domains").glob("*.yaml"))) == 34  # +deriv.option（2026-11-29）；+market.text（2026-12-07）；+market.industry（2026-12-08）
     for g in ("inventory.json", "metrics.json"):
         assert (cdir / "generated" / g).is_file()
     # 财报科目注册表：StatementsAdapter 运行时读它，不在包内则装包用户必崩

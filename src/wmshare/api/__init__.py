@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——447 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——452 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -441,6 +441,7 @@ _FRIENDLY_NS_TO_CATALOG: dict[str, str] = {
     "gold": "gold",
     "futures": "futures",
     "option": "option",
+    "sw": "sw",
 }
 
 
@@ -6932,6 +6933,138 @@ class TextApi(_Api):
         return _out(rows, raw=_raw)
 
 
+class SwApi(_Api):
+    """行业比较 sw.*（专业版「行业比较」页签的 API 化，4.23.0；
+
+    库名 sw：``industry`` 是引擎内建符号（申万成员映射），撞名会静默返 null。
+
+    估值快照 = 申万兄弟行业对比（平台 cron 写暖只读，冷算禁用）；成员四截面
+    （占比/质量/人效/股息）= 所属申万三级行业成员横截面（含 B 股），也可传
+    任意行业节点码。白酒竞争坐标视图不提供（上游硬编码 3 家公司，行业特定）。
+    """
+
+    @staticmethod
+    def _norm_industry(industry: str | None) -> str:
+        ic = str(industry or "").strip()
+        if ic.upper().startswith("INDUSTRY."):
+            ic = ic[len("INDUSTRY."):]
+        return ic
+
+    def valuation(self, level: int = 2, parent: str = "") -> Any:
+        """申万兄弟行业估值比较快照（多口径倍数 + 历史分位）→ DataFrame。
+
+        行 = 申万行业（level 1/2/3 = 31/134/346 行）。``pe``/``pb``/``ps``/
+        ``pcf`` 为多口径并排 dict（total=整体法/median=中位数/mcw=加权/
+        equal=平权；pb 平权无上游定义恒 null）；``pe_pct_*``/``pb_pct_*`` 为
+        整体法 3/5/10 年分位（0..1，其它口径无自有序列不给分位）。快照由平台
+        cron 每工作日 09:35/16:35 写暖（TTL 96h）；缓存未命中报错指引等待，
+        不降级冷算（单次 14 万+ EC 已禁用）。
+
+        :param level: 申万层级 1/2/3（缺省 2）
+        :param parent: 父行业 S 码前缀过滤（如 ``"S11"`` 只留其下细分行业；
+            申万层级编码嵌套 S11 ⊂ S1101 ⊂ S1101xx；空 = 全部）
+        :returns: DataFrame · code/name/level/members/mv/pe/pe_dppr/pb/ps/pcf/
+            roe/roe_dppr/roa/pt/tl/div/div_mcw/payout/pe_pct_3y…/pb_pct_3y…
+        """
+        _require_cn_market(self._c, "sw.valuation")
+        if isinstance(level, bool) or not isinstance(level, int) \
+                or level not in (1, 2, 3):
+            raise UsageError(
+                f"level 只支持 1/2/3（申万一级/二级/三级），收到 {level!r}",
+                code="range") from None
+        rows = self._c.call("sw.valuation", level=level)
+        if not isinstance(rows, list):
+            return rows
+        # R5 canonical 名投影：上游快照行键为 mv（历史命名），门面统一 market_value
+        # （indicator.history values→metric_value 同款门面投影范式；_raw 透传不受影响）
+        for r in rows:
+            if isinstance(r, dict) and "mv" in r:
+                r["market_value"] = r.pop("mv")
+        p = self._norm_industry(parent).upper()
+        if p:
+            prefix = len("industry.")
+
+            def _hit(r: dict) -> bool:
+                sub = str(r.get("code") or "")[prefix:]
+                return sub == p or (len(sub) > len(p) and sub.startswith(p))
+
+            rows = [r for r in rows
+                    if isinstance(r, dict) and len(str(r.get("code") or "")) > prefix
+                    and _hit(r)]
+        return _out(rows)
+
+    def _member_call(self, fn: str, symbol: str | None,
+                     industry: str | None) -> Any:
+        """成员四截面公共调用：industry 节点码优先，否则 sym（缺省会话标的）。"""
+        _require_cn_market(self._c, fn)
+        kw: dict[str, Any] = {}
+        if symbol:
+            kw["sym"] = symbol
+        ic = self._norm_industry(industry)
+        if ic:
+            kw["node"] = ic
+        return self._c.call(fn, **kw)
+
+    def share(self, symbol: str | None = None,
+              industry: str | None = None) -> Any:
+        """行业内占比分析（营收/净利/总资产/市值四维 SHARE）→ DataFrame。
+
+        行 = 行业成员（成员自然序，含 B 股）。revenue/net_profit/total_assets
+        取各成员最新报告期披露值（披露进度错位时占比存在期间混合），
+        market_value 为当前市值；占比 0..1 小数，成员缺数该维为 nil 不补 0。
+
+        :param symbol: 个股裸码（取其所属申万三级行业；industry 传入时忽略）
+        :param industry: 行业节点码（裸 S 码或 industry. 前缀，如 ``"S3300"``）
+        :returns: DataFrame · symbol/name/revenue/net_profit/total_assets/
+            market_value/…_share ×4
+        """
+        return _out(self._member_call("sw.share", symbol, industry))
+
+    def returns(self, symbol: str | None = None,
+                industry: str | None = None) -> Any:
+        """行业内收益率比较（成员质量六指标截面）→ DataFrame。
+
+        行 = 行业成员。roe_dupont/roe_deducted/roa_weighted 为盈利质量，
+        gross_margin/net_margin/expense_ratio 为利润率结构；各码为上游最新
+        截面锚（不滑报告期），亏损成员比率为负如实透出。杜邦腿较贵
+        （≈110 EC/成员），554 员大行业≈17.6 万 EC——大行业建议传细分
+        行业节点码。
+
+        :param symbol: 个股裸码（取其所属申万三级行业；industry 传入时忽略）
+        :param industry: 行业节点码（裸 S 码或 industry. 前缀）
+        :returns: DataFrame · symbol/name/roe_dupont/roe_deducted/roa_weighted/
+            gross_margin/net_margin/expense_ratio
+        """
+        return _out(self._member_call("sw.returns", symbol, industry))
+
+    def efficiency(self, symbol: str | None = None,
+                   industry: str | None = None) -> Any:
+        """行业内人效比较（人均营收/人均利润 + 员工数）→ DataFrame。
+
+        行 = 行业成员。人均值=最近年报口径（员工族码按年报轴取值——裸截面
+        恒 0 已实测规避）；最新年报未披露的成员为 nil。
+
+        :param symbol: 个股裸码（取其所属申万三级行业；industry 传入时忽略）
+        :param industry: 行业节点码（裸 S 码或 industry. 前缀）
+        :returns: DataFrame · symbol/name/revenue_per_emp/profit_per_emp/
+            employees
+        """
+        return _out(self._member_call("sw.efficiency", symbol, industry))
+
+    def dividend(self, symbol: str | None = None,
+                 industry: str | None = None) -> Any:
+        """行业内股息比较（股息率 TTM + 分红比例 TTM 当前截面）→ DataFrame。
+
+        行 = 行业成员。股息率无历史序列（平台级硬边界），历史分位禁造；
+        payout_ratio_ttm 为利润现金滚动口径（可>1：分红超当期利润属真实）。
+
+        :param symbol: 个股裸码（取其所属申万三级行业；industry 传入时忽略）
+        :param industry: 行业节点码（裸 S 码或 industry. 前缀）
+        :returns: DataFrame · symbol/name/dividend_yield_ttm/payout_ratio_ttm
+        """
+        return _out(self._member_call("sw.dividend", symbol, industry))
+
+
 FRIENDLY_NAMESPACES: dict[str, type[_Api]] = {
     "kline": KlineApi,
     "screener": ScreenerApi,
@@ -6968,6 +7101,7 @@ FRIENDLY_NAMESPACES: dict[str, type[_Api]] = {
     "option": OptionApi,
     "text": TextApi,
     "calendar": CalendarApi,
+    "sw": SwApi,
 }
 
 # 文档索引用注册表：(category, namespace, method, cn, 底层函数)
@@ -7068,6 +7202,11 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("fundamentals", "indicator", "basic", "每日估值当前截面", "指标代码批量直查"),
     ("fundamentals", "indicator", "financials", "财务指标当前截面", "指标代码批量直查"),
     ("fundamentals", "indicator", "history", "指标多期序列", "metric.history"),
+    ("fundamentals", "sw", "valuation", "行业估值比较快照", "sw.valuation"),
+    ("fundamentals", "sw", "share", "行业内占比分析", "sw.share"),
+    ("fundamentals", "sw", "returns", "行业内收益率比较", "sw.returns"),
+    ("fundamentals", "sw", "efficiency", "行业内人效比较", "sw.efficiency"),
+    ("fundamentals", "sw", "dividend", "行业内股息比较", "sw.dividend"),
     ("fundamentals", "segments", "products", "分产品收入构成", "segments.query_products"),
     ("fundamentals", "segments", "business", "分业务收入构成", "segments.query_business"),
     ("fundamentals", "segments", "region", "境内外分部", "segments.query_region"),
@@ -7269,7 +7408,7 @@ CHAPTERS: list[tuple[str, list[str]]] = [
     ("金交所现货", ["gold"]),  # 3.6：SGE 现货（价=元/克、量=千克，与期货口径不同）
     ("期权", ["option"]),  # 4.8：金融期权三所（价=元、量=张；ETF 期权+股指期权起步）
     ("宏观", ["macro", "fx", "us_macro"]),  # fx=人民币汇率（中间价/牌价日线）；us_macro=美国宏观序列（单位随序列而变）
-    ("财务基本面", ["statements", "segments", "valuation", "estimates", "indicator"]),
+    ("财务基本面", ["statements", "segments", "valuation", "estimates", "indicator", "sw"]),
     ("信息披露与公司行动", ["notice", "filings", "pdf_doc", "forecast", "dividend", "equity", "workout"]),
     ("港股与美股", ["intl"]),
     ("财经语料", ["text"]),  # 4.20：联播/互动易/7x24 快讯（元数据先行，正文待拍板）
@@ -7457,6 +7596,12 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("indicator", "basic"): "财务指标",
     ("indicator", "financials"): "财务指标",
     ("indicator", "history"): "财务指标",
+    # 行业比较（4.23：专业版「行业比较」页签 API 化——估值快照 + 成员四截面）
+    ("sw", "valuation"): "行业比较",
+    ("sw", "share"): "行业比较",
+    ("sw", "returns"): "行业比较",
+    ("sw", "efficiency"): "行业比较",
+    ("sw", "dividend"): "行业比较",
     # ---- 信息披露与公司行动 ----
     ("notice", "list"): "公告",
     ("notice", "recent"): "公告",
@@ -7585,7 +7730,7 @@ CHAPTER_GROUPS: dict[str, list[str]] = {
     "金交所现货": ["现货行情"],
     "期权": ["合约与链", "期权行情"],
     "宏观": ["中国宏观", "行业与高频景气", "储备资产", "汇率", "美国宏观"],
-    "财务基本面": ["三大报表", "经营分部", "估值", "盈利预测与研报", "财务指标"],
+    "财务基本面": ["三大报表", "经营分部", "估值", "盈利预测与研报", "财务指标", "行业比较"],
     "信息披露与公司行动": ["公告", "披露文件与财报原文", "分红派息", "股本与质押",
                            "高管与员工", "解禁回购与重大事项", "机构与北向持仓",
                            "公司投资与合同", "业绩预告与披露节奏", "契约套利"],

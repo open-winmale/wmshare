@@ -9,6 +9,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.23.0] - 2026-12-08
+
+**行业比较五面（批次 C 缺口①，专业版「行业比较」页签 API 化）**——申万兄弟行业
+估值快照 + 同行业成员占比/质量/人效/股息四截面。白酒竞争坐标视图不做（上游为
+硬编码 3 家公司的行业特定对比，宁缺毋滥）。
+
+### Added
+
+- **`sw.valuation`** 行业估值比较快照：申万 1/2/3 级（31/134/346 行）× 26 字段，
+  多口径倍数并排（整体法/中位数/加权/平权）+ 整体法 PE/PB 3/5/10 年历史分位；
+  客户端 `parent` 参数按 S 码前缀过滤兄弟行业（零 EC）。数据为平台 cron
+  （工作日 09:35/16:35）写暖快照，暖读 EC 与行数无关；缓存未命中报错指引等待、
+  不降级冷算（冷算 14 万+ EC 禁用），陈旧（>6 个交易日）拒服务。
+- **`sw.share`** 行业内占比：营收/净利/总资产/市值四维 SHARE（成员/行业合计，
+  0..1 小数）；**`sw.returns`** 成员质量六指标（杜邦 ROE/扣非 ROE/加权 ROA/
+  毛利率/净利率/费用率）；**`sw.efficiency`** 人均营收/人均利润+员工数（年报轴
+  绑定）；**`sw.dividend`** 股息率 TTM+分红比例 TTM（当前截面，历史分位禁造）。
+  成员面传个股代码取其所属申万三级行业（页面同语义），或传任意行业节点码
+  （`node="S3300"`）；成员含 B 股，自然序输出。
+- `cli.sw.*` 门面 + MCP 兜底 + 开放平台文档五页（成本档 model=measured，
+  2026-12-08 生产整面实测：share 3,500 / dividend 1,302 / returns 7,310 /
+  efficiency 2,220 EC/21 员，与成员数线性，一级最大 554 员）。
+
+### Changed
+
+- 上游 `web_echo/industry/industry_valcompare_list.xs` 三分支各加一行
+  `memo.cacheset` 全局镜像键（`m_wm_ic_mirror:v1:l*`）：MEMOXS 缓存属脚本栈族、
+  跨脚本/函数帧不可读（2026-12-08 实锤），镜像使 sys 面可读；cron 与页面命中
+  路径都会刷新，同车 script 8baa8447/13507ce4。
+
 ## [4.22.0] - 2026-12-08
 
 **目录树消费闭环：检索接线（api_mix_search 对位）**——把第一轮写进目录树的场景

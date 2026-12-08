@@ -3564,6 +3564,87 @@ class StocksNS(_Ns):
         """
         return _out(self._client.call("stocks.lifecycle", sym=sym, _raw=_raw), _raw)
 
+class SwNS(_Ns):
+    """行业比较（market.industry）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 成员面解析：sym 缺省用会话标的；industry 节点码优先（裸 S 码或 industry. 前缀均可， 用 stocks.industry_list 查节点码）；成员=当前截面，含 B 股
+    - 估值快照由平台 cron 每工作日 09:35/16:35 写暖（TTL 96h），冷算禁用（单次 14 万+ EC）；缓存未命中受控报错而非降级冷算
+    - 白酒竞争坐标视图不提供：上游为硬编码 3 家公司的行业特定对比，无通用化价值（宁缺毋滥）
+    """
+
+    def valuation(self, level: int = 2, _raw: bool = False) -> Any:
+        """行业估值比较快照（申万兄弟行业）
+
+:param level: 申万层级：1=一级 31 行 / 2=二级 134 行 / 3=三级 346 行
+
+:returns: ARR · 行业估值比较行（上游快照 v2 原形，行=申万行业）
+        """
+        kw: dict[str, Any] = {}
+        if level is not None:
+            kw["level"] = level
+        return _out(self._client.call("sw.valuation", **kw, _raw=_raw), _raw)
+
+    def share(self, sym: str | None = None, node: str | None = None, _raw: bool = False) -> Any:
+        """行业内占比分析
+
+:param sym: 个股裸码（取其所属申万三级行业；缺省用会话标的；node 传入时忽略）
+:param node: 行业节点码（裸 S 码或 industry. 前缀，如 S3300；优先于 sym）
+
+:returns: ARR · 成员占比行（成员自然序）
+        """
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        if node is not None:
+            kw["node"] = node
+        return _out(self._client.call("sw.share", **kw, _raw=_raw), _raw)
+
+    def returns(self, sym: str | None = None, node: str | None = None, _raw: bool = False) -> Any:
+        """行业内收益率比较
+
+:param sym: 个股裸码（取其所属申万三级行业；缺省用会话标的；node 传入时忽略）
+:param node: 行业节点码（裸 S 码或 industry. 前缀；优先于 sym）
+
+:returns: ARR · 成员质量行（成员自然序）
+        """
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        if node is not None:
+            kw["node"] = node
+        return _out(self._client.call("sw.returns", **kw, _raw=_raw), _raw)
+
+    def efficiency(self, sym: str | None = None, node: str | None = None, _raw: bool = False) -> Any:
+        """行业内人效比较
+
+:param sym: 个股裸码（取其所属申万三级行业；缺省用会话标的；node 传入时忽略）
+:param node: 行业节点码（裸 S 码或 industry. 前缀；优先于 sym）
+
+:returns: ARR · 成员人效行（成员自然序）
+        """
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        if node is not None:
+            kw["node"] = node
+        return _out(self._client.call("sw.efficiency", **kw, _raw=_raw), _raw)
+
+    def dividend(self, sym: str | None = None, node: str | None = None, _raw: bool = False) -> Any:
+        """行业内股息比较
+
+:param sym: 个股裸码（取其所属申万三级行业；缺省用会话标的；node 传入时忽略）
+:param node: 行业节点码（裸 S 码或 industry. 前缀；优先于 sym）
+
+:returns: ARR · 成员股息行（成员自然序）
+        """
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        if node is not None:
+            kw["node"] = node
+        return _out(self._client.call("sw.dividend", **kw, _raw=_raw), _raw)
+
 class TextNS(_Ns):
     """财经语料（market.text）。
 
@@ -3752,6 +3833,7 @@ NAMESPACES: dict[str, type[_Ns]] = {
     "reserve": ReserveNS,
     "segments": SegmentsNS,
     "stocks": StocksNS,
+    "sw": SwNS,
     "text": TextNS,
     "toplist": ToplistNS,
     "valuation": ValuationNS,

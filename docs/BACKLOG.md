@@ -45,11 +45,16 @@
 > 存在结构差异（缺资金流向/财报政策组），页面级字段清单以每面 Phase 0 读上游
 > `.xs` 实现为准（行号引用留证），不做名称级想当然。
 
-1. **`industry.compare` 行业比较六视图**（估值比较/收益率比较/人效比较/股息比较/
-   占比分析/白酒竞争坐标）：每视图独立 Phase 0——读上游 `行业比较.<视图>.xs` 提取
-   页面行字段清单 + EC 成本探针（成员集 $ORG_INDUSTRY_INDEX_SYMS；估值比较可复用
-   `web_echo/industry/industry_valcompare_list.xs` 快照）。股息比较用当前截面
-   （历史分位禁造）；白酒坐标若行业特定无通用化价值则如实登记不做
+1. ✅ **行业比较六视图 → 4.23.0 `sw.*` 五面已交付**（估值比较/收益率比较/人效比较/
+   股息比较/占比分析）。库名 **sw**：`industry` 是引擎内建符号（申万成员映射 +
+   industry_ops.* 族），撞名=静默 null（index→indices 同款先例，2026-12-08 生产实锤）。
+   估值快照=上游 cron 写暖的**全局镜像键**直读（MEMOXS 脚本栈族跨帧不可读实锤：
+   函数帧 cacheget=nil/memo.get unit not found/全局族键可读；上游 valcompare 三分支
+   各加一行 memo.cacheset 镜像，冷算禁用 14 万+ EC、陈旧 6 交易日拒服务）；
+   成员四截面=所属三级行业成员 CONOF（含 B 股；员工族码必须年报轴 AT 绑定；
+   整面实测 21 员 share 3,500 / dividend 1,302 / returns 7,310 / efficiency 2,220 EC）。
+   **白酒竞争坐标不做**：上游 `行业比较.白酒竞争坐标.xs:9` 硬编码 3 家公司字典
+   （600519/000858/000568），行业特定无通用化价值（宁缺毋滥）
 2. **经营评述逐期正文**（`cn.askcibizreview.PROPS`，上游提取管线+外部兜底合并档）
 3. **CN 一致预期净利历史/目标价**（`cn.ylycjgyc.LIST` ORG_CODE=00000000 共识行；
    HK 已有 intl.query_profit_forecast）

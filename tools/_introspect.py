@@ -216,6 +216,13 @@ METHOD_EXAMPLE_VALUES = {
     ("equity", "query_securities"): {"_symbol": '"000333"', "years": "3"},
     ("equity", "query_contract_stats"): {"_symbol": '"601668"', "years": "3"},
     ("equity", "query_contracts"): {"_symbol": '"601668"', "limit": "10"},
+    # 行业比较批（4.23.0，库名 sw——industry 是引擎内建符号撞名）：估值快照
+    # 二级（134 行最常用）；成员四截面取白酒三级行业（21 员，实测有值锚）
+    ("sw", "valuation"): {"level": "2"},
+    ("sw", "share"): {"_symbol": '"600519"'},
+    ("sw", "returns"): {"_symbol": '"600519"'},
+    ("sw", "efficiency"): {"_symbol": '"600519"'},
+    ("sw", "dividend"): {"_symbol": '"600519"'},
 }
 
 # 组合接口的文档补充：说明纯计算内核所在包（自备数据时不联网、不计 EC）

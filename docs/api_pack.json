@@ -2,11 +2,11 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 241,
+    "core": 246,
     "composite": 23,
-    "docs_visible": 241,
+    "docs_visible": 246,
     "variants": 21,
-    "domains": 33,
+    "domains": 34,
     "categories": [
       {
         "key": "market",
@@ -25,7 +25,7 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 250,
+    "test_ready": 255,
     "sampled": 264,
     "samples_provenance": {
       "captured_at": "2026-12-08",
@@ -28959,6 +28959,662 @@
                 "units": "ratio"
               }
             ]
+          }
+        }
+      ],
+      "composites": []
+    },
+    {
+      "ns": "sw",
+      "cn": "行业比较 sw.*",
+      "chapter": "财务基本面",
+      "category": "fundamentals",
+      "domain": "market.industry",
+      "domain_cn": "行业比较",
+      "domain_description": "行业内横向对比——申万兄弟行业估值快照（多口径倍数+历史分位）与同一行业内 成员公司的占比/质量/人效/股息横截面。对应专业版「行业比较」页签的 API 化； 成员面入参传个股代码即取其所属申万三级行业（页面同语义），也可传任意行业节点码。",
+      "domain_units": {
+        "ratio": "小数（率/占比/分位统一小数：0.15 = 15%，占比/分位 0..1）",
+        "money": "元（营收/净利/总资产/市值/人均值）",
+        "count": "个（成员数/员工数）"
+      },
+      "interfaces": [
+        {
+          "key": "sw.valuation",
+          "ns": "sw",
+          "method": "valuation",
+          "cn": "行业估值比较快照",
+          "composite": false,
+          "group": "行业比较",
+          "desc": "申万兄弟行业估值比较快照（多口径倍数 + 历史分位）→ DataFrame。",
+          "params": [
+            {
+              "name": "level",
+              "type": "integer",
+              "required": false,
+              "default": "2",
+              "desc": "申万层级 1/2/3（缺省 2）",
+              "options": [
+                {
+                  "value": "1",
+                  "desc": "一级（31 行）"
+                },
+                {
+                  "value": "2",
+                  "desc": "二级（134 行，缺省）"
+                },
+                {
+                  "value": "3",
+                  "desc": "三级（346 行）"
+                }
+              ]
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "required": false,
+              "default": "''",
+              "desc": "父行业 S 码前缀过滤（如 ``\"S11\"`` 只留其下细分行业；申万层级编码嵌套 S11 ⊂ S1101 ⊂ S1101xx；空 = 全部）"
+            }
+          ],
+          "intro": [
+            "行 = 申万行业（level 1/2/3 = 31/134/346 行）。`pe`/`pb`/`ps`/ `pcf` 为多口径并排 dict（total=整体法/median=中位数/mcw=加权/ equal=平权；pb 平权无上游定义恒 null）；`pe_pct_*`/`pb_pct_*` 为 整体法 3/5/10 年分位（0..1，其它口径无自有序列不给分位）。快照由平台 cron 每工作日 09:35/16:35 写暖（TTL 96h）；缓存未命中报错指引等待， 不降级冷算（单次 14 万+ EC 已禁用）。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "code",
+                "type": "string",
+                "unit": null,
+                "desc": "行业码（industry.Sxxxx）"
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "行业名"
+              },
+              {
+                "name": "level",
+                "type": "int",
+                "unit": null,
+                "desc": "申万层级"
+              },
+              {
+                "name": "members",
+                "type": "int",
+                "unit": null,
+                "desc": "成员股数（只）"
+              },
+              {
+                "name": "market_value",
+                "type": "float",
+                "unit": null,
+                "desc": "行业总市值（元）"
+              },
+              {
+                "name": "pe",
+                "type": "object",
+                "unit": null,
+                "desc": "滚动市盈率多口径 {total=整体法, median=中位数, mcw=加权, equal=平权}（_LAST 锚，倍）"
+              },
+              {
+                "name": "pe_dppr",
+                "type": "float",
+                "unit": null,
+                "desc": "扣非市盈率（TTM 锚，倍）"
+              },
+              {
+                "name": "pb",
+                "type": "object",
+                "unit": null,
+                "desc": "市净率(不含商誉)多口径 {total, median, mcw, equal恒null}（倍）"
+              },
+              {
+                "name": "ps",
+                "type": "object",
+                "unit": null,
+                "desc": "滚动市销率多口径 {total, median, mcw}（TTM 锚，倍）"
+              },
+              {
+                "name": "pcf",
+                "type": "object",
+                "unit": null,
+                "desc": "滚动市现率多口径 {total, mcw}（TTM 锚，倍）"
+              },
+              {
+                "name": "roe",
+                "type": "float",
+                "unit": null,
+                "desc": "行业 ROE（小数，_LAST 锚）"
+              },
+              {
+                "name": "roe_dppr",
+                "type": "float",
+                "unit": null,
+                "desc": "行业扣非 ROE（小数，TTM 锚）"
+              },
+              {
+                "name": "roa",
+                "type": "float",
+                "unit": null,
+                "desc": "行业加权 ROA（小数）"
+              },
+              {
+                "name": "pt",
+                "type": "float",
+                "unit": null,
+                "desc": "行业净利率（小数）"
+              },
+              {
+                "name": "tl",
+                "type": "float",
+                "unit": null,
+                "desc": "行业资产负债率（小数）"
+              },
+              {
+                "name": "div",
+                "type": "float",
+                "unit": null,
+                "desc": "行业股息率（小数，_LAST 锚）"
+              },
+              {
+                "name": "div_mcw",
+                "type": "float",
+                "unit": null,
+                "desc": "行业股息率加权（小数）"
+              },
+              {
+                "name": "payout",
+                "type": "float",
+                "unit": null,
+                "desc": "行业分红比例（小数）"
+              },
+              {
+                "name": "pe_pct_3y",
+                "type": "float",
+                "unit": null,
+                "desc": "整体法 PE 3 年分位（0..1）"
+              },
+              {
+                "name": "pe_pct_5y",
+                "type": "float",
+                "unit": null,
+                "desc": "整体法 PE 5 年分位（0..1）"
+              },
+              {
+                "name": "pe_pct_10y",
+                "type": "float",
+                "unit": null,
+                "desc": "整体法 PE 10 年分位（0..1）"
+              },
+              {
+                "name": "pb_pct_3y",
+                "type": "float",
+                "unit": null,
+                "desc": "整体法 PB 3 年分位（0..1）"
+              },
+              {
+                "name": "pb_pct_5y",
+                "type": "float",
+                "unit": null,
+                "desc": "整体法 PB 5 年分位（0..1）"
+              },
+              {
+                "name": "pb_pct_10y",
+                "type": "float",
+                "unit": null,
+                "desc": "整体法 PB 10 年分位（0..1）"
+              }
+            ]
+          },
+          "notes": [
+            "直读平台 cron 写暖快照（web_echo/industry/industry_valcompare_list.xs，MEMOXS 96h），暖读 EC 与行数无关；缓存未命中报错指引等待写暖，不降级冷算",
+            "分位=整体法 PE/PB 在自身周频序列（≈14.5 年）里的位置，非个股 HIST_PCT 均值； 其它口径无自有序列、不给分位（伪精度禁造）",
+            "成本实测（2026-12-08）：暖读 3 键 cachehas 守卫 18 EC；冷算 146,101~156,756 EC （已禁用）；上游快照头注释同令禁止页面冷调",
+            "客户端 parent 过滤：按 code 去 industry. 前缀后的 S 码做前缀匹配（申万层级编码 嵌套 S11 ⊂ S1101 ⊂ S1101xx），零 EC"
+          ],
+          "when_to_use": [
+            "哪些申万行业整体便宜/贵（多口径并排：整体法/中位数/加权/平权）",
+            "行业 PE/PB 历史分位一眼扫描（3/5/10 年）",
+            "兄弟行业横向对比（同一父行业下的细分行业对比）"
+          ],
+          "boundary": "行业级快照（行=申万行业），不是行业内成员股对比（成员面走 share/returns/ efficiency/dividend）；倍数优先 _LAST 锚点（最新价×最新财报），pe_dppr/ps.median/ ps.mcw/pcf.mcw 上游只有 TTM 锚点；pb 不含商誉、平权无上游定义恒 null；整体亏损 行业 PE 合法为空（不填 0）；数据时点=最近一次写暖的 EOD 截面（交易日 09:35/16:35 cron，收盘后终值）。",
+          "docs_visible": true,
+          "example": "cli.sw.valuation(level=2)",
+          "test": {
+            "kwargs": {
+              "level": 2
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return sw.valuation(2)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          }
+        },
+        {
+          "key": "sw.share",
+          "ns": "sw",
+          "method": "share",
+          "cn": "行业内占比分析",
+          "composite": false,
+          "group": "行业比较",
+          "desc": "行业内占比分析（营收/净利/总资产/市值四维 SHARE）→ DataFrame。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "个股裸码（取其所属申万三级行业；industry 传入时忽略）"
+            },
+            {
+              "name": "industry",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "行业节点码（裸 S 码或 industry. 前缀，如 ``\"S3300\"``）"
+            }
+          ],
+          "intro": [
+            "行 = 行业成员（成员自然序，含 B 股）。revenue/net_profit/total_assets 取各成员最新报告期披露值（披露进度错位时占比存在期间混合）， market_value 为当前市值；占比 0..1 小数，成员缺数该维为 nil 不补 0。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "证券代码（6 位）"
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "证券简称"
+              },
+              {
+                "name": "revenue",
+                "type": "float",
+                "unit": null,
+                "desc": "营业收入（元，最新报告期）"
+              },
+              {
+                "name": "net_profit",
+                "type": "float",
+                "unit": null,
+                "desc": "净利润（元，最新报告期，亏损为负）"
+              },
+              {
+                "name": "total_assets",
+                "type": "float",
+                "unit": null,
+                "desc": "总资产（元，最新报告期）"
+              },
+              {
+                "name": "market_value",
+                "type": "float",
+                "unit": null,
+                "desc": "总市值（元，当前）"
+              },
+              {
+                "name": "revenue_share",
+                "type": "float",
+                "unit": null,
+                "desc": "营收占比（小数 0..1）"
+              },
+              {
+                "name": "net_profit_share",
+                "type": "float",
+                "unit": null,
+                "desc": "净利占比（小数 0..1）"
+              },
+              {
+                "name": "total_assets_share",
+                "type": "float",
+                "unit": null,
+                "desc": "总资产占比（小数 0..1）"
+              },
+              {
+                "name": "market_value_share",
+                "type": "float",
+                "unit": null,
+                "desc": "市值占比（小数 0..1）"
+              }
+            ]
+          },
+          "notes": [
+            "成本实测（2026-12-08，21 成员白酒三级行业）：933 EC（≈44 EC/成员·四码），与成员数 线性；一级最大 554 员（S37）≈2.6 万 EC"
+          ],
+          "when_to_use": [
+            "行业龙头集中度：营收/净利/总资产/市值在成员间的分布",
+            "某公司在行业内占多少份额（四维占比）",
+            "行业整合度观察（CR 视角的原料表）"
+          ],
+          "boundary": "成员截面（含 B 股）；revenue/net_profit/total_assets 取各成员最新报告期 披露值（披露进度错位时占比存在期间混合），market_value 为当前市值；占比=成员值/ 行业合计（0..1 小数），成员缺数该维占比为 nil 不补 0；无历史序列（历史截面可自行 逐期取，成本按期线性）。",
+          "docs_visible": true,
+          "example": "cli.sw.share(\"600519\")",
+          "test": {
+            "kwargs": {
+              "symbol": "600519"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return sw.share(\"600519\")"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          }
+        },
+        {
+          "key": "sw.returns",
+          "ns": "sw",
+          "method": "returns",
+          "cn": "行业内收益率比较",
+          "composite": false,
+          "group": "行业比较",
+          "desc": "行业内收益率比较（成员质量六指标截面）→ DataFrame。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "个股裸码（取其所属申万三级行业；industry 传入时忽略）"
+            },
+            {
+              "name": "industry",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "行业节点码（裸 S 码或 industry. 前缀）"
+            }
+          ],
+          "intro": [
+            "行 = 行业成员。roe_dupont/roe_deducted/roa_weighted 为盈利质量， gross_margin/net_margin/expense_ratio 为利润率结构；各码为上游最新 截面锚（不滑报告期），亏损成员比率为负如实透出。杜邦腿较贵 （≈110 EC/成员），554 员大行业≈17.6 万 EC——大行业建议传细分 行业节点码。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "证券代码（6 位）"
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "证券简称"
+              },
+              {
+                "name": "roe_dupont",
+                "type": "float",
+                "unit": null,
+                "desc": "杜邦 ROE（小数）"
+              },
+              {
+                "name": "roe_deducted",
+                "type": "float",
+                "unit": null,
+                "desc": "扣非 ROE（小数）"
+              },
+              {
+                "name": "roa_weighted",
+                "type": "float",
+                "unit": null,
+                "desc": "加权 ROA（小数）"
+              },
+              {
+                "name": "gross_margin",
+                "type": "float",
+                "unit": null,
+                "desc": "毛利率（小数）"
+              },
+              {
+                "name": "net_margin",
+                "type": "float",
+                "unit": null,
+                "desc": "净利率（小数）"
+              },
+              {
+                "name": "expense_ratio",
+                "type": "float",
+                "unit": null,
+                "desc": "费用率（小数）"
+              }
+            ]
+          },
+          "notes": [
+            "成本实测（2026-12-08，21 成员）：6,656 EC（杜邦腿 110 EC/成员是大头），554 员 大行业≈17.6 万 EC——大行业请改用 industry 节点码取细分行业"
+          ],
+          "when_to_use": [
+            "行业内盈利质量对比：杜邦 ROE/扣非 ROE/加权 ROA",
+            "行业内利润率结构对比：毛利率/净利率/费用率",
+            "选行业内的质量龙头（六指标并排）"
+          ],
+          "boundary": "成员截面（含 B 股）；各码为上游最新截面锚（不滑报告期，非历史序列）； roe_dupont 为杜邦 ROE；亏损成员比率为负、如实透出；无历史序列（成员历史走 indicator.history，扣非 ROE/ROA/毛利率/费用率码可用，杜邦/净利率码不在指标目录）。",
+          "docs_visible": true,
+          "example": "cli.sw.returns(\"600519\")",
+          "test": {
+            "kwargs": {
+              "symbol": "600519"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return sw.returns(\"600519\")"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          }
+        },
+        {
+          "key": "sw.efficiency",
+          "ns": "sw",
+          "method": "efficiency",
+          "cn": "行业内人效比较",
+          "composite": false,
+          "group": "行业比较",
+          "desc": "行业内人效比较（人均营收/人均利润 + 员工数）→ DataFrame。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "个股裸码（取其所属申万三级行业；industry 传入时忽略）"
+            },
+            {
+              "name": "industry",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "行业节点码（裸 S 码或 industry. 前缀）"
+            }
+          ],
+          "intro": [
+            "行 = 行业成员。人均值=最近年报口径（员工族码按年报轴取值——裸截面 恒 0 已实测规避）；最新年报未披露的成员为 nil。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "证券代码（6 位）"
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "证券简称"
+              },
+              {
+                "name": "revenue_per_emp",
+                "type": "float",
+                "unit": null,
+                "desc": "人均营收（元/人，最近年报）"
+              },
+              {
+                "name": "profit_per_emp",
+                "type": "float",
+                "unit": null,
+                "desc": "人均利润（元/人，最近年报，亏损为负）"
+              },
+              {
+                "name": "employees",
+                "type": "int",
+                "unit": null,
+                "desc": "员工数（人，最近年报）"
+              }
+            ]
+          },
+          "notes": [
+            "成本实测（2026-12-08 分项）：AT 年报轴 15~20 EC/码·员，三码≈1,300 EC/21 员， 554 员≈3.4 万 EC",
+            "000568 实测对拍：人均营收 664.5 万/人、员工 3,912 人，与公司年报相符"
+          ],
+          "when_to_use": [
+            "行业内人均创收/人均创利对比（人效龙头）",
+            "劳动密集 vs 技术密集行业的成员画像",
+            "人均值与员工规模并排（员工数同行透出）"
+          ],
+          "boundary": "成员截面（含 B 股）；人均值=最近年报口径（员工数/营收/净利的年报轴取值， AT 年报轴绑定——裸截面员工族码恒 0 已实测规避）；最新年报未披露的成员为 nil。",
+          "docs_visible": true,
+          "example": "cli.sw.efficiency(\"600519\")",
+          "test": {
+            "kwargs": {
+              "symbol": "600519"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return sw.efficiency(\"600519\")"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          }
+        },
+        {
+          "key": "sw.dividend",
+          "ns": "sw",
+          "method": "dividend",
+          "cn": "行业内股息比较",
+          "composite": false,
+          "group": "行业比较",
+          "desc": "行业内股息比较（股息率 TTM + 分红比例 TTM 当前截面）→ DataFrame。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "个股裸码（取其所属申万三级行业；industry 传入时忽略）"
+            },
+            {
+              "name": "industry",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "行业节点码（裸 S 码或 industry. 前缀）"
+            }
+          ],
+          "intro": [
+            "行 = 行业成员。股息率无历史序列（平台级硬边界），历史分位禁造； payout_ratio_ttm 为利润现金滚动口径（可>1：分红超当期利润属真实）。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "证券代码（6 位）"
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "证券简称"
+              },
+              {
+                "name": "dividend_yield_ttm",
+                "type": "float",
+                "unit": null,
+                "desc": "股息率 TTM（小数）"
+              },
+              {
+                "name": "payout_ratio_ttm",
+                "type": "float",
+                "unit": null,
+                "desc": "分红比例 TTM（小数，利润现金滚动口径）"
+              }
+            ]
+          },
+          "notes": [
+            "成本实测（2026-12-08，21 成员）：1,323 EC（≈63 EC/成员·两码，分红码族走披露表 偏贵），554 员≈3.5 万 EC"
+          ],
+          "when_to_use": [
+            "行业内谁分红大方：股息率 TTM 成员并排",
+            "分红比例（利润现金滚动口径）与股息率对照",
+            "行业红利风格选股的成员底表"
+          ],
+          "boundary": "成员截面（含 B 股）当前值；股息率无历史序列（平台级硬边界），历史分位禁造； 分红比例=利润现金滚动口径（payout 可>1：分红超当期利润属真实口径）。",
+          "docs_visible": true,
+          "example": "cli.sw.dividend(\"600519\")",
+          "test": {
+            "kwargs": {
+              "symbol": "600519"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return sw.dividend(\"600519\")"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
           }
         }
       ],

@@ -84,6 +84,8 @@ _REPLAY_NAMESPACE_NAMES = (
     "gold",
     # 4.8 期权（sys/option）：同上，未拍摄 → 整域 replay_unsupported
     "option",
+    # 4.23 行业比较（sys/industry，库名 sw）：快照未拍 → 整域 replay_unsupported
+    "sw",
 )
 
 

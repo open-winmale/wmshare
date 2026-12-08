@@ -821,6 +821,25 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
                    note=f"逐笔文档直读、contents 含公告原文是成本大头（{n} 行）；"
                         f"year 过滤需全集（单票 <500 行）；2026-12-08 生产采样实测 "
                         "601668 limit=10 3,852 EC")
+    elif name == "sw.valuation":
+        out.update(ec_lo=60, ec_hi=400, model="measured",
+                   note="上游 cron 写暖快照直读（memo 键守卫+读取），暖读与行数无关；"
+                        "2026-12-08 生产实测 cachehas 守卫 18 EC/3 键；冷算 "
+                        "146,101~156,756 EC 已禁用（缓存未命中报错指引等待写暖）")
+    elif name in {"sw.share", "sw.returns", "sw.efficiency", "sw.dividend"}:
+        # 成员面与行业成员数线性（客户端未知成员数）：带以实测 21 员白酒三级行业
+        # 为锚的整面区间；一级最大 554 员（S37）。2026-12-08 生产实测。
+        measured = {"sw.share": (3_500, (150, 200)),
+               "sw.returns": (7_310, (300, 400)),
+               "sw.efficiency": (2_220, (90, 130)),
+               "sw.dividend": (1_302, (50, 90))}[name]
+        anchor = measured[0]
+        lo_rate, hi_rate = measured[1]
+        out.update(ec_lo=20 * lo_rate, ec_hi=554 * hi_rate, model="measured",
+                   note=f"按行业成员数线性（客户端未知成员数，给实测带）：21 员白酒行业 "
+                        f"整面实测 {anchor} EC（含码/名解析与行组装开销，高于裸 CONOF "
+                        f"探针）；一级最大 554 员按每成员 {lo_rate}~{hi_rate} EC 推上界；"
+                        "传细分行业节点码可显著降本")
     elif name in {"board.moneyflow", "board.moneyflow_last"}:
         # 实测（2026-11-23 live，limit=20）：ths_concept 冷 16,137 → 热 185；
         # dc 冷 53,663 → 热 185（整档行数与冷态成本成正比）。

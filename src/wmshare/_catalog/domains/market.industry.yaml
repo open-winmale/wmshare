@@ -1,0 +1,262 @@
+id: market.industry
+version: 1.0.0
+cn: 行业比较
+kind: computed
+category: fundamentals
+priority: P1
+markets: [cn]
+description: 行业内横向对比——申万兄弟行业估值快照（多口径倍数+历史分位）与同一行业内
+  成员公司的占比/质量/人效/股息横截面。对应专业版「行业比较」页签的 API 化；
+  成员面入参传个股代码即取其所属申万三级行业（页面同语义），也可传任意行业节点码。
+data_origin: [平台计算]
+units:
+  ratio: 小数（率/占比/分位统一小数：0.15 = 15%，占比/分位 0..1）
+  money: 元（营收/净利/总资产/市值/人均值）
+  count: 个（成员数/员工数）
+requires: {path: sys/industry/init.xs, preloaded: true}
+notes:
+  - '成员面解析：sym 缺省用会话标的；industry 节点码优先（裸 S 码或 industry. 前缀均可，
+    用 stocks.industry_list 查节点码）；成员=当前截面，含 B 股'
+  - '估值快照由平台 cron 每工作日 09:35/16:35 写暖（TTL 96h），冷算禁用（单次 14 万+
+    EC）；缓存未命中受控报错而非降级冷算'
+  - '白酒竞争坐标视图不提供：上游为硬编码 3 家公司的行业特定对比，无通用化价值（宁缺毋滥）'
+functions:
+  - name: sw.valuation
+    cn: 行业估值比较快照（申万兄弟行业）
+    kind: computed
+    layer: L0
+    markets: [cn]
+    ranges:
+      level: [1, 3]
+      members: [0, 1.0e+4]
+      market_value: [0, 1.0e+14]
+      pe_pct_3y: [0, 1]
+      pe_pct_5y: [0, 1]
+      pe_pct_10y: [0, 1]
+      pb_pct_3y: [0, 1]
+      pb_pct_5y: [0, 1]
+      pb_pct_10y: [0, 1]
+      roe: [-2, 2]
+      roe_dppr: [-2, 2]
+      roa: [-2, 2]
+      pt: [-2, 2]
+      tl: [0, 1]
+      div: [0, 1]
+      div_mcw: [0, 1]
+      payout: [0, 20]
+    when_to_use:
+      - "哪些申万行业整体便宜/贵（多口径并排：整体法/中位数/加权/平权）"
+      - "行业 PE/PB 历史分位一眼扫描（3/5/10 年）"
+      - "兄弟行业横向对比（同一父行业下的细分行业对比）"
+    boundary: "行业级快照（行=申万行业），不是行业内成员股对比（成员面走 share/returns/
+      efficiency/dividend）；倍数优先 _LAST 锚点（最新价×最新财报），pe_dppr/ps.median/
+      ps.mcw/pcf.mcw 上游只有 TTM 锚点；pb 不含商誉、平权无上游定义恒 null；整体亏损
+      行业 PE 合法为空（不填 0）；数据时点=最近一次写暖的 EOD 截面（交易日 09:35/16:35 cron，收盘后终值）。"
+    params:
+      - {name: level, type: int, required: false, default: 2, desc: '申万层级：1=一级 31 行 / 2=二级 134 行 / 3=三级 346 行',
+        options: [{value: "1", desc: 一级（31 行）}, {value: "2", desc: 二级（134 行，缺省）}, {value: "3", desc: 三级（346 行）}]}
+    returns:
+      desc: ARR · 行业估值比较行（上游快照 v2 原形，行=申万行业）
+      shape:
+        kind: array
+        cn: 行业估值比较行
+        items:
+          kind: object
+          cn: 行业行
+          fields:
+            - {name: code, type: string, cn: '行业码（industry.Sxxxx）'}
+            - {name: name, type: string, cn: 行业名}
+            - {name: level, type: int, cn: 申万层级}
+            - {name: members, type: int, cn: 成员股数（只）}
+            - {name: market_value, type: float64, cn: 行业总市值（元）}
+            - {name: pe, type: object, cn: '滚动市盈率多口径 {total=整体法, median=中位数, mcw=加权, equal=平权}（_LAST 锚，倍）'}
+            - {name: pe_dppr, type: float64, cn: 扣非市盈率（TTM 锚，倍）}
+            - {name: pb, type: object, cn: '市净率(不含商誉)多口径 {total, median, mcw, equal恒null}（倍）'}
+            - {name: ps, type: object, cn: '滚动市销率多口径 {total, median, mcw}（TTM 锚，倍）'}
+            - {name: pcf, type: object, cn: '滚动市现率多口径 {total, mcw}（TTM 锚，倍）'}
+            - {name: roe, type: float64, cn: 行业 ROE（小数，_LAST 锚）}
+            - {name: roe_dppr, type: float64, cn: 行业扣非 ROE（小数，TTM 锚）}
+            - {name: roa, type: float64, cn: 行业加权 ROA（小数）}
+            - {name: pt, type: float64, cn: 行业净利率（小数）}
+            - {name: tl, type: float64, cn: 行业资产负债率（小数）}
+            - {name: div, type: float64, cn: 行业股息率（小数，_LAST 锚）}
+            - {name: div_mcw, type: float64, cn: 行业股息率加权（小数）}
+            - {name: payout, type: float64, cn: 行业分红比例（小数）}
+            - {name: pe_pct_3y, type: float64, cn: 整体法 PE 3 年分位（0..1）, optional: true}
+            - {name: pe_pct_5y, type: float64, cn: 整体法 PE 5 年分位（0..1）, optional: true}
+            - {name: pe_pct_10y, type: float64, cn: 整体法 PE 10 年分位（0..1）, optional: true}
+            - {name: pb_pct_3y, type: float64, cn: 整体法 PB 3 年分位（0..1）, optional: true}
+            - {name: pb_pct_5y, type: float64, cn: 整体法 PB 5 年分位（0..1）, optional: true}
+            - {name: pb_pct_10y, type: float64, cn: 整体法 PB 10 年分位（0..1）, optional: true}
+    example: 'sw.valuation(2)'
+    notes:
+      - '直读平台 cron 写暖快照（web_echo/industry/industry_valcompare_list.xs，MEMOXS
+        96h），暖读 EC 与行数无关；缓存未命中报错指引等待写暖，不降级冷算'
+      - '分位=整体法 PE/PB 在自身周频序列（≈14.5 年）里的位置，非个股 HIST_PCT 均值；
+        其它口径无自有序列、不给分位（伪精度禁造）'
+      - '成本实测（2026-12-08）：暖读 3 键 cachehas 守卫 18 EC；冷算 146,101~156,756 EC
+        （已禁用）；上游快照头注释同令禁止页面冷调'
+      - '客户端 parent 过滤：按 code 去 industry. 前缀后的 S 码做前缀匹配（申万层级编码
+        嵌套 S11 ⊂ S1101 ⊂ S1101xx），零 EC'
+  - name: sw.share
+    cn: 行业内占比分析
+    kind: computed
+    layer: L0
+    markets: [cn]
+    ranges:
+      revenue: [0, 1.0e+13]
+      net_profit: [-1.0e+12, 1.0e+12]
+      total_assets: [0, 1.0e+13]
+      market_value: [0, 1.0e+13]
+      revenue_share: [0, 1]
+      net_profit_share: [-1, 1]
+      total_assets_share: [0, 1]
+      market_value_share: [0, 1]
+    when_to_use:
+      - "行业龙头集中度：营收/净利/总资产/市值在成员间的分布"
+      - "某公司在行业内占多少份额（四维占比）"
+      - "行业整合度观察（CR 视角的原料表）"
+    boundary: "成员截面（含 B 股）；revenue/net_profit/total_assets 取各成员最新报告期
+      披露值（披露进度错位时占比存在期间混合），market_value 为当前市值；占比=成员值/
+      行业合计（0..1 小数），成员缺数该维占比为 nil 不补 0；无历史序列（历史截面可自行
+      逐期取，成本按期线性）。"
+    params:
+      - {name: sym, type: string, required: false, desc: '个股裸码（取其所属申万三级行业；缺省用会话标的；node 传入时忽略）'}
+      - {name: node, type: string, required: false, desc: '行业节点码（裸 S 码或 industry. 前缀，如 S3300；优先于 sym）'}
+    returns:
+      desc: ARR · 成员占比行（成员自然序）
+      shape:
+        kind: array
+        cn: 成员占比行
+        items:
+          kind: object
+          cn: 占比行
+          fields:
+            - {name: symbol, type: string, cn: 证券代码（6 位）}
+            - {name: name, type: string, cn: 证券简称}
+            - {name: revenue, type: float64, cn: 营业收入（元，最新报告期）, optional: true}
+            - {name: net_profit, type: float64, cn: 净利润（元，最新报告期，亏损为负）, optional: true}
+            - {name: total_assets, type: float64, cn: 总资产（元，最新报告期）, optional: true}
+            - {name: market_value, type: float64, cn: 总市值（元，当前）, optional: true}
+            - {name: revenue_share, type: float64, cn: 营收占比（小数 0..1）, optional: true}
+            - {name: net_profit_share, type: float64, cn: 净利占比（小数 0..1）, optional: true}
+            - {name: total_assets_share, type: float64, cn: 总资产占比（小数 0..1）, optional: true}
+            - {name: market_value_share, type: float64, cn: 市值占比（小数 0..1）, optional: true}
+    example: 'sw.share("600519")'
+    notes:
+      - '成本实测（2026-12-08，21 成员白酒三级行业）：933 EC（≈44 EC/成员·四码），与成员数
+        线性；一级最大 554 员（S37）≈2.6 万 EC'
+  - name: sw.returns
+    cn: 行业内收益率比较
+    kind: computed
+    layer: L0
+    markets: [cn]
+    ranges:
+      roe_dupont: [-2, 2]
+      roe_deducted: [-2, 2]
+      roa_weighted: [-2, 2]
+      gross_margin: [-2, 2]
+      net_margin: [-2, 2]
+      expense_ratio: [-2, 2]
+    when_to_use:
+      - "行业内盈利质量对比：杜邦 ROE/扣非 ROE/加权 ROA"
+      - "行业内利润率结构对比：毛利率/净利率/费用率"
+      - "选行业内的质量龙头（六指标并排）"
+    boundary: "成员截面（含 B 股）；各码为上游最新截面锚（不滑报告期，非历史序列）；
+      roe_dupont 为杜邦 ROE；亏损成员比率为负、如实透出；无历史序列（成员历史走
+      indicator.history，扣非 ROE/ROA/毛利率/费用率码可用，杜邦/净利率码不在指标目录）。"
+    params:
+      - {name: sym, type: string, required: false, desc: '个股裸码（取其所属申万三级行业；缺省用会话标的；node 传入时忽略）'}
+      - {name: node, type: string, required: false, desc: '行业节点码（裸 S 码或 industry. 前缀；优先于 sym）'}
+    returns:
+      desc: ARR · 成员质量行（成员自然序）
+      shape:
+        kind: array
+        cn: 成员质量行
+        items:
+          kind: object
+          cn: 质量行
+          fields:
+            - {name: symbol, type: string, cn: 证券代码（6 位）}
+            - {name: name, type: string, cn: 证券简称}
+            - {name: roe_dupont, type: float64, cn: 杜邦 ROE（小数）, optional: true}
+            - {name: roe_deducted, type: float64, cn: 扣非 ROE（小数）, optional: true}
+            - {name: roa_weighted, type: float64, cn: 加权 ROA（小数）, optional: true}
+            - {name: gross_margin, type: float64, cn: 毛利率（小数）, optional: true}
+            - {name: net_margin, type: float64, cn: 净利率（小数）, optional: true}
+            - {name: expense_ratio, type: float64, cn: 费用率（小数）, optional: true}
+    example: 'sw.returns("600519")'
+    notes:
+      - '成本实测（2026-12-08，21 成员）：6,656 EC（杜邦腿 110 EC/成员是大头），554 员
+        大行业≈17.6 万 EC——大行业请改用 industry 节点码取细分行业'
+  - name: sw.efficiency
+    cn: 行业内人效比较
+    kind: computed
+    layer: L0
+    markets: [cn]
+    ranges:
+      revenue_per_emp: [0, 1.0e+8]
+      profit_per_emp: [-1.0e+8, 1.0e+8]
+      employees: [0, 1.0e+7]
+    when_to_use:
+      - "行业内人均创收/人均创利对比（人效龙头）"
+      - "劳动密集 vs 技术密集行业的成员画像"
+      - "人均值与员工规模并排（员工数同行透出）"
+    boundary: "成员截面（含 B 股）；人均值=最近年报口径（员工数/营收/净利的年报轴取值，
+      AT 年报轴绑定——裸截面员工族码恒 0 已实测规避）；最新年报未披露的成员为 nil。"
+    params:
+      - {name: sym, type: string, required: false, desc: '个股裸码（取其所属申万三级行业；缺省用会话标的；node 传入时忽略）'}
+      - {name: node, type: string, required: false, desc: '行业节点码（裸 S 码或 industry. 前缀；优先于 sym）'}
+    returns:
+      desc: ARR · 成员人效行（成员自然序）
+      shape:
+        kind: array
+        cn: 成员人效行
+        items:
+          kind: object
+          cn: 人效行
+          fields:
+            - {name: symbol, type: string, cn: 证券代码（6 位）}
+            - {name: name, type: string, cn: 证券简称}
+            - {name: revenue_per_emp, type: float64, cn: 人均营收（元/人，最近年报）, optional: true}
+            - {name: profit_per_emp, type: float64, cn: 人均利润（元/人，最近年报，亏损为负）, optional: true}
+            - {name: employees, type: int, cn: 员工数（人，最近年报）, optional: true}
+    example: 'sw.efficiency("600519")'
+    notes:
+      - '成本实测（2026-12-08 分项）：AT 年报轴 15~20 EC/码·员，三码≈1,300 EC/21 员，
+        554 员≈3.4 万 EC'
+      - '000568 实测对拍：人均营收 664.5 万/人、员工 3,912 人，与公司年报相符'
+  - name: sw.dividend
+    cn: 行业内股息比较
+    kind: computed
+    layer: L0
+    markets: [cn]
+    ranges:
+      dividend_yield_ttm: [0, 1]
+      payout_ratio_ttm: [-100, 100]
+    when_to_use:
+      - "行业内谁分红大方：股息率 TTM 成员并排"
+      - "分红比例（利润现金滚动口径）与股息率对照"
+      - "行业红利风格选股的成员底表"
+    boundary: "成员截面（含 B 股）当前值；股息率无历史序列（平台级硬边界），历史分位禁造；
+      分红比例=利润现金滚动口径（payout 可>1：分红超当期利润属真实口径）。"
+    params:
+      - {name: sym, type: string, required: false, desc: '个股裸码（取其所属申万三级行业；缺省用会话标的；node 传入时忽略）'}
+      - {name: node, type: string, required: false, desc: '行业节点码（裸 S 码或 industry. 前缀；优先于 sym）'}
+    returns:
+      desc: ARR · 成员股息行（成员自然序）
+      shape:
+        kind: array
+        cn: 成员股息行
+        items:
+          kind: object
+          cn: 股息行
+          fields:
+            - {name: symbol, type: string, cn: 证券代码（6 位）}
+            - {name: name, type: string, cn: 证券简称}
+            - {name: dividend_yield_ttm, type: float64, cn: 股息率 TTM（小数）, optional: true}
+            - {name: payout_ratio_ttm, type: float64, cn: 分红比例 TTM（小数，利润现金滚动口径）, optional: true}
+    example: 'sw.dividend("600519")'
+    notes:
+      - '成本实测（2026-12-08，21 成员）：1,323 EC（≈63 EC/成员·两码，分红码族走披露表
+        偏贵），554 员≈3.5 万 EC'

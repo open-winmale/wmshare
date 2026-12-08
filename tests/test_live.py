@@ -375,6 +375,48 @@ def test_indicator_history_live(cli):
         cli.indicator.history("600519", ["$PE_TTM_LAST"], freq="annual", periods=3)
 
 
+def test_sw_valuation_live(cli):
+    """行业估值快照：L2 行数/键形/分位界/币值量级 + mv→market_value 投影（2026-12-08）。"""
+    frame = _call_or_xfail(cli.sw.valuation, 2)
+    if frame.empty:
+        pytest.skip("镜像未写暖（cron 工作日 09:35/16:35）；冷算禁用属预期行为")
+    assert len(frame) == 134, f"申万二级应为 134 行：{len(frame)}"
+    assert set(["code", "name", "level", "members", "market_value",
+                "pe", "pb", "ps", "pcf", "pe_pct_3y"]).issubset(frame.columns)
+    assert (frame["level"] == 2).all()
+    pct_cols = [c for c in frame.columns if str(c).endswith("_pct_3y")]
+    for c in pct_cols:
+        assert frame[c].dropna().between(0, 1).all(), f"{c} 分位应 0..1"
+    assert (frame["market_value"].dropna() > 1e9).all(), "行业总市值应元量级（千亿+）"
+    # 兄弟行业过滤：S11 农林牧渔下的 L2 行码都应带 S11 前缀
+    sub = cli.sw.valuation(2, parent="S11")
+    assert 0 < len(sub) < len(frame)
+    assert sub["code"].str.startswith("industry.S11").all()
+
+
+def test_sw_member_faces_live(cli):
+    """成员四截面（白酒三级行业 21 员）：行数/码形/占比与率的小数界（2026-12-08）。"""
+    share = _call_or_xfail(cli.sw.share, "600519")
+    assert not share.empty and 10 <= len(share) <= 40, f"白酒三级行业约 21 员：{len(share)}"
+    assert share["symbol"].str.fullmatch(r"\d{6}").all(), "成员码应 6 位"
+    for c in ("revenue_share", "market_value_share"):
+        assert share[c].dropna().between(0, 1).all(), f"{c} 占比应 0..1 小数"
+    total = share["revenue_share"].dropna().sum()
+    assert 0.9 <= total <= 1.1, f"营收占比合计应≈1（nil 缺数容忍）：{total}"
+
+    ret = _call_or_xfail(cli.sw.returns, "600519")
+    assert len(ret) == len(share), "quality 与 share 成员集应一致"
+    assert ret["gross_margin"].dropna().between(-2, 2).all()
+
+    eff = _call_or_xfail(cli.sw.efficiency, "600519")
+    assert set(["revenue_per_emp", "profit_per_emp", "employees"]).issubset(eff.columns)
+    assert eff["employees"].dropna().between(1, 1e6).all(), "员工数应人量级"
+
+    div = _call_or_xfail(cli.sw.dividend, "600519")
+    assert div["dividend_yield_ttm"].dropna().between(0, 1).all(), "股息率应小数 0..1"
+    assert (div["payout_ratio_ttm"].dropna() >= 0).all()
+
+
 def test_indicator_financials(cli):
     """财务截面：ROE 小数量级、近3年平均 ROE 与 TTM 同量级、EPS 元。"""
     v = _call_or_xfail(cli.indicator.financials, MAIN)

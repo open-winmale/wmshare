@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "ee06becb",
+ "upstream_rev": "13507ce4",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -179,7 +179,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 464,
+ "function_count": 469,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -15878,6 +15878,92 @@
     {
      "name": "end",
      "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "sw.dividend",
+   "cn": "行业内股息比较",
+   "example": "sw.dividend(\"600519\", \"\")",
+   "returns": "ARR · 成员股息行（成员自然序）",
+   "returns_shape": null,
+   "min_args": 0,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "node",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "sw.efficiency",
+   "cn": "行业内人效比较",
+   "example": "sw.efficiency(\"600519\", \"\")",
+   "returns": "ARR · 成员人效行（成员自然序）",
+   "returns_shape": null,
+   "min_args": 0,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "node",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "sw.returns",
+   "cn": "行业内收益率比较",
+   "example": "sw.returns(\"600519\", \"\")",
+   "returns": "ARR · 成员质量行（成员自然序）",
+   "returns_shape": null,
+   "min_args": 0,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "node",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "sw.share",
+   "cn": "行业内占比分析",
+   "example": "sw.share(\"600519\", \"\")",
+   "returns": "ARR · 成员占比行（成员自然序）",
+   "returns_shape": null,
+   "min_args": 0,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "node",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "sw.valuation",
+   "cn": "行业估值比较快照",
+   "example": "sw.valuation(2)",
+   "returns": "ARR · 行业估值比较行（上游快照 v2 原形）",
+   "returns_shape": null,
+   "min_args": 0,
+   "params": [
+    {
+     "name": "level",
+     "type": "int"
     }
    ]
   },

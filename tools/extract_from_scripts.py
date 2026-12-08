@@ -103,6 +103,10 @@ INCLUDED_NS = frozenset({
     # 专业版基本面 14 子页/主要指标序列的通用底座。metric 命名空间其余函数是
     # MEMO/METRIC 声明面，不挂 xs:catalog 注解，进白名单不带来额外条目）
     "metric",
+    # 4.23：行业比较（sys/industry/compare.xs 五面直读，market.industry 域；
+    # 估值快照=上游 cron 写暖镜像键直读，成员四截面=所属三级行业成员 CONOF。
+    # 库名 sw：industry 是引擎内建符号（申万成员映射），撞名=静默 null）
+    "sw",
 })
 # rptdom 放行面：三表透视族 + 4.5 附注提取三函数（note_index/notes_for/note_stmt_values，
 # 经 cli.call 直调；域仍属 INTERNAL_CATALOG_NS，friendly/cat.search/docs/MCP 不露出）。
