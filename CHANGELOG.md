@@ -60,6 +60,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   更省。仅 A 股。
 
 ### Changed
+### Changed
+
+- **接口文档目录树重组（参照主流数据平台目录形态）**：`docs/API.md`「核心接口参考」
+  从「13 章 × 命名空间平铺」重组为「章 → 业务类目 → 接口」三级树——54 个业务类目、
+  264 个接口级唯一归属（同命名空间可跨类目，如 board 分属资金流向/市场广度/板块与
+  概念）；**章归属与接口签名零变更**（兼容红线：chapter/ns/category/schema_version
+  冻结）。归属元数据 `FRIENDLY_GROUPS` / `CHAPTER_GROUPS` / `CHAPTERS` 三表同址
+  `wmshare/api/__init__.py`（单一事实源）。
+- **接口条目补齐四要素（api_info 式）**：适用场景料源统一（API.md 161→219，与
+  api_pack/站点接口页对齐）；新增 **使用说明**（notes，91 接口）、**同族变体**
+  （4 宿主页）、**相关接口**（同类目兜底 3 条）三小节。
+- **`docs/api_pack.json` 条目新增可选键 `group`**（类目归属，供站点面包屑）：
+  chapter/ns/category/schema_version 全量不变，开放平台 `gen-api-docs` validate
+  需同步放行可选键。
+- **`llms.txt` 新增「Interface Catalog Tree」段**（13 章 × 类目计数导航）；
+  `docs/GUIDE.md` §2.7 与 `docs/AI.md` 增目录树指引。新增目录树结构守卫测试两条；
+  生成物预算按先例提额：api_pack 1745K→1760K、llms-full 628K→700K（实测 695,117B）。
 
 - **`cli.equity.query_executives` 字段扩展（CN）**：新增 `rank_code`（职务层级码）、
   `position_type_code`、`is_director/is_supervisor/is_executive`、`hold_ratio`（小数，
