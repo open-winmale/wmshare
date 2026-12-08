@@ -43,6 +43,16 @@ from wmshare.client import Client  # noqa: E402
 CALL_GAP_SEC = 0.3
 
 
+def _detect_sandbox_failure(err_text: str) -> str | None:
+    """识别标准计算沙箱策略拒绝或算力超限错误，避免不可用接口静默过检。"""
+    low = (err_text or "").lower()
+    if "policy_denied" in low or "策略拒绝" in err_text:
+        return "policy_denied"
+    if "execution calculation limit exceeded" in low or "xs-vm fuel" in low:
+        return "calc_limit_exceeded"
+    return None
+
+
 def shape_fp(iface: dict) -> str:
     """声明形状指纹（name+type 排序序化后 sha1 前 12 位）。
 
@@ -71,6 +81,8 @@ def main() -> int:
                     help="只拍 key 含该子串的接口（可多次）")
     ap.add_argument("--reshoot", action="append", default=[],
                     help="定向重拍已拍键（子串匹配，可多次；替换旧样本重计 EC）")
+    ap.add_argument("--strict-sandbox", action="store_true",
+                    help="若存在沙箱拒绝/算力超限接口（sandbox_ready=false）返回非零退出码")
     args = ap.parse_args()
 
     pack = json.loads(API_PACK_OUT.read_text(encoding="utf-8"))
@@ -154,8 +166,17 @@ def main() -> int:
                 last_err = f"{type(e).__name__}: {e}"
         if got is None:
             got = {"key": key, "error": last_err}
+            sb_reason = _detect_sandbox_failure(last_err)
+            if sb_reason:
+                got["sandbox_ready"] = False
+                got["sandbox_reason"] = sb_reason
         samples.append(got)
-        status = "ok" if "result" in got else f"error: {got.get('error', '')[:80]}"
+        if "result" in got:
+            status = "ok"
+        elif got.get("sandbox_ready") is False:
+            status = f"SANDBOX_FAIL({got.get('sandbox_reason')}): {got.get('error', '')[:80]}"
+        else:
+            status = f"error: {got.get('error', '')[:80]}"
         print(f"[samples] {key:<40} {status}  ec={got.get('ec', '—')}")
         time.sleep(CALL_GAP_SEC)
 
@@ -240,11 +261,16 @@ def main() -> int:
                 time.sleep(CALL_GAP_SEC)
             except Exception as e:
                 s["error"] = f"{type(e).__name__}: {e}"[:160]
+                sb_reason = _detect_sandbox_failure(s["error"])
+                if sb_reason:
+                    s["sandbox_ready"] = False
+                    s["sandbox_reason"] = sb_reason
                 print(f"[samples] {key:<40} error(special): {s['error'][:70]}")
 
     _special_retry()
 
     ok = sum(1 for s in samples if "result" in s)
+    sandbox_blocked = [s for s in samples if s.get("sandbox_ready") is False]
     doc = {
         "schema_version": 1,
         "generated_by": "tools/generate_api_pack_samples.py",
@@ -254,6 +280,7 @@ def main() -> int:
             "total_ec": total_ec,
             "ok": ok,
             "total": len(samples),
+            "sandbox_blocked": len(sandbox_blocked),
         },
         "samples": samples,
     }
@@ -262,6 +289,15 @@ def main() -> int:
         encoding="utf-8")
     print(f"[samples] wrote {API_PACK_SAMPLES.relative_to(Path.cwd())}: "
           f"{ok}/{len(samples)} ok, total_ec={total_ec:.0f}")
+    if sandbox_blocked:
+        print(
+            f"[samples] WARNING: {len(sandbox_blocked)} interface(s) failed sandbox check "
+            f"(marked sandbox_ready=false): "
+            + ", ".join(f"{s['key']}({s.get('sandbox_reason')})" for s in sandbox_blocked),
+            file=sys.stderr,
+        )
+        if args.strict_sandbox:
+            return 2
     return 0
 
 

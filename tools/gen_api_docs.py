@@ -1708,11 +1708,23 @@ def build_api_pack() -> str:
         samples_doc = json.loads(API_PACK_SAMPLES.read_text(encoding="utf-8"))
     sample_map = {s["key"]: s for s in (samples_doc or {}).get("samples") or []}
     sampled = 0
+    sandbox_blocked: list[str] = []
     for i in ifaces:
         s = sample_map.get(i["key"])
         if s and "result" in s:  # result=None 也是真实响应（标的无该数据）
             i["sample"] = s
             sampled += 1
+        elif s and s.get("sandbox_ready") is False:
+            i["sandbox_ready"] = False
+            if s.get("sandbox_reason"):
+                i["sandbox_reason"] = s["sandbox_reason"]
+            sandbox_blocked.append(f"{i['key']}({s.get('sandbox_reason') or 'blocked'})")
+    if sandbox_blocked:
+        print(
+            f"[gen_api_docs] WARNING: {len(sandbox_blocked)} interface(s) marked sandbox_ready=false: "
+            + ", ".join(sandbox_blocked),
+            file=sys.stderr,
+        )
 
     payload = {
         "schema_version": 2,
