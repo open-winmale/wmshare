@@ -27,7 +27,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Install
         run: pip install -e ".[dev]"
-      - name: Lint (ruff: syntax / undefined names / unused / import order / bugbear)
+      - name: "Lint (ruff: syntax / undefined names / unused / import order / bugbear)"
         run: ruff check .
       - name: Leak gate (internal markers / secrets)
         run: python tools/check_leak.py
