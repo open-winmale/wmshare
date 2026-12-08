@@ -578,6 +578,17 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
                         "常规取数一律 cli.dividend.rating（够数即停 ≈15k~70k）。"
                         "COLD_CACHE 显式失败不重算")
         return out
+    if name in ("bonus.query_list", "dividend.history"):
+        # 实测（2026-12-08 live，fmt_maps v4 含 status/kind）：冷态 ≈150~160 EC/行
+        # （8 行 1,290、30 行 4,394——normalize_with 归一主导，通用 rows 族
+        # 60~75 EC/行 低估 ~2×）；复跑走 fmt_maps 指纹缓存 ≈110 EC。
+        n = rows if (rows and rows > 0) else 20
+        n = min(n, 500)
+        out.update(ec_lo=int(n * 145), ec_hi=int(n * 200), model="measured",
+                   note=f"按 limit={n} 估算：冷态 ≈150~160 EC/行（2026-12-08 实测"
+                        "8 行 1,290、30 行 4,394，行规范化主导成本）；同一批行复跑"
+                        "走指纹缓存 ≈110 EC。分红历史约十年 ≈80 条，单次上限 500")
+        return out
     if name in ("index.members_history", "indices.members_daily"):
         # 实测（2026-12-05 live）：hs300 1 个月与 12 个月窗口同价 54,994——固定整表读。
         out.update(ec_lo=54_994, ec_hi=54_994, model="measured",
@@ -1034,16 +1045,20 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
                         "39 行 8,046、53 行 11,289、74 行 16,611）；复跑走结果缓存"
                         "≈1,100~2,600 EC（53 行热 1,447）。成本随当日公告笔数浮动")
     elif name == "holdertrade.by_symbol":
-        # 实测（2026-11-28 live）：刚性冷扫描 ≈4,000 EC + 逐行 append 收集超线性
-        # （limit=20 总 7,111；limit=500 总 1,066,140）。服务端上限 200 条。
+        # 实测（2026-12-08 live，BSSAA 分档直读 + CONOF 适配版，script 5407f31f）：
+        # 冷态 ≈300~353 EC/行（10 行 3,029 / 100 行 33,360 / 198 行 69,887）——
+        # 大头是门面 fmt_maps 归一（~200/行）+ 适配 ~95/行；热态（数据版本键 +
+        # fmt_maps 指纹缓存双命中）≈288 EC 平价。旧 raw 全市场档扫描冷态
+        # （cap=100 83k / cap=200 14.3 万，扫描随全市场档量浮动）降 ~1.6~2×，
+        # 且冷态成本变为行数的稳定线性函数。
         _hl = rows if (rows and rows > 0) else 100
         _hl = min(_hl, 200)
-        _base = 4_000 + 3_100 * (_hl / 20) ** 1.81
-        out.update(ec_lo=int(_base * 0.75), ec_hi=int(_base * 1.3), model="measured",
-                   note=f"按 limit={_hl} 估算：冷态 ≈4,000 EC 底（raw 按日分档，单票过滤"
-                        "扫全档）+ 逐行收集超线性（实测 limit=20 总 7,111、limit=500 总"
-                        "1,066,140）；服务端上限 200 条（超限受控报错），复跑走数据版本键"
-                        "缓存 ≈250 EC；limit 越小越省")
+        out.update(ec_lo=int(500 + 150 * _hl), ec_hi=int(1_000 + 400 * _hl),
+                   model="measured",
+                   note=f"按 limit={_hl} 估算：冷态 ≈300~350 EC/行（2026-12-08 实测"
+                        "10 行 3,029、100 行 33,360、198 行 69,887；归一+适配线性"
+                        "主导）；复跑双缓存命中 ≈288 EC；服务端上限 200 条（超限"
+                        "受控报错）；清洗滞后窗内最新公告以清洗落档为准")
     elif name == "option.contracts":
         # 实测（2026-11-30 live，script pipeline-6402 树）：标的 u 档按行计费，
         # 冷读 ≈700 EC/行——588000（1,452 行）首查实测触 1M 帽 ⇒ ≥690/行，
@@ -2293,7 +2308,7 @@ class Client:
                     if isinstance(v, int) and not isinstance(v, bool) and v > cap:
                         raise LimitError(
                             f"{name}: limit={v} 超过单次上限 {cap}"
-                            "（服务端受控帽：逐行收集按长度计费、超线性；更长历史请用"
+                            "（公开合同帽，SDK 同帽预检；更长历史请用"
                             " holdertrade.by_date 按公告日取，或分段查询）",
                             code="limit")
         def _provided(p: dict) -> bool:

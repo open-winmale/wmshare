@@ -318,7 +318,7 @@ class BonusNS(_Ns):
 :param sym: 6 位裸码
 :param limit: 条数
 
-:returns: ARR · 分红行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date）
+:returns: ARR · 分红行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind）
         """
         kw: dict[str, Any] = {"sym": sym}
         if limit is not None:
@@ -1619,7 +1619,7 @@ class HoldertradeNS(_Ns):
         """单票股东增减持历史
 
 :param sym: 6 位裸码或带 .SH/.SZ/.BJ 后缀
-:param limit: 最近 N 条事件（上限 200，SDK 侧同帽预检、服务端受控报错；逐行收集超线性计费，limit=100 冷 ≈5 万 EC）
+:param limit: 最近 N 条事件（上限 200，SDK 侧同帽预检、服务端受控报错）
 
 :returns: ARR · 单票增减持事件行（date 升序；字段同 holdertrade.by_date）
         """

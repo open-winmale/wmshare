@@ -30,9 +30,9 @@
     "samples_provenance": {
       "captured_at": "2026-12-08",
       "credentials": "maintainer",
-      "total_ec": 4394745.0,
+      "total_ec": 4399248.0,
       "ok": 269,
-      "total": 269
+      "total": 270
     }
   },
   "namespaces": [
@@ -10600,14 +10600,14 @@
             ]
           },
           "notes": [
-            "以最新落库公告日做数据版本键缓存（历史只增不改，落库即换键）"
+            "读清洗分档直读（2026-12-08 v2 起，raw 全市场档扫描 5.4万~8.3万 EC/百行 → BSSAA 61 EC/百行）；缓存键带清洗档最新公告日（清洗落档即换键，历史只增不改）"
           ],
           "when_to_use": [
             "这只票股东增减持历史",
             "大股东/高管买卖时点复盘",
             "减持计划执行跟踪"
           ],
-          "boundary": "按 date 升序；limit 上限 200（SDK 同帽预检），逐行收集超线性计费（limit=100 冷 ≈5 万 EC）——控制 limit 或按公告日分批；全市场单日榜用 by_date。",
+          "boundary": "按 date 升序；limit 上限 200（SDK 同帽预检）；读 BSSAA 清洗分档（与专业版页同源、按公告日降序直读），最新公告行以清洗落档为准——采集刚落库未清洗时单票面短暂滞后（当日批处理链内收敛，by_date 读 raw 无此窗）；全市场单日榜用 by_date。",
           "docs_visible": true,
           "example": "cli.holdertrade.by_symbol(\"600519\", limit=10)",
           "test": {
@@ -10637,7 +10637,9 @@
               "symbol": "600519",
               "limit": 10
             },
-            "ec": 5161.0,
+            "ec": 2931.0,
+            "captured_at": "2026-12-08",
+            "shape_fp": "f3a83e0a40d2",
             "result": [
               {
                 "avg_price": 1353.7,
@@ -10705,8 +10707,7 @@
                 "holder_type": "P",
                 "symbol": "600519"
               }
-            ],
-            "captured_at": "2026-12-05"
+            ]
           }
         }
       ],
@@ -34031,7 +34032,7 @@
             }
           ],
           "intro": [
-            "字段：announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/ record_date（与目录 returns 契约一致）。",
+            "字段：announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/ record_date/status/kind（与目录 returns 契约一致；status=方案状态原文 董事会预案/已执行/取消/否决/不分配，kind=分红类型 年度/中期/转增，源未披露为空）。",
             "市场范围 cn/hk/us：美股 2026-12-02 实测可用（`history(\"AAPL\")` 返回 15 条， dps/除权日/派息日/公告日齐全、ccy=USD），窗口固定 cash 口径（除权日往前 12 个月），不读 A 股的 fiscal 开关。",
             "**美股两项如实注记**：①上游自动刷新链已于 2026-10-15 退役，仅靠公告抽取 增量 + 手动回补，**不承诺日更**——先看 `announce` 列判断覆盖到哪一期； ②`payout_ratio`/`net_profit` 对美股恒 0（上游未回填），派息率请用 DPS ÷ 同期 EPS 自算。"
           ],
@@ -34116,11 +34117,24 @@
                 "type": "string",
                 "unit": null,
                 "desc": "股权登记日"
+              },
+              {
+                "name": "status",
+                "type": "string",
+                "unit": null,
+                "desc": "方案状态原文（董事会预案/已执行/取消/否决/不分配）"
+              },
+              {
+                "name": "kind",
+                "type": "string",
+                "unit": null,
+                "desc": "分红类型（年度/中期/转增；源未披露为空）"
               }
             ]
           },
           "notes": [
-            "输出为规范化的扁平行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date），不再嵌套 props"
+            "输出为规范化的扁平行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind），不再嵌套 props",
+            "status=方案状态原文（董事会预案/已执行/取消/否决/不分配）；kind=分红类型（年度/中期/转增），源未披露行为空串——预案未实施的方案可按 status 筛（1.4.0）"
           ],
           "when_to_use": [
             "这只票历年分红明细",
@@ -34160,7 +34174,9 @@
               "begin": "2024-01-01",
               "end": "2026-12-01"
             },
-            "ec": 109.0,
+            "ec": 1572.0,
+            "captured_at": "2026-12-08",
+            "shape_fp": "848e0513f2c1",
             "result": [
               {
                 "announce": "2024-11-09",
@@ -34170,11 +34186,13 @@
                 "dps": 23.882,
                 "ex_date": "2024-12-20",
                 "ex_div": "2024-12-20",
+                "kind": "年度",
                 "net_profit": 0,
                 "pay": "2024-12-20",
                 "payout_ratio": 0.0,
                 "record_date": "2024-12-19",
                 "sas": "2024:Q3",
+                "status": "已执行",
                 "total": 30000515860.0
               },
               {
@@ -34185,11 +34203,13 @@
                 "dps": 27.673,
                 "ex_date": "2025-06-26",
                 "ex_div": "2025-06-26",
+                "kind": "年度",
                 "net_profit": 86228146422,
                 "pay": "2025-06-26",
                 "payout_ratio": 0.4021,
                 "record_date": "2025-06-25",
                 "sas": "2024:Q4",
+                "status": "已执行",
                 "total": 34671161737.0
               },
               {
@@ -34200,11 +34220,13 @@
                 "dps": 0.0,
                 "ex_date": "2025-06-30",
                 "ex_div": "2025-06-30",
+                "kind": "中期",
                 "net_profit": 0,
                 "pay": "",
                 "payout_ratio": 0.0,
                 "record_date": "",
                 "sas": "2025:Q2",
+                "status": "董事会预案",
                 "total": 0.0
               },
               {
@@ -34215,11 +34237,13 @@
                 "dps": 23.957,
                 "ex_date": "2025-12-19",
                 "ex_div": "2025-12-19",
+                "kind": "年度",
                 "net_profit": 0,
                 "pay": "2025-12-19",
                 "payout_ratio": 0.0,
                 "record_date": "2025-12-18",
                 "sas": "2025:Q3",
+                "status": "已执行",
                 "total": 30000637541.0
               },
               {
@@ -34230,11 +34254,13 @@
                 "dps": 28.02423,
                 "ex_date": "2026-06-26",
                 "ex_div": "2026-06-26",
+                "kind": "年度",
                 "net_profit": 0,
                 "pay": "2026-06-26",
                 "payout_ratio": 0.0,
                 "record_date": "2026-06-25",
                 "sas": "2025:Q4",
+                "status": "已执行",
                 "total": 35032574305.19223
               },
               {
@@ -34245,15 +34271,16 @@
                 "dps": 0.0,
                 "ex_date": "2026-06-30",
                 "ex_div": "2026-06-30",
+                "kind": "中期",
                 "net_profit": 0,
                 "pay": "",
                 "payout_ratio": 0.0,
                 "record_date": "",
                 "sas": "2026:Q2",
+                "status": "董事会预案",
                 "total": 0.0
               }
-            ],
-            "captured_at": "2026-12-05"
+            ]
           }
         },
         {
@@ -34357,11 +34384,24 @@
                 "type": "string",
                 "unit": null,
                 "desc": "股权登记日"
+              },
+              {
+                "name": "status",
+                "type": "string",
+                "unit": null,
+                "desc": "方案状态原文（董事会预案/已执行/取消/否决/不分配）"
+              },
+              {
+                "name": "kind",
+                "type": "string",
+                "unit": null,
+                "desc": "分红类型（年度/中期/转增；源未披露为空）"
               }
             ]
           },
           "notes": [
-            "输出为规范化的扁平行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date），不再嵌套 props"
+            "输出为规范化的扁平行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind），不再嵌套 props",
+            "status=方案状态原文（董事会预案/已执行/取消/否决/不分配）；kind=分红类型（年度/中期/转增），源未披露行为空串——预案未实施的方案可按 status 筛（1.4.0）"
           ],
           "when_to_use": [
             "这只票历年分红明细",
@@ -48200,14 +48240,14 @@
           },
           "notes": [
             "EC 实测（2026-12-08）：store 直读 ≈14 EC/期（600519 10 期 140 EC、00700 3 期 67 EC），正文大小进响应载荷不进计费；缓存 m_text_bizrev:v1 1h",
-            "CN 正文 9K~35K 字/期（600519 实测分布）；提取管线 fin-extract 优先 + 旧中商情报网兜底合并（pipeline.cn.biz_review_merge）"
+            "CN 正文 9K~35K 字/期（600519 实测分布）；提取管线=定期报告披露抽取 优先 + 旧源兜底合并（pipeline.cn.biz_review_merge）"
           ],
           "when_to_use": [
             "管理层怎么讲这一年（经营评述逐期全文）",
             "年报/半年报「管理层讨论与分析」文本研究（口径变化/重心迁移）",
             "跨年管理层叙事对比（HK 回顾+展望分离）"
           ],
-          "boundary": "内容面：正文即产品（披露原文属性，见域 notes 例外口径）。CN 行= content/char_count/extract_partial（partial=true=提取不完整旗标）；HK 行= business_review/future_expect（东财 RPT_HKF10 口径）。period=报告期升序 （旧→新）；limit 上限 60（单期正文可达数万字）；缓存 1h；无正文族标的 （未披露/未入库）返回空数组不造空串。",
+          "boundary": "内容面：正文即产品（披露原文属性，见域 notes 例外口径）。CN 行= content/char_count/extract_partial（partial=true=提取不完整旗标）；HK 行= business_review/future_expect（HK F10 披露源 RPT_HKF10 口径）。period=报告期升序 （旧→新）；limit 上限 60（单期正文可达数万字）；缓存 1h；无正文族标的 （未披露/未入库）返回空数组不造空串。",
           "docs_visible": true,
           "example": "cli.text.biz_review(\"600519\", limit=10)",
           "test": {

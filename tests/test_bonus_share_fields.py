@@ -9,12 +9,12 @@ import wmshare
 
 
 def test_bonus_fmt_maps_declares_new_fields_optional():
-    """两键在规范化分红行 shape 里声明为 optional，原值透传、无单位守护。"""
+    """新增键在规范化分红行 shape 里声明为 optional，原值透传、无单位守护。"""
     fn = wmshare.load().function("bonus.fmt_maps")
     fields = {f["name"]: f for f in fn["returns_shape"]["items"]["fields"]}
-    for key in ("bonus_share", "record_date"):
+    for key in ("bonus_share", "record_date", "status", "kind"):
         assert key in fields, f"fmt_maps.shape 缺 {key}"
-        assert fields[key].get("optional") is True, f"{key} 应为 optional（港股常缺）"
+        assert fields[key].get("optional") is True, f"{key} 应为 optional（源常缺）"
 
 
 
@@ -24,6 +24,9 @@ def test_query_list_desc_and_docstring_mention_new_fields():
     fn = wmshare.load().function("bonus.query_list")
     assert "bonus_share" in fn["returns"]["desc"]
     assert "record_date" in fn["returns"]["desc"]
+    assert "status" in fn["returns"]["desc"]
+    assert "kind" in fn["returns"]["desc"]
     from wmshare.api import DividendApi
     doc = DividendApi.history.__doc__ or ""
     assert "bonus_share" in doc and "record_date" in doc
+    assert "status" in doc and "kind" in doc

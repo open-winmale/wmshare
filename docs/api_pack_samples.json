@@ -4,9 +4,9 @@
   "provenance": {
     "captured_at": "2026-12-08",
     "credentials": "maintainer",
-    "total_ec": 4394745.0,
+    "total_ec": 4399248.0,
     "ok": 269,
-    "total": 269
+    "total": 270
   },
   "samples": [
     {
@@ -2455,83 +2455,6 @@
           "holder_type": "C",
           "symbol": "002039",
           "avg_price": null
-        }
-      ],
-      "captured_at": "2026-12-05"
-    },
-    {
-      "key": "holdertrade.by_symbol",
-      "kwargs": {
-        "symbol": "600519",
-        "limit": 10
-      },
-      "ec": 5161.0,
-      "result": [
-        {
-          "avg_price": 1353.7,
-          "change_ratio": 5.6e-05,
-          "change_vol": 69600,
-          "date": "2026-07-30",
-          "direction": "减持",
-          "holder": "机构专用",
-          "holder_role": "机构投资者",
-          "holder_type": "P",
-          "symbol": "600519"
-        },
-        {
-          "avg_price": 1299.52,
-          "change_ratio": 5.6e-05,
-          "change_vol": 70000,
-          "date": "2026-08-31",
-          "direction": "减持",
-          "holder": "机构专用",
-          "holder_role": "机构投资者",
-          "holder_type": "P",
-          "symbol": "600519"
-        },
-        {
-          "avg_price": 1286.0,
-          "change_ratio": 2.0000000000000003e-06,
-          "change_vol": 3000,
-          "date": "2026-10-14",
-          "direction": "减持",
-          "holder": "中信证券股份有限公司总部(非营业场所)",
-          "holder_role": "大股东",
-          "holder_type": "C",
-          "symbol": "600519"
-        },
-        {
-          "avg_price": 1312.97,
-          "change_ratio": 2.0000000000000003e-06,
-          "change_vol": 3100,
-          "date": "2026-10-15",
-          "direction": "减持",
-          "holder": "中信证券股份有限公司总部(非营业场所)",
-          "holder_role": "大股东",
-          "holder_type": "C",
-          "symbol": "600519"
-        },
-        {
-          "avg_price": 1354.0,
-          "change_ratio": 1.1000000000000001e-05,
-          "change_vol": 13800,
-          "date": "2026-10-29",
-          "direction": "减持",
-          "holder": "中信证券股份有限公司总部(非营业场所)",
-          "holder_role": "大股东",
-          "holder_type": "C",
-          "symbol": "600519"
-        },
-        {
-          "avg_price": 1410.27,
-          "change_ratio": 1.4e-05,
-          "change_vol": 16900,
-          "date": "2026-11-12",
-          "direction": "减持",
-          "holder": "机构专用",
-          "holder_role": "机构投资者",
-          "holder_type": "P",
-          "symbol": "600519"
         }
       ],
       "captured_at": "2026-12-05"
@@ -13272,109 +13195,6 @@
       "captured_at": "2026-12-05"
     },
     {
-      "key": "dividend.history",
-      "kwargs": {
-        "symbol": "600519",
-        "limit": 10,
-        "begin": "2024-01-01",
-        "end": "2026-12-01"
-      },
-      "ec": 109.0,
-      "result": [
-        {
-          "announce": "2024-11-09",
-          "bonus_share": 0,
-          "ccy": "CNY",
-          "content": "",
-          "dps": 23.882,
-          "ex_date": "2024-12-20",
-          "ex_div": "2024-12-20",
-          "net_profit": 0,
-          "pay": "2024-12-20",
-          "payout_ratio": 0.0,
-          "record_date": "2024-12-19",
-          "sas": "2024:Q3",
-          "total": 30000515860.0
-        },
-        {
-          "announce": "2025-04-03",
-          "bonus_share": 0,
-          "ccy": "CNY",
-          "content": "",
-          "dps": 27.673,
-          "ex_date": "2025-06-26",
-          "ex_div": "2025-06-26",
-          "net_profit": 86228146422,
-          "pay": "2025-06-26",
-          "payout_ratio": 0.4021,
-          "record_date": "2025-06-25",
-          "sas": "2024:Q4",
-          "total": 34671161737.0
-        },
-        {
-          "announce": "2025-08-13",
-          "bonus_share": 0,
-          "ccy": "CNY",
-          "content": "",
-          "dps": 0.0,
-          "ex_date": "2025-06-30",
-          "ex_div": "2025-06-30",
-          "net_profit": 0,
-          "pay": "",
-          "payout_ratio": 0.0,
-          "record_date": "",
-          "sas": "2025:Q2",
-          "total": 0.0
-        },
-        {
-          "announce": "2025-11-06",
-          "bonus_share": 0,
-          "ccy": "CNY",
-          "content": "",
-          "dps": 23.957,
-          "ex_date": "2025-12-19",
-          "ex_div": "2025-12-19",
-          "net_profit": 0,
-          "pay": "2025-12-19",
-          "payout_ratio": 0.0,
-          "record_date": "2025-12-18",
-          "sas": "2025:Q3",
-          "total": 30000637541.0
-        },
-        {
-          "announce": "2026-06-22",
-          "bonus_share": 0,
-          "ccy": "CNY",
-          "content": "",
-          "dps": 28.02423,
-          "ex_date": "2026-06-26",
-          "ex_div": "2026-06-26",
-          "net_profit": 0,
-          "pay": "2026-06-26",
-          "payout_ratio": 0.0,
-          "record_date": "2026-06-25",
-          "sas": "2025:Q4",
-          "total": 35032574305.19223
-        },
-        {
-          "announce": "2026-08-15",
-          "bonus_share": 0,
-          "ccy": "CNY",
-          "content": "",
-          "dps": 0.0,
-          "ex_date": "2026-06-30",
-          "ex_div": "2026-06-30",
-          "net_profit": 0,
-          "pay": "",
-          "payout_ratio": 0.0,
-          "record_date": "",
-          "sas": "2026:Q2",
-          "total": 0.0
-        }
-      ],
-      "captured_at": "2026-12-05"
-    },
-    {
       "key": "intl.query_filings",
       "kwargs": {
         "symbol": "AAPL",
@@ -18713,6 +18533,204 @@
           "content": "一、报告期内公司所属行业及主营业务情况说明\n\n公司主要业务是茅台酒及系列酒的生产与销售。公司经营模式为:采购原料—生产产品—销售产品。原料采购模式为:茅台酒用高粱采取“公司+地方政府+供应商+合作社或农户”的模式,小麦采取“公司+供应商+合作社或农场”的模式,其他原辅料及包装材料采购主要根据公司生产和销售计划,通过集中采购方式向市场采购;产品生产工艺流程为:制曲—制酒—贮存—勾兑—包装;销售模式为…(截断，原长 12522)",
           "period": "2026-06-30",
           "symbol": "600519"
+        }
+      ]
+    },
+    {
+      "key": "holdertrade.by_symbol",
+      "kwargs": {
+        "symbol": "600519",
+        "limit": 10
+      },
+      "ec": 2931.0,
+      "captured_at": "2026-12-08",
+      "shape_fp": "f3a83e0a40d2",
+      "result": [
+        {
+          "avg_price": 1353.7,
+          "change_ratio": 5.6e-05,
+          "change_vol": 69600,
+          "date": "2026-07-30",
+          "direction": "减持",
+          "holder": "机构专用",
+          "holder_role": "机构投资者",
+          "holder_type": "P",
+          "symbol": "600519"
+        },
+        {
+          "avg_price": 1299.52,
+          "change_ratio": 5.6e-05,
+          "change_vol": 70000,
+          "date": "2026-08-31",
+          "direction": "减持",
+          "holder": "机构专用",
+          "holder_role": "机构投资者",
+          "holder_type": "P",
+          "symbol": "600519"
+        },
+        {
+          "avg_price": 1286.0,
+          "change_ratio": 2.0000000000000003e-06,
+          "change_vol": 3000,
+          "date": "2026-10-14",
+          "direction": "减持",
+          "holder": "中信证券股份有限公司总部(非营业场所)",
+          "holder_role": "大股东",
+          "holder_type": "C",
+          "symbol": "600519"
+        },
+        {
+          "avg_price": 1312.97,
+          "change_ratio": 2.0000000000000003e-06,
+          "change_vol": 3100,
+          "date": "2026-10-15",
+          "direction": "减持",
+          "holder": "中信证券股份有限公司总部(非营业场所)",
+          "holder_role": "大股东",
+          "holder_type": "C",
+          "symbol": "600519"
+        },
+        {
+          "avg_price": 1354.0,
+          "change_ratio": 1.1000000000000001e-05,
+          "change_vol": 13800,
+          "date": "2026-10-29",
+          "direction": "减持",
+          "holder": "中信证券股份有限公司总部(非营业场所)",
+          "holder_role": "大股东",
+          "holder_type": "C",
+          "symbol": "600519"
+        },
+        {
+          "avg_price": 1410.27,
+          "change_ratio": 1.4e-05,
+          "change_vol": 16900,
+          "date": "2026-11-12",
+          "direction": "减持",
+          "holder": "机构专用",
+          "holder_role": "机构投资者",
+          "holder_type": "P",
+          "symbol": "600519"
+        }
+      ]
+    },
+    {
+      "key": "sw.valuation",
+      "error": "ServerError: 服务端错误（HTTP 500）：openapi:1: sw.valuation: xs-vm host: INT: strconv.ParseFloat: parsing \"sw.valuation: 行业估值快照镜像未命中（level=2）；镜像随工作日 09:35/16:35 cron 写暖，冷算禁用（单次 14 万+ EC），请稍后再试\": invalid syntax\n  > return sw.valuation(2)。已自动重试仍失败，请稍后重试；若持续出现请携带时间与请求名到项目 issues 反馈。"
+    },
+    {
+      "key": "dividend.history",
+      "kwargs": {
+        "symbol": "600519",
+        "limit": 10,
+        "begin": "2024-01-01",
+        "end": "2026-12-01"
+      },
+      "ec": 1572.0,
+      "captured_at": "2026-12-08",
+      "shape_fp": "848e0513f2c1",
+      "result": [
+        {
+          "announce": "2024-11-09",
+          "bonus_share": 0,
+          "ccy": "CNY",
+          "content": "",
+          "dps": 23.882,
+          "ex_date": "2024-12-20",
+          "ex_div": "2024-12-20",
+          "kind": "年度",
+          "net_profit": 0,
+          "pay": "2024-12-20",
+          "payout_ratio": 0.0,
+          "record_date": "2024-12-19",
+          "sas": "2024:Q3",
+          "status": "已执行",
+          "total": 30000515860.0
+        },
+        {
+          "announce": "2025-04-03",
+          "bonus_share": 0,
+          "ccy": "CNY",
+          "content": "",
+          "dps": 27.673,
+          "ex_date": "2025-06-26",
+          "ex_div": "2025-06-26",
+          "kind": "年度",
+          "net_profit": 86228146422,
+          "pay": "2025-06-26",
+          "payout_ratio": 0.4021,
+          "record_date": "2025-06-25",
+          "sas": "2024:Q4",
+          "status": "已执行",
+          "total": 34671161737.0
+        },
+        {
+          "announce": "2025-08-13",
+          "bonus_share": 0,
+          "ccy": "CNY",
+          "content": "",
+          "dps": 0.0,
+          "ex_date": "2025-06-30",
+          "ex_div": "2025-06-30",
+          "kind": "中期",
+          "net_profit": 0,
+          "pay": "",
+          "payout_ratio": 0.0,
+          "record_date": "",
+          "sas": "2025:Q2",
+          "status": "董事会预案",
+          "total": 0.0
+        },
+        {
+          "announce": "2025-11-06",
+          "bonus_share": 0,
+          "ccy": "CNY",
+          "content": "",
+          "dps": 23.957,
+          "ex_date": "2025-12-19",
+          "ex_div": "2025-12-19",
+          "kind": "年度",
+          "net_profit": 0,
+          "pay": "2025-12-19",
+          "payout_ratio": 0.0,
+          "record_date": "2025-12-18",
+          "sas": "2025:Q3",
+          "status": "已执行",
+          "total": 30000637541.0
+        },
+        {
+          "announce": "2026-06-22",
+          "bonus_share": 0,
+          "ccy": "CNY",
+          "content": "",
+          "dps": 28.02423,
+          "ex_date": "2026-06-26",
+          "ex_div": "2026-06-26",
+          "kind": "年度",
+          "net_profit": 0,
+          "pay": "2026-06-26",
+          "payout_ratio": 0.0,
+          "record_date": "2026-06-25",
+          "sas": "2025:Q4",
+          "status": "已执行",
+          "total": 35032574305.19223
+        },
+        {
+          "announce": "2026-08-15",
+          "bonus_share": 0,
+          "ccy": "CNY",
+          "content": "",
+          "dps": 0.0,
+          "ex_date": "2026-06-30",
+          "ex_div": "2026-06-30",
+          "kind": "中期",
+          "net_profit": 0,
+          "pay": "",
+          "payout_ratio": 0.0,
+          "record_date": "",
+          "sas": "2026:Q2",
+          "status": "董事会预案",
+          "total": 0.0
         }
       ]
     }

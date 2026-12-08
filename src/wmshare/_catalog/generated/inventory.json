@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "13507ce4",
+ "upstream_rev": "5407f31f",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -1660,6 +1660,18 @@
        "name": "payout_ratio",
        "type": "float64",
        "cn": "派息率",
+       "optional": true
+      },
+      {
+       "name": "status",
+       "type": "string",
+       "cn": "方案状态（董事会预案/已执行/取消/否决/不分配）",
+       "optional": true
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "cn": "分红类型（年度/中期/转增）",
        "optional": true
       }
      ],

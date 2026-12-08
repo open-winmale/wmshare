@@ -193,8 +193,8 @@
 - `gold.bars`: {"checks": ["date_iso"], "ranges": {"amount": [0, 10000000000000.0], "close": [0, 100000], "high": [0, 100000], "low": [0, 100000], "open": [0, 100000], "percent": [-0.3, 0.3], "volume": [0, 1000000000.0]}}
 - `gold.query_bars`: {"checks": ["date_iso"], "ranges": {"amount": [0, 10000000000000.0], "close": [0, 100000], "volume": [0, 1000000000.0]}}
 - `gold.symbols`: {"checks": ["date_iso"], "ranges": {"close": [0, 100000]}}
-- `holdertrade.by_date`: {"ranges": {"after_ratio": [0, 1], "after_share": [0, 100000000000.0], "avg_price": [0, 100000.0], "change_ratio": [0, 1], "change_vol": [0, 10000000000.0]}}
-- `holdertrade.by_symbol`: {"ranges": {"after_ratio": [0, 1], "after_share": [0, 100000000000.0], "avg_price": [0, 100000.0], "change_ratio": [0, 1], "change_vol": [0, 10000000000.0]}}
+- `holdertrade.by_date`: {"ranges": {"after_ratio": [0, 1], "after_share": [0, 1000000000000.0], "avg_price": [0, 100000.0], "change_ratio": [0, 1], "change_vol": [0, 10000000000.0]}}
+- `holdertrade.by_symbol`: {"ranges": {"after_ratio": [0, 1], "after_share": [0, 1000000000000.0], "avg_price": [0, 100000.0], "change_ratio": [0, 1], "change_vol": [0, 10000000000.0]}}
 - `income.decomp`: {"ranges": {"items[].dividend_return": [-0.5, 10], "items[].total_return": [-1, 50]}}
 - `income.diagnose`: {"ranges": {"items[].bond_yield_10y": [0, 0.2], "items[].score.total": [0, 100]}}
 - `income.rating_rows`: {"ranges": {"rows[].dividend_score": [0, 0.5], "rows[].payout": [0, 20], "rows[].score.total": [0, 100], "rows[].yield_ttm": [0, 0.5], "universe": [0, 100000.0]}}

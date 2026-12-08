@@ -56,7 +56,7 @@
    **白酒竞争坐标不做**：上游 `行业比较.白酒竞争坐标.xs:9` 硬编码 3 家公司字典
    （600519/000858/000568），行业特定无通用化价值（宁缺毋滥）
 2. ✅ **经营评述逐期正文 → 4.23.0 `text.biz_review` 已交付**（alt.bssaa
-   `cn/hk.askcibizreview.PROPS` 直读；CN=fin-extract 全文 content/char_count/
+   `cn/hk.askcibizreview.PROPS` 直读；CN=披露抽取全文 content/char_count/
    extract_partial，HK=回顾+展望分离；报告期升序；≈14 EC/期；内容面披露原文
    属性例外口径见 market.text 域 notes）
 3. **销账（2026-12-08 Phase 0 实证，不立项）**：①一致预期历史已被
@@ -79,11 +79,25 @@
 目录 0 命中）；PEG 族码存在（9 命中）但逐码过 taxonomy scope/window 认证。
 「公告之重大事件」类目映射待一次 notice.categories 探针核对。
 
-**批次 C 内优化项（随车）**：
-- `bonus.fmt_maps` 补 `status/announce_caliber/pay_arrival_date/payout_annual`，缓存
-  `m_bonus_fmtmaps:v3→v4`
-- `holdertrade.by_symbol` 读路径优化：内部换 BSSAA `cn.holdertrade.LIST`（页面实测
-  61 行≈4.3k EC vs 现 limit=100≈5 万 EC；签名/字段不变，逐票对拍后切）
+**批次 C 内优化项（随车，2026-12-08 交付）**：
+- ✅ `bonus.fmt_maps` v4：行补 `status`（方案状态原文：董事会预案/已执行/取消/否决/
+  不分配，与内部 rpt_* 过滤同源）与 `kind`（分红类型：年度/中期/转增，源未披露为空），
+  缓存 `m_bonus_fmtmaps:v3→v4`。**勘误**：原登记的 `announce_caliber`（首次公告日）
+  实测 24 行仅 1 行有值且与公告日期同值=零增量信号不做；`pay_arrival_date`/
+  `payout_annual` 已由既有 `pay`/`payout_ratio` 承载（登记时误列）；props 另两枚
+  未映射键 `marketDividendAmount`（与 total 量级重叠、语义不可证）与 `财报时间`
+  （被 sas 承载、特别分红行会把公告日写进该键）不暴露
+- ✅ `holdertrade.by_symbol` 读路径切 BSSAA `cn.holdertrade.LIST.<裸码>` 分档直读：
+  **读侧** raw 全市场档扫描 5.4万~8.3万 EC/百行（cap=200 一发 14.3 万）→ BSSAA
+  61 EC/百行（~1000×）；**端到端**冷态 83k/百行（扫描主导）→ 33k/百行（fmt_maps
+  归一 ~200/行 + CONOF 适配 ~95/行 线性主导）= **~1.6~2.5×**，且冷态成本变为
+  行数的稳定线性函数（旧随全市场档量浮动）；热态 ≈288 EC 持平。行适配回 raw
+  合同（比率 ×100 交 fmt_maps 统一归一，二次舍入实测 216/789 行差 1~3 ulp、
+  rel ≈1e-16，façade 级不可见）；缓存键 v1→v3（CONOF 版）带 BSSAA 头锚
+  （清洗落档即前移零滞后，替代旧 raw 全局锚的清洗滞后窗劈叉）；签名/帽 200/
+  输出字段不变（部署前 25 票 789 行快照对拍 G/C/P 全覆盖 + 部署后全数 PASS；
+  附带改善：raw 行 1,914 个 NaN 槽位源头清除，`_raw=True` 不再可能打穿网关）；
+  同批 `after_share` 量级帽 1e11→1e12（工行汇金持股 1.24e11 股曾被误拦）
 - 按需再立项：分机构类型持仓聚合、增发配股明细、薪酬结构明细、股权激励行权；
   不做：新闻正文/情感打分、US 盈利预测
 

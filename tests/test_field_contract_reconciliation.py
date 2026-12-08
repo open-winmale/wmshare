@@ -72,6 +72,11 @@ POLYMORPHIC_BRANCH_FIELDS: dict[str, frozenset[str]] = {
     "equity.query_contracts": frozenset({"abolished", "amount", "counterparty",
                                          "counterparty_rel", "ratio_to_revenue",
                                          "signatory_rel"}),
+    # 4.23.0 经营评述：CN/HK 两族分支形状——CN 行=content/char_count（+
+    # extract_partial 仅截断提取时出现），HK 行=business_review/future_expect；
+    # 单一样本只能覆盖一族的键子集（幻影≠漏列，2026-12-08）。
+    "text.biz_review": frozenset({"business_review", "future_expect",
+                                  "extract_partial"}),
 }
 # 守护声明里有 range 且 shape 未声明 optional 的字段按「必填」审计（阈值 0%）。
 # optional: true 的字段契约允许 None、运行时 units.walk() 对缺失值也不校验——

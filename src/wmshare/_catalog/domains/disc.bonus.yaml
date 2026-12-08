@@ -1,5 +1,5 @@
 id: disc.bonus
-version: 1.3.3
+version: 1.4.0
 cn: 分红
 kind: raw
 category: disclosure
@@ -43,7 +43,7 @@ functions:
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码}
       - {name: limit, type: int, required: false, desc: 条数}
-    returns: {desc: 'ARR · 分红行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date）'}
+    returns: {desc: 'ARR · 分红行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind）'}
     ranges:
       dps: [0, 500]
       payout_ratio: [0, 20]
@@ -51,7 +51,8 @@ functions:
       net_profit: [0, 1.0e+12]
     example: 'bonus.query_list("600519", 20)'
     normalize_with: bonus.fmt_maps
-    notes: [输出为规范化的扁平行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date），不再嵌套 props]
+    notes: ['输出为规范化的扁平行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind），不再嵌套 props',
+            'status=方案状态原文（董事会预案/已执行/取消/否决/不分配）；kind=分红类型（年度/中期/转增），源未披露行为空串——预案未实施的方案可按 status 筛（1.4.0）']
   - name: bonus.query_last
     cn: 最近一次分红
     kind: raw
@@ -295,6 +296,8 @@ functions:
             - {name: payout_ratio, type: float64, cn: 派息率, optional: true}
             - {name: bonus_share, type: float64, cn: 每股送股数（0=无，转增未暴露）, optional: true}
             - {name: record_date, type: string, cn: 股权登记日, optional: true}
+            - {name: status, type: string, cn: 方案状态原文（董事会预案/已执行/取消/否决/不分配）, optional: true}
+            - {name: kind, type: string, cn: 分红类型（年度/中期/转增；源未披露为空）, optional: true}
   - {name: bonus.fmt_lines, cn: 分红文本行, kind: raw, layer: L1, internal: true}
   - {name: bonus.fmt_line, cn: 单条分红文本, kind: raw, layer: L1, internal: true}
   - {name: bonus.fmt_snapshot_line, cn: 股息快照一行文本, kind: raw, layer: L1, internal: true}

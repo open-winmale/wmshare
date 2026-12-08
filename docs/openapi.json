@@ -13091,7 +13091,7 @@
             ],
             "after_share": [
               0,
-              100000000000.0
+              1000000000000.0
             ],
             "after_ratio": [
               0,
@@ -13210,7 +13210,7 @@
             ],
             "after_share": [
               0,
-              100000000000.0
+              1000000000000.0
             ],
             "after_ratio": [
               0,
@@ -14515,7 +14515,7 @@
       "post": {
         "operationId": "dividend_history",
         "summary": "分红历史明细 → DataFrame（ex_date 升序；dps=元/股、payout_ratio=小数）。",
-        "description": "字段：announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/、record_date（与目录 returns 契约一致）。、市场范围 cn/hk/us：美股 2026-12-02 实测可用（``history(\"AAPL\")`` 返回 15 条，、dps/除权日/派息日/公告日齐全、ccy=USD），窗口固定 cash 口径（除权日往前、12 个月），不读 A 股的 fiscal 开关。、**美股两项如实注记**：①上游自动刷新链已于 2026-10-15 退役，仅靠公告抽取、增量 + 手动回补，**不承诺日更**——先看 ``announce`` 列判断覆盖到哪一期；、②``payout_ratio``/``net_profit`` 对美股恒 0（上游未回填），派息率请用、DPS ÷ 同期 EPS 自算。、底层目录函数 `bonus.query_list`。SDK 调用：`cli.dividend.history(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "字段：announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/、record_date/status/kind（与目录 returns 契约一致；status=方案状态原文、董事会预案/已执行/取消/否决/不分配，kind=分红类型 年度/中期/转增，源未披露为空）。、市场范围 cn/hk/us：美股 2026-12-02 实测可用（``history(\"AAPL\")`` 返回 15 条，、dps/除权日/派息日/公告日齐全、ccy=USD），窗口固定 cash 口径（除权日往前、12 个月），不读 A 股的 fiscal 开关。、**美股两项如实注记**：①上游自动刷新链已于 2026-10-15 退役，仅靠公告抽取、增量 + 手动回补，**不承诺日更**——先看 ``announce`` 列判断覆盖到哪一期；、②``payout_ratio``/``net_profit`` 对美股恒 0（上游未回填），派息率请用、DPS ÷ 同期 EPS 自算。、底层目录函数 `bonus.query_list`。SDK 调用：`cli.dividend.history(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "信息披露"
         ],
@@ -14611,6 +14611,14 @@
                       "record_date": {
                         "type": "string",
                         "description": "股权登记日"
+                      },
+                      "status": {
+                        "type": "string",
+                        "description": "方案状态原文（董事会预案/已执行/取消/否决/不分配）"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "description": "分红类型（年度/中期/转增；源未披露为空）"
                       }
                     }
                   }
@@ -14727,6 +14735,14 @@
                     "record_date": {
                       "type": "string",
                       "description": "股权登记日"
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "方案状态原文（董事会预案/已执行/取消/否决/不分配）"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "description": "分红类型（年度/中期/转增；源未披露为空）"
                     }
                   }
                 }

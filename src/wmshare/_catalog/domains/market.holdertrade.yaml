@@ -1,5 +1,5 @@
 id: market.holdertrade
-version: 1.0.0
+version: 1.1.0
 cn: 股东增减持
 kind: raw
 category: market
@@ -11,6 +11,8 @@ data_origin: [平台数据服务]
 units:
   change_vol: 股
   after_share: 股
+  # 帽 1e12（4.23.0 放宽）：巨量股本股（工行总股本 ≈3.6e11）的汇金/财政部
+  # 持股行 after_share ≈1.24e11 曾被旧帽 1e11 量级守护误拦（2026-12-08 实测）
   change_ratio: 小数
   after_ratio: 小数
   avg_price: 元
@@ -45,7 +47,7 @@ functions:
     ranges:
       change_vol: [0, 1.0e+10]
       change_ratio: [0, 1]
-      after_share: [0, 1.0e+11]
+      after_share: [0, 1.0e+12]
       after_ratio: [0, 1]
       avg_price: [0, 1.0e+05]
     returns:
@@ -78,16 +80,16 @@ functions:
       - "这只票股东增减持历史"
       - "大股东/高管买卖时点复盘"
       - "减持计划执行跟踪"
-    boundary: "按 date 升序；limit 上限 200（SDK 同帽预检），逐行收集超线性计费（limit=100 冷 ≈5 万 EC）——控制 limit 或按公告日分批；全市场单日榜用 by_date。"
+    boundary: "按 date 升序；limit 上限 200（SDK 同帽预检）；读 BSSAA 清洗分档（与专业版页同源、按公告日降序直读），最新公告行以清洗落档为准——采集刚落库未清洗时单票面短暂滞后（当日批处理链内收敛，by_date 读 raw 无此窗）；全市场单日榜用 by_date。"
     kind: raw
     layer: L0
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码或带 .SH/.SZ/.BJ 后缀}
-      - {name: limit, type: int, required: false, default: 100, desc: '最近 N 条事件（上限 200，SDK 侧同帽预检、服务端受控报错；逐行收集超线性计费，limit=100 冷 ≈5 万 EC）'}
+      - {name: limit, type: int, required: false, default: 100, desc: '最近 N 条事件（上限 200，SDK 侧同帽预检、服务端受控报错）'}
     ranges:
       change_vol: [0, 1.0e+10]
       change_ratio: [0, 1]
-      after_share: [0, 1.0e+11]
+      after_share: [0, 1.0e+12]
       after_ratio: [0, 1]
       avg_price: [0, 1.0e+05]
     returns:
@@ -113,7 +115,8 @@ functions:
     normalize_with: holdertrade.fmt_maps
     example: 'holdertrade.by_symbol("600519", 20)'
     notes:
-      - 以最新落库公告日做数据版本键缓存（历史只增不改，落库即换键）
+      - 读清洗分档直读（2026-12-08 v2 起，raw 全市场档扫描 5.4万~8.3万 EC/百行 →
+        BSSAA 61 EC/百行）；缓存键带清洗档最新公告日（清洗落档即换键，历史只增不改）
   - name: holdertrade.fmt_maps
     internal: true
     cn: 股东增减持行规范化

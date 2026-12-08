@@ -2510,7 +2510,7 @@ cli.stocks.lifecycle("600519")
 | `direction` | string | — | — | 方向（增持/减持） |
 | `change_vol` | float | — | [0, 1e+10] | 变动股数（股） |
 | `change_ratio` | float? | — | [0, 1] | 占总股本比例（小数） |
-| `after_share` | float? | — | [0, 1e+11] | 变动后持股（股） |
+| `after_share` | float? | — | [0, 1e+12] | 变动后持股（股） |
 | `after_ratio` | float? | — | [0, 1] | 变动后占比（小数） |
 | `avg_price` | float? | — | [0, 100000] | 成交均价（元） |
 
@@ -2536,7 +2536,7 @@ cli.holdertrade.by_date(ann_date="2026-11-27", limit=10)
 - 大股东/高管买卖时点复盘
 - 减持计划执行跟踪
 
-**边界**：按 date 升序；limit 上限 200（SDK 同帽预检），逐行收集超线性计费（limit=100 冷 ≈5 万 EC）——控制 limit 或按公告日分批；全市场单日榜用 by_date。
+**边界**：按 date 升序；limit 上限 200（SDK 同帽预检）；读 BSSAA 清洗分档（与专业版页同源、按公告日降序直读），最新公告行以清洗落档为准——采集刚落库未清洗时单票面短暂滞后（当日批处理链内收敛，by_date 读 raw 无此窗）；全市场单日榜用 by_date。
 
 **输入参数**
 
@@ -2557,7 +2557,7 @@ cli.holdertrade.by_date(ann_date="2026-11-27", limit=10)
 | `direction` | string | — | — | 方向（增持/减持） |
 | `change_vol` | float | — | [0, 1e+10] | 变动股数（股） |
 | `change_ratio` | float? | — | [0, 1] | 占总股本比例（小数） |
-| `after_share` | float? | — | [0, 1e+11] | 变动后持股（股） |
+| `after_share` | float? | — | [0, 1e+12] | 变动后持股（股） |
 | `after_ratio` | float? | — | [0, 1] | 变动后占比（小数） |
 | `avg_price` | float? | — | [0, 100000] | 成交均价（元） |
 
@@ -2569,7 +2569,7 @@ cli.holdertrade.by_symbol("600519", limit=10)
 
 **使用说明**
 
-- 以最新落库公告日做数据版本键缓存（历史只增不改，落库即换键）
+- 读清洗分档直读（2026-12-08 v2 起，raw 全市场档扫描 5.4万~8.3万 EC/百行 → BSSAA 61 EC/百行）；缓存键带清洗档最新公告日（清洗落档即换键，历史只增不改）
 
 **相关接口**：`cli.holdertrade.by_date`
 
@@ -7445,6 +7445,8 @@ cli.pdf_doc.find_by_key(file_key="24ee091286398acebd9c44f354b64b8a73f8522f")
 | `payout_ratio` | float? | — | [0, 20] | 派息率 |
 | `bonus_share` | float? | — | — | 每股送股数（0=无，转增未暴露） |
 | `record_date` | string? | — | — | 股权登记日 |
+| `status` | string? | — | — | 方案状态原文（董事会预案/已执行/取消/否决/不分配） |
+| `kind` | string? | — | — | 分红类型（年度/中期/转增；源未披露为空） |
 
 **示例**
 
@@ -7454,7 +7456,8 @@ cli.dividend.history("600519", limit=10, begin="2024-01-01", end="2026-12-01")
 
 **使用说明**
 
-- 输出为规范化的扁平行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date），不再嵌套 props
+- 输出为规范化的扁平行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind），不再嵌套 props
+- status=方案状态原文（董事会预案/已执行/取消/否决/不分配）；kind=分红类型（年度/中期/转增），源未披露行为空串——预案未实施的方案可按 status 筛（1.4.0）
 
 **相关接口**：`cli.dividend.last` · `cli.dividend.dps` · `cli.dividend.window_stats`
 
@@ -7493,6 +7496,8 @@ cli.dividend.history("600519", limit=10, begin="2024-01-01", end="2026-12-01")
 | `payout_ratio` | float? | — | [0, 20] | 派息率 |
 | `bonus_share` | float? | — | — | 每股送股数（0=无，转增未暴露） |
 | `record_date` | string? | — | — | 股权登记日 |
+| `status` | string? | — | — | 方案状态原文（董事会预案/已执行/取消/否决/不分配） |
+| `kind` | string? | — | — | 分红类型（年度/中期/转增；源未披露为空） |
 
 **示例**
 
@@ -7502,7 +7507,8 @@ cli.dividend.last("600519")
 
 **使用说明**
 
-- 输出为规范化的扁平行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date），不再嵌套 props
+- 输出为规范化的扁平行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind），不再嵌套 props
+- status=方案状态原文（董事会预案/已执行/取消/否决/不分配）；kind=分红类型（年度/中期/转增），源未披露行为空串——预案未实施的方案可按 status 筛（1.4.0）
 
 **相关接口**：`cli.dividend.history` · `cli.dividend.dps` · `cli.dividend.window_stats`
 
@@ -10837,7 +10843,7 @@ cli.text.flash_latest(limit=10, source="")
 - 年报/半年报「管理层讨论与分析」文本研究（口径变化/重心迁移）
 - 跨年管理层叙事对比（HK 回顾+展望分离）
 
-**边界**：内容面：正文即产品（披露原文属性，见域 notes 例外口径）。CN 行= content/char_count/extract_partial（partial=true=提取不完整旗标）；HK 行= business_review/future_expect（东财 RPT_HKF10 口径）。period=报告期升序 （旧→新）；limit 上限 60（单期正文可达数万字）；缓存 1h；无正文族标的 （未披露/未入库）返回空数组不造空串。
+**边界**：内容面：正文即产品（披露原文属性，见域 notes 例外口径）。CN 行= content/char_count/extract_partial（partial=true=提取不完整旗标）；HK 行= business_review/future_expect（HK F10 披露源 RPT_HKF10 口径）。period=报告期升序 （旧→新）；limit 上限 60（单期正文可达数万字）；缓存 1h；无正文族标的 （未披露/未入库）返回空数组不造空串。
 
 **输入参数**
 
@@ -10867,7 +10873,7 @@ cli.text.biz_review("600519", limit=10)
 **使用说明**
 
 - EC 实测（2026-12-08）：store 直读 ≈14 EC/期（600519 10 期 140 EC、00700 3 期 67 EC），正文大小进响应载荷不进计费；缓存 m_text_bizrev:v1 1h
-- CN 正文 9K~35K 字/期（600519 实测分布）；提取管线 fin-extract 优先 + 旧中商情报网兜底合并（pipeline.cn.biz_review_merge）
+- CN 正文 9K~35K 字/期（600519 实测分布）；提取管线=定期报告披露抽取 优先 + 旧源兜底合并（pipeline.cn.biz_review_merge）
 
 **相关接口**：`cli.text.cctv_daily` · `cli.text.irm_qa` · `cli.text.flash_latest`
 
@@ -11263,7 +11269,7 @@ A 股大宗交易（日频全市场）——指定交易日全市场大宗明细
 
 #### 股东增减持（`market.holdertrade`）
 
-**性质**：原始数据 · **版本**：1.0.0  
+**性质**：原始数据 · **版本**：1.1.0  
 A 股股东增减持（按公告日全市场）——指定公告日全市场增减持明细（变动股数 降序）与单票历史。量=股、率=小数（上游百分数已 ×0.01）、价=元，日期=ISO 公告日。
 数据来源：平台数据服务。
 单位口径：change_vol=股；after_share=股；change_ratio=小数；after_ratio=小数；avg_price=元。
@@ -11278,7 +11284,7 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
 | `holdertrade.by_date` | 指定公告日股东增减持 | 原始数据 | L0 | `ann_date:string` — 公告日 YYYY-MM-DD 或 YYYYMMDD · `limit:int=100` — 返回前 N 条（变动股数降序） | ARR · 股东增减持行（变动股数降序）；字段 date:string（公告日） / symbol:string（6 位裸码） / holder:string（股东名称） / holder_type:string?（类型代码（G/C/P）） / holder_role:string?（类型（高管/大股东/机构投资者）） / direction:string（方向（增持/减持）） / change_vol:float（变动股数（股）） / change_ratio:float?（占总股本比例（小数）） / after_share:float?（变动后持股（股）） / after_ratio:float?（变动后占比（小数）） / avg_price:float?（成交均价（元）） | 量级界 `change_vol`、`change_ratio`、`after_share`、`after_ratio`、`avg_price` | 例：`cli.call("holdertrade.by_date", ann_date='2026-11-27', limit=50)`
-| `holdertrade.by_symbol` | 单票股东增减持历史 | 原始数据 | L0 | `sym:string` — 6 位裸码或带 .SH/.SZ/.BJ 后缀 · `limit:int=100` — 最近 N 条事件（上限 200，SDK 侧同帽预检、服务端受控报错；逐行收集超线性计费，limit=100 冷 ≈5 万 EC） | ARR · 单票增减持事件行（date 升序；字段同 holdertrade.by_date）；字段 date:string（公告日） / symbol:string（6 位裸码） / holder:string（股东名称） / holder_type:string?（类型代码（G/C/P）） / holder_role:string?（类型（高管/大股东/机构投资者）） / direction:string（方向（增持/减持）） / change_vol:float（变动股数（股）） / change_ratio:float?（占总股本比例（小数）） / after_share:float?（变动后持股（股）） / after_ratio:float?（变动后占比（小数）） / avg_price:float?（成交均价（元）） | 量级界 `change_vol`、`change_ratio`、`after_share`、`after_ratio`、`avg_price` | 例：`cli.call("holdertrade.by_symbol", sym='600519', limit=20)`
+| `holdertrade.by_symbol` | 单票股东增减持历史 | 原始数据 | L0 | `sym:string` — 6 位裸码或带 .SH/.SZ/.BJ 后缀 · `limit:int=100` — 最近 N 条事件（上限 200，SDK 侧同帽预检、服务端受控报错） | ARR · 单票增减持事件行（date 升序；字段同 holdertrade.by_date）；字段 date:string（公告日） / symbol:string（6 位裸码） / holder:string（股东名称） / holder_type:string?（类型代码（G/C/P）） / holder_role:string?（类型（高管/大股东/机构投资者）） / direction:string（方向（增持/减持）） / change_vol:float（变动股数（股）） / change_ratio:float?（占总股本比例（小数）） / after_share:float?（变动后持股（股）） / after_ratio:float?（变动后占比（小数）） / avg_price:float?（成交均价（元）） | 量级界 `change_vol`、`change_ratio`、`after_share`、`after_ratio`、`avg_price` | 例：`cli.call("holdertrade.by_symbol", sym='600519', limit=20)`
 | `holdertrade.fmt_maps` | 股东增减持行规范化 | 原始数据 | L1 | `rows:any` — by_date/by_symbol 的原始行 | ARR · 规范化增减持行（率=小数、量=股、日期=ISO） | — |
 
 #### 指数（`market.index`）
@@ -11609,7 +11615,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 
 #### 分红（`disc.bonus`）
 
-**性质**：原始数据 · **版本**：1.3.3  
+**性质**：原始数据 · **版本**：1.4.0  
 分红历史明细（预案/实施）、每股股利、窗口合计。列表与 DPS 为披露原值； 股息率/派息率 TTM 快照及全市场筛选为计算派生（函数级标注性质）。
 数据来源：公司公告披露。
 单位口径：dps=每股股利（本币；cn=元 / us=美元，按行 ccy 字段为准）；total=元（窗口合计金额）；window=如 "3y" / "5y" 窗口字符串；rate=小数（0.03 = 3%）。
@@ -11621,7 +11627,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `bonus.query_list` | 分红历史明细 | 原始数据 | L0 | `sym:string` — 6 位裸码 · `limit:int?` — 条数 | ARR · 分红行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date）；字段 sas:string?（SAS） / ex_date:string?（除权日） / ex_div:string?（除权除息日） / dps:float?（每股股利） / total:float?（分红总额） / ccy:string?（货币） / announce:string?（公告日） / pay:string?（派息日） / content:string?（方案摘要） / net_profit:float?（归母净利润） / payout_ratio:float?（派息率） / bonus_share:float?（每股送股数（0=无，转增未暴露）） / record_date:string?（股权登记日） | 量级界 `dps`、`payout_ratio`、`total`、`net_profit` | 例：`cli.call("bonus.query_list", sym='600519', limit=20)`
+| `bonus.query_list` | 分红历史明细 | 原始数据 | L0 | `sym:string` — 6 位裸码 · `limit:int?` — 条数 | ARR · 分红行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind）；字段 sas:string?（SAS） / ex_date:string?（除权日） / ex_div:string?（除权除息日） / dps:float?（每股股利） / total:float?（分红总额） / ccy:string?（货币） / announce:string?（公告日） / pay:string?（派息日） / content:string?（方案摘要） / net_profit:float?（归母净利润） / payout_ratio:float?（派息率） / bonus_share:float?（每股送股数（0=无，转增未暴露）） / record_date:string?（股权登记日） / status:string?（方案状态原文（董事会预案/已执行/取消/否决/不分配）） / kind:string?（分红类型（年度/中期/转增；源未披露为空）） | 量级界 `dps`、`payout_ratio`、`total`、`net_profit` | 例：`cli.call("bonus.query_list", sym='600519', limit=20)`
 | `bonus.query_last` | 最近一次分红 | 原始数据 | L0 | `sym:string` | 分红行 MAP 或 nil | 量级界 `dps`、`total`、`payout_ratio` | 例：`cli.call("bonus.query_last", sym='600519')`
 | `bonus.query_at_sas` | 指定报告期分红 | 原始数据 | L0 | `sym:string` · `sas:string` — 报告期，如 "2024-Q4" | 分红行 MAP 或 nil | 量级界 `dps`、`total`、`payout_ratio` | 例：`cli.call("bonus.query_at_sas", sym='600519', sas='2024-Q4')`
 | `bonus.dps_rpt` | 财报期每股分红 | 原始数据 | L0 | `sym:string` | float · 财报期每股分红（元/股） | — | 例：`cli.call("bonus.dps_rpt", sym='600519')`

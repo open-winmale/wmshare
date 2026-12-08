@@ -29,8 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   成员面传个股代码取其所属申万三级行业（页面同语义），或传任意行业节点码
   （`node="S3300"`）；成员含 B 股，自然序输出。
 - **`text.biz_review`** 管理层经营评述逐期正文：CN 定期报告「管理层讨论与分析」
-  全文（fin-extract 提取 + 旧源兜底；单期 9K~35K 字，char_count/extract_partial
-  质量旗标）/ HK 业务回顾+未来展望分离（东财 RPT_HKF10）；报告期升序、上限 60 期、
+  全文（披露抽取优先 + 旧源兜底；单期 9K~35K 字，char_count/extract_partial
+  质量旗标）/ HK 业务回顾+未来展望分离（HK F10 披露源 RPT_HKF10）；报告期升序、上限 60 期、
   ≈14 EC/期（store 直读实测）；披露原文属性例外口径见 market.text 域 notes。
 - `cli.sw.*` 门面 + MCP 兜底 + 开放平台文档页（成本档 model=measured，
   2026-12-08 生产整面实测：share 3,500 / dividend 1,302 / returns 7,310 /
@@ -43,6 +43,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`holdertrade.by_symbol` 读路径切 BSSAA 清洗分档直读**（同车 script
+  c95627e3/5407f31f）：旧 raw 全市场档扫描（冷态 cap=100 83k / cap=200 14.3 万 EC，
+  随全市场档量浮动）→ 端到端冷态 ≈300~350 EC/行 稳定线性（fmt_maps 归一主导）、
+  复跑双缓存命中 ≈288 EC；签名/帽 200/输出字段不变，25 票 789 行部署前后逐行
+  对拍 PASS（比率 1~3 ulp 浮点噪声 rel≈1e-16，façade 级不可见）；新鲜度头锚改
+  BSSAA 档最新公告日（清洗落档即前移，采集刚落库未清洗时单票面短暂滞后，
+  by_date 读 raw 无此窗——boundary 已声明）。附带：raw 行 NaN 槽位源头清除
+  （`_raw=True` 不再可能打穿网关）。
+- **`dividend.history`/`bonus.query_list` 行补 `status`/`kind` 两键**（同车 script
+  4ebd3749，fmt_maps 缓存 v3→v4）：status=方案状态原文（董事会预案/已执行/取消/
+  否决/不分配）、kind=分红类型（年度/中期/转增，源未披露为空）。
+- **`holdertrade.by_date/by_symbol` 的 `after_share` 量级帽 1e11→1e12**：巨量股本
+  股（工行总股本 ≈3.6e11）汇金/财政部持股行 1.24e11 股曾被旧帽误拦（DataError）。
+- `estimate_cost` 两档按 AGENTS 规则 9 实测回填：holdertrade.by_symbol 线性档
+  （500+150n ~ 1000+400n）、bonus.query_list 专用档（145~200 EC/行，通用 rows 族
+  60~75 低估 ~2×）。
 - 上游 `web_echo/industry/industry_valcompare_list.xs` 三分支各加一行
   `memo.cacheset` 全局镜像键（`m_wm_ic_mirror:v1:l*`）：MEMOXS 缓存属脚本栈族、
   跨脚本/函数帧不可读（2026-12-08 实锤），镜像使 sys 面可读；cron 与页面命中

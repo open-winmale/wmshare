@@ -78,7 +78,7 @@ functions:
       - "跨年管理层叙事对比（HK 回顾+展望分离）"
     boundary: "内容面：正文即产品（披露原文属性，见域 notes 例外口径）。CN 行=
       content/char_count/extract_partial（partial=true=提取不完整旗标）；HK 行=
-      business_review/future_expect（东财 RPT_HKF10 口径）。period=报告期升序
+      business_review/future_expect（HK F10 披露源 RPT_HKF10 口径）。period=报告期升序
       （旧→新）；limit 上限 60（单期正文可达数万字）；缓存 1h；无正文族标的
       （未披露/未入库）返回空数组不造空串。"
     cn: 管理层经营评述逐期正文
@@ -107,5 +107,5 @@ functions:
     notes:
       - 'EC 实测（2026-12-08）：store 直读 ≈14 EC/期（600519 10 期 140 EC、00700
         3 期 67 EC），正文大小进响应载荷不进计费；缓存 m_text_bizrev:v1 1h'
-      - 'CN 正文 9K~35K 字/期（600519 实测分布）；提取管线 fin-extract 优先 +
-        旧中商情报网兜底合并（pipeline.cn.biz_review_merge）'
+      - 'CN 正文 9K~35K 字/期（600519 实测分布）；提取管线=定期报告披露抽取
+        优先 + 旧源兜底合并（pipeline.cn.biz_review_merge）'

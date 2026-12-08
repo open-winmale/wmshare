@@ -3895,6 +3895,18 @@
               "type": "string",
               "optional": true,
               "desc": "股权登记日"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "optional": true,
+              "desc": "方案状态原文（董事会预案/已执行/取消/否决/不分配）"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "optional": true,
+              "desc": "分红类型（年度/中期/转增；源未披露为空）"
             }
           ],
           "when_to_use": [
@@ -16192,7 +16204,7 @@
             ],
             "after_share": [
               0,
-              100000000000.0
+              1000000000000.0
             ],
             "after_ratio": [
               0,
@@ -16268,7 +16280,7 @@
               "desc": "变动后持股（股）",
               "range": [
                 0,
-                100000000000.0
+                1000000000000.0
               ]
             },
             {
@@ -16316,7 +16328,7 @@
             ],
             "after_share": [
               0,
-              100000000000.0
+              1000000000000.0
             ],
             "after_ratio": [
               0,
@@ -16392,7 +16404,7 @@
               "desc": "变动后持股（股）",
               "range": [
                 0,
-                100000000000.0
+                1000000000000.0
               ]
             },
             {
@@ -16421,7 +16433,7 @@
             "大股东/高管买卖时点复盘",
             "减持计划执行跟踪"
           ],
-          "boundary": "按 date 升序；limit 上限 200（SDK 同帽预检），逐行收集超线性计费（limit=100 冷 ≈5 万 EC）——控制 limit 或按公告日分批；全市场单日榜用 by_date。"
+          "boundary": "按 date 升序；limit 上限 200（SDK 同帽预检）；读 BSSAA 清洗分档（与专业版页同源、按公告日降序直读），最新公告行以清洗落档为准——采集刚落库未清洗时单票面短暂滞后（当日批处理链内收敛，by_date 读 raw 无此窗）；全市场单日榜用 by_date。"
         }
       ]
     },
@@ -23249,7 +23261,7 @@
             "年报/半年报「管理层讨论与分析」文本研究（口径变化/重心迁移）",
             "跨年管理层叙事对比（HK 回顾+展望分离）"
           ],
-          "boundary": "内容面：正文即产品（披露原文属性，见域 notes 例外口径）。CN 行= content/char_count/extract_partial（partial=true=提取不完整旗标）；HK 行= business_review/future_expect（东财 RPT_HKF10 口径）。period=报告期升序 （旧→新）；limit 上限 60（单期正文可达数万字）；缓存 1h；无正文族标的 （未披露/未入库）返回空数组不造空串。"
+          "boundary": "内容面：正文即产品（披露原文属性，见域 notes 例外口径）。CN 行= content/char_count/extract_partial（partial=true=提取不完整旗标）；HK 行= business_review/future_expect（HK F10 披露源 RPT_HKF10 口径）。period=报告期升序 （旧→新）；limit 上限 60（单期正文可达数万字）；缓存 1h；无正文族标的 （未披露/未入库）返回空数组不造空串。"
         }
       ]
     },
