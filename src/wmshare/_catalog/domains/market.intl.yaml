@@ -42,6 +42,11 @@ functions:
     cn: 港股盈利预测
     layer: L0
     markets: [hk]
+    when_to_use:
+      - "港股这只票未来几年的盈利预测"
+      - "港股一致预期（纯利/EPS/股息/目标价）"
+      - "按财政年度看港股盈利预测汇总"
+    boundary: "数据截止日 as_of=最新预测发布日（EOD 截面，非盘中实时）。"
     normalize_with: intl.fmt_profit_forecast
     ranges: {net_profit: [-1.0e+6, 1.0e+6], eps: [-1.0e+4, 1.0e+4], dps: [0, 1.0e+4], nav: [-1.0e+4, 1.0e+4], high: [-1.0e+6, 1.0e+6], low: [-1.0e+6, 1.0e+6]}
     params:
@@ -55,6 +60,7 @@ functions:
     layer: L0
     markets: [hk]
     normalize_with: intl.fmt_profit_forecast_detail
+    field_units: {target_price: 披露币}
     ranges: {net_profit: [-1.0e+6, 1.0e+6], eps: [-1.0e+4, 1.0e+4], dps: [0, 1.0e+4], target_price: [0, 1.0e+4]}
     params:
       - {name: sym, type: string, required: true, desc: '港股代码（00700 / 09988）'}
@@ -145,7 +151,7 @@ functions:
             - {name: file_date, type: string, cn: 文件日期 YYYY-MM-DD}
             - {name: period_ending, type: string, cn: 报告期截止日, optional: true}
             - {name: primary_document, type: string, cn: 主文档文件名, optional: true}
-            - {name: items, type: array, cn: '8-K item 码（如 2.02）', optional: true}
+            - {name: items, type: array, cn: '8-K item 码（如 2.02）', optional: true, items: {type: string}}
             - {name: events, type: object, cn: '事件标记（fn_flash/dividend_review）', optional: true}
             - {name: url, type: string, cn: EDGAR 原文 URL（缺料为空串）}
             - {name: display_name, type: string, cn: 申报主体展示名, optional: true}
@@ -182,6 +188,7 @@ functions:
     cn: 13F机构名单
     layer: L0
     markets: [us]
+    field_units: {position_count: 个, value_sum: 美元}
     params: []
     returns:
       desc: ARR · 机构行（名单制 8 人）
@@ -208,6 +215,7 @@ functions:
     cn: 13F单季账本
     layer: L0
     markets: [us]
+    field_units: {value_sum: 美元}
     params:
       - {name: who, type: string, required: false, default: buffett, desc: 'person_id（见 holdings13f_roster，缺省 buffett）'}
       - {name: period, type: string, required: false, desc: '报告期 YYYY-MM-DD（空=该人最新季）'}
@@ -219,8 +227,34 @@ functions:
         fields:
           - {name: ok, type: bool, cn: 是否命中}
           - {name: period, type: string, cn: 报告期, optional: true}
-          - {name: positions, type: array, cn: '持仓行（cusip/issuer/symbol/shares/value/weight/put_call/share_type）', optional: true, items: {type: object}}
-          - {name: changes, type: array, cn: '相对上一季变动（action: new|add|trim|exit|unchanged）', optional: true, items: {type: object}}
+          - name: positions
+            type: array
+            cn: 持仓行（cusip/issuer/symbol/shares/value/weight/put_call/share_type）
+            optional: true
+            items:
+              kind: object
+              fields:
+                - {name: cusip, type: string, cn: CUSIP}
+                - {name: issuer, type: string, cn: 发行人}
+                - {name: symbol, type: string, cn: 股票代码}
+                - {name: shares, type: float64, cn: 持股数（股）}
+                # value（申报市值，美元）裸名待 5.0 改 canonical，本批不新增 allowlist。
+                - {name: weight, type: float64, cn: 组合权重（小数）}
+                - {name: put_call, type: string, cn: 期权方向（put/call）}
+                - {name: share_type, type: string, cn: 股份类型}
+          - name: changes
+            type: array
+            cn: '相对上一季变动（action: new|add|trim|exit|unchanged）'
+            optional: true
+            items:
+              kind: object
+              fields:
+                - {name: action, type: string, cn: 变动类型（new/add/trim/exit/unchanged）}
+                - {name: cusip, type: string, cn: CUSIP}
+                - {name: issuer, type: string, cn: 发行人}
+                - {name: symbol, type: string, cn: 股票代码}
+                - {name: shares, type: float64, cn: 本期持股数（股）}
+                # value（本期申报市值，美元）裸名待 5.0 改 canonical，本批不新增 allowlist。
           - {name: counts, type: object, cn: '变动计数（add/new/trim/unchanged）', optional: true}
           - {name: scope, type: string, cn: 口径说明原文, optional: true}
           - {name: value_sum, type: float64, cn: 合计市值（申报原文单位）, optional: true}

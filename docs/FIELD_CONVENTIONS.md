@@ -84,6 +84,10 @@
 
 - `python tools/validate_field_spec.py`：硬门禁（CI：`.github/workflows/ci.yml`）
   - 字段 `cn` 非空；数值字段单位可判定（money/share/ratio 强制）
+  - **单位声明位**：函数级 `field_units: {字段: 单位}`（展示单位，不参与换算）与
+    `units`（换算 token：percent/yi_yuan/lot）并存；`shape_ref: inventory` 等字段体
+    由上游生成、无 `cn` 落点的接口用 `field_units` 声明。词表见
+    `tools/validate_units.py::FIELD_UNIT_VOCAB`（野词即失败）。
   - 数组容器必须有 `items.fields`
   - 含行情字段的接口必须有 EOD/实时声明
   - 命名黑名单（新接口零容忍；存量 allowlist 只降不增）

@@ -179,6 +179,7 @@ functions:
   - name: equity.query_pledge_org
     cn: 质押机构分布
     layer: L0
+    field_units: {warning1_rate: 小数, warning2_rate: 小数, warning3_rate: 小数}
     normalize_with: equity.fmt_pledge_org
     returns:
       desc: ARR · 质押机构行
@@ -285,8 +286,8 @@ functions:
           - name: rows
             type: array
             cn: 股东行（前 N 大）
-            shape:
-              kind: array
+            items:
+              kind: object
               cn: 源端大写键透传行
               fields:
                 - {name: LIMITED_HOLDER_NAME, type: string, cn: 限售股东名称}
@@ -328,7 +329,7 @@ functions:
             - {name: num_cap, type: float64, cn: 回购数量上限（股）, optional: true}
             - {name: num_lower, type: float64, cn: 回购数量下限（股）, optional: true}
             - {name: update_date, type: string, cn: 更新日期, optional: true}
-  - {name: equity.query_buyback_detail, cn: 回购执行明细, layer: L0, normalize_with: equity.fmt_buyback_detail, notes: ['仅 A 股有明细面；港股标的返回空表（走 cli.equity.buyback_snapshot）']}
+  - {name: equity.query_buyback_detail, cn: 回购执行明细, layer: L0, normalize_with: equity.fmt_buyback_detail, field_units: {repurchase_shares: 股, repurchase_amount: 元}, notes: ['仅 A 股有明细面；港股标的返回空表（走 cli.equity.buyback_snapshot）']}
   - name: buyback.snapshot
     cn: 回购六口径快照
     kind: raw

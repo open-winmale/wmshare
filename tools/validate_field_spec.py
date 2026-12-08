@@ -6,8 +6,9 @@
 
 规则（FAIL）：
   R1 字段 cn 非空（递归含 rows[].xxx）
-  R2 数值字段单位可判定：money/share/ratio 类字段必须在 cn 或函数 units 中给出单位
-  R3 数组容器字段必须有行字段（items.fields）；标量数组除外
+  R2 数值字段单位可判定：money/share/ratio 类字段必须在 cn、函数 field_units
+     （展示单位）或 units（换算 token）中给出单位
+  R3 数组容器字段必须有行字段（items.fields）；标量数组与标量元组数组除外
   R4 含行情字段的接口，boundary/notes 必须声明时点（实时/EOD/交易日/收盘/盘中/as_of）
   R5 命名黑名单：price/value/data/info/pos；裸 close（cn 不含「收盘」）、
      裸 pct/percent/turnover/mv/position 仅限 allowlist 存量
@@ -70,8 +71,10 @@ MONEY_WORDS = ("amount", "amt", "mv", "value", "balance", "net", "buy", "sell",
                "bonus", "dividend", "money", "cap", "price", "close", "open", "high", "low")
 SHARE_WORDS = ("volume", "vol", "share", "shares", "num", "qty", "seat", "strk", "streak")
 RATIO_WORDS = ("rate", "ratio", "pct", "percent", "position", "quantile", "percentile")
-UNIT_TOKENS = ("元", "股", "手", "倍", "天", "日", "年", "月", "小数", "%", "百分",
+UNIT_TOKENS = ("元", "亿元", "美元", "港元", "人民币", "本币", "披露币",
+               "股", "手", "倍", "天", "日", "年", "月", "小数", "%", "百分",
                "点", "张", "份", "秒", "分钟", "个", "家", "条", "期", "次",
+               "板", "户", "笔", "克", "千克", "吨", "人",
                "0–1", "0-1", "0~1")
 BLACKLIST = {"price", "value", "data", "info", "pos"}
 DEPRECATED_NAMES = {"close", "pct", "percent", "turnover", "mv", "position"}
@@ -94,13 +97,17 @@ def _iter_fields(fields, prefix=""):
         yield from _iter_fields(kids, f"{prefix}{name}[].")
 
 
-def _has_unit(field: dict, name: str, units: dict) -> bool:
+def _has_unit(field: dict, name: str, units: dict,
+              field_units: dict | None = None) -> bool:
     cn = str(field.get("cn") or "")
     if any(t in cn for t in UNIT_TOKENS):
         return True
+    if "单位见" in cn or "单位随" in cn:
+        return True  # 单位指向可判定来源（如 fred.series_meta.units / unit 字段）
     if any(w in cn for w in ("别名", "deprecated", "旧名")):
         return True  # 旧名别名沿用 canonical 字段的单位说明
-    return name.split(".")[-1] in (units or {})
+    leaf = name.split(".")[-1]
+    return leaf in (units or {}) or leaf in (field_units or {})
 
 
 def _is_money_like(name: str) -> bool:
@@ -162,12 +169,16 @@ def main() -> int:
     for e in entries:
         key = e["key"]
         underlying = UNDERLYING.get((e.get("ns"), e.get("method")))
+        # 变体后缀（kline.query_bars[_adj]）不是目录函数名：剥离后再查，
+        # 否则 units/boundary/field_units 全丢，整类字段被误判缺声明。
+        lookup = str(underlying).split("[")[0] if underlying else underlying
         try:
-            fd = cat.function(underlying) if underlying else {}
+            fd = cat.function(lookup) if lookup else {}
         except Exception:
             fd = {}
         fields = _resolve_fields(cat, e, underlying, fd)
         units = fd.get("units") or {}
+        field_units = fd.get("field_units") or {}
         boundary = str((fd.get("boundary") or "")) or str(e.get("boundary") or "")
         notes = " ".join(str(x) for x in (fd.get("notes") or e.get("notes") or []))
         text = f"{boundary} {notes} {(e.get('returns') or {}).get('desc') or ''}"
@@ -187,7 +198,7 @@ def main() -> int:
             if not cn:
                 _issue(fails, warns, allow, used_allow, key, path, "R1 字段说明（cn）为空")
             # R2
-            if ftype in NUMERIC and not _has_unit(f, leaf, units):
+            if ftype in NUMERIC and not _has_unit(f, leaf, units, field_units):
                 cat_kind = "money" if _is_money_like(leaf) else (
                     "share" if _is_share_like(leaf) else (
                         "ratio" if _is_ratio_like(leaf) else ""))
@@ -198,8 +209,11 @@ def main() -> int:
             if ftype == "array":
                 items = f.get("items") if isinstance(f.get("items"), dict) else {}
                 nested = items.get("fields") or f.get("fields")
+                # 标量数组豁免；items.type=array 是「标量元组数组」
+                # （如 index.trend base/med 的 [[date, value], ...]），同样无行字段可声明。
                 scalar_items = str(items.get("type") or "") in {"string", "float", "int", "bool",
-                                                                 "float64", "int64", "number"}
+                                                                 "float64", "int64", "number",
+                                                                 "array"}
                 if not nested and not scalar_items:
                     if leaf in CONTAINER_NAMES or items:
                         _issue(fails, warns, allow, used_allow, key, path,

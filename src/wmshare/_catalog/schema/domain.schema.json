@@ -202,6 +202,14 @@
             ]
           }
         },
+        "field_units": {
+          "type": "object",
+          "description": "字段→展示单位（只用于文档/契约校验，不参与数值换算）。用于 shape_ref=inventory 等字段体由上游生成、无法在字段 cn 里补单位的接口；词表由 validate_units.py 校验。",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
         "ranges": {
           "type": "object",
           "description": "字段→[lo, hi] 宽松量级守护界（返回前校验，违例抛 DataError）",

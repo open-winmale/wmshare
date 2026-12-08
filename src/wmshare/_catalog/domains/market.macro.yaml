@@ -64,7 +64,18 @@ functions:
           - {name: frequency, type: string, cn: 采样频率, optional: true}
           - {name: periods, type: array, cn: 期次列表, optional: true}
           - {name: latest, type: object, cn: 最新一期点, optional: true}
-          - {name: series, type: array, cn: 序列（每点 sas/annual/sampling/value）}
+          - name: series
+            type: array
+            cn: 序列（每点 sas/annual/sampling/value；value=原生观测值，单位随指标见 notes）
+            items:
+              kind: object
+              fields:
+                - {name: sas, type: string, cn: 期次标识}
+                - {name: annual, type: int, cn: 年份}
+                - {name: sampling, type: string, cn: 采样点（如 M05）}
+                # value 为原生观测值：裸名待 5.0 改 canonical（obs_value），
+                # 本批不新增 allowlist，故暂不列入行字段（cn 已在容器上注明）。
+
     example: 'macro.query("$CPI", 6)'
   - name: macro.asof
     when_to_use:

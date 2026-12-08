@@ -38,6 +38,7 @@ functions:
       desc: MAP · 汇率快照（ccy/date/middle/buy/cash_buy/currency；无数据返回 nil）
       shape_ref: inventory
     example: 'fx.rate("USD")'
+    field_units: {buy: 元, cash_buy: 元}
     ranges:
       middle: [0.00001, 2000]
       buy: [0.00001, 2000]
@@ -59,6 +60,7 @@ functions:
       desc: ARR · 汇率日线（date 升序；date/ccy/middle/buy）
       shape_ref: inventory
     example: 'fx.history("USD", 30)'
+    field_units: {buy: 元}
     ranges:
       middle: [0.00001, 2000]
       buy: [0.00001, 2000]
@@ -98,6 +100,7 @@ functions:
       desc: ARR · 汇率日线（date 升序；date/ccy/middle/buy）
       shape_ref: inventory
     example: 'fx.query_bars("USD", "2026-09-01", "2026-09-30", 100)'
+    field_units: {buy: 元}
     ranges:
       middle: [0.00001, 2000]
       buy: [0.00001, 2000]

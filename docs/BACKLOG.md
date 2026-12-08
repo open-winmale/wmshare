@@ -166,6 +166,13 @@ CHAPTER_GROUPS 三表同址 `wmshare/api/__init__.py`（单一事实源）；API
 > 规范：`docs/FIELD_CONVENTIONS.md`；门禁：`tools/validate_field_spec.py`（CI 硬失败，
 > 存量 `tools/field_spec_allowlist.json` 冻结只降不增）；清单：`tools/audit_field_spec.py`。
 
+**2026-12-08 D4-A 清欠进度**：违规 **144 → 41**，接口 71 → 28；allowlist
+**136 → 41 条**。R2 单位 / R3 容器 / R4 时点已全部清零，剩余 41 项全部是 R5 命名
+（36 项破坏性改名留 5.0；5 项 close 措辞受 inventory 生成物约束，随 5.0 别名批
+一并处理）。本批同时新增 `field_units`（字段展示单位，只读声明）机制，覆盖
+`shape_ref: inventory` 接口无 cn 落点的问题。详见 `CHANGELOG` 无条目——按仓纪律
+`[Unreleased]` 保持为空，本条目不改变任何运行时返回值。
+
 首轮审计（228 个 docs_visible 接口）：**违规 137 项 / 70 接口**，按规则：
 
 | 规则 | 数量 | 含义 | 处置 |

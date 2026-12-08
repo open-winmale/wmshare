@@ -1431,7 +1431,57 @@
               "name": "rows",
               "type": "array",
               "optional": false,
-              "desc": "股东行（前 N 大）"
+              "desc": "股东行（前 N 大）",
+              "fields": [
+                {
+                  "name": "LIMITED_HOLDER_NAME",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "限售股东名称"
+                },
+                {
+                  "name": "FREE_SHARES_TYPE",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "解禁类型（如首发原股东限售股份）"
+                },
+                {
+                  "name": "ADD_LISTING_SHARES",
+                  "type": "int",
+                  "optional": false,
+                  "desc": "新增上市股份（股）"
+                },
+                {
+                  "name": "ADD_LISTING_CAP",
+                  "type": "float",
+                  "optional": false,
+                  "desc": "新增上市市值（元）"
+                },
+                {
+                  "name": "ACTUAL_LISTED_SHARES",
+                  "type": "int",
+                  "optional": false,
+                  "desc": "实际上市股份（股）"
+                },
+                {
+                  "name": "RESIDUAL_LIMITED_SHARES",
+                  "type": "int",
+                  "optional": false,
+                  "desc": "剩余限售股份（股）"
+                },
+                {
+                  "name": "LOCK_MONTH",
+                  "type": "int",
+                  "optional": false,
+                  "desc": "锁定期（月）"
+                },
+                {
+                  "name": "PLAN_FEATURE",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "方案特征"
+                }
+              ]
             },
             {
               "name": "total",
@@ -3633,7 +3683,7 @@
             "期权价格序列",
             "隐含波动率分析的底表"
           ],
-          "boundary": "date 升序、上限 1000（超限受控报错）；合约码后缀路由交易所（.SH/.SZ/.CFX）。"
+          "boundary": "交易日 EOD 收盘口径（date 升序、上限 1000 超限受控报错）；合约码后缀路由交易所（.SH/.SZ/.CFX）。"
         },
         {
           "name": "option.chain",
@@ -3765,7 +3815,7 @@
             "期权链截面分析",
             "Greek/持仓量截面底表"
           ],
-          "boundary": "主档 × 当日行情合并，行权价升序 C/P 分组；limit 截前 N 行（上限 500 超限受控报错）。"
+          "boundary": "主档为 EOD 截面、当日行情为盘中实时，两者合并后按行权价升序 C/P 分组；limit 截前 N 行（上限 500 超限受控报错）。"
         }
       ]
     },
@@ -4450,7 +4500,7 @@
             "股息率多少？",
             "分红方案/除权日"
           ],
-          "boundary": "要看历史分红全史用 cli.dividend.history；要筛高股息组合用 cli.dividend.screen_high_yield。"
+          "boundary": "数据截止日 as_of=最新披露报告期（EOD 截面，非盘中实时）；要看历史分红全史用 cli.dividend.history；要筛高股息组合用 cli.dividend.screen_high_yield。"
         },
         {
           "name": "bonus.snapshot_yield_ttm",
@@ -6181,7 +6231,39 @@
               "name": "events",
               "type": "array",
               "optional": false,
-              "desc": "事件行（含公告/登记/除息/到账四日期，ex_date 升序）"
+              "desc": "事件行（含公告/登记/除息/到账四日期，ex_date 升序；其余清洗层原键透传）",
+              "fields": [
+                {
+                  "name": "stock_code",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "股票代码"
+                },
+                {
+                  "name": "ex_date",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "除息日"
+                },
+                {
+                  "name": "announce_date",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "公告日"
+                },
+                {
+                  "name": "record_date",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "股权登记日"
+                },
+                {
+                  "name": "pay_date",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "到账日"
+                }
+              ]
             },
             {
               "name": "stocks",
@@ -6333,13 +6415,77 @@
                   "name": "monthly",
                   "type": "array",
                   "optional": false,
-                  "desc": "月末累计序列（close_nr/close_hfq/yield_ttm）"
+                  "desc": "月末累计序列（close_nr/close_hfq/yield_ttm）",
+                  "fields": [
+                    {
+                      "name": "date",
+                      "type": "string",
+                      "optional": false,
+                      "desc": "月末日期"
+                    },
+                    {
+                      "name": "close_nr",
+                      "type": "float64",
+                      "optional": false,
+                      "desc": "不复权收盘价（元）"
+                    },
+                    {
+                      "name": "close_hfq",
+                      "type": "float64",
+                      "optional": false,
+                      "desc": "后复权收盘价（元）"
+                    },
+                    {
+                      "name": "yield_ttm",
+                      "type": "float64",
+                      "optional": false,
+                      "desc": "TTM 股息率（小数）"
+                    },
+                    {
+                      "name": "cum_price",
+                      "type": "float64",
+                      "optional": false,
+                      "desc": "累计价格收益（小数）"
+                    },
+                    {
+                      "name": "cum_total",
+                      "type": "float64",
+                      "optional": false,
+                      "desc": "累计总收益（小数）"
+                    }
+                  ]
                 },
                 {
                   "name": "yearly",
                   "type": "array",
                   "optional": false,
-                  "desc": "逐年表"
+                  "desc": "逐年表",
+                  "fields": [
+                    {
+                      "name": "year",
+                      "type": "string",
+                      "optional": false,
+                      "desc": "年份"
+                    },
+                    {
+                      "name": "price_pct",
+                      "type": "float64",
+                      "optional": false,
+                      "desc": "价格收益（小数）"
+                    },
+                    {
+                      "name": "div_pct",
+                      "type": "float64",
+                      "optional": false,
+                      "desc": "股息贡献（小数）"
+                    },
+                    {
+                      "name": "total_pct",
+                      "type": "float64",
+                      "optional": false,
+                      "desc": "总收益（小数）"
+                    }
+                  ]
                 },
                 {
                   "name": "attribution",
@@ -6478,13 +6624,77 @@
               "name": "monthly",
               "type": "array",
               "optional": true,
-              "desc": "月末累计序列"
+              "desc": "月末累计序列",
+              "fields": [
+                {
+                  "name": "date",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "月末日期"
+                },
+                {
+                  "name": "close_nr",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "不复权收盘价（元）"
+                },
+                {
+                  "name": "close_hfq",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "后复权收盘价（元）"
+                },
+                {
+                  "name": "yield_ttm",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "TTM 股息率（小数）"
+                },
+                {
+                  "name": "cum_price",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "累计价格收益（小数）"
+                },
+                {
+                  "name": "cum_total",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "累计总收益（小数）"
+                }
+              ]
             },
             {
               "name": "yearly",
               "type": "array",
               "optional": true,
-              "desc": "逐年表"
+              "desc": "逐年表",
+              "fields": [
+                {
+                  "name": "year",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "年份"
+                },
+                {
+                  "name": "price_pct",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "价格收益（小数）"
+                },
+                {
+                  "name": "div_pct",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "股息贡献（小数）"
+                },
+                {
+                  "name": "total_pct",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "总收益（小数）"
+                }
+              ]
             }
           ],
           "when_to_use": [
@@ -6869,7 +7079,7 @@
             "收息榜整表浏览/导出",
             "按行业/档位过滤后的全量收息名单"
           ],
-          "boundary": "成本重：全量 append ≈600 EC/行、无过滤单次触 1M 封顶；常规取数一律 cli.dividend.rating（够数即停 ≈15k~70k EC）。COLD_CACHE 显式失败（ok=false + hint），勿现场重算全市场评分。"
+          "boundary": "EOD 截面对齐最新交易日收盘（非盘中实时）；成本重：全量 append ≈600 EC/行、无过滤单次触 1M 封顶；常规取数一律 cli.dividend.rating（够数即停 ≈15k~70k EC）。COLD_CACHE 显式失败（ok=false + hint），勿现场重算全市场评分。"
         },
         {
           "name": "income.diag_fields",
@@ -10833,7 +11043,7 @@
             "按概念名找板块成员名单",
             "概念成员及其最新价涨跌幅一页拉齐"
           ],
-          "boundary": "概念名按名称包含匹配（'白酒' 命中 白酒/白酒概念 等标签）；全索引扫描冷读 ≈8 万 EC（当日复跑走 memo ≈200 EC）；停牌股也在成份内；无命中返回空数组。"
+          "boundary": "交易日 EOD 收盘后截面（非盘中实时）；概念名按名称包含匹配（'白酒' 命中 白酒/白酒概念 等标签）；全索引扫描冷读 ≈8 万 EC（当日复跑走 memo ≈200 EC）；停牌股也在成份内；无命中返回空数组。"
         },
         {
           "name": "board.concept_list",
@@ -14647,7 +14857,7 @@
             "转债行情序列（收盘/成交额/转股价值）",
             "转股溢价率时序底表"
           ],
-          "boundary": "行表 date 升序、n 默认 60；premiumRatio 已统一小数（4.16.1 起与全库同刻度）；不复权 K 窗口用 kline_window。"
+          "boundary": "交易日 EOD 收盘口径；行表 date 升序、n 默认 60；premiumRatio 已统一小数（4.16.1 起与全库同刻度）；不复权 K 窗口用 kline_window。"
         },
         {
           "name": "cbond.notices",
@@ -14868,7 +15078,7 @@
             "转债筹码结构（机构占比）",
             "大持有人的报告期截面"
           ],
-          "boundary": "最新报告期 dict（披露滞后）；非时序。"
+          "boundary": "数据截止日 as_of = 最新报告期（披露滞后，非交易日口径）；非时序。"
         },
         {
           "name": "cbond.holders_list",
@@ -15954,7 +16164,7 @@
             "品种码枚举（Au99.99/Au(T+D) 等）",
             "数据覆盖面核对"
           ],
-          "boundary": "只有探到数据的品种（探不到不出现、不造 0）。"
+          "boundary": "最近交易日 EOD 口径；只有探到数据的品种（探不到不出现、不造 0）。"
         },
         {
           "name": "gold.bars",
@@ -16182,7 +16392,7 @@
             "长窗口贵金属序列",
             "回测价格底表"
           ],
-          "boundary": "区间查询（服务端 startTs/endTs 下推）；limit 上限 2000；品种码大小写敏感（勿传 AU99.99）。"
+          "boundary": "日线为交易日 EOD 收盘口径；区间查询（服务端 startTs/endTs 下推）；limit 上限 2000；品种码大小写敏感（勿传 AU99.99）。"
         }
       ]
     },
@@ -16535,7 +16745,7 @@
             "成分按市值/估值排序",
             "成分调整观察"
           ],
-          "boundary": "含市值/估值中枢；可按 mv/pe/pb/roe/ps 排序；历史成分用 members_history。"
+          "boundary": "EOD 交易日收盘后成分与市值截面；含估值中枢；可按 mv/pe/pb/roe/ps 排序；历史成分用 members_history。"
         },
         {
           "name": "indices.weights",
@@ -16597,7 +16807,7 @@
             "权重集中度分析",
             "权重因子底表"
           ],
-          "boundary": "weight 小数（0.071=7.1%）；未注册键上游 500（先 keys/universe_keys 校验）。"
+          "boundary": "EOD 交易日收盘后权重（weight 小数 0.071=7.1%）；未注册键上游 500（先 keys/universe_keys 校验）。"
         },
         {
           "name": "indices.trend",
@@ -16717,7 +16927,7 @@
             "指数股息率历史与分位（股债性价比/红利策略）",
             "宽基指数趋势对比"
           ],
-          "boundary": "要单点当前估值用 cli.index.valuation；要成分股明细用 cli.index.members；dy 序列随 v2 缓存逐键就绪（dv_has_history=false 时该键股息率历史尚在预热，pct.dy 与 dy 为空）。v2 未预热的键服务端回退 v1 旧缓存（cache_v=1）：PE/PB/中位数照常，仅股息率系列为空；两者都未命中时 ok=false 且 n=0——显式空态，不冒充数据。dy 的分红归属为**报告期 LTM**（分红计入所属报告期），非数据商常见的逐除息日 trailing 12 个月（后者在年度分红换挡期会把相邻两个报告期的分红同时计入窗口）——实测（2026-12-05）hs300 @2026-11-24 本口径 2.31% vs 逐除息日口径 3.14%，系统性差 ≈0.83pp，跨口径对拍须先归一归属口径。"
+          "boundary": "周频 EOD（按交易日收盘计算，非盘中实时）：要单点当前估值用 cli.index.valuation；要成分股明细用 cli.index.members；dy 序列随 v2 缓存逐键就绪（dv_has_history=false 时该键股息率历史尚在预热，pct.dy 与 dy 为空）。v2 未预热的键服务端回退 v1 旧缓存（cache_v=1）：PE/PB/中位数照常，仅股息率系列为空；两者都未命中时 ok=false 且 n=0——显式空态，不冒充数据。dy 的分红归属为**报告期 LTM**（分红计入所属报告期），非数据商常见的逐除息日 trailing 12 个月（后者在年度分红换挡期会把相邻两个报告期的分红同时计入窗口）——实测（2026-12-05）hs300 @2026-11-24 本口径 2.31% vs 逐除息日口径 3.14%，系统性差 ≈0.83pp，跨口径对拍须先归一归属口径。"
         },
         {
           "name": "indices.members_daily",
@@ -17797,7 +18007,13 @@
                 1000000.0
               ]
             }
-          ]
+          ],
+          "when_to_use": [
+            "港股这只票未来几年的盈利预测",
+            "港股一致预期（纯利/EPS/股息/目标价）",
+            "按财政年度看港股盈利预测汇总"
+          ],
+          "boundary": "数据截止日 as_of=最新预测发布日（EOD 截面，非盘中实时）。"
         },
         {
           "name": "intl.query_profit_forecast_detail",
@@ -18502,13 +18718,89 @@
               "name": "positions",
               "type": "array",
               "optional": true,
-              "desc": "持仓行（cusip/issuer/symbol/shares/value/weight/put_call/share_type）"
+              "desc": "持仓行（cusip/issuer/symbol/shares/value/weight/put_call/share_type）",
+              "fields": [
+                {
+                  "name": "cusip",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "CUSIP"
+                },
+                {
+                  "name": "issuer",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "发行人"
+                },
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "股票代码"
+                },
+                {
+                  "name": "shares",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "持股数（股）"
+                },
+                {
+                  "name": "weight",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "组合权重（小数）"
+                },
+                {
+                  "name": "put_call",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "期权方向（put/call）"
+                },
+                {
+                  "name": "share_type",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "股份类型"
+                }
+              ]
             },
             {
               "name": "changes",
               "type": "array",
               "optional": true,
-              "desc": "相对上一季变动（action: new|add|trim|exit|unchanged）"
+              "desc": "相对上一季变动（action: new|add|trim|exit|unchanged）",
+              "fields": [
+                {
+                  "name": "action",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "变动类型（new/add/trim/exit/unchanged）"
+                },
+                {
+                  "name": "cusip",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "CUSIP"
+                },
+                {
+                  "name": "issuer",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "发行人"
+                },
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "股票代码"
+                },
+                {
+                  "name": "shares",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "本期持股数（股）"
+                }
+              ]
             },
             {
               "name": "counts",
@@ -20342,7 +20634,7 @@
             "按窗口锚点分页拉历史",
             "回测里按日期定位取数"
           ],
-          "boundary": "直接按根数取最新用 cli.kline.bars；需要复权口径用 bar 的 adj 参数。"
+          "boundary": "日K为交易日 EOD 收盘口径（每交易日收盘后更新）；直接按根数取最新用 cli.kline.bars；需要复权口径用 bar 的 adj 参数；要盘中实时价用 cli.kline.live。"
         },
         {
           "name": "kline.query_at_anchor_adj",
@@ -20830,7 +21122,27 @@
               "name": "series",
               "type": "array",
               "optional": false,
-              "desc": "序列（每点 sas/annual/sampling/value）"
+              "desc": "序列（每点 sas/annual/sampling/value；value=原生观测值，单位随指标见 notes）",
+              "fields": [
+                {
+                  "name": "sas",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "期次标识"
+                },
+                {
+                  "name": "annual",
+                  "type": "int",
+                  "optional": false,
+                  "desc": "年份"
+                },
+                {
+                  "name": "sampling",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "采样点（如 M05）"
+                }
+              ]
             }
           ],
           "when_to_use": [
@@ -22001,7 +22313,7 @@
             "盘中看单票资金流当日读数",
             "资金流实时监控的单票读数"
           ],
-          "boundary": "外部公开源、短 TTL，非交易所口径主力资金（与 EOD 资金流口径可能有差）；仅 A 股；无快照返回 None；当日/历史序列用 query_bars/query_valid。"
+          "boundary": "盘中实时读数（收盘后=当日 EOD 汇总），外部公开源、短 TTL，非交易所口径主力资金（与 EOD 资金流口径可能有差）；仅 A 股；无快照返回 None；当日/历史序列用 query_bars/query_valid。"
         },
         {
           "name": "moneyflow.snapshot",
@@ -23016,7 +23328,7 @@
             "挂单价格边界校验",
             "涨跌停触及判断的基准价"
           ],
-          "boundary": "规则价（按交易所规则计算）；未收录/停牌返回 None；历史逐日用 limit_price_history。"
+          "boundary": "交易日 EOD 收盘后按交易所规则计算（非盘中实时）；未收录/停牌返回 None；历史逐日用 limit_price_history。"
         },
         {
           "name": "stocks.suspend_history",
@@ -23472,7 +23784,7 @@
             "龙虎榜席位买卖明细（营业部/机构席位）",
             "游资动向/机构席位跟踪"
           ],
-          "boundary": "交易所披露口径（T+0 盘后）；单票历史用 by_symbol；榜单为当日全市场（非个股序列）。"
+          "boundary": "交易所披露口径（T+0 盘后 EOD，非盘中实时）；单票历史用 by_symbol；榜单为当日全市场（非个股序列）。"
         },
         {
           "name": "toplist.by_symbol",
@@ -23668,7 +23980,7 @@
             "单票席位买卖历史复盘",
             "妖股上榜史查询"
           ],
-          "boundary": "按日期升序的事件序列；自动拼交易所后缀；当日全市场榜用 by_date。"
+          "boundary": "交易日 EOD 事件序列（盘后披露，date 升序）；自动拼交易所后缀；当日全市场榜用 by_date。"
         }
       ]
     },

@@ -370,6 +370,9 @@ UNIT_CN: dict[str, str] = {
 
 
 def _field_unit(fn: dict, name: str) -> str:
+    disp = (fn.get("field_units") or {}).get(name)
+    if disp:
+        return esc(disp)
     tok = (fn.get("units") or {}).get(name)
     return UNIT_CN.get(tok, esc(tok)) if tok else "—"
 
@@ -439,7 +442,8 @@ def interface_block(ns: str, method: str, cn: str, underlying: str,
     if shape:
         fields = (shape.get("items") or shape).get("fields") or []
     if fields and (ns, method) not in RETURNS_OVERRIDES:
-        guarded = bool(fn.get("units") or fn.get("ranges"))
+        guarded = bool(fn.get("units") or fn.get("ranges")
+                       or fn.get("field_units"))
         if guarded:
             out += ["**输出字段**", "",
                     "| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |",
@@ -1109,7 +1113,10 @@ def build_fields_json() -> str:
 
 API_PACK_OUT = REPO / "docs" / "api_pack.json"
 API_PACK_SAMPLES = REPO / "docs" / "api_pack_samples.json"
-API_PACK_BUDGET = 1_830_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+API_PACK_BUDGET = 1_840_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+# 2026-12-08 字段契约清欠批（D4-A）：R3 容器行字段补齐——dividend.decomp
+# monthly/yearly、13F positions/changes、分红日历 events、macro series、
+# statements.ops rows 等约 50 个嵌套字段入册，实测 1,835,089B；按先例 1830K→1840K。
 # 2026-12-08 行业比较批：五面（valuation 快照行 26 字段 + 成员四截面）入册后
 # 1,801,142B 实测，按先例 1800K→1830K。
 # 2026-12-08 目录树批：264 接口新增条目级 group 键（+10.4KB），按先例 1745K→1760K。

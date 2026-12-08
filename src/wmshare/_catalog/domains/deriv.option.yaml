@@ -77,7 +77,7 @@ functions:
       - "单合约期权日行情（最近 N 日）"
       - "期权价格序列"
       - "隐含波动率分析的底表"
-    boundary: "date 升序、上限 1000（超限受控报错）；合约码后缀路由交易所（.SH/.SZ/.CFX）。"
+    boundary: "交易日 EOD 收盘口径（date 升序、上限 1000 超限受控报错）；合约码后缀路由交易所（.SH/.SZ/.CFX）。"
     cn: 单合约期权日行情
     kind: raw
     layer: L0
@@ -122,7 +122,7 @@ functions:
       - "标的期权 T 型报价（行权价 × C/P）"
       - "期权链截面分析"
       - "Greek/持仓量截面底表"
-    boundary: "主档 × 当日行情合并，行权价升序 C/P 分组；limit 截前 N 行（上限 500 超限受控报错）。"
+    boundary: "主档为 EOD 截面、当日行情为盘中实时，两者合并后按行权价升序 C/P 分组；limit 截前 N 行（上限 500 超限受控报错）。"
     cn: 标的期权 T 型截面
     kind: raw
     layer: L0

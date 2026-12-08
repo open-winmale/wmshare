@@ -39,7 +39,7 @@ functions:
       - "金交所在库现货品种清单"
       - "品种码枚举（Au99.99/Au(T+D) 等）"
       - "数据覆盖面核对"
-    boundary: "只有探到数据的品种（探不到不出现、不造 0）。"
+    boundary: "最近交易日 EOD 口径；只有探到数据的品种（探不到不出现、不造 0）。"
     cn: 在库现货品种清单
     kind: raw
     layer: L0
@@ -108,7 +108,7 @@ functions:
       - "现货区间日线（begin/end）"
       - "长窗口贵金属序列"
       - "回测价格底表"
-    boundary: "区间查询（服务端 startTs/endTs 下推）；limit 上限 2000；品种码大小写敏感（勿传 AU99.99）。"
+    boundary: "日线为交易日 EOD 收盘口径；区间查询（服务端 startTs/endTs 下推）；limit 上限 2000；品种码大小写敏感（勿传 AU99.99）。"
     cn: 金交所现货区间日线
     kind: raw
     layer: L0

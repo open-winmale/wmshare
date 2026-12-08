@@ -56,6 +56,15 @@ REQUIRED_LOT_CODES = {
     "$VOLUME", "$VOLUME_DAY", "$VOLUME_LAST", "$VOLUME_NR_DAY",
 }
 
+# 目录函数 field_units（字段展示单位）词表：按 "/" 切段后逐段校验。
+# 只收「单位词」，不收说明文字——口径解释写 cn/boundary，防两处漂移。
+FIELD_UNIT_VOCAB = {
+    "元", "亿元", "美元", "港元", "人民币", "本币", "披露币",
+    "股", "手", "张", "份", "倍", "天", "日", "年", "月", "分钟", "秒",
+    "小数", "%", "百分数", "点", "个", "家", "条", "期", "次", "板", "户",
+    "笔", "克", "千克", "吨", "人",
+}
+
 
 class _UniqueKeySafeLoader(yaml.SafeLoader):
     """SafeLoader 变体：拒绝映射重复键（防 units.yaml 多处编辑残留覆盖）。"""
@@ -88,8 +97,40 @@ def _load_yaml(path: Path) -> dict[str, Any]:
     return doc or {}
 
 
+def validate_field_units(catalog_root: Path = CATALOG) -> list[str]:
+    """目录函数 field_units 的展示单位词表校验（防「块钱」这类野词入库）。"""
+    errors: list[str] = []
+    for path in sorted((catalog_root / "domains").glob("*.yaml")):
+        try:
+            doc = _load_yaml(path)
+        except ValueError as exc:
+            errors.append(str(exc))
+            continue
+        for fn in doc.get("functions") or []:
+            if not isinstance(fn, dict):
+                continue
+            fu = fn.get("field_units")
+            if fu is None:
+                continue
+            if not isinstance(fu, dict):
+                errors.append(f"{path.name}: {fn.get('name')}.field_units 必须是 mapping")
+                continue
+            for field, unit in fu.items():
+                if not isinstance(unit, str) or not unit.strip():
+                    errors.append(
+                        f"{path.name}: {fn.get('name')}.field_units.{field} 必须是非空字符串")
+                    continue
+                for seg in unit.split("/"):
+                    if seg.strip() not in FIELD_UNIT_VOCAB:
+                        errors.append(
+                            f"{path.name}: {fn.get('name')}.field_units.{field}={unit!r} "
+                            f"含词表外片段 {seg.strip()!r}")
+    return errors
+
+
 def validate(units_path: Path = UNITS, metrics_path: Path = METRICS,
-             sidecar_path: Path = SIDECAR) -> list[str]:
+             sidecar_path: Path = SIDECAR,
+             catalog_root: Path = CATALOG) -> list[str]:
     errors: list[str] = []
     try:
         ledger = _load_yaml(units_path)
@@ -153,6 +194,8 @@ def validate(units_path: Path = UNITS, metrics_path: Path = METRICS,
                 errors.append(f"facades.{name}.{field}: {unit!r} 不在词表内")
         if not (spec.get("invariant") or spec.get("note")):
             errors.append(f"facades.{name}: 需写明 invariant 或 note")
+
+    errors.extend(validate_field_units(catalog_root))
     return errors
 
 

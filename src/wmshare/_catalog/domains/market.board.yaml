@@ -172,7 +172,7 @@ functions:
       - "白酒/机器人这类概念里有哪些成份股"
       - "按概念名找板块成员名单"
       - "概念成员及其最新价涨跌幅一页拉齐"
-    boundary: "概念名按名称包含匹配（'白酒' 命中 白酒/白酒概念 等标签）；全索引扫描冷读 ≈8 万 EC（当日复跑走 memo ≈200 EC）；停牌股也在成份内；无命中返回空数组。"
+    boundary: "交易日 EOD 收盘后截面（非盘中实时）；概念名按名称包含匹配（'白酒' 命中 白酒/白酒概念 等标签）；全索引扫描冷读 ≈8 万 EC（当日复跑走 memo ≈200 EC）；停牌股也在成份内；无命中返回空数组。"
     params:
       - {name: name, type: string, required: true, desc: 概念名（名称包含匹配，如 白酒/机器人）}
       - {name: limit, type: int, required: false, default: 100, desc: 返回前 N 只（按代码升序截断）}
@@ -220,7 +220,7 @@ functions:
           fields:
             - {name: name, type: string, cn: 概念名（上游原文，个别标签含尾随空格）}
             - {name: count, type: int, cn: 成员数}
-            - {name: members, type: array, cn: 成员 6 位代码（门面返回升序；底层 cli.call 为物化序）}
+            - {name: members, type: array, cn: 成员 6 位代码（门面返回升序；底层 cli.call 为物化序）, items: {type: string}}
     example: 'board.concept_list(20)'
     notes:
       - 周更物化档（周六 09:00 分片 / 09:15 merge，TTL 720h；读 memo 点查，成本以 estimate_cost 为准）；members 物化序无序，SDK 门面本地升序排序
@@ -306,6 +306,7 @@ functions:
       pct_chg: [-0.3, 0.3]
       amount: [0, 1.0e+12]
       turnover_rate: [0, 1]
+    field_units: {streak: 天}
     returns:
       desc: ARR · 个股涨跌停/炸板行（date/symbol/name/board/status/streak/close/high/pct_chg/amount/turnover_rate）
       shape_ref: inventory
@@ -334,6 +335,7 @@ functions:
       pct_chg: [-0.3, 0.3]
       amount: [0, 1.0e+12]
       turnover_rate: [0, 1]
+    field_units: {streak: 天}
     returns:
       desc: ARR · 单票历史涨跌停/炸板事件行（字段同 limit_pool，最新在前）
       shape_ref: inventory

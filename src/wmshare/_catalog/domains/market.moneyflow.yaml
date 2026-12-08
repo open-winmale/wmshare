@@ -155,11 +155,12 @@ functions:
       - "这只票今天主力净流入多少"
       - "盘中看单票资金流当日读数"
       - "资金流实时监控的单票读数"
-    boundary: "外部公开源、短 TTL，非交易所口径主力资金（与 EOD 资金流口径可能有差）；仅 A 股；无快照返回 None；当日/历史序列用 query_bars/query_valid。"
+    boundary: "盘中实时读数（收盘后=当日 EOD 汇总），外部公开源、短 TTL，非交易所口径主力资金（与 EOD 资金流口径可能有差）；仅 A 股；无快照返回 None；当日/历史序列用 query_bars/query_valid。"
     params:
       - {name: sym, type: string, required: true}
     returns: {desc: MAP · 资金流快照}
     example: 'moneyflow.query_last_live("000807")'
+    field_units: {net_mf: 元, elg_net: 元, lg_net: 元, md_net: 元, sm_net: 元}
     # 界来源：同域 moneyflow.snapshot 已验证 ranges（金额=元，±1e11=±1000 亿元），
     # 与 query_bars / query_bars_anchor / query_valid 同族五字段；外部源当日读数口径一致。
     ranges: {net_mf: [-1.0e+11, 1.0e+11], elg_net: [-1.0e+11, 1.0e+11],

@@ -77,6 +77,7 @@ functions:
     example: 'kline.query_bars("600519", 30)'
     normalize_with: kline.fmt_maps
     units: {volume: lot}
+    field_units: {open: 元, high: 元, low: 元, close: 元, amount: 元, percent: 小数}
     ranges: {percent: [-1, 30], volume: [0, 1.0e+12]}
     checks: [volume_amount]
   - name: kline.query_bars_period
@@ -133,6 +134,7 @@ functions:
     # 且无 date/sas。此处显式声明 percent 换算，避免 ranges.percent=[-1,30]
     # 把 -7.6558 这类正常涨跌幅误判为量级错误（默认调用抛 DataError）。
     units: {volume: lot, percent: percent}
+    field_units: {open: 元, high: 元, low: 元, close: 元, amount: 元}
     ranges: {percent: [-1, 30], volume: [0, 1.0e+12]}
     checks: [volume_amount]
   - name: kline.is_etf
@@ -160,6 +162,8 @@ functions:
     returns: {desc: MAP · 盘中 bar（date/ohlcv/amount/percent/mv/source）, shape_ref: inventory}
     example: 'kline.query_last_live("000807")'
     units: {volume: lot}
+    # mv 上游为「亿元」口径（cn 已注明），5.0 改名 total_mv 时一并归一为元。
+    field_units: {open: 元, high: 元, low: 元, close: 元, mv: 亿元}
     # 界来源：同域 kline.query_min_bars 实测 ranges（close 元 / volume 手 / amount 元）。
     # 只补三项与 query_min_bars 同口径字段；percent 为裸小数（兄弟 query_last 是 percent-units，
     # 数值差 100 倍），无同口径界，不补。UNIT_AUDIT.md:64-82 实测 1435.26/5.95e9/41779 均落界内。
@@ -515,7 +519,7 @@ functions:
       - "取某个日期之前的 K 线"
       - "按窗口锚点分页拉历史"
       - "回测里按日期定位取数"
-    boundary: "直接按根数取最新用 cli.kline.bars；需要复权口径用 bar 的 adj 参数。"
+    boundary: "日K为交易日 EOD 收盘口径（每交易日收盘后更新）；直接按根数取最新用 cli.kline.bars；需要复权口径用 bar 的 adj 参数；要盘中实时价用 cli.kline.live。"
     cn: 锚点日前 K 线
     kind: raw
     layer: L1
@@ -525,6 +529,7 @@ functions:
       - {name: anchor_date, type: string, required: false, desc: 锚点日 YYYY-MM-DD（缺省=anchor.date() 当天，读 ≤ 锚点的最近 limit 根）}
     normalize_with: kline.fmt_maps
     units: {volume: lot}
+    field_units: {open: 元, high: 元, low: 元, close: 元, amount: 元, percent: 小数}
     ranges: {percent: [-1, 30], volume: [0, 1.0e+12]}
     checks: [volume_amount]
     notes: [输出字段与行合同和 query_bars 完全一致（date/open/high/low/close/volume/amount/percent），

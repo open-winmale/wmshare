@@ -32,12 +32,15 @@ def collect() -> list[tuple[str, str, str, str]]:
     for e in entries:
         key = e["key"]
         underlying = vfs.UNDERLYING.get((e.get("ns"), e.get("method")))
+        # 与门禁一致：变体后缀（kline.query_bars[_adj]）先剥离再查目录函数。
+        lookup = str(underlying).split("[")[0] if underlying else underlying
         try:
-            fd = cat.function(underlying) if underlying else {}
+            fd = cat.function(lookup) if lookup else {}
         except Exception:
             fd = {}
         fields = vfs._resolve_fields(cat, e, underlying, fd)
         units = fd.get("units") or {}
+        field_units = fd.get("field_units") or {}
         boundary = str(fd.get("boundary") or "") or str(e.get("boundary") or "")
         notes = " ".join(str(x) for x in (fd.get("notes") or e.get("notes") or []))
         text = f"{boundary} {notes} {(e.get('returns') or {}).get('desc') or ''}"
@@ -50,7 +53,7 @@ def collect() -> list[tuple[str, str, str, str]]:
             ftype = str(f.get("type") or "")
             if not cn:
                 out.append((key, "R1", path, "说明为空"))
-            if ftype in vfs.NUMERIC and not vfs._has_unit(f, leaf, units):
+            if ftype in vfs.NUMERIC and not vfs._has_unit(f, leaf, units, field_units):
                 kind = ("money" if vfs._is_money_like(leaf) else
                         "share" if vfs._is_share_like(leaf) else
                         "ratio" if vfs._is_ratio_like(leaf) else "")
@@ -60,7 +63,8 @@ def collect() -> list[tuple[str, str, str, str]]:
                 items = f.get("items") if isinstance(f.get("items"), dict) else {}
                 nested = items.get("fields") or f.get("fields")
                 scalar = str(items.get("type") or "") in {
-                    "string", "float", "int", "bool", "float64", "int64", "number"}
+                    "string", "float", "int", "bool", "float64", "int64", "number",
+                    "array"}
                 if not nested and not scalar and (leaf in vfs.CONTAINER_NAMES or items):
                     out.append((key, "R3", path, "容器缺行字段"))
             if leaf in vfs.BLACKLIST:

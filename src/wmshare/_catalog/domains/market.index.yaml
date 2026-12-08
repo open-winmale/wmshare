@@ -40,7 +40,7 @@ functions:
       - "指数成分股名单"
       - "成分按市值/估值排序"
       - "成分调整观察"
-    boundary: "含市值/估值中枢；可按 mv/pe/pb/roe/ps 排序；历史成分用 members_history。"
+    boundary: "EOD 交易日收盘后成分与市值截面；含估值中枢；可按 mv/pe/pb/roe/ps 排序；历史成分用 members_history。"
     cn: 指数成分
     layer: L0
     returns:
@@ -66,7 +66,7 @@ functions:
       - "指数权重股（披露权重降序）"
       - "权重集中度分析"
       - "权重因子底表"
-    boundary: "weight 小数（0.071=7.1%）；未注册键上游 500（先 keys/universe_keys 校验）。"
+    boundary: "EOD 交易日收盘后权重（weight 小数 0.071=7.1%）；未注册键上游 500（先 keys/universe_keys 校验）。"
     cn: 指数权重股
     layer: L0
     ranges: {weight: [0, 1]}
@@ -91,7 +91,7 @@ functions:
       - "指数的 PE/PB 历史分位"
       - "指数股息率历史与分位（股债性价比/红利策略）"
       - "宽基指数趋势对比"
-    boundary: "要单点当前估值用 cli.index.valuation；要成分股明细用 cli.index.members；dy 序列随 v2 缓存逐键就绪（dv_has_history=false 时该键股息率历史尚在预热，pct.dy 与 dy 为空）。v2 未预热的键服务端回退 v1 旧缓存（cache_v=1）：PE/PB/中位数照常，仅股息率系列为空；两者都未命中时 ok=false 且 n=0——显式空态，不冒充数据。dy 的分红归属为**报告期 LTM**（分红计入所属报告期），非数据商常见的逐除息日 trailing 12 个月（后者在年度分红换挡期会把相邻两个报告期的分红同时计入窗口）——实测（2026-12-05）hs300 @2026-11-24 本口径 2.31% vs 逐除息日口径 3.14%，系统性差 ≈0.83pp，跨口径对拍须先归一归属口径。"
+    boundary: "周频 EOD（按交易日收盘计算，非盘中实时）：要单点当前估值用 cli.index.valuation；要成分股明细用 cli.index.members；dy 序列随 v2 缓存逐键就绪（dv_has_history=false 时该键股息率历史尚在预热，pct.dy 与 dy 为空）。v2 未预热的键服务端回退 v1 旧缓存（cache_v=1）：PE/PB/中位数照常，仅股息率系列为空；两者都未命中时 ok=false 且 n=0——显式空态，不冒充数据。dy 的分红归属为**报告期 LTM**（分红计入所属报告期），非数据商常见的逐除息日 trailing 12 个月（后者在年度分红换挡期会把相邻两个报告期的分红同时计入窗口）——实测（2026-12-05）hs300 @2026-11-24 本口径 2.31% vs 逐除息日口径 3.14%，系统性差 ≈0.83pp，跨口径对拍须先归一归属口径。"
     params:
       - {name: key, type: string, required: true, desc: 指数键（index.hs300 等，用 indices.universe_keys 枚举）}
       - name: window

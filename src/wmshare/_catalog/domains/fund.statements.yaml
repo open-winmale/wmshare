@@ -264,7 +264,19 @@ functions:
           - {name: cn, type: string, cn: 域中文名}
           - {name: periods, type: array, cn: 卡内实际期次年份}
           - {name: columns, type: array, cn: '列目录 {key, cn, unit}——unit 是声明族键（吨/元），值已换算进该族'}
-          - {name: rows, type: array, cn: '行：列目录 key 取值 + 溯源字段（period/product/product_raw/entity_scope/filing_period 等）；null=未披露或未过单位门，诚实空'}
+          - name: rows
+            type: array
+            cn: '行：列目录 key 取值 + 溯源字段；null=未披露或未过单位门，诚实空'
+            items:
+              kind: object
+              fields:
+                - {name: period, type: string, cn: 报告期}
+                - {name: product, type: string, cn: 项目}
+                - {name: product_raw, type: string, cn: 项目原文}
+                - {name: dimension_kind, type: string, cn: 维度}
+                - {name: entity_scope, type: string, cn: 口径}
+                - {name: filing_period, type: string, cn: 披露期}
+            notes: ['业务列键由同一卡片的 columns 目录动态给出（key/cn/unit）']
     example: 'rptdom.ops("600497", "ops.reserves")'
     notes: ['**年报经营数据=第五张表**：产销量/产能/储量/采购/客户集中度等
       经营域二维表，与三表同源提取车道（同 grain 纪律：period×product×口径）',

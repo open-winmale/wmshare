@@ -50,6 +50,7 @@ functions:
       total: [0, 2.0e+12]
       net_profit: [0, 1.0e+12]
     example: 'bonus.query_list("600519", 20)'
+    field_units: {net_profit: 元, payout_ratio: 小数}
     normalize_with: bonus.fmt_maps
     notes: ['输出为规范化的扁平行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind），不再嵌套 props',
             'status=方案状态原文（董事会预案/已执行/取消/否决/不分配）；kind=分红类型（年度/中期/转增），源未披露行为空串——预案未实施的方案可按 status 筛（1.4.0）']
@@ -141,7 +142,7 @@ functions:
       - "这只票最近分红多少？"
       - "股息率多少？"
       - "分红方案/除权日"
-    boundary: "要看历史分红全史用 cli.dividend.history；要筛高股息组合用 cli.dividend.screen_high_yield。"
+    boundary: "数据截止日 as_of=最新披露报告期（EOD 截面，非盘中实时）；要看历史分红全史用 cli.dividend.history；要筛高股息组合用 cli.dividend.screen_high_yield。"
     cn: 股息快照（比率均为小数：yield_ttm=0.036 即 3.6%）
     kind: computed
     layer: L0

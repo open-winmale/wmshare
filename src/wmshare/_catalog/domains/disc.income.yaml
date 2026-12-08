@@ -200,7 +200,17 @@ functions:
           - {name: from, type: string, cn: 窗口起}
           - {name: to, type: string, cn: 窗口止}
           - {name: count, type: int, cn: 事件数}
-          - {name: events, type: array, cn: 事件行（含公告/登记/除息/到账四日期，ex_date 升序）, items: {type: object}}
+          - name: events
+            type: array
+            cn: 事件行（含公告/登记/除息/到账四日期，ex_date 升序；其余清洗层原键透传）
+            items:
+              kind: object
+              fields:
+                - {name: stock_code, type: string, cn: 股票代码}
+                - {name: ex_date, type: string, cn: 除息日}
+                - {name: announce_date, type: string, cn: 公告日}
+                - {name: record_date, type: string, cn: 股权登记日}
+                - {name: pay_date, type: string, cn: 到账日}
           - {name: stocks, type: object, cn: '指标 enrich（代码→ name/yield/mv 组）'}
           - {name: note, type: string, cn: 口径说明}
     example: 'income.calendar_events("2026-11-01", "2026-11-30", ARR{"600900"})'
@@ -247,8 +257,28 @@ functions:
                 - {name: cagr_total, type: float64, cn: 总收益年化, optional: true}
                 - {name: cagr_price, type: float64, cn: 价格收益年化, optional: true}
                 - {name: cagr_dividend, type: float64, cn: 股息贡献年化, optional: true}
-                - {name: monthly, type: array, cn: 月末累计序列（close_nr/close_hfq/yield_ttm）, items: {type: object}}
-                - {name: yearly, type: array, cn: 逐年表, items: {type: object}}
+                - name: monthly
+                  type: array
+                  cn: 月末累计序列（close_nr/close_hfq/yield_ttm）
+                  items:
+                    kind: object
+                    fields:
+                      - {name: date, type: string, cn: 月末日期}
+                      - {name: close_nr, type: float64, cn: 不复权收盘价（元）}
+                      - {name: close_hfq, type: float64, cn: 后复权收盘价（元）}
+                      - {name: yield_ttm, type: float64, cn: TTM 股息率（小数）}
+                      - {name: cum_price, type: float64, cn: 累计价格收益（小数）}
+                      - {name: cum_total, type: float64, cn: 累计总收益（小数）}
+                - name: yearly
+                  type: array
+                  cn: 逐年表
+                  items:
+                    kind: object
+                    fields:
+                      - {name: year, type: string, cn: 年份}
+                      - {name: price_pct, type: float64, cn: 价格收益（小数）}
+                      - {name: div_pct, type: float64, cn: 股息贡献（小数）}
+                      - {name: total_pct, type: float64, cn: 总收益（小数）}
                 - {name: attribution, type: object, cn: EPS×PE 归因, optional: true}
           - {name: note, type: string, cn: 口径说明}
     ranges:
@@ -292,8 +322,30 @@ functions:
           - {name: cagr_dividend, type: float64, cn: 股息贡献年化, optional: true}
           - {name: span_years, type: float64, cn: 实际跨度（年）, optional: true}
           - {name: attribution, type: object, cn: EPS×PE 归因, optional: true}
-          - {name: monthly, type: array, cn: 月末累计序列, optional: true, items: {type: object}}
-          - {name: yearly, type: array, cn: 逐年表, optional: true, items: {type: object}}
+          - name: monthly
+            type: array
+            cn: 月末累计序列
+            optional: true
+            items:
+              kind: object
+              fields:
+                - {name: date, type: string, cn: 月末日期}
+                - {name: close_nr, type: float64, cn: 不复权收盘价（元）}
+                - {name: close_hfq, type: float64, cn: 后复权收盘价（元）}
+                - {name: yield_ttm, type: float64, cn: TTM 股息率（小数）}
+                - {name: cum_price, type: float64, cn: 累计价格收益（小数）}
+                - {name: cum_total, type: float64, cn: 累计总收益（小数）}
+          - name: yearly
+            type: array
+            cn: 逐年表
+            optional: true
+            items:
+              kind: object
+              fields:
+                - {name: year, type: string, cn: 年份}
+                - {name: price_pct, type: float64, cn: 价格收益（小数）}
+                - {name: div_pct, type: float64, cn: 股息贡献（小数）}
+                - {name: total_pct, type: float64, cn: 总收益（小数）}
     # 键位双源：上游 decomp_one 成功 payload 显式字面量（decomp.xs:204-222 十八键）
     # + 失败分支（ok/schema/code/years/reason）    example: 'income.decomp_one("600900", 10)'
   # ---- L1：评分原语（组合层/诊断解释的构件，公开只读）----
@@ -346,7 +398,7 @@ functions:
       - "全市场收息排行完整榜（不限条数）"
       - "收息榜整表浏览/导出"
       - "按行业/档位过滤后的全量收息名单"
-    boundary: "成本重：全量 append ≈600 EC/行、无过滤单次触 1M 封顶；常规取数一律 cli.dividend.rating（够数即停 ≈15k~70k EC）。COLD_CACHE 显式失败（ok=false + hint），勿现场重算全市场评分。"
+    boundary: "EOD 截面对齐最新交易日收盘（非盘中实时）；成本重：全量 append ≈600 EC/行、无过滤单次触 1M 封顶；常规取数一律 cli.dividend.rating（够数即停 ≈15k~70k EC）。COLD_CACHE 显式失败（ok=false + hint），勿现场重算全市场评分。"
     cn: 全市场收息排行·全量（无 top_n 上限）
     kind: computed
     layer: L1

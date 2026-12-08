@@ -27,6 +27,7 @@ functions:
     boundary: "要分券商/分报告的预测明细用 cli.estimates.query_forecast_detail；研报列表与原文链接用 cli.estimates.query_reports；仅 A 股（卖方研报口径）。"
     cn: 机构盈利预测
     layer: L0
+    field_units: {compre_rating_num: 点}
     normalize_with: estimates.fmt_maps
     ranges: {eps1: [0, 1.0e+4], eps2: [0, 1.0e+4], eps3: [0, 1.0e+4], eps4: [0, 1.0e+4], pe1: [0, 1.0e+4], pe2: [0, 1.0e+4], pe3: [0, 1.0e+4], pe4: [0, 1.0e+4]}
   - name: estimates.query_forecast_detail
@@ -37,6 +38,7 @@ functions:
       - "分机构预测对照"
       - "分析师跟踪底表"
     boundary: "机构披露口径；year_mark A=实际 E=预测；汇总用 query_forecast。"
+    field_units: {compre_rating_num: 点}
     normalize_with: estimates.fmt_maps
     ranges: {eps1: [0, 1.0e+4], eps2: [0, 1.0e+4], eps3: [0, 1.0e+4], eps4: [0, 1.0e+4], pe1: [0, 1.0e+4], pe2: [0, 1.0e+4], pe3: [0, 1.0e+4], pe4: [0, 1.0e+4]}
   - name: estimates.query_rating
@@ -47,6 +49,7 @@ functions:
       - "评级变化统计"
       - "卖方共识倾向"
     boundary: "窗口聚合口径；机构明细用 query_forecast_detail。"
+    field_units: {compre_rating_num: 点}
     normalize_with: estimates.fmt_rating
   - name: estimates.query_reports
     cn: 研报列表（个股/行业/策略/宏观）

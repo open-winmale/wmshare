@@ -7472,7 +7472,7 @@
                       "description": "列目录 {key, cn, unit}——unit 是声明族键（吨/元），值已换算进该族"
                     },
                     "rows": {
-                      "description": "行：列目录 key 取值 + 溯源字段（period/product/product_raw/entity_scope/filing_period 等）；null=未披露或未过单位门，诚实空"
+                      "description": "行：列目录 key 取值 + 溯源字段；null=未披露或未过单位门，诚实空"
                     }
                   }
                 }
@@ -15572,7 +15572,7 @@
                       "description": "事件数"
                     },
                     "events": {
-                      "description": "事件行（含公告/登记/除息/到账四日期，ex_date 升序）"
+                      "description": "事件行（含公告/登记/除息/到账四日期，ex_date 升序；其余清洗层原键透传）"
                     },
                     "stocks": {
                       "description": "指标 enrich（代码→ name/yield/mv 组）"
@@ -20914,7 +20914,7 @@
                       "description": "最新一期点"
                     },
                     "series": {
-                      "description": "序列（每点 sas/annual/sampling/value）"
+                      "description": "序列（每点 sas/annual/sampling/value；value=原生观测值，单位随指标见 notes）"
                     }
                   }
                 }

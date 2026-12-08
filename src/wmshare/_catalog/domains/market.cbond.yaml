@@ -36,6 +36,7 @@ functions:
     cn: 转债全市场面板（快照+最新事件+盘中价+callHits+下修地板价）
     layer: L0
     units: {premiumRatio: percent, couponIr: percent, addRate: percent}
+    field_units: {resetRatio: 小数}
     ranges: {premiumRatio: [-100, 1000], couponIr: [0, 0.15], addRate: [0, 100]}
     returns:
       desc: ARR · 面板行（fmt_quote 快照行 + 最新事件/下修地板/盘中价/计数合并）
@@ -160,6 +161,7 @@ functions:
     cn: 转债最新快照
     layer: L0
     units: {premiumRatio: percent, couponIr: percent, addRate: percent}
+    field_units: {resetRatio: 小数}
     ranges: {premiumRatio: [-100, 1000], couponIr: [0, 0.15], addRate: [0, 100]}
     returns:
       desc: ARR · 规范化快照行（每债取 asOf 最新一行；fmt_quote 全键合同）
@@ -256,6 +258,7 @@ functions:
     cn: 正股关联转债
     layer: L0
     units: {premiumRatio: percent, couponIr: percent, addRate: percent}
+    field_units: {resetRatio: 小数}
     ranges: {premiumRatio: [-100, 1000], couponIr: [0, 0.15], addRate: [0, 100]}
     returns:
       desc: ARR · 该公司全部转债快照行（含已到期历史债，按 outstanding 过滤；键位同 cbond.latest_quotes）
@@ -623,7 +626,7 @@ functions:
       - "这只转债近 N 日价格史"
       - "转债行情序列（收盘/成交额/转股价值）"
       - "转股溢价率时序底表"
-    boundary: "行表 date 升序、n 默认 60；premiumRatio 已统一小数（4.16.1 起与全库同刻度）；不复权 K 窗口用 kline_window。"
+    boundary: "交易日 EOD 收盘口径；行表 date 升序、n 默认 60；premiumRatio 已统一小数（4.16.1 起与全库同刻度）；不复权 K 窗口用 kline_window。"
     cn: 转债近 N 日历史（快照+债 K；快照上线前区间自动补齐）
     layer: L0
     markets: [cn]
@@ -716,12 +719,13 @@ functions:
       - "这只转债的十大持有人"
       - "转债筹码结构（机构占比）"
       - "大持有人的报告期截面"
-    boundary: "最新报告期 dict（披露滞后）；非时序。"
+    boundary: "数据截止日 as_of = 最新报告期（披露滞后，非交易日口径）；非时序。"
     cn: 十大持有人最新报告
     layer: L0
     markets: [cn]
     params:
       - {name: code, type: string, required: true, desc: 6 位转债代码}
+    field_units: {qty: 张}
     returns:
       desc: MAP · 持有人报告（按报告期+来源取最新；无报告返回空对象）
       shape:

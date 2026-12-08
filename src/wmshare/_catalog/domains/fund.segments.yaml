@@ -50,6 +50,7 @@ functions:
             - {name: margin, type: float64, cn: 毛利率（小数）, optional: true}
             - {name: ratio, type: float64, cn: 占比占位（income 维才有值）, optional: true}
     example: 'segments.query_products("000333", {})'
+    field_units: {ratio: 小数}
     ranges: {tr: [-1.0e+13, 1.0e+13], cost: [0, 1.0e+13], margin: [-5, 1], ratio: [0, 1]}
   - name: segments.query_business
     when_to_use:
@@ -160,6 +161,7 @@ functions:
     params:
       - {name: sym, type: string, required: true}
       - {name: opts, type: object, required: false, desc: 同 query_products}
+    field_units: {ratio: 小数}
     returns:
       desc: 'MAP · 快照 {overview, income, region, product, business, coverage}'
       shape:

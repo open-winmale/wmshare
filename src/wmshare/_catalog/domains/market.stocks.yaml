@@ -133,7 +133,7 @@ functions:
       - "这只票今天的涨停价/跌停价"
       - "挂单价格边界校验"
       - "涨跌停触及判断的基准价"
-    boundary: "规则价（按交易所规则计算）；未收录/停牌返回 None；历史逐日用 limit_price_history。"
+    boundary: "交易日 EOD 收盘后按交易所规则计算（非盘中实时）；未收录/停牌返回 None；历史逐日用 limit_price_history。"
     kind: computed
     layer: L0
     params:
