@@ -230,3 +230,86 @@ def test_setup_conflicting_secret_flags(capsys):
     code = cli.main(["setup", "--client-id", "i", "--client-secret", "s",
                      "--client-secret-stdin"])
     assert code == 2
+
+
+# ---- search / doctor 分发 / income 落盘 / 参数与市场校验（覆盖率洼地） ----
+
+def test_search_offline_lists_matches(capsys):
+    code, out, _ = _run(["search", "股息率"], capsys)
+    assert code == 0
+    assert "检索「股息率」" in out
+    assert "cli.<ns>.<method>()" in out
+
+
+def test_search_no_hits_is_graceful(capsys):
+    code, out, _ = _run(["search", "zzz_not_a_real_term_zzz"], capsys)
+    assert code == 0
+    assert "无命中" in out
+
+
+def test_doctor_dispatch_uses_mcp_impl(monkeypatch, capsys):
+    import wmshare.mcp.core as core
+
+    monkeypatch.setattr(core, "credential_status", lambda: {
+        "has_client_id": False, "has_client_secret": False,
+        "configured": False, "credential_path": "/tmp/x"})
+    monkeypatch.setattr(core, "credential_values", lambda: {"WMSHARE_MARKET": ""})
+    code, out, _ = _run(["doctor"], capsys)
+    payload = json.loads(out)
+    assert code == 1
+    assert payload["market"] == "cn"
+
+
+def test_income_bundle_out_writes_all_faces(tmp_path, capsys, monkeypatch):
+    import types as _t
+
+    calls: dict[str, object] = {}
+
+    def _rating(**kw):
+        calls["rating"] = kw
+        return {"ok": True, "rows": []}
+
+    def _diagnose(syms):
+        calls["diagnose"] = syms
+        return {"ok": True, "rows": []}
+
+    def _calendar(begin, end):
+        calls["calendar"] = (begin, end)
+        return {"ok": True, "rows": []}
+
+    def _decomp(syms, years):
+        calls["decomp"] = (syms, years)
+        return {"ok": True, "rows": []}
+
+    fake = _t.SimpleNamespace(dividend=_t.SimpleNamespace(
+        rating=_rating, diagnose=_diagnose, calendar=_calendar, decomp=_decomp))
+    monkeypatch.setattr(cli, "_build_client", lambda args: (fake, "stub"))
+
+    out_dir = tmp_path / "income"
+    code, out, err = _run([
+        "income", "--top-n", "5", "--diagnose", "600519,000001",
+        "--calendar", "2024-01-01", "2024-12-31",
+        "--decomp", "600519", "--years", "3", "--out", str(out_dir),
+    ], capsys)
+    assert code == 0, err
+    assert calls["diagnose"] == ["600519", "000001"]
+    assert calls["calendar"] == ("2024-01-01", "2024-12-31")
+    assert calls["decomp"] == (["600519"], 3)
+    assert (out_dir / "rating.md").exists()
+    assert (out_dir / "diagnose.md").exists()
+    assert (out_dir / "calendar.md").exists()
+    assert (out_dir / "decomp.md").exists()
+    assert (out_dir / "manifest.json").exists()
+
+
+def test_call_rejects_non_kv_param(replay_cli, capsys):
+    code, _, err = _run(["call", "kline.query_bars", "badparam"], capsys)
+    assert code == 2
+    assert "k=v" in err
+
+
+def test_setup_rejects_unknown_market(capsys):
+    code, _, err = _run(["setup", "--client-id", "i", "--client-secret", "s",
+                         "--market", "xx"], capsys)
+    assert code == 2
+    assert "market 只支持" in err

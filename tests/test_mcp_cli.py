@@ -154,3 +154,79 @@ def test_credential_status_reads_file_without_values(monkeypatch: pytest.MonkeyP
         "credential_path": str(path),
         "market": "cn",
     }
+
+
+# ---- doctor / serve 路径（此前未覆盖：mcp/cli.py 覆盖率洼地） ----
+
+def _fake_status(configured: bool) -> dict:
+    return {
+        "has_client_id": configured,
+        "has_client_secret": configured,
+        "configured": configured,
+        "credential_path": "/tmp/credentials.env",
+    }
+
+
+def test_doctor_reports_missing_credentials(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import wmshare.mcp.core as core
+
+    monkeypatch.setattr(core, "credential_status", lambda: _fake_status(False))
+    monkeypatch.setattr(core, "credential_values", lambda: {"WMSHARE_MARKET": ""})
+    rc = main(["--market", "cn", "doctor"])
+    payload = json.loads(capsys.readouterr().out)
+    assert rc == 1
+    assert payload["ok"] is False
+    assert payload["market"] == "cn"
+    assert payload["client_constructed"] is True
+    assert payload["catalog"]["functions"] > 0
+
+
+def test_doctor_surfaces_client_construction_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import wmshare.client as client_mod
+    import wmshare.mcp.core as core
+
+    monkeypatch.setattr(core, "credential_status", lambda: _fake_status(True))
+    monkeypatch.setattr(core, "credential_values", lambda: {"WMSHARE_MARKET": ""})
+
+    def _boom(cls, **kwargs):
+        raise RuntimeError("bad credentials")
+
+    monkeypatch.setattr(client_mod.Client, "from_env", classmethod(_boom))
+    rc = main(["--market", "cn", "doctor"])
+    payload = json.loads(capsys.readouterr().out)
+    assert rc == 1
+    assert payload["client_constructed"] is False
+    assert "bad credentials" in payload["client_error"]
+
+
+def test_doctor_rejects_unknown_market_from_credentials(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import wmshare.mcp.core as core
+
+    monkeypatch.setattr(core, "credential_status", lambda: _fake_status(False))
+    monkeypatch.setattr(core, "credential_values", lambda: {"WMSHARE_MARKET": "xx"})
+    rc = main(["doctor"])
+    assert rc == 2
+    assert "只支持" in capsys.readouterr().err
+
+
+def test_serve_builds_server_and_runs_stdio(monkeypatch: pytest.MonkeyPatch) -> None:
+    import wmshare.mcp.core as core
+    import wmshare.mcp.server as server_mod
+
+    seen: dict[str, str] = {}
+
+    class _FakeServer:
+        def run(self, transport: str) -> None:
+            seen["transport"] = transport
+
+    monkeypatch.setattr(core, "credential_values", lambda: {"WMSHARE_MARKET": ""})
+    monkeypatch.setattr(server_mod, "build_server", lambda runtime: _FakeServer())
+    rc = main(["--market", "cn"])
+    assert rc == 0
+    assert seen["transport"] == "stdio"

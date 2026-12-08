@@ -5,6 +5,32 @@
 > 本清单由 2026-11-19 消费端盘点产出，均不改现有合同；落地后应在此标记
 > 状态并同步 CHANGELOG 的对应版本段。
 
+## 2026-12-08 工程质量治理批（已交付 + 阻塞 + 未排期）
+
+**已交付**：
+- 目录重抽至 `script@7483a6b2`（inventory 472 = 453 对外 + 19 helper）；
+  `pdf_doc.read_text` 补 `opts` 契约；六 gen 与基线级联全绿。
+- ruff 接入（`E4/E7/E9/F/I/B`，行宽 `E501` 延后）：142 → 0；顺手修掉两个真实缺陷
+  （`replay_client` 未定义 `sym`、`test_contract` 重复字典键）；CI + pre-commit 同步。
+- 依赖上界（`requests<3` / `PyYAML<7` / `pandas<4`）+ `requirements-dev.lock`
+  （uv `--universal --generate-hashes`）；CI `pip-audit --require-hashes` 通过。
+- `estimate_cost` 954 行单函数拆为 `_cost_models` 分段模型（`estimate_cost` 13 行）；
+  2,360 条金样差分 0 差异，`tests/test_cost_models_golden.py` 守护。
+- 覆盖率补强：`cli.py` 69%→84%、`mcp/cli.py` 73%→90%（综合 88%）。
+- `docs/RELEASE_PROVENANCE.md` 落地；`generated-images/`、`.DS_Store` 移出跟踪。
+
+**阻塞（后端 / 数据侧，非 SDK 改法）**：
+- `validate_examples` 唯一红项 `sw.valuation:sample_error`：服务端 500
+  「行业估值快照镜像未命中（level=2）」。待工作日 09:35/16:35 cron 写暖后
+  `python tools/generate_api_pack_samples.py --reshoot sw.valuation`。
+- 4.23.0 tag 因此暂缓；上述样本转绿后按 `docs/RELEASE_PROVENANCE.md` 发版。
+
+**未排期**：
+- extractor drift 在无 `../script` 树的 CI 中自动 SKIP（当前唯一防线是维护者本地）；
+  若要 CI 可判红，需 pin 上游 rev 或冻结签名夹具。
+- `api/__init__.py`（约 8.3k 行）与 `mcp/tools.py`（约 1.5k 行）按域拆分（路线见
+  `_cost_models` 先例：逐字搬运 + 金样/合同测试守护）。
+
 ## 2026-12-07 Dream 专业版批（批次 1+2 已交付待发 + 批次 C 未排期）
 
 **15 tab 覆盖矩阵结论（批次 2 方案，已按页结构全面调研）**：三大报表/主要指标/
