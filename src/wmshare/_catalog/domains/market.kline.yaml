@@ -6,7 +6,7 @@ category: market
 priority: P0
 markets: [cn, hk, us]
 description: 个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时
-  （盘中当日采样 OHLC + 历史 seal 档及最近 5 日回补）、当日 3 秒快照/3s K、CN 长周期
+  （盘中当日采样 OHLC + 历史 seal 档及 CN 最近 5 日回补）、当日 3 秒快照/3s K、CN 长周期
   分钟兜底、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线与分钟线同链路入库；
   指数键自动桥接指数点位。
 data_origin: [交易所行情, 外部行情源(盘中/live)]
@@ -37,9 +37,12 @@ notes:
     北京时间自 2026-12 起，滚动保留 120 天，超窗受控报错）。两面包字段同形
     （trading_day/bars{t,hm,open,high,low,close,volume,amount,quality,n,...}）
   - 分时 OHLC（2026-12-08 起）：query_min1_live 实时桶为采样 OHLC（quality=sampled）；
-    query_min_bars 最近 5 个交易日读时回补精确 OHLC/缺口（CN 优先公开 1m 源，港美/指数/转债
-    走 trends2 源），更早为 seal 档 close+量额（quality=sealed）。volume/amount 为当日
-    **累计**，分钟增量用 volume_delta/amount_delta（服务端已算）或相邻行差分
+    query_min_bars 仅 **CN** 最近 5 个交易日读时回补精确 OHLC/缺口（公开 1m 源优先）；HK/US
+    当前只有 seal 档 close+累计量额（quality=sealed），OHLC 回补因源出口受限暂不承诺；
+    指数/转债按源可用性。volume/amount 为当日**累计**，分钟增量用
+    volume_delta/amount_delta（服务端已算）或相邻行差分
+  - seal 档=盘后 seal 任务把当日 memo 分钟包固化到 raw__min1/V2；只有 close+累计量额，
+    quality=sealed，不是交易所完整 1m bar，不伪造 OHLC
   - ETF（沪 51/52/56/58、深 159，共 1600+ 只）日线有数据；分钟线（2026-12 起）
     与股票同链路：15s warm 独立 cron（ETF 权威清单缓存）+ 15:40
     etf_min1_seal_cn 落同一 raw__min1/cn_kline_min 与 mkt.kline_min。min1/min_bars
@@ -209,7 +212,7 @@ functions:
       - "画盘中分时图（分钟采样 OHLC + 量额）"
       - "A股/港股/美股的当日分时"
       - "场内 ETF 的当日分时"
-    boundary: "历史某日分时用 cli.kline.min_bars（≈420~912 EC/票/日；最近 5 日会回补精确 OHLC/缺口）；本接口单票单次实测 ≈63,726 EC（2026-12-01），全市场遍历勿用；实时 OHLC 为 15s/5s 采样值（quality=sampled），不是交易所完整 bar。"
+    boundary: "历史某日分时用 cli.kline.min_bars（≈420~912 EC/票/日；CN 最近 5 日会回补精确 OHLC/缺口，HK/US 历史档当前仅 seal）；本接口单票单次实测 ≈63,726 EC（2026-12-01），全市场遍历勿用；实时 OHLC 为 15s/5s 采样值（quality=sampled/sealed），不是交易所完整 bar。"
     cn: 当日 1 分钟分时（含采样 OHLC）
     kind: raw
     layer: L0
@@ -219,7 +222,7 @@ functions:
     units: {volume: lot, volume_delta: lot}
     notes:
       - bars 字段口径（2026-12-08 实测）：open/high/low/close 为分钟采样 OHLC；实时采样 quality=sampled，开盘/收盘吸收窗可能为 sealed。volume/amount=当日**累计**（volume 换算后为股、amount 元，累计满足 volume×close≈amount）；volume_delta/amount_delta=**当分钟增量**；n=该分钟聚合 tick 数
-      - 实时 OHLC 是 15s/5s tip 采样滚桶值，不是交易所完整 1m bar；要精确 OHLC 用 query_min_bars 的最近 5 日回补
+      - 实时 OHLC 是 15s/5s tip 采样滚桶值，不是交易所完整 1m bar；CN 要精确 OHLC 用 query_min_bars 的最近 5 日回补；HK/US 历史档当前只有 seal 档，不应按 OHLC 使用
       - ETF 同入口（2026-12 起）：独立 15s warm（ETF 权威清单缓存）写同一 memo；无上线前历史
       - HK/US 同入口（memo 三市场；US 仅盘中 core 时段写入，北京时间夜间查询有效；
         休市读上一交易日包）。本函数历史档请用 query_min_bars（三市场同入口）
@@ -290,15 +293,15 @@ functions:
       - "港股/美股某日分时"
       - "ETF/指数/可转债历史分时"
       - "要精确的分钟 OHLC 而不是采样值"
-    boundary: "当日盘中分时用 cli.kline.min1；本接口是收盘后 seal 档，读窗口 120 自然日（窗外/未 seal 返回空）；最近 5 个交易日会按需回补精确 OHLC/缺口（CN 优先公开 1m 源，港美/指数/转债走 trends2 源），更早只有 close+累计量额。"
-    cn: 历史分钟分时（seal 档 + 最近 5 日 OHLC/缺口回补）
+    boundary: "当日盘中分时用 cli.kline.min1；本接口是收盘后 seal 档，读窗口 120 自然日（窗外/未 seal 返回空）；仅 CN 最近 5 个交易日按需回补精确 OHLC/缺口（公开 1m 源优先）；HK/US 当前只有 seal 档 close+累计量额，OHLC 回补因源出口受限暂不承诺；指数/转债按源可用性。"
+    cn: 历史分钟分时（seal 档 + CN 最近 5 日 OHLC/缺口回补）
     kind: raw
     layer: L0
     params:
       - {name: sym, type: string, required: true, desc: '标的裸码：A股 6 位（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）/ 港股 5 位补零（00700）/ 美股 ticker（AAPL，.NASDAQ/.NYSE 等后缀自动剥离）；场内 ETF/指数/可转债同入口'}
       - {name: day, type: string, required: false, desc: '交易日 YYYY-MM-DD，缺省=最新已 seal 交易日'}
     returns:
-      desc: 'MAP · 分时包；bars 每桶 t/hm/open/high/low/close/volume(当日累计)/amount(当日累计)/volume_delta/amount_delta/quality/n/source——收盘档桶数 CN 241（0930..1130+1305..1500）/ HK ≈331（0930..1200+1305..1600，半日市减半）/ US ≈391（0930..1600 美东，跨北京午夜连续会话）；最近 5 日 OHLC 为 exact/repaired，更早为 sealed'
+      desc: 'MAP · 分时包；bars 每桶 t/hm/open/high/low/close/volume(当日累计)/amount(当日累计)/volume_delta/amount_delta/quality/n/source——收盘档桶数 CN 241（0930..1130+1305..1500）/ HK ≈331（0930..1200+1305..1600，半日市减半）/ US ≈391（0930..1600 美东，跨北京午夜连续会话）；CN 最近 5 日 OHLC 为 exact/repaired；HK/US 与更早档为 sealed（仅 close+量额）'
       shape:
         kind: object
         cn: 分时包
@@ -337,11 +340,13 @@ functions:
     ranges: {close: [0, 1.0e+06], volume: [0, 1.0e+10], amount: [0, 1.0e+11]}
     checks: [volume_amount]
     notes:
-      - 分时 OHLC（2026-12-08 起）：最近 5 个交易日读时回补精确 open/high/low 并补缺口
-        （quality=exact/repaired）；更早只有 close+累计量额（quality=sealed），不伪造 OHLC。
-        volume/amount 为当日累计，分钟增量=volume_delta/amount_delta 或相邻行差分
-      - 回补来源：CN 优先公开 1m 源，港美/指数/可转债走 trends2 源；已有完整 OHLC 的
-        票/日零外网，只补缺口时才访问源并缓存（历史 15 天/当日 60 秒）
+      - 分时 OHLC（2026-12-08 起）：仅 **CN** 最近 5 个交易日读时回补精确
+        open/high/low 并补缺口（quality=exact/repaired）；更早档与 **HK/US 全档**只有
+        close+累计量额（quality=sealed），不伪造 OHLC。volume/amount 为当日累计，
+        分钟增量=volume_delta/amount_delta 或相邻行差分
+      - 回补来源：CN 优先公开 1m 源，指数/可转债按源可用性；已有完整 OHLC 的票/日
+        零外网，只补缺口时才访问源并缓存（历史 15 天/当日 60 秒）。HK/US 行情源出口
+        受限期间不承诺 OHLC 回补，恢复后再开
       - 读窗口 120 自然日、raw 与 V2 保留 120 天（2026-12-08 对齐）；无档（未 seal/
         停牌/非交易日/早于上线日）返回 []。ranges 为量级界（close 上界 2026-12-02
         放宽以覆盖美股高价股 BRK.A 量级；CN 实测样本远低于界）
