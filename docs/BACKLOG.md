@@ -77,7 +77,13 @@
 （PE÷ROE 两码组合，目录无现成码）、盈余再投资、杠杆率（两融余额/流通市值）、
 成本分析部分视图、银行/保险/证券专项（statements 字段为主；净息差等专项指标码
 目录 0 命中）；PEG 族码存在（9 命中）但逐码过 taxonomy scope/window 认证。
-「公告之重大事件」类目映射待一次 notice.categories 探针核对。
+「公告之重大事件」类目映射**已核对（2026-12-08 探针，组合可达不立项）**：上游
+页面数据=`m_major_*` 指标族（$MAJORALL_EVENT_TYPE/NOTICE_DATE/LEVEL1_CONTENT/
+LEVEL2_CONTENT/SPECIFIC_EVENTTYPE/INFO_CODE 六码全部在册且 active、scope=stock、
+window=none——指标层/indicator 路径可达），公告列表侧 notice.categories 14 类
+（pledge/reduction/report/…）语义横跨该页各分册（业绩披露/利润分配/交易提示等），
+无一一对应「重大事件」单类；不缺新接口，缺的只是使用指引（可随组合示例批
+一并覆盖）。
 
 **批次 C 内优化项（随车，2026-12-08 交付）**：
 - ✅ `bonus.fmt_maps` v4：行补 `status`（方案状态原文：董事会预案/已执行/取消/否决/
