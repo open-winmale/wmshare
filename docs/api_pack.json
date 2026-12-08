@@ -32104,13 +32104,19 @@
                 "name": "text",
                 "type": "string",
                 "unit": null,
-                "desc": "正文（前 4000 字预览）"
+                "desc": "正文（默认前 4000 字预览；opts 可改窗口）"
               },
               {
                 "name": "text_truncated",
                 "type": "bool",
                 "unit": null,
                 "desc": "是否截断"
+              },
+              {
+                "name": "page",
+                "type": "integer",
+                "unit": null,
+                "desc": "片段寻址命中的页号（可选）"
               },
               {
                 "name": "source_url",

@@ -10958,11 +10958,14 @@
                     },
                     "text": {
                       "type": "string",
-                      "description": "正文（前 4000 字预览）"
+                      "description": "正文（默认前 4000 字预览；opts 可改窗口）"
                     },
                     "text_truncated": {
                       "type": "boolean",
                       "description": "是否截断"
+                    },
+                    "page": {
+                      "description": "片段寻址命中的页号（可选）"
                     },
                     "source_url": {
                       "type": "string",

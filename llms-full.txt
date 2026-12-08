@@ -237,7 +237,7 @@
 ## 包含什么数据
 
 随包离线目录：**34 个数据域 · 453 个底层函数 · 2990 个指标代码**
-（上游 inventory 470 = 453 对外 + 17 个 internal helper）；友好层 **247 个核心接口**，
+（上游 inventory 472 = 453 对外 + 19 个 internal helper）；友好层 **247 个核心接口**，
 按使用视角组织为 11 个指标组、78 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
 
@@ -1963,7 +1963,7 @@ python3 -c "import wmshare; print(wmshare.load().metric('\$PE_TTM_LAST'))"
 | `disc.filings`（定期报告清单） | 定期报告列表、最新一条定期报告 | date=YYYY-MM-DD |
 | `disc.income`（收息） | 全市场收息排行（四维评分+档位+股息分排序）、收息诊断（原生批量：评分逐项解释+静态下限复原+榜内位置）、分红日历（窗口查全市场分红事件）、收益拆解（≤10 票批量：总收益=价格+股息贡献）、收益拆解（单票）… | rate=小数（0.05 = 5%；股息率/支付率/分位/国债收益率同口径）；score=分（0~100，档位 ≥75 strong / ≥60 good / ≥45 watch / <45 avoid）；mv=元（2026-12-04 实测 000651 mv=2.24e11 元≈2238 亿——标签曾是「亿元」属错标，值本来就是元）；amount=元；dps=元/股 |
 | `disc.notice`（公告） | 单票公告列表、近期公告（全市场）、按类别查公告、指定日期公告、按日期区间查公告… | window=枚举 "7d"\|"1m"\|"3m"\|"6m"\|"1y"\|"3y"\|"5y" 或天数整数；date=YYYY-MM-DD |
-| `disc.pdf_doc`（公告 PDF 全文） | PDF 文档检索、读 PDF 提取正文、读财报 markdown/经营评述、PDF 文档状态、按原文链接定位文档… | date=YYYY-MM-DD；text=预览正文默认前 4000 字（TEXT_PREVIEW），截断时 text_truncated=true |
+| `disc.pdf_doc`（公告 PDF 全文） | PDF 文档检索、读 PDF 提取正文（opts: page/query/max_chars 片段寻址）、读财报 markdown/经营评述、PDF 文档状态、按原文链接定位文档… | date=YYYY-MM-DD；text=预览正文默认前 4000 字（TEXT_PREVIEW），截断时 text_truncated=true |
 | `disc.workout`（契约套利） | 进行中契约套利看板、单票契约套利条款 | price=元（公告对价/现价） |
 | `corp.equity`（股东与股本） | 最新一期十大流通股东、十大流通股东多期历史、最新股东户数、股东户数历史序列、主要股东质押明细… | ratio=小数（比例字段以各函数 units 声明为准：上游 fmt 部分接口已预换算小数、 部分仍为百分数——2026-10-28 全量审计逐函数核验，勿按字段名臆断）；money=元（持股市值/质押市值/回购金额等，披露源口径）；shares=股（持股数/解禁数量/质押数量）；price=元（交易均价/回购价） |
 | `market.fx`（外汇汇率） | 最新汇率、汇率日线序列、在库币种清单、汇率区间日线 | date=YYYY-MM-DD |
@@ -9125,8 +9125,9 @@ cli.pdf_doc.search(kind="annual", limit=10)
 | `ok` | bool | 是否取到正文 |
 | `status` | string | 文档状态（ready/pending/fetched/failed/converting） |
 | `file_key` | string | 文档键 |
-| `text` | string | 正文（前 4000 字预览） |
+| `text` | string | 正文（默认前 4000 字预览；opts 可改窗口） |
 | `text_truncated` | bool | 是否截断 |
+| `page` | integer | 片段寻址命中的页号（可选） |
 | `source_url` | string | 原文链接 |
 | `error` | string | 错误码（未就绪时） |
 | `note` | string | 说明（未就绪时引导 read_markdown） |
@@ -13052,7 +13053,7 @@ cli.info.profile("600519")
 - `notice.read_text`（公告正文读取（纯读，未就绪不入队））：**边界**：依赖正文提取链路（未覆盖返回引导）；列表入口用 query_by_symbol/recent。
 - **公告 PDF 全文 域**：短文走 pdftotext 正文（read_text）；财报类走 report.md markdown 与经营评述 （read_markdown）；未就绪时 read_text 不入队（纯读）；submit/ensure 为写面（触发抓取任务，需 ops:pipeline 能力），默认 internal 不进公开门面； 无能力时 submit 返回 submit_unavailable 软失败
 - `pdf_doc.search`（PDF 文档检索）：text_chars 上限按巨型年报实测放宽（2026-11-24：单篇 1,450 万字符 > 旧上限 1e7）｜**边界**：元数据检索（不含正文）；按更新时间降序；正文提取用 read_text/read_markdown。
-- `pdf_doc.read_text`（读 PDF 提取正文）：**边界**：纯读、未就绪不入队（要触发转换走 status 的 convert_policy）；file_key 与 source_url 至少给一个。
+- `pdf_doc.read_text`（读 PDF 提取正文（opts: page/query/max_chars 片段寻址））：**边界**：纯读、未就绪不入队（要触发转换走 status 的 convert_policy）；file_key 与 source_url 至少给一个。
 - `pdf_doc.read_markdown`（读财报 markdown/经营评述）：优先返回经营评述（rpt_txt_mda，按 stock+period 命中）；全量 report.md 在 财报抽取管线缓存，本接口返回挂接信息｜**边界**：file_key / source_url / stock_code 至少给一个（stock_code+period 用于定期报告定位）；未就绪含 error/note 引导。
 - `pdf_doc.status`（PDF 文档状态）：**边界**：状态行（status/convert_policy/kind/has_markdown/task）；只查不触发。
 - `pdf_doc.find_by_url`（按原文链接定位文档）：**边界**：精确 URL 匹配，无则 None。

@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "5407f31f",
+ "upstream_rev": "7483a6b2",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -179,7 +179,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 470,
+ "function_count": 472,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -14792,6 +14792,46 @@
    ]
   },
   {
+   "name": "pdf_doc.locate",
+   "cn": "正文命中定位（页号+上下文片段）",
+   "example": "pdf_doc.locate(\"\", \"\", \"经营情况讨论与分析\", 5)",
+   "returns": "MAP · {ok, hits[{page,line,excerpt}], pages_total, text_chars}",
+   "returns_shape": null,
+   "min_args": 3,
+   "params": [
+    {
+     "name": "file_key",
+     "type": "any"
+    },
+    {
+     "name": "source_url",
+     "type": "any"
+    },
+    {
+     "name": "query",
+     "type": "any"
+    },
+    {
+     "name": "limit",
+     "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "pdf_doc.period_from_title",
+   "cn": "标题解析报告期",
+   "example": "pdf_doc.period_from_title(\"贵州茅台2024年年度报告\")",
+   "returns": "MAP · YYYY-MM-DD 或空",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "title",
+     "type": "any"
+    }
+   ]
+  },
+  {
    "name": "pdf_doc.read_markdown",
    "cn": "读财报 markdown/经营评述",
    "example": "pdf_doc.read_markdown(\"\", \"\", \"600519\", \"2024\")",
@@ -14819,9 +14859,9 @@
   },
   {
    "name": "pdf_doc.read_text",
-   "cn": "读 PDF 提取正文",
-   "example": "pdf_doc.read_text(\"xxx\", \"\")",
-   "returns": "MAP · {ok, status, file_key, text, text_truncated, source_url}",
+   "cn": "读 PDF 提取正文（opts: page/query/max_chars 片段寻址）",
+   "example": "pdf_doc.read_text(\"xxx\", \"\", {\"page\": 3})",
+   "returns": "MAP · {ok, status, file_key, text, text_truncated, page?, source_url}",
    "returns_shape": null,
    "min_args": 1,
    "params": [
@@ -14831,6 +14871,10 @@
     },
     {
      "name": "source_url",
+     "type": "any"
+    },
+    {
+     "name": "opts",
      "type": "any"
     }
    ]

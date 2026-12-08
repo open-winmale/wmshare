@@ -107,6 +107,13 @@ window=none——指标层/indicator 路径可达），公告列表侧 notice.ca
 - 按需再立项：分机构类型持仓聚合、增发配股明细、薪酬结构明细、股权激励行权；
   不做：新闻正文/情感打分、US 盈利预测
 
+## 4.23.0 发版阻塞（2026-12-08：sw.valuation 样本，后端）
+
+- `validate_examples` 唯一红项：`sw.valuation:sample_error`。2026-12-08 重拍仍
+  HTTP 500，服务端正文为「行业估值快照镜像未命中（level=2）；镜像随工作日 09:35/16:35
+  cron 写暖，冷算禁用（单次 14 万+ EC）」——属镜像写暖/服务端问题，SDK 侧无改法。
+  待镜像写暖后执行 `python tools/generate_api_pack_samples.py --reshoot sw.valuation`。
+
 ## 目录树重组批（2026-12-08：批内已交付 + 三项遗留登记）
 
 **已交付（随下个版本发）**：文档目录树「13 章 × 章内业务类目」——CHAPTERS/FRIENDLY_GROUPS/

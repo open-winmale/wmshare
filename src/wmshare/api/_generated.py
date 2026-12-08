@@ -96,7 +96,7 @@ NoticeQuery_stats_recentRow = TypedDict("NoticeQuery_stats_recentRow", {"reducti
 NoticeQuery_buildRow = TypedDict("NoticeQuery_buildRow", {"NOTICE_DATE": NotRequired[Any], "NOTICE_TYPE": NotRequired[Any], "stock_code": NotRequired[str]})
 NoticeRead_textRow = TypedDict("NoticeRead_textRow", {"ok": bool, "status": str, "text": str, "text_chars": int, "text_truncated": bool, "file_key": str, "source_url": str, "announce_date": str, "title": str, "error": str, "note": str})
 NoticeWindow_errorRow = TypedDict("NoticeWindow_errorRow", {"error": str, "field": str, "message": str})
-Pdf_docRead_textRow = TypedDict("Pdf_docRead_textRow", {"ok": bool, "status": str, "file_key": str, "text": str, "text_truncated": bool, "source_url": str, "error": str, "note": str})
+Pdf_docRead_textRow = TypedDict("Pdf_docRead_textRow", {"ok": bool, "status": str, "file_key": str, "text": str, "text_truncated": bool, "page": Any, "source_url": str, "error": str, "note": str})
 Pdf_docRead_markdownRow = TypedDict("Pdf_docRead_markdownRow", {"ok": bool, "file_key": str, "status": str, "source_url": str, "kind": str, "error": str, "note": str, "artifacts": Any})
 Pdf_docStatusRow = TypedDict("Pdf_docStatusRow", {"file_key": str, "status": str, "convert_policy": str, "kind": str, "has_markdown": bool, "task": Any, "source_url": str, "oss_url": str})
 Pdf_docFind_by_urlRow = TypedDict("Pdf_docFind_by_urlRow", {"_id": str, "file_key": str, "status": str, "kind": str, "stock_code": str, "announcement_id": NotRequired[str], "title": str, "announce_date": str, "text_chars": int, "text": str, "convert_policy": str, "source_url": str, "oss_url": NotRequired[str], "size": NotRequired[int], "created_at": NotRequired[int], "updated_at": int, "task": NotRequired[Any], "artifacts": NotRequired[Any], "error": NotRequired[str]})
@@ -3285,17 +3285,20 @@ class Pdf_docNS(_Ns):
             kw["opts"] = opts
         return _out(self._client.call("pdf_doc.search", **kw, _raw=_raw), _raw)
 
-    def read_text(self, file_key: str, source_url: str | None = None, _raw: bool = False) -> Pdf_docRead_textRow | dict[str, Any]:
-        """读 PDF 提取正文
+    def read_text(self, file_key: str, source_url: str | None = None, opts: dict | None = None, _raw: bool = False) -> Pdf_docRead_textRow | dict[str, Any]:
+        """读 PDF 提取正文（opts: page/query/max_chars 片段寻址）
 
 :param file_key: 文档键；与 source_url 至少给一个
 :param source_url: 原文链接
+:param opts: {page, query, max_chars} 片段寻址；给 page 时只回该页并附 page 字段
 
-:returns: MAP · 正文与状态
+:returns: MAP · 正文与状态（片段寻址时附 page）
         """
         kw: dict[str, Any] = {"file_key": file_key}
         if source_url is not None:
             kw["source_url"] = source_url
+        if opts is not None:
+            kw["opts"] = opts
         return _out(self._client.call("pdf_doc.read_text", **kw, _raw=_raw), _raw)
 
     def read_markdown(self, file_key: str | None = None, source_url: str | None = None, stock_code: str | None = None, period: str | None = None, _raw: bool = False) -> Pdf_docRead_markdownRow | dict[str, Any]:

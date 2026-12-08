@@ -8006,7 +8006,7 @@
         },
         {
           "name": "pdf_doc.read_text",
-          "cn": "读 PDF 提取正文",
+          "cn": "读 PDF 提取正文（opts: page/query/max_chars 片段寻址）",
           "layer": "L0",
           "internal": false,
           "units": {},
@@ -8035,13 +8035,19 @@
               "name": "text",
               "type": "string",
               "optional": false,
-              "desc": "正文（前 4000 字预览）"
+              "desc": "正文（默认前 4000 字预览；opts 可改窗口）"
             },
             {
               "name": "text_truncated",
               "type": "bool",
               "optional": false,
               "desc": "是否截断"
+            },
+            {
+              "name": "page",
+              "type": "integer",
+              "optional": false,
+              "desc": "片段寻址命中的页号（可选）"
             },
             {
               "name": "source_url",

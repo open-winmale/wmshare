@@ -62,6 +62,11 @@ INTERNAL_HELPERS = {
     # 美宏观日期校验：纯字符级判断（DATE()/INT() 遇非法串会抛宿主异常 → HTTP 500），
     # 仅供 fred.points_asc 内部调用，不暴露给 SDK 用户。
     "fred.iso_date",
+    # 上游 2026-12-08 pdf_doc 片段寻址配套（inventory 472 批次）：locate 做正文命中
+    # 定位、period_from_title 做标题解析报告期，均为 read_text/ensure 内部调用，
+    # 非 docs_visible；不进 disc.pdf_doc 公开域，仅登记防反向差集误报。
+    "pdf_doc.locate",
+    "pdf_doc.period_from_title",
     # 上游 2026-11 新增区间日 K 直调（kline.bars(sym, begin, end)）：与 friendly
     # 组合面 cli.kline.bars 同名，直接进目录会形成「同名双面」（目录直调 vs 组合
     # 门面）歧义——暂以内部函数登记，是否公开待独立评估（含 EC 档位/区间护栏）。

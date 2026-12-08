@@ -66,14 +66,15 @@ functions:
       - "公告正文快速预览"
       - "全文提取前的预检"
     boundary: "纯读、未就绪不入队（要触发转换走 status 的 convert_policy）；file_key 与 source_url 至少给一个。"
-    cn: 读 PDF 提取正文
+    cn: "读 PDF 提取正文（opts: page/query/max_chars 片段寻址）"
     kind: raw
     layer: L0
     params:
       - {name: file_key, type: string, required: true, desc: 文档键；与 source_url 至少给一个}
       - {name: source_url, type: string, required: false, desc: 原文链接}
+      - {name: opts, type: object, required: false, desc: '{page, query, max_chars} 片段寻址；给 page 时只回该页并附 page 字段'}
     returns:
-      desc: MAP · 正文与状态
+      desc: MAP · 正文与状态（片段寻址时附 page）
       shape:
         kind: object
         cn: 正文读取结果
@@ -81,12 +82,13 @@ functions:
           - {name: ok, type: bool, cn: 是否取到正文}
           - {name: status, type: string, cn: 文档状态（ready/pending/fetched/failed/converting）}
           - {name: file_key, type: string, cn: 文档键}
-          - {name: text, type: string, cn: 正文（前 4000 字预览）}
+          - {name: text, type: string, cn: 正文（默认前 4000 字预览；opts 可改窗口）}
           - {name: text_truncated, type: bool, cn: 是否截断}
+          - {name: page, type: integer, cn: 片段寻址命中的页号（可选）}
           - {name: source_url, type: string, cn: 原文链接}
           - {name: error, type: string, cn: 错误码（未就绪时）}
           - {name: note, type: string, cn: 说明（未就绪时引导 read_markdown）}
-    example: 'pdf_doc.read_text("xxx", "")'
+    example: 'pdf_doc.read_text("xxx", "", {"page": 3})'
   - name: pdf_doc.read_markdown
     when_to_use:
       - "读财报 markdown 挂接"

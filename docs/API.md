@@ -43,7 +43,7 @@
 | `disc.filings`（定期报告清单） | 定期报告列表、最新一条定期报告 | date=YYYY-MM-DD |
 | `disc.income`（收息） | 全市场收息排行（四维评分+档位+股息分排序）、收息诊断（原生批量：评分逐项解释+静态下限复原+榜内位置）、分红日历（窗口查全市场分红事件）、收益拆解（≤10 票批量：总收益=价格+股息贡献）、收益拆解（单票）… | rate=小数（0.05 = 5%；股息率/支付率/分位/国债收益率同口径）；score=分（0~100，档位 ≥75 strong / ≥60 good / ≥45 watch / <45 avoid）；mv=元（2026-12-04 实测 000651 mv=2.24e11 元≈2238 亿——标签曾是「亿元」属错标，值本来就是元）；amount=元；dps=元/股 |
 | `disc.notice`（公告） | 单票公告列表、近期公告（全市场）、按类别查公告、指定日期公告、按日期区间查公告… | window=枚举 "7d"\|"1m"\|"3m"\|"6m"\|"1y"\|"3y"\|"5y" 或天数整数；date=YYYY-MM-DD |
-| `disc.pdf_doc`（公告 PDF 全文） | PDF 文档检索、读 PDF 提取正文、读财报 markdown/经营评述、PDF 文档状态、按原文链接定位文档… | date=YYYY-MM-DD；text=预览正文默认前 4000 字（TEXT_PREVIEW），截断时 text_truncated=true |
+| `disc.pdf_doc`（公告 PDF 全文） | PDF 文档检索、读 PDF 提取正文（opts: page/query/max_chars 片段寻址）、读财报 markdown/经营评述、PDF 文档状态、按原文链接定位文档… | date=YYYY-MM-DD；text=预览正文默认前 4000 字（TEXT_PREVIEW），截断时 text_truncated=true |
 | `disc.workout`（契约套利） | 进行中契约套利看板、单票契约套利条款 | price=元（公告对价/现价） |
 | `corp.equity`（股东与股本） | 最新一期十大流通股东、十大流通股东多期历史、最新股东户数、股东户数历史序列、主要股东质押明细… | ratio=小数（比例字段以各函数 units 声明为准：上游 fmt 部分接口已预换算小数、 部分仍为百分数——2026-10-28 全量审计逐函数核验，勿按字段名臆断）；money=元（持股市值/质押市值/回购金额等，披露源口径）；shares=股（持股数/解禁数量/质押数量）；price=元（交易均价/回购价） |
 | `market.fx`（外汇汇率） | 最新汇率、汇率日线序列、在库币种清单、汇率区间日线 | date=YYYY-MM-DD |
@@ -7205,8 +7205,9 @@ cli.pdf_doc.search(kind="annual", limit=10)
 | `ok` | bool | 是否取到正文 |
 | `status` | string | 文档状态（ready/pending/fetched/failed/converting） |
 | `file_key` | string | 文档键 |
-| `text` | string | 正文（前 4000 字预览） |
+| `text` | string | 正文（默认前 4000 字预览；opts 可改窗口） |
 | `text_truncated` | bool | 是否截断 |
+| `page` | integer | 片段寻址命中的页号（可选） |
 | `source_url` | string | 原文链接 |
 | `error` | string | 错误码（未就绪时） |
 | `note` | string | 说明（未就绪时引导 read_markdown） |
@@ -11777,7 +11778,7 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
 | `pdf_doc.search` | PDF 文档检索 | 原始数据 | L0 | `opts:object?` — {stock_code/symbol, title, announce_date_from/to, status, kind, limit, skip} | ARR · 命中文档元数据行（不含正文；正文用 read_text/read_markdown） | 量级界 `text_chars` | 例：`cli.call("pdf_doc.search", opts={'stock_code': '600519', 'limit': 10})`
-| `pdf_doc.read_text` | 读 PDF 提取正文 | 原始数据 | L0 | `file_key:string` — 文档键；与 source_url 至少给一个 · `source_url:string?` — 原文链接 | MAP · 正文与状态 | — | 例：`cli.call("pdf_doc.read_text", file_key='xxx', source_url='')`
+| `pdf_doc.read_text` | 读 PDF 提取正文（opts: page/query/max_chars 片段寻址） | 原始数据 | L0 | `file_key:string` — 文档键；与 source_url 至少给一个 · `source_url:string?` — 原文链接 · `opts:object?` — {page, query, max_chars} 片段寻址；给 page 时只回该页并附 page 字段 | MAP · 正文与状态（片段寻址时附 page） | — | 例：`cli.call("pdf_doc.read_text", file_key='xxx', source_url='', opts={'page': 3})`
 | `pdf_doc.read_markdown` | 读财报 markdown/经营评述 | 原始数据 | L0 | `file_key:string?` — 文档键；与 source_url/stock_code 至少给一个 · `source_url:string?` — 原文链接 · `stock_code:string?` — 6 位裸码（定期报告定位用） · `period:string?` — 报告期（如 2024） | MAP · markdown 挂接或经营评述正文 | — | 例：`cli.call("pdf_doc.read_markdown", file_key='', source_url='', stock_code='600519', period='2024')`
 | `pdf_doc.status` | PDF 文档状态 | 原始数据 | L0 | `file_key:string` — 文档键；与 source_url 至少给一个 · `source_url:string?` — 原文链接 | MAP · 转换状态 | — | 例：`cli.call("pdf_doc.status", file_key='xxx', source_url='')`
 | `pdf_doc.find_by_url` | 按原文链接定位文档 | 原始数据 | L0 | `url:string` | MAP · 原始文档行或 nil（字段同 find_by_key 原始文档行） | — | 例：`cli.call("pdf_doc.find_by_url", url='pdf_doc://filing/600519/2021-12-31')`
