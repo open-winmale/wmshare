@@ -30,7 +30,7 @@
     "samples_provenance": {
       "captured_at": "2026-12-08",
       "credentials": "maintainer",
-      "total_ec": 4378924.0,
+      "total_ec": 4379853.0,
       "ok": 264,
       "total": 264
     }
@@ -28915,7 +28915,7 @@
             },
             "ec": 117.0,
             "captured_at": "2026-12-08",
-            "shape_fp": "c2ef5aa4748d",
+            "shape_fp": "1a9a7e68f24e",
             "result": [
               {
                 "period": "2023",
@@ -42480,7 +42480,7 @@
             },
             "ec": 406.0,
             "captured_at": "2026-12-08",
-            "shape_fp": "f0df295fee95",
+            "shape_fp": "4c165bef7223",
             "result": [
               {
                 "asset_ratio": 0.006334670000000001,
@@ -42668,9 +42668,9 @@
               "symbol": "000333",
               "limit": 10
             },
-            "ec": 3228.0,
+            "ec": 406.0,
             "captured_at": "2026-12-08",
-            "shape_fp": "49af8c5f3a9e",
+            "shape_fp": "d71692e16a7d",
             "result": [
               {
                 "amount": 35000000000,

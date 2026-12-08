@@ -208,7 +208,6 @@
   "equity.query_guarantee:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
   "equity.query_litigation:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
   "equity.query_violation:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
-  "equity.query_executives:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
   "equity.query_exec_change:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
   "equity.query_exec_change_at:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
   "equity.query_capital_change:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",

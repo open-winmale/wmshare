@@ -55,6 +55,16 @@ PANEL: list[tuple[str, str, dict]] = [
     ("期权 主档点查", "option.contracts", {"underlying": "510050.SH"}),
     ("期权 单合约 20 日", "option.bars", {"contract": "10004567.SH", "limit": 20}),
     ("期权 T 型截面 20 行", "option.chain", {"underlying": "510050.SH", "limit": 20}),
+    # 4.21 专业版批次 2（2026-12-08 生产采样实测锚点：metric.history 冷 1,101/
+    # asof 缓存命中 117；invest 六面见 estimate_cost measured 档）
+    ("指标多期序列 2 码×10 期", "metric.history",
+     {"sym": "600519", "codes": ["PE_TTM", "ROE_TTM"], "freq": "annual", "periods": 10}),
+    ("募投项目 10 条", "equity.query_raise_projects", {"sym": "600519", "limit": 10}),
+    ("长期股权投资 3 期", "equity.query_lt_equity", {"sym": "600519", "years": 3}),
+    ("委托理财 10 行", "equity.query_wealth_mgmt", {"sym": "000333", "limit": 10}),
+    ("证券投资 3 期", "equity.query_securities", {"sym": "000333", "years": 3}),
+    ("重大合同年度 3 期", "equity.query_contract_stats", {"sym": "601668", "years": 3}),
+    ("重大合同明细 10 行", "equity.query_contracts", {"sym": "601668", "limit": 10}),
 ]
 
 # 高成本面板（--heavy）：单次 ≥ 5 万 EC，合计可能 ≥ 30 万 EC
