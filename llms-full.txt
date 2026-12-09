@@ -5581,7 +5581,7 @@ cli.cbond.latest_share("127110")
 | `cli.cbond.article` | `article(payload, date=None, campaign=None, fig_dir='figs')` | MAP · {source, wechat, summary, date, campaign}（源稿与公众号稿） |
 | `cli.cbond.daily` | `daily(as_of=None, top_n=20, budget=60)` | MAP · {facts, derived, gates, states, top, scatter, calendar, featured_band, caliber_layers, coverage}（口径分层 + 三道闸 + 状态机 + 事件日历） |
 | `cli.cbond.figures` | `figures(payload, out_dir, date=None, klines=None)` | MAP · {table, scatter, band_<code>: 图片路径}（需 wmshare[figures]） |
-| `cli.cbond.report` | `report(as_of=None, top_n=20, budget=60, out_dir='figs', campaign=None)` | — |
+| `cli.cbond.report` | `report(as_of=None, top_n=20, budget=60, out_dir='figs', campaign=None)` | MAP · {payload, article, figures, date, campaign}（一键日更成稿：payload=daily() 同构事实包，article/figures 见各自面） |
 
 **`cli.cbond.article`** — 把事实包写成图文稿件：源稿 Markdown + 公众号适配稿 + 摘要。
 
