@@ -52,9 +52,11 @@ API.md 重复的段落），否则只能再提额。提额须在 `tools/gen_llms
 机制与验收见 `SECURITY.md`「Raw-store isolation」。
 
 **已落地**：内核 `meta.Values.currentScriptPath`（帧栈 Push/Pop 维护 + 函数调用切到
-定义文件）+ `analysis.checkRawStoreAccess`（12 个 store 读入口）+ `xs.read/xs.cat`
-平台源码封堵 + host 侧 `openapigw/raw_access.go`（`sys/raw_access.json`，10 库 × 36
-实现文件，`mode: observe` 灰度）+ 前端 3 处 raw 直读迁移为脚本转发
+定义文件）+ `analysis.checkRawStoreAccess`（**11 个** store 读入口：find / find_one /
+count / latest / query / stmt_get / stmt_latest_one / stmt_query_list /
+aggregate_prop ×3）+ `xs.read/xs.cat` 平台源码封堵 + host 侧
+`openapigw/raw_access.go`（`sys/raw_access.json`，10 库 × **39** 实现文件 / 45 条目，
+`mode: enforce`）+ 前端 3 处 raw 直读迁移为脚本转发
 （`_daily_reports.xs` / `_report_appoints.xs` / `_today_major_notices.xs`）。
 
 **待办（未闭环）**：
@@ -77,6 +79,36 @@ API.md 重复的段落），否则只能再提额。提额须在 `tools/gen_llms
    `observe`（30s 热重载生效）。
 5. **`store.insert/update/upsert` 不在本次闸门内**（走 `storeWriteGranted` 另一套
    capability 判定），如需对称管控另批评估。
+
+### prod 部署来源核查 —— 已查清（2026-12-09）
+
+此前账本记「prod 跑 `20261209173941-784aacb`，该 commit 不在主线历史」，**结论是误判**，
+原因是核查时本地仓库落后于远端（未 `git fetch`）：
+
+- `784aacb7` / `5c4889c2` / `bd991534` 三个 commit **都在 `origin/main` 上**，作者 Jerry，
+  提交时间 2026-12-09 17:38–17:47，就在本批收尾之后。本地 `4f12d410` 是它们的祖先，
+  `git merge-base --is-ancestor` 判定包含。
+- prod 运行版本经 `go version -m` 读出 `vcs.revision`，逐版核对：
+  `bb2156e5` → `50029f27` → `784aacb7` → `5c4889c2` → `bd991534`（当前），全部对应主线。
+  即由熟悉的 CI/发布链路正常推进，无来源不明的产物。
+- 内核依赖一致：`784aacb7`/`5c4889c2`/`bd991534` 三版 `go.mod` 均为
+  `kernel/analysis v1.5.458` + `kernel/meta v1.1.69`，与本批发版一致。
+- 隔离机制在每个新构建上都重新装载：日志
+  `raw access policy mounted source=file:/datanas/winmale/scripts/sys/raw_access.json
+  mode=enforce` 出现在 pid 1608576（17:45）、1621187（17:54）。
+- `20261209174532-5c4889c` 标 `vcs.modified=true`（工作区有未提交改动，本机 `min1seal`
+  等未跟踪目录所致，构建产物本身功能正常），后续 `bd991534` 已回到 `modified=false`。
+  构建 dirty 标记不改变代码版本，`vcs.revision` 才是判定依据。
+- **脚本目录**（`/datanas/winmale/scripts -> .scripts-releases/manual-20261209174725-56920`）
+  逐文件 md5 对拍 2440 个 `.xs`：仅 `sys/pdf_doc/query.xs` 不一致，且部署版本与
+  `7eecee3b`（17:47:12 提交，部署于 17:47:25）**逐字节相同**；Jerry 的修复
+  `32b6e02e`（17:58:48）晚于部署，属「提交晚于部署」的正常时序，非来源不明的热修。
+  `sys/raw_access.json` md5 与本地 `d6993841` 一致。
+
+**结论**：不需要回滚或重发。核查脚本 `/tmp/verify_prod.py` 保留，后续每次发版后可直接跑。
+
+> 教训：跨会话核查他人部署时，**先 `git fetch` 再看 commit 是否存在**。本地对象缺失
+> 只说明本地没拉过，不说明远端没有。这次差点把正常发版误判成「来源不明的产物」。
 
 ## 2026-12-09 接口设计对标重整批（4.26.0）后续路线图
 
