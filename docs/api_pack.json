@@ -4795,6 +4795,10 @@
             "外资动向（沪股通/深股通/港股通）跟踪"
           ],
           "boundary": "2014-11-17 起日频序列、金额统一为元（服务端已将原值百万元 ×1e6）；口径切换警戒：2024-08-19 起交易所停止披露北向每日净买入额、改披露成交总额（2024-08-16 为最后一日净流入）；2016-12-05 前深股通/港股通（深）未开通对应列 nil 不补 0。",
+          "coverage_start": {
+            "date": "2014-11-17",
+            "note": "沪股通开通日起；2024-08-19 起交易所停披露盘中净买入额、改披露成交总额"
+          },
           "docs_visible": true,
           "example": "cli.moneyflow.hsgt(limit=5)",
           "test": {
@@ -5011,6 +5015,10 @@
             "大盘资金面与指数涨跌对照"
           ],
           "boundary": "2026-06-29 起日频落库的大盘级序列（非个股）；率=小数、金额=元（服务端已归一）；行不变量 net_amount==elg_net+lg_net（主力=超大单+大单，全库 108 日精确恒等）。",
+          "coverage_start": {
+            "date": "2026-06-29",
+            "note": "SDK 侧落库起点；非个股面"
+          },
           "docs_visible": true,
           "example": "cli.moneyflow.market(limit=5)",
           "test": {
@@ -6713,6 +6721,10 @@
             "重大事项停牌复盘"
           ],
           "boundary": "按交易日升序的事件序列；begin/end 可空；长停个股每日一行、单次上限 2000 条（回测长窗分段取）。",
+          "coverage_start": {
+            "date": "1999-01-01",
+            "note": "自 1999 年的全量历史；日更采集自 2026-11 起（回看 40 天）"
+          },
           "docs_visible": true,
           "example": "cli.stocks.suspend_history(\"600837\", begin=\"2024-01-01\", end=\"2026-12-01\")",
           "test": {
@@ -9221,6 +9233,10 @@
             "大盘情绪阶段（冰点/修复/退潮等）判定"
           ],
           "boundary": "2025-04-15 起日频、每交易日收盘后更新（无盘中数据）；率=小数/额=元由服务端归一；首两日无前日涨停池时 promotion_rate/prev_limit_up_premium 为 nil 不补 0；最新交易日入库即换数据版本键。",
+          "coverage_start": {
+            "date": "2025-04-15",
+            "note": "与涨跌停池同源双写，收盘后 17:30 更新；首两日无前日涨停池"
+          },
           "docs_visible": true,
           "example": "cli.board.market_breadth(limit=5)",
           "test": {
@@ -9585,6 +9601,10 @@
             "打板策略的涨跌停池监控"
           ],
           "boundary": "2025-04-15 起与市场广度同源双写（收盘后 17:30 更新）；status=broken 为盘中触板未封住的炸板票；涨停首板 streak=1、二连板=2…，跌停/炸板 streak=0；name 为当日历史简称（非现名回溯）。",
+          "coverage_start": {
+            "date": "2025-04-15",
+            "note": "与市场广度同源双写，收盘后 17:30 更新"
+          },
           "docs_visible": true,
           "example": "cli.board.limit_pool(status=\"limit_up\", limit=5)",
           "test": {
@@ -15814,6 +15834,10 @@
             "下修博弈的价格台阶复盘"
           ],
           "boundary": "date 升序台阶序列（1–500 条）；转股价当前值以最新台阶为准；条款原文用 terms。",
+          "coverage_start": {
+            "date": "2008-01-02",
+            "note": "双源合并：A=转股结果公告深史（2008 起）、B=公告事件精确解析（2025-10-29 起）"
+          },
           "docs_visible": true,
           "example": "cli.cbond.price_steps(\"123291\", limit=10)",
           "test": {
@@ -51801,6 +51825,10 @@
             "按日检索联播标题与原文链接"
           ],
           "boundary": "只透元数据行（date/title/url），正文不透出（版权拍板前）；date 支持 YYYY-MM-DD/YYYYMMDD；2016-02 起有档（个别日期空档跳过）；当日 22:30 后可取。",
+          "coverage_start": {
+            "date": "2016-02-01",
+            "note": "单日空档跳过；当日 22:30 后可取"
+          },
           "docs_visible": true,
           "example": "cli.text.cctv_daily(date=\"2026-12-05\", limit=10)",
           "test": {

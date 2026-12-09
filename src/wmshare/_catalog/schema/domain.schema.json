@@ -265,6 +265,28 @@
           "type": "string",
           "minLength": 1,
           "description": "边界一句话：「别用这个，用那个」——指向应改用的接口名或明确说明不适用场景。"
+        },
+        "coverage_start": {
+          "type": "object",
+          "description": "数据覆盖起点（结构化）：用户拿这个字段判断「我这个日期查得到吗」。此前散落在 boundary/notes 散文里（约 20 个接口写了、其余没写），AI 与人都要靠读中文猜。null 日期表示确实无稳定起点，此时 note 必须说明原因（不是「没查过」）。",
+          "required": [
+            "date"
+          ],
+          "properties": {
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "最早可得数据的日期（YYYY-MM-DD）；null = 源头无稳定起点，理由写进 note"
+            },
+            "note": {
+              "type": "string",
+              "description": "口径补充：起点为何是这天、有何例外（如「2022-05-06 前的包不含北交所」）；date=null 时必填原因"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false

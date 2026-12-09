@@ -67,6 +67,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   当前 baseline 的 12 个块对应夹具尚未拍过的门面（`fx.*` / `us_macro.*` /
   `macro.reserves*` / `cbond.*` / 港美标的面）。补齐夹具后棘轮要求同步收账。
 
+## [4.27.0] - 2026-12-09（同批续：覆盖起点 + 空结果原因）
+
+### Added
+
+- **`coverage_start` 结构化覆盖起点**（域 YAML 字段 → `docs/API.md`「覆盖起点」行
+  → `docs/api_pack.json`）：回答用户「我这个日期查得到吗」。此前这条信息散落在
+  `boundary`/`notes` 散文里，写了约 20 个接口、其余没写，AI 与人都要读中文猜。
+  - `date` 为 `YYYY-MM-DD` 或 `null`；`null` 表示源头无稳定起点，`note` 必须写明
+    原因（`validate_doc_spec` 新规则强制 ≥8 字，「没查过」不是理由）。
+  - 首批 7 个接口：`board.market_breadth` / `board.limit_pool` /
+    `moneyflow.hsgt`（2014-11-17）/ `moneyflow.market`（2026-06-29）/
+    `stocks.suspend_history`（1999 起）/ `cbond.price_steps`（2008-01-02）/
+    `text.cctv_daily`（2016-02-01）。
+  - 棘轮 `test_coverage_start_coverage_does_not_regress` 看住已声明数只增不减。
+- **空 DataFrame 带 `attrs["empty_reason"]="no_data"`**：空结果此前无任何说明，
+  调用方无法区分「这只票确实没有」与「上游/缓存出问题」。只在空表时写，不改变
+  列结构与 `to_dict`（既有下游零影响）。
+
+### Docs
+
+- `docs/FIELD_CONVENTIONS.md` 新增 §5.1（覆盖起点用法）与 §6.1（**硬约束 vs
+  启发式**分级表）：给返回数据写断言前先分清类别——把启发式当硬约束会在数据
+  正确时误报，把硬约束当启发式会放过真缺陷。`units.py` 的 7 条 CHECKS 逐条归类。
+- `docs/INTERFACE_SPEC.md` §5.3 修正口径矛盾：`when_to_use`/`boundary` 原标 SHOULD，
+  而 `validate_doc_spec` 实际硬 FAIL（<3 条即红），统一为 MUST；同时补
+  `coverage_start` 行，并更新已过时的「体积预算约 15KB 余量」（实为约 5.5KB）。
+- `FULL_SIZE_BUDGET` 755K → 760K（实测 754,510B，余量约 5.5K）。**下一批必须先
+  减负再提额**——已在生成器注释与测试注释双边标注。
+
 ## [4.26.1] - 2026-12-09
 
 **文档口径修订版：外部文档去除「离线目录」误导表述 + 数字/示例纠错（无接口与数据变更）**

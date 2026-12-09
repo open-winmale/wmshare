@@ -374,7 +374,13 @@ def to_output_frame(value: Any) -> Any:
     出长表）。
     """
     if isinstance(value, list):
-        return _to_dataframe(value)
+        frame = _to_dataframe(value)
+        # 4.27.0：空结果写 empty_reason —— 用户拿到空表无法区分「这只票确实没有」
+        # 与「上游/缓存出问题」，只能猜。只在空表时写，不改变列结构与 to_dict，
+        # 兼容既有下游（DataFrame.attrs 不参与比较与序列化）。
+        if value == [] and frame.attrs is not None:
+            frame.attrs["empty_reason"] = "no_data"
+        return frame
     if isinstance(value, BatchResult):
         value.results = {k: (_to_dataframe(v) if isinstance(v, list) else v)
                          for k, v in value.results.items()}

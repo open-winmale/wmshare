@@ -84,6 +84,23 @@ R7/R8 门禁：新接口硬拦 + 存量棘轮只降不增（`tools/period_anchor
 - ① `close` 被用作「盘中实时最新价」——名不符实，用户无法判断是收盘还是现价。→ 改 `last_price`（2026-12-05 起直接改名，不再保留别名）。
 - ② `position` 只给 0–1 比值、不给窗口高/低——用户看到 `position=1` 不知道新高是多少钱。→ 补 `window_high/window_low/pct_to_high`。
 - ③ `rows` 只写「当页个股行」，行字段说明被生成器丢弃——用户对着 JSON 猜字段。→ 容器字段必须声明 `items.fields`（生成器已修）。
+- ④ `coverage_start` 只写在 `boundary` 散文里（「2025-04-15 起日频…」）——AI 与人都要读中文猜，且约 20 个接口写了、其余没写。→ 结构化字段（4.27.0，见 §4.1）。
+
+## 5.1 覆盖起点（coverage_start，4.27.0）
+
+每个有明确历史起点的接口在域 YAML 里声明：
+
+```yaml
+coverage_start: {date: "2025-04-15", note: "与涨跌停池同源双写，收盘后 17:30 更新"}
+```
+
+- `date` 为 `YYYY-MM-DD` 或 `null`；**`null` 表示源头无稳定起点**，此时 `note`
+  必须写明原因（`validate_doc_spec` 强制 ≥8 字）——「没查过」不是理由。
+- 只校验「写了就必须合法」；未声明的接口不拦，由
+  `tests/test_coverage_and_empty.py::test_coverage_start_coverage_does_not_regress`
+  的棘轮看住已声明数只增不减。
+- 该字段随 `gen_api_docs.py` 进 `docs/API.md`（「覆盖起点」行）与
+  `docs/api_pack.json`（站点接口页 / AI 检索）。
 
 ## 6. 新增接口自检四问（PR 必答）
 
@@ -91,6 +108,22 @@ R7/R8 门禁：新接口硬拦 + 存量棘轮只降不增（`tools/period_anchor
 2. 哪些字段是实时、哪些是 EOD？`as_of` 是什么？
 3. 数组容器有行字段说明吗？
 4. 派生值有锚点字段或公式说明吗？
+5. 数据从哪一天起有？（`coverage_start`，见 §5.1）
+
+## 6.1 硬约束 vs 启发式（写测试前必读）
+
+给返回数据写断言/校验时，先分清它属于哪一类——**把启发式当硬约束，会在数据正确的
+情况下报错；把硬约束当启发式，会放过真缺陷**。`src/wmshare/units.py` 的 CHECKS
+注册表（`diffp_ratio` / `volume_amount` / `date_iso` / `hsgt_identity` /
+`mf_market_identity` / `breadth_alive` / `price_step_change`）全部属**硬约束**：
+
+| 类别 | 判据 | 例子 | 违例时怎么办 |
+|---|---|---|---|
+| **硬约束** | 数学/定义上必然成立，无反例 | `amount ≈ close × volume`（同源同刻）；`circ_mv ≤ total_mv`；`net_amount == elg_net + lg_net`（主力=超大+大）；涨跌幅与前收自洽 | 抛 `DataError(code="invariant")`，**不许放过**——这是上游口径漂移的**最早信号** |
+| **启发式** | 统计上常见，但分布形态可变 | 「现价 < 均线 ⇒ 涨幅为负」；「分位 < 0.5 ⇔ 便宜」；「获利比例 > 50% ⇔ 现价高于平均成本」（对称分布才成立，右偏不成立） | **不得**写成断言；要进文档就标明「启发式」，不成立不代表数据错 |
+
+判断方法：把反例代进去——存在一组数值使得实体业务上正确而等式不成立，那它就是启发式。
+ST 股/负值/停牌/一字板/跨市场币种是常用反例来源。
 
 ## 7. 门禁
 

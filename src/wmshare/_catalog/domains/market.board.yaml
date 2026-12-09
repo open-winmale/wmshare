@@ -237,6 +237,7 @@ functions:
       - "全市场涨跌停/炸板/连板情绪跟踪序列"
       - "60 日新高新低家数（市场宽度）走势"
       - "大盘情绪阶段（冰点/修复/退潮等）判定"
+    coverage_start: {date: "2025-04-15", note: "与涨跌停池同源双写，收盘后 17:30 更新；首两日无前日涨停池"}
     boundary: "2025-04-15 起日频、每交易日收盘后更新（无盘中数据）；率=小数/额=元由服务端归一；首两日无前日涨停池时 promotion_rate/prev_limit_up_premium 为 nil 不补 0；最新交易日入库即换数据版本键。"
     params:
       - {name: begin, type: string, required: false, default: "", desc: 开始日期 YYYY-MM-DD（可空）}
@@ -287,6 +288,7 @@ functions:
       - "今天哪些股票涨停/跌停/炸板"
       - "连板梯队名单（几连板各是谁）"
       - "打板策略的涨跌停池监控"
+    coverage_start: {date: "2025-04-15", note: "与市场广度同源双写，收盘后 17:30 更新"}
     boundary: "2025-04-15 起与市场广度同源双写（收盘后 17:30 更新）；status=broken 为盘中触板未封住的炸板票；涨停首板 streak=1、二连板=2…，跌停/炸板 streak=0；name 为当日历史简称（非现名回溯）。"
     params:
       - {name: trade_date, type: string, required: false, default: "", desc: 交易日 YYYY-MM-DD（空=最新交易日）}

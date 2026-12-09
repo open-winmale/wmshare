@@ -67,6 +67,26 @@ def main() -> int:
         if not (isinstance(bnd, str) and bnd.strip()):
             fails.append(f"{key}: boundary 缺失（口径与边界一句话）")
 
+        # 规则 5（4.27.0）：coverage_start 声明形态。
+        # 只校验「写了就必须合法」——没写的接口由存量棘轮看住（见下方 baseline），
+        # 因为一次性给 ~250 个接口补起点不现实，且不少接口确实无稳定起点。
+        cov = e.get("coverage_start")
+        if cov is not None:
+            if not isinstance(cov, dict):
+                fails.append(f"{key}: coverage_start 必须是对象 {{date, note}}")
+            else:
+                day = cov.get("date")
+                note = str(cov.get("note") or "").strip()
+                if day is not None and not (
+                        isinstance(day, str) and len(day) == 10
+                        and day[4] == "-" and day[7] == "-"
+                        and day.replace("-", "").isdigit()):
+                    fails.append(f"{key}: coverage_start.date 需 YYYY-MM-DD 或 null（现 {day!r}）")
+                if day is None and len(note) < 8:
+                    fails.append(
+                        f"{key}: coverage_start.date=null 时 note 必须写明为何无稳定起点"
+                        f"（现 {note!r}）——「没查过」不是理由")
+
         src = _facade_source(e["ns"], e["method"])
         # 规则 3：options 值必须在门面源码中出现（拦死值）
         for p in e.get("params") or []:
