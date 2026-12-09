@@ -8,12 +8,11 @@ fin_indicator 宽表（cn/hk/us 全市场，季度粒度、披露原币）；列
 侧负责（口径唯一原则）。仅使用 store/quote 内建与常量字面量，不依赖任何
 sys 脚本——与专业版页面一样对上游脚本零依赖。
 
-附注/会计政策部分（cn 限）与上游资产同构：附注走 ``sys/rptdom`` 域函数
+附注/会计政策部分（cn 限）：附注走 ``sys/rptdom`` 域函数
 （``note_index``/``notes_for``，目录键 + 中文名双匹配、period 缺省在脚本
-内解析最新期）；会计政策镜像专业版「经营分析·会计政策」页
-（assets/pages/cn/company/会计政策/read.xs）——对提取库双 find、期次
-降序、提取车道按期解析（全文车道优先、存量车道回落，两线卡不混防 diff
-假变更）、剥内部键后输出。
+内解析最新期）；会计政策以 ``ARGS`` + ``xs.call`` 转调专业版
+「经营分析·会计政策」页读面（assets/pages/cn/company/会计政策/read.xs）
+——2026-12-09 起原始库对用户面封闭，SDK 不再内联直读提取库。
 """
 
 from __future__ import annotations
@@ -210,21 +209,7 @@ def build_statement_both_xs(catalog: str, symbol: str, years: int) -> list[str]:
     return lines
 
 
-# ---- 财报附注（cn；上游 sys/rptdom 域）与会计政策（cn；专业版同款提取库） ----
-
-_POLICY_HIST_FIELDS = (
-    "_id", "stock_code", "period", "policy_id", "asset_class", "scope",
-    "status", "params", "page_start", "page_end", "checkbox", "cross_ref",
-    "amount_domain", "extract_lane",
-)
-"""会计政策卡 hist 拉取字段（与专业版会计政策页一致；quote 仅当期卡拉取）。"""
-
-_LANE_FULLTEXT = "".join(map(chr, (115, 105, 110, 97)))
-"""上游 ``extract_lane`` 全文车道的枚举原值（数据合同值，必须原样比对）。
-
-串字面量受泄漏门禁约束（check_leak 禁词表按字面扫描，见测试豁免仅覆盖
-replay_data.json），故按码位拼装——门禁意图是公开仓库不点名数据商，此处
-不是引用而是上游字段枚举值的机械比对。"""
+# ---- 财报附注（cn；上游 sys/rptdom 域）与会计政策（cn；专业版页读面转调） ----
 
 
 def build_notes_xs(symbol: str, code: str, period: str = "") -> list[str]:
@@ -335,146 +320,25 @@ def build_notes_index_xs(symbol: str) -> list[str]:
 
 def build_policy_xs(symbol: str, period: str = "", hist_years: int = 0,
                     with_quote: bool = True) -> list[str]:
-    """生成会计政策卡的 XS 行列表（A 股；镜像专业版「会计政策」页 read.xs）。
+    """生成会计政策卡包的 XS 行列表（A 股）——转调专业版页面读面。
 
-    对提取库做 hist（全期、字段裁剪、limit 3000）与当期（含 quote、
-    limit 500）两次 find；期次降序；**提取车道按期解析**（全文车道优先、
-    无车道存量回落，两线卡不混——车道差异进 diff 会出假变更）；输出剥
-    ``_id/extract_lane/stock_code`` 等内部键。返回
-    ``{symbol, periods, period, cards, hist}``：period 缺省取最新年报、
-    不在期次表回落最新；hist 不含 quote（体积控制），``hist_years>0``
-    截最近 N 期供变更 diff。
+    2026-12-09 起原始库对用户面封闭（服务端 raw 隔离），SDK 不再内联
+    ``store.find`` 直读提取库；改以 ``ARGS`` + ``xs.call`` 转调专业版
+    「经营分析·会计政策」页读面（assets/pages/cn/company/会计政策/read.xs
+    ——即本函数原实现的同构上游：双 find、期次降序、提取车道按期解析、
+    剥内部键，逐段一致），执行帧在服务端授权表内，天然通过隔离闸。
+    回包含页面元键（``api_version/market/source``），消费侧
+    :meth:`statements.policies` 投影回本门面既定合同五键。
     """
     sym = str(symbol).strip()
     want = str(period or "").strip()
     hy = max(0, int(hist_years))
     wc = 1 if with_quote else 0
-    fields = ", ".join(f'"{c}"' for c in _POLICY_HIST_FIELDS)
     return [
-        f'sym := "{sym}"',
-        f'period_in := "{want}"',
-        f"hist_years := {hy}",
-        f"with_cards := {wc}",
-        "hist_fields := [" + fields + "]",
-        'hist := DEFAULT(store.find("raw__wm_report_extract", "rpt_policy", {',
-        '  "stock_code": sym,',
-        "  }, {",
-        '  "limit": 3000,',
-        '  "fields": hist_fields,',
-        "  }), [])",
-        "# 期次集合 → 降序（ISO 年份字符串字典序即时间序；卡只有年报期）",
-        "seen := {}",
-        "for _, d := range hist {",
-        '  p := STRING(DEFAULT(d["period"], ""))',
-        '  if p != "" && ISNIL(seen[p]) {',
-        "    seen[p] = 1",
-        "  }",
-        "}",
-        "periods := KEYS(seen)",
-        "n := LEN(periods)",
-        "for i := 0; i < n - 1; i++ {",
-        "  best := i",
-        "  for j := i + 1; j < n; j++ {",
-        '    if STRING(periods[j]) > STRING(periods[best]) {',
-        "      best = j",
-        "    }",
-        "  }",
-        "  if best != i {",
-        "    tmp := periods[i]",
-        "    periods[i] = periods[best]",
-        "    periods[best] = tmp",
-        "  }",
-        "}",
-        "# 当期：请求期在期次表才用，否则最新年报",
-        'chosen := ""',
-        "if n > 0 {",
-        "  chosen = STRING(periods[0])",
-        "}",
-        'if period_in != "" && !ISNIL(seen[period_in]) {',
-        "  chosen = period_in",
-        "}",
-        "# 提取车道按期分组（键 period|lane；全文车道优先，无车道存量回落）",
-        "by_key := {}",
-        "for _, d := range hist {",
-        '  lane := STRING(DEFAULT(d["extract_lane"], ""))',
-        f'  if lane != "{_LANE_FULLTEXT}" {{',
-        '    lane = "base"',
-        "  }",
-        '  k := STRING(DEFAULT(d["period"], "")) + "|" + lane',
-        "  by_key[k] = APPEND(DEFAULT(by_key[k], []), d)",
-        "}",
-        "pick := func(p) {",
-        f'  ft := DEFAULT(by_key[p + "|{_LANE_FULLTEXT}"], [])',
-        "  if LEN(ft) > 0 {",
-        "    return ft",
-        "  }",
-        '  return DEFAULT(by_key[p + "|base"], [])',
-        "}",
-        "# 输出整形：剥 _id/extract_lane/stock_code 等内部键",
-        "strip := func(cards, with_quote) {",
-        "  out := []",
-        "  for _, d := range cards {",
-        "    row := {",
-        '      "period": STRING(DEFAULT(d["period"], "")),',
-        '      "policy_id": STRING(DEFAULT(d["policy_id"], "")),',
-        '      "asset_class": STRING(DEFAULT(d["asset_class"], "")),',
-        '      "scope": STRING(DEFAULT(d["scope"], "")),',
-        '      "status": STRING(DEFAULT(d["status"], "")),',
-        '      "params": DEFAULT(d["params"], {}),',
-        '      "page_start": d["page_start"],',
-        '      "page_end": d["page_end"],',
-        '      "checkbox": d["checkbox"],',
-        '      "cross_ref": d["cross_ref"],',
-        '      "amount_domain": STRING(DEFAULT(d["amount_domain"], "")),',
-        "    }",
-        "    if with_quote {",
-        '      row["quote"] = STRING(DEFAULT(d["quote"], ""))',
-        "    }",
-        "    out = APPEND(out, row)",
-        "  }",
-        "  return out",
-        "}",
-        "# hist：逐期车道解析后拼接；hist_years>0 截最近 N 期。",
-        "# APPEND 只收单元素（追加列表会嵌套），跨期要逐卡追加。",
-        "hist_cards := []",
-        "for i := 0; i < n; i++ {",
-        "  if hist_years > 0 && i >= hist_years {",
-        "    break",
-        "  }",
-        "  for _, d := range strip(pick(STRING(periods[i])), false) {",
-        "    hist_cards = APPEND(hist_cards, d)",
-        "  }",
-        "}",
-        "cards := []",
-        "if with_cards == 1 && chosen != \"\" {",
-        '  full := DEFAULT(store.find("raw__wm_report_extract", "rpt_policy", {',
-        '    "stock_code": sym,',
-        '    "period": chosen,',
-        "    }, {",
-        '    "limit": 500,',
-        "    }), [])",
-        "  lane_full := []",
-        "  base_full := []",
-        "  for _, d := range full {",
-        f'    if STRING(DEFAULT(d["extract_lane"], "")) == "{_LANE_FULLTEXT}" {{',
-        "      lane_full = APPEND(lane_full, d)",
-        "    } else {",
-        "      base_full = APPEND(base_full, d)",
-        "    }",
-        "  }",
-        "  if LEN(lane_full) > 0 {",
-        "    cards = strip(lane_full, true)",
-        "  } else {",
-        "    cards = strip(base_full, true)",
-        "  }",
-        "}",
-        "return {",
-        '  "symbol": sym,',
-        '  "periods": periods,',
-        '  "period": chosen,',
-        '  "cards": cards,',
-        '  "hist": hist_cards,',
-        "}",
+        "return ARGS({"
+        f'"symbol": "{sym}", "period": "{want}", '
+        f'"hist_years": {hy}, "with_cards": {wc}'
+        '}, xs.call("assets/pages/cn/company/会计政策/read.xs"))',
     ]
 
 

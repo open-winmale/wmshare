@@ -548,7 +548,7 @@ def test_fe_interest_is_generic_not_always_empty(registry: dict) -> None:
 # ---- 13. C 类实证升格（2026-12-02 年报 PDF 提取源） ----
 # 证据：/tmp/wmshare-stmt-c-probe-2026-12-02.json
 #   源 1 = datastore.fin_income / fin_cashflow（v2 活数据）
-#   源 2 = raw__wm_report_extract.rpt_tab_financial（年报 PDF 提取，A 股）
+#   源 2 = 平台年报 PDF 提取源（财报附注表格，A 股）
 # 金额单位=元；601318 年报行以百万元列示，下面按 ×1e6 还原。
 
 def test_c_resolved_keys_active(registry: dict) -> None:

@@ -3175,7 +3175,10 @@ class StatementsApi(_Api):
         if not isinstance(doc, dict):
             raise UsageError(
                 "policies: 底层未返回政策卡包（上游异常）", code="response")
-        return doc
+        # 页面读面回包含页面元键（api_version/market/source）；投影回本
+        # 门面既定合同五键，保持返回字段与历史实现一致（不漂移）。
+        return {k: doc[k] for k in ("symbol", "periods", "period", "cards", "hist")
+                if k in doc}
 
     def ops_domains(self) -> Any:
         """经营域目录（年报经营数据入册面）→ 行列表。

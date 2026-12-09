@@ -268,19 +268,20 @@ def test_statements_notes_index_translation(cli):
 
 
 def test_statements_policies_translation(cli):
-    """会计政策卡：镜像专业版页（期次回落/hist_years 截断/with_quote 分支）。"""
+    """会计政策卡：转调专业版页读面（参数经 ARGS 注入、直读提取库已下线）。"""
     cli.session.eval_result = {"symbol": "600519", "periods": ["2025-12-31"],
                                "period": "2025-12-31", "cards": [], "hist": []}
     doc = cli.statements.policies("600519")
     assert doc["period"] == "2025-12-31"
     body = " ".join(last_xs(cli))
-    assert '"raw__wm_report_extract"' in body and '"rpt_policy"' in body
-    assert "hist_years := 0" in body and "with_cards := 1" in body
+    assert 'xs.call("assets/pages/cn/company/会计政策/read.xs")' in body
+    assert '"symbol": "600519"' in body
+    assert '"hist_years": 0' in body and '"with_cards": 1' in body
     cli.statements.policies("600519", period="2024-12-31", hist_years=3,
                             with_quote=False)
     body = " ".join(last_xs(cli))
-    assert 'period_in := "2024-12-31"' in body
-    assert "hist_years := 3" in body and "with_cards := 0" in body
+    assert '"period": "2024-12-31"' in body
+    assert '"hist_years": 3' in body and '"with_cards": 0' in body
     with pytest.raises(UsageError, match="仅覆盖 A 股"):
         cli.statements.policies("AAPL")
     with pytest.raises(UsageError, match="hist_years"):
