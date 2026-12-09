@@ -76,5 +76,11 @@ def test_text_facades_mirror_live_dataframe_contract():
         frame = call()
         assert isinstance(frame, pd.DataFrame)
         assert len(frame) > 0
+    # 快讯夹具 time 必须降序（新→旧），与 live 门面同向——2026-12-09 修复
+    # 底层 SORTBY 取负号 bug 后同步夹具；防坑清单 #4「夹具与 live 必须同向」。
+    flash = cli.text.flash_latest(limit=3)
+    times = list(flash["time"])
+    assert times == sorted(times, reverse=True), "快讯夹具 time 应降序（最新在前）"
+
     raw = cli.text.cctv_daily("2026-12-05", 3, _raw=True)
     assert isinstance(raw, list) and raw
