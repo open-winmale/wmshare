@@ -25550,10 +25550,10 @@
           ],
           "boundary": "domain 用 ops_index 枚举；opts 支持 years 过滤/scope 母公司口径/limit；行自带 entity_scope 列。",
           "docs_visible": true,
-          "example": "cli.statements.ops(\"600519\", domain=\"ops.reserves\", years=[2024], scope=\"合并\", limit=10)",
+          "example": "cli.statements.ops(\"600497\", domain=\"ops.reserves\", years=[2024], scope=\"合并\", limit=10)",
           "test": {
             "kwargs": {
-              "symbol": "600519",
+              "symbol": "600497",
               "domain": "ops.reserves",
               "years": [
                 2024
@@ -25563,10 +25563,10 @@
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
-              "symbol": "600519",
+              "symbol": "600497",
               "xs_lines": [
                 "xs.require(\"sys/rptdom/init.xs\")",
-                "card := rptdom.ops(\"600519\", \"ops.reserves\", {",
+                "card := rptdom.ops(\"600497\", \"ops.reserves\", {",
                 "  \"years\": [2024],",
                 "  \"scope\": \"合并\",",
                 "  \"limit\": 10,",

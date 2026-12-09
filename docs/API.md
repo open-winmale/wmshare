@@ -5506,7 +5506,7 @@ audit = cli.statements.audit("600519")               # 审计意见（按年报�
 **示例**
 
 ```python
-cli.statements.ops("600519", domain="ops.reserves", years=[2024], scope="合并", limit=10)
+cli.statements.ops("600497", domain="ops.reserves", years=[2024], scope="合并", limit=10)
 ```
 
 **使用说明**
