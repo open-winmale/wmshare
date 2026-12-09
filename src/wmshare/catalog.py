@@ -429,14 +429,60 @@ class Catalog:
         """某市场代码表条数（cn/hk/us）。"""
         return len(self._symbols_market(market))
 
+    def _symbol_merges(self, market: str) -> dict[str, str]:
+        """某市场的换码对照（旧码 → canonical 新码）。
+
+        当前只有 cn 有：北交所 2025-10 起 43/83/87xxx → 92xxxx（247 对，
+        映射**非算法规则**，如 831167→920267，不能按尾 4 位推测）。
+        数据源与生产同源（``ref_info.data.acode``），由维护者同步。
+
+        为什么需要它：``companies.cn.json`` 是与生产 asdk 同源的**冻结快照兜底**
+        （有意保留旧码行），所以离线检索会命中已被上游弃用的旧码；把旧码原样
+        喂给 ``kline.query_bars`` 这类数据参数会读到换码前的冻结档且**不报错**
+        （网关只归一锚点 ``req.Symbol.Code``，不归一脚本里的代码字面量）。
+        返回 canonical 让调用方拿到可用于取数的码。
+
+        映射文件缺失/损坏时返回空 dict（降级为「不提供 canonical」），不报错——
+        它是增益信息，不该让目录加载失败。
+        """
+        market = market.strip().lower()
+        cache: dict[str, dict[str, str]] = getattr(self, "_merges_cache", None) or {}
+        self._merges_cache = cache
+        if market in cache:
+            return cache[market]
+        path = self.root / SYMBOLS_DIR / f"merged.{market}.json"
+        merges: dict[str, str] = {}
+        if path.exists():
+            try:
+                doc = json.loads(path.read_text(encoding="utf-8"))
+                raw = doc.get("merges") or {}
+                if isinstance(raw, dict):
+                    merges = {str(k): str(v) for k, v in raw.items() if k and v}
+            except (json.JSONDecodeError, OSError):
+                merges = {}
+        cache[market] = merges
+        return merges
+
     def symbol(self, market: str, code: str) -> dict | None:
-        """按代码精确查一条（A股6位/港股5位/美股字母代码）。未命中返回 None。"""
+        """按代码精确查一条（A股6位/港股5位/美股字母代码）。未命中返回 None。
+
+        命中旧码（已换码标的）时额外返回 ``canonical``（现行新码）与
+        ``merged_into``（同值，语义化别名）；未换码的标的两键都不出现。
+        """
         code = code.strip()
         for row in self._symbols_market(market):
             if row[0] == code:
-                return {"market": market, "code": row[0], "name": row[1],
-                        "pinyin": row[2], "abbr": row[3]}
+                hit = {"market": market, "code": row[0], "name": row[1],
+                       "pinyin": row[2], "abbr": row[3]}
+                return self._with_canonical(market, hit)
         return None
+
+    def _with_canonical(self, market: str, row: dict) -> dict:
+        """给检索结果补 canonical（仅当命中旧码时；新码/未换码标的原样返回）。"""
+        canonical = self._symbol_merges(market).get(str(row.get("code") or ""))
+        if canonical:
+            row["canonical"] = canonical
+        return row
 
     def symbols_search(self, query: str, market: str = "cn", limit: int = 20) -> list[dict]:
         """按 代码/名称/全拼/拼音首字母 搜索标的（大小写不敏感，按匹配质量排序）。
@@ -445,11 +491,16 @@ class Catalog:
         > 全拼包含。全拼允许任意子串（如 "maotai" 命中 guizhoumaotai）——
         用户很少记得全拼开头，按词中段搜才是常态。
         离线可用、零网络零额度；名单为随包冻结快照，新股可能有滞后。
+
+        命中已换码标的（北交所 43/83/87xxx → 92xxxx）时，结果行多一个
+        ``canonical``（现行新码）：冻结快照里仍是旧码，直接用旧码取数会读到
+        换码前的冻结档且不报错。**取数请优先用 canonical**。
         """
         query = (query or "").strip()
         if not query:
             return []
         q = query.casefold()
+        merges = self._symbol_merges(market)
         scored: list[tuple[int, dict]] = []
         for code, name, pinyin, abbr in self._symbols_market(market):
             name_cf = name.casefold()
@@ -467,8 +518,12 @@ class Catalog:
                 rank = 5
             else:
                 continue
-            scored.append((rank, {"market": market, "code": code, "name": name,
-                                  "pinyin": pinyin, "abbr": abbr}))
+            row = {"market": market, "code": code, "name": name,
+                   "pinyin": pinyin, "abbr": abbr}
+            canonical = merges.get(code)
+            if canonical:
+                row["canonical"] = canonical
+            scored.append((rank, row))
         scored.sort(key=lambda t: (t[0], t[1]["code"]))
         return [item for _, item in scored[:limit]]
 

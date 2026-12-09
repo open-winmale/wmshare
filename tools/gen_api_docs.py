@@ -411,12 +411,21 @@ def interface_block(ns: str, method: str, cn: str, underlying: str,
     # 不覆盖）——消除 API.md 与站点接口页的场景锚覆盖漂移
     wtu = fn.get("when_to_use") or spec.get("when_to_use") or []
     bnd = fn.get("boundary") or spec.get("boundary") or ""
+    cov = fn.get("coverage_start") or spec.get("coverage_start") or None
     if wtu:
         out += ["**适用场景**", ""]
         out += [f"- {esc(str(w))}" for w in wtu]
         out += [""]
     if bnd:
         out += [f"**边界**：{esc(str(bnd))}", ""]
+    if isinstance(cov, dict) and "date" in cov:
+        # 覆盖起点（4.27.0）：结构化字段，回答「我这个日期查得到吗」。
+        # 此前散落 boundary/notes 散文里，AI 与人都要靠读中文猜。
+        # 单行输出：llms-full 有 755K 硬预算，不为这个字段另起三行。
+        day = cov.get("date")
+        label = "源头无稳定起点" if day is None else esc(str(day))
+        note = str(cov.get("note") or "").strip()
+        out += [f"**覆盖起点**：{label}" + (f"（{esc(note)}）" if note else "")]
 
     # 输入参数表
     if params:
@@ -1095,6 +1104,8 @@ def build_fields_json() -> str:
                 entry_fn["when_to_use"] = list(fn["when_to_use"])
             if fn.get("boundary"):
                 entry_fn["boundary"] = str(fn["boundary"])
+            if isinstance(fn.get("coverage_start"), dict):
+                entry_fn["coverage_start"] = fn["coverage_start"]
             fns.append(entry_fn)
             total += 1
         domains.append({
@@ -1647,6 +1658,8 @@ def build_api_pack() -> str:
                 entry["when_to_use"] = list(fn["when_to_use"])
             if fn.get("boundary"):
                 entry["boundary"] = str(fn["boundary"])
+            if isinstance(fn.get("coverage_start"), dict):
+                entry["coverage_start"] = fn["coverage_start"]
         else:  # eval 型门面（$CODE 求值/宿主 spec 等）与组合接口：无 shape
             kind, rest = _split_kind_prefix(FALLBACK_RETURNS.get((ns, method), ""))
             entry["returns"] = {"kind": kind, "desc": rest or None, "fields": []}

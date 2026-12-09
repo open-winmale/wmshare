@@ -74,7 +74,7 @@
 ## 包含什么数据
 
 内置接口目录：**34 个数据域 · 457 个底层函数 · 2990 个指标代码**
-（上游 inventory 479 = 457 对外 + 22 个 internal helper）；友好层 **251 个核心接口**，
+（上游 inventory 479 = 457 对外 + 20 个 internal helper + 2 个待收编公开面）；友好层 **251 个核心接口**，
 按使用视角组织为 11 个指标组、78 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
 
@@ -129,7 +129,7 @@ res = wmshare.Client.from_env().screener.query(
     order="$BONUS_RATE_3Y_AVG_LAST", limit=10,
 )
 print(res["data"]["count"])    # 全市场命中数（不是 10）；2026-11-10 实测 108
-for r in res["data"]["rows"][:5]:
+for r in res["data"]["rows"].head(5).to_dict("records"):   # rows 是 DataFrame
     print(f'{r["symbol"]}  {r["name"]}  '
           f'三年股息率均值 {r["$BONUS_RATE_3Y_AVG_LAST"]:.2%}  '
           f'ROE {r["$ROE_TTM_LAST"]:.2%}')

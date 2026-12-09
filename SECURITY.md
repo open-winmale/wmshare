@@ -6,14 +6,15 @@
 
 | Version | Supported |
 |---------|-----------|
-| 4.26.x  | ✅（当前 minor 线） |
-| 4.25.x  | ✅（上一 minor 线） |
-| 4.24.x  | ✅（更早，安全修复仅关键项） |
+| 4.27.x  | ✅（当前 minor 线） |
+| 4.26.x  | ✅（上一 minor 线） |
+| 4.25.x  | ✅（更早，安全修复仅关键项） |
+| 4.24.x  | ❌（更早 minor 线，请升级到当前线） |
 | 4.21.x 及更早 | ❌（更早 minor 线，请升级到当前线） |
 | 4.15.x 及更早 | ❌（旧版本，不接收安全修复，请升级到当前线） |
 | 其余旧版本 | ❌（不接收安全修复，请升级到当前线） |
 
-Last reviewed: 2026-12-09（as_of `4.26.2`）。策略为「仅当前 minor 线 +
+Last reviewed: 2026-12-09（as_of `4.27.0`）。策略为「仅当前 minor 线 +
 上一 minor 线」，发版时必须同步本表；`tools/check_version.py --check` 会把
 六处版本声明（pyproject / `__version__` / `server.json`×2 / `openapi.info.version` /
 CHANGELOG 顶部 release 段）与表头、`as_of` 一并互校，防止再次腐化。
@@ -64,6 +65,18 @@ Please include:
   stale answers are marked `stale` (with `data_as_of`/`data_age_days`) instead
   of masquerading as live data; results without an as-of key stay `unknown`
   rather than claiming freshness they cannot prove.
+- **Raw-store isolation**: the platform's original ingestion databases
+  (`raw__*`) are not reachable from user-submitted XS. They are readable only by
+  whitelisted server-side scripts (`sys/raw_access.json`: database → the scripts
+  that implement the access). A user eval has no script path, so it is always
+  denied; `xs.require("sys/...")` borrows an already-reviewed implementation
+  file, and the grant is keyed to that file, not to the caller. `store.find` /
+  `find_one` / `count` / `query` / `get` / `latest` / `stmt*` / `aggregate_prop*`
+  are all gated; `xs.read` / `xs.cat` refuse to return platform script sources
+  to user context (they contain collection names). The denial message is
+  deliberately generic ("该数据需通过对应接口获取") and never names a database,
+  collection, or script. Clean stores (`alt.*`, `mkt.*`, the V2 catalogs) are
+  unaffected.
 - **Credentials** (`client_id` / `client_secret`) are read from environment
   variables, `~/.wmshare/credentials.env`, or explicit constructor arguments.
   A credential file readable by group/other triggers a warning; set

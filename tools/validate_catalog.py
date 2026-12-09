@@ -40,8 +40,7 @@ METRIC_CODES = {m["code"] for m in METRICS["metrics"]}
 # 否则 validate_catalog 报错，避免真实可调用函数被静默漏掉。
 INTERNAL_HELPERS = {
     # 2026-12-05 并行批次新上游读面（segments 两源合集）：
-    # 目录 yaml 条目由该批次收编；收编后请从这里删除登记。
-    # toplist.seats_by_date / seats_by_symbol 已收编进 market.toplist.yaml
+    # toplist.seats_by_date/seats_by_symbol 已于 4.26.2 收编进 market.toplist.yaml
     # （席位明细公开面），不再登记为内部 helper。
     "segments.collection",
     # 4.25.0 重叠收缩（COMPATIBILITY §3.5）：segments.products/business SDK 公开面
@@ -89,15 +88,20 @@ INTERNAL_HELPERS = {
 # 「公开面，SDK 主动暂不暴露」。登记在此只为防反向差集静默漏检，不是宣称
 # internal；收编进域 yaml 后必须从此处删除（stale 即报错）。
 DEFERRED_SURFACES: set[str] = {
-    # 2026-12-09 上游并行会话新增（sys/pdf_doc/query.xs:429）的跨文档正文检索面。
-    # 不属本批范围，且收编需要 EC 实测 + 样本 + replay + returns_shape 结构说明
-    # （见上段「宁缺毋滥」口径）。登记在此防反向差集静默漏检。
-    "pdf_doc.locate_multi",
-    # 2026-12-09 本批上游新增（sys/notice/major.xs，script 613ceab9）。上游读面已
-    # 推送但**尚未部署**，SDK 侧无法拍摄真实样本（实拍返回 null / 3 EC），按
-    # 「不达标不交付」暂不暴露；上游部署后重新立项收编（目录条目 + 门面 + 样本）。
+    # 2026-12-09 上游新增（upstream_rev 9c08d020→613ceab9，重跑 inventory 时发现）。
+    # 两者都有 xs:catalog 注解、是真公开面，但收编需专批（EC 实测 + 样本 +
+    # replay + 域 yaml 契约），按「宁缺毋滥」先登记为暂不暴露：
+    #   notice.query_major_events  sys/notice/major.xs——清洗层重大事件 6 族
+    #     （cn.majorall/majormatter/...），事件大类由上游 EVENT_TYPE 直接给出，
+    #     与 notice.query_by_category 的 14 类目键**不是同一分类体系**，收编时
+    #     必须在 boundary 写清勿混；时间锚=NOTICE_DATE（事件日锚）。
+    #   pdf_doc.locate_multi       wm_pdf_doc.xs 的多文档定位辅助；先确认它是
+    #     「实现细节」还是公开面，再定 internal 还是收编。
     "notice.query_major_events",
+    "pdf_doc.locate_multi",
 }
+# 2026-12-08 分钟/Tick 专批已收编（kline.min3s / min_bars_coarse / trades_today），
+# 由 DEFERRED 迁入 market.kline 域。
 
 
 def reverse_diff(inventory: dict, curated: set[str],

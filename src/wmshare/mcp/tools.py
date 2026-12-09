@@ -222,7 +222,12 @@ def symbols(
     output: str = "sample",
     max_rows: int = 20,
 ) -> dict[str, Any]:
-    """Resolve company names, pinyin, aliases, or codes to symbols."""
+    """Resolve company names, pinyin, aliases, or codes to symbols.
+
+    命中已换码标的（北交所 43/83/87xxx → 92xxxx）的行多一个 ``canonical``：
+    离线代码表是与生产同源的冻结快照保底数据，仍是旧码；**取数请优先用
+    canonical**——用旧码调数据参数会读到换码前的冻结档且不报错。
+    """
     if not 1 <= int(limit) <= 50:
         raise ValueError("limit 只支持 1~50")
     selected_market = _market(market or runtime.market)

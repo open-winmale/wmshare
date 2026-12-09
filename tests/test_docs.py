@@ -15,6 +15,7 @@ import json
 import re
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 from wmshare.api import (
@@ -278,13 +279,23 @@ def test_api_md_batch_example_uses_native_route():
 
 
 def test_readme_documents_inventory_reconciliation():
-    """用户文档必须解释 inventory 与 catalog 的函数数差额（内部 helper）。"""
+    """用户文档必须解释 inventory 与 catalog 的函数数差额（内部 helper / 待收编）。
+
+    差额由两类构成且都须显式登记（tools/validate_catalog.py 的
+    INTERNAL_HELPERS / DEFERRED_SURFACES）——README 用一句话交代总数即可，
+    但总数必须与 inventory 对得上，防「上游加了函数文档还停在旧数」。
+    """
     inv = json.loads((REPO / "src" / "wmshare" / "_catalog" / "generated"
                       / "inventory.json").read_text(encoding="utf-8"))
     stats = CAT.stats()
-    helpers = inv["function_count"] - stats["functions"]
-    assert (f"inventory {inv['function_count']} = {stats['functions']} 对外 + "
-            f"{helpers} 个 internal helper") in README
+    gap = inv["function_count"] - stats["functions"]
+    head = f"inventory {inv['function_count']} = {stats['functions']} 对外"
+    assert head in README, f"README 缺少对账串「{head}」"
+    line = next(ln for ln in README.splitlines() if head in ln)
+    # 只取「对外」之后、右括号之前那段（后面还有「249 个核心接口」，不能混进来）
+    tail = line.split("对外", 1)[1].split("）", 1)[0]
+    parts = [int(n) for n in re.findall(r"(\d+) 个", tail)]
+    assert sum(parts) == gap, f"README 差额 {parts} 之和 {sum(parts)} != {gap}：{line}"
 
 
 def test_docs_no_stale_counts():
@@ -538,13 +549,16 @@ class ReadmeClient:
                 {"symbol": "600519", "name": "贵州茅台", "percent": 0.0052},
             ],
             # 全市场条件选股：罐头值取 2026-11-10 真实 probe（命中 108，首行伊泰B股）。
-            # 返回形态必须与真实门面一致（统一信封）——曾返扁平 {count, rows}，
-            # 把 README 的 res["count"] 旧写法焊成绿色，live 一跑就 KeyError。
+            # 返回形态必须与真实门面**逐层**一致：信封 {ok,as_of,data,meta} 且
+            # data.rows 是 DataFrame（api/__init__.py 的 screener.query 文档明写）。
+            # 曾两次踩坑：① 返扁平 {count, rows} → 把 res["count"] 旧写法焊绿；
+            # ② data.rows 返 list → 把 rows[:5] 后 r["symbol"] 的旧写法焊绿（真实
+            # DataFrame 上 df[:5] 切片后 [] 取列、迭代得列名，两处都会炸）。
             query=lambda *a, **k: {"ok": True, "as_of": "2026-11-10",
-                                   "data": {"count": 108, "rows": [
+                                   "data": {"count": 108, "rows": pd.DataFrame([
                 {"symbol": "900948", "name": "伊泰B股",
                  "$BONUS_RATE_3Y_AVG_LAST": 0.2104, "$ROE_TTM_LAST": 0.1631},
-            ]}, "meta": {}},
+            ])}, "meta": {}},
         )
         self.dividend = types.SimpleNamespace(
             yield_ttm=lambda *a, **k: 0.0396,

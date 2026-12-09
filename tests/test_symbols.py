@@ -111,6 +111,80 @@ def test_search_limit(cat):
     assert len(cat.symbols_search("a", "us", limit=3)) <= 3
 
 
+# ---- 北交所换码 canonical（2026-12-09）----
+#
+# 背景：北交所 2025-10 起 43/83/87xxx → 92xxxx（247 对，映射非尾 4 规则）。
+# companies.cn.json 是与生产 asdk 同源的冻结快照保底数据、**有意保留旧码行**，
+# 而 MCP 的 wmshare_history 等工具明示 Agent「先用 wmshare_symbols 解析」——
+# 若只给旧码，Agent 会拿旧码调数据参数，引擎按老码键直读换码前冻结档且不报错
+# （网关只归一锚点 req.Symbol.Code，不归一脚本里的代码字面量）。
+# canonical 让调用方拿到可用于取数的现行码。
+
+
+def test_merge_map_loaded(cat):
+    merges = cat._symbol_merges("cn")
+    assert len(merges) == 247, f"换码对照应为 247 对，实际 {len(merges)}"
+    # 映射非尾 4 规则，不能按算法推：831167→920267 是实测反例之一
+    assert merges.get("831167") == "920267"
+
+
+def test_merge_map_covers_live_samples(cat):
+    """实拍样本里的新码必须能从某个旧码映射出来。
+
+    docs/api_pack_samples.json 2026-12-05 实拍含 920092（汉鑫科技）、
+    920564（天润科技）等 22 个新码，离线表里一个都没有——若映射也缺，
+    文档样本与离线检索就彻底脱节了。
+    """
+    merges = cat._symbol_merges("cn")
+    targets = set(merges.values())
+    for new_code in ("920092", "920564", "920982", "920185"):
+        assert new_code in targets, f"{new_code} 不在换码对照的新码集合里"
+
+
+def test_symbol_old_code_gets_canonical(cat):
+    got = cat.symbol("cn", "832982")          # 锦波生物（已迁 920982）
+    assert got is not None
+    assert got["code"] == "832982", "旧码查询应原样返回旧码（不静默改写）"
+    assert got.get("canonical") == "920982"
+
+
+def test_symbol_new_code_has_no_canonical(cat):
+    """未换码标的不得凭空多出 canonical 键（否则消费方要处理无意义字段）。"""
+    got = cat.symbol("cn", "600519")
+    assert got is not None
+    assert "canonical" not in got
+
+
+def test_search_old_code_gets_canonical(cat):
+    """按名称搜到的行同样带 canonical——这是 MCP Agent 的实际入口。"""
+    hits = cat.symbols_search("锦波生物", "cn")
+    assert hits and hits[0]["code"] == "832982"
+    assert hits[0]["canonical"] == "920982"
+    assert hits[0]["name"] == "锦波生物"
+
+
+def test_search_unmerged_has_no_canonical(cat):
+    hits = cat.symbols_search("贵州茅台", "cn")
+    assert hits and "canonical" not in hits[0]
+
+
+def test_merge_map_absent_degrades_silently(cat, monkeypatch):
+    """映射文件缺失时降级为「不提供 canonical」，不能让目录检索崩掉。"""
+    monkeypatch.setattr(cat, "_merges_cache", {"cn": None})   # 强制重读
+    orig = cat._symbol_merges
+
+    def _empty(market: str) -> dict[str, str]:
+        return {}
+
+    monkeypatch.setattr(cat, "_symbol_merges", _empty)
+    try:
+        hits = cat.symbols_search("锦波生物", "cn")
+        assert hits and hits[0]["code"] == "832982"
+        assert "canonical" not in hits[0]
+    finally:
+        monkeypatch.setattr(cat, "_symbol_merges", orig)
+
+
 # ---- 错误处理 ----
 
 

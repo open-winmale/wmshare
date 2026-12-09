@@ -5,6 +5,77 @@
 > 本清单由 2026-11-19 消费端盘点产出，均不改现有合同；落地后应在此标记
 > 状态并同步 CHANGELOG 的对应版本段。
 
+## 2026-12-09 extractor 漂移（既有欠账，非 4.27.0 引入）
+
+`python tools/extract_from_scripts.py --check` 报
+`extract drift: ['inventory.json', 'metrics.json']`，`tests/test_drift.py::test_extractor_check_no_drift` 随之红。
+
+**取证**：把 4.27.0 全部改动 stash 后在干净基线上重跑，同样报这两个文件漂移
+——上游 `../script` 已变更、committed 的 `_catalog/generated/` 未重跑提取器，
+与文档门禁批无关。
+
+**处置**：维护者联网/有上游树时重跑 `python tools/extract_from_scripts.py`
+并按 `upstream_rev` 记账（注意 AGENTS.md「生成物不手改」——只能由生成器产出）。
+重跑后 `inventory.json`/`metrics.json` 的 diff 会带上下游新增函数，需同车过
+`validate_catalog.py`（新增的公开面要么收编进域 yaml、要么标 internal）。
+
+**风险**：漂移期间 `validate_catalog.py` 的「不在 inventory」检查对上游新函数无感知，
+新增接口可能绕过「先查目录」纪律；`docs/BACKLOG.md` 的接口计数基线亦以旧
+inventory 为准。
+
+## 2026-12-09 llms-full 体积余量告急（4.27.0 后仅 ~1.3KB）
+
+`llms-full.txt` 实测 753,733 B，预算 `FULL_SIZE_BUDGET = 755_000`（`tools/gen_llms.py:80`），
+余量约 1.3KB。4.26.1 的 HEAD 基线已是 751,369 B（rptdom 公开化批抬升），本批文档
+修订又加 2,364 B。
+
+**处置**：下次需要往里加内容前，先做一次「减负」（`_strip_api_appendix` 的保留区、
+`_function_notes_digest` 的冗长度、或 GUIDE 中与 API.md 重复的段落），否则只能提额。
+提额须在 `FULL_SIZE_BUDGET` 行内注明批次与实测值（既有约定）。
+
+## 2026-12-09 回放夹具覆盖缺口（文档执行闸的 12 个 baseline 块）
+
+`tests/test_docs_code_blocks.py::test_fixture_gap_blocks_are_ratcheted` 的 baseline
+列出 12 个「文档有示例、回放夹具未拍」的块，集中在：
+`fx.*`（rate/history/bars/list）、`us_macro.*`（topics/search/series_meta/points）、
+`macro.reserves*`、`cbond.*`（daily/board/event_list）、`futures.*`（freq="m" 档）、
+港美多市场面（00700/AAPL）、`screener.query`（全市场索引）、
+`statements.income(period="both")` / `statements.indicators`、
+`dividend.rating`（cron 物化 memo）。
+
+**为什么值得补**：这些面当前**没有任何离线形态守护**——夹具返回形态与真实门面
+同构才有「文档照抄能跑」的保证。补齐后棘轮要求从 baseline 删除（只降不增）。
+
+## 2026-12-09 原始库访问隔离（P0 安全）
+
+用户红线：用户不能访问原始库，只能访问清洗库；需要 raw 的场景经服务端脚本转发。
+机制与验收见 `SECURITY.md`「Raw-store isolation」。
+
+**已落地**：内核 `meta.Values.currentScriptPath`（帧栈 Push/Pop 维护 + 函数调用切到
+定义文件）+ `analysis.checkRawStoreAccess`（12 个 store 读入口）+ `xs.read/xs.cat`
+平台源码封堵 + host 侧 `openapigw/raw_access.go`（`sys/raw_access.json`，10 库 × 36
+实现文件，`mode: observe` 灰度）+ 前端 3 处 raw 直读迁移为脚本转发
+（`_daily_reports.xs` / `_report_appoints.xs` / `_today_major_notices.xs`）。
+
+**待办（未闭环）**：
+
+1. **skillhub 直连 Mongo（唯一绕过 kernel 闸门的通道）**：
+   `skills/wm-fin-methodology/scripts/fin_mongo.py:28` 用 `pymongo.MongoClient` 直连
+   `raw__wm_report_extract`，随 pack 分发到用户本地运行。授权表对它无效。处置二选一：
+   给该类脚本配置只读限库凭证（Mongo user 级 `read` 仅限特定库），或改走服务端接口后
+   从 pack 移除。
+2. **公开文档/包内的库名暴露**：`skills/wm-pdf-doc/SKILL.md:76`（`raw__pdf_doc/document`）、
+   `skills/wm-notice-radar/references/lib.md:5`、`skills/wm-fin-methodology/references/lib.md:5`
+   —— 改为「平台 PDF 库」等中性表述，不写库名与集合名。
+3. **`employee/wm-product/catalog.json`** 76 条脚本路径明文（公开 pack）。均为入口脚本
+   （`assets/pages/**`、`web_echo/**`），不含 `sys/**` 实现文件，风险可控；若要彻底收口
+   可改 opaque capability id。
+4. **observe → enforce 切换**：需先跑一轮全量回归确认零误杀（重点：12 个公告类指标
+   `$NO_REDUCTION_*` / `$HAS_BUYBACK_*` 走 memo 求值豁免；notice / pdf_doc / rptdom /
+   skillhub 借道链）。切换只改 `sys/raw_access.json` 的 `mode`，30s 热重载。
+5. **`store.insert/update/upsert` 不在本次闸门内**（走 `storeWriteGranted` 另一套
+   capability 判定），如需对称管控另批评估。
+
 ## 2026-12-09 接口设计对标重整批（4.26.0）后续路线图
 
 重审全文见 `docs/INTERFACE_REVIEW.md`（D0 逐域对标 / D1 锚点三分法 104 条定性 /

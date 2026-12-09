@@ -9,6 +9,107 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.27.0] - 2026-12-09
+
+**文档可信度门禁 + 北交所换码 canonical（新增 `canonical` 字段与执行门禁；无签名/口径变更）**
+
+起因：对标外部项目时复核自身，实证「文档示例抄了就错、CI 全绿」与「北交所旧码
+读冻结档且不报错」两类问题。本版把文档代码块纳入执行门禁，并给离线检索补现行码。
+
+### Added
+
+- **文档代码块双闸门禁**（`tests/test_docs_code_blocks.py`）：
+  - **语法闸**：README / `docs/GUIDE.md` / `docs/SOLUTIONS.md` /
+    `docs/QUICKSTART_EN.md` / `docs/AI.md` 的每个 ```python 块都过
+    `ast.parse(feature_version=(3, 11))`。
+  - **执行闸**：默认用离线回放夹具执行，跑不通必须写 `# noexec: <可复核理由>`
+    显式豁免（拒绝「懒得修」式敷衍：理由 <8 字即失败）。回放夹具未覆盖的块
+    不算示例错，登记在 `test_fixture_gap_blocks_are_ratcheted` 的 baseline，
+    **只降不增**。
+  - 门禁强制 patch `wmshare.Client.from_env()`：文档示例普遍写
+    `wmshare.Client.from_env()`，只注入 `cli` 会让它们构造真实客户端直接联网
+    （实测把免费档每小时配额打爆，HTTP 429）——测试绝不联网。
+- **`symbols_search` / `symbol()` 新增 `canonical`**（仅命中已换码标的时出现）：
+  北交所 2025-10 起 `43/83/87xxx` → `92xxxx`（247 对，**映射非尾 4 规则**）。
+  随包代码表是与生产同源的冻结快照兜底、有意保留旧码行，故离线检索到的是旧码；
+  返回 `canonical` 让调用方拿到可用于取数的现行码。
+- **随包 `_catalog/symbols/merged.cn.json`**：247 对旧→新对照，数据源与生产同源
+  （`ref_info.data.acode`），由维护者同步。文件缺失/损坏时降级为「不提供
+  canonical」，不让目录检索失败。
+- **`docs/GUIDE.md` §2.2、随包 Skill §3** 补「北交所换码：取数用 canonical」
+  说明。
+
+### Fixed
+
+- **文档示例：DataFrame 当 dict 取值（4 处，照抄必报错）**
+  - `docs/GUIDE.md`：`cli.stocks.list()` 返回 DataFrame，示例写 `rows[0]`
+    （→ `KeyError: 0`），改 `rows.iloc[0].to_dict()`。
+  - `docs/GUIDE.md`：`[r["symbol"] for r in cli.stocks.list()]` 迭代 DataFrame
+    得到的是列名，改 `cli.stocks.list()["symbol"].tolist()`。
+  - `docs/GUIDE.md`：`res["data"]["rows"][0]` 同上（screener 的 rows 是
+    DataFrame），改 `.iloc[0].to_dict()`。
+  - `docs/GUIDE.md`：`hk.intl.query_ccass()` 上 `sorted(...)` 迭代 DataFrame，
+    改 `.sort_values(...)`；同块的 `["data"]["points"][0]` 改 `["points"]["pe"].iloc[0]`。
+- **文档示例：返回形态误述（2 处）**
+  - `cli.valuation.hist_stats` 返回信封、统计量在 `data` 下，示例写
+    `st['current']`（→ `KeyError: 'current'`），改 `["data"]`。
+  - `cli.kline.min3s("600519", 600)` 超过 SDK 默认单次上限 500（→ `LimitError`），
+    改 500 并注明「更大需 `Client(max_limit=...)`」。
+- **`tests/test_docs.py` 的 screener 桩返回 list**：与真实 `data.rows` 是
+  DataFrame 的形态不一致，把 README 的错示例焊成绿色。改返回 `pd.DataFrame`——
+  这是「README 有 exec 仍漏错」的根因（该处注释记录过同类事故）。
+
+### Notes
+
+- `docs/GUIDE.md` 与 `docs/SOLUTIONS.md` 的两处「散文误入代码块」（blockquote
+  嵌套、中文正文行）已改为标准写法，语法闸随之生效。
+- `tests/test_docs_code_blocks.py` 的执行闸同时也是一份**回放夹具覆盖度清单**：
+  当前 baseline 的 12 个块对应夹具尚未拍过的门面（`fx.*` / `us_macro.*` /
+  `macro.reserves*` / `cbond.*` / 港美标的面）。补齐夹具后棘轮要求同步收账。
+
+## [4.27.0] - 2026-12-09（同批续：覆盖起点 + 空结果原因）
+
+### Added
+
+- **`coverage_start` 结构化覆盖起点**（域 YAML 字段 → `docs/API.md`「覆盖起点」行
+  → `docs/api_pack.json`）：回答用户「我这个日期查得到吗」。此前这条信息散落在
+  `boundary`/`notes` 散文里，写了约 20 个接口、其余没写，AI 与人都要读中文猜。
+  - `date` 为 `YYYY-MM-DD` 或 `null`；`null` 表示源头无稳定起点，`note` 必须写明
+    原因（`validate_doc_spec` 新规则强制 ≥8 字，「没查过」不是理由）。
+  - 首批 7 个接口：`board.market_breadth` / `board.limit_pool` /
+    `moneyflow.hsgt`（2014-11-17）/ `moneyflow.market`（2026-06-29）/
+    `stocks.suspend_history`（1999 起）/ `cbond.price_steps`（2008-01-02）/
+    `text.cctv_daily`（2016-02-01）。
+  - 棘轮 `test_coverage_start_coverage_does_not_regress` 看住已声明数只增不减。
+- **空 DataFrame 带 `attrs["empty_reason"]="no_data"`**：空结果此前无任何说明，
+  调用方无法区分「这只票确实没有」与「上游/缓存出问题」。只在空表时写，不改变
+  列结构与 `to_dict`（既有下游零影响）。
+
+### Docs
+
+- `docs/FIELD_CONVENTIONS.md` 新增 §5.1（覆盖起点用法）与 §6.1（**硬约束 vs
+  启发式**分级表）：给返回数据写断言前先分清类别——把启发式当硬约束会在数据
+  正确时误报，把硬约束当启发式会放过真缺陷。`units.py` 的 7 条 CHECKS 逐条归类。
+- `docs/INTERFACE_SPEC.md` §5.3 修正口径矛盾：`when_to_use`/`boundary` 原标 SHOULD，
+  而 `validate_doc_spec` 实际硬 FAIL（<3 条即红），统一为 MUST；同时补
+  `coverage_start` 行，并更新已过时的「体积预算约 15KB 余量」（实为约 5.5KB）。
+- `FULL_SIZE_BUDGET` 755K → 760K（实测 754,510B，余量约 5.5K）。**下一批必须先
+  减负再提额**——已在生成器注释与测试注释双边标注。
+
+### Changed（随包目录上游同步）
+
+- `_catalog/generated/` 重跑提取器：`upstream_rev` 9c08d020 → 613ceab9，
+  `function_count` 477 → 479。上游新增两个带 `xs:catalog` 注解的公开面：
+  `notice.query_major_events`（清洗层重大事件 6 族，事件大类由上游 `EVENT_TYPE`
+  给出，**与 `notice.query_by_category` 的 14 类目键不是同一分类体系**）与
+  `pdf_doc.locate_multi`。按「宁缺毋滥」登记进 `DEFERRED_SURFACES`（收编需专批：
+  EC 实测 + 样本 + replay + 域 yaml 契约），**不对外暴露**。
+- 这条同时消除了长期红的 `tests/test_drift.py::test_extractor_check_no_drift`：
+  此前它在维护者本机（上游可见）必红，是 2026-12-09 之前就存在的欠账。
+- `test_readme_documents_inventory_reconciliation` 改为校验「差额各段之和 ==
+  inventory − 对外」，不再要求单一段落写死「N 个 internal helper」——差额构成
+  会随上游变动（internal helper + 待收编公开面），写死会逼人改测试。
+
 ## [4.26.2] - 2026-12-09
 
 **专业版页面补口批：龙虎榜席位明细上公开面 + `indicator.history` 拦截当前时点快照码**
