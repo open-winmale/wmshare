@@ -516,9 +516,9 @@ class _Api:
             raise AttributeError(
                 f"{qualified} 是目录标注的内部辅助（internal: true），2.0 起不经属性直达；"
                 f"确需调用请 cli.call({qualified!r}, ...)，或查 docs/API.md 附录")
-        # 内部命名空间（INTERNAL_CATALOG_NS，如 rptdom）整域同办：否则
-        # cli.statements.statement(_years/_compare/_tree) 会经本动态透传绕过
-        # Client 层的拦截，把内部函数又漏回给用户（2026-11-25 审计实证）。
+        # 内部命名空间（INTERNAL_CATALOG_NS）整域同办：否则 cli.statements.* 的
+        # 动态透传会把内部函数漏回给用户（2026-11-25 审计实证；机制为未来内部域
+        # 保留——2026-12-09 起 rptdom 已移出该集合对外公开，经 cli.rptdom.* 直达）。
         if is_internal_name(qualified):
             raise AttributeError(
                 f"{qualified} 属于内部命名空间，不经属性直达；"
@@ -1542,6 +1542,30 @@ class CbondApi(_Api):
         outs = G.render_all(fa, out_dir, date=d,
                             klines=klines or payload.get("featured_klines"))
         return {k: str(v) for k, v in outs.items()}
+
+    def report(self, as_of: str | None = None, top_n: int = 20,
+               budget: int = 60, out_dir: str = "figs",
+               campaign: str | None = None) -> dict[str, Any]:
+        """一键日更成稿（单跳）：跑 ``daily()`` → ``article()`` → ``figures()`` 串完。
+
+        免两跳动线：此前成稿要先 ``daily()`` 拿事实包再喂给
+        ``article(payload)``/``figures(payload, out_dir)``——本方法内部把三步
+        串完，返回 ``{payload, article, figures, date, campaign}``（payload 与
+        ``daily()`` 同构，可复用给下游自定义加工）。需要 matplotlib：
+        ``pip install "wmshare[figures]"``；EC 成本 ≈``daily()`` 一期（成稿/
+        出图为纯本地 CPU，不计 EC）。
+
+        :param as_of: 期望的快照日 ``YYYY-MM-DD``（缺省取面板自带 asOf）
+        :param top_n: 榜单条数
+        :param budget: 单期请求上限
+        :param out_dir: 图片输出目录（不存在则创建）
+        :param campaign: UTM campaign（缺省 ``day{date}cb``）
+        """
+        payload = self.daily(as_of=as_of, top_n=top_n, budget=budget)
+        art = self.article(payload, campaign=campaign, fig_dir=out_dir)
+        figs = self.figures(payload, out_dir)
+        return {"payload": payload, "article": art, "figures": figs,
+                "date": art.get("date"), "campaign": art.get("campaign")}
 
     def terms(self, symbol: str) -> Any:
         """单只转债的条款档案（15 字段 dict：下修/强赎/回售条款原文 + 三级评级 + 担保）。
@@ -2934,7 +2958,10 @@ class StatementsApi(_Api):
         财报质量筛查场景：把审计意见作为选票/排雷的过滤条件（非标意见年份
         识别）。按报告期对齐的年轴口径（Q4 年轴，MAP ``{年份: 审计意见}``）；
         仅 cn（A 股），与三表门面不同——不接 hk/us。逐科目深研（附注/会计
-        政策）用 ``notes()``/``policies()``，先用 ``notes_index()`` 探覆盖。
+        政策）用 ``notes()``/``policies()``；``notes_index()`` 是可选的覆盖
+        发现层（例行点查不需要先跑它）。深研域（提取口径宽表/附注/经营域）
+        2026-12-09 起公开为 ``cli.rptdom.*``——与 ``cli.statements`` 认证
+        三表口径分离，勿混用。
         """
         return self._c.call("rptdom.statement_audit", sym=symbol)
 
@@ -2976,14 +3003,16 @@ class StatementsApi(_Api):
         （``MFNS``/``IO``/``PPE``，``$MFNS`` 指标码写法亦可，脚本内剥 `$`）
         也认科目中文名（如"货币资金"，脚本内按目录双匹配）；``period``
         缺省取该科目
-        最新期（脚本内解析，单次请求）。**成本注意（实测 2026-11-26）**：
-        显式传 ``period`` ≈1.4 万 EC；缺省期需先跑全量角标解析 ≈68 万
-        EC——例行查询请显式给期。覆盖面先用 :meth:`notes_index` 探明。
+        最新期（脚本内解析，单次请求）。**成本注意（2026-12-09 降本）**：
+        显式传 ``period`` ≈1.4 万 EC；缺省期先按最近 4 个法定报告期候选点查
+        （≈1.5-6 万 EC），全部 miss 才回落全量角标扫描（语义与显式解析
+        一致）——例行查询仍建议显式给期（最省且最确定）。覆盖面可用
+        :meth:`notes_index` 探明（可选发现层，非前置步骤）。
         本方法为组合门面，不经过目录合同的单位换算与量级守护层。
 
         :param symbol: 6 位 A 股代码（附注库仅覆盖 A 股）
         :param code: 科目目录代码（如 MFNS/$MFNS/IO/PPE）或科目中文名
-        :param period: 报告期 YYYY-MM-DD（年报/半年报档）；缺省取该科目最新期（成本 50×，见上）
+        :param period: 报告期 YYYY-MM-DD（年报/半年报档）；缺省取该科目最新期（候选期点查+保底解析，见上）
         """
         from wmshare._stmt_xs import build_notes_xs
 
@@ -3006,7 +3035,8 @@ class StatementsApi(_Api):
 
         行 ``{code, cn, period}``（code 升序、期内 period 降序）。periods
         为各提取车道的并集（上游按期过滤会误丢存量期，故角标不过滤车道）。
-        查明细（:meth:`notes`）前先用本方法探明覆盖，避免对未入库科目空跑。
+        **定位：可选的覆盖发现层**——:meth:`notes` 缺省期已内置候选期解析，
+        例行点查不需要先跑本方法；批量摸底某司全部已入库科目/期次时才用。
         **成本注意（实测 2026-11-26）**：全量角标扫描聚合 ≈97 万 EC/次
         （600519=742 行），接近沙箱计算上限——勿在循环/并发里调用；
         日常点查直接 :meth:`notes` 显式传期即可。
@@ -7124,7 +7154,9 @@ class FuturesApi(_Api):
 # 不登记 FRIENDLY_INDEX（那张表是「核心接口 ↔ 底层目录函数」的一一映射）；
 # 文档在 docs/API.md 的「组合接口」小节单独成文。
 COMPOSITE_METHODS: dict[str, set[str]] = {
-    "cbond": {"daily", "article", "figures"},
+    # 4.25：report 一跳门面（daily→article→figures 串完）入册；daily/article/
+    # figures 保持独立面（复用既有事实包的消费者仍可分步调）
+    "cbond": {"daily", "article", "figures", "report"},
     "backtest": {"run"},
     "statements": {"balance", "income", "cashflow", "indicators",
                    # 4.4：财报深研提取库（附注明细/覆盖角标/会计政策卡，
@@ -7802,6 +7834,7 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("cbond", "daily"): "双低组合与成稿",
     ("cbond", "article"): "双低组合与成稿",
     ("cbond", "figures"): "双低组合与成稿",
+    ("cbond", "report"): "双低组合与成稿",
     # ---- 指数 ----
     ("index", "keys"): "指数行情与键目录",
     ("index", "universe_keys"): "指数行情与键目录",

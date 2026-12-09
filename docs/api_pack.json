@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 247,
-    "composite": 23,
-    "docs_visible": 247,
+    "core": 251,
+    "composite": 24,
+    "docs_visible": 252,
     "variants": 21,
     "domains": 34,
     "categories": [
@@ -25,14 +25,14 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 256,
-    "sampled": 270,
+    "test_ready": 268,
+    "sampled": 275,
     "samples_provenance": {
       "captured_at": "2026-12-09",
       "credentials": "maintainer",
-      "total_ec": 4741275.0,
-      "ok": 274,
-      "total": 274,
+      "total_ec": 4729740.0,
+      "ok": 275,
+      "total": 275,
       "sandbox_blocked": 0
     }
   },
@@ -3993,6 +3993,127 @@
           }
         },
         {
+          "key": "moneyflow.last",
+          "ns": "moneyflow",
+          "method": "last",
+          "cn": "最新资金流",
+          "composite": false,
+          "group": "资金流向",
+          "desc": "最新一行资金流（date/net_mf/elg_net/lg_net/md_net/sm_net），无数据返回 None。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位裸码"
+            }
+          ],
+          "intro": [
+            "经规范化序列取最新一行，字段与 `bars()` 一致；`_raw=True` 时返回 store 原始行（净流入嵌在 props 下）。"
+          ],
+          "returns": {
+            "kind": "object",
+            "desc": null,
+            "fields": [
+              {
+                "name": "sas",
+                "type": "string",
+                "unit": null,
+                "desc": "报告期"
+              },
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "交易日"
+              },
+              {
+                "name": "net_mf",
+                "type": "float",
+                "unit": null,
+                "desc": "主力净流入（元）"
+              },
+              {
+                "name": "elg_net",
+                "type": "float",
+                "unit": null,
+                "desc": "超大单净流入（元）"
+              },
+              {
+                "name": "lg_net",
+                "type": "float",
+                "unit": null,
+                "desc": "大单净流入（元）"
+              },
+              {
+                "name": "md_net",
+                "type": "float",
+                "unit": null,
+                "desc": "中单净流入（元）"
+              },
+              {
+                "name": "sm_net",
+                "type": "float",
+                "unit": null,
+                "desc": "小单净流入（元）"
+              },
+              {
+                "name": "source",
+                "type": "string",
+                "unit": null,
+                "desc": "数据来源（store=日更落库）"
+              }
+            ]
+          },
+          "notes": [],
+          "when_to_use": [
+            "这只票最近的主力资金净流入",
+            "超大单/大单净额历史",
+            "个股资金流趋势"
+          ],
+          "boundary": "要看全市场/板块资金流用 cli.moneyflow.board；沪深港通用 cli.moneyflow.hsgt。",
+          "docs_visible": true,
+          "example": "cli.moneyflow.last(\"600519\")",
+          "test": {
+            "kwargs": {
+              "symbol": "600519"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "__r := moneyflow.query_bars(\"600519\", 1)",
+                "return moneyflow.fmt_maps(__r)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "moneyflow.last",
+            "kwargs": {
+              "symbol": "600519"
+            },
+            "ec": 120.0,
+            "result": {
+              "date": "2026-12-02",
+              "elg_net": 578902400,
+              "lg_net": -741283000,
+              "md_net": 162429700,
+              "net_mf": 1052969800,
+              "sas": "2026:D336",
+              "sm_net": -49100,
+              "source": "store"
+            },
+            "captured_at": "2026-12-05"
+          }
+        },
+        {
           "key": "moneyflow.valid",
           "ns": "moneyflow",
           "method": "valid",
@@ -4772,7 +4893,24 @@
           "boundary": "2014-11-17 起日频序列、金额统一为元（服务端已将原值百万元 ×1e6）；口径切换警戒：2024-08-19 起交易所停止披露北向每日净买入额、改披露成交总额（2024-08-16 为最后一日净流入）；2016-12-05 前深股通/港股通（深）未开通对应列 nil 不补 0。",
           "docs_visible": true,
           "example": "cli.moneyflow.hsgt(limit=5)",
-          "test": null,
+          "test": {
+            "kwargs": {
+              "limit": 5
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return moneyflow.hsgt(\"\", \"\", 5)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
           "sample": {
             "key": "moneyflow.hsgt",
             "kwargs": {
@@ -4971,7 +5109,24 @@
           "boundary": "2026-06-29 起日频落库的大盘级序列（非个股）；率=小数、金额=元（服务端已归一）；行不变量 net_amount==elg_net+lg_net（主力=超大单+大单，全库 108 日精确恒等）。",
           "docs_visible": true,
           "example": "cli.moneyflow.market(limit=5)",
-          "test": null,
+          "test": {
+            "kwargs": {
+              "limit": 5
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return moneyflow.market(\"\", \"\", 5)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
           "sample": {
             "key": "moneyflow.market",
             "kwargs": {
@@ -5109,7 +5264,7 @@
             }
           ],
           "intro": [
-            "看个股信用杠杆热度与收敛趋势的场景：融资买入/偿还/余额、融券卖出/ 偿还/余量逐日行表（金额=元、量=股，date 升序）。只要最新一日取 `query(symbol, limit=1)` 末行；市场整体两融水位用 `market_summary()`； 判断某票是否在两融标的名单用 `universe()`。仅 A 股（沪深交易所两融披露口径）。"
+            "看个股信用杠杆热度与收敛趋势的场景：融资买入/偿还/余额、融券卖出/ 偿还/余量逐日行表（金额=元、量=股，date 升序）。只要最新一日用 `latest()`；市场整体两融水位用 `market_summary()`；判断某票是否 在两融标的名单用 `universe()`。仅 A 股（沪深交易所两融披露口径）。"
           ],
           "returns": {
             "kind": "array",
@@ -5287,6 +5442,123 @@
                 "trade_date": "2026-12-01"
               }
             ],
+            "captured_at": "2026-12-05"
+          }
+        },
+        {
+          "key": "margin.latest",
+          "ns": "margin",
+          "method": "latest",
+          "cn": "最新两融单行",
+          "composite": false,
+          "group": "融资融券",
+          "desc": "最新一日两融单行，字段同 ``query()``。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位 A 股裸码（自动归一前缀/后缀）"
+            }
+          ],
+          "intro": [
+            "盘后快查「该票当前融资余额/融券余量」的单点场景：免翻历史行表， 一次请求拿最新披露日一行（dict）。要趋势（余额升降、杠杆收敛） 用 `query()` 拉序列；市场级汇总用 `market_summary()`。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "trade_date",
+                "type": "string",
+                "unit": null,
+                "desc": "交易日期"
+              },
+              {
+                "name": "fin_buy_amt",
+                "type": "float",
+                "unit": null,
+                "desc": "融资买入额(元)"
+              },
+              {
+                "name": "fin_repay_amt",
+                "type": "float",
+                "unit": null,
+                "desc": "融资偿还额(元)"
+              },
+              {
+                "name": "fin_balance",
+                "type": "float",
+                "unit": null,
+                "desc": "融资余额(元)"
+              },
+              {
+                "name": "loan_sell_vol",
+                "type": "float",
+                "unit": null,
+                "desc": "融券卖出量(股)"
+              },
+              {
+                "name": "loan_repay_vol",
+                "type": "float",
+                "unit": null,
+                "desc": "融券偿还量(股)"
+              },
+              {
+                "name": "loan_balance",
+                "type": "float",
+                "unit": null,
+                "desc": "融券余量(股)"
+              }
+            ]
+          },
+          "notes": [],
+          "when_to_use": [
+            "最新一日两融单行",
+            "单票两融速览",
+            "融资余额当前值"
+          ],
+          "boundary": "最新一行、字段同 query；序列用 query。",
+          "docs_visible": true,
+          "example": "cli.margin.latest(\"600519\")",
+          "test": {
+            "kwargs": {
+              "symbol": "600519"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "__r := margin.latest(\"600519\")",
+                "return margin.fmt_maps(__r)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "margin.latest",
+            "kwargs": {
+              "symbol": "600519"
+            },
+            "ec": 182.0,
+            "result": {
+              "fin_balance": 14451232459,
+              "fin_buy_amt": 416162660,
+              "fin_repay_amt": 374483340,
+              "loan_balance": 336867097,
+              "loan_repay_vol": 2100,
+              "loan_sell_vol": 6300,
+              "secucode": "600519.SH",
+              "security_code": "600519",
+              "security_name": "贵州茅台",
+              "trade_date": "2026-12-01"
+            },
             "captured_at": "2026-12-05"
           }
         },
@@ -17403,6 +17675,1618 @@
             },
             "captured_at": "2026-12-05"
           }
+        },
+        {
+          "key": "cbond.report",
+          "ns": "cbond",
+          "method": "report",
+          "cn": "一键日更成稿",
+          "composite": true,
+          "group": "双低组合与成稿",
+          "desc": "一键日更成稿（单跳）：跑 ``daily()`` → ``article()`` → ``figures()`` 串完。",
+          "params": [
+            {
+              "name": "as_of",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "期望的快照日 ``YYYY-MM-DD``（缺省取面板自带 asOf）"
+            },
+            {
+              "name": "top_n",
+              "type": "integer",
+              "required": false,
+              "default": "20",
+              "desc": "榜单条数"
+            },
+            {
+              "name": "budget",
+              "type": "integer",
+              "required": false,
+              "default": "60",
+              "desc": "单期请求上限"
+            },
+            {
+              "name": "out_dir",
+              "type": "string",
+              "required": false,
+              "default": "'figs'",
+              "desc": "图片输出目录（不存在则创建）"
+            },
+            {
+              "name": "campaign",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "UTM campaign（缺省 ``day{date}cb``）"
+            }
+          ],
+          "intro": [
+            "免两跳动线：此前成稿要先 `daily()` 拿事实包再喂给 `article(payload)`/`figures(payload, out_dir)`——本方法内部把三步 串完，返回 `{payload, article, figures, date, campaign}`（payload 与 `daily()` 同构，可复用给下游自定义加工）。需要 matplotlib： `pip install \"wmshare[figures]\"`；EC 成本 ≈`daily()` 一期（成稿/ 出图为纯本地 CPU，不计 EC）。"
+          ],
+          "returns": {
+            "kind": "object",
+            "desc": "{payload, article, figures, date, campaign}（一键日更成稿：payload=daily() 同构事实包，article/figures 见各自面）",
+            "fields": []
+          },
+          "notes": [],
+          "docs_visible": true,
+          "example": null,
+          "test": null,
+          "sample": {
+            "key": "cbond.report",
+            "kwargs": {
+              "top_n": 10
+            },
+            "ec": 36.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "683bbab06c79",
+            "result": {
+              "payload": {
+                "source": "wmshare",
+                "source_id": "wmshare:cb-daily-facts:2026-12-08",
+                "date": "2026-12-08",
+                "rules_version": "wmshare-cb-v1",
+                "facts": [
+                  {
+                    "subject": "美锦转债",
+                    "window": "快照",
+                    "as_of": "2026-12-08",
+                    "sources": [
+                      "wmshare:cb-daily:2026-12-08"
+                    ],
+                    "used_in": [
+                      "双低榜"
+                    ],
+                    "id": "price_127061",
+                    "metric": "cb_price",
+                    "value_text": "84.62",
+                    "value_num": 84.62,
+                    "unit": "元",
+                    "status": "SINGLE_SOURCE"
+                  },
+                  {
+                    "subject": "美锦转债",
+                    "window": "快照",
+                    "as_of": "2026-12-08",
+                    "sources": [
+                      "wmshare:cb-daily:2026-12-08"
+                    ],
+                    "used_in": [
+                      "双低榜"
+                    ],
+                    "id": "prem_127061",
+                    "metric": "cb_premium_pct",
+                    "value_text": "5.29%",
+                    "value_num": 5.29,
+                    "unit": "percent",
+                    "status": "SINGLE_SOURCE",
+                    "note": "premiumRatio 为百分比数值，×100 展示；负值为折价"
+                  },
+                  {
+                    "subject": "美锦转债",
+                    "window": "快照",
+                    "as_of": "2026-12-08",
+                    "sources": [
+                      "wmshare:cb-daily:2026-12-08"
+                    ],
+                    "used_in": [
+                      "双低榜"
+                    ],
+                    "id": "cv_127061",
+                    "metric": "cb_convert_value",
+                    "value_text": "81.27",
+                    "value_num": 81.27,
+                    "unit": "元",
+                    "status": "SINGLE_SOURCE"
+                  },
+                  {
+                    "subject": "美锦转债",
+                    "window": "快照",
+                    "as_of": "2026-12-08",
+                    "sources": [
+                      "wmshare:cb-daily:2026-12-08"
+                    ],
+                    "used_in": [
+                      "双低榜"
+                    ],
+                    "id": "rm_127061",
+                    "metric": "cb_remain_size",
+                    "value_text": "27.74",
+                    "value_num": 27.74,
+                    "unit": "亿元",
+                    "status": "SINGLE_SOURCE"
+                  },
+                  {
+                    "subject": "国泰转债",
+                    "window": "快照",
+                    "as_of": "2026-12-08",
+                    "sources": [
+                      "wmshare:cb-daily:2026-12-08"
+                    ],
+                    "used_in": [
+                      "双低榜"
+                    ],
+                    "id": "price_127040",
+                    "metric": "cb_price",
+                    "value_text": "111.66",
+                    "value_num": 111.66,
+                    "unit": "元",
+                    "status": "SINGLE_SOURCE"
+                  },
+                  {
+                    "subject": "国泰转债",
+                    "window": "快照",
+                    "as_of": "2026-12-08",
+                    "sources": [
+                      "wmshare:cb-daily:2026-12-08"
+                    ],
+                    "used_in": [
+                      "双低榜"
+                    ],
+                    "id": "prem_127040",
+                    "metric": "cb_premium_pct",
+                    "value_text": "7.30%",
+                    "value_num": 7.3,
+                    "unit": "percent",
+                    "status": "SINGLE_SOURCE",
+                    "note": "premiumRatio 为百分比数值，×100 展示；负值为折价"
+                  }
+                ],
+                "derived": [
+                  {
+                    "subject": "美锦转债",
+                    "window": "快照",
+                    "as_of": "2026-12-08",
+                    "sources": [
+                      "wmshare:cb-daily:2026-12-08"
+                    ],
+                    "used_in": [
+                      "双低榜",
+                      "温度计"
+                    ],
+                    "id": "dl_127061",
+                    "metric": "cb_double_low",
+                    "value_text": "89.91",
+                    "value_num": 89.91,
+                    "unit": "元+%",
+                    "status": "DERIVED"
+                  },
+                  {
+                    "subject": "美锦转债",
+                    "window": "快照",
+                    "as_of": "2026-12-08",
+                    "sources": [
+                      "wmshare:cb-daily:2026-12-08"
+                    ],
+                    "used_in": [
+                      "双低榜",
+                      "债性分类"
+                    ],
+                    "id": "ytm_127061",
+                    "metric": "cb_ytm_after_tax",
+                    "value_text": "31.49%",
+                    "value_num": 31.49,
+                    "unit": "percent",
+                    "status": "DERIVED",
+                    "note": "分年票息表 + 到期赎回价，税后 IRR"
+                  },
+                  {
+                    "subject": "美锦转债",
+                    "window": "快照",
+                    "as_of": "2026-12-08",
+                    "sources": [
+                      "wmshare:cb-daily:2026-12-08"
+                    ],
+                    "used_in": [
+                      "双低榜"
+                    ],
+                    "id": "ytmf_127061",
+                    "metric": "cb_ytm_floor",
+                    "value_text": "15.66%",
+                    "value_num": 15.66,
+                    "unit": "percent",
+                    "status": "DERIVED",
+                    "note": "下限口径（赎回价按面值 100），与估算口径并列可见"
+                  },
+                  {
+                    "subject": "美锦转债",
+                    "window": "快照",
+                    "as_of": "2026-12-08",
+                    "sources": [
+                      "wmshare:cb-daily:2026-12-08"
+                    ],
+                    "used_in": [
+                      "双低榜",
+                      "口径对照"
+                    ],
+                    "id": "ytmpre_127061",
+                    "metric": "cb_ytm_pretax",
+                    "value_text": "32.49%",
+                    "value_num": 32.49,
+                    "unit": "percent",
+                    "status": "DERIVED",
+                    "note": "税前口径（不扣利息税），仅用于与第三方「到期税前收益」对照"
+                  },
+                  {
+                    "subject": "美锦转债",
+                    "window": "快照",
+                    "as_of": "2026-12-08",
+                    "sources": [
+                      "wmshare:cb-daily:2026-12-08"
+                    ],
+                    "used_in": [
+                      "双低榜",
+                      "债底"
+                    ],
+                    "id": "pv_127061",
+                    "metric": "cb_pure_bond_value",
+                    "value_text": "121.02",
+                    "value_num": 121.02,
+                    "unit": "元",
+                    "status": "DERIVED",
+                    "note": "统一中债 AAA 曲线（中短期票据）按剩余年限插值贴现票息与赎回价，票息不扣利息税；无评级输入，评级更低的债真实债底低于本值"
+                  },
+                  {
+                    "subject": "美锦转债",
+                    "window": "快照",
+                    "as_of": "2026-12-08",
+                    "sources": [
+                      "wmshare:cb-daily:2026-12-08"
+                    ],
+                    "used_in": [
+                      "债底"
+                    ],
+                    "id": "pvg_127061",
+                    "metric": "cb_pure_bond_value_gov",
+                    "value_text": "121.48",
+                    "value_num": 121.48,
+                    "unit": "元",
+                    "status": "DERIVED",
+                    "note": "同一现金流按国债曲线贴现，是债底的上界"
+                  }
+                ],
+                "gates": {
+                  "rules_version": "wmshare-cb-v1",
+                  "baseN": 317,
+                  "passedN": 262,
+                  "excludedN": 55,
+                  "sumRuleHits": 55,
+                  "ruleHits": {
+                    "g1_no_price": 4,
+                    "g3_met15": 24,
+                    "g3_redeem": 1,
+                    "g2_st": 5,
+                    "g3_near_expiry": 18,
+                    "g1_expired": 3
+                  },
+                  "ruleLabel": {
+                    "g1_expired": "G1 到期未摘牌",
+                    "g1_no_price": "G1 无有效报价",
+                    "g1_no_size": "G1 剩余规模为 0",
+                    "g2_st": "G2 正股 ST/退市风险",
+                    "g3_redeem": "G3 已公告强赎",
+                    "g3_met15": "G3 已满足强赎条件",
+                    "g3_near_expiry": "G3 剩余年限 <0.5 年"
+                  },
+                  "excluded": [
+                    {
+                      "bondCode": "113712",
+                      "bondName": "圣晖转债",
+                      "doubleLow": null,
+                      "price": null,
+                      "gateReasons": [
+                        "g1_no_price"
+                      ],
+                      "gateHits": [
+                        {
+                          "reason": "g1_no_price",
+                          "detail": "无有效报价"
+                        }
+                      ],
+                      "reason": "g1_no_price",
+                      "reasonLabel": "G1 无有效报价",
+                      "detail": "无有效报价"
+                    },
+                    {
+                      "bondCode": "113704",
+                      "bondName": "春风转债",
+                      "doubleLow": 184.874,
+                      "price": 161.424,
+                      "gateReasons": [
+                        "g3_met15"
+                      ],
+                      "gateHits": [
+                        {
+                          "reason": "g3_met15",
+                          "detail": "已满足强赎条件 16/30"
+                        }
+                      ],
+                      "reason": "g3_met15",
+                      "reasonLabel": "G3 已满足强赎条件",
+                      "detail": "已满足强赎条件 16/30"
+                    },
+                    {
+                      "bondCode": "118064",
+                      "bondName": "联瑞转债",
+                      "doubleLow": 294.029,
+                      "price": 248.129,
+                      "gateReasons": [
+                        "g3_met15"
+                      ],
+                      "gateHits": [
+                        {
+                          "reason": "g3_met15",
+                          "detail": "已满足强赎条件 30/30"
+                        }
+                      ],
+                      "reason": "g3_met15",
+                      "reasonLabel": "G3 已满足强赎条件",
+                      "detail": "已满足强赎条件 30/30"
+                    },
+                    {
+                      "bondCode": "118058",
+                      "bondName": "微导转债",
+                      "doubleLow": 323.733,
+                      "price": 284.853,
+                      "gateReasons": [
+                        "g3_met15"
+                      ],
+                      "gateHits": [
+                        {
+                          "reason": "g3_met15",
+                          "detail": "已满足强赎条件 30/30"
+                        }
+                      ],
+                      "reason": "g3_met15",
+                      "reasonLabel": "G3 已满足强赎条件",
+                      "detail": "已满足强赎条件 30/30"
+                    },
+                    {
+                      "bondCode": "127110",
+                      "bondName": "广核转债",
+                      "doubleLow": 134.842,
+                      "price": 134.552,
+                      "gateReasons": [
+                        "g3_redeem",
+                        "g3_met15",
+                        "g3_near_expiry"
+                      ],
+                      "gateHits": [
+                        {
+                          "reason": "g3_redeem",
+                          "detail": "已公告强赎（2026-12-08）"
+                        },
+                        {
+                          "reason": "g3_met15",
+                          "detail": "已满足强赎条件 20/30"
+                        },
+                        {
+                          "reason": "g3_near_expiry",
+                          "detail": "剩余 0.06 年，价格 134.55 元——持有到期为负收益"
+                        }
+                      ],
+                      "reason": "g3_redeem",
+                      "reasonLabel": "G3 已公告强赎",
+                      "detail": "已公告强赎（2026-12-08）"
+                    },
+                    {
+                      "bondCode": "118056",
+                      "bondName": "路维转债",
+                      "doubleLow": 219.87,
+                      "price": 188.0,
+                      "gateReasons": [
+                        "g3_met15"
+                      ],
+                      "gateHits": [
+                        {
+                          "reason": "g3_met15",
+                          "detail": "已满足强赎条件 22/30"
+                        }
+                      ],
+                      "reason": "g3_met15",
+                      "reasonLabel": "G3 已满足强赎条件",
+                      "detail": "已满足强赎条件 22/30"
+                    }
+                  ],
+                  "byReason": {
+                    "g1_no_price": [
+                      {
+                        "bondCode": "113712",
+                        "bondName": "圣晖转债",
+                        "detail": "无有效报价"
+                      },
+                      {
+                        "bondCode": "127033",
+                        "bondName": "中装转2",
+                        "detail": "无有效报价"
+                      },
+                      {
+                        "bondCode": "404005",
+                        "bondName": "普利退债",
+                        "detail": "无有效报价"
+                      },
+                      {
+                        "bondCode": "127027",
+                        "bondName": "能化转债",
+                        "detail": "无有效报价"
+                      }
+                    ],
+                    "g3_met15": [
+                      {
+                        "bondCode": "113704",
+                        "bondName": "春风转债",
+                        "detail": "已满足强赎条件 16/30"
+                      },
+                      {
+                        "bondCode": "118064",
+                        "bondName": "联瑞转债",
+                        "detail": "已满足强赎条件 30/30"
+                      },
+                      {
+                        "bondCode": "118058",
+                        "bondName": "微导转债",
+                        "detail": "已满足强赎条件 30/30"
+                      },
+                      {
+                        "bondCode": "118056",
+                        "bondName": "路维转债",
+                        "detail": "已满足强赎条件 22/30"
+                      },
+                      {
+                        "bondCode": "123255",
+                        "bondName": "鼎龙转债",
+                        "detail": "已满足强赎条件 30/30"
+                      },
+                      {
+                        "bondCode": "118051",
+                        "bondName": "皓元转债",
+                        "detail": "已满足强赎条件 30/30"
+                      }
+                    ],
+                    "g3_redeem": [
+                      {
+                        "bondCode": "127110",
+                        "bondName": "广核转债",
+                        "detail": "已公告强赎（2026-12-08）"
+                      }
+                    ],
+                    "g2_st": [
+                      {
+                        "bondCode": "127093",
+                        "bondName": "章鼓转债",
+                        "detail": "正股 ST章鼓 为风险警示/退市整理"
+                      },
+                      {
+                        "bondCode": "110092",
+                        "bondName": "三房转债",
+                        "detail": "正股 *ST三房 为风险警示/退市整理"
+                      },
+                      {
+                        "bondCode": "118027",
+                        "bondName": "宏图转债",
+                        "detail": "正股 *ST航图 为风险警示/退市整理"
+                      },
+                      {
+                        "bondCode": "123157",
+                        "bondName": "科蓝转债",
+                        "detail": "正股 ST科蓝 为风险警示/退市整理"
+                      },
+                      {
+                        "bondCode": "110081",
+                        "bondName": "闻泰转债",
+                        "detail": "正股 *ST闻泰 为风险警示/退市整理"
+                      }
+                    ],
+                    "g3_near_expiry": [
+                      {
+                        "bondCode": "123114",
+                        "bondName": "三角转债",
+                        "detail": "剩余 0.46 年，价格 117.11 元——持有到期为负收益"
+                      },
+                      {
+                        "bondCode": "111000",
+                        "bondName": "起帆转债",
+                        "detail": "剩余 0.46 年，价格 124.98 元——持有到期为负收益"
+                      },
+                      {
+                        "bondCode": "127034",
+                        "bondName": "绿茵转债",
+                        "detail": "剩余 0.39 年，价格 112.81 元——持有到期为负收益"
+                      },
+                      {
+                        "bondCode": "113048",
+                        "bondName": "晶科转债",
+                        "detail": "剩余 0.37 年，价格 109.35 元——持有到期为负收益"
+                      },
+                      {
+                        "bondCode": "123113",
+                        "bondName": "仙乐转债",
+                        "detail": "剩余 0.36 年，价格 111.99 元——持有到期为负收益"
+                      },
+                      {
+                        "bondCode": "123109",
+                        "bondName": "昌红转债",
+                        "detail": "剩余 0.31 年，价格 123.89 元——持有到期为负收益"
+                      }
+                    ],
+                    "g1_expired": [
+                      {
+                        "bondCode": "113575",
+                        "bondName": "东时转债",
+                        "detail": "到期日 2026-04-09 已过、仍在快照（未摘牌/未兑付）"
+                      },
+                      {
+                        "bondCode": "404002",
+                        "bondName": "搜特退债",
+                        "detail": "到期日 2024-08-07 已过、仍在快照（未摘牌/未兑付）"
+                      },
+                      {
+                        "bondCode": "128044",
+                        "bondName": "岭南转债",
+                        "detail": "到期日 2024-08-14 已过、仍在快照（未摘牌/未兑付）"
+                      }
+                    ]
+                  }
+                },
+                "states": [
+                  {
+                    "bondCode": "113712",
+                    "bondName": "圣晖转债",
+                    "price": null,
+                    "premium_pct": 16.74,
+                    "double_low": null,
+                    "call_state": "未触发",
+                    "call_state_key": "idle",
+                    "call_hits": null,
+                    "call_window": 30,
+                    "days_to_call_15": null,
+                    "no_redeem_since": "",
+                    "no_redeem_days": null,
+                    "reset_state": "无",
+                    "reset_state_key": "none",
+                    "reset_floor": null,
+                    "reset_meeting": "nan",
+                    "days_to_meeting": null,
+                    "days_to_expire": 2177,
+                    "years_to_expire": 5.96,
+                    "remain_size_yi": 5.5,
+                    "stock_tl_rate_pct": null,
+                    "near_expiry": false,
+                    "redeem_dist_pct": 51.8,
+                    "gate_reasons": [
+                      "g1_no_price"
+                    ],
+                    "passed_gate": false,
+                    "is_st": false,
+                    "stockCode": "603163",
+                    "stockName": "圣晖集成",
+                    "ytm": null,
+                    "ytm_floor": null,
+                    "ytm_basis": null,
+                    "ytm_pretax": null,
+                    "pv_bond": 104.371,
+                    "pv_bond_gov": 106.068,
+                    "pv_bond_basis": "schedule",
+                    "floor_buffer_pct": null,
+                    "convert_price": 66.46,
+                    "redeem_trig": 86.4,
+                    "resale_trig": 46.52,
+                    "resale_window": "not_yet",
+                    "put_dist_pct": null,
+                    "reset_floor_used": null,
+                    "reset_floor_src": "",
+                    "reset_room_pct": null,
+                    "issue_scale_yi": 5.5,
+                    "convert_progress_pct": 0.0,
+                    "amount_wan": null,
+                    "turnover_pct": null,
+                    "vol_20d": null,
+                    "nature": "平衡"
+                  },
+                  {
+                    "bondCode": "111027",
+                    "bondName": "百龙转债",
+                    "price": 138.701,
+                    "premium_pct": 47.78,
+                    "double_low": 186.481,
+                    "call_state": "未触发",
+                    "call_state_key": "idle",
+                    "call_hits": null,
+                    "call_window": 30,
+                    "days_to_call_15": null,
+                    "no_redeem_since": "",
+                    "no_redeem_days": null,
+                    "reset_state": "无",
+                    "reset_state_key": "none",
+                    "reset_floor": null,
+                    "reset_meeting": "nan",
+                    "days_to_meeting": null,
+                    "days_to_expire": 2170,
+                    "years_to_expire": 5.95,
+                    "remain_size_yi": 7.48,
+                    "stock_tl_rate_pct": null,
+                    "near_expiry": false,
+                    "redeem_dist_pct": 37.3,
+                    "gate_reasons": [],
+                    "passed_gate": true,
+                    "is_st": false,
+                    "stockCode": "605016",
+                    "stockName": "百龙创园",
+                    "ytm": -3.21,
+                    "ytm_floor": -4.64,
+                    "ytm_basis": "schedule",
+                    "ytm_pretax": -3.06,
+                    "pv_bond": 104.397,
+                    "pv_bond_gov": 106.091,
+                    "pv_bond_basis": "schedule",
+                    "floor_buffer_pct": 24.7,
+                    "convert_price": 19.42,
+                    "redeem_trig": 25.25,
+                    "resale_trig": 13.59,
+                    "resale_window": "not_yet",
+                    "put_dist_pct": null,
+                    "reset_floor_used": null,
+                    "reset_floor_src": "",
+                    "reset_room_pct": null,
+                    "issue_scale_yi": 7.48,
+                    "convert_progress_pct": 0.0,
+                    "amount_wan": 2017.53,
+                    "turnover_pct": 1.94,
+                    "vol_20d": null,
+                    "nature": "平衡"
+                  },
+                  {
+                    "bondCode": "123291",
+                    "bondName": "佐力转债",
+                    "price": 130.132,
+                    "premium_pct": 38.4,
+                    "double_low": 168.532,
+                    "call_state": "未触发",
+                    "call_state_key": "idle",
+                    "call_hits": null,
+                    "call_window": 30,
+                    "days_to_call_15": null,
+                    "no_redeem_since": "",
+                    "no_redeem_days": null,
+                    "reset_state": "无",
+                    "reset_state_key": "none",
+                    "reset_floor": null,
+                    "reset_meeting": "nan",
+                    "days_to_meeting": null,
+                    "days_to_expire": 2152,
+                    "years_to_expire": 5.9,
+                    "remain_size_yi": 13.71,
+                    "stock_tl_rate_pct": null,
+                    "near_expiry": false,
+                    "redeem_dist_pct": 36.8,
+                    "gate_reasons": [],
+                    "passed_gate": true,
+                    "is_st": false,
+                    "stockCode": "300181",
+                    "stockName": "佐力药业",
+                    "ytm": -2.18,
+                    "ytm_floor": -3.87,
+                    "ytm_basis": "schedule",
+                    "ytm_pretax": -2.02,
+                    "pv_bond": 104.502,
+                    "pv_bond_gov": 106.181,
+                    "pv_bond_basis": "schedule",
+                    "floor_buffer_pct": 19.7,
+                    "convert_price": 13.13,
+                    "redeem_trig": 17.07,
+                    "resale_trig": 9.19,
+                    "resale_window": "not_yet",
+                    "put_dist_pct": null,
+                    "reset_floor_used": null,
+                    "reset_floor_src": "",
+                    "reset_room_pct": null,
+                    "issue_scale_yi": 13.71,
+                    "convert_progress_pct": 0.0,
+                    "amount_wan": 858.61,
+                    "turnover_pct": 0.48,
+                    "vol_20d": null,
+                    "nature": "平衡"
+                  },
+                  {
+                    "bondCode": "127120",
+                    "bondName": "千红转债",
+                    "price": 139.211,
+                    "premium_pct": 39.53,
+                    "double_low": 178.741,
+                    "call_state": "未触发",
+                    "call_state_key": "idle",
+                    "call_hits": null,
+                    "call_window": 30,
+                    "days_to_call_15": null,
+                    "no_redeem_since": "",
+                    "no_redeem_days": null,
+                    "reset_state": "无",
+                    "reset_state_key": "none",
+                    "reset_floor": null,
+                    "reset_meeting": "nan",
+                    "days_to_meeting": null,
+                    "days_to_expire": 2150,
+                    "years_to_expire": 5.89,
+                    "remain_size_yi": 10.0,
+                    "stock_tl_rate_pct": null,
+                    "near_expiry": false,
+                    "redeem_dist_pct": 29.3,
+                    "gate_reasons": [],
+                    "passed_gate": true,
+                    "is_st": false,
+                    "stockCode": "002550",
+                    "stockName": "千红制药",
+                    "ytm": -3.85,
+                    "ytm_floor": -4.72,
+                    "ytm_basis": "constant",
+                    "ytm_pretax": -3.84,
+                    "pv_bond": 99.989,
+                    "pv_bond_gov": 101.606,
+                    "pv_bond_basis": "constant",
+                    "floor_buffer_pct": 28.2,
+                    "convert_price": 6.42,
+                    "redeem_trig": 8.35,
+                    "resale_trig": 4.49,
+                    "resale_window": "not_yet",
+                    "put_dist_pct": null,
+                    "reset_floor_used": null,
+                    "reset_floor_src": "",
+                    "reset_room_pct": null,
+                    "issue_scale_yi": 10.0,
+                    "convert_progress_pct": 0.0,
+                    "amount_wan": 487.71,
+                    "turnover_pct": 0.35,
+                    "vol_20d": null,
+                    "nature": "平衡"
+                  },
+                  {
+                    "bondCode": "127119",
+                    "bondName": "中鼎转03",
+                    "price": 134.711,
+                    "premium_pct": 69.67,
+                    "double_low": 204.381,
+                    "call_state": "未触发",
+                    "call_state_key": "idle",
+                    "call_hits": null,
+                    "call_window": 30,
+                    "days_to_call_15": null,
+                    "no_redeem_since": "",
+                    "no_redeem_days": null,
+                    "reset_state": "无",
+                    "reset_state_key": "none",
+                    "reset_floor": null,
+                    "reset_meeting": "nan",
+                    "days_to_meeting": null,
+                    "days_to_expire": 2145,
+                    "years_to_expire": 5.88,
+                    "remain_size_yi": 19.2,
+                    "stock_tl_rate_pct": null,
+                    "near_expiry": false,
+                    "redeem_dist_pct": 61.1,
+                    "gate_reasons": [],
+                    "passed_gate": true,
+                    "is_st": false,
+                    "stockCode": "000887",
+                    "stockName": "中鼎股份",
+                    "ytm": -2.97,
+                    "ytm_floor": -4.33,
+                    "ytm_basis": "schedule",
+                    "ytm_pretax": -2.79,
+                    "pv_bond": 103.48,
+                    "pv_bond_gov": 105.134,
+                    "pv_bond_basis": "schedule",
+                    "floor_buffer_pct": 23.2,
+                    "convert_price": 18.15,
+                    "redeem_trig": 23.6,
+                    "resale_trig": 12.71,
+                    "resale_window": "not_yet",
+                    "put_dist_pct": null,
+                    "reset_floor_used": null,
+                    "reset_floor_src": "",
+                    "reset_room_pct": null,
+                    "issue_scale_yi": 19.2,
+                    "convert_progress_pct": 0.0,
+                    "amount_wan": 1622.5,
+                    "turnover_pct": 0.63,
+                    "vol_20d": null,
+                    "nature": "平衡"
+                  },
+                  {
+                    "bondCode": "118078",
+                    "bondName": "航亚转债",
+                    "price": 137.772,
+                    "premium_pct": 80.25,
+                    "double_low": 218.022,
+                    "call_state": "未触发",
+                    "call_state_key": "idle",
+                    "call_hits": null,
+                    "call_window": 30,
+                    "days_to_call_15": null,
+                    "no_redeem_since": "",
+                    "no_redeem_days": null,
+                    "reset_state": "公告不下修",
+                    "reset_state_key": "no_reset",
+                    "reset_floor": null,
+                    "reset_meeting": "nan",
+                    "days_to_meeting": null,
+                    "days_to_expire": 2144,
+                    "years_to_expire": 5.87,
+                    "remain_size_yi": 6.0,
+                    "stock_tl_rate_pct": null,
+                    "near_expiry": false,
+                    "redeem_dist_pct": 67.1,
+                    "gate_reasons": [],
+                    "passed_gate": true,
+                    "is_st": false,
+                    "stockCode": "688510",
+                    "stockName": "航亚科技",
+                    "ytm": -3.14,
+                    "ytm_floor": -4.61,
+                    "ytm_basis": "schedule",
+                    "ytm_pretax": -2.99,
+                    "pv_bond": 104.549,
+                    "pv_bond_gov": 106.222,
+                    "pv_bond_basis": "schedule",
+                    "floor_buffer_pct": 24.1,
+                    "convert_price": 23.93,
+                    "redeem_trig": 31.11,
+                    "resale_trig": 16.75,
+                    "resale_window": "not_yet",
+                    "put_dist_pct": null,
+                    "reset_floor_used": null,
+                    "reset_floor_src": "",
+                    "reset_room_pct": null,
+                    "issue_scale_yi": 6.0,
+                    "convert_progress_pct": 0.0,
+                    "amount_wan": 16704.02,
+                    "turnover_pct": 20.21,
+                    "vol_20d": null,
+                    "nature": "平衡"
+                  }
+                ],
+                "top": [
+                  {
+                    "bondCode": "127061",
+                    "bondName": "美锦转债",
+                    "price": 84.621,
+                    "premium_pct": 5.29,
+                    "double_low": 89.911,
+                    "ytm": 31.49,
+                    "ytm_floor": 15.66,
+                    "ytm_pretax": 32.49,
+                    "nature": "偏债",
+                    "call_state": "未触发",
+                    "call_state_key": "idle",
+                    "call_hits": null,
+                    "reset_state": "无",
+                    "reset_state_key": "none",
+                    "reset_floor": null,
+                    "days_to_expire": 499,
+                    "years_to_expire": 1.37,
+                    "remain_size_yi": 27.74,
+                    "issue_scale_yi": 35.9,
+                    "stock_tl_rate_pct": null,
+                    "near_expiry": false,
+                    "is_st": false,
+                    "stockCode": "000723",
+                    "stockName": "美锦能源",
+                    "redeem_dist_pct": 59.9,
+                    "pv_bond": 121.023,
+                    "pv_bond_gov": 121.482,
+                    "pv_bond_basis": "schedule",
+                    "floor_buffer_pct": -43.0,
+                    "vol_20d": 29.8,
+                    "turnover_pct": 0.28,
+                    "amount_wan": 656.23,
+                    "convert_price": 3.47,
+                    "redeem_trig": 4.51,
+                    "resale_trig": 2.43,
+                    "put_dist_pct": -13.8,
+                    "resale_window": "open",
+                    "reset_room_pct": null,
+                    "reset_floor_used": null,
+                    "reset_floor_src": "",
+                    "convert_progress_pct": 22.7,
+                    "ytm_basis": "schedule"
+                  },
+                  {
+                    "bondCode": "127040",
+                    "bondName": "国泰转债",
+                    "price": 111.655,
+                    "premium_pct": 7.3,
+                    "double_low": 118.955,
+                    "ytm": -3.16,
+                    "ytm_floor": -16.62,
+                    "ytm_pretax": -2.55,
+                    "nature": "平衡",
+                    "call_state": "未触发",
+                    "call_state_key": "idle",
+                    "call_hits": null,
+                    "reset_state": "无",
+                    "reset_state_key": "none",
+                    "reset_floor": null,
+                    "days_to_expire": 211,
+                    "years_to_expire": 0.58,
+                    "remain_size_yi": 39.86,
+                    "issue_scale_yi": 45.57,
+                    "stock_tl_rate_pct": null,
+                    "near_expiry": true,
+                    "is_st": false,
+                    "stockCode": "002091",
+                    "stockName": "江苏国泰",
+                    "redeem_dist_pct": 23.8,
+                    "pv_bond": 109.064,
+                    "pv_bond_gov": 109.232,
+                    "pv_bond_basis": "schedule",
+                    "floor_buffer_pct": 2.3,
+                    "vol_20d": 19.24,
+                    "turnover_pct": 0.12,
+                    "amount_wan": 525.66,
+                    "convert_price": 7.15,
+                    "redeem_trig": 9.3,
+                    "resale_trig": 5.01,
+                    "put_dist_pct": -33.3,
+                    "resale_window": "open",
+                    "reset_room_pct": null,
+                    "reset_floor_used": null,
+                    "reset_floor_src": "",
+                    "convert_progress_pct": 12.5,
+                    "ytm_basis": "schedule"
+                  },
+                  {
+                    "bondCode": "118020",
+                    "bondName": "芳源转债",
+                    "price": 89.843,
+                    "premium_pct": 30.6,
+                    "double_low": 120.443,
+                    "ytm": 20.79,
+                    "ytm_floor": 9.33,
+                    "ytm_pretax": 21.61,
+                    "nature": "偏债",
+                    "call_state": "未触发",
+                    "call_state_key": "idle",
+                    "call_hits": null,
+                    "reset_state": "下修提案（待表决）",
+                    "reset_state_key": "proposal_pending",
+                    "reset_floor": null,
+                    "days_to_expire": 655,
+                    "years_to_expire": 1.79,
+                    "remain_size_yi": 6.42,
+                    "issue_scale_yi": 6.42,
+                    "stock_tl_rate_pct": null,
+                    "near_expiry": false,
+                    "is_st": false,
+                    "stockCode": "688148",
+                    "stockName": "芳源股份",
+                    "redeem_dist_pct": 86.2,
+                    "pv_bond": 123.506,
+                    "pv_bond_gov": 124.157,
+                    "pv_bond_basis": "schedule",
+                    "floor_buffer_pct": -37.5,
+                    "vol_20d": 57.6,
+                    "turnover_pct": 0.5,
+                    "amount_wan": 290.47,
+                    "convert_price": 5.6,
+                    "redeem_trig": 7.28,
+                    "resale_trig": 3.92,
+                    "put_dist_pct": 0.3,
+                    "resale_window": "open",
+                    "reset_room_pct": null,
+                    "reset_floor_used": null,
+                    "reset_floor_src": "",
+                    "convert_progress_pct": 0.1,
+                    "ytm_basis": "schedule"
+                  },
+                  {
+                    "bondCode": "127045",
+                    "bondName": "牧原转债",
+                    "price": 110.987,
+                    "premium_pct": 9.79,
+                    "double_low": 120.777,
+                    "ytm": -3.11,
+                    "ytm_floor": -12.95,
+                    "ytm_pretax": -2.59,
+                    "nature": "平衡",
+                    "call_state": "未触发",
+                    "call_state_key": "idle",
+                    "call_hits": null,
+                    "reset_state": "无",
+                    "reset_state_key": "none",
+                    "reset_floor": null,
+                    "days_to_expire": 251,
+                    "years_to_expire": 0.69,
+                    "remain_size_yi": 95.43,
+                    "issue_scale_yi": 95.5,
+                    "stock_tl_rate_pct": null,
+                    "near_expiry": true,
+                    "is_st": false,
+                    "stockCode": "002714",
+                    "stockName": "牧原股份",
+                    "redeem_dist_pct": 28.6,
+                    "pv_bond": 107.897,
+                    "pv_bond_gov": 108.095,
+                    "pv_bond_basis": "schedule",
+                    "floor_buffer_pct": 2.8,
+                    "vol_20d": 16.28,
+                    "turnover_pct": 0.19,
+                    "amount_wan": 1961.69,
+                    "convert_price": 43.32,
+                    "redeem_trig": 56.32,
+                    "resale_trig": 30.32,
+                    "put_dist_pct": -30.7,
+                    "resale_window": "open",
+                    "reset_room_pct": null,
+                    "reset_floor_used": null,
+                    "reset_floor_src": "",
+                    "convert_progress_pct": 0.1,
+                    "ytm_basis": "schedule"
+                  },
+                  {
+                    "bondCode": "113056",
+                    "bondName": "重银转债",
+                    "price": 118.679,
+                    "premium_pct": 3.18,
+                    "double_low": 121.859,
+                    "ytm": -2.58,
+                    "ytm_floor": -10.51,
+                    "ytm_pretax": -1.78,
+                    "nature": "平衡",
+                    "call_state": "未触发",
+                    "call_state_key": "idle",
+                    "call_hits": null,
+                    "reset_state": "无",
+                    "reset_state_key": "none",
+                    "reset_floor": null,
+                    "days_to_expire": 471,
+                    "years_to_expire": 1.29,
+                    "remain_size_yi": 113.33,
+                    "issue_scale_yi": 130.0,
+                    "stock_tl_rate_pct": null,
+                    "near_expiry": false,
+                    "is_st": false,
+                    "stockCode": "601963",
+                    "stockName": "重庆银行",
+                    "redeem_dist_pct": 13.5,
+                    "pv_bond": 113.814,
+                    "pv_bond_gov": 114.217,
+                    "pv_bond_basis": "schedule",
+                    "floor_buffer_pct": 4.1,
+                    "vol_20d": 9.36,
+                    "turnover_pct": 0.1,
+                    "amount_wan": 1283.57,
+                    "convert_price": 9.22,
+                    "redeem_trig": 11.99,
+                    "resale_trig": null,
+                    "put_dist_pct": null,
+                    "resale_window": "open",
+                    "reset_room_pct": null,
+                    "reset_floor_used": null,
+                    "reset_floor_src": "",
+                    "convert_progress_pct": 12.8,
+                    "ytm_basis": "schedule"
+                  },
+                  {
+                    "bondCode": "110095",
+                    "bondName": "双良转债",
+                    "price": 98.823,
+                    "premium_pct": 26.05,
+                    "double_low": 124.873,
+                    "ytm": 5.66,
+                    "ytm_floor": 1.66,
+                    "ytm_pretax": 6.05,
+                    "nature": "偏债",
+                    "call_state": "未触发",
+                    "call_state_key": "idle",
+                    "call_hits": null,
+                    "reset_state": "下修提案（待表决）",
+                    "reset_state_key": "proposal_pending",
+                    "reset_floor": null,
+                    "days_to_expire": 974,
+                    "years_to_expire": 2.67,
+                    "remain_size_yi": 14.0,
+                    "issue_scale_yi": 26.0,
+                    "stock_tl_rate_pct": null,
+                    "near_expiry": false,
+                    "is_st": false,
+                    "stockCode": "600481",
+                    "stockName": "双良节能",
+                    "redeem_dist_pct": 63.4,
+                    "pv_bond": 110.571,
+                    "pv_bond_gov": 111.538,
+                    "pv_bond_basis": "schedule",
+                    "floor_buffer_pct": -11.9,
+                    "vol_20d": 52.98,
+                    "turnover_pct": 0.51,
+                    "amount_wan": 707.23,
+                    "convert_price": 4.02,
+                    "redeem_trig": 5.23,
+                    "resale_trig": 2.81,
+                    "put_dist_pct": null,
+                    "resale_window": "not_yet",
+                    "reset_room_pct": null,
+                    "reset_floor_used": null,
+                    "reset_floor_src": "",
+                    "convert_progress_pct": 46.1,
+                    "ytm_basis": "schedule"
+                  }
+                ],
+                "scatter": [
+                  {
+                    "code": "111027",
+                    "name": "百龙转债",
+                    "price": 138.701,
+                    "prem_pct": 47.78,
+                    "nature": "平衡",
+                    "call_state": "未触发",
+                    "near_expiry": false,
+                    "passed_gate": true,
+                    "ytm": -3.21
+                  },
+                  {
+                    "code": "123291",
+                    "name": "佐力转债",
+                    "price": 130.132,
+                    "prem_pct": 38.4,
+                    "nature": "平衡",
+                    "call_state": "未触发",
+                    "near_expiry": false,
+                    "passed_gate": true,
+                    "ytm": -2.18
+                  },
+                  {
+                    "code": "127120",
+                    "name": "千红转债",
+                    "price": 139.211,
+                    "prem_pct": 39.53,
+                    "nature": "平衡",
+                    "call_state": "未触发",
+                    "near_expiry": false,
+                    "passed_gate": true,
+                    "ytm": -3.85
+                  },
+                  {
+                    "code": "127119",
+                    "name": "中鼎转03",
+                    "price": 134.711,
+                    "prem_pct": 69.67,
+                    "nature": "平衡",
+                    "call_state": "未触发",
+                    "near_expiry": false,
+                    "passed_gate": true,
+                    "ytm": -2.97
+                  },
+                  {
+                    "code": "118078",
+                    "name": "航亚转债",
+                    "price": 137.772,
+                    "prem_pct": 80.25,
+                    "nature": "平衡",
+                    "call_state": "未触发",
+                    "near_expiry": false,
+                    "passed_gate": true,
+                    "ytm": -3.14
+                  },
+                  {
+                    "code": "123290",
+                    "name": "申菱转债",
+                    "price": 141.833,
+                    "prem_pct": 96.78,
+                    "nature": "平衡",
+                    "call_state": "未触发",
+                    "near_expiry": false,
+                    "passed_gate": true,
+                    "ytm": -3.62
+                  }
+                ],
+                "calendar": {
+                  "asOf": "2026-12-08",
+                  "newToday": [
+                    {
+                      "date": "2026-12-08",
+                      "type": "convert_start",
+                      "bondCode": "113703",
+                      "bondName": "翔26转债",
+                      "title": "关于”翔26转债“开始转股的公告",
+                      "url": "http://static.cninfo.com.cn/finalpage/2026-12-08/1225711934.PDF"
+                    },
+                    {
+                      "date": "2026-12-08",
+                      "type": "no_reset",
+                      "bondCode": "110095",
+                      "bondName": "双良转债",
+                      "title": "双良节能系统股份有限公司关于不向下修正“双良转债”转股价格的公告",
+                      "url": "http://static.cninfo.com.cn/finalpage/2026-12-08/1225712388.PDF"
+                    },
+                    {
+                      "date": "2026-12-08",
+                      "type": "no_reset",
+                      "bondCode": "111026",
+                      "bondName": "派克转债",
+                      "title": "无锡派克新材料科技股份有限公司关于不向下修正“派克转债”转股价格的公告",
+                      "url": "http://static.cninfo.com.cn/finalpage/2026-12-08/1225710682.PDF"
+                    },
+                    {
+                      "date": "2026-12-08",
+                      "type": "no_reset",
+                      "bondCode": "118012",
+                      "bondName": "微芯转债",
+                      "title": "关于不向下修正 “微芯转债” 转股价格的公告",
+                      "url": "http://static.cninfo.com.cn/finalpage/2026-12-08/1225710752.PDF"
+                    },
+                    {
+                      "date": "2026-12-08",
+                      "type": "no_reset",
+                      "bondCode": "123092",
+                      "bondName": "天壕转债",
+                      "title": "关于不向下修正天壕转债转股价格的公告",
+                      "url": "http://static.cninfo.com.cn/finalpage/2026-12-08/1225714389.PDF"
+                    },
+                    {
+                      "date": "2026-12-08",
+                      "type": "no_reset",
+                      "bondCode": "123279",
+                      "bondName": "天脉转债",
+                      "title": "关于不向下修正天脉转债转股价格的公告",
+                      "url": "http://static.cninfo.com.cn/finalpage/2026-12-08/1225713385.PDF"
+                    }
+                  ],
+                  "next30d": [
+                    {
+                      "date": "2026-12-23",
+                      "type": "expiry",
+                      "bondCode": "123091",
+                      "bondName": "长海转债",
+                      "title": "长海转债 到期",
+                      "url": "https://data.eastmoney.com/kzz/detail/123091.html"
+                    },
+                    {
+                      "date": "2026-12-24",
+                      "type": "expiry",
+                      "bondCode": "123092",
+                      "bondName": "天壕转债",
+                      "title": "天壕转债 到期",
+                      "url": "https://data.eastmoney.com/kzz/detail/123092.html"
+                    },
+                    {
+                      "date": "2026-12-24",
+                      "type": "shareholder_meeting",
+                      "bondCode": "123157",
+                      "bondName": "科蓝转债",
+                      "title": "关于董事会提议向下修正科蓝转债转股价格的公告",
+                      "url": "http://static.cninfo.com.cn/finalpage/2026-11-24/1225683951.PDF"
+                    },
+                    {
+                      "date": "2026-12-24",
+                      "type": "shareholder_meeting",
+                      "bondCode": "123168",
+                      "bondName": "惠云转债",
+                      "title": "关于董事会提议向下修正惠云转债转股价格的公告",
+                      "url": "http://static.cninfo.com.cn/finalpage/2026-12-04/1225705338.PDF"
+                    },
+                    {
+                      "date": "2026-12-28",
+                      "type": "expiry",
+                      "bondCode": "113616",
+                      "bondName": "韦尔转债",
+                      "title": "韦尔转债 到期",
+                      "url": "https://data.eastmoney.com/kzz/detail/113616.html"
+                    },
+                    {
+                      "date": "2026-12-29",
+                      "type": "expiry",
+                      "bondCode": "127110",
+                      "bondName": "广核转债",
+                      "title": "广核转债 到期",
+                      "url": "https://data.eastmoney.com/kzz/detail/127110.html"
+                    }
+                  ],
+                  "countsByType": {
+                    "convert_start": 1,
+                    "no_reset": 5,
+                    "put": 5,
+                    "redeem": 1
+                  }
+                },
+                "call_watch": [
+                  {
+                    "bondCode": "111012",
+                    "bondName": "福新转债",
+                    "hits": 30,
+                    "days_to_15": 0,
+                    "state": "已满足条件 30/30（38 日前公告不赎回）",
+                    "key": "met15"
+                  },
+                  {
+                    "bondCode": "113615",
+                    "bondName": "金诚转债",
+                    "hits": 30,
+                    "days_to_15": 0,
+                    "state": "已满足条件 30/30",
+                    "key": "met15"
+                  },
+                  {
+                    "bondCode": "113677",
+                    "bondName": "华懋转债",
+                    "hits": 18,
+                    "days_to_15": 0,
+                    "state": "已满足条件 18/30（31 日前公告不赎回）",
+                    "key": "met15"
+                  },
+                  {
+                    "bondCode": "113704",
+                    "bondName": "春风转债",
+                    "hits": 16,
+                    "days_to_15": 0,
+                    "state": "已满足条件 16/30",
+                    "key": "met15"
+                  },
+                  {
+                    "bondCode": "118030",
+                    "bondName": "睿创转债",
+                    "hits": 30,
+                    "days_to_15": 0,
+                    "state": "已满足条件 30/30",
+                    "key": "met15"
+                  },
+                  {
+                    "bondCode": "118050",
+                    "bondName": "航宇转债",
+                    "hits": 30,
+                    "days_to_15": 0,
+                    "state": "已满足条件 30/30（52 日前公告不赎回）",
+                    "key": "met15"
+                  }
+                ],
+                "event_stats": {
+                  "total": 732,
+                  "keyed_by_bond": 694,
+                  "keyed_by_stock": 29,
+                  "ambiguous_stock": 4,
+                  "unkeyed": 5
+                },
+                "featured_band": {
+                  "127061": {
+                    "name": "美锦转债",
+                    "channel": {
+                      "series_n": 213,
+                      "avg": 107.964,
+                      "sigma": 12.07,
+                      "current": 85.564,
+                      "z": -1.856,
+                      "pct": 0.0423,
+                      "lower2": 83.824,
+                      "lower1": 95.894,
+                      "upper1": 120.034,
+                      "upper2": 132.104,
+                      "zone": "lower1",
+                      "zone_cn": "下轨区（-2σ ~ -1σ）",
+                      "coverage": 1.0,
+                      "min": 82.928,
+                      "max": 125.8,
+                      "min_date": "2026-11-26",
+                      "max_date": "2026-03-12",
+                      "first_date": "2026-01-21",
+                      "last_date": "2026-12-08"
+                    },
+                    "n_bars": 213
+                  },
+                  "127040": {
+                    "name": "国泰转债",
+                    "channel": {
+                      "series_n": 213,
+                      "avg": 126.911,
+                      "sigma": 9.539,
+                      "current": 112.7,
+                      "z": -1.49,
+                      "pct": 0.061,
+                      "lower2": 107.833,
+                      "lower1": 117.372,
+                      "upper1": 136.45,
+                      "upper2": 145.989,
+                      "zone": "lower1",
+                      "zone_cn": "下轨区（-2σ ~ -1σ）",
+                      "coverage": 1.0,
+                      "min": 109.5,
+                      "max": 142.298,
+                      "min_date": "2026-11-26",
+                      "max_date": "2026-01-22",
+                      "first_date": "2026-01-21",
+                      "last_date": "2026-12-08"
+                    },
+                    "n_bars": 213
+                  },
+                  "118020": {
+                    "name": "芳源转债",
+                    "channel": {
+                      "series_n": 213,
+                      "avg": 118.736,
+                      "sigma": 8.81,
+                      "current": 91.189,
+                      "z": -3.127,
+                      "pct": 0.0235,
+                      "lower2": 101.116,
+                      "lower1": 109.926,
+                      "upper1": 127.546,
+                      "upper2": 136.355,
+                      "zone": "lower2",
+                      "zone_cn": "下轨外（-2σ 以下）",
+                      "coverage": 1.0,
+                      "min": 88.462,
+                      "max": 129.841,
+                      "min_date": "2026-12-04",
+                      "max_date": "2026-05-06",
+                      "first_date": "2026-01-21",
+                      "last_date": "2026-12-08"
+                    },
+                    "n_bars": 213
+                  }
+                },
+                "featured_klines": {
+                  "127061": {
+                    "dates": [
+                      "2026-12-01",
+                      "2026-12-02",
+                      "2026-12-03",
+                      "2026-12-04",
+                      "2026-12-07",
+                      "2026-12-08"
+                    ],
+                    "closes": [
+                      84.3,
+                      85.723,
+                      86.017,
+                      83.752,
+                      83.299,
+                      85.564
+                    ],
+                    "last_bar_date": "2026-12-08",
+                    "n_bars": 213
+                  },
+                  "127040": {
+                    "dates": [
+                      "2026-12-01",
+                      "2026-12-02",
+                      "2026-12-03",
+                      "2026-12-04",
+                      "2026-12-07",
+                      "2026-12-08"
+                    ],
+                    "closes": [
+                      113.273,
+                      112.601,
+                      112.1,
+                      111.155,
+                      112.3,
+                      112.7
+                    ],
+                    "last_bar_date": "2026-12-08",
+                    "n_bars": 213
+                  },
+                  "118020": {
+                    "dates": [
+                      "2026-12-01",
+                      "2026-12-02",
+                      "2026-12-03",
+                      "2026-12-04",
+                      "2026-12-07",
+                      "2026-12-08"
+                    ],
+                    "closes": [
+                      92.086,
+                      92.465,
+                      91.461,
+                      88.462,
+                      88.735,
+                      91.189
+                    ],
+                    "last_bar_date": "2026-12-08",
+                    "n_bars": 213
+                  }
+                },
+                "caliber_layers": {
+                  "total_rows": 1068,
+                  "quote_base": 311,
+                  "gate_base": 317,
+                  "in_market": 310,
+                  "passed_gate": 262,
+                  "note": "quote_base=行情基座（价与溢价率均非空）；in_market=可交易口径（再叠 remainSize>0 且 expireDate≥asOf）；gate_base=闸门基座（含无报价行）"
+                },
+                "field_coverage": {
+                  "universe": 317,
+                  "pv_bond": 314,
+                  "ytm_pretax": 289,
+                  "reset_room_pct": 11,
+                  "reset_floor_from_bps": 0,
+                  "convert_progress_pct": 314,
+                  "amount_wan": 314,
+                  "turnover_pct": 311,
+                  "vol_20d": 309,
+                  "resale_window_open": 116,
+                  "resale_window_not_yet": 198,
+                  "enrichment_rows": 314,
+                  "curves": [
+                    "aaa",
+                    "gov"
+                  ],
+                  "curve_asof": "2026-12-08"
+                },
+                "hist_series_n": 0,
+                "thresholds": {
+                  "double_low": "价格 + 转股溢价率×100（社区通行公式，独立计算）",
+                  "gates": "G1 可交易 → G2 信用 → G3 条款，按序判定、命中即剔除、理由唯一",
+                  "call": "callHits ≥ 15 视为已满足；15/30 为条款惯例阈值，各债细则不同，以募集说明书为准",
+                  "reset": "近 90 日事件 + 会议日；上游无下修触发比例字段，故不提供下修计数",
+                  "expiry": "剩余 <182 天剔除、<365 天灰标",
+                  "ytm": "税后到期收益率：分年票息表 + 到期赎回价求 IRR，利息税 20%；票息表或赎回价缺失时退化到下限口径（真值 ≥ 下限）",
+                  "ytm_pretax": "税前到期收益率：同一 IRR 骨架不扣利息税，仅用于与第三方「到期税前收益」对照；我们对外主口径是税后",
+                  "pure_bond": "纯债价值 = 剩余票息 + 到期赎回价按收益率曲线逐笔贴现，票息与赎回价均不扣利息税；主口径用中债 AAA 曲线（中短期票据）按剩余年限插值，国债曲线同现金流贴现值为债底上界。无评级输入，评级更低的债真实债底低于 AAA 曲线值——自算口径，不与任何第三方口径等同",
+                  "floor_buffer": "下跌空间 = 1 − 债底/现价；负值代表现价已跌破自算债底，此时债底不再是支撑，而是信用风险的信号",
+                  "vol": "转债自身近 20 个交易日对数收益年化标准差（×√252，百分比）；不足 21 根收盘的次新债留空",
+                  "turnover": "换手率 = 当日成交额 / 转债流通市值（剩余规模×价格/100，非面值规模）",
+                  "reset_room": "下修空间 = 转股价 / 下修地板 − 1；地板优先上游 resetFloor，缺失时用 max(每股净资产, 面值)，来源逐只标注",
+                  "disclaimer": "全部内容为数据整理与研究参考，不构成任何投资建议"
+                },
+                "coverage": {
+                  "requests_made": 18,
+                  "budget": 60,
+                  "picks": 3,
+                  "rows": 1068,
+                  "events": 732,
+                  "data_date": "2026-12-08",
+                  "requested_date": "",
+                  "date_mismatch_days": null,
+                  "kline_batches": 3,
+                  "kline_rows": 314,
+                  "curve_points": {
+                    "aaa": 5,
+                    "gov": 5
+                  }
+                },
+                "intraday_risk": false,
+                "snapshot_asOf": "2026-12-08",
+                "data_date": "2026-12-08",
+                "requested_date": "",
+                "date_mismatch_days": null
+              },
+              "article": {
+                "source": "# 311 只在市转债：双低均值 213.87\n\n双低最低的一只是 美锦转债 127061（双低 89.91），但它排在榜首的原因不是便宜，而是转股溢价率只有 5.29%。下面这张表先排雷、再排序，所以前 20 名和你在别处看到的双低榜不会一样。\n\n**数据卡**｜数据截至 2026-12-08（快照日，非发布日）\n- 样本：快照 1068 行（含已退出合约的档案行）→ 有报价 311 只\n（价与…(截断，原长 8176)",
+                "wechat": "# 311 只在市转债：双低均值 213.87\n\n双低最低的一只是 美锦转债 127061（双低 89.91），但它排在榜首的原因不是便宜，而是转股溢价率只有 5.29%。下面这张表先排雷、再排序，所以前 20 名和你在别处看到的双低榜不会一样。\n\n**数据卡**｜数据截至 2026-12-08（快照日，非发布日）\n- 样本：快照 1068 行（含已退出合约的档案行）→ 有报价 311 只\n（价与…(截断，原长 8473)",
+                "summary": "在市转债 311 只，过三道闸后 262 只：双低均值 213.87、中位 195.99，税后 YTM 为正 65 只；剔除的 55 只各有各的原因。",
+                "date": "20261208",
+                "campaign": "day20261208cb"
+              },
+              "figures": {
+                "table": "figs/day20261208_cb_table.png",
+                "scatter": "figs/day20261208_cb_scatter.png",
+                "band_127061": "figs/day20261208_cbband_127061.png",
+                "band_127040": "figs/day20261208_cbband_127040.png",
+                "band_118020": "figs/day20261208_cbband_118020.png"
+              },
+              "date": "20261208",
+              "campaign": "day20261208cb"
+            }
+          }
         }
       ],
       "composite_examples": [
@@ -18090,52 +19974,51 @@
               "points": 12
             },
             "ec": 411.0,
-            "captured_at": "2026-12-09",
-            "shape_fp": "76402ec0379f",
             "result": {
               "ok": true,
-              "as_of": "2026-09-30",
+              "as_of": "",
               "data": {
                 "current": {
-                  "dv": 0.022360754643428713,
-                  "pb": 1.2431799611105114,
-                  "pe": 13.475598347417177
+                  "dv": 0.022749771135368434,
+                  "pb": 1.257806554915232,
+                  "pe": 13.634145065888386
                 },
                 "series": [
                   {
                     "d": "2025-06-30",
-                    "pb": 1.3537944265023099,
-                    "pe": 13.962900060213428
+                    "pb": 1.3697224512380495,
+                    "pe": 14.127180111296473
                   },
                   {
                     "d": "2025-09-30",
-                    "pb": 1.323632590272192,
-                    "pe": 13.534257086236984
+                    "pb": 1.3392057468949123,
+                    "pe": 13.69349395221109
                   },
                   {
                     "d": "2025-12-31",
-                    "pb": 1.3085696704206395,
-                    "pe": 13.839484333876284
+                    "pb": 1.3239656047448403,
+                    "pe": 14.00231234120483
                   },
                   {
                     "d": "2026-03-31",
-                    "pb": 1.281829251178741,
-                    "pe": 13.623742270381909
+                    "pb": 1.2969105719613352,
+                    "pe": 13.784031971408842
                   },
                   {
                     "d": "2026-06-30",
-                    "pb": 1.2667775951569389,
-                    "pe": 12.849756934400132
+                    "pb": 1.2816818261652396,
+                    "pe": 13.000940335877237
                   },
                   {
                     "d": "2026-09-30",
-                    "pb": 1.2431799611105114,
-                    "pe": 13.475598347417177
+                    "pb": 1.257806554915232,
+                    "pe": 13.634145065888386
                   }
                 ]
               },
               "meta": {}
-            }
+            },
+            "captured_at": "2026-12-05"
           }
         },
         {
@@ -21256,18 +23139,16 @@
               "n": 6
             },
             "ec": 499.0,
-            "captured_at": "2026-12-09",
-            "shape_fp": "77a0b51f3b75",
             "result": {
               "ok": true,
-              "as_of": "2026:M10",
+              "as_of": "",
               "data": {
                 "frequency": "month",
                 "periods": 6,
                 "latest": {
                   "annual": 2026,
                   "sampling": "M10",
-                  "sas": "2026:M10",
+                  "sas": "600519:2026:M10",
                   "value": 100.7
                 },
                 "series": [
@@ -21280,37 +23161,38 @@
                   {
                     "annual": 2026,
                     "sampling": "M06",
-                    "sas": "2026:M06",
+                    "sas": "600519:2026:M06",
                     "value": 101.0
                   },
                   {
                     "annual": 2026,
                     "sampling": "M07",
-                    "sas": "2026:M07",
+                    "sas": "600519:2026:M07",
                     "value": 100.5
                   },
                   {
                     "annual": 2026,
                     "sampling": "M08",
-                    "sas": "2026:M08",
+                    "sas": "600519:2026:M08",
                     "value": 100.8
                   },
                   {
                     "annual": 2026,
                     "sampling": "M09",
-                    "sas": "2026:M09",
+                    "sas": "600519:2026:M09",
                     "value": 100.9
                   },
                   {
                     "annual": 2026,
                     "sampling": "M10",
-                    "sas": "2026:M10",
+                    "sas": "600519:2026:M10",
                     "value": 100.7
                   }
                 ]
               },
               "meta": {}
-            }
+            },
+            "captured_at": "2026-12-05"
           }
         },
         {
@@ -23664,7 +25546,7 @@
       "category": "fundamentals",
       "domain": "fund.statements",
       "domain_cn": "财务报表",
-      "domain_description": "三大报表科目原值（资产负债 / 利润 / 现金流）多期透视、合并 vs 母公司比较、 报表目录树与审计意见——本域目录函数族服务平台内部页面（含合并/母公司口径、 目录树与溯源列）。对外报表走 `cli.statements`（组合门面：三表 + 主要指标 × cn/hk/us，读 fin_* 宽表，科目为披露原值、披露原币）。4.5 起本域另含附注 提取三函数（note_index/notes_for/note_stmt_values）——**提取原文口径，与 上方认证三表（fin_* 宽表披露原值）口径分离**，各函数 notes 内有对账警示。 4.17 起另含经营域二维表族（ops/ops_index）——年报经营数据（产销/产能/ 储量/采购/客户等）直出二维表卡，附注做法同构（目录+单域卡）。",
+      "domain_description": "财报深研双轨域（2026-12-09 公开化）。两族口径严格分离、勿混用—— **认证三表**：`cli.statements.balance/income/cashflow/indicators`（读 fin_* 全市场宽表，科目=披露原文、披露原币、季度粒度，对外主入口）； **报告提取域（rptdom.*）**：年报深研 as-reported 提取口径——科目×期次透视 /合并 vs 母公司比较/目录树/审计意见（alt.bssaa LIST 投影）+ 附注提取三函数 （note_index/notes_for/note_stmt_values，披露原值，与认证三表口径分离， 各函数 notes 内有对账警示）+ 4.17 经营域二维表族（ops/ops_index，年报产销/ 产能/储量/采购/客户等直出二维表卡）。rptdom.* 的报表是提取域口径，**不是** cli.statements 的认证三大报表。",
       "domain_units": {
         "amount": "报表原币（CN=元，HK=港币，US=美元）",
         "ratio": "小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）",
@@ -23689,7 +25571,7 @@
             }
           ],
           "intro": [
-            "财报质量筛查场景：把审计意见作为选票/排雷的过滤条件（非标意见年份 识别）。按报告期对齐的年轴口径（Q4 年轴，MAP `{年份: 审计意见}`）； 仅 cn（A 股），与三表门面不同——不接 hk/us。逐科目深研（附注/会计 政策）用 `notes()`/`policies()`，先用 `notes_index()` 探覆盖。"
+            "财报质量筛查场景：把审计意见作为选票/排雷的过滤条件（非标意见年份 识别）。按报告期对齐的年轴口径（Q4 年轴，MAP `{年份: 审计意见}`）； 仅 cn（A 股），与三表门面不同——不接 hk/us。逐科目深研（附注/会计 政策）用 `notes()`/`policies()`；`notes_index()` 是可选的覆盖 发现层（例行点查不需要先跑它）。深研域（提取口径宽表/附注/经营域） 2026-12-09 起公开为 `cli.rptdom.*`——与 `cli.statements` 认证 三表口径分离，勿混用。"
           ],
           "returns": {
             "kind": "object",
@@ -23702,10 +25584,28 @@
             "非标意见筛查",
             "财报可信度核对"
           ],
-          "boundary": "按年报返回 {年份: 意见}（cn）；仅审计意见维度。",
+          "boundary": "按年报返回 {年份: 意见}（cn）；仅审计意见维度。提取库聚合线，与 cli.statements.* 认证三表口径正交。",
           "docs_visible": true,
           "example": "cli.statements.audit(\"600519\")",
-          "test": null,
+          "test": {
+            "kwargs": {
+              "symbol": "600519"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "xs.require(\"sys/rptdom/init.xs\")",
+                "return rptdom.statement_audit(\"600519\")"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
           "sample": {
             "key": "statements.audit",
             "kwargs": {
@@ -23887,7 +25787,36 @@
           "boundary": "domain 用 ops_index 枚举；opts 支持 years 过滤/scope 母公司口径/limit；行自带 entity_scope 列。",
           "docs_visible": true,
           "example": "cli.statements.ops(\"600519\", domain=\"ops.reserves\", years=[2024], scope=\"合并\", limit=10)",
-          "test": null,
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "domain": "ops.reserves",
+              "years": [
+                2024
+              ],
+              "scope": "合并",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "xs.require(\"sys/rptdom/init.xs\")",
+                "card := rptdom.ops(\"600519\", \"ops.reserves\", {",
+                "  \"years\": [2024],",
+                "  \"scope\": \"合并\",",
+                "  \"limit\": 10,",
+                "})",
+                "return card"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
           "sample": {
             "key": "statements.ops",
             "kwargs": {
@@ -24169,7 +26098,30 @@
           "boundary": "行列表=可用域名清单；取数用 ops(domain=…)。",
           "docs_visible": true,
           "example": "cli.statements.ops_domains()",
-          "test": null,
+          "test": {
+            "kwargs": {},
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "xs.require(\"sys/rptdom/init.xs\")",
+                "idx := rptdom.ops_index()",
+                "rows := []",
+                "for _, e := range idx {",
+                "  rows = rows.append({\"id\": STRING(DEFAULT(e[\"id\"], \"\")),",
+                "                      \"cn\": STRING(DEFAULT(e[\"cn\"], \"\")),",
+                "                      \"cols\": DEFAULT(e[\"cols\"], [])})",
+                "}",
+                "return rows"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
           "sample": {
             "key": "statements.ops_domains",
             "kwargs": {},
@@ -25068,11 +27020,11 @@
               "type": "string",
               "required": false,
               "default": null,
-              "desc": "报告期 YYYY-MM-DD（年报/半年报档）；缺省取该科目最新期（成本 50×，见上）"
+              "desc": "报告期 YYYY-MM-DD（年报/半年报档）；缺省取该科目最新期（候选期点查+保底解析，见上）"
             }
           ],
           "intro": [
-            "平台附注提取库按「科目 × 报告期」点查，返回 `{found, code, cn, period, source, sections}`。`sections` 为 附注卡片列表（`title` / `columns` / `rows[{item, c1..cN, row_type}]` / `page` / `table_id` / `unit_note` / `unit_scale`；`hint` 段有提示才带）：金额为披露原值字符串 （千分位），单位语义见 `unit_note`/`unit_scale`；合计行以 `item==\"合计\"` 识别（`row_type` 上游不保证打 sum 标）。 `found=false` 表示该科目该期尚未入附注库——覆盖到哪家、哪期、 哪个科目以返回为准，勿外推；`source` 为平台提取车道标识，值以 返回为准（全文车道优先、存量车道回落）。`code` 认科目目录代码 （`MFNS`/`IO`/`PPE`，`$MFNS` 指标码写法亦可，脚本内剥 `$`） 也认科目中文名（如\"货币资金\"，脚本内按目录双匹配）；`period` 缺省取该科目 最新期（脚本内解析，单次请求）。**成本注意（实测 2026-11-26）**： 显式传 `period` ≈1.4 万 EC；缺省期需先跑全量角标解析 ≈68 万 EC——例行查询请显式给期。覆盖面先用 :meth:`notes_index` 探明。 本方法为组合门面，不经过目录合同的单位换算与量级守护层。"
+            "平台附注提取库按「科目 × 报告期」点查，返回 `{found, code, cn, period, source, sections}`。`sections` 为 附注卡片列表（`title` / `columns` / `rows[{item, c1..cN, row_type}]` / `page` / `table_id` / `unit_note` / `unit_scale`；`hint` 段有提示才带）：金额为披露原值字符串 （千分位），单位语义见 `unit_note`/`unit_scale`；合计行以 `item==\"合计\"` 识别（`row_type` 上游不保证打 sum 标）。 `found=false` 表示该科目该期尚未入附注库——覆盖到哪家、哪期、 哪个科目以返回为准，勿外推；`source` 为平台提取车道标识，值以 返回为准（全文车道优先、存量车道回落）。`code` 认科目目录代码 （`MFNS`/`IO`/`PPE`，`$MFNS` 指标码写法亦可，脚本内剥 `$`） 也认科目中文名（如\"货币资金\"，脚本内按目录双匹配）；`period` 缺省取该科目 最新期（脚本内解析，单次请求）。**成本注意（2026-12-09 降本）**： 显式传 `period` ≈1.4 万 EC；缺省期先按最近 4 个法定报告期候选点查 （≈1.5-6 万 EC），全部 miss 才回落全量角标扫描（语义与显式解析 一致）——例行查询仍建议显式给期（最省且最确定）。覆盖面可用"
           ],
           "returns": {
             "kind": "object",
@@ -25082,23 +27034,312 @@
           "notes": [],
           "docs_visible": true,
           "example": null,
-          "test": null,
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "code": "IO"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "xs.require(\"sys/rptdom/init.xs\")",
+                "sym := \"600519\"",
+                "raw := TRIM(STRING(\"IO\"))",
+                "book := DEFAULT(rptdom.NOTE_BY_CODE, {})",
+                "key := raw",
+                "if !HAS(book, key) {",
+                "  for _, c := range KEYS(book) {",
+                "    if STRING(DEFAULT(DEFAULT(book[c], {})[\"cn\"], \"\")) == raw {",
+                "      key = c",
+                "    }",
+                "  }",
+                "}",
+                "res := {\"found\": false, \"code\": key, \"cn\": \"\", \"period\": \"\", \"source\": \"\", \"sections\": []}",
+                "if key != \"\" && HAS(book, key) {",
+                "  want := \"\"",
+                "  card := nil",
+                "  if LEN(want) >= 10 {",
+                "    card = rptdom.notes_for(sym, key, SUBSTR(STRING(want), 0, 10))",
+                "  } else {",
+                "    # 缺省期解析（2026-12-09 降本）：候选期逐个点查（每次 ≈1.4 万 EC），",
+                "    # 全 miss 才保底跑一次 note_index 全量扫描（≈68 万 EC）——语义与",
+                "    # 旧实现一致（找到真实最新有货期），命中路径降本 10-40 倍。",
+                "    for _, cp in [\"2025-12-31\", \"2026-06-30\", \"2024-12-31\", \"2025-06-30\"] {",
+                "      c := rptdom.notes_for(sym, key, STRING(cp))",
+                "      if LEN(DEFAULT(c[\"sections\"], [])) > 0 {",
+                "        card = c",
+                "        break",
+                "      }",
+                "    }",
+                "    if ISNIL(card) {",
+                "      idx := rptdom.note_index(sym)",
+                "      ps := DEFAULT(DEFAULT(idx[key], {})[\"periods\"], [])",
+                "      # 角标 periods 的顺序是上游并集回填序、不保证最新在前",
+                "      # （实测 600519/MFNS periods[0]=2016-06-30）：取字典序最大 = 最新期",
+                "      best := \"\"",
+                "      for _, p := range ps {",
+                "        pk := STRING(p)",
+                "        if pk > best {",
+                "          best = pk",
+                "        }",
+                "      }",
+                "      if best != \"\" {",
+                "        card = rptdom.notes_for(sym, key, SUBSTR(STRING(best), 0, 10))",
+                "      }",
+                "    }",
+                "  }",
+                "  if !ISNIL(card) {",
+                "    secs := DEFAULT(card[\"sections\"], [])",
+                "    res = {\"found\": LEN(secs) > 0, \"code\": STRING(DEFAULT(card[\"code\"], key)), \"cn\": STRING(DEFAULT(card[\"cn\"], \"\")), \"period\": STRING(DEFAULT(card[\"period\"], want)), \"source\": STRING(DEFAULT(card[\"source\"], \"\")), \"sections\": secs}",
+                "  }",
+                "}",
+                "return res"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
           "sample": {
             "key": "statements.notes",
             "kwargs": {
               "symbol": "600519",
-              "code": "$PE_TTM_LAST"
+              "code": "IO"
             },
-            "ec": 821.0,
+            "ec": 996.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "683bbab06c79",
             "result": {
-              "cn": "",
-              "code": "PE_TTM_LAST",
-              "found": false,
-              "period": "",
-              "sections": [],
-              "source": ""
-            },
-            "captured_at": "2026-12-05"
+              "cn": "存货",
+              "code": "IO",
+              "found": true,
+              "period": "2025-12-31",
+              "sections": [
+                {
+                  "columns": [
+                    {
+                      "cn": "项目",
+                      "hdr": [
+                        "项目",
+                        "项目"
+                      ],
+                      "key": "item"
+                    },
+                    {
+                      "cn": "期末余额 账面余额",
+                      "hdr": [
+                        "期末余额",
+                        "账面余额"
+                      ],
+                      "key": "c1"
+                    },
+                    {
+                      "cn": "期末余额 存货跌价准备/合同履约成本减值准备",
+                      "hdr": [
+                        "期末余额",
+                        "存货跌价准备/合同履约成本减值准备"
+                      ],
+                      "key": "c2"
+                    },
+                    {
+                      "cn": "期末余额 账面价值",
+                      "hdr": [
+                        "期末余额",
+                        "账面价值"
+                      ],
+                      "key": "c3"
+                    },
+                    {
+                      "cn": "期初余额 账面余额",
+                      "hdr": [
+                        "期初余额",
+                        "账面余额"
+                      ],
+                      "key": "c4"
+                    },
+                    {
+                      "cn": "期初余额 存货跌价准备/合同履约成本减值准备",
+                      "hdr": [
+                        "期初余额",
+                        "存货跌价准备/合同履约成本减值准备"
+                      ],
+                      "key": "c5"
+                    }
+                  ],
+                  "page": 110,
+                  "rows": [
+                    {
+                      "c1": "3,738,451,309.98",
+                      "c2": "",
+                      "c3": "3,738,451,309.98",
+                      "c4": "3,095,759,897.27",
+                      "c5": "",
+                      "c6": "3,095,759,897.27",
+                      "item": "原材料",
+                      "row_type": "data"
+                    },
+                    {
+                      "c1": "25,664,652,201.49",
+                      "c2": "1,283,984.83",
+                      "c3": "25,663,368,216.66",
+                      "c4": "24,681,406,062.81",
+                      "c5": "1,283,984.83",
+                      "c6": "24,680,122,077.98",
+                      "item": "在产品",
+                      "row_type": "data"
+                    },
+                    {
+                      "c1": "4,506,771,668.40",
+                      "c2": "",
+                      "c3": "4,506,771,668.40",
+                      "c4": "2,980,871,894.39",
+                      "c5": "",
+                      "c6": "2,980,871,894.39",
+                      "item": "库存商品",
+                      "row_type": "data"
+                    },
+                    {
+                      "c1": "27,518,830,601.14",
+                      "c2": "",
+                      "c3": "27,518,830,601.14",
+                      "c4": "23,586,531,287.83",
+                      "c5": "",
+                      "c6": "23,586,531,287.83",
+                      "item": "自制半成品",
+                      "row_type": "data"
+                    },
+                    {
+                      "c1": "61,428,705,781.01",
+                      "c2": "1,283,984.83",
+                      "c3": "61,427,421,796.18",
+                      "c4": "54,344,569,142.30",
+                      "c5": "1,283,984.83",
+                      "c6": "54,343,285,157.47",
+                      "item": "合计",
+                      "row_type": "data"
+                    }
+                  ],
+                  "table_id": "322e910e0dfa-110-220",
+                  "title": "(1).存货分类",
+                  "unit_note": "元",
+                  "unit_scale": 1
+                },
+                {
+                  "columns": [
+                    {
+                      "cn": "项目",
+                      "hdr": [
+                        "项目",
+                        "项目"
+                      ],
+                      "key": "item"
+                    },
+                    {
+                      "cn": "期初余额",
+                      "hdr": [
+                        "期初余额",
+                        "期初余额"
+                      ],
+                      "key": "c1"
+                    },
+                    {
+                      "cn": "本期增加金额 计提",
+                      "hdr": [
+                        "本期增加金额",
+                        "计提"
+                      ],
+                      "key": "c2"
+                    },
+                    {
+                      "cn": "本期增加金额 其他",
+                      "hdr": [
+                        "本期增加金额",
+                        "其他"
+                      ],
+                      "key": "c3"
+                    },
+                    {
+                      "cn": "本期减少金额 转回或转销",
+                      "hdr": [
+                        "本期减少金额",
+                        "转回或转销"
+                      ],
+                      "key": "c4"
+                    },
+                    {
+                      "cn": "本期减少金额 其他",
+                      "hdr": [
+                        "本期减少金额",
+                        "其他"
+                      ],
+                      "key": "c5"
+                    }
+                  ],
+                  "page": 111,
+                  "rows": [
+                    {
+                      "c1": "",
+                      "c2": "",
+                      "c3": "",
+                      "c4": "",
+                      "c5": "",
+                      "c6": "",
+                      "item": "原材料",
+                      "row_type": "data"
+                    },
+                    {
+                      "c1": "1,283,984.83",
+                      "c2": "",
+                      "c3": "",
+                      "c4": "",
+                      "c5": "",
+                      "c6": "1,283,984.83",
+                      "item": "在产品",
+                      "row_type": "data"
+                    },
+                    {
+                      "c1": "",
+                      "c2": "",
+                      "c3": "",
+                      "c4": "",
+                      "c5": "",
+                      "c6": "",
+                      "item": "库存商品",
+                      "row_type": "data"
+                    },
+                    {
+                      "c1": "",
+                      "c2": "",
+                      "c3": "",
+                      "c4": "",
+                      "c5": "",
+                      "c6": "",
+                      "item": "自制半成品",
+                      "row_type": "data"
+                    },
+                    {
+                      "c1": "1,283,984.83",
+                      "c2": "",
+                      "c3": "",
+                      "c4": "",
+                      "c5": "",
+                      "c6": "1,283,984.83",
+                      "item": "合计",
+                      "row_type": "data"
+                    }
+                  ],
+                  "table_id": "322e910e0dfa-111-222",
+                  "title": "(3).存货跌价准备及合同履约成本减值准备",
+                  "unit_note": "元",
+                  "unit_scale": 1
+                }
+              ],
+              "source": "sina"
+            }
           }
         },
         {
@@ -25119,7 +27360,7 @@
             }
           ],
           "intro": [
-            "行 `{code, cn, period}`（code 升序、期内 period 降序）。periods 为各提取车道的并集（上游按期过滤会误丢存量期，故角标不过滤车道）。 查明细（:meth:`notes`）前先用本方法探明覆盖，避免对未入库科目空跑。 **成本注意（实测 2026-11-26）**：全量角标扫描聚合 ≈97 万 EC/次 （600519=742 行），接近沙箱计算上限——勿在循环/并发里调用； 日常点查直接 :meth:`notes` 显式传期即可。"
+            "行 `{code, cn, period}`（code 升序、期内 period 降序）。periods 为各提取车道的并集（上游按期过滤会误丢存量期，故角标不过滤车道）。 **定位：可选的覆盖发现层**——:meth:`notes` 缺省期已内置候选期解析， 例行点查不需要先跑本方法；批量摸底某司全部已入库科目/期次时才用。 **成本注意（实测 2026-11-26）**：全量角标扫描聚合 ≈97 万 EC/次 （600519=742 行），接近沙箱计算上限——勿在循环/并发里调用； 日常点查直接 :meth:`notes` 显式传期即可。"
           ],
           "returns": {
             "kind": "text",
@@ -25129,13 +27370,43 @@
           "notes": [],
           "docs_visible": true,
           "example": null,
-          "test": null,
+          "test": {
+            "kwargs": {
+              "symbol": "600519"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "xs.require(\"sys/rptdom/init.xs\")",
+                "sym := \"600519\"",
+                "idx := rptdom.note_index(sym)",
+                "rows := []",
+                "for _, c := range KEYS(idx) {",
+                "  e := DEFAULT(idx[c], {})",
+                "  cn := STRING(DEFAULT(e[\"cn\"], \"\"))",
+                "  for _, p := range DEFAULT(e[\"periods\"], []) {",
+                "    rows = rows.append({\"code\": STRING(c), \"cn\": cn, \"period\": STRING(p)})",
+                "  }",
+                "}",
+                "return rows"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
           "sample": {
             "key": "statements.notes_index",
             "kwargs": {
               "symbol": "600519"
             },
-            "ec": 294951.0,
+            "ec": 294885.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "c4fc56fba989",
             "result": [
               {
                 "cn": "资产处置收益",
@@ -25167,8 +27438,7 @@
                 "code": "ADIS",
                 "period": "2023-12-31"
               }
-            ],
-            "captured_at": "2026-12-05"
+            ]
           }
         },
         {
@@ -25768,12 +28038,276 @@
       "category": "fundamentals",
       "domain": "fund.segments",
       "domain_cn": "经营分部",
-      "domain_description": "主营构成的多维分解——分产品 / 分业务 / 分区域（境内外）/ 主营标签占比， 外加合并快照、披露覆盖度与多期序列。数据来自定期报告分部披露与平台清洗归一 （clean 口径），可选 raw 直采明细。收入构成见分部明细，指标层 revenue_mix 组为其指标化引用。",
+      "domain_description": "主营构成的多维分解——分产品 / 分业务 / 分区域（境内外）/ 主营标签占比， 外加合并快照与披露覆盖度。数据来自定期报告分部披露与平台清洗归一（clean 口径）， 可选 raw 直采明细。收入构成见分部明细，指标层 revenue_mix 组为其指标化引用。",
       "domain_units": {
         "money": "元（分部收入 tr / 成本 cost 原币口径，实测元；tr_text 为披露展示串如「2334.83亿」）",
         "ratio": "小数（占比 ratio/pct、毛利率 margin、同比 yoy；0.332 = 33.2%）"
       },
       "interfaces": [
+        {
+          "key": "segments.products",
+          "ns": "segments",
+          "method": "products",
+          "cn": "分产品收入构成",
+          "composite": false,
+          "group": "经营分部",
+          "desc": "分产品/商品收入构成（行按收入降序）。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位裸码"
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "required": false,
+              "default": "'clean'",
+              "desc": "\"clean\"（默认，清洗归一）或 \"raw\"（披露明细）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "20",
+              "desc": "返回条数上限"
+            }
+          ],
+          "intro": [
+            "主营产品拆解场景（收入结构/单品毛利率）：行结构 `{name, tr, tr_text, cost, margin, ratio}`——tr/cost=元（原币）、 margin=(tr-cost)/tr 为小数（cost 缺失时为 `None`）；`ratio` 仅 income 维填充、本维为 0 占位。`products` 维在部分公司为空（披露 粒度差异），批跑前先用 `coverage()` 探明；可用报告期用 `periods()` 查。分业务线用 `business()`；多期结构变化用 `history()`。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "分部名称"
+              },
+              {
+                "name": "tr",
+                "type": "float",
+                "unit": null,
+                "desc": "收入（元）"
+              },
+              {
+                "name": "tr_text",
+                "type": "string",
+                "unit": null,
+                "desc": "收入展示串"
+              },
+              {
+                "name": "cost",
+                "type": "float",
+                "unit": null,
+                "desc": "成本（元）"
+              },
+              {
+                "name": "margin",
+                "type": "float",
+                "unit": null,
+                "desc": "毛利率（小数）"
+              },
+              {
+                "name": "ratio",
+                "type": "float",
+                "unit": null,
+                "desc": "占比占位（income 维才有值）"
+              }
+            ]
+          },
+          "notes": [],
+          "when_to_use": [
+            "分产品收入构成（收入降序）",
+            "产品线营收结构分析",
+            "主营产品占比拆解"
+          ],
+          "boundary": "clean 口径优先（raw=上游原表）；行按收入降序；额=元、占比/毛利率=小数；披露缺失维度的公司返回空。",
+          "docs_visible": true,
+          "example": "cli.segments.products(\"000333\", limit=10)",
+          "test": {
+            "kwargs": {
+              "symbol": "000333",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "000333",
+              "xs_lines": [
+                "return segments.query_products(\"000333\", {\"source\": \"clean\", \"limit\": 10})"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "segments.products",
+            "kwargs": {
+              "symbol": "000333",
+              "limit": 10
+            },
+            "ec": 510.0,
+            "result": [
+              {
+                "cost": 171497489000,
+                "margin": 0.2654818803012346,
+                "name": "制造业",
+                "ratio": 0,
+                "tr": 233482993000,
+                "tr_text": "2334.83亿"
+              },
+              {
+                "cost": 22869282000,
+                "margin": 0.13894144907940087,
+                "name": "其他(补充)",
+                "ratio": 0,
+                "tr": 26559497000,
+                "tr_text": "265.59亿"
+              }
+            ],
+            "captured_at": "2026-12-05"
+          }
+        },
+        {
+          "key": "segments.business",
+          "ns": "segments",
+          "method": "business",
+          "cn": "分业务收入构成",
+          "composite": false,
+          "group": "经营分部",
+          "desc": "分业务线收入构成（行按收入降序）。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位 A 股裸码（自动归一前缀/后缀）"
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "required": false,
+              "default": "'clean'",
+              "desc": "\"clean\"（默认，清洗归一）或 \"raw\"（披露明细）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "20",
+              "desc": "返回条数上限"
+            }
+          ],
+          "intro": [
+            "业务线拆解场景（多元化公司的板块收入/毛利率对比）：行结构同 `products()`（tr/cost=元、margin 小数、cost 缺失为 `None`）。 业务线与产品线的披露粒度不同——一家公司两维覆盖度可能不一样， 批跑前用 `coverage()` 探明；要一次取全四维用 `snapshot()`； 多期结构变化用 `history()`。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "分部名称"
+              },
+              {
+                "name": "tr",
+                "type": "float",
+                "unit": null,
+                "desc": "收入（元）"
+              },
+              {
+                "name": "tr_text",
+                "type": "string",
+                "unit": null,
+                "desc": "收入展示串"
+              },
+              {
+                "name": "cost",
+                "type": "float",
+                "unit": null,
+                "desc": "成本（元）"
+              },
+              {
+                "name": "margin",
+                "type": "float",
+                "unit": null,
+                "desc": "毛利率（小数）"
+              },
+              {
+                "name": "ratio",
+                "type": "float",
+                "unit": null,
+                "desc": "占比（小数，income 维填充）"
+              }
+            ]
+          },
+          "notes": [],
+          "when_to_use": [
+            "分业务线收入构成",
+            "业务板块营收拆解",
+            "多元化公司业务结构分析"
+          ],
+          "boundary": "行按收入降序；opts 同 query_products（source clean|raw）；披露缺失返回空。",
+          "docs_visible": true,
+          "example": "cli.segments.business(\"600519\", limit=10)",
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return segments.query_business(\"600519\", {\"source\": \"clean\", \"limit\": 10})"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "segments.business",
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "ec": 454.0,
+            "result": [
+              {
+                "cost": null,
+                "margin": null,
+                "name": "茅台酒",
+                "ratio": 0.8627244687580969,
+                "tr": 112925452300,
+                "tr_text": ""
+              },
+              {
+                "cost": null,
+                "margin": null,
+                "name": "其他系列酒",
+                "ratio": 0.13727553124190303,
+                "tr": 17968542700,
+                "tr_text": ""
+              }
+            ],
+            "captured_at": "2026-12-05"
+          }
+        },
         {
           "key": "segments.region",
           "ns": "segments",
@@ -25795,7 +28329,7 @@
               "type": "string",
               "required": false,
               "default": "'clean'",
-              "desc": "\"clean\"（默认，清洗归一）或 \"raw\"（披露明细）（region/snapshot）"
+              "desc": "\"clean\"（默认，清洗归一）或 \"raw\"（披露明细）"
             },
             {
               "name": "limit",
@@ -25917,7 +28451,7 @@
             }
           ],
           "intro": [
-            "收入构成速览/主营标签权重场景：本维只给占比（`ratio` 小数）， `tr`/`cost` 恒 0、`margin` 为 `None`——要金额与毛利率用 `history(dimension=\"business\"/\"products\")`。指标层的 `revenue_mix` 指标组是本维的指标化引用（同为占比口径）。本维为最新标签快照、 无报告期维度。"
+            "收入构成速览/主营标签权重场景：本维只给占比（`ratio` 小数）， `tr`/`cost` 恒 0、`margin` 为 `None`——要金额与毛利率用 `products()`/`business()`。指标层的 `revenue_mix` 指标组是 本维的指标化引用（同为占比口径）。"
           ],
           "returns": {
             "kind": "array",
@@ -26038,11 +28572,11 @@
               "type": "string",
               "required": false,
               "default": "'clean'",
-              "desc": "\"clean\"（默认，清洗归一）或 \"raw\"（披露明细）（region/snapshot）"
+              "desc": "\"clean\"（默认，清洗归一）或 \"raw\"（披露明细）"
             }
           ],
           "intro": [
-            "个股主营概览页/成稿一次取全的场景：单次请求返回主营标签、境内外、 产品、业务四维行与覆盖度块，各维行结构与单维门面一致（tr/cost=元、 margin/ratio 小数）。只要某一维用单维方法（`history(dimension=...)`/ `income()`/`region()`）更省。"
+            "个股主营概览页/成稿一次取全的场景：单次请求返回主营标签、境内外、 产品、业务四维行与覆盖度块，各维行结构与单维门面一致（tr/cost=元、 margin/ratio 小数）。只要某一维用单维方法（`products()`/ `business()`/`income()`/`region()`）更省。"
           ],
           "returns": {
             "kind": "object",
@@ -26138,7 +28672,7 @@
                 "name": "products",
                 "type": "array",
                 "unit": null,
-                "desc": "产品分部行（tr/cost=元、margin/ratio 小数）",
+                "desc": "产品分部行（结构同 query_products）",
                 "fields": [
                   {
                     "name": "name",
@@ -26182,7 +28716,7 @@
                 "name": "business",
                 "type": "array",
                 "unit": null,
-                "desc": "业务分部行（tr/cost=元、margin/ratio 小数）",
+                "desc": "业务分部行（结构同 query_business）",
                 "fields": [
                   {
                     "name": "name",
@@ -26242,7 +28776,7 @@
             "经营构成一页卡",
             "披露覆盖度与分部数据同屏"
           ],
-          "boundary": "一次取数四维合并 dict；各维有无数据先看 coverage；opts = {source: clean|raw}。",
+          "boundary": "一次取数四维合并 dict；各维有无数据先看 coverage；opts 同 query_products。",
           "docs_visible": true,
           "example": "cli.segments.snapshot(\"600519\")",
           "test": {
@@ -26593,7 +29127,7 @@
             }
           ],
           "intro": [
-            "分部结构多期变化/趋势场景：行结构 `{period, end_date, report_type, dimension, source, name, tr_text, tr, cost, margin, ratio, total}`—— `tr`/`cost` 为元、`margin`/`ratio` 为小数，`total` 是当期该维有效行 合计（占比分母，冗余到行供复算），`tr_text` 为披露展示串（4.25.0 起， products/business 单期面移除后本面为行字段超集）。`source` 自证口径 （clean 清洗归一 / raw 披露明细兜底），`report_type` 区分年报/中报。",
+            "分部结构多期变化/趋势场景：行结构 `{period, end_date, report_type, dimension, source, name, tr, cost, margin, ratio, total}`——`tr`/`cost` 为元、`margin`/`ratio` 为小数，`total` 是当期该维有效行合计（占比分母， 冗余到行供复算）。`source` 自证口径（clean 清洗归一 / raw 披露明细兜底）， `report_type` 区分年报/中报。",
             "只支持 `business`/`products`/`region` 三维；`income` 维（上游主营 标签）无历史。rptdom 原文口径的多期分部走 `cli.statements.ops`。 各维期次独立（缺档期不出行、不造空期）；跨期分部名不对齐，做趋势前先按 `name` 对齐。保留负值行（银行「抵销」等分部间抵消），`ratio` 可为负； `cost` 按分部名对齐，对不上为 `None`（不补 0）。"
           ],
           "returns": {
@@ -26637,12 +29171,6 @@
                 "desc": "分部名称"
               },
               {
-                "name": "tr_text",
-                "type": "string",
-                "unit": null,
-                "desc": "收入展示串（如「2334.83亿」；raw 档为披露原文 Text 列）"
-              },
-              {
                 "name": "tr",
                 "type": "float",
                 "unit": null,
@@ -26681,7 +29209,7 @@
             "跨报告期对比同一家公司的分部构成",
             "需要 period/end_date 自证期次的多期建模"
           ],
-          "boundary": "clean 清洗口径优先、raw 披露明细兜底，行级 source 自证口径。只支持 business/products/region 三维；income 维（上游主营标签快照）无历史——$INCOME_STRU_* 是 symbol 快照、非 SAS-keyed。rptdom 原文口径的多期分部（分产品/渠道/地区收入与 毛利率）走 statements.ops('ops.product_revenue')，与本面口径不同不可混算。 各维期次独立（实测 600519 area 68 期 vs goods 30 期），缺档期不出行、不造空期； 跨期分部名不对齐（各期「其他」桶与披露口径可能变化），做趋势前先按 name 对齐。 行含 tr_text 披露展示串（4.25.0 起补齐，单期切片面已移除、本面为行字段超集）。 保留负值行（银行「抵销」等分部间抵消是真实会计口径，ratio 可为负）；只丢 num==0 的占位行。cost 按分部名对齐，对不上为 nil（business 维成本常是「其中:」 子项粒度），绝不补 0。sampling=annual 只取年报（Q4）、quarter 取全部采样点； years 显式时忽略 n。无 clean 档的公司（如 B 股）落 raw 兜底，raw 也无则返回空表。",
+          "boundary": "clean 清洗口径优先、raw 披露明细兜底，行级 source 自证口径。只支持 business/products/region 三维；income 维（上游主营标签快照）无历史——$INCOME_STRU_* 是 symbol 快照、非 SAS-keyed。rptdom 原文口径的多期分部（分产品/渠道/地区收入与 毛利率）走 statements.ops('ops.product_revenue')，与本面口径不同不可混算。 各维期次独立（实测 600519 area 68 期 vs goods 30 期），缺档期不出行、不造空期； 跨期分部名不对齐（各期「其他」桶与披露口径可能变化），做趋势前先按 name 对齐。 保留负值行（银行「抵销」等分部间抵消是真实会计口径，ratio 可为负）；只丢 num==0 的占位行。cost 按分部名对齐，对不上为 nil（business 维成本常是「其中:」 子项粒度），绝不补 0。sampling=annual 只取年报（Q4）、quarter 取全部采样点； years 显式时忽略 n。无 clean 档的公司（如 B 股）落 raw 兜底，raw 也无则返回空表。",
           "docs_visible": true,
           "example": "cli.segments.history(\"000333\", n=3, sampling=\"annual\", limit=2)",
           "test": {
@@ -26713,24 +29241,10 @@
               "sampling": "annual",
               "limit": 2
             },
-            "ec": 788.0,
-            "captured_at": "2026-12-09",
-            "shape_fp": "acd2922e6232",
+            "ec": 3802.0,
+            "captured_at": "2026-12-08",
+            "shape_fp": "d86761e284e1",
             "result": [
-              {
-                "cost": 119912866000.0,
-                "dimension": "business",
-                "end_date": "2023-12-31",
-                "margin": 0.25571200691936047,
-                "name": "暖通空调",
-                "period": "2023",
-                "ratio": 0.4330502658228229,
-                "report_type": "annual",
-                "source": "clean",
-                "total": 372037280000,
-                "tr": 161110843000,
-                "tr_text": "1611.11亿"
-              },
               {
                 "cost": 24536296000.0,
                 "dimension": "business",
@@ -26742,8 +29256,20 @@
                 "report_type": "annual",
                 "source": "clean",
                 "total": 372037280000,
-                "tr": 27904568000,
-                "tr_text": "279.05亿"
+                "tr": 27904568000
+              },
+              {
+                "cost": 13566202000.0,
+                "dimension": "business",
+                "end_date": "2023-12-31",
+                "margin": 0.11411025173234382,
+                "name": "其他收入",
+                "period": "2023",
+                "ratio": 0.041161590042804314,
+                "report_type": "annual",
+                "source": "clean",
+                "total": 372037280000,
+                "tr": 15313646000
               },
               {
                 "cost": null,
@@ -26756,8 +29282,7 @@
                 "report_type": "annual",
                 "source": "clean",
                 "total": 407149600000,
-                "tr": 269532353000,
-                "tr_text": "2695.32亿"
+                "tr": 269532353000
               },
               {
                 "cost": null,
@@ -26770,8 +29295,7 @@
                 "report_type": "annual",
                 "source": "clean",
                 "total": 407149600000,
-                "tr": 104496253000,
-                "tr_text": "1044.96亿"
+                "tr": 104496253000
               },
               {
                 "cost": null,
@@ -26784,22 +29308,20 @@
                 "report_type": "annual",
                 "source": "clean",
                 "total": 456451731000,
-                "tr": 299927239000,
-                "tr_text": "2999.27亿"
+                "tr": 299927239000
               },
               {
                 "cost": null,
                 "dimension": "business",
                 "end_date": "2025-12-31",
                 "margin": null,
-                "name": "商业及工业解决方案",
+                "name": "其他(补充)",
                 "period": "2025",
-                "ratio": 0.2689286723287725,
+                "ratio": 0.07398708714722785,
                 "report_type": "annual",
                 "source": "clean",
                 "total": 456451731000,
-                "tr": 122752958000,
-                "tr_text": "1227.53亿"
+                "tr": 33771534000
               }
             ]
           }
@@ -26893,20 +29415,34 @@
               "window": "3y"
             },
             "ec": 4.0,
-            "captured_at": "2026-12-09",
-            "shape_fp": "683bbab06c79",
             "result": {
               "ok": true,
-              "as_of": "2026-12-08",
+              "as_of": "",
               "data": {
-                "avg": 22.479248824618683,
-                "count": 725,
-                "current": 22.853036853064104,
-                "max": 30.79008320508494,
-                "median": 21.74821152256647,
+                "avg": 22.5300803879949,
+                "count": 726,
+                "current": 22.545388114602748,
+                "max": 30.890834709440835,
+                "median": 21.765416438748296,
                 "min": 17.661621153011183,
-                "pct": 0.6629834254143646,
+                "pct": 0.6262068965517241,
                 "series": [
+                  {
+                    "date": "2026-11-25",
+                    "value": 22.439795520887525
+                  },
+                  {
+                    "date": "2026-11-26",
+                    "value": 22.350939505426876
+                  },
+                  {
+                    "date": "2026-11-27",
+                    "value": 22.40206214445903
+                  },
+                  {
+                    "date": "2026-11-30",
+                    "value": 22.29768675643505
+                  },
                   {
                     "date": "2026-12-01",
                     "value": 22.53443326338157
@@ -26914,22 +29450,6 @@
                   {
                     "date": "2026-12-02",
                     "value": 22.545388114602748
-                  },
-                  {
-                    "date": "2026-12-03",
-                    "value": 22.59438064367523
-                  },
-                  {
-                    "date": "2026-12-04",
-                    "value": 23.020402635609848
-                  },
-                  {
-                    "date": "2026-12-07",
-                    "value": 23.322878249883427
-                  },
-                  {
-                    "date": "2026-12-08",
-                    "value": 22.853036853064104
                   }
                 ]
               },
@@ -26937,7 +29457,8 @@
                 "metric": "pe",
                 "window": "3y"
               }
-            }
+            },
+            "captured_at": "2026-12-05"
           }
         },
         {
@@ -35289,11 +37810,11 @@
             "status=方案状态原文（董事会预案/已执行/取消/否决/不分配）；kind=分红类型（年度/中期/转增），源未披露行为空串——预案未实施的方案可按 status 筛（1.4.0）"
           ],
           "when_to_use": [
-            "这只票最近一次分红单行速览",
-            "除权/到账日期与 DPS 快查",
-            "批量票的最近分红抽样"
+            "这只票历年分红明细",
+            "除权除息日与每股分红史",
+            "分红节奏（年度/中期）梳理"
           ],
-          "boundary": "最近一次分红单行 MAP（无分红为 None；ex_date 降序的末次事件）；列与 history 一致但只回 1 行、EC ≈1/14（实测 109 vs 1,572）；明细史用 history、TTM 口径用快照族。",
+          "boundary": "ex_date 升序；dps=元/股、payout_ratio=小数；limit 截断；TTM 口径用快照族接口。",
           "docs_visible": true,
           "example": "cli.dividend.last(\"600519\")",
           "test": {
@@ -37735,13 +40256,11 @@
             "key": "dividend.calendar",
             "kwargs": {
               "codes": [
-                "$PE_TTM",
-                "$ROE_TTM"
+                "$PE_TTM_LAST",
+                "$ROE_TTM_LAST"
               ]
             },
             "ec": 322.0,
-            "captured_at": "2026-12-09",
-            "shape_fp": "0d70dc1fdd1f",
             "result": {
               "ok": true,
               "as_of": "",
@@ -37760,7 +40279,8 @@
                 "schema": "income-calendar/v1",
                 "note": "一个事件文档含公告/登记/除息/到账四个日期，窗口内任一日期命中即返回（调用方按四类展开）；预告行无确定除息日不入库；stocks 为指标快照 enrich（name/yield/mv，yield 小数）；单键 ex_date 升序，二级排序调用方补。"
               }
-            }
+            },
+            "captured_at": "2026-12-05"
           }
         },
         {
@@ -38038,12 +40558,10 @@
               ],
               "years": 3
             },
-            "ec": 259645.0,
-            "captured_at": "2026-12-09",
-            "shape_fp": "86cd8392585e",
+            "ec": 20023.0,
             "result": {
               "ok": true,
-              "as_of": "2026-11-30",
+              "as_of": "",
               "data": {
                 "count": 2,
                 "items": [
@@ -38172,7 +40690,7 @@
                         "cum_price": 0.07028753993610226,
                         "cum_total": 0.27473829266180894,
                         "date": "2026-06-30",
-                        "yield_ttm": 0.06060974793390321
+                        "yield_ttm": 0
                       },
                       {
                         "close_hfq": 1616.6630400000001,
@@ -38180,7 +40698,7 @@
                         "cum_price": 0.23855165069222584,
                         "cum_total": 0.47514490981660096,
                         "date": "2026-07-31",
-                        "yield_ttm": 0.05237557753531619
+                        "yield_ttm": 0
                       },
                       {
                         "close_hfq": 1629.1737600000001,
@@ -38188,7 +40706,7 @@
                         "cum_price": 0.24813631522896706,
                         "cum_total": 0.48656047661655744,
                         "date": "2026-08-31",
-                        "yield_ttm": 0.051973376001341914
+                        "yield_ttm": 0
                       },
                       {
                         "close_hfq": 1643.7487429999999,
@@ -38196,7 +40714,7 @@
                         "cum_price": 0.23216187433439828,
                         "cum_total": 0.4998596066462222,
                         "date": "2026-09-30",
-                        "yield_ttm": 0.05263612791702679
+                        "yield_ttm": 0
                       },
                       {
                         "close_hfq": 1653.693636,
@@ -38204,7 +40722,7 @@
                         "cum_price": 0.23961661341853024,
                         "cum_total": 0.5089339517166833,
                         "date": "2026-10-30",
-                        "yield_ttm": 0.052319587628865974
+                        "yield_ttm": 0
                       },
                       {
                         "close_hfq": 1736.094178,
@@ -38212,7 +40730,7 @@
                         "cum_price": 0.3013844515441959,
                         "cum_total": 0.5841213823005045,
                         "date": "2026-11-30",
-                        "yield_ttm": 0.049836333878887064
+                        "yield_ttm": 0
                       }
                     ],
                     "ok": true,
@@ -38264,7 +40782,8 @@
                 "truncated": false,
                 "note": "总收益(hfq后复权含分红再投) − 价格收益(nr不复权) = 股息贡献（差值口径，含再投效应非精确现金分红率）；全部小数；ok=false 为 K 线覆盖不足如实呈现；monthly 行带 close_nr/close_hfq/yield_ttm 供阈值触达判定。"
               }
-            }
+            },
+            "captured_at": "2026-12-05"
           }
         },
         {
@@ -38514,8 +41033,6 @@
               "years": 3
             },
             "ec": 9937.0,
-            "captured_at": "2026-12-09",
-            "shape_fp": "47fc756d37fb",
             "result": {
               "attribution": {
                 "eps_end": 65.7243,
@@ -38616,7 +41133,8 @@
                 }
               ],
               "years": 3
-            }
+            },
+            "captured_at": "2026-12-05"
           }
         }
       ],
@@ -38646,7 +41164,7 @@
             }
           ],
           "intro": [
-            "每票回四维评分逐项解释（`score.parts`）、静态下限双腿复原 （`floor_explain`，残差 `gate_uncertain` 如实标注）、榜内位置 （`rank`）与十年国债参照。`flags` 硬修正必须透传不静默： payout_danger / decaying_high_yield / verify_data / floor_blind。 诊断为收息质量模型的计算快照、无单一数据截止日，信封 `as_of` 恒为空串（不填调用时刻冒充数据日）。"
+            "每票回四维评分逐项解释（`score.parts`）、静态下限双腿复原 （`floor_explain`，残差 `gate_uncertain` 如实标注）、榜内位置 （`rank`）与十年国债参照。`flags` 硬修正必须透传不静默： payout_danger / decaying_high_yield / verify_data / floor_blind。"
           ],
           "returns": {
             "kind": "object",
@@ -49191,7 +51709,25 @@
           "boundary": "只透元数据行（es_id/pub_date/answer_date/symbol/company/industry/ board/qa_status），问答正文不透出（透出策略待拍板）；date=提问日 YYYY-MM-DD （空=最新 limit 条）；limit 上限 200；2024 年前后覆盖度不均（源侧历史深度 以采集回补为准）。",
           "docs_visible": true,
           "example": "cli.text.irm_qa(date=\"\", limit=10)",
-          "test": null,
+          "test": {
+            "kwargs": {
+              "date": "",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return text.irm_qa(\"\", 10)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
           "sample": {
             "key": "text.irm_qa",
             "kwargs": {
@@ -49703,11 +52239,9 @@
               "symbol": "510300"
             },
             "ec": 1968.0,
-            "captured_at": "2026-12-09",
-            "shape_fp": "683bbab06c79",
             "result": {
               "ok": true,
-              "as_of": "2026-12-08",
+              "as_of": "",
               "data": {
                 "div": [
                   {
@@ -49934,20 +52468,20 @@
                   }
                 ],
                 "freshness": {
-                  "nav_date": "2026-12-08",
+                  "nav_date": "2026-12-01",
                   "note": "净值/份额 22:30 后日更；规模与持仓按季披露；无分钟线",
                   "portfolio_end_date": "2026-09-30",
-                  "quote_date": "2026-12-08",
-                  "share_date": "2026-12-04"
+                  "quote_date": "2026-12-02",
+                  "share_date": "2026-12-01"
                 },
                 "kind": "etf",
                 "nav": {
-                  "accum_nav": 1.8435,
-                  "adj_nav": 1.919981,
-                  "date": "2026-12-08",
+                  "accum_nav": 1.8693,
+                  "adj_nav": 1.95261,
+                  "date": "2026-12-01",
                   "net_asset": 94872180000.0,
                   "net_asset_date": "2026-06-30",
-                  "unit_nav": 4.0896
+                  "unit_nav": 4.1591
                 },
                 "portfolio": {
                   "date": "2026-09-30",
@@ -49956,53 +52490,53 @@
                       "amount": 4706344,
                       "code": "300308",
                       "mkv": 38.048,
-                      "ratio": 0.0366,
+                      "ratio": 3.66,
                       "ts_code": "300308.SZ"
                     },
                     {
                       "amount": 2627369,
                       "code": "600519",
                       "mkv": 33.0686,
-                      "ratio": 0.0318,
+                      "ratio": 3.18,
                       "ts_code": "600519.SH"
                     },
                     {
                       "amount": 11112950,
                       "code": "300750",
                       "mkv": 32.3509,
-                      "ratio": 0.0311,
+                      "ratio": 3.11,
                       "ts_code": "300750.SZ"
                     },
                     {
                       "amount": 44797247,
                       "code": "601318",
                       "mkv": 23.8725,
-                      "ratio": 0.023,
+                      "ratio": 2.3,
                       "ts_code": "601318.SH"
                     },
                     {
                       "amount": 5864205,
                       "code": "300502",
                       "mkv": 22.8118,
-                      "ratio": 0.022000000000000002,
+                      "ratio": 2.2,
                       "ts_code": "300502.SZ"
                     },
                     {
                       "amount": 52009993,
                       "code": "600036",
                       "mkv": 21.4593,
-                      "ratio": 0.0207,
+                      "ratio": 2.07,
                       "ts_code": "600036.SH"
                     }
                   ],
                   "period": "2026-09-30"
                 },
                 "premium": {
-                  "close": 4.088,
-                  "nav_date": "2026-12-08",
-                  "premium_pct": -0.000391,
-                  "quote_date": "2026-12-08",
-                  "unit_nav": 4.0896
+                  "close": 4.151,
+                  "nav_date": "2026-12-01",
+                  "premium_pct": -0.001948,
+                  "quote_date": "2026-12-02",
+                  "unit_nav": 4.1591
                 },
                 "profile": {
                   "benchmark": "沪深300指数×100%",
@@ -50023,14 +52557,14 @@
                   "symbol": "510300"
                 },
                 "quote": {
-                  "chg": 0.025000000000000355,
-                  "close": 4.088,
-                  "date": "2026-12-08",
-                  "percent": 0.6153
+                  "chg": -0.008000000000000007,
+                  "close": 4.151,
+                  "date": "2026-12-02",
+                  "percent": -0.19
                 },
                 "share": {
-                  "date": "2026-12-04",
-                  "fd_share": 57934390000.0
+                  "date": "2026-12-01",
+                  "fd_share": 56102890000.0
                 },
                 "symbol": "510300",
                 "view": "card"
@@ -50039,7 +52573,8 @@
                 "view": "card",
                 "mode": "latest"
               }
-            }
+            },
+            "captured_at": "2026-12-05"
           }
         },
         {
@@ -50108,11 +52643,9 @@
               "symbol": "510300"
             },
             "ec": 1232.0,
-            "captured_at": "2026-12-09",
-            "shape_fp": "683bbab06c79",
             "result": {
               "ok": true,
-              "as_of": "2026-01-19",
+              "as_of": "",
               "data": {
                 "n": 14,
                 "rows": [
@@ -50346,7 +52879,8 @@
                 "view": "div",
                 "mode": "latest"
               }
-            }
+            },
+            "captured_at": "2026-12-05"
           }
         },
         {
@@ -50415,24 +52949,22 @@
               "symbol": "510300"
             },
             "ec": 1321.0,
-            "captured_at": "2026-12-09",
-            "shape_fp": "683bbab06c79",
             "result": {
               "ok": true,
-              "as_of": "2026-12-08",
+              "as_of": "",
               "data": {
                 "latest": {
-                  "_id": "6b18ac33c9f592f10b5ba55b",
+                  "_id": "6b117eebc9f592f10b97dfab",
                   "accum_div": 0.01,
-                  "accum_nav": 1.8435,
-                  "adj_nav": 1.919981,
-                  "date": "2026-12-08",
+                  "accum_nav": 1.8609,
+                  "adj_nav": 1.942047,
+                  "date": "2026-12-03",
                   "mk": "cn",
                   "net_asset": null,
                   "statement": {
                     "accountingstandard": "",
                     "annual": 2026,
-                    "created_at": "2026-12-09T01:56:48.131Z",
+                    "created_at": "2026-12-03T14:38:22.668Z",
                     "currency": "",
                     "currencyname": "",
                     "exchange": "",
@@ -50442,19 +52974,19 @@
                     "orgtype": 0,
                     "orgtypename": "",
                     "quotename": "华泰柏瑞沪深300ETF",
-                    "sampling": "D342",
-                    "samplingend": "2026-12-09 00:00:00",
-                    "samplingname": "2026-12-08",
-                    "samplingstart": "2026-12-07 00:00:00",
-                    "samplingts": 1796659200,
+                    "sampling": "D337",
+                    "samplingend": "2026-12-04 00:00:00",
+                    "samplingname": "2026-12-03",
+                    "samplingstart": "2026-12-02 00:00:00",
+                    "samplingts": 1796227200,
                     "samplingtype": 5,
-                    "settledate": "2026-12-09 00:00:00",
+                    "settledate": "2026-12-04 00:00:00",
                     "statuses": "",
                     "symbol": "cn.510300",
                     "tip": "",
-                    "updated_at": "2026-12-09T01:56:48.131Z"
+                    "updated_at": "2026-12-03T14:38:22.668Z"
                   },
-                  "unit_nav": 4.0896
+                  "unit_nav": 4.1366
                 },
                 "net_asset": {
                   "date": "2026-06-30",
@@ -50467,7 +52999,8 @@
                 "view": "nav",
                 "mode": "latest"
               }
-            }
+            },
+            "captured_at": "2026-12-05"
           }
         },
         {
@@ -50664,25 +53197,24 @@
               "symbol": "510300"
             },
             "ec": 1366.0,
-            "captured_at": "2026-12-09",
-            "shape_fp": "683bbab06c79",
             "result": {
               "ok": true,
-              "as_of": "2026-12-08",
+              "as_of": "",
               "data": {
-                "close": 4.088,
-                "nav_date": "2026-12-08",
-                "premium_pct": -0.000391,
-                "quote_date": "2026-12-08",
+                "close": 4.151,
+                "nav_date": "2026-12-01",
+                "premium_pct": -0.001948,
+                "quote_date": "2026-12-02",
                 "symbol": "510300",
-                "unit_nav": 4.0896,
+                "unit_nav": 4.1591,
                 "view": "premium"
               },
               "meta": {
                 "view": "premium",
                 "mode": "latest"
               }
-            }
+            },
+            "captured_at": "2026-12-05"
           }
         },
         {
@@ -50710,7 +53242,7 @@
             }
           ],
           "intro": [
-            "产品档案场景：基金公司/跟踪标的/费率等静态档案——选基对比与尽调 卡片用。静态档案无数据截止日语义，信封 `as_of` 恒为空串（不填 调用时刻冒充数据日）。"
+            "产品档案场景：基金公司/跟踪标的/费率等静态档案——选基对比与尽调 卡片用。"
           ],
           "returns": {
             "kind": "object",

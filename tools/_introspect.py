@@ -179,6 +179,9 @@ METHOD_EXAMPLE_VALUES = {
     ("statements", "compare"): {"kind": '"income"'},
     ("statements", "tree"): {"kind": '"balance"'},
     ("statements", "years"): {"kind": '"income"'},
+    # 4.4 附注：code 用附注科目目录码（IO=存货，600519 已入库）——通用 code
+    # 示例值是指标码 $PE_TTM，落在附注点查上 found=false 无演示意义
+    ("statements", "notes"): {"code": '"IO"'},
     # 4.17 经营域：domain 是白名单枚举（机器推不出，600497 储量与生产样本同源）
     ("statements", "ops"): {"domain": '"ops.reserves"', "years": "[2024]"},
     ("statements", "ops_domains"): {},
@@ -372,6 +375,9 @@ FALLBACK_RETURNS = {
         " caliber_layers, coverage}（口径分层 + 三道闸 + 状态机 + 事件日历）",
     ("cbond", "article"):
         "MAP · {source, wechat, summary, date, campaign}（源稿与公众号稿）",
+    ("cbond", "report"):
+        "MAP · {payload, article, figures, date, campaign}（一键日更成稿："
+        "payload=daily() 同构事实包，article/figures 见各自面）",
     ("cbond", "figures"):
         "MAP · {table, scatter, band_<code>: 图片路径}（需 wmshare[figures]）",
     ("backtest", "run"):

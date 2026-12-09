@@ -191,9 +191,9 @@ def contract(
     """Return the offline contract for a function or curated metric code."""
     cat = wmshare.load()
     if kind == "function":
-        # 内部命名空间（如 rptdom）不给合同：它是实现细节，给出合同等于引导
-        # Agent 直接调内部函数（真实事故：搜到 rptdom.statement 就照着调，
-        # 撞上对普通用户无意义的 fin.* 全名 domain）。对外请用 friendly API。
+        # 内部命名空间（INTERNAL_CATALOG_NS）不给合同：它是实现细节，给出合同
+        # 等于引导 Agent 直接调内部函数。机制为未来内部域保留——2026-12-09 起
+        # 集合为空（rptdom 公开化，合同照常提供）。
         if is_internal_name(str(name)):
             raise CatalogError(
                 f"{name} 是内部实现函数，不提供对外合同；"
@@ -585,7 +585,7 @@ def call(
         raise ValueError("units 只支持 base/native")
     target_name = str(target)
     # 内部实现名不得经通用网关触达：contract/resource 已挡，call 是最后一个缺口。
-    # 复用 catalog.is_internal_name 单一事实源，禁止硬编码 "rptdom"。
+    # 复用 catalog.is_internal_name 单一事实源（集合现为空——rptdom 已公开化）。
     if is_internal_name(target_name):
         raise CatalogError(
             f"{target_name} 是内部实现函数，不能经 MCP 网关调用；"

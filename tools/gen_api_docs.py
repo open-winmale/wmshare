@@ -183,7 +183,7 @@ def doc_hidden(fn: dict) -> bool:
         return True
     name = fn["name"]
     if is_internal_catalog_name(name):
-        return True  # 内部命名空间：用户侧只见友好门面 cli.statements.*
+        return True  # 内部命名空间（INTERNAL_CATALOG_NS，现为空集合）不进公开文档
     short = name.split(".", 1)[-1]
     return short.startswith(("index_where_", "index_field")) or short.endswith("_bin_expr")
 
@@ -649,9 +649,9 @@ def metric_groups_lines(doc: dict) -> list[str]:
 def render_domain(doc: dict) -> list[str]:
     """附录域节：域合同（描述/单位/notes）+ 底层函数表（不含指标组，其在文档主体）。
 
-    整域内部（函数命名空间落在 INTERNAL_CATALOG_NS，如 fund.statements/rptdom）
-    时连域级 notes 一起略去：notes 常写「domain 取值 fin.xxx」这类内部参数契约，
-    函数表已隐藏，留着 notes 只会让读者记住用不上的参数名。
+    整域内部（函数命名空间落在 ``INTERNAL_CATALOG_NS``）时连域级 notes 一起
+    略去：notes 常写「domain 取值 fin.xxx」这类内部参数契约，函数表已隐藏，
+    留着 notes 只会让读者记住用不上的参数名（当前集合为空，rptdom 已公开）。
     """
     kind = doc["kind"]
     internal_domain = any(is_internal_catalog_name(f.get("name", ""))
@@ -1061,7 +1061,7 @@ def build_fields_json() -> str:
             if not name:
                 continue
             if fn.get("internal") or is_internal_catalog_name(name):
-                # 内部函数/内部命名空间（rptdom 等）不得出现在对外资产里：
+                # 内部函数/内部命名空间（INTERNAL_CATALOG_NS，现为空集合）不进对外资产：
                 # tests/test_internal_ns_visibility 会扫 docs/ 全部文件。
                 continue
             units = fn.get("units") or {}
@@ -1113,7 +1113,11 @@ def build_fields_json() -> str:
 
 API_PACK_OUT = REPO / "docs" / "api_pack.json"
 API_PACK_SAMPLES = REPO / "docs" / "api_pack_samples.json"
-API_PACK_BUDGET = 1_900_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+API_PACK_BUDGET = 1_980_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+# 2026-12-09 notes 样本重拍（VM 腿修复后 found=true）+ cbond.report 事实包样本入册，
+# 实测 1,974,253B；按先例提额 1910K→1980K。
+# 2026-12-09 rptdom 公开化 + cbond.report：10 提取域函数入公开面 + report 组合面入册，
+# 实测 1,900,403B；按先例提额 1900K→1910K。
 # 2026-12-08 4.24.0 分钟/Tick 批：+3 接口与 min1/min_bars OHLC 字段入册，实测 1,873,038B；
 # 按先例提额 1860K→1900K（为段 B 期次锚点清欠留余量）。
 # 2026-12-08 字段契约清欠批（D4-A）：R3 容器行字段补齐——dividend.decomp
@@ -1271,7 +1275,18 @@ def _anchor_from_args(body: dict) -> bool:
     return False
 
 
-def _payload_usable(body: dict) -> bool:
+#: 首参空串是**合法缺省语义**（=最新窗口/最新一期）的接口白名单：
+#: ``moneyflow.hsgt("", "", 5)`` 的 begin/end 空=全部历史取最新窗口、
+#: ``text.irm_qa("", 10)`` 的 date 空=最新流——实测网关正常返行，
+#: 不适用「首参空串=无可定位」判废（2026-12-09，用户报告「无法测试」批次）。
+_EMPTY_ANCHOR_OK = frozenset({
+    ("moneyflow", "hsgt"),
+    ("moneyflow", "market"),
+    ("text", "irm_qa"),
+})
+
+
+def _payload_usable(body: dict, ns: str = "", method: str = "") -> bool:
     """编译出的 eval 体是否对一键测试有用。
 
     三类判废（均显式置 null，不做半成品 payload）：
@@ -1279,10 +1294,10 @@ def _payload_usable(body: dict) -> bool:
       发到网关只会报错。注意「含空串」不等于废——可选参数的空串是合法语义
       （``intl.query_filings("AAPL", "")`` 的 form 空串=全部类别，实测正常返行），
       此前按「出现 "" 即废」判会把这些面的一键测试误置 null；
-    - 引用内部目录命名空间（``xs.require("sys/rptdom/init.xs")`` 等）：生产
-      等价 payload 必然含 require 行，但 tests/test_internal_ns_visibility
-      禁止内部命名空间出现在 docs/——此类接口 test 置 null，UI 降级
-      「到 Playground 自测」。
+      首参空串但有合法缺省语义的接口见 ``_EMPTY_ANCHOR_OK``；
+    - 引用内部目录命名空间（``xs.require("sys/<internal>/init.xs")`` 等）：
+      机制为未来内部域保留——2026-12-09 起 ``INTERNAL_CATALOG_NS`` 为空
+      （rptdom 公开化），本条当前不拦任何命名空间。
     """
     if not str(body.get("symbol") or "").strip():
         return False
@@ -1293,7 +1308,8 @@ def _payload_usable(body: dict) -> bool:
     # （pdf_doc 的 file_key、futures.receipts 的 month），空串就没有可定位的东西；
     # 而 query_filings_recent(7, "", 10) 首参是窗口天数、唯一的字符串实参是可选
     # form=""（=全部类别），实测网关正常返行——此前「出现 "" 即废」会把它误置 null。
-    if literals and not any(s.strip() for s in literals) and not _anchor_from_args(body):
+    if (ns, method) not in _EMPTY_ANCHOR_OK and \
+            literals and not any(s.strip() for s in literals) and not _anchor_from_args(body):
         return False
     for ln in body.get("xs_lines") or []:
         m = re.match(r'xs\.require\("sys/([a-z0-9_]+)/', ln)
@@ -1337,6 +1353,9 @@ _MULTI_EVAL_COMPOSITES = frozenset({
     ("cbond", "daily"),
     ("cbond", "article"),
     ("cbond", "figures"),
+    # 4.25 report 一跳门面：内部串 daily→article→figures（多次 eval + 本地出图，
+    # PlaygroundRun 单次代理不可等价回放）
+    ("cbond", "report"),
     ("backtest", "run"),
     ("kline", "adj_factor"),
 })
@@ -1359,7 +1378,7 @@ def _capture_eval_payload(ns: str, method: str, attempts: list[dict]) -> dict | 
             pass  # 空桩响应下的后续整形可能报错；请求体已捕获即为有效
         if len(sess.eval_bodies) == 1:
             body = sess.eval_bodies[0]
-            if not _payload_usable(body):
+            if not _payload_usable(body, ns, method):
                 continue
             return {"kwargs": kw, "path": "/v1/analysis/xs/eval", "body": body}
         if len(sess.eval_bodies) > 1:

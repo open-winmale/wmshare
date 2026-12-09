@@ -1834,9 +1834,11 @@ class Client:
     def __dir__(self) -> list[str]:
         """IDE 补全/交互式探索可见全部命名空间：友好门面 + 类型化门面 + 底层目录。
 
-        内部命名空间（``INTERNAL_CATALOG_NS``）不进补全——它们不是用户接口，
-        列出来只会把人引到不该调的函数上（历史事故：Agent 搜到 ``rptdom.statement``
-        就照着调，而它要求 ``fin.*`` 全名 domain）。
+        ``INTERNAL_CATALOG_NS`` 中的命名空间不进补全（机制为未来内部域保留；
+        2026-12-09 起 ``rptdom`` 已移出该集合对外公开——提取域报表经
+        ``cli.rptdom.*`` 直达，与 ``cli.statements`` 认证三表的口径区分见
+        fund.statements.yaml 各条目 boundary/when_to_use 与
+        docs/STATEMENTS_GOVERNANCE.md）。
         """
         from wmshare.api import FRIENDLY_NAMESPACES, GENERATED_NAMESPACES
         from wmshare.catalog import INTERNAL_CATALOG_NS
@@ -1850,8 +1852,8 @@ class Client:
             raise AttributeError(ns)
         from wmshare.api import FRIENDLY_NAMESPACES, GENERATED_NAMESPACES
         from wmshare.catalog import INTERNAL_CATALOG_NS
-        # 内部命名空间先拦：拦在三条查找之前，否则 _Namespace 兜底（下方最后
-        # 一行）照样会放行。底层仍可 cli.call("<ns>.xxx", ...)。
+        # 内部命名空间先拦（机制为未来内部域保留；当前集合为空——rptdom 已于
+        # 2026-12-09 公开化，经属性直达 cli.rptdom.*）。底层亦可 cli.call。
         if ns in INTERNAL_CATALOG_NS:
             raise AttributeError(
                 f"命名空间 {ns!r} 是内部实现，不经属性直达；"

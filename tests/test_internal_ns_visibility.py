@@ -1,14 +1,20 @@
-"""内部目录命名空间的可见性门禁。
+"""目录命名空间可见性门禁（2026-12-09 政策：rptdom 公开化）。
 
-背景（2026-11-14）：目录命名空间 ``rptdom`` 必须留在随包 inventory 中——
-``cli.statements.*`` 友好门面靠 ``catalog.function()`` 的目录感知委托工作；
-但它属于内部实现细节，**不得**以 ``rptdom.xxx`` 形式出现在任何对用户或 Agent
-可见的清单（API 文档、OpenAPI、llms、示例、技能文档、MCP 注册清单）。
+历史（2026-11-14～2026-12-08）：目录命名空间 ``rptdom`` 曾整域收归内部
+（``INTERNAL_CATALOG_NS``）——friendly 门面靠 ``catalog.function()`` 目录感知
+委托工作，但 cat.search/属性直达/docs 一律隐藏。
 
-发布政策要求「例外须单独走暴露审批」；本测试同时钉住：
-  1. 对外清单零内部命名空间字面量；
-  2. 友好门面仍然存在且每个方法都能回溯到目录契约；
-  3. 内部命名空间集合与 inventory 实际出现的内部前缀一致，防止偷偷扩散。
+2026-12-09 用户决策「rptdom 对外暴露」：提取域宽表/附注/经营域成为公开目录面
+（``cli.rptdom.*`` 属性直达、cat.search 可见、docs 收录）；与 ``cli.statements``
+（认证三表宽表）的口径区分由 fund.statements.yaml 各条目 boundary/when_to_use
+双向互指与 docs/STATEMENTS_GOVERNANCE.md 承担。``INTERNAL_CATALOG_NS`` 保留为
+空集合，作为未来内部域的机制位。
+
+本测试钉住新政策：
+  1. 集合为空 = 当前无内部命名空间（防止不同步治理文档偷偷往回加）；
+  2. rptdom 公开可见性：属性直达 / dir / cat.search / doc_hidden 全通；
+  3. 友好 statements 门面仍然存在且每个方法都能回溯到目录契约；
+  4. 函数级 ``internal:true`` 拦截不受影响（fmt_* 等辅助仍不属性直达/不进网关）。
 """
 from __future__ import annotations
 
@@ -32,33 +38,37 @@ def _introspect():
     return _introspect
 
 
-def _public_files() -> list[Path]:
-    files = [
-        REPO / "README.md", REPO / "CHANGELOG.md", REPO / "CONTRIBUTING.md",
-        REPO / "SECURITY.md", REPO / "llms.txt", REPO / "llms-full.txt",
-        REPO / "server.json", REPO / "INDICATORS.md",
-    ]
-    files += sorted((REPO / "docs").rglob("*.md"))
-    files += sorted((REPO / "docs").rglob("*.json"))
-    files += sorted((REPO / "docs").rglob("*.html"))
-    files += sorted((REPO / "examples").rglob("*.py"))
-    files += sorted((REPO / "src" / "wmshare" / "skills").rglob("*.md"))
-    return [p for p in files if p.is_file()]
-
-
-def test_internal_ns_absent_from_every_public_asset():
+def test_internal_ns_set_is_empty_policy_pin():
+    """政策钉：当前无内部命名空间（rptdom 已公开化）。往回加须同步治理文档。"""
     ext = _introspect()
-    leaked: list[str] = []
-    for path in _public_files():
-        text = path.read_text(encoding="utf-8", errors="replace")
-        for ns in ext.INTERNAL_CATALOG_NS:
-            if f"{ns}." in text:
-                leaked.append(f"{path.relative_to(REPO)}: {ns}")
-    assert not leaked, f"对外清单泄露内部命名空间：{leaked}"
+    assert ext.INTERNAL_CATALOG_NS == frozenset(), \
+        "重新收归内部命名空间须同步 STATEMENTS_GOVERNANCE.md 与本门禁"
+
+
+def test_rptdom_is_publicly_reachable():
+    """公开面四通：属性直达 / dir / cat.search / doc_hidden。"""
+    from wmshare.client import Client
+
+    ext = _introspect()
+    cat = wmshare.load()
+    cli = Client(base_url="https://t", client_id="cid", client_secret="sec",
+                 catalog=cat, allow_custom_host=True)
+
+    # 1) 属性直达（catalog._Namespace 目录感知委托）
+    assert getattr(cli, "rptdom", None) is not None, "cli.rptdom 属性不可达"
+    # 2) IDE 补全
+    assert "rptdom" in dir(cli), "dir(cli) 缺 rptdom"
+    # 3) 目录检索（MCP wmshare_search 直接透传此函数）
+    hits = {str(h.get("name") or "") for h in cat.search("报表", limit=50)}
+    assert "rptdom.statement" in hits, "cat.search('报表') 未命中 rptdom.statement"
+    # 4) 文档可见性
+    from gen_api_docs import doc_hidden  # noqa: E402
+    assert not doc_hidden({"name": "rptdom.statement"})
+    assert not doc_hidden({"name": "rptdom.note_index"})
 
 
 def test_friendly_statements_facade_is_intact():
-    """隐藏内部名字不得以牺牲 cli.statements.* 为代价（组合门面：三加一 +
+    """公开化不得以牺牲 cli.statements.* 为代价（组合门面：三加一 +
     audit + 4.4 附注/会计政策三面）。"""
     docs = (REPO / "docs" / "API.md").read_text(encoding="utf-8")
     spec = (REPO / "docs" / "openapi.json").read_text(encoding="utf-8")
@@ -74,9 +84,8 @@ def test_friendly_statements_facade_is_intact():
     assert "statements_audit" in spec, "openapi 缺少 statements 友好 operation"
 
 
-
 def test_catalog_contract_still_backs_every_facade_method():
-    """门面委托的每个 underlying 在随包目录里必须可查。"""
+    """门面委托的每个 underlying 在随包目录里必须可查（rptdom 前缀）。"""
     ext = _introspect()
     cat = wmshare.load()
     for _, ns, method, _, underlying in FRIENDLY_INDEX:
@@ -84,119 +93,52 @@ def test_catalog_contract_still_backs_every_facade_method():
             continue
         fn_key = ext.underlying_fn(underlying)
         assert fn_key, f"{ns}.{method} 缺少底层函数名"
-        assert ext.is_internal_catalog_name(fn_key)
+        assert fn_key.startswith("rptdom."), \
+            f"{ns}.{method} 的底层函数漂移出 rptdom：{fn_key}"
         meta = cat.function(fn_key)
         assert meta.get("name") == fn_key
 
 
-def test_internal_ns_set_covers_inventory_prefixes():
-    """inventory 里出现的内部命名空间必须都在管控集合内（聚合校验，不列名）。"""
-    ext = _introspect()
-    inv = wmshare.load().inventory
-    names = [f["name"] for f in inv["functions"]]
-    internal = {n for n in names if ext.is_internal_catalog_name(n)}
-    assert internal, "内部命名空间函数应仍保留在目录中（门面委托依赖）"
-    assert all(n.partition(".")[0] in ext.INTERNAL_CATALOG_NS for n in internal)
-    assert len(internal) == 10, f"内部命名空间函数数量变化：{len(internal)}"  # 4.5 附注三函数 + 4.17 经营域两面
+def test_rptdom_inventory_intact():
+    """公开化 ≠ 删能力：RPTDOM_KEEP 的 10 个用户价值面必须留在随包目录。"""
+    cat = wmshare.load()
+    names = {f["name"] for f in cat.inventory["functions"]}
+    expected = {
+        "rptdom.statement", "rptdom.statement_years", "rptdom.statement_compare",
+        "rptdom.statement_tree", "rptdom.statement_audit", "rptdom.note_index",
+        "rptdom.notes_for", "rptdom.note_stmt_values", "rptdom.ops",
+        "rptdom.ops_index",
+    }
+    missing = expected - names
+    assert not missing, f"rptdom 公开面缺目录条目：{sorted(missing)}"
 
 
-def test_doc_hidden_rule_covers_internal_namespace():
-    """文档生成器的隐藏规则必须覆盖内部命名空间，且不误伤普通函数。"""
+def test_doc_hidden_rule_still_covers_internal_flag():
+    """函数级 internal/status 标记仍隐藏（机制不受 rptdom 公开化影响）。"""
     import sys
     sys.path.insert(0, str(REPO / "tools"))
     from gen_api_docs import doc_hidden  # noqa: E402
 
-    assert doc_hidden({"name": "rptdom.statement"})
-    assert doc_hidden({"name": "rptdom.mkt_latest"})
     assert not doc_hidden({"name": "kline.query_bars"})
     assert not doc_hidden({"name": "cbond.card"})
+    # doc_hidden 认 status 旗标；internal 旗标在 api_pack/fields 过滤层拦截
+    assert doc_hidden({"name": "equity.fmt_holder10", "status": "internal"})
 
 
-def test_internal_ns_absent_from_runtime_surfaces():
-    """运行时面同样不得泄露内部命名空间（2026-11-25 补齐：此前只扫文档）。
+def test_gateway_still_refuses_internal_flag_but_allows_rptdom():
+    """通用网关拦截：internal:true 函数仍拒（offline 断言）；rptdom 放行。
 
-    事故背景：Agent 用 ``cat.search("报表")`` 检索时首条命中 ``rptdom.statement``，
-    照着调却撞上它要求 ``fin.*`` 全名 domain —— 因为文档侧隐藏、运行时没隐藏。
+    rptdom 放行不真发网络——只断言拦截器不再把它当内部名（is_internal_name
+    单一事实源 + call 入口不再抛「内部实现」CatalogError）。
     """
-    from wmshare.client import Client
-
-    ext = _introspect()
-    cat = wmshare.load()
-    cli = Client(base_url="https://t", client_id="cid", client_secret="sec",
-                 catalog=cat, allow_custom_host=True)
-
-    leaked: list[str] = []
-    # 1) IDE 补全 / 交互探索面
-    for ns in ext.INTERNAL_CATALOG_NS:
-        if ns in dir(cli):
-            leaked.append(f"dir(cli) 含 {ns}")
-
-    # 2) 属性直达（须在生成门面与 _Namespace 兜底之前拦住）
-    for ns in ext.INTERNAL_CATALOG_NS:
-        try:
-            getattr(cli, ns)
-        except AttributeError:
-            pass
-        else:
-            leaked.append(f"cli.{ns} 属性可达")
-
-    # 3) 目录检索（MCP wmshare_search 直接透传此函数）
-    for query in ("报表", "statement", "审计"):
-        for hit in cat.search(query, limit=50):
-            name = str(hit.get("name") or "")
-            if name and ext.is_internal_catalog_name(name):
-                leaked.append(f"cat.search({query!r}) 命中 {name}")
-
-    # 4) 类型化门面不得生成内部命名空间类
-    from wmshare.api import GENERATED_NAMESPACES
-    for ns in ext.INTERNAL_CATALOG_NS:
-        if ns in GENERATED_NAMESPACES:
-            leaked.append(f"GENERATED_NAMESPACES 含 {ns}")
-
-    # 5) 友好命名空间的动态透传：cli.statements.statement 等会经 _Api.__getattr__
-    #    拼出 rptdom.* 再委托，Client 层拦截管不到（2026-11-25 审计实证）。
-    #    对外只该有组合面四表 + audit 这五个显式方法。
-    allowed = {"balance", "income", "cashflow", "indicators", "audit"}
-    for name in ("statement", "statement_years", "statement_compare", "statement_tree"):
-        if name in allowed:
-            continue
-        try:
-            getattr(cli.statements, name)
-        except AttributeError:
-            pass
-        else:
-            leaked.append(f"cli.statements.{name} 动态透传可达")
-
-    assert not leaked, f"运行时泄露内部命名空间：{leaked}"
-
-
-def test_internal_ns_still_reachable_via_call():
-    """收归内部 ≠ 删掉能力：友好门面的底层依赖必须仍可经 cli.call 调。"""
-    cat = wmshare.load()
-    for underlying in ("rptdom.statement_audit", "rptdom.statement"):
-        assert cat.function(underlying), f"{underlying} 必须留在随包目录（门面委托依赖）"
-
-
-@pytest.mark.parametrize("entrypoint", ["call_catalog", "call_cost", "batch"])
-@pytest.mark.parametrize("target", ["rptdom.statement", "equity.fmt_holder10"])
-def test_gateway_refuses_internal_names(entrypoint, target):
-    """通用网关（wmshare_call / wmshare_batch）是内部名暴露面的最后缺口：全拒。
-
-    2026-11-27 起 call()/batch() 在 runtime.client() 之前统一拦截
-    ``is_internal_name`` 与目录 ``internal:true``（cost 模式同样先于取数拦截），
-    堵住「Agent 从别处得知内部名后经 catalog 网关直调」的路径。
-    全部离线可跑：拦截点先于任何 client 创建（裸 MCPRuntime 零网络零凭证）。
-    负例注入=删除 tools.py 拦截块，本测试必须变红。
-    """
+    from wmshare.catalog import is_internal_name
     from wmshare.errors import CatalogError
     from wmshare.mcp import tools as mcp_tools
     from wmshare.mcp.core import MCPRuntime
 
+    assert not is_internal_name("rptdom.statement"), \
+        "rptdom 已公开化，不应再被 is_internal_name 拦截"
     rt = MCPRuntime()
+    # internal:true 函数级拦截仍在（call 在 runtime.client() 之前拦，离线可测）
     with pytest.raises(CatalogError):
-        if entrypoint == "batch":
-            mcp_tools.batch(rt, function=target, symbols=["600519"])
-        else:
-            mcp_tools.call(
-                rt, target=target,
-                mode="catalog" if entrypoint == "call_catalog" else "cost")
+        mcp_tools.call(rt, target="equity.fmt_holder10", mode="catalog")

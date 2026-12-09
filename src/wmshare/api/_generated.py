@@ -3436,6 +3436,124 @@ class ReserveNS(_Ns):
         """
         return _out(self._client.call("reserve.asof", kind=kind, _raw=_raw), _raw)
 
+class RptdomNS(_Ns):
+    """财务报表（fund.statements）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - domain 取值 fin.balance_sheet / fin.income_statement / fin.cashflow_statement
+    - opts.scope = 合并(默认) | 母公司；opts.n 期数（默认 5，年报降序）；opts.years 年份数组（如 [2024,2023]）
+    - 新旧会计准则口径适配在平台内部层完成，本域输出已归一
+    - 可见性（2026-12-09 起）：rptdom.* 为公开目录面（cli.rptdom.* 属性直达、 cat.search/docs 收录）；提取域口径与 cli.statements 认证三表口径分离， 深研/as-reported 场景用本域，认证合并口径用 cli.statements
+    - 科目口径治理：三面键名（composite 宽表 camelCase / rptdom snake_case / 树视图+附注 UPPER 码族）的映射与单位分类统一登记在 _catalog/statements_fields.yaml（科目注册表），治理契约见 docs/STATEMENTS_GOVERNANCE.md；composite 行键本身不翻译，映射由消费侧 按注册表负责
+    """
+
+    def statement(self, sym: str, domain: str, opts: dict | None = None, _raw: bool = False) -> Any:
+        """提取口径：科目×期次透视（非认证三大报表）
+
+:param sym: 6 位裸码
+:param domain: 报表域全名（非 income/balance 短名；对应 fin.balance_sheet/fin.income_statement/fin.cashflow_statement）
+:param opts: {scope: 合并|母公司(默认合并), n: 期数(默认5), years: 年份数组}
+
+:returns: ARR · 科目行（科目代码/中文名×期次列）
+        """
+        kw: dict[str, Any] = {"sym": sym, "domain": domain}
+        if opts is not None:
+            kw["opts"] = opts
+        return _out(self._client.call("rptdom.statement", **kw, _raw=_raw), _raw)
+
+    def statement_years(self, sym: str, domain: str, _raw: bool = False) -> Any:
+        """报表可用年报（Q4 档，降序）
+
+:param domain: 报表域全名（非 income/balance 短名）
+
+:returns: ARR · 年份
+        """
+        return _out(self._client.call("rptdom.statement_years", sym=sym, domain=domain, _raw=_raw), _raw)
+
+    def statement_compare(self, sym: str, domain: str, opts: dict | None = None, _raw: bool = False) -> Any:
+        """合并 vs 母公司报表比较
+
+:param domain: 报表域全名（非 income/balance 短名）
+:param opts: 同 statement（差额/差额占比%为派生计算）
+
+:returns: ARR · 科目行 + 合并/母公司/差额/差额占比
+        """
+        kw: dict[str, Any] = {"sym": sym, "domain": domain}
+        if opts is not None:
+            kw["opts"] = opts
+        return _out(self._client.call("rptdom.statement_compare", **kw, _raw=_raw), _raw)
+
+    def statement_tree(self, sym: str, domain: str, opts: dict | None = None, _raw: bool = False) -> Any:
+        """提取口径：目录树视图（树序 + 比率/占比行；非认证三大报表）
+
+:param domain: 报表域全名（非 income/balance 短名）
+:param opts: 同 statement
+
+:returns: ARR · 树序科目行；含派生比率行（LD/IBD_RATE/GM 等 pct 行）
+        """
+        kw: dict[str, Any] = {"sym": sym, "domain": domain}
+        if opts is not None:
+            kw["opts"] = opts
+        return _out(self._client.call("rptdom.statement_tree", **kw, _raw=_raw), _raw)
+
+    def statement_audit(self, sym: str, _raw: bool = False) -> Any:
+        """审计意见（Q4 年轴）
+
+:returns: MAP · {年份: 审计意见}
+        """
+        return _out(self._client.call("rptdom.statement_audit", sym=sym, _raw=_raw), _raw)
+
+    def note_index(self, sym: str, _raw: bool = False) -> Any:
+        """附注角标（提取原文口径）
+
+:param sym: 6 位裸码（附注提取库仅覆盖 A 股）
+
+:returns: MAP · {科目目录码: {cn, periods[报告期降序]}}（各提取车道并集）
+        """
+        return _out(self._client.call("rptdom.note_index", sym=sym, _raw=_raw), _raw)
+
+    def notes_for(self, sym: str, code: str, period: str, _raw: bool = False) -> Any:
+        """附注明细（提取原文卡）
+
+:param sym: 6 位裸码
+:param code: 科目目录码（如 MFNS/IO/PPE，53 码见附注目录；不认中文名——中文名匹配走 cli.statements.notes 组合面）
+:param period: 报告期 YYYY-MM-DD（年报/半年报档）
+
+:returns: MAP · {code, cn, period, source 车道, sections[附注卡]}
+        """
+        return _out(self._client.call("rptdom.notes_for", sym=sym, code=code, period=period, _raw=_raw), _raw)
+
+    def note_stmt_values(self, sym: str, period: str, _raw: bool = False) -> Any:
+        """报表行值（提取车道重建，非认证三表）
+
+:param sym: 6 位裸码
+:param period: 报告期 YYYY-MM-DD（年报档）
+
+:returns: MAP · 财报口径报表行值（合并口径）
+        """
+        return _out(self._client.call("rptdom.note_stmt_values", sym=sym, period=period, _raw=_raw), _raw)
+
+    def ops_index(self, _raw: bool = False) -> Any:
+        """经营域目录（年报经营数据入册面）
+
+:returns: ARR · {id, cn, cols:[{k, cn, unit?}]}（每域一条）
+        """
+        return _out(self._client.call("rptdom.ops_index", _raw=_raw), _raw)
+
+    def ops(self, sym: str, domain: str, opts: dict | None = None, _raw: bool = False) -> Any:
+        """经营域二维表卡（年报经营数据直出：产销/产能/储量/采购/客户等）
+
+:param sym: 6 位裸码（A 股年报经营数据提取库）
+:param domain: 域名（本域目录函数枚举；如 ops.production_sales / ops.reserves / ops.procurement_structure / notes.top5_customers——仅白名单域，fin.* 与未知域拒绝）
+:param opts: {years: [2024,2023] 年份过滤；scope: "母公司"（缺省=全部口径行，行自带 entity_scope 列）；limit: 行数上限（默认 200）}
+
+:returns: MAP · {sym, domain, cn, periods, columns, rows}
+        """
+        kw: dict[str, Any] = {"sym": sym, "domain": domain}
+        if opts is not None:
+            kw["opts"] = opts
+        return _out(self._client.call("rptdom.ops", **kw, _raw=_raw), _raw)
+
 class SegmentsNS(_Ns):
     """经营分部（fund.segments）。
 
@@ -3893,6 +4011,7 @@ NAMESPACES: dict[str, type[_Ns]] = {
     "option": OptionNS,
     "pdf_doc": Pdf_docNS,
     "reserve": ReserveNS,
+    "rptdom": RptdomNS,
     "segments": SegmentsNS,
     "stocks": StocksNS,
     "sw": SwNS,

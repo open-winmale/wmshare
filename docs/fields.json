@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 344,
+  "count": 357,
   "domains": [
     {
       "id": "corp.equity",
@@ -9668,6 +9668,178 @@
       ],
       "functions": [
         {
+          "name": "segments.query_products",
+          "cn": "产品/商品分部",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "tr": [
+              -10000000000000.0,
+              10000000000000.0
+            ],
+            "cost": [
+              -10000000000000.0,
+              10000000000000.0
+            ],
+            "margin": [
+              -10,
+              10
+            ],
+            "ratio": [
+              0,
+              1
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "分部名称"
+            },
+            {
+              "name": "tr",
+              "type": "float64",
+              "optional": false,
+              "desc": "收入（元）",
+              "range": [
+                -10000000000000.0,
+                10000000000000.0
+              ]
+            },
+            {
+              "name": "tr_text",
+              "type": "string",
+              "optional": false,
+              "desc": "收入展示串"
+            },
+            {
+              "name": "cost",
+              "type": "float64",
+              "optional": true,
+              "desc": "成本（元）",
+              "range": [
+                -10000000000000.0,
+                10000000000000.0
+              ]
+            },
+            {
+              "name": "margin",
+              "type": "float64",
+              "optional": true,
+              "desc": "毛利率（小数）",
+              "range": [
+                -10,
+                10
+              ]
+            },
+            {
+              "name": "ratio",
+              "type": "float64",
+              "optional": true,
+              "desc": "占比占位（income 维才有值）",
+              "range": [
+                0,
+                1
+              ]
+            }
+          ],
+          "when_to_use": [
+            "分产品收入构成（收入降序）",
+            "产品线营收结构分析",
+            "主营产品占比拆解"
+          ],
+          "boundary": "clean 口径优先（raw=上游原表）；行按收入降序；额=元、占比/毛利率=小数；披露缺失维度的公司返回空。"
+        },
+        {
+          "name": "segments.query_business",
+          "cn": "业务线分部",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "tr": [
+              -10000000000000.0,
+              10000000000000.0
+            ],
+            "cost": [
+              -10000000000000.0,
+              10000000000000.0
+            ],
+            "margin": [
+              -10,
+              10
+            ],
+            "ratio": [
+              0,
+              1
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "分部名称"
+            },
+            {
+              "name": "tr",
+              "type": "float64",
+              "optional": true,
+              "desc": "收入（元）",
+              "range": [
+                -10000000000000.0,
+                10000000000000.0
+              ]
+            },
+            {
+              "name": "tr_text",
+              "type": "string",
+              "optional": true,
+              "desc": "收入展示串"
+            },
+            {
+              "name": "cost",
+              "type": "float64",
+              "optional": true,
+              "desc": "成本（元）",
+              "range": [
+                -10000000000000.0,
+                10000000000000.0
+              ]
+            },
+            {
+              "name": "margin",
+              "type": "float64",
+              "optional": true,
+              "desc": "毛利率（小数）",
+              "range": [
+                -10,
+                10
+              ]
+            },
+            {
+              "name": "ratio",
+              "type": "float64",
+              "optional": true,
+              "desc": "占比（小数，income 维填充）",
+              "range": [
+                0,
+                1
+              ]
+            }
+          ],
+          "when_to_use": [
+            "分业务线收入构成",
+            "业务板块营收拆解",
+            "多元化公司业务结构分析"
+          ],
+          "boundary": "行按收入降序；opts 同 query_products（source clean|raw）；披露缺失返回空。"
+        },
+        {
           "name": "segments.query_income",
           "cn": "主营标签占比",
           "layer": "L0",
@@ -9911,7 +10083,7 @@
               "name": "products",
               "type": "array",
               "optional": false,
-              "desc": "产品分部行（tr/cost=元、margin/ratio 小数）",
+              "desc": "产品分部行（结构同 query_products）",
               "fields": [
                 {
                   "name": "name",
@@ -9955,7 +10127,7 @@
               "name": "business",
               "type": "array",
               "optional": false,
-              "desc": "业务分部行（tr/cost=元、margin/ratio 小数）",
+              "desc": "业务分部行（结构同 query_business）",
               "fields": [
                 {
                   "name": "name",
@@ -10013,7 +10185,7 @@
             "经营构成一页卡",
             "披露覆盖度与分部数据同屏"
           ],
-          "boundary": "一次取数四维合并 dict；各维有无数据先看 coverage；opts = {source: clean|raw}。"
+          "boundary": "一次取数四维合并 dict；各维有无数据先看 coverage；opts 同 query_products。"
         },
         {
           "name": "segments.coverage",
@@ -10152,12 +10324,6 @@
               "desc": "分部名称"
             },
             {
-              "name": "tr_text",
-              "type": "string",
-              "optional": false,
-              "desc": "收入展示串（如「2334.83亿」；raw 档为披露原文 Text 列）"
-            },
-            {
               "name": "tr",
               "type": "float64",
               "optional": false,
@@ -10214,7 +10380,7 @@
             "跨报告期对比同一家公司的分部构成",
             "需要 period/end_date 自证期次的多期建模"
           ],
-          "boundary": "clean 清洗口径优先、raw 披露明细兜底，行级 source 自证口径。只支持 business/products/region 三维；income 维（上游主营标签快照）无历史——$INCOME_STRU_* 是 symbol 快照、非 SAS-keyed。rptdom 原文口径的多期分部（分产品/渠道/地区收入与 毛利率）走 statements.ops('ops.product_revenue')，与本面口径不同不可混算。 各维期次独立（实测 600519 area 68 期 vs goods 30 期），缺档期不出行、不造空期； 跨期分部名不对齐（各期「其他」桶与披露口径可能变化），做趋势前先按 name 对齐。 行含 tr_text 披露展示串（4.25.0 起补齐，单期切片面已移除、本面为行字段超集）。 保留负值行（银行「抵销」等分部间抵消是真实会计口径，ratio 可为负）；只丢 num==0 的占位行。cost 按分部名对齐，对不上为 nil（business 维成本常是「其中:」 子项粒度），绝不补 0。sampling=annual 只取年报（Q4）、quarter 取全部采样点； years 显式时忽略 n。无 clean 档的公司（如 B 股）落 raw 兜底，raw 也无则返回空表。"
+          "boundary": "clean 清洗口径优先、raw 披露明细兜底，行级 source 自证口径。只支持 business/products/region 三维；income 维（上游主营标签快照）无历史——$INCOME_STRU_* 是 symbol 快照、非 SAS-keyed。rptdom 原文口径的多期分部（分产品/渠道/地区收入与 毛利率）走 statements.ops('ops.product_revenue')，与本面口径不同不可混算。 各维期次独立（实测 600519 area 68 期 vs goods 30 期），缺档期不出行、不造空期； 跨期分部名不对齐（各期「其他」桶与披露口径可能变化），做趋势前先按 name 对齐。 保留负值行（银行「抵销」等分部间抵消是真实会计口径，ratio 可为负）；只丢 num==0 的占位行。cost 按分部名对齐，对不上为 nil（business 维成本常是「其中:」 子项粒度），绝不补 0。sampling=annual 只取年报（Q4）、quarter 取全部采样点； years 显式时忽略 n。无 clean 档的公司（如 B 股）落 raw 兜底，raw 也无则返回空表。"
         }
       ]
     },
@@ -10225,7 +10391,415 @@
         "定期报告披露原值",
         "外部数据服务(主要指标)"
       ],
-      "functions": []
+      "functions": [
+        {
+          "name": "rptdom.statement",
+          "cn": "提取口径：科目×期次透视（非认证三大报表）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "k",
+              "type": "string",
+              "optional": false,
+              "desc": "科目 id（snake_case，注册表 canonical）"
+            },
+            {
+              "name": "cn",
+              "type": "string",
+              "optional": false,
+              "desc": "科目中文名（披露原文）"
+            },
+            {
+              "name": "vals",
+              "type": "object",
+              "optional": false,
+              "desc": "期次→数值（披露原币；年报档键=纯年份）"
+            }
+          ],
+          "when_to_use": [
+            "年报深研：三表科目 × 期次宽表（提取口径）",
+            "合并 vs 母公司逐科目对比底表",
+            "树视图/深研页的取数底座"
+          ],
+          "boundary": "披露原值提取口径（alt.bssaa LIST 投影，年报深研用）；认证合并口径的 全市场三表宽表请用 cli.statements.balance/income/cashflow，两者勿混用。"
+        },
+        {
+          "name": "rptdom.statement_years",
+          "cn": "报表可用年报（Q4 档，降序）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": []
+        },
+        {
+          "name": "rptdom.statement_compare",
+          "cn": "合并 vs 母公司报表比较",
+          "layer": "L0",
+          "internal": false,
+          "units": {
+            "diffp": "percent"
+          },
+          "ranges": {},
+          "checks": [
+            "diffp_ratio"
+          ],
+          "fields": [
+            {
+              "name": "k",
+              "type": "string",
+              "optional": false,
+              "desc": "科目 id"
+            },
+            {
+              "name": "cn",
+              "type": "string",
+              "optional": false,
+              "desc": "科目中文名"
+            },
+            {
+              "name": "c",
+              "type": "object",
+              "optional": false,
+              "desc": "合并口径 期次→数值（披露原币）"
+            },
+            {
+              "name": "p",
+              "type": "object",
+              "optional": false,
+              "desc": "母公司口径 期次→数值"
+            },
+            {
+              "name": "diff",
+              "type": "object",
+              "optional": false,
+              "desc": "差额 期次→数值（原币）"
+            },
+            {
+              "name": "diffp",
+              "type": "object",
+              "optional": false,
+              "desc": "差额占比 期次→小数（SDK 已换算）",
+              "unit": "百分数→小数"
+            }
+          ]
+        },
+        {
+          "name": "rptdom.statement_tree",
+          "cn": "提取口径：目录树视图（树序 + 比率/占比行；非认证三大报表）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "k",
+              "type": "string",
+              "optional": false,
+              "desc": "树码（UPPER；普通科目 MFNS/AR/TA 等、派生 GM/DART/LD 等、分节 sec-*）"
+            },
+            {
+              "name": "cn",
+              "type": "string",
+              "optional": false,
+              "desc": "科目中文名"
+            },
+            {
+              "name": "vals",
+              "type": "object",
+              "optional": false,
+              "desc": "期次→数值（科目行=披露原币；pct 行=原生百分数如 DART 16.42；fmt=x 行=倍数）"
+            },
+            {
+              "name": "t",
+              "type": "float64",
+              "optional": true,
+              "desc": "合计行标记（=1）"
+            },
+            {
+              "name": "ol",
+              "type": "string",
+              "optional": true,
+              "desc": "树层级序号"
+            },
+            {
+              "name": "drv",
+              "type": "float64",
+              "optional": true,
+              "desc": "派生行标记（=1）"
+            },
+            {
+              "name": "pct",
+              "type": "float64",
+              "optional": true,
+              "desc": "原生百分数行标记（=1）"
+            },
+            {
+              "name": "fmt",
+              "type": "string",
+              "optional": true,
+              "desc": "展示格式（x=倍数行）"
+            }
+          ],
+          "when_to_use": [
+            "深研页目录树展示与核对",
+            "比率/占比派生行的成树输出"
+          ],
+          "boundary": "披露原值提取口径（树视图适合展示核对，行键=UPPER 码族）；认证合并 口径请用 cli.statements.*，勿混用。"
+        },
+        {
+          "name": "rptdom.statement_audit",
+          "cn": "审计意见（Q4 年轴）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [],
+          "when_to_use": [
+            "年报审计意见（按年份）",
+            "非标意见筛查",
+            "财报可信度核对"
+          ],
+          "boundary": "按年报返回 {年份: 意见}（cn）；仅审计意见维度。提取库聚合线，与 cli.statements.* 认证三表口径正交。"
+        },
+        {
+          "name": "rptdom.note_index",
+          "cn": "附注角标（提取原文口径）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": []
+        },
+        {
+          "name": "rptdom.notes_for",
+          "cn": "附注明细（提取原文卡）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "code",
+              "type": "string",
+              "optional": false,
+              "desc": "科目目录码（UPPER，见注册表 note_codes）"
+            },
+            {
+              "name": "cn",
+              "type": "string",
+              "optional": false,
+              "desc": "科目中文名"
+            },
+            {
+              "name": "period",
+              "type": "string",
+              "optional": false,
+              "desc": "报告期"
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "optional": false,
+              "desc": "提取车道（全文优先/存量回落）"
+            },
+            {
+              "name": "sections",
+              "type": "array",
+              "optional": false,
+              "desc": "附注卡数组（title/columns/rows[item+c1..cN+row_type]/page/unit_note/unit_scale；金额=披露原值字符串千分位，不解析不换算）"
+            }
+          ]
+        },
+        {
+          "name": "rptdom.note_stmt_values",
+          "cn": "报表行值（提取车道重建，非认证三表）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "股票代码"
+            },
+            {
+              "name": "period",
+              "type": "string",
+              "optional": false,
+              "desc": "报告期"
+            },
+            {
+              "name": "unit",
+              "type": "string",
+              "optional": false,
+              "desc": "单位注记（as-reported）"
+            },
+            {
+              "name": "unit_scale",
+              "type": "float64",
+              "optional": false,
+              "desc": "单位换算系数"
+            },
+            {
+              "name": "values",
+              "type": "object",
+              "optional": false,
+              "desc": "目录码→数值（键=UPPER 目录码，见注册表 note_codes；辅助对拍轨，对账以三表为准）"
+            },
+            {
+              "name": "codes",
+              "type": "array",
+              "optional": true,
+              "desc": "覆盖目录码清单"
+            },
+            {
+              "name": "anchors",
+              "type": "array",
+              "optional": true,
+              "desc": "锚点信息"
+            }
+          ]
+        },
+        {
+          "name": "rptdom.ops_index",
+          "cn": "经营域目录（年报经营数据入册面）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "desc": "域名（ops.*/notes.*）"
+            },
+            {
+              "name": "cn",
+              "type": "string",
+              "optional": false,
+              "desc": "域中文名"
+            },
+            {
+              "name": "cols",
+              "type": "array",
+              "optional": false,
+              "desc": "列目录 k/cn/unit（unit=声明族键，如 吨/元；随域而异）"
+            }
+          ],
+          "when_to_use": [
+            "年报经营数据入册目录",
+            "ops 卡的 domain 取值参照",
+            "经营域覆盖面核对"
+          ],
+          "boundary": "行列表=可用域名清单；取数用 ops(domain=…)。"
+        },
+        {
+          "name": "rptdom.ops",
+          "cn": "经营域二维表卡（年报经营数据直出：产销/产能/储量/采购/客户等）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "sym",
+              "type": "string",
+              "optional": false,
+              "desc": "股票代码"
+            },
+            {
+              "name": "domain",
+              "type": "string",
+              "optional": false,
+              "desc": "域名"
+            },
+            {
+              "name": "cn",
+              "type": "string",
+              "optional": false,
+              "desc": "域中文名"
+            },
+            {
+              "name": "periods",
+              "type": "array",
+              "optional": false,
+              "desc": "卡内实际期次年份"
+            },
+            {
+              "name": "columns",
+              "type": "array",
+              "optional": false,
+              "desc": "列目录 {key, cn, unit}——unit 是声明族键（吨/元），值已换算进该族"
+            },
+            {
+              "name": "rows",
+              "type": "array",
+              "optional": false,
+              "desc": "行：列目录 key 取值 + 溯源字段；null=未披露或未过单位门，诚实空",
+              "fields": [
+                {
+                  "name": "period",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "报告期"
+                },
+                {
+                  "name": "product",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "项目"
+                },
+                {
+                  "name": "product_raw",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "项目原文"
+                },
+                {
+                  "name": "dimension_kind",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "维度"
+                },
+                {
+                  "name": "entity_scope",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "口径"
+                },
+                {
+                  "name": "filing_period",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "披露期"
+                }
+              ]
+            }
+          ],
+          "when_to_use": [
+            "年报经营数据卡（产销/产能/储量/采购/客户）",
+            "经营数据结构化提取",
+            "产销量与储量表"
+          ],
+          "boundary": "domain 用 ops_index 枚举；opts 支持 years 过滤/scope 母公司口径/limit；行自带 entity_scope 列。"
+        }
+      ]
     },
     {
       "id": "fund.valuation",
@@ -21984,6 +22558,65 @@
             "两融余额占流通市值比"
           ],
           "boundary": "DataFrame trade_date 升序；额=元、率=小数；标的名单用 universe。"
+        },
+        {
+          "name": "margin.latest",
+          "cn": "最新两融",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "trade_date",
+              "type": "string",
+              "optional": false,
+              "desc": "交易日期"
+            },
+            {
+              "name": "fin_buy_amt",
+              "type": "float64",
+              "optional": true,
+              "desc": "融资买入额(元)"
+            },
+            {
+              "name": "fin_repay_amt",
+              "type": "float64",
+              "optional": true,
+              "desc": "融资偿还额(元)"
+            },
+            {
+              "name": "fin_balance",
+              "type": "float64",
+              "optional": true,
+              "desc": "融资余额(元)"
+            },
+            {
+              "name": "loan_sell_vol",
+              "type": "float64",
+              "optional": true,
+              "desc": "融券卖出量(股)"
+            },
+            {
+              "name": "loan_repay_vol",
+              "type": "float64",
+              "optional": true,
+              "desc": "融券偿还量(股)"
+            },
+            {
+              "name": "loan_balance",
+              "type": "float64",
+              "optional": true,
+              "desc": "融券余量(股)"
+            }
+          ],
+          "when_to_use": [
+            "最新一日两融单行",
+            "单票两融速览",
+            "融资余额当前值"
+          ],
+          "boundary": "最新一行、字段同 query；序列用 query。"
         },
         {
           "name": "margin.market_summary",

@@ -7488,7 +7488,7 @@
       "post": {
         "operationId": "statements_audit",
         "summary": "审计意见（按年报，返回 {年份: 意见}；cn）。",
-        "description": "财报质量筛查场景：把审计意见作为选票/排雷的过滤条件（非标意见年份、识别）。按报告期对齐的年轴口径（Q4 年轴，MAP ``{年份: 审计意见}``）；、仅 cn（A 股），与三表门面不同——不接 hk/us。逐科目深研（附注/会计、政策）用 ``notes()``/``policies()``，先用 ``notes_index()`` 探覆盖。。SDK 调用：`cli.statements.audit(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "财报质量筛查场景：把审计意见作为选票/排雷的过滤条件（非标意见年份、识别）。按报告期对齐的年轴口径（Q4 年轴，MAP ``{年份: 审计意见}``）；、仅 cn（A 股），与三表门面不同——不接 hk/us。逐科目深研（附注/会计、政策）用 ``notes()``/``policies()``；``notes_index()`` 是可选的覆盖、发现层（例行点查不需要先跑它）。深研域（提取口径宽表/附注/经营域）、2026-12-09 起公开为 ``cli.rptdom.*``——与 ``cli.statements`` 认证、三表口径分离，勿混用。、底层目录函数 `rptdom.statement_audit`。SDK 调用：`cli.statements.audit(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "财务基本面"
         ],
@@ -7528,7 +7528,7 @@
       "post": {
         "operationId": "statements_ops",
         "summary": "经营域二维表卡：年报经营数据（产销/产能/储量/采购/客户等）→ dict。",
-        "description": "**年报经营数据=第五张表**：与三表同源提取车道（同 grain 纪律：、period×product×口径），返回、``{sym, domain, cn, periods, columns, rows}``——``columns`` 为列、目录 ``[{key, cn, unit}]``（unit=声明族键，值已换算进该族：金额=元、、重量=吨、率=原生百分数形态）；``rows`` 为域宽行，列键见 columns，、另带溯源字段（``period`` / ``product`` / ``product_raw`` /、``entity_scope`` / ``filing_period`` 等）。**null=未披露或未过单位、门（诚实空），勿当 0 消费**；比较期行已剔除。``domain`` 只认白名单、（:meth:`ops_domains` 枚举；``fin.*`` 与未知域上游拒绝）。、空态合同：域未投影/无行时返回 ``{error: NO_ROWS, ...}``，不是异常。、实测 ≈7.2k~8.4k EC/卡（2026-12-05，幅度随行数缓增）。本方法为组合、门面，不经过目录合同的单位换算与量级守护层。。SDK 调用：`cli.statements.ops(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "**年报经营数据=第五张表**：与三表同源提取车道（同 grain 纪律：、period×product×口径），返回、``{sym, domain, cn, periods, columns, rows}``——``columns`` 为列、目录 ``[{key, cn, unit}]``（unit=声明族键，值已换算进该族：金额=元、、重量=吨、率=原生百分数形态）；``rows`` 为域宽行，列键见 columns，、另带溯源字段（``period`` / ``product`` / ``product_raw`` /、``entity_scope`` / ``filing_period`` 等）。**null=未披露或未过单位、门（诚实空），勿当 0 消费**；比较期行已剔除。``domain`` 只认白名单、（:meth:`ops_domains` 枚举；``fin.*`` 与未知域上游拒绝）。、空态合同：域未投影/无行时返回 ``{error: NO_ROWS, ...}``，不是异常。、实测 ≈7.2k~8.4k EC/卡（2026-12-05，幅度随行数缓增）。本方法为组合、门面，不经过目录合同的单位换算与量级守护层。、底层目录函数 `rptdom.ops`。SDK 调用：`cli.statements.ops(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "财务基本面"
         ],
@@ -7610,7 +7610,7 @@
       "post": {
         "operationId": "statements_ops_domains",
         "summary": "经营域目录（年报经营数据入册面）→ 行列表。",
-        "description": "返回 ``[{id, cn, cols}]``：每域一条，``cols`` 为列目录、``[{k, cn, unit}]``（``unit`` 为声明族键如 吨/元）。目录由数据面、已投影域白名单单点派生（OPS_TBL∩DOMAINS），随上游域扩张自动增长、——调 :meth:`ops` 前先以此枚举可用面；带列清单的域才有二维表可读，、仅声明无列的域是占位（:meth:`ops` 会诚实返回 ``NO_ROWS``）。、实测 ≈8k EC/次（2026-12-05）。。SDK 调用：`cli.statements.ops_domains(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "返回 ``[{id, cn, cols}]``：每域一条，``cols`` 为列目录、``[{k, cn, unit}]``（``unit`` 为声明族键如 吨/元）。目录由数据面、已投影域白名单单点派生（OPS_TBL∩DOMAINS），随上游域扩张自动增长、——调 :meth:`ops` 前先以此枚举可用面；带列清单的域才有二维表可读，、仅声明无列的域是占位（:meth:`ops` 会诚实返回 ``NO_ROWS``）。、实测 ≈8k EC/次（2026-12-05）。、底层目录函数 `rptdom.ops_index`。SDK 调用：`cli.statements.ops_domains(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "财务基本面"
         ],

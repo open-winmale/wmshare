@@ -740,16 +740,18 @@ class ReplayClient:
                 limit,
                 _raw,
             ),
+            # time 降序（新→旧）：与 live 门面同向——2026-12-09 修 flash_latest
+            # 底层 SORTBY 取负号 bug 后，夹具必须同步降序，否则离线/live 方向漂移。
             flash_latest=lambda limit=50, source="", *, _raw=False: _text_payload(
                 [
-                    {"id": "202612073948815154", "source": "em",
-                     "symbol": "202612073948815154",
-                     "time": "2026-12-07 13:28:10",
-                     "title": "澳大利亚标普/ASX 200指数收跌0.2%报9,142.10点"},
                     {"id": "202612073948815335", "source": "em",
                      "symbol": "202612073948815335",
                      "time": "2026-12-07 13:28:32",
                      "title": "卓越睿新跌逾60% 近6000万股限售股将解禁"},
+                    {"id": "202612073948815154", "source": "em",
+                     "symbol": "202612073948815154",
+                     "time": "2026-12-07 13:28:10",
+                     "title": "澳大利亚标普/ASX 200指数收跌0.2%报9,142.10点"},
                 ],
                 limit,
                 _raw,

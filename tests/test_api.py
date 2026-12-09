@@ -168,7 +168,7 @@ def test_statements_translation(cli):
 
 
 def test_statements_notes_translation(cli):
-    """附注组合门面：require 行 + 科目双匹配 + 缺省期脚本内解析。"""
+    """附注组合门面：require 行 + 科目双匹配 + 显式期直查 / 缺省期候选回落。"""
     cli.session.eval_result = {"found": True, "code": "MFNS", "cn": "货币资金",
                                "period": "2025-12-31", "source": "fulltext",
                                "sections": [{"title": "货币资金", "rows": []}]}
@@ -179,11 +179,12 @@ def test_statements_notes_translation(cli):
     body = " ".join(xs)
     assert 'raw := TRIM(STRING("MFNS"))' in body
     assert 'want := "2025-12-31"' in body
-    assert "rptdom.notes_for(sym, key, want[:10])" in body
-    # 中文名：脚本内扫目录 cn 匹配；缺省期 → note_index 解析最新期
+    assert "card = rptdom.notes_for(sym, key, SUBSTR(STRING(want), 0, 10))" in body
+    # 中文名：脚本内扫目录 cn 匹配；缺省期 → 候选期点查（降本主路径），note_index 仅保底
     cli.statements.notes("600519", "货币资金")
     body = " ".join(last_xs(cli))
     assert 'raw := TRIM(STRING("货币资金"))' in body
+    assert "rptdom.notes_for(sym, key, STRING(cp))" in body
     assert "rptdom.note_index(sym)" in body
     # 指标码写法 $MFNS → 剥 $ 后同目录码（skill 门面同款）
     cli.statements.notes("600519", "$MFNS", period="2025-12-31")

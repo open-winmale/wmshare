@@ -176,8 +176,8 @@ def test_dir_exposes_all_namespaces():
     names = set(dir(cli))
     assert {"dividend", "kline", "screener", "call", "call_batch"} <= names
     assert {"bonus", "statements"} <= names      # 底层目录命名空间 + 友好组合门面
-    # 内部命名空间不进补全：它是实现细节，只经友好门面暴露（cli.call 仍可达）
-    assert "rptdom" not in names
+    # rptdom 公开化（2026-12-09）：进补全与属性直达（口径区分见目录 boundary）
+    assert "rptdom" in names
 
 
 def test_partial_credentials_rejected():
@@ -244,13 +244,17 @@ def test_object_param_serialized(client):
 
 
 def test_namespace_facade(client):
-    # 内部命名空间不经属性直达，但底层直调仍可用（cli.statements.audit 依赖它）
-    with pytest.raises(AttributeError, match="内部实现"):
-        client.rptdom  # noqa: B018
-    client.call("rptdom.statement", sym="600519", domain="fin.income_statement")
+    # rptdom 公开化（2026-12-09）：属性直达（_Namespace 目录感知委托）；
+    # 底层 cli.call 直调同样可用（cli.statements.audit 依赖它）
+    ns_obj = client.rptdom
+    assert ns_obj is not None
+    ns_obj.statement(sym="600519", domain="fin.income_statement")
     xs = last_eval(client)["json"]["xs_lines"]
     assert xs[0] == 'xs.require("sys/rptdom/init.xs")'
     assert xs[-1] == 'return rptdom.statement("600519", "fin.income_statement")'
+    client.call("rptdom.statement", sym="600519", domain="fin.income_statement")
+    assert last_eval(client)["json"]["xs_lines"][-1] == \
+        'return rptdom.statement("600519", "fin.income_statement")'
     with pytest.raises(AttributeError, match="不在目录中"):
         client.no_such_ns.query(sym="1")
     # L1 精简条目：回退 inventory 签名参数，可直接调用
