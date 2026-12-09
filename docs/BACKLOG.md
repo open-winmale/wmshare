@@ -5,33 +5,33 @@
 > 本清单由 2026-11-19 消费端盘点产出，均不改现有合同；落地后应在此标记
 > 状态并同步 CHANGELOG 的对应版本段。
 
-## 2026-12-09 extractor 漂移（既有欠账，非 4.27.0 引入）
+## ✅ 已闭环（2026-12-09，4.27.0）
 
-`python tools/extract_from_scripts.py --check` 报
-`extract drift: ['inventory.json', 'metrics.json']`，`tests/test_drift.py::test_extractor_check_no_drift` 随之红。
+### extractor 漂移 —— 已修（`7a1fd87`）
 
-**取证**：把 4.27.0 全部改动 stash 后在干净基线上重跑，同样报这两个文件漂移
-——上游 `../script` 已变更、committed 的 `_catalog/generated/` 未重跑提取器，
-与文档门禁批无关。
+`tools/extract_from_scripts.py --check` 曾报 `extract drift: ['inventory.json', 'metrics.json']`，
+`tests/test_drift.py::test_extractor_check_no_drift` 随之在本机红（CI 因
+`UPSTREAM_UNAVAILABLE` 跳过，属既有欠账）。
 
-**处置**：维护者联网/有上游树时重跑 `python tools/extract_from_scripts.py`
-并按 `upstream_rev` 记账（注意 AGENTS.md「生成物不手改」——只能由生成器产出）。
-重跑后 `inventory.json`/`metrics.json` 的 diff 会带上下游新增函数，需同车过
-`validate_catalog.py`（新增的公开面要么收编进域 yaml、要么标 internal）。
+**处置已落地**：重跑提取器，`upstream_rev` 9c08d020 → 613ceab9，`function_count`
+477 → 479。上游新增两个带 `xs:catalog` 注解的公开面
+（`notice.query_major_events` / `pdf_doc.locate_multi`）已登记进
+`tools/validate_catalog.py::DEFERRED_SURFACES`——**有注解但不收编**，收编需专批
+（EC 实测 + 样本 + replay + 域 yaml 契约）。
 
-**风险**：漂移期间 `validate_catalog.py` 的「不在 inventory」检查对上游新函数无感知，
-新增接口可能绕过「先查目录」纪律；`docs/BACKLOG.md` 的接口计数基线亦以旧
-inventory 为准。
+> 后续再遇同类漂移：重跑提取器后先看 `validate_catalog.py` 的反向差集报错，
+> 新公开面要么收编进域 yaml、要么进 `DEFERRED_SURFACES`（带理由注释），
+> 不要塞进 `INTERNAL_HELPERS`——那会谎称它是实现细节。
 
-## 2026-12-09 llms-full 体积余量告急（4.27.0 后仅 ~1.3KB）
+### llms-full 体积余量 —— 已提额至 760K，但仍是紧约束
 
-`llms-full.txt` 实测 753,733 B，预算 `FULL_SIZE_BUDGET = 755_000`（`tools/gen_llms.py:80`），
-余量约 1.3KB。4.26.1 的 HEAD 基线已是 751,369 B（rptdom 公开化批抬升），本批文档
-修订又加 2,364 B。
+`FULL_SIZE_BUDGET` 755K → 760K（4.27.0），实测 **754,536 B，余量约 5.5K**。
 
-**处置**：下次需要往里加内容前，先做一次「减负」（`_strip_api_appendix` 的保留区、
-`_function_notes_digest` 的冗长度、或 GUIDE 中与 API.md 重复的段落），否则只能提额。
-提额须在 `FULL_SIZE_BUDGET` 行内注明批次与实测值（既有约定）。
+**这不是「已解决」，只是「暂时够」**：下一批往里加内容前必须先减负
+（`_strip_api_appendix` 保留区 / `_function_notes_digest` 冗长度 / GUIDE 中与
+API.md 重复的段落），否则只能再提额。提额须在 `tools/gen_llms.py` 的
+`FULL_SIZE_BUDGET` 行内注明批次与实测值（既有约定），并同步
+`tests/test_llms_budget.py` 的 `< 761_000` 硬闸。
 
 ## 2026-12-09 回放夹具覆盖缺口（文档执行闸的 12 个 baseline 块）
 
