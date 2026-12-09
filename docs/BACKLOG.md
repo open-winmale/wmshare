@@ -110,6 +110,51 @@ aggregate_prop ×3）+ `xs.read/xs.cat` 平台源码封堵 + host 侧
 > 教训：跨会话核查他人部署时，**先 `git fetch` 再看 commit 是否存在**。本地对象缺失
 > 只说明本地没拉过，不说明远端没有。这次差点把正常发版误判成「来源不明的产物」。
 
+### ★发布停摆事故：手工部署残留锁卡死 CI 部署队列（2026-12-09，已处置）
+
+**现象**：Jerry 的 `32b6e02e`（`pdf_doc/query.xs` 年报 `limit 5→200` 修复）17:58:48 已推送，
+但 18:08 时线上仍是 `7eecee3b` 的旧版 —— **推送成功 ≠ 已上线**。
+
+**根因链**（实测，非推测）：
+
+1. 17:47:24 有一次 **手工部署**（`manual-install.sh`）把脚本目录切到
+   `manual-20261209174725-56920`。
+2. 该次部署在 `manual-install.sh:57` 用 `mkdir /datanas/winmale/.scripts-deploy.lock`
+   拿锁，`trap deploy_cleanup EXIT INT TERM`（`:72`）负责 `rmdir`。锁目录
+   ctime=`17:47:30`，此后**再没被删**（属主 `root:root`，手工部署以 root 跑）。
+3. 之后的 CI 部署 job（`.gitlab-ci.yml` `deploy_base` + `:508`
+   `resource_group: winmale-scripts-datanas`）在 `:367` 用**同一把锁**
+   `while ! mkdir "$LOCKDIR"; do sleep 2; done`，最多重试 300 次（~600s）后
+   `lock timeout` 退出。
+4. 结果：**18:01 起的 pipeline 6926 卡在等待锁**，`docker top` 可见纯 `sleep 2` 循环，
+   26 分钟内一次都没推进 → `32b6e02e` 一直没上线。
+
+**为什么本地不会碰到**：`make` / `manual-install.sh` 从本机 SSH 直打服务器，不经过
+GitLab Runner 队列；CI 才走 `resource_group` + 目录锁。两条链路共用同一把锁，
+一方异常退出没清锁，另一方就整个队列停摆。
+
+**处置**：手动 `rmdir /datanas/winmale/.scripts-deploy.lock`（`win` 用户可删，父目录
+`root:win 775`）。清理后 **20 秒内** CI 即从 `sleep 2` 进入 `rsync`，18:09:46 完成部署：
+`pipeline-6926-job-17027` / commit `32b6e02e`，`sys/pdf_doc/query.xs` md5 与本地
+HEAD 一致，`raw_access.json` 仍 `enforce` 45 条目。
+
+**遗留改进项（需改 CI/manual-install，按纪律先提不改）**：
+
+1. **锁加 owner 与过期判定**：锁目录内写 `pid`+`host`+`started_at`，等待方超过
+   N 分钟且 pid 已不存在即自动抢锁。当前是纯 `mkdir` 存在性判定，**没有 stale 检测**。
+2. **手工部署改走 CI**：`manual-install.sh` 与 CI 抢同一把锁却不受 `resource_group`
+   串行化保护，是本次事故的结构性根源。要么禁用手工路径，要么让它用独立锁并只做
+   `rsync --link-dest` 到新 release（切换仍由 CI 完成）。
+3. **部署后自检**：CI 末尾加 `git rev-parse HEAD` vs `.release` 里 `commit` 的断言，
+   避免「job 绿但没切」。
+4. **`manual-*` 不写 `.release`**：CI 部署会写 `.release` manifest（含 commit），
+   `manual-install.sh` 没写。缺 manifest 让「线上到底是哪个 commit」无法自证，
+   也是本次排查多花时间的原因。
+
+> 排查手法（可复用）：`docker top <job-container>` 看卡在哪；`stat -c %z` 看锁 age；
+> `glab` 对 `code.yepless.cn` 的 `end/script` 项目返回 404（token 无该 group 权限），
+> 只能靠服务器侧 `.release` 与 `docker ps` 取证。
+
 ## 2026-12-09 接口设计对标重整批（4.26.0）后续路线图
 
 重审全文见 `docs/INTERFACE_REVIEW.md`（D0 逐域对标 / D1 锚点三分法 104 条定性 /
