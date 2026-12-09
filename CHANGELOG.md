@@ -9,6 +9,60 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.25.0] - 2026-12-09
+
+**接口收缩批：重叠接口移除（COMPATIBILITY §3.5 首例）+ 期次锚点/文档契约清欠**
+
+### Removed
+
+**重叠收缩例外（`docs/COMPATIBILITY.md` §3.5，2026-12-09 产品拍板：直接删除不留
+窗口——「没用的接口留着反而让人误解」）。四个同名门面保留「移除指引桩」，调用即抛
+`UsageError(code="removed")` 并给出替代写法，桩本体 5.0.0 摘除：**
+
+- **`segments.products` / `segments.business`** → `segments.history(symbol,
+  dimension="products"/"business", n=1, sampling="quarter")`。证据：history 是带
+  `period/end_date` 期次锚点的行字段超集；两面近 30 天生产用量 **0 笔**、examples
+  零引用；products clean 路径还有 600519 返回 0 行的正确性缺陷（BACKLOG 既有记录）。
+  `tr_text`（披露展示串）已并入 history 行，替代后无字段损失。
+- **`moneyflow.last`** → `moneyflow.bars(symbol, n=1)` 末行。证据：与 bars 返回
+  字段完全相同、样本 EC 相同（120/120）、boundary 一字不差；近 30 天生产用量
+  90 笔（≈3 次/日，6 个应用）。
+- **`margin.latest`** → `margin.query(symbol, limit=1)` 末行。证据：字段与 query
+  相同且样本 EC 倒挂（182 > 156）；近 30 天生产用量 109 笔（≈3.6 次/日，单一外部
+  应用为主）。
+
+### Added
+
+- **`segments.history` 行补 `tr_text`**（披露展示串，如「2334.83亿」；clean 取
+  props stdlist `text` 列、raw 取 Detail `Text`）——单期切片面移除后 history 成为
+  行字段超集；memo 缓存键升 v2（行结构变更禁旧缓存）。script 侧
+  `query_products`/`query_business`/`margin.latest` 转 internal（保留函数体，
+  snapshot/平台页内部消费）。
+- **ETF 九视图补 `when_to_use`/`boundary` 契约料源**（card/nav/share/div/
+  portfolio/profile/premium/asset/rank 九面此前 wtu/boundary 全空）。
+
+### Changed
+
+- **信封 `as_of` 诚实回填（R8 清欠 12→4）**：`etf.card`（freshness 净值日）、
+  `etf.nav`（最新净值日）、`etf.premium`（净值日）、`etf.div`（最新分红除权日）、
+  `dividend.calendar`（窗口内最新公告日；空窗口诚实留空）、`dividend.decomp`
+  （拆解窗口最末日）、`index.valuation`（最新采样点）、`macro.query`（最新报告期）、
+  `valuation.hist_stats`（逐日序列最新点）。留账 4 面均有诚实理由：
+  `dividend.diagnose`/`etf.profile`（模型快照/静态档案，无单一数据截止日——
+  boundary 写明「不填调用时刻冒充数据日」）、`valuation.daily_basic_coverage`
+  （隐藏面）。**绝不为过门禁填调用时刻。**
+- **R7 期次锚点白名单增补**（`report_sas`/`goods_sas`/`clean_last`/`clean_last_q4`
+  ——sas 系期次键本质是锚点）：`segments.region`/`snapshot`/`periods` 出账；
+  加上移除的 4 面，**R7 基线 136→131、R8 基线 12→4**（棘轮账实一致）。
+- **MCP**：`wmshare_segments` 移除 business/products 动作；`wmshare_market`
+  移除 moneyflow.last/margin.latest 动作（错误信息列现存动作）。
+- 文档引用同步：`examples/01_quickstart`、`docs/GUIDE.md`、SKILL 资金流行改
+  `moneyflow.bars(n=1)`；错误码 `removed` 登记 ERRORS.md。
+
+### Deprecated
+
+- 无（重叠收缩例外直接移除，不留弃用窗口；常规弃用仍按 §3.1-3.3 流程）。
+
 ## [4.24.2] - 2026-12-08
 
 **期次锚点补齐（P0 二期）+ 字段契约门禁 R7/R8**

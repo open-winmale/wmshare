@@ -5,6 +5,34 @@
 > 本清单由 2026-11-19 消费端盘点产出，均不改现有合同；落地后应在此标记
 > 状态并同步 CHANGELOG 的对应版本段。
 
+## 2026-12-09 4.25.0 接口收缩批（已交付）
+
+**重叠收缩首例（COMPATIBILITY §3.5，产品拍板「直接删除不留窗口」）**：移除
+`segments.products` / `segments.business`（history 带锚点超集；30 天生产用量 0 笔；
+products clean 路径 600519 返回 0 行的正确性缺陷随之销案——history 的期次逐维枚举
+本就为修它而立）、`moneyflow.last`（与 bars 字段/EC 全同）、`margin.latest`（EC
+倒挂）。同名门面保留 `removed` 指引桩至 5.0.0；script 侧三函数转 internal
+（`7b89064e`）。`tr_text` 并入 history 行（缓存键 v1→v2）。
+
+**复核勘误（对 12-09 调研代理结论）**：①「boundary 陈旧指针」大部分为**误报**——
+`notice.query_by_symbol`/`notice.query_find`/`bonus.query_list`/`forecast.yjyg_rows`/
+`disclosure_rows`/`moneyflow.query_bars` 都是真实存在的 catalog 函数名（inventory
+逐名核验零命中不存在引用）；全量扫描无真陈旧指针，**不设新引用门禁**。②「stale
+样本」实为家族抄写缺陷：`dividend.last` 整包抄 `bonus.query_list` 合同——已在
+gen_api_docs 加「底层≠门面名时 DOC_SPEC 覆盖」规则并补契约（EC 109 vs 1,572 有
+独立价值，**不删**）。③`estimates.query_forecast` vs `detail` 维持 12-05 销案
+（46 字段相同但汇总/分机构分工 + 互指边界句齐全）；`board.moneyflow_last` 保留
+（便利面）；`margin.query`/`notice 五入口` 等单期面均有省 EC 硬证据，不动。
+
+**组合面 wtu/boundary 清欠**：etf 九视图 9 面 + dividend.last 已补料源；其余 14 个
+空合同组合面（statements 七面、cbond.daily/article/figures、backtest.run、
+index.bars、kline.adj_factor、dividend.diagnose）下批同法补（DOC_SPEC 或 yaml）。
+
+**R7/R8 账本**：R7 136→131（移除 4 面 + sas 系白名单出账 3 面）；R8 12→4
+（回填 8 面 + 留账 4 面均有诚实理由：diagnose/profile 无截止日语义、calendar
+空窗口、daily_basic_coverage 隐藏面）。**34 域 caliber/period_anchor 全量声明仍留
+P2 未动**（P0 白名单+棘轮已达成「新接口硬拦」）。
+
 ## 2026-12-08 4.24.0 分部多期批（段 A 交付中 + 并发欠账）
 
 **背景**：用户实测 `cli.segments.products` 返回行**无任何期次字段**（无法自证数据属期、

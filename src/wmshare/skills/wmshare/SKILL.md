@@ -104,7 +104,7 @@ cat.metrics_in_group("dividend")                         # 指标组内全部精
 | 全市场今天涨跌如何 | `cli.screener.index_breadth_summary()` |
 | 涨幅榜 / 跌幅榜 | `cli.screener.index_top_movers(limit=20)`（`desc=False` 跌幅） |
 | 站上 20 日线了吗 / 放量了吗 | `cli.screener.screen_above_ma20(sym)` / `screen_volume_spike(sym)` |
-| 资金流 | `cli.moneyflow.last(sym)` / `cli.moneyflow.bars(sym, n=20)` |
+| 资金流 | `cli.moneyflow.bars(sym, n=20)`（最新一行取 `n=1` 的末行） |
 | 利润表 / 资产负债表 / 现金流 | `cli.statements.income(sym, years=5)` / `balance` / `cashflow`；年报+季报一起要就 `period="both"`（一次窗口返回 `{"annual","quarter"}`，比调两次省约 1/4） |
 | 最新一根 K 线 / 日更 | `cli.kline.last(sym)` / `cli.kline.snapshot(codes)`（列表 ≥3 票自动路由批量原生，≈60~90 EC/票）；**勿逐日重拉大窗口**——补区间用 `cli.kline.bars(sym, begin=, end=)`（计费≈区间实际根数） |
 | 估值指标当前值 | `cli.indicator.get(sym, "$PE_TTM_LAST")`（码先查目录） |
@@ -128,7 +128,7 @@ cat.metrics_in_group("dividend")                         # 指标组内全部精
 | 行业目录 / 行业成分 | `cli.stocks.industries(1)`（申万/恒生；美股目录树暂缺）/ `cli.stocks.industry_members("银行")`（中文名或代码 S48） |
 | 少量标的单批（≤500） | `cli.call_batch("kline.snapshot", ["600519", "000001"])` 或任意单标的接口传 list：`cli.kline.last(["600519", "000001"])`；`to_df()` 出每标的一行长表 |
 
-完整 251 个核心接口 + 23 个组合接口（可转债 3 + 回测 1 + 报表 9〔三加一 + 附注明细/覆盖角标 + 会计政策卡 + 经营域目录/二维表卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与
+完整 247 个核心接口 + 23 个组合接口（可转债 3 + 回测 1 + 报表 9〔三加一 + 附注明细/覆盖角标 + 会计政策卡 + 经营域目录/二维表卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与
 docs/API.md（参考）；pip 用户用 `cat.search(...)` / `cat.function(...)` 查（同一份合同）。
 全量指标码（2990 个）按数据类型分章的导航、命名语法与死码清单见 docs/INDICATORS.md（生成物）。
 

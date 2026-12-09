@@ -198,9 +198,11 @@ def test_moneyflow_bars(cli):
 
 
 def test_moneyflow_last_and_live(cli):
-    last = cli.moneyflow.last(MAIN)
-    assert last is None or (isinstance(last, dict) and last.get("date")
-                            and _is_num(last["net_mf"]))
+    # moneyflow.last 已于 4.25.0 移除：最新一行改取 bars(n=1) 末行
+    bars = cli.moneyflow.bars(MAIN, n=1)
+    assert len(bars) <= 1
+    if len(bars):
+        assert _is_num(bars.tail(1)["net_mf"].iloc[0])
     live = cli.moneyflow.live(MAIN)
     assert live is None or (isinstance(live, dict) and _is_num(live["net_mf"]))
 
@@ -1043,12 +1045,18 @@ def test_kline_volume_native_escape(cli):
 
 # ---------------------------------------------------------------- 经营分部
 def test_segments_business_and_income(cli):
-    """分部行：收入降序、金额元量级、毛利率小数；income 维占比求和≈1。"""
-    rows = _rows(cli.segments.business(MAIN))
+    """分部行：期内收入降序、金额元量级、毛利率小数；income 维占比求和≈1。
+
+    segments.business 已于 4.25.0 移除（重叠收缩）：业务线单期截面改取
+    history(dimension="business", n=1, sampling="quarter") 最新期行。
+    """
+    rows = _rows(cli.segments.history(MAIN, dimension="business", n=1,
+                                      sampling="quarter"))
     assert rows, "茅台应有业务线分部（茅台酒/系列酒）"
     trs = [r["tr"] for r in rows]
     assert trs == sorted(trs, reverse=True), "分部行应按收入降序"
     assert all(0 < r["tr"] < 1e13 for r in rows), "收入应为元量级"
+    assert {r["period"] for r in rows}, "history 行应带期次锚点"
     for r in rows:
         if r["margin"] is not None:
             assert -5 < r["margin"] <= 1, f"毛利率应为小数：{r['name']}={r['margin']}"
@@ -1074,11 +1082,17 @@ def test_segments_region_and_coverage(cli):
 
 
 def test_segments_products_varies_by_company(cli):
-    """products 维因公司披露而异：制造业有值、无披露公司为空列表（不报错）。"""
-    rows = _rows(cli.segments.products("000333"))
+    """products 维因公司披露而异：制造业有值、无披露公司为空表（不报错）。
+
+    segments.products 已于 4.25.0 移除（重叠收缩）：单期截面改取
+    history(dimension="products", n=1, sampling="quarter")。
+    """
+    rows = _rows(cli.segments.history("000333", dimension="products", n=1,
+                                      sampling="quarter"))
     assert rows, "美的应有产品分部"
     assert all(0 < r["tr"] < 1e13 for r in rows)
-    empty = _rows(cli.segments.products("600519"))  # 茅台产品维为空（走业务维）
+    empty = _rows(cli.segments.history("600519", dimension="products", n=1,
+                                       sampling="quarter"))  # 茅台产品维为空（走业务维）
     assert empty == []
 
 
@@ -1793,8 +1807,9 @@ def test_margin_domain_smoke(cli):
     dates = [str(r["trade_date"]) for r in rows]
     assert dates == sorted(dates), f"margin.query 须按日期升序：{dates}"
     assert float(rows[-1]["fin_balance"]) > 0
-    latest = _call_or_xfail(lambda: cli.margin.latest("600519"))
-    assert isinstance(latest, dict) and float(latest.get("fin_balance") or 0) > 0
+    # margin.latest 已于 4.25.0 移除：单行快查=query(limit=1) 末行（同一断言口径）
+    one = _call_or_xfail(lambda: cli.margin.query("600519", 1))
+    assert len(one) == 1 and float(one.iloc[0]["fin_balance"]) > 0
 
 
 def test_estimates_domain_smoke(cli):

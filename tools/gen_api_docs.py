@@ -1626,11 +1626,15 @@ def build_api_pack() -> str:
             entry["notes"] = []
         meta = DOC_META.get((ns, method)) or {}
         # 文档规范料源第二位：无目录 yaml 的门面（手编译组合面）走 DOC_SPEC
-        # （when_to_use/boundary/options，与 yaml 料源同合同）；yaml 已给的键不覆盖
+        # （when_to_use/boundary/options，与 yaml 料源同合同）；yaml 已给的键不覆盖。
+        # 例外（4.25.0）：快捷门面的底层函数≠门面名（如 dividend.last→bonus.query_list）
+        # 会整包抄底层家族合同——DOC_SPEC 显式给出的契约覆盖抄写值，防「两面 wtu/
+        # boundary 一字不差」的家族抄写缺陷。
         spec = DOC_SPEC.get((ns, method)) or {}
-        if spec.get("when_to_use") and "when_to_use" not in entry:
+        family_inherited = bool(underlying) and str(underlying) != f"{ns}.{method}"
+        if spec.get("when_to_use") and ("when_to_use" not in entry or family_inherited):
             entry["when_to_use"] = list(spec["when_to_use"])
-        if spec.get("boundary") and "boundary" not in entry:
+        if spec.get("boundary") and ("boundary" not in entry or family_inherited):
             entry["boundary"] = str(spec["boundary"])
         if spec.get("options"):
             for row in entry["params"]:

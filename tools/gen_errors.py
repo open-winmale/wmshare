@@ -60,6 +60,10 @@ MEANINGS: dict[str, tuple[str, str, str, str]] = {
     "units": ("params", "单位选项不合法（只支持 base/native）", "否", "改用默认 base 或 native"),
     "unit": ("params", "单位声明与台账不一致", "否", "按 `units.yaml` 修正声明"),
     "function": ("params", "目录函数不存在或签名不匹配", "否", "用 `cat.function` 核对"),
+    # 重叠收缩移除指引桩（COMPATIBILITY §3.5）：接口在 MINOR 直接移除后，
+    # 同名门面方法保留「移除指引桩」，调用即抛本码并给出替代写法
+    "removed": ("params", "接口已移除（重叠收缩，消息带替代写法）", "否",
+                "按报错消息改用替代写法（迁移表见 docs/COMPATIBILITY.md §4）"),
     "domain": ("params", "数据域不存在", "否", "用 `cat.domains` 核对"),
     "check": ("params", "目录 `checks` 声明非法（未注册的检查器）", "否", "登记检查器后再声明"),
     "schema": ("params", "目录 schema 校验失败", "否", "按 `validate_catalog` 报错修正"),

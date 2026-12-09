@@ -37,6 +37,7 @@
 | `metric` | 指标码不存在或不可用 | 否 | `cat.search` / `cat.function` 先查目录 |
 | `params` | 参数名/类型/取值不合法（含 `_fields` 未知字段） | 否 | 按消息修正参数；`_fields` 可用字段见报错列表 |
 | `range` | 日期/条数超出允许区间（如区间上限 5 年） | 否 | 缩小窗口或分批；起止日期需成对提供 |
+| `removed` | 接口已移除（重叠收缩，消息带替代写法） | 否 | 按报错消息改用替代写法（迁移表见 docs/COMPATIBILITY.md §4） |
 | `schema` | 目录 schema 校验失败 | 否 | 按 `validate_catalog` 报错修正 |
 | `shape` | 返回形状声明与 inventory 不一致 | 否 | 重跑 extractor 生成 inventory |
 | `symbol` | 标的代码不合法或无法归一 | 否 | 检查代码格式与市场 |

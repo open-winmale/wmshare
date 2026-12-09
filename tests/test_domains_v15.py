@@ -79,7 +79,8 @@ FRIENDLY_OF = {"indices": "index"}
 # 显式核心方法的离线调用用例（每域一条；只断言脚本形态，不断言返回值）
 EXPLICIT_CALL_CASES: dict[str, tuple[str, dict[str, Any]]] = {
     "corp.equity": ("query_holdernum", {"symbol": "600519"}),
-    "market.margin": ("latest", {"symbol": "600519"}),
+    # margin.latest 已于 4.25.0 移除（重叠收缩）：显式用例改 query(limit=1)
+    "market.margin": ("query", {"symbol": "600519", "limit": 1}),
     "market.cbond": ("universe_codes", {}),
     "disc.workout": ("board", {}),
     "fund.estimates": ("query_rating", {"symbol": "600519", "limit": 1}),

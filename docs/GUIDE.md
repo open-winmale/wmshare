@@ -2,7 +2,7 @@
 
 本指南是 **how-to + 解释层**：会做什么 → 怎么做好。其他层各有其位——
 教程看 [README](../README.md) 与 [examples/](../examples/README.md)（可运行课程），
-接口参考看 [API.md](API.md)（按资产类别分章的 251 个核心接口，生成物），
+接口参考看 [API.md](API.md)（按资产类别分章的 247 个核心接口，生成物），
 AI 用法看 [AI.md](AI.md)。
 
 > 代码块里的输出注释都是**真实运行结果**（2026-10-29，cn 市场，免费档凭证），
@@ -39,9 +39,9 @@ export WMSHARE_CLIENT_ID=<AppId> WMSHARE_CLIENT_SECRET=<API Key>
 
 ### 2.1 双层 API：门面 + 目录
 
-- **门面层** `cli.<命名空间>.<方法>()`：36 个命名空间、251 个核心接口，方法名动宾化可猜
+- **门面层** `cli.<命名空间>.<方法>()`：36 个命名空间、247 个核心接口，方法名动宾化可猜
   （`kline.bars`、`dividend.yield_ttm`、`screener.screen_limit_up`）。
-- **目录层** `cli.call("<域>.<函数名>", ...)`：457 个底层函数按目录合同直调，
+- **目录层** `cli.call("<域>.<函数名>", ...)`：454 个底层函数按目录合同直调，
   参数名以 `cat.function(name)["params"]` 为准。**取数优先走门面**——门面带默认值、
   上限预检与成本估算；`cli.call` 直调会绕过这些保护，参数（尤其 `limit`）自行负责。
   门面未包装的函数经属性直达
@@ -209,7 +209,7 @@ cli.kline.min3s("600519", 600)               # 3 秒 K（time/open/high/low/clos
 cli.kline.min_bars_coarse("600519", 15, 200)
 
 # 主力资金净流入（元）
-cli.moneyflow.last("600519")            # net_mf = 821186700（8.2 亿元）
+cli.moneyflow.bars("600519", n=1).tail(1)   # net_mf = 821186700（8.2 亿元）
 
 # 三大报表 + 主要指标（三加一，cn/hk/us；行 = {k: 披露科目原文, vals: {期次: 值}}）
 cli.statements.income("600519", years=1)          # 利润表，披露原币（元）

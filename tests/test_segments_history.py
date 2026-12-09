@@ -19,7 +19,7 @@ from wmshare.mcp.constants import SEGMENT_ACTIONS
 _HISTORY = "segments.history"
 _ROW_FIELDS = [
     "period", "end_date", "report_type", "dimension", "source",
-    "name", "tr", "cost", "margin", "ratio", "total",
+    "name", "tr_text", "tr", "cost", "margin", "ratio", "total",
 ]
 
 

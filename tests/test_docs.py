@@ -349,7 +349,8 @@ def test_api_md_params_match_signatures():
 
 def test_api_md_last_rows_are_map():
     """last() 包装返回单行/None，输出必须是字段表（MAP 形态），不得沿用底层数组。"""
-    wanted = {("kline", "last"), ("moneyflow", "last"), ("dividend", "last")}
+    # moneyflow.last 已于 4.25.0 移除（重叠收缩）：MAP 形态期望集只余 kline/dividend
+    wanted = {("kline", "last"), ("dividend", "last")}
     seen = set()
     for b in interface_blocks():
         key = (b["ns"], b["method"])
@@ -1142,7 +1143,7 @@ def test_openapi_matches_signatures_and_returns():
         resp = op["responses"]["200"]["content"]["application/json"]["schema"]
         expected_container = {
             ("kline", "last"): "object",
-            ("moneyflow", "last"): "object",
+            # ("moneyflow", "last") 已于 4.25.0 移除（重叠收缩）
             ("dividend", "last"): "object",
             ("kline", "bars"): "array",
         }

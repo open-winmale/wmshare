@@ -282,14 +282,17 @@ SEG_ROW = {"name": "茅台酒", "tr": 77724437925.48, "tr_text": "",
 
 
 def test_segments_rows_pass_through_with_guards():
-    c, _ = make([dict(SEG_ROW)])
-    out = c.segments.business("600519")           # 2.0：门面默认 DataFrame
+    # segments.business 已于 4.25.0 移除（重叠收缩）：行守护改经 history 行验证
+    c, _ = make([dict(SEG_ROW, end_date="2025-12-31", period="2025",
+                      source="clean", dimension="business", total=77724437925.48)])
+    out = c.segments.history("600519", dimension="business", n=1)  # 2.0：门面默认 DataFrame
     assert float(out.loc[0, "tr"]) == 77724437925.48                        # 元，原样
     assert float(out.loc[0, "margin"]) == pytest.approx(0.922792825668891)  # 小数，原样
 
-    c2, _ = make([dict(SEG_ROW, margin=92.28)])  # 百分数口径混入 → 超界
+    c2, _ = make([dict(SEG_ROW, margin=92.28, end_date="2025-12-31", period="2025",
+                       source="clean", dimension="business", total=1.0)])  # 百分数口径混入 → 超界
     with pytest.raises(DataError, match="margin"):
-        c2.segments.business("600519")
+        c2.segments.history("600519", dimension="business", n=1)
 
 
 def test_segments_snapshot_nested_guard():

@@ -87,8 +87,9 @@ FILLED_FACADE = {
 }
 
 # 同一底层目录函数的第二个门面（FRIENDLY_INDEX 双行）会随目录 when_to_use
-# 一起进 api_pack：cbond.bars ↔ cbond.kline_window、moneyflow.last ↔ moneyflow.query_bars。
-PACK_ALSO = {"cbond.bars", "moneyflow.last"}
+# 一起进 api_pack：cbond.bars ↔ cbond.kline_window（moneyflow.last 已于
+# 4.25.0 重叠收缩移除，不再有双行）。
+PACK_ALSO = {"cbond.bars"}
 
 
 def test_api_pack_carries_filled_only():

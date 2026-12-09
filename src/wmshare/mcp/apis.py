@@ -12,7 +12,13 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any, Callable
 
-from wmshare.api import DOC_SPEC, FRIENDLY_GROUPS, FRIENDLY_INDEX, FRIENDLY_NAMESPACES
+from wmshare.api import (  # noqa: F401  REMOVED_STUBS 供路由枚举排除移除桩
+    DOC_SPEC,
+    FRIENDLY_GROUPS,
+    FRIENDLY_INDEX,
+    FRIENDLY_NAMESPACES,
+    REMOVED_STUBS,
+)
 from wmshare.catalog import is_internal_name
 
 _SYMBOL_NAMES = {"symbol", "sym", "stk", "code"}
@@ -295,6 +301,8 @@ def api_routes() -> tuple[ApiRoute, ...]:
     routes: list[ApiRoute] = []
     for domain, cls in FRIENDLY_NAMESPACES.items():
         for name, func in inspect.getmembers(cls, inspect.isfunction):
+            if (domain, name) in REMOVED_STUBS:
+                continue  # 4.25.0 移除指引桩不是路由（调用即 removed，COMPATIBILITY §3.5）
             if not _is_route_method(cls, name, func):
                 continue
             sig = inspect.signature(func)
@@ -350,7 +358,7 @@ def routes_by_catalog_function() -> dict[str, list[dict[str, Any]]]:
     """目录函数名 → friendly API 行（含 group/kind）。检索配对提升用。
 
     一个底层函数可对应多个门面（如 ``moneyflow.query_bars`` 同时支撑
-    ``moneyflow.bars`` 与 ``moneyflow.last``）——多对一全列出，由
+    ``moneyflow.bars`` 与 ``moneyflow.valid``）——多对一全列出，由
     ``tools.search`` 在函数命中时把配对面无条件拉入结果（类目导购主路径：
     函数行命中即代表其 friendly 面相关，即便该面自身未被检索词命中）。
     """

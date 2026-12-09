@@ -98,11 +98,13 @@ def runtime() -> MCPRuntime:
 
 
 def test_registry_covers_every_friendly_api(routes: tuple[Any, ...]) -> None:
+    from wmshare.api import REMOVED_STUBS
     expected = {
         f"{domain}.{method}"
         for domain, cls in FRIENDLY_NAMESPACES.items()
         for method, fn in inspect.getmembers(cls, inspect.isfunction)
         if not method.startswith("_")
+        and (domain, method) not in REMOVED_STUBS  # 4.25.0 移除桩不是路由
         and inspect.getattr_static(cls, method) is not None
     }
     actual = {route.target for route in routes}
@@ -177,7 +179,7 @@ def test_catalog_contract_surface_is_complete() -> None:
         for domain in cat.domains.values()
         for function in domain.get("functions", [])
     }
-    assert len(names) == cat.stats()["functions"] == 457  # +industry 五面；+text.biz_review；+segments.history（2026-12-08）
+    assert len(names) == cat.stats()["functions"] == 454  # 4.25.0 重叠收缩 -3（segments.products/business、margin.latest）
     for name in names:
         assert cat.function(name)
     assert len(batchable_catalog_functions()) >= 100
@@ -373,7 +375,8 @@ def _domain_runtime() -> MCPRuntime:
     ("dividend", {"action": "window_stats", "symbol": "600519"}),
     ("estimates", {"action": "forecast", "symbol": "600519"}),
     ("corporate", {"action": "query_holder10", "symbol": "600519"}),
-    ("market", {"domain": "moneyflow", "action": "last", "symbol": "600519"}),
+    # moneyflow.last 已于 4.25.0 移除（重叠收缩）：成功包用例改 bars
+    ("market", {"domain": "moneyflow", "action": "bars", "symbol": "600519"}),
     ("intl", {"action": "query_ccass", "symbol": "00700", "market": "hk"}),
     ("notice", {"action": "list", "symbol": "600519"}),
 ])

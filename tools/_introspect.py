@@ -428,7 +428,6 @@ FALLBACK_RETURNS = {
 # kind 由生成器按形态归类）。
 FALLBACK_RETURNS.update({
     ("margin", "query"): "个股两融历史行表：trade_date/fin_buy_amt/fin_repay_amt/fin_balance 等，date 升序",
-    ("margin", "latest"): "最新一日两融单行，字段同 query()",
     ("calendar", "next"): "某日之后 N 个交易日（date 升序；不足 N 个如实返回）",
     ("toplist", "by_date"): "指定交易日的全市场龙虎榜行表（席位买卖/净额/上榜原因等，date 升序）",
     ("toplist", "by_symbol"): "单票上榜历史（最近事件行，按日期升序）",

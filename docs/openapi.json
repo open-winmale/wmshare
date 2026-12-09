@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.24.2",
+    "version": "4.25.0",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 2990 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -1252,105 +1252,6 @@
                         "type": "string",
                         "description": "数据来源（store=日更落库）"
                       }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "x-wmshare-guards": {
-          "ranges": {
-            "net_mf": [
-              -100000000000.0,
-              100000000000.0
-            ],
-            "elg_net": [
-              -100000000000.0,
-              100000000000.0
-            ],
-            "lg_net": [
-              -100000000000.0,
-              100000000000.0
-            ],
-            "md_net": [
-              -100000000000.0,
-              100000000000.0
-            ],
-            "sm_net": [
-              -100000000000.0,
-              100000000000.0
-            ]
-          }
-        }
-      }
-    },
-    "/moneyflow/last": {
-      "post": {
-        "operationId": "moneyflow_last",
-        "summary": "最新一行资金流（date/net_mf/elg_net/lg_net/md_net/sm_net），无数据返回 None。",
-        "description": "经规范化序列取最新一行，字段与 ``bars()`` 一致；``_raw=True`` 时返回 store、原始行（净流入嵌在 props 下）。、底层目录函数 `moneyflow.query_bars`。SDK 调用：`cli.moneyflow.last(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
-        "tags": [
-          "市场行情"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "symbol": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "symbol"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "调用成功",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "description": "单票日资金流 或 None（无数据）",
-                  "type": "object",
-                  "properties": {
-                    "sas": {
-                      "type": "string",
-                      "description": "报告期"
-                    },
-                    "date": {
-                      "type": "string",
-                      "description": "交易日"
-                    },
-                    "net_mf": {
-                      "type": "number",
-                      "description": "主力净流入（元）"
-                    },
-                    "elg_net": {
-                      "type": "number",
-                      "description": "超大单净流入（元）"
-                    },
-                    "lg_net": {
-                      "type": "number",
-                      "description": "大单净流入（元）"
-                    },
-                    "md_net": {
-                      "type": "number",
-                      "description": "中单净流入（元）"
-                    },
-                    "sm_net": {
-                      "type": "number",
-                      "description": "小单净流入（元）"
-                    },
-                    "source": {
-                      "type": "string",
-                      "description": "数据来源（store=日更落库）"
                     }
                   }
                 }
@@ -2801,7 +2702,7 @@
       "post": {
         "operationId": "margin_query",
         "summary": "个股两融历史（DataFrame：trade_date/fin_buy_amt/fin_repay_amt/fin_balance/…，升序）。",
-        "description": "看个股信用杠杆热度与收敛趋势的场景：融资买入/偿还/余额、融券卖出/、偿还/余量逐日行表（金额=元、量=股，date 升序）。只要最新一日用、``latest()``；市场整体两融水位用 ``market_summary()``；判断某票是否、在两融标的名单用 ``universe()``。仅 A 股（沪深交易所两融披露口径）。、底层目录函数 `margin.query`。SDK 调用：`cli.margin.query(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "看个股信用杠杆热度与收敛趋势的场景：融资买入/偿还/余额、融券卖出/、偿还/余量逐日行表（金额=元、量=股，date 升序）。只要最新一日取、``query(symbol, limit=1)`` 末行；市场整体两融水位用 ``market_summary()``；、判断某票是否在两融标的名单用 ``universe()``。仅 A 股（沪深交易所两融披露口径）。、底层目录函数 `margin.query`。SDK 调用：`cli.margin.query(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -2877,79 +2778,6 @@
                       "loan_balance": {
                         "type": "number",
                         "description": "融券余量（股）"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/margin/latest": {
-      "post": {
-        "operationId": "margin_latest",
-        "summary": "最新一日两融单行，字段同 ``query()``。",
-        "description": "盘后快查「该票当前融资余额/融券余量」的单点场景：免翻历史行表，、一次请求拿最新披露日一行（dict）。要趋势（余额升降、杠杆收敛）、用 ``query()`` 拉序列；市场级汇总用 ``market_summary()``。、底层目录函数 `margin.latest`。SDK 调用：`cli.margin.latest(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
-        "tags": [
-          "市场行情"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "symbol": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "symbol"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "最新一日两融单行，字段同 query()",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "trade_date": {
-                        "type": "string",
-                        "description": "交易日期"
-                      },
-                      "fin_buy_amt": {
-                        "type": "number",
-                        "description": "融资买入额(元)"
-                      },
-                      "fin_repay_amt": {
-                        "type": "number",
-                        "description": "融资偿还额(元)"
-                      },
-                      "fin_balance": {
-                        "type": "number",
-                        "description": "融资余额(元)"
-                      },
-                      "loan_sell_vol": {
-                        "type": "number",
-                        "description": "融券卖出量(股)"
-                      },
-                      "loan_repay_vol": {
-                        "type": "number",
-                        "description": "融券偿还量(股)"
-                      },
-                      "loan_balance": {
-                        "type": "number",
-                        "description": "融券余量(股)"
                       }
                     }
                   }
@@ -8758,198 +8586,6 @@
         }
       }
     },
-    "/segments/products": {
-      "post": {
-        "operationId": "segments_products",
-        "summary": "分产品/商品收入构成（行按收入降序）。",
-        "description": "主营产品拆解场景（收入结构/单品毛利率）：行结构、``{name, tr, tr_text, cost, margin, ratio}``——tr/cost=元（原币）、、margin=(tr-cost)/tr 为小数（cost 缺失时为 ``None``）；``ratio`` 仅、income 维填充、本维为 0 占位。``products`` 维在部分公司为空（披露、粒度差异），批跑前先用 ``coverage()`` 探明；可用报告期用、``periods()`` 查。分业务线用 ``business()``；多期结构变化用 ``history()``。、底层目录函数 `segments.query_products`。SDK 调用：`cli.segments.products(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
-        "tags": [
-          "财务基本面"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "symbol": {
-                    "type": "string"
-                  },
-                  "source": {
-                    "type": "string",
-                    "description": "\"clean\"（默认，清洗归一）或 \"raw\"（披露明细）"
-                  },
-                  "limit": {
-                    "type": "integer"
-                  }
-                },
-                "required": [
-                  "symbol"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "调用成功",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "name": {
-                        "type": "string",
-                        "description": "分部名称"
-                      },
-                      "tr": {
-                        "type": "number",
-                        "description": "收入（元）"
-                      },
-                      "tr_text": {
-                        "type": "string",
-                        "description": "收入展示串"
-                      },
-                      "cost": {
-                        "type": "number",
-                        "description": "成本（元）"
-                      },
-                      "margin": {
-                        "type": "number",
-                        "description": "毛利率（小数）"
-                      },
-                      "ratio": {
-                        "type": "number",
-                        "description": "占比占位（income 维才有值）"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "x-wmshare-guards": {
-          "ranges": {
-            "tr": [
-              -10000000000000.0,
-              10000000000000.0
-            ],
-            "cost": [
-              -10000000000000.0,
-              10000000000000.0
-            ],
-            "margin": [
-              -10,
-              10
-            ],
-            "ratio": [
-              0,
-              1
-            ]
-          }
-        }
-      }
-    },
-    "/segments/business": {
-      "post": {
-        "operationId": "segments_business",
-        "summary": "分业务线收入构成（行按收入降序）。",
-        "description": "业务线拆解场景（多元化公司的板块收入/毛利率对比）：行结构同、``products()``（tr/cost=元、margin 小数、cost 缺失为 ``None``）。、业务线与产品线的披露粒度不同——一家公司两维覆盖度可能不一样，、批跑前用 ``coverage()`` 探明；要一次取全四维用 ``snapshot()``；、多期结构变化用 ``history()``。、底层目录函数 `segments.query_business`。SDK 调用：`cli.segments.business(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
-        "tags": [
-          "财务基本面"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "symbol": {
-                    "type": "string"
-                  },
-                  "source": {
-                    "type": "string",
-                    "description": "\"clean\"（默认，清洗归一）或 \"raw\"（披露明细）"
-                  },
-                  "limit": {
-                    "type": "integer"
-                  }
-                },
-                "required": [
-                  "symbol"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "调用成功",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "name": {
-                        "type": "string",
-                        "description": "分部名称"
-                      },
-                      "tr": {
-                        "type": "number",
-                        "description": "收入（元）"
-                      },
-                      "tr_text": {
-                        "type": "string",
-                        "description": "收入展示串"
-                      },
-                      "cost": {
-                        "type": "number",
-                        "description": "成本（元）"
-                      },
-                      "margin": {
-                        "type": "number",
-                        "description": "毛利率（小数）"
-                      },
-                      "ratio": {
-                        "type": "number",
-                        "description": "占比（小数，income 维填充）"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "x-wmshare-guards": {
-          "ranges": {
-            "tr": [
-              -10000000000000.0,
-              10000000000000.0
-            ],
-            "cost": [
-              -10000000000000.0,
-              10000000000000.0
-            ],
-            "margin": [
-              -10,
-              10
-            ],
-            "ratio": [
-              0,
-              1
-            ]
-          }
-        }
-      }
-    },
     "/segments/region": {
       "post": {
         "operationId": "segments_region",
@@ -8970,7 +8606,7 @@
                   },
                   "source": {
                     "type": "string",
-                    "description": "\"clean\"（默认，清洗归一）或 \"raw\"（披露明细）"
+                    "description": "\"clean\"（默认，清洗归一）或 \"raw\"（披露明细）（region/snapshot）"
                   },
                   "limit": {
                     "type": "integer"
@@ -9038,7 +8674,7 @@
       "post": {
         "operationId": "segments_income",
         "summary": "主营标签占比（name + ratio 小数；tr/cost 恒 0，margin 为 None）。",
-        "description": "收入构成速览/主营标签权重场景：本维只给占比（``ratio`` 小数），、``tr``/``cost`` 恒 0、``margin`` 为 ``None``——要金额与毛利率用、``products()``/``business()``。指标层的 ``revenue_mix`` 指标组是、本维的指标化引用（同为占比口径）。、底层目录函数 `segments.query_income`。SDK 调用：`cli.segments.income(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "收入构成速览/主营标签权重场景：本维只给占比（``ratio`` 小数），、``tr``/``cost`` 恒 0、``margin`` 为 ``None``——要金额与毛利率用、``history(dimension=\"business\"/\"products\")``。指标层的 ``revenue_mix``、指标组是本维的指标化引用（同为占比口径）。本维为最新标签快照、、无报告期维度。、底层目录函数 `segments.query_income`。SDK 调用：`cli.segments.income(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "财务基本面"
         ],
@@ -9118,7 +8754,7 @@
       "post": {
         "operationId": "segments_snapshot",
         "summary": "四维合并快照：{overview, income, region, product, business, coverage}。",
-        "description": "个股主营概览页/成稿一次取全的场景：单次请求返回主营标签、境内外、、产品、业务四维行与覆盖度块，各维行结构与单维门面一致（tr/cost=元、、margin/ratio 小数）。只要某一维用单维方法（``products()``/、``business()``/``income()``/``region()``）更省。、底层目录函数 `segments.snapshot`。SDK 调用：`cli.segments.snapshot(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "个股主营概览页/成稿一次取全的场景：单次请求返回主营标签、境内外、、产品、业务四维行与覆盖度块，各维行结构与单维门面一致（tr/cost=元、、margin/ratio 小数）。只要某一维用单维方法（``history(dimension=...)``/、``income()``/``region()``）更省。、底层目录函数 `segments.snapshot`。SDK 调用：`cli.segments.snapshot(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "财务基本面"
         ],
@@ -9134,7 +8770,7 @@
                   },
                   "source": {
                     "type": "string",
-                    "description": "\"clean\"（默认，清洗归一）或 \"raw\"（披露明细）"
+                    "description": "\"clean\"（默认，清洗归一）或 \"raw\"（披露明细）（region/snapshot）"
                   }
                 },
                 "required": [
@@ -9183,10 +8819,10 @@
                       "description": "境内外分部（结构同 query_region clean 口径）"
                     },
                     "products": {
-                      "description": "产品分部行（结构同 query_products）"
+                      "description": "产品分部行（tr/cost=元、margin/ratio 小数）"
                     },
                     "business": {
-                      "description": "业务分部行（结构同 query_business）"
+                      "description": "业务分部行（tr/cost=元、margin/ratio 小数）"
                     },
                     "coverage": {
                       "description": "披露覆盖度"
@@ -9344,7 +8980,7 @@
       "post": {
         "operationId": "segments_history",
         "summary": "分部多期序列：按报告期返回分部行（period 升序、期内收入降序）。",
-        "description": "分部结构多期变化/趋势场景：行结构 ``{period, end_date, report_type,、dimension, source, name, tr, cost, margin, ratio, total}``——``tr``/``cost``、为元、``margin``/``ratio`` 为小数，``total`` 是当期该维有效行合计（占比分母，、冗余到行供复算）。``source`` 自证口径（clean 清洗归一 / raw 披露明细兜底），、``report_type`` 区分年报/中报。、只支持 ``business``/``products``/``region`` 三维；``income`` 维（上游主营、标签）无历史。rptdom 原文口径的多期分部走 ``cli.statements.ops``。、各维期次独立（缺档期不出行、不造空期）；跨期分部名不对齐，做趋势前先按、``name`` 对齐。保留负值行（银行「抵销」等分部间抵消），``ratio`` 可为负；、``cost`` 按分部名对齐，对不上为 ``None``（不补 0）。、底层目录函数 `segments.history`。SDK 调用：`cli.segments.history(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "分部结构多期变化/趋势场景：行结构 ``{period, end_date, report_type,、dimension, source, name, tr_text, tr, cost, margin, ratio, total}``——、``tr``/``cost`` 为元、``margin``/``ratio`` 为小数，``total`` 是当期该维有效行、合计（占比分母，冗余到行供复算），``tr_text`` 为披露展示串（4.25.0 起，、products/business 单期面移除后本面为行字段超集）。``source`` 自证口径、（clean 清洗归一 / raw 披露明细兜底），``report_type`` 区分年报/中报。、只支持 ``business``/``products``/``region`` 三维；``income`` 维（上游主营、标签）无历史。rptdom 原文口径的多期分部走 ``cli.statements.ops``。、各维期次独立（缺档期不出行、不造空期）；跨期分部名不对齐，做趋势前先按、``name`` 对齐。保留负值行（银行「抵销」等分部间抵消），``ratio`` 可为负；、``cost`` 按分部名对齐，对不上为 ``None``（不补 0）。、底层目录函数 `segments.history`。SDK 调用：`cli.segments.history(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "财务基本面"
         ],
@@ -9420,6 +9056,10 @@
                       "name": {
                         "type": "string",
                         "description": "分部名称"
+                      },
+                      "tr_text": {
+                        "type": "string",
+                        "description": "收入展示串（如「2334.83亿」；raw 档为披露原文 Text 列）"
                       },
                       "tr": {
                         "type": "number",

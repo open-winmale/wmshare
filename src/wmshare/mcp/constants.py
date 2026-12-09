@@ -56,9 +56,10 @@ STATEMENT_ACTIONS = (
     "income", "balance", "cashflow", "indicators", "audit",
     "notes", "notes_index", "policies", "ops",
 )
+# business/products 动作已于 4.25.0 移除（重叠收缩，COMPATIBILITY §3.5）：
+# 单期截面用 history(dim=..., n=1, sampling="quarter")。
 SEGMENT_ACTIONS = (
-    "business", "products", "region", "income", "coverage", "periods", "snapshot",
-    "history",
+    "region", "income", "coverage", "periods", "snapshot", "history",
 )
 DIVIDEND_ACTIONS = (
     "history", "last", "dps", "yield_ttm", "payout_ttm", "window_stats",
@@ -85,8 +86,8 @@ MARKET_DOMAINS = (
 )
 MARKET_ACTIONS = {
     "kline": ("minute", "min_bars", "is_etf"),
-    "moneyflow": ("bars", "last", "live"),
-    "margin": ("query", "latest"),
+    "moneyflow": ("bars", "live"),
+    "margin": ("query",),
     "cbond": ("universe", "latest_quotes", "of_stock", "query", "call_hits", "kline_window"),
     "index": ("keys", "members", "weights", "valuation", "trend", "universe_keys"),
     "valuation": ("hist_stats",),

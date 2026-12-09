@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——457 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——454 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -297,6 +297,17 @@ def _covers_dates(left: Any, right: Any) -> bool:
     if len(left) == 0 or len(right) == 0:
         return False
     return bool(left["date"].isin(right["date"]).all())
+
+
+#: 重叠收缩移除指引桩（4.25.0，COMPATIBILITY §3.5）：同名方法不在 FRIENDLY_INDEX，
+#: 调用即抛 UsageError(code="removed") 并带替代写法；桩本体 5.0.0 摘除。
+#: 注册表同步测试按本集合跳过（桩不是公开面，只是路标）。
+REMOVED_STUBS = {
+    ("segments", "products"),
+    ("segments", "business"),
+    ("moneyflow", "last"),
+    ("margin", "latest"),
+}
 
 
 def _envelope(ok: bool, data: Any, as_of: str = "", **meta: Any) -> dict[str, Any]:
@@ -1054,14 +1065,11 @@ class MoneyflowApi(_Api):
         return _out(out, raw=_raw, _fields=_fields)
 
     def last(self, symbol: str, _raw: bool = False) -> Any:
-        """最新一行资金流（date/net_mf/elg_net/lg_net/md_net/sm_net），无数据返回 None。
-
-        经规范化序列取最新一行，字段与 ``bars()`` 一致；``_raw=True`` 时返回 store
-        原始行（净流入嵌在 props 下）。
-        """
-        _warn_large_moneyflow_list(symbol)
-        rows = self._c.call("moneyflow.query_bars", sym=symbol, limit=1, _raw=_raw)
-        return _per_symbol(rows, lambda r: r[0] if r else None)
+        """已移除（4.25.0 重叠收缩，COMPATIBILITY §3.5）。"""
+        raise UsageError(
+            "moneyflow.last 已在 4.25.0 移除（与 bars 返回字段完全重叠收缩）："
+            "最新一行资金流用 moneyflow.bars(symbol, n=1) 的末行（字段一致，"
+            "DataFrame date 升序取 tail(1)）。", code="removed")
 
     def valid(self, symbol: str, limit: int = 20, _raw: bool = False) -> Any:
         """有效资金流历史（过滤无数据空行）→ 行表，字段与 ``bars()`` 一致。
@@ -1224,9 +1232,9 @@ class MarginApi(_Api):
         """个股两融历史（DataFrame：trade_date/fin_buy_amt/fin_repay_amt/fin_balance/…，升序）。
 
         看个股信用杠杆热度与收敛趋势的场景：融资买入/偿还/余额、融券卖出/
-        偿还/余量逐日行表（金额=元、量=股，date 升序）。只要最新一日用
-        ``latest()``；市场整体两融水位用 ``market_summary()``；判断某票是否
-        在两融标的名单用 ``universe()``。仅 A 股（沪深交易所两融披露口径）。
+        偿还/余量逐日行表（金额=元、量=股，date 升序）。只要最新一日取
+        ``query(symbol, limit=1)`` 末行；市场整体两融水位用 ``market_summary()``；
+        判断某票是否在两融标的名单用 ``universe()``。仅 A 股（沪深交易所两融披露口径）。
 
         :param limit: 条数，默认 20
         :param _fields: 列投影（list/逗号串），在排序后执行；不降 EC
@@ -1236,13 +1244,11 @@ class MarginApi(_Api):
             _fields=_fields)
 
     def latest(self, symbol: str) -> Any:
-        """最新一日两融单行，字段同 ``query()``。
-
-        盘后快查「该票当前融资余额/融券余量」的单点场景：免翻历史行表，
-        一次请求拿最新披露日一行（dict）。要趋势（余额升降、杠杆收敛）
-        用 ``query()`` 拉序列；市场级汇总用 ``market_summary()``。
-        """
-        return self._c.call("margin.latest", sym=symbol)
+        """已移除（4.25.0 重叠收缩，COMPATIBILITY §3.5）。"""
+        raise UsageError(
+            "margin.latest 已在 4.25.0 移除（与 query 返回字段重叠收缩且 EC 倒挂）："
+            "最新一日两融单行用 margin.query(symbol, limit=1) 的末行；要趋势直接 "
+            "query(symbol) 拉序列。", code="removed")
 
     def market_summary(self, limit: int = 60, _fields: Any = None) -> Any:
         """市场级两融汇总（DataFrame：trade_date/exchange/fin_buy_amt/…，升序）。
@@ -1758,9 +1764,12 @@ class IndexApi(_Api):
         if not isinstance(res, dict):
             return res
         series = res.get("series")
+        asof = str(res.get("asof") or "")
         if isinstance(series, list) and series and isinstance(series[0], dict):
-            res["series"] = _sort_rows_by_date(series, key="d")
-        return _envelope(True, res, as_of=str(res.get("asof") or ""))
+            res["series"] = series = _sort_rows_by_date(series, key="d")
+            # as_of=最新采样点日期（季采样序列的数据截止；上游无 asof 键时由行推导）
+            asof = str(series[-1].get("d") or asof)
+        return _envelope(True, res, as_of=asof)
 
     def universe_keys(self, group: str = "broad") -> Any:
         """指数域可用键（榜单/估值场景的推荐取值域，按组返回）。
@@ -3123,38 +3132,35 @@ class StatementsApi(_Api):
 
 
 class SegmentsApi(_Api):
-    """经营分部：主营构成的多维分解（分产品 / 分业务 / 分区域 / 主营标签占比）。
+    """经营分部：主营构成的多维分解（分区域 / 主营标签占比 / 多期序列）。
 
-    行结构统一 ``{name, tr, tr_text, cost, margin, ratio}``：收入/成本为**元**，
-    毛利率与占比为**小数**（margin = (tr-cost)/tr，0.332 = 33.2%）；ratio 仅主营
-    标签维填充、其余维为 0 占位。数据来自定期报告分部披露的平台清洗归一（clean
-    口径，默认）；各维披露覆盖度先用 coverage() 探明。
+    多期行结构 ``{period, end_date, report_type, dimension, source, name, tr_text,
+    tr, cost, margin, ratio, total}``：收入/成本为**元**，毛利率与占比为
+    **小数**（margin = (tr-cost)/tr，0.332 = 33.2%）。数据来自定期报告分部披露
+    的平台清洗归一（clean 口径优先）；各维披露覆盖度先用 coverage() 探明。
+    ``products``/``business`` 单期面已于 4.25.0 移除（重叠收缩，见 COMPATIBILITY
+    §3.5）——单期截面用 ``history(dimension=..., n=1, sampling="quarter")``。
 
-    :param source: "clean"（默认，清洗归一）或 "raw"（披露明细）
+    :param source: "clean"（默认，清洗归一）或 "raw"（披露明细）（region/snapshot）
     """
 
     def products(self, symbol: str, source: str = "clean", limit: int = 20) -> Any:
-        """分产品/商品收入构成（行按收入降序）。
-
-        主营产品拆解场景（收入结构/单品毛利率）：行结构
-        ``{name, tr, tr_text, cost, margin, ratio}``——tr/cost=元（原币）、
-        margin=(tr-cost)/tr 为小数（cost 缺失时为 ``None``）；``ratio`` 仅
-        income 维填充、本维为 0 占位。``products`` 维在部分公司为空（披露
-        粒度差异），批跑前先用 ``coverage()`` 探明；可用报告期用
-        ``periods()`` 查。分业务线用 ``business()``；多期结构变化用 ``history()``。
-        """
-        return _out(self._c.call("segments.query_products", sym=symbol, opts={"source": source, "limit": limit}, ))
+        """已移除（4.25.0 重叠收缩，COMPATIBILITY §3.5）。"""
+        raise UsageError(
+            "segments.products 已在 4.25.0 移除（与 history 重叠收缩）："
+            "最新一期分产品构成用 segments.history(symbol, dimension=\"products\", "
+            "n=1, sampling=\"quarter\")——行含 period/end_date 期次锚点与 tr_text；"
+            "历史各期去掉 n=1 或用 years=。四维一次取全用 segments.snapshot()。",
+            code="removed")
 
     def business(self, symbol: str, source: str = "clean", limit: int = 20) -> Any:
-        """分业务线收入构成（行按收入降序）。
-
-        业务线拆解场景（多元化公司的板块收入/毛利率对比）：行结构同
-        ``products()``（tr/cost=元、margin 小数、cost 缺失为 ``None``）。
-        业务线与产品线的披露粒度不同——一家公司两维覆盖度可能不一样，
-        批跑前用 ``coverage()`` 探明；要一次取全四维用 ``snapshot()``；
-        多期结构变化用 ``history()``。
-        """
-        return _out(self._c.call("segments.query_business", sym=symbol, opts={"source": source, "limit": limit}, ))
+        """已移除（4.25.0 重叠收缩，COMPATIBILITY §3.5）。"""
+        raise UsageError(
+            "segments.business 已在 4.25.0 移除（与 history 重叠收缩）："
+            "最新一期分业务构成用 segments.history(symbol, dimension=\"business\", "
+            "n=1, sampling=\"quarter\")——行含 period/end_date 期次锚点与 tr_text；"
+            "历史各期去掉 n=1 或用 years=。四维一次取全用 segments.snapshot()。",
+            code="removed")
 
     def region(self, symbol: str, source: str = "clean", limit: int = 20) -> Any:
         """境内外分部。clean 口径返回 MAP（domestic/overseas 各含 tr/pct/margin/yoy），
@@ -3167,8 +3173,9 @@ class SegmentsApi(_Api):
 
         收入构成速览/主营标签权重场景：本维只给占比（``ratio`` 小数），
         ``tr``/``cost`` 恒 0、``margin`` 为 ``None``——要金额与毛利率用
-        ``products()``/``business()``。指标层的 ``revenue_mix`` 指标组是
-        本维的指标化引用（同为占比口径）。
+        ``history(dimension="business"/"products")``。指标层的 ``revenue_mix``
+        指标组是本维的指标化引用（同为占比口径）。本维为最新标签快照、
+        无报告期维度。
         """
         return _out(self._c.call("segments.query_income", sym=symbol, opts={"limit": limit}, ))
 
@@ -3177,8 +3184,8 @@ class SegmentsApi(_Api):
 
         个股主营概览页/成稿一次取全的场景：单次请求返回主营标签、境内外、
         产品、业务四维行与覆盖度块，各维行结构与单维门面一致（tr/cost=元、
-        margin/ratio 小数）。只要某一维用单维方法（``products()``/
-        ``business()``/``income()``/``region()``）更省。
+        margin/ratio 小数）。只要某一维用单维方法（``history(dimension=...)``/
+        ``income()``/``region()``）更省。
         """
         return _out(self._c.call("segments.snapshot", sym=symbol, opts={"source": source}, ))
 
@@ -3206,10 +3213,11 @@ class SegmentsApi(_Api):
         """分部多期序列：按报告期返回分部行（period 升序、期内收入降序）。
 
         分部结构多期变化/趋势场景：行结构 ``{period, end_date, report_type,
-        dimension, source, name, tr, cost, margin, ratio, total}``——``tr``/``cost``
-        为元、``margin``/``ratio`` 为小数，``total`` 是当期该维有效行合计（占比分母，
-        冗余到行供复算）。``source`` 自证口径（clean 清洗归一 / raw 披露明细兜底），
-        ``report_type`` 区分年报/中报。
+        dimension, source, name, tr_text, tr, cost, margin, ratio, total}``——
+        ``tr``/``cost`` 为元、``margin``/``ratio`` 为小数，``total`` 是当期该维有效行
+        合计（占比分母，冗余到行供复算），``tr_text`` 为披露展示串（4.25.0 起，
+        products/business 单期面移除后本面为行字段超集）。``source`` 自证口径
+        （clean 清洗归一 / raw 披露明细兜底），``report_type`` 区分年报/中报。
 
         只支持 ``business``/``products``/``region`` 三维；``income`` 维（上游主营
         标签）无历史。rptdom 原文口径的多期分部走 ``cli.statements.ops``。
@@ -3310,7 +3318,10 @@ class ValuationApi(_Api):
                 rows.append({"date": d, "value": item[1]})
         data = {k: v for k, v in raw.items() if k != "series"}
         data["series"] = _out(rows)
-        return _envelope(True, data, metric=metric, window=window)
+        # as_of=逐日序列最新点（历史统计窗口的数据截止日；空序列诚实留空）
+        ds = [str(r.get("date") or "") for r in rows if r.get("date")]
+        return _envelope(True, data, metric=metric, window=window,
+                         as_of=max(ds) if ds else "")
 
 
     def _daily_fields(self, fields: Any) -> list[str]:
@@ -4549,6 +4560,8 @@ class DividendApi(_Api):
         （``floor_explain``，残差 ``gate_uncertain`` 如实标注）、榜内位置
         （``rank``）与十年国债参照。``flags`` 硬修正必须透传不静默：
         payout_danger / decaying_high_yield / verify_data / floor_blind。
+        诊断为收息质量模型的计算快照、无单一数据截止日，信封 ``as_of``
+        恒为空串（不填调用时刻冒充数据日）。
 
         :param symbols: 单码或代码数组——原生批量一次调用，勿逐票循环
         :param include_history: True 才逐票带分红史+方案（deep 档；批量勿开，逐票读贵）
@@ -4586,8 +4599,14 @@ class DividendApi(_Api):
         res = self._c.call("income.calendar_events", **kw, _raw=True)
         if not isinstance(res, dict):
             return res if _raw else _out(res, raw=_raw)
+        # as_of=窗口内最新公告日（日历是「已披露预案/实施」事件集合，公告日即
+        # 数据截止的真实锚；events 空则诚实留空，不填调用时刻）
+        events = res.get("events") if isinstance(res.get("events"), list) else []
+        anns = [str(e.get("announce_date") or "") for e in (events or [])
+                if isinstance(e, dict) and e.get("announce_date")]
         return res if _raw else _envelope(
             bool(res.get("ok")), res,
+            as_of=max(anns) if anns else "",
             count=res.get("count"), schema=res.get("schema"), note=res.get("note"))
 
     def rating_all(self, grade: str | None = None, industry: str | None = None,
@@ -4632,8 +4651,13 @@ class DividendApi(_Api):
                            _raw=True)
         if not isinstance(res, dict):
             return res if _raw else _out(res, raw=_raw)
+        # as_of=各票拆解窗口的最末日（收益拆解 K 线样本的真实截止）；全失败留空
+        items = res.get("items") if isinstance(res.get("items"), list) else []
+        ends = [str(i.get("end_date") or "") for i in (items or [])
+                if isinstance(i, dict) and i.get("end_date")]
         return res if _raw else _envelope(
             bool(res.get("ok")), res,
+            as_of=max(ends) if ends else "",
             years=res.get("years"), count=res.get("count"),
             mode=res.get("mode"), truncated=res.get("truncated"),
             note=res.get("note"))
@@ -5591,13 +5615,17 @@ class MacroApi(_Api):
             return res
         series = res.get("series") or []
         latest = ledger_convert(code, res.get("latest"))
+        asof = ""
         if isinstance(series, list) and series and isinstance(series[0], dict):
             for row in series:
                 row["value"] = ledger_convert(code, row.get("value"))
-            series = _out(_sort_rows_by_date(series, key="sas"))
+            series = _sort_rows_by_date(series, key="sas")
+            # as_of=最新一期报告期（宏观时序的数据截止期，如 "2026:Q3"）
+            asof = str(series[-1].get("sas") or "")
+            series = _out(series)
         return _envelope(True, {"frequency": res.get("frequency"),
                                 "periods": res.get("periods"),
-                                "latest": latest, "series": series})
+                                "latest": latest, "series": series}, as_of=asof)
 
     def asof(self, code: str) -> Any:
         """宏观指标最新一期值（无数据返回 None；人口类序列勿用）。
@@ -6085,6 +6113,25 @@ class EtfApi(_Api):
         data = {k: v for k, v in payload.items()
                 if k not in ("ok", "error", "message", "hint")}
         as_of = str(payload.get("date") or payload.get("asof") or "")
+        if not as_of:
+            # as_of 诚实推导（4.25.0 R8 清欠）：各视图真实数据截止日——card=新鲜度
+            # 角标的净值日、nav=最新净值日、premium=净值日、div=最新分红除权日。
+            # profile 是静态档案、无数据截止日语义——诚实留空（见 boundary）。
+            def _iso8(s: str) -> str:
+                s = str(s or "")
+                return (f"{s[:4]}-{s[4:6]}-{s[6:]}" if len(s) == 8 and s.isdigit() else s)
+            if view == "card":
+                fr = data.get("freshness")
+                as_of = _iso8(str(fr.get("nav_date") or "")) if isinstance(fr, dict) else ""
+            elif view == "nav":
+                lt = data.get("latest")
+                as_of = _iso8(str(lt.get("date") or "")) if isinstance(lt, dict) else ""
+            elif view == "premium":
+                as_of = _iso8(str(data.get("nav_date") or ""))
+            elif view == "div":
+                exs = [_iso8(str(r.get("ex_date") or "")) for r in (data.get("rows") or [])
+                       if isinstance(r, dict) and r.get("ex_date")]
+                as_of = max(exs) if exs else ""
         return _envelope(True, data, as_of=as_of, view=view, mode=mode)
 
     def card(self, symbol: str, mode: str = "latest") -> Any:
@@ -6138,7 +6185,8 @@ class EtfApi(_Api):
         """ETF 产品档案（信封：基金公司/跟踪标的/费率等；mode=latest|series）。
 
         产品档案场景：基金公司/跟踪标的/费率等静态档案——选基对比与尽调
-        卡片用。
+        卡片用。静态档案无数据截止日语义，信封 ``as_of`` 恒为空串（不填
+        调用时刻冒充数据日）。
         """
         return self._etf("profile", symbol, mode)
 
@@ -7355,7 +7403,6 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "kline", "snapshot", "行情摘要", "kline.snapshot"),
     ("market", "kline", "is_etf", "是否场内 ETF", "kline.is_etf"),
     ("market", "moneyflow", "bars", "资金流历史", "moneyflow.query_bars"),
-    ("market", "moneyflow", "last", "最新资金流", "moneyflow.query_bars"),
     ("market", "moneyflow", "valid", "有效资金流向（过滤空行）", "moneyflow.query_valid"),
     ("market", "moneyflow", "board", "全市场资金流快照", "moneyflow.board"),
     ("market", "moneyflow", "snapshot", "单票资金流快照", "moneyflow.snapshot"),
@@ -7379,7 +7426,6 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "screener", "index_top_movers", "涨跌榜", "kline.index_top_movers"),
     ("market", "screener", "query", "全市场条件选股", "组合接口（宿主 INDEX_QUERY_SPEC）"),
     ("market", "margin", "query", "个股融资融券历史", "margin.query"),
-    ("market", "margin", "latest", "最新两融单行", "margin.latest"),
     ("market", "margin", "market_summary", "市场级两融汇总", "margin.market_summary"),
     ("market", "margin", "universe", "两融标的名单", "margin.universe"),
     ("market", "text", "cctv_daily", "新闻联播条目（元数据）", "text.cctv_daily"),
@@ -7447,8 +7493,6 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("fundamentals", "sw", "returns", "行业内收益率比较", "sw.returns"),
     ("fundamentals", "sw", "efficiency", "行业内人效比较", "sw.efficiency"),
     ("fundamentals", "sw", "dividend", "行业内股息比较", "sw.dividend"),
-    ("fundamentals", "segments", "products", "分产品收入构成", "segments.query_products"),
-    ("fundamentals", "segments", "business", "分业务收入构成", "segments.query_business"),
     ("fundamentals", "segments", "region", "境内外分部", "segments.query_region"),
     ("fundamentals", "segments", "income", "主营标签占比", "segments.query_income"),
     ("fundamentals", "segments", "snapshot", "分部截面快照", "segments.snapshot"),
@@ -7703,7 +7747,6 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("board", "highlow"): "市场广度与情绪",
     # 资金流向
     ("moneyflow", "bars"): "资金流向",
-    ("moneyflow", "last"): "资金流向",
     ("moneyflow", "valid"): "资金流向",
     ("moneyflow", "board"): "资金流向",
     ("moneyflow", "snapshot"): "资金流向",
@@ -7715,7 +7758,6 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("board", "moneyflow_last"): "资金流向",
     # 融资融券
     ("margin", "query"): "融资融券",
-    ("margin", "latest"): "融资融券",
     ("margin", "market_summary"): "融资融券",
     ("margin", "universe"): "融资融券",
     # 龙虎榜与大宗交易
@@ -7818,8 +7860,6 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("statements", "notes"): "三大报表",
     ("statements", "notes_index"): "三大报表",
     ("statements", "policies"): "三大报表",
-    ("segments", "products"): "经营分部",
-    ("segments", "business"): "经营分部",
     ("segments", "region"): "经营分部",
     ("segments", "income"): "经营分部",
     ("segments", "snapshot"): "经营分部",
@@ -8531,6 +8571,89 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "贵不贵的量化参照",
         ],
         "boundary": ("窗口 3y/5y/10y（引擎按日历月回溯，深度受上市时长限制，实际长度以返回为准）；分位=小数。"),
+    },
+    ("dividend", "last"): {
+        "when_to_use": [
+            "这只票最近一次分红单行速览",
+            "除权/到账日期与 DPS 快查",
+            "批量票的最近分红抽样",
+        ],
+        "boundary": ("最近一次分红单行 MAP（无分红为 None；ex_date 降序的末次事件）；"
+                     "列与 history 一致但只回 1 行、EC ≈1/14（实测 109 vs 1,572）；"
+                     "明细史用 history、TTM 口径用快照族。"),
+    },
+    # ---- etf 九视图（skillhub etf_build 组合面；4.25.0 补 wtu/boundary 契约料源）----
+    ("etf", "card"): {
+        "when_to_use": [
+            "ETF 一页通览（档案/净值/份额/分红/组合/折溢价同屏）",
+            "标的一览概览卡",
+            "九视图全量打包",
+        ],
+        "boundary": ("九视图合并一页（data 内分块，freshness.nav_date=数据日）；只要单一维度用对应视图方法（nav/share/div/portfolio/profile/premium/asset/rank）；mode 对本视图无效（仅 nav 消费）。"),
+    },
+    ("etf", "nav"): {
+        "when_to_use": [
+            "ETF 单位净值与规模跟踪",
+            "净值序列（mode=series 近 N 期）",
+            "规模 net_asset（元）底表",
+        ],
+        "boundary": ("mode=latest 取最新净值+规模（net_asset 为 {date, net_asset} 期间 MAP，取值下探一层）；series 展开近 N 期；盘中价走 cli.kline.live；as_of=最新净值日。"),
+    },
+    ("etf", "share"): {
+        "when_to_use": [
+            "ETF 份额变动跟踪",
+            "申赎热度分析（fd_share）",
+            "规模与份额联动观察",
+        ],
+        "boundary": ("fd_share 已由亿份换算为份；单点截面，无序列（历史走势自行按日采样）；as_of=份额数据日。"),
+    },
+    ("etf", "div"): {
+        "when_to_use": [
+            "ETF 历史分红行（频率/到账节奏）",
+            "分红事件对账",
+            "分红筛选",
+        ],
+        "boundary": ("历史分红行表（ann/record/ex/pay 四日期）；A 股个股分红走 cli.dividend（披露源与口径不同）；as_of=最新分红除权日，无分红为空。"),
+    },
+    ("etf", "portfolio"): {
+        "when_to_use": [
+            "ETF 持仓穿透（最新披露季 top10）",
+            "重仓股集中度观察",
+            "跟踪标的核对",
+        ],
+        "boundary": ("按季披露、非实时持仓；holdings 空数组=该季未披露（诚实缺省）；指数成分查询走 cli.index。"),
+    },
+    ("etf", "profile"): {
+        "when_to_use": [
+            "ETF 产品档案（基金公司/跟踪标的/费率）",
+            "选基对比与尽调卡片",
+            "档案要素核对",
+        ],
+        "boundary": ("静态档案、无数据截止日语义（信封 as_of 恒空串，不填调用时刻）；费率/公司以披露为准。"),
+    },
+    ("etf", "premium"): {
+        "when_to_use": [
+            "ETF 折溢价监控（premium_pct）",
+            "申赎套利检查",
+            "高溢价风险筛查",
+        ],
+        "boundary": ("premium_pct=小数（SDK 已换算），随二级市场价与净值日给出（nav_date=净值日、quote_date=行情日）；盘中实时价走 cli.kline.live。"),
+    },
+    ("etf", "asset"): {
+        "when_to_use": [
+            "ETF 资产配置（五类占净值比）",
+            "股债现金结构观察",
+            "规模 net_asset 底表",
+        ],
+        "boundary": ("股票/债券/现金/其他/基金五类占净值比（小数）+ 规模（元），按季披露；script view 映射 fund_asset（禁止把方法名当 view 直传）。"),
+    },
+    ("etf", "rank"): {
+        "when_to_use": [
+            "ETF 榜单指标（近 1 周/1 月/3 月涨幅、资金流）",
+            "同类比较雷达图数据源",
+            "规模排行",
+        ],
+        "boundary": ("chg_w1/m1/m3、flow_20、premium_mean、net_asset（小数/元）；limit 截断；mode 对本视图无效；script view 映射 etf_rank。"),
     },
 }
 
