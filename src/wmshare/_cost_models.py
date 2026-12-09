@@ -659,6 +659,11 @@ def _cost_chain_3(name: str, p: dict[str, Any], out: dict[str, Any], *,
         out.update(ec_lo=5_000, ec_hi=12_000, model="measured",
                    note="域目录一次聚合 ≈8k EC（2026-12-05 实测 7,987，"
                         "18 域白名单）")
+    elif name in ("statements.coverage", "rptdom.coverage"):
+        out.update(ec_lo=1_000, ec_hi=4_000, model="measured",
+                   note="单票覆盖体检 ≈1-3k EC/票冷（2026-12-09 实测 600519 "
+                        "26×listbs 探档）；memo 热路径 1-20 EC（TTL 12h 对齐夜批，"
+                        "全空卡 1h）——先体检后点查，省掉对无披露域的空跑")
     elif name == "statements.policies":
         hy = p.get("hist_years")
         full_hist = not hy

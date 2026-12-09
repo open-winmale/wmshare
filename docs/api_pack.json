@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 247,
+    "core": 248,
     "composite": 24,
-    "docs_visible": 248,
+    "docs_visible": 249,
     "variants": 21,
     "domains": 34,
     "categories": [
@@ -25,14 +25,14 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 264,
-    "sampled": 271,
+    "test_ready": 265,
+    "sampled": 272,
     "samples_provenance": {
       "captured_at": "2026-12-09",
       "credentials": "maintainer",
-      "total_ec": 4773495.0,
-      "ok": 275,
-      "total": 275,
+      "total_ec": 4773517.0,
+      "ok": 276,
+      "total": 276,
       "sandbox_blocked": 0
     }
   },
@@ -25825,7 +25825,7 @@
           "desc": "经营域目录（年报经营数据入册面）→ 行列表。",
           "params": [],
           "intro": [
-            "返回 `[{id, cn, cols}]`：每域一条，`cols` 为列目录 `[{k, cn, unit}]`（`unit` 为声明族键如 吨/元）。目录由数据面 已投影域白名单单点派生（OPS_TBL∩DOMAINS），随上游域扩张自动增长 ——调 :meth:`ops` 前先以此枚举可用面；带列清单的域才有二维表可读， 仅声明无列的域是占位（:meth:`ops` 会诚实返回 `NO_ROWS`）。 实测 ≈8k EC/次（2026-12-05）。"
+            "返回 `[{id, cn, cols}]`：每域一条，`cols` 为列目录 `[{k, cn, unit}]`（`unit` 为声明族键如 吨/元）。目录由数据面 已投影域白名单单点派生（OPS_TBL∩DOMAINS），随上游域扩张自动增长 ——调 :meth:`ops` 前先以此枚举可用面；带列清单的域才有二维表可读， 仅声明无列的域是占位（:meth:`ops` 会诚实返回 `NO_ROWS`）。 单票视角（该股实际有哪些域数据）用 :meth:`coverage` 体检（更省， 且直接区分「无披露」与「占位域」）。实测 ≈8k EC/次（2026-12-05）。"
           ],
           "returns": {
             "kind": "array",
@@ -26039,6 +26039,210 @@
               }
             ],
             "captured_at": "2026-12-05"
+          }
+        },
+        {
+          "key": "statements.coverage",
+          "ns": "statements",
+          "method": "coverage",
+          "cn": "单票数据覆盖体检（26 域×期次）",
+          "composite": false,
+          "group": "数据覆盖与发现",
+          "desc": "单票数据覆盖体检：这只股票有哪些年报深研域数据 → dict。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位 A 股代码"
+            }
+          ],
+          "intro": [
+            "**披露依赖型数据的发现前置**（datayes 式：先体检后点查）：经营域 /附注域是「公司年报披露什么才有什么」——茅台没有矿区储量披露，调 `ops(\"600519\", \"ops.reserves\")` 得到的是诚实空卡而非故障（2026-12-09 一键测试空卡事故）。本方法逐域探期次档位（26 域×1 次 listbs）， 返回 `{sym, period, domains, has_data_count}`——`period` 为该股 各域最新可用档 SAS 键（如 `2026:Q2`/`2025`，空串=无数据，卡级 期次锚）；`domains` 每行 `{domain, cn, has_data, periods}`（periods 为可用年报年份，去重， 序随上游档位）；`has_data=false` =该股无此披露（诚实空态，不是 异常、勿当 0）。动线：先 :meth:`coverage` 体检→对 has_data=true 的域调 :meth:`ops` 点查；附注科目×期次深查用 :meth:`notes_index` （更细但 ≈97 万 EC/票）；分部四维（收入/地区/产品/业务）用 `segments.coverage`。实测 ≈1-3k EC/票冷、memo 热路径 1-20 EC （2026-12-09，600519/600497 双锚）。"
+          ],
+          "returns": {
+            "kind": "map",
+            "desc": null,
+            "fields": [
+              {
+                "name": "sym",
+                "type": "string",
+                "unit": null,
+                "desc": "股票代码"
+              },
+              {
+                "name": "period",
+                "type": "string",
+                "unit": null,
+                "desc": "该股各域最新可用档 SAS 键（如 2026:Q2/2025；空串=无数据——卡级期次锚）"
+              },
+              {
+                "name": "domains",
+                "type": "array",
+                "unit": null,
+                "desc": "逐域覆盖行（序=域目录序，26 域全量）",
+                "fields": [
+                  {
+                    "name": "domain",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "域名（ops.*/notes.*/fin.*）"
+                  },
+                  {
+                    "name": "cn",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "域中文名"
+                  },
+                  {
+                    "name": "has_data",
+                    "type": "bool",
+                    "unit": null,
+                    "desc": "该股此域有无披露数据（false=无此披露，诚实空态非异常）"
+                  },
+                  {
+                    "name": "periods",
+                    "type": "array",
+                    "unit": null,
+                    "desc": "可用年报年份（去重，序随上游档位）"
+                  }
+                ]
+              },
+              {
+                "name": "has_data_count",
+                "type": "int",
+                "unit": null,
+                "desc": "有数据域数（0=该股无任何年报深研域投影）"
+              }
+            ]
+          },
+          "notes": [
+            "成本 ≈1-3k EC/票冷（26×1 次 listbs 探档）、memo 热路径 1-20 EC （2026-12-09 实测）；TTL 12h 对齐上游夜批，全空卡只缓存 1h",
+            "动线：先 coverage 体检→对 has_data=true 的域调 ops 点查（单卡 ≈7.2k~8.4k EC）——茅台 ops.reserves 空卡是「无矿区储量披露」的诚实空态， 不是接口故障（2026-12-09 一键测试空卡事故的根因教学锚）",
+            "域清单=数据面已投影白名单（26 域），随上游域扩张自动增长"
+          ],
+          "when_to_use": [
+            "这只股票有哪些年报深研域数据（披露依赖型数据发现前置）",
+            "调 ops/notes 前先体检，避免对无披露域空跑",
+            "某域空卡时核对是该股无披露还是接口异常"
+          ],
+          "boundary": "单票口径（symbol→26 域）；反查 domain→股票清单需上游物化，暂无接口。 附注科目×期次深查用 notes_index（更细但 ≈97 万 EC）；分部四维用 segments.coverage。",
+          "docs_visible": true,
+          "example": "cli.statements.coverage(\"600519\")",
+          "test": {
+            "kwargs": {
+              "symbol": "600519"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "xs.require(\"sys/rptdom/init.xs\")",
+                "card := rptdom.coverage(\"600519\")",
+                "return card"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "statements.coverage",
+            "kwargs": {
+              "symbol": "600519"
+            },
+            "ec": 22.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "b88fabaa1e3f",
+            "result": {
+              "domains": [
+                {
+                  "cn": "资产负债表域宽行（含合同负债）",
+                  "domain": "fin.balance_sheet",
+                  "has_data": true,
+                  "periods": [
+                    2026,
+                    2025,
+                    2024,
+                    2023,
+                    2022,
+                    2021
+                  ]
+                },
+                {
+                  "cn": "利润表域宽行（费用四率原料）",
+                  "domain": "fin.income_statement",
+                  "has_data": true,
+                  "periods": [
+                    2025,
+                    2024,
+                    2023,
+                    2022,
+                    2021,
+                    2020
+                  ]
+                },
+                {
+                  "cn": "现金流量表域宽行",
+                  "domain": "fin.cashflow_statement",
+                  "has_data": true,
+                  "periods": [
+                    2025,
+                    2024,
+                    2023,
+                    2022,
+                    2021,
+                    2020
+                  ]
+                },
+                {
+                  "cn": "分季度主要财务数据（年报分季表单季发生额 q1-q4 列）",
+                  "domain": "fin.quarterly",
+                  "has_data": true,
+                  "periods": [
+                    2021,
+                    2020,
+                    2019,
+                    2018,
+                    2017,
+                    2016
+                  ]
+                },
+                {
+                  "cn": "主要指标域宽行",
+                  "domain": "fin.key_financials",
+                  "has_data": true,
+                  "periods": [
+                    2021,
+                    2020,
+                    2019,
+                    2018,
+                    2017,
+                    2016
+                  ]
+                },
+                {
+                  "cn": "产销量（设计产能/计划与实际产量/销量/库存）",
+                  "domain": "ops.production_sales",
+                  "has_data": true,
+                  "periods": [
+                    2021,
+                    2020,
+                    2019,
+                    2018,
+                    2017,
+                    2016
+                  ]
+                }
+              ],
+              "has_data_count": 19,
+              "period": "2026:Q2",
+              "sym": "600519"
+            }
           }
         }
       ],

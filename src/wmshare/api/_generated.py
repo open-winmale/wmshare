@@ -3555,6 +3555,15 @@ class RptdomNS(_Ns):
             kw["opts"] = opts
         return _out(self._client.call("rptdom.ops", **kw, _raw=_raw), _raw)
 
+    def coverage(self, sym: str, _raw: bool = False) -> Any:
+        """单票数据覆盖体检（26 域×期次：先体检后点查）
+
+:param sym: 6 位裸码（A 股年报经营数据提取库）
+
+:returns: MAP · {sym, domains, has_data_count}
+        """
+        return _out(self._client.call("rptdom.coverage", sym=sym, _raw=_raw), _raw)
+
 class SegmentsNS(_Ns):
     """经营分部（fund.segments）。
 

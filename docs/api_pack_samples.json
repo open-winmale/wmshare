@@ -4,9 +4,9 @@
   "provenance": {
     "captured_at": "2026-12-09",
     "credentials": "maintainer",
-    "total_ec": 4773495.0,
-    "ok": 275,
-    "total": 275,
+    "total_ec": 4773517.0,
+    "ok": 276,
+    "total": 276,
     "sandbox_blocked": 0
   },
   "samples": [
@@ -21172,6 +21172,100 @@
           "view": "share",
           "mode": "latest"
         }
+      }
+    },
+    {
+      "key": "statements.coverage",
+      "kwargs": {
+        "symbol": "600519"
+      },
+      "ec": 22.0,
+      "captured_at": "2026-12-09",
+      "shape_fp": "b88fabaa1e3f",
+      "result": {
+        "domains": [
+          {
+            "cn": "资产负债表域宽行（含合同负债）",
+            "domain": "fin.balance_sheet",
+            "has_data": true,
+            "periods": [
+              2026,
+              2025,
+              2024,
+              2023,
+              2022,
+              2021
+            ]
+          },
+          {
+            "cn": "利润表域宽行（费用四率原料）",
+            "domain": "fin.income_statement",
+            "has_data": true,
+            "periods": [
+              2025,
+              2024,
+              2023,
+              2022,
+              2021,
+              2020
+            ]
+          },
+          {
+            "cn": "现金流量表域宽行",
+            "domain": "fin.cashflow_statement",
+            "has_data": true,
+            "periods": [
+              2025,
+              2024,
+              2023,
+              2022,
+              2021,
+              2020
+            ]
+          },
+          {
+            "cn": "分季度主要财务数据（年报分季表单季发生额 q1-q4 列）",
+            "domain": "fin.quarterly",
+            "has_data": true,
+            "periods": [
+              2021,
+              2020,
+              2019,
+              2018,
+              2017,
+              2016
+            ]
+          },
+          {
+            "cn": "主要指标域宽行",
+            "domain": "fin.key_financials",
+            "has_data": true,
+            "periods": [
+              2021,
+              2020,
+              2019,
+              2018,
+              2017,
+              2016
+            ]
+          },
+          {
+            "cn": "产销量（设计产能/计划与实际产量/销量/库存）",
+            "domain": "ops.production_sales",
+            "has_data": true,
+            "periods": [
+              2021,
+              2020,
+              2019,
+              2018,
+              2017,
+              2016
+            ]
+          }
+        ],
+        "has_data_count": 19,
+        "period": "2026:Q2",
+        "sym": "600519"
       }
     }
   ]

@@ -1,5 +1,5 @@
 id: fund.statements
-version: 1.7.0
+version: 1.8.0
 cn: 财务报表
 kind: raw
 category: fundamentals
@@ -300,3 +300,42 @@ functions:
       母公司 nil 行保留',
       'coverage 提示：储量域（ops.reserves）首期以铅锌/铜等有色矿山为主
       （600497/601212 等已入册；601088/601899 等单位污染面见上游台账）']
+  - name: rptdom.coverage
+    when_to_use:
+      - "这只股票有哪些年报深研域数据（披露依赖型数据发现前置）"
+      - "调 ops/notes 前先体检，避免对无披露域空跑"
+      - "某域空卡时核对是该股无披露还是接口异常"
+    boundary: "单票口径（symbol→26 域）；反查 domain→股票清单需上游物化，暂无接口。
+      附注科目×期次深查用 notes_index（更细但 ≈97 万 EC）；分部四维用 segments.coverage。"
+    cn: 单票数据覆盖体检（26 域×期次：先体检后点查）
+    kind: raw
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码（A 股年报经营数据提取库）}
+    returns:
+      desc: 'MAP · {sym, domains, has_data_count}'
+      shape:
+        kind: map
+        cn: 单票覆盖体检卡
+        fields:
+          - {name: sym, type: string, cn: 股票代码}
+          - {name: period, type: string, cn: '该股各域最新可用档 SAS 键（如 2026:Q2/2025；空串=无数据——卡级期次锚）'}
+          - name: domains
+            type: array
+            cn: 逐域覆盖行（序=域目录序，26 域全量）
+            items:
+              kind: map
+              cn: 域覆盖行
+              fields:
+                - {name: domain, type: string, cn: 域名（ops.*/notes.*/fin.*）}
+                - {name: cn, type: string, cn: 域中文名}
+                - {name: has_data, type: bool, cn: '该股此域有无披露数据（false=无此披露，诚实空态非异常）'}
+                - {name: periods, type: array, cn: 可用年报年份（去重，序随上游档位）}
+          - {name: has_data_count, type: int, cn: '有数据域数（0=该股无任何年报深研域投影）'}
+    example: 'rptdom.coverage("600519")'
+    notes: ['成本 ≈1-3k EC/票冷（26×1 次 listbs 探档）、memo 热路径 1-20 EC
+      （2026-12-09 实测）；TTL 12h 对齐上游夜批，全空卡只缓存 1h',
+      '动线：先 coverage 体检→对 has_data=true 的域调 ops 点查（单卡
+      ≈7.2k~8.4k EC）——茅台 ops.reserves 空卡是「无矿区储量披露」的诚实空态，
+      不是接口故障（2026-12-09 一键测试空卡事故的根因教学锚）',
+      '域清单=数据面已投影白名单（26 域），随上游域扩张自动增长']

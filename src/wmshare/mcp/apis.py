@@ -62,6 +62,8 @@ _HAND_EXAMPLES: dict[str, str] = {
     # 4.17 经营域：domain 是白名单枚举（机器推不出，与生产样本同源）
     "statements.ops": 'cli.statements.ops("600497", "ops.reserves")',
     "statements.ops_domains": 'cli.statements.ops_domains()',
+    # 4.18 覆盖体检：先体检后点查（600519 产销有数据、储量无披露）
+    "statements.coverage": 'cli.statements.coverage("600519")',
     "toplist.by_symbol": 'cli.toplist.by_symbol("000530", limit=10)',
     "futures.bars": 'cli.futures.bars("AL.SHF", n=12, freq="m")',
     "valuation.daily_basic_multi":

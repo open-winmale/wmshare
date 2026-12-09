@@ -188,6 +188,9 @@ METHOD_EXAMPLE_VALUES = {
     # 只覆盖 domain 没覆盖 symbol，600519+ops.reserves 空卡被当成接口坏了）
     ("statements", "ops"): {"_symbol": '"600497"', "domain": '"ops.reserves"', "years": "[2024]"},
     ("statements", "ops_domains"): {},
+    # 4.18 覆盖体检：缺省股 600519 覆盖丰富（产销/存货等 10+ 域），无需 _symbol
+    # 覆盖；一键测试返回 has_data_count>0 且 ops.reserves=false——事故教学锚在册
+    ("statements", "coverage"): {},
     ("valuation", "hist_stats"): {"metric": '"pe"', "window": '"3y"'},
     # 多票估值序列：symbols 必须是 list/tuple（裸串会被拒）
     ("valuation", "daily_basic_multi"): {

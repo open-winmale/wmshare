@@ -7610,7 +7610,7 @@
       "post": {
         "operationId": "statements_ops_domains",
         "summary": "经营域目录（年报经营数据入册面）→ 行列表。",
-        "description": "返回 ``[{id, cn, cols}]``：每域一条，``cols`` 为列目录、``[{k, cn, unit}]``（``unit`` 为声明族键如 吨/元）。目录由数据面、已投影域白名单单点派生（OPS_TBL∩DOMAINS），随上游域扩张自动增长、——调 :meth:`ops` 前先以此枚举可用面；带列清单的域才有二维表可读，、仅声明无列的域是占位（:meth:`ops` 会诚实返回 ``NO_ROWS``）。、实测 ≈8k EC/次（2026-12-05）。、底层目录函数 `rptdom.ops_index`。SDK 调用：`cli.statements.ops_domains(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "返回 ``[{id, cn, cols}]``：每域一条，``cols`` 为列目录、``[{k, cn, unit}]``（``unit`` 为声明族键如 吨/元）。目录由数据面、已投影域白名单单点派生（OPS_TBL∩DOMAINS），随上游域扩张自动增长、——调 :meth:`ops` 前先以此枚举可用面；带列清单的域才有二维表可读，、仅声明无列的域是占位（:meth:`ops` 会诚实返回 ``NO_ROWS``）。、单票视角（该股实际有哪些域数据）用 :meth:`coverage` 体检（更省，、且直接区分「无披露」与「占位域」）。实测 ≈8k EC/次（2026-12-05）。、底层目录函数 `rptdom.ops_index`。SDK 调用：`cli.statements.ops_domains(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "财务基本面"
         ],
@@ -7648,6 +7648,65 @@
                       "cols": {
                         "description": "列目录 k/cn/unit（unit=声明族键，如 吨/元；随域而异）"
                       }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/statements/coverage": {
+      "post": {
+        "operationId": "statements_coverage",
+        "summary": "单票数据覆盖体检：这只股票有哪些年报深研域数据 → dict。",
+        "description": "**披露依赖型数据的发现前置**（datayes 式：先体检后点查）：经营域、/附注域是「公司年报披露什么才有什么」——茅台没有矿区储量披露，调、``ops(\"600519\", \"ops.reserves\")`` 得到的是诚实空卡而非故障（2026-12-09、一键测试空卡事故）。本方法逐域探期次档位（26 域×1 次 listbs），、返回 ``{sym, period, domains, has_data_count}``——``period`` 为该股、各域最新可用档 SAS 键（如 ``2026:Q2``/``2025``，空串=无数据，卡级、期次锚）；``domains`` 每行、``{domain, cn, has_data, periods}``（periods 为可用年报年份，去重，、序随上游档位）；``has_data=false`` =该股无此披露（诚实空态，不是、异常、勿当 0）。动线：先 :meth:`coverage` 体检→对 has_data=true、的域调 :meth:`ops` 点查；附注科目×期次深查用 :meth:`notes_index`、（更细但 ≈97 万 EC/票）；分部四维（收入/地区/产品/业务）用、``segments.coverage``。实测 ≈1-3k EC/票冷、memo 热路径 1-20 EC、（2026-12-09，600519/600497 双锚）。、底层目录函数 `rptdom.coverage`。SDK 调用：`cli.statements.coverage(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股代码"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "单票覆盖体检卡",
+                  "type": "object",
+                  "properties": {
+                    "sym": {
+                      "type": "string",
+                      "description": "股票代码"
+                    },
+                    "period": {
+                      "type": "string",
+                      "description": "该股各域最新可用档 SAS 键（如 2026:Q2/2025；空串=无数据——卡级期次锚）"
+                    },
+                    "domains": {
+                      "description": "逐域覆盖行（序=域目录序，26 域全量）"
+                    },
+                    "has_data_count": {
+                      "type": "integer",
+                      "description": "有数据域数（0=该股无任何年报深研域投影）"
                     }
                   }
                 }

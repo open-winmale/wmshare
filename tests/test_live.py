@@ -320,6 +320,23 @@ def test_statements_ops(cli):
     assert anchor.get("reserve") == 720114, f"储量锚值漂移: {anchor}"
 
 
+def test_statements_coverage(cli):
+    """单票数据覆盖体检（4.18.0，实测 ≈1-3k EC/票冷）。
+
+    2026-12-09「茅台×ops.reserves 空卡被误读为接口故障」事故的发现前置：
+    先体检后点查。双锚：600519 产销域有数据+储量域诚实空；600497 储量有数据。"""
+    cov = cli.statements.coverage("600519")
+    assert cov.get("sym") == "600519"
+    assert len(cov.get("domains", [])) == 26, "26 域全量"
+    assert cov.get("has_data_count", 0) > 0, "600519 覆盖丰富，不应全空"
+    by_dom = {d["domain"]: d for d in cov["domains"]}
+    assert by_dom["ops.production_sales"]["has_data"] is True
+    assert by_dom["ops.reserves"]["has_data"] is False, "茅台无矿区储量披露（诚实空态正向锚）"
+    cov497 = cli.statements.coverage("600497")
+    by_dom497 = {d["domain"]: d for d in cov497["domains"]}
+    assert by_dom497["ops.reserves"]["has_data"] is True, "驰宏储量域有数据"
+
+
 def test_statements_policies(cli):
     doc = cli.statements.policies(MAIN)
     assert isinstance(doc, dict)

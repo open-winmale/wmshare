@@ -89,6 +89,17 @@ class FakeSession:
                                     {"key": "reserve", "cn": "储量", "unit": "吨"}],
                         "rows": [{"period": "2024-12-31", "product_raw": "驰宏锌锗合计/铅",
                                   "resource": 1760558.0, "reserve": 720114.0}]}}}
+                # statements.coverage（4.18.0）：单票覆盖体检卡形态
+                if any('rptdom.coverage("' in ln for ln in lines):
+                    return {"success": True, "data": {"result": {
+                        "sym": "600519", "period": "2025",
+                        "domains": [
+                            {"domain": "ops.production_sales", "cn": "产销量",
+                             "has_data": True, "periods": [2025, 2024]},
+                            {"domain": "ops.reserves", "cn": "资源储量",
+                             "has_data": False, "periods": []},
+                        ],
+                        "has_data_count": 1}}}
                 # board.highlow（4.16.0；4.19.0 起 canonical-only）：门面校验信封形态
                 if any("board.highlow(" in ln for ln in lines):
                     return {"success": True, "data": {"result": {

@@ -5,6 +5,24 @@
 > 本清单由 2026-11-19 消费端盘点产出，均不改现有合同；落地后应在此标记
 > 状态并同步 CHANGELOG 的对应版本段。
 
+## 2026-12-09 覆盖度发现批（正查已交付；反查未排期）
+
+**已交付：`statements.coverage`（= `rptdom.coverage`，script `ba11e8b3`）**——单票
+数据覆盖体检（26 域×期次，冷 ≈1-3k EC/票、memo 热 1-20 EC）。背景：2026-12-09
+「茅台×ops.reserves 空卡被误读为接口故障」一键测试事故——披露依赖型数据（矿区
+储量/产销/客户集中度等）此前无任何「这只股票有哪些数据」的发现面。动线：先
+coverage 体检→对 has_data=true 的域调 ops 点查。
+
+**未排期：反查 domain→symbols（选股式发现：「储量域有哪些公司有数据」）**。
+BSSAA 无 prefix/distinct 原语，请求时现算 = 5.4k 票×26 域点查 ≈1500-2000 万 EC
+（触发 INTERFACE_SPEC §4.1 红线，MUST 走物化）。推荐路线：fin-extract/airflow
+夜批（wrap_rptdom，02:00/04:00/05:00，`bssaa/config.py _RPTDOM_BSSAA_SPECS`
+装配链）投影时顺带写覆盖度倒排文档（如 `{domain, symbols[], asof}` 一份/域），
+读侧 = 1 次 `store.find` ≈数百 EC，正查反查均可从它派生。备选：XS 侧 cron 分片
+扫（board.cl_slice 范式，6-8 片×26 域，周更 ≈800-2000 万 EC/轮，物化三件套）。
+INDEX_FIELD_LOAD/INDEX_COLUMN_DISTINCT 不适用（rptdom 投影在 alt.bssaa LIST doc，
+非查询索引列——引擎侧加 `$RPTDOM_*` 覆盖列超出 script 仓范围）。
+
 ## 2026-12-09 4.25.0 接口收缩批（已交付）
 
 **重叠收缩首例（COMPATIBILITY §3.5，产品拍板「直接删除不留窗口」）**：移除

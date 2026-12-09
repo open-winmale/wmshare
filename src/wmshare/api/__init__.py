@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——454 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——455 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -3106,7 +3106,8 @@ class StatementsApi(_Api):
         已投影域白名单单点派生（OPS_TBL∩DOMAINS），随上游域扩张自动增长
         ——调 :meth:`ops` 前先以此枚举可用面；带列清单的域才有二维表可读，
         仅声明无列的域是占位（:meth:`ops` 会诚实返回 ``NO_ROWS``）。
-        实测 ≈8k EC/次（2026-12-05）。
+        单票视角（该股实际有哪些域数据）用 :meth:`coverage` 体检（更省，
+        且直接区分「无披露」与「占位域」）。实测 ≈8k EC/次（2026-12-05）。
 
         """
         from wmshare._stmt_xs import build_ops_domains_xs
@@ -3149,8 +3150,9 @@ class StatementsApi(_Api):
         sym = self._cn_symbol(symbol)
         dom = str(domain or "").strip()
         if not dom:
-            raise UsageError("domain 必填：先 ops_domains() 枚举可用面",
-                             code="params") from None
+            raise UsageError(
+                "domain 必填：先 coverage(symbol) 体检该股可用域，"
+                "或 ops_domains() 枚举目录", code="params") from None
         if years is not None:
             years = [int(y) for y in years]
         card = self._c.eval_result(
@@ -3159,6 +3161,36 @@ class StatementsApi(_Api):
         if not isinstance(card, dict):
             raise UsageError(
                 "ops: 底层未返回二维表卡（上游异常）", code="response")
+        return card
+
+    def coverage(self, symbol: str) -> Any:
+        """单票数据覆盖体检：这只股票有哪些年报深研域数据 → dict。
+
+        **披露依赖型数据的发现前置**（datayes 式：先体检后点查）：经营域
+        /附注域是「公司年报披露什么才有什么」——茅台没有矿区储量披露，调
+        ``ops("600519", "ops.reserves")`` 得到的是诚实空卡而非故障（2026-12-09
+        一键测试空卡事故）。本方法逐域探期次档位（26 域×1 次 listbs），
+        返回 ``{sym, period, domains, has_data_count}``——``period`` 为该股
+        各域最新可用档 SAS 键（如 ``2026:Q2``/``2025``，空串=无数据，卡级
+        期次锚）；``domains`` 每行
+        ``{domain, cn, has_data, periods}``（periods 为可用年报年份，去重，
+        序随上游档位）；``has_data=false`` =该股无此披露（诚实空态，不是
+        异常、勿当 0）。动线：先 :meth:`coverage` 体检→对 has_data=true
+        的域调 :meth:`ops` 点查；附注科目×期次深查用 :meth:`notes_index`
+        （更细但 ≈97 万 EC/票）；分部四维（收入/地区/产品/业务）用
+        ``segments.coverage``。实测 ≈1-3k EC/票冷、memo 热路径 1-20 EC
+        （2026-12-09，600519/600497 双锚）。
+
+        :param symbol: 6 位 A 股代码
+        """
+        from wmshare._stmt_xs import build_coverage_xs
+
+        sym = self._cn_symbol(symbol)
+        card = self._c.eval_result(
+            build_coverage_xs(sym), symbol=sym, market="cn")
+        if not isinstance(card, dict):
+            raise UsageError(
+                "coverage: 底层未返回覆盖体检卡（上游异常）", code="response")
         return card
 
 
@@ -7516,6 +7548,8 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
      "rptdom.ops"),
     ("fundamentals", "statements", "ops_domains", "经营域目录（年报经营数据入册面）",
      "rptdom.ops_index"),
+    ("fundamentals", "statements", "coverage", "单票数据覆盖体检（26 域×期次）",
+     "rptdom.coverage"),
     ("fundamentals", "indicator", "get", "取单个指标", "指标代码直查"),
     ("fundamentals", "indicator", "metrics", "批量取指标", "指标代码批量直查"),
     ("fundamentals", "indicator", "basic", "每日估值当前截面", "指标代码批量直查"),
@@ -7902,6 +7936,7 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("segments", "history"): "经营分部",
     ("statements", "ops"): "经营分部",
     ("statements", "ops_domains"): "经营分部",
+    ("statements", "coverage"): "数据覆盖与发现",
     ("valuation", "hist_stats"): "估值",
     ("valuation", "daily_basic"): "估值",
     ("valuation", "daily_basic_multi"): "估值",
@@ -8050,7 +8085,7 @@ CHAPTER_GROUPS: dict[str, list[str]] = {
     "金交所现货": ["现货行情"],
     "期权": ["合约与链", "期权行情"],
     "宏观": ["中国宏观", "行业与高频景气", "储备资产", "汇率", "美国宏观"],
-    "财务基本面": ["三大报表", "经营分部", "估值", "盈利预测与研报", "财务指标", "行业比较"],
+    "财务基本面": ["三大报表", "数据覆盖与发现", "经营分部", "估值", "盈利预测与研报", "财务指标", "行业比较"],
     "信息披露与公司行动": ["公告", "披露文件与财报原文", "分红派息", "股本与质押",
                            "高管与员工", "解禁回购与重大事项", "机构与北向持仓",
                            "公司投资与合同", "业绩预告与披露节奏", "契约套利"],

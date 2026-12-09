@@ -529,3 +529,20 @@ def build_ops_xs(symbol: str, domain: str, years: list[int] | None = None,
     parts.append(f'  "limit": {max(1, int(limit))},')
     parts += ["})", "return card"]
     return parts
+
+
+def build_coverage_xs(symbol: str) -> list[str]:
+    """生成单票数据覆盖体检卡（rptdom.coverage）的 XS 行列表（A 股）。
+
+    2026-12-09「茅台×ops.reserves 空卡被误读为接口故障」事故的发现前置：
+    披露依赖型数据（矿区储量/产销/客户集中度等）逐域探期次档位（26×1 次
+    listbs，冷 ≈1-3K EC/票、memo 热 1-20 EC）。返回
+    ``{sym, domains: [{domain, cn, has_data, periods}], has_data_count}``；
+    has_data=false=该股无此披露（诚实空，勿当故障），不是异常。
+    """
+    sym = str(symbol).strip()
+    return [
+        'xs.require("sys/rptdom/init.xs")',
+        f'card := rptdom.coverage("{sym}")',
+        "return card",
+    ]

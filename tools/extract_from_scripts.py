@@ -119,6 +119,9 @@ RPTDOM_KEEP = frozenset({
     "statement", "statement_years", "statement_compare", "statement_tree",
     "statement_audit", "note_index", "notes_for", "note_stmt_values",
     "ops", "ops_index",
+    # 4.18：coverage 单票数据覆盖体检（26 域×期次，披露依赖型数据发现前置
+    # ——2026-12-09 茅台×ops.reserves 空卡事故；先体检后点查）
+    "coverage",
 })
 
 # 第三方数据商/竞品名 → 中性词的净化映射：词表本身即第三方痕迹，不入库，

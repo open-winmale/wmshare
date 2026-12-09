@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "9d5c1961",
+ "upstream_rev": "93bcb7d4",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -179,7 +179,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 476,
+ "function_count": 477,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -15125,6 +15125,45 @@
     {
      "name": "n",
      "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "rptdom.coverage",
+   "cn": "单票数据覆盖体检（26 域×期次：披露依赖型数据发现层，先体检后点查）",
+   "example": "rptdom.coverage(\"600519\")",
+   "returns": "MAP · {sym, period, domains, has_data_count}",
+   "returns_shape": {
+    "kind": "object",
+    "cn": "单票覆盖体检卡",
+    "fields": [
+     {
+      "name": "sym",
+      "type": "string",
+      "cn": "股票代码"
+     },
+     {
+      "name": "period",
+      "type": "string",
+      "cn": "该股各域最新可用档 SAS 键（如 2026:Q2/2025；空串=无数据——卡级期次锚）"
+     },
+     {
+      "name": "domains",
+      "type": "array",
+      "cn": "逐域覆盖行 {domain, cn, has_data, periods[]}（periods 年份去重、序随上游档位）"
+     },
+     {
+      "name": "has_data_count",
+      "type": "int",
+      "cn": "有数据域数（0=该股无任何年报深研域投影，诚实空态非异常）"
+     }
+    ]
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
     }
    ]
   },

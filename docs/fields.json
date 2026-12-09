@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 354,
+  "count": 355,
   "domains": [
     {
       "id": "corp.equity",
@@ -10632,6 +10632,73 @@
             "产销量与储量表"
           ],
           "boundary": "domain 用 ops_index 枚举；opts 支持 years 过滤/scope 母公司口径/limit；行自带 entity_scope 列。"
+        },
+        {
+          "name": "rptdom.coverage",
+          "cn": "单票数据覆盖体检（26 域×期次：先体检后点查）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "sym",
+              "type": "string",
+              "optional": false,
+              "desc": "股票代码"
+            },
+            {
+              "name": "period",
+              "type": "string",
+              "optional": false,
+              "desc": "该股各域最新可用档 SAS 键（如 2026:Q2/2025；空串=无数据——卡级期次锚）"
+            },
+            {
+              "name": "domains",
+              "type": "array",
+              "optional": false,
+              "desc": "逐域覆盖行（序=域目录序，26 域全量）",
+              "fields": [
+                {
+                  "name": "domain",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "域名（ops.*/notes.*/fin.*）"
+                },
+                {
+                  "name": "cn",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "域中文名"
+                },
+                {
+                  "name": "has_data",
+                  "type": "bool",
+                  "optional": false,
+                  "desc": "该股此域有无披露数据（false=无此披露，诚实空态非异常）"
+                },
+                {
+                  "name": "periods",
+                  "type": "array",
+                  "optional": false,
+                  "desc": "可用年报年份（去重，序随上游档位）"
+                }
+              ]
+            },
+            {
+              "name": "has_data_count",
+              "type": "int",
+              "optional": false,
+              "desc": "有数据域数（0=该股无任何年报深研域投影）"
+            }
+          ],
+          "when_to_use": [
+            "这只股票有哪些年报深研域数据（披露依赖型数据发现前置）",
+            "调 ops/notes 前先体检，避免对无披露域空跑",
+            "某域空卡时核对是该股无披露还是接口异常"
+          ],
+          "boundary": "单票口径（symbol→26 域）；反查 domain→股票清单需上游物化，暂无接口。 附注科目×期次深查用 notes_index（更细但 ≈97 万 EC）；分部四维用 segments.coverage。"
         }
       ]
     },
