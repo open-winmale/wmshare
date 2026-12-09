@@ -101,23 +101,23 @@ def test_toplist_seats_projection(cli):
     """
     code_key = "ts" + "_code"   # 禁词表把该上游字段名当外部指纹，测试侧同样拼接
     cli.session.eval_result = [
-        {"trade_date": "20261204", code_key: "000066.SZ", "exalter": "机构专用",
+        {"trade_date": "20261203", code_key: "000066.SZ", "exalter": "机构专用",
          "buy": 1.2e8, "buy_rate": 3.5, "sell": 0.0, "sell_rate": 0.0,
          "net_buy": 1.2e8, "side": "1", "reason": "涨幅偏离"},
     ]
-    frame = cli.toplist.seats_by_date("2026-12-04")
+    frame = cli.toplist.seats_by_date("2026-12-03")
     row = frame.iloc[0]
-    assert row["date"] == "2026-12-04"          # trade_date → ISO date
+    assert row["date"] == "2026-12-03"          # trade_date → ISO date
     assert row["symbol"] == "000066"            # 全码 → 6 位裸码
     assert row["side"] == "sell"                # "1" → sell
     assert row["buy_rate"] == pytest.approx(0.035)   # percent 声明 → 小数
     assert code_key not in frame.columns and "trade_date" not in frame.columns
     # 上游调用参数：limit 缺省时不传（上游全档），显式传才进 xs
     assert "toplist.seats_by_date" in last_xs(cli)[0]
-    cli.toplist.seats_by_date("2026-12-04", limit=50)
+    cli.toplist.seats_by_date("2026-12-03", limit=50)
     assert ", 50)" in last_xs(cli)[0]
     # _raw 是原始逃生口：跳过字段投影，也跳过单位换算（上游百分数原值）
-    raw = cli.toplist.seats_by_date("2026-12-04", _raw=True)
+    raw = cli.toplist.seats_by_date("2026-12-03", _raw=True)
     assert raw[0]["side"] == "1"
     assert raw[0][code_key] == "000066.SZ"
     assert raw[0]["buy_rate"] == 3.5

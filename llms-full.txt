@@ -4054,7 +4054,7 @@ cli.toplist.by_date(trade_date="2026-11-18", limit=10)
 **示例**
 
 ```python
-cli.toplist.seats_by_date(trade_date="2026-11-18", limit=10)
+cli.toplist.seats_by_date(trade_date="2026-12-03", limit=10)
 ```
 
 **相关接口**：`cli.toplist.by_date` · `cli.toplist.by_symbol` · `cli.toplist.seats_by_symbol`
@@ -13555,7 +13555,7 @@ cli.info.profile("600519")
 - `text.irm_qa`（互动易问答元数据）：**边界**：只透元数据行（es_id/pub_date/answer_date/symbol/company/industry/ board/qa_status），问答正文不透出（透出策略待拍板）；date=提问日 YYYY-MM-DD （空=最新 limit 条）；limit 上限 200；2024 年前后覆盖度不均（源侧历史深度 以采集回补为准）。
 - `text.flash_latest`（7x24 快讯元数据（双源））：**边界**：只透元数据行（time/source/title/symbol/id），快讯正文不透出；source= em/sl/空（双源合并 time 降序）；源 B 腿仅元数据骨架（无 title/symbol——源 行无独立标题字段）；**历史仅自采集上线起积累**（源 B 5 天滚动窗，源 A sortEnd 游标深度有限），不做历史回补承诺。
 - `text.biz_review`（管理层经营评述逐期正文）：EC 实测（2026-12-08）：store 直读 ≈14 EC/期（600519 10 期 140 EC、00700 3 期 67 EC），正文大小进响应载荷不进计费；缓存 m_text_bizrev:v1 1h；CN 正文 9K~35K 字/期（600519 实测分布）；提取管线=定期报告披露抽取 优先 + 旧源兜底合并（pipeline.cn.biz_review_merge）｜**边界**：内容面：正文即产品（披露原文属性，见域 notes 例外口径）。CN 行= content/char_count/extract_partial（partial=true=提取不完整旗标）；HK 行= business_review/future_expect（HK F10 披露源 RPT_HKF10 口径）。period=报告期升序 （旧→新）；limit 上限 60（单期正文可达数万字）；缓存 1h；无正文族标的 （未披露/未入库）返回空数组不造空串。
-- **龙虎榜 域**：行合同：同票多上榜原因各一行；率为小数（上游百分数已 /100）、金额=元、日期=ISO；ranges 为结构性宽界（2026-11-19 live 锚点：单日 95 行、涨跌幅 ±20cm 内、 成交额最大 ≈8.5e9 元），用于拦数量级错位；后续按分布实测收紧；复跑近免费：fmt_maps 规范化结果按行指纹缓存（榜单历史不可变，36a5de20 范式）；席位面单日 ≈870 行、2012-01-04 起；一行=一席位一侧 （同席位买卖各一行），不是「一席位一行」的合并视角
+- **龙虎榜 域**：行合同：同票多上榜原因各一行；率为小数（上游百分数已 /100）、金额=元、日期=ISO；ranges 为结构性宽界（2026-11-19 live 锚点：单日 95 行、涨跌幅 ±20cm 内、 成交额最大 ≈8.5e9 元），用于拦数量级错位；后续按分布实测收紧；复跑近免费：fmt_maps 规范化结果按行指纹缓存（榜单历史不可变，36a5de20 范式）；席位面一行=一席位一侧（同席位买卖各一行），不是「一席位一行」的合并视角； **覆盖期以库内实有交易日为准**（2026-12-09 实测仅最近数个交易日有档， 不是全历史归档）——查前先看返回行的 date 分布，不要假定有多年历史
 - `toplist.by_date`（指定交易日龙虎榜）：**边界**：交易所披露口径（T+0 盘后 EOD，非盘中实时）；单票历史用 by_symbol；榜单为当日全市场（非个股序列）。
 - `toplist.by_symbol`（单票上榜历史）：龙虎榜是事件表——未上榜的日子无行；判断「近 N 日是否上榜」用行数与 date 字段推断，不是补零序列｜**边界**：交易日 EOD 事件序列（盘后披露，date 升序）；自动拼交易所后缀；当日全市场榜用 by_date。
 - `toplist.seats_by_date`（指定交易日席位明细）：**边界**：交易所披露口径（T+0 盘后 EOD）；一行=一席位一侧，同席位买卖各一行 （不是合并视角，要看单席位净额需按 exalter 自聚合）；按 net_buy 降序 （净买席位在前）。单票席位历史用 seats_by_symbol。

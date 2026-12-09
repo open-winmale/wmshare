@@ -26,13 +26,13 @@
       }
     ],
     "test_ready": 267,
-    "sampled": 273,
+    "sampled": 275,
     "samples_provenance": {
       "captured_at": "2026-12-09",
       "credentials": "maintainer",
-      "total_ec": 5376506.0,
-      "ok": 277,
-      "total": 277,
+      "total_ec": 5383754.0,
+      "ok": 279,
+      "total": 279,
       "sandbox_blocked": 0
     }
   },
@@ -7307,7 +7307,7 @@
       "category": "market",
       "domain": "market.toplist",
       "domain_cn": "龙虎榜",
-      "domain_description": "A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位/营业部明细 （交易所披露口径，日频落库直读）。同票多上榜原因各一行（榜单原值行合同）； 席位面按交易日或按标的取（交易所席位明细，2012-01-04 起）。",
+      "domain_description": "A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位/营业部明细 （交易所披露口径，日频落库直读）。同票多上榜原因各一行（榜单原值行合同）； 席位面按交易日或按标的取（交易所席位明细，按日增量落库）。",
       "domain_units": {
         "date": "YYYY-MM-DD"
       },
@@ -7604,7 +7604,8 @@
           ],
           "intro": [
             "逐营业部/机构席位的成交明细，游资动向与机构专用席位跟踪；一行=一席位 一侧（同一席位买、卖各占一行，**不是合并视角**——要单席位净额需按 `exalter` 自聚合）。单票席位历史用 `seats_by_symbol()`；榜单汇总 额（`seat_buy`/`seat_sell`）用 `by_date()`。",
-            "实测（上游注释，2026-12-04 探针）：单日 ≈870 行、历史自 2012-01-04 起； 冷态 ≈17 万 EC（逐行重建按 ≈200 cu/行计），当日复跑走 memo 720h （榜单历史不可变、键=日期即数据版本键）≈200 EC。"
+            "**覆盖期以库内实有交易日为准**：席位明细是按日增量落库，不是全历史归档 （2026-12-09 live 实测仅最近数个交易日有档）。查前先看返回行的 date 分布， 不要假定有多年历史。",
+            "成本（2026-12-09 live 实测）：冷态 ≈46 万 EC（单日整档逐行重建，量级高于 上游注释的估算值）、当日复跑走 memo 720h（键=日期即数据版本键）≈48 EC； 空日期≈48 EC 快速返回（无档即空，不报错）。"
           ],
           "returns": {
             "kind": "array",
@@ -7680,17 +7681,17 @@
           ],
           "boundary": "交易所披露口径（T+0 盘后 EOD）；一行=一席位一侧，同席位买卖各一行 （不是合并视角，要看单席位净额需按 exalter 自聚合）；按 net_buy 降序 （净买席位在前）。单票席位历史用 seats_by_symbol。",
           "docs_visible": true,
-          "example": "cli.toplist.seats_by_date(trade_date=\"2026-11-18\", limit=10)",
+          "example": "cli.toplist.seats_by_date(trade_date=\"2026-12-03\", limit=10)",
           "test": {
             "kwargs": {
-              "trade_date": "2026-11-18",
+              "trade_date": "2026-12-03",
               "limit": 10
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
               "symbol": "600519",
               "xs_lines": [
-                "return toplist.seats_by_date(\"2026-11-18\", 10)"
+                "return toplist.seats_by_date(\"2026-12-03\", 10)"
               ],
               "args": {
                 "print.plain": true
@@ -7699,6 +7700,17 @@
               "mode": "call",
               "market": "cn"
             }
+          },
+          "sample": {
+            "key": "toplist.seats_by_date",
+            "kwargs": {
+              "trade_date": "2026-11-18",
+              "limit": 10
+            },
+            "ec": 48.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "4937a64c399d",
+            "result": []
           }
         },
         {
@@ -8093,6 +8105,90 @@
               "mode": "call",
               "market": "cn"
             }
+          },
+          "sample": {
+            "key": "toplist.seats_by_symbol",
+            "kwargs": {
+              "symbol": "000530",
+              "limit": 10
+            },
+            "ec": 7200.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "4937a64c399d",
+            "result": [
+              {
+                "date": "2026-12-07",
+                "symbol": "000530",
+                "exalter": "机构专用",
+                "side": "buy",
+                "buy": 60258632.46,
+                "sell": 2622239.0,
+                "net_buy": 57636393.46,
+                "buy_rate": 0.03,
+                "sell_rate": 0.0013000000000000002,
+                "reason": "日跌幅偏离值达到7%的前5只证券"
+              },
+              {
+                "date": "2026-12-07",
+                "symbol": "000530",
+                "exalter": "东方财富证券股份有限公司拉萨金融城南环路证券营业部",
+                "side": "buy",
+                "buy": 26384531.0,
+                "sell": 22743223.2,
+                "net_buy": 3641307.8,
+                "buy_rate": 0.013200000000000002,
+                "sell_rate": 0.0113,
+                "reason": "日跌幅偏离值达到7%的前5只证券"
+              },
+              {
+                "date": "2026-12-07",
+                "symbol": "000530",
+                "exalter": "东方财富证券股份有限公司山南香曲东路证券营业部",
+                "side": "buy",
+                "buy": 22875838.43,
+                "sell": 22931790.69,
+                "net_buy": -55952.26,
+                "buy_rate": 0.011399999999999999,
+                "sell_rate": 0.011399999999999999,
+                "reason": "日跌幅偏离值达到7%的前5只证券"
+              },
+              {
+                "date": "2026-12-07",
+                "symbol": "000530",
+                "exalter": "东方财富证券股份有限公司山南香曲东路证券营业部",
+                "side": "sell",
+                "buy": 22875838.43,
+                "sell": 22931790.69,
+                "net_buy": -55952.26,
+                "buy_rate": 0.011399999999999999,
+                "sell_rate": 0.011399999999999999,
+                "reason": "日跌幅偏离值达到7%的前5只证券"
+              },
+              {
+                "date": "2026-12-07",
+                "symbol": "000530",
+                "exalter": "东方财富证券股份有限公司昌都两江大道证券营业部",
+                "side": "buy",
+                "buy": 26330856.62,
+                "sell": 28821524.69,
+                "net_buy": -2490668.07,
+                "buy_rate": 0.0131,
+                "sell_rate": 0.0144,
+                "reason": "日跌幅偏离值达到7%的前5只证券"
+              },
+              {
+                "date": "2026-12-07",
+                "symbol": "000530",
+                "exalter": "东方财富证券股份有限公司昌都两江大道证券营业部",
+                "side": "sell",
+                "buy": 26330856.62,
+                "sell": 28821524.69,
+                "net_buy": -2490668.07,
+                "buy_rate": 0.0131,
+                "sell_rate": 0.0144,
+                "reason": "日跌幅偏离值达到7%的前5只证券"
+              }
+            ]
           }
         }
       ],

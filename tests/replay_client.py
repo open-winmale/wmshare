@@ -1138,7 +1138,10 @@ class ReplayClient:
         from wmshare.client import normalize_date
         from wmshare.units import apply_units
 
-        stored_date = str(self._data["toplist"]["date"])
+        # 席位面与榜单面不同日有档（live 实测：榜单 2026-11-18 有行，
+        # 席位只在 12-03/12-04/12-07 有档），故席位用独立锚 seats_date。
+        stored_date = str(self._data["toplist"].get("seats_date")
+                          or self._data["toplist"]["date"])
         if normalize_date(trade_date) != stored_date:
             raise UsageError(
                 f"回放快照只含 {stored_date} 的龙虎榜席位明细；"

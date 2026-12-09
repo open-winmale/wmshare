@@ -709,20 +709,20 @@ def _cost_chain_3(name: str, p: dict[str, Any], out: dict[str, Any], *,
                        note="单日整榜 ≈95 行：冷态 ≈1.3 万 EC（逐行 CONOF 规范化）、"
                             "复跑走指纹缓存 ≈175 EC；盘后当日榜单当日可查")
         elif name == "toplist.seats_by_date":
-            # 上游 sys/toplist/query.xs:237 注释（2026-12-04 探针）：sanitize 逐行
-            # 重建是成本主体（同 by_date ≈200 cu/行），单日 870 行 ≈17 万冷；
-            # 清洗结果按日缓存（键=日期即数据版本键，memo 720h），命中后热读廉价。
-            out.update(ec_lo=200, ec_hi=190_000, model="measured",
-                       note="单日席位明细 ≈870 行：冷态 ≈17 万 EC（≈200 cu/行逐行"
-                            "重建，2026-12-04 上游探针）、复跑走 memo 720h ≈200 EC；"
-                            "limit 越小冷态越省，盘后当日可查")
+            # 2026-12-09 live 实测：2026-12-03 首查冷态 ≈46.5 万 EC（整档逐行重建；
+            # 上游注释估的 17 万偏低 ≈2.7 倍——行数比注释的 870 更多或 CU 更贵）；
+            # 命中 memo 720h 后 ≈48 EC。空日期也走 ≈48 EC 快速返回。
+            out.update(ec_lo=48, ec_hi=470_000, model="measured",
+                       note="单日席位明细：冷态 ≈46.5 万 EC（2026-12-09 实测，整档"
+                            "逐行重建）、复跑走 memo 720h ≈48 EC；无该日档时 ≈48 EC "
+                            "返空；limit 越小冷态越省")
         elif name == "toplist.seats_by_symbol":
-            # 逐行 .append() 收集按长度计费（超线性，故上游帽 200 行）；
-            # 冷态随行数增长，复跑走 memo 数据版本键缓存。
-            out.update(ec_lo=200, ec_hi=45_000, model="measured",
-                       note="单票席位历史（帽 200 行）：冷态按行数线性 ≈200 cu/行"
-                            "（200 行 ≈4.5 万 EC，2026-12-04 上游探针口径）、"
-                            "复跑走 memo 数据版本键缓存 ≈200 EC；limit 越小冷态越省")
+            # 2026-12-09 live 实测：limit=10 首查 7,200 EC；逐行 .append() 收集按
+            # 长度计费（超线性，故上游帽 200 行）；复跑走 memo 数据版本键缓存。
+            out.update(ec_lo=200, ec_hi=7_200, model="measured",
+                       note="单票席位历史（帽 200 行）：2026-12-09 实测 limit=10 首查 "
+                            "7,200 EC、复跑走 memo 数据版本键缓存 ≈200 EC；"
+                            "limit 越小冷态越省（逐行收集按长度计费）")
         else:
             out.update(ec_lo=185, ec_hi=1_600, model="measured",
                        note="单票上榜历史：冷态 ≈1,600 EC（逐 doc 扫全市场行）、"
