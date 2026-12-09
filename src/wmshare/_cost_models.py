@@ -87,8 +87,10 @@ def _cost_pre_rows(name: str, p: dict[str, Any], out: dict[str, Any]) -> bool:
         return True
     if name == "statements.notes_index":
         out.update(ec_lo=200_000, ec_hi=350_000, model="measured",
-                   note="红线高耗：全量年报附注索引扫描（2026-12-03 实测 294,951 EC，"
-                        "单次即超 MCP 默认预算帽，按需调用勿循环）")
+                   note="红线高耗：全量年报附注索引扫描 ≈29.5 万 EC（2026-12-09 "
+                        "三次跨调用实测均 294,885 / 2026-12-03 294,951，单次即超 MCP "
+                        "默认预算帽）；上游 memo 声称 12h 热路径但跨调用实测未命中"
+                        "（待上游核查），勿按热路径做预算，按需调用勿循环")
         return True
     if name == "cbond.board":
         out.update(ec_lo=50_000, ec_hi=80_000, model="measured",
@@ -462,6 +464,19 @@ def _cost_chain_1(name: str, p: dict[str, Any], out: dict[str, Any], *,
         else:
             out.update(ec_lo=380_000, ec_hi=420_000, model="full_history",
                        note="全历史 1 万根 ≈40 万 EC；传 begin/end 可降 1~2 个数量级")
+    elif name == "index.bars":
+        # 4.26.0 补档：周/月 K 走日 K 行模型（上游只有指数日线），SDK 侧
+        # 重采样不计 EC。W≈5 交易日/期、M≈21 交易日/期；样本 hs300 三个月
+        # 周聚合实测 23,894 EC（2026-11-26 api_pack 实拍）。
+        freq = str(p.get("freq") or "W").upper()
+        n = max(1, int(p.get("n") or 120))
+        per = 5 if freq.startswith("W") else 21
+        rows_n = min(10000, max(n * per, 22))
+        out.update(ec_lo=rows_n * EC_PER_ROW[0], ec_hi=rows_n * EC_PER_ROW[1],
+                   model="rows",
+                   note=f"指数日 K 行模型：{freq}≈{per} 交易日/期 × n={n} 期 "
+                        f"≈{rows_n} 根；SDK 重采样不另计费（样本 hs300 3 个月周 "
+                        "聚合实测 23,894 EC，2026-11-26）")
     elif name.startswith("valuation.hist_stats"):
         out.update(ec_lo=4, ec_hi=200, model="cache_hit",
                    note="走预热缓存（实测命中 ≈4 EC）；缓存冷的回填成本未物化，"
@@ -620,21 +635,19 @@ def _cost_chain_3(name: str, p: dict[str, Any], out: dict[str, Any], *,
                  rows: int | None, native_batch_min: int) -> None:
     """巨型 if/elif/else 链第 3 段（原 elif 顺延，语义不变）。"""
     if name == "statements.notes":
-        # 实测（2026-11-26 test-api，600519）：显式期 ≈13.8k EC；缺省期需先跑
-        # 全量角标解析（note_index 对全域初步表做 4000 档扫描+聚合）≈68 万 EC；
-        # 未入库科目（目录无此 code）地板 ≈810 EC。
+        # 实测（2026-11-26 test-api，600519）：显式期 ≈13.8k EC（memo 冷）；
+        # 4.26.0 起缺省期=候选 4 期点查、全 miss 诚实 found=false+hint，
+        # **不再回落 note_index 全量扫描（旧兜底冷 ≈29.5 万）**。
         if p.get("period"):
-            out.update(ec_lo=8_000, ec_hi=30_000, model="measured",
-                       note="显式期实测 ≈1.4 万 EC（2026-11-26 test-api）；幅度随"
-                            "科目的域数（每域一次 80 档初步表扫描+卡片组装）")
+            out.update(ec_lo=5_000, ec_hi=30_000, model="measured",
+                       note="显式期：memo 冷 ≈1.4 万（2026-11-26 实测）/ 热 ≈5k "
+                            "（2026-12-09 实测 600519/MFNS 4,958）；幅度随科目的"
+                            "域数（每域一次 80 档初步表扫描+卡片组装）")
         else:
-            out.update(ec_lo=650_000, ec_hi=1_000_000, model="measured",
-                       note="缺省期=脚本内先跑附注角标解析 ≈68 万 EC（2026-11-26 "
-                            "test-api 实测）；**强烈建议显式传 period**（降至 ≈1.4 万）")
-    elif name == "statements.notes_index":
-        out.update(ec_lo=900_000, ec_hi=1_000_000, model="measured",
-                   note="全量角标一次扫描聚合 ≈97 万 EC（2026-11-26 test-api 实测"
-                        " 600519=742 行）；接近沙箱计算上限，勿并发/循环调用")
+            out.update(ec_lo=1_000, ec_hi=60_000, model="measured",
+                       note="缺省期=候选 4 期点查（最坏 ≈5.6 万冷；memo 热 ≈1k，"
+                            "2026-12-09 实测候选首中 976）；全 miss 诚实 found=false"
+                            "+指引，不再回落全量扫描（2026-12-09 砍兜底）")
     elif name == "rptdom.notes_for":
         # 4.5 放行的目录直调面（组合面 cli.statements.notes 同源）。实测
         # （2026-11-26 test-api，600519/MFNS 显式期）单域 ≈4.2k EC；域多的
@@ -643,22 +656,26 @@ def _cost_chain_3(name: str, p: dict[str, Any], out: dict[str, Any], *,
                    note="显式期直调 ≈4.2k EC 起（2026-11-26 test-api 实测），"
                         "幅度随科目的域数线性放大")
     elif name == "rptdom.note_index":
-        out.update(ec_lo=650_000, ec_hi=1_000_000, model="measured",
-                   note="全量角标一次扫描聚合 ≈68 万 EC（2026-11-26 test-api 实测"
-                        " 600519=45 科目）；接近沙箱计算上限，勿并发/循环调用")
+        out.update(ec_lo=200_000, ec_hi=350_000, model="measured",
+                   note="全量角标扫描 ≈29.5 万 EC（2026-12-09 三次跨调用实测均 "
+                        "294,885；旧测 ≈68 万为降本前）；上游 memo 声称 12h 热路径"
+                        "但跨调用实测未命中（待核查）。接近沙箱上限，勿并发/循环；"
+                        "cli.statements.notes 缺省期已不触发本扫描（2026-12-09）")
     elif name == "rptdom.note_stmt_values":
         out.update(ec_lo=4_000, ec_hi=12_000, model="measured",
                    note="派生集合单档读取 ≈5.4k EC（2026-11-26 test-api 实测 "
                         "600519/2025-12-31，anchors 全科目值一次返回）")
     elif name in ("statements.ops", "rptdom.ops"):
-        out.update(ec_lo=5_000, ec_hi=15_000, model="measured",
-                   note="经营域单卡直读 ≈7.2k~8.4k EC（2026-12-05 实测 "
-                        "600519 采购 4 行=7,198 / 600497 储量 20 行=8,392），"
+        out.update(ec_lo=2_000, ec_hi=15_000, model="measured",
+                   note="经营域单卡直读：memo 冷 ≈7.2k~8.4k EC（2026-12-05 实测 "
+                        "600519 采购 4 行=7,198 / 600497 储量 20 行=8,392）；"
+                        "卡 memo v3 24h 热复跑 ≈2.7k（2026-12-09 实测 2,708/2,695），"
                         "幅度随行数缓增（rows limit 缺省 200 封顶）")
     elif name in ("statements.ops_domains", "rptdom.ops_index"):
         out.update(ec_lo=5_000, ec_hi=12_000, model="measured",
-                   note="域目录一次聚合 ≈8k EC（2026-12-05 实测 7,987，"
-                        "18 域白名单）")
+                   note="域目录一次聚合 ≈8k~11k EC（2026-12-05 实测 7,987 / "
+                        "2026-12-09 复测 10,933，21 域白名单——OPS_TBL∩DOMAINS "
+                        "随上游域扩张自动增长）")
     elif name in ("statements.coverage", "rptdom.coverage"):
         out.update(ec_lo=1_000, ec_hi=4_000, model="measured",
                    note="单票覆盖体检 ≈1-3k EC/票冷（2026-12-09 实测 600519 "

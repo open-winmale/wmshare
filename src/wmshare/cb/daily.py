@@ -276,6 +276,9 @@ def run_daily(cli: Any, *, as_of: str | None = None, config: DailyConfig | None 
     payload["snapshot_asOf"] = snap["asOf"]
     # 数据日与请求日一并带出，供调用方决定产物命名与是否拒绝出稿
     payload["data_date"] = snap.get("data_date") or snap["asOf"]
+    # 4.26.0 期次锚正名：as_of=数据截止日（与 data_date 同源 snake_case 锚，
+    # 供锚点门禁/信封惯例识别；snapshot_asOf 保留原键兼容存量消费者）
+    payload["as_of"] = payload["data_date"]
     payload["requested_date"] = snap.get("requested_date") or ""
     payload["date_mismatch_days"] = snap.get("date_mismatch_days")
     return payload

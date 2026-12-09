@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.25.0",
+    "version": "4.26.0",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 2990 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -7528,7 +7528,7 @@
       "post": {
         "operationId": "statements_ops",
         "summary": "经营域二维表卡：年报经营数据（产销/产能/储量/采购/客户等）→ dict。",
-        "description": "**年报经营数据=第五张表**：与三表同源提取车道（同 grain 纪律：、period×product×口径），返回、``{sym, domain, cn, periods, columns, rows}``——``columns`` 为列、目录 ``[{key, cn, unit}]``（unit=声明族键，值已换算进该族：金额=元、、重量=吨、率=原生百分数形态）；``rows`` 为域宽行，列键见 columns，、另带溯源字段（``period`` / ``product`` / ``product_raw`` /、``entity_scope`` / ``filing_period`` 等）。**null=未披露或未过单位、门（诚实空），勿当 0 消费**；比较期行已剔除。``domain`` 只认白名单、（:meth:`ops_domains` 枚举；``fin.*`` 与未知域上游拒绝）。、空态合同：域未投影/无行时返回 ``{error: NO_ROWS, ...}``，不是异常。、实测 ≈7.2k~8.4k EC/卡（2026-12-05，幅度随行数缓增）。本方法为组合、门面，不经过目录合同的单位换算与量级守护层。、底层目录函数 `rptdom.ops`。SDK 调用：`cli.statements.ops(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "**年报经营数据=第五张表**：与三表同源提取车道（同 grain 纪律：、period×product×口径），返回、``{sym, domain, cn, periods, columns, rows}``——``columns`` 为列、目录 ``[{key, cn, unit}]``（unit=声明族键，值已换算进该族：金额=元、、重量=吨、率=原生百分数形态）；``rows`` 为域宽行，列键见 columns，、另带溯源字段（``period`` / ``product`` / ``product_raw`` /、``entity_scope`` / ``filing_period`` / ``expense_category`` 等）。、4.26.0 起 ``rows`` 为**客户端投影行**：只保留列目录 keys + 溯源轴、字段（上游透传的内部加工字段不入用户面），``period``/``filing_period``、归一为 ISO ``YYYY-MM-DD``。**null=未披露或未过单位、门（诚实空），勿当 0 消费**；比较期行已剔除。``domain`` 只认白名单、（:meth:`ops_domains` 枚举；``fin.*`` 与未知域上游拒绝）。、空态合同：域未投影/无行时返回 ``{error: NO_ROWS, ...}``，不是异常。、实测：卡 memo v3 24h 冷 ≈7.2k~8.4k EC/卡（2026-12-05）、热复跑 ≈2.7k、（2026-12-09 实测 2,708/2,695）。本方法为组合门面，不经过目录合同、的单位换算与量级守护层。、底层目录函数 `rptdom.ops`。SDK 调用：`cli.statements.ops(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "财务基本面"
         ],
@@ -7610,7 +7610,7 @@
       "post": {
         "operationId": "statements_ops_domains",
         "summary": "经营域目录（年报经营数据入册面）→ 行列表。",
-        "description": "返回 ``[{id, cn, cols}]``：每域一条，``cols`` 为列目录、``[{k, cn, unit}]``（``unit`` 为声明族键如 吨/元）。目录由数据面、已投影域白名单单点派生（OPS_TBL∩DOMAINS），随上游域扩张自动增长、——调 :meth:`ops` 前先以此枚举可用面；带列清单的域才有二维表可读，、仅声明无列的域是占位（:meth:`ops` 会诚实返回 ``NO_ROWS``）。、单票视角（该股实际有哪些域数据）用 :meth:`coverage` 体检（更省，、且直接区分「无披露」与「占位域」）。实测 ≈8k EC/次（2026-12-05）。、底层目录函数 `rptdom.ops_index`。SDK 调用：`cli.statements.ops_domains(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "返回 ``[{id, cn, cols}]``：每域一条，``cols`` 为列目录、``[{k, cn, unit}]``（``unit`` 为声明族键如 吨/元）。目录由数据面、已投影域白名单单点派生（OPS_TBL∩DOMAINS），随上游域扩张自动增长、——调 :meth:`ops` 前先以此枚举可用面；带列清单的域才有二维表可读，、仅声明无列的域是占位（:meth:`ops` 会诚实返回 ``NO_ROWS``）。、单票视角（该股实际有哪些域数据）用 :meth:`coverage` 体检（更省，、且直接区分「无披露」与「占位域」）。实测 ≈8k~11k EC/次（2026-12-05、7,987 / 2026-12-09 复测 10,933，21 域）。、底层目录函数 `rptdom.ops_index`。SDK 调用：`cli.statements.ops_domains(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "财务基本面"
         ],
@@ -7661,7 +7661,7 @@
       "post": {
         "operationId": "statements_coverage",
         "summary": "单票数据覆盖体检：这只股票有哪些年报深研域数据 → dict。",
-        "description": "**披露依赖型数据的发现前置**（datayes 式：先体检后点查）：经营域、/附注域是「公司年报披露什么才有什么」——茅台没有矿区储量披露，调、``ops(\"600519\", \"ops.reserves\")`` 得到的是诚实空卡而非故障（2026-12-09、一键测试空卡事故）。本方法逐域探期次档位（26 域×1 次 listbs），、返回 ``{sym, period, domains, has_data_count}``——``period`` 为该股、各域最新可用档 SAS 键（如 ``2026:Q2``/``2025``，空串=无数据，卡级、期次锚）；``domains`` 每行、``{domain, cn, has_data, periods}``（periods 为可用年报年份，去重，、序随上游档位）；``has_data=false`` =该股无此披露（诚实空态，不是、异常、勿当 0）。动线：先 :meth:`coverage` 体检→对 has_data=true、的域调 :meth:`ops` 点查；附注科目×期次深查用 :meth:`notes_index`、（更细但 ≈97 万 EC/票）；分部四维（收入/地区/产品/业务）用、``segments.coverage``。实测 ≈1-3k EC/票冷、memo 热路径 1-20 EC、（2026-12-09，600519/600497 双锚）。、底层目录函数 `rptdom.coverage`。SDK 调用：`cli.statements.coverage(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "**披露依赖型数据的发现前置**（datayes 式：先体检后点查）：经营域、/附注域是「公司年报披露什么才有什么」——茅台没有矿区储量披露，调、``ops(\"600519\", \"ops.reserves\")`` 得到的是诚实空卡而非故障（2026-12-09、一键测试空卡事故）。本方法逐域探期次档位（26 域×1 次 listbs），、返回 ``{sym, period, domains, has_data_count}``——``period`` 为该股、各域最新可用档 SAS 键（如 ``2026:Q2``/``2025``，空串=无数据，卡级、期次锚）；``domains`` 每行、``{domain, cn, has_data, periods}``（periods 为可用年报年份，去重，、序随上游档位）；``has_data=false`` =该股无此披露（诚实空态，不是、异常、勿当 0）。动线：先 :meth:`coverage` 体检→对 has_data=true、的域调 :meth:`ops` 点查；附注科目×期次深查用 :meth:`notes_index`、（更细，≈29.5 万 EC/票，热路径未实测命中勿按热做预算）；分部四维（收入/地区/产品/业务）用、``segments.coverage``。实测 ≈1-3k EC/票冷、memo 热路径 1-20 EC、（2026-12-09，600519/600497 双锚）。、底层目录函数 `rptdom.coverage`。SDK 调用：`cli.statements.coverage(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "财务基本面"
         ],
@@ -7709,6 +7709,40 @@
                       "description": "有数据域数（0=该股无任何年报深研域投影）"
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/statements/note_codes": {
+      "post": {
+        "operationId": "statements_note_codes",
+        "summary": "附注科目目录：53 个科目码 + 中文名 + 锚定科目（零 EC 离线元数据）→ DataFrame。",
+        "description": ":meth:`notes` 的 ``code`` 参数取值表（科目目录面）：每行、``{code, cn, anchors}``——``code`` 目录码（``MFNS``/``IO``/``PPE`…，、``$MFNS`` 指标码写法在 :meth:`notes` 内兼容）、``cn`` 科目中文名、（:meth:`notes` 亦直接认中文名）、``anchors`` 该科目锚定的认证三表、科目 id。纯离线注册表读取（``_catalog/statements_fields.yaml``），0、EC、无网络请求；升序按 code。与上游 ``NOTE_BY_CODE`` 同源。、statements_fields 注册表（纯离线）。SDK 调用：`cli.statements.note_codes(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
                 }
               }
             }

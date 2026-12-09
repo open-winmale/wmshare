@@ -5,6 +5,25 @@
 > 本清单由 2026-11-19 消费端盘点产出，均不改现有合同；落地后应在此标记
 > 状态并同步 CHANGELOG 的对应版本段。
 
+## 2026-12-09 接口设计对标重整批（4.26.0）后续路线图
+
+重审全文见 `docs/INTERFACE_REVIEW.md`（D0 逐域对标 / D1 锚点三分法 104 条定性 /
+D2 组合面六条门槛 / D3 冗余候选 / D4 基本面动线）。后续批次（未排期）：
+
+1. **script 同车批**：`cli.rptdom.ops/ops_index` 转 internal（双暴露收敛，kline.bars
+   先例）+ policies memo 物化（按期不可变数据，指纹 memo 范式）+ cbond 行内 `asOf`→
+   `as_of` 跨仓改名（canonical-only 别名政策）。
+2. **合同声明批**：R7 存量 ~45 面补目录 shape 声明出账 + `cbond.daily/report`/
+   `backtest.run`/`index.bars` 组合面 returns 字段声明（重拍预算 ≈100k EC）。
+3. **补锚批**：~20 面需上游补真实时间字段（screen 族筛选基准日、cbond 截面 MAP
+   行情日、moneyflow 行情日等，清单见 REVIEW D1）。
+4. **冗余取证批**：`dividend.screen_*` vs `screener.query`、`statements.notes_index`
+   vs `notes`、`cbond.kline_window` vs `cbond.bars`、`stocks.limit_price(s)`——四证据
+   （字段超集/EC 对比/30 天生产用量/examples 引用）取证后用户拍板 §3.5 收缩名单。
+5. **notes_index memo 核查（上游）**：上游声称 `m_rptdom_noteidx:v1` 12h 热路径
+   ≈1-20 EC，但 2026-12-09 三次跨调用实测均冷值 294,885——护栏权限/部署版本/键
+   版本三选一排查；核查结论出来前 SDK 文档按冷值口径。
+
 ## 2026-12-09 覆盖度发现批（正查已交付；反查未排期）
 
 **已交付：`statements.coverage`（= `rptdom.coverage`，script `ba11e8b3`）**——单票
@@ -15,9 +34,9 @@ coverage 体检→对 has_data=true 的域调 ops 点查。
 
 **未排期：反查 domain→symbols（选股式发现：「储量域有哪些公司有数据」）**。
 BSSAA 无 prefix/distinct 原语，请求时现算 = 5.4k 票×26 域点查 ≈1500-2000 万 EC
-（触发 INTERFACE_SPEC §4.1 红线，MUST 走物化）。推荐路线：fin-extract/airflow
-夜批（wrap_rptdom，02:00/04:00/05:00，`bssaa/config.py _RPTDOM_BSSAA_SPECS`
-装配链）投影时顺带写覆盖度倒排文档（如 `{domain, symbols[], asof}` 一份/域），
+（触发 INTERFACE_SPEC §4.1 红线，MUST 走物化）。推荐路线：airflow
+夜批（wrap_rptdom，02:00/04:00/05:00，BSSAA 装配链
+`_RPTDOM_BSSAA_SPECS`，跨仓内部名按规范不点名）投影时顺带写覆盖度倒排文档（如 `{domain, symbols[], asof}` 一份/域），
 读侧 = 1 次 `store.find` ≈数百 EC，正查反查均可从它派生。备选：XS 侧 cron 分片
 扫（board.cl_slice 范式，6-8 片×26 域，周更 ≈800-2000 万 EC/轮，物化三件套）。
 INDEX_FIELD_LOAD/INDEX_COLUMN_DISTINCT 不适用（rptdom 投影在 alt.bssaa LIST doc，
@@ -1268,7 +1287,7 @@ US 索引现有 68 个物化列（CN 125 个），补 11 列等于把 US 物化�
 > `ns.method(` 形态（共 1,586,505 次 eval 调用/30 天；去顶层内部函数
 > xs.*/store.*/cursor.*/out.append 等；fmt_* 为 L1 内部规范化由门面包装，
 > 按所属域并入同门面计数）。用途=函数级 `when_to_use`/`boundary` 两字段的
-> Top-20 选型（ Datayes 对标 P0），**按真实用量排序，不拍脑袋**。
+> Top-20 选型（对标外部目录树 P0），**按真实用量排序，不拍脑袋**。
 
 | 目录函数（XS 层） | 30 天命中 | 对应门面域 |
 |---|---|---|

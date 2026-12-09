@@ -1,5 +1,5 @@
 id: fund.statements
-version: 1.8.0
+version: 1.9.0
 cn: 财务报表
 kind: raw
 category: fundamentals
@@ -282,13 +282,14 @@ functions:
             items:
               kind: object
               fields:
-                - {name: period, type: string, cn: 报告期}
+                - {name: period, type: string, cn: '报告期（ISO YYYY-MM-DD；4.26.0 起 SDK 剥上游秒噪声）'}
                 - {name: product, type: string, cn: 项目}
                 - {name: product_raw, type: string, cn: 项目原文}
                 - {name: dimension_kind, type: string, cn: 维度}
                 - {name: entity_scope, type: string, cn: 口径}
-                - {name: filing_period, type: string, cn: 披露期}
-            notes: ['业务列键由同一卡片的 columns 目录动态给出（key/cn/unit）']
+                - {name: filing_period, type: string, cn: 披露期（ISO YYYY-MM-DD）}
+                - {name: expense_category, type: string, cn: 费用类别（成本结构域轴列，按域输出）}
+            notes: ['业务列键由同一卡片的 columns 目录动态给出（key/cn/unit）；4.26.0 起 rows 为 SDK 客户端投影行——只保留列目录 keys+溯源轴字段，上游透传的内部加工字段（TITLE/engine/lexicon/slice_key 等）不入用户面']
     example: 'rptdom.ops("600497", "ops.reserves")'
     notes: ['**年报经营数据=第五张表**：产销量/产能/储量/采购/客户集中度等
       经营域二维表，与三表同源提取车道（同 grain 纪律：period×product×口径）',
@@ -306,7 +307,7 @@ functions:
       - "调 ops/notes 前先体检，避免对无披露域空跑"
       - "某域空卡时核对是该股无披露还是接口异常"
     boundary: "单票口径（symbol→26 域）；反查 domain→股票清单需上游物化，暂无接口。
-      附注科目×期次深查用 notes_index（更细但 ≈97 万 EC）；分部四维用 segments.coverage。"
+      附注科目×期次深查用 notes_index（更细，冷 ≈29.5 万 EC/memo 热 ≈1-20）；分部四维用 segments.coverage。"
     cn: 单票数据覆盖体检（26 域×期次：先体检后点查）
     kind: raw
     layer: L0

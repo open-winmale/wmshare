@@ -41,15 +41,27 @@
 3. 禁止裸名：`price`、`value`、`data`、`info`、`pos`、`num`（无上下文的数字）。
 4. 新字段一律进本表；本表没有的概念先补表再写代码。
 
-## 2. 时点声明（三分类）
+## 2. 时点声明与期次锚点（锚点三分法，4.26.0 定谳）
 
-| 类别 | 要求 |
-|---|---|
-| 数据截止日 | 信封必须有 `as_of`（YYYY-MM-DD，空串=未知） |
-| 实时字段 | 字段名必须带 `last_` 前缀（如 `last_price`）；说明写「盘中实时；收盘后=当日收盘」 |
-| EOD 字段 | 必须在接口 `boundary` 或 `notes` 出现「EOD / 交易日 / 收盘后」之一，写清「选样/计算用哪一日收盘」 |
+每个 docs_visible 接口必须能自证「这是哪一期/哪一天的数据」——**数据日锚 / 报告期锚 / 事件日锚** 三类白名单任一命中即可（R7）；信封快照类另有 `as_of` 空串禁令（R8）：
 
-同一行混用实时与 EOD 是允许的，但**必须在文档中显式声明**（反例见 §5-①）。
+| 锚点类 | 字段白名单（任一命中即自证） | 适用面 |
+|---|---|---|
+| 数据日锚 | `trade_date` / `as_of` / `date` / `quote_date` / `query_date` | 截面/序列/快照面：行字段或信封必须带数据日 |
+| 报告期锚 | `period` / `end_date` / `report_date` / `report_period` / `filing_period` / `sas` 系（`report_sas`/`goods_sas`/`clean_last`/`clean_last_q4`） | 财报/分部/估值周期面：必须自证「哪一期」 |
+| 事件日锚 | `announce_date` / `ann_date` / `notice_date` / `pub_date` / `publish_date` / `file_date` / `lift_date` / `ex_date` / `record_date` / `pay_date` | 事件清单面（公告/申报/解禁/分红事件）：行=事件，事件时间坐标即锚 |
+| 豁免类 | 无锚字段——**诚实留空登记**，不填调用时刻冒充 | 静态档案（etf.profile）、纯布尔预检（segments.coverage）、无截止日语义（dividend.diagnose） |
+
+配套铁律：
+
+- **信封必须有 `as_of`**（YYYY-MM-DD，空串=未知即 R8 债）；EOD 接口 `as_of` 必须等于最近交易日。
+- **实时字段**必须带 `last_` 前缀；说明写「盘中实时；收盘后=当日收盘」。
+- **EOD 字段**必须在 `boundary` 或 `notes` 出现「EOD / 交易日 / 收盘后」之一，写清「选样/计算用哪一日收盘」。
+- 同一行混用实时与 EOD 允许，但**必须在文档中显式声明**（反例见 §5-①）。
+- **行字段与声明严格一致**（G6 双向对账）：上游透传的内部加工字段（引擎/词表/切片键等）不得进用户面——SDK 客户端投影到声明字段（`statements.ops` 范式）。
+- **零 EC 元数据面**（纯离线注册表，如 `statements.note_codes`）无时间语义，属豁免类，成本模型入 NONE 账本。
+
+R7/R8 门禁：新接口硬拦 + 存量棘轮只降不增（`tools/period_anchor_baseline.json`；`tests/test_period_anchor_ratchet.py`）；账本精确一致，补锚出账必须同步收账本。
 
 ## 3. 容器与分页模板
 

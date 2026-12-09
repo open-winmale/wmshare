@@ -308,6 +308,35 @@ COMPOSITE_EXAMPLES: dict[str, list[str]] = {
     ],
 }
 
+# 组合面方法级示例（4.26.0）：api_pack entry["example"] 的料源——单行调用
+# 形态（validate_examples E2 与核心接口同参数校验）；payload 型入参
+# （cbond.article/figures）无法单行字面量化，不登记（example=None，
+# 页级示例走 COMPOSITE_EXAMPLES ns 块，allowlist example_missing 冻结保留）。
+COMPOSITE_EXAMPLE_METHODS: dict[tuple[str, str], str] = {
+    ("cbond", "daily"): 'cli.cbond.daily(top_n=20)',
+    ("cbond", "report"): 'cli.cbond.report()',
+    ("backtest", "run"): 'cli.backtest.run("600519", begin="2026-01-01", end="2026-06-30")',
+    ("statements", "balance"): 'cli.statements.balance("600519", years=3)',
+    ("statements", "income"): 'cli.statements.income("600519", years=3)',
+    ("statements", "cashflow"): 'cli.statements.cashflow("600519", years=3)',
+    ("statements", "indicators"): 'cli.statements.indicators("600519", years=3)',
+    ("statements", "notes"): 'cli.statements.notes("600519", code="MFNS", period="2025-12-31")',
+    ("statements", "notes_index"): 'cli.statements.notes_index("600519")',
+    ("statements", "policies"): 'cli.statements.policies("600519", period="2024-12-31", hist_years=2)',
+    ("etf", "card"): 'cli.etf.card("510300")',
+    ("etf", "nav"): 'cli.etf.nav("510300")',
+    ("etf", "share"): 'cli.etf.share("510300")',
+    ("etf", "div"): 'cli.etf.div("510300")',
+    ("etf", "portfolio"): 'cli.etf.portfolio("510300")',
+    ("etf", "profile"): 'cli.etf.profile("510300")',
+    ("etf", "premium"): 'cli.etf.premium("510300")',
+    ("etf", "asset"): 'cli.etf.asset("510300")',
+    ("etf", "rank"): 'cli.etf.rank("510300")',
+    ("dividend", "diagnose"): 'cli.dividend.diagnose(["600519", "000858"])',
+    ("kline", "adj_factor"): 'cli.kline.adj_factor("600519", n=30)',
+    ("index", "bars"): 'cli.index.bars("index.hs300", freq="W", n=52)',
+}
+
 # 返回说明覆盖（目录 shape 过粗的动态列表返回，按上游实现补字段级说明；
 # pct_of_total 为百分数数值（52.3=52.3%），涨跌幅/median_pct 为小数）
 RETURNS_OVERRIDES = {

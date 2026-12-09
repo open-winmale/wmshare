@@ -10591,7 +10591,7 @@
                   "name": "period",
                   "type": "string",
                   "optional": false,
-                  "desc": "报告期"
+                  "desc": "报告期（ISO YYYY-MM-DD；4.26.0 起 SDK 剥上游秒噪声）"
                 },
                 {
                   "name": "product",
@@ -10621,7 +10621,13 @@
                   "name": "filing_period",
                   "type": "string",
                   "optional": false,
-                  "desc": "披露期"
+                  "desc": "披露期（ISO YYYY-MM-DD）"
+                },
+                {
+                  "name": "expense_category",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "费用类别（成本结构域轴列，按域输出）"
                 }
               ]
             }
@@ -10698,7 +10704,7 @@
             "调 ops/notes 前先体检，避免对无披露域空跑",
             "某域空卡时核对是该股无披露还是接口异常"
           ],
-          "boundary": "单票口径（symbol→26 域）；反查 domain→股票清单需上游物化，暂无接口。 附注科目×期次深查用 notes_index（更细但 ≈97 万 EC）；分部四维用 segments.coverage。"
+          "boundary": "单票口径（symbol→26 域）；反查 domain→股票清单需上游物化，暂无接口。 附注科目×期次深查用 notes_index（更细，冷 ≈29.5 万 EC/memo 热 ≈1-20）；分部四维用 segments.coverage。"
         }
       ]
     },

@@ -23,7 +23,9 @@ sys.path.insert(0, str(REPO / "tools"))
 
 import validate_field_spec as vfs  # noqa: E402
 
-# R7 期次锚点白名单（行字段/信封字段任一命中即视为可自证期次）
+# R7 期次锚点白名单（行字段/信封字段任一命中即视为可自证期次）。
+# 锚点三分法（FIELD_CONVENTIONS §2，4.26.0）：数据日锚 / 报告期锚 / 事件日锚
+# / 豁免类（静态档案/纯布尔预检，诚实留空登记）。
 ANCHOR_FIELDS = {
     "period", "end_date", "report_date", "report_period", "filing_period",
     "trade_date", "as_of", "sas", "year", "query_date", "quote_date", "date",
@@ -34,6 +36,12 @@ ANCHOR_FIELDS = {
     # 分钟/Tick 面：time=逐笔/桶时间、day=日粒度时间戳（kline.min3s/
     # trades_today/min_bars_coarse 的行级时间锚）
     "time", "t", "day",
+    # 事件日锚（4.26.0 三分法收编）：事件清单面的行=事件，事件时间坐标即该行
+    # 数据的业务锚点——公告（announce_date/ann_date/notice_date/pub_date/
+    # publish_date）、申报（file_date）、解禁生效（lift_date）、分红除权/登记/
+    # 发放（ex_date/record_date/pay_date）
+    "announce_date", "ann_date", "notice_date", "pub_date", "publish_date",
+    "file_date", "lift_date", "ex_date", "record_date", "pay_date",
 }
 # R8：信封 as_of 为空即视为「数据截止日不可自证」
 SAMPLE_DOC = REPO / "docs" / "api_pack_samples.json"
@@ -135,6 +143,8 @@ def collect() -> list[tuple[str, str, str, str]]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--list", action="store_true", help="全量逐条输出")
+    ap.add_argument("--review", action="store_true",
+                    help="R7/R8 按域分组输出（接口重审底稿；三分法分类见 docs/INTERFACE_REVIEW.md）")
     ap.add_argument("--write-allowlist", action="store_true", help="冻结当前违规为 allowlist")
     ap.add_argument("--write-anchor-baseline", action="store_true",
                     help="冻结 R7/R8 存量清单（period_anchor_baseline.json，只降不增）")
@@ -145,6 +155,17 @@ def main() -> int:
     asof = collect_asof()
     by_rule = Counter(r[1] for r in rows)
     print(f"R7 无期次锚点接口 {len(anchors)}（存量冻结） | R8 信封 as_of 空串 {len(asof)}（存量冻结）")
+
+    if args.review:
+        by_dom: dict[str, list[str]] = {}
+        for key in anchors:
+            by_dom.setdefault(key.split(".")[0], []).append(key)
+        print("\nR7 按域分布（锚点三分法重审底稿）：")
+        for dom, keys in sorted(by_dom.items(), key=lambda kv: -len(kv[1])):
+            print(f"  {dom:12s} {len(keys):3d}  {' '.join(sorted(keys))}")
+        print(f"\nR8 明细：{', '.join(sorted(asof))}")
+        print("分类口径（FIELD_CONVENTIONS §2）：数据日锚 / 报告期锚 / 事件日锚 / "
+              "豁免类（静态档案·纯布尔预检·无截止日语义）——逐条定性见 docs/INTERFACE_REVIEW.md D1")
     by_iface = Counter(r[0] for r in rows)
     print(f"违规合计 {len(rows)} | 按规则 {dict(by_rule)} | 涉及接口 {len(by_iface)}")
     print("\nTop 15 接口：")

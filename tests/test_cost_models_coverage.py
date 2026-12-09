@@ -47,6 +47,9 @@ _COST_NONE_DEBT = frozenset({
     "equity.query_executives", "equity.query_exec_change", "equity.query_exec_change_at", "equity.query_capital_change", "equity.query_capital_change_at", "intl.query_ccass",
     "intl.query_shareholders", "intl.query_org_rating", "intl.query_profit_forecast", "intl.issue_info", "macro.query", "macro.asof",
     "macro.spots", "macro.sampling_of", "macro.bond_curve", "macro.nev_monthly", "macro.nev_weekly", "macro.avc_monthly",
+    # 4.26.0 statements.note_codes：纯离线元数据面（0 EC、无网络请求），
+    # 无成本模型是本意——入 NONE 账本防误报
+    "statements.note_codes",
     "macro.chinaiol_monthly", "macro.cpca_top", "macro.phone_share",
 })
 

@@ -180,12 +180,14 @@ def test_statements_notes_translation(cli):
     assert 'raw := TRIM(STRING("MFNS"))' in body
     assert 'want := "2025-12-31"' in body
     assert "card = rptdom.notes_for(sym, key, SUBSTR(STRING(want), 0, 10))" in body
-    # 中文名：脚本内扫目录 cn 匹配；缺省期 → 候选期点查（降本主路径），note_index 仅保底
+    # 中文名：脚本内扫目录 cn 匹配；缺省期 → 候选期点查；全 miss 诚实 hint
+    # （4.26.0 砍 note_index 兜底——不再有 ≈29.5 万的保底扫描）
     cli.statements.notes("600519", "货币资金")
     body = " ".join(last_xs(cli))
     assert 'raw := TRIM(STRING("货币资金"))' in body
     assert "rptdom.notes_for(sym, key, STRING(cp))" in body
-    assert "rptdom.note_index(sym)" in body
+    assert "rptdom.note_index(sym)" not in body
+    assert "hint" in body
     # 指标码写法 $MFNS → 剥 $ 后同目录码（skill 门面同款）
     cli.statements.notes("600519", "$MFNS", period="2025-12-31")
     assert 'raw := TRIM(STRING("MFNS"))' in " ".join(last_xs(cli))

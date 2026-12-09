@@ -1261,11 +1261,16 @@ def test_api_pack_contract():
         ("cbond", "report"),
         ("backtest", "run"), ("kline", "adj_factor"),
     }
+    # 4.26.0：组合面方法级示例接线——example 与 COMPOSITE_EXAMPLE_METHODS
+    # 一致（payload 型入参面未登记、保持 None）；单行示例过 validate_examples
+    # E2 参数校验，与核心接口同合同。
+    from tools._introspect import COMPOSITE_EXAMPLE_METHODS
     for ns, methods in COMPOSITE_METHODS.items():
         for method in methods:
             e = entries[f"{ns}.{method}"]
-            assert e["composite"] and e["example"] is None, \
-                f"组合接口 cli.{ns}.{method} 标记异常"
+            assert e["composite"], f"组合接口 cli.{ns}.{method} 标记异常"
+            assert e["example"] == COMPOSITE_EXAMPLE_METHODS.get((ns, method)), \
+                f"组合接口 cli.{ns}.{method} example 应与 COMPOSITE_EXAMPLE_METHODS 一致"
             if (ns, method) in multi_eval_composites:
                 assert e["test"] is None, f"多步组合接口 cli.{ns}.{method} 不应带单次 eval test"
             else:

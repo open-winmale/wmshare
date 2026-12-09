@@ -151,6 +151,12 @@ def last_xs(cli) -> list[str]:
 def test_core_interface_dispatches(cli, core_id):
     """核心接口：按签名必填参数调用，必须生成合法取数脚本。"""
     ns, method = core_id.split(".", 1)
+    if (ns, method) == ("statements", "note_codes"):
+        # 4.26.0 纯离线元数据面：0 EC、不产生 xs/eval——目录可枚举即合同
+        rows = cli.statements.note_codes()
+        records = rows.to_dict("records") if hasattr(rows, "columns") else rows
+        assert len(records) >= 50 and {"code", "cn"} <= set(records[0])
+        return
     cls = FRIENDLY_NAMESPACES[ns]
     sig = inspect.signature(getattr(cls, method))
     # 查底层函数允许市场，使 intl 等非 cn 域用对应市场样例标的（如 00700/AAPL）

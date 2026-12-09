@@ -284,6 +284,18 @@ def test_statements_notes_cn_name(cli):
     assert isinstance(card, dict) and {"found", "sections"} <= set(card)
 
 
+def test_statements_note_codes(cli):
+    """零 EC 离线科目目录：53 码 + 中文名（无网络请求也能过）。"""
+    rows = cli.statements.note_codes()
+    if hasattr(rows, "columns"):  # DataFrame
+        assert {"code", "cn"} <= set(rows.columns)
+        records = rows.to_dict("records")
+    else:
+        records = rows
+    assert isinstance(records, list) and len(records) >= 50
+    assert {"code", "cn"} <= set(records[0])
+
+
 def test_statements_notes_index(cli):
     rows = cli.statements.notes_index(MAIN)
     if hasattr(rows, "columns"):  # DataFrame

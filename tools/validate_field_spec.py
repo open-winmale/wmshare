@@ -158,6 +158,18 @@ def _resolve_fields(cat, e: dict, underlying: str | None, fd: dict) -> list:
         sh2 = _inv_shape(str(underlying).split("[")[0])
         top2 = sh2.get("items") if isinstance(sh2.get("items"), dict) else sh2
         fields = (top2 or {}).get("fields") or []
+    if not fields and not underlying:
+        # 4.26.0 组合面（无目录 underlying）：字段契约由 gen 落在 api_pack
+        # entry["returns"]["fields"]（DOC_SPEC returns_shape 料源）——组合面
+        # 由此进入锚点/字段门禁，与核心接口同合同。api_pack 行结构只带
+        # desc（站点消费口径），此处递归归一为门禁用的 cn。
+        def _with_cn(f: dict) -> dict:
+            out = dict(f, cn=f.get("cn") or f.get("desc") or "")
+            items = f.get("items")
+            if isinstance(items, dict) and items.get("fields"):
+                out["items"] = dict(items, fields=[_with_cn(k) for k in items["fields"]])
+            return out
+        fields = [_with_cn(f) for f in ((e.get("returns") or {}).get("fields") or [])]
     return fields
 
 

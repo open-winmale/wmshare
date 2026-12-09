@@ -61,11 +61,13 @@ def test_request_schemas_self_consistent():
     workout.board / indices.keys）请求体允许空 properties；有参接口不得为空。
     """
     underlying_by_op = {f"{ns}_{m}": u for _, ns, m, _, u in FRIENDLY_INDEX}
+    # 4.26.0 纯离线元数据面：零参请求体是本意（无目录底层可回溯）
+    offline_ops = {"statements_note_codes"}
     for path, _, op in _operations():
         schema = op["requestBody"]["content"]["application/json"]["schema"]
         assert schema["type"] == "object", f"{path} 请求体非 object"
         props = schema.get("properties") or {}
-        if not props:
+        if not props and op["operationId"] not in offline_ops:
             fn_key = underlying_by_op.get(op["operationId"], "").split("[")[0]
             assert re.fullmatch(r"[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*", fn_key or ""), \
                 f"{path} 请求体无参数且底层不可回溯目录函数"

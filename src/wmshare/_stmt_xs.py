@@ -232,13 +232,14 @@ def build_notes_xs(symbol: str, code: str, period: str = "") -> list[str]:
 
     ``xs.require("sys/rptdom/init.xs")`` 后先做科目双匹配（目录键直认，
     对不上再扫目录中文名——skill 门面同款语义），再取附注明细；``period``
-    缺省（空串）时的最新期解析走「候选期点查 + note_index 保底」混合策略
-    （2026-12-09 降本）：候选期（构建期按当天日期写入的最近 4 个法定报告期）
-    逐个点查 ``notes_for``（每次 ≈1.4 万 EC），全部 miss 才保底跑一次
-    ``rptdom.note_index`` 全量扫描（≈68 万 EC，语义与旧实现一致——找到真实
-    最新有货期）。单次求值零额外往返。返回
-    ``{found, code, cn, period, source, sections}``（found=sections 非空；
-    source 为平台提取车道标识，值以返回为准）。
+    缺省（空串）时按「候选期点查」策略（2026-12-09 降本、4.26.0 砍兜底）：
+    候选期（构建期按当天日期写入的最近 4 个法定报告期）逐个点查
+    ``notes_for``（每次 ≈1.4 万 EC），全部 miss 即诚实 ``found=false`` +
+    ``hint`` 指引（显式传 period 点更早期次 / notes_index 摸底覆盖）——
+    **不再回落 ``rptdom.note_index`` 全量扫描**（冷 ≈29.5 万 EC，旧兜底
+    已删）。单次求值零额外往返。返回
+    ``{found, code, cn, period, source, sections[, hint]}``（found=sections
+    非空；source 为平台提取车道标识，值以返回为准）。
     """
     sym = str(symbol).strip()
     # 科目输入兼容指标码写法（$MFNS）——skill 门面 statements_note_key 同款剥 $
@@ -266,7 +267,8 @@ def build_notes_xs(symbol: str, code: str, period: str = "") -> list[str]:
         "  }",
         "}",
         'res := {"found": false, "code": key, "cn": "", "period": "",'
-        ' "source": "", "sections": []}',
+        ' "source": "", "sections": [], "hint": "科目目录无此 code：用'
+        ' statements.note_codes() 查 53 码目录，或直接传科目中文名"}',
         'if key != "" && HAS(book, key) {',
         f'  want := "{want}"',
         "  card := nil",
@@ -284,20 +286,13 @@ def build_notes_xs(symbol: str, code: str, period: str = "") -> list[str]:
         "      }",
         "    }",
         "    if ISNIL(card) {",
-        "      idx := rptdom.note_index(sym)",
-        '      ps := DEFAULT(DEFAULT(idx[key], {})["periods"], [])',
-        "      # 角标 periods 的顺序是上游并集回填序、不保证最新在前",
-        "      # （实测 600519/MFNS periods[0]=2016-06-30）：取字典序最大 = 最新期",
-        '      best := ""',
-        "      for _, p := range ps {",
-        "        pk := STRING(p)",
-        "        if pk > best {",
-        "          best = pk",
-        "        }",
-        "      }",
-        '      if best != "" {',
-        "        card = rptdom.notes_for(sym, key, SUBSTR(STRING(best), 0, 10))",
-        "      }",
+        "      # 4.26.0 起不再回落 note_index 全量扫描（冷 ≈29.5 万 EC）——候选",
+        "      # 期已覆盖最近 4 个法定报告期，全 miss 即诚实空态 + 指引；更早期次",
+        "      # 请显式传 period，或先用 statements.notes_index 摸底该司覆盖。",
+        '      res = {"found": false, "code": key, "cn": "", "period": "",'
+        ' "source": "", "sections": [], "hint": "该科目最近 4 个法定报告期均未'
+        "入附注库：更早期次请显式传 period（YYYY-MM-DD），或先用 "
+        'statements.notes_index(symbol) 摸底该司已入库科目与期次"}',
         "    }",
         "  }",
         "  if !ISNIL(card) {",

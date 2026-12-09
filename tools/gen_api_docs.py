@@ -26,6 +26,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _introspect import (  # noqa: E402
+    COMPOSITE_EXAMPLE_METHODS,
     COMPOSITE_EXAMPLES,
     COMPOSITE_NOTES,
     EXAMPLE_VALUES,
@@ -441,6 +442,10 @@ def interface_block(ns: str, method: str, cn: str, underlying: str,
     fields = []
     if shape:
         fields = (shape.get("items") or shape).get("fields") or []
+    if not fields:
+        # 4.26.0 组合面/离线面回落：DOC_SPEC returns_shape 料源（与 api_pack
+        # entry["returns"]["fields"] 同源），防「输出：—」空合同页。
+        fields = (DOC_SPEC.get((ns, method)) or {}).get("returns_shape") or []
     if fields and (ns, method) not in RETURNS_OVERRIDES:
         guarded = bool(fn.get("units") or fn.get("ranges")
                        or fn.get("field_units"))
@@ -1113,7 +1118,10 @@ def build_fields_json() -> str:
 
 API_PACK_OUT = REPO / "docs" / "api_pack.json"
 API_PACK_SAMPLES = REPO / "docs" / "api_pack_samples.json"
-API_PACK_BUDGET = 1_980_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+API_PACK_BUDGET = 2_060_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+# 2026-12-09 4.26.0：组合面字段级契约（etf 九视图/notes 两面 returns_shape 进
+# api_pack fields）+ 组合面方法级示例 + cbond daily/report as_of——实测
+# 2,024,497B（cn/desc 双写后）；按先例提额 1980K→2060K。
 # 2026-12-09 notes 样本重拍（VM 腿修复后 found=true）+ cbond.report 事实包样本入册，
 # 实测 1,974,253B；按先例提额 1910K→1980K。
 # 2026-12-09 rptdom 公开化 + cbond.report：10 提取域函数入公开面 + report 组合面入册，
@@ -1643,6 +1651,22 @@ def build_api_pack() -> str:
             kind, rest = _split_kind_prefix(FALLBACK_RETURNS.get((ns, method), ""))
             entry["returns"] = {"kind": kind, "desc": rest or None, "fields": []}
             entry["notes"] = []
+            # 4.26.0 组合面字段级契约（DOC_SPEC returns_shape，格式与目录
+            # yaml returns.shape 同构）：声明后进 api_pack fields/fields.json/
+            # 锚点门禁（R7 组合面出账）——只落显式声明的面，其余保持 desc-only。
+            spec_shape = (DOC_SPEC.get((ns, method)) or {}).get("returns_shape")
+            if spec_shape:
+                def _conv_field(f: dict) -> dict:
+                    # 只写 desc（api_pack 字段行结构白名单：name/type/unit/desc/
+                    # items）；门禁侧 _resolve_fields 回落时把 desc 归一为 cn。
+                    out = {"name": str(f["name"]), "type": str(f.get("type") or "string"),
+                           "unit": None, "desc": str(f.get("cn") or "")}
+                    items = f.get("items")
+                    if isinstance(items, dict) and items.get("fields"):
+                        out["items"] = {"kind": str(items.get("kind") or "object"),
+                                        "fields": [_conv_field(k) for k in items["fields"]]}
+                    return out
+                entry["returns"]["fields"] = [_conv_field(f) for f in spec_shape]
         meta = DOC_META.get((ns, method)) or {}
         # 文档规范料源第二位：无目录 yaml 的门面（手编译组合面）走 DOC_SPEC
         # （when_to_use/boundary/options，与 yaml 料源同合同）；yaml 已给的键不覆盖。
@@ -1666,7 +1690,13 @@ def build_api_pack() -> str:
         if "page" in meta:
             entry["page"] = meta["page"]
             entry["variant"] = meta.get("variant") or cn
-        entry["example"] = None if composite else method_example(ns, method, params)
+        # 4.26.0：组合面方法级示例接线（COMPOSITE_EXAMPLE_METHODS 单行调用
+        # 形态，validate_examples E2 参数校验同核心接口）；未登记的组合面
+        # 保持 None（payload 型入参无法单行字面量化，页级示例走
+        # COMPOSITE_EXAMPLES ns 块）。
+        entry["example"] = (
+            COMPOSITE_EXAMPLE_METHODS.get((ns, method))
+            if composite else method_example(ns, method, params))
         attempts = _attempt_kwargs_list(ns, method, params)
         # 多步 eval / 纯离线组合面 PlaygroundRun 不可单次回放，显式 null；
         # 其余单次 eval 组合面（etf 九视图 / statements 五面 / dividend.diagnose / index.bars）

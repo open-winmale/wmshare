@@ -9,6 +9,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.26.0] - 2026-12-09
+
+**接口设计对标重整批：组合面字段级契约 + 附注族成本整形 + 锚点三分法 + 全量重审**
+
+### Added
+
+- **`statements.note_codes()`**：附注科目 53 码目录面（code/cn/anchors，零 EC 纯离线
+  元数据，与上游 NOTE_BY_CODE 同源）——`notes` 的 `code` 取值表，对标外部科目目录面。
+  friendly 计数 272→273（249 核心 + 24 组合）。
+- **`statements.ops` 信封行投影**：`rows` 只保留列目录 keys + 溯源轴字段
+  （period/product/product_raw/dimension_kind/entity_scope/filing_period/
+  expense_category），上游透传的 14 个内部加工字段（TITLE/engine/lexicon/slice_key
+  等）不再进用户面；`period`/`filing_period` 归一 ISO（剥上游秒噪声）。
+- **`cbond.daily` / `cbond.report` 信封顶层 `as_of`**（=数据截止日，随包回带）。
+- **组合面字段级契约**（api_pack fields，进 fields.json/开放平台/锚点门禁）：etf
+  九视图、`statements.notes`、`statements.notes_index`、`kline.adj_factor`——组合面
+  首次与核心接口同合同。
+- **组合面方法级示例**（22 面，单行调用形态，过 validate_examples E2 参数校验）；
+  组合面 wtu/boundary 合同补齐（statements 七面 + cbond 四面 + backtest.run +
+  index.bars + kline.adj_factor + dividend.diagnose）。
+- **锚点三分法**（FIELD_CONVENTIONS §2 正文化）：数据日/报告期/事件日锚白名单
+  （事件日族 announce_date/ann_date/notice_date/pub_date/publish_date/file_date/
+  lift_date/ex_date/record_date/pay_date 收编）+ 豁免类（诚实留空登记）。
+  **R7 132→104 / R8 4**（棘轮只降不增）。
+- **设计规范三硬规**（INTERFACE_SPEC §1.4-1.6）：目录设计对标四件 / 退役判据+
+  双暴露禁令+组合面六条可用性门槛 / 缺省参数成本规则；全量重审结论
+  `docs/INTERFACE_REVIEW.md`（D0-D4，含后续五批次路线图）。
+
+### Changed
+
+- **`statements.notes` 砍 ≈68 万兜底**：缺省期保留最近 4 个法定报告期候选点查
+  （≈1.5-6 万，符合缺省参数成本规则），全 miss 诚实 `found=false` + `hint` 指引
+  （显式传期 / `note_codes()` 查目录 / `notes_index` 摸底）——不再回落全量角标扫描。
+- **成本档实测校准（2026-12-09 probe）**：`ops` 卡 memo 热 ≈2.7k（600497/600519
+  双锚）、`ops_domains` ≈8k-11k（21 域）、`notes` 显式期热 ≈5k、缺省候选首中 ≈1k；
+  `notes_index` ≈29.5 万（294,885×3 跨调用实测）——上游 memo 12h 热路径宣称实测未
+  命中，文档改冷值口径（核查登记 BACKLOG）；`index.bars` 补成本模型（W≈5/M≈21
+  交易日行模型）；`statements.notes` 缺省档 650k-1M→1k-60k、显式档下限 8k→5k。
+- **字段规范化（canonical-only 别名政策，无别名期）**：`etf.rank` data `asof`→
+  `as_of`；`etf.card` quote 块 `percent`→`pct_chg`。
+- 旧版 `docs/INTERFACE_SPEC.md §1.3` 后新增 §1.4-1.6；`FIELD_CONVENTIONS §2` 升级
+  锚点三分法；AGENTS.md 2.0 摘要同步。
+
+### Removed
+
+- allowlist 净销账：examples 22 条组合面 `example_missing` 冻结（示例接线后合规）
+  + 17 条重拍后失效的 `sample_legacy`（4.25.0 批）——222→199 条。
+
 ## [4.25.0] - 2026-12-09
 
 **接口收缩批：重叠接口移除（COMPATIBILITY §3.5 首例）+ 期次锚点/文档契约清欠**

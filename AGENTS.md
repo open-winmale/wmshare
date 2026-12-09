@@ -79,6 +79,7 @@ pytest -q --cov-branch                # 离线全量（行/分支覆盖率 ≥85
   新增偏离口径的码必须登记台账 + `validate_units` 锚点测试。
 - **内部函数**：目录标 `internal: true`（fmt_* 等）不进任何门面属性直达；
   新增辅助函数默认标 internal。
+- **接口设计三硬规（4.26.0，全文见 docs/INTERFACE_SPEC.md §1.4-1.6）**：目录设计先对标外部成熟目录（提供哪些/名称/参数/返回四件）；**锚点三分法**（数据日/报告期/事件日锚任一自证，豁免类诚实留空——FIELD_CONVENTIONS §2）；**组合面六条可用性门槛**（任务句 wtu/一跳可用/返回带锚/方法级示例/一键测试或豁免/成本模型登记）+ **缺省参数成本规则**（缺省不得超显式一个数量级）+ 双暴露禁令；全量重审结论见 docs/INTERFACE_REVIEW.md；
 - **新接口验收模板**：目录 yaml（units/ranges/checks 非空声明）→ FRIENDLY_INDEX →
   六 gen 再生成 → INDICATORS 锚点 → examples 课程表条目 → 离线夹具同步（DF/升序/信封，
   未拍摄面显式 `replay_unsupported`）→ 计数级联（README/AI/GUIDE/SKILL/llms）→

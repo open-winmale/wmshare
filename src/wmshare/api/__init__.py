@@ -309,6 +309,15 @@ REMOVED_STUBS = {
     ("margin", "latest"),
 }
 
+# statements.ops 行投影的溯源轴字段白名单（4.26.0）：与列目录 keys 一起构成
+# rows 保留键全集——上游透传的内部加工字段（TITLE/engine/lexicon/schema/
+# slice_key/src_page/stock_code/unaudited/units/null_reasons 等）不入用户面。
+# expense_category 为成本结构域轴列（上游按域输出，yaml items.fields 同步声明）。
+_OPS_AXIS_FIELDS = {
+    "period", "product", "product_raw", "dimension_kind",
+    "entity_scope", "filing_period", "expense_category",
+}
+
 
 def _envelope(ok: bool, data: Any, as_of: str = "", **meta: Any) -> dict[str, Any]:
     """2.0 组合面统一信封：``{ok, as_of, data, meta}``。
@@ -1551,8 +1560,9 @@ class CbondApi(_Api):
 
         免两跳动线：此前成稿要先 ``daily()`` 拿事实包再喂给
         ``article(payload)``/``figures(payload, out_dir)``——本方法内部把三步
-        串完，返回 ``{payload, article, figures, date, campaign}``（payload 与
-        ``daily()`` 同构，可复用给下游自定义加工）。需要 matplotlib：
+        串完，返回 ``{payload, article, figures, date, as_of, campaign}``
+        （payload 与 ``daily()`` 同构，可复用给下游自定义加工；``as_of``=
+        数据截止日，4.26.0 起随包回带）。需要 matplotlib：
         ``pip install "wmshare[figures]"``；EC 成本 ≈``daily()`` 一期（成稿/
         出图为纯本地 CPU，不计 EC）。
 
@@ -1566,7 +1576,9 @@ class CbondApi(_Api):
         art = self.article(payload, campaign=campaign, fig_dir=out_dir)
         figs = self.figures(payload, out_dir)
         return {"payload": payload, "article": art, "figures": figs,
-                "date": art.get("date"), "campaign": art.get("campaign")}
+                "date": art.get("date"),
+                "as_of": str(payload.get("as_of") or art.get("date") or ""),
+                "campaign": art.get("campaign")}
 
     def terms(self, symbol: str) -> Any:
         """单只转债的条款档案（15 字段 dict：下修/强赎/回售条款原文 + 三级评级 + 担保）。
@@ -3003,17 +3015,18 @@ class StatementsApi(_Api):
         返回为准（全文车道优先、存量车道回落）。``code`` 认科目目录代码
         （``MFNS``/``IO``/``PPE``，``$MFNS`` 指标码写法亦可，脚本内剥 `$`）
         也认科目中文名（如"货币资金"，脚本内按目录双匹配）；``period``
-        缺省取该科目
-        最新期（脚本内解析，单次请求）。**成本注意（2026-12-09 降本）**：
-        显式传 ``period`` ≈1.4 万 EC；缺省期先按最近 4 个法定报告期候选点查
-        （≈1.5-6 万 EC），全部 miss 才回落全量角标扫描（语义与显式解析
-        一致）——例行查询仍建议显式给期（最省且最确定）。覆盖面可用
-        :meth:`notes_index` 探明（可选发现层，非前置步骤）。
-        本方法为组合门面，不经过目录合同的单位换算与量级守护层。
+        缺省取该科目最新期（脚本内解析，单次请求）。**成本注意（2026-12-09
+        降本、4.26.0 砍兜底）**：显式传 ``period`` ≈1.4 万 EC；缺省期按最近
+        4 个法定报告期候选点查（≈1.5-6 万 EC），全部 miss 即诚实
+        ``found=false`` + ``hint`` 指引（显式传期点更早期次，或
+        :meth:`notes_index` 摸底覆盖）——**不再回落 ≈68 万的全量角标扫描**。
+        例行查询仍建议显式给期（最省且最确定）；科目码取值用
+        :meth:`note_codes` 零 EC 查目录。本方法为组合门面，不经过目录合同
+        的单位换算与量级守护层。
 
         :param symbol: 6 位 A 股代码（附注库仅覆盖 A 股）
         :param code: 科目目录代码（如 MFNS/$MFNS/IO/PPE）或科目中文名
-        :param period: 报告期 YYYY-MM-DD（年报/半年报档）；缺省取该科目最新期（候选期点查+保底解析，见上）
+        :param period: 报告期 YYYY-MM-DD（年报/半年报档）；缺省取该科目最新期（候选期点查，全 miss 诚实空 + 指引，见上）
         """
         from wmshare._stmt_xs import build_notes_xs
 
@@ -3038,9 +3051,11 @@ class StatementsApi(_Api):
         为各提取车道的并集（上游按期过滤会误丢存量期，故角标不过滤车道）。
         **定位：可选的覆盖发现层**——:meth:`notes` 缺省期已内置候选期解析，
         例行点查不需要先跑本方法；批量摸底某司全部已入库科目/期次时才用。
-        **成本注意（实测 2026-11-26）**：全量角标扫描聚合 ≈97 万 EC/次
-        （600519=742 行），接近沙箱计算上限——勿在循环/并发里调用；
-        日常点查直接 :meth:`notes` 显式传期即可。
+        **成本注意（实测 2026-12-09）**：≈29.5 万 EC/次（600519=742 行，三次
+        跨调用实测均 294,885），接近沙箱计算上限——勿在循环/并发里调用；
+        上游 memo 声称 12h 热路径 ≈1-20 EC，但跨调用实测未命中（三次均冷值，
+        待上游核查，见 BACKLOG），**不要按热路径做预算**；日常点查直接
+        :meth:`notes` 显式传期即可。
 
         :param symbol: 6 位 A 股代码
         """
@@ -3055,6 +3070,21 @@ class StatementsApi(_Api):
         # 稳定双排序：code 升序、期内 period 降序（ISO 串字典序即时间序）
         rows.sort(key=lambda r: str(r.get("period", "")), reverse=True)
         rows.sort(key=lambda r: str(r.get("code", "")))
+        return _out(rows)
+
+    def note_codes(self) -> Any:
+        """附注科目目录：53 个科目码 + 中文名 + 锚定科目（零 EC 离线元数据）→ DataFrame。
+
+        :meth:`notes` 的 ``code`` 参数取值表（科目目录面）：每行
+        ``{code, cn, anchors}``——``code`` 目录码（``MFNS``/``IO``/``PPE`…，
+        ``$MFNS`` 指标码写法在 :meth:`notes` 内兼容）、``cn`` 科目中文名
+        （:meth:`notes` 亦直接认中文名）、``anchors`` 该科目锚定的认证三表
+        科目 id。纯离线注册表读取（``_catalog/statements_fields.yaml``），0
+        EC、无网络请求；升序按 code。与上游 ``NOTE_BY_CODE`` 同源。
+        """
+        from wmshare.statements_adapter import StatementsAdapter
+
+        rows = StatementsAdapter().note_codes()
         return _out(rows)
 
     def policies(self, symbol: str, period: str | None = None,
@@ -3107,7 +3137,8 @@ class StatementsApi(_Api):
         ——调 :meth:`ops` 前先以此枚举可用面；带列清单的域才有二维表可读，
         仅声明无列的域是占位（:meth:`ops` 会诚实返回 ``NO_ROWS``）。
         单票视角（该股实际有哪些域数据）用 :meth:`coverage` 体检（更省，
-        且直接区分「无披露」与「占位域」）。实测 ≈8k EC/次（2026-12-05）。
+        且直接区分「无披露」与「占位域」）。实测 ≈8k~11k EC/次（2026-12-05
+        7,987 / 2026-12-09 复测 10,933，21 域）。
 
         """
         from wmshare._stmt_xs import build_ops_domains_xs
@@ -3130,12 +3161,16 @@ class StatementsApi(_Api):
         目录 ``[{key, cn, unit}]``（unit=声明族键，值已换算进该族：金额=元、
         重量=吨、率=原生百分数形态）；``rows`` 为域宽行，列键见 columns，
         另带溯源字段（``period`` / ``product`` / ``product_raw`` /
-        ``entity_scope`` / ``filing_period`` 等）。**null=未披露或未过单位
+        ``entity_scope`` / ``filing_period`` / ``expense_category`` 等）。
+        4.26.0 起 ``rows`` 为**客户端投影行**：只保留列目录 keys + 溯源轴
+        字段（上游透传的内部加工字段不入用户面），``period``/``filing_period``
+        归一为 ISO ``YYYY-MM-DD``。**null=未披露或未过单位
         门（诚实空），勿当 0 消费**；比较期行已剔除。``domain`` 只认白名单
         （:meth:`ops_domains` 枚举；``fin.*`` 与未知域上游拒绝）。
         空态合同：域未投影/无行时返回 ``{error: NO_ROWS, ...}``，不是异常。
-        实测 ≈7.2k~8.4k EC/卡（2026-12-05，幅度随行数缓增）。本方法为组合
-        门面，不经过目录合同的单位换算与量级守护层。
+        实测：卡 memo v3 24h 冷 ≈7.2k~8.4k EC/卡（2026-12-05）、热复跑 ≈2.7k
+        （2026-12-09 实测 2,708/2,695）。本方法为组合门面，不经过目录合同
+        的单位换算与量级守护层。
 
         :param symbol: 6 位 A 股代码（经营数据提取库仅覆盖 A 股）
         :param domain: 域名（如 ``ops.production_sales`` / ``ops.reserves`` /
@@ -3161,6 +3196,26 @@ class StatementsApi(_Api):
         if not isinstance(card, dict):
             raise UsageError(
                 "ops: 底层未返回二维表卡（上游异常）", code="response")
+        # 4.26.0 行投影（query_products 范式）：rows 只保留声明面——列目录
+        # keys + 溯源轴字段；上游透传的内部加工字段（TITLE/engine/lexicon/
+        # slice_key 等）不入用户面（合同见 fund.statements.yaml rows items）。
+        # period/filing_period 剥上游秒噪声（"2024-12-31 00:00:00"→ISO 前 10 位）。
+        cols = {str(c.get("key")) for c in (card.get("columns") or []) if c.get("key")}
+        keep = cols | _OPS_AXIS_FIELDS
+        rows = card.get("rows")
+        if isinstance(rows, list):
+            projected = []
+            for r in rows:
+                if not isinstance(r, dict):
+                    projected.append(r)
+                    continue
+                row = {k: v for k, v in r.items() if k in keep}
+                for tk in ("period", "filing_period"):
+                    v = row.get(tk)
+                    if isinstance(v, str) and len(v) > 10:
+                        row[tk] = v[:10]
+                projected.append(row)
+            card = dict(card, rows=projected)
         return card
 
     def coverage(self, symbol: str) -> Any:
@@ -3177,7 +3232,7 @@ class StatementsApi(_Api):
         序随上游档位）；``has_data=false`` =该股无此披露（诚实空态，不是
         异常、勿当 0）。动线：先 :meth:`coverage` 体检→对 has_data=true
         的域调 :meth:`ops` 点查；附注科目×期次深查用 :meth:`notes_index`
-        （更细但 ≈97 万 EC/票）；分部四维（收入/地区/产品/业务）用
+        （更细，≈29.5 万 EC/票，热路径未实测命中勿按热做预算）；分部四维（收入/地区/产品/业务）用
         ``segments.coverage``。实测 ≈1-3k EC/票冷、memo 热路径 1-20 EC
         （2026-12-09，600519/600497 双锚）。
 
@@ -6195,6 +6250,16 @@ class EtfApi(_Api):
                 exs = [_iso8(str(r.get("ex_date") or "")) for r in (data.get("rows") or [])
                        if isinstance(r, dict) and r.get("ex_date")]
                 as_of = max(exs) if exs else ""
+        # 4.26.0 字段规范化（canonical-only 别名政策，Changed 登记）：
+        # rank 视图上游 asof→as_of；card 行情块 percent→pct_chg（units 层已
+        # 在守护阶段按旧名换算完毕，此处只改输出键名）。
+        if view == "rank" and "asof" in data:
+            data["as_of"] = data.pop("asof")
+        if view == "card" and isinstance(data.get("quote"), dict) \
+                and "percent" in data["quote"]:
+            q = dict(data["quote"])
+            q["pct_chg"] = q.pop("percent")
+            data["quote"] = q
         return _envelope(True, data, as_of=as_of, view=view, mode=mode)
 
     def card(self, symbol: str, mode: str = "latest") -> Any:
@@ -7550,6 +7615,8 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
      "rptdom.ops_index"),
     ("fundamentals", "statements", "coverage", "单票数据覆盖体检（26 域×期次）",
      "rptdom.coverage"),
+    ("fundamentals", "statements", "note_codes", "附注科目目录（53 码零 EC 离线元数据）",
+     "statements_fields 注册表（纯离线）"),
     ("fundamentals", "indicator", "get", "取单个指标", "指标代码直查"),
     ("fundamentals", "indicator", "metrics", "批量取指标", "指标代码批量直查"),
     ("fundamentals", "indicator", "basic", "每日估值当前截面", "指标代码批量直查"),
@@ -7937,6 +8004,7 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("statements", "ops"): "经营分部",
     ("statements", "ops_domains"): "经营分部",
     ("statements", "coverage"): "数据覆盖与发现",
+    ("statements", "note_codes"): "数据覆盖与发现",
     ("valuation", "hist_stats"): "估值",
     ("valuation", "daily_basic"): "估值",
     ("valuation", "daily_basic_multi"): "估值",
@@ -8658,7 +8726,7 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "标的一览概览卡",
             "九视图全量打包",
         ],
-        "boundary": ("九视图合并一页（data 内分块，freshness.nav_date=数据日）；只要单一维度用对应视图方法（nav/share/div/portfolio/profile/premium/asset/rank）；mode 对本视图无效（仅 nav 消费）。"),
+        "boundary": ("九视图合并一页（data 内分块，行情块为收盘口径、数据日见 freshness）；只要单一维度用对应视图方法（nav/share/div/portfolio/profile/premium/asset/rank）；mode 对本视图无效（仅 nav 消费）。"),
     },
     ("etf", "nav"): {
         "when_to_use": [
@@ -8725,6 +8793,382 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
         "boundary": ("chg_w1/m1/m3、flow_20、premium_mean、net_asset（小数/元）；limit 截断；mode 对本视图无效；script view 映射 etf_rank。"),
     },
 }
+
+# ---- 4.26.0 组合面合同 + 字段级契约（Datayes 式逐接口返回内容文档化）----
+# 与上面 DOC_SPEC 分段维护、模块加载时合并：已有键不覆盖（etf 九视图只补
+# returns_shape），新面整条落 wtu/boundary。returns_shape 格式与目录 yaml
+# returns.shape 同构（gen 摘为 api_pack entry["returns"]["fields"]，进
+# fields.json/锚点门禁——组合面由此与核心接口同合同）。
+# 字段规范化随声明同批落地（canonical-only 别名政策）：rank asof→as_of、
+# card quote percent→pct_chg（_etf 内投影，Changed 登记）。
+_COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
+    # ---- statements.note_codes（零 EC 离线元数据面；非组合面，DOC_SPEC 通用料源）----
+    ("statements", "note_codes"): {
+        "when_to_use": [
+            "查附注科目 53 码目录（notes 的 code 取值表）",
+            "科目中文名 ↔ 目录码互查",
+            "锚定科目核对（科目 ↔ 认证三表科目）",
+        ],
+        "boundary": ("纯离线注册表读取（statements_fields.yaml，与上游 NOTE_BY_CODE 同源）；"
+                     "0 EC、无网络请求；科目明细点查用 notes(code=…)。"),
+        "returns_shape": [
+            {"name": "code", "type": "string", "cn": "科目目录码（升序）"},
+            {"name": "cn", "type": "string", "cn": "科目中文名（notes 亦直接认中文名）"},
+            {"name": "anchors", "type": "array", "cn": "锚定的认证三表科目 id"},
+        ],
+    },
+    # ---- etf 九视图：returns_shape（wtu/boundary 4.25.0 已给）----
+    ("etf", "card"): {
+        "returns_shape": [
+            {"name": "kind", "type": "string", "cn": "视图标识（card）"},
+            {"name": "quote", "type": "object", "cn": "行情块（收盘口径，数据日见 date/freshness）", "items": {"kind": "object", "fields": [
+                {"name": "date", "type": "string", "cn": "行情日"},
+                {"name": "close", "type": "float", "cn": "收盘价（元）"},
+                {"name": "chg", "type": "float", "cn": "涨跌（元）"},
+                {"name": "pct_chg", "type": "float", "cn": "涨跌幅（小数；4.26.0 由 percent 改名）"},
+            ]}},
+            {"name": "nav", "type": "object", "cn": "净值块", "items": {"kind": "object", "fields": [
+                {"name": "date", "type": "string", "cn": "净值日"},
+                {"name": "unit_nav", "type": "float", "cn": "单位净值（元）"},
+                {"name": "accum_nav", "type": "float", "cn": "累计净值（元）"},
+                {"name": "adj_nav", "type": "float", "cn": "复权净值（元）"},
+                {"name": "net_asset", "type": "float", "cn": "规模（元）"},
+                {"name": "net_asset_date", "type": "string", "cn": "规模数据日"},
+            ]}},
+            {"name": "share", "type": "object", "cn": "份额块", "items": {"kind": "object", "fields": [
+                {"name": "date", "type": "string", "cn": "份额数据日"},
+                {"name": "fd_share", "type": "float", "cn": "份额（份）"},
+            ]}},
+            {"name": "div", "type": "object", "cn": "分红块", "items": {"kind": "object", "fields": [
+                {"name": "rows", "type": "array", "cn": "历史分红行", "items": {"kind": "object", "fields": [
+                    {"name": "ann_date", "type": "string", "cn": "公告日"},
+                    {"name": "record_date", "type": "string", "cn": "权益登记日"},
+                    {"name": "ex_date", "type": "string", "cn": "除权日"},
+                    {"name": "pay_date", "type": "string", "cn": "发放日"},
+                    {"name": "div_cash", "type": "float", "cn": "每份分红（元）"},
+                    {"name": "base_year", "type": "string", "cn": "分红年度"},
+                    {"name": "div_proc", "type": "string", "cn": "分红进度"},
+                    {"name": "date", "type": "string", "cn": "数据日"},
+                ]}},
+            ]}},
+            {"name": "portfolio", "type": "object", "cn": "持仓块", "items": {"kind": "object", "fields": [
+                {"name": "period", "type": "string", "cn": "披露季"},
+                {"name": "ann_date", "type": "string", "cn": "公告日"},
+                {"name": "date", "type": "string", "cn": "持仓截止日"},
+                {"name": "holdings", "type": "array", "cn": "top10 持仓行", "items": {"kind": "object", "fields": [
+                    {"name": "code", "type": "string", "cn": "证券代码"},
+                    {"name": "amount", "type": "float", "cn": "持仓量（股）"},
+                    {"name": "mkv", "type": "float", "cn": "持仓市值（元）"},
+                    {"name": "ratio", "type": "float", "cn": "占净值比（小数）"},
+                ]}},
+            ]}},
+            {"name": "profile", "type": "object", "cn": "产品档案块（公司/跟踪标的/费率）"},
+            {"name": "premium", "type": "object", "cn": "折溢价块", "items": {"kind": "object", "fields": [
+                {"name": "quote_date", "type": "string", "cn": "行情日"},
+                {"name": "nav_date", "type": "string", "cn": "净值日"},
+                {"name": "close", "type": "float", "cn": "收盘价（元）"},
+                {"name": "unit_nav", "type": "float", "cn": "单位净值（元）"},
+                {"name": "premium_pct", "type": "float", "cn": "折溢价率（小数）"},
+            ]}},
+            {"name": "asset", "type": "object", "cn": "资产配置块", "items": {"kind": "object", "fields": [
+                {"name": "date", "type": "string", "cn": "披露数据日"},
+                {"name": "stock_ratio", "type": "float", "cn": "股票占净值比（小数）"},
+                {"name": "bond_ratio", "type": "float", "cn": "债券占净值比（小数，未披露为 null）"},
+                {"name": "cash_ratio", "type": "float", "cn": "现金占净值比（小数）"},
+                {"name": "fund_ratio", "type": "float", "cn": "基金占净值比（小数，未披露为 null）"},
+                {"name": "other_ratio", "type": "float", "cn": "其他占净值比（小数）"},
+                {"name": "net_asset", "type": "float", "cn": "规模（元）"},
+            ]}},
+            {"name": "freshness", "type": "object", "cn": "新鲜度角标", "items": {"kind": "object", "fields": [
+                {"name": "nav_date", "type": "string", "cn": "净值数据日"},
+                {"name": "share_date", "type": "string", "cn": "份额数据日"},
+                {"name": "quote_date", "type": "string", "cn": "行情日"},
+                {"name": "portfolio_end_date", "type": "string", "cn": "持仓季截止日"},
+                {"name": "note", "type": "string", "cn": "新鲜度备注"},
+            ]}},
+        ],
+    },
+    ("etf", "nav"): {
+        "returns_shape": [
+            {"name": "symbol", "type": "string", "cn": "ETF 代码"},
+            {"name": "view", "type": "string", "cn": "视图标识（nav）"},
+            {"name": "latest", "type": "object", "cn": "最新净值（mode=latest）", "items": {"kind": "object", "fields": [
+                {"name": "date", "type": "string", "cn": "净值日"},
+                {"name": "unit_nav", "type": "float", "cn": "单位净值（元）"},
+                {"name": "accum_nav", "type": "float", "cn": "累计净值（元）"},
+                {"name": "adj_nav", "type": "float", "cn": "复权净值（元）"},
+            ]}},
+            {"name": "net_asset", "type": "object", "cn": "规模（元；latest 为 {date, net_asset} 期间 MAP，series 为近 N 期行）", "items": {"kind": "object", "fields": [
+                {"name": "date", "type": "string", "cn": "数据日"},
+                {"name": "net_asset", "type": "float", "cn": "规模（元）"},
+            ]}},
+        ],
+    },
+    ("etf", "share"): {
+        "returns_shape": [
+            {"name": "symbol", "type": "string", "cn": "ETF 代码"},
+            {"name": "view", "type": "string", "cn": "视图标识（share）"},
+            {"name": "date", "type": "string", "cn": "份额数据日"},
+            {"name": "fd_share", "type": "float", "cn": "份额（份；SDK 已由亿份换算）"},
+        ],
+    },
+    ("etf", "div"): {
+        "returns_shape": [
+            {"name": "symbol", "type": "string", "cn": "ETF 代码"},
+            {"name": "view", "type": "string", "cn": "视图标识（div）"},
+            {"name": "n", "type": "integer", "cn": "分红行数"},
+            {"name": "rows", "type": "array", "cn": "历史分红行（ann/record/ex/pay 四日期）", "items": {"kind": "object", "fields": [
+                {"name": "ann_date", "type": "string", "cn": "公告日"},
+                {"name": "record_date", "type": "string", "cn": "权益登记日"},
+                {"name": "ex_date", "type": "string", "cn": "除权日"},
+                {"name": "pay_date", "type": "string", "cn": "发放日"},
+                {"name": "div_cash", "type": "float", "cn": "每份分红（元）"},
+                {"name": "base_year", "type": "string", "cn": "分红年度"},
+                {"name": "div_proc", "type": "string", "cn": "分红进度"},
+            ]}},
+        ],
+    },
+    ("etf", "portfolio"): {
+        "returns_shape": [
+            {"name": "symbol", "type": "string", "cn": "ETF 代码"},
+            {"name": "view", "type": "string", "cn": "视图标识（portfolio）"},
+            {"name": "period", "type": "string", "cn": "披露季（如 2026Q3）"},
+            {"name": "ann_date", "type": "string", "cn": "公告日"},
+            {"name": "date", "type": "string", "cn": "持仓截止日"},
+            {"name": "holdings", "type": "array", "cn": "top10 持仓行（空数组=该季未披露，诚实缺省）", "items": {"kind": "object", "fields": [
+                {"name": "code", "type": "string", "cn": "证券代码"},
+                {"name": "amount", "type": "float", "cn": "持仓量（股）"},
+                {"name": "mkv", "type": "float", "cn": "持仓市值（元）"},
+                {"name": "ratio", "type": "float", "cn": "占净值比（小数）"},
+            ]}},
+        ],
+    },
+    ("etf", "premium"): {
+        "returns_shape": [
+            {"name": "symbol", "type": "string", "cn": "ETF 代码"},
+            {"name": "view", "type": "string", "cn": "视图标识（premium）"},
+            {"name": "quote_date", "type": "string", "cn": "行情日"},
+            {"name": "nav_date", "type": "string", "cn": "净值日"},
+            {"name": "close", "type": "float", "cn": "收盘价（元）"},
+            {"name": "unit_nav", "type": "float", "cn": "单位净值（元）"},
+            {"name": "premium_pct", "type": "float", "cn": "折溢价率（小数）"},
+        ],
+    },
+    ("etf", "asset"): {
+        "returns_shape": [
+            {"name": "symbol", "type": "string", "cn": "ETF 代码"},
+            {"name": "view", "type": "string", "cn": "视图标识（fund_asset）"},
+            {"name": "date", "type": "string", "cn": "披露数据日"},
+            {"name": "stock_ratio", "type": "float", "cn": "股票占净值比（小数）"},
+            {"name": "bond_ratio", "type": "float", "cn": "债券占净值比（小数，未披露为 null）"},
+            {"name": "cash_ratio", "type": "float", "cn": "现金占净值比（小数）"},
+            {"name": "fund_ratio", "type": "float", "cn": "基金占净值比（小数，未披露为 null）"},
+            {"name": "other_ratio", "type": "float", "cn": "其他占净值比（小数）"},
+            {"name": "net_asset", "type": "float", "cn": "规模（元）"},
+        ],
+    },
+    ("etf", "rank"): {
+        "returns_shape": [
+            {"name": "symbol", "type": "string", "cn": "ETF 代码"},
+            {"name": "view", "type": "string", "cn": "视图标识（etf_rank）"},
+            {"name": "as_of", "type": "string", "cn": "榜单数据日（4.26.0 由 asof 改名）"},
+            {"name": "avg_amount", "type": "float", "cn": "区间日均成交额（元）"},
+            {"name": "net_asset", "type": "float", "cn": "规模（元）"},
+            {"name": "premium_mean", "type": "float", "cn": "区间平均折溢价率（小数）"},
+            {"name": "flow_20", "type": "float", "cn": "近 20 日资金流（元）"},
+            {"name": "chg_w1", "type": "float", "cn": "近 1 周涨跌幅（小数）"},
+            {"name": "chg_m1", "type": "float", "cn": "近 1 月涨跌幅（小数）"},
+            {"name": "chg_m3", "type": "float", "cn": "近 3 月涨跌幅（小数）"},
+        ],
+    },
+    # ---- statements 附注两面：wtu/boundary + returns_shape ----
+    ("statements", "notes"): {
+        "when_to_use": [
+            "查某科目某报告期的财报附注明细（存货/固定资产/货币资金…）",
+            "附注原文数值对账（披露原值字符串，单位语义见 unit_note）",
+            "审计底稿的科目级证据定位",
+        ],
+        "boundary": ("A 股年报/半年报附注提取库（as-reported 穿透轨，≠认证三表口径）；"
+                     "code 认 53 码目录或中文名（note_codes() 可枚举）；缺省期=最近 4 个"
+                     "法定报告期候选点查、全 miss 诚实 found=false+hint（4.26.0 起"
+                     "不再回落 ≈29.5 万的全量扫描）；found=false 勿外推覆盖。"),
+        "returns_shape": [
+            {"name": "found", "type": "bool", "cn": "是否命中（sections 非空）"},
+            {"name": "code", "type": "string", "cn": "科目目录码"},
+            {"name": "cn", "type": "string", "cn": "科目中文名"},
+            {"name": "period", "type": "string", "cn": "报告期 YYYY-MM-DD（期次锚）"},
+            {"name": "source", "type": "string", "cn": "提取车道标识（值以返回为准）"},
+            {"name": "sections", "type": "array", "cn": "附注卡列表", "items": {"kind": "object", "fields": [
+                {"name": "title", "type": "string", "cn": "卡标题"},
+                {"name": "columns", "type": "array", "cn": "表头列目录", "items": {"kind": "object", "fields": [
+                    {"name": "key", "type": "string", "cn": "行键（对应 rows 的 c1..cN）"},
+                    {"name": "cn", "type": "string", "cn": "表头中文名"},
+                    {"name": "hdr", "type": "array", "cn": "披露原文表头（合并表头串）"},
+                ]}},
+                {"name": "rows", "type": "array", "cn": "附注行", "items": {"kind": "object", "fields": [
+                    {"name": "item", "type": "string", "cn": "项目（合计行 item==「合计」）"},
+                    {"name": "c1", "type": "string", "cn": "数值列 1（千分位字符串，表头见 columns）"},
+                    {"name": "c2", "type": "string", "cn": "数值列 2（千分位字符串）"},
+                    {"name": "c3", "type": "string", "cn": "数值列 3（千分位字符串）"},
+                    {"name": "c4", "type": "string", "cn": "数值列 4（千分位字符串）"},
+                    {"name": "c5", "type": "string", "cn": "数值列 5（千分位字符串）"},
+                    {"name": "c6", "type": "string", "cn": "数值列 6（千分位字符串）"},
+                    {"name": "row_type", "type": "string", "cn": "行型标记（上游不保证打 sum 标）"},
+                ]}},
+                {"name": "page", "type": "string", "cn": "披露页码"},
+                {"name": "table_id", "type": "string", "cn": "附注表指纹"},
+                {"name": "unit_note", "type": "string", "cn": "单位说明"},
+                {"name": "unit_scale", "type": "string", "cn": "量级说明"},
+            ]}},
+            {"name": "hint", "type": "string", "cn": "指引（目录无此 code / 全 miss 时给出，4.26.0）"},
+        ],
+    },
+    ("statements", "notes_index"): {
+        "when_to_use": [
+            "摸底某司全部已入库附注科目与期次（批量发现）",
+            "notes 点查前的覆盖核对（可选发现层，非前置）",
+            "附注库覆盖度盘点",
+        ],
+        "boundary": ("冷首查 ≈29.5 万 EC（2026-12-09 实测 294,885）、上游 memo 12h 内"
+                     "复跑 ≈1-20——勿循环/并发冷调；例行点查直接 notes() 显式传期即可。"),
+        "returns_shape": [
+            {"name": "code", "type": "string", "cn": "科目目录码（升序）"},
+            {"name": "cn", "type": "string", "cn": "科目中文名"},
+            {"name": "period", "type": "string", "cn": "报告期 YYYY-MM-DD（期内降序；期次锚）"},
+        ],
+    },
+    # ---- statements 其余五面：wtu/boundary（shape 见 BACKLOG 声明批）----
+    ("statements", "balance"): {
+        "when_to_use": [
+            "资产负债结构/杠杆/流动性分析",
+            "跨报告期的资产科目透视",
+            "合并 vs 母公司口径对照",
+        ],
+        "boundary": ("认证三表口径（fin_* 全市场宽表、披露原文科目、披露原币）；"
+                     "行={k, cn, vals:{期次:值}}，期次即 vals 键位（年报/季报档）；"
+                     "行内无披露时间戳（PIT 用 forecast.disclosure_rows 补）；"
+                     "quarter 档单窗口双视图省 1/4 成本。"),
+    },
+    ("statements", "income"): {
+        "when_to_use": [
+            "盈利能力/收入成本结构分析",
+            "跨期利润表科目透视",
+            "归母净利与扣非速查",
+        ],
+        "boundary": ("同 balance：认证三表口径、行={k, cn, vals:{期次:值}}、期次在 "
+                     "vals 键位；披露原币（CN=元）；period=quarter 单窗口双视图。"),
+    },
+    ("statements", "cashflow"): {
+        "when_to_use": [
+            "造血能力/利润质量分析",
+            "经营/投资/筹资现金流跨期透视",
+            "净现比速查",
+        ],
+        "boundary": ("同 balance：认证三表口径、期次在 vals 键位；披露原币；"
+                     "period=quarter 单窗口双视图。"),
+    },
+    ("statements", "indicators"): {
+        "when_to_use": [
+            "财务比率速查（ROE/毛利率/周转…）",
+            "跨票同指标横向对比",
+            "多期指标趋势",
+        ],
+        "boundary": ("主要指标宽表（hk/us 同构入口）；行={k, cn, vals:{期次:值}}；"
+                     "与三表同源但口径为主要指标表——对账以披露原文为准。"),
+    },
+    ("statements", "policies"): {
+        "when_to_use": [
+            "会计政策卡（21 族：折旧/收入确认/减值…）",
+            "跨期政策变更 diff（hist 不含 quote）",
+            "审计底稿政策段引用",
+        ],
+        "boundary": ("镜像专业版「会计政策」页；仅年报期；with_quote=False 整跳当期"
+                     "拉取（diff 场景最省）；hist 恒不含 quote 控体积；实测冷 ≈3.5-8 万 EC。"),
+    },
+    # ---- cbond 四面：wtu/boundary ----
+    ("cbond", "daily"): {
+        "when_to_use": [
+            "可转债日更事实包（面板+条款事件+榜单一次取全）",
+            "双低/溢价/余量等榜单与散点底表",
+            "成稿动线的取数第一步",
+        ],
+        "boundary": ("budget 缺省 60 单期请求上限（重参数；成本随 budget 线性）；"
+                     "每个 fact 自带 as_of+sources（包级 as_of/date=快照日，4.26.0）；"
+                     "空域诚实空态不缓存；coverage.requests_made 可审计请求数。"),
+    },
+    ("cbond", "article"): {
+        "when_to_use": [
+            "把 daily() 事实包写成源稿+公众号稿",
+            "日更内容流水线第二步",
+        ],
+        "boundary": ("纯本地 CPU（0 EC）；数字只从 payload 拷贝、缺条目抛 LookupError"
+                     "（不补猜测值）；入参 payload= daily() 事实包（示例见 cbond ns 页级块）。"),
+    },
+    ("cbond", "figures"): {
+        "when_to_use": [
+            "出当期图（双低表格/散点/价格通道）",
+            "日更内容流水线第三步",
+        ],
+        "boundary": ("需 wmshare[figures]（matplotlib）；纯本地 0 EC；入参 payload+out_dir"
+                     "（示例见 cbond ns 页级块）。"),
+    },
+    ("cbond", "report"): {
+        "when_to_use": [
+            "一键日更成稿（daily→article→figures 单跳）",
+            "免两跳动线的日常运行入口",
+        ],
+        "boundary": ("EC ≈daily() 一期（成稿/出图本地不计）；返回 {payload, article,"
+                     " figures, date, as_of, campaign}（as_of=数据截止日，4.26.0）；"
+                     "需要 matplotlib；budget 语义同 daily。"),
+    },
+    # ---- backtest / index.bars / kline.adj_factor / dividend.diagnose ----
+    ("backtest", "run"): {
+        "when_to_use": [
+            "单股均线金叉死叉回测",
+            "估值阈值买卖规则回测（pe 规则，≤3 年）",
+            "策略想法的快速验证",
+        ],
+        "boundary": ("begin/end 必传（不给区间拉全历史 ≈40 万 EC——UsageError 已拦）；"
+                     "T+1、手数 100、费率口径见返回 caliber；估值规则走 "
+                     "valuation.hist_stats（≤3 年）；本地撮合不计 EC、取数按区间根数计费。"),
+    },
+    ("index", "bars"): {
+        "when_to_use": [
+            "指数周/月 K 线（上游只有日线，SDK 侧重采样）",
+            "长周期指数趋势观察",
+            "估值分位的低价周期对齐",
+        ],
+        "boundary": ("key 先 cli.index.keys() 枚举；freq 只支持 W/M（date 为周期内最后"
+                     "交易日，收盘口径）；成本=日 K 行模型（W≈5/M≈21 交易日每期，见"
+                     " estimate_cost）；重采样本地不计费。"),
+    },
+    ("kline", "adj_factor"): {
+        "when_to_use": [
+            "累计复权因子（hfq/不复权收盘之比）",
+            "自定义复权口径的因子底表",
+            "分红除权事件日核对",
+        ],
+        "boundary": ("行 {date, factor}（date 升序）；最近一日 factor 恒为 1（最新价"
+                     "不复权）；美股回退 qfq 第三腿（口径差异见 docstring）；两次日 K "
+                     "取数 ≈2×行数×60~75 EC。"),
+        "returns_shape": [
+            {"name": "date", "type": "string", "cn": "交易日（升序）"},
+            {"name": "factor", "type": "float", "cn": "累计复权因子（最近一日恒为 1，无量纲）"},
+        ],
+    },
+    ("dividend", "diagnose"): {
+        "when_to_use": [
+            "收息股四维评分（持续性/股底/成长/安全）",
+            "批量标的收息质量筛查",
+            "评分拆解（score.parts/floor_explain/rank/flags）",
+        ],
+        "boundary": ("原生批量（勿逐票循环）；deep 档带分红史 ≈28k EC/票；信封 as_of "
+                     "恒空串（计算快照无单一数据截止日，诚实不冒充）；静态下限复原与"
+                     "硬修正透传见 docstring。"),
+    },
+}
+for _ck, _contract in _COMPOSITE_CONTRACT_4260.items():
+    DOC_SPEC.setdefault(_ck, {}).update(_contract)
 
 # 类型化门面（生成层）：目录命名空间的完整类型签名；运行时仍走 client.call()。
 from wmshare.api._generated import NAMESPACES as GENERATED_NAMESPACES  # noqa: E402

@@ -34,7 +34,7 @@ CASES = [
     ("equity.query_holdernum_history", {"limit": 8}, 780, 2_160, "measured"),
     ("metric.history", {"codes": ["$PE_TTM"], "periods": 10}, 920, 1_210, "measured"),
     # chain3
-    ("statements.notes", {"period": "2024-12-31"}, 8_000, 30_000, "measured"),
+    ("statements.notes", {"period": "2024-12-31"}, 5_000, 30_000, "measured"),
     ("board.moneyflow", {"src": "dc"}, 185, 54_000, "measured"),
     # chain4
     ("futures.bars", {"limit": 21}, 135, 2_836, "measured"),
