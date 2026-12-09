@@ -9,6 +9,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.28.0] - 2026-12-09
+
+**专业版页面补口批：龙虎榜席位明细上公开面 + `indicator.history` 拦截当前时点快照码**
+
+### Added
+
+- **`cli.toplist.seats_by_date(trade_date, limit=None)`** — 指定交易日的龙虎榜
+  席位（营业部）明细。上游席位明细集合自 2012-01-04 起有数据、单日 ≈870 行，
+  此前被登记为内部 helper 导致用户面不可达（而 `toplist.by_date` 的适用场景里
+  早已写着「席位买卖明细」「游资动向」，属目录承诺但取不到）。一行 = 一席位
+  一侧（同席位买卖各一行，单席位净额需按 `exalter` 自聚合）。
+- **`cli.toplist.seats_by_symbol(symbol, limit=100)`** — 单票席位明细历史；
+  单次上限 200 行（逐行收集按长度计费、超线性，超限受控报错不静默截断）。
+- 两面均做客户端字段投影：`trade_date`→`date`(ISO)、带交易所后缀的代码字段→
+  `symbol`(6 位裸码)、`side` `"0"/"1"`→`"buy"/"sell"`；率字段由目录 `units`
+  声明 `percent` 驱动 `apply_units` 换算（全库单一口径）。`_raw=True` 跳过投影。
+- `examples/48_company_research_flow.py` — 公司基本面研究动线（估值位置 →
+  盈利质量与成长 → 季报轴 → 同业坐标 → 资金面），覆盖分位锚定 vs 序列锚定的
+  区别与席位面/榜单面的分工。
+
+### Fixed
+
+- **`cli.indicator.history` 拦截当前时点快照码（静默错数据）**：`period=snapshot`
+  的码（如 `$ROI_NERAST_1`，上游钉在最新交易日求值）多期取数会**逐期返回同一个
+  常数**且无任何告警。上游 `hist_deny_reason` 只按码名前缀拦
+  `_LAST`/`PCT_`/`FC_`/`DCF2`/`ID_`/`_AVG*`，覆盖不到这批；现按 taxonomy 的
+  `period` 锚判定，一处收口全部快照码。报告期滑动码（`$TR_SQ`/`$PE_TTM`/
+  `$ROE_TTM`）不受影响。
+
+### Docs
+
+- GUIDE 新增「两个会误导的口径：PEG 与 DCF」：`$PEG_NP`/`$PEG_DPPR` 的增速腿取自
+  一致预期（`$FC_NP_CAGR3`）属**前瞻型**，不可用于历史回测；`$DCF2*` 的两段式
+  参数在服务端**写死**（3 年 / 15% / 2.5% / 10%），只能同假设下横比、不能当
+  估值结论。
+- `market.toplist` 域：删除「席位明细上游无落库，不提供按席位查询」的错误声明
+  （事实错误，已由本次收编纠正），并修正 `by_date`/`by_symbol` 的适用场景措辞
+  （汇总额 vs 逐席位明细）。
+
 ## [4.27.0] - 2026-12-09
 
 **文档可信度门禁 + 北交所换码 canonical（新增 `canonical` 字段与执行门禁；无签名/口径变更）**
@@ -109,45 +148,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `test_readme_documents_inventory_reconciliation` 改为校验「差额各段之和 ==
   inventory − 对外」，不再要求单一段落写死「N 个 internal helper」——差额构成
   会随上游变动（internal helper + 待收编公开面），写死会逼人改测试。
-
-## [4.26.2] - 2026-12-09
-
-**专业版页面补口批：龙虎榜席位明细上公开面 + `indicator.history` 拦截当前时点快照码**
-
-### Added
-
-- **`cli.toplist.seats_by_date(trade_date, limit=None)`** — 指定交易日的龙虎榜
-  席位（营业部）明细。上游席位明细集合自 2012-01-04 起有数据、单日 ≈870 行，
-  此前被登记为内部 helper 导致用户面不可达（而 `toplist.by_date` 的适用场景里
-  早已写着「席位买卖明细」「游资动向」，属目录承诺但取不到）。一行 = 一席位
-  一侧（同席位买卖各一行，单席位净额需按 `exalter` 自聚合）。
-- **`cli.toplist.seats_by_symbol(symbol, limit=100)`** — 单票席位明细历史；
-  单次上限 200 行（逐行收集按长度计费、超线性，超限受控报错不静默截断）。
-- 两面均做客户端字段投影：`trade_date`→`date`(ISO)、带交易所后缀的代码字段→
-  `symbol`(6 位裸码)、`side` `"0"/"1"`→`"buy"/"sell"`；率字段由目录 `units`
-  声明 `percent` 驱动 `apply_units` 换算（全库单一口径）。`_raw=True` 跳过投影。
-- `examples/48_company_research_flow.py` — 公司基本面研究动线（估值位置 →
-  盈利质量与成长 → 季报轴 → 同业坐标 → 资金面），覆盖分位锚定 vs 序列锚定的
-  区别与席位面/榜单面的分工。
-
-### Fixed
-
-- **`cli.indicator.history` 拦截当前时点快照码（静默错数据）**：`period=snapshot`
-  的码（如 `$ROI_NERAST_1`，上游钉在最新交易日求值）多期取数会**逐期返回同一个
-  常数**且无任何告警。上游 `hist_deny_reason` 只按码名前缀拦
-  `_LAST`/`PCT_`/`FC_`/`DCF2`/`ID_`/`_AVG*`，覆盖不到这批；现按 taxonomy 的
-  `period` 锚判定，一处收口全部快照码。报告期滑动码（`$TR_SQ`/`$PE_TTM`/
-  `$ROE_TTM`）不受影响。
-
-### Docs
-
-- GUIDE 新增「两个会误导的口径：PEG 与 DCF」：`$PEG_NP`/`$PEG_DPPR` 的增速腿取自
-  一致预期（`$FC_NP_CAGR3`）属**前瞻型**，不可用于历史回测；`$DCF2*` 的两段式
-  参数在服务端**写死**（3 年 / 15% / 2.5% / 10%），只能同假设下横比、不能当
-  估值结论。
-- `market.toplist` 域：删除「席位明细上游无落库，不提供按席位查询」的错误声明
-  （事实错误，已由本次收编纠正），并修正 `by_date`/`by_symbol` 的适用场景措辞
-  （汇总额 vs 逐席位明细）。
 
 ## [4.26.1] - 2026-12-09
 
