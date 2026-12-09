@@ -83,7 +83,7 @@ and the README section on batch fetching.
 
 ## Find an indicator code
 
-- Browse the offline catalog: `cat.search("股息")` / `cat.metric(code)` after
+- Browse the built-in interface catalog: `cat.search("dividend")` / `cat.metric(code)` after
   `cat = cli.catalog` — codes are verified before use (`cat.metric` returns
   `None` for unknown codes; the screener raises with a `cat.search` hint).
 - Full navigation: [docs/INDICATORS.md](INDICATORS.md) (Chinese) — all 2,990 codes
@@ -115,7 +115,7 @@ The in-depth documentation is in Chinese:
 [GUIDE.md](GUIDE.md) (task recipes, batching, troubleshooting) ·
 [INDICATORS.md](INDICATORS.md) (indicator catalog) ·
 [API.md](API.md) (249 core endpoints) ·
-[examples/](../examples/README.md) (46 runnable numbered examples: guest access
+[examples/](../examples/README.md) (47 runnable numbered examples: guest access
 by default, 4 fully offline) ·
 [AGENTS.md](../AGENTS.md) and
 [SKILL.md](../src/wmshare/skills/wmshare/SKILL.md) for agent integration.

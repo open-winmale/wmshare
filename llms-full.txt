@@ -168,14 +168,14 @@
 
 > **经过治理的数据，才是 AI 时代的资产；未经治理的数据，是垃圾资产。**
 > wmshare 把 A股 / 港股 / 美股的一手披露数据治理成这样的资产：口径统一、单位可校验、
-> 指标服务端算好、目录离线可查——AI 和人都能直接引用而不必先怀疑数字。
+> 指标服务端算好、接口一查就用——AI 和人都能直接引用而不必先怀疑数字。
 
 [![PyPI](https://img.shields.io/pypi/v/wmshare)](https://pypi.org/project/wmshare/) [![Python](https://img.shields.io/pypi/pyversions/wmshare)](https://pypi.org/project/wmshare/) [![CI](https://github.com/open-winmale/wmshare/actions/workflows/ci.yml/badge.svg)](https://github.com/open-winmale/wmshare/actions/workflows/ci.yml) [![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue)](https://raw.githubusercontent.com/open-winmale/wmshare/main/LICENSE)
 
 > **English TL;DR** — `wmshare` is a BSD-3-Clause Python SDK for China A-share / Hong Kong / US
 > market data: k-line, intraday, money flow, statements, screener, whole-market batch, and
 > **2,990 server-precomputed metrics** (percentile ranks, multi-window averages, industry-relative
-> ranks — no DIY computation). Ships an offline catalog, data guards and AI skill. **No sign-up**
+> ranks — no DIY computation). Ships a searchable interface catalog, data guards and AI skill. **No sign-up**
 > needed: `wmshare.Client.from_env()` auto-falls-back to free guest access (real data).
 > **Install**: `pip install wmshare`. **Full English quickstart**: [docs/QUICKSTART_EN.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/QUICKSTART_EN.md).
 
@@ -239,7 +239,7 @@
 
 ## 包含什么数据
 
-随包离线目录：**34 个数据域 · 455 个底层函数 · 2990 个指标代码**
+内置接口目录：**34 个数据域 · 455 个底层函数 · 2990 个指标代码**
 （上游 inventory 477 = 455 对外 + 22 个 internal helper）；友好层 **249 个核心接口**，
 按使用视角组织为 11 个指标组、78 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
@@ -334,7 +334,7 @@ print(cli.screener.index_breadth_summary()["total"])   # 5685
 安装 `pip install wmshare`；国内直连不稳时换源：
 `pip install -i https://pypi.tuna.tsinghua.edu.cn/simple wmshare`。
 
-**第 2 步 · 查目录再写代码**——函数名、参数、指标码都在离线目录里，查得到才写得对：
+**第 2 步 · 查目录再写代码**——函数名、参数、指标码都在内置接口目录里，查得到才写得对：
 
 ```python
 import wmshare
@@ -359,7 +359,7 @@ export WMSHARE_CLIENT_ID=<AppId> WMSHARE_CLIENT_SECRET=<API Key>   # 方式一�
 import wmshare
 
 cli = wmshare.Client.from_env()
-print(cli.cost_estimate("kline.bars", {"symbol": "600519", "n": 30}))
+print(cli.cost_estimate("kline.bars", symbol="600519", n=30))
 ```
 
 **第 5 步 · 不写 Python 也能出成品**——装完即得 `wmshare` 命令，四个任务动词直出
@@ -403,7 +403,7 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
 
 - **先查目录再写代码**：`python3 -c "import wmshare; print(wmshare.load().search('股息'))"`
 - **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 273 个 friendly API**
-  （247 登记 + 24 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
+  （249 登记 + 24 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
   配置：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`
   （提示后粘贴 API Key，`wmshare-mcp doctor` 体检）；最小配置
   `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。接入路径见 [AI.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)。
@@ -441,7 +441,7 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
 
 ---
 name: wmshare
-description: 用 wmshare Python SDK 或本地 MCP server 取 A 股数据：K 线（三种复权）、盘中快照、1 分钟分时、资金流、三大报表、2990 个指标码、选股筛选与全市场涨跌全景、分红、公告、公司档案。配置开放平台凭证后即可取数；随包离线目录可编程查询，指标码/函数名先查目录、禁止臆造。用户要 A 股行情/财务/指标/选股/分红/公告数据时用本 skill，即使用户没点名 wmshare。
+description: 用 wmshare Python SDK 或本地 MCP server 取 A 股数据：K 线（三种复权）、盘中快照、1 分钟分时、资金流、三大报表、2990 个指标码、选股筛选与全市场涨跌全景、分红、公告、公司档案。配置开放平台凭证后即可取数；内置接口目录可编程查询，指标码/函数名先查目录、禁止臆造。用户要 A 股行情/财务/指标/选股/分红/公告数据时用本 skill，即使用户没点名 wmshare。
 when_to_use: 用户需要 A 股个股或全市场数据（价格、财务、指标、筛选、分红、公告）来回答问题、做分析或写代码时。
 ---
 
@@ -512,8 +512,8 @@ wmshare-mcp doctor
 
 ## 3. 目录先行（防臆造，AI 最重要的纪律）
 
-**指标码、函数名、参数必须先查离线目录，禁止编造 `$XXX` 码或猜函数名**。
-目录随包分发、纯本地读文件、零网络：
+**指标码、函数名、参数必须先查内置接口目录，禁止编造 `$XXX` 码或猜函数名**。
+目录随 SDK 提供、本地查询不耗额度：
 
 ```python
 import wmshare
@@ -735,7 +735,7 @@ export WMSHARE_CLIENT_ID=<AppId> WMSHARE_CLIENT_SECRET=<API Key>
 
 ### 2.2 目录先行（防臆造）
 
-指标码、函数名、参数**先查离线目录**（随包分发、纯本地、零网络零额度），禁止编造：
+指标码、函数名、参数**先查内置接口目录**（本地查询、不消耗额度），禁止编造：
 
 ```python
 import wmshare
@@ -1471,8 +1471,8 @@ poller.start()               # 或切后台：daemon 线程定时轮询；退出
 
 - **和直接下交易所数据比，图什么？** 目录先行 + 单位统一 + 数据守护 + 批量限流治理——
   取数正确性的工程问题 SDK 替你管了。
-- **数据能离线吗？** 目录（377 个函数/2990 个指标码/代码表）随包离线；行情财报数据在云端，
-  需凭证与额度。
+- **数据能离线吗？** 不能。行情、财报等数据全部在云端，需凭证与额度（免注册试用有共享额度）；
+  本地只提供可查询的接口清单（455 个函数/2990 个指标码/代码表），供写代码前核对，不含数据。
 - **支持哪些 Python？** ≥3.11（3.10 已 EOL，1.19.0 起不再支持）；pandas 自 2.0 起为核心依赖。
 - **怎么贡献/报漏洞？** 见 [CONTRIBUTING](https://raw.githubusercontent.com/open-winmale/wmshare/main/CONTRIBUTING.md) 与 [SECURITY](https://raw.githubusercontent.com/open-winmale/wmshare/main/SECURITY.md)；
   agent 贡献者另见 [AGENTS.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/AGENTS.md)。
@@ -1484,7 +1484,7 @@ poller.start()               # 或切后台：daemon 线程定时轮询；退出
 # 三大方案：财报解读 / 可转债全景 / 股息全景
 
 > 三个高频投研场景的完整取数方案。每节给「数据面 → 分步流程 → 产出物 → EC 量级 →
-> 口径坑位 → 可运行示例」六段，命令与指标码均可先经离线目录核对：
+> 口径坑位 → 可运行示例」六段，命令与指标码均可先经内置接口目录核对：
 >
 > ```python
 > import wmshare
@@ -1863,7 +1863,7 @@ cp -r "$(python3 -c 'import wmshare; print(wmshare.skill_dir())')" ~/.agents/ski
 
 ```text
 你将帮我用 wmshare（Python 财经数据 SDK，覆盖 A/港/美）写取数与分析代码。规则：
-1. 目录先行：任何指标码/函数名/参数先查离线目录（wmshare.load() 后 cat.search /
+1. 目录先行：任何指标码/函数名/参数先查内置接口目录（wmshare.load() 后 cat.search /
    cat.function），禁止凭记忆编造；
 2. 单位铁律：比率/涨跌幅/分位一律小数（0.0396 = 3.96%、0.42 = 42% 分位），金额=元、
    量=股，不要做二次换算；宽度接口的 *_pct 2.0 起也是小数（1.x 百分数例外已移除）；

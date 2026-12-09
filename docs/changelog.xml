@@ -8,6 +8,21 @@
     <lastBuildDate>Wed, 09 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.26.1 (2026-12-09)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.26.1</link>
+      <guid isPermaLink="false">wmshare:4.26.1</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Changed
+- 派生文档 `llms-full.txt` / `docs/changelog.xml` 等随源文档重生成，无漂移。
+
+Fixed
+- **外部文档去除误导性「离线目录」表述**：`README.md`、英文快速入门、GUIDE、 AI/SOLUTIONS 文档与随包 Skill 统一改为「内置接口目录」；FAQ「数据能离线吗」 明确回答「不能，行情财报全部在云端」，本地只提供可查询的接口清单。 消除外部读者把「离线目录」误读为「数据可离线」的风险。
+- **数字纠错**：英文快速入门示例数 46→47（实测 47 个编号示例）；README friendly API 登记数 247→249（249 核心 + 24 组合 = 273）；GUIDE FAQ 函数数 377→455（与 README 对外口径一致）。
+- **README 成本估算示例修正**：`cost_estimate(&quot;kline.bars&quot;, {...})` 改为关键字参数 `cost_estimate(&quot;kline.bars&quot;, symbol=..., n=...)`，与真实签名 `(name, /, **params)` 一致——原写法照抄会 `TypeError`。
+- **测试 mock 与真实签名对齐**：`tests/test_docs.py` 的 `ReadmeClient.cost_estimate` 改为 `(name, /, **params)` 同形签名，避免 README 代码块执行测试误报。
+- 英文快速入门的示例查询词 `&quot;股息&quot;`→`&quot;dividend&quot;`，与英文文档语境一致。</description>
+    </item>
+    <item>
       <title>wmshare 4.26.0 (2026-12-09)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.26.0</link>
       <guid isPermaLink="false">wmshare:4.26.0</guid>
@@ -311,21 +326,6 @@ Fixed
 - MCP `wmshare_market` 新 action：`board/highlow`（hi60 榜）与 `board/highlow_low`（lo60 榜），`n`=每页行数（钳 1–100）。
 - 实拍样本 `api_pack_samples.json` +1（241/241，ec=1866 @hi60 size=20）； live 冒烟 +1（position 界 / 缺省排序方向 / 52 周显式拒绝）；质量棘轮 `_ANCHOR_BASELINE` 锁 `board.highlow`；示例 `41_board_highlow.py` （含轮询姿势与 NaN 安全打印，课程表 40→41）。
 - docs/LIMITS §1：`board.highlow` 单次 100/页、`data.total` 7,000 帽、 52 周拒绝语义登记。</description>
-    </item>
-    <item>
-      <title>wmshare 4.15.1 (2026-12-04)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.15.1</link>
-      <guid isPermaLink="false">wmshare:4.15.1</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- 四个 SDK 运行时行级不变量 checker（违例抛 `DataError`，缺值行跳过）： `hsgt_identity`（north=hgt+sgt / south=ggt_ss+ggt_sz，容差 1.5 万元=源端舍入残差）、 `mf_market_identity`（net=elg+lg）、`breadth_alive`（alive=up+down+flat）、 `price_step_change`（change≈(price-prev)/prev）——分别在四域 yaml 声明执法。
-- `board` 纳入离线样本日期方向契约（`ASC_CONTRACT_NS`）；质量棘轮 `_ANCHOR_BASELINE` 延伸至本波 7 个新接口（数值锚点只增不减）。
-- 新增 `tests/test_data_invariants.py`（4 checker × 正反例 11 用例）；live 测试补 恒等式断言与「个股池 ↔ 广度表同源对账」。
-- 涨跌停个股池、转股结果两张集合补入 STATS_CHECKS （DATA_CALENDAR 156→158）；财经日历 `warn_days=1` T+1 预警（源端当日行晚间才 可取，12-03 22:00 run 漏 132 行已手动回补）；事件表补 `bond_announce_idx` 索引。
-
-Fixed
-- **`cbond.price_steps` 台阶缺口**（独立对拍发现）：纯转股结果公告采样在停转股期 整段缺失（实测 123215 复牌大修 19.19→12.0 无台阶）。script v2 双源合并——cb_share 骨架（18 年）+ 公告事件链覆盖层（2025-10 起 price_adj/reset 逐事件精确）， 同日事件优先；行补 `src` 列。
-- **`moneyflow.hsgt` 上游单日异常如实标注**：2024-07-08 north 与 hgt+sgt 自身不符 （差 2,018.62 百万，1/2,327 天），原值照录并登记 notes。</description>
     </item>
   </channel>
 </rss>

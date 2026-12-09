@@ -600,11 +600,11 @@ class ReadmeClient:
     def from_env(cls, *a, **k):
         return cls()
 
-    def cost_estimate(self, name, params=None, **kw):
-        # 真实 Client 的离线成本估算（纯本地模型，不发请求）：README 用它教「先估后取」
+    def cost_estimate(self, name, /, **params):
+        # 与真实 Client.cost_estimate(name, /, **params) 同形：README 用它教「先估后取」
         from wmshare.client import estimate_cost
 
-        return estimate_cost(name, params or {}, **kw)
+        return estimate_cost(name, params)
 
     def call(self, name, **kw):
         return []

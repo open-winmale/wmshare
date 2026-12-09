@@ -9,6 +9,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.26.1] - 2026-12-09
+
+**文档口径修订版：外部文档去除「离线目录」误导表述 + 数字/示例纠错（无接口与数据变更）**
+
+### Fixed
+
+- **外部文档去除误导性「离线目录」表述**：`README.md`、英文快速入门、GUIDE、
+  AI/SOLUTIONS 文档与随包 Skill 统一改为「内置接口目录」；FAQ「数据能离线吗」
+  明确回答「不能，行情财报全部在云端」，本地只提供可查询的接口清单。
+  消除外部读者把「离线目录」误读为「数据可离线」的风险。
+- **数字纠错**：英文快速入门示例数 46→47（实测 47 个编号示例）；README
+  friendly API 登记数 247→249（249 核心 + 24 组合 = 273）；GUIDE FAQ 函数数
+  377→455（与 README 对外口径一致）。
+- **README 成本估算示例修正**：`cost_estimate("kline.bars", {...})` 改为关键字参数
+  `cost_estimate("kline.bars", symbol=..., n=...)`，与真实签名 `(name, /, **params)`
+  一致——原写法照抄会 `TypeError`。
+- **测试 mock 与真实签名对齐**：`tests/test_docs.py` 的 `ReadmeClient.cost_estimate`
+  改为 `(name, /, **params)` 同形签名，避免 README 代码块执行测试误报。
+- 英文快速入门的示例查询词 `"股息"`→`"dividend"`，与英文文档语境一致。
+
+### Changed
+
+- 派生文档 `llms-full.txt` / `docs/changelog.xml` 等随源文档重生成，无漂移。
+
 ## [4.26.0] - 2026-12-09
 
 **接口设计对标重整批：组合面字段级契约 + 附注族成本整形 + 锚点三分法 + 全量重审**

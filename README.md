@@ -2,14 +2,14 @@
 
 > **经过治理的数据，才是 AI 时代的资产；未经治理的数据，是垃圾资产。**
 > wmshare 把 A股 / 港股 / 美股的一手披露数据治理成这样的资产：口径统一、单位可校验、
-> 指标服务端算好、目录离线可查——AI 和人都能直接引用而不必先怀疑数字。
+> 指标服务端算好、接口一查就用——AI 和人都能直接引用而不必先怀疑数字。
 
 [![PyPI](https://img.shields.io/pypi/v/wmshare)](https://pypi.org/project/wmshare/) [![Python](https://img.shields.io/pypi/pyversions/wmshare)](https://pypi.org/project/wmshare/) [![CI](https://github.com/open-winmale/wmshare/actions/workflows/ci.yml/badge.svg)](https://github.com/open-winmale/wmshare/actions/workflows/ci.yml) [![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue)](LICENSE)
 
 > **English TL;DR** — `wmshare` is a BSD-3-Clause Python SDK for China A-share / Hong Kong / US
 > market data: k-line, intraday, money flow, statements, screener, whole-market batch, and
 > **2,990 server-precomputed metrics** (percentile ranks, multi-window averages, industry-relative
-> ranks — no DIY computation). Ships an offline catalog, data guards and AI skill. **No sign-up**
+> ranks — no DIY computation). Ships a searchable interface catalog, data guards and AI skill. **No sign-up**
 > needed: `wmshare.Client.from_env()` auto-falls-back to free guest access (real data).
 > **Install**: `pip install wmshare`. **Full English quickstart**: [docs/QUICKSTART_EN.md](docs/QUICKSTART_EN.md).
 
@@ -73,7 +73,7 @@
 
 ## 包含什么数据
 
-随包离线目录：**34 个数据域 · 455 个底层函数 · 2990 个指标代码**
+内置接口目录：**34 个数据域 · 455 个底层函数 · 2990 个指标代码**
 （上游 inventory 477 = 455 对外 + 22 个 internal helper）；友好层 **249 个核心接口**，
 按使用视角组织为 11 个指标组、78 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
@@ -168,7 +168,7 @@ print(cli.screener.index_breadth_summary()["total"])   # 5685
 安装 `pip install wmshare`；国内直连不稳时换源：
 `pip install -i https://pypi.tuna.tsinghua.edu.cn/simple wmshare`。
 
-**第 2 步 · 查目录再写代码**——函数名、参数、指标码都在离线目录里，查得到才写得对：
+**第 2 步 · 查目录再写代码**——函数名、参数、指标码都在内置接口目录里，查得到才写得对：
 
 ```python
 import wmshare
@@ -193,7 +193,7 @@ export WMSHARE_CLIENT_ID=<AppId> WMSHARE_CLIENT_SECRET=<API Key>   # 方式一�
 import wmshare
 
 cli = wmshare.Client.from_env()
-print(cli.cost_estimate("kline.bars", {"symbol": "600519", "n": 30}))
+print(cli.cost_estimate("kline.bars", symbol="600519", n=30))
 ```
 
 **第 5 步 · 不写 Python 也能出成品**——装完即得 `wmshare` 命令，四个任务动词直出
@@ -237,7 +237,7 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
 
 - **先查目录再写代码**：`python3 -c "import wmshare; print(wmshare.load().search('股息'))"`
 - **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 273 个 friendly API**
-  （247 登记 + 24 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
+  （249 登记 + 24 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
   配置：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`
   （提示后粘贴 API Key，`wmshare-mcp doctor` 体检）；最小配置
   `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。接入路径见 [AI.md](docs/AI.md)。

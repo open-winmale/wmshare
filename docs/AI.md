@@ -100,7 +100,7 @@ cp -r "$(python3 -c 'import wmshare; print(wmshare.skill_dir())')" ~/.agents/ski
 
 ```text
 你将帮我用 wmshare（Python 财经数据 SDK，覆盖 A/港/美）写取数与分析代码。规则：
-1. 目录先行：任何指标码/函数名/参数先查离线目录（wmshare.load() 后 cat.search /
+1. 目录先行：任何指标码/函数名/参数先查内置接口目录（wmshare.load() 后 cat.search /
    cat.function），禁止凭记忆编造；
 2. 单位铁律：比率/涨跌幅/分位一律小数（0.0396 = 3.96%、0.42 = 42% 分位），金额=元、
    量=股，不要做二次换算；宽度接口的 *_pct 2.0 起也是小数（1.x 百分数例外已移除）；
