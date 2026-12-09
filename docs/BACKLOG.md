@@ -70,9 +70,11 @@ API.md 重复的段落），否则只能再提额。提额须在 `tools/gen_llms
 3. **`employee/wm-product/catalog.json`** 76 条脚本路径明文（公开 pack）。均为入口脚本
    （`assets/pages/**`、`web_echo/**`），不含 `sys/**` 实现文件，风险可控；若要彻底收口
    可改 opaque capability id。
-4. **observe → enforce 切换**：需先跑一轮全量回归确认零误杀（重点：12 个公告类指标
-   `$NO_REDUCTION_*` / `$HAS_BUYBACK_*` 走 memo 求值豁免；notice / pdf_doc / rptdom /
-   skillhub 借道链）。切换只改 `sys/raw_access.json` 的 `mode`，30s 热重载。
+4. ~~**observe → enforce 切换**~~ **已完成（2026-12-09）**：`sys/raw_access.json` 切
+   `mode: enforce` 并同步服务器（`/datanas/winmale/scripts`，test/prod 共用）。切换前对拍
+   零漏登（37 实测读取文件 vs 39 授权条目、路径全部存在）。test + prod 双环境 17 项验证
+   全绿（红线 9 拒 / 业务 8 通），跨请求隔离 3 轮交替无泄漏。回滚点：服务器
+   `/tmp/raw_access.json.bak-*`，或把 mode 改回 `observe`（30s 热重载生效）。
 5. **`store.insert/update/upsert` 不在本次闸门内**（走 `storeWriteGranted` 另一套
    capability 判定），如需对称管控另批评估。
 
