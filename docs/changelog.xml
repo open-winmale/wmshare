@@ -8,6 +8,24 @@
     <lastBuildDate>Wed, 09 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.27.0 (2026-12-09)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.27.0</link>
+      <guid isPermaLink="false">wmshare:4.27.0</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **文档代码块双闸门禁**（`tests/test_docs_code_blocks.py`）： - **语法闸**：README / `docs/GUIDE.md` / `docs/SOLUTIONS.md` / `docs/QUICKSTART_EN.md` / `docs/AI.md` 的每个 ```python 块都过 `ast.parse(feature_version=(3, 11))`。 - **执行闸**：默认用离线回放夹具执行，跑不通必须写 `# noexec: &lt;可复核理由&gt;` 显式豁免（拒绝「懒得修」式敷衍：理由 &lt;8 字即失败）。回放夹具未覆盖的块 不算示例错，登记在 `test_fixture_gap_blocks_are_ratcheted` 的 baseline， **只降不增**。 - 门禁强制 patch `wmshare.Client.from_env()`：文档示例普遍写 `wmshare.Client.from_env()`，只注入 `cli` 会让它们构造真实客户端直接联网 （实测把免费档每小时配额打爆，HTTP 429）——测试绝不联网。
+- **`symbols_search` / `symbol()` 新增 `canonical`**（仅命中已换码标的时出现）： 北交所 2025-10 起 `43/83/87xxx` → `92xxxx`（247 对，**映射非尾 4 规则**）。 随包代码表是与生产同源的冻结快照兜底、有意保留旧码行，故离线检索到的是旧码； 返回 `canonical` 让调用方拿到可用于取数的现行码。
+- **随包 `_catalog/symbols/merged.cn.json`**：247 对旧→新对照，数据源与生产同源 （`ref_info.data.acode`），由维护者同步。文件缺失/损坏时降级为「不提供 canonical」，不让目录检索失败。
+- **`docs/GUIDE.md` §2.2、随包 Skill §3** 补「北交所换码：取数用 canonical」 说明。
+
+Fixed
+- **文档示例：DataFrame 当 dict 取值（4 处，照抄必报错）** - `docs/GUIDE.md`：`cli.stocks.list()` 返回 DataFrame，示例写 `rows[0]` （→ `KeyError: 0`），改 `rows.iloc[0].to_dict()`。 - `docs/GUIDE.md`：`[r[&quot;symbol&quot;] for r in cli.stocks.list()]` 迭代 DataFrame 得到的是列名，改 `cli.stocks.list()[&quot;symbol&quot;].tolist()`。 - `docs/GUIDE.md`：`res[&quot;data&quot;][&quot;rows&quot;][0]` 同上（screener 的 rows 是 DataFrame），改 `.iloc[0].to_dict()`。 - `docs/GUIDE.md`：`hk.intl.query_ccass()` 上 `sorted(...)` 迭代 DataFrame， 改 `.sort_values(...)`；同块的 `[&quot;data&quot;][&quot;points&quot;][0]` 改 `[&quot;points&quot;][&quot;pe&quot;].iloc[0]`。
+- **文档示例：返回形态误述（2 处）** - `cli.valuation.hist_stats` 返回信封、统计量在 `data` 下，示例写 `st[&#x27;current&#x27;]`（→ `KeyError: &#x27;current&#x27;`），改 `[&quot;data&quot;]`。 - `cli.kline.min3s(&quot;600519&quot;, 600)` 超过 SDK 默认单次上限 500（→ `LimitError`）， 改 500 并注明「更大需 `Client(max_limit=...)`」。
+- **`tests/test_docs.py` 的 screener 桩返回 list**：与真实 `data.rows` 是 DataFrame 的形态不一致，把 README 的错示例焊成绿色。改返回 `pd.DataFrame`—— 这是「README 有 exec 仍漏错」的根因（该处注释记录过同类事故）。
+- `docs/GUIDE.md` 与 `docs/SOLUTIONS.md` 的两处「散文误入代码块」（blockquote 嵌套、中文正文行）已改为标准写法，语法闸随之生效。
+- `tests/test_docs_code_blocks.py` 的执行闸同时也是一份**回放夹具覆盖度清单**： 当前 baseline 的 12 个块对应夹具尚未拍过的门面（`fx.*` / `us_macro.*` / `macro.reserves*` / `cbond.*` / 港美标的面）。补齐夹具后棘轮要求同步收账。</description>
+    </item>
+    <item>
       <title>wmshare 4.26.1 (2026-12-09)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.26.1</link>
       <guid isPermaLink="false">wmshare:4.26.1</guid>
@@ -315,17 +333,6 @@ Fixed
 - `screener` 宽度三面（`index_breadth_summary/bins/bin_industries`）的 ×0.01 手写散换算（`_normalize_pct`）改由 `units.yaml facades.&quot;screener.breadth&quot;` 声明驱动（行为不变，散换算必须有台账背书）；`kline.yaml` 的 `pct_of_total` 标签「百分数」漂移一并修正为小数。
 - `equity.query_release_batches` 万股/亿元/百分数原始单位族补**豁免登记** （域 notes：字段名后缀自描述、ranges 原生标定守护、与 query_release 不同 量纲勿跨函数 join）；`query_release_holders` 大写键实测已为基础单位 （股/元，300910：1.06 亿股 / 50.9 亿元），门面 docstring 补单位句与跨接口 join 警示。
 - `docs/LIMITS.md` §6：`cat.metric(native=True)` 为不存在的签名，改为实际 逃生口（`cli.call(..., _units=&quot;native&quot;)` / `cli.indicator.get(native=True)`）； 单位审计快照按 22 面 matrix 重跑刷新（未定论 344 + FIX-PERCENT 5， WRONG-DECL=0）；`futures.bars` 万元豁免补消歧 note（store 原始函数 `futures.query_bars` 金额=元，门面统一 /1e4 折万元）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.16.0 (2026-12-04)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.16.0</link>
-      <guid isPermaLink="false">wmshare:4.16.0</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **`cli.board.highlow`**（FRIENDLY_INDEX 221→222）：CN 全市场 60 日新高/新低 个股截面（`indicator=&quot;hi60&quot;/&quot;lo60&quot;`），统一信封 `{ok, as_of, data, meta}`： `data` 含 indicator/window/direction/total（上限 7,000）/page/size/pages/sort/ desc/rows，`rows` 为 DataFrame（symbol/name/industry/board/close/pct/amount/ mv/turnover/position/is_st），`as_of` 为行情交易日。口径与市场广度 hi60/lo60 家数同源（60 日价格位置 ≥0.99 / ≤0.01，前复权收盘价，**EOD 截面**——不是 盘中最高价突破，盘中轮询返回上一交易日收盘选样）；默认剔除停牌与 B 股， `exclude_st`/`exclude_new`/`min_amount` 可再收紧。52 周（`hi52w/lo52w`）本期 **不提供**：SDK 前置 `UsageError(code=&quot;params&quot;)` 零 EC（250 日窗口见 docs/BACKLOG，勿拿 90 日口径冒充一年）。成本实测 ≈1.9k EC/页（2026-12-04， hi60 size=20；查询路径零缓存恒价，随 size 缓增）。
-- MCP `wmshare_market` 新 action：`board/highlow`（hi60 榜）与 `board/highlow_low`（lo60 榜），`n`=每页行数（钳 1–100）。
-- 实拍样本 `api_pack_samples.json` +1（241/241，ec=1866 @hi60 size=20）； live 冒烟 +1（position 界 / 缺省排序方向 / 52 周显式拒绝）；质量棘轮 `_ANCHOR_BASELINE` 锁 `board.highlow`；示例 `41_board_highlow.py` （含轮询姿势与 NaN 安全打印，课程表 40→41）。
-- docs/LIMITS §1：`board.highlow` 单次 100/页、`data.total` 7,000 帽、 52 周拒绝语义登记。</description>
     </item>
   </channel>
 </rss>

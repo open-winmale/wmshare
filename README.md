@@ -129,7 +129,7 @@ res = wmshare.Client.from_env().screener.query(
     order="$BONUS_RATE_3Y_AVG_LAST", limit=10,
 )
 print(res["data"]["count"])    # 全市场命中数（不是 10）；2026-11-10 实测 108
-for r in res["data"]["rows"][:5]:
+for r in res["data"]["rows"].head(5).to_dict("records"):   # rows 是 DataFrame
     print(f'{r["symbol"]}  {r["name"]}  '
           f'三年股息率均值 {r["$BONUS_RATE_3Y_AVG_LAST"]:.2%}  '
           f'ROE {r["$ROE_TTM_LAST"]:.2%}')

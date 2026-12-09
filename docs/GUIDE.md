@@ -65,8 +65,23 @@ cat.function("bonus.snapshot_yield_ttm")["params"]   # 任意函数的参数/返
 cat.metric("$PE_TTM_LAST")            # 指标条目（精选码带单位与守护声明）
 cat.metrics_in_group("dividend")      # 指标组内全部精选码
 cat.symbols_search("茅台")            # 代码/名称/全拼/拼音首字母搜标的
+                                     # 命中已换码标的时行内多一个 canonical（见下）
 cat.functions_by_domain()             # 按域列全部函数名（cli.call 的域名以此为准）
 ```
+
+**换码提示（北交所 `canonical`）**：北交所 2025-10 起把 `43/83/87xxx` 统一迁到
+`92xxxx`（247 对，映射**不是尾 4 规则**，如 `831167→920267`）。随包代码表是与生产
+同源的冻结快照兜底、**有意保留旧码行**，所以离线检索到的是旧码。命中这类标的时
+`symbols_search` / `symbol()` 的结果多一个 `canonical`（现行新码）：
+
+```python
+import wmshare
+cat = wmshare.load()
+cat.symbols_search("锦波生物")   # [{'code': '832982', ..., 'canonical': '920982'}]
+```
+
+**取数请优先用 `canonical`**：用旧码调数据参数（如 `cli.kline.bars("832982")`）会读到
+换码前的冻结档且**不报错**——网关只归一求值锚点，不归一脚本里的代码字面量。
 
 ### 2.3 单位铁律与数据守护（单位与数据守护详情）
 
@@ -204,7 +219,9 @@ cli.kline.min_bars("AAPL")                  # 美股 ticker（US ≈391 桶，�
 
 # 当日 3 秒快照 / 3s K（公开快照源，单票按需，不落库；不是逐笔/Level-2）
 cli.kline.trades_today("600519", 100)        # 3 秒成交行（time/last_price/volume/trades/side）
-cli.kline.min3s("600519", 600)               # 3 秒 K（time/open/high/low/close/volume/trades）
+cli.kline.min3s("600519", 500)               # 3 秒 K（time/open/high/low/close/volume/trades）
+                                             # limit 是「参与聚合的成交条数」，SDK 默认上限 500；
+                                             # 更大需 Client(max_limit=...)（脚本上限 5000）
 
 # CN 长周期分钟兜底（公开源 5/15/30/60m，最多 1023 根；港美不支持）
 cli.kline.min_bars_coarse("600519", 15, 200)
@@ -226,8 +243,8 @@ cli.indicator.get("600519", "$PCT_PE_TTM_10Y_LAST")   # 0.2115（近 10 年 21% 
 cli.indicator.get("600519", "$CUR_IND_ROE_PCT_LAST")  # 1.0（ROE 同行业最高）
 cli.indicator.metrics("600519", ["$PE_TTM_LAST", "$ROE_TTM_LAST"])  # 批量取多码
 
-# 估值历史统计（窗口上限 3 年）
-st = cli.valuation.hist_stats("600519", metric="pe", window="3y")
+# 估值历史统计（窗口上限 3 年；返回信封，统计量在 data 下）
+st = cli.valuation.hist_stats("600519", metric="pe", window="3y")["data"]
 f"当前={st['current']:.1f} 中位={st['median']:.1f} 位置={st['pct']:.0%}"
 # '当前=20.8 中位=20.6 位置=54%'
 
@@ -290,7 +307,7 @@ res = cli.screener.query(
     "$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15 && !$IS_ST",
     order="$BONUS_RATE_3Y_AVG_LAST", limit=10)
 res["data"]["count"]                          # 全市场命中数（不受 limit 截断）
-res["data"]["rows"][0]                        # {'symbol': '900948', 'name': '伊泰B股',
+res["data"]["rows"].iloc[0].to_dict()         # {'symbol': '900948', 'name': '伊泰B股',
                                               #  '$BONUS_RATE_3Y_AVG_LAST': 0.2104, ...}
 cli.screener.query("$ROE_TTM_LAST > 0.30", limit=0)   # 只要命中数（不拉行）
 
@@ -356,12 +373,14 @@ res["caliber"]["valuation"]   # {'metric': 'pe', 'window': '3y'}
 可运行版本：`examples/07_stocks_industry_batch.py`。
 
 ```python
-rows = cli.stocks.list()          # 全市场证券列表，一次拿全
+rows = cli.stocks.list()          # 全市场证券列表（DataFrame），一次拿全
 len(rows)                         # 5375（A 股；字段 symbol/name/exchange/industry/…）
-rows[0]                           # {'exchange': 'sz', 'industry': 'industry.S480301',
-                                  #  'industry_name': '股份制银行', 'is_st': False,
-                                  #  'listed': '1991-04-03', 'name': '平安银行',
-                                  #  'symbol': '000001'}
+rows.iloc[0].to_dict()            # 单行按 dict 取；字段：
+                                  #  {'exchange': 'sz', 'industry': 'industry.S480301',
+                                  #   'industry_name': '股份制银行', 'is_st': False,
+                                  #   'listed': '1991-04-03', 'name': '平安银行',
+                                  #   'symbol': '000001'}
+rows[rows["symbol"] == "000001"].iloc[0]["name"]   # 按代码定位：'平安银行'
 
 cli.stocks.industries(1)          # 一级行业目录（申万），31 个：S11 农林牧渔、S22 基础化工…
 cli.stocks.industry_members("银行")   # 中文名直达（也可传 "S48" 代码），42 家
@@ -385,11 +404,11 @@ cli = wmshare.Client.from_env()
 t = cli.index.trend("index.hs300", "5y")     # 宽基：11 个键（index.hs300/csi500/sz50/…）
 t["data"]["n"], t["data"]["points"].iloc[0], t["data"]["points"].iloc[-1]      # 730 个周频点；升序（旧→新），最新点在末行
 t["data"]["pe_pct"], t["data"]["pb_pct"]     # 0.7671 / 0.5753（小数，0.7671 = 76.7% 分位）
-t["pe_pct_window"]                           # '5y'：实际生效的分位窗口
+t["data"]["pe_pct_window"]                   # '5y'：实际生效的分位窗口
 
 for k in cli.index.universe_keys("industry"):    # 申万一级 31 个键
     r = cli.index.trend(k, "5y")
-    print(k, r["points"][0]["pe"], r["pe_pct"])
+    print(k, r["data"]["points"]["pe"].iloc[0], r["data"]["pe_pct"])
 ```
 
 **覆盖范围**（三类键共 56 个，均有预热缓存）：
@@ -428,6 +447,7 @@ PE 返回空值，而不是负数或 0：因此某些行业在特定时期**本�
 **③ 分位算法**
 
 ```python
+# noexec: 分位算法的数学伪代码（中文占位符 + 依赖上文的 n），不是可运行示例
 rank0 = (小于当前值的样本数 + 小于等于当前值的样本数 - 1) / 2   # 并列取中点
 分位  = rank0 / (n - 1)                                        # 归一到 [0, 1]
 ```
@@ -486,7 +506,7 @@ cron 每交易日收盘后分批增量（16:20 宽基、16:23/16:26 申万一级
 ### 5.2 一站式：全市场快照 = 1 次请求
 
 ```python
-codes = [r["symbol"] for r in cli.stocks.list()]
+codes = cli.stocks.list()["symbol"].tolist()   # DataFrame → 代码列表
 res = cli.batch_all("kline.snapshot", codes)   # 批量原生路由：单次 eval
 len(res.results), res.requests    # 全市场一轮 1 次请求（逐票要 5,375 次）
 res.to_df()                       # 每标的一行长表（symbol 列在前）
@@ -497,6 +517,7 @@ res.to_df()                       # 每标的一行长表（symbol 列在前）
 拼接首算的数千万 EC）：
 
 ```python
+# noexec: 依赖上一块定义的 codes
 res = cli.kline.snapshot(codes)   # 自动路由 kline.snapshot_batch，1 次请求
 res.results["600519"]["ma60"]     # 23 字段快照（kline_date/kline_sas 为 None）
 ```
@@ -574,14 +595,15 @@ close/涨跌幅不可信（实测同一港股标的混批后涨跌方向都相�
 
 ## 6. 多市场与港美专项
 
+`cli.intl` 挂在对应市场的客户端上（函数内部按标的代码路由港美数据族）：
+
 ```python
 hk = wmshare.Client.from_env(market="hk")
 hk.kline.last("00700")            # {'date': '2026-10-29', 'close': 377.6, 'percent': -0.0258}
-cli.intl 挂在对应市场的客户端上（函数内部按标的代码路由港美数据族）：
 
-# 港股 CCASS 筹码：按持仓占比排序
-rows = sorted(hk.intl.query_ccass("00700"), key=lambda r: -(r["pct_of_issued"] or 0))
-rows[0]["participant_name"], f"{rows[0]['pct_of_issued']:.2%}"
+# 港股 CCASS 筹码：按持仓占比排序（返回 DataFrame）
+rows = hk.intl.query_ccass("00700").sort_values("pct_of_issued", ascending=False)
+rows.iloc[0]["participant_name"], f"{rows.iloc[0]['pct_of_issued']:.2%}"
 # ('THE HONGKONG AND SHANGHAI BANKING ', '32.36%')
 
 hk.intl.query_shareholders("00700")   # 主要股东
@@ -696,7 +718,12 @@ UNRATE 是百分数（Percent）、PAYEMS 是千人（Thousands of Persons）。
 df = cli.kline.bars("600519", n=120)  # 2.0：默认 DataFrame，date 已升序
 # 2.0：bars 默认 DataFrame 且 date 已升序，直接 rolling 即可（1.x「降序返回」的坑已移除）
 df["ma20"] = df["close"].rolling(20).mean()
+```
 
+全市场批量长表（`codes` 来自上文的 `cli.stocks.list()["symbol"].tolist()`）：
+
+```python
+# noexec: 依赖上文的 codes（全市场代码清单）
 snap = cli.batch_all("kline.snapshot", codes).to_df()   # BatchResult 长表
 snap.sort_values("percent", ascending=False).head()     # 全市场今日涨幅前十
 ```

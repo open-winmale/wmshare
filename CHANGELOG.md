@@ -9,6 +9,64 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.27.0] - 2026-12-09
+
+**文档可信度门禁 + 北交所换码 canonical（新增 `canonical` 字段与执行门禁；无签名/口径变更）**
+
+起因：对标外部项目时复核自身，实证「文档示例抄了就错、CI 全绿」与「北交所旧码
+读冻结档且不报错」两类问题。本版把文档代码块纳入执行门禁，并给离线检索补现行码。
+
+### Added
+
+- **文档代码块双闸门禁**（`tests/test_docs_code_blocks.py`）：
+  - **语法闸**：README / `docs/GUIDE.md` / `docs/SOLUTIONS.md` /
+    `docs/QUICKSTART_EN.md` / `docs/AI.md` 的每个 ```python 块都过
+    `ast.parse(feature_version=(3, 11))`。
+  - **执行闸**：默认用离线回放夹具执行，跑不通必须写 `# noexec: <可复核理由>`
+    显式豁免（拒绝「懒得修」式敷衍：理由 <8 字即失败）。回放夹具未覆盖的块
+    不算示例错，登记在 `test_fixture_gap_blocks_are_ratcheted` 的 baseline，
+    **只降不增**。
+  - 门禁强制 patch `wmshare.Client.from_env()`：文档示例普遍写
+    `wmshare.Client.from_env()`，只注入 `cli` 会让它们构造真实客户端直接联网
+    （实测把免费档每小时配额打爆，HTTP 429）——测试绝不联网。
+- **`symbols_search` / `symbol()` 新增 `canonical`**（仅命中已换码标的时出现）：
+  北交所 2025-10 起 `43/83/87xxx` → `92xxxx`（247 对，**映射非尾 4 规则**）。
+  随包代码表是与生产同源的冻结快照兜底、有意保留旧码行，故离线检索到的是旧码；
+  返回 `canonical` 让调用方拿到可用于取数的现行码。
+- **随包 `_catalog/symbols/merged.cn.json`**：247 对旧→新对照，数据源与生产同源
+  （`ref_info.data.acode`），由维护者同步。文件缺失/损坏时降级为「不提供
+  canonical」，不让目录检索失败。
+- **`docs/GUIDE.md` §2.2、随包 Skill §3** 补「北交所换码：取数用 canonical」
+  说明。
+
+### Fixed
+
+- **文档示例：DataFrame 当 dict 取值（4 处，照抄必报错）**
+  - `docs/GUIDE.md`：`cli.stocks.list()` 返回 DataFrame，示例写 `rows[0]`
+    （→ `KeyError: 0`），改 `rows.iloc[0].to_dict()`。
+  - `docs/GUIDE.md`：`[r["symbol"] for r in cli.stocks.list()]` 迭代 DataFrame
+    得到的是列名，改 `cli.stocks.list()["symbol"].tolist()`。
+  - `docs/GUIDE.md`：`res["data"]["rows"][0]` 同上（screener 的 rows 是
+    DataFrame），改 `.iloc[0].to_dict()`。
+  - `docs/GUIDE.md`：`hk.intl.query_ccass()` 上 `sorted(...)` 迭代 DataFrame，
+    改 `.sort_values(...)`；同块的 `["data"]["points"][0]` 改 `["points"]["pe"].iloc[0]`。
+- **文档示例：返回形态误述（2 处）**
+  - `cli.valuation.hist_stats` 返回信封、统计量在 `data` 下，示例写
+    `st['current']`（→ `KeyError: 'current'`），改 `["data"]`。
+  - `cli.kline.min3s("600519", 600)` 超过 SDK 默认单次上限 500（→ `LimitError`），
+    改 500 并注明「更大需 `Client(max_limit=...)`」。
+- **`tests/test_docs.py` 的 screener 桩返回 list**：与真实 `data.rows` 是
+  DataFrame 的形态不一致，把 README 的错示例焊成绿色。改返回 `pd.DataFrame`——
+  这是「README 有 exec 仍漏错」的根因（该处注释记录过同类事故）。
+
+### Notes
+
+- `docs/GUIDE.md` 与 `docs/SOLUTIONS.md` 的两处「散文误入代码块」（blockquote
+  嵌套、中文正文行）已改为标准写法，语法闸随之生效。
+- `tests/test_docs_code_blocks.py` 的执行闸同时也是一份**回放夹具覆盖度清单**：
+  当前 baseline 的 12 个块对应夹具尚未拍过的门面（`fx.*` / `us_macro.*` /
+  `macro.reserves*` / `cbond.*` / 港美标的面）。补齐夹具后棘轮要求同步收账。
+
 ## [4.26.1] - 2026-12-09
 
 **文档口径修订版：外部文档去除「离线目录」误导表述 + 数字/示例纠错（无接口与数据变更）**

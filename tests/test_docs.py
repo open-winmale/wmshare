@@ -15,6 +15,7 @@ import json
 import re
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 from wmshare.api import (
@@ -538,13 +539,16 @@ class ReadmeClient:
                 {"symbol": "600519", "name": "贵州茅台", "percent": 0.0052},
             ],
             # 全市场条件选股：罐头值取 2026-11-10 真实 probe（命中 108，首行伊泰B股）。
-            # 返回形态必须与真实门面一致（统一信封）——曾返扁平 {count, rows}，
-            # 把 README 的 res["count"] 旧写法焊成绿色，live 一跑就 KeyError。
+            # 返回形态必须与真实门面**逐层**一致：信封 {ok,as_of,data,meta} 且
+            # data.rows 是 DataFrame（api/__init__.py 的 screener.query 文档明写）。
+            # 曾两次踩坑：① 返扁平 {count, rows} → 把 res["count"] 旧写法焊绿；
+            # ② data.rows 返 list → 把 rows[:5] 后 r["symbol"] 的旧写法焊绿（真实
+            # DataFrame 上 df[:5] 切片后 [] 取列、迭代得列名，两处都会炸）。
             query=lambda *a, **k: {"ok": True, "as_of": "2026-11-10",
-                                   "data": {"count": 108, "rows": [
+                                   "data": {"count": 108, "rows": pd.DataFrame([
                 {"symbol": "900948", "name": "伊泰B股",
                  "$BONUS_RATE_3Y_AVG_LAST": 0.2104, "$ROE_TTM_LAST": 0.1631},
-            ]}, "meta": {}},
+            ])}, "meta": {}},
         )
         self.dividend = types.SimpleNamespace(
             yield_ttm=lambda *a, **k: 0.0396,

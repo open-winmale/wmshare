@@ -2,14 +2,14 @@
 
 > 三个高频投研场景的完整取数方案。每节给「数据面 → 分步流程 → 产出物 → EC 量级 →
 > 口径坑位 → 可运行示例」六段，命令与指标码均可先经内置接口目录核对：
->
-> ```python
-> import wmshare
-> cat = wmshare.load()
-> cat.search("财报")                      # 函数 + 指标码混合检索
-> cat.function("valuation.daily_basic")   # 目录函数的参数 / 返回 / 示例合同
-> ```
->
+
+```python
+import wmshare
+cat = wmshare.load()
+cat.search("财报")                      # 函数 + 指标码混合检索
+cat.function("valuation.daily_basic")   # 目录函数的参数 / 返回 / 示例合同
+```
+
 > 全部率值=小数（0.0396 = 3.96%）、金额=元、量=股；EC 数字为实测量级，仅供取舍，
 > 实际以 `cli.cost_estimate(...)` 与平台计量为准。
 
@@ -88,6 +88,7 @@
 行表直接落成品（口径表头随文件走）：
 
 ```python
+# noexec: 依赖上文各块定义的 annual / ind / cf
 from wmshare import export
 
 export.write_bundle(
