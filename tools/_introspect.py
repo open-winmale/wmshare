@@ -263,6 +263,7 @@ COMPOSITE_NOTES: dict[str, str] = {
 # 组合接口的文档示例（按命名空间；缺省不渲染示例块）
 COMPOSITE_EXAMPLES: dict[str, list[str]] = {
     "cbond": [
+        "res = cli.cbond.report()                             # 一键三连 daily→article→figures（需 wmshare[figures]）",
         "payload = cli.cbond.daily(top_n=20)                  # 事实包（3 次请求）",
         "cli.cbond.article(payload, date=\"20261107\")          # 源稿 + 公众号稿",
         "cli.cbond.figures(payload, \"/tmp/cb\", date=\"20261107\")  # 需 wmshare[figures]",
