@@ -1218,11 +1218,17 @@ class ReplayClient:
         # live 的 mapping 是 date 升序（store 层已 sort）
         return self._df_asc(rows, "date")
 
-    def _df_asc(self, rows: Any, key: str = "date") -> Any:
-        """2.0 同形：回放行列表也按升序 + DataFrame 输出（与 live 门面同形同向）。"""
+    def _df_asc(self, rows: Any, key: str = "date", *,
+                desc: bool = False) -> Any:
+        """2.0 同形：回放行列表按日期排序 + DataFrame 输出（与 live 门面同形同向）。
+
+        ``desc=True`` 对应事件流（最新在前），与 live 的
+        ``_sort_rows_by_date(rows, desc=True)`` 同向——防坑清单 #4「夹具与 live
+        必须同向」。
+        """
         from wmshare.client import to_output_frame
         if isinstance(rows, list) and rows and isinstance(rows[0], dict):
-            rows = sorted(rows, key=lambda r: str(r.get(key) or ""))
+            rows = sorted(rows, key=lambda r: str(r.get(key) or ""), reverse=desc)
         return to_output_frame(rows)
 
     def _require_symbol(self, symbol: str) -> str:

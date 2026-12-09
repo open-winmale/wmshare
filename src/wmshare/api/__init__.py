@@ -225,14 +225,17 @@ def _require_cn_market(client: Any, what: str, *, alt: str = "") -> None:
         f"{what} 仅支持 A 股（当前 Client market={mk!r}）{hint}", code="market")
 
 
-def _sort_rows_by_date(rows: Any, key: str = "date") -> Any:
-    """序列方向标准化（2.0）：按日期键**升序**（旧→新）稳定排序。
+def _sort_rows_by_date(rows: Any, key: str = "date", *,
+                       desc: bool = False) -> Any:
+    """序列方向标准化（2.0）：按日期键稳定排序，缺省**升序**（旧→新）。
 
     上游 store 窗口/查询返回新→旧（cursor.ds 顺序），1.x 契约把它透传给用户
     是全局 footgun；2.0 起时间序列门面统一在此翻转为升序。非行数组原样。
+
+    ``desc=True`` 供**事件流**（「最新在前」更自然，无「旧→新」序列语义）。
     """
     if isinstance(rows, list) and rows and isinstance(rows[0], dict):
-        return sorted(rows, key=lambda r: str(r.get(key) or ""))
+        return sorted(rows, key=lambda r: str(r.get(key) or ""), reverse=desc)
     return rows
 
 
@@ -6881,8 +6884,10 @@ class ToplistApi(_Api):
         """指定交易日的龙虎榜席位明细（谁在买）→ DataFrame。
 
         逐营业部/机构席位的成交明细，游资动向与机构专用席位跟踪；一行=一席位
-        一侧（同一席位买、卖各占一行，**不是合并视角**——要单席位净额需按
-        ``exalter`` 自聚合）。单票席位历史用 ``seats_by_symbol()``；榜单汇总
+        一侧（同一席位买、卖各占一行，**不是合并视角**）。``net_buy`` 是**席位级
+        净额**——同一席位的 buy 行与 sell 行携带同一个值（2026-12-09 live 实证），
+        不要按侧相加或相减；纯买入/纯卖出席位的对侧字段为 ``None``（上游不回该键，
+        不是 0）。单票席位历史用 ``seats_by_symbol()``；榜单汇总
         额（``seat_buy``/``seat_sell``）用 ``by_date()``。
 
         **覆盖期以库内实有交易日为准**：席位明细是按日增量落库，不是全历史归档

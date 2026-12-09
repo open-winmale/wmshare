@@ -11758,7 +11758,7 @@
       "post": {
         "operationId": "toplist_seats_by_date",
         "summary": "指定交易日的龙虎榜席位明细（谁在买）→ DataFrame。",
-        "description": "逐营业部/机构席位的成交明细，游资动向与机构专用席位跟踪；一行=一席位、一侧（同一席位买、卖各占一行，**不是合并视角**——要单席位净额需按、``exalter`` 自聚合）。单票席位历史用 ``seats_by_symbol()``；榜单汇总、额（``seat_buy``/``seat_sell``）用 ``by_date()``。、**覆盖期以库内实有交易日为准**：席位明细是按日增量落库，不是全历史归档、（2026-12-09 live 实测仅最近数个交易日有档）。查前先看返回行的 date 分布，、不要假定有多年历史。、成本（2026-12-09 live 实测）：冷态 ≈46 万 EC（单日整档逐行重建，量级高于、上游注释的估算值）、当日复跑走 memo 720h（键=日期即数据版本键）≈48 EC；、空日期≈48 EC 快速返回（无档即空，不报错）。、:returns: DataFrame/行表 · date/symbol/exalter/side/buy/sell/net_buy/、buy_rate/sell_rate/reason（net_buy 降序：净买席位在前）、底层目录函数 `toplist.seats_by_date`。SDK 调用：`cli.toplist.seats_by_date(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "逐营业部/机构席位的成交明细，游资动向与机构专用席位跟踪；一行=一席位、一侧（同一席位买、卖各占一行，**不是合并视角**）。``net_buy`` 是**席位级、净额**——同一席位的 buy 行与 sell 行携带同一个值（2026-12-09 live 实证），、不要按侧相加或相减；纯买入/纯卖出席位的对侧字段为 ``None``（上游不回该键，、不是 0）。单票席位历史用 ``seats_by_symbol()``；榜单汇总、额（``seat_buy``/``seat_sell``）用 ``by_date()``。、**覆盖期以库内实有交易日为准**：席位明细是按日增量落库，不是全历史归档、（2026-12-09 live 实测仅最近数个交易日有档）。查前先看返回行的 date 分布，、不要假定有多年历史。、成本（2026-12-09 live 实测）：冷态 ≈46 万 EC（单日整档逐行重建，量级高于、上游注释的估算值）、当日复跑走 memo 720h（键=日期即数据版本键）≈48 EC；、空日期≈48 EC 快速返回（无档即空，不报错）。、:returns: DataFrame/行表 · date/symbol/exalter/side/buy/sell/net_buy/、buy_rate/sell_rate/reason（net_buy 降序：净买席位在前）、底层目录函数 `toplist.seats_by_date`。SDK 调用：`cli.toplist.seats_by_date(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],

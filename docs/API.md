@@ -2071,7 +2071,7 @@ cli.toplist.by_date(trade_date="2026-11-18", limit=10)
 - 知名营业部今天买了什么票
 - 机构专用席位当日扫货清单
 
-**边界**：交易所披露口径（T+0 盘后 EOD）；一行=一席位一侧，同席位买卖各一行 （不是合并视角，要看单席位净额需按 exalter 自聚合）；按 net_buy 降序 （净买席位在前）。单票席位历史用 seats_by_symbol。
+**边界**：交易所披露口径（T+0 盘后 EOD）；一行=一席位一侧，同席位买卖各一行 （不是合并视角）；**net_buy 是席位级净额——同一席位的 buy 行与 sell 行 携带同一个值**，不要按侧相加或相减（2026-12-09 live 实证）。按 net_buy 降序 （净买席位在前）。单票席位历史用 seats_by_symbol。
 
 **输入参数**
 
@@ -2089,10 +2089,10 @@ cli.toplist.by_date(trade_date="2026-11-18", limit=10)
 | `exalter` | string | — | — | 营业部/席位全名 |
 | `side` | string | — | — | 买卖方向（buy/sell） |
 | `buy` | float | — | [0, 5e+10] | 买入额（元） |
-| `sell` | float | — | [0, 5e+10] | 卖出额（元） |
+| `sell` | float? | — | [0, 5e+10] | 卖出额（元） |
 | `net_buy` | float | — | [-1e+10, 1e+10] | 净买入额（元） |
 | `buy_rate` | float | 百分数→小数 | [0, 1] | 买入占总成交比（小数） |
-| `sell_rate` | float | 百分数→小数 | [0, 1] | 卖出占总成交比（小数） |
+| `sell_rate` | float? | 百分数→小数 | [0, 1] | 卖出占总成交比（小数） |
 | `reason` | string | — | — | 上榜原因 |
 
 **示例**
@@ -2268,10 +2268,10 @@ cli.toplist.by_symbol("000530", limit=10)
 | `exalter` | string | — | — | 营业部/席位全名 |
 | `side` | string | — | — | 买卖方向（buy/sell） |
 | `buy` | float | — | [0, 5e+10] | 买入额（元） |
-| `sell` | float | — | [0, 5e+10] | 卖出额（元） |
+| `sell` | float? | — | [0, 5e+10] | 卖出额（元） |
 | `net_buy` | float | — | [-1e+10, 1e+10] | 净买入额（元） |
 | `buy_rate` | float | 百分数→小数 | [0, 1] | 买入占比（小数） |
-| `sell_rate` | float | 百分数→小数 | [0, 1] | 卖出占比（小数） |
+| `sell_rate` | float? | 百分数→小数 | [0, 1] | 卖出占比（小数） |
 | `reason` | string | — | — | 上榜原因 |
 
 **示例**
@@ -2283,6 +2283,7 @@ cli.toplist.seats_by_symbol("000530", limit=10)
 **使用说明**
 
 - 一票一日可多席位多侧；未上榜的日子无行（事件表，不是补零序列）
+- net_buy 是席位级净额（同席位两侧行同值）；纯买入/纯卖出席位的对侧 字段为 null（上游不回该键），不是 0
 - 与 by_symbol 的区别：by_symbol 给榜单汇总额（seat_buy/seat_sell）， 本面给逐席位明细（谁在买），两者不可互相推算
 
 **相关接口**：`cli.toplist.by_date` · `cli.toplist.seats_by_date` · `cli.toplist.by_symbol`

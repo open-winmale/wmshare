@@ -88,9 +88,16 @@ INTERNAL_HELPERS = {
 # 与 INTERNAL_HELPERS 的区别：后者是「实现细节，不给用户直调」；本清单是
 # 「公开面，SDK 主动暂不暴露」。登记在此只为防反向差集静默漏检，不是宣称
 # internal；收编进域 yaml 后必须从此处删除（stale 即报错）。
-DEFERRED_SURFACES: set[str] = set()
-# 2026-12-08 分钟/Tick 专批已收编（kline.min3s / min_bars_coarse / trades_today），
-# 由 DEFERRED 迁入 market.kline 域；当前无待收编公开面。
+DEFERRED_SURFACES: set[str] = {
+    # 2026-12-09 上游并行会话新增（sys/pdf_doc/query.xs:429）的跨文档正文检索面。
+    # 不属本批范围，且收编需要 EC 实测 + 样本 + replay + returns_shape 结构说明
+    # （见上段「宁缺毋滥」口径）。登记在此防反向差集静默漏检。
+    "pdf_doc.locate_multi",
+    # 2026-12-09 本批上游新增（sys/notice/major.xs，script 613ceab9）。上游读面已
+    # 推送但**尚未部署**，SDK 侧无法拍摄真实样本（实拍返回 null / 3 EC），按
+    # 「不达标不交付」暂不暴露；上游部署后重新立项收编（目录条目 + 门面 + 样本）。
+    "notice.query_major_events",
+}
 
 
 def reverse_diff(inventory: dict, curated: set[str],

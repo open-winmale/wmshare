@@ -19,7 +19,7 @@ REPO = Path(__file__).resolve().parents[1]
 # 字节级锚：CI 是干净 checkout，快照数据被改动即红；若确为有意更新，
 # 须同步本常量并复核 content_hash。
 REPLAY_DATA_SHA256 = (
-    "d29429af44a576f34d3ac5b43f275837210f7a9f3ffabde6c1655bef61e6338e"
+    "7dcbf6bb2223d67027912cf1ecf5cf3f900a6207b023ed14d604007ecd90ee4c"
 )
 
 
@@ -84,3 +84,4 @@ def test_text_facades_mirror_live_dataframe_contract():
 
     raw = cli.text.cctv_daily("2026-12-05", 3, _raw=True)
     assert isinstance(raw, list) and raw
+

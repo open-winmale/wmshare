@@ -242,7 +242,7 @@
 ## 包含什么数据
 
 内置接口目录：**34 个数据域 · 457 个底层函数 · 2990 个指标代码**
-（上游 inventory 477 = 457 对外 + 20 个 internal helper）；友好层 **251 个核心接口**，
+（上游 inventory 479 = 457 对外 + 22 个 internal helper）；友好层 **251 个核心接口**，
 按使用视角组织为 11 个指标组、78 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
 
@@ -4027,7 +4027,7 @@ cli.toplist.by_date(trade_date="2026-11-18", limit=10)
 - 知名营业部今天买了什么票
 - 机构专用席位当日扫货清单
 
-**边界**：交易所披露口径（T+0 盘后 EOD）；一行=一席位一侧，同席位买卖各一行 （不是合并视角，要看单席位净额需按 exalter 自聚合）；按 net_buy 降序 （净买席位在前）。单票席位历史用 seats_by_symbol。
+**边界**：交易所披露口径（T+0 盘后 EOD）；一行=一席位一侧，同席位买卖各一行 （不是合并视角）；**net_buy 是席位级净额——同一席位的 buy 行与 sell 行 携带同一个值**，不要按侧相加或相减（2026-12-09 live 实证）。按 net_buy 降序 （净买席位在前）。单票席位历史用 seats_by_symbol。
 
 **输入参数**
 
@@ -4045,10 +4045,10 @@ cli.toplist.by_date(trade_date="2026-11-18", limit=10)
 | `exalter` | string | — | — | 营业部/席位全名 |
 | `side` | string | — | — | 买卖方向（buy/sell） |
 | `buy` | float | — | [0, 5e+10] | 买入额（元） |
-| `sell` | float | — | [0, 5e+10] | 卖出额（元） |
+| `sell` | float? | — | [0, 5e+10] | 卖出额（元） |
 | `net_buy` | float | — | [-1e+10, 1e+10] | 净买入额（元） |
 | `buy_rate` | float | 百分数→小数 | [0, 1] | 买入占总成交比（小数） |
-| `sell_rate` | float | 百分数→小数 | [0, 1] | 卖出占总成交比（小数） |
+| `sell_rate` | float? | 百分数→小数 | [0, 1] | 卖出占总成交比（小数） |
 | `reason` | string | — | — | 上榜原因 |
 
 **示例**
@@ -4224,10 +4224,10 @@ cli.toplist.by_symbol("000530", limit=10)
 | `exalter` | string | — | — | 营业部/席位全名 |
 | `side` | string | — | — | 买卖方向（buy/sell） |
 | `buy` | float | — | [0, 5e+10] | 买入额（元） |
-| `sell` | float | — | [0, 5e+10] | 卖出额（元） |
+| `sell` | float? | — | [0, 5e+10] | 卖出额（元） |
 | `net_buy` | float | — | [-1e+10, 1e+10] | 净买入额（元） |
 | `buy_rate` | float | 百分数→小数 | [0, 1] | 买入占比（小数） |
-| `sell_rate` | float | 百分数→小数 | [0, 1] | 卖出占比（小数） |
+| `sell_rate` | float? | 百分数→小数 | [0, 1] | 卖出占比（小数） |
 | `reason` | string | — | — | 上榜原因 |
 
 **示例**
@@ -4239,6 +4239,7 @@ cli.toplist.seats_by_symbol("000530", limit=10)
 **使用说明**
 
 - 一票一日可多席位多侧；未上榜的日子无行（事件表，不是补零序列）
+- net_buy 是席位级净额（同席位两侧行同值）；纯买入/纯卖出席位的对侧 字段为 null（上游不回该键），不是 0
 - 与 by_symbol 的区别：by_symbol 给榜单汇总额（seat_buy/seat_sell）， 本面给逐席位明细（谁在买），两者不可互相推算
 
 **相关接口**：`cli.toplist.by_date` · `cli.toplist.seats_by_date` · `cli.toplist.by_symbol`
@@ -13558,8 +13559,8 @@ cli.info.profile("600519")
 - **龙虎榜 域**：行合同：同票多上榜原因各一行；率为小数（上游百分数已 /100）、金额=元、日期=ISO；ranges 为结构性宽界（2026-11-19 live 锚点：单日 95 行、涨跌幅 ±20cm 内、 成交额最大 ≈8.5e9 元），用于拦数量级错位；后续按分布实测收紧；复跑近免费：fmt_maps 规范化结果按行指纹缓存（榜单历史不可变，36a5de20 范式）；席位面一行=一席位一侧（同席位买卖各一行），不是「一席位一行」的合并视角； **覆盖期以库内实有交易日为准**（2026-12-09 实测仅最近数个交易日有档， 不是全历史归档）——查前先看返回行的 date 分布，不要假定有多年历史
 - `toplist.by_date`（指定交易日龙虎榜）：**边界**：交易所披露口径（T+0 盘后 EOD，非盘中实时）；单票历史用 by_symbol；榜单为当日全市场（非个股序列）。
 - `toplist.by_symbol`（单票上榜历史）：龙虎榜是事件表——未上榜的日子无行；判断「近 N 日是否上榜」用行数与 date 字段推断，不是补零序列｜**边界**：交易日 EOD 事件序列（盘后披露，date 升序）；自动拼交易所后缀；当日全市场榜用 by_date。
-- `toplist.seats_by_date`（指定交易日席位明细）：**边界**：交易所披露口径（T+0 盘后 EOD）；一行=一席位一侧，同席位买卖各一行 （不是合并视角，要看单席位净额需按 exalter 自聚合）；按 net_buy 降序 （净买席位在前）。单票席位历史用 seats_by_symbol。
-- `toplist.seats_by_symbol`（单票席位明细历史）：一票一日可多席位多侧；未上榜的日子无行（事件表，不是补零序列）；与 by_symbol 的区别：by_symbol 给榜单汇总额（seat_buy/seat_sell）， 本面给逐席位明细（谁在买），两者不可互相推算｜**边界**：EOD 事件序列，按落库日新→旧收集后返回；一行=一席位一侧。 limit 单次上限 200（逐行收集按长度计费、超线性，超限受控报错不静默截断）； 更长历史用 seats_by_date 按交易日取。
+- `toplist.seats_by_date`（指定交易日席位明细）：**边界**：交易所披露口径（T+0 盘后 EOD）；一行=一席位一侧，同席位买卖各一行 （不是合并视角）；**net_buy 是席位级净额——同一席位的 buy 行与 sell 行 携带同一个值**，不要按侧相加或相减（2026-12-09 live 实证）。按 net_buy 降序 （净买席位在前）。单票席位历史用 seats_by_symbol。
+- `toplist.seats_by_symbol`（单票席位明细历史）：一票一日可多席位多侧；未上榜的日子无行（事件表，不是补零序列）；net_buy 是席位级净额（同席位两侧行同值）；纯买入/纯卖出席位的对侧 字段为 null（上游不回该键），不是 0；与 by_symbol 的区别：by_symbol 给榜单汇总额（seat_buy/seat_sell）， 本面给逐席位明细（谁在买），两者不可互相推算｜**边界**：EOD 事件序列，按落库日新→旧收集后返回；一行=一席位一侧。 limit 单次上限 200（逐行收集按长度计费、超线性，超限受控报错不静默截断）； 更长历史用 seats_by_date 按交易日取。
 - **美宏观 域**：序列在 `eco.macro / fred.LIST.{id}`，按原生频率切片落库（list[] 是该切片观测）； 精选范围 = `xs/data/fred/topics.json` 的 11 主题 × 88 条，**不是**上游全量目录 （约 85 万行），检索只在这 88 条内做——精选即产品口径，也避免万级扫描成本。；**单位随序列而变**，本域不声明统一量纲：GDP 是十亿美元（Billions of Dollars）、 UNRATE 是百分数（Percent）、PAYEMS 是千人（Thousands of Persons）。跨序列 比较前必须先读 `fred.series_meta(id).units`，否则量级必错。；**空值不是 0**：上游缺失记为 "."，落库为 nil，本域读面直接跳过该点（不补 0、 不插值）。需要原始文本时用 web 侧 `fred.series`（本域标 internal 未暴露）。；**需授权序列永不抓取**：`status=pre_approval_required` 的序列在上游即被粘住 （版权限制），`series_meta` 如实返回该状态且 `has_data=false`，不会自动补数。；引用要求：数据来自圣路易斯联储 FRED，对外引用需保留 `citation` 字段原文。；点序列 `date` 升序（旧→新，全库合同）；窗口用 `begin/end` 下推，服务端按 `startTs/endTs` 过滤，不全量取回再筛。
 - `fred.topics`（精选主题树）：静态包直读（`xs/data/fred/topics.json`），**零 store 成本**——不知道有哪些 序列时先调它，再按主题取点，避免盲目试 id。｜**边界**：精选清单（非 FRED 全量）；序列 id 供 search/series_meta/points_asc 使用。
 - `fred.search`（精选序列检索）：只在 88 条精选内匹配，不扫上游全量目录（约 85 万行）——成本差三个数量级。；中文关键词可命中（按精选中文名与说明匹配），不必先知道英文 id。｜**边界**：只在精选序列内检索（空串返回全部精选）；上限 88 条。

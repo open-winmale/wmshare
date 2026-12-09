@@ -24836,7 +24836,7 @@
             {
               "name": "sell",
               "type": "float64",
-              "optional": false,
+              "optional": true,
               "desc": "卖出额（元）",
               "range": [
                 0,
@@ -24867,7 +24867,7 @@
             {
               "name": "sell_rate",
               "type": "float64",
-              "optional": false,
+              "optional": true,
               "desc": "卖出占总成交比（小数）",
               "unit": "百分数→小数",
               "range": [
@@ -24887,7 +24887,7 @@
             "知名营业部今天买了什么票",
             "机构专用席位当日扫货清单"
           ],
-          "boundary": "交易所披露口径（T+0 盘后 EOD）；一行=一席位一侧，同席位买卖各一行 （不是合并视角，要看单席位净额需按 exalter 自聚合）；按 net_buy 降序 （净买席位在前）。单票席位历史用 seats_by_symbol。"
+          "boundary": "交易所披露口径（T+0 盘后 EOD）；一行=一席位一侧，同席位买卖各一行 （不是合并视角）；**net_buy 是席位级净额——同一席位的 buy 行与 sell 行 携带同一个值**，不要按侧相加或相减（2026-12-09 live 实证）。按 net_buy 降序 （净买席位在前）。单票席位历史用 seats_by_symbol。"
         },
         {
           "name": "toplist.seats_by_symbol",
@@ -24959,7 +24959,7 @@
             {
               "name": "sell",
               "type": "float64",
-              "optional": false,
+              "optional": true,
               "desc": "卖出额（元）",
               "range": [
                 0,
@@ -24990,7 +24990,7 @@
             {
               "name": "sell_rate",
               "type": "float64",
-              "optional": false,
+              "optional": true,
               "desc": "卖出占比（小数）",
               "unit": "百分数→小数",
               "range": [

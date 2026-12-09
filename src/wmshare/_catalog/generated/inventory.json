@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "9c08d020",
+ "upstream_rev": "613ceab9",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -179,7 +179,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 477,
+ "function_count": 479,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -13805,6 +13805,24 @@
    ]
   },
   {
+   "name": "notice.query_major_events",
+   "cn": "重大事件清单",
+   "example": "notice.query_major_events(\"600519\", 50)",
+   "returns": "ARR · 重大事件行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
    "name": "notice.query_on_date",
    "cn": "指定日期公告",
    "example": "notice.query_on_date(\"2026-07-01\", \"\", 100)",
@@ -14883,6 +14901,20 @@
     },
     {
      "name": "limit",
+     "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "pdf_doc.locate_multi",
+   "cn": "跨多档正文命中定位（按披露日倒序，命中带出处）",
+   "example": "pdf_doc.locate_multi({\"stock_code\":\"00700\",\"query\":\"購回\",\"limit\":20})",
+   "returns": "MAP · {ok, count, hits[{page,line,excerpt,file_key,title,announce_date,page_system}], docs_scanned}",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "opts",
      "type": "any"
     }
    ]

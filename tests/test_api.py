@@ -781,3 +781,4 @@ def test_statements_both_single_window_and_key_normalization(cli):
     assert "2024-Q1" in vals and "2024:Q1" not in vals
     # annual 键=纯年份不受影响
     assert "2024" in out["annual"].iloc[0]["vals"]
+
