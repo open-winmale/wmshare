@@ -9,7 +9,7 @@ description: 公告 PDF 正文库——按票/日期/标题/状态检索、按 f
   读提取正文（pdftotext 预览）与财报 markdown/经营评述、查转换任务状态。
   notice.read_text 是公告口径的薄封装，本域提供库级检索与多形态读面。
 data_origin: [披露公告原文(平台管道)]
-stores: [raw__pdf_doc/document, raw__wm_report_extract/rpt_txt_mda]
+stores: [平台 PDF 文档库, 平台经营评述档]
 units:
   date: YYYY-MM-DD
   text: 预览正文默认前 4000 字（TEXT_PREVIEW），截断时 text_truncated=true

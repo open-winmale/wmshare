@@ -810,9 +810,8 @@ class KlineApi(_Api):
         cn/hk/us 三市场同入口（码制：A股 6 位 / 港股 5 位补零 / 美股 ticker；
         美股仅盘中 core 时段写入，北京夜间查询有效）。股票与场内 ETF 同入口
         （ETF 2026-12 起）：ETF 由独立 15s warm（ETF 权威清单缓存）写同一
-        memo，15:40 由 ``etf_min1_seal_cn`` 落到与股票相同的
-        ``raw__min1/cn_kline_min`` + ``mkt.kline_min``。ETF 无上线前历史，
-        历史档请用 ``min_bars``。
+        memo，15:40 由 ``etf_min1_seal_cn`` 落到与股票相同的分钟线原始档 +
+        ``mkt.kline_min``。ETF 无上线前历史，历史档请用 ``min_bars``。
 
         bars 每桶含 ``t/hm/open/high/low/close/volume/amount/quality/n/source``；
         实时 OHLC 为 15s/5s tip 采样值（``quality=sampled/sealed``），**不是交易所

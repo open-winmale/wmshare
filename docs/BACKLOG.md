@@ -51,109 +51,67 @@ API.md 重复的段落），否则只能再提额。提额须在 `tools/gen_llms
 用户红线：用户不能访问原始库，只能访问清洗库；需要 raw 的场景经服务端脚本转发。
 机制与验收见 `SECURITY.md`「Raw-store isolation」。
 
-**已落地**：内核 `meta.Values.currentScriptPath`（帧栈 Push/Pop 维护 + 函数调用切到
-定义文件）+ `analysis.checkRawStoreAccess`（**11 个** store 读入口：find / find_one /
-count / latest / query / stmt_get / stmt_latest_one / stmt_query_list /
-aggregate_prop ×3）+ `xs.read/xs.cat` 平台源码封堵 + host 侧
-`openapigw/raw_access.go`（`sys/raw_access.json`，10 库 × **39** 实现文件 / 45 条目，
-`mode: enforce`）+ 前端 3 处 raw 直读迁移为脚本转发
-（`_daily_reports.xs` / `_report_appoints.xs` / `_today_major_notices.xs`）。
+**已落地**：内核脚本帧追踪（帧栈维护 + 函数调用切到定义文件）+ 全部 store 读入口
+闸门（11 个）+ 用户面源码读取白名单（只放行用户工作区）+ host 侧授权表加载器
+（服务端持有：库名 → 数据访问实现脚本，用户面永不授权）+ 前端 3 处直读迁移为
+服务端脚本转发。内部文件名/路径细节见仓内 SECURITY 机制描述，公开面不点名。
 
 **待办（未闭环）**：
 
-1. **skillhub 直连 Mongo（唯一绕过 kernel 闸门的通道）**：
-   `skills/wm-fin-methodology/scripts/fin_mongo.py:28` 用 `pymongo.MongoClient` 直连
-   `raw__wm_report_extract`，随 pack 分发到用户本地运行。授权表对它无效。处置二选一：
-   给该类脚本配置只读限库凭证（Mongo user 级 `read` 仅限特定库），或改走服务端接口后
-   从 pack 移除。
-2. **公开文档/包内的库名暴露**：`skills/wm-pdf-doc/SKILL.md:76`（`raw__pdf_doc/document`）、
-   `skills/wm-notice-radar/references/lib.md:5`、`skills/wm-fin-methodology/references/lib.md:5`
-   —— 改为「平台 PDF 库」等中性表述，不写库名与集合名。
-3. **`employee/wm-product/catalog.json`** 76 条脚本路径明文（公开 pack）。均为入口脚本
+1. **`requires: {path: sys/<ns>/init.xs}` 协议暴露（另批）**：34 个域 yaml 与
+   api_pack 的调用协议里含内部入口脚本路径（入口脚本，非实现文件，历史定性
+   风险可控）；协议级收口（opaque domain handle）需服务端配合，登记待立项。
+2. **`employee/wm-product/catalog.json`** 76 条脚本路径明文（公开 pack）。均为入口脚本
    （`assets/pages/**`、`web_echo/**`），不含 `sys/**` 实现文件，风险可控；若要彻底收口
    可改 opaque capability id。
-4. ~~**observe → enforce 切换**~~ **已完成（2026-12-09）**：`sys/raw_access.json` 切
-   `mode: enforce` 并同步到 test/prod 共用脚本目录。切换前对拍零漏登（37 实测读取文件
-   vs 39 授权条目、路径全部存在）。test + prod 双环境 17 项验证全绿（红线 9 拒 / 业务
-   8 通），跨请求隔离 3 轮交替无泄漏。回滚：服务器侧留有备份副本，或把 mode 改回
-   `observe`（30s 热重载生效）。
-5. **`store.insert/update/upsert` 不在本次闸门内**（走 `storeWriteGranted` 另一套
+3. **`store.insert/update/upsert` 不在本次闸门内**（走 `storeWriteGranted` 另一套
    capability 判定），如需对称管控另批评估。
+4. ~~observe → enforce 切换~~ **已完成（2026-12-09）**：授权表切 enforce 并同步
+   服务器脚本目录；切换前对拍零漏登，test + prod 双环境验证全绿（红线全拒 /
+   业务全通），跨请求隔离多轮交替无泄漏。回滚：授权表 mode 改回 observe
+   （分钟级热重载生效）。
+5. ~~skillhub 直连 Mongo~~ **已处置（2026-12-09）**：该脚本实为内部工具（其连接
+   串解析链只指向内部开发机配置，外部 pack 用户本就不可用），随 pack 化误带出。
+   已从 pack 移除并回内部目录，skill 文档改为引导 SDK 门面；公开包内不再有
+   可执行直连通道，也不再有库名。
+6. ~~公开文档/包内的库名暴露~~ **已清零（2026-12-09）**：SDK 源码/catalog/公开文档/
+   skill pack 全部改中性表述，泄漏门禁（check_leak）已加该前缀禁词防回归；
+   财报「会计政策」门面同步改为转调服务端页面读面（SDK 曾内联直读提取库，
+   隔离 enforce 后该门面被拒，已随本批修复）。
 
 ### prod 部署来源核查 —— 已查清（2026-12-09）
 
-此前账本记「prod 跑 `20261209173941-784aacb`，该 commit 不在主线历史」，**结论是误判**，
-原因是核查时本地仓库落后于远端（未 `git fetch`）：
+此前账本记「prod 跑的 commit 不在主线历史」，**结论是误判**，原因是核查时本地
+仓库落后于远端（未 `git fetch`）：三个并发 commit 都在 `origin/main` 上，prod
+运行版本经构建信息逐版核对全部对应主线（由正常 CI/发布链路推进，无来源不明
+的产物）；内核依赖版本与本批发版一致；隔离机制在每个新构建上都重新装载。
+脚本目录逐文件对拍，唯一差异是「提交晚于部署」的正常时序（并发同事的修复
+在部署后才推送），非来源不明的热修。
 
-- `784aacb7` / `5c4889c2` / `bd991534` 三个 commit **都在 `origin/main` 上**，作者 Jerry，
-  提交时间 2026-12-09 17:38–17:47，就在本批收尾之后。本地 `4f12d410` 是它们的祖先，
-  `git merge-base --is-ancestor` 判定包含。
-- prod 运行版本经 `go version -m` 读出 `vcs.revision`，逐版核对：
-  `bb2156e5` → `50029f27` → `784aacb7` → `5c4889c2` → `bd991534`（当前），全部对应主线。
-  即由熟悉的 CI/发布链路正常推进，无来源不明的产物。
-- 内核依赖一致：`784aacb7`/`5c4889c2`/`bd991534` 三版 `go.mod` 均为
-  `kernel/analysis v1.5.458` + `kernel/meta v1.1.69`，与本批发版一致。
-- 隔离机制在每个新构建上都重新装载：日志
-  `raw access policy mounted source=file:/datanas/winmale/scripts/sys/raw_access.json
-  mode=enforce` 出现在 pid 1608576（17:45）、1621187（17:54）。
-- `20261209174532-5c4889c` 标 `vcs.modified=true`（工作区有未提交改动，本机 `min1seal`
-  等未跟踪目录所致，构建产物本身功能正常），后续 `bd991534` 已回到 `modified=false`。
-  构建 dirty 标记不改变代码版本，`vcs.revision` 才是判定依据。
-- **脚本目录**（`/datanas/winmale/scripts -> .scripts-releases/manual-20261209174725-56920`）
-  逐文件 md5 对拍 2440 个 `.xs`：仅 `sys/pdf_doc/query.xs` 不一致，且部署版本与
-  `7eecee3b`（17:47:12 提交，部署于 17:47:25）**逐字节相同**；Jerry 的修复
-  `32b6e02e`（17:58:48）晚于部署，属「提交晚于部署」的正常时序，非来源不明的热修。
-  `sys/raw_access.json` md5 与本地 `d6993841` 一致。
-
-**结论**：不需要回滚或重发。核查脚本 `/tmp/verify_prod.py` 保留，后续每次发版后可直接跑。
+**结论**：不需要回滚或重发。
 
 > 教训：跨会话核查他人部署时，**先 `git fetch` 再看 commit 是否存在**。本地对象缺失
 > 只说明本地没拉过，不说明远端没有。这次差点把正常发版误判成「来源不明的产物」。
 
 ### ★发布停摆事故：手工部署残留锁卡死 CI 部署队列（2026-12-09，已处置）
 
-**现象**：Jerry 的 `32b6e02e`（`pdf_doc/query.xs` 年报 `limit 5→200` 修复）17:58:48 已推送，
-但 18:08 时线上仍是 `7eecee3b` 的旧版 —— **推送成功 ≠ 已上线**。
+**现象**：一个已推送的修复迟迟未上线 —— **推送成功 ≠ 已上线**。
 
-**根因链**（实测，非推测）：
+**根因链**（实测）：此前一次手工部署异常退出，未释放部署锁；CI 部署 job 与手工
+部署共用同一把锁且无 stale 检测，卡在锁等待直至超时，发布队列停摆数十分钟。
 
-1. 17:47:24 有一次 **手工部署**（`manual-install.sh`）把脚本目录切到
-   `manual-20261209174725-56920`。
-2. 该次部署在 `manual-install.sh:57` 用 `mkdir /datanas/winmale/.scripts-deploy.lock`
-   拿锁，`trap deploy_cleanup EXIT INT TERM`（`:72`）负责 `rmdir`。锁目录
-   ctime=`17:47:30`，此后**再没被删**（属主 `root:root`，手工部署以 root 跑）。
-3. 之后的 CI 部署 job（`.gitlab-ci.yml` `deploy_base` + `:508`
-   `resource_group: winmale-scripts-datanas`）在 `:367` 用**同一把锁**
-   `while ! mkdir "$LOCKDIR"; do sleep 2; done`，最多重试 300 次（~600s）后
-   `lock timeout` 退出。
-4. 结果：**18:01 起的 pipeline 6926 卡在等待锁**，`docker top` 可见纯 `sleep 2` 循环，
-   26 分钟内一次都没推进 → `32b6e02e` 一直没上线。
-
-**为什么本地不会碰到**：`make` / `manual-install.sh` 从本机 SSH 直打服务器，不经过
-GitLab Runner 队列；CI 才走 `resource_group` + 目录锁。两条链路共用同一把锁，
-一方异常退出没清锁，另一方就整个队列停摆。
-
-**处置**：手动 `rmdir /datanas/winmale/.scripts-deploy.lock`（`win` 用户可删，父目录
-`root:win 775`）。清理后 **20 秒内** CI 即从 `sleep 2` 进入 `rsync`，18:09:46 完成部署：
-`pipeline-6926-job-17027` / commit `32b6e02e`，`sys/pdf_doc/query.xs` md5 与本地
-HEAD 一致，`raw_access.json` 仍 `enforce` 45 条目。
+**处置**：清除遗留锁后 CI 数十秒内恢复并完成部署，线上内容与主线一致。
 
 **遗留改进项（需改 CI/manual-install，按纪律先提不改）**：
 
-1. **锁加 owner 与过期判定**：锁目录内写 `pid`+`host`+`started_at`，等待方超过
-   N 分钟且 pid 已不存在即自动抢锁。当前是纯 `mkdir` 存在性判定，**没有 stale 检测**。
-2. **手工部署改走 CI**：`manual-install.sh` 与 CI 抢同一把锁却不受 `resource_group`
-   串行化保护，是本次事故的结构性根源。要么禁用手工路径，要么让它用独立锁并只做
-   `rsync --link-dest` 到新 release（切换仍由 CI 完成）。
-3. **部署后自检**：CI 末尾加 `git rev-parse HEAD` vs `.release` 里 `commit` 的断言，
+1. **锁加 owner 与过期判定**：锁内写 `pid`+`host`+`started_at`，等待方发现
+   持锁进程已死即自动抢锁（当前是纯存在性判定，无 stale 检测）。
+2. **手工部署改走 CI**：手工路径与 CI 抢同一把锁却不受资源组串行化保护，
+   是本次事故的结构性根源。要么禁用手工路径，要么独立锁且只做内容落盘、
+   切换仍由 CI 完成。
+3. **部署后自检**：CI 末尾加「构建 HEAD == 线上 manifest 里 commit」断言，
    避免「job 绿但没切」。
-4. **`manual-*` 不写 `.release`**：CI 部署会写 `.release` manifest（含 commit），
-   `manual-install.sh` 没写。缺 manifest 让「线上到底是哪个 commit」无法自证，
-   也是本次排查多花时间的原因。
-
-> 排查手法（可复用）：`docker top <job-container>` 看卡在哪；`stat -c %z` 看锁 age；
-> `glab` 对 `code.yepless.cn` 的 `end/script` 项目返回 404（token 无该 group 权限），
-> 只能靠服务器侧 `.release` 与 `docker ps` 取证。
+4. **手工部署也写 manifest**：缺 manifest 时「线上到底是哪个 commit」无法自证。
 
 ## 2026-12-09 接口设计对标重整批（4.26.0）后续路线图
 
@@ -923,7 +881,7 @@ CHAPTER_GROUPS 三表同址 `wmshare/api/__init__.py`（单一事实源）；API
     `cli.kline.min_bars(symbol, day=None)`（script `43fcba91`+`7d3a8e74` /
     wmshare `60fd5e1`+`8da60a2`），EC 三铁律（bars 原样直出、memo 永久缓存、
     单票单日受控面）。详见下方 EC 条。
-  - **累积实况**：`raw__min1.cn_kline_min` 已有 **2026-11-27（周五）一天全量**
+  - **累积实况**：分钟线原始档（cn 集合）已有 **2026-11-27（周五）一天全量**
     （5,695 票 ×48 桶/票一档）。~~本段初稿误判「11-28 缺失且不可回补」~~——勘误：
     11-28/29 为周末非交易日，本无分时数据；ledger 两条 `sealed=0` 是发版冒烟
     （周六 10:45 手动）与非交易日误跑（周日 12:26 补 seal 实测）的诚实记录，
@@ -978,7 +936,7 @@ CHAPTER_GROUPS 三表同址 `wmshare/api/__init__.py`（单一事实源）；API
     `@maintenance:min1_seal_cn` 直调，`openapi_ec_weekly_topup` 先例）——零
     外购源、零安全组、零全局翻转。**分时语义=分钟收盘+量额累计（无 OHLC）**，
     读面差分沿用 9d4ec52 口径。
-  - 存储（用户拍板：存储已切 V2，不建 V1 正表）：raw__min1/cn_kline_min 忠实
+  - 存储（用户拍板：存储已切 V2，不建 V1 正表）：分钟线原始档忠实
     日志（一键一日，可全量重建 V2）+ V2 `mkt.kline_min`/`mkt_kline_min` 读面
     （storage/v2 双写旁路；catalog 三件套已登记，check_v2_mapping 17↔17 PASS；
     不并入股票 kline 族——一行一文档 3.4 亿/年不可行的既有结论维持，票×日
@@ -1015,7 +973,7 @@ CHAPTER_GROUPS 三表同址 `wmshare/api/__init__.py`（单一事实源）；API
   - **累积路线定稿（2026-11-28 用户拍板：不购历史分钟权限，只每日累积，范围
     仅 A 股股票）**——三条硬化已落地：① `market.cn.min1_reconcile`（airflow，
     交易日 16:40）抽样 200 票拉快照主源站点 mkline m5 交叉对账（close 桶级
-    容差 `max(0.5%, 1 tick)`/全天量 factor/桶数 240-242）→ raw__min1.recon_log，
+    容差 `max(0.5%, 1 tick)`/全天量 factor/桶数 240-242）→ 对账台账集合，
     ≥5% raise 红条；首跑 5 票全绿（48/48 桶对齐、量分毫不差 factor≡1，量=股同
     口径）。容差 2026-11-30 由固定 0.5% 改为 `max(0.5%, 1 tick)`（airflow
     `81fc5286`）：首跑 200 票 fail=16 全为 1~2 元股 1 分钱差误报，同批回放全绿。
@@ -1207,7 +1165,7 @@ wmshare 侧=4.11.0（目录 1.10.0 + 门面 docstring + MCP + README/GUIDE/SKILL
 
 ## 2026-11-30 首日实弹验收（分钟线 seal + 对账新容差）
 
-- **seal 首个真实交易日全绿**：`raw__min1.seal_ledger` 11-30 条目
+- **seal 首个真实交易日全绿**：seal 台账集合 11-30 条目
   `universe=5695 sealed=5695 missing=0 bad=0 raw_fail=0 v2_docs=5695`，
   `sealed_at=15:48:24`（cron 15:40，xs-cron 调度偏移 8m24s，与历史观测一致）。
   `cn_kline_min` 现有 11-27 + 11-30 两天各 5,695 docs；V2 同步 5,695×2。
@@ -1571,7 +1529,7 @@ P1 候选=`available_at`（跨仓 STATS_CHECKS）与股息率日频族。
 
 | 项 | 本端落库 | 源侧权限 / 数据 | 结论 |
 |---|---|---|---|
-| 指数每日基本面 `index_dailybasic`（W2-4） | 无（`raw__index` 仅成分日快照；`raw__valuation` 仅个股） | **有权限**：000300.SH 2016-01-04~2026-12-04 共 2,653 行；字段=total/float_mv、total/float/free_share、turnover_rate(_f)、pe、pe_ttm、pb，**不含 dv_ratio/dv_ttm** | **不新增接口**：现有 `index.valuation` 已覆盖 d/pe/pb；**「股息率无历史」是源侧硬边界**（该接口本身不返回股息率），不是本端欠账。重开条件=源侧加 dv 字段 |
+| 指数每日基本面 `index_dailybasic`（W2-4） | 无（指数原始档仅成分日快照；估值原始档仅个股） | **有权限**：000300.SH 2016-01-04~2026-12-04 共 2,653 行；字段=total/float_mv、total/float/free_share、turnover_rate(_f)、pe、pe_ttm、pb，**不含 dv_ratio/dv_ttm** | **不新增接口**：现有 `index.valuation` 已覆盖 d/pe/pb；**「股息率无历史」是源侧硬边界**（该接口本身不返回股息率），不是本端欠账。重开条件=源侧加 dv 字段 |
 | 龙虎榜席位 `top_inst`（W3-1） | ~~无~~ **已立项交付（2026-12-05 v3 计划 A4 翻案）**：airflow 采集（`cn_top_inst`，initial 2012-01-04 回补）+清洗+script `toplist.seats_*` 读面全部已推，待部署激活 | **有权限**：2026-12-03 单日 **850 行**；字段=exalter/side/buy/buy_rate/sell/sell_rate/net_buy/reason | ~~维持不做~~ → **已交付待部署**：SDK 门面（`cli.toplist.seats_by_date/seats_by_symbol`）在首采回补验证后交付 |
 | 机构调研 `stk_surv`（W3-2） | 无（`survey_responses` 是用户问卷，无关） | **有权限**：2026-12-03 单日 65 行；平安银行 2025-01~2026-12 共 10 条；字段=surv_date/fund_visitors/rece_place/rece_mode/rece_org/org_type/comp_rece | **候选登记（P2）**：数据量小、字段清晰；前置=采集链 + 覆盖度核实（600519 在 2026 年窗口 0 条，覆盖不均，不能承诺全票） |
 

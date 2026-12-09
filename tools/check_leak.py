@@ -41,6 +41,9 @@ FORBIDDEN_SUBSTRINGS = [
     "less.server",
     "skillhub-releases",
     "winmale/.skillhub",
+    # 原始采集库命名前缀：库名/集合名属内部实现，公开面一律不得出现
+    # （用户红线：对外发布内容不允许暴露内部实现，包括数据库名、表名）。
+    "raw__",
 ] + _experience_needles()
 
 # 第三方产品/数据商引用：项目规范禁止出现（含竞品对标与数据来源点名）。

@@ -528,7 +528,7 @@
       "post": {
         "operationId": "kline_min1",
         "summary": "当日 1 分钟分时（含采样 OHLC；有损合成采样，非逐笔；休市返回上一交易日）。",
-        "description": "cn/hk/us 三市场同入口（码制：A股 6 位 / 港股 5 位补零 / 美股 ticker；、美股仅盘中 core 时段写入，北京夜间查询有效）。股票与场内 ETF 同入口、（ETF 2026-12 起）：ETF 由独立 15s warm（ETF 权威清单缓存）写同一、memo，15:40 由 ``etf_min1_seal_cn`` 落到与股票相同的、``raw__min1/cn_kline_min`` + ``mkt.kline_min``。ETF 无上线前历史，、历史档请用 ``min_bars``。、bars 每桶含 ``t/hm/open/high/low/close/volume/amount/quality/n/source``；、实时 OHLC 为 15s/5s tip 采样值（``quality=sampled/sealed``），**不是交易所、完整 1m bar**。CN 要精确 OHLC 用 ``min_bars`` 的最近 5 日回补；HK/US 历史档、当前只有 seal 档，不应按 OHLC 使用。、**EC 警告**：单票单次实测 63,726 EC（2026-12-01 live，241 桶逐行构造），、全市场遍历按票数线性放大；批量/全市场勿用 ``min1``，历史档用、``min_bars``（≈420~912 EC/票/日），盘中单票按需读。、休市返回上一交易日包；当日未写入（如美股北京白天）查询为空属预期，、取最新价量请用 ``live/snapshot``。、底层目录函数 `kline.query_min1_live`。SDK 调用：`cli.kline.min1(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "cn/hk/us 三市场同入口（码制：A股 6 位 / 港股 5 位补零 / 美股 ticker；、美股仅盘中 core 时段写入，北京夜间查询有效）。股票与场内 ETF 同入口、（ETF 2026-12 起）：ETF 由独立 15s warm（ETF 权威清单缓存）写同一、memo，15:40 由 ``etf_min1_seal_cn`` 落到与股票相同的分钟线原始档 +、``mkt.kline_min``。ETF 无上线前历史，历史档请用 ``min_bars``。、bars 每桶含 ``t/hm/open/high/low/close/volume/amount/quality/n/source``；、实时 OHLC 为 15s/5s tip 采样值（``quality=sampled/sealed``），**不是交易所、完整 1m bar**。CN 要精确 OHLC 用 ``min_bars`` 的最近 5 日回补；HK/US 历史档、当前只有 seal 档，不应按 OHLC 使用。、**EC 警告**：单票单次实测 63,726 EC（2026-12-01 live，241 桶逐行构造），、全市场遍历按票数线性放大；批量/全市场勿用 ``min1``，历史档用、``min_bars``（≈420~912 EC/票/日），盘中单票按需读。、休市返回上一交易日包；当日未写入（如美股北京白天）查询为空属预期，、取最新价量请用 ``live/snapshot``。、底层目录函数 `kline.query_min1_live`。SDK 调用：`cli.kline.min1(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],

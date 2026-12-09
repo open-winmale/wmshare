@@ -1197,7 +1197,7 @@ airflow 底座表与索引直查）。
   `00700`，`hk.` 前缀可选）与美股（裸 ticker `AAPL`，`.NASDAQ/.NYSE` 等后缀
   服务端自动剥离）；`cli.kline.min1` 盘中当日同步三市场（US 仅盘中 core 时段
   写入）。落库链：HK 16:40 / US 凌晨 05:40（北京时间）盘后 seal 落
-  `raw__min1/{hk,us}_kline_min` + V2 同集合 `mkt.kline_min`（`hk.`/`us.` symbol
+  分钟线原始档（hk/us 集合）+ V2 同集合 `mkt.kline_min`（`hk.`/`us.` symbol
   前缀区分）；收盘档桶数 CN 241 / HK ≈331（半日市减半）/ US ≈391（跨北京
   午夜连续会话）。从上线日起累积，无上线前历史；hk/us 无对账源（上游分钟端点
   不支持港美码），质量监控走 seal 台账新鲜度。
@@ -1235,7 +1235,7 @@ airflow 底座表与索引直查）。
 - **ETF 分钟线（1 分钟 close + 当日累计量额，无 OHLC）**：`cli.kline.min1("510300")`
   盘中当日、`cli.kline.min_bars("510300", day)` 历史档；与股票同一套链路——
   独立 15s warm（ETF 权威清单缓存（`cn_etf_listed`））写 `klinelive:min1:cn:{sym}`，
-  15:40 `etf_min1_seal_cn` 落同一 `raw__min1/cn_kline_min` + V2 `mkt.kline_min`，
+  15:40 `etf_min1_seal_cn` 落同一分钟线原始档（cn 集合）+ V2 `mkt.kline_min`，
   滚动保留 1 年。ETF 档从上线日起累积，无上线前历史；`live`/`bars_live` 仍仅股票。
   EC：`min1` 单票单次实测 63,726 EC（241 桶逐行构造，批量/全市场勿用）；
   `min_bars` 沿用单票单日 ≈123 EC（历史档 memo 永久缓存）。
