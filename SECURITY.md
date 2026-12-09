@@ -65,6 +65,18 @@ Please include:
   stale answers are marked `stale` (with `data_as_of`/`data_age_days`) instead
   of masquerading as live data; results without an as-of key stay `unknown`
   rather than claiming freshness they cannot prove.
+- **Raw-store isolation**: the platform's original ingestion databases
+  (`raw__*`) are not reachable from user-submitted XS. They are readable only by
+  whitelisted server-side scripts (`sys/raw_access.json`: database → the scripts
+  that implement the access). A user eval has no script path, so it is always
+  denied; `xs.require("sys/...")` borrows an already-reviewed implementation
+  file, and the grant is keyed to that file, not to the caller. `store.find` /
+  `find_one` / `count` / `query` / `get` / `latest` / `stmt*` / `aggregate_prop*`
+  are all gated; `xs.read` / `xs.cat` refuse to return platform script sources
+  to user context (they contain collection names). The denial message is
+  deliberately generic ("该数据需通过对应接口获取") and never names a database,
+  collection, or script. Clean stores (`alt.*`, `mkt.*`, the V2 catalogs) are
+  unaffected.
 - **Credentials** (`client_id` / `client_secret`) are read from environment
   variables, `~/.wmshare/credentials.env`, or explicit constructor arguments.
   A credential file readable by group/other triggers a warning; set
