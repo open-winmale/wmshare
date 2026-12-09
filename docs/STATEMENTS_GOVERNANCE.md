@@ -68,8 +68,13 @@
 | composite 键覆盖棘轮 | 同上（2026-12-01 live 实拍四张面 + 三表树码） | 实拍键必须全部被注册表认领 |
 | 零换算锚点 | 同上 | `apply_facade_units("statements", …)` 对行式载荷/附注卡零数值改动 |
 | 返回字段表 | `fund.statements.yaml` returns.shape → docs/API.md 渲染 + audit_units drift 合同 | 
-  rptdom 为内部命名空间，按暴露政策**不进 fields.json/G6**（build_fields_json 显式排除）；
-  组合面 fields 管线为已登记 BACKLOG 债 |
+  ~~rptdom 为内部命名空间，按暴露政策**不进 fields.json/G6**~~（**2026-12-09 公开化**：
+  `INTERNAL_CATALOG_NS` 清空，rptdom 进 cat.search/属性直达/docs；fields.json/G6
+  收录随 build_fields_json 排除逻辑一并放开）；组合面 fields 管线为已登记 BACKLOG 债 |
+| 双轨口径防混淆 | `fund.statements.yaml` 各条目 boundary/when_to_use + 本文件 | 认证三表
+  （`cli.statements.*`，fin_* 全市场宽表）与报告提取域（`rptdom.*`，as-reported
+  提取口径）严格分离，两侧文档互指；**2026-12-09 公开化时用户定谳「三加一报表
+  与 rptdom 的报表不要搞混」** |
 
 ## 5. 命名债登记（键名原样保留，映射即治理）
 

@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "7b89064e",
+ "upstream_rev": "d13190ce",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -15184,7 +15184,7 @@
   },
   {
    "name": "rptdom.ops",
-   "cn": "经营域二维表卡（产销量/产能/客户等 21 域直出；金额=元、率=百分数形态、单位见 columns.unit、派生列带 drv:1/pct:1）",
+   "cn": "经营域二维表卡（产销量/产能/客户等 16 域直出；金额=元、率=百分数形态、单位见 columns.unit）",
    "example": "rptdom.ops(\"600519\", \"ops.production_sales\")",
    "returns": "MAP · {sym, domain, cn, periods, columns, rows}",
    "returns_shape": {
@@ -15219,7 +15219,7 @@
      {
       "name": "rows",
       "type": "array",
-      "cn": "行（域宽行透传+目录派生列写回，键=目录 key 与溯源字段）"
+      "cn": "行（域宽行透传，键=目录 key 与溯源字段）"
      }
     ]
    },
@@ -15601,11 +15601,6 @@
        "name": "name",
        "type": "string",
        "cn": "分部名"
-      },
-      {
-       "name": "tr_text",
-       "type": "string",
-       "cn": "收入展示串"
       },
       {
        "name": "tr",

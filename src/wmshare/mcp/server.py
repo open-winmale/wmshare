@@ -37,8 +37,7 @@ StatementAction = Literal[
     "notes", "notes_index", "policies", "ops",
 ]
 SegmentAction = Literal[
-    "business", "products", "region", "income", "coverage", "periods", "snapshot",
-    "history",
+    "region", "income", "coverage", "periods", "snapshot", "history",
 ]
 DividendAction = Literal[
     "history", "last", "dps", "yield_ttm", "payout_ttm", "window_stats",
@@ -97,7 +96,7 @@ CompanyBlock = Literal[
 # 这里刻意保持静态 Literal：动态生成会同时踩 3.10 语法、mypy [valid-type]
 # 与 FastMCP import 期 get_type_hints 求值三个坑。
 MarketAction = Literal[
-    "minute", "min_bars", "is_etf", "bars", "last", "live", "query", "latest",
+    "minute", "min_bars", "is_etf", "bars", "live", "query",
     "universe", "latest_quotes", "of_stock", "call_hits", "kline_window", "keys",
     "members", "weights", "valuation", "hist_stats", "list", "trend",
     "universe_keys",

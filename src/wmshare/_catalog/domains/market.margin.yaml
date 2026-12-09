@@ -1,5 +1,5 @@
 id: market.margin
-version: 1.1.0
+version: 1.2.0
 cn: 融资融券
 kind: raw
 category: market
@@ -18,7 +18,8 @@ notes:
      与 universe（当前可两融标的 ≈4,010 行；源为沪深保证金比例表，不含调入调出
      日期故 in_date/out_date 为空）——采集腿 airflow tasks/cn_margin_summary.py
      与 tasks/cn_margin_universe.py；此前「上游无独立数据集」声明就此移除'
-  - 'latest(sym) 返回最新一日单行'
+  - 'margin.latest 于 4.25.0 移除（重叠收缩，COMPATIBILITY §3.5）：字段与 query
+     相同且样本 EC 倒挂（182>156）；最新一日用 query(sym, limit=1) 末行'
   - '市场级 EC（2026-11-17 live 实测）：逐行物化 ≈100~115 EC/行——
      market_summary 默认 60 行 ≈6 千 EC；universe 不传 limit = 全量
      ≈4,010 行 ≈45 万 EC，按需传 limit 线性降低（cli.cost_estimate 可先估）'
@@ -54,15 +55,6 @@ functions:
             - {name: loan_sell_vol, type: float64, cn: 融券卖出量（股）, optional: true}
             - {name: loan_repay_vol, type: float64, cn: 融券偿还量（股）, optional: true}
             - {name: loan_balance, type: float64, cn: 融券余量（股）, optional: true}
-  - name: margin.latest
-    cn: 最新两融
-    layer: L0
-    when_to_use:
-      - "最新一日两融单行"
-      - "单票两融速览"
-      - "融资余额当前值"
-    boundary: "最新一行、字段同 query；序列用 query。"
-    normalize_with: margin.fmt_maps
   - name: margin.market_summary
     cn: 市场级两融汇总
     layer: L0

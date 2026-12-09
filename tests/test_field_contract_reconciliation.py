@@ -44,7 +44,8 @@ EXACT_BASELINE = frozenset({
     "margin.market_summary", "margin.query", "margin.universe", "moneyflow.bars",
     "moneyflow.board", "notice.by_category", "notice.find", "notice.on_date",
     "notice.recent", "option.bars", "pdf_doc.search", "screener.index_top_movers",
-    "segments.business", "segments.income", "stocks.industry_members",
+    # segments.business 已于 4.25.0 移除（重叠收缩，COMPATIBILITY §3.5）
+    "segments.income", "stocks.industry_members",
     "stocks.lifecycle", "stocks.limit_prices", "stocks.name_history",
     "toplist.by_date", "us_macro.search", "us_macro.topics",
     "cbond.board", "cbond.latest_quotes",

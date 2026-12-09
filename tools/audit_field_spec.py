@@ -27,6 +27,10 @@ import validate_field_spec as vfs  # noqa: E402
 ANCHOR_FIELDS = {
     "period", "end_date", "report_date", "report_period", "filing_period",
     "trade_date", "as_of", "sas", "year", "query_date", "quote_date", "date",
+    # sas 系期次键（segments 家族）：report_sas=报告期 SAS 键、goods_sas=商品维
+    # 报告期锚、clean_last/clean_last_q4=清洗口径最新可用期（值形如 "2026:Q3"）——
+    # 本质就是期次锚点，2026-12-09 增补（region/snapshot/periods 出 R7 账）
+    "report_sas", "goods_sas", "clean_last", "clean_last_q4",
     # 分钟/Tick 面：time=逐笔/桶时间、day=日粒度时间戳（kline.min3s/
     # trades_today/min_bars_coarse 的行级时间锚）
     "time", "t", "day",

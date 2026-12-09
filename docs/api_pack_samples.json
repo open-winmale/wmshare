@@ -2,11 +2,12 @@
   "schema_version": 1,
   "generated_by": "tools/generate_api_pack_samples.py",
   "provenance": {
-    "captured_at": "2026-12-08",
+    "captured_at": "2026-12-09",
     "credentials": "maintainer",
-    "total_ec": 4433823.0,
+    "total_ec": 4438932.0,
     "ok": 274,
-    "total": 274
+    "total": 274,
+    "sandbox_blocked": 0
   },
   "samples": [
     {
@@ -6351,63 +6352,6 @@
             "2024": 38.848449854393,
             "2025": -33.254707819466
           }
-        }
-      ],
-      "captured_at": "2026-12-05"
-    },
-    {
-      "key": "statements.notes",
-      "kwargs": {
-        "symbol": "600519",
-        "code": "$PE_TTM_LAST"
-      },
-      "ec": 821.0,
-      "result": {
-        "cn": "",
-        "code": "PE_TTM_LAST",
-        "found": false,
-        "period": "",
-        "sections": [],
-        "source": ""
-      },
-      "captured_at": "2026-12-05"
-    },
-    {
-      "key": "statements.notes_index",
-      "kwargs": {
-        "symbol": "600519"
-      },
-      "ec": 294951.0,
-      "result": [
-        {
-          "cn": "资产处置收益",
-          "code": "ADIS",
-          "period": "2026-06-30"
-        },
-        {
-          "cn": "资产处置收益",
-          "code": "ADIS",
-          "period": "2025-12-31"
-        },
-        {
-          "cn": "资产处置收益",
-          "code": "ADIS",
-          "period": "2025-06-30"
-        },
-        {
-          "cn": "资产处置收益",
-          "code": "ADIS",
-          "period": "2024-12-31"
-        },
-        {
-          "cn": "资产处置收益",
-          "code": "ADIS",
-          "period": "2024-06-30"
-        },
-        {
-          "cn": "资产处置收益",
-          "code": "ADIS",
-          "period": "2023-12-31"
         }
       ],
       "captured_at": "2026-12-05"
@@ -19376,6 +19320,34 @@
         "annual": 2025,
         "sampling": "Q4"
       }
+    },
+    {
+      "key": "statements.notes",
+      "kwargs": {
+        "symbol": "600519",
+        "code": "IO"
+      },
+      "ec": 3863.0,
+      "captured_at": "2026-12-09",
+      "shape_fp": "683bbab06c79",
+      "result": {
+        "cn": "",
+        "code": "IO",
+        "found": false,
+        "period": "",
+        "sections": [],
+        "source": ""
+      }
+    },
+    {
+      "key": "statements.notes_index",
+      "kwargs": {
+        "symbol": "600519"
+      },
+      "ec": 1246.0,
+      "captured_at": "2026-12-09",
+      "shape_fp": "c4fc56fba989",
+      "result": []
     }
   ]
 }

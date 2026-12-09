@@ -34,6 +34,14 @@
    窗口内新旧并存，结果必须一致。
 3. **移除**：只能在下一个 **MAJOR**；同版本 CHANGELOG `Removed` + 迁移指南。
 4. **例外**：安全漏洞或数据正确性缺陷可立即移除/改正，须在 CHANGELOG 明示原因。
+5. **重叠收缩例外（2026-12-09 增补）**：与既有接口**功能完全重叠**的门面（返回
+   字段相同、成本不省、examples 与生产用量均无独立用途证据），经产品确认可在
+   **MINOR 直接移除**，不留弃用窗口——保留这种接口只会误导调用方。CHANGELOG
+   `Removed` 须写明重叠证据（字段/EC/生产用量对照）、替代写法与拍板日期；SDK
+   侧保留**移除指引桩**（同名方法调用即抛 `UsageError(code="removed")`，消息带
+   替代写法），桩本体至下一个 MAJOR 移除。首例：4.25.0 移除
+   `segments.products` / `segments.business` / `moneyflow.last` / `margin.latest`
+   （证据见该版本 CHANGELOG）。
 
 ## 4. 别名与迁移表
 
@@ -61,6 +69,10 @@
 | ETF 的 `cli.kline.min1` / `min_bars` 返回 `unsupported` 或无档（ETF 无分钟源） | `min1`（盘中当日）与 `min_bars`（历史 seal 档）对场内 ETF 返回数据：与股票同一 `raw__min1/cn_kline_min` + `mkt.kline_min`，1 分钟采样 OHLC + 当日累计量额，从上线日起累积；`live`/`bars_live` 仍仅股票 | 4.10.0 | 生效（纯增量：原报错入口现给数据，签名/返回形态不变；`min1` 单票单次 ≈6.4 万 EC，批量请用 `min_bars`） |
 | `cli.kline.min_bars` 分时桶只有 close + 累计量额（无 OHLC） | 最近 5 个交易日读时回补 `open/high/low` 与缺口（`quality=exact/repaired`；CN 优先公开 1m 源，港美/指数/转债走 trends2 源）；更早仍为 close+量额（`quality=sealed`）。新增 `volume_delta/amount_delta/quality/ohlc_source` 字段，老字段语义不变 | 4.23.0 | 生效（纯增量字段；不伪造 OHLC，源失败返回原 seal 档） |
 | `equity.query_release` 的 `total_shares_ratio` / `unlimited_ratio` 被二次换算：上游清洗已 ×0.01，SDK 又按 `units: percent` 除 100，返回值为真值的 **1/100** | 两字段不再换算，直出上游小数（`0.5755` = 57.55%）；`ranges` 守护保留，`unlimited_ratio` 上界 1→5（该批解禁量可大于现有流通盘） | 4.14.2 | 生效（**行为修正**：签名/字段集不变，仅数值口径。旧值偏小 100 倍，不可能是任何场景下的正确口径，故不留迁移开关） |
+| `cli.segments.products(symbol, source, limit)` | `cli.segments.history(symbol, dimension="products", n=1, sampling="quarter")`（行含 `period/end_date` 期次锚点，4.25.0 起另含 `tr_text`；`source` 列自证口径） | 4.25.0 | 已移除（重叠收缩例外 §3.5：history 是带锚点超集，近 30 天生产用量 0 笔、examples 零引用；调用报 `removed` 桩） |
+| `cli.segments.business(symbol, source, limit)` | `cli.segments.history(symbol, dimension="business", n=1, sampling="quarter")` | 4.25.0 | 已移除（同上：近 30 天生产用量 0 笔） |
+| `cli.moneyflow.last(symbol)` | `cli.moneyflow.bars(symbol, n=1)`（返回 DataFrame，最新一行即原 last 结果） | 4.25.0 | 已移除（与 `bars` 返回字段完全相同且样本 EC 相同 120/120，无省成本价值；近 30 天生产用量 90 笔，调用报 `removed` 桩指引） |
+| `cli.margin.latest(symbol)` | `cli.margin.query(symbol, limit=1)` | 4.25.0 | 已移除（字段与 `query` 相同且样本 EC 倒挂 182>156；近 30 天生产用量 109 笔，调用报 `removed` 桩指引） |
 
 > 2.0.0 与 3.0.0 是无兼容负担的一次性大版本：全部破坏性变更集中在该版本，未做
 > 渐进弃用（2.0.0 拆 `_df` 与单位口径，3.0.0 拆 demo 模式——免注册试用已覆盖其
@@ -102,7 +114,7 @@
 - `cli.ns.old(...)`：原因；替代 `cli.ns.new(...)`；计划在 x.(y+1).0 移除。
 
 ### Removed
-- `cli.ns.gone(...)`：移除版本与迁移路径（MAJOR 段才允许）。
+- `cli.ns.gone(...)`：移除版本与迁移路径（MAJOR 段；重叠收缩例外按 §3.5 可在 MINOR）。
 ```
 
 ## 6. 改动检查清单

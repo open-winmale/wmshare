@@ -375,6 +375,9 @@ FALLBACK_RETURNS = {
         " caliber_layers, coverage}（口径分层 + 三道闸 + 状态机 + 事件日历）",
     ("cbond", "article"):
         "MAP · {source, wechat, summary, date, campaign}（源稿与公众号稿）",
+    ("cbond", "report"):
+        "MAP · {payload, article, figures, date, campaign}（一键日更成稿："
+        "payload=daily() 同构事实包，article/figures 见各自面）",
     ("cbond", "figures"):
         "MAP · {table, scatter, band_<code>: 图片路径}（需 wmshare[figures]）",
     ("backtest", "run"):

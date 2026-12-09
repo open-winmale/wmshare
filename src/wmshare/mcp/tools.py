@@ -725,18 +725,18 @@ def segments(
     output: str = "sample",
     max_rows: int = MAX_ROWS,
 ) -> dict[str, Any]:
-    """Fetch business/product/region/income/coverage/period/snapshot/history segment views."""
+    """Fetch region/income/coverage/period/snapshot/history segment views."""
     if action not in SEGMENT_ACTIONS:
         raise ValueError(f"action 只支持 {'/'.join(SEGMENT_ACTIONS)}")
-    if action in {"business", "products", "region", "income", "snapshot"}:
+    if action in {"region", "income", "snapshot"}:
         limit = _optional_limit(limit)
     selected_market = _market(market or runtime.market)
     cli = runtime.client(market)
     symbol_value = _symbol(action, symbol, allow_empty=False)
-    if action in {"business", "products", "region", "income"}:
-        data = getattr(cli.segments, action)(
-            symbol_value, source=source, limit=limit
-        )
+    if action == "region":
+        data = cli.segments.region(symbol_value, source=source, limit=limit)
+    elif action == "income":
+        data = cli.segments.income(symbol_value, limit=limit)
     elif action == "snapshot":
         data = cli.segments.snapshot(symbol_value, source=source)
     elif action == "coverage":
@@ -958,8 +958,6 @@ def market(
         data = getattr(cli.moneyflow, action)(_symbol(action, symbol))
     elif domain == "margin" and action == "query":
         data = cli.margin.query(_symbol(action, symbol), limit=_optional_limit(n or 20))
-    elif domain == "margin":
-        data = cli.margin.latest(_symbol(action, symbol))
     elif domain == "cbond" and action == "universe":
         data = cli.cbond.universe_codes()
     elif domain == "cbond" and action == "latest_quotes":

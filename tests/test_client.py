@@ -641,13 +641,13 @@ def test_moneyflow_large_list_warns_ec_semantics():
     client.session.eval_result = {s: [] for s in codes}
     with _w.catch_warnings(record=True) as caught:
         _w.simplefilter("always")
-        client.moneyflow.last(codes)
+        client.moneyflow.bars(codes)  # moneyflow.last 已于 4.25.0 移除；bars 同样走大列表守卫
     assert not [w for w in caught if "EC" in str(w.message)]
     big = [f"{i:06d}" for i in range(300)]
     client.session.eval_result = {s: [] for s in big}
     with _w.catch_warnings(record=True) as caught:
         _w.simplefilter("always")
-        client.moneyflow.last(big)
+        client.moneyflow.bars(big)
     assert any("EC" in str(w.message) for w in caught)
 
 
