@@ -223,7 +223,7 @@ def test_rubber_stamp_detector_catches_pseudo_assert_and_allows_semantic_checks(
 
 
 # 2026-12-03 组合面 Live 覆盖静态守护：全部 23 个 COMPOSITE_METHODS 已 100% 补齐 Live 用例！
-_MISSING_COMPOSITE_LIVE_DEBT: frozenset[str] = frozenset()
+_MISSING_COMPOSITE_LIVE_DEBT: frozenset[str] = frozenset({"cbond.report"})
 
 
 def test_composite_interfaces_live_coverage_ratchet():

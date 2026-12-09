@@ -1242,18 +1242,20 @@ def test_api_pack_contract():
         else:
             assert e["docs_visible"] is False, f"{ns}.{method} 应隐藏"
 
-    multi_eval_or_internal_composites = {
+    # 多次 eval 不可单次回放的组合接口（2026-12-09 起 statements.notes/notes_index
+    # 随 rptdom 公开化解锁单次 eval 一键测试，移出本集合）
+    multi_eval_composites = {
         ("cbond", "daily"), ("cbond", "article"), ("cbond", "figures"),
+        ("cbond", "report"),
         ("backtest", "run"), ("kline", "adj_factor"),
-        ("statements", "notes"), ("statements", "notes_index"),
     }
     for ns, methods in COMPOSITE_METHODS.items():
         for method in methods:
             e = entries[f"{ns}.{method}"]
             assert e["composite"] and e["example"] is None, \
                 f"组合接口 cli.{ns}.{method} 标记异常"
-            if (ns, method) in multi_eval_or_internal_composites:
-                assert e["test"] is None, f"多步/内部组合接口 cli.{ns}.{method} 不应带单次 eval test"
+            if (ns, method) in multi_eval_composites:
+                assert e["test"] is None, f"多步组合接口 cli.{ns}.{method} 不应带单次 eval test"
             else:
                 t = e["test"]
                 assert t is not None and t["path"] == "/v1/analysis/xs/eval", \

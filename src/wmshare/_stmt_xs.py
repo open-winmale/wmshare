@@ -232,15 +232,26 @@ def build_notes_xs(symbol: str, code: str, period: str = "") -> list[str]:
 
     ``xs.require("sys/rptdom/init.xs")`` 后先做科目双匹配（目录键直认，
     对不上再扫目录中文名——skill 门面同款语义），再取附注明细；``period``
-    缺省（空串）时在脚本内经 ``rptdom.note_index`` 解析该科目最新期，
-    单次求值零额外往返。返回
+    缺省（空串）时的最新期解析走「候选期点查 + note_index 保底」混合策略
+    （2026-12-09 降本）：候选期（构建期按当天日期写入的最近 4 个法定报告期）
+    逐个点查 ``notes_for``（每次 ≈1.4 万 EC），全部 miss 才保底跑一次
+    ``rptdom.note_index`` 全量扫描（≈68 万 EC，语义与旧实现一致——找到真实
+    最新有货期）。单次求值零额外往返。返回
     ``{found, code, cn, period, source, sections}``（found=sections 非空；
     source 为平台提取车道标识，值以返回为准）。
     """
     sym = str(symbol).strip()
     # 科目输入兼容指标码写法（$MFNS）——skill 门面 statements_note_key 同款剥 $
     key_raw = str(code).strip().lstrip("$").replace('"', "").replace("\\", "")
-    want = str(period or "").strip()
+    want = str(period or "").strip().replace('"', "").replace("\\", "")
+    # 用户传 YYYYMMDD 紧凑形归一为 ISO（旧实现 8 位形会误走缺省期解析路径）
+    if len(want) == 8 and want.isdigit():
+        want = f"{want[:4]}-{want[4:6]}-{want[6:8]}"
+    # 候选期（构建期固化为字面量；年报以完整披露年度计，半年报取当年/上年）
+    from datetime import date as _date
+    _y = _date.today().year
+    candidates = [f"{_y - 1}-12-31", f"{_y}-06-30", f"{_y - 2}-12-31", f"{_y - 1}-06-30"]
+    cand_literal = "[" + ", ".join(f'"{c}"' for c in candidates) + "]"
     return [
         'xs.require("sys/rptdom/init.xs")',
         f'sym := "{sym}"',
@@ -258,27 +269,43 @@ def build_notes_xs(symbol: str, code: str, period: str = "") -> list[str]:
         ' "source": "", "sections": []}',
         'if key != "" && HAS(book, key) {',
         f'  want := "{want}"',
-        "  if LEN(want) < 10 {",
-        "    idx := rptdom.note_index(sym)",
-        '    ps := DEFAULT(DEFAULT(idx[key], {})["periods"], [])',
-        "    # 角标 periods 的顺序是上游并集回填序、不保证最新在前",
-        "    # （实测 600519/MFNS periods[0]=2016-06-30）：取字典序最大 = 最新期",
-        '    best := ""',
-        "    for _, p := range ps {",
-        "      pk := STRING(p)",
-        "      if pk > best {",
-        "        best = pk",
+        "  card := nil",
+        "  if LEN(want) >= 10 {",
+        "    card = rptdom.notes_for(sym, key, SUBSTR(STRING(want), 0, 10))",
+        "  } else {",
+        "    # 缺省期解析（2026-12-09 降本）：候选期逐个点查（每次 ≈1.4 万 EC），",
+        "    # 全 miss 才保底跑一次 note_index 全量扫描（≈68 万 EC）——语义与",
+        "    # 旧实现一致（找到真实最新有货期），命中路径降本 10-40 倍。",
+        f"    for _, cp in {cand_literal} {{",
+        "      c := rptdom.notes_for(sym, key, STRING(cp))",
+        "      if LEN(DEFAULT(c[\"sections\"], [])) > 0 {",
+        "        card = c",
+        "        break",
         "      }",
         "    }",
-        "    want = best",
+        "    if ISNIL(card) {",
+        "      idx := rptdom.note_index(sym)",
+        '      ps := DEFAULT(DEFAULT(idx[key], {})["periods"], [])',
+        "      # 角标 periods 的顺序是上游并集回填序、不保证最新在前",
+        "      # （实测 600519/MFNS periods[0]=2016-06-30）：取字典序最大 = 最新期",
+        '      best := ""',
+        "      for _, p := range ps {",
+        "        pk := STRING(p)",
+        "        if pk > best {",
+        "          best = pk",
+        "        }",
+        "      }",
+        '      if best != "" {',
+        "        card = rptdom.notes_for(sym, key, SUBSTR(STRING(best), 0, 10))",
+        "      }",
+        "    }",
         "  }",
-        "  if LEN(want) >= 10 {",
-        '    card := rptdom.notes_for(sym, key, want[:10])',
+        "  if !ISNIL(card) {",
         '    secs := DEFAULT(card["sections"], [])',
         "    res = {\"found\": LEN(secs) > 0,"
         ' "code": STRING(DEFAULT(card["code"], key)),'
         ' "cn": STRING(DEFAULT(card["cn"], "")),'
-        ' "period": STRING(DEFAULT(card["period"], want[:10])),'
+        ' "period": STRING(DEFAULT(card["period"], want)),'
         ' "source": STRING(DEFAULT(card["source"], "")),'
         ' "sections": secs}',
         "  }",

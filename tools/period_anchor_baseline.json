@@ -16,6 +16,7 @@
   "cbond.market",
   "cbond.of_stock",
   "cbond.query",
+  "cbond.report",
   "cbond.terms",
   "cbond.universe_codes",
   "dividend.calendar",

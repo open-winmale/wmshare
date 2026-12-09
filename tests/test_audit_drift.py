@@ -79,7 +79,7 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     public_guarded = sum(
         1 for fn in manifest if fn.split(".", 1)[0] not in INTERNAL_CATALOG_NS
     )
-    assert public_guarded == 136, "llms 文案报的公开面守护数应与 gen_llms 同源"
+    assert public_guarded == 137, "llms 文案报的公开面守护数应与 gen_llms 同源（2026-12-09 rptdom 公开化 +1）"
     assert info["functions"] == 457  # +industry 五面；+text.biz_review；+segments.history（2026-12-08）
     assert info["markets"]["total"] == 2990  # 2983→2990：上游 catalog 2026-11-30 refresh（+7 全 cn 新码）
     assert info["markets"]["declared"] == 734  # -1：$CCY_FIN 上游收回 hk 声明（scripts f0087668，2026-11-28）；+7 cn（2026-11-30 refresh）

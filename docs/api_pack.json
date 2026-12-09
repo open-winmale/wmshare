@@ -3,8 +3,8 @@
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
     "core": 251,
-    "composite": 23,
-    "docs_visible": 251,
+    "composite": 24,
+    "docs_visible": 252,
     "variants": 21,
     "domains": 34,
     "categories": [
@@ -25,7 +25,7 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 260,
+    "test_ready": 268,
     "sampled": 274,
     "samples_provenance": {
       "captured_at": "2026-12-08",
@@ -4892,7 +4892,24 @@
           "boundary": "2014-11-17 起日频序列、金额统一为元（服务端已将原值百万元 ×1e6）；口径切换警戒：2024-08-19 起交易所停止披露北向每日净买入额、改披露成交总额（2024-08-16 为最后一日净流入）；2016-12-05 前深股通/港股通（深）未开通对应列 nil 不补 0。",
           "docs_visible": true,
           "example": "cli.moneyflow.hsgt(limit=5)",
-          "test": null,
+          "test": {
+            "kwargs": {
+              "limit": 5
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return moneyflow.hsgt(\"\", \"\", 5)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
           "sample": {
             "key": "moneyflow.hsgt",
             "kwargs": {
@@ -5091,7 +5108,24 @@
           "boundary": "2026-06-29 起日频落库的大盘级序列（非个股）；率=小数、金额=元（服务端已归一）；行不变量 net_amount==elg_net+lg_net（主力=超大单+大单，全库 108 日精确恒等）。",
           "docs_visible": true,
           "example": "cli.moneyflow.market(limit=5)",
-          "test": null,
+          "test": {
+            "kwargs": {
+              "limit": 5
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return moneyflow.market(\"\", \"\", 5)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
           "sample": {
             "key": "moneyflow.market",
             "kwargs": {
@@ -17640,6 +17674,64 @@
             },
             "captured_at": "2026-12-05"
           }
+        },
+        {
+          "key": "cbond.report",
+          "ns": "cbond",
+          "method": "report",
+          "cn": "一键日更成稿",
+          "composite": true,
+          "group": "双低组合与成稿",
+          "desc": "一键日更成稿（单跳）：跑 ``daily()`` → ``article()`` → ``figures()`` 串完。",
+          "params": [
+            {
+              "name": "as_of",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "期望的快照日 ``YYYY-MM-DD``（缺省取面板自带 asOf）"
+            },
+            {
+              "name": "top_n",
+              "type": "integer",
+              "required": false,
+              "default": "20",
+              "desc": "榜单条数"
+            },
+            {
+              "name": "budget",
+              "type": "integer",
+              "required": false,
+              "default": "60",
+              "desc": "单期请求上限"
+            },
+            {
+              "name": "out_dir",
+              "type": "string",
+              "required": false,
+              "default": "'figs'",
+              "desc": "图片输出目录（不存在则创建）"
+            },
+            {
+              "name": "campaign",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "UTM campaign（缺省 ``day{date}cb``）"
+            }
+          ],
+          "intro": [
+            "免两跳动线：此前成稿要先 `daily()` 拿事实包再喂给 `article(payload)`/`figures(payload, out_dir)`——本方法内部把三步 串完，返回 `{payload, article, figures, date, campaign}`（payload 与 `daily()` 同构，可复用给下游自定义加工）。需要 matplotlib： `pip install \"wmshare[figures]\"`；EC 成本 ≈`daily()` 一期（成稿/ 出图为纯本地 CPU，不计 EC）。"
+          ],
+          "returns": {
+            "kind": "text",
+            "desc": null,
+            "fields": []
+          },
+          "notes": [],
+          "docs_visible": true,
+          "example": null,
+          "test": null
         }
       ],
       "composite_examples": [
@@ -23899,7 +23991,7 @@
       "category": "fundamentals",
       "domain": "fund.statements",
       "domain_cn": "财务报表",
-      "domain_description": "三大报表科目原值（资产负债 / 利润 / 现金流）多期透视、合并 vs 母公司比较、 报表目录树与审计意见——本域目录函数族服务平台内部页面（含合并/母公司口径、 目录树与溯源列）。对外报表走 `cli.statements`（组合门面：三表 + 主要指标 × cn/hk/us，读 fin_* 宽表，科目为披露原值、披露原币）。4.5 起本域另含附注 提取三函数（note_index/notes_for/note_stmt_values）——**提取原文口径，与 上方认证三表（fin_* 宽表披露原值）口径分离**，各函数 notes 内有对账警示。 4.17 起另含经营域二维表族（ops/ops_index）——年报经营数据（产销/产能/ 储量/采购/客户等）直出二维表卡，附注做法同构（目录+单域卡）。",
+      "domain_description": "财报深研双轨域（2026-12-09 公开化）。两族口径严格分离、勿混用—— **认证三表**：`cli.statements.balance/income/cashflow/indicators`（读 fin_* 全市场宽表，科目=披露原文、披露原币、季度粒度，对外主入口）； **报告提取域（rptdom.*）**：年报深研 as-reported 提取口径——科目×期次透视 /合并 vs 母公司比较/目录树/审计意见（alt.bssaa LIST 投影）+ 附注提取三函数 （note_index/notes_for/note_stmt_values，披露原值，与认证三表口径分离， 各函数 notes 内有对账警示）+ 4.17 经营域二维表族（ops/ops_index，年报产销/ 产能/储量/采购/客户等直出二维表卡）。rptdom.* 的报表是提取域口径，**不是** cli.statements 的认证三大报表。",
       "domain_units": {
         "amount": "报表原币（CN=元，HK=港币，US=美元）",
         "ratio": "小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）",
@@ -23924,7 +24016,7 @@
             }
           ],
           "intro": [
-            "财报质量筛查场景：把审计意见作为选票/排雷的过滤条件（非标意见年份 识别）。按报告期对齐的年轴口径（Q4 年轴，MAP `{年份: 审计意见}`）； 仅 cn（A 股），与三表门面不同——不接 hk/us。逐科目深研（附注/会计 政策）用 `notes()`/`policies()`，先用 `notes_index()` 探覆盖。"
+            "财报质量筛查场景：把审计意见作为选票/排雷的过滤条件（非标意见年份 识别）。按报告期对齐的年轴口径（Q4 年轴，MAP `{年份: 审计意见}`）； 仅 cn（A 股），与三表门面不同——不接 hk/us。逐科目深研（附注/会计 政策）用 `notes()`/`policies()`；`notes_index()` 是可选的覆盖 发现层（例行点查不需要先跑它）。深研域（提取口径宽表/附注/经营域） 2026-12-09 起公开为 `cli.rptdom.*`——与 `cli.statements` 认证 三表口径分离，勿混用。"
           ],
           "returns": {
             "kind": "object",
@@ -23937,10 +24029,28 @@
             "非标意见筛查",
             "财报可信度核对"
           ],
-          "boundary": "按年报返回 {年份: 意见}（cn）；仅审计意见维度。",
+          "boundary": "按年报返回 {年份: 意见}（cn）；仅审计意见维度。提取库聚合线，与 cli.statements.* 认证三表口径正交。",
           "docs_visible": true,
           "example": "cli.statements.audit(\"600519\")",
-          "test": null,
+          "test": {
+            "kwargs": {
+              "symbol": "600519"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "xs.require(\"sys/rptdom/init.xs\")",
+                "return rptdom.statement_audit(\"600519\")"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
           "sample": {
             "key": "statements.audit",
             "kwargs": {
@@ -24122,7 +24232,36 @@
           "boundary": "domain 用 ops_index 枚举；opts 支持 years 过滤/scope 母公司口径/limit；行自带 entity_scope 列。",
           "docs_visible": true,
           "example": "cli.statements.ops(\"600519\", domain=\"ops.reserves\", years=[2024], scope=\"合并\", limit=10)",
-          "test": null,
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "domain": "ops.reserves",
+              "years": [
+                2024
+              ],
+              "scope": "合并",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "xs.require(\"sys/rptdom/init.xs\")",
+                "card := rptdom.ops(\"600519\", \"ops.reserves\", {",
+                "  \"years\": [2024],",
+                "  \"scope\": \"合并\",",
+                "  \"limit\": 10,",
+                "})",
+                "return card"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
           "sample": {
             "key": "statements.ops",
             "kwargs": {
@@ -24404,7 +24543,30 @@
           "boundary": "行列表=可用域名清单；取数用 ops(domain=…)。",
           "docs_visible": true,
           "example": "cli.statements.ops_domains()",
-          "test": null,
+          "test": {
+            "kwargs": {},
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "xs.require(\"sys/rptdom/init.xs\")",
+                "idx := rptdom.ops_index()",
+                "rows := []",
+                "for _, e := range idx {",
+                "  rows = rows.append({\"id\": STRING(DEFAULT(e[\"id\"], \"\")),",
+                "                      \"cn\": STRING(DEFAULT(e[\"cn\"], \"\")),",
+                "                      \"cols\": DEFAULT(e[\"cols\"], [])})",
+                "}",
+                "return rows"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
           "sample": {
             "key": "statements.ops_domains",
             "kwargs": {},
@@ -25303,11 +25465,11 @@
               "type": "string",
               "required": false,
               "default": null,
-              "desc": "报告期 YYYY-MM-DD（年报/半年报档）；缺省取该科目最新期（成本 50×，见上）"
+              "desc": "报告期 YYYY-MM-DD（年报/半年报档）；缺省取该科目最新期（候选期点查+保底解析，见上）"
             }
           ],
           "intro": [
-            "平台附注提取库按「科目 × 报告期」点查，返回 `{found, code, cn, period, source, sections}`。`sections` 为 附注卡片列表（`title` / `columns` / `rows[{item, c1..cN, row_type}]` / `page` / `table_id` / `unit_note` / `unit_scale`；`hint` 段有提示才带）：金额为披露原值字符串 （千分位），单位语义见 `unit_note`/`unit_scale`；合计行以 `item==\"合计\"` 识别（`row_type` 上游不保证打 sum 标）。 `found=false` 表示该科目该期尚未入附注库——覆盖到哪家、哪期、 哪个科目以返回为准，勿外推；`source` 为平台提取车道标识，值以 返回为准（全文车道优先、存量车道回落）。`code` 认科目目录代码 （`MFNS`/`IO`/`PPE`，`$MFNS` 指标码写法亦可，脚本内剥 `$`） 也认科目中文名（如\"货币资金\"，脚本内按目录双匹配）；`period` 缺省取该科目 最新期（脚本内解析，单次请求）。**成本注意（实测 2026-11-26）**： 显式传 `period` ≈1.4 万 EC；缺省期需先跑全量角标解析 ≈68 万 EC——例行查询请显式给期。覆盖面先用 :meth:`notes_index` 探明。 本方法为组合门面，不经过目录合同的单位换算与量级守护层。"
+            "平台附注提取库按「科目 × 报告期」点查，返回 `{found, code, cn, period, source, sections}`。`sections` 为 附注卡片列表（`title` / `columns` / `rows[{item, c1..cN, row_type}]` / `page` / `table_id` / `unit_note` / `unit_scale`；`hint` 段有提示才带）：金额为披露原值字符串 （千分位），单位语义见 `unit_note`/`unit_scale`；合计行以 `item==\"合计\"` 识别（`row_type` 上游不保证打 sum 标）。 `found=false` 表示该科目该期尚未入附注库——覆盖到哪家、哪期、 哪个科目以返回为准，勿外推；`source` 为平台提取车道标识，值以 返回为准（全文车道优先、存量车道回落）。`code` 认科目目录代码 （`MFNS`/`IO`/`PPE`，`$MFNS` 指标码写法亦可，脚本内剥 `$`） 也认科目中文名（如\"货币资金\"，脚本内按目录双匹配）；`period` 缺省取该科目 最新期（脚本内解析，单次请求）。**成本注意（2026-12-09 降本）**： 显式传 `period` ≈1.4 万 EC；缺省期先按最近 4 个法定报告期候选点查 （≈1.5-6 万 EC），全部 miss 才回落全量角标扫描（语义与显式解析 一致）——例行查询仍建议显式给期（最省且最确定）。覆盖面可用"
           ],
           "returns": {
             "kind": "object",
@@ -25317,7 +25479,76 @@
           "notes": [],
           "docs_visible": true,
           "example": null,
-          "test": null,
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "code": "IO"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "xs.require(\"sys/rptdom/init.xs\")",
+                "sym := \"600519\"",
+                "raw := TRIM(STRING(\"IO\"))",
+                "book := DEFAULT(rptdom.NOTE_BY_CODE, {})",
+                "key := raw",
+                "if !HAS(book, key) {",
+                "  for _, c := range KEYS(book) {",
+                "    if STRING(DEFAULT(DEFAULT(book[c], {})[\"cn\"], \"\")) == raw {",
+                "      key = c",
+                "    }",
+                "  }",
+                "}",
+                "res := {\"found\": false, \"code\": key, \"cn\": \"\", \"period\": \"\", \"source\": \"\", \"sections\": []}",
+                "if key != \"\" && HAS(book, key) {",
+                "  want := \"\"",
+                "  card := nil",
+                "  if LEN(want) >= 10 {",
+                "    card = rptdom.notes_for(sym, key, SUBSTR(STRING(want), 0, 10))",
+                "  } else {",
+                "    # 缺省期解析（2026-12-09 降本）：候选期逐个点查（每次 ≈1.4 万 EC），",
+                "    # 全 miss 才保底跑一次 note_index 全量扫描（≈68 万 EC）——语义与",
+                "    # 旧实现一致（找到真实最新有货期），命中路径降本 10-40 倍。",
+                "    for _, cp in [\"2025-12-31\", \"2026-06-30\", \"2024-12-31\", \"2025-06-30\"] {",
+                "      c := rptdom.notes_for(sym, key, STRING(cp))",
+                "      if LEN(DEFAULT(c[\"sections\"], [])) > 0 {",
+                "        card = c",
+                "        break",
+                "      }",
+                "    }",
+                "    if ISNIL(card) {",
+                "      idx := rptdom.note_index(sym)",
+                "      ps := DEFAULT(DEFAULT(idx[key], {})[\"periods\"], [])",
+                "      # 角标 periods 的顺序是上游并集回填序、不保证最新在前",
+                "      # （实测 600519/MFNS periods[0]=2016-06-30）：取字典序最大 = 最新期",
+                "      best := \"\"",
+                "      for _, p := range ps {",
+                "        pk := STRING(p)",
+                "        if pk > best {",
+                "          best = pk",
+                "        }",
+                "      }",
+                "      if best != \"\" {",
+                "        card = rptdom.notes_for(sym, key, SUBSTR(STRING(best), 0, 10))",
+                "      }",
+                "    }",
+                "  }",
+                "  if !ISNIL(card) {",
+                "    secs := DEFAULT(card[\"sections\"], [])",
+                "    res = {\"found\": LEN(secs) > 0, \"code\": STRING(DEFAULT(card[\"code\"], key)), \"cn\": STRING(DEFAULT(card[\"cn\"], \"\")), \"period\": STRING(DEFAULT(card[\"period\"], want)), \"source\": STRING(DEFAULT(card[\"source\"], \"\")), \"sections\": secs}",
+                "  }",
+                "}",
+                "return res"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
           "sample": {
             "key": "statements.notes",
             "kwargs": {
@@ -25354,7 +25585,7 @@
             }
           ],
           "intro": [
-            "行 `{code, cn, period}`（code 升序、期内 period 降序）。periods 为各提取车道的并集（上游按期过滤会误丢存量期，故角标不过滤车道）。 查明细（:meth:`notes`）前先用本方法探明覆盖，避免对未入库科目空跑。 **成本注意（实测 2026-11-26）**：全量角标扫描聚合 ≈97 万 EC/次 （600519=742 行），接近沙箱计算上限——勿在循环/并发里调用； 日常点查直接 :meth:`notes` 显式传期即可。"
+            "行 `{code, cn, period}`（code 升序、期内 period 降序）。periods 为各提取车道的并集（上游按期过滤会误丢存量期，故角标不过滤车道）。 **定位：可选的覆盖发现层**——:meth:`notes` 缺省期已内置候选期解析， 例行点查不需要先跑本方法；批量摸底某司全部已入库科目/期次时才用。 **成本注意（实测 2026-11-26）**：全量角标扫描聚合 ≈97 万 EC/次 （600519=742 行），接近沙箱计算上限——勿在循环/并发里调用； 日常点查直接 :meth:`notes` 显式传期即可。"
           ],
           "returns": {
             "kind": "text",
@@ -25364,7 +25595,35 @@
           "notes": [],
           "docs_visible": true,
           "example": null,
-          "test": null,
+          "test": {
+            "kwargs": {
+              "symbol": "600519"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "xs.require(\"sys/rptdom/init.xs\")",
+                "sym := \"600519\"",
+                "idx := rptdom.note_index(sym)",
+                "rows := []",
+                "for _, c := range KEYS(idx) {",
+                "  e := DEFAULT(idx[c], {})",
+                "  cn := STRING(DEFAULT(e[\"cn\"], \"\"))",
+                "  for _, p := range DEFAULT(e[\"periods\"], []) {",
+                "    rows = rows.append({\"code\": STRING(c), \"cn\": cn, \"period\": STRING(p)})",
+                "  }",
+                "}",
+                "return rows"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
           "sample": {
             "key": "statements.notes_index",
             "kwargs": {
@@ -49674,7 +49933,25 @@
           "boundary": "只透元数据行（es_id/pub_date/answer_date/symbol/company/industry/ board/qa_status），问答正文不透出（透出策略待拍板）；date=提问日 YYYY-MM-DD （空=最新 limit 条）；limit 上限 200；2024 年前后覆盖度不均（源侧历史深度 以采集回补为准）。",
           "docs_visible": true,
           "example": "cli.text.irm_qa(date=\"\", limit=10)",
-          "test": null,
+          "test": {
+            "kwargs": {
+              "date": "",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return text.irm_qa(\"\", 10)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
           "sample": {
             "key": "text.irm_qa",
             "kwargs": {
@@ -50065,6 +50342,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "ETF 资产配置（五类占净值比）",
+            "股债现金结构观察",
+            "规模 net_asset 底表"
+          ],
+          "boundary": "股票/债券/现金/其他/基金五类占净值比（小数）+ 规模（元），按季披露；script view 映射 fund_asset（禁止把方法名当 view 直传）。",
           "docs_visible": true,
           "example": null,
           "test": {
@@ -50147,6 +50430,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "ETF 一页通览（档案/净值/份额/分红/组合/折溢价同屏）",
+            "标的一览概览卡",
+            "九视图全量打包"
+          ],
+          "boundary": "九视图合并一页（data 内分块，freshness.nav_date=数据日）；只要单一维度用对应视图方法（nav/share/div/portfolio/profile/premium/asset/rank）；mode 对本视图无效（仅 nav 消费）。",
           "docs_visible": true,
           "example": null,
           "test": {
@@ -50545,6 +50834,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "ETF 历史分红行（频率/到账节奏）",
+            "分红事件对账",
+            "分红筛选"
+          ],
+          "boundary": "历史分红行表（ann/record/ex/pay 四日期）；A 股个股分红走 cli.dividend（披露源与口径不同）；as_of=最新分红除权日，无分红为空。",
           "docs_visible": true,
           "example": null,
           "test": {
@@ -50845,6 +51140,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "ETF 单位净值与规模跟踪",
+            "净值序列（mode=series 近 N 期）",
+            "规模 net_asset（元）底表"
+          ],
+          "boundary": "mode=latest 取最新净值+规模（net_asset 为 {date, net_asset} 期间 MAP，取值下探一层）；series 展开近 N 期；盘中价走 cli.kline.live；as_of=最新净值日。",
           "docs_visible": true,
           "example": null,
           "test": {
@@ -50959,6 +51260,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "ETF 持仓穿透（最新披露季 top10）",
+            "重仓股集中度观察",
+            "跟踪标的核对"
+          ],
+          "boundary": "按季披露、非实时持仓；holdings 空数组=该季未披露（诚实缺省）；指数成分查询走 cli.index。",
           "docs_visible": true,
           "example": null,
           "test": {
@@ -51081,6 +51388,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "ETF 折溢价监控（premium_pct）",
+            "申赎套利检查",
+            "高溢价风险筛查"
+          ],
+          "boundary": "premium_pct=小数（SDK 已换算），随二级市场价与净值日给出（nav_date=净值日、quote_date=行情日）；盘中实时价走 cli.kline.live。",
           "docs_visible": true,
           "example": null,
           "test": {
@@ -51161,6 +51474,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "ETF 产品档案（基金公司/跟踪标的/费率）",
+            "选基对比与尽调卡片",
+            "档案要素核对"
+          ],
+          "boundary": "静态档案、无数据截止日语义（信封 as_of 恒空串，不填调用时刻）；费率/公司以披露为准。",
           "docs_visible": true,
           "example": null,
           "test": {
@@ -51261,6 +51580,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "ETF 榜单指标（近 1 周/1 月/3 月涨幅、资金流）",
+            "同类比较雷达图数据源",
+            "规模排行"
+          ],
+          "boundary": "chg_w1/m1/m3、flow_20、premium_mean、net_asset（小数/元）；limit 截断；mode 对本视图无效；script view 映射 etf_rank。",
           "docs_visible": true,
           "example": null,
           "test": {
@@ -51346,6 +51671,12 @@
             "fields": []
           },
           "notes": [],
+          "when_to_use": [
+            "ETF 份额变动跟踪",
+            "申赎热度分析（fd_share）",
+            "规模与份额联动观察"
+          ],
+          "boundary": "fd_share 已由亿份换算为份；单点截面，无序列（历史走势自行按日采样）；as_of=份额数据日。",
           "docs_visible": true,
           "example": null,
           "test": {

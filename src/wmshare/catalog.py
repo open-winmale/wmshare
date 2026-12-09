@@ -22,13 +22,18 @@ from wmshare.units import _metric_meta_valid, validate_meta
 _PACKAGE_CATALOG = Path(__file__).resolve().parent / "_catalog"
 SUPPORTED_SCHEMA_VERSION = 2
 
-#: 内部目录命名空间：函数名必须留在随包目录里（``cli.statements.audit`` 经
-#: ``catalog.function()`` 做目录感知委托，缺条目就断），但不得以底层名字出现在
-#: 任何对用户/Agent 可见的面——目录检索（``search``）、属性直达
-#: （``cli.<ns>.*``）、IDE 补全（``dir(cli)``）、文档与 llms 生成物。
-#: 底层仍可 ``cli.call("<ns>.xxx", ...)`` 调用（内部依赖与调试需要）。
-#: 新增命名空间须同步此处与 ``tests/test_internal_ns_visibility.py`` 门禁。
-INTERNAL_CATALOG_NS = frozenset({"rptdom"})
+#: 内部目录命名空间：函数名留在随包目录里，但以底层名字出现在目录检索
+#: （``search``）、属性直达（``cli.<ns>.*``）、IDE 补全（``dir(cli)``）、
+#: 文档与 llms 生成物时按内部实现处理。底层仍可 ``cli.call("<ns>.xxx", ...)``
+#: 调用（内部依赖与调试需要）。新增内部命名空间须同步此处与
+#: ``tests/test_internal_ns_visibility.py`` 门禁。
+#:
+#: 2026-12-09 起 ``rptdom`` 移出本集合（用户决策「rptdom 对外暴露」）：
+#: 提取域宽表/附注/经营域成为公开目录面（``cli.rptdom.*`` 属性直达、
+#: cat.search 可见、文档收录）；与 ``cli.statements``（认证三表宽表）的
+#: 口径区分由 fund.statements.yaml 各条目 boundary/when_to_use 双向互指
+#: 与 docs/STATEMENTS_GOVERNANCE.md 承担。本集合保留为空，供未来内部域复用。
+INTERNAL_CATALOG_NS: frozenset = frozenset()
 
 
 def is_internal_name(name: str) -> bool:

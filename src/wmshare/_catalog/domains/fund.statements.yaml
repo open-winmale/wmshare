@@ -1,18 +1,19 @@
 id: fund.statements
-version: 1.6.0
+version: 1.7.0
 cn: 财务报表
 kind: raw
 category: fundamentals
 priority: P0
 markets: [cn, hk, us]
-description: 三大报表科目原值（资产负债 / 利润 / 现金流）多期透视、合并 vs 母公司比较、
-  报表目录树与审计意见——本域目录函数族服务平台内部页面（含合并/母公司口径、
-  目录树与溯源列）。对外报表走 `cli.statements`（组合门面：三表 + 主要指标 ×
-  cn/hk/us，读 fin_* 宽表，科目为披露原值、披露原币）。4.5 起本域另含附注
-  提取三函数（note_index/notes_for/note_stmt_values）——**提取原文口径，与
-  上方认证三表（fin_* 宽表披露原值）口径分离**，各函数 notes 内有对账警示。
-  4.17 起另含经营域二维表族（ops/ops_index）——年报经营数据（产销/产能/
-  储量/采购/客户等）直出二维表卡，附注做法同构（目录+单域卡）。
+description: 财报深研双轨域（2026-12-09 公开化）。两族口径严格分离、勿混用——
+  **认证三表**：`cli.statements.balance/income/cashflow/indicators`（读 fin_*
+  全市场宽表，科目=披露原文、披露原币、季度粒度，对外主入口）；
+  **报告提取域（rptdom.*）**：年报深研 as-reported 提取口径——科目×期次透视
+  /合并 vs 母公司比较/目录树/审计意见（alt.bssaa LIST 投影）+ 附注提取三函数
+  （note_index/notes_for/note_stmt_values，披露原值，与认证三表口径分离，
+  各函数 notes 内有对账警示）+ 4.17 经营域二维表族（ops/ops_index，年报产销/
+  产能/储量/采购/客户等直出二维表卡）。rptdom.* 的报表是提取域口径，**不是**
+  cli.statements 的认证三大报表。
 data_origin: [定期报告披露原值, 外部数据服务(主要指标)]
 units:
   amount: 报表原币（CN=元，HK=港币，US=美元）
@@ -24,10 +25,9 @@ notes:
   - domain 取值 fin.balance_sheet / fin.income_statement / fin.cashflow_statement
   - opts.scope = 合并(默认) | 母公司；opts.n 期数（默认 5，年报降序）；opts.years 年份数组（如 [2024,2023]）
   - 新旧会计准则口径适配在平台内部层完成，本域输出已归一
-  - '可用性注记：目录函数族面向平台内部页面（alt.bssaa LIST 投影，合并/母公司
-    口径与溯源列）；SDK 对外报表（cli.statements 三加一）读取全市场宽表
-    fin_income / fin_balance / fin_cashflow / fin_indicator（季度粒度、披露
-    原币、列名=披露科目原文），由 SDK 内置读取脚本实现，不经本目录函数'
+  - '可见性（2026-12-09 起）：rptdom.* 为公开目录面（cli.rptdom.* 属性直达、
+    cat.search/docs 收录）；提取域口径与 cli.statements 认证三表口径分离，
+    深研/as-reported 场景用本域，认证合并口径用 cli.statements'
   - '科目口径治理：三面键名（composite 宽表 camelCase / rptdom snake_case /
     树视图+附注 UPPER 码族）的映射与单位分类统一登记在
     _catalog/statements_fields.yaml（科目注册表），治理契约见
@@ -35,9 +35,15 @@ notes:
     按注册表负责'
 functions:
   - name: rptdom.statement
-    cn: 三报表科目×期次透视
+    cn: 提取口径：科目×期次透视（非认证三大报表）
     kind: raw
     layer: L0
+    when_to_use:
+      - "年报深研：三表科目 × 期次宽表（提取口径）"
+      - "合并 vs 母公司逐科目对比底表"
+      - "树视图/深研页的取数底座"
+    boundary: "披露原值提取口径（alt.bssaa LIST 投影，年报深研用）；认证合并口径的
+      全市场三表宽表请用 cli.statements.balance/income/cashflow，两者勿混用。"
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码}
       - {name: domain, type: string, required: true,
@@ -101,9 +107,14 @@ functions:
       守护用精确不变量 diffp_ratio（diffp≈diff/合并值）而非量级范围（量级豁免）：
       合并值≈0 的科目 diffp 会合法地极大，范围界必然误报']
   - name: rptdom.statement_tree
-    cn: 三表目录树视图（树序 + 比率/占比行）
+    cn: 提取口径：目录树视图（树序 + 比率/占比行；非认证三大报表）
     kind: raw
     layer: L0
+    when_to_use:
+      - "深研页目录树展示与核对"
+      - "比率/占比派生行的成树输出"
+    boundary: "披露原值提取口径（树视图适合展示核对，行键=UPPER 码族）；认证合并
+      口径请用 cli.statements.*，勿混用。"
     params:
       - {name: sym, type: string, required: true}
       - {name: domain, type: string, required: true,
@@ -136,7 +147,8 @@ functions:
       - "年报审计意见（按年份）"
       - "非标意见筛查"
       - "财报可信度核对"
-    boundary: "按年报返回 {年份: 意见}（cn）；仅审计意见维度。"
+    boundary: "按年报返回 {年份: 意见}（cn）；仅审计意见维度。提取库聚合线，与
+      cli.statements.* 认证三表口径正交。"
     cn: 审计意见（Q4 年轴）
     kind: raw
     layer: L0

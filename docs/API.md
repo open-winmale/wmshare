@@ -35,7 +35,7 @@
 | `fund.estimates`（盈利预测与研报） | 机构盈利预测、盈利预测明细、评级统计、研报列表（个股/行业/策略/宏观） | eps=元/股；money=元（归母净利润）；pe=倍（预测市盈率） |
 | `fund.indicators`（指标层） | 指标多期序列（基本面深度指标通用底座） | ratio=小数（如 0.332 = 33.2%；指标层比率统一为小数，不是 15.0=15%）；money=元（与报表/资金流同口径；精选指标声明了量级守护范围） |
 | `fund.segments`（经营分部） | 产品/商品分部、业务线分部、主营标签占比、地区/境内外分部、经营分部截面快照… | money=元（分部收入 tr / 成本 cost 原币口径，实测元；tr_text 为披露展示串如「2334.83亿」）；ratio=小数（占比 ratio/pct、毛利率 margin、同比 yoy；0.332 = 33.2%） |
-| `fund.statements`（财务报表） | 三报表科目×期次透视、报表可用年报（Q4 档，降序）、合并 vs 母公司报表比较、三表目录树视图（树序 + 比率/占比行）、审计意见（Q4 年轴）… | amount=报表原币（CN=元，HK=港币，US=美元）；ratio=小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）；period=报告期（年-采样，如 2024-Q4 / 2024 年报） |
+| `fund.statements`（财务报表） | 提取口径：科目×期次透视（非认证三大报表）、报表可用年报（Q4 档，降序）、合并 vs 母公司报表比较、提取口径：目录树视图（树序 + 比率/占比行；非认证三大报表）、审计意见（Q4 年轴）… | amount=报表原币（CN=元，HK=港币，US=美元）；ratio=小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）；period=报告期（年-采样，如 2024-Q4 / 2024 年报） |
 | `fund.valuation`（每日估值） | 个股每日估值序列、多票每日估值序列 | pe_ttm=倍（MV ÷ NPTS_TTM，公告日 TTM）；pb=倍（MV ÷ 净资产，公告日时点前向填充）；ps=倍（MV ÷ TR_TTM）；pr=倍（PE_TTM ÷ ROE_TTM ÷ 100，市赚率）；total_mv=元（**当日**不复权收盘 × **当日**总股份，变更日含当日生效）；circ_mv=元（**当日**不复权收盘 × **当日无限售股份**——自由流通口径，2026-11-26 起）；turnover_rate=小数（0.012 = 1.2%）；dv_ttm=小数（0.03 = 3%，DPS_TTM ÷ CLOSE）；total_share=股（当日总股本）；float_share=股（当日**无限售股份**——自由流通股本，2026-11-26 起；早年档位无该字段时回退「流通股份」） |
 | `market.industry`（行业比较） | 行业估值比较快照（申万兄弟行业）、行业内占比分析、行业内收益率比较、行业内人效比较、行业内股息比较 | ratio=小数（率/占比/分位统一小数：0.15 = 15%，占比/分位 0..1）；money=元（营收/净利/总资产/市值/人均值）；count=个（成员数/员工数） |
 | `disc.bonus`（分红） | 分红历史明细、最近一次分红、指定报告期分红、财报期每股分红、财报期每股分红（截至日）… | dps=每股股利（本币；cn=元 / us=美元，按行 ccy 字段为准）；total=元（窗口合计金额）；window=如 "3y" / "5y" 窗口字符串；rate=小数（0.03 = 3%） |
@@ -3646,6 +3646,7 @@ cli.cbond.latest_share("127110")
 | `cli.cbond.article` | `article(payload, date=None, campaign=None, fig_dir='figs')` | MAP · {source, wechat, summary, date, campaign}（源稿与公众号稿） |
 | `cli.cbond.daily` | `daily(as_of=None, top_n=20, budget=60)` | MAP · {facts, derived, gates, states, top, scatter, calendar, featured_band, caliber_layers, coverage}（口径分层 + 三道闸 + 状态机 + 事件日历） |
 | `cli.cbond.figures` | `figures(payload, out_dir, date=None, klines=None)` | MAP · {table, scatter, band_<code>: 图片路径}（需 wmshare[figures]） |
+| `cli.cbond.report` | `report(as_of=None, top_n=20, budget=60, out_dir='figs', campaign=None)` | — |
 
 **`cli.cbond.article`** — 把事实包写成图文稿件：源稿 Markdown + 公众号适配稿 + 摘要。
 
@@ -3680,6 +3681,18 @@ cli.cbond.latest_share("127110")
 | `out_dir` | string | 是 | — | 输出目录（不存在则创建） |
 | `date` | string | 否 | `None` | 文件名日期（ISO 或 YYYYMMDD；缺省取事实包快照日） |
 | `klines` | object | 否 | `None` | 通道图用的日 K（缺省取事实包里的 featured_klines） |
+
+**`cli.cbond.report`** — 一键日更成稿（单跳）：跑 ``daily()`` → ``article()`` → ``figures()`` 串完。
+
+免两跳动线：此前成稿要先 `daily()` 拿事实包再喂给 `article(payload)`/`figures(payload, out_dir)`——本方法内部把三步 串完，返回 `{payload, article, figures, date, campaign}`（payload 与 `daily()` 同构，可复用给下游自定义加工）。需要 matplotlib： `pip install "wmshare[figures]"`；EC 成本 ≈`daily()` 一期（成稿/ 出图为纯本地 CPU，不计 EC）。
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `as_of` | string | 否 | `None` | 期望的快照日 ``YYYY-MM-DD``（缺省取面板自带 asOf） |
+| `top_n` | integer | 否 | `20` | 榜单条数 |
+| `budget` | integer | 否 | `60` | 单期请求上限 |
+| `out_dir` | string | 否 | `'figs'` | 图片输出目录（不存在则创建） |
+| `campaign` | string | 否 | `None` | UTM campaign（缺省 ``day{date}cb``） |
 
 **示例**
 
@@ -5413,7 +5426,7 @@ cli.us_macro.points(series_id="DGS10", begin="2026-01-01", end="2026-11-30", lim
 - 非标意见筛查
 - 财报可信度核对
 
-**边界**：按年报返回 {年份: 意见}（cn）；仅审计意见维度。
+**边界**：按年报返回 {年份: 意见}（cn）；仅审计意见维度。提取库聚合线，与 cli.statements.* 认证三表口径正交。
 
 **输入参数**
 
@@ -5489,17 +5502,17 @@ cli.statements.audit("600519")
 
 **`cli.statements.notes`** — 财报附注明细：某科目某报告期的已提取附注（A 股）→ dict。
 
-平台附注提取库按「科目 × 报告期」点查，返回 `{found, code, cn, period, source, sections}`。`sections` 为 附注卡片列表（`title` / `columns` / `rows[{item, c1..cN, row_type}]` / `page` / `table_id` / `unit_note` / `unit_scale`；`hint` 段有提示才带）：金额为披露原值字符串 （千分位），单位语义见 `unit_note`/`unit_scale`；合计行以 `item=="合计"` 识别（`row_type` 上游不保证打 sum 标）。 `found=false` 表示该科目该期尚未入附注库——覆盖到哪家、哪期、 哪个科目以返回为准，勿外推；`source` 为平台提取车道标识，值以 返回为准（全文车道优先、存量车道回落）。`code` 认科目目录代码 （`MFNS`/`IO`/`PPE`，`$MFNS` 指标码写法亦可，脚本内剥 `$`） 也认科目中文名（如"货币资金"，脚本内按目录双匹配）；`period` 缺省取该科目 最新期（脚本内解析，单次请求）。**成本注意（实测 2026-11-26）**： 显式传 `period` ≈1.4 万 EC；缺省期需先跑全量角标解析 ≈68 万 EC——例行查询请显式给期。覆盖面先用 :meth:`notes_index` 探明。 本方法为组合门面，不经过目录合同的单位换算与量级守护层。
+平台附注提取库按「科目 × 报告期」点查，返回 `{found, code, cn, period, source, sections}`。`sections` 为 附注卡片列表（`title` / `columns` / `rows[{item, c1..cN, row_type}]` / `page` / `table_id` / `unit_note` / `unit_scale`；`hint` 段有提示才带）：金额为披露原值字符串 （千分位），单位语义见 `unit_note`/`unit_scale`；合计行以 `item=="合计"` 识别（`row_type` 上游不保证打 sum 标）。 `found=false` 表示该科目该期尚未入附注库——覆盖到哪家、哪期、 哪个科目以返回为准，勿外推；`source` 为平台提取车道标识，值以 返回为准（全文车道优先、存量车道回落）。`code` 认科目目录代码 （`MFNS`/`IO`/`PPE`，`$MFNS` 指标码写法亦可，脚本内剥 `$`） 也认科目中文名（如"货币资金"，脚本内按目录双匹配）；`period` 缺省取该科目 最新期（脚本内解析，单次请求）。**成本注意（2026-12-09 降本）**： 显式传 `period` ≈1.4 万 EC；缺省期先按最近 4 个法定报告期候选点查 （≈1.5-6 万 EC），全部 miss 才回落全量角标扫描（语义与显式解析 一致）——例行查询仍建议显式给期（最省且最确定）。覆盖面可用 :meth:`notes_index` 探明（可选发现层，非前置步骤）。 本方法为组合门面，不经过目录合同的单位换算与量级守护层。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位 A 股代码（附注库仅覆盖 A 股） |
 | `code` | string | 是 | — | 科目目录代码（如 MFNS/$MFNS/IO/PPE）或科目中文名 |
-| `period` | string | 否 | `None` | 报告期 YYYY-MM-DD（年报/半年报档）；缺省取该科目最新期（成本 50×，见上） |
+| `period` | string | 否 | `None` | 报告期 YYYY-MM-DD（年报/半年报档）；缺省取该科目最新期（候选期点查+保底解析，见上） |
 
 **`cli.statements.notes_index`** — 财报附注覆盖角标：该司哪些科目哪些期有附注（A 股）→ DataFrame。
 
-行 `{code, cn, period}`（code 升序、期内 period 降序）。periods 为各提取车道的并集（上游按期过滤会误丢存量期，故角标不过滤车道）。 查明细（:meth:`notes`）前先用本方法探明覆盖，避免对未入库科目空跑。 **成本注意（实测 2026-11-26）**：全量角标扫描聚合 ≈97 万 EC/次 （600519=742 行），接近沙箱计算上限——勿在循环/并发里调用； 日常点查直接 :meth:`notes` 显式传期即可。
+行 `{code, cn, period}`（code 升序、期内 period 降序）。periods 为各提取车道的并集（上游按期过滤会误丢存量期，故角标不过滤车道）。 **定位：可选的覆盖发现层**——:meth:`notes` 缺省期已内置候选期解析， 例行点查不需要先跑本方法；批量摸底某司全部已入库科目/期次时才用。 **成本注意（实测 2026-11-26）**：全量角标扫描聚合 ≈97 万 EC/次 （600519=742 行），接近沙箱计算上限——勿在循环/并发里调用； 日常点查直接 :meth:`notes` 显式传期即可。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -11851,10 +11864,28 @@ A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易
 
 #### 财务报表（`fund.statements`）
 
-**性质**：原始数据 · **版本**：1.6.0  
-三大报表科目原值（资产负债 / 利润 / 现金流）多期透视、合并 vs 母公司比较、 报表目录树与审计意见——本域目录函数族服务平台内部页面（含合并/母公司口径、 目录树与溯源列）。对外报表走 `cli.statements`（组合门面：三表 + 主要指标 × cn/hk/us，读 fin_* 宽表，科目为披露原值、披露原币）。4.5 起本域另含附注 提取三函数（note_index/notes_for/note_stmt_values）——**提取原文口径，与 上方认证三表（fin_* 宽表披露原值）口径分离**，各函数 notes 内有对账警示。 4.17 起另含经营域二维表族（ops/ops_index）——年报经营数据（产销/产能/ 储量/采购/客户等）直出二维表卡，附注做法同构（目录+单域卡）。
+**性质**：原始数据 · **版本**：1.7.0  
+财报深研双轨域（2026-12-09 公开化）。两族口径严格分离、勿混用—— **认证三表**：`cli.statements.balance/income/cashflow/indicators`（读 fin_* 全市场宽表，科目=披露原文、披露原币、季度粒度，对外主入口）； **报告提取域（rptdom.*）**：年报深研 as-reported 提取口径——科目×期次透视 /合并 vs 母公司比较/目录树/审计意见（alt.bssaa LIST 投影）+ 附注提取三函数 （note_index/notes_for/note_stmt_values，披露原值，与认证三表口径分离， 各函数 notes 内有对账警示）+ 4.17 经营域二维表族（ops/ops_index，年报产销/ 产能/储量/采购/客户等直出二维表卡）。rptdom.* 的报表是提取域口径，**不是** cli.statements 的认证三大报表。
 数据来源：定期报告披露原值、外部数据服务(主要指标)。
 单位口径：amount=报表原币（CN=元，HK=港币，US=美元）；ratio=小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）；period=报告期（年-采样，如 2024-Q4 / 2024 年报）。
+- domain 取值 fin.balance_sheet / fin.income_statement / fin.cashflow_statement
+- opts.scope = 合并(默认) \| 母公司；opts.n 期数（默认 5，年报降序）；opts.years 年份数组（如 [2024,2023]）
+- 新旧会计准则口径适配在平台内部层完成，本域输出已归一
+- 可见性（2026-12-09 起）：rptdom.* 为公开目录面（cli.rptdom.* 属性直达、 cat.search/docs 收录）；提取域口径与 cli.statements 认证三表口径分离， 深研/as-reported 场景用本域，认证合并口径用 cli.statements
+- 科目口径治理：三面键名（composite 宽表 camelCase / rptdom snake_case / 树视图+附注 UPPER 码族）的映射与单位分类统一登记在 _catalog/statements_fields.yaml（科目注册表），治理契约见 docs/STATEMENTS_GOVERNANCE.md；composite 行键本身不翻译，映射由消费侧 按注册表负责
+
+| 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
+|---|---|---|---|---|---|---|
+| `rptdom.statement` | 提取口径：科目×期次透视（非认证三大报表） | 原始数据 | L0 | `sym:string` — 6 位裸码 · `domain:string` — 报表域全名（非 income/balance 短名；对应 fin.balance_sheet/fin.income_statement/fin.cashflow_statement） · `opts:object?` — {scope: 合并\|母公司(默认合并), n: 期数(默认5), years: 年份数组} | ARR · 科目行（科目代码/中文名×期次列） | — | 例：`cli.call("rptdom.statement", sym='600519', domain='fin.income_statement', opts={'scope': '合并', 'n': 5})`
+| `rptdom.statement_years` | 报表可用年报（Q4 档，降序） | 原始数据 | L0 | `sym:string` · `domain:string` — 报表域全名（非 income/balance 短名） | ARR · 年份 | — | 例：`cli.call("rptdom.statement_years", sym='600519', domain='fin.income_statement')`
+| `rptdom.statement_compare` | 合并 vs 母公司报表比较 | 指标 | L0 | `sym:string` · `domain:string` — 报表域全名（非 income/balance 短名） · `opts:object?` — 同 statement（差额/差额占比%为派生计算） | ARR · 科目行 + 合并/母公司/差额/差额占比 | `diffp`:百分数→小数；不变量 `diffp_ratio` | 例：`cli.call("rptdom.statement_compare", sym='600519', domain='fin.income_statement', opts={'n': 2})`
+| `rptdom.statement_tree` | 提取口径：目录树视图（树序 + 比率/占比行；非认证三大报表） | 原始数据 | L0 | `sym:string` · `domain:string` — 报表域全名（非 income/balance 短名） · `opts:object?` — 同 statement | ARR · 树序科目行；含派生比率行（LD/IBD_RATE/GM 等 pct 行） | — | 例：`cli.call("rptdom.statement_tree", sym='600519', domain='fin.balance_sheet', opts={'scope': '合并', 'n': 5})`
+| `rptdom.statement_audit` | 审计意见（Q4 年轴） | 原始数据 | L0 | `sym:string` | MAP · {年份: 审计意见} | — | 例：`cli.call("rptdom.statement_audit", sym='600519')`
+| `rptdom.note_index` | 附注角标（提取原文口径） | 原始数据 | L0 | `sym:string` — 6 位裸码（附注提取库仅覆盖 A 股） | MAP · {科目目录码: {cn, periods[报告期降序]}}（各提取车道并集） | — | 例：`cli.call("rptdom.note_index", sym='600519')`
+| `rptdom.notes_for` | 附注明细（提取原文卡） | 原始数据 | L0 | `sym:string` — 6 位裸码 · `code:string` — 科目目录码（如 MFNS/IO/PPE，53 码见附注目录；不认中文名——中文名匹配走 cli.statements.notes 组合面） · `period:string` — 报告期 YYYY-MM-DD（年报/半年报档） | MAP · {code, cn, period, source 车道, sections[附注卡]} | — | 例：`cli.call("rptdom.notes_for", sym='600519', code='IO', period='2025-12-31')`
+| `rptdom.note_stmt_values` | 报表行值（提取车道重建，非认证三表） | 原始数据 | L0 | `sym:string` — 6 位裸码 · `period:string` — 报告期 YYYY-MM-DD（年报档） | MAP · 财报口径报表行值（合并口径） | — | 例：`cli.call("rptdom.note_stmt_values", sym='601088', period='2025-12-31')`
+| `rptdom.ops_index` | 经营域目录（年报经营数据入册面） | 原始数据 | L0 | — | ARR · {id, cn, cols:[{k, cn, unit?}]}（每域一条） | — | 例：`cli.call("rptdom.ops_index")`
+| `rptdom.ops` | 经营域二维表卡（年报经营数据直出：产销/产能/储量/采购/客户等） | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股年报经营数据提取库） · `domain:string` — 域名（本域目录函数枚举；如 ops.production_sales / ops.reserves / ops.procurement_structure / notes.top5_customers——仅白名单域，fin.* 与未知域拒绝） · `opts:object?` — {years: [2024,2023] 年份过滤；scope: "母公司"（缺省=全部口径行，行自带 entity_scope 列）；limit: 行数上限（默认 200）} | MAP · {sym, domain, cn, periods, columns, rows} | — | 例：`cli.call("rptdom.ops", sym='600497', domain='ops.reserves')`
 
 #### 每日估值（`fund.valuation`）
 
