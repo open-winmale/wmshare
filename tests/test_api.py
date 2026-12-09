@@ -48,9 +48,8 @@ def test_registry_in_sync_with_classes():
         assert ns in FRIENDLY_NAMESPACES, ns
         assert hasattr(FRIENDLY_NAMESPACES[ns], method), f"{ns}.{method}"
         assert cn
-    # 每个公开方法都在注册表中（防漏文档）；组合接口单列 COMPOSITE_METHODS；
-    # 移除指引桩（REMOVED_STUBS，4.25.0 重叠收缩）不是公开面，单独断言其行为
-    from wmshare.api import COMPOSITE_METHODS, REMOVED_STUBS
+    # 每个公开方法都在注册表中（防漏文档）；组合接口单列 COMPOSITE_METHODS
+    from wmshare.api import COMPOSITE_METHODS
 
     indexed = {(ns, m) for _, ns, m, _, _ in FRIENDLY_INDEX}
     composite = {(ns, m) for ns, names in COMPOSITE_METHODS.items() for m in names}
@@ -58,19 +57,8 @@ def test_registry_in_sync_with_classes():
         for name, member in inspect.getmembers(cls):
             if name.startswith("_") or not inspect.isfunction(member):
                 continue
-            if (ns, name) in REMOVED_STUBS:
-                continue
             assert (ns, name) in indexed or (ns, name) in composite, \
                 f"方法 {ns}.{name} 未登记 FRIENDLY_INDEX 或 COMPOSITE_METHODS"
-    # 桩本体：调用即 removed 且消息带替代写法（真公开面绝不进本集合）
-    from wmshare.errors import UsageError
-    stub_re = {"segments.products": "history", "segments.business": "history",
-               "moneyflow.last": "moneyflow.bars", "margin.latest": "margin.query"}
-    for ns, name in sorted(REMOVED_STUBS):
-        meth = getattr(FRIENDLY_NAMESPACES[ns], name)
-        with pytest.raises(UsageError, match=stub_re[f"{ns}.{name}"]) as ei:
-            meth(None, "600519")  # 未绑定调用：桩在触 self 前即抛
-        assert ei.value.code == "removed"
     # 反向：登记的组合接口必须真实存在，防止改名后残留
     for ns, name in composite:
         assert hasattr(FRIENDLY_NAMESPACES[ns], name), f"{ns}.{name} 不存在"
@@ -136,12 +124,8 @@ def test_last_returns_normalized_latest_row(cli):
     assert bar["percent"] == pytest.approx(0.01234)
     assert bar["volume"] == 3000000.0
     assert last_xs(cli) == ['return kline.query_last("600519")']
-    # moneyflow.last 已于 4.25.0 重叠收缩移除（COMPATIBILITY §3.5）：同名桩
-    # 调用即抛 removed 且消息带替代写法（bars(n=1) 末行）
     cli.session.eval_result = [{"date": "2026-10-21", "net_mf": -161756700}]
-    with pytest.raises(UsageError, match="moneyflow.bars") as ei:
-        cli.moneyflow.last("600519")
-    assert ei.value.code == "removed"
+    assert cli.moneyflow.last("600519") == {"date": "2026-10-21", "net_mf": -161756700}
     cli.session.eval_result = []
     assert cli.kline.last("600519") is None
 

@@ -299,17 +299,6 @@ def _covers_dates(left: Any, right: Any) -> bool:
     return bool(left["date"].isin(right["date"]).all())
 
 
-#: 重叠收缩移除指引桩（4.25.0，COMPATIBILITY §3.5）：同名方法不在 FRIENDLY_INDEX，
-#: 调用即抛 UsageError(code="removed") 并带替代写法；桩本体 5.0.0 摘除。
-#: 注册表同步测试按本集合跳过（桩不是公开面，只是路标）。
-REMOVED_STUBS = {
-    ("segments", "products"),
-    ("segments", "business"),
-    ("moneyflow", "last"),
-    ("margin", "latest"),
-}
-
-
 def _envelope(ok: bool, data: Any, as_of: str = "", **meta: Any) -> dict[str, Any]:
     """2.0 组合面统一信封：``{ok, as_of, data, meta}``。
 
@@ -1065,11 +1054,14 @@ class MoneyflowApi(_Api):
         return _out(out, raw=_raw, _fields=_fields)
 
     def last(self, symbol: str, _raw: bool = False) -> Any:
-        """已移除（4.25.0 重叠收缩，COMPATIBILITY §3.5）。"""
-        raise UsageError(
-            "moneyflow.last 已在 4.25.0 移除（与 bars 返回字段完全重叠收缩）："
-            "最新一行资金流用 moneyflow.bars(symbol, n=1) 的末行（字段一致，"
-            "DataFrame date 升序取 tail(1)）。", code="removed")
+        """最新一行资金流（date/net_mf/elg_net/lg_net/md_net/sm_net），无数据返回 None。
+
+        经规范化序列取最新一行，字段与 ``bars()`` 一致；``_raw=True`` 时返回 store
+        原始行（净流入嵌在 props 下）。
+        """
+        _warn_large_moneyflow_list(symbol)
+        rows = self._c.call("moneyflow.query_bars", sym=symbol, limit=1, _raw=_raw)
+        return _per_symbol(rows, lambda r: r[0] if r else None)
 
     def valid(self, symbol: str, limit: int = 20, _raw: bool = False) -> Any:
         """有效资金流历史（过滤无数据空行）→ 行表，字段与 ``bars()`` 一致。
@@ -1232,9 +1224,9 @@ class MarginApi(_Api):
         """个股两融历史（DataFrame：trade_date/fin_buy_amt/fin_repay_amt/fin_balance/…，升序）。
 
         看个股信用杠杆热度与收敛趋势的场景：融资买入/偿还/余额、融券卖出/
-        偿还/余量逐日行表（金额=元、量=股，date 升序）。只要最新一日取
-        ``query(symbol, limit=1)`` 末行；市场整体两融水位用 ``market_summary()``；
-        判断某票是否在两融标的名单用 ``universe()``。仅 A 股（沪深交易所两融披露口径）。
+        偿还/余量逐日行表（金额=元、量=股，date 升序）。只要最新一日用
+        ``latest()``；市场整体两融水位用 ``market_summary()``；判断某票是否
+        在两融标的名单用 ``universe()``。仅 A 股（沪深交易所两融披露口径）。
 
         :param limit: 条数，默认 20
         :param _fields: 列投影（list/逗号串），在排序后执行；不降 EC
@@ -1244,11 +1236,13 @@ class MarginApi(_Api):
             _fields=_fields)
 
     def latest(self, symbol: str) -> Any:
-        """已移除（4.25.0 重叠收缩，COMPATIBILITY §3.5）。"""
-        raise UsageError(
-            "margin.latest 已在 4.25.0 移除（与 query 返回字段重叠收缩且 EC 倒挂）："
-            "最新一日两融单行用 margin.query(symbol, limit=1) 的末行；要趋势直接 "
-            "query(symbol) 拉序列。", code="removed")
+        """最新一日两融单行，字段同 ``query()``。
+
+        盘后快查「该票当前融资余额/融券余量」的单点场景：免翻历史行表，
+        一次请求拿最新披露日一行（dict）。要趋势（余额升降、杠杆收敛）
+        用 ``query()`` 拉序列；市场级汇总用 ``market_summary()``。
+        """
+        return self._c.call("margin.latest", sym=symbol)
 
     def market_summary(self, limit: int = 60, _fields: Any = None) -> Any:
         """市场级两融汇总（DataFrame：trade_date/exchange/fin_buy_amt/…，升序）。
@@ -3159,35 +3153,38 @@ class StatementsApi(_Api):
 
 
 class SegmentsApi(_Api):
-    """经营分部：主营构成的多维分解（分区域 / 主营标签占比 / 多期序列）。
+    """经营分部：主营构成的多维分解（分产品 / 分业务 / 分区域 / 主营标签占比）。
 
-    多期行结构 ``{period, end_date, report_type, dimension, source, name, tr,
-    tr_text, cost, margin, ratio, total}``：收入/成本为**元**，毛利率与占比为
-    **小数**（margin = (tr-cost)/tr，0.332 = 33.2%）。数据来自定期报告分部披露
-    的平台清洗归一（clean 口径优先）；各维披露覆盖度先用 coverage() 探明。
-    ``products``/``business`` 单期面已于 4.25.0 移除（重叠收缩，见 COMPATIBILITY
-    §3.5）——单期截面用 ``history(dimension=..., n=1, sampling="quarter")``。
+    行结构统一 ``{name, tr, tr_text, cost, margin, ratio}``：收入/成本为**元**，
+    毛利率与占比为**小数**（margin = (tr-cost)/tr，0.332 = 33.2%）；ratio 仅主营
+    标签维填充、其余维为 0 占位。数据来自定期报告分部披露的平台清洗归一（clean
+    口径，默认）；各维披露覆盖度先用 coverage() 探明。
 
-    :param source: "clean"（默认，清洗归一）或 "raw"（披露明细）（region/snapshot）
+    :param source: "clean"（默认，清洗归一）或 "raw"（披露明细）
     """
 
     def products(self, symbol: str, source: str = "clean", limit: int = 20) -> Any:
-        """已移除（4.25.0 重叠收缩，COMPATIBILITY §3.5）。"""
-        raise UsageError(
-            "segments.products 已在 4.25.0 移除（与 history 重叠收缩）："
-            "最新一期分产品构成用 segments.history(symbol, dimension=\"products\", "
-            "n=1, sampling=\"quarter\")——行含 period/end_date 期次锚点与 tr_text；"
-            "历史各期去掉 n=1 或用 years=。四维一次取全用 segments.snapshot()。",
-            code="removed")
+        """分产品/商品收入构成（行按收入降序）。
+
+        主营产品拆解场景（收入结构/单品毛利率）：行结构
+        ``{name, tr, tr_text, cost, margin, ratio}``——tr/cost=元（原币）、
+        margin=(tr-cost)/tr 为小数（cost 缺失时为 ``None``）；``ratio`` 仅
+        income 维填充、本维为 0 占位。``products`` 维在部分公司为空（披露
+        粒度差异），批跑前先用 ``coverage()`` 探明；可用报告期用
+        ``periods()`` 查。分业务线用 ``business()``；多期结构变化用 ``history()``。
+        """
+        return _out(self._c.call("segments.query_products", sym=symbol, opts={"source": source, "limit": limit}, ))
 
     def business(self, symbol: str, source: str = "clean", limit: int = 20) -> Any:
-        """已移除（4.25.0 重叠收缩，COMPATIBILITY §3.5）。"""
-        raise UsageError(
-            "segments.business 已在 4.25.0 移除（与 history 重叠收缩）："
-            "最新一期分业务构成用 segments.history(symbol, dimension=\"business\", "
-            "n=1, sampling=\"quarter\")——行含 period/end_date 期次锚点与 tr_text；"
-            "历史各期去掉 n=1 或用 years=。四维一次取全用 segments.snapshot()。",
-            code="removed")
+        """分业务线收入构成（行按收入降序）。
+
+        业务线拆解场景（多元化公司的板块收入/毛利率对比）：行结构同
+        ``products()``（tr/cost=元、margin 小数、cost 缺失为 ``None``）。
+        业务线与产品线的披露粒度不同——一家公司两维覆盖度可能不一样，
+        批跑前用 ``coverage()`` 探明；要一次取全四维用 ``snapshot()``；
+        多期结构变化用 ``history()``。
+        """
+        return _out(self._c.call("segments.query_business", sym=symbol, opts={"source": source, "limit": limit}, ))
 
     def region(self, symbol: str, source: str = "clean", limit: int = 20) -> Any:
         """境内外分部。clean 口径返回 MAP（domestic/overseas 各含 tr/pct/margin/yoy），
@@ -3200,9 +3197,8 @@ class SegmentsApi(_Api):
 
         收入构成速览/主营标签权重场景：本维只给占比（``ratio`` 小数），
         ``tr``/``cost`` 恒 0、``margin`` 为 ``None``——要金额与毛利率用
-        ``history(dimension="business"/"products")``。指标层的 ``revenue_mix``
-        指标组是本维的指标化引用（同为占比口径）。本维为最新标签快照、
-        无报告期维度。
+        ``products()``/``business()``。指标层的 ``revenue_mix`` 指标组是
+        本维的指标化引用（同为占比口径）。
         """
         return _out(self._c.call("segments.query_income", sym=symbol, opts={"limit": limit}, ))
 
@@ -3211,8 +3207,8 @@ class SegmentsApi(_Api):
 
         个股主营概览页/成稿一次取全的场景：单次请求返回主营标签、境内外、
         产品、业务四维行与覆盖度块，各维行结构与单维门面一致（tr/cost=元、
-        margin/ratio 小数）。只要某一维用单维方法（``history(dimension=...)``/
-        ``income()``/``region()``）更省。
+        margin/ratio 小数）。只要某一维用单维方法（``products()``/
+        ``business()``/``income()``/``region()``）更省。
         """
         return _out(self._c.call("segments.snapshot", sym=symbol, opts={"source": source}, ))
 
@@ -3240,11 +3236,10 @@ class SegmentsApi(_Api):
         """分部多期序列：按报告期返回分部行（period 升序、期内收入降序）。
 
         分部结构多期变化/趋势场景：行结构 ``{period, end_date, report_type,
-        dimension, source, name, tr_text, tr, cost, margin, ratio, total}``——
-        ``tr``/``cost`` 为元、``margin``/``ratio`` 为小数，``total`` 是当期该维有效行
-        合计（占比分母，冗余到行供复算），``tr_text`` 为披露展示串（4.25.0 起，
-        products/business 单期面移除后本面为行字段超集）。``source`` 自证口径
-        （clean 清洗归一 / raw 披露明细兜底），``report_type`` 区分年报/中报。
+        dimension, source, name, tr, cost, margin, ratio, total}``——``tr``/``cost``
+        为元、``margin``/``ratio`` 为小数，``total`` 是当期该维有效行合计（占比分母，
+        冗余到行供复算）。``source`` 自证口径（clean 清洗归一 / raw 披露明细兜底），
+        ``report_type`` 区分年报/中报。
 
         只支持 ``business``/``products``/``region`` 三维；``income`` 维（上游主营
         标签）无历史。rptdom 原文口径的多期分部走 ``cli.statements.ops``。
@@ -7392,6 +7387,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "kline", "snapshot", "行情摘要", "kline.snapshot"),
     ("market", "kline", "is_etf", "是否场内 ETF", "kline.is_etf"),
     ("market", "moneyflow", "bars", "资金流历史", "moneyflow.query_bars"),
+    ("market", "moneyflow", "last", "最新资金流", "moneyflow.query_bars"),
     ("market", "moneyflow", "valid", "有效资金流向（过滤空行）", "moneyflow.query_valid"),
     ("market", "moneyflow", "board", "全市场资金流快照", "moneyflow.board"),
     ("market", "moneyflow", "snapshot", "单票资金流快照", "moneyflow.snapshot"),
@@ -7415,6 +7411,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "screener", "index_top_movers", "涨跌榜", "kline.index_top_movers"),
     ("market", "screener", "query", "全市场条件选股", "组合接口（宿主 INDEX_QUERY_SPEC）"),
     ("market", "margin", "query", "个股融资融券历史", "margin.query"),
+    ("market", "margin", "latest", "最新两融单行", "margin.latest"),
     ("market", "margin", "market_summary", "市场级两融汇总", "margin.market_summary"),
     ("market", "margin", "universe", "两融标的名单", "margin.universe"),
     ("market", "text", "cctv_daily", "新闻联播条目（元数据）", "text.cctv_daily"),
@@ -7482,6 +7479,8 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("fundamentals", "sw", "returns", "行业内收益率比较", "sw.returns"),
     ("fundamentals", "sw", "efficiency", "行业内人效比较", "sw.efficiency"),
     ("fundamentals", "sw", "dividend", "行业内股息比较", "sw.dividend"),
+    ("fundamentals", "segments", "products", "分产品收入构成", "segments.query_products"),
+    ("fundamentals", "segments", "business", "分业务收入构成", "segments.query_business"),
     ("fundamentals", "segments", "region", "境内外分部", "segments.query_region"),
     ("fundamentals", "segments", "income", "主营标签占比", "segments.query_income"),
     ("fundamentals", "segments", "snapshot", "分部截面快照", "segments.snapshot"),
@@ -7736,6 +7735,7 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("board", "highlow"): "市场广度与情绪",
     # 资金流向
     ("moneyflow", "bars"): "资金流向",
+    ("moneyflow", "last"): "资金流向",
     ("moneyflow", "valid"): "资金流向",
     ("moneyflow", "board"): "资金流向",
     ("moneyflow", "snapshot"): "资金流向",
@@ -7747,6 +7747,7 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("board", "moneyflow_last"): "资金流向",
     # 融资融券
     ("margin", "query"): "融资融券",
+    ("margin", "latest"): "融资融券",
     ("margin", "market_summary"): "融资融券",
     ("margin", "universe"): "融资融券",
     # 龙虎榜与大宗交易
@@ -7850,6 +7851,8 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("statements", "notes"): "三大报表",
     ("statements", "notes_index"): "三大报表",
     ("statements", "policies"): "三大报表",
+    ("segments", "products"): "经营分部",
+    ("segments", "business"): "经营分部",
     ("segments", "region"): "经营分部",
     ("segments", "income"): "经营分部",
     ("segments", "snapshot"): "经营分部",

@@ -22,9 +22,9 @@ def main(cli=None) -> None:
     snapshot = cli.kline.snapshot(SYMBOL)
     print(f"行情摘要：收盘 {snapshot['close']}，近20日 {snapshot['chg_20d']:.2%}")
 
-    mf = cli.moneyflow.bars(SYMBOL, n=1)
-    if len(mf):
-        print(f"最新主力净流入：{mf.tail(1)['net_mf'].iloc[0]:,.0f} 元")
+    mf = cli.moneyflow.last(SYMBOL)
+    if mf:
+        print(f"最新主力净流入：{mf['net_mf']:,.0f} 元")
 
     # ---- 财务基本面 ----
     income = cli.statements.income(SYMBOL, years=3)

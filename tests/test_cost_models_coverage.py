@@ -28,13 +28,11 @@ _COST_NONE_DEBT = frozenset({
     "kline.last", "kline.live", "kline.batch_live", "kline.is_etf", "moneyflow.board",
     "moneyflow.live", "screener.screen_limit_up", "screener.screen_limit_down", "screener.screen_above_ma20", "screener.screen_ma60_up", "screener.screen_breakout_ma20",
     "screener.screen_momentum_20d", "screener.screen_pullback_20d", "screener.screen_volume_spike", "screener.index_breadth_summary", "screener.index_breadth_bins", "screener.index_breadth_bin_industries",
-    "screener.index_top_movers", "margin.query", "calendar.is_open", "calendar.next", "cbond.latest_quotes",
+    "screener.index_top_movers", "margin.query", "margin.latest", "calendar.is_open", "calendar.next", "cbond.latest_quotes",
     "cbond.of_stock", "cbond.call_hits", "cbond.kline_window", "cbond.bars", "cbond.universe_codes", "index.keys",
     "index.members", "index.weights", "index.valuation", "index.universe_keys", "stocks.list",
     "stocks.industries", "stocks.industry_members", "gold.symbols", "gold.bars", "gold.query_bars", "statements.audit",
-    "indicator.get", "indicator.metrics", "indicator.basic", "indicator.financials",
-    # margin.latest / segments.products / segments.business 已于 4.25.0 移除
-    # （重叠收缩，COMPATIBILITY §3.5），随删出账
+    "indicator.get", "indicator.metrics", "indicator.basic", "indicator.financials", "segments.products", "segments.business",
     "segments.region", "segments.income", "segments.snapshot", "segments.coverage", "segments.periods", "estimates.query_forecast",
     "estimates.query_forecast_detail", "estimates.query_rating", "notice.list", "notice.recent", "notice.by_category",
     "notice.find", "notice.on_date", "notice.read_text", "notice.has_buyback", "notice.has_reduction", "filings.list",
@@ -94,7 +92,7 @@ def test_measured_tiers_are_honest():
         ("cbond.holders", 250, 350),
         ("moneyflow.snapshot", 120, 180),
         # 2026-12-05 收尾批实测点档（本批 5 面；decomp_one 经 income.decomp* 共享档；
-        # moneyflow.last 已于 4.25.0 移除，点档随之撤销）
+        # moneyflow.last 是 rows 模型（1 行口径），存在性由 debt 摘除测试强制、不入点档）
         ("moneyflow.valid", 400, 2100),
         ("moneyflow.net_mf", 16, 16),
         ("dividend.rating_all", 160000, 1000000),

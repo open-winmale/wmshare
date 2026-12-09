@@ -350,7 +350,7 @@ def routes_by_catalog_function() -> dict[str, list[dict[str, Any]]]:
     """目录函数名 → friendly API 行（含 group/kind）。检索配对提升用。
 
     一个底层函数可对应多个门面（如 ``moneyflow.query_bars`` 同时支撑
-    ``moneyflow.bars`` 与 ``moneyflow.valid``）——多对一全列出，由
+    ``moneyflow.bars`` 与 ``moneyflow.last``）——多对一全列出，由
     ``tools.search`` 在函数命中时把配对面无条件拉入结果（类目导购主路径：
     函数行命中即代表其 friendly 面相关，即便该面自身未被检索词命中）。
     """

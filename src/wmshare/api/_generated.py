@@ -2790,7 +2790,7 @@ class MarginNS(_Ns):
     域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
     - 可用性：仅 A 股（沪深交易所两融披露口径，无港美形态）
     - 1.1.0 起含市场级面：market_summary（沪深两融汇总日表，BSE 无公开口径缺席） 与 universe（当前可两融标的 ≈4,010 行；源为沪深保证金比例表，不含调入调出 日期故 in_date/out_date 为空）——采集腿 airflow tasks/cn_margin_summary.py 与 tasks/cn_margin_universe.py；此前「上游无独立数据集」声明就此移除
-    - margin.latest 于 4.25.0 移除（重叠收缩，COMPATIBILITY §3.5）：字段与 query 相同且样本 EC 倒挂（182>156）；最新一日用 query(sym, limit=1) 末行
+    - latest(sym) 返回最新一日单行
     - 市场级 EC（2026-11-17 live 实测）：逐行物化 ≈100~115 EC/行—— market_summary 默认 60 行 ≈6 千 EC；universe 不传 limit = 全量 ≈4,010 行 ≈45 万 EC，按需传 limit 线性降低（cli.cost_estimate 可先估）
     - market_summary 偿还列口径：SSE 融资偿还额（fin_repay_amt）为交易所直报； SZSE 交易所汇总与明细均未单列偿还额，取平台汇总/余额差额口径；沪深融券 偿还量（loan_repay_vol）增量段为余量差额口径，历史回补段可为 null
     """
@@ -2804,6 +2804,10 @@ class MarginNS(_Ns):
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("margin.query", **kw, _raw=_raw), _raw)
+
+    def latest(self, sym: str, _raw: bool = False) -> Any:
+        """最新两融"""
+        return _out(self._client.call("margin.latest", sym=sym, _raw=_raw), _raw)
 
     def market_summary(self, limit: int | None = None, _raw: bool = False) -> Any:
         """市场级两融汇总"""
@@ -3559,16 +3563,41 @@ class SegmentsNS(_Ns):
 
     域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
     - 可用性：仅 A 股（定期报告分部披露）
-    - query_products/query_business 于 4.25.0 移除（重叠收缩，COMPATIBILITY §3.5）： script 侧同名函数保留（snapshot 内部后端）；单期截面用 history(dim, n=1, sampling="quarter")
+    - opts = {source: clean|raw, limit: 截断条数}；clean 为平台清洗归一口径，raw 为披露明细
     - 行结构 {name, tr, tr_text, cost, margin, ratio}；margin = (tr - cost) / tr（小数）， cost 缺失时为 nil；ratio 仅 income 维填充占比、其余维为 0 占位
     - query_region 双形态：opts.source=clean（默认）返回 MAP {domestic, overseas, report_sas}， source=raw 返回披露明细 ARR；无数据时返回 nil
     - 各维可用报告期不同（coverage/list_sas 可查）；products 维在部分公司为空
-    - 多期序列用 history（business/products/region 三维，按报告期出行、带 period/end_date/ report_type/source 判别列）；单期截面用 history(dim, n=1, sampling="quarter")。 income 维无历史（symbol 快照）
+    - 多期序列用 history（business/products/region 三维，按报告期出行、带 period/end_date/ report_type/source 判别列）；单期截面仍用 query_*。income 维无历史（symbol 快照）
     - cost 可为负：分部间抵销/内部交易抵消是真实披露口径（2026-12-08 实测 601398 region -2,200 万、600028 products -1.37 万亿），ranges 下限 -1e13
     - margin=(tr-cost)/tr 在 cost 为负时可>1（601398 region 实测 1.3377）， 用 [-10,10] 宽界：负 cost 合法可>1（601398 实测 1.3377），但百分数混入（92.28）仍被拦
     - ratio=tr/当期有效行合计，含负值行（抵销）时分母可小于单行 tr → ratio>1 （600585 region 实测 1.2775）；history 维给 [-10,10] 宽松界（实测最大 1.2775），仍可拦百分数混入（如 127.75）
     - 脚本原生输出即基础单位（元/小数），SDK 不做换算，仅做量级守护
     """
+
+    def query_products(self, sym: str, opts: dict | None = None, _raw: bool = False) -> Any:
+        """产品/商品分部
+
+:param sym: 6 位裸码
+:param opts: {source: clean|raw, limit: 条数}
+
+:returns: ARR · 分部行（名称/收入/成本/毛利率）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if opts is not None:
+            kw["opts"] = opts
+        return _out(self._client.call("segments.query_products", **kw, _raw=_raw), _raw)
+
+    def query_business(self, sym: str, opts: dict | None = None, _raw: bool = False) -> Any:
+        """业务线分部
+
+:param opts: 同 query_products
+
+:returns: ARR · 分部行（结构同 query_products）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if opts is not None:
+            kw["opts"] = opts
+        return _out(self._client.call("segments.query_business", **kw, _raw=_raw), _raw)
 
     def query_income(self, sym: str, opts: dict | None = None, _raw: bool = False) -> Any:
         """主营标签占比
@@ -3597,7 +3626,7 @@ class SegmentsNS(_Ns):
     def snapshot(self, sym: str, opts: dict | None = None, _raw: bool = False) -> SegmentsSnapshotRow | dict[str, Any]:
         """经营分部截面快照
 
-:param opts: {source: clean|raw}
+:param opts: 同 query_products
 
 :returns: MAP · 快照 {overview, income, region, product, business, coverage}
         """

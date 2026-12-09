@@ -241,6 +241,13 @@ def _cost_rows_anchor(name: str, p: dict[str, Any], out: dict[str, Any], *,
                    note=f"n={_n}：冷读 ≈50 EC/根（120 根实测 5,795 EC）、"
                         "memo 热 ≈238/页；区间全史用 cli.kline.bars(begin=, end=)")
         return True
+    if name == "moneyflow.last":
+        # 实现口径=资金流日更序列取最新一行（query_bars limit=1）；此前别名指向
+        # moneyflow.query_last（上游单 MAP 缺陷口径、无档）与实现脱节，2026-12-05 修正。
+        out.update(ec_lo=EC_PER_ROW[0], ec_hi=EC_PER_ROW[1], model="rows",
+                   note="按 1 行估算（query_bars limit=1 实现口径）× "
+                        f"{EC_PER_ROW} EC/行；多字段单票快照用 moneyflow.snapshot")
+        return True
     if name in ("moneyflow.valid", "moneyflow.query_valid"):
         # 实测（2026-12-05 live，600519）：20 行 396 / 120 行 2,096——≈17.5 EC/行线性。
         _n = rows if (rows and rows > 0) else 20

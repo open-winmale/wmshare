@@ -44,12 +44,6 @@ INTERNAL_HELPERS = {
     "toplist.seats_by_date",
     "toplist.seats_by_symbol",
     "segments.collection",
-    # 4.25.0 重叠收缩（COMPATIBILITY §3.5）：segments.products/business SDK 公开面
-    # 已移除，script 函数保留（snapshot 产品/业务维内部后端），上游注解标 internal；
-    # margin.latest 同批移除（与 margin.query 字段重叠），store_latest 薄壳保留 internal。
-    "segments.query_products",
-    "segments.query_business",
-    "margin.latest",
     "segments.clamp_limit",
     "segments.dim_to_ui_tab",
     "segments.normalize_dim",

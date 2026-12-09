@@ -209,7 +209,7 @@ cli.kline.min3s("600519", 600)               # 3 秒 K（time/open/high/low/clos
 cli.kline.min_bars_coarse("600519", 15, 200)
 
 # 主力资金净流入（元）
-cli.moneyflow.bars("600519", n=1).tail(1)   # net_mf = 821186700（8.2 亿元）
+cli.moneyflow.last("600519")            # net_mf = 821186700（8.2 亿元）
 
 # 三大报表 + 主要指标（三加一，cn/hk/us；行 = {k: 披露科目原文, vals: {期次: 值}}）
 cli.statements.income("600519", years=1)          # 利润表，披露原币（元）
