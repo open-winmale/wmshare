@@ -564,6 +564,35 @@ def test_toplist_by_date_and_symbol(cli):
     assert all(h["symbol"] == "000530" for h in hits)
 
 
+def test_toplist_seats_by_date_and_symbol(cli):
+    """龙虎榜席位明细：单日全档 + 单票历史（4.26.2 新收编面）。
+
+    数值锚：率=小数（0..1）、成交额非负、side 只两种取值；行是「一席位一侧」，
+    故同席位可同时出现 buy 与 sell 行——不要把单行当该席位净额。
+    """
+    day = _rows(_call_or_xfail(
+        lambda: cli.toplist.seats_by_date("2026-11-18", 30)))
+    assert day, "2026-11-18 应有席位明细（榜单日）"
+    r0 = day[0]
+    assert {"date", "symbol", "exalter", "side", "buy", "sell", "net_buy",
+            "buy_rate", "sell_rate", "reason"} <= set(r0), "席位行合同 10 字段"
+    assert r0["side"] in ("buy", "sell")
+    assert 0 <= r0["buy_rate"] <= 1 and 0 <= r0["sell_rate"] <= 1, "率应为小数"
+    assert (r0["buy"] or 0) >= 0 and (r0["sell"] or 0) >= 0, "成交额非负"
+    net = [r["net_buy"] for r in day if r["net_buy"] is not None]
+    assert net and net == sorted(net, reverse=True), "席位行应按 net_buy 降序"
+    # _raw 回到上游形态（带后缀代码字段 + side "0"/"1"）
+    raw = cli.toplist.seats_by_date("2026-11-18", 2, _raw=True)
+    assert raw and raw[0]["side"] in ("0", "1"), "_raw 应为上游 side 原值"
+
+    sym_rows = _rows(_call_or_xfail(
+        lambda: cli.toplist.seats_by_symbol("000530", 20)))
+    assert sym_rows, "000530 应有席位明细历史"
+    assert all(r["symbol"] == "000530" for r in sym_rows)
+    with pytest.raises(Exception, match="200|上限"):
+        cli.toplist.seats_by_symbol("000530", 201)
+
+
 def test_futures_mapping(cli):
     """期货换月映射：RB.SHF 全历史行合同（date/symbol/mapping_symbol 升序）"""
     df = _call_or_xfail(lambda: cli.futures.mapping("RB.SHF"))

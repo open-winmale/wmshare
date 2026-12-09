@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 355,
+  "count": 357,
   "domains": [
     {
       "id": "corp.equity",
@@ -24565,8 +24565,8 @@
           ],
           "when_to_use": [
             "某交易日哪些票上龙虎榜",
-            "龙虎榜席位买卖明细（营业部/机构席位）",
-            "游资动向/机构席位跟踪"
+            "当日上榜票的席位买卖总额（榜单口径汇总值）",
+            "上榜原因分类扫描"
           ],
           "boundary": "交易所披露口径（T+0 盘后 EOD，非盘中实时）；单票历史用 by_symbol；榜单为当日全市场（非个股序列）。"
         },
@@ -24761,10 +24761,256 @@
           ],
           "when_to_use": [
             "这只票历史上过几次龙虎榜",
-            "单票席位买卖历史复盘",
+            "上榜当日的买卖席位汇总额",
             "妖股上榜史查询"
           ],
           "boundary": "交易日 EOD 事件序列（盘后披露，date 升序）；自动拼交易所后缀；当日全市场榜用 by_date。"
+        },
+        {
+          "name": "toplist.seats_by_date",
+          "cn": "指定交易日席位明细",
+          "layer": "L0",
+          "internal": false,
+          "units": {
+            "buy_rate": "percent",
+            "sell_rate": "percent"
+          },
+          "ranges": {
+            "buy": [
+              0,
+              50000000000.0
+            ],
+            "sell": [
+              0,
+              50000000000.0
+            ],
+            "net_buy": [
+              -10000000000.0,
+              10000000000.0
+            ],
+            "buy_rate": [
+              0,
+              1
+            ],
+            "sell_rate": [
+              0,
+              1
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "交易日"
+            },
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "6 位裸码"
+            },
+            {
+              "name": "exalter",
+              "type": "string",
+              "optional": false,
+              "desc": "营业部/席位全名"
+            },
+            {
+              "name": "side",
+              "type": "string",
+              "optional": false,
+              "desc": "买卖方向（buy/sell）"
+            },
+            {
+              "name": "buy",
+              "type": "float64",
+              "optional": false,
+              "desc": "买入额（元）",
+              "range": [
+                0,
+                50000000000.0
+              ]
+            },
+            {
+              "name": "sell",
+              "type": "float64",
+              "optional": false,
+              "desc": "卖出额（元）",
+              "range": [
+                0,
+                50000000000.0
+              ]
+            },
+            {
+              "name": "net_buy",
+              "type": "float64",
+              "optional": false,
+              "desc": "净买入额（元）",
+              "range": [
+                -10000000000.0,
+                10000000000.0
+              ]
+            },
+            {
+              "name": "buy_rate",
+              "type": "float64",
+              "optional": false,
+              "desc": "买入占总成交比（小数）",
+              "unit": "百分数→小数",
+              "range": [
+                0,
+                1
+              ]
+            },
+            {
+              "name": "sell_rate",
+              "type": "float64",
+              "optional": false,
+              "desc": "卖出占总成交比（小数）",
+              "unit": "百分数→小数",
+              "range": [
+                0,
+                1
+              ]
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "optional": false,
+              "desc": "上榜原因"
+            }
+          ],
+          "when_to_use": [
+            "这天龙虎榜上都有哪些游资/机构席位在买",
+            "知名营业部今天买了什么票",
+            "机构专用席位当日扫货清单"
+          ],
+          "boundary": "交易所披露口径（T+0 盘后 EOD）；一行=一席位一侧，同席位买卖各一行 （不是合并视角，要看单席位净额需按 exalter 自聚合）；按 net_buy 降序 （净买席位在前）。单票席位历史用 seats_by_symbol。"
+        },
+        {
+          "name": "toplist.seats_by_symbol",
+          "cn": "单票席位明细历史",
+          "layer": "L0",
+          "internal": false,
+          "units": {
+            "buy_rate": "percent",
+            "sell_rate": "percent"
+          },
+          "ranges": {
+            "buy": [
+              0,
+              50000000000.0
+            ],
+            "sell": [
+              0,
+              50000000000.0
+            ],
+            "net_buy": [
+              -10000000000.0,
+              10000000000.0
+            ],
+            "buy_rate": [
+              0,
+              1
+            ],
+            "sell_rate": [
+              0,
+              1
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "交易日"
+            },
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "6 位裸码"
+            },
+            {
+              "name": "exalter",
+              "type": "string",
+              "optional": false,
+              "desc": "营业部/席位全名"
+            },
+            {
+              "name": "side",
+              "type": "string",
+              "optional": false,
+              "desc": "买卖方向（buy/sell）"
+            },
+            {
+              "name": "buy",
+              "type": "float64",
+              "optional": false,
+              "desc": "买入额（元）",
+              "range": [
+                0,
+                50000000000.0
+              ]
+            },
+            {
+              "name": "sell",
+              "type": "float64",
+              "optional": false,
+              "desc": "卖出额（元）",
+              "range": [
+                0,
+                50000000000.0
+              ]
+            },
+            {
+              "name": "net_buy",
+              "type": "float64",
+              "optional": false,
+              "desc": "净买入额（元）",
+              "range": [
+                -10000000000.0,
+                10000000000.0
+              ]
+            },
+            {
+              "name": "buy_rate",
+              "type": "float64",
+              "optional": false,
+              "desc": "买入占比（小数）",
+              "unit": "百分数→小数",
+              "range": [
+                0,
+                1
+              ]
+            },
+            {
+              "name": "sell_rate",
+              "type": "float64",
+              "optional": false,
+              "desc": "卖出占比（小数）",
+              "unit": "百分数→小数",
+              "range": [
+                0,
+                1
+              ]
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "optional": false,
+              "desc": "上榜原因"
+            }
+          ],
+          "when_to_use": [
+            "这只票历史上涨停都是哪些席位在做",
+            "某营业部在这只票上进出几次",
+            "游资席位与该票的关联度复盘"
+          ],
+          "boundary": "EOD 事件序列，按落库日新→旧收集后返回；一行=一席位一侧。 limit 单次上限 200（逐行收集按长度计费、超线性，超限受控报错不静默截断）； 更长历史用 seats_by_date 按交易日取。"
         }
       ]
     },

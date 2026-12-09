@@ -89,7 +89,8 @@ _ANCHOR_BASELINE = frozenset({
     "stocks.industry_members", "stocks.lifecycle", "stocks.limit_price",
     "stocks.limit_price_history", "stocks.limit_prices", "stocks.list",
     "stocks.name_history", "stocks.suspend_history", "toplist.by_date",
-    "toplist.by_symbol", "us_macro.points", "us_macro.search",
+    "toplist.by_symbol", "toplist.seats_by_date", "toplist.seats_by_symbol",
+    "us_macro.points", "us_macro.search",
     "us_macro.series_meta", "us_macro.topics", "valuation.daily_basic_coverage",
     "valuation.hist_stats",
 })

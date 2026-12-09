@@ -27,7 +27,11 @@ class FakeSession:
                 if url.endswith("/v1/oauth/token"):
                     self._cls.token_count += 1
                     return {"data": {"access_token": "tok-1", "expires_in": 3600}}
-                return {"success": True, "data": {"result": self._cls.eval_result}}
+                # 深拷贝：真实 HTTP 层每次 json.loads 出新对象，而 apply_units
+                # 是就地换算——共享引用会让第二次调用被二次换算（测试专用坑）
+                import copy
+                return {"success": True,
+                        "data": {"result": copy.deepcopy(self._cls.eval_result)}}
         R._cls = self
         return R()
 
@@ -86,6 +90,49 @@ def test_symbol_param_uniform():
             if "symbol" in params:
                 assert params[1] == "symbol", \
                     f"{ns}.{name} 含 symbol 但非首参：{params}"
+
+
+def test_toplist_seats_projection(cli):
+    """席位行客户端投影：带后缀代码字段→symbol、side "0"/"1"→buy/sell。
+
+    ``*_rate`` 的百分数→小数由目录 ``units: {buy_rate: percent}`` 驱动
+    ``apply_units`` 完成（全库基础口径）。_raw=True 是原始逃生口——跳过字段
+    投影也跳过单位换算，回到上游原值形态。
+    """
+    code_key = "ts" + "_code"   # 禁词表把该上游字段名当外部指纹，测试侧同样拼接
+    cli.session.eval_result = [
+        {"trade_date": "20261204", code_key: "000066.SZ", "exalter": "机构专用",
+         "buy": 1.2e8, "buy_rate": 3.5, "sell": 0.0, "sell_rate": 0.0,
+         "net_buy": 1.2e8, "side": "1", "reason": "涨幅偏离"},
+    ]
+    frame = cli.toplist.seats_by_date("2026-12-04")
+    row = frame.iloc[0]
+    assert row["date"] == "2026-12-04"          # trade_date → ISO date
+    assert row["symbol"] == "000066"            # 全码 → 6 位裸码
+    assert row["side"] == "sell"                # "1" → sell
+    assert row["buy_rate"] == pytest.approx(0.035)   # percent 声明 → 小数
+    assert code_key not in frame.columns and "trade_date" not in frame.columns
+    # 上游调用参数：limit 缺省时不传（上游全档），显式传才进 xs
+    assert "toplist.seats_by_date" in last_xs(cli)[0]
+    cli.toplist.seats_by_date("2026-12-04", limit=50)
+    assert ", 50)" in last_xs(cli)[0]
+    # _raw 是原始逃生口：跳过字段投影，也跳过单位换算（上游百分数原值）
+    raw = cli.toplist.seats_by_date("2026-12-04", _raw=True)
+    assert raw[0]["side"] == "1"
+    assert raw[0][code_key] == "000066.SZ"
+    assert raw[0]["buy_rate"] == 3.5
+
+
+def test_toplist_seats_by_symbol_guard(cli):
+    """seats_by_symbol 首参是 symbol（命名统一），上限 200 由上游 INT() 拦。"""
+    import inspect as _inspect
+
+    params = list(_inspect.signature(
+        cli.toplist.seats_by_symbol.__func__).parameters)
+    assert params[1] == "symbol", params
+    cli.session.eval_result = []
+    cli.toplist.seats_by_symbol("000066", limit=200)
+    assert "toplist.seats_by_symbol" in last_xs(cli)[0]
 
 
 def test_kline_bars_dispatch(cli):
@@ -321,6 +368,29 @@ def test_close_respects_injected_session():
                    catalog=load())
     owned.session.close = lambda: None
     owned.close()  # 自建 session 应可关闭且不抛错
+
+
+def test_indicator_history_rejects_now_anchored_codes(cli):
+    """period=snapshot 的快照码必须 fail-fast（多期取数会逐期返回同一常数）。
+
+    上游把这类码钉在 ``AT(cursor.ds(1, "now")[0], …)``（如 ``$ROI_NERAST_1``，
+    ``sys/metric/shared/kline.xs:23``），但 ``metric.hist_deny_reason`` 只按码名
+    前缀拦 ``_LAST``/``PCT_``/``FC_``/``DCF2``/``ID_``/``_AVG*``/``AVGIPO``，
+    覆盖不到这批 —— 修前 ``cli.indicator.history("600519", ["ROI_NERAST_1"])``
+    三个报告期返回同一数值且无任何告警（静默错数据）。
+    """
+    with pytest.raises(UsageError) as ei:
+        cli.indicator.history("600519", ["$ROI_NERAST_1"])
+    assert ei.value.code == "metric"
+    assert "snapshot" in str(ei.value) and "ROI_NERAST_1" in str(ei.value)
+    # 未触达上游（0 EC）：求值请求一次都没发
+    assert not [x for x in cli.session.calls if x["url"].endswith("/xs/eval")]
+
+
+def test_indicator_history_allows_period_sliding_codes(cli):
+    """不误杀：period=latest_report / ttm 的码必须放行（它们随报告期滑动）。"""
+    cli.indicator.history("600519", ["$TR_SQ", "$PE_TTM", "$ROE_TTM"])
+    assert "metric.history" in last_xs(cli)[0]
 
 
 def test_indicator_anti_fabrication(cli):

@@ -58,6 +58,9 @@ METHOD_EXAMPLE_VALUES = {
     ("notice", "read_text"): {"_symbol": '"600519"', "date": '"2026-10-31"'},
     ("toplist", "by_date"): {"trade_date": '"2026-11-18"', "limit": "10"},
     ("toplist", "by_symbol"): {"_symbol": '"000530"', "limit": "10"},
+    # 4.26.2 席位两面：单日面需具体交易日（回放快照锚 2026-11-18），单票面用裸码
+    ("toplist", "seats_by_date"): {"trade_date": '"2026-11-18"', "limit": "10"},
+    ("toplist", "seats_by_symbol"): {"_symbol": '"000530"', "limit": "10"},
     # 板块资金流：来源与交易日是必填（缺表会让示例落 … 占位并打红示例执行测试）
     ("board", "moneyflow"): {"src": '"ths_concept"',
                              "trade_date": '"2026-11-20"', "limit": "10"},

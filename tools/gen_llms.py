@@ -77,7 +77,11 @@ FULL_PARTS = [
 # 13F positions/changes、分红日历 events、macro series、statements.ops rows 等）
 # 随 API.md 入册，实测 723,703 B；720K→724K（须 <725K，见 tests/test_llms_budget.py），
 # 守护语义不变（不内联 INDICATORS 全文）。
-FULL_SIZE_BUDGET = 755_000  # bytes（UTF-8）；硬顶随提额同步（720K→724K：字段契约批；724K→732K：分部多期；732K→745K：分钟/Tick；745K→747K：4.24.2 锚点/门禁，实测 743,562B；747K→755K：rptdom 公开化（2026-12-09），10 个提取域函数入公开附录，实测 748,932B）
+# 2026-12-09 4.26.2 专业版补口批：toplist 席位两面（seats_by_date/seats_by_symbol，
+# 各含适用场景/边界/参数表/10 字段表/示例）入册后实测 756,086 B，穿上一档 755K；
+# 按先例提预算至 762K、硬顶同步至 763K（须 <764K，见 tests/test_llms_budget.py），
+# 守护语义不变（不内联 INDICATORS 全文）。
+FULL_SIZE_BUDGET = 762_000  # bytes（UTF-8）；硬顶随提额同步（720K→724K：字段契约批；724K→732K：分部多期；732K→745K：分钟/Tick；745K→747K：4.24.2 锚点/门禁，实测 743,562B；747K→755K：rptdom 公开化（2026-12-09），实测 748,932B；755K→762K：4.26.2 toplist 席位两面，实测 756,086B）
 
 API_APPENDIX_HEADING = "## 附录：全量底层函数目录"
 

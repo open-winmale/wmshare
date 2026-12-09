@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 249,
+    "core": 251,
     "composite": 24,
-    "docs_visible": 250,
+    "docs_visible": 252,
     "variants": 21,
     "domains": 34,
     "categories": [
@@ -25,7 +25,7 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 265,
+    "test_ready": 267,
     "sampled": 273,
     "samples_provenance": {
       "captured_at": "2026-12-09",
@@ -7307,7 +7307,7 @@
       "category": "market",
       "domain": "market.toplist",
       "domain_cn": "龙虎榜",
-      "domain_description": "A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易所披露口径， 日频落库直读）。同票多上榜原因各一行（榜单原值行合同）。席位/营业部明细 （top_inst）上游无落库，不提供按席位查询。",
+      "domain_description": "A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位/营业部明细 （交易所披露口径，日频落库直读）。同票多上榜原因各一行（榜单原值行合同）； 席位面按交易日或按标的取（交易所席位明细，2012-01-04 起）。",
       "domain_units": {
         "date": "YYYY-MM-DD"
       },
@@ -7438,8 +7438,8 @@
           "notes": [],
           "when_to_use": [
             "某交易日哪些票上龙虎榜",
-            "龙虎榜席位买卖明细（营业部/机构席位）",
-            "游资动向/机构席位跟踪"
+            "当日上榜票的席位买卖总额（榜单口径汇总值）",
+            "上榜原因分类扫描"
           ],
           "boundary": "交易所披露口径（T+0 盘后 EOD，非盘中实时）；单票历史用 by_symbol；榜单为当日全市场（非个股序列）。",
           "docs_visible": true,
@@ -7579,6 +7579,129 @@
           }
         },
         {
+          "key": "toplist.seats_by_date",
+          "ns": "toplist",
+          "method": "seats_by_date",
+          "cn": "指定交易日席位明细",
+          "composite": false,
+          "group": "龙虎榜与大宗交易",
+          "desc": "指定交易日的龙虎榜席位明细（谁在买）→ DataFrame。",
+          "params": [
+            {
+              "name": "trade_date",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "交易日 YYYY-MM-DD（或 YYYYMMDD）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": null,
+              "desc": "条数上限；缺省/None=全档不截断（单日 ≈870 行），传正数取前 N"
+            }
+          ],
+          "intro": [
+            "逐营业部/机构席位的成交明细，游资动向与机构专用席位跟踪；一行=一席位 一侧（同一席位买、卖各占一行，**不是合并视角**——要单席位净额需按 `exalter` 自聚合）。单票席位历史用 `seats_by_symbol()`；榜单汇总 额（`seat_buy`/`seat_sell`）用 `by_date()`。",
+            "实测（上游注释，2026-12-04 探针）：单日 ≈870 行、历史自 2012-01-04 起； 冷态 ≈17 万 EC（逐行重建按 ≈200 cu/行计），当日复跑走 memo 720h （榜单历史不可变、键=日期即数据版本键）≈200 EC。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "交易日"
+              },
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "6 位裸码"
+              },
+              {
+                "name": "exalter",
+                "type": "string",
+                "unit": null,
+                "desc": "营业部/席位全名"
+              },
+              {
+                "name": "side",
+                "type": "string",
+                "unit": null,
+                "desc": "买卖方向（buy/sell）"
+              },
+              {
+                "name": "buy",
+                "type": "float",
+                "unit": null,
+                "desc": "买入额（元）"
+              },
+              {
+                "name": "sell",
+                "type": "float",
+                "unit": null,
+                "desc": "卖出额（元）"
+              },
+              {
+                "name": "net_buy",
+                "type": "float",
+                "unit": null,
+                "desc": "净买入额（元）"
+              },
+              {
+                "name": "buy_rate",
+                "type": "float",
+                "unit": "百分数→小数",
+                "desc": "买入占总成交比（小数）"
+              },
+              {
+                "name": "sell_rate",
+                "type": "float",
+                "unit": "百分数→小数",
+                "desc": "卖出占总成交比（小数）"
+              },
+              {
+                "name": "reason",
+                "type": "string",
+                "unit": null,
+                "desc": "上榜原因"
+              }
+            ]
+          },
+          "notes": [],
+          "when_to_use": [
+            "这天龙虎榜上都有哪些游资/机构席位在买",
+            "知名营业部今天买了什么票",
+            "机构专用席位当日扫货清单"
+          ],
+          "boundary": "交易所披露口径（T+0 盘后 EOD）；一行=一席位一侧，同席位买卖各一行 （不是合并视角，要看单席位净额需按 exalter 自聚合）；按 net_buy 降序 （净买席位在前）。单票席位历史用 seats_by_symbol。",
+          "docs_visible": true,
+          "example": "cli.toplist.seats_by_date(trade_date=\"2026-11-18\", limit=10)",
+          "test": {
+            "kwargs": {
+              "trade_date": "2026-11-18",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return toplist.seats_by_date(\"2026-11-18\", 10)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          }
+        },
+        {
           "key": "toplist.by_symbol",
           "ns": "toplist",
           "method": "by_symbol",
@@ -7706,7 +7829,7 @@
           ],
           "when_to_use": [
             "这只票历史上过几次龙虎榜",
-            "单票席位买卖历史复盘",
+            "上榜当日的买卖席位汇总额",
             "妖股上榜史查询"
           ],
           "boundary": "交易日 EOD 事件序列（盘后披露，date 升序）；自动拼交易所后缀；当日全市场榜用 by_date。",
@@ -7844,6 +7967,132 @@
               }
             ],
             "captured_at": "2026-12-05"
+          }
+        },
+        {
+          "key": "toplist.seats_by_symbol",
+          "ns": "toplist",
+          "method": "seats_by_symbol",
+          "cn": "单票席位明细历史",
+          "composite": false,
+          "group": "龙虎榜与大宗交易",
+          "desc": "单票龙虎榜席位明细历史 → DataFrame。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位裸码（自动拼交易所后缀）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "100",
+              "desc": "条数上限（默认 100，上限 200）"
+            }
+          ],
+          "intro": [
+            "某只票历史上的逐席位进出记录（哪些营业部在做这只票）；一行=一席位一侧。",
+            "成本：逐行收集按长度计费、超线性，故单次上限 200 行（上游 `INT()` 受控报错，不静默截断）——更长历史用 `seats_by_date()` 按交易日取。 冷态随行数线性增长，复跑走 memo 数据版本键缓存。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "交易日"
+              },
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "6 位裸码"
+              },
+              {
+                "name": "exalter",
+                "type": "string",
+                "unit": null,
+                "desc": "营业部/席位全名"
+              },
+              {
+                "name": "side",
+                "type": "string",
+                "unit": null,
+                "desc": "买卖方向（buy/sell）"
+              },
+              {
+                "name": "buy",
+                "type": "float",
+                "unit": null,
+                "desc": "买入额（元）"
+              },
+              {
+                "name": "sell",
+                "type": "float",
+                "unit": null,
+                "desc": "卖出额（元）"
+              },
+              {
+                "name": "net_buy",
+                "type": "float",
+                "unit": null,
+                "desc": "净买入额（元）"
+              },
+              {
+                "name": "buy_rate",
+                "type": "float",
+                "unit": "百分数→小数",
+                "desc": "买入占比（小数）"
+              },
+              {
+                "name": "sell_rate",
+                "type": "float",
+                "unit": "百分数→小数",
+                "desc": "卖出占比（小数）"
+              },
+              {
+                "name": "reason",
+                "type": "string",
+                "unit": null,
+                "desc": "上榜原因"
+              }
+            ]
+          },
+          "notes": [
+            "一票一日可多席位多侧；未上榜的日子无行（事件表，不是补零序列）",
+            "与 by_symbol 的区别：by_symbol 给榜单汇总额（seat_buy/seat_sell）， 本面给逐席位明细（谁在买），两者不可互相推算"
+          ],
+          "when_to_use": [
+            "这只票历史上涨停都是哪些席位在做",
+            "某营业部在这只票上进出几次",
+            "游资席位与该票的关联度复盘"
+          ],
+          "boundary": "EOD 事件序列，按落库日新→旧收集后返回；一行=一席位一侧。 limit 单次上限 200（逐行收集按长度计费、超线性，超限受控报错不静默截断）； 更长历史用 seats_by_date 按交易日取。",
+          "docs_visible": true,
+          "example": "cli.toplist.seats_by_symbol(\"000530\", limit=10)",
+          "test": {
+            "kwargs": {
+              "symbol": "000530",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "000530",
+              "xs_lines": [
+                "return toplist.seats_by_symbol(\"000530\", 10)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
           }
         }
       ],
@@ -32017,7 +32266,7 @@
           ],
           "intro": [
             "专业版基本面子页（盈利能力/成长分析/债务安全/现金流量/运营能力等） 与主要指标图表的数据底座：按报告期轴（年报轴/季报轴）对任意目录内 指标码取多期序列。行 = 期次 × 码（长表，`period` 升序），每行 `period/end_date/code/metric_value/units`；`units` 是该码的口径标签 （ratio=小数、money=元、multiple=倍、days=天……台账登记码为换算后 基础单位）；值为 nil 的期**不出行**（缺行=该期无值，nil-not-zero）。",
-            "拒绝的码（滑期恒定=静默错数据，上游+SDK 双层拦）：`_LAST` 截面码、 分位码（`$PCT_*`）、窗口平均码（`$ROE_AVG3` 等）、一致预期/DCF 现值码（`$FC_*`/`$DCF2*`）、行业/指数聚合码（scope!=stock）。 `$PR_AVG` 这类含窗口成分的快照码随期可返回，但跨期口径未经逐码 认证，谨慎用于时间序列。"
+            "拒绝的码（滑期恒定=静默错数据，上游+SDK 双层拦）：`_LAST` 截面码、 分位码（`$PCT_*`）、窗口平均码（`$ROE_AVG3` 等）、一致预期/DCF 现值码（`$FC_*`/`$DCF2*`）、行业/指数聚合码（scope!=stock）、 **当前时点快照码**（taxonomy `period=snapshot`，如 `$ROI_NERAST_1`： 上游钉在最新交易日，多期取数会逐期返回同一常数）。"
           ],
           "returns": {
             "kind": "array",

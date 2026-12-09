@@ -2,7 +2,7 @@
 
 **编号即学习路径**：每个脚本独立可跑；输出里的数值都带单位注释——读输出就能学会
 「率/分位=小数（0.0396 = 3.96%）、金额=元、量=股」的基础口径。
-47 个示例的测试策略：4 个纯离线在 CI 里子进程真实执行（02/03/09/12）；其余在 CI
+48 个示例的测试策略：4 个纯离线在 CI 里子进程真实执行（02/03/09/12）；其余在 CI
 注入离线回放夹具端到端跑 `main(cli)`（签名/输出不回退）；20 号在免注册回落关闭时
 走确定性的降级路径。运行时统一 `main(cli=None)`，无凭证自动免注册免费试用。
 可放心照抄。
@@ -73,6 +73,7 @@ export WMSHARE_CLIENT_ID=... WMSHARE_CLIENT_SECRET=...   # 长期额度：配置
 | 45 | `45_indicator_history.py` | 2026-12 指标多期序列（基本面深度指标通用底座） | 免注册/凭证 | 报告期轴（年报/季报累计）对任意目录内指标码取多期长表（period 升序、逐码 units 口径列）；`_LAST`/分位/窗口平均/一致预期/DCF/行业聚合码 fail-fast 拒绝（滑期恒定=静默错数据）；nil 不出行（缺行=该期无值）；成本 ≈8–13 EC/值、结果按披露进度缓存 | API·指标层章（indicator.history）、INDICATORS（选码） |
 | 46 | `46_company_investment.py` | 2026-12 公司投资四页 / 重大合同两页 | 免注册/凭证 | 金额一律=元（页面亿元是前端换算）、率=小数；委托理财行分 kind=quota 额度公告与 item 逐笔两类；重大合同当年未披露完 total_amount=None（上年值滚动在 prev_amount）、结构化金额常空（金额嵌 contents 文本）；六面 A 股口径、空态诚实空表 | API·参考数据章（equity 六面）、BACKLOG |
 | 47 | `47_coverage.py` | 2026-12 单票数据覆盖体检（先体检后点查） | 免注册/凭证 | 披露依赖型数据发现前置：coverage(symbol) 一次回 26 域×期次（`has_data=false`=该股无此披露，诚实空态**勿当故障/勿当 0**）；茅台 ops.reserves 空卡=无矿区储量披露非接口异常（2026-12-09 事故教学锚）；≈1-3k EC/票冷、memo 热 1-20 EC——先体检再点查总成本更低（单卡 ≈7.2k~8.4k EC）；反查 domain→股票清单暂无（BACKLOG 登记需上游物化） | API·财务章（statements.coverage）、LIMITS·§1、BACKLOG（反查未排期） |
+| 48 | `48_company_research_flow.py` | 2026-12 公司基本面研究动线（估值→质量→成长→同业→资金面） | 免注册/凭证 | 分位码（`$PCT_*`/`$CUR_IND_*_PCT_LAST`）锚定当前时点只能取当下值，历史序列走 `indicator.history` 的报告期轴（period 升序、nil 不出行）；`indicator.history` 拒绝滑期恒定码（`_LAST`/窗口均值/`period=snapshot` 快照码）——`$ROI_NERAST_*` 这类上游钉在最新交易日的码会逐期返回同一常数；单季只有四个 `_SQ` 流量码有现成实现，比率码不可差分；龙虎榜榜单面=席位买卖汇总额、席位面（`seats_by_date`/`seats_by_symbol`）=逐营业部明细，两者不可互推且席位行是「一席位一侧」（单席位净额需按 exalter 自聚合） | GUIDE·单票菜谱 + 「两个会误导的口径：PEG 与 DCF」、INDICATORS（选码纪律）、API·龙虎榜章 |
 
 ## 约定（新增示例请遵守）
 

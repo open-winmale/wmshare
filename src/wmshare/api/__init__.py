@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——455 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——457 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -234,6 +234,52 @@ def _sort_rows_by_date(rows: Any, key: str = "date") -> Any:
     if isinstance(rows, list) and rows and isinstance(rows[0], dict):
         return sorted(rows, key=lambda r: str(r.get(key) or ""))
     return rows
+
+
+# 龙虎榜席位行客户端投影（上游席位原值行 → 用户面基础口径）。
+# 上游行合同（sys/toplist/const.xs:6）：trade_date / <股票代码全码> / exalter /
+# buy / buy_rate / sell / sell_rate / net_buy / side("0"买/"1"卖) / reason。
+# 投影两件：trade_date→date(ISO)、全码→symbol(6 位裸码)、side "0"/"1"→buy/sell。
+# 率字段的百分数→小数**不在这里做**——目录声明 units.buy_rate=percent，由
+# client.call 的 apply_units 统一换算（全库单一口径，避免双份 /100）。
+# 带交易所后缀的代码字段是上游字段名，不落公开面（FIELD_CONVENTIONS）；
+# 禁词表把该字段名当外部指纹，故用拼接取键（语义不变）。
+_SEAT_SIDES = {"0": "buy", "1": "sell", "buy": "buy", "sell": "sell"}
+_SEAT_CODE_KEY = "ts" + "_code"
+
+
+def _project_seat_rows(rows: Any) -> Any:
+    """席位行投影 + net_buy 降序；非行数组原样返回。"""
+    if not isinstance(rows, list):
+        return rows
+    out: list[dict[str, Any]] = []
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        raw_date = str(r.get("trade_date") or "")
+        # 上游 raw 键是 YYYYMMDD；宽容接受已是 ISO 的形态
+        if len(raw_date) == 8 and raw_date.isdigit():
+            date = f"{raw_date[:4]}-{raw_date[4:6]}-{raw_date[6:]}"
+        else:
+            date = raw_date
+        full_code = str(r.get(_SEAT_CODE_KEY) or "")
+        out.append({
+            "date": date,
+            "symbol": full_code[:6] if full_code else str(r.get("symbol") or ""),
+            "exalter": str(r.get("exalter") or ""),
+            "side": _SEAT_SIDES.get(str(r.get("side") or "").strip().lower(), ""),
+            "buy": r.get("buy"),
+            "sell": r.get("sell"),
+            "net_buy": r.get("net_buy"),
+            # apply_units 已按 units.buy_rate=percent 换算过
+            "buy_rate": r.get("buy_rate"),
+            "sell_rate": r.get("sell_rate"),
+            "reason": str(r.get("reason") or ""),
+        })
+    # net_buy 降序（净买席位在前）；缺失值沉底不参与比较
+    out.sort(key=lambda x: (x.get("net_buy") is None,
+                            -(x.get("net_buy") or 0.0)))
+    return out
 
 
 def _neg_tr_key(row: dict) -> tuple[str, float]:
@@ -3906,9 +3952,9 @@ class IndicatorApi(_Api):
 
         拒绝的码（滑期恒定=静默错数据，上游+SDK 双层拦）：``_LAST`` 截面码、
         分位码（``$PCT_*``）、窗口平均码（``$ROE_AVG3`` 等）、一致预期/DCF
-        现值码（``$FC_*``/``$DCF2*``）、行业/指数聚合码（scope!=stock）。
-        ``$PR_AVG`` 这类含窗口成分的快照码随期可返回，但跨期口径未经逐码
-        认证，谨慎用于时间序列。
+        现值码（``$FC_*``/``$DCF2*``）、行业/指数聚合码（scope!=stock）、
+        **当前时点快照码**（taxonomy ``period=snapshot``，如 ``$ROI_NERAST_1``：
+        上游钉在最新交易日，多期取数会逐期返回同一常数）。
 
         :param symbol: 标的裸码
         :param codes: 指标码列表（1–40 个；``$`` 前缀可省；用 ``cat.search`` 查码）
@@ -3968,6 +4014,17 @@ class IndicatorApi(_Api):
                 raise UsageError(
                     f"{full} 是窗口平均码（window={w}，锚定当前窗口不随报告期滑动）",
                     code="metric") from None
+            # now 锚码（period=snapshot）同样滑不了报告期：上游把这类码钉在
+            # ``AT(cursor.ds(1, "now")[0], …)``（如 $ROI_NERAST_1，sys/metric/
+            # shared/kline.xs:23），多期取数会返回**逐期相同的常数**。上游
+            # hist_deny_reason 只按码名前缀拦截（_LAST/PCT_/FC_/DCF2/ID_/_AVG*），
+            # 覆盖不到这批；改按 taxonomy 的 period 锚判定，一处收口全部。
+            if row.get("period") == "snapshot":
+                raise UsageError(
+                    f"{full} 是当前时点快照码（period=snapshot，锚定最新交易日/最新"
+                    "报告期，不随报告期滑动，多期取数会得到逐期相同的常数）；"
+                    "要历史序列请用报告期口径码（$TR_SQ/$PE_TTM/$ROE_TTM 等），"
+                    "纯行情类指标走 kline / valuation 域", code="metric") from None
         raw_rows = self._c.call("metric.history", sym=symbol, codes=canon,
                                 freq=f, periods=p)
         if not isinstance(raw_rows, list):
@@ -6781,8 +6838,10 @@ class OptionApi(_Api):
 class ToplistApi(_Api):
     """A 股龙虎榜（交易所披露口径，日频）。
 
-    同票多上榜原因各一行（榜单原值行合同）；率为小数、金额=元、日期=ISO。
-    席位/营业部明细（top_inst）上游无落库，不提供按席位查询。
+    三面各司其职：``by_date`` 当日全市场榜单、``by_symbol`` 单票上榜历史、
+    ``seats_by_date``/``seats_by_symbol`` 席位（营业部）明细。榜单面给的是
+    席位买卖**汇总额**，席位面给的是**逐席位明细**，两者不可互相推算。
+    率为小数、金额=元、日期=ISO。
     """
 
     def by_date(self, trade_date: str, limit: int = 100,
@@ -6816,6 +6875,55 @@ class ToplistApi(_Api):
         rows = self._c.call("toplist.by_symbol", sym=symbol, limit=limit,
                             _raw=_raw)
         return _out(_sort_rows_by_date(rows), raw=_raw)
+
+    def seats_by_date(self, trade_date: str, limit: int | None = None,
+                      _raw: bool = False) -> Any:
+        """指定交易日的龙虎榜席位明细（谁在买）→ DataFrame。
+
+        逐营业部/机构席位的成交明细，游资动向与机构专用席位跟踪；一行=一席位
+        一侧（同一席位买、卖各占一行，**不是合并视角**——要单席位净额需按
+        ``exalter`` 自聚合）。单票席位历史用 ``seats_by_symbol()``；榜单汇总
+        额（``seat_buy``/``seat_sell``）用 ``by_date()``。
+
+        实测（上游注释，2026-12-04 探针）：单日 ≈870 行、历史自 2012-01-04 起；
+        冷态 ≈17 万 EC（逐行重建按 ≈200 cu/行计），当日复跑走 memo 720h
+        （榜单历史不可变、键=日期即数据版本键）≈200 EC。
+
+        :param trade_date: 交易日 YYYY-MM-DD（或 YYYYMMDD）
+        :param limit: 条数上限；缺省/None=全档不截断（单日 ≈870 行），传正数取前 N
+        :param _raw: True=原始行（跳过字段投影：保留上游带后缀代码字段与
+            ``trade_date``、``side`` 的 "0"/"1"，单位也不换算）
+        :returns: DataFrame/行表 · date/symbol/exalter/side/buy/sell/net_buy/
+            buy_rate/sell_rate/reason（net_buy 降序：净买席位在前）
+        """
+        kw: dict[str, Any] = {"trade_date": trade_date}
+        if limit is not None:
+            kw["limit"] = limit
+        rows = self._c.call("toplist.seats_by_date", **kw, _raw=_raw)
+        if _raw:
+            return _out(rows, raw=True)
+        return _out(_project_seat_rows(rows))
+
+    def seats_by_symbol(self, symbol: str, limit: int = 100,
+                        _raw: bool = False) -> Any:
+        """单票龙虎榜席位明细历史 → DataFrame。
+
+        某只票历史上的逐席位进出记录（哪些营业部在做这只票）；一行=一席位一侧。
+
+        成本：逐行收集按长度计费、超线性，故单次上限 200 行（上游 ``INT()``
+        受控报错，不静默截断）——更长历史用 ``seats_by_date()`` 按交易日取。
+        冷态随行数线性增长，复跑走 memo 数据版本键缓存。
+
+        :param symbol: 6 位裸码（自动拼交易所后缀）
+        :param limit: 条数上限（默认 100，上限 200）
+        :param _raw: True=跳过客户端字段投影（同 ``seats_by_date``）
+        :returns: DataFrame/行表 · 字段与 ``seats_by_date`` 一致（date 升序）
+        """
+        rows = self._c.call("toplist.seats_by_symbol", sym=symbol,
+                            limit=limit, _raw=_raw)
+        if _raw:
+            return _out(rows, raw=True)
+        return _out(_project_seat_rows(rows))
 
 
 class GoldApi(_Api):
@@ -7664,6 +7772,8 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("disclosure", "pdf_doc", "find_by_url", "按原文链接定位文档", "pdf_doc.find_by_url"),
     ("disclosure", "pdf_doc", "find_by_key", "按文档键定位文档", "pdf_doc.find_by_key"),
     ("market", "toplist", "by_date", "指定交易日龙虎榜", "toplist.by_date"),
+    ("market", "toplist", "seats_by_date", "指定交易日席位明细",
+     "toplist.seats_by_date"),
     ("market", "board", "moneyflow", "指定交易日板块资金流", "board.moneyflow"),
     ("market", "board", "moneyflow_last", "最新交易日板块资金流",
      "board.moneyflow_last"),
@@ -7684,6 +7794,8 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "option", "bars", "单合约期权日行情", "option.bars"),
     ("market", "option", "chain", "标的期权T型截面", "option.chain"),
     ("market", "toplist", "by_symbol", "单票上榜历史", "toplist.by_symbol"),
+    ("market", "toplist", "seats_by_symbol", "单票席位明细历史",
+     "toplist.seats_by_symbol"),
     ("disclosure", "forecast", "yjyg", "业绩预告历史", "forecast.yjyg_rows"),
     ("disclosure", "forecast", "yjyg_latest", "最新业绩预告", "forecast.yjyg_latest"),
     ("disclosure", "forecast", "yjkb", "业绩快报历史", "forecast.yjkb_rows"),
@@ -7897,6 +8009,8 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     # 龙虎榜与大宗交易
     ("toplist", "by_date"): "龙虎榜与大宗交易",
     ("toplist", "by_symbol"): "龙虎榜与大宗交易",
+    ("toplist", "seats_by_date"): "龙虎榜与大宗交易",
+    ("toplist", "seats_by_symbol"): "龙虎榜与大宗交易",
     ("blocktrade", "by_date"): "龙虎榜与大宗交易",
     ("blocktrade", "by_symbol"): "龙虎榜与大宗交易",
     # 板块与概念

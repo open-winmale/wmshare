@@ -20,7 +20,7 @@
 
 ## 单位与守护声明（机器可读）
 
-> 共 135 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
+> 共 137 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
 
 - `blocktrade.by_date`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
 - `blocktrade.by_symbol`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
@@ -155,6 +155,8 @@
 - `text.irm_qa`: {"ranges": {"qa_status": [0, 5]}}
 - `toplist.by_date`: {"ranges": {"amount": [0, 50000000000.0], "amount_ratio": [0, 3], "close": [0, 10000.0], "float_mv": [0, 10000000000000.0], "net_amount": [-10000000000.0, 10000000000.0], "net_ratio": [-1, 1], "pct_chg": [-1, 1], "seat_amount": [0, 50000000000.0], "seat_buy": [0, 50000000000.0], "seat_sell": [0, 50000000000.0], "turnover_rate": [0, 2]}}
 - `toplist.by_symbol`: {"ranges": {"amount": [0, 50000000000.0], "amount_ratio": [0, 3], "close": [0, 10000.0], "float_mv": [0, 10000000000000.0], "net_amount": [-10000000000.0, 10000000000.0], "net_ratio": [-1, 1], "pct_chg": [-1, 1], "seat_amount": [0, 50000000000.0], "seat_buy": [0, 50000000000.0], "seat_sell": [0, 50000000000.0], "turnover_rate": [0, 2]}}
+- `toplist.seats_by_date`: {"ranges": {"buy": [0, 50000000000.0], "buy_rate": [0, 1], "net_buy": [-10000000000.0, 10000000000.0], "sell": [0, 50000000000.0], "sell_rate": [0, 1]}, "units": {"buy_rate": "percent", "sell_rate": "percent"}}
+- `toplist.seats_by_symbol`: {"ranges": {"buy": [0, 50000000000.0], "buy_rate": [0, 1], "net_buy": [-10000000000.0, 10000000000.0], "sell": [0, 50000000000.0], "sell_rate": [0, 1]}, "units": {"buy_rate": "percent", "sell_rate": "percent"}}
 - `valuation.daily_basic`: {"ranges": {"circ_mv": [0, 50000000000000.0], "dv_ttm": [0, 0.5], "float_share": [0, 10000000000000.0], "pb": [0, 200], "pe_ttm": [0, 3000], "pr": [0, 2000], "ps": [0, 500], "total_mv": [0, 50000000000000.0], "total_share": [0, 10000000000000.0], "turnover_rate": [0, 1]}}
 - `valuation.daily_basic_multi`: {"ranges": {"circ_mv": [0, 50000000000000.0], "dv_ttm": [0, 0.5], "float_share": [0, 10000000000000.0], "pb": [0, 200], "pe_ttm": [0, 3000], "pr": [0, 2000], "ps": [0, 500], "total_mv": [0, 50000000000000.0], "total_share": [0, 10000000000000.0], "turnover_rate": [0, 1]}}
 
@@ -239,8 +241,8 @@
 
 ## 包含什么数据
 
-内置接口目录：**34 个数据域 · 455 个底层函数 · 2990 个指标代码**
-（上游 inventory 477 = 455 对外 + 22 个 internal helper）；友好层 **249 个核心接口**，
+内置接口目录：**34 个数据域 · 457 个底层函数 · 2990 个指标代码**
+（上游 inventory 477 = 457 对外 + 20 个 internal helper）；友好层 **251 个核心接口**，
 按使用视角组织为 11 个指标组、78 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
 
@@ -372,7 +374,7 @@ wmshare index trend --keys index.hs300,index.csi500 --out trend.md   # PE/PB 历
 wmshare call kline.query_bars sym=600519 limit=30 --json             # 其余函数透传
 ```
 
-系统学一遍：47 个编号示例见 [examples/](https://raw.githubusercontent.com/open-winmale/wmshare/main/examples/README.md)（入门 → 进阶 → 生产 → AI →
+系统学一遍：48 个编号示例见 [examples/](https://raw.githubusercontent.com/open-winmale/wmshare/main/examples/README.md)（入门 → 进阶 → 生产 → AI →
 成品出口，CI 端到端覆盖）；完整指南见 [GUIDE.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/GUIDE.md)。
 
 <!-- mcp-name: io.github.open-winmale/wmshare -->
@@ -402,8 +404,8 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
 ## 给 AI / Agent
 
 - **先查目录再写代码**：`python3 -c "import wmshare; print(wmshare.load().search('股息'))"`
-- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 273 个 friendly API**
-  （249 登记 + 24 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
+- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 275 个 friendly API**
+  （251 登记 + 24 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
   配置：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`
   （提示后粘贴 API Key，`wmshare-mcp doctor` 体检）；最小配置
   `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。接入路径见 [AI.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)。
@@ -569,8 +571,7 @@ cat.metrics_in_group("dividend")                         # 指标组内全部精
 | 行业目录 / 行业成分 | `cli.stocks.industries(1)`（申万/恒生；美股目录树暂缺）/ `cli.stocks.industry_members("银行")`（中文名或代码 S48） |
 | 少量标的单批（≤500） | `cli.call_batch("kline.snapshot", ["600519", "000001"])` 或任意单标的接口传 list：`cli.kline.last(["600519", "000001"])`；`to_df()` 出每标的一行长表 |
 
-完整 249 个核心接口 + 24 个组合接口（可转债 4 + 回测 1 + 报表 10〔三加一 + 附注明细/覆盖角标/科目目录 + 会计政策卡 + 经营域目录/二维表卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与
-完整 249 个核心接口 + 24 个组合接口（可转债 4 + 回测 1 + 报表 10〔三加一 + 附注明细/覆盖角标/科目目录 + 会计政策卡 + 经营域目录/二维表卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与
+完整 251 个核心接口 + 24 个组合接口（可转债 4 + 回测 1 + 报表 10〔三加一 + 附注明细/覆盖角标/科目目录 + 会计政策卡 + 经营域目录/二维表卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与
 docs/API.md（参考）；pip 用户用 `cat.search(...)` / `cat.function(...)` 查（同一份合同）。
 全量指标码（2990 个）按数据类型分章的导航、命名语法与死码清单见 docs/INDICATORS.md（生成物）。
 
@@ -683,7 +684,7 @@ cp -r "$(python3 -c 'import wmshare; print(wmshare.skill_dir())')" ~/.agents/ski
 
 本指南是 **how-to + 解释层**：会做什么 → 怎么做好。其他层各有其位——
 教程看 [README](https://raw.githubusercontent.com/open-winmale/wmshare/main/README.md) 与 [examples/](https://raw.githubusercontent.com/open-winmale/wmshare/main/examples/README.md)（可运行课程），
-接口参考看 [API.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)（按资产类别分章的 249 个核心接口，生成物），
+接口参考看 [API.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)（按资产类别分章的 251 个核心接口，生成物），
 AI 用法看 [AI.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)。
 
 > 代码块里的输出注释都是**真实运行结果**（2026-10-29，cn 市场，免费档凭证），
@@ -720,9 +721,9 @@ export WMSHARE_CLIENT_ID=<AppId> WMSHARE_CLIENT_SECRET=<API Key>
 
 ### 2.1 双层 API：门面 + 目录
 
-- **门面层** `cli.<命名空间>.<方法>()`：36 个命名空间、249 个核心接口，方法名动宾化可猜
+- **门面层** `cli.<命名空间>.<方法>()`：34 个命名空间、251 个核心接口，方法名动宾化可猜
   （`kline.bars`、`dividend.yield_ttm`、`screener.screen_limit_up`）。
-- **目录层** `cli.call("<域>.<函数名>", ...)`：455 个底层函数按目录合同直调，
+- **目录层** `cli.call("<域>.<函数名>", ...)`：457 个底层函数按目录合同直调，
   参数名以 `cat.function(name)["params"]` 为准。**取数优先走门面**——门面带默认值、
   上限预检与成本估算；`cli.call` 直调会绕过这些保护，参数（尤其 `limit`）自行负责。
   门面未包装的函数经属性直达
@@ -802,6 +803,25 @@ cat.functions_by_domain()             # 按域列全部函数名（cli.call 的�
 
 全量指标码按数据类型的分章导航（每类码数、命名语法与死码清单）见 [INDICATORS.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/INDICATORS.md)；
 选码纪律：**目录里有的码不要自己算**（eval 按标的数逐票计费 EC）。
+
+#### 两个会误导的口径：PEG 与 DCF
+
+目录里有 `$PEG_NP` / `$PEG_DPPR`（PEG、扣非 PEG）和 `$DCF2*`（8 码两段式折现），
+**都能取到值，但都不是可自由调参的估值工具**——用之前先看这两条：
+
+- **PEG 是前瞻型的**：分母增速腿取自 `$FC_NP_CAGR3`（未来三年一致预期净利润
+  CAGR），不是历史已实现增速。所以 `$PEG_NP`/`$PEG_DPPR` **不能用于历史回测**
+  （每期都会用到「当期之后」的预期数据，是未来函数）；只适合当下时点的横向比较。
+- **DCF 参数是写死的**：`$DCF2` 的两段式模型在服务端固定为「第一段 3 年 / 增长率
+  15% / 永续 2.5% / 折现率 10% / 目标用 TTM 归母净利」，**调用方无法传参**。
+  所以它只能当「同一套假设下的相对参考值」（同假设比不同公司/不同时点），
+  不能当「这家公司值多少钱」的结论。要自定义假设做 DCF，用 `cli.statements`
+  与 `cli.estimates` 的现金流/预测数据在本地建模。
+
+对照参考：主流数据 API 都不提供 PEG/DCF 字段——它们把**派生比率**做成一等字段
+（速动比率、现金比率、经营现金流/负债、每股 FCFF 等），估值模型留给使用者。
+本 SDK 与之一致：比率类看 [INDICATORS.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/INDICATORS.md) 的估值组，
+现金流折现自行建模。
 
 ### 2.7 我想做 X → 用哪一行（完整表）
 
@@ -1472,7 +1492,7 @@ poller.start()               # 或切后台：daemon 线程定时轮询；退出
 - **和直接下交易所数据比，图什么？** 目录先行 + 单位统一 + 数据守护 + 批量限流治理——
   取数正确性的工程问题 SDK 替你管了。
 - **数据能离线吗？** 不能。行情、财报等数据全部在云端，需凭证与额度（免注册试用有共享额度）；
-  本地只提供可查询的接口清单（455 个函数/2990 个指标码/代码表），供写代码前核对，不含数据。
+  本地只提供可查询的接口清单（457 个函数/2990 个指标码/代码表），供写代码前核对，不含数据。
 - **支持哪些 Python？** ≥3.11（3.10 已 EOL，1.19.0 起不再支持）；pandas 自 2.0 起为核心依赖。
 - **怎么贡献/报漏洞？** 见 [CONTRIBUTING](https://raw.githubusercontent.com/open-winmale/wmshare/main/CONTRIBUTING.md) 与 [SECURITY](https://raw.githubusercontent.com/open-winmale/wmshare/main/SECURITY.md)；
   agent 贡献者另见 [AGENTS.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/AGENTS.md)。
@@ -1771,7 +1791,7 @@ wmshare 取数代码**。优先用 MCP；没有 MCP 时用 skill 或文档上下
 - **目录先行**：指标码与函数可编程检索（`cat.search("中文")`），AI 不需要"背"接口，
   查一下再用；编造的码在发请求前就被 `CatalogError` 拦下。
 - **本地 MCP server**：29 个 task tools 覆盖发现、行情、财务、治理、披露、收息、估值、
-  ETF、回测、宏观、龙虎榜、期货、公告结构化与批量；全部 273 个 friendly API（249 登记 +
+  ETF、回测、宏观、龙虎榜、期货、公告结构化与批量；全部 275 个 friendly API（251 登记 +
   24 个组合接口）均可经 `wmshare_call(mode="api")` 兜底（macro 长尾与
  `wmshare_call(mode="api")` 兜底（macro 长尾与
   `cbond.article/figures` 仅网关路径）。输出统一 units/rows/next_action。
@@ -1938,7 +1958,7 @@ python3 -c "import wmshare; print(wmshare.load().metric('\$PE_TTM_LAST'))"
 
 <!-- GENERATED by tools/gen_api_docs.py — do not hand-edit -->
 
-共 **34** 个数据域 · **249** 个核心接口 · **11** 个指标组（指标目录全量 2990 个指标代码）；全量 455 个底层函数见文末折叠附录。核心接口按资产类别分章、章内按业务类目分组（接口级唯一归属，同命名空间可跨类目），每接口一节（输入参数 / 输出字段 / 示例）。
+共 **34** 个数据域 · **251** 个核心接口 · **11** 个指标组（指标目录全量 2990 个指标代码）；全量 457 个底层函数见文末折叠附录。核心接口按资产类别分章、章内按业务类目分组（接口级唯一归属，同命名空间可跨类目），每接口一节（输入参数 / 输出字段 / 示例）。
 
 ## 能力总览
 
@@ -1967,7 +1987,7 @@ python3 -c "import wmshare; print(wmshare.load().metric('\$PE_TTM_LAST'))"
 | `market.moneyflow`（资金流向） | 资金流向历史、最新资金流向、有效资金流向（过滤空行）、资金流当日读数（外部源）、资金流向快照（金额均为元；net_mv_ratio 为小数）… | net=元（净流入金额）；date=YYYY-MM-DD |
 | `market.stocks`（证券与行业基础） | 全市场证券列表、行业目录、行业成分股、全市场涨跌停价（当日快照）、单票涨跌停价（当日快照）… | flag=布尔（is_st）；date=YYYY-MM-DD（listed，档案缺失为空串） |
 | `market.text`（财经语料） | 指定日期新闻联播条目（元数据）、互动易问答元数据、7x24 快讯元数据（双源）、管理层经营评述逐期正文 | date=YYYY-MM-DD |
-| `market.toplist`（龙虎榜） | 指定交易日龙虎榜、单票上榜历史 | date=YYYY-MM-DD |
+| `market.toplist`（龙虎榜） | 指定交易日龙虎榜、单票上榜历史、指定交易日席位明细、单票席位明细历史 | date=YYYY-MM-DD |
 | `fund.estimates`（盈利预测与研报） | 机构盈利预测、盈利预测明细、评级统计、研报列表（个股/行业/策略/宏观） | eps=元/股；money=元（归母净利润）；pe=倍（预测市盈率） |
 | `fund.indicators`（指标层） | 指标多期序列（基本面深度指标通用底座） | ratio=小数（如 0.332 = 33.2%；指标层比率统一为小数，不是 15.0=15%）；money=元（与报表/资金流同口径；精选指标声明了量级守护范围） |
 | `fund.segments`（经营分部） | 主营标签占比、地区/境内外分部、经营分部截面快照、分部披露覆盖度、可用报告期… | money=元（分部收入 tr / 成本 cost 原币口径，实测元；tr_text 为披露展示串如「2334.83亿」）；ratio=小数（占比 ratio/pct、毛利率 margin、同比 yoy；0.332 = 33.2%） |
@@ -2037,7 +2057,7 @@ cat.function("bonus.snapshot_yield_ttm")["params"]   # 函数合同：参数/返
 
 **三原则**：① 批次只能同一市场（跨市场混批 SDK 直接报错）；② 容错用批级`on_batch_error="skip"`（跳过失败批继续），**不要**用 `call_batch(on_error="skip")`——它是票级逐票请求，会放大请求数正好制造 429；③ 单批撞 `CALC_LIMIT_EXCEEDED`（算力超限）减小 `batch_size`，遇 429 停止并按消息里的 `codes[done:]` 续跑。
 
-**指标码不是批量 `name`**：`name` 必须是目录函数名（455 个，如 `kline.snapshot`），传 `indicator.get` 会报 CatalogError。一票多码用 `cli.indicator.metrics(sym, codes)`；全市场指标码没有批量入口，需逐票调用（指标取数是按 `(标的, 码)` 寻址，不是按标的切片）。
+**指标码不是批量 `name`**：`name` 必须是目录函数名（457 个，如 `kline.snapshot`），传 `indicator.get` 会报 CatalogError。一票多码用 `cli.indicator.metrics(sym, codes)`；全市场指标码没有批量入口，需逐票调用（指标取数是按 `(标的, 码)` 寻址，不是按标的切片）。
 
 ```python
 codes = [r["symbol"] for r in cli.stocks.list()]      # 全市场代码池（A 股 5,375 家）
@@ -2068,7 +2088,7 @@ df = cli.batch_all("kline.snapshot", ["600519", "000001"]).to_df()   # 需 panda
 - **`cli.calendar`**：交易日行结构 `{date, is_open: true}`（非交易日不出行）；数据由交易所年历 定稿后灌库（当年+次年）。次日历未灌时 `next` 如实返回可得行数。
   - **按客户端市场路由**（1.1.0 起，1.2.0 三市场齐全）：`cn` 走 A 股交易所年历、 `hk` 走港交所年历、`us` 走 NYSE 年历。此前实现硬编码 A 股集合，港美客户端会 静默拿到沪深交易日——那是错标不是缺数据，已修正。
 - **`cli.stocks`**：证券行字段：symbol/name/exchange/industry(三级行业键)/industry_name/is_st/listed。 美股行业目录为 yahoo 三级分类（167 节点，L1 共 11 个，`standard="yahoo"`）， `industries()` 与 `industry_members()` 均可用；行业键可传裸码 `Y01` 或带前缀 `industry.Y01`。
-- **`cli.toplist`**：同票多上榜原因各一行（榜单原值行合同）；率为小数、金额=元、日期=ISO。 席位/营业部明细（top_inst）上游无落库，不提供按席位查询。
+- **`cli.toplist`**：三面各司其职：`by_date` 当日全市场榜单、`by_symbol` 单票上榜历史、 `seats_by_date`/`seats_by_symbol` 席位（营业部）明细。榜单面给的是 席位买卖**汇总额**，席位面给的是**逐席位明细**，两者不可互相推算。 率为小数、金额=元、日期=ISO。
 - **`cli.board`**：额统一为元（ths 原值亿元已换算）、比率统一为小数、板块指数保持点位； 三源板块代码/名称不互通，不做跨源映射。缺失字段为缺失（不补 0）。
 - **`cli.blocktrade`**：行内只有证券代码（无简称）；单票历史由门面统一为 date 升序。 同一交易日同票可有多笔（不同价格/买卖方），各占一行。
 - **`cli.holdertrade`**：上游不返回交易发生日，行只有公告日；方向见 direction（增持/减持）。 高管口径的持股变动另见 `cli.equity.query_exec_change`（高管持股变动表）。 单票历史由门面统一为 date 升序。
@@ -3957,8 +3977,8 @@ cli.margin.universe(limit=20)
 **适用场景**
 
 - 某交易日哪些票上龙虎榜
-- 龙虎榜席位买卖明细（营业部/机构席位）
-- 游资动向/机构席位跟踪
+- 当日上榜票的席位买卖总额（榜单口径汇总值）
+- 上榜原因分类扫描
 
 **边界**：交易所披露口径（T+0 盘后 EOD，非盘中实时）；单票历史用 by_symbol；榜单为当日全市场（非个股序列）。
 
@@ -3995,7 +4015,49 @@ cli.margin.universe(limit=20)
 cli.toplist.by_date(trade_date="2026-11-18", limit=10)
 ```
 
-**相关接口**：`cli.toplist.by_symbol` · `cli.blocktrade.by_date` · `cli.blocktrade.by_symbol`
+**相关接口**：`cli.toplist.seats_by_date` · `cli.toplist.by_symbol` · `cli.toplist.seats_by_symbol`
+
+#### `cli.toplist.seats_by_date` — 指定交易日席位明细
+
+指定交易日的龙虎榜席位明细（谁在买）→ DataFrame。
+
+**适用场景**
+
+- 这天龙虎榜上都有哪些游资/机构席位在买
+- 知名营业部今天买了什么票
+- 机构专用席位当日扫货清单
+
+**边界**：交易所披露口径（T+0 盘后 EOD）；一行=一席位一侧，同席位买卖各一行 （不是合并视角，要看单席位净额需按 exalter 自聚合）；按 net_buy 降序 （净买席位在前）。单票席位历史用 seats_by_symbol。
+
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `trade_date` | string | 是 | — | 交易日 YYYY-MM-DD（或 YYYYMMDD） |
+| `limit` | integer | 否 | `None` | 条数上限；缺省/None=全档不截断（单日 ≈870 行），传正数取前 N |
+
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `date` | string | — | — | 交易日 |
+| `symbol` | string | — | — | 6 位裸码 |
+| `exalter` | string | — | — | 营业部/席位全名 |
+| `side` | string | — | — | 买卖方向（buy/sell） |
+| `buy` | float | — | [0, 5e+10] | 买入额（元） |
+| `sell` | float | — | [0, 5e+10] | 卖出额（元） |
+| `net_buy` | float | — | [-1e+10, 1e+10] | 净买入额（元） |
+| `buy_rate` | float | 百分数→小数 | [0, 1] | 买入占总成交比（小数） |
+| `sell_rate` | float | 百分数→小数 | [0, 1] | 卖出占总成交比（小数） |
+| `reason` | string | — | — | 上榜原因 |
+
+**示例**
+
+```python
+cli.toplist.seats_by_date(trade_date="2026-11-18", limit=10)
+```
+
+**相关接口**：`cli.toplist.by_date` · `cli.toplist.by_symbol` · `cli.toplist.seats_by_symbol`
 
 #### `cli.blocktrade.by_date` — 指定交易日大宗交易
 
@@ -4038,7 +4100,7 @@ cli.blocktrade.by_date(trade_date="2026-11-20", limit=10)
 
 - 非交易日/未采集日返回空数组；同一票多笔各一行
 
-**相关接口**：`cli.blocktrade.by_symbol` · `cli.toplist.by_date` · `cli.toplist.by_symbol`
+**相关接口**：`cli.blocktrade.by_symbol` · `cli.toplist.by_date` · `cli.toplist.seats_by_date`
 
 #### `cli.blocktrade.by_symbol` — 单票大宗交易历史
 
@@ -4081,7 +4143,7 @@ cli.blocktrade.by_symbol("600519", limit=10)
 
 - 以最新落库交易日做数据版本键缓存（历史只增不改，落库即换键）
 
-**相关接口**：`cli.blocktrade.by_date` · `cli.toplist.by_date` · `cli.toplist.by_symbol`
+**相关接口**：`cli.blocktrade.by_date` · `cli.toplist.by_date` · `cli.toplist.seats_by_date`
 
 #### `cli.toplist.by_symbol` — 单票上榜历史
 
@@ -4090,7 +4152,7 @@ cli.blocktrade.by_symbol("600519", limit=10)
 **适用场景**
 
 - 这只票历史上过几次龙虎榜
-- 单票席位买卖历史复盘
+- 上榜当日的买卖席位汇总额
 - 妖股上榜史查询
 
 **边界**：交易日 EOD 事件序列（盘后披露，date 升序）；自动拼交易所后缀；当日全市场榜用 by_date。
@@ -4132,7 +4194,54 @@ cli.toplist.by_symbol("000530", limit=10)
 
 - 龙虎榜是事件表——未上榜的日子无行；判断「近 N 日是否上榜」用行数与 date 字段推断，不是补零序列
 
-**相关接口**：`cli.toplist.by_date` · `cli.blocktrade.by_date` · `cli.blocktrade.by_symbol`
+**相关接口**：`cli.toplist.by_date` · `cli.toplist.seats_by_date` · `cli.toplist.seats_by_symbol`
+
+#### `cli.toplist.seats_by_symbol` — 单票席位明细历史
+
+单票龙虎榜席位明细历史 → DataFrame。
+
+**适用场景**
+
+- 这只票历史上涨停都是哪些席位在做
+- 某营业部在这只票上进出几次
+- 游资席位与该票的关联度复盘
+
+**边界**：EOD 事件序列，按落库日新→旧收集后返回；一行=一席位一侧。 limit 单次上限 200（逐行收集按长度计费、超线性，超限受控报错不静默截断）； 更长历史用 seats_by_date 按交易日取。
+
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | 是 | — | 6 位裸码（自动拼交易所后缀） |
+| `limit` | integer | 否 | `100` | 条数上限（默认 100，上限 200） |
+
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `date` | string | — | — | 交易日 |
+| `symbol` | string | — | — | 6 位裸码 |
+| `exalter` | string | — | — | 营业部/席位全名 |
+| `side` | string | — | — | 买卖方向（buy/sell） |
+| `buy` | float | — | [0, 5e+10] | 买入额（元） |
+| `sell` | float | — | [0, 5e+10] | 卖出额（元） |
+| `net_buy` | float | — | [-1e+10, 1e+10] | 净买入额（元） |
+| `buy_rate` | float | 百分数→小数 | [0, 1] | 买入占比（小数） |
+| `sell_rate` | float | 百分数→小数 | [0, 1] | 卖出占比（小数） |
+| `reason` | string | — | — | 上榜原因 |
+
+**示例**
+
+```python
+cli.toplist.seats_by_symbol("000530", limit=10)
+```
+
+**使用说明**
+
+- 一票一日可多席位多侧；未上榜的日子无行（事件表，不是补零序列）
+- 与 by_symbol 的区别：by_symbol 给榜单汇总额（seat_buy/seat_sell）， 本面给逐席位明细（谁在买），两者不可互相推算
+
+**相关接口**：`cli.toplist.by_date` · `cli.toplist.seats_by_date` · `cli.toplist.by_symbol`
 
 ### 板块与概念
 
@@ -13446,9 +13555,11 @@ cli.info.profile("600519")
 - `text.irm_qa`（互动易问答元数据）：**边界**：只透元数据行（es_id/pub_date/answer_date/symbol/company/industry/ board/qa_status），问答正文不透出（透出策略待拍板）；date=提问日 YYYY-MM-DD （空=最新 limit 条）；limit 上限 200；2024 年前后覆盖度不均（源侧历史深度 以采集回补为准）。
 - `text.flash_latest`（7x24 快讯元数据（双源））：**边界**：只透元数据行（time/source/title/symbol/id），快讯正文不透出；source= em/sl/空（双源合并 time 降序）；源 B 腿仅元数据骨架（无 title/symbol——源 行无独立标题字段）；**历史仅自采集上线起积累**（源 B 5 天滚动窗，源 A sortEnd 游标深度有限），不做历史回补承诺。
 - `text.biz_review`（管理层经营评述逐期正文）：EC 实测（2026-12-08）：store 直读 ≈14 EC/期（600519 10 期 140 EC、00700 3 期 67 EC），正文大小进响应载荷不进计费；缓存 m_text_bizrev:v1 1h；CN 正文 9K~35K 字/期（600519 实测分布）；提取管线=定期报告披露抽取 优先 + 旧源兜底合并（pipeline.cn.biz_review_merge）｜**边界**：内容面：正文即产品（披露原文属性，见域 notes 例外口径）。CN 行= content/char_count/extract_partial（partial=true=提取不完整旗标）；HK 行= business_review/future_expect（HK F10 披露源 RPT_HKF10 口径）。period=报告期升序 （旧→新）；limit 上限 60（单期正文可达数万字）；缓存 1h；无正文族标的 （未披露/未入库）返回空数组不造空串。
-- **龙虎榜 域**：行合同：同票多上榜原因各一行；率为小数（上游百分数已 /100）、金额=元、日期=ISO；ranges 为结构性宽界（2026-11-19 live 锚点：单日 95 行、涨跌幅 ±20cm 内、 成交额最大 ≈8.5e9 元），用于拦数量级错位；后续按分布实测收紧；复跑近免费：fmt_maps 规范化结果按行指纹缓存（榜单历史不可变，36a5de20 范式）；席位/营业部明细（外部行情源的席位接口）无落库——不提供 by_seat
+- **龙虎榜 域**：行合同：同票多上榜原因各一行；率为小数（上游百分数已 /100）、金额=元、日期=ISO；ranges 为结构性宽界（2026-11-19 live 锚点：单日 95 行、涨跌幅 ±20cm 内、 成交额最大 ≈8.5e9 元），用于拦数量级错位；后续按分布实测收紧；复跑近免费：fmt_maps 规范化结果按行指纹缓存（榜单历史不可变，36a5de20 范式）；席位面单日 ≈870 行、2012-01-04 起；一行=一席位一侧 （同席位买卖各一行），不是「一席位一行」的合并视角
 - `toplist.by_date`（指定交易日龙虎榜）：**边界**：交易所披露口径（T+0 盘后 EOD，非盘中实时）；单票历史用 by_symbol；榜单为当日全市场（非个股序列）。
 - `toplist.by_symbol`（单票上榜历史）：龙虎榜是事件表——未上榜的日子无行；判断「近 N 日是否上榜」用行数与 date 字段推断，不是补零序列｜**边界**：交易日 EOD 事件序列（盘后披露，date 升序）；自动拼交易所后缀；当日全市场榜用 by_date。
+- `toplist.seats_by_date`（指定交易日席位明细）：**边界**：交易所披露口径（T+0 盘后 EOD）；一行=一席位一侧，同席位买卖各一行 （不是合并视角，要看单席位净额需按 exalter 自聚合）；按 net_buy 降序 （净买席位在前）。单票席位历史用 seats_by_symbol。
+- `toplist.seats_by_symbol`（单票席位明细历史）：一票一日可多席位多侧；未上榜的日子无行（事件表，不是补零序列）；与 by_symbol 的区别：by_symbol 给榜单汇总额（seat_buy/seat_sell）， 本面给逐席位明细（谁在买），两者不可互相推算｜**边界**：EOD 事件序列，按落库日新→旧收集后返回；一行=一席位一侧。 limit 单次上限 200（逐行收集按长度计费、超线性，超限受控报错不静默截断）； 更长历史用 seats_by_date 按交易日取。
 - **美宏观 域**：序列在 `eco.macro / fred.LIST.{id}`，按原生频率切片落库（list[] 是该切片观测）； 精选范围 = `xs/data/fred/topics.json` 的 11 主题 × 88 条，**不是**上游全量目录 （约 85 万行），检索只在这 88 条内做——精选即产品口径，也避免万级扫描成本。；**单位随序列而变**，本域不声明统一量纲：GDP 是十亿美元（Billions of Dollars）、 UNRATE 是百分数（Percent）、PAYEMS 是千人（Thousands of Persons）。跨序列 比较前必须先读 `fred.series_meta(id).units`，否则量级必错。；**空值不是 0**：上游缺失记为 "."，落库为 nil，本域读面直接跳过该点（不补 0、 不插值）。需要原始文本时用 web 侧 `fred.series`（本域标 internal 未暴露）。；**需授权序列永不抓取**：`status=pre_approval_required` 的序列在上游即被粘住 （版权限制），`series_meta` 如实返回该状态且 `has_data=false`，不会自动补数。；引用要求：数据来自圣路易斯联储 FRED，对外引用需保留 `citation` 字段原文。；点序列 `date` 升序（旧→新，全库合同）；窗口用 `begin/end` 下推，服务端按 `startTs/endTs` 过滤，不全量取回再筛。
 - `fred.topics`（精选主题树）：静态包直读（`xs/data/fred/topics.json`），**零 store 成本**——不知道有哪些 序列时先调它，再按主题取点，避免盲目试 id。｜**边界**：精选清单（非 FRED 全量）；序列 id 供 search/series_meta/points_asc 使用。
 - `fred.search`（精选序列检索）：只在 88 条精选内匹配，不扫上游全量目录（约 85 万行）——成本差三个数量级。；中文关键词可命中（按精选中文名与说明匹配），不必先知道英文 id。｜**边界**：只在精选序列内检索（空串返回全部精选）；上限 88 条。

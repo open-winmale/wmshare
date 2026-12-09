@@ -700,6 +700,8 @@ class ReplayClient:
         self.toplist = SimpleNamespace(
             by_date=self._toplist_by_date,
             by_symbol=self._toplist_by_symbol,
+            seats_by_date=self._toplist_seats_by_date,
+            seats_by_symbol=self._toplist_seats_by_symbol,
         )
         # 财经语料（2026-12-07 B1）：元数据行罐头，与 live 门面同形——
         # 默认 DataFrame、_raw=True 行数组（2026-12-07 4.20.1 修：此前夹具
@@ -1122,6 +1124,71 @@ class ReplayClient:
         if _raw:
             return rows
         return self._df_asc(rows, "date")
+
+    # ---- 4.26.2 toplist.seats_*：席位明细（夹具存上游 raw 原值行）----
+    # 夹具按上游行合同存（trade_date / 带后缀代码字段 / *_rate 百分数 / side）。
+    # 回放直接接门面的真实投影函数，但要与 live 的两层保持同序：
+    # ① client.call 的 apply_units 按目录 units 声明换算率字段（percent→小数）
+    # ② 门面的 _project_seat_rows 做字段改名/枚举映射
+    # _raw=True 跳过 ②，① 是全库基础口径不随 _raw 回退。
+
+    def _toplist_seats_by_date(self, trade_date: str, limit: int | None = None,
+                               _raw: bool = False) -> Any:
+        from wmshare.api import _project_seat_rows
+        from wmshare.client import normalize_date
+        from wmshare.units import apply_units
+
+        stored_date = str(self._data["toplist"]["date"])
+        if normalize_date(trade_date) != stored_date:
+            raise UsageError(
+                f"回放快照只含 {stored_date} 的龙虎榜席位明细；"
+                f"收到 {trade_date!r}", code="replay_symbol",
+            )
+        rows = [dict(r) for r in self._data["toplist"].get("seats_by_date", [])]
+        if not rows:
+            raise _unsupported("toplist.seats_by_date", "席位明细")
+        # 与 live 同序：单位换算在投影之前
+        rows = apply_units(rows, {"units": {"buy_rate": "percent",
+                                            "sell_rate": "percent"}},
+                           fname="toplist.seats_by_date", validate=False)
+        if _raw:
+            return rows[:int(limit)] if limit else rows
+        projected = _project_seat_rows(rows)
+        if limit:
+            projected = projected[:int(limit)]
+        return self._df_asc(projected, "date")
+
+    def _toplist_seats_by_symbol(self, symbol: str, limit: int = 100,
+                                 _raw: bool = False) -> Any:
+        from wmshare.api import _project_seat_rows
+        from wmshare.units import apply_units
+
+        if int(limit) > 200:
+            raise UsageError(
+                f"回放同 live：limit={limit} 超过单次上限 200", code="range")
+        stored_sym = str(self._data["toplist"]["symbol"])
+        code = str(symbol)
+        for prefix in ("cn.", "sh.", "sz.", "bj."):
+            if code.lower().startswith(prefix):
+                code = code[len(prefix):]
+        for suffix in (".SH", ".SZ", ".BJ"):
+            if code.upper().endswith(suffix):
+                code = code[:-len(suffix)]
+        if code != stored_sym:
+            raise UsageError(
+                f"回放快照只含 {stored_sym} 的席位明细；收到 {symbol!r}",
+                code="replay_symbol",
+            )
+        rows = [dict(r) for r in self._data["toplist"].get("seats_by_symbol", [])]
+        if not rows:
+            raise _unsupported("toplist.seats_by_symbol", "席位明细")
+        rows = apply_units(rows, {"units": {"buy_rate": "percent",
+                                            "sell_rate": "percent"}},
+                           fname="toplist.seats_by_symbol", validate=False)
+        rows = rows[:int(limit or len(rows))]
+        if _raw:
+            return rows
+        return self._df_asc(_project_seat_rows(rows), "date")
 
     # ---- 2.3 futures.mapping：换月映射（窗口过滤）----
 

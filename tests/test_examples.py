@@ -508,7 +508,7 @@ def test_examples_index_covers_dir():
     """examples/README.md 课程表必须覆盖目录里每个脚本（防孤儿示例）。"""
     index = (EXAMPLES / "README.md").read_text(encoding="utf-8")
     scripts = sorted(p.name for p in EXAMPLES.glob("*.py"))
-    assert len(scripts) == 47, f"示例应恰为 47 个（编号课程），实际 {len(scripts)}：{scripts}"
+    assert len(scripts) == 48, f"示例应恰为 48 个（编号课程），实际 {len(scripts)}：{scripts}"
     for name in scripts:
         assert f"`{name}`" in index, f"examples/README.md 缺 {name} 的索引行"
 
@@ -572,3 +572,21 @@ def test_43_text_corpus_replay_runs():
 def test_44_exec_staff_holders_replay_runs():
     """高管逐笔/员工构成/十大股东多期：equity_pro 罐头——离线端到端跑通。"""
     _load("44_exec_staff_holders.py").main(fake_client())
+
+
+def test_48_company_research_flow_replay_runs(capsys):
+    """公司研究动线：分位面/历史面/龙虎榜两面全部已回放——离线端到端跑通。
+
+    断言三件事：① 分位码只当当下值用（不误当序列）；② history 的报告期轴
+    升序；③ 龙虎榜榜单面与席位面都产出（席位面来自本轮新收编的
+    toplist.seats_by_symbol 回放罐头）。
+    """
+    _load("48_company_research_flow.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "估值位置" in out and "PE 分位" in out
+    assert "盈利质量与成长" in out
+    assert "季报轴营收" in out and "TTM 滚动口径" in out
+    assert "同业坐标" in out
+    assert "资金面：龙虎榜" in out
+    assert "席位买入前列" in out, "席位面应产出逐营业部明细"
+    assert "exalter 自聚合" in out, "必须提示席位行是单侧成交"

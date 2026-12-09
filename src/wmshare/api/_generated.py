@@ -3894,7 +3894,7 @@ class ToplistNS(_Ns):
     - 行合同：同票多上榜原因各一行；率为小数（上游百分数已 /100）、金额=元、日期=ISO
     - ranges 为结构性宽界（2026-11-19 live 锚点：单日 95 行、涨跌幅 ±20cm 内、 成交额最大 ≈8.5e9 元），用于拦数量级错位；后续按分布实测收紧
     - 复跑近免费：fmt_maps 规范化结果按行指纹缓存（榜单历史不可变，36a5de20 范式）
-    - 席位/营业部明细（外部行情源的席位接口）无落库——不提供 by_seat
+    - 席位面单日 ≈870 行、2012-01-04 起；一行=一席位一侧 （同席位买卖各一行），不是「一席位一行」的合并视角
     """
 
     def by_date(self, trade_date: str, limit: int = 100, _raw: bool = False) -> Any:
@@ -3922,6 +3922,32 @@ class ToplistNS(_Ns):
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("toplist.by_symbol", **kw, _raw=_raw), _raw)
+
+    def seats_by_date(self, trade_date: str, limit: int | None = None, _raw: bool = False) -> Any:
+        """指定交易日席位明细
+
+:param trade_date: 交易日（YYYY-MM-DD 或 YYYYMMDD）
+:param limit: 条数上限；缺省/0=全档不截断（单日 ≈870 行）
+
+:returns: ARR · 席位行（同席位买卖两侧各一行，net_buy 降序）
+        """
+        kw: dict[str, Any] = {"trade_date": trade_date}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("toplist.seats_by_date", **kw, _raw=_raw), _raw)
+
+    def seats_by_symbol(self, sym: str, limit: int = 100, _raw: bool = False) -> Any:
+        """单票席位明细历史
+
+:param sym: 6 位裸码（自动拼交易所后缀）
+:param limit: 条数上限（≤200）
+
+:returns: ARR · 席位行（字段与 seats_by_date 完全一致）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("toplist.seats_by_symbol", **kw, _raw=_raw), _raw)
 
 class ValuationNS(_Ns):
     """每日估值（fund.valuation）。

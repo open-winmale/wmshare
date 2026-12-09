@@ -65,6 +65,22 @@ def test_toplist_by_symbol_cold_vs_warm():
     assert est["ec_lo"] <= 500, est
 
 
+def test_toplist_seats_cost_is_its_own_tier():
+    """席位两面必须有独立档位——不能被 by_symbol 的 185/1600 档套走。
+
+    上游 sys/toplist/query.xs:237 注释：sanitize 逐行重建 ≈200 cu/行，
+    单日 870 行 ≈17 万冷；按标的收集则按行数线性（帽 200 行 ≈4.5 万）。
+    两者数量级都远高于 by_symbol 的 1,600 上界，套错档会让用户误判成本。
+    """
+    day = _est("toplist.seats_by_date", {"trade_date": "2026-11-18"})
+    sym = _est("toplist.seats_by_symbol", {"symbol": "000530", "limit": 100})
+    assert day["ec_hi"] >= 100_000, day     # 单日 870 行量级
+    assert sym["ec_hi"] >= 20_000, sym      # 帽 200 行量级
+    assert day["ec_lo"] <= 500, day         # 下界=memo 命中
+    assert sym["ec_lo"] <= 500, sym
+    assert day["ec_hi"] != sym["ec_hi"], "两面成本模型不能同档"
+
+
 def test_futures_mapping_warns_full_history_cost():
     """窗口 13 行 ≈833，全历史 4,287 行 ≈21.4 万——note 必须提示传窗口。"""
     est = _est("futures.mapping",

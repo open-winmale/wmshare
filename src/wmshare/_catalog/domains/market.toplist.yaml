@@ -5,9 +5,9 @@ kind: raw
 category: market
 priority: P1
 markets: [cn]
-description: A 股龙虎榜——指定交易日全市场榜单与单票上榜历史（交易所披露口径，
-  日频落库直读）。同票多上榜原因各一行（榜单原值行合同）。席位/营业部明细
-  （top_inst）上游无落库，不提供按席位查询。
+description: A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位/营业部明细
+  （交易所披露口径，日频落库直读）。同票多上榜原因各一行（榜单原值行合同）；
+  席位面按交易日或按标的取（交易所席位明细，2012-01-04 起）。
 data_origin: [交易所披露]
 units:
   date: YYYY-MM-DD
@@ -17,14 +17,15 @@ notes:
   - ranges 为结构性宽界（2026-11-19 live 锚点：单日 95 行、涨跌幅 ±20cm 内、
     成交额最大 ≈8.5e9 元），用于拦数量级错位；后续按分布实测收紧
   - 复跑近免费：fmt_maps 规范化结果按行指纹缓存（榜单历史不可变，36a5de20 范式）
-  - 席位/营业部明细（外部行情源的席位接口）无落库——不提供 by_seat
+  - 席位面单日 ≈870 行、2012-01-04 起；一行=一席位一侧
+    （同席位买卖各一行），不是「一席位一行」的合并视角
 functions:
   - name: toplist.by_date
     cn: 指定交易日龙虎榜
     when_to_use:
       - "某交易日哪些票上龙虎榜"
-      - "龙虎榜席位买卖明细（营业部/机构席位）"
-      - "游资动向/机构席位跟踪"
+      - "当日上榜票的席位买卖总额（榜单口径汇总值）"
+      - "上榜原因分类扫描"
     boundary: "交易所披露口径（T+0 盘后 EOD，非盘中实时）；单票历史用 by_symbol；榜单为当日全市场（非个股序列）。"
     kind: raw
     layer: L0
@@ -62,7 +63,7 @@ functions:
     cn: 单票上榜历史
     when_to_use:
       - "这只票历史上过几次龙虎榜"
-      - "单票席位买卖历史复盘"
+      - "上榜当日的买卖席位汇总额"
       - "妖股上榜史查询"
     boundary: "交易日 EOD 事件序列（盘后披露，date 升序）；自动拼交易所后缀；当日全市场榜用 by_date。"
     kind: raw
@@ -100,5 +101,92 @@ functions:
     notes:
       - 龙虎榜是事件表——未上榜的日子无行；判断「近 N 日是否上榜」用行数与
         date 字段推断，不是补零序列
+  # ---- L0：席位明细（交易所席位明细，2012-01-04 起；一行=一席位一侧）----
+  - name: toplist.seats_by_date
+    cn: 指定交易日席位明细
+    when_to_use:
+      - "这天龙虎榜上都有哪些游资/机构席位在买"
+      - "知名营业部今天买了什么票"
+      - "机构专用席位当日扫货清单"
+    boundary: "交易所披露口径（T+0 盘后 EOD）；一行=一席位一侧，同席位买卖各一行
+      （不是合并视角，要看单席位净额需按 exalter 自聚合）；按 net_buy 降序
+      （净买席位在前）。单票席位历史用 seats_by_symbol。"
+    kind: raw
+    layer: L0
+    units: {buy_rate: percent, sell_rate: percent}
+    params:
+      - {name: trade_date, type: string, required: true, desc: 交易日（YYYY-MM-DD 或 YYYYMMDD）}
+      - {name: limit, type: int, required: false, desc: 条数上限；缺省/0=全档不截断（单日 ≈870 行）}
+    ranges:
+      buy: [0, 5.0e+10]
+      sell: [0, 5.0e+10]
+      net_buy: [-1.0e+10, 1.0e+10]
+      buy_rate: [0, 1]
+      sell_rate: [0, 1]
+    returns:
+      desc: ARR · 席位行（同席位买卖两侧各一行，net_buy 降序）
+      shape:
+        kind: array
+        cn: 席位明细行
+        items:
+          kind: object
+          cn: 席位单侧成交行
+          fields:
+            - {name: date, type: string, cn: 交易日}
+            - {name: symbol, type: string, cn: 6 位裸码}
+            - {name: exalter, type: string, cn: 营业部/席位全名}
+            - {name: side, type: string, cn: '买卖方向（buy/sell）'}
+            - {name: buy, type: float64, cn: 买入额（元）}
+            - {name: sell, type: float64, cn: 卖出额（元）}
+            - {name: net_buy, type: float64, cn: 净买入额（元）}
+            - {name: buy_rate, type: float64, cn: 买入占总成交比（小数）}
+            - {name: sell_rate, type: float64, cn: 卖出占总成交比（小数）}
+            - {name: reason, type: string, cn: 上榜原因}
+    example: 'toplist.seats_by_date("2026-12-04", 50)'
+  - name: toplist.seats_by_symbol
+    cn: 单票席位明细历史
+    when_to_use:
+      - "这只票历史上涨停都是哪些席位在做"
+      - "某营业部在这只票上进出几次"
+      - "游资席位与该票的关联度复盘"
+    boundary: "EOD 事件序列，按落库日新→旧收集后返回；一行=一席位一侧。
+      limit 单次上限 200（逐行收集按长度计费、超线性，超限受控报错不静默截断）；
+      更长历史用 seats_by_date 按交易日取。"
+    kind: raw
+    layer: L0
+    units: {buy_rate: percent, sell_rate: percent}
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码（自动拼交易所后缀）}
+      - {name: limit, type: int, required: false, default: 100, desc: 条数上限（≤200）}
+    ranges:
+      buy: [0, 5.0e+10]
+      sell: [0, 5.0e+10]
+      net_buy: [-1.0e+10, 1.0e+10]
+      buy_rate: [0, 1]
+      sell_rate: [0, 1]
+    returns:
+      desc: ARR · 席位行（字段与 seats_by_date 完全一致）
+      shape:
+        kind: array
+        cn: 单票席位明细行
+        items:
+          kind: object
+          cn: 席位单侧成交行
+          fields:
+            - {name: date, type: string, cn: 交易日}
+            - {name: symbol, type: string, cn: 6 位裸码}
+            - {name: exalter, type: string, cn: 营业部/席位全名}
+            - {name: side, type: string, cn: '买卖方向（buy/sell）'}
+            - {name: buy, type: float64, cn: 买入额（元）}
+            - {name: sell, type: float64, cn: 卖出额（元）}
+            - {name: net_buy, type: float64, cn: 净买入额（元）}
+            - {name: buy_rate, type: float64, cn: 买入占比（小数）}
+            - {name: sell_rate, type: float64, cn: 卖出占比（小数）}
+            - {name: reason, type: string, cn: 上榜原因}
+    example: 'toplist.seats_by_symbol("000066", 50)'
+    notes:
+      - 一票一日可多席位多侧；未上榜的日子无行（事件表，不是补零序列）
+      - 与 by_symbol 的区别：by_symbol 给榜单汇总额（seat_buy/seat_sell），
+        本面给逐席位明细（谁在买），两者不可互相推算
   # ---- L1：格式化 ----
   - {name: toplist.fmt_maps, cn: 榜单行规范化, kind: raw, layer: L1, internal: true}
