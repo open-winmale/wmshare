@@ -17724,8 +17724,8 @@
             "免两跳动线：此前成稿要先 `daily()` 拿事实包再喂给 `article(payload)`/`figures(payload, out_dir)`——本方法内部把三步 串完，返回 `{payload, article, figures, date, campaign}`（payload 与 `daily()` 同构，可复用给下游自定义加工）。需要 matplotlib： `pip install \"wmshare[figures]\"`；EC 成本 ≈`daily()` 一期（成稿/ 出图为纯本地 CPU，不计 EC）。"
           ],
           "returns": {
-            "kind": "text",
-            "desc": null,
+            "kind": "object",
+            "desc": "{payload, article, figures, date, campaign}（一键日更成稿：payload=daily() 同构事实包，article/figures 见各自面）",
             "fields": []
           },
           "notes": [],
