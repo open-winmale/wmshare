@@ -182,8 +182,11 @@ METHOD_EXAMPLE_VALUES = {
     # 4.4 附注：code 用附注科目目录码（IO=存货，600519 已入库）——通用 code
     # 示例值是指标码 $PE_TTM，落在附注点查上 found=false 无演示意义
     ("statements", "notes"): {"code": '"IO"'},
-    # 4.17 经营域：domain 是白名单枚举（机器推不出，600497 储量与生产样本同源）
-    ("statements", "ops"): {"domain": '"ops.reserves"', "years": "[2024]"},
+    # 4.17 经营域：domain 是白名单枚举（机器推不出，600497 储量与生产样本同源）；
+    # _symbol 必须同步换 600497——储量域是矿区披露面（铅锌/铜矿），缺省股 600519
+    # 无储量数据，诚实空态合同返 0 行空卡（2026-12-09 一键测试空结果事故：样例
+    # 只覆盖 domain 没覆盖 symbol，600519+ops.reserves 空卡被当成接口坏了）
+    ("statements", "ops"): {"_symbol": '"600497"', "domain": '"ops.reserves"', "years": "[2024]"},
     ("statements", "ops_domains"): {},
     ("valuation", "hist_stats"): {"metric": '"pe"', "window": '"3y"'},
     # 多票估值序列：symbols 必须是 list/tuple（裸串会被拒）
