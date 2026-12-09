@@ -88,9 +88,21 @@ INTERNAL_HELPERS = {
 # 与 INTERNAL_HELPERS 的区别：后者是「实现细节，不给用户直调」；本清单是
 # 「公开面，SDK 主动暂不暴露」。登记在此只为防反向差集静默漏检，不是宣称
 # internal；收编进域 yaml 后必须从此处删除（stale 即报错）。
-DEFERRED_SURFACES: set[str] = set()
+DEFERRED_SURFACES: set[str] = {
+    # 2026-12-09 上游新增（upstream_rev 9c08d020→613ceab9，重跑 inventory 时发现）。
+    # 两者都有 xs:catalog 注解、是真公开面，但收编需专批（EC 实测 + 样本 +
+    # replay + 域 yaml 契约），按「宁缺毋滥」先登记为暂不暴露：
+    #   notice.query_major_events  sys/notice/major.xs——清洗层重大事件 6 族
+    #     （cn.majorall/majormatter/...），事件大类由上游 EVENT_TYPE 直接给出，
+    #     与 notice.query_by_category 的 14 类目键**不是同一分类体系**，收编时
+    #     必须在 boundary 写清勿混；时间锚=NOTICE_DATE（事件日锚）。
+    #   pdf_doc.locate_multi       wm_pdf_doc.xs 的多文档定位辅助；先确认它是
+    #     「实现细节」还是公开面，再定 internal 还是收编。
+    "notice.query_major_events",
+    "pdf_doc.locate_multi",
+}
 # 2026-12-08 分钟/Tick 专批已收编（kline.min3s / min_bars_coarse / trades_today），
-# 由 DEFERRED 迁入 market.kline 域；当前无待收编公开面。
+# 由 DEFERRED 迁入 market.kline 域。
 
 
 def reverse_diff(inventory: dict, curated: set[str],

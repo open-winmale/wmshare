@@ -96,6 +96,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `FULL_SIZE_BUDGET` 755K → 760K（实测 754,510B，余量约 5.5K）。**下一批必须先
   减负再提额**——已在生成器注释与测试注释双边标注。
 
+### Changed（随包目录上游同步）
+
+- `_catalog/generated/` 重跑提取器：`upstream_rev` 9c08d020 → 613ceab9，
+  `function_count` 477 → 479。上游新增两个带 `xs:catalog` 注解的公开面：
+  `notice.query_major_events`（清洗层重大事件 6 族，事件大类由上游 `EVENT_TYPE`
+  给出，**与 `notice.query_by_category` 的 14 类目键不是同一分类体系**）与
+  `pdf_doc.locate_multi`。按「宁缺毋滥」登记进 `DEFERRED_SURFACES`（收编需专批：
+  EC 实测 + 样本 + replay + 域 yaml 契约），**不对外暴露**。
+- 这条同时消除了长期红的 `tests/test_drift.py::test_extractor_check_no_drift`：
+  此前它在维护者本机（上游可见）必红，是 2026-12-09 之前就存在的欠账。
+- `test_readme_documents_inventory_reconciliation` 改为校验「差额各段之和 ==
+  inventory − 对外」，不再要求单一段落写死「N 个 internal helper」——差额构成
+  会随上游变动（internal helper + 待收编公开面），写死会逼人改测试。
+
 ## [4.26.1] - 2026-12-09
 
 **文档口径修订版：外部文档去除「离线目录」误导表述 + 数字/示例纠错（无接口与数据变更）**

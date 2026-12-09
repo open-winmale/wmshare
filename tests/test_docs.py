@@ -279,13 +279,23 @@ def test_api_md_batch_example_uses_native_route():
 
 
 def test_readme_documents_inventory_reconciliation():
-    """用户文档必须解释 inventory 与 catalog 的函数数差额（内部 helper）。"""
+    """用户文档必须解释 inventory 与 catalog 的函数数差额（内部 helper / 待收编）。
+
+    差额由两类构成且都须显式登记（tools/validate_catalog.py 的
+    INTERNAL_HELPERS / DEFERRED_SURFACES）——README 用一句话交代总数即可，
+    但总数必须与 inventory 对得上，防「上游加了函数文档还停在旧数」。
+    """
     inv = json.loads((REPO / "src" / "wmshare" / "_catalog" / "generated"
                       / "inventory.json").read_text(encoding="utf-8"))
     stats = CAT.stats()
-    helpers = inv["function_count"] - stats["functions"]
-    assert (f"inventory {inv['function_count']} = {stats['functions']} 对外 + "
-            f"{helpers} 个 internal helper") in README
+    gap = inv["function_count"] - stats["functions"]
+    head = f"inventory {inv['function_count']} = {stats['functions']} 对外"
+    assert head in README, f"README 缺少对账串「{head}」"
+    line = next(ln for ln in README.splitlines() if head in ln)
+    # 只取「对外」之后、右括号之前那段（后面还有「249 个核心接口」，不能混进来）
+    tail = line.split("对外", 1)[1].split("）", 1)[0]
+    parts = [int(n) for n in re.findall(r"(\d+) 个", tail)]
+    assert sum(parts) == gap, f"README 差额 {parts} 之和 {sum(parts)} != {gap}：{line}"
 
 
 def test_docs_no_stale_counts():
