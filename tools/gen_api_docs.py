@@ -1113,7 +1113,9 @@ def build_fields_json() -> str:
 
 API_PACK_OUT = REPO / "docs" / "api_pack.json"
 API_PACK_SAMPLES = REPO / "docs" / "api_pack_samples.json"
-API_PACK_BUDGET = 1_910_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+API_PACK_BUDGET = 1_980_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+# 2026-12-09 notes 样本重拍（VM 腿修复后 found=true）+ cbond.report 事实包样本入册，
+# 实测 1,974,253B；按先例提额 1910K→1980K。
 # 2026-12-09 rptdom 公开化 + cbond.report：10 提取域函数入公开面 + report 组合面入册，
 # 实测 1,900,403B；按先例提额 1900K→1910K。
 # 2026-12-08 4.24.0 分钟/Tick 批：+3 接口与 min1/min_bars OHLC 字段入册，实测 1,873,038B；
