@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 251,
+    "core": 247,
     "composite": 24,
-    "docs_visible": 252,
+    "docs_visible": 248,
     "variants": 21,
     "domains": 34,
     "categories": [
@@ -25,12 +25,12 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 268,
-    "sampled": 275,
+    "test_ready": 264,
+    "sampled": 271,
     "samples_provenance": {
       "captured_at": "2026-12-09",
       "credentials": "maintainer",
-      "total_ec": 4729740.0,
+      "total_ec": 4773495.0,
       "ok": 275,
       "total": 275,
       "sandbox_blocked": 0
@@ -3993,127 +3993,6 @@
           }
         },
         {
-          "key": "moneyflow.last",
-          "ns": "moneyflow",
-          "method": "last",
-          "cn": "最新资金流",
-          "composite": false,
-          "group": "资金流向",
-          "desc": "最新一行资金流（date/net_mf/elg_net/lg_net/md_net/sm_net），无数据返回 None。",
-          "params": [
-            {
-              "name": "symbol",
-              "type": "string",
-              "required": true,
-              "default": null,
-              "desc": "6 位裸码"
-            }
-          ],
-          "intro": [
-            "经规范化序列取最新一行，字段与 `bars()` 一致；`_raw=True` 时返回 store 原始行（净流入嵌在 props 下）。"
-          ],
-          "returns": {
-            "kind": "object",
-            "desc": null,
-            "fields": [
-              {
-                "name": "sas",
-                "type": "string",
-                "unit": null,
-                "desc": "报告期"
-              },
-              {
-                "name": "date",
-                "type": "string",
-                "unit": null,
-                "desc": "交易日"
-              },
-              {
-                "name": "net_mf",
-                "type": "float",
-                "unit": null,
-                "desc": "主力净流入（元）"
-              },
-              {
-                "name": "elg_net",
-                "type": "float",
-                "unit": null,
-                "desc": "超大单净流入（元）"
-              },
-              {
-                "name": "lg_net",
-                "type": "float",
-                "unit": null,
-                "desc": "大单净流入（元）"
-              },
-              {
-                "name": "md_net",
-                "type": "float",
-                "unit": null,
-                "desc": "中单净流入（元）"
-              },
-              {
-                "name": "sm_net",
-                "type": "float",
-                "unit": null,
-                "desc": "小单净流入（元）"
-              },
-              {
-                "name": "source",
-                "type": "string",
-                "unit": null,
-                "desc": "数据来源（store=日更落库）"
-              }
-            ]
-          },
-          "notes": [],
-          "when_to_use": [
-            "这只票最近的主力资金净流入",
-            "超大单/大单净额历史",
-            "个股资金流趋势"
-          ],
-          "boundary": "要看全市场/板块资金流用 cli.moneyflow.board；沪深港通用 cli.moneyflow.hsgt。",
-          "docs_visible": true,
-          "example": "cli.moneyflow.last(\"600519\")",
-          "test": {
-            "kwargs": {
-              "symbol": "600519"
-            },
-            "path": "/v1/analysis/xs/eval",
-            "body": {
-              "symbol": "600519",
-              "xs_lines": [
-                "__r := moneyflow.query_bars(\"600519\", 1)",
-                "return moneyflow.fmt_maps(__r)"
-              ],
-              "args": {
-                "print.plain": true
-              },
-              "script_files": {},
-              "mode": "call",
-              "market": "cn"
-            }
-          },
-          "sample": {
-            "key": "moneyflow.last",
-            "kwargs": {
-              "symbol": "600519"
-            },
-            "ec": 120.0,
-            "result": {
-              "date": "2026-12-02",
-              "elg_net": 578902400,
-              "lg_net": -741283000,
-              "md_net": 162429700,
-              "net_mf": 1052969800,
-              "sas": "2026:D336",
-              "sm_net": -49100,
-              "source": "store"
-            },
-            "captured_at": "2026-12-05"
-          }
-        },
-        {
           "key": "moneyflow.valid",
           "ns": "moneyflow",
           "method": "valid",
@@ -5264,7 +5143,7 @@
             }
           ],
           "intro": [
-            "看个股信用杠杆热度与收敛趋势的场景：融资买入/偿还/余额、融券卖出/ 偿还/余量逐日行表（金额=元、量=股，date 升序）。只要最新一日用 `latest()`；市场整体两融水位用 `market_summary()`；判断某票是否 在两融标的名单用 `universe()`。仅 A 股（沪深交易所两融披露口径）。"
+            "看个股信用杠杆热度与收敛趋势的场景：融资买入/偿还/余额、融券卖出/ 偿还/余量逐日行表（金额=元、量=股，date 升序）。只要最新一日取 `query(symbol, limit=1)` 末行；市场整体两融水位用 `market_summary()`； 判断某票是否在两融标的名单用 `universe()`。仅 A 股（沪深交易所两融披露口径）。"
           ],
           "returns": {
             "kind": "array",
@@ -5442,123 +5321,6 @@
                 "trade_date": "2026-12-01"
               }
             ],
-            "captured_at": "2026-12-05"
-          }
-        },
-        {
-          "key": "margin.latest",
-          "ns": "margin",
-          "method": "latest",
-          "cn": "最新两融单行",
-          "composite": false,
-          "group": "融资融券",
-          "desc": "最新一日两融单行，字段同 ``query()``。",
-          "params": [
-            {
-              "name": "symbol",
-              "type": "string",
-              "required": true,
-              "default": null,
-              "desc": "6 位 A 股裸码（自动归一前缀/后缀）"
-            }
-          ],
-          "intro": [
-            "盘后快查「该票当前融资余额/融券余量」的单点场景：免翻历史行表， 一次请求拿最新披露日一行（dict）。要趋势（余额升降、杠杆收敛） 用 `query()` 拉序列；市场级汇总用 `market_summary()`。"
-          ],
-          "returns": {
-            "kind": "array",
-            "desc": null,
-            "fields": [
-              {
-                "name": "trade_date",
-                "type": "string",
-                "unit": null,
-                "desc": "交易日期"
-              },
-              {
-                "name": "fin_buy_amt",
-                "type": "float",
-                "unit": null,
-                "desc": "融资买入额(元)"
-              },
-              {
-                "name": "fin_repay_amt",
-                "type": "float",
-                "unit": null,
-                "desc": "融资偿还额(元)"
-              },
-              {
-                "name": "fin_balance",
-                "type": "float",
-                "unit": null,
-                "desc": "融资余额(元)"
-              },
-              {
-                "name": "loan_sell_vol",
-                "type": "float",
-                "unit": null,
-                "desc": "融券卖出量(股)"
-              },
-              {
-                "name": "loan_repay_vol",
-                "type": "float",
-                "unit": null,
-                "desc": "融券偿还量(股)"
-              },
-              {
-                "name": "loan_balance",
-                "type": "float",
-                "unit": null,
-                "desc": "融券余量(股)"
-              }
-            ]
-          },
-          "notes": [],
-          "when_to_use": [
-            "最新一日两融单行",
-            "单票两融速览",
-            "融资余额当前值"
-          ],
-          "boundary": "最新一行、字段同 query；序列用 query。",
-          "docs_visible": true,
-          "example": "cli.margin.latest(\"600519\")",
-          "test": {
-            "kwargs": {
-              "symbol": "600519"
-            },
-            "path": "/v1/analysis/xs/eval",
-            "body": {
-              "symbol": "600519",
-              "xs_lines": [
-                "__r := margin.latest(\"600519\")",
-                "return margin.fmt_maps(__r)"
-              ],
-              "args": {
-                "print.plain": true
-              },
-              "script_files": {},
-              "mode": "call",
-              "market": "cn"
-            }
-          },
-          "sample": {
-            "key": "margin.latest",
-            "kwargs": {
-              "symbol": "600519"
-            },
-            "ec": 182.0,
-            "result": {
-              "fin_balance": 14451232459,
-              "fin_buy_amt": 416162660,
-              "fin_repay_amt": 374483340,
-              "loan_balance": 336867097,
-              "loan_repay_vol": 2100,
-              "loan_sell_vol": 6300,
-              "secucode": "600519.SH",
-              "security_code": "600519",
-              "security_name": "贵州茅台",
-              "trade_date": "2026-12-01"
-            },
             "captured_at": "2026-12-05"
           }
         },
@@ -19974,51 +19736,52 @@
               "points": 12
             },
             "ec": 411.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "76402ec0379f",
             "result": {
               "ok": true,
-              "as_of": "",
+              "as_of": "2026-09-30",
               "data": {
                 "current": {
-                  "dv": 0.022749771135368434,
-                  "pb": 1.257806554915232,
-                  "pe": 13.634145065888386
+                  "dv": 0.022360754643428713,
+                  "pb": 1.2431799611105114,
+                  "pe": 13.475598347417177
                 },
                 "series": [
                   {
                     "d": "2025-06-30",
-                    "pb": 1.3697224512380495,
-                    "pe": 14.127180111296473
+                    "pb": 1.3537944265023099,
+                    "pe": 13.962900060213428
                   },
                   {
                     "d": "2025-09-30",
-                    "pb": 1.3392057468949123,
-                    "pe": 13.69349395221109
+                    "pb": 1.323632590272192,
+                    "pe": 13.534257086236984
                   },
                   {
                     "d": "2025-12-31",
-                    "pb": 1.3239656047448403,
-                    "pe": 14.00231234120483
+                    "pb": 1.3085696704206395,
+                    "pe": 13.839484333876284
                   },
                   {
                     "d": "2026-03-31",
-                    "pb": 1.2969105719613352,
-                    "pe": 13.784031971408842
+                    "pb": 1.281829251178741,
+                    "pe": 13.623742270381909
                   },
                   {
                     "d": "2026-06-30",
-                    "pb": 1.2816818261652396,
-                    "pe": 13.000940335877237
+                    "pb": 1.2667775951569389,
+                    "pe": 12.849756934400132
                   },
                   {
                     "d": "2026-09-30",
-                    "pb": 1.257806554915232,
-                    "pe": 13.634145065888386
+                    "pb": 1.2431799611105114,
+                    "pe": 13.475598347417177
                   }
                 ]
               },
               "meta": {}
-            },
-            "captured_at": "2026-12-05"
+            }
           }
         },
         {
@@ -23139,16 +22902,18 @@
               "n": 6
             },
             "ec": 499.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "77a0b51f3b75",
             "result": {
               "ok": true,
-              "as_of": "",
+              "as_of": "2026:M10",
               "data": {
                 "frequency": "month",
                 "periods": 6,
                 "latest": {
                   "annual": 2026,
                   "sampling": "M10",
-                  "sas": "600519:2026:M10",
+                  "sas": "2026:M10",
                   "value": 100.7
                 },
                 "series": [
@@ -23161,38 +22926,37 @@
                   {
                     "annual": 2026,
                     "sampling": "M06",
-                    "sas": "600519:2026:M06",
+                    "sas": "2026:M06",
                     "value": 101.0
                   },
                   {
                     "annual": 2026,
                     "sampling": "M07",
-                    "sas": "600519:2026:M07",
+                    "sas": "2026:M07",
                     "value": 100.5
                   },
                   {
                     "annual": 2026,
                     "sampling": "M08",
-                    "sas": "600519:2026:M08",
+                    "sas": "2026:M08",
                     "value": 100.8
                   },
                   {
                     "annual": 2026,
                     "sampling": "M09",
-                    "sas": "600519:2026:M09",
+                    "sas": "2026:M09",
                     "value": 100.9
                   },
                   {
                     "annual": 2026,
                     "sampling": "M10",
-                    "sas": "600519:2026:M10",
+                    "sas": "2026:M10",
                     "value": 100.7
                   }
                 ]
               },
               "meta": {}
-            },
-            "captured_at": "2026-12-05"
+            }
           }
         },
         {
@@ -28038,276 +27802,12 @@
       "category": "fundamentals",
       "domain": "fund.segments",
       "domain_cn": "经营分部",
-      "domain_description": "主营构成的多维分解——分产品 / 分业务 / 分区域（境内外）/ 主营标签占比， 外加合并快照与披露覆盖度。数据来自定期报告分部披露与平台清洗归一（clean 口径）， 可选 raw 直采明细。收入构成见分部明细，指标层 revenue_mix 组为其指标化引用。",
+      "domain_description": "主营构成的多维分解——分产品 / 分业务 / 分区域（境内外）/ 主营标签占比， 外加合并快照、披露覆盖度与多期序列。数据来自定期报告分部披露与平台清洗归一 （clean 口径），可选 raw 直采明细。收入构成见分部明细，指标层 revenue_mix 组为其指标化引用。",
       "domain_units": {
         "money": "元（分部收入 tr / 成本 cost 原币口径，实测元；tr_text 为披露展示串如「2334.83亿」）",
         "ratio": "小数（占比 ratio/pct、毛利率 margin、同比 yoy；0.332 = 33.2%）"
       },
       "interfaces": [
-        {
-          "key": "segments.products",
-          "ns": "segments",
-          "method": "products",
-          "cn": "分产品收入构成",
-          "composite": false,
-          "group": "经营分部",
-          "desc": "分产品/商品收入构成（行按收入降序）。",
-          "params": [
-            {
-              "name": "symbol",
-              "type": "string",
-              "required": true,
-              "default": null,
-              "desc": "6 位裸码"
-            },
-            {
-              "name": "source",
-              "type": "string",
-              "required": false,
-              "default": "'clean'",
-              "desc": "\"clean\"（默认，清洗归一）或 \"raw\"（披露明细）"
-            },
-            {
-              "name": "limit",
-              "type": "integer",
-              "required": false,
-              "default": "20",
-              "desc": "返回条数上限"
-            }
-          ],
-          "intro": [
-            "主营产品拆解场景（收入结构/单品毛利率）：行结构 `{name, tr, tr_text, cost, margin, ratio}`——tr/cost=元（原币）、 margin=(tr-cost)/tr 为小数（cost 缺失时为 `None`）；`ratio` 仅 income 维填充、本维为 0 占位。`products` 维在部分公司为空（披露 粒度差异），批跑前先用 `coverage()` 探明；可用报告期用 `periods()` 查。分业务线用 `business()`；多期结构变化用 `history()`。"
-          ],
-          "returns": {
-            "kind": "array",
-            "desc": null,
-            "fields": [
-              {
-                "name": "name",
-                "type": "string",
-                "unit": null,
-                "desc": "分部名称"
-              },
-              {
-                "name": "tr",
-                "type": "float",
-                "unit": null,
-                "desc": "收入（元）"
-              },
-              {
-                "name": "tr_text",
-                "type": "string",
-                "unit": null,
-                "desc": "收入展示串"
-              },
-              {
-                "name": "cost",
-                "type": "float",
-                "unit": null,
-                "desc": "成本（元）"
-              },
-              {
-                "name": "margin",
-                "type": "float",
-                "unit": null,
-                "desc": "毛利率（小数）"
-              },
-              {
-                "name": "ratio",
-                "type": "float",
-                "unit": null,
-                "desc": "占比占位（income 维才有值）"
-              }
-            ]
-          },
-          "notes": [],
-          "when_to_use": [
-            "分产品收入构成（收入降序）",
-            "产品线营收结构分析",
-            "主营产品占比拆解"
-          ],
-          "boundary": "clean 口径优先（raw=上游原表）；行按收入降序；额=元、占比/毛利率=小数；披露缺失维度的公司返回空。",
-          "docs_visible": true,
-          "example": "cli.segments.products(\"000333\", limit=10)",
-          "test": {
-            "kwargs": {
-              "symbol": "000333",
-              "limit": 10
-            },
-            "path": "/v1/analysis/xs/eval",
-            "body": {
-              "symbol": "000333",
-              "xs_lines": [
-                "return segments.query_products(\"000333\", {\"source\": \"clean\", \"limit\": 10})"
-              ],
-              "args": {
-                "print.plain": true
-              },
-              "script_files": {},
-              "mode": "call",
-              "market": "cn"
-            }
-          },
-          "sample": {
-            "key": "segments.products",
-            "kwargs": {
-              "symbol": "000333",
-              "limit": 10
-            },
-            "ec": 510.0,
-            "result": [
-              {
-                "cost": 171497489000,
-                "margin": 0.2654818803012346,
-                "name": "制造业",
-                "ratio": 0,
-                "tr": 233482993000,
-                "tr_text": "2334.83亿"
-              },
-              {
-                "cost": 22869282000,
-                "margin": 0.13894144907940087,
-                "name": "其他(补充)",
-                "ratio": 0,
-                "tr": 26559497000,
-                "tr_text": "265.59亿"
-              }
-            ],
-            "captured_at": "2026-12-05"
-          }
-        },
-        {
-          "key": "segments.business",
-          "ns": "segments",
-          "method": "business",
-          "cn": "分业务收入构成",
-          "composite": false,
-          "group": "经营分部",
-          "desc": "分业务线收入构成（行按收入降序）。",
-          "params": [
-            {
-              "name": "symbol",
-              "type": "string",
-              "required": true,
-              "default": null,
-              "desc": "6 位 A 股裸码（自动归一前缀/后缀）"
-            },
-            {
-              "name": "source",
-              "type": "string",
-              "required": false,
-              "default": "'clean'",
-              "desc": "\"clean\"（默认，清洗归一）或 \"raw\"（披露明细）"
-            },
-            {
-              "name": "limit",
-              "type": "integer",
-              "required": false,
-              "default": "20",
-              "desc": "返回条数上限"
-            }
-          ],
-          "intro": [
-            "业务线拆解场景（多元化公司的板块收入/毛利率对比）：行结构同 `products()`（tr/cost=元、margin 小数、cost 缺失为 `None`）。 业务线与产品线的披露粒度不同——一家公司两维覆盖度可能不一样， 批跑前用 `coverage()` 探明；要一次取全四维用 `snapshot()`； 多期结构变化用 `history()`。"
-          ],
-          "returns": {
-            "kind": "array",
-            "desc": null,
-            "fields": [
-              {
-                "name": "name",
-                "type": "string",
-                "unit": null,
-                "desc": "分部名称"
-              },
-              {
-                "name": "tr",
-                "type": "float",
-                "unit": null,
-                "desc": "收入（元）"
-              },
-              {
-                "name": "tr_text",
-                "type": "string",
-                "unit": null,
-                "desc": "收入展示串"
-              },
-              {
-                "name": "cost",
-                "type": "float",
-                "unit": null,
-                "desc": "成本（元）"
-              },
-              {
-                "name": "margin",
-                "type": "float",
-                "unit": null,
-                "desc": "毛利率（小数）"
-              },
-              {
-                "name": "ratio",
-                "type": "float",
-                "unit": null,
-                "desc": "占比（小数，income 维填充）"
-              }
-            ]
-          },
-          "notes": [],
-          "when_to_use": [
-            "分业务线收入构成",
-            "业务板块营收拆解",
-            "多元化公司业务结构分析"
-          ],
-          "boundary": "行按收入降序；opts 同 query_products（source clean|raw）；披露缺失返回空。",
-          "docs_visible": true,
-          "example": "cli.segments.business(\"600519\", limit=10)",
-          "test": {
-            "kwargs": {
-              "symbol": "600519",
-              "limit": 10
-            },
-            "path": "/v1/analysis/xs/eval",
-            "body": {
-              "symbol": "600519",
-              "xs_lines": [
-                "return segments.query_business(\"600519\", {\"source\": \"clean\", \"limit\": 10})"
-              ],
-              "args": {
-                "print.plain": true
-              },
-              "script_files": {},
-              "mode": "call",
-              "market": "cn"
-            }
-          },
-          "sample": {
-            "key": "segments.business",
-            "kwargs": {
-              "symbol": "600519",
-              "limit": 10
-            },
-            "ec": 454.0,
-            "result": [
-              {
-                "cost": null,
-                "margin": null,
-                "name": "茅台酒",
-                "ratio": 0.8627244687580969,
-                "tr": 112925452300,
-                "tr_text": ""
-              },
-              {
-                "cost": null,
-                "margin": null,
-                "name": "其他系列酒",
-                "ratio": 0.13727553124190303,
-                "tr": 17968542700,
-                "tr_text": ""
-              }
-            ],
-            "captured_at": "2026-12-05"
-          }
-        },
         {
           "key": "segments.region",
           "ns": "segments",
@@ -28329,7 +27829,7 @@
               "type": "string",
               "required": false,
               "default": "'clean'",
-              "desc": "\"clean\"（默认，清洗归一）或 \"raw\"（披露明细）"
+              "desc": "\"clean\"（默认，清洗归一）或 \"raw\"（披露明细）（region/snapshot）"
             },
             {
               "name": "limit",
@@ -28451,7 +27951,7 @@
             }
           ],
           "intro": [
-            "收入构成速览/主营标签权重场景：本维只给占比（`ratio` 小数）， `tr`/`cost` 恒 0、`margin` 为 `None`——要金额与毛利率用 `products()`/`business()`。指标层的 `revenue_mix` 指标组是 本维的指标化引用（同为占比口径）。"
+            "收入构成速览/主营标签权重场景：本维只给占比（`ratio` 小数）， `tr`/`cost` 恒 0、`margin` 为 `None`——要金额与毛利率用 `history(dimension=\"business\"/\"products\")`。指标层的 `revenue_mix` 指标组是本维的指标化引用（同为占比口径）。本维为最新标签快照、 无报告期维度。"
           ],
           "returns": {
             "kind": "array",
@@ -28572,11 +28072,11 @@
               "type": "string",
               "required": false,
               "default": "'clean'",
-              "desc": "\"clean\"（默认，清洗归一）或 \"raw\"（披露明细）"
+              "desc": "\"clean\"（默认，清洗归一）或 \"raw\"（披露明细）（region/snapshot）"
             }
           ],
           "intro": [
-            "个股主营概览页/成稿一次取全的场景：单次请求返回主营标签、境内外、 产品、业务四维行与覆盖度块，各维行结构与单维门面一致（tr/cost=元、 margin/ratio 小数）。只要某一维用单维方法（`products()`/ `business()`/`income()`/`region()`）更省。"
+            "个股主营概览页/成稿一次取全的场景：单次请求返回主营标签、境内外、 产品、业务四维行与覆盖度块，各维行结构与单维门面一致（tr/cost=元、 margin/ratio 小数）。只要某一维用单维方法（`history(dimension=...)`/ `income()`/`region()`）更省。"
           ],
           "returns": {
             "kind": "object",
@@ -28672,7 +28172,7 @@
                 "name": "products",
                 "type": "array",
                 "unit": null,
-                "desc": "产品分部行（结构同 query_products）",
+                "desc": "产品分部行（tr/cost=元、margin/ratio 小数）",
                 "fields": [
                   {
                     "name": "name",
@@ -28716,7 +28216,7 @@
                 "name": "business",
                 "type": "array",
                 "unit": null,
-                "desc": "业务分部行（结构同 query_business）",
+                "desc": "业务分部行（tr/cost=元、margin/ratio 小数）",
                 "fields": [
                   {
                     "name": "name",
@@ -28776,7 +28276,7 @@
             "经营构成一页卡",
             "披露覆盖度与分部数据同屏"
           ],
-          "boundary": "一次取数四维合并 dict；各维有无数据先看 coverage；opts 同 query_products。",
+          "boundary": "一次取数四维合并 dict；各维有无数据先看 coverage；opts = {source: clean|raw}。",
           "docs_visible": true,
           "example": "cli.segments.snapshot(\"600519\")",
           "test": {
@@ -29127,7 +28627,7 @@
             }
           ],
           "intro": [
-            "分部结构多期变化/趋势场景：行结构 `{period, end_date, report_type, dimension, source, name, tr, cost, margin, ratio, total}`——`tr`/`cost` 为元、`margin`/`ratio` 为小数，`total` 是当期该维有效行合计（占比分母， 冗余到行供复算）。`source` 自证口径（clean 清洗归一 / raw 披露明细兜底）， `report_type` 区分年报/中报。",
+            "分部结构多期变化/趋势场景：行结构 `{period, end_date, report_type, dimension, source, name, tr_text, tr, cost, margin, ratio, total}`—— `tr`/`cost` 为元、`margin`/`ratio` 为小数，`total` 是当期该维有效行 合计（占比分母，冗余到行供复算），`tr_text` 为披露展示串（4.25.0 起， products/business 单期面移除后本面为行字段超集）。`source` 自证口径 （clean 清洗归一 / raw 披露明细兜底），`report_type` 区分年报/中报。",
             "只支持 `business`/`products`/`region` 三维；`income` 维（上游主营 标签）无历史。rptdom 原文口径的多期分部走 `cli.statements.ops`。 各维期次独立（缺档期不出行、不造空期）；跨期分部名不对齐，做趋势前先按 `name` 对齐。保留负值行（银行「抵销」等分部间抵消），`ratio` 可为负； `cost` 按分部名对齐，对不上为 `None`（不补 0）。"
           ],
           "returns": {
@@ -29171,6 +28671,12 @@
                 "desc": "分部名称"
               },
               {
+                "name": "tr_text",
+                "type": "string",
+                "unit": null,
+                "desc": "收入展示串（如「2334.83亿」；raw 档为披露原文 Text 列）"
+              },
+              {
                 "name": "tr",
                 "type": "float",
                 "unit": null,
@@ -29209,7 +28715,7 @@
             "跨报告期对比同一家公司的分部构成",
             "需要 period/end_date 自证期次的多期建模"
           ],
-          "boundary": "clean 清洗口径优先、raw 披露明细兜底，行级 source 自证口径。只支持 business/products/region 三维；income 维（上游主营标签快照）无历史——$INCOME_STRU_* 是 symbol 快照、非 SAS-keyed。rptdom 原文口径的多期分部（分产品/渠道/地区收入与 毛利率）走 statements.ops('ops.product_revenue')，与本面口径不同不可混算。 各维期次独立（实测 600519 area 68 期 vs goods 30 期），缺档期不出行、不造空期； 跨期分部名不对齐（各期「其他」桶与披露口径可能变化），做趋势前先按 name 对齐。 保留负值行（银行「抵销」等分部间抵消是真实会计口径，ratio 可为负）；只丢 num==0 的占位行。cost 按分部名对齐，对不上为 nil（business 维成本常是「其中:」 子项粒度），绝不补 0。sampling=annual 只取年报（Q4）、quarter 取全部采样点； years 显式时忽略 n。无 clean 档的公司（如 B 股）落 raw 兜底，raw 也无则返回空表。",
+          "boundary": "clean 清洗口径优先、raw 披露明细兜底，行级 source 自证口径。只支持 business/products/region 三维；income 维（上游主营标签快照）无历史——$INCOME_STRU_* 是 symbol 快照、非 SAS-keyed。rptdom 原文口径的多期分部（分产品/渠道/地区收入与 毛利率）走 statements.ops('ops.product_revenue')，与本面口径不同不可混算。 各维期次独立（实测 600519 area 68 期 vs goods 30 期），缺档期不出行、不造空期； 跨期分部名不对齐（各期「其他」桶与披露口径可能变化），做趋势前先按 name 对齐。 行含 tr_text 披露展示串（4.25.0 起补齐，单期切片面已移除、本面为行字段超集）。 保留负值行（银行「抵销」等分部间抵消是真实会计口径，ratio 可为负）；只丢 num==0 的占位行。cost 按分部名对齐，对不上为 nil（business 维成本常是「其中:」 子项粒度），绝不补 0。sampling=annual 只取年报（Q4）、quarter 取全部采样点； years 显式时忽略 n。无 clean 档的公司（如 B 股）落 raw 兜底，raw 也无则返回空表。",
           "docs_visible": true,
           "example": "cli.segments.history(\"000333\", n=3, sampling=\"annual\", limit=2)",
           "test": {
@@ -29241,10 +28747,24 @@
               "sampling": "annual",
               "limit": 2
             },
-            "ec": 3802.0,
-            "captured_at": "2026-12-08",
-            "shape_fp": "d86761e284e1",
+            "ec": 788.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "acd2922e6232",
             "result": [
+              {
+                "cost": 119912866000.0,
+                "dimension": "business",
+                "end_date": "2023-12-31",
+                "margin": 0.25571200691936047,
+                "name": "暖通空调",
+                "period": "2023",
+                "ratio": 0.4330502658228229,
+                "report_type": "annual",
+                "source": "clean",
+                "total": 372037280000,
+                "tr": 161110843000,
+                "tr_text": "1611.11亿"
+              },
               {
                 "cost": 24536296000.0,
                 "dimension": "business",
@@ -29256,20 +28776,8 @@
                 "report_type": "annual",
                 "source": "clean",
                 "total": 372037280000,
-                "tr": 27904568000
-              },
-              {
-                "cost": 13566202000.0,
-                "dimension": "business",
-                "end_date": "2023-12-31",
-                "margin": 0.11411025173234382,
-                "name": "其他收入",
-                "period": "2023",
-                "ratio": 0.041161590042804314,
-                "report_type": "annual",
-                "source": "clean",
-                "total": 372037280000,
-                "tr": 15313646000
+                "tr": 27904568000,
+                "tr_text": "279.05亿"
               },
               {
                 "cost": null,
@@ -29282,7 +28790,8 @@
                 "report_type": "annual",
                 "source": "clean",
                 "total": 407149600000,
-                "tr": 269532353000
+                "tr": 269532353000,
+                "tr_text": "2695.32亿"
               },
               {
                 "cost": null,
@@ -29295,7 +28804,8 @@
                 "report_type": "annual",
                 "source": "clean",
                 "total": 407149600000,
-                "tr": 104496253000
+                "tr": 104496253000,
+                "tr_text": "1044.96亿"
               },
               {
                 "cost": null,
@@ -29308,20 +28818,22 @@
                 "report_type": "annual",
                 "source": "clean",
                 "total": 456451731000,
-                "tr": 299927239000
+                "tr": 299927239000,
+                "tr_text": "2999.27亿"
               },
               {
                 "cost": null,
                 "dimension": "business",
                 "end_date": "2025-12-31",
                 "margin": null,
-                "name": "其他(补充)",
+                "name": "商业及工业解决方案",
                 "period": "2025",
-                "ratio": 0.07398708714722785,
+                "ratio": 0.2689286723287725,
                 "report_type": "annual",
                 "source": "clean",
                 "total": 456451731000,
-                "tr": 33771534000
+                "tr": 122752958000,
+                "tr_text": "1227.53亿"
               }
             ]
           }
@@ -29415,34 +28927,20 @@
               "window": "3y"
             },
             "ec": 4.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "683bbab06c79",
             "result": {
               "ok": true,
-              "as_of": "",
+              "as_of": "2026-12-08",
               "data": {
-                "avg": 22.5300803879949,
-                "count": 726,
-                "current": 22.545388114602748,
-                "max": 30.890834709440835,
-                "median": 21.765416438748296,
+                "avg": 22.479248824618683,
+                "count": 725,
+                "current": 22.853036853064104,
+                "max": 30.79008320508494,
+                "median": 21.74821152256647,
                 "min": 17.661621153011183,
-                "pct": 0.6262068965517241,
+                "pct": 0.6629834254143646,
                 "series": [
-                  {
-                    "date": "2026-11-25",
-                    "value": 22.439795520887525
-                  },
-                  {
-                    "date": "2026-11-26",
-                    "value": 22.350939505426876
-                  },
-                  {
-                    "date": "2026-11-27",
-                    "value": 22.40206214445903
-                  },
-                  {
-                    "date": "2026-11-30",
-                    "value": 22.29768675643505
-                  },
                   {
                     "date": "2026-12-01",
                     "value": 22.53443326338157
@@ -29450,6 +28948,22 @@
                   {
                     "date": "2026-12-02",
                     "value": 22.545388114602748
+                  },
+                  {
+                    "date": "2026-12-03",
+                    "value": 22.59438064367523
+                  },
+                  {
+                    "date": "2026-12-04",
+                    "value": 23.020402635609848
+                  },
+                  {
+                    "date": "2026-12-07",
+                    "value": 23.322878249883427
+                  },
+                  {
+                    "date": "2026-12-08",
+                    "value": 22.853036853064104
                   }
                 ]
               },
@@ -29457,8 +28971,7 @@
                 "metric": "pe",
                 "window": "3y"
               }
-            },
-            "captured_at": "2026-12-05"
+            }
           }
         },
         {
@@ -37810,11 +37323,11 @@
             "status=方案状态原文（董事会预案/已执行/取消/否决/不分配）；kind=分红类型（年度/中期/转增），源未披露行为空串——预案未实施的方案可按 status 筛（1.4.0）"
           ],
           "when_to_use": [
-            "这只票历年分红明细",
-            "除权除息日与每股分红史",
-            "分红节奏（年度/中期）梳理"
+            "这只票最近一次分红单行速览",
+            "除权/到账日期与 DPS 快查",
+            "批量票的最近分红抽样"
           ],
-          "boundary": "ex_date 升序；dps=元/股、payout_ratio=小数；limit 截断；TTM 口径用快照族接口。",
+          "boundary": "最近一次分红单行 MAP（无分红为 None；ex_date 降序的末次事件）；列与 history 一致但只回 1 行、EC ≈1/14（实测 109 vs 1,572）；明细史用 history、TTM 口径用快照族。",
           "docs_visible": true,
           "example": "cli.dividend.last(\"600519\")",
           "test": {
@@ -40256,11 +39769,13 @@
             "key": "dividend.calendar",
             "kwargs": {
               "codes": [
-                "$PE_TTM_LAST",
-                "$ROE_TTM_LAST"
+                "$PE_TTM",
+                "$ROE_TTM"
               ]
             },
             "ec": 322.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "0d70dc1fdd1f",
             "result": {
               "ok": true,
               "as_of": "",
@@ -40279,8 +39794,7 @@
                 "schema": "income-calendar/v1",
                 "note": "一个事件文档含公告/登记/除息/到账四个日期，窗口内任一日期命中即返回（调用方按四类展开）；预告行无确定除息日不入库；stocks 为指标快照 enrich（name/yield/mv，yield 小数）；单键 ex_date 升序，二级排序调用方补。"
               }
-            },
-            "captured_at": "2026-12-05"
+            }
           }
         },
         {
@@ -40558,10 +40072,12 @@
               ],
               "years": 3
             },
-            "ec": 20023.0,
+            "ec": 19646.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "86cd8392585e",
             "result": {
               "ok": true,
-              "as_of": "",
+              "as_of": "2026-11-30",
               "data": {
                 "count": 2,
                 "items": [
@@ -40690,7 +40206,7 @@
                         "cum_price": 0.07028753993610226,
                         "cum_total": 0.27473829266180894,
                         "date": "2026-06-30",
-                        "yield_ttm": 0
+                        "yield_ttm": 0.06060974793390321
                       },
                       {
                         "close_hfq": 1616.6630400000001,
@@ -40698,7 +40214,7 @@
                         "cum_price": 0.23855165069222584,
                         "cum_total": 0.47514490981660096,
                         "date": "2026-07-31",
-                        "yield_ttm": 0
+                        "yield_ttm": 0.05237557753531619
                       },
                       {
                         "close_hfq": 1629.1737600000001,
@@ -40706,7 +40222,7 @@
                         "cum_price": 0.24813631522896706,
                         "cum_total": 0.48656047661655744,
                         "date": "2026-08-31",
-                        "yield_ttm": 0
+                        "yield_ttm": 0.051973376001341914
                       },
                       {
                         "close_hfq": 1643.7487429999999,
@@ -40714,7 +40230,7 @@
                         "cum_price": 0.23216187433439828,
                         "cum_total": 0.4998596066462222,
                         "date": "2026-09-30",
-                        "yield_ttm": 0
+                        "yield_ttm": 0.05263612791702679
                       },
                       {
                         "close_hfq": 1653.693636,
@@ -40722,7 +40238,7 @@
                         "cum_price": 0.23961661341853024,
                         "cum_total": 0.5089339517166833,
                         "date": "2026-10-30",
-                        "yield_ttm": 0
+                        "yield_ttm": 0.052319587628865974
                       },
                       {
                         "close_hfq": 1736.094178,
@@ -40730,7 +40246,7 @@
                         "cum_price": 0.3013844515441959,
                         "cum_total": 0.5841213823005045,
                         "date": "2026-11-30",
-                        "yield_ttm": 0
+                        "yield_ttm": 0.049836333878887064
                       }
                     ],
                     "ok": true,
@@ -40782,8 +40298,7 @@
                 "truncated": false,
                 "note": "总收益(hfq后复权含分红再投) − 价格收益(nr不复权) = 股息贡献（差值口径，含再投效应非精确现金分红率）；全部小数；ok=false 为 K 线覆盖不足如实呈现；monthly 行带 close_nr/close_hfq/yield_ttm 供阈值触达判定。"
               }
-            },
-            "captured_at": "2026-12-05"
+            }
           }
         },
         {
@@ -41033,6 +40548,8 @@
               "years": 3
             },
             "ec": 9937.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "47fc756d37fb",
             "result": {
               "attribution": {
                 "eps_end": 65.7243,
@@ -41133,8 +40650,7 @@
                 }
               ],
               "years": 3
-            },
-            "captured_at": "2026-12-05"
+            }
           }
         }
       ],
@@ -41164,7 +40680,7 @@
             }
           ],
           "intro": [
-            "每票回四维评分逐项解释（`score.parts`）、静态下限双腿复原 （`floor_explain`，残差 `gate_uncertain` 如实标注）、榜内位置 （`rank`）与十年国债参照。`flags` 硬修正必须透传不静默： payout_danger / decaying_high_yield / verify_data / floor_blind。"
+            "每票回四维评分逐项解释（`score.parts`）、静态下限双腿复原 （`floor_explain`，残差 `gate_uncertain` 如实标注）、榜内位置 （`rank`）与十年国债参照。`flags` 硬修正必须透传不静默： payout_danger / decaying_high_yield / verify_data / floor_blind。 诊断为收息质量模型的计算快照、无单一数据截止日，信封 `as_of` 恒为空串（不填调用时刻冒充数据日）。"
           ],
           "returns": {
             "kind": "object",
@@ -52151,6 +51667,8 @@
               "symbol": "510300"
             },
             "ec": 1246.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "683bbab06c79",
             "result": {
               "ok": true,
               "as_of": "2026-09-30",
@@ -52169,8 +51687,7 @@
                 "view": "asset",
                 "mode": "latest"
               }
-            },
-            "captured_at": "2026-12-05"
+            }
           }
         },
         {
@@ -52239,9 +51756,11 @@
               "symbol": "510300"
             },
             "ec": 1968.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "683bbab06c79",
             "result": {
               "ok": true,
-              "as_of": "",
+              "as_of": "2026-12-08",
               "data": {
                 "div": [
                   {
@@ -52468,20 +51987,20 @@
                   }
                 ],
                 "freshness": {
-                  "nav_date": "2026-12-01",
+                  "nav_date": "2026-12-08",
                   "note": "净值/份额 22:30 后日更；规模与持仓按季披露；无分钟线",
                   "portfolio_end_date": "2026-09-30",
-                  "quote_date": "2026-12-02",
-                  "share_date": "2026-12-01"
+                  "quote_date": "2026-12-08",
+                  "share_date": "2026-12-04"
                 },
                 "kind": "etf",
                 "nav": {
-                  "accum_nav": 1.8693,
-                  "adj_nav": 1.95261,
-                  "date": "2026-12-01",
+                  "accum_nav": 1.8435,
+                  "adj_nav": 1.919981,
+                  "date": "2026-12-08",
                   "net_asset": 94872180000.0,
                   "net_asset_date": "2026-06-30",
-                  "unit_nav": 4.1591
+                  "unit_nav": 4.0896
                 },
                 "portfolio": {
                   "date": "2026-09-30",
@@ -52490,53 +52009,53 @@
                       "amount": 4706344,
                       "code": "300308",
                       "mkv": 38.048,
-                      "ratio": 3.66,
+                      "ratio": 0.0366,
                       "ts_code": "300308.SZ"
                     },
                     {
                       "amount": 2627369,
                       "code": "600519",
                       "mkv": 33.0686,
-                      "ratio": 3.18,
+                      "ratio": 0.0318,
                       "ts_code": "600519.SH"
                     },
                     {
                       "amount": 11112950,
                       "code": "300750",
                       "mkv": 32.3509,
-                      "ratio": 3.11,
+                      "ratio": 0.0311,
                       "ts_code": "300750.SZ"
                     },
                     {
                       "amount": 44797247,
                       "code": "601318",
                       "mkv": 23.8725,
-                      "ratio": 2.3,
+                      "ratio": 0.023,
                       "ts_code": "601318.SH"
                     },
                     {
                       "amount": 5864205,
                       "code": "300502",
                       "mkv": 22.8118,
-                      "ratio": 2.2,
+                      "ratio": 0.022000000000000002,
                       "ts_code": "300502.SZ"
                     },
                     {
                       "amount": 52009993,
                       "code": "600036",
                       "mkv": 21.4593,
-                      "ratio": 2.07,
+                      "ratio": 0.0207,
                       "ts_code": "600036.SH"
                     }
                   ],
                   "period": "2026-09-30"
                 },
                 "premium": {
-                  "close": 4.151,
-                  "nav_date": "2026-12-01",
-                  "premium_pct": -0.001948,
-                  "quote_date": "2026-12-02",
-                  "unit_nav": 4.1591
+                  "close": 4.088,
+                  "nav_date": "2026-12-08",
+                  "premium_pct": -0.000391,
+                  "quote_date": "2026-12-08",
+                  "unit_nav": 4.0896
                 },
                 "profile": {
                   "benchmark": "沪深300指数×100%",
@@ -52557,14 +52076,14 @@
                   "symbol": "510300"
                 },
                 "quote": {
-                  "chg": -0.008000000000000007,
-                  "close": 4.151,
-                  "date": "2026-12-02",
-                  "percent": -0.19
+                  "chg": 0.025000000000000355,
+                  "close": 4.088,
+                  "date": "2026-12-08",
+                  "percent": 0.6153
                 },
                 "share": {
-                  "date": "2026-12-01",
-                  "fd_share": 56102890000.0
+                  "date": "2026-12-04",
+                  "fd_share": 57934390000.0
                 },
                 "symbol": "510300",
                 "view": "card"
@@ -52573,8 +52092,7 @@
                 "view": "card",
                 "mode": "latest"
               }
-            },
-            "captured_at": "2026-12-05"
+            }
           }
         },
         {
@@ -52643,9 +52161,11 @@
               "symbol": "510300"
             },
             "ec": 1232.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "683bbab06c79",
             "result": {
               "ok": true,
-              "as_of": "",
+              "as_of": "2026-01-19",
               "data": {
                 "n": 14,
                 "rows": [
@@ -52879,8 +52399,7 @@
                 "view": "div",
                 "mode": "latest"
               }
-            },
-            "captured_at": "2026-12-05"
+            }
           }
         },
         {
@@ -52949,22 +52468,24 @@
               "symbol": "510300"
             },
             "ec": 1321.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "683bbab06c79",
             "result": {
               "ok": true,
-              "as_of": "",
+              "as_of": "2026-12-08",
               "data": {
                 "latest": {
-                  "_id": "6b117eebc9f592f10b97dfab",
+                  "_id": "6b18ac33c9f592f10b5ba55b",
                   "accum_div": 0.01,
-                  "accum_nav": 1.8609,
-                  "adj_nav": 1.942047,
-                  "date": "2026-12-03",
+                  "accum_nav": 1.8435,
+                  "adj_nav": 1.919981,
+                  "date": "2026-12-08",
                   "mk": "cn",
                   "net_asset": null,
                   "statement": {
                     "accountingstandard": "",
                     "annual": 2026,
-                    "created_at": "2026-12-03T14:38:22.668Z",
+                    "created_at": "2026-12-09T02:36:43.675Z",
                     "currency": "",
                     "currencyname": "",
                     "exchange": "",
@@ -52974,19 +52495,19 @@
                     "orgtype": 0,
                     "orgtypename": "",
                     "quotename": "华泰柏瑞沪深300ETF",
-                    "sampling": "D337",
-                    "samplingend": "2026-12-04 00:00:00",
-                    "samplingname": "2026-12-03",
-                    "samplingstart": "2026-12-02 00:00:00",
-                    "samplingts": 1796227200,
+                    "sampling": "D342",
+                    "samplingend": "2026-12-09 00:00:00",
+                    "samplingname": "2026-12-08",
+                    "samplingstart": "2026-12-07 00:00:00",
+                    "samplingts": 1796659200,
                     "samplingtype": 5,
-                    "settledate": "2026-12-04 00:00:00",
+                    "settledate": "2026-12-09 00:00:00",
                     "statuses": "",
                     "symbol": "cn.510300",
                     "tip": "",
-                    "updated_at": "2026-12-03T14:38:22.668Z"
+                    "updated_at": "2026-12-09T02:36:43.675Z"
                   },
-                  "unit_nav": 4.1366
+                  "unit_nav": 4.0896
                 },
                 "net_asset": {
                   "date": "2026-06-30",
@@ -52999,8 +52520,7 @@
                 "view": "nav",
                 "mode": "latest"
               }
-            },
-            "captured_at": "2026-12-05"
+            }
           }
         },
         {
@@ -53069,6 +52589,8 @@
               "symbol": "510300"
             },
             "ec": 1236.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "683bbab06c79",
             "result": {
               "ok": true,
               "as_of": "2026-09-30",
@@ -53080,42 +52602,42 @@
                     "amount": 4706344,
                     "code": "300308",
                     "mkv": 38.048,
-                    "ratio": 3.66,
+                    "ratio": 0.0366,
                     "ts_code": "300308.SZ"
                   },
                   {
                     "amount": 2627369,
                     "code": "600519",
                     "mkv": 33.0686,
-                    "ratio": 3.18,
+                    "ratio": 0.0318,
                     "ts_code": "600519.SH"
                   },
                   {
                     "amount": 11112950,
                     "code": "300750",
                     "mkv": 32.3509,
-                    "ratio": 3.11,
+                    "ratio": 0.0311,
                     "ts_code": "300750.SZ"
                   },
                   {
                     "amount": 44797247,
                     "code": "601318",
                     "mkv": 23.8725,
-                    "ratio": 2.3,
+                    "ratio": 0.023,
                     "ts_code": "601318.SH"
                   },
                   {
                     "amount": 5864205,
                     "code": "300502",
                     "mkv": 22.8118,
-                    "ratio": 2.2,
+                    "ratio": 0.022000000000000002,
                     "ts_code": "300502.SZ"
                   },
                   {
                     "amount": 52009993,
                     "code": "600036",
                     "mkv": 21.4593,
-                    "ratio": 2.07,
+                    "ratio": 0.0207,
                     "ts_code": "600036.SH"
                   }
                 ],
@@ -53127,8 +52649,7 @@
                 "view": "portfolio",
                 "mode": "latest"
               }
-            },
-            "captured_at": "2026-12-05"
+            }
           }
         },
         {
@@ -53197,24 +52718,25 @@
               "symbol": "510300"
             },
             "ec": 1366.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "683bbab06c79",
             "result": {
               "ok": true,
-              "as_of": "",
+              "as_of": "2026-12-08",
               "data": {
-                "close": 4.151,
-                "nav_date": "2026-12-01",
-                "premium_pct": -0.001948,
-                "quote_date": "2026-12-02",
+                "close": 4.088,
+                "nav_date": "2026-12-08",
+                "premium_pct": -0.000391,
+                "quote_date": "2026-12-08",
                 "symbol": "510300",
-                "unit_nav": 4.1591,
+                "unit_nav": 4.0896,
                 "view": "premium"
               },
               "meta": {
                 "view": "premium",
                 "mode": "latest"
               }
-            },
-            "captured_at": "2026-12-05"
+            }
           }
         },
         {
@@ -53242,7 +52764,7 @@
             }
           ],
           "intro": [
-            "产品档案场景：基金公司/跟踪标的/费率等静态档案——选基对比与尽调 卡片用。"
+            "产品档案场景：基金公司/跟踪标的/费率等静态档案——选基对比与尽调 卡片用。静态档案无数据截止日语义，信封 `as_of` 恒为空串（不填 调用时刻冒充数据日）。"
           ],
           "returns": {
             "kind": "object",
@@ -53283,6 +52805,8 @@
               "symbol": "510300"
             },
             "ec": 1299.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "683bbab06c79",
             "result": {
               "ok": true,
               "as_of": "",
@@ -53312,8 +52836,7 @@
                 "view": "profile",
                 "mode": "latest"
               }
-            },
-            "captured_at": "2026-12-05"
+            }
           }
         },
         {
@@ -53391,18 +52914,20 @@
               "limit": 10
             },
             "ec": 1250.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "683bbab06c79",
             "result": {
               "ok": true,
-              "as_of": "2026-12-02",
+              "as_of": "2026-12-04",
               "data": {
-                "asof": "2026-12-02",
-                "avg_amount": 74.0149,
-                "chg_m1": 0.016200000000000003,
-                "chg_m3": -0.11380000000000001,
-                "chg_w1": 0.045599999999999995,
-                "flow_20": 1284.3572,
+                "asof": "2026-12-04",
+                "avg_amount": 76.8215,
+                "chg_m1": -0.022799999999999997,
+                "chg_m3": -0.11710000000000001,
+                "chg_w1": -0.0197,
+                "flow_20": 1378.7089,
                 "net_asset": 106879400000.00002,
-                "premium_mean": -0.000448,
+                "premium_mean": -0.000521,
                 "symbol": "510300",
                 "view": "etf_rank"
               },
@@ -53410,8 +52935,7 @@
                 "view": "rank",
                 "mode": "latest"
               }
-            },
-            "captured_at": "2026-12-05"
+            }
           }
         },
         {
@@ -53480,12 +53004,14 @@
               "symbol": "510300"
             },
             "ec": 1230.0,
+            "captured_at": "2026-12-09",
+            "shape_fp": "683bbab06c79",
             "result": {
               "ok": true,
-              "as_of": "2026-12-01",
+              "as_of": "2026-12-04",
               "data": {
-                "date": "2026-12-01",
-                "fd_share": 56102890000.0,
+                "date": "2026-12-04",
+                "fd_share": 57934390000.0,
                 "symbol": "510300",
                 "view": "share"
               },
@@ -53493,8 +53019,7 @@
                 "view": "share",
                 "mode": "latest"
               }
-            },
-            "captured_at": "2026-12-05"
+            }
           }
         }
       ],

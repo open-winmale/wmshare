@@ -4,7 +4,7 @@
   "provenance": {
     "captured_at": "2026-12-09",
     "credentials": "maintainer",
-    "total_ec": 4729740.0,
+    "total_ec": 4773495.0,
     "ok": 275,
     "total": 275,
     "sandbox_blocked": 0
@@ -5644,68 +5644,6 @@
       "captured_at": "2026-12-05"
     },
     {
-      "key": "macro.query",
-      "kwargs": {
-        "code": "$CPI",
-        "n": 6
-      },
-      "ec": 499.0,
-      "result": {
-        "ok": true,
-        "as_of": "",
-        "data": {
-          "frequency": "month",
-          "periods": 6,
-          "latest": {
-            "annual": 2026,
-            "sampling": "M10",
-            "sas": "600519:2026:M10",
-            "value": 100.7
-          },
-          "series": [
-            {
-              "annual": 2026,
-              "sampling": "M05",
-              "sas": "2026:M05",
-              "value": 101.2
-            },
-            {
-              "annual": 2026,
-              "sampling": "M06",
-              "sas": "600519:2026:M06",
-              "value": 101.0
-            },
-            {
-              "annual": 2026,
-              "sampling": "M07",
-              "sas": "600519:2026:M07",
-              "value": 100.5
-            },
-            {
-              "annual": 2026,
-              "sampling": "M08",
-              "sas": "600519:2026:M08",
-              "value": 100.8
-            },
-            {
-              "annual": 2026,
-              "sampling": "M09",
-              "sas": "600519:2026:M09",
-              "value": 100.9
-            },
-            {
-              "annual": 2026,
-              "sampling": "M10",
-              "sas": "600519:2026:M10",
-              "value": 100.7
-            }
-          ]
-        },
-        "meta": {}
-      },
-      "captured_at": "2026-12-05"
-    },
-    {
       "key": "macro.asof",
       "kwargs": {
         "code": "$CPI"
@@ -6743,59 +6681,6 @@
           "2016-12-31"
         ],
         "symbol": "600519"
-      },
-      "captured_at": "2026-12-05"
-    },
-    {
-      "key": "valuation.hist_stats",
-      "kwargs": {
-        "symbol": "600519",
-        "metric": "pe",
-        "window": "3y"
-      },
-      "ec": 4.0,
-      "result": {
-        "ok": true,
-        "as_of": "",
-        "data": {
-          "avg": 22.5300803879949,
-          "count": 726,
-          "current": 22.545388114602748,
-          "max": 30.890834709440835,
-          "median": 21.765416438748296,
-          "min": 17.661621153011183,
-          "pct": 0.6262068965517241,
-          "series": [
-            {
-              "date": "2026-11-25",
-              "value": 22.439795520887525
-            },
-            {
-              "date": "2026-11-26",
-              "value": 22.350939505426876
-            },
-            {
-              "date": "2026-11-27",
-              "value": 22.40206214445903
-            },
-            {
-              "date": "2026-11-30",
-              "value": 22.29768675643505
-            },
-            {
-              "date": "2026-12-01",
-              "value": 22.53443326338157
-            },
-            {
-              "date": "2026-12-02",
-              "value": 22.545388114602748
-            }
-          ]
-        },
-        "meta": {
-          "metric": "pe",
-          "window": "3y"
-        }
       },
       "captured_at": "2026-12-05"
     },
@@ -8595,272 +8480,6 @@
       "captured_at": "2026-12-05"
     },
     {
-      "key": "dividend.calendar",
-      "kwargs": {
-        "codes": [
-          "$PE_TTM_LAST",
-          "$ROE_TTM_LAST"
-        ]
-      },
-      "ec": 322.0,
-      "result": {
-        "ok": true,
-        "as_of": "",
-        "data": {
-          "count": 0,
-          "events": [],
-          "from": "2026-12-01",
-          "note": "一个事件文档含公告/登记/除息/到账四个日期，窗口内任一日期命中即返回（调用方按四类展开）；预告行无确定除息日不入库；stocks 为指标快照 enrich（name/yield/mv，yield 小数）；单键 ex_date 升序，二级排序调用方补。",
-          "ok": true,
-          "schema": "income-calendar/v1",
-          "stocks": {},
-          "to": "2026-12-31"
-        },
-        "meta": {
-          "count": 0,
-          "schema": "income-calendar/v1",
-          "note": "一个事件文档含公告/登记/除息/到账四个日期，窗口内任一日期命中即返回（调用方按四类展开）；预告行无确定除息日不入库；stocks 为指标快照 enrich（name/yield/mv，yield 小数）；单键 ex_date 升序，二级排序调用方补。"
-        }
-      },
-      "captured_at": "2026-12-05"
-    },
-    {
-      "key": "dividend.decomp",
-      "kwargs": {
-        "symbols": [
-          "600519",
-          "000001"
-        ],
-        "years": 3
-      },
-      "ec": 20023.0,
-      "result": {
-        "ok": true,
-        "as_of": "",
-        "data": {
-          "count": 2,
-          "items": [
-            {
-              "attribution": {
-                "eps_end": 65.7243,
-                "eps_start": 59.4923,
-                "g_eps": 0.1048,
-                "g_pe": -0.2314,
-                "pe_end": 22.29768675643505,
-                "pe_start": 29.01216751355013
-              },
-              "cagr_dividend": 0.028393930810254764,
-              "cagr_price": -0.05443045985203565,
-              "cagr_total": -0.022956405083322085,
-              "close_end": 1465.5,
-              "close_start": 1726,
-              "code": "600519",
-              "dividend_return": 0.08528982384119843,
-              "end_date": "2026-11-30",
-              "monthly": [
-                {
-                  "close_hfq": 10250.813481000001,
-                  "close_nr": 1185.49,
-                  "cum_price": -0.3131575898030128,
-                  "cum_total": -0.24416391306094354,
-                  "date": "2026-06-30",
-                  "yield_ttm": 0.04384788568440054
-                },
-                {
-                  "close_hfq": 11678.50314,
-                  "close_nr": 1350.6,
-                  "cum_price": -0.21749710312862114,
-                  "cum_total": -0.13889428082911748,
-                  "date": "2026-07-31",
-                  "yield_ttm": 0.03848750925514586
-                },
-                {
-                  "close_hfq": 11236.819488000001,
-                  "close_nr": 1299.52,
-                  "cum_price": -0.24709154113557363,
-                  "cum_total": -0.17146149550055878,
-                  "date": "2026-08-31",
-                  "yield_ttm": 0.040000330891406054
-                },
-                {
-                  "close_hfq": 10883.161278,
-                  "close_nr": 1258.62,
-                  "cum_price": -0.27078794901506376,
-                  "cum_total": -0.19753821985572628,
-                  "date": "2026-09-30",
-                  "yield_ttm": 0.04130017797270026
-                },
-                {
-                  "close_hfq": 12036.917145,
-                  "close_nr": 1392.05,
-                  "cum_price": -0.1934820393974508,
-                  "cum_total": -0.11246689147650901,
-                  "date": "2026-10-30",
-                  "yield_ttm": 0.037341496354297614
-                },
-                {
-                  "close_hfq": 12672.03195,
-                  "close_nr": 1465.5,
-                  "cum_price": -0.1509269988412515,
-                  "cum_total": -0.06563717500005306,
-                  "date": "2026-11-30",
-                  "yield_ttm": 0.036591081542135785
-                }
-              ],
-              "ok": true,
-              "price_return": -0.1509269988412515,
-              "schema": "income-decomp/v1",
-              "span_years": 2.92,
-              "start_date": "2023-12-29",
-              "total_return": -0.06563717500005306,
-              "yearly": [
-                {
-                  "div_pct": 0,
-                  "price_pct": 0,
-                  "total_pct": 0,
-                  "year": "2023"
-                },
-                {
-                  "div_pct": 0.03239656027934523,
-                  "price_pct": -0.11703360370799532,
-                  "total_pct": -0.08463704342865008,
-                  "year": "2024"
-                },
-                {
-                  "div_pct": 0.033402380676893495,
-                  "price_pct": -0.09633858267716533,
-                  "total_pct": -0.06293620200027183,
-                  "year": "2025"
-                },
-                {
-                  "div_pct": 0.025182881138443358,
-                  "price_pct": 0.064131050407354,
-                  "total_pct": 0.08931393154579736,
-                  "year": "2026"
-                }
-              ],
-              "years": 3
-            },
-            {
-              "attribution": {
-                "eps_end": 2.2406,
-                "eps_start": 2.3939,
-                "g_eps": -0.064,
-                "g_pe": 0.3904,
-                "pe_end": 5.454009208361546,
-                "pe_start": 3.9225394872289314
-              },
-              "cagr_dividend": 0.08890946939224076,
-              "cagr_price": 0.09429884519549869,
-              "cagr_total": 0.1704254452349987,
-              "close_end": 12.22,
-              "close_start": 9.39,
-              "code": "000001",
-              "dividend_return": 0.28273693075630857,
-              "end_date": "2026-11-30",
-              "monthly": [
-                {
-                  "close_hfq": 1397.0304,
-                  "close_nr": 10.05,
-                  "cum_price": 0.07028753993610226,
-                  "cum_total": 0.27473829266180894,
-                  "date": "2026-06-30",
-                  "yield_ttm": 0
-                },
-                {
-                  "close_hfq": 1616.6630400000001,
-                  "close_nr": 11.63,
-                  "cum_price": 0.23855165069222584,
-                  "cum_total": 0.47514490981660096,
-                  "date": "2026-07-31",
-                  "yield_ttm": 0
-                },
-                {
-                  "close_hfq": 1629.1737600000001,
-                  "close_nr": 11.72,
-                  "cum_price": 0.24813631522896706,
-                  "cum_total": 0.48656047661655744,
-                  "date": "2026-08-31",
-                  "yield_ttm": 0
-                },
-                {
-                  "close_hfq": 1643.7487429999999,
-                  "close_nr": 11.57,
-                  "cum_price": 0.23216187433439828,
-                  "cum_total": 0.4998596066462222,
-                  "date": "2026-09-30",
-                  "yield_ttm": 0
-                },
-                {
-                  "close_hfq": 1653.693636,
-                  "close_nr": 11.64,
-                  "cum_price": 0.23961661341853024,
-                  "cum_total": 0.5089339517166833,
-                  "date": "2026-10-30",
-                  "yield_ttm": 0
-                },
-                {
-                  "close_hfq": 1736.094178,
-                  "close_nr": 12.22,
-                  "cum_price": 0.3013844515441959,
-                  "cum_total": 0.5841213823005045,
-                  "date": "2026-11-30",
-                  "yield_ttm": 0
-                }
-              ],
-              "ok": true,
-              "price_return": 0.3013844515441959,
-              "schema": "income-decomp/v1",
-              "span_years": 2.92,
-              "start_date": "2023-12-29",
-              "total_return": 0.5841213823005045,
-              "yearly": [
-                {
-                  "div_pct": 0,
-                  "price_pct": 0,
-                  "total_pct": 0,
-                  "year": "2023"
-                },
-                {
-                  "div_pct": 0.11819301484712974,
-                  "price_pct": 0.24600638977635758,
-                  "total_pct": 0.3641994046234873,
-                  "year": "2024"
-                },
-                {
-                  "div_pct": 0.051859890918975804,
-                  "price_pct": -0.0247863247863247,
-                  "total_pct": 0.027073566132651106,
-                  "year": "2025"
-                },
-                {
-                  "div_pct": 0.0596098161129468,
-                  "price_pct": 0.07099035933391762,
-                  "total_pct": 0.13060017544686442,
-                  "year": "2026"
-                }
-              ],
-              "years": 3
-            }
-          ],
-          "mode": "batch",
-          "note": "总收益(hfq后复权含分红再投) − 价格收益(nr不复权) = 股息贡献（差值口径，含再投效应非精确现金分红率）；全部小数；ok=false 为 K 线覆盖不足如实呈现；monthly 行带 close_nr/close_hfq/yield_ttm 供阈值触达判定。",
-          "ok": true,
-          "schema": "income-decomp/v1",
-          "truncated": false,
-          "years": 3
-        },
-        "meta": {
-          "years": 3,
-          "count": 2,
-          "mode": "batch",
-          "truncated": false,
-          "note": "总收益(hfq后复权含分红再投) − 价格收益(nr不复权) = 股息贡献（差值口径，含再投效应非精确现金分红率）；全部小数；ok=false 为 K 线覆盖不足如实呈现；monthly 行带 close_nr/close_hfq/yield_ttm 供阈值触达判定。"
-        }
-      },
-      "captured_at": "2026-12-05"
-    },
-    {
       "key": "dividend.diagnose",
       "kwargs": {
         "symbols": [
@@ -10343,775 +9962,6 @@
       "captured_at": "2026-12-05"
     },
     {
-      "key": "etf.card",
-      "kwargs": {
-        "symbol": "510300"
-      },
-      "ec": 1968.0,
-      "result": {
-        "ok": true,
-        "as_of": "",
-        "data": {
-          "div": [
-            {
-              "_id": "6acf5c5ad4631067f02fd63a",
-              "ann_date": "20260112",
-              "base_year": "20260116",
-              "date": "2026-01-19",
-              "div_cash": 0.123,
-              "div_proc": "实施",
-              "ex_date": "20260119",
-              "mk": "cn",
-              "pay_date": "20260127",
-              "record_date": "20260116",
-              "statement": {
-                "accountingstandard": "",
-                "annual": 2026,
-                "created_at": "2026-10-15T04:40:06.685Z",
-                "currency": "",
-                "currencyname": "",
-                "exchange": "",
-                "fiscalyear": "",
-                "monthnum": 0,
-                "orgcode": "",
-                "orgtype": 0,
-                "orgtypename": "",
-                "quotename": "华泰柏瑞沪深300ETF",
-                "sampling": "D019",
-                "samplingend": "2026-01-20 00:00:00",
-                "samplingname": "2026-01-19",
-                "samplingstart": "2026-01-18 00:00:00",
-                "samplingts": 1768752000,
-                "samplingtype": 5,
-                "settledate": "2026-01-20 00:00:00",
-                "statuses": "",
-                "symbol": "cn.510300",
-                "tip": "",
-                "updated_at": "2026-10-15T04:40:06.685Z"
-              }
-            },
-            {
-              "_id": "6acf5c5ad4631067f02fd637",
-              "ann_date": "20250611",
-              "base_year": "20250617",
-              "date": "2025-06-18",
-              "div_cash": 0.088,
-              "div_proc": "实施",
-              "ex_date": "20250618",
-              "mk": "cn",
-              "pay_date": "20250627",
-              "record_date": "20250617",
-              "statement": {
-                "accountingstandard": "",
-                "annual": 2025,
-                "created_at": "2026-10-15T04:40:06.684Z",
-                "currency": "",
-                "currencyname": "",
-                "exchange": "",
-                "fiscalyear": "",
-                "monthnum": 0,
-                "orgcode": "",
-                "orgtype": 0,
-                "orgtypename": "",
-                "quotename": "华泰柏瑞沪深300ETF",
-                "sampling": "D169",
-                "samplingend": "2025-06-19 00:00:00",
-                "samplingname": "2025-06-18",
-                "samplingstart": "2025-06-17 00:00:00",
-                "samplingts": 1750176000,
-                "samplingtype": 5,
-                "settledate": "2025-06-19 00:00:00",
-                "statuses": "",
-                "symbol": "cn.510300",
-                "tip": "",
-                "updated_at": "2026-10-15T04:40:06.684Z"
-              }
-            },
-            {
-              "_id": "6acf5c5ad4631067f02fd634",
-              "ann_date": "20240111",
-              "base_year": "20240117",
-              "date": "2024-01-18",
-              "div_cash": 0.069,
-              "div_proc": "实施",
-              "ex_date": "20240118",
-              "mk": "cn",
-              "pay_date": "20240123",
-              "record_date": "20240117",
-              "statement": {
-                "accountingstandard": "",
-                "annual": 2024,
-                "created_at": "2026-10-15T04:40:06.683Z",
-                "currency": "",
-                "currencyname": "",
-                "exchange": "",
-                "fiscalyear": "",
-                "monthnum": 0,
-                "orgcode": "",
-                "orgtype": 0,
-                "orgtypename": "",
-                "quotename": "华泰柏瑞沪深300ETF",
-                "sampling": "D018",
-                "samplingend": "2024-01-19 00:00:00",
-                "samplingname": "2024-01-18",
-                "samplingstart": "2024-01-17 00:00:00",
-                "samplingts": 1705507200,
-                "samplingtype": 5,
-                "settledate": "2024-01-19 00:00:00",
-                "statuses": "",
-                "symbol": "cn.510300",
-                "tip": "",
-                "updated_at": "2026-10-15T04:40:06.683Z"
-              }
-            },
-            {
-              "_id": "6acf5c5ad4631067f02fd631",
-              "ann_date": "20230109",
-              "base_year": "20230113",
-              "date": "2023-01-16",
-              "div_cash": 0.064,
-              "div_proc": "实施",
-              "ex_date": "20230116",
-              "mk": "cn",
-              "pay_date": "20230119",
-              "record_date": "20230113",
-              "statement": {
-                "accountingstandard": "",
-                "annual": 2023,
-                "created_at": "2026-10-15T04:40:06.683Z",
-                "currency": "",
-                "currencyname": "",
-                "exchange": "",
-                "fiscalyear": "",
-                "monthnum": 0,
-                "orgcode": "",
-                "orgtype": 0,
-                "orgtypename": "",
-                "quotename": "华泰柏瑞沪深300ETF",
-                "sampling": "D016",
-                "samplingend": "2023-01-17 00:00:00",
-                "samplingname": "2023-01-16",
-                "samplingstart": "2023-01-15 00:00:00",
-                "samplingts": 1673798400,
-                "samplingtype": 5,
-                "settledate": "2023-01-17 00:00:00",
-                "statuses": "",
-                "symbol": "cn.510300",
-                "tip": "",
-                "updated_at": "2026-10-15T04:40:06.683Z"
-              }
-            },
-            {
-              "_id": "6acf5c5ad4631067f02fd62e",
-              "ann_date": "20220112",
-              "base_year": "20220118",
-              "date": "2022-01-19",
-              "div_cash": 0.075,
-              "div_proc": "实施",
-              "ex_date": "20220119",
-              "mk": "cn",
-              "pay_date": "20220124",
-              "record_date": "20220118",
-              "statement": {
-                "accountingstandard": "",
-                "annual": 2022,
-                "created_at": "2026-10-15T04:40:06.682Z",
-                "currency": "",
-                "currencyname": "",
-                "exchange": "",
-                "fiscalyear": "",
-                "monthnum": 0,
-                "orgcode": "",
-                "orgtype": 0,
-                "orgtypename": "",
-                "quotename": "华泰柏瑞沪深300ETF",
-                "sampling": "D019",
-                "samplingend": "2022-01-20 00:00:00",
-                "samplingname": "2022-01-19",
-                "samplingstart": "2022-01-18 00:00:00",
-                "samplingts": 1642521600,
-                "samplingtype": 5,
-                "settledate": "2022-01-20 00:00:00",
-                "statuses": "",
-                "symbol": "cn.510300",
-                "tip": "",
-                "updated_at": "2026-10-15T04:40:06.682Z"
-              }
-            },
-            {
-              "_id": "6acf5c5ad4631067f02fd62b",
-              "ann_date": "20210111",
-              "base_year": "20210115",
-              "date": "2021-01-18",
-              "div_cash": 0.072,
-              "div_proc": "实施",
-              "ex_date": "20210118",
-              "mk": "cn",
-              "pay_date": "20210121",
-              "record_date": "20210115",
-              "statement": {
-                "accountingstandard": "",
-                "annual": 2021,
-                "created_at": "2026-10-15T04:40:06.682Z",
-                "currency": "",
-                "currencyname": "",
-                "exchange": "",
-                "fiscalyear": "",
-                "monthnum": 0,
-                "orgcode": "",
-                "orgtype": 0,
-                "orgtypename": "",
-                "quotename": "华泰柏瑞沪深300ETF",
-                "sampling": "D018",
-                "samplingend": "2021-01-19 00:00:00",
-                "samplingname": "2021-01-18",
-                "samplingstart": "2021-01-17 00:00:00",
-                "samplingts": 1610899200,
-                "samplingtype": 5,
-                "settledate": "2021-01-19 00:00:00",
-                "statuses": "",
-                "symbol": "cn.510300",
-                "tip": "",
-                "updated_at": "2026-10-15T04:40:06.682Z"
-              }
-            }
-          ],
-          "freshness": {
-            "nav_date": "2026-12-01",
-            "note": "净值/份额 22:30 后日更；规模与持仓按季披露；无分钟线",
-            "portfolio_end_date": "2026-09-30",
-            "quote_date": "2026-12-02",
-            "share_date": "2026-12-01"
-          },
-          "kind": "etf",
-          "nav": {
-            "accum_nav": 1.8693,
-            "adj_nav": 1.95261,
-            "date": "2026-12-01",
-            "net_asset": 94872180000.0,
-            "net_asset_date": "2026-06-30",
-            "unit_nav": 4.1591
-          },
-          "portfolio": {
-            "date": "2026-09-30",
-            "holdings": [
-              {
-                "amount": 4706344,
-                "code": "300308",
-                "mkv": 38.048,
-                "ratio": 3.66,
-                "ts_code": "300308.SZ"
-              },
-              {
-                "amount": 2627369,
-                "code": "600519",
-                "mkv": 33.0686,
-                "ratio": 3.18,
-                "ts_code": "600519.SH"
-              },
-              {
-                "amount": 11112950,
-                "code": "300750",
-                "mkv": 32.3509,
-                "ratio": 3.11,
-                "ts_code": "300750.SZ"
-              },
-              {
-                "amount": 44797247,
-                "code": "601318",
-                "mkv": 23.8725,
-                "ratio": 2.3,
-                "ts_code": "601318.SH"
-              },
-              {
-                "amount": 5864205,
-                "code": "300502",
-                "mkv": 22.8118,
-                "ratio": 2.2,
-                "ts_code": "300502.SZ"
-              },
-              {
-                "amount": 52009993,
-                "code": "600036",
-                "mkv": 21.4593,
-                "ratio": 2.07,
-                "ts_code": "600036.SH"
-              }
-            ],
-            "period": "2026-09-30"
-          },
-          "premium": {
-            "close": 4.151,
-            "nav_date": "2026-12-01",
-            "premium_pct": -0.001948,
-            "quote_date": "2026-12-02",
-            "unit_nav": 4.1591
-          },
-          "profile": {
-            "benchmark": "沪深300指数×100%",
-            "c_fee": 0.05,
-            "custodian": "中国工商银行股份有限公司",
-            "exchange": "sh",
-            "found_date": "2012-05-04",
-            "fund_type": "股票型",
-            "invest_type": "被动指数型",
-            "issue_amount": 329.6863,
-            "listingdate": "2012-05-28",
-            "m_fee": 0.15,
-            "management": "华泰柏瑞基金管理有限公司",
-            "p_value": 1,
-            "quotename": "华泰柏瑞沪深300ETF",
-            "short_name": "沪深300ETF",
-            "stocktype": "ETF",
-            "symbol": "510300"
-          },
-          "quote": {
-            "chg": -0.008000000000000007,
-            "close": 4.151,
-            "date": "2026-12-02",
-            "percent": -0.19
-          },
-          "share": {
-            "date": "2026-12-01",
-            "fd_share": 56102890000.0
-          },
-          "symbol": "510300",
-          "view": "card"
-        },
-        "meta": {
-          "view": "card",
-          "mode": "latest"
-        }
-      },
-      "captured_at": "2026-12-05"
-    },
-    {
-      "key": "etf.div",
-      "kwargs": {
-        "symbol": "510300"
-      },
-      "ec": 1232.0,
-      "result": {
-        "ok": true,
-        "as_of": "",
-        "data": {
-          "n": 14,
-          "rows": [
-            {
-              "_id": "6acf5c5ad4631067f02fd63a",
-              "ann_date": "20260112",
-              "base_year": "20260116",
-              "date": "2026-01-19",
-              "div_cash": 0.123,
-              "div_proc": "实施",
-              "ex_date": "20260119",
-              "mk": "cn",
-              "pay_date": "20260127",
-              "record_date": "20260116",
-              "statement": {
-                "accountingstandard": "",
-                "annual": 2026,
-                "created_at": "2026-10-15T04:40:06.685Z",
-                "currency": "",
-                "currencyname": "",
-                "exchange": "",
-                "fiscalyear": "",
-                "monthnum": 0,
-                "orgcode": "",
-                "orgtype": 0,
-                "orgtypename": "",
-                "quotename": "华泰柏瑞沪深300ETF",
-                "sampling": "D019",
-                "samplingend": "2026-01-20 00:00:00",
-                "samplingname": "2026-01-19",
-                "samplingstart": "2026-01-18 00:00:00",
-                "samplingts": 1768752000,
-                "samplingtype": 5,
-                "settledate": "2026-01-20 00:00:00",
-                "statuses": "",
-                "symbol": "cn.510300",
-                "tip": "",
-                "updated_at": "2026-10-15T04:40:06.685Z"
-              }
-            },
-            {
-              "_id": "6acf5c5ad4631067f02fd637",
-              "ann_date": "20250611",
-              "base_year": "20250617",
-              "date": "2025-06-18",
-              "div_cash": 0.088,
-              "div_proc": "实施",
-              "ex_date": "20250618",
-              "mk": "cn",
-              "pay_date": "20250627",
-              "record_date": "20250617",
-              "statement": {
-                "accountingstandard": "",
-                "annual": 2025,
-                "created_at": "2026-10-15T04:40:06.684Z",
-                "currency": "",
-                "currencyname": "",
-                "exchange": "",
-                "fiscalyear": "",
-                "monthnum": 0,
-                "orgcode": "",
-                "orgtype": 0,
-                "orgtypename": "",
-                "quotename": "华泰柏瑞沪深300ETF",
-                "sampling": "D169",
-                "samplingend": "2025-06-19 00:00:00",
-                "samplingname": "2025-06-18",
-                "samplingstart": "2025-06-17 00:00:00",
-                "samplingts": 1750176000,
-                "samplingtype": 5,
-                "settledate": "2025-06-19 00:00:00",
-                "statuses": "",
-                "symbol": "cn.510300",
-                "tip": "",
-                "updated_at": "2026-10-15T04:40:06.684Z"
-              }
-            },
-            {
-              "_id": "6acf5c5ad4631067f02fd634",
-              "ann_date": "20240111",
-              "base_year": "20240117",
-              "date": "2024-01-18",
-              "div_cash": 0.069,
-              "div_proc": "实施",
-              "ex_date": "20240118",
-              "mk": "cn",
-              "pay_date": "20240123",
-              "record_date": "20240117",
-              "statement": {
-                "accountingstandard": "",
-                "annual": 2024,
-                "created_at": "2026-10-15T04:40:06.683Z",
-                "currency": "",
-                "currencyname": "",
-                "exchange": "",
-                "fiscalyear": "",
-                "monthnum": 0,
-                "orgcode": "",
-                "orgtype": 0,
-                "orgtypename": "",
-                "quotename": "华泰柏瑞沪深300ETF",
-                "sampling": "D018",
-                "samplingend": "2024-01-19 00:00:00",
-                "samplingname": "2024-01-18",
-                "samplingstart": "2024-01-17 00:00:00",
-                "samplingts": 1705507200,
-                "samplingtype": 5,
-                "settledate": "2024-01-19 00:00:00",
-                "statuses": "",
-                "symbol": "cn.510300",
-                "tip": "",
-                "updated_at": "2026-10-15T04:40:06.683Z"
-              }
-            },
-            {
-              "_id": "6acf5c5ad4631067f02fd631",
-              "ann_date": "20230109",
-              "base_year": "20230113",
-              "date": "2023-01-16",
-              "div_cash": 0.064,
-              "div_proc": "实施",
-              "ex_date": "20230116",
-              "mk": "cn",
-              "pay_date": "20230119",
-              "record_date": "20230113",
-              "statement": {
-                "accountingstandard": "",
-                "annual": 2023,
-                "created_at": "2026-10-15T04:40:06.683Z",
-                "currency": "",
-                "currencyname": "",
-                "exchange": "",
-                "fiscalyear": "",
-                "monthnum": 0,
-                "orgcode": "",
-                "orgtype": 0,
-                "orgtypename": "",
-                "quotename": "华泰柏瑞沪深300ETF",
-                "sampling": "D016",
-                "samplingend": "2023-01-17 00:00:00",
-                "samplingname": "2023-01-16",
-                "samplingstart": "2023-01-15 00:00:00",
-                "samplingts": 1673798400,
-                "samplingtype": 5,
-                "settledate": "2023-01-17 00:00:00",
-                "statuses": "",
-                "symbol": "cn.510300",
-                "tip": "",
-                "updated_at": "2026-10-15T04:40:06.683Z"
-              }
-            },
-            {
-              "_id": "6acf5c5ad4631067f02fd62e",
-              "ann_date": "20220112",
-              "base_year": "20220118",
-              "date": "2022-01-19",
-              "div_cash": 0.075,
-              "div_proc": "实施",
-              "ex_date": "20220119",
-              "mk": "cn",
-              "pay_date": "20220124",
-              "record_date": "20220118",
-              "statement": {
-                "accountingstandard": "",
-                "annual": 2022,
-                "created_at": "2026-10-15T04:40:06.682Z",
-                "currency": "",
-                "currencyname": "",
-                "exchange": "",
-                "fiscalyear": "",
-                "monthnum": 0,
-                "orgcode": "",
-                "orgtype": 0,
-                "orgtypename": "",
-                "quotename": "华泰柏瑞沪深300ETF",
-                "sampling": "D019",
-                "samplingend": "2022-01-20 00:00:00",
-                "samplingname": "2022-01-19",
-                "samplingstart": "2022-01-18 00:00:00",
-                "samplingts": 1642521600,
-                "samplingtype": 5,
-                "settledate": "2022-01-20 00:00:00",
-                "statuses": "",
-                "symbol": "cn.510300",
-                "tip": "",
-                "updated_at": "2026-10-15T04:40:06.682Z"
-              }
-            },
-            {
-              "_id": "6acf5c5ad4631067f02fd62b",
-              "ann_date": "20210111",
-              "base_year": "20210115",
-              "date": "2021-01-18",
-              "div_cash": 0.072,
-              "div_proc": "实施",
-              "ex_date": "20210118",
-              "mk": "cn",
-              "pay_date": "20210121",
-              "record_date": "20210115",
-              "statement": {
-                "accountingstandard": "",
-                "annual": 2021,
-                "created_at": "2026-10-15T04:40:06.682Z",
-                "currency": "",
-                "currencyname": "",
-                "exchange": "",
-                "fiscalyear": "",
-                "monthnum": 0,
-                "orgcode": "",
-                "orgtype": 0,
-                "orgtypename": "",
-                "quotename": "华泰柏瑞沪深300ETF",
-                "sampling": "D018",
-                "samplingend": "2021-01-19 00:00:00",
-                "samplingname": "2021-01-18",
-                "samplingstart": "2021-01-17 00:00:00",
-                "samplingts": 1610899200,
-                "samplingtype": 5,
-                "settledate": "2021-01-19 00:00:00",
-                "statuses": "",
-                "symbol": "cn.510300",
-                "tip": "",
-                "updated_at": "2026-10-15T04:40:06.682Z"
-              }
-            }
-          ],
-          "symbol": "510300",
-          "view": "div"
-        },
-        "meta": {
-          "view": "div",
-          "mode": "latest"
-        }
-      },
-      "captured_at": "2026-12-05"
-    },
-    {
-      "key": "etf.portfolio",
-      "kwargs": {
-        "symbol": "510300"
-      },
-      "ec": 1236.0,
-      "result": {
-        "ok": true,
-        "as_of": "2026-09-30",
-        "data": {
-          "ann_date": "20261027",
-          "date": "2026-09-30",
-          "holdings": [
-            {
-              "amount": 4706344,
-              "code": "300308",
-              "mkv": 38.048,
-              "ratio": 3.66,
-              "ts_code": "300308.SZ"
-            },
-            {
-              "amount": 2627369,
-              "code": "600519",
-              "mkv": 33.0686,
-              "ratio": 3.18,
-              "ts_code": "600519.SH"
-            },
-            {
-              "amount": 11112950,
-              "code": "300750",
-              "mkv": 32.3509,
-              "ratio": 3.11,
-              "ts_code": "300750.SZ"
-            },
-            {
-              "amount": 44797247,
-              "code": "601318",
-              "mkv": 23.8725,
-              "ratio": 2.3,
-              "ts_code": "601318.SH"
-            },
-            {
-              "amount": 5864205,
-              "code": "300502",
-              "mkv": 22.8118,
-              "ratio": 2.2,
-              "ts_code": "300502.SZ"
-            },
-            {
-              "amount": 52009993,
-              "code": "600036",
-              "mkv": 21.4593,
-              "ratio": 2.07,
-              "ts_code": "600036.SH"
-            }
-          ],
-          "period": "2026-09-30",
-          "symbol": "510300",
-          "view": "portfolio"
-        },
-        "meta": {
-          "view": "portfolio",
-          "mode": "latest"
-        }
-      },
-      "captured_at": "2026-12-05"
-    },
-    {
-      "key": "etf.premium",
-      "kwargs": {
-        "symbol": "510300"
-      },
-      "ec": 1366.0,
-      "result": {
-        "ok": true,
-        "as_of": "",
-        "data": {
-          "close": 4.151,
-          "nav_date": "2026-12-01",
-          "premium_pct": -0.001948,
-          "quote_date": "2026-12-02",
-          "symbol": "510300",
-          "unit_nav": 4.1591,
-          "view": "premium"
-        },
-        "meta": {
-          "view": "premium",
-          "mode": "latest"
-        }
-      },
-      "captured_at": "2026-12-05"
-    },
-    {
-      "key": "etf.profile",
-      "kwargs": {
-        "symbol": "510300"
-      },
-      "ec": 1299.0,
-      "result": {
-        "ok": true,
-        "as_of": "",
-        "data": {
-          "profile": {
-            "benchmark": "沪深300指数×100%",
-            "c_fee": 0.05,
-            "custodian": "中国工商银行股份有限公司",
-            "exchange": "sh",
-            "found_date": "2012-05-04",
-            "fund_type": "股票型",
-            "invest_type": "被动指数型",
-            "issue_amount": 329.6863,
-            "listingdate": "2012-05-28",
-            "m_fee": 0.15,
-            "management": "华泰柏瑞基金管理有限公司",
-            "p_value": 1,
-            "quotename": "华泰柏瑞沪深300ETF",
-            "short_name": "沪深300ETF",
-            "stocktype": "ETF",
-            "symbol": "510300"
-          },
-          "symbol": "510300",
-          "view": "profile"
-        },
-        "meta": {
-          "view": "profile",
-          "mode": "latest"
-        }
-      },
-      "captured_at": "2026-12-05"
-    },
-    {
-      "key": "etf.rank",
-      "kwargs": {
-        "symbol": "510300",
-        "limit": 10
-      },
-      "ec": 1250.0,
-      "result": {
-        "ok": true,
-        "as_of": "2026-12-02",
-        "data": {
-          "asof": "2026-12-02",
-          "avg_amount": 74.0149,
-          "chg_m1": 0.016200000000000003,
-          "chg_m3": -0.11380000000000001,
-          "chg_w1": 0.045599999999999995,
-          "flow_20": 1284.3572,
-          "net_asset": 106879400000.00002,
-          "premium_mean": -0.000448,
-          "symbol": "510300",
-          "view": "etf_rank"
-        },
-        "meta": {
-          "view": "rank",
-          "mode": "latest"
-        }
-      },
-      "captured_at": "2026-12-05"
-    },
-    {
-      "key": "etf.share",
-      "kwargs": {
-        "symbol": "510300"
-      },
-      "ec": 1230.0,
-      "result": {
-        "ok": true,
-        "as_of": "2026-12-01",
-        "data": {
-          "date": "2026-12-01",
-          "fd_share": 56102890000.0,
-          "symbol": "510300",
-          "view": "share"
-        },
-        "meta": {
-          "view": "share",
-          "mode": "latest"
-        }
-      },
-      "captured_at": "2026-12-05"
-    },
-    {
       "key": "info.profile",
       "kwargs": {
         "symbol": "600519"
@@ -11865,59 +10715,6 @@
           "total_num_ratio": -0.060862999999999993
         }
       ],
-      "captured_at": "2026-12-05"
-    },
-    {
-      "key": "index.valuation",
-      "kwargs": {
-        "key": "index.hs300",
-        "points": 12
-      },
-      "ec": 411.0,
-      "result": {
-        "ok": true,
-        "as_of": "",
-        "data": {
-          "current": {
-            "dv": 0.022749771135368434,
-            "pb": 1.257806554915232,
-            "pe": 13.634145065888386
-          },
-          "series": [
-            {
-              "d": "2025-06-30",
-              "pb": 1.3697224512380495,
-              "pe": 14.127180111296473
-            },
-            {
-              "d": "2025-09-30",
-              "pb": 1.3392057468949123,
-              "pe": 13.69349395221109
-            },
-            {
-              "d": "2025-12-31",
-              "pb": 1.3239656047448403,
-              "pe": 14.00231234120483
-            },
-            {
-              "d": "2026-03-31",
-              "pb": 1.2969105719613352,
-              "pe": 13.784031971408842
-            },
-            {
-              "d": "2026-06-30",
-              "pb": 1.2816818261652396,
-              "pe": 13.000940335877237
-            },
-            {
-              "d": "2026-09-30",
-              "pb": 1.257806554915232,
-              "pe": 13.634145065888386
-            }
-          ]
-        },
-        "meta": {}
-      },
       "captured_at": "2026-12-05"
     },
     {
@@ -14987,92 +13784,6 @@
       "captured_at": "2026-12-05"
     },
     {
-      "key": "etf.nav",
-      "kwargs": {
-        "symbol": "510300"
-      },
-      "ec": 1321.0,
-      "result": {
-        "ok": true,
-        "as_of": "",
-        "data": {
-          "latest": {
-            "_id": "6b117eebc9f592f10b97dfab",
-            "accum_div": 0.01,
-            "accum_nav": 1.8609,
-            "adj_nav": 1.942047,
-            "date": "2026-12-03",
-            "mk": "cn",
-            "net_asset": null,
-            "statement": {
-              "accountingstandard": "",
-              "annual": 2026,
-              "created_at": "2026-12-03T14:38:22.668Z",
-              "currency": "",
-              "currencyname": "",
-              "exchange": "",
-              "fiscalyear": "",
-              "monthnum": 0,
-              "orgcode": "",
-              "orgtype": 0,
-              "orgtypename": "",
-              "quotename": "华泰柏瑞沪深300ETF",
-              "sampling": "D337",
-              "samplingend": "2026-12-04 00:00:00",
-              "samplingname": "2026-12-03",
-              "samplingstart": "2026-12-02 00:00:00",
-              "samplingts": 1796227200,
-              "samplingtype": 5,
-              "settledate": "2026-12-04 00:00:00",
-              "statuses": "",
-              "symbol": "cn.510300",
-              "tip": "",
-              "updated_at": "2026-12-03T14:38:22.668Z"
-            },
-            "unit_nav": 4.1366
-          },
-          "net_asset": {
-            "date": "2026-06-30",
-            "net_asset": 94872180000.0
-          },
-          "symbol": "510300",
-          "view": "nav"
-        },
-        "meta": {
-          "view": "nav",
-          "mode": "latest"
-        }
-      },
-      "captured_at": "2026-12-05"
-    },
-    {
-      "key": "etf.asset",
-      "kwargs": {
-        "symbol": "510300"
-      },
-      "ec": 1246.0,
-      "result": {
-        "ok": true,
-        "as_of": "2026-09-30",
-        "data": {
-          "bond_ratio": null,
-          "cash_ratio": 0.0269,
-          "date": "2026-09-30",
-          "fund_ratio": null,
-          "net_asset": 106879400000.00002,
-          "other_ratio": 0.0011,
-          "stock_ratio": 0.9720000000000001,
-          "symbol": "510300",
-          "view": "fund_asset"
-        },
-        "meta": {
-          "view": "asset",
-          "mode": "latest"
-        }
-      },
-      "captured_at": "2026-12-05"
-    },
-    {
       "key": "moneyflow.hsgt",
       "kwargs": {
         "limit": 5
@@ -16138,116 +14849,6 @@
         ],
         "source": "memo:m_income_rating:v1",
         "universe": 3818
-      },
-      "captured_at": "2026-12-05"
-    },
-    {
-      "key": "dividend.decomp_one",
-      "kwargs": {
-        "symbol": "600519",
-        "years": 3
-      },
-      "ec": 9937.0,
-      "result": {
-        "attribution": {
-          "eps_end": 65.7243,
-          "eps_start": 59.4923,
-          "g_eps": 0.1048,
-          "g_pe": -0.2314,
-          "pe_end": 22.29768675643505,
-          "pe_start": 29.01216751355013
-        },
-        "cagr_dividend": 0.028393930810254764,
-        "cagr_price": -0.05443045985203565,
-        "cagr_total": -0.022956405083322085,
-        "close_end": 1465.5,
-        "close_start": 1726,
-        "code": "600519",
-        "dividend_return": 0.08528982384119843,
-        "end_date": "2026-11-30",
-        "monthly": [
-          {
-            "close_hfq": 10250.813481000001,
-            "close_nr": 1185.49,
-            "cum_price": -0.3131575898030128,
-            "cum_total": -0.24416391306094354,
-            "date": "2026-06-30",
-            "yield_ttm": 0.04384788568440054
-          },
-          {
-            "close_hfq": 11678.50314,
-            "close_nr": 1350.6,
-            "cum_price": -0.21749710312862114,
-            "cum_total": -0.13889428082911748,
-            "date": "2026-07-31",
-            "yield_ttm": 0.03848750925514586
-          },
-          {
-            "close_hfq": 11236.819488000001,
-            "close_nr": 1299.52,
-            "cum_price": -0.24709154113557363,
-            "cum_total": -0.17146149550055878,
-            "date": "2026-08-31",
-            "yield_ttm": 0.040000330891406054
-          },
-          {
-            "close_hfq": 10883.161278,
-            "close_nr": 1258.62,
-            "cum_price": -0.27078794901506376,
-            "cum_total": -0.19753821985572628,
-            "date": "2026-09-30",
-            "yield_ttm": 0.04130017797270026
-          },
-          {
-            "close_hfq": 12036.917145,
-            "close_nr": 1392.05,
-            "cum_price": -0.1934820393974508,
-            "cum_total": -0.11246689147650901,
-            "date": "2026-10-30",
-            "yield_ttm": 0.037341496354297614
-          },
-          {
-            "close_hfq": 12672.03195,
-            "close_nr": 1465.5,
-            "cum_price": -0.1509269988412515,
-            "cum_total": -0.06563717500005306,
-            "date": "2026-11-30",
-            "yield_ttm": 0.036591081542135785
-          }
-        ],
-        "ok": true,
-        "price_return": -0.1509269988412515,
-        "schema": "income-decomp/v1",
-        "span_years": 2.92,
-        "start_date": "2023-12-29",
-        "total_return": -0.06563717500005306,
-        "yearly": [
-          {
-            "div_pct": 0,
-            "price_pct": 0,
-            "total_pct": 0,
-            "year": "2023"
-          },
-          {
-            "div_pct": 0.03239656027934523,
-            "price_pct": -0.11703360370799532,
-            "total_pct": -0.08463704342865008,
-            "year": "2024"
-          },
-          {
-            "div_pct": 0.033402380676893495,
-            "price_pct": -0.09633858267716533,
-            "total_pct": -0.06293620200027183,
-            "year": "2025"
-          },
-          {
-            "div_pct": 0.025182881138443358,
-            "price_pct": 0.064131050407354,
-            "total_pct": 0.08931393154579736,
-            "year": "2026"
-          }
-        ],
-        "years": 3
       },
       "captured_at": "2026-12-05"
     },
@@ -18222,98 +16823,6 @@
           "sas": "2026:Q2",
           "status": "董事会预案",
           "total": 0.0
-        }
-      ]
-    },
-    {
-      "key": "segments.history",
-      "kwargs": {
-        "symbol": "000333",
-        "n": 3,
-        "sampling": "annual",
-        "limit": 2
-      },
-      "ec": 3802.0,
-      "captured_at": "2026-12-08",
-      "shape_fp": "d86761e284e1",
-      "result": [
-        {
-          "cost": 24536296000.0,
-          "dimension": "business",
-          "end_date": "2023-12-31",
-          "margin": 0.12070683194235439,
-          "name": "其他(补充)",
-          "period": "2023",
-          "ratio": 0.07500476296353957,
-          "report_type": "annual",
-          "source": "clean",
-          "total": 372037280000,
-          "tr": 27904568000
-        },
-        {
-          "cost": 13566202000.0,
-          "dimension": "business",
-          "end_date": "2023-12-31",
-          "margin": 0.11411025173234382,
-          "name": "其他收入",
-          "period": "2023",
-          "ratio": 0.041161590042804314,
-          "report_type": "annual",
-          "source": "clean",
-          "total": 372037280000,
-          "tr": 15313646000
-        },
-        {
-          "cost": null,
-          "dimension": "business",
-          "end_date": "2024-12-31",
-          "margin": null,
-          "name": "智能家居业务",
-          "period": "2024",
-          "ratio": 0.6619983244488021,
-          "report_type": "annual",
-          "source": "clean",
-          "total": 407149600000,
-          "tr": 269532353000
-        },
-        {
-          "cost": null,
-          "dimension": "business",
-          "end_date": "2024-12-31",
-          "margin": null,
-          "name": "商业及工业解决方案",
-          "period": "2024",
-          "ratio": 0.2566532129713501,
-          "report_type": "annual",
-          "source": "clean",
-          "total": 407149600000,
-          "tr": 104496253000
-        },
-        {
-          "cost": null,
-          "dimension": "business",
-          "end_date": "2025-12-31",
-          "margin": null,
-          "name": "智能家居业务",
-          "period": "2025",
-          "ratio": 0.6570842405239997,
-          "report_type": "annual",
-          "source": "clean",
-          "total": 456451731000,
-          "tr": 299927239000
-        },
-        {
-          "cost": null,
-          "dimension": "business",
-          "end_date": "2025-12-31",
-          "margin": null,
-          "name": "其他(补充)",
-          "period": "2025",
-          "ratio": 0.07398708714722785,
-          "report_type": "annual",
-          "source": "clean",
-          "total": 456451731000,
-          "tr": 33771534000
         }
       ]
     },
@@ -21152,6 +19661,1518 @@
           "period": "2023-12-31"
         }
       ]
+    },
+    {
+      "key": "index.valuation",
+      "kwargs": {
+        "key": "index.hs300",
+        "points": 12
+      },
+      "ec": 411.0,
+      "captured_at": "2026-12-09",
+      "shape_fp": "76402ec0379f",
+      "result": {
+        "ok": true,
+        "as_of": "2026-09-30",
+        "data": {
+          "current": {
+            "dv": 0.022360754643428713,
+            "pb": 1.2431799611105114,
+            "pe": 13.475598347417177
+          },
+          "series": [
+            {
+              "d": "2025-06-30",
+              "pb": 1.3537944265023099,
+              "pe": 13.962900060213428
+            },
+            {
+              "d": "2025-09-30",
+              "pb": 1.323632590272192,
+              "pe": 13.534257086236984
+            },
+            {
+              "d": "2025-12-31",
+              "pb": 1.3085696704206395,
+              "pe": 13.839484333876284
+            },
+            {
+              "d": "2026-03-31",
+              "pb": 1.281829251178741,
+              "pe": 13.623742270381909
+            },
+            {
+              "d": "2026-06-30",
+              "pb": 1.2667775951569389,
+              "pe": 12.849756934400132
+            },
+            {
+              "d": "2026-09-30",
+              "pb": 1.2431799611105114,
+              "pe": 13.475598347417177
+            }
+          ]
+        },
+        "meta": {}
+      }
+    },
+    {
+      "key": "macro.query",
+      "kwargs": {
+        "code": "$CPI",
+        "n": 6
+      },
+      "ec": 499.0,
+      "captured_at": "2026-12-09",
+      "shape_fp": "77a0b51f3b75",
+      "result": {
+        "ok": true,
+        "as_of": "2026:M10",
+        "data": {
+          "frequency": "month",
+          "periods": 6,
+          "latest": {
+            "annual": 2026,
+            "sampling": "M10",
+            "sas": "2026:M10",
+            "value": 100.7
+          },
+          "series": [
+            {
+              "annual": 2026,
+              "sampling": "M05",
+              "sas": "2026:M05",
+              "value": 101.2
+            },
+            {
+              "annual": 2026,
+              "sampling": "M06",
+              "sas": "2026:M06",
+              "value": 101.0
+            },
+            {
+              "annual": 2026,
+              "sampling": "M07",
+              "sas": "2026:M07",
+              "value": 100.5
+            },
+            {
+              "annual": 2026,
+              "sampling": "M08",
+              "sas": "2026:M08",
+              "value": 100.8
+            },
+            {
+              "annual": 2026,
+              "sampling": "M09",
+              "sas": "2026:M09",
+              "value": 100.9
+            },
+            {
+              "annual": 2026,
+              "sampling": "M10",
+              "sas": "2026:M10",
+              "value": 100.7
+            }
+          ]
+        },
+        "meta": {}
+      }
+    },
+    {
+      "key": "segments.history",
+      "kwargs": {
+        "symbol": "000333",
+        "n": 3,
+        "sampling": "annual",
+        "limit": 2
+      },
+      "ec": 788.0,
+      "captured_at": "2026-12-09",
+      "shape_fp": "acd2922e6232",
+      "result": [
+        {
+          "cost": 119912866000.0,
+          "dimension": "business",
+          "end_date": "2023-12-31",
+          "margin": 0.25571200691936047,
+          "name": "暖通空调",
+          "period": "2023",
+          "ratio": 0.4330502658228229,
+          "report_type": "annual",
+          "source": "clean",
+          "total": 372037280000,
+          "tr": 161110843000,
+          "tr_text": "1611.11亿"
+        },
+        {
+          "cost": 24536296000.0,
+          "dimension": "business",
+          "end_date": "2023-12-31",
+          "margin": 0.12070683194235439,
+          "name": "其他(补充)",
+          "period": "2023",
+          "ratio": 0.07500476296353957,
+          "report_type": "annual",
+          "source": "clean",
+          "total": 372037280000,
+          "tr": 27904568000,
+          "tr_text": "279.05亿"
+        },
+        {
+          "cost": null,
+          "dimension": "business",
+          "end_date": "2024-12-31",
+          "margin": null,
+          "name": "智能家居业务",
+          "period": "2024",
+          "ratio": 0.6619983244488021,
+          "report_type": "annual",
+          "source": "clean",
+          "total": 407149600000,
+          "tr": 269532353000,
+          "tr_text": "2695.32亿"
+        },
+        {
+          "cost": null,
+          "dimension": "business",
+          "end_date": "2024-12-31",
+          "margin": null,
+          "name": "商业及工业解决方案",
+          "period": "2024",
+          "ratio": 0.2566532129713501,
+          "report_type": "annual",
+          "source": "clean",
+          "total": 407149600000,
+          "tr": 104496253000,
+          "tr_text": "1044.96亿"
+        },
+        {
+          "cost": null,
+          "dimension": "business",
+          "end_date": "2025-12-31",
+          "margin": null,
+          "name": "智能家居业务",
+          "period": "2025",
+          "ratio": 0.6570842405239997,
+          "report_type": "annual",
+          "source": "clean",
+          "total": 456451731000,
+          "tr": 299927239000,
+          "tr_text": "2999.27亿"
+        },
+        {
+          "cost": null,
+          "dimension": "business",
+          "end_date": "2025-12-31",
+          "margin": null,
+          "name": "商业及工业解决方案",
+          "period": "2025",
+          "ratio": 0.2689286723287725,
+          "report_type": "annual",
+          "source": "clean",
+          "total": 456451731000,
+          "tr": 122752958000,
+          "tr_text": "1227.53亿"
+        }
+      ]
+    },
+    {
+      "key": "valuation.hist_stats",
+      "kwargs": {
+        "symbol": "600519",
+        "metric": "pe",
+        "window": "3y"
+      },
+      "ec": 4.0,
+      "captured_at": "2026-12-09",
+      "shape_fp": "683bbab06c79",
+      "result": {
+        "ok": true,
+        "as_of": "2026-12-08",
+        "data": {
+          "avg": 22.479248824618683,
+          "count": 725,
+          "current": 22.853036853064104,
+          "max": 30.79008320508494,
+          "median": 21.74821152256647,
+          "min": 17.661621153011183,
+          "pct": 0.6629834254143646,
+          "series": [
+            {
+              "date": "2026-12-01",
+              "value": 22.53443326338157
+            },
+            {
+              "date": "2026-12-02",
+              "value": 22.545388114602748
+            },
+            {
+              "date": "2026-12-03",
+              "value": 22.59438064367523
+            },
+            {
+              "date": "2026-12-04",
+              "value": 23.020402635609848
+            },
+            {
+              "date": "2026-12-07",
+              "value": 23.322878249883427
+            },
+            {
+              "date": "2026-12-08",
+              "value": 22.853036853064104
+            }
+          ]
+        },
+        "meta": {
+          "metric": "pe",
+          "window": "3y"
+        }
+      }
+    },
+    {
+      "key": "dividend.calendar",
+      "kwargs": {
+        "codes": [
+          "$PE_TTM",
+          "$ROE_TTM"
+        ]
+      },
+      "ec": 322.0,
+      "captured_at": "2026-12-09",
+      "shape_fp": "0d70dc1fdd1f",
+      "result": {
+        "ok": true,
+        "as_of": "",
+        "data": {
+          "count": 0,
+          "events": [],
+          "from": "2026-12-01",
+          "note": "一个事件文档含公告/登记/除息/到账四个日期，窗口内任一日期命中即返回（调用方按四类展开）；预告行无确定除息日不入库；stocks 为指标快照 enrich（name/yield/mv，yield 小数）；单键 ex_date 升序，二级排序调用方补。",
+          "ok": true,
+          "schema": "income-calendar/v1",
+          "stocks": {},
+          "to": "2026-12-31"
+        },
+        "meta": {
+          "count": 0,
+          "schema": "income-calendar/v1",
+          "note": "一个事件文档含公告/登记/除息/到账四个日期，窗口内任一日期命中即返回（调用方按四类展开）；预告行无确定除息日不入库；stocks 为指标快照 enrich（name/yield/mv，yield 小数）；单键 ex_date 升序，二级排序调用方补。"
+        }
+      }
+    },
+    {
+      "key": "dividend.decomp",
+      "kwargs": {
+        "symbols": [
+          "600519",
+          "000001"
+        ],
+        "years": 3
+      },
+      "ec": 19646.0,
+      "captured_at": "2026-12-09",
+      "shape_fp": "86cd8392585e",
+      "result": {
+        "ok": true,
+        "as_of": "2026-11-30",
+        "data": {
+          "count": 2,
+          "items": [
+            {
+              "attribution": {
+                "eps_end": 65.7243,
+                "eps_start": 59.4923,
+                "g_eps": 0.1048,
+                "g_pe": -0.2314,
+                "pe_end": 22.29768675643505,
+                "pe_start": 29.01216751355013
+              },
+              "cagr_dividend": 0.028393930810254764,
+              "cagr_price": -0.05443045985203565,
+              "cagr_total": -0.022956405083322085,
+              "close_end": 1465.5,
+              "close_start": 1726,
+              "code": "600519",
+              "dividend_return": 0.08528982384119843,
+              "end_date": "2026-11-30",
+              "monthly": [
+                {
+                  "close_hfq": 10250.813481000001,
+                  "close_nr": 1185.49,
+                  "cum_price": -0.3131575898030128,
+                  "cum_total": -0.24416391306094354,
+                  "date": "2026-06-30",
+                  "yield_ttm": 0.04384788568440054
+                },
+                {
+                  "close_hfq": 11678.50314,
+                  "close_nr": 1350.6,
+                  "cum_price": -0.21749710312862114,
+                  "cum_total": -0.13889428082911748,
+                  "date": "2026-07-31",
+                  "yield_ttm": 0.03848750925514586
+                },
+                {
+                  "close_hfq": 11236.819488000001,
+                  "close_nr": 1299.52,
+                  "cum_price": -0.24709154113557363,
+                  "cum_total": -0.17146149550055878,
+                  "date": "2026-08-31",
+                  "yield_ttm": 0.040000330891406054
+                },
+                {
+                  "close_hfq": 10883.161278,
+                  "close_nr": 1258.62,
+                  "cum_price": -0.27078794901506376,
+                  "cum_total": -0.19753821985572628,
+                  "date": "2026-09-30",
+                  "yield_ttm": 0.04130017797270026
+                },
+                {
+                  "close_hfq": 12036.917145,
+                  "close_nr": 1392.05,
+                  "cum_price": -0.1934820393974508,
+                  "cum_total": -0.11246689147650901,
+                  "date": "2026-10-30",
+                  "yield_ttm": 0.037341496354297614
+                },
+                {
+                  "close_hfq": 12672.03195,
+                  "close_nr": 1465.5,
+                  "cum_price": -0.1509269988412515,
+                  "cum_total": -0.06563717500005306,
+                  "date": "2026-11-30",
+                  "yield_ttm": 0.036591081542135785
+                }
+              ],
+              "ok": true,
+              "price_return": -0.1509269988412515,
+              "schema": "income-decomp/v1",
+              "span_years": 2.92,
+              "start_date": "2023-12-29",
+              "total_return": -0.06563717500005306,
+              "yearly": [
+                {
+                  "div_pct": 0,
+                  "price_pct": 0,
+                  "total_pct": 0,
+                  "year": "2023"
+                },
+                {
+                  "div_pct": 0.03239656027934523,
+                  "price_pct": -0.11703360370799532,
+                  "total_pct": -0.08463704342865008,
+                  "year": "2024"
+                },
+                {
+                  "div_pct": 0.033402380676893495,
+                  "price_pct": -0.09633858267716533,
+                  "total_pct": -0.06293620200027183,
+                  "year": "2025"
+                },
+                {
+                  "div_pct": 0.025182881138443358,
+                  "price_pct": 0.064131050407354,
+                  "total_pct": 0.08931393154579736,
+                  "year": "2026"
+                }
+              ],
+              "years": 3
+            },
+            {
+              "attribution": {
+                "eps_end": 2.2406,
+                "eps_start": 2.3939,
+                "g_eps": -0.064,
+                "g_pe": 0.3904,
+                "pe_end": 5.454009208361546,
+                "pe_start": 3.9225394872289314
+              },
+              "cagr_dividend": 0.08890946939224076,
+              "cagr_price": 0.09429884519549869,
+              "cagr_total": 0.1704254452349987,
+              "close_end": 12.22,
+              "close_start": 9.39,
+              "code": "000001",
+              "dividend_return": 0.28273693075630857,
+              "end_date": "2026-11-30",
+              "monthly": [
+                {
+                  "close_hfq": 1397.0304,
+                  "close_nr": 10.05,
+                  "cum_price": 0.07028753993610226,
+                  "cum_total": 0.27473829266180894,
+                  "date": "2026-06-30",
+                  "yield_ttm": 0.06060974793390321
+                },
+                {
+                  "close_hfq": 1616.6630400000001,
+                  "close_nr": 11.63,
+                  "cum_price": 0.23855165069222584,
+                  "cum_total": 0.47514490981660096,
+                  "date": "2026-07-31",
+                  "yield_ttm": 0.05237557753531619
+                },
+                {
+                  "close_hfq": 1629.1737600000001,
+                  "close_nr": 11.72,
+                  "cum_price": 0.24813631522896706,
+                  "cum_total": 0.48656047661655744,
+                  "date": "2026-08-31",
+                  "yield_ttm": 0.051973376001341914
+                },
+                {
+                  "close_hfq": 1643.7487429999999,
+                  "close_nr": 11.57,
+                  "cum_price": 0.23216187433439828,
+                  "cum_total": 0.4998596066462222,
+                  "date": "2026-09-30",
+                  "yield_ttm": 0.05263612791702679
+                },
+                {
+                  "close_hfq": 1653.693636,
+                  "close_nr": 11.64,
+                  "cum_price": 0.23961661341853024,
+                  "cum_total": 0.5089339517166833,
+                  "date": "2026-10-30",
+                  "yield_ttm": 0.052319587628865974
+                },
+                {
+                  "close_hfq": 1736.094178,
+                  "close_nr": 12.22,
+                  "cum_price": 0.3013844515441959,
+                  "cum_total": 0.5841213823005045,
+                  "date": "2026-11-30",
+                  "yield_ttm": 0.049836333878887064
+                }
+              ],
+              "ok": true,
+              "price_return": 0.3013844515441959,
+              "schema": "income-decomp/v1",
+              "span_years": 2.92,
+              "start_date": "2023-12-29",
+              "total_return": 0.5841213823005045,
+              "yearly": [
+                {
+                  "div_pct": 0,
+                  "price_pct": 0,
+                  "total_pct": 0,
+                  "year": "2023"
+                },
+                {
+                  "div_pct": 0.11819301484712974,
+                  "price_pct": 0.24600638977635758,
+                  "total_pct": 0.3641994046234873,
+                  "year": "2024"
+                },
+                {
+                  "div_pct": 0.051859890918975804,
+                  "price_pct": -0.0247863247863247,
+                  "total_pct": 0.027073566132651106,
+                  "year": "2025"
+                },
+                {
+                  "div_pct": 0.0596098161129468,
+                  "price_pct": 0.07099035933391762,
+                  "total_pct": 0.13060017544686442,
+                  "year": "2026"
+                }
+              ],
+              "years": 3
+            }
+          ],
+          "mode": "batch",
+          "note": "总收益(hfq后复权含分红再投) − 价格收益(nr不复权) = 股息贡献（差值口径，含再投效应非精确现金分红率）；全部小数；ok=false 为 K 线覆盖不足如实呈现；monthly 行带 close_nr/close_hfq/yield_ttm 供阈值触达判定。",
+          "ok": true,
+          "schema": "income-decomp/v1",
+          "truncated": false,
+          "years": 3
+        },
+        "meta": {
+          "years": 3,
+          "count": 2,
+          "mode": "batch",
+          "truncated": false,
+          "note": "总收益(hfq后复权含分红再投) − 价格收益(nr不复权) = 股息贡献（差值口径，含再投效应非精确现金分红率）；全部小数；ok=false 为 K 线覆盖不足如实呈现；monthly 行带 close_nr/close_hfq/yield_ttm 供阈值触达判定。"
+        }
+      }
+    },
+    {
+      "key": "dividend.decomp_one",
+      "kwargs": {
+        "symbol": "600519",
+        "years": 3
+      },
+      "ec": 9937.0,
+      "captured_at": "2026-12-09",
+      "shape_fp": "47fc756d37fb",
+      "result": {
+        "attribution": {
+          "eps_end": 65.7243,
+          "eps_start": 59.4923,
+          "g_eps": 0.1048,
+          "g_pe": -0.2314,
+          "pe_end": 22.29768675643505,
+          "pe_start": 29.01216751355013
+        },
+        "cagr_dividend": 0.028393930810254764,
+        "cagr_price": -0.05443045985203565,
+        "cagr_total": -0.022956405083322085,
+        "close_end": 1465.5,
+        "close_start": 1726,
+        "code": "600519",
+        "dividend_return": 0.08528982384119843,
+        "end_date": "2026-11-30",
+        "monthly": [
+          {
+            "close_hfq": 10250.813481000001,
+            "close_nr": 1185.49,
+            "cum_price": -0.3131575898030128,
+            "cum_total": -0.24416391306094354,
+            "date": "2026-06-30",
+            "yield_ttm": 0.04384788568440054
+          },
+          {
+            "close_hfq": 11678.50314,
+            "close_nr": 1350.6,
+            "cum_price": -0.21749710312862114,
+            "cum_total": -0.13889428082911748,
+            "date": "2026-07-31",
+            "yield_ttm": 0.03848750925514586
+          },
+          {
+            "close_hfq": 11236.819488000001,
+            "close_nr": 1299.52,
+            "cum_price": -0.24709154113557363,
+            "cum_total": -0.17146149550055878,
+            "date": "2026-08-31",
+            "yield_ttm": 0.040000330891406054
+          },
+          {
+            "close_hfq": 10883.161278,
+            "close_nr": 1258.62,
+            "cum_price": -0.27078794901506376,
+            "cum_total": -0.19753821985572628,
+            "date": "2026-09-30",
+            "yield_ttm": 0.04130017797270026
+          },
+          {
+            "close_hfq": 12036.917145,
+            "close_nr": 1392.05,
+            "cum_price": -0.1934820393974508,
+            "cum_total": -0.11246689147650901,
+            "date": "2026-10-30",
+            "yield_ttm": 0.037341496354297614
+          },
+          {
+            "close_hfq": 12672.03195,
+            "close_nr": 1465.5,
+            "cum_price": -0.1509269988412515,
+            "cum_total": -0.06563717500005306,
+            "date": "2026-11-30",
+            "yield_ttm": 0.036591081542135785
+          }
+        ],
+        "ok": true,
+        "price_return": -0.1509269988412515,
+        "schema": "income-decomp/v1",
+        "span_years": 2.92,
+        "start_date": "2023-12-29",
+        "total_return": -0.06563717500005306,
+        "yearly": [
+          {
+            "div_pct": 0,
+            "price_pct": 0,
+            "total_pct": 0,
+            "year": "2023"
+          },
+          {
+            "div_pct": 0.03239656027934523,
+            "price_pct": -0.11703360370799532,
+            "total_pct": -0.08463704342865008,
+            "year": "2024"
+          },
+          {
+            "div_pct": 0.033402380676893495,
+            "price_pct": -0.09633858267716533,
+            "total_pct": -0.06293620200027183,
+            "year": "2025"
+          },
+          {
+            "div_pct": 0.025182881138443358,
+            "price_pct": 0.064131050407354,
+            "total_pct": 0.08931393154579736,
+            "year": "2026"
+          }
+        ],
+        "years": 3
+      }
+    },
+    {
+      "key": "etf.asset",
+      "kwargs": {
+        "symbol": "510300"
+      },
+      "ec": 1246.0,
+      "captured_at": "2026-12-09",
+      "shape_fp": "683bbab06c79",
+      "result": {
+        "ok": true,
+        "as_of": "2026-09-30",
+        "data": {
+          "bond_ratio": null,
+          "cash_ratio": 0.0269,
+          "date": "2026-09-30",
+          "fund_ratio": null,
+          "net_asset": 106879400000.00002,
+          "other_ratio": 0.0011,
+          "stock_ratio": 0.9720000000000001,
+          "symbol": "510300",
+          "view": "fund_asset"
+        },
+        "meta": {
+          "view": "asset",
+          "mode": "latest"
+        }
+      }
+    },
+    {
+      "key": "etf.card",
+      "kwargs": {
+        "symbol": "510300"
+      },
+      "ec": 1968.0,
+      "captured_at": "2026-12-09",
+      "shape_fp": "683bbab06c79",
+      "result": {
+        "ok": true,
+        "as_of": "2026-12-08",
+        "data": {
+          "div": [
+            {
+              "_id": "6acf5c5ad4631067f02fd63a",
+              "ann_date": "20260112",
+              "base_year": "20260116",
+              "date": "2026-01-19",
+              "div_cash": 0.123,
+              "div_proc": "实施",
+              "ex_date": "20260119",
+              "mk": "cn",
+              "pay_date": "20260127",
+              "record_date": "20260116",
+              "statement": {
+                "accountingstandard": "",
+                "annual": 2026,
+                "created_at": "2026-10-15T04:40:06.685Z",
+                "currency": "",
+                "currencyname": "",
+                "exchange": "",
+                "fiscalyear": "",
+                "monthnum": 0,
+                "orgcode": "",
+                "orgtype": 0,
+                "orgtypename": "",
+                "quotename": "华泰柏瑞沪深300ETF",
+                "sampling": "D019",
+                "samplingend": "2026-01-20 00:00:00",
+                "samplingname": "2026-01-19",
+                "samplingstart": "2026-01-18 00:00:00",
+                "samplingts": 1768752000,
+                "samplingtype": 5,
+                "settledate": "2026-01-20 00:00:00",
+                "statuses": "",
+                "symbol": "cn.510300",
+                "tip": "",
+                "updated_at": "2026-10-15T04:40:06.685Z"
+              }
+            },
+            {
+              "_id": "6acf5c5ad4631067f02fd637",
+              "ann_date": "20250611",
+              "base_year": "20250617",
+              "date": "2025-06-18",
+              "div_cash": 0.088,
+              "div_proc": "实施",
+              "ex_date": "20250618",
+              "mk": "cn",
+              "pay_date": "20250627",
+              "record_date": "20250617",
+              "statement": {
+                "accountingstandard": "",
+                "annual": 2025,
+                "created_at": "2026-10-15T04:40:06.684Z",
+                "currency": "",
+                "currencyname": "",
+                "exchange": "",
+                "fiscalyear": "",
+                "monthnum": 0,
+                "orgcode": "",
+                "orgtype": 0,
+                "orgtypename": "",
+                "quotename": "华泰柏瑞沪深300ETF",
+                "sampling": "D169",
+                "samplingend": "2025-06-19 00:00:00",
+                "samplingname": "2025-06-18",
+                "samplingstart": "2025-06-17 00:00:00",
+                "samplingts": 1750176000,
+                "samplingtype": 5,
+                "settledate": "2025-06-19 00:00:00",
+                "statuses": "",
+                "symbol": "cn.510300",
+                "tip": "",
+                "updated_at": "2026-10-15T04:40:06.684Z"
+              }
+            },
+            {
+              "_id": "6acf5c5ad4631067f02fd634",
+              "ann_date": "20240111",
+              "base_year": "20240117",
+              "date": "2024-01-18",
+              "div_cash": 0.069,
+              "div_proc": "实施",
+              "ex_date": "20240118",
+              "mk": "cn",
+              "pay_date": "20240123",
+              "record_date": "20240117",
+              "statement": {
+                "accountingstandard": "",
+                "annual": 2024,
+                "created_at": "2026-10-15T04:40:06.683Z",
+                "currency": "",
+                "currencyname": "",
+                "exchange": "",
+                "fiscalyear": "",
+                "monthnum": 0,
+                "orgcode": "",
+                "orgtype": 0,
+                "orgtypename": "",
+                "quotename": "华泰柏瑞沪深300ETF",
+                "sampling": "D018",
+                "samplingend": "2024-01-19 00:00:00",
+                "samplingname": "2024-01-18",
+                "samplingstart": "2024-01-17 00:00:00",
+                "samplingts": 1705507200,
+                "samplingtype": 5,
+                "settledate": "2024-01-19 00:00:00",
+                "statuses": "",
+                "symbol": "cn.510300",
+                "tip": "",
+                "updated_at": "2026-10-15T04:40:06.683Z"
+              }
+            },
+            {
+              "_id": "6acf5c5ad4631067f02fd631",
+              "ann_date": "20230109",
+              "base_year": "20230113",
+              "date": "2023-01-16",
+              "div_cash": 0.064,
+              "div_proc": "实施",
+              "ex_date": "20230116",
+              "mk": "cn",
+              "pay_date": "20230119",
+              "record_date": "20230113",
+              "statement": {
+                "accountingstandard": "",
+                "annual": 2023,
+                "created_at": "2026-10-15T04:40:06.683Z",
+                "currency": "",
+                "currencyname": "",
+                "exchange": "",
+                "fiscalyear": "",
+                "monthnum": 0,
+                "orgcode": "",
+                "orgtype": 0,
+                "orgtypename": "",
+                "quotename": "华泰柏瑞沪深300ETF",
+                "sampling": "D016",
+                "samplingend": "2023-01-17 00:00:00",
+                "samplingname": "2023-01-16",
+                "samplingstart": "2023-01-15 00:00:00",
+                "samplingts": 1673798400,
+                "samplingtype": 5,
+                "settledate": "2023-01-17 00:00:00",
+                "statuses": "",
+                "symbol": "cn.510300",
+                "tip": "",
+                "updated_at": "2026-10-15T04:40:06.683Z"
+              }
+            },
+            {
+              "_id": "6acf5c5ad4631067f02fd62e",
+              "ann_date": "20220112",
+              "base_year": "20220118",
+              "date": "2022-01-19",
+              "div_cash": 0.075,
+              "div_proc": "实施",
+              "ex_date": "20220119",
+              "mk": "cn",
+              "pay_date": "20220124",
+              "record_date": "20220118",
+              "statement": {
+                "accountingstandard": "",
+                "annual": 2022,
+                "created_at": "2026-10-15T04:40:06.682Z",
+                "currency": "",
+                "currencyname": "",
+                "exchange": "",
+                "fiscalyear": "",
+                "monthnum": 0,
+                "orgcode": "",
+                "orgtype": 0,
+                "orgtypename": "",
+                "quotename": "华泰柏瑞沪深300ETF",
+                "sampling": "D019",
+                "samplingend": "2022-01-20 00:00:00",
+                "samplingname": "2022-01-19",
+                "samplingstart": "2022-01-18 00:00:00",
+                "samplingts": 1642521600,
+                "samplingtype": 5,
+                "settledate": "2022-01-20 00:00:00",
+                "statuses": "",
+                "symbol": "cn.510300",
+                "tip": "",
+                "updated_at": "2026-10-15T04:40:06.682Z"
+              }
+            },
+            {
+              "_id": "6acf5c5ad4631067f02fd62b",
+              "ann_date": "20210111",
+              "base_year": "20210115",
+              "date": "2021-01-18",
+              "div_cash": 0.072,
+              "div_proc": "实施",
+              "ex_date": "20210118",
+              "mk": "cn",
+              "pay_date": "20210121",
+              "record_date": "20210115",
+              "statement": {
+                "accountingstandard": "",
+                "annual": 2021,
+                "created_at": "2026-10-15T04:40:06.682Z",
+                "currency": "",
+                "currencyname": "",
+                "exchange": "",
+                "fiscalyear": "",
+                "monthnum": 0,
+                "orgcode": "",
+                "orgtype": 0,
+                "orgtypename": "",
+                "quotename": "华泰柏瑞沪深300ETF",
+                "sampling": "D018",
+                "samplingend": "2021-01-19 00:00:00",
+                "samplingname": "2021-01-18",
+                "samplingstart": "2021-01-17 00:00:00",
+                "samplingts": 1610899200,
+                "samplingtype": 5,
+                "settledate": "2021-01-19 00:00:00",
+                "statuses": "",
+                "symbol": "cn.510300",
+                "tip": "",
+                "updated_at": "2026-10-15T04:40:06.682Z"
+              }
+            }
+          ],
+          "freshness": {
+            "nav_date": "2026-12-08",
+            "note": "净值/份额 22:30 后日更；规模与持仓按季披露；无分钟线",
+            "portfolio_end_date": "2026-09-30",
+            "quote_date": "2026-12-08",
+            "share_date": "2026-12-04"
+          },
+          "kind": "etf",
+          "nav": {
+            "accum_nav": 1.8435,
+            "adj_nav": 1.919981,
+            "date": "2026-12-08",
+            "net_asset": 94872180000.0,
+            "net_asset_date": "2026-06-30",
+            "unit_nav": 4.0896
+          },
+          "portfolio": {
+            "date": "2026-09-30",
+            "holdings": [
+              {
+                "amount": 4706344,
+                "code": "300308",
+                "mkv": 38.048,
+                "ratio": 0.0366,
+                "ts_code": "300308.SZ"
+              },
+              {
+                "amount": 2627369,
+                "code": "600519",
+                "mkv": 33.0686,
+                "ratio": 0.0318,
+                "ts_code": "600519.SH"
+              },
+              {
+                "amount": 11112950,
+                "code": "300750",
+                "mkv": 32.3509,
+                "ratio": 0.0311,
+                "ts_code": "300750.SZ"
+              },
+              {
+                "amount": 44797247,
+                "code": "601318",
+                "mkv": 23.8725,
+                "ratio": 0.023,
+                "ts_code": "601318.SH"
+              },
+              {
+                "amount": 5864205,
+                "code": "300502",
+                "mkv": 22.8118,
+                "ratio": 0.022000000000000002,
+                "ts_code": "300502.SZ"
+              },
+              {
+                "amount": 52009993,
+                "code": "600036",
+                "mkv": 21.4593,
+                "ratio": 0.0207,
+                "ts_code": "600036.SH"
+              }
+            ],
+            "period": "2026-09-30"
+          },
+          "premium": {
+            "close": 4.088,
+            "nav_date": "2026-12-08",
+            "premium_pct": -0.000391,
+            "quote_date": "2026-12-08",
+            "unit_nav": 4.0896
+          },
+          "profile": {
+            "benchmark": "沪深300指数×100%",
+            "c_fee": 0.05,
+            "custodian": "中国工商银行股份有限公司",
+            "exchange": "sh",
+            "found_date": "2012-05-04",
+            "fund_type": "股票型",
+            "invest_type": "被动指数型",
+            "issue_amount": 329.6863,
+            "listingdate": "2012-05-28",
+            "m_fee": 0.15,
+            "management": "华泰柏瑞基金管理有限公司",
+            "p_value": 1,
+            "quotename": "华泰柏瑞沪深300ETF",
+            "short_name": "沪深300ETF",
+            "stocktype": "ETF",
+            "symbol": "510300"
+          },
+          "quote": {
+            "chg": 0.025000000000000355,
+            "close": 4.088,
+            "date": "2026-12-08",
+            "percent": 0.6153
+          },
+          "share": {
+            "date": "2026-12-04",
+            "fd_share": 57934390000.0
+          },
+          "symbol": "510300",
+          "view": "card"
+        },
+        "meta": {
+          "view": "card",
+          "mode": "latest"
+        }
+      }
+    },
+    {
+      "key": "etf.div",
+      "kwargs": {
+        "symbol": "510300"
+      },
+      "ec": 1232.0,
+      "captured_at": "2026-12-09",
+      "shape_fp": "683bbab06c79",
+      "result": {
+        "ok": true,
+        "as_of": "2026-01-19",
+        "data": {
+          "n": 14,
+          "rows": [
+            {
+              "_id": "6acf5c5ad4631067f02fd63a",
+              "ann_date": "20260112",
+              "base_year": "20260116",
+              "date": "2026-01-19",
+              "div_cash": 0.123,
+              "div_proc": "实施",
+              "ex_date": "20260119",
+              "mk": "cn",
+              "pay_date": "20260127",
+              "record_date": "20260116",
+              "statement": {
+                "accountingstandard": "",
+                "annual": 2026,
+                "created_at": "2026-10-15T04:40:06.685Z",
+                "currency": "",
+                "currencyname": "",
+                "exchange": "",
+                "fiscalyear": "",
+                "monthnum": 0,
+                "orgcode": "",
+                "orgtype": 0,
+                "orgtypename": "",
+                "quotename": "华泰柏瑞沪深300ETF",
+                "sampling": "D019",
+                "samplingend": "2026-01-20 00:00:00",
+                "samplingname": "2026-01-19",
+                "samplingstart": "2026-01-18 00:00:00",
+                "samplingts": 1768752000,
+                "samplingtype": 5,
+                "settledate": "2026-01-20 00:00:00",
+                "statuses": "",
+                "symbol": "cn.510300",
+                "tip": "",
+                "updated_at": "2026-10-15T04:40:06.685Z"
+              }
+            },
+            {
+              "_id": "6acf5c5ad4631067f02fd637",
+              "ann_date": "20250611",
+              "base_year": "20250617",
+              "date": "2025-06-18",
+              "div_cash": 0.088,
+              "div_proc": "实施",
+              "ex_date": "20250618",
+              "mk": "cn",
+              "pay_date": "20250627",
+              "record_date": "20250617",
+              "statement": {
+                "accountingstandard": "",
+                "annual": 2025,
+                "created_at": "2026-10-15T04:40:06.684Z",
+                "currency": "",
+                "currencyname": "",
+                "exchange": "",
+                "fiscalyear": "",
+                "monthnum": 0,
+                "orgcode": "",
+                "orgtype": 0,
+                "orgtypename": "",
+                "quotename": "华泰柏瑞沪深300ETF",
+                "sampling": "D169",
+                "samplingend": "2025-06-19 00:00:00",
+                "samplingname": "2025-06-18",
+                "samplingstart": "2025-06-17 00:00:00",
+                "samplingts": 1750176000,
+                "samplingtype": 5,
+                "settledate": "2025-06-19 00:00:00",
+                "statuses": "",
+                "symbol": "cn.510300",
+                "tip": "",
+                "updated_at": "2026-10-15T04:40:06.684Z"
+              }
+            },
+            {
+              "_id": "6acf5c5ad4631067f02fd634",
+              "ann_date": "20240111",
+              "base_year": "20240117",
+              "date": "2024-01-18",
+              "div_cash": 0.069,
+              "div_proc": "实施",
+              "ex_date": "20240118",
+              "mk": "cn",
+              "pay_date": "20240123",
+              "record_date": "20240117",
+              "statement": {
+                "accountingstandard": "",
+                "annual": 2024,
+                "created_at": "2026-10-15T04:40:06.683Z",
+                "currency": "",
+                "currencyname": "",
+                "exchange": "",
+                "fiscalyear": "",
+                "monthnum": 0,
+                "orgcode": "",
+                "orgtype": 0,
+                "orgtypename": "",
+                "quotename": "华泰柏瑞沪深300ETF",
+                "sampling": "D018",
+                "samplingend": "2024-01-19 00:00:00",
+                "samplingname": "2024-01-18",
+                "samplingstart": "2024-01-17 00:00:00",
+                "samplingts": 1705507200,
+                "samplingtype": 5,
+                "settledate": "2024-01-19 00:00:00",
+                "statuses": "",
+                "symbol": "cn.510300",
+                "tip": "",
+                "updated_at": "2026-10-15T04:40:06.683Z"
+              }
+            },
+            {
+              "_id": "6acf5c5ad4631067f02fd631",
+              "ann_date": "20230109",
+              "base_year": "20230113",
+              "date": "2023-01-16",
+              "div_cash": 0.064,
+              "div_proc": "实施",
+              "ex_date": "20230116",
+              "mk": "cn",
+              "pay_date": "20230119",
+              "record_date": "20230113",
+              "statement": {
+                "accountingstandard": "",
+                "annual": 2023,
+                "created_at": "2026-10-15T04:40:06.683Z",
+                "currency": "",
+                "currencyname": "",
+                "exchange": "",
+                "fiscalyear": "",
+                "monthnum": 0,
+                "orgcode": "",
+                "orgtype": 0,
+                "orgtypename": "",
+                "quotename": "华泰柏瑞沪深300ETF",
+                "sampling": "D016",
+                "samplingend": "2023-01-17 00:00:00",
+                "samplingname": "2023-01-16",
+                "samplingstart": "2023-01-15 00:00:00",
+                "samplingts": 1673798400,
+                "samplingtype": 5,
+                "settledate": "2023-01-17 00:00:00",
+                "statuses": "",
+                "symbol": "cn.510300",
+                "tip": "",
+                "updated_at": "2026-10-15T04:40:06.683Z"
+              }
+            },
+            {
+              "_id": "6acf5c5ad4631067f02fd62e",
+              "ann_date": "20220112",
+              "base_year": "20220118",
+              "date": "2022-01-19",
+              "div_cash": 0.075,
+              "div_proc": "实施",
+              "ex_date": "20220119",
+              "mk": "cn",
+              "pay_date": "20220124",
+              "record_date": "20220118",
+              "statement": {
+                "accountingstandard": "",
+                "annual": 2022,
+                "created_at": "2026-10-15T04:40:06.682Z",
+                "currency": "",
+                "currencyname": "",
+                "exchange": "",
+                "fiscalyear": "",
+                "monthnum": 0,
+                "orgcode": "",
+                "orgtype": 0,
+                "orgtypename": "",
+                "quotename": "华泰柏瑞沪深300ETF",
+                "sampling": "D019",
+                "samplingend": "2022-01-20 00:00:00",
+                "samplingname": "2022-01-19",
+                "samplingstart": "2022-01-18 00:00:00",
+                "samplingts": 1642521600,
+                "samplingtype": 5,
+                "settledate": "2022-01-20 00:00:00",
+                "statuses": "",
+                "symbol": "cn.510300",
+                "tip": "",
+                "updated_at": "2026-10-15T04:40:06.682Z"
+              }
+            },
+            {
+              "_id": "6acf5c5ad4631067f02fd62b",
+              "ann_date": "20210111",
+              "base_year": "20210115",
+              "date": "2021-01-18",
+              "div_cash": 0.072,
+              "div_proc": "实施",
+              "ex_date": "20210118",
+              "mk": "cn",
+              "pay_date": "20210121",
+              "record_date": "20210115",
+              "statement": {
+                "accountingstandard": "",
+                "annual": 2021,
+                "created_at": "2026-10-15T04:40:06.682Z",
+                "currency": "",
+                "currencyname": "",
+                "exchange": "",
+                "fiscalyear": "",
+                "monthnum": 0,
+                "orgcode": "",
+                "orgtype": 0,
+                "orgtypename": "",
+                "quotename": "华泰柏瑞沪深300ETF",
+                "sampling": "D018",
+                "samplingend": "2021-01-19 00:00:00",
+                "samplingname": "2021-01-18",
+                "samplingstart": "2021-01-17 00:00:00",
+                "samplingts": 1610899200,
+                "samplingtype": 5,
+                "settledate": "2021-01-19 00:00:00",
+                "statuses": "",
+                "symbol": "cn.510300",
+                "tip": "",
+                "updated_at": "2026-10-15T04:40:06.682Z"
+              }
+            }
+          ],
+          "symbol": "510300",
+          "view": "div"
+        },
+        "meta": {
+          "view": "div",
+          "mode": "latest"
+        }
+      }
+    },
+    {
+      "key": "etf.nav",
+      "kwargs": {
+        "symbol": "510300"
+      },
+      "ec": 1321.0,
+      "captured_at": "2026-12-09",
+      "shape_fp": "683bbab06c79",
+      "result": {
+        "ok": true,
+        "as_of": "2026-12-08",
+        "data": {
+          "latest": {
+            "_id": "6b18ac33c9f592f10b5ba55b",
+            "accum_div": 0.01,
+            "accum_nav": 1.8435,
+            "adj_nav": 1.919981,
+            "date": "2026-12-08",
+            "mk": "cn",
+            "net_asset": null,
+            "statement": {
+              "accountingstandard": "",
+              "annual": 2026,
+              "created_at": "2026-12-09T02:36:43.675Z",
+              "currency": "",
+              "currencyname": "",
+              "exchange": "",
+              "fiscalyear": "",
+              "monthnum": 0,
+              "orgcode": "",
+              "orgtype": 0,
+              "orgtypename": "",
+              "quotename": "华泰柏瑞沪深300ETF",
+              "sampling": "D342",
+              "samplingend": "2026-12-09 00:00:00",
+              "samplingname": "2026-12-08",
+              "samplingstart": "2026-12-07 00:00:00",
+              "samplingts": 1796659200,
+              "samplingtype": 5,
+              "settledate": "2026-12-09 00:00:00",
+              "statuses": "",
+              "symbol": "cn.510300",
+              "tip": "",
+              "updated_at": "2026-12-09T02:36:43.675Z"
+            },
+            "unit_nav": 4.0896
+          },
+          "net_asset": {
+            "date": "2026-06-30",
+            "net_asset": 94872180000.0
+          },
+          "symbol": "510300",
+          "view": "nav"
+        },
+        "meta": {
+          "view": "nav",
+          "mode": "latest"
+        }
+      }
+    },
+    {
+      "key": "etf.portfolio",
+      "kwargs": {
+        "symbol": "510300"
+      },
+      "ec": 1236.0,
+      "captured_at": "2026-12-09",
+      "shape_fp": "683bbab06c79",
+      "result": {
+        "ok": true,
+        "as_of": "2026-09-30",
+        "data": {
+          "ann_date": "20261027",
+          "date": "2026-09-30",
+          "holdings": [
+            {
+              "amount": 4706344,
+              "code": "300308",
+              "mkv": 38.048,
+              "ratio": 0.0366,
+              "ts_code": "300308.SZ"
+            },
+            {
+              "amount": 2627369,
+              "code": "600519",
+              "mkv": 33.0686,
+              "ratio": 0.0318,
+              "ts_code": "600519.SH"
+            },
+            {
+              "amount": 11112950,
+              "code": "300750",
+              "mkv": 32.3509,
+              "ratio": 0.0311,
+              "ts_code": "300750.SZ"
+            },
+            {
+              "amount": 44797247,
+              "code": "601318",
+              "mkv": 23.8725,
+              "ratio": 0.023,
+              "ts_code": "601318.SH"
+            },
+            {
+              "amount": 5864205,
+              "code": "300502",
+              "mkv": 22.8118,
+              "ratio": 0.022000000000000002,
+              "ts_code": "300502.SZ"
+            },
+            {
+              "amount": 52009993,
+              "code": "600036",
+              "mkv": 21.4593,
+              "ratio": 0.0207,
+              "ts_code": "600036.SH"
+            }
+          ],
+          "period": "2026-09-30",
+          "symbol": "510300",
+          "view": "portfolio"
+        },
+        "meta": {
+          "view": "portfolio",
+          "mode": "latest"
+        }
+      }
+    },
+    {
+      "key": "etf.premium",
+      "kwargs": {
+        "symbol": "510300"
+      },
+      "ec": 1366.0,
+      "captured_at": "2026-12-09",
+      "shape_fp": "683bbab06c79",
+      "result": {
+        "ok": true,
+        "as_of": "2026-12-08",
+        "data": {
+          "close": 4.088,
+          "nav_date": "2026-12-08",
+          "premium_pct": -0.000391,
+          "quote_date": "2026-12-08",
+          "symbol": "510300",
+          "unit_nav": 4.0896,
+          "view": "premium"
+        },
+        "meta": {
+          "view": "premium",
+          "mode": "latest"
+        }
+      }
+    },
+    {
+      "key": "etf.profile",
+      "kwargs": {
+        "symbol": "510300"
+      },
+      "ec": 1299.0,
+      "captured_at": "2026-12-09",
+      "shape_fp": "683bbab06c79",
+      "result": {
+        "ok": true,
+        "as_of": "",
+        "data": {
+          "profile": {
+            "benchmark": "沪深300指数×100%",
+            "c_fee": 0.05,
+            "custodian": "中国工商银行股份有限公司",
+            "exchange": "sh",
+            "found_date": "2012-05-04",
+            "fund_type": "股票型",
+            "invest_type": "被动指数型",
+            "issue_amount": 329.6863,
+            "listingdate": "2012-05-28",
+            "m_fee": 0.15,
+            "management": "华泰柏瑞基金管理有限公司",
+            "p_value": 1,
+            "quotename": "华泰柏瑞沪深300ETF",
+            "short_name": "沪深300ETF",
+            "stocktype": "ETF",
+            "symbol": "510300"
+          },
+          "symbol": "510300",
+          "view": "profile"
+        },
+        "meta": {
+          "view": "profile",
+          "mode": "latest"
+        }
+      }
+    },
+    {
+      "key": "etf.rank",
+      "kwargs": {
+        "symbol": "510300",
+        "limit": 10
+      },
+      "ec": 1250.0,
+      "captured_at": "2026-12-09",
+      "shape_fp": "683bbab06c79",
+      "result": {
+        "ok": true,
+        "as_of": "2026-12-04",
+        "data": {
+          "asof": "2026-12-04",
+          "avg_amount": 76.8215,
+          "chg_m1": -0.022799999999999997,
+          "chg_m3": -0.11710000000000001,
+          "chg_w1": -0.0197,
+          "flow_20": 1378.7089,
+          "net_asset": 106879400000.00002,
+          "premium_mean": -0.000521,
+          "symbol": "510300",
+          "view": "etf_rank"
+        },
+        "meta": {
+          "view": "rank",
+          "mode": "latest"
+        }
+      }
+    },
+    {
+      "key": "etf.share",
+      "kwargs": {
+        "symbol": "510300"
+      },
+      "ec": 1230.0,
+      "captured_at": "2026-12-09",
+      "shape_fp": "683bbab06c79",
+      "result": {
+        "ok": true,
+        "as_of": "2026-12-04",
+        "data": {
+          "date": "2026-12-04",
+          "fd_share": 57934390000.0,
+          "symbol": "510300",
+          "view": "share"
+        },
+        "meta": {
+          "view": "share",
+          "mode": "latest"
+        }
+      }
     }
   ]
 }

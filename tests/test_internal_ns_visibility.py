@@ -49,8 +49,7 @@ def test_rptdom_is_publicly_reachable():
     """公开面四通：属性直达 / dir / cat.search / doc_hidden。"""
     from wmshare.client import Client
 
-    ext = _introspect()
-    cat = wmshare.load()
+    cat = wmshare.load()  # ext 已随 4.25.0 前的编辑失去使用点（F841）；_introspect 无副作用，直呼行删除
     cli = Client(base_url="https://t", client_id="cid", client_secret="sec",
                  catalog=cat, allow_custom_host=True)
 
@@ -86,8 +85,8 @@ def test_friendly_statements_facade_is_intact():
 
 def test_catalog_contract_still_backs_every_facade_method():
     """门面委托的每个 underlying 在随包目录里必须可查（rptdom 前缀）。"""
-    ext = _introspect()
     cat = wmshare.load()
+    ext = _introspect()
     for _, ns, method, _, underlying in FRIENDLY_INDEX:
         if ns != "statements":
             continue
