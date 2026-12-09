@@ -223,7 +223,7 @@ K 线尤其不要一次拉很久：全史回拉一只票就是数十万 EC，全
 | 补最新一根 | `cli.kline.last(sym)` / `cli.kline.snapshot([...])` | 列表 ≥3 票自动走批量原生接口 |
 | 补区间缺口 | `cli.kline.bars(sym, begin=, end=)` | 自动分页，只为缺口付费 |
 | 当日盘中分时 | `cli.kline.min1(sym)` | 单票当日，含采样 OHLC |
-| 历史分时回看 | `cli.kline.min_bars(sym, day=)` | 单票单日一包；最近 5 日回补 OHLC，更早 close+累计量额 |
+| 历史分时回看 | `cli.kline.min_bars(sym, day=)` | 单票单日一包；CN 最近 5 日回补 OHLC，HK/US 与更早档为 close+累计量额 |
 | 全史回拉 | 仅回测/研究确需 | **先 `cost_estimate` 再取** |
 
 三条纪律：① 日更不要重拉大窗口（补最新一根用 `last`/`snapshot`）；② 多标的走

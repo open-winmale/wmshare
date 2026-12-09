@@ -20142,7 +20142,7 @@
             "A股/港股/美股的当日分时",
             "场内 ETF 的当日分时"
           ],
-          "boundary": "历史某日分时用 cli.kline.min_bars（≈420~912 EC/票/日；最近 5 日会回补精确 OHLC/缺口）；本接口单票单次实测 ≈63,726 EC（2026-12-01），全市场遍历勿用；实时 OHLC 为 15s/5s 采样值（quality=sampled），不是交易所完整 bar。"
+          "boundary": "历史某日分时用 cli.kline.min_bars（≈420~912 EC/票/日；CN 最近 5 日会回补精确 OHLC/缺口，HK/US 历史档当前仅 seal）；本接口单票单次实测 ≈63,726 EC（2026-12-01），全市场遍历勿用；实时 OHLC 为 15s/5s 采样值（quality=sampled/sealed），不是交易所完整 bar。"
         },
         {
           "name": "kline.query_min1_live_meta",
@@ -20193,7 +20193,7 @@
         },
         {
           "name": "kline.query_min_bars",
-          "cn": "历史分钟分时（seal 档 + 最近 5 日 OHLC/缺口回补）",
+          "cn": "历史分钟分时（seal 档 + CN 最近 5 日 OHLC/缺口回补）",
           "layer": "L0",
           "internal": false,
           "units": {
@@ -20353,7 +20353,7 @@
             "ETF/指数/可转债历史分时",
             "要精确的分钟 OHLC 而不是采样值"
           ],
-          "boundary": "当日盘中分时用 cli.kline.min1；本接口是收盘后 seal 档，读窗口 120 自然日（窗外/未 seal 返回空）；最近 5 个交易日会按需回补精确 OHLC/缺口（CN 优先公开 1m 源，港美/指数/转债走 trends2 源），更早只有 close+累计量额。"
+          "boundary": "当日盘中分时用 cli.kline.min1；本接口是收盘后 seal 档，读窗口 120 自然日（窗外/未 seal 返回空）；仅 CN 最近 5 个交易日按需回补精确 OHLC/缺口（公开 1m 源优先）；HK/US 当前只有 seal 档 close+累计量额，OHLC 回补因源出口受限暂不承诺；指数/转债按源可用性。"
         },
         {
           "name": "kline.trades_today",
