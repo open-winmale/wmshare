@@ -8,6 +8,17 @@
     <lastBuildDate>Thu, 10 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.32.1 (2026-12-10)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.32.1</link>
+      <guid isPermaLink="false">wmshare:4.32.1</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Changed
+- **`margin.leverage` measured 成本档入包**（实测 2026-12-10 live 600900： 20 行 9,908 EC / 60 行 18,831 EC ≈ 每行 223 + 固定底价；成本主体是分母侧 日频网格 `$MV_FREE` 逐日对齐，非两融行数）。从 `_COST_NONE_DEBT` 出账， 新增 `test_margin_leverage_measured_tiers_scale_with_days` 守住「随 days 缩放」。 样本同批拍摄（`api_pack_samples` 286/286）。
+
+Fixed
+- **`statements.balance/income/cashflow/indicators` 的 `cn` 列未替换成中文名**： 4.32.0 引入的 `_statement_cn_map` 有两处缺陷——① 从门面的 `Session` 对象取 `catalog`（Session 没有该属性，异常被降级吞掉 → 空映射）；② 把门面 `kind` （`balance`/`income`/`cashflow`/`indicators`）直接当注册表 `statement` （`bs`/`is`/`cf`/`kf`）传，`composite_cn_map` 恒返回空。两处都表现为 「cn 静默退回键名回显」，用户看到的仍是 `totalEquity` 而不是「所有者权益合计」。 现改为走 `wmshare.load()` + kind→statement 映射；补两条回归守卫 （`test_statement_cn_map_kind_to_registry_statement` / `test_apply_statement_cn_replaces_key_echo`）。</description>
+    </item>
+    <item>
       <title>wmshare 4.32.0 (2026-12-10)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.32.0</link>
       <guid isPermaLink="false">wmshare:4.32.0</guid>
@@ -348,23 +359,6 @@ Changed
 
 Changed
 - 服务端估值趋势缓存 v1→v2（`m_valtrend_series`，周频 base 行 3 列→4 列）， 由既有 cron 网格逐键重建；未预热键读侧回退 v1 旧缓存，`cache_v=1` 显式标注。</description>
-    </item>
-    <item>
-      <title>wmshare 4.18.0 (2026-12-05)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.18.0</link>
-      <guid isPermaLink="false">wmshare:4.18.0</guid>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **`board.highlow` indicator 扩 8 值**：4 档窗口 × 新高/新低。240 窗口要求上市满 240 个交易日（上游聚合在历史不足时会用可用 bar 凑，故新增 `$PRICE_POSITION_240_LAST` 带「满 240 根」count 门闩，不足自动落榜）；`window` 返回 20d/60d/90d/240d。
-- 平台指标 `$PRICE_POSITION_240/_LAST`、`$KLINE_BARS_240`（近 240 根日K 可用数）。
-
-Changed
-- `hi52w/lo52w/hi250/lo250` 的拒绝文案改为指向 `hi240/lo240`（仍 `UsageError(params)`）。
-- 查询索引新增 `$PRICE_POSITION_240_LAST` 列，随每日 EOD leftover_rest 刷新 （同 MA120_LAST 路径，非一次性物化）。
-- `position` 行值统一 FLOAT 归一（上游偶发把 0 写成字符串 &quot;0&quot; 的 P3 类型抖动收口， nil 保 nil）。
-
-Fixed
-- `board.highlow` 60 日榜在极少数行上 position 漏进行表（类型抖动）已随上一条归一一并修复。</description>
     </item>
   </channel>
 </rss>

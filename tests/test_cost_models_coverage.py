@@ -29,10 +29,7 @@ _COST_NONE_DEBT = frozenset({
     "moneyflow.live", "screener.screen_limit_up", "screener.screen_limit_down", "screener.screen_above_ma20", "screener.screen_ma60_up", "screener.screen_breakout_ma20",
     "screener.screen_momentum_20d", "screener.screen_pullback_20d", "screener.screen_volume_spike", "screener.index_breadth_summary", "screener.index_breadth_bins", "screener.index_breadth_bin_industries",
     "screener.index_top_movers", "margin.query",
-    # 4.31.0 margin.leverage：上游 sys/margin/leverage.xs 新增面，随脚本仓
-    # 部署后实测补档（口径=两融骨架 + 日频网格，成本随 days 线性）。部署前
-    # 不编造数字——这是 _COST_NONE_DEBT 的既有语义（存量欠账账本）。
-    "margin.leverage",
+    # 4.32.0 margin.leverage 已实测补档（20 行 9,908 / 60 行 18,831 EC），出账
     "calendar.is_open", "calendar.next", "cbond.latest_quotes",
     "cbond.of_stock", "cbond.call_hits", "cbond.kline_window", "cbond.bars", "cbond.universe_codes", "index.keys",
     "index.members", "index.weights", "index.valuation", "index.universe_keys", "stocks.list",
@@ -72,6 +69,17 @@ def test_estimate_cost_none_only_shrinks():
         f"新接口缺成本档位（先生产 probe 实测再补 client.estimate_cost 分支，"
         f"model=measured；确认无参数化模型也应给出点档）：{sorted(unexpected)}"
     )
+
+
+def test_margin_leverage_measured_tiers_scale_with_days():
+    """4.32.0：margin.leverage 实测档随 days 缩放（20 行实测 9,908 / 60 行 18,831）。"""
+    r20 = estimate_cost("margin.leverage", {"days": 20})
+    assert r20["model"] == "measured"
+    assert r20["ec_lo"] <= 9_908 <= r20["ec_hi"], f"20 行实测值应落在档内：{r20}"
+    r60 = estimate_cost("margin.leverage", {"days": 60})
+    assert r60["ec_lo"] <= 18_831 <= r60["ec_hi"], f"60 行实测值应落在档内：{r60}"
+    # 必须随 days 单调增（不是常数档）
+    assert r60["ec_lo"] > r20["ec_lo"] and r60["ec_hi"] > r20["ec_hi"]
 
 
 def test_measured_tiers_are_honest():

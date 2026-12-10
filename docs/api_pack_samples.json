@@ -4,9 +4,9 @@
   "provenance": {
     "captured_at": "2026-12-10",
     "credentials": "maintainer",
-    "total_ec": 5416004.0,
-    "ok": 285,
-    "total": 285,
+    "total_ec": 5509295.0,
+    "ok": 286,
+    "total": 286,
     "sandbox_blocked": 0
   },
   "samples": [
@@ -21977,6 +21977,65 @@
           "total_mv": 47128924675.68,
           "turnover_ratio": 0.1192,
           "up_stat": "2/4"
+        }
+      ]
+    },
+    {
+      "key": "margin.leverage",
+      "kwargs": {
+        "symbol": "600519"
+      },
+      "ec": 93291.0,
+      "captured_at": "2026-12-10",
+      "shape_fp": "5863e1fe7445",
+      "result": [
+        {
+          "amount": 5679880937.0,
+          "close": 1481.06,
+          "date": "2026-12-01",
+          "fin_balance": 14451232459,
+          "float_mv": 1851445855977.0598,
+          "leverage_ratio": 0.007805376761273788
+        },
+        {
+          "amount": 5897556354.0,
+          "close": 1481.78,
+          "date": "2026-12-02",
+          "fin_balance": 14741772854,
+          "float_mv": 1852345914729.78,
+          "leverage_ratio": 0.007958434079063752
+        },
+        {
+          "amount": 4403979322.0,
+          "close": 1485.0,
+          "date": "2026-12-03",
+          "fin_balance": 14696809923,
+          "float_mv": 1856371177485.0,
+          "leverage_ratio": 0.007916956533935818
+        },
+        {
+          "amount": 8658151399.0,
+          "close": 1513.0,
+          "date": "2026-12-04",
+          "fin_balance": 14430769948,
+          "float_mv": 1891373462313.0,
+          "leverage_ratio": 0.007629783453952194
+        },
+        {
+          "amount": 6585975168.0,
+          "close": 1532.88,
+          "date": "2026-12-07",
+          "fin_balance": 14613165674,
+          "float_mv": 1916225084540.8801,
+          "leverage_ratio": 0.007626017314923761
+        },
+        {
+          "amount": 6113999599.0,
+          "close": 1502.0,
+          "date": "2026-12-08",
+          "fin_balance": 14753580477,
+          "float_mv": 1877622564702.0,
+          "leverage_ratio": 0.007857585839857842
         }
       ]
     }

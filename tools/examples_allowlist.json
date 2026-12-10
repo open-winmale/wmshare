@@ -195,6 +195,5 @@
  "intl.query_delisted:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
  "intl.query_etf_list:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
  "info.profile:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
- "statements.fields:sample_missing": "零 EC 离线元数据面（读随包 statements_fields.yaml），无网络请求、无拍摄样本",
- "margin.leverage:sample_missing": "4.31.0 新面：上游 sys/margin/leverage.xs 待 script 仓部署后补拍（部署前不自造样本）"
+ "statements.fields:sample_missing": "零 EC 离线元数据面（读随包 statements_fields.yaml），无网络请求、无拍摄样本"
 }

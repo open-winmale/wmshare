@@ -9,6 +9,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.32.1] - 2026-12-10
+
+**补丁：财报透视 cn 中文名真正生效 + margin.leverage 实测成本档入包**
+
+### Fixed
+
+- **`statements.balance/income/cashflow/indicators` 的 `cn` 列未替换成中文名**：
+  4.32.0 引入的 `_statement_cn_map` 有两处缺陷——① 从门面的 `Session` 对象取
+  `catalog`（Session 没有该属性，异常被降级吞掉 → 空映射）；② 把门面 `kind`
+  （`balance`/`income`/`cashflow`/`indicators`）直接当注册表 `statement`
+  （`bs`/`is`/`cf`/`kf`）传，`composite_cn_map` 恒返回空。两处都表现为
+  「cn 静默退回键名回显」，用户看到的仍是 `totalEquity` 而不是「所有者权益合计」。
+  现改为走 `wmshare.load()` + kind→statement 映射；补两条回归守卫
+  （`test_statement_cn_map_kind_to_registry_statement` /
+  `test_apply_statement_cn_replaces_key_echo`）。
+
+### Changed
+
+- **`margin.leverage` measured 成本档入包**（实测 2026-12-10 live 600900：
+  20 行 9,908 EC / 60 行 18,831 EC ≈ 每行 223 + 固定底价；成本主体是分母侧
+  日频网格 `$MV_FREE` 逐日对齐，非两融行数）。从 `_COST_NONE_DEBT` 出账，
+  新增 `test_margin_leverage_measured_tiers_scale_with_days` 守住「随 days 缩放」。
+  样本同批拍摄（`api_pack_samples` 286/286）。
+
 ## [4.32.0] - 2026-12-10
 
 **接口/文档质量整改批：valid 家族收缩、时间参数全库补齐、在线测试全覆盖、财报科目中文名、目录对标 Datayes 九章重构**

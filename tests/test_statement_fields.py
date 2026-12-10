@@ -259,6 +259,41 @@ def test_facade_units_no_conversion_on_statements() -> None:
     assert out["cn"] != out["k"], "cn 必须是真中文名，不得回显键名"
 
 
+def test_statement_cn_map_kind_to_registry_statement() -> None:
+    """门面 kind（balance/income/cashflow/indicators）必须映射到注册表 statement（bs/is/cf/kf）。
+
+    回归守卫（2026-12-10 实锤）：曾把 kind 直接当 statement 传，`composite_cn_map("balance")`
+    返回空 map，透视行的 cn 静默退回键名回显——用户看到的还是 totalEquity。
+    """
+    from wmshare.catalog import load
+    from wmshare.statements_adapter import StatementsAdapter
+
+    a = StatementsAdapter(load())
+    for kind, stmt in (("balance", "bs"), ("income", "is"),
+                       ("cashflow", "cf"), ("indicators", "kf")):
+        assert a.composite_cn_map(stmt), f"注册表 statement={stmt} 应非空"
+        assert not a.composite_cn_map(kind), (
+            f"kind={kind} 不应直接命中（须走映射）——映射假设被打破")
+
+
+def test_apply_statement_cn_replaces_key_echo() -> None:
+    """_apply_statement_cn 只在 cn == k（键名回显）时替换，不覆盖已有真名。"""
+    from wmshare.api import _apply_statement_cn
+
+    cn_map = {"totalEquity": "所有者权益合计"}
+    row = {"k": "totalEquity", "cn": "totalEquity"}
+    _apply_statement_cn(row, cn_map)
+    assert row["cn"] == "所有者权益合计"
+    # 已有真名不覆盖
+    row2 = {"k": "totalEquity", "cn": "自定义名"}
+    _apply_statement_cn(row2, cn_map)
+    assert row2["cn"] == "自定义名"
+    # 未命中保持键名
+    row3 = {"k": "unknownKey", "cn": "unknownKey"}
+    _apply_statement_cn(row3, cn_map)
+    assert row3["cn"] == "unknownKey"
+
+
 def test_facade_units_note_card_untouched() -> None:
     card = {"code": "IO", "sections": [{"rows": [{"c1": "8,000,000,000.00"}],
                                         "unit_note": "元", "unit_scale": 1}]}

@@ -330,11 +330,19 @@ def _covers_dates(left: Any, right: Any) -> bool:
 
 
 def _statement_cn_map(client: Any, kind: str) -> dict[str, str]:
-    """该表 composite 键 → 中文名（注册表料源；失败返回空映射，不阻断开数）。"""
+    """该表 composite 键 → 中文名（注册表料源；失败返回空映射，不阻断开数）。
+
+    注意 ``client`` 在门面里是 ``Session``（没有 ``catalog`` 属性）——不能从
+    它取目录，必须走 ``wmshare.load()``（随包注册表，进程内缓存）。
+    """
     try:
+        from wmshare.catalog import load as _load_catalog
         from wmshare.statements_adapter import StatementsAdapter
 
-        return StatementsAdapter(client.catalog if client else None).composite_cn_map(kind)
+        # 门面 kind（balance/income/cashflow/indicators）↔ 注册表 statement（bs/is/cf/kf）
+        stmt = {"balance": "bs", "income": "is", "cashflow": "cf",
+                "indicators": "kf"}.get(str(kind), str(kind))
+        return StatementsAdapter(_load_catalog()).composite_cn_map(stmt)
     except Exception:
         return {}
 

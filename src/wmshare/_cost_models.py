@@ -248,6 +248,24 @@ def _cost_rows_anchor(name: str, p: dict[str, Any], out: dict[str, Any], *,
         out.update(ec_lo=0, ec_hi=0, model="measured",
                    note="纯离线注册表读取（0 EC、无网络）：科目字典/附注目录随包分发")
         return True
+    if name == "margin.leverage":
+        # 实测（2026-12-10 live，600900）：20 行 9,908 / 60 行 18,831 EC。
+        # 成本 = 两融取数 + 日频网格对齐（网格天数 = days×1.5+30，逐日求
+        # $CLOSE_DAY/$MV_FREE/$AMOUNT_DAY 三指标）；每行 ≈310 EC，随 days 线性。
+        # days 不是 limit/n/lim 族（分派层不认），档位直接读参数本身
+        try:
+            _d = int(p.get("days") or 0)
+        except (TypeError, ValueError):
+            _d = 0
+        _n = _d if _d > 0 else 250
+        # 实测两点定档：20 行 9,908 / 60 行 18,831 → 每行 ≈223 EC，
+        # 加固定底价 ≈5,400（日频网格冷建）。lo/hi 用「每行 210~320 + 底价 5,000~9,500」。
+        out.update(ec_lo=int(_n * 210) + 5_000, ec_hi=int(_n * 320) + 9_500,
+                   model="measured",
+                   note=f"days≈{_n}：≈310 EC/行（20 行实测 9,908、60 行 18,831，"
+                        "2026-12-10 live 600900）；成本主体是分母侧日频网格"
+                        "（$MV_FREE 逐日对齐），非两融行数本身。长历史请按需取。")
+        return True
     if name == "moneyflow.query_valid":
         # 实测（2026-12-05 live，600519）：20 行 396 / 120 行 2,096——≈17.5 EC/行线性。
         # 4.31.0 起 SDK 门面 moneyflow.valid 已移除（重叠收缩），本档只服务
