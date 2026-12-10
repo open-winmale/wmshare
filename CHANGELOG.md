@@ -78,6 +78,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `extract_from_scripts` 发布白名单补 `financing`/`limitlist` 两 ns（in_scope
   暴露面门禁修复），inventory/metrics/metric_taxonomy 随上游 rev 重生成；
   上游 `sys/financing/manifest.json` 同批补档（缺档致干净提取漏域）。
+- **`financing.preshares` 的 `dividend_rate` 量纲修正（上游 ÷100）**：live 终验
+  探针实锤上游 COUPON_DIVIDEND_RATE 原生百分数（600036 实测 4.81 = 4.81%），
+  触发 SDK 量纲守护（声明 [0, 0.2] 小数）诚实拒绝——读面统一 ÷100 出小数
+  （0.0481）；bonds 的 coupon_ir 经 600585/601398/000002 对照源生已是小数，
+  不动。
 
 ### Security
 

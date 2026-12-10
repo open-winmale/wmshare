@@ -27,6 +27,7 @@ Removed
 Fixed
 - **`statements.policies` 在原始库隔离后对用户拒绝（4.28.0 引入的回归）**： SDK 曾在客户端拼 `store.find` 直读提取库，服务端隔离 enforce 后该门面被拒 （HTTP 500）。改为 `ARGS` + `xs.call` 转调专业版「会计政策」页读面，门面 签名与返回五键合同不变（600519/000858 双样本对拍验证）。
 - **financing 新面字段契约欠账（随车修，面未发布前改名零破坏）**： `financing.events`/`financing.preshares` boundary 补时点声明（非实时，清洗 采样截面；R4）；`financing.preshares` 裸字段 `price` → `issue_price`（R5； SDK 门面映射上游裸键，`_raw=True` 保留原键，样本已重拍）； `extract_from_scripts` 发布白名单补 `financing`/`limitlist` 两 ns（in_scope 暴露面门禁修复），inventory/metrics/metric_taxonomy 随上游 rev 重生成； 上游 `sys/financing/manifest.json` 同批补档（缺档致干净提取漏域）。
+- **`financing.preshares` 的 `dividend_rate` 量纲修正（上游 ÷100）**：live 终验 探针实锤上游 COUPON_DIVIDEND_RATE 原生百分数（600036 实测 4.81 = 4.81%）， 触发 SDK 量纲守护（声明 [0, 0.2] 小数）诚实拒绝——读面统一 ÷100 出小数 （0.0481）；bonds 的 coupon_ir 经 600585/601398/000002 对照源生已是小数， 不动。
 
 Security
 - **公开面内部实现暴露清零**（红线：对外发布内容不暴露数据库名/表名）： catalog notes/stores、文档与生成物、CHANGELOG/SECURITY/COMPATIBILITY 全部 中性化；BACKLOG 部署细节段脱密；`check_leak` 新增原始库命名前缀禁词防回归。</description>

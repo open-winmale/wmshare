@@ -1268,6 +1268,7 @@ class FinancingNS(_Ns):
 
     域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
     - 与 cli.cbond（可转债行情/条款面）互补：本域是「发行事件清单」视角
+    - 量纲换算在上游读面：preshares 的 dividend_rate 上游原生百分数（600036 实测 4.81 = 4.81%），读面 ÷100 出小数（2026-12-10 live 探针实锤后修正）；bonds 的 coupon_ir 源生已是小数（600585/601398/000002 对照），不动
     """
 
     def events(self, sym: str, limit: int | None = None, _raw: bool = False) -> FinancingEventsRow | dict[str, Any]:
