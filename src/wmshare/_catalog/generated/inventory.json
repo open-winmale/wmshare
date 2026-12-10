@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "5f88e34f",
+ "upstream_rev": "427bd33c",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -189,7 +189,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 484,
+ "function_count": 485,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -11831,6 +11831,120 @@
     {
      "name": "limit",
      "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "limitlist.fmt_maps",
+   "cn": "涨跌停榜单行规范化",
+   "example": "limitlist.fmt_maps(limitlist.by_date(\"2026-12-09\", 10))",
+   "returns": "ARR · 规范化榜单行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "榜单行",
+    "items": {
+     "kind": "object",
+     "cn": "涨跌停/炸板榜单行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日（ISO）"
+      },
+      {
+       "name": "symbol",
+       "type": "string",
+       "cn": "6位裸码"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "简称"
+      },
+      {
+       "name": "limit",
+       "type": "string",
+       "cn": "榜别（U=涨停/D=跌停/Z=炸板）"
+      },
+      {
+       "name": "close",
+       "type": "float64",
+       "cn": "收盘价(元)"
+      },
+      {
+       "name": "pct_chg",
+       "type": "float64",
+       "cn": "涨跌幅(小数)"
+      },
+      {
+       "name": "turnover_ratio",
+       "type": "float64",
+       "cn": "换手率(小数)"
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "成交额(元)"
+      },
+      {
+       "name": "limit_amount",
+       "type": "float64",
+       "cn": "封单额(元，仅D榜)"
+      },
+      {
+       "name": "fd_amount",
+       "type": "float64",
+       "cn": "炸板额(元，D/U榜)"
+      },
+      {
+       "name": "float_mv",
+       "type": "float64",
+       "cn": "流通市值(元)"
+      },
+      {
+       "name": "total_mv",
+       "type": "float64",
+       "cn": "总市值(元)"
+      },
+      {
+       "name": "first_time",
+       "type": "string",
+       "cn": "首次封板时间HHMMSS(非D榜)"
+      },
+      {
+       "name": "last_time",
+       "type": "string",
+       "cn": "末次封板时间HHMMSS(非Z榜)"
+      },
+      {
+       "name": "open_times",
+       "type": "int",
+       "cn": "炸板次数"
+      },
+      {
+       "name": "limit_times",
+       "type": "int",
+       "cn": "连板天数(非Z榜)"
+      },
+      {
+       "name": "up_stat",
+       "type": "string",
+       "cn": "连板统计x/y(非D榜)"
+      },
+      {
+       "name": "industry",
+       "type": "string",
+       "cn": "行业"
+      }
+     ],
+     "name": ""
+    }
+   },
+   "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "any"
     }
    ]
   },

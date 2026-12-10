@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
-## [4.30.0] - 2026-12-10
+## [4.31.0] - 2026-12-10
 
 **statements 全量切平台 `sys/statements` 封装**
 
@@ -29,6 +29,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Docs
 
 - 公开接口文档移除 `store` 读取措辞与 raw store 示例，数据来源统一中性化。
+
+## [4.30.0] - 2026-12-10
+
+**涨跌停/炸板榜新域：limitlist 两面收编（对标最大漏项销账；上游同日完成 2020-06 起全史回补）**
+
+### Added
+
+- **`cli.limitlist.by_date(trade_date, limit=100)`** — 指定交易日全市场涨跌停/
+  炸板榜：一次调用取全榜（U=涨停/D=跌停/Z=炸板随行区分，不做榜别参数拆分——
+  客户端按行过滤零成本）；逐行携带首末封板时间（HHMMSS）/炸板次数/封单额/
+  炸板额/连板天数/连板统计（x/y）/行业/双市值，缺失键=该榜别不适用（诚实缺列）。
+  率=小数（上游百分数已换算）、额=元、日期=ISO。
+- **`cli.limitlist.by_symbol(symbol, limit=100)`** — 单票涨跌停/炸板历史：
+  连板史与封板强度复盘；上限 200（SDK 侧同帽预检，超限抛 `LimitError` 且
+  零 EC）；门面统一 date 升序。
+- **覆盖期 2020-06-01 起**——上游采集任务同日完成 2020-06 以来逐日回补
+  （锚点 2020-06-01/2021-06-01/2023-06-01/2025-12-01/2026-12-09 live 探针
+  全 HIT 后才收编；回补前库内仅有 3 个交易日，「宁缺毋滥」不交付）。
+- 与 `board.limit_pool`（2025-04-15 起、status 枚举参数、streak 连板数）互为
+  补充：limitlist 独有首末封板时间/炸板次数/封单额/连板统计/行业/双市值，
+  起点回溯至 2020-06（连板梯队回测/历史涨停统计的可用面）。
 
 ## [4.29.0] - 2026-12-10
 

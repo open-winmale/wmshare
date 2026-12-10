@@ -102,12 +102,9 @@ DEFERRED_SURFACES: set[str] = {
     #   pdf_doc.locate_multi       wm_pdf_doc.xs 的多文档定位辅助；先确认它是
     #     「实现细节」还是公开面，再定 internal 还是收编。
     "pdf_doc.locate_multi",
-    # 2026-12-10 上游新增（upstream_rev →a5e17c26：limitlist 域——涨跌停/炸板
-    # 榜单直读面）。真公开面，SDK 暂不收编（收编需专批：EC 实测 + 样本 + replay
-    # + 域 yaml 契约；与 board 域的涨跌停价三面分工需先想清，避免重叠暴露）。
-    "limitlist.by_date",
-    "limitlist.by_symbol",
 }
+# 2026-12-10 limitlist 专批已收编（by_date/by_symbol 进 market.limitlist 域，
+# 上游同批补 fmt_maps 规范化；由 DEFERRED 迁出，覆盖期 2020-06-01 起回补后实测）。
 # 2026-12-08 分钟/Tick 专批已收编（kline.min3s / min_bars_coarse / trades_today），
 # 由 DEFERRED 迁入 market.kline 域。
 

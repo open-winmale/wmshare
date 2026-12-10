@@ -63,6 +63,7 @@ _ANCHOR_BASELINE = frozenset({
     "futures.bars", "futures.get", "futures.receipts", "futures.settle",
     "futures.snapshot", "fx.bars", "fx.history", "fx.list", "fx.rate",
     "gold.bars", "gold.symbols", "holdertrade.by_date", "holdertrade.by_symbol",
+    "limitlist.by_date", "limitlist.by_symbol",
     "index.trend", "index.universe_keys", "indicator.basic", "indicator.financials",
     "indicator.get", "indicator.metrics", "intl.issue_info", "intl.query_ccass",
     "intl.query_org_rating", "intl.query_profit_forecast",

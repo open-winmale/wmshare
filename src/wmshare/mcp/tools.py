@@ -1045,6 +1045,12 @@ def market(
         data = cli.holdertrade.by_date(date, limit=n or 100)
     elif domain == "holdertrade":
         data = cli.holdertrade.by_symbol(_symbol(action, symbol), limit=n or 100)
+    elif domain == "limitlist" and action == "by_date":
+        if not date:
+            raise ValueError("limitlist.by_date 需要 date（交易日 YYYY-MM-DD）")
+        data = cli.limitlist.by_date(date, limit=n or 100)
+    elif domain == "limitlist":
+        data = cli.limitlist.by_symbol(_symbol(action, symbol), limit=n or 100)
     else:
         data = cli.stocks.list()
     return success(runtime, data, output=output, max_rows=max_rows,

@@ -749,6 +749,22 @@ def _cost_chain_3(name: str, p: dict[str, Any], out: dict[str, Any], *,
             out.update(ec_lo=185, ec_hi=1_600, model="measured",
                        note="单票上榜历史：冷态 ≈1,600 EC（逐 doc 扫全市场行）、"
                             "复跑走数据版本键缓存 ≈185 EC；limit 越小冷态越省")
+    elif name.startswith("limitlist."):
+        # 实测（2026-12-10 live，2020-06 起回补完成 + fmt_maps 部署后）：
+        #   by_date 单日全榜 121 行 冷 35,806（sanitize 逐行重建主体）→
+        #     fmt_maps 同键热 163 EC；非交易日空榜 ≈83 EC 快速返回
+        #   by_symbol 高频票 000720 全史 55 行 冷 110,197（逐 doc 扫描+逐行收集）
+        #     → memo 热 207 EC；低频票（000066 全史 2 行）冷仅 809
+        if name == "limitlist.by_date":
+            out.update(ec_lo=83, ec_hi=36_000, model="measured",
+                       note="单日全榜 ≈70~150 行：冷态 ≈3.6 万 EC（2026-12-10 实测，"
+                            "sanitize 逐行重建主体）、复跑走指纹缓存 ≈163 EC；"
+                            "非交易日空榜 ≈83 EC；limit 只影响返回行数不影响冷态成本")
+        else:
+            out.update(ec_lo=200, ec_hi=110_000, model="measured",
+                       note="单票触板历史（帽 200 行）：冷态随上榜频次线性 ≈2,000 EC/行"
+                            "（2026-12-10 实测高频票 55 行 11.0 万、低频票 2 行 809）、"
+                            "复跑走 memo 数据版本键缓存 ≈207 EC；limit 越小冷态越省")
     elif name == "stocks.suspend_history":
         # 实测（2026-11-23 live）：清洗档一票一日一档，成本 ≈185 EC/档；
         # 000001 全史约 500 档 ≈9 万 EC，当日复跑走 memo ≈200 EC。

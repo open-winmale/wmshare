@@ -8,9 +8,9 @@
     <lastBuildDate>Thu, 10 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
-      <title>wmshare 4.30.0 (2026-12-10)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.30.0</link>
-      <guid isPermaLink="false">wmshare:4.30.0</guid>
+      <title>wmshare 4.31.0 (2026-12-10)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.31.0</link>
+      <guid isPermaLink="false">wmshare:4.31.0</guid>
       <pubDate>Thu, 10 Dec 2026 00:00:00 +0800</pubDate>
       <description>Changed
 - `cli.statements.balance/income/cashflow/indicators` 改为发送 `ARGS(..., xs.call(&quot;sys/statements/read.xs&quot;))`，由平台脚本在 trusted catalog 内读取 `fin_*` 宽表；外部请求不再直接出现 `store.query`。
@@ -19,6 +19,17 @@
 Fixed
 - 适配开放平台 `store` selector 收敛：旧路径在 deny preset 下会返回 403 `POLICY_DENIED / denied_selector`；新路径在标准应用上正常返回三表/指标。
 - 公开接口文档移除 `store` 读取措辞与 raw store 示例，数据来源统一中性化。</description>
+    </item>
+    <item>
+      <title>wmshare 4.30.0 (2026-12-10)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.30.0</link>
+      <guid isPermaLink="false">wmshare:4.30.0</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **`cli.limitlist.by_date(trade_date, limit=100)`** — 指定交易日全市场涨跌停/ 炸板榜：一次调用取全榜（U=涨停/D=跌停/Z=炸板随行区分，不做榜别参数拆分—— 客户端按行过滤零成本）；逐行携带首末封板时间（HHMMSS）/炸板次数/封单额/ 炸板额/连板天数/连板统计（x/y）/行业/双市值，缺失键=该榜别不适用（诚实缺列）。 率=小数（上游百分数已换算）、额=元、日期=ISO。
+- **`cli.limitlist.by_symbol(symbol, limit=100)`** — 单票涨跌停/炸板历史： 连板史与封板强度复盘；上限 200（SDK 侧同帽预检，超限抛 `LimitError` 且 零 EC）；门面统一 date 升序。
+- **覆盖期 2020-06-01 起**——上游采集任务同日完成 2020-06 以来逐日回补 （锚点 2020-06-01/2021-06-01/2023-06-01/2025-12-01/2026-12-09 live 探针 全 HIT 后才收编；回补前库内仅有 3 个交易日，「宁缺毋滥」不交付）。
+- 与 `board.limit_pool`（2025-04-15 起、status 枚举参数、streak 连板数）互为 补充：limitlist 独有首末封板时间/炸板次数/封单额/连板统计/行业/双市值， 起点回溯至 2020-06（连板梯队回测/历史涨停统计的可用面）。</description>
     </item>
     <item>
       <title>wmshare 4.29.0 (2026-12-10)</title>
@@ -343,18 +354,6 @@ Changed
       <pubDate>Sat, 05 Dec 2026 00:00:00 +0800</pubDate>
       <description>Fixed
 - `docs/changelog.xml` 随 CHANGELOG 4.17.0 段再生入库。</description>
-    </item>
-    <item>
-      <title>wmshare 4.17.0 (2026-12-05)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.17.0</link>
-      <guid isPermaLink="false">wmshare:4.17.0</guid>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- `cli.statements.ops_domains()`：经营域目录（域×中文名×列清单，白名单随上游 域扩张自动增长）；实测 ≈8k EC。
-- `cli.statements.ops(symbol, domain, years=, scope=, limit=)`：经营域二维表卡 （columns 列目录含声明族键 unit；rows null=未披露/未过单位门诚实空；无行 `{error: NO_ROWS}` 空态合同）；实测 ≈7.2k~8.4k EC/卡。
-- MCP `wmshare_statement` 新 action `ops`（code=域名、period=逗号分隔年份可选）。
-- 目录 `fund.statements.yaml` 1.6.0：两函数合同（params/returns shape/example/ notes 口径警示）；inventory 重抽取 upstream 锚点 f8b93843→4f09656d （440 functions，+2 全为经营域族、经 statements 组合面暴露）。
-- 示例 `examples/42_statements_ops.py`（目录枚举→储量/采购卡读取→NO_ROWS 空态处理）；api_pack 两面实拍样本（ops 600497 储量 20 行 / ops_domains 18 域）。</description>
     </item>
   </channel>
 </rss>
