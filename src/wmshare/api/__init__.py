@@ -309,7 +309,7 @@ def _neg_tr_key(row: dict) -> tuple[str, float]:
 
 
 def _moneyflow_unit_rows(rows: Any) -> list[dict[str, Any]]:
-    """alt.bssaa 原始 store Unit → 资金流 6 字段行（与 query_bars 行合同逐值一致）。
+    """平台内部宽表原始 Unit → 资金流 6 字段行（与 query_bars 行合同逐值一致）。
 
     引擎内建 ``moneyflow.query_valid`` 返回原始 Units（五档净额嵌 ``props``，
     忽略 ``_raw`` 下行——``sys/moneyflow/query.xs`` 的 CONFT 规范化版被内建
