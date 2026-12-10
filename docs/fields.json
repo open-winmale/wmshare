@@ -1048,7 +1048,7 @@
         },
         {
           "name": "equity.query_hgt",
-          "cn": "沪港通持股",
+          "cn": "沪港通持股（互联互通/北向资金持股）",
           "layer": "L0",
           "internal": false,
           "units": {
@@ -1131,7 +1131,13 @@
               "optional": true,
               "desc": "持股数据日期（YYYY-MM-DD）"
             }
-          ]
+          ],
+          "when_to_use": [
+            "互联互通持股（沪股通/深股通）",
+            "北向资金对这只票的持仓变化",
+            "外资持股占比与变动比例"
+          ],
+          "boundary": "沪股通/深股通**合计**口径的个股持股行（持股数/市值/占比变动）；add_shares_pct 为百分数、free/total_shares_ratio 为小数（目录 units 逐字段声明）。全机构口径用 query_institution_detail；国家队用 query_national_team。"
         },
         {
           "name": "equity.query_national_team",
@@ -4302,7 +4308,13 @@
                 20
               ]
             }
-          ]
+          ],
+          "when_to_use": [
+            "只要有效分红行（剔除空/占位行）",
+            "与 query_list 等价但先过有效行谓词",
+            "分红序列里不想处理空行"
+          ],
+          "boundary": "过滤语义 = 上游有效行谓词的一行 CONFT 包装（与 bonus.query_list 同源、无独立数据路径），字段逐一对应；无独立 SDK 门面，只经 cli.call(\"bonus.query_valid\", ...) 可达；等价写法是调 cli.dividend.history(...) 后自行剔除空行。"
         },
         {
           "name": "bonus.snapshot",
@@ -21517,7 +21529,13 @@
               "optional": true,
               "desc": "涨跌幅"
             }
-          ]
+          ],
+          "when_to_use": [
+            "只要真正有成交的 K 线（剔除停牌日空 bar）",
+            "复盘时避免把停牌日当成零成交",
+            "与 query_bars 等价但先过 row_valid 谓词"
+          ],
+          "boundary": "过滤语义 = 上游 row_valid 谓词（close 非空且日期/采样锚有效）的一行 CONFT 包装，无独立数据路径、无独立 SDK 门面。等价写法：调 cli.kline.bars(...) 后按 close 非空自行过滤，结果逐行一致；本面只经 cli.call(\"kline.query_valid\", ...) 可达。"
         },
         {
           "name": "kline.query_valid_adj",
@@ -21582,7 +21600,13 @@
               "optional": true,
               "desc": "涨跌幅"
             }
-          ]
+          ],
+          "when_to_use": [
+            "要复权价且只要真正有成交的 K 线",
+            "剔停牌空 bar 的复权序列",
+            "与 query_valid 同口径但带 adj 参数"
+          ],
+          "boundary": "同 kline.query_valid：过滤是 row_valid 谓词、无独立数据路径；复权由 adj 参数（nr/qfq/hfq）决定，与 cli.kline.bars(adj=...) 等价，无独立 SDK 门面，只经 cli.call 可达。"
         },
         {
           "name": "kline.query_at_anchor",
@@ -23094,6 +23118,84 @@
           "boundary": "DataFrame trade_date 升序；额=元、率=小数；标的名单用 universe。"
         },
         {
+          "name": "margin.leverage",
+          "cn": "个股杠杆率（融资余额÷流通市值）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "leverage_ratio": [
+              0,
+              100
+            ],
+            "fin_balance": [
+              0,
+              1000000000000.0
+            ],
+            "float_mv": [
+              0,
+              10000000000000.0
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "交易日期"
+            },
+            {
+              "name": "fin_balance",
+              "type": "float64",
+              "optional": true,
+              "desc": "融资余额（元）",
+              "range": [
+                0,
+                1000000000000.0
+              ]
+            },
+            {
+              "name": "float_mv",
+              "type": "float64",
+              "optional": true,
+              "desc": "流通市值（元）",
+              "range": [
+                0,
+                10000000000000.0
+              ]
+            },
+            {
+              "name": "leverage_ratio",
+              "type": "float64",
+              "optional": true,
+              "desc": "杠杆率（小数）",
+              "range": [
+                0,
+                100
+              ]
+            },
+            {
+              "name": "close",
+              "type": "float64",
+              "optional": true,
+              "desc": "收盘价（元）"
+            },
+            {
+              "name": "amount",
+              "type": "float64",
+              "optional": true,
+              "desc": "成交额（元）"
+            }
+          ],
+          "when_to_use": [
+            "这只票的杠杆率（融资余额÷流通市值）",
+            "两融杠杆水平历史走势",
+            "杠杆率异常升高/回落的个股筛查"
+          ],
+          "boundary": "分母固定用流通市值（$MV_FREE）——总市值会系统性压低、自由流通市值会明显抬高，两者都与主站「杠杆率(日)」对不上。杠杆率=小数（融资余额÷流通市值）；金额=元。骨架是两融披露日（两融只在交易日有档，天然过滤周末/节假日），缺报日如实缺行、不补 0。与其它杠杆口径的差别见本域 notes。"
+        },
+        {
           "name": "margin.market_summary",
           "cn": "市场级两融汇总",
           "layer": "L0",
@@ -23531,100 +23633,6 @@
               "desc": "小单净流入"
             }
           ]
-        },
-        {
-          "name": "moneyflow.query_valid",
-          "cn": "有效资金流向（过滤空行）",
-          "layer": "L0",
-          "internal": false,
-          "units": {},
-          "ranges": {
-            "net_mf": [
-              -100000000000.0,
-              100000000000.0
-            ],
-            "elg_net": [
-              -100000000000.0,
-              100000000000.0
-            ],
-            "lg_net": [
-              -100000000000.0,
-              100000000000.0
-            ],
-            "md_net": [
-              -100000000000.0,
-              100000000000.0
-            ],
-            "sm_net": [
-              -100000000000.0,
-              100000000000.0
-            ]
-          },
-          "checks": [],
-          "fields": [
-            {
-              "name": "date",
-              "type": "string",
-              "optional": false,
-              "desc": "日期"
-            },
-            {
-              "name": "net_mf",
-              "type": "float64",
-              "optional": false,
-              "desc": "主力净流入（元）",
-              "range": [
-                -100000000000.0,
-                100000000000.0
-              ]
-            },
-            {
-              "name": "elg_net",
-              "type": "float64",
-              "optional": false,
-              "desc": "超大单净额（元）",
-              "range": [
-                -100000000000.0,
-                100000000000.0
-              ]
-            },
-            {
-              "name": "lg_net",
-              "type": "float64",
-              "optional": false,
-              "desc": "大单净额（元）",
-              "range": [
-                -100000000000.0,
-                100000000000.0
-              ]
-            },
-            {
-              "name": "md_net",
-              "type": "float64",
-              "optional": false,
-              "desc": "中单净额（元）",
-              "range": [
-                -100000000000.0,
-                100000000000.0
-              ]
-            },
-            {
-              "name": "sm_net",
-              "type": "float64",
-              "optional": false,
-              "desc": "小单净额（元）",
-              "range": [
-                -100000000000.0,
-                100000000000.0
-              ]
-            }
-          ],
-          "when_to_use": [
-            "这只票最近的有效资金流序列",
-            "过滤无数据空行后的资金流历史",
-            "五档净额逐日序列（与 bars 同字段口径）"
-          ],
-          "boundary": "字段与 cli.moneyflow.bars 完全一致、金额=元；单次上限 500，更长历史走 cli.moneyflow.bars(begin=, end=) 锚点分页。"
         },
         {
           "name": "moneyflow.query_last_live",

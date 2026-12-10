@@ -70,7 +70,8 @@ def test_registry_in_sync_with_classes():
     from wmshare.errors import UsageError
     stub_re = {"segments.products": "history", "segments.business": "history",
                "segments.region": "history", "segments.income": "snapshot",
-               "moneyflow.last": "moneyflow.bars", "margin.latest": "margin.query"}
+               "moneyflow.last": "moneyflow.bars", "moneyflow.valid": "moneyflow.bars",
+               "margin.latest": "margin.query"}
     for ns, name in sorted(REMOVED_STUBS):
         meth = getattr(FRIENDLY_NAMESPACES[ns], name)
         with pytest.raises(UsageError, match=stub_re[f"{ns}.{name}"]) as ei:
@@ -79,6 +80,31 @@ def test_registry_in_sync_with_classes():
     # 反向：登记的组合接口必须真实存在，防止改名后残留
     for ns, name in composite:
         assert hasattr(FRIENDLY_NAMESPACES[ns], name), f"{ns}.{name} 不存在"
+
+
+def test_optional_param_none_means_omitted():
+    """可选参数传 None = 未提供（4.31.0 行为放宽）：剔除、不落字面量、必填仍报错。"""
+    import wmshare as _ws
+    from wmshare.client import Client
+    from wmshare.errors import UsageError
+
+    cli = Client(base_url="https://t", client_id="i", client_secret="s",
+                 catalog=_ws.load())
+    # 可选参数 None：不应触发类型校验（此前会报「需要 string，收到 NoneType」）
+    xs = cli._build_call_line(
+        "margin.query",
+        [{"name": "sym", "type": "string", "required": True},
+         {"name": "limit", "type": "int", "required": False},
+         {"name": "begin", "type": "string", "required": False},
+         {"name": "end", "type": "string", "required": False}],
+        {"sym": "600519", "limit": 20, "begin": None, "end": None})
+    assert "begin" not in xs and "end" not in xs, f"None 参数不应落字面量：{xs}"
+    # 必填参数 None：仍然拒绝
+    with pytest.raises(UsageError):
+        cli._build_call_line(
+            "margin.query",
+            [{"name": "sym", "type": "string", "required": True}],
+            {"sym": None})
 
 
 def test_symbol_param_uniform():

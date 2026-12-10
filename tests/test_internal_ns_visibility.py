@@ -87,7 +87,8 @@ def test_catalog_contract_still_backs_every_facade_method():
     """门面委托的每个 underlying 在随包目录里必须可查（rptdom 前缀）。"""
     cat = wmshare.load()
     ext = _introspect()
-    offline_faces = {("statements", "note_codes")}  # 4.26.0 纯离线元数据面（无目录底层）
+    # 纯离线元数据面（无目录底层）：4.26.0 note_codes + 4.31.0 fields
+    offline_faces = {("statements", "note_codes"), ("statements", "fields")}
     for _, ns, method, _, underlying in FRIENDLY_INDEX:
         if ns != "statements":
             continue

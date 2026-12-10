@@ -74,37 +74,21 @@
 ## 包含什么数据
 
 内置接口目录：**36 个数据域 · 462 个底层函数 · 2990 个指标代码**
-（上游 inventory 485 = 462 对外 + 22 个内部 helper + 1 个待收编公开面）；友好层 **255 个核心接口**，
+（上游 inventory 486 = 462 对外 + 23 个内部 helper + 1 个待收编公开面）；友好层 **256 个核心接口**，
 按使用视角组织为 11 个指标组、78 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
 
 | 数据类别 | 市场 | 包含什么 | 开放平台文档 |
 |---|---|---|---|
-| **A 股行情与选股** | cn | 日/周/月 K（三种复权，深至 1991）、1 分钟分时与历史分时、快照与盘中、条件选股、涨跌全景、资金流、两融、龙虎榜、大宗交易、股东增减持、板块资金流、交易日历 | [kline.bars](https://open.winmale.com/sdk-api/kline/bars) |
-| **财务基本面** | cn / hk / us | 三大报表 + 主要指标（季度粒度、披露原币）、财报附注与会计政策（cn）、审计意见、每日估值、经营分部、盈利预测与研报、平台指标码 | [statements.income](https://open.winmale.com/sdk-api/statements/income) |
-| **信息披露与公司行动** | cn / hk | 分红历史与 TTM 股息率、派息率、**11 个质量筛选器**、收息排行与诊断、分红日历、公告检索、公告 PDF 全文、股东治理（十大股东/质押/解禁/机构/高管/回购/重组）、契约套利 | [dividend.rating](https://open.winmale.com/sdk-api/dividend/rating) |
-| **可转债** | cn | 全市场面板（快照+条款事件+盘中价+强赎计数+下修地板）、条款事件流、正股关联、独立日 K 与分时、日更事实包 → 成稿 → 出图 | [cbond.board](https://open.winmale.com/sdk-api/cbond/board) |
-| **指数** | cn | 指数键目录、成分股与权重、**指数与申万一级行业估值趋势**（周频整体法 PE/PB，约 14 年，带 3/5/10 年分位）、成分日快照（前向 PIT） | [index.trend](https://open.winmale.com/sdk-api/index/trend) |
-| **期货** | cn | 主力连续映射与历史 K 线、交易所仓单快照、每日持仓排名、结算参数 | [futures.bars](https://open.winmale.com/sdk-api/futures/bars) |
-| **期权** | cn | 金融期权三所合约主档（含已摘牌）、单合约日行情、标的期权 T 型截面 | [option.contracts](https://open.winmale.com/sdk-api/option/contracts) |
-| **宏观** | cn / us | 宏观时序与 as-of、中债收益率曲线、官方储备（外汇/黄金）、人民币汇率（中间价 + 中行牌价）、美国宏观精选 88 条序列 | [macro.query](https://open.winmale.com/sdk-api/macro/query) |
-| **基金与 ETF** | cn / hk / us | 场内 ETF 九视图（净值/溢价/份额/持仓/分红…）、ETF 日 K 与 1 分钟分时 | [etf.card](https://open.winmale.com/sdk-api/etf/card) |
-| **港股与美股** | hk / us | 港股 CCASS 筹码、主要股东、机构评级、盈利预测、港美沽空、**美股 SEC 申报原文与 13F 机构持仓**、美股发行信息 | [intl.query_filings](https://open.winmale.com/sdk-api/intl/query_filings) |
-| **金交所现货** | cn | 在库品种清单、金交所现货日线与区间 | [gold.bars](https://open.winmale.com/sdk-api/gold/bars) |
-| **参考数据** | cn / hk / us | 公司档案（名称/全称/行业/组织类型/上市日期/经营范围）、全市场代码表、行业目录 | [info.profile](https://open.winmale.com/sdk-api/info/profile) |
-| **财经语料** | cn | 新闻联播逐日条目、互动易问答、7x24 快讯双源——均为元数据行（正文层拍板前不透出） | [text.cctv_daily](https://open.winmale.com/sdk-api/text/cctv_daily) |
-
-**预置指标 2990 个**：历史分位（`$PCT_PE_TTM_10Y_LAST` = PE 十年分位）、多窗口均值/最低
-（`$BONUS_RATE_3Y_AVG_LAST` = 近 3 年股息率 TTM 均值）、行业内分位
-（`$CUR_IND_ROE_PCT_LAST`，1=行业最高）、行业均值、指数加权股息率、期货主力、宏观时序。
-命名 `$主题+[窗口 3Y/5Y/10Y]+[统计量 TTM/YOY/AVG/MIN/TREND]+[_LAST]`；全量码按数据类型分章见
-[INDICATORS.md](docs/INDICATORS.md)，在线浏览见
-[开放平台指标目录](https://open.winmale.com/data/metrics)。
-
-**如实注记**：美股日 K 日更、周/月 K 由日线派生、分时仅美股盘中（北京夜间）写入；
-后复权无外部因子源；深研宽表（附注/会计政策）暂仅 cn；港股无「十大流通股东」同口径数据
-（用 `cli.intl.query_shareholders`，别用 `equity.query_holder10`）。市场切换
-`Client(market="cn"/"hk"/"us")`，代码与市场不匹配会被服务端直接拒绝。
+| **财务数据** | cn / hk / us | 三大报表 + 主要指标（季度粒度、披露原币）、财报附注与会计政策（cn）、审计意见、分红历史与 TTM 股息率、派息率、**11 个质量筛选器**、收息排行与诊断、分红日历、每日估值、经营分部、业绩预告/快报与披露节奏 | [statements.balance](https://open.winmale.com/sdk-api/statements/balance) · [dividend.history](https://open.winmale.com/sdk-api/dividend/history) · [valuation.daily_basic](https://open.winmale.com/sdk-api/valuation/daily_basic) |
+| **股本股东** | cn | 十大股东与户数、股本结构、股权质押（明细+比例+行业分布）、解禁与回购、机构持股（占比/沪港通/国家队）、高管名册与增减持、公司投资（募投项目/长期股权投资/委托理财/证券投资）、并购重组/关联交易/担保/诉讼处罚、融资事件 | [equity.query_holder10](https://open.winmale.com/sdk-api/equity/query_holder10) · [equity.query_hgt](https://open.winmale.com/sdk-api/equity/query_hgt) · [equity.query_raise_projects](https://open.winmale.com/sdk-api/equity/query_raise_projects) |
+| **A股数据** | cn | 日/周/月 K（三种复权，深至 1991）、1 分钟分时与历史分时、快照与盘中、条件选股、涨跌全景、资金流、**杠杆率**、两融、龙虎榜、大宗交易、股东增减持、涨跌停/炸板榜、板块与概念、交易日历、公司档案与代码表 | [kline.bars](https://open.winmale.com/sdk-api/kline/bars) · [margin.leverage](https://open.winmale.com/sdk-api/margin/leverage) · [stocks.list](https://open.winmale.com/sdk-api/stocks/list) |
+| **公告与研报** | cn / hk / us | 公告检索与 PDF 全文解析、披露文件与财报原文、机构盈利预测与评级、研报、公告交易信号（回购/减持）、新闻联播/互动易/7×24 快讯（元数据行） | [notice.find](https://open.winmale.com/sdk-api/notice/find) · [pdf_doc.read_markdown](https://open.winmale.com/sdk-api/pdf_doc/read_markdown) · [estimates.query_forecast](https://open.winmale.com/sdk-api/estimates/query_forecast) |
+| **指数与行业** | cn | 指数键目录、成分股与权重、**指数与申万一级行业估值趋势**（周频整体法 PE/PB，约 14 年，带 3/5/10 年分位）、成分日快照（前向 PIT）、申万行业比较（估值/份额/收益/效率/股息） | [index.trend](https://open.winmale.com/sdk-api/index/trend) · [sw.valuation](https://open.winmale.com/sdk-api/sw/valuation) |
+| **宏观** | cn / us | 宏观时序与 as-of、中债收益率曲线、官方储备（外汇/黄金）、人民币汇率（中间价 + 中行牌价）、美国宏观精选 88 条序列 | [macro.query](https://open.winmale.com/sdk-api/macro/query) · [fx.rate](https://open.winmale.com/sdk-api/fx/rate) |
+| **ETF** | cn / hk / us | 场内 ETF 九视图（净值/溢价/份额/持仓/分红…）、ETF 日 K 与 1 分钟分时 | [etf.card](https://open.winmale.com/sdk-api/etf/card) · [etf.nav](https://open.winmale.com/sdk-api/etf/nav) |
+| **转债与衍生** | cn | 可转债全市场面板（快照+条款事件+盘中价+强赎计数+下修地板）、条款事件流、正股关联、独立日 K 与分时、日更事实包 → 成稿 → 出图；期货主力连续与仓单/持仓/结算；金融期权三所合约与 T 型截面；金交所现货 | [cbond.report](https://open.winmale.com/sdk-api/cbond/report) · [futures.bars](https://open.winmale.com/sdk-api/futures/bars) · [option.chain](https://open.winmale.com/sdk-api/option/chain) |
+| **港股与美股** | hk / us | 港股 CCASS 筹码、主要股东、机构评级、盈利预测、港美沽空、**美股 SEC 申报原文与 13F 机构持仓**、美股发行信息 | [intl.query_ccass](https://open.winmale.com/sdk-api/intl/query_ccass) · [intl.holdings13f_holdings](https://open.winmale.com/sdk-api/intl/holdings13f_holdings) |
 
 ## 示例与截图
 
@@ -236,8 +220,8 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
 ## 给 AI / Agent
 
 - **先查目录再写代码**：`python3 -c "import wmshare; print(wmshare.load().search('股息'))"`
-- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 279 个 friendly API**
-  （255 登记 + 24 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
+- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 280 个 friendly API**
+  （256 登记 + 24 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
   配置：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`
   （提示后粘贴 API Key，`wmshare-mcp doctor` 体检）；最小配置
   `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。接入路径见 [AI.md](docs/AI.md)。

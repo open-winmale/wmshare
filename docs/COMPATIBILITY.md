@@ -40,8 +40,9 @@
    `Removed` 须写明重叠证据（字段/EC/生产用量对照）、替代写法与拍板日期；SDK
    侧保留**移除指引桩**（同名方法调用即抛 `UsageError(code="removed")`，消息带
    替代写法），桩本体至下一个 MAJOR 移除。首例：4.25.0 移除
-   `segments.products` / `segments.business` / `moneyflow.last` / `margin.latest`
-   （证据见该版本 CHANGELOG）。
+   `segments.products` / `segments.business` / `moneyflow.last` / `margin.latest`；
+   第二例：4.29.0 移除 `segments.region` / `segments.income`；第三例：4.31.0
+   移除 `moneyflow.valid`（证据见各版本 CHANGELOG）。
 
 ## 4. 别名与迁移表
 
@@ -75,6 +76,7 @@
 | `cli.margin.latest(symbol)` | `cli.margin.query(symbol, limit=1)` | 4.25.0 | 已移除（字段与 `query` 相同且样本 EC 倒挂 182>156；近 30 天生产用量 109 笔，调用报 `removed` 桩指引） |
 | `cli.segments.region(symbol, source, limit)` | `cli.segments.history(symbol, dimension="region", n=1, sampling="quarter")`（分地区明细行带 `period/end_date` 期次锚点；境内外占比在明细行按披露名目归桶） | 4.29.0 | 已移除（重叠收缩例外 §3.5 第二例：本面参数锁死最新一期（上游 `*_LAST` 快照码族），境内外聚合+同比口径随面收缩不保留（2026-12-10 拍板知情选择）；近 30 天生产用量 SDK 直调 48 笔、EC 均值 341；调用报 `removed` 桩指引） |
 | `cli.segments.income(symbol, limit)` | `cli.segments.snapshot(symbol)["income"]`（同口径主营标签行）或指标层 `revenue_mix` 指标组 | 4.29.0 | 已移除（同上：上游主营标签是 symbol 快照、源侧无报告期维度且返回无任何期次/时点锚；近 30 天生产用量 SDK 直调 19 笔、EC 均值 207；调用报 `removed` 桩指引） |
+| `cli.moneyflow.valid(symbol, limit)` | `cli.moneyflow.bars(symbol, n=...)`（行字段完全相同；要剔除无数据日自行过滤 `net_mf` 非空行） | 4.31.0 | 已移除（重叠收缩例外 §3.5 第三例：与 `bars` 返回字段完全相同、无省成本价值（≈17.5 EC/行，与 bars 同行）；上游 `moneyflow.query_valid` 只是 `CONFT(query_bars, row_valid)` 一行谓词、无独立数据路径；近 30 天生产用量 **24 笔**（同期 `bars` 10,307 笔，占比 0.23%）、`ec_cost_used` 合计 0；examples/GUIDE/AI.md 零引用；调用报 `removed` 桩指引） |
 
 > 2.0.0 与 3.0.0 是无兼容负担的一次性大版本：全部破坏性变更集中在该版本，未做
 > 渐进弃用（2.0.0 拆 `_df` 与单位口径，3.0.0 拆 demo 模式——免注册试用已覆盖其

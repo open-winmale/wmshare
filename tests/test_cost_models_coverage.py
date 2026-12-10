@@ -28,7 +28,12 @@ _COST_NONE_DEBT = frozenset({
     "kline.last", "kline.live", "kline.batch_live", "kline.is_etf", "moneyflow.board",
     "moneyflow.live", "screener.screen_limit_up", "screener.screen_limit_down", "screener.screen_above_ma20", "screener.screen_ma60_up", "screener.screen_breakout_ma20",
     "screener.screen_momentum_20d", "screener.screen_pullback_20d", "screener.screen_volume_spike", "screener.index_breadth_summary", "screener.index_breadth_bins", "screener.index_breadth_bin_industries",
-    "screener.index_top_movers", "margin.query", "calendar.is_open", "calendar.next", "cbond.latest_quotes",
+    "screener.index_top_movers", "margin.query",
+    # 4.31.0 margin.leverage：上游 sys/margin/leverage.xs 新增面，随脚本仓
+    # 部署后实测补档（口径=两融骨架 + 日频网格，成本随 days 线性）。部署前
+    # 不编造数字——这是 _COST_NONE_DEBT 的既有语义（存量欠账账本）。
+    "margin.leverage",
+    "calendar.is_open", "calendar.next", "cbond.latest_quotes",
     "cbond.of_stock", "cbond.call_hits", "cbond.kline_window", "cbond.bars", "cbond.universe_codes", "index.keys",
     "index.members", "index.weights", "index.valuation", "index.universe_keys", "stocks.list",
     "stocks.industries", "stocks.industry_members", "gold.symbols", "gold.bars", "gold.query_bars", "statements.audit",
@@ -48,9 +53,8 @@ _COST_NONE_DEBT = frozenset({
     "equity.query_executives", "equity.query_exec_change", "equity.query_exec_change_at", "equity.query_capital_change", "equity.query_capital_change_at", "intl.query_ccass",
     "intl.query_shareholders", "intl.query_org_rating", "intl.query_profit_forecast", "intl.issue_info", "macro.query", "macro.asof",
     "macro.spots", "macro.sampling_of", "macro.bond_curve", "macro.nev_monthly", "macro.nev_weekly", "macro.avc_monthly",
-    # 4.26.0 statements.note_codes：纯离线元数据面（0 EC、无网络请求），
-    # 无成本模型是本意——入 NONE 账本防误报
-    "statements.note_codes",
+    # 4.31.0：statements.note_codes / statements.fields 已给显式 0 EC 实测档
+    # （离线注册表读取），从 NONE 账本出账
     "macro.chinaiol_monthly", "macro.cpca_top", "macro.phone_share",
 })
 
@@ -98,8 +102,7 @@ def test_measured_tiers_are_honest():
         ("cbond.holders", 250, 350),
         ("moneyflow.snapshot", 120, 180),
         # 2026-12-05 收尾批实测点档（本批 5 面；decomp_one 经 income.decomp* 共享档；
-        # moneyflow.last 已于 4.25.0 移除，点档随之撤销）
-        ("moneyflow.valid", 400, 2100),
+        # moneyflow.last 已于 4.25.0 移除、moneyflow.valid 已于 4.31.0 移除，点档撤销）
         ("moneyflow.net_mf", 16, 16),
         ("dividend.rating_all", 160000, 1000000),
         ("dividend.decomp_one", 8000, 720000),

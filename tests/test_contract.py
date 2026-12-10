@@ -157,6 +157,16 @@ def test_core_interface_dispatches(cli, core_id):
         records = rows.to_dict("records") if hasattr(rows, "columns") else rows
         assert len(records) >= 50 and {"code", "cn"} <= set(records[0])
         return
+    if (ns, method) == ("statements", "fields"):
+        # 4.31.0 同款离线面：科目字典（480 条 active），cn 必须是非空中文名
+        rows = cli.statements.fields()
+        records = rows.to_dict("records") if hasattr(rows, "columns") else rows
+        assert len(records) >= 400 and {"id", "cn"} <= set(records[0])
+        assert all(r["cn"] for r in records[:50]), "cn 不得为空"
+        hit = cli.statements.fields(keyword="应交税费")
+        hrows = hit.to_dict("records") if hasattr(hit, "columns") else hit
+        assert any("taxPayable" in str(r.get("composite")) for r in hrows)
+        return
     cls = FRIENDLY_NAMESPACES[ns]
     sig = inspect.signature(getattr(cls, method))
     # 查底层函数允许市场，使 intl 等非 cn 域用对应市场样例标的（如 00700/AAPL）

@@ -7,8 +7,9 @@ priority: P1
 markets: [cn]
 description: 股东治理与股本全景——十大股东、股东户数、股权质押（明细+比例+市场/行业/
   机构分布）、限售解禁、机构持股（明细/占比/沪港通/国家队）、高管名册与增减持、股本结构、
-  回购（方案+执行）、并购重组、关联交易、一致行动人、对外担保、诉讼处罚。披露原值直采，
-  比例字段统一换算为小数（0.0522 = 5.22%）。
+  回购（方案+执行）、并购重组、关联交易、一致行动人、对外担保、诉讼处罚、公司投资
+  （募投项目/长期股权投资/委托理财/证券投资）、重大合同。披露原值直采，比例字段统一换算
+  为小数（0.0522 = 5.22%）。
 data_origin: [交易所披露, 平台数据服务]
 stores: [biz.equity, ref.info]
 units:
@@ -49,6 +50,8 @@ functions:
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码（A 股）}
       - {name: limit_periods, type: int, required: false, default: 8, desc: '最近 N 个报告期（1–48；按期下推 store.query，8 期约 3 万 EC 量级）'}
+      - {name: begin, type: string, required: false}
+      - {name: end, type: string, required: false}
     ranges:
       rank: [0, 100]
       hold_num: [0, 1.0e+11]
@@ -91,6 +94,8 @@ functions:
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码或带 .SH/.SZ/.BJ 后缀}
       - {name: limit, type: int, required: false, default: 40, desc: 最近 N 期（40 期≈10 年；上限 500）}
+      - {name: begin, type: string, required: false}
+      - {name: end, type: string, required: false}
     ranges:
       holder_total_num: [0, 1.0e+08]
       total_num_ratio: [-1, 1.0e+05]
@@ -212,9 +217,14 @@ functions:
     ranges: {total_shares_ratio: [0, 1], free_shares_ratio: [0, 1]}
   - {name: equity.query_institution_summary, cn: 机构持仓占比, layer: L0, normalize_with: equity.fmt_institution_summary, units: {all_shares_ratio: percent}, ranges: {all_shares_ratio: [0, 1], total_shares_ratio: [0, 1], change_ratio: [-1, 1]}}
   - name: equity.query_hgt
-    cn: 沪港通持股
+    cn: 沪港通持股（互联互通/北向资金持股）
     layer: L0
     markets: [cn]
+    when_to_use:
+      - "互联互通持股（沪股通/深股通）"
+      - "北向资金对这只票的持仓变化"
+      - "外资持股占比与变动比例"
+    boundary: "沪股通/深股通**合计**口径的个股持股行（持股数/市值/占比变动）；add_shares_pct 为百分数、free/total_shares_ratio 为小数（目录 units 逐字段声明）。全机构口径用 query_institution_detail；国家队用 query_national_team。"
     normalize_with: equity.fmt_hgt
     units: {add_shares_pct: percent}
     ranges: {add_shares_pct: [-1, 50], free_shares_ratio: [0, 20], total_shares_ratio: [0, 20]}  # 实测（2026-10-30，600519）：add_shares_pct -0.85~+10.34（变动比例，减持为负、增持可超 100%）；free/total_shares_ratio 0~2.07（上游股本基数口径偏小，占比可 >100%）——原 [0,1]/[0,1] 误拦正常数据，上界仍可拦 ×100 未换算
@@ -565,6 +575,8 @@ functions:
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码（A 股）}
       - {name: limit, type: int, required: false, default: 120, desc: '最近 N 笔事件（1–200；上限同专业版，逐笔按事件计费）'}
+      - {name: begin, type: string, required: false}
+      - {name: end, type: string, required: false}
     ranges:
       change_num: [-1.0e+10, 1.0e+10]
       avg_price: [0, 1.0e+5]
@@ -688,6 +700,8 @@ functions:
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码（A 股）}
       - {name: limit, type: int, required: false, default: 100, desc: '最多返回条数（1–200）'}
+      - {name: begin, type: string, required: false}
+      - {name: end, type: string, required: false}
     returns:
       desc: ARR · 募投项目行（公告日新→旧）
       shape:
@@ -754,6 +768,8 @@ functions:
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码（A 股）}
       - {name: limit, type: int, required: false, default: 100, desc: '最多返回条数（1–500）'}
+      - {name: begin, type: string, required: false}
+      - {name: end, type: string, required: false}
     returns:
       desc: ARR · 理财行（公告日新→旧）
       shape:

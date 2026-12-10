@@ -25,7 +25,8 @@ FILLED = {
     # 4.16.0（2026-12-04）：盘口异动收编批
     "board.highlow",
     # 4.16.2（2026-12-05）：接口收尾批——moneyflow 有效口径/标量 + income 单票拆解/全量榜
-    "moneyflow.query_valid", "moneyflow.snapshot_net_mf",
+    # （moneyflow.query_valid 已于 4.31.0 移除，退出本集合）
+    "moneyflow.snapshot_net_mf",
     "income.decomp_one", "income.rating_all",
 }
 
@@ -82,7 +83,8 @@ FILLED_FACADE = {
     "notice.list", "cbond.call_hits",
     "board.highlow",
     # 4.16.2（2026-12-05）：接口收尾批
-    "moneyflow.valid", "moneyflow.net_mf",
+    # （moneyflow.valid 已于 4.31.0 移除，退出本集合）
+    "moneyflow.net_mf",
     "dividend.rating_all", "dividend.decomp_one",
 }
 

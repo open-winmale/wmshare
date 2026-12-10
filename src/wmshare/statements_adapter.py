@@ -60,6 +60,13 @@ class StatementsAdapter:
             str(nc.get("code")): nc for nc in (self._registry.get("note_codes") or [])
             if nc.get("code")
         }
+        # 中文名索引（4.31.0）：中文名 → 条目（「应交税费」→ taxPayable 族）。
+        # 同名跨表并存时按命中顺序全部保留，反查返回列表而非单条。
+        self._by_cn: dict[str, list[dict[str, Any]]] = {}
+        for row in self._items:
+            cn = str(row.get("cn") or "").strip()
+            if cn:
+                self._by_cn.setdefault(cn, []).append(row)
 
     # ------------------------------------------------------------ 摘要
     def statements(self) -> list[dict[str, Any]]:
@@ -147,6 +154,46 @@ class StatementsAdapter:
         return {"code": code, "cn": nc.get("cn", ""),
                 "anchors": [dict(self._by_id[a]) for a in (nc.get("anchors") or [])
                             if a in self._by_id]}
+
+    def by_cn(self, name: str, statement: str | None = None) -> list[dict[str, Any]]:
+        """中文科目名反查（「应交税费」→ 全部同名的科目条目）。
+
+        消费侧的痛点路径：知道中文科目却不知道 ``cli.statements`` 行键。
+        同名可跨表并存（如「其他」类），故返回列表；``statement`` 给了就过滤。
+        """
+        rows = self._by_cn.get(str(name or "").strip(), [])
+        if statement is not None:
+            rows = [r for r in rows if r.get("statement") == statement]
+        return [dict(r) for r in rows]
+
+    def composite_cn_map(self, statement: str) -> dict[str, str]:
+        """该表全部 ``composite 键 → 中文名``（4.31.0 透视 cn 列的料源）。
+
+        只收 active 且带 cn 的条目；同一 composite 键若在另一条目上重复出现，
+        以先登记者为准（注册表按披露序维护，顺序即权威序）。
+        """
+        out: dict[str, str] = {}
+        for row in self._items:
+            if str(row.get("statement")) != statement:
+                continue
+            if row.get("status", "active") != "active":
+                continue
+            cn = str(row.get("cn") or "").strip()
+            if not cn:
+                continue
+            v = row.get("composite")
+            for comp in ([v] if isinstance(v, str) else (v or [])):
+                key = str(comp).strip()
+                if key and key not in out:
+                    out[key] = cn
+            # hk/us 市场键同索引（消费面反查不区分市场，透视列名同理）
+            for field in ("composite_hk", "composite_us"):
+                v2 = row.get(field)
+                for comp in ([v2] if isinstance(v2, str) else (v2 or [])):
+                    key = str(comp).strip()
+                    if key and key not in out:
+                        out[key] = cn
+        return out
 
     def note_codes(self) -> list[dict[str, Any]]:
         """附注目录码全集（53 码，与上游 NOTE_BY_CODE 同源）。"""

@@ -243,8 +243,15 @@ def _cost_rows_anchor(name: str, p: dict[str, Any], out: dict[str, Any], *,
                    note=f"n={_n}：冷读 ≈50 EC/根（120 根实测 5,795 EC）、"
                         "memo 热 ≈238/页；区间全史用 cli.kline.bars(begin=, end=)")
         return True
-    if name in ("moneyflow.valid", "moneyflow.query_valid"):
+    if name in ("statements.note_codes", "statements.fields"):
+        # 纯离线元数据面（0 EC、无网络请求）：读随包 statements_fields.yaml。
+        out.update(ec_lo=0, ec_hi=0, model="measured",
+                   note="纯离线注册表读取（0 EC、无网络）：科目字典/附注目录随包分发")
+        return True
+    if name == "moneyflow.query_valid":
         # 实测（2026-12-05 live，600519）：20 行 396 / 120 行 2,096——≈17.5 EC/行线性。
+        # 4.31.0 起 SDK 门面 moneyflow.valid 已移除（重叠收缩），本档只服务
+        # 直呼目录函数 cli.call("moneyflow.query_valid", ...) 的场景。
         _n = rows if (rows and rows > 0) else 20
         out.update(ec_lo=400, ec_hi=max(2_100, _n * 18), model="measured",
                    note=f"limit={_n}：过滤空行的资金流行 ≈17.5 EC/行（20 行实测 396、"

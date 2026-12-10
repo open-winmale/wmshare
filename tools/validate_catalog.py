@@ -53,6 +53,10 @@ INTERNAL_HELPERS = {
     # 上游注解标 internal。
     "segments.query_region",
     "segments.query_income",
+    # 4.31.0 同款收缩：moneyflow.query_valid SDK 公开面移除（与 moneyflow.bars
+    # 返回字段完全相同、无省成本价值），script 函数保留（平台上可能仍有直调），
+    # 上游注解随本批标 internal。
+    "moneyflow.query_valid",
     "margin.latest",
     "segments.clamp_limit",
     "segments.dim_to_ui_tab",

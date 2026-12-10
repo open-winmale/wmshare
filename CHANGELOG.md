@@ -9,6 +9,108 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.31.0] - 2026-12-10
+
+**接口/文档质量整改批：valid 家族收缩、时间参数全库补齐、在线测试全覆盖、财报科目中文名、目录对标 Datayes 九章重构**
+
+### Removed
+
+**重叠收缩例外（`docs/COMPATIBILITY.md` §3.5 第三例，2026-12-10 拍板：直接删除
+不留窗口）。保留「移除指引桩」，调用即抛 `UsageError(code="removed")` 并给替代
+写法，桩本体 5.0.0 摘除：**
+
+- **`moneyflow.valid`** → `moneyflow.bars(symbol, n=...)`（自行过滤 `net_mf`
+  非空行）。证据：与 `bars` 返回字段完全相同（date/net_mf/elg_net/lg_net/
+  md_net/sm_net 六字段、金额=元）、无省成本价值（每行 ≈17.5 EC，与 bars 同行）；
+  上游 `moneyflow.query_valid` 只是 `CONFT(query_bars, row_valid)` 一行谓词过滤，
+  无独立数据路径；近 30 天生产用量 **24 笔**（同期 `moneyflow.query_bars`
+  10,307 笔，占比 0.23%）、`ec_cost_used` 合计 0；examples/GUIDE/AI.md 零引用。
+
+### Changed
+
+- **valid 家族全库审核（结论入目录文档，不改代码）**：全库 4 个 `query_valid`
+  中，`moneyflow.query_valid` 是唯一有 SDK 门面的（本轮移除）；其余三个
+  `kline.query_valid` / `kline.query_valid_adj` / `bonus.query_valid` **本就无门面**，
+  只是 `CONFT(主面, row_valid)` 一行谓词——在 `market.kline.yaml` /
+  `disc.bonus.yaml` 的条目补 `when_to_use`/`boundary`，明写「过滤语义 =
+  row_valid 谓词，直接调主面后自行过滤等价，无独立数据路径」。
+
+### Added
+
+- **`cli.margin.leverage(symbol, days=250)`** — 个股杠杆率（融资余额 ÷ 流通市值）
+  日频序列：`{date, fin_balance, float_mv, leverage_ratio, close, amount}`，
+  金额=元、`leverage_ratio`=小数（0.0153 = 1.53%）。对标平台「资金流向·杠杆率」
+  页（专业版四组页签中此前唯一无 SDK 入口的数据）。**分母固定用流通市值**
+  （总市值含未流通股本会系统性压低、自由流通市值会明显抬高，两者都与主站
+  「杠杆率(日)」对不上，600900 2026-11-17 实测 114.46 亿 ÷ 7487.27 亿 = 1.53%）；
+  骨架是两融披露日（只在交易日有档，天然过滤周末/节假日），缺报日如实缺行、
+  不补 0。上游新增 `sys/margin/leverage.xs`（不并入 `margin.query`——分母不在
+  两融源，需日频指标网格对齐）。
+- **`cli.statements.fields(statement=None, keyword=None, status="active")`** —
+  科目字典（零 EC 离线元数据面）：注册表 480 条 active 科目的
+  `id / cn / composite / statement / section / unit_kind / note_code / tree_code`。
+  **「不知道英文科目名」的正面解法**：`fields(keyword="应交税费")` → `taxPayable`。
+- **`cat.search` 新增「财报科目」结果段**（`kind="statement_field"`）：中文名/
+  键名命中返回行键与所属报表，并 `hint` 指到 `cli.statements.fields`；CLI
+  `wmshare search 应交税费` 同步支持。
+- **`StatementsAdapter.by_cn()` / `composite_cn_map()`**：中文科目名反查与
+  按表导出的 `composite 键 → 中文名` 映射（`_stmt_xs` 透视 `cn` 列的料源）。
+
+### Changed
+
+- **财报透视 `cn` 列从「键名回显」改为真中文名**（`_stmt_xs` 注入 `CN := {...}`
+  映射）：此前 `balance()` 返回 `{"k": "totalAsset", "cn": "totalAsset"}`——
+  消费方看到的是键名而不是「资产总计」，这是「不知道英文名是什么科目」的直接
+  成因。注册表未登记的列回落键名本身（覆盖不足时不编造中文名）。
+- **可选参数传 `None` 视为「未提供」**（`Client.call` 参数校验，行为放宽）：
+  此前 `begin=None` 会撞「参数需要 string，收到 NoneType」——门面把可选区间参数
+  统一以 `None` 透传时无法通过。现在非必填参数传 `None` 直接剔除（不落 XS 字面量、
+  不触发类型校验），必填参数传 `None` 仍报错。签名不变的行为放宽（MINOR），让
+  「有默认值的参数显式传 None = 用默认」成立。
+- **时间参数全库补齐（25 个门面新增可选 `begin`/`end`）**：`margin.query`、
+  `toplist.by_symbol`/`seats_by_symbol`、`blocktrade.by_symbol`、
+  `holdertrade.by_symbol`、`limitlist.by_symbol`、`equity` 家族 19 面
+  （`query_holder10_history`/`query_holdernum_history`/质押 2/解禁/机构 2/沪港通/
+  国家队/公司投资 3/高管增减持/回购/重组/关联交易/一致行动人/担保/诉讼/处罚）。
+  全部为**可选参数**（签名向后兼容，MINOR 允许）：区间在库侧下推
+  （`store.find` 的 `$gte/$lte` 或 `store.query` 的 `startTs/endTs`，V2 已有
+  `idx_symbol_ts_desc` 索引，零回填），与 `limit`/`limit_periods` 同时生效。
+  上游同步改 `sys/{margin,toplist,blocktrade,holdertrade,limitlist,equity}/*.xs`。
+- **目录重构：13 章 → 9 章，对标 Datayes 一级分类**（站点左树与 API.md 分章同源）。
+  `财务数据`（statements/indicator/segments/valuation/dividend/forecast）→
+  `股本股东`（equity/holdertrade/financing/workout）→ `A股数据`（kline/screener/
+  backtest/moneyflow/margin/calendar/stocks/toplist/board/blocktrade/limitlist/info）
+  → `公告与研报` → `指数与行业` → `宏观` → `ETF` → `转债与衍生` → `港股与美股`。
+  首三章即用户最常取的「财务 / 股东 / 行情资金」。收敛动作：取消「参考数据」章
+  （info 1 面迁 A股·个股资料）、「财经语料」章（4 面迁公告与研报）、四个小资产章
+  合并为「转债与衍生」；`sw` 从财务迁「指数与行业」、`forecast` 从披露迁
+  「财务数据」；`equity` 整章提升为「股本股东」（**不拆命名空间**——拆分会
+  破坏 `cli.equity.*` 兼容）。接口级组名同步重切：`equity.query_exec_change*`
+  从「高管与员工」并入「股东增减持」，「解禁回购与重大事项」拆为「解禁与回购」
+  +「并购与重大事项」（对齐 Datayes 与专业版页签口径）。
+- **`llms.txt` 域描述截断阈值 72 → 200 字**：原阈值把 `corp.equity` 的
+  「公司投资/回购/解禁」整段切掉——这是「股东数据/公司投资看不到」的另一成因
+  （llms 是 AI 检索索引面，截断后半句能力词等于让 AI 查不到那些接口）。
+  域描述同步补「公司投资（募投项目/长期股权投资/委托理财/证券投资）、重大合同」。
+- **`equity.query_hgt` 补「互联互通 / 北向资金持股」同义名与 when_to_use**：
+  能力早已存在（`query_hgt`），但目录里零命中「互联互通」——用户按专业版页签
+  名称搜不到。同批给 `market.margin.yaml` 的 `margin.query` 补杠杆资金问法。
+
+### Fixed
+
+- **在线测试覆盖：8 个「不支持测试」面 → 0**（用户口径「所有接口都应该支持测试」）。
+  三档分流：① **多步顺序回放**（`stocks.limit_price_history` 2 步定步数面）；
+  ② **本机计算面诚实标注**（`cbond.daily/article/figures/report`、`backtest.run`
+  ——eval 次数随数据变化或含本地出图，`test=null` + `test_note` 说明原因 +
+  可复制示例）；③ **离线静态期望**（`statements.note_codes`、`statements.fields`,
+  `test.kind="offline"`，0 EC 直接展示前 5 行实际值）。开放平台
+  `InterfaceTestPanel` 支持 `steps` 顺序 POST 分栏展示、`test_note` 渲染与离线表；
+  `test_api_pack_contract` 新增全量闸——成页接口不允许 test/test_note/example 三空。
+- **站点页面内导航滚走即消失**（用户第 7 条）：根因是栏 wrapper 被父级
+  `items-start` 压成内容高度（sticky 的包含块塌缩），CSS `.app-sticky-aside`
+  的 `align-self: start` 同病。三处栏 wrapper 与 CSS 全部改为 `stretch`，
+  `ApiDocsSidebar`/`ApiDocsPage`/`DocsPage`/`DocsAnchor` 右侧目录滚动到底仍可见。
+
 ## [4.30.0] - 2026-12-10
 
 **涨跌停/炸板榜新域：limitlist 两面收编（对标最大漏项销账；上游同日完成 2020-06 起全史回补）**

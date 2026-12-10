@@ -18,9 +18,8 @@ CASES = [
     # 同一名字在 chain3 还有一条更晚的分支——首匹配必须仍是 pre_rows 的 20 万档
     ("statements.notes_index", {}, 200_000, 350_000, "measured"),
     ("option.chain", {}, 50_000, 1_000_000, "measured"),
-    # rows_anchor 段
+    # rows_anchor 段（moneyflow.valid 已于 4.31.0 移除，点档撤销）
     ("kline.at_anchor", {}, 240, 6_000, "measured"),
-    ("moneyflow.valid", {}, 400, 2_100, "measured"),
     # chain1
     ("kline.query_bars", {"limit": 20}, 1_200, 1_500, "rows"),
     ("kline.query_bars", {"begin": "2024-01-01", "end": "2024-01-10"},

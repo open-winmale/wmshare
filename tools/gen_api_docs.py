@@ -70,7 +70,8 @@ CATEGORY_ORDER = ["market", "fundamentals", "disclosure", "reference"]
 # CHAPTER_GROUPS 同址单一事实源，gen_llms 目录树段同源消费；此处仅保留
 # 渲染专属的指标组挂靠章。
 # 指标组挂靠章：该 category 的域（fund.indicators）指标组渲染在章内接口之后
-CHAPTER_METRIC_CATEGORIES: dict[str, list[str]] = {"财务基本面": ["fundamentals"]}
+# 4.31.0 章名改「财务数据」——此键必须以章名字符串精确匹配，改名漏改会静默丢指标组
+CHAPTER_METRIC_CATEGORIES: dict[str, list[str]] = {"财务数据": ["fundamentals"]}
 
 # 友好层参数说明兜底表（docstring 未写 :param 的高频参数；其余落「—」）
 PARAM_DOCS: dict[str, str] = {
@@ -979,7 +980,7 @@ def build() -> str:
                 out += composite_section(ns, methods=methods,
                                          with_examples=(first in methods))
                 rendered += len(methods)
-            if title == "A 股行情与选股" and group == "行情与快照":
+            if title == "A股数据" and group == "行情与快照":
                 out += etf_note()
         expected = len(by_chapter[title]) + sum(
             len(COMPOSITE_METHODS.get(ns, ())) for ns in nss)
@@ -1130,13 +1131,16 @@ def build_fields_json() -> str:
 
 API_PACK_OUT = REPO / "docs" / "api_pack.json"
 API_PACK_SAMPLES = REPO / "docs" / "api_pack_samples.json"
-API_PACK_BUDGET = 2_075_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+API_PACK_BUDGET = 2_115_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
 # 2026-12-09 4.26.0：组合面字段级契约（etf 九视图/notes 两面 returns_shape 进
 # api_pack fields）+ 组合面方法级示例 + cbond daily/report as_of——实测
 # 2,024,497B（cn/desc 双写后）；按先例提额 1980K→2060K。
 # 2026-12-10 4.30.0：limitlist 两面（涨跌停/炸板榜域）+2 接口条目——实测
 # 2,060,560B；按先例提额 2060K→2070K。样本实拍后再提 2070K→2075K（实测
 # 2,070,398B，limitlist 样本入册）。
+# 2026-12-10 4.31.0：时间参数全库补齐——25 个接口新增可选 begin/end（目录
+# params 从 52 条区间参数增至 100 条，+48 条 ≈4.8KB）；实测 2,080,013B；按
+# 先例提额 2075K→2115K（+40K 余量给后续同批补口）。
 # 2026-12-09 notes 样本重拍（VM 腿修复后 found=true）+ cbond.report 事实包样本入册，
 # 实测 1,974,253B；按先例提额 1910K→1980K。
 # 2026-12-09 rptdom 公开化 + cbond.report：10 提取域函数入公开面 + report 组合面入册，
@@ -1369,9 +1373,13 @@ def _method_market(ns: str, method: str, kwargs: dict) -> str:
     return "us" if _looks_like_us_ticker(kwargs.get("symbol")) else "cn"
 
 
-# 多次 eval 或纯离线后处理的组合接口（PlaygroundRun 单次代理不可等价回放，显式 test=null）；
-# 其余单次 eval 组合面（etf 9 视图、statements 非 rptdom 五面、dividend.diagnose、index.bars）
-# 与核心接口一样捕获真实 eval payload，打通开放平台一键测试。
+# 多次 eval 或纯离线后处理的组合接口（PlaygroundRun 单次代理不可等价回放）。
+# 4.31.0 起分三档：
+#   - 多步可回放（steps）：capture 到 2~3 个 eval body 时按顺序回放（kline.adj_factor
+#     两次取数、stocks.limit_price_history 三次探针/取数）——不再一刀切置 null；
+#   - 结果驱动 / 本机计算面（test=null + test_note + example）：eval 次数随数据
+#     变化或含本地出图（cbond.daily/article/figures/report、backtest.run）；
+#   - 离线面（kind="offline"）：零 EC 随包元数据（statements.note_codes）。
 _MULTI_EVAL_COMPOSITES = frozenset({
     ("cbond", "daily"),
     ("cbond", "article"),
@@ -1380,15 +1388,89 @@ _MULTI_EVAL_COMPOSITES = frozenset({
     # PlaygroundRun 单次代理不可等价回放）
     ("cbond", "report"),
     ("backtest", "run"),
-    ("kline", "adj_factor"),
 })
+
+#: 本机计算面的诚实标注（test=null 时必填，页面渲染该说明 + 可复制示例）。
+#: 这些面的展开次数随数据规模变化（结果驱动分批），或含本地绘图/打分——
+#: 单次 HTTP 代理无法等价回放，硬塞一个 payload 只会给出「看起来能测但结果
+#: 与真实调用不同」的假象。
+_TEST_OFFLINE_NOTES: dict[tuple[str, str], str] = {
+    ("cbond", "daily"): "本机计算面：一次快照 + 条款事件 + 批量日 K（按榜单结果分批，"
+                        "批数随数据变化）+ 收益率曲线，在本地合成事实包。下方示例可直接"
+                        "复制运行；展开的 eval 次数不是常数，故不提供单次回放。",
+    ("cbond", "article"): "本机计算面：基于 daily 事实包生成长文（含本地模板渲染）。"
+                          "请先跑 cli.cbond.daily() 得到事实包，再调用本面。",
+    ("cbond", "figures"): "本机计算面：基于 daily 事实包在本地绘图（生成图片字节）。"
+                          "无网络取数，故无在线测试。",
+    ("cbond", "report"): "本机计算面：一跳编排 daily→article→figures（多次 eval + 本地"
+                         "出图）。单次 HTTP 代理无法等价回放；请用示例直接本机运行。",
+    ("backtest", "run"): "本机计算面：区间取数后本地逐 bar 撮合与指标计算（取数批数随"
+                         "区间长度变化）。下方示例可直接运行。",
+}
+
+#: 离线元数据面：test 结构 = {"kind": "offline", ...}，页面静态渲染、不发请求。
+_TEST_OFFLINE_FACES: frozenset[tuple[str, str]] = frozenset({
+    ("statements", "note_codes"),
+    ("statements", "fields"),
+})
+
+#: 多步回放的步数上限：超过即视为「结果驱动」，交 test_note 诚实标注。
+_MAX_REPLAY_STEPS = 3
+
+
+def _offline_test_payload(ns: str, method: str) -> dict | None:
+    """离线元数据面的静态测试体：真跑一遍本地门面，取前若干行做期望样本。
+
+    零 EC、无网络：这些面读的是随包注册表（``_catalog/statements_fields.yaml``
+    等），站点无需 POST 任何东西——页面直接展示期望输出 + 一行说明即可。
+    """
+    if (ns, method) == ("statements", "fields"):
+        try:
+            from wmshare.statements_adapter import StatementsAdapter
+
+            rows = StatementsAdapter().items(status="active")
+        except Exception:
+            return None
+        keep = ("id", "cn", "composite", "statement", "section", "kind", "unit_kind")
+        sample = [{k: r.get(k) for k in keep if r.get(k) is not None}
+                  for r in rows[:5]]
+        return {
+            "kind": "offline",
+            "ec": 0,
+            "note": "随包元数据面：读 statements_fields.yaml 的科目注册表，"
+                    "0 EC、无网络请求。下表是返回的前 5 行实际值——"
+                    "中文名 `cn` 与行键 `composite` 的对应关系即本面的核心。",
+            "expected": sample,
+            "row_count": len(rows),
+        }
+    if (ns, method) == ("statements", "note_codes"):
+        try:
+            from wmshare.statements_adapter import StatementsAdapter
+
+            rows = StatementsAdapter().note_codes()
+        except Exception:
+            return None
+        return {
+            "kind": "offline",
+            "ec": 0,
+            "note": "随包元数据面：读 statements_fields.yaml 的附注目录（53 码），"
+                    "0 EC、无网络请求。下表是返回的前 5 行实际值。",
+            "expected": rows[:5],
+            "row_count": len(rows),
+        }
+    return None
 
 
 def _capture_eval_payload(ns: str, method: str, attempts: list[dict]) -> dict | None:
-    """门面真实编译 → 捕获单次 eval 请求体；不可单次回放（组合链路）显式 None。
+    """门面真实编译 → 捕获 eval 请求体；支持 1~3 步顺序回放。
 
     捕获会话按市场选：payload 里的 ``body.market`` 是站点一键测试实际发的市场，
     用错会话则美股面 payload 会带 ``market=cn``、一键测试必失败。
+
+    4.31.0 起多步面（``kline.adj_factor`` 两次取数、``stocks.limit_price_history``
+    三次探针/取数）不再置 null——返回 ``{"steps": [body, ...], "kwargs": {...}}``，
+    由站点顺序 POST 并分栏展示。**步数是编译期常数**（与数据无关），因此可安全
+    回放；eval 次数随数据变化的面仍由 ``_MULTI_EVAL_COMPOSITES`` 拦在捕获之前。
     """
     for kw in attempts:
         cli = _capture_client(_method_market(ns, method, kw))
@@ -1399,13 +1481,19 @@ def _capture_eval_payload(ns: str, method: str, attempts: list[dict]) -> dict | 
             fn(**kw)
         except Exception:
             pass  # 空桩响应下的后续整形可能报错；请求体已捕获即为有效
-        if len(sess.eval_bodies) == 1:
+        n = len(sess.eval_bodies)
+        if n == 1:
             body = sess.eval_bodies[0]
             if not _payload_usable(body, ns, method):
                 continue
             return {"kwargs": kw, "path": "/v1/analysis/xs/eval", "body": body}
-        if len(sess.eval_bodies) > 1:
-            break  # 组合链路多次 eval：PlaygroundRun 单次代理无法一键回放
+        if 2 <= n <= _MAX_REPLAY_STEPS:
+            bodies = list(sess.eval_bodies)
+            if not all(_payload_usable(b, ns, method) for b in bodies):
+                continue
+            return {"kwargs": kw, "path": "/v1/analysis/xs/eval", "steps": bodies}
+        if n > _MAX_REPLAY_STEPS:
+            break  # 超 3 步：不再假装可回放（交 test_note 诚实标注）
     return None
 
 
@@ -1715,13 +1803,26 @@ def build_api_pack() -> str:
             COMPOSITE_EXAMPLE_METHODS.get((ns, method))
             if composite else method_example(ns, method, params))
         attempts = _attempt_kwargs_list(ns, method, params)
-        # 多步 eval / 纯离线组合面 PlaygroundRun 不可单次回放，显式 null；
-        # 其余单次 eval 组合面（etf 九视图 / statements 五面 / dividend.diagnose / index.bars）
-        # 与核心接口同源捕获一键测试 payload（rptdom 内部命名空间由 _payload_usable 自动拦截）。
-        entry["test"] = (
-            None if (ns, method) in _MULTI_EVAL_COMPOSITES
-            else _capture_eval_payload(ns, method, attempts)
-        )
+        # 三档（4.31.0）：
+        #   1) 离线元数据面（note_codes 等 0 EC 随包表）→ test={"kind":"offline", rows}
+        #   2) 本机计算面（eval 次数随数据变化/本地出图）→ test=null + test_note
+        #   3) 其余（含 2~3 步定步数组合面）→ 捕获真实 eval payload 顺序回放
+        if (ns, method) in _TEST_OFFLINE_FACES:
+            entry["test"] = _offline_test_payload(ns, method)
+        elif (ns, method) in _MULTI_EVAL_COMPOSITES or \
+                (ns, method) in _TEST_OFFLINE_NOTES:
+            entry["test"] = None
+            note = _TEST_OFFLINE_NOTES.get((ns, method))
+            if note:
+                entry["test_note"] = note
+        else:
+            entry["test"] = _capture_eval_payload(ns, method, attempts)
+            if entry["test"] is None and entry.get("example"):
+                # 捕获失败（空桩下编译不出可用 payload）：诚实标注而不是静默留空，
+                # 页面据此渲染「为什么测不了 + 可直接复制的示例」。
+                entry["test_note"] = (
+                    "本面无法离线编译出可回放的请求体（组合链路依赖前置查询结果）。"
+                    "下方示例可直接复制运行。")
         return entry
 
     namespaces_out: list[dict] = []
@@ -1731,7 +1832,10 @@ def build_api_pack() -> str:
             comp_methods = sorted(COMPOSITE_METHODS.get(ns, ()))
             if not rows and not comp_methods:
                 continue
-            # 章类别：取该章首个核心接口的类别（纯组合章继承章类别）
+            # 数据域类别（market/fundamentals/disclosure/reference）：仅供 API.md
+            # 附录域分组与前端筛选，**不再决定左树位置**（4.31.0 起左树认
+            # chapter）。此前它直接决定站点分桶，调 FRIENDLY_INDEX 顺序会让整章
+            # 静默漂移——这是「股东 38 面埋在最后一桶」的根因。
             cat = rows[0][0] if rows else next(
                 (r[0] for r in FRIENDLY_INDEX if ns_chapter[r[1]] == title), "market")
             dom_id = ns_domain.get(ns)
@@ -1805,7 +1909,10 @@ def build_api_pack() -> str:
             "docs_visible": len(visible),
             "variants": sum(1 for i in ifaces if i.get("page")),
             "domains": len(docs),
-            "categories": [{"key": c, "cn": CATEGORY_CN[c]} for c in CATEGORY_ORDER],
+            # 4.31.0：站点左树改认章（chapter）——categories 由 CHAPTERS 派生
+        # （key=章名，与 namespace.chapter 同值），不再用 4 值数据域 category
+        # 做导航。数据域 category 仍保留在条目上（gen 内部排序与域 yaml 用）。
+        "categories": [{"key": t, "cn": t} for t, _ in CHAPTERS],
             "test_ready": sum(1 for i in ifaces if i.get("test")),
             "sampled": sampled,
             "samples_provenance": (samples_doc or {}).get("provenance"),

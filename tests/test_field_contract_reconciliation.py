@@ -53,9 +53,7 @@ EXACT_BASELINE = frozenset({
 })
 KNOWN_MISMATCH = frozenset({
     "holdertrade.by_symbol",
-    # moneyflow.valid 已于 2026-12-05 收尾批销账：上游内建 query_valid 返回原始
-    # Units（净额嵌 props、忽略 _raw 下行），SDK 门面按 query_bars 同日行对拍
-    # 逐值一致的投影公式收敛为 bars 同族 6 字段（--reshoot 定向重拍自证）。
+    # （moneyflow.valid 于 2026-12-05 销账后，又于 4.31.0 重叠收缩移除，不再在册）
 })
 # equity.query_guarantee/query_litigation 已于 2026-12-03 销账：corp.equity.yaml
 # shape 按 script equity.fmt_guarantee/fmt_litigation 实际输出键集（11/12 键）

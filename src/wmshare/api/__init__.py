@@ -308,37 +308,6 @@ def _neg_tr_key(row: dict) -> tuple[str, float]:
     return str(row.get("end_date") or ""), -v
 
 
-def _moneyflow_unit_rows(rows: Any) -> list[dict[str, Any]]:
-    """alt.bssaa 原始 store Unit → 资金流 6 字段行（与 query_bars 行合同逐值一致）。
-
-    引擎内建 ``moneyflow.query_valid`` 返回原始 Units（五档净额嵌 ``props``，
-    忽略 ``_raw`` 下行——``sys/moneyflow/query.xs`` 的 CONFT 规范化版被内建
-    遮蔽是上游死代码），SDK 侧投影为 bars 同族面：``props.trade_date`` →
-    ``date``、``net_mf_amount`` → ``net_mf``、买卖额差 → 四档净额。投影公式
-    以 query_bars 同日行对拍逐值一致（2026-12-05，600519）；缺失不补 0。
-    """
-
-    def _net(p: dict[str, Any], buy: str, sell: str) -> Any:
-        b, s = p.get(buy), p.get(sell)
-        return None if b is None or s is None else b - s
-
-    out: list[dict[str, Any]] = []
-    for r in rows or []:
-        if not isinstance(r, dict):
-            continue
-        p = r.get("props") or {}
-        td = str(p.get("trade_date") or r.get("time") or "")
-        out.append({
-            "date": f"{td[:4]}-{td[4:6]}-{td[6:8]}" if len(td) >= 8 else td,
-            "net_mf": p.get("net_mf_amount"),
-            "elg_net": _net(p, "buy_elg_amount", "sell_elg_amount"),
-            "lg_net": _net(p, "buy_lg_amount", "sell_lg_amount"),
-            "md_net": _net(p, "buy_md_amount", "sell_md_amount"),
-            "sm_net": _net(p, "buy_sm_amount", "sell_sm_amount"),
-        })
-    return out
-
-
 def _covers_dates(left: Any, right: Any) -> bool:
     """右表（复权档）是否覆盖左表（不复权）的**全部**日期。
 
@@ -369,6 +338,7 @@ REMOVED_STUBS = {
     ("segments", "region"),
     ("segments", "income"),
     ("moneyflow", "last"),
+    ("moneyflow", "valid"),
     ("margin", "latest"),
 }
 
@@ -1150,26 +1120,12 @@ class MoneyflowApi(_Api):
             "DataFrame date 升序取 tail(1)）。", code="removed")
 
     def valid(self, symbol: str, limit: int = 20, _raw: bool = False) -> Any:
-        """有效资金流历史（过滤无数据空行）→ 行表，字段与 ``bars()`` 一致。
-
-        ``bars()`` 的同族替代口径：该日无资金流记录的空行不出现在结果里
-        （长期停牌票没有空日期占位行），六字段
-        （date/net_mf/elg_net/lg_net/md_net/sm_net）金额=元、date 升序。
-        上游内建返回原始 Units（净额嵌 ``props``），SDK 侧投影为 bars 同族
-        行（对拍逐值一致）；单次上限 500，更长历史走 ``bars(begin=, end=)``
-        锚点分页。
-
-        :param symbol: 6 位裸码或带后缀代码
-        :param limit: 根数，默认 20；单次上限 500（超限服务端拒绝）
-        :param _raw: True=store 原始行（字段嵌 props 下，不排序不投影）
-        """
-        _warn_large_moneyflow_list(symbol)
-        rows = self._c.call("moneyflow.query_valid", sym=symbol, limit=int(limit))
-        if _raw:
-            return rows
-        out = _moneyflow_unit_rows(rows)
-        out.sort(key=lambda r: str(r.get("date") or ""))
-        return _out(out)
+        """已移除（4.31.0 重叠收缩，COMPATIBILITY §3.5）。"""
+        raise UsageError(
+            "moneyflow.valid 已在 4.31.0 移除（与 bars 返回字段完全相同、无省成本"
+            "价值，重叠收缩）：逐日资金流用 moneyflow.bars(symbol, n=...)，"
+            "要把无数据日剔除自行过滤 net_mf 非空行即可（bars 行自带 date 锚点）。",
+            code="removed")
 
     def live(self, symbol: str, _raw: bool = False) -> Any:
         """资金流当日读数（外部公开源、短 TTL、非盘中行情、仅 A 股）；无快照时返回 None。
@@ -1306,7 +1262,8 @@ class MarginApi(_Api):
     （BSE 无公开口径缺席）；``universe`` 为标的名单快照+调整史（out_date 空=生效）。
     """
 
-    def query(self, symbol: str, limit: int = 20, _fields: Any = None) -> Any:
+    def query(self, symbol: str, limit: int = 20, begin: str | None = None,
+              end: str | None = None, _fields: Any = None) -> Any:
         """个股两融历史（DataFrame：trade_date/fin_buy_amt/fin_repay_amt/fin_balance/…，升序）。
 
         看个股信用杠杆热度与收敛趋势的场景：融资买入/偿还/余额、融券卖出/
@@ -1314,11 +1271,18 @@ class MarginApi(_Api):
         ``query(symbol, limit=1)`` 末行；市场整体两融水位用 ``market_summary()``；
         判断某票是否在两融标的名单用 ``universe()``。仅 A 股（沪深交易所两融披露口径）。
 
-        :param limit: 条数，默认 20
+        4.31.0 起支持绝对区间 ``begin``/``end``（闭区间，YYYY-MM-DD；任一为空
+        =开区间）：区间在库侧下推（与只给 limit 时的全量倒序取头不同），行数
+        仍受 ``limit`` 约束（区间内最多返 limit 行，需放宽请显式给更大 limit）。
+
+        :param limit: 条数上限，默认 20
+        :param begin: 开始日期 YYYY-MM-DD（闭区间左端，可空）
+        :param end: 结束日期 YYYY-MM-DD（闭区间右端，可空）
         :param _fields: 列投影（list/逗号串），在排序后执行；不降 EC
         """
         return _out(_sort_rows_by_date(
-            self._c.call("margin.query", sym=symbol, limit=limit), key="trade_date"),
+            self._c.call("margin.query", sym=symbol, limit=limit,
+                         begin=begin, end=end), key="trade_date"),
             _fields=_fields)
 
     def latest(self, symbol: str) -> Any:
@@ -1358,6 +1322,27 @@ class MarginApi(_Api):
         kw: dict[str, Any] = {} if limit is None else {"limit": limit}
         return _out(_sort_rows_by_date(
             self._c.call("margin.universe", **kw), key="security_code"),
+            _fields=_fields)
+
+    def leverage(self, symbol: str, days: int = 250, _fields: Any = None) -> Any:
+        """个股杠杆率（融资余额 ÷ 流通市值）日频序列 → DataFrame。
+
+        杠杆水平的历史走势与异常排查（4.31.0 新增，对标平台「资金流向·杠杆率」
+        页）：逐行 ``{date, fin_balance, float_mv, leverage_ratio, close,
+        amount}``——金额=元、``leverage_ratio``=小数（0.0153 = 1.53%）。
+
+        **分母固定用流通市值**：总市值含未流通股本会系统性压低杠杆率，自由
+        流通市值会明显抬高，两者都与主站「杠杆率(日)」对不上（实测 600900
+        2026-11-17：114.46 亿 ÷ 7487.27 亿 = 1.53%）。骨架是两融披露日
+        （只在交易日有档，天然过滤周末/节假日），缺报日如实缺行、不补 0。
+        只要两融原值量额用 ``query()``；市场整体水位用 ``market_summary()``。
+
+        :param symbol: 6 位 A 股裸码（也接受带 .SH/.SZ/.BJ 后缀）
+        :param days: 交易日数上限，默认 250（约一年；1..4000）
+        :param _fields: 列投影（list/逗号串），在排序后执行；不降 EC
+        """
+        return _out(_sort_rows_by_date(
+            self._c.call("margin.leverage", sym=symbol, days=days), key="date"),
             _fields=_fields)
 
 
@@ -2899,6 +2884,12 @@ class StatementsApi(_Api):
     （底层是读取脚本而非单一目录函数），不经过目录合同的单位换算与量级
     守护层。
 
+    **不知道某科目的英文键怎么办**（4.31.0 起三条路，全部零 EC）：
+    ① ``fields(keyword="应交税费")`` 直接反查行键（→ ``taxPayable``）；
+    ② ``cat.search("应交税费")`` 检索时命中 ``statement_field`` 结果；
+    ③ 透视行自带 ``cn`` 真中文名列（4.31.0 起不再是键名回显），可直接
+    按 ``df[df["cn"].str.contains("应交")]`` 筛行。
+
     ``period`` 两档：``"annual"``（年报档，缺省，vals 键=纯年份）/
     ``"quarter"``（季报全档 Q1..Q4 混合，键=``2026-Q1``，2.0 起由 ``2026:Q1``
     统一为 ISO 风格连字符）。``years`` 期数 1..12（与专业版前端窗口对齐）。
@@ -2960,6 +2951,16 @@ class StatementsApi(_Api):
         from wmshare._stmt_xs import build_statement_both_xs, build_statement_xs, infer_market
 
         catalog = self._kind_catalog(kind)
+        # 4.31.0：注入科目中文名（注册表 composite 键 → cn），透视出的 cn 列从
+        # 「键名回显」变成真中文（totalAsset → 资产总计）。注册表缺失/读取失败
+        # 时降级为无映射（cn 回落键名），不让元数据问题阻断取数。
+        cn_map: dict[str, str] | None = None
+        try:
+            from wmshare.statements_adapter import StatementsAdapter
+
+            cn_map = StatementsAdapter(self._c.catalog).composite_cn_map(kind)
+        except Exception:
+            cn_map = None
         years = self._validate_years(years)
         if period not in ("annual", "quarter", "both"):
             raise UsageError(
@@ -2969,7 +2970,7 @@ class StatementsApi(_Api):
                 "两次调用约多付 1/4 财报成本）",
                 code="params") from None
         if period == "both":
-            xs = build_statement_both_xs(catalog, symbol, years)
+            xs = build_statement_both_xs(catalog, symbol, years, cn_map)
             rows = self._c.eval_result(xs, symbol=symbol, market=infer_market(symbol))
             views = rows if isinstance(rows, dict) else {}
             out: dict[str, Any] = {}
@@ -2982,7 +2983,7 @@ class StatementsApi(_Api):
                                      for k, v in r["vals"].items()}
                 out[view] = _out(sub)
             return out
-        xs = build_statement_xs(catalog, symbol, years, period)
+        xs = build_statement_xs(catalog, symbol, years, period, cn_map)
         rows = self._c.eval_result(xs, symbol=symbol, market=infer_market(symbol))
         # 2.0 期次键归一：quarter 档上游键 "2026:Q1" → "2026-Q1"（全库连字符口径）
         if isinstance(rows, list):
@@ -3185,6 +3186,45 @@ class StatementsApi(_Api):
 
         rows = StatementsAdapter().note_codes()
         return _out(rows)
+
+    def fields(self, statement: str | None = None, keyword: str | None = None,
+               status: str = "active") -> Any:
+        """科目字典：行键 ↔ 中文名 ↔ 单位口径（零 EC 离线元数据）→ DataFrame。
+
+        **「不知道英文科目名」的正面解法**（4.31.0）：返回注册表
+        （``_catalog/statements_fields.yaml``）的科目条目，每行含
+        ``id``（canonical 键）/ ``cn``（中文名）/ ``composite``（``balance()``
+        等透视行里的 ``k`` 值）/ ``statement``（bs/is/cf/kf）/ ``section`` /
+        ``unit_kind`` / ``note_code`` / ``tree_code``。纯离线读取，
+        0 EC、无网络请求。
+
+        典型用法：已知中文「应交税费」反查行键——
+        ``cli.statements.fields(keyword="应交税费")`` → ``taxPayable``；
+        列某张表全部科目 ``fields(statement="bs")``；含弃用项用
+        ``status="all"``（可选 active/pending_identify/deprecated/all）。
+
+        :param statement: 报表过滤：bs（资产负债）/is（利润）/cf（现金流）/kf（主要指标）
+        :param keyword: 中文名或键名子串（大小写不敏感）
+        :param status: active（缺省，只列可用）/pending_identify/deprecated/all
+        :returns: DataFrame · id/cn/composite/statement/section/kind/unit_kind/
+            status/note_code/tree_code
+        """
+        from wmshare.statements_adapter import StatementsAdapter
+
+        sa = StatementsAdapter()
+        kw = str(keyword or "").strip().lower()
+        rows = sa.items(statement=statement, status=status)
+        if kw:
+            # 中文名子串或键名/composite 子串任一命中即保留（用户是拿中文来找的）
+            rows = [r for r in rows
+                    if kw in str(r.get("cn") or "").lower()
+                    or kw in str(r.get("id") or "").lower()
+                    or kw in str(r.get("composite") or "").lower()]
+        keep = ("id", "cn", "composite", "statement", "section", "kind",
+                "unit_kind", "status", "note_code", "tree_code")
+        out = [{k: r.get(k) for k in keep if r.get(k) is not None} for r in rows]
+        out.sort(key=lambda r: (str(r.get("statement") or ""), str(r.get("id") or "")))
+        return _out(out)
 
     def policies(self, symbol: str, period: str | None = None,
                  hist_years: int = 0, with_quote: bool = True) -> Any:
@@ -5104,7 +5144,9 @@ class EquityApi(_Api):
         return _out(self._c.call("equity.query_holder10", sym=symbol))
 
     def query_holder10_history(self, symbol: str,
-                               limit_periods: int = 8) -> Any:
+                               limit_periods: int = 8,
+                               begin: str | None = None,
+                               end: str | None = None) -> Any:
         """十大流通股东多期历史（含加仓/减仓/新进/不变三件套）→ DataFrame。
 
         筹码变化场景：最近 N 个报告期的十大流通股东，行含期内名次、持股数/
@@ -5114,8 +5156,14 @@ class EquityApi(_Api):
         ``limit_periods`` 线性增长（8 期约 3 万 EC 量级），按需取数。仅 A 股，
         港股无同口径。
 
+        4.31.0 起支持绝对区间 ``begin``/``end``（闭区间，报告期；任一为空=
+        开区间）：区间走库侧 startTs/endTs 下推，此时 ``limit_periods`` 的
+        48 期帽不再生效（区间内全部返回），适合「某两个年报之间全部期次」。
+
         :param symbol: 6 位 A 股代码（可带 .SH/.SZ/.BJ 后缀）
-        :param limit_periods: 最近 N 个报告期（1–48，缺省 8）
+        :param limit_periods: 最近 N 个报告期（1–48，缺省 8；给区间时不生效）
+        :param begin: 开始报告期（闭区间左端，可空）
+        :param end: 结束报告期（闭区间右端，可空）
         :returns: DataFrame · end_date/rank/holder_name/hold_num/hold_ratio/
             hold_market_cap/hold_state/hold_num_change/hold_ratio_qoq/
             shares_type/total_shares
@@ -5129,7 +5177,8 @@ class EquityApi(_Api):
                 f"limit_periods 只支持 1~48，收到 {limit_periods!r}",
                 code="range") from None
         return _out(self._c.call("equity.query_holder10_history",
-                                 sym=symbol, limit_periods=limit_periods))
+                                 sym=symbol, limit_periods=limit_periods,
+                                 begin=begin, end=end))
 
     def query_holdernum(self, symbol: str) -> Any:
         """最新股东户数（end_date/holder_total_num/hold_focus/avg_hold_amt 单行）。
@@ -5140,24 +5189,32 @@ class EquityApi(_Api):
         """
         return self._c.call("equity.query_holdernum", sym=symbol)
 
-    def query_holdernum_history(self, symbol: str, limit: int = 40) -> Any:
+    def query_holdernum_history(self, symbol: str, limit: int = 40,
+                                begin: str | None = None,
+                                end: str | None = None) -> Any:
         """股东户数历史序列（end_date 升序；比例=小数，户数=户，金额=元）。
 
         数据源为 raw 层单票多期档（单票最多 300 期），与
         ``query_holdernum`` 同为清洗口径（比例已 /100）。
 
+        4.31.0 起支持绝对区间 ``begin``/``end``（闭区间，报告期；任一为空=
+        开区间）：该源一票一档多期、无索引可下推，区间在脚本内按 END_DATE 筛。
+
         :param symbol: 6 位裸码（也接受带 .SH/.SZ/.BJ 后缀）
-        :param limit: 最近 N 期（默认 40 期≈10 年；上限 500）
+        :param limit: 最近 N 期（默认 40 期≈10 年；上限 500；给区间时不生效）
+        :param begin: 起始报告期（闭区间左端，可空）
+        :param end: 截止报告期（闭区间右端，可空）
         :returns: DataFrame/行表 · end_date/holder_total_num/total_num_ratio/
             avg_free_shares/avg_freeshares_ratio/hold_focus/price/avg_hold_amt/
             hold_ratio_total/freehold_ratio_total
         """
         rows = self._c.call("equity.query_holdernum_history",
-                            sym=symbol, limit=limit)
+                            sym=symbol, limit=limit, begin=begin, end=end)
         return _out(_sort_rows_by_date(rows, key="end_date"))
 
     # ---- 质押 ----
-    def query_pledge_detail(self, symbol: str, limit: int = 20) -> Any:
+    def query_pledge_detail(self, symbol: str, limit: int = 20,
+                            begin: str | None = None, end: str | None = None) -> Any:
         """主要股东质押明细（质押家数/数量/比例/状态）。
 
         质押排雷场景（大股东平仓风险）：逐笔明细行（limit 截断）。要比例
@@ -5166,9 +5223,11 @@ class EquityApi(_Api):
 
         :param limit: 条数，默认 20
         """
-        return _out(self._c.call("equity.query_pledge_detail", sym=symbol,limit=limit, ))
+        return _out(self._c.call("equity.query_pledge_detail", sym=symbol, limit=limit,
+                                  begin=begin, end=end))
 
-    def query_pledge_summary(self, symbol: str, limit: int = 20) -> Any:
+    def query_pledge_summary(self, symbol: str, limit: int = 20,
+                             begin: str | None = None, end: str | None = None) -> Any:
         """公司质押比例时序（trade_date/pledge_ratio/质押股数/质押市值）。
 
         公司维度质押率走势场景：看比例升降而非单笔明细（明细用
@@ -5177,7 +5236,8 @@ class EquityApi(_Api):
 
         :param limit: 条数，默认 20
         """
-        return _out(self._c.call("equity.query_pledge_summary", sym=symbol,limit=limit, ))
+        return _out(self._c.call("equity.query_pledge_summary", sym=symbol, limit=limit,
+                                  begin=begin, end=end))
 
     def query_pledge_market(self, limit: int = 20) -> Any:
         """市场整体质押（全市场两融式时序，不传标的）。
@@ -5212,7 +5272,8 @@ class EquityApi(_Api):
         return _out(self._c.call("equity.query_pledge_org", limit=limit))
 
     # ---- 机构 ----
-    def query_institution_detail(self, symbol: str, limit: int = 20) -> Any:
+    def query_institution_detail(self, symbol: str, limit: int = 20,
+                                 begin: str | None = None, end: str | None = None) -> Any:
         """机构持股明细（机构 × 报告期持股数/市值/占比）。
 
         机构持仓穿透场景（哪家机构持多少、占多少）：机构 × 报告期的持股数/
@@ -5221,9 +5282,11 @@ class EquityApi(_Api):
 
         :param limit: 条数，默认 20
         """
-        return _out(self._c.call("equity.query_institution_detail", sym=symbol,limit=limit, ))
+        return _out(self._c.call("equity.query_institution_detail", sym=symbol, limit=limit,
+                                  begin=begin, end=end))
 
-    def query_institution_summary(self, symbol: str, limit: int = 20) -> Any:
+    def query_institution_summary(self, symbol: str, limit: int = 20,
+                                  begin: str | None = None, end: str | None = None) -> Any:
         """机构持仓占比时序（机构家数/合计占比/环比变动）。
 
         机构关注度趋势场景：家数/合计占比/环比时序。坑位：同接口内比例
@@ -5233,9 +5296,11 @@ class EquityApi(_Api):
 
         :param limit: 条数，默认 20
         """
-        return _out(self._c.call("equity.query_institution_summary", sym=symbol,limit=limit, ))
+        return _out(self._c.call("equity.query_institution_summary", sym=symbol, limit=limit,
+                                  begin=begin, end=end))
 
-    def query_hgt(self, symbol: str, limit: int = 20) -> Any:
+    def query_hgt(self, symbol: str, limit: int = 20,
+                  begin: str | None = None, end: str | None = None) -> Any:
         """沪港通持股（机构/持股数/市值/占比变动）。
 
         沪港通通道持股跟踪场景：外资经由沪股通对个股的持仓行（持股数/
@@ -5243,9 +5308,11 @@ class EquityApi(_Api):
 
         :param limit: 条数，默认 20
         """
-        return _out(self._c.call("equity.query_hgt", sym=symbol, limit=limit))
+        return _out(self._c.call("equity.query_hgt", sym=symbol, limit=limit,
+                            begin=begin, end=end))
 
-    def query_national_team(self, symbol: str, limit: int = 20) -> Any:
+    def query_national_team(self, symbol: str, limit: int = 20,
+                            begin: str | None = None, end: str | None = None) -> Any:
         """国家队持股（证券主体 × 报告期持股占比）。
 
         「国家队」持仓场景：按报告期更新的持股占比（披露口径，非逐日）。
@@ -5254,10 +5321,12 @@ class EquityApi(_Api):
 
         :param limit: 条数，默认 20
         """
-        return _out(self._c.call("equity.query_national_team", sym=symbol,limit=limit, ))
+        return _out(self._c.call("equity.query_national_team", sym=symbol, limit=limit,
+                                  begin=begin, end=end))
 
     # ---- 治理事件 ----
-    def query_release(self, symbol: str, limit: int = 20) -> Any:
+    def query_release(self, symbol: str, limit: int = 20,
+                      begin: str | None = None, end: str | None = None) -> Any:
         """限售解禁日程（解禁日期/数量/占比/类型）。
 
         解禁压力日历场景（供给冲击预判）：把解禁窗口叠加进持仓与回测计划
@@ -5269,7 +5338,8 @@ class EquityApi(_Api):
 
         :param limit: 条数，默认 20
         """
-        return _out(self._c.call("equity.query_release", sym=symbol, limit=limit))
+        return _out(self._c.call("equity.query_release", sym=symbol, limit=limit,
+                            begin=begin, end=end))
 
     def query_release_batches(self, symbol: str, limit: int = 40) -> Any:
         """限售解禁批次明细（厚口径：解禁市值/当日价/20日涨跌/持有人数）。
@@ -5314,7 +5384,8 @@ class EquityApi(_Api):
         return _out(self._c.call("equity.query_release_holders",
                                  sym=symbol, limit=limit))
 
-    def query_buyback_plan(self, symbol: str, limit: int = 20) -> Any:
+    def query_buyback_plan(self, symbol: str, limit: int = 20,
+                           begin: str | None = None, end: str | None = None) -> Any:
         """回购方案全览（进度/价格上限/金额上限/起始日）。
 
         仅 A 股有方案面；港股标的返回空表（不是 ``None``——``None`` 会让调用方
@@ -5322,7 +5393,8 @@ class EquityApi(_Api):
 
         :param limit: 条数，默认 20
         """
-        return _out(self._c.call("equity.query_buyback_plan", sym=symbol,limit=limit, ) or [])
+        return _out(self._c.call("equity.query_buyback_plan", sym=symbol, limit=limit,
+                                  begin=begin, end=end) or [])
 
     def query_buyback_detail(self, symbol: str) -> Any:
         """回购执行明细单行（已回购股数/金额/公告日）。
@@ -5350,7 +5422,8 @@ class EquityApi(_Api):
         """
         return self._c.call("buyback.snapshot", sym=symbol)
 
-    def query_reorg(self, symbol: str, limit: int = 20) -> Any:
+    def query_reorg(self, symbol: str, limit: int = 20,
+                    begin: str | None = None, end: str | None = None) -> Any:
         """并购重组（进度/交易金额/公告日）。
 
         并购重组事件跟踪场景：进度/金额/公告日逐条行（事件驱动研究）。
@@ -5359,9 +5432,11 @@ class EquityApi(_Api):
 
         :param limit: 条数，默认 20
         """
-        return _out(self._c.call("equity.query_reorg", sym=symbol, limit=limit))
+        return _out(self._c.call("equity.query_reorg", sym=symbol, limit=limit,
+                            begin=begin, end=end))
 
-    def query_related_trade(self, symbol: str, limit: int = 20) -> Any:
+    def query_related_trade(self, symbol: str, limit: int = 20,
+                            begin: str | None = None, end: str | None = None) -> Any:
         """关联交易（关联方/交易金额/公告日）。
 
         关联交易排雷场景：利益输送/资金占用风险检查的披露清单；与
@@ -5370,9 +5445,11 @@ class EquityApi(_Api):
 
         :param limit: 条数，默认 20
         """
-        return _out(self._c.call("equity.query_related_trade", sym=symbol,limit=limit, ))
+        return _out(self._c.call("equity.query_related_trade", sym=symbol, limit=limit,
+                                  begin=begin, end=end))
 
-    def query_concert(self, symbol: str, limit: int = 20) -> Any:
+    def query_concert(self, symbol: str, limit: int = 20,
+                      begin: str | None = None, end: str | None = None) -> Any:
         """一致行动人（组合名称/合计持股比例）。
 
         实控人联盟场景：一致行动人组合与合计持股比例——判断控制权稳定性/
@@ -5380,9 +5457,11 @@ class EquityApi(_Api):
 
         :param limit: 条数，默认 20
         """
-        return _out(self._c.call("equity.query_concert", sym=symbol, limit=limit))
+        return _out(self._c.call("equity.query_concert", sym=symbol, limit=limit,
+                            begin=begin, end=end))
 
-    def query_guarantee(self, symbol: str, limit: int = 20) -> Any:
+    def query_guarantee(self, symbol: str, limit: int = 20,
+                        begin: str | None = None, end: str | None = None) -> Any:
         """对外担保（担保方/金额/是否履行完毕）。
 
         对外担保排雷场景：担保链风险检查（金额/履行状态逐条）。坑位：金额
@@ -5391,9 +5470,11 @@ class EquityApi(_Api):
 
         :param limit: 条数，默认 20
         """
-        return _out(self._c.call("equity.query_guarantee", sym=symbol, limit=limit))
+        return _out(self._c.call("equity.query_guarantee", sym=symbol, limit=limit,
+                            begin=begin, end=end))
 
-    def query_litigation(self, symbol: str, limit: int = 20) -> Any:
+    def query_litigation(self, symbol: str, limit: int = 20,
+                         begin: str | None = None, end: str | None = None) -> Any:
         """诉讼记录（案名/涉案金额/原告/被告）。
 
         诉讼风险排查场景：重大诉讼对估值的或有影响检查；监管处分/罚款类
@@ -5401,9 +5482,11 @@ class EquityApi(_Api):
 
         :param limit: 条数，默认 20
         """
-        return _out(self._c.call("equity.query_litigation", sym=symbol, limit=limit))
+        return _out(self._c.call("equity.query_litigation", sym=symbol, limit=limit,
+                            begin=begin, end=end))
 
-    def query_violation(self, symbol: str, limit: int = 20) -> Any:
+    def query_violation(self, symbol: str, limit: int = 20,
+                        begin: str | None = None, end: str | None = None) -> Any:
         """违规处罚（类型/处分/罚款金额）。
 
         合规记录排查场景：监管处分历史（罚款列为元，2026-10-28 审计核验）
@@ -5411,7 +5494,8 @@ class EquityApi(_Api):
 
         :param limit: 条数，默认 20
         """
-        return _out(self._c.call("equity.query_violation", sym=symbol, limit=limit))
+        return _out(self._c.call("equity.query_violation", sym=symbol, limit=limit,
+                            begin=begin, end=end))
 
     # ---- 高管与股本 ----
     def query_executives(self, symbol: str) -> Any:
@@ -5470,7 +5554,8 @@ class EquityApi(_Api):
         return self._c.call("equity.query_exec_change_at", sym=symbol,
                             annual=annual, sampling=sampling)
 
-    def query_exec_change_history(self, symbol: str, limit: int = 120) -> Any:
+    def query_exec_change_history(self, symbol: str, limit: int = 120,
+                                  begin: str | None = None, end: str | None = None) -> Any:
         """高管逐笔增减持历史（含关联人/交易方式/结存）→ DataFrame。
 
         高管交易复盘场景：逐笔事件（``end_date`` 升序），含执行人、职位、
@@ -5491,11 +5576,13 @@ class EquityApi(_Api):
             raise UsageError(f"limit 只支持 1~200，收到 {limit!r}",
                              code="range") from None
         return _out(self._c.call("equity.query_exec_change_history",
-                                 sym=symbol, limit=limit))
+                                 sym=symbol, limit=limit,
+                                 begin=begin, end=end))
 
     # ---- 公司投资 / 重大合同（2026-12-07，F10 披露口径；金额=元、率=小数）----
 
-    def query_raise_projects(self, symbol: str, limit: int = 100) -> Any:
+    def query_raise_projects(self, symbol: str, limit: int = 100,
+                             begin: str | None = None, end: str | None = None) -> Any:
         """募集资金项目清单（募投投向/计划 vs 实际投入）→ DataFrame。
 
         募资用途核查场景：逐项目行（公告新→旧），plan_invest/actual_invest
@@ -5511,7 +5598,8 @@ class EquityApi(_Api):
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 200:
             raise UsageError(
                 f"limit 只支持 1~200，收到 {limit!r}", code="range") from None
-        return _out(self._c.call("equity.query_raise_projects", sym=symbol, limit=limit))
+        return _out(self._c.call("equity.query_raise_projects", sym=symbol, limit=limit,
+                            begin=begin, end=end))
 
     def query_lt_equity(self, symbol: str, years: int = 10) -> Any:
         """长期股权投资多期统计（持股家数/账面价值/占比/损益）→ DataFrame。
@@ -5531,7 +5619,8 @@ class EquityApi(_Api):
                 f"years 只支持 1~30，收到 {years!r}", code="range") from None
         return _out(self._c.call("equity.query_lt_equity", sym=symbol, years=years))
 
-    def query_wealth_mgmt(self, symbol: str, limit: int = 100) -> Any:
+    def query_wealth_mgmt(self, symbol: str, limit: int = 100,
+                          begin: str | None = None, end: str | None = None) -> Any:
         """委托理财逐笔（含现金管理额度公告行）→ DataFrame。
 
         现金管理追踪场景：行含 ``kind``——``quota``=额度公告行（受托方为空、
@@ -5548,7 +5637,8 @@ class EquityApi(_Api):
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
             raise UsageError(
                 f"limit 只支持 1~500，收到 {limit!r}", code="range") from None
-        return _out(self._c.call("equity.query_wealth_mgmt", sym=symbol, limit=limit))
+        return _out(self._c.call("equity.query_wealth_mgmt", sym=symbol, limit=limit,
+                            begin=begin, end=end))
 
     def query_securities(self, symbol: str, years: int = 10) -> Any:
         """证券投资多期汇总（持仓数/期末价值/占总资产比/损益）→ DataFrame。
@@ -6888,17 +6978,25 @@ class BlocktradeApi(_Api):
         return _out(self._c.call("blocktrade.by_date",
                                  trade_date=trade_date, limit=limit))
 
-    def by_symbol(self, symbol: str, limit: int = 100) -> Any:
+    def by_symbol(self, symbol: str, limit: int = 100,
+                  begin: str | None = None, end: str | None = None) -> Any:
         """单票大宗交易历史（最近 N 条事件，date 升序）。
 
         单票大宗交易回溯：成交频率、价格与规模的时间序列，大宗接盘与出货行为
         分析；全市场按日扫描用 ``by_date()``。
 
+        4.31.0 起支持绝对区间 ``begin``/``end``（闭区间，YYYY-MM-DD 或
+        YYYYMMDD；任一为空=开区间）：区间在库侧下推（同一个 store.find
+        filter，无额外扫描成本），与 ``limit`` 同时生效。
+
         :param symbol: 6 位裸码（也接受 .SH/.SZ/.BJ 后缀）
         :param limit: 最近事件条数，默认 100
+        :param begin: 开始日期（闭区间左端，可空）
+        :param end: 结束日期（闭区间右端，可空）
         :returns: DataFrame/行表 · 字段同 ``by_date``
         """
-        rows = self._c.call("blocktrade.by_symbol", sym=symbol, limit=limit)
+        rows = self._c.call("blocktrade.by_symbol", sym=symbol, limit=limit,
+                            begin=begin, end=end)
         return _out(_sort_rows_by_date(rows))
 
 
@@ -6924,18 +7022,26 @@ class HoldertradeApi(_Api):
         return _out(self._c.call("holdertrade.by_date",
                                  ann_date=ann_date, limit=limit))
 
-    def by_symbol(self, symbol: str, limit: int = 100) -> Any:
+    def by_symbol(self, symbol: str, limit: int = 100,
+                  begin: str | None = None, end: str | None = None) -> Any:
         """单票股东增减持历史（最近 N 条事件，date 升序）。
 
         单票股东增减持历史，大股东买卖节奏与信心信号观察；全市场按日扫描用
         ``by_date()``。
 
+        4.31.0 起支持绝对区间 ``begin``/``end``（闭区间，按**公告日**
+        ann_date 过滤；任一为空=开区间）：区间走库侧 startTs/endTs 下推，
+        与 ``limit`` 同时生效。
+
         :param symbol: 6 位裸码（也接受 .SH/.SZ/.BJ 后缀）
         :param limit: 最近事件条数，默认 100（上限 200，SDK 侧同帽预检，超限抛
-            ``LimitError`` 且零 EC；更长历史用 ``by_date()`` 按公告日分段取）
+            ``LimitError`` 且零 EC）
+        :param begin: 开始公告日（闭区间左端，可空）
+        :param end: 结束公告日（闭区间右端，可空）
         :returns: DataFrame/行表 · 字段同 ``by_date``
         """
-        rows = self._c.call("holdertrade.by_symbol", sym=symbol, limit=limit)
+        rows = self._c.call("holdertrade.by_symbol", sym=symbol, limit=limit,
+                            begin=begin, end=end)
         return _out(_sort_rows_by_date(rows))
 
 
@@ -6964,17 +7070,26 @@ class LimitlistApi(_Api):
         return _out(self._c.call("limitlist.by_date",
                                  trade_date=trade_date, limit=limit))
 
-    def by_symbol(self, symbol: str, limit: int = 100) -> Any:
+    def by_symbol(self, symbol: str, limit: int = 100,
+                  begin: str | None = None, end: str | None = None) -> Any:
         """单票涨跌停/炸板历史（最近 N 条事件，date 升序）。
 
         单票连板史与封板强度复盘；全市场按日扫描用 ``by_date()``。
 
+        4.31.0 起支持绝对区间 ``begin``/``end``（闭区间，YYYY-MM-DD 或
+        YYYYMMDD；任一为空=开区间）：区间在库侧下推（同一个 store.find
+        filter），与 ``limit`` 同时生效；区间内条数超 200 请分段或提 ``limit``
+        上限（公开合同帽 200）。
+
         :param symbol: 6 位裸码（也接受 .SH/.SZ/.BJ 后缀）
         :param limit: 最近事件条数，默认 100（上限 200，SDK 侧同帽预检，超限抛
-            ``LimitError`` 且零 EC；更长历史用 ``by_date()`` 按交易日分段取）
+            ``LimitError`` 且零 EC）
+        :param begin: 开始日期（闭区间左端，可空）
+        :param end: 结束日期（闭区间右端，可空）
         :returns: DataFrame/行表 · 字段同 ``by_date``
         """
-        rows = self._c.call("limitlist.by_symbol", sym=symbol, limit=limit)
+        rows = self._c.call("limitlist.by_symbol", sym=symbol, limit=limit,
+                            begin=begin, end=end)
         return _out(_sort_rows_by_date(rows))
 
 
@@ -7067,18 +7182,25 @@ class ToplistApi(_Api):
         return _out(_sort_rows_by_date(rows), raw=_raw)
 
     def by_symbol(self, symbol: str, limit: int = 100,
+                  begin: str | None = None, end: str | None = None,
                   _raw: bool = False) -> Any:
         """单票上榜历史（最近事件行，按日期升序）。
 
         单票龙虎榜上榜历史，个股资金面事件回溯与席位跟踪；全市场按日扫描
         用 ``by_date()``。
 
+        4.31.0 起支持绝对区间 ``begin``/``end``（闭区间，交易日；任一为空=
+        开区间）：区间在库侧下推（同一个 store.find filter），与 ``limit``
+        同时生效。
+
         :param symbol: 6 位裸码（自动拼交易所后缀）
         :param limit: 最近事件条数（默认 100）
+        :param begin: 开始交易日（闭区间左端，可空）
+        :param end: 结束交易日（闭区间右端，可空）
         :returns: DataFrame/行表 · 字段与 ``by_date`` 一致
         """
         rows = self._c.call("toplist.by_symbol", sym=symbol, limit=limit,
-                            _raw=_raw)
+                            begin=begin, end=end, _raw=_raw)
         return _out(_sort_rows_by_date(rows), raw=_raw)
 
     def seats_by_date(self, trade_date: str, limit: int | None = None,
@@ -7116,6 +7238,7 @@ class ToplistApi(_Api):
         return _out(_project_seat_rows(rows))
 
     def seats_by_symbol(self, symbol: str, limit: int = 100,
+                        begin: str | None = None, end: str | None = None,
                         _raw: bool = False) -> Any:
         """单票龙虎榜席位明细历史 → DataFrame。
 
@@ -7125,13 +7248,17 @@ class ToplistApi(_Api):
         受控报错，不静默截断）——更长历史用 ``seats_by_date()`` 按交易日取。
         冷态随行数线性增长，复跑走 memo 数据版本键缓存。
 
+        4.31.0 起支持绝对区间 ``begin``/``end``（闭区间，交易日；任一为空=开区间）。
+
         :param symbol: 6 位裸码（自动拼交易所后缀）
         :param limit: 条数上限（默认 100，上限 200）
+        :param begin: 开始交易日（闭区间左端，可空）
+        :param end: 结束交易日（闭区间右端，可空）
         :param _raw: True=跳过客户端字段投影（同 ``seats_by_date``）
         :returns: DataFrame/行表 · 字段与 ``seats_by_date`` 一致（date 升序）
         """
         rows = self._c.call("toplist.seats_by_symbol", sym=symbol,
-                            limit=limit, _raw=_raw)
+                            limit=limit, begin=begin, end=end, _raw=_raw)
         if _raw:
             return _out(rows, raw=True)
         return _out(_project_seat_rows(rows))
@@ -7854,7 +7981,6 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "kline", "snapshot", "行情摘要", "kline.snapshot"),
     ("market", "kline", "is_etf", "是否场内 ETF", "kline.is_etf"),
     ("market", "moneyflow", "bars", "资金流历史", "moneyflow.query_bars"),
-    ("market", "moneyflow", "valid", "有效资金流向（过滤空行）", "moneyflow.query_valid"),
     ("market", "moneyflow", "board", "全市场资金流快照", "moneyflow.board"),
     ("market", "moneyflow", "snapshot", "单票资金流快照", "moneyflow.snapshot"),
     ("market", "moneyflow", "net_mf", "主力净流入标量", "moneyflow.snapshot_net_mf"),
@@ -7879,6 +8005,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "margin", "query", "个股融资融券历史", "margin.query"),
     ("market", "margin", "market_summary", "市场级两融汇总", "margin.market_summary"),
     ("market", "margin", "universe", "两融标的名单", "margin.universe"),
+    ("market", "margin", "leverage", "个股杠杆率（融资余额÷流通市值）", "margin.leverage"),
     ("market", "text", "cctv_daily", "新闻联播条目（元数据）", "text.cctv_daily"),
     ("market", "text", "irm_qa", "互动易问答元数据", "text.irm_qa"),
     ("market", "text", "flash_latest", "7x24 快讯元数据（双源）", "text.flash_latest"),
@@ -7937,6 +8064,8 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("fundamentals", "statements", "coverage", "单票数据覆盖体检（26 域×期次）",
      "rptdom.coverage"),
     ("fundamentals", "statements", "note_codes", "附注科目目录（53 码零 EC 离线元数据）",
+     "statements_fields 注册表（纯离线）"),
+    ("fundamentals", "statements", "fields", "科目字典（中文名↔行键，零 EC 离线）",
      "statements_fields 注册表（纯离线）"),
     ("fundamentals", "indicator", "get", "取单个指标", "指标代码直查"),
     ("fundamentals", "indicator", "metrics", "批量取指标", "指标代码批量直查"),
@@ -8151,19 +8280,23 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
 # 2026-12-08 目录树批自 gen_api_docs 迁入：与 FRIENDLY_GROUPS/CHAPTER_GROUPS 同址
 # 单一事实源（接口归属零移动，章序冻结；跨章移动候选见 docs/BACKLOG.md）。
 CHAPTERS: list[tuple[str, list[str]]] = [
-    ("A 股行情与选股", ["kline", "screener", "backtest", "moneyflow", "margin", "calendar", "stocks", "toplist", "board", "blocktrade", "holdertrade", "limitlist"]),
-    ("可转债", ["cbond"]),
-    ("指数", ["index"]),
-    ("期货", ["futures"]),  # 2.0：连续合约快照门面（$FUT_* 指标码求值封装）
-    ("金交所现货", ["gold"]),  # 3.6：SGE 现货（价=元/克、量=千克，与期货口径不同）
-    ("期权", ["option"]),  # 4.8：金融期权三所（价=元、量=张；ETF 期权+股指期权起步）
-    ("宏观", ["macro", "fx", "us_macro"]),  # fx=人民币汇率（中间价/牌价日线）；us_macro=美国宏观序列（单位随序列而变）
-    ("财务基本面", ["statements", "segments", "valuation", "estimates", "indicator", "sw", "financing"]),
-    ("信息披露与公司行动", ["notice", "filings", "pdf_doc", "forecast", "dividend", "equity", "workout"]),
+    # 4.31.0：13 章 → 9 章，对标 Datayes 一级分类（业务域），按「重要/常用」排前
+    # （用户 2026-12-10 指令 + Datayes 17 一级实测映射）。首三位 =
+    # 财务数据 / 股本股东 / A股数据 —— 与专业版「基本面 / 股东股权 / 资金流向」
+    # 前三屏对齐。收敛逻辑：去掉「参考数据」（只剩 info 1 面 → A股·个股资料）、
+    # 「财经语料」（4 面 → 公告与研报）；四个小资产章合并为「转债与衍生」；
+    # sw 从财务迁「指数与行业」；forecast 从披露迁「财务数据」；
+    # equity 整章提升为「股本股东」（不拆 ns —— 拆分会破坏 cli.equity.* 兼容）。
+    ("财务数据", ["statements", "indicator", "segments", "valuation", "dividend", "forecast"]),
+    ("股本股东", ["equity", "holdertrade", "financing", "workout"]),
+    ("A股数据", ["kline", "screener", "backtest", "moneyflow", "margin", "calendar",
+                 "stocks", "toplist", "board", "blocktrade", "limitlist", "info"]),
+    ("公告与研报", ["notice", "filings", "pdf_doc", "estimates", "text"]),
+    ("指数与行业", ["index", "sw"]),
+    ("宏观", ["macro", "fx", "us_macro"]),
+    ("ETF", ["etf"]),
+    ("转债与衍生", ["cbond", "futures", "option", "gold"]),
     ("港股与美股", ["intl"]),
-    ("财经语料", ["text"]),  # 4.20：联播/互动易/7x24 快讯（元数据先行，正文待拍板）
-    ("基金与 ETF", ["etf"]),  # 组合门面（无核心接口），读 skillhub etf_build 九视图
-    ("参考数据", ["info"]),
 ]
 
 # 文档目录树：章内二级业务类目（参照通联式目录组织，章归属沿用 CHAPTERS 冻结不变）。
@@ -8212,7 +8345,6 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("board", "highlow"): "市场广度与情绪",
     # 资金流向
     ("moneyflow", "bars"): "资金流向",
-    ("moneyflow", "valid"): "资金流向",
     ("moneyflow", "board"): "资金流向",
     ("moneyflow", "snapshot"): "资金流向",
     ("moneyflow", "net_mf"): "资金流向",
@@ -8225,6 +8357,7 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("margin", "query"): "融资融券",
     ("margin", "market_summary"): "融资融券",
     ("margin", "universe"): "融资融券",
+    ("margin", "leverage"): "融资融券",
     # 龙虎榜与大宗交易
     ("toplist", "by_date"): "龙虎榜与大宗交易",
     ("toplist", "by_symbol"): "龙虎榜与大宗交易",
@@ -8338,6 +8471,7 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("statements", "ops_domains"): "经营分部",
     ("statements", "coverage"): "数据覆盖与发现",
     ("statements", "note_codes"): "数据覆盖与发现",
+    ("statements", "fields"): "数据覆盖与发现",
     ("valuation", "hist_stats"): "估值",
     ("valuation", "daily_basic"): "估值",
     ("valuation", "daily_basic_multi"): "估值",
@@ -8410,20 +8544,20 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("equity", "query_pledge_org"): "股本与质押",
     ("equity", "query_executives"): "高管与员工",
     ("equity", "query_staff"): "高管与员工",
-    ("equity", "query_exec_change"): "高管与员工",
-    ("equity", "query_exec_change_at"): "高管与员工",
-    ("equity", "query_exec_change_history"): "高管与员工",
-    ("equity", "query_release"): "解禁回购与重大事项",
-    ("equity", "query_release_batches"): "解禁回购与重大事项",
-    ("equity", "query_release_holders"): "解禁回购与重大事项",
-    ("equity", "query_buyback_plan"): "解禁回购与重大事项",
-    ("equity", "query_buyback_detail"): "解禁回购与重大事项",
-    ("equity", "buyback_snapshot"): "解禁回购与重大事项",
-    ("equity", "query_reorg"): "解禁回购与重大事项",
-    ("equity", "query_related_trade"): "解禁回购与重大事项",
-    ("equity", "query_guarantee"): "解禁回购与重大事项",
-    ("equity", "query_litigation"): "解禁回购与重大事项",
-    ("equity", "query_violation"): "解禁回购与重大事项",
+    ("equity", "query_exec_change"): "股东增减持",
+    ("equity", "query_exec_change_at"): "股东增减持",
+    ("equity", "query_exec_change_history"): "股东增减持",
+    ("equity", "query_release"): "解禁与回购",
+    ("equity", "query_release_batches"): "解禁与回购",
+    ("equity", "query_release_holders"): "解禁与回购",
+    ("equity", "query_buyback_plan"): "解禁与回购",
+    ("equity", "query_buyback_detail"): "解禁与回购",
+    ("equity", "buyback_snapshot"): "解禁与回购",
+    ("equity", "query_reorg"): "并购与重大事项",
+    ("equity", "query_related_trade"): "并购与重大事项",
+    ("equity", "query_guarantee"): "并购与重大事项",
+    ("equity", "query_litigation"): "并购与重大事项",
+    ("equity", "query_violation"): "并购与重大事项",
     ("equity", "query_institution_detail"): "机构与北向持仓",
     ("equity", "query_institution_summary"): "机构与北向持仓",
     ("equity", "query_hgt"): "机构与北向持仓",
@@ -8434,12 +8568,12 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("equity", "query_securities"): "公司投资与合同",
     ("equity", "query_contract_stats"): "公司投资与合同",
     ("equity", "query_contracts"): "公司投资与合同",
-    ("forecast", "yjyg"): "业绩预告与披露节奏",
-    ("forecast", "yjyg_latest"): "业绩预告与披露节奏",
-    ("forecast", "yjkb"): "业绩预告与披露节奏",
-    ("forecast", "yjkb_latest"): "业绩预告与披露节奏",
-    ("forecast", "disclosure_history"): "业绩预告与披露节奏",
-    ("forecast", "next_disclosure"): "业绩预告与披露节奏",
+    ("forecast", "yjyg"): "业绩预告",
+    ("forecast", "yjyg_latest"): "业绩预告",
+    ("forecast", "yjkb"): "业绩预告",
+    ("forecast", "yjkb_latest"): "业绩预告",
+    ("forecast", "disclosure_history"): "业绩预告",
+    ("forecast", "next_disclosure"): "业绩预告",
     ("workout", "board"): "契约套利",
     ("workout", "query"): "契约套利",
     # ---- 港股与美股 ----
@@ -8474,31 +8608,32 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("etf", "portfolio"): "持仓与排名",
     ("etf", "rank"): "持仓与排名",
     # ---- 参考数据 ----
-    ("info", "profile"): "代码与映射",
+    ("info", "profile"): "个股资料",  # 4.31.0：参考数据章取消，随 info 迁 A股·个股资料
 }
 
 # 文档目录树：每章的类目展示顺序（渲染序；章内接口按 FRIENDLY_INDEX 原序排布）。
 # 类目名必须与 FRIENDLY_GROUPS 值逐字一致；完备性由 gen_api_docs.build() 强制
 # （每章类目非空、章内接口类目不越章、总数 == 核心 + 组合）。
 CHAPTER_GROUPS: dict[str, list[str]] = {
-    "A 股行情与选股": ["行情与快照", "条件选股与回测", "市场广度与情绪", "资金流向",
-                       "融资融券", "龙虎榜与大宗交易", "板块与概念", "个股资料",
-                       "股东增减持", "日历与参考"],
-    "可转债": ["行情与估值", "条款与基础信息", "转股赎回与回售", "双低组合与成稿"],
-    "指数": ["指数行情与键目录", "成分与权重", "估值与趋势"],
-    "期货": ["行情与主力连续", "仓单与结算", "持仓排名"],
-    "金交所现货": ["现货行情"],
-    "期权": ["合约与链", "期权行情"],
+    # 4.31.0：与 9 章八章结构同步重写。类目按业务语义排（重要/常用在前），
+    # 并吸收 Datayes 二级类目与专业版页签的分组口径（如「股东增减持」含高管
+    # 增减持、「并购与重大事项」独立成组）。
+    "财务数据": ["三大报表", "财务指标", "估值", "分红派息", "经营分部",
+                 "业绩预告", "数据覆盖与发现"],
+    "股本股东": ["股本与质押", "股东增减持", "解禁与回购", "机构与北向持仓",
+                 "公司投资与合同", "并购与重大事项", "高管与员工", "融资事件",
+                 "契约套利"],
+    "A股数据": ["行情与快照", "条件选股与回测", "个股资料", "资金流向", "融资融券",
+                "龙虎榜与大宗交易", "市场广度与情绪", "板块与概念", "日历与参考"],
+    "公告与研报": ["公告", "披露文件与财报原文", "盈利预测与研报", "语料源"],
+    "指数与行业": ["指数行情与键目录", "成分与权重", "估值与趋势", "行业比较"],
     "宏观": ["中国宏观", "行业与高频景气", "储备资产", "汇率", "美国宏观"],
-    "财务基本面": ["三大报表", "数据覆盖与发现", "融资事件", "经营分部", "估值", "盈利预测与研报", "财务指标", "行业比较"],
-    "信息披露与公司行动": ["公告", "披露文件与财报原文", "分红派息", "股本与质押",
-                           "高管与员工", "解禁回购与重大事项", "机构与北向持仓",
-                           "公司投资与合同", "业绩预告与披露节奏", "契约套利"],
+    "ETF": ["档案与卡片", "净值与份额", "分红与折溢价", "持仓与排名"],
+    "转债与衍生": ["行情与估值", "条款与基础信息", "转股赎回与回售", "双低组合与成稿",
+                   "行情与主力连续", "仓单与结算", "持仓排名", "合约与链",
+                   "期权行情", "现货行情"],
     "港股与美股": ["港股持仓与股东", "港股评级与盈利预测", "港美沽空",
                    "美股 SEC 与 13F", "美股清单与档案"],
-    "财经语料": ["语料源"],
-    "基金与 ETF": ["档案与卡片", "净值与份额", "分红与折溢价", "持仓与排名"],
-    "参考数据": ["代码与映射"],
 }
 
 # 文档暴露面元数据（开放平台接口文档站消费；SDK 面 / openapi / llms 全量不变）。
@@ -9207,6 +9342,29 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
             {"name": "code", "type": "string", "cn": "科目目录码（升序）"},
             {"name": "cn", "type": "string", "cn": "科目中文名（notes 亦直接认中文名）"},
             {"name": "anchors", "type": "array", "cn": "锚定的认证三表科目 id"},
+        ],
+    },
+    # ---- statements.fields（4.31.0 零 EC 离线科目字典；同 note_codes 范式）----
+    ("statements", "fields"): {
+        "when_to_use": [
+            "不知道某科目的英文行键（中文名 → k 值）",
+            "列某张报表的全部可用科目（bs/is/cf/kf）",
+            "核对科目单位口径与弃用状态",
+        ],
+        "boundary": ("纯离线注册表读取（statements_fields.yaml）；0 EC、无网络请求。"
+                     "只读注册表已登记的科目——返回外的列（宽表新列/未映射列）以"
+                     "透视结果实际出现为准，本面不预告。"),
+        "returns_shape": [
+            {"name": "id", "type": "string", "cn": "canonical 科目 id（注册表主键）"},
+            {"name": "cn", "type": "string", "cn": "科目中文名"},
+            {"name": "composite", "type": "string", "cn": "透视行键（balance/income 等的 k 值）"},
+            {"name": "statement", "type": "string", "cn": "所属报表（bs/is/cf/kf）"},
+            {"name": "section", "type": "string", "cn": "报表内分段（披露序）"},
+            {"name": "kind", "type": "string", "cn": "科目类型（disclosed/computed）"},
+            {"name": "unit_kind", "type": "string", "cn": "单位类别（money/share/ratio/text）"},
+            {"name": "status", "type": "string", "cn": "状态（active/pending_identify/deprecated）"},
+            {"name": "note_code", "type": "array", "cn": "关联的附注目录码"},
+            {"name": "tree_code", "type": "string", "cn": "树视图 UPPER 码"},
         ],
     },
     # ---- etf 九视图：returns_shape（wtu/boundary 4.25.0 已给）----

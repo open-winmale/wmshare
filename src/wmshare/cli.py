@@ -290,6 +290,11 @@ def _cmd_search(args: argparse.Namespace) -> int:
     for r in rows:
         if r["kind"] == "metric":
             name, cn, dom = r["code"], r.get("cn", "") or "", "指标码"
+        elif r["kind"] == "statement_field":
+            # 4.31.0：财报科目段（中文名 ↔ 行键）；域列显示所属报表
+            name = r.get("key") or r.get("id") or ""
+            cn = r.get("cn", "") or ""
+            dom = f"财报科目·{r.get('statement', '')}"
         else:
             name, cn = r["name"], r.get("cn", "") or ""
             dom = r.get("domain", "") or ""

@@ -130,6 +130,11 @@ functions:
     cn: 有效分红序列（过滤无效行）
     kind: raw
     layer: L0
+    when_to_use:
+      - "只要有效分红行（剔除空/占位行）"
+      - "与 query_list 等价但先过有效行谓词"
+      - "分红序列里不想处理空行"
+    boundary: "过滤语义 = 上游有效行谓词的一行 CONFT 包装（与 bonus.query_list 同源、无独立数据路径），字段逐一对应；无独立 SDK 门面，只经 cli.call(\"bonus.query_valid\", ...) 可达；等价写法是调 cli.dividend.history(...) 后自行剔除空行。"
     params:
       - {name: sym, type: string, required: true}
       - {name: limit, type: int, required: false}

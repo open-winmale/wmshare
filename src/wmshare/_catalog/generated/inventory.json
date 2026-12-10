@@ -189,7 +189,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 485,
+ "function_count": 486,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -224,6 +224,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -5855,6 +5863,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -5909,6 +5925,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -6077,6 +6101,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -6109,6 +6141,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -6127,6 +6167,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -6231,6 +6279,14 @@
     {
      "name": "limit_periods",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -6263,6 +6319,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -6281,6 +6345,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -6299,6 +6371,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -6317,6 +6397,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -6353,6 +6441,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -6371,6 +6467,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -6431,6 +6535,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -6449,6 +6561,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -6467,6 +6587,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -6485,6 +6613,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -6539,6 +6675,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -6738,6 +6882,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -6756,6 +6908,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -8436,6 +8596,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -11831,6 +11999,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -12565,6 +12741,68 @@
    ]
   },
   {
+   "name": "margin.leverage",
+   "cn": "个股杠杆率（融资余额÷流通市值）",
+   "example": "margin.leverage(\"600900\", 250)",
+   "returns": "ARR · 杠杆率行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "杠杆率日频行",
+    "items": {
+     "kind": "object",
+     "cn": "杠杆率行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日期"
+      },
+      {
+       "name": "fin_balance",
+       "type": "float64",
+       "cn": "融资余额(元)",
+       "optional": true
+      },
+      {
+       "name": "float_mv",
+       "type": "float64",
+       "cn": "流通市值(元)",
+       "optional": true
+      },
+      {
+       "name": "leverage_ratio",
+       "type": "float64",
+       "cn": "杠杆率(小数，融资余额÷流通市值)",
+       "optional": true
+      },
+      {
+       "name": "close",
+       "type": "float64",
+       "cn": "收盘价(元)",
+       "optional": true
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "成交额(元)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "days",
+     "type": "int"
+    }
+   ]
+  },
+  {
    "name": "margin.market_summary",
    "cn": "市场级两融汇总",
    "example": "margin.market_summary(20)",
@@ -12660,6 +12898,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -16585,6 +16831,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },
@@ -16720,6 +16974,14 @@
     {
      "name": "limit",
      "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
     }
    ]
   },

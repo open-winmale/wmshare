@@ -836,8 +836,8 @@ class ReplayClient:
         self.margin = SimpleNamespace(
             # 形参与 live 逐字对齐（symbol/limit/_fields）：未回放要报 replay_unsupported，
             # 不能靠 *a/**kw 让 TypeError/静默吞参数。
-            query=lambda symbol, limit=20, _fields=None: (_ for _ in ()).throw(
-                _unsupported("margin.query", "底层函数")),
+            query=lambda symbol, limit=20, begin=None, end=None, _fields=None: (
+                _ for _ in ()).throw(_unsupported("margin.query", "底层函数")),
             market_summary=self._margin_market_summary,
             universe=self._margin_universe,
         )
@@ -921,7 +921,9 @@ class ReplayClient:
                 ((self._data.get("equity_pro") or {}).get(key) or {}).get(sym) or []]
 
     def _equity_query_exec_change_history(self, symbol: str,
-                                          limit: int = 120) -> Any:
+                                          limit: int = 120,
+                                          begin: str | None = None,
+                                          end: str | None = None) -> Any:
         if isinstance(limit, bool) or not isinstance(limit, int) \
                 or not 1 <= limit <= 200:
             raise UsageError(f"limit 只支持 1~200，收到 {limit!r}", code="range")
@@ -937,7 +939,9 @@ class ReplayClient:
         return self._df_asc(rows[-int(years):], "year")
 
     def _equity_query_holder10_history(self, symbol: str,
-                                       limit_periods: int = 8) -> Any:
+                                       limit_periods: int = 8,
+                                       begin: str | None = None,
+                                       end: str | None = None) -> Any:
         if isinstance(limit_periods, bool) or not isinstance(limit_periods, int) \
                 or not 1 <= limit_periods <= 48:
             raise UsageError(f"limit_periods 只支持 1~48，收到 {limit_periods!r}",
@@ -977,7 +981,9 @@ class ReplayClient:
             rows = [r for r in rows if str(r.get("period")) in keep]
         return self._df_asc(rows, "period")
 
-    def _equity_query_raise_projects(self, symbol: str, limit: int = 100) -> Any:
+    def _equity_query_raise_projects(self, symbol: str, limit: int = 100,
+                                     begin: str | None = None,
+                                     end: str | None = None) -> Any:
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 200:
             raise UsageError(f"limit 只支持 1~200，收到 {limit!r}", code="range")
         rows = self._equity_pro_rows("raise_projects", symbol)
@@ -989,7 +995,9 @@ class ReplayClient:
         rows = self._equity_pro_rows("lt_equity", symbol)
         return self._df_asc(rows[-int(years):], "end_date")
 
-    def _equity_query_wealth_mgmt(self, symbol: str, limit: int = 100) -> Any:
+    def _equity_query_wealth_mgmt(self, symbol: str, limit: int = 100,
+                                  begin: str | None = None,
+                                  end: str | None = None) -> Any:
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
             raise UsageError(f"limit 只支持 1~500，收到 {limit!r}", code="range")
         rows = self._equity_pro_rows("wealth_mgmt", symbol)
@@ -1113,6 +1121,7 @@ class ReplayClient:
         return self._df_asc(rows, "date")
 
     def _toplist_by_symbol(self, symbol: str, limit: int = 100,
+                           begin: str | None = None, end: str | None = None,
                            _raw: bool = False) -> Any:
         stored_sym = str(self._data["toplist"]["symbol"])
         code = str(symbol)
@@ -1240,6 +1249,8 @@ class ReplayClient:
         return self._df_asc(projected, "date")
 
     def _toplist_seats_by_symbol(self, symbol: str, limit: int = 100,
+                                 begin: str | None = None,
+                                 end: str | None = None,
                                  _raw: bool = False) -> Any:
         from wmshare.api import _project_seat_rows
         from wmshare.units import apply_units

@@ -84,6 +84,8 @@ functions:
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码（自动拼交易所后缀）}
       - {name: limit, type: int, required: false, default: 100, desc: 最近事件条数（≤200）}
+      - {name: begin, type: string, required: false}
+      - {name: end, type: string, required: false}
     ranges: {close: [0, 1.0e+4], pct_chg: [-0.3, 0.3], turnover_ratio: [0, 1], amount: [0, 1.0e+12], limit_amount: [0, 1.0e+11], fd_amount: [0, 1.0e+11], float_mv: [0, 1.0e+13], total_mv: [0, 2.0e+13], open_times: [0, 100], limit_times: [0, 100]}
     returns:
       desc: ARR · 榜单事件行（字段与 by_date 一致；门面按 date 升序返回）

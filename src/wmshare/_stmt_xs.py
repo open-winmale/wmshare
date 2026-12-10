@@ -41,12 +41,38 @@ def infer_market(symbol: str) -> str:
     return "us"
 
 
-def build_statement_xs(catalog: str, symbol: str, years: int, period: str) -> list[str]:
+def _cn_map_lines(cn_map: dict[str, str] | None) -> list[str]:
+    """科目键 → 中文名的 XS 字面量行（4.31.0）。
+
+    ``cn`` 字段此前是键名回显（``{"k": c, "cn": c}``）——消费方看到
+    ``totalAsset / totalAsset`` 而不是「资产总计」，是「不知道英文名是什么
+    科目」的直接原因。注册表 ``_catalog/statements_fields.yaml`` 里 480 条
+    active 科目全部带真中文名，注入成 ``CN := {...}`` 映射后逐列查表即可。
+
+    映射按 statement 过滤（bs≈137 条 ≈5KB 脚本量），未命中的列回落键名本身
+    （注册表覆盖度不足时不能凭空编中文名）。
+    """
+    if not cn_map:
+        return ["CN := {}"]
+    pairs = ", ".join(
+        f'{_xs_str(k)}: {_xs_str(v)}' for k, v in sorted(cn_map.items()) if v)
+    return [f"CN := {{{pairs}}}"]
+
+
+def _xs_str(s: str) -> str:
+    """Python 串 → XS 双引号字面量（转义反斜杠与双引号）。"""
+    return '"' + str(s).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def build_statement_xs(catalog: str, symbol: str, years: int, period: str,
+                       cn_map: dict[str, str] | None = None) -> list[str]:
     """生成一次窗口批量读取 + 透视的 XS 行列表。
 
     ``catalog`` 为宽表 store 名（fin.income 等）；``period="annual"`` 只留
     Q4 年报档（vals 键=纯年份），``"quarter"`` 为季报全档（键=``2026-Q1``）；
     ``years`` 为期数（1..12），文档不足时按实际返回（缺期不填补）。
+    ``cn_map`` 科目键→中文名（4.31.0）：给了就产出真中文 ``cn`` 列，未命中
+    的列回落键名本身。
     """
     years = max(1, min(int(years), _MAX_PERIODS))
     sym = str(symbol).strip()
@@ -55,6 +81,7 @@ def build_statement_xs(catalog: str, symbol: str, years: int, period: str) -> li
     lines = [
         f'sym := "{sym}"',
         "key := quote.market(sym) + \".\" + sym",
+        *_cn_map_lines(cn_map),
         f'docs := DEFAULT(store.query("{catalog}", key, {q_cap}, '
         '{"window": true, "samplingtype": samplingtype.Quarter}), [])',
         "kept := []",
@@ -104,7 +131,8 @@ def build_statement_xs(catalog: str, symbol: str, years: int, period: str) -> li
         "    if LEN(vals) == 0 {",
         "      continue",
         "    }",
-        '    out = out.append({"k": c, "cn": c, "vals": vals})',
+        '    cn := DEFAULT(CN[c], c)',
+        '    out = out.append({"k": c, "cn": cn, "vals": vals})',
         "  }",
         "}",
         "return out",
@@ -112,13 +140,15 @@ def build_statement_xs(catalog: str, symbol: str, years: int, period: str) -> li
     return lines
 
 
-def build_statement_both_xs(catalog: str, symbol: str, years: int) -> list[str]:
+def build_statement_both_xs(catalog: str, symbol: str, years: int,
+                            cn_map: dict[str, str] | None = None) -> list[str]:
     """生成双视图（annual+quarter）单次窗口读取的 XS 行列表（4.9.0）。
 
     单次 ``store.query`` 拉 ``years*4`` 个季度文档，脚本内双透视一次返回
     ``{"annual": 行数组, "quarter": 行数组}``：annual 视图只留 Q4 档
     （vals 键=纯年份，≤years 个年份），quarter 视图取最新 ``years`` 个季档
     （键=``年:Q季``）。语义与分别调 ``period="annual"``/``"quarter"`` 等价。
+    ``cn_map`` 同 :func:`build_statement_xs`（4.31.0 起注入真中文名）。
 
     为什么要合并：宽表是季度粒度，quarter 档拉的文档是 annual 档的真子集——
     两次调用是同一批文档付两遍 store 读取钱（实测约占单表财报成本 1/4）。
@@ -132,6 +162,7 @@ def build_statement_both_xs(catalog: str, symbol: str, years: int) -> list[str]:
     lines = [
         f'sym := "{sym}"',
         "key := quote.market(sym) + \".\" + sym",
+        *_cn_map_lines(cn_map),
         f'docs := DEFAULT(store.query("{catalog}", key, {q_cap}, '
         '{"window": true, "samplingtype": samplingtype.Quarter}), [])',
         "kept := []",
@@ -196,11 +227,12 @@ def build_statement_both_xs(catalog: str, symbol: str, years: int) -> list[str]:
         "      }",
         '      valsQ[y + ":" + q] = v',
         "    }",
+        "    cn := DEFAULT(CN[c], c)",
         "    if LEN(valsA) > 0 {",
-        '      out["annual"] = out["annual"].append({"k": c, "cn": c, "vals": valsA})',
+        '      out["annual"] = out["annual"].append({"k": c, "cn": cn, "vals": valsA})',
         "    }",
         "    if LEN(valsQ) > 0 {",
-        '      out["quarter"] = out["quarter"].append({"k": c, "cn": c, "vals": valsQ})',
+        '      out["quarter"] = out["quarter"].append({"k": c, "cn": cn, "vals": valsQ})',
         "    }",
         "  }",
         "}",

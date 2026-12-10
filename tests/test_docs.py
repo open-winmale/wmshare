@@ -1248,12 +1248,20 @@ def test_api_pack_contract():
         assert not rd.startswith(("ARR · ", "MAP · ", "标量 · ", "数值 · ")), \
             f"{ns}.{method} 返回说明泄漏形态前缀"
         t = e["test"]
-        if t is not None:
+        if t is not None and t.get("kind") == "offline":
+            # 零 EC 离线元数据面（4.31.0）：静态期望表，不发请求
+            assert t.get("ec") == 0 and isinstance(t.get("expected"), list) \
+                and t.get("expected") and t.get("note"), \
+                f"{ns}.{method} offline test 结构漂移"
+        elif t is not None:
             assert t["path"] == "/v1/analysis/xs/eval"
-            body = t["body"]
-            assert body.get("symbol") and body.get("xs_lines") and body.get("mode") == "call"
-            assert any(ln.lstrip().startswith("return") for ln in body["xs_lines"]), \
-                f"{ns}.{method} eval payload 缺 return 行"
+            bodies = t.get("steps") or [t["body"]]
+            assert 1 <= len(bodies) <= 3, f"{ns}.{method} 回放步数应 1~3"
+            for body in bodies:
+                assert body.get("symbol") and body.get("xs_lines") \
+                    and body.get("mode") == "call"
+                assert any(ln.lstrip().startswith("return") for ln in body["xs_lines"]), \
+                    f"{ns}.{method} eval payload 缺 return 行"
         assert "demo" not in e, f"{ns}.{method} api_pack 仍有 demo 字段残留"
         # DOC_META 与 pack 条目互证：隐藏/变体标记必须精确一致
         meta = DOC_META.get((ns, method))
@@ -1270,10 +1278,12 @@ def test_api_pack_contract():
 
     # 多次 eval 不可单次回放的组合接口（2026-12-09 起 statements.notes/notes_index
     # 随 rptdom 公开化解锁单次 eval 一键测试，移出本集合）
+    # 4.31.0：kline.adj_factor 移出（定步数 2 步可顺序回放）；剩余五面是
+    # 「eval 次数随数据变化 / 本地出图」的本机计算面，显式 null + test_note。
     multi_eval_composites = {
         ("cbond", "daily"), ("cbond", "article"), ("cbond", "figures"),
         ("cbond", "report"),
-        ("backtest", "run"), ("kline", "adj_factor"),
+        ("backtest", "run"),
     }
     # 4.26.0：组合面方法级示例接线——example 与 COMPOSITE_EXAMPLE_METHODS
     # 一致（payload 型入参面未登记、保持 None）；单行示例过 validate_examples
@@ -1286,19 +1296,47 @@ def test_api_pack_contract():
             assert e["example"] == COMPOSITE_EXAMPLE_METHODS.get((ns, method)), \
                 f"组合接口 cli.{ns}.{method} example 应与 COMPOSITE_EXAMPLE_METHODS 一致"
             if (ns, method) in multi_eval_composites:
-                assert e["test"] is None, f"多步组合接口 cli.{ns}.{method} 不应带单次 eval test"
+                assert e["test"] is None, \
+                    f"本机计算面 cli.{ns}.{method} 不应带单次 eval test"
+                # 4.31.0 诚实标注闸：不可在线测试必须给出原因 + 可复制示例，
+                # 不允许「一句不支持」或三键全空。
+                assert e.get("test_note"), \
+                    f"本机计算面 cli.{ns}.{method} 缺 test_note（必须说明为何不可回放）"
+                # 可复制代码：方法级单行示例，或该命名空间页级示例块（payload
+                # 型入参如 cbond.article/figures 无法单行字面量化，走 ns 块）。
+                ns_examples = [x for n2 in pack["namespaces"] if n2["ns"] == ns
+                               for x in (n2.get("composite_examples") or [])]
+                assert e.get("example") or ns_examples, \
+                    f"本机计算面 cli.{ns}.{method} 既无方法级 example 也无 ns 级示例块"
             else:
                 t = e["test"]
                 assert t is not None and t["path"] == "/v1/analysis/xs/eval", \
-                    f"单次 eval 组合接口 cli.{ns}.{method} 应具备开放平台一键测试 payload"
-                body = t["body"]
-                assert body.get("symbol") and body.get("xs_lines") and body.get("mode") == "call"
-                assert any(ln.lstrip().startswith("return") for ln in body["xs_lines"]), \
-                    f"组合接口 cli.{ns}.{method} eval payload 缺 return 行"
+                    f"可回放组合接口 cli.{ns}.{method} 应具备一键测试 payload"
+                bodies = t.get("steps") or [t["body"]]
+                for body in bodies:
+                    assert body.get("symbol") and body.get("xs_lines") \
+                        and body.get("mode") == "call"
+                    assert any(ln.lstrip().startswith("return")
+                               for ln in body["xs_lines"]), \
+                        f"组合接口 cli.{ns}.{method} eval payload 缺 return 行"
             # cn 必须是 docstring 首句截短名（与 desc 整句重复会让站内标题
             # 和正文两段一模一样——_short_cn 的存在意义）
             assert e["cn"] != e["desc"], \
                 f"组合接口 cli.{ns}.{method} cn 与 desc 整句重复"
+    # 4.31.0 全量闸（用户口径「所有接口都应该支持测试」）：每个成页接口必须有
+    # 一条可用路径——在线一键测试（test）、离线静态期望（test.kind=offline）、
+    # 或诚实标注本机计算面（test_note + 可复制示例）。三者全空 = 假文档，拦住。
+    for key, e in entries.items():
+        if not e["docs_visible"]:
+            continue
+        t = e.get("test")
+        if t is not None:
+            continue
+        ns = e["ns"]
+        ns_examples = [x for n2 in pack["namespaces"] if n2["ns"] == ns
+                       for x in (n2.get("composite_examples") or [])]
+        assert e.get("test_note") and (e.get("example") or ns_examples), \
+            f"{key} 成页却无任何测试路径（test/test_note/example 三空）"
     # meta 计数与实体一致（防计数行拍脑袋）
     assert pack["meta"]["test_ready"] == sum(1 for e in entries.values() if e["test"])
     assert pack["meta"]["docs_visible"] == sum(1 for e in entries.values()

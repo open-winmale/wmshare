@@ -226,6 +226,26 @@ class Catalog:
                             "count": len(g.get("metrics") or [])})
         return out
 
+    def _statement_fields(self) -> list[dict]:
+        """财报科目注册表条目（懒加载 ``statements_fields.yaml``；缺失返回空）。
+
+        只给 ``search()`` 的字段段用——注册表 528 条，切词索引开销可忽略，
+        但只在真检索时读一次（不在 Catalog 构造期增加 IO）。
+        """
+        cached = getattr(self, "_stmt_fields_cache", None)
+        if cached is not None:
+            return cached
+        rows: list[dict] = []
+        path = Path(self.root) / "statements_fields.yaml"
+        try:
+            doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            rows = [r for r in (doc.get("items") or [])
+                    if r.get("status", "active") == "active"]
+        except Exception:
+            rows = []
+        self._stmt_fields_cache: list[dict] = rows
+        return rows
+
     def search(self, query: str, *, kind: str = "all", limit: int = 20) -> list[dict]:
         """按关键字搜索函数与指标代码（多词空白切分，按匹配质量排序）。
 
@@ -260,6 +280,41 @@ class Catalog:
             # scored 已按 (-命中词数, 累计 rank, 名称) 排序
             scored.sort(key=lambda t: (t[0], t[1], t[2]))
             out.extend(row for _, _, _, row in scored)
+        if kind in ("all", "field", "metric") and kind != "metric":
+            # 4.31.0 字段段：「不知道英文科目名」的发现性根治——中文名/键名
+            # 命中返回 statement_field 行，并用 hint 指到离线字典面。
+            field_rows: list[tuple[int, int, dict]] = []
+            for row in self._statement_fields():
+                cn_l = str(row.get("cn") or "").lower()
+                comp = row.get("composite")
+                comps = [comp] if isinstance(comp, str) else (comp or [])
+                id_l = str(row.get("id") or "").lower()
+                comps_l = [str(c).lower() for c in comps]
+                hits = [t for t in tokens
+                        if t in cn_l or t in id_l or any(t in c for c in comps_l)]
+                if not hits:
+                    continue
+                # rank：中文前缀 0 < 中文包含 1 < composite 命中 2 < id 命中 3
+                if any(cn_l.startswith(t) for t in hits):
+                    rank = 0
+                elif hits and all(t in cn_l or t in id_l or any(t in c for c in comps_l)
+                                  for t in hits):
+                    rank = 1 if any(t in cn_l for t in hits) else 2
+                else:
+                    rank = 3
+                field_rows.append((-len(hits), rank, {
+                    "kind": "statement_field",
+                    "key": comps[0] if comps else id_l,
+                    "cn": row.get("cn", ""),
+                    "id": row.get("id", ""),
+                    "statement": row.get("statement", ""),
+                    "unit_kind": row.get("unit_kind"),
+                    "terms_hit": hits,
+                    "hint": "cli.statements.fields(keyword=...) 查全表；"
+                            "行键即 cli.statements.balance/income/... 的 k 值",
+                }))
+            field_rows.sort(key=lambda t: (t[0], t[1], str(t[2].get("cn") or "")))
+            out.extend(row for _, _, row in field_rows)
         if kind in ("all", "metric"):
             metric_rows: list[dict] = []
             for m in self.metrics["metrics"]:

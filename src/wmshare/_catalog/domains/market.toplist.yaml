@@ -72,6 +72,8 @@ functions:
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码（自动拼交易所后缀）}
       - {name: limit, type: int, required: false, default: 100, desc: 最近事件条数}
+      - {name: begin, type: string, required: false}
+      - {name: end, type: string, required: false}
     ranges: {close: [0, 1.0e+4], pct_chg: [-1, 1], turnover_rate: [0, 2], amount_ratio: [0, 3], amount: [0, 5.0e+10], float_mv: [0, 1.0e+13], seat_buy: [0, 5.0e+10], seat_sell: [0, 5.0e+10], seat_amount: [0, 5.0e+10], net_amount: [-1.0e+10, 1.0e+10], net_ratio: [-1, 1]}
     returns:
       desc: ARR · 上榜事件行（字段与 by_date 一致；按日期升序返回）
@@ -164,6 +166,8 @@ functions:
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码（自动拼交易所后缀）}
       - {name: limit, type: int, required: false, default: 100, desc: 条数上限（≤200）}
+      - {name: begin, type: string, required: false}
+      - {name: end, type: string, required: false}
     # sell / sell_rate 的 shape 已标 optional（纯买入席位的对侧是 null，上游不回
     # 该键）；但 sell_rate 声明了 units=percent，按自洽性规则仍须配 ranges 量级
     # 守护。optional + ranges 并存是合法的：audit_units 的量级守护只看声明自洽，

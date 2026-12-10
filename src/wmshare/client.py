@@ -1285,6 +1285,13 @@ class Client:
         if unknown:
             raise UsageError(f"{name}: 未知参数 {sorted(unknown)}；合法参数 {sorted(known)}",
                              code="params")
+        # None = 「未提供」（2026-12-10）：可选参数（有 default 或非 required）
+        # 传 None 直接剔除，不落 XS 字面量、不触发类型校验——门面把可选区间参数
+        # 以 begin=None/end=None 形式统一透传的前提。必填参数传 None 仍然报错。
+        for p in params:
+            nm = p["name"]
+            if nm in kwargs and kwargs[nm] is None and not p.get("required"):
+                kwargs.pop(nm)
         for p in params:
             provided = p["name"] in kwargs or (sym_override is not None and p["name"] == sym_param)
             if p["name"] in kwargs:

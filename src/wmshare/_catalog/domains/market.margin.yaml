@@ -55,6 +55,36 @@ functions:
             - {name: loan_sell_vol, type: float64, cn: 融券卖出量（股）, optional: true}
             - {name: loan_repay_vol, type: float64, cn: 融券偿还量（股）, optional: true}
             - {name: loan_balance, type: float64, cn: 融券余量（股）, optional: true}
+  - name: margin.leverage
+    when_to_use:
+      - "这只票的杠杆率（融资余额÷流通市值）"
+      - "两融杠杆水平历史走势"
+      - "杠杆率异常升高/回落的个股筛查"
+    boundary: "分母固定用流通市值（$MV_FREE）——总市值会系统性压低、自由流通市值会明显抬高，两者都与主站「杠杆率(日)」对不上。杠杆率=小数（融资余额÷流通市值）；金额=元。骨架是两融披露日（两融只在交易日有档，天然过滤周末/节假日），缺报日如实缺行、不补 0。与其它杠杆口径的差别见本域 notes。"
+    cn: 个股杠杆率（融资余额÷流通市值）
+    layer: L0
+    returns:
+      desc: ARR · 杠杆率行（date 升序）
+      shape:
+        kind: array
+        cn: 杠杆率日频行
+        items:
+          kind: object
+          cn: 杠杆率行
+          fields:
+            - {name: date, type: string, cn: 交易日期}
+            - {name: fin_balance, type: float64, cn: 融资余额（元）, optional: true}
+            - {name: float_mv, type: float64, cn: 流通市值（元）, optional: true}
+            - {name: leverage_ratio, type: float64, cn: 杠杆率（小数）, optional: true}
+            - {name: close, type: float64, cn: 收盘价（元）, optional: true}
+            - {name: amount, type: float64, cn: 成交额（元）, optional: true}
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码}
+      - {name: days, type: int, required: false, default: 250, desc: 交易日数上限（1..4000）}
+    example: 'margin.leverage("600900", 250)'
+    # 界来源：杠杆率实测（600900 2026-11-17 = 1.53%，全市场常态 0.1%~15%），
+    # 上界 100 只拦明显的 ×100 未换算；金额界同 margin.query 量级。
+    ranges: {leverage_ratio: [0, 100], fin_balance: [0, 1.0e+12], float_mv: [0, 1.0e+13]}
   - name: margin.market_summary
     cn: 市场级两融汇总
     layer: L0

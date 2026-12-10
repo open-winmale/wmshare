@@ -69,6 +69,8 @@ functions:
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码或带 .SH/.SZ/.BJ 后缀}
       - {name: limit, type: int, required: false, default: 100, desc: 最近 N 条事件}
+      - {name: begin, type: string, required: false}
+      - {name: end, type: string, required: false}
     ranges:
       price: [0, 1.0e+04]
       volume: [0, 1.0e+09]

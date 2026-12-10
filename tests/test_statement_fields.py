@@ -250,10 +250,13 @@ def test_note_codes_cover_all_template_items_with_notes(registry: dict) -> None:
 def test_facade_units_no_conversion_on_statements() -> None:
     """facades "statements" 只登记 money/text 文档审计 token（原生口径不换算），
     行式载荷必须零数值改动——治理不改变任何返回数值（零破坏铁律）。"""
-    row = {"k": "totalAsset", "cn": "totalAsset",
+    # 4.31.0 起 cn 是真中文名：此前 fixture 用 cn="totalAsset" 把「键名回显」
+    # 这个缺陷当成正常形态固化下来（见 _stmt_xs._cn_map_lines）。
+    row = {"k": "totalAsset", "cn": "资产总计",
            "vals": {"2024": 298944579918.7, "2025": 303834844021.44}}
     out = apply_facade_units("statements", row)
     assert out == row
+    assert out["cn"] != out["k"], "cn 必须是真中文名，不得回显键名"
 
 
 def test_facade_units_note_card_untouched() -> None:

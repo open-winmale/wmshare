@@ -83,6 +83,7 @@
   "statements.audit",
   "statements.balance",
   "statements.cashflow",
+  "statements.fields",
   "statements.income",
   "statements.indicators",
   "statements.note_codes",

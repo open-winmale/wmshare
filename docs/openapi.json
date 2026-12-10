@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.30.0",
+    "version": "4.31.0",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 2990 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -1251,104 +1251,6 @@
                       "source": {
                         "type": "string",
                         "description": "数据来源（store=日更落库）"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "x-wmshare-guards": {
-          "ranges": {
-            "net_mf": [
-              -100000000000.0,
-              100000000000.0
-            ],
-            "elg_net": [
-              -100000000000.0,
-              100000000000.0
-            ],
-            "lg_net": [
-              -100000000000.0,
-              100000000000.0
-            ],
-            "md_net": [
-              -100000000000.0,
-              100000000000.0
-            ],
-            "sm_net": [
-              -100000000000.0,
-              100000000000.0
-            ]
-          }
-        }
-      }
-    },
-    "/moneyflow/valid": {
-      "post": {
-        "operationId": "moneyflow_valid",
-        "summary": "有效资金流历史（过滤无数据空行）→ 行表，字段与 ``bars()`` 一致。",
-        "description": "``bars()`` 的同族替代口径：该日无资金流记录的空行不出现在结果里、（长期停牌票没有空日期占位行），六字段、（date/net_mf/elg_net/lg_net/md_net/sm_net）金额=元、date 升序。、上游内建返回原始 Units（净额嵌 ``props``），SDK 侧投影为 bars 同族、行（对拍逐值一致）；单次上限 500，更长历史走 ``bars(begin=, end=)``、锚点分页。、底层目录函数 `moneyflow.query_valid`。SDK 调用：`cli.moneyflow.valid(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
-        "tags": [
-          "市场行情"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "symbol": {
-                    "type": "string",
-                    "description": "6 位裸码或带后缀代码"
-                  },
-                  "limit": {
-                    "type": "integer",
-                    "description": "根数，默认 20；单次上限 500（超限服务端拒绝）"
-                  }
-                },
-                "required": [
-                  "symbol"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "调用成功",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "date": {
-                        "type": "string",
-                        "description": "日期"
-                      },
-                      "net_mf": {
-                        "type": "number",
-                        "description": "主力净流入（元）"
-                      },
-                      "elg_net": {
-                        "type": "number",
-                        "description": "超大单净额（元）"
-                      },
-                      "lg_net": {
-                        "type": "number",
-                        "description": "大单净额（元）"
-                      },
-                      "md_net": {
-                        "type": "number",
-                        "description": "中单净额（元）"
-                      },
-                      "sm_net": {
-                        "type": "number",
-                        "description": "小单净额（元）"
                       }
                     }
                   }
@@ -2702,7 +2604,7 @@
       "post": {
         "operationId": "margin_query",
         "summary": "个股两融历史（DataFrame：trade_date/fin_buy_amt/fin_repay_amt/fin_balance/…，升序）。",
-        "description": "看个股信用杠杆热度与收敛趋势的场景：融资买入/偿还/余额、融券卖出/、偿还/余量逐日行表（金额=元、量=股，date 升序）。只要最新一日取、``query(symbol, limit=1)`` 末行；市场整体两融水位用 ``market_summary()``；、判断某票是否在两融标的名单用 ``universe()``。仅 A 股（沪深交易所两融披露口径）。、底层目录函数 `margin.query`。SDK 调用：`cli.margin.query(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "看个股信用杠杆热度与收敛趋势的场景：融资买入/偿还/余额、融券卖出/、偿还/余量逐日行表（金额=元、量=股，date 升序）。只要最新一日取、``query(symbol, limit=1)`` 末行；市场整体两融水位用 ``market_summary()``；、判断某票是否在两融标的名单用 ``universe()``。仅 A 股（沪深交易所两融披露口径）。、4.31.0 起支持绝对区间 ``begin``/``end``（闭区间，YYYY-MM-DD；任一为空、=开区间）：区间在库侧下推（与只给 limit 时的全量倒序取头不同），行数、仍受 ``limit`` 约束（区间内最多返 limit 行，需放宽请显式给更大 limit）。、底层目录函数 `margin.query`。SDK 调用：`cli.margin.query(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -2718,7 +2620,15 @@
                   },
                   "limit": {
                     "type": "integer",
-                    "description": "条数，默认 20"
+                    "description": "条数上限，默认 20"
+                  },
+                  "begin": {
+                    "type": "string",
+                    "description": "开始日期 YYYY-MM-DD（闭区间左端，可空）"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "结束日期 YYYY-MM-DD（闭区间右端，可空）"
                   }
                 },
                 "required": [
@@ -2961,6 +2871,97 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/margin/leverage": {
+      "post": {
+        "operationId": "margin_leverage",
+        "summary": "个股杠杆率（融资余额 ÷ 流通市值）日频序列 → DataFrame。",
+        "description": "杠杆水平的历史走势与异常排查（4.31.0 新增，对标平台「资金流向·杠杆率」、页）：逐行 ``{date, fin_balance, float_mv, leverage_ratio, close,、amount}``——金额=元、``leverage_ratio``=小数（0.0153 = 1.53%）。、**分母固定用流通市值**：总市值含未流通股本会系统性压低杠杆率，自由、流通市值会明显抬高，两者都与主站「杠杆率(日)」对不上（实测 600900、2026-11-17：114.46 亿 ÷ 7487.27 亿 = 1.53%）。骨架是两融披露日、（只在交易日有档，天然过滤周末/节假日），缺报日如实缺行、不补 0。、只要两融原值量额用 ``query()``；市场整体水位用 ``market_summary()``。、底层目录函数 `margin.leverage`。SDK 调用：`cli.margin.leverage(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股裸码（也接受带 .SH/.SZ/.BJ 后缀）"
+                  },
+                  "days": {
+                    "type": "integer",
+                    "description": "交易日数上限，默认 250（约一年；1..4000）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "杠杆率日频行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "交易日期"
+                      },
+                      "fin_balance": {
+                        "type": "number",
+                        "description": "融资余额（元）"
+                      },
+                      "float_mv": {
+                        "type": "number",
+                        "description": "流通市值（元）"
+                      },
+                      "leverage_ratio": {
+                        "type": "number",
+                        "description": "杠杆率（小数）"
+                      },
+                      "close": {
+                        "type": "number",
+                        "description": "收盘价（元）"
+                      },
+                      "amount": {
+                        "type": "number",
+                        "description": "成交额（元）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "leverage_ratio": [
+              0,
+              100
+            ],
+            "fin_balance": [
+              0,
+              1000000000000.0
+            ],
+            "float_mv": [
+              0,
+              10000000000000.0
+            ]
           }
         }
       }
@@ -7731,6 +7732,53 @@
               "schema": {
                 "type": "object",
                 "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/statements/fields": {
+      "post": {
+        "operationId": "statements_fields",
+        "summary": "科目字典：行键 ↔ 中文名 ↔ 单位口径（零 EC 离线元数据）→ DataFrame。",
+        "description": "**「不知道英文科目名」的正面解法**（4.31.0）：返回注册表、（``_catalog/statements_fields.yaml``）的科目条目，每行含、``id``（canonical 键）/ ``cn``（中文名）/ ``composite``（``balance()``、等透视行里的 ``k`` 值）/ ``statement``（bs/is/cf/kf）/ ``section`` /、``unit_kind`` / ``note_code`` / ``tree_code``。纯离线读取，、0 EC、无网络请求。、典型用法：已知中文「应交税费」反查行键——、``cli.statements.fields(keyword=\"应交税费\")`` → ``taxPayable``；、列某张表全部科目 ``fields(statement=\"bs\")``；含弃用项用、``status=\"all\"``（可选 active/pending_identify/deprecated/all）。、:returns: DataFrame · id/cn/composite/statement/section/kind/unit_kind/、status/note_code/tree_code、statements_fields 注册表（纯离线）。SDK 调用：`cli.statements.fields(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "statement": {
+                    "type": "string",
+                    "description": "报表过滤：bs（资产负债）/is（利润）/cf（现金流）/kf（主要指标）"
+                  },
+                  "keyword": {
+                    "type": "string",
+                    "description": "中文名或键名子串（大小写不敏感）"
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "active（缺省，只列可用）/pending_identify/deprecated/all"
+                  }
+                },
                 "required": []
               }
             }
@@ -13403,7 +13451,7 @@
       "post": {
         "operationId": "blocktrade_by_symbol",
         "summary": "单票大宗交易历史（最近 N 条事件，date 升序）。",
-        "description": "单票大宗交易回溯：成交频率、价格与规模的时间序列，大宗接盘与出货行为、分析；全市场按日扫描用 ``by_date()``。、:returns: DataFrame/行表 · 字段同 ``by_date``、底层目录函数 `blocktrade.by_symbol`。SDK 调用：`cli.blocktrade.by_symbol(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "单票大宗交易回溯：成交频率、价格与规模的时间序列，大宗接盘与出货行为、分析；全市场按日扫描用 ``by_date()``。、4.31.0 起支持绝对区间 ``begin``/``end``（闭区间，YYYY-MM-DD 或、YYYYMMDD；任一为空=开区间）：区间在库侧下推（同一个 store.find、filter，无额外扫描成本），与 ``limit`` 同时生效。、:returns: DataFrame/行表 · 字段同 ``by_date``、底层目录函数 `blocktrade.by_symbol`。SDK 调用：`cli.blocktrade.by_symbol(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -13421,6 +13469,14 @@
                   "limit": {
                     "type": "integer",
                     "description": "最近事件条数，默认 100"
+                  },
+                  "begin": {
+                    "type": "string",
+                    "description": "开始日期（闭区间左端，可空）"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "结束日期（闭区间右端，可空）"
                   }
                 },
                 "required": [
@@ -13617,7 +13673,7 @@
       "post": {
         "operationId": "holdertrade_by_symbol",
         "summary": "单票股东增减持历史（最近 N 条事件，date 升序）。",
-        "description": "单票股东增减持历史，大股东买卖节奏与信心信号观察；全市场按日扫描用、``by_date()``。、:returns: DataFrame/行表 · 字段同 ``by_date``、底层目录函数 `holdertrade.by_symbol`。SDK 调用：`cli.holdertrade.by_symbol(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "单票股东增减持历史，大股东买卖节奏与信心信号观察；全市场按日扫描用、``by_date()``。、4.31.0 起支持绝对区间 ``begin``/``end``（闭区间，按**公告日**、ann_date 过滤；任一为空=开区间）：区间走库侧 startTs/endTs 下推，、与 ``limit`` 同时生效。、:returns: DataFrame/行表 · 字段同 ``by_date``、底层目录函数 `holdertrade.by_symbol`。SDK 调用：`cli.holdertrade.by_symbol(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -13634,7 +13690,15 @@
                   },
                   "limit": {
                     "type": "integer",
-                    "description": "最近事件条数，默认 100（上限 200，SDK 侧同帽预检，超限抛``LimitError`` 且零 EC；更长历史用 ``by_date()`` 按公告日分段取）"
+                    "description": "最近事件条数，默认 100（上限 200，SDK 侧同帽预检，超限抛``LimitError`` 且零 EC）"
+                  },
+                  "begin": {
+                    "type": "string",
+                    "description": "开始公告日（闭区间左端，可空）"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "结束公告日（闭区间右端，可空）"
                   }
                 },
                 "required": [
@@ -13903,7 +13967,7 @@
       "post": {
         "operationId": "limitlist_by_symbol",
         "summary": "单票涨跌停/炸板历史（最近 N 条事件，date 升序）。",
-        "description": "单票连板史与封板强度复盘；全市场按日扫描用 ``by_date()``。、:returns: DataFrame/行表 · 字段同 ``by_date``、底层目录函数 `limitlist.by_symbol`。SDK 调用：`cli.limitlist.by_symbol(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "单票连板史与封板强度复盘；全市场按日扫描用 ``by_date()``。、4.31.0 起支持绝对区间 ``begin``/``end``（闭区间，YYYY-MM-DD 或、YYYYMMDD；任一为空=开区间）：区间在库侧下推（同一个 store.find、filter），与 ``limit`` 同时生效；区间内条数超 200 请分段或提 ``limit``、上限（公开合同帽 200）。、:returns: DataFrame/行表 · 字段同 ``by_date``、底层目录函数 `limitlist.by_symbol`。SDK 调用：`cli.limitlist.by_symbol(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -13920,7 +13984,15 @@
                   },
                   "limit": {
                     "type": "integer",
-                    "description": "最近事件条数，默认 100（上限 200，SDK 侧同帽预检，超限抛``LimitError`` 且零 EC；更长历史用 ``by_date()`` 按交易日分段取）"
+                    "description": "最近事件条数，默认 100（上限 200，SDK 侧同帽预检，超限抛``LimitError`` 且零 EC）"
+                  },
+                  "begin": {
+                    "type": "string",
+                    "description": "开始日期（闭区间左端，可空）"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "结束日期（闭区间右端，可空）"
                   }
                 },
                 "required": [
@@ -14439,7 +14511,7 @@
       "post": {
         "operationId": "toplist_by_symbol",
         "summary": "单票上榜历史（最近事件行，按日期升序）。",
-        "description": "单票龙虎榜上榜历史，个股资金面事件回溯与席位跟踪；全市场按日扫描、用 ``by_date()``。、:returns: DataFrame/行表 · 字段与 ``by_date`` 一致、底层目录函数 `toplist.by_symbol`。SDK 调用：`cli.toplist.by_symbol(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "单票龙虎榜上榜历史，个股资金面事件回溯与席位跟踪；全市场按日扫描、用 ``by_date()``。、4.31.0 起支持绝对区间 ``begin``/``end``（闭区间，交易日；任一为空=、开区间）：区间在库侧下推（同一个 store.find filter），与 ``limit``、同时生效。、:returns: DataFrame/行表 · 字段与 ``by_date`` 一致、底层目录函数 `toplist.by_symbol`。SDK 调用：`cli.toplist.by_symbol(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -14457,6 +14529,14 @@
                   "limit": {
                     "type": "integer",
                     "description": "最近事件条数（默认 100）"
+                  },
+                  "begin": {
+                    "type": "string",
+                    "description": "开始交易日（闭区间左端，可空）"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "结束交易日（闭区间右端，可空）"
                   }
                 },
                 "required": [
@@ -14598,7 +14678,7 @@
       "post": {
         "operationId": "toplist_seats_by_symbol",
         "summary": "单票龙虎榜席位明细历史 → DataFrame。",
-        "description": "某只票历史上的逐席位进出记录（哪些营业部在做这只票）；一行=一席位一侧。、成本：逐行收集按长度计费、超线性，故单次上限 200 行（上游 ``INT()``、受控报错，不静默截断）——更长历史用 ``seats_by_date()`` 按交易日取。、冷态随行数线性增长，复跑走 memo 数据版本键缓存。、:returns: DataFrame/行表 · 字段与 ``seats_by_date`` 一致（date 升序）、底层目录函数 `toplist.seats_by_symbol`。SDK 调用：`cli.toplist.seats_by_symbol(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "某只票历史上的逐席位进出记录（哪些营业部在做这只票）；一行=一席位一侧。、成本：逐行收集按长度计费、超线性，故单次上限 200 行（上游 ``INT()``、受控报错，不静默截断）——更长历史用 ``seats_by_date()`` 按交易日取。、冷态随行数线性增长，复跑走 memo 数据版本键缓存。、4.31.0 起支持绝对区间 ``begin``/``end``（闭区间，交易日；任一为空=开区间）。、:returns: DataFrame/行表 · 字段与 ``seats_by_date`` 一致（date 升序）、底层目录函数 `toplist.seats_by_symbol`。SDK 调用：`cli.toplist.seats_by_symbol(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -14616,6 +14696,14 @@
                   "limit": {
                     "type": "integer",
                     "description": "条数上限（默认 100，上限 200）"
+                  },
+                  "begin": {
+                    "type": "string",
+                    "description": "开始交易日（闭区间左端，可空）"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "结束交易日（闭区间右端，可空）"
                   }
                 },
                 "required": [
@@ -16869,7 +16957,7 @@
       "post": {
         "operationId": "equity_query_holder10_history",
         "summary": "十大流通股东多期历史（含加仓/减仓/新进/不变三件套）→ DataFrame。",
-        "description": "筹码变化场景：最近 N 个报告期的十大流通股东，行含期内名次、持股数/、流通占比、持股市值、增减状态、较上期变动（股，带符号）、占比环比、（小数，0.0613=6.13%）。期次升序、期内名次升序；2026-11-29 起为、流通口径。最新一期用 ``query_holder10()``（更省 EC）；本接口成本随、``limit_periods`` 线性增长（8 期约 3 万 EC 量级），按需取数。仅 A 股，、港股无同口径。、:returns: DataFrame · end_date/rank/holder_name/hold_num/hold_ratio/、hold_market_cap/hold_state/hold_num_change/hold_ratio_qoq/、shares_type/total_shares、底层目录函数 `equity.query_holder10_history`。SDK 调用：`cli.equity.query_holder10_history(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "筹码变化场景：最近 N 个报告期的十大流通股东，行含期内名次、持股数/、流通占比、持股市值、增减状态、较上期变动（股，带符号）、占比环比、（小数，0.0613=6.13%）。期次升序、期内名次升序；2026-11-29 起为、流通口径。最新一期用 ``query_holder10()``（更省 EC）；本接口成本随、``limit_periods`` 线性增长（8 期约 3 万 EC 量级），按需取数。仅 A 股，、港股无同口径。、4.31.0 起支持绝对区间 ``begin``/``end``（闭区间，报告期；任一为空=、开区间）：区间走库侧 startTs/endTs 下推，此时 ``limit_periods`` 的、48 期帽不再生效（区间内全部返回），适合「某两个年报之间全部期次」。、:returns: DataFrame · end_date/rank/holder_name/hold_num/hold_ratio/、hold_market_cap/hold_state/hold_num_change/hold_ratio_qoq/、shares_type/total_shares、底层目录函数 `equity.query_holder10_history`。SDK 调用：`cli.equity.query_holder10_history(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "参考数据"
         ],
@@ -16886,7 +16974,15 @@
                   },
                   "limit_periods": {
                     "type": "integer",
-                    "description": "最近 N 个报告期（1–48，缺省 8）"
+                    "description": "最近 N 个报告期（1–48，缺省 8；给区间时不生效）"
+                  },
+                  "begin": {
+                    "type": "string",
+                    "description": "开始报告期（闭区间左端，可空）"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "结束报告期（闭区间右端，可空）"
                   }
                 },
                 "required": [
@@ -17109,7 +17205,7 @@
       "post": {
         "operationId": "equity_query_holdernum_history",
         "summary": "股东户数历史序列（end_date 升序；比例=小数，户数=户，金额=元）。",
-        "description": "数据源为 raw 层单票多期档（单票最多 300 期），与、``query_holdernum`` 同为清洗口径（比例已 /100）。、:returns: DataFrame/行表 · end_date/holder_total_num/total_num_ratio/、avg_free_shares/avg_freeshares_ratio/hold_focus/price/avg_hold_amt/、hold_ratio_total/freehold_ratio_total、底层目录函数 `equity.query_holdernum_history`。SDK 调用：`cli.equity.query_holdernum_history(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "数据源为 raw 层单票多期档（单票最多 300 期），与、``query_holdernum`` 同为清洗口径（比例已 /100）。、4.31.0 起支持绝对区间 ``begin``/``end``（闭区间，报告期；任一为空=、开区间）：该源一票一档多期、无索引可下推，区间在脚本内按 END_DATE 筛。、:returns: DataFrame/行表 · end_date/holder_total_num/total_num_ratio/、avg_free_shares/avg_freeshares_ratio/hold_focus/price/avg_hold_amt/、hold_ratio_total/freehold_ratio_total、底层目录函数 `equity.query_holdernum_history`。SDK 调用：`cli.equity.query_holdernum_history(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "参考数据"
         ],
@@ -17126,7 +17222,15 @@
                   },
                   "limit": {
                     "type": "integer",
-                    "description": "最近 N 期（默认 40 期≈10 年；上限 500）"
+                    "description": "最近 N 期（默认 40 期≈10 年；上限 500；给区间时不生效）"
+                  },
+                  "begin": {
+                    "type": "string",
+                    "description": "起始报告期（闭区间左端，可空）"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "截止报告期（闭区间右端，可空）"
                   }
                 },
                 "required": [
@@ -17253,6 +17357,12 @@
                   "limit": {
                     "type": "integer",
                     "description": "条数，默认 20"
+                  },
+                  "begin": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -17379,6 +17489,12 @@
                   "limit": {
                     "type": "integer",
                     "description": "条数，默认 20"
+                  },
+                  "begin": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -17739,6 +17855,12 @@
                   "limit": {
                     "type": "integer",
                     "description": "条数，默认 20"
+                  },
+                  "begin": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -17832,6 +17954,12 @@
                   "limit": {
                     "type": "integer",
                     "description": "条数，默认 20"
+                  },
+                  "begin": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -17932,6 +18060,12 @@
                   "limit": {
                     "type": "integer",
                     "description": "条数，默认 20"
+                  },
+                  "begin": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -18032,6 +18166,12 @@
                   "limit": {
                     "type": "integer",
                     "description": "条数，默认 20"
+                  },
+                  "begin": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -18129,6 +18269,12 @@
                   "limit": {
                     "type": "integer",
                     "description": "条数，默认 20"
+                  },
+                  "begin": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -18409,6 +18555,12 @@
                   "limit": {
                     "type": "integer",
                     "description": "条数，默认 20"
+                  },
+                  "begin": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -18666,6 +18818,12 @@
                   "limit": {
                     "type": "integer",
                     "description": "条数，默认 20"
+                  },
+                  "begin": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -18774,6 +18932,12 @@
                   "limit": {
                     "type": "integer",
                     "description": "条数，默认 20"
+                  },
+                  "begin": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -18864,6 +19028,12 @@
                   "limit": {
                     "type": "integer",
                     "description": "条数，默认 20"
+                  },
+                  "begin": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -18957,6 +19127,12 @@
                   "limit": {
                     "type": "integer",
                     "description": "条数，默认 20"
+                  },
+                  "begin": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -19051,6 +19227,12 @@
                   "limit": {
                     "type": "integer",
                     "description": "条数，默认 20"
+                  },
+                  "begin": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -19149,6 +19331,12 @@
                   "limit": {
                     "type": "integer",
                     "description": "条数，默认 20"
+                  },
+                  "begin": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -19761,6 +19949,12 @@
                   "limit": {
                     "type": "integer",
                     "description": "最近 N 笔事件（1–200，缺省 120）"
+                  },
+                  "begin": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -19876,6 +20070,12 @@
                   "limit": {
                     "type": "integer",
                     "description": "最多返回条数（1–200，缺省 100）"
+                  },
+                  "begin": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -20030,6 +20230,12 @@
                   "limit": {
                     "type": "integer",
                     "description": "最多返回条数（1–500，缺省 100）"
+                  },
+                  "begin": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
                   }
                 },
                 "required": [

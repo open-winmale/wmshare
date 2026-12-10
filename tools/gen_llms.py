@@ -248,8 +248,11 @@ def _guard_manifest_lines(cat) -> str:
 def _domain_line(domain: dict, facade: list[str]) -> str:
     desc = (domain.get("description") or "").strip()
     head = desc.split("。")[0].strip() if desc else ""
-    if len(head) > 72:
-        head = head[:71].rstrip("，、：: ") + "…"
+    # 4.31.0：阈值 72 → 200。72 字会把 corp.equity 的「公司投资/回购/解禁」
+    # 整段切掉（用户反馈「股东数据/公司投资看不到」的成因之一）；llms.txt
+    # 是 AI 检索索引面，截断后半句的能力词等于让 AI 查不到那些接口。
+    if len(head) > 200:
+        head = head[:199].rstrip("，、：: ") + "…"
     via = f"（cli.{' / cli.'.join(facade)}）" if facade else ""
     return f"- `{domain['id']}`（{domain['cn']}）{via}：{head or '见 API.md'}"
 

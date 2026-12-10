@@ -643,11 +643,24 @@ functions:
       - {name: props, type: array, required: true, desc: '字段名列表（如 ["close", "volume"]）'}
       - {name: adj, type: string, required: false, desc: 复权口径 nr/qfq/hfq（缺省 nr=不复权）}
   - {name: kline.query_last_adj, cn: 最新一根 K 线（复权）, kind: raw, layer: L1, units: {volume: lot, percent: percent}, ranges: {percent: [-1, 30], volume: [0, 1.0e+12]}, notes: [单行 MAP 无 normalize_with；上游 volume 为手、percent 为百分数，按 query_last 同款单位声明换算；量级界同 query_last；复权价不套 volume_amount 不变量]}
-  - {name: kline.query_valid, cn: 有效 K 线序列（过滤停牌空bar）, kind: raw, layer: L1}
+  - name: kline.query_valid
+    cn: 有效 K 线序列（过滤停牌空bar）
+    kind: raw
+    layer: L1
+    when_to_use:
+      - "只要真正有成交的 K 线（剔除停牌日空 bar）"
+      - "复盘时避免把停牌日当成零成交"
+      - "与 query_bars 等价但先过 row_valid 谓词"
+    boundary: "过滤语义 = 上游 row_valid 谓词（close 非空且日期/采样锚有效）的一行 CONFT 包装，无独立数据路径、无独立 SDK 门面。等价写法：调 cli.kline.bars(...) 后按 close 非空自行过滤，结果逐行一致；本面只经 cli.call(\"kline.query_valid\", ...) 可达。"
   - name: kline.query_valid_adj
     cn: 有效 K 线（复权）
     kind: raw
     layer: L1
+    when_to_use:
+      - "要复权价且只要真正有成交的 K 线"
+      - "剔停牌空 bar 的复权序列"
+      - "与 query_valid 同口径但带 adj 参数"
+    boundary: "同 kline.query_valid：过滤是 row_valid 谓词、无独立数据路径；复权由 adj 参数（nr/qfq/hfq）决定，与 cli.kline.bars(adj=...) 等价，无独立 SDK 门面，只经 cli.call 可达。"
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀）}
       - {name: limit, type: int, required: false, default: 120, desc: 根数，默认 120（与 query_bars 同族缺省）}

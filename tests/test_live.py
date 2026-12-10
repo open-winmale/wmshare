@@ -238,14 +238,14 @@ def test_moneyflow_snapshot(cli):
         assert -0.5 <= snap["net_mv_ratio"] <= 0.5, "net_mv_ratio 应为小数"
 
 
-def test_moneyflow_valid(cli):
-    """有效资金流（过滤空行）：行字段与 bars 同族、date 升序。"""
-    rows = cli.moneyflow.valid(MAIN, limit=5)
-    assert len(rows) == 5
-    assert {"date", "net_mf"} <= set(rows.columns)
-    assert all(_is_num(v) for v in rows["net_mf"])
-    dates = [str(d) for d in rows["date"]]
-    assert dates == sorted(dates), "有效资金流应按日期升序（2.0：旧→新）"
+def test_moneyflow_valid_removed_stub(cli):
+    """4.31.0 重叠收缩：moneyflow.valid 调用即抛 removed 并给替代写法。"""
+    from wmshare.errors import UsageError
+
+    with pytest.raises(UsageError) as ei:
+        cli.moneyflow.valid(MAIN, limit=5)
+    assert ei.value.code == "removed"
+    assert "moneyflow.bars" in str(ei.value)
 
 
 def test_moneyflow_net_mf(cli):
@@ -294,6 +294,18 @@ def test_statements_note_codes(cli):
         records = rows
     assert isinstance(records, list) and len(records) >= 50
     assert {"code", "cn"} <= set(records[0])
+
+
+def test_statements_fields(cli):
+    """零 EC 离线科目字典：中文名 ↔ 行键（4.31.0；无网络请求也能过）。"""
+    rows = cli.statements.fields()
+    records = rows.to_dict("records") if hasattr(rows, "columns") else rows
+    assert isinstance(records, list) and len(records) >= 400
+    assert {"id", "cn", "composite", "statement"} <= set(records[0])
+    # 中文反查：用户拿中文名来找出英文行键的主路径
+    hit = cli.statements.fields(keyword="应交税费")
+    hrows = hit.to_dict("records") if hasattr(hit, "columns") else hit
+    assert hrows and any("taxPayable" in str(r.get("composite")) for r in hrows)
 
 
 def test_statements_notes_index(cli):
@@ -1931,6 +1943,17 @@ def test_margin_domain_smoke(cli):
     # margin.latest 已于 4.25.0 移除：单行快查=query(limit=1) 末行（同一断言口径）
     one = _call_or_xfail(lambda: cli.margin.query("600519", 1))
     assert len(one) == 1 and float(one.iloc[0]["fin_balance"]) > 0
+    # 4.31.0 margin.leverage（融资余额 ÷ 流通市值）：杠杆率=小数、date 升序
+    lev = _assert_nonempty_rows_no_shells(
+        _call_or_xfail(lambda: cli.margin.leverage("600900", days=20)),
+        "margin.leverage",
+        required={"date", "fin_balance", "float_mv", "leverage_ratio"},
+    )
+    assert [str(r["date"]) for r in lev] == sorted(str(r["date"]) for r in lev)
+    ratios = [float(r["leverage_ratio"]) for r in lev
+              if _is_num(r.get("leverage_ratio"))]
+    assert ratios and all(0 < v < 1 for v in ratios), \
+        f"杠杆率应为小数（0~1），实得 {ratios[:3]}"
 
 
 def test_estimates_domain_smoke(cli):
