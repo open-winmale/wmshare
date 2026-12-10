@@ -18,6 +18,11 @@
 （`notice.query_major_events` / `pdf_doc.locate_multi`）已登记进
 `tools/validate_catalog.py::DEFERRED_SURFACES`——**有注解但不收编**，收编需专批
 （EC 实测 + 样本 + replay + 域 yaml 契约）。
+后续：`notice.query_major_events` **已于 4.29.0 收编**进 disc.notice 域
+（`cli.notice.major_events`，上游同批补 major 字段/limit 下推/12h 取数缓存——
+实测冷 33.3 万 EC → 热 29 EC）；`pdf_doc.locate_multi` 仍在册（实现细节 vs
+公开面待定性）。4.29.0 同时新增并发上游面 `limitlist.by_date/by_symbol` 的
+DEFERRED 登记（涨跌停/炸板榜，与 board 域分工待想清，待专批）。
 
 > 后续再遇同类漂移：重跑提取器后先看 `validate_catalog.py` 的反向差集报错，
 > 新公开面要么收编进域 yaml、要么进 `DEFERRED_SURFACES`（带理由注释），
@@ -385,7 +390,7 @@ window=none——指标层/indicator 路径可达），公告列表侧 notice.ca
   输出字段不变（部署前 25 票 789 行快照对拍 G/C/P 全覆盖 + 部署后全数 PASS；
   附带改善：raw 行 1,914 个 NaN 槽位源头清除，`_raw=True` 不再可能打穿网关）；
   同批 `after_share` 量级帽 1e11→1e12（工行汇金持股 1.24e11 股曾被误拦）
-- 按需再立项：分机构类型持仓聚合、增发配股明细、薪酬结构明细、股权激励行权；
+- 按需再立项：分机构类型持仓聚合、~~增发配股明细~~（**已交付 4.29.0**：`cli.financing.events/preshares/bonds` 融资事件三面）、薪酬结构明细、股权激励行权；
   不做：新闻正文/情感打分、US 盈利预测
 
 ## 4.23.0 发版阻塞（2026-12-08：sw.valuation 样本 + script 部署停摆，已定位）
