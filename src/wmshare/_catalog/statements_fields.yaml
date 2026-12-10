@@ -5,7 +5,8 @@
 #              透视行键，camelCase，金融+非金融全集，逐司按非空列透视；cn/hk/us）
 #   rptdom:    rptdom.statement（fin.* BSSAA 宽行 id，snake_case，A 股非金融主模板）
 #   note:      附注提取（NOTE_BY_CODE 目录码 + anchor_id 锚点）
-# 本表 = 三面键名的映射登记处（「列映射由消费侧负责」的官方答案，见 docs/API.md
+# 本表 = 三面键名的映射登记处（4.32.0 起透视行 cn 中文名的官方料源：
+# SDK 门面按 composite→cn 替换，未登记科目保持键名回显，见 docs/API.md
 # 三大报表章）。分类词汇（unit_kind/caliber）复用 taxonomy.yaml 与
 # tools/validate_units.py UNIT_VOCAB，不造新词。
 #

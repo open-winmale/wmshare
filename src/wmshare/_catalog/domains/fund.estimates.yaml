@@ -65,7 +65,7 @@ functions:
       - {name: limit, type: int, required: false, default: 8, desc: 条数（1~500）}
       - {name: report_type, type: string, required: false, default: stock, desc: 'stock 个股 / industry 行业 / strategy 策略 / macro 宏观（大小写归一；未知值回空）'}
     notes:
-      - '四腿键形态不同（2026-12-04 生产实测）：个股 cn.research_report.LIST.<股票码>；行业 cn.industry_research_report.LIST.<数字行业码>（82 个，行内带 INDUSTRY_NAME）；策略/宏观单 global 桶按发布日倒序'
+      - '四腿取数口径不同：个股腿按股票码取、行业腿按行业码取（82 个行业码，行内带行业名）；策略/宏观腿共享同一条按发布日倒序的序列'
       - '行业腿 security_code 位=行业码、security_name 与 industry=行业名（该腿无证券字段，不造假码）；策略/宏观腿 security_code/security_name/industry 为空串'
       - '行业码为数据源行业口径（非申万/中信），无对照表——用返回的 industry 名反查'
       - '清洗腿当前无日更调度承载（周更采集 + 手动清洗维持），详见 docs/BACKLOG.md 研报链条目'

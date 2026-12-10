@@ -1466,7 +1466,7 @@ class FredNS(_Ns):
     """美宏观（market.us_macro）。
 
     域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
-    - 序列在 `eco.macro / fred.LIST.{id}`，按原生频率切片落库（list[] 是该切片观测）； 精选范围 = `xs/data/fred/topics.json` 的 11 主题 × 88 条，**不是**上游全量目录 （约 85 万行），检索只在这 88 条内做——精选即产品口径，也避免万级扫描成本。
+    - 序列按原生频率分片（每片一段连续观测）；精选范围 = 11 主题 × 88 条，**不是** 上游全量目录（约 85 万行），检索只在这 88 条内做——精选即产品口径， 也避免万级扫描成本。
     - **单位随序列而变**，本域不声明统一量纲：GDP 是十亿美元（Billions of Dollars）、 UNRATE 是百分数（Percent）、PAYEMS 是千人（Thousands of Persons）。跨序列 比较前必须先读 `fred.series_meta(id).units`，否则量级必错。
     - **空值不是 0**：上游缺失记为 "."，落库为 nil，本域读面直接跳过该点（不补 0、 不插值）。需要原始文本时用 web 侧 `fred.series`（本域标 internal 未暴露）。
     - **需授权序列永不抓取**：`status=pre_approval_required` 的序列在上游即被粘住 （版权限制），`series_meta` 如实返回该状态且 `has_data=false`，不会自动补数。

@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.32.2] - 2026-12-10
+
+**补丁：财报族文档与行为自相矛盾修正（纯文案，零行为变化）**
+
+### Fixed
+
+- **`statements.balance/income/cashflow/indicators` 文档仍写旧行为**：方法
+  docstring 的「cn: 同名／科目映射由消费侧负责」与 4.32.0 起的实际行为矛盾
+  （SDK 门面已用注册表把 `cn` 替换为真中文名，未登记科目保持键名回显）；
+  行说明补 `cn` 列（`k=科目原文，cn=中文名，vals=各期值`），未命中反查指引
+  指向 `statements.fields`。
+- **类文档过期架构描述**：「一次 ``store.query`` 窗口批量取回」已不成立
+  （4.31.1 合并后 statements 改道平台读取脚本 `sys/statements/read.xs`，
+  SDK 不再外发 `store.query`）；「不知道英文键怎么办」三条路的版本归属
+  4.31.0 → 4.32.0，并注明不经 SDK 的直连调用（官网测试面板/直连 API）
+  看到的是服务端键名回显。`_stmt_xs` 模块头与 `statements_fields.yaml`
+  头注释同步。
+
 ## [4.32.1] - 2026-12-10
 
 **补丁：财报透视 cn 中文名真正生效 + margin.leverage 实测成本档入包**

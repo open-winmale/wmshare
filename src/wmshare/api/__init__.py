@@ -2907,17 +2907,18 @@ class StatementsApi(_Api):
     """三大报表 + 主要指标透视（三加一，cn/hk/us 全市场；披露原值、报表原币）。
 
     数据源与平台专业版同构：fin_income / fin_balance / fin_cashflow /
-    fin_indicator 宽表（季度粒度、披露原币），一次 ``store.query`` 窗口批量
-    取回全部期次后按「披露科目原文 × 期次」透视成行式。列名为各市场披露
-    科目原文，不做 CN 口径翻译——列映射由消费侧负责。本方法族为组合门面
-    （底层是读取脚本而非单一目录函数），不经过目录合同的单位换算与量级
-    守护层。
+    fin_indicator 宽表（季度粒度、披露原币），平台读取脚本一次窗口取回
+    全部期次后按「披露科目原文 × 期次」透视成行式。行键 ``k`` 为各市场
+    披露科目原文，``cn`` 为注册表中文名（4.32.0 起 SDK 门面替换；未登记
+    科目保持键名回显）。本方法族为组合门面（底层是读取脚本而非单一目录
+    函数），不经过目录合同的单位换算与量级守护层。
 
-    **不知道某科目的英文键怎么办**（4.31.0 起三条路，全部零 EC）：
+    **不知道某科目的英文键怎么办**（4.32.0 起三条路，全部零 EC）：
     ① ``fields(keyword="应交税费")`` 直接反查行键（→ ``taxPayable``）；
     ② ``cat.search("应交税费")`` 检索时命中 ``statement_field`` 结果；
-    ③ 透视行自带 ``cn`` 真中文名列（4.31.0 起不再是键名回显），可直接
-    按 ``df[df["cn"].str.contains("应交")]`` 筛行。
+    ③ 透视行自带 ``cn`` 真中文名列（4.32.0 起由 SDK 门面按注册表替换，
+    不再是键名回显；不经 SDK 的直连调用看到的仍是服务端键名回显），可
+    直接按 ``df[df["cn"].str.contains("应交")]`` 筛行。
 
     ``period`` 两档：``"annual"``（年报档，缺省，vals 键=纯年份）/
     ``"quarter"``（季报全档 Q1..Q4 混合，键=``2026-Q1``，2.0 起由 ``2026:Q1``
@@ -3024,11 +3025,12 @@ class StatementsApi(_Api):
 
     def balance(self, symbol: str, years: int = 5,
                 period: str = "annual") -> Any:
-        """资产负债表（fin_balance 宽表；cn/hk/us）→ DataFrame（k=科目原文，vals=各期值）。
+        """资产负债表（fin_balance 宽表；cn/hk/us）→ DataFrame（k=科目原文，cn=中文名，vals=各期值）。
 
-        资产结构/杠杆/流动性分析场景：行 ``{k: 披露科目原文, cn: 同名,
+        资产结构/杠杆/流动性分析场景：行 ``{k: 披露科目原文, cn: 中文名,
         vals: {期次: 值}}``，值=披露原币（CN=元/HK=港币/US=美元）、季度粒度；
-        列名不做 CN 口径翻译，科目映射由消费侧按注册表负责。年轴纵比用缺省
+        k 不做 CN 口径翻译，cn 由 SDK 按注册表替换为真中文名（未登记科目
+        保持键名回显，反查用 ``fields()``）。年轴纵比用缺省
         ``"annual"``，季度节奏用 ``"quarter"``；两档都要时传 ``"both"``
         （同一批季度文档只付一遍平台读取成本）。利润/现金流/比率速查分别
         用 ``income()``/``cashflow()``/``indicators()``。单票接口：传列表
@@ -3042,10 +3044,11 @@ class StatementsApi(_Api):
 
     def income(self, symbol: str, years: int = 5,
                period: str = "annual") -> Any:
-        """利润表（fin_income 宽表；cn/hk/us）→ DataFrame（k=科目原文，vals=各期值）。
+        """利润表（fin_income 宽表；cn/hk/us）→ DataFrame（k=科目原文，cn=中文名，vals=各期值）。
 
         盈利能力/收入成本结构场景：行 ``{k, cn, vals: {期次: 值}}``，值=披露
-        原币、列名=披露科目原文（映射消费侧按注册表负责）。坑位：金融业细分
+        原币、k=披露科目原文（cn=注册表中文名，未登记科目保持键名回显）。
+        坑位：金融业细分
         科目（保险/分保、证券手续费子项、银行利息分项等 32 键）在宽表中键
         存在但恒 0——消费请改用聚合键（银行 ``interestIncome`` 族、证券
         ``netIncomefromFeesandCommissions`` 等），完整映射见
@@ -3061,10 +3064,11 @@ class StatementsApi(_Api):
 
     def cashflow(self, symbol: str, years: int = 5,
                  period: str = "annual") -> Any:
-        """现金流量表（fin_cashflow 宽表；cn/hk/us）→ DataFrame（k=科目原文，vals=各期值）。
+        """现金流量表（fin_cashflow 宽表；cn/hk/us）→ DataFrame（k=科目原文，cn=中文名，vals=各期值）。
 
         造血能力/利润质量场景（经营现金流与净利润的背离检查）：行
-        ``{k, cn, vals: {期次: 值}}``，值=披露原币、列名=披露科目原文。常见
+        ``{k, cn, vals: {期次: 值}}``，值=披露原币、k=披露科目原文（cn=注册
+        表中文名）。常见
         姿势：与 ``income()`` 同窗口各取一次，按期次键对齐后比经营现金流
         净额 vs 归母净利润；比率速查（如现金流质量类指标）先看
         ``indicators()`` 是否已供，不必从科目行手工拼。单票接口：传列表
@@ -3078,9 +3082,9 @@ class StatementsApi(_Api):
 
     def indicators(self, symbol: str, years: int = 5,
                    period: str = "annual") -> Any:
-        """主要指标（fin_indicator 宽表；cn/hk/us）→ DataFrame（k=指标原文，vals=各期值）。
+        """主要指标（fin_indicator 宽表；cn/hk/us）→ DataFrame（k=指标原文，cn=中文名，vals=各期值）。
 
-        财务比率速查/跨票横向对比场景：ROE/EPS 类主要指标按披露原文列名
+        财务比率速查/跨票横向对比场景：ROE/EPS 类主要指标按披露原文键
         直出（行 ``{k, cn, vals: {期次: 值}}``，披露原币），不必从三表科目
         行手工拼比率。坑位：金融业部分细分指标（如保险已赚保费
         ``earnedPremium``）只在本宽表供键；键存在但恒 0 的子项清单与替代

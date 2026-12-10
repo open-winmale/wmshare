@@ -128,8 +128,8 @@ df = cli.batch_all("kline.snapshot", ["600519", "000001"]).to_df()   # 需 panda
 
 ## 财务数据
 
-- **`cli.statements`**：数据源与平台专业版同构：fin_income / fin_balance / fin_cashflow / fin_indicator 宽表（季度粒度、披露原币），一次 `store.query` 窗口批量 取回全部期次后按「披露科目原文 × 期次」透视成行式。列名为各市场披露 科目原文，不做 CN 口径翻译——列映射由消费侧负责。本方法族为组合门面 （底层是读取脚本而非单一目录函数），不经过目录合同的单位换算与量级 守护层。
-  - **不知道某科目的英文键怎么办**（4.31.0 起三条路，全部零 EC）： ① `fields(keyword="应交税费")` 直接反查行键（→ `taxPayable`）； ② `cat.search("应交税费")` 检索时命中 `statement_field` 结果； ③ 透视行自带 `cn` 真中文名列（4.31.0 起不再是键名回显），可直接 按 `df[df["cn"].str.contains("应交")]` 筛行。
+- **`cli.statements`**：数据源与平台专业版同构：fin_income / fin_balance / fin_cashflow / fin_indicator 宽表（季度粒度、披露原币），平台读取脚本一次窗口取回 全部期次后按「披露科目原文 × 期次」透视成行式。行键 `k` 为各市场 披露科目原文，`cn` 为注册表中文名（4.32.0 起 SDK 门面替换；未登记 科目保持键名回显）。本方法族为组合门面（底层是读取脚本而非单一目录 函数），不经过目录合同的单位换算与量级守护层。
+  - **不知道某科目的英文键怎么办**（4.32.0 起三条路，全部零 EC）： ① `fields(keyword="应交税费")` 直接反查行键（→ `taxPayable`）； ② `cat.search("应交税费")` 检索时命中 `statement_field` 结果； ③ 透视行自带 `cn` 真中文名列（4.32.0 起由 SDK 门面按注册表替换， 不再是键名回显；不经 SDK 的直连调用看到的仍是服务端键名回显），可 直接按 `df[df["cn"].str.contains("应交")]` 筛行。
   - `period` 两档：`"annual"`（年报档，缺省，vals 键=纯年份）/ `"quarter"`（季报全档 Q1..Q4 混合，键=`2026-Q1`，2.0 起由 `2026:Q1` 统一为 ISO 风格连字符）。`years` 期数 1..12（与专业版前端窗口对齐）。 `audit` 读审计意见（按报告期对齐的年轴口径，仅 cn）。
   - `notes` / `notes_index` / `policies`（4.4.0，仅 cn）读财报深研 提取库：附注明细按「科目 × 报告期」点查（科目认目录代码也认中文名， `notes_index` 先探覆盖）；会计政策卡镜像专业版「经营分析·会计政策」 页（当期全套含 quote 原文 + 全期历史卡供跨期 diff，提取车道按期解析）。 覆盖到哪家/哪期/哪个科目以返回为准（`found=false` / 空角标 = 尚未 入库，勿外推）。三者同为组合门面，不经过目录合同的单位换算与量级 守护层。
   - `kind` 取值：`balance`（资产负债）/`income`（利润）/`cashflow` （现金流）/`indicators`（主要指标）。
@@ -188,19 +188,9 @@ cli.statements.audit("600519")
 | `cli.statements.notes_index` | `notes_index(symbol)` | DF · 附注覆盖角标 {code, cn, period}（code 升序、期内 period 降序） |
 | `cli.statements.policies` | `policies(symbol, period=None, hist_years=0, with_quote=True)` | MAP · {symbol, periods, period, cards, hist}（会计政策卡；cards 当期含 quote 原文，hist 全期卡不含 quote） |
 
-**`cli.statements.balance`** — 资产负债表（fin_balance 宽表；cn/hk/us）→ DataFrame（k=科目原文，vals=各期值）。
+**`cli.statements.balance`** — 资产负债表（fin_balance 宽表；cn/hk/us）→ DataFrame（k=科目原文，cn=中文名，vals=各期值）。
 
-资产结构/杠杆/流动性分析场景：行 `{k: 披露科目原文, cn: 同名, vals: {期次: 值}}`，值=披露原币（CN=元/HK=港币/US=美元）、季度粒度； 列名不做 CN 口径翻译，科目映射由消费侧按注册表负责。年轴纵比用缺省 `"annual"`，季度节奏用 `"quarter"`；两档都要时传 `"both"` （同一批季度文档只付一遍平台读取成本）。利润/现金流/比率速查分别 用 `income()`/`cashflow()`/`indicators()`。单票接口：传列表 会被 SDK 拦截报错（多票暂无批量口，勿逐票大量循环）。
-
-| 参数 | 类型 | 必填 | 默认 | 说明 |
-|---|---|---|---|---|
-| `symbol` | string | 是 | — | 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场） |
-| `years` | integer | 否 | `5` | 期数 1..12（缺省 5；季报档=总期数） |
-| `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）\| "quarter"（季报全档 Q1..Q4）\| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 平台读取成本，约省 1/4） |
-
-**`cli.statements.cashflow`** — 现金流量表（fin_cashflow 宽表；cn/hk/us）→ DataFrame（k=科目原文，vals=各期值）。
-
-造血能力/利润质量场景（经营现金流与净利润的背离检查）：行 `{k, cn, vals: {期次: 值}}`，值=披露原币、列名=披露科目原文。常见 姿势：与 `income()` 同窗口各取一次，按期次键对齐后比经营现金流 净额 vs 归母净利润；比率速查（如现金流质量类指标）先看 `indicators()` 是否已供，不必从科目行手工拼。单票接口：传列表 会被 SDK 拦截报错（多票暂无批量口），勿逐票大量循环。
+资产结构/杠杆/流动性分析场景：行 `{k: 披露科目原文, cn: 中文名, vals: {期次: 值}}`，值=披露原币（CN=元/HK=港币/US=美元）、季度粒度； k 不做 CN 口径翻译，cn 由 SDK 按注册表替换为真中文名（未登记科目 保持键名回显，反查用 `fields()`）。年轴纵比用缺省 `"annual"`，季度节奏用 `"quarter"`；两档都要时传 `"both"` （同一批季度文档只付一遍平台读取成本）。利润/现金流/比率速查分别 用 `income()`/`cashflow()`/`indicators()`。单票接口：传列表 会被 SDK 拦截报错（多票暂无批量口，勿逐票大量循环）。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -208,9 +198,9 @@ cli.statements.audit("600519")
 | `years` | integer | 否 | `5` | 期数 1..12（缺省 5；季报档=总期数） |
 | `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）\| "quarter"（季报全档 Q1..Q4）\| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 平台读取成本，约省 1/4） |
 
-**`cli.statements.income`** — 利润表（fin_income 宽表；cn/hk/us）→ DataFrame（k=科目原文，vals=各期值）。
+**`cli.statements.cashflow`** — 现金流量表（fin_cashflow 宽表；cn/hk/us）→ DataFrame（k=科目原文，cn=中文名，vals=各期值）。
 
-盈利能力/收入成本结构场景：行 `{k, cn, vals: {期次: 值}}`，值=披露 原币、列名=披露科目原文（映射消费侧按注册表负责）。坑位：金融业细分 科目（保险/分保、证券手续费子项、银行利息分项等 32 键）在宽表中键 存在但恒 0——消费请改用聚合键（银行 `interestIncome` 族、证券 `netIncomefromFeesandCommissions` 等），完整映射见 `docs/STATEMENTS_GOVERNANCE.md` §9.1。财务比率速查用 `indicators()`，不必从科目行手工拼。单票接口：传列表会被 SDK 拦截报错（多票暂无批量口），勿逐票大量循环。
+造血能力/利润质量场景（经营现金流与净利润的背离检查）：行 `{k, cn, vals: {期次: 值}}`，值=披露原币、k=披露科目原文（cn=注册 表中文名）。常见 姿势：与 `income()` 同窗口各取一次，按期次键对齐后比经营现金流 净额 vs 归母净利润；比率速查（如现金流质量类指标）先看 `indicators()` 是否已供，不必从科目行手工拼。单票接口：传列表 会被 SDK 拦截报错（多票暂无批量口），勿逐票大量循环。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -218,9 +208,19 @@ cli.statements.audit("600519")
 | `years` | integer | 否 | `5` | 期数 1..12（缺省 5；季报档=总期数） |
 | `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）\| "quarter"（季报全档 Q1..Q4）\| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 平台读取成本，约省 1/4） |
 
-**`cli.statements.indicators`** — 主要指标（fin_indicator 宽表；cn/hk/us）→ DataFrame（k=指标原文，vals=各期值）。
+**`cli.statements.income`** — 利润表（fin_income 宽表；cn/hk/us）→ DataFrame（k=科目原文，cn=中文名，vals=各期值）。
 
-财务比率速查/跨票横向对比场景：ROE/EPS 类主要指标按披露原文列名 直出（行 `{k, cn, vals: {期次: 值}}`，披露原币），不必从三表科目 行手工拼比率。坑位：金融业部分细分指标（如保险已赚保费 `earnedPremium`）只在本宽表供键；键存在但恒 0 的子项清单与替代 聚合键见 `docs/STATEMENTS_GOVERNANCE.md` §9.1。单票接口：传列表 会被 SDK 拦截报错（多票暂无批量口），勿逐票大量循环。
+盈利能力/收入成本结构场景：行 `{k, cn, vals: {期次: 值}}`，值=披露 原币、k=披露科目原文（cn=注册表中文名，未登记科目保持键名回显）。 坑位：金融业细分 科目（保险/分保、证券手续费子项、银行利息分项等 32 键）在宽表中键 存在但恒 0——消费请改用聚合键（银行 `interestIncome` 族、证券 `netIncomefromFeesandCommissions` 等），完整映射见 `docs/STATEMENTS_GOVERNANCE.md` §9.1。财务比率速查用 `indicators()`，不必从科目行手工拼。单票接口：传列表会被 SDK 拦截报错（多票暂无批量口），勿逐票大量循环。
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | 是 | — | 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场） |
+| `years` | integer | 否 | `5` | 期数 1..12（缺省 5；季报档=总期数） |
+| `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）\| "quarter"（季报全档 Q1..Q4）\| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 平台读取成本，约省 1/4） |
+
+**`cli.statements.indicators`** — 主要指标（fin_indicator 宽表；cn/hk/us）→ DataFrame（k=指标原文，cn=中文名，vals=各期值）。
+
+财务比率速查/跨票横向对比场景：ROE/EPS 类主要指标按披露原文键 直出（行 `{k, cn, vals: {期次: 值}}`，披露原币），不必从三表科目 行手工拼比率。坑位：金融业部分细分指标（如保险已赚保费 `earnedPremium`）只在本宽表供键；键存在但恒 0 的子项清单与替代 聚合键见 `docs/STATEMENTS_GOVERNANCE.md` §9.1。单票接口：传列表 会被 SDK 拦截报错（多票暂无批量口），勿逐票大量循环。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -7901,7 +7901,7 @@ cli.estimates.query_reports("600519", limit=10)
 
 **使用说明**
 
-- 四腿键形态不同（2026-12-04 生产实测）：个股 cn.research_report.LIST.<股票码>；行业 cn.industry_research_report.LIST.<数字行业码>（82 个，行内带 INDUSTRY_NAME）；策略/宏观单 global 桶按发布日倒序
+- 四腿取数口径不同：个股腿按股票码取、行业腿按行业码取（82 个行业码，行内带行业名）；策略/宏观腿共享同一条按发布日倒序的序列
 - 行业腿 security_code 位=行业码、security_name 与 industry=行业名（该腿无证券字段，不造假码）；策略/宏观腿 security_code/security_name/industry 为空串
 - 行业码为数据源行业口径（非申万/中信），无对照表——用返回的 industry 名反查
 - 清洗腿当前无日更调度承载（周更采集 + 手动清洗维持），详见 docs/BACKLOG.md 研报链条目
@@ -12594,7 +12594,7 @@ A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位
 美国宏观序列（精选 88 条 × 11 主题，随上游日更/月更/季更落库）。 读面是「主题树 → 检索 → 元信息 → 升序点序列」四件：单位随序列而变 （Percent / Billions of Dollars / Thousands of Persons…），必须读 `fred.series_meta().units` 再解读数值，本域**不提供统一单位声明**。 与 market.macro 的区别：后者是国产宏观指标码（$CPI/$GDP 走平台指标层、 单位已归一），本域是美元口径的原始观测序列，两者数据源与口径都不同，勿混。
 数据来源：外部宏观数据源。
 单位口径：date=YYYY-MM-DD。
-- 序列在 `eco.macro / fred.LIST.{id}`，按原生频率切片落库（list[] 是该切片观测）； 精选范围 = `xs/data/fred/topics.json` 的 11 主题 × 88 条，**不是**上游全量目录 （约 85 万行），检索只在这 88 条内做——精选即产品口径，也避免万级扫描成本。
+- 序列按原生频率分片（每片一段连续观测）；精选范围 = 11 主题 × 88 条，**不是** 上游全量目录（约 85 万行），检索只在这 88 条内做——精选即产品口径， 也避免万级扫描成本。
 - **单位随序列而变**，本域不声明统一量纲：GDP 是十亿美元（Billions of Dollars）、 UNRATE 是百分数（Percent）、PAYEMS 是千人（Thousands of Persons）。跨序列 比较前必须先读 `fred.series_meta(id).units`，否则量级必错。
 - **空值不是 0**：上游缺失记为 "."，落库为 nil，本域读面直接跳过该点（不补 0、 不插值）。需要原始文本时用 web 侧 `fred.series`（本域标 internal 未暴露）。
 - **需授权序列永不抓取**：`status=pre_approval_required` 的序列在上游即被粘住 （版权限制），`series_meta` 如实返回该状态且 `has_data=false`，不会自动补数。

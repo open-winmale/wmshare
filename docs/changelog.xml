@@ -8,6 +8,15 @@
     <lastBuildDate>Thu, 10 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.32.2 (2026-12-10)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.32.2</link>
+      <guid isPermaLink="false">wmshare:4.32.2</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Fixed
+- **`statements.balance/income/cashflow/indicators` 文档仍写旧行为**：方法 docstring 的「cn: 同名／科目映射由消费侧负责」与 4.32.0 起的实际行为矛盾 （SDK 门面已用注册表把 `cn` 替换为真中文名，未登记科目保持键名回显）； 行说明补 `cn` 列（`k=科目原文，cn=中文名，vals=各期值`），未命中反查指引 指向 `statements.fields`。
+- **类文档过期架构描述**：「一次 ``store.query`` 窗口批量取回」已不成立 （4.31.1 合并后 statements 改道平台读取脚本 `sys/statements/read.xs`， SDK 不再外发 `store.query`）；「不知道英文键怎么办」三条路的版本归属 4.31.0 → 4.32.0，并注明不经 SDK 的直连调用（官网测试面板/直连 API） 看到的是服务端键名回显。`_stmt_xs` 模块头与 `statements_fields.yaml` 头注释同步。</description>
+    </item>
+    <item>
       <title>wmshare 4.32.1 (2026-12-10)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.32.1</link>
       <guid isPermaLink="false">wmshare:4.32.1</guid>
@@ -344,21 +353,6 @@ Changed
 - 互动易全库量级约 1.0 万条（分页 101 页即空）；更早历史与源侧未公开部分无承诺。
 - 快讯是「最新流」不是历史库；断采窗口不可回补，长历史需求当前无源。
 - 联播 2016-02 之前走旧站，不在本批范围。</description>
-    </item>
-    <item>
-      <title>wmshare 4.19.2 (2026-12-06)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.19.2</link>
-      <guid isPermaLink="false">wmshare:4.19.2</guid>
-      <pubDate>Sun, 06 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **`index.trend` `data.points` 行新增 `dy` 列**：股息率 TTM 小数，**0 合法** （成分当期无分红）；`dv_has_history=false`（预热未到该键）时列缺省，不静默给错值。
-- **`data.dy`/`data.dy_pct`/`data.dy_missing`/`meta.dv_has_history`**：当期值、 历史分位（0 值参与——无分红期是真实低分位点，高分位=股息吸引力高，与 PE 反向）、 最新点缺失标志、是否有历史序列（dy 有效点 ≥30）。
-- **`data.ok`**：是否命中预热缓存（显式空态——False 时 `n=0`、分位全 None）。
-- **`data.cache_v`**：缓存版本（`2`=v2 含 dy；`1`=服务端回退 v1 旧缓存，PE/PB 照常、dy 系列为空；旧服务端不出现）。
-- 财报 PIT 披露日防前视指引：`statement` 文档补「报告期取数防前视」段 （`forecast.disclosure_rows` 按 (symbol, period) join 首披日的写法与边界）。
-
-Changed
-- 服务端估值趋势缓存 v1→v2（`m_valtrend_series`，周频 base 行 3 列→4 列）， 由既有 cron 网格逐键重建；未预热键读侧回退 v1 旧缓存，`cache_v=1` 显式标注。</description>
     </item>
   </channel>
 </rss>

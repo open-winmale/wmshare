@@ -8,7 +8,8 @@ trusted catalog 求值域内读取 ``fin_*`` 宽表并透视，外部不再直�
 年/季档过滤后按「披露科目原文 × 期次」透视成行式
 （``{"k", "cn", "vals": {期次: 值}}``, 期降序，n 截断）。数据源 =
 fin_income / fin_balance / fin_cashflow / fin_indicator 宽表（cn/hk/us
-全市场，季度粒度、披露原币）；列映射由消费侧负责（口径唯一原则）。
+全市场，季度粒度、披露原币）；``cn`` 中文名由 SDK 门面按注册表回填
+（4.32.0 起，未登记科目保持键名回显）。
 
 附注/会计政策部分（cn 限）：附注走 ``sys/rptdom`` 域函数
 （``note_index``/``notes_for``，目录键 + 中文名双匹配、period 缺省在脚本
