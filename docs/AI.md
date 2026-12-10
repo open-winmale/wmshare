@@ -137,11 +137,15 @@ cp -r "$(python3 -c 'import wmshare; print(wmshare.skill_dir())')" ~/.agents/ski
 | 凭记忆编造指标码 | `CatalogError` | "先 `cat.search` 确认码存在，再写取数代码" |
 | 把小数又 ×100 | 全部数值错 100 倍 | "返回值已是小数，展示时才格式化成百分比" |
 | `for code in codes:` 逐票请求 | 全市场必撞 429 | "改 `cli.batch_all(name, codes)`，5,375 家=1 次请求（kline.snapshot；其余按 500/批 11 次）" |
+| 全市场指标截面逐票 `indicator.metrics` | 请求与 EC 双爆（实测全市场 ≈5,691 次 / ≈45.6 万 EC；screener 同款 1 次 ≈227 EC） | "多票截面改 `cli.screener.query(where=..., fields=codes)` 一次查完；少量多票用 `IndicatorAdapter.many(symbols, codes)`" |
 | 把全市场塞进一次批量反复跑 | 请求次数省了，EC 按标的数逐票计价照全额扣——重放几百遍会打穿配额 | "最新快照类用 `cli.moneyflow.board()` 一次取数；确需逐票历史用 batch_iter 边取边落盘，别循环重放" |
 | MCP 长结果塞爆上下文 | 后续推理变慢 | "改 `output=summary/count`，或缩小日期/标的范围" |
 | 一个批次混 A 股与港股 | 数据静默错误 | "一个 Client 只服务一个市场，分三次跑（共 29 批）" |
 | try/except 吞 `DataError` | 错误量级入库 | "DataError 是数据报警，先看消息再决定" |
 | `up_pct` 当百分数 | 差 100 倍 | 1.x 宽度接口 `*_pct` 是百分数；**2.0 起为小数**（0.803 = 80.3%） |
+| `call_batch(on_error="skip")` 票级容错 | 逐票发请求，11 批放大成 5,375 次，正好制造 429 | "改批级 `batch_all(on_batch_error='skip')`——两个参数名不同是刻意的" |
+| screener 按 topN 抽样后再逐票补判 | 系统性漏样本（实测真命中 108 只、按排序取前 60 只捞到 8 只） | "`count` 才是全市场命中数，用 offset 翻页取全" |
+| 把列表传给单票布尔门面（screen_above_ma20 / has_buyback / is_etf） | 旧版恒返回 True（静默错值），现在 SDK 直接报错 | "多票布尔判定用 `cli.call_batch('<目录函数>', syms)`，报错消息里带函数名" |
 
 自查一行命令（验证 AI 写的指标码是否存在）：
 

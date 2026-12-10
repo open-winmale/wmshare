@@ -130,6 +130,9 @@ def build_server(runtime: MCPRuntime | None = None) -> FastMCP:
             "龙虎榜→wmshare_toplist；期货主力→wmshare_futures；"
             "公告 PDF 结构化→wmshare_pdf；名字/代码不确定→先 "
             "wmshare_search/wmshare_symbols。"
+            "N 票×指标当前值截面→wmshare_screen(action='query', params={'fields':[…]}) "
+            "（服务端索引一次查完，勿逐票 metrics）；动手前大消耗用 "
+            "wmshare_call(mode='cost') 预估（批量省请求次数不省算力）。"
             "比率/涨跌幅/分位/占比一律小数（0.0396=3.96%，0.803=80.3%），金额=元，量=股；"
             "*_pct 无例外。DataError 是数据守护报警，不要静默忽略。"
         ),
@@ -235,7 +238,9 @@ def build_server(runtime: MCPRuntime | None = None) -> FastMCP:
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """取个股日 K：支持 n、前/后复权和 begin/end 区间；begin/end 必须成对。"""
+        """取个股日 K：支持 n、前/后复权和 begin/end 区间；begin/end 必须成对。
+
+        多票批量走 wmshare_batch(function='kline.query_bars', symbols=[...])；勿逐票循环本工具。"""
         return tools.history(rt, symbol, market=market, n=n, adj=adj,
                              begin=begin, end=end, output=output, max_rows=max_rows)
 
@@ -248,7 +253,10 @@ def build_server(runtime: MCPRuntime | None = None) -> FastMCP:
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """先校验指标码存在，再批量取一只标的的多个指标当前值。"""
+        """先校验指标码存在，再批量取一只标的的多个指标当前值（单票多码）。
+
+        多票指标截面用 wmshare_screen(action='query', where=..., params={'fields': codes})
+        （服务端索引一次查完，EC 不随标的数放大）或 wmshare_valuation(action='daily_basic_multi')；勿逐票循环本工具。"""
         return tools.metrics(rt, symbol, codes, market=market,
                              output=output, max_rows=max_rows)
 
@@ -263,7 +271,9 @@ def build_server(runtime: MCPRuntime | None = None) -> FastMCP:
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """取公司研究包：档案、报表、指标、分红、公告等可选块。"""
+        """取公司研究包：档案、报表、指标、分红、公告等可选块（单票）。
+
+        多票对比先用 wmshare_screen(action='query') 圈定候选再逐个深查；勿全市场循环本工具。"""
         return tools.company(rt, symbol, market=market, include=include,
                              years=years, limit=limit, output=output,
                              max_rows=max_rows)
@@ -325,7 +335,8 @@ def build_server(runtime: MCPRuntime | None = None) -> FastMCP:
 
         示例：kind='notice', symbol='600519', window='3m'（近三个月公告）；
         kind='filing'（定期报告清单）；kind='dividend', symbol='600519'（分红历史）。
-        公告 PDF 正文结构化请用 wmshare_pdf。"""
+        公告 PDF 正文结构化请用 wmshare_pdf。
+        单票区间回看才是本工具；全市场公告流用 wmshare_notice(action='recent'/'on_date')，勿逐票循环。"""
         return tools.disclosures(rt, kind, symbol=symbol, market=market,
                                  window=window, keyword=keyword, begin=begin,
                                  end=end, limit=limit, output=output,
@@ -360,6 +371,7 @@ def build_server(runtime: MCPRuntime | None = None) -> FastMCP:
         ≈68 万（先跑全量角标解析，例行查询请显式传 period）；notes_index
         ≈97 万（勿循环调用）；policies ≈3.8 万~7.3 万；ops 单卡
         ≈7.2k~8.4k（2026-12-05 实测）。
+        单票接口：多票报表暂无批量工具，勿逐票循环（尤其 notes_index 冷调）。
         """
         return tools.statement(rt, action, symbol=symbol, market=market,
                                years=years, code=code, period=period,
@@ -390,7 +402,9 @@ def build_server(runtime: MCPRuntime | None = None) -> FastMCP:
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """取经营分部的业务、产品、区域、收入、覆盖期、期间、四维快照或多期序列。"""
+        """取经营分部的业务、产品、区域、收入、覆盖期、期间、四维快照或多期序列。
+
+        多票批量走 wmshare_batch(function='segments.snapshot', symbols=[...])；勿逐票循环本工具。"""
         return tools.segments(rt, action, symbol=symbol, market=market,
                               source=source, limit=limit, dimension=dimension,
                               n=n, years=years, sampling=sampling,
@@ -465,7 +479,8 @@ def build_server(runtime: MCPRuntime | None = None) -> FastMCP:
 
         示例：action='forecast', symbol='600519'（逐年 EPS/PE）；
         action='next_disclosure', symbol='600519'（下次披露日）；
-        action='yjkb_latest'（最新业绩快报）。"""
+        action='yjkb_latest'（最新业绩快报）。
+        多票批量走 wmshare_batch(function='estimates.query_forecast', symbols=[...])；勿逐票循环本工具。"""
         return tools.estimates(rt, action, symbol=symbol, market=market,
                                limit=limit, output=output, max_rows=max_rows)
 
@@ -485,7 +500,8 @@ def build_server(runtime: MCPRuntime | None = None) -> FastMCP:
 
         示例：action='query_holder10', symbol='600519'（十大股东）；
         action='query_pledge_summary', symbol='600519'（质押汇总）；
-        action='query_release', symbol='600519'（解禁排期）。"""
+        action='query_release', symbol='600519'（解禁排期）。
+        单票 action 的多票批量走 wmshare_batch(function='equity.<action 名>', symbols=[...])；勿逐票循环本工具。"""
         return tools.corporate(rt, action, symbol=symbol, market=market,
                                limit=limit, annual=annual, sampling=sampling,
                                output=output, max_rows=max_rows)
@@ -599,6 +615,7 @@ def build_server(runtime: MCPRuntime | None = None) -> FastMCP:
         示例：action='card', symbol='510300'（九路数据合一页）；
         action='premium', symbol='510300', mode='series'（折溢价时序）；
         action='portfolio', symbol='510300'（最新季前十大持仓）。
+        单票视图：暂无批量工具，多票勿大量逐票循环。
         """
         return tools.etf(rt, action, symbol=symbol, mode=mode, limit=limit,
                          output=output, max_rows=max_rows)

@@ -107,6 +107,11 @@ INCLUDED_NS = frozenset({
     # 估值快照=上游 cron 写暖镜像键直读，成员四截面=所属三级行业成员 CONOF。
     # 库名 sw：industry 是引擎内建符号（申万成员映射），撞名=静默 null）
     "sw",
+    # 4.29：专业版补口第二期（sys/financing 融资事件三面 fund.financing 域、
+    # sys/limitlist 涨停梯队两面随 limitlist 登记入库——目录已登记面，
+    # 白名单补录修复 in_scope 暴露面门禁）
+    "financing",
+    "limitlist",
 })
 # rptdom 放行面：三表透视族 + 4.5 附注提取三函数（note_index/notes_for/note_stmt_values，
 # 经 cli.call 直调；域仍属 INTERNAL_CATALOG_NS，friendly/cat.search/docs/MCP 不露出）。

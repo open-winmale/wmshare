@@ -11,7 +11,7 @@ description: 融资事件读面——首发/增发/配股/优先股统一事件�
 data_origin: [平台清洗采样档]
 units:
   money: 元（募资金额 amount、发行规模 scale 原始口径为元；展示层自行换算亿）
-  price: 元（发行价格 price、转股价格 transfer_price）
+  price: 元（发行价格 issue_price、转股价格 transfer_price；SDK 门面把上游裸键 price 映射为 issue_price）
   ratio: 小数（票面股息率 dividend_rate、票面利率 coupon_ir；0.01 = 1%）
 requires: {path: sys/financing/init.xs, preloaded: true}
 notes:
@@ -23,8 +23,9 @@ functions:
       - "单次股权融资募了多少钱"
       - "再融资（增发配股）历史盘点"
     boundary: "行=一次股权融资事件（kind 区分首发新股/增发新股/配股）；date 为事件起始日
-      （部分历史记录源侧缺失为空串，排序时落尾）。覆盖为清洗采样档，对老票/旧事件
-      时点覆盖有限——行数 ≠ 完整融资史（如实按返回行解读，勿外推「只融过 N 次」）。
+      （部分历史记录源侧缺失为空串，排序时落尾）。时点：非实时——行来自清洗采样
+      截面（季度采样批处理），amount 为披露口径累计。覆盖为清洗采样档，对老票/旧
+      事件时点覆盖有限——行数 ≠ 完整融资史（如实按返回行解读，勿外推「只融过 N 次」）。
       优先股用 cli.financing.preshares、债券发行用 cli.financing.bonds。"
     cn: 股权融资事件清单
     kind: raw
@@ -49,8 +50,9 @@ functions:
       - "这家公司发过哪些优先股"
       - "优先股的股息率与募资金额"
       - "优先股发行价格与用途"
-    boundary: "行=一次优先股发行（源序=采样新→旧，无日期字段）；覆盖为清洗采样档，
-      行数 ≠ 完整发行史。股权融资用 cli.financing.events、债券用 cli.financing.bonds。"
+    boundary: "行=一次优先股发行（源序=采样新→旧，无日期字段）；时点：非实时——清洗
+      采样截面（季度采样批处理）。覆盖为清洗采样档，行数 ≠ 完整发行史。股权融资用
+      cli.financing.events、债券用 cli.financing.bonds。"
     cn: 优先股发行清单
     kind: raw
     layer: L0
@@ -60,10 +62,10 @@ functions:
     ranges:
       amount: [0, 3.0e+11]
       num: [0, 5.0e+11]
-      price: [0, 1.0e+5]
+      issue_price: [0, 1.0e+5]
       dividend_rate: [0, 0.2]
     returns:
-      desc: ARR · 优先股发行行（name/amount/num/price/dividend_rate/purpose，六字段全必填）
+      desc: ARR · 优先股发行行（name/amount/num/issue_price/dividend_rate/purpose，六字段全必填）
       shape:
         kind: object
         cn: 优先股发行行
@@ -71,7 +73,7 @@ functions:
           - {name: name, type: string, cn: 优先股简称（发售对象标注）}
           - {name: amount, type: number, cn: 实际募集资金（元）}
           - {name: num, type: number, cn: 发行数量（股）}
-          - {name: price, type: number, cn: 发行价格（元）}
+          - {name: issue_price, type: number, cn: 发行价格（元；SDK 门面由上游裸键 price 映射）}
           - {name: dividend_rate, type: number, cn: 票面股息率（小数）}
           - {name: purpose, type: string, cn: 募资用途}
     example: 'financing.preshares("600036", 50)'

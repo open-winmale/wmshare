@@ -58,7 +58,7 @@ EquityQuery_capital_changeRow = TypedDict("EquityQuery_capital_changeRow", {"tot
 EquityQuery_capital_change_atRow = TypedDict("EquityQuery_capital_change_atRow", {"total_shares": NotRequired[float], "free_shares": NotRequired[float], "end_date": NotRequired[str], "annual": int, "sampling": str})
 FilingsLatestRow = TypedDict("FilingsLatestRow", {"title": NotRequired[str], "type": NotRequired[str], "notice_date": str, "report_date": str, "url": NotRequired[str]})
 FinancingEventsRow = TypedDict("FinancingEventsRow", {"date": str, "kind": str, "amount": float})
-FinancingPresharesRow = TypedDict("FinancingPresharesRow", {"name": str, "amount": float, "num": float, "price": float, "dividend_rate": float, "purpose": str})
+FinancingPresharesRow = TypedDict("FinancingPresharesRow", {"name": str, "amount": float, "num": float, "issue_price": float, "dividend_rate": float, "purpose": str})
 FinancingBondsRow = TypedDict("FinancingBondsRow", {"name": str, "kind": str, "scale": float, "coupon_ir": float, "notice_date": str, "value_date": str, "expire_date": str, "transfer_start": str, "transfer_end": str, "transfer_price": float, "state": str})
 ForecastYjyg_latestRow = TypedDict("ForecastYjyg_latestRow", {"report_date": str, "ann_date": str, "predict_type": str, "np_lower": float, "np_upper": float, "np_amp_lower": float, "np_amp_upper": float, "rev_amp_lower": float, "rev_amp_upper": float, "rev_lower": NotRequired[float], "rev_upper": NotRequired[float], "deduct_lower": NotRequired[float], "deduct_upper": NotRequired[float], "np_preyear": NotRequired[float], "revised_count": NotRequired[float], "first_ann_date": NotRequired[str], "content": NotRequired[str], "source": NotRequired[str]})
 ForecastYjkb_latestRow = TypedDict("ForecastYjkb_latestRow", {"report_date": str, "ann_date": str, "revenue": float, "netprofit": float, "np_yoy": float, "rev_yoy": float, "roe": float, "basic_eps": float, "bvps": float, "netprofit_ly": NotRequired[float], "revenue_ly": NotRequired[float], "source": NotRequired[str]})
@@ -1290,7 +1290,7 @@ class FinancingNS(_Ns):
 :param sym: 6 位裸码
 :param limit: 根数，缺省 100，1~500
 
-:returns: ARR · 优先股发行行（name/amount/num/price/dividend_rate/purpose，六字段全必填）
+:returns: ARR · 优先股发行行（name/amount/num/issue_price/dividend_rate/purpose，六字段全必填）
         """
         kw: dict[str, Any] = {"sym": sym}
         if limit is not None:

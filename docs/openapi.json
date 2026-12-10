@@ -600,7 +600,7 @@
       "post": {
         "operationId": "kline_min_bars",
         "summary": "历史分钟分时（seal 档 + CN 最近 5 日 OHLC/缺口回补；cn/hk/us/指数/转债）。",
-        "description": "返回 ``{trading_day, updated_at, bar_n, bars}``；bars 每桶、``t/hm/open/high/low/close/volume/amount/volume_delta/amount_delta/quality/n/source``、——收盘档桶数 CN 241 / HK ≈331（半日市减半）/ US ≈391（跨北京午夜连续、会话）。仅 **CN** 最近 5 个交易日会按需回补精确 OHLC/缺口（公开 1m 源优先），、``quality=exact/repaired``；更早档与 **HK/US 全档**只有 seal 档、``quality=sealed``（close + 累计量额，不伪造 OHLC），行情源出口恢复后再开港美回补。、``volume/amount`` 为当日**累计**，分钟增量用 ``volume_delta/amount_delta``、或相邻行差分。、落库链（盘后 seal）：CN 15:40（2026-11-28 起累积）/ HK 16:40 /、US 凌晨 05:40（2026-12 起；US 的 ``day`` = 刚结束的美股交易日）。、读窗口 120 自然日（raw 与 V2 保留 120 天）；``day`` 早于上线日或无档返回、``[]``。``day`` 缺省 = 最新已 seal 交易日。EC 保护：服务端 bars 原样、直出 + memo 缓存（冷读一档、复跑趋零）；全市场遍历请逐票发起。历史/当日、分工：当日实时请用 ``min1``。、底层目录函数 `kline.query_min_bars`。SDK 调用：`cli.kline.min_bars(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "返回 ``{trading_day, updated_at, bar_n, bars}``；bars 每桶、``t/hm/open/high/low/close/volume/amount/volume_delta/amount_delta/quality/n/source``、——收盘档桶数 CN 241 / HK ≈331（半日市减半）/ US ≈391（跨北京午夜连续、会话）。仅 **CN** 最近 5 个交易日会按需回补精确 OHLC/缺口（公开 1m 源优先），、``quality=exact/repaired``；更早档与 **HK/US 全档**只有 seal 档、``quality=sealed``（close + 累计量额，不伪造 OHLC），行情源出口恢复后再开港美回补。、``volume/amount`` 为当日**累计**，分钟增量用 ``volume_delta/amount_delta``、或相邻行差分。、落库链（盘后 seal）：CN 15:40（2026-11-28 起累积）/ HK 16:40 /、US 凌晨 05:40（2026-12 起；US 的 ``day`` = 刚结束的美股交易日）。、读窗口 120 自然日（raw 与 V2 保留 120 天）；``day`` 早于上线日或无档返回、``[]``。``day`` 缺省 = 最新已 seal 交易日。EC 保护：服务端 bars 原样、直出 + memo 缓存（冷读一档、复跑趋零）；分钟线无原生批量口，多票确需用、``cli.batch_iter(\"kline.query_min_bars\", codes)`` 分批落盘，按需取数勿全市场、横扫。历史/当日分工：当日实时请用 ``min1``。、底层目录函数 `kline.query_min_bars`。SDK 调用：`cli.kline.min_bars(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -10718,7 +10718,7 @@
       "post": {
         "operationId": "financing_preshares",
         "summary": "优先股发行清单 → DataFrame（源序=采样新→旧，无日期字段）。",
-        "description": "行 = 一次优先股发行，六字段全必填：``name`` 简称（发售对象标注）/、``amount`` 实际募集资金（元）/``num`` 发行数量（股）/``price`` 发行、价格（元）/``dividend_rate`` 票面股息率（小数）/``purpose`` 募资用途。、底层目录函数 `financing.preshares`。SDK 调用：`cli.financing.preshares(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "行 = 一次优先股发行，六字段全必填：``name`` 简称（发售对象标注）/、``amount`` 实际募集资金（元）/``num`` 发行数量（股）/``issue_price`` 发行、价格（元）/``dividend_rate`` 票面股息率（小数）/``purpose`` 募资用途。、底层目录函数 `financing.preshares`。SDK 调用：`cli.financing.preshares(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "财务基本面"
         ],
@@ -10764,8 +10764,8 @@
                     "num": {
                       "description": "发行数量（股）"
                     },
-                    "price": {
-                      "description": "发行价格（元）"
+                    "issue_price": {
+                      "description": "发行价格（元；SDK 门面由上游裸键 price 映射）"
                     },
                     "dividend_rate": {
                       "description": "票面股息率（小数）"
@@ -10790,7 +10790,7 @@
               0,
               500000000000.0
             ],
-            "price": [
+            "issue_price": [
               0,
               100000.0
             ],

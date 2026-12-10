@@ -105,16 +105,16 @@ cat.symbols_search("锦波生物")                            # 代码/名称/�
 | 最新价 / 盘中快照 | `cli.kline.last("600519")`；盘中实时用 `cli.kline.live("600519")` 或 `cli.kline.batch_live(["600519"])`；`cli.kline.snapshot(...)` 是行情摘要（收盘/涨跌幅），不是盘中 tip |
 | 当日 1 分钟分时 | `cli.kline.min1("600519")`（有损合成采样，非逐笔） |
 | 历史分钟分时（seal 档，三市场） | `cli.kline.min_bars("600519", day="2026-12-01")`（单票单日、无 OHLC、量额累计；`day` 缺省=最新已 seal 交易日；hk 5 位补零 / us ticker 同入口；滚动保留近期交易日） |
-| 今日涨停了吗 / 全市场涨停梯队 | `cli.screener.screen_limit_up("600519")` |
+| 今日涨停了吗 / 全市场涨停梯队 | 单票 `cli.screener.screen_limit_up("600519")`；**全市场涨停梯队 `cli.board.limit_pool()`**（一发全市场，勿逐票循环 screen_limit_up） |
 | **全市场按指标条件选股（股息/ROE/PE 任意组合）** | `cli.screener.query("$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15 && !$IS_ST", order="$BONUS_RATE_3Y_AVG_LAST")`——服务端索引一次查完，返回 `{"count": 全市场命中数, "rows": 前 N 行}`；**不要先批量取数再本地过滤**（`count` 才是真命中数，`len(rows)` 不是） |
 | 给一只票跑买卖点回测 | `cli.backtest.run("600519", fast=5, slow=20)`（均线金叉/死叉）或 `cli.backtest.run("600519", rule="pe", buy=20, sell=40)`（估值阈值；估值序列 ≤3 年）——返回 `trades`（每笔买/卖，卖出带 pnl/ret/hold_days）+ `summary` + `equity`；取全历史需 `Client(max_limit=None)`；**`cli.backtest.run` 会取数、EC 按请求行数**，纯内核 `wmshare.backtest.run_backtest(bars, signals)` 不联网 |
 | 全市场今天涨跌如何 | `cli.screener.index_breadth_summary()` |
 | 涨幅榜 / 跌幅榜 | `cli.screener.index_top_movers(limit=20)`（`desc=False` 跌幅） |
-| 站上 20 日线了吗 / 放量了吗 | `cli.screener.screen_above_ma20(sym)` / `screen_volume_spike(sym)` |
+| 站上 20 日线了吗 / 放量了吗 | 单票 `cli.screener.screen_above_ma20(sym)` / `screen_volume_spike(sym)`（布尔门面勿传列表——恒 True，SDK 已拦）；一批票用 `cli.call_batch("kline.screen_above_ma20", syms)` |
 | 资金流 | `cli.moneyflow.bars(sym, n=20)`（最新一行取 `n=1` 的末行） |
 | 利润表 / 资产负债表 / 现金流 | `cli.statements.income(sym, years=5)` / `balance` / `cashflow`；年报+季报一起要就 `period="both"`（一次窗口返回 `{"annual","quarter"}`，比调两次省约 1/4） |
 | 最新一根 K 线 / 日更 | `cli.kline.last(sym)` / `cli.kline.snapshot(codes)`（列表 ≥3 票自动路由批量原生，≈60~90 EC/票）；**勿逐日重拉大窗口**——补区间用 `cli.kline.bars(sym, begin=, end=)`（计费≈区间实际根数） |
-| 估值指标当前值 | `cli.indicator.get(sym, "$PE_TTM_LAST")`（码先查目录） |
+| 估值指标当前值 | 单票 `cli.indicator.get(sym, "$PE_TTM_LAST")`（码先查目录）；**多票截面 `cli.screener.query(where=..., fields=[...])` 一次查完**（勿逐票循环 indicator.metrics）或 `cli.valuation.daily_basic_multi(syms)` |
 | 估值历史分位 | `cli.valuation.hist_stats(sym, metric="pe", window="3y")` |
 | TTM 股息率 / 分红历史 | `cli.dividend.yield_ttm(sym)` / `cli.dividend.history(sym)` |
 | 分红质量筛选 | `cli.dividend.screen_quality(sym)`（默认精品窗口：股息率>3% 且派息率 30%–70%；窗口不合适就显式传 min_yield/payout_min/payout_max） |
@@ -183,6 +183,7 @@ print(cli.dividend.window_stats("600519", "3y"))   # {'dps': ..., 'total': ..., 
   报错附分批写法与 `batch_all()` 提示）。
 - **限流按请求次数计**（免费档 500 次/小时、5,000 次/日），所以：
   ①大批量一律走 `batch_all`/`batch_iter`（N 家 = ⌈N/500⌉ 次请求），不要自己逐票循环；
+  动手前先 `cli.cost_estimate(name, **params)` 估 EC（批量省请求次数不省 EC）；
   ②**容错用 `batch_all(on_batch_error="skip")`（批级），绝不能用 `call_batch(on_error="skip")`**
   ——后者逐票发请求，11 批会放大成 5,375 次，正好制造 429；两个参数名不同是刻意的
   （`on_batch_error` 跳过整批，`on_error` 逐票请求）；批量入口也无 `_df`，长表用 `to_df()`；

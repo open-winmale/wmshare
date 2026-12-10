@@ -189,6 +189,18 @@ def _out(result: Any, raw: bool = False, _fields: Any = None) -> Any:
     return to_output_frame(result)
 
 
+def _require_single_symbol(sym: Any, hint: str) -> None:
+    """单票直连 eval / 组合面的入参守卫（批量指路批 2026-12-10）。
+
+    列表落到这些门面会把 ``str(list)`` 拼进脚本、``infer_market(list)`` 误判
+    us，产生损坏请求；布尔门面则把 BatchResult 包成恒 True。在此响亮拦下并
+    指路批量口，而不是让坏请求烧 EC 或静默给错值。
+    """
+    if isinstance(sym, (list, tuple, set)):
+        raise UsageError(f"本接口是单票接口，不接受列表（会拼出损坏请求或恒 True）。{hint}",
+                         code="symbol")
+
+
 def _rows(result: Any) -> Any:
     """SDK 内部取行数组的统一入口（供 backtest/cb 等内部消费方）。
 
@@ -844,8 +856,9 @@ class KlineApi(_Api):
         US 凌晨 05:40（2026-12 起；US 的 ``day`` = 刚结束的美股交易日）。
         读窗口 120 自然日（raw 与 V2 保留 120 天）；``day`` 早于上线日或无档返回
         ``[]``。``day`` 缺省 = 最新已 seal 交易日。EC 保护：服务端 bars 原样
-        直出 + memo 缓存（冷读一档、复跑趋零）；全市场遍历请逐票发起。历史/当日
-        分工：当日实时请用 ``min1``。
+        直出 + memo 缓存（冷读一档、复跑趋零）；分钟线无原生批量口，多票确需用
+        ``cli.batch_iter("kline.query_min_bars", codes)`` 分批落盘，按需取数勿全市场
+        横扫。历史/当日分工：当日实时请用 ``min1``。
 
         :param symbol: 标的裸码：A股 6 位（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ
             后缀）/ 港股 5 位补零（00700）/ 美股 ticker（AAPL，.NASDAQ/.NYSE
@@ -953,6 +966,8 @@ class KlineApi(_Api):
 
     def is_etf(self, symbol: str) -> bool:
         """是否场内 ETF。"""
+        _require_single_symbol(
+            symbol, "多票布尔判定用 cli.call_batch('kline.is_etf', syms)")
         return bool(self._c.call("kline.is_etf", sym=symbol))
 
     def adj_factor(self, symbol: str, n: int | None = None,
@@ -980,7 +995,8 @@ class KlineApi(_Api):
         真值差一个量级）。**做长周期美股复权研究请交叉验证**。
 
         成本：两次 ``kline.bars`` 同窗口（≈2×行数×60~75 EC 冷态）；复跑走 kline
-        窗口缓存更省。区间查询复用 ``kline.bars`` 的锚点分页。
+        窗口缓存更省。区间查询复用 ``kline.bars`` 的锚点分页。单票组合面：
+        多票无批量口，传列表会被 SDK 拦截报错。
 
         :param symbol: 6 位 A 股代码（也接受 .SH/.SZ/.BJ 后缀）或美股 ticker；
             港股 hfq 因子真实（实测 00700 累计 5.9453）；美股见上文回退口径
@@ -2417,23 +2433,38 @@ class ScreenerApi(_Api):
     # ---- 单票事件筛选 ----
     def screen_limit_up(self, symbol: str) -> bool:
         """今日涨停（涨幅 > 0.10；停牌返回 False）。"""
+        _require_single_symbol(
+            symbol, "多票布尔筛选用 cli.call_batch('kline.screen_limit_up', syms)"
+                    "或 cli.screener.query")
         return bool(self._c.call("kline.screen_limit_up", sym=symbol))
 
     def screen_limit_down(self, symbol: str) -> bool:
         """今日跌停（涨幅 < -0.10；停牌返回 False）。"""
+        _require_single_symbol(
+            symbol, "多票布尔筛选用 cli.call_batch('kline.screen_limit_down', syms)"
+                    "或 cli.screener.query")
         return bool(self._c.call("kline.screen_limit_down", sym=symbol))
 
     # ---- 单票均线/量能/动量筛选 ----
     def screen_above_ma20(self, symbol: str) -> bool:
         """收盘价站上 MA20（60/120 日线变体经属性直达 screen_above_ma60/ma120）。"""
+        _require_single_symbol(
+            symbol, "多票布尔筛选用 cli.call_batch('kline.screen_above_ma20', syms)"
+                    "或 cli.screener.query")
         return bool(self._c.call("kline.screen_above_ma20", sym=symbol))
 
     def screen_ma60_up(self, symbol: str) -> bool:
         """MA60 上行（中期趋势向上）。"""
+        _require_single_symbol(
+            symbol, "多票布尔筛选用 cli.call_batch('kline.screen_ma60_up', syms)"
+                    "或 cli.screener.query")
         return bool(self._c.call("kline.screen_ma60_up", sym=symbol))
 
     def screen_breakout_ma20(self, symbol: str) -> bool:
         """突破 MA20（站上 MA20 且 MA60 上行的组合确认）。"""
+        _require_single_symbol(
+            symbol, "多票布尔筛选用 cli.call_batch('kline.screen_breakout_ma20', syms)"
+                    "或 cli.screener.query")
         return bool(self._c.call("kline.screen_breakout_ma20", sym=symbol))
 
     def screen_momentum_20d(self, symbol: str, min_chg: float = 0.10) -> bool:
@@ -2441,6 +2472,9 @@ class ScreenerApi(_Api):
 
         :param min_chg: 20 日累计涨幅下限（小数，0.10 = 10%）
         """
+        _require_single_symbol(
+            symbol, "多票布尔筛选用 cli.call_batch('kline.screen_momentum_20d', syms)"
+                    "或 cli.screener.query")
         return bool(self._c.call("kline.screen_momentum_20d", sym=symbol, min_chg=min_chg))
 
     def screen_pullback_20d(self, symbol: str, min_chg: float = -0.10) -> bool:
@@ -2449,6 +2483,9 @@ class ScreenerApi(_Api):
         :param min_chg: 20 日累计涨幅的**上限**（小数）：默认 -0.10（近 20 日
             跌超 10%，深度回撤）；传 0.10 表示剔除已涨超 10% 的标的
         """
+        _require_single_symbol(
+            symbol, "多票布尔筛选用 cli.call_batch('kline.screen_pullback_20d', syms)"
+                    "或 cli.screener.query")
         return bool(self._c.call("kline.screen_pullback_20d", sym=symbol, min_chg=min_chg))
 
     def screen_volume_spike(self, symbol: str, min_ratio: float = 1.5) -> bool:
@@ -2456,6 +2493,9 @@ class ScreenerApi(_Api):
 
         :param min_ratio: 量比下限，默认 1.5（5 日均量的 1.5 倍）
         """
+        _require_single_symbol(
+            symbol, "多票布尔筛选用 cli.call_batch('kline.screen_volume_spike', syms)"
+                    "或 cli.screener.query")
         return bool(self._c.call("kline.screen_volume_spike", sym=symbol,
                                  min_ratio=min_ratio))
 
@@ -2700,6 +2740,7 @@ class BacktestApi(_Api):
 
         取数成本：不给 begin/end 时取全历史（1 万根，约 40 万 EC，EC 按请求行数计费）；
         给了区间就只取该区间需要的根数，EC 同步下降——看近两年请显式传 begin/end。
+        单股设计：多票策略对比只能逐票（每票独立取数计费），无批量口。
         """
         rule = str(rule or "ma_cross").lower()
         if rule == "ma":
@@ -2912,6 +2953,7 @@ class StatementsApi(_Api):
         （Q1=03-31 / Q2=06-30 / Q3=09-30 / Q4=12-31）标准映射后与
         ``report_date`` 对齐。
         """
+        _require_single_symbol(symbol, "多票批量暂无对口接口，请控制标的数勿逐票大量循环")
         from wmshare._stmt_xs import build_statement_both_xs, build_statement_xs, infer_market
 
         catalog = self._kind_catalog(kind)
@@ -2956,7 +2998,8 @@ class StatementsApi(_Api):
         列名不做 CN 口径翻译，科目映射由消费侧按注册表负责。年轴纵比用缺省
         ``"annual"``，季度节奏用 ``"quarter"``；两档都要时传 ``"both"``
         （同一批季度文档只付一遍 store 读取钱）。利润/现金流/比率速查分别
-        用 ``income()``/``cashflow()``/``indicators()``。
+        用 ``income()``/``cashflow()``/``indicators()``。单票接口：传列表
+        会被 SDK 拦截报错（多票暂无批量口），勿逐票大量循环。
 
         :param symbol: 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场）
         :param years: 期数 1..12（缺省 5；季报档=总期数）
@@ -2974,7 +3017,8 @@ class StatementsApi(_Api):
         存在但恒 0——消费请改用聚合键（银行 ``interestIncome`` 族、证券
         ``netIncomefromFeesandCommissions`` 等），完整映射见
         ``docs/STATEMENTS_GOVERNANCE.md`` §9.1。财务比率速查用
-        ``indicators()``，不必从科目行手工拼。
+        ``indicators()``，不必从科目行手工拼。单票接口：传列表会被 SDK
+        拦截报错（多票暂无批量口），勿逐票大量循环。
 
         :param symbol: 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场）
         :param years: 期数 1..12（缺省 5；季报档=总期数）
@@ -2990,7 +3034,8 @@ class StatementsApi(_Api):
         ``{k, cn, vals: {期次: 值}}``，值=披露原币、列名=披露科目原文。常见
         姿势：与 ``income()`` 同窗口各取一次，按期次键对齐后比经营现金流
         净额 vs 归母净利润；比率速查（如现金流质量类指标）先看
-        ``indicators()`` 是否已供，不必从科目行手工拼。
+        ``indicators()`` 是否已供，不必从科目行手工拼。单票接口：传列表
+        会被 SDK 拦截报错（多票暂无批量口），勿逐票大量循环。
 
         :param symbol: 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场）
         :param years: 期数 1..12（缺省 5；季报档=总期数）
@@ -3006,7 +3051,8 @@ class StatementsApi(_Api):
         直出（行 ``{k, cn, vals: {期次: 值}}``，披露原币），不必从三表科目
         行手工拼比率。坑位：金融业部分细分指标（如保险已赚保费
         ``earnedPremium``）只在本宽表供键；键存在但恒 0 的子项清单与替代
-        聚合键见 ``docs/STATEMENTS_GOVERNANCE.md`` §9.1。
+        聚合键见 ``docs/STATEMENTS_GOVERNANCE.md`` §9.1。单票接口：传列表
+        会被 SDK 拦截报错（多票暂无批量口），勿逐票大量循环。
 
         :param symbol: 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场）
         :param years: 期数 1..12（缺省 5；季报档=总期数）
@@ -3071,7 +3117,7 @@ class StatementsApi(_Api):
         :meth:`notes_index` 摸底覆盖）——**不再回落 ≈68 万的全量角标扫描**。
         例行查询仍建议显式给期（最省且最确定）；科目码取值用
         :meth:`note_codes` 零 EC 查目录。本方法为组合门面，不经过目录合同
-        的单位换算与量级守护层。
+        的单位换算与量级守护层。单票点查面：多票/多科目无批量口，勿循环冷调。
 
         :param symbol: 6 位 A 股代码（附注库仅覆盖 A 股）
         :param code: 科目目录代码（如 MFNS/$MFNS/IO/PPE）或科目中文名
@@ -3104,7 +3150,8 @@ class StatementsApi(_Api):
         跨调用实测均 294,885），接近沙箱计算上限——勿在循环/并发里调用；
         上游 memo 声称 12h 热路径 ≈1-20 EC，但跨调用实测未命中（三次均冷值，
         待上游核查，见 BACKLOG），**不要按热路径做预算**；日常点查直接
-        :meth:`notes` 显式传期即可。
+        :meth:`notes` 显式传期即可。单票发现面：多票暂无批量口，勿跨票循环
+        （冷首查单票已 ≈29.5 万 EC）。
 
         :param symbol: 6 位 A 股代码
         """
@@ -3153,7 +3200,7 @@ class StatementsApi(_Api):
         跨期变更检测请用 ``hist``：提取车道已按期解析（全文车道优先、
         存量车道回落，两线卡不混），避免车道差异进 diff 出假变更。
         仅年报期（period 以 12-31 结尾）。本方法为组合门面，不经过目录
-        合同的单位换算与量级守护层。
+        合同的单位换算与量级守护层。单票接口：多票暂无批量口，勿逐票循环。
 
         :param symbol: 6 位 A 股代码
         :param period: 报告期 YYYY-MM-DD（年报）；缺省最新年报
@@ -3464,6 +3511,9 @@ class ValuationApi(_Api):
             （引擎按日历月回溯，深度受标的上市时长限制；实际可得序列长度
             以返回 count/series 为准）
         """
+        _require_single_symbol(
+            symbol, "多票分位截面用 cli.screener.query(fields=['$PCT_PE_TTM_10Y_LAST', …])"
+                    "（索引直出分位列，一次查完）")
         if metric not in self._METRICS:
             raise UsageError(
                 f"metric 只支持 {sorted(self._METRICS)}（pe=市盈率TTM、pb=市净率、"
@@ -3833,6 +3883,9 @@ class IndicatorApi(_Api):
         :param with_asof: True 时返回 ``{value, as_of, period}`` 信封（默认形态不变）；
             as_of=财报数据截止日、period=最近报告期；价格腿为最新收盘
         """
+        _require_single_symbol(
+            symbol, "多票截面用 cli.screener.query(where=..., fields=[...])（一次查完）"
+                    "或 IndicatorAdapter.many(symbols, codes)")
         meta = self._c.catalog.metric_meta(code)
         if meta is None and self._c.catalog.metric(code) is None:
             raise CatalogError(f"未知指标 {code!r}（防编造：code 必须在指标目录内）",
@@ -3868,6 +3921,9 @@ class IndicatorApi(_Api):
         :param with_asof: True 时返回 ``{values: {code: value}, as_of, period}``
             （默认形态不变）；as_of=财报数据截止日、period=最近报告期
         """
+        _require_single_symbol(
+            symbol, "多票截面用 cli.screener.query(where=..., fields=[...])（一次查完）"
+                    "或 IndicatorAdapter.many(symbols, codes)")
         missing = [c for c in codes if self._c.catalog.metric(c) is None]
         if missing:
             raise CatalogError(f"未知指标 {missing}（防编造：code 必须在指标目录内）",
@@ -4110,15 +4166,19 @@ class FinancingApi(_Api):
         """优先股发行清单 → DataFrame（源序=采样新→旧，无日期字段）。
 
         行 = 一次优先股发行，六字段全必填：``name`` 简称（发售对象标注）/
-        ``amount`` 实际募集资金（元）/``num`` 发行数量（股）/``price`` 发行
+        ``amount`` 实际募集资金（元）/``num`` 发行数量（股）/``issue_price`` 发行
         价格（元）/``dividend_rate`` 票面股息率（小数）/``purpose`` 募资用途。
 
         :param symbol: 6 位 A 股代码
         :param limit: 根数，缺省 100，1~500
-        :param _raw: True=上游原始行
+        :param _raw: True=上游原始行（裸键 price，不映射）
         """
         rows = self._c.call("financing.preshares", sym=symbol, limit=limit,
                             _raw=_raw)
+        if not _raw and isinstance(rows, list):
+            # 上游行键 price 裸名（字段契约 R5 禁用）：门面映射为 issue_price
+            rows = [{("issue_price" if k == "price" else k): v for k, v in r.items()}
+                    if isinstance(r, dict) else r for r in rows]
         return _out(rows, raw=_raw)
 
     def bonds(self, symbol: str, limit: int = 100, _raw: bool = False) -> Any:
@@ -4226,6 +4286,9 @@ class NoticeApi(_Api):
         :param market: 公告市场，缺省自动（按标的代码路由）；全市场语义可显式传 "cn"/"hk"
         :param _raw: True=上游原始行
         """
+        _require_single_symbol(
+            symbol, "全市场公告流用 cli.notice.recent(...) / notice.on_date(...)"
+                    "（单票区间回看才是本接口）")
         kwargs: dict = {"from_date": begin, "to_date": end, "type_regex": keyword,
                         "stock_code": symbol, "limit": limit}
         if market:
@@ -4296,6 +4359,9 @@ class NoticeApi(_Api):
         仍为公告原值——要「哪些公告命中」用 ``list(keyword="回购")`` 取证据。
         减持信号用 ``has_reduction()``；类目正则定制见 ``category_regex()``。
         """
+        _require_single_symbol(
+            symbol, "多票布尔信号用 cli.call_batch('notice.signal_has_buyback', syms)；"
+                    "证据行用 cli.notice.list(keyword='回购')")
         return bool(self._c.call("notice.signal_has_buyback", sym=symbol,
                                  window=str(_window_days(window))))
 
@@ -4306,6 +4372,9 @@ class NoticeApi(_Api):
         公告原值——要「哪些公告命中」用 ``list(keyword="减持")`` 取证据。
         回购信号用 ``has_buyback()``。
         """
+        _require_single_symbol(
+            symbol, "多票布尔信号用 cli.call_batch('notice.signal_has_reduction', syms)；"
+                    "证据行用 cli.notice.list(keyword='减持')")
         return bool(self._c.call("notice.signal_has_reduction", sym=symbol,
                                  window=str(_window_days(window))))
 
@@ -4973,6 +5042,7 @@ class InfoApi(_Api):
         美股无 ``$STYLE_INDUSTRY``（静态排除）；其它市场若存在未预知缺码，
         自动剔除重试一次并记忆（同 Client 生命周期只降一次）。
         """
+        _require_single_symbol(symbol, "多票批量暂无对口接口，请控制标的数勿逐票大量循环")
         market = getattr(self._c, "market", "cn")
         skip = set(self._PROFILE_SKIP_BY_MARKET.get(market, set())) \
             | self._dynamic_skip.setdefault(market, set())
@@ -6411,7 +6481,8 @@ class EtfApi(_Api):
         ETF 一页通览场景（标的一览/概览卡）：合并档案、净值、份额、分红、
         组合、产品档案与新鲜度角标——九视图的「全量打包」版。只要单一维度
         用对应视图方法（``nav()``/``share()``/``div()``…）更省；``mode``
-        对本视图无效（仅 ``nav`` 消费）。
+        对本视图无效（仅 ``nav`` 消费）。单票视图（skillhub 面）：暂无
+        批量口，多票勿大量逐票。
         """
         return self._etf("card", symbol, mode)
 
@@ -6423,7 +6494,7 @@ class EtfApi(_Api):
         中唯一消费 ``mode`` 的视图。注意 ``net_asset`` 在 latest 下是
         ``{date, net_asset}`` 期间 MAP，取值需下探一层；SDK 已按元换算一次
         （2026-12-03 修二次换算缺陷），若 ``data.note`` 提示置空则为上游量级
-        异常。
+        异常。单票视图（skillhub 面）：暂无批量口，多票勿大量逐票。
         """
         return self._etf("nav", symbol, mode)
 
@@ -6431,7 +6502,8 @@ class EtfApi(_Api):
         """ETF 份额（信封：fd_share 份；mode=latest|series）。
 
         份额变动场景：``fd_share``（SDK 已由亿份换算为份）——规模跟踪与
-        申赎热度分析的输入；净值序列用 ``nav(mode="series")``。
+        申赎热度分析的输入；净值序列用 ``nav(mode="series")``。单票视图：
+        暂无批量口，多票勿大量逐票。
         """
         return self._etf("share", symbol, mode)
 
@@ -6439,7 +6511,8 @@ class EtfApi(_Api):
         """ETF 分红（信封：历史分红行；mode=latest|series）。
 
         分红历史场景：ETF 历史分红行（分红频率/到账节奏跟踪）。A 股个股
-        分红走 ``cli.dividend``（披露源与口径不同）。
+        分红走 ``cli.dividend``（披露源与口径不同）。单票视图：暂无批量口，
+        多票勿大量逐票。
         """
         return self._etf("div", symbol, mode)
 
@@ -6448,7 +6521,7 @@ class EtfApi(_Api):
 
         持仓穿透场景：最新披露季 top10 持仓行（``holdings`` 空数组=该季
         未披露，诚实缺省）。按季披露、非实时持仓；指数成分查询走
-        ``cli.index``。
+        ``cli.index``。单票视图：暂无批量口，多票勿大量逐票。
         """
         return self._etf("portfolio", symbol, mode)
 
@@ -6457,7 +6530,7 @@ class EtfApi(_Api):
 
         产品档案场景：基金公司/跟踪标的/费率等静态档案——选基对比与尽调
         卡片用。静态档案无数据截止日语义，信封 ``as_of`` 恒为空串（不填
-        调用时刻冒充数据日）。
+        调用时刻冒充数据日）。单票视图：暂无批量口，多票勿大量逐票。
         """
         return self._etf("profile", symbol, mode)
 
@@ -6466,7 +6539,7 @@ class EtfApi(_Api):
 
         折溢价监控场景：``premium_pct``（SDK 已换算小数）随二级市场价与
         净值日期给出——申赎套利/高溢价风险检查用。盘中实时价走
-        ``cli.kline.live``。
+        ``cli.kline.live``。单票视图：暂无批量口，多票勿大量逐票。
         """
         return self._etf("premium", symbol, mode)
 
@@ -6476,6 +6549,7 @@ class EtfApi(_Api):
         资产配置场景：股票/债券/现金/其他/基金五类占净值比（小数）+ 规模，
         按季披露。SDK 方法名 ``asset`` 内部映射到 script view
         ``fund_asset``——禁止把方法名当 view 直传（脚本只认后者）。
+        单票视图：暂无批量口，多票勿大量逐票。
         """
         return self._etf("asset", symbol, mode)
 
@@ -6485,7 +6559,8 @@ class EtfApi(_Api):
         榜单指标场景：近 1 周/1 月/3 月涨幅（``chg_w1/m1/m3``，小数）、
         ``flow_20`` 资金流、``premium_mean``、``net_asset`` 等榜单指标——
         同类比较/雷达图数据源。SDK 方法名 ``rank`` 内部映射到 script view
-        ``etf_rank``；``mode`` 对本视图无效（仅 ``nav`` 消费）。
+        ``etf_rank``；``mode`` 对本视图无效（仅 ``nav`` 消费）。单票视图：
+        暂无批量口，多票勿大量逐票。
         """
         return self._etf("rank", symbol, mode, limit)
 
@@ -8425,7 +8500,7 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "分红稳定性量化",
             "股息政策长周期观察",
         ],
-        "boundary": ("窗口聚合口径（_window 族）；率=小数、额=元；明细史用 history。"),
+        "boundary": ("窗口聚合口径（_window 族）；率=小数、额=元；明细史用 history；单票统计，多票暂无批量口，勿大量逐票。"),
     },
     ("equity", "buyback_snapshot"): {
         "when_to_use": [
@@ -8433,7 +8508,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "回购力度横向对比",
             "回购兑现率评估",
         ],
-        "boundary": ("单行六口径 dict（金额=元）；口径定义见 notes；事件行分别用 query_buyback_plan/detail。"),
+        "boundary": ("单行六口径 dict（金额=元）；口径定义见 notes；事件行分别用 query_buyback_plan/detail；"
+                     "多票用 batch_all('equity.buyback_snapshot', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_buyback_detail"): {
         "when_to_use": [
@@ -8441,7 +8517,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "已回购股数/金额单行速览",
             "回购进度公告对账",
         ],
-        "boundary": ("执行明细最新一行（披露口径）；金额=元；方案与六口径分别用 query_buyback_plan/buyback_snapshot。"),
+        "boundary": ("执行明细最新一行（披露口径）；金额=元；方案与六口径分别用 query_buyback_plan/buyback_snapshot；"
+                     "多票用 batch_all('equity.query_buyback_detail', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_buyback_plan"): {
         "when_to_use": [
@@ -8449,7 +8526,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "回购进展跟踪",
             "注销式回购筛选",
         ],
-        "boundary": ("方案披露口径（进度随公告更新）；金额=元；执行明细用 query_buyback_detail、六口径快照用 buyback_snapshot。"),
+        "boundary": ("方案披露口径（进度随公告更新）；金额=元；执行明细用 query_buyback_detail、六口径快照用 buyback_snapshot；"
+                     "多票用 batch_all('equity.query_buyback_plan', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_capital_change"): {
         "when_to_use": [
@@ -8457,7 +8535,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "市值计算的分母底表",
             "解禁占比计算基础",
         ],
-        "boundary": ("最新披露一行，end_date=股本变动截止日（跨市场键归一）；股数=股；历史各期用 query_capital_change_at。"),
+        "boundary": ("最新披露一行，end_date=股本变动截止日（跨市场键归一）；股数=股；历史各期用 query_capital_change_at；"
+                     "多票用 batch_all('equity.query_capital_change', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_capital_change_at"): {
         "when_to_use": [
@@ -8465,7 +8544,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "历史股本变动追溯",
             "报告期市值精确重算",
         ],
-        "boundary": ("annual/sampling 选择报告期；单行返回并回显 annual/sampling 与 end_date。"),
+        "boundary": ("annual/sampling 选择报告期；单行返回并回显 annual/sampling 与 end_date；"
+                     "多票用 batch_all('equity.query_capital_change_at', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_concert"): {
         "when_to_use": [
@@ -8473,7 +8553,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "实控人控制权结构",
             "举牌/收购主体识别",
         ],
-        "boundary": ("披露口径的组合行；比例=小数。"),
+        "boundary": ("披露口径的组合行；比例=小数；多票用 batch_all('equity.query_concert', codes)"
+                     "（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_exec_change"): {
         "when_to_use": [
@@ -8481,7 +8562,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "高管买卖动向监控",
             "内部人交易信号",
         ],
-        "boundary": ("最新一行（变动股数=股、均价=元）；按报告期回溯用 query_exec_change_at。"),
+        "boundary": ("最新一行（变动股数=股、均价=元）；按报告期回溯用 query_exec_change_at；"
+                     "多票用 batch_all('equity.query_exec_change', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_exec_change_at"): {
         "when_to_use": [
@@ -8489,7 +8571,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "报告期对齐的内部人交易",
             "定期报告交叉核对",
         ],
-        "boundary": ("annual/sampling 选择报告期（口径见 notes）；单行返回。"),
+        "boundary": ("annual/sampling 选择报告期（口径见 notes）；单行返回；"
+                     "多票用 batch_all('equity.query_exec_change_at', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_executives"): {
         "when_to_use": [
@@ -8497,7 +8580,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "治理结构速览",
             "高管持股底表",
         ],
-        "boundary": ("最新披露截面；薪酬=元；增减持动态用 query_exec_change。"),
+        "boundary": ("最新披露截面；薪酬=元；增减持动态用 query_exec_change；"
+                     "多票用 batch_all('equity.query_executives', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_guarantee"): {
         "when_to_use": [
@@ -8505,7 +8589,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "担保金额与逾期风险",
             "担保链排查",
         ],
-        "boundary": ("披露口径；金额=元；履行状态为布尔列。"),
+        "boundary": ("披露口径；金额=元；履行状态为布尔列；多票用 batch_all('equity.query_guarantee', codes)"
+                     "（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_hgt"): {
         "when_to_use": [
@@ -8513,7 +8598,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "陆股通持股变动",
             "外资持股占比跟踪",
         ],
-        "boundary": ("沪港通持股披露口径（T+1，季度截面）；行带 trade_date=持股数据日期；占比=小数、市值=元；沪深港通大盘资金流用 moneyflow.hsgt。"),
+        "boundary": ("沪港通持股披露口径（T+1，季度截面）；行带 trade_date=持股数据日期；占比=小数、市值=元；沪深港通大盘资金流用 moneyflow.hsgt；"
+                     "多票用 batch_all('equity.query_hgt', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_holder10"): {
         "when_to_use": [
@@ -8521,7 +8607,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "股东集中度与新进/退出观察",
             "报表披露的持股结构速览",
         ],
-        "boundary": ("报告期披露口径（季报/年报更新，非实时）；比例=小数；单票股本结构用 query_capital_change，户数序列用 query_holdernum_history。"),
+        "boundary": ("报告期披露口径（季报/年报更新，非实时）；比例=小数；单票股本结构用 query_capital_change，户数序列用 query_holdernum_history；"
+                     "多票用 batch_all('equity.query_holder10', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_holdernum"): {
         "when_to_use": [
@@ -8529,7 +8616,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "户均持股金额速览",
             "股东人数变化起点查询",
         ],
-        "boundary": ("公司定期披露口径（滞后于行情）；hold_focus 为集中度比例（小数）；历史序列用 query_holdernum_history。"),
+        "boundary": ("公司定期披露口径（滞后于行情）；hold_focus 为集中度比例（小数）；历史序列用 query_holdernum_history；"
+                     "多票用 batch_all('equity.query_holdernum', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_holdernum_history"): {
         "when_to_use": [
@@ -8537,7 +8625,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "户数变化与股价对照",
             "户均持股市值时序",
         ],
-        "boundary": ("按披露期升序；比例=小数、户数=户、金额=元；limit 截断最近 N 期。"),
+        "boundary": ("按披露期升序；比例=小数、户数=户、金额=元；limit 截断最近 N 期；"
+                     "多票用 batch_all('equity.query_holdernum_history', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_institution_detail"): {
         "when_to_use": [
@@ -8545,7 +8634,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "基金/QFII/保险持仓明细表",
             "机构建仓动向排查",
         ],
-        "boundary": ("机构 × 报告期披露口径；持股数=股、市值=元、占比=小数；占比时序用 query_institution_summary。"),
+        "boundary": ("机构 × 报告期披露口径；持股数=股、市值=元、占比=小数；占比时序用 query_institution_summary；"
+                     "多票用 batch_all('equity.query_institution_detail', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_institution_summary"): {
         "when_to_use": [
@@ -8553,7 +8643,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "机构关注度（家数）变化",
             "筹码机构化程度跟踪",
         ],
-        "boundary": ("报告期时序、披露滞后；占比=小数；机构明细用 query_institution_detail。"),
+        "boundary": ("报告期时序、披露滞后；占比=小数；机构明细用 query_institution_detail；"
+                     "多票用 batch_all('equity.query_institution_summary', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_litigation"): {
         "when_to_use": [
@@ -8561,7 +8652,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "涉案金额风险敞口",
             "重大诉讼筛查",
         ],
-        "boundary": ("公告诉讼（披露口径）；金额=元；不含未公告的未决诉讼。"),
+        "boundary": ("公告诉讼（披露口径）；金额=元；不含未公告的未决诉讼；"
+                     "多票用 batch_all('equity.query_litigation', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_national_team"): {
         "when_to_use": [
@@ -8569,7 +8661,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "国家队持股占比时序",
             "救市资金进出观察",
         ],
-        "boundary": ("证券主体 × 报告期披露口径；占比=小数。"),
+        "boundary": ("证券主体 × 报告期披露口径；占比=小数；多票用 batch_all('equity.query_national_team', codes)"
+                     "（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_pledge_detail"): {
         "when_to_use": [
@@ -8577,7 +8670,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "质押风险排查（状态/比例）",
             "大股东质押压力评估",
         ],
-        "boundary": ("披露口径的股东级质押记录；比例=小数；公司整体时序用 query_pledge_summary。"),
+        "boundary": ("披露口径的股东级质押记录；比例=小数；公司整体时序用 query_pledge_summary；"
+                     "多票用 batch_all('equity.query_pledge_detail', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_pledge_industry"): {
         "when_to_use": [
@@ -8609,7 +8703,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "质押风险监控（平仓风险预警）",
             "质押股数/市值占比较量",
         ],
-        "boundary": ("交易日时序（全市场口径归集到公司）；比例=小数；股东明细用 query_pledge_detail，市场/行业横截面用 query_pledge_market/industry。"),
+        "boundary": ("交易日时序（全市场口径归集到公司）；比例=小数；股东明细用 query_pledge_detail，市场/行业横截面用 query_pledge_market/industry；"
+                     "多票用 batch_all('equity.query_pledge_summary', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_related_trade"): {
         "when_to_use": [
@@ -8617,7 +8712,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "关联方交易金额监控",
             "利益输送风险排查",
         ],
-        "boundary": ("披露口径；金额=元；按公告更新。"),
+        "boundary": ("披露口径；金额=元；按公告更新；多票用 batch_all('equity.query_related_trade', codes)"
+                     "（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_release"): {
         "when_to_use": [
@@ -8625,7 +8721,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "限售解禁日程表",
             "解禁压力（占比）评估",
         ],
-        "boundary": ("披露口径的解禁日程；数量=股、占比=小数；批次厚口径（市值/当日价/20 日涨跌）用 query_release_batches。"),
+        "boundary": ("披露口径的解禁日程；数量=股、占比=小数；批次厚口径（市值/当日价/20 日涨跌）用 query_release_batches；"
+                     "多票用 batch_all('equity.query_release', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_release_batches"): {
         "when_to_use": [
@@ -8633,7 +8730,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "解禁日前后股价表现复盘",
             "解禁持有人结构",
         ],
-        "boundary": ("厚口径批次行；字段单位后缀自描述（_wan=万股/_yi=亿元）不做统一换算，勿与 query_release 跨函数按列名 join；轻口径日程用 query_release。"),
+        "boundary": ("厚口径批次行；字段单位后缀自描述（_wan=万股/_yi=亿元）不做统一换算，勿与 query_release 跨函数按列名 join；轻口径日程用 query_release；"
+                     "多票用 batch_all('equity.query_release_batches', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_release_holders"): {
         "when_to_use": [
@@ -8641,7 +8739,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "解禁股东获配结构",
             "首发原始股东解禁溯源",
         ],
-        "boundary": ("按新增上市股份降序；大写键单位（ADD_WAN=万股/ADD_CAP_YI=亿元）后缀自描述不换算；键名与 query_release 不同，跨函数 join 注意。"),
+        "boundary": ("按新增上市股份降序；大写键单位（ADD_WAN=万股/ADD_CAP_YI=亿元）后缀自描述不换算；键名与 query_release 不同，跨函数 join 注意；"
+                     "多票用 batch_all('equity.query_release_holders', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_reorg"): {
         "when_to_use": [
@@ -8649,7 +8748,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "重大资产重组跟踪",
             "重组进程复盘（终止也留痕）",
         ],
-        "boundary": ("披露口径（进度以最新公告为准）；金额=元。"),
+        "boundary": ("披露口径（进度以最新公告为准）；金额=元；多票用 batch_all('equity.query_reorg', codes)"
+                     "（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_violation"): {
         "when_to_use": [
@@ -8657,7 +8757,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "监管处分类型/罚款金额",
             "合规风险筛查",
         ],
-        "boundary": ("披露口径；罚款金额=元。"),
+        "boundary": ("披露口径；罚款金额=元；多票用 batch_all('equity.query_violation', codes)"
+                     "（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("futures", "bars"): {
         "when_to_use": [
@@ -8665,7 +8766,7 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "主力连续行情序列",
             "期货回测价格底表",
         ],
-        "boundary": ("最近 N 根窗口（日频只含交易日）；周/月 K 为服务端预派生；量=手（上游原值）；排序新→旧。"),
+        "boundary": ("最近 N 根窗口（日频只含交易日）；周/月 K 为服务端预派生；量=手（上游原值）；排序新→旧；单合约接口，多合约暂无批量口。"),
     },
     ("futures", "get"): {
         "when_to_use": [
@@ -8673,7 +8774,7 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "期货 $码 单点速查",
             "结算价/持仓等指标读数",
         ],
-        "boundary": ("$码 求值面（一次一码）；周期由码后缀判定（_WEEK/_MONTH，无后缀=日频）；码表见指标目录。"),
+        "boundary": ("$码 求值面（一次一码）；周期由码后缀判定（_WEEK/_MONTH，无后缀=日频）；码表见指标目录；单合约接口，多合约暂无批量口。"),
     },
     ("futures", "snapshot"): {
         "when_to_use": [
@@ -8681,7 +8782,7 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "主力合约价格速览",
             "期货行情状态卡",
         ],
-        "boundary": ("快照截面（非序列）；序列用 bars；指标读数用 get。"),
+        "boundary": ("快照截面（非序列）；序列用 bars；指标读数用 get；单合约接口，多合约暂无批量口。"),
     },
     ("index", "members_history"): {
         "when_to_use": [
@@ -8689,7 +8790,7 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "某期成分复盘",
             "成分调整（调入调出）分析",
         ],
-        "boundary": ("按期返回历史成分；键口径同 members。"),
+        "boundary": ("按期返回历史成分；键口径同 members；单指数接口，多指数暂无批量口。"),
     },
     ("indicator", "basic"): {
         "when_to_use": [
@@ -8697,7 +8798,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "估值速览",
             "估值因子底表",
         ],
-        "boundary": ("仅四字段当前截面（pe_ttm/pb/turnover_rate/total_mv）；估值序列与分位用 index.trend 或 valuation 域。"),
+        "boundary": ("仅四字段当前截面（pe_ttm/pb/turnover_rate/total_mv）；估值序列与分位用 index.trend 或 valuation 域；"
+                     "多票截面用 valuation.daily_basic_multi（四字段直出，一次取数）。"),
     },
     ("indicator", "financials"): {
         "when_to_use": [
@@ -8705,7 +8807,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "盈利能力速览",
             "财务因子底表",
         ],
-        "boundary": ("三字段当前截面（roe_ttm/roe_avg/eps_ttm）；完整三表用 statements 域。"),
+        "boundary": ("三字段当前截面（roe_ttm/roe_avg/eps_ttm）；完整三表用 statements 域；"
+                     "多票截面用 screener.query(fields=['$ROE_TTM_LAST', …])（服务端索引一次查完）。"),
     },
     ("indicator", "get"): {
         "when_to_use": [
@@ -8713,7 +8816,9 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "快速查一个指标码",
             "单点估值/财务指标速查",
         ],
-        "boundary": ("一次一票一码（批量用 indicator.metrics）；成本随标的数线性；码表见指标目录。"),
+        "boundary": ("一次一票一码（一票多码用 indicator.metrics）；成本随标的数线性；"
+                     "多票截面用 screener.query(fields=[...])（服务端索引一次查完，勿逐票循环）"
+                     "或 IndicatorAdapter.many(symbols, codes)；码表见指标目录。"),
     },
     ("indicator", "metrics"): {
         "when_to_use": [
@@ -8721,7 +8826,9 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "多指标诊断卡",
             "台账码换算与量级守护批量读",
         ],
-        "boundary": ("返回 {code: value}；精选/台账码带换算与量级守护；仍是单票接口（多票循环按票计费）。"),
+        "boundary": ("返回 {code: value}；精选/台账码带换算与量级守护；单票接口——多票截面用 "
+                     "screener.query(fields=codes)（服务端索引一次查完，2026-12-10 实测三码 1 次 227 EC）"
+                     "或 IndicatorAdapter.many(symbols, codes)（分批 fan-out），勿逐票循环。"),
     },
     ("indicator", "history"): {
         "when_to_use": [
@@ -8732,7 +8839,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
         ],
         "boundary": ("报告期口径序列，不是日频估值序列（走 valuation.daily_basic / index.trend）；"
                      "_LAST 截面码、分位/窗口平均/一致预期/DCF/行业聚合码会被拒绝；"
-                     "单季差分口径不做（quarter 为披露累计值）；指数/行业键不支持。"),
+                     "单季差分口径不做（quarter 为披露累计值）；指数/行业键不支持；"
+                     "多票用 batch_all('metric.history', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("info", "profile"): {
         "when_to_use": [
@@ -8740,7 +8848,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "标的基本信息卡",
             "上市/行业/注册地速览",
         ],
-        "boundary": ("缺码字段显式 None（不造 0/空串）；更完整档案用 stocks 域与披露文件。"),
+        "boundary": ("缺码字段显式 None（不造 0/空串）；更完整档案用 stocks 域与披露文件；"
+                     "单票接口：传列表会被 SDK 拦截报错，暂无批量口。"),
     },
     ("intl", "filing_forms"): {
         "when_to_use": [
@@ -8756,7 +8865,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "按股票找持有人",
             "机构进出（action 列）",
         ],
-        "boundary": ("13(f) 证券多头口径；person_id 可回链 roster/holdings。"),
+        "boundary": ("13(f) 证券多头口径；person_id 可回链 roster/holdings；"
+                     "多票用 batch_all('intl.holdings13f_holders', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("intl", "holdings13f_holdings"): {
         "when_to_use": [
@@ -8788,7 +8898,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "CCASS 集中度分析",
             "经纪商席位异动",
         ],
-        "boundary": ("港交所 CCASS 披露口径（约 T+2）；占发行股比=小数；主要股东权益披露用 query_shareholders。"),
+        "boundary": ("港交所 CCASS 披露口径（约 T+2）；占发行股比=小数；主要股东权益披露用 query_shareholders；"
+                     "多票用 batch_all('intl.query_ccass', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("intl", "query_delisted"): {
         "when_to_use": [
@@ -8812,7 +8923,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "某公司申报历史（含原文 url）",
             "8-K/13G 等按 form 筛选",
         ],
-        "boundary": ("EDGAR 日窗发现链覆盖自 2026-07-31 起（非历史全量）、发现面 18 类（内部人 3/4/5 与代理类不在面内）；file_date 降序；全市场近期申报用 query_filings_recent，类别清单用 filing_forms。"),
+        "boundary": ("EDGAR 日窗发现链覆盖自 2026-07-31 起（非历史全量）、发现面 18 类（内部人 3/4/5 与代理类不在面内）；file_date 降序；全市场近期申报用 query_filings_recent，类别清单用 filing_forms；"
+                     "多票用 batch_all('intl.query_filings', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("intl", "query_filings_recent"): {
         "when_to_use": [
@@ -8828,7 +8940,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "卖方观点汇总",
             "评级变动跟踪",
         ],
-        "boundary": ("机构披露口径、币种随披露主体（currency 列为准，勿跨币直接比目标价）；非一致预期（一致预期用 query_profit_forecast）。"),
+        "boundary": ("机构披露口径、币种随披露主体（currency 列为准，勿跨币直接比目标价）；非一致预期（一致预期用 query_profit_forecast）；"
+                     "多票用 batch_all('intl.query_org_rating', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("intl", "query_profit_forecast"): {
         "when_to_use": [
@@ -8836,7 +8949,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "财年纯利/EPS 预期序列",
             "预期差交易基准",
         ],
-        "boundary": ("一致预期按财年一行、无机构名；纯利=百万披露币、每股=分/仙——先读 currency 再比数量级；分券商明细用 query_profit_forecast_detail。"),
+        "boundary": ("一致预期按财年一行、无机构名；纯利=百万披露币、每股=分/仙——先读 currency 再比数量级；分券商明细用 query_profit_forecast_detail；"
+                     "多票用 batch_all('intl.query_profit_forecast', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("intl", "query_profit_forecast_detail"): {
         "when_to_use": [
@@ -8844,7 +8958,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "某券商的预期/目标价",
             "预期修正跟踪（按日期窗）",
         ],
-        "boundary": ("分券商 10 列窄表，支持财年/券商/日期窗筛选；数值为披露原文口径（币种随机构）；汇总口径用 query_profit_forecast。"),
+        "boundary": ("分券商 10 列窄表，支持财年/券商/日期窗筛选；数值为披露原文口径（币种随机构）；汇总口径用 query_profit_forecast；"
+                     "多票用 batch_all('intl.query_profit_forecast_detail', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("intl", "query_sellshort"): {
         "when_to_use": [
@@ -8852,7 +8967,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "美股空头（双周未平仓）",
             "沽空比率/空头压力跟踪",
         ],
-        "boundary": ("港股 7 列日频卖空成交 / 美股 3 列双周未平仓空头（披露节奏不同，勿直接对齐）；支持日期区间筛选。"),
+        "boundary": ("港股 7 列日频卖空成交 / 美股 3 列双周未平仓空头（披露节奏不同，勿直接对齐）；支持日期区间筛选；"
+                     "多票用 batch_all('intl.query_sellshort', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("intl", "query_shareholders"): {
         "when_to_use": [
@@ -8860,7 +8976,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "大股东持股变动",
             "权益披露（SFO）速览",
         ],
-        "boundary": ("披露权益口径；占总股比=小数；经纪商口径用 query_ccass。"),
+        "boundary": ("披露权益口径；占总股比=小数；经纪商口径用 query_ccass；"
+                     "多票用 batch_all('intl.query_shareholders', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("screener", "query"): {
         "when_to_use": [
@@ -8890,7 +9007,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "回测的价格边界回补",
             "涨跌停规则变化（rule 列）复盘",
         ],
-        "boundary": ("组合面（K 线区间 × 涨跌停规则）；date 升序；单票当日用 limit_price。"),
+        "boundary": ("组合面（K 线区间 × 涨跌停规则）；date 升序；单票当日用 limit_price；"
+                     "组合面较重（单票冷 ≈1.7 万 EC）且无批量口，按需逐票勿全市场横扫。"),
     },
     ("stocks", "query_list"): {
         "when_to_use": [
@@ -8922,7 +9040,9 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "当前估值在历史中的位置",
             "贵不贵的量化参照",
         ],
-        "boundary": ("窗口 3y/5y/10y（引擎按日历月回溯，深度受上市时长限制，实际长度以返回为准）；分位=小数。"),
+        "boundary": ("窗口 3y/5y/10y（引擎按日历月回溯，深度受上市时长限制，实际长度以返回为准）；分位=小数；"
+                     "多票分位截面用 screener.query(fields=['$PCT_PE_TTM_10Y_LAST', …])（索引直出分位列，"
+                     "2026-12-10 实测 1 次 130 EC）。"),
     },
     ("dividend", "last"): {
         "when_to_use": [
@@ -8932,7 +9052,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
         ],
         "boundary": ("最近一次分红单行 MAP（无分红为 None；ex_date 降序的末次事件）；"
                      "列与 history 一致但只回 1 行、EC ≈1/14（实测 109 vs 1,572）；"
-                     "明细史用 history、TTM 口径用快照族。"),
+                     "明细史用 history、TTM 口径用快照族；"
+                     "批量抽样场景对 history 走 batch_all('bonus.query_list', codes)（≤500/批）。"),
     },
     # ---- etf 九视图（skillhub etf_build 组合面；4.25.0 补 wtu/boundary 契约料源）----
     ("etf", "card"): {
@@ -8941,7 +9062,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "标的一览概览卡",
             "九视图全量打包",
         ],
-        "boundary": ("九视图合并一页（data 内分块，行情块为收盘口径、数据日见 freshness）；只要单一维度用对应视图方法（nav/share/div/portfolio/profile/premium/asset/rank）；mode 对本视图无效（仅 nav 消费）。"),
+        "boundary": ("九视图合并一页（data 内分块，行情块为收盘口径、数据日见 freshness）；只要单一维度用对应视图方法（nav/share/div/portfolio/profile/premium/asset/rank）；mode 对本视图无效（仅 nav 消费）；"
+                     "单票视图（skillhub 面）：暂无批量口，多票勿大量逐票。"),
     },
     ("etf", "nav"): {
         "when_to_use": [
@@ -8949,7 +9071,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "净值序列（mode=series 近 N 期）",
             "规模 net_asset（元）底表",
         ],
-        "boundary": ("mode=latest 取最新净值+规模（net_asset 为 {date, net_asset} 期间 MAP，取值下探一层）；series 展开近 N 期；盘中价走 cli.kline.live；as_of=最新净值日。"),
+        "boundary": ("mode=latest 取最新净值+规模（net_asset 为 {date, net_asset} 期间 MAP，取值下探一层）；series 展开近 N 期；盘中价走 cli.kline.live；as_of=最新净值日；"
+                     "单票视图：暂无批量口，多票勿大量逐票。"),
     },
     ("etf", "share"): {
         "when_to_use": [
@@ -8957,7 +9080,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "申赎热度分析（fd_share）",
             "规模与份额联动观察",
         ],
-        "boundary": ("fd_share 已由亿份换算为份；单点截面，无序列（历史走势自行按日采样）；as_of=份额数据日。"),
+        "boundary": ("fd_share 已由亿份换算为份；单点截面，无序列（历史走势自行按日采样）；as_of=份额数据日；"
+                     "单票视图：暂无批量口，多票勿大量逐票。"),
     },
     ("etf", "div"): {
         "when_to_use": [
@@ -8965,7 +9089,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "分红事件对账",
             "分红筛选",
         ],
-        "boundary": ("历史分红行表（ann/record/ex/pay 四日期）；A 股个股分红走 cli.dividend（披露源与口径不同）；as_of=最新分红除权日，无分红为空。"),
+        "boundary": ("历史分红行表（ann/record/ex/pay 四日期）；A 股个股分红走 cli.dividend（披露源与口径不同）；as_of=最新分红除权日，无分红为空；"
+                     "单票视图：暂无批量口，多票勿大量逐票。"),
     },
     ("etf", "portfolio"): {
         "when_to_use": [
@@ -8973,7 +9098,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "重仓股集中度观察",
             "跟踪标的核对",
         ],
-        "boundary": ("按季披露、非实时持仓；holdings 空数组=该季未披露（诚实缺省）；指数成分查询走 cli.index。"),
+        "boundary": ("按季披露、非实时持仓；holdings 空数组=该季未披露（诚实缺省）；指数成分查询走 cli.index；"
+                     "单票视图：暂无批量口，多票勿大量逐票。"),
     },
     ("etf", "profile"): {
         "when_to_use": [
@@ -8981,7 +9107,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "选基对比与尽调卡片",
             "档案要素核对",
         ],
-        "boundary": ("静态档案、无数据截止日语义（信封 as_of 恒空串，不填调用时刻）；费率/公司以披露为准。"),
+        "boundary": ("静态档案、无数据截止日语义（信封 as_of 恒空串，不填调用时刻）；费率/公司以披露为准；"
+                     "单票视图：暂无批量口，多票勿大量逐票。"),
     },
     ("etf", "premium"): {
         "when_to_use": [
@@ -8989,7 +9116,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "申赎套利检查",
             "高溢价风险筛查",
         ],
-        "boundary": ("premium_pct=小数（SDK 已换算），随二级市场价与净值日给出（nav_date=净值日、quote_date=行情日）；盘中实时价走 cli.kline.live。"),
+        "boundary": ("premium_pct=小数（SDK 已换算），随二级市场价与净值日给出（nav_date=净值日、quote_date=行情日）；盘中实时价走 cli.kline.live；"
+                     "单票视图：暂无批量口，多票勿大量逐票。"),
     },
     ("etf", "asset"): {
         "when_to_use": [
@@ -8997,7 +9125,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "股债现金结构观察",
             "规模 net_asset 底表",
         ],
-        "boundary": ("股票/债券/现金/其他/基金五类占净值比（小数）+ 规模（元），按季披露；script view 映射 fund_asset（禁止把方法名当 view 直传）。"),
+        "boundary": ("股票/债券/现金/其他/基金五类占净值比（小数）+ 规模（元），按季披露；script view 映射 fund_asset（禁止把方法名当 view 直传）；"
+                     "单票视图：暂无批量口，多票勿大量逐票。"),
     },
     ("etf", "rank"): {
         "when_to_use": [
@@ -9005,7 +9134,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "同类比较雷达图数据源",
             "规模排行",
         ],
-        "boundary": ("chg_w1/m1/m3、flow_20、premium_mean、net_asset（小数/元）；limit 截断；mode 对本视图无效；script view 映射 etf_rank。"),
+        "boundary": ("chg_w1/m1/m3、flow_20、premium_mean、net_asset（小数/元）；limit 截断；mode 对本视图无效；script view 映射 etf_rank；"
+                     "单票视图：暂无批量口，多票勿大量逐票。"),
     },
 }
 
@@ -9206,7 +9336,8 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
         "boundary": ("A 股年报/半年报附注提取库（as-reported 穿透轨，≠认证三表口径）；"
                      "code 认 53 码目录或中文名（note_codes() 可枚举）；缺省期=最近 4 个"
                      "法定报告期候选点查、全 miss 诚实 found=false+hint（4.26.0 起"
-                     "不再回落 ≈29.5 万的全量扫描）；found=false 勿外推覆盖。"),
+                     "不再回落 ≈29.5 万的全量扫描）；found=false 勿外推覆盖；"
+                     "单票点查面，多票/全库扫描无批量口（勿循环冷调）。"),
         "returns_shape": [
             {"name": "found", "type": "bool", "cn": "是否命中（sections 非空）"},
             {"name": "code", "type": "string", "cn": "科目目录码"},
@@ -9245,7 +9376,8 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
             "附注库覆盖度盘点",
         ],
         "boundary": ("冷首查 ≈29.5 万 EC（2026-12-09 实测 294,885）、上游 memo 12h 内"
-                     "复跑 ≈1-20——勿循环/并发冷调；例行点查直接 notes() 显式传期即可。"),
+                     "复跑 ≈1-20——勿循环/并发冷调；例行点查直接 notes() 显式传期即可；"
+                     "单票发现面，多票暂无批量口。"),
         "returns_shape": [
             {"name": "code", "type": "string", "cn": "科目目录码（升序）"},
             {"name": "cn", "type": "string", "cn": "科目中文名"},
@@ -9262,7 +9394,8 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
         "boundary": ("认证三表口径（fin_* 全市场宽表、披露原文科目、披露原币）；"
                      "行={k, cn, vals:{期次:值}}，期次即 vals 键位（年报/季报档）；"
                      "行内无披露时间戳（PIT 用 forecast.disclosure_rows 补）；"
-                     "quarter 档单窗口双视图省 1/4 成本。"),
+                     "quarter 档单窗口双视图省 1/4 成本；"
+                     "单票接口：传列表会被 SDK 拦截报错，暂无批量口。"),
     },
     ("statements", "income"): {
         "when_to_use": [
@@ -9271,7 +9404,8 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
             "归母净利与扣非速查",
         ],
         "boundary": ("同 balance：认证三表口径、行={k, cn, vals:{期次:值}}、期次在 "
-                     "vals 键位；披露原币（CN=元）；period=quarter 单窗口双视图。"),
+                     "vals 键位；披露原币（CN=元）；period=quarter 单窗口双视图；"
+                     "单票接口：传列表会被 SDK 拦截报错，暂无批量口。"),
     },
     ("statements", "cashflow"): {
         "when_to_use": [
@@ -9280,7 +9414,7 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
             "净现比速查",
         ],
         "boundary": ("同 balance：认证三表口径、期次在 vals 键位；披露原币；"
-                     "period=quarter 单窗口双视图。"),
+                     "period=quarter 单窗口双视图；单票接口：传列表会被 SDK 拦截报错，暂无批量口。"),
     },
     ("statements", "indicators"): {
         "when_to_use": [
@@ -9289,7 +9423,8 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
             "多期指标趋势",
         ],
         "boundary": ("主要指标宽表（hk/us 同构入口）；行={k, cn, vals:{期次:值}}；"
-                     "与三表同源但口径为主要指标表——对账以披露原文为准。"),
+                     "与三表同源但口径为主要指标表——对账以披露原文为准；"
+                     "单票接口：传列表会被 SDK 拦截报错，暂无批量口。"),
     },
     ("statements", "policies"): {
         "when_to_use": [
@@ -9298,7 +9433,8 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
             "审计底稿政策段引用",
         ],
         "boundary": ("镜像专业版「会计政策」页；仅年报期；with_quote=False 整跳当期"
-                     "拉取（diff 场景最省）；hist 恒不含 quote 控体积；实测冷 ≈3.5-8 万 EC。"),
+                     "拉取（diff 场景最省）；hist 恒不含 quote 控体积；实测冷 ≈3.5-8 万 EC；"
+                     "单票接口，暂无批量口。"),
     },
     # ---- cbond 四面：wtu/boundary ----
     ("cbond", "daily"): {
@@ -9345,7 +9481,8 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
         ],
         "boundary": ("begin/end 必传（不给区间拉全历史 ≈40 万 EC——UsageError 已拦）；"
                      "T+1、手数 100、费率口径见返回 caliber；估值规则走 "
-                     "valuation.hist_stats（≤3 年）；本地撮合不计 EC、取数按区间根数计费。"),
+                     "valuation.hist_stats（≤3 年）；本地撮合不计 EC、取数按区间根数计费；"
+                     "单股设计（多票策略对比只能逐票，每票独立取数计费）。"),
     },
     ("index", "bars"): {
         "when_to_use": [
@@ -9365,7 +9502,7 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
         ],
         "boundary": ("行 {date, factor}（date 升序）；最近一日 factor 恒为 1（最新价"
                      "不复权）；美股回退 qfq 第三腿（口径差异见 docstring）；两次日 K "
-                     "取数 ≈2×行数×60~75 EC。"),
+                     "取数 ≈2×行数×60~75 EC；单票组合面，多票无批量口（传列表会被 SDK 拦截报错）。"),
         "returns_shape": [
             {"name": "date", "type": "string", "cn": "交易日（升序）"},
             {"name": "factor", "type": "float", "cn": "累计复权因子（最近一日恒为 1，无量纲）"},

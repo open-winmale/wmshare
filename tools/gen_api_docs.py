@@ -765,7 +765,8 @@ def client_batch_section(total_fn: int) -> list[str]:
         "",
         f"**指标码不是批量 `name`**：`name` 必须是目录函数名（{total_fn} 个，如 `kline.snapshot`），"
         "传 `indicator.get` 会报 CatalogError。一票多码用 `cli.indicator.metrics(sym, codes)`；"
-        "全市场指标码没有批量入口，需逐票调用（指标取数是按 `(标的, 码)` 寻址，不是按标的切片）。",
+        "多票指标截面用 `cli.screener.query(where=..., fields=codes)`（服务端索引一次查完，"
+        "EC 不随标的数放大），少量多票也可用 `IndicatorAdapter.many(symbols, codes)`；勿逐票循环。",
         "",
         "```python",
         f'codes = [r["symbol"] for r in cli.stocks.list()]      # 全市场代码池（A 股 {n_cn:,} 家）',

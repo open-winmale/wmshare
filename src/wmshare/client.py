@@ -1178,8 +1178,10 @@ class Client:
             if name.split(".", 1)[0] == "indicator":
                 raise CatalogError(
                     f"{e}\n提示：调用入口只接受目录函数名（cat.functions_by_domain() 可查）；"
-                    "指标码不是函数名——一票多码用 cli.indicator.metrics(sym, codes)，"
-                    "全市场指标请逐票调用。", code="function") from e
+                    "指标码不是函数名——一票多码用 cli.indicator.metrics(sym, codes)；"
+                    "多票截面用 cli.screener.query(where=..., fields=[...])（服务端索引一次查完，"
+                    "勿逐票循环），少量多票也可用 IndicatorAdapter.many(symbols, codes)。",
+                    code="function") from e
             # 4.9.5：组合门面名（如 "kline.bars"）不是目录函数。estimate_cost
             # 提示、文档示例里常见这类写法，直接报「未知函数」会让人在 cli.call
             # 字符串路径上编造；友好层确有同名方法时指回属性访问。惰性导入

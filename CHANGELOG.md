@@ -29,6 +29,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`cli.financing.bonds(symbol, limit=100)`** — 债券发行清单（含可转债转股
   条款：转股价/转股期；`notice_date` 事件锚）。可转债二级市场面仍走
   `cli.cbond`（两域互补不重叠）。
+- **批量指路批：全接口「多票→批量」提示面全覆盖**——生产日志实证 AI 逐票循环
+  `indicator.metrics`（全市场 ≈5,691 次 / ≈45.6 万 EC，screener 同款 1 次 ≈227 EC）。
+  DOC_SPEC 64 条边界按批量能力分类统一指路（可批量面 `batch_all('<fn>', codes)`
+  句式；statements/etf/futures 等无批量口面诚实标注勿传列表）；22 个组合面
+  docstring 同步（API.md 正文渲染源自 docstring）；SKILL §4 决策树/AI.md 错误
+  对照表/GUIDE §2.7 意图表/MCP 九个单票工具描述补批量指路；三处「教逐票」
+  反模式文案清零（client.py 报错「全市场指标请逐票调用」、gen_api_docs
+  「没有批量入口」、min_bars「全市场遍历请逐票发起」）。
+- **单票门面传列表响亮拦截**——两类静默隐患变带批量指路的报错：直连 eval 面
+  （statements 四表/indicator 族/valuation.hist_stats/notice.find/info.profile）
+  此前把列表 `str()` 进脚本且 `infer_market(list)` 误判 us（损坏请求烧 EC）；
+  布尔门面（screener.screen_* 8 个、notice.has_buyback/has_reduction、
+  kline.is_etf）此前把 BatchResult 包成恒 True（静默错值）。守卫
+  `_require_single_symbol` 在任何网络访问前拦截，11 个单测钉住。
 
 ### Fixed
 
@@ -36,6 +50,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   SDK 曾在客户端拼 `store.find` 直读提取库，服务端隔离 enforce 后该门面被拒
   （HTTP 500）。改为 `ARGS` + `xs.call` 转调专业版「会计政策」页读面，门面
   签名与返回五键合同不变（600519/000858 双样本对拍验证）。
+- **financing 新面字段契约欠账（随车修，面未发布前改名零破坏）**：
+  `financing.events`/`financing.preshares` boundary 补时点声明（非实时，清洗
+  采样截面；R4）；`financing.preshares` 裸字段 `price` → `issue_price`（R5；
+  SDK 门面映射上游裸键，`_raw=True` 保留原键，样本已重拍）；
+  `extract_from_scripts` 发布白名单补 `financing`/`limitlist` 两 ns（in_scope
+  暴露面门禁修复），inventory/metrics/metric_taxonomy 随上游 rev 重生成。
 
 ### Security
 

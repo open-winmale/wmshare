@@ -191,6 +191,13 @@ cat.symbols_search("锦波生物")   # [{'code': '832982', ..., 'canonical': '92
 | 银行股都有谁 | `cli.stocks.industry_members("银行")` | 查行业分类→逐票打标签 |
 | 取 CPI/GDP 宏观时序 | `cli.macro.query("$CPI", 6)` | 找数据源→对齐期间→自己建时序 |
 | 看期货主力连续行情 | `cli.indicator.get(sym, "$FUT_CLOSE", fut_symbol="cn.RB.SHF")` | 找期货源→清洗对齐 |
+| 一批固定代码批量取任意接口 | `cli.batch_all(name, codes)`（目录函数 500/批；多目录函数有原生批量路由只 1 次） | 逐票 for 循环（必撞 429 且无容错续跑） |
+| 多票估值序列 / 横截面 | `cli.valuation.daily_basic_multi(syms, begin=, end=)` | 逐票 daily_basic 把调度开销乘 N |
+| 全市场资金流快照 | `cli.moneyflow.board()` | 全市场逐票 moneyflow 扫描 |
+| 今日涨停 / 跌停 / 连板池 | `cli.board.limit_pool()` | 全市场逐票 screen_limit_up 循环 |
+| 全市场公告流 / 每日公告日历 | `cli.notice.recent(...)` / `cli.notice.on_date(...)` | 逐票 notice.list 循环 |
+| 可转债全市场面板 | `cli.cbond.daily()` | 逐债查询→自己拼面板 |
+| 哪些票站上均线 / 放量 | `cli.call_batch("kline.screen_above_ma20", syms)` | 逐票布尔判定（布尔门面传列表恒 True，SDK 已拦） |
 
 三个成规模的场景已单独成篇（含流程、产出物、EC 与口径坑位）：
 财报解读、可转债全景、股息全景见 [SOLUTIONS.md](SOLUTIONS.md)。

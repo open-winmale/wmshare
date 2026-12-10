@@ -105,7 +105,7 @@ MEANINGS: dict[str, tuple[str, str, str, str]] = {
     "extra": ("env", "导出格式需要可选依赖（xlsx/png）", "否",
               "按消息安装：`pip install \"wmshare[excel]\"` 或 `\"wmshare[figures]\"`"),
     # 批量
-    "batch": ("batch", "批量返回不是 MAP 或结构异常", "否", "降级为逐票调用定位问题"),
+    "batch": ("batch", "批量返回不是 MAP 或结构异常", "否", "小样本逐票排障定位（仅少量代码；勿大规模逐票重放）"),
     "batch_missing": ("batch", "批量返回缺少部分标的（服务端无对应行）", "否",
                       "核对代码有效性/停牌；准全市场捷径用 `truncated` 判断"),
     # 订阅

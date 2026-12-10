@@ -9710,7 +9710,7 @@
             "单次股权融资募了多少钱",
             "再融资（增发配股）历史盘点"
           ],
-          "boundary": "行=一次股权融资事件（kind 区分首发新股/增发新股/配股）；date 为事件起始日 （部分历史记录源侧缺失为空串，排序时落尾）。覆盖为清洗采样档，对老票/旧事件 时点覆盖有限——行数 ≠ 完整融资史（如实按返回行解读，勿外推「只融过 N 次」）。 优先股用 cli.financing.preshares、债券发行用 cli.financing.bonds。"
+          "boundary": "行=一次股权融资事件（kind 区分首发新股/增发新股/配股）；date 为事件起始日 （部分历史记录源侧缺失为空串，排序时落尾）。时点：非实时——行来自清洗采样 截面（季度采样批处理），amount 为披露口径累计。覆盖为清洗采样档，对老票/旧 事件时点覆盖有限——行数 ≠ 完整融资史（如实按返回行解读，勿外推「只融过 N 次」）。 优先股用 cli.financing.preshares、债券发行用 cli.financing.bonds。"
         },
         {
           "name": "financing.preshares",
@@ -9727,7 +9727,7 @@
               0,
               500000000000.0
             ],
-            "price": [
+            "issue_price": [
               0,
               100000.0
             ],
@@ -9765,10 +9765,10 @@
               ]
             },
             {
-              "name": "price",
+              "name": "issue_price",
               "type": "number",
               "optional": false,
-              "desc": "发行价格（元）",
+              "desc": "发行价格（元；SDK 门面由上游裸键 price 映射）",
               "range": [
                 0,
                 100000.0
@@ -9796,7 +9796,7 @@
             "优先股的股息率与募资金额",
             "优先股发行价格与用途"
           ],
-          "boundary": "行=一次优先股发行（源序=采样新→旧，无日期字段）；覆盖为清洗采样档， 行数 ≠ 完整发行史。股权融资用 cli.financing.events、债券用 cli.financing.bonds。"
+          "boundary": "行=一次优先股发行（源序=采样新→旧，无日期字段）；时点：非实时——清洗 采样截面（季度采样批处理）。覆盖为清洗采样档，行数 ≠ 完整发行史。股权融资用 cli.financing.events、债券用 cli.financing.bonds。"
         },
         {
           "name": "financing.bonds",
