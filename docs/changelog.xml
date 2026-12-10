@@ -8,9 +8,9 @@
     <lastBuildDate>Thu, 10 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
-      <title>wmshare 4.31.0 (2026-12-10)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.31.0</link>
-      <guid isPermaLink="false">wmshare:4.31.0</guid>
+      <title>wmshare 4.32.0 (2026-12-10)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.32.0</link>
+      <guid isPermaLink="false">wmshare:4.32.0</guid>
       <pubDate>Thu, 10 Dec 2026 00:00:00 +0800</pubDate>
       <description>Added
 - **`cli.margin.leverage(symbol, days=250)`** — 个股杠杆率（融资余额 ÷ 流通市值） 日频序列：`{date, fin_balance, float_mv, leverage_ratio, close, amount}`， 金额=元、`leverage_ratio`=小数（0.0153 = 1.53%）。对标平台「资金流向·杠杆率」 页（专业版四组页签中此前唯一无 SDK 入口的数据）。**分母固定用流通市值** （总市值含未流通股本会系统性压低、自由流通市值会明显抬高，两者都与主站 「杠杆率(日)」对不上，600900 2026-11-17 实测 114.46 亿 ÷ 7487.27 亿 = 1.53%）； 骨架是两融披露日（只在交易日有档，天然过滤周末/节假日），缺报日如实缺行、 不补 0。上游新增 `sys/margin/leverage.xs`（不并入 `margin.query`——分母不在 两融源，需日频指标网格对齐）。
@@ -21,6 +21,7 @@
 Changed
 - **valid 家族全库审核（结论入目录文档，不改代码）**：全库 4 个 `query_valid` 中，`moneyflow.query_valid` 是唯一有 SDK 门面的（本轮移除）；其余三个 `kline.query_valid` / `kline.query_valid_adj` / `bonus.query_valid` **本就无门面**， 只是 `CONFT(主面, row_valid)` 一行谓词——在 `market.kline.yaml` / `disc.bonus.yaml` 的条目补 `when_to_use`/`boundary`，明写「过滤语义 = row_valid 谓词，直接调主面后自行过滤等价，无独立数据路径」。
 - **财报透视 `cn` 列从「键名回显」改为真中文名**（`_stmt_xs` 注入 `CN := {...}` 映射）：此前 `balance()` 返回 `{&quot;k&quot;: &quot;totalAsset&quot;, &quot;cn&quot;: &quot;totalAsset&quot;}`—— 消费方看到的是键名而不是「资产总计」，这是「不知道英文名是什么科目」的直接 成因。注册表未登记的列回落键名本身（覆盖不足时不编造中文名）。
+- **可选参数传 `None` 视为「未提供」**（`Client.call` 参数校验，行为放宽）： 此前 `begin=None` 会撞「参数需要 string，收到 NoneType」——门面把可选区间参数 统一以 `None` 透传时无法通过。现在非必填参数传 `None` 直接剔除（不落 XS 字面量、 不触发类型校验），必填参数传 `None` 仍报错。签名不变的行为放宽（MINOR），让 「有默认值的参数显式传 None = 用默认」成立。
 - **时间参数全库补齐（25 个门面新增可选 `begin`/`end`）**：`margin.query`、 `toplist.by_symbol`/`seats_by_symbol`、`blocktrade.by_symbol`、 `holdertrade.by_symbol`、`limitlist.by_symbol`、`equity` 家族 19 面 （`query_holder10_history`/`query_holdernum_history`/质押 2/解禁/机构 2/沪港通/ 国家队/公司投资 3/高管增减持/回购/重组/关联交易/一致行动人/担保/诉讼/处罚）。 全部为**可选参数**（签名向后兼容，MINOR 允许）：区间在库侧下推 （`store.find` 的 `$gte/$lte` 或 `store.query` 的 `startTs/endTs`，V2 已有 `idx_symbol_ts_desc` 索引，零回填），与 `limit`/`limit_periods` 同时生效。 上游同步改 `sys/{margin,toplist,blocktrade,holdertrade,limitlist,equity}/*.xs`。
 - **目录重构：13 章 → 9 章，对标 Datayes 一级分类**（站点左树与 API.md 分章同源）。 `财务数据`（statements/indicator/segments/valuation/dividend/forecast）→ `股本股东`（equity/holdertrade/financing/workout）→ `A股数据`（kline/screener/ backtest/moneyflow/margin/calendar/stocks/toplist/board/blocktrade/limitlist/info） → `公告与研报` → `指数与行业` → `宏观` → `ETF` → `转债与衍生` → `港股与美股`。 首三章即用户最常取的「财务 / 股东 / 行情资金」。收敛动作：取消「参考数据」章 （info 1 面迁 A股·个股资料）、「财经语料」章（4 面迁公告与研报）、四个小资产章 合并为「转债与衍生」；`sw` 从财务迁「指数与行业」、`forecast` 从披露迁 「财务数据」；`equity` 整章提升为「股本股东」（**不拆命名空间**——拆分会 破坏 `cli.equity.*` 兼容）。接口级组名同步重切：`equity.query_exec_change*` 从「高管与员工」并入「股东增减持」，「解禁回购与重大事项」拆为「解禁与回购」 +「并购与重大事项」（对齐 Datayes 与专业版页签口径）。
 - **`llms.txt` 域描述截断阈值 72 → 200 字**：原阈值把 `corp.equity` 的 「公司投资/回购/解禁」整段切掉——这是「股东数据/公司投资看不到」的另一成因 （llms 是 AI 检索索引面，截断后半句能力词等于让 AI 查不到那些接口）。 域描述同步补「公司投资（募投项目/长期股权投资/委托理财/证券投资）、重大合同」。
@@ -32,6 +33,27 @@ Removed
 Fixed
 - **在线测试覆盖：8 个「不支持测试」面 → 0**（用户口径「所有接口都应该支持测试」）。 三档分流：① **多步顺序回放**（`stocks.limit_price_history` 2 步定步数面）； ② **本机计算面诚实标注**（`cbond.daily/article/figures/report`、`backtest.run` ——eval 次数随数据变化或含本地出图，`test=null` + `test_note` 说明原因 + 可复制示例）；③ **离线静态期望**（`statements.note_codes`、`statements.fields`, `test.kind=&quot;offline&quot;`，0 EC 直接展示前 5 行实际值）。开放平台 `InterfaceTestPanel` 支持 `steps` 顺序 POST 分栏展示、`test_note` 渲染与离线表； `test_api_pack_contract` 新增全量闸——成页接口不允许 test/test_note/example 三空。
 - **站点页面内导航滚走即消失**（用户第 7 条）：根因是栏 wrapper 被父级 `items-start` 压成内容高度（sticky 的包含块塌缩），CSS `.app-sticky-aside` 的 `align-self: start` 同病。三处栏 wrapper 与 CSS 全部改为 `stretch`， `ApiDocsSidebar`/`ApiDocsPage`/`DocsPage`/`DocsAnchor` 右侧目录滚动到底仍可见。</description>
+    </item>
+    <item>
+      <title>wmshare 4.31.1 (2026-12-10)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.31.1</link>
+      <guid isPermaLink="false">wmshare:4.31.1</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Fixed
+- `cli.statements.indicators()` 的平台脚本参数改为单数 `indicator`；4.31.0 把 API 复数名直接透传，命中 `statement must be income|balance|cashflow|indicator`。 新增 `test_statements_translation` 断言，避免复数名再次回流。</description>
+    </item>
+    <item>
+      <title>wmshare 4.31.0 (2026-12-10)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.31.0</link>
+      <guid isPermaLink="false">wmshare:4.31.0</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Changed
+- `cli.statements.balance/income/cashflow/indicators` 改为发送 `ARGS(..., xs.call(&quot;sys/statements/read.xs&quot;))`，由平台脚本在 trusted catalog 内读取 `fin_*` 宽表；外部请求不再直接出现 `store.query`。
+- 保留单票门面拦截（传列表会报错）；返回形状、期次键（`YYYY-Qn`）与 `period=annual|quarter|both` 语义不变，`both` 仍为单次窗口双视图。
+
+Fixed
+- 适配开放平台 `store` selector 收敛：旧路径在 deny preset 下会返回 403 `POLICY_DENIED / denied_selector`；新路径在标准应用上正常返回三表/指标。
+- 公开接口文档移除 `store` 读取措辞与 raw store 示例，数据来源统一中性化。</description>
     </item>
     <item>
       <title>wmshare 4.30.0 (2026-12-10)</title>
@@ -343,30 +365,6 @@ Changed
 
 Fixed
 - `board.highlow` 60 日榜在极少数行上 position 漏进行表（类型抖动）已随上一条归一一并修复。</description>
-    </item>
-    <item>
-      <title>wmshare 4.17.2 (2026-12-05)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.17.2</link>
-      <guid isPermaLink="false">wmshare:4.17.2</guid>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **参数枚举 `options`**：目录 yaml 参数新增 `options: [{value, desc}]`（兼容存量 `enum` 纯值），流入 API.md 输入参数表与 api_pack `params[].options`——枚举取值 完整罗列（如 board.highlow 的 indicator=hi60/lo60、sort 五列）。
-- **分节料源全量覆盖**：`when_to_use`（应用场景）/`boundary`（口径与边界）从 M 批 23 接口推广到 **205 个 docs_visible 接口全覆盖**；无目录位的门面 （equity/intl/indicator/screener 等 61 条）走新增 `DOC_SPEC` 料源。
-- **`tools/validate_doc_spec.py`（翻硬）**：when_to_use/boundary 必填 + options↔门面源码白名单一致性——后续新增接口缺料源或枚举漂移直接红 （挂 AGENTS 门禁清单与 ci.yml gates）。
-- **`tools/audit_doc_structure.py`**：文档结构只读审计（长 intro/缺料源/丢尾段 清单，软规范追踪）。
-
-Changed
-- `_doc_paragraphs`：`:param` 字段区后的收尾段（首个空行分隔）不再静默丢弃， 恢复进 intro（42 接口曾整段丢失）；`.. note::` 指令前缀剥离。
-- `gen_llms` 预算 532K→590K（when_to_use/boundary 全量料源 + API.md 内联节增长， 实测 578,647B；硬帽 test 同步 600K）。
-- api_pack 预算 1.6M→1.7M（同批料源增长余量）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.17.1 (2026-12-05)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.17.1</link>
-      <guid isPermaLink="false">wmshare:4.17.1</guid>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Fixed
-- `docs/changelog.xml` 随 CHANGELOG 4.17.0 段再生入库。</description>
     </item>
   </channel>
 </rss>

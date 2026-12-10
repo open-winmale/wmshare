@@ -10457,7 +10457,7 @@
             "合并 vs 母公司逐科目对比底表",
             "树视图/深研页的取数底座"
           ],
-          "boundary": "披露原值提取口径（alt.bssaa LIST 投影，年报深研用）；认证合并口径的 全市场三表宽表请用 cli.statements.balance/income/cashflow，两者勿混用。"
+          "boundary": "披露原值提取口径（平台内部宽表投影，年报深研用）；认证合并口径的 全市场三表宽表请用 cli.statements.balance/income/cashflow，两者勿混用。"
         },
         {
           "name": "rptdom.statement_years",
@@ -17335,7 +17335,7 @@
             "大股东/高管买卖时点复盘",
             "减持计划执行跟踪"
           ],
-          "boundary": "按 date 升序；limit 上限 200（SDK 同帽预检）；读 BSSAA 清洗分档（与专业版页同源、按公告日降序直读），最新公告行以清洗落档为准——采集刚落库未清洗时单票面短暂滞后（当日批处理链内收敛，by_date 读 raw 无此窗）；全市场单日榜用 by_date。"
+          "boundary": "按 date 升序；limit 上限 200（SDK 同帽预检）；读平台清洗分档（与专业版页同源、按公告日降序直读），最新公告行以清洗落档为准——采集刚落库未清洗时单票面短暂滞后（当日批处理链内收敛，by_date 读 raw 无此窗）；全市场单日榜用 by_date。"
         }
       ]
     },

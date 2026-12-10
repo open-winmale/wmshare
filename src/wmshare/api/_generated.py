@@ -3637,6 +3637,7 @@ class RptdomNS(_Ns):
     - opts.scope = 合并(默认) | 母公司；opts.n 期数（默认 5，年报降序）；opts.years 年份数组（如 [2024,2023]）
     - 新旧会计准则口径适配在平台内部层完成，本域输出已归一
     - 可见性（2026-12-09 起）：rptdom.* 为公开目录面（cli.rptdom.* 属性直达、 cat.search/docs 收录）；提取域口径与 cli.statements 认证三表口径分离， 深研/as-reported 场景用本域，认证合并口径用 cli.statements
+    - 可用性注记：目录函数族面向平台内部页面（平台内部宽表 LIST 投影，合并/母公司 口径与溯源列）；SDK 对外报表（cli.statements 三加一）读取全市场宽表 fin_income / fin_balance / fin_cashflow / fin_indicator（季度粒度、披露 原币、列名=披露科目原文），经平台 sys/statements 封装读取，不经本目录函数
     - 科目口径治理：三面键名（composite 宽表 camelCase / rptdom snake_case / 树视图+附注 UPPER 码族）的映射与单位分类统一登记在 _catalog/statements_fields.yaml（科目注册表），治理契约见 docs/STATEMENTS_GOVERNANCE.md；composite 行键本身不翻译，映射由消费侧 按注册表负责
     """
 

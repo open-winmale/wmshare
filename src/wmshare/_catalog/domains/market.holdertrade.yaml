@@ -80,7 +80,7 @@ functions:
       - "这只票股东增减持历史"
       - "大股东/高管买卖时点复盘"
       - "减持计划执行跟踪"
-    boundary: "按 date 升序；limit 上限 200（SDK 同帽预检）；读 BSSAA 清洗分档（与专业版页同源、按公告日降序直读），最新公告行以清洗落档为准——采集刚落库未清洗时单票面短暂滞后（当日批处理链内收敛，by_date 读 raw 无此窗）；全市场单日榜用 by_date。"
+    boundary: "按 date 升序；limit 上限 200（SDK 同帽预检）；读平台清洗分档（与专业版页同源、按公告日降序直读），最新公告行以清洗落档为准——采集刚落库未清洗时单票面短暂滞后（当日批处理链内收敛，by_date 读 raw 无此窗）；全市场单日榜用 by_date。"
     kind: raw
     layer: L0
     params:
@@ -118,7 +118,7 @@ functions:
     example: 'holdertrade.by_symbol("600519", 20)'
     notes:
       - 读清洗分档直读（2026-12-08 v2 起，raw 全市场档扫描 5.4万~8.3万 EC/百行 →
-        BSSAA 61 EC/百行）；缓存键带清洗档最新公告日（清洗落档即换键，历史只增不改）
+        平台清洗档 61 EC/百行）；缓存键带清洗档最新公告日（清洗落档即换键，历史只增不改）
   - name: holdertrade.fmt_maps
     internal: true
     cn: 股东增减持行规范化

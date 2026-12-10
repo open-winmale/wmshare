@@ -64,7 +64,7 @@
       "category": "fundamentals",
       "domain": "fund.statements",
       "domain_cn": "财务报表",
-      "domain_description": "财报深研双轨域（2026-12-09 公开化）。两族口径严格分离、勿混用—— **认证三表**：`cli.statements.balance/income/cashflow/indicators`（读 fin_* 全市场宽表，科目=披露原文、披露原币、季度粒度，对外主入口）； **报告提取域（rptdom.*）**：年报深研 as-reported 提取口径——科目×期次透视 /合并 vs 母公司比较/目录树/审计意见（alt.bssaa LIST 投影）+ 附注提取三函数 （note_index/notes_for/note_stmt_values，披露原值，与认证三表口径分离， 各函数 notes 内有对账警示）+ 4.17 经营域二维表族（ops/ops_index，年报产销/ 产能/储量/采购/客户等直出二维表卡）。rptdom.* 的报表是提取域口径，**不是** cli.statements 的认证三大报表。",
+      "domain_description": "财报深研双轨域（2026-12-09 公开化）。两族口径严格分离、勿混用—— **认证三表**：`cli.statements.balance/income/cashflow/indicators`（读 fin_* 全市场宽表，科目=披露原文、披露原币、季度粒度，对外主入口）； **报告提取域（rptdom.*）**：年报深研 as-reported 提取口径——科目×期次透视 /合并 vs 母公司比较/目录树/审计意见（平台内部宽表投影）+ 附注提取三函数 （note_index/notes_for/note_stmt_values，披露原值，与认证三表口径分离， 各函数 notes 内有对账警示）+ 4.17 经营域二维表族（ops/ops_index，年报产销/ 产能/储量/采购/客户等直出二维表卡）。rptdom.* 的报表是提取域口径，**不是** cli.statements 的认证三大报表。",
       "domain_units": {
         "amount": "报表原币（CN=元，HK=港币，US=美元）",
         "ratio": "小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）",
@@ -1330,11 +1330,11 @@
               "type": "string",
               "required": false,
               "default": "'annual'",
-              "desc": "\"annual\"（年报档，缺省）\\| \"quarter\"（季报全档 Q1..Q4）\\| \"both\"（单次窗口双视图，返回 {\"annual\", \"quarter\"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4）"
+              "desc": "\"annual\"（年报档，缺省）\\| \"quarter\"（季报全档 Q1..Q4）\\| \"both\"（单次窗口双视图，返回 {\"annual\", \"quarter\"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 平台读取成本，约省 1/4）"
             }
           ],
           "intro": [
-            "资产结构/杠杆/流动性分析场景：行 `{k: 披露科目原文, cn: 同名, vals: {期次: 值}}`，值=披露原币（CN=元/HK=港币/US=美元）、季度粒度； 列名不做 CN 口径翻译，科目映射由消费侧按注册表负责。年轴纵比用缺省 `\"annual\"`，季度节奏用 `\"quarter\"`；两档都要时传 `\"both\"` （同一批季度文档只付一遍 store 读取钱）。利润/现金流/比率速查分别 用 `income()`/`cashflow()`/`indicators()`。单票接口：传列表 会被 SDK 拦截报错（多票暂无批量口），勿逐票大量循环。"
+            "资产结构/杠杆/流动性分析场景：行 `{k: 披露科目原文, cn: 同名, vals: {期次: 值}}`，值=披露原币（CN=元/HK=港币/US=美元）、季度粒度； 列名不做 CN 口径翻译，科目映射由消费侧按注册表负责。年轴纵比用缺省 `\"annual\"`，季度节奏用 `\"quarter\"`；两档都要时传 `\"both\"` （同一批季度文档只付一遍平台读取成本）。利润/现金流/比率速查分别 用 `income()`/`cashflow()`/`indicators()`。单票接口：传列表 会被 SDK 拦截报错（多票暂无批量口，勿逐票大量循环）。"
           ],
           "returns": {
             "kind": "array",
@@ -1359,61 +1359,7 @@
             "body": {
               "symbol": "600519",
               "xs_lines": [
-                "sym := \"600519\"",
-                "key := quote.market(sym) + \".\" + sym",
-                "CN := {}",
-                "docs := DEFAULT(store.query(\"fin.balance\", key, 12, {\"window\": true, \"samplingtype\": samplingtype.Quarter}), [])",
-                "kept := []",
-                "for _, d := range docs {",
-                "  if \"annual\" == \"annual\" && STRING(DEFAULT(d.sampling, \"Q4\")) != \"Q4\" {",
-                "    continue",
-                "  }",
-                "  kept = kept.append(d)",
-                "}",
-                "for i := 0; i < LEN(kept); i++ {",
-                "  for j := i + 1; j < LEN(kept); j++ {",
-                "    ki := STRING(DEFAULT(kept[i].annual, 0)) + STRING(DEFAULT(kept[i].sampling, \"Q4\"))",
-                "    kj := STRING(DEFAULT(kept[j].annual, 0)) + STRING(DEFAULT(kept[j].sampling, \"Q4\"))",
-                "    if ki < kj {",
-                "      tmp := kept[i]",
-                "      kept[i] = kept[j]",
-                "      kept[j] = tmp",
-                "    }",
-                "  }",
-                "}",
-                "if LEN(kept) > 3 {",
-                "    kept2 := []",
-                "    for t := 0; t < 3; t++ {",
-                "        kept2 = kept2.append(kept[t])",
-                "    }",
-                "    kept = kept2",
-                "}",
-                "META := {\"CreatedAt\": 1, \"UpdatedAt\": 1, \"catalog\": 1, \"midx\": 1, \"monthNum\": 1, \"orgCode\": 1, \"orgType\": 1, \"orgTypeName\": 1, \"quoteName\": 1, \"report\": 1, \"samplingTs\": 1, \"samplingType\": 1, \"samplingName\": 1, \"samplingStart\": 1, \"securityCode\": 1, \"securityNameAbbr\": 1, \"settleDate\": 1, \"statuses\": 1, \"symbol\": 1, \"tip\": 1, \"secucode\": 1, \"updateDate\": 1, \"noticeDate\": 1, \"accountingStandard\": 1, \"exchange\": 1, \"fiscalYear\": 1, \"annual\": 1, \"sampling\": 1, \"currency\": 1, \"currencyName\": 1, \"opinionType\": 1, \"samplingEnd\": 1, \"reportDate\": 1, \"reportType\": 1, \"reportDateName\": 1, \"listingState\": 1, \"securityTypeCode\": 1}",
-                "out := []",
-                "if LEN(kept) > 0 {",
-                "  for _, col := range KEYS(kept[0]) {",
-                "    c := STRING(col)",
-                "    if !ISNIL(META[c]) {",
-                "      continue",
-                "    }",
-                "    vals := {}",
-                "    for _, d := range kept {",
-                "      y := STRING(DEFAULT(d.annual, \"\"))",
-                "      q := STRING(DEFAULT(d.sampling, \"Q4\"))",
-                "      kY := IF(\"annual\" == \"annual\", y, y + \":\" + q)",
-                "      v := DEFAULT(d[c], nil)",
-                "      if !ISNIL(v) {",
-                "        vals[kY] = v",
-                "      }",
-                "    }",
-                "    if LEN(vals) == 0 {",
-                "      continue",
-                "    }",
-                "    cn := DEFAULT(CN[c], c)",
-                "    out = out.append({\"k\": c, \"cn\": cn, \"vals\": vals})",
-                "  }",
-                "}",
-                "return out"
+                "return ARGS({\"symbol\": \"600519\", \"statement\": \"balance\", \"years\": 3, \"period\": \"annual\"}, xs.call(\"sys/statements/read.xs\"))"
               ],
               "args": {
                 "print.plain": true
@@ -1515,7 +1461,7 @@
               "type": "string",
               "required": false,
               "default": "'annual'",
-              "desc": "\"annual\"（年报档，缺省）\\| \"quarter\"（季报全档 Q1..Q4）\\| \"both\"（单次窗口双视图，返回 {\"annual\", \"quarter\"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4）"
+              "desc": "\"annual\"（年报档，缺省）\\| \"quarter\"（季报全档 Q1..Q4）\\| \"both\"（单次窗口双视图，返回 {\"annual\", \"quarter\"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 平台读取成本，约省 1/4）"
             }
           ],
           "intro": [
@@ -1544,61 +1490,7 @@
             "body": {
               "symbol": "600519",
               "xs_lines": [
-                "sym := \"600519\"",
-                "key := quote.market(sym) + \".\" + sym",
-                "CN := {}",
-                "docs := DEFAULT(store.query(\"fin.cashflow\", key, 12, {\"window\": true, \"samplingtype\": samplingtype.Quarter}), [])",
-                "kept := []",
-                "for _, d := range docs {",
-                "  if \"annual\" == \"annual\" && STRING(DEFAULT(d.sampling, \"Q4\")) != \"Q4\" {",
-                "    continue",
-                "  }",
-                "  kept = kept.append(d)",
-                "}",
-                "for i := 0; i < LEN(kept); i++ {",
-                "  for j := i + 1; j < LEN(kept); j++ {",
-                "    ki := STRING(DEFAULT(kept[i].annual, 0)) + STRING(DEFAULT(kept[i].sampling, \"Q4\"))",
-                "    kj := STRING(DEFAULT(kept[j].annual, 0)) + STRING(DEFAULT(kept[j].sampling, \"Q4\"))",
-                "    if ki < kj {",
-                "      tmp := kept[i]",
-                "      kept[i] = kept[j]",
-                "      kept[j] = tmp",
-                "    }",
-                "  }",
-                "}",
-                "if LEN(kept) > 3 {",
-                "    kept2 := []",
-                "    for t := 0; t < 3; t++ {",
-                "        kept2 = kept2.append(kept[t])",
-                "    }",
-                "    kept = kept2",
-                "}",
-                "META := {\"CreatedAt\": 1, \"UpdatedAt\": 1, \"catalog\": 1, \"midx\": 1, \"monthNum\": 1, \"orgCode\": 1, \"orgType\": 1, \"orgTypeName\": 1, \"quoteName\": 1, \"report\": 1, \"samplingTs\": 1, \"samplingType\": 1, \"samplingName\": 1, \"samplingStart\": 1, \"securityCode\": 1, \"securityNameAbbr\": 1, \"settleDate\": 1, \"statuses\": 1, \"symbol\": 1, \"tip\": 1, \"secucode\": 1, \"updateDate\": 1, \"noticeDate\": 1, \"accountingStandard\": 1, \"exchange\": 1, \"fiscalYear\": 1, \"annual\": 1, \"sampling\": 1, \"currency\": 1, \"currencyName\": 1, \"opinionType\": 1, \"samplingEnd\": 1, \"reportDate\": 1, \"reportType\": 1, \"reportDateName\": 1, \"listingState\": 1, \"securityTypeCode\": 1}",
-                "out := []",
-                "if LEN(kept) > 0 {",
-                "  for _, col := range KEYS(kept[0]) {",
-                "    c := STRING(col)",
-                "    if !ISNIL(META[c]) {",
-                "      continue",
-                "    }",
-                "    vals := {}",
-                "    for _, d := range kept {",
-                "      y := STRING(DEFAULT(d.annual, \"\"))",
-                "      q := STRING(DEFAULT(d.sampling, \"Q4\"))",
-                "      kY := IF(\"annual\" == \"annual\", y, y + \":\" + q)",
-                "      v := DEFAULT(d[c], nil)",
-                "      if !ISNIL(v) {",
-                "        vals[kY] = v",
-                "      }",
-                "    }",
-                "    if LEN(vals) == 0 {",
-                "      continue",
-                "    }",
-                "    cn := DEFAULT(CN[c], c)",
-                "    out = out.append({\"k\": c, \"cn\": cn, \"vals\": vals})",
-                "  }",
-                "}",
-                "return out"
+                "return ARGS({\"symbol\": \"600519\", \"statement\": \"cashflow\", \"years\": 3, \"period\": \"annual\"}, xs.call(\"sys/statements/read.xs\"))"
               ],
               "args": {
                 "print.plain": true
@@ -1702,7 +1594,7 @@
               "type": "string",
               "required": false,
               "default": "'annual'",
-              "desc": "\"annual\"（年报档，缺省）\\| \"quarter\"（季报全档 Q1..Q4）\\| \"both\"（单次窗口双视图，返回 {\"annual\", \"quarter\"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4）"
+              "desc": "\"annual\"（年报档，缺省）\\| \"quarter\"（季报全档 Q1..Q4）\\| \"both\"（单次窗口双视图，返回 {\"annual\", \"quarter\"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 平台读取成本，约省 1/4）"
             }
           ],
           "intro": [
@@ -1731,61 +1623,7 @@
             "body": {
               "symbol": "600519",
               "xs_lines": [
-                "sym := \"600519\"",
-                "key := quote.market(sym) + \".\" + sym",
-                "CN := {}",
-                "docs := DEFAULT(store.query(\"fin.income\", key, 12, {\"window\": true, \"samplingtype\": samplingtype.Quarter}), [])",
-                "kept := []",
-                "for _, d := range docs {",
-                "  if \"annual\" == \"annual\" && STRING(DEFAULT(d.sampling, \"Q4\")) != \"Q4\" {",
-                "    continue",
-                "  }",
-                "  kept = kept.append(d)",
-                "}",
-                "for i := 0; i < LEN(kept); i++ {",
-                "  for j := i + 1; j < LEN(kept); j++ {",
-                "    ki := STRING(DEFAULT(kept[i].annual, 0)) + STRING(DEFAULT(kept[i].sampling, \"Q4\"))",
-                "    kj := STRING(DEFAULT(kept[j].annual, 0)) + STRING(DEFAULT(kept[j].sampling, \"Q4\"))",
-                "    if ki < kj {",
-                "      tmp := kept[i]",
-                "      kept[i] = kept[j]",
-                "      kept[j] = tmp",
-                "    }",
-                "  }",
-                "}",
-                "if LEN(kept) > 3 {",
-                "    kept2 := []",
-                "    for t := 0; t < 3; t++ {",
-                "        kept2 = kept2.append(kept[t])",
-                "    }",
-                "    kept = kept2",
-                "}",
-                "META := {\"CreatedAt\": 1, \"UpdatedAt\": 1, \"catalog\": 1, \"midx\": 1, \"monthNum\": 1, \"orgCode\": 1, \"orgType\": 1, \"orgTypeName\": 1, \"quoteName\": 1, \"report\": 1, \"samplingTs\": 1, \"samplingType\": 1, \"samplingName\": 1, \"samplingStart\": 1, \"securityCode\": 1, \"securityNameAbbr\": 1, \"settleDate\": 1, \"statuses\": 1, \"symbol\": 1, \"tip\": 1, \"secucode\": 1, \"updateDate\": 1, \"noticeDate\": 1, \"accountingStandard\": 1, \"exchange\": 1, \"fiscalYear\": 1, \"annual\": 1, \"sampling\": 1, \"currency\": 1, \"currencyName\": 1, \"opinionType\": 1, \"samplingEnd\": 1, \"reportDate\": 1, \"reportType\": 1, \"reportDateName\": 1, \"listingState\": 1, \"securityTypeCode\": 1}",
-                "out := []",
-                "if LEN(kept) > 0 {",
-                "  for _, col := range KEYS(kept[0]) {",
-                "    c := STRING(col)",
-                "    if !ISNIL(META[c]) {",
-                "      continue",
-                "    }",
-                "    vals := {}",
-                "    for _, d := range kept {",
-                "      y := STRING(DEFAULT(d.annual, \"\"))",
-                "      q := STRING(DEFAULT(d.sampling, \"Q4\"))",
-                "      kY := IF(\"annual\" == \"annual\", y, y + \":\" + q)",
-                "      v := DEFAULT(d[c], nil)",
-                "      if !ISNIL(v) {",
-                "        vals[kY] = v",
-                "      }",
-                "    }",
-                "    if LEN(vals) == 0 {",
-                "      continue",
-                "    }",
-                "    cn := DEFAULT(CN[c], c)",
-                "    out = out.append({\"k\": c, \"cn\": cn, \"vals\": vals})",
-                "  }",
-                "}",
-                "return out"
+                "return ARGS({\"symbol\": \"600519\", \"statement\": \"income\", \"years\": 3, \"period\": \"annual\"}, xs.call(\"sys/statements/read.xs\"))"
               ],
               "args": {
                 "print.plain": true
@@ -1889,7 +1727,7 @@
               "type": "string",
               "required": false,
               "default": "'annual'",
-              "desc": "\"annual\"（年报档，缺省）\\| \"quarter\"（季报全档 Q1..Q4）\\| \"both\"（单次窗口双视图，返回 {\"annual\", \"quarter\"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4）"
+              "desc": "\"annual\"（年报档，缺省）\\| \"quarter\"（季报全档 Q1..Q4）\\| \"both\"（单次窗口双视图，返回 {\"annual\", \"quarter\"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 平台读取成本，约省 1/4）"
             }
           ],
           "intro": [
@@ -1918,61 +1756,7 @@
             "body": {
               "symbol": "600519",
               "xs_lines": [
-                "sym := \"600519\"",
-                "key := quote.market(sym) + \".\" + sym",
-                "CN := {}",
-                "docs := DEFAULT(store.query(\"fin.indicator\", key, 12, {\"window\": true, \"samplingtype\": samplingtype.Quarter}), [])",
-                "kept := []",
-                "for _, d := range docs {",
-                "  if \"annual\" == \"annual\" && STRING(DEFAULT(d.sampling, \"Q4\")) != \"Q4\" {",
-                "    continue",
-                "  }",
-                "  kept = kept.append(d)",
-                "}",
-                "for i := 0; i < LEN(kept); i++ {",
-                "  for j := i + 1; j < LEN(kept); j++ {",
-                "    ki := STRING(DEFAULT(kept[i].annual, 0)) + STRING(DEFAULT(kept[i].sampling, \"Q4\"))",
-                "    kj := STRING(DEFAULT(kept[j].annual, 0)) + STRING(DEFAULT(kept[j].sampling, \"Q4\"))",
-                "    if ki < kj {",
-                "      tmp := kept[i]",
-                "      kept[i] = kept[j]",
-                "      kept[j] = tmp",
-                "    }",
-                "  }",
-                "}",
-                "if LEN(kept) > 3 {",
-                "    kept2 := []",
-                "    for t := 0; t < 3; t++ {",
-                "        kept2 = kept2.append(kept[t])",
-                "    }",
-                "    kept = kept2",
-                "}",
-                "META := {\"CreatedAt\": 1, \"UpdatedAt\": 1, \"catalog\": 1, \"midx\": 1, \"monthNum\": 1, \"orgCode\": 1, \"orgType\": 1, \"orgTypeName\": 1, \"quoteName\": 1, \"report\": 1, \"samplingTs\": 1, \"samplingType\": 1, \"samplingName\": 1, \"samplingStart\": 1, \"securityCode\": 1, \"securityNameAbbr\": 1, \"settleDate\": 1, \"statuses\": 1, \"symbol\": 1, \"tip\": 1, \"secucode\": 1, \"updateDate\": 1, \"noticeDate\": 1, \"accountingStandard\": 1, \"exchange\": 1, \"fiscalYear\": 1, \"annual\": 1, \"sampling\": 1, \"currency\": 1, \"currencyName\": 1, \"opinionType\": 1, \"samplingEnd\": 1, \"reportDate\": 1, \"reportType\": 1, \"reportDateName\": 1, \"listingState\": 1, \"securityTypeCode\": 1}",
-                "out := []",
-                "if LEN(kept) > 0 {",
-                "  for _, col := range KEYS(kept[0]) {",
-                "    c := STRING(col)",
-                "    if !ISNIL(META[c]) {",
-                "      continue",
-                "    }",
-                "    vals := {}",
-                "    for _, d := range kept {",
-                "      y := STRING(DEFAULT(d.annual, \"\"))",
-                "      q := STRING(DEFAULT(d.sampling, \"Q4\"))",
-                "      kY := IF(\"annual\" == \"annual\", y, y + \":\" + q)",
-                "      v := DEFAULT(d[c], nil)",
-                "      if !ISNIL(v) {",
-                "        vals[kY] = v",
-                "      }",
-                "    }",
-                "    if LEN(vals) == 0 {",
-                "      continue",
-                "    }",
-                "    cn := DEFAULT(CN[c], c)",
-                "    out = out.append({\"k\": c, \"cn\": cn, \"vals\": vals})",
-                "  }",
-                "}",
-                "return out"
+                "return ARGS({\"symbol\": \"600519\", \"statement\": \"indicator\", \"years\": 3, \"period\": \"annual\"}, xs.call(\"sys/statements/read.xs\"))"
               ],
               "args": {
                 "print.plain": true
@@ -4018,7 +3802,7 @@
                 }
               ],
               "name": "贵州茅台",
-              "note": "经营分部（IFRS 8 / segments.*）。region/product/business 默认 op_clean；income 为东财 $INCOME_STRU_*（对应 UI tab=segment，≠ 本库全称）。ratio/pct/margin/yoy 为小数；金额单位与指标一致（多为元）。",
+              "note": "经营分部（IFRS 8 / segments.*）。region/product/business 默认 op_clean；income 为第三方 $INCOME_STRU_*（对应 UI tab=segment，≠ 本库全称）。ratio/pct/margin/yoy 为小数；金额单位与指标一致（多为元）。",
               "overview": {
                 "max_name": "茅台酒",
                 "max_ratio": 0.8626999999999999,
@@ -12996,7 +12780,7 @@
             ]
           },
           "notes": [
-            "**limit 必须由 SDK/脚本侧切片**：store.query 的 limit 对该源不生效（2026-12-03 实测 cap=60 仍回 6133 行）——源是 LIST 形态，limit 只约束季度文档数、unwrap 后不约束数组元素数",
+            "**limit 必须由 SDK/脚本侧切片**：底层读取的 limit 对该源不生效（2026-12-03 实测 cap=60 仍回 6133 行）——源是 LIST 形态，limit 只约束季度文档数、unwrap 后不约束数组元素数",
             "该源单票可到数千行（网下配售获配对象逐个账户一行：公募产品/社保组合/年金/保险资管），300910 实测 6133 行",
             "源端 sortColumns=ADD_LISTING_SHARES 降序，返回的头部即前 N 大股东，不再排序",
             "只展示前 N 大，不是完整名单——truncated=true 时务必标「前 N 大」",
@@ -17537,14 +17321,14 @@
             ]
           },
           "notes": [
-            "读清洗分档直读（2026-12-08 v2 起，raw 全市场档扫描 5.4万~8.3万 EC/百行 → BSSAA 61 EC/百行）；缓存键带清洗档最新公告日（清洗落档即换键，历史只增不改）"
+            "读清洗分档直读（2026-12-08 v2 起，raw 全市场档扫描 5.4万~8.3万 EC/百行 → 平台清洗档 61 EC/百行）；缓存键带清洗档最新公告日（清洗落档即换键，历史只增不改）"
           ],
           "when_to_use": [
             "这只票股东增减持历史",
             "大股东/高管买卖时点复盘",
             "减持计划执行跟踪"
           ],
-          "boundary": "按 date 升序；limit 上限 200（SDK 同帽预检）；读 BSSAA 清洗分档（与专业版页同源、按公告日降序直读），最新公告行以清洗落档为准——采集刚落库未清洗时单票面短暂滞后（当日批处理链内收敛，by_date 读 raw 无此窗）；全市场单日榜用 by_date。",
+          "boundary": "按 date 升序；limit 上限 200（SDK 同帽预检）；读平台清洗分档（与专业版页同源、按公告日降序直读），最新公告行以清洗落档为准——采集刚落库未清洗时单票面短暂滞后（当日批处理链内收敛，by_date 读 raw 无此窗）；全市场单日榜用 by_date。",
           "docs_visible": true,
           "example": "cli.holdertrade.by_symbol(\"600519\", limit=10, begin=\"2026-01-01\", end=\"2026-03-31\")",
           "test": {
@@ -18870,7 +18654,7 @@
             }
           ],
           "intro": [
-            "取 store 最新一行（`kline.query_last` / `store.latest`），含当日已入库的日 K； 不受回测锚点截断——需要「锚点内最新一根」请用 `bars(n=1)`（DataFrame 末行）。 字段与 `bars()` 列一致；`_raw=True` 时跳过规范化，返回上游原始行 （字段名不同，含 CreatedAt/sampling 等）。"
+            "取最新一行（`kline.query_last`），含当日已入库的日 K； 不受回测锚点截断——需要「锚点内最新一根」请用 `bars(n=1)`（DataFrame 末行）。 字段与 `bars()` 列一致；`_raw=True` 时跳过规范化，返回上游原始行 （字段名不同，含 CreatedAt/sampling 等）。"
           ],
           "returns": {
             "kind": "object",
@@ -40283,7 +40067,7 @@
       "category": "reference",
       "domain": "market.us_macro",
       "domain_cn": "美宏观",
-      "domain_description": "美国宏观序列（精选 88 条 × 11 主题，随上游日更/月更/季更落库）。 读面是「主题树 → 检索 → 元信息 → 升序点序列」四件：单位随序列而变 （Percent / Billions of Dollars / Thousands of Persons…），必须读 `fred.series_meta().units` 再解读数值，本域**不提供统一单位声明**。 与 market.macro 的区别：后者是国产宏观指标码（$CPI/$GDP 走 alt.bssaa 指标层、 单位已归一），本域是美元口径的原始观测序列，两者数据源与口径都不同，勿混。",
+      "domain_description": "美国宏观序列（精选 88 条 × 11 主题，随上游日更/月更/季更落库）。 读面是「主题树 → 检索 → 元信息 → 升序点序列」四件：单位随序列而变 （Percent / Billions of Dollars / Thousands of Persons…），必须读 `fred.series_meta().units` 再解读数值，本域**不提供统一单位声明**。 与 market.macro 的区别：后者是国产宏观指标码（$CPI/$GDP 走平台指标层、 单位已归一），本域是美元口径的原始观测序列，两者数据源与口径都不同，勿混。",
       "domain_units": {
         "date": "YYYY-MM-DD"
       },

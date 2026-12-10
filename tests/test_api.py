@@ -221,20 +221,33 @@ def test_last_returns_normalized_latest_row(cli):
 
 
 def test_statements_translation(cli):
-    """statements 门面走 eval_result（内置读取脚本，专业版同款窗口读取）。"""
+    """statements 门面走平台 sys/statements，不再由 SDK 直接发 store.query。"""
     cli.statements.income("600519", years=3)
     xs = last_xs(cli)
     body = " ".join(xs)
-    assert 'store.query("fin.income"' in body
-    assert 'sym := "600519"' in body
-    # period 二档：annual 与 quarter 的档位过滤字面量不同
+    assert 'xs.call("sys/statements/read.xs")' in body
+    assert '"symbol": "600519"' in body
+    assert '"statement": "income"' in body
+    assert '"years": 3' in body
+    assert '"period": "annual"' in body
+    assert "store.query" not in body
+    # period 二档：参数随 period 变化，但始终是同一个平台脚本
     cli.statements.income("600519", years=2, period="annual")
-    assert 'IF("annual" == "annual"' in " ".join(last_xs(cli))
+    assert '"period": "annual"' in " ".join(last_xs(cli))
     cli.statements.income("600519", years=2, period="quarter")
-    assert 'IF("quarter" == "annual"' in " ".join(last_xs(cli))
+    assert '"period": "quarter"' in " ".join(last_xs(cli))
     cli.statements.balance("00700", period="quarter")
     body_b = " ".join(last_xs(cli))
-    assert 'store.query("fin.balance"' in body_b
+    assert '"statement": "balance"' in body_b
+    assert '"symbol": "00700"' in body_b
+    assert 'xs.call("sys/statements/read.xs")' in body_b
+    cli.statements.indicators("600519", years=2)
+    assert '"statement": "indicator"' in " ".join(last_xs(cli))
+    # 平台脚本返回 {annual, quarter}；单档视图取对应键
+    cli.session.eval_result = {"ok": True, "annual": [{"k": "X", "vals": {"2024": 1}}],
+                               "quarter": []}
+    out = cli.statements.income("600519", years=2)
+    assert out.iloc[0]["k"] == "X" and out.iloc[0]["vals"]["2024"] == 1
     with pytest.raises(UsageError, match="period"):
         cli.statements.income("600519", period="Q2")
     with pytest.raises(UsageError, match="years"):
@@ -799,10 +812,10 @@ def test_statements_both_single_window_and_key_normalization(cli):
     }
     out = cli.statements.income("600519", years=2, period="both")
     xs = " ".join(last_xs(cli))
-    assert xs.count('store.query("fin.income"') == 1          # 单次窗口读取
-    assert "for t := 0; t < 2; t++" in xs                     # quarter 视图=最新 years 季档
-    assert 'out := {"annual": [], "quarter": []}' in xs       # 双视图单脚本
-    assert 'IF("annual" == "annual"' not in xs                # 新模板不走旧分支字面量
+    assert xs.count('xs.call("sys/statements/read.xs")') == 1  # 单次平台脚本调用
+    assert '"period": "both"' in xs
+    assert '"years": 2' in xs
+    assert "store.query" not in xs
     assert set(out.keys()) == {"annual", "quarter"}
     # quarter 期次键归一：2024:Q1 → 2024-Q1（全库连字符口径）
     vals = out["quarter"].iloc[0]["vals"]

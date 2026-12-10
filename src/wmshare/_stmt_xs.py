@@ -1,12 +1,14 @@
 """三大报表/主要指标/财报附注/会计政策的读取脚本构建。
 
-三表部分与平台专业版页面（assets/pages/hk/company/资产负债表/read.xs）
-同构：一次 ``store.query(window)`` 取回全部期次文档，年/季档过滤后按
-「披露科目原文 × 期次」透视成行式（``{"k", "cn", "vals": {期次: 值}}``,
-期降序，n 截断）。数据源 = fin_income / fin_balance / fin_cashflow /
-fin_indicator 宽表（cn/hk/us 全市场，季度粒度、披露原币）；列映射由消费
-侧负责（口径唯一原则）。仅使用 store/quote 内建与常量字面量，不依赖任何
-sys 脚本——与专业版页面一样对上游脚本零依赖。
+三表默认路径（4.25+）走 ``build_statement_call_xs``：客户端只发
+``ARGS(..., xs.call("sys/statements/read.xs"))``，由平台 ``sys`` 脚本在
+trusted catalog 求值域内读取 ``fin_*`` 宽表并透视，外部不再直接发
+``store.query``。旧 ``build_statement_xs`` / ``build_statement_both_xs``
+保留作离线回放/兼容参考：一次 ``store.query(window)`` 取回全部期次文档，
+年/季档过滤后按「披露科目原文 × 期次」透视成行式
+（``{"k", "cn", "vals": {期次: 值}}``, 期降序，n 截断）。数据源 =
+fin_income / fin_balance / fin_cashflow / fin_indicator 宽表（cn/hk/us
+全市场，季度粒度、披露原币）；列映射由消费侧负责（口径唯一原则）。
 
 附注/会计政策部分（cn 限）：附注走 ``sys/rptdom`` 域函数
 （``note_index``/``notes_for``，目录键 + 中文名双匹配、period 缺省在脚本
@@ -16,6 +18,8 @@ sys 脚本——与专业版页面一样对上游脚本零依赖。
 """
 
 from __future__ import annotations
+
+import json
 
 _MAX_PERIODS = 12
 """期数上限，与专业版前端默认窗口（n=12）对齐。"""
@@ -42,15 +46,12 @@ def infer_market(symbol: str) -> str:
 
 
 def _cn_map_lines(cn_map: dict[str, str] | None) -> list[str]:
-    """科目键 → 中文名的 XS 字面量行（4.31.0）。
+    """科目键 → 中文名的 XS 字面量行（保留给离线/回放路径的旧透视模板）。
 
-    ``cn`` 字段此前是键名回显（``{"k": c, "cn": c}``）——消费方看到
-    ``totalAsset / totalAsset`` 而不是「资产总计」，是「不知道英文名是什么
-    科目」的直接原因。注册表 ``_catalog/statements_fields.yaml`` 里 480 条
-    active 科目全部带真中文名，注入成 ``CN := {...}`` 映射后逐列查表即可。
-
-    映射按 statement 过滤（bs≈137 条 ≈5KB 脚本量），未命中的列回落键名本身
-    （注册表覆盖度不足时不能凭空编中文名）。
+    4.32.0 起主路径是 ``build_statement_call_xs``（平台脚本读取），中文名
+    改在 SDK 响应后处理侧注入（``api._apply_statement_cn``）——平台脚本产出
+    的 ``cn`` 仍是键名回显，SDK 用注册表把它换成真中文名。本函数只服务
+    ``build_statement_xs``/``build_statement_both_xs`` 的离线回放参考实现。
     """
     if not cn_map:
         return ["CN := {}"]
@@ -61,7 +62,27 @@ def _cn_map_lines(cn_map: dict[str, str] | None) -> list[str]:
 
 def _xs_str(s: str) -> str:
     """Python 串 → XS 双引号字面量（转义反斜杠与双引号）。"""
-    return '"' + str(s).replace("\\", "\\\\").replace('"', '\\"') + '"'
+    return '"' + str(s).replace('\\', '\\\\').replace('"', '\\"') + '"'
+
+
+def build_statement_call_xs(statement: str, symbol: str, years: int, period: str) -> list[str]:
+    """生成调用平台 ``sys/statements/read.xs`` 的 XS 行。
+
+    这是 4.25 起的默认路径：外部 SDK 不再直接发 ``store.query``，
+    而是把参数交给平台脚本，由 trusted catalog 求值域读取。
+    平台脚本返回 ``{ok, annual[], quarter[], source}``。
+    """
+    stmt = str(statement).strip().lower()
+    # SDK API uses plural `indicators`; platform script uses singular `indicator`.
+    stmt = {"indicators": "indicator"}.get(stmt, stmt)
+    payload = {
+        "symbol": str(symbol).strip(),
+        "statement": stmt,
+        "years": max(1, int(years)),
+        "period": str(period).strip().lower(),
+    }
+    body = json.dumps(payload, ensure_ascii=False, separators=(", ", ": "))
+    return [f'return ARGS({body}, xs.call("sys/statements/read.xs"))']
 
 
 def build_statement_xs(catalog: str, symbol: str, years: int, period: str,
@@ -151,7 +172,7 @@ def build_statement_both_xs(catalog: str, symbol: str, years: int,
     ``cn_map`` 同 :func:`build_statement_xs`（4.31.0 起注入真中文名）。
 
     为什么要合并：宽表是季度粒度，quarter 档拉的文档是 annual 档的真子集——
-    两次调用是同一批文档付两遍 store 读取钱（实测约占单表财报成本 1/4）。
+    两次调用是同一批文档付两遍 底层读取成本（实测约占单表财报成本 1/4）。
     annual/quarter 单视图模板（:func:`build_statement_xs`）保持不变，双视图
     只在新入口生效。
     """

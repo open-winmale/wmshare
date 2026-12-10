@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
-## [4.31.0] - 2026-12-10
+## [4.32.0] - 2026-12-10
 
 **接口/文档质量整改批：valid 家族收缩、时间参数全库补齐、在线测试全覆盖、财报科目中文名、目录对标 Datayes 九章重构**
 
@@ -110,6 +110,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `items-start` 压成内容高度（sticky 的包含块塌缩），CSS `.app-sticky-aside`
   的 `align-self: start` 同病。三处栏 wrapper 与 CSS 全部改为 `stretch`，
   `ApiDocsSidebar`/`ApiDocsPage`/`DocsPage`/`DocsAnchor` 右侧目录滚动到底仍可见。
+## [4.31.1] - 2026-12-10
+
+### Fixed
+
+- `cli.statements.indicators()` 的平台脚本参数改为单数 `indicator`；4.31.0
+  把 API 复数名直接透传，命中 `statement must be income|balance|cashflow|indicator`。
+  新增 `test_statements_translation` 断言，避免复数名再次回流。
+
+## [4.31.0] - 2026-12-10
+
+**statements 全量切平台 `sys/statements` 封装**
+
+### Changed
+
+- `cli.statements.balance/income/cashflow/indicators` 改为发送
+  `ARGS(..., xs.call("sys/statements/read.xs"))`，由平台脚本在 trusted catalog
+  内读取 `fin_*` 宽表；外部请求不再直接出现 `store.query`。
+- 保留单票门面拦截（传列表会报错）；返回形状、期次键（`YYYY-Qn`）与
+  `period=annual|quarter|both` 语义不变，`both` 仍为单次窗口双视图。
+
+### Fixed
+
+- 适配开放平台 `store` selector 收敛：旧路径在 deny preset 下会返回
+  403 `POLICY_DENIED / denied_selector`；新路径在标准应用上正常返回三表/指标。
+
+### Docs
+
+- 公开接口文档移除 `store` 读取措辞与 raw store 示例，数据来源统一中性化。
 
 ## [4.30.0] - 2026-12-10
 
