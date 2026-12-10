@@ -9,6 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.30.0] - 2026-12-10
+
+**statements 全量切平台 `sys/statements` 封装**
+
+### Changed
+
+- `cli.statements.balance/income/cashflow/indicators` 改为发送
+  `ARGS(..., xs.call("sys/statements/read.xs"))`，由平台脚本在 trusted catalog
+  内读取 `fin_*` 宽表；外部请求不再直接出现 `store.query`。
+- 保留单票门面拦截（传列表会报错）；返回形状、期次键（`YYYY-Qn`）与
+  `period=annual|quarter|both` 语义不变，`both` 仍为单次窗口双视图。
+
+### Fixed
+
+- 适配开放平台 `store` selector 收敛：旧路径在 deny preset 下会返回
+  403 `POLICY_DENIED / denied_selector`；新路径在标准应用上正常返回三表/指标。
+
+### Docs
+
+- 公开接口文档移除 `store` 读取措辞与 raw store 示例，数据来源统一中性化。
+
 ## [4.29.0] - 2026-12-10
 
 **专业版补口第二期：重大事件收编 + 融资事件新面；随车修复 policies 隔离拒绝与公开面暴露清零**

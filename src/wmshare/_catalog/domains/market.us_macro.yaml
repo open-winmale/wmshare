@@ -9,7 +9,7 @@ description: 美国宏观序列（精选 88 条 × 11 主题，随上游日更/�
   读面是「主题树 → 检索 → 元信息 → 升序点序列」四件：单位随序列而变
   （Percent / Billions of Dollars / Thousands of Persons…），必须读
   `fred.series_meta().units` 再解读数值，本域**不提供统一单位声明**。
-  与 market.macro 的区别：后者是国产宏观指标码（$CPI/$GDP 走 alt.bssaa 指标层、
+  与 market.macro 的区别：后者是国产宏观指标码（$CPI/$GDP 走平台指标层、
   单位已归一），本域是美元口径的原始观测序列，两者数据源与口径都不同，勿混。
 data_origin: [外部宏观数据源]
 units:

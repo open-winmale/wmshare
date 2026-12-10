@@ -1,12 +1,14 @@
 """三大报表/主要指标/财报附注/会计政策的读取脚本构建。
 
-三表部分与平台专业版页面（assets/pages/hk/company/资产负债表/read.xs）
-同构：一次 ``store.query(window)`` 取回全部期次文档，年/季档过滤后按
-「披露科目原文 × 期次」透视成行式（``{"k", "cn", "vals": {期次: 值}}``,
-期降序，n 截断）。数据源 = fin_income / fin_balance / fin_cashflow /
-fin_indicator 宽表（cn/hk/us 全市场，季度粒度、披露原币）；列映射由消费
-侧负责（口径唯一原则）。仅使用 store/quote 内建与常量字面量，不依赖任何
-sys 脚本——与专业版页面一样对上游脚本零依赖。
+三表默认路径（4.25+）走 ``build_statement_call_xs``：客户端只发
+``ARGS(..., xs.call("sys/statements/read.xs"))``，由平台 ``sys`` 脚本在
+trusted catalog 求值域内读取 ``fin_*`` 宽表并透视，外部不再直接发
+``store.query``。旧 ``build_statement_xs`` / ``build_statement_both_xs``
+保留作离线回放/兼容参考：一次 ``store.query(window)`` 取回全部期次文档，
+年/季档过滤后按「披露科目原文 × 期次」透视成行式
+（``{"k", "cn", "vals": {期次: 值}}``, 期降序，n 截断）。数据源 =
+fin_income / fin_balance / fin_cashflow / fin_indicator 宽表（cn/hk/us
+全市场，季度粒度、披露原币）；列映射由消费侧负责（口径唯一原则）。
 
 附注/会计政策部分（cn 限）：附注走 ``sys/rptdom`` 域函数
 （``note_index``/``notes_for``，目录键 + 中文名双匹配、period 缺省在脚本
@@ -16,6 +18,8 @@ sys 脚本——与专业版页面一样对上游脚本零依赖。
 """
 
 from __future__ import annotations
+
+import json
 
 _MAX_PERIODS = 12
 """期数上限，与专业版前端默认窗口（n=12）对齐。"""
@@ -39,6 +43,23 @@ def infer_market(symbol: str) -> str:
     if s.isdigit():
         return "cn" if len(s) == 6 else "hk"
     return "us"
+
+
+def build_statement_call_xs(statement: str, symbol: str, years: int, period: str) -> list[str]:
+    """生成调用平台 ``sys/statements/read.xs`` 的 XS 行。
+
+    这是 4.25 起的默认路径：外部 SDK 不再直接发 ``store.query``，
+    而是把参数交给平台脚本，由 trusted catalog 求值域读取。
+    平台脚本返回 ``{ok, annual[], quarter[], source}``。
+    """
+    payload = {
+        "symbol": str(symbol).strip(),
+        "statement": str(statement).strip().lower(),
+        "years": max(1, int(years)),
+        "period": str(period).strip().lower(),
+    }
+    body = json.dumps(payload, ensure_ascii=False, separators=(", ", ": "))
+    return [f'return ARGS({body}, xs.call("sys/statements/read.xs"))']
 
 
 def build_statement_xs(catalog: str, symbol: str, years: int, period: str) -> list[str]:
@@ -121,7 +142,7 @@ def build_statement_both_xs(catalog: str, symbol: str, years: int) -> list[str]:
     （键=``年:Q季``）。语义与分别调 ``period="annual"``/``"quarter"`` 等价。
 
     为什么要合并：宽表是季度粒度，quarter 档拉的文档是 annual 档的真子集——
-    两次调用是同一批文档付两遍 store 读取钱（实测约占单表财报成本 1/4）。
+    两次调用是同一批文档付两遍 底层读取成本（实测约占单表财报成本 1/4）。
     annual/quarter 单视图模板（:func:`build_statement_xs`）保持不变，双视图
     只在新入口生效。
     """

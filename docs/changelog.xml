@@ -8,6 +8,19 @@
     <lastBuildDate>Thu, 10 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.30.0 (2026-12-10)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.30.0</link>
+      <guid isPermaLink="false">wmshare:4.30.0</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Changed
+- `cli.statements.balance/income/cashflow/indicators` 改为发送 `ARGS(..., xs.call(&quot;sys/statements/read.xs&quot;))`，由平台脚本在 trusted catalog 内读取 `fin_*` 宽表；外部请求不再直接出现 `store.query`。
+- 保留单票门面拦截（传列表会报错）；返回形状、期次键（`YYYY-Qn`）与 `period=annual|quarter|both` 语义不变，`both` 仍为单次窗口双视图。
+
+Fixed
+- 适配开放平台 `store` selector 收敛：旧路径在 deny preset 下会返回 403 `POLICY_DENIED / denied_selector`；新路径在标准应用上正常返回三表/指标。
+- 公开接口文档移除 `store` 读取措辞与 raw store 示例，数据来源统一中性化。</description>
+    </item>
+    <item>
       <title>wmshare 4.29.0 (2026-12-10)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.29.0</link>
       <guid isPermaLink="false">wmshare:4.29.0</guid>
@@ -342,14 +355,6 @@ Changed
 - MCP `wmshare_statement` 新 action `ops`（code=域名、period=逗号分隔年份可选）。
 - 目录 `fund.statements.yaml` 1.6.0：两函数合同（params/returns shape/example/ notes 口径警示）；inventory 重抽取 upstream 锚点 f8b93843→4f09656d （440 functions，+2 全为经营域族、经 statements 组合面暴露）。
 - 示例 `examples/42_statements_ops.py`（目录枚举→储量/采购卡读取→NO_ROWS 空态处理）；api_pack 两面实拍样本（ops 600497 储量 20 行 / ops_domains 18 域）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.16.3 (2026-12-05)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.16.3</link>
-      <guid isPermaLink="false">wmshare:4.16.3</guid>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Fixed
-- `docs/swagger.html` 随 openapi 版本号再生入库（4.16.2 携带提交遗漏）。</description>
     </item>
   </channel>
 </rss>

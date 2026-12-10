@@ -8649,7 +8649,7 @@
           }
         ],
         "name": "贵州茅台",
-        "note": "经营分部（IFRS 8 / segments.*）。region/product/business 默认 op_clean；income 为东财 $INCOME_STRU_*（对应 UI tab=segment，≠ 本库全称）。ratio/pct/margin/yoy 为小数；金额单位与指标一致（多为元）。",
+        "note": "经营分部（IFRS 8 / segments.*）。region/product/business 默认 op_clean；income 为第三方 $INCOME_STRU_*（对应 UI tab=segment，≠ 本库全称）。ratio/pct/margin/yoy 为小数；金额单位与指标一致（多为元）。",
         "overview": {
           "max_name": "茅台酒",
           "max_ratio": 0.8626999999999999,

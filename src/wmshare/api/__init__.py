@@ -774,7 +774,7 @@ class KlineApi(_Api):
     def last(self, symbol: str, _raw: bool = False) -> Any:
         """最新一根日 K（dict：date/open/high/low/close/volume/amount/percent），无数据返回 None。
 
-        取 store 最新一行（``kline.query_last`` / ``store.latest``），含当日已入库的日 K；
+        取最新一行（``kline.query_last``），含当日已入库的日 K；
         不受回测锚点截断——需要「锚点内最新一根」请用 ``bars(n=1)``（DataFrame 末行）。
         字段与 ``bars()`` 列一致；``_raw=True`` 时跳过规范化，返回上游原始行
         （字段名不同，含 CreatedAt/sampling 等）。
@@ -2956,9 +2956,9 @@ class StatementsApi(_Api):
         ``report_date`` 对齐。
         """
         _require_single_symbol(symbol, "多票批量暂无对口接口，请控制标的数勿逐票大量循环")
-        from wmshare._stmt_xs import build_statement_both_xs, build_statement_xs, infer_market
+        from wmshare._stmt_xs import build_statement_call_xs, infer_market
 
-        catalog = self._kind_catalog(kind)
+        self._kind_catalog(kind)  # validate kind; catalog no longer leaves the SDK
         years = self._validate_years(years)
         if period not in ("annual", "quarter", "both"):
             raise UsageError(
@@ -2967,9 +2967,13 @@ class StatementsApi(_Api):
                 "替代 annual+quarter 两次调用——quarter 文档是 annual 的真子集，"
                 "两次调用约多付 1/4 财报成本）",
                 code="params") from None
+        xs = build_statement_call_xs(kind, symbol, years, period)
+        rows = self._c.eval_result(xs, symbol=symbol, market=infer_market(symbol))
+        if isinstance(rows, dict) and rows.get("ok") is False:
+            raise UsageError(str(rows.get("error") or "statements 读取失败"), code="statements")
+
+        # 平台脚本统一返回 {ok, annual[], quarter[], source}；单档视图取对应键。
         if period == "both":
-            xs = build_statement_both_xs(catalog, symbol, years)
-            rows = self._c.eval_result(xs, symbol=symbol, market=infer_market(symbol))
             views = rows if isinstance(rows, dict) else {}
             out: dict[str, Any] = {}
             # 2.0 期次键归一：上游键 "2026:Q1" → "2026-Q1"（全库连字符口径）
@@ -2981,15 +2985,16 @@ class StatementsApi(_Api):
                                      for k, v in r["vals"].items()}
                 out[view] = _out(sub)
             return out
-        xs = build_statement_xs(catalog, symbol, years, period)
-        rows = self._c.eval_result(xs, symbol=symbol, market=infer_market(symbol))
+
+        sub = rows.get(period) if isinstance(rows, dict) else rows
+        if not isinstance(sub, list):
+            sub = []
         # 2.0 期次键归一：quarter 档上游键 "2026:Q1" → "2026-Q1"（全库连字符口径）
-        if isinstance(rows, list):
-            for r in rows:
-                if isinstance(r, dict) and isinstance(r.get("vals"), dict):
-                    r["vals"] = {re.sub(r"^(\d{4}):Q(\d)$", r"\1-Q\2", k): v
-                                 for k, v in r["vals"].items()}
-        return _out(rows)
+        for r in sub:
+            if isinstance(r, dict) and isinstance(r.get("vals"), dict):
+                r["vals"] = {re.sub(r"^(\d{4}):Q(\d)$", r"\1-Q\2", k): v
+                             for k, v in r["vals"].items()}
+        return _out(sub)
 
     def balance(self, symbol: str, years: int = 5,
                 period: str = "annual") -> Any:
@@ -2999,13 +3004,13 @@ class StatementsApi(_Api):
         vals: {期次: 值}}``，值=披露原币（CN=元/HK=港币/US=美元）、季度粒度；
         列名不做 CN 口径翻译，科目映射由消费侧按注册表负责。年轴纵比用缺省
         ``"annual"``，季度节奏用 ``"quarter"``；两档都要时传 ``"both"``
-        （同一批季度文档只付一遍 store 读取钱）。利润/现金流/比率速查分别
+        （同一批季度文档只付一遍平台读取成本）。利润/现金流/比率速查分别
         用 ``income()``/``cashflow()``/``indicators()``。单票接口：传列表
-        会被 SDK 拦截报错（多票暂无批量口），勿逐票大量循环。
+        会被 SDK 拦截报错（多票暂无批量口，勿逐票大量循环）。
 
         :param symbol: 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场）
         :param years: 期数 1..12（缺省 5；季报档=总期数）
-        :param period: "annual"（年报档，缺省）| "quarter"（季报全档 Q1..Q4）| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4）
+        :param period: "annual"（年报档，缺省）| "quarter"（季报全档 Q1..Q4）| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 平台读取成本，约省 1/4）
         """
         return self._statement("balance", symbol, years, period)
 
@@ -3024,7 +3029,7 @@ class StatementsApi(_Api):
 
         :param symbol: 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场）
         :param years: 期数 1..12（缺省 5；季报档=总期数）
-        :param period: "annual"（年报档，缺省）| "quarter"（季报全档 Q1..Q4）| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4）
+        :param period: "annual"（年报档，缺省）| "quarter"（季报全档 Q1..Q4）| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 平台读取成本，约省 1/4）
         """
         return self._statement("income", symbol, years, period)
 
@@ -3041,7 +3046,7 @@ class StatementsApi(_Api):
 
         :param symbol: 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场）
         :param years: 期数 1..12（缺省 5；季报档=总期数）
-        :param period: "annual"（年报档，缺省）| "quarter"（季报全档 Q1..Q4）| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4）
+        :param period: "annual"（年报档，缺省）| "quarter"（季报全档 Q1..Q4）| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 平台读取成本，约省 1/4）
         """
         return self._statement("cashflow", symbol, years, period)
 
@@ -3058,7 +3063,7 @@ class StatementsApi(_Api):
 
         :param symbol: 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场）
         :param years: 期数 1..12（缺省 5；季报档=总期数）
-        :param period: "annual"（年报档，缺省）| "quarter"（季报全档 Q1..Q4）| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4）
+        :param period: "annual"（年报档，缺省）| "quarter"（季报全档 Q1..Q4）| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 平台读取成本，约省 1/4）
         """
         return self._statement("indicators", symbol, years, period)
 
