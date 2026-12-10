@@ -2089,7 +2089,7 @@ TTM 聚合（最近四个季度滚动求和）与单期披露值（单位 元（
 | `$VOLUME_DAY` | 当日成交量 | 范围 0…100000000000000.0 |
 
 #### 指标组 公司信息（档案直读）（profile）
-性质注：本组为 ref.info 档案字段的指标化引用，非计算值（raw 透传）
+性质注：本组为公司档案字段的指标化引用，非计算值（原始透传）
 
 | 指标代码 | 中文名 | 量级守护 |
 |---|---|---|
@@ -5125,7 +5125,7 @@ cli.stocks.list()
 
 **使用说明**
 
-- 全表 memo 缓存（12h TTL）：未命中时逐行 ref.info 点查（实测 ~359K EC/7-8s）， 命中后廉价读；新上市/退市最迟半天反映
+- 全表 memo 缓存（12h TTL）：未命中时逐行档案点查（实测 ~359K EC/7-8s）， 命中后廉价读；新上市/退市最迟半天反映
 
 **相关接口**：`cli.stocks.suspend_history` · `cli.stocks.name_history` · `cli.stocks.lifecycle`
 
@@ -9238,7 +9238,7 @@ cli.us_macro.topics()
 
 **使用说明**
 
-- 静态包直读（`xs/data/fred/topics.json`），**零 store 成本**——不知道有哪些 序列时先调它，再按主题取点，避免盲目试 id。
+- **零取数成本**（内置静态主题包，不走数据面）——不知道有哪些序列时先调它，再按主题取点，避免盲目试 id。
 
 **相关接口**：`cli.us_macro.search` · `cli.us_macro.series_meta` · `cli.us_macro.points`
 
@@ -9372,7 +9372,7 @@ cli.us_macro.points(series_id="DGS10", begin="2026-01-01", end="2026-11-30", lim
 - date 升序（旧→新，全库合同）+ 纯 ISO 日期。web 侧的 `fred.series` 是 另一套契约（新→旧、行内 year 是期间码），本域不用它。
 - 空值跳过不补 0：上游 "." 记为 nil，直接不出该点（不是 0）。
 - 数据版本键缓存（最新观测日期入键）：同一序列复跑近零成本，新观测落库自动换键。
-- **单次上限 10000 行**是 store 内核硬顶（实测 DGS10 共 16927 行、DFF 共 26440 行）， 不做客户端跨段拼接——实验证展平 17k 行需 144M EC，比按窗口分两段取贵 128 倍； 更长历史用 `begin`/`end` 分段各取一次。
+- **单次上限 10000 行**是服务端内核硬顶（实测 DGS10 共 16927 行、DFF 共 26440 行）， 不做客户端跨段拼接——实验证展平 17k 行需 144M EC，比按窗口分两段取贵 128 倍； 更长历史用 `begin`/`end` 分段各取一次。
 - **非法日期不再抛异常**：`begin`/`end` 非 YYYY-MM-DD 时视为未提供该端（原来 DATE() 会抛宿主错误 → HTTP 500）。
 - ranges 的 value 界是**跨序列宽界**（只拦量级灾难）：88 条序列单位各异 （百分数到万亿美元），真实量级以 series_meta 的 units 为准。
 
@@ -12606,7 +12606,7 @@ A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位
 | `fred.topics` | 精选主题树 | 原始数据 | L0 | — | ARR · 主题行（topic/name/series）；11 主题合计 88 条序列 | — | 例：`cli.call("fred.topics")`
 | `fred.search` | 精选序列检索 | 原始数据 | L0 | `keyword:string` — 关键词（匹配序列 id / 中文名 / 一句话说明；空串返回全部精选） · `limit:int?` — 返回条数，缺省 20，上限 88 | ARR · 命中行（id/title_zh/blurb_zh/topic）；字段 id:string（序列 id（如 GDP）） / title_zh:string（精选中文名） / blurb_zh:string（精选一句话说明） / topic:string（所属主题 id） | — | 例：`cli.call("fred.search", keyword='GDP', limit=10)`
 | `fred.series_meta` | 序列元信息 | 原始数据 | L0 | `id:string` — 序列 id（如 GDP、UNRATE、DGS10；大写，自动归一） | MAP · 序列元信息；字段 id:string（序列 id） / title:string（原英文标题） / title_zh:string（精选中文名） / blurb_zh:string（精选一句话说明） / units:string（单位（随序列而变：Percent/Billions of Dollars/Thousands of Persons…）） / frequency_short:string（原生频率（Q/M/W/D…）） / release_name:string（所属发布（如 Gross Domestic Product）） / status:string（入库状态（fetched/not_fetched/pre_approval_required…）） / has_data:bool（库里是否有观测（true/false）） / series_url:string（上游序列页 URL） / citation:string（引用要求） / hint:string（无数据时的说明） | — | 例：`cli.call("fred.series_meta", id='GDP')`
-| `fred.points_asc` | 序列点（date 升序） | 原始数据 | L0 | `id:string` — 序列 id（如 GDP、UNRATE、DGS10） · `begin:string?` — 开始日期 YYYY-MM-DD（可空=全历史） · `end:string?` — 结束日期 YYYY-MM-DD（可空） · `limit:int?` — 根数（截最新 N 个点）。两层上限：Client 默认 max_limit=500（要更多须 Client(max_limit=None)），服务端 store 硬顶 10000；更长历史按 begin/end 分段各取一次 | ARR · 点（id/date/value；date 升序，空值已跳过）；字段 id:string（序列 id） / date:string（观测日期 YYYY-MM-DD） / value:float（观测值（单位见 fred.series_meta 的 units）） | 量级界 `value`；不变量 `date_iso` | 例：`cli.call("fred.points_asc", id='GDP', begin='', end='', limit=200)`
+| `fred.points_asc` | 序列点（date 升序） | 原始数据 | L0 | `id:string` — 序列 id（如 GDP、UNRATE、DGS10） · `begin:string?` — 开始日期 YYYY-MM-DD（可空=全历史） · `end:string?` — 结束日期 YYYY-MM-DD（可空） · `limit:int?` — 根数（截最新 N 个点）。两层上限：Client 默认 max_limit=500（要更多须 Client(max_limit=None)），服务端单次硬顶 10000；更长历史按 begin/end 分段各取一次 | ARR · 点（id/date/value；date 升序，空值已跳过）；字段 id:string（序列 id） / date:string（观测日期 YYYY-MM-DD） / value:float（观测值（单位见 fred.series_meta 的 units）） | 量级界 `value`；不变量 `date_iso` | 例：`cli.call("fred.points_asc", id='GDP', begin='', end='', limit=200)`
 | `fred.points` | 折线点（web 读面，新→旧） | 原始数据 | L1 | `id:any`（签名） | ARR · 点 | — | 例：`cli.call("fred.points", id='GDP')`
 | `fred.series` | 已入库包（web 读面） | 原始数据 | L1 | `id:any`（签名） | MAP · 序列包 | — | 例：`cli.call("fred.series", id='GDP')`
 

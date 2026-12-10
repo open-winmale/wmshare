@@ -151,7 +151,7 @@ metric_groups:
       - {code: '$VOLUME_DAY', cn: 当日成交量, range: [0, 1.0e+14]}
   - id: profile
     cn: 公司信息（档案直读）
-    caliber: '性质注：本组为 ref.info 档案字段的指标化引用，非计算值（raw 透传）'
+    caliber: '性质注：本组为公司档案字段的指标化引用，非计算值（原始透传）'
     depends_on: [corp.equity]
     metrics:
       - {code: '$NAME', cn: 编制单位}

@@ -50,7 +50,7 @@ functions:
     # 键位双源：上游 stocks._row() 显式字面量（query.xs:20-31 七键）+ 域 units 台账
     example: 'stocks.query_list()'
     notes:
-      - 全表 memo 缓存（12h TTL）：未命中时逐行 ref.info 点查（实测 ~359K EC/7-8s），
+      - 全表 memo 缓存（12h TTL）：未命中时逐行档案点查（实测 ~359K EC/7-8s），
         命中后廉价读；新上市/退市最迟半天反映
   - name: stocks.industry_list
     cn: 行业目录
