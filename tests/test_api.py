@@ -215,6 +215,8 @@ def test_statements_translation(cli):
     assert '"statement": "balance"' in body_b
     assert '"symbol": "00700"' in body_b
     assert 'xs.call("sys/statements/read.xs")' in body_b
+    cli.statements.indicators("600519", years=2)
+    assert '"statement": "indicator"' in " ".join(last_xs(cli))
     # 平台脚本返回 {annual, quarter}；单档视图取对应键
     cli.session.eval_result = {"ok": True, "annual": [{"k": "X", "vals": {"2024": 1}}],
                                "quarter": []}

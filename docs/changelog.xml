@@ -8,6 +8,14 @@
     <lastBuildDate>Thu, 10 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.31.1 (2026-12-10)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.31.1</link>
+      <guid isPermaLink="false">wmshare:4.31.1</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Fixed
+- `cli.statements.indicators()` 的平台脚本参数改为单数 `indicator`；4.31.0 把 API 复数名直接透传，命中 `statement must be income|balance|cashflow|indicator`。 新增 `test_statements_translation` 断言，避免复数名再次回流。</description>
+    </item>
+    <item>
       <title>wmshare 4.31.0 (2026-12-10)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.31.0</link>
       <guid isPermaLink="false">wmshare:4.31.0</guid>
@@ -346,14 +354,6 @@ Changed
 - `_doc_paragraphs`：`:param` 字段区后的收尾段（首个空行分隔）不再静默丢弃， 恢复进 intro（42 接口曾整段丢失）；`.. note::` 指令前缀剥离。
 - `gen_llms` 预算 532K→590K（when_to_use/boundary 全量料源 + API.md 内联节增长， 实测 578,647B；硬帽 test 同步 600K）。
 - api_pack 预算 1.6M→1.7M（同批料源增长余量）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.17.1 (2026-12-05)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.17.1</link>
-      <guid isPermaLink="false">wmshare:4.17.1</guid>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Fixed
-- `docs/changelog.xml` 随 CHANGELOG 4.17.0 段再生入库。</description>
     </item>
   </channel>
 </rss>

@@ -28028,7 +28028,7 @@
             "body": {
               "symbol": "600519",
               "xs_lines": [
-                "return ARGS({\"symbol\": \"600519\", \"statement\": \"indicators\", \"years\": 3, \"period\": \"annual\"}, xs.call(\"sys/statements/read.xs\"))"
+                "return ARGS({\"symbol\": \"600519\", \"statement\": \"indicator\", \"years\": 3, \"period\": \"annual\"}, xs.call(\"sys/statements/read.xs\"))"
               ],
               "args": {
                 "print.plain": true

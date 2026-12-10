@@ -52,9 +52,12 @@ def build_statement_call_xs(statement: str, symbol: str, years: int, period: str
     而是把参数交给平台脚本，由 trusted catalog 求值域读取。
     平台脚本返回 ``{ok, annual[], quarter[], source}``。
     """
+    stmt = str(statement).strip().lower()
+    # SDK API uses plural `indicators`; platform script uses singular `indicator`.
+    stmt = {"indicators": "indicator"}.get(stmt, stmt)
     payload = {
         "symbol": str(symbol).strip(),
-        "statement": str(statement).strip().lower(),
+        "statement": stmt,
         "years": max(1, int(years)),
         "period": str(period).strip().lower(),
     }

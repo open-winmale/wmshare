@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.31.1] - 2026-12-10
+
+### Fixed
+
+- `cli.statements.indicators()` 的平台脚本参数改为单数 `indicator`；4.31.0
+  把 API 复数名直接透传，命中 `statement must be income|balance|cashflow|indicator`。
+  新增 `test_statements_translation` 断言，避免复数名再次回流。
+
 ## [4.31.0] - 2026-12-10
 
 **statements 全量切平台 `sys/statements` 封装**
