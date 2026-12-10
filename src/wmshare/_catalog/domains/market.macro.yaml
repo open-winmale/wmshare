@@ -176,7 +176,7 @@ functions:
       - {name: field, type: string, required: false, default: share, desc: 取值列（share/rank）}
     returns: {desc: '当周单值（掉榜返回 nil）。源（网易号作者页，疑似已注销）自 2026-09
       起停发，采集任务已暂停；接口保留历史末档，换源后自动续更'}
-    example: 'macro.phone_share("小米", "share")'  # ---- 官方储备（reserve.*，跨命名空间条目；数据在 alt.bssaa cn.currency.reserve.*） ----
+    example: 'macro.phone_share("小米", "share")'  # ---- 官方储备（reserve.*，跨命名空间条目；数据在平台储备指标层） ----
   - name: reserve.list
     when_to_use:
       - "外汇/黄金储备可用序列清单"

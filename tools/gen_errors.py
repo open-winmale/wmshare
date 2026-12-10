@@ -89,6 +89,8 @@ MEANINGS: dict[str, tuple[str, str, str, str]] = {
                   "核对换算声明；逃生口 `_raw=True` / `_units=\"native\"`"),
     "response": ("data", "上游响应形态异常（非预期 JSON/结构）", "是",
                  "重试一次；持续失败贴原始响应反馈"),
+    "statements": ("data", "平台 statements 封装返回错误（参数或数据不可用）", "否",
+                    "检查 symbol/期数与市场；按返回 error 修正"),
     # 环境与凭证
     "config": ("env", "客户端构造参数或凭证配置错误", "否", "按消息修正配置"),
     "credential_mode": ("env", "凭证文件权限过宽且开启严格模式", "否", "`chmod 600` 后重试"),

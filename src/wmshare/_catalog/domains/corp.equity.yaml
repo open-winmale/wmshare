@@ -236,7 +236,7 @@ functions:
             - {name: trade_date, type: string, cn: 持股数据日期（YYYY-MM-DD）, optional: true}
   - {name: equity.query_national_team, cn: 国家队持股, layer: L0, normalize_with: equity.fmt_national_team, units: {shares_ratio: percent, shares_ratio_change: percent}, ranges: {shares_ratio: [0, 1], shares_ratio_change: [-1, 1]}}
   # ---- 治理事件 ----
-  # 2026-12-03 修 ×100 错标：源 cn.bssaa/gdyjxsjj 清洗时已过 common_scale
+  # 2026-12-03 修 ×100 错标：源侧清洗时已过 common_scale
   # (TOTAL_SHARES_RATIO / UNLIMITED_A_SHARES_RATIO ×0.01)，库内本来就是小数。
   # 目录原声明 units.percent 会再除 100——001389 2027-04-02 批真值 57.55%，
   # 曾被换算成 0.5755% 返回（unlimited 178.57% → 1.7857%）。
@@ -294,7 +294,7 @@ functions:
       - {name: sym, type: string, required: true, desc: 股票代码}
       - {name: limit, type: int, required: false, default: 40, desc: 返回前 N 大（按新增上市股份降序）}
     notes:
-      - '**limit 必须由 SDK/脚本侧切片**：store.query 的 limit 对该源不生效（2026-12-03 实测 cap=60 仍回 6133 行）——源是 LIST 形态，limit 只约束季度文档数、unwrap 后不约束数组元素数'
+      - '**limit 必须由 SDK/脚本侧切片**：底层读取的 limit 对该源不生效（2026-12-03 实测 cap=60 仍回 6133 行）——源是 LIST 形态，limit 只约束季度文档数、unwrap 后不约束数组元素数'
       - '该源单票可到数千行（网下配售获配对象逐个账户一行：公募产品/社保组合/年金/保险资管），300910 实测 6133 行'
       - '源端 sortColumns=ADD_LISTING_SHARES 降序，返回的头部即前 N 大股东，不再排序'
       - '只展示前 N 大，不是完整名单——truncated=true 时务必标「前 N 大」'

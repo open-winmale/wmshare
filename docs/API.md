@@ -2815,7 +2815,7 @@ cli.holdertrade.by_date(ann_date="2026-11-27", limit=10)
 - 大股东/高管买卖时点复盘
 - 减持计划执行跟踪
 
-**边界**：按 date 升序；limit 上限 200（SDK 同帽预检）；读 BSSAA 清洗分档（与专业版页同源、按公告日降序直读），最新公告行以清洗落档为准——采集刚落库未清洗时单票面短暂滞后（当日批处理链内收敛，by_date 读 raw 无此窗）；全市场单日榜用 by_date。
+**边界**：按 date 升序；limit 上限 200（SDK 同帽预检）；读平台清洗分档（与专业版页同源、按公告日降序直读），最新公告行以清洗落档为准——采集刚落库未清洗时单票面短暂滞后（当日批处理链内收敛，by_date 读 raw 无此窗）；全市场单日榜用 by_date。
 
 **输入参数**
 
@@ -2848,7 +2848,7 @@ cli.holdertrade.by_symbol("600519", limit=10)
 
 **使用说明**
 
-- 读清洗分档直读（2026-12-08 v2 起，raw 全市场档扫描 5.4万~8.3万 EC/百行 → BSSAA 61 EC/百行）；缓存键带清洗档最新公告日（清洗落档即换键，历史只增不改）
+- 读清洗分档直读（2026-12-08 v2 起，raw 全市场档扫描 5.4万~8.3万 EC/百行 → 平台清洗档 61 EC/百行）；缓存键带清洗档最新公告日（清洗落档即换键，历史只增不改）
 
 **相关接口**：`cli.holdertrade.by_date`
 
@@ -5592,13 +5592,13 @@ cli.statements.audit("600519")
 
 **`cli.statements.balance`** — 资产负债表（fin_balance 宽表；cn/hk/us）→ DataFrame（k=科目原文，vals=各期值）。
 
-资产结构/杠杆/流动性分析场景：行 `{k: 披露科目原文, cn: 同名, vals: {期次: 值}}`，值=披露原币（CN=元/HK=港币/US=美元）、季度粒度； 列名不做 CN 口径翻译，科目映射由消费侧按注册表负责。年轴纵比用缺省 `"annual"`，季度节奏用 `"quarter"`；两档都要时传 `"both"` （同一批季度文档只付一遍 store 读取钱）。利润/现金流/比率速查分别 用 `income()`/`cashflow()`/`indicators()`。单票接口：传列表 会被 SDK 拦截报错（多票暂无批量口），勿逐票大量循环。
+资产结构/杠杆/流动性分析场景：行 `{k: 披露科目原文, cn: 同名, vals: {期次: 值}}`，值=披露原币（CN=元/HK=港币/US=美元）、季度粒度； 列名不做 CN 口径翻译，科目映射由消费侧按注册表负责。年轴纵比用缺省 `"annual"`，季度节奏用 `"quarter"`；两档都要时传 `"both"` （同一批季度文档只付一遍平台读取成本）。利润/现金流/比率速查分别 用 `income()`/`cashflow()`/`indicators()`。单票接口：传列表 会被 SDK 拦截报错（多票暂无批量口，勿逐票大量循环）。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场） |
 | `years` | integer | 否 | `5` | 期数 1..12（缺省 5；季报档=总期数） |
-| `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）\| "quarter"（季报全档 Q1..Q4）\| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4） |
+| `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）\| "quarter"（季报全档 Q1..Q4）\| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 平台读取成本，约省 1/4） |
 
 **`cli.statements.cashflow`** — 现金流量表（fin_cashflow 宽表；cn/hk/us）→ DataFrame（k=科目原文，vals=各期值）。
 
@@ -5608,7 +5608,7 @@ cli.statements.audit("600519")
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场） |
 | `years` | integer | 否 | `5` | 期数 1..12（缺省 5；季报档=总期数） |
-| `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）\| "quarter"（季报全档 Q1..Q4）\| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4） |
+| `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）\| "quarter"（季报全档 Q1..Q4）\| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 平台读取成本，约省 1/4） |
 
 **`cli.statements.income`** — 利润表（fin_income 宽表；cn/hk/us）→ DataFrame（k=科目原文，vals=各期值）。
 
@@ -5618,7 +5618,7 @@ cli.statements.audit("600519")
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场） |
 | `years` | integer | 否 | `5` | 期数 1..12（缺省 5；季报档=总期数） |
-| `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）\| "quarter"（季报全档 Q1..Q4）\| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4） |
+| `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）\| "quarter"（季报全档 Q1..Q4）\| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 平台读取成本，约省 1/4） |
 
 **`cli.statements.indicators`** — 主要指标（fin_indicator 宽表；cn/hk/us）→ DataFrame（k=指标原文，vals=各期值）。
 
@@ -5628,7 +5628,7 @@ cli.statements.audit("600519")
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场） |
 | `years` | integer | 否 | `5` | 期数 1..12（缺省 5；季报档=总期数） |
-| `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）\| "quarter"（季报全档 Q1..Q4）\| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 store 读取钱，约省 1/4） |
+| `period` | string | 否 | `'annual'` | "annual"（年报档，缺省）\| "quarter"（季报全档 Q1..Q4）\| "both"（单次窗口双视图，返回 {"annual", "quarter"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 平台读取成本，约省 1/4） |
 
 **`cli.statements.notes`** — 财报附注明细：某科目某报告期的已提取附注（A 股）→ dict。
 
@@ -9492,7 +9492,7 @@ cli.equity.query_release_holders("300910", limit=5)
 
 **使用说明**
 
-- **limit 必须由 SDK/脚本侧切片**：store.query 的 limit 对该源不生效（2026-12-03 实测 cap=60 仍回 6133 行）——源是 LIST 形态，limit 只约束季度文档数、unwrap 后不约束数组元素数
+- **limit 必须由 SDK/脚本侧切片**：底层读取的 limit 对该源不生效（2026-12-03 实测 cap=60 仍回 6133 行）——源是 LIST 形态，limit 只约束季度文档数、unwrap 后不约束数组元素数
 - 该源单票可到数千行（网下配售获配对象逐个账户一行：公募产品/社保组合/年金/保险资管），300910 实测 6133 行
 - 源端 sortColumns=ADD_LISTING_SHARES 降序，返回的头部即前 N 大股东，不再排序
 - 只展示前 N 大，不是完整名单——truncated=true 时务必标「前 N 大」
@@ -12119,6 +12119,7 @@ A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位
 - opts.scope = 合并(默认) \| 母公司；opts.n 期数（默认 5，年报降序）；opts.years 年份数组（如 [2024,2023]）
 - 新旧会计准则口径适配在平台内部层完成，本域输出已归一
 - 可见性（2026-12-09 起）：rptdom.* 为公开目录面（cli.rptdom.* 属性直达、 cat.search/docs 收录）；提取域口径与 cli.statements 认证三表口径分离， 深研/as-reported 场景用本域，认证合并口径用 cli.statements
+- 可用性注记：目录函数族面向平台内部页面（平台内部宽表 LIST 投影，合并/母公司 口径与溯源列）；SDK 对外报表（cli.statements 三加一）读取全市场宽表 fin_income / fin_balance / fin_cashflow / fin_indicator（季度粒度、披露 原币、列名=披露科目原文），经平台 sys/statements 封装读取，不经本目录函数
 - 科目口径治理：三面键名（composite 宽表 camelCase / rptdom snake_case / 树视图+附注 UPPER 码族）的映射与单位分类统一登记在 _catalog/statements_fields.yaml（科目注册表），治理契约见 docs/STATEMENTS_GOVERNANCE.md；composite 行键本身不翻译，映射由消费侧 按注册表负责
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
@@ -12552,7 +12553,7 @@ A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位
 #### 美宏观（`market.us_macro`）
 
 **性质**：原始数据 · **版本**：1.0.0  
-美国宏观序列（精选 88 条 × 11 主题，随上游日更/月更/季更落库）。 读面是「主题树 → 检索 → 元信息 → 升序点序列」四件：单位随序列而变 （Percent / Billions of Dollars / Thousands of Persons…），必须读 `fred.series_meta().units` 再解读数值，本域**不提供统一单位声明**。 与 market.macro 的区别：后者是国产宏观指标码（$CPI/$GDP 走 alt.bssaa 指标层、 单位已归一），本域是美元口径的原始观测序列，两者数据源与口径都不同，勿混。
+美国宏观序列（精选 88 条 × 11 主题，随上游日更/月更/季更落库）。 读面是「主题树 → 检索 → 元信息 → 升序点序列」四件：单位随序列而变 （Percent / Billions of Dollars / Thousands of Persons…），必须读 `fred.series_meta().units` 再解读数值，本域**不提供统一单位声明**。 与 market.macro 的区别：后者是国产宏观指标码（$CPI/$GDP 走平台指标层、 单位已归一），本域是美元口径的原始观测序列，两者数据源与口径都不同，勿混。
 数据来源：外部宏观数据源。
 单位口径：date=YYYY-MM-DD。
 - 序列在 `eco.macro / fred.LIST.{id}`，按原生频率切片落库（list[] 是该切片观测）； 精选范围 = `xs/data/fred/topics.json` 的 11 主题 × 88 条，**不是**上游全量目录 （约 85 万行），检索只在这 88 条内做——精选即产品口径，也避免万级扫描成本。
