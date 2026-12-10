@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——461 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——459 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -366,6 +366,8 @@ def _covers_dates(left: Any, right: Any) -> bool:
 REMOVED_STUBS = {
     ("segments", "products"),
     ("segments", "business"),
+    ("segments", "region"),
+    ("segments", "income"),
     ("moneyflow", "last"),
     ("margin", "latest"),
 }
@@ -3355,10 +3357,11 @@ class SegmentsApi(_Api):
     tr, cost, margin, ratio, total}``：收入/成本为**元**，毛利率与占比为
     **小数**（margin = (tr-cost)/tr，0.332 = 33.2%）。数据来自定期报告分部披露
     的平台清洗归一（clean 口径优先）；各维披露覆盖度先用 coverage() 探明。
-    ``products``/``business`` 单期面已于 4.25.0 移除（重叠收缩，见 COMPATIBILITY
-    §3.5）——单期截面用 ``history(dimension=..., n=1, sampling="quarter")``。
+    ``products``/``business``（4.25.0）与 ``region``/``income``（4.29.0）单期面
+    已移除（重叠收缩，见 COMPATIBILITY §3.5）——单期截面用
+    ``history(dimension=..., n=1, sampling="quarter")``。
 
-    :param source: "clean"（默认，清洗归一）或 "raw"（披露明细）（region/snapshot）
+    :param source: "clean"（默认，清洗归一）或 "raw"（披露明细）（snapshot）
     """
 
     def products(self, symbol: str, source: str = "clean", limit: int = 20) -> Any:
@@ -3380,29 +3383,30 @@ class SegmentsApi(_Api):
             code="removed")
 
     def region(self, symbol: str, source: str = "clean", limit: int = 20) -> Any:
-        """境内外分部。clean 口径返回 MAP（domestic/overseas 各含 tr/pct/margin/yoy），
-        source="raw" 返回披露明细 ARR；无分部披露时为 None。
-        分地区多期明细（per_stock 口径，含总行/抵销等披露原行）用 ``history(dimension="region")``。"""
-        return _out(self._c.call("segments.query_region", sym=symbol, opts={"source": source, "limit": limit}, ))
+        """已移除（4.29.0 重叠收缩，COMPATIBILITY §3.5）。"""
+        raise UsageError(
+            "segments.region 已在 4.29.0 移除（单期境内外聚合随面收缩）："
+            "分地区明细用 segments.history(symbol, dimension=\"region\", n=1, "
+            "sampling=\"quarter\")——行含 period/end_date 期次锚点；历史各期去掉 "
+            "n=1 或用 years=。境内外占比在明细行按披露名目归桶（同口径标签块仍可 "
+            "从 segments.snapshot() 取）。",
+            code="removed")
 
     def income(self, symbol: str, limit: int = 20) -> Any:
-        """主营标签占比（name + ratio 小数；tr/cost 恒 0，margin 为 None）。
-
-        收入构成速览/主营标签权重场景：本维只给占比（``ratio`` 小数），
-        ``tr``/``cost`` 恒 0、``margin`` 为 ``None``——要金额与毛利率用
-        ``history(dimension="business"/"products")``。指标层的 ``revenue_mix``
-        指标组是本维的指标化引用（同为占比口径）。本维为最新标签快照、
-        无报告期维度。
-        """
-        return _out(self._c.call("segments.query_income", sym=symbol, opts={"limit": limit}, ))
+        """已移除（4.29.0 重叠收缩，COMPATIBILITY §3.5）。"""
+        raise UsageError(
+            "segments.income 已在 4.29.0 移除（上游主营标签为 symbol 快照、无报告期"
+            "维度）：同口径标签行用 segments.snapshot(symbol)[\"income\"]；指标层 "
+            "revenue_mix 指标组是同口径的指标化引用。",
+            code="removed")
 
     def snapshot(self, symbol: str, source: str = "clean") -> Any:
         """四维合并快照：{overview, income, region, product, business, coverage}。
 
         个股主营概览页/成稿一次取全的场景：单次请求返回主营标签、境内外、
-        产品、业务四维行与覆盖度块，各维行结构与单维门面一致（tr/cost=元、
-        margin/ratio 小数）。只要某一维用单维方法（``history(dimension=...)``/
-        ``income()``/``region()``）更省。
+        产品、业务四维行与覆盖度块（tr/cost=元、margin/ratio 小数）。要某一维的
+        多期序列用 ``history(dimension=...)``；主营标签块（income）仅本面承载
+        （4.29.0 起单维 income 面已移除）。
         """
         return _out(self._c.call("segments.snapshot", sym=symbol, opts={"source": source}, ))
 
@@ -7903,8 +7907,6 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("fundamentals", "sw", "returns", "行业内收益率比较", "sw.returns"),
     ("fundamentals", "sw", "efficiency", "行业内人效比较", "sw.efficiency"),
     ("fundamentals", "sw", "dividend", "行业内股息比较", "sw.dividend"),
-    ("fundamentals", "segments", "region", "境内外分部", "segments.query_region"),
-    ("fundamentals", "segments", "income", "主营标签占比", "segments.query_income"),
     ("fundamentals", "segments", "snapshot", "分部截面快照", "segments.snapshot"),
     ("fundamentals", "segments", "coverage", "分部披露覆盖度", "segments.coverage"),
     ("fundamentals", "segments", "periods", "分部可用报告期", "segments.list_sas"),
@@ -8281,8 +8283,6 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("statements", "notes"): "三大报表",
     ("statements", "notes_index"): "三大报表",
     ("statements", "policies"): "三大报表",
-    ("segments", "region"): "经营分部",
-    ("segments", "income"): "经营分部",
     ("segments", "snapshot"): "经营分部",
     ("segments", "coverage"): "经营分部",
     ("segments", "periods"): "经营分部",

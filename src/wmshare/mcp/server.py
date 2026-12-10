@@ -37,7 +37,7 @@ StatementAction = Literal[
     "notes", "notes_index", "policies", "ops",
 ]
 SegmentAction = Literal[
-    "region", "income", "coverage", "periods", "snapshot", "history",
+    "coverage", "periods", "snapshot", "history",
 ]
 DividendAction = Literal[
     "history", "last", "dps", "yield_ttm", "payout_ttm", "window_stats",
@@ -402,7 +402,7 @@ def build_server(runtime: MCPRuntime | None = None) -> FastMCP:
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """取经营分部的业务、产品、区域、收入、覆盖期、期间、四维快照或多期序列。
+        """取经营分部的覆盖度、可用报告期、四维快照或多期序列。
 
         多票批量走 wmshare_batch(function='segments.snapshot', symbols=[...])；勿逐票循环本工具。"""
         return tools.segments(rt, action, symbol=symbol, market=market,

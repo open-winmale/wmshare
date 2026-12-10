@@ -109,8 +109,12 @@ INCLUDED_NS = frozenset({
     "sw",
     # 4.29：专业版补口第二期（sys/financing 融资事件三面 fund.financing 域、
     # sys/limitlist 涨停梯队两面随 limitlist 登记入库——目录已登记面，
-    # 白名单补录修复 in_scope 暴露面门禁）
+    # 白名单补录修复 in_scope 暴露面门禁；2026-12-10 教训：收编新面时本白名单
+    # 与上游域 manifest.json 必须同车，漏了当时不红、干净重提 inventory 才爆）
     "financing",
+    # 4.29.0：涨跌停/炸板榜（sys/limitlist by_date/by_symbol 直读，DEFERRED 待收编面——
+    # 数据面实况见 BACKLOG：实有仅近 3 个交易日，回补未执行前不进 SDK 目录，
+    # 但注解已在部署树 main，inventory 须如实收录以保 DEFERRED 账实一致）
     "limitlist",
 })
 # rptdom 放行面：三表透视族 + 4.5 附注提取三函数（note_index/notes_for/note_stmt_values，

@@ -600,7 +600,7 @@
       "post": {
         "operationId": "kline_min_bars",
         "summary": "历史分钟分时（seal 档 + CN 最近 5 日 OHLC/缺口回补；cn/hk/us/指数/转债）。",
-        "description": "返回 ``{trading_day, updated_at, bar_n, bars}``；bars 每桶、``t/hm/open/high/low/close/volume/amount/volume_delta/amount_delta/quality/n/source``、——收盘档桶数 CN 241 / HK ≈331（半日市减半）/ US ≈391（跨北京午夜连续、会话）。仅 **CN** 最近 5 个交易日会按需回补精确 OHLC/缺口（公开 1m 源优先），、``quality=exact/repaired``；更早档与 **HK/US 全档**只有 seal 档、``quality=sealed``（close + 累计量额，不伪造 OHLC），行情源出口恢复后再开港美回补。、``volume/amount`` 为当日**累计**，分钟增量用 ``volume_delta/amount_delta``、或相邻行差分。、落库链（盘后 seal）：CN 15:40（2026-11-28 起累积）/ HK 16:40 /、US 凌晨 05:40（2026-12 起；US 的 ``day`` = 刚结束的美股交易日）。、读窗口 120 自然日（raw 与 V2 保留 120 天）；``day`` 早于上线日或无档返回、``[]``。``day`` 缺省 = 最新已 seal 交易日。EC 保护：服务端 bars 原样、直出 + memo 缓存（冷读一档、复跑趋零）；分钟线无原生批量口，多票确需用、``cli.batch_iter(\"kline.query_min_bars\", codes)`` 分批落盘，按需取数勿全市场、横扫。历史/当日分工：当日实时请用 ``min1``。、底层目录函数 `kline.query_min_bars`。SDK 调用：`cli.kline.min_bars(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "返回 ``{trading_day, updated_at, bar_n, bars}``；bars 每桶、``t/hm/open/high/low/close/volume/amount/volume_delta/amount_delta/quality/n/source``、——收盘档桶数 CN 241 / HK ≈331（半日市减半）/ US ≈391（跨北京午夜连续、会话）。仅 **CN** 最近 5 个交易日会按需回补精确 OHLC/缺口（公开 1m 源优先），、``quality=exact/repaired``；更早档与 **HK/US 全档**只有 seal 档、``quality=sealed``（close + 累计量额，不伪造 OHLC），行情源出口恢复后再开港美回补。、``volume/amount`` 为当日**累计**，分钟增量用 ``volume_delta/amount_delta``、或相邻行差分。、落库链（盘后 seal）：CN 15:40（2026-11-28 起累积）/ HK 16:40 /、US 凌晨 05:40（2026-12 起；US 的 ``day`` = 刚结束的美股交易日）。、读窗口 120 自然日（raw 与 V2 保留 120 天）；``day`` 早于上线日或无档返回、``[]``。``day`` 缺省 = 最新已 seal 交易日。EC 保护：服务端 bars 原样、直出 + memo 缓存（冷读一档、复跑趋零）；全市场遍历请逐票发起。历史/当日、分工：当日实时请用 ``min1``。、底层目录函数 `kline.query_min_bars`。SDK 调用：`cli.kline.min_bars(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -8679,175 +8679,11 @@
         }
       }
     },
-    "/segments/region": {
-      "post": {
-        "operationId": "segments_region",
-        "summary": "境内外分部。clean 口径返回 MAP（domestic/overseas 各含 tr/pct/margin/yoy），",
-        "description": "source=\"raw\" 返回披露明细 ARR；无分部披露时为 None。、分地区多期明细（per_stock 口径，含总行/抵销等披露原行）用 ``history(dimension=\"region\")``。、底层目录函数 `segments.query_region`。SDK 调用：`cli.segments.region(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
-        "tags": [
-          "财务基本面"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "symbol": {
-                    "type": "string"
-                  },
-                  "source": {
-                    "type": "string",
-                    "description": "\"clean\"（默认，清洗归一）或 \"raw\"（披露明细）（region/snapshot）"
-                  },
-                  "limit": {
-                    "type": "integer"
-                  }
-                },
-                "required": [
-                  "symbol"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "调用成功",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "description": "境内外分部",
-                  "type": "object",
-                  "properties": {
-                    "source": {
-                      "type": "string",
-                      "description": "口径标识"
-                    },
-                    "report_sas": {
-                      "type": "string",
-                      "description": "报告期"
-                    },
-                    "domestic": {
-                      "description": "境内分部"
-                    },
-                    "overseas": {
-                      "description": "境外分部"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "x-wmshare-guards": {
-          "ranges": {
-            "tr": [
-              -10000000000000.0,
-              10000000000000.0
-            ],
-            "pct": [
-              0,
-              1
-            ],
-            "margin": [
-              -10,
-              10
-            ],
-            "yoy": [
-              -1,
-              100
-            ]
-          }
-        }
-      }
-    },
-    "/segments/income": {
-      "post": {
-        "operationId": "segments_income",
-        "summary": "主营标签占比（name + ratio 小数；tr/cost 恒 0，margin 为 None）。",
-        "description": "收入构成速览/主营标签权重场景：本维只给占比（``ratio`` 小数），、``tr``/``cost`` 恒 0、``margin`` 为 ``None``——要金额与毛利率用、``history(dimension=\"business\"/\"products\")``。指标层的 ``revenue_mix``、指标组是本维的指标化引用（同为占比口径）。本维为最新标签快照、、无报告期维度。、底层目录函数 `segments.query_income`。SDK 调用：`cli.segments.income(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
-        "tags": [
-          "财务基本面"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "symbol": {
-                    "type": "string"
-                  },
-                  "limit": {
-                    "type": "integer"
-                  }
-                },
-                "required": [
-                  "symbol"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "调用成功",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "name": {
-                        "type": "string",
-                        "description": "分部名称"
-                      },
-                      "tr": {
-                        "type": "number",
-                        "description": "收入（元）"
-                      },
-                      "tr_text": {
-                        "type": "string",
-                        "description": "收入展示串"
-                      },
-                      "cost": {
-                        "type": "number",
-                        "description": "成本（元）"
-                      },
-                      "margin": {
-                        "type": "number",
-                        "description": "毛利率（小数）"
-                      },
-                      "ratio": {
-                        "type": "number",
-                        "description": "占比（小数，income 维填充）"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "x-wmshare-guards": {
-          "ranges": {
-            "ratio": [
-              0,
-              1
-            ]
-          }
-        }
-      }
-    },
     "/segments/snapshot": {
       "post": {
         "operationId": "segments_snapshot",
         "summary": "四维合并快照：{overview, income, region, product, business, coverage}。",
-        "description": "个股主营概览页/成稿一次取全的场景：单次请求返回主营标签、境内外、、产品、业务四维行与覆盖度块，各维行结构与单维门面一致（tr/cost=元、、margin/ratio 小数）。只要某一维用单维方法（``history(dimension=...)``/、``income()``/``region()``）更省。、底层目录函数 `segments.snapshot`。SDK 调用：`cli.segments.snapshot(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "个股主营概览页/成稿一次取全的场景：单次请求返回主营标签、境内外、、产品、业务四维行与覆盖度块（tr/cost=元、margin/ratio 小数）。要某一维的、多期序列用 ``history(dimension=...)``；主营标签块（income）仅本面承载、（4.29.0 起单维 income 面已移除）。、底层目录函数 `segments.snapshot`。SDK 调用：`cli.segments.snapshot(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "财务基本面"
         ],
@@ -8863,7 +8699,7 @@
                   },
                   "source": {
                     "type": "string",
-                    "description": "\"clean\"（默认，清洗归一）或 \"raw\"（披露明细）（region/snapshot）"
+                    "description": "\"clean\"（默认，清洗归一）或 \"raw\"（披露明细）（snapshot）"
                   }
                 },
                 "required": [
@@ -10765,7 +10601,7 @@
                       "description": "发行数量（股）"
                     },
                     "issue_price": {
-                      "description": "发行价格（元；SDK 门面由上游裸键 price 映射）"
+                      "description": "发行价格（元）"
                     },
                     "dividend_rate": {
                       "description": "票面股息率（小数）"

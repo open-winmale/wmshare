@@ -33,9 +33,10 @@ _COST_NONE_DEBT = frozenset({
     "index.members", "index.weights", "index.valuation", "index.universe_keys", "stocks.list",
     "stocks.industries", "stocks.industry_members", "gold.symbols", "gold.bars", "gold.query_bars", "statements.audit",
     "indicator.get", "indicator.metrics", "indicator.basic", "indicator.financials",
-    # margin.latest / segments.products / segments.business 已于 4.25.0 移除
+    # margin.latest / segments.products / segments.business 已于 4.25.0、
+    # segments.region / segments.income 已于 4.29.0 移除
     # （重叠收缩，COMPATIBILITY §3.5），随删出账
-    "segments.region", "segments.income", "segments.snapshot", "segments.coverage", "segments.periods", "estimates.query_forecast",
+    "segments.snapshot", "segments.coverage", "segments.periods", "estimates.query_forecast",
     "estimates.query_forecast_detail", "estimates.query_rating", "notice.list", "notice.recent", "notice.by_category",
     "notice.find", "notice.on_date", "notice.read_text", "notice.has_buyback", "notice.has_reduction", "filings.list",
     "filings.latest", "forecast.yjyg", "forecast.yjyg_latest", "forecast.yjkb", "forecast.yjkb_latest", "forecast.disclosure_history",

@@ -730,19 +730,15 @@ def segments(
     output: str = "sample",
     max_rows: int = MAX_ROWS,
 ) -> dict[str, Any]:
-    """Fetch region/income/coverage/period/snapshot/history segment views."""
+    """Fetch coverage/period/snapshot/history segment views."""
     if action not in SEGMENT_ACTIONS:
         raise ValueError(f"action 只支持 {'/'.join(SEGMENT_ACTIONS)}")
-    if action in {"region", "income", "snapshot"}:
+    if action == "snapshot":
         limit = _optional_limit(limit)
     selected_market = _market(market or runtime.market)
     cli = runtime.client(market)
     symbol_value = _symbol(action, symbol, allow_empty=False)
-    if action == "region":
-        data = cli.segments.region(symbol_value, source=source, limit=limit)
-    elif action == "income":
-        data = cli.segments.income(symbol_value, limit=limit)
-    elif action == "snapshot":
+    if action == "snapshot":
         data = cli.segments.snapshot(symbol_value, source=source)
     elif action == "coverage":
         data = cli.segments.coverage(symbol_value)

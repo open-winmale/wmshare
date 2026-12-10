@@ -48,6 +48,11 @@ INTERNAL_HELPERS = {
     # margin.latest 同批移除（与 margin.query 字段重叠），store_latest 薄壳保留 internal。
     "segments.query_products",
     "segments.query_business",
+    # 4.29.0 同款收缩：segments.region/income SDK 公开面移除（境内外聚合随面收缩/
+    # 标签快照无期次维度），script 函数保留（snapshot 地区/标签维内部后端），
+    # 上游注解标 internal。
+    "segments.query_region",
+    "segments.query_income",
     "margin.latest",
     "segments.clamp_limit",
     "segments.dim_to_ui_tab",

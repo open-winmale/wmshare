@@ -1,5 +1,5 @@
 id: fund.segments
-version: 1.2.0
+version: 1.3.0
 cn: 经营分部
 kind: raw
 category: fundamentals
@@ -15,16 +15,16 @@ units:
 requires: {path: sys/segments/init.xs, preloaded: false}
 notes:
   - 可用性：仅 A 股（定期报告分部披露）
-  - 'query_products/query_business 于 4.25.0 移除（重叠收缩，COMPATIBILITY §3.5）：
-    script 侧同名函数保留（snapshot 内部后端）；单期截面用 history(dim, n=1, sampling="quarter")'
+  - 'query_products/query_business 于 4.25.0 移除、query_region/query_income 于
+    4.29.0 移除（重叠收缩，COMPATIBILITY §3.5）：script 侧同名函数保留（snapshot
+    内部后端）；单期截面用 history(dim, n=1, sampling="quarter")；主营标签块与
+    境内外聚合仍可从 snapshot 取'
   - '行结构 {name, tr, tr_text, cost, margin, ratio}；margin = (tr - cost) / tr（小数），
     cost 缺失时为 nil；ratio 仅 income 维填充占比、其余维为 0 占位'
-  - 'query_region 双形态：opts.source=clean（默认）返回 MAP {domestic, overseas, report_sas}，
-    source=raw 返回披露明细 ARR；无数据时返回 nil'
   - 各维可用报告期不同（coverage/list_sas 可查）；products 维在部分公司为空
   - '多期序列用 history（business/products/region 三维，按报告期出行、带 period/end_date/
     report_type/source 判别列）；单期截面用 history(dim, n=1, sampling="quarter")。
-    income 维无历史（symbol 快照）'
+    income 维无历史（symbol 快照），标签行仅 snapshot 承载'
   - 'cost 可为负：分部间抵销/内部交易抵消是真实披露口径（2026-12-08 实测
     601398 region -2,200 万、600028 products -1.37 万亿），ranges 下限 -1e13'
   - 'margin=(tr-cost)/tr 在 cost 为负时可>1（601398 region 实测 1.3377），
@@ -33,74 +33,6 @@ notes:
     （600585 region 实测 1.2775）；history 维给 [-10,10] 宽松界（实测最大 1.2775），仍可拦百分数混入（如 127.75）'
   - 脚本原生输出即基础单位（元/小数），SDK 不做换算，仅做量级守护
 functions:
-  - name: segments.query_income
-    when_to_use:
-      - "主营标签占比（行业归类）"
-      - "主营构成占比速览"
-      - "行业归属校验"
-    boundary: "固定标签口径（source 不适用）；tr/cost 恒 0、margin 为 None——只取占比列。"
-    cn: 主营标签占比
-    kind: raw
-    layer: L0
-    params:
-      - {name: sym, type: string, required: true}
-      - {name: opts, type: object, required: false, desc: '{limit: 条数}（source 不适用，固定标签口径）'}
-    returns:
-      desc: ARR · 分部行（name + ratio 占比，小数；tr/cost 为 nil——主营标签仅披露占比）
-      shape:
-        kind: array
-        items:
-          kind: object
-          cn: 分部行
-          fields:
-            - {name: name, type: string, cn: 分部名称}
-            - {name: tr, type: float64, cn: 收入（元）, optional: true}
-            - {name: tr_text, type: string, cn: 收入展示串, optional: true}
-            - {name: cost, type: float64, cn: 成本（元）, optional: true}
-            - {name: margin, type: float64, cn: 毛利率（小数）, optional: true}
-            - {name: ratio, type: float64, cn: 占比（小数，income 维填充）, optional: true}
-
-    example: 'segments.query_income("600519", {})'
-    ranges: {ratio: [0, 1]}
-  - name: segments.query_region
-    when_to_use:
-      - "境内外收入拆分"
-      - "海外收入占比分析"
-      - "地缘敞口（内外销结构）"
-    boundary: "clean 口径返回 MAP（domestic/overseas 各含 tr/pct/margin/yoy）；raw 口径为行表；披露缺失返回空。"
-    cn: 地区/境内外分部
-    kind: raw
-    layer: L0
-    params:
-      - {name: sym, type: string, required: true}
-      - {name: opts, type: object, required: false, desc: '{source: clean|raw, limit: 条数}'}
-    returns:
-      desc: MAP · clean 口径 {domestic, overseas, report_sas}（境内/外 各含 tr/pct/margin/yoy）；
-        raw 返回 ARR 明细；无数据 nil
-      shape:
-        kind: object
-        cn: 境内外分部
-        fields:
-          - {name: source, type: string, cn: 口径标识}
-          - {name: report_sas, type: string, cn: 报告期}
-          - name: domestic
-            type: object
-            cn: 境内分部
-            fields:
-              - {name: tr, type: float64, cn: 收入（元）}
-              - {name: pct, type: float64, cn: 占比（小数）}
-              - {name: margin, type: float64, cn: 毛利率（小数）}
-              - {name: yoy, type: float64, cn: 同比（小数）}
-          - name: overseas
-            type: object
-            cn: 境外分部
-            fields:
-              - {name: tr, type: float64, cn: 收入（元）}
-              - {name: pct, type: float64, cn: 占比（小数）}
-              - {name: margin, type: float64, cn: 毛利率（小数）}
-              - {name: yoy, type: float64, cn: 同比（小数）}
-    example: 'segments.query_region("600519", {})'
-    ranges: {tr: [-1.0e+13, 1.0e+13], pct: [0, 1], margin: [-10, 10], yoy: [-1, 100]}
   - name: segments.snapshot
     when_to_use:
       - "分部四维合并快照（overview/income/region/product/business）"
@@ -262,7 +194,9 @@ functions:
       - "需要 period/end_date 自证期次的多期建模"
     boundary: "clean 清洗口径优先、raw 披露明细兜底，行级 source 自证口径。只支持
       business/products/region 三维；income 维（上游主营标签快照）无历史——$INCOME_STRU_*
-      是 symbol 快照、非 SAS-keyed。rptdom 原文口径的多期分部（分产品/渠道/地区收入与
+      是 symbol 快照、非 SAS-keyed（标签行仅 snapshot 承载）。单期境内外聚合面
+      （region）已于 4.29.0 移除——境内外占比在本维明细行按披露名目归桶。
+      rptdom 原文口径的多期分部（分产品/渠道/地区收入与
       毛利率）走 statements.ops('ops.product_revenue')，与本面口径不同不可混算。
       各维期次独立（实测 600519 area 68 期 vs goods 30 期），缺档期不出行、不造空期；
       跨期分部名不对齐（各期「其他」桶与披露口径可能变化），做趋势前先按 name 对齐。

@@ -71,7 +71,7 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     # 对外文案（llms.txt:105 / llms-full.txt:23）只报公开面，由
     # tools/gen_llms.py::_guard_manifest_lines 过滤 INTERNAL_CATALOG_NS 产出；
     # 此处同时断言两个口径，防止文案与基线再漂。
-    assert info["guard_declared"] == 140  # 4.29.0 +3（events/preshares/bonds ranges；major_events 全文本无数值守护）；4.26.2 +2（席位 ranges）
+    assert info["guard_declared"] == 138  # 4.29.0 +3 后 §3.5 收缩 -2（region/income ranges 出账）；4.26.2 +2（席位 ranges）
     from wmshare import load as _load_catalog
     from wmshare.catalog import INTERNAL_CATALOG_NS
 
@@ -79,8 +79,8 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     public_guarded = sum(
         1 for fn in manifest if fn.split(".", 1)[0] not in INTERNAL_CATALOG_NS
     )
-    assert public_guarded == 140  # 4.29.0 +3（financing 三面）；4.26.2 +2（席位）
-    assert info["functions"] == 461  # 4.29.0 +4；4.26.2 +2（席位）
+    assert public_guarded == 138  # 4.29.0 +3（financing 三面）后 §3.5 收缩 -2（region/income ranges 出账）；4.26.2 +2（席位）
+    assert info["functions"] == 459  # 4.29.0 +4 后 §3.5 收缩 -2（region/income）；4.26.2 +2（席位）
     assert info["markets"]["total"] == 2990  # 2983→2990：上游 catalog 2026-11-30 refresh（+7 全 cn 新码）
     assert info["markets"]["declared"] == 734  # -1：$CCY_FIN 上游收回 hk 声明（scripts f0087668，2026-11-28）；+7 cn（2026-11-30 refresh）
     assert info["markets"]["undeclared"] == 2256
@@ -182,7 +182,7 @@ def test_exempt_note_suppresses_missing_range_error():
 
 
 def test_shape_fields_collects_nested_object_fields():
-    """嵌套守护字段（segments.query_region 型 {domestic: {tr, ...}}）不算滞后。
+    """嵌套守护字段（segments.snapshot region 块型 {domestic: {tr, ...}}）不算滞后。
 
     运行时 walk 会下探未声明键的嵌套容器，守护按字段名匹配到嵌套层；
     _shape_fields 须递归收集，否则合法声明被误报为 WARN。

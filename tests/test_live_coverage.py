@@ -83,9 +83,9 @@ _ANCHOR_BASELINE = frozenset({
     "moneyflow.live", "moneyflow.market", "moneyflow.snapshot",
     "notice.list", "notice.read_text", "screener.index_breadth_bins",
     "screener.index_breadth_summary", "screener.index_top_movers", "screener.query",
-    # segments.business/products 已于 4.25.0 移除（重叠收缩，COMPATIBILITY §3.5）
-    "segments.coverage", "segments.income",
-    "segments.region", "stocks.industries",
+    # segments.business/products（4.25.0）与 region/income（4.29.0）已移除
+    # （重叠收缩，COMPATIBILITY §3.5）
+    "segments.coverage", "stocks.industries",
     "stocks.industry_members", "stocks.lifecycle", "stocks.limit_price",
     "stocks.limit_price_history", "stocks.limit_prices", "stocks.list",
     "stocks.name_history", "stocks.suspend_history", "toplist.by_date",

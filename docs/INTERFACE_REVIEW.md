@@ -29,7 +29,7 @@ notes/notes_index、kline.adj_factor）+ sas 系（前批）。
 
 **豁免类（诚实留空，共 14 条，理由入档不修补）**：
 `etf.profile`（静态档案）、`statements.note_codes`（零 EC 离线元数据）、`segments.coverage`
-（纯布尔预检）、`segments.income`（标签快照无期次维度，待上游 report_sas）、`dividend.diagnose`
+（纯布尔预检）、`dividend.diagnose`
 （计算快照无单一截止日）、`dividend.calendar`（空窗口）、`statements.balance/income/cashflow/
 indicators`（期次在 vals 键位，字段名层结构性无锚）、`indicator.get/metrics/basic/financials`
 （当前值标量/截面，无期次语义）、`macro.asof`（本身就是期次查询面）、`info.profile`（静态档案）、

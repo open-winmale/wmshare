@@ -73,6 +73,8 @@
 | `cli.segments.business(symbol, source, limit)` | `cli.segments.history(symbol, dimension="business", n=1, sampling="quarter")` | 4.25.0 | 已移除（同上：近 30 天生产用量 0 笔） |
 | `cli.moneyflow.last(symbol)` | `cli.moneyflow.bars(symbol, n=1)`（返回 DataFrame，最新一行即原 last 结果） | 4.25.0 | 已移除（与 `bars` 返回字段完全相同且样本 EC 相同 120/120，无省成本价值；近 30 天生产用量 90 笔，调用报 `removed` 桩指引） |
 | `cli.margin.latest(symbol)` | `cli.margin.query(symbol, limit=1)` | 4.25.0 | 已移除（字段与 `query` 相同且样本 EC 倒挂 182>156；近 30 天生产用量 109 笔，调用报 `removed` 桩指引） |
+| `cli.segments.region(symbol, source, limit)` | `cli.segments.history(symbol, dimension="region", n=1, sampling="quarter")`（分地区明细行带 `period/end_date` 期次锚点；境内外占比在明细行按披露名目归桶） | 4.29.0 | 已移除（重叠收缩例外 §3.5 第二例：本面参数锁死最新一期（上游 `*_LAST` 快照码族），境内外聚合+同比口径随面收缩不保留（2026-12-10 拍板知情选择）；近 30 天生产用量 SDK 直调 48 笔、EC 均值 341；调用报 `removed` 桩指引） |
+| `cli.segments.income(symbol, limit)` | `cli.segments.snapshot(symbol)["income"]`（同口径主营标签行）或指标层 `revenue_mix` 指标组 | 4.29.0 | 已移除（同上：上游主营标签是 symbol 快照、源侧无报告期维度且返回无任何期次/时点锚；近 30 天生产用量 SDK 直调 19 笔、EC 均值 207；调用报 `removed` 桩指引） |
 
 > 2.0.0 与 3.0.0 是无兼容负担的一次性大版本：全部破坏性变更集中在该版本，未做
 > 渐进弃用（2.0.0 拆 `_df` 与单位口径，3.0.0 拆 demo 模式——免注册试用已覆盖其

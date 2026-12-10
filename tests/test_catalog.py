@@ -7,8 +7,8 @@ def test_load_and_stats():
     cat = load()
     s = cat.stats()
     assert s["domains"] == 35, s  # +fund.financing（融资事件，4.29.0）；+deriv.option/+market.text/+market.industry 先例
-    assert s["functions"] == 461, s  # 4.29.0 +4（major_events + financing 三面）；4.26.2 +2（席位）；4.25.0 收缩 -3
-    assert s["raw"] == 351 and s["computed"] == 110, s  # 4.29.0 +4 raw（四面均 raw）  # 4.29.0 +4 raw（四面均 raw）  # 4.26.2 +2 raw（席位）；4.25.0 收缩 -3；4.18.0 +coverage（raw）；+公司投资/合同 6 读面 + 6 fmt；+industry 五面全 computed；+segments.history
+    assert s["functions"] == 459, s  # 4.29.0 +4（major_events + financing 三面）；4.29.0 收缩 -2（region/income，§3.5）；4.26.2 +2（席位）；4.25.0 收缩 -3
+    assert s["raw"] == 349 and s["computed"] == 110, s  # 4.29.0 +4 raw（四面均 raw）-2 raw（region/income，§3.5 收缩）  # 4.26.2 +2 raw（席位）；4.25.0 收缩 -3；4.18.0 +coverage（raw）；+公司投资/合同 6 读面 + 6 fmt；+industry 五面全 computed；+segments.history
     assert s["metric_catalog_total"] == 2990, s  # 2983→2990：上游 catalog 2026-11-30 refresh（显示名批连带积压补账）
     assert s["upstream_rev"], "inventory 应锚定 upstream rev"
 

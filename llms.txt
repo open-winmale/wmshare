@@ -1,6 +1,6 @@
 # wmshare
 
-> 覆盖 A 股、港股、美股的 Python 财经数据 SDK：35 个数据域、461 个底层函数、2990 个指标码、255 个核心接口 + 24 个组合接口（共 279 个 friendly API）。BSD-3-Clause 开源；取数需开放平台凭证（环境变量 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。
+> 覆盖 A 股、港股、美股的 Python 财经数据 SDK：35 个数据域、459 个底层函数、2990 个指标码、253 个核心接口 + 24 个组合接口（共 277 个 friendly API）。BSD-3-Clause 开源；取数需开放平台凭证（环境变量 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。
 
 ## Docs
 
@@ -12,7 +12,7 @@
 - [指标库 INDICATORS](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/INDICATORS.md)：全量指标码按族导航——命名语法、11 组精选口径、死码清单与场景速查（先查码，禁止自算已有指标）
 - [指标单页索引](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/indicators/README.md)：逐码一页（类型/市场/单位/取数示例），长尾检索与 AI 引用入口
 - [AI 用法](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)：MCP server、skill、文档上下文与报错驱动的 Agent 接入路径
-- [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)：255 个核心接口 + 24 个组合接口的参数 / 返回 / 单位口径（字段字典 [fields.json](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/fields.json)）
+- [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)：253 个核心接口 + 24 个组合接口的参数 / 返回 / 单位口径（字段字典 [fields.json](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/fields.json)）
 - [限制与配额](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/LIMITS.md)：单次/批量/限流/重试硬限制、先估后取（`cli.cost_estimate`）与取数配方
 - [错误码](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/ERRORS.md)：异常层级 + 全部 `code`（含义/可重试/处理）
 - [数据日历](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/DATA_CALENDAR.md)：各数据集更新频率与过期阈值；[兼容政策](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/COMPATIBILITY.md)：弃用窗口与迁移表
@@ -79,7 +79,7 @@
 - **金交所现货**（3）：现货行情(3)
 - **期权**（3）：合约与链(2) · 期权行情(1)
 - **宏观**（23）：中国宏观(6) · 行业与高频景气(6) · 储备资产(3) · 汇率(4) · 美国宏观(4)
-- **财务基本面**（39）：三大报表(8) · 数据覆盖与发现(2) · 融资事件(3) · 经营分部(8) · 估值(4) · 盈利预测与研报(4) · 财务指标(5) · 行业比较(5)
+- **财务基本面**（37）：三大报表(8) · 数据覆盖与发现(2) · 融资事件(3) · 经营分部(6) · 估值(4) · 盈利预测与研报(4) · 财务指标(5) · 行业比较(5)
 - **信息披露与公司行动**（81）：公告(11) · 披露文件与财报原文(8) · 分红派息(16) · 股本与质押(12) · 高管与员工(5) · 解禁回购与重大事项(11) · 机构与北向持仓(4) · 公司投资与合同(6) · 业绩预告与披露节奏(6) · 契约套利(2)
 - **港股与美股**（15）：港股持仓与股东(2) · 港股评级与盈利预测(3) · 港美沽空(1) · 美股 SEC 与 13F(6) · 美股清单与档案(3)
 - **财经语料**（4）：语料源(4)
@@ -125,7 +125,7 @@
 
 ## 单位与守护声明（机器可读）
 
-> 共 140 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
+> 共 138 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
 
 - `blocktrade.by_date`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
 - `blocktrade.by_symbol`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
@@ -248,8 +248,6 @@
 - `reserve.query`: {"ranges": {"value": [0, 1000000000000000]}}
 - `rptdom.statement_compare`: {"checks": ["diffp_ratio"], "units": {"diffp": "percent"}}
 - `segments.history`: {"ranges": {"cost": [-10000000000000.0, 10000000000000.0], "margin": [-10, 10], "ratio": [-10, 10], "total": [-10000000000000.0, 10000000000000.0], "tr": [-10000000000000.0, 10000000000000.0]}}
-- `segments.query_income`: {"ranges": {"ratio": [0, 1]}}
-- `segments.query_region`: {"ranges": {"margin": [-10, 10], "pct": [0, 1], "tr": [-10000000000000.0, 10000000000000.0], "yoy": [-1, 100]}}
 - `segments.snapshot`: {"ranges": {"cost": [-10000000000000.0, 10000000000000.0], "margin": [-10, 10], "pct": [0, 1], "ratio": [0, 1], "tr": [-10000000000000.0, 10000000000000.0], "yoy": [-1, 100]}}
 - `stocks.lifecycle`: {"checks": ["date_iso"]}
 - `stocks.limit_price`: {"ranges": {"basis": [0, 10000.0], "close": [0, 10000.0], "limit_down": [0, 10000.0], "limit_up": [0, 10000.0], "percent": [-2, 2]}}

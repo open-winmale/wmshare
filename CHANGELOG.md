@@ -44,6 +44,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   kline.is_etf）此前把 BatchResult 包成恒 True（静默错值）。守卫
   `_require_single_symbol` 在任何网络访问前拦截，11 个单测钉住。
 
+### Removed
+
+**重叠收缩第二例（`docs/COMPATIBILITY.md` §3.5，2026-12-10 产品拍板：直接删除不留
+窗口——单期无锚面「没用的接口留着反而让人误解」）。两个同名门面保留「移除指引桩」，
+调用即抛 `UsageError(code="removed")` 并给出替代写法，桩本体 5.0.0 摘除：**
+
+- **`segments.region`** → `segments.history(symbol, dimension="region", n=1,
+  sampling="quarter")`。证据：分地区明细行带 `period/end_date` 期次锚点（本面
+  参数锁死最新一期，上游实现用 `*_LAST` 快照码族）；本面 clean 口径虽带
+  `report_sas` 锚，但境内外两桶聚合+同比是 history（per_stock 明细）没有的
+  衍生口径——**聚合口径随面移除不保留**（拍板知情选择），境内外占比在明细行
+  按披露名目归桶；近 30 天生产用量 SDK 直调 48 笔（≈1.6 次/日）、EC 均值 341
+  （318–549，2026-12-10 生产日志 probe）。script 侧 `query_region` 转 internal
+  （snapshot 地区维内部后端，skillhub skill 内部调用不受影响）。
+- **`segments.income`** → `segments.snapshot(symbol)["income"]`（同口径标签行）
+  或指标层 `revenue_mix` 指标组。证据：上游 `$INCOME_STRU_*` 是 symbol 快照、
+  非 SAS-keyed，**源侧无报告期维度**（加时间参数不可能），且本面返回连期次/
+  时点锚都没有；近 30 天生产用量 SDK 直调 19 笔（≈0.6 次/日）、EC 均值 207
+  （201–243）。script 侧 `query_income` 转 internal（snapshot 标签维内部后端）。
+- **MCP**：`wmshare_segments` 移除 region/income 动作（错误信息列现存动作）。
+
 ### Fixed
 
 - **`statements.policies` 在原始库隔离后对用户拒绝（4.28.0 引入的回归）**：
@@ -55,7 +76,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   采样截面；R4）；`financing.preshares` 裸字段 `price` → `issue_price`（R5；
   SDK 门面映射上游裸键，`_raw=True` 保留原键，样本已重拍）；
   `extract_from_scripts` 发布白名单补 `financing`/`limitlist` 两 ns（in_scope
-  暴露面门禁修复），inventory/metrics/metric_taxonomy 随上游 rev 重生成。
+  暴露面门禁修复），inventory/metrics/metric_taxonomy 随上游 rev 重生成；
+  上游 `sys/financing/manifest.json` 同批补档（缺档致干净提取漏域）。
 
 ### Security
 

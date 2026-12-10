@@ -106,7 +106,6 @@ Pdf_docStatusRow = TypedDict("Pdf_docStatusRow", {"file_key": str, "status": str
 Pdf_docFind_by_urlRow = TypedDict("Pdf_docFind_by_urlRow", {"_id": str, "file_key": str, "status": str, "kind": str, "stock_code": str, "announcement_id": NotRequired[str], "title": str, "announce_date": str, "text_chars": int, "text": str, "convert_policy": str, "source_url": str, "oss_url": NotRequired[str], "size": NotRequired[int], "created_at": NotRequired[int], "updated_at": int, "task": NotRequired[Any], "artifacts": NotRequired[Any], "error": NotRequired[str]})
 Pdf_docFind_by_keyRow = TypedDict("Pdf_docFind_by_keyRow", {"_id": str, "file_key": str, "status": str, "kind": str, "stock_code": str, "announcement_id": NotRequired[str], "title": str, "announce_date": str, "text_chars": int, "text": str, "convert_policy": str, "source_url": str, "oss_url": NotRequired[str], "size": NotRequired[int], "created_at": NotRequired[int], "updated_at": int, "task": NotRequired[Any], "artifacts": NotRequired[Any], "error": NotRequired[str]})
 ReserveAsofRow = TypedDict("ReserveAsofRow", {"kind": str, "date": str, "value": float, "unit": str})
-SegmentsQuery_regionRow = TypedDict("SegmentsQuery_regionRow", {"source": str, "report_sas": str, "domestic": Any, "overseas": Any})
 SegmentsSnapshotRow = TypedDict("SegmentsSnapshotRow", {"symbol": str, "name": NotRequired[str], "report_sas": NotRequired[str], "goods_sas": NotRequired[str], "note": NotRequired[str], "overview": NotRequired[Any], "income": Any, "region": Any, "products": Any, "business": Any, "coverage": Any, "sources": Any})
 SegmentsCoverageRow = TypedDict("SegmentsCoverageRow", {"income": NotRequired[bool], "region": NotRequired[bool], "product": NotRequired[bool], "business": NotRequired[bool]})
 SegmentsList_sasRow = TypedDict("SegmentsList_sasRow", {"clean_last": NotRequired[str], "clean_last_q4": NotRequired[str]})
@@ -3632,40 +3631,15 @@ class SegmentsNS(_Ns):
 
     域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
     - 可用性：仅 A 股（定期报告分部披露）
-    - query_products/query_business 于 4.25.0 移除（重叠收缩，COMPATIBILITY §3.5）： script 侧同名函数保留（snapshot 内部后端）；单期截面用 history(dim, n=1, sampling="quarter")
+    - query_products/query_business 于 4.25.0 移除、query_region/query_income 于 4.29.0 移除（重叠收缩，COMPATIBILITY §3.5）：script 侧同名函数保留（snapshot 内部后端）；单期截面用 history(dim, n=1, sampling="quarter")；主营标签块与 境内外聚合仍可从 snapshot 取
     - 行结构 {name, tr, tr_text, cost, margin, ratio}；margin = (tr - cost) / tr（小数）， cost 缺失时为 nil；ratio 仅 income 维填充占比、其余维为 0 占位
-    - query_region 双形态：opts.source=clean（默认）返回 MAP {domestic, overseas, report_sas}， source=raw 返回披露明细 ARR；无数据时返回 nil
     - 各维可用报告期不同（coverage/list_sas 可查）；products 维在部分公司为空
-    - 多期序列用 history（business/products/region 三维，按报告期出行、带 period/end_date/ report_type/source 判别列）；单期截面用 history(dim, n=1, sampling="quarter")。 income 维无历史（symbol 快照）
+    - 多期序列用 history（business/products/region 三维，按报告期出行、带 period/end_date/ report_type/source 判别列）；单期截面用 history(dim, n=1, sampling="quarter")。 income 维无历史（symbol 快照），标签行仅 snapshot 承载
     - cost 可为负：分部间抵销/内部交易抵消是真实披露口径（2026-12-08 实测 601398 region -2,200 万、600028 products -1.37 万亿），ranges 下限 -1e13
     - margin=(tr-cost)/tr 在 cost 为负时可>1（601398 region 实测 1.3377）， 用 [-10,10] 宽界：负 cost 合法可>1（601398 实测 1.3377），但百分数混入（92.28）仍被拦
     - ratio=tr/当期有效行合计，含负值行（抵销）时分母可小于单行 tr → ratio>1 （600585 region 实测 1.2775）；history 维给 [-10,10] 宽松界（实测最大 1.2775），仍可拦百分数混入（如 127.75）
     - 脚本原生输出即基础单位（元/小数），SDK 不做换算，仅做量级守护
     """
-
-    def query_income(self, sym: str, opts: dict | None = None, _raw: bool = False) -> Any:
-        """主营标签占比
-
-:param opts: {limit: 条数}（source 不适用，固定标签口径）
-
-:returns: ARR · 分部行（name + ratio 占比，小数；tr/cost 为 nil——主营标签仅披露占比）
-        """
-        kw: dict[str, Any] = {"sym": sym}
-        if opts is not None:
-            kw["opts"] = opts
-        return _out(self._client.call("segments.query_income", **kw, _raw=_raw), _raw)
-
-    def query_region(self, sym: str, opts: dict | None = None, _raw: bool = False) -> SegmentsQuery_regionRow | dict[str, Any]:
-        """地区/境内外分部
-
-:param opts: {source: clean|raw, limit: 条数}
-
-:returns: MAP · clean 口径 {domestic, overseas, report_sas}（境内/外 各含 tr/pct/margin/yoy）； raw 返回 ARR 明细；无数据 nil
-        """
-        kw: dict[str, Any] = {"sym": sym}
-        if opts is not None:
-            kw["opts"] = opts
-        return _out(self._client.call("segments.query_region", **kw, _raw=_raw), _raw)
 
     def snapshot(self, sym: str, opts: dict | None = None, _raw: bool = False) -> SegmentsSnapshotRow | dict[str, Any]:
         """经营分部截面快照

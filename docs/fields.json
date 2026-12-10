@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 361,
+  "count": 359,
   "domains": [
     {
       "id": "corp.equity",
@@ -9710,7 +9710,7 @@
             "单次股权融资募了多少钱",
             "再融资（增发配股）历史盘点"
           ],
-          "boundary": "行=一次股权融资事件（kind 区分首发新股/增发新股/配股）；date 为事件起始日 （部分历史记录源侧缺失为空串，排序时落尾）。时点：非实时——行来自清洗采样 截面（季度采样批处理），amount 为披露口径累计。覆盖为清洗采样档，对老票/旧 事件时点覆盖有限——行数 ≠ 完整融资史（如实按返回行解读，勿外推「只融过 N 次」）。 优先股用 cli.financing.preshares、债券发行用 cli.financing.bonds。"
+          "boundary": "行=一次股权融资事件（kind 区分首发新股/增发新股/配股）；date 为事件起始日 （事件日锚，非实时行情——随披露采样更新；部分历史记录源侧缺失为空串，排序时落尾）。 覆盖为清洗采样档，对老票/旧事件时点覆盖有限——行数 ≠ 完整融资史（如实按返回行解读， 勿外推「只融过 N 次」）。优先股用 cli.financing.preshares、债券发行用 cli.financing.bonds。"
         },
         {
           "name": "financing.preshares",
@@ -9768,7 +9768,7 @@
               "name": "issue_price",
               "type": "number",
               "optional": false,
-              "desc": "发行价格（元；SDK 门面由上游裸键 price 映射）",
+              "desc": "发行价格（元）",
               "range": [
                 0,
                 100000.0
@@ -9796,7 +9796,7 @@
             "优先股的股息率与募资金额",
             "优先股发行价格与用途"
           ],
-          "boundary": "行=一次优先股发行（源序=采样新→旧，无日期字段）；时点：非实时——清洗 采样截面（季度采样批处理）。覆盖为清洗采样档，行数 ≠ 完整发行史。股权融资用 cli.financing.events、债券用 cli.financing.bonds。"
+          "boundary": "行=一次优先股发行（源序=采样新→旧，无日期字段——源侧不披露发行期， 非实时行情，覆盖为清洗采样档），行数 ≠ 完整发行史。股权融资用 cli.financing.events、债券用 cli.financing.bonds。"
         },
         {
           "name": "financing.bonds",
@@ -9973,126 +9973,6 @@
         "平台清洗归一"
       ],
       "functions": [
-        {
-          "name": "segments.query_income",
-          "cn": "主营标签占比",
-          "layer": "L0",
-          "internal": false,
-          "units": {},
-          "ranges": {
-            "ratio": [
-              0,
-              1
-            ]
-          },
-          "checks": [],
-          "fields": [
-            {
-              "name": "name",
-              "type": "string",
-              "optional": false,
-              "desc": "分部名称"
-            },
-            {
-              "name": "tr",
-              "type": "float64",
-              "optional": true,
-              "desc": "收入（元）"
-            },
-            {
-              "name": "tr_text",
-              "type": "string",
-              "optional": true,
-              "desc": "收入展示串"
-            },
-            {
-              "name": "cost",
-              "type": "float64",
-              "optional": true,
-              "desc": "成本（元）"
-            },
-            {
-              "name": "margin",
-              "type": "float64",
-              "optional": true,
-              "desc": "毛利率（小数）"
-            },
-            {
-              "name": "ratio",
-              "type": "float64",
-              "optional": true,
-              "desc": "占比（小数，income 维填充）",
-              "range": [
-                0,
-                1
-              ]
-            }
-          ],
-          "when_to_use": [
-            "主营标签占比（行业归类）",
-            "主营构成占比速览",
-            "行业归属校验"
-          ],
-          "boundary": "固定标签口径（source 不适用）；tr/cost 恒 0、margin 为 None——只取占比列。"
-        },
-        {
-          "name": "segments.query_region",
-          "cn": "地区/境内外分部",
-          "layer": "L0",
-          "internal": false,
-          "units": {},
-          "ranges": {
-            "tr": [
-              -10000000000000.0,
-              10000000000000.0
-            ],
-            "pct": [
-              0,
-              1
-            ],
-            "margin": [
-              -10,
-              10
-            ],
-            "yoy": [
-              -1,
-              100
-            ]
-          },
-          "checks": [],
-          "fields": [
-            {
-              "name": "source",
-              "type": "string",
-              "optional": false,
-              "desc": "口径标识"
-            },
-            {
-              "name": "report_sas",
-              "type": "string",
-              "optional": false,
-              "desc": "报告期"
-            },
-            {
-              "name": "domestic",
-              "type": "object",
-              "optional": false,
-              "desc": "境内分部"
-            },
-            {
-              "name": "overseas",
-              "type": "object",
-              "optional": false,
-              "desc": "境外分部"
-            }
-          ],
-          "when_to_use": [
-            "境内外收入拆分",
-            "海外收入占比分析",
-            "地缘敞口（内外销结构）"
-          ],
-          "boundary": "clean 口径返回 MAP（domestic/overseas 各含 tr/pct/margin/yoy）；raw 口径为行表；披露缺失返回空。"
-        },
         {
           "name": "segments.snapshot",
           "cn": "经营分部截面快照",
@@ -10520,7 +10400,7 @@
             "跨报告期对比同一家公司的分部构成",
             "需要 period/end_date 自证期次的多期建模"
           ],
-          "boundary": "clean 清洗口径优先、raw 披露明细兜底，行级 source 自证口径。只支持 business/products/region 三维；income 维（上游主营标签快照）无历史——$INCOME_STRU_* 是 symbol 快照、非 SAS-keyed。rptdom 原文口径的多期分部（分产品/渠道/地区收入与 毛利率）走 statements.ops('ops.product_revenue')，与本面口径不同不可混算。 各维期次独立（实测 600519 area 68 期 vs goods 30 期），缺档期不出行、不造空期； 跨期分部名不对齐（各期「其他」桶与披露口径可能变化），做趋势前先按 name 对齐。 行含 tr_text 披露展示串（4.25.0 起补齐，单期切片面已移除、本面为行字段超集）。 保留负值行（银行「抵销」等分部间抵消是真实会计口径，ratio 可为负）；只丢 num==0 的占位行。cost 按分部名对齐，对不上为 nil（business 维成本常是「其中:」 子项粒度），绝不补 0。sampling=annual 只取年报（Q4）、quarter 取全部采样点； years 显式时忽略 n。无 clean 档的公司（如 B 股）落 raw 兜底，raw 也无则返回空表。"
+          "boundary": "clean 清洗口径优先、raw 披露明细兜底，行级 source 自证口径。只支持 business/products/region 三维；income 维（上游主营标签快照）无历史——$INCOME_STRU_* 是 symbol 快照、非 SAS-keyed（标签行仅 snapshot 承载）。单期境内外聚合面 （region）已于 4.29.0 移除——境内外占比在本维明细行按披露名目归桶。 rptdom 原文口径的多期分部（分产品/渠道/地区收入与 毛利率）走 statements.ops('ops.product_revenue')，与本面口径不同不可混算。 各维期次独立（实测 600519 area 68 期 vs goods 30 期），缺档期不出行、不造空期； 跨期分部名不对齐（各期「其他」桶与披露口径可能变化），做趋势前先按 name 对齐。 行含 tr_text 披露展示串（4.25.0 起补齐，单期切片面已移除、本面为行字段超集）。 保留负值行（银行「抵销」等分部间抵消是真实会计口径，ratio 可为负）；只丢 num==0 的占位行。cost 按分部名对齐，对不上为 nil（business 维成本常是「其中:」 子项粒度），绝不补 0。sampling=annual 只取年报（Q4）、quarter 取全部采样点； years 显式时忽略 n。无 clean 档的公司（如 B 股）落 raw 兜底，raw 也无则返回空表。"
         }
       ]
     },

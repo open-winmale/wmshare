@@ -56,10 +56,11 @@ STATEMENT_ACTIONS = (
     "income", "balance", "cashflow", "indicators", "audit",
     "notes", "notes_index", "policies", "ops",
 )
-# business/products 动作已于 4.25.0 移除（重叠收缩，COMPATIBILITY §3.5）：
-# 单期截面用 history(dim=..., n=1, sampling="quarter")。
+# business/products（4.25.0）与 region/income（4.29.0）动作已移除（重叠收缩，
+# COMPATIBILITY §3.5）：单期截面用 history(dim=..., n=1, sampling="quarter")；
+# 主营标签块与境内外聚合仍可从 snapshot 取。
 SEGMENT_ACTIONS = (
-    "region", "income", "coverage", "periods", "snapshot", "history",
+    "coverage", "periods", "snapshot", "history",
 )
 DIVIDEND_ACTIONS = (
     "history", "last", "dps", "yield_ttm", "payout_ttm", "window_stats",

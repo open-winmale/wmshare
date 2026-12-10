@@ -104,8 +104,6 @@
  "statements.income:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
  "statements.indicators:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
  "statements.policies:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
- "segments.region:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
- "segments.income:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
  "segments.snapshot:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
  "segments.coverage:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
  "segments.periods:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",

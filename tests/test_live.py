@@ -620,7 +620,7 @@ def test_notice_major_events_and_financing_faces(cli):
 
     pre = _rows(_call_or_xfail(lambda: cli.financing.preshares("600036", 10)))
     if pre:
-        assert set(pre[0]) == {"name", "amount", "num", "price", "dividend_rate",
+        assert set(pre[0]) == {"name", "amount", "num", "issue_price", "dividend_rate",
                                "purpose"}, "优先股行合同恰 6 字段"
 
     bd = _rows(_call_or_xfail(lambda: cli.financing.bonds("600036", 10)))
@@ -1143,10 +1143,11 @@ def test_kline_volume_native_escape(cli):
 
 # ---------------------------------------------------------------- 经营分部
 def test_segments_business_and_income(cli):
-    """分部行：期内收入降序、金额元量级、毛利率小数；income 维占比求和≈1。
+    """分部行：期内收入降序、金额元量级、毛利率小数；标签维占比求和≈1。
 
-    segments.business 已于 4.25.0 移除（重叠收缩）：业务线单期截面改取
-    history(dimension="business", n=1, sampling="quarter") 最新期行。
+    segments.business 已于 4.25.0、segments.income 已于 4.29.0 移除（重叠收缩）：
+    业务线单期截面取 history(dimension="business", n=1, sampling="quarter") 最新期行；
+    主营标签行改从 snapshot() 的 income 块取（单维 income 面已移除）。
     """
     rows = _rows(cli.segments.history(MAIN, dimension="business", n=1,
                                       sampling="quarter"))
@@ -1159,21 +1160,25 @@ def test_segments_business_and_income(cli):
         if r["margin"] is not None:
             assert -5 < r["margin"] <= 1, f"毛利率应为小数：{r['name']}={r['margin']}"
 
-    inc = _rows(cli.segments.income(MAIN))
+    snap = cli.segments.snapshot(MAIN)
+    inc = _rows(snap.get("income") or [])
     total = sum(r["ratio"] for r in inc)
     assert total == pytest.approx(1.0, abs=0.01), f"主营标签占比求和应≈1，实际 {total}"
 
 
 def test_segments_region_and_coverage(cli):
-    """境内外分部：境内+境外占比≈1；coverage 布尔自洽。"""
-    region = cli.segments.region(MAIN)
-    assert isinstance(region, dict) and region.get("source") == "clean"
-    pct_sum = region["domestic"]["pct"] + region["overseas"]["pct"]
-    assert pct_sum == pytest.approx(1.0, abs=0.01), f"境内外占比求和应≈1，实际 {pct_sum}"
-    for side in ("domestic", "overseas"):
-        m = region[side]["margin"]
-        if m is not None:
-            assert -5 < m <= 1, f"{side} 毛利率应为小数：{m}"
+    """分地区明细：行带期次锚点、金额元量级；coverage 布尔自洽。
+
+    segments.region 已于 4.29.0 移除（单期境内外聚合随面收缩）：分地区改取
+    history(dimension="region", n=1, sampling="quarter") 明细行，境内外占比
+    由调用方按披露名目归桶。
+    """
+    rows = _rows(cli.segments.history(MAIN, dimension="region", n=1,
+                                      sampling="quarter"))
+    assert rows, "茅台应有分地区明细行"
+    assert {r["period"] for r in rows}, "region 明细行应带期次锚点"
+    assert all(0 < r["tr"] < 1e13 for r in rows), "收入应为元量级"
+    assert {r["source"] for r in rows} <= {"clean", "raw"}, "行内 source 判别列"
 
     cov = cli.segments.coverage(MAIN)
     assert isinstance(cov.get("has_business"), bool)

@@ -375,8 +375,8 @@ def _shape_fields(shape: dict | None) -> set[str]:
     """returns_shape 的字段名集合（兼容 array.items.fields / object.fields）。
 
     递归收集嵌套字段的子 fields：运行时守护 ``walk`` 会下探未声明键的嵌套
-    容器（``units.py`` apply_fields 只匹配字段名），``segments.query_region``
-    这类 ``{domestic: {tr, pct, ...}}`` 的守护字段只出现在嵌套层——声明语义
+    容器（``units.py`` apply_fields 只匹配字段名），``segments.snapshot`` 的
+    region 块这类 ``{domestic: {tr, pct, ...}}`` 的守护字段只出现在嵌套层——声明语义
     上它们就是 shape 的一部分，不递归会把合法嵌套守护误报为声明滞后。
     """
     out: set[str] = set()

@@ -5,6 +5,26 @@
 > 本清单由 2026-11-19 消费端盘点产出，均不改现有合同；落地后应在此标记
 > 状态并同步 CHANGELOG 的对应版本段。
 
+## ✅ 已闭环（2026-12-10，4.29.0 同车）：segments.region/income 单期面移除（§3.5 第二例）
+
+用户在文档站发现两面仍无时间参数，追溯定案：4.25.0 收缩批拍板只点名
+products/business（region 当时因 clean 返回带 `report_sas` 锚 + 境内外聚合是
+history 没有的口径而套不上 §3.5；income 源侧 `$INCOME_STRU_*` 是 symbol 快照
+无历史）。2026-12-10 用户拍板两面**直接移除**：region →
+`history(dimension="region", n=1, quarter)`（境内外聚合+同比口径随面收缩不
+保留，知情选择）；income → `snapshot()["income"]` / `revenue_mix` 指标组。
+随车：removed 桩 + MCP 动作移除 + R7 白名单/各基线销账 + script 侧两函数转
+internal（snapshot 内部后端，skillhub wm_operating_segments 的 50/21 笔/30 天
+内部调用不受影响）；用量证据（SDK 直调 48/19 笔、EC 341/207）入
+CHANGELOG/COMPATIBILITY。同时销上批欠账：`financing.preshares.price` →
+`issue_price`（R5）、financing 两面 boundary 补 R4 时点声明（R4）、
+extractor `INCLUDED_NS` 补 financing/limitlist + 上游 financing manifest 补档
+（inventory 484 账实对齐）。
+
+> 教训入库：域 YAML 收编新面时，`extract_from_scripts.py::INCLUDED_NS` 与上游
+> 域 `manifest.json` 必须同车——漏了当时不红（inventory 是在含未提交工具改动的
+> 树里生成的），下次干净重提才爆。
+
 ## ✅ 已闭环（2026-12-09，4.27.0）
 
 ### extractor 漂移 —— 已修（`7a1fd87`）

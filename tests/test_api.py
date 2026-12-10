@@ -69,6 +69,7 @@ def test_registry_in_sync_with_classes():
     # 桩本体：调用即 removed 且消息带替代写法（真公开面绝不进本集合）
     from wmshare.errors import UsageError
     stub_re = {"segments.products": "history", "segments.business": "history",
+               "segments.region": "history", "segments.income": "snapshot",
                "moneyflow.last": "moneyflow.bars", "margin.latest": "margin.query"}
     for ns, name in sorted(REMOVED_STUBS):
         meth = getattr(FRIENDLY_NAMESPACES[ns], name)
