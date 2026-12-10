@@ -1468,6 +1468,24 @@ def test_holdertrade_read_face(cli):
     assert vols == sorted(vols, reverse=True), "单日榜必须变动股数降序"
 
 
+def test_limitlist_read_face(cli):
+    """涨跌停/炸板榜（4.30.0）：单票历史 date 升序、榜别枚举合法；单日榜全榜随行。"""
+    out = _call_or_xfail(lambda: cli.limitlist.by_symbol("000066", 5))
+    rows = out.to_dict("records") if hasattr(out, "to_dict") else list(out)
+    if not rows:
+        pytest.skip("limitlist 回补后样本未落（采集部署后解除此跳过）")
+    dates = [str(r["date"]) for r in rows]
+    assert dates == sorted(dates), f"单票历史必须 date 升序：{dates}"
+    for r in rows:
+        assert str(r["limit"]) in ("U", "D", "Z"), r
+    day = _call_or_xfail(lambda: cli.limitlist.by_date(dates[-1], 200))
+    day_rows = day.to_dict("records") if hasattr(day, "to_dict") else list(day)
+    assert day_rows, "最近事件所在交易日应有全市场榜"
+    for r in day_rows:
+        assert str(r["limit"]) in ("U", "D", "Z"), r
+        assert -0.35 <= float(r["pct_chg"]) <= 0.35, r
+
+
 def test_option_read_face(cli):
     """期权（4.8）：主档合约行权价升序、C/P 枚举合法；bars date 升序、量=张。"""
     out = _call_or_xfail(lambda: cli.option.contracts("510050.SH"))

@@ -74,7 +74,7 @@ class _MatrixClient:
 
     def __init__(self) -> None:
         for ns in ("kline", "moneyflow", "margin", "cbond", "index", "valuation",
-                   "stocks", "board", "blocktrade", "holdertrade", "info", "statements", "indicator", "dividend", "notice",
+                   "stocks", "board", "blocktrade", "holdertrade", "limitlist", "info", "statements", "indicator", "dividend", "notice",
                    "screener", "filings", "forecast", "workout", "intl", "segments",
                    "estimates", "equity", "etf", "macro", "us_macro", "toplist",
                    "futures", "pdf_doc", "backtest"):

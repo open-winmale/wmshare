@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.29.0",
+    "version": "4.30.0",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 2990 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -13727,6 +13727,340 @@
             "avg_price": [
               0,
               100000.0
+            ]
+          }
+        }
+      }
+    },
+    "/limitlist/by_date": {
+      "post": {
+        "operationId": "limitlist_by_date",
+        "summary": "指定交易日全市场涨跌停/炸板榜（一次取全榜）。",
+        "description": "当日封板强度复盘（首末封板时间/炸板次数/封单额）与连板梯队扫描；单票、回溯用 ``by_symbol()``。、:returns: DataFrame/行表 · date/symbol/name/limit(U/D/Z)/close/pct_chg/、turnover_ratio/amount/limit_amount*/fd_amount*/float_mv/total_mv/、first_time*/last_time*/open_times/limit_times*/up_stat*/industry、（``*`` 按榜别缺失，见域 notes）、底层目录函数 `limitlist.by_date`。SDK 调用：`cli.limitlist.by_date(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "trade_date": {
+                    "type": "string",
+                    "description": "交易日 YYYY-MM-DD（或 YYYYMMDD）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "条数上限，默认 100（全档单日约 70~150 行，传 200 可取全档）"
+                  }
+                },
+                "required": [
+                  "trade_date"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "涨跌停/炸板榜单行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "交易日"
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "description": "6 位裸码"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "简称"
+                      },
+                      "limit": {
+                        "type": "string",
+                        "description": "榜别（U=涨停/D=跌停/Z=炸板）"
+                      },
+                      "close": {
+                        "type": "number",
+                        "description": "收盘价（元）"
+                      },
+                      "pct_chg": {
+                        "type": "number",
+                        "description": "涨跌幅（小数）"
+                      },
+                      "turnover_ratio": {
+                        "type": "number",
+                        "description": "换手率（小数）"
+                      },
+                      "amount": {
+                        "type": "number",
+                        "description": "当日成交额（元）"
+                      },
+                      "limit_amount": {
+                        "type": "number",
+                        "description": "封单额（元，仅 D 榜）"
+                      },
+                      "fd_amount": {
+                        "type": "number",
+                        "description": "炸板额（元，D/U 榜）"
+                      },
+                      "float_mv": {
+                        "type": "number",
+                        "description": "流通市值（元）"
+                      },
+                      "total_mv": {
+                        "type": "number",
+                        "description": "总市值（元）"
+                      },
+                      "first_time": {
+                        "type": "string",
+                        "description": "首次封板时间 HHMMSS（U/Z 榜）"
+                      },
+                      "last_time": {
+                        "type": "string",
+                        "description": "末次封板时间 HHMMSS（D/U 榜）"
+                      },
+                      "open_times": {
+                        "type": "number",
+                        "description": "当日炸板次数"
+                      },
+                      "limit_times": {
+                        "type": "number",
+                        "description": "连板天数（D/U 榜）"
+                      },
+                      "up_stat": {
+                        "type": "string",
+                        "description": "连板统计 x/y（U/Z 榜）"
+                      },
+                      "industry": {
+                        "type": "string",
+                        "description": "行业（个别行缺）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "close": [
+              0,
+              10000.0
+            ],
+            "pct_chg": [
+              -0.3,
+              0.3
+            ],
+            "turnover_ratio": [
+              0,
+              1
+            ],
+            "amount": [
+              0,
+              1000000000000.0
+            ],
+            "limit_amount": [
+              0,
+              100000000000.0
+            ],
+            "fd_amount": [
+              0,
+              100000000000.0
+            ],
+            "float_mv": [
+              0,
+              10000000000000.0
+            ],
+            "total_mv": [
+              0,
+              20000000000000.0
+            ],
+            "open_times": [
+              0,
+              100
+            ],
+            "limit_times": [
+              0,
+              100
+            ]
+          }
+        }
+      }
+    },
+    "/limitlist/by_symbol": {
+      "post": {
+        "operationId": "limitlist_by_symbol",
+        "summary": "单票涨跌停/炸板历史（最近 N 条事件，date 升序）。",
+        "description": "单票连板史与封板强度复盘；全市场按日扫描用 ``by_date()``。、:returns: DataFrame/行表 · 字段同 ``by_date``、底层目录函数 `limitlist.by_symbol`。SDK 调用：`cli.limitlist.by_symbol(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位裸码（也接受 .SH/.SZ/.BJ 后缀）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "最近事件条数，默认 100（上限 200，SDK 侧同帽预检，超限抛``LimitError`` 且零 EC；更长历史用 ``by_date()`` 按交易日分段取）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "单票榜单事件行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "交易日"
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "description": "6 位裸码"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "简称"
+                      },
+                      "limit": {
+                        "type": "string",
+                        "description": "榜别（U=涨停/D=跌停/Z=炸板）"
+                      },
+                      "close": {
+                        "type": "number",
+                        "description": "收盘价（元）"
+                      },
+                      "pct_chg": {
+                        "type": "number",
+                        "description": "涨跌幅（小数）"
+                      },
+                      "turnover_ratio": {
+                        "type": "number",
+                        "description": "换手率（小数）"
+                      },
+                      "amount": {
+                        "type": "number",
+                        "description": "当日成交额（元）"
+                      },
+                      "limit_amount": {
+                        "type": "number",
+                        "description": "封单额（元，仅 D 榜）"
+                      },
+                      "fd_amount": {
+                        "type": "number",
+                        "description": "炸板额（元，D/U 榜）"
+                      },
+                      "float_mv": {
+                        "type": "number",
+                        "description": "流通市值（元）"
+                      },
+                      "total_mv": {
+                        "type": "number",
+                        "description": "总市值（元）"
+                      },
+                      "first_time": {
+                        "type": "string",
+                        "description": "首次封板时间 HHMMSS（U/Z 榜）"
+                      },
+                      "last_time": {
+                        "type": "string",
+                        "description": "末次封板时间 HHMMSS（D/U 榜）"
+                      },
+                      "open_times": {
+                        "type": "number",
+                        "description": "当日炸板次数"
+                      },
+                      "limit_times": {
+                        "type": "number",
+                        "description": "连板天数（D/U 榜）"
+                      },
+                      "up_stat": {
+                        "type": "string",
+                        "description": "连板统计 x/y（U/Z 榜）"
+                      },
+                      "industry": {
+                        "type": "string",
+                        "description": "行业（个别行缺）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "close": [
+              0,
+              10000.0
+            ],
+            "pct_chg": [
+              -0.3,
+              0.3
+            ],
+            "turnover_ratio": [
+              0,
+              1
+            ],
+            "amount": [
+              0,
+              1000000000000.0
+            ],
+            "limit_amount": [
+              0,
+              100000000000.0
+            ],
+            "fd_amount": [
+              0,
+              100000000000.0
+            ],
+            "float_mv": [
+              0,
+              10000000000000.0
+            ],
+            "total_mv": [
+              0,
+              20000000000000.0
+            ],
+            "open_times": [
+              0,
+              100
+            ],
+            "limit_times": [
+              0,
+              100
             ]
           }
         }

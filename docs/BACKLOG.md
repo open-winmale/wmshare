@@ -41,19 +41,22 @@ extractor `INCLUDED_NS` 补 financing/limitlist + 上游 financing manifest 补�
 后续：`notice.query_major_events` **已于 4.29.0 收编**进 disc.notice 域
 （`cli.notice.major_events`，上游同批补 major 字段/limit 下推/12h 取数缓存——
 实测冷 33.3 万 EC → 热 29 EC）；`pdf_doc.locate_multi` 仍在册（实现细节 vs
-公开面待定性）。4.29.0 同时新增并发上游面 `limitlist.by_date/by_symbol` 的
-DEFERRED 登记（涨跌停/炸板榜，与 board 域分工待想清，待专批）。
+公开面待定性）。~~4.29.0 同时新增并发上游面 `limitlist.by_date/by_symbol` 的
+DEFERRED 登记~~——**已于 4.30.0 收编**（涨跌停/炸板榜新域，见下）。
 
-**limitlist 数据面真相（2026-12-10 live 探针，专批前必读）**：`airflow_wtb1`
-采集任务 `initial_date: 20200601` 是**回补计划参数而非实有数据**——逐日探针
-实证集合 `cn_limit_list_d`（涨跌停榜单原始库）仅 **2026-12-07 起三个交易日有档**
-（2020-06～2025-12 网格全 MISS；000066 全史仅 2 行），「16 万行日更」是配置
-估算不是实盘。历史回补从未执行（按日增量在写当天）。收编前置条件=上游跑完
-2020-06 起逐日回补（≈1,580 个交易日，上游数据商积分成本待评）；届时
-coverage_start 以回补后库内实有最早 trade_date 为准（A4 同款口径，见
-「v3 拍板对账」节）。字段价值真实（首末封板时间/炸板次数/封单额/连板统计/
-行业/双市值，limit_pool 均无）——但回补前接入=「3 天历史的涨停榜」，
-历史连板/回测用途不达标，宁缺毋滥不交付。
+**limitlist 收编闭环（2026-12-10，4.30.0）**：数据面真相（当时库内仅
+2026-12-07 起三日、「16 万行」是回补计划参数非实有——A4 同款二例）→ 当日
+拍板回补，`task.global_trading_cn_limit_list.daily` DAG run
+（test__2026-12-10T02:12:43，10:12→12:22 ≈2h10m）success；锚点
+2020-06-01/2021-06-01/2023-06-01/2025-12-01/2026-12-09 live 探针全 HIT，
+**coverage_start=2020-06-01**（回补后实测，非配置参数）。上游同批补
+`limitlist.fmt_maps` 规范化（script 427bd33c：date ISO/symbol 裸码/率×0.01
+小数/optional 键 nil 透传=CONOF 诚实缺列；顺带修正 const.xs 榜别语义笔误——
+实测 U=涨停/D=跌停/Z=炸板，旧注释 Z/U 对调）。SDK 侧 market.limitlist 域
+（by_date/by_symbol 双面 + fmt_maps internal，照 holdertrade/toplist 样板），
+与 board.limit_pool 分工见域 notes（2025-04 起/status 枚举/streak vs 本域
+2020-06 起/榜别随行/首末封板时间·炸板次数·封单额·连板统计·行业·双市值独有）。
+DEFERRED 登记撤销。
 
 > 后续再遇同类漂移：重跑提取器后先看 `validate_catalog.py` 的反向差集报错，
 > 新公开面要么收编进域 yaml、要么进 `DEFERRED_SURFACES`（带理由注释），

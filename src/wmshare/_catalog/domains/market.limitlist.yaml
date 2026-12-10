@@ -1,0 +1,121 @@
+id: market.limitlist
+version: 1.0.0
+cn: 涨跌停/炸板榜
+kind: raw
+category: market
+priority: P1
+markets: [cn]
+description: A 股涨跌停/炸板榜单——指定交易日全市场榜单与单票上榜/炸板历史（单任务
+  全榜直读，榜别 U=涨停/D=跌停/Z=炸板随行区分；首末封板时间/炸板次数/封单额/
+  连板统计/行业/双市值逐行携带）。
+data_origin: [交易所披露]
+units:
+  date: YYYY-MM-DD
+requires: {path: sys/limitlist/init.xs, preloaded: true}
+notes:
+  - 行合同：榜别 limit 列（U/D/Z）随行返回，一次调用即全榜（读面不做榜别参数
+    拆分——客户端按行过滤零成本）；字段按榜别系统性缺失（first_time 仅 U/Z、
+    last_time 仅 D/U、limit_amount 仅 D、fd_amount/limit_times 仅 D/U、
+    up_stat 仅 U/Z、industry 个别行缺）——诚实缺列禁补 0
+  - 覆盖期 **2020-06-01 起**（2026-12-10 上游逐日回补完成后锚点实测：
+    2020-06-01/2021-06-01/2023-06-01/2025-12-01/2026-12-09 live 探针全 HIT；
+    回补前仅有 2026-12-07 起三日——A4 同款「采集配置参数≠实有数据」教训）
+  - 复跑近免费：fmt_maps 规范化结果按行指纹缓存（榜单历史不可变，720h 档）；
+    by_date 单日冷 ≈2.4 万 EC（sanitize 逐行重建主体，121 行实测）
+  - 涨停判定以交易所披露口径为准（收盘封住=U、盘中触板未封住=Z）；open_times
+    为当日炸板次数（U 行也可>0=封住前开过板）
+functions:
+  - name: limitlist.by_date
+    cn: 指定交易日涨跌停/炸板榜
+    when_to_use:
+      - "某交易日全市场涨跌停/炸板名单（一次取全榜）"
+      - "当日封板强度复盘（首末封板时间/炸板次数/封单额）"
+      - "连板梯队与涨停统计扫描（limit_times/up_stat）"
+    coverage_start: {date: "2020-06-01", note: "2026-12-10 上游逐日回补完成，锚点探针实测最早实有 trade_date"}
+    boundary: "交易所披露口径（T+0 盘后 EOD，非盘中实时）；榜别 U/D/Z 随行不做参数
+      拆分；单票历史用 by_symbol；与 board.limit_pool 的分工见域 notes。"
+    kind: raw
+    layer: L0
+    params:
+      - {name: trade_date, type: string, required: true, desc: 交易日（YYYY-MM-DD 或 YYYYMMDD）}
+      - {name: limit, type: int, required: false, default: 100, desc: 条数上限（全档单日 ≈70~150 行，传 200 可取全档）}
+    ranges: {close: [0, 1.0e+4], pct_chg: [-0.3, 0.3], turnover_ratio: [0, 1], amount: [0, 1.0e+12], limit_amount: [0, 1.0e+11], fd_amount: [0, 1.0e+11], float_mv: [0, 1.0e+13], total_mv: [0, 2.0e+13], open_times: [0, 100], limit_times: [0, 100]}
+    returns:
+      desc: ARR · 榜单行（U=涨停/D=跌停/Z=炸板随行；缺失键=该榜别不适用）
+      shape:
+        kind: array
+        cn: 涨跌停/炸板榜单行
+        items:
+          kind: object
+          cn: 榜单行
+          fields:
+            - {name: date, type: string, cn: 交易日}
+            - {name: symbol, type: string, cn: 6 位裸码}
+            - {name: name, type: string, cn: 简称}
+            - {name: limit, type: string, cn: '榜别（U=涨停/D=跌停/Z=炸板）'}
+            - {name: close, type: float64, cn: 收盘价（元）}
+            - {name: pct_chg, type: float64, cn: 涨跌幅（小数）}
+            - {name: turnover_ratio, type: float64, cn: 换手率（小数）}
+            - {name: amount, type: float64, cn: 当日成交额（元）}
+            - {name: limit_amount, type: float64, cn: 封单额（元，仅 D 榜）, optional: true}
+            - {name: fd_amount, type: float64, cn: 炸板额（元，D/U 榜）, optional: true}
+            - {name: float_mv, type: float64, cn: 流通市值（元）}
+            - {name: total_mv, type: float64, cn: 总市值（元）}
+            - {name: first_time, type: string, cn: 首次封板时间 HHMMSS（U/Z 榜）, optional: true}
+            - {name: last_time, type: string, cn: 末次封板时间 HHMMSS（D/U 榜）, optional: true}
+            - {name: open_times, type: float64, cn: 当日炸板次数}
+            - {name: limit_times, type: float64, cn: 连板天数（D/U 榜）, optional: true}
+            - {name: up_stat, type: string, cn: 连板统计 x/y（U/Z 榜）, optional: true}
+            - {name: industry, type: string, cn: 行业（个别行缺）, optional: true}
+    example: 'limitlist.by_date("2026-12-09", 200)'
+    normalize_with: limitlist.fmt_maps
+  - name: limitlist.by_symbol
+    cn: 单票涨跌停/炸板历史
+    when_to_use:
+      - "这只票历史涨停/炸板了几次"
+      - "单票连板史与封板强度复盘"
+      - "妖股涨停事件序列查询"
+    coverage_start: {date: "2020-06-01", note: "同 by_date；逐行收集按落库日新→旧"}
+    boundary: "EOD 事件序列（门面统一 date 升序）；自动拼交易所后缀；当日全市场榜用
+      by_date。limit 单次上限 200（逐行收集按长度计费、超线性，超限受控报错且
+      SDK 侧同帽预检零 EC；更长历史用 by_date 按交易日分段取）。"
+    kind: raw
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码（自动拼交易所后缀）}
+      - {name: limit, type: int, required: false, default: 100, desc: 最近事件条数（≤200）}
+    ranges: {close: [0, 1.0e+4], pct_chg: [-0.3, 0.3], turnover_ratio: [0, 1], amount: [0, 1.0e+12], limit_amount: [0, 1.0e+11], fd_amount: [0, 1.0e+11], float_mv: [0, 1.0e+13], total_mv: [0, 2.0e+13], open_times: [0, 100], limit_times: [0, 100]}
+    returns:
+      desc: ARR · 榜单事件行（字段与 by_date 一致；门面按 date 升序返回）
+      shape:
+        kind: array
+        cn: 单票榜单事件行
+        items:
+          kind: object
+          cn: 榜单行
+          fields:
+            - {name: date, type: string, cn: 交易日}
+            - {name: symbol, type: string, cn: 6 位裸码}
+            - {name: name, type: string, cn: 简称}
+            - {name: limit, type: string, cn: '榜别（U=涨停/D=跌停/Z=炸板）'}
+            - {name: close, type: float64, cn: 收盘价（元）}
+            - {name: pct_chg, type: float64, cn: 涨跌幅（小数）}
+            - {name: turnover_ratio, type: float64, cn: 换手率（小数）}
+            - {name: amount, type: float64, cn: 当日成交额（元）}
+            - {name: limit_amount, type: float64, cn: 封单额（元，仅 D 榜）, optional: true}
+            - {name: fd_amount, type: float64, cn: 炸板额（元，D/U 榜）, optional: true}
+            - {name: float_mv, type: float64, cn: 流通市值（元）}
+            - {name: total_mv, type: float64, cn: 总市值（元）}
+            - {name: first_time, type: string, cn: 首次封板时间 HHMMSS（U/Z 榜）, optional: true}
+            - {name: last_time, type: string, cn: 末次封板时间 HHMMSS（D/U 榜）, optional: true}
+            - {name: open_times, type: float64, cn: 当日炸板次数}
+            - {name: limit_times, type: float64, cn: 连板天数（D/U 榜）, optional: true}
+            - {name: up_stat, type: string, cn: 连板统计 x/y（U/Z 榜）, optional: true}
+            - {name: industry, type: string, cn: 行业（个别行缺）, optional: true}
+    example: 'limitlist.by_symbol("000066", 20)'
+    normalize_with: limitlist.fmt_maps
+    notes:
+      - 涨跌停榜是事件表——未触板的日子无行；判断「近 N 日是否触板」用行数与
+        date 分布推断，不是补零序列
+  # ---- L1：格式化 ----
+  - {name: limitlist.fmt_maps, cn: 榜单行规范化, kind: raw, layer: L1, internal: true}

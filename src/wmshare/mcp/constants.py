@@ -83,7 +83,7 @@ CORPORATE_ACTIONS = (
 )
 MARKET_DOMAINS = (
     "kline", "moneyflow", "margin", "cbond", "index", "valuation", "stocks",
-    "board", "blocktrade", "holdertrade", "option",
+    "board", "blocktrade", "holdertrade", "limitlist", "option",
 )
 MARKET_ACTIONS = {
     "kline": ("minute", "min_bars", "is_etf"),
@@ -99,6 +99,7 @@ MARKET_ACTIONS = {
               "highlow", "highlow_low"),
     "blocktrade": ("by_date", "by_symbol"),
     "holdertrade": ("by_date", "by_symbol"),
+    "limitlist": ("by_date", "by_symbol"),
     "option": ("contracts", "bars", "chain"),
 }
 

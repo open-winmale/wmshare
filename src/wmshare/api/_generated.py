@@ -2675,6 +2675,42 @@ class KlineNS(_Ns):
         """涨跌全景字段列表"""
         return _out(self._client.call("kline.index_fields_breadth", _raw=_raw), _raw)
 
+class LimitlistNS(_Ns):
+    """涨跌停/炸板榜（market.limitlist）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 行合同：榜别 limit 列（U/D/Z）随行返回，一次调用即全榜（读面不做榜别参数 拆分——客户端按行过滤零成本）；字段按榜别系统性缺失（first_time 仅 U/Z、 last_time 仅 D/U、limit_amount 仅 D、fd_amount/limit_times 仅 D/U、 up_stat 仅 U/Z、industry 个别行缺）——诚实缺列禁补 0
+    - 覆盖期 **2020-06-01 起**（2026-12-10 上游逐日回补完成后锚点实测： 2020-06-01/2021-06-01/2023-06-01/2025-12-01/2026-12-09 live 探针全 HIT； 回补前仅有 2026-12-07 起三日——A4 同款「采集配置参数≠实有数据」教训）
+    - 复跑近免费：fmt_maps 规范化结果按行指纹缓存（榜单历史不可变，720h 档）； by_date 单日冷 ≈2.4 万 EC（sanitize 逐行重建主体，121 行实测）
+    - 涨停判定以交易所披露口径为准（收盘封住=U、盘中触板未封住=Z）；open_times 为当日炸板次数（U 行也可>0=封住前开过板）
+    """
+
+    def by_date(self, trade_date: str, limit: int = 100, _raw: bool = False) -> Any:
+        """指定交易日涨跌停/炸板榜
+
+:param trade_date: 交易日（YYYY-MM-DD 或 YYYYMMDD）
+:param limit: 条数上限（全档单日 ≈70~150 行，传 200 可取全档）
+
+:returns: ARR · 榜单行（U=涨停/D=跌停/Z=炸板随行；缺失键=该榜别不适用）
+        """
+        kw: dict[str, Any] = {"trade_date": trade_date}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("limitlist.by_date", **kw, _raw=_raw), _raw)
+
+    def by_symbol(self, sym: str, limit: int = 100, _raw: bool = False) -> Any:
+        """单票涨跌停/炸板历史
+
+:param sym: 6 位裸码（自动拼交易所后缀）
+:param limit: 最近事件条数（≤200）
+
+:returns: ARR · 榜单事件行（字段与 by_date 一致；门面按 date 升序返回）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("limitlist.by_symbol", **kw, _raw=_raw), _raw)
+
 class MacroNS(_Ns):
     """宏观（market.macro）。
 
@@ -4078,6 +4114,7 @@ NAMESPACES: dict[str, type[_Ns]] = {
     "indices": IndicesNS,
     "intl": IntlNS,
     "kline": KlineNS,
+    "limitlist": LimitlistNS,
     "macro": MacroNS,
     "margin": MarginNS,
     "metric": MetricNS,

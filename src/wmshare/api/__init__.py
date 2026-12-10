@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——459 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——462 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -531,6 +531,7 @@ _FRIENDLY_NS_TO_CATALOG: dict[str, str] = {
     "board": "board",
     "blocktrade": "blocktrade",
     "holdertrade": "holdertrade",
+    "limitlist": "limitlist",
     "gold": "gold",
     "futures": "futures",
     "option": "option",
@@ -6938,6 +6939,45 @@ class HoldertradeApi(_Api):
         return _out(_sort_rows_by_date(rows))
 
 
+class LimitlistApi(_Api):
+    """A 股涨跌停/炸板榜（全市场日榜直读；率=小数/额=元/日期=ISO）。
+
+    榜别 U=涨停/D=跌停/Z=炸板随行返回（一次调用即全榜，不做榜别参数拆分）；
+    首末封板时间/炸板次数/封单额/连板统计/行业/双市值逐行携带，缺失键=该榜别
+    不适用（诚实缺列）。覆盖期 2020-06-01 起。与 ``board.limit_pool``（2025-04
+    起、status 枚举参数、streak 连板数）互为补充。
+    """
+
+    def by_date(self, trade_date: str, limit: int = 100) -> Any:
+        """指定交易日全市场涨跌停/炸板榜（一次取全榜）。
+
+        当日封板强度复盘（首末封板时间/炸板次数/封单额）与连板梯队扫描；单票
+        回溯用 ``by_symbol()``。
+
+        :param trade_date: 交易日 YYYY-MM-DD（或 YYYYMMDD）
+        :param limit: 条数上限，默认 100（全档单日约 70~150 行，传 200 可取全档）
+        :returns: DataFrame/行表 · date/symbol/name/limit(U/D/Z)/close/pct_chg/
+            turnover_ratio/amount/limit_amount*/fd_amount*/float_mv/total_mv/
+            first_time*/last_time*/open_times/limit_times*/up_stat*/industry
+            （``*`` 按榜别缺失，见域 notes）
+        """
+        return _out(self._c.call("limitlist.by_date",
+                                 trade_date=trade_date, limit=limit))
+
+    def by_symbol(self, symbol: str, limit: int = 100) -> Any:
+        """单票涨跌停/炸板历史（最近 N 条事件，date 升序）。
+
+        单票连板史与封板强度复盘；全市场按日扫描用 ``by_date()``。
+
+        :param symbol: 6 位裸码（也接受 .SH/.SZ/.BJ 后缀）
+        :param limit: 最近事件条数，默认 100（上限 200，SDK 侧同帽预检，超限抛
+            ``LimitError`` 且零 EC；更长历史用 ``by_date()`` 按交易日分段取）
+        :returns: DataFrame/行表 · 字段同 ``by_date``
+        """
+        rows = self._c.call("limitlist.by_symbol", sym=symbol, limit=limit)
+        return _out(_sort_rows_by_date(rows))
+
+
 class OptionApi(_Api):
     """A 股期权（仅金融期权 SSE/SZSE/CFFEX 起步；价=元/量=张）。
 
@@ -7770,6 +7810,7 @@ FRIENDLY_NAMESPACES: dict[str, type[_Api]] = {
     "board": BoardApi,
     "blocktrade": BlocktradeApi,
     "holdertrade": HoldertradeApi,
+    "limitlist": LimitlistApi,
     "statements": StatementsApi,
     "segments": SegmentsApi,
     "valuation": ValuationApi,
@@ -7964,6 +8005,10 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "holdertrade", "by_date", "指定公告日股东增减持", "holdertrade.by_date"),
     ("market", "holdertrade", "by_symbol", "单票股东增减持历史",
      "holdertrade.by_symbol"),
+    ("market", "limitlist", "by_date", "指定交易日涨跌停/炸板榜",
+     "limitlist.by_date"),
+    ("market", "limitlist", "by_symbol", "单票涨跌停/炸板历史",
+     "limitlist.by_symbol"),
     ("market", "option", "contracts", "标的期权合约主档", "option.contracts"),
     ("market", "option", "bars", "单合约期权日行情", "option.bars"),
     ("market", "option", "chain", "标的期权T型截面", "option.chain"),
@@ -8106,7 +8151,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
 # 2026-12-08 目录树批自 gen_api_docs 迁入：与 FRIENDLY_GROUPS/CHAPTER_GROUPS 同址
 # 单一事实源（接口归属零移动，章序冻结；跨章移动候选见 docs/BACKLOG.md）。
 CHAPTERS: list[tuple[str, list[str]]] = [
-    ("A 股行情与选股", ["kline", "screener", "backtest", "moneyflow", "margin", "calendar", "stocks", "toplist", "board", "blocktrade", "holdertrade"]),
+    ("A 股行情与选股", ["kline", "screener", "backtest", "moneyflow", "margin", "calendar", "stocks", "toplist", "board", "blocktrade", "holdertrade", "limitlist"]),
     ("可转债", ["cbond"]),
     ("指数", ["index"]),
     ("期货", ["futures"]),  # 2.0：连续合约快照门面（$FUT_* 指标码求值封装）
@@ -8201,6 +8246,8 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     # 股东增减持
     ("holdertrade", "by_date"): "股东增减持",
     ("holdertrade", "by_symbol"): "股东增减持",
+    ("limitlist", "by_date"): "市场广度与情绪",
+    ("limitlist", "by_symbol"): "市场广度与情绪",
     # 日历与参考
     ("calendar", "days"): "日历与参考",
     ("calendar", "is_open"): "日历与参考",

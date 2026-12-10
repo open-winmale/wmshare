@@ -515,6 +515,7 @@ _FACADE_LIMIT_CAPS: dict[str, int] = {
     "holdertrade.by_symbol": 200,
     "equity.query_exec_change_history": 200,
     "equity.query_contracts": 200,
+    "limitlist.by_symbol": 200,
 }
 
 

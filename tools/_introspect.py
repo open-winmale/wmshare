@@ -78,6 +78,10 @@ METHOD_EXAMPLE_VALUES = {
     # 股东增减持：单日榜需公告日（上游不返回交易发生日 trade_date 列）；单票历史用裸码
     ("holdertrade", "by_date"): {"ann_date": '"2026-11-27"', "limit": "10"},
     ("holdertrade", "by_symbol"): {"limit": "10"},
+    # 涨跌停/炸板榜（4.30.0）：单日榜需交易日（2026-12-10 回补完成后全史有档）；
+    # 单票历史用近期连板样本 000066
+    ("limitlist", "by_date"): {"trade_date": '"2026-12-09"', "limit": "10"},
+    ("limitlist", "by_symbol"): {"_symbol": '"000066"', "limit": "10"},
     # 期权：标的必须带后缀；date 留空走最新交易日（防固定过期日返空）；bars 用 ETF 期权合约码（8 位数字 .SH）
     ("option", "contracts"): {"underlying": '"510050.SH"', "_skip": ("date",)},
     ("option", "bars"): {"contract": '"10004567.SH"', "limit": "20"},

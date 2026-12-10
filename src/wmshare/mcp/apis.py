@@ -47,6 +47,9 @@ _HAND_EXAMPLES: dict[str, str] = {
     "blocktrade.by_symbol": 'cli.blocktrade.by_symbol("000530", limit=10)',
     "holdertrade.by_date": 'cli.holdertrade.by_date("2026-11-27", limit=10)',
     "holdertrade.by_symbol": 'cli.holdertrade.by_symbol("600519", limit=10)',
+    # 4.30 涨跌停/炸板榜（U=涨停/D=跌停/Z=炸板随行；2020-06 起全史）
+    "limitlist.by_date": 'cli.limitlist.by_date("2026-12-09", limit=200)',
+    "limitlist.by_symbol": 'cli.limitlist.by_symbol("000066", limit=20)',
     # 4.8 期权：标的必须带后缀；bars 用 ETF 期权合约码（8 位数字 .SH）
     "option.contracts": 'cli.option.contracts("510050.SH")',
     "option.bars": 'cli.option.bars("10004567.SH", limit=20)',
@@ -187,7 +190,7 @@ def _recommended_tool(domain: str, method: str) -> str:
     if domain == "screener":
         return "wmshare_screen"
     if domain in {"moneyflow", "margin", "cbond", "index", "valuation", "board",
-                  "blocktrade", "holdertrade", "option"}:
+                  "blocktrade", "holdertrade", "limitlist", "option"}:
         return "wmshare_market"
     # futures / calendar 必须显式分流：MARKET_DOMAINS 都不含它们，推荐到
     # wmshare_market 会让调用方按推荐直接吃「domain 只支持…」。

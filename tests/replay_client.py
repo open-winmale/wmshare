@@ -80,6 +80,8 @@ _REPLAY_NAMESPACE_NAMES = (
     "blocktrade",
     # 4.7 股东增减持（sys/holdertrade）：同上，未拍摄 → 整域 replay_unsupported
     "holdertrade",
+    # 4.30 涨跌停/炸板榜（sys/limitlist）：同上，未拍摄 → 整域 replay_unsupported
+    "limitlist",
     # 3.6 金交所现货（sys/gold）：同上，未拍摄 → 整域 replay_unsupported
     "gold",
     # 4.8 期权（sys/option）：同上，未拍摄 → 整域 replay_unsupported

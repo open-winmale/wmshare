@@ -1130,10 +1130,13 @@ def build_fields_json() -> str:
 
 API_PACK_OUT = REPO / "docs" / "api_pack.json"
 API_PACK_SAMPLES = REPO / "docs" / "api_pack_samples.json"
-API_PACK_BUDGET = 2_060_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+API_PACK_BUDGET = 2_075_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
 # 2026-12-09 4.26.0：组合面字段级契约（etf 九视图/notes 两面 returns_shape 进
 # api_pack fields）+ 组合面方法级示例 + cbond daily/report as_of——实测
 # 2,024,497B（cn/desc 双写后）；按先例提额 1980K→2060K。
+# 2026-12-10 4.30.0：limitlist 两面（涨跌停/炸板榜域）+2 接口条目——实测
+# 2,060,560B；按先例提额 2060K→2070K。样本实拍后再提 2070K→2075K（实测
+# 2,070,398B，limitlist 样本入册）。
 # 2026-12-09 notes 样本重拍（VM 腿修复后 found=true）+ cbond.report 事实包样本入册，
 # 实测 1,974,253B；按先例提额 1910K→1980K。
 # 2026-12-09 rptdom 公开化 + cbond.report：10 提取域函数入公开面 + report 组合面入册，
