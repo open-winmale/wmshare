@@ -20,7 +20,7 @@
 
 ## 单位与守护声明（机器可读）
 
-> 共 137 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
+> 共 140 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
 
 - `blocktrade.by_date`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
 - `blocktrade.by_symbol`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
@@ -73,6 +73,9 @@
 - `equity.query_violation`: {"ranges": {"punish_amt": [0, 100000000000.0]}}
 - `estimates.query_forecast`: {"ranges": {"eps1": [0, 10000.0], "eps2": [0, 10000.0], "eps3": [0, 10000.0], "eps4": [0, 10000.0], "pe1": [0, 10000.0], "pe2": [0, 10000.0], "pe3": [0, 10000.0], "pe4": [0, 10000.0]}}
 - `estimates.query_forecast_detail`: {"ranges": {"eps1": [0, 10000.0], "eps2": [0, 10000.0], "eps3": [0, 10000.0], "eps4": [0, 10000.0], "pe1": [0, 10000.0], "pe2": [0, 10000.0], "pe3": [0, 10000.0], "pe4": [0, 10000.0]}}
+- `financing.bonds`: {"ranges": {"coupon_ir": [0, 0.3], "scale": [0, 500000000000.0], "transfer_price": [0, 10000.0]}}
+- `financing.events`: {"ranges": {"amount": [0, 300000000000.0]}}
+- `financing.preshares`: {"ranges": {"amount": [0, 300000000000.0], "dividend_rate": [0, 0.2], "num": [0, 500000000000.0], "price": [0, 100000.0]}}
 - `forecast.snapshot`: {"ranges": {"np_amp_lower": [-100, 1000], "np_amp_upper": [-100, 1000], "np_yoy": [-100, 1000], "rev_amp_lower": [-100, 1000], "rev_amp_upper": [-100, 1000], "rev_yoy": [-100, 1000], "roe": [-2, 5]}, "units": {"np_amp_lower": "percent", "np_amp_upper": "percent", "np_yoy": "percent", "rev_amp_lower": "percent", "rev_amp_upper": "percent", "rev_yoy": "percent", "roe": "percent"}}
 - `forecast.yjkb_latest`: {"ranges": {"np_yoy": [-100, 1000], "rev_yoy": [-100, 1000], "roe": [-2, 5]}, "units": {"np_yoy": "percent", "rev_yoy": "percent", "roe": "percent"}}
 - `forecast.yjkb_rows`: {"ranges": {"np_yoy": [-100, 1000], "rev_yoy": [-100, 1000], "roe": [-2, 5]}, "units": {"np_yoy": "percent", "rev_yoy": "percent", "roe": "percent"}}
@@ -241,8 +244,8 @@
 
 ## 包含什么数据
 
-内置接口目录：**34 个数据域 · 457 个底层函数 · 2990 个指标代码**
-（上游 inventory 479 = 457 对外 + 20 个 internal helper + 2 个待收编公开面）；友好层 **251 个核心接口**，
+内置接口目录：**35 个数据域 · 461 个底层函数 · 2990 个指标代码**
+（上游 inventory 484 = 461 对外 + 20 个 internal helper + 3 个待收编公开面）；友好层 **255 个核心接口**，
 按使用视角组织为 11 个指标组、78 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
 
@@ -374,7 +377,7 @@ wmshare index trend --keys index.hs300,index.csi500 --out trend.md   # PE/PB 历
 wmshare call kline.query_bars sym=600519 limit=30 --json             # 其余函数透传
 ```
 
-系统学一遍：48 个编号示例见 [examples/](https://raw.githubusercontent.com/open-winmale/wmshare/main/examples/README.md)（入门 → 进阶 → 生产 → AI →
+系统学一遍：49 个编号示例见 [examples/](https://raw.githubusercontent.com/open-winmale/wmshare/main/examples/README.md)（入门 → 进阶 → 生产 → AI →
 成品出口，CI 端到端覆盖）；完整指南见 [GUIDE.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/GUIDE.md)。
 
 <!-- mcp-name: io.github.open-winmale/wmshare -->
@@ -404,8 +407,8 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
 ## 给 AI / Agent
 
 - **先查目录再写代码**：`python3 -c "import wmshare; print(wmshare.load().search('股息'))"`
-- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 275 个 friendly API**
-  （251 登记 + 24 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
+- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 279 个 friendly API**
+  （255 登记 + 24 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
   配置：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`
   （提示后粘贴 API Key，`wmshare-mcp doctor` 体检）；最小配置
   `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。接入路径见 [AI.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)。
@@ -461,7 +464,7 @@ backtest/macro/toplist/futures/pdf/intl/notice 等）；
 
 **它不是**：撮合级/组合级回测引擎（单股均线买卖点回测用 `cli.backtest.run`：次日开盘成交、
 T+1、整手、佣金/印花固定，不复现盘口排队与分红税）；数据库（数据经云端 API 运行时获取，
-不随包分发）；全品类数据超市（34 个数据域，覆盖 A 股个股常用研究数据、宏观时序与期货主力连续指标码，
+不随包分发）；全品类数据超市（35 个数据域，覆盖 A 股个股常用研究数据、宏观时序与期货主力连续指标码，
 场外/LOF/货基基金（仅场内 ETF 九视图）、期权、债券（可转债除外）未覆盖）。
 
 ## 1. 环境前置
@@ -578,7 +581,7 @@ cat.symbols_search("锦波生物")                            # 代码/名称/�
 | 行业目录 / 行业成分 | `cli.stocks.industries(1)`（申万/恒生；美股目录树暂缺）/ `cli.stocks.industry_members("银行")`（中文名或代码 S48） |
 | 少量标的单批（≤500） | `cli.call_batch("kline.snapshot", ["600519", "000001"])` 或任意单标的接口传 list：`cli.kline.last(["600519", "000001"])`；`to_df()` 出每标的一行长表 |
 
-完整 251 个核心接口 + 24 个组合接口（可转债 4 + 回测 1 + 报表 10〔三加一 + 附注明细/覆盖角标/科目目录 + 会计政策卡 + 经营域目录/二维表卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与
+完整 255 个核心接口 + 24 个组合接口（可转债 4 + 回测 1 + 报表 10〔三加一 + 附注明细/覆盖角标/科目目录 + 会计政策卡 + 经营域目录/二维表卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与
 docs/API.md（参考）；pip 用户用 `cat.search(...)` / `cat.function(...)` 查（同一份合同）。
 全量指标码（2990 个）按数据类型分章的导航、命名语法与死码清单见 docs/INDICATORS.md（生成物）。
 
@@ -691,7 +694,7 @@ cp -r "$(python3 -c 'import wmshare; print(wmshare.skill_dir())')" ~/.agents/ski
 
 本指南是 **how-to + 解释层**：会做什么 → 怎么做好。其他层各有其位——
 教程看 [README](https://raw.githubusercontent.com/open-winmale/wmshare/main/README.md) 与 [examples/](https://raw.githubusercontent.com/open-winmale/wmshare/main/examples/README.md)（可运行课程），
-接口参考看 [API.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)（按资产类别分章的 251 个核心接口，生成物），
+接口参考看 [API.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)（按资产类别分章的 255 个核心接口，生成物），
 AI 用法看 [AI.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)。
 
 > 代码块里的输出注释都是**真实运行结果**（2026-10-29，cn 市场，免费档凭证），
@@ -728,9 +731,9 @@ export WMSHARE_CLIENT_ID=<AppId> WMSHARE_CLIENT_SECRET=<API Key>
 
 ### 2.1 双层 API：门面 + 目录
 
-- **门面层** `cli.<命名空间>.<方法>()`：34 个命名空间、251 个核心接口，方法名动宾化可猜
+- **门面层** `cli.<命名空间>.<方法>()`：35 个命名空间、255 个核心接口，方法名动宾化可猜
   （`kline.bars`、`dividend.yield_ttm`、`screener.screen_limit_up`）。
-- **目录层** `cli.call("<域>.<函数名>", ...)`：457 个底层函数按目录合同直调，
+- **目录层** `cli.call("<域>.<函数名>", ...)`：461 个底层函数按目录合同直调，
   参数名以 `cat.function(name)["params"]` 为准。**取数优先走门面**——门面带默认值、
   上限预检与成本估算；`cli.call` 直调会绕过这些保护，参数（尤其 `limit`）自行负责。
   门面未包装的函数经属性直达
@@ -1526,7 +1529,7 @@ poller.start()               # 或切后台：daemon 线程定时轮询；退出
 - **和直接下交易所数据比，图什么？** 目录先行 + 单位统一 + 数据守护 + 批量限流治理——
   取数正确性的工程问题 SDK 替你管了。
 - **数据能离线吗？** 不能。行情、财报等数据全部在云端，需凭证与额度（免注册试用有共享额度）；
-  本地只提供可查询的接口清单（457 个函数/2990 个指标码/代码表），供写代码前核对，不含数据。
+  本地只提供可查询的接口清单（461 个函数/2990 个指标码/代码表），供写代码前核对，不含数据。
 - **支持哪些 Python？** ≥3.11（3.10 已 EOL，1.19.0 起不再支持）；pandas 自 2.0 起为核心依赖。
 - **怎么贡献/报漏洞？** 见 [CONTRIBUTING](https://raw.githubusercontent.com/open-winmale/wmshare/main/CONTRIBUTING.md) 与 [SECURITY](https://raw.githubusercontent.com/open-winmale/wmshare/main/SECURITY.md)；
   agent 贡献者另见 [AGENTS.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/AGENTS.md)。
@@ -1826,7 +1829,7 @@ wmshare 取数代码**。优先用 MCP；没有 MCP 时用 skill 或文档上下
 - **目录先行**：指标码与函数可编程检索（`cat.search("中文")`），AI 不需要"背"接口，
   查一下再用；编造的码在发请求前就被 `CatalogError` 拦下。
 - **本地 MCP server**：29 个 task tools 覆盖发现、行情、财务、治理、披露、收息、估值、
-  ETF、回测、宏观、龙虎榜、期货、公告结构化与批量；全部 275 个 friendly API（251 登记 +
+  ETF、回测、宏观、龙虎榜、期货、公告结构化与批量；全部 279 个 friendly API（255 登记 +
   24 个组合接口）均可经 `wmshare_call(mode="api")` 兜底（macro 长尾与
  `wmshare_call(mode="api")` 兜底（macro 长尾与
   `cbond.article/figures` 仅网关路径）。输出统一 units/rows/next_action。
@@ -1993,7 +1996,7 @@ python3 -c "import wmshare; print(wmshare.load().metric('\$PE_TTM_LAST'))"
 
 <!-- GENERATED by tools/gen_api_docs.py — do not hand-edit -->
 
-共 **34** 个数据域 · **251** 个核心接口 · **11** 个指标组（指标目录全量 2990 个指标代码）；全量 457 个底层函数见文末折叠附录。核心接口按资产类别分章、章内按业务类目分组（接口级唯一归属，同命名空间可跨类目），每接口一节（输入参数 / 输出字段 / 示例）。
+共 **35** 个数据域 · **255** 个核心接口 · **11** 个指标组（指标目录全量 2990 个指标代码）；全量 461 个底层函数见文末折叠附录。核心接口按资产类别分章、章内按业务类目分组（接口级唯一归属，同命名空间可跨类目），每接口一节（输入参数 / 输出字段 / 示例）。
 
 ## 能力总览
 
@@ -2024,6 +2027,7 @@ python3 -c "import wmshare; print(wmshare.load().metric('\$PE_TTM_LAST'))"
 | `market.text`（财经语料） | 指定日期新闻联播条目（元数据）、互动易问答元数据、7x24 快讯元数据（双源）、管理层经营评述逐期正文 | date=YYYY-MM-DD |
 | `market.toplist`（龙虎榜） | 指定交易日龙虎榜、单票上榜历史、指定交易日席位明细、单票席位明细历史 | date=YYYY-MM-DD |
 | `fund.estimates`（盈利预测与研报） | 机构盈利预测、盈利预测明细、评级统计、研报列表（个股/行业/策略/宏观） | eps=元/股；money=元（归母净利润）；pe=倍（预测市盈率） |
+| `fund.financing`（融资事件） | 股权融资事件清单、优先股发行清单、债券发行清单 | money=元（募资金额 amount、发行规模 scale 原始口径为元；展示层自行换算亿）；price=元（发行价格 price、转股价格 transfer_price）；ratio=小数（票面股息率 dividend_rate、票面利率 coupon_ir；0.01 = 1%） |
 | `fund.indicators`（指标层） | 指标多期序列（基本面深度指标通用底座） | ratio=小数（如 0.332 = 33.2%；指标层比率统一为小数，不是 15.0=15%）；money=元（与报表/资金流同口径；精选指标声明了量级守护范围） |
 | `fund.segments`（经营分部） | 主营标签占比、地区/境内外分部、经营分部截面快照、分部披露覆盖度、可用报告期… | money=元（分部收入 tr / 成本 cost 原币口径，实测元；tr_text 为披露展示串如「2334.83亿」）；ratio=小数（占比 ratio/pct、毛利率 margin、同比 yoy；0.332 = 33.2%） |
 | `fund.statements`（财务报表） | 提取口径：科目×期次透视（非认证三大报表）、报表可用年报（Q4 档，降序）、合并 vs 母公司报表比较、提取口径：目录树视图（树序 + 比率/占比行；非认证三大报表）、审计意见（Q4 年轴）… | amount=报表原币（CN=元，HK=港币，US=美元）；ratio=小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）；period=报告期（年-采样，如 2024-Q4 / 2024 年报） |
@@ -2033,7 +2037,7 @@ python3 -c "import wmshare; print(wmshare.load().metric('\$PE_TTM_LAST'))"
 | `disc.events`（业绩披露事件） | 业绩预告历史、最新业绩预告、业绩快报历史、最新业绩快报、财报预约披露历史… | money=元（预告/快报区间与单期金额）；yoy=小数（0.1467 = 14.67%；SDK 自动由脚本的百分数口径换算）；date=YYYY-MM-DD |
 | `disc.filings`（定期报告清单） | 定期报告列表、最新一条定期报告 | date=YYYY-MM-DD |
 | `disc.income`（收息） | 全市场收息排行（四维评分+档位+股息分排序）、收息诊断（原生批量：评分逐项解释+静态下限复原+榜内位置）、分红日历（窗口查全市场分红事件）、收益拆解（≤10 票批量：总收益=价格+股息贡献）、收益拆解（单票）… | rate=小数（0.05 = 5%；股息率/支付率/分位/国债收益率同口径）；score=分（0~100，档位 ≥75 strong / ≥60 good / ≥45 watch / <45 avoid）；mv=元（2026-12-04 实测 000651 mv=2.24e11 元≈2238 亿——标签曾是「亿元」属错标，值本来就是元）；amount=元；dps=元/股 |
-| `disc.notice`（公告） | 单票公告列表、近期公告（全市场）、按类别查公告、指定日期公告、按日期区间查公告… | window=枚举 "7d"\|"1m"\|"3m"\|"6m"\|"1y"\|"3y"\|"5y" 或天数整数；date=YYYY-MM-DD |
+| `disc.notice`（公告） | 单票公告列表、近期公告（全市场）、按类别查公告、重大事件清单、指定日期公告… | window=枚举 "7d"\|"1m"\|"3m"\|"6m"\|"1y"\|"3y"\|"5y" 或天数整数；date=YYYY-MM-DD |
 | `disc.pdf_doc`（公告 PDF 全文） | PDF 文档检索、读 PDF 提取正文（opts: page/query/max_chars 片段寻址）、读财报 markdown/经营评述、PDF 文档状态、按原文链接定位文档… | date=YYYY-MM-DD；text=预览正文默认前 4000 字（TEXT_PREVIEW），截断时 text_truncated=true |
 | `disc.workout`（契约套利） | 进行中契约套利看板、单票契约套利条款 | price=元（公告对价/现价） |
 | `corp.equity`（股东与股本） | 最新一期十大流通股东、十大流通股东多期历史、最新股东户数、股东户数历史序列、主要股东质押明细… | ratio=小数（比例字段以各函数 units 声明为准：上游 fmt 部分接口已预换算小数、 部分仍为百分数——2026-10-28 全量审计逐函数核验，勿按字段名臆断）；money=元（持股市值/质押市值/回购金额等，披露源口径）；shares=股（持股数/解禁数量/质押数量）；price=元（交易均价/回购价） |
@@ -2049,7 +2053,7 @@ python3 -c "import wmshare; print(wmshare.load().metric('\$PE_TTM_LAST'))"
 | 分类 | 数据域 |
 |---|---|
 | **市场行情** | `deriv.option`（期权）, `market.blocktrade`（大宗交易）, `market.board`（板块资金流）, `market.calendar`（交易日历）, `market.cbond`（可转债）, `market.fund`（场内基金（ETF））, `market.futures`（期货）, `market.gold`（金交所现货）, `market.holdertrade`（股东增减持）, `market.index`（指数）, `market.kline`（行情K线）, `market.margin`（融资融券）, `market.moneyflow`（资金流向）, `market.stocks`（证券与行业基础）, `market.text`（财经语料）, `market.toplist`（龙虎榜） |
-| **财务基本面** | `fund.estimates`（盈利预测与研报）, `fund.indicators`（指标层）, `fund.segments`（经营分部）, `fund.statements`（财务报表）, `fund.valuation`（每日估值）, `market.industry`（行业比较） |
+| **财务基本面** | `fund.estimates`（盈利预测与研报）, `fund.financing`（融资事件）, `fund.indicators`（指标层）, `fund.segments`（经营分部）, `fund.statements`（财务报表）, `fund.valuation`（每日估值）, `market.industry`（行业比较） |
 | **信息披露** | `disc.bonus`（分红）, `disc.events`（业绩披露事件）, `disc.filings`（定期报告清单）, `disc.income`（收息）, `disc.notice`（公告）, `disc.pdf_doc`（公告 PDF 全文）, `disc.workout`（契约套利） |
 | **参考数据** | `corp.equity`（股东与股本）, `market.fx`（外汇汇率）, `market.intl`（港美股披露）, `market.macro`（宏观）, `market.us_macro`（美宏观） |
 
@@ -2092,7 +2096,7 @@ cat.function("bonus.snapshot_yield_ttm")["params"]   # 函数合同：参数/返
 
 **三原则**：① 批次只能同一市场（跨市场混批 SDK 直接报错）；② 容错用批级`on_batch_error="skip"`（跳过失败批继续），**不要**用 `call_batch(on_error="skip")`——它是票级逐票请求，会放大请求数正好制造 429；③ 单批撞 `CALC_LIMIT_EXCEEDED`（算力超限）减小 `batch_size`，遇 429 停止并按消息里的 `codes[done:]` 续跑。
 
-**指标码不是批量 `name`**：`name` 必须是目录函数名（457 个，如 `kline.snapshot`），传 `indicator.get` 会报 CatalogError。一票多码用 `cli.indicator.metrics(sym, codes)`；全市场指标码没有批量入口，需逐票调用（指标取数是按 `(标的, 码)` 寻址，不是按标的切片）。
+**指标码不是批量 `name`**：`name` 必须是目录函数名（461 个，如 `kline.snapshot`），传 `indicator.get` 会报 CatalogError。一票多码用 `cli.indicator.metrics(sym, codes)`；全市场指标码没有批量入口，需逐票调用（指标取数是按 `(标的, 码)` 寻址，不是按标的切片）。
 
 ```python
 codes = [r["symbol"] for r in cli.stocks.list()]      # 全市场代码池（A 股 5,375 家）
@@ -7424,6 +7428,7 @@ cli.us_macro.points(series_id="DGS10", begin="2026-01-01", end="2026-11-30", lim
   - 期货指标码（`$FUT_*`）用 `fut_symbol` 指定合约键：国内带市场前缀 （`cn.SR.ZCE` 郑商所、`cn.RB.SHF` 上期所；后缀不是 .CZCE），外盘用 `global.CL` 等 V2 键；`symbol` 传任意 A 股代码（绑定期期间上下文）， 缺省合约 `cn.SR.ZCE`。eval 引擎须为 cn 客户端；2.0 推荐走 `cli.futures` 门面（锚定已内部封装）。
 - **`cli.sw`**：库名 sw：`industry` 是引擎内建符号（申万成员映射），撞名会静默返 null。
   - 估值快照 = 申万兄弟行业对比（平台 cron 写暖只读，冷算禁用）；成员四截面 （占比/质量/人效/股息）= 所属申万三级行业成员横截面（含 B 股），也可传 任意行业节点码。白酒竞争坐标视图不提供（上游硬编码 3 家公司，行业特定）。
+- **`cli.financing`**：数据来自平台清洗采样档（季度采样、相邻重复折叠为事件行），与专业版 「融资分析」页同源口径。金额=元、率=小数（全库单一口径）。 **覆盖边界**：采样档对老票/旧事件时点覆盖有限——行数 ≠ 完整融资史， 勿据此断言「只融过 N 次」。可转债二级行情/条款面走 :class:`CbondApi`。
 
 ### 三大报表
 
@@ -7626,6 +7631,124 @@ cli.statements.note_codes()
 ```
 
 **相关接口**：`cli.statements.coverage`
+
+### 融资事件
+
+#### `cli.financing.events` — 股权融资事件清单
+
+股权融资事件清单（首发/增发/配股）→ DataFrame（date 降序）。
+
+**适用场景**
+
+- 这家公司融过几次资（首发/增发/配股）
+- 单次股权融资募了多少钱
+- 再融资（增发配股）历史盘点
+
+**边界**：行=一次股权融资事件（kind 区分首发新股/增发新股/配股）；date 为事件起始日 （部分历史记录源侧缺失为空串，排序时落尾）。覆盖为清洗采样档，对老票/旧事件 时点覆盖有限——行数 ≠ 完整融资史（如实按返回行解读，勿外推「只融过 N 次」）。 优先股用 cli.financing.preshares、债券发行用 cli.financing.bonds。
+
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | 是 | — | 6 位 A 股代码 |
+| `limit` | integer | 否 | `100` | 根数，缺省 100，1~500 |
+
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `date` | string | — | — | 事件起始日（YYYY-MM-DD；部分历史记录为空） |
+| `kind` | string | — | — | 融资类别（首发新股/增发新股/配股） |
+| `amount` | number | — | [0, 3e+11] | 募资金额（元） |
+
+**示例**
+
+```python
+cli.financing.events("000858", limit=10)
+```
+
+**相关接口**：`cli.financing.preshares` · `cli.financing.bonds`
+
+#### `cli.financing.preshares` — 优先股发行清单
+
+优先股发行清单 → DataFrame（源序=采样新→旧，无日期字段）。
+
+**适用场景**
+
+- 这家公司发过哪些优先股
+- 优先股的股息率与募资金额
+- 优先股发行价格与用途
+
+**边界**：行=一次优先股发行（源序=采样新→旧，无日期字段）；覆盖为清洗采样档， 行数 ≠ 完整发行史。股权融资用 cli.financing.events、债券用 cli.financing.bonds。
+
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | 是 | — | 6 位 A 股代码 |
+| `limit` | integer | 否 | `100` | 根数，缺省 100，1~500 |
+
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `name` | string | — | — | 优先股简称（发售对象标注） |
+| `amount` | number | — | [0, 3e+11] | 实际募集资金（元） |
+| `num` | number | — | [0, 5e+11] | 发行数量（股） |
+| `price` | number | — | [0, 100000] | 发行价格（元） |
+| `dividend_rate` | number | — | [0, 0.2] | 票面股息率（小数） |
+| `purpose` | string | — | — | 募资用途 |
+
+**示例**
+
+```python
+cli.financing.preshares("600519", limit=10)
+```
+
+**相关接口**：`cli.financing.events` · `cli.financing.bonds`
+
+#### `cli.financing.bonds` — 债券发行清单
+
+债券发行清单（含可转债转股条款）→ DataFrame（notice_date 降序）。
+
+**适用场景**
+
+- 这家公司发过哪些债券（含可转债）
+- 可转债的转股条款（转股价/转股期）
+- 债券发行规模与票面利率盘点
+
+**边界**：行=一次债券发行（notice_date 公告日锚，新→旧）；state 为上市状态原值（源侧字符串）； 覆盖为清洗采样档，行数 ≠ 完整发行史。可转债二级市场行情/条款面用 cli.cbond。
+
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | 是 | — | 6 位 A 股代码 |
+| `limit` | integer | 否 | `100` | 根数，缺省 100，1~500 |
+
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `name` | string | — | — | 债券简称 |
+| `kind` | string | — | — | 债券类型（如「可转换债券」） |
+| `scale` | number | — | [0, 5e+11] | 发行规模（元） |
+| `coupon_ir` | number | — | [0, 0.3] | 票面利率（小数） |
+| `notice_date` | string | — | — | 公告日（YYYY-MM-DD，事件锚） |
+| `value_date` | string | — | — | 起息日 |
+| `expire_date` | string | — | — | 到期日 |
+| `transfer_start` | string | — | — | 转股起始日（可转债） |
+| `transfer_end` | string | — | — | 转股终止日（可转债） |
+| `transfer_price` | number | — | [0, 10000] | 初始转股价格（元，可转债） |
+| `state` | string | — | — | 上市状态（源侧原值） |
+
+**示例**
+
+```python
+cli.financing.bonds("600036", limit=10)
+```
+
+**相关接口**：`cli.financing.events` · `cli.financing.preshares`
 
 ### 经营分部
 
@@ -9128,6 +9251,49 @@ cli.notice.find("600519", begin="2026-01-01", end="2026-03-31", keyword="回购"
 ```python
 cli.notice.on_date(date="2026-06-30", keyword="回购", limit=10)
 ```
+
+**相关接口**：`cli.notice.list` · `cli.notice.recent` · `cli.notice.by_category`
+
+#### `cli.notice.major_events` — 重大事件清单
+
+重大事件清单（清洗层 6 族；A 股）→ DataFrame（date 降序）。
+
+**适用场景**
+
+- 这家公司发生过哪些重大事项（项目/业绩/分配/提示/行为）
+- 某票的重大事件时间线（处罚/问询/减持等风险事件）
+- 按重大事件大类看事件分布
+
+**边界**：与 query_by_category 的 14 公告类目不是同一分类体系（勿混）：本面事件大类来自上游 EVENT_TYPE/MAJOR_EVENT_TYPE，major 为专业版「重大事件大类」页签口径；时间锚=NOTICE_DATE（事件日锚）；date 新→旧，limit 内存截断无分页；部分老票上游清洗档时点覆盖有限（行数≠事件全史）。
+
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | 是 | — | 6 位 A 股代码 |
+| `limit` | integer | 否 | `200` | 根数，缺省 200，1~500（服务端下推截断） |
+
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `date` | string | 公告日（NOTICE_DATE，YYYY-MM-DD） |
+| `major` | string | 重大事件大类（专业版页签口径，如「业绩披露」） |
+| `event_type` | string | 事件大类 |
+| `specific_event_type` | string | 具体事件类型 |
+| `level1` | string | 一级内容摘要 |
+| `level2` | array | 二级内容列表 |
+| `info_code` | string | 公告信息代码 |
+
+**示例**
+
+```python
+cli.notice.major_events("600519", limit=10)
+```
+
+**使用说明**
+
+- 事件锚=NOTICE_DATE；与 query_by_category（平台公告 14 类目键）体系独立
 
 **相关接口**：`cli.notice.list` · `cli.notice.recent` · `cli.notice.by_category`
 
@@ -13364,247 +13530,64 @@ cli.info.profile("600519")
 ## 函数级注意事项（全量函数附录未内联，坑位摘要）
 
 - **股东与股本 域**：可用性：仅 A 股（沪深交易所披露口径；公司档案部分经 cli.info 含 hk/us）；公司档案（名称/行业/上市日期/简介）经 cli.info.profile() 与 fund.indicators 的 profile 指标组（$NAME/$INDUSTRY_CUR/$ORG_ORGTYPE/$ORG_LISTINGDATE）获取；比例字段换算以各函数 units 声明为准（同接口内可能混排：institution_summary 的 all_shares_ratio 为百分数、total_shares_ratio 已是小数）；ranges 为 2026-10-28 live 审计实测界；其余未声明字段保持披露原值；2026-10-28 审计已核验为元/股/小数并补 ranges：reorg.deal_amount（元）、 violation.punish_amt（元）、executives.salary（元/年）、capital_change.total_shares （股）、holdernum 比例族（小数）、pledge_market.pledge_ratio_total（小数， 上游 inventory cn「百分数」为遗留标注）；guarantee_amt、exec_change 族仍待样本；query_exec_change_at / query_capital_change_at 按报告期取数（annual 如 2024、 sampling 如 Q4）
-- `equity.query_holder10`（最新一期十大流通股东）：2026-11-29 起为流通口径（上游流通股东报告全史回补）：榜单=流通股东前十、hold_num_ratio=占流通股本比例（小数）；限售控股股东不入榜；出参键不变；仅 A 股：非 cn 客户端调用抛 UsageError(code="market")；港股没有「十大流通股东」同口径数据，主要股东权益披露用 cli.intl.query_shareholders
-- `equity.query_holder10_history`（十大流通股东多期历史）：2026-11-29 起为流通口径（榜单=流通股东前十、hold_ratio=占流通股本比例小数）；限售控股股东不入榜；HOLD_NUM_CHANGE / HOLD_RATIO_QOQ 源为字符串（"不变"/"新进"/数字串）；非数字一律 null，不补 0；hold_ratio 源 HOLD_NUM_RATIO 已是小数；缺失回退 HOLD_RATIO（百分数点值）/100；>1 的脏行按缺失；成本与期数线性相关：3 期≈8.2k、12 期≈43k、48 期≈345k EC（2026-12-07 页面头实测快照，实施当天重测）｜**边界**：最新一期用 query_holder10（更省 EC）；本接口按 limit_periods 多期取数，成本随期数线性增长（8 期约 3 万 EC 量级），按需取数；港股无同口径。
-- `equity.query_holdernum`（最新股东户数）：total_num_ratio 为股东户数环比变化率，可为负（户数减少），下界取 -1；原下界 0 会让默认调用抛 DataError
-- `equity.query_holdernum_history`（股东户数历史序列）：raw 层单票多期档（600519 实测 108 期，2001-12-31 起）；清洗层按期分档只留最新快照；raw 比例为百分数，规范化后与 query_holdernum 同为小数；total_num_ratio 上界 1e5（小数）：次新股首期户数可从个位数跳到数万户，实测 301269 首期 +8535 倍，属真实口径；缺值不补 0；end_date 截断为 YYYY-MM-DD
-- `equity.query_institution_detail`（机构持股明细）：**边界**：仅 A 股；看机构家数/合计占比的时序用 cli.equity.query_institution_summary；沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。
-- `equity.query_release_batches`（限售解禁批次明细）：源 cn.xsjjjjpc.PROPS：「限售解禁-解禁批次」，含历史与待解禁，字段比 query_release（gdyjxsjj）厚得多——解禁市值/当日价/20日涨跌/批内持有人数/余量递推；单位豁免登记（2026-12-04）：本函数字段为**原始单位**——`_wan` 后缀=万股、`_pct` 后缀=百分数（57.55=57.55%）、`cap_yi`=亿元，字段名后缀自描述、不做基础单位换算（ranges 按原生量纲标定守护）；与 query_release（已基础单位）不是同一套量纲，跨函数 join 勿混用；覆盖实测（2026-12-03，8 票抽样）：本接口 7/8 有数共 94 行；query_release 仅 4/8 有数共 11 行（600519/600900 旧源为空）；待解禁批次的 cap_yi 是按抓取日现价估的，不是解禁日真实市值——用它做「解禁冲击」时要标估算；a20_pct 对未发生批次恒 nil；free_pct 可 >100%：表示这批解禁量大于现有流通盘（次新股常态）
-- `equity.query_release_holders`（历史解禁股东（前 N 大））：**limit 必须由 SDK/脚本侧切片**：store.query 的 limit 对该源不生效（2026-12-03 实测 cap=60 仍回 6133 行）——源是 LIST 形态，limit 只约束季度文档数、unwrap 后不约束数组元素数；该源单票可到数千行（网下配售获配对象逐个账户一行：公募产品/社保组合/年金/保险资管），300910 实测 6133 行；源端 sortColumns=ADD_LISTING_SHARES 降序，返回的头部即前 N 大股东，不再排序；只展示前 N 大，不是完整名单——truncated=true 时务必标「前 N 大」；大写键单位（2026-12-04 实测 300910）：ADD_LISTING_SHARES / ACTUAL_LISTED_SHARES = 股、ADD_LISTING_CAP = 元（基础单位，无需换算）——与 fmt_release_holders 的 add_wan/add_cap_yi（万股/亿元）不是同一套键
-- `equity.query_buyback_plan`（回购方案全览）：仅 A 股有方案面；港股标的返回空表（港股回购数据走 cli.equity.buyback_snapshot 的 exec_* 口径）
-- `equity.query_buyback_detail`（回购执行明细）：仅 A 股有明细面；港股标的返回空表（走 cli.equity.buyback_snapshot）
-- `buyback.snapshot`（回购六口径快照）：金额 ranges 为结构性宽界（上界=万亿，拦 ×1e6 以上数量级错位；A股无单票累计回购破千亿）， 待 live 分布实测后收紧；CN 已实施口径=方案最新累计（近1年按更新日期近似）；HK 为明细逐日精确加总 （原币直加不换汇率）；注销式口径仅 CN（方案目的字段仅外部行情源提供）；依赖 sys/buyback 库（sys/init 预载）；窗口=滚动 365 天事件窗，命名 _1Y 对齐 HAS_BUYBACK_*M 惯例，TTM 保留给财报报告期口径
-- `equity.query_executives`（高管名册）：市场口径：CN=董监高（沪深披露）；HK=董事及最高行政人员（披露易权益披露镜像，口径略窄于 A 股「董监高」）；US=SEC 申报口径；港股字段差异（2026-12-04 实测 00700）：person_name/position/salary/high_degree/age/birth_year 齐全；nationality 与 hold_num 在 hk 源缺失（返空，不是 0）；快照口径：行内 DATA_DATE=本票最近一次抓取日（非各行独立更新日），每票一份当前名单快照；2026-12-07 新增（CN）：rank_code/角色位/incumbent_date/hold_ratio/hold_market_cap/industry/report_date/resume；hold_ratio 由源百分数点 ÷100 为小数；HK/US 新字段多为 null（源缺失）；change_amount/change_total 不在名册：逐笔事件用 query_exec_change_history，按人员汇总由消费侧自行聚合，避免名册与事件两条口径
-- `equity.query_exec_change_history`（高管逐笔增减持历史）：方向：源只有带符号 CHANGE_NUM（正增负减）；0/缺失为 null，不按减持兜底；金额=change_num×avg_price（带符号，减持为负）；缺均价为 null，不补 0；源只有交易截止日 END_DATE，没有公告日：与 holdertrade 的公告日口径不同，同一笔数字可能不同；executive_relation（本人/配偶/兄弟姐妹…）是本接口与股东增减持页的核心差别｜**边界**：最新单条用 query_exec_change；股东口径用 holdertrade.by_symbol（公告日、无关联关系维度，两页同一笔数字可能不同）；limit 上限 200，逐笔按事件计费；事件为交易截止日 END_DATE 口径，数据截至 as_of 以返回为准。
-- `equity.query_staff`（员工构成（年度））：年度口径（只取 Q4 年报档）；金额=元、人效=元/人——源指标中文标签的「亿/万」是展示值，勿按标签换算；专业构成/学历字段名逐家不同（博士人数/博士、本科人数/本科…），脚本已按候选键兼容；缺数 nil 不补 0；母子公司/离退休为 employee 源披露字段，部分公司缺失；rptdom notes.staff 是另一提取补源（仅装配公司），未并入本接口；人效三项复用已注册指标 $TR_EMP_AVG/$NP_EMP_AVG/$SALARY_EMP_AVG（年报期求值）；不重算｜**边界**：仅 A 股；statements.ops("notes.staff") 是 rptdom 提取口径（覆盖极窄），本接口读 m_employee 全市场；HK 员工自由键值不提供 typed 接口。
-- `equity.query_raise_projects`（募集资金项目）：金额源已是元（600519 PLAN_INVEST_AMT=1.993e8=1.993 亿实测）；空态返空表；YIELD/INVEST_RECOVERY_PERIOD 源常空；probes 全 nil 的字段按缺失透出｜**边界**：仅披露的募集资金项目清单（历史全量，公告新→旧）；金额=元；YIELD 收益率源口径未验证不透出；转债募投走 cbond.projects。
-- `equity.query_lt_equity`（长期股权投资多期统计）：asset_ratio 源 ZB 小数口径已对拍（中国建筑 2026H1：3427.3 亿/36773 亿≈9.3%=0.0932）｜**边界**：报告期统计（每期一档，end_date 升序；断年缺口如实缺行）；asset_ratio=期末账面占总资产比（小数，已对拍）；金额=元、同比=小数。
-- `equity.query_wealth_mgmt`（委托理财逐笔）：2026-12-07 实测 000333/000651 现存行均为 quota 额度公告行；逐笔行 trustee/TRADEDATE 出现时 kind=item；时点口径：随公告披露更新（announce_date=公告日），非实时快照；PREYIELD 预期收益率源口径未验证不透出｜**边界**：含两类行：kind=quota 现金管理额度公告行（受托方/成交日为空，amount=额度上限）与 kind=item 逐笔行；金额=元；公告新→旧。
-- `equity.query_securities`（证券投资多期汇总）：asset_ratio 源 ZQTZBL 小数口径已对拍（中国建筑/美的 2026H1：投资价值/总资产=ZQTZBL 全等）；源 QMJZTB 与 ZQTZBL 口径不一致（美的 2025 QMJZTB=-0.81 而实际占比为正），QMJZTB 不透出｜**边界**：报告期统计（end_date 升序）；asset_ratio=期末投资价值占总资产比（小数，已对拍）；源 QMJZTB 字段口径未定不透出；金额=元、同比=小数。
-- `equity.query_contract_stats`（重大合同年度统计）：601668 实测：2026 行（未披露完）ZJE=nil + ZSL=16、2025 行 ZJE=534.7 亿 + ZSL=35；多数公司无重大合同披露，空态返空表（600519/000333 实测为空）｜**边界**：年度统计（year 升序）；当年未披露完时 total_amount=nil（上年值在 prev_amount 滚动），nil-not-zero；金额=元、占比/同比=小数。
-- `equity.query_contracts`（重大合同逐笔明细）：601668 实测 2025 年 35 笔；amount 源 AMOUNTS 常空、金额嵌在 contents 文本（"项目金额(亿元):47"）；时点口径：随公告披露更新（announce_date=披露日），非实时快照；公告原文（CONTENTS）随行透出是成本大头（含原文页 ≈3-5k EC/调用）｜**边界**：逐笔行（年度+披露日新→旧）；结构化金额常空（金额嵌 contents 文本，v1 不做文本抽取）；type/status 枚举随披露、v1 不做全文搜索；仅 A 股。
 - **期权 域**：起步范围=金融期权（ETF 期权+股指期权，三所）；商品期权登记不做（上游无参调用 会混入商品且单次 12,000 行帽截断——2026-11-29 探针，采集侧已分所三任务规避）；主档为「曾存在」全集（含已摘牌合约，delist_date 预填到期日非摘牌标记）； 日快照增量 upsert 不删；日行情 exchange 多值参数上游不支持 → 分所采集三任务；读面按合约码后缀路由 （.SH→SSE/.SZ→SZSE/.CFX→CFFEX）；标的所属所不能按代码后缀推断（CFFEX 指数 期权的标的是 .SH/.SZ 结尾），读面按 basic_u 前缀命中；上游无合约调整事件字段（除权除息导致的合约调整）→ 读面不做调整推断，以交易所 公告为准；IV/希腊字母为派生层登记不做；T 型截面（chain）行情侧读 raw 一日档 memo 永久物化（历史日期键不可变）；主档 侧走按标的分档 V2 小文档——按合约分档文档 1.3 万行，raw 直读按行计费不可接受；历史起点：SSE 2015-02-09、SZSE/CFFEX 2019-12-23（2026-11-29 实测）；量=张（1 手=1 张）；amount 上游万元，清洗层 ×1e4（bars/chain 读面均为元）； 单位台账 units.yaml facades 显式豁免不换算
-- `option.contracts`（标的期权合约主档）：无该标的/未采集快照日返回空数组｜**边界**：快照日缺省=最新、含已摘牌合约；underlying 必须带 .SH/.SZ 后缀（可带 OP 前缀，裸 6 位受控报错）。
-- `option.bars`（单合约期权日行情）：期权日中可能有无成交行（OHLC 缺失），缺失字段不落键｜**边界**：交易日 EOD 收盘口径（date 升序、上限 1000 超限受控报错）；合约码后缀路由交易所（.SH/.SZ/.CFX）。
-- `option.chain`（标的期权 T 型截面）：行情缺失（未交易/新挂）行行情字段不落键；主档字段恒有｜**边界**：主档为 EOD 截面、当日行情为盘中实时，两者合并后按行权价升序 C/P 分组；limit 截前 N 行（上限 500 超限受控报错）。
 - **分红 域**：可用性：cn/hk/us——美股 2026-12-02 实测 `dividend.history("AAPL")` 返回 15 条 （dps/除权日/派息日/公告日齐全、货币 USD）；美股分红窗口固定 cash 口径 （除权日往前 12 个月），不读 bonus.CNHK_WINDOW 的 fiscal 开关；美股新鲜度预警：美股分红上游链（record-level）的自动刷新已于 2026-10-15 退役 （dag_registry 标 retired），当前仅靠 8-K/6-K 公告抽取增量 + 手动回补 （`dbtool trigger-crawl` 按票触发）。**不承诺日更**——查询前先看 `announce` 列 判断覆盖到哪一期；美股派生字段缺失：payout_ratio / net_profit 对美股恒 0（上游未回填）。要派息率 请用 DPS ÷ 对应期 EPS 自行计算；已知问题：最新年度/中期分红记录的 net_profit/payout_ratio 列可能回填滞后（暂为 0）， 仅影响 history 明细展示；筛选/快照走 TTM 派息指标（$BONUS_TTM_RATE_LAST）不受影响。 screen_quality 默认「精品」窗口=股息率>3% 且派息率 30%–70%，出界判 False 属设计；已知问题：直调 bonus.query_count_window 恒返回 0（上游 count 聚合存在缺陷）； 需要窗口计数用 dividend.window_stats / dividend.history 自行统计（SDK 已按除权日 自行计数绕开该缺陷）
-- `bonus.query_list`（分红历史明细）：输出为规范化的扁平行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind），不再嵌套 props；status=方案状态原文（董事会预案/已执行/取消/否决/不分配）；kind=分红类型（年度/中期/转增），源未披露行为空串——预案未实施的方案可按 status 筛（1.4.0）｜**边界**：ex_date 升序；dps=元/股、payout_ratio=小数；limit 截断；TTM 口径用快照族接口。
-- `bonus.dps_rpt`（财报期每股分红）：**边界**：报告期口径单值（元/股）；分红史序列用 query_list。
 - `bonus.query_count_window`（窗口内分红次数）：已知问题：上游 count 聚合当前恒为 0（同窗口 sum 正常），待上游修复；SDK 的 window_stats 暂不返回该值
-- `bonus.snapshot`（股息快照（比率均为小数：yield_ttm=0.036 即 3.6%））：**边界**：数据截止日 as_of=最新披露报告期（EOD 截面，非盘中实时）；要看历史分红全史用 cli.dividend.history；要筛高股息组合用 cli.dividend.screen_high_yield。
-- `bonus.snapshot_yield_ttm`（LTM 股息率）：股息率 = TTM 分红总额 / 最新市值；数值为小数口径｜**边界**：TTM 分红总额 / 最新市值（小数，0.0396=3.96%）；无分红记录返回 None；分位与趋势用 snapshot。
-- `bonus.snapshot_payout_ttm`（TTM 派息率）：派息率 = TTM 分红 / 归母净利 TTM；数值为小数口径｜**边界**：TTM 分红 / 归母净利 TTM（小数，0.799=79.9%）；净利为负时口径失真（见 notes）；快照全貌用 snapshot。
-- `bonus.screen_high_yield`（高股息）：**边界**：min_yield 为小数（0.04=4%）；单票布尔判定（非全市场榜单——全市场请配合 screener.query 或逐池遍历）。
-- `bonus.screen_quality`（分红质量优）：**边界**：高股息 + 派息可持续的组合判定，阈值可调；单票布尔判定；评分/排名用 rating。
-- `bonus.screen_undervalued_yield`（低估+高股息）：**边界**：min_yield（小数）+ min_pct（估值分位门槛）双阈值；单票布尔判定。
 - **业绩披露事件 域**：可用性：仅 A 股（交易所业绩预告/快报披露）；预告为区间（下限/上限）；快报为披露的近似单值——两者在报告期正式报表发布前使用；未披露的数值字段为 null（不补 0）——0 是合法预测值，补 0 会把「未披露」 伪装成「预测为零」（如扣非上下限仅在原文披露时给值）；脚本原生 np_amp_* / rev_amp_* / np_yoy / rev_yoy / roe 为百分数；SDK 已换算为 小数并守护范围；_units="native"/_raw=True 取脚本原值；预告/快报幅度与同比的下界由 -1 放宽到 -100：净利由盈转亏时降幅可远超 负一百个百分点，实测有 -443.09%（换算后 -4.4309）的合法行，原下界会让 默认调用抛 DataError。量级错配仍由 units.percent 与单位矩阵审计守护
-- `forecast.yjyg_rows`（业绩预告历史）：**边界**：预告区间+同比+修正轨迹；金额与区间为披露原文口径；历史序列，最新一笔用 yjyg_latest。
-- `forecast.yjyg_latest`（最新业绩预告）：**边界**：最新一笔单行；无预告返回空/None；历史轨迹用 yjyg_rows。
-- `forecast.yjkb_rows`（业绩快报历史）：**边界**：快报披露口径（未经审计）；历史序列，最新用 yjkb_latest。
-- `forecast.yjkb_latest`（最新业绩快报）：**边界**：最新一笔单行（未经审计口径）；历史用 yjkb_rows。
-- `forecast.disclosure_rows`（财报预约披露历史）：**边界**：报告期/计划披露日/实际日三列；预约可变更（以最新计划为准）。statements 面按报告期回填无披露时间戳——严格 PIT 时用本面 actual_publish_date 过滤（quarter 期次键 YYYY-Qn ↔ 03-31/06-30/09-30/12-31 标准映射对齐 report_date）。
-- `forecast.disclosure_next`（下次财报披露）：**边界**：下次预约单行（预约日可变更）；历史用 disclosure_rows。
 - **定期报告清单 域**：可用性：仅 A 股（交易所定期报告披露）；type_key 取值：all | annual(年报) | semi(半年报) | quarter(季报)
-- `filings.query`（定期报告列表）：**边界**：type_key 取值域见 enum（annual/semi/quarter/all 等，以 enum 与报告期为口径）；最新一条用 latest。
-- `filings.latest`（最新一条定期报告）：**边界**：最新一条单行；历史列表用 query；type_key 同 query。
 - **收息 域**：可用性：仅 A 股。收息榜依赖 cron 物化 memo（每交易日 16:50 EOD / 19:40 晚间补跑）， 未就绪时 income.rating_rows 显式返回 COLD_CACHE——如实告知稍后重试，绝不现场重算全市场评分；硬修正 flags 必须透传不静默：payout_danger（支付率>100% 档位封顶观察）/ decaying_high_yield（衰退式高息降一档）/ verify_data（TTM>12% 复核）/ floor_blind（静态下限双缺数据盲区）；diagnose 的 bond_yield_10y 依赖 $BOND_YIELD_GOV_10Y 指标码（服务端可用， 指标目录暂未收录——同 $BUYBACK_AMT* 先例，缺失时该字段为 nil）；收益拆解股息贡献为差值口径（hfq 后复权 − nr 不复权），含分红再投效应， 非精确现金分红率；AT 锚点指标序列首查有冷物化惩罚（单票可达 20 万 EC 量级）， 复查热态 ≈1 万 EC/票
-- `income.rating_rows`（全市场收息排行（四维评分+档位+股息分排序））：排序 = 股息分(0.6×TTM+0.4×近3年最低) 降序，过资格门块在前、未过块沉底；memo 直读零冷算（全市场评分循环在 cron 物化侧，分 5 片防 fuel 顶）｜**边界**：信封 {ok, as_of, data.rows, meta}；top_n 上限 100；grade 档位 strong/good/watch/avoid；行业过滤 industry.SXX/SXX/申万一级中文名；mv 为亿元（域内豁免）。
 - `income.diagnose`（收息诊断（原生批量：评分逐项解释+静态下限复原+榜内位置））：评分解释 parts 按收益30/持续25/稳定25/成长20 四维逐项加减分；floor_explain 复原 $FLOOR_YIELD 双腿（残差 |residual|>0.002 标 gate_uncertain）
-- `income.calendar_events`（分红日历（窗口查全市场分红事件））：预告行无确定除息日不入库（清洗层过滤）；ex_date 升序单键排序，二级排序调用方补｜**边界**：信封 {ok, as_of, events, stocks, meta}；cal_from/cal_to 缺省当月 1 日~月末；cal_codes 可选过滤。
-- `income.decomp`（收益拆解（≤10 票批量：总收益=价格+股息贡献））：全部小数；股息贡献 = hfq 后复权 − nr 不复权（差值口径，含再投效应）；monthly 行带 close_nr/close_hfq/yield_ttm 供阈值触达判定｜**边界**：≤10 票批量（超出截断并标 truncated）；years 3/5/10（缺省 10）；单票原生 MAP 用 decomp_one。
-- `income.decomp_one`（收益拆解（单票））：**边界**：口径同 cli.dividend.decomp（总收益 hfq − 价格收益 nr = 股息贡献，小数）；批量/信封口径用 cli.dividend.decomp（≤10 票一次调用）；冷首查有 AT 锚点序列物化尖刺（见成本档），复查即热；次新股 K 线覆盖不足 ok=false 如实呈现。
 - `income.dividend_score`（股息分 = 0.6×TTM 股息率 + 0.4×近 3 年最低（缺项重归一，双缺 nil））：这是复合排序分：0.6×TTM + 0.4×近3年最低——不得表述为股息率
 - `income.score_explain`（四维收息评分（含 parts 逐项加减分解释，诊断用））：tot 与 income.score 完全一致；parts 只加解释不改分（诊断页逐项展开用）
-- `income.rating_all`（全市场收息排行·全量（无 top_n 上限））：供整表浏览场景（web 收息佬）；SDK 常规取数请用 rating_rows 限流；全量 append 成本显著高于 rating_rows（后者够数即停），别在大批量循环里反复调｜**边界**：EOD 截面对齐最新交易日收盘（非盘中实时）；成本重：全量 append ≈600 EC/行、无过滤单次触 1M 封顶；常规取数一律 cli.dividend.rating（够数即停 ≈15k~70k EC）。COLD_CACHE 显式失败（ok=false + hint），勿现场重算全市场评分。
 - `income.diag_fields`（收息取数字段包（27 字段））：单一事实源：评分/下限复原/榜单取数共用同一字段清单，改字段只改这一处
 - `income.floor_explain`（静态收益下限双腿复原（扣非盈利腿×PE 分位门 + 可持续股息腿×质量门））：残差 |residual|>0.002 = 复原走了通用档而实际是行业档（周期/金融），如实标注
 - **公告 域**：type_regex 按公告标题/类型正则过滤；market 缺省 cn，港股自动路由
-- `notice.query_by_symbol`（单票公告列表）：**边界**：全市场当日公告用 cli.notice.recent；要正文/PDF 内容用 cli.notice.read_text；本接口只给标题/类型/链接元数据。
-- `notice.query_recent`（近期公告（全市场））：**边界**：date 升序（cn/hk）；market 缺省 cn；window/limit 截断；单票列表用 query_by_symbol。
-- `notice.query_by_category`（按类别查公告）：**边界**：类别为平台归类键（类别清单用 categories/type_keys）；date 升序；market 缺省 cn（港/美股显式传）。
-- `notice.query_on_date`（指定日期公告）：**边界**：单日截面（YYYY-MM-DD）；market 缺省 cn（港/美股显式传）；区间查询用 query_find。
-- `notice.query_find`（按日期区间查公告）：**边界**：已知股票代码要单票清单用 cli.notice.list；只想要近期摘要用 cli.notice.recent。
-- `notice.signal_has_buyback`（窗口内是否有回购公告）：**边界**：窗口内布尔判定（非公告明细）；明细走 query_by_symbol + type_regex。
-- `notice.signal_has_reduction`（窗口内是否有减持公告）：**边界**：窗口内布尔判定；明细走 query_by_symbol + type_regex（减持类目）。
-- `notice.type_keys`（公告类目键列表）：类目表含简繁对照，同一类目可扫 A股 + 港股表；配合 query_* 的 type_regex 参数使用｜**边界**：类目键静态清单；query_by_category 的 category 与 type_regex 由此取值。
-- `notice.type_regex`（公告类目匹配正则）：**边界**：type_regex 的语法/示例参照；配合 query_by_symbol/query_recent 使用。
-- `notice.read_text`（公告正文读取（纯读，未就绪不入队））：**边界**：依赖正文提取链路（未覆盖返回引导）；列表入口用 query_by_symbol/recent。
 - **公告 PDF 全文 域**：短文走 pdftotext 正文（read_text）；财报类走 report.md markdown 与经营评述 （read_markdown）；未就绪时 read_text 不入队（纯读）；submit/ensure 为写面（触发抓取任务，需 ops:pipeline 能力），默认 internal 不进公开门面； 无能力时 submit 返回 submit_unavailable 软失败
-- `pdf_doc.search`（PDF 文档检索）：text_chars 上限按巨型年报实测放宽（2026-11-24：单篇 1,450 万字符 > 旧上限 1e7）｜**边界**：元数据检索（不含正文）；按更新时间降序；正文提取用 read_text/read_markdown。
-- `pdf_doc.read_text`（读 PDF 提取正文（opts: page/query/max_chars 片段寻址））：**边界**：纯读、未就绪不入队（要触发转换走 status 的 convert_policy）；file_key 与 source_url 至少给一个。
-- `pdf_doc.read_markdown`（读财报 markdown/经营评述）：优先返回经营评述（rpt_txt_mda，按 stock+period 命中）；全量 report.md 在 财报抽取管线缓存，本接口返回挂接信息｜**边界**：file_key / source_url / stock_code 至少给一个（stock_code+period 用于定期报告定位）；未就绪含 error/note 引导。
-- `pdf_doc.status`（PDF 文档状态）：**边界**：状态行（status/convert_policy/kind/has_markdown/task）；只查不触发。
-- `pdf_doc.find_by_url`（按原文链接定位文档）：**边界**：精确 URL 匹配，无则 None。
-- `pdf_doc.find_by_key`（按文档键定位文档）：**边界**：精确 file_key 匹配，无则 None。
 - **契约套利 域**：可用性：仅 A 股（要约收购/换股/现金选择权等沪深披露）；board() 返回 {as_of, deals, quotes} 进行中看板；query(sym) 返回单票规范化条款行；现价 < 公告对价 的折价窗口由调用方自行判定，SDK 不内置收益测算（算法放工具仓）
-- `workout.board`（进行中契约套利看板）：**边界**：信封 data.deals/data.quotes（进行中交易，非历史全集）；单票条款用 query。
-- `workout.query`（单票契约套利条款）：**边界**：规范化条款行（单票）；看板全览用 board。
 - **盈利预测与研报 域**：可用性：仅 A 股（券商研报卖方口径）；year_mark A=实际值 E=预测值；YEAR1..YEAR4 为预测年份序列；研报行含标题/机构/作者/行业/报告链接；研报正文不在接口范围
-- `estimates.query_forecast`（机构盈利预测）：**边界**：要分券商/分报告的预测明细用 cli.estimates.query_forecast_detail；研报列表与原文链接用 cli.estimates.query_reports；仅 A 股（卖方研报口径）。
-- `estimates.query_forecast_detail`（盈利预测明细）：**边界**：机构披露口径；year_mark A=实际 E=预测；汇总用 query_forecast。
-- `estimates.query_rating`（评级统计）：**边界**：窗口聚合口径；机构明细用 query_forecast_detail。
-- `estimates.query_reports`（研报列表（个股/行业/策略/宏观））：四腿键形态不同（2026-12-04 生产实测）：个股 cn.research_report.LIST.<股票码>；行业 cn.industry_research_report.LIST.<数字行业码>（82 个，行内带 INDUSTRY_NAME）；策略/宏观单 global 桶按发布日倒序；行业腿 security_code 位=行业码、security_name 与 industry=行业名（该腿无证券字段，不造假码）；策略/宏观腿 security_code/security_name/industry 为空串；行业码为数据源行业口径（非申万/中信），无对照表——用返回的 industry 名反查；清洗腿当前无日更调度承载（周更采集 + 手动清洗维持），详见 docs/BACKLOG.md 研报链条目｜**边界**：四腿入口：个股传股票码、行业传数字行业码（数据源口径如 481）、策略/宏观不传 sym；report_type 大小写归一、未知值回空；limit 1~500。
+- **融资事件 域**：与 cli.cbond（可转债行情/条款面）互补：本域是「发行事件清单」视角
 - **指标层 域**：指标代码带 _LAST 后缀 = 最新截面值；不带后缀 = 随最新财报期取值；指标层比率统一为小数（0.332=33.2%），金额统一为元（上游 cn 名偶带 "(%)"/"(亿)" 后缀， 是命名遗留、不代表数值口径）；业绩预告的同比/幅度字段 SDK 已换算为小数（disc.events 域）；新旧会计准则适配在指标计算内部完成，输出口径已归一；精选指标中声明 range 的代码由 SDK 在返回前做量级守护（违例抛 DataError）；units.yaml 台账登记的码（成交量族=手、宏观房地产=亿元、$ROC_TTM 族=百分数） 由 SDK 默认换算到基础单位；非登记且未精选的代码按上游原值返回。 原始口径逃生口：indicator.get/metrics(native=True)、cli.call(_units="native")
-- `metric.history`（指标多期序列（基本面深度指标通用底座））：now 锚码上游拒绝（_LAST 后缀/PCT_ 前缀/FC_ 前缀/DCF2 前缀/_AVG<期数>与 AVGIPO 后缀/ID_ IDW_ INDEX_ CUR_IND_ 行业聚合前缀）——滑期恒定=静默错数据，2026-12-07 逐族实测留证 script/tmp/phase0；$PR_AVG 等含窗口成分的快照码随期可返回，但跨期口径未经逐码认证，谨慎用于时间序列；缓存 m_mhist:v1:{sym}:{freq}:{n}:{codes}:{asof}（asof=该票最新报告日），新披露自然失效；成本实测（600519，2026-12-07）：10 码×14 期 1,176 EC（cn）/ 2,599 EC（hk），≈8–13 EC/值；40 码×15 年约 6k EC；值为 nil 的码不出键（缺行=nil，不补 0）；亏损期 PE 无值与无数据同形；native 上游形态为期次行 {period, end_date, values{码:原值}}（values=动态键容器，键随入参 codes 变化，INTERFACE_SPEC §2.3）；门面默认展开为长表并附 units 列；CN 专属码（如 $SALARY_TOTAL）在 hk/us 会话未注册会报错；码的市场可用性随上游注册｜**边界**：报告期口径序列，不是日频估值序列（走 valuation.daily_basic / index.trend）；_LAST 截面码、分位/窗口平均/一致预期/DCF/行业聚合码会被拒绝；单季差分口径不做（quarter 为披露累计值）；指数/行业键不支持。
 - **经营分部 域**：可用性：仅 A 股（定期报告分部披露）；query_products/query_business 于 4.25.0 移除（重叠收缩，COMPATIBILITY §3.5）： script 侧同名函数保留（snapshot 内部后端）；单期截面用 history(dim, n=1, sampling="quarter")；行结构 {name, tr, tr_text, cost, margin, ratio}；margin = (tr - cost) / tr（小数）， cost 缺失时为 nil；ratio 仅 income 维填充占比、其余维为 0 占位；query_region 双形态：opts.source=clean（默认）返回 MAP {domestic, overseas, report_sas}， source=raw 返回披露明细 ARR；无数据时返回 nil；各维可用报告期不同（coverage/list_sas 可查）；products 维在部分公司为空；多期序列用 history（business/products/region 三维，按报告期出行、带 period/end_date/ report_type/source 判别列）；单期截面用 history(dim, n=1, sampling="quarter")。 income 维无历史（symbol 快照）；cost 可为负：分部间抵销/内部交易抵消是真实披露口径（2026-12-08 实测 601398 region -2,200 万、600028 products -1.37 万亿），ranges 下限 -1e13；margin=(tr-cost)/tr 在 cost 为负时可>1（601398 region 实测 1.3377）， 用 [-10,10] 宽界：负 cost 合法可>1（601398 实测 1.3377），但百分数混入（92.28）仍被拦；ratio=tr/当期有效行合计，含负值行（抵销）时分母可小于单行 tr → ratio>1 （600585 region 实测 1.2775）；history 维给 [-10,10] 宽松界（实测最大 1.2775），仍可拦百分数混入（如 127.75）；脚本原生输出即基础单位（元/小数），SDK 不做换算，仅做量级守护
-- `segments.query_income`（主营标签占比）：**边界**：固定标签口径（source 不适用）；tr/cost 恒 0、margin 为 None——只取占比列。
-- `segments.query_region`（地区/境内外分部）：**边界**：clean 口径返回 MAP（domestic/overseas 各含 tr/pct/margin/yoy）；raw 口径为行表；披露缺失返回空。
-- `segments.snapshot`（经营分部截面快照）：**边界**：一次取数四维合并 dict；各维有无数据先看 coverage；opts = {source: clean|raw}。
-- `segments.coverage`（分部披露覆盖度）：**边界**：四维布尔（has_income/has_region/has_products/has_business）；纯预检不返回数据。
-- `segments.list_sas`（可用报告期）：**边界**：仅清洗口径期次（{clean_last, clean_last_q4}）；取数前用本接口锚定可用期。
-- `segments.history`（分部多期序列）：**边界**：clean 清洗口径优先、raw 披露明细兜底，行级 source 自证口径。只支持 business/products/region 三维；income 维（上游主营标签快照）无历史——$INCOME_STRU_* 是 symbol 快照、非 SAS-keyed。rptdom 原文口径的多期分部（分产品/渠道/地区收入与 毛利率）走 statements.ops('ops.product_revenue')，与本面口径不同不可混算。 各维期次独立（实测 600519 area 68 期 vs goods 30 期），缺档期不出行、不造空期； 跨期分部名不对齐（各期「其他」桶与披露口径可能变化），做趋势前先按 name 对齐。 行含 tr_text 披露展示串（4.25.0 起补齐，单期切片面已移除、本面为行字段超集）。 保留负值行（银行「抵销」等分部间抵消是真实会计口径，ratio 可为负）；只丢 num==0 的占位行。cost 按分部名对齐，对不上为 nil（business 维成本常是「其中:」 子项粒度），绝不补 0。sampling=annual 只取年报（Q4）、quarter 取全部采样点； years 显式时忽略 n。无 clean 档的公司（如 B 股）落 raw 兜底，raw 也无则返回空表。
 - **财务报表 域**：domain 取值 fin.balance_sheet / fin.income_statement / fin.cashflow_statement；opts.scope = 合并(默认) | 母公司；opts.n 期数（默认 5，年报降序）；opts.years 年份数组（如 [2024,2023]）；新旧会计准则口径适配在平台内部层完成，本域输出已归一；可见性（2026-12-09 起）：rptdom.* 为公开目录面（cli.rptdom.* 属性直达、 cat.search/docs 收录）；提取域口径与 cli.statements 认证三表口径分离， 深研/as-reported 场景用本域，认证合并口径用 cli.statements；科目口径治理：三面键名（composite 宽表 camelCase / rptdom snake_case / 树视图+附注 UPPER 码族）的映射与单位分类统一登记在 _catalog/statements_fields.yaml（科目注册表），治理契约见 docs/STATEMENTS_GOVERNANCE.md；composite 行键本身不翻译，映射由消费侧 按注册表负责
 - `rptdom.statement`（提取口径：科目×期次透视（非认证三大报表））：**边界**：披露原值提取口径（alt.bssaa LIST 投影，年报深研用）；认证合并口径的 全市场三表宽表请用 cli.statements.balance/income/cashflow，两者勿混用。
 - `rptdom.statement_compare`（合并 vs 母公司报表比较）：差额占比 diffp = 差额 / 合并值，SDK 已由脚本百分数换算为小数（0.078 = 7.8%）； 母公司未披露的科目差额为空；_units="native"/_raw=True 取脚本原值（百分数）。 守护用精确不变量 diffp_ratio（diffp≈diff/合并值）而非量级范围（量级豁免）： 合并值≈0 的科目 diffp 会合法地极大，范围界必然误报
 - `rptdom.statement_tree`（提取口径：目录树视图（树序 + 比率/占比行；非认证三大报表））：主体为披露原值科目；drv 派生行为计算值，数值口径按行内标记区分： pct 行 vals 为原生百分数（未换算，如 DART 16.4 = 16.4%）、fmt="x" 行为倍数、 其余科目行为报表原币元——树视图适合展示核对，跨接口运算请用 statement_compare｜**边界**：披露原值提取口径（树视图适合展示核对，行键=UPPER 码族）；认证合并 口径请用 cli.statements.*，勿混用。
-- `rptdom.statement_audit`（审计意见（Q4 年轴））：**边界**：按年报返回 {年份: 意见}（cn）；仅审计意见维度。提取库聚合线，与 cli.statements.* 认证三表口径正交。
 - `rptdom.note_index`（附注角标（提取原文口径））：该司哪些科目哪些报告期已入附注提取库（覆盖角标）。periods 为各提取 车道并集、不按车道过滤（上游实证按期过滤会误丢存量期）——顺序不保证 最新在前，取最新期请取字典序最大值；本函数为提取原文口径的覆盖探测，不是报表数字接口
 - `rptdom.notes_for`（附注明细（提取原文卡））：附注提取原文卡：columns/rows[{item, c1..cN, row_type}] 为披露原值 字符串（千分位），单位语义见卡内 unit_note/unit_scale；合计行以 item=="合计" 识别（row_type 上游不保证打 sum 标）；hint 段有提示才带；**非结构化报表数字**：卡片是披露原文提取件，数值运算请先自行解析； source 为平台提取车道标识（值以返回为准，全文车道优先、存量车道回落）； found 语义由 sections 非空判定（上游返回不含 found 键，组合面 cli.statements.notes 才归一）
 - `rptdom.note_stmt_values`（报表行值（提取车道重建，非认证三表））：**口径警示（勿与三表混用）**：本函数返回由附注提取车道重建的报表 行值（全文车道优先、存量回落，构建期已定线），**不是**认证三表宽表 fin.balance / fin.income / fin.cashflow 的数字；与三表对账允许存在差异：追溯重述调整、车道回落差异都会造成两源不同； 对账用途必须先与 cli.statements.balance/income/cashflow 做 diff 核对， 差异行以三表（披露宽表）为准并注明双口径；正式数值结论一律以三表宽表（cli.statements 组合面）为准；本函数定位是 附注穿透时的辅助对拍
-- `rptdom.ops_index`（经营域目录（年报经营数据入册面））：目录=数据面已投影域白名单（单点派生），随上游域扩张自动增长 ——调单域卡前先以此枚举可用面；目录中带列清单的域才有二维表可读；仅声明无列目录的域是「声明对齐、 投影待跑」占位（单域卡会诚实返回 NO_ROWS）｜**边界**：行列表=可用域名清单；取数用 ops(domain=…)。
-- `rptdom.ops`（经营域二维表卡（年报经营数据直出：产销/产能/储量/采购/客户等））：**年报经营数据=第五张表**：产销量/产能/储量/采购/客户集中度等 经营域二维表，与三表同源提取车道（同 grain 纪律：period×product×口径）；单位口径：金额=元、重量族=吨（万吨/亿吨列头内嵌自动换算）、率=原生 百分数形态；列 unit 是族键——储量域单位元数据被污染的表整表诚实 0 行 （数据面缺口登记，勿当 0 消费）；空态合同：域未投影/无行时返回 {error: NO_ROWS, ...} 诚实空态，不是 异常；比较期（comparative）行已剔除；scope="母公司" 只显式过滤口径列， 母公司 nil 行保留；coverage 提示：储量域（ops.reserves）首期以铅锌/铜等有色矿山为主 （600497/601212 等已入册；601088/601899 等单位污染面见上游台账）｜**边界**：domain 用 ops_index 枚举；opts 支持 years 过滤/scope 母公司口径/limit；行自带 entity_scope 列。
-- `rptdom.coverage`（单票数据覆盖体检（26 域×期次：先体检后点查））：成本 ≈1-3k EC/票冷（26×1 次 listbs 探档）、memo 热路径 1-20 EC （2026-12-09 实测）；TTL 12h 对齐上游夜批，全空卡只缓存 1h；动线：先 coverage 体检→对 has_data=true 的域调 ops 点查（单卡 ≈7.2k~8.4k EC）——茅台 ops.reserves 空卡是「无矿区储量披露」的诚实空态， 不是接口故障（2026-12-09 一键测试空卡事故的根因教学锚）；域清单=数据面已投影白名单（26 域），随上游域扩张自动增长｜**边界**：单票口径（symbol→26 域）；反查 domain→股票清单需上游物化，暂无接口。 附注科目×期次深查用 notes_index（更细，冷 ≈29.5 万 EC/memo 热 ≈1-20）；分部四维用 segments.coverage。
 - **每日估值 域**：可用性：仅 A 股（CN 专用表；HK/US 无流通股份源，诚实缺列不建表）；数据自物化日起可用；历史回填由样本 DAG 提供（pe/pb/ps/pr ≤3y，引擎窗口硬顶； mv 族受 K 线单次读取上限约束，约 250 交易日内可逐日回算），更早区间诚实缺行；**口径（2026-11-25 修正）**：市值族取「当日收盘 × 当日股本」，不随物化时刻的 最新行情漂移。此前实现用 metric 层 `$MV_LAST` 一族（symbol 级缓存、恒为求值时 刻 tip）配 `AT(锚日)`，会把 T 的市值写进 T-1 的行，事故修复还会造成整段冻结； 修正后行内满足 `total_mv / total_share ≈ close`；行内缺失字段诚实缺列（不零填充）；亏损期 pe_ttm 缺行与平台现算口径一致；**口径（2026-11-26 变更，4.3.0）**：`float_share`/`circ_mv` 改取「无限售股份」 （自由流通口径）。此前取上游「流通股份」，实测恒等于「总股份」，导致 `circ_mv` 与 `total_mv` 相同、次新股自由流通市值虚增（最极端 688801 只流通 4.16%，虚增约 24 倍；全市场 3,082/6,167 票受影响）。**历史行有边界**：只有 repair 窗口（默认近 60 交易日）内被重写，窗口外的旧行仍是「流通股份」口径， 同一条序列可能出现一次性跳变——需要口径一致的旧数据时用 `total_mv`，或核对 该票的 repair 覆盖区间。；`circ_mv ≤ total_mv` 是常态（全流通票取等）；个别行 `circ_mv > total_mv` 说明该行仍是旧口径或上游档位异常
-- `valuation.daily_basic`（个股每日估值序列）：as_of = 表内最新行日期（与 begin/end 过滤无关，供调用方判新鲜度）； 未知字段名在 meta.requested_unknown 里如实回报，不静默丢弃
-- `valuation.daily_basic_multi`（多票每日估值序列）：行合同与 valuation.daily_basic 完全一致，可 concat 后按 symbol 分组； EC 仍按票计价（批量只省请求调度，不省算力），地板 ≈1；707 EC/票； 单票读窗口 1；500 日文档，meta.per_symbol 各项的 truncated 标出被截断的票
 - **大宗交易 域**：行内只有证券代码（无简称）；要名称请用 cli.stocks.list 或 cli.info.profile 关联；单日榜按成交额降序取前 N；单票历史按日期收集、SDK 门面统一升序（date 升序）；买卖方为营业部/机构名称原文；同一交易日同票可有多笔（不同价格/买卖方）；B 股（900xxx.SH / 200xxx.SZ）price 为外币报价（美元/港币）、amount 仍为人民币， price×volume≠amount 属正常口径差；本接口不做汇率换算，跨市场比较需自行折算；2010 年至今全量（约 3,900 个交易日 / 60 万行）；早于 2010 年上游无数据
-- `blocktrade.by_date`（指定交易日大宗交易）：非交易日/未采集日返回空数组；同一票多笔各一行｜**边界**：交易所披露口径（盘后）；同一交易日同票可多笔（不同价格/买卖方）各占一行；行内只有代码无简称（要名称自行 join stocks.list）；单票历史用 by_symbol。
-- `blocktrade.by_symbol`（单票大宗交易历史）：以最新落库交易日做数据版本键缓存（历史只增不改，落库即换键）｜**边界**：最近 N 条事件、date 升序；同日多笔各占一行；全市场单日用 by_date。
 - **板块资金流 域**：来源 src ∈ ths_concept（ths 概念 386 行/日）/ ths_industry（ths 行业 90 行/日）/ dc（dc 概念+行业 1,081 行/日，content_type 区分）；单日榜按 net_amount 降序取前 N，不是时间序列；ths 与 dc 板块代码/名称不互通，不做跨源映射；ths 有买卖总额与领涨股涨跌幅，dc 有四档单量金额与净额占比；缺失字段 nil（不补 0）；市场广度 market_breadth（2025-04-15 起，日频，每交易日收盘后更新）：涵盖全市场涨跌家数、四板块涨跌停（主板 10% / 主板 ST 2026-05-06 起 5%→10% / 创业板与科创板 20% / 北交所 30%）、炸板与封板率、连板高度、昨日涨停晋级率与溢价、情绪阶段标签及五大指数涨跌；额=元、率=小数，缺失数值返回 nil（不补 0）；涨跌停个股池 limit_pool / limit_pool_by_symbol（2025-04-15 起，与广度表同源双写）：指定/最新交易日全市场涨跌停/炸板/连板名单（status ∈ limit_up/limit_down/broken，连板数 streak 涨停首板=1），name 为当日历史简称（非现名回溯）；单票历史走 items_symbol 索引直查；盘口异动 highlow（2026-12-04 起 60 日；2026-12-05 扩 20/90/240 日，4 档窗口）：全市场新高/新低个股截面（hiN ≥0.99 / loN ≤0.01，60 日与广度表 hi60/lo60 家数同口径），分页信封 + 行情/行业/市值列；EOD 选样；240 日（≈一年）窗口要求满 240 根日K（不足自动落榜），52 周（250 日）不提供（240≠250 不冒充）
-- `board.moneyflow`（指定交易日板块资金流）：空日期/未知 src 返回空数组；非交易日无该档 → 空｜**边界**：单日截面不是时间序列（序列逐日调取）；ths 与 dc 板块代码/名称不互通，不做跨源映射；ths/dc 字段集不同（ths 有买卖总额与领涨股、dc 有四档单量与净额占比），缺失字段 nil 不补 0；非交易日无该档返回空数组。
-- `board.moneyflow_last`（最新交易日板块资金流）：以该来源最新 trade_date 做数据版本键缓存，落库即换键（复跑近乎免费）｜**边界**：返回该来源最新 trade_date 档（落库即换数据版本键，日内复跑走缓存近乎免费）；单日截面非时间序列；ths 与 dc 板块不互通、字段集差异同 board.moneyflow。
-- `board.concepts_of`（单票概念标签）：当前截面（上游只给最新标签，无 PIT 历史）；索引点查 ≈90 EC；概念名含指数/风格标签（HS300_/MSCI中国/融资融券…），不做概念/风格分流｜**边界**：当前截面（上游只给最新标签，无 PIT 历史，不能回答某历史日期的归属）；概念名含指数/风格标签（HS300_/MSCI中国/融资融券等）不做概念/风格分流；未收录返回 nil。
-- `board.concept_members`（概念成份股）：名称包含匹配（"白酒" 命中 白酒/白酒概念 等标签）；无命中返回空数组；索引全表扫描：冷 ≈8 万 EC、当日复跑走 memo ≈200 EC；停牌股也在成份内｜**边界**：交易日 EOD 收盘后截面（非盘中实时）；概念名按名称包含匹配（'白酒' 命中 白酒/白酒概念 等标签）；全索引扫描冷读 ≈8 万 EC（当日复跑走 memo ≈200 EC）；停牌股也在成份内；无命中返回空数组。
-- `board.concept_list`（概念板块目录）：周更物化档（周六 09:00 分片 / 09:15 merge，TTL 720h；读 memo 点查，成本以 estimate_cost 为准）；members 物化序无序，SDK 门面本地升序排序；与 concepts_of/concept_members 同源（上游概念标签口径），含指数/风格标签不分流；当前截面无 PIT 历史；未物化（首跑前）返回受控错误并引导等 cron，不静默空表｜**边界**：周更物化档（周六 09:00 cron，非实时）；含指数/风格标签不分流；当前截面无 PIT 历史；未物化（首跑前）返回受控错误引导等 cron，不静默空表。
-- `board.market_breadth`（全市场每日广度与涨跌停情绪）：全市场收盘后日更（2025-04-15 起），覆盖涨跌家数、四板块涨跌停、炸板/封板率、连板高度、昨日涨停溢价与情绪阶段标签；服务端已完成单位归一（率=小数、成交额=元），不重复换算；首两日无前日涨停池时 promotion_rate / prev_limit_up_premium 为 nil（不补 0）；数据版本键缓存：最新交易日入库即换键，日内复跑走 memo 低成本返回｜**边界**：2025-04-15 起日频、每交易日收盘后更新（无盘中数据）；率=小数/额=元由服务端归一；首两日无前日涨停池时 promotion_rate/prev_limit_up_premium 为 nil 不补 0；最新交易日入库即换数据版本键。
-- `board.limit_pool`（每日涨跌停/炸板/连板个股池）：2025-04-15 起日频落库（与 market_breadth 同源双写，收盘后 17:30 更新）；历史日缓存 720h 不可变；name 为当日历史简称（ST/摘帽回溯精确）；status=broken 为盘中触板未封住的炸板票；涨停首板 streak=1、二连板=2…；跌停/炸板 streak=0｜**边界**：2025-04-15 起与市场广度同源双写（收盘后 17:30 更新）；status=broken 为盘中触板未封住的炸板票；涨停首板 streak=1、二连板=2…，跌停/炸板 streak=0；name 为当日历史简称（非现名回溯）。
-- `board.limit_pool_by_symbol`（单票历史涨跌停/炸板记录）：走 items_symbol 复合索引直查，成本随命中天数线性；数据版本键缓存（最新交易日入库即换键）｜**边界**：走 items_symbol 复合索引直查，成本随命中天数线性；事件行字段同 limit_pool、最新在前；数据版本键缓存（最新交易日入库即换键）。
-- `board.highlow`（盘口异动——新高/新低个股截面（20/60/90/240 日窗口））：口径：range_position=（最近交易日收盘价−窗口盘中最低价）/（窗口盘中最高价−窗口盘中最低价）∈[0,1]（N∈20/60/90/240；前复权日K**盘中价**口径、截至 as_of，非收盘价极值），≥0.99 即新高、≤0.01 即新低（与市场广度 hi60/lo60 家数同口径，**不是盘中突破**）；window_high/low 已随行返回（区间内前复权日K盘中最高/最低价，截至 as_of，与 range_position 同源同锚；最新价创窗口新高时 pct_to_high>0），无需另查；分红股的极值随逐 bar 历史复权因子、比统一前复权约低 1%（包口径更保守，同源自洽）；时效：选样/range_position 为 EOD（盘中=上一交易日收盘榜，当日 17:30 后盖回）；last_price/open/high/low/pct_chg/amount/turnover_rate/total_mv/float_mv 为盘中实时行情。240 窗口要求满 240 根日K（不足自动落榜）；52 周（250 日）不提供（SDK hi52w/lo52w 抛 UsageError）；默认剔除停牌与 B 股；数据源为全市场查询索引（Redis 侧物化缓存，查询路径零写），total 上限 7000｜**边界**：判定口径：最近一个交易日（as_of）的收盘价，在前复权日K窗口（20/60/90/240 交易日，截至 as_of）中的位置 ≥0.99 为新高、≤0.01 为新低——不是盘中突破；240 窗口要求满 240 根日K（不足自动落榜）。时点：选样与 range_position 为 EOD（盘中返回上一交易日收盘榜），last_price/open/high/low/pct_chg/amount/turnover_rate 盘中实时、收盘后=当日收盘；window_high/window_low 与 range_position 同源同锚（截至 as_of），最新价创窗口新高时 pct_to_high>0。52 周/250 日不提供（一年量级用 hi240/lo240，240≠250）；单票自查用 cli.kline 指标码经 cli.screener.query。
 - **交易日历 域**：可用性：cn / hk / us 三市场全覆盖（1.1.0 起按 market 路由，1.2.0 补齐 hk 港交所年历）；days 返回 date 升序（旧→新，2.0 标准）；跨年区间自动合并年档， 年档缺失（如次年历未灌）按空处理——返回行数即覆盖度，**返空不代表休市**；hk 档来自港交所年历（香港回归纪念日/佛诞/重阳/圣诞/复活节等休市）；us 档来自 NYSE 年历 （感恩节/独立日/圣诞等休市），均只含交易日行，与 A 股档同形（is_open 由「有行」表达）；next 交易日不足 N 个时如实返回（LEN 判断），绝不静默循环补齐
-- `calendar.days`（交易日历区间）：**边界**：date 升序、跨年自动合并年档；节假日调休以交易所日历为准。
 - **可转债 域**：可用性：仅 A 股（沪深可转债）；quote_list/latest_quotes/board 为全市场快照（按日更新）；of_stock 按正股取关联债；在市判据用 outstanding 字段（余额>0 且未到期）。仅判 remainSize>0 会把已到期债当在标；callHits 统计正股无复权收盘 ≥ 强赎触发价的近 30 个交易日天数，仅股价已跨线时返回；勿以单日价判定已满足；resetFloor / resetMeeting 等 reset* 字段取自 resetEvent（仍在进行中的下修提议），不是 event；event 是最新一条公告，不分类型——回售/转股结果会挤掉下修提议，取下修信息须用 resetEvent；kline_window 返回 store 列式窗口（open/close/high/low/volume/amount），samplingName 为降序需自行反转；min1_live 为缓存命中制，miss 返回 nil；event_list 深度是 90 个 YEAR_DAY 文档（约 111 自然日），更老的条款公告不在返回内；转股价全历史走 cbond.price_steps（2008-01-02 起 18 年，992 只债）：按债索引点查 + 台阶压缩（分红除权微调与下修跳变一体覆盖），解决 event_rows_of 仅 111 天窗且全市场扫描成本高的问题；board 不含 volume/amount——成交额与换手率须经 kline_window 批量取（call_batch，每批 ≤120 只）；board 不含债券信用评级、基金持仓、正股流通市值；需评级时用 notice 域公告原文抽取，勿以其他指标冒充；kline_window 可批量：标的参数名为 code，call_batch 一次 eval 拼 MAP 即覆盖全表（省请求次数，不省 EC）
-- `cbond.board`（转债全市场面板（快照+最新事件+盘中价+callHits+下修地板价））：bondPercent 仅盘中 live 命中时返回；callHits 仅正股收盘已跨触发价时返回；缓存读（m_cbond_board:v1，cron 预热），盘中债价 overlay 分钟级新鲜度｜**边界**：一次取数组合面（快照 + 最新条款事件 + 盘中债价 overlay）；非历史序列；分域细节分别用 latest_quotes/query/kline_window。
 - `cbond.quote_list`（转债合约快照全表）：量级界与同域 board / latest_quotes / of_stock 对齐（同一快照源）
-- `cbond.latest_quotes`（转债最新快照）：**边界**：按日更新（非盘中 tick）；行字段经 fmt_quote 规范化（率=小数、额=元）；盘中价 overlay 用 board。
-- `cbond.of_stock`（正股关联转债）：**边界**：返回关联转债快照行（口径同 latest_quotes）；无关联返回空。
-- `cbond.query`（按标的查条款事件）：**边界**：规范化事件行（下修/回售/赎回等）；触发计数用 counts、触发价近窗天数用 call_hits。
-- `cbond.call_hits`（强赎触发计数）：**边界**：别用单日价判断是否满足强赎——条件是近 30 个交易日累计天数；全市场批量盯强赎用 cli.cbond.board（面板自带 callHits 列）；条款与触发价用 cli.cbond.terms。
-- `cbond.price_steps`（单债转股价全历史台阶）：双源合并（v2）：A=转股结果公告采样（2008-01-02 起 18 年深史）+ B=公告事件解析 （2025-10-29 起 price_adj/reset 逐事件精确）；同日 B 覆盖 A，有效价变化才成行；覆盖边界：B 覆盖期内台阶完整；更早历史仍受 A 采样边界限制（停转股期间无转股 结果公告，期间调整缺失）——src 列如实标注来源；首行 prev/change 为 nil（不补 0）；按债索引点查 + 双源版本键缓存（v2），复跑走 memo｜**边界**：date 升序台阶序列（1–500 条）；转股价当前值以最新台阶为准；条款原文用 terms。
-- `cbond.kline_window`（转债日K窗口）：**边界**：要转债条款/强赎进度用 cli.cbond.terms / cli.cbond.call_hits；要正股 K 线用 cli.kline.bars。
 - `cbond.min1_meta`（转债盘中元信息）：键位双源：上游 cbond.min1_meta 显式返回（kline.xs:205-211 五键）+ 2026-12-01 实拍 113050 冷缓存返 nil 语义核对
-- `cbond.universe_codes`（转债代码全集）：**边界**：与快照口径一致的代码列表（排序不保证）；单债详情用 terms/history。
 - `cbond.one_quote`（单债最新快照（只 fmt 命中行））：双源一致：上游 xs:catalog returns_shape 注解（query.xs，与 latest_quotes 同一 fmt_quote 投影）+ 2026-12-01 实拍 127119 键位超集命中；声明的是平台注解的 26 核心键，实拍另有逐债指标/评级/理论价值等约 50 扩展键暂不入合同
-- `cbond.terms`（转债条款档案（条款原文/评级/担保））：双源一致：上游 fmt_terms 显式投影（query.xs:591 十五键）+ 2026-12-01 实拍 127119 键位逐一命中｜**边界**：单债 15 字段 dict（条款原文 + 三级评级 + 担保）；触发计数用 counts；事件时间线用 query。
-- `cbond.counts`（强赎/下修/回售三项计数与窗口）：键位以上游 counts_of 显式字面量为准（query.xs:791-812，hits 三键条件补入）；计数优先读快照 DAG 列｜**边界**：单债 9 字段 dict（计数+窗口）；近窗收盘 ≥ 触发价天数用 call_hits。
 - `cbond.count_hits`（正股收盘≥触发价天数（按交易日窗））：窗口按交易日非日历日；序列新→旧须配 $KLINE_HAS 掩码
-- `cbond.history`（转债近 N 日历史（快照+债 K；快照上线前区间自动补齐））：**边界**：交易日 EOD 收盘口径；行表 date 升序、n 默认 60；premiumRatio 已统一小数（4.16.1 起与全库同刻度）；不复权 K 窗口用 kline_window。
-- `cbond.market`（转债市场截面（价格/溢价中位数与折价只数））：双源一致：上游 query.xs 显式返回（:950 四键）+ 2026-12-01 实拍四键一致； 只读最新快照，不跑 live overlay 不逐债读 K｜**边界**：4 字段截面 dict（只数/价格中位数/溢价率中位数（小数）/折价只数）；非时序（时序自行逐日拉取）。
-- `cbond.holders`（十大持有人最新报告）：**边界**：数据截止日 as_of = 最新报告期（披露滞后，非交易日口径）；非时序。
-- `cbond.latest_share`（最新转股结果（剩余规模与已转股比例））：双源一致：上游 fmt_share 显式投影（query.xs:672，/100 转小数）+ 2026-12-01 实拍 127110/110077 六键逐一命中｜**边界**：最新转股结果 dict（余额/累计转股比例=小数/转股价）；历史转股价台阶用 price_steps。
 - `cbond.projects`（转债募集资金投向）：双源一致：上游 fmt_project 显式投影（query.xs:630，金额单位元已由 DAG 从 万元换算）+ 2026-12-01 实拍 127119 七键+items 六键逐一命中
 - **场内基金（ETF） 域**：与个股日 K 同构的行情走 cli.kline（``cli.kline.bars("510300")``）； ETF 分钟线走 cli.kline.min1 / min_bars（与股票同一 seal 链路：min1 含采样 OHLC，min_bars 最近 5 日回补 OHLC/缺口；15:40 etf_min1_seal_cn 落 分钟线原始档（cn 集合）。query_last_live / query_bars_live 仍拦截（ETF 日 K warm 未做）；九视图返回统一信封 {ok, as_of, data, meta}；占比/涨幅/折溢价为小数、 规模（net_asset）为元、份额（fd_share）为份（2.0 标准化换算）；2026-12-03 已闭环：曾观测到 net_asset 达 1e18 量级，根因是 SDK apply_facade_units 对期间 MAP（{date, net_asset}）二次换算，已修 （units.py walk 不再递归已换算字段）；data.note 的 1e14 置空分支保留作 上游真异常兜底；方法名 asset/rank 内部映射，内部映射 script view ``fund_asset``/``etf_rank``；LOF/封闭式/场外/货基不在采集范围（etf_fund_data.py 生产端排除声明）
 - **期货 域**：主力连续码形如 "RB.SHF"（品种.交易所）；82 品种（74 商品 + 8 金融）见 cli.futures.snapshot 的品种寻址；外盘键形如 "global.CL"（仅日线有数据）；门面统一走 `futures.query_bars`（store 直读：日频只含交易日、最新一根随上游 日更、同数据版本复跑近零成本）；FUT 前缀标量 eval 会继承 A 股锚点的报告期 上下文（锚到锚点股最新财报期末），只适合显式 cursor 点读；映射行不可变（换月历史固定），fmt_maps 结果按行指纹缓存（36a5de20 范式）；周/月线是上游周期 bar（上游周/月线原样直存，成交量为周期合计），SDK 不做 二次聚合；外盘周/月线上游未提供（返回空）；成本：query_bars 按行计费（≈190+126 EC/行 冷、同日复跑版本键缓存 ≈135 EC）； mapping 全历史冷 ≈21 万 EC，建议传 begin/end 收窄窗口
-- `futures.mapping`（主力换月映射）：**边界**：date 升序映射（换月事件≈每年 4-6 次）；映射历史不可变、复跑走指纹缓存；begin/end 可空=全历史。
-- `futures.query_bars`（主力连续历史 K 线（store 直读））：与 cli.futures.bars 分工：门面=本函数的归一化封装（date 换周期起点、 金额万元、补齐 sas）；本函数=原始行（date=交易日、金额=元、含 percent）；郑商所后缀 .ZCE（store 键系），与门面 czce 系口径不同；量/持仓=手、额=元、 percent=小数（对前结算）——期货原生单位，不做 SDK 单位换算；begin 含、end 为开区间（实测 begin=09-01/end=09-30 不含 09-30）；数据版本键缓存（最新日 K 日期入键）：同日复跑近零成本，跨日自动取到新 bar；外盘 global.* 同样可读，但上游仅日线有数据（周/月为空）｜**边界**：底层直读函数——SDK 用户走 cli.futures.bars/snapshot/get 归一化封装（周期起点换算等在门面层）；本条目仅作目录合同锚点。
-- `futures.receipts`（交易所仓单快照（按业务月））：非逐日历史：上游按业务月 REPLACE 写入，只保留当月最后一次抓取那天的快照 （2026-11-24 实测：202610=10-30、202611=11-23，各 61 个品种）；逐日序列需上游改按日分档；覆盖 SHFE/CZCE/GFEX 三所；DCE 反爬未采（上游如实排除）；仓单量口径=交易所披露的注册仓单量（吨/张逐行），不是成交量/持仓量｜**边界**：SHFE/CZCE/GFEX 三所；按业务月（REPLACE 写入只留当月最后一次抓取，非逐日历史）；月份空=最新月。
-- `futures.holding`（期货每日持仓排名（按合约查会员排名））：上游期货持仓排名接口，按交易日一档（单日约 1 万行）；上游单次 4000 行已分页拉满；量=手/张（随交易所惯例，不做换算）；vol_chg 等增减可负；成本：先在原始行层按合约过滤/截断再规范化（单日全量规范化约 121 万 EC，按合约查询约数百 EC）；不给 contract 时不做跨合约成交量排序（1 万行 SORTBY 会放大 EC 数百倍），按上游顺序截前 limit｜**边界**：按合约查会员排名；contract 空=全市场按上游顺序截 limit；量=手/张（上游原值）；给 contract 时按成交量降序取前 limit。
-- `futures.settle`（期货每日结算参数）：上游期货结算参数接口，按交易日一档（单日约 874 行）；费率口径不统一：fee_rate 为 ‰ 原值；保证金率多为小数（0.11=11%），个别品种上游给 50（视为 50%），不做换算；settle 价格单位随合约（元/吨、元/桶等），不是统一元；跨品种比较前先看合约单位；成本：先在原始行层按合约代码前缀过滤再规范化（全量约 8.2 万 EC，前缀过滤后通常数十行）｜**边界**：contract 支持合约码（CU2612.SHF）或品种前缀（CU）；空=全市场；比率=上游原值不做换算。
 - **外汇汇率 域**：口径：middle/buy 均为「每 1 单位外币折人民币」（已由上游 /100 归一；原始央行 中间价是每 100 外币口径，美元≈673.5、日元≈4.2，直接使用会差 100 倍）；中间价（央行授权外汇交易中心发布）与中行牌价（汇买价/钞买价）是两个口径： middle=中间价，buy=中行汇买价，cash_buy=中行钞买价，勿混用；在库币种由 fx.list 枚举（2026-11-23 实测 16 个：美元/欧元/日元/港币/英镑/澳元/ 加元/新加坡元/瑞士法郎/林吉特/泰铢/韩元/新西兰元/瑞典克朗/挪威克朗/丹麦克朗； 新台币与人民币不在库）；探测不到的币种不出现、不造 0；中间价按交易日发布且缺失时前向填充（上游 common_fill_forward）；牌价仅在发布日写入 ——因此 buy 可能有缺口而 middle 连续
-- `fx.rate`（最新汇率）：量级界覆盖日元/韩元（每单位约 0.005-0.05）到英镑/欧元（约 8-10）；越界即疑似未归一的每 100 外币原值｜**边界**：中间价口径 dict（middle/buy/cash_buy）；无数据返回 None；币种 ISO 代码（RMB/CNH 归一 CNY）。
-- `fx.history`（汇率日线序列）：数据版本键缓存——最新入库日期变化即换键，日内复跑命中缓存｜**边界**：date 升序；n≤0 归一 30（不是取全部——全历史用 query_bars 的 begin/end）；根数 1..2000。
-- `fx.list`（在库币种清单）：**边界**：ccy/date/middle 三列；只有探到数据的币种（不造 0）。
-- `fx.query_bars`（汇率区间日线）：begin/end 通过服务端 startTs/endTs 下推（不客户端过滤）；区间无数据返回空数组｜**边界**：date 升序、区间查询（服务端 startTs/endTs 下推）；limit 上限 500（Client 单次上限）。
 - **金交所现货 域**：**计价口径**：价=元/克（黄金与白银同为元/克）、量=千克、额=元。实测 `volume × 1000 × close ≈ amount`（Au99.99 2026-11-24：10590.78 千克 × 777.72 元/克 = 8.24e9 ≈ amount 8.28e9），与国内期货（元/吨、手、万元） 完全不同，故独立成域而不并入 futures；percent 为 SDK 派生：上游 `pre_settle`/`pre_close` 恒为 0、`percent` 为 nil， 仅有 `change1`（相对前收的绝对涨跌额）——`percent = change1 / (close - change1)` （实测 777.72 - (-3.68) = 781.40 = 前一交易日收盘）。无法派生时为 nil，不发明 0；settle / 持仓量 / 持仓变化 对现货无意义，上游恒 0，本域不出这些字段；**键大小写敏感**：V2 键不做大小写归一，实存 `cn.Au99.99.SGE` / `cn.Au(T+D).SGE`。`cli.futures.bars("Au99.99.SGE")` 取不到（futures 归一器 会 UPPER 品种段），必须用本域 `cli.gold.bars("Au99.99")`；品种清单由 `gold.symbols` 实探得出（候选清单见 script `sys/gold/init.xs`）， 不在库的品种不出现、不造 0；标注 .FWD 的远期/租赁报价合约不入库（无 OHLC）；日期口径：trade_date 的 bar 含「当日 9:00-15:30 日盘 + 前一夜盘 20:00-02:30」 双向计量（交易所口径），与股票日线不可直接对比
-- `gold.symbols`（在库现货品种清单）：结果按整表版本键缓存（以 Au99.99 最新日期代表），日内复跑只付首次探测成本｜**边界**：最近交易日 EOD 口径；只有探到数据的品种（探不到不出现、不造 0）。
-- `gold.bars`（金交所现货日线窗口）：数据版本键缓存——最新交易日变化即换键，日内复跑命中缓存｜**边界**：date 升序；code 为品种码（Au99.99/Au(T+D)/Ag(T+D)/Pt99.95，带 .SGE 后缀也接受，大小写敏感）；limit≤0 归一 60（非取全部，全历史用 query_bars）。
-- `gold.query_bars`（金交所现货区间日线）：begin/end 通过服务端 startTs/endTs 下推（不客户端过滤）；区间无数据返回空数组｜**边界**：日线为交易日 EOD 收盘口径；区间查询（服务端 startTs/endTs 下推）；limit 上限 2000；品种码大小写敏感（勿传 AU99.99）。
 - **股东增减持 域**：上游不返回交易发生日（trade_date）列（2026-11-28 实测）——行只有公告日 ann_date； 增持/减持方向见 direction 字段（in_de=IN/DE 归一）；holder_type 中文对照（G=高管、C=大股东（≥5%，含机构）、P=机构投资者）以源披露为准， 未知代码原样透出；avg_price/after_share/after_ratio 部分行上游为 NaN/nil（源数据边界）→ 读面**不落该键** （不补 0，避免假 0 污染口径；NaN 落 JSON 会打穿网关成 HTTP 200 空包，2026-11-28 实证）；change_ratio/after_ratio 上游偶发 >100%（源缺陷；2026-11-28 全史实测 after_ratio 1,383/482,345 行、change_ratio 143 行）→ 读面按缺失处理（不落该键），量级守护 [0,1] 保持不放宽；单日榜按变动股数降序取前 N；单票历史按公告日收集、SDK 门面统一升序（date 升序）；行内只有证券代码（无简称）；要名称请用 cli.stocks.list 或 cli.info.profile 关联；历史自 2010 年起（采集 initial_date=20100101），全史已回补（4,954 公告日 / 479,961 行，上游重复行已去重）； 成本档位见 estimate_cost（by_date/by_symbol 均 live 实测校准）
-- `holdertrade.by_date`（指定公告日股东增减持）：非公告日/未采集日返回空数组；同一票同一公告日可有多行（不同股东各一行）｜**边界**：按公告日聚合（披露口径非成交日）；变动股数降序；单票历史用 by_symbol。
-- `holdertrade.by_symbol`（单票股东增减持历史）：读清洗分档直读（2026-12-08 v2 起，raw 全市场档扫描 5.4万~8.3万 EC/百行 → BSSAA 61 EC/百行）；缓存键带清洗档最新公告日（清洗落档即换键，历史只增不改）｜**边界**：按 date 升序；limit 上限 200（SDK 同帽预检）；读 BSSAA 清洗分档（与专业版页同源、按公告日降序直读），最新公告行以清洗落档为准——采集刚落库未清洗时单票面短暂滞后（当日批处理链内收敛，by_date 读 raw 无此窗）；全市场单日榜用 by_date。
 - **指数 域**：可用性：指数键与申万行业为 cn 口径；v1.1.0 函数前缀 index.* → indices.*：上游内建 index 常量 MAP 占名（selector policy violation），cli.index 门面不变；成员行 roe_ttm/pe_ttm 等为指标层原值（比率小数、倍数口径），SDK 不再换算；valuation.series 为季采样点（d/pe/pb），前端/调用方可自行算分位；trend.base/med 为周频/月频点，均为降序（新→旧）；trend 自带历史分位：rank0/(n-1) 并列取中点，pct.pe/pb/pe_med 各含 p/p3/p5/p10；win_trunc=true 表示缓存序列盖不住所选窗口，相关分位为 null（不拿短窗口冒充长窗口）；trend 的 pct.<col>.p 恒为 5 年分位（平台 pct_bundle 固定，与入参 window 无关）；SDK 按 window 取 p3/p5/p10 并回显 pe_pct_window，故 trend("3y")["pe_pct"] == pct.pe.p3；trend 覆盖宽基 11 + 申万一级 31（industry.SXX）+ 红利 14 键；L2/L3 行业未预热（ok=false），中信行业无该数据。指数/行业 PE 历史只能走 trend（$PCT_PE_TTM_* 按个股 $SYMBOL 绑定，不随 key 切换）；trend 口径：整体法 PE=Σ成分股市值/Σ成分股归母净利润TTM（$ID_PE_TTM_TOTAL），PB=ΣMV/ΣSE_NOGW；分母≤0 时 PE 为 nil（行业整体亏损则无 PE，SDK 标 pe_missing）。周频约 730 点（cursor.ds(3650)≈14.5 年，为覆盖 10y 分位窗口），月频约 174 点出正 PE 中位数。单键全量重算实测约 3.2M fuel/39s，故 cron 预热（交易日 16:20-16:29 增量首批、16:25-18:55 每半小时补跑班、19:00 最终兜底、周六全量）而非请求时现算；当日点在官方日 K 落库（SLA 16:10）后由 asof 门控推进；股息率只有当前值、没有历史序列（DV 无 series），因此不出股息率分位；indices.weights 传入未注册的指数键时上游返回 HTTP 500（不是空结果）；SDK 以 ServerError 透出，不自动重试、不降级为空数组。先用 indices.keys / indices.universe_keys 校验键
-- `indices.keys`（指数键列表）：**边界**：键可见性按会话市场（冲突 cn 胜出）；未注册键上游 500（SDK 以 ServerError 透出，不降级空表）。
-- `indices.members`（指数成分）：**边界**：EOD 交易日收盘后成分与市值截面；含估值中枢；可按 mv/pe/pb/roe/ps 排序；历史成分用 members_history。
-- `indices.weights`（指数权重股）：**边界**：EOD 交易日收盘后权重（weight 小数 0.071=7.1%）；未注册键上游 500（先 keys/universe_keys 校验）。
-- `indices.trend`（指数估值趋势(周频整体法)）：双源一致：上游 indices.trend 显式返回（query.xs 防御性全键 + 2026-12-01 实拍 hs300 键集命中）；成本注意（2026-12-05 实测）——缓存命中**不降本**， 服务端分位现算主导：v1 回退命中 ≈91,307 EC/次、v2 含 dy 分位 ≈139,063 EC/次， 窗口参数不影响计费；批量多键请先 cost_estimate 评估预算；序列 base/med 为**新→旧**；2026-12-05 dy 腿（SCHEMA v2）：base 第 4 列=股息率TTM（$ID_BONUS_TTM/$ID_MV= Σ分红TTM/ΣMV，报告期 LTM 口径，与 PE/PB 同批锚点求值）；live 实证 hs300 序列 801 点（2015-12→2026-12），min/med/max=1.86%/2.78%/4.17%，逐年中位 2016:2.81%→2025:3.04%；v1→v2 全键由既有 cron 网格重建，dv_has_history 随逐键翻真；dy/成分绑定为当前截面（非逐日 PIT 成分）｜**边界**：周频 EOD（按交易日收盘计算，非盘中实时）：要单点当前估值用 cli.index.valuation；要成分股明细用 cli.index.members；dy 序列随 v2 缓存逐键就绪（dv_has_history=false 时该键股息率历史尚在预热，pct.dy 与 dy 为空）。v2 未预热的键服务端回退 v1 旧缓存（cache_v=1）：PE/PB/中位数照常，仅股息率系列为空；两者都未命中时 ok=false 且 n=0——显式空态，不冒充数据。dy 的分红归属为**报告期 LTM**（分红计入所属报告期），非数据商常见的逐除息日 trailing 12 个月（后者在年度分红换挡期会把相邻两个报告期的分红同时计入窗口）——实测（2026-12-05）hs300 @2026-11-24 本口径 2.31% vs 逐除息日口径 3.14%，系统性差 ≈0.83pp，跨口径对拍须先归一归属口径。
-- `indices.valuation`（指数估值时序（key 为指数键，如 index.hs300；可用键由 indices.universe_keys 枚举））：**边界**：要看历史趋势与分位用 cli.index.trend（周频序列）。
-- `indices.universe_keys`（指数域可用键）：**边界**：按组返回（dividend 红利类 / all 三组并集）；与 keys 的差异见各自键集。
 - **行业比较 域**：成员面解析：sym 缺省用会话标的；industry 节点码优先（裸 S 码或 industry. 前缀均可， 用 stocks.industry_list 查节点码）；成员=当前截面，含 B 股；估值快照由平台 cron 每工作日 09:35/16:35 写暖（TTL 96h），冷算禁用（单次 14 万+ EC）；缓存未命中受控报错而非降级冷算；白酒竞争坐标视图不提供：上游为硬编码 3 家公司的行业特定对比，无通用化价值（宁缺毋滥）
-- `sw.valuation`（行业估值比较快照（申万兄弟行业））：直读平台 cron 写暖快照（web_echo/industry/industry_valcompare_list.xs，MEMOXS 96h），暖读 EC 与行数无关；缓存未命中报错指引等待写暖，不降级冷算；分位=整体法 PE/PB 在自身周频序列（≈14.5 年）里的位置，非个股 HIST_PCT 均值； 其它口径无自有序列、不给分位（伪精度禁造）；成本实测（2026-12-08）：暖读 3 键 cachehas 守卫 18 EC；冷算 146,101~156,756 EC （已禁用）；上游快照头注释同令禁止页面冷调；客户端 parent 过滤：按 code 去 industry. 前缀后的 S 码做前缀匹配（申万层级编码 嵌套 S11 ⊂ S1101 ⊂ S1101xx），零 EC｜**边界**：行业级快照（行=申万行业），不是行业内成员股对比（成员面走 share/returns/ efficiency/dividend）；倍数优先 _LAST 锚点（最新价×最新财报），pe_dppr/ps.median/ ps.mcw/pcf.mcw 上游只有 TTM 锚点；pb 不含商誉、平权无上游定义恒 null；整体亏损 行业 PE 合法为空（不填 0）；数据时点=最近一次写暖的 EOD 截面（交易日 09:35/16:35 cron，收盘后终值）。
-- `sw.share`（行业内占比分析）：成本实测（2026-12-08 加锚后，21 成员白酒三级行业）：3,978 EC（含 report_period/period_mixed），与成员数 线性；一级最大 554 员（S37）≈2.6 万 EC｜**边界**：成员截面（含 B 股）；revenue/net_profit/total_assets 取各成员最新报告期 披露值（披露进度错位时占比存在期间混合），market_value 为当前市值；占比=成员值/ 行业合计（0..1 小数），成员缺数该维占比为 nil 不补 0；无历史序列（历史截面可自行 逐期取，成本按期线性）。
-- `sw.returns`（行业内收益率比较）：成本实测（2026-12-08 加锚后，21 成员）：7,809 EC（杜邦腿 110 EC/成员是大头），554 员 大行业≈17.6 万 EC——大行业请改用 industry 节点码取细分行业｜**边界**：成员截面（含 B 股）；各码为上游最新截面锚（不滑报告期，非历史序列）； roe_dupont 为杜邦 ROE；亏损成员比率为负、如实透出；无历史序列（成员历史走 indicator.history，扣非 ROE/ROA/毛利率/费用率码可用，杜邦/净利率码不在指标目录）。
-- `sw.efficiency`（行业内人效比较）：成本实测（2026-12-08 加锚后）：AT 年报轴 15~20 EC/码·员 + Q4 期次，21 员 2,953 EC， 554 员≈3.4 万 EC；000568 实测对拍：人均营收 664.5 万/人、员工 3,912 人，与公司年报相符｜**边界**：成员截面（含 B 股）；人均值=最近年报口径（员工数/营收/净利的年报轴取值， AT 年报轴绑定——裸截面员工族码恒 0 已实测规避）；最新年报未披露的成员为 nil。
-- `sw.dividend`（行业内股息比较）：成本实测（2026-12-08 加锚后，21 成员）：1,801 EC（≈86 EC/成员·两码+期次，分红码族走披露表 偏贵），554 员≈3.5 万 EC｜**边界**：成员截面（含 B 股）当前值；股息率无历史序列（平台级硬边界），历史分位禁造； 分红比例=利润现金滚动口径（payout 可>1：分红超当期利润属真实口径）。
 - **港美股披露 域**：客户端 market 参数须与标的注册市场一致：cn 客户端调港美股代码会 400 market mismatch（v1.1.0 起如实标注）；A股标的调用多返回空（对应数据集为港美股口径）；港股盈利预测 = 市场一致预期汇总（按财政年度；org_name/rating_name/ target_price 恒为空串/空值，不是分券商数据）；分券商明细 （证券商/评级/目标价/更新日期）走 query_profit_forecast_detail。数值为披露 原文口径不做换算，币种随披露主体（currency 字段=CNY/HKD/USD 等）：纯利=百万 披露币、每股盈利/每股派息=分或仙（如 00700 纯利 226795 = 2.27 千亿人民币、 00005 每股 167.1 美仙 = 1.671 美元），目标价为港元（2026-12-02 三币种实测）；issue_info 为美股发行快照（发行价/数量/日期），字段以披露源为准；SEC 申报（2026-12 新增）覆盖边界：来自 EDGAR 全市场日窗发现链，自 2026-07-31 起累积，**不是历史申报全量**；发现面 18 类（内部人 3/4/5 与 DEF 14A / SC 13G 代理类不在面内，见 filing_forms）；PDF 层约 9.6% 行有 PDF_OSS_URL，缺失不阻塞行； url 由 cik+accession+primary_document 拼出，缺料时为空串；美股 universe 两清单（2026-12 新增）=周更单文档快照直读（退市池 ≈22,717 只 / ETF 现役 ≈4,702 只，行序=symbol 升序上游原生序）；不做 offset 分页（SDK 单次 帽 500，全量游标用 prefix 逐段 A/B/…）；早退扫描+TTL 结果缓存，快照周更下 ≤12h 陈旧无业务风险；list_date 缺失原样空串不伪造；退市票 ticker 可能与 现役池复用（GE/FITB 同现两池），活跃态判定以 usall 为准
-- `intl.query_profit_forecast`（港股盈利预测）：**边界**：数据截止日 as_of=最新预测发布日（EOD 截面，非盘中实时）。
-- `intl.query_delisted`（美股退市池清单）：delist_date 上游不可得（逐票日线反推被 1 次/分钟限频实锤否决，2.3 万票 ≈16 天连续轮询）——行内不含，勿猜；回测生存偏差用途=拿池子做「当时活着」的票集，配 list_date 过滤上市前段
-- `intl.query_etf_list`（美股ETF清单）：日 K 采集腿暂缓（2026-12-03 拍板）——本清单只读控制面；日线启用时复用 kline.bars（BACKLOG 美股 ETF 行）
 - **行情K线 域**：复权 adj 取值 nr(不复权,默认)/qfq(前复权)/hfq(后复权)；周期 period 取值 D(日,默认)/W(周)/M(月)——周/月为服务端预派生（日期=周期末交易日）； 指数键只有日频，period 非 D 返回空数组。美股 after 原为历史快照（止于 2026-03-13）， **2026-12-02 起换源公开行情源的美股日线接口（后复权档）日更**（airflow us_kline_after 腿，基线 2016 起单因子基；基线回填完成前快照缺口段仍会缺行）。 港股 hfq 因子真实（实测 00700 累计 5.9453，ipo 起算）；指数键（index.hs300 / 399xxx 等）自动分流指数点位；指数无复权，*_adj 忽略 adj；盘中三分工：query_last_live=最新一根快照；query_bars_live=最近 n 根日 K（外部行情源）； query_min1_live=当日 1 分钟分时（有损合成采样，非逐笔 Level2）；快照入口：cli.kline.snapshot 单票快照（23 字段 MAP）；门面传 ≥3 票列表自动路由 snapshot_batch（单次 eval 按量计费），<3 票或 Client(native_batch=False) 逐票—— 目录函数本身只收单票 sym，批量请走门面列表或 kline.snapshot_batch；分时历史分工（2026-11-30；2026-12-02 三市场补齐；2026-12-08 补 OHLC）： query_min1_live=盘中当日 memo（休市读上一交易日；cn/hk/us 三市场，US 仅盘中 core 时段写入；实时 OHLC 为 15s/5s 采样值 quality=sampled）；query_min_bars=历史 seal 档 （分钟线原始档按市场分集合，盘后落库：CN 15:40 2026-11-28 起、HK 16:40 / US 凌晨 05:40 北京时间自 2026-12 起，滚动保留 120 天，超窗受控报错）。两面包字段同形 （trading_day/bars{t,hm,open,high,low,close,volume,amount,quality,n,...}）；分时 OHLC（2026-12-08 起）：query_min1_live 实时桶为采样 OHLC（quality=sampled）； query_min_bars 仅 **CN** 最近 5 个交易日读时回补精确 OHLC/缺口（公开 1m 源优先）；HK/US 当前只有 seal 档 close+累计量额（quality=sealed），OHLC 回补因源出口受限暂不承诺； 指数/转债按源可用性。volume/amount 为当日**累计**，分钟增量用 volume_delta/amount_delta（服务端已算）或相邻行差分；seal 档=盘后 seal 任务把当日 memo 分钟包固化到分钟线原始档与 V2；只有 close+累计量额， quality=sealed，不是交易所完整 1m bar，不伪造 OHLC；ETF（沪 51/52/56/58、深 159，共 1600+ 只）日线有数据；分钟线（2026-12 起） 与股票同链路：15s warm 独立 cron（ETF 权威清单缓存）+ 15:40 etf_min1_seal_cn 落同一分钟线原始档（cn 集合）与 mkt.kline_min。min1/min_bars 已放开；query_last_live / query_bars_live 仍拦截（ETF 日 K warm 未做）。ETF 档 从上线日起累积，无上线前历史；HK/US 分钟线（2026-12-02 三市场补齐）：min1（盘中 live memo）与 min_bars（历史 seal 档）同入口；码制=港股 5 位补零（00700，hk. 前缀可选）/美股裸 ticker（AAPL）。 seal 链 min1_seal_hk（16:40）/min1_seal_us（05:40，US trading_day=刚结束的美股 交易日）；raw 落分钟线原始档（hk/us 集合），V2 同集合 mkt.kline_min 靠 hk./us. 前缀区分（对 SDK 透明）。从上线日起累积，无上线前历史；query_bars_live 读预热变量而非实时请求：冷缓存返回空数组（尚未预热）， 语义不是「该标的无数据」；按防坑清单不得把空数组当 0 或静默降级， 需显式标注缓存状态，或改用 query_bars 取已入库日 K；指数键（index.hs300 / 399xxx）在 query_last_live / query_last_live_many / query_min1_live 三个个股盘中入口下无数据；上游另有 query_index_last_live / query_index_last_live_many / query_index_min1_live / query_index_min1_live_meta。 SDK 不自动改写路由，调用方须显式选指数入口；返回空 MAP 或 nil 属入口不匹配， 不得解读为「指数无行情」；返回根数：财报季 query_bars 不因披露进度截断；日频回测口径仍按已披露数据截断；脚本原生 volume 为手（仅 cn/ETF）；港美上游即股——SDK 的手×100 换算只在 market="cn" 生效，港美原值直出；换算后守护 volume×close≈amount 不变量 （query_bars_adj 为复权价，不套该不变量）；_units="native"/_raw=True 可取原值
-- `kline.query_bars`（历史 K 线）：**边界**：日K为交易日 EOD 收盘口径（每交易日收盘后更新，盘中不含当日未收盘 bar；要盘中实时价用 cli.kline.live）；要前复权/后复权价用 cli.kline.bars(adj=...)(组合面)；要分钟级用 cli.kline.min_bars。
 - `kline.query_bars_period`（历史 K 线（周/月周期））：周/月 K 为服务端预派生（由日线聚合，日期=周期末交易日），不是客户端重采样；指数键只有日频：period 非 D 返回空数组（不静默降级成日K）；美股周/月自 2026-11 起由上游日更管线派生；更早周期为历史快照；不套 volume_amount 不变量：volume×close/amount 恒等于「期末价/期内成交均价」， 日线两者近似相等，聚合周期则天然偏离（实测月线 2,269 样本落在 [0.07, 2.59]， 周线 3,600 样本 [0.85, 1.15]）；拆股月与早年 amount 口径差异会放大到数倍， 套用 [0.4, 2.5] 会把正常序列判成单位漂移
 - `kline.query_bars_period_adj`（历史 K 线（周/月周期·复权））：close 为复权价，volume×close 与 amount 不再可比，故不套 volume_amount 不变量；复权在日线上先行完成，再按周期聚合（除权周口径比「原生 bar×周末因子」更正确）
-- `kline.query_last`（最新一根 K 线）：**边界**：返回最近一根日 K（dict 非序列）；盘中=上一交易日收盘 bar（当日 bar 收盘后才生成）；要盘中实时价用 query_last_live，要序列用 bars/query_at_anchor。
-- `kline.is_etf`（是否场内 ETF）：ETF 判定唯一入口：stocktype 数据驱动优先，号段兜底
-- `kline.query_last_live`（盘中日K快照）：**边界**：盘中实时快照（最新一根日K，含当日实时价/量/额；收盘后=当日收盘）；要历史日K用 cli.kline.bars；要多票一起看用 cli.kline.batch_live；分钟级分时用 cli.kline.min1。
-- `kline.query_last_live_many`（盘中日K批量快照）：批量与单票 query_last_live 同源同单位；apply_units 会下探到每只票的 bar， 缺此声明会使 batch_live() 的 volume 比 live() 小 100 倍且不报错｜**边界**：单票用 cli.kline.live；要 23 字段完整快照（均线/市值/标识）用 cli.kline.snapshot（列表 ≥3 票自动批量）。
 - `kline.query_bars_live`（盘中拉最近 n 根日K（外部行情源 HTTP，≠分时））：读预热变量：冷缓存返回空数组（尚未预热），不是「该标的无数据」；不得把空数组当作 0 或静默降级；需显式标注或改用 query_bars 取已入库日 K
-- `kline.query_min1_live`（当日 1 分钟分时（含采样 OHLC））：bars 字段口径（2026-12-08 实测）：open/high/low/close 为分钟采样 OHLC；实时采样 quality=sampled，开盘/收盘吸收窗可能为 sealed。volume/amount=当日**累计**（volume 换算后为股、amount 元，累计满足 volume×close≈amount）；volume_delta/amount_delta=**当分钟增量**；n=该分钟聚合 tick 数；实时 OHLC 是 15s/5s tip 采样滚桶值，不是交易所完整 1m bar；CN 要精确 OHLC 用 query_min_bars 的最近 5 日回补；HK/US 历史档当前只有 seal 档，不应按 OHLC 使用；ETF 同入口（2026-12 起）：独立 15s warm（ETF 权威清单缓存）写同一 memo；无上线前历史；HK/US 同入口（memo 三市场；US 仅盘中 core 时段写入，北京时间夜间查询有效； 休市读上一交易日包）。本函数历史档请用 query_min_bars（三市场同入口）；EC 警告：单票单次实测 63,726 EC（2026-12-01 live，241 桶逐行构造）；全市场遍历按票数线性放大，批量/全市场勿用；历史档用 query_min_bars（≈420~912 EC/票/日）｜**边界**：历史某日分时用 cli.kline.min_bars（≈420~912 EC/票/日；CN 最近 5 日会回补精确 OHLC/缺口，HK/US 历史档当前仅 seal）；本接口单票单次实测 ≈63,726 EC（2026-12-01），全市场遍历勿用；实时 OHLC 为 15s/5s 采样值（quality=sampled/sealed），不是交易所完整 bar。
 - `kline.query_min1_live_meta`（分时头（无 bars））：**边界**：要分时数据本体用 cli.kline.min1；本接口只回头信息（symbol/market/trading_day/updated_at/bar_n），不带 bars。
-- `kline.query_min_bars`（历史分钟分时（seal 档 + CN 最近 5 日 OHLC/缺口回补））：分时 OHLC（2026-12-08 起）：仅 **CN** 最近 5 个交易日读时回补精确 open/high/low 并补缺口（quality=exact/repaired）；更早档与 **HK/US 全档**只有 close+累计量额（quality=sealed），不伪造 OHLC。volume/amount 为当日累计， 分钟增量=volume_delta/amount_delta 或相邻行差分；回补来源：CN 优先公开 1m 源，指数/可转债按源可用性；已有完整 OHLC 的票/日 零外网，只补缺口时才访问源并缓存（历史 15 天/当日 60 秒）。HK/US 行情源出口 受限期间不承诺 OHLC 回补，恢复后再开；读窗口 120 自然日、raw 与 V2 保留 120 天（2026-12-08 对齐）；无档（未 seal/ 停牌/非交易日/早于上线日）返回 []。ranges 为量级界（close 上界 2026-12-02 放宽以覆盖美股高价股 BRK.A 量级；CN 实测样本远低于界）；EC 保护三铁律（2026-11-30）：bars 原样数组直出（服务端不逐行构造不做差分）、 服务端 memo 缓存（冷读一档、复跑趋零）、单票单日受控面（无多日循环口， 全市场遍历请逐票发起）。estimate_cost 冷/热实测档位见该分支 note；ETF（场内，沪 51/52/56/58、深 159）同入口：与股票同一分钟线原始档（cn 集合）， 15:40 etf_min1_seal_cn 落档；从上线日起累积，day 早于上线日返回 []；HK/US 同入口（2026-12-02 三市场补齐）：raw 落分钟线原始档（hk 集合）/ us_kline_min；seal 时刻 HK 16:40 / US 凌晨 05:40（US 的 day=刚结束的美股 交易日，跨北京午夜）；从上线日起累积，day 早于上线日返回 []；指数/可转债（2026-12-08 起）：指数走行情源 secid（或 CN 公开源），可转债走行情源 secid（11x→1./12x→0.）；约 238/239 桶（公开源轴不含 09:30/13:00 边界）， 不是 241｜**边界**：当日盘中分时用 cli.kline.min1；本接口是收盘后 seal 档，读窗口 120 自然日（窗外/未 seal 返回空）；仅 CN 最近 5 个交易日按需回补精确 OHLC/缺口（公开 1m 源优先）；HK/US 当前只有 seal 档 close+累计量额，OHLC 回补因源出口受限暂不承诺；指数/转债按源可用性。
-- `kline.trades_today`（当日 3 秒成交（3 秒快照源；单票按需））：3 秒是快照源的采集粒度（约 3s 一档），不是交易所逐笔；不提供全量逐笔/ Level-2 历史；单票按需、3 秒 memo；不参与全市场轮询。CN 限流回落公开逐笔源（最近约 100 笔， 真实逐笔但窗口很短）；仅当日；收盘后当日数据仍可读，跨日不保留｜**边界**：3 秒快照源约 3s 一档，不是逐笔、不是 Level-2；仅当日，不落库；SDK 默认 500、脚本上限 5000；CN 被限流时回落公开逐笔源最近约 100 笔（trades=0）。
-- `kline.min3s`（当日 3 秒 K（3 秒快照聚合；单票按需））：3 秒桶由快照聚合，OHLC 是快照价的桶内高低，不是交易所完整 3s bar；仅当日、不落库；与 kline.trades_today 共享 3 秒 memo｜**边界**：盘中实时由 kline.trades_today 的 3 秒快照按 HH:MM:SS 向下取整聚合，不是交易所完整 3s bar；仅当日，不落库；时间按升序返回。
-- `kline.min_bars_coarse`（CN 长周期分钟兜底（公开源 5/15/30/60m，1023 根））：仅 CN；港美码上游公开源该接口不支持，返回 []；1023 根上限：5m≈21 天、15m≈64 天、30m≈128 天、60m≈256 天；单票按需、1 小时 memo；不参与全市场轮询｜**边界**：仅 CN（沪 6/5/9、深其余）；港美返回空；按交易日向后取，公开源 getKLineData 最多 1023 根，不是完整历史；volume=股、amount=元；1 小时 memo。
-- `kline.snapshot`（行情快照（单票 MAP；列表 ≥3 票自动路由批量））：快照内 percent 已是小数、volume 上游为手；缺此声明会让同一 MAP 混用两套单位；本仓精修 returns.shape 列全 23 字段；上游 xs:catalog 注释仍只列 4 字段，待跨仓补齐后可移除本覆盖；按标的+自然日缓存。CN/HK 首个新标的约 270 EC（序列字段读当日 EOD 索引，与批量同源），US 约 1.1 万 EC（US 索引未物化均线列，需回看 K 线序列）；重复调用约 30 EC；传代码列表（≥3 票）时 SDK 自动路由 kline.snapshot_batch（单次 eval 按量计费 60~90 EC/票），返回 BatchResult，results 为「代码→23 字段 MAP」；kline_date/kline_sas 为 None（索引未物化），价格为索引 EOD 快照值。ETF/新上市等索引外标的自动回退逐票快照（数值与单票一致）。<3 票或 Client(native_batch=False) 保持逐票语义｜**边界**：要历史序列用 cli.kline.bars；要盘中最新价用 cli.kline.live（单票单次快照，非逐笔）。
 - `kline.snapshot_batch`（多标的行情快照（索引按量投影，60~90 EC/票））：双路径计费（2026-11-17 实测）：codes 去重后 1~1999 逐票点查+一次投影，60~90 EC/票（500 票纯 A 股 3.3~4.4 万 EC，比逐票拼接首触便宜约 130 倍）；≥2000 全市场无过滤扫描（含停牌）+ 内存过滤（~14.8 万 EC）；空参非停牌全市场投影 142,260 EC；全市场（空参）结果按自然日 memo 缓存，重复调用 ~28 EC；codes 非空路径不 memo（成本已按量）；返回索引原始结构（非扁平化）：逐行构造 21 字段 MAP 会额外烧约 107 万 EC（AST 节点 × 行数），故保持 values 原样；均线/涨跌类字段与逐票 snapshot 完全一致；价格类为索引快照值（非实时 tick），盘中需实时价请叠加 query_last_live；索引未收录的代码（ETF/新上市/无效码）自动回退 kline.snapshot（memo 化；无效码返回全零，与逐票拼接语义一致），回退行 row=-1
 - `kline.query_bars_adj`（历史 K 线（复权））：输出字段与 query_bars 一致（date/open/high/low/close/volume/amount/percent）； close 为复权价，volume×close 与 amount 不再可比，故不套 volume_amount 不变量
 - `kline.query_last_adj`（最新一根 K 线（复权））：单行 MAP 无 normalize_with；上游 volume 为手、percent 为百分数，按 query_last 同款单位声明换算；量级界同 query_last；复权价不套 volume_amount 不变量
-- `kline.query_at_anchor`（锚点日前 K 线）：输出字段与行合同和 query_bars 完全一致（date/open/high/low/close/volume/amount/percent）， 只是窗口右端锚在 anchor_date（读 ≤ 锚点的最近 limit 根）； kline.bars 区间查询的锚点分页切片入口——只物化 ≤end 的行、覆盖 begin 即停， 计费 ≈ 区间实际根数｜**边界**：日K为交易日 EOD 收盘口径（每交易日收盘后更新）；直接按根数取最新用 cli.kline.bars；需要复权口径用 bar 的 adj 参数；要盘中实时价用 cli.kline.live。
 - `kline.query_at_anchor_adj`（锚点日前 K 线（复权））：输出字段与行合同和 query_at_anchor 一致；close 为复权价， volume×close 与 amount 不再可比，故不套 volume_amount 不变量
 - **宏观 域**：可用性：中国内地宏观口径；宏观数值为上游原生口径不做换算：$CPI 等价格指数=点（上年同期=100，实测 100.9）， $GDP/$M2 等流量存量=元（asof 实测 $GDP 107107120000000 ≈ 107.1 万亿元）；使用时 按指标含义解读，勿套用全库小数比率口径；bond_curve 返回小数口径收益率（10年 0.0168 = 1.68%，2026-11 实测）；曲线名/期限 须与服务端披露名一致；query.series 与 spots 按期降序（最新在前），期点格式如 "2026:M09"/"2026:Q3"； 指标码大小写与 $ 前缀可省（"cpi" 等价 "$CPI"）；行业情报按披露名单精确匹配取值（厂商「比亚迪汽车」、品牌「小米」），当期无行/ 名单不含该名返回 nil（实测 nev_weekly/avc/chinaiol 部分名单在库为空即返回 nil）； share/rank 为披露原值（小米 share=11、rank=4）；nev_weekly/phone_share 源已停发（分别自 2025-09 / 2026-09 起，采集任务暂停）： 接口返回的是停发前最后值而非当期，调用方勿当作实时数据使用； nev_monthly/avc_monthly/chinaiol_monthly 采集正常持续更新；指标码层等价物：cli.indicator.get(sym, "$CPI") 与宏观 as-of 同源（指标码层走 单位换算管线，本域返回上游原值）；官方储备（reserve.*）：forex/gold 有数据、sdr/total 上游无生产者（reserve.list 以 available=false 如实标注）；返回美元数值（实测 forex=3.405e12=3.4 万亿美元、 gold=3.064e11=3064 亿美元），不是亿元也不是亿美元——上游 Base=亿美元×1e8， 展示层 /1e8 还原成亿美元；黄金为美元市值口径（非吨数/盎司）；储备数据来自已停摆的采集链，末值可能滞后（实测 forex/gold 最新期 2026-10）； reserve.asof/query 返回真实期次，调用方自行判断新鲜度，勿假定当月；全球财经日历（macro.calendar）：覆盖 77 个国家/地区的经济数据公布（economic）、 重大财经事件（event）、交易所休市安排（holiday）与专题会议（meet）；importance=1/2/3 （一般/重要/极重要）；经济数据 actual/forecast/previous 保留原披露口径并配 unit 列 自说明，未公布或缺失字段返回 nil（不补 0）
-- `macro.query`（宏观时序）：**边界**：信封 data.series（sas 升序）；n 1–48；code 自动归一（cpi→$CPI）；码表见指标目录。
-- `macro.asof`（宏观 as-of 单点）：**边界**：最新一期单值（无数据 None；人口类序列勿用）；时序用 query。
-- `macro.spots`（宏观原生点列）：**边界**：原生期点列表（升序、1–48）；期点为 cursor 周期戳格式；数据序列用 query。
-- `macro.sampling_of`（宏观指标原生采样频率）：**边界**：返回 month/quarter/year/day 字符串。
-- `macro.bond_curve`（中债收益率按曲线名+期限）：**边界**：小数口径（0.0168=1.68%）；curve_name 用披露名（如「中债国债收益率曲线」）+ tenor 列名（如「10年」）。
-- `reserve.list`（储备项清单）：forex/gold 有数据；sdr/total 上游无生产者，如实标注 available=false 而不是返回空冒充｜**边界**：sdr/total 上游无生产者标 available=False（不冒充可用）。
-- `reserve.query`（储备时序）：value 为美元数值（forex 约 3.4e12 量级、gold 约 3e11 量级）；月频，末值可能滞后｜**边界**：date 升序、月频 1..48；kind=forex/gold。
-- `reserve.asof`（储备最新值）：**边界**：dict；无数据返回 None（不返回 0 冒充）；sdr 无数据 nil。
-- `macro.calendar`（全球财经日历（经济数据/事件/休市/会议））：覆盖 2026-01-01 起每日更新的全球财经日程（4 类 record_type：economic/event/holiday/meet）；经济数据 actual/forecast/previous 保持原披露数值配 unit 列自说明（跨国异构指标不做统一换算）；未公布或非经济类条目返回 nil 不补 0；数据版本键缓存：最新入库日变化即换键，高频同参查询走 memo 低成本返回｜**边界**：date 升序；country 中文名过滤（中国/美国/欧元区，空不限）；importance 筛 ≥N。
 - **融资融券 域**：可用性：仅 A 股（沪深交易所两融披露口径，无港美形态）；1.1.0 起含市场级面：market_summary（沪深两融汇总日表，BSE 无公开口径缺席） 与 universe（当前可两融标的 ≈4,010 行；源为沪深保证金比例表，不含调入调出 日期故 in_date/out_date 为空）——采集腿 airflow tasks/cn_margin_summary.py 与 tasks/cn_margin_universe.py；此前「上游无独立数据集」声明就此移除；margin.latest 于 4.25.0 移除（重叠收缩，COMPATIBILITY §3.5）：字段与 query 相同且样本 EC 倒挂（182>156）；最新一日用 query(sym, limit=1) 末行；市场级 EC（2026-11-17 live 实测）：逐行物化 ≈100~115 EC/行—— market_summary 默认 60 行 ≈6 千 EC；universe 不传 limit = 全量 ≈4,010 行 ≈45 万 EC，按需传 limit 线性降低（cli.cost_estimate 可先估）；market_summary 偿还列口径：SSE 融资偿还额（fin_repay_amt）为交易所直报； SZSE 交易所汇总与明细均未单列偿还额，取平台汇总/余额差额口径；沪深融券 偿还量（loan_repay_vol）增量段为余量差额口径，历史回补段可为 null
-- `margin.query`（个股融资融券）：**边界**：DataFrame trade_date 升序；额=元、率=小数；标的名单用 universe。
-- `margin.market_summary`（市场级两融汇总）：**边界**：trade_date/exchange 升序；额=元；个股用 query。
-- `margin.universe`（两融标的名单）：**边界**：security_code/name/exchange/in_date 列；名单随交易所调整（时效见域说明）。
 - **资金流向 域**：可用性：仅 A 股（EOD 日频，不含停牌）——bars/last/live 的 symbol 为 6 位 A 股裸码；日频为 EOD 落库；query_last_live 为外部公开源当日读数（HTTP，短 TTL；非盘中行情）；非 Level2：为单子分级聚合口径，非逐笔委托；query_last 上游返回单条 MAP 而非数组，XS normalizer 只吃数组；命中 NotSupportedType:record 属上游返回形态问题，SDK 以 ServerError 透出且 不重试、不静默转空，需要数组口径请用 query_bars(limit=1) / query_valid(limit=1)；单次行数上限 500（2026-11-24 起 store_limit 无条件拒绝超限请求；背景 11-16 limit=10000 全历史单笔 5.15M EC）——更长历史走 cli.moneyflow.bars(begin=, end=) 锚点分页（计费 ≈ 区间实际行数），不做服务端跨段拼接；沪深港通每日资金流（moneyflow.hsgt，2014-11-17 起）：金额统一为元（百万元原值已 ×1e6）； 2024-08-19 起交易所停止披露北向每日净买入额、改披露北向每日成交总额（2024-08-16 为最后一日 净流入口径，2024-08-19 起 north_money/hgt/sgt 恒正且量级跳升至千亿元）；2016-12-05 前深股通未开通 对应字段为 nil（不补 0）；A 股大盘每日资金流（moneyflow.market，2026-06-29 起）：主力与四档单量净流入（元）及占比（小数）， 附沪深两市当日指数点位与涨跌幅（小数）
-- `moneyflow.query_bars`（资金流向历史）：**边界**：要看全市场/板块资金流用 cli.moneyflow.board；沪深港通用 cli.moneyflow.hsgt。
 - `moneyflow.query_bars_anchor`（锚点前资金流）：行合同与 query_bars 完全一致，只是窗口右端锚在 anchor_date（store.query anchorTs 能力，与 kline.store_window_anchor 同款 opts）；参数取 inventory 合同 [sym, limit, anchor_date]；moneyflow.bars 区间查询的锚点分页切片入口——只物化 ≤end 的行、覆盖 begin 即停，计费 ≈ 区间实际行数；守护声明随 query_bars（金额=元已为基础单位；range 界须实测分布，不猜界）
 - `moneyflow.query_last`（最新资金流向）：上游返回单条 MAP 而非数组；XS normalizer 只吃数组，命中 NotSupportedType:record 属上游返回形态问题，不是参数或凭证错误；SDK 以 ServerError 透出，不重试、不静默转空；需要数组口径请用 moneyflow.query_bars(limit=1) 或 moneyflow.query_valid(limit=1)
-- `moneyflow.query_valid`（有效资金流向（过滤空行））：**边界**：字段与 cli.moneyflow.bars 完全一致、金额=元；单次上限 500，更长历史走 cli.moneyflow.bars(begin=, end=) 锚点分页。
-- `moneyflow.query_last_live`（资金流当日读数（外部源））：**边界**：盘中实时读数（收盘后=当日 EOD 汇总），外部公开源、短 TTL，非交易所口径主力资金（与 EOD 资金流口径可能有差）；仅 A 股；无快照返回 None；当日/历史序列用 query_bars/query_valid。
-- `moneyflow.snapshot`（资金流向快照（金额均为元；net_mv_ratio 为小数））：**边界**：16 字段 dict（当日五档净额 + 5/10/20 日累计 + 趋势标记）；额=元、net_mv_ratio=小数；EOD 口径非盘中；序列与全市场榜分别用 query_bars/board。
-- `moneyflow.snapshot_net_mf`（最新主力净流入）：**边界**：只要主力净流入一个数用本面；多字段单票快照（含累计与趋势）用 cli.moneyflow.snapshot；历史序列用 cli.moneyflow.bars。
-- `moneyflow.board`（全市场资金流快照（金额均为元；net_mv_ratio 为小数））：服务端索引一次取数（免逐票批量）；日频 EOD 口径，非交易日数据不变；仅 A 股（不含停牌）｜**边界**：日频 EOD、仅 A 股非停牌；服务端索引一次取数按主力净流入降序（免逐票批量，勿与 screener 全市场扫混用）；单票序列用 query_bars。
-- `moneyflow.hsgt`（沪深港通每日资金流（北向/南向））：2014-11-17 起日频落库，金额统一为元（服务端已将原值百万元 ×1e6）；口径切换警戒：2024-08-19 起交易所停止披露北向每日净买入额、改披露北向成交总额（2024-08-16 为最后一日净流入）；2016-12-05 前深股通/港股通（深）未开通，对应列返回 nil 不补 0；数据版本键缓存，同日复跑走 memo；行不变量 hsgt_identity：north=hgt+sgt、south=ggt_ss+ggt_sz（容差 1.5 万元=源端百万元两位小数舍入残差，2026-12-04 全库 2,297 天扫描实测）；唯一例外 2024-07-08 上游单日 north 与两分项自身不符（-3,209.23 vs -1,190.61），原值照录｜**边界**：2014-11-17 起日频序列、金额统一为元（服务端已将原值百万元 ×1e6）；口径切换警戒：2024-08-19 起交易所停止披露北向每日净买入额、改披露成交总额（2024-08-16 为最后一日净流入）；2016-12-05 前深股通/港股通（深）未开通对应列 nil 不补 0。
-- `moneyflow.market`（A 股大盘每日资金流（主力与四档单量））：2026-06-29 起日频落库，服务端已将比率统一换算为小数、金额保持元；数据版本键缓存，同日复跑走 memo；行不变量 mf_market_identity：net_amount==elg_net+lg_net（主力=超大单+大单，全库 108 日精确恒等）｜**边界**：2026-06-29 起日频落库的大盘级序列（非个股）；率=小数、金额=元（服务端已归一）；行不变量 net_amount==elg_net+lg_net（主力=超大单+大单，全库 108 日精确恒等）。
 - **证券与行业基础 域**：全表单次返回（cn≈5.7k / hk≈2.8k / us≈5.3k 行），排序不保证；SDK 侧可自行排序过滤；cn/hk universe 随上游每日刷新；us universe 为手动 DAG 刷新，新上市/退市有滞后；上游 usall 含空 symbol 占位行，域库侧已剔除（us 5560→5337）；返回行数恒等有效标的数；美股行业目录为 yahoo 三级分类（2026-12-02 实测：167 节点，L1=Y01..Y11 共 11 个），industry_list/industry_members 可用；行业键用裸码 Y01/Y0101/Y010102 或带前缀 industry.Y01（standard=yahoo，与 cn 的 sw2021 / hk 的 hsi 区分）；exchange 为小写交易所简称（sz/sh/bj/hk…），部分档案缺失为空串；ST/停复牌史为 A 股专项：停复牌按交易日、简称变更按生效日；无上市/退市日期源，时间轴不含上市事件
-- `stocks.query_list`（全市场证券列表）：全表 memo 缓存（12h TTL）：未命中时逐行 ref.info 点查（实测 ~359K EC/7-8s）， 命中后廉价读；新上市/退市最迟半天反映｜**边界**：当前市场全量截面（A≈5.7k / 港≈2.8k / 美≈5.3k 行），排序不保证——按代码处理前自行排序；含退市标识列；状态时间线用 lifecycle。
-- `stocks.industry_list`（行业目录）：**边界**：standard 两套分类树（节点代码供 industry_members 使用）。
-- `stocks.industry_members`（行业成分股）：**边界**：任意层级节点可查（用 industry_list 的节点代码）；行字段同 list()；成员为当前截面。
-- `stocks.limit_prices`（全市场涨跌停价（当日快照））：当日快照（非历史序列）：索引一次投影，全市场冷 ≈14 万 EC、同日复跑 ≈75 EC；带宽按代码号段：30x/68x=20%、43/83/87/88/92（北交所）=30%、其余主板=10%；ST 按板块带宽（主板 ST 2026-05-06 起 10%，此前 5%；历史序列按日期切档）。2026-11-24 探针：2026-05-05 前主板 ST 样本 max|pct|≤5.08%、10% 档 0 命中；5/6 后 max 10.59%、10% 档命中；前收盘 = ROUND(close/(1+percent), 2)（A 股报价恒为分，snap 到分消除 percent 四位小数误差）；限价 ROUND 到分；除权除息日：全市场索引只有原始 percent，前收未按除权参考价调整；历史序列 cli.stocks.limit_price_history 已用 hfq/nr 因子还原（快照除权日以历史序列为准）；rule=unbounded（当日涨跌幅超带宽 0.2 个百分点，如新股无涨跌幅日）/delisting（退市整理期）/no_price 时价格字段为 nil，不猜；停牌股不返回；新股上市前 5 个交易日无涨跌停，索引未物化上市日期——快照按板块带宽给理论价，超带宽会被标 unbounded，其余次新股请用 listingdate 自查（已知边界）｜**边界**：规则价（按交易所规则计算，非实际成交价）；非停牌全市场、按代码升序；单票用 limit_price、历史逐日用 limit_price_history；新股/无涨跌限制日 rule 列为 unbounded。
-- `stocks.limit_price`（单票涨跌停价（当日快照））：索引单票点查（≈30-50 EC），口径与全市场快照完全一致｜**边界**：交易日 EOD 收盘后按交易所规则计算（非盘中实时）；未收录/停牌返回 None；历史逐日用 limit_price_history。
-- `stocks.suspend_history`（单票停复牌事件）：停牌事件按交易日逐条（长停个股每天一行）；单票全史一次返回（清洗档一票一日一档，档数≈停牌天数）；自 1999 年起的全量历史；日更采集自 2026-11 起（窗口回看 40 天，采集后当日清洗）｜**边界**：按交易日升序的事件序列；begin/end 可空；长停个股每日一行、单次上限 2000 条（回测长窗分段取）。
-- `stocks.name_history`（单票简称变更史）：简称段首尾相接（end_date=下一段生效日前一日）；is_st 由简称含 ST 判定；只覆盖发生简称变更的进出，无变更的上市初期不在表内｜**边界**：按生效日升序；ST 段带 is_st 标记；当前截面简称用 list()。
-- `stocks.lifecycle`（单票 ST/停复牌变动时间轴）：由 name_history + suspend_history 合并派生，日期升序；同一天多事件顺序不保证；st_exit 的日期=首个非 ST 简称的生效日；detail=新简称；不含上市/退市事件（无历史日期源；当前状态看 stocks.query_list 的 is_st/listed）；单票全史一次返回（简称史档数少，通常 1-10 档）｜**边界**：日期升序合并视图（ST 与停复牌事件合一）；单事件明细分别用 suspend_history/name_history。
 - **财经语料 域**：正文=元数据先行（2026-12-05 拍板）：联播 content（央视版权）、互动易问答 mainContent/attachedContent（公开披露属性）、快讯 summary/rich_text（平台汇编） 均只在 raw 层留存，透出策略后续单独拍板；及时性：快讯双腿 */5 轮询（SLA 5-15 分钟）；联播 22:30 日更（19:00 播后）； 互动易 20:30 日更；回补深度=联播 2016-02 起（单日空档跳过）、互动易全库 1.0 万条（2026-12-07 回补实证：分页 101 页即空，探针 totalRecord 4.2 万为 源侧不可达口径）、快讯自上线起积累——**快讯源 B 腿历史仅 ≈5 天滚动窗，停机缺口不可回补**；上线节奏：读面与采集层同批交付，采集部署前读面为诚实空态（空数组）
-- `text.cctv_daily`（指定日期新闻联播条目（元数据））：**边界**：只透元数据行（date/title/url），正文不透出（版权拍板前）；date 支持 YYYY-MM-DD/YYYYMMDD；2016-02 起有档（个别日期空档跳过）；当日 22:30 后可取。
-- `text.irm_qa`（互动易问答元数据）：**边界**：只透元数据行（es_id/pub_date/answer_date/symbol/company/industry/ board/qa_status），问答正文不透出（透出策略待拍板）；date=提问日 YYYY-MM-DD （空=最新 limit 条）；limit 上限 200；2024 年前后覆盖度不均（源侧历史深度 以采集回补为准）。
-- `text.flash_latest`（7x24 快讯元数据（双源））：**边界**：只透元数据行（time/source/title/symbol/id），快讯正文不透出；source= em/sl/空（双源合并 time 降序）；源 B 腿仅元数据骨架（无 title/symbol——源 行无独立标题字段）；**历史仅自采集上线起积累**（源 B 5 天滚动窗，源 A sortEnd 游标深度有限），不做历史回补承诺。
-- `text.biz_review`（管理层经营评述逐期正文）：EC 实测（2026-12-08）：store 直读 ≈14 EC/期（600519 10 期 140 EC、00700 3 期 67 EC），正文大小进响应载荷不进计费；缓存 m_text_bizrev:v1 1h；CN 正文 9K~35K 字/期（600519 实测分布）；提取管线=定期报告披露抽取 优先 + 旧源兜底合并（pipeline.cn.biz_review_merge）｜**边界**：内容面：正文即产品（披露原文属性，见域 notes 例外口径）。CN 行= content/char_count/extract_partial（partial=true=提取不完整旗标）；HK 行= business_review/future_expect（HK F10 披露源 RPT_HKF10 口径）。period=报告期升序 （旧→新）；limit 上限 60（单期正文可达数万字）；缓存 1h；无正文族标的 （未披露/未入库）返回空数组不造空串。
 - **龙虎榜 域**：行合同：同票多上榜原因各一行；率为小数（上游百分数已 /100）、金额=元、日期=ISO；ranges 为结构性宽界（2026-11-19 live 锚点：单日 95 行、涨跌幅 ±20cm 内、 成交额最大 ≈8.5e9 元），用于拦数量级错位；后续按分布实测收紧；复跑近免费：fmt_maps 规范化结果按行指纹缓存（榜单历史不可变，36a5de20 范式）；席位面一行=一席位一侧（同席位买卖各一行），不是「一席位一行」的合并视角； **覆盖期以库内实有交易日为准**（2026-12-09 实测仅最近数个交易日有档， 不是全历史归档）——查前先看返回行的 date 分布，不要假定有多年历史
-- `toplist.by_date`（指定交易日龙虎榜）：**边界**：交易所披露口径（T+0 盘后 EOD，非盘中实时）；单票历史用 by_symbol；榜单为当日全市场（非个股序列）。
-- `toplist.by_symbol`（单票上榜历史）：龙虎榜是事件表——未上榜的日子无行；判断「近 N 日是否上榜」用行数与 date 字段推断，不是补零序列｜**边界**：交易日 EOD 事件序列（盘后披露，date 升序）；自动拼交易所后缀；当日全市场榜用 by_date。
-- `toplist.seats_by_date`（指定交易日席位明细）：**边界**：交易所披露口径（T+0 盘后 EOD）；一行=一席位一侧，同席位买卖各一行 （不是合并视角）；**net_buy 是席位级净额——同一席位的 buy 行与 sell 行 携带同一个值**，不要按侧相加或相减（2026-12-09 live 实证）。按 net_buy 降序 （净买席位在前）。单票席位历史用 seats_by_symbol。
-- `toplist.seats_by_symbol`（单票席位明细历史）：一票一日可多席位多侧；未上榜的日子无行（事件表，不是补零序列）；net_buy 是席位级净额（同席位两侧行同值）；纯买入/纯卖出席位的对侧 字段为 null（上游不回该键），不是 0；与 by_symbol 的区别：by_symbol 给榜单汇总额（seat_buy/seat_sell）， 本面给逐席位明细（谁在买），两者不可互相推算｜**边界**：EOD 事件序列，按落库日新→旧收集后返回；一行=一席位一侧。 limit 单次上限 200（逐行收集按长度计费、超线性，超限受控报错不静默截断）； 更长历史用 seats_by_date 按交易日取。
 - **美宏观 域**：序列在 `eco.macro / fred.LIST.{id}`，按原生频率切片落库（list[] 是该切片观测）； 精选范围 = `xs/data/fred/topics.json` 的 11 主题 × 88 条，**不是**上游全量目录 （约 85 万行），检索只在这 88 条内做——精选即产品口径，也避免万级扫描成本。；**单位随序列而变**，本域不声明统一量纲：GDP 是十亿美元（Billions of Dollars）、 UNRATE 是百分数（Percent）、PAYEMS 是千人（Thousands of Persons）。跨序列 比较前必须先读 `fred.series_meta(id).units`，否则量级必错。；**空值不是 0**：上游缺失记为 "."，落库为 nil，本域读面直接跳过该点（不补 0、 不插值）。需要原始文本时用 web 侧 `fred.series`（本域标 internal 未暴露）。；**需授权序列永不抓取**：`status=pre_approval_required` 的序列在上游即被粘住 （版权限制），`series_meta` 如实返回该状态且 `has_data=false`，不会自动补数。；引用要求：数据来自圣路易斯联储 FRED，对外引用需保留 `citation` 字段原文。；点序列 `date` 升序（旧→新，全库合同）；窗口用 `begin/end` 下推，服务端按 `startTs/endTs` 过滤，不全量取回再筛。
-- `fred.topics`（精选主题树）：静态包直读（`xs/data/fred/topics.json`），**零 store 成本**——不知道有哪些 序列时先调它，再按主题取点，避免盲目试 id。｜**边界**：精选清单（非 FRED 全量）；序列 id 供 search/series_meta/points_asc 使用。
-- `fred.search`（精选序列检索）：只在 88 条精选内匹配，不扫上游全量目录（约 85 万行）——成本差三个数量级。；中文关键词可命中（按精选中文名与说明匹配），不必先知道英文 id。｜**边界**：只在精选序列内检索（空串返回全部精选）；上限 88 条。
-- `fred.series_meta`（序列元信息）：**先读 units 再解读数值**——这是本域唯一的口径来源（GDP 十亿美元、 UNRATE 百分数、PAYEMS 千人）。；`has_data=false` 表示库里还没有该序列观测（未抓取或需授权），不是「值为 0」。；不返回点序列（避免元信息面拉全历史）；点走 fred.points_asc。｜**边界**：单序列 dict（id/title/units/frequency_short/status 等）；序列 id 大写自动归一。
-- `fred.points_asc`（序列点（date 升序））：date 升序（旧→新，全库合同）+ 纯 ISO 日期。web 侧的 `fred.series` 是 另一套契约（新→旧、行内 year 是期间码），本域不用它。；空值跳过不补 0：上游 "." 记为 nil，直接不出该点（不是 0）。；数据版本键缓存（最新观测日期入键）：同一序列复跑近零成本，新观测落库自动换键。；**单次上限 10000 行**是 store 内核硬顶（实测 DGS10 共 16927 行、DFF 共 26440 行）， 不做客户端跨段拼接——实验证展平 17k 行需 144M EC，比按窗口分两段取贵 128 倍； 更长历史用 `begin`/`end` 分段各取一次。；**非法日期不再抛异常**：`begin`/`end` 非 YYYY-MM-DD 时视为未提供该端（原来 DATE() 会抛宿主错误 → HTTP 500）。；ranges 的 value 界是**跨序列宽界**（只拦量级灾难）：88 条序列单位各异 （百分数到万亿美元），真实量级以 series_meta 的 units 为准。｜**边界**：空值已跳过不补 0；两层上限（Client max_limit=500，更多须 Client(max_limit=None)）；begin/end 可空=全历史。

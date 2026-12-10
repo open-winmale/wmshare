@@ -36,6 +36,7 @@
   "equity.query_release_holders",
   "estimates.query_rating",
   "etf.profile",
+  "financing.preshares",
   "futures.bars",
   "futures.get",
   "futures.snapshot",

@@ -1,0 +1,112 @@
+id: fund.financing
+version: 1.0.0
+cn: 融资事件
+kind: raw
+category: fundamentals
+priority: P2
+markets: [cn]
+description: 融资事件读面——首发/增发/配股/优先股统一事件清单与债券发行（含可转债转股
+  条款）。数据来自平台清洗采样档（季度采样、相邻重复折叠为事件行），与专业版
+  「融资分析」页同源口径。
+data_origin: [平台清洗采样档]
+units:
+  money: 元（募资金额 amount、发行规模 scale 原始口径为元；展示层自行换算亿）
+  price: 元（发行价格 price、转股价格 transfer_price）
+  ratio: 小数（票面股息率 dividend_rate、票面利率 coupon_ir；0.01 = 1%）
+requires: {path: sys/financing/init.xs, preloaded: true}
+notes:
+  - 与 cli.cbond（可转债行情/条款面）互补：本域是「发行事件清单」视角
+functions:
+  - name: financing.events
+    when_to_use:
+      - "这家公司融过几次资（首发/增发/配股）"
+      - "单次股权融资募了多少钱"
+      - "再融资（增发配股）历史盘点"
+    boundary: "行=一次股权融资事件（kind 区分首发新股/增发新股/配股）；date 为事件起始日
+      （部分历史记录源侧缺失为空串，排序时落尾）。覆盖为清洗采样档，对老票/旧事件
+      时点覆盖有限——行数 ≠ 完整融资史（如实按返回行解读，勿外推「只融过 N 次」）。
+      优先股用 cli.financing.preshares、债券发行用 cli.financing.bonds。"
+    cn: 股权融资事件清单
+    kind: raw
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码}
+      - {name: limit, type: int, required: false, desc: 根数，缺省 100，1~500}
+    ranges:
+      amount: [0, 3.0e+11]
+    returns:
+      desc: ARR · 股权融资事件行（date/kind/amount，三字段全必填）
+      shape:
+        kind: object
+        cn: 股权融资事件行
+        fields:
+          - {name: date, type: string, cn: 事件起始日（YYYY-MM-DD；部分历史记录为空）}
+          - {name: kind, type: string, cn: 融资类别（首发新股/增发新股/配股）}
+          - {name: amount, type: number, cn: 募资金额（元）}
+    example: 'financing.events("000858", 50)'
+  - name: financing.preshares
+    when_to_use:
+      - "这家公司发过哪些优先股"
+      - "优先股的股息率与募资金额"
+      - "优先股发行价格与用途"
+    boundary: "行=一次优先股发行（源序=采样新→旧，无日期字段）；覆盖为清洗采样档，
+      行数 ≠ 完整发行史。股权融资用 cli.financing.events、债券用 cli.financing.bonds。"
+    cn: 优先股发行清单
+    kind: raw
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码}
+      - {name: limit, type: int, required: false, desc: 根数，缺省 100，1~500}
+    ranges:
+      amount: [0, 3.0e+11]
+      num: [0, 5.0e+11]
+      price: [0, 1.0e+5]
+      dividend_rate: [0, 0.2]
+    returns:
+      desc: ARR · 优先股发行行（name/amount/num/price/dividend_rate/purpose，六字段全必填）
+      shape:
+        kind: object
+        cn: 优先股发行行
+        fields:
+          - {name: name, type: string, cn: 优先股简称（发售对象标注）}
+          - {name: amount, type: number, cn: 实际募集资金（元）}
+          - {name: num, type: number, cn: 发行数量（股）}
+          - {name: price, type: number, cn: 发行价格（元）}
+          - {name: dividend_rate, type: number, cn: 票面股息率（小数）}
+          - {name: purpose, type: string, cn: 募资用途}
+    example: 'financing.preshares("600036", 50)'
+  - name: financing.bonds
+    when_to_use:
+      - "这家公司发过哪些债券（含可转债）"
+      - "可转债的转股条款（转股价/转股期）"
+      - "债券发行规模与票面利率盘点"
+    boundary: "行=一次债券发行（notice_date 公告日锚，新→旧）；state 为上市状态原值（源侧字符串）；
+      覆盖为清洗采样档，行数 ≠ 完整发行史。可转债二级市场行情/条款面用 cli.cbond。"
+    cn: 债券发行清单
+    kind: raw
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码}
+      - {name: limit, type: int, required: false, desc: 根数，缺省 100，1~500}
+    ranges:
+      scale: [0, 5.0e+11]
+      coupon_ir: [0, 0.3]
+      transfer_price: [0, 1.0e+4]
+    returns:
+      desc: ARR · 债券发行行（name/kind/scale/coupon_ir/notice_date/value_date/expire_date/transfer_start/transfer_end/transfer_price/state）
+      shape:
+        kind: object
+        cn: 债券发行行
+        fields:
+          - {name: name, type: string, cn: 债券简称}
+          - {name: kind, type: string, cn: 债券类型（如「可转换债券」）}
+          - {name: scale, type: number, cn: 发行规模（元）}
+          - {name: coupon_ir, type: number, cn: 票面利率（小数）}
+          - {name: notice_date, type: string, cn: 公告日（YYYY-MM-DD，事件锚）}
+          - {name: value_date, type: string, cn: 起息日}
+          - {name: expire_date, type: string, cn: 到期日}
+          - {name: transfer_start, type: string, cn: 转股起始日（可转债）}
+          - {name: transfer_end, type: string, cn: 转股终止日（可转债）}
+          - {name: transfer_price, type: number, cn: 初始转股价格（元，可转债）}
+          - {name: state, type: string, cn: 上市状态（源侧原值）}
+    example: 'financing.bonds("600036", 50)'

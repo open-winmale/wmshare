@@ -68,6 +68,34 @@ functions:
     returns: {desc: ARR · 公告行（date/title/type/url/pdf_url）}
     example: 'notice.query_by_category("回购", "1m", 20)'
     normalize_with: notice.fmt_maps
+  - name: notice.query_major_events
+    when_to_use:
+      - "这家公司发生过哪些重大事项（项目/业绩/分配/提示/行为）"
+      - "某票的重大事件时间线（处罚/问询/减持等风险事件）"
+      - "按重大事件大类看事件分布"
+    boundary: "与 query_by_category 的 14 公告类目不是同一分类体系（勿混）：本面事件大类来自上游 EVENT_TYPE/MAJOR_EVENT_TYPE，major 为专业版「重大事件大类」页签口径；时间锚=NOTICE_DATE（事件日锚）；date 新→旧，limit 内存截断无分页；部分老票上游清洗档时点覆盖有限（行数≠事件全史）。"
+    cn: 重大事件清单
+    kind: raw
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位裸码}
+      - {name: limit, type: int, required: false, desc: 根数，缺省 200，1~500（服务端下推截断）}
+    returns:
+      desc: ARR · 重大事件行（date/major/event_type/specific_event_type/level1/level2/info_code）
+      shape:
+        kind: object
+        cn: 重大事件行
+        fields:
+          - {name: date, type: string, cn: 公告日（NOTICE_DATE，YYYY-MM-DD）}
+          - {name: major, type: string, cn: 重大事件大类（专业版页签口径，如「业绩披露」）}
+          - {name: event_type, type: string, cn: 事件大类}
+          - {name: specific_event_type, type: string, cn: 具体事件类型}
+          - {name: level1, type: string, cn: 一级内容摘要}
+          - {name: level2, type: array, cn: 二级内容列表}
+          - {name: info_code, type: string, cn: 公告信息代码}
+    example: 'notice.query_major_events("600519", 50)'
+    notes:
+      - 事件锚=NOTICE_DATE；与 query_by_category（平台公告 14 类目键）体系独立
   - name: notice.query_on_date
     when_to_use:
       - "某天全市场发了哪些公告"

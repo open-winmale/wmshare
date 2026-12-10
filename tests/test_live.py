@@ -593,6 +593,46 @@ def test_toplist_seats_by_date_and_symbol(cli):
         cli.toplist.seats_by_symbol("000530", 201)
 
 
+def test_notice_major_events_and_financing_faces(cli):
+    """重大事件 + 融资事件两读面（4.29.0 专业版补口第二期）。
+
+    数值锚：major_events 行合同 7 字段（含 major 中文大类）；financing 金额=元、
+    率=小数；覆盖边界（采样档行数≠融资史）只在 boundary 声明，不做行数硬断言。
+    """
+    me = _rows(_call_or_xfail(lambda: cli.notice.major_events("600519", 10)))
+    assert me, "600519 应有重大事件"
+    r0 = me[0]
+    assert {"date", "major", "event_type", "specific_event_type", "level1",
+            "level2", "info_code"} <= set(r0), "重大事件行合同 7 字段"
+    assert r0["major"], "major（中文大类）不应为空"
+    dates = [r["date"] for r in me if r["date"]]
+    assert dates == sorted(dates, reverse=True), "date 应新→旧"
+    with pytest.raises(Exception, match="500|上限"):
+        cli.notice.major_events("600519", 501)
+
+    ev = _rows(_call_or_xfail(lambda: cli.financing.events("000858", 10)))
+    assert ev, "000858 应有股权融资事件（增发/配股）"
+    e0 = ev[0]
+    assert set(e0) == {"date", "kind", "amount"}, "股权融资行合同恰 3 字段（无并集宽表）"
+    assert e0["kind"], "kind 不应为空"
+    amounts = [float(r["amount"]) for r in ev if r["amount"] is not None]
+    assert all(a >= 0 for a in amounts), "募资金额非负"
+
+    pre = _rows(_call_or_xfail(lambda: cli.financing.preshares("600036", 10)))
+    if pre:
+        assert set(pre[0]) == {"name", "amount", "num", "price", "dividend_rate",
+                               "purpose"}, "优先股行合同恰 6 字段"
+
+    bd = _rows(_call_or_xfail(lambda: cli.financing.bonds("600036", 10)))
+    assert bd, "600036 应有债券发行（招行转债）"
+    b0 = bd[0]
+    assert {"name", "kind", "scale", "coupon_ir", "notice_date", "value_date",
+            "expire_date", "transfer_start", "transfer_end", "transfer_price",
+            "state"} <= set(b0), "债券发行行合同 11 字段"
+    ir = b0["coupon_ir"]
+    assert ir is None or 0 <= float(ir) <= 0.3, "票面利率应为小数"
+
+
 def test_futures_mapping(cli):
     """期货换月映射：RB.SHF 全历史行合同（date/symbol/mapping_symbol 升序）"""
     df = _call_or_xfail(lambda: cli.futures.mapping("RB.SHF"))

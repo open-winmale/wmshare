@@ -91,14 +91,17 @@ DEFERRED_SURFACES: set[str] = {
     # 2026-12-09 上游新增（upstream_rev 9c08d020→613ceab9，重跑 inventory 时发现）。
     # 两者都有 xs:catalog 注解、是真公开面，但收编需专批（EC 实测 + 样本 +
     # replay + 域 yaml 契约），按「宁缺毋滥」先登记为暂不暴露：
-    #   notice.query_major_events  sys/notice/major.xs——清洗层重大事件 6 族
-    #     （cn.majorall/majormatter/...），事件大类由上游 EVENT_TYPE 直接给出，
-    #     与 notice.query_by_category 的 14 类目键**不是同一分类体系**，收编时
-    #     必须在 boundary 写清勿混；时间锚=NOTICE_DATE（事件日锚）。
+    #   notice.query_major_events  ——已于 4.29.0 收编进 disc.notice 域
+    #     （boundary 已写清与 query_by_category 14 类目体系勿混、NOTICE_DATE 事件
+    #     日锚、部分老票清洗档时点覆盖有限），不再登记。
     #   pdf_doc.locate_multi       wm_pdf_doc.xs 的多文档定位辅助；先确认它是
     #     「实现细节」还是公开面，再定 internal 还是收编。
-    "notice.query_major_events",
     "pdf_doc.locate_multi",
+    # 2026-12-10 上游新增（upstream_rev →a5e17c26：limitlist 域——涨跌停/炸板
+    # 榜单直读面）。真公开面，SDK 暂不收编（收编需专批：EC 实测 + 样本 + replay
+    # + 域 yaml 契约；与 board 域的涨跌停价三面分工需先想清，避免重叠暴露）。
+    "limitlist.by_date",
+    "limitlist.by_symbol",
 }
 # 2026-12-08 分钟/Tick 专批已收编（kline.min3s / min_bars_coarse / trades_today），
 # 由 DEFERRED 迁入 market.kline 域。

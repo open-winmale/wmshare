@@ -57,6 +57,9 @@ EquityQuery_exec_change_atRow = TypedDict("EquityQuery_exec_change_atRow", {"end
 EquityQuery_capital_changeRow = TypedDict("EquityQuery_capital_changeRow", {"total_shares": NotRequired[float], "free_shares": NotRequired[float], "end_date": NotRequired[str]})
 EquityQuery_capital_change_atRow = TypedDict("EquityQuery_capital_change_atRow", {"total_shares": NotRequired[float], "free_shares": NotRequired[float], "end_date": NotRequired[str], "annual": int, "sampling": str})
 FilingsLatestRow = TypedDict("FilingsLatestRow", {"title": NotRequired[str], "type": NotRequired[str], "notice_date": str, "report_date": str, "url": NotRequired[str]})
+FinancingEventsRow = TypedDict("FinancingEventsRow", {"date": str, "kind": str, "amount": float})
+FinancingPresharesRow = TypedDict("FinancingPresharesRow", {"name": str, "amount": float, "num": float, "price": float, "dividend_rate": float, "purpose": str})
+FinancingBondsRow = TypedDict("FinancingBondsRow", {"name": str, "kind": str, "scale": float, "coupon_ir": float, "notice_date": str, "value_date": str, "expire_date": str, "transfer_start": str, "transfer_end": str, "transfer_price": float, "state": str})
 ForecastYjyg_latestRow = TypedDict("ForecastYjyg_latestRow", {"report_date": str, "ann_date": str, "predict_type": str, "np_lower": float, "np_upper": float, "np_amp_lower": float, "np_amp_upper": float, "rev_amp_lower": float, "rev_amp_upper": float, "rev_lower": NotRequired[float], "rev_upper": NotRequired[float], "deduct_lower": NotRequired[float], "deduct_upper": NotRequired[float], "np_preyear": NotRequired[float], "revised_count": NotRequired[float], "first_ann_date": NotRequired[str], "content": NotRequired[str], "source": NotRequired[str]})
 ForecastYjkb_latestRow = TypedDict("ForecastYjkb_latestRow", {"report_date": str, "ann_date": str, "revenue": float, "netprofit": float, "np_yoy": float, "rev_yoy": float, "roe": float, "basic_eps": float, "bvps": float, "netprofit_ly": NotRequired[float], "revenue_ly": NotRequired[float], "source": NotRequired[str]})
 ForecastDisclosure_nextRow = TypedDict("ForecastDisclosure_nextRow", {"report_date": str, "report_type_name": str, "first_appoint_date": NotRequired[str], "latest_appoint_date": NotRequired[str], "actual_publish_date": NotRequired[str], "is_publish": str, "change_count": NotRequired[int], "source": str})
@@ -92,6 +95,7 @@ MacroQueryRow = TypedDict("MacroQueryRow", {"ok": bool, "metric": str, "store": 
 MoneyflowQuery_lastRow = TypedDict("MoneyflowQuery_lastRow", {"sas": NotRequired[str], "date": NotRequired[str], "net_mf": NotRequired[float], "elg_net": NotRequired[float], "lg_net": NotRequired[float], "md_net": NotRequired[float], "sm_net": NotRequired[float]})
 MoneyflowQuery_last_liveRow = TypedDict("MoneyflowQuery_last_liveRow", {"date": NotRequired[str], "net_mf": NotRequired[float], "elg_net": NotRequired[float], "lg_net": NotRequired[float], "md_net": NotRequired[float], "sm_net": NotRequired[float], "source": NotRequired[str]})
 MoneyflowSnapshotRow = TypedDict("MoneyflowSnapshotRow", {"symbol": str, "name": str, "industry": str, "mf_date": str, "quote_date": str, "source": str, "net_mf": float, "elg_net": float, "lg_net": float, "md_net": float, "sm_net": float, "net_5d": float, "net_10d": float, "net_20d": float, "net_mv_ratio": float, "trend_5d": str, "trend_20d": str})
+NoticeQuery_major_eventsRow = TypedDict("NoticeQuery_major_eventsRow", {"date": str, "major": str, "event_type": str, "specific_event_type": str, "level1": str, "level2": Any, "info_code": str})
 NoticeQuery_stats_recentRow = TypedDict("NoticeQuery_stats_recentRow", {"reduction": int, "insider_buy": int, "buyback": int, "equity_incentive": int, "forecast": int, "dividend": int})
 NoticeQuery_buildRow = TypedDict("NoticeQuery_buildRow", {"NOTICE_DATE": NotRequired[Any], "NOTICE_TYPE": NotRequired[Any], "stock_code": NotRequired[str]})
 NoticeRead_textRow = TypedDict("NoticeRead_textRow", {"ok": bool, "status": str, "text": str, "text_chars": int, "text_truncated": bool, "file_key": str, "source_url": str, "announce_date": str, "title": str, "error": str, "note": str})
@@ -1259,6 +1263,52 @@ class FilingsNS(_Ns):
     def type_zh(self, type_key: str, _raw: bool = False) -> Any:
         """type_key 转中文"""
         return _out(self._client.call("filings.type_zh", type_key=type_key, _raw=_raw), _raw)
+
+class FinancingNS(_Ns):
+    """融资事件（fund.financing）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 与 cli.cbond（可转债行情/条款面）互补：本域是「发行事件清单」视角
+    """
+
+    def events(self, sym: str, limit: int | None = None, _raw: bool = False) -> FinancingEventsRow | dict[str, Any]:
+        """股权融资事件清单
+
+:param sym: 6 位裸码
+:param limit: 根数，缺省 100，1~500
+
+:returns: ARR · 股权融资事件行（date/kind/amount，三字段全必填）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("financing.events", **kw, _raw=_raw), _raw)
+
+    def preshares(self, sym: str, limit: int | None = None, _raw: bool = False) -> FinancingPresharesRow | dict[str, Any]:
+        """优先股发行清单
+
+:param sym: 6 位裸码
+:param limit: 根数，缺省 100，1~500
+
+:returns: ARR · 优先股发行行（name/amount/num/price/dividend_rate/purpose，六字段全必填）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("financing.preshares", **kw, _raw=_raw), _raw)
+
+    def bonds(self, sym: str, limit: int | None = None, _raw: bool = False) -> FinancingBondsRow | dict[str, Any]:
+        """债券发行清单
+
+:param sym: 6 位裸码
+:param limit: 根数，缺省 100，1~500
+
+:returns: ARR · 债券发行行（name/kind/scale/coupon_ir/notice_date/value_date/expire_date/transfer_start/transfer_end/transfer_price/state）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("financing.bonds", **kw, _raw=_raw), _raw)
 
 class ForecastNS(_Ns):
     """业绩披露事件（disc.events）。
@@ -3033,6 +3083,19 @@ class NoticeNS(_Ns):
             kw["market"] = market
         return _out(self._client.call("notice.query_by_category", **kw, _raw=_raw), _raw)
 
+    def query_major_events(self, sym: str, limit: int | None = None, _raw: bool = False) -> NoticeQuery_major_eventsRow | dict[str, Any]:
+        """重大事件清单
+
+:param sym: 6 位裸码
+:param limit: 根数，缺省 200，1~500（服务端下推截断）
+
+:returns: ARR · 重大事件行（date/major/event_type/specific_event_type/level1/level2/info_code）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("notice.query_major_events", **kw, _raw=_raw), _raw)
+
     def query_on_date(self, date: str, type_regex: str | None = None, limit: int | None = None, market: str | None = None, _raw: bool = False) -> Any:
         """指定日期公告
 
@@ -4029,6 +4092,7 @@ NAMESPACES: dict[str, type[_Ns]] = {
     "equity": EquityNS,
     "estimates": EstimatesNS,
     "filings": FilingsNS,
+    "financing": FinancingNS,
     "forecast": ForecastNS,
     "fred": FredNS,
     "futures": FuturesNS,

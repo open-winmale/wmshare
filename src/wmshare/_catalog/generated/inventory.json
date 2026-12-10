@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "5e114ee4",
+ "upstream_rev": "02a16c1c",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -36,6 +36,10 @@
   },
   "filings": {
    "entry": "sys/filings/init.xs",
+   "exports": []
+  },
+  "financing": {
+   "entry": "sys/financing/init.xs",
    "exports": []
   },
   "forecast": {
@@ -96,6 +100,10 @@
     "kline.screen_momentum_20d",
     "kline.snapshot"
    ]
+  },
+  "limitlist": {
+   "entry": "sys/limitlist/init.xs",
+   "exports": []
   },
   "macro": {
    "entry": "sys/macro/init.xs",
@@ -160,6 +168,7 @@
   "equity",
   "estimates",
   "filings",
+  "financing",
   "fred",
   "futures",
   "fx",
@@ -167,6 +176,7 @@
   "indices",
   "intl",
   "kline",
+  "limitlist",
   "macro",
   "margin",
   "metric",
@@ -179,7 +189,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 479,
+ "function_count": 484,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -7147,6 +7157,60 @@
    ]
   },
   {
+   "name": "financing.bonds",
+   "cn": "债券发行清单（含可转债）",
+   "example": "financing.bonds(\"600036\", 50)",
+   "returns": "ARR · 债券发行行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "financing.events",
+   "cn": "融资事件清单（首发/增发/配股/优先股）",
+   "example": "financing.events(\"000858\", 50)",
+   "returns": "ARR · 融资事件行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "financing.preshares",
+   "cn": "优先股发行清单",
+   "example": "financing.preshares(\"600036\", 50)",
+   "returns": "ARR · 优先股发行行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
    "name": "forecast.disclosure_next",
    "cn": "下次财报披露",
    "example": "forecast.disclosure_next(\"600519\")",
@@ -11721,6 +11785,42 @@
    "cn": "当日3秒成交（公开快照源；单票按需）",
    "example": "kline.trades_today(\"600519\", 100)",
    "returns": "ARR · {t,price,volume,trades,side}",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "limitlist.by_date",
+   "cn": "指定交易日涨跌停/炸板榜",
+   "example": "limitlist.by_date(\"2026-12-04\", 200)",
+   "returns": "ARR · 榜单行",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "trade_date",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "limitlist.by_symbol",
+   "cn": "单票涨跌停/炸板历史",
+   "example": "limitlist.by_symbol(\"000066\", 50)",
+   "returns": "ARR · 榜单行",
    "returns_shape": null,
    "min_args": 1,
    "params": [

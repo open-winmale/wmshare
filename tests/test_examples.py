@@ -508,7 +508,7 @@ def test_examples_index_covers_dir():
     """examples/README.md 课程表必须覆盖目录里每个脚本（防孤儿示例）。"""
     index = (EXAMPLES / "README.md").read_text(encoding="utf-8")
     scripts = sorted(p.name for p in EXAMPLES.glob("*.py"))
-    assert len(scripts) == 48, f"示例应恰为 48 个（编号课程），实际 {len(scripts)}：{scripts}"
+    assert len(scripts) == 49, f"示例应恰为 49 个（编号课程），实际 {len(scripts)}：{scripts}"
     for name in scripts:
         assert f"`{name}`" in index, f"examples/README.md 缺 {name} 的索引行"
 
@@ -572,6 +572,20 @@ def test_43_text_corpus_replay_runs():
 def test_44_exec_staff_holders_replay_runs():
     """高管逐笔/员工构成/十大股东多期：equity_pro 罐头——离线端到端跑通。"""
     _load("44_exec_staff_holders.py").main(fake_client())
+
+
+def test_49_financing_events_replay_runs(capsys):
+    """融资事件盘点：events/bonds/major_events 三面回放罐头离线跑通。
+
+    断言：① 融资事件行产出（600036 配股/优先股样本）；② 债券发行行产出
+    （招行转债含转股条款）；③ 重大事件大类分布产出（600036 同一标的贯穿）。
+    """
+    _load("49_financing_events.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "融资事件" in out and "600036" in out
+    assert "债券发行" in out and "招行转债" in out
+    assert "重大事件近 10 条" in out
+    assert "业绩披露" in out, "重大事件大类分布应产出"
 
 
 def test_48_company_research_flow_replay_runs(capsys):

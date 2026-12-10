@@ -81,7 +81,7 @@ FULL_PARTS = [
 # 穿上一档 755K；4.27.0 coverage_start 另有 +7 接口的覆盖起点说明。两批合并后
 # 按先例提预算至 770K、硬顶 772K（须 <774K，见 tests/test_llms_budget.py），
 # 守护语义不变（不内联 INDICATORS 全文）。
-FULL_SIZE_BUDGET = 770_000  # bytes（UTF-8）；硬顶随提额同步（…724K→732K：分部多期；732K→745K：分钟/Tick；745K→747K：4.24.2 锚点/门禁；747K→755K：rptdom 公开化；755K→760K：4.27.0 coverage_start；760K→770K：4.26.2 toplist 席位两面 + 4.27.0 合并留余量）
+FULL_SIZE_BUDGET = 775_000  # bytes（UTF-8）；硬顶随提额同步（…724K→732K：分部多期；732K→745K：分钟/Tick；745K→747K：4.24.2 锚点/门禁；747K→755K：rptdom 公开化；755K→760K：4.27.0 coverage_start；760K→770K：4.26.2 toplist 席位两面；770K→775K：4.29.0 融资三面+重大事件，实测 770,685）
 
 API_APPENDIX_HEADING = "## 附录：全量底层函数目录"
 
@@ -137,12 +137,32 @@ def _rewrite_relative_links(body: str, rel: str) -> str:
     return "".join(out)
 
 
+def _facade_covered_catalog_fns() -> frozenset[str]:
+    """FRIENDLY_INDEX 门面所承载的底层目录函数名集合。
+
+    这些函数的 notes/boundary 已随门面接口节内联进本文件（API.md 的
+    interface_block 渲染底层料源），digest 再列一遍是纯重复——4.27.0 实测
+    188 行 / 76KB 全是重复（12-10 减负批）。组合面（无底层名）由 DOC_SPEC
+    承载、不在 digest 遍历范围，互不影响。
+    """
+    from wmshare.api import FRIENDLY_INDEX
+    covered: set[str] = set()
+    for row in FRIENDLY_INDEX:
+        underlying = row[4] if len(row) > 4 else ""
+        for tok in re.findall(r"[a-z][a-z0-9_]*\.[A-Za-z0-9_]+", underlying):
+            covered.add(re.sub(r"\[_adj\]$", "", tok))
+    return frozenset(covered)
+
+
 def _function_notes_digest(cat) -> str:
     """附录未内联时保留「函数级注意事项」摘要（坑位不能因体积被藏起来）。
 
     只列有 notes 的目录函数（函数名 + 中文名 + notes 原文），不带宽表。
+    门面承载的函数跳过：其接口节已内联同样的料源（12-10 减负批，-76KB）；
+    非门面公开函数（raw/computed 无门面）与域级 notes 是本段独有信息，保留。
     """
     rows: list[str] = []
+    covered = _facade_covered_catalog_fns()
     for domain in cat.domains.values():
         # 整域内部（如 fund.statements / rptdom）连 notes 一起略去：域级 notes
         # 常写「domain 取值 fin.xxx」这类内部参数契约，对 Agent 是误导而非指引
@@ -158,12 +178,14 @@ def _function_notes_digest(cat) -> str:
             name = fn.get("name")
             if not name or is_internal_catalog_name(name):
                 continue
+            if name in covered:
+                continue
             # 目录函数合同里的 notes 是 yaml 与上游 inventory 注解的合并结果
             # （indices.weights 等坑位只在 inventory 侧），必须走 cat.function。
             meta = cat.function(name) or {}
             notes = meta.get("notes") or fn.get("notes") or []
             # boundary（2026-12-04 M 批）：只渲染这一行短文本——when_to_use 问法列表
-            # 不进 llms-full（预算仅余 ~18KB，问法属检索面，见 fields.json/openapi）
+            # 不进 llms-full（问法属检索面，见 fields.json/openapi）
             bnd = str((meta.get("boundary") or fn.get("boundary") or "")).strip()
             if bnd and notes:
                 rows.append(f"- `{name}`（{fn.get('cn') or ''}）：" + "；".join(notes)

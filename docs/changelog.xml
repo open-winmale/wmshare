@@ -5,8 +5,24 @@
     <link>https://github.com/open-winmale/wmshare</link>
     <description>wmshare 版本变更与接口弃用公告（由 CHANGELOG.md 生成）</description>
     <language>zh-CN</language>
-    <lastBuildDate>Wed, 09 Dec 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>wmshare 4.29.0 (2026-12-10)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.29.0</link>
+      <guid isPermaLink="false">wmshare:4.29.0</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **`cli.notice.major_events(symbol, limit=200)`** — 重大事件清单（A 股）： 专业版「舆情公告·重大事件」页同源口径，每行含 `major`（重大事件大类，页签 分组口径）/`event_type`/`specific_event_type`/`level1` 一级内容摘要/ `level2` 二级内容列表/`info_code`；时间锚=NOTICE_DATE。与 `by_category` 的 14 公告类目**不是同一分类体系**（boundary 写明勿混）；部分老票上游清洗档 时点覆盖有限，行数 ≠ 事件全史。上游同批增强：`major` 字段补齐 + limit 服务端下推（消除 LIST 全量回传的读放大）。
+- **`cli.financing.events(symbol, limit=100)`** — 融资事件清单（首发/增发/ 配股/优先股统一事件行，`kind` 区分；金额=元）。专业版「融资分析」页同源 （清洗采样档相邻重复折叠为事件行）。覆盖边界如实声明：采样档对老票/旧 事件时点覆盖有限，行数 ≠ 完整融资史。
+- **`cli.financing.bonds(symbol, limit=100)`** — 债券发行清单（含可转债转股 条款：转股价/转股期；`notice_date` 事件锚）。可转债二级市场面仍走 `cli.cbond`（两域互补不重叠）。
+
+Fixed
+- **`statements.policies` 在原始库隔离后对用户拒绝（4.28.0 引入的回归）**： SDK 曾在客户端拼 `store.find` 直读提取库，服务端隔离 enforce 后该门面被拒 （HTTP 500）。改为 `ARGS` + `xs.call` 转调专业版「会计政策」页读面，门面 签名与返回五键合同不变（600519/000858 双样本对拍验证）。
+
+Security
+- **公开面内部实现暴露清零**（红线：对外发布内容不暴露数据库名/表名）： catalog notes/stores、文档与生成物、CHANGELOG/SECURITY/COMPATIBILITY 全部 中性化；BACKLOG 部署细节段脱密；`check_leak` 新增原始库命名前缀禁词防回归。</description>
+    </item>
     <item>
       <title>wmshare 4.28.0 (2026-12-09)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.28.0</link>
@@ -325,14 +341,6 @@ Changed
       <pubDate>Sat, 05 Dec 2026 00:00:00 +0800</pubDate>
       <description>Fixed
 - `docs/swagger.html` 随 openapi 版本号再生入库（4.16.2 携带提交遗漏）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.16.2 (2026-12-05)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.16.2</link>
-      <guid isPermaLink="false">wmshare:4.16.2</guid>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Fixed
-- `llms-full.txt` 再生：`41_board_highlow.py` docstring 的 GUIDE 章节指针修正 （悬空的「A 股盘面」→ §2.6/§2.7 实际章节）后未重跑 `gen_llms`，生成物漂移 被 release.yml 门禁拦截；已再生收口，PyPI 发布件以本版为准（4.16.0/4.16.1 未曾上传 PyPI，无已发布件需要迁移）。</description>
     </item>
   </channel>
 </rss>

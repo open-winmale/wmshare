@@ -9,6 +9,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.29.0] - 2026-12-10
+
+**专业版补口第二期：重大事件收编 + 融资事件新面；随车修复 policies 隔离拒绝与公开面暴露清零**
+
+### Added
+
+- **`cli.notice.major_events(symbol, limit=200)`** — 重大事件清单（A 股）：
+  专业版「舆情公告·重大事件」页同源口径，每行含 `major`（重大事件大类，页签
+  分组口径）/`event_type`/`specific_event_type`/`level1` 一级内容摘要/
+  `level2` 二级内容列表/`info_code`；时间锚=NOTICE_DATE。与 `by_category` 的
+  14 公告类目**不是同一分类体系**（boundary 写明勿混）；部分老票上游清洗档
+  时点覆盖有限，行数 ≠ 事件全史。上游同批增强：`major` 字段补齐 + limit
+  服务端下推（消除 LIST 全量回传的读放大）。
+- **`cli.financing.events(symbol, limit=100)`** — 融资事件清单（首发/增发/
+  配股/优先股统一事件行，`kind` 区分；金额=元）。专业版「融资分析」页同源
+  （清洗采样档相邻重复折叠为事件行）。覆盖边界如实声明：采样档对老票/旧
+  事件时点覆盖有限，行数 ≠ 完整融资史。
+- **`cli.financing.bonds(symbol, limit=100)`** — 债券发行清单（含可转债转股
+  条款：转股价/转股期；`notice_date` 事件锚）。可转债二级市场面仍走
+  `cli.cbond`（两域互补不重叠）。
+
+### Fixed
+
+- **`statements.policies` 在原始库隔离后对用户拒绝（4.28.0 引入的回归）**：
+  SDK 曾在客户端拼 `store.find` 直读提取库，服务端隔离 enforce 后该门面被拒
+  （HTTP 500）。改为 `ARGS` + `xs.call` 转调专业版「会计政策」页读面，门面
+  签名与返回五键合同不变（600519/000858 双样本对拍验证）。
+
+### Security
+
+- **公开面内部实现暴露清零**（红线：对外发布内容不暴露数据库名/表名）：
+  catalog notes/stores、文档与生成物、CHANGELOG/SECURITY/COMPATIBILITY 全部
+  中性化；BACKLOG 部署细节段脱密；`check_leak` 新增原始库命名前缀禁词防回归。
+
 ## [4.28.0] - 2026-12-09
 
 **专业版页面补口批：龙虎榜席位明细上公开面 + `indicator.history` 拦截当前时点快照码**

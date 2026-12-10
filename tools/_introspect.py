@@ -63,6 +63,11 @@ METHOD_EXAMPLE_VALUES = {
     # 有档）。示例日取实际有席位数据的交易日，避免文档示例永远是空响应。
     ("toplist", "seats_by_date"): {"trade_date": '"2026-12-03"', "limit": "10"},
     ("toplist", "seats_by_symbol"): {"_symbol": '"000530"', "limit": "10"},
+    # 4.29.0 专业版补口第二期：重大事件（600519 事件密集）；融资两面取有档样本
+    # （600036 配股+招行转债、000858 增发，2026-12-10 live 实测）
+    ("notice", "major_events"): {"_symbol": '"600519"', "limit": "10"},
+    ("financing", "events"): {"_symbol": '"000858"', "limit": "10"},
+    ("financing", "bonds"): {"_symbol": '"600036"', "limit": "10"},
     # 板块资金流：来源与交易日是必填（缺表会让示例落 … 占位并打红示例执行测试）
     ("board", "moneyflow"): {"src": '"ths_concept"',
                              "trade_date": '"2026-11-20"', "limit": "10"},

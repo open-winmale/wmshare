@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——457 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——461 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -498,6 +498,7 @@ _FRIENDLY_NS_TO_CATALOG: dict[str, str] = {
     "moneyflow": "moneyflow",
     "statements": "rptdom",
     "notice": "notice",
+    "financing": "financing",
     "filings": "filings",
     "forecast": "forecast",
     "dividend": "bonus",
@@ -4079,6 +4080,65 @@ class IndicatorApi(_Api):
             raise
 
 
+# ---------------------------------------------------------------- 基本面 financing
+class FinancingApi(_Api):
+    """融资事件读面（A 股）：股权融资事件清单、优先股发行清单与债券发行清单。
+
+    数据来自平台清洗采样档（季度采样、相邻重复折叠为事件行），与专业版
+    「融资分析」页同源口径。金额=元、率=小数（全库单一口径）。
+    **覆盖边界**：采样档对老票/旧事件时点覆盖有限——行数 ≠ 完整融资史，
+    勿据此断言「只融过 N 次」。可转债二级行情/条款面走 :class:`CbondApi`。
+    """
+
+    def events(self, symbol: str, limit: int = 100, _raw: bool = False) -> Any:
+        """股权融资事件清单（首发/增发/配股）→ DataFrame（date 降序）。
+
+        行 = 一次股权融资事件，三字段全必填：``date`` 事件起始日（部分历史
+        记录源侧缺失为空串）/``kind`` 类别（首发新股/增发新股/配股）/
+        ``amount`` 募资金额（元）。优先股用 :meth:`preshares`、债券发行用
+        :meth:`bonds`。
+
+        :param symbol: 6 位 A 股代码
+        :param limit: 根数，缺省 100，1~500
+        :param _raw: True=上游原始行
+        """
+        rows = self._c.call("financing.events", sym=symbol, limit=limit,
+                            _raw=_raw)
+        return _out(rows, raw=_raw)
+
+    def preshares(self, symbol: str, limit: int = 100, _raw: bool = False) -> Any:
+        """优先股发行清单 → DataFrame（源序=采样新→旧，无日期字段）。
+
+        行 = 一次优先股发行，六字段全必填：``name`` 简称（发售对象标注）/
+        ``amount`` 实际募集资金（元）/``num`` 发行数量（股）/``price`` 发行
+        价格（元）/``dividend_rate`` 票面股息率（小数）/``purpose`` 募资用途。
+
+        :param symbol: 6 位 A 股代码
+        :param limit: 根数，缺省 100，1~500
+        :param _raw: True=上游原始行
+        """
+        rows = self._c.call("financing.preshares", sym=symbol, limit=limit,
+                            _raw=_raw)
+        return _out(rows, raw=_raw)
+
+    def bonds(self, symbol: str, limit: int = 100, _raw: bool = False) -> Any:
+        """债券发行清单（含可转债转股条款）→ DataFrame（notice_date 降序）。
+
+        行 = 一次债券发行：``name``/``kind``（如「可转换债券」）/``scale`` 发行
+        规模（元）/``coupon_ir`` 票面利率（小数）/``notice_date`` 公告日（事件锚）/
+        ``value_date``/``expire_date``/``transfer_start``/``transfer_end``/
+        ``transfer_price``（可转债）/``state`` 上市状态原值。
+        可转债行情/K 线/条款面走 :class:`CbondApi`。
+
+        :param symbol: 6 位 A 股代码
+        :param limit: 根数，缺省 100，1~500
+        :param _raw: True=上游原始行
+        """
+        rows = self._c.call("financing.bonds", sym=symbol, limit=limit,
+                            _raw=_raw)
+        return _out(rows, raw=_raw)
+
+
 # ---------------------------------------------------------------- 披露 disclosure
 class NoticeApi(_Api):
     """公告检索与信号。window 枚举 "7d"/"1m"/"3m"/"6m"/"1y"/"3y"/"5y" 或天数整数；keyword 为标题/类型正则（可空）。
@@ -4190,6 +4250,27 @@ class NoticeApi(_Api):
             kwargs["market"] = market
         rows = self._c.call("notice.query_on_date", _raw=_raw, **kwargs)
         return _out(_sort_rows_by_date(rows), raw=_raw)
+
+    def major_events(self, symbol: str, limit: int = 200, _raw: bool = False) -> Any:
+        """重大事件清单（清洗层 6 族；A 股）→ DataFrame（date 降序）。
+
+        专业版「舆情公告·重大事件」页同源口径：每行 = 一次重大事件
+        （``major`` 重大事件大类（页签口径）/``event_type``/``specific_event_type``
+        /``level1`` 一级内容摘要/``level2`` 二级内容列表/``info_code`` 公告代码）。
+        时间锚 = NOTICE_DATE（事件日锚）。
+
+        boundary：与 :meth:`by_category` 的 14 公告类目**不是同一分类体系**（勿混，
+        前者是平台公告归类键，本面事件大类由上游 EVENT_TYPE/MAJOR_EVENT_TYPE 给出）；
+        limit 内存截断无分页；部分老票上游清洗档时点覆盖有限——行数 ≠ 事件全史，
+        勿据此断言「只发生过 N 次」。要公告原文/链接用 :meth:`list`。
+
+        :param symbol: 6 位 A 股代码
+        :param limit: 根数，缺省 200，1~500（服务端下推截断）
+        :param _raw: True=上游原始行
+        """
+        rows = self._c.call("notice.query_major_events", sym=symbol,
+                            limit=limit, _raw=_raw)
+        return _out(rows, raw=_raw)
 
     def read_text(self, symbol: str, date: str, url: str = "",
                   full: bool = False) -> Any:
@@ -7616,6 +7697,7 @@ FRIENDLY_NAMESPACES: dict[str, type[_Api]] = {
     "estimates": EstimatesApi,
     "indicator": IndicatorApi,
     "notice": NoticeApi,
+    "financing": FinancingApi,
     "filings": FilingsApi,
     "pdf_doc": PdfDocApi,
     "forecast": ForecastApi,
@@ -7769,6 +7851,10 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("disclosure", "notice", "by_category", "按类别查公告", "notice.query_by_category"),
     ("disclosure", "notice", "find", "按日期区间查公告", "notice.query_find"),
     ("disclosure", "notice", "on_date", "指定日期全市场公告", "notice.query_on_date"),
+    ("disclosure", "notice", "major_events", "重大事件清单", "notice.query_major_events"),
+    ("fundamentals", "financing", "events", "股权融资事件清单", "financing.events"),
+    ("fundamentals", "financing", "preshares", "优先股发行清单", "financing.preshares"),
+    ("fundamentals", "financing", "bonds", "债券发行清单", "financing.bonds"),
     ("disclosure", "notice", "read_text", "公告正文读取", "notice.read_text"),
     ("disclosure", "notice", "has_buyback", "窗口内有回购", "notice.signal_has_buyback"),
     ("disclosure", "notice", "has_reduction", "窗口内有减持", "notice.signal_has_reduction"),
@@ -7950,7 +8036,7 @@ CHAPTERS: list[tuple[str, list[str]]] = [
     ("金交所现货", ["gold"]),  # 3.6：SGE 现货（价=元/克、量=千克，与期货口径不同）
     ("期权", ["option"]),  # 4.8：金融期权三所（价=元、量=张；ETF 期权+股指期权起步）
     ("宏观", ["macro", "fx", "us_macro"]),  # fx=人民币汇率（中间价/牌价日线）；us_macro=美国宏观序列（单位随序列而变）
-    ("财务基本面", ["statements", "segments", "valuation", "estimates", "indicator", "sw"]),
+    ("财务基本面", ["statements", "segments", "valuation", "estimates", "indicator", "sw", "financing"]),
     ("信息披露与公司行动", ["notice", "filings", "pdf_doc", "forecast", "dividend", "equity", "workout"]),
     ("港股与美股", ["intl"]),
     ("财经语料", ["text"]),  # 4.20：联播/互动易/7x24 快讯（元数据先行，正文待拍板）
@@ -8155,7 +8241,11 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("notice", "by_category"): "公告",
     ("notice", "find"): "公告",
     ("notice", "on_date"): "公告",
+    ("notice", "major_events"): "公告",
     ("notice", "read_text"): "公告",
+    ("financing", "events"): "融资事件",
+    ("financing", "preshares"): "融资事件",
+    ("financing", "bonds"): "融资事件",
     ("notice", "has_buyback"): "公告",
     ("notice", "has_reduction"): "公告",
     ("notice", "categories"): "公告",
@@ -8278,7 +8368,7 @@ CHAPTER_GROUPS: dict[str, list[str]] = {
     "金交所现货": ["现货行情"],
     "期权": ["合约与链", "期权行情"],
     "宏观": ["中国宏观", "行业与高频景气", "储备资产", "汇率", "美国宏观"],
-    "财务基本面": ["三大报表", "数据覆盖与发现", "经营分部", "估值", "盈利预测与研报", "财务指标", "行业比较"],
+    "财务基本面": ["三大报表", "数据覆盖与发现", "融资事件", "经营分部", "估值", "盈利预测与研报", "财务指标", "行业比较"],
     "信息披露与公司行动": ["公告", "披露文件与财报原文", "分红派息", "股本与质押",
                            "高管与员工", "解禁回购与重大事项", "机构与北向持仓",
                            "公司投资与合同", "业绩预告与披露节奏", "契约套利"],

@@ -678,6 +678,13 @@ class ReplayClient:
             list=self._notice_list,
             categories=self._notice_categories,
             category_regex=self._notice_category_regex,
+            major_events=self._notice_major_events,
+        )
+        # 4.29.0 专业版补口第二期：融资事件两面（000858 events / 600036 bonds）
+        self.financing = SimpleNamespace(
+            events=self._financing_events,
+            preshares=self._financing_preshares,
+            bonds=self._financing_bonds,
         )
         # 批次1/3 暴露层：equity/pdf_doc/toplist 快照未拍摄 → 显式 replay_unsupported（签名同形）
         # 解禁厚口径两接口（2026-12-03）：与 live 同形（symbol/limit），未拍摄 → 显式报。
@@ -1131,6 +1138,75 @@ class ReplayClient:
     # ① client.call 的 apply_units 按目录 units 声明换算率字段（percent→小数）
     # ② 门面的 _project_seat_rows 做字段改名/枚举映射
     # _raw=True 跳过 ②，① 是全库基础口径不随 _raw 回退。
+
+    def _notice_major_events(self, symbol: str, limit: int = 200,
+                             _raw: bool = False) -> Any:
+        stored = str(self._data.get("notice_major_symbol")
+                     or next(iter(self._data["notice_major"]), ""))
+        code = str(symbol)
+        if code != stored:
+            raise UsageError(
+                f"回放快照只含 {stored} 的重大事件清单；收到 {symbol!r}",
+                code="replay_symbol",
+            )
+        rows = [dict(r) for r in self._data["notice_major"].get(stored, [])]
+        if not rows:
+            raise _unsupported("notice.query_major_events", "重大事件")
+        rows = rows[:int(limit)] if limit else rows
+        if _raw:
+            return rows
+        return self._df_asc(rows, "date")
+
+    def _financing_events(self, symbol: str, limit: int = 100,
+                          _raw: bool = False) -> Any:
+        stored = str(self._data["financing"]["events_symbol"])
+        code = str(symbol)
+        if code != stored:
+            raise UsageError(
+                f"回放快照只含 {stored} 的融资事件清单；收到 {symbol!r}",
+                code="replay_symbol",
+            )
+        rows = [dict(r) for r in self._data["financing"]["events"]]
+        if not rows:
+            raise _unsupported("financing.events", "融资事件")
+        rows = rows[:int(limit)] if limit else rows
+        if _raw:
+            return rows
+        return self._df_asc(rows, "date")
+
+    def _financing_preshares(self, symbol: str, limit: int = 100,
+                             _raw: bool = False) -> Any:
+        stored = str(self._data["financing"].get("preshares_symbol") or "600036")
+        code = str(symbol)
+        if code != stored:
+            raise UsageError(
+                f"回放快照只含 {stored} 的优先股发行清单；收到 {symbol!r}",
+                code="replay_symbol",
+            )
+        rows = [dict(x) for x in self._data["financing"].get("preshares", [])]
+        if not rows:
+            raise _unsupported("financing.preshares", "优先股发行")
+        rows = rows[:int(limit)] if limit else rows
+        if _raw:
+            return rows
+        return self._df_asc(rows, "name")
+
+    def _financing_bonds(self, symbol: str, limit: int = 100,
+                         _raw: bool = False) -> Any:
+        stored = str(self._data["financing"]["bonds_symbol"])
+        code = str(symbol)
+        if code != stored:
+            raise UsageError(
+                f"回放快照只含 {stored} 的债券发行清单；收到 {symbol!r}",
+                code="replay_symbol",
+            )
+        rows = [dict(r) for r in self._data["financing"]["bonds"]]
+        if not rows:
+            raise _unsupported("financing.bonds", "债券发行")
+        rows = rows[:int(limit)] if limit else rows
+        if _raw:
+            return rows
+        return self._df_asc(rows, "notice_date")
 
     def _toplist_seats_by_date(self, trade_date: str, limit: int | None = None,
                                _raw: bool = False) -> Any:

@@ -2,11 +2,11 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 251,
+    "core": 255,
     "composite": 24,
-    "docs_visible": 252,
+    "docs_visible": 256,
     "variants": 21,
-    "domains": 34,
+    "domains": 35,
     "categories": [
       {
         "key": "market",
@@ -25,14 +25,14 @@
         "cn": "参考数据"
       }
     ],
-    "test_ready": 267,
-    "sampled": 275,
+    "test_ready": 271,
+    "sampled": 279,
     "samples_provenance": {
-      "captured_at": "2026-12-09",
+      "captured_at": "2026-12-10",
       "credentials": "maintainer",
-      "total_ec": 5387322.0,
-      "ok": 279,
-      "total": 279,
+      "total_ec": 5396476.0,
+      "ok": 283,
+      "total": 283,
       "sandbox_blocked": 0
     }
   },
@@ -33782,6 +33782,392 @@
       "composites": []
     },
     {
+      "ns": "financing",
+      "cn": "融资事件读面",
+      "chapter": "财务基本面",
+      "category": "fundamentals",
+      "domain": "fund.financing",
+      "domain_cn": "融资事件",
+      "domain_description": "融资事件读面——首发/增发/配股/优先股统一事件清单与债券发行（含可转债转股 条款）。数据来自平台清洗采样档（季度采样、相邻重复折叠为事件行），与专业版 「融资分析」页同源口径。",
+      "domain_units": {
+        "money": "元（募资金额 amount、发行规模 scale 原始口径为元；展示层自行换算亿）",
+        "price": "元（发行价格 price、转股价格 transfer_price）",
+        "ratio": "小数（票面股息率 dividend_rate、票面利率 coupon_ir；0.01 = 1%）"
+      },
+      "interfaces": [
+        {
+          "key": "financing.events",
+          "ns": "financing",
+          "method": "events",
+          "cn": "股权融资事件清单",
+          "composite": false,
+          "group": "融资事件",
+          "desc": "股权融资事件清单（首发/增发/配股）→ DataFrame（date 降序）。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位 A 股代码"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "100",
+              "desc": "根数，缺省 100，1~500"
+            }
+          ],
+          "intro": [
+            "行 = 一次股权融资事件，三字段全必填：`date` 事件起始日（部分历史 记录源侧缺失为空串）/`kind` 类别（首发新股/增发新股/配股）/ `amount` 募资金额（元）。优先股用 :meth:`preshares`、债券发行用"
+          ],
+          "returns": {
+            "kind": "object",
+            "desc": null,
+            "fields": [
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "事件起始日（YYYY-MM-DD；部分历史记录为空）"
+              },
+              {
+                "name": "kind",
+                "type": "string",
+                "unit": null,
+                "desc": "融资类别（首发新股/增发新股/配股）"
+              },
+              {
+                "name": "amount",
+                "type": "number",
+                "unit": null,
+                "desc": "募资金额（元）"
+              }
+            ]
+          },
+          "notes": [],
+          "when_to_use": [
+            "这家公司融过几次资（首发/增发/配股）",
+            "单次股权融资募了多少钱",
+            "再融资（增发配股）历史盘点"
+          ],
+          "boundary": "行=一次股权融资事件（kind 区分首发新股/增发新股/配股）；date 为事件起始日 （部分历史记录源侧缺失为空串，排序时落尾）。覆盖为清洗采样档，对老票/旧事件 时点覆盖有限——行数 ≠ 完整融资史（如实按返回行解读，勿外推「只融过 N 次」）。 优先股用 cli.financing.preshares、债券发行用 cli.financing.bonds。",
+          "docs_visible": true,
+          "example": "cli.financing.events(\"000858\", limit=10)",
+          "test": {
+            "kwargs": {
+              "symbol": "000858",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "000858",
+              "xs_lines": [
+                "return financing.events(\"000858\", 10)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "financing.events",
+            "kwargs": {
+              "symbol": "000858",
+              "limit": 10
+            },
+            "ec": 228.0,
+            "captured_at": "2026-12-10",
+            "shape_fp": "8bf0d12f4ba9",
+            "result": [
+              {
+                "amount": 1815032613.98,
+                "date": "2018-04-12",
+                "kind": "增发新股"
+              },
+              {
+                "amount": 766576417.0,
+                "date": "",
+                "kind": "配股"
+              },
+              {
+                "amount": 1159357000.0,
+                "date": "",
+                "kind": "首发新股"
+              }
+            ]
+          }
+        },
+        {
+          "key": "financing.preshares",
+          "ns": "financing",
+          "method": "preshares",
+          "cn": "优先股发行清单",
+          "composite": false,
+          "group": "融资事件",
+          "desc": "优先股发行清单 → DataFrame（源序=采样新→旧，无日期字段）。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位 A 股代码"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "100",
+              "desc": "根数，缺省 100，1~500"
+            }
+          ],
+          "intro": [
+            "行 = 一次优先股发行，六字段全必填：`name` 简称（发售对象标注）/ `amount` 实际募集资金（元）/`num` 发行数量（股）/`price` 发行 价格（元）/`dividend_rate` 票面股息率（小数）/`purpose` 募资用途。"
+          ],
+          "returns": {
+            "kind": "object",
+            "desc": null,
+            "fields": [
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "优先股简称（发售对象标注）"
+              },
+              {
+                "name": "amount",
+                "type": "number",
+                "unit": null,
+                "desc": "实际募集资金（元）"
+              },
+              {
+                "name": "num",
+                "type": "number",
+                "unit": null,
+                "desc": "发行数量（股）"
+              },
+              {
+                "name": "price",
+                "type": "number",
+                "unit": null,
+                "desc": "发行价格（元）"
+              },
+              {
+                "name": "dividend_rate",
+                "type": "number",
+                "unit": null,
+                "desc": "票面股息率（小数）"
+              },
+              {
+                "name": "purpose",
+                "type": "string",
+                "unit": null,
+                "desc": "募资用途"
+              }
+            ]
+          },
+          "notes": [],
+          "when_to_use": [
+            "这家公司发过哪些优先股",
+            "优先股的股息率与募资金额",
+            "优先股发行价格与用途"
+          ],
+          "boundary": "行=一次优先股发行（源序=采样新→旧，无日期字段）；覆盖为清洗采样档， 行数 ≠ 完整发行史。股权融资用 cli.financing.events、债券用 cli.financing.bonds。",
+          "docs_visible": true,
+          "example": "cli.financing.preshares(\"600519\", limit=10)",
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return financing.preshares(\"600519\", 10)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "financing.preshares",
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "ec": 54.0,
+            "captured_at": "2026-12-10",
+            "shape_fp": "e799bf44e259",
+            "result": []
+          }
+        },
+        {
+          "key": "financing.bonds",
+          "ns": "financing",
+          "method": "bonds",
+          "cn": "债券发行清单",
+          "composite": false,
+          "group": "融资事件",
+          "desc": "债券发行清单（含可转债转股条款）→ DataFrame（notice_date 降序）。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位 A 股代码"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "100",
+              "desc": "根数，缺省 100，1~500"
+            }
+          ],
+          "intro": [
+            "行 = 一次债券发行：`name`/`kind`（如「可转换债券」）/`scale` 发行 规模（元）/`coupon_ir` 票面利率（小数）/`notice_date` 公告日（事件锚）/ `value_date`/`expire_date`/`transfer_start`/`transfer_end`/ `transfer_price`（可转债）/`state` 上市状态原值。 可转债行情/K 线/条款面走 :class:`CbondApi`。"
+          ],
+          "returns": {
+            "kind": "object",
+            "desc": null,
+            "fields": [
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "债券简称"
+              },
+              {
+                "name": "kind",
+                "type": "string",
+                "unit": null,
+                "desc": "债券类型（如「可转换债券」）"
+              },
+              {
+                "name": "scale",
+                "type": "number",
+                "unit": null,
+                "desc": "发行规模（元）"
+              },
+              {
+                "name": "coupon_ir",
+                "type": "number",
+                "unit": null,
+                "desc": "票面利率（小数）"
+              },
+              {
+                "name": "notice_date",
+                "type": "string",
+                "unit": null,
+                "desc": "公告日（YYYY-MM-DD，事件锚）"
+              },
+              {
+                "name": "value_date",
+                "type": "string",
+                "unit": null,
+                "desc": "起息日"
+              },
+              {
+                "name": "expire_date",
+                "type": "string",
+                "unit": null,
+                "desc": "到期日"
+              },
+              {
+                "name": "transfer_start",
+                "type": "string",
+                "unit": null,
+                "desc": "转股起始日（可转债）"
+              },
+              {
+                "name": "transfer_end",
+                "type": "string",
+                "unit": null,
+                "desc": "转股终止日（可转债）"
+              },
+              {
+                "name": "transfer_price",
+                "type": "number",
+                "unit": null,
+                "desc": "初始转股价格（元，可转债）"
+              },
+              {
+                "name": "state",
+                "type": "string",
+                "unit": null,
+                "desc": "上市状态（源侧原值）"
+              }
+            ]
+          },
+          "notes": [],
+          "when_to_use": [
+            "这家公司发过哪些债券（含可转债）",
+            "可转债的转股条款（转股价/转股期）",
+            "债券发行规模与票面利率盘点"
+          ],
+          "boundary": "行=一次债券发行（notice_date 公告日锚，新→旧）；state 为上市状态原值（源侧字符串）； 覆盖为清洗采样档，行数 ≠ 完整发行史。可转债二级市场行情/条款面用 cli.cbond。",
+          "docs_visible": true,
+          "example": "cli.financing.bonds(\"600036\", limit=10)",
+          "test": {
+            "kwargs": {
+              "symbol": "600036",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600036",
+              "xs_lines": [
+                "return financing.bonds(\"600036\", 10)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "financing.bonds",
+            "kwargs": {
+              "symbol": "600036",
+              "limit": 10
+            },
+            "ec": 144.0,
+            "captured_at": "2026-12-10",
+            "shape_fp": "1022db1ff19a",
+            "result": [
+              {
+                "coupon_ir": 0.01,
+                "expire_date": "2009-11-10",
+                "kind": "可转换债券",
+                "name": "招行转债",
+                "notice_date": "2004-10-29",
+                "scale": 6500000000,
+                "state": "0",
+                "transfer_end": "2009-11-10",
+                "transfer_price": 9.34,
+                "transfer_start": "2005-05-10",
+                "value_date": "2004-11-10"
+              }
+            ]
+          }
+        }
+      ],
+      "composites": []
+    },
+    {
       "ns": "notice",
       "cn": "公告检索与信号",
       "chapter": "信息披露与公司行动",
@@ -34838,6 +35224,179 @@
               }
             ],
             "captured_at": "2026-12-05"
+          }
+        },
+        {
+          "key": "notice.major_events",
+          "ns": "notice",
+          "method": "major_events",
+          "cn": "重大事件清单",
+          "composite": false,
+          "group": "公告",
+          "desc": "重大事件清单（清洗层 6 族；A 股）→ DataFrame（date 降序）。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位 A 股代码"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "200",
+              "desc": "根数，缺省 200，1~500（服务端下推截断）"
+            }
+          ],
+          "intro": [
+            "专业版「舆情公告·重大事件」页同源口径：每行 = 一次重大事件 （`major` 重大事件大类（页签口径）/`event_type`/`specific_event_type` /`level1` 一级内容摘要/`level2` 二级内容列表/`info_code` 公告代码）。 时间锚 = NOTICE_DATE（事件日锚）。",
+            "boundary：与 :meth:`by_category` 的 14 公告类目**不是同一分类体系**（勿混， 前者是平台公告归类键，本面事件大类由上游 EVENT_TYPE/MAJOR_EVENT_TYPE 给出）； limit 内存截断无分页；部分老票上游清洗档时点覆盖有限——行数 ≠ 事件全史， 勿据此断言「只发生过 N 次」。要公告原文/链接用 :meth:`list`。"
+          ],
+          "returns": {
+            "kind": "object",
+            "desc": null,
+            "fields": [
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "公告日（NOTICE_DATE，YYYY-MM-DD）"
+              },
+              {
+                "name": "major",
+                "type": "string",
+                "unit": null,
+                "desc": "重大事件大类（专业版页签口径，如「业绩披露」）"
+              },
+              {
+                "name": "event_type",
+                "type": "string",
+                "unit": null,
+                "desc": "事件大类"
+              },
+              {
+                "name": "specific_event_type",
+                "type": "string",
+                "unit": null,
+                "desc": "具体事件类型"
+              },
+              {
+                "name": "level1",
+                "type": "string",
+                "unit": null,
+                "desc": "一级内容摘要"
+              },
+              {
+                "name": "level2",
+                "type": "array",
+                "unit": null,
+                "desc": "二级内容列表"
+              },
+              {
+                "name": "info_code",
+                "type": "string",
+                "unit": null,
+                "desc": "公告信息代码"
+              }
+            ]
+          },
+          "notes": [
+            "事件锚=NOTICE_DATE；与 query_by_category（平台公告 14 类目键）体系独立"
+          ],
+          "when_to_use": [
+            "这家公司发生过哪些重大事项（项目/业绩/分配/提示/行为）",
+            "某票的重大事件时间线（处罚/问询/减持等风险事件）",
+            "按重大事件大类看事件分布"
+          ],
+          "boundary": "与 query_by_category 的 14 公告类目不是同一分类体系（勿混）：本面事件大类来自上游 EVENT_TYPE/MAJOR_EVENT_TYPE，major 为专业版「重大事件大类」页签口径；时间锚=NOTICE_DATE（事件日锚）；date 新→旧，limit 内存截断无分页；部分老票上游清洗档时点覆盖有限（行数≠事件全史）。",
+          "docs_visible": true,
+          "example": "cli.notice.major_events(\"600519\", limit=10)",
+          "test": {
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return notice.query_major_events(\"600519\", 10)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "notice.major_events",
+            "kwargs": {
+              "symbol": "600519",
+              "limit": 10
+            },
+            "ec": 8470.0,
+            "captured_at": "2026-12-10",
+            "shape_fp": "0880f74a24e5",
+            "result": [
+              {
+                "date": "2026-10-31",
+                "event_type": "报表披露",
+                "info_code": "AN202610301831245500",
+                "level1": "2026年三季报归属净利润644.7亿元，同比下降0.25%，基本每股收益51.53元",
+                "level2": [],
+                "major": "业绩披露",
+                "specific_event_type": "三季报披露"
+              },
+              {
+                "date": "2026-10-30",
+                "event_type": "沪深港通",
+                "info_code": "",
+                "level1": "10-30沪股通成交总额27.01亿元",
+                "level2": [],
+                "major": "交易行为",
+                "specific_event_type": "沪深港通"
+              },
+              {
+                "date": "2026-10-29",
+                "event_type": "大宗交易",
+                "info_code": "",
+                "level1": "成交均价1354.00元，溢价0.00%，成交量1.38万股，成交金额1869万元",
+                "level2": [],
+                "major": "交易行为",
+                "specific_event_type": "大宗交易"
+              },
+              {
+                "date": "2026-10-28",
+                "event_type": "大宗交易",
+                "info_code": "",
+                "level1": "成交均价1330.75元，溢价0.00%，成交量2000股，成交金额266.2万元",
+                "level2": [],
+                "major": "交易行为",
+                "specific_event_type": "大宗交易"
+              },
+              {
+                "date": "2026-10-27",
+                "event_type": "沪深港通",
+                "info_code": "",
+                "level1": "10-27沪股通成交总额26.32亿元",
+                "level2": [],
+                "major": "交易行为",
+                "specific_event_type": "沪深港通"
+              },
+              {
+                "date": "2026-10-26",
+                "event_type": "沪深港通",
+                "info_code": "",
+                "level1": "10-26沪股通成交总额22.07亿元",
+                "level2": [],
+                "major": "交易行为",
+                "specific_event_type": "沪深港通"
+              }
+            ]
           }
         },
         {

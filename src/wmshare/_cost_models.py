@@ -494,6 +494,28 @@ def _cost_chain_1(name: str, p: dict[str, Any], out: dict[str, Any], *,
     elif name == "notice.type_regex":
         out.update(ec_lo=8, ec_hi=20, model="measured",
                    note="单键正则解析，实测 ≈14 EC")
+    elif name == "notice.major_events":
+        # 2026-12-10 live 实测：limit=50 冷 77,991 EC / limit=200 冷 333,195 EC
+        # （bssaa LIST 档按扫描行计费，limit 下推只减回传不减扫描）；
+        # 复跑走取数缓存（m_notice_majorevents:v1，TTL 12h）≈零 EC。
+        out.update(ec_lo=2_000, ec_hi=340_000, model="measured",
+                   note="重大事件 6 族点查（2026-12-10 实测 limit=50 冷 ≈7.8 万 / "
+                        "limit=200 冷 ≈33.3 万 EC，按扫描行计费）；复跑走 12h 取数"
+                        "缓存 ≈零 EC；limit 越小冷态越省")
+    elif name == "financing.events":
+        # 2026-12-10 live 实测（拆分后 3 字段股权融资）：000858 3 事件 ≈228~258 EC
+        # ——store.query 采样行 + 折叠，点查级成本，无缓存复跑同价。
+        out.update(ec_lo=180, ec_hi=350, model="measured",
+                   note="股权融资采样折叠（2026-12-10 实测 ≈228~258 EC，随采样"
+                        "行数浮动）；无结果缓存，复跑同价")
+    elif name == "financing.preshares":
+        # 2026-12-10 live 实测：600036（1 优先股）54 EC。
+        out.update(ec_lo=40, ec_hi=150, model="measured",
+                   note="优先股采样折叠（2026-12-10 实测 ≈54 EC）；无结果缓存，复跑同价")
+    elif name == "financing.bonds":
+        # 2026-12-10 live 实测：600036（1 债券）144 EC。
+        out.update(ec_lo=100, ec_hi=250, model="measured",
+                   note="债券采样折叠（2026-12-10 实测 ≈144 EC）；无结果缓存，复跑同价")
     else:
         _cost_chain_2(name, p, out, rows=rows, native_batch_min=native_batch_min)
 

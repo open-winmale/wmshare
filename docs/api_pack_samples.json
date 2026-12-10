@@ -2,11 +2,11 @@
   "schema_version": 1,
   "generated_by": "tools/generate_api_pack_samples.py",
   "provenance": {
-    "captured_at": "2026-12-09",
+    "captured_at": "2026-12-10",
     "credentials": "maintainer",
-    "total_ec": 5387322.0,
-    "ok": 279,
-    "total": 279,
+    "total_ec": 5396476.0,
+    "ok": 283,
+    "total": 283,
     "sandbox_blocked": 0
   },
   "samples": [
@@ -21586,6 +21586,135 @@
           "reason": "日跌幅偏离值达到7%的前5只证券"
         }
       ]
+    },
+    {
+      "key": "financing.bonds",
+      "kwargs": {
+        "symbol": "600036",
+        "limit": 10
+      },
+      "ec": 144.0,
+      "captured_at": "2026-12-10",
+      "shape_fp": "1022db1ff19a",
+      "result": [
+        {
+          "coupon_ir": 0.01,
+          "expire_date": "2009-11-10",
+          "kind": "可转换债券",
+          "name": "招行转债",
+          "notice_date": "2004-10-29",
+          "scale": 6500000000,
+          "state": "0",
+          "transfer_end": "2009-11-10",
+          "transfer_price": 9.34,
+          "transfer_start": "2005-05-10",
+          "value_date": "2004-11-10"
+        }
+      ]
+    },
+    {
+      "key": "notice.major_events",
+      "kwargs": {
+        "symbol": "600519",
+        "limit": 10
+      },
+      "ec": 8470.0,
+      "captured_at": "2026-12-10",
+      "shape_fp": "0880f74a24e5",
+      "result": [
+        {
+          "date": "2026-10-31",
+          "event_type": "报表披露",
+          "info_code": "AN202610301831245500",
+          "level1": "2026年三季报归属净利润644.7亿元，同比下降0.25%，基本每股收益51.53元",
+          "level2": [],
+          "major": "业绩披露",
+          "specific_event_type": "三季报披露"
+        },
+        {
+          "date": "2026-10-30",
+          "event_type": "沪深港通",
+          "info_code": "",
+          "level1": "10-30沪股通成交总额27.01亿元",
+          "level2": [],
+          "major": "交易行为",
+          "specific_event_type": "沪深港通"
+        },
+        {
+          "date": "2026-10-29",
+          "event_type": "大宗交易",
+          "info_code": "",
+          "level1": "成交均价1354.00元，溢价0.00%，成交量1.38万股，成交金额1869万元",
+          "level2": [],
+          "major": "交易行为",
+          "specific_event_type": "大宗交易"
+        },
+        {
+          "date": "2026-10-28",
+          "event_type": "大宗交易",
+          "info_code": "",
+          "level1": "成交均价1330.75元，溢价0.00%，成交量2000股，成交金额266.2万元",
+          "level2": [],
+          "major": "交易行为",
+          "specific_event_type": "大宗交易"
+        },
+        {
+          "date": "2026-10-27",
+          "event_type": "沪深港通",
+          "info_code": "",
+          "level1": "10-27沪股通成交总额26.32亿元",
+          "level2": [],
+          "major": "交易行为",
+          "specific_event_type": "沪深港通"
+        },
+        {
+          "date": "2026-10-26",
+          "event_type": "沪深港通",
+          "info_code": "",
+          "level1": "10-26沪股通成交总额22.07亿元",
+          "level2": [],
+          "major": "交易行为",
+          "specific_event_type": "沪深港通"
+        }
+      ]
+    },
+    {
+      "key": "financing.events",
+      "kwargs": {
+        "symbol": "000858",
+        "limit": 10
+      },
+      "ec": 228.0,
+      "captured_at": "2026-12-10",
+      "shape_fp": "8bf0d12f4ba9",
+      "result": [
+        {
+          "amount": 1815032613.98,
+          "date": "2018-04-12",
+          "kind": "增发新股"
+        },
+        {
+          "amount": 766576417.0,
+          "date": "",
+          "kind": "配股"
+        },
+        {
+          "amount": 1159357000.0,
+          "date": "",
+          "kind": "首发新股"
+        }
+      ]
+    },
+    {
+      "key": "financing.preshares",
+      "kwargs": {
+        "symbol": "600519",
+        "limit": 10
+      },
+      "ec": 54.0,
+      "captured_at": "2026-12-10",
+      "shape_fp": "e799bf44e259",
+      "result": []
     }
   ]
 }

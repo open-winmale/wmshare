@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.28.0",
+    "version": "4.29.0",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 2990 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -10568,6 +10568,341 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/notice/major_events": {
+      "post": {
+        "operationId": "notice_major_events",
+        "summary": "重大事件清单（清洗层 6 族；A 股）→ DataFrame（date 降序）。",
+        "description": "专业版「舆情公告·重大事件」页同源口径：每行 = 一次重大事件、（``major`` 重大事件大类（页签口径）/``event_type``/``specific_event_type``、/``level1`` 一级内容摘要/``level2`` 二级内容列表/``info_code`` 公告代码）。、时间锚 = NOTICE_DATE（事件日锚）。、boundary：与 :meth:`by_category` 的 14 公告类目**不是同一分类体系**（勿混，、前者是平台公告归类键，本面事件大类由上游 EVENT_TYPE/MAJOR_EVENT_TYPE 给出）；、limit 内存截断无分页；部分老票上游清洗档时点覆盖有限——行数 ≠ 事件全史，、勿据此断言「只发生过 N 次」。要公告原文/链接用 :meth:`list`。、底层目录函数 `notice.query_major_events`。SDK 调用：`cli.notice.major_events(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "信息披露"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股代码"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "根数，缺省 200，1~500（服务端下推截断）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "重大事件行",
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "description": "公告日（NOTICE_DATE，YYYY-MM-DD）"
+                    },
+                    "major": {
+                      "type": "string",
+                      "description": "重大事件大类（专业版页签口径，如「业绩披露」）"
+                    },
+                    "event_type": {
+                      "type": "string",
+                      "description": "事件大类"
+                    },
+                    "specific_event_type": {
+                      "type": "string",
+                      "description": "具体事件类型"
+                    },
+                    "level1": {
+                      "type": "string",
+                      "description": "一级内容摘要"
+                    },
+                    "level2": {
+                      "description": "二级内容列表"
+                    },
+                    "info_code": {
+                      "type": "string",
+                      "description": "公告信息代码"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/financing/events": {
+      "post": {
+        "operationId": "financing_events",
+        "summary": "股权融资事件清单（首发/增发/配股）→ DataFrame（date 降序）。",
+        "description": "行 = 一次股权融资事件，三字段全必填：``date`` 事件起始日（部分历史、记录源侧缺失为空串）/``kind`` 类别（首发新股/增发新股/配股）/、``amount`` 募资金额（元）。优先股用 :meth:`preshares`、债券发行用、:meth:`bonds`。、底层目录函数 `financing.events`。SDK 调用：`cli.financing.events(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股代码"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "根数，缺省 100，1~500"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "股权融资事件行",
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "description": "事件起始日（YYYY-MM-DD；部分历史记录为空）"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "description": "融资类别（首发新股/增发新股/配股）"
+                    },
+                    "amount": {
+                      "description": "募资金额（元）"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "amount": [
+              0,
+              300000000000.0
+            ]
+          }
+        }
+      }
+    },
+    "/financing/preshares": {
+      "post": {
+        "operationId": "financing_preshares",
+        "summary": "优先股发行清单 → DataFrame（源序=采样新→旧，无日期字段）。",
+        "description": "行 = 一次优先股发行，六字段全必填：``name`` 简称（发售对象标注）/、``amount`` 实际募集资金（元）/``num`` 发行数量（股）/``price`` 发行、价格（元）/``dividend_rate`` 票面股息率（小数）/``purpose`` 募资用途。、底层目录函数 `financing.preshares`。SDK 调用：`cli.financing.preshares(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股代码"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "根数，缺省 100，1~500"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "优先股发行行",
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "优先股简称（发售对象标注）"
+                    },
+                    "amount": {
+                      "description": "实际募集资金（元）"
+                    },
+                    "num": {
+                      "description": "发行数量（股）"
+                    },
+                    "price": {
+                      "description": "发行价格（元）"
+                    },
+                    "dividend_rate": {
+                      "description": "票面股息率（小数）"
+                    },
+                    "purpose": {
+                      "type": "string",
+                      "description": "募资用途"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "amount": [
+              0,
+              300000000000.0
+            ],
+            "num": [
+              0,
+              500000000000.0
+            ],
+            "price": [
+              0,
+              100000.0
+            ],
+            "dividend_rate": [
+              0,
+              0.2
+            ]
+          }
+        }
+      }
+    },
+    "/financing/bonds": {
+      "post": {
+        "operationId": "financing_bonds",
+        "summary": "债券发行清单（含可转债转股条款）→ DataFrame（notice_date 降序）。",
+        "description": "行 = 一次债券发行：``name``/``kind``（如「可转换债券」）/``scale`` 发行、规模（元）/``coupon_ir`` 票面利率（小数）/``notice_date`` 公告日（事件锚）/、``value_date``/``expire_date``/``transfer_start``/``transfer_end``/、``transfer_price``（可转债）/``state`` 上市状态原值。、可转债行情/K 线/条款面走 :class:`CbondApi`。、底层目录函数 `financing.bonds`。SDK 调用：`cli.financing.bonds(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股代码"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "根数，缺省 100，1~500"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "债券发行行",
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "债券简称"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "description": "债券类型（如「可转换债券」）"
+                    },
+                    "scale": {
+                      "description": "发行规模（元）"
+                    },
+                    "coupon_ir": {
+                      "description": "票面利率（小数）"
+                    },
+                    "notice_date": {
+                      "type": "string",
+                      "description": "公告日（YYYY-MM-DD，事件锚）"
+                    },
+                    "value_date": {
+                      "type": "string",
+                      "description": "起息日"
+                    },
+                    "expire_date": {
+                      "type": "string",
+                      "description": "到期日"
+                    },
+                    "transfer_start": {
+                      "type": "string",
+                      "description": "转股起始日（可转债）"
+                    },
+                    "transfer_end": {
+                      "type": "string",
+                      "description": "转股终止日（可转债）"
+                    },
+                    "transfer_price": {
+                      "description": "初始转股价格（元，可转债）"
+                    },
+                    "state": {
+                      "type": "string",
+                      "description": "上市状态（源侧原值）"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "scale": [
+              0,
+              500000000000.0
+            ],
+            "coupon_ir": [
+              0,
+              0.3
+            ],
+            "transfer_price": [
+              0,
+              10000.0
+            ]
           }
         }
       }

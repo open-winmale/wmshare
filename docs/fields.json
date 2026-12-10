@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 357,
+  "count": 361,
   "domains": [
     {
       "id": "corp.equity",
@@ -7355,6 +7355,65 @@
           "boundary": "类别为平台归类键（类别清单用 categories/type_keys）；date 升序；market 缺省 cn（港/美股显式传）。"
         },
         {
+          "name": "notice.query_major_events",
+          "cn": "重大事件清单",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "公告日（NOTICE_DATE，YYYY-MM-DD）"
+            },
+            {
+              "name": "major",
+              "type": "string",
+              "optional": false,
+              "desc": "重大事件大类（专业版页签口径，如「业绩披露」）"
+            },
+            {
+              "name": "event_type",
+              "type": "string",
+              "optional": false,
+              "desc": "事件大类"
+            },
+            {
+              "name": "specific_event_type",
+              "type": "string",
+              "optional": false,
+              "desc": "具体事件类型"
+            },
+            {
+              "name": "level1",
+              "type": "string",
+              "optional": false,
+              "desc": "一级内容摘要"
+            },
+            {
+              "name": "level2",
+              "type": "array",
+              "optional": false,
+              "desc": "二级内容列表"
+            },
+            {
+              "name": "info_code",
+              "type": "string",
+              "optional": false,
+              "desc": "公告信息代码"
+            }
+          ],
+          "when_to_use": [
+            "这家公司发生过哪些重大事项（项目/业绩/分配/提示/行为）",
+            "某票的重大事件时间线（处罚/问询/减持等风险事件）",
+            "按重大事件大类看事件分布"
+          ],
+          "boundary": "与 query_by_category 的 14 公告类目不是同一分类体系（勿混）：本面事件大类来自上游 EVENT_TYPE/MAJOR_EVENT_TYPE，major 为专业版「重大事件大类」页签口径；时间锚=NOTICE_DATE（事件日锚）；date 新→旧，limit 内存截断无分页；部分老票上游清洗档时点覆盖有限（行数≠事件全史）。"
+        },
+        {
           "name": "notice.query_on_date",
           "cn": "指定日期公告",
           "layer": "L0",
@@ -9599,6 +9658,253 @@
             "研报覆盖度跟踪"
           ],
           "boundary": "四腿入口：个股传股票码、行业传数字行业码（数据源口径如 481）、策略/宏观不传 sym；report_type 大小写归一、未知值回空；limit 1~500。"
+        }
+      ]
+    },
+    {
+      "id": "fund.financing",
+      "kind": "raw",
+      "data_origin": [
+        "平台清洗采样档"
+      ],
+      "functions": [
+        {
+          "name": "financing.events",
+          "cn": "股权融资事件清单",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "amount": [
+              0,
+              300000000000.0
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "事件起始日（YYYY-MM-DD；部分历史记录为空）"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "optional": false,
+              "desc": "融资类别（首发新股/增发新股/配股）"
+            },
+            {
+              "name": "amount",
+              "type": "number",
+              "optional": false,
+              "desc": "募资金额（元）",
+              "range": [
+                0,
+                300000000000.0
+              ]
+            }
+          ],
+          "when_to_use": [
+            "这家公司融过几次资（首发/增发/配股）",
+            "单次股权融资募了多少钱",
+            "再融资（增发配股）历史盘点"
+          ],
+          "boundary": "行=一次股权融资事件（kind 区分首发新股/增发新股/配股）；date 为事件起始日 （部分历史记录源侧缺失为空串，排序时落尾）。覆盖为清洗采样档，对老票/旧事件 时点覆盖有限——行数 ≠ 完整融资史（如实按返回行解读，勿外推「只融过 N 次」）。 优先股用 cli.financing.preshares、债券发行用 cli.financing.bonds。"
+        },
+        {
+          "name": "financing.preshares",
+          "cn": "优先股发行清单",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "amount": [
+              0,
+              300000000000.0
+            ],
+            "num": [
+              0,
+              500000000000.0
+            ],
+            "price": [
+              0,
+              100000.0
+            ],
+            "dividend_rate": [
+              0,
+              0.2
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "优先股简称（发售对象标注）"
+            },
+            {
+              "name": "amount",
+              "type": "number",
+              "optional": false,
+              "desc": "实际募集资金（元）",
+              "range": [
+                0,
+                300000000000.0
+              ]
+            },
+            {
+              "name": "num",
+              "type": "number",
+              "optional": false,
+              "desc": "发行数量（股）",
+              "range": [
+                0,
+                500000000000.0
+              ]
+            },
+            {
+              "name": "price",
+              "type": "number",
+              "optional": false,
+              "desc": "发行价格（元）",
+              "range": [
+                0,
+                100000.0
+              ]
+            },
+            {
+              "name": "dividend_rate",
+              "type": "number",
+              "optional": false,
+              "desc": "票面股息率（小数）",
+              "range": [
+                0,
+                0.2
+              ]
+            },
+            {
+              "name": "purpose",
+              "type": "string",
+              "optional": false,
+              "desc": "募资用途"
+            }
+          ],
+          "when_to_use": [
+            "这家公司发过哪些优先股",
+            "优先股的股息率与募资金额",
+            "优先股发行价格与用途"
+          ],
+          "boundary": "行=一次优先股发行（源序=采样新→旧，无日期字段）；覆盖为清洗采样档， 行数 ≠ 完整发行史。股权融资用 cli.financing.events、债券用 cli.financing.bonds。"
+        },
+        {
+          "name": "financing.bonds",
+          "cn": "债券发行清单",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "scale": [
+              0,
+              500000000000.0
+            ],
+            "coupon_ir": [
+              0,
+              0.3
+            ],
+            "transfer_price": [
+              0,
+              10000.0
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "债券简称"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "optional": false,
+              "desc": "债券类型（如「可转换债券」）"
+            },
+            {
+              "name": "scale",
+              "type": "number",
+              "optional": false,
+              "desc": "发行规模（元）",
+              "range": [
+                0,
+                500000000000.0
+              ]
+            },
+            {
+              "name": "coupon_ir",
+              "type": "number",
+              "optional": false,
+              "desc": "票面利率（小数）",
+              "range": [
+                0,
+                0.3
+              ]
+            },
+            {
+              "name": "notice_date",
+              "type": "string",
+              "optional": false,
+              "desc": "公告日（YYYY-MM-DD，事件锚）"
+            },
+            {
+              "name": "value_date",
+              "type": "string",
+              "optional": false,
+              "desc": "起息日"
+            },
+            {
+              "name": "expire_date",
+              "type": "string",
+              "optional": false,
+              "desc": "到期日"
+            },
+            {
+              "name": "transfer_start",
+              "type": "string",
+              "optional": false,
+              "desc": "转股起始日（可转债）"
+            },
+            {
+              "name": "transfer_end",
+              "type": "string",
+              "optional": false,
+              "desc": "转股终止日（可转债）"
+            },
+            {
+              "name": "transfer_price",
+              "type": "number",
+              "optional": false,
+              "desc": "初始转股价格（元，可转债）",
+              "range": [
+                0,
+                10000.0
+              ]
+            },
+            {
+              "name": "state",
+              "type": "string",
+              "optional": false,
+              "desc": "上市状态（源侧原值）"
+            }
+          ],
+          "when_to_use": [
+            "这家公司发过哪些债券（含可转债）",
+            "可转债的转股条款（转股价/转股期）",
+            "债券发行规模与票面利率盘点"
+          ],
+          "boundary": "行=一次债券发行（notice_date 公告日锚，新→旧）；state 为上市状态原值（源侧字符串）； 覆盖为清洗采样档，行数 ≠ 完整发行史。可转债二级市场行情/条款面用 cli.cbond。"
         }
       ]
     },
