@@ -8,6 +8,15 @@
     <lastBuildDate>Thu, 10 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.32.3 (2026-12-10)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.32.3</link>
+      <guid isPermaLink="false">wmshare:4.32.3</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Changed
+- **内部存储键形态改业务语言**：`estimates.query_reports` 四腿说明不再出现 `cn.research_report.LIST.&lt;股票码&gt;` 类存储键（改述为「个股腿按股票码取、行业腿按 行业码取、策略/宏观腿共享按发布日倒序的序列」）；`market.us_macro` 说明不再出现 `eco.macro / fred.LIST.{id}`、`xs/data/fred/topics.json` 与「store 硬顶」表述 （改述为「按原生频率分片」「内置静态主题包」「服务端单次硬顶」）。
+- **档案表名出说明**：`fund.indicators` profile 组 caliber 与 `stocks.query_list` 成本说明中的 `ref.info` 改为「公司档案／档案点查」。生成链 （API.md / api_pack / llms-full / INDICATORS / openapi / _generated）同步再生， 公开产物零内部名残留。</description>
+    </item>
+    <item>
       <title>wmshare 4.32.2 (2026-12-10)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.32.2</link>
       <guid isPermaLink="false">wmshare:4.32.2</guid>
@@ -335,24 +344,6 @@ Fixed
 - `examples/43_text_corpus.py`：改为 DataFrame 取值；无档判断用 `rows.empty`； 文档边界注「空 DataFrame」。
 - `tests/replay_client.py`：text 三面夹具默认 DataFrame、`_raw=True` 行数组， 与 live 门面同形。
 - `tests/test_replay_fixture.py::test_text_facades_mirror_live_dataframe_contract`： 锁住三面返回形态，防夹具再次漂移。</description>
-    </item>
-    <item>
-      <title>wmshare 4.20.0 (2026-12-07)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.20.0</link>
-      <guid isPermaLink="false">wmshare:4.20.0</guid>
-      <pubDate>Mon, 07 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **`cli.text.cctv_daily(date, limit=50)`**：单日新闻联播条目 （`date/title/url`）。2016-02 起有档，个别日期空档返回空数组（诚实空态）； 按日缓存 + 日期过滤下推，实测 ≈65–96 EC。
-- **`cli.text.irm_qa(date=&quot;&quot;, limit=50)`**：互动易问答元数据 （`es_id/pub_date/answer_date/symbol/company/industry/board/qa_status`）； `date` 空=最新流，指定日=按提问日过滤；正文 `mainContent/attachedContent` 不透出。热读 ≈30 EC，冷首查可达约 2.9 万 EC（`estimate_cost` 已实测注记）。
-- **`cli.text.flash_latest(limit=50, source=&quot;&quot;)`**：7x24 快讯双源合并 （`time/source/title/symbol/id`；`source=&quot;em&quot;/&quot;sl&quot;/&quot;&quot;`）。最新流语义—— 只覆盖最近约 15 分钟滚动窗，`limit` 调大不增加回看深度；源 B 腿仅时间骨架。 热读 ≈30 EC，冷读约 1.5 万 EC（实测注记）。
-- **`estimate_cost` 三面 measured 档**：以生产 metering 探针为准，模型标注实测日期。
-- **示例 `43_text_corpus.py` + replay 夹具 + live 冒烟**：三面端到端课程。
-
-Changed
-- 目录/文档计数：33 域、429 函数、43 示例、inventory 446；`text` 进入 wmshare inventory（含 `cctv_daily/irm_qa/flash_latest` 三面）。
-- 互动易全库量级约 1.0 万条（分页 101 页即空）；更早历史与源侧未公开部分无承诺。
-- 快讯是「最新流」不是历史库；断采窗口不可回补，长历史需求当前无源。
-- 联播 2016-02 之前走旧站，不在本批范围。</description>
     </item>
   </channel>
 </rss>

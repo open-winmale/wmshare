@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.32.3] - 2026-12-10
+
+**补丁：对外文案内部实现名清零（纯文档，零行为变化）**
+
+### Changed
+
+- **内部存储键形态改业务语言**：`estimates.query_reports` 四腿说明不再出现
+  `cn.research_report.LIST.<股票码>` 类存储键（改述为「个股腿按股票码取、行业腿按
+  行业码取、策略/宏观腿共享按发布日倒序的序列」）；`market.us_macro` 说明不再出现
+  `eco.macro / fred.LIST.{id}`、`xs/data/fred/topics.json` 与「store 硬顶」表述
+  （改述为「按原生频率分片」「内置静态主题包」「服务端单次硬顶」）。
+- **档案表名出说明**：`fund.indicators` profile 组 caliber 与 `stocks.query_list`
+  成本说明中的 `ref.info` 改为「公司档案／档案点查」。生成链
+  （API.md / api_pack / llms-full / INDICATORS / openapi / _generated）同步再生，
+  公开产物零内部名残留。
+
 ## [4.32.2] - 2026-12-10
 
 **补丁：财报族文档与行为自相矛盾修正（纯文案，零行为变化）**
