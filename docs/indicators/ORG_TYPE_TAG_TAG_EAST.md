@@ -1,4 +1,4 @@
-# `$ORG_TYPE_TAG_TAG_EAST` — 企业分类标签原始
+# `$ORG_TYPE_TAG_TAG_EAST` — 企业分类标签原始标签
 
 **类型/市场**：股票指标码 · 未声明（以 `cat.search` 为准）
 **单位/换算**：—（文本类（推断：非数值，不做量级守护）；分类为推断，实测以 cat.metric(native=True) 为准）

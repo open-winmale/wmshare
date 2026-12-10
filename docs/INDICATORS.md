@@ -2928,7 +2928,7 @@ TTM 聚合（最近四个季度滚动求和）与单期披露值（单位：元�
 | `$ORG_TYPE_TAG_BASIS` | 企业分类标签原因 | — |
 | `$ORG_TYPE_TAG_REASON` | 企业分类标签原因 | — |
 | `$ORG_TYPE_TAG_REG_SENSITIVE_LINE` | 企业分类标签监管敏感线 | — |
-| `$ORG_TYPE_TAG_TAG_EAST` | 企业分类标签原始 | — |
+| `$ORG_TYPE_TAG_TAG_EAST` | 企业分类标签原始标签 | — |
 | `$ORG_WEB` | 机构网站 | — |
 
 ##### `$ORGCode*`（1 码）
