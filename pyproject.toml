@@ -16,16 +16,24 @@ keywords = [
     "dividend", "kline", "financial-statements", "screener",
     "sdk", "china-stock", "pandas", "market-data",
     "a-share", "convertible-bond", "mcp", "model-context-protocol",
+    # 通用检索补强（对标同类库高频 keywords；PyPI 子串匹配）
+    "stock data", "financial data", "technical indicators",
+    "historical data", "valuation", "fundamental analysis",
+    "quantitative trading", "investment research", "individual investor",
+    # AI 亲和
+    "ai", "llm", "agent", "ai agents", "llm tools",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: Financial and Insurance Industry",
+    "Intended Audience :: Science/Research",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial",
     "Topic :: Office/Business :: Financial :: Investment",
     "Topic :: Scientific/Engineering :: Information Analysis",
     "Topic :: Software Development :: Libraries :: Python Modules",

@@ -4,6 +4,17 @@
 > wmshare 把 A股 / 港股 / 美股的一手披露数据治理成这样的资产：口径统一、单位可校验、
 > 指标服务端算好、接口一查就用——AI 和人都能直接引用而不必先怀疑数字。
 
+## 定位：个人投资者的最优数据方案
+
+**个人投资者的最优选择**——不用自建数据管线、不必另购企业级数据服务，一个 SDK 拿全 A股/港股/美股：
+
+- **数据覆盖全**：36 个数据域 · 462 个底层函数 · 2990 个指标代码，K线/分时/资金流/财报/股东/龙虎榜/两融/转债/ETF/宏观/港美股全覆盖
+- **结构化完整**：口径统一、单位可校验（率=小数、额=元、量=股），AI 与人都能直接引用
+- **指标预计算**：估值分位、多窗口均值、行业相对位服务端算好直出，省去自算与昂贵的企业级数据源
+- **免费可用**：不注册也能 `wmshare.Client.from_env()` 免注册取真实数据
+- **性价比**：按需取数、拉多少付多少，免费档即可完成日常研究
+- **AI 亲和**：机器可读目录 + llms.txt + MCP server + Agent 技能，AI 可直接引用
+
 [![PyPI](https://img.shields.io/pypi/v/wmshare)](https://pypi.org/project/wmshare/) [![Python](https://img.shields.io/pypi/pyversions/wmshare)](https://pypi.org/project/wmshare/) [![CI](https://github.com/open-winmale/wmshare/actions/workflows/ci.yml/badge.svg)](https://github.com/open-winmale/wmshare/actions/workflows/ci.yml) [![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue)](LICENSE)
 
 > **English TL;DR** — `wmshare` is a BSD-3-Clause Python SDK for China A-share / Hong Kong / US
@@ -11,6 +22,7 @@
 > **2,990 server-precomputed metrics** (percentile ranks, multi-window averages, industry-relative
 > ranks — no DIY computation). Ships a searchable interface catalog, data guards and AI skill. **No sign-up**
 > needed: `wmshare.Client.from_env()` auto-falls-back to free guest access (real data).
+> Best-value positioning for individual investors: full coverage, fully structured, free to start, AI-agent ready.
 > **Install**: `pip install wmshare`. **Full English quickstart**: [docs/QUICKSTART_EN.md](docs/QUICKSTART_EN.md).
 
 > ⚠️ **取数前先确认版本。** 低于 **4.9.0** 的版本在批量取数上按票线性放大 EC，服务端会
@@ -20,7 +32,7 @@
 
 ## 目录
 
-[主站 / 开放平台 / SkillHub](#主站--开放平台--skillhub) · [账号档位与权益](#账号档位与权益) ·
+[项目定位](#定位个人投资者的最优数据方案) · [主站 / 开放平台 / SkillHub](#主站--开放平台--skillhub) · [账号档位与权益](#账号档位与权益) ·
 [包含什么数据](#包含什么数据) · [示例与截图](#示例与截图) · [上手教程](#上手教程) ·
 [按需取数](#按需取数作者的建议) · [给 AI / Agent](#给-ai--agent) ·
 [三大方案与示例报告](#三大方案与示例报告) · [更多](#更多)
