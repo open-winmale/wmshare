@@ -48,9 +48,9 @@
     "test_ready": 275,
     "sampled": 279,
     "samples_provenance": {
-      "captured_at": "2026-12-10",
+      "captured_at": "2026-12-11",
       "credentials": "maintainer",
-      "total_ec": 5509295.0,
+      "total_ec": 5509600.0,
       "ok": 286,
       "total": 286,
       "sandbox_blocked": 0
@@ -11705,6 +11705,18 @@
                 "type": "float",
                 "unit": "百分数→小数",
                 "desc": "占流通股比（小数）"
+              },
+              {
+                "name": "fund_code",
+                "type": "string",
+                "unit": null,
+                "desc": "基金代码（仅基金行，fund_code 非空 ⇔ org_type=01）"
+              },
+              {
+                "name": "netvalue_ratio",
+                "type": "float",
+                "unit": "百分数→小数",
+                "desc": "占该基金净值比（小数，仅基金行）"
               }
             ]
           },
@@ -11712,23 +11724,22 @@
           "when_to_use": [
             "这只票有哪些机构持仓？各持多少",
             "某机构在某报告期的持股数/市值/占比",
-            "机构持仓穿透（机构×报告期明细）"
+            "机构持仓穿透（机构×报告期明细）",
+            "哪些基金进了这只票的前十大股东（fund_code 非空行，含占基金净值比）"
           ],
-          "boundary": "仅 A 股；看机构家数/合计占比的时序用 cli.equity.query_institution_summary；沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。",
+          "boundary": "仅 A 股；报告期披露口径、非实时。基金行辨识主判据=fund_code 非空 （org_type=01 与之一一对应，三票样本实证）；fund_code/netvalue_ratio 仅基金行有值， 非基金行两键缺省。该口径只覆盖进入前十大股东名单的机构/基金行， **不是全市场基金持仓映射**（全量公募持仓属另一采集链路）。 看机构家数/合计占比的时序用 cli.equity.query_institution_summary； 沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。 实测成本（2026-12-11 样本，600900 limit=40）：单次约 200 EC 量级，按需取数。",
           "docs_visible": true,
-          "example": "cli.equity.query_institution_detail(\"600519\", limit=3, begin=\"2026-01-01\", end=\"2026-03-31\")",
+          "example": "cli.equity.query_institution_detail(\"600900\", limit=40)",
           "test": {
             "kwargs": {
-              "symbol": "600519",
-              "limit": 3,
-              "begin": "2026-01-01",
-              "end": "2026-03-31"
+              "symbol": "600900",
+              "limit": 40
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
-              "symbol": "600519",
+              "symbol": "600900",
               "xs_lines": [
-                "__r := equity.query_institution_detail(\"600519\", 3, \"2026-01-01\", \"2026-03-31\")",
+                "__r := equity.query_institution_detail(\"600900\", 40)",
                 "return equity.fmt_institution_detail(__r)"
               ],
               "args": {
@@ -11742,40 +11753,80 @@
           "sample": {
             "key": "equity.query_institution_detail",
             "kwargs": {
-              "symbol": "600519",
-              "limit": 3
+              "symbol": "600900",
+              "limit": 40
             },
-            "ec": 155.0,
+            "ec": 207.0,
+            "captured_at": "2026-12-11",
+            "shape_fp": "3a07801accae",
             "result": [
               {
-                "free_shares_ratio": 0.5449907706,
-                "hold_value": 807654106613.15,
-                "holder_name": "中国贵州茅台酒厂(集团)有限责任公司",
+                "free_shares_ratio": 0.4346868971,
+                "fund_code": null,
+                "hold_value": 281535280971.39,
+                "holder_name": "中国长江三峡集团有限公司",
+                "netvalue_ratio": null,
                 "org_type": "07",
                 "report_date": "2026-06-30",
-                "total_shares": 681282935,
-                "total_shares_ratio": 0.5449907706
+                "total_shares": 10636013637,
+                "total_shares_ratio": 0.4346868971
               },
               {
-                "free_shares_ratio": 5.35028e-05,
-                "hold_value": 97150000.0,
-                "holder_name": "睿远稳益增强30天持有债券A",
+                "free_shares_ratio": 0.0040236726,
+                "fund_code": "510300",
+                "hold_value": 2662144675.84,
+                "holder_name": "华泰柏瑞沪深300ETF",
+                "netvalue_ratio": 0.013300000000000001,
                 "org_type": "01",
                 "report_date": "2026-03-31",
-                "total_shares": 67000,
-                "total_shares_ratio": 5.35028e-05
+                "total_shares": 98452096,
+                "total_shares_ratio": 0.0040236726
               },
               {
-                "free_shares_ratio": 0.5440382809,
-                "hold_value": 938249232423.3,
-                "holder_name": "中国贵州茅台酒厂(集团)有限责任公司",
-                "org_type": "07",
+                "free_shares_ratio": 0.0094233071,
+                "fund_code": "510050",
+                "hold_value": 6151132549.69,
+                "holder_name": "华夏上证50ETF",
+                "netvalue_ratio": 0.035,
+                "org_type": "01",
                 "report_date": "2025-12-31",
-                "total_shares": 681282935,
-                "total_shares_ratio": 0.5440382809
+                "total_shares": 226227751,
+                "total_shares_ratio": 0.0092457797
+              },
+              {
+                "free_shares_ratio": 0.4207300824,
+                "fund_code": null,
+                "hold_value": 287801861967.75,
+                "holder_name": "中国长江三峡集团有限公司",
+                "netvalue_ratio": null,
+                "org_type": "07",
+                "report_date": "2025-09-30",
+                "total_shares": 10561536219,
+                "total_shares_ratio": 0.4128038717
+              },
+              {
+                "free_shares_ratio": 0.4171018495,
+                "fund_code": null,
+                "hold_value": 315699389582.28,
+                "holder_name": "中国长江三峡集团有限公司",
+                "netvalue_ratio": null,
+                "org_type": "07",
+                "report_date": "2025-06-30",
+                "total_shares": 10474432302,
+                "total_shares_ratio": 0.40924399170000003
+              },
+              {
+                "free_shares_ratio": 0.457869886,
+                "fund_code": null,
+                "hold_value": 318512407715.91,
+                "holder_name": "中国长江三峡集团有限公司",
+                "netvalue_ratio": null,
+                "org_type": "07",
+                "report_date": "2025-03-31",
+                "total_shares": 11453161011,
+                "total_shares_ratio": 0.4492439918
               }
-            ],
-            "captured_at": "2026-12-05"
+            ]
           }
         },
         {

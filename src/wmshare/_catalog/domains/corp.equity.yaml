@@ -209,12 +209,19 @@ functions:
       - "这只票有哪些机构持仓？各持多少"
       - "某机构在某报告期的持股数/市值/占比"
       - "机构持仓穿透（机构×报告期明细）"
-    boundary: "仅 A 股；看机构家数/合计占比的时序用 cli.equity.query_institution_summary；沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。"
+      - "哪些基金进了这只票的前十大股东（fund_code 非空行，含占基金净值比）"
+    boundary: "仅 A 股；报告期披露口径、非实时。基金行辨识主判据=fund_code 非空
+      （org_type=01 与之一一对应，三票样本实证）；fund_code/netvalue_ratio 仅基金行有值，
+      非基金行两键缺省。该口径只覆盖进入前十大股东名单的机构/基金行，
+      **不是全市场基金持仓映射**（全量公募持仓属另一采集链路）。
+      看机构家数/合计占比的时序用 cli.equity.query_institution_summary；
+      沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。
+      实测成本（2026-12-11 样本，600900 limit=40）：单次约 200 EC 量级，按需取数。"
     cn: 机构持股明细
     layer: L0
     normalize_with: equity.fmt_institution_detail
-    units: {total_shares_ratio: percent, free_shares_ratio: percent}
-    ranges: {total_shares_ratio: [0, 1], free_shares_ratio: [0, 1]}
+    units: {total_shares_ratio: percent, free_shares_ratio: percent, netvalue_ratio: percent}
+    ranges: {total_shares_ratio: [0, 1], free_shares_ratio: [0, 1], netvalue_ratio: [0, 1]}  # netvalue_ratio 源为百分数字符串（"1.33"=1.33%，仅基金行），SDK 归一小数；公募双十红线单票≤0.1，上界 1 防 ×100 未换算
   - {name: equity.query_institution_summary, cn: 机构持仓占比, layer: L0, normalize_with: equity.fmt_institution_summary, units: {all_shares_ratio: percent}, ranges: {all_shares_ratio: [0, 1], total_shares_ratio: [0, 1], change_ratio: [-1, 1]}}
   - name: equity.query_hgt
     cn: 沪港通持股（互联互通/北向资金持股）
@@ -1051,6 +1058,8 @@ functions:
             - {name: hold_value, type: float64, cn: 持股市值（元）, optional: true}
             - {name: total_shares_ratio, type: float64, cn: 占总股本比（小数）, optional: true}
             - {name: free_shares_ratio, type: float64, cn: 占流通股比（小数）, optional: true}
+            - {name: fund_code, type: string, cn: 基金代码（仅基金行，fund_code 非空 ⇔ org_type=01）, optional: true}
+            - {name: netvalue_ratio, type: float64, cn: 占该基金净值比（小数，仅基金行）, optional: true}
   - name: equity.fmt_institution_summary
     internal: true
     cn: 机构占比规范化

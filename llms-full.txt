@@ -59,7 +59,7 @@
 - `equity.query_holder10_history`: {"ranges": {"hold_market_cap": [0, 1000000000000000.0], "hold_num": [0, 100000000000.0], "hold_num_change": [-100000000000.0, 100000000000.0], "hold_ratio": [0, 1], "hold_ratio_qoq": [-10000.0, 10000.0], "rank": [0, 100], "total_shares": [0, 10000000000000.0]}}
 - `equity.query_holdernum`: {"ranges": {"avg_free_shares": [0, 10000000000.0], "avg_freeshares_ratio": [-1, 1], "avg_hold_amt": [0, 1000000000.0], "freehold_ratio_total": [0, 1], "hold_ratio_total": [0, 1], "total_num_ratio": [-1, 1]}}
 - `equity.query_holdernum_history`: {"ranges": {"avg_free_shares": [0, 10000000000.0], "avg_freeshares_ratio": [-2, 3], "avg_hold_amt": [0, 1000000000.0], "freehold_ratio_total": [0, 1], "hold_ratio_total": [0, 1], "holder_total_num": [0, 100000000.0], "price": [0, 10000.0], "total_num_ratio": [-1, 100000.0]}}
-- `equity.query_institution_detail`: {"ranges": {"free_shares_ratio": [0, 1], "total_shares_ratio": [0, 1]}, "units": {"free_shares_ratio": "percent", "total_shares_ratio": "percent"}}
+- `equity.query_institution_detail`: {"ranges": {"free_shares_ratio": [0, 1], "netvalue_ratio": [0, 1], "total_shares_ratio": [0, 1]}, "units": {"free_shares_ratio": "percent", "netvalue_ratio": "percent", "total_shares_ratio": "percent"}}
 - `equity.query_institution_summary`: {"ranges": {"all_shares_ratio": [0, 1], "change_ratio": [-1, 1], "total_shares_ratio": [0, 1]}, "units": {"all_shares_ratio": "percent"}}
 - `equity.query_national_team`: {"ranges": {"shares_ratio": [0, 1], "shares_ratio_change": [-1, 1]}, "units": {"shares_ratio": "percent", "shares_ratio_change": "percent"}}
 - `equity.query_pledge_detail`: {"ranges": {"accum_pledge_tsr": [0, 1], "pf_hold_ratio": [0, 1], "pf_tsr": [0, 1]}, "units": {"accum_pledge_tsr": "percent", "pf_hold_ratio": "percent", "pf_tsr": "percent"}}
@@ -257,7 +257,7 @@
 ## 包含什么数据
 
 内置接口目录：**36 个数据域 · 462 个底层函数 · 2990 个指标代码**
-（上游 inventory 486 = 462 对外 + 23 个内部 helper + 1 个待收编公开面）；友好层 **256 个核心接口**，
+（上游 inventory 490 = 462 对外 + 23 个内部 helper + 5 个待收编公开面）；友好层 **256 个核心接口**，
 按使用视角组织为 11 个指标组、78 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
 
@@ -5146,8 +5146,9 @@ cli.equity.buyback_snapshot("600519")
 - 这只票有哪些机构持仓？各持多少
 - 某机构在某报告期的持股数/市值/占比
 - 机构持仓穿透（机构×报告期明细）
+- 哪些基金进了这只票的前十大股东（fund_code 非空行，含占基金净值比）
 
-**边界**：仅 A 股；看机构家数/合计占比的时序用 cli.equity.query_institution_summary；沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。
+**边界**：仅 A 股；报告期披露口径、非实时。基金行辨识主判据=fund_code 非空 （org_type=01 与之一一对应，三票样本实证）；fund_code/netvalue_ratio 仅基金行有值， 非基金行两键缺省。该口径只覆盖进入前十大股东名单的机构/基金行， **不是全市场基金持仓映射**（全量公募持仓属另一采集链路）。 看机构家数/合计占比的时序用 cli.equity.query_institution_summary； 沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。 实测成本（2026-12-11 样本，600900 limit=40）：单次约 200 EC 量级，按需取数。
 
 **输入参数**
 
@@ -5169,11 +5170,13 @@ cli.equity.buyback_snapshot("600519")
 | `hold_value` | float? | — | — | 持股市值（元） |
 | `total_shares_ratio` | float? | 百分数→小数 | [0, 1] | 占总股本比（小数） |
 | `free_shares_ratio` | float? | 百分数→小数 | [0, 1] | 占流通股比（小数） |
+| `fund_code` | string? | — | — | 基金代码（仅基金行，fund_code 非空 ⇔ org_type=01） |
+| `netvalue_ratio` | float? | 百分数→小数 | [0, 1] | 占该基金净值比（小数，仅基金行） |
 
 **示例**
 
 ```python
-cli.equity.query_institution_detail("600519", limit=3, begin="2026-01-01", end="2026-03-31")
+cli.equity.query_institution_detail("600900", limit=40)
 ```
 
 **相关接口**：`cli.equity.query_institution_summary` · `cli.equity.query_hgt` · `cli.equity.query_national_team`

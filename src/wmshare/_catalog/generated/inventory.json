@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "8379d817",
+ "upstream_rev": "89b80782",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -189,7 +189,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 486,
+ "function_count": 490,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -4920,6 +4920,11 @@
      "cn": "机构明细行",
      "fields": [
       {
+       "name": "org_type",
+       "type": "string",
+       "cn": "机构类型码（01=基金）"
+      },
+      {
        "name": "holder_name",
        "type": "string",
        "cn": "机构名称"
@@ -4946,6 +4951,24 @@
        "name": "total_shares_ratio",
        "type": "float64",
        "cn": "持股比例(百分数)",
+       "optional": true
+      },
+      {
+       "name": "free_shares_ratio",
+       "type": "float64",
+       "cn": "流通持股比例(百分数)",
+       "optional": true
+      },
+      {
+       "name": "fund_code",
+       "type": "string",
+       "cn": "基金代码(仅基金行)",
+       "optional": true
+      },
+      {
+       "name": "netvalue_ratio",
+       "type": "float64",
+       "cn": "占基金净值比例(百分数,仅基金行)",
        "optional": true
       }
      ],
@@ -16672,6 +16695,114 @@
     },
     {
      "name": "node",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "sw.metric_catalog",
+   "cn": "行业指标目录（有哪些行业/指标/数据到哪天）",
+   "example": "sw.metric_catalog(1)",
+   "returns": "MAP · level/metrics[]/industries[]/earliest/latest/count",
+   "returns_shape": null,
+   "min_args": 0,
+   "params": [
+    {
+     "name": "level",
+     "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "sw.metric_cross",
+   "cn": "某日全行业截面（不分页；trade_day 空=最新）",
+   "example": "sw.metric_cross(1, \"pe\", \"\")",
+   "returns": "MAP · level/metric/caliber/trade_day/total/rows[]",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "level",
+     "type": "any"
+    },
+    {
+     "name": "metric",
+     "type": "string"
+    },
+    {
+     "name": "trade_day",
+     "type": "string"
+    },
+    {
+     "name": "caliber",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "sw.metric_series",
+   "cn": "行业单指标历史序列（日频，新→旧）",
+   "example": "sw.metric_series(\"industry.S34\", \"pe\")",
+   "returns": "MAP · schema/industry/name/metric/caliber/unit/dates[]/values[]/asof/live/ok/reason",
+   "returns_shape": null,
+   "min_args": 2,
+   "params": [
+    {
+     "name": "industry",
+     "type": "string"
+    },
+    {
+     "name": "metric",
+     "type": "string"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "any"
+    },
+    {
+     "name": "caliber",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "sw.metric_series_many",
+   "cn": "批量行业序列（不设上限、不截断；缺的进 missing）",
+   "example": "sw.metric_series_many([\"industry.S34\"], [\"pe\",\"pb\"])",
+   "returns": "MAP · ok/asof/count/series[]/missing[]",
+   "returns_shape": null,
+   "min_args": 2,
+   "params": [
+    {
+     "name": "industries",
+     "type": "any"
+    },
+    {
+     "name": "metrics",
+     "type": "any"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "any"
+    },
+    {
+     "name": "caliber",
      "type": "string"
     }
    ]

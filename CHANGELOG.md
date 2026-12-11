@@ -9,6 +9,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.33.0] - 2026-12-11
+
+**Minor：机构持股明细补基金维度两键（fund_code / netvalue_ratio）**
+
+### Added
+
+- **`equity.query_institution_detail` 行新增 `fund_code` 与 `netvalue_ratio`**：
+  基金行（`fund_code` 非空，与 `org_type=01` 一一对应）现在可以直接回答
+  「哪些基金进了这只票的前十大股东、各占该基金净值多少」；非基金行两键缺省
+  （不伪造空值）。`netvalue_ratio` 源为百分数（`"1.33"`=1.33%），SDK 已归一为
+  小数；`units`/`ranges` 契约同步声明（0~1，双十红线上界护栏）。
+- 边界如实声明：该口径只覆盖进入前十大股东名单的机构/基金行，
+  **不是全市场基金持仓映射**——全量公募逐基金持仓属上游另一采集链路
+  （见 docs/BACKLOG.md 立项书）。
+
+### Changed
+
+- 上游规范化行合同与 memo 缓存键同步（v4→v5，行形状变更）；
+  目录 returns 字段、api_pack / API.md / openapi / llms / INDICATORS 生成链再生。
+- 上游窗口助手修复：带 `begin`/`end` 的区间查询此前会把**闭区间末日整日丢掉**
+  （报告期行时间成分不在当日零点，`endTs` 零点截断），涉及机构持股明细等
+  14 个面——现在 `end=当日` 恒含当日数据（本版 live 冒烟已加回归锁）。
+
 ## [4.32.3] - 2026-12-10
 
 **补丁：对外文案内部实现名清零（纯文档，零行为变化）**

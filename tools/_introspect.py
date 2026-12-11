@@ -118,9 +118,12 @@ METHOD_EXAMPLE_VALUES = {
     ("board", "concepts_of"): {},
     ("board", "concept_members"): {"name": '"白酒"', "limit": "10"},
     ("board", "concept_list"): {"limit": "20"},
-    # 机构持仓：返回新→旧，示例 limit 取 3 让文档样本落在最新报告期
-    # （默认 10 时样本尾部截断会取到 2024/2025 旧期）
-    ("equity", "query_institution_detail"): {"limit": "3"},
+    # 机构持仓：样本参数取 600900 limit=40——4.33.0 起行带 fund_code/netvalue_ratio
+    # （仅基金行有值），样本必须拍到基金行（600900 前 40 行含华泰柏瑞沪深300ETF/
+    # 华夏上证50ETF 两条基金行）才能过 G6 声明↔运行时对账；窗口参数 _skip
+    # （样本不演示窗口；begin/end 闭区间行为由 live 冒烟锁定）。
+    # 返回新→旧，limit 40 时样本尾部截断仍落在最新报告期附近
+    ("equity", "query_institution_detail"): {"_symbol": '"600900"', "limit": "40", "_skip": ("begin", "end")},
     ("equity", "query_institution_summary"): {"limit": "3"},
     # 事件型披露面：茅台无质押/解禁/回购明细/担保/诉讼，改用有真实记录的蓝筹标的
     ("equity", "query_pledge_detail"): {"_symbol": '"600031"', "limit": "10"},

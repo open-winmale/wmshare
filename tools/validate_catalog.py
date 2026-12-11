@@ -106,6 +106,16 @@ DEFERRED_SURFACES: set[str] = {
     #   pdf_doc.locate_multi       wm_pdf_doc.xs 的多文档定位辅助；先确认它是
     #     「实现细节」还是公开面，再定 internal 还是收编。
     "pdf_doc.locate_multi",
+    # 2026-12-11 上游新增（99c45fe3，重跑 inventory 时发现）：Dream 行业指标
+    # 历史库读面 sw.metric_catalog/metric_cross/metric_series/metric_series_many
+    # （sys/industry/series.xs + 设计/接口文档）。有 xs:catalog 注解、真公开面；
+    # 收编需专批（EC 实测 + 样本 + replay + 域 yaml 契约 + units/ranges 台账），
+    # 按「宁缺毋滥」先登记为暂不暴露。勿与 sw 域既有 5 面（dividend/efficiency/
+    # returns/share/valuation）混同——本批 4 面是指标历史库，不是估值快照。
+    "sw.metric_catalog",
+    "sw.metric_cross",
+    "sw.metric_series",
+    "sw.metric_series_many",
 }
 # 2026-12-10 limitlist 专批已收编（by_date/by_symbol 进 market.limitlist 域，
 # 上游同批补 fmt_maps 规范化；由 DEFERRED 迁出，覆盖期 2020-06-01 起回补后实测）。

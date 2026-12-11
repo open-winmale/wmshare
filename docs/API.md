@@ -3144,8 +3144,9 @@ cli.equity.buyback_snapshot("600519")
 - 这只票有哪些机构持仓？各持多少
 - 某机构在某报告期的持股数/市值/占比
 - 机构持仓穿透（机构×报告期明细）
+- 哪些基金进了这只票的前十大股东（fund_code 非空行，含占基金净值比）
 
-**边界**：仅 A 股；看机构家数/合计占比的时序用 cli.equity.query_institution_summary；沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。
+**边界**：仅 A 股；报告期披露口径、非实时。基金行辨识主判据=fund_code 非空 （org_type=01 与之一一对应，三票样本实证）；fund_code/netvalue_ratio 仅基金行有值， 非基金行两键缺省。该口径只覆盖进入前十大股东名单的机构/基金行， **不是全市场基金持仓映射**（全量公募持仓属另一采集链路）。 看机构家数/合计占比的时序用 cli.equity.query_institution_summary； 沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。 实测成本（2026-12-11 样本，600900 limit=40）：单次约 200 EC 量级，按需取数。
 
 **输入参数**
 
@@ -3167,11 +3168,13 @@ cli.equity.buyback_snapshot("600519")
 | `hold_value` | float? | — | — | 持股市值（元） |
 | `total_shares_ratio` | float? | 百分数→小数 | [0, 1] | 占总股本比（小数） |
 | `free_shares_ratio` | float? | 百分数→小数 | [0, 1] | 占流通股比（小数） |
+| `fund_code` | string? | — | — | 基金代码（仅基金行，fund_code 非空 ⇔ org_type=01） |
+| `netvalue_ratio` | float? | 百分数→小数 | [0, 1] | 占该基金净值比（小数，仅基金行） |
 
 **示例**
 
 ```python
-cli.equity.query_institution_detail("600519", limit=3, begin="2026-01-01", end="2026-03-31")
+cli.equity.query_institution_detail("600900", limit=40)
 ```
 
 **相关接口**：`cli.equity.query_institution_summary` · `cli.equity.query_hgt` · `cli.equity.query_national_team`
@@ -12425,7 +12428,7 @@ A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位
 | `equity.query_pledge_market` | 市场整体质押 | 原始数据 | L0 | `limit:int`（签名） | ARR · 市场质押行；字段 trade_date:string（交易日） / total_pledged_shares:float?（质押总股数（股）） / pledge_market_value:float?（质押市值（元）） / csi300:float?（沪深300点位） / csi300_chg:float?（沪深300涨跌幅（小数）） / pledge_ratio_total:float?（市场质押比例（小数）） / pledge_company_num:float?（质押公司家数） / pledge_deal_num:float?（质押笔数） | 量级界 `pledge_ratio_total`、`csi300_chg`、`pledge_market_value`、`total_pledged_shares` | 例：`cli.call("equity.query_pledge_market", limit=10)`
 | `equity.query_pledge_industry` | 行业质押比例 | 原始数据 | L0 | `limit:int`（签名） | ARR · 行业质押汇总行；字段 industry:string（行业名称） / industry_code:string（行业代码） / trade_date:string（交易日期） / avg_pledge_ratio:float?（平均质押比例（小数）） / company_num:int?（公司家数） / pledge_deal_num:int?（质押笔数） / total_pledge_shares:float?（质押总股数（股）） / total_pledge_market_cap:float?（质押总市值（元）） | 量级界 `avg_pledge_ratio` | 例：`cli.call("equity.query_pledge_industry", limit=20)`
 | `equity.query_pledge_org` | 质押机构分布 | 原始数据 | L0 | `limit:int`（签名） | ARR · 质押机构行；字段 org_name:string（机构名称） / pforg_type:string（机构类型） / company_num:int?（涉及公司家数） / deal_num:int?（交易笔数） / pledge_num:int?（质押笔数） / warning1_rate:float?（一档预警占比） / warning2_rate:float?（二档预警占比） / warning3_rate:float?（三档预警占比） | — | 例：`cli.call("equity.query_pledge_org", limit=20)`
-| `equity.query_institution_detail` | 机构持股明细 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 机构明细行；字段 org_type:string（机构类型） / report_date:string（报告期） / holder_name:string（机构名称） / total_shares:float?（持股数量（股）） / hold_value:float?（持股市值（元）） / total_shares_ratio:float?（占总股本比（小数）） / free_shares_ratio:float?（占流通股比（小数）） | `total_shares_ratio`:百分数→小数；`free_shares_ratio`:百分数→小数；量级界 `total_shares_ratio`、`free_shares_ratio` | 例：`cli.call("equity.query_institution_detail", sym='600900', limit=40)`
+| `equity.query_institution_detail` | 机构持股明细 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 机构明细行；字段 org_type:string（机构类型） / report_date:string（报告期） / holder_name:string（机构名称） / total_shares:float?（持股数量（股）） / hold_value:float?（持股市值（元）） / total_shares_ratio:float?（占总股本比（小数）） / free_shares_ratio:float?（占流通股比（小数）） / fund_code:string?（基金代码（仅基金行，fund_code 非空 ⇔ org_type=01）） / netvalue_ratio:float?（占该基金净值比（小数，仅基金行）） | `total_shares_ratio`:百分数→小数；`free_shares_ratio`:百分数→小数；`netvalue_ratio`:百分数→小数；量级界 `total_shares_ratio`、`free_shares_ratio`、`netvalue_ratio` | 例：`cli.call("equity.query_institution_detail", sym='600900', limit=40)`
 | `equity.query_institution_summary` | 机构持仓占比 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 机构占比行；字段 report_date:string（报告期） / org_type:string（机构类型） / org_num:float?（机构家数） / total_shares_ratio:float?（持股比例合计（小数）） / org_name_type:string?（统计口径） / is_increase:string?（增减仓标识） / change_ratio:float?（持股变化比例（小数）） / all_shares_ratio:float?（占总股本比（小数）） | `all_shares_ratio`:百分数→小数；量级界 `all_shares_ratio`、`total_shares_ratio`、`change_ratio` | 例：`cli.call("equity.query_institution_summary", sym='600900', limit=40)`
 | `equity.query_hgt` | 沪港通持股（互联互通/北向资金持股） | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 沪港通持股行（含数据日 trade_date）；字段 org_name:string（持股机构） / hold_shares:float?（持股数量（股）） / hold_market_cap:float?（持股市值（元）） / add_market_cap:float?（增持市值（元）） / free_shares_ratio:float?（流通股占比（小数）） / total_shares_ratio:float?（总股本占比（小数）） / add_shares_pct:float?（持股变动比例（小数）） / trade_date:string?（持股数据日期（YYYY-MM-DD）） | `add_shares_pct`:百分数→小数；量级界 `add_shares_pct`、`free_shares_ratio`、`total_shares_ratio` | 例：`cli.call("equity.query_hgt", sym='600900', limit=40)`
 | `equity.query_national_team` | 国家队持股 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 国家队行；字段 security_code:string（证券代码） / security_name:string（证券简称） / org_num:float?（机构家数） / report_date:string?（报告期） / total_shares:float?（持股数量（股）） / market_cap:float?（持股市值（元）） / shares_ratio:float?（持股比例合计（小数）） / shares_ratio_change:float?（持股比例变动（小数）） | `shares_ratio`:百分数→小数；`shares_ratio_change`:百分数→小数；量级界 `shares_ratio`、`shares_ratio_change` | 例：`cli.call("equity.query_national_team", sym='000088', limit=40)`

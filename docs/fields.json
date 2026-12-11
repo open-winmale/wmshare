@@ -885,7 +885,8 @@
           "internal": false,
           "units": {
             "total_shares_ratio": "percent",
-            "free_shares_ratio": "percent"
+            "free_shares_ratio": "percent",
+            "netvalue_ratio": "percent"
           },
           "ranges": {
             "total_shares_ratio": [
@@ -893,6 +894,10 @@
               1
             ],
             "free_shares_ratio": [
+              0,
+              1
+            ],
+            "netvalue_ratio": [
               0,
               1
             ]
@@ -950,14 +955,32 @@
                 0,
                 1
               ]
+            },
+            {
+              "name": "fund_code",
+              "type": "string",
+              "optional": true,
+              "desc": "基金代码（仅基金行，fund_code 非空 ⇔ org_type=01）"
+            },
+            {
+              "name": "netvalue_ratio",
+              "type": "float64",
+              "optional": true,
+              "desc": "占该基金净值比（小数，仅基金行）",
+              "unit": "百分数→小数",
+              "range": [
+                0,
+                1
+              ]
             }
           ],
           "when_to_use": [
             "这只票有哪些机构持仓？各持多少",
             "某机构在某报告期的持股数/市值/占比",
-            "机构持仓穿透（机构×报告期明细）"
+            "机构持仓穿透（机构×报告期明细）",
+            "哪些基金进了这只票的前十大股东（fund_code 非空行，含占基金净值比）"
           ],
-          "boundary": "仅 A 股；看机构家数/合计占比的时序用 cli.equity.query_institution_summary；沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。"
+          "boundary": "仅 A 股；报告期披露口径、非实时。基金行辨识主判据=fund_code 非空 （org_type=01 与之一一对应，三票样本实证）；fund_code/netvalue_ratio 仅基金行有值， 非基金行两键缺省。该口径只覆盖进入前十大股东名单的机构/基金行， **不是全市场基金持仓映射**（全量公募持仓属另一采集链路）。 看机构家数/合计占比的时序用 cli.equity.query_institution_summary； 沪港通通道持股用 cli.equity.query_hgt；国家队用 cli.equity.query_national_team。 实测成本（2026-12-11 样本，600900 limit=40）：单次约 200 EC 量级，按需取数。"
         },
         {
           "name": "equity.query_institution_summary",

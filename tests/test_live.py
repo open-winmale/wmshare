@@ -1498,6 +1498,58 @@ def test_limitlist_read_face(cli):
         assert -0.35 <= float(r["pct_chg"]) <= 0.35, r
 
 
+def test_equity_institution_detail_fund_keys_live(cli):
+    """机构明细基金维度（4.33.0）：基金行（fund_code 非空）带 netvalue_ratio 且
+    SDK 已归一小数；非基金行两键缺省（NaN/None，不伪造 0 或空串）。"""
+    import math
+
+    out = _call_or_xfail(lambda: cli.equity.query_institution_detail("600900", 40))
+    rows = out.to_dict("records") if hasattr(out, "to_dict") else list(out)
+    assert rows, "600900 机构明细应有数据"
+
+    def _missing(v):
+        return v is None or (isinstance(v, float) and math.isnan(v))
+
+    fund = [r for r in rows if not _missing(r.get("fund_code"))]
+    if not fund:
+        # 基金行是披露事件驱动（进前十大才有），无基金行时诚实跳过而非造红
+        pytest.skip("600900 前 40 行无基金行（披露依赖，出现基金行后自动恢复断言）")
+    for r in fund:
+        assert not _missing(r.get("netvalue_ratio")), r
+        assert 0.0 <= float(r["netvalue_ratio"]) <= 1.0, r  # ×100 未换算会在此爆
+    for r in rows:
+        if _missing(r.get("fund_code")):
+            assert _missing(r.get("netvalue_ratio")), f"非基金行不得带占净值比: {r}"
+    # begin/end 闭区间含末日整日（4.33.0 上游窗口修复的回归锁）。
+    # 口径实证（2026-12-11）：窗口按 store 行 ts（披露/入库日）过滤、**非
+    # report_date**——[2026-06-30] 命中的是 report_date=2026-03-31 的更新版本行，
+    # raw 行不带 ts，故用自举锚：对无窗口结果的 distinct report_date（新→旧，
+    # 最多 4 个）逐个试单日闭区间，至少一个非空。修复前零点截断使任何含行 ts 的
+    # 单日闭区间恒空（watcher 10 轮探针实证），该锁对回归恒红。
+    candidates = []
+    for r in rows:
+        d = str(r.get("report_date"))
+        if d and d != "nan" and d not in candidates:
+            candidates.append(d)
+    full_keys = {
+        (str(r.get("holder_name")), str(r.get("report_date")), str(r.get("fund_code")))
+        for r in rows
+    }
+    hit = None
+    for d in candidates[:4]:
+        win = _call_or_xfail(lambda d=d: cli.equity.query_institution_detail(
+            "600900", 5, begin=d, end=d))
+        win_rows = win.to_dict("records") if hasattr(win, "to_dict") else list(win or [])
+        if win_rows:
+            hit = (d, win_rows)
+            break
+    assert hit, f"单日闭区间全空（窗口修复回归？候选：{candidates[:4]}）"
+    anchor_day, anchor_rows = hit
+    for r in anchor_rows:
+        key = (str(r.get("holder_name")), str(r.get("report_date")), str(r.get("fund_code")))
+        assert key in full_keys, f"窗口行不在全量结果中（窗口越界？）: {r}"
+
+
 def test_option_read_face(cli):
     """期权（4.8）：主档合约行权价升序、C/P 枚举合法；bars date 升序、量=张。"""
     out = _call_or_xfail(lambda: cli.option.contracts("510050.SH"))
