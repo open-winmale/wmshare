@@ -895,6 +895,30 @@ def test_readme_is_lean():
         f"README 膨胀到 {len(README.splitlines())} 行（上限 270）；长内容下沉 docs/ 或删除"
 
 
+def test_readme_tier_table_separates_api_from_pages():
+    """档位节必须分清「开放接口」与「主站页面功能」两条产品线（2026-12-11 用户三问）。
+
+    起因：权益页的 FEATURE_GATES（在岗助手/深解/市赚率阶梯/13F/银行 PB）实际是
+    winmale.com 主站页面的功能准入，不是开放 API 权限——`hasFeature` 全仓只有
+    BenefitsPage 渲染与单测两个消费点，零路由守卫；后端 `membership_sync.go` 的
+    会员档同步只写配额字段，不写 scope。README 抄了主站功能清单进 SDK 店面，
+    会让读者误以为「买档位才能调接口」，而实际免费档也能调全部数据接口。
+
+    同时锁住匿名行：匿名是真实接入形态（公开池按来源网络记账），但**非全量**——
+    策略保存/列出等有状态能力需登录凭证（skillhub_public.go 明写）。
+    """
+    sec = README[README.index("## 账号档位与权益"):README.index("## 包含什么数据")]
+    assert "匿名（不配凭证）" in sec, "档位节缺匿名行——匿名是真实接入形态，不是会员档"
+    assert sec.count("全部接口可调") >= 3, "免费/基础/专业三档都须声明接口不分档"
+    assert "有状态能力需凭证" in sec, "匿名行须写明非全量（策略保存等需凭证）"
+    assert "开放接口" in sec and "主站页面功能" in sec, \
+        "档位表须双轴分列：接口可调范围 vs 主站页面功能"
+    assert "折合每天" in sec, "付费档须给「每天多少钱」的量级感知"
+    for must in ("wm_def_", "wm_open_", "会员 ≠ 充 EC", "匿名也能用", "单次算力有上限"):
+        assert must in sec, f"档位节缺机制说明：{must}"
+    assert "随注册天数递减" not in README, "用户明确要求删除该表述，不得回归"
+
+
 def test_readme_no_stale_trial_promises():
     """1.7.0 起凭证必填（内置体验 AppID 已下线）：公开店面不得残留旧承诺，防回潮。
 
