@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 361,
+  "count": 362,
   "domains": [
     {
       "id": "corp.equity",
@@ -10235,6 +10235,128 @@
             "披露覆盖度与分部数据同屏"
           ],
           "boundary": "一次取数四维合并 dict；各维有无数据先看 coverage；opts = {source: clean|raw}。"
+        },
+        {
+          "name": "segments.collection",
+          "cn": "经营分部两源合集",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "股票代码"
+            },
+            {
+              "name": "rows",
+              "type": "array",
+              "optional": false,
+              "desc": "合集行（两源混排；固定键如下，其余为源生字段容器——rptdom 行键随 domain 不同，不逐键枚举）",
+              "fields": [
+                {
+                  "name": "source",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "源（clean/rptdom 管线名）"
+                },
+                {
+                  "name": "dimension",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "clean 行维度"
+                },
+                {
+                  "name": "domain",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "rptdom 行域（ops.product_revenue/ops.cost_analysis）"
+                },
+                {
+                  "name": "period",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "报告期"
+                },
+                {
+                  "name": "name",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "分部名称"
+                },
+                {
+                  "name": "tr",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "收入（元）"
+                },
+                {
+                  "name": "tr_text",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "收入展示串"
+                },
+                {
+                  "name": "cost",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "成本（元）"
+                },
+                {
+                  "name": "margin",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "毛利率（小数）"
+                },
+                {
+                  "name": "ratio",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "占比（小数）"
+                },
+                {
+                  "name": "cross_source",
+                  "type": "bool",
+                  "optional": true,
+                  "desc": "双源同键行"
+                },
+                {
+                  "name": "xg",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "勾稽组标识"
+                }
+              ]
+            },
+            {
+              "name": "sources",
+              "type": "object",
+              "optional": true,
+              "desc": "两源 as-of 与管线声明"
+            },
+            {
+              "name": "completeness",
+              "type": "object",
+              "optional": true,
+              "desc": "分源覆盖（clean 四维布尔/rptdom 行数）"
+            },
+            {
+              "name": "note",
+              "type": "string",
+              "optional": true,
+              "desc": "口径声明"
+            }
+          ],
+          "when_to_use": [
+            "分部两源对拍：清洗截面与年报原文结构化并列",
+            "经营分部一页卡（双源勾稽 cross_source/xg）",
+            "看同一分部在两源下的口径差异",
+            "多期年报分部（product_revenue/cost_analysis）并列最新截面"
+          ],
+          "boundary": "rows 为**两源混排行**：clean 行（dimension/source/period/name + tr/tr_text/cost/margin/ratio，元/小数）× rptdom 行（domain=ops.product_revenue/ ops.cost_analysis，revenue/cost=元、gross_margin=百分数形态、溯源 _src）—— 源生字段不换算不重名，同名键两源口径以 source 列区分；双源同键行带 cross_source=true 与勾稽组 xg。要清洗口径单源用 snapshot/history； 非年报多期并列（单维序列）用 history。实测成本 ≈10.7K EC/股（2026-12-11 600519 探针），无缓存复跑同价。"
         },
         {
           "name": "segments.coverage",

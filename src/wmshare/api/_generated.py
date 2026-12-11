@@ -107,6 +107,7 @@ Pdf_docFind_by_urlRow = TypedDict("Pdf_docFind_by_urlRow", {"_id": str, "file_ke
 Pdf_docFind_by_keyRow = TypedDict("Pdf_docFind_by_keyRow", {"_id": str, "file_key": str, "status": str, "kind": str, "stock_code": str, "announcement_id": NotRequired[str], "title": str, "announce_date": str, "text_chars": int, "text": str, "convert_policy": str, "source_url": str, "oss_url": NotRequired[str], "size": NotRequired[int], "created_at": NotRequired[int], "updated_at": int, "task": NotRequired[Any], "artifacts": NotRequired[Any], "error": NotRequired[str]})
 ReserveAsofRow = TypedDict("ReserveAsofRow", {"kind": str, "date": str, "value": float, "unit": str})
 SegmentsSnapshotRow = TypedDict("SegmentsSnapshotRow", {"symbol": str, "name": NotRequired[str], "report_sas": NotRequired[str], "goods_sas": NotRequired[str], "note": NotRequired[str], "overview": NotRequired[Any], "income": Any, "region": Any, "products": Any, "business": Any, "coverage": Any, "sources": Any})
+SegmentsCollectionRow = TypedDict("SegmentsCollectionRow", {"symbol": str, "rows": Any, "sources": NotRequired[Any], "completeness": NotRequired[Any], "note": NotRequired[str]})
 SegmentsCoverageRow = TypedDict("SegmentsCoverageRow", {"income": NotRequired[bool], "region": NotRequired[bool], "product": NotRequired[bool], "business": NotRequired[bool]})
 SegmentsList_sasRow = TypedDict("SegmentsList_sasRow", {"clean_last": NotRequired[str], "clean_last_q4": NotRequired[str]})
 StocksLimit_priceRow = TypedDict("StocksLimit_priceRow", {"close": float, "percent": float, "basis": float, "limit_up": float, "limit_down": float, "rule": str})
@@ -3783,6 +3784,18 @@ class SegmentsNS(_Ns):
         if opts is not None:
             kw["opts"] = opts
         return _out(self._client.call("segments.snapshot", **kw, _raw=_raw), _raw)
+
+    def collection(self, sym: str, opts: dict | None = None, _raw: bool = False) -> SegmentsCollectionRow | dict[str, Any]:
+        """经营分部两源合集
+
+:param opts: {limit: clean 每维截断（默认 8 上限 30）, years: rptdom 多期年份 ARR（缺省最新一期）}
+
+:returns: MAP · {symbol, rows, sources, completeness, note}
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if opts is not None:
+            kw["opts"] = opts
+        return _out(self._client.call("segments.collection", **kw, _raw=_raw), _raw)
 
     def coverage(self, sym: str, _raw: bool = False) -> SegmentsCoverageRow | dict[str, Any]:
         """分部披露覆盖度

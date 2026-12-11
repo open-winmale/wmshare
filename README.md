@@ -8,7 +8,7 @@
 
 **个人投资者的最优选择**——不用自建数据管线、不必另购企业级数据服务，一个 SDK 拿全 A股/港股/美股：
 
-- **数据覆盖全**：36 个数据域 · 462 个底层函数 · 2990 个指标代码，K线/分时/资金流/财报/股东/龙虎榜/两融/转债/ETF/宏观/港美股全覆盖
+- **数据覆盖全**：36 个数据域 · 463 个底层函数 · 3029 个指标代码，K线/分时/资金流/财报/股东/龙虎榜/两融/转债/ETF/宏观/港美股全覆盖
 - **结构化完整**：口径统一、单位可校验（率=小数、额=元、量=股），AI 与人都能直接引用
 - **指标预计算**：估值分位、多窗口均值、行业相对位服务端算好直出，省去自算与昂贵的企业级数据源
 - **免费可用**：不注册也能 `wmshare.Client.from_env()` 免注册取真实数据
@@ -19,7 +19,7 @@
 
 > **English TL;DR** — `wmshare` is a BSD-3-Clause Python SDK for China A-share / Hong Kong / US
 > market data: k-line, intraday, money flow, statements, screener, whole-market batch, and
-> **2,990 server-precomputed metrics** (percentile ranks, multi-window averages, industry-relative
+> **3,029 server-precomputed metrics** (percentile ranks, multi-window averages, industry-relative
 > ranks — no DIY computation). Ships a searchable interface catalog, data guards and AI skill. **No sign-up**
 > needed: `wmshare.Client.from_env()` auto-falls-back to free guest access (real data).
 > Best-value positioning for individual investors: full coverage, fully structured, free to start, AI-agent ready.
@@ -85,8 +85,8 @@
 
 ## 包含什么数据
 
-内置接口目录：**36 个数据域 · 462 个底层函数 · 2990 个指标代码**
-（上游 inventory 490 = 462 对外 + 23 个内部 helper + 5 个待收编公开面）；友好层 **256 个核心接口**，
+内置接口目录：**36 个数据域 · 463 个底层函数 · 3029 个指标代码**
+（上游 inventory 490 = 463 对外 + 22 个内部 helper + 5 个待收编公开面）；友好层 **257 个核心接口**，
 按使用视角组织为 11 个指标组、78 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
 
@@ -232,8 +232,8 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
 ## 给 AI / Agent
 
 - **先查目录再写代码**：`python3 -c "import wmshare; print(wmshare.load().search('股息'))"`
-- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 280 个 friendly API**
-  （256 登记 + 24 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
+- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 281 个 friendly API**
+  （257 登记 + 24 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
   配置：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`
   （提示后粘贴 API Key，`wmshare-mcp doctor` 体检）；最小配置
   `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。接入路径见 [AI.md](docs/AI.md)。

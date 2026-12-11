@@ -42,7 +42,8 @@ INTERNAL_HELPERS = {
     # 2026-12-05 并行批次新上游读面（segments 两源合集）：
     # toplist.seats_by_date/seats_by_symbol 已于 4.26.2 收编进 market.toplist.yaml
     # （席位明细公开面），不再登记为内部 helper。
-    "segments.collection",
+    # segments.collection 已于 4.34.0 收编进 fund.segments.yaml（两源合集公开面，
+    # EC 实测 600519 ≈10.7K/股），迁出本清单。
     # 4.25.0 重叠收缩（COMPATIBILITY §3.5）：segments.products/business SDK 公开面
     # 已移除，script 函数保留（snapshot 产品/业务维内部后端），上游注解标 internal；
     # margin.latest 同批移除（与 margin.query 字段重叠），store_latest 薄壳保留 internal。

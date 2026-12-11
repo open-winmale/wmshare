@@ -1,4 +1,4 @@
-# `$EQUITY_TAGS_SYNCED_AT` — equity-tags平台同步时间
+# `$EQUITY_TAGS_SYNCED_AT` — equity-tags平台同步时间(.release deployed_at)
 
 **类型/市场**：股票指标码 · 未声明（以 `cat.search` 为准）
 **单位/换算**：—（金额类（推断：值按元；cn 偶带(亿)/(万)属命名遗留）；分类为推断，实测以 cat.metric(native=True) 为准）

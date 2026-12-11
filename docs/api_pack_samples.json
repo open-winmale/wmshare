@@ -4,9 +4,9 @@
   "provenance": {
     "captured_at": "2026-12-11",
     "credentials": "maintainer",
-    "total_ec": 5509600.0,
-    "ok": 286,
-    "total": 286,
+    "total_ec": 5520231.0,
+    "ok": 287,
+    "total": 287,
     "sandbox_blocked": 0
   },
   "samples": [
@@ -22078,6 +22078,119 @@
           "total_shares_ratio": 0.4492439918
         }
       ]
+    },
+    {
+      "key": "segments.collection",
+      "kwargs": {
+        "symbol": "600519"
+      },
+      "ec": 10631.0,
+      "captured_at": "2026-12-11",
+      "shape_fp": "feac5ee39752",
+      "result": {
+        "completeness": {
+          "clean": {
+            "has_business": true,
+            "has_income": true,
+            "has_products": false,
+            "has_region": false
+          },
+          "collection_rows": 15,
+          "rptdom": {
+            "has_cost_analysis": true,
+            "has_product_revenue": true
+          }
+        },
+        "note": "经营分部两源合集（并列不换算不合并）：clean=标准清洗截面（optrbusiness/goods/area_clean + 东财 $INCOME_STRU_*，最新采样点；tr/margin/ratio 小数，金额多为元）；rptdom=自研年报结构化多期（fin-extract rpt_dom；revenue/cost=元、gross_margin=百分数形态 45=45%，单位见行内 un…(截断，原长 359)",
+        "rows": [
+          {
+            "cost": null,
+            "dimension": "business",
+            "margin": null,
+            "name": "茅台酒",
+            "period": "2026:Q3",
+            "ratio": 0.8627244687580969,
+            "source": "clean",
+            "tr": 112925452300,
+            "tr_text": ""
+          },
+          {
+            "cost": null,
+            "dimension": "business",
+            "margin": null,
+            "name": "其他系列酒",
+            "period": "2026:Q3",
+            "ratio": 0.13727553124190303,
+            "source": "clean",
+            "tr": 17968542700,
+            "tr_text": ""
+          },
+          {
+            "cost": null,
+            "dimension": "income",
+            "margin": null,
+            "name": "茅台酒",
+            "period": "2026:Q3",
+            "ratio": 0.8626999999999999,
+            "source": "clean",
+            "tr": null,
+            "tr_text": ""
+          },
+          {
+            "cost": null,
+            "dimension": "income",
+            "margin": null,
+            "name": "系列酒",
+            "period": "2026:Q3",
+            "ratio": 0.1373,
+            "source": "clean",
+            "tr": null,
+            "tr_text": ""
+          },
+          {
+            "cost": null,
+            "dimension": "region",
+            "margin": 0,
+            "name": "境内",
+            "pct": 0.9874600137309584,
+            "period": "2026:Q3",
+            "ratio": 0.9874600137309584,
+            "source": "clean",
+            "tr": 129252586100,
+            "tr_text": "",
+            "yoy": 0.03813357053226896
+          },
+          {
+            "cost": null,
+            "dimension": "region",
+            "margin": 0,
+            "name": "境外",
+            "pct": 0.012539986269041601,
+            "period": "2026:Q3",
+            "ratio": 0.012539986269041601,
+            "source": "clean",
+            "tr": 1641408900,
+            "tr_text": "",
+            "yoy": -0.5783781280383216
+          }
+        ],
+        "sources": {
+          "clean": {
+            "goods_sas": "600519:2026:Q3",
+            "pipeline": "optrbusiness/goods/area_clean + equity-tags $INCOME_STRU_*（标准清洗截面）",
+            "report_sas": "2026:Q3"
+          },
+          "rptdom": {
+            "cost_analysis_rows": 1,
+            "pipeline": "fin-extract rpt_dom 自研年报结构化（多期；revenue/cost=元、gross_margin=百分数形态；溯源见 rptdom.ops 卡行 _src）",
+            "product_revenue_periods": [
+              "2026"
+            ],
+            "product_revenue_rows": 8
+          }
+        },
+        "symbol": "600519"
+      }
     }
   ]
 }

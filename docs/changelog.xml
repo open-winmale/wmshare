@@ -8,6 +8,22 @@
     <lastBuildDate>Fri, 11 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.34.0 (2026-12-11)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.34.0</link>
+      <guid isPermaLink="false">wmshare:4.34.0</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **`cli.segments.collection` 经营分部两源合集**：clean 标准清洗截面 × rptdom 年报自研结构化并列——`rows` 两源混排（源生字段不换算不重名），双源同键行带 `cross_source`/`xg` 勾稽组；`sources`/`completeness`/`note` 自说明。 实测 ≈10.7K EC/股（2026-12-11 probe，中耗档，成本模型实测档已入 `estimate_cost`）；`limit` 1–30、`years` 多期显式。
+- **电网代购价新增 14 省**：`$BJ/GS/GX/GZ/HA/HN/HL/JL/JS/NX/QH/SH/XJ/ZJ_PX_AGENCY` （元/MWh，月频）——清洗档在库经真实引擎实证；山东/云南配置在册但清洗档 未落库，如实不注册（数据到位后补）。
+- **`$CCTD_SPOT`** CCTD 动力煤现货价 5500K（元/吨，日频）。
+- **农产品批发价日报 `$PFSC_*` 13 码**：猪/牛/羊/蛋/鸡/28 蔬/6 果/四水产均价 （元/公斤）+ 农产品批发价格 200 指数 + 菜篮子指数（日频）。
+
+Changed
+- **notes 白名单域合同化落点声明**（fund.statements v1.10.0）：OPS_TBL 实数 **11 个 notes.* 域**（原记 10 系笔误）；动态列单位随 columns 目录运行时 自描述=契约本体；**`notes.executives` 的 `remuneration` 列=万元**（装配器 元→万元归一，全经营域唯一非元金额列）显式入 notes。
+- 上游 macro 域单测同车（精确表优先于 BJ_ 前缀回归 + 新码解析 + 采样频率 声明）；metric-memo-catalog 同批再生成（2990→3029 码）。
+- 「容易增加」盘点结论登记 BACKLOG（T1/T2/T3 池 + postalupu 库空/山东云南 清洗档未落剔除归因 + sw.metric 等回填维持 DEFERRED）。</description>
+    </item>
+    <item>
       <title>wmshare 4.33.0 (2026-12-11)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.33.0</link>
       <guid isPermaLink="false">wmshare:4.33.0</guid>
@@ -318,35 +334,6 @@ Changed
 
 Fixed
 - `screener.query` 去掉 `INDEX_FIELD_LOAD` 字段预载：索引缓存写在标准生产沙箱 被 403（`state.write.runtime`），改 `INDEX_QUERY_SPEC` 惰性加载字段——实测 等价（同 count/rows），标准沙箱不再 403（同车 `dbdd73b`）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.21.0 (2026-12-07)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.21.0</link>
-      <guid isPermaLink="false">wmshare:4.21.0</guid>
-      <pubDate>Mon, 07 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **`cli.indicator.history(symbol, codes, freq=&quot;annual&quot;, periods=None)`**：指标多期 序列通用底座（专业版基本面 14 子页与主要指标图表的数据源）。报告期轴 （年报=Q4 轴 / 季报=披露累计值），长表 `period/end_date/code/value/units` period 升序；逐码台账换算并附 units 口径列；nil 不出行（缺行=该期无值）。 `_LAST` 截面码 / 分位 / 窗口平均 / 一致预期 / DCF / 行业聚合码 fail-fast 拒绝 （滑期恒定=静默错数据，2026-12-07 逐族实测）。成本 ≈8–13 EC/值 （10 码×14 期实测 1,176 EC），结果按披露进度（asof）缓存。
-- **`cli.equity.query_raise_projects(symbol, limit=100)`**：募集资金项目清单 （募投名称/计划 vs 实际投入/公告日/建设周期，公告新→旧；金额=元）。
-- **`cli.equity.query_lt_equity(symbol, years=10)`**：长期股权投资多期统计 （持股家数/期末账面/损益/占总资产比，end_date 升序）。
-- **`cli.equity.query_wealth_mgmt(symbol, limit=100)`**：委托理财逐笔，行分 `kind=quota` 现金管理额度公告行（受托方空、amount=额度上限）与 `kind=item` 逐笔行；含公告原文摘要。
-- **`cli.equity.query_securities(symbol, years=10)`**：证券投资多期汇总 （持仓数/期末价值/占总资产比/损益；源 QMJZTB 口径未定不透出）。
-- **`cli.equity.query_contract_stats(symbol, years=10)`**：重大合同年度统计 （总金额/笔数/占上年营收比；当年未披露完 total_amount=null、上年值滚动在 prev_amount，nil-not-zero）。
-- **`cli.equity.query_contracts(symbol, limit=100, year=None)`**：重大合同逐笔 明细（合同名/类型/对手方/签署单位/披露日；结构化金额常空——金额嵌 contents 文本，v1 不做文本抽取）；年度+披露日新→旧，year 过滤。 以上六面均为 A 股口径（F10 披露口径，store alt.bssaa 直读），空态诚实空表。
-- **`cli.equity.query_exec_change_history(symbol, limit=120)`**：高管逐笔增减持 全史（`end_date` 升序）。含执行人/职位/与执行人关系（本人/配偶…）/交易方式/ 带符号变动股数/均价/变动金额/结存股数。金额缺均价为 null；方向按带符号股数， 0 量为 null。与 `holdertrade.by_symbol`（公告日口径、无关联关系维度）不是 同一口径；最新单条仍用 `query_exec_change`。仅 A 股，limit ≤200。
-- **`cli.equity.query_staff(symbol, years=10)`**：员工构成年度序列（仅 Q4 年报）。 员工总数/生产/销售/技术/财务/行政/其他、学历五项、母子公司/离退休人数，以及 人均营收/人均净利/人均薪酬（金额=元、人效=元/人；源指标标签的「亿/万」是展示值）。 字段名逐家不同按候选键兼容；缺数 null 不补 0。仅 A 股。
-- **`cli.equity.query_holder10_history(symbol, limit_periods=8)`**：十大流通股东 多期（期次升序、期内名次升序），含持股数/流通占比/持股市值/增减状态 （加仓/减仓/新进/不变）/较上期变动/占比环比。`hold_ratio`/`hold_ratio_qoq` 均为小数；成本随期数线性（8 期约 3 万 EC 量级），最新一期用 `query_holder10` 更省。仅 A 股。
-
-Changed
-- **接口文档目录树重组（参照主流数据平台目录形态）**：`docs/API.md`「核心接口参考」 从「13 章 × 命名空间平铺」重组为「章 → 业务类目 → 接口」三级树——54 个业务类目、 264 个接口级唯一归属（同命名空间可跨类目，如 board 分属资金流向/市场广度/板块与 概念）；**章归属与接口签名零变更**（兼容红线：chapter/ns/category/schema_version 冻结）。归属元数据 `FRIENDLY_GROUPS` / `CHAPTER_GROUPS` / `CHAPTERS` 三表同址 `wmshare/api/__init__.py`（单一事实源）。
-- **接口条目补齐四要素（api_info 式）**：适用场景料源统一（API.md 161→219，与 api_pack/站点接口页对齐）；新增 **使用说明**（notes，91 接口）、**同族变体** （4 宿主页）、**相关接口**（同类目兜底 3 条）三小节。
-- **`docs/api_pack.json` 条目新增可选键 `group`**（类目归属，供站点面包屑）： chapter/ns/category/schema_version 全量不变，开放平台 `gen-api-docs` validate 需同步放行可选键。
-- **`llms.txt` 新增「Interface Catalog Tree」段**（13 章 × 类目计数导航）； `docs/GUIDE.md` §2.7 与 `docs/AI.md` 增目录树指引。新增目录树结构守卫测试两条； 生成物预算按先例提额：api_pack 1745K→1760K、llms-full 628K→700K（实测 695,117B）。
-- **`cli.equity.query_executives` 字段扩展（CN）**：新增 `rank_code`（职务层级码）、 `position_type_code`、`is_director/is_supervisor/is_executive`、`hold_ratio`（小数， 源百分数点 ÷100）、`hold_market_cap`、`industry`、`report_date`、`resume`、 `incumbent_date`。HK/US 新字段多为 null（源缺失）；名册不返回累计增减持金额 （逐笔用 `query_exec_change_history`）。normalizer 缓存键定向升级 `executives_v2`， 旧 v3 档不再污染。
-- `api_pack` 预算 1.70M→1.71M、`llms-full` 预算 610K→614K（本批料源增长； 硬顶 615K 不变）。
-- `estimate_cost(&quot;text.cctv_daily&quot;)` 冷档复测校正（2026-12-08，深回补 3.6k 单日 信封后）：memo 命中 65、诚实空 96、冷首查 **821~1,517 EC**（`ec_hi` 150→1,600） ——点查成本随 raw 信封集规模线性增长；`result.data.date` 建索引登记 v2 候选。 示例 43 / examples/README 成本行同步。
-
-Fixed
-- `equity.fmt_executives` / `equity.fmt_exec_change_history` / `equity.fmt_holder10_history` 的窄 normalizer：比例/增减字段按小数口径归一，非数字字符串（不变/新进）为 null， 缺失不补 0。</description>
     </item>
   </channel>
 </rss>

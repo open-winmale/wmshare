@@ -10,7 +10,7 @@ Want the 10-year PE percentile of a stock? You download history, pick a percenti
 algorithm, handle corporate actions and calendar alignment — and everyone's number
 differs slightly.
 
-wmshare moves that computation **to the server**: 2,990 precomputed indicator codes
+wmshare moves that computation **to the server**: 3,029 precomputed indicator codes
 (percentile ranks, multi-window averages, industry-relative ranks, TTM yields, …),
 each with a documented definition, one call each. A "data guardian" layer validates
 plausibility and unit contracts before values reach your code — implausible values
@@ -86,7 +86,7 @@ and the README section on batch fetching.
 - Browse the built-in interface catalog: `cat.search("dividend")` / `cat.metric(code)` after
   `cat = cli.catalog` — codes are verified before use (`cat.metric` returns
   `None` for unknown codes; the screener raises with a `cat.search` hint).
-- Full navigation: [docs/INDICATORS.md](INDICATORS.md) (Chinese) — all 2,990 codes
+- Full navigation: [docs/INDICATORS.md](INDICATORS.md) (Chinese) — all 3,029 codes
   grouped by data type, with naming grammar and a dead-code warning chapter.
 
 ## Unit contract
@@ -114,7 +114,7 @@ by default (`Client(max_limit=...)` to adjust).
 The in-depth documentation is in Chinese:
 [GUIDE.md](GUIDE.md) (task recipes, batching, troubleshooting) ·
 [INDICATORS.md](INDICATORS.md) (indicator catalog) ·
-[API.md](API.md) (256 core endpoints) ·
+[API.md](API.md) (257 core endpoints) ·
 [examples/](../examples/README.md) (47 runnable numbered examples: guest access
 by default, 4 fully offline) ·
 [AGENTS.md](../AGENTS.md) and

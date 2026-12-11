@@ -80,11 +80,11 @@ def test_drift_default_is_green_and_machine_readable(capsys):
         1 for fn in manifest if fn.split(".", 1)[0] not in INTERNAL_CATALOG_NS
     )
     assert public_guarded == 140  # 4.31.0 -1（moneyflow.query_valid 移除）；4.30.0 +2（limitlist 两面 ranges）
-    assert info["functions"] == 462  # 4.31.0 -1（moneyflow.query_valid 移除）；4.30.0 +3（limitlist 三函数）
-    assert info["markets"]["total"] == 2990  # 2983→2990：上游 catalog 2026-11-30 refresh（+7 全 cn 新码）
-    assert info["markets"]["declared"] == 734  # -1：$CCY_FIN 上游收回 hk 声明（scripts f0087668，2026-11-28）；+7 cn（2026-11-30 refresh）
-    assert info["markets"]["undeclared"] == 2256
-    assert info["markets"]["by_market"] == {"cn": 665, "hk": 25, "us": 44}
+    assert info["functions"] == 463  # 4.34.0 +1（segments.collection）；4.31.0 -1（moneyflow.query_valid 移除）
+    assert info["markets"]["total"] == 3029  # 2990→3029：4.34.0 宏观 28 码 + 并发 11 码（2026-12-11 refresh）
+    assert info["markets"]["declared"] == 762  # 734→762：4.34.0 宏观 28 码全 cn 声明 + 并发批（2026-12-11 refresh）
+    assert info["markets"]["undeclared"] == 2267
+    assert info["markets"]["by_market"] == {"cn": 693, "hk": 25, "us": 44}
     # .internal/UNIT_AUDIT.md 是本机联网 matrix 产物，不进 git 跟踪面；
     # CI 里不存在时 sections 为 0，只能要求非负，不能假设报告一定在。
     assert isinstance(info["matrix_sections"], int)

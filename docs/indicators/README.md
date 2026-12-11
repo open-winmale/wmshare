@@ -1,6 +1,6 @@
 # 指标码单页索引
 
-共 **2990** 个预置指标码（按数据类型分组、逐码一页；由 `tools/gen_indicators.py` 生成，禁止手改）。
+共 **3029** 个预置指标码（按数据类型分组、逐码一页；由 `tools/gen_indicators.py` 生成，禁止手改）。
 
 全量表格见 [INDICATORS.md](../INDICATORS.md)；接口合同见 [API.md](../API.md)。
 
@@ -194,7 +194,7 @@
 - [`$x_tr_g3`](x_tr_g3.md) — 近3年营收几何增速(CONFT%)
 - [`$x_tr_g3_d`](x_tr_g3_d.md) — 近3年营收几何增速(%)
 
-## 股票指标码（1924）
+## 股票指标码（1963）
 
 - [`$ACC`](ACC.md) — 预收/合同负债及合同资产
 - [`$ACCOUNT_FIRM`](ACCOUNT_FIRM.md) — 审计机构
@@ -284,6 +284,7 @@
 - [`$BJ_FT_CASE`](BJ_FT_CASE.md) — 飞天原箱批价(元/瓶)
 - [`$BJ_FT_LOOSE`](BJ_FT_LOOSE.md) — 飞天散瓶批价(元/瓶)
 - [`$BJ_GJ1573`](BJ_GJ1573.md) — 国窖1573批价(元/瓶)
+- [`$BJ_PX_AGENCY`](BJ_PX_AGENCY.md) — 北京电网代购价(元/MWh)
 - [`$BJ_WLY8`](BJ_WLY8.md) — 普五批价(元/瓶)
 - [`$BLGAINIAN`](BLGAINIAN.md) — 概念板块标签(逗号串)
 - [`$BOLL_LOWER_20`](BOLL_LOWER_20.md) — BOLL下轨(20日,2σ)
@@ -407,6 +408,7 @@
 - [`$CCC_DAYS_TTM`](CCC_DAYS_TTM.md) — TTM净现金周转天数(D)
 - [`$CCI_20`](CCI_20.md) — CCI商品通道指标(20日)
 - [`$CCI_20_LAST`](CCI_20_LAST.md) — CCI-最新(20日)
+- [`$CCTD_SPOT`](CCTD_SPOT.md) — CCTD动力煤现货价5500K(元/吨)
 - [`$CCY`](CCY.md) — 货币单位
 - [`$CCYCN`](CCYCN.md) — 货币单位(中文优先, 空则回退代码)
 - [`$CCY_AFTER`](CCY_AFTER.md) — 公司财报的货币单位
@@ -639,7 +641,7 @@
 - [`$EQUITY_LISTED_A_SHARES`](EQUITY_LISTED_A_SHARES.md) — 上市A股(亿)
 - [`$EQUITY_NON_FREE_SHARES`](EQUITY_NON_FREE_SHARES.md) — 非自由流通股(亿)
 - [`$EQUITY_NUM_DAY`](EQUITY_NUM_DAY.md) — 总股本
-- [`$EQUITY_TAGS_SYNCED_AT`](EQUITY_TAGS_SYNCED_AT.md) — equity-tags平台同步时间
+- [`$EQUITY_TAGS_SYNCED_AT`](EQUITY_TAGS_SYNCED_AT.md) — equity-tags平台同步时间(.release deployed_at)
 - [`$EQUITY_TOTAL_SHARES`](EQUITY_TOTAL_SHARES.md) — 总股本ADS(亿)
 - [`$EQUITY_TOTAL_SHARES_LAST`](EQUITY_TOTAL_SHARES_LAST.md) — 总股本ADS(亿)
 - [`$EV`](EV.md) — 企业账面价值(亿)
@@ -781,6 +783,7 @@
 - [`$GOODS_RETAIL_KEY`](GOODS_RETAIL_KEY.md) — 核心零售销售月率(%)
 - [`$GOODS_TRADE`](GOODS_TRADE.md) — 贸易帐-逆差(亿)(美元)
 - [`$GOODS_TRADE_AMOUNT_RATE`](GOODS_TRADE_AMOUNT_RATE.md) — 商品贸易差额(当月同比)
+- [`$GS_PX_AGENCY`](GS_PX_AGENCY.md) — 甘肃电网代购价(元/MWh)
 - [`$GUARANTEE_CURRENCY`](GUARANTEE_CURRENCY.md) — 币种
 - [`$GUARANTEE_GUARANTEED_NAME`](GUARANTEE_GUARANTEED_NAME.md) — 被担保方
 - [`$GUARANTEE_GUARANTEE_AMT`](GUARANTEE_GUARANTEE_AMT.md) — 担保金额
@@ -798,6 +801,8 @@
 - [`$GUARANTEE_TRADE_DATE`](GUARANTEE_TRADE_DATE.md) — 交易日期
 - [`$GW_RATE`](GW_RATE.md) — 商誉占净资产比率(%)
 - [`$GW_RATE_LAST`](GW_RATE_LAST.md) — 最新商誉占净资产比率(%)
+- [`$GX_PX_AGENCY`](GX_PX_AGENCY.md) — 广西电网代购价(元/MWh)
+- [`$GZ_PX_AGENCY`](GZ_PX_AGENCY.md) — 贵州电网代购价(元/MWh)
 - [`$HAS_BUYBACK_1M`](HAS_BUYBACK_1M.md) — 近1月有回购
 - [`$HAS_BUYBACK_3M`](HAS_BUYBACK_3M.md) — 近3月有回购
 - [`$HAS_BUYBACK_6M`](HAS_BUYBACK_6M.md) — 近6月有回购
@@ -809,6 +814,7 @@
 - [`$HAS_INSIDER_BUYING_3M`](HAS_INSIDER_BUYING_3M.md) — 近3月有增持
 - [`$HAS_INSIDER_BUYING_6M`](HAS_INSIDER_BUYING_6M.md) — 近6月有增持
 - [`$HAS_RENAMED`](HAS_RENAMED.md) — 是否有曾用名(1是0否)
+- [`$HA_PX_AGENCY`](HA_PX_AGENCY.md) — 河南电网代购价(元/MWh)
 - [`$HEAVY_ASSET`](HEAVY_ASSET.md) — 重资产(亿)
 - [`$HE_PX_AGENCY`](HE_PX_AGENCY.md) — 河北电网代购价(元/MWh)
 - [`$HIGH_AR_DAY`](HIGH_AR_DAY.md) — 最高价(后复权)
@@ -816,6 +822,8 @@
 - [`$HIGH_LAST`](HIGH_LAST.md) — 最新最高价(D)
 - [`$HIGH_LIVE`](HIGH_LIVE.md) — drop stub
 - [`$HIGH_NR_DAY`](HIGH_NR_DAY.md) — 最高价(无复权)
+- [`$HL_PX_AGENCY`](HL_PX_AGENCY.md) — 黑龙江电网代购价(元/MWh)
+- [`$HN_PX_AGENCY`](HN_PX_AGENCY.md) — 海南电网代购价(元/MWh)
 - [`$HOLDERNUM_AVG_FREESHARES_RATIO`](HOLDERNUM_AVG_FREESHARES_RATIO.md) — 人均流通股较上期变化(%)
 - [`$HOLDERNUM_AVG_FREE_SHARES`](HOLDERNUM_AVG_FREE_SHARES.md) — 平均自由流通股(D)
 - [`$HOLDERNUM_AVG_HOLD_AMT`](HOLDERNUM_AVG_HOLD_AMT.md) — 平均持股金额(万)
@@ -927,8 +935,10 @@
 - [`$IS_SUSPEND`](IS_SUSPEND.md) — 是否停牌
 - [`$JGCG_PACK`](JGCG_PACK.md) — 机构持仓整包(SAS MAP)
 - [`$JGCG_PACK_LAST`](JGCG_PACK_LAST.md) — 机构持仓整包-最新
+- [`$JL_PX_AGENCY`](JL_PX_AGENCY.md) — 吉林电网代购价(元/MWh)
 - [`$JOB_ADD`](JOB_ADD.md) — 非农就业人数变化(万)
 - [`$JOB_LESS`](JOB_LESS.md) — 失业率(月)(%)
+- [`$JS_PX_AGENCY`](JS_PX_AGENCY.md) — 江苏电网代购价(元/MWh)
 - [`$JX_PX_AGENCY`](JX_PX_AGENCY.md) — 江西电网代购价(元/MWh)
 - [`$KDJ_CROSS`](KDJ_CROSS.md) — KDJ交叉
 - [`$KDJ_CROSS_LAST`](KDJ_CROSS_LAST.md) — KDJ交叉-最新
@@ -943,6 +953,7 @@
 - [`$KLINE150_TECH`](KLINE150_TECH.md) — K线150技术面整包(SAS MAP)
 - [`$KLINE20_TECH`](KLINE20_TECH.md) — K线20技术面整包(SAS MAP)
 - [`$KLINE20_TECH_LAST`](KLINE20_TECH_LAST.md) — K线20技术面整包-最新
+- [`$KLINE_BARS_240`](KLINE_BARS_240.md) — 近240根K线可用数
 - [`$KLINE_DATE`](KLINE_DATE.md) — 日K线采样日期
 - [`$KLINE_DATE_LAST`](KLINE_DATE_LAST.md) — 最新采样点日期
 - [`$KLINE_DAY`](KLINE_DAY.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
@@ -1062,13 +1073,17 @@
 - [`$MAX_DAY_120`](MAX_DAY_120.md) — 120日最高价(前复权)
 - [`$MAX_DAY_14`](MAX_DAY_14.md) — 14日最高价(前复权)
 - [`$MAX_DAY_20`](MAX_DAY_20.md) — 20日最高价(前复权)
+- [`$MAX_DAY_20_LAST`](MAX_DAY_20_LAST.md) — 20日最高价-最新
 - [`$MAX_DAY_240`](MAX_DAY_240.md) — 240日最高价(前复权)
+- [`$MAX_DAY_240_LAST`](MAX_DAY_240_LAST.md) — 240日最高价-最新
 - [`$MAX_DAY_3`](MAX_DAY_3.md) — 3日最高价(前复权)
 - [`$MAX_DAY_30`](MAX_DAY_30.md) — 30日最高价(前复权)
 - [`$MAX_DAY_5`](MAX_DAY_5.md) — 5日最高价(前复权)
 - [`$MAX_DAY_60`](MAX_DAY_60.md) — 60日最高价(前复权)
+- [`$MAX_DAY_60_LAST`](MAX_DAY_60_LAST.md) — 60日最高价-最新
 - [`$MAX_DAY_9`](MAX_DAY_9.md) — 9日最高价(前复权)
 - [`$MAX_DAY_90`](MAX_DAY_90.md) — 90日最高价(前复权)
+- [`$MAX_DAY_90_LAST`](MAX_DAY_90_LAST.md) — 90日最高价-最新
 - [`$MEXE_RATE`](MEXE_RATE.md) — 管理费用率(%)
 - [`$MEXE_RATE_LAST`](MEXE_RATE_LAST.md) — 管理费用率(%)
 - [`$MFNS_TCL`](MFNS_TCL.md) — 货币资金占流动负债比率(%)
@@ -1077,13 +1092,17 @@
 - [`$MIN_DAY_120_LAST`](MIN_DAY_120_LAST.md) — 120日最低价-最新
 - [`$MIN_DAY_14`](MIN_DAY_14.md) — 14日最低价(前复权)
 - [`$MIN_DAY_20`](MIN_DAY_20.md) — 20日最低价(前复权)
+- [`$MIN_DAY_20_LAST`](MIN_DAY_20_LAST.md) — 20日最低价-最新
 - [`$MIN_DAY_240`](MIN_DAY_240.md) — 240日最低价(前复权)
+- [`$MIN_DAY_240_LAST`](MIN_DAY_240_LAST.md) — 240日最低价-最新
 - [`$MIN_DAY_3`](MIN_DAY_3.md) — 3日最低价(前复权)
 - [`$MIN_DAY_30`](MIN_DAY_30.md) — 30日最低价(前复权)
 - [`$MIN_DAY_5`](MIN_DAY_5.md) — 5日最低价(前复权)
 - [`$MIN_DAY_60`](MIN_DAY_60.md) — 60日最低价(前复权)
+- [`$MIN_DAY_60_LAST`](MIN_DAY_60_LAST.md) — 60日最低价-最新
 - [`$MIN_DAY_9`](MIN_DAY_9.md) — 9日最低价(前复权)
 - [`$MIN_DAY_90`](MIN_DAY_90.md) — 90日最低价(前复权)
+- [`$MIN_DAY_90_LAST`](MIN_DAY_90_LAST.md) — 90日最低价-最新
 - [`$MIN_WEIGHTED`](MIN_WEIGHTED.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$MLTD`](MLTD.md) — 中长期存款
 - [`$MV`](MV.md) — 市值
@@ -1353,6 +1372,7 @@
 - [`$NR_DAYS_TTM`](NR_DAYS_TTM.md) — TTM应收票据周转天数(D)
 - [`$NTGD`](NTGD.md) — 无形类资产
 - [`$NT_B2`](NT_B2.md) — 归母净利率(B2)
+- [`$NX_PX_AGENCY`](NX_PX_AGENCY.md) — 宁夏电网代购价(元/MWh)
 - [`$N_DY_D`](N_DY_D.md) — 股利支付率修正系数(D)
 - [`$OBIH`](OBIH.md) — 其他业务收入
 - [`$OC_TTM`](OC_TTM.md) — 营业成本(TTM)
@@ -1541,6 +1561,19 @@
 - [`$PE_TTM_DPPR_LAST`](PE_TTM_DPPR_LAST.md) — 扣非市盈率TTM(D)
 - [`$PE_TTM_LAST`](PE_TTM_LAST.md) — PE(TTM)
 - [`$PE_TTM_LIVE`](PE_TTM_LIVE.md) — drop stub
+- [`$PFSC_AQ_CARP`](PFSC_AQ_CARP.md) — 鲤鱼批发均价(元/公斤)
+- [`$PFSC_AQ_CRUCIAN`](PFSC_AQ_CRUCIAN.md) — 鲫鱼批发均价(元/公斤)
+- [`$PFSC_AQ_HAIRTAIL`](PFSC_AQ_HAIRTAIL.md) — 带鱼批发均价(元/公斤)
+- [`$PFSC_AQ_SILVERCARP`](PFSC_AQ_SILVERCARP.md) — 鲢鱼批发均价(元/公斤)
+- [`$PFSC_BEEF`](PFSC_BEEF.md) — 牛肉批发均价(元/公斤)
+- [`$PFSC_CHICKEN`](PFSC_CHICKEN.md) — 鸡肉批发均价(元/公斤)
+- [`$PFSC_EGG`](PFSC_EGG.md) — 鸡蛋批发均价(元/公斤)
+- [`$PFSC_FRUIT6`](PFSC_FRUIT6.md) — 6种水果批发均价(元/公斤)
+- [`$PFSC_INDEX_200`](PFSC_INDEX_200.md) — 农产品批发价格200指数
+- [`$PFSC_INDEX_BASKET`](PFSC_INDEX_BASKET.md) — 菜篮子产品批发价格指数
+- [`$PFSC_MUTTON`](PFSC_MUTTON.md) — 羊肉批发均价(元/公斤)
+- [`$PFSC_PORK`](PFSC_PORK.md) — 猪肉批发均价(元/公斤)
+- [`$PFSC_VEG28`](PFSC_VEG28.md) — 28种蔬菜批发均价(元/公斤)
 - [`$PHONE_SH_APPLE`](PHONE_SH_APPLE.md) — 苹果手机周份额(%)
 - [`$PHONE_SH_HONOR`](PHONE_SH_HONOR.md) — 荣耀手机周份额(%)
 - [`$PHONE_SH_HUAWEI`](PHONE_SH_HUAWEI.md) — 华为手机周份额(%)
@@ -1623,6 +1656,8 @@
 - [`$PRICE_POSITION_10`](PRICE_POSITION_10.md) — 10日价格位置
 - [`$PRICE_POSITION_20`](PRICE_POSITION_20.md) — 20日价格位置
 - [`$PRICE_POSITION_20_LAST`](PRICE_POSITION_20_LAST.md) — 20日价格位置-最新
+- [`$PRICE_POSITION_240`](PRICE_POSITION_240.md) — 240日价格位置
+- [`$PRICE_POSITION_240_LAST`](PRICE_POSITION_240_LAST.md) — 240日价格位置-最新
 - [`$PRICE_POSITION_5`](PRICE_POSITION_5.md) — 5日价格位置
 - [`$PRICE_POSITION_60`](PRICE_POSITION_60.md) — 60日价格位置
 - [`$PRICE_POSITION_60_LAST`](PRICE_POSITION_60_LAST.md) — 60日价格位置-最新
@@ -1657,6 +1692,7 @@
 - [`$PV_NEW_INSTALL`](PV_NEW_INSTALL.md) — 光伏新增并网-纯光伏(千瓦)
 - [`$QFII_HOLD_RATIO`](QFII_HOLD_RATIO.md) — QFII持仓占股本比例
 - [`$QFII_HOLD_RATIO_LAST`](QFII_HOLD_RATIO_LAST.md) — 最新QFII持仓占股本比例
+- [`$QH_PX_AGENCY`](QH_PX_AGENCY.md) — 青海电网代购价(元/MWh)
 - [`$QR_ASSET`](QR_ASSET.md) — 速动资产(亿)
 - [`$QR_MINUS_ASSET`](QR_MINUS_ASSET.md) — 速动扣除资产(亿)
 - [`$QUARTER_AFTER_LAST`](QUARTER_AFTER_LAST.md) — 季度
@@ -1820,6 +1856,7 @@
 - [`$SHIP_BCI_CHG`](SHIP_BCI_CHG.md) — BCI-日环比
 - [`$SHIP_BDI`](SHIP_BDI.md) — BDI 波罗的海干散货指数(点)
 - [`$SHIP_BDI_CHG`](SHIP_BDI_CHG.md) — BDI-日环比
+- [`$SH_PX_AGENCY`](SH_PX_AGENCY.md) — 上海电网代购价(元/MWh)
 - [`$SNX_PX_AGENCY`](SNX_PX_AGENCY.md) — 陕西电网代购价(元/MWh)
 - [`$SOCIAL_SECURITY_HOLD_RATIO`](SOCIAL_SECURITY_HOLD_RATIO.md) — 社保持仓占流通股本比例
 - [`$SOCIAL_SECURITY_HOLD_RATIO_LAST`](SOCIAL_SECURITY_HOLD_RATIO_LAST.md) — 最新社保持仓占流通股本比例
@@ -2060,7 +2097,9 @@
 - [`$WR_30`](WR_30.md) — 30日威廉指标
 - [`$WR_60`](WR_60.md) — 60日威廉指标
 - [`$WR_90`](WR_90.md) — 90日威廉指标
+- [`$XJ_PX_AGENCY`](XJ_PX_AGENCY.md) — 新疆电网代购价(元/MWh)
 - [`$YEARDAY`](YEARDAY.md) — 天(年)
+- [`$ZJ_PX_AGENCY`](ZJ_PX_AGENCY.md) — 浙江电网代购价(元/MWh)
 - [`$_PPE`](_PPE.md) — 固定资产(别名)
 - [`$_PPE_WEIGHTED`](_PPE_WEIGHTED.md) — 加权固定资产(别名)
 - [`$dNT`](dNT.md) — 营业净利率

@@ -1,17 +1,17 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.open-winmale/wmshare",
-  "description": "Python SDK MCP server: offline catalog + 2,990 precomputed A-share/HK/US metrics for AI agents.",
+  "description": "Python SDK MCP server: offline catalog + 3,029 precomputed A-share/HK/US metrics for AI agents.",
   "repository": {
     "url": "https://github.com/open-winmale/wmshare",
     "source": "github"
   },
-  "version": "4.33.0",
+  "version": "4.34.0",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "wmshare",
-      "version": "4.33.0",
+      "version": "4.34.0",
       "transport": {
         "type": "stdio"
       },

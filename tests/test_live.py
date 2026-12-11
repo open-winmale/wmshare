@@ -1178,6 +1178,24 @@ def test_segments_business_and_income(cli):
     assert total == pytest.approx(1.0, abs=0.01), f"主营标签占比求和应≈1，实际 {total}"
 
 
+def test_segments_collection_live(cli):
+    """两源合集（4.34.0 收编）：rows 两源混排、clean 行带 dimension/source，
+    rptdom 行带 domain（ops.product_revenue/cost_analysis），双源同键行带勾稽组。"""
+    card = cli.segments.collection(MAIN)
+    rows = _rows(card.get("rows") or [])
+    assert rows, "茅台两源合集应有行"
+    assert card.get("symbol") == MAIN, "合集应回带 symbol"
+    assert card.get("completeness"), "应带分源覆盖块"
+    srcs = {str(r.get("source") or "") for r in rows}
+    assert "rptdom" in srcs, f"应含 rptdom 源行：{srcs}"
+    assert "clean" in srcs, f"应含 clean 源行：{srcs}"
+    for r in rows:
+        if r.get("dimension"):  # clean 行
+            assert r.get("source"), f"clean 行应带 source：{r}"
+        if r.get("cross_source"):
+            assert r.get("xg"), f"双源同键行应带勾稽组：{r}"
+
+
 def test_segments_region_and_coverage(cli):
     """分地区明细：行带期次锚点、金额元量级；coverage 布尔自洽。
 

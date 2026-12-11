@@ -1703,10 +1703,13 @@ FRIENDLY_INDEX，API.md/api_pack/站点不渲染。本批补齐（核心接口 2
 
 ## `statements` 经营分部合集读面（未收编）
 
-- **segments.collection 两源合集**（scripts 484aab623；skill wm-operating-segments
-  1.3.0 已带同源块）：clean 标准清洗截面 × rptdom 自研结构化并列（源生字段
-  不换算、cross_source/xg 勾稽组）——下一收编批增 `cli.statements.collection`
-  门面（EC 实测 ~10K/股，inline 探针 2026-12-05）。
+- ~~segments.collection 两源合集~~ **已于 4.34.0 收编**：`cli.segments.collection`
+  门面 + fund.segments.yaml 合同（v1.4.0；BACKLOG 原记 statements.collection
+  系笔误——目录 ns 语义归 segments）。EC 实测 600519=10,696/样本 10,631
+  （2026-12-11，中耗档，成本模型实测档已入 _cost_models）。上游无 memo 缓存、
+  逐行 append——上游优化候选（物化两件套），登记不阻塞。
+- **储量域 601088/601899 单位污染修复**（上游提取链 clean-1.12/engine v1.2）
+  生产装配进行中；锚值落库后同步本清单与 LIMITS 残余挂账销账。
 - 储量域 601088/601899 单位污染修复（上游提取链 clean-1.12/engine v1.2）
   生产装配进行中；锚值落库后同步本清单与 LIMITS 残余挂账销账。
 
@@ -1777,6 +1780,39 @@ FRIENDLY_INDEX，API.md/api_pack/站点不渲染。本批补齐（核心接口 2
 | 候选 | 30 天调用证据 | 处置 |
 |---|---|---|
 | 一致预期明细 | `estimates.query_forecast` **6,908 次**（TOP22）；逐券商明细 `query_forecast_detail` 仅 28 次、评级统计 39 次 | **销账**：汇总与明细两面均已覆盖且汇总面高频在用；唯一真缺口=目标价，A股腿源侧无此字段（仅港股链路有）——源侧硬边界不立项 |
-| ④附注明细 | `rptdom.note_index` 119 / `notes_for` 108 / `note_stmt_values` 6 | **维持排 P0 后**：已三形态暴露（附注三函数 + statements.notes/notes_index/policies + 科目码目录），有真实但温和的用量；剩余工作=下游 26 域白名单中 10 个 notes.* 域扩展评估（注册表共 57 notes 域）+ units/ranges/checks 合同化 |
+| ④附注明细 | `rptdom.note_index` 119 / `notes_for` 108 / `note_stmt_values` 6 | **维持排 P0 后**：已三形态暴露（附注三函数 + statements.notes/notes_index/policies + 科目码目录），有真实但温和的用量；剩余工作=下游 26 域白名单中 **11 个 notes.\* 域**扩展评估（2026-12-11 OPS_TBL 实数，原记 10 系笔误；注册表共 57 notes 域）+ units/ranges/checks 合同化——**合同化已 4.34.0 落**（动态列单位随 columns 运行时自描述=契约本体，静态 field_units/checks 不适用系记录过的设计决定；executives remuneration=万元特例已显式声明进 fund.statements.yaml notes） |
 | ESG | 无接口无调用 | **挂起**：上游无评分源（仅年报 ESG 章节表级原文 + ESG 主题指数行情 + 碳价序列）；重开条件=工单/群反馈点名或授权落地 |
 | 股份冻结 | 无接口无调用 | **挂起**：上游零采集；原料在公告流（标题正则可抽冻结事件，day_events 打标已有同款先例）或质押域相邻扩展；重开条件同上 |
+
+### 「容易增加」盘点（2026-12-11 三代理三仓实证；用户拍板：零采集补口批已随 4.34.0 落，其余登记待排）
+
+**已随 4.34.0 落地**：电价 14 省代购价码（BJ/GS/GX/GZ/HA/HN/HL/JL/JS/NX/QH/SH/XJ/ZJ_PX_AGENCY，
+山东 sd/云南 yn 采集配置在册但**清洗档未落库**——xs --remote store.get 实证 nil，数据到位后补注册）；
+CCTD 动力煤现货 $CCTD_SPOT（5500K 元/吨日频；fut_settle 语义未证不上码）；农产品批发价日报
+$PFSC_* 13 码（农业农村部口径，元/公斤日频）；segments.collection 收编（见上节）；
+notes 白名单 11 域合同化落点声明（executives 万元特例显式化）。
+
+**剔除与实证归因**：
+- **postalupu 万国邮联**：airflow 配置在册但 `cn.postalupu.LIST.global` 生产库 **0 文档**
+  （mongosh 实证）——limitlist「采集配置≠实有数据」同款；重开条件=采集验证回补。
+- **sw.metric_* 四面**（Dream 99c45fe3 行业指标历史库）：维持 DEFERRED，硬前置=**上游回填未执行**
+  （现库仅 ~30 天，2026-10-29 起，API 文档宣称 2016 起不实）；selector.store 授权疑漏抄已被
+  上游 4ea1930f 修复；回填后按 catalog→cross→series→series_many 专批收编。
+- **alert.xs 企微告警 5 函数 / KlineLiveFetch*+MoneyflowLiveFetchLast 4 函数**：无 xs:catalog
+  注解→不进 inventory→DEFERRED/INTERNAL_HELPERS 两账本 stale 语义强制 ⊆ inventory，
+  **登记即红**；门禁对其天然不可见、无账面缺口，维持现状（若上游补注解再走三选一）。
+- **pdf_doc.locate_multi**：维持 DEFERRED；同族 locate 已判 internal，大概率跟随 internal 一行迁移。
+
+**T1 模板收编池**（读链模板同形、每面≈一对 query/fmt+域条目+EC 实测）：
+moneyflow 情报 7 变体（沪深港通/THS/DC/概念/行业/大盘资金流，`cn_moneyflowhsgt/ths/dc/cntths/indths/inddc/mktdc`
+清洗族在库、sys 全仓零读面；moneyflow.store_query+market.moneyflow.yaml 同形模板）；
+thbj 同行比较 4 族（成长性/杜邦/估值/市场表现，`cn_stock_thbj_*`，equity FAM 模板）；
+intel LIST 族补「名单面+时序面」变体（avc/chinaiol/nevw/nevm/cpca_top/phone_share 六面只有按名取值）。
+
+**T2 中成本池**：textgov 官方文本（text 模块模板）、jd_liquor 京东白酒零售指数、xingtun 鑫椤锂电、
+msy 钛媒体 TMT 周报、futures_basic 合约元数据（乘数/保证金，deriv 域自然补充）、
+statements.ops 多票变体（行业普查场景，EC 按票计价需先 probe）。
+
+**T3 大体量/待圈定池**：海关镜像+comtrade 13 族（数据被指标链验证可用，需从 assets 海关镜像
+移植归一化成 sys 读模块）、USGS 矿产 8 族、碳价 CEA/到岸价 CLD（ESG 重开切入点）——
+量价行业范围仍待用户圈定后一并评估。

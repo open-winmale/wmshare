@@ -1,6 +1,6 @@
 # wmshare
 
-> 覆盖 A 股、港股、美股的 Python 财经数据 SDK：36 个数据域、462 个底层函数、2990 个指标码、256 个核心接口 + 24 个组合接口（共 280 个 friendly API）。BSD-3-Clause 开源；取数需开放平台凭证（环境变量 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。
+> 覆盖 A 股、港股、美股的 Python 财经数据 SDK：36 个数据域、463 个底层函数、3029 个指标码、257 个核心接口 + 24 个组合接口（共 281 个 friendly API）。BSD-3-Clause 开源；取数需开放平台凭证（环境变量 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。
 
 ## Docs
 
@@ -12,7 +12,7 @@
 - [指标库 INDICATORS](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/INDICATORS.md)：全量指标码按族导航——命名语法、11 组精选口径、死码清单与场景速查（先查码，禁止自算已有指标）
 - [指标单页索引](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/indicators/README.md)：逐码一页（类型/市场/单位/取数示例），长尾检索与 AI 引用入口
 - [AI 用法](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)：MCP server、skill、文档上下文与报错驱动的 Agent 接入路径
-- [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)：256 个核心接口 + 24 个组合接口的参数 / 返回 / 单位口径（字段字典 [fields.json](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/fields.json)）
+- [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)：257 个核心接口 + 24 个组合接口的参数 / 返回 / 单位口径（字段字典 [fields.json](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/fields.json)）
 - [限制与配额](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/LIMITS.md)：单次/批量/限流/重试硬限制、先估后取（`cli.cost_estimate`）与取数配方
 - [错误码](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/ERRORS.md)：异常层级 + 全部 `code`（含义/可重试/处理）
 - [数据日历](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/DATA_CALENDAR.md)：各数据集更新频率与过期阈值；[兼容政策](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/COMPATIBILITY.md)：弃用窗口与迁移表
@@ -73,7 +73,7 @@
 
 9 章 × 章内业务类目；接口级唯一归属（同命名空间可跨类目），与 [API.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md) 章节分节同源。
 
-- **财务数据**（48）：三大报表(8) · 财务指标(5) · 估值(4) · 分红派息(16) · 经营分部(6) · 业绩预告(6) · 数据覆盖与发现(3)
+- **财务数据**（49）：三大报表(8) · 财务指标(5) · 估值(4) · 分红派息(16) · 经营分部(7) · 业绩预告(6) · 数据覆盖与发现(3)
 - **股本股东**（45）：股本与质押(12) · 股东增减持(5) · 解禁与回购(6) · 机构与北向持仓(4) · 公司投资与合同(6) · 并购与重大事项(5) · 高管与员工(2) · 融资事件(3) · 契约套利(2)
 - **A股数据**（68）：行情与快照(16) · 条件选股与回测(10) · 个股资料(5) · 资金流向(9) · 融资融券(4) · 龙虎榜与大宗交易(6) · 市场广度与情绪(10) · 板块与概念(5) · 日历与参考(3)
 - **公告与研报**（27）：公告(11) · 披露文件与财报原文(8) · 盈利预测与研报(4) · 语料源(4)
@@ -269,5 +269,5 @@
 
 - [openapi.json](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/openapi.json)：OpenAPI 3.1 机器可读合同
 - [llms-full.txt](https://raw.githubusercontent.com/open-winmale/wmshare/main/llms-full.txt)：本页所列文档拼接（接口章节全文；API 全量函数附录与指标库全文未内联，按需查原文）
-- 指标库全文约 220 KiB **未内联**进 llms-full.txt：头部只给指标族摘要，全量指标码按 [INDICATORS](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/INDICATORS.md) 取原文
+- 指标库全文约 224 KiB **未内联**进 llms-full.txt：头部只给指标族摘要，全量指标码按 [INDICATORS](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/INDICATORS.md) 取原文
 - [CONTRIBUTING](https://raw.githubusercontent.com/open-winmale/wmshare/main/CONTRIBUTING.md)：贡献门禁与内容规范

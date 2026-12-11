@@ -125,6 +125,10 @@ METHOD_EXAMPLE_VALUES = {
     # 返回新→旧，limit 40 时样本尾部截断仍落在最新报告期附近
     ("equity", "query_institution_detail"): {"_symbol": '"600900"', "limit": "40", "_skip": ("begin", "end")},
     ("equity", "query_institution_summary"): {"limit": "3"},
+    # 经营分部两源合集（4.34.0 收编）：茅台双源最全（clean 四维 + rptdom 年报
+    # 结构化）；years 不下发=最新一期，limit 10 兼顾行覆盖与样本体积。
+    # 中耗档 ≈10.7K EC/股（2026-12-11 探针），上游无缓存。
+    ("segments", "collection"): {"_symbol": '"600519"', "limit": "10", "_skip": ("years",)},
     # 事件型披露面：茅台无质押/解禁/回购明细/担保/诉讼，改用有真实记录的蓝筹标的
     ("equity", "query_pledge_detail"): {"_symbol": '"600031"', "limit": "10"},
     ("equity", "query_release"): {"_symbol": '"000333"', "limit": "10"},

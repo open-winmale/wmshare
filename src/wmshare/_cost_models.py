@@ -656,6 +656,13 @@ def _cost_chain_2(name: str, p: dict[str, Any], out: dict[str, Any], *,
                    note="单票×单维×11 期：冷态实测 7,918~21,814 EC、复跑缓存 "
                         "828~1,357 EC（2026-12-08 生产 probe）；n 与行数近似线性，"
                         "raw 兜底期成本高于 clean；空维票 ≈152 EC")
+    elif name == "segments.collection":
+        # 2026-12-11 生产实测（600519，limit=8/最新一期）：10,696 EC——中耗档。
+        # 上游无 memo 缓存，复跑同价；years 多期与 limit 放大近似线性。
+        out.update(ec_lo=5_000, ec_hi=25_000, model="measured",
+                   note="单票两源合集：600519 实测 10,696 EC（2026-12-11 probe）；"
+                        "clean 每维截断 ≤30、rptdom years 多期近似线性放大；"
+                        "上游无缓存复跑同价")
     elif name in {"board.moneyflow", "board.moneyflow_last"}:
         # 实测（2026-11-23 live，limit=20）：ths_concept 冷 16,137 → 热 185；
         # dc 冷 53,663 → 热 185（整档行数与冷态成本成正比）。

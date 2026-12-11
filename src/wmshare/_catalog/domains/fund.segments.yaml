@@ -1,5 +1,5 @@
 id: fund.segments
-version: 1.3.0
+version: 1.4.0
 cn: 经营分部
 kind: raw
 category: fundamentals
@@ -153,6 +153,63 @@ functions:
               - {name: region, type: string, cn: 地区维来源, optional: true}
     example: 'segments.snapshot("600519", {})'
     ranges: {tr: [-1.0e+13, 1.0e+13], cost: [-1.0e+13, 1.0e+13], margin: [-10, 10], ratio: [0, 1], pct: [0, 1], yoy: [-1, 100]}
+  - name: segments.collection
+    when_to_use:
+      - "分部两源对拍：清洗截面与年报原文结构化并列"
+      - "经营分部一页卡（双源勾稽 cross_source/xg）"
+      - "看同一分部在两源下的口径差异"
+      - "多期年报分部（product_revenue/cost_analysis）并列最新截面"
+    boundary: "rows 为**两源混排行**：clean 行（dimension/source/period/name +
+      tr/tr_text/cost/margin/ratio，元/小数）× rptdom 行（domain=ops.product_revenue/
+      ops.cost_analysis，revenue/cost=元、gross_margin=百分数形态、溯源 _src）——
+      源生字段不换算不重名，同名键两源口径以 source 列区分；双源同键行带
+      cross_source=true 与勾稽组 xg。要清洗口径单源用 snapshot/history；
+      非年报多期并列（单维序列）用 history。实测成本 ≈10.7K EC/股（2026-12-11
+      600519 探针），无缓存复跑同价。"
+    cn: 经营分部两源合集
+    kind: raw
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true}
+      - {name: opts, type: object, required: false, desc: '{limit: clean 每维截断（默认 8 上限 30）, years: rptdom 多期年份 ARR（缺省最新一期）}'}
+    field_units: {tr: 元, cost: 元, margin: 小数, ratio: 小数}
+    returns:
+      desc: 'MAP · {symbol, rows, sources, completeness, note}'
+      shape:
+        kind: object
+        cn: 两源合集
+        fields:
+          - {name: symbol, type: string, cn: 股票代码}
+          - name: rows
+            type: array
+            cn: 合集行（两源混排；固定键如下，其余为源生字段容器——rptdom 行键随
+              domain 不同，不逐键枚举）
+            items:
+              kind: object
+              cn: 合集行
+              fields:
+                - {name: source, type: string, cn: 源（clean/rptdom 管线名）, optional: true}
+                - {name: dimension, type: string, cn: clean 行维度, optional: true}
+                - {name: domain, type: string, cn: rptdom 行域（ops.product_revenue/ops.cost_analysis）, optional: true}
+                - {name: period, type: string, cn: 报告期, optional: true}
+                - {name: name, type: string, cn: 分部名称, optional: true}
+                - {name: tr, type: float64, cn: 收入（元）, optional: true}
+                - {name: tr_text, type: string, cn: 收入展示串, optional: true}
+                - {name: cost, type: float64, cn: 成本（元）, optional: true}
+                - {name: margin, type: float64, cn: 毛利率（小数）, optional: true}
+                - {name: ratio, type: float64, cn: 占比（小数）, optional: true}
+                - {name: cross_source, type: bool, cn: 双源同键行, optional: true}
+                - {name: xg, type: string, cn: 勾稽组标识, optional: true}
+          - name: sources
+            type: object
+            cn: 两源 as-of 与管线声明
+            optional: true
+          - name: completeness
+            type: object
+            cn: 分源覆盖（clean 四维布尔/rptdom 行数）
+            optional: true
+          - {name: note, type: string, cn: 口径声明, optional: true}
+    example: 'segments.collection("600519")'
   - name: segments.coverage
     when_to_use:
       - "这家公司分部披露了哪些维度"

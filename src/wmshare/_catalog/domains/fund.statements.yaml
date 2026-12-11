@@ -1,5 +1,5 @@
 id: fund.statements
-version: 1.9.0
+version: 1.10.0
 cn: 财务报表
 kind: raw
 category: fundamentals
@@ -301,6 +301,14 @@ functions:
       '单位口径：金额=元、重量族=吨（万吨/亿吨列头内嵌自动换算）、率=原生
       百分数形态；列 unit 是族键——储量域单位元数据被污染的表整表诚实 0 行
       （数据面缺口登记，勿当 0 消费）',
+      '**notes.* 附注域 11 个在册**（2026-12-11 OPS_TBL 实数）：inventory 存货 /
+      top5_customers / top5_suppliers / related_party / subsidiaries / audit_fees /
+      staff / dividend / expense_detail / executives / cf_supplementary；业务列
+      单位随 columns 目录运行时自描述（静态 field_units/checks 不适用——动态列
+      契约即列目录本身，这是记录过的设计决定）',
+      '**单位特例：notes.executives 的 remuneration 列=万元**（装配器元→万元
+      量级归一，schema 口径），是全部经营域里唯一非元金额列——消费时一律以
+      columns.unit 为准，勿按域默认元换算',
       '空态合同：域未投影/无行时返回 {error: NO_ROWS, ...} 诚实空态，不是
       异常；比较期（comparative）行已剔除；scope="母公司" 只显式过滤口径列，
       母公司 nil 行保留',

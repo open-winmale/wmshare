@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——462 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——463 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -3501,6 +3501,36 @@ class SegmentsApi(_Api):
         时先查这里。仅 A 股（定期报告分部披露）。
         """
         return self._c.call("segments.list_sas", sym=symbol)
+
+    def collection(self, symbol: str, limit: int = 8,
+                   years: Sequence[int] | None = None) -> Any:
+        """两源合集：clean 清洗截面 × rptdom 多期并列 → dict。
+
+        分部口径对拍/一页卡场景：一次请求并列返回平台清洗截面（按维度
+        截断）与年报自研结构化（多期 product_revenue/cost_analysis）——
+        ``rows`` 为**两源混排行**，固定键 ``dimension/source/period/name +
+        tr/tr_text/cost/margin/ratio``（clean，元/小数）与 rptdom 源生键
+        （revenue/cost=元、``gross_margin``=百分数形态，溯源 ``_src``），其余
+        字段随源生行容器化给出、**不换算不重名**；同名分部在两源都有时行带
+        ``cross_source=true`` 与勾稽组 ``xg``（勾稽列见行）。返回还带
+        ``sources``（两源 as-of 与管线声明）、``completeness``（分源覆盖）
+        与 ``note``（口径声明）。清洗口径单源视图用 ``snapshot()``
+        / ``history()``；多期并列由 ``years`` 控制。实测 ≈10.7K EC/股
+        （2026-12-11 600519 探针），上游无缓存、复跑同价，批跑前先估总量。
+
+        :param symbol: 6 位裸码（A 股定期报告分部披露）。
+        :param limit: clean 每维截断行数，1–30，缺省 8。
+        :param years: rptdom 多期年份列表（如 ``[2023, 2024, 2025]``）；
+            缺省仅最新一期。
+        """
+        if not 1 <= int(limit) <= 30:
+            raise UsageError(
+                f"limit 只支持 1–30（clean 每维截断帽），收到 {limit!r}",
+                code="params") from None
+        if years is not None:
+            years = [int(y) for y in years]
+        return _out(self._c.call("segments.collection", sym=symbol,
+                                 opts={"limit": int(limit), "years": years}))
 
     def history(self, symbol: str, dimension: str = "business", n: int = 11,
                 years: Sequence[int] | None = None, sampling: str = "annual",
@@ -8113,6 +8143,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("fundamentals", "segments", "snapshot", "分部截面快照", "segments.snapshot"),
     ("fundamentals", "segments", "coverage", "分部披露覆盖度", "segments.coverage"),
     ("fundamentals", "segments", "periods", "分部可用报告期", "segments.list_sas"),
+    ("fundamentals", "segments", "collection", "分部两源合集", "segments.collection"),
     ("fundamentals", "segments", "history", "分部多期序列", "segments.history"),
     ("fundamentals", "valuation", "hist_stats", "估值历史统计", "组合接口（宿主 HIST_STATS）"),
     ("fundamentals", "valuation", "daily_basic", "个股每日估值序列",
@@ -8499,6 +8530,7 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("segments", "snapshot"): "经营分部",
     ("segments", "coverage"): "经营分部",
     ("segments", "periods"): "经营分部",
+    ("segments", "collection"): "经营分部",
     ("segments", "history"): "经营分部",
     ("statements", "ops"): "经营分部",
     ("statements", "ops_domains"): "经营分部",

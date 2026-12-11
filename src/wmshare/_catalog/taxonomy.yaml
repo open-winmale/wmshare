@@ -205,6 +205,7 @@ unit_unknown_allowlist:
   "$ID_HOLDERNUM_HOLDER_TOTAL": "持股人总数（万），上游万元口径未登记换算"
   "$INDEX_VOLUME_DAY": "指数成交量，上游 kline volume 为手，台账未登记换算"
   "$INDEX_VOLUME_LAST": "指数最新成交量，上游 kline volume 为手，台账未登记换算"
+  "$KLINE_BARS_240": "并发批新增 240 分钟 K 线衍生码，单位未声明（2026-12-11 目录再生成时发现，上游 6fedc4e1d 后续提交带入）"
   "$INDEX_VOLUME_WEEK": "指数周成交量，上游 kline volume 为手，台账未登记换算"
   "$INDEX_VOL_SUM_3": "3日成交量，上游 kline volume 为手，台账未登记换算"
   "$INDEX_VOL_SUM_5": "5日成交量，上游 kline volume 为手，台账未登记换算"

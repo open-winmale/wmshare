@@ -1,21 +1,21 @@
 {
   "schema_version": 1,
-  "upstream_rev": "89b80782",
+  "upstream_rev": "d094f0d8",
   "taxonomy_version": "2026-11-24",
   "stats": {
-    "count": 2990,
-    "other": 0.007023,
+    "count": 3029,
+    "other": 0.006933,
     "caliber_unknown": 0.0,
-    "unit_unknown": 0.019064,
+    "unit_unknown": 0.019148,
     "dead": 20,
     "scopes": {
       "cbond": 24,
       "futures": 27,
       "index": 125,
       "industry": 525,
-      "macro": 409,
+      "macro": 437,
       "screener": 86,
-      "stock": 1794
+      "stock": 1805
     },
     "topics": {
       "cashflow": 78,
@@ -24,12 +24,12 @@
       "efficiency": 107,
       "estimates": 26,
       "growth": 251,
-      "macro": 409,
+      "macro": 437,
       "other": 21,
       "ownership": 144,
       "profile": 169,
       "profitability": 199,
-      "quote": 488,
+      "quote": 499,
       "scale": 261,
       "screener": 86,
       "solvency": 74,
@@ -39,12 +39,12 @@
     },
     "periods": {
       "annual": 1,
-      "daily": 78,
+      "daily": 86,
       "latest_report": 1011,
-      "monthly": 407,
+      "monthly": 435,
       "multi_year": 458,
       "quarterly": 2,
-      "snapshot": 726,
+      "snapshot": 729,
       "ttm": 307
     },
     "windows": {
@@ -53,7 +53,7 @@
       "3q": 64,
       "3y": 200,
       "5y": 132,
-      "none": 2441,
+      "none": 2480,
       "ytd": 14
     },
     "unit_kinds": {
@@ -61,15 +61,15 @@
       "count": 29,
       "days": 70,
       "index_point": 167,
-      "money": 792,
+      "money": 818,
       "multiple": 106,
       "per_share": 50,
       "percentile": 55,
-      "price": 148,
+      "price": 160,
       "ratio": 1081,
       "shares": 27,
       "text": 285,
-      "unknown": 57,
+      "unknown": 58,
       "usd_amount": 6
     }
   },
@@ -1080,6 +1080,16 @@
     },
     {
       "code": "$BJ_GJ1573",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$BJ_PX_AGENCY",
       "scope": "macro",
       "topic": "macro",
       "period": "monthly",
@@ -2762,6 +2772,16 @@
       "window": "none",
       "caliber": [],
       "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$CCTD_SPOT",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
       "status": "active"
     },
     {
@@ -10871,6 +10891,16 @@
       "status": "active"
     },
     {
+      "code": "$GS_PX_AGENCY",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
       "code": "$GUARANTEE_CURRENCY",
       "scope": "stock",
       "topic": "ownership",
@@ -11041,6 +11071,26 @@
       "status": "active"
     },
     {
+      "code": "$GX_PX_AGENCY",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$GZ_PX_AGENCY",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
       "code": "$HAS_BUYBACK_1M",
       "scope": "stock",
       "topic": "statements",
@@ -11151,6 +11201,16 @@
       "status": "active"
     },
     {
+      "code": "$HA_PX_AGENCY",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
       "code": "$HEAVY_ASSET",
       "scope": "stock",
       "topic": "scale",
@@ -11224,6 +11284,26 @@
         "unadjusted"
       ],
       "unit_kind": "price",
+      "status": "active"
+    },
+    {
+      "code": "$HL_PX_AGENCY",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$HN_PX_AGENCY",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
       "status": "active"
     },
     {
@@ -17754,6 +17834,16 @@
       "status": "active"
     },
     {
+      "code": "$JL_PX_AGENCY",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
       "code": "$JOB_ADD",
       "scope": "macro",
       "topic": "macro",
@@ -17771,6 +17861,16 @@
       "window": "none",
       "caliber": [],
       "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$JS_PX_AGENCY",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
       "status": "active"
     },
     {
@@ -17905,6 +18005,16 @@
     },
     {
       "code": "$KLINE20_TECH_LAST",
+      "scope": "stock",
+      "topic": "quote",
+      "period": "snapshot",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "unknown",
+      "status": "active"
+    },
+    {
+      "code": "$KLINE_BARS_240",
       "scope": "stock",
       "topic": "quote",
       "period": "snapshot",
@@ -19142,6 +19252,16 @@
       "status": "active"
     },
     {
+      "code": "$MAX_DAY_20_LAST",
+      "scope": "stock",
+      "topic": "quote",
+      "period": "daily",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "price",
+      "status": "active"
+    },
+    {
       "code": "$MAX_DAY_240",
       "scope": "stock",
       "topic": "quote",
@@ -19150,6 +19270,16 @@
       "caliber": [
         "adjusted"
       ],
+      "unit_kind": "price",
+      "status": "active"
+    },
+    {
+      "code": "$MAX_DAY_240_LAST",
+      "scope": "stock",
+      "topic": "quote",
+      "period": "daily",
+      "window": "none",
+      "caliber": [],
       "unit_kind": "price",
       "status": "active"
     },
@@ -19202,6 +19332,16 @@
       "status": "active"
     },
     {
+      "code": "$MAX_DAY_60_LAST",
+      "scope": "stock",
+      "topic": "quote",
+      "period": "daily",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "price",
+      "status": "active"
+    },
+    {
       "code": "$MAX_DAY_9",
       "scope": "stock",
       "topic": "quote",
@@ -19222,6 +19362,16 @@
       "caliber": [
         "adjusted"
       ],
+      "unit_kind": "price",
+      "status": "active"
+    },
+    {
+      "code": "$MAX_DAY_90_LAST",
+      "scope": "stock",
+      "topic": "quote",
+      "period": "daily",
+      "window": "none",
+      "caliber": [],
       "unit_kind": "price",
       "status": "active"
     },
@@ -19878,6 +20028,16 @@
       "status": "active"
     },
     {
+      "code": "$MIN_DAY_20_LAST",
+      "scope": "stock",
+      "topic": "quote",
+      "period": "daily",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "price",
+      "status": "active"
+    },
+    {
       "code": "$MIN_DAY_240",
       "scope": "stock",
       "topic": "quote",
@@ -19886,6 +20046,16 @@
       "caliber": [
         "adjusted"
       ],
+      "unit_kind": "price",
+      "status": "active"
+    },
+    {
+      "code": "$MIN_DAY_240_LAST",
+      "scope": "stock",
+      "topic": "quote",
+      "period": "daily",
+      "window": "none",
+      "caliber": [],
       "unit_kind": "price",
       "status": "active"
     },
@@ -19938,6 +20108,16 @@
       "status": "active"
     },
     {
+      "code": "$MIN_DAY_60_LAST",
+      "scope": "stock",
+      "topic": "quote",
+      "period": "daily",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "price",
+      "status": "active"
+    },
+    {
       "code": "$MIN_DAY_9",
       "scope": "stock",
       "topic": "quote",
@@ -19958,6 +20138,16 @@
       "caliber": [
         "adjusted"
       ],
+      "unit_kind": "price",
+      "status": "active"
+    },
+    {
+      "code": "$MIN_DAY_90_LAST",
+      "scope": "stock",
+      "topic": "quote",
+      "period": "daily",
+      "window": "none",
+      "caliber": [],
       "unit_kind": "price",
       "status": "active"
     },
@@ -22786,6 +22976,16 @@
       "status": "active"
     },
     {
+      "code": "$NX_PX_AGENCY",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
       "code": "$N_DY_D",
       "scope": "stock",
       "topic": "dividend",
@@ -24688,6 +24888,136 @@
       "status": "dead"
     },
     {
+      "code": "$PFSC_AQ_CARP",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$PFSC_AQ_CRUCIAN",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$PFSC_AQ_HAIRTAIL",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$PFSC_AQ_SILVERCARP",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$PFSC_BEEF",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$PFSC_CHICKEN",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$PFSC_EGG",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$PFSC_FRUIT6",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$PFSC_INDEX_200",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "price",
+      "status": "active"
+    },
+    {
+      "code": "$PFSC_INDEX_BASKET",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "price",
+      "status": "active"
+    },
+    {
+      "code": "$PFSC_MUTTON",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$PFSC_PORK",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$PFSC_VEG28",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
       "code": "$PHONE_SH_APPLE",
       "scope": "macro",
       "topic": "macro",
@@ -25772,6 +26102,26 @@
       "status": "active"
     },
     {
+      "code": "$PRICE_POSITION_240",
+      "scope": "stock",
+      "topic": "quote",
+      "period": "snapshot",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "price",
+      "status": "active"
+    },
+    {
+      "code": "$PRICE_POSITION_240_LAST",
+      "scope": "stock",
+      "topic": "quote",
+      "period": "snapshot",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "price",
+      "status": "active"
+    },
+    {
       "code": "$PRICE_POSITION_5",
       "scope": "stock",
       "topic": "quote",
@@ -26115,6 +26465,16 @@
       "window": "none",
       "caliber": [],
       "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$QH_PX_AGENCY",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
       "status": "active"
     },
     {
@@ -27801,6 +28161,16 @@
       "window": "none",
       "caliber": [],
       "unit_kind": "index_point",
+      "status": "active"
+    },
+    {
+      "code": "$SH_PX_AGENCY",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
       "status": "active"
     },
     {
@@ -30465,6 +30835,16 @@
       "status": "active"
     },
     {
+      "code": "$XJ_PX_AGENCY",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
       "code": "$YEARDAY",
       "scope": "stock",
       "topic": "profile",
@@ -30472,6 +30852,16 @@
       "window": "none",
       "caliber": [],
       "unit_kind": "text",
+      "status": "active"
+    },
+    {
+      "code": "$ZJ_PX_AGENCY",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
       "status": "active"
     },
     {

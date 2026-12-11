@@ -9,6 +9,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.34.0] - 2026-12-11
+
+**Minor：经营分部两源合集收编 + 宏观量价 28 码补口（电价 14 省/CCTD/农产品批发价）**
+
+### Added
+
+- **`cli.segments.collection` 经营分部两源合集**：clean 标准清洗截面 × rptdom
+  年报自研结构化并列——`rows` 两源混排（源生字段不换算不重名），双源同键行带
+  `cross_source`/`xg` 勾稽组；`sources`/`completeness`/`note` 自说明。
+  实测 ≈10.7K EC/股（2026-12-11 probe，中耗档，成本模型实测档已入
+  `estimate_cost`）；`limit` 1–30、`years` 多期显式。
+- **电网代购价新增 14 省**：`$BJ/GS/GX/GZ/HA/HN/HL/JL/JS/NX/QH/SH/XJ/ZJ_PX_AGENCY`
+  （元/MWh，月频）——清洗档在库经真实引擎实证；山东/云南配置在册但清洗档
+  未落库，如实不注册（数据到位后补）。
+- **`$CCTD_SPOT`** CCTD 动力煤现货价 5500K（元/吨，日频）。
+- **农产品批发价日报 `$PFSC_*` 13 码**：猪/牛/羊/蛋/鸡/28 蔬/6 果/四水产均价
+  （元/公斤）+ 农产品批发价格 200 指数 + 菜篮子指数（日频）。
+
+### Changed
+
+- **notes 白名单域合同化落点声明**（fund.statements v1.10.0）：OPS_TBL 实数
+  **11 个 notes.* 域**（原记 10 系笔误）；动态列单位随 columns 目录运行时
+  自描述=契约本体；**`notes.executives` 的 `remuneration` 列=万元**（装配器
+  元→万元归一，全经营域唯一非元金额列）显式入 notes。
+- 上游 macro 域单测同车（精确表优先于 BJ_ 前缀回归 + 新码解析 + 采样频率
+  声明）；metric-memo-catalog 同批再生成（2990→3029 码）。
+- 「容易增加」盘点结论登记 BACKLOG（T1/T2/T3 池 + postalupu 库空/山东云南
+  清洗档未落剔除归因 + sw.metric 等回填维持 DEFERRED）。
+
 ## [4.33.0] - 2026-12-11
 
 **Minor：机构持股明细补基金维度两键（fund_code / netvalue_ratio）**

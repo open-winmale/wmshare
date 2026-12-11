@@ -7,9 +7,9 @@ def test_load_and_stats():
     cat = load()
     s = cat.stats()
     assert s["domains"] == 36, s  # +market.limitlist（涨跌停/炸板榜，4.30.0）；+fund.financing（融资事件，4.29.0）先例
-    assert s["functions"] == 462, s  # 4.31.0 -1（moneyflow.query_valid 移除）；4.30.0 +3（limitlist）
-    assert s["raw"] == 352 and s["computed"] == 110, s  # 4.31.0 -1 raw（moneyflow.query_valid）；4.30.0 +3 raw（limitlist）  # 4.26.2 +2 raw（席位）；4.25.0 收缩 -3；4.18.0 +coverage（raw）；+公司投资/合同 6 读面 + 6 fmt；+industry 五面全 computed；+segments.history
-    assert s["metric_catalog_total"] == 2990, s  # 2983→2990：上游 catalog 2026-11-30 refresh（显示名批连带积压补账）
+    assert s["functions"] == 463, s  # 4.34.0 +1（segments.collection 收编迁出 INTERNAL_HELPERS）；4.31.0 -1（moneyflow.query_valid 移除）；4.30.0 +3（limitlist）
+    assert s["raw"] == 353 and s["computed"] == 110, s  # 4.34.0 +1 raw（segments.collection）；4.31.0 -1 raw（moneyflow.query_valid）；4.30.0 +3 raw（limitlist）  # 4.26.2 +2 raw（席位）；4.25.0 收缩 -3；4.18.0 +coverage（raw）；+公司投资/合同 6 读面 + 6 fmt；+industry 五面全 computed；+segments.history
+    assert s["metric_catalog_total"] == 3029, s  # 2990→3029：4.34.0 电价 14 省/CCTD/PFSC 28 码 + 并发批 11 码（目录 2026-12-11 refresh）
     assert s["upstream_rev"], "inventory 应锚定 upstream rev"
 
 
