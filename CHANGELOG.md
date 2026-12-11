@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.35.1] - 2026-12-11
+
+**补丁：README 档位节去重精简（机制说明下沉 LIMITS.md）**
+
+### Changed
+
+- README「账号档位与权益」节精简：删掉与 `docs/LIMITS.md` 重复的三段说明
+  （双产品线引语、`wm_open_*` 自建应用钱包、会员 ≠ 充 EC）——同一件事在公开面
+  只说一处，README 只留四行档位对照表 + 匿名边界 + 默认 AppID 一句 + 权威入口。
+  机制口径未丢：`docs/LIMITS.md` 完整保留默认应用 vs 自建应用、会员 vs 充 EC、
+  三个钱包不互通、单次算力上限四条。
+- 守卫测试同步收口：`test_readme_tier_links_are_authoritative` 的机制词检查改为
+  「README 或 `docs/LIMITS.md` 至少一处在讲」（防的是机制从公开面彻底消失，
+  不是逼 README 复述）；`test_readme_tier_table_separates_api_from_pages` 相应
+  只保留 README 内确有落点的三个词。零代码与接口行为变化。
+
 ## [4.35.0] - 2026-12-11
 
 **Minor：行业情报 LIST 族名单面 + 时序面（`macro.intel_list` / `macro.intel_series`）**

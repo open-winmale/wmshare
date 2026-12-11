@@ -8,6 +8,15 @@
     <lastBuildDate>Fri, 11 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.35.1 (2026-12-11)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.35.1</link>
+      <guid isPermaLink="false">wmshare:4.35.1</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Changed
+- README「账号档位与权益」节精简：删掉与 `docs/LIMITS.md` 重复的三段说明 （双产品线引语、`wm_open_*` 自建应用钱包、会员 ≠ 充 EC）——同一件事在公开面 只说一处，README 只留四行档位对照表 + 匿名边界 + 默认 AppID 一句 + 权威入口。 机制口径未丢：`docs/LIMITS.md` 完整保留默认应用 vs 自建应用、会员 vs 充 EC、 三个钱包不互通、单次算力上限四条。
+- 守卫测试同步收口：`test_readme_tier_links_are_authoritative` 的机制词检查改为 「README 或 `docs/LIMITS.md` 至少一处在讲」（防的是机制从公开面彻底消失， 不是逼 README 复述）；`test_readme_tier_table_separates_api_from_pages` 相应 只保留 README 内确有落点的三个词。零代码与接口行为变化。</description>
+    </item>
+    <item>
       <title>wmshare 4.35.0 (2026-12-11)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.35.0</link>
       <guid isPermaLink="false">wmshare:4.35.0</guid>
@@ -300,28 +309,6 @@ Fixed
 
 Changed
 - 上述 7 个接口实拍样本重拍（shape_fp 更新）；`board.concept_members` / `equity.query_hgt` 的 legacy 样本欠账销账，allowlist 减 2。</description>
-    </item>
-    <item>
-      <title>wmshare 4.24.0 (2026-12-08)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.24.0</link>
-      <guid isPermaLink="false">wmshare:4.24.0</guid>
-      <pubDate>Tue, 08 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **`segments.history`** 分部多期序列：business/products/region 三维 × clean/raw 双源，行带 `period`/`end_date`/`report_type`/`dimension`/`source` 判别列与 `total`（占比分母）；期次升序、期内收入降序；`n`(1–28)/`years` 显式/`sampling`/ `limit`（按期截断）。冷态 7,918~21,814 EC、同 asof 复跑 828~1,357 EC （2026-12-08 生产实测，`model=measured`）；实拍 3,802 EC（000333 business 3 期 6 行）。保留负值抵销行；`income` 维无历史（上游主营标签是 symbol 快照）， rptdom 原文多期走 `statements.ops`。
-- **`cli.kline.trades_today` / `min3s` / `min_bars_coarse`**：当日 3 秒成交快照 （time/last_price/volume/trades/side，CN 限流回落公开逐笔源）、3 秒 K（桶 OHLC/量/笔数）、CN 5/15/30/60m 长周期兜底（最多 1023 根）。三者均单票按需、 不落库；3s 是快照不是逐笔/Level-2。端点字段 canonical 化（time/last_price）， 默认 limit=500 受 SDK 单次上限保护。
-- **`cli.kline.min1` / `min_bars` 补 OHLC**：min1 桶新增 open/high/low/quality （实时 15s/5s 采样，quality=sampled）；min_bars 最近 5 个交易日读时回补精确 OHLC/缺口（CN 优先公开 1m 源，港美/指数/转债走 trends2），新增 volume_delta/amount_delta/quality/ohlc_source 字段；更早仍为 close+累计量额 （quality=sealed），不伪造 OHLC。读窗口对齐 120 天。
-- **P0 期次锚点（14 接口，纯加法）**：`equity.query_hgt.trade_date`、 `query_capital_change(_at).end_date`（`_at` 回显 annual/sampling）、 `sw.valuation.as_of`、`sw.share/returns/dividend.report_period+period_mixed`、 `sw.efficiency.report_period`、`board.concept_members.trade_date`、 `screener.query` 信封 `as_of`（serving 报价日）、 `indicator.get/metrics/basic/financials` 新增 keyword-only `with_asof=False` （True 时返回 `{value(s), as_of, period}`，默认形态不变）。
-
-Changed
-- `estimate_cost` 补分钟/Tick 四档（2026-12-08 live）：min_bars 400~1000、 trades_today ≈50 EC/行、min3s ≈12.3k/次、min_bars_coarse ≈44 EC/行。
-- 分部域 `cost/margin/ratio` 量级守护放宽：负 cost / 负值抵销行 / 负 ratio 是 真实会计口径（601398 region cost -2,200 万、600585 ratio 1.2775 实测）。
-- `sw.*` 成员面成本档按加锚后重测更新（21 员白酒：share 3,978 / returns 7,809 / efficiency 2,953 / dividend 1,801 EC）。
-- `api_pack` / `llms-full` 预算按先例提额（1900K / 745K，覆盖期次字段、样本与 分钟/Tick 面；合并后实测见 tools 注释）。
-
-Fixed
-- `segments.history` 缓存键补 `limit`（小 limit 冷结果污染大 limit 调用）； 门面越界参数改 `UsageError`（dim/sampling/n/limit 不再静默回落）。
-- 门禁 R4 时点词「收盘」收紧为复合词，修「前收盘」子串假阳性；新增 R7/R8 期次锚点存量 audit + `tests/test_period_anchor_ratchet.py` 棘轮（新接口 无锚点、信封 `as_of` 空串即红）。
-- equity 归一缓存 v3→v4、概念成份缓存 v1→v2（输出形状变化防旧档）。</description>
     </item>
   </channel>
 </rss>

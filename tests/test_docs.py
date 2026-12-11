@@ -725,9 +725,14 @@ def test_readme_tier_links_are_authoritative():
     ):
         assert url in README, f"README 档位节缺少权威入口：{url}"
 
-    # 机制必须说清：默认应用 vs 自建应用、会员 vs 充 EC、匿名访问的算力上限
-    for kw in ("wm_def_", "wm_open_", "会员 ≠ 充 EC", "匿名也能用", "单次算力有上限"):
-        assert kw in README, f"README 档位节缺少机制说明：{kw}"
+    # 机制必须说清：默认应用 vs 自建应用、会员 vs 充 EC、匿名访问的算力上限。
+    # 2026-12-11 用户精简 README（删掉与 LIMITS 重复的两段）后，口径改为
+    # 「README 或 docs/LIMITS.md 至少一处在讲」——防的是这三条机制从公开面彻底消失，
+    # 不是逼 README 复述。当前落点：README 留匿名边界与 wm_def_，LIMITS.md 讲全三条。
+    mechanism = ("wm_def_", "wm_open_", "会员 ≠ 充 EC", "匿名也能用", "单次算力有上限")
+    limits_md = (REPO / "docs" / "LIMITS.md").read_text(encoding="utf-8")
+    missing = [kw for kw in mechanism if kw not in README and kw not in limits_md]
+    assert not missing, f"三条机制从 README 与 LIMITS.md 双双消失：{missing}"
 
     # 不存在的前端路由：写进去就是 404（会员购买是 /profile 里的弹层）
     for bad in ("/vip", "/pricing", "winmale.com/member", "winmale.com/upgrade"):
@@ -914,7 +919,9 @@ def test_readme_tier_table_separates_api_from_pages():
     assert "开放接口" in sec and "主站页面功能" in sec, \
         "档位表须双轴分列：接口可调范围 vs 主站页面功能"
     assert "折合每天" in sec, "付费档须给「每天多少钱」的量级感知"
-    for must in ("wm_def_", "wm_open_", "会员 ≠ 充 EC", "匿名也能用", "单次算力有上限"):
+    # 机制说明的落点见 test_readme_tier_links_are_authoritative：README 或 LIMITS.md 二选一即可，
+    # 2026-12-11 用户精简 README 后此处不再强求 README 复述。
+    for must in ("wm_def_", "匿名也能用", "单次算力有上限"):
         assert must in sec, f"档位节缺机制说明：{must}"
     assert "随注册天数递减" not in README, "用户明确要求删除该表述，不得回归"
 
