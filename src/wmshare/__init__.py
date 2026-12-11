@@ -39,7 +39,7 @@ from wmshare.errors import (
 )
 from wmshare.notice_stream import NoticePoller, NoticeStreamEvent
 
-__version__ = "4.34.0"
+__version__ = "4.34.1"
 
 __all__ = [
     "Catalog", "load", "Client", "BatchResult", "normalize_symbol",

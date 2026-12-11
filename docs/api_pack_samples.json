@@ -4,7 +4,7 @@
   "provenance": {
     "captured_at": "2026-12-11",
     "credentials": "maintainer",
-    "total_ec": 5520231.0,
+    "total_ec": 5530862.0,
     "ok": 287,
     "total": 287,
     "sandbox_blocked": 0
@@ -22082,7 +22082,8 @@
     {
       "key": "segments.collection",
       "kwargs": {
-        "symbol": "600519"
+        "symbol": "600519",
+        "limit": 10
       },
       "ec": 10631.0,
       "captured_at": "2026-12-11",
@@ -22101,7 +22102,7 @@
             "has_product_revenue": true
           }
         },
-        "note": "经营分部两源合集（并列不换算不合并）：clean=标准清洗截面（optrbusiness/goods/area_clean + 东财 $INCOME_STRU_*，最新采样点；tr/margin/ratio 小数，金额多为元）；rptdom=自研年报结构化多期（fin-extract rpt_dom；revenue/cost=元、gross_margin=百分数形态 45=45%，单位见行内 un…(截断，原长 359)",
+        "note": "经营分部两源合集（并列不换算不合并）：clean=标准清洗截面（optrbusiness/goods/area_clean + $INCOME_STRU_*，最新采样点；tr/margin/ratio 小数，金额多为元）；rptdom=自研年报结构化多期（fin-extract rpt_dom；revenue/cost=元、gross_margin=百分数形态 45=45%，单位见行内 units…(截断，原长 356)",
         "rows": [
           {
             "cost": null,

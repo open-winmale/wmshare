@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.34.1] - 2026-12-11
+
+**补丁：segments.collection 样本口径声明去厂商名（站点 denylist 闸实证拦截）**
+
+### Changed
+
+- 上游 `segments.collection` note 字段措辞中性化：口径声明去掉行情终端
+  厂商名（保留 `$INCOME_STRU_*` 指标族名，公开面零竞品名纪律）——真实
+  样本随行透出，重拍同步；零代码行为变化。
+
 ## [4.34.0] - 2026-12-11
 
 **Minor：经营分部两源合集收编 + 宏观量价 28 码补口（电价 14 省/CCTD/农产品批发价）**
