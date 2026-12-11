@@ -107,6 +107,9 @@ _HAND_EXAMPLES: dict[str, str] = {
     "macro.nev_monthly": 'cli.macro.nev_monthly("蔚来", field="sales")',
     "macro.nev_weekly": 'cli.macro.nev_weekly("蔚来", field="sales")',
     "macro.phone_share": 'cli.macro.phone_share("苹果")',
+    # 4.35.0 行业情报名单/时序：family 枚举 + 主体名/指标列须真实可跑
+    "macro.intel_list": 'cli.macro.intel_list("cpcatop")',
+    "macro.intel_series": 'cli.macro.intel_series("cpcatop", "比亚迪汽车", "wholesale", 12)',
     "futures.get": 'cli.futures.get("AL.SHF")',
     "futures.snapshot": 'cli.futures.snapshot("AL.SHF")',
 }

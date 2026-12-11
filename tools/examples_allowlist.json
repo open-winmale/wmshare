@@ -160,7 +160,6 @@
  "equity.query_pledge_market:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
  "equity.query_pledge_industry:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
  "equity.query_pledge_org:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
- "equity.query_institution_detail:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
  "equity.query_institution_summary:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
  "equity.query_national_team:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",
  "equity.query_release:sample_legacy": "示例/样本存量冻结（清欠后删除；validate_examples）",

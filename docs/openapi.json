@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.34.1",
+    "version": "4.35.0",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 3029 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -22615,6 +22615,162 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/macro/intel_list": {
+      "post": {
+        "operationId": "macro_intel_list",
+        "summary": "行业情报当期名单长表（某族最新一期全部主体 × 全部核心指标）。",
+        "description": "列名单场景：想拿到「本期到底有哪些品类/厂商/品牌在榜、各多少量额」——、此前只能按名逐个点查，无法枚举。返回**长表**：每行一个 (主体 × 指标)，、四族量纲互不相同（万台/亿元/辆/万辆/ratio），逐行 ``unit`` 列自描述，、**跨族禁加总**。同比类字段源已是小数（``-0.165`` = -16.5%）。、**当期截面**：只返回最新一期档。历史时点用 ``intel_series()``。、仅覆盖 4 个在更新族；另两族（新势力周销量自 2025-09、手机品牌周份额、自 2026-09）源已停发，不在 ``family`` 枚举内。、:returns: DataFrame/行表 · family/period/name/metric/metric_value/unit、底层目录函数 `macro.intel_list`。SDK 调用：`cli.macro.intel_list(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "宏观数据"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "family": {
+                    "type": "string",
+                    "description": "情报族，取值 avc / chinaiol / nevm / cpcatop（avc 奥维家电品类月度、chinaiol 产业在线家电产销月度、nevm 新势力月交付、cpcatop 乘联会厂商排行）"
+                  }
+                },
+                "required": [
+                  "family"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "情报长表行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "family": {
+                        "type": "string",
+                        "description": "族名（avc/chinaiol/nevm/cpcatop）"
+                      },
+                      "period": {
+                        "type": "string",
+                        "description": "数据期（YYYY-MM-DD，期初日）"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "主体名（品类/厂商/品牌，披露原文）"
+                      },
+                      "metric": {
+                        "type": "string",
+                        "description": "指标列名（volume/sales/wholesale/…）"
+                      },
+                      "metric_value": {
+                        "type": "number",
+                        "description": "指标值（同比类为小数已归一）"
+                      },
+                      "unit": {
+                        "type": "string",
+                        "description": "单位（万台/亿元/辆/万辆/ratio/rank）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/macro/intel_series": {
+      "post": {
+        "operationId": "macro_intel_series",
+        "summary": "行业情报单主体单指标多期序列（period 升序=旧→新）。",
+        "description": "盯一个指标的场景：如「比亚迪汽车近一年批发量」「某家电品类零售量同比、多期」。返回**长表**（行结构同 ``intel_list()``），``period`` 升序。、**n 是期档数不是行数**：每期档内含当期全部主体行，本接口按期过滤后抽、该主体的单列；返回行数 = 该主体在窗口内有值的期数，可能小于 ``n``。、:returns: DataFrame/行表 · family/period/name/metric/metric_value/unit（period 升序）、底层目录函数 `macro.intel_series`。SDK 调用：`cli.macro.intel_series(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "宏观数据"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "family": {
+                    "type": "string",
+                    "description": "情报族（avc / chinaiol / nevm / cpcatop）"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "主体名，**须与披露原文精确匹配**（如「比亚迪汽车」不能写「比亚迪」）"
+                  },
+                  "metric": {
+                    "type": "string",
+                    "description": "指标列名（volume/sales/wholesale/volume_yoy/…；须是该族有效列）"
+                  },
+                  "n": {
+                    "type": "integer",
+                    "description": "期档数 1–60（默认 24 期；月频即 5 年上限）"
+                  }
+                },
+                "required": [
+                  "family",
+                  "name",
+                  "metric"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "情报长表行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "family": {
+                        "type": "string",
+                        "description": "族名"
+                      },
+                      "period": {
+                        "type": "string",
+                        "description": "数据期（YYYY-MM-DD，期初日）"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "主体名（回显入参）"
+                      },
+                      "metric": {
+                        "type": "string",
+                        "description": "指标列名（回显入参）"
+                      },
+                      "metric_value": {
+                        "type": "number",
+                        "description": "指标值（同比类为小数已归一）"
+                      },
+                      "unit": {
+                        "type": "string",
+                        "description": "单位（万台/亿元/辆/万辆/ratio/rank）"
+                      }
+                    }
+                  }
                 }
               }
             }

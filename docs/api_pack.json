@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 257,
+    "core": 259,
     "composite": 24,
-    "docs_visible": 258,
+    "docs_visible": 260,
     "variants": 21,
     "domains": 36,
     "categories": [
@@ -45,14 +45,14 @@
         "cn": "港股与美股"
       }
     ],
-    "test_ready": 276,
-    "sampled": 280,
+    "test_ready": 278,
+    "sampled": 282,
     "samples_provenance": {
       "captured_at": "2026-12-11",
       "credentials": "maintainer",
-      "total_ec": 5530862.0,
-      "ok": 287,
-      "total": 287,
+      "total_ec": 5536833.0,
+      "ok": 289,
+      "total": 289,
       "sandbox_blocked": 0
     }
   },
@@ -39335,6 +39335,380 @@
             "ec": 67.0,
             "result": 11,
             "captured_at": "2026-12-05"
+          }
+        },
+        {
+          "key": "macro.intel_list",
+          "ns": "macro",
+          "method": "intel_list",
+          "cn": "行业情报当期名单",
+          "composite": false,
+          "group": "行业与高频景气",
+          "desc": "行业情报当期名单长表（某族最新一期全部主体 × 全部核心指标）。",
+          "params": [
+            {
+              "name": "family",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "情报族，取值 avc / chinaiol / nevm / cpcatop（avc 奥维家电品类月度、chinaiol 产业在线家电产销月度、nevm 新势力月交付、cpcatop 乘联会厂商排行）",
+              "options": [
+                {
+                  "value": "avc",
+                  "desc": "奥维家电品类月度（零售量万台/零售额亿元 + 双同比）"
+                },
+                {
+                  "value": "chinaiol",
+                  "desc": "产业在线家电产销月度（内销量万台/内销额亿元 + 双同比）"
+                },
+                {
+                  "value": "nevm",
+                  "desc": "新势力月交付（交付量辆 + 排名）"
+                },
+                {
+                  "value": "cpcatop",
+                  "desc": "乘联会厂商排行（批发/零售万辆 + 双同比）"
+                }
+              ]
+            }
+          ],
+          "intro": [
+            "列名单场景：想拿到「本期到底有哪些品类/厂商/品牌在榜、各多少量额」—— 此前只能按名逐个点查，无法枚举。返回**长表**：每行一个 (主体 × 指标)， 四族量纲互不相同（万台/亿元/辆/万辆/ratio），逐行 `unit` 列自描述， **跨族禁加总**。同比类字段源已是小数（`-0.165` = -16.5%）。",
+            "**当期截面**：只返回最新一期档。历史时点用 `intel_series()`。",
+            "仅覆盖 4 个在更新族；另两族（新势力周销量自 2025-09、手机品牌周份额 自 2026-09）源已停发，不在 `family` 枚举内。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "family",
+                "type": "string",
+                "unit": null,
+                "desc": "族名（avc/chinaiol/nevm/cpcatop）"
+              },
+              {
+                "name": "period",
+                "type": "string",
+                "unit": null,
+                "desc": "数据期（YYYY-MM-DD，期初日）"
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "主体名（品类/厂商/品牌，披露原文）"
+              },
+              {
+                "name": "metric",
+                "type": "string",
+                "unit": null,
+                "desc": "指标列名（volume/sales/wholesale/…）"
+              },
+              {
+                "name": "metric_value",
+                "type": "float",
+                "unit": null,
+                "desc": "指标值（同比类为小数已归一）"
+              },
+              {
+                "name": "unit",
+                "type": "string",
+                "unit": null,
+                "desc": "单位（万台/亿元/辆/万辆/ratio/rank）"
+              }
+            ]
+          },
+          "notes": [
+            "成本实测（2026-12-11 cli 门面 + last_ec_cost）：avc 319 / chinaiol 3,517 / nevm 2,905 / cpcatop 3,570 EC；成本随档内主体数×指标列数增长（长表展开是独立大头）；上游无 memo 复跑同价。对比：点查单值 helper（cpca_top 等）仅几十 EC——列名单要付全档代价",
+            "period 是数据期不是发布期；avc 当期可能只有 1 个品类在榜（源侧覆盖窄）， 这是披露现状不是接口缺陷",
+            "family 非法值返回空数组（不抛错、不猜默认）"
+          ],
+          "when_to_use": [
+            "家电品类这个月有哪些品类在榜/各多少量额",
+            "乘联会当期厂商排行全名单（批发/零售及同比）",
+            "新势力品牌当月交付排行完整名单",
+            "给下拉框/筛选器提供行业情报主体候选名"
+          ],
+          "boundary": "**当期截面**（最新一期档全部主体），历史时点用 cli.macro.intel_series； 长表形态：每行一个 (主体 × 指标)，某指标无披露则**不产出行**（不补 0）； 四族量纲互不相同（万台/亿元/辆/万辆/ratio），逐行 unit 列自描述、跨族禁加总； 同比类字段源已是小数（-0.165 = -16.5%）不二次换算。 仅覆盖 4 个在更新族：avc 奥维家电/chinaiol 家电产销/nevm 新势力月交付/cpcatop 乘联会厂商； 另两族（新势力周销量自 2025-09、手机品牌周份额自 2026-09）源已停发，不在本接口 family 枚举内。",
+          "docs_visible": true,
+          "example": "cli.macro.intel_list(family=\"cpcatop\")",
+          "test": {
+            "kwargs": {
+              "family": "cpcatop"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return macro.intel_list(\"cpcatop\")"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "macro.intel_list",
+            "kwargs": {
+              "family": "cpcatop"
+            },
+            "ec": 3570.0,
+            "captured_at": "2026-12-11",
+            "shape_fp": "d88c285e5a0f",
+            "result": [
+              {
+                "family": "cpcatop",
+                "metric": "retail",
+                "metric_value": 25.0301,
+                "name": "比亚迪汽车",
+                "period": "2026-10-01",
+                "unit": "万辆"
+              },
+              {
+                "family": "cpcatop",
+                "metric": "retail_yoy",
+                "metric_value": -0.15401983,
+                "name": "比亚迪汽车",
+                "period": "2026-10-01",
+                "unit": "ratio"
+              },
+              {
+                "family": "cpcatop",
+                "metric": "wholesale",
+                "metric_value": 48.261,
+                "name": "比亚迪汽车",
+                "period": "2026-10-01",
+                "unit": "万辆"
+              },
+              {
+                "family": "cpcatop",
+                "metric": "wholesale_yoy",
+                "metric_value": 0.10473478,
+                "name": "比亚迪汽车",
+                "period": "2026-10-01",
+                "unit": "ratio"
+              },
+              {
+                "family": "cpcatop",
+                "metric": "wholesale",
+                "metric_value": 30.8352,
+                "name": "吉利汽车",
+                "period": "2026-10-01",
+                "unit": "万辆"
+              },
+              {
+                "family": "cpcatop",
+                "metric": "wholesale_yoy",
+                "metric_value": 0.003968954,
+                "name": "吉利汽车",
+                "period": "2026-10-01",
+                "unit": "ratio"
+              }
+            ]
+          }
+        },
+        {
+          "key": "macro.intel_series",
+          "ns": "macro",
+          "method": "intel_series",
+          "cn": "行业情报单指标时序",
+          "composite": false,
+          "group": "行业与高频景气",
+          "desc": "行业情报单主体单指标多期序列（period 升序=旧→新）。",
+          "params": [
+            {
+              "name": "family",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "情报族（avc / chinaiol / nevm / cpcatop）",
+              "options": [
+                {
+                  "value": "avc",
+                  "desc": "奥维家电品类月度"
+                },
+                {
+                  "value": "chinaiol",
+                  "desc": "产业在线家电产销月度"
+                },
+                {
+                  "value": "nevm",
+                  "desc": "新势力月交付"
+                },
+                {
+                  "value": "cpcatop",
+                  "desc": "乘联会厂商排行"
+                }
+              ]
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "主体名，**须与披露原文精确匹配**（如「比亚迪汽车」不能写「比亚迪」）"
+            },
+            {
+              "name": "metric",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "指标列名（volume/sales/wholesale/volume_yoy/…；须是该族有效列）"
+            },
+            {
+              "name": "n",
+              "type": "integer",
+              "required": false,
+              "default": "24",
+              "desc": "期档数 1–60（默认 24 期；月频即 5 年上限）"
+            }
+          ],
+          "intro": [
+            "盯一个指标的场景：如「比亚迪汽车近一年批发量」「某家电品类零售量同比 多期」。返回**长表**（行结构同 `intel_list()`），`period` 升序。",
+            "**n 是期档数不是行数**：每期档内含当期全部主体行，本接口按期过滤后抽 该主体的单列；返回行数 = 该主体在窗口内有值的期数，可能小于 `n`。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "family",
+                "type": "string",
+                "unit": null,
+                "desc": "族名"
+              },
+              {
+                "name": "period",
+                "type": "string",
+                "unit": null,
+                "desc": "数据期（YYYY-MM-DD，期初日）"
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "主体名（回显入参）"
+              },
+              {
+                "name": "metric",
+                "type": "string",
+                "unit": null,
+                "desc": "指标列名（回显入参）"
+              },
+              {
+                "name": "metric_value",
+                "type": "float",
+                "unit": null,
+                "desc": "指标值（同比类为小数已归一）"
+              },
+              {
+                "name": "unit",
+                "type": "string",
+                "unit": null,
+                "desc": "单位（万台/亿元/辆/万辆/ratio/rank）"
+              }
+            ]
+          },
+          "notes": [
+            "成本实测（2026-12-11）：n=6 → 1,755 / n=12、24、60 均 2,401 EC——**不是线性**：只读该主体有值的期档，主体历史短时 n 加大不加价；上游无 memo 复跑同价",
+            "返回行数 = 该主体在该窗口内有值的期数，不等于 n（无披露的期不产行）",
+            "metric 为该族同比列时 unit=ratio（值已是小数）；量列带真实单位"
+          ],
+          "when_to_use": [
+            "比亚迪汽车近一年批发量走势",
+            "某家电品类零售量同比多期序列",
+            "新势力品牌月交付历史（含排名）",
+            "单个情报指标的定期跟踪"
+          ],
+          "boundary": "**n 是期档数不是行数**（每期档内含当期全部主体行，本接口按期过滤后 抽该主体的单列）；返回 period 升序=旧→新；主体名必须与披露原文精确匹配 （如「比亚迪汽车」不能写「比亚迪」），metric 必须是该族有效列（见 intel_list 行）； n 上限 60 期（月频即 5 年）；family/metric 非法或主体名不存在均返回空数组。 四族量纲不同，逐行 unit 列自描述；同比类字段源已是小数不二次换算。",
+          "docs_visible": true,
+          "example": "cli.macro.intel_series(family=\"cpcatop\", name=\"比亚迪汽车\", metric=\"wholesale\", n=12)",
+          "test": {
+            "kwargs": {
+              "family": "cpcatop",
+              "name": "比亚迪汽车",
+              "metric": "wholesale",
+              "n": 12
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return macro.intel_series(\"cpcatop\", \"比亚迪汽车\", \"wholesale\", 12)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "macro.intel_series",
+            "kwargs": {
+              "family": "cpcatop",
+              "name": "比亚迪汽车",
+              "metric": "wholesale",
+              "n": 12
+            },
+            "ec": 2401.0,
+            "captured_at": "2026-12-11",
+            "shape_fp": "d88c285e5a0f",
+            "result": [
+              {
+                "family": "cpcatop",
+                "metric": "wholesale",
+                "metric_value": 39.306,
+                "name": "比亚迪汽车",
+                "period": "2025-09-01",
+                "unit": "万辆"
+              },
+              {
+                "family": "cpcatop",
+                "metric": "wholesale",
+                "metric_value": 43.6856,
+                "name": "比亚迪汽车",
+                "period": "2025-10-01",
+                "unit": "万辆"
+              },
+              {
+                "family": "cpcatop",
+                "metric": "wholesale",
+                "metric_value": 41.0612,
+                "name": "比亚迪汽车",
+                "period": "2026-07-01",
+                "unit": "万辆"
+              },
+              {
+                "family": "cpcatop",
+                "metric": "wholesale",
+                "metric_value": 43.2684,
+                "name": "比亚迪汽车",
+                "period": "2026-08-01",
+                "unit": "万辆"
+              },
+              {
+                "family": "cpcatop",
+                "metric": "wholesale",
+                "metric_value": 45.5113,
+                "name": "比亚迪汽车",
+                "period": "2026-09-01",
+                "unit": "万辆"
+              },
+              {
+                "family": "cpcatop",
+                "metric": "wholesale",
+                "metric_value": 48.261,
+                "name": "比亚迪汽车",
+                "period": "2026-10-01",
+                "unit": "万辆"
+              }
+            ]
           }
         },
         {

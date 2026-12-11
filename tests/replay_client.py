@@ -670,6 +670,17 @@ class ReplayClient:
             chinaiol_monthly=lambda category, field: None,
             cpca_top=lambda manufacturer, field: 45.5113,
             phone_share=lambda brand, field="share": 11,
+            # 4.35.0 行业情报名单/时序：未拍摄 → 显式 replay_unsupported
+            # （签名逐字对齐 live 门面：intel_list(family, *, _raw, _fields) /
+            # intel_series(family, name, metric, n=24, *, _raw, _fields)）
+            intel_list=(
+                lambda family, *, _raw=False, _fields=None: (
+                    _ for _ in ()).throw(_unsupported("macro.intel_list", "底层函数"))
+            ),
+            intel_series=(
+                lambda family, name, metric, n=24, *, _raw=False, _fields=None: (
+                    _ for _ in ()).throw(_unsupported("macro.intel_series", "底层函数"))
+            ),
             calendar=(
                 lambda begin=None, end=None, country="", importance=0,
                 record_type="", limit=100, *, _raw=False, _fields=None: (

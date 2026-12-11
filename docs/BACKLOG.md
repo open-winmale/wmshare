@@ -1804,10 +1804,49 @@ notes 白名单 11 域合同化落点声明（executives 万元特例显式化�
 - **pdf_doc.locate_multi**：维持 DEFERRED；同族 locate 已判 internal，大概率跟随 internal 一行迁移。
 
 **T1 模板收编池**（读链模板同形、每面≈一对 query/fmt+域条目+EC 实测）：
-moneyflow 情报 7 变体（沪深港通/THS/DC/概念/行业/大盘资金流，`cn_moneyflowhsgt/ths/dc/cntths/indths/inddc/mktdc`
-清洗族在库、sys 全仓零读面；moneyflow.store_query+market.moneyflow.yaml 同形模板）；
-thbj 同行比较 4 族（成长性/杜邦/估值/市场表现，`cn_stock_thbj_*`，equity FAM 模板）；
-intel LIST 族补「名单面+时序面」变体（avc/chinaiol/nevw/nevm/cpca_top/phone_share 六面只有按名取值）。
+
+**已随 4.35.0 落地**：intel LIST 族「名单面 + 时序面」——`macro.intel_list(family)` 与
+`macro.intel_series(family, name, metric, n)`，覆盖 4 个在更新族（avc/chinaiol/nevm/cpcatop），
+长表窄 schema（`family/period/name/metric/metric_value/unit`）。**死源两族不暴露**：
+nevw（自 2025-09 停发）、phone_share（自 2026-09 停发），DAG 已 pause；旧点查接口保留历史末档。
+
+**moneyflow 7 变体实为「5 个已被覆盖 + 2 个真缺口」**（4.35.0 开工实证推翻原盘点）：
+- 已被覆盖：`moneyflowhsgt`→`cli.moneyflow.hsgt`（raw 直读）、`moneyflowmktdc`→
+  `cli.moneyflow.market`、`moneyflowcntths/indths/inddc`→`board.moneyflow(src=ths_concept/
+  ths_industry/dc)`（同一份 raw 表）。原记「7 变体零读面」不实。
+- 真缺口 = **个股 THS / DC 两族**（`cn.moneyflowths.PROPS` / `cn.moneyflowdc.PROPS` 在库、
+  字段集比现有 `moneyflow.bars` 口径多占比/涨跌幅/5 日净额）。但与 `moneyflow.bars` 是
+  **同能力备选口径**（§1.5 双暴露禁令）——**用户 2026-12-11 裁决：本批不做，登记待需求证据**。
+  重开条件 = 用户点名要 THS/DC 口径（如需要 `buy_lg_amount_rate` 分档占比）或工单证据。
+
+**thbj 同行比较 4 族：数据层结构性缺陷，全部出批（4.35.0 开工实证）**
+
+四族（czfx 成长性 / dbfx 杜邦 / gzbj 估值 / scbx 市场表现）的**采集清洗链路有同源缺陷**：
+`airflow/bssaa/config.py` 四族均配 `"value_type": ValueType.PROPS`，而
+`mongo_utils.load_data_to_mongo` 的 V1 upsert 键是
+`statement.symbol + statement.sampling + statement.annual`。上游这几个 API **一次返回多行**，
+清洗时每行生成同键文档 → `$set` 后写覆盖前写 → **只剩最后一行**。
+
+实测证据（2026-12-11 `xs --remote` 打生产库）：
+
+| 族 | 实测 `SECURITY_CODE`（应为本票码） | 结论 |
+|---|---|---|
+| czfx 成长性 | 600519→`行业平均`；000333/000858/300750/600900/601318→`行业中值` | 本票行丢失 |
+| dbfx 杜邦 | 600519→`行业中值`；600900→`行业平均` | 本票行丢失 |
+| gzbj 估值 | 000858/600519/600900→`行业平均` | 本票行丢失 |
+| scbx 市场表现 | 600519→`600519`（贵州茅台） | 本票行在，但见下 |
+
+- **czfx/dbfx/gzbj**：源端 `sortColumns=PAIMING` 升序，`PAIMING=null` 的行业聚合行排最后
+  → 最后写入 → 存活。**本票的同行比较数据（含 `PAIMING` 排名）在数据层就不存在**。
+- **scbx**：每交易日上游返回 4 档 `TIME_TYPE` 窗口涨跌幅（1=近1日、2/3/4=更长窗口），
+  清洗后**只剩 1 档**且档位随日期漂移（近 40 期=1、9-11 月=2、7-9 月=3、更早=4）——
+  用户拿到的 `changerate` 在不同日期可能是「近1日」也可能是「某长窗口」，**口径不可解释**。
+
+**修复路径（跨采集仓，另批）**：
+1. `airflow/bssaa/config.py` 四族改 `ValueType.LIST`（单 symbol 一条 LIST 文档装多行）；
+2. **全量重采回补**（czfx/dbfx/gzbj 季频、scbx 日频）——采集层改动 + 生产写，需单独确认；
+3. 回补验证后按 T1 模板收编为 `equity.peer_growth/dupont/valuation/market` 四面
+   （行内含 `PAIMING` 排名 + `TOTAL_COUNT` 样本数，正是专业版复盘点名的「同业对比」缺口）。
 
 **T2 中成本池**：textgov 官方文本（text 模块模板）、jd_liquor 京东白酒零售指数、xingtun 鑫椤锂电、
 msy 钛媒体 TMT 周报、futures_basic 合约元数据（乘数/保证金，deriv 域自然补充）、

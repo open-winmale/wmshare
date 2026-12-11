@@ -1,5 +1,5 @@
 id: market.macro
-version: 1.2.2
+version: 1.3.0
 cn: 宏观
 kind: raw
 category: reference
@@ -176,7 +176,103 @@ functions:
       - {name: field, type: string, required: false, default: share, desc: 取值列（share/rank）}
     returns: {desc: '当周单值（掉榜返回 nil）。源（网易号作者页，疑似已注销）自 2026-09
       起停发，采集任务已暂停；接口保留历史末档，换源后自动续更'}
-    example: 'macro.phone_share("小米", "share")'  # ---- 官方储备（reserve.*，跨命名空间条目；数据在平台储备指标层） ----
+    example: 'macro.phone_share("小米", "share")'
+  - name: macro.intel_list
+    cn: 行业情报当期名单（4 族长表）
+    kind: raw
+    layer: L0
+    markets: [cn]
+    when_to_use:
+      - "家电品类这个月有哪些品类在榜/各多少量额"
+      - "乘联会当期厂商排行全名单（批发/零售及同比）"
+      - "新势力品牌当月交付排行完整名单"
+      - "给下拉框/筛选器提供行业情报主体候选名"
+    boundary: "**当期截面**（最新一期档全部主体），历史时点用 cli.macro.intel_series；
+      长表形态：每行一个 (主体 × 指标)，某指标无披露则**不产出行**（不补 0）；
+      四族量纲互不相同（万台/亿元/辆/万辆/ratio），逐行 unit 列自描述、跨族禁加总；
+      同比类字段源已是小数（-0.165 = -16.5%）不二次换算。
+      仅覆盖 4 个在更新族：avc 奥维家电/chinaiol 家电产销/nevm 新势力月交付/cpcatop 乘联会厂商；
+      另两族（新势力周销量自 2025-09、手机品牌周份额自 2026-09）源已停发，不在本接口 family 枚举内。"
+    params:
+      - name: family
+        type: string
+        required: true
+        desc: 情报族（枚举见取值）
+        options:
+          - {value: avc, desc: "奥维家电品类月度（零售量万台/零售额亿元 + 双同比）"}
+          - {value: chinaiol, desc: "产业在线家电产销月度（内销量万台/内销额亿元 + 双同比）"}
+          - {value: nevm, desc: "新势力月交付（交付量辆 + 排名）"}
+          - {value: cpcatop, desc: "乘联会厂商排行（批发/零售万辆 + 双同比）"}
+    returns:
+      desc: ARR · 情报长表行（family/period/name/metric/metric_value/unit）
+      shape:
+        kind: array
+        cn: 情报长表行
+        items:
+          kind: object
+          cn: 情报行
+          fields:
+            - {name: family, type: string, cn: 族名（avc/chinaiol/nevm/cpcatop）}
+            - {name: period, type: string, cn: 数据期（YYYY-MM-DD，期初日）}
+            - {name: name, type: string, cn: 主体名（品类/厂商/品牌，披露原文）}
+            - {name: metric, type: string, cn: 指标列名（volume/sales/wholesale/…）}
+            - {name: metric_value, type: float64, cn: 指标值（同比类为小数已归一）}
+            - {name: unit, type: string, cn: 单位（万台/亿元/辆/万辆/ratio/rank）}
+    example: 'macro.intel_list("cpcatop")'
+    notes:
+      - '成本实测（2026-12-11 cli 门面 + last_ec_cost）：avc 319 / chinaiol 3,517 / nevm 2,905 / cpcatop 3,570 EC；成本随档内主体数×指标列数增长（长表展开是独立大头）；上游无 memo 复跑同价。对比：点查单值 helper（cpca_top 等）仅几十 EC——列名单要付全档代价'
+      - 'period 是数据期不是发布期；avc 当期可能只有 1 个品类在榜（源侧覆盖窄），
+        这是披露现状不是接口缺陷'
+      - 'family 非法值返回空数组（不抛错、不猜默认）'
+  - name: macro.intel_series
+    cn: 行业情报单指标多期序列
+    kind: raw
+    layer: L0
+    markets: [cn]
+    when_to_use:
+      - "比亚迪汽车近一年批发量走势"
+      - "某家电品类零售量同比多期序列"
+      - "新势力品牌月交付历史（含排名）"
+      - "单个情报指标的定期跟踪"
+    boundary: "**n 是期档数不是行数**（每期档内含当期全部主体行，本接口按期过滤后
+      抽该主体的单列）；返回 period 升序=旧→新；主体名必须与披露原文精确匹配
+      （如「比亚迪汽车」不能写「比亚迪」），metric 必须是该族有效列（见 intel_list 行）；
+      n 上限 60 期（月频即 5 年）；family/metric 非法或主体名不存在均返回空数组。
+      四族量纲不同，逐行 unit 列自描述；同比类字段源已是小数不二次换算。"
+    params:
+      - name: family
+        type: string
+        required: true
+        desc: 情报族（枚举同 intel_list）
+        options:
+          - {value: avc, desc: "奥维家电品类月度"}
+          - {value: chinaiol, desc: "产业在线家电产销月度"}
+          - {value: nevm, desc: "新势力月交付"}
+          - {value: cpcatop, desc: "乘联会厂商排行"}
+      - {name: name, type: string, required: true, desc: 主体名（须与披露原文精确匹配，如「比亚迪汽车」）}
+      - {name: metric, type: string, required: true, desc: 指标列名（volume/sales/wholesale/volume_yoy/…）}
+      - {name: n, type: int, required: false, default: 24, desc: '期档数 1–60（默认 24 期；**是期数不是行数**）'}
+    returns:
+      desc: ARR · 情报长表行（period 升序=旧→新）
+      shape:
+        kind: array
+        cn: 情报长表行
+        items:
+          kind: object
+          cn: 情报行
+          fields:
+            - {name: family, type: string, cn: 族名}
+            - {name: period, type: string, cn: 数据期（YYYY-MM-DD，期初日）}
+            - {name: name, type: string, cn: 主体名（回显入参）}
+            - {name: metric, type: string, cn: 指标列名（回显入参）}
+            - {name: metric_value, type: float64, cn: 指标值（同比类为小数已归一）}
+            - {name: unit, type: string, cn: 单位（万台/亿元/辆/万辆/ratio/rank）}
+    example: 'macro.intel_series("cpcatop", "比亚迪汽车", "wholesale", 12)'
+    notes:
+      - '成本实测（2026-12-11）：n=6 → 1,755 / n=12、24、60 均 2,401 EC——**不是线性**：只读该主体有值的期档，主体历史短时 n 加大不加价；上游无 memo 复跑同价'
+      - '返回行数 = 该主体在该窗口内有值的期数，不等于 n（无披露的期不产行）'
+      - 'metric 为该族同比列时 unit=ratio（值已是小数）；量列带真实单位'
+  # ---- 官方储备（reserve.*，跨命名空间条目；数据在平台储备指标层） ----
   - name: reserve.list
     when_to_use:
       - "外汇/黄金储备可用序列清单"

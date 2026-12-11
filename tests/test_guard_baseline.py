@@ -44,7 +44,7 @@ def _load(path: Path, name: str):
 def test_guard_coverage_cannot_regress():
     mod = _load(GUARD_TOOL, "guard_coverage_baseline")
     result = mod.collect(mod.DEFAULT_DOMAINS)
-    assert result["functions"] == 463  # 4.34.0 +1（segments.collection 收编）；4.31.0 -1（moneyflow.query_valid 移除）；4.30.0 +3（limitlist）
+    assert result["functions"] == 465  # 4.35.0 +2（macro.intel_list/intel_series）；4.34.0 +1（segments.collection）；4.31.0 -1
     assert result["guarded"] >= 90
     # 分子 87 = 83（板块资金流）+ blocktrade.by_date/by_symbol（价格/量/额 ranges）
     # + holdertrade.by_date/by_symbol（量/率/价 ranges，2026-11-28）。

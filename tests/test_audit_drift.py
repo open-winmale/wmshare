@@ -80,7 +80,7 @@ def test_drift_default_is_green_and_machine_readable(capsys):
         1 for fn in manifest if fn.split(".", 1)[0] not in INTERNAL_CATALOG_NS
     )
     assert public_guarded == 140  # 4.31.0 -1（moneyflow.query_valid 移除）；4.30.0 +2（limitlist 两面 ranges）
-    assert info["functions"] == 463  # 4.34.0 +1（segments.collection）；4.31.0 -1（moneyflow.query_valid 移除）
+    assert info["functions"] == 465  # 4.35.0 +2（macro.intel_list/intel_series）；4.34.0 +1（segments.collection）
     assert info["markets"]["total"] == 3029  # 2990→3029：4.34.0 宏观 28 码 + 并发 11 码（2026-12-11 refresh）
     assert info["markets"]["declared"] == 762  # 734→762：4.34.0 宏观 28 码全 cn 声明 + 并发批（2026-12-11 refresh）
     assert info["markets"]["undeclared"] == 2267

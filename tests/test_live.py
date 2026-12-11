@@ -22,6 +22,7 @@ import pytest
 
 from wmshare.api import FRIENDLY_INDEX
 from wmshare.client import Client
+from wmshare.errors import UsageError
 
 pytestmark = pytest.mark.skipif(
     os.environ.get("WMSHARE_LIVE") != "1", reason="WMSHARE_LIVE!=1")
@@ -2891,3 +2892,60 @@ def test_text_flash_latest_live(cli):
     times = [r["time"] for r in rows]
     assert times == sorted(times, reverse=True), "time 应降序（最新在前）"
     assert all(not ({"summary", "rich_text"} & set(r)) for r in rows), "快讯正文不得透出"
+
+
+def test_macro_intel_list_live(cli):
+    """行业情报当期名单（4.35.0）：四族长表结构 + family 枚举守卫 + 跨族禁混。"""
+    # family 全覆盖 + 长表六键 + unit 非空 + period 是 ISO 日期
+    for fam in ("avc", "chinaiol", "nevm", "cpcatop"):
+        rows = _rows(_call_or_xfail(lambda f=fam: cli.macro.intel_list(f)))
+        if not rows:
+            continue
+        keys = {"family", "period", "name", "metric", "metric_value", "unit"}
+        assert all(keys <= set(r) for r in rows), f"{fam} 行应含长表全键"
+        assert all(str(r["family"]) == fam for r in rows), f"{fam} family 应回显"
+        assert all(str(r["unit"]) for r in rows), f"{fam} unit 不得为空"
+        assert all(len(str(r["period"])) == 10 for r in rows), f"{fam} period 应为 YYYY-MM-DD"
+    # cpcatop 当期必有 Top10 厂商（源侧稳定披露）
+    cpca = _rows(_call_or_xfail(lambda: cli.macro.intel_list("cpcatop")))
+    assert len(cpca) >= 5, "cpcatop 当期应有多个厂商 × 多指标"
+    names = {r["name"] for r in cpca}
+    assert len(names) >= 5, "cpcatop 当期主体数应 ≥5"
+    # 指标列只应是该族有效列（wholesale/retail/双同比），无跨族污染
+    metrics = {r["metric"] for r in cpca}
+    assert metrics <= {"wholesale", "wholesale_yoy", "retail", "retail_yoy"}, metrics
+    # 非法 family 前置拒绝（0 EC）
+    with pytest.raises(UsageError, match="family 只支持"):
+        cli.macro.intel_list("bogus")
+    with pytest.raises(UsageError, match="停发"):
+        cli.macro.intel_list("nevw")
+
+
+def test_macro_intel_series_live(cli):
+    """行业情报单指标时序（4.35.0）：period 升序 + 行数 ≤ n + 参数守卫。"""
+    ser = _rows(_call_or_xfail(
+        lambda: cli.macro.intel_series("cpcatop", "比亚迪汽车", "wholesale", 12)))
+    assert ser, "比亚迪汽车批发量应有历史（源侧稳定 Top10）"
+    periods = [str(r["period"]) for r in ser]
+    assert periods == sorted(periods), "period 应升序（旧→新）"
+    assert len(ser) <= 12, "返回行数不得超过 n（期档数）"
+    assert all(str(r["name"]) == "比亚迪汽车" for r in ser), "name 应回显"
+    assert all(str(r["metric"]) == "wholesale" for r in ser), "metric 应回显"
+    assert all(str(r["unit"]) == "万辆" for r in ser), "wholesale 单位应为万辆"
+    assert all(float(r["metric_value"]) > 0 for r in ser), "批发量应为正"
+    # 同比列单位 ratio、量级在 ±1 内（源已小数，禁止二次除 100）
+    yoy = _rows(_call_or_xfail(
+        lambda: cli.macro.intel_series("cpcatop", "比亚迪汽车", "wholesale_yoy", 6)))
+    if yoy:
+        assert all(str(r["unit"]) == "ratio" for r in yoy), "同比列 unit 应为 ratio"
+        assert all(-1.0 <= float(r["metric_value"]) <= 1.0 for r in yoy), \
+            "同比应已归一小数（若出现 ±100 量级说明二次换算回归）"
+    # 参数守卫：n 越界 / 空 name / 空 metric 全部前置拒绝
+    for bad_kwargs in ({"n": 0}, {"n": 61}, {"name": ""}, {"metric": ""}):
+        kwargs = {"family": "cpcatop", "name": "比亚迪汽车",
+                  "metric": "wholesale", "n": 12, **bad_kwargs}
+        with pytest.raises(UsageError):
+            cli.macro.intel_series(**kwargs)
+    # 主体名不存在 → 空结果（不抛错、不伪造）
+    none = _rows(cli.macro.intel_series("cpcatop", "不存在的厂商XYZ", "wholesale", 6))
+    assert none == [], "不存在的主体应返回空（nil-not-zero）"

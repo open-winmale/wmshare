@@ -4,9 +4,9 @@
   "provenance": {
     "captured_at": "2026-12-11",
     "credentials": "maintainer",
-    "total_ec": 5530862.0,
-    "ok": 287,
-    "total": 287,
+    "total_ec": 5536833.0,
+    "ok": 289,
+    "total": 289,
     "sandbox_blocked": 0
   },
   "samples": [
@@ -22192,6 +22192,127 @@
         },
         "symbol": "600519"
       }
+    },
+    {
+      "key": "macro.intel_list",
+      "kwargs": {
+        "family": "cpcatop"
+      },
+      "ec": 3570.0,
+      "captured_at": "2026-12-11",
+      "shape_fp": "d88c285e5a0f",
+      "result": [
+        {
+          "family": "cpcatop",
+          "metric": "retail",
+          "metric_value": 25.0301,
+          "name": "比亚迪汽车",
+          "period": "2026-10-01",
+          "unit": "万辆"
+        },
+        {
+          "family": "cpcatop",
+          "metric": "retail_yoy",
+          "metric_value": -0.15401983,
+          "name": "比亚迪汽车",
+          "period": "2026-10-01",
+          "unit": "ratio"
+        },
+        {
+          "family": "cpcatop",
+          "metric": "wholesale",
+          "metric_value": 48.261,
+          "name": "比亚迪汽车",
+          "period": "2026-10-01",
+          "unit": "万辆"
+        },
+        {
+          "family": "cpcatop",
+          "metric": "wholesale_yoy",
+          "metric_value": 0.10473478,
+          "name": "比亚迪汽车",
+          "period": "2026-10-01",
+          "unit": "ratio"
+        },
+        {
+          "family": "cpcatop",
+          "metric": "wholesale",
+          "metric_value": 30.8352,
+          "name": "吉利汽车",
+          "period": "2026-10-01",
+          "unit": "万辆"
+        },
+        {
+          "family": "cpcatop",
+          "metric": "wholesale_yoy",
+          "metric_value": 0.003968954,
+          "name": "吉利汽车",
+          "period": "2026-10-01",
+          "unit": "ratio"
+        }
+      ]
+    },
+    {
+      "key": "macro.intel_series",
+      "kwargs": {
+        "family": "cpcatop",
+        "name": "比亚迪汽车",
+        "metric": "wholesale",
+        "n": 12
+      },
+      "ec": 2401.0,
+      "captured_at": "2026-12-11",
+      "shape_fp": "d88c285e5a0f",
+      "result": [
+        {
+          "family": "cpcatop",
+          "metric": "wholesale",
+          "metric_value": 39.306,
+          "name": "比亚迪汽车",
+          "period": "2025-09-01",
+          "unit": "万辆"
+        },
+        {
+          "family": "cpcatop",
+          "metric": "wholesale",
+          "metric_value": 43.6856,
+          "name": "比亚迪汽车",
+          "period": "2025-10-01",
+          "unit": "万辆"
+        },
+        {
+          "family": "cpcatop",
+          "metric": "wholesale",
+          "metric_value": 41.0612,
+          "name": "比亚迪汽车",
+          "period": "2026-07-01",
+          "unit": "万辆"
+        },
+        {
+          "family": "cpcatop",
+          "metric": "wholesale",
+          "metric_value": 43.2684,
+          "name": "比亚迪汽车",
+          "period": "2026-08-01",
+          "unit": "万辆"
+        },
+        {
+          "family": "cpcatop",
+          "metric": "wholesale",
+          "metric_value": 45.5113,
+          "name": "比亚迪汽车",
+          "period": "2026-09-01",
+          "unit": "万辆"
+        },
+        {
+          "family": "cpcatop",
+          "metric": "wholesale",
+          "metric_value": 48.261,
+          "name": "比亚迪汽车",
+          "period": "2026-10-01",
+          "unit": "万辆"
+        }
+      ]
     }
   ]
 }

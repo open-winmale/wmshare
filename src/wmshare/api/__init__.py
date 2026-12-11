@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——463 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——465 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -6188,6 +6188,73 @@ class MacroApi(_Api):
         """手机品牌周份额取值（field=share/rank，披露原值；掉榜返回 None）。"""
         return self._c.call("macro.phone_share", brand=brand, field=field)
 
+    # ---- 行业情报 LIST 族名单/时序（4.35.0；长表窄 schema，逐行 unit 自描述）----
+    def intel_list(self, family: str, *, _raw: bool = False,
+                   _fields: Any = None) -> Any:
+        """行业情报当期名单长表（某族最新一期全部主体 × 全部核心指标）。
+
+        列名单场景：想拿到「本期到底有哪些品类/厂商/品牌在榜、各多少量额」——
+        此前只能按名逐个点查，无法枚举。返回**长表**：每行一个 (主体 × 指标)，
+        四族量纲互不相同（万台/亿元/辆/万辆/ratio），逐行 ``unit`` 列自描述，
+        **跨族禁加总**。同比类字段源已是小数（``-0.165`` = -16.5%）。
+
+        **当期截面**：只返回最新一期档。历史时点用 ``intel_series()``。
+
+        仅覆盖 4 个在更新族；另两族（新势力周销量自 2025-09、手机品牌周份额
+        自 2026-09）源已停发，不在 ``family`` 枚举内。
+
+        :param family: 情报族，取值 avc / chinaiol / nevm / cpcatop
+          （avc 奥维家电品类月度、chinaiol 产业在线家电产销月度、
+          nevm 新势力月交付、cpcatop 乘联会厂商排行）
+        :param _raw: True 返回原始行列表（跳过 DataFrame 包装）
+        :param _fields: 列投影（字段名列表或逗号串）
+        :returns: DataFrame/行表 · family/period/name/metric/metric_value/unit
+        """
+        fam = str(family or "").strip().lower()
+        if fam not in ("avc", "chinaiol", "nevm", "cpcatop"):
+            raise UsageError(
+                f"family 只支持 avc/chinaiol/nevm/cpcatop，收到 {family!r}"
+                "（另两族 nevw/phone 源已停发，不在枚举内）", code="params")
+        rows = self._c.call("macro.intel_list", family=fam)
+        return _out(rows, raw=_raw, _fields=_fields)
+
+    def intel_series(self, family: str, name: str, metric: str, n: int = 24, *,
+                     _raw: bool = False, _fields: Any = None) -> Any:
+        """行业情报单主体单指标多期序列（period 升序=旧→新）。
+
+        盯一个指标的场景：如「比亚迪汽车近一年批发量」「某家电品类零售量同比
+        多期」。返回**长表**（行结构同 ``intel_list()``），``period`` 升序。
+
+        **n 是期档数不是行数**：每期档内含当期全部主体行，本接口按期过滤后抽
+        该主体的单列；返回行数 = 该主体在窗口内有值的期数，可能小于 ``n``。
+
+        :param family: 情报族（avc / chinaiol / nevm / cpcatop）
+        :param name: 主体名，**须与披露原文精确匹配**（如「比亚迪汽车」不能写「比亚迪」）
+        :param metric: 指标列名（volume/sales/wholesale/volume_yoy/…；须是该族有效列）
+        :param n: 期档数 1–60（默认 24 期；月频即 5 年上限）
+        :param _raw: True 返回原始行列表（跳过 DataFrame 包装）
+        :param _fields: 列投影（字段名列表或逗号串）
+        :returns: DataFrame/行表 · family/period/name/metric/metric_value/unit（period 升序）
+        """
+        fam = str(family or "").strip().lower()
+        if fam not in ("avc", "chinaiol", "nevm", "cpcatop"):
+            raise UsageError(
+                f"family 只支持 avc/chinaiol/nevm/cpcatop，收到 {family!r}"
+                "（另两族 nevw/phone 源已停发，不在枚举内）", code="params")
+        nm = str(name or "").strip()
+        if not nm:
+            raise UsageError("name 不能为空（须与披露原文精确匹配）", code="params")
+        mt = str(metric or "").strip()
+        if not mt:
+            raise UsageError("metric 不能为空（取该族有效指标列）", code="params")
+        periods = int(n)
+        if not 1 <= periods <= 60:
+            raise UsageError(
+                f"n 只支持 1–60 期（期档数不是行数），收到 {n!r}", code="params")
+        rows = self._c.call("macro.intel_series", family=fam, name=nm,
+                            metric=mt, n=periods)
+        return _out(rows, raw=_raw, _fields=_fields)
+
     # ---- 官方储备（月频；值=美元数值，非亿元/非亿美元）----
     def reserves(self, *, _raw: bool = False, _fields: Any = None) -> Any:
         """储备项清单（DataFrame；含可用性——sdr/total 上游无生产者标 available=False）。
@@ -8322,6 +8389,9 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("reference", "macro", "chinaiol_monthly", "家电产销月度", "macro.chinaiol_monthly"),
     ("reference", "macro", "cpca_top", "乘联会厂商排行", "macro.cpca_top"),
     ("reference", "macro", "phone_share", "手机品牌周份额", "macro.phone_share"),
+    # 4.35.0：行业情报 LIST 族名单面/时序面（长表窄 schema）
+    ("reference", "macro", "intel_list", "行业情报当期名单", "macro.intel_list"),
+    ("reference", "macro", "intel_series", "行业情报单指标时序", "macro.intel_series"),
     # ---- reserve：官方储备（月频；值=美元数值，非亿元/非亿美元）----
     ("reference", "macro", "reserves", "储备项清单", "reserve.list"),
     ("reference", "macro", "reserves_history", "储备时序", "reserve.query"),
@@ -8507,6 +8577,8 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("macro", "chinaiol_monthly"): "行业与高频景气",
     ("macro", "cpca_top"): "行业与高频景气",
     ("macro", "phone_share"): "行业与高频景气",
+    ("macro", "intel_list"): "行业与高频景气",
+    ("macro", "intel_series"): "行业与高频景气",
     ("macro", "reserves"): "储备资产",
     ("macro", "reserves_history"): "储备资产",
     ("macro", "reserves_asof"): "储备资产",

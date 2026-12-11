@@ -2933,6 +2933,30 @@ class MacroNS(_Ns):
             kw["field"] = field
         return _out(self._client.call("macro.phone_share", **kw, _raw=_raw), _raw)
 
+    def intel_list(self, family: str, _raw: bool = False) -> Any:
+        """行业情报当期名单（4 族长表）
+
+:param family: 情报族（枚举见取值）
+
+:returns: ARR · 情报长表行（family/period/name/metric/metric_value/unit）
+        """
+        return _out(self._client.call("macro.intel_list", family=family, _raw=_raw), _raw)
+
+    def intel_series(self, family: str, name: str, metric: str, n: int = 24, _raw: bool = False) -> Any:
+        """行业情报单指标多期序列
+
+:param family: 情报族（枚举同 intel_list）
+:param name: 主体名（须与披露原文精确匹配，如「比亚迪汽车」）
+:param metric: 指标列名（volume/sales/wholesale/volume_yoy/…）
+:param n: 期档数 1–60（默认 24 期；**是期数不是行数**）
+
+:returns: ARR · 情报长表行（period 升序=旧→新）
+        """
+        kw: dict[str, Any] = {"family": family, "name": name, "metric": metric}
+        if n is not None:
+            kw["n"] = n
+        return _out(self._client.call("macro.intel_series", **kw, _raw=_raw), _raw)
+
     def calendar(self, begin: str = '', end: str = '', country: str = '', importance: int = 0, record_type: str = '', limit: int = 100, _raw: bool = False) -> Any:
         """全球财经日历（经济数据/事件/休市/会议）
 

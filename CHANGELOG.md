@@ -9,6 +9,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.35.0] - 2026-12-11
+
+**Minor：行业情报 LIST 族名单面 + 时序面（`macro.intel_list` / `macro.intel_series`）**
+
+### Added
+
+- **`cli.macro.intel_list(family)`** 行业情报当期名单长表：四个在更新族
+  （`avc` 奥维家电品类月度 / `chinaiol` 产业在线家电产销月度 / `nevm`
+  新势力月交付 / `cpcatop` 乘联会厂商排行）此前只有「按名取单值」点查面，
+  **列不出当期有哪些主体、取不到多期序列**。返回长表
+  `family/period/name/metric/metric_value/unit`——逐行 `unit` 自描述
+  （万台/亿元/辆/万辆/ratio/rank），跨族禁加总。
+- **`cli.macro.intel_series(family, name, metric, n=24)`** 单主体单指标多期序列：
+  `period` 升序（旧→新）；**`n` 是期档数不是行数**（每期档内含当期全主体行）。
+
+### Changed
+
+- 长表数值列命名 `value` → **`metric_value`**（`FIELD_CONVENTIONS` §1 黑名单
+  禁用裸 `value`；与 `macro.query` 既有列同形）。
+- 同比类字段**原值透传**：清洗层已是小数（`-0.165` = -16.5%），不二次 ÷100。
+
+### Notes
+
+- 仅覆盖 4 个在更新族。另两族源已停发不在 `family` 枚举内：新势力周销量
+  （自 2025-09）、手机品牌周份额（自 2026-09）；旧点查接口保留历史末档。
+- `period` 是数据期不是发布期；`avc` 当期可能只有 1 个品类在榜（源侧覆盖窄）。
+- 主体名须与披露原文精确匹配（`比亚迪汽车` 不能写 `比亚迪`）。
+
 ## [4.34.1] - 2026-12-11
 
 **补丁：segments.collection 样本口径声明去厂商名（站点 denylist 闸实证拦截）**

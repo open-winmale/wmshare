@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "96f878d1",
+ "upstream_rev": "cc37c5e9",
  "domains": {
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
@@ -189,7 +189,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 490,
+ "function_count": 492,
  "functions": [
   {
    "name": "blocktrade.by_date",
@@ -12444,6 +12444,126 @@
     {
      "name": "rows",
      "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "macro.intel_list",
+   "cn": "行业情报当期名单（4 族长表）",
+   "example": "macro.intel_list(\"cpcatop\")",
+   "returns": "ARR · 情报行（family/period/name/metric/metric_value/unit）",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "情报行",
+    "items": {
+     "kind": "object",
+     "cn": "情报行",
+     "fields": [
+      {
+       "name": "family",
+       "type": "string",
+       "cn": "族（avc/chinaiol/nevm/cpcatop）"
+      },
+      {
+       "name": "period",
+       "type": "string",
+       "cn": "数据期（YYYY-MM-DD，期初日）"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "主体名（品类/厂商/品牌，披露原文）"
+      },
+      {
+       "name": "metric",
+       "type": "string",
+       "cn": "指标列名（volume/sales/wholesale/…）"
+      },
+      {
+       "name": "metric_value",
+       "type": "float64",
+       "cn": "指标值（比率已归一小数）",
+       "optional": true
+      },
+      {
+       "name": "unit",
+       "type": "string",
+       "cn": "单位（万台/亿元/辆/万辆/ratio/rank）"
+      }
+     ]
+    }
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "family",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "macro.intel_series",
+   "cn": "行业情报单指标多期序列",
+   "example": "macro.intel_series(\"cpcatop\", \"比亚迪汽车\", \"wholesale\", 12)",
+   "returns": "ARR · 情报行（family/period/name/metric/metric_value/unit，period 升序）",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "情报行",
+    "items": {
+     "kind": "object",
+     "cn": "情报行",
+     "fields": [
+      {
+       "name": "family",
+       "type": "string",
+       "cn": "族（avc/chinaiol/nevm/cpcatop）"
+      },
+      {
+       "name": "period",
+       "type": "string",
+       "cn": "数据期（YYYY-MM-DD，期初日）"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "主体名（披露原文）"
+      },
+      {
+       "name": "metric",
+       "type": "string",
+       "cn": "指标列名"
+      },
+      {
+       "name": "metric_value",
+       "type": "float64",
+       "cn": "指标值（比率已归一小数）",
+       "optional": true
+      },
+      {
+       "name": "unit",
+       "type": "string",
+       "cn": "单位"
+      }
+     ]
+    }
+   },
+   "min_args": 3,
+   "params": [
+    {
+     "name": "family",
+     "type": "string"
+    },
+    {
+     "name": "name",
+     "type": "string"
+    },
+    {
+     "name": "metric",
+     "type": "string"
+    },
+    {
+     "name": "n",
+     "type": "int"
     }
    ]
   },

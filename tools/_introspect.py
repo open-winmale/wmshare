@@ -249,6 +249,11 @@ METHOD_EXAMPLE_VALUES = {
     ("macro", "chinaiol_monthly"): {"category": '"洗衣机"', "field": '"volume"'},
     ("macro", "cpca_top"): {"manufacturer": '"比亚迪汽车"', "field": '"wholesale"'},
     ("macro", "phone_share"): {"brand": '"小米"', "field": '"share"'},
+    # 4.35.0 行业情报名单/时序：family 枚举 + 主体名/指标列须真实可跑
+    # （cpcatop 当期 Top10 含比亚迪汽车，wholesale 有值——2026-12-11 生产实测）
+    ("macro", "intel_list"): {"family": '"cpcatop"'},
+    ("macro", "intel_series"): {"family": '"cpcatop"', "name": '"比亚迪汽车"',
+                                "metric": '"wholesale"', "n": "12"},
     # 专业版批次 2（4.21.0）：委托理财/证券投资茅台为空集（资金在集团财务公司、
     # 不做对外证券投资），样例取理财大户美的；重大合同取披露大户中国建筑
     ("equity", "query_wealth_mgmt"): {"_symbol": '"000333"', "limit": "10"},

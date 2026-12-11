@@ -856,6 +856,27 @@ def _cost_chain_3(name: str, p: dict[str, Any], out: dict[str, Any], *,
         out.update(ec_lo=84, ec_hi=max(800, int(lim * 340)), model="measured",
                    note=f"A 股大盘每日资金流（limit={lim}）：冷态约 325 EC/日（60 日冷 19,593 EC），"
                         "同日复跑走数据版本键缓存 ≈84 EC（2026-12-04 实测）")
+    elif name == "macro.intel_list":
+        # 2026-12-11 生产实测（cli 门面 + last_ec_cost，四族各一次）：
+        # avc 319 / chinaiol 3,517 / nevm 2,905 / cpcatop 3,570 EC。
+        # 成本 ≈ 档内主体行数 × 指标列数（长表展开是独立大头，AVG ≈80 EC/行）；
+        # 上游无 memo，复跑同价（实测复跑 cpcatop 仍 3,570）。
+        # 与既有 helper 对比：macro.cpca_top 点查单值仅 36 EC——列名单要付全档代价。
+        out.update(ec_lo=300, ec_hi=4_000, model="measured",
+                   note="行业情报当期名单：单期档全读 + 长表展开（2026-12-11 实测 "
+                        "avc 319 / chinaiol 3,517 / nevm 2,905 / cpcatop 3,570 EC）；"
+                        "成本随档内主体数×指标列数增长；上游无 memo 复跑同价")
+    elif name == "macro.intel_series":
+        # 2026-12-11 生产实测（cpcatop 比亚迪汽车 wholesale）：n=6 → 1,755 /
+        # n=12 → 2,401 / n=24 → 2,401 / n=60 → 2,401 EC。**不是线性**：只读
+        # 「该主体有值的期档」，主体历史短时 n 加大不加价（比亚迪汽车仅 8 期有值）。
+        # 上界按 n 全命中估算（≈200 EC/期档），下界按单档起步。
+        periods = max(1, min(60, int(p.get("n") or 24)))
+        out.update(ec_lo=1_500, ec_hi=max(3_000, int(periods * 210)),
+                   model="measured",
+                   note=f"行业情报单指标时序（n={periods} 期）：读 n 期档并按主体过滤，"
+                        "成本 ≈ 命中期档数 × 档内主体行（2026-12-11 实测 n=12/24/60 均 "
+                        "2,401 EC，因该主体仅 8 期有值）；上游无 memo 复跑同价")
     elif name == "board.limit_pool":
         # 实测（2026-12-04 live，探针 eval）：单日档点查整档 11,641 EC（146 条档内全读
         # + CONOF 投影）；limit 截断在档内切片，档已整读故成本与 limit 基本无关。

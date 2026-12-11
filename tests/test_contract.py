@@ -40,6 +40,9 @@ SAMPLES = {
     "market": "cn",
     # board.highlow（4.16.0）indicator 是枚举入参：'x' 会被门面按 params 拒
     "indicator": "hi60",
+    # macro.intel_list/intel_series（4.35.0）family 是枚举入参（'x' 会被门面按
+    # params 拒）；name 须真实主体名，metric 须是该族有效指标列
+    "family": "cpcatop", "name": "比亚迪汽车",
 }
 _BY_TYPE = {"string": "x", "int": 1, "float": 1.0, "bool": True, "array": [], "object": {}}
 _MARKET_SYMBOL = {"cn": "600519", "hk": "00700", "us": "AAPL"}
