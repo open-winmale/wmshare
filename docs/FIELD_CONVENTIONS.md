@@ -1,7 +1,7 @@
 # 接口字段契约规范（FIELD_CONVENTIONS）
 
 > 适用范围：`docs_visible` 接口的**返回字段**（行字段与信封字段）的命名、单位、时点声明与容器形状。
-> 违反本规范的存量接口登记在 `tools/audit_field_spec.py` 的 allowlist，只降不增；新增接口零容忍（CI 硬门禁 `tools/validate_field_spec.py`）。
+> 违反本规范的存量接口登记在 `tools/field_spec_allowlist.json`，只降不增；新增接口零容忍（CI 硬门禁 `tools/validate_field_spec.py`）。
 > **别名政策（2026-12-05 用户定谳）：不留兼容期**——新接口出厂即 canonical-only，禁止输出「旧名别名（5.0 移除）」过渡条目；存量旧名直接改名（CHANGELOG Breaking 登记），不设双名期。board.highlow 4.19.0 起为示范（19 canonical 行键）。
 
 ## 0. 验收五维（2026-12-05 用户定谳，适用**全部** docs_visible 接口）
@@ -12,7 +12,7 @@
 | 2 | **内层字段有接口说明** | 任何用户面接口的 array/object 返回必须声明行级 fields（R3 硬门禁）；desc-only 的内联 L1 逐个定性：用户面→补说明，纯管道→`internal: true` |
 | 3 | **字段设计满足业务需求** | 逐接口「when_to_use 场景 × 字段集」矩阵审查（批次必备步）：场景答不了→补字段（先例：highlow 补 `window_high/low/pct_to_high`）；有争议→登记 BACKLOG 不擅自造字段 |
 | 4 | **示例与接口匹配** | validate_examples 门禁：docs_visible 必有 example、参数静态校验（类型/枚举/ranges/canonical）、样本行键↔声明 fields 双向 diff、样本 `shape_fp` 过期检测（漂移即重拍） |
-| 5 | **数据正确、更新正常** | 逐域数据验证探针（计算型独立复算 delta、原始暴露型自洽断言）+ 新鲜度断言（`tools/check_data_freshness.py` 走 DATA_CALENDAR staleness 声明）；EOD 接口 as_of 必须等于最近交易日 |
+| 5 | **数据正确、更新正常** | 逐域数据验证探针（计算型独立复算 delta、原始暴露型自洽断言）+ 新鲜度断言（`.internal/audit_freshness.py`，**不进 CI、发版前手动跑**，按 DATA_CALENDAR staleness 声明判定）+ `as_of` 静态自证（R9 硬门禁：ISO 格式且不得晚于拍摄日；「等于最近交易日」需交易日历比对，属联网审计）。R9/R10/R11 三条机器规则 4.36.0 落地，见 §7 |
 
 五维勾销表按域维护在 `docs/BACKLOG.md`，逐批清零。
 
@@ -38,7 +38,11 @@
 **规则**：
 1. 比率/占比/位置一律**小数**；百分数仅当字段说明明确写「百分数」且字段名带 `_pct`。
 2. 金额一律**元**、量一律**股**、价一律**元**；不得用「亿/万/手」作默认单位（除非字段名与说明同时声明）。
-3. 禁止裸名：`price`、`value`、`data`、`info`、`pos`、`num`（无上下文的数字）。
+3. 禁止裸名：`price`、`value`、`data`、`info`、`pos`（无上下文的数字/对象）。
+   **`num` 不在此列**：它是既定的「股数/量词」后缀（`holder_num`/`org_num`/`policy_num` 等
+   数十个字段在用，`validate_field_spec.py` 的 `SHARE_WORDS` 也把它归为股数类），禁它会
+   误伤整片存量面且无收益。2026-12-11 校正：此前本行把 `num` 写进黑名单，与实现不一致
+   （实现从未拦它），以实现为准。
 4. 新字段一律进本表；本表没有的概念先补表再写代码。
 
 ## 2. 时点声明与期次锚点（锚点三分法，4.26.0 定谳）
@@ -128,13 +132,29 @@ ST 股/负值/停牌/一字板/跨市场币种是常用反例来源。
 ## 7. 门禁
 
 - `python tools/validate_field_spec.py`：硬门禁（CI：`.github/workflows/ci.yml`）
-  - 字段 `cn` 非空；数值字段单位可判定（money/share/ratio 强制）
+  - R1 字段 `cn` 非空；数值字段单位可判定（money/share/ratio 强制）
   - **单位声明位**：函数级 `field_units: {字段: 单位}`（展示单位，不参与换算）与
     `units`（换算 token：percent/yi_yuan/lot）并存；`shape_ref: inventory` 等字段体
     由上游生成、无 `cn` 落点的接口用 `field_units` 声明。词表见
     `tools/validate_units.py::FIELD_UNIT_VOCAB`（野词即失败）。
-  - 数组容器必须有 `items.fields`
-  - 含行情字段的接口必须有 EOD/实时声明
-  - 命名黑名单（新接口零容忍；存量 allowlist 只降不增）
-  - 派生字段有锚点或在 boundary 说明
-- `python tools/audit_field_spec.py`：只读清单（P0/P1/P2 分档、allowlist 余量），输出到终端并登记 `docs/BACKLOG.md`。
+  - R3 数组容器必须有 `items.fields`
+  - R4 含行情字段的接口必须有 EOD/实时声明
+  - R5 命名黑名单（新接口零容忍；存量 allowlist 只降不增）
+  - R6 派生字段有锚点或在 boundary 说明
+  - **R9 信封 `as_of` 自证**（4.36.0）：非空时必须是 `YYYY-MM-DD` 且**不晚于拍摄日**
+    （未来日期一定是错的——要么伪造、要么把预测/到期日误当时点）。空串由 R8 棘轮
+    （`tools/period_anchor_baseline.json`）看住。「等于最近交易日」需交易日历比对，
+    属联网审计，不在静态门禁。
+  - **R10 实时价须 `last_` 前缀**（4.36.0）：接口**正向自述**提供实时价
+    （`箱中实时快照`/`实时价` 等）时，价格字段不得仍叫 `close/open/high/low`。
+    判据含**指向语与否定式排除**（「盘中实时价走 cli.kline.live」「非盘中实时」
+    不是自述）——实测这些写法是主要误报源。
+  - **R11 分页模板自洽**（4.36.0）：信封给 `data.total` 时必须同时给 `size/pages`，
+    且 `pages == ceil(total/size)`、`page >= 1`（§3 的机器化）。
+  - 三条新规则的正负例见 `tests/test_field_spec_sample_rules.py`（18 例，含 4 个
+    实测误报源）。
+- `python tools/audit_field_spec.py`：只读清单（R1–R6 逐条 + R7/R8 锚点分档），输出到终端并登记 `docs/BACKLOG.md`。
+- **为什么 R9–R11 晚了半年**：这三条规则自 2026-12-05 就写在本文件 §2/§3，但
+  `validate_field_spec.py` 一条都没实现——「规范承诺了但没人查」比不写更糟，
+  评审会误以为已覆盖。4.36.0 补齐；此后本文件任何「必须/硬门禁」措辞都要能指到
+  具体规则 id 或测试用例，否则只能写 SHOULD。

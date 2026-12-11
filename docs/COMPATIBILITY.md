@@ -126,7 +126,7 @@
 任何触及公开面的 PR 必须同时更新（缺一即被门禁拦截）：
 
 1. 目录 yaml（`src/wmshare/_catalog/domains/*.yaml`）与 `units.yaml`（如涉及单位）；
-2. 六个生成物：`docs/API.md`、`docs/fields.json`、`docs/openapi.json`、
+2. 七个生成物：`docs/API.md`、`docs/fields.json`、`docs/openapi.json`、
    `docs/swagger.html`、`llms.txt`、`llms-full.txt`、`docs/INDICATORS.md`
    （`tools/gen_* --check` 校验，禁止手改）；
 3. `CHANGELOG.md` 对应版本段（按第 5 节模板）；

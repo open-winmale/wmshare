@@ -53,7 +53,12 @@ def _whitelist_literals(src: str) -> dict[str, set[str]]:
 
 def main() -> int:
     pack = json.loads(PACK.read_text(encoding="utf-8"))
-    entries = [e for ns in pack["namespaces"] for e in ns.get("interfaces", [])
+    # 4.36.0：组合面（COMPOSITE_METHODS，24 面）此前完全不进门禁——只扫
+    # `interfaces` 让「新组合面漏 when_to_use/boundary」静默通过。组合面与核心
+    # 接口在 INTERFACE_SPEC §1.4 是同一套合同（「组合面与核心接口同合同」），
+    # 故一并纳入（docs_visible 过滤相同）。
+    entries = [e for ns in pack["namespaces"]
+               for e in (*(ns.get("interfaces") or []), *(ns.get("composites") or []))
                if e.get("docs_visible")]
 
     fails: list[str] = []

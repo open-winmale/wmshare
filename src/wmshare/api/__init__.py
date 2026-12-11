@@ -9792,7 +9792,8 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
     ("cbond", "article"): {
         "when_to_use": [
             "把 daily() 事实包写成源稿+公众号稿",
-            "日更内容流水线第二步",
+            "日更内容流水线第二步（daily→article→figures）",
+            "双低榜/折价榜的成稿文案（标题/正文/合规声明）",
         ],
         "boundary": ("纯本地 CPU（0 EC）；数字只从 payload 拷贝、缺条目抛 LookupError"
                      "（不补猜测值）；入参 payload= daily() 事实包（示例见 cbond ns 页级块）。"),
@@ -9800,7 +9801,8 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
     ("cbond", "figures"): {
         "when_to_use": [
             "出当期图（双低表格/散点/价格通道）",
-            "日更内容流水线第三步",
+            "日更内容流水线第三步（daily→article→figures）",
+            "文章配图导出到指定目录（PNG）",
         ],
         "boundary": ("需 wmshare[figures]（matplotlib）；纯本地 0 EC；入参 payload+out_dir"
                      "（示例见 cbond ns 页级块）。"),
@@ -9809,6 +9811,7 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
         "when_to_use": [
             "一键日更成稿（daily→article→figures 单跳）",
             "免两跳动线的日常运行入口",
+            "定时任务里生成当日转债内容包（含图）",
         ],
         "boundary": ("EC ≈daily() 一期（成稿/出图本地不计）；返回 {payload, article,"
                      " figures, date, as_of, campaign}（as_of=数据截止日，4.26.0）；"
@@ -9835,6 +9838,12 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
         "boundary": ("key 先 cli.index.keys() 枚举；freq 只支持 W/M（date 为周期内最后"
                      "交易日，收盘口径）；成本=日 K 行模型（W≈5/M≈21 交易日每期，见"
                      " estimate_cost）；重采样本地不计费。"),
+        "options": {
+            "freq": [
+                {"value": "W", "desc": "周 K（每期 5 个交易日重采样为一条）"},
+                {"value": "M", "desc": "月 K（每期约 21 个交易日重采样为一条）"},
+            ],
+        },
     },
     ("kline", "adj_factor"): {
         "when_to_use": [

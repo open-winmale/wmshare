@@ -345,6 +345,11 @@ def ns_notes(ns: str) -> list[str]:
 # 一句兜底文案铺满仅 A 股门面的系统性误导）。
 _PARAM_ALIASES: dict[str, tuple[str, ...]] = {
     "symbol": ("sym", "stk", "code", "stock_code"),
+    # 4.36.0：segments.history 的门面参数叫 dimension，目录 yaml 叫 dim——不登记
+    # 别名时 yaml 的 options（business/products/region）与 desc 全丢，api_pack
+    # 参数表只剩通用兜底，validate_doc_spec 规则 4 报「源码白名单未被 options
+    # 罗列」。凡门面改名目录参数都必须在此登记，否则 options/desc 静默丢失。
+    "dimension": ("dim",),
 }
 
 

@@ -2674,6 +2674,30 @@ def test_composite_cbond_daily_article_figures(cli, tmp_path):
         assert Path(p).is_file() and Path(p).stat().st_size > 1000
 
 
+def test_cbond_report_live(cli):
+    """`cbond.report` 组合面 live 锚点（4.36.0 补齐唯一的组合面漏测）。
+
+    `report` = daily → article → figures 一跳串完，此前是
+    `test_live_coverage._MISSING_COMPOSITE_LIVE_DEBT` 里唯一剩余的面：
+    没有任何 live 调用点，意味着「三连」在真实环境是否真的串得起来无人验证。
+    本用例断言信封的六个键与 as_of 自证（不重跑 article/figures 的细节，
+    那两项由 `test_composite_cbond_daily_article_figures` 覆盖）。
+    """
+    pytest.importorskip("matplotlib")
+    env = _call_or_xfail(lambda: cli.cbond.report(top_n=5))
+    assert isinstance(env, dict)
+    assert {"payload", "article", "figures", "date", "as_of", "campaign"} <= set(env), \
+        f"cbond.report 信封键缺失：{sorted(env)}"
+    # as_of 必须自证数据截止日（YYYY-MM-DD）——组合面信封合同
+    as_of = str(env.get("as_of") or "")
+    assert len(as_of) == 10 and as_of[4] == "-" and as_of[7] == "-", \
+        f"cbond.report as_of 必须是 YYYY-MM-DD：{as_of!r}"
+    # payload 是 daily 的事实包（有 content、top 非空）
+    payload = env["payload"]
+    assert isinstance(payload, dict) and payload.get("top"), "payload.top 不应为空"
+    assert len(str(env["article"].get("source") or "")) > 100, "源的正文过短"
+
+
 def test_board_market_breadth_and_macro_calendar_live(cli):
     """Wave 1 底座读面：市场广度（额=元、率=小数、date 升序）与全球财经日历。"""
     bd = _call_or_xfail(lambda: cli.board.market_breadth(limit=5))

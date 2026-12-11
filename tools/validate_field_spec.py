@@ -21,6 +21,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -255,6 +256,11 @@ def main() -> int:
                     _issue(fails, warns, allow, used_allow, key, path,
                            "R6 派生比值缺锚点字段（high/low/window_high/window_low）或公式说明")
 
+        # R9/R10/R11（4.36.0）：规范承诺了但此前零实现的机器可判规则。
+        # 三条都基于**实拍样本**判定（零联网），因此只对有样本的面生效。
+        sample = e.get("sample") or {}
+        _check_sample_rules(key, sample, field_names, text, fails, warns, allow, used_allow)
+
     stale = sorted(set(allow) - used_allow)
     print(f"docs_visible 接口 {len(entries)}：FAIL {len(fails)} / WARN {len(warns)} / "
           f"allowlist 命中 {len(used_allow)} / 可清理 {len(stale)}")
@@ -279,6 +285,98 @@ def _issue(fails, warns, allow, used_allow, key, path, msg) -> None:
         warns.append(f"ALLOW {full}: {msg}")
     else:
         fails.append(f"FAIL {full}: {msg}")
+
+
+# ---- R9/R10/R11（4.36.0）：FIELD_CONVENTIONS 承诺过但此前零实现的机器规则 ----
+
+_ISO10 = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+#: R10 实时价自述词——只有**正向断言自己是实时价**才算自述。
+#: 反例（都是误报源，实测过的真实写法）：
+#:   「盘中=上一交易日收盘 bar」                     —— 说明盘中拿的是收盘价
+#:   「要盘中实时价用 cli.kline.live」                —— 指向别的接口
+#:   「盘中实时价走 cli.kline.live」                  —— 同上
+#:   「交易日 EOD 收盘后按交易所规则计算（非盘中实时）」—— 明确否定
+LIVE_PRICE_PHRASES = ("实时价", "当日实时价", "盘中实时快照", "盘中实时价")
+_LIVE_NEGATIONS = ("非盘中", "不是实时", "非实时", "不提供实时")
+#: 「指向别的接口」形态：短语后紧跟「用/走 + 接口名」即为边界指引而非自述。
+_LIVE_POINTER_RE = re.compile(
+    r"(?:实时价|盘中实时价|盘中最新价)\s*(?:用|走)\s*(?:cli\.|query|kline\.)")
+
+
+def _declares_live_price(text: str) -> bool:
+    """接口是否**正向**自述提供实时价（排除否定式与指向别处的提及）。
+
+    「盘中实时价走 cli.kline.live」这类写法是**边界指引**（告诉用户该用谁），
+    不是本接口的自述——它是实测中最常见的误报源，必须剔除。
+    """
+    if any(neg in text for neg in _LIVE_NEGATIONS):
+        return False
+    # 命中「实时价…用/走 cli.*」形态 → 是指向语，不算自述
+    if _LIVE_POINTER_RE.search(text):
+        return False
+    return any(phrase in text for phrase in LIVE_PRICE_PHRASES)
+
+
+def _check_sample_rules(key: str, sample: dict, field_names: set[str], text: str,
+                        fails: list[str], warns: list[str], allow: dict,
+                        used_allow: set[str]) -> None:
+    """R9/R10/R11：基于实拍样本的机器判定（零联网）。
+
+    FIELD_CONVENTIONS §2 承诺的三条规则此前**只有散文没有实现**——规范
+    「写了但没人查」等于给出一份虚假的保证。三条都需要真实样本才能判定，
+    故按 sample 存在与否短路（无样本面由 examples 门禁 E7 另行拦）。
+    """
+    result = sample.get("result")
+    captured = str(sample.get("captured_at") or "")
+    if not isinstance(result, dict) or not captured:
+        return
+
+    # R9：信封 as_of 非空时必须是合法 ISO 日期且不晚于拍摄日。
+    # 规范原文：「EOD 接口 as_of 必须等于最近交易日」——交易日历比较需要联网，
+    # 静态门禁退一档做「合法性 + 不许未来日期」：**未来 as_of 一定是错的**
+    # （要么伪造、要么把预测/到期日误当时点），空串冒充由 R8 棘轮另行看住。
+    as_of = result.get("as_of")
+    if isinstance(as_of, str) and as_of.strip():
+        if not _ISO10.match(as_of):
+            _issue(fails, warns, allow, used_allow, key, "as_of",
+                   f"R9 as_of 不是 YYYY-MM-DD（值 {as_of!r}）")
+        elif as_of > captured:
+            _issue(fails, warns, allow, used_allow, key, "as_of",
+                   f"R9 as_of={as_of} 晚于拍摄日 {captured}（未来日期不是数据截止日）")
+
+    # R10：接口**正向自述提供实时价**时，价格类字段不得仍叫 close/open/high/low。
+    # 规范原文：「实时字段必须带 last_ 前缀；说明写『盘中实时；收盘后=当日收盘』」。
+    # 判据收窄到正向短语（见 _declares_live_price）——只提「盘中」不算自述，
+    # 否则「要盘中最新价用 cli.kline.live」这类**指向其他接口**的边界句会被误判。
+    if _declares_live_price(text):
+        live_semantic = field_names & {"close", "open", "high", "low"}
+        if live_semantic and "last_price" not in field_names:
+            _issue(fails, warns, allow, used_allow, key, "<interface>",
+                   f"R10 自述提供实时价的接口给了收盘口径字段 {sorted(live_semantic)}，"
+                   "但无 last_price（实时价须带 last_ 前缀）")
+
+    # R11：分页模板自洽（FIELD_CONVENTIONS §3）。
+    # 规范原文：`{ok, as_of, data:{total,page,size,pages,rows}}`，
+    # `pages=ceil(total/size)`，`page` 从 1 起。只校验**同时给了 total 与
+    # pages/size 的**信封——只给 total 没给分页键的面不算分页面。
+    data = result.get("data")
+    if isinstance(data, dict) and isinstance(data.get("total"), int):
+        total = data["total"]
+        page, size, pages = data.get("page"), data.get("size"), data.get("pages")
+        if pages is None or size is None:
+            _issue(fails, warns, allow, used_allow, key, "data.pages",
+                   "R11 信封给了 data.total 但缺 data.pages/data.size（分页模板不完整）")
+        else:
+            if not isinstance(size, int) or size <= 0:
+                _issue(fails, warns, allow, used_allow, key, "data.size",
+                       f"R11 data.size 非正整数（值 {size!r}）")
+            elif isinstance(pages, int) and pages != -(-total // size):
+                _issue(fails, warns, allow, used_allow, key, "data.pages",
+                       f"R11 pages={pages} ≠ ceil(total/size)=ceil({total}/{size})="
+                       f"{-(-total // size)}")
+            if isinstance(page, int) and page < 1:
+                _issue(fails, warns, allow, used_allow, key, "data.page",
+                       f"R11 data.page 必须从 1 起（值 {page}）")
 
 
 if __name__ == "__main__":

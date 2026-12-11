@@ -216,7 +216,8 @@ gen_api_docs 加「底层≠门面名时 DOC_SPEC 覆盖」规则并补契约（
 空合同组合面（statements 七面、cbond.daily/article/figures、backtest.run、
 index.bars、kline.adj_factor、dividend.diagnose）下批同法补（DOC_SPEC 或 yaml）。
 
-**R7/R8 账本**：R7 136→131（移除 4 面 + sas 系白名单出账 3 面）；R8 12→4
+**R7/R8 账本**：R7 136→131（移除 4 面 + sas 系白名单出账 3 面；后经 4.26.0 声明批与
+4.31.0 陆续出账，2026-12-11 实测 **105**）；R8 12→4
 （回填 8 面 + 留账 4 面均有诚实理由：diagnose/profile 无截止日语义、calendar
 空窗口、daily_basic_coverage 隐藏面）。**34 域 caliber/period_anchor 全量声明仍留
 P2 未动**（P0 白名单+棘轮已达成「新接口硬拦」）。
@@ -534,7 +535,11 @@ CHAPTER_GROUPS 三表同址 `wmshare/api/__init__.py`（单一事实源）；API
 | toplist | 2 | 2 | 待批次 | 0 | 2 | 待批次 | 3 |
 | forecast/pdf_doc/margin/valuation/backtest/其余 | ~30 | 0 | 待批次 | 2 | ~30 | 待批次 | 7 |
 
-全局账（只降不增，收口归零）：field_spec allowlist **136**；examples allowlist **251**。
+全局账（只降不增，收口归零）：field_spec allowlist **43**；examples allowlist **196**。
+（2026-12-11 校正：此两数字自 12-08 D4-A 清欠后未同步——同文件上方「136 → 41」
+才是实况；4.36.0 又新增 2 条 R9/R10 真缺陷冻结 → 43。examples 侧 196 = 193
+`sample_legacy` + 2 `example_missing` + 1 `sample_missing`，即绝大多数是「无 shape_fp
+的旧样本」，需重拍而非白名单清理。）
 
 ## `valuation.daily_basic` 增强候选
 

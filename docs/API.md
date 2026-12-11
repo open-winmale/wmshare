@@ -1595,7 +1595,7 @@ cli.segments.collection("600519", limit=10)
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位裸码（A 股）。 |
-| `dimension` | string | 否 | `'business'` | ``business`` 业务线（缺省）/ ``products`` 分产品 / ``region`` 分地区明细。 |
+| `dimension` | string | 否 | `'business'` | ``business`` 业务线（缺省）/ ``products`` 分产品 / ``region`` 分地区明细。<br>取值：`business`—业务线、`products`—分产品、`region`—分地区 |
 | `n` | integer | 否 | `11` | 最近 N 期，1–28，缺省 11；``years`` 显式时忽略。 |
 | `years` | object | 否 | `None` | 显式年份列表（如 ``[2023, 2024, 2025]``），给定时忽略 ``n``。 |
 | `sampling` | string | 否 | `'annual'` | ``annual`` 仅年报 Q4（缺省）/ ``quarter`` 全部采样点。<br>取值：`annual`—仅年报（Q4）、`quarter`—全部采样点（Q1–Q4） |

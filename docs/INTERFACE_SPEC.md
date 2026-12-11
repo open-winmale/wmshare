@@ -400,7 +400,7 @@ schema 见 [../src/wmshare/_catalog/schema/domain.schema.json](../src/wmshare/_c
 | `tests/test_audit_drift.py` | 目录与声明分布基线 | 文件内基线常量 |
 | `tests/test_interface_quality.py` | `symbol` 首参；`:param` 债务；字段表下限；错误码双向；相对链接；MCP 示例无占位；`api_pack` 零 D 档与零返回前缀泄漏 | `PARAM_DOC_DEBT` / `FIELD_TABLE_MIN` |
 | `tests/test_field_contract_reconciliation.py` | G6 实拍字段双向对账（零幻影/零漏列）；非 `optional` 范围字段 0% 缺失 | `COMPARABLE_MIN` / `EXACT_BASELINE` / `KNOWN_MISMATCH` |
-| `tests/test_sample_data_quality.py` | 7 维实拍质量：无全空壳行、无新增超级宽表污染、运行时类型匹配 YAML `type`、序列升序、`ranges` 界、`percent` 小数、信封 `ok` | `EMPTY_SHELL_DEBT` / `WIDE_SPARSE_DEBT` / `TYPE_MISMATCH_DEBT` / `RANGE_DEBT` |
+| `tests/test_sample_data_quality.py` | 7 维实拍质量：无全空壳行、无新增超级宽表污染、运行时类型匹配 YAML `type`、序列升序、`ranges` 界、`percent` 小数、信封 `ok` | `EMPTY_SHELL_DEBT` / `WIDE_SPARSE_DEBT` / `TYPE_MISMATCH_DEBT` / `ENVELOPE_FAIL_DEBT`（4.36.0 校正：此前误写 `RANGE_DEBT`，该常量不存在；`ranges` 维度属**无债务硬断言**，违规即红） |
 | `tests/test_live_coverage.py` | 全核心接口 Live 调用覆盖；数值断言覆盖只增；禁止新增橡皮图章纯类型 Live 断言 | `_ANCHOR_BASELINE` / `_RUBBER_STAMP_LIVE_DEBT` |
 | `tests/test_mcp_apis.py` / `test_mcp_server.py` / `test_mcp_tools_matrix.py` | 一级工具数；路由全集；action 枚举与门面反射严格等值 | 文件内断言 |
 

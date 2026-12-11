@@ -8,6 +8,26 @@
     <lastBuildDate>Fri, 11 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.36.0 (2026-12-11)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.36.0</link>
+      <guid isPermaLink="false">wmshare:4.36.0</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **`estimate_cost` 覆盖 133 个接口**（此前裸调用返回 `ec_lo=None`）： - 115 个核心面（`kline.last`/`moneyflow.board`/`equity.*`/`intl.*`/`macro.*`/ `notice.*`/`forecast.*`/`dividend.*`/`screener.*` 等存量欠账）； - 18 个组合面（`etf` 九视图、`statements` 四表、`cbond` 四面、`kline.adj_factor`）。 档位口径见 `_cost_models.py::_SAMPLE_TIERS`（点值 + ×[0.7,1.6] 区间 + 拍摄日 + 样本参数），一条 `_cost_pre_rows` 分支统一出账。
+- **门禁规则 R9/R10/R11**（`tools/validate_field_spec.py`）：把 `FIELD_CONVENTIONS` §2/§3 里三条「写着但从未实现」的规则落到机器判定 —— 信封 `as_of` 自证（ISO 且 不晚于拍摄日）、实时价须 `last_` 前缀、分页模板 `pages == ceil(total/size)` 且 `page &gt;= 1`。正负例 18 例见 `tests/test_field_spec_sample_rules.py`（含 4 个实测 误报源的排除断言）。
+- **`tests/test_drift.py::test_inventory_anchor_is_self_consistent`**：CI 看不到 `../script` 时 extractor 检查必然 SKIP，本用例补一道**锚点自洽**防线（`upstream_rev` 是合法 commit SHA、`function_count` 与实测一致、目录函数全部可回查 inventory）， 挡住「手改生成物却忘了升锚点」。
+- **`tests/test_live.py::test_cbond_report_live`**：`cbond.report` 此前是唯一没有 live 调用点的组合面（`_MISSING_COMPOSITE_LIVE_DEBT` 唯一剩余项），现补信封六键与 `as_of` 自证断言，该债务清零。
+
+Changed
+- **组合面纳入成本棘轮**（`tests/test_cost_models_coverage.py`）：扫描面从 `FRIENDLY_INDEX` 扩到 `FRIENDLY_INDEX ∪ COMPOSITE_METHODS`。此前 24 个组合面 完全在棘轮之外——这是 `INTERFACE_SPEC` §1.5 六条门槛⑥「EC 成本模型登记」 整类失守的根因。同时新增 `test_none_debt_ledger_is_exact`：账本与实测**精确相等**， 补了档不销账同样红。
+- **`validate_doc_spec` 扩扫 composites**（`tools/validate_doc_spec.py`）：此前只遍历 `interfaces`，新组合面漏 `when_to_use`/`boundary` 可静默通过。扩面后立刻抓出 `cbond.article`/`figures`/`report` 三面只有 2 条场景（&lt;3 条硬红线），本批补齐各 1 条任务句。
+- **`_PARAM_ALIASES` 补 `dimension → dim`**（`tools/gen_api_docs.py`）：`segments.history` 的门面参数叫 `dimension`、目录 yaml 叫 `dim`，未登记别名导致 yaml 的 `options`（business/products/region）与 desc 全部静默丢失，api_pack 参数表 只剩通用兜底。`index.bars` 的 `freq` 同步补 W/M 枚举。
+- **台账数字校正（8 处自相矛盾）**： - `docs/BACKLOG.md`：allowlist「136 / 251」→ 实测「43 / 196」（同文件上方早有 「136 → 41」，两处互相打架）； - `docs/INTERFACE_REVIEW.md` / `docs/BACKLOG.md`：R7 统一为实测 **105**； - `AGENTS.md`：`validate_doc_spec` 覆盖「205 docs_visible」→ **260**（含 24 组合面）； - `docs/COMPATIBILITY.md`：「六个生成物」→ 七个（实列 7 项）； - `docs/FIELD_CONVENTIONS.md`：`tools/check_data_freshness.py`（**该文件不存在**） → `.internal/audit_freshness.py`（真实存在，进 CI 的是手动发版前跑）； - `docs/INTERFACE_SPEC.md` §6.4：`RANGE_DEBT`（**该常量不存在**）→ 实际四个 `*_DEBT` 常量； - `docs/FIELD_CONVENTIONS.md` §1 规则 3：`num` 从禁用裸名移除（它是既定的股数 量词后缀，`SHARE_WORDS` 一直归它为股数类，实现从未拦它——以实现为准）。
+- **两条真缺陷冻结待 5.0.0**（`tools/field_spec_allowlist.json` +2）： `kline.live` 自述「含当日实时价」却输出 `close/open/high/low`（`FIELD_CONVENTIONS` §5 反例①同款）；`macro.query` 信封 `as_of` 承载期次标签（`&quot;2026:M10&quot;`）而非 `YYYY-MM-DD`。两者改名/改语义都属破坏性变更，按 COMPATIBILITY 只能进 MAJOR。
+- **规范可信度教训**：R9–R11 自 2026-12-05 就写进 `FIELD_CONVENTIONS`，但 `validate_field_spec.py` 一条都没实现——「规范承诺了但没人查」比不写更糟， 评审会误以为已覆盖。此后本仓任何「必须/硬门禁」措辞都要能指到具体规则 id 或 测试用例，否则只能写 SHOULD（已写进 `FIELD_CONVENTIONS` §7 结尾）。
+- 本批**不含**：223 个 legacy 样本重拍（启用 `shape_fp` 漂移检测）、R7 声明批 ~45 面、12 个回放 baseline 块、thbj 四族 PROPS 修复——均已登记 BACKLOG， 需要联网重拍或生产写，单独确认。</description>
+    </item>
+    <item>
       <title>wmshare 4.35.1 (2026-12-11)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.35.1</link>
       <guid isPermaLink="false">wmshare:4.35.1</guid>
@@ -295,20 +315,6 @@ Fixed
 - `segments.history` 缓存键补 `limit`（防小 limit 冷结果污染大 limit 调用）； segments 门面越界参数改 `UsageError`（dim/sampling/n/limit 不静默回落）。
 - 门禁 R4 时点词「收盘」收紧为复合词，修「前收盘」子串假阳性；新增 R7/R8 期次锚点存量 audit + `tests/test_period_anchor_ratchet.py` 棘轮（新接口无锚点、 信封 `as_of` 空串即红；2026-12-08 基线 R7 136 / R8 12）。
 - equity 归一缓存 v3→v4、概念成份缓存 v1→v2（输出形状变化防旧档）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.24.1 (2026-12-08)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.24.1</link>
-      <guid isPermaLink="false">wmshare:4.24.1</guid>
-      <pubDate>Tue, 08 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **`board.concept_members`** 行补 `trade_date`（行情数据日 YYYY-MM-DD）。
-- **`equity.query_hgt`** 行补 `trade_date`（持股数据日 YYYY-MM-DD）。
-- **`sw.valuation`** 行补 `as_of`（快照数据日 YYYY-MM-DD）。
-- **`sw.share` / `sw.returns` / `sw.efficiency` / `sw.dividend`** 行补 `report_period`（成员报告期 YYYY-QN）与 `period_mixed`（成员报告期是否混合）。
-
-Changed
-- 上述 7 个接口实拍样本重拍（shape_fp 更新）；`board.concept_members` / `equity.query_hgt` 的 legacy 样本欠账销账，allowlist 减 2。</description>
     </item>
   </channel>
 </rss>

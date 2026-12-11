@@ -15,7 +15,7 @@ python tools/validate_units.py                   # 单位台账（手/亿元/百
 python tools/check_version.py --check  # 六处版本声明互校（含 SECURITY.md 表头）
 python tools/guard_coverage.py --min 0.25  # 守护声明覆盖率下限（防回退；不带 --min 只打印不判定。阈值以 tests/test_guard_baseline.py 基线为准，收紧时同步本行与 ci.yml）
 python -m tools.audit_units drift --strict  # shape/units/ranges 声明漂移（ERROR/WARN 均拦）
-python tools/validate_doc_spec.py                 # 文档规范：when_to_use/boundary 必填 + options↔门面白名单（205 docs_visible 全量）
+python tools/validate_doc_spec.py                 # 文档规范：when_to_use/boundary 必填 + options↔门面白名单（260 docs_visible 全量，含 24 组合面）
 python tools/validate_field_spec.py               # 字段契约：命名/单位/时点/容器行字段（规范见 docs/FIELD_CONVENTIONS.md；存量 allowlist 只降不增）
 python tools/audit_field_spec.py                  # 只读清欠清单（按规则/接口汇总；--write-allowlist 冻结存量）
 python tools/validate_examples.py                 # 示例/样本门禁：presence/params/freshness/shape-drift（allowlist 只降不增）

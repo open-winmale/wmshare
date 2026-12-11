@@ -5,7 +5,8 @@
 > 宁可不提供。规范落点：`INTERFACE_SPEC.md §1.4-1.6`（对标四件 / 退役判据+双暴露禁令 /
 > 缺省参数成本规则）+ `FIELD_CONVENTIONS.md §2`（锚点三分法）+ AGENTS.md 2.0 摘要。
 > 本文档是按新规范对 **273 个 friendly API（249 核心 + 24 组合）** 的重审结论与后续批次路线图。
-> 数字基线：R7 104 / R8 4（本批从 132/4 降 28，棘轮账本 `tools/period_anchor_baseline.json`）。
+> 数字基线：R7 **105** / R8 4（本批从 132/4 降 28，棘轮账本 `tools/period_anchor_baseline.json`；
+> 2026-12-11 实测校正 104→105——本节成文后的声明批又出了几条正反、净 +1）。
 
 ## D0 逐域对标（财务 / 附注 / 经营数据 / 分部 / 估值）
 
@@ -21,7 +22,7 @@
 | 分部（segments 六面） | history 多期序列为主形态 + region/snapshot/periods 锚定面 + income 标签快照 + coverage 预检 | 外部=老式传期调用/新式单期一呼双形态并存；wmshare 多期序列形态**领先**（期次锚点+披露展示串） | **保留**（4.25.0 已收缩四个单期切片面）；income 无报告期维度（上游标签快照）+ coverage 无时间语义 → 豁免类留账 |
 | 估值（valuation 三面 in R7） | daily_basic 长表信封（as_of 非 null）+ hist_stats 缓存面 | 外部估值面带期次/披露轨 | daily_basic/multi：信封 as_of 在场但字段声明缺——**声明批**补；hist_stats 缓存面豁免倾向 |
 
-## D1 锚点分类（R7 104 条三分法定性）
+## D1 锚点分类（R7 105 条三分法定性）
 
 工具：`python tools/audit_field_spec.py --review`（按域分布输出）。本批出账 28 条 =
 事件日白名单收编（equity 7、intl 3、cbond 0、dividend.history 族已在账外）+ 组合面声明（etf 8、
