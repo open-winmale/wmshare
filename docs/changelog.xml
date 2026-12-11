@@ -8,6 +8,20 @@
     <lastBuildDate>Fri, 11 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.36.1 (2026-12-11)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.36.1</link>
+      <guid isPermaLink="false">wmshare:4.36.1</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Fixed
+- **组合面的 `when_to_use`/`boundary` 从未进 API.md**：`composite_section` 只渲染 docstring 正文，24 个组合面在 HTML 文档里没有「适用场景」与「边界」段 （核心接口 237 处 vs 组合面 0 处）。料源在 `DOC_SPEC` 里一直是全的，纯渲染缺失。 补渲染后 261 处（236 核心 + 24 组合 + 变体页）。
+- **openapi 缺 24 个组合面**：`gen_openapi` 只遍历 `FRIENDLY_INDEX`，机器可读合同 是 260 条而接口总数 283——而 `docs/API.md` 把 openapi 描述为「机器可读合同」， 读者会以为全覆盖。现补 `_composite_paths()`，组合面带 `x-wmshare-composite: true` 标记位（消费方得以区分「本地编排」与「单目录函数直通」）。
+- **`market.fund` 的域能力描述张冠李戴**：能力总览对「0 个 L0 函数且无指标组」的域 一律落写死的「公司档案：名称/行业/组织类型/上市日期」——那是为静态档案域设计的 兜底。ETF 域九视图全在组合面，于是被写成「公司档案」，与域自身 description （「产品档案、净值、份额、分红、持仓…九视图」）直接矛盾。改用域 description 首句。
+- **`filings.list` 的 `kind` 枚举静默丢失**：`disc.filings.yaml` 里 `type_key` 的 `enum: [all, annual, semi, quarter]` 是全库**唯一**的 `enum:` 声明，因门面参数 改名 `kind` 而 `_PARAM_ALIASES` 无映射，api_pack 的 `options` 为空、参数说明退化 到通用兜底。补 `&quot;kind&quot;: (&quot;type_key&quot;,)` 别名后枚举恢复结构化罗列。
+- 新增 `tests/test_doc_rendering_completeness.py`（4 例）钉住上述四条：组合面 boundary 原文必须出现在 API.md、openapi 的 path 集合必须 ⊇ api_pack 全量接口、 能力总览不得再落写死兜底、`filings.list.kind` 的 options 必须完整。四例在旧生成器 下**全部红**（已实测反证），新生成器下全绿——不是空转测试。
+- 旧数字校正：`tools/gen_openapi.py` 头注「44 个方法」（实际 283）、 `tests/test_when_to_use.py` 注释「205 docs_visible」（实际 260）。
+- 依旧零接口行为变化：不改任何返回值、字段、单位、签名；本轮只动渲染与文档。</description>
+    </item>
+    <item>
       <title>wmshare 4.36.0 (2026-12-11)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.36.0</link>
       <guid isPermaLink="false">wmshare:4.36.0</guid>
@@ -296,25 +310,6 @@ Removed
 - **`segments.products` / `segments.business`** → `segments.history(symbol, dimension=&quot;products&quot;/&quot;business&quot;, n=1, sampling=&quot;quarter&quot;)`。证据：history 是带 `period/end_date` 期次锚点的行字段超集；两面近 30 天生产用量 **0 笔**、examples 零引用；products clean 路径还有 600519 返回 0 行的正确性缺陷（BACKLOG 既有记录）。 `tr_text`（披露展示串）已并入 history 行，替代后无字段损失。
 - **`moneyflow.last`** → `moneyflow.bars(symbol, n=1)` 末行。证据：与 bars 返回 字段完全相同、样本 EC 相同（120/120）、boundary 一字不差；近 30 天生产用量 90 笔（≈3 次/日，6 个应用）。
 - **`margin.latest`** → `margin.query(symbol, limit=1)` 末行。证据：字段与 query 相同且样本 EC 倒挂（182 &gt; 156）；近 30 天生产用量 109 笔（≈3.6 次/日，单一外部 应用为主）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.24.2 (2026-12-08)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.24.2</link>
-      <guid isPermaLink="false">wmshare:4.24.2</guid>
-      <pubDate>Tue, 08 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **`equity.query_capital_change` / `query_capital_change_at`** 行补 `end_date` （结束日期/变更日期/公告日期跨市场归一，10/13 位 epoch 经 TIME_FORMAT 转 YYYY-MM-DD）；`_at` 回显 `annual`/`sampling`（收参数必回显）。
-- **`screener.query`** 信封 `as_of` = serving 索引报价日（YYYY-MM-DD，缺省 LatestIndexKey 路径；显式 `idx` 留空——未加载索引的 INDEX_INFO 会 500）。
-- **`indicator.get` / `metrics` / `basic` / `financials`** 新增 keyword-only `with_asof=False`：True 时返回 `{value(s), as_of, period}` 信封（默认形态 完全不变）；as_of=财报数据截止日、period=最近报告期（价格腿为最新收盘）。
-
-Changed
-- `sw.*` 成员面成本档按加锚后重测更新（21 员白酒：share 3,978 / returns 7,809 / efficiency 2,953 / dividend 1,801 EC）。
-- `api_pack` / `llms-full` 预算按合并后实测校准（1900K / 747K，见 tools 注释）。
-
-Fixed
-- `segments.history` 缓存键补 `limit`（防小 limit 冷结果污染大 limit 调用）； segments 门面越界参数改 `UsageError`（dim/sampling/n/limit 不静默回落）。
-- 门禁 R4 时点词「收盘」收紧为复合词，修「前收盘」子串假阳性；新增 R7/R8 期次锚点存量 audit + `tests/test_period_anchor_ratchet.py` 棘轮（新接口无锚点、 信封 `as_of` 空串即红；2026-12-08 基线 R7 136 / R8 12）。
-- equity 归一缓存 v3→v4、概念成份缓存 v1→v2（输出形状变化防旧档）。</description>
     </item>
   </channel>
 </rss>

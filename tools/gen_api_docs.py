@@ -350,6 +350,10 @@ _PARAM_ALIASES: dict[str, tuple[str, ...]] = {
     # 参数表只剩通用兜底，validate_doc_spec 规则 4 报「源码白名单未被 options
     # 罗列」。凡门面改名目录参数都必须在此登记，否则 options/desc 静默丢失。
     "dimension": ("dim",),
+    # 4.36.1：filings.list/latest 的门面参数叫 kind，目录 yaml 叫 type_key——不登记
+    # 别名时 `disc.filings.yaml:29` 里**全库唯一的 enum:** 在 api_pack 静默丢失
+    # （options 为空、desc 退化到通用兜底），开放平台参数表变成散文枚举。
+    "kind": ("type_key",),
 }
 
 
@@ -581,6 +585,18 @@ def composite_section(ns: str, methods: list[str] | None = None,
         # 组合接口的正文是多段说明，这里直接按原文分行渲染。
         for line in docstring_body(cls, method):
             out += [esc(line) if not line.startswith("``") else line, ""]
+        # 4.36.1：场景锚点与边界（DOC_SPEC 料源）——此前只在 api_pack 里落，
+        # API.md 的组合小节完全不渲染，24 个组合面的 when_to_use/boundary 在
+        # HTML 文档里静默丢失（核心接口 237 处 vs 组合面 0 处）。料源同一份，
+        # 这里不编造、只补渲染。
+        spec = DOC_SPEC.get((ns, method)) or {}
+        wtu = spec.get("when_to_use") or []
+        if wtu:
+            out += ["**适用场景**", ""]
+            out += [f"- {esc(q)}" for q in wtu]
+            out.append("")
+        if spec.get("boundary"):
+            out += ["**边界**：" + esc(str(spec["boundary"])), ""]
         params = method_params(cls, method)
         if params:
             out += ["| 参数 | 类型 | 必填 | 默认 | 说明 |", "|---|---|---|---|---|"]
@@ -802,7 +818,13 @@ def overview_table(docs: list[dict]) -> list[str]:
         elif d.get("metric_groups"):
             capability = "指标组：" + "、".join(g["cn"] for g in d["metric_groups"][:5]) + "…"
         else:
-            capability = "公司档案：名称/行业/组织类型/上市日期"
+            # 4.36.1：0 个 L0 函数且无指标组的域（如 market.fund=ETF 九视图全在组合面）
+            # 此前一律落写死的「公司档案：名称/行业/组织类型/上市日期」——那是为
+            # 静态档案域设计的兜底，套到 ETF 域上就是张冠李戴（与域自身
+            # description「产品档案、净值、份额…九视图」直接矛盾）。改用域
+            # description 首句，仍属目录真值、不编造。
+            first = str(d.get("description") or "").strip().split("。")[0]
+            capability = (first[:60] + "…") if len(first) > 60 else (first or "—")
         units = "；".join(f"{k}={v}" for k, v in (d.get("units") or {}).items()) or "—"
         out.append(f"| `{d['id']}`（{d['cn']}） | {esc(capability)} | {esc(units)} |")
     out.append("")

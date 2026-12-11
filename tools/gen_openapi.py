@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Generate docs/openapi.json (OpenAPI 3.1) + docs/swagger.html from the friendly API layer.
 
-核心接口（友好层 44 个方法）映射为语义化路径 POST /{ns}/{method}：参数 schema 来自方法
-签名，说明来自 docstring，返回 schema 来自目录 returns_shape；另含一条真实网关路径
+全部用户面接口（核心 259 + 组合 24）映射为语义化路径 POST /{ns}/{method}：参数 schema
+来自方法签名，说明来自 docstring，返回 schema 来自目录 returns_shape（组合面无目录
+shape，给 object 并标注 `x-wmshare-composite: true`）；另含一条真实网关路径
 POST /v1/analysis/xs/eval。确定性输出；`--check` 校验磁盘文件一致（漂移门禁，进
 tests/test_drift.py）。docs/swagger.html 为单文件 Swagger UI（CDN），亦可导入
 Apifox / Postman 等工具。
@@ -33,7 +34,12 @@ from _introspect import (  # noqa: E402
 )
 
 import wmshare  # noqa: E402
-from wmshare.api import FRIENDLY_INDEX, FRIENDLY_NAMESPACES  # noqa: E402
+from wmshare.api import (  # noqa: E402
+    COMPOSITE_METHODS,
+    DOC_SPEC,
+    FRIENDLY_INDEX,
+    FRIENDLY_NAMESPACES,
+)
 from wmshare.catalog import load  # noqa: E402
 
 SPEC_PATH = REPO / "docs" / "openapi.json"
@@ -157,9 +163,66 @@ def _gateway_path() -> dict:
     }}
 
 
+def _composite_paths() -> dict:
+    """组合面（COMPOSITE_METHODS，24 个）的同形 path。
+
+    4.36.1：此前 openapi 只遍历 FRIENDLY_INDEX，24 个组合面（statements 七面 /
+    etf 九视图 / cbond 四面 / backtest.run / index.bars / kline.adj_factor /
+    dividend.diagnose）**完全不在机器可读合同里**——而 docs/API.md 把 openapi
+    描述为「机器可读合同」，读者会以为 283 条接口都覆盖。组合面没有目录
+    `returns_shape`（本地编排），响应 schema 给 `type: object`，描述取 DOC_SPEC
+    的 boundary 与 FALLBACK_RETURNS（与 API.md 同源，不编造）。
+    """
+    paths: dict = {}
+    cat_of = {ns: category for category, ns, _m, _cn, _u in FRIENDLY_INDEX}
+    for ns, methods in sorted(COMPOSITE_METHODS.items()):
+        for method in sorted(methods):
+            cls = FRIENDLY_NAMESPACES[ns]
+            params = method_params(cls, method)
+            summary, body = method_doc(cls, method)
+            props = {}
+            for p in params:
+                prop: dict = {"type": p.json_type}
+                if p.desc:
+                    prop["description"] = p.desc
+                props[p.name] = prop
+            spec = DOC_SPEC.get((ns, method)) or {}
+            parts = [body or "", "组合接口（本地编排多个取数 + 计算），非单一目录函数。"]
+            if spec.get("boundary"):
+                parts.append(f"边界：{spec['boundary']}")
+            desc = "".join(x for x in parts if x)
+            desc += (f" SDK 调用：`cli.{ns}.{method}(...)`；"
+                     "实际经网关 POST /v1/analysis/xs/eval 执行。")
+            op = {
+                "operationId": f"{ns}_{method}",
+                "summary": summary or method,
+                "description": desc,
+                "tags": [NS_TAG_OVERRIDE.get(ns,
+                                             CATEGORY_CN.get(cat_of.get(ns), "市场行情"))],
+                "requestBody": {
+                    "required": any(p.required for p in params),
+                    "content": {"application/json": {"schema": {
+                        "type": "object",
+                        "properties": props,
+                        "required": [p.name for p in params if p.required],
+                    }}},
+                },
+                "responses": {"200": {
+                    "description": FALLBACK_RETURNS.get(
+                        (ns, method), "调用成功（组合面：返回结构见 API.md 本接口小节）"),
+                    "content": {"application/json": {"schema": {"type": "object"}}},
+                }},
+                "x-wmshare-composite": True,
+            }
+            paths[f"/{ns}/{method}"] = {"post": op}
+    return paths
+
+
 def build() -> dict:
     catalog = load()
     paths: dict = _core_paths(catalog)
+    # 4.36.1：组合面并入同一份机器可读合同（此前 24 面完全缺席）
+    paths.update(_composite_paths())
     paths["/v1/analysis/xs/eval"] = _gateway_path()
     metric_total = catalog.stats()["metric_catalog_total"]
     return {

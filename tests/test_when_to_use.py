@@ -61,8 +61,8 @@ def test_fields_json_carries_filled_only():
         for fn in domain.get("functions") or []:
             if "when_to_use" in fn or "boundary" in fn:
                 got[fn["name"]] = fn
-    # 文档规范批（2026-12-05）起 when_to_use/boundary 推广为全量料源（205
-    # docs_visible 全覆盖，validate_doc_spec 硬门禁）——本测试退守两条不变式：
+    # 文档规范批（2026-12-05）起 when_to_use/boundary 推广为全量料源（260
+    # docs_visible 全覆盖=236 核心 + 24 组合，validate_doc_spec 硬门禁）——本测试退守两条不变式：
     # M 批首批集合必须仍在（防回退），且全量形状合法。
     assert FILLED <= set(got), f"fields.json 缺 M 批首批：{FILLED - set(got)}"
     for name, fn in got.items():

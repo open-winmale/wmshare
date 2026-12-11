@@ -32209,7 +32209,25 @@
               "type": "string",
               "required": false,
               "default": "'all'",
-              "desc": "报告类型：``all \\| annual \\| semi \\| quarter``"
+              "desc": "报告类型：``all \\| annual \\| semi \\| quarter``",
+              "options": [
+                {
+                  "value": "all",
+                  "desc": ""
+                },
+                {
+                  "value": "annual",
+                  "desc": ""
+                },
+                {
+                  "value": "semi",
+                  "desc": ""
+                },
+                {
+                  "value": "quarter",
+                  "desc": ""
+                }
+              ]
             },
             {
               "name": "limit",

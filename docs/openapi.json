@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.36.0",
+    "version": "4.36.1",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 3029 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -23704,6 +23704,1201 @@
             "date_iso"
           ]
         }
+      }
+    },
+    "/backtest/run": {
+      "post": {
+        "operationId": "backtest_run",
+        "summary": "跑一次单股买卖点回测，返回成交明细与净值汇总。",
+        "description": "两种规则（成交/费用/净值口径完全相同）：、``rule=\"ma_cross\"``（默认）用收盘价 SMA：``fast`` 上穿 ``slow`` 买、下穿卖；、``rule=\"pe\"/\"pb\"/\"ps\"/\"pr\"`` 用估值：当根估值 ``<= buy`` 买、``>= sell`` 卖。、**估值回测核默认取 3 年窗口**（``cli.valuation.hist_stats`` 支持、6m~10y，公告日 TTM、PIT），所以估值回测区间自动限制在序列覆盖内，、亏损期等无估值的日子不出信号。、成交：信号当根收盘后确定、**次日开盘**成交（T+1）；100 股整手；现金不足一手、则放弃该次买入（见 ``warnings``）。一字板（open==high==low==close）与零量、（停牌占位）顺延到下一根，次数见 ``caliber.skipped``。期末未平仓按最后一根、收盘平仓（``reason=\"期末平仓\"``）。、``trades`` 每行一笔成交：买入带 date/side/price/shares/amount/fee/reason；、卖出额外带本次闭环的 pnl/ret/hold_days。``summary`` 只有 8 个数字；、``equity`` 是逐日 ``[{date, nav}]``。成本口径：佣金 0.03%（最低 5 元）、、卖出印花 0.05%，见 ``caliber``；估值规则的 ``caliber.valuation`` 记录、``{metric, window: \"3y\"}``。、取数成本：不给 begin/end 时取全历史（1 万根，约 40 万 EC，EC 按请求行数计费）；、给了区间就只取该区间需要的根数，EC 同步下降——看近两年请显式传 begin/end。、单股设计：多票策略对比只能逐票（每票独立取数计费），无批量口。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：begin/end 必传（不给区间拉全历史 ≈40 万 EC——UsageError 已拦）；T+1、手数 100、费率口径见返回 caliber；估值规则走 valuation.hist_stats（≤3 年）；本地撮合不计 EC、取数按区间根数计费；单股设计（多票策略对比只能逐票，每票独立取数计费）。 SDK 调用：`cli.backtest.run(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "标的代码（6 位裸码；港/美按客户端市场）"
+                  },
+                  "rule": {
+                    "type": "string",
+                    "description": "``ma_cross``（默认）/ ``pe`` / ``pb`` / ``ps`` / ``pr``"
+                  },
+                  "fast": {
+                    "type": "integer",
+                    "description": "均线快线周期，默认 5（仅 ma_cross）"
+                  },
+                  "slow": {
+                    "type": "integer",
+                    "description": "均线慢线周期，默认 20，须大于 fast（仅 ma_cross）"
+                  },
+                  "buy": {
+                    "type": "number",
+                    "description": "估值买点阈值（仅 pe/pb/ps/pr），如 PE <= 20"
+                  },
+                  "sell": {
+                    "type": "number",
+                    "description": "估值卖点阈值，须大于 buy，如 PE >= 40"
+                  },
+                  "begin": {
+                    "type": "string",
+                    "description": "回测起点（含，YYYY-MM-DD）；须与 end 同时提供"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "回测终点（含，YYYY-MM-DD）"
+                  },
+                  "cash": {
+                    "type": "number",
+                    "description": "初始资金（元），默认 100 万——高价股一手可能十几万，不足一手买不进"
+                  },
+                  "adj": {
+                    "type": "string",
+                    "description": "复权方式，默认 \"qfq\"；长历史建议 \"hfq\"，不复权会按分红日跳空计亏"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MAP · {trades: 成交明细, summary: 8 个汇总数字, equity: [{date, nav}], caliber}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/cbond/article": {
+      "post": {
+        "operationId": "cbond_article",
+        "summary": "把事实包写成图文稿件：源稿 Markdown + 公众号适配稿 + 摘要。",
+        "description": "数字只从 ``payload`` 里拷贝，缺条目即抛 ``LookupError``——不补猜测值。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：纯本地 CPU（0 EC）；数字只从 payload 拷贝、缺条目抛 LookupError（不补猜测值）；入参 payload= daily() 事实包（示例见 cbond ns 页级块）。 SDK 调用：`cli.cbond.article(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "payload": {
+                    "type": "object",
+                    "description": "``daily()`` 返回的事实包"
+                  },
+                  "date": {
+                    "type": "string",
+                    "description": "文件名日期（ISO 或 YYYYMMDD；缺省取事实包的快照日）"
+                  },
+                  "campaign": {
+                    "type": "string",
+                    "description": "UTM campaign（缺省 ``day{date}cb``）"
+                  },
+                  "fig_dir": {
+                    "type": "string",
+                    "description": "正文图片链接前缀；正式发布用 ``figs``，演练传绝对路径"
+                  }
+                },
+                "required": [
+                  "payload"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MAP · {source, wechat, summary, date, campaign}（源稿与公众号稿）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/cbond/daily": {
+      "post": {
+        "operationId": "cbond_daily",
+        "summary": "跑一期可转债日更，返回事实包（三层口径 + 三道闸 + 状态机 + 事件日历）。",
+        "description": "取数构成（默认 ``enrich``/``curves`` 全开）：全市场面板 1 次、条款事件、1 次、榜单前三各 1 次通道日 K、全表日 K 按 ≤120 只/批的批量 eval、（批次随在市债数浮动）、收益率曲线 10 次（AAA/国债 × 5 期限）——、**不是固定三次**，实际请求见返回的 ``coverage.requests_made``；、``budget`` 是硬上限（默认与 ``DailyConfig.DEFAULT_BUDGET`` 对齐），、超出直接报错而不静默降级。、返回 ``{facts, derived, gates, states, top, scatter, calendar,、featured_band, caliber_layers, coverage}``。每个数字都带 ``sources``、与 ``as_of``；口径见 ``wmshare.cb.facts`` 模块文档。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：budget 缺省 60 单期请求上限（重参数；成本随 budget 线性）；每个 fact 自带 as_of+sources（包级 as_of/date=快照日，4.26.0）；空域诚实空态不缓存；coverage.requests_made 可审计请求数。 SDK 调用：`cli.cbond.daily(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "as_of": {
+                    "type": "string",
+                    "description": "期望的快照日 ``YYYY-MM-DD``（缺省取面板自带 asOf）"
+                  },
+                  "top_n": {
+                    "type": "integer",
+                    "description": "榜单条数"
+                  },
+                  "budget": {
+                    "type": "integer",
+                    "description": "单期请求上限"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MAP · {facts, derived, gates, states, top, scatter, calendar, featured_band, caliber_layers, coverage}（口径分层 + 三道闸 + 状态机 + 事件日历）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/cbond/figures": {
+      "post": {
+        "operationId": "cbond_figures",
+        "summary": "出当期图：双低榜表格、全市场价差散点、候选个券价格通道。",
+        "description": "需要 matplotlib：``pip install \"wmshare[figures]\"``。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：需 wmshare[figures]（matplotlib）；纯本地 0 EC；入参 payload+out_dir（示例见 cbond ns 页级块）。 SDK 调用：`cli.cbond.figures(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "payload": {
+                    "type": "object",
+                    "description": "``daily()`` 返回的事实包"
+                  },
+                  "out_dir": {
+                    "type": "string",
+                    "description": "输出目录（不存在则创建）"
+                  },
+                  "date": {
+                    "type": "string",
+                    "description": "文件名日期（ISO 或 YYYYMMDD；缺省取事实包快照日）"
+                  },
+                  "klines": {
+                    "type": "object",
+                    "description": "通道图用的日 K（缺省取事实包里的 featured_klines）"
+                  }
+                },
+                "required": [
+                  "payload",
+                  "out_dir"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MAP · {table, scatter, band_<code>: 图片路径}（需 wmshare[figures]）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/cbond/report": {
+      "post": {
+        "operationId": "cbond_report",
+        "summary": "一键日更成稿（单跳）：跑 ``daily()`` → ``article()`` → ``figures()`` 串完。",
+        "description": "免两跳动线：此前成稿要先 ``daily()`` 拿事实包再喂给、``article(payload)``/``figures(payload, out_dir)``——本方法内部把三步、串完，返回 ``{payload, article, figures, date, as_of, campaign}``、（payload 与 ``daily()`` 同构，可复用给下游自定义加工；``as_of``=、数据截止日，4.26.0 起随包回带）。需要 matplotlib：、``pip install \"wmshare[figures]\"``；EC 成本 ≈``daily()`` 一期（成稿/、出图为纯本地 CPU，不计 EC）。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：EC ≈daily() 一期（成稿/出图本地不计）；返回 {payload, article, figures, date, as_of, campaign}（as_of=数据截止日，4.26.0）；需要 matplotlib；budget 语义同 daily。 SDK 调用：`cli.cbond.report(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "as_of": {
+                    "type": "string",
+                    "description": "期望的快照日 ``YYYY-MM-DD``（缺省取面板自带 asOf）"
+                  },
+                  "top_n": {
+                    "type": "integer",
+                    "description": "榜单条数"
+                  },
+                  "budget": {
+                    "type": "integer",
+                    "description": "单期请求上限"
+                  },
+                  "out_dir": {
+                    "type": "string",
+                    "description": "图片输出目录（不存在则创建）"
+                  },
+                  "campaign": {
+                    "type": "string",
+                    "description": "UTM campaign（缺省 ``day{date}cb``）"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MAP · {payload, article, figures, date, campaign}（一键日更成稿：payload=daily() 同构事实包，article/figures 见各自面）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/dividend/diagnose": {
+      "post": {
+        "operationId": "dividend_diagnose",
+        "summary": "收息诊断（原生批量）→ 信封 ``{ok, as_of, data.items, meta}``。",
+        "description": "每票回四维评分逐项解释（``score.parts``）、静态下限双腿复原、（``floor_explain``，残差 ``gate_uncertain`` 如实标注）、榜内位置、（``rank``）与十年国债参照。``flags`` 硬修正必须透传不静默：、payout_danger / decaying_high_yield / verify_data / floor_blind。、诊断为收息质量模型的计算快照、无单一数据截止日，信封 ``as_of``、恒为空串（不填调用时刻冒充数据日）。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：原生批量（勿逐票循环）；deep 档带分红史 ≈28k EC/票；信封 as_of 恒空串（计算快照无单一数据截止日，诚实不冒充）；静态下限复原与硬修正透传见 docstring。 SDK 调用：`cli.dividend.diagnose(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "信息披露"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbols": {
+                    "type": "string",
+                    "description": "单码或代码数组——原生批量一次调用，勿逐票循环"
+                  },
+                  "include_history": {
+                    "type": "boolean",
+                    "description": "True 才逐票带分红史+方案（deep 档；批量勿开，逐票读贵）"
+                  }
+                },
+                "required": [
+                  "symbols"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MAP · {ok, data: {items: [{symbol, found, score: {total, grade, dimensions, flags, parts}, floor_explain, rank, bond_yield_10y}]}, meta}（原生批量；include_history=True 另带 dividend_history/dps_rpt）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/etf/asset": {
+      "post": {
+        "operationId": "etf_asset",
+        "summary": "ETF 资产配置（信封：五类占净值比小数 + net_asset 元；→script view fund_asset）。",
+        "description": "资产配置场景：股票/债券/现金/其他/基金五类占净值比（小数）+ 规模，、按季披露。SDK 方法名 ``asset`` 内部映射到 script view、``fund_asset``——禁止把方法名当 view 直传（脚本只认后者）。、单票视图：暂无批量口，多票勿大量逐票。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：股票/债券/现金/其他/基金五类占净值比（小数）+ 规模（元），按季披露；script view 映射 fund_asset（禁止把方法名当 view 直传）；单票视图：暂无批量口，多票勿大量逐票。 SDK 调用：`cli.etf.asset(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MAP · {ok, view, symbol, date, stock/bond/cash/other/fund_ratio（占净值%），net_asset（亿元）；按季披露}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/etf/card": {
+      "post": {
+        "operationId": "etf_card",
+        "summary": "ETF 档案卡（信封：合并档案/净值/份额/分红；mode=latest|series）。",
+        "description": "ETF 一页通览场景（标的一览/概览卡）：合并档案、净值、份额、分红、、组合、产品档案与新鲜度角标——九视图的「全量打包」版。只要单一维度、用对应视图方法（``nav()``/``share()``/``div()``…）更省；``mode``、对本视图无效（仅 ``nav`` 消费）。单票视图（skillhub 面）：暂无、批量口，多票勿大量逐票。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：九视图合并一页（data 内分块，行情块为收盘口径、数据日见 freshness）；只要单一维度用对应视图方法（nav/share/div/portfolio/profile/premium/asset/rank）；mode 对本视图无效（仅 nav 消费）；单票视图（skillhub 面）：暂无批量口，多票勿大量逐票。 SDK 调用：`cli.etf.card(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MAP · {ok, view, symbol, quote, premium（嵌套MAP）, nav, share, div, portfolio, profile, freshness}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/etf/div": {
+      "post": {
+        "operationId": "etf_div",
+        "summary": "ETF 分红（信封：历史分红行；mode=latest|series）。",
+        "description": "分红历史场景：ETF 历史分红行（分红频率/到账节奏跟踪）。A 股个股、分红走 ``cli.dividend``（披露源与口径不同）。单票视图：暂无批量口，、多票勿大量逐票。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：历史分红行表（ann/record/ex/pay 四日期）；A 股个股分红走 cli.dividend（披露源与口径不同）；as_of=最新分红除权日，无分红为空；单票视图：暂无批量口，多票勿大量逐票。 SDK 调用：`cli.etf.div(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MAP · {ok, view, symbol, rows: 历史分红行}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/etf/nav": {
+      "post": {
+        "operationId": "etf_nav",
+        "summary": "ETF 净值（信封：基金净值 + 规模 net_asset 元；mode=latest|series）。",
+        "description": "净值/规模跟踪场景：``mode=\"latest\"``（默认）取最新净值与规模、``net_asset``（元），``mode=\"series\"`` 展开近 N 期净值序列——九视图、中唯一消费 ``mode`` 的视图。注意 ``net_asset`` 在 latest 下是、``{date, net_asset}`` 期间 MAP，取值需下探一层；SDK 已按元换算一次、（2026-12-03 修二次换算缺陷），若 ``data.note`` 提示置空则为上游量级、异常。单票视图（skillhub 面）：暂无批量口，多票勿大量逐票。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：mode=latest 取最新净值+规模（net_asset 为 {date, net_asset} 期间 MAP，取值下探一层）；series 展开近 N 期；盘中价走 cli.kline.live；as_of=最新净值日；单票视图：暂无批量口，多票勿大量逐票。 SDK 调用：`cli.etf.nav(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MAP · {ok, view, symbol, latest, net_asset（{date,亿元}；常缺回落 fund_nav）}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/etf/portfolio": {
+      "post": {
+        "operationId": "etf_portfolio",
+        "summary": "ETF 持仓（信封：最新披露季 top10；mode=latest|series）。",
+        "description": "持仓穿透场景：最新披露季 top10 持仓行（``holdings`` 空数组=该季、未披露，诚实缺省）。按季披露、非实时持仓；指数成分查询走、``cli.index``。单票视图：暂无批量口，多票勿大量逐票。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：按季披露、非实时持仓；holdings 空数组=该季未披露（诚实缺省）；指数成分查询走 cli.index；单票视图：暂无批量口，多票勿大量逐票。 SDK 调用：`cli.etf.portfolio(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MAP · {ok, view, symbol, date, holdings: 最新披露季 top10（空数组=未披露）}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/etf/premium": {
+      "post": {
+        "operationId": "etf_premium",
+        "summary": "ETF 折溢价率（信封：premium_pct 小数；mode=latest|series）。",
+        "description": "折溢价监控场景：``premium_pct``（SDK 已换算小数）随二级市场价与、净值日期给出——申赎套利/高溢价风险检查用。盘中实时价走、``cli.kline.live``。单票视图：暂无批量口，多票勿大量逐票。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：premium_pct=小数（SDK 已换算），随二级市场价与净值日给出（nav_date=净值日、quote_date=行情日）；盘中实时价走 cli.kline.live；单票视图：暂无批量口，多票勿大量逐票。 SDK 调用：`cli.etf.premium(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MAP · {ok, view, symbol, close, quote_date, unit_nav, nav_date, premium_pct（折溢价率%）}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/etf/profile": {
+      "post": {
+        "operationId": "etf_profile",
+        "summary": "ETF 产品档案（信封：基金公司/跟踪标的/费率等；mode=latest|series）。",
+        "description": "产品档案场景：基金公司/跟踪标的/费率等静态档案——选基对比与尽调、卡片用。静态档案无数据截止日语义，信封 ``as_of`` 恒为空串（不填、调用时刻冒充数据日）。单票视图：暂无批量口，多票勿大量逐票。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：静态档案、无数据截止日语义（信封 as_of 恒空串，不填调用时刻）；费率/公司以披露为准；单票视图：暂无批量口，多票勿大量逐票。 SDK 调用：`cli.etf.profile(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MAP · {ok, view, symbol, profile: {基金公司/跟踪标的/费率等}}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/etf/rank": {
+      "post": {
+        "operationId": "etf_rank",
+        "summary": "ETF 榜单指标（chg_w1/m1/m3、flow_20、premium_mean、net_asset；→script view etf_rank）。",
+        "description": "榜单指标场景：近 1 周/1 月/3 月涨幅（``chg_w1/m1/m3``，小数）、、``flow_20`` 资金流、``premium_mean``、``net_asset`` 等榜单指标——、同类比较/雷达图数据源。SDK 方法名 ``rank`` 内部映射到 script view、``etf_rank``；``mode`` 对本视图无效（仅 ``nav`` 消费）。单票视图：、暂无批量口，多票勿大量逐票。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：chg_w1/m1/m3、flow_20、premium_mean、net_asset（小数/元）；limit 截断；mode 对本视图无效；script view 映射 etf_rank；单票视图：暂无批量口，多票勿大量逐票。 SDK 调用：`cli.etf.rank(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MAP · {ok, view, symbol, asof, chg_w1/m1/m3（涨幅%）, avg_amount, flow_20,premium_mean, net_asset（亿元；常缺回落 fund_nav）}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/etf/share": {
+      "post": {
+        "operationId": "etf_share",
+        "summary": "ETF 份额（信封：fd_share 份；mode=latest|series）。",
+        "description": "份额变动场景：``fd_share``（SDK 已由亿份换算为份）——规模跟踪与、申赎热度分析的输入；净值序列用 ``nav(mode=\"series\")``。单票视图：、暂无批量口，多票勿大量逐票。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：fd_share 已由亿份换算为份；单点截面，无序列（历史走势自行按日采样）；as_of=份额数据日；单票视图：暂无批量口，多票勿大量逐票。 SDK 调用：`cli.etf.share(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MAP · {ok, view, symbol, date, fd_share（亿份）}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/index/bars": {
+      "post": {
+        "operationId": "index_bars",
+        "summary": "指数周/月 K 线（DataFrame：date/open/high/low/close/volume/amount/percent）。",
+        "description": "**SDK 侧聚合**（上游不派生指数周月线）：取指数日线（``kline.bars`` 的指数、分流）后按 ISO 周 / 自然月重采样——open=周期首、high/low=极值、close=周期、末、volume/amount=累计，``date`` 为周期内**最后一个交易日**，``percent``、由周期末收盘对上一周期末收盘重算。``kline.bars(freq=\"W\")`` 对指数键报、``UsageError(code=\"freq\")``，周/月需求走本方法。、包含当前**未走完**的周期（date = 最新交易日），与期货/股票的「周期末 bar」、语义一致：该 bar 会随后续交易日继续变化。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：key 先 cli.index.keys() 枚举；freq 只支持 W/M（date 为周期内最后交易日，收盘口径）；成本=日 K 行模型（W≈5/M≈21 交易日每期，见 estimate_cost）；重采样本地不计费。 SDK 调用：`cli.index.bars(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "description": "指数键（``keys()`` / ``universe_keys()`` 的取值域；也接受``000300`` 一类裸码与 ``index.hs300``）"
+                  },
+                  "freq": {
+                    "type": "string",
+                    "description": "``W``=周（默认）/ ``M``=月；``D`` 请直接用 ``kline.bars``"
+                  },
+                  "n": {
+                    "type": "integer",
+                    "description": "周期数（默认 120）；内部按 ``n × 5`` 个交易日取源（月线 31 天）"
+                  },
+                  "begin": {
+                    "type": "string",
+                    "description": "起始日期（含，YYYY-MM-DD），须与 end 同时提供"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "结束日期（含）"
+                  }
+                },
+                "required": [
+                  "key"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "DataFrame · date/open/high/low/close/volume/amount/percent（SDK 聚合；date=周期内最后交易日，含未走完的当前周期）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/kline/adj_factor": {
+      "post": {
+        "operationId": "kline_adj_factor",
+        "summary": "累计复权因子（DataFrame：date/factor；factor = 复权收盘 ÷ 不复权收盘）。",
+        "description": "口径（**累计因子**，长期递增）：同一交易日的复权收盘 / 不复权收盘。、实测 600519 近三日 8.6469 恒定（区间内无除权），除权日出现台阶；需要、**归一因子**（最新日恒为 1）请自行除以末值——``factor / factor.iloc[-1]``。、实现为两次取数的组合面（非目录函数）：不复权与复权各读一次同窗口，按、date 内积；任一档缺该日期时该行不出（诚实缺行）。、**美股口径（与 cn/hk 不同，必读）**：美股后复权表已由历史快照（止于、2026-03）**换源重建**（2026-12-02 采集腿上线，基线 2016 起、单因子基）。、基线回填完成前，快照外区间 hfq 缺行时自动回退**前复权**、口径：``factor = qfq_close / nr_close``，末值恒为 1（``attrs[\"adj_basis\"]``、标 ``qfq``）；回填完成后走 hfq 主路径（累计因子，长期递增）。、实测 AAPL/BRK_B/NVDA 逐行误差 0，NVDA 2024-06 十拆一在 2024-05 段给出、0.0997 → 07 段 0.997 的真实台阶。、美股 qfq 的已知失真（继承上游，不是本接口引入）：多次拆股+分红的老段由、公开行情源的因子文件兜底重锚，可能系统性失真（NVDA 2016 段实测与主源、真值差一个量级）。**做长周期美股复权研究请交叉验证**。、成本：两次 ``kline.bars`` 同窗口（≈2×行数×60~75 EC 冷态）；复跑走 kline、窗口缓存更省。区间查询复用 ``kline.bars`` 的锚点分页。单票组合面：、多票无批量口，传列表会被 SDK 拦截报错。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：行 {date, factor}（date 升序）；最近一日 factor 恒为 1（最新价不复权）；美股回退 qfq 第三腿（口径差异见 docstring）；两次日 K 取数 ≈2×行数×60~75 EC；单票组合面，多票无批量口（传列表会被 SDK 拦截报错）。 SDK 调用：`cli.kline.adj_factor(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股代码（也接受 .SH/.SZ/.BJ 后缀）或美股 ticker；港股 hfq 因子真实（实测 00700 累计 5.9453）；美股见上文回退口径"
+                  },
+                  "n": {
+                    "type": "integer",
+                    "description": "最近 N 个交易日（默认 120）；与 begin/end 互斥"
+                  },
+                  "begin": {
+                    "type": "string",
+                    "description": "起始日期（含，YYYY-MM-DD），须与 end 同时提供；与 n 互斥"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "结束日期（含）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "DataFrame · date/factor（累计复权因子 = 后复权收盘 ÷ 不复权收盘，ipo 起算；需归一因子时除以末值）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/statements/balance": {
+      "post": {
+        "operationId": "statements_balance",
+        "summary": "资产负债表（fin_balance 宽表；cn/hk/us）→ DataFrame（k=科目原文，cn=中文名，vals=各期值）。",
+        "description": "资产结构/杠杆/流动性分析场景：行 ``{k: 披露科目原文, cn: 中文名,、vals: {期次: 值}}``，值=披露原币（CN=元/HK=港币/US=美元）、季度粒度；、k 不做 CN 口径翻译，cn 由 SDK 按注册表替换为真中文名（未登记科目、保持键名回显，反查用 ``fields()``）。年轴纵比用缺省、``\"annual\"``，季度节奏用 ``\"quarter\"``；两档都要时传 ``\"both\"``、（同一批季度文档只付一遍平台读取成本）。利润/现金流/比率速查分别、用 ``income()``/``cashflow()``/``indicators()``。单票接口：传列表、会被 SDK 拦截报错（多票暂无批量口，勿逐票大量循环）。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：认证三表口径（fin_* 全市场宽表、披露原文科目、披露原币）；行={k, cn, vals:{期次:值}}，期次即 vals 键位（年报/季报档）；行内无披露时间戳（PIT 用 forecast.disclosure_rows 补）；quarter 档单窗口双视图省 1/4 成本；单票接口：传列表会被 SDK 拦截报错，暂无批量口。 SDK 调用：`cli.statements.balance(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场）"
+                  },
+                  "years": {
+                    "type": "integer",
+                    "description": "期数 1..12（缺省 5；季报档=总期数）"
+                  },
+                  "period": {
+                    "type": "string",
+                    "description": "\"annual\"（年报档，缺省）| \"quarter\"（季报全档 Q1..Q4）| \"both\"（单次窗口双视图，返回 {\"annual\", \"quarter\"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 平台读取成本，约省 1/4）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ARR · 科目行 {k: 披露科目原文, cn: 同名, vals: {期次: 值}}（披露原币）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/statements/cashflow": {
+      "post": {
+        "operationId": "statements_cashflow",
+        "summary": "现金流量表（fin_cashflow 宽表；cn/hk/us）→ DataFrame（k=科目原文，cn=中文名，vals=各期值）。",
+        "description": "造血能力/利润质量场景（经营现金流与净利润的背离检查）：行、``{k, cn, vals: {期次: 值}}``，值=披露原币、k=披露科目原文（cn=注册、表中文名）。常见、姿势：与 ``income()`` 同窗口各取一次，按期次键对齐后比经营现金流、净额 vs 归母净利润；比率速查（如现金流质量类指标）先看、``indicators()`` 是否已供，不必从科目行手工拼。单票接口：传列表、会被 SDK 拦截报错（多票暂无批量口），勿逐票大量循环。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：同 balance：认证三表口径、期次在 vals 键位；披露原币；period=quarter 单窗口双视图；单票接口：传列表会被 SDK 拦截报错，暂无批量口。 SDK 调用：`cli.statements.cashflow(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场）"
+                  },
+                  "years": {
+                    "type": "integer",
+                    "description": "期数 1..12（缺省 5；季报档=总期数）"
+                  },
+                  "period": {
+                    "type": "string",
+                    "description": "\"annual\"（年报档，缺省）| \"quarter\"（季报全档 Q1..Q4）| \"both\"（单次窗口双视图，返回 {\"annual\", \"quarter\"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 平台读取成本，约省 1/4）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ARR · 科目行 {k: 披露科目原文, cn: 同名, vals: {期次: 值}}（披露原币）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/statements/income": {
+      "post": {
+        "operationId": "statements_income",
+        "summary": "利润表（fin_income 宽表；cn/hk/us）→ DataFrame（k=科目原文，cn=中文名，vals=各期值）。",
+        "description": "盈利能力/收入成本结构场景：行 ``{k, cn, vals: {期次: 值}}``，值=披露、原币、k=披露科目原文（cn=注册表中文名，未登记科目保持键名回显）。、坑位：金融业细分、科目（保险/分保、证券手续费子项、银行利息分项等 32 键）在宽表中键、存在但恒 0——消费请改用聚合键（银行 ``interestIncome`` 族、证券、``netIncomefromFeesandCommissions`` 等），完整映射见、``docs/STATEMENTS_GOVERNANCE.md`` §9.1。财务比率速查用、``indicators()``，不必从科目行手工拼。单票接口：传列表会被 SDK、拦截报错（多票暂无批量口），勿逐票大量循环。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：同 balance：认证三表口径、行={k, cn, vals:{期次:值}}、期次在 vals 键位；披露原币（CN=元）；period=quarter 单窗口双视图；单票接口：传列表会被 SDK 拦截报错，暂无批量口。 SDK 调用：`cli.statements.income(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场）"
+                  },
+                  "years": {
+                    "type": "integer",
+                    "description": "期数 1..12（缺省 5；季报档=总期数）"
+                  },
+                  "period": {
+                    "type": "string",
+                    "description": "\"annual\"（年报档，缺省）| \"quarter\"（季报全档 Q1..Q4）| \"both\"（单次窗口双视图，返回 {\"annual\", \"quarter\"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 平台读取成本，约省 1/4）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ARR · 科目行 {k: 披露科目原文, cn: 同名, vals: {期次: 值}}（披露原币）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/statements/indicators": {
+      "post": {
+        "operationId": "statements_indicators",
+        "summary": "主要指标（fin_indicator 宽表；cn/hk/us）→ DataFrame（k=指标原文，cn=中文名，vals=各期值）。",
+        "description": "财务比率速查/跨票横向对比场景：ROE/EPS 类主要指标按披露原文键、直出（行 ``{k, cn, vals: {期次: 值}}``，披露原币），不必从三表科目、行手工拼比率。坑位：金融业部分细分指标（如保险已赚保费、``earnedPremium``）只在本宽表供键；键存在但恒 0 的子项清单与替代、聚合键见 ``docs/STATEMENTS_GOVERNANCE.md`` §9.1。单票接口：传列表、会被 SDK 拦截报错（多票暂无批量口），勿逐票大量循环。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：主要指标宽表（hk/us 同构入口）；行={k, cn, vals:{期次:值}}；与三表同源但口径为主要指标表——对账以披露原文为准；单票接口：传列表会被 SDK 拦截报错，暂无批量口。 SDK 调用：`cli.statements.indicators(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场）"
+                  },
+                  "years": {
+                    "type": "integer",
+                    "description": "期数 1..12（缺省 5；季报档=总期数）"
+                  },
+                  "period": {
+                    "type": "string",
+                    "description": "\"annual\"（年报档，缺省）| \"quarter\"（季报全档 Q1..Q4）| \"both\"（单次窗口双视图，返回 {\"annual\", \"quarter\"} 两个 DataFrame——替代 annual+quarter 两次调用，同一批季度文档只付一遍 平台读取成本，约省 1/4）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ARR · 指标行 {k: 指标原文列名, cn: 同名, vals: {期次: 值}}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/statements/notes": {
+      "post": {
+        "operationId": "statements_notes",
+        "summary": "财报附注明细：某科目某报告期的已提取附注（A 股）→ dict。",
+        "description": "平台附注提取库按「科目 × 报告期」点查，返回、``{found, code, cn, period, source, sections}``。``sections`` 为、附注卡片列表（``title`` / ``columns`` / ``rows[{item, c1..cN,、row_type}]`` / ``page`` / ``table_id`` / ``unit_note`` /、``unit_scale``；``hint`` 段有提示才带）：金额为披露原值字符串、（千分位），单位语义见 ``unit_note``/``unit_scale``；合计行以、``item==\"合计\"`` 识别（``row_type`` 上游不保证打 sum 标）。、``found=false`` 表示该科目该期尚未入附注库——覆盖到哪家、哪期、、哪个科目以返回为准，勿外推；``source`` 为平台提取车道标识，值以、返回为准（全文车道优先、存量车道回落）。``code`` 认科目目录代码、（``MFNS``/``IO``/``PPE``，``$MFNS`` 指标码写法亦可，脚本内剥 `$`）、也认科目中文名（如\"货币资金\"，脚本内按目录双匹配）；``period``、缺省取该科目最新期（脚本内解析，单次请求）。**成本注意（2026-12-09、降本、4.26.0 砍兜底）**：显式传 ``period`` ≈1.4 万 EC；缺省期按最近、4 个法定报告期候选点查（≈1.5-6 万 EC），全部 miss 即诚实、``found=false`` + ``hint`` 指引（显式传期点更早期次，或、:meth:`notes_index` 摸底覆盖）——**不再回落 ≈68 万的全量角标扫描**。、例行查询仍建议显式给期（最省且最确定）；科目码取值用、:meth:`note_codes` 零 EC 查目录。本方法为组合门面，不经过目录合同、的单位换算与量级守护层。单票点查面：多票/多科目无批量口，勿循环冷调。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：A 股年报/半年报附注提取库（as-reported 穿透轨，≠认证三表口径）；code 认 53 码目录或中文名（note_codes() 可枚举）；缺省期=最近 4 个法定报告期候选点查、全 miss 诚实 found=false+hint（4.26.0 起不再回落 ≈29.5 万的全量扫描）；found=false 勿外推覆盖；单票点查面，多票/全库扫描无批量口（勿循环冷调）。 SDK 调用：`cli.statements.notes(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股代码（附注库仅覆盖 A 股）"
+                  },
+                  "code": {
+                    "type": "string",
+                    "description": "科目目录代码（如 MFNS/$MFNS/IO/PPE）或科目中文名"
+                  },
+                  "period": {
+                    "type": "string",
+                    "description": "报告期 YYYY-MM-DD（年报/半年报档）；缺省取该科目最新期（候选期点查，全 miss 诚实空 + 指引，见上）"
+                  }
+                },
+                "required": [
+                  "symbol",
+                  "code"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MAP · {found, code, cn, period, source, sections}（附注明细卡；found=false=该科目该期尚未入附注库，勿外推覆盖）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/statements/notes_index": {
+      "post": {
+        "operationId": "statements_notes_index",
+        "summary": "财报附注覆盖角标：该司哪些科目哪些期有附注（A 股）→ DataFrame。",
+        "description": "行 ``{code, cn, period}``（code 升序、期内 period 降序）。periods、为各提取车道的并集（上游按期过滤会误丢存量期，故角标不过滤车道）。、**定位：可选的覆盖发现层**——:meth:`notes` 缺省期已内置候选期解析，、例行点查不需要先跑本方法；批量摸底某司全部已入库科目/期次时才用。、**成本注意（实测 2026-12-09）**：≈29.5 万 EC/次（600519=742 行，三次、跨调用实测均 294,885），接近沙箱计算上限——勿在循环/并发里调用；、上游 memo 声称 12h 热路径 ≈1-20 EC，但跨调用实测未命中（三次均冷值，、待上游核查，见 BACKLOG），**不要按热路径做预算**；日常点查直接、:meth:`notes` 显式传期即可。单票发现面：多票暂无批量口，勿跨票循环、（冷首查单票已 ≈29.5 万 EC）。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：冷首查 ≈29.5 万 EC（2026-12-09 实测 294,885）、上游 memo 12h 内复跑 ≈1-20——勿循环/并发冷调；例行点查直接 notes() 显式传期即可；单票发现面，多票暂无批量口。 SDK 调用：`cli.statements.notes_index(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股代码"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "DF · 附注覆盖角标 {code, cn, period}（code 升序、期内 period 降序）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
+      }
+    },
+    "/statements/policies": {
+      "post": {
+        "operationId": "statements_policies",
+        "summary": "会计政策卡：某期全套政策卡 + 全期历史卡（A 股，年报期）→ dict。",
+        "description": "镜像平台专业版「经营分析·会计政策」页合同，返回、``{symbol, periods, period, cards, hist}``：``periods`` 年报期降序；、``period`` 当期（缺省最新年报，请求期不在期次表则回落最新）；、``cards`` 当期全套卡（含 ``quote`` 政策原文串；``with_quote=False``、时**整个跳过当期拉取**、``cards`` 为空——变更 diff 场景只用、``hist`` 即可，最省）；``hist`` 最近期历史卡（**恒不含 quote** 控、体积，``hist_years>0`` 截最近 N 期；hist 取「最新期」序列，与所点、``period`` 无关）。卡字段：``policy_id``（21 族）、``asset_class`` /、``scope`` / ``status`` / ``params`` / ``page_start`` /、``page_end`` / ``checkbox`` / ``cross_ref`` / ``amount_domain``。、跨期变更检测请用 ``hist``：提取车道已按期解析（全文车道优先、、存量车道回落，两线卡不混），避免车道差异进 diff 出假变更。、仅年报期（period 以 12-31 结尾）。本方法为组合门面，不经过目录、合同的单位换算与量级守护层。单票接口：多票暂无批量口，勿逐票循环。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：镜像专业版「会计政策」页；仅年报期；with_quote=False 整跳当期拉取（diff 场景最省）；hist 恒不含 quote 控体积；实测冷 ≈3.5-8 万 EC；单票接口，暂无批量口。 SDK 调用：`cli.statements.policies(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股代码"
+                  },
+                  "period": {
+                    "type": "string",
+                    "description": "报告期 YYYY-MM-DD（年报）；缺省最新年报"
+                  },
+                  "hist_years": {
+                    "type": "integer",
+                    "description": "历史卡截取最近 N 期，0=全期（缺省）"
+                  },
+                  "with_quote": {
+                    "type": "boolean",
+                    "description": "False 时跳过当期全套卡拉取（cards 为空，仅 hist；变更 diff 场景最省）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MAP · {symbol, periods, period, cards, hist}（会计政策卡；cards 当期含 quote 原文，hist 全期卡不含 quote）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-composite": true
       }
     },
     "/v1/analysis/xs/eval": {

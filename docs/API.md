@@ -21,7 +21,7 @@
 | `market.board`（板块资金流） | 指定交易日板块资金流、最新交易日板块资金流、单票概念标签、概念成份股、概念板块目录… | money=元（三源统一；ths 原值亿元已 ×1e8）；ratio=小数（0.0347 = 3.47%）；point=指数点（板块指数收盘） |
 | `market.calendar`（交易日历） | 交易日历区间、是否交易日、之后 N 个交易日 | date=ISO 日期字符串（YYYY-MM-DD） |
 | `market.cbond`（可转债） | 转债全市场面板（快照+最新事件+盘中价+callHits+下修地板价）、转债合约快照全表、转债最新快照、正股关联转债、转债条款事件列表… | price=元（转债价/转股价，面值 100 口径）；ratio=小数（SDK 基础单位；上游 percent 已按 percent 声明换算） |
-| `market.fund`（场内基金（ETF）） | 公司档案：名称/行业/组织类型/上市日期 | — |
+| `market.fund`（场内基金（ETF）） | 场内交易基金（ETF）的产品档案、净值、份额、分红、持仓、资产配置、折溢价与 榜单九视图 | — |
 | `market.futures`（期货） | 主力换月映射、主力连续历史 K 线（store 直读）、交易所仓单快照（按业务月）、期货每日持仓排名（按合约查会员排名）、期货每日结算参数 | date=YYYY-MM-DD |
 | `market.gold`（金交所现货） | 在库现货品种清单、金交所现货日线窗口、金交所现货区间日线 | date=YYYY-MM-DD；price=元/克（open/high/low/close）；volume=千克；amount=元；percent=小数（0.01 = 1%） |
 | `market.holdertrade`（股东增减持） | 指定公告日股东增减持、单票股东增减持历史 | change_vol=股；after_share=股；change_ratio=小数；after_ratio=小数；avg_price=元 |
@@ -192,6 +192,14 @@ cli.statements.audit("600519")
 
 资产结构/杠杆/流动性分析场景：行 `{k: 披露科目原文, cn: 中文名, vals: {期次: 值}}`，值=披露原币（CN=元/HK=港币/US=美元）、季度粒度； k 不做 CN 口径翻译，cn 由 SDK 按注册表替换为真中文名（未登记科目 保持键名回显，反查用 `fields()`）。年轴纵比用缺省 `"annual"`，季度节奏用 `"quarter"`；两档都要时传 `"both"` （同一批季度文档只付一遍平台读取成本）。利润/现金流/比率速查分别 用 `income()`/`cashflow()`/`indicators()`。单票接口：传列表 会被 SDK 拦截报错（多票暂无批量口，勿逐票大量循环）。
 
+**适用场景**
+
+- 资产负债结构/杠杆/流动性分析
+- 跨报告期的资产科目透视
+- 合并 vs 母公司口径对照
+
+**边界**：认证三表口径（fin_* 全市场宽表、披露原文科目、披露原币）；行={k, cn, vals:{期次:值}}，期次即 vals 键位（年报/季报档）；行内无披露时间戳（PIT 用 forecast.disclosure_rows 补）；quarter 档单窗口双视图省 1/4 成本；单票接口：传列表会被 SDK 拦截报错，暂无批量口。
+
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场） |
@@ -201,6 +209,14 @@ cli.statements.audit("600519")
 **`cli.statements.cashflow`** — 现金流量表（fin_cashflow 宽表；cn/hk/us）→ DataFrame（k=科目原文，cn=中文名，vals=各期值）。
 
 造血能力/利润质量场景（经营现金流与净利润的背离检查）：行 `{k, cn, vals: {期次: 值}}`，值=披露原币、k=披露科目原文（cn=注册 表中文名）。常见 姿势：与 `income()` 同窗口各取一次，按期次键对齐后比经营现金流 净额 vs 归母净利润；比率速查（如现金流质量类指标）先看 `indicators()` 是否已供，不必从科目行手工拼。单票接口：传列表 会被 SDK 拦截报错（多票暂无批量口），勿逐票大量循环。
+
+**适用场景**
+
+- 造血能力/利润质量分析
+- 经营/投资/筹资现金流跨期透视
+- 净现比速查
+
+**边界**：同 balance：认证三表口径、期次在 vals 键位；披露原币；period=quarter 单窗口双视图；单票接口：传列表会被 SDK 拦截报错，暂无批量口。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -212,6 +228,14 @@ cli.statements.audit("600519")
 
 盈利能力/收入成本结构场景：行 `{k, cn, vals: {期次: 值}}`，值=披露 原币、k=披露科目原文（cn=注册表中文名，未登记科目保持键名回显）。 坑位：金融业细分 科目（保险/分保、证券手续费子项、银行利息分项等 32 键）在宽表中键 存在但恒 0——消费请改用聚合键（银行 `interestIncome` 族、证券 `netIncomefromFeesandCommissions` 等），完整映射见 `docs/STATEMENTS_GOVERNANCE.md` §9.1。财务比率速查用 `indicators()`，不必从科目行手工拼。单票接口：传列表会被 SDK 拦截报错（多票暂无批量口），勿逐票大量循环。
 
+**适用场景**
+
+- 盈利能力/收入成本结构分析
+- 跨期利润表科目透视
+- 归母净利与扣非速查
+
+**边界**：同 balance：认证三表口径、行={k, cn, vals:{期次:值}}、期次在 vals 键位；披露原币（CN=元）；period=quarter 单窗口双视图；单票接口：传列表会被 SDK 拦截报错，暂无批量口。
+
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位 A 股代码 / 港股 5 位代码 / 美股 ticker（自动路由市场） |
@@ -221,6 +245,14 @@ cli.statements.audit("600519")
 **`cli.statements.indicators`** — 主要指标（fin_indicator 宽表；cn/hk/us）→ DataFrame（k=指标原文，cn=中文名，vals=各期值）。
 
 财务比率速查/跨票横向对比场景：ROE/EPS 类主要指标按披露原文键 直出（行 `{k, cn, vals: {期次: 值}}`，披露原币），不必从三表科目 行手工拼比率。坑位：金融业部分细分指标（如保险已赚保费 `earnedPremium`）只在本宽表供键；键存在但恒 0 的子项清单与替代 聚合键见 `docs/STATEMENTS_GOVERNANCE.md` §9.1。单票接口：传列表 会被 SDK 拦截报错（多票暂无批量口），勿逐票大量循环。
+
+**适用场景**
+
+- 财务比率速查（ROE/毛利率/周转…）
+- 跨票同指标横向对比
+- 多期指标趋势
+
+**边界**：主要指标宽表（hk/us 同构入口）；行={k, cn, vals:{期次:值}}；与三表同源但口径为主要指标表——对账以披露原文为准；单票接口：传列表会被 SDK 拦截报错，暂无批量口。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -232,6 +264,14 @@ cli.statements.audit("600519")
 
 平台附注提取库按「科目 × 报告期」点查，返回 `{found, code, cn, period, source, sections}`。`sections` 为 附注卡片列表（`title` / `columns` / `rows[{item, c1..cN, row_type}]` / `page` / `table_id` / `unit_note` / `unit_scale`；`hint` 段有提示才带）：金额为披露原值字符串 （千分位），单位语义见 `unit_note`/`unit_scale`；合计行以 `item=="合计"` 识别（`row_type` 上游不保证打 sum 标）。 `found=false` 表示该科目该期尚未入附注库——覆盖到哪家、哪期、 哪个科目以返回为准，勿外推；`source` 为平台提取车道标识，值以 返回为准（全文车道优先、存量车道回落）。`code` 认科目目录代码 （`MFNS`/`IO`/`PPE`，`$MFNS` 指标码写法亦可，脚本内剥 `$`） 也认科目中文名（如"货币资金"，脚本内按目录双匹配）；`period` 缺省取该科目最新期（脚本内解析，单次请求）。**成本注意（2026-12-09 降本、4.26.0 砍兜底）**：显式传 `period` ≈1.4 万 EC；缺省期按最近 4 个法定报告期候选点查（≈1.5-6 万 EC），全部 miss 即诚实 `found=false` + `hint` 指引（显式传期点更早期次，或 :meth:`notes_index` 摸底覆盖）——**不再回落 ≈68 万的全量角标扫描**。 例行查询仍建议显式给期（最省且最确定）；科目码取值用 :meth:`note_codes` 零 EC 查目录。本方法为组合门面，不经过目录合同 的单位换算与量级守护层。单票点查面：多票/多科目无批量口，勿循环冷调。
 
+**适用场景**
+
+- 查某科目某报告期的财报附注明细（存货/固定资产/货币资金…）
+- 附注原文数值对账（披露原值字符串，单位语义见 unit_note）
+- 审计底稿的科目级证据定位
+
+**边界**：A 股年报/半年报附注提取库（as-reported 穿透轨，≠认证三表口径）；code 认 53 码目录或中文名（note_codes() 可枚举）；缺省期=最近 4 个法定报告期候选点查、全 miss 诚实 found=false+hint（4.26.0 起不再回落 ≈29.5 万的全量扫描）；found=false 勿外推覆盖；单票点查面，多票/全库扫描无批量口（勿循环冷调）。
+
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位 A 股代码（附注库仅覆盖 A 股） |
@@ -242,6 +282,14 @@ cli.statements.audit("600519")
 
 行 `{code, cn, period}`（code 升序、期内 period 降序）。periods 为各提取车道的并集（上游按期过滤会误丢存量期，故角标不过滤车道）。 **定位：可选的覆盖发现层**——:meth:`notes` 缺省期已内置候选期解析， 例行点查不需要先跑本方法；批量摸底某司全部已入库科目/期次时才用。 **成本注意（实测 2026-12-09）**：≈29.5 万 EC/次（600519=742 行，三次 跨调用实测均 294,885），接近沙箱计算上限——勿在循环/并发里调用； 上游 memo 声称 12h 热路径 ≈1-20 EC，但跨调用实测未命中（三次均冷值， 待上游核查，见 BACKLOG），**不要按热路径做预算**；日常点查直接 :meth:`notes` 显式传期即可。单票发现面：多票暂无批量口，勿跨票循环 （冷首查单票已 ≈29.5 万 EC）。
 
+**适用场景**
+
+- 摸底某司全部已入库附注科目与期次（批量发现）
+- notes 点查前的覆盖核对（可选发现层，非前置）
+- 附注库覆盖度盘点
+
+**边界**：冷首查 ≈29.5 万 EC（2026-12-09 实测 294,885）、上游 memo 12h 内复跑 ≈1-20——勿循环/并发冷调；例行点查直接 notes() 显式传期即可；单票发现面，多票暂无批量口。
+
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位 A 股代码 |
@@ -249,6 +297,14 @@ cli.statements.audit("600519")
 **`cli.statements.policies`** — 会计政策卡：某期全套政策卡 + 全期历史卡（A 股，年报期）→ dict。
 
 镜像平台专业版「经营分析·会计政策」页合同，返回 `{symbol, periods, period, cards, hist}`：`periods` 年报期降序； `period` 当期（缺省最新年报，请求期不在期次表则回落最新）； `cards` 当期全套卡（含 `quote` 政策原文串；`with_quote=False` 时**整个跳过当期拉取**、`cards` 为空——变更 diff 场景只用 `hist` 即可，最省）；`hist` 最近期历史卡（**恒不含 quote** 控 体积，`hist_years>0` 截最近 N 期；hist 取「最新期」序列，与所点 `period` 无关）。卡字段：`policy_id`（21 族）、`asset_class` / `scope` / `status` / `params` / `page_start` / `page_end` / `checkbox` / `cross_ref` / `amount_domain`。 跨期变更检测请用 `hist`：提取车道已按期解析（全文车道优先、 存量车道回落，两线卡不混），避免车道差异进 diff 出假变更。 仅年报期（period 以 12-31 结尾）。本方法为组合门面，不经过目录 合同的单位换算与量级守护层。单票接口：多票暂无批量口，勿逐票循环。
+
+**适用场景**
+
+- 会计政策卡（21 族：折旧/收入确认/减值…）
+- 跨期政策变更 diff（hist 不含 quote）
+- 审计底稿政策段引用
+
+**边界**：镜像专业版「会计政策」页；仅年报期；with_quote=False 整跳当期拉取（diff 场景最省）；hist 恒不含 quote 控体积；实测冷 ≈3.5-8 万 EC；单票接口，暂无批量口。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -1288,6 +1344,14 @@ cli.dividend.decomp_one("600519", years=3)
 **`cli.dividend.diagnose`** — 收息诊断（原生批量）→ 信封 ``{ok, as_of, data.items, meta}``。
 
 每票回四维评分逐项解释（`score.parts`）、静态下限双腿复原 （`floor_explain`，残差 `gate_uncertain` 如实标注）、榜内位置 （`rank`）与十年国债参照。`flags` 硬修正必须透传不静默： payout_danger / decaying_high_yield / verify_data / floor_blind。 诊断为收息质量模型的计算快照、无单一数据截止日，信封 `as_of` 恒为空串（不填调用时刻冒充数据日）。
+
+**适用场景**
+
+- 收息股四维评分（持续性/股底/成长/安全）
+- 批量标的收息质量筛查
+- 评分拆解（score.parts/floor_explain/rank/flags）
+
+**边界**：原生批量（勿逐票循环）；deep 档带分红史 ≈28k EC/票；信封 as_of 恒空串（计算快照无单一数据截止日，诚实不冒充）；静态下限复原与硬修正透传见 docstring。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -4883,6 +4947,14 @@ cli.stocks.limit_price_history("600519", n=30)
 
 港股 hfq 因子真实（实测 00700 累计 5.9453）；美股见上文回退口径
 
+**适用场景**
+
+- 累计复权因子（hfq/不复权收盘之比）
+- 自定义复权口径的因子底表
+- 分红除权事件日核对
+
+**边界**：行 {date, factor}（date 升序）；最近一日 factor 恒为 1（最新价不复权）；美股回退 qfq 第三腿（口径差异见 docstring）；两次日 K 取数 ≈2×行数×60~75 EC；单票组合面，多票无批量口（传列表会被 SDK 拦截报错）。
+
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位 A 股代码（也接受 .SH/.SZ/.BJ 后缀）或美股 ticker；港股 hfq 因子真实（实测 00700 累计 5.9453）；美股见上文回退口径 |
@@ -5122,6 +5194,14 @@ cli.screener.query(where="$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15
 `trades` 每行一笔成交：买入带 date/side/price/shares/amount/fee/reason； 卖出额外带本次闭环的 pnl/ret/hold_days。`summary` 只有 8 个数字； `equity` 是逐日 `[{date, nav}]`。成本口径：佣金 0.03%（最低 5 元）、 卖出印花 0.05%，见 `caliber`；估值规则的 `caliber.valuation` 记录 `{metric, window: "3y"}`。
 
 取数成本：不给 begin/end 时取全历史（1 万根，约 40 万 EC，EC 按请求行数计费）； 给了区间就只取该区间需要的根数，EC 同步下降——看近两年请显式传 begin/end。 单股设计：多票策略对比只能逐票（每票独立取数计费），无批量口。
+
+**适用场景**
+
+- 单股均线金叉死叉回测
+- 估值阈值买卖规则回测（pe 规则，≤3 年）
+- 策略想法的快速验证
+
+**边界**：begin/end 必传（不给区间拉全历史 ≈40 万 EC——UsageError 已拦）；T+1、手数 100、费率口径见返回 caliber；估值规则走 valuation.hist_stats（≤3 年）；本地撮合不计 EC、取数按区间根数计费；单股设计（多票策略对比只能逐票，每票独立取数计费）。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -7378,7 +7458,7 @@ cli.notice.category_regex(key="buyback")
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位裸码 |
-| `kind` | string | 否 | `'all'` | 报告类型：``all \| annual \| semi \| quarter`` |
+| `kind` | string | 否 | `'all'` | 报告类型：``all \| annual \| semi \| quarter``<br>取值：`all`、`annual`、`semi`、`quarter` |
 | `limit` | integer | 否 | `10` | 返回条数上限 |
 
 **输出字段**
@@ -8173,6 +8253,14 @@ cli.index.universe_keys()
 包含当前**未走完**的周期（date = 最新交易日），与期货/股票的「周期末 bar」 语义一致：该 bar 会随后续交易日继续变化。
 
 `000300` 一类裸码与 `index.hs300`）
+
+**适用场景**
+
+- 指数周/月 K 线（上游只有日线，SDK 侧重采样）
+- 长周期指数趋势观察
+- 估值分位的低价周期对齐
+
+**边界**：key 先 cli.index.keys() 枚举；freq 只支持 W/M（date 为周期内最后交易日，收盘口径）；成本=日 K 行模型（W≈5/M≈21 交易日每期，见 estimate_cost）；重采样本地不计费。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -9548,6 +9636,14 @@ cli.us_macro.points(series_id="DGS10", begin="2026-01-01", end="2026-11-30", lim
 
 资产配置场景：股票/债券/现金/其他/基金五类占净值比（小数）+ 规模， 按季披露。SDK 方法名 `asset` 内部映射到 script view `fund_asset`——禁止把方法名当 view 直传（脚本只认后者）。 单票视图：暂无批量口，多票勿大量逐票。
 
+**适用场景**
+
+- ETF 资产配置（五类占净值比）
+- 股债现金结构观察
+- 规模 net_asset 底表
+
+**边界**：股票/债券/现金/其他/基金五类占净值比（小数）+ 规模（元），按季披露；script view 映射 fund_asset（禁止把方法名当 view 直传）；单票视图：暂无批量口，多票勿大量逐票。
+
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位裸码（自动归一前缀/后缀；港股 5 位、美股字母码） |
@@ -9557,6 +9653,14 @@ cli.us_macro.points(series_id="DGS10", begin="2026-01-01", end="2026-11-30", lim
 
 ETF 一页通览场景（标的一览/概览卡）：合并档案、净值、份额、分红、 组合、产品档案与新鲜度角标——九视图的「全量打包」版。只要单一维度 用对应视图方法（`nav()`/`share()`/`div()`…）更省；`mode` 对本视图无效（仅 `nav` 消费）。单票视图（skillhub 面）：暂无 批量口，多票勿大量逐票。
 
+**适用场景**
+
+- ETF 一页通览（档案/净值/份额/分红/组合/折溢价同屏）
+- 标的一览概览卡
+- 九视图全量打包
+
+**边界**：九视图合并一页（data 内分块，行情块为收盘口径、数据日见 freshness）；只要单一维度用对应视图方法（nav/share/div/portfolio/profile/premium/asset/rank）；mode 对本视图无效（仅 nav 消费）；单票视图（skillhub 面）：暂无批量口，多票勿大量逐票。
+
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位裸码（自动归一前缀/后缀；港股 5 位、美股字母码） |
@@ -9565,6 +9669,14 @@ ETF 一页通览场景（标的一览/概览卡）：合并档案、净值、份
 **`cli.etf.profile`** — ETF 产品档案（信封：基金公司/跟踪标的/费率等；mode=latest\|series）。
 
 产品档案场景：基金公司/跟踪标的/费率等静态档案——选基对比与尽调 卡片用。静态档案无数据截止日语义，信封 `as_of` 恒为空串（不填 调用时刻冒充数据日）。单票视图：暂无批量口，多票勿大量逐票。
+
+**适用场景**
+
+- ETF 产品档案（基金公司/跟踪标的/费率）
+- 选基对比与尽调卡片
+- 档案要素核对
+
+**边界**：静态档案、无数据截止日语义（信封 as_of 恒空串，不填调用时刻）；费率/公司以披露为准；单票视图：暂无批量口，多票勿大量逐票。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -9598,6 +9710,14 @@ series = cli.etf.nav("510300", mode="series")       # 净值序列（默认 late
 
 净值/规模跟踪场景：`mode="latest"`（默认）取最新净值与规模 `net_asset`（元），`mode="series"` 展开近 N 期净值序列——九视图 中唯一消费 `mode` 的视图。注意 `net_asset` 在 latest 下是 `{date, net_asset}` 期间 MAP，取值需下探一层；SDK 已按元换算一次 （2026-12-03 修二次换算缺陷），若 `data.note` 提示置空则为上游量级 异常。单票视图（skillhub 面）：暂无批量口，多票勿大量逐票。
 
+**适用场景**
+
+- ETF 单位净值与规模跟踪
+- 净值序列（mode=series 近 N 期）
+- 规模 net_asset（元）底表
+
+**边界**：mode=latest 取最新净值+规模（net_asset 为 {date, net_asset} 期间 MAP，取值下探一层）；series 展开近 N 期；盘中价走 cli.kline.live；as_of=最新净值日；单票视图：暂无批量口，多票勿大量逐票。
+
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位裸码（自动归一前缀/后缀；港股 5 位、美股字母码） |
@@ -9606,6 +9726,14 @@ series = cli.etf.nav("510300", mode="series")       # 净值序列（默认 late
 **`cli.etf.share`** — ETF 份额（信封：fd_share 份；mode=latest\|series）。
 
 份额变动场景：`fd_share`（SDK 已由亿份换算为份）——规模跟踪与 申赎热度分析的输入；净值序列用 `nav(mode="series")`。单票视图： 暂无批量口，多票勿大量逐票。
+
+**适用场景**
+
+- ETF 份额变动跟踪
+- 申赎热度分析（fd_share）
+- 规模与份额联动观察
+
+**边界**：fd_share 已由亿份换算为份；单点截面，无序列（历史走势自行按日采样）；as_of=份额数据日；单票视图：暂无批量口，多票勿大量逐票。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -9629,6 +9757,14 @@ series = cli.etf.nav("510300", mode="series")       # 净值序列（默认 late
 
 分红历史场景：ETF 历史分红行（分红频率/到账节奏跟踪）。A 股个股 分红走 `cli.dividend`（披露源与口径不同）。单票视图：暂无批量口， 多票勿大量逐票。
 
+**适用场景**
+
+- ETF 历史分红行（频率/到账节奏）
+- 分红事件对账
+- 分红筛选
+
+**边界**：历史分红行表（ann/record/ex/pay 四日期）；A 股个股分红走 cli.dividend（披露源与口径不同）；as_of=最新分红除权日，无分红为空；单票视图：暂无批量口，多票勿大量逐票。
+
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位裸码（自动归一前缀/后缀；港股 5 位、美股字母码） |
@@ -9637,6 +9773,14 @@ series = cli.etf.nav("510300", mode="series")       # 净值序列（默认 late
 **`cli.etf.premium`** — ETF 折溢价率（信封：premium_pct 小数；mode=latest\|series）。
 
 折溢价监控场景：`premium_pct`（SDK 已换算小数）随二级市场价与 净值日期给出——申赎套利/高溢价风险检查用。盘中实时价走 `cli.kline.live`。单票视图：暂无批量口，多票勿大量逐票。
+
+**适用场景**
+
+- ETF 折溢价监控（premium_pct）
+- 申赎套利检查
+- 高溢价风险筛查
+
+**边界**：premium_pct=小数（SDK 已换算），随二级市场价与净值日给出（nav_date=净值日、quote_date=行情日）；盘中实时价走 cli.kline.live；单票视图：暂无批量口，多票勿大量逐票。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -9660,6 +9804,14 @@ series = cli.etf.nav("510300", mode="series")       # 净值序列（默认 late
 
 持仓穿透场景：最新披露季 top10 持仓行（`holdings` 空数组=该季 未披露，诚实缺省）。按季披露、非实时持仓；指数成分查询走 `cli.index`。单票视图：暂无批量口，多票勿大量逐票。
 
+**适用场景**
+
+- ETF 持仓穿透（最新披露季 top10）
+- 重仓股集中度观察
+- 跟踪标的核对
+
+**边界**：按季披露、非实时持仓；holdings 空数组=该季未披露（诚实缺省）；指数成分查询走 cli.index；单票视图：暂无批量口，多票勿大量逐票。
+
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `symbol` | string | 是 | — | 6 位裸码（自动归一前缀/后缀；港股 5 位、美股字母码） |
@@ -9668,6 +9820,14 @@ series = cli.etf.nav("510300", mode="series")       # 净值序列（默认 late
 **`cli.etf.rank`** — ETF 榜单指标（chg_w1/m1/m3、flow_20、premium_mean、net_asset；→script view etf_rank）。
 
 榜单指标场景：近 1 周/1 月/3 月涨幅（`chg_w1/m1/m3`，小数）、 `flow_20` 资金流、`premium_mean`、`net_asset` 等榜单指标—— 同类比较/雷达图数据源。SDK 方法名 `rank` 内部映射到 script view `etf_rank`；`mode` 对本视图无效（仅 `nav` 消费）。单票视图： 暂无批量口，多票勿大量逐票。
+
+**适用场景**
+
+- ETF 榜单指标（近 1 周/1 月/3 月涨幅、资金流）
+- 同类比较雷达图数据源
+- 规模排行
+
+**边界**：chg_w1/m1/m3、flow_20、premium_mean、net_asset（小数/元）；limit 截断；mode 对本视图无效；script view 映射 etf_rank；单票视图：暂无批量口，多票勿大量逐票。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -10523,6 +10683,14 @@ cli.cbond.latest_share("127110")
 
 数字只从 `payload` 里拷贝，缺条目即抛 `LookupError`——不补猜测值。
 
+**适用场景**
+
+- 把 daily() 事实包写成源稿+公众号稿
+- 日更内容流水线第二步（daily→article→figures）
+- 双低榜/折价榜的成稿文案（标题/正文/合规声明）
+
+**边界**：纯本地 CPU（0 EC）；数字只从 payload 拷贝、缺条目抛 LookupError（不补猜测值）；入参 payload= daily() 事实包（示例见 cbond ns 页级块）。
+
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `payload` | object | 是 | — | ``daily()`` 返回的事实包 |
@@ -10536,6 +10704,14 @@ cli.cbond.latest_share("127110")
 
 返回 `{facts, derived, gates, states, top, scatter, calendar, featured_band, caliber_layers, coverage}`。每个数字都带 `sources` 与 `as_of`；口径见 `wmshare.cb.facts` 模块文档。
 
+**适用场景**
+
+- 可转债日更事实包（面板+条款事件+榜单一次取全）
+- 双低/溢价/余量等榜单与散点底表
+- 成稿动线的取数第一步
+
+**边界**：budget 缺省 60 单期请求上限（重参数；成本随 budget 线性）；每个 fact 自带 as_of+sources（包级 as_of/date=快照日，4.26.0）；空域诚实空态不缓存；coverage.requests_made 可审计请求数。
+
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `as_of` | string | 否 | `None` | 期望的快照日 ``YYYY-MM-DD``（缺省取面板自带 asOf） |
@@ -10545,6 +10721,14 @@ cli.cbond.latest_share("127110")
 **`cli.cbond.figures`** — 出当期图：双低榜表格、全市场价差散点、候选个券价格通道。
 
 需要 matplotlib：`pip install "wmshare[figures]"`。
+
+**适用场景**
+
+- 出当期图（双低表格/散点/价格通道）
+- 日更内容流水线第三步（daily→article→figures）
+- 文章配图导出到指定目录（PNG）
+
+**边界**：需 wmshare[figures]（matplotlib）；纯本地 0 EC；入参 payload+out_dir（示例见 cbond ns 页级块）。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -10556,6 +10740,14 @@ cli.cbond.latest_share("127110")
 **`cli.cbond.report`** — 一键日更成稿（单跳）：跑 ``daily()`` → ``article()`` → ``figures()`` 串完。
 
 免两跳动线：此前成稿要先 `daily()` 拿事实包再喂给 `article(payload)`/`figures(payload, out_dir)`——本方法内部把三步 串完，返回 `{payload, article, figures, date, as_of, campaign}` （payload 与 `daily()` 同构，可复用给下游自定义加工；`as_of`= 数据截止日，4.26.0 起随包回带）。需要 matplotlib： `pip install "wmshare[figures]"`；EC 成本 ≈`daily()` 一期（成稿/ 出图为纯本地 CPU，不计 EC）。
+
+**适用场景**
+
+- 一键日更成稿（daily→article→figures 单跳）
+- 免两跳动线的日常运行入口
+- 定时任务里生成当日转债内容包（含图）
+
+**边界**：EC ≈daily() 一期（成稿/出图本地不计）；返回 {payload, article, figures, date, as_of, campaign}（as_of=数据截止日，4.26.0）；需要 matplotlib；budget 语义同 daily。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|

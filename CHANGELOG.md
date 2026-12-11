@@ -9,6 +9,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.36.1] - 2026-12-11
+
+**补丁：文档渲染层静默丢料的四类同型缺陷（料源都在，只有出口缺席）**
+
+4.36.0 修的是「门禁不覆盖」，这一版修的是「覆盖了但渲染层丢掉」——两类同属
+「api_pack 里数据是好的，人读的文档与机器合同却缺席」，后者更难发现。
+
+### Fixed
+
+- **组合面的 `when_to_use`/`boundary` 从未进 API.md**：`composite_section` 只渲染
+  docstring 正文，24 个组合面在 HTML 文档里没有「适用场景」与「边界」段
+  （核心接口 237 处 vs 组合面 0 处）。料源在 `DOC_SPEC` 里一直是全的，纯渲染缺失。
+  补渲染后 261 处（236 核心 + 24 组合 + 变体页）。
+- **openapi 缺 24 个组合面**：`gen_openapi` 只遍历 `FRIENDLY_INDEX`，机器可读合同
+  是 260 条而接口总数 283——而 `docs/API.md` 把 openapi 描述为「机器可读合同」，
+  读者会以为全覆盖。现补 `_composite_paths()`，组合面带 `x-wmshare-composite: true`
+  标记位（消费方得以区分「本地编排」与「单目录函数直通」）。
+- **`market.fund` 的域能力描述张冠李戴**：能力总览对「0 个 L0 函数且无指标组」的域
+  一律落写死的「公司档案：名称/行业/组织类型/上市日期」——那是为静态档案域设计的
+  兜底。ETF 域九视图全在组合面，于是被写成「公司档案」，与域自身 description
+  （「产品档案、净值、份额、分红、持仓…九视图」）直接矛盾。改用域 description 首句。
+- **`filings.list` 的 `kind` 枚举静默丢失**：`disc.filings.yaml` 里 `type_key` 的
+  `enum: [all, annual, semi, quarter]` 是全库**唯一**的 `enum:` 声明，因门面参数
+  改名 `kind` 而 `_PARAM_ALIASES` 无映射，api_pack 的 `options` 为空、参数说明退化
+  到通用兜底。补 `"kind": ("type_key",)` 别名后枚举恢复结构化罗列。
+
+### Notes
+
+- 新增 `tests/test_doc_rendering_completeness.py`（4 例）钉住上述四条：组合面
+  boundary 原文必须出现在 API.md、openapi 的 path 集合必须 ⊇ api_pack 全量接口、
+  能力总览不得再落写死兜底、`filings.list.kind` 的 options 必须完整。四例在旧生成器
+  下**全部红**（已实测反证），新生成器下全绿——不是空转测试。
+- 旧数字校正：`tools/gen_openapi.py` 头注「44 个方法」（实际 283）、
+  `tests/test_when_to_use.py` 注释「205 docs_visible」（实际 260）。
+- 依旧零接口行为变化：不改任何返回值、字段、单位、签名；本轮只动渲染与文档。
+
 ## [4.36.0] - 2026-12-11
 
 **Minor：接口质量债清偿——组合面进棘轮 + 133 面成本档回填 + 三条规范承诺落地**
