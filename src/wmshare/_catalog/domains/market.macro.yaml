@@ -184,9 +184,9 @@ functions:
     markets: [cn]
     coverage_start:
       date: "2025-01-01"
-      note: "2026-12-12 生产 store 直查实测（datastore.alt_bssaa_cn 四族期档）：各族起点
-        不一——nevm 2025-01 / cpcatop 2025-07 / chinaiol 2026-01 / avc 2026-07，
-        渐进回补中（3~17 期档）；本面只回当期截面，序列起点见 intel_series"
+      note: "2026-12-12 生产 store 四族期档直查实测：各族起点不一——nevm 2025-01 /
+        cpcatop 2025-07 / chinaiol 2026-01 / avc 2026-07，渐进回补中（3~17 期档）；
+        本面只回当期截面，序列起点见 intel_series"
     when_to_use:
       - "家电品类这个月有哪些品类在榜/各多少量额"
       - "乘联会当期厂商排行全名单（批发/零售及同比）"
@@ -236,9 +236,9 @@ functions:
     markets: [cn]
     coverage_start:
       date: "2025-01-01"
-      note: "2026-12-12 生产 store 直查实测（datastore.alt_bssaa_cn 四族期档）：各族起点
-        不一——nevm 2025-01 / cpcatop 2025-07 / chinaiol 2026-01 / avc 2026-07，
-        渐进回补中（3~17 期档）；早于该族起点的期不产行（返回窗口内的实有期）"
+      note: "2026-12-12 生产 store 四族期档直查实测：各族起点不一——nevm 2025-01 /
+        cpcatop 2025-07 / chinaiol 2026-01 / avc 2026-07，渐进回补中（3~17 期档）；
+        早于该族起点的期不产行（返回窗口内的实有期）"
     when_to_use:
       - "比亚迪汽车近一年批发量走势"
       - "某家电品类零售量同比多期序列"
