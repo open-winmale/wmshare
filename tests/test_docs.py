@@ -1502,3 +1502,34 @@ def test_sample_slice_matches_data_direction():
     assert [r["v"] for r in _sample_slice(sas_asc, 2)] == [3, 4]
     # 标量序列沿用尾部（时序契约）
     assert _sample_slice([1, 2, 3, 4], 2) == [3, 4]
+
+
+def test_issue_templates_frontmatter_consistent():
+    """三个 issue 模板并存且 frontmatter 与 house style 一致（#6）。"""
+    tpl_dir = REPO / ".github" / "ISSUE_TEMPLATE"
+    tpls = {p.name: p.read_text(encoding="utf-8") for p in sorted(tpl_dir.glob("*.md"))}
+    assert set(tpls) == {"bug_report.md", "data_report.md", "feature_request.md"}
+    for name, text in tpls.items():
+        assert text.startswith("---\n"), f"{name}: frontmatter missing"
+        meta, _, body = text[4:].partition("\n---\n")
+        fields = dict(
+            line.split(": ", 1) for line in meta.splitlines() if ": " in line
+        )
+        assert set(fields) == {"name", "about", "title", "labels", "assignees"}, (
+            f"{name}: frontmatter fields drifted: {sorted(fields)}"
+        )
+        title = fields["title"].strip('"')
+        assert title.startswith("[") and title.endswith(" "), f"{name}: title prefix"
+        assert fields["assignees"] == '""'
+    # 数据反馈模板的标题前缀与标签（#6 验收）
+    data_meta = dict(
+        line.split(": ", 1)
+        for line in tpls["data_report.md"].splitlines()[1:6]
+        if ": " in line
+    )
+    assert data_meta["title"] == '"[data] "'
+    assert data_meta["labels"] == "question"
+    # 核对字段齐备：指标码/接口、symbol、日期、期望值、实际值、凭证档位
+    body = tpls["data_report.md"]
+    for needle in ("指标码 / 接口名", "标的与日期", "期望值", "实际值", "凭证档位", "复现代码"):
+        assert needle in body, f"data_report missing section: {needle}"
