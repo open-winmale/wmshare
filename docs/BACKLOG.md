@@ -1134,6 +1134,12 @@ CHAPTER_GROUPS 三表同址 `wmshare/api/__init__.py`（单一事实源）；API
   与 `query_ccass`（参与者级）/`moneyflow.hsgt`（市场级资金流）/$HOLD_*_DAY_HK
   （当前值单点）的边界见域 yaml boundary。
 
+  **2026-12-12 交付闭环（本批完成）**：服务端读面 `f80cde06` 已推 → CI 部署生产脚本树
+  → live 实测 20 行（最新 2026-12-10、样本标的 ratio 0.1224、vol 11.13 亿股）
+  → 成本实测 **979 EC** 入 measured 模型 → 样本实拍 **519 EC**、api_pack 290/290
+  → 回放罐头 6 行入夹具（含字节锚）→ `examples_allowlist` 的 sample_missing 已销
+  → GUIDE 恢复可执行调用 → 站点 apiDocs 284 接口/260 核心/283 样本已发 test。
+
 其余「不做」判定（对面机构向品类/版权/定位冲突）经 v3 重审**维持**，明细见
 内部对标矩阵（不入库笔记）§9 与 v3 计划「真维持不做（6 项硬约束）」。
 
