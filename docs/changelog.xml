@@ -5,8 +5,24 @@
     <link>https://github.com/open-winmale/wmshare</link>
     <description>wmshare 版本变更与接口弃用公告（由 CHANGELOG.md 生成）</description>
     <language>zh-CN</language>
-    <lastBuildDate>Fri, 11 Dec 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Sat, 12 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>wmshare 4.36.2 (2026-12-12)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.36.2</link>
+      <guid isPermaLink="false">wmshare:4.36.2</guid>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **回放罐头**：`macro.intel_list` / `intel_series` 两面接入离线回放（此前是显式 `replay_unsupported` 豁免桩）——罐头数据 = `api_pack_samples.json` 2026-12-11 实拍样本原样转存（`data.intel`），零新增 EC。examples/CI 离线端到端自此覆盖两面； 夹具字节锚与 content_hash 已同步重算。
+- **示例 52**：`examples/52_industry_intel.py`——当期全名单（长表 unit 自描述、 跨族禁加总）→ 名单面兼作主体枚举目录 → 单指标 12 期时序（n=期档数、period 升序）→ 空表降级演示；课程表/README 计数级联 51→52。
+- **DOC_SPEC 镜像条目**：两面 when_to_use/boundary 逐字镜像进 DOC_SPEC——此前 MCP `wmshare_search(kind=&#x27;api&#x27;)` 的 scenario/boundary 语料段对两面为空（设计上 yaml 面靠 cat.search 兜底，kind=&#x27;api&#x27; 检索只能命中 target/desc 段）。新增 `tests/test_doc_spec_yaml_mirror.py`（2 镜像守卫 + 1 检索可达性），防「检索语料 与文档双源漂移」。
+- **coverage_start**：两面补结构化覆盖起点——2026-12-12 生产 store 直查实测 （`datastore.alt_bssaa_cn` 四族期档）：nevm 2025-01 / cpcatop 2025-07 / chinaiol 2026-01 / avc 2026-07，渐进回补中（3~17 期档）。
+
+Changed
+- 文档引用补链：GUIDE §6.1 增 intel 两面用法与代码块；AI.md 常见错误对照表增 「主体名靠猜=静默空表」行；README 宏观行补行业情报描述与 `macro.intel_list` 深链。生成物（API.md/openapi/llms 等）随域 yaml 与 DOC_SPEC 变更同批再生成。
+- 罐头只拍 cpcatop 一族两面各一份（实拍即样本、不造数据）：非 cpcatop 族回放 返回空表（与 live「该族当期无档」同语义，不伪造）。
+- units 维持「逐行 unit 列自描述」既有设计，不强加族级 units 映射（yaml boundary 已声明口径）。</description>
+    </item>
     <item>
       <title>wmshare 4.36.1 (2026-12-11)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.36.1</link>
@@ -287,29 +303,6 @@ Changed
 
 Removed
 - allowlist 净销账：examples 22 条组合面 `example_missing` 冻结（示例接线后合规） + 17 条重拍后失效的 `sample_legacy`（4.25.0 批）——222→199 条。</description>
-    </item>
-    <item>
-      <title>wmshare 4.25.0 (2026-12-09)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.25.0</link>
-      <guid isPermaLink="false">wmshare:4.25.0</guid>
-      <pubDate>Wed, 09 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **`segments.history` 行补 `tr_text`**（披露展示串，如「2334.83亿」；clean 取 props stdlist `text` 列、raw 取 Detail `Text`）——单期切片面移除后 history 成为 行字段超集；memo 缓存键升 v2（行结构变更禁旧缓存）。script 侧 `query_products`/`query_business`/`margin.latest` 转 internal（保留函数体， snapshot/平台页内部消费）。
-- **ETF 九视图补 `when_to_use`/`boundary` 契约料源**（card/nav/share/div/ portfolio/profile/premium/asset/rank 九面此前 wtu/boundary 全空）。
-
-Changed
-- **信封 `as_of` 诚实回填（R8 清欠 12→4）**：`etf.card`（freshness 净值日）、 `etf.nav`（最新净值日）、`etf.premium`（净值日）、`etf.div`（最新分红除权日）、 `dividend.calendar`（窗口内最新公告日；空窗口诚实留空）、`dividend.decomp` （拆解窗口最末日）、`index.valuation`（最新采样点）、`macro.query`（最新报告期）、 `valuation.hist_stats`（逐日序列最新点）。留账 4 面均有诚实理由： `dividend.diagnose`/`etf.profile`（模型快照/静态档案，无单一数据截止日—— boundary 写明「不填调用时刻冒充数据日」）、`valuation.daily_basic_coverage` （隐藏面）。**绝不为过门禁填调用时刻。**
-- **R7 期次锚点白名单增补**（`report_sas`/`goods_sas`/`clean_last`/`clean_last_q4` ——sas 系期次键本质是锚点）：`segments.region`/`snapshot`/`periods` 出账； 加上移除的 4 面，**R7 基线 136→131、R8 基线 12→4**（棘轮账实一致）。
-- **MCP**：`wmshare_segments` 移除 business/products 动作；`wmshare_market` 移除 moneyflow.last/margin.latest 动作（错误信息列现存动作）。
-- 文档引用同步：`examples/01_quickstart`、`docs/GUIDE.md`、SKILL 资金流行改 `moneyflow.bars(n=1)`；错误码 `removed` 登记 ERRORS.md。
-
-Deprecated
-- 无（重叠收缩例外直接移除，不留弃用窗口；常规弃用仍按 §3.1-3.3 流程）。
-
-Removed
-- **`segments.products` / `segments.business`** → `segments.history(symbol, dimension=&quot;products&quot;/&quot;business&quot;, n=1, sampling=&quot;quarter&quot;)`。证据：history 是带 `period/end_date` 期次锚点的行字段超集；两面近 30 天生产用量 **0 笔**、examples 零引用；products clean 路径还有 600519 返回 0 行的正确性缺陷（BACKLOG 既有记录）。 `tr_text`（披露展示串）已并入 history 行，替代后无字段损失。
-- **`moneyflow.last`** → `moneyflow.bars(symbol, n=1)` 末行。证据：与 bars 返回 字段完全相同、样本 EC 相同（120/120）、boundary 一字不差；近 30 天生产用量 90 笔（≈3 次/日，6 个应用）。
-- **`margin.latest`** → `margin.query(symbol, limit=1)` 末行。证据：字段与 query 相同且样本 EC 倒挂（182 &gt; 156）；近 30 天生产用量 109 笔（≈3.6 次/日，单一外部 应用为主）。</description>
     </item>
   </channel>
 </rss>

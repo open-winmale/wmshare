@@ -9456,6 +9456,39 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
         "boundary": ("chg_w1/m1/m3、flow_20、premium_mean、net_asset（小数/元）；limit 截断；mode 对本视图无效；script view 映射 etf_rank；"
                      "单票视图：暂无批量口，多票勿大量逐票。"),
     },
+    # ---- macro.intel_list / intel_series（4.36.2）：域 yaml 语料的 MCP 检索镜像 ----
+    # gen 料源规则是「域 yaml 优先、DOC_SPEC 补位」（tools/gen_api_docs.py），两面
+    # yaml 语料已全，故本表条目不参与 api_pack/API.md 渲染，唯一消费方是 MCP
+    # search_routes（mcp/apis.py）的 scenario/boundary 语料段。内容必须与
+    # market.macro.yaml 逐字同源，tests/test_doc_spec_yaml_mirror.py 守漂移。
+    ("macro", "intel_list"): {
+        "when_to_use": [
+            "家电品类这个月有哪些品类在榜/各多少量额",
+            "乘联会当期厂商排行全名单（批发/零售及同比）",
+            "新势力品牌当月交付排行完整名单",
+            "给下拉框/筛选器提供行业情报主体候选名",
+        ],
+        "boundary": ("**当期截面**（最新一期档全部主体），历史时点用 cli.macro.intel_series；"
+                     "长表形态：每行一个 (主体 × 指标)，某指标无披露则**不产出行**（不补 0）；"
+                     "四族量纲互不相同（万台/亿元/辆/万辆/ratio），逐行 unit 列自描述、跨族禁加总；"
+                     "同比类字段源已是小数（-0.165 = -16.5%）不二次换算。"
+                     "仅覆盖 4 个在更新族：avc 奥维家电/chinaiol 家电产销/nevm 新势力月交付/cpcatop 乘联会厂商；"
+                     "另两族（新势力周销量自 2025-09、手机品牌周份额自 2026-09）源已停发，"
+                     "不在本接口 family 枚举内。"),
+    },
+    ("macro", "intel_series"): {
+        "when_to_use": [
+            "比亚迪汽车近一年批发量走势",
+            "某家电品类零售量同比多期序列",
+            "新势力品牌月交付历史（含排名）",
+            "单个情报指标的定期跟踪",
+        ],
+        "boundary": ("**n 是期档数不是行数**（每期档内含当期全部主体行，本接口按期过滤后"
+                     "抽该主体的单列）；返回 period 升序=旧→新；主体名必须与披露原文精确匹配"
+                     "（如「比亚迪汽车」不能写「比亚迪」），metric 必须是该族有效列（见 intel_list 行）；"
+                     "n 上限 60 期（月频即 5 年）；family/metric 非法或主体名不存在均返回空数组。"
+                     "四族量纲不同，逐行 unit 列自描述；同比类字段源已是小数不二次换算。"),
+    },
 }
 
 # ---- 4.26.0 组合面合同 + 字段级契约（Datayes 式逐接口返回内容文档化）----

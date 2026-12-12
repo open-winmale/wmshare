@@ -9,6 +9,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.36.2] - 2026-12-12
+
+**补丁：intel 两面增强收尾——MCP 检索语料镜像 + 覆盖起点实测 + 回放罐头 + 示例课程（零接口行为变化、零新增 EC）**
+
+4.35.0 的 `macro.intel_list` / `macro.intel_series` 六条可用性门槛当时已全部满足；
+本版补的是四条增强缺口（自闭环核查发现），全部零 EC：
+
+### Added
+
+- **回放罐头**：`macro.intel_list` / `intel_series` 两面接入离线回放（此前是显式
+  `replay_unsupported` 豁免桩）——罐头数据 = `api_pack_samples.json` 2026-12-11
+  实拍样本原样转存（`data.intel`），零新增 EC。examples/CI 离线端到端自此覆盖两面；
+  夹具字节锚与 content_hash 已同步重算。
+- **示例 52**：`examples/52_industry_intel.py`——当期全名单（长表 unit 自描述、
+  跨族禁加总）→ 名单面兼作主体枚举目录 → 单指标 12 期时序（n=期档数、period
+  升序）→ 空表降级演示；课程表/README 计数级联 51→52。
+- **DOC_SPEC 镜像条目**：两面 when_to_use/boundary 逐字镜像进 DOC_SPEC——此前
+  MCP `wmshare_search(kind='api')` 的 scenario/boundary 语料段对两面为空（设计上
+  yaml 面靠 cat.search 兜底，kind='api' 检索只能命中 target/desc 段）。新增
+  `tests/test_doc_spec_yaml_mirror.py`（2 镜像守卫 + 1 检索可达性），防「检索语料
+  与文档双源漂移」。
+- **coverage_start**：两面补结构化覆盖起点——2026-12-12 生产 store 直查实测
+  （`datastore.alt_bssaa_cn` 四族期档）：nevm 2025-01 / cpcatop 2025-07 /
+  chinaiol 2026-01 / avc 2026-07，渐进回补中（3~17 期档）。
+
+### Changed
+
+- 文档引用补链：GUIDE §6.1 增 intel 两面用法与代码块；AI.md 常见错误对照表增
+  「主体名靠猜=静默空表」行；README 宏观行补行业情报描述与 `macro.intel_list`
+  深链。生成物（API.md/openapi/llms 等）随域 yaml 与 DOC_SPEC 变更同批再生成。
+
+### Notes
+
+- 罐头只拍 cpcatop 一族两面各一份（实拍即样本、不造数据）：非 cpcatop 族回放
+  返回空表（与 live「该族当期无档」同语义，不伪造）。
+- units 维持「逐行 unit 列自描述」既有设计，不强加族级 units 映射（yaml boundary
+  已声明口径）。
+
 ## [4.36.1] - 2026-12-11
 
 **补丁：文档渲染层静默丢料的四类同型缺陷（料源都在，只有出口缺席）**

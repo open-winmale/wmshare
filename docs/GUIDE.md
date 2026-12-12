@@ -710,6 +710,17 @@ cli.macro.bond_curve("中债国债收益率曲线", "10年")   # 0.0168 = 1.68%�
 cli.macro.nev_monthly("零跑", "sales")               # 行业情报单值（名单精确匹配，掉榜 None）
 ```
 
+行业情报另有名单/时序两面（4 个在更新族：avc 家电品类/chinaiol 家电产销/
+nevm 新势力月交付/cpcatop 乘联会厂商排行）——单值 helper 列不出全名单，
+`intel_list` 一次取当期全部主体×指标（长表，unit 逐行自描述、跨族禁加总），
+`intel_series` 盯单主体单指标多期（`n` 是期档数不是行数，名称须精确匹配，
+period 升序）：
+
+```python
+cli.macro.intel_list("cpcatop")       # 当期厂商排行全名单（长表；同比列已是小数）
+cli.macro.intel_series("cpcatop", "比亚迪汽车", "wholesale", 12)   # 近 12 期批发量
+```
+
 期货走 `cli.futures` 门面（主力连续，**须 cn 客户端**；合约键 `RB.SHF`/`global.CL`，
 单位为期货原生口径：价格=元、量=手、金额=万元）。数据统一读 store 直读的
 `futures.query_bars`：**日频只含交易日**、最新一根随上游日更、同数据版本复跑近零成本；

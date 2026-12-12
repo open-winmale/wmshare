@@ -146,6 +146,7 @@ cp -r "$(python3 -c 'import wmshare; print(wmshare.skill_dir())')" ~/.agents/ski
 | `call_batch(on_error="skip")` 票级容错 | 逐票发请求，11 批放大成 5,375 次，正好制造 429 | "改批级 `batch_all(on_batch_error='skip')`——两个参数名不同是刻意的" |
 | screener 按 topN 抽样后再逐票补判 | 系统性漏样本（实测真命中 108 只、按排序取前 60 只捞到 8 只） | "`count` 才是全市场命中数，用 offset 翻页取全" |
 | 把列表传给单票布尔门面（screen_above_ma20 / has_buyback / is_etf） | 旧版恒返回 True（静默错值），现在 SDK 直接报错 | "多票布尔判定用 `cli.call_batch('<目录函数>', syms)`，报错消息里带函数名" |
+| 行业情报主体名靠猜（写「比亚迪」） | 时序面按披露原文精确匹配，猜名=静默空表 | "先 `cli.macro.intel_list('<族>')` 取当期全名单，主体名一字不差再传 `intel_series`；`n` 是期档数不是行数" |
 
 自查一行命令（验证 AI 写的指标码是否存在）：
 

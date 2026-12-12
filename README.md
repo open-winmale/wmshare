@@ -88,7 +88,7 @@
 | **A股数据** | cn | 日/周/月 K（三种复权，深至 1991）、1 分钟分时与历史分时、快照与盘中、条件选股、涨跌全景、资金流、**杠杆率**、两融、龙虎榜、大宗交易、股东增减持、涨跌停/炸板榜、板块与概念、交易日历、公司档案与代码表 | [kline.bars](https://open.winmale.com/sdk-api/kline/bars) · [margin.leverage](https://open.winmale.com/sdk-api/margin/leverage) · [stocks.list](https://open.winmale.com/sdk-api/stocks/list) |
 | **公告与研报** | cn / hk / us | 公告检索与 PDF 全文解析、披露文件与财报原文、机构盈利预测与评级、研报、公告交易信号（回购/减持）、新闻联播/互动易/7×24 快讯（元数据行） | [notice.find](https://open.winmale.com/sdk-api/notice/find) · [pdf_doc.read_markdown](https://open.winmale.com/sdk-api/pdf_doc/read_markdown) · [estimates.query_forecast](https://open.winmale.com/sdk-api/estimates/query_forecast) |
 | **指数与行业** | cn | 指数键目录、成分股与权重、**指数与申万一级行业估值趋势**（周频整体法 PE/PB，约 14 年，带 3/5/10 年分位）、成分日快照（前向 PIT）、申万行业比较（估值/份额/收益/效率/股息） | [index.trend](https://open.winmale.com/sdk-api/index/trend) · [sw.valuation](https://open.winmale.com/sdk-api/sw/valuation) |
-| **宏观** | cn / us | 宏观时序与 as-of、中债收益率曲线、官方储备（外汇/黄金）、人民币汇率（中间价 + 中行牌价）、美国宏观精选 88 条序列 | [macro.query](https://open.winmale.com/sdk-api/macro/query) · [fx.rate](https://open.winmale.com/sdk-api/fx/rate) |
+| **宏观** | cn / us | 宏观时序与 as-of、中债收益率曲线、官方储备（外汇/黄金）、人民币汇率（中间价 + 中行牌价）、行业情报名单/时序（家电产销/新势力交付/乘联会排行 4 族）、美国宏观精选 88 条序列 | [macro.query](https://open.winmale.com/sdk-api/macro/query) · [macro.intel_list](https://open.winmale.com/sdk-api/macro/intel_list) · [fx.rate](https://open.winmale.com/sdk-api/fx/rate) |
 | **ETF** | cn / hk / us | 场内 ETF 九视图（净值/溢价/份额/持仓/分红…）、ETF 日 K 与 1 分钟分时 | [etf.card](https://open.winmale.com/sdk-api/etf/card) · [etf.nav](https://open.winmale.com/sdk-api/etf/nav) |
 | **转债与衍生** | cn | 可转债全市场面板（快照+条款事件+盘中价+强赎计数+下修地板）、条款事件流、正股关联、独立日 K 与分时、日更事实包 → 成稿 → 出图；期货主力连续与仓单/持仓/结算；金融期权三所合约与 T 型截面；金交所现货 | [cbond.report](https://open.winmale.com/sdk-api/cbond/report) · [futures.bars](https://open.winmale.com/sdk-api/futures/bars) · [option.chain](https://open.winmale.com/sdk-api/option/chain) |
 | **港股与美股** | hk / us | 港股 CCASS 筹码、主要股东、机构评级、盈利预测、港美沽空、**美股 SEC 申报原文与 13F 机构持仓**、美股发行信息 | [intl.query_ccass](https://open.winmale.com/sdk-api/intl/query_ccass) · [intl.holdings13f_holdings](https://open.winmale.com/sdk-api/intl/holdings13f_holdings) |
@@ -193,7 +193,7 @@ wmshare index trend --keys index.hs300,index.csi500 --out trend.md   # PE/PB 历
 wmshare call kline.query_bars sym=600519 limit=30 --json             # 其余函数透传
 ```
 
-系统学一遍：51 个编号示例见 [examples/](examples/README.md)（入门 → 进阶 → 生产 → AI →
+系统学一遍：52 个编号示例见 [examples/](examples/README.md)（入门 → 进阶 → 生产 → AI →
 成品出口，CI 端到端覆盖）；完整指南见 [GUIDE.md](docs/GUIDE.md)。
 
 <!-- mcp-name: io.github.open-winmale/wmshare -->

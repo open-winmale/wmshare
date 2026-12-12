@@ -670,17 +670,10 @@ class ReplayClient:
             chinaiol_monthly=lambda category, field: None,
             cpca_top=lambda manufacturer, field: 45.5113,
             phone_share=lambda brand, field="share": 11,
-            # 4.35.0 行业情报名单/时序：未拍摄 → 显式 replay_unsupported
-            # （签名逐字对齐 live 门面：intel_list(family, *, _raw, _fields) /
-            # intel_series(family, name, metric, n=24, *, _raw, _fields)）
-            intel_list=(
-                lambda family, *, _raw=False, _fields=None: (
-                    _ for _ in ()).throw(_unsupported("macro.intel_list", "底层函数"))
-            ),
-            intel_series=(
-                lambda family, name, metric, n=24, *, _raw=False, _fields=None: (
-                    _ for _ in ()).throw(_unsupported("macro.intel_series", "底层函数"))
-            ),
+            # 4.35.0 行业情报名单/时序：4.36.2 起接罐头（api_pack_samples 2026-12-11
+            # 实拍原样转存 data.intel，零新增 EC；此前是显式 replay_unsupported 桩）
+            intel_list=self._intel_list,
+            intel_series=self._intel_series,
             calendar=(
                 lambda begin=None, end=None, country="", importance=0,
                 record_type="", limit=100, *, _raw=False, _fields=None: (
@@ -1689,6 +1682,24 @@ class ReplayClient:
                              code="replay_unsupported")
         return {code: self._indicator_get(symbol, code, fut_symbol=fut_symbol,
                                           native=native, **kw) for code in codes}
+
+    # ---- macro 行业情报（4.36.2 罐头：data.intel = api_pack_samples 2026-12-11 实拍）----
+    def _intel_list(self, family: str, *, _raw: bool = False, _fields: Any = None) -> Any:
+        rows = self._data.get("intel", {}).get("list_cpcatop") or []
+        if str(family).strip().lower() != "cpcatop":
+            return self._df_asc([], key="period")  # 罐头只拍了 cpcatop；其余族空表（不伪造）
+        return self._df_asc([dict(row) for row in rows], key="period")
+
+    def _intel_series(self, family: str, name: str, metric: str, n: int = 24, *,
+                      _raw: bool = False, _fields: Any = None) -> Any:
+        canned = self._data.get("intel", {}).get("series_cpcatop_byd_wholesale") or []
+        if (str(family).strip().lower() != "cpcatop"
+                or str(name).strip() != "比亚迪汽车"
+                or str(metric).strip() != "wholesale"):
+            return self._df_asc([], key="period")  # 罐头只拍了这一组合；其余组合空表
+        n = max(1, int(n))
+        rows = [dict(row) for row in canned][-n:]  # n 是期档数：取最近 n 期
+        return self._df_asc(rows, key="period")
 
     # ---- disclosure ----
     def _notice_list(self, symbol: str, window: str = "3m", keyword: str = "",

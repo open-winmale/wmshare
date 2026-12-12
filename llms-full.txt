@@ -259,7 +259,7 @@
 | **A股数据** | cn | 日/周/月 K（三种复权，深至 1991）、1 分钟分时与历史分时、快照与盘中、条件选股、涨跌全景、资金流、**杠杆率**、两融、龙虎榜、大宗交易、股东增减持、涨跌停/炸板榜、板块与概念、交易日历、公司档案与代码表 | [kline.bars](https://open.winmale.com/sdk-api/kline/bars) · [margin.leverage](https://open.winmale.com/sdk-api/margin/leverage) · [stocks.list](https://open.winmale.com/sdk-api/stocks/list) |
 | **公告与研报** | cn / hk / us | 公告检索与 PDF 全文解析、披露文件与财报原文、机构盈利预测与评级、研报、公告交易信号（回购/减持）、新闻联播/互动易/7×24 快讯（元数据行） | [notice.find](https://open.winmale.com/sdk-api/notice/find) · [pdf_doc.read_markdown](https://open.winmale.com/sdk-api/pdf_doc/read_markdown) · [estimates.query_forecast](https://open.winmale.com/sdk-api/estimates/query_forecast) |
 | **指数与行业** | cn | 指数键目录、成分股与权重、**指数与申万一级行业估值趋势**（周频整体法 PE/PB，约 14 年，带 3/5/10 年分位）、成分日快照（前向 PIT）、申万行业比较（估值/份额/收益/效率/股息） | [index.trend](https://open.winmale.com/sdk-api/index/trend) · [sw.valuation](https://open.winmale.com/sdk-api/sw/valuation) |
-| **宏观** | cn / us | 宏观时序与 as-of、中债收益率曲线、官方储备（外汇/黄金）、人民币汇率（中间价 + 中行牌价）、美国宏观精选 88 条序列 | [macro.query](https://open.winmale.com/sdk-api/macro/query) · [fx.rate](https://open.winmale.com/sdk-api/fx/rate) |
+| **宏观** | cn / us | 宏观时序与 as-of、中债收益率曲线、官方储备（外汇/黄金）、人民币汇率（中间价 + 中行牌价）、行业情报名单/时序（家电产销/新势力交付/乘联会排行 4 族）、美国宏观精选 88 条序列 | [macro.query](https://open.winmale.com/sdk-api/macro/query) · [macro.intel_list](https://open.winmale.com/sdk-api/macro/intel_list) · [fx.rate](https://open.winmale.com/sdk-api/fx/rate) |
 | **ETF** | cn / hk / us | 场内 ETF 九视图（净值/溢价/份额/持仓/分红…）、ETF 日 K 与 1 分钟分时 | [etf.card](https://open.winmale.com/sdk-api/etf/card) · [etf.nav](https://open.winmale.com/sdk-api/etf/nav) |
 | **转债与衍生** | cn | 可转债全市场面板（快照+条款事件+盘中价+强赎计数+下修地板）、条款事件流、正股关联、独立日 K 与分时、日更事实包 → 成稿 → 出图；期货主力连续与仓单/持仓/结算；金融期权三所合约与 T 型截面；金交所现货 | [cbond.report](https://open.winmale.com/sdk-api/cbond/report) · [futures.bars](https://open.winmale.com/sdk-api/futures/bars) · [option.chain](https://open.winmale.com/sdk-api/option/chain) |
 | **港股与美股** | hk / us | 港股 CCASS 筹码、主要股东、机构评级、盈利预测、港美沽空、**美股 SEC 申报原文与 13F 机构持仓**、美股发行信息 | [intl.query_ccass](https://open.winmale.com/sdk-api/intl/query_ccass) · [intl.holdings13f_holdings](https://open.winmale.com/sdk-api/intl/holdings13f_holdings) |
@@ -364,7 +364,7 @@ wmshare index trend --keys index.hs300,index.csi500 --out trend.md   # PE/PB 历
 wmshare call kline.query_bars sym=600519 limit=30 --json             # 其余函数透传
 ```
 
-系统学一遍：51 个编号示例见 [examples/](https://raw.githubusercontent.com/open-winmale/wmshare/main/examples/README.md)（入门 → 进阶 → 生产 → AI →
+系统学一遍：52 个编号示例见 [examples/](https://raw.githubusercontent.com/open-winmale/wmshare/main/examples/README.md)（入门 → 进阶 → 生产 → AI →
 成品出口，CI 端到端覆盖）；完整指南见 [GUIDE.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/GUIDE.md)。
 
 <!-- mcp-name: io.github.open-winmale/wmshare -->
@@ -1390,6 +1390,17 @@ cli.macro.bond_curve("中债国债收益率曲线", "10年")   # 0.0168 = 1.68%�
 cli.macro.nev_monthly("零跑", "sales")               # 行业情报单值（名单精确匹配，掉榜 None）
 ```
 
+行业情报另有名单/时序两面（4 个在更新族：avc 家电品类/chinaiol 家电产销/
+nevm 新势力月交付/cpcatop 乘联会厂商排行）——单值 helper 列不出全名单，
+`intel_list` 一次取当期全部主体×指标（长表，unit 逐行自描述、跨族禁加总），
+`intel_series` 盯单主体单指标多期（`n` 是期档数不是行数，名称须精确匹配，
+period 升序）：
+
+```python
+cli.macro.intel_list("cpcatop")       # 当期厂商排行全名单（长表；同比列已是小数）
+cli.macro.intel_series("cpcatop", "比亚迪汽车", "wholesale", 12)   # 近 12 期批发量
+```
+
 期货走 `cli.futures` 门面（主力连续，**须 cn 客户端**；合约键 `RB.SHF`/`global.CL`，
 单位为期货原生口径：价格=元、量=手、金额=万元）。数据统一读 store 直读的
 `futures.query_bars`：**日频只含交易日**、最新一根随上游日更、同数据版本复跑近零成本；
@@ -2003,6 +2014,7 @@ cp -r "$(python3 -c 'import wmshare; print(wmshare.skill_dir())')" ~/.agents/ski
 | `call_batch(on_error="skip")` 票级容错 | 逐票发请求，11 批放大成 5,375 次，正好制造 429 | "改批级 `batch_all(on_batch_error='skip')`——两个参数名不同是刻意的" |
 | screener 按 topN 抽样后再逐票补判 | 系统性漏样本（实测真命中 108 只、按排序取前 60 只捞到 8 只） | "`count` 才是全市场命中数，用 offset 翻页取全" |
 | 把列表传给单票布尔门面（screen_above_ma20 / has_buyback / is_etf） | 旧版恒返回 True（静默错值），现在 SDK 直接报错 | "多票布尔判定用 `cli.call_batch('<目录函数>', syms)`，报错消息里带函数名" |
+| 行业情报主体名靠猜（写「比亚迪」） | 时序面按披露原文精确匹配，猜名=静默空表 | "先 `cli.macro.intel_list('<族>')` 取当期全名单，主体名一字不差再传 `intel_series`；`n` 是期档数不是行数" |
 
 自查一行命令（验证 AI 写的指标码是否存在）：
 
@@ -11129,6 +11141,7 @@ cli.macro.phone_share(brand="小米", field="share")
 
 **边界**：**当期截面**（最新一期档全部主体），历史时点用 cli.macro.intel_series； 长表形态：每行一个 (主体 × 指标)，某指标无披露则**不产出行**（不补 0）； 四族量纲互不相同（万台/亿元/辆/万辆/ratio），逐行 unit 列自描述、跨族禁加总； 同比类字段源已是小数（-0.165 = -16.5%）不二次换算。 仅覆盖 4 个在更新族：avc 奥维家电/chinaiol 家电产销/nevm 新势力月交付/cpcatop 乘联会厂商； 另两族（新势力周销量自 2025-09、手机品牌周份额自 2026-09）源已停发，不在本接口 family 枚举内。
 
+**覆盖起点**：2025-01-01（2026-12-12 生产 store 直查实测（datastore.alt_bssaa_cn 四族期档）：各族起点 不一——nevm 2025-01 / cpcatop 2025-07 / chinaiol 2026-01 / avc 2026-07， 渐进回补中（3~17 期档）；本面只回当期截面，序列起点见 intel_series）
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -11173,6 +11186,7 @@ cli.macro.intel_list(family="cpcatop")
 
 **边界**：**n 是期档数不是行数**（每期档内含当期全部主体行，本接口按期过滤后 抽该主体的单列）；返回 period 升序=旧→新；主体名必须与披露原文精确匹配 （如「比亚迪汽车」不能写「比亚迪」），metric 必须是该族有效列（见 intel_list 行）； n 上限 60 期（月频即 5 年）；family/metric 非法或主体名不存在均返回空数组。 四族量纲不同，逐行 unit 列自描述；同比类字段源已是小数不二次换算。
 
+**覆盖起点**：2025-01-01（2026-12-12 生产 store 直查实测（datastore.alt_bssaa_cn 四族期档）：各族起点 不一——nevm 2025-01 / cpcatop 2025-07 / chinaiol 2026-01 / avc 2026-07， 渐进回补中（3~17 期档）；早于该族起点的期不产行（返回窗口内的实有期））
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |

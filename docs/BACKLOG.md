@@ -76,10 +76,11 @@ GUIDE 中与 API.md 重复的段落（57KB 段）与 API.md 长尾接口章节�
 （结构级大改）。提额须在 `tools/gen_llms.py` 的 `FULL_SIZE_BUDGET` 行内
 注明批次与实测值（既有约定），并同步 `tests/test_llms_budget.py` 硬闸。
 
-## 2026-12-09 回放夹具覆盖缺口（文档执行闸的 12 个 baseline 块）
+## 2026-12-09 回放夹具覆盖缺口（文档执行闸的 baseline 块）
 
 `tests/test_docs_code_blocks.py::test_fixture_gap_blocks_are_ratcheted` 的 baseline
-列出 12 个「文档有示例、回放夹具未拍」的块，集中在：
+（**机器事实以该测试内常量为准，2026-12-12 实测 13 条**——本文初稿写 12 系登记时
+点不同）列出「文档有示例、回放夹具未拍」的块，集中在：
 `fx.*`（rate/history/bars/list）、`us_macro.*`（topics/search/series_meta/points）、
 `macro.reserves*`、`cbond.*`（daily/board/event_list）、`futures.*`（freq="m" 档）、
 港美多市场面（00700/AAPL）、`screener.query`（全市场索引）、
@@ -88,6 +89,21 @@ GUIDE 中与 API.md 重复的段落（57KB 段）与 API.md 长尾接口章节�
 
 **为什么值得补**：这些面当前**没有任何离线形态守护**——夹具返回形态与真实门面
 同构才有「文档照抄能跑」的保证。补齐后棘轮要求从 baseline 删除（只降不增）。
+（4.36.2 已按同范式清掉 intel 两面的回放缺口：实拍样本转罐头。）
+
+## 站点指标目录滞后（metricsCatalog.json，跨仓台账盲点补登 2026-12-12）
+
+open-platform 站点的 `src/data/metricsCatalog.json` 停在 2026-12-10（Jerry 机器的
+winmale/scripts 检出生成，published 2979），wmshare 侧指标已到 3029（差 ≈50：
+4.34.0 宏观 28 码 + 并发批新增）。**2026-12-12 实证：这不是「把生成器指到本机
+`../script` 就能解」**——两树语料双向分叉：Jerry 树 raw_unique=4195 / origin/main
+本机树 4076；本机树直跑会 **-536 码（screen.xs 408 个，60ad26b2 重构后表常量
+`[...]` 语法生成器正则不认）+ 414 码**，指标目录页会可见回退。生成器
+`scripts/gen-data-catalog.py`（站点仓）的解析语法与 Jerry 树当前内容耦合。
+**解锁路径（需 Jerry 协同，任一）**：① Jerry 树推齐 origin/main 并确认生成器在
+main 树上输出无损（可能需给生成器补表常量语法）；② 双方确认 winmale/scripts 与
+end/script 是同一仓的两个检出后，统一以 origin/main 为唯一语料源重生成。
+登记前指标目录页新码不可见属已知滞后，不影响接口页。
 
 ## 2026-12-09 原始库访问隔离（P0 安全）
 
@@ -539,7 +555,10 @@ CHAPTER_GROUPS 三表同址 `wmshare/api/__init__.py`（单一事实源）；API
 （2026-12-11 校正：此两数字自 12-08 D4-A 清欠后未同步——同文件上方「136 → 41」
 才是实况；4.36.0 又新增 2 条 R9/R10 真缺陷冻结 → 43。examples 侧 196 = 193
 `sample_legacy` + 2 `example_missing` + 1 `sample_missing`，即绝大多数是「无 shape_fp
-的旧样本」，需重拍而非白名单清理。）
+的旧样本」，需重拍而非白名单清理。2026-12-12 口径统一：**legacy 样本量一律以
+`tools/examples_allowlist.json` 现时计数为机器事实**（CHANGELOG 散文里的 223、
+本表逐域合计 ≈225 均为不同清欠时点的快照，引用时写「allowlist 现值」并附日期，
+不再维护第三个数。）
 
 ## `valuation.daily_basic` 增强候选
 
@@ -1085,7 +1104,16 @@ CHAPTER_GROUPS 三表同址 `wmshare/api/__init__.py`（单一事实源）；API
 
 ## 目录重生成欠账（登记备忘，勿静默欠账）
 
-- **当前欠账（2026-12-08 12:50 登记）**：script 树在 4.23.0 窗口内持续前进——
+- **当前欠账（2026-12-12 复核登记）**：script 树已前进至 `e36b4449`（extractor
+  锚点 `cc37c5e9` 之后：d7032f41 行业指标当日 live 快照、740ca0ca/260b4f8b 行业
+  series 原始访问等）→ 本地 `extract_from_scripts.py --check` 红
+  （inventory.json/metrics.json 漂移），validate_catalog 反向差集显示 27 个未收录面
+  （内部 helper 22 + 待收编公开面 5）。**4.36.2 未随带重抽取**（本批是 intel 增强
+  patch，吸收上游行业面属独立收编决策——按 12-09 先例须登记 DEFERRED 或走收编
+  专批，且行业面属并发会话在飞工作，不宜中途代吸收）。CI 无 scripts 树自动 SKIP，
+  本地红是唯一防线；下次涉及目录的发版窗口先 `extract_from_scripts.py` → 六 gen
+  → 计数基线级联。
+- **上一轮欠账（2026-12-08 12:50 登记）**：script 树在 4.23.0 窗口内持续前进——
   已推 `a94518f9`（旧写法门禁 CI 兼容，零函数变化）+ 工作树**未提交**在飞改动
   （470→472 functions，新增 pdf_doc.locate/period_from_title 两个内部函数，非
   docs_visible，六 gen 产物字节零变化）。inventory.json 本地已重抽至与工作树

@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 from fake_client import fake_client
-from replay_client import load_replay_snapshot
+from replay_client import load_replay_snapshot, replay_client
 
 import wmshare
 from wmshare.errors import UsageError, WmshareError
@@ -508,7 +508,7 @@ def test_examples_index_covers_dir():
     """examples/README.md 课程表必须覆盖目录里每个脚本（防孤儿示例）。"""
     index = (EXAMPLES / "README.md").read_text(encoding="utf-8")
     scripts = sorted(p.name for p in EXAMPLES.glob("*.py"))
-    assert len(scripts) == 51, f"示例应恰为 51 个（编号课程），实际 {len(scripts)}：{scripts}"
+    assert len(scripts) == 52, f"示例应恰为 52 个（编号课程），实际 {len(scripts)}：{scripts}"
     for name in scripts:
         assert f"`{name}`" in index, f"examples/README.md 缺 {name} 的索引行"
 
@@ -617,3 +617,17 @@ def test_51_moneyflow_board(snapshot, capsys):
     # ③ 榜只含净流入为正的票（罐头里 net_mv_ratio 全 0，nlargest 退化为稳定序，
     # 但过滤条件必须真实生效——净流出票不得出现在 ③ 榜）
     assert "-252235000" not in out.split("③")[1].split("--")[1]
+
+
+def test_52_industry_intel(snapshot, capsys):
+    """行业情报两面：当期名单 + 单指标时序（罐头=2026-12-11 cpcatop 实拍）。"""
+    _load("52_industry_intel.py").main(replay_client())
+    out = capsys.readouterr().out
+    assert "① 乘联会当期厂商排行" in out and "wholesale=万辆" in out
+    assert "wholesale_yoy=小数" in out, "同比列必须按小数口径注释"
+    assert "比亚迪汽车" in out and "吉利汽车" in out
+    # n 是期档数：罐头 6 期、n=12 实得 6 期（不补空档）
+    assert "实得 6 期" in out
+    assert "2025-09-01" in out and "2026-10-01" in out, "period 升序（旧→新）"
+    # 跨族禁加总演示段：nevm 罐头未拍 → 空表降级提示（不伪造数据）
+    assert "④ 新势力月交付当期榜" in out and "当期无档" in out
