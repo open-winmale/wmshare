@@ -2067,6 +2067,19 @@ class IntlNS(_Ns):
             kw["limit"] = limit
         return _out(self._client.call("intl.query_org_rating", **kw, _raw=_raw), _raw)
 
+    def hk_hold(self, sym: str, limit: int = 40, _raw: bool = False) -> Any:
+        """港股通（南向）持股
+
+:param sym: 港股 5 位码（00700）
+:param limit: 交易日数（1~500，最新在前）
+
+:returns: ARR · 南向持股行（date 降序；vol=股、ratio=小数）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("intl.hk_hold", **kw, _raw=_raw), _raw)
+
     def query_profit_forecast(self, sym: str, limit: int = 20, _raw: bool = False) -> Any:
         """港股盈利预测
 
@@ -3671,7 +3684,7 @@ class RptdomNS(_Ns):
 
 :param sym: 6 位裸码
 :param domain: 报表域全名（非 income/balance 短名；对应 fin.balance_sheet/fin.income_statement/fin.cashflow_statement）
-:param opts: {scope: 合并|母公司(默认合并), n: 期数(默认5), years: 年份数组}
+:param opts: {scope: 合并|母公司(默认合并), n: 期数(默认5), years: 年份数组, sampling: Q1|Q2|Q3|Q4（定向取某采样档；要枚举全部可用档用 statement_periods）}
 
 :returns: ARR · 科目行（科目代码/中文名×期次列）
         """
@@ -3688,6 +3701,15 @@ class RptdomNS(_Ns):
 :returns: ARR · 年份
         """
         return _out(self._client.call("rptdom.statement_years", sym=sym, domain=domain, _raw=_raw), _raw)
+
+    def statement_periods(self, sym: str, domain: str, _raw: bool = False) -> Any:
+        """报表可用期间全集（SAS 串含采样后缀，新→旧）
+
+:param domain: 财报域全名（如 fin.balance_sheet / fin.income_statement；深研域见 ops_index）
+
+:returns: ARR · 期档串（如 "2026:Q1" / "2025:Q4" / "2024"，含半年报与季报采样后缀）
+        """
+        return _out(self._client.call("rptdom.statement_periods", sym=sym, domain=domain, _raw=_raw), _raw)
 
     def statement_compare(self, sym: str, domain: str, opts: dict | None = None, _raw: bool = False) -> Any:
         """合并 vs 母公司报表比较

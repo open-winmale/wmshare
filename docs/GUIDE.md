@@ -2,7 +2,7 @@
 
 本指南是 **how-to + 解释层**：会做什么 → 怎么做好。其他层各有其位——
 教程看 [README](../README.md) 与 [examples/](../examples/README.md)（可运行课程），
-接口参考看 [API.md](API.md)（按资产类别分章的 259 个核心接口，生成物），
+接口参考看 [API.md](API.md)（按资产类别分章的 260 个核心接口，生成物），
 AI 用法看 [AI.md](AI.md)。
 
 > 代码块里的输出注释都是**真实运行结果**（2026-10-29，cn 市场，免费档凭证），
@@ -39,9 +39,9 @@ export WMSHARE_CLIENT_ID=<AppId> WMSHARE_CLIENT_SECRET=<API Key>
 
 ### 2.1 双层 API：门面 + 目录
 
-- **门面层** `cli.<命名空间>.<方法>()`：36 个命名空间、259 个核心接口，方法名动宾化可猜
+- **门面层** `cli.<命名空间>.<方法>()`：36 个命名空间、260 个核心接口，方法名动宾化可猜
   （`kline.bars`、`dividend.yield_ttm`、`screener.screen_limit_up`）。
-- **目录层** `cli.call("<域>.<函数名>", ...)`：465 个底层函数按目录合同直调，
+- **目录层** `cli.call("<域>.<函数名>", ...)`：467 个底层函数按目录合同直调，
   参数名以 `cat.function(name)["params"]` 为准。**取数优先走门面**——门面带默认值、
   上限预检与成本估算；`cli.call` 直调会绕过这些保护，参数（尤其 `limit`）自行负责。
   门面未包装的函数经属性直达
@@ -675,6 +675,7 @@ rows.iloc[0]["participant_name"], f"{rows.iloc[0]['pct_of_issued']:.2%}"
 
 hk.intl.query_shareholders("00700")   # 主要股东
 hk.intl.query_sellshort("00700")      # 沽空
+hk.intl.hk_hold("00700", 20)          # 南向（港股通）持股日频序列：date/vol/ratio（占比=小数）
 
 us = wmshare.Client.from_env(market="us")
 us.kline.snapshot("AAPL")             # {'close': 348.91, 'percent': 0.0148}（当日新鲜）

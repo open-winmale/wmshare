@@ -117,6 +117,17 @@ DEFERRED_SURFACES: set[str] = {
     "sw.metric_cross",
     "sw.metric_series",
     "sw.metric_series_many",
+    # 2026-12-12 上游新增（f8884ff9 并发批，sys/bank/metric.xs）：银行监管指标库
+    # 五面（metric_ids/metrics/series/board/coverage，数据源 raw.rpt_bank_metric，
+    # 上游物化，2021-2025 五级分类 8 指标 + 拨备类）。有 xs:catalog 注解、
+    # 已进 script 侧 func-catalog；但 `bank` ns 不在 extractor 的 INCLUDED_NS
+    # 白名单 → 不进 inventory。收编需专批（值域/status 三态语义 + assertions
+    # 字段 + EC 实测 + 样本 + replay + 域 yaml 契约）。
+    "bank.metric_ids",
+    "bank.metrics",
+    "bank.series",
+    "bank.board",
+    "bank.coverage",
 }
 # 2026-12-10 limitlist 专批已收编（by_date/by_symbol 进 market.limitlist 域，
 # 上游同批补 fmt_maps 规范化；由 DEFERRED 迁出，覆盖期 2020-06-01 起回补后实测）。

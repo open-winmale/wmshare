@@ -116,6 +116,36 @@ main 树上输出无损（可能需给生成器补表常量语法）；② 双�
 end/script 是同一仓的两个检出后，统一以 origin/main 为唯一语料源重生成。
 登记前指标目录页新码不可见属已知滞后，不影响接口页。
 
+## 2026-12-12 年报原文表能力全链路删除（用户判定废弃）
+
+用户判定「年报原文表」能力已废弃，要求全删。删除前实测确认**无任何活依赖**：
+页面入口早于本次已下架（`assets/cn/company/config.json` 原文表项不存在）、DAG
+2026-10-13 已注销（`dag_registry.yaml` 仅剩注释）、cron/task_catalog/atomic_tasks/
+SDK 目录四重零引用。
+
+**已删**：script 仓 服务端读库（5 文件）、页面端点脚本、
+两个 xs 测试、`docs/xs/DOMAIN_LIBRARY.md` 对应条目，
+并精确清 `func-catalog.json`（7 条）、`discover-index.json`（7+1 条）、
+`builtin-symbols.json`（7 条）三生成物（全量重烤会因本机 Go 工具链版本差异引入
+约 170 行系统漂移，故按 qualified 名精确删除）；airflow 仓 `bssaa/config.py`
+三块（集合清单常量 + 任务配置构造函数 + 展开）、
+`bssaa/pre_processes.py` 的对应预处理器段（123 行）、任务模块、DAG 工厂、dbtool 的对应入口、对应测试；`dag_registry.yaml` 改为永久「勿重建」注释。
+
+**未动**：raw 层原文三集合、附注读面依赖的预处理集合（rptdom
+附注读面依赖）、`bssaa/pre_processes.py` 的 `_rptstd_*` 共享 helper（rptstd 仍在用）。
+
+## 2026-12-12 上游 bank 五面待收编（DEFERRED 登记）
+
+上游并发批（`f8884ff9`）新增 `sys/bank/metric.xs` 五面（`metric_ids` / `metrics` /
+`series` / `board` / `coverage`）：银行监管指标库，数据源 `raw.rpt_bank_metric`，
+2021-2025 五级分类 8 指标 + 拨备类，每条指标带 `status`（ok/review/unavailable）
+与 `assertions` 三档校验。有 `xs:catalog` 注解、已进 script 侧 func-catalog。
+
+**处置**：`bank` ns 已补进 extractor `INCLUDED_NS`（使 inventory 如实收录），
+五面登记在 `DEFERRED_SURFACES`——**只登记不收编**。收编需专批：`status` 三态
+语义合同（`unavailable` 不是 0 的口径必须写死）+ `assertions` 字段声明 +
+EC 实测 + 样本 + replay + 域 yaml（含 units/ranges）。
+
 ## 2026-12-09 原始库访问隔离（P0 安全）
 
 用户红线：用户不能访问原始库，只能访问清洗库；需要 raw 的场景经服务端脚本转发。
@@ -1090,9 +1120,19 @@ CHAPTER_GROUPS 三表同址 `wmshare/api/__init__.py`（单一事实源）；API
   「覆盖期以库内实有交易日为准」，不写起始年。回补补齐属上游采集侧待办。
 - **B2 SHIBOR**：终核「不做」翻案为重建——不动已死第三方族，第三方聚合库活源新采集链。
 - **B3 个股 THS/DC 资金流变体**：从「不做清单」恢复为读面批（数据已在库）。
-- **B4 南向持股 `hk_hold`**：PARITY §9 的「重开条件=恢复日频披露」不成立——数据已在
-  库（`hkhold.PROPS`，2024-08-20 起季频），按**季频显式暴露**交付（`cli.intl.hk_hold`，
-  显式声明季频口径），不等披露频率恢复。
+- **B4 南向持股 `hk_hold`（2026-12-12 勘误 + 4.37.0 交付）**：本条原记「已交付
+  `cli.intl.hk_hold` + 2024-08-20 起季频」——**两处都错**。①交付状态：勘误前
+  `cli.intl.hk_hold` 在 SDK/script/inventory 三重零命中，从未交付；②频率：生产
+  实测 `hk.hkhold.PROPS` 族 **2017-03-17 起、1,592 个交易日、日频**（每日约 1000
+  票，最新 2026-12-10），不是季频——季频说法源自北向资金 2024-08-20 改季度披露的
+  政策，被误套到南向个股持股上。
+  **4.37.0 交付**：script `sys/intl/query.xs` 新读面 `intl.hk_hold(sym, limit)`
+  （PROPS 多期直读，date 降序，vol=股、ratio=已发行占比小数）；SDK 侧
+  `cli.intl.hk_hold` + 域合同（coverage_start=2017-03-17）+ FRIENDLY_INDEX +
+  DOC_SPEC + GUIDE 引用。**待办**：上游 script 部署后实拍样本（现 allowlist 登记
+  `intl.hk_hold:sample_missing`）、回放罐头、GUIDE 块启用该行（现为注释）。
+  与 `query_ccass`（参与者级）/`moneyflow.hsgt`（市场级资金流）/$HOLD_*_DAY_HK
+  （当前值单点）的边界见域 yaml boundary。
 
 其余「不做」判定（对面机构向品类/版权/定位冲突）经 v3 重审**维持**，明细见
 内部对标矩阵（不入库笔记）§9 与 v3 计划「真维持不做（6 项硬约束）」。

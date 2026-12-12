@@ -8,6 +8,22 @@
     <lastBuildDate>Sat, 12 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.37.0 (2026-12-12)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.37.0</link>
+      <guid isPermaLink="false">wmshare:4.37.0</guid>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **`rptdom.statement_periods`（经 `cli.rptdom` / `cli.call` 可达）**：单域期档全集 枚举（SAS 串含 `&quot;:Q1&quot;` 级采样后缀，新→旧，元数据面零取数成本）。补齐既有发现 面缺口——`statement_years` 只回 Q4 年轴、`coverage.domains[].periods` 只回年份 去重、`periods` 折叠成年份，三者都答不了「某深研域有哪些半年报/季报档」。 域合同写了与上述三面的分工 boundary。
+- **`cli.intl.hk_hold(sym, limit=40)` 港股通（南向）持股日频序列**：`date` / `vol`（股）/ `ratio`（已发行股份占比小数，0.0156=1.56%）/ `name`，date 降序。 生产实测覆盖 **2017-03-17 起、1,592 个交易日、日频约 1000 票/日**（最新 2026-12-10）。与 `query_ccass`（CCASS 参与者级）/ `cli.moneyflow.hsgt`（市场级 资金流）/ `$HOLD_*_DAY_HK`（当前值单点）的分工见域 yaml boundary。 **注意**：读面代码随本版交付，服务端部署后方可调用（未部署前返空表）； 样本拍摄与回放罐头待部署后补。
+
+Removed
+- **年报原文表能力全链路删除**（用户判定废弃）：服务端读库五文件 + 页面端点 + 两个 xs 测试；airflow 侧对应 BSSAA 投影配置、任务模块、DAG 工厂、dbtool 入口、 测试一并移除；三生成物精确清 7 条。 删除前实测无活依赖（页面入口已下架、DAG 2026-10-13 注销、cron/task_catalog/ SDK 四重零引用）。raw 层原文字段集合与附注读面依赖的预处理集合未动。
+- `intl.hk_hold` 原记「已交付 + 季频」双重勘误：从未交付、且实测为日频。
+
+Fixed
+- `rptdom.statement` 的 `opts` 合同补 `sampling`（Q1..Q4）——上游早已支持定向取 某采样档，此前 yaml 与 API.md 均未声明，用户无从知道可按季探测。</description>
+    </item>
+    <item>
       <title>wmshare 4.36.4 (2026-12-12)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.36.4</link>
       <guid isPermaLink="false">wmshare:4.36.4</guid>
@@ -268,24 +284,6 @@ Fixed
 - **`cli.indicator.history` 拦截当前时点快照码（静默错数据）**：`period=snapshot` 的码（如 `$ROI_NERAST_1`，上游钉在最新交易日求值）多期取数会**逐期返回同一个 常数**且无任何告警。上游 `hist_deny_reason` 只按码名前缀拦 `_LAST`/`PCT_`/`FC_`/`DCF2`/`ID_`/`_AVG*`，覆盖不到这批；现按 taxonomy 的 `period` 锚判定，一处收口全部快照码。报告期滑动码（`$TR_SQ`/`$PE_TTM`/ `$ROE_TTM`）不受影响。
 - GUIDE 新增「两个会误导的口径：PEG 与 DCF」：`$PEG_NP`/`$PEG_DPPR` 的增速腿取自 一致预期（`$FC_NP_CAGR3`）属**前瞻型**，不可用于历史回测；`$DCF2*` 的两段式 参数在服务端**写死**（3 年 / 15% / 2.5% / 10%），只能同假设下横比、不能当 估值结论。
 - `market.toplist` 域：删除「席位明细上游无落库，不提供按席位查询」的错误声明 （事实错误，已由本次收编纠正），并修正 `by_date`/`by_symbol` 的适用场景措辞 （汇总额 vs 逐席位明细）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.27.0 (2026-12-09)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.27.0</link>
-      <guid isPermaLink="false">wmshare:4.27.0</guid>
-      <pubDate>Wed, 09 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **文档代码块双闸门禁**（`tests/test_docs_code_blocks.py`）： - **语法闸**：README / `docs/GUIDE.md` / `docs/SOLUTIONS.md` / `docs/QUICKSTART_EN.md` / `docs/AI.md` 的每个 ```python 块都过 `ast.parse(feature_version=(3, 11))`。 - **执行闸**：默认用离线回放夹具执行，跑不通必须写 `# noexec: &lt;可复核理由&gt;` 显式豁免（拒绝「懒得修」式敷衍：理由 &lt;8 字即失败）。回放夹具未覆盖的块 不算示例错，登记在 `test_fixture_gap_blocks_are_ratcheted` 的 baseline， **只降不增**。 - 门禁强制 patch `wmshare.Client.from_env()`：文档示例普遍写 `wmshare.Client.from_env()`，只注入 `cli` 会让它们构造真实客户端直接联网 （实测把免费档每小时配额打爆，HTTP 429）——测试绝不联网。
-- **`symbols_search` / `symbol()` 新增 `canonical`**（仅命中已换码标的时出现）： 北交所 2025-10 起 `43/83/87xxx` → `92xxxx`（247 对，**映射非尾 4 规则**）。 随包代码表是与生产同源的冻结快照兜底、有意保留旧码行，故离线检索到的是旧码； 返回 `canonical` 让调用方拿到可用于取数的现行码。
-- **随包 `_catalog/symbols/merged.cn.json`**：247 对旧→新对照，数据源与生产同源 （`ref_info.data.acode`），由维护者同步。文件缺失/损坏时降级为「不提供 canonical」，不让目录检索失败。
-- **`docs/GUIDE.md` §2.2、随包 Skill §3** 补「北交所换码：取数用 canonical」 说明。
-
-Fixed
-- **文档示例：DataFrame 当 dict 取值（4 处，照抄必报错）** - `docs/GUIDE.md`：`cli.stocks.list()` 返回 DataFrame，示例写 `rows[0]` （→ `KeyError: 0`），改 `rows.iloc[0].to_dict()`。 - `docs/GUIDE.md`：`[r[&quot;symbol&quot;] for r in cli.stocks.list()]` 迭代 DataFrame 得到的是列名，改 `cli.stocks.list()[&quot;symbol&quot;].tolist()`。 - `docs/GUIDE.md`：`res[&quot;data&quot;][&quot;rows&quot;][0]` 同上（screener 的 rows 是 DataFrame），改 `.iloc[0].to_dict()`。 - `docs/GUIDE.md`：`hk.intl.query_ccass()` 上 `sorted(...)` 迭代 DataFrame， 改 `.sort_values(...)`；同块的 `[&quot;data&quot;][&quot;points&quot;][0]` 改 `[&quot;points&quot;][&quot;pe&quot;].iloc[0]`。
-- **文档示例：返回形态误述（2 处）** - `cli.valuation.hist_stats` 返回信封、统计量在 `data` 下，示例写 `st[&#x27;current&#x27;]`（→ `KeyError: &#x27;current&#x27;`），改 `[&quot;data&quot;]`。 - `cli.kline.min3s(&quot;600519&quot;, 600)` 超过 SDK 默认单次上限 500（→ `LimitError`）， 改 500 并注明「更大需 `Client(max_limit=...)`」。
-- **`tests/test_docs.py` 的 screener 桩返回 list**：与真实 `data.rows` 是 DataFrame 的形态不一致，把 README 的错示例焊成绿色。改返回 `pd.DataFrame`—— 这是「README 有 exec 仍漏错」的根因（该处注释记录过同类事故）。
-- `docs/GUIDE.md` 与 `docs/SOLUTIONS.md` 的两处「散文误入代码块」（blockquote 嵌套、中文正文行）已改为标准写法，语法闸随之生效。
-- `tests/test_docs_code_blocks.py` 的执行闸同时也是一份**回放夹具覆盖度清单**： 当前 baseline 的 12 个块对应夹具尚未拍过的门面（`fx.*` / `us_macro.*` / `macro.reserves*` / `cbond.*` / 港美标的面）。补齐夹具后棘轮要求同步收账。</description>
     </item>
   </channel>
 </rss>

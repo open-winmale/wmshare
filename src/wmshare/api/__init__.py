@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——465 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——467 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -5798,8 +5798,7 @@ class IntlApi(_Api):
 
     需用对应市场的客户端调用（``Client(market="hk")`` / ``Client(market="us")``）：
     网关按标的注册市场校验，cn 客户端调港美股代码会被拒（400 market mismatch）。
-    函数内部再按标的代码路由到港美数据族；A 股标的调用多返回空。占比字段已由
-    百分数换算为**小数**；价格为披露币种原值（不做汇率换算）；港股盈利预测为
+    函数内部再按标的代码路由到港美数据族；A 股标的调用多返回空。占比字段已统一为**小数**口径；价格为披露币种原值（不做汇率换算）；港股盈利预测为
     一致预期汇总 + 分券商明细双口径（中文键原文）。
     """
 
@@ -5814,6 +5813,21 @@ class IntlApi(_Api):
         :param limit: 条数，默认 20
         """
         return _out(self._c.call("intl.query_ccass", sym=symbol, limit=limit))
+
+    def hk_hold(self, symbol: str, limit: int = 40) -> Any:
+        """港股通（南向）持股日频序列（交易日/持股量/占发行股比）。
+
+        南向资金持仓场景：这只港股被沪深港通持了多少、逐日怎么变。
+        与三个相邻面口径不同——``query_ccass`` 是 CCASS 参与者级持仓（托管商
+        维度）；``cli.moneyflow.hsgt`` 是市场级南北向资金流（元）；
+        ``$HOLD_RATIO_DAY_HK`` / ``$HOLD_VOL_DAY_HK`` 指标码只给当前值（单点、
+        无序列）。数据源为港股通持股明细（日频收盘后入库），覆盖 2017-03 起；
+        ``ratio`` 是已发行股份占比（小数口径，示例值 0.0156），不是流通股占比。
+        需 hk 客户端；美股代码返空表。
+
+        :param limit: 交易日数（1~500，最新在前），默认 40
+        """
+        return _out(self._c.call("intl.hk_hold", sym=symbol, limit=limit))
 
     def query_shareholders(self, symbol: str, limit: int = 20) -> Any:
         """港股主要股东/董事权益（股东/持股数/占总股比）。
@@ -8361,6 +8375,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
      "equity.query_capital_change_at"),
     # ---- intl：全部 query_* + issue_info ----
     ("reference", "intl", "query_ccass", "港股CCASS持仓", "intl.query_ccass"),
+    ("reference", "intl", "hk_hold", "港股通（南向）持股", "intl.hk_hold"),
     ("reference", "intl", "query_shareholders", "港股主要股东", "intl.query_shareholders"),
     ("reference", "intl", "query_org_rating", "港股机构评级", "intl.query_org_rating"),
     ("reference", "intl", "query_profit_forecast", "港股盈利预测",
@@ -8715,6 +8730,7 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("workout", "query"): "契约套利",
     # ---- 港股与美股 ----
     ("intl", "query_ccass"): "港股持仓与股东",
+    ("intl", "hk_hold"): "港股持仓与股东",
     ("intl", "query_shareholders"): "港股持仓与股东",
     ("intl", "query_org_rating"): "港股评级与盈利预测",
     ("intl", "query_profit_forecast"): "港股评级与盈利预测",
@@ -9219,6 +9235,17 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
         ],
         "boundary": ("港交所 CCASS 披露口径（约 T+2）；占发行股比=小数；主要股东权益披露用 query_shareholders；"
                      "多票用 batch_all('intl.query_ccass', codes)（≤500/批；批量省请求次数不省 EC）。"),
+    },
+    ("intl", "hk_hold"): {
+        "when_to_use": [
+            "这只港股被南向资金持了多少、逐日怎么变",
+            "港股通持股比例走势（外资/内资结构变化）",
+            "南向资金加减仓的个股明细序列",
+        ],
+        "boundary": ("个股级南向持股日频序列（新→旧，2017-03 起；ratio=已发行股份占比小数，"
+                     "示例 0.0156，非流通股占比）。与相邻面分工：CCASS 参与者级持仓用 "
+                     "query_ccass；市场级南北向资金流（元）用 cli.moneyflow.hsgt；只要当前值用 "
+                     "$HOLD_RATIO_DAY_HK / $HOLD_VOL_DAY_HK 指标码（无序列）。美股代码返空表。"),
     },
     ("intl", "query_delisted"): {
         "when_to_use": [

@@ -38,6 +38,29 @@ functions:
   - {name: intl.query_ccass, cn: 港股CCASS持仓, layer: L0, markets: [hk], normalize_with: intl.fmt_ccass, units: {pct_of_issued: percent}, ranges: {pct_of_issued: [0, 1]}}
   - {name: intl.query_shareholders, cn: 港股主要股东, layer: L0, markets: [hk], normalize_with: intl.fmt_shareholders, ranges: {total_shares_ratio: [0, 1]}}
   - {name: intl.query_org_rating, cn: 港股机构评级, layer: L0, markets: [hk], normalize_with: intl.fmt_org_rating}
+  - name: intl.hk_hold
+    cn: 港股通（南向）持股
+    layer: L0
+    markets: [hk]
+    coverage_start: {date: '2017-03-17', note: '生产 store 实测：hk.hkhold.PROPS 族首档 2017-03-17、日频（约 1000 票/日），2026-12-12 查得 1,592 个交易日、最新 2026-12-10'}
+    params:
+      - {name: sym, type: string, required: true, desc: '港股 5 位码（00700）'}
+      - {name: limit, type: int, required: false, default: 40, desc: 交易日数（1~500，最新在前）}
+    returns: {desc: ARR · 南向持股行（date 降序；vol=股、ratio=小数）}
+    example: 'intl.hk_hold("00700", 20)'
+    when_to_use:
+      - 这只港股被南向资金持了多少、逐日怎么变
+      - 港股通持股占比走势（内外资结构变化）
+      - 南向资金加减仓的个股明细序列
+    ranges: {ratio: [0, 1]}
+    boundary: >-
+      个股级南向持股（沪深港通持港股）日频序列，新→旧。与三个相邻面口径不同——
+      query_ccass 是 CCASS 参与者级持仓（托管商维度）；moneyflow.hsgt 是市场级
+      南北向资金流（元）；HOLD_RATIO_DAY_HK / HOLD_VOL_DAY_HK 指标码只给当前值
+      （单点、无序列）。想看「这只港股被南向持了多少、怎么变」用本面；想看
+      「哪家托管商持有」用 query_ccass。数据源 hk.hkhold.PROPS（港股通持股明细，
+      日频收盘后入库）；ratio 是已发行股份占比（小数口径 0.0156，不是流通股
+      占比；美股代码返空表。
   - name: intl.query_profit_forecast
     cn: 港股盈利预测
     layer: L0

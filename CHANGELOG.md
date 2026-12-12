@@ -9,6 +9,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.37.0] - 2026-12-12
+
+**小版本：新增期档枚举面 + 南向持股面；年报原文表能力全链路删除**
+
+### Added
+
+- **`rptdom.statement_periods`（经 `cli.rptdom` / `cli.call` 可达）**：单域期档全集
+  枚举（SAS 串含 `":Q1"` 级采样后缀，新→旧，元数据面零取数成本）。补齐既有发现
+  面缺口——`statement_years` 只回 Q4 年轴、`coverage.domains[].periods` 只回年份
+  去重、`periods` 折叠成年份，三者都答不了「某深研域有哪些半年报/季报档」。
+  域合同写了与上述三面的分工 boundary。
+- **`cli.intl.hk_hold(sym, limit=40)` 港股通（南向）持股日频序列**：`date` /
+  `vol`（股）/ `ratio`（已发行股份占比小数，0.0156=1.56%）/ `name`，date 降序。
+  生产实测覆盖 **2017-03-17 起、1,592 个交易日、日频约 1000 票/日**（最新
+  2026-12-10）。与 `query_ccass`（CCASS 参与者级）/ `cli.moneyflow.hsgt`（市场级
+  资金流）/ `$HOLD_*_DAY_HK`（当前值单点）的分工见域 yaml boundary。
+  **注意**：读面代码随本版交付，服务端部署后方可调用（未部署前返空表）；
+  样本拍摄与回放罐头待部署后补。
+
+### Fixed
+
+- `rptdom.statement` 的 `opts` 合同补 `sampling`（Q1..Q4）——上游早已支持定向取
+  某采样档，此前 yaml 与 API.md 均未声明，用户无从知道可按季探测。
+
+### Removed
+
+- **年报原文表能力全链路删除**（用户判定废弃）：服务端读库五文件 + 页面端点 +
+  两个 xs 测试；airflow 侧对应 BSSAA 投影配置、任务模块、DAG 工厂、dbtool 入口、
+  测试一并移除；三生成物精确清 7 条。
+  删除前实测无活依赖（页面入口已下架、DAG 2026-10-13 注销、cron/task_catalog/
+  SDK 四重零引用）。raw 层原文字段集合与附注读面依赖的预处理集合未动。
+
+### 台账
+
+- `intl.hk_hold` 原记「已交付 + 季频」双重勘误：从未交付、且实测为日频。
+
 ## [4.36.4] - 2026-12-12
 
 **补丁：回放夹具补拍批 + 工程卫生件（零接口行为变化）**

@@ -1,7 +1,11 @@
 {
  "schema_version": 2,
- "upstream_rev": "8631b150",
+ "upstream_rev": "f80cde06",
  "domains": {
+  "bank": {
+   "entry": "sys/bank/init.xs",
+   "exports": []
+  },
   "blocktrade": {
    "entry": "sys/blocktrade/init.xs",
    "exports": []
@@ -163,6 +167,7 @@
   }
  },
  "preloaded_libs": [
+  "bank",
   "bonus",
   "buyback",
   "equity",
@@ -189,8 +194,80 @@
   "toplist",
   "valuation"
  ],
- "function_count": 492,
+ "function_count": 499,
  "functions": [
+  {
+   "name": "bank.board",
+   "cn": "横截面：某期所有银行该指标（按值升序，缺值排后）；元素 {symbol,value,status}",
+   "example": "bank.board(\"2025-12-31\", \"bank.npl_ratio\")",
+   "returns": "ARR",
+   "returns_shape": null,
+   "min_args": null,
+   "params": [
+    {
+     "name": "period",
+     "type": "any"
+    },
+    {
+     "name": "metric_id",
+     "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "bank.coverage",
+   "cn": "质量看板：各指标 ok/review/unavailable/missing_row 计数 + 覆盖期数与股票数",
+   "example": "bank.coverage()",
+   "returns": "MAP",
+   "returns_shape": null,
+   "min_args": null,
+   "params": []
+  },
+  {
+   "name": "bank.metric_ids",
+   "cn": "支持的银行指标 id 清单",
+   "example": "bank.metric_ids()",
+   "returns": "ARR",
+   "returns_shape": null,
+   "min_args": null,
+   "params": []
+  },
+  {
+   "name": "bank.metrics",
+   "cn": "一期全部银行指标；返回 map[metric_id]={cn,value,unit,status,assertions}。无数据返回空 map",
+   "example": "bank.metrics(\"601288\", \"2025-12-31\")",
+   "returns": "MAP",
+   "returns_shape": null,
+   "min_args": null,
+   "params": [
+    {
+     "name": "sym",
+     "type": "any"
+    },
+    {
+     "name": "period",
+     "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "bank.series",
+   "cn": "单指标时序（按期升序）；元素 {period,value,unit,status}",
+   "example": "bank.series(\"601288\", \"bank.npl_ratio\")",
+   "returns": "ARR",
+   "returns_shape": null,
+   "min_args": null,
+   "params": [
+    {
+     "name": "sym",
+     "type": "any"
+    },
+    {
+     "name": "metric_id",
+     "type": "any"
+    }
+   ]
+  },
   {
    "name": "blocktrade.by_date",
    "cn": "指定交易日大宗交易",
@@ -9417,6 +9494,56 @@
    ]
   },
   {
+   "name": "intl.hk_hold",
+   "cn": "港股通（南向）持股",
+   "example": "intl.hk_hold(\"00700\", 20)",
+   "returns": "ARR · 南向持股行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "南向持股行（日频）",
+    "items": {
+     "kind": "object",
+     "cn": "南向持股行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日"
+      },
+      {
+       "name": "vol",
+       "type": "float64",
+       "cn": "持股量(股)",
+       "optional": true
+      },
+      {
+       "name": "ratio",
+       "type": "float64",
+       "cn": "持股占比(小数，0.0156=1.56%)",
+       "optional": true
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "证券简称",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
    "name": "intl.holdings13f_holders",
    "cn": "13F按股票找人",
    "example": "intl.holdings13f_holders(\"AAPL\")",
@@ -16000,6 +16127,24 @@
     {
      "name": "opts",
      "type": "object"
+    }
+   ]
+  },
+  {
+   "name": "rptdom.statement_periods",
+   "cn": "报表可用期间（SAS 串全集，新→旧）",
+   "example": "rptdom.statement_periods(\"600519\", \"fin.income_statement\")",
+   "returns": "ARR",
+   "returns_shape": null,
+   "min_args": 2,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "domain",
+     "type": "string"
     }
    ]
   },

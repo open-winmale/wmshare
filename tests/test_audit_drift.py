@@ -71,7 +71,7 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     # 对外文案（llms.txt:105 / llms-full.txt:23）只报公开面，由
     # tools/gen_llms.py::_guard_manifest_lines 过滤 INTERNAL_CATALOG_NS 产出；
     # 此处同时断言两个口径，防止文案与基线再漂。
-    assert info["guard_declared"] == 140  # 4.31.0 -1（moneyflow.query_valid 移除）；4.30.0 +2（limitlist ranges）
+    assert info["guard_declared"] == 141  # 4.37.0 +1（intl.hk_hold ranges）；4.31.0 -1（moneyflow.query_valid 移除）；4.30.0 +2（limitlist ranges）
     from wmshare import load as _load_catalog
     from wmshare.catalog import INTERNAL_CATALOG_NS
 
@@ -79,8 +79,8 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     public_guarded = sum(
         1 for fn in manifest if fn.split(".", 1)[0] not in INTERNAL_CATALOG_NS
     )
-    assert public_guarded == 140  # 4.31.0 -1（moneyflow.query_valid 移除）；4.30.0 +2（limitlist 两面 ranges）
-    assert info["functions"] == 465  # 4.35.0 +2（macro.intel_list/intel_series）；4.34.0 +1（segments.collection）
+    assert public_guarded == 141  # 4.37.0 +1（intl.hk_hold ranges）；4.31.0 -1（moneyflow.query_valid 移除）；4.30.0 +2（limitlist 两面 ranges）
+    assert info["functions"] == 467  # 4.37.0 +2（statement_periods/hk_hold）；4.35.0 +2（macro.intel_list/intel_series）；4.34.0 +1（segments.collection）
     assert info["markets"]["total"] == 3029  # 2990→3029：4.34.0 宏观 28 码 + 并发 11 码（2026-12-11 refresh）
     assert info["markets"]["declared"] == 762  # 734→762：4.34.0 宏观 28 码全 cn 声明 + 并发批（2026-12-11 refresh）
     assert info["markets"]["undeclared"] == 2267

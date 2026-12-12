@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 364,
+  "count": 366,
   "domains": [
     {
       "id": "corp.equity",
@@ -10615,6 +10615,22 @@
           "fields": []
         },
         {
+          "name": "rptdom.statement_periods",
+          "cn": "报表可用期间全集（SAS 串含采样后缀，新→旧）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [],
+          "when_to_use": [
+            "某深研域有哪些半年报/季报档（含采样后缀的期档全集）",
+            "跨域对齐前先发现两侧可用档位",
+            "定向取某档前确认它确实存在（避免逐档猜调付费）"
+          ],
+          "boundary": "期档发现面（元数据枚举，零取数成本）：返回该域全部可用档的 SAS 串，保留 \":Qn\" 采样后缀，新→旧。与三个相邻面的分工——statement_years 只回 Q4 年轴（整数年）；coverage 的 domains[].periods 只回年份去重（丢了采样）； statement 的 opts.sampling=\"Q2\" 是定向取某档（需逐档猜调付费）。 想「某域有哪些半年报/季报档」用本面，想「有哪些年报」用 statement_years。"
+        },
+        {
           "name": "rptdom.statement_compare",
           "cn": "合并 vs 母公司报表比较",
           "layer": "L0",
@@ -18777,6 +18793,60 @@
               "desc": "前次目标价"
             }
           ]
+        },
+        {
+          "name": "intl.hk_hold",
+          "cn": "港股通（南向）持股",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "ratio": [
+              0,
+              1
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "交易日"
+            },
+            {
+              "name": "vol",
+              "type": "float64",
+              "optional": true,
+              "desc": "持股量(股)"
+            },
+            {
+              "name": "ratio",
+              "type": "float64",
+              "optional": true,
+              "desc": "持股占比(小数，0.0156=1.56%)",
+              "range": [
+                0,
+                1
+              ]
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": true,
+              "desc": "证券简称"
+            }
+          ],
+          "when_to_use": [
+            "这只港股被南向资金持了多少、逐日怎么变",
+            "港股通持股占比走势（内外资结构变化）",
+            "南向资金加减仓的个股明细序列"
+          ],
+          "boundary": "个股级南向持股（沪深港通持港股）日频序列，新→旧。与三个相邻面口径不同—— query_ccass 是 CCASS 参与者级持仓（托管商维度）；moneyflow.hsgt 是市场级 南北向资金流（元）；HOLD_RATIO_DAY_HK / HOLD_VOL_DAY_HK 指标码只给当前值 （单点、无序列）。想看「这只港股被南向持了多少、怎么变」用本面；想看 「哪家托管商持有」用 query_ccass。数据源 hk.hkhold.PROPS（港股通持股明细， 日频收盘后入库）；ratio 是已发行股份占比（小数口径 0.0156，不是流通股 占比；美股代码返空表。",
+          "coverage_start": {
+            "date": "2017-03-17",
+            "note": "生产 store 实测：hk.hkhold.PROPS 族首档 2017-03-17、日频（约 1000 票/日），2026-12-12 查得 1,592 个交易日、最新 2026-12-10"
+          }
         },
         {
           "name": "intl.query_profit_forecast",

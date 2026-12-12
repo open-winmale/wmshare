@@ -2,11 +2,11 @@
   "schema_version": 1,
   "generated_by": "tools/generate_api_pack_samples.py",
   "provenance": {
-    "captured_at": "2026-12-11",
+    "captured_at": "2026-12-12",
     "credentials": "maintainer",
-    "total_ec": 5536833.0,
-    "ok": 289,
-    "total": 289,
+    "total_ec": 5537352.0,
+    "ok": 290,
+    "total": 290,
     "sandbox_blocked": 0
   },
   "samples": [
@@ -22311,6 +22311,54 @@
           "name": "比亚迪汽车",
           "period": "2026-10-01",
           "unit": "万辆"
+        }
+      ]
+    },
+    {
+      "key": "intl.hk_hold",
+      "kwargs": {
+        "symbol": "00700",
+        "limit": 10
+      },
+      "ec": 519.0,
+      "captured_at": "2026-12-12",
+      "shape_fp": "84cb28563b8e",
+      "result": [
+        {
+          "date": "2026-12-10",
+          "name": "騰訊控股",
+          "ratio": 0.12240000000000001,
+          "vol": 1113404536
+        },
+        {
+          "date": "2026-12-09",
+          "name": "騰訊控股",
+          "ratio": 0.1222,
+          "vol": 1112395579
+        },
+        {
+          "date": "2026-12-08",
+          "name": "騰訊控股",
+          "ratio": 0.1222,
+          "vol": 1112086078
+        },
+        {
+          "date": "2026-12-07",
+          "name": "騰訊控股",
+          "ratio": 0.12210000000000001,
+          "vol": 1110283397
+        },
+        {
+          "date": "2026-12-04",
+          "name": "騰訊控股",
+          "ratio": 0.12210000000000001,
+          "vol": 1110487748
+        },
+        {
+          "date": "2026-12-03",
+          "name": "騰訊控股",
+          "ratio": 0.12210000000000001,
+          "vol": 1111138048
         }
       ]
     }

@@ -116,6 +116,12 @@ INCLUDED_NS = frozenset({
     # 数据面实况见 BACKLOG：实有仅近 3 个交易日，回补未执行前不进 SDK 目录，
     # 但注解已在部署树 main，inventory 须如实收录以保 DEFERRED 账实一致）
     "limitlist",
+    # 4.37.0：银行监管指标库（sys/bank/metric.xs 五面，数据源 raw.rpt_bank_metric，
+    # 上游物化 2021-2025 五级分类 8 指标 + 拨备类）。**只登记不收编**——
+    # 上游 f8884ff9 并发批新进，收编需专批（值域/status 三态 + assertions 字段
+    # + EC 实测 + 样本 + replay + 域 yaml 契约）；进白名单使 inventory 如实收录，
+    # 从而 DEFERRED_SURFACES 登记能通过「必须在反向差集内」的账实一致校验。
+    "bank",
 })
 # rptdom 放行面：三表透视族 + 4.5 附注提取三函数（note_index/notes_for/note_stmt_values，
 # 经 cli.call 直调；域仍属 INTERNAL_CATALOG_NS，friendly/cat.search/docs/MCP 不露出）。
@@ -131,6 +137,11 @@ RPTDOM_KEEP = frozenset({
     # 4.18：coverage 单票数据覆盖体检（26 域×期次，披露依赖型数据发现前置
     # ——2026-12-09 茅台×ops.reserves 空卡事故；先体检后点查）
     "coverage",
+    # 4.37.0：statement_periods 单域期档全集（SAS 串含 ":Q1" 级采样后缀，新→旧）。
+    # 补齐既有发现面缺口——statement_years 只回 Q4 年轴、coverage.periods 只回
+    # 年份去重、periods 折叠成年份且无 catalog 注解（仍在排除名单），三者都答不了
+    # 「某深研域有哪些半年报/季报档」。上游注解 sys/rptdom/query.xs:181。
+    "statement_periods",
 })
 
 # 第三方数据商/竞品名 → 中性词的净化映射：词表本身即第三方痕迹，不入库，

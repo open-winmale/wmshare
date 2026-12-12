@@ -900,6 +900,7 @@ class ReplayClient:
         )
         self.intl = SimpleNamespace(
             query_ccass=self._intl_query_ccass,
+            hk_hold=self._intl_hk_hold,
             query_shareholders=self._intl_query_shareholders,
             query_sellshort=self._intl_query_sellshort,
         )
@@ -2140,6 +2141,15 @@ class ReplayClient:
             # 罐头按 limit=10 实拍（实际 6 行）；更大 limit 回放罐头全量并如实截断
             return self._intl_rows("ccass_00700", limit)
         raise _unsupported(f"intl.query_ccass({symbol!r})", "CCASS 筹码")
+
+    def _intl_hk_hold(self, symbol: str, limit: int = 40) -> Any:
+        """南向持股：罐头待上游 script 部署后实拍（4.37.0 只交代码与合同）。"""
+        if str(symbol) == "00700" and (self._data.get("intl_ext") or {}).get("hk_hold_00700"):
+            return self._intl_rows("hk_hold_00700", limit)
+        raise _unsupported(
+            f"intl.hk_hold({symbol!r})",
+            "南向持股（读面代码已随 4.37.0 交付，等待上游部署后实拍样本）",
+        )
 
     def _intl_query_shareholders(self, symbol: str, limit: int = 20) -> Any:
         if str(symbol) == "00700" and (self._data.get("intl_ext") or {}).get("shareholders_00700"):

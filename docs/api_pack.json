@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 259,
+    "core": 260,
     "composite": 24,
-    "docs_visible": 260,
+    "docs_visible": 261,
     "variants": 21,
     "domains": 36,
     "categories": [
@@ -45,14 +45,14 @@
         "cn": "港股与美股"
       }
     ],
-    "test_ready": 278,
-    "sampled": 282,
+    "test_ready": 279,
+    "sampled": 283,
     "samples_provenance": {
-      "captured_at": "2026-12-11",
+      "captured_at": "2026-12-12",
       "credentials": "maintainer",
-      "total_ec": 5536833.0,
-      "ok": 289,
-      "total": 289,
+      "total_ec": 5537352.0,
+      "ok": 290,
+      "total": 290,
       "sandbox_blocked": 0
     }
   },
@@ -54166,6 +54166,144 @@
               }
             ],
             "captured_at": "2026-12-05"
+          }
+        },
+        {
+          "key": "intl.hk_hold",
+          "ns": "intl",
+          "method": "hk_hold",
+          "cn": "港股通（南向）持股",
+          "composite": false,
+          "group": "港股持仓与股东",
+          "desc": "港股通（南向）持股日频序列（交易日/持股量/占发行股比）。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "港股 5 位码（00700）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "40",
+              "desc": "交易日数（1~500，最新在前），默认 40"
+            }
+          ],
+          "intro": [
+            "南向资金持仓场景：这只港股被沪深港通持了多少、逐日怎么变。 与三个相邻面口径不同——`query_ccass` 是 CCASS 参与者级持仓（托管商 维度）；`cli.moneyflow.hsgt` 是市场级南北向资金流（元）； `$HOLD_RATIO_DAY_HK` / `$HOLD_VOL_DAY_HK` 指标码只给当前值（单点、 无序列）。数据源为港股通持股明细（日频收盘后入库），覆盖 2017-03 起； `ratio` 是已发行股份占比（小数口径，示例值 0.0156），不是流通股占比。 需 hk 客户端；美股代码返空表。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "交易日"
+              },
+              {
+                "name": "vol",
+                "type": "float",
+                "unit": null,
+                "desc": "持股量(股)"
+              },
+              {
+                "name": "ratio",
+                "type": "float",
+                "unit": null,
+                "desc": "持股占比(小数，0.0156=1.56%)"
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "证券简称"
+              }
+            ]
+          },
+          "notes": [],
+          "when_to_use": [
+            "这只港股被南向资金持了多少、逐日怎么变",
+            "港股通持股占比走势（内外资结构变化）",
+            "南向资金加减仓的个股明细序列"
+          ],
+          "boundary": "个股级南向持股（沪深港通持港股）日频序列，新→旧。与三个相邻面口径不同—— query_ccass 是 CCASS 参与者级持仓（托管商维度）；moneyflow.hsgt 是市场级 南北向资金流（元）；HOLD_RATIO_DAY_HK / HOLD_VOL_DAY_HK 指标码只给当前值 （单点、无序列）。想看「这只港股被南向持了多少、怎么变」用本面；想看 「哪家托管商持有」用 query_ccass。数据源 hk.hkhold.PROPS（港股通持股明细， 日频收盘后入库）；ratio 是已发行股份占比（小数口径 0.0156，不是流通股 占比；美股代码返空表。",
+          "coverage_start": {
+            "date": "2017-03-17",
+            "note": "生产 store 实测：hk.hkhold.PROPS 族首档 2017-03-17、日频（约 1000 票/日），2026-12-12 查得 1,592 个交易日、最新 2026-12-10"
+          },
+          "docs_visible": true,
+          "example": "cli.intl.hk_hold(\"00700\", limit=10)",
+          "test": {
+            "kwargs": {
+              "symbol": "00700",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "00700",
+              "xs_lines": [
+                "return intl.hk_hold(\"00700\", 10)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "hk"
+            }
+          },
+          "sample": {
+            "key": "intl.hk_hold",
+            "kwargs": {
+              "symbol": "00700",
+              "limit": 10
+            },
+            "ec": 519.0,
+            "captured_at": "2026-12-12",
+            "shape_fp": "84cb28563b8e",
+            "result": [
+              {
+                "date": "2026-12-10",
+                "name": "騰訊控股",
+                "ratio": 0.12240000000000001,
+                "vol": 1113404536
+              },
+              {
+                "date": "2026-12-09",
+                "name": "騰訊控股",
+                "ratio": 0.1222,
+                "vol": 1112395579
+              },
+              {
+                "date": "2026-12-08",
+                "name": "騰訊控股",
+                "ratio": 0.1222,
+                "vol": 1112086078
+              },
+              {
+                "date": "2026-12-07",
+                "name": "騰訊控股",
+                "ratio": 0.12210000000000001,
+                "vol": 1110283397
+              },
+              {
+                "date": "2026-12-04",
+                "name": "騰訊控股",
+                "ratio": 0.12210000000000001,
+                "vol": 1110487748
+              },
+              {
+                "date": "2026-12-03",
+                "name": "騰訊控股",
+                "ratio": 0.12210000000000001,
+                "vol": 1111138048
+              }
+            ]
           }
         },
         {

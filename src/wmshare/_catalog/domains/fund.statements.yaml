@@ -54,7 +54,7 @@ functions:
       - {name: domain, type: string, required: true,
          enum: [fin.balance_sheet, fin.income_statement, fin.cashflow_statement],
          desc: 报表域全名（非 income/balance 短名；对应 fin.balance_sheet/fin.income_statement/fin.cashflow_statement）}
-      - {name: opts, type: object, required: false, desc: '{scope: 合并|母公司(默认合并), n: 期数(默认5), years: 年份数组}'}
+      - {name: opts, type: object, required: false, desc: '{scope: 合并|母公司(默认合并), n: 期数(默认5), years: 年份数组, sampling: Q1|Q2|Q3|Q4（定向取某采样档；要枚举全部可用档用 statement_periods）}'}
     returns:
       desc: ARR · 科目行（科目代码/中文名×期次列）
       shape:
@@ -79,6 +79,26 @@ functions:
          desc: 报表域全名（非 income/balance 短名）}
     returns: {desc: ARR · 年份}
     example: 'rptdom.statement_years("600519", "fin.income_statement")'
+  - name: rptdom.statement_periods
+    cn: 报表可用期间全集（SAS 串含采样后缀，新→旧）
+    kind: raw
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true}
+      - {name: domain, type: string, required: true,
+         desc: 财报域全名（如 fin.balance_sheet / fin.income_statement；深研域见 ops_index）}
+    returns: {desc: 'ARR · 期档串（如 "2026:Q1" / "2025:Q4" / "2024"，含半年报与季报采样后缀）'}
+    example: 'rptdom.statement_periods("600519", "fin.income_statement")'
+    when_to_use:
+      - 某深研域有哪些半年报/季报档（含采样后缀的期档全集）
+      - 跨域对齐前先发现两侧可用档位
+      - 定向取某档前确认它确实存在（避免逐档猜调付费）
+    boundary: >-
+      期档发现面（元数据枚举，零取数成本）：返回该域全部可用档的 SAS 串，保留
+      ":Qn" 采样后缀，新→旧。与三个相邻面的分工——statement_years 只回 Q4
+      年轴（整数年）；coverage 的 domains[].periods 只回年份去重（丢了采样）；
+      statement 的 opts.sampling="Q2" 是定向取某档（需逐档猜调付费）。
+      想「某域有哪些半年报/季报档」用本面，想「有哪些年报」用 statement_years。
   - name: rptdom.statement_compare
     cn: 合并 vs 母公司报表比较
     kind: computed

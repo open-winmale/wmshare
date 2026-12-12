@@ -2220,6 +2220,12 @@ def test_index_trend_long_history_and_industries(cli):
         "intl.query_shareholders", required={"holder_name", "total_shares"},
     )
     assert len(sh[0]) == 8
+    # 南向持股（4.37.0）：date/vol/ratio 三字段，日频序列
+    hh = _assert_nonempty_rows_no_shells(
+        _call_or_xfail(lambda: hk.intl.hk_hold("00700", 5)),
+        "intl.hk_hold", required={"date", "vol", "ratio"},
+    )
+    assert len(hh[0]) >= 1
     rat = _assert_nonempty_rows_no_shells(
         _call_or_xfail(lambda: hk.intl.query_org_rating("00700", 5)),
         "intl.query_org_rating", required={"publish_date", "org_name"},

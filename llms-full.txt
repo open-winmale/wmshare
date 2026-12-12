@@ -20,7 +20,7 @@
 
 ## 单位与守护声明（机器可读）
 
-> 共 140 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
+> 共 141 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
 
 - `blocktrade.by_date`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
 - `blocktrade.by_symbol`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
@@ -99,6 +99,7 @@
 - `income.diagnose`: {"ranges": {"items[].bond_yield_10y": [0, 0.2], "items[].score.total": [0, 100]}}
 - `income.rating_rows`: {"ranges": {"rows[].dividend_score": [0, 0.5], "rows[].payout": [0, 20], "rows[].score.total": [0, 100], "rows[].yield_ttm": [0, 0.5], "universe": [0, 100000.0]}}
 - `indices.weights`: {"ranges": {"weight": [0, 1]}}
+- `intl.hk_hold`: {"ranges": {"ratio": [0, 1]}}
 - `intl.query_ccass`: {"ranges": {"pct_of_issued": [0, 1]}, "units": {"pct_of_issued": "percent"}}
 - `intl.query_hk_sellshort`: {"ranges": {"short_amt": [0, 10000000000000.0], "short_to_tot_rate": [0, 1], "short_vol": [0, 1000000000000.0], "total_amt": [0, 100000000000000.0]}}
 - `intl.query_profit_forecast`: {"ranges": {"dps": [0, 10000.0], "eps": [-10000.0, 10000.0], "high": [-1000000.0, 1000000.0], "low": [-1000000.0, 1000000.0], "nav": [-10000.0, 10000.0], "net_profit": [-1000000.0, 1000000.0]}}
@@ -179,7 +180,7 @@
 
 **个人投资者的理性选择**——不用自建数据管线、不必另购企业级数据服务，一个 SDK 拿全 A股/港股/美股：
 
-- **数据覆盖全**：36 个数据域 · 465 个底层函数 · 3029 个指标代码，K线/分时/资金流/财报/股东/龙虎榜/两融/转债/ETF/宏观/港美股全覆盖
+- **数据覆盖全**：36 个数据域 · 467 个底层函数 · 3029 个指标代码，K线/分时/资金流/财报/股东/龙虎榜/两融/转债/ETF/宏观/港美股全覆盖
 - **结构化完整**：口径统一、单位可校验（率=小数、额=元、量=股），AI 与人都能直接引用
 - **指标预计算**：估值分位、多窗口均值、行业相对位服务端算好直出，省去自算与昂贵的企业级数据源
 - **免费可用**：不注册也能 `wmshare.Client.from_env()` 免注册取真实数据
@@ -247,8 +248,8 @@
 
 ## 包含什么数据
 
-内置接口目录：**36 个数据域 · 465 个底层函数 · 3029 个指标代码**
-（上游 inventory 492 = 465 对外 + 22 个内部 helper + 5 个待收编公开面）；友好层 **259 个核心接口**，
+内置接口目录：**36 个数据域 · 467 个底层函数 · 3029 个指标代码**
+（上游 inventory 499 = 467 对外 + 22 个内部 helper + 10 个待收编公开面）；友好层 **260 个核心接口**，
 按使用视角组织为 11 个指标组、78 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
 
@@ -394,7 +395,7 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
 ## 给 AI / Agent
 
 - **先查目录再写代码**：`python3 -c "import wmshare; print(wmshare.load().search('股息'))"`
-- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 283 个 friendly API**
+- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 284 个 friendly API**
   （259 登记 + 24 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
   配置：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`
   （提示后粘贴 API Key，`wmshare-mcp doctor` 体检）；最小配置
@@ -568,7 +569,7 @@ cat.symbols_search("锦波生物")                            # 代码/名称/�
 | 行业目录 / 行业成分 | `cli.stocks.industries(1)`（申万/恒生；美股目录树暂缺）/ `cli.stocks.industry_members("银行")`（中文名或代码 S48） |
 | 少量标的单批（≤500） | `cli.call_batch("kline.snapshot", ["600519", "000001"])` 或任意单标的接口传 list：`cli.kline.last(["600519", "000001"])`；`to_df()` 出每标的一行长表 |
 
-完整 259 个核心接口 + 24 个组合接口（可转债 4 + 回测 1 + 报表 10〔三加一 + 附注明细/覆盖角标/科目目录 + 会计政策卡 + 经营域目录/二维表卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 涨跌停榜 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与
+完整 260 个核心接口 + 24 个组合接口（可转债 4 + 回测 1 + 报表 10〔三加一 + 附注明细/覆盖角标/科目目录 + 会计政策卡 + 经营域目录/二维表卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 涨跌停榜 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与
 docs/API.md（参考）；pip 用户用 `cat.search(...)` / `cat.function(...)` 查（同一份合同）。
 全量指标码（3029 个）按数据类型分章的导航、命名语法与死码清单见 docs/INDICATORS.md（生成物）。
 
@@ -682,7 +683,7 @@ cp -r "$(python3 -c 'import wmshare; print(wmshare.skill_dir())')" ~/.agents/ski
 
 本指南是 **how-to + 解释层**：会做什么 → 怎么做好。其他层各有其位——
 教程看 [README](https://raw.githubusercontent.com/open-winmale/wmshare/main/README.md) 与 [examples/](https://raw.githubusercontent.com/open-winmale/wmshare/main/examples/README.md)（可运行课程），
-接口参考看 [API.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)（按资产类别分章的 259 个核心接口，生成物），
+接口参考看 [API.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)（按资产类别分章的 260 个核心接口，生成物），
 AI 用法看 [AI.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)。
 
 > 代码块里的输出注释都是**真实运行结果**（2026-10-29，cn 市场，免费档凭证），
@@ -719,9 +720,9 @@ export WMSHARE_CLIENT_ID=<AppId> WMSHARE_CLIENT_SECRET=<API Key>
 
 ### 2.1 双层 API：门面 + 目录
 
-- **门面层** `cli.<命名空间>.<方法>()`：36 个命名空间、259 个核心接口，方法名动宾化可猜
+- **门面层** `cli.<命名空间>.<方法>()`：36 个命名空间、260 个核心接口，方法名动宾化可猜
   （`kline.bars`、`dividend.yield_ttm`、`screener.screen_limit_up`）。
-- **目录层** `cli.call("<域>.<函数名>", ...)`：465 个底层函数按目录合同直调，
+- **目录层** `cli.call("<域>.<函数名>", ...)`：467 个底层函数按目录合同直调，
   参数名以 `cat.function(name)["params"]` 为准。**取数优先走门面**——门面带默认值、
   上限预检与成本估算；`cli.call` 直调会绕过这些保护，参数（尤其 `limit`）自行负责。
   门面未包装的函数经属性直达
@@ -1355,6 +1356,7 @@ rows.iloc[0]["participant_name"], f"{rows.iloc[0]['pct_of_issued']:.2%}"
 
 hk.intl.query_shareholders("00700")   # 主要股东
 hk.intl.query_sellshort("00700")      # 沽空
+hk.intl.hk_hold("00700", 20)          # 南向（港股通）持股日频序列：date/vol/ratio（占比=小数）
 
 us = wmshare.Client.from_env(market="us")
 us.kline.snapshot("AAPL")             # {'close': 348.91, 'percent': 0.0148}（当日新鲜）
@@ -1876,7 +1878,7 @@ wmshare 取数代码**。优先用 MCP；没有 MCP 时用 skill 或文档上下
 - **目录先行**：指标码与函数可编程检索（`cat.search("中文")`），AI 不需要"背"接口，
   查一下再用；编造的码在发请求前就被 `CatalogError` 拦下。
 - **本地 MCP server**：29 个 task tools 覆盖发现、行情、财务、治理、披露、收息、估值、
-  ETF、回测、宏观、龙虎榜、期货、公告结构化与批量；全部 283 个 friendly API（259 登记 +
+  ETF、回测、宏观、龙虎榜、期货、公告结构化与批量；全部 284 个 friendly API（260 登记 +
   24 个组合接口）均可经 `wmshare_call(mode="api")` 兜底（macro 长尾与
  `wmshare_call(mode="api")` 兜底（macro 长尾与
   `cbond.article/figures` 仅网关路径）。输出统一 units/rows/next_action。
@@ -2048,7 +2050,7 @@ python3 -c "import wmshare; print(wmshare.load().metric('\$PE_TTM_LAST'))"
 
 <!-- GENERATED by tools/gen_api_docs.py — do not hand-edit -->
 
-共 **36** 个数据域 · **259** 个核心接口 · **11** 个指标组（指标目录全量 3029 个指标代码）；全量 465 个底层函数见文末折叠附录。核心接口按资产类别分章、章内按业务类目分组（接口级唯一归属，同命名空间可跨类目），每接口一节（输入参数 / 输出字段 / 示例）。
+共 **36** 个数据域 · **260** 个核心接口 · **11** 个指标组（指标目录全量 3029 个指标代码）；全量 467 个底层函数见文末折叠附录。核心接口按资产类别分章、章内按业务类目分组（接口级唯一归属，同命名空间可跨类目），每接口一节（输入参数 / 输出字段 / 示例）。
 
 ## 能力总览
 
@@ -2083,7 +2085,7 @@ python3 -c "import wmshare; print(wmshare.load().metric('\$PE_TTM_LAST'))"
 | `fund.financing`（融资事件） | 股权融资事件清单、优先股发行清单、债券发行清单 | money=元（募资金额 amount、发行规模 scale 原始口径为元；展示层自行换算亿）；price=元（发行价格 issue_price、转股价格 transfer_price）；ratio=小数（票面股息率 dividend_rate、票面利率 coupon_ir；0.01 = 1%） |
 | `fund.indicators`（指标层） | 指标多期序列（基本面深度指标通用底座） | ratio=小数（如 0.332 = 33.2%；指标层比率统一为小数，不是 15.0=15%）；money=元（与报表/资金流同口径；精选指标声明了量级守护范围） |
 | `fund.segments`（经营分部） | 经营分部截面快照、经营分部两源合集、分部披露覆盖度、可用报告期、分部多期序列 | money=元（分部收入 tr / 成本 cost 原币口径，实测元；tr_text 为披露展示串如「2334.83亿」）；ratio=小数（占比 ratio/pct、毛利率 margin、同比 yoy；0.332 = 33.2%） |
-| `fund.statements`（财务报表） | 提取口径：科目×期次透视（非认证三大报表）、报表可用年报（Q4 档，降序）、合并 vs 母公司报表比较、提取口径：目录树视图（树序 + 比率/占比行；非认证三大报表）、审计意见（Q4 年轴）… | amount=报表原币（CN=元，HK=港币，US=美元）；ratio=小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）；period=报告期（年-采样，如 2024-Q4 / 2024 年报） |
+| `fund.statements`（财务报表） | 提取口径：科目×期次透视（非认证三大报表）、报表可用年报（Q4 档，降序）、报表可用期间全集（SAS 串含采样后缀，新→旧）、合并 vs 母公司报表比较、提取口径：目录树视图（树序 + 比率/占比行；非认证三大报表）… | amount=报表原币（CN=元，HK=港币，US=美元）；ratio=小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）；period=报告期（年-采样，如 2024-Q4 / 2024 年报） |
 | `fund.valuation`（每日估值） | 个股每日估值序列、多票每日估值序列 | pe_ttm=倍（MV ÷ NPTS_TTM，公告日 TTM）；pb=倍（MV ÷ 净资产，公告日时点前向填充）；ps=倍（MV ÷ TR_TTM）；pr=倍（PE_TTM ÷ ROE_TTM ÷ 100，市赚率）；total_mv=元（**当日**不复权收盘 × **当日**总股份，变更日含当日生效）；circ_mv=元（**当日**不复权收盘 × **当日无限售股份**——自由流通口径，2026-11-26 起）；turnover_rate=小数（0.012 = 1.2%）；dv_ttm=小数（0.03 = 3%，DPS_TTM ÷ CLOSE）；total_share=股（当日总股本）；float_share=股（当日**无限售股份**——自由流通股本，2026-11-26 起；早年档位无该字段时回退「流通股份」） |
 | `market.industry`（行业比较） | 行业估值比较快照（申万兄弟行业）、行业内占比分析、行业内收益率比较、行业内人效比较、行业内股息比较 | ratio=小数（率/占比/分位统一小数：0.15 = 15%，占比/分位 0..1）；money=元（营收/净利/总资产/市值/人均值）；count=个（成员数/员工数） |
 | `disc.bonus`（分红） | 分红历史明细、最近一次分红、指定报告期分红、财报期每股分红、财报期每股分红（截至日）… | dps=每股股利（本币；cn=元 / us=美元，按行 ccy 字段为准）；total=元（窗口合计金额）；window=如 "3y" / "5y" 窗口字符串；rate=小数（0.03 = 3%） |
@@ -2095,7 +2097,7 @@ python3 -c "import wmshare; print(wmshare.load().metric('\$PE_TTM_LAST'))"
 | `disc.workout`（契约套利） | 进行中契约套利看板、单票契约套利条款 | price=元（公告对价/现价） |
 | `corp.equity`（股东与股本） | 最新一期十大流通股东、十大流通股东多期历史、最新股东户数、股东户数历史序列、主要股东质押明细… | ratio=小数（比例字段以各函数 units 声明为准：上游 fmt 部分接口已预换算小数、 部分仍为百分数——2026-10-28 全量审计逐函数核验，勿按字段名臆断）；money=元（持股市值/质押市值/回购金额等，披露源口径）；shares=股（持股数/解禁数量/质押数量）；price=元（交易均价/回购价） |
 | `market.fx`（外汇汇率） | 最新汇率、汇率日线序列、在库币种清单、汇率区间日线 | date=YYYY-MM-DD |
-| `market.intl`（港美股披露） | 港股CCASS持仓、港股主要股东、港股机构评级、港股盈利预测、港股盈利预测明细… | shares=股（持股数/沽空量）；ratio=小数（占比字段已由百分数换算）；price=披露币种（目标价/发行价随市场币种，不做汇率换算） |
+| `market.intl`（港美股披露） | 港股CCASS持仓、港股主要股东、港股机构评级、港股通（南向）持股、港股盈利预测… | shares=股（持股数/沽空量）；ratio=小数（占比字段已由百分数换算）；price=披露币种（目标价/发行价随市场币种，不做汇率换算） |
 | `market.macro`（宏观） | 宏观时序、宏观 as-of 单点、宏观原生点列、宏观指标原生采样频率、中债收益率按曲线名+期限… | value=上游原值（宏观指标为原生口径，非全库小数比率口径；见 notes） |
 | `market.us_macro`（美宏观） | 精选主题树、精选序列检索、序列元信息、序列点（date 升序） | date=YYYY-MM-DD |
 
@@ -2149,7 +2151,7 @@ cat.function("bonus.snapshot_yield_ttm")["params"]   # 函数合同：参数/返
 
 **三原则**：① 批次只能同一市场（跨市场混批 SDK 直接报错）；② 容错用批级`on_batch_error="skip"`（跳过失败批继续），**不要**用 `call_batch(on_error="skip")`——它是票级逐票请求，会放大请求数正好制造 429；③ 单批撞 `CALC_LIMIT_EXCEEDED`（算力超限）减小 `batch_size`，遇 429 停止并按消息里的 `codes[done:]` 续跑。
 
-**指标码不是批量 `name`**：`name` 必须是目录函数名（465 个，如 `kline.snapshot`），传 `indicator.get` 会报 CatalogError。一票多码用 `cli.indicator.metrics(sym, codes)`；多票指标截面用 `cli.screener.query(where=..., fields=codes)`（服务端索引一次查完，EC 不随标的数放大），少量多票也可用 `IndicatorAdapter.many(symbols, codes)`；勿逐票循环。
+**指标码不是批量 `name`**：`name` 必须是目录函数名（467 个，如 `kline.snapshot`），传 `indicator.get` 会报 CatalogError。一票多码用 `cli.indicator.metrics(sym, codes)`；多票指标截面用 `cli.screener.query(where=..., fields=codes)`（服务端索引一次查完，EC 不随标的数放大），少量多票也可用 `IndicatorAdapter.many(symbols, codes)`；勿逐票循环。
 
 ```python
 codes = [r["symbol"] for r in cli.stocks.list()]      # 全市场代码池（A 股 5,375 家）
@@ -13366,7 +13368,7 @@ cli.gold.query_bars("Au99.99", begin="2026-01-01", end="2026-03-31", limit=10)
 
 ## 港股与美股
 
-- **`cli.intl`**：需用对应市场的客户端调用（`Client(market="hk")` / `Client(market="us")`）： 网关按标的注册市场校验，cn 客户端调港美股代码会被拒（400 market mismatch）。 函数内部再按标的代码路由到港美数据族；A 股标的调用多返回空。占比字段已由 百分数换算为**小数**；价格为披露币种原值（不做汇率换算）；港股盈利预测为 一致预期汇总 + 分券商明细双口径（中文键原文）。
+- **`cli.intl`**：需用对应市场的客户端调用（`Client(market="hk")` / `Client(market="us")`）： 网关按标的注册市场校验，cn 客户端调港美股代码会被拒（400 market mismatch）。 函数内部再按标的代码路由到港美数据族；A 股标的调用多返回空。占比字段已统一为**小数**口径；价格为披露币种原值（不做汇率换算）；港股盈利预测为 一致预期汇总 + 分券商明细双口径（中文键原文）。
 
 ### 港股持仓与股东
 
@@ -13405,7 +13407,44 @@ cli.gold.query_bars("Au99.99", begin="2026-01-01", end="2026-03-31", limit=10)
 cli.intl.query_ccass("00700", limit=10)
 ```
 
-**相关接口**：`cli.intl.query_shareholders`
+**相关接口**：`cli.intl.hk_hold` · `cli.intl.query_shareholders`
+
+#### `cli.intl.hk_hold` — 港股通（南向）持股
+
+港股通（南向）持股日频序列（交易日/持股量/占发行股比）。
+
+**适用场景**
+
+- 这只港股被南向资金持了多少、逐日怎么变
+- 港股通持股占比走势（内外资结构变化）
+- 南向资金加减仓的个股明细序列
+
+**边界**：个股级南向持股（沪深港通持港股）日频序列，新→旧。与三个相邻面口径不同—— query_ccass 是 CCASS 参与者级持仓（托管商维度）；moneyflow.hsgt 是市场级 南北向资金流（元）；HOLD_RATIO_DAY_HK / HOLD_VOL_DAY_HK 指标码只给当前值 （单点、无序列）。想看「这只港股被南向持了多少、怎么变」用本面；想看 「哪家托管商持有」用 query_ccass。数据源 hk.hkhold.PROPS（港股通持股明细， 日频收盘后入库）；ratio 是已发行股份占比（小数口径 0.0156，不是流通股 占比；美股代码返空表。
+
+**覆盖起点**：2017-03-17（生产 store 实测：hk.hkhold.PROPS 族首档 2017-03-17、日频（约 1000 票/日），2026-12-12 查得 1,592 个交易日、最新 2026-12-10）
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | 是 | — | 港股 5 位码（00700） |
+| `limit` | integer | 否 | `40` | 交易日数（1~500，最新在前），默认 40 |
+
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `date` | string | — | — | 交易日 |
+| `vol` | float? | — | — | 持股量(股) |
+| `ratio` | float? | — | [0, 1] | 持股占比(小数，0.0156=1.56%) |
+| `name` | string? | — | — | 证券简称 |
+
+**示例**
+
+```python
+cli.intl.hk_hold("00700", limit=10)
+```
+
+**相关接口**：`cli.intl.query_ccass` · `cli.intl.query_shareholders`
 
 #### `cli.intl.query_shareholders` — 港股主要股东
 
@@ -13445,7 +13484,7 @@ cli.intl.query_ccass("00700", limit=10)
 cli.intl.query_shareholders("00700", limit=10)
 ```
 
-**相关接口**：`cli.intl.query_ccass`
+**相关接口**：`cli.intl.query_ccass` · `cli.intl.hk_hold`
 
 ### 港股评级与盈利预测
 
@@ -14015,6 +14054,7 @@ cli.intl.query_etf_list(exchange="NYSEARCA", limit=5)
 - **经营分部 域**：可用性：仅 A 股（定期报告分部披露）；query_products/query_business 于 4.25.0 移除、query_region/query_income 于 4.29.0 移除（重叠收缩，COMPATIBILITY §3.5）：script 侧同名函数保留（snapshot 内部后端）；单期截面用 history(dim, n=1, sampling="quarter")；主营标签块与 境内外聚合仍可从 snapshot 取；行结构 {name, tr, tr_text, cost, margin, ratio}；margin = (tr - cost) / tr（小数）， cost 缺失时为 nil；ratio 仅 income 维填充占比、其余维为 0 占位；各维可用报告期不同（coverage/list_sas 可查）；products 维在部分公司为空；多期序列用 history（business/products/region 三维，按报告期出行、带 period/end_date/ report_type/source 判别列）；单期截面用 history(dim, n=1, sampling="quarter")。 income 维无历史（symbol 快照），标签行仅 snapshot 承载；cost 可为负：分部间抵销/内部交易抵消是真实披露口径（2026-12-08 实测 601398 region -2,200 万、600028 products -1.37 万亿），ranges 下限 -1e13；margin=(tr-cost)/tr 在 cost 为负时可>1（601398 region 实测 1.3377）， 用 [-10,10] 宽界：负 cost 合法可>1（601398 实测 1.3377），但百分数混入（92.28）仍被拦；ratio=tr/当期有效行合计，含负值行（抵销）时分母可小于单行 tr → ratio>1 （600585 region 实测 1.2775）；history 维给 [-10,10] 宽松界（实测最大 1.2775），仍可拦百分数混入（如 127.75）；脚本原生输出即基础单位（元/小数），SDK 不做换算，仅做量级守护
 - **财务报表 域**：domain 取值 fin.balance_sheet / fin.income_statement / fin.cashflow_statement；opts.scope = 合并(默认) | 母公司；opts.n 期数（默认 5，年报降序）；opts.years 年份数组（如 [2024,2023]）；新旧会计准则口径适配在平台内部层完成，本域输出已归一；可见性（2026-12-09 起）：rptdom.* 为公开目录面（cli.rptdom.* 属性直达、 cat.search/docs 收录）；提取域口径与 cli.statements 认证三表口径分离， 深研/as-reported 场景用本域，认证合并口径用 cli.statements；可用性注记：目录函数族面向平台内部页面（平台内部宽表 LIST 投影，合并/母公司 口径与溯源列）；SDK 对外报表（cli.statements 三加一）读取全市场宽表 fin_income / fin_balance / fin_cashflow / fin_indicator（季度粒度、披露 原币、列名=披露科目原文），经平台 sys/statements 封装读取，不经本目录函数；科目口径治理：三面键名（composite 宽表 camelCase / rptdom snake_case / 树视图+附注 UPPER 码族）的映射与单位分类统一登记在 _catalog/statements_fields.yaml（科目注册表），治理契约见 docs/STATEMENTS_GOVERNANCE.md；composite 行键本身不翻译，映射由消费侧 按注册表负责
 - `rptdom.statement`（提取口径：科目×期次透视（非认证三大报表））：**边界**：披露原值提取口径（平台内部宽表投影，年报深研用）；认证合并口径的 全市场三表宽表请用 cli.statements.balance/income/cashflow，两者勿混用。
+- `rptdom.statement_periods`（报表可用期间全集（SAS 串含采样后缀，新→旧））：**边界**：期档发现面（元数据枚举，零取数成本）：返回该域全部可用档的 SAS 串，保留 ":Qn" 采样后缀，新→旧。与三个相邻面的分工——statement_years 只回 Q4 年轴（整数年）；coverage 的 domains[].periods 只回年份去重（丢了采样）； statement 的 opts.sampling="Q2" 是定向取某档（需逐档猜调付费）。 想「某域有哪些半年报/季报档」用本面，想「有哪些年报」用 statement_years。
 - `rptdom.statement_compare`（合并 vs 母公司报表比较）：差额占比 diffp = 差额 / 合并值，SDK 已由脚本百分数换算为小数（0.078 = 7.8%）； 母公司未披露的科目差额为空；_units="native"/_raw=True 取脚本原值（百分数）。 守护用精确不变量 diffp_ratio（diffp≈diff/合并值）而非量级范围（量级豁免）： 合并值≈0 的科目 diffp 会合法地极大，范围界必然误报
 - `rptdom.statement_tree`（提取口径：目录树视图（树序 + 比率/占比行；非认证三大报表））：主体为披露原值科目；drv 派生行为计算值，数值口径按行内标记区分： pct 行 vals 为原生百分数（未换算，如 DART 16.4 = 16.4%）、fmt="x" 行为倍数、 其余科目行为报表原币元——树视图适合展示核对，跨接口运算请用 statement_compare｜**边界**：披露原值提取口径（树视图适合展示核对，行键=UPPER 码族）；认证合并 口径请用 cli.statements.*，勿混用。
 - `rptdom.note_index`（附注角标（提取原文口径））：该司哪些科目哪些报告期已入附注提取库（覆盖角标）。periods 为各提取 车道并集、不按车道过滤（上游实证按期过滤会误丢存量期）——顺序不保证 最新在前，取最新期请取字典序最大值；本函数为提取原文口径的覆盖探测，不是报表数字接口
