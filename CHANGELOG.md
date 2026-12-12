@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.36.3] - 2026-12-12
+
+**补丁：README 定位语去绝对化——「最优」改「理性」（零代码与接口行为变化）**
+
+### Changed
+
+- README 定位块两处去绝对化：标题「个人投资者的最优数据方案」→「理性数据方案」、
+  定位句「个人投资者的最优选择」→「理性选择」，目录锚点同步；`llms-full.txt`
+  随 `gen_llms` 再烤。档位描述里的「强档（评分最优）」是评分档位语义，不属定位
+  语，不动。
+
 ## [4.36.2] - 2026-12-12
 
 **补丁：intel 两面增强收尾——MCP 检索语料镜像 + 覆盖起点实测 + 回放罐头 + 示例课程（零接口行为变化、零新增 EC）**
