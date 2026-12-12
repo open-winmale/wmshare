@@ -503,6 +503,47 @@ cron 每交易日收盘后分批增量（16:20 宽基、16:23/16:26 申万一级
 实战榜单（三组键 × 估值 + 通道拨测 + 星级）见
 [docs/notebooks/index_daily.ipynb](notebooks/index_daily.ipynb)。
 
+### 4.2 分位怎么算对：个股一行直出，指数/行业从序列自算
+
+「现在的估值处在历史什么位置」有两条**互斥**的路径，按主体类型选，混用必错：
+
+**个股：`PCT` 家族分位码一行直出（如 `$PCT_PE_TTM_10Y_LAST`）。**
+
+```python
+import wmshare
+cli = wmshare.Client.from_env()
+
+cli.indicator.get("600519", "$PCT_PE_TTM_10Y_LAST")   # ≈0.17（小数 = 17% 分位；0=最低 1=最高）
+cli.indicator.get("600519", "$CUR_IND_ROE_PCT_LAST")  # 行业内 ROE 分位（1=行业最高）
+```
+
+**指数 / 申万行业：不能用 `PCT` 家族分位码，要从序列自算。** 这类按求值
+会话的 symbol 绑定（个股语义）：在 `index.hs300`、`industry.S11` 这类键上
+**不随 key 切换**，拿到的是「会话 symbol 那只个股」的分位——静默错值、不报错、
+字段齐全。指数/行业的历史估值序列走 `cli.index.trend`（上一节），分位在序列上
+用 pandas 自算，口径与上一节的服务端算法一致（并列取中点，归一到 [0,1]）：
+
+```python
+import wmshare
+cli = wmshare.Client.from_env()
+
+t = cli.index.trend("index.hs300", "10y")   # 序列升序（旧→新），最新点在末行
+pe = t["data"]["points"]["pe"].dropna().astype(float)  # 整体亏损的期次无 PE（空值），剔除
+win = pe.tail(520)                          # 10 年 ≈ 520 个周频点
+pct = (win.rank(method="average").iloc[-1] - 1) / max(len(win) - 1, 1)
+print(f"最新 PE {win.iloc[-1]:.2f}，样本 n={len(win)}，10 年分位 {pct:.2%}")
+```
+
+两个口径细节：
+
+- `rank(method="average")` 并列取平均再减 1，与服务端 `(小于数 + 小于等于数 − 1)/2 ÷ (n−1)`
+  恒等（pandas 平均名次 = 小于数 + (并列数+1)/2，代数上消去 ±0.5）；
+- **别把空值当 0 参与分位**：行业整体亏损的期次没有 PE（见上一节口径算法①），
+  `dropna()` 后样本变少是正常的，混入 0 会把分位系统性抬高。
+
+股息率是个反例记忆点：它**只有当前值、无历史序列**（上一节读返回表），所以任何
+「股息率分位」都不成立——不是算法问题，是无序列可算。
+
 ## 5. 批量取数（请求次数、并发与 EC）
 
 可运行版本：`examples/07_stocks_industry_batch.py`。

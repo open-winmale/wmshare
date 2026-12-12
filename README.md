@@ -193,7 +193,7 @@ wmshare index trend --keys index.hs300,index.csi500 --out trend.md   # PE/PB 历
 wmshare call kline.query_bars sym=600519 limit=30 --json             # 其余函数透传
 ```
 
-系统学一遍：50 个编号示例见 [examples/](examples/README.md)（入门 → 进阶 → 生产 → AI →
+系统学一遍：51 个编号示例见 [examples/](examples/README.md)（入门 → 进阶 → 生产 → AI →
 成品出口，CI 端到端覆盖）；完整指南见 [GUIDE.md](docs/GUIDE.md)。
 
 <!-- mcp-name: io.github.open-winmale/wmshare -->

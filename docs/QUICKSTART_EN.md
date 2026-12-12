@@ -6,9 +6,9 @@ Requires Python ≥ 3.11.
 ## Why it exists
 
 Most market-data libraries hand you raw OHLCV rows and leave the analytics to you.
-Want the 10-year PE percentile of a stock? You download history, pick a percentile
-algorithm, handle corporate actions and calendar alignment — and everyone's number
-differs slightly.
+Want the 10-year PE percentile of a stock? You download history, pick a
+percentile algorithm, handle corporate actions and calendar alignment — and
+everyone's number differs slightly.
 
 wmshare moves that computation **to the server**: 3,029 precomputed indicator codes
 (percentile ranks, multi-window averages, industry-relative ranks, TTM yields, …),
@@ -25,19 +25,20 @@ Claude, …) can query the market without a human writing glue code.
 pip install wmshare
 ```
 
-> ⚠️ **Check your version before pulling data.** Releases below **4.9.0** splice
-> multi-symbol calls per ticker, so EC scales linearly with the number of symbols
-> and the server rejects the request outright (real case: a 1.19.0 client turned
-> 500 `kline.snapshot` tickers into per-ticker calls, 5.12M EC estimated, blocked
-> before billing). Check with `python -c "import wmshare; print(wmshare.__version__)"`
-> and upgrade with `pip install -U wmshare`. Newer clients warn proactively when
-> they fall behind — **old clients cannot see that warning**, which is exactly why
-> this note is here.
+> ⚠️ **Check your version before pulling data.** Clients older than **4.9.0**
+> splice multi-symbol requests into per-ticker calls, so cost scales linearly
+> with the number of symbols — and the server now rejects such spliced calls
+> outright (real case: a 1.19.0 client turned 500 `kline.snapshot` tickers into
+> per-ticker calls; an estimated 5.12M EC was blocked before billing). Check
+> with `python -c "import wmshare; print(wmshare.__version__)"` and upgrade with
+> `pip install -U wmshare`. Newer clients warn proactively when they fall behind
+> — but an old client cannot see that warning, which is exactly why this note
+> is here.
 
 ## First call — no sign-up, 3 lines
 
-No registration needed: `Client.from_env()` automatically switches to free
-guest access (metered per network) when no credentials are configured —
+No registration needed: `Client.from_env()` falls back to free guest access
+(a shared public pool, metered by EC) when no credentials are configured —
 real data, network required:
 
 ```python
@@ -52,7 +53,7 @@ Unknown symbols raise an explicit error instead of returning made-up values.
 
 ## Standing quota
 
-For a standing quota, get an AppId / API Key from
+For your own stable quota, get an AppId / API Key from
 [open.winmale.com](https://open.winmale.com), then:
 
 ```bash
@@ -74,12 +75,12 @@ but it does not cut EC. Estimate before you pull with
 `cli.cost_estimate(name, **params)` (offline, no request), and read the actual charge
 back from `cli.last_ec_cost` / `BatchResult.ec_cost`.
 
-## Whole market in 11 requests
+## Whole market in a dozen requests
 
 Looping over stocks one by one is the fastest way to hit rate limits. The batch
-helpers split the whole A-share market (5,375 symbols) into page requests —
-about **11 requests** for full coverage. See `examples/07_stocks_industry_batch.py`
-and the README section on batch fetching.
+helpers split the whole A-share market (~5,400 symbols) into paged requests —
+roughly a dozen for full coverage (the example prints the exact count). See
+`examples/07_stocks_industry_batch.py` and the README section on batch fetching.
 
 ## Find an indicator code
 
@@ -93,7 +94,7 @@ and the README section on batch fetching.
 
 One rule set across every endpoint: **ratios/returns are decimals** (0.01 = 1%),
 **money/prices/market cap are yuan** (statement original currency), **volume is
-shares**. Upstream quirks (手, percent-as-number) are normalized; `_raw=True` /
+shares**. Upstream quirks (lot counts, percent-as-number) are normalized; `_raw=True` /
 `_units="native"` / `Client(validate=False)` opt out when you need source fidelity.
 
 ## Daily K-line depth
@@ -115,15 +116,16 @@ The in-depth documentation is in Chinese:
 [GUIDE.md](GUIDE.md) (task recipes, batching, troubleshooting) ·
 [INDICATORS.md](INDICATORS.md) (indicator catalog) ·
 [API.md](API.md) (259 core endpoints) ·
-[examples/](../examples/README.md) (47 runnable numbered examples: guest access
+[examples/](../examples/README.md) (51 runnable numbered examples: guest access
 by default, 4 fully offline) ·
 [AGENTS.md](../AGENTS.md) and
 [SKILL.md](../src/wmshare/skills/wmshare/SKILL.md) for agent integration.
 
 ## Shell first: the `wmshare` CLI
 
-No Python needed for the four job verbs — each writes a finished file (`--out`,
-`.md`/`.csv`/`.xlsx`); uses guest access when no credentials are set:
+No Python needed for the job verbs — each one writes a finished file via
+`--out` (`.md`/`.csv`/`.xlsx`; `call --json` prints instead); falls back to
+guest access when no credentials are set:
 
 ```bash
 wmshare screen --where "$ROE_TTM_LAST > 0.15" --out roe.xlsx

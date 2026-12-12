@@ -2,7 +2,7 @@
 
 **编号即学习路径**：每个脚本独立可跑；输出里的数值都带单位注释——读输出就能学会
 「率/分位=小数（0.0396 = 3.96%）、金额=元、量=股」的基础口径。
-50 个示例的测试策略：4 个纯离线在 CI 里子进程真实执行（02/03/09/12）；其余在 CI
+51 个示例的测试策略：4 个纯离线在 CI 里子进程真实执行（02/03/09/12）；其余在 CI
 注入离线回放夹具端到端跑 `main(cli)`（签名/输出不回退）；20 号在免注册回落关闭时
 走确定性的降级路径。运行时统一 `main(cli=None)`，无凭证自动免注册免费试用。
 可放心照抄。
@@ -76,6 +76,7 @@ export WMSHARE_CLIENT_ID=... WMSHARE_CLIENT_SECRET=...   # 长期额度：配置
 | 48 | `48_company_research_flow.py` | 2026-12 公司基本面研究动线（估值→质量→成长→同业→资金面） | 免注册/凭证 | 分位码（`$PCT_*`/`$CUR_IND_*_PCT_LAST`）锚定当前时点只能取当下值，历史序列走 `indicator.history` 的报告期轴（period 升序、nil 不出行）；`indicator.history` 拒绝滑期恒定码（`_LAST`/窗口均值/`period=snapshot` 快照码）——`$ROI_NERAST_*` 这类上游钉在最新交易日的码会逐期返回同一常数；单季只有四个 `_SQ` 流量码有现成实现，比率码不可差分；龙虎榜榜单面=席位买卖汇总额、席位面（`seats_by_date`/`seats_by_symbol`）=逐营业部明细，两者不可互推且席位行是「一席位一侧」（单席位净额需按 exalter 自聚合） | GUIDE·单票菜谱 + 「两个会误导的口径：PEG 与 DCF」、INDICATORS（选码纪律）、API·龙虎榜章 |
 | 49 | `49_financing_events.py` | 融资事件盘点（首发/增发/配股/优先股 + 债券发行 + 重大事件分布） | 免注册/凭证 | 金额=元、率=小数（dividend_rate/coupon_ir 0.01=1%）；`events.date` 为事件起始日（优先股行与部分历史记录为空串）；清洗采样档覆盖有限——行数 ≠ 完整融资史，勿断言「只融过 N 次」；可转债二级市场走 `cli.cbond`（本面只给发行事件清单）；`notice.major_events` 与 `by_category` 14 类目不是同一分类体系（勿混），时间锚=NOTICE_DATE，部分老票清洗档时点覆盖有限 | API·财务基本面章（financing）+ 公告章（major_events）|
 | 50 | `50_limitlist.py` | 涨跌停/炸板榜（连板梯队 + 封板强度） | 免注册/凭证 | 榜别 U=涨停/D=跌停/Z=炸板随行（一次调用即全榜，不做参数拆分）；率=小数（pct_chg 0.1002=+10.02%）、额=元、时间=HHMMSS 原样；榜别字段系统性缺失（first_time 仅 U/Z、last_time 仅 D/U、limit_amount 仅 D、fd_amount/limit_times 仅 D/U、up_stat 仅 U/Z、industry 个别行缺）——缺失键=不适用不是 0；覆盖期 2020-06-01 起；by_symbol 上限 200，更长历史用 by_date 按交易日取；与 board.limit_pool（2025-04 起、status 枚举参数）互为补充 | API·A 股行情与选股章、GUIDE·按需取数 |
+| 51 | `51_moneyflow_board.py` | 全市场资金流快照 | 免注册/凭证 | `moneyflow.board` 服务端索引一次取数（免逐票批量，勿与全市场扫描混用）；额=元、net_mv_ratio=小数；榜单天然按主力净流入降序；绝对额榜与占市值比榜是两个问题——大盘股霸榜时用 ratio 看相对强度 | GUIDE·§2.7 速查、§5 一站式快照、API·moneyflow 章 |
 
 ## 约定（新增示例请遵守）
 

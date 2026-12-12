@@ -10,7 +10,7 @@ wmshare 的文档按「教程 / 怎么做 / 参考 / 解释」四层组织
 | English quick start | [QUICKSTART_EN.md](QUICKSTART_EN.md) | Why it exists / sign-up-free first call / standing quota / batching & unit contract |
 | **做一个完整的分析（财报/转债/股息）** | [SOLUTIONS.md](SOLUTIONS.md) | 三大方案：数据面 → 分步流程 → 产出物 → EC → 口径坑位 → 可运行示例 |
 | 看成品长什么样 | [samples/](samples/README.md) | 真实报告样例（含数据截止日与一键复现命令） |
-| 系统学一遍（可运行课程） | [examples/](../examples/README.md) | 50 个编号示例：离线优先、CI 全覆盖、输出带单位注释 |
+| 系统学一遍（可运行课程） | [examples/](../examples/README.md) | 51 个编号示例：离线优先、CI 全覆盖、输出带单位注释 |
 | 完成某个具体任务 | [GUIDE.md](GUIDE.md) | 单票菜谱、完整意图表（§2.7）、全市场与行业（含指数/行业估值历史算法）、批量取数、多市场、pandas、公告订阅 |
 | 查指标码（全量导航） | [INDICATORS.md](INDICATORS.md) | 全量指标码按数据类型分章：概览/股票行情/股票指标/行业/指数及ETF/宏观/期货/可转债/港美，含命名语法、死码警示与场景速查（生成物） |
 | 按分类找指标、判断能否组合 | [METRIC_ADAPTER.md](METRIC_ADAPTER.md) | 可选适配层：scope/topic 找码、确定性组合组、扁平码单独取、口径/周期/单位边界 |

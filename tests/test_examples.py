@@ -508,7 +508,7 @@ def test_examples_index_covers_dir():
     """examples/README.md 课程表必须覆盖目录里每个脚本（防孤儿示例）。"""
     index = (EXAMPLES / "README.md").read_text(encoding="utf-8")
     scripts = sorted(p.name for p in EXAMPLES.glob("*.py"))
-    assert len(scripts) == 50, f"示例应恰为 50 个（编号课程），实际 {len(scripts)}：{scripts}"
+    assert len(scripts) == 51, f"示例应恰为 51 个（编号课程），实际 {len(scripts)}：{scripts}"
     for name in scripts:
         assert f"`{name}`" in index, f"examples/README.md 缺 {name} 的索引行"
 
@@ -604,3 +604,16 @@ def test_48_company_research_flow_replay_runs(capsys):
     assert "资金面：龙虎榜" in out
     assert "席位买入前列" in out, "席位面应产出逐营业部明细"
     assert "exalter 自聚合" in out, "必须提示席位行是单侧成交"
+
+
+def test_51_moneyflow_board(snapshot, capsys):
+    """全市场资金流快照：一次取数三视角（绝对额/流出/相对强度），额=元、率=小数。"""
+    _load("51_moneyflow_board.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "服务端一次取数" in out and "① 主力净流入 Top10" in out
+    assert "② 主力净流出 Top5" in out
+    assert "③ 主力净流入/市值 Top5" in out and "net_mv_ratio=小数" in out
+    assert "净流入/净流出家数" in out
+    # ③ 榜只含净流入为正的票（罐头里 net_mv_ratio 全 0，nlargest 退化为稳定序，
+    # 但过滤条件必须真实生效——净流出票不得出现在 ③ 榜）
+    assert "-252235000" not in out.split("③")[1].split("--")[1]
