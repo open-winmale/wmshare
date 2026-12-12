@@ -159,7 +159,7 @@ def test_apply_rolls_table_and_as_of_on_minor_bump(tree, capsys):
     import re
 
     mod, root = tree
-    _replace(root / SOURCES["INIT"], '__version__ = "4.36.3"', '__version__ = "4.37.0"')
+    _replace(root / SOURCES["INIT"], '__version__ = "4.36.4"', '__version__ = "4.37.0"')
     rc = mod.main(["--apply"])  # 其余五处仍是 4.36.3 → 整体校验返回 1 属预期
     out = capsys.readouterr().out
     assert rc in (0, 1) and "对齐基准窗口 ✅ 4.37.x / 4.36.x" in out
@@ -181,10 +181,10 @@ def test_apply_patch_bump_only_touches_as_of(tree, capsys):
     """patch 前进：表体不动，仅 as_of/日期推进。"""
     mod, root = tree
     before_table = "| 4.36.x  | ✅（当前 minor 线） |"
-    _replace(root / SOURCES["INIT"], '__version__ = "4.36.3"', '__version__ = "4.36.4"')
+    _replace(root / SOURCES["INIT"], '__version__ = "4.36.4"', '__version__ = "4.36.5"')
     rc = mod.main(["--apply"])  # 其余五处未动 → 返回 1 属预期；apply 只管 SECURITY 腿
     out = capsys.readouterr().out
-    assert rc in (0, 1) and "支持版本表" not in out and "as_of `4.36.4`" in out
+    assert rc in (0, 1) and "支持版本表" not in out and "as_of `4.36.5`" in out
     assert before_table in (root / SOURCES["SECURITY"]).read_text(encoding="utf-8")
 
 

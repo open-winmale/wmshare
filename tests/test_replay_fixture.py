@@ -19,7 +19,7 @@ REPO = Path(__file__).resolve().parents[1]
 # 字节级锚：CI 是干净 checkout，快照数据被改动即红；若确为有意更新，
 # 须同步本常量并复核 content_hash。
 REPLAY_DATA_SHA256 = (
-    "aadb244f9791f5a83ed16a3aa1e0ff4bda3a07aa5e4ed58e45865816294177e3"
+    "34b14a4e60b313fdc74f7cac399e140a62c75af5c4340105dc88e0d76d656b1d"
 )
 
 
@@ -39,9 +39,10 @@ def test_load_replay_snapshot_passes_validation():
 
 def test_unbacked_call_raises_replay_unsupported():
     cli = replay_client()
-    # cbond 是整域未拍摄命名空间：任意方法可点出、调用即显式报错
+    # segments 是整域未拍摄命名空间：任意方法可点出、调用即显式报错
+    # （cbond/intl 已于 4.36.4 挂已拍方法，迁出 _UNBACKED_NAMESPACES）
     with pytest.raises(UsageError) as ei:
-        cli.cbond.daily()
+        cli.segments.collection("600519")
     assert ei.value.code == "replay_unsupported"
     assert "functions_by_domain" in str(ei.value)
     assert "Client.from_env()" in str(ei.value)

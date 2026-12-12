@@ -9,6 +9,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.36.4] - 2026-12-12
+
+**补丁：回放夹具补拍批 + 工程卫生件（零接口行为变化）**
+
+### Added
+
+- 回放夹具补拍（文档执行闸 baseline **13 → 4**，清账 9 条）：28+2 组合 live 实拍
+  转罐头——README 全市场选股表达式、GUIDE 回测/港美多市场/期货 m 频/外汇/
+  官方储备/美宏观五块、cbond.daily/board；`tests/replay_client.py` 的
+  fx / us_macro / intl / cbond 四域由「整域 replay_unsupported 垫片」升级为
+  「已拍方法逐面回放、未拍方法仍显式报错」；`ReplayClient` 新增 `market`
+  路由（hk=00700 / us=AAPL），港美文档块离线可执行。示例 14（转债双低）
+  随 cbond 四面罐头（含 article 与 daily 信封配对实拍）可离线全链跑通。
+- **工程卫生件**：①script 树行业批（d7032f41…）沉降后完成 extractor 窗口
+  重抽取——纯锚点推进 `cc37c5e9`→`8631b150`（492 functions / 3,029 metrics
+  码集零变化），本地 `extract --check` 既有红销账；②holdertrade 受控上限
+  观察窗复核通过（生产 call_logs：11-28 后 14 天零复发、EC 全程 0），登记销账。
+
+### Changed
+
+- 回放快照体积闸 768 KiB → 3 MiB（三市场 kline.min_bars seal 桶、cbond 面板
+  与条款事件全量为体积大头，提额已注明批次）。
+
+### 挂账（未清，baseline 留账 4 条）
+
+- GUIDE 全门面巡礼大块（~50 调用）、`statements.income(period="both")`、
+  dividend 四连块（rating 依赖 cron 物化 memo）、`statements.indicators
+  years=10`——单块清账需 2.5 万~10 万+ EC，专批处理（见 docs/BACKLOG.md）。
+
 ## [4.36.3] - 2026-12-12
 
 **补丁：README 定位语去绝对化——「最优」改「理性」（零代码与接口行为变化）**

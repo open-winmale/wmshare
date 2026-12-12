@@ -137,10 +137,20 @@ def _run_block(body: str, name: str) -> None:
     import wmshare
     from wmshare.client import Client
 
+    # 4.36.4：from_env(market=...) 按市场路由罐头客户端（港美文档块实拍）。
     cli = fake_client()
+    market_clients: dict[str, object] = {"cn": cli}
+
+    def _client_for(market):
+        key = str(market or "cn").strip().lower()
+        if key not in market_clients:
+            market_clients[key] = fake_client(market=key)
+        return market_clients[key]
+
     namespace = {"__name__": name, "cli": cli, "wmshare": wmshare}
     original = Client.from_env
-    Client.from_env = classmethod(lambda cls, *a, **k: cli)
+    Client.from_env = classmethod(
+        lambda cls, *a, **k: _client_for(k.get("market")))
     try:
         exec(compile(body, name, "exec"), namespace)
     finally:
@@ -232,24 +242,22 @@ def test_fixture_gap_blocks_are_ratcheted():
     （tests/replay_client.py + fixtures/replay_data.json），而不是把数字调大。
     """
     # 每项 = 夹具缺什么（补拍对应方法后从这里删掉）。
+    # 4.36.4 夹具补拍批清账 9 条（README screener 全市场查询 / GUIDE backtest·
+    # 港美·期货·fx·储备·美宏观块 / cbond.daily / cbond.board），余 4 条留账：
     baseline = {
-        # 全市场索引类：screener.query 需服务端索引，回放夹具只有 10 只票的固定快照
-        "README.md::import wmshare [f8451bf5]",
-        # 单票菜谱大块：混了 kline.bars(n>120)、AAPL 港股/美股标的——回放宇宙只有 A 股 10 只
+        # GUIDE 全门面巡礼大块（~50 调用）：混 statements income period="both"
+        # years=5、cbond daily(budget=30)/article/figures 链、min3s、
+        # min_bars_coarse、kline_window、pledge/release、has_buyback、
+        # margin.query、00700 indicators、三种 screener 表达式——单块清账
+        # 需 ≈10 万+ EC 与 figures 可选依赖，专批处理（kline_ext 部分罐头已就位）
         "docs/GUIDE.md::import wmshare [50e5e178]",
-        "docs/GUIDE.md::cli = wmshare.Client.from_env() [8aea100c]",
-        # 港美多市场块：回放宇宙无 00700/AAPL
-        "docs/GUIDE.md::hk = wmshare.Client.from_env(market=\"hk\") [271abc39]",
-        # 以下四个域整体未进回放夹具（25 个已拍函数里没有它们）
-        "docs/GUIDE.md::cli.futures.snapshot(\"RB.SHF\")                       # 最新日频 11 字段 + date [2234213d]",
-        "docs/GUIDE.md::cli.fx.rate(\"USD\")                     # {'ccy','date','middle','buy','cash_buy'} [d5c9552b]",
-        "docs/GUIDE.md::cli.macro.reserves()                   # 清单：kind/label/available/value [0015070b]",
-        "docs/GUIDE.md::cli.us_macro.topics()                        # 11 主题及其序列清单（零取数成本） [7d616e44]",
+        # statements.income(period="both")：信封双视图罐头需 years=5 both 实拍 ≈3 万 EC
         "docs/SOLUTIONS.md::import wmshare [026fb855]",
+        # dividend 四连块：rating 依赖 cron 物化 memo（冷拍 ≈9 万 EC）+
+        # diagnose/decomp 换票组合 ≈4 万 EC
         "docs/SOLUTIONS.md::import wmshare [ff321f4e]",
+        # statements.indicators years=10：罐头只有 3 年截面，重拍 ≈2.5 万 EC
         "docs/SOLUTIONS.md::ind = cli.statements.indicators(\"600519\", years=10)   # ROE / EPS / 毛利率等披露原文列 [552b2e10]",
-        "docs/SOLUTIONS.md::payload = cli.cbond.daily(top_n=20)      # 事实包：facts / gates / states / top / calendar [ed56f09a]",
-        "docs/SOLUTIONS.md::rows   = cli.cbond.board()               # 全市场面板（含已退出合约档案行，判在市看 bondPrice/premiumRatio） [ea241e51]",
     }
     current = set(_fixture_gap_blocks())
     added = current - baseline

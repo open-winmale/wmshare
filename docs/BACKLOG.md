@@ -79,15 +79,21 @@ GUIDE 中与 API.md 重复的段落（57KB 段）与 API.md 长尾接口章节�
 ## 2026-12-09 回放夹具覆盖缺口（文档执行闸的 baseline 块）
 
 `tests/test_docs_code_blocks.py::test_fixture_gap_blocks_are_ratcheted` 的 baseline
-（**机器事实以该测试内常量为准，2026-12-12 实测 13 条**——本文初稿写 12 系登记时
-点不同）列出「文档有示例、回放夹具未拍」的块，集中在：
-`fx.*`（rate/history/bars/list）、`us_macro.*`（topics/search/series_meta/points）、
-`macro.reserves*`、`cbond.*`（daily/board/event_list）、`futures.*`（freq="m" 档）、
-港美多市场面（00700/AAPL）、`screener.query`（全市场索引）、
-`statements.income(period="both")` / `statements.indicators`、
-`dividend.rating`（cron 物化 memo）。
+（**机器事实以该测试内常量为准**）列出「文档有示例、回放夹具未拍」的块。
 
-**为什么值得补**：这些面当前**没有任何离线形态守护**——夹具返回形态与真实门面
+**2026-12-12 夹具补拍批（4.36.4）清账 9 条**：README screener 全市场查询、
+GUIDE backtest/港美多市场/期货/fx/官方储备/美宏观五块、cbond.daily、
+cbond.board——28+2 组合 live 实拍转罐头（`tests/fixtures/replay_data.json` 新增
+kline_ext/backtest_cans/intl_ext/calendar_us/futures_m/fx_cans/macro_ext/
+us_macro_cans/cbond_cans 九段 + screener 全市场信封），`tests/replay_client.py`
+fx/us_macro/intl/cbond 四域由整域垫片转「已拍方法逐面回放」，`ReplayClient`
+新增 market 路由（hk=00700 / us=AAPL）。示例 14（转债双低）随之可离线全链跑通。
+**余 4 条留账**（单块清账需 2.5 万~10 万+ EC，专批处理）：GUIDE 全门面巡礼大块
+（~50 调用混 period="both"/cbond article/figures 链/min3s/margin.query 等）、
+statements.income(period="both")、dividend 四连块（rating 依赖 cron 物化 memo）、
+statements.indicators years=10。
+
+**为什么值得补**：这些面此前**没有任何离线形态守护**——夹具返回形态与真实门面
 同构才有「文档照抄能跑」的保证。补齐后棘轮要求从 baseline 删除（只降不增）。
 （4.36.2 已按同范式清掉 intel 两面的回放缺口：实拍样本转罐头。）
 
@@ -788,8 +794,11 @@ CHAPTER_GROUPS 三表同址 `wmshare/api/__init__.py`（单一事实源）；API
   LIMITS.md 的帽说明本次一并补齐**）。其余缓解候选（非紧迫，未排期）：
   ② winmale 网关按「INT: 」前缀把受控拒绝归类 4xx usage（启发式，网关发版）；
   ③ 引擎新增 FAIL(code,msg) 业务错误原语（正确解，但为个位数/日的重试损耗
-  动共享引擎不成比例，需独立拍板）。holdertrade 观察窗 2026-12-10 到期复核
-  时一并再看。
+  动共享引擎不成比例，需独立拍板）。**holdertrade 观察窗复核通过（2026-12-12，
+  生产 call_logs 实测）：11-28 以来 holdertrade 调用 197 笔，受控拒绝（limit>200
+  →500）仅 6 笔且全部集中在 11-28 当天事故窗口（同一调用方同参数连击），
+  此后 14 天零复发、EC 全程 0、拒绝文案可读且给了替代路径（by_date/分段）——
+  观察窗通过，本项销账**；②③缓解候选维持「非紧迫、未排期」登记。
 
 ## 上游指标目录缺席（登记待办，SDK 侧不伪造）
 
@@ -1104,15 +1113,15 @@ CHAPTER_GROUPS 三表同址 `wmshare/api/__init__.py`（单一事实源）；API
 
 ## 目录重生成欠账（登记备忘，勿静默欠账）
 
-- **当前欠账（2026-12-12 复核登记）**：script 树已前进至 `e36b4449`（extractor
-  锚点 `cc37c5e9` 之后：d7032f41 行业指标当日 live 快照、740ca0ca/260b4f8b 行业
-  series 原始访问等）→ 本地 `extract_from_scripts.py --check` 红
-  （inventory.json/metrics.json 漂移），validate_catalog 反向差集显示 27 个未收录面
-  （内部 helper 22 + 待收编公开面 5）。**4.36.2 未随带重抽取**（本批是 intel 增强
-  patch，吸收上游行业面属独立收编决策——按 12-09 先例须登记 DEFERRED 或走收编
-  专批，且行业面属并发会话在飞工作，不宜中途代吸收）。CI 无 scripts 树自动 SKIP，
-  本地红是唯一防线；下次涉及目录的发版窗口先 `extract_from_scripts.py` → 六 gen
-  → 计数基线级联。
+- **~~当前欠账~~（2026-12-12 已吸收，纯锚点推进）**：script 树行业批（d7032f41
+  当日 live 快照 + 740ca0ca/260b4f8b series 等）于 12-12 沉降 origin/main 后
+  完成窗口重抽取——extract 重抽结果=**纯锚点推进**（`cc37c5e9`→`8631b150`，
+  492 functions / 3,029 metrics；metrics 码集零变化，metric_taxonomy.json 随烤）。
+  validate_catalog 反向差集 27 个未收录面中待收编公开面仍为既有 5 面
+  （pdf_doc.locate_multi + sw.metric 四族，DEFERRED 登记不变），**无新增未登记面**
+  ——行业批是在已登记的 sw.metric 族上续做 + 快照 TTL 修复，无新公开面。
+  test_drift 全绿；CI 无 scripts 树自动 SKIP 的既有性质不变，scripts 树再前进时
+  按本节流程重跑（`extract_from_scripts.py` → 六 gen → 基线）。
 - **上一轮欠账（2026-12-08 12:50 登记）**：script 树在 4.23.0 窗口内持续前进——
   已推 `a94518f9`（旧写法门禁 CI 兼容，零函数变化）+ 工作树**未提交**在飞改动
   （470→472 functions，新增 pdf_doc.locate/period_from_title 两个内部函数，非

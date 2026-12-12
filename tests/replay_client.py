@@ -52,6 +52,13 @@ _UNIVERSE = (
     "600519", "000858", "601088", "600900", "601318",
     "000001", "600036", "000333", "300750", "688981",
 )
+# 港美市场罐头（2026-12-12 夹具补拍批）：各市场只拍文档块用到的标的，
+# 港美客户端（market="hk"/"us"）与 cn 客户端同构、标的按市场注册表校验。
+_MARKET_SYMBOLS: dict[str, tuple[str, ...]] = {
+    "cn": _UNIVERSE,
+    "hk": ("00700",),
+    "us": ("AAPL",),
+}
 _MAX_BARS = 120
 _MAX_MONEYFLOW_BARS = 30
 _MAX_DIVIDEND_HISTORY = 20
@@ -91,6 +98,16 @@ _REPLAY_NAMESPACE_NAMES = (
 )
 
 
+class _ReplayFiguresUnavailable(UsageError, ImportError):
+    """回放 figures 专用双形态异常。
+
+    UsageError 腿：CLI/门面按 WmshareError 闸收口（exit 2 + replay_unsupported）；
+    ImportError 腿：示例按「可选依赖缺失」跳过分支接住——live 的
+    ``cbond.figures`` 在 ``wmshare[figures]`` 未安装时正抛 ImportError，
+    回放侧恒等价于「出图能力不可用」，两形态同真。
+    """
+
+
 def _unsupported(name: str, kind: str = "底层函数") -> UsageError:
     """未回放的函数一律显式报错，绝不返回空结果冒充成功（与真实 Client.call 同向）。"""
     return UsageError(
@@ -113,6 +130,18 @@ def _canonical_data_hash(data: Mapping[str, Any]) -> str:
         data, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False,
     ).encode("utf-8")
     return hashlib.sha256(payload).hexdigest()
+
+
+def _norm_day(value: str | None) -> str:
+    """日期入参归一（与 live 门面同源 normalize_date；异常回退原值）。"""
+    if not value:
+        return ""
+    try:
+        from wmshare.client import normalize_date
+
+        return str(normalize_date(value))
+    except Exception:
+        return str(value)
 
 
 def _require_mapping(value: Any, where: str) -> dict[str, Any]:
@@ -462,8 +491,11 @@ def load_replay_snapshot() -> dict[str, Any]:
             raw = _DATA_PATH.read_bytes()
         except OSError as e:
             raise RuntimeError(f"回放快照缺失或不可读：{_DATA_PATH.name}") from e
-        if len(raw) > 768 * 1024:
-            raise RuntimeError("回放快照超过 768 KiB")
+        if len(raw) > 3 * 1024 * 1024:
+            # 768 KiB → 3 MiB（4.36.4 夹具补拍批：三市场 kline.min_bars seal 桶、
+            # cbond.board 面板与 event_list 全量、trades_today 100 行等实拍原样
+            # 转存；体积闸仍拦「静默膨胀」，提额须在此注明批次）。
+            raise RuntimeError("回放快照超过 3 MiB")
         try:
             document = json.loads(raw)
         except (json.JSONDecodeError, UnicodeDecodeError) as e:
@@ -606,17 +638,28 @@ class _UnsupportedNamespace(SimpleNamespace):
 class ReplayClient:
     """``wmshare.Client`` 的固定快照替身：覆盖 examples 和公开文档调用面。"""
 
-    def __init__(self) -> None:
+    def __init__(self, market: str = "cn") -> None:
         document = load_replay_snapshot()
         self._doc = document
         self._data: dict[str, Any] = document["data"]
         self._universe = tuple(self._data["universe"])
+        market = str(market or "cn").strip().lower()
+        if market not in _MARKET_SYMBOLS:
+            raise UsageError(
+                f"回放夹具只覆盖市场 {sorted(_MARKET_SYMBOLS)}，收到 {market!r}",
+                code="params",
+            )
+        self._market = market
         self.kline = SimpleNamespace(
             bars=self._kline_bars,
             snapshot=self._kline_snapshot,
             live=self._kline_snapshot,
             last=self._kline_last,
             batch_live=self._kline_batch_live,
+            # 4.36.4 夹具补拍：分时/3 秒面接罐头（此前是垫片显式报错）
+            min1=self._kline_min1,
+            min_bars=self._kline_min_bars,
+            trades_today=self._kline_trades_today,
         )
         self.moneyflow = SimpleNamespace(
             last=self._moneyflow_last, bars=self._moneyflow_bars,
@@ -646,6 +689,10 @@ class ReplayClient:
         )
         # 宏观域罐头：形状与真实返回同构（series 最新在前、CPI=价格指数点、GDP=元）
         self.macro = SimpleNamespace(
+            # 4.36.4 夹具补拍：官方储备三面接罐头（api_pack 样本 + 探针实拍）
+            reserves=self._macro_reserves,
+            reserves_asof=self._macro_reserves_asof,
+            reserves_history=self._macro_reserves_history,
             query=lambda code, n=6: {
                 "ok": True, "metric": "$CPI", "store": "cpi", "frequency": "month",
                 "periods": 3,
@@ -837,6 +884,32 @@ class ReplayClient:
             is_open=self._calendar_is_open,
             next=self._calendar_next,
         )
+        # 4.36.4 夹具补拍：fx / us_macro / intl / cbond 由整域垫片转为
+        # 「已拍方法逐面回放、未拍方法仍由垫片显式报错」。
+        self.fx = SimpleNamespace(
+            rate=self._fx_rate,
+            history=self._fx_history,
+            bars=self._fx_bars,
+            list=self._fx_list,
+        )
+        self.us_macro = SimpleNamespace(
+            topics=self._us_macro_topics,
+            search=self._us_macro_search,
+            series_meta=self._us_macro_series_meta,
+            points=self._us_macro_points,
+        )
+        self.intl = SimpleNamespace(
+            query_ccass=self._intl_query_ccass,
+            query_shareholders=self._intl_query_shareholders,
+            query_sellshort=self._intl_query_sellshort,
+        )
+        self.cbond = SimpleNamespace(
+            daily=self._cbond_daily,
+            board=self._cbond_board,
+            event_list=self._cbond_event_list,
+            article=self._cbond_article,
+            figures=self._cbond_figures,
+        )
         self.margin = SimpleNamespace(
             # 形参与 live 逐字对齐（symbol/limit/_fields）：未回放要报 replay_unsupported，
             # 不能靠 *a/**kw 让 TypeError/静默吞参数。
@@ -859,8 +932,10 @@ class ReplayClient:
     # （cbond/etf/...）连属性都没有。这里统一套上 _UnsupportedNamespace，把
     # 「快照没拍」和「SDK 没这个能力」区分开。
     _UNBACKED_NAMESPACES = (
-        "cbond", "segments", "filings", "forecast", "workout",
-        "estimates", "intl", "etf",
+        # cbond/intl 已于 4.36.4 挂已拍方法（daily/board/event_list、
+        # query_ccass/shareholders/sellshort），迁出本清单
+        "segments", "filings", "forecast", "workout",
+        "estimates", "etf",
     )
 
     def _wrap_namespaces(self) -> None:
@@ -1326,15 +1401,18 @@ class ReplayClient:
 
     def _require_symbol(self, symbol: str) -> str:
         sym = str(symbol)
-        if sym not in self._universe:
+        allowed = _MARKET_SYMBOLS[self._market]
+        if sym not in allowed:
             raise UsageError(
-                f"回放快照只支持回放宇宙标的：{', '.join(self._universe)}；收到 {sym!r}",
+                f"回放快照只支持 {self._market} 市场标的：{', '.join(allowed)}；收到 {sym!r}",
                 code="replay_symbol",
             )
         return sym
 
     def _require_snapshot_symbol(self, symbol: str) -> str:
         sym = str(symbol)
+        if self._market == "us" and sym == "AAPL":
+            return sym  # 4.36.4 港美补拍：AAPL 快照走 kline_ext 罐头
         if sym not in self._data["kline_snapshot"]:
             raise UsageError(
                 f"replay snapshot 只支持回放宇宙与银行成分；收到 {sym!r}", code="replay_symbol",
@@ -1346,11 +1424,26 @@ class ReplayClient:
                     freq: str | None = None, _raw: bool = False,
                     _fields: Any = None) -> Any:
         # 签名与 live 门面逐字对齐：未回放的能力报 replay_unsupported（不是 TypeError）。
-        if adj is not None or begin is not None or end is not None or _raw or freq:
-            raise UsageError(
-                "回放快照只覆盖复权/周月频/日期区间之外的 kline.bars(n<=120)",
-                code="replay_unsupported",
-            )
+        if _raw:
+            raise UsageError("回放快照不提供 kline.bars 的 _raw 原始口径",
+                             code="replay_unsupported")
+        if adj is not None or begin is not None or end is not None or freq:
+            # 4.36.4 夹具补拍：区间/周月频/港美组合接罐头（跨市场标的按
+            # live 的 symbol 形态路由，不走 cn 宇宙注册表）
+            ext_rows = self._kline_bars_ext(symbol, n=n, adj=adj,
+                                            begin=begin, end=end, freq=freq)
+            if ext_rows is None:
+                raise UsageError(
+                    "回放快照 kline.bars 补拍组合：600519 区间 2026-01-01..2026-06-30、"
+                    "600519 周 K n=20、AAPL 月 K n=12 adj=qfq、AAPL 日/周 K n=5、"
+                    "00700 日 K n=6；组合外请用 Client.from_env()",
+                    code="replay_unsupported",
+                )
+            rows = [dict(row) for row in ext_rows]
+            if _fields is not None:
+                from wmshare.client import project_fields
+                rows = project_fields(rows, _fields, fname="kline.bars")
+            return self._df_asc(rows)
         count = 120 if n is None else int(n)
         if count <= 0:
             raise UsageError("n 必须为正整数", code="params")
@@ -1358,6 +1451,23 @@ class ReplayClient:
             raise UsageError(
                 f"回放快照最多保存 {_MAX_BARS} 根日 K，收到 {count}", code="replay_limit",
             )
+        sym = str(symbol)
+        if sym not in self._data["kline_bars"]:
+            # 港美补拍标的（00700/AAPL）：精确罐头匹配；组合外按市场注册表报
+            ext_rows = self._kline_bars_ext(symbol, n=count, adj=None,
+                                            begin=None, end=None, freq=None)
+            if ext_rows is None:
+                self._require_symbol(symbol)
+                raise UsageError(
+                    "回放快照 kline.bars 补拍组合：AAPL 日/周 K n=5、00700 日 K n=6；"
+                    "组合外请用 Client.from_env()",
+                    code="replay_unsupported",
+                )
+            rows = [dict(row) for row in ext_rows]
+            if _fields is not None:
+                from wmshare.client import project_fields
+                rows = project_fields(rows, _fields, fname="kline.bars")
+            return self._df_asc(rows)
         sym = self._require_symbol(symbol)
         # 快照升序存储（2.0 口径）；n = 最近 n 根 → 取尾部，与 live 语义一致
         rows = [dict(row) for row in self._data["kline_bars"][sym][-count:]]
@@ -1365,6 +1475,31 @@ class ReplayClient:
             from wmshare.client import project_fields
             rows = project_fields(rows, _fields, fname="kline.bars")
         return self._df_asc(rows)
+
+    def _kline_bars_ext(self, symbol: str, *, n: int | None, adj: str | None,
+                        begin: str | None, end: str | None,
+                        freq: str | None) -> list[dict[str, Any]] | None:
+        """区间/周月频/港美组合的精确罐头匹配（2026-12-12 实拍，见 data.kline_ext）。"""
+        ext = self._data.get("kline_ext") or {}
+        sym = str(symbol)
+        f = str(freq).strip().lower() if freq else ""
+        weekly = f in ("w", "week", "weekly")
+        monthly = f in ("m", "month", "monthly")
+        if (sym == "600519" and adj is None and not f and begin and end
+                and _norm_day(begin) == "2026-01-01"
+                and _norm_day(end) == "2026-06-30"):
+            return ext.get("bars_window_600519_2026h1")
+        if sym == "600519" and adj is None and weekly and int(n or 0) == 20:
+            return ext.get("bars_w_600519_n20")
+        if sym == "AAPL" and monthly and adj == "qfq" and int(n or 0) == 12:
+            return ext.get("bars_aapl_m12_qfq")
+        if sym == "AAPL" and not f and adj is None and int(n or 0) == 5:
+            return ext.get("bars_us_aapl_d5")
+        if sym == "AAPL" and weekly and adj is None and int(n or 0) == 5:
+            return ext.get("bars_us_aapl_w5")
+        if sym == "00700" and not f and adj is None and int(n or 0) == 6:
+            return ext.get("bars_hk_00700_n6")
+        return None
 
     def _kline_snapshot(self, symbol: Any, _raw: bool = False,
                         _fields: Any = None) -> Any:
@@ -1384,6 +1519,10 @@ class ReplayClient:
                          for s in syms},
                 requests=len(syms), requested=len(syms))
         sym = self._require_snapshot_symbol(symbol)
+        if sym == "AAPL" and self._market == "us":
+            can = (self._data.get("kline_ext") or {}).get("snapshot_us_aapl")
+            if can is not None:
+                return dict(can)
         row = dict(self._data["kline_snapshot"][sym])
         if _raw:
             raise UsageError("回放快照不提供 kline.snapshot 的 _raw 原始口径",
@@ -1398,9 +1537,57 @@ class ReplayClient:
         if _raw:
             raise UsageError("回放快照不提供 kline.last 的 _raw 原始口径",
                              code="replay_unsupported")
+        if str(symbol) == "00700":
+            # 4.36.4 港美补拍：00700 从日 K 罐头取末行（与 live 语义一致）
+            rows = (self._data.get("kline_ext") or {}).get("bars_hk_00700_n6") or []
+            return dict(rows[-1]) if rows else None
         sym = self._require_symbol(symbol)
         rows = self._data["kline_bars"][sym]
         return dict(rows[-1]) if rows else None
+
+    # ---- 4.36.4 夹具补拍：分时/3 秒面（罐头见 data.kline_ext）----
+    def _kline_min1(self, symbol: str) -> Any:
+        can = (self._data.get("kline_ext") or {}).get("min1_600519")
+        if str(symbol) == "600519" and can is not None:
+            return dict(can)
+        raise _unsupported(f"kline.min1({symbol!r})", "分时快照")
+
+    def _kline_min_bars(self, symbol: str, day: str | None = None) -> Any:
+        ext = self._data.get("kline_ext") or {}
+        can: dict[str, Any] | None = None
+        if str(symbol) == "600519":
+            if day is None:
+                can = ext.get("min_bars_600519")
+            elif _norm_day(day) == "2026-12-01":
+                can = ext.get("min_bars_600519_day_2026_12_01")
+        elif str(symbol) == "00700" and day is None:
+            can = ext.get("min_bars_hk_00700")
+        elif str(symbol) == "AAPL" and day is None:
+            can = ext.get("min_bars_us_aapl")
+        if can is None:
+            raise _unsupported(
+                f"kline.min_bars({symbol!r}, day={day!r})", "分时 seal 档")
+        return dict(can)
+
+    def _kline_trades_today(self, symbol: str, limit: int = 500,
+                            _raw: bool = False, _fields: Any = None) -> Any:
+        if _raw:
+            raise UsageError("回放快照不提供 kline.trades_today 的 _raw 原始口径",
+                             code="replay_unsupported")
+        rows = (self._data.get("kline_ext") or {}).get("trades_today_600519_100") or []
+        count = int(limit)
+        if str(symbol) != "600519" or count <= 0 or count > len(rows):
+            raise UsageError(
+                f"回放快照 trades_today 只拍 600519 最近 {len(rows)} 行，"
+                f"收到 {symbol!r} limit={count}",
+                code="replay_unsupported" if str(symbol) != "600519" else "replay_limit",
+            )
+        out = [dict(row) for row in rows[:count]]
+        if _fields is not None:
+            from wmshare.client import project_fields
+            out = project_fields(out, _fields, fname="kline.trades_today")
+        from wmshare.client import to_output_frame
+        return to_output_frame(out)
 
     def _kline_batch_live(self, symbols: list[str], _raw: bool = False) -> dict[str, dict[str, Any]]:
         return {self._require_snapshot_symbol(s): dict(self._data["kline_snapshot"][s])
@@ -1414,7 +1601,12 @@ class ReplayClient:
         from wmshare.client import normalize_date
 
         b, e = normalize_date(begin), normalize_date(end)
-        rows = [r for r in self._calendar_rows() if b <= str(r.get("date")) <= e]
+        source = self._calendar_rows()
+        if self._market == "us":
+            # 4.36.4 港美补拍：美历走 data.calendar_us 罐头（2026-11 NYSE）
+            source = [dict(r) for r in
+                      (self._data.get("calendar_us") or {}).get("days_nov_2026") or []]
+        rows = [r for r in source if b <= str(r.get("date")) <= e]
         if limit:
             rows = rows[: int(limit)]
         return self._df_asc(rows, "date")
@@ -1432,7 +1624,11 @@ class ReplayClient:
         from wmshare.client import normalize_date
 
         d = normalize_date(date)
-        rows = [dict(r) for r in self._data["calendar"]["next"]
+        book = self._data["calendar"]
+        if self._market == "us":
+            # 4.36.4 港美补拍：美历 next 走 data.calendar_us 罐头（自 2026-11-25）
+            book = {"next": (self._data.get("calendar_us") or {}).get("next_from_2026-11-25") or []}
+        rows = [dict(r) for r in book["next"]
                 if str(r.get("date")) > d]
         cap = int(n or 1)
         return self._df_asc(rows[:cap], "date")
@@ -1460,8 +1656,15 @@ class ReplayClient:
     def _futures_snapshot(self, fut_code: str, freq: str = "d") -> dict[str, Any]:
         code = str(fut_code or "").strip().upper()
         bare = code[3:] if code.startswith("CN.") else code      # RB.SHF / IF.CFX
-        if str(freq or "d").lower() not in ("d", "day", "daily"):
-            raise _unsupported(f"futures.snapshot(freq={freq!r})", "回放快照只回放日频")
+        f = str(freq or "d").lower()
+        if f not in ("d", "day", "daily"):
+            # 4.36.4 夹具补拍：m 频快照接罐头（AL.SHF，见 data.futures_m）
+            m_book = self._data.get("futures_m") or {}
+            snap_m = m_book.get(bare)
+            if snap_m is not None and f in ("m", "month", "monthly"):
+                return dict(snap_m.get("snapshot") or {})
+            raise _unsupported(f"futures.snapshot(freq={freq!r})",
+                               "回放快照只回放日频与 AL.SHF 的 m 频")
         book = self._data.get("futures") or {}
         snap = book.get(bare) or book.get(f"cn.{bare}")
         if snap is None:
@@ -1493,6 +1696,15 @@ class ReplayClient:
                       _raw: bool = False) -> Any:
         # 签名与 live 门面逐字对齐（签名门禁 逐参比对）；历史序列
         # 是点读面（点×码计费），离线快照不回放——显式 replay_unsupported。
+        # 4.36.4 夹具补拍：AL.SHF m 频 n=6 接罐头（GUIDE 期货块）。
+        code = str(fut_code or "").strip().upper()
+        bare = code[3:] if code.startswith("CN.") else code
+        f = str(freq or "d").lower()
+        if (bare == "AL.SHF" and f in ("m", "month", "monthly")
+                and begin is None and end is None and int(n or 0) == 6):
+            book = self._data.get("futures_m") or {}
+            rows = (book.get("AL.SHF") or {}).get("bars_n6") or []
+            return self._df_asc([dict(row) for row in rows])
         raise _unsupported("futures.bars", kind="期货历史序列")
 
     def _moneyflow_last(self, symbol: str, _raw: bool = False) -> Any:
@@ -1794,6 +2006,215 @@ class ReplayClient:
             code="replay_unsupported",
         )
 
+    # ---- 4.36.4 夹具补拍：fx / us_macro / intl / cbond / macro 储备三面 ----
+    # 罐头来源：api_pack_samples 原样转存 + 探针实拍组合（capture 2026-12-12），
+    # 未拍组合一律显式 replay_unsupported（签名由垫片镜像 live 定义）。
+
+    def _fx_rate(self, ccy: str = "USD", *, _raw: bool = False) -> Any:
+        if _raw:
+            raise UsageError("回放快照不提供 fx.rate 的 _raw 原始口径",
+                             code="replay_unsupported")
+        can = (self._data.get("fx_cans") or {}).get("rate_usd")
+        if str(ccy).strip().upper() in ("USD",) and can is not None:
+            return dict(can)
+        raise _unsupported(f"fx.rate({ccy!r})", "汇率快照")
+
+    def _fx_history(self, ccy: str = "USD", n: int = 30, *,
+                    _raw: bool = False, _fields: Any = None) -> Any:
+        rows = (self._data.get("fx_cans") or {}).get("history_usd_n30") or []
+        count = int(n) if int(n) > 0 else 30
+        if str(ccy).strip().upper() != "USD" or count > len(rows):
+            raise _unsupported(f"fx.history({ccy!r}, n={n})", "汇率日线")
+        out = [dict(row) for row in rows[-count:]]
+        if _fields is not None:
+            from wmshare.client import project_fields
+            out = project_fields(out, _fields, fname="fx.history")
+        return self._df_asc(out)
+
+    def _fx_bars(self, ccy: str = "USD", begin: str | None = None,
+                 end: str | None = None, limit: int = 500,
+                 *, _raw: bool = False, _fields: Any = None) -> Any:
+        rows = (self._data.get("fx_cans") or {}).get("bars_usd_2026_11") or []
+        if (str(ccy).strip().upper() != "USD"
+                or _norm_day(begin) != "2026-11-01" or _norm_day(end) != "2026-11-21"
+                or int(limit) < len(rows)):
+            raise _unsupported(
+                f"fx.bars({ccy!r}, begin={begin!r}, end={end!r})", "汇率区间")
+        out = [dict(row) for row in rows]
+        if _fields is not None:
+            from wmshare.client import project_fields
+            out = project_fields(out, _fields, fname="fx.bars")
+        return self._df_asc(out)
+
+    def _fx_list(self, *, _raw: bool = False, _fields: Any = None) -> Any:
+        rows = (self._data.get("fx_cans") or {}).get("list") or []
+        out = [dict(row) for row in rows]
+        if _fields is not None:
+            from wmshare.client import project_fields
+            out = project_fields(out, _fields, fname="fx.list")
+        from wmshare.client import to_output_frame
+        return to_output_frame(out)
+
+    def _us_macro_topics(self, *, _raw: bool = False) -> Any:
+        if _raw:
+            raise UsageError("回放快照不提供 us_macro.topics 的 _raw 原始口径",
+                             code="replay_unsupported")
+        rows = (self._data.get("us_macro_cans") or {}).get("topics") or []
+        from wmshare.client import to_output_frame
+        return to_output_frame([dict(row) for row in rows])
+
+    def _us_macro_search(self, keyword: str = "", limit: int = 20,
+                         *, _raw: bool = False, _fields: Any = None) -> Any:
+        rows = (self._data.get("us_macro_cans") or {}).get("search_keyword_通胀_limit5") or []
+        if "通胀" not in str(keyword) or int(limit) > len(rows):
+            raise _unsupported(f"us_macro.search({keyword!r}, {limit})", "序列检索")
+        out = [dict(row) for row in rows[: int(limit)]]
+        if _fields is not None:
+            from wmshare.client import project_fields
+            out = project_fields(out, _fields, fname="us_macro.search")
+        from wmshare.client import to_output_frame
+        return to_output_frame(out)
+
+    def _us_macro_series_meta(self, series_id: str = "GDP", *,
+                              _raw: bool = False) -> Any:
+        if _raw:
+            raise UsageError("回放快照不提供 us_macro.series_meta 的 _raw 原始口径",
+                             code="replay_unsupported")
+        can = (self._data.get("us_macro_cans") or {}).get("series_meta_gdp")
+        if str(series_id).strip().upper() == "GDP" and can is not None:
+            return dict(can)
+        raise _unsupported(f"us_macro.series_meta({series_id!r})", "序列元数据")
+
+    def _us_macro_points(self, series_id: str = "GDP", begin: str | None = None,
+                         end: str | None = None, limit: int = 500,
+                         *, _raw: bool = False, _fields: Any = None) -> Any:
+        rows = (self._data.get("us_macro_cans") or {}).get("points_gdp_n20") or []
+        if (str(series_id).strip().upper() != "GDP"
+                or begin is not None or end is not None or int(limit) > len(rows)):
+            raise _unsupported(
+                f"us_macro.points({series_id!r}, begin={begin!r}, end={end!r}, "
+                f"limit={limit})", "点序列")
+        out = [dict(row) for row in rows[: int(limit)]]
+        if _fields is not None:
+            from wmshare.client import project_fields
+            out = project_fields(out, _fields, fname="us_macro.points")
+        return self._df_asc(out)
+
+    def _macro_reserves(self, *, _raw: bool = False, _fields: Any = None) -> Any:
+        if _raw:
+            raise UsageError("回放快照不提供 macro.reserves 的 _raw 原始口径",
+                             code="replay_unsupported")
+        rows = (self._data.get("macro_ext") or {}).get("reserves") or []
+        out = [dict(row) for row in rows]
+        if _fields is not None:
+            from wmshare.client import project_fields
+            out = project_fields(out, _fields, fname="macro.reserves")
+        from wmshare.client import to_output_frame
+        return to_output_frame(out)
+
+    def _macro_reserves_asof(self, kind: str = "forex") -> Any:
+        can = (self._data.get("macro_ext") or {}).get("reserves_asof_forex")
+        if str(kind).strip().lower() == "forex" and can is not None:
+            return dict(can)
+        raise _unsupported(f"macro.reserves_asof({kind!r})", "储备时点")
+
+    def _macro_reserves_history(self, kind: str = "forex", n: int = 12,
+                                *, _raw: bool = False, _fields: Any = None) -> Any:
+        rows = (self._data.get("macro_ext") or {}).get("reserves_history_forex_n6") or []
+        count = int(n) if int(n) > 0 else 12
+        if str(kind).strip().lower() != "forex" or count > len(rows):
+            raise _unsupported(f"macro.reserves_history({kind!r}, n={n})", "储备序列")
+        out = [dict(row) for row in rows[-count:]]
+        if _fields is not None:
+            from wmshare.client import project_fields
+            out = project_fields(out, _fields, fname="macro.reserves_history")
+        return self._df_asc(out)
+
+    def _intl_rows(self, key: str, limit: int) -> Any:
+        rows = (self._data.get("intl_ext") or {}).get(key) or []
+        from wmshare.client import to_output_frame
+        return to_output_frame([dict(row) for row in rows[: max(0, int(limit))]])
+
+    def _intl_query_ccass(self, symbol: str, limit: int = 20) -> Any:
+        if str(symbol) == "00700" and (self._data.get("intl_ext") or {}).get("ccass_00700"):
+            # 罐头按 limit=10 实拍（实际 6 行）；更大 limit 回放罐头全量并如实截断
+            return self._intl_rows("ccass_00700", limit)
+        raise _unsupported(f"intl.query_ccass({symbol!r})", "CCASS 筹码")
+
+    def _intl_query_shareholders(self, symbol: str, limit: int = 20) -> Any:
+        if str(symbol) == "00700" and (self._data.get("intl_ext") or {}).get("shareholders_00700"):
+            return self._intl_rows("shareholders_00700", limit)
+        raise _unsupported(f"intl.query_shareholders({symbol!r})", "主要股东")
+
+    def _intl_query_sellshort(self, symbol: str, limit: int = 20,
+                              *, begin: str | None = None,
+                              end: str | None = None) -> Any:
+        if begin is not None or end is not None:
+            raise UsageError("回放快照 intl.query_sellshort 不支持 begin/end 区间",
+                             code="replay_unsupported")
+        key = {"00700": "sellshort_00700", "AAPL": "sellshort_us_aapl"}.get(str(symbol))
+        if key and (self._data.get("intl_ext") or {}).get(key):
+            return self._intl_rows(key, limit)
+        raise _unsupported(f"intl.query_sellshort({symbol!r})", "沽空")
+
+    def _cbond_daily(self, as_of: str | None = None, top_n: int = 20,
+                     budget: int = 60) -> dict[str, Any]:
+        can = (self._data.get("cbond_cans") or {}).get("daily_top_n20")
+        if (as_of is None and int(top_n) == 20 and int(budget) == 60
+                and can is not None):
+            return dict(can)
+        raise _unsupported(
+            f"cbond.daily(as_of={as_of!r}, top_n={top_n}, budget={budget})",
+            "转债事实包")
+
+    def _cbond_board(self, _raw: bool = False) -> Any:
+        if _raw:
+            raise UsageError("回放快照不提供 cbond.board 的 _raw 原始口径",
+                             code="replay_unsupported")
+        rows = (self._data.get("cbond_cans") or {}).get("board") or []
+        from wmshare.client import to_output_frame
+        return to_output_frame([dict(row) for row in rows])
+
+    def _cbond_event_list(self, _raw: bool = False) -> Any:
+        if _raw:
+            raise UsageError("回放快照不提供 cbond.event_list 的 _raw 原始口径",
+                             code="replay_unsupported")
+        rows = (self._data.get("cbond_cans") or {}).get("event_list") or []
+        from wmshare.client import to_output_frame
+        return to_output_frame([dict(row) for row in rows])
+
+    def _cbond_article(self, payload: dict[str, Any], date: str | None = None,
+                       campaign: str | None = None, fig_dir: str = "figs") -> dict[str, str]:
+        """成稿罐头：只回放「用 daily_top_n20 罐头信封产出」的那一次实拍。
+
+        成稿内容与事实包一一对应（服务端按 payload 生成）——其他 payload
+        或 date/campaign 定制一律显式报，不拿别的成稿冒充。
+        """
+        can = (self._data.get("cbond_cans") or {}).get("article_of_daily_top_n20") or {}
+        result = can.get("result") or {}
+        if (isinstance(payload, dict)
+                and payload.get("coverage", {}).get("requests_made") == 18
+                and str(payload.get("date") or "").replace("-", "")
+                == str(result.get("date") or "")
+                and date is None and campaign is None):
+            return dict(result)
+        raise _unsupported("cbond.article", "成稿罐头（只回放 daily_top_n20 配对实拍）")
+
+    def _cbond_figures(self, payload: dict[str, Any], out_dir: str,
+                       date: str | None = None,
+                       klines: dict[str, Any] | None = None) -> dict[str, str]:
+        """回放夹具不出图：双形态异常同时满足两个消费契约。
+
+        live 在 ``wmshare[figures]`` 未安装时抛 ImportError（示例按可选依赖
+        跳过）；CLI 的 cbond daily 链按 WmshareError 闸收口（exit 2 +
+        replay_unsupported）。回放侧恒等价于「出图能力不可用」，两个消费方
+        各按自己的契约接住，消息如实写明是夹具限制。
+        """
+        raise _ReplayFiguresUnavailable(
+            "回放夹具不产出图件（figures 需真实客户端 + wmshare[figures] 可选依赖）",
+            code="replay_unsupported",
+        )
+
     # ---- reference ----
     def _profile(self, symbol: str) -> dict[str, Any]:
         self._require_symbol(symbol)
@@ -1839,7 +2260,23 @@ class ReplayClient:
                       slow: int = 20, buy: float | None = None, sell: float | None = None,
                       begin: str | None = None, end: str | None = None,
                       cash: float = 1_000_000.0, adj: str = "qfq") -> Any:
-        """回放快照 120 根不复权日 K，真跑一遍回测（不伪造结果）。"""
+        """文档块组合走实拍信封罐头（2026-12-12）；其余组合用 120 根截面真算。"""
+        cans = self._data.get("backtest_cans") or {}
+        rule_l = str(rule or "ma_cross").lower()
+        if rule_l == "ma":
+            rule_l = "ma_cross"
+        can_key: str | None = None
+        if str(symbol) == "600519" and adj in ("qfq",):
+            if (rule_l == "ma_cross" and int(fast) == 5 and int(slow) == 20
+                    and _norm_day(begin) == "2024-01-01" and not end):
+                can_key = "ma_fast5_slow20_begin2024-01-01"
+            elif (rule_l == "pe" and buy is not None and sell is not None
+                    and float(buy) == 20.0 and float(sell) == 40.0
+                    and _norm_day(begin) == "2023-11-01"
+                    and _norm_day(end) == "2026-11-01"):
+                can_key = "pe_buy20_sell40_begin2023-11-01_end2026-11-01"
+        if can_key is not None and cans.get(can_key) is not None:
+            return dict(cans[can_key])
         if adj not in ("qfq", None) or begin is not None or end is not None:
             raise UsageError(
                 "回放快照只有近 120 根不复权日 K，不支持自定义区间/复权；"
@@ -1897,9 +2334,31 @@ class ReplayClient:
     def _screen_query(self, where: str, order: str | None = None, desc: bool = True,
                       limit: int = 50, offset: int = 0,
                       fields: list[str] | None = None, idx: str | None = None) -> Any:
-        """回放快照只有 10 只票的截面，没有全市场索引列——不做假筛选。"""
+        """全市场查询只回放实拍过的表达式组合（README 三年股息率示例）。
+
+        罐头 = api_pack_samples 实拍信封（where/order/desc/limit 与文档块一致）；
+        其余表达式没有全市场索引列可算——不做假筛选，显式报 replay_unsupported。
+        """
+        import re
+
+        can = (self._data.get("screener") or {}).get("query_full_market")
+        kwargs = (self._data.get("screener") or {}).get("query_full_market_kwargs") or {}
+        norm = lambda s: re.sub(r"\s+", "", str(s or ""))  # noqa: E731 —— 表达式比对剥空白
+        if (can is not None and kwargs
+                and norm(where) == norm(kwargs.get("where"))
+                and (order is None or norm(order) == norm(kwargs.get("order")))
+                and int(limit) == int(kwargs.get("limit") or 0)):
+            import copy
+
+            envelope = copy.deepcopy(can)
+            rows = (envelope.get("data") or {}).get("rows")
+            if isinstance(rows, list):
+                from wmshare.client import to_output_frame
+                envelope["data"]["rows"] = to_output_frame([dict(r) for r in rows])
+            return envelope
         raise UsageError(
-            "回放快照不含全市场索引，screener.query 需真实凭证（Client.from_env()）；"
+            "回放快照不含全市场索引，screener.query 仅回放实拍过的表达式组合，"
+            "需真实凭证（Client.from_env()）；"
             "离线可用 index_breadth_summary / index_top_movers / screen_* 演示接口",
             code="replay_unsupported",
         )
@@ -2202,10 +2661,11 @@ class ReplayClient:
         )
 
 
-def replay_client() -> ReplayClient:
+def replay_client(market: str = "cn") -> ReplayClient:
     """创建离线回放夹具客户端（仅 tests/ 使用）。
 
-    快照来自真实 API 的固定日，包含 10 只回放宇宙与当日全市场 screener。
+    快照来自真实 API 的固定日，包含 10 只回放宇宙与当日全市场 screener；
+    4.36.4 起支持 market="hk"/"us"（港美文档块罐头，见 _MARKET_SYMBOLS）。
     与真实 Client 不同处：数据冻结不更新、只覆盖既有测试调用面、未知标的报错。
     """
-    return ReplayClient()
+    return ReplayClient(market=market)

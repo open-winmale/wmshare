@@ -8,6 +8,19 @@
     <lastBuildDate>Sat, 12 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.36.4 (2026-12-12)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.36.4</link>
+      <guid isPermaLink="false">wmshare:4.36.4</guid>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- 回放夹具补拍（文档执行闸 baseline **13 → 4**，清账 9 条）：28+2 组合 live 实拍 转罐头——README 全市场选股表达式、GUIDE 回测/港美多市场/期货 m 频/外汇/ 官方储备/美宏观五块、cbond.daily/board；`tests/replay_client.py` 的 fx / us_macro / intl / cbond 四域由「整域 replay_unsupported 垫片」升级为 「已拍方法逐面回放、未拍方法仍显式报错」；`ReplayClient` 新增 `market` 路由（hk=00700 / us=AAPL），港美文档块离线可执行。示例 14（转债双低） 随 cbond 四面罐头（含 article 与 daily 信封配对实拍）可离线全链跑通。
+- **工程卫生件**：①script 树行业批（d7032f41…）沉降后完成 extractor 窗口 重抽取——纯锚点推进 `cc37c5e9`→`8631b150`（492 functions / 3,029 metrics 码集零变化），本地 `extract --check` 既有红销账；②holdertrade 受控上限 观察窗复核通过（生产 call_logs：11-28 后 14 天零复发、EC 全程 0），登记销账。
+
+Changed
+- 回放快照体积闸 768 KiB → 3 MiB（三市场 kline.min_bars seal 桶、cbond 面板 与条款事件全量为体积大头，提额已注明批次）。
+- GUIDE 全门面巡礼大块（~50 调用）、`statements.income(period=&quot;both&quot;)`、 dividend 四连块（rating 依赖 cron 物化 memo）、`statements.indicators years=10`——单块清账需 2.5 万~10 万+ EC，专批处理（见 docs/BACKLOG.md）。</description>
+    </item>
+    <item>
       <title>wmshare 4.36.3 (2026-12-12)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.36.3</link>
       <guid isPermaLink="false">wmshare:4.36.3</guid>
@@ -273,21 +286,6 @@ Fixed
 - **`tests/test_docs.py` 的 screener 桩返回 list**：与真实 `data.rows` 是 DataFrame 的形态不一致，把 README 的错示例焊成绿色。改返回 `pd.DataFrame`—— 这是「README 有 exec 仍漏错」的根因（该处注释记录过同类事故）。
 - `docs/GUIDE.md` 与 `docs/SOLUTIONS.md` 的两处「散文误入代码块」（blockquote 嵌套、中文正文行）已改为标准写法，语法闸随之生效。
 - `tests/test_docs_code_blocks.py` 的执行闸同时也是一份**回放夹具覆盖度清单**： 当前 baseline 的 12 个块对应夹具尚未拍过的门面（`fx.*` / `us_macro.*` / `macro.reserves*` / `cbond.*` / 港美标的面）。补齐夹具后棘轮要求同步收账。</description>
-    </item>
-    <item>
-      <title>wmshare 4.26.1 (2026-12-09)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.26.1</link>
-      <guid isPermaLink="false">wmshare:4.26.1</guid>
-      <pubDate>Wed, 09 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Changed
-- 派生文档 `llms-full.txt` / `docs/changelog.xml` 等随源文档重生成，无漂移。
-
-Fixed
-- **外部文档去除误导性「离线目录」表述**：`README.md`、英文快速入门、GUIDE、 AI/SOLUTIONS 文档与随包 Skill 统一改为「内置接口目录」；FAQ「数据能离线吗」 明确回答「不能，行情财报全部在云端」，本地只提供可查询的接口清单。 消除外部读者把「离线目录」误读为「数据可离线」的风险。
-- **数字纠错**：英文快速入门示例数 46→47（实测 47 个编号示例）；README friendly API 登记数 247→249（249 核心 + 24 组合 = 273）；GUIDE FAQ 函数数 377→455（与 README 对外口径一致）。
-- **README 成本估算示例修正**：`cost_estimate(&quot;kline.bars&quot;, {...})` 改为关键字参数 `cost_estimate(&quot;kline.bars&quot;, symbol=..., n=...)`，与真实签名 `(name, /, **params)` 一致——原写法照抄会 `TypeError`。
-- **测试 mock 与真实签名对齐**：`tests/test_docs.py` 的 `ReadmeClient.cost_estimate` 改为 `(name, /, **params)` 同形签名，避免 README 代码块执行测试误报。
-- 英文快速入门的示例查询词 `&quot;股息&quot;`→`&quot;dividend&quot;`，与英文文档语境一致。</description>
     </item>
   </channel>
 </rss>

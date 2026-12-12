@@ -117,10 +117,12 @@ def test_05_dividend_screener(snapshot, capsys):
 
 
 def test_14_cbond_double_low_needs_credentials(capsys):
-    """回放夹具不含 cbond 域：示例应给出明确的「无数据」提示而非崩溃。"""
+    """示例 14 端到端：4.36.4 起 cbond 四面接罐头（board/daily/article/event_list），
+    回放夹具即可跑完整管线（figures 仍可选依赖跳过）。"""
     _load("14_cbond_double_low.py").main(fake_client())
     out = capsys.readouterr().out
-    assert "cbond 域不可用" in out
+    assert "事实样例 mean_dl" in out
+    assert "cli.cbond.article()" in out
 
 
 def _cb_stub_row(code="110001", **kw):
@@ -524,10 +526,10 @@ def test_37_backfill_vs_daily(snapshot, capsys):
 
 
 def test_38_minute_bars_replay_raises_explicitly():
-    """历史分钟分时：replay 快照未拍 min_bars——显式 replay_unsupported（非静默空）。"""
+    """历史分钟分时：罐头外组合（day=2026-11-27）显式 replay_unsupported（非静默空）。"""
     mod = _load("38_minute_bars.py")
     cli = fake_client()
-    with pytest.raises(WmshareError, match="回放快照不提供门面方法"):
+    with pytest.raises(WmshareError, match="回放快照不提供"):
         mod.main(cli)
 
 

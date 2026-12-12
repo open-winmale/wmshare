@@ -9,9 +9,12 @@ from __future__ import annotations
 from replay_client import replay_client
 
 
-def fake_client():
-    """覆盖全部示例 cli.* 调用面的回放客户端（离线固定快照，非实时行情）。"""
-    return replay_client()
+def fake_client(market: str = "cn"):
+    """覆盖全部示例 cli.* 调用面的回放客户端（离线固定快照，非实时行情）。
+
+    market="hk"/"us" 返回港美市场罐头客户端（4.36.4 夹具补拍批）。
+    """
+    return replay_client(market=market)
 
 
 def fake_runtime(market: str = "cn"):
