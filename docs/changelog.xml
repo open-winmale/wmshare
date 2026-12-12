@@ -13,7 +13,7 @@
       <guid isPermaLink="false">wmshare:4.37.0</guid>
       <pubDate>Sat, 12 Dec 2026 00:00:00 +0800</pubDate>
       <description>Added
-- **`rptdom.statement_periods`（经 `cli.rptdom` / `cli.call` 可达）**：单域期档全集 枚举（SAS 串含 `&quot;:Q1&quot;` 级采样后缀，新→旧，元数据面零取数成本）。补齐既有发现 面缺口——`statement_years` 只回 Q4 年轴、`coverage.domains[].periods` 只回年份 去重、`periods` 折叠成年份，三者都答不了「某深研域有哪些半年报/季报档」。 域合同写了与上述三面的分工 boundary。
+- **`rptdom.statement_periods`（经 `cli.rptdom` / `cli.call` 可达）**：单域期档全集 枚举（SAS 串含 `&quot;:Q1&quot;` 级采样后缀，新→旧；2026-12-12 实测 42 档/约 1.5k EC）。补齐既有发现 面缺口——`statement_years` 只回 Q4 年轴、`coverage.domains[].periods` 只回年份 去重、`periods` 折叠成年份，三者都答不了「某深研域有哪些半年报/季报档」。 域合同写了与上述三面的分工 boundary。
 - **`cli.intl.hk_hold(sym, limit=40)` 港股通（南向）持股日频序列**：`date` / `vol`（股）/ `ratio`（已发行股份占比小数，0.0156=1.56%）/ `name`，date 降序。 生产实测覆盖 **2017-03-17 起、1,592 个交易日、日频约 1000 票/日**（最新 2026-12-10）。与 `query_ccass`（CCASS 参与者级）/ `cli.moneyflow.hsgt`（市场级 资金流）/ `$HOLD_*_DAY_HK`（当前值单点）的分工见域 yaml boundary。 **注意**：读面代码随本版交付，服务端部署后方可调用（未部署前返空表）； 样本拍摄与回放罐头待部署后补。
 
 Removed

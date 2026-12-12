@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **`rptdom.statement_periods`（经 `cli.rptdom` / `cli.call` 可达）**：单域期档全集
-  枚举（SAS 串含 `":Q1"` 级采样后缀，新→旧，元数据面零取数成本）。补齐既有发现
+  枚举（SAS 串含 `":Q1"` 级采样后缀，新→旧；2026-12-12 实测 42 档/约 1.5k EC）。补齐既有发现
   面缺口——`statement_years` 只回 Q4 年轴、`coverage.domains[].periods` 只回年份
   去重、`periods` 折叠成年份，三者都答不了「某深研域有哪些半年报/季报档」。
   域合同写了与上述三面的分工 boundary。

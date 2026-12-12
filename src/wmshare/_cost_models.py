@@ -169,6 +169,7 @@ _SAMPLE_TIERS: dict[str, tuple[float, int, int, str, str]] = {
     "info.profile": (75.0, 52, 120, "2026-12-05", "{'symbol': '600519'}"),
     "intl.issue_info": (31.0, 21, 49, "2026-12-05", "{'symbol': '00700'}"),
     "intl.hk_hold": (979.0, 685, 1566, "2026-12-12", "{'symbol': '00700', 'limit': 20}"),
+    "rptdom.statement_periods": (1504.0, 1053, 2406, "2026-12-12", "{'sym': '600519', 'domain': 'fin.income_statement'}"),
     "intl.query_ccass": (1124.0, 786, 1798, "2026-12-05", "{'symbol': '00700', 'limit': 10}"),
     "intl.query_org_rating": (407.0, 284, 651, "2026-12-05", "{'symbol': '00700', 'limit': 10}"),
     "intl.query_profit_forecast": (598.0, 418, 956, "2026-12-05", "{'symbol': '00700', 'limit': 10}"),
