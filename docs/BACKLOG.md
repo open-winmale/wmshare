@@ -88,6 +88,11 @@ kline_ext/backtest_cans/intl_ext/calendar_us/futures_m/fx_cans/macro_ext/
 us_macro_cans/cbond_cans 九段 + screener 全市场信封），`tests/replay_client.py`
 fx/us_macro/intl/cbond 四域由整域垫片转「已拍方法逐面回放」，`ReplayClient`
 新增 market 路由（hk=00700 / us=AAPL）。示例 14（转债双低）随之可离线全链跑通。
+**实付成本复盘（生产 call_logs 对账）**：本批 31 笔实拍实付 **≈16~20 万 EC**，
+显著超出立项时「少量 EC」预估（≈2~3 万）——大头两处：①`cbond.event_list`
+全量（750 行）单笔 6.4 万；②`backtest.run` qfq 长区间（2~3 年）实付 ≈2.3 万/
+笔，约为线性成本模型 10 倍（复权因子腿计费）。**教训：夹具补拍预算闸不能只按
+estimate_cost 线性外推，实拍前对长区间/全量面先单笔 probe 再拍板**。
 **余 4 条留账**（单块清账需 2.5 万~10 万+ EC，专批处理）：GUIDE 全门面巡礼大块
 （~50 调用混 period="both"/cbond article/figures 链/min3s/margin.query 等）、
 statements.income(period="both")、dividend 四连块（rating 依赖 cron 物化 memo）、
