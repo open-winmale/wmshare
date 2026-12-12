@@ -152,3 +152,56 @@ def test_security_mismatch_is_reported(tree, capsys, old_tmpl, new, marker, need
     assert mod.main(["--check"]) == 1
     err = capsys.readouterr().err
     assert marker in err and needle in err and f"✗ {marker}" in err
+
+
+def test_apply_rolls_table_and_as_of_on_minor_bump(tree, capsys):
+    """minor 前进一档：✅ 滚动为当前/上一，旧上一降 ❌，as_of/日期推进，表内空行愈合。"""
+    import re
+
+    mod, root = tree
+    _replace(root / SOURCES["INIT"], '__version__ = "4.36.1"', '__version__ = "4.37.0"')
+    rc = mod.main(["--apply"])  # 其余五处仍是 4.36.1 → 整体校验返回 1 属预期
+    out = capsys.readouterr().out
+    assert rc in (0, 1) and "对齐基准窗口 ✅ 4.37.x / 4.36.x" in out
+    assert "对齐基准窗口 ✅ 4.37.x / 4.36.x" in out
+    assert "as_of `4.37.0`" in out
+
+    sec = (root / SOURCES["SECURITY"]).read_text(encoding="utf-8")
+    assert "| 4.37.x  | ✅（当前 minor 线） |" in sec
+    assert "| 4.36.x  | ✅（上一 minor 线） |" in sec
+    # 旧上一线（过期窗口标注）降级 ❌；手工「更早」档与兜底行原样保留
+    assert "| 4.35.x  | ❌（更早 minor 线，请升级到当前线） |" in sec
+    assert "| 4.35.x  | ✅" not in sec
+    assert "| 4.34.x  | ✅（更早，安全修复仅关键项） |" in sec
+    assert "| 4.21.x 及更早 |" in sec and "| 其余旧版本 |" in sec
+    assert re.search(r"Last reviewed: \d{4}-\d{2}-\d{2}（as_of `4\.37\.0`）", sec)
+
+
+def test_apply_patch_bump_only_touches_as_of(tree, capsys):
+    """patch 前进：表体不动，仅 as_of/日期推进。"""
+    mod, root = tree
+    before_table = "| 4.36.x  | ✅（当前 minor 线） |"
+    _replace(root / SOURCES["INIT"], '__version__ = "4.36.1"', '__version__ = "4.36.2"')
+    rc = mod.main(["--apply"])  # 其余五处未动 → 返回 1 属预期；apply 只管 SECURITY 腿
+    out = capsys.readouterr().out
+    assert rc in (0, 1) and "支持版本表" not in out and "as_of `4.36.2`" in out
+    assert before_table in (root / SOURCES["SECURITY"]).read_text(encoding="utf-8")
+
+
+def test_apply_is_idempotent(tree, capsys):
+    """同一基准连跑两次：第二次必须零改动（文件不再变化）。"""
+    mod, root = tree
+    sec_path = root / SOURCES["SECURITY"]
+    assert mod.main(["--apply"]) == 0
+    after_first = sec_path.read_bytes()
+    assert mod.main(["--apply"]) == 0
+    assert "无需改动" in capsys.readouterr().out
+    assert sec_path.read_bytes() == after_first
+
+
+def test_apply_then_check_passes_security_leg(tree, capsys):
+    """--apply 后 SECURITY 两条腿必须满足 --check（其余五处不在此测试范围）。"""
+    mod, root = tree
+    assert mod.main(["--apply"]) == 0
+    err = capsys.readouterr().err
+    assert "SECURITY.md::" not in err  # SECURITY 两行不再出现在不一致清单
