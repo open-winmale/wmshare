@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.37.1] - 2026-12-13
+
+**补丁：交易所标记的 A 股指数不再误判为美股 / 不再落到同号个股**
+
+### Fixed
+
+- `SH000001` / `000001.SH` / `SZ399001` / `399001.SZ` 等「交易所 + 指数号段」
+  写法此前被 `infer_market` 按「非纯数字 → us」判成美股，网关读
+  `body.market=us` 后直接报
+  `MARKET_MISMATCH: market mismatch for 000001: request=us registry=MARKET_CN`。
+  现统一识别为 `cn`，并归一到平台指数键 `000001.INDEX` / `399001.INDEX`；
+  `SH600519`、`000001.SZ` 等个股写法不受影响，裸 `000001` 仍按平安银行处理。
+- 显式美股会话下同样强制 `cn`，避免 A 股指数被路由到 us 库。
+- 平台侧配套：`kline.is_index_sym` / `index_quote.store_symbol` 同步识别
+  交易所标记写法；`indices.members` / `indices.weights` 对裸代码（如 `930955`）
+  给出可执行的参数错误，不再抛 `COUNT: not container type` 内部错误。
+
 ## [4.37.0] - 2026-12-12
 
 **小版本：新增期档枚举面 + 南向持股面；年报原文表能力全链路删除**

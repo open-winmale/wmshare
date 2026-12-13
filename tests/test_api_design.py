@@ -68,6 +68,12 @@ def last_ev(cli) -> dict:
     ("000001.SZ", "000001"),
     ("830799.BJ", "830799"),
     ("sh.600519.SH", "600519"),
+    ("SH600519", "600519"),
+    ("SH000001", "000001.INDEX"),
+    ("sh000922", "000922.INDEX"),
+    ("SZ399001", "399001.INDEX"),
+    ("399001.SZ", "399001.INDEX"),
+    ("SH000300", "399300.INDEX"),
     (" 600519 ", "600519"),
     ("aapl", "AAPL"),
 ])
@@ -189,6 +195,23 @@ def test_call_normalizes_symbol_everywhere(cli):
     ev = last_ev(cli)
     assert ev["symbol"] == "600519"
     assert 'kline.query_bars("600519", 1)' in ev["xs_lines"][0]
+
+
+def test_cn_exchange_index_routes_cn_not_us(cli):
+    """SH000001 等交易所标记的 A 股指数：market=cn + 指数键归一（4.37.1 修）。"""
+    cli.call("kline.query_bars", sym="SH000001", limit=5)
+    ev = last_ev(cli)
+    assert ev["market"] == "cn"
+    assert ev["symbol"] == "000001.INDEX"
+    assert 'kline.query_bars("000001.INDEX", 5)' in ev["xs_lines"][0]
+
+    # 显式美股会话下也必须走 cn：不能因「非纯数字」回落成 us
+    us_cli = Client(base_url="https://t", client_id="i", client_secret="s",
+                    market="us", catalog=load(), session=FakeSession())
+    us_cli.call("kline.query_bars", sym="SZ399001", limit=1)
+    ev_us = last_ev(us_cli)
+    assert ev_us["market"] == "cn"
+    assert ev_us["symbol"] == "399001.INDEX"
 
 
 def test_friendly_layer_normalizes_symbol(cli):

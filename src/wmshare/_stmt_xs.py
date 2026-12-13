@@ -21,6 +21,7 @@ fin_income / fin_balance / fin_cashflow / fin_indicator 宽表（cn/hk/us
 from __future__ import annotations
 
 import json
+import re
 
 _MAX_PERIODS = 12
 """期数上限，与专业版前端默认窗口（n=12）对齐。"""
@@ -38,11 +39,59 @@ _META_COLS = (
 """宽表簿记列（非科目行），透视时剔除。"""
 
 
-def infer_market(symbol: str) -> str:
-    """按代码形态推市场：6 位数字=cn、5 位数字=hk、其余（字母码）=us。"""
+_CN_EXCH_CODE = re.compile(r"^(sh|sz|bj)\.?(\d{6})$", re.IGNORECASE)
+_CN_CODE_EXCH = re.compile(r"^(\d{6})\.(sh|sz|bj)$", re.IGNORECASE)
+
+
+def cn_index_code(symbol: str) -> str:
+    """识别无歧义的 A 股指数交易所写法，返回 6 位裸码；个股/歧义码返回 ""。
+
+    只认「交易所 + 指数号段」组合：``SH000xxx`` / ``SZ399xxx`` / ``BJ899xxx``
+    （含 ``SH.000001``、``000001.SH`` 变体）。``600519.SH``（贵州茅台）、
+    ``000001.SZ``（平安银行）等个股写法不在此列；裸 ``000001`` 因同时是
+    上证指数与平安银行，仍按股票处理。
+    """
     s = str(symbol or "").strip()
-    if s.isdigit():
-        return "cn" if len(s) == 6 else "hk"
+    m = _CN_EXCH_CODE.match(s)
+    if m:
+        exch, code = m.group(1).upper(), m.group(2)
+    else:
+        m = _CN_CODE_EXCH.match(s)
+        if not m:
+            return ""
+        code, exch = m.group(1), m.group(2).upper()
+    if exch == "SH" and code.startswith("000"):
+        return code
+    if exch == "SZ" and code.startswith("399"):
+        return code
+    if exch == "BJ" and code.startswith("899"):
+        return code
+    return ""
+
+
+def infer_market(symbol: str) -> str:
+    """按代码形态推市场：交易所标记/6 位数字=cn、5 位数字=hk、其余=us。
+
+    4.37.1 修正：``SH000001`` / ``000001.SH`` 这类交易所标记的 A 股指数代码
+    此前按「非纯数字 → 美股」误判，网关读 body.market=us 后报
+    ``market mismatch for 000001: request=us registry=MARKET_CN``。
+    """
+    s = str(symbol or "").strip()
+    if cn_index_code(s):
+        return "cn"
+    low = s.lower()
+    if low.startswith(("sh.", "sz.", "bj.", "cn.")) or low.endswith((".sh", ".sz", ".bj")):
+        return "cn"
+    if low.startswith("hk.") or low.endswith(".hk"):
+        return "hk"
+    if low.startswith("us."):
+        return "us"
+    if low.endswith(".index"):
+        # 6 位数字基码（000001.INDEX 等）是 A 股指数；.INX.INDEX 等点前缀码走 us。
+        base = low[:-6]
+        return "cn" if base.isdigit() and len(base) == 6 else "us"
+    if low.isdigit():
+        return "cn" if len(low) == 6 else "hk"
     return "us"
 
 
