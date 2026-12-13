@@ -108,6 +108,25 @@ _US_PREFIX = re.compile(r"^us\.", re.IGNORECASE)
 _US_EXCH_SUFFIX = re.compile(r"^(?P<base>[A-Z][A-Z0-9]*)[.\-](?:O|N|A|K|P|OQ|NQ|US)$")
 _US_CLASS_SEP = re.compile(r"^(?P<base>[A-Z][A-Z0-9]*)[.\-](?P<cls>[A-Z])$")
 
+# 指数别名 → 市场：SDK 不携带完整 index_alias 表（服务端负责键归一），只保留
+# 港/美指数的少量别名，避免 HSI / SPX 这类字母码被「非纯数字 → us」误判。
+# 中文 A 股指数名不在此列：落到会话默认市场（cn 客户端即 cn）。
+_HK_INDEX_ALIASES = frozenset({
+    "hsi", "hsi.index", "hsi.sh", "hsi.sz", "shhsi", "szhsi", "恒生",
+    "恒生指数", "hscei", "hscei.index", "hscei.sh", "hscei.sz", "shhscei",
+    "szhscei", "恒生中国企业指数", "h股指数", "hscgsi", "hscgsi.index",
+    "hscgsi.sh", "hscgsi.sz", "shhscgsi", "szhscgsi", "恒生消费", "hstech",
+    "恒生科技", "恒生科技指数", "hkmsmall", "香港中小", "sphcmshp",
+    "sphcmshp.index", "shsphcmshp", "szsphcmshp",
+})
+_US_INDEX_ALIASES = frozenset({
+    "spx", "s&p500", "sp500", "sp500.index", "sp500.sh", "sp500.sz",
+    "shsp500", "szsp500", "标普", "标普500", "ndx", "ndx.index", "ndx.sh",
+    "ndx.sz", "shndx", "szndx", "纳斯达克100", "dji", "djs", "dji.index",
+    "道指", "道琼斯", ".inx", ".inx.index", ".dji", ".dji.index", ".ndx",
+    ".ndx.index",
+})
+
 
 def _normalize_us(s: str, catalog: "Catalog | None") -> str:
     """美股代码归一：仅在离线代码表能确认时改写，避免误伤真实代码（如 ``O``）。"""
@@ -1163,6 +1182,11 @@ class Client:
             return explicit.strip().lower()
         if sym_value:
             raw_s = str(sym_value).strip()
+            low_s = raw_s.lower()
+            if low_s in _HK_INDEX_ALIASES:
+                return "hk"
+            if low_s in _US_INDEX_ALIASES:
+                return "us"
             if cn_index_code(raw_s):
                 # SH000001 / 000001.SH 等交易所标记的 A 股指数：显式 cn，不能
                 # 落到会话默认市场（美股会话下会把 cn 指数路由到 us 库）。

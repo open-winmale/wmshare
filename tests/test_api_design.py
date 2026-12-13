@@ -205,6 +205,18 @@ def test_cn_index_alias_routes_cn_not_us(cli):
     assert ev["symbol"] == "上证50"
 
 
+def test_hk_us_index_alias_routes_market(cli):
+    """港/美指数别名显式路由市场；中文 A 股指数名回落会话默认 cn。"""
+    cli.call("kline.query_bars", sym="HSI", limit=1)
+    assert last_ev(cli)["market"] == "hk"
+
+    cli.call("kline.query_bars", sym="恒生指数", limit=1)
+    assert last_ev(cli)["market"] == "hk"
+
+    cli.call("kline.query_bars", sym="标普500", limit=1)
+    assert last_ev(cli)["market"] == "us"
+
+
 def test_cn_exchange_index_routes_cn_not_us(cli):
     """SH000001 等交易所标记的 A 股指数：market=cn + 指数键归一（4.37.1 修）。"""
     cli.call("kline.query_bars", sym="SH000001", limit=5)

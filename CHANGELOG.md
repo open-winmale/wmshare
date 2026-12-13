@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.37.4] - 2026-12-13
+
+**补丁：港/美指数别名不再被推成美股**
+
+### Fixed
+
+- `HSI` / `恒生指数` / `标普500` / `SPX` 等港美指数别名：SDK 用一份精简别名表
+  显式路由 `hk` / `us`，不再落进「非纯数字 → us」分支。中文 A 股指数名仍回落
+  会话默认市场（cn 客户端即 cn），由服务端完整别名表解析。
+
 ## [4.37.3] - 2026-12-13
 
 **补丁：中文指数名/别名不再被猜成美股**
