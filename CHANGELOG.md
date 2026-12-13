@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.37.5] - 2026-12-13
+
+**补丁：兼容 Yahoo 沪市后缀 `.SS`**
+
+### Fixed
+
+- `000905.SS` / `000001.SS` / `600519.SS` 等 `.SS` 后缀（Yahoo 沪市写法）
+  此前被当作未知后缀，指数代码会因 `market=us` 报 `MARKET_MISMATCH`。
+  现 `.SS` 等价 `.SH`：指数代码归一为 `*.INDEX`，个股去后缀，市场判定为 `cn`。
+
 ## [4.37.4] - 2026-12-13
 
 **补丁：港/美指数别名不再被推成美股**

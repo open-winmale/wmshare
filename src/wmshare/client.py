@@ -94,7 +94,7 @@ DEFAULT_SYMBOLS = {"cn": "600519", "hk": "00700", "us": "AAPL"}
 
 
 _SYM_PREFIX = re.compile(r"^(?:cn|sh|sz|bj)\.", re.IGNORECASE)
-_SYM_SUFFIX = re.compile(r"\.(?:SH|SZ|BJ)$", re.IGNORECASE)
+_SYM_SUFFIX = re.compile(r"\.(?:SH|SS|SZ|BJ)$", re.IGNORECASE)
 # 不带点的交易所前缀（SH600519 / SZ000001）：A 股常见写法；6 位数字限定，
 # 不会误伤 SHW / SHOP 等美股 ticker。
 _CN_EXCH_CODE_PREFIX = re.compile(r"^(?:sh|sz|bj)(\d{6})$", re.IGNORECASE)

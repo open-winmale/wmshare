@@ -40,7 +40,7 @@ _META_COLS = (
 
 
 _CN_EXCH_CODE = re.compile(r"^(sh|sz|bj)\.?(\d{6})$", re.IGNORECASE)
-_CN_CODE_EXCH = re.compile(r"^(\d{6})\.(sh|sz|bj)$", re.IGNORECASE)
+_CN_CODE_EXCH = re.compile(r"^(\d{6})\.(sh|ss|sz|bj)$", re.IGNORECASE)
 
 
 def cn_index_code(symbol: str) -> str:
@@ -60,6 +60,8 @@ def cn_index_code(symbol: str) -> str:
         if not m:
             return ""
         code, exch = m.group(1), m.group(2).upper()
+        if exch == "SS":
+            exch = "SH"
     if exch == "SH" and code.startswith("000"):
         return code
     if exch == "SZ" and code.startswith("399"):
@@ -80,7 +82,7 @@ def infer_market(symbol: str) -> str:
     if cn_index_code(s):
         return "cn"
     low = s.lower()
-    if low.startswith(("sh.", "sz.", "bj.", "cn.")) or low.endswith((".sh", ".sz", ".bj")):
+    if low.startswith(("sh.", "sz.", "bj.", "cn.")) or low.endswith((".sh", ".ss", ".sz", ".bj")):
         return "cn"
     if low.startswith("hk.") or low.endswith(".hk"):
         return "hk"
