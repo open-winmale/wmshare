@@ -197,6 +197,14 @@ def test_call_normalizes_symbol_everywhere(cli):
     assert 'kline.query_bars("600519", 1)' in ev["xs_lines"][0]
 
 
+def test_cn_index_alias_routes_cn_not_us(cli):
+    """中文指数名/别名不是美股 ticker：market 回落会话默认 cn，交给服务端别名表解析。"""
+    cli.call("kline.query_bars", sym="上证50", limit=1)
+    ev = last_ev(cli)
+    assert ev["market"] == "cn"
+    assert ev["symbol"] == "上证50"
+
+
 def test_cn_exchange_index_routes_cn_not_us(cli):
     """SH000001 等交易所标记的 A 股指数：market=cn + 指数键归一（4.37.1 修）。"""
     cli.call("kline.query_bars", sym="SH000001", limit=5)

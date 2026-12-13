@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.37.3] - 2026-12-13
+
+**补丁：中文指数名/别名不再被猜成美股**
+
+### Fixed
+
+- `kline.query_bars(sym="上证50")` 等中文指数名在 cn 客户端此前被
+  `_resolve_call_market` 的「非纯数字 → us」分支判成美股，网关报
+  `MARKET_MISMATCH`。现非 ASCII 标识符不再猜市场，回落会话默认（cn），
+  由服务端 `index_alias` 解析为 `index.sz50`。
+- 服务端配套：指数标识符兼容扩展到 `index.*` / 短键 / 代码 / 交易所双向写法 /
+  中文名（生成表 `index_alias.generated.xs`）；`indices.*` 入参同步归一。
+
 ## [4.37.2] - 2026-12-13
 
 **补丁：交易所标记的 A 股指数不再误判为美股 / 不再落到同号个股**

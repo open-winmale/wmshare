@@ -1184,6 +1184,10 @@ class Client:
                 low = raw_s.lower()
                 if low.startswith(("index.", "industry.")) or low.endswith(".index"):
                     return None
+                if not s.isascii():
+                    # 中文指数名/别名（上证50 等）由服务端 index_alias 解析；
+                    # 不是美股 ticker，不能猜 us。
+                    return None
                 return "us"
         return None
 

@@ -8,6 +8,15 @@
     <lastBuildDate>Sun, 13 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.37.3 (2026-12-13)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.37.3</link>
+      <guid isPermaLink="false">wmshare:4.37.3</guid>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Fixed
+- `kline.query_bars(sym=&quot;上证50&quot;)` 等中文指数名在 cn 客户端此前被 `_resolve_call_market` 的「非纯数字 → us」分支判成美股，网关报 `MARKET_MISMATCH`。现非 ASCII 标识符不再猜市场，回落会话默认（cn）， 由服务端 `index_alias` 解析为 `index.sz50`。
+- 服务端配套：指数标识符兼容扩展到 `index.*` / 短键 / 代码 / 交易所双向写法 / 中文名（生成表 `index_alias.generated.xs`）；`indices.*` 入参同步归一。</description>
+    </item>
+    <item>
       <title>wmshare 4.37.2 (2026-12-13)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.37.2</link>
       <guid isPermaLink="false">wmshare:4.37.2</guid>
@@ -253,31 +262,6 @@ Fixed
 - **`cli.limitlist.by_symbol(symbol, limit=100)`** — 单票涨跌停/炸板历史： 连板史与封板强度复盘；上限 200（SDK 侧同帽预检，超限抛 `LimitError` 且 零 EC）；门面统一 date 升序。
 - **覆盖期 2020-06-01 起**——上游采集任务同日完成 2020-06 以来逐日回补 （锚点 2020-06-01/2021-06-01/2023-06-01/2025-12-01/2026-12-09 live 探针 全 HIT 后才收编；回补前库内仅有 3 个交易日，「宁缺毋滥」不交付）。
 - 与 `board.limit_pool`（2025-04-15 起、status 枚举参数、streak 连板数）互为 补充：limitlist 独有首末封板时间/炸板次数/封单额/连板统计/行业/双市值， 起点回溯至 2020-06（连板梯队回测/历史涨停统计的可用面）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.29.0 (2026-12-10)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.29.0</link>
-      <guid isPermaLink="false">wmshare:4.29.0</guid>
-      <pubDate>Thu, 10 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **`cli.notice.major_events(symbol, limit=200)`** — 重大事件清单（A 股）： 专业版「舆情公告·重大事件」页同源口径，每行含 `major`（重大事件大类，页签 分组口径）/`event_type`/`specific_event_type`/`level1` 一级内容摘要/ `level2` 二级内容列表/`info_code`；时间锚=NOTICE_DATE。与 `by_category` 的 14 公告类目**不是同一分类体系**（boundary 写明勿混）；部分老票上游清洗档 时点覆盖有限，行数 ≠ 事件全史。上游同批增强：`major` 字段补齐 + limit 服务端下推（消除 LIST 全量回传的读放大）。
-- **`cli.financing.events(symbol, limit=100)`** — 融资事件清单（首发/增发/ 配股/优先股统一事件行，`kind` 区分；金额=元）。专业版「融资分析」页同源 （清洗采样档相邻重复折叠为事件行）。覆盖边界如实声明：采样档对老票/旧 事件时点覆盖有限，行数 ≠ 完整融资史。
-- **`cli.financing.bonds(symbol, limit=100)`** — 债券发行清单（含可转债转股 条款：转股价/转股期；`notice_date` 事件锚）。可转债二级市场面仍走 `cli.cbond`（两域互补不重叠）。
-- **批量指路批：全接口「多票→批量」提示面全覆盖**——生产日志实证 AI 逐票循环 `indicator.metrics`（全市场 ≈5,691 次 / ≈45.6 万 EC，screener 同款 1 次 ≈227 EC）。 DOC_SPEC 64 条边界按批量能力分类统一指路（可批量面 `batch_all(&#x27;&lt;fn&gt;&#x27;, codes)` 句式；statements/etf/futures 等无批量口面诚实标注勿传列表）；22 个组合面 docstring 同步（API.md 正文渲染源自 docstring）；SKILL §4 决策树/AI.md 错误 对照表/GUIDE §2.7 意图表/MCP 九个单票工具描述补批量指路；三处「教逐票」 反模式文案清零（client.py 报错「全市场指标请逐票调用」、gen_api_docs 「没有批量入口」、min_bars「全市场遍历请逐票发起」）。
-- **单票门面传列表响亮拦截**——两类静默隐患变带批量指路的报错：直连 eval 面 （statements 四表/indicator 族/valuation.hist_stats/notice.find/info.profile） 此前把列表 `str()` 进脚本且 `infer_market(list)` 误判 us（损坏请求烧 EC）； 布尔门面（screener.screen_* 8 个、notice.has_buyback/has_reduction、 kline.is_etf）此前把 BatchResult 包成恒 True（静默错值）。守卫 `_require_single_symbol` 在任何网络访问前拦截，11 个单测钉住。
-
-Removed
-- **`segments.region`** → `segments.history(symbol, dimension=&quot;region&quot;, n=1, sampling=&quot;quarter&quot;)`。证据：分地区明细行带 `period/end_date` 期次锚点（本面 参数锁死最新一期，上游实现用 `*_LAST` 快照码族）；本面 clean 口径虽带 `report_sas` 锚，但境内外两桶聚合+同比是 history（per_stock 明细）没有的 衍生口径——**聚合口径随面移除不保留**（拍板知情选择），境内外占比在明细行 按披露名目归桶；近 30 天生产用量 SDK 直调 48 笔（≈1.6 次/日）、EC 均值 341 （318–549，2026-12-10 生产日志 probe）。script 侧 `query_region` 转 internal （snapshot 地区维内部后端，skillhub skill 内部调用不受影响）。
-- **`segments.income`** → `segments.snapshot(symbol)[&quot;income&quot;]`（同口径标签行） 或指标层 `revenue_mix` 指标组。证据：上游 `$INCOME_STRU_*` 是 symbol 快照、 非 SAS-keyed，**源侧无报告期维度**（加时间参数不可能），且本面返回连期次/ 时点锚都没有；近 30 天生产用量 SDK 直调 19 笔（≈0.6 次/日）、EC 均值 207 （201–243）。script 侧 `query_income` 转 internal（snapshot 标签维内部后端）。
-- **MCP**：`wmshare_segments` 移除 region/income 动作（错误信息列现存动作）。
-
-Fixed
-- **`statements.policies` 在原始库隔离后对用户拒绝（4.28.0 引入的回归）**： SDK 曾在客户端拼 `store.find` 直读提取库，服务端隔离 enforce 后该门面被拒 （HTTP 500）。改为 `ARGS` + `xs.call` 转调专业版「会计政策」页读面，门面 签名与返回五键合同不变（600519/000858 双样本对拍验证）。
-- **financing 新面字段契约欠账（随车修，面未发布前改名零破坏）**： `financing.events`/`financing.preshares` boundary 补时点声明（非实时，清洗 采样截面；R4）；`financing.preshares` 裸字段 `price` → `issue_price`（R5； SDK 门面映射上游裸键，`_raw=True` 保留原键，样本已重拍）； `extract_from_scripts` 发布白名单补 `financing`/`limitlist` 两 ns（in_scope 暴露面门禁修复），inventory/metrics/metric_taxonomy 随上游 rev 重生成； 上游 `sys/financing/manifest.json` 同批补档（缺档致干净提取漏域）。
-- **`financing.preshares` 的 `dividend_rate` 量纲修正（上游 ÷100）**：live 终验 探针实锤上游 COUPON_DIVIDEND_RATE 原生百分数（600036 实测 4.81 = 4.81%）， 触发 SDK 量纲守护（声明 [0, 0.2] 小数）诚实拒绝——读面统一 ÷100 出小数 （0.0481）；bonds 的 coupon_ir 经 600585/601398/000002 对照源生已是小数， 不动。
-
-Security
-- **公开面内部实现暴露清零**（红线：对外发布内容不暴露数据库名/表名）： catalog notes/stores、文档与生成物、CHANGELOG/SECURITY/COMPATIBILITY 全部 中性化；BACKLOG 部署细节段脱密；`check_leak` 新增原始库命名前缀禁词防回归。</description>
     </item>
   </channel>
 </rss>
