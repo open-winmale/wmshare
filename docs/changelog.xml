@@ -8,9 +8,9 @@
     <lastBuildDate>Sun, 13 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
-      <title>wmshare 4.37.1 (2026-12-13)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.37.1</link>
-      <guid isPermaLink="false">wmshare:4.37.1</guid>
+      <title>wmshare 4.37.2 (2026-12-13)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.37.2</link>
+      <guid isPermaLink="false">wmshare:4.37.2</guid>
       <pubDate>Sun, 13 Dec 2026 00:00:00 +0800</pubDate>
       <description>Fixed
 - `SH000001` / `000001.SH` / `SZ399001` / `399001.SZ` 等「交易所 + 指数号段」 写法此前被 `infer_market` 按「非纯数字 → us」判成美股，网关读 `body.market=us` 后直接报 `MARKET_MISMATCH: market mismatch for 000001: request=us registry=MARKET_CN`。 现统一识别为 `cn`，并归一到平台指数键 `000001.INDEX` / `399001.INDEX`； `SH600519`、`000001.SZ` 等个股写法不受影响，裸 `000001` 仍按平安银行处理。

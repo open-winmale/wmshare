@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
-## [4.37.1] - 2026-12-13
+## [4.37.2] - 2026-12-13
 
 **补丁：交易所标记的 A 股指数不再误判为美股 / 不再落到同号个股**
 
