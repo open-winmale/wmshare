@@ -5,6 +5,27 @@
 > 本清单由 2026-11-19 消费端盘点产出，均不改现有合同；落地后应在此标记
 > 状态并同步 CHANGELOG 的对应版本段。
 
+## ✅ 公告变更订阅（notice stream）端到端闭环（2026-12-14，test 环境验证）
+
+`NoticePoller`（1.6.0 起）⇄ 网关 `/v1/notice-stream/{poll,read,ack}` ⇄ airflow
+生产端三层全通：winmale `48140b06`/`69f675c6`/`bc34248d`（网关 + 合同文档
+`docs/notice-stream-api.md`，4 处悬空引用销账；reset 把 seq=1 当合法流起点；
+ack 绝对置位支持回拨）+ airflow `8bc79d28`/`79b47da6`（快车道 dataset 伴生
+DAG、水位卡死守卫、`detect_notice_stream_health` 停摆检测、head 只按实际
+插入 seq 推进）。test 环境 `20261214141237-bc34248` 七段 E2E 全过：poll
+（首见 acked=head）/read（含头游标 + 字段白名单）/StreamReset 正负例/ack
+对拍/回拨重放/计费（read 200 EC 固定档带 X-WM-Metering、poll/ack 免费）/
+负例 400·401·405。
+
+**遗留销账条件**：
+1. **prod 开放**：winmale prod（`make install CONFIRM=prod`）与 airflow
+   （`make release`，DAG 文件同步无需重启）各自等用户明示确认；开放当日
+   CHANGELOG 补 Added 段 + SDK 404 降级提示保留至 prod 生效后下版移除。
+2. **快车道时延复测**：`notice.{cn,hk}.stream_publish_fastlane.on_notice`
+   随 airflow release 生效后实测「fastlane 入 raw → poll 可见」分钟级目标。
+3. 既有残影：`head.hk=335 > 实际尾部 317`（首日崩溃-重试产物，单调无害），
+   超过 335 的真实事件自然覆盖，不手工修数。
+
 ## ✅ 已闭环（2026-12-10，4.29.0 同车）：segments.region/income 单期面移除（§3.5 第二例）
 
 用户在文档站发现两面仍无时间参数，追溯定案：4.25.0 收缩批拍板只点名
