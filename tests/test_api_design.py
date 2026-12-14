@@ -133,20 +133,25 @@ def test_call_limit_non_positive_fail_fast(cli):
     assert not [x for x in cli.session.calls if x["url"].endswith("/xs/eval")]
 
 
-def test_call_market_guard_rejects_wrong_market_and_autoroutes_symbolless(cli):
-    """目录 markets 单一源守卫：错市场标的 0 EC 拒绝；无标的跨市场接口自动路由。"""
-    # A 股专属 margin 传港股 00700 → 0 EC 报错（不再静默空表）
-    with pytest.raises(UsageError) as exc:
-        cli.margin.query("00700")
-    assert exc.value.code == "market"
-    # 港股专属 query_profit_forecast 传 A 股 600519 → 0 EC 报错
-    with pytest.raises(UsageError) as exc2:
-        cli.intl.query_profit_forecast("600519")
-    assert exc2.value.code == "market"
+def test_call_market_guard_returns_empty_with_note_and_autoroutes_symbolless(cli):
+    """目录 markets 单一源：错市场标的不发请求，返回空 + last_market_note 提示。"""
+    # A 股专属 margin 传港股 00700 → 空结果 + 提示（不抛、不发请求）
+    with pytest.warns(RuntimeWarning):
+        out = cli.margin.query("00700")
+    assert len(out) == 0
+    assert cli.last_market_note["code"] == "market_unsupported"
+    assert cli.last_market_note["supported_markets"] == ["cn"]
+    assert cli.last_market_note["resolved_market"] == "hk"
+    # 港股专属 query_profit_forecast 传 A 股 600519 → 空结果 + 提示
+    with pytest.warns(RuntimeWarning):
+        out2 = cli.intl.query_profit_forecast("600519")
+    assert len(out2) == 0
+    assert cli.last_market_note["supported_markets"] == ["hk"]
     assert not [x for x in cli.session.calls if x["url"].endswith("/xs/eval")]
     # 无标的美股面在 cn 默认客户端自动路由到 market="us"
     cli.intl.filing_forms()
     assert last_ev(cli)["market"] == "us"
+    assert cli.last_market_note is None
 
 
 def test_date_order_fail_fast_across_range_methods(cli):

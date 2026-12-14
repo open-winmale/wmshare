@@ -2270,7 +2270,7 @@ cli.equity.query_holder10("600519")
 **使用说明**
 
 - 2026-11-29 起为流通口径（上游流通股东报告全史回补）：榜单=流通股东前十、hold_num_ratio=占流通股本比例（小数）；限售控股股东不入榜；出参键不变
-- 仅 A 股：非 cn 客户端调用抛 UsageError(code="market")；港股没有「十大流通股东」同口径数据，主要股东权益披露用 cli.intl.query_shareholders
+- 仅 A 股：非 cn 客户端调用返回空表 + market_note（不发请求、不计 EC）；港股没有「十大流通股东」同口径数据，主要股东权益披露用 cli.intl.query_shareholders
 
 **相关接口**：`cli.equity.query_holder10_history` · `cli.equity.query_holdernum` · `cli.equity.query_holdernum_history`
 

@@ -532,3 +532,27 @@ def test_route_examples_are_executable() -> None:
         kwargs = {k.arg: ast.literal_eval(k.value) for k in call.keywords}
         fn = getattr(FRIENDLY_NAMESPACES[route.domain], route.method)
         inspect.signature(fn).bind(object(), *args, **kwargs)
+
+
+class _MarketNoteFakeClient:
+    market = "cn"
+    last_market_note = {
+        "code": "market_unsupported",
+        "message": "margin.query 只覆盖 cn 数据",
+        "supported_markets": ["cn"],
+        "resolved_market": "hk",
+        "empty": True,
+    }
+
+    def call(self, function: str, **kwargs: Any) -> list[Any]:
+        return []
+
+
+def test_generic_catalog_gateway_surfaces_market_note() -> None:
+    """错市场标的返回空结果时，MCP 信封要把 market_note 一起带给模型。"""
+    rt = MCPRuntime(market="cn")
+    rt._clients = {"cn": _MarketNoteFakeClient()}
+    result = tools.call(rt, "margin.query", {"sym": "00700"}, mode="catalog")
+    assert result["ok"] is True
+    assert result["data"] == []
+    assert result["meta"]["market_note"]["code"] == "market_unsupported"

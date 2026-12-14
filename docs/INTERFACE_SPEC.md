@@ -115,7 +115,7 @@
 5. **三市场对称标的归一与市场路由单一源**：
    - 标的归一在发请求与市场推断前统一完成，覆盖常见写法（A 股 6 位裸码去 `cn./sh./sz./bj.` 与 `.SH/.SZ/.BJ`；港股 5 位前导补零去 `hk./.HK`；美股大小写与 `.`/下划线口径一致）；
    - 市场解析优先级固定：`显式参数 market= > 标的形态推断（排除 index./industry./*.INDEX 等选择器键，不把它们误判为美股字母码） > 会话默认`；解析结果必须同步传入单位层（防止港/美股或指数误按 A 股手→股乘 100）；
-   - 目录 YAML 的 `markets` 声明即运行时市场守卫依据：调用单市场专属接口传入不支持市场标的时，必须前置抛 `UsageError(code="market")` 并给出替代指引，**禁止静默返回空表**；
+   - 目录 YAML 的 `markets` 声明即运行时数据面依据：调用单市场专属接口传入不支持市场标的时，前置返回**空结果 + 提示**（不发请求、不计 EC）：Python `warnings.warn` + `client.last_market_note`，MCP `meta.market_note`（`code="market_unsupported"`）；提示必须给出替代接口/市场，**禁止无提示的静默空表**；
    - **SDK 与 MCP 复用同一套市场推断与归一函数**，不得出现 SDK 自动推断成功而 MCP 报错的分裂行为。
 6. **服务端脚本参数排雷**：
    - 服务端脚本参数名禁止撞平台预绑定变量（如 `industry`、`symbol`），不可改名的历史入口须做类型守卫；
@@ -482,7 +482,7 @@ schema 见 [../src/wmshare/_catalog/schema/domain.schema.json](../src/wmshare/_c
 - [ ] 路线 A：域 YAML 过 schema、`units`/`ranges`/`checks` 非空、`markets`/`type`/`ranges` 实测齐备、无重复键、域 `version` 已 bump、偏离单位入 `units.yaml`
 - [ ] 路线 B：`COMPOSITE_METHODS` 登记 + 护栏 6 本地数值守护 + `docs/API.md` 同提交重生成
 - [ ] 路线 C：MCP 工具数/枚举等值/预算同步；CLI entry point + 子 parser `default=SUPPRESS`
-- [ ] 标的归一与市场路由在 SDK / MCP 同源，目录门面透传 `_raw`/`_units`/`_fields`，非支持市场前置报 `UsageError(code="market")`
+- [ ] 标的归一与市场路由在 SDK / MCP 同源，目录门面透传 `_raw`/`_units`/`_fields`，非支持市场返回空结果 + `market_note`（不发请求）
 - [ ] 生产冷热 EC probe 实测完成，`estimate_cost` 如实更新（无实测填 `None`）并入 `tools/audit_ec.py`
 
 #### 阶段 4：六层闭环测试

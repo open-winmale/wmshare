@@ -669,6 +669,8 @@ class Client:
         # 单次 eval 超过阈值的消耗在响应里直接提示（网关经 meta.metering 回传）。
         self.ec_warn_threshold = ec_warn_threshold
         self.last_ec_cost: int | None = None  # 最近一次成功 eval 的 EC 消耗
+        # 最近一次因「函数只覆盖某市场」而返回空结果时的说明（成功返回 None）。
+        self.last_market_note: dict[str, Any] | None = None
         self._validate = validate  # False=关闭单位量级/不变量校验（换算仍执行）
         if not validate:
             # 构造期只提示一次：这是全局开关，调用期反复告警会淹没日志。
@@ -1215,6 +1217,56 @@ class Client:
                 return "us"
         return None
 
+    # 返回形状 → 空结果的零值。目录 shape.kind 以 array/object/scalar 为主，
+    # 个别接口写 map/list；未知按标量 None 处理。
+    _EMPTY_ARRAY_KINDS = ("array", "list", "dataframe", "timeseries")
+    _EMPTY_OBJECT_KINDS = ("object", "map", "dict")
+
+    def _empty_unsupported_market(self, name: str, fn: dict,
+                                  allowed: list[str] | tuple[str, ...],
+                                  resolved: str, symbol: str) -> Any:
+        """函数只覆盖某市场时的「空结果 + 提示」：不发起请求、不计 EC。
+
+        以前这里直接抛 UsageError(code="market")，调用方为了问一句"AAPL 的
+        A 股股东增减持"要自己判断市场；现在按目录声明的返回形状给空值，
+        并通过 warnings + ``last_market_note``（MCP meta.market_note）提示。
+        """
+        allowed_list = [str(m) for m in allowed]
+        message = (
+            f"{name} 只覆盖 {'/'.join(allowed_list)} 数据；本次标的 {symbol} "
+            f"属于 {resolved}，已返回空结果（未发请求、未计 EC）。"
+            f"需要 {resolved} 数据请改用对应市场接口，或把标的换成 "
+            f"{'/'.join(allowed_list)} 证券。")
+        note = {
+            "code": "market_unsupported",
+            "message": message,
+            "function": name,
+            "symbol": symbol,
+            "resolved_market": resolved,
+            "supported_markets": allowed_list,
+            "empty": True,
+        }
+        self.last_market_note = note
+        warnings.warn(message, RuntimeWarning, stacklevel=3)
+        returns = fn.get("returns") or {}
+        shape = returns.get("shape") or {}
+        kind = str(shape.get("kind") or "").lower()
+        if kind in self._EMPTY_ARRAY_KINDS:
+            return []
+        if kind in self._EMPTY_OBJECT_KINDS:
+            return {}
+        # L1 精简条目没有 shape，只有 desc 首词（ARR · / MAP · / int · …）。
+        head = str(returns.get("desc") or "").strip().upper()
+        if head.startswith(("ARR", "LIST", "DF", "DATAFRAME", "TIMESERIES")):
+            return []
+        if head.startswith(("MAP", "DICT", "OBJECT")):
+            return {}
+        if head.startswith(("INT", "FLOAT", "DOUBLE", "NUMBER", "DECIMAL",
+                            "STRING", "BOOL", "SCALAR", "NULL")):
+            return None
+        # 数据域单票/榜单接口以行数组为主；未知形状按空数组返回。
+        return []
+
     def _resolve_function(self, name: str) -> dict:
         """目录函数查找；把「指标码当函数名」「组合门面名当 cli.call 名」两类
         误用补成可执行的指引。"""
@@ -1454,6 +1506,7 @@ class Client:
         if _units not in ("base", "native"):
             raise UsageError('_units 只支持 "base"（默认，换算基础单位）或 "native"（脚本原值）',
                              code="units")
+        self.last_market_note = None
         _normalize_field_list(_fields)  # 早失败：格式错误在发请求前就报
         fn = self._resolve_function(name)
         params = fn.get("params") or self.catalog.inventory_params(name)
@@ -1494,7 +1547,8 @@ class Client:
         # - internal L1 辅助函数无市场绑定，跳过；
         # - 无标的参数且未显式传 market= 时（如 intl.holdings13f_roster/filing_forms），
         #   若会话默认市场不在函数允许集合，自动路由到函数首个允许市场（免建多市场客户端）；
-        # - 其余情形（错市场标的或显式传了不支持的 market=）前置抛 UsageError(code="market")。
+        # - 其余情形（错市场标的或显式传了不支持的 market=）返回空结果 + 提示，
+        #   不发请求、不计 EC（见 _empty_unsupported_market）。
         allowed_markets = None if fn.get("internal") else fn.get("markets")
         explicit_mkt = kwargs.get("market")
         has_explicit_mkt = isinstance(explicit_mkt, str) and bool(explicit_mkt.strip())
@@ -1504,11 +1558,9 @@ class Client:
                     mkt = allowed_markets[0]
             effective_market = (mkt or str(self.market or "cn")).lower()
             if effective_market not in allowed_markets:
-                raise UsageError(
-                    f"{name} 仅支持市场 {'/'.join(allowed_markets)}，"
-                    f"当前解析为 {effective_market}（标的 {sym_value or symbol}）；"
-                    "请切换对应市场标的或改用对应市场接口",
-                    code="market")
+                return self._empty_unsupported_market(
+                    name, fn, allowed_markets, effective_market,
+                    sym_value or symbol)
         if mkt is not None:
             # 锚点跟随本次市场：eval 内按 market 归一锚点、网关按 (symbol, market)
             # 对注册表校验——会话默认锚（如 cn=600519）撞 hk/us 求值必 MARKET_MISMATCH。

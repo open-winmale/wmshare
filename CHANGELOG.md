@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.37.7] - 2026-12-14
+
+**补丁：错市场调用改为「空结果 + 提示」**
+
+### Changed
+
+- 目录函数在"函数只覆盖某市场 + 标的属于另一个市场"时不再抛 `UsageError(code="market")`：
+  按目录声明的返回形状返回空值（ARR→`[]`、MAP→`{}`、标量→`None`），不发请求、不计 EC。
+  Python 侧仍 `warnings.warn`，并把说明写入 `client.last_market_note`；
+  MCP 信封带 `meta.market_note`（`code="market_unsupported"`）。
+  例如 `holdertrade.by_symbol("AAPL")` 返回空表并提示"A 股专属数据"。
+- 跨市场标的（cn 会话查 AAPL / us 会话查 600519）仍按代码形态自动路由；
+  错市场只影响"该函数根本没有这个市场的数据"，不影响单标的求值。
+
 ## [4.37.6] - 2026-12-14
 
 **补丁：宏观指标码不再被当成证券游标**

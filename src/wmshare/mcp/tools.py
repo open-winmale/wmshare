@@ -618,9 +618,13 @@ def call(
                 f"{target} 单次消耗 {ec_cost} EC，超过 MCP 单次上限 "
                 f"{runtime.max_ec_per_call}；请缩小范围或改用本地 SDK",
                 code="ec_budget")
-        return success(runtime, data, output=output, max_rows=max_rows,
-                       target=str(target), mode=mode, raw=raw, units=units,
-                       market=selected_market, ec_cost=ec_cost)
+        note = getattr(cli, "last_market_note", None)
+        meta: dict[str, Any] = dict(
+            target=str(target), mode=mode, raw=raw, units=units,
+            market=selected_market, ec_cost=ec_cost)
+        if note:
+            meta["market_note"] = note
+        return success(runtime, data, output=output, max_rows=max_rows, **meta)
     if mode == "cost":
         # 2.0 计费透明度：调用前预估 EC 区间（估算值；不发起取数请求）。
         est = runtime.client(market).cost_estimate(str(target), **args)
@@ -640,12 +644,16 @@ def call(
     unknown = sorted(set(args) - allowed)
     if unknown:
         raise ValueError(f"未知参数 {unknown}；目录合同参数为 {sorted(allowed)}")
-    data = runtime.client(market).call(
+    cli = runtime.client(market)
+    data = cli.call(
         str(target), _raw=raw, _units=units, **args
     )
-    return success(runtime, data, output=output, max_rows=max_rows,
-                   target=str(target), mode=mode, raw=raw, units=units,
-                   market=selected_market)
+    note = getattr(cli, "last_market_note", None)
+    meta = dict(target=str(target), mode=mode, raw=raw, units=units,
+                market=selected_market)
+    if note:
+        meta["market_note"] = note
+    return success(runtime, data, output=output, max_rows=max_rows, **meta)
 
 
 
