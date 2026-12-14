@@ -50,7 +50,7 @@ _MARKET_SYMBOL = {"cn": "600519", "hk": "00700", "us": "AAPL"}
 
 def _sample_for_fn(fn: dict, name: str, typ: str):
     markets = fn.get("markets") or ["cn"]
-    if name in ("symbol", "sym", "stk"):
+    if name in ("symbol", "sym", "stk", "stock_code"):
         return _MARKET_SYMBOL.get(markets[0], "600519")
     if name == "market":
         return markets[0]
