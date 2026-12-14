@@ -38514,7 +38514,7 @@
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
-              "symbol": "$CPI",
+              "symbol": "600519",
               "xs_lines": [
                 "return macro.query(\"$CPI\", 6)"
               ],
@@ -38758,7 +38758,7 @@
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
-              "symbol": "$CPI",
+              "symbol": "600519",
               "xs_lines": [
                 "return macro.asof(\"$CPI\")"
               ],
@@ -38828,7 +38828,7 @@
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
-              "symbol": "$GDP",
+              "symbol": "600519",
               "xs_lines": [
                 "return macro.spots(\"$GDP\", 4)"
               ],
@@ -38896,7 +38896,7 @@
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
-              "symbol": "$GDP",
+              "symbol": "600519",
               "xs_lines": [
                 "return macro.sampling_of(\"$GDP\")"
               ],

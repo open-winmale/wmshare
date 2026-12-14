@@ -159,32 +159,45 @@ def test_apply_rolls_table_and_as_of_on_minor_bump(tree, capsys):
     import re
 
     mod, root = tree
-    _replace(root / SOURCES["INIT"], '__version__ = "4.37.5"', '__version__ = "4.38.0"')
-    rc = mod.main(["--apply"])  # 其余五处仍是 4.37.5 → 整体校验返回 1 属预期
+    cur = re.search(r'__version__\s*=\s*"([^"]+)"',
+                    (root / SOURCES["INIT"]).read_text(encoding="utf-8")).group(1)
+    major, minor, _ = cur.split(".")
+    next_minor = f"{major}.{int(minor) + 1}"
+    prev_minor = f"{major}.{minor}"
+    older_minor = f"{major}.{int(minor) - 1}"
+    _replace(root / SOURCES["INIT"], f'__version__ = "{cur}"', f'__version__ = "{next_minor}.0"')
+    rc = mod.main(["--apply"])  # 其余五处仍是旧版本 → 整体校验返回 1 属预期
     out = capsys.readouterr().out
-    assert rc in (0, 1) and "对齐基准窗口 ✅ 4.38.x / 4.37.x" in out
-    assert "对齐基准窗口 ✅ 4.38.x / 4.37.x" in out
-    assert "as_of `4.38.0`" in out
+    assert rc in (0, 1) and f"对齐基准窗口 ✅ {next_minor}.x / {prev_minor}.x" in out
+    assert f"对齐基准窗口 ✅ {next_minor}.x / {prev_minor}.x" in out
+    assert f"as_of `{next_minor}.0`" in out
 
     sec = (root / SOURCES["SECURITY"]).read_text(encoding="utf-8")
-    assert "| 4.38.x  | ✅（当前 minor 线） |" in sec
-    assert "| 4.37.x  | ✅（上一 minor 线） |" in sec
+    assert f"| {next_minor}.x  | ✅（当前 minor 线） |" in sec
+    assert f"| {prev_minor}.x  | ✅（上一 minor 线） |" in sec
     # 旧上一线（过期窗口标注）降级 ❌；手工「更早」档与兜底行原样保留
-    assert "| 4.36.x  | ❌（更早 minor 线，请升级到当前线） |" in sec
-    assert "| 4.36.x  | ✅" not in sec
+    assert f"| {older_minor}.x  | ❌（更早 minor 线，请升级到当前线） |" in sec
+    assert f"| {older_minor}.x  | ✅" not in sec
     assert "| 4.34.x  | ✅（更早，安全修复仅关键项） |" in sec
     assert "| 4.21.x 及更早 |" in sec and "| 其余旧版本 |" in sec
-    assert re.search(r"Last reviewed: \d{4}-\d{2}-\d{2}（as_of `4\.38\.0`）", sec)
+    assert re.search(rf"Last reviewed: \d{{4}}-\d{{2}}-\d{{2}}（as_of `{re.escape(next_minor)}\.0`）", sec)
 
 
 def test_apply_patch_bump_only_touches_as_of(tree, capsys):
     """patch 前进：表体不动，仅 as_of/日期推进。"""
+    import re
+
     mod, root = tree
-    before_table = "| 4.37.x  | ✅（当前 minor 线） |"
-    _replace(root / SOURCES["INIT"], '__version__ = "4.37.5"', '__version__ = "4.37.6"')
+    cur = re.search(r'__version__\s*=\s*"([^"]+)"',
+                    (root / SOURCES["INIT"]).read_text(encoding="utf-8")).group(1)
+    major, minor, patch = cur.split(".")
+    next_patch = f"{major}.{minor}.{int(patch) + 1}"
+    prev_minor = f"{major}.{minor}"
+    before_table = f"| {prev_minor}.x  | ✅（当前 minor 线） |"
+    _replace(root / SOURCES["INIT"], f'__version__ = "{cur}"', f'__version__ = "{next_patch}"')
     rc = mod.main(["--apply"])  # 其余五处未动 → 返回 1 属预期；apply 只管 SECURITY 腿
     out = capsys.readouterr().out
-    assert rc in (0, 1) and "支持版本表" not in out and "as_of `4.37.6`" in out
+    assert rc in (0, 1) and "支持版本表" not in out and f"as_of `{next_patch}`" in out
     assert before_table in (root / SOURCES["SECURITY"]).read_text(encoding="utf-8")
 
 

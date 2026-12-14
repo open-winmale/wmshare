@@ -823,3 +823,11 @@ def test_statements_both_single_window_and_key_normalization(cli):
     # annual 键=纯年份不受影响
     assert "2024" in out["annual"].iloc[0]["vals"]
 
+
+
+def test_macro_code_is_not_a_security_cursor(cli):
+    """macro.code 是宏观指标码，不能当证券游标：PMI 与美股代码同名也不能送 symbol=PMI。"""
+    cli.macro.query("PMI", 8)
+    body = cli.session.calls[-1]["json"]
+    assert body["market"] == "cn"
+    assert body["symbol"] == "600519"

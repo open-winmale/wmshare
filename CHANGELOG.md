@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.37.6] - 2026-12-14
+
+**补丁：宏观指标码不再被当成证券游标**
+
+### Fixed
+
+- `macro.query("PMI")` / `macro.asof` 等宏观指标码：`code` 参数此前被当作证券代码
+  送进请求游标，`PMI` 恰好与美股代码同名时会被路由到美股注册表，报
+  `MARKET_MISMATCH`（或把 CN 口径的 $PMI 查成美股空序列）。现在 `macro` 域的
+  `code` 只作为目录参数下发，游标保持会话默认锚点。
+
+### Changed
+
+- 跨市场调用不再依赖「请求 market 与标的一致」：网关已改为按标的注册表市场开
+  求值上下文（cn 会话查 AAPL、us 会话查 600519 均可），SDK 侧的代码形态推断
+  保持不变；`index.hs300` 等选择器键跨市场也能落到正确市场。
+
 ## [4.37.5] - 2026-12-13
 
 **补丁：兼容 Yahoo 沪市后缀 `.SS`**

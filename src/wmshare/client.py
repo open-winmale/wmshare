@@ -1269,9 +1269,20 @@ class Client:
     # normalize_symbol 会把它拼上 .SGE 再转大写（AU99.99.SGE），查不到任何行。
     # 这些域的 code 原样下发，归一由脚本侧 gold.norm_code 负责（只剥前后缀）。
     RAW_SYMBOL_NAMESPACES = frozenset({"gold"})
+    # 这些域的参数名叫 code，但它不是证券代码，不能拿来当游标/路由市场：
+    # macro 的 code 是宏观指标码（$PMI / PMI），恰好与美股代码 PMI 同名时
+    # 会被送去美股注册表 → 400 MARKET_MISMATCH，或把 CN PMI 查成美股空序列。
+    NON_SECURITY_CODE_NAMESPACES = frozenset({"macro"})
     # 通用别名 → 函数实际参数名：用户按目录习惯写 symbol= / sym= 时自动落到该
     # 函数的真实标的名（cbond.of_stock 叫 stk、cbond.call_hits 叫 code）。
     SYMBOL_ALIASES = ("symbol", "sym")
+
+    def _is_symbol_param(self, name: str, param: dict) -> bool:
+        """参数是否参与标的识别；macro.code 这类指标码不参与。"""
+        if param["name"] not in self.SYMBOL_PARAMS:
+            return False
+        ns = name.split(".", 1)[0]
+        return not (param["name"] == "code" and ns in self.NON_SECURITY_CODE_NAMESPACES)
 
     def _resolve_symbol_alias(self, name: str, params: list[dict],
                               kwargs: dict[str, Any]) -> dict[str, Any]:
@@ -1473,7 +1484,7 @@ class Client:
         symbol = DEFAULT_SYMBOLS.get(str(self.market or "cn").lower(), "600519")
         sym_value = None
         for p in params:
-            if (p["name"] in kwargs and p["name"] in self.SYMBOL_PARAMS
+            if (self._is_symbol_param(name, p) and p["name"] in kwargs
                     and str(kwargs[p["name"]] or "").strip()):
                 sym_value = str(kwargs[p["name"]])
                 symbol = self._canon_symbol(sym_value)

@@ -5,8 +5,19 @@
     <link>https://github.com/open-winmale/wmshare</link>
     <description>wmshare 版本变更与接口弃用公告（由 CHANGELOG.md 生成）</description>
     <language>zh-CN</language>
-    <lastBuildDate>Sun, 13 Dec 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>wmshare 4.37.6 (2026-12-14)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.37.6</link>
+      <guid isPermaLink="false">wmshare:4.37.6</guid>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Changed
+- 跨市场调用不再依赖「请求 market 与标的一致」：网关已改为按标的注册表市场开 求值上下文（cn 会话查 AAPL、us 会话查 600519 均可），SDK 侧的代码形态推断 保持不变；`index.hs300` 等选择器键跨市场也能落到正确市场。
+
+Fixed
+- `macro.query(&quot;PMI&quot;)` / `macro.asof` 等宏观指标码：`code` 参数此前被当作证券代码 送进请求游标，`PMI` 恰好与美股代码同名时会被路由到美股注册表，报 `MARKET_MISMATCH`（或把 CN 口径的 $PMI 查成美股空序列）。现在 `macro` 域的 `code` 只作为目录参数下发，游标保持会话默认锚点。</description>
+    </item>
     <item>
       <title>wmshare 4.37.5 (2026-12-13)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.37.5</link>
@@ -246,14 +257,6 @@ Removed
 Fixed
 - **在线测试覆盖：8 个「不支持测试」面 → 0**（用户口径「所有接口都应该支持测试」）。 三档分流：① **多步顺序回放**（`stocks.limit_price_history` 2 步定步数面）； ② **本机计算面诚实标注**（`cbond.daily/article/figures/report`、`backtest.run` ——eval 次数随数据变化或含本地出图，`test=null` + `test_note` 说明原因 + 可复制示例）；③ **离线静态期望**（`statements.note_codes`、`statements.fields`, `test.kind=&quot;offline&quot;`，0 EC 直接展示前 5 行实际值）。开放平台 `InterfaceTestPanel` 支持 `steps` 顺序 POST 分栏展示、`test_note` 渲染与离线表； `test_api_pack_contract` 新增全量闸——成页接口不允许 test/test_note/example 三空。
 - **站点页面内导航滚走即消失**（用户第 7 条）：根因是栏 wrapper 被父级 `items-start` 压成内容高度（sticky 的包含块塌缩），CSS `.app-sticky-aside` 的 `align-self: start` 同病。三处栏 wrapper 与 CSS 全部改为 `stretch`， `ApiDocsSidebar`/`ApiDocsPage`/`DocsPage`/`DocsAnchor` 右侧目录滚动到底仍可见。</description>
-    </item>
-    <item>
-      <title>wmshare 4.31.1 (2026-12-10)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.31.1</link>
-      <guid isPermaLink="false">wmshare:4.31.1</guid>
-      <pubDate>Thu, 10 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Fixed
-- `cli.statements.indicators()` 的平台脚本参数改为单数 `indicator`；4.31.0 把 API 复数名直接透传，命中 `statement must be income|balance|cashflow|indicator`。 新增 `test_statements_translation` 断言，避免复数名再次回流。</description>
     </item>
   </channel>
 </rss>
