@@ -46,7 +46,7 @@ from wmshare._cost_models import (  # noqa: F401
 )
 from wmshare._credentials import DEFAULT_CREDENTIAL_PATH, read_credentials_file
 from wmshare._endpoints import validate_base_url
-from wmshare._stmt_xs import infer_market
+from wmshare._stmt_xs import cn_index_code, infer_market
 from wmshare.catalog import Catalog, load
 from wmshare.errors import (
     APPID_GUIDANCE,
@@ -94,7 +94,10 @@ DEFAULT_SYMBOLS = {"cn": "600519", "hk": "00700", "us": "AAPL"}
 
 
 _SYM_PREFIX = re.compile(r"^(?:cn|sh|sz|bj)\.", re.IGNORECASE)
-_SYM_SUFFIX = re.compile(r"\.(?:SH|SZ|BJ)$", re.IGNORECASE)
+_SYM_SUFFIX = re.compile(r"\.(?:SH|SS|SZ|BJ)$", re.IGNORECASE)
+# 不带点的交易所前缀（SH600519 / SZ000001）：A 股常见写法；6 位数字限定，
+# 不会误伤 SHW / SHOP 等美股 ticker。
+_CN_EXCH_CODE_PREFIX = re.compile(r"^(?:sh|sz|bj)(\d{6})$", re.IGNORECASE)
 _HK_PREFIX = re.compile(r"^hk\.", re.IGNORECASE)
 _HK_SUFFIX = re.compile(r"\.HK$", re.IGNORECASE)
 _US_PREFIX = re.compile(r"^us\.", re.IGNORECASE)
@@ -104,6 +107,25 @@ _US_PREFIX = re.compile(r"^us\.", re.IGNORECASE)
 # _LAST 族 500、分位族静默返 0（2026-10-30 实测 AAPL.O；AAPL 正常）。
 _US_EXCH_SUFFIX = re.compile(r"^(?P<base>[A-Z][A-Z0-9]*)[.\-](?:O|N|A|K|P|OQ|NQ|US)$")
 _US_CLASS_SEP = re.compile(r"^(?P<base>[A-Z][A-Z0-9]*)[.\-](?P<cls>[A-Z])$")
+
+# 指数别名 → 市场：SDK 不携带完整 index_alias 表（服务端负责键归一），只保留
+# 港/美指数的少量别名，避免 HSI / SPX 这类字母码被「非纯数字 → us」误判。
+# 中文 A 股指数名不在此列：落到会话默认市场（cn 客户端即 cn）。
+_HK_INDEX_ALIASES = frozenset({
+    "hsi", "hsi.index", "hsi.sh", "hsi.sz", "shhsi", "szhsi", "恒生",
+    "恒生指数", "hscei", "hscei.index", "hscei.sh", "hscei.sz", "shhscei",
+    "szhscei", "恒生中国企业指数", "h股指数", "hscgsi", "hscgsi.index",
+    "hscgsi.sh", "hscgsi.sz", "shhscgsi", "szhscgsi", "恒生消费", "hstech",
+    "恒生科技", "恒生科技指数", "hkmsmall", "香港中小", "sphcmshp",
+    "sphcmshp.index", "shsphcmshp", "szsphcmshp",
+})
+_US_INDEX_ALIASES = frozenset({
+    "spx", "s&p500", "sp500", "sp500.index", "sp500.sh", "sp500.sz",
+    "shsp500", "szsp500", "标普", "标普500", "ndx", "ndx.index", "ndx.sh",
+    "ndx.sz", "shndx", "szndx", "纳斯达克100", "dji", "djs", "dji.index",
+    "道指", "道琼斯", ".inx", ".inx.index", ".dji", ".dji.index", ".ndx",
+    ".ndx.index",
+})
 
 
 def _normalize_us(s: str, catalog: "Catalog | None") -> str:
@@ -132,13 +154,23 @@ def _normalize_us(s: str, catalog: "Catalog | None") -> str:
 def normalize_symbol(symbol: str, *, market: str | None = None,
                      catalog: "Catalog | None" = None) -> str:
     """三市场对称标的代码归一：
-    - A 股：去 ``cn./sh./sz./bj.`` 前缀与 ``.SH/.SZ/.BJ`` 后缀；
+    - A 股：去 ``cn./sh./sz./bj.`` 前缀与 ``.SH/.SZ/.BJ`` 后缀；交易所标记的
+      指数写法（``SH000001`` / ``000001.SH`` / ``SZ399001``）归一为
+      ``{code}.INDEX``，避免被当成同号个股（``000001`` = 平安银行）；
     - 港股：去 ``hk.`` 前缀与 ``.HK`` 后缀，港股语境或显式 HK 标记下 1–4 位数字左补零至 5 位（``700.HK``/``hk.700`` → ``00700``）；
     - 美股：去 ``us.`` 前缀，在 ``market="us"`` 或显式美股后缀/类别写法下按代码表消解（``AAPL.O`` → ``AAPL``、``BRK.B``/``BRK-B`` → ``BRK_B``）。
 
-    例：``sh.600519.SH`` → ``600519``；``00700.HK`` → ``00700``；``aapl`` → ``AAPL``。
+    例：``sh.600519.SH`` → ``600519``；``00700.HK`` → ``00700``；``aapl`` → ``AAPL``；
+    ``SH000001`` → ``000001.INDEX``。
     """
     s = str(symbol).strip()
+    idx = cn_index_code(s)
+    if idx:
+        # 000300.INDEX 是停更的旧爬虫档；平台新鲜键是 399300.INDEX（见 index_quote.store_symbol）。
+        return ("399300" if idx == "000300" else idx) + ".INDEX"
+    m = _CN_EXCH_CODE_PREFIX.match(s)
+    if m:
+        return m.group(1)
     is_hk_explicit = bool(_HK_PREFIX.match(s) or _HK_SUFFIX.search(s))
     is_us_explicit = bool(_US_PREFIX.match(s))
     s = _SYM_PREFIX.sub("", s)
@@ -1150,6 +1182,15 @@ class Client:
             return explicit.strip().lower()
         if sym_value:
             raw_s = str(sym_value).strip()
+            low_s = raw_s.lower()
+            if low_s in _HK_INDEX_ALIASES:
+                return "hk"
+            if low_s in _US_INDEX_ALIASES:
+                return "us"
+            if cn_index_code(raw_s):
+                # SH000001 / 000001.SH 等交易所标记的 A 股指数：显式 cn，不能
+                # 落到会话默认市场（美股会话下会把 cn 指数路由到 us 库）。
+                return "cn"
             if _HK_PREFIX.match(raw_s) or _HK_SUFFIX.search(raw_s):
                 return "hk"
             if _US_PREFIX.match(raw_s):
@@ -1166,6 +1207,10 @@ class Client:
                 # （2026-12-03 生产实证）。
                 low = raw_s.lower()
                 if low.startswith(("index.", "industry.")) or low.endswith(".index"):
+                    return None
+                if not s.isascii():
+                    # 中文指数名/别名（上证50 等）由服务端 index_alias 解析；
+                    # 不是美股 ticker，不能猜 us。
                     return None
                 return "us"
         return None
