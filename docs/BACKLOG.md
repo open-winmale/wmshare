@@ -18,13 +18,17 @@ DAG、水位卡死守卫、`detect_notice_stream_health` 停摆检测、head 只
 负例 400·401·405。
 
 **遗留销账条件**：
-1. **prod 开放**：winmale prod（`make install CONFIRM=prod`）与 airflow
-   （`make release`，DAG 文件同步无需重启）各自等用户明示确认；开放当日
-   CHANGELOG 补 Added 段 + SDK 404 降级提示保留至 prod 生效后下版移除。
-2. **快车道时延复测**：`notice.{cn,hk}.stream_publish_fastlane.on_notice`
-   随 airflow release 生效后实测「fastlane 入 raw → poll 可见」分钟级目标。
-3. 既有残影：`head.hk=335 > 实际尾部 317`（首日崩溃-重试产物，单调无害），
-   超过 335 的真实事件自然覆盖，不手工修数。
+1. **prod 开放**（✅ 2026-12-14 当日完成：winmale prod 随 `20261214144204-9967e1d`
+   上线——该构建包含网关全部提交；airflow `make release` `79b47da6` 同日上线。
+   prod 实证：poll/read 真连、盘后公告潮 644 条真实入流（cn head 343→995 跟随
+   真实插入）、防虚推修复生效（eid 重复重扫批 head 冻结不再冲高）、快车道
+   dataset 触发两连跑 success（15:35:34/15:44:06，单轮 ≈3s——端到端秒级，
+   15m cron 退居兜底）。CHANGELOG Added 段随下个 wmshare 版本补（版本线
+   并发会话持有，避免撞车；现网 SDK≤4.37.5 即可用——404 降级提示只在端点
+   缺失时触发，prod 开放后自然不再出现）。
+2. ~~快车道时延复测~~ ✅（见上，秒级实测）。
+3. 既有残影：`head.hk=344`（首日崩溃-重试产物，单调无害），真实 hk 事件越过
+   即自然覆盖，不手工修数。
 
 ## ✅ 已闭环（2026-12-10，4.29.0 同车）：segments.region/income 单期面移除（§3.5 第二例）
 
