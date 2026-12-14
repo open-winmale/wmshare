@@ -8,6 +8,15 @@
     <lastBuildDate>Mon, 14 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.37.8 (2026-12-14)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.37.8</link>
+      <guid isPermaLink="false">wmshare:4.37.8</guid>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Fixed
+- 此前只有 `kline.` / `notice.` / `intl.` 域把字母代码推断为美股，其余域（如 `holdertrade.by_symbol(&quot;AAPL&quot;)`）会以会话市场 `cn` 发出请求，绕过 `markets` 空结果提示，表现为&quot;无提示空表&quot;。
+- 现在除 `macro` / `gold` / `futures` / `cbond`（code 分别是指标码、品种码、 合约码、债券码）外，字母标的都按证券代码推断市场；配合 4.37.7 的空结果 + `market_note`，`holdertrade.by_symbol(&quot;AAPL&quot;)` 会返回空表并明确提示&quot;A 股专属&quot;。</description>
+    </item>
+    <item>
       <title>wmshare 4.37.7 (2026-12-14)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.37.7</link>
       <guid isPermaLink="false">wmshare:4.37.7</guid>
@@ -228,17 +237,6 @@ Changed
       <description>Fixed
 - **`statements.balance/income/cashflow/indicators` 文档仍写旧行为**：方法 docstring 的「cn: 同名／科目映射由消费侧负责」与 4.32.0 起的实际行为矛盾 （SDK 门面已用注册表把 `cn` 替换为真中文名，未登记科目保持键名回显）； 行说明补 `cn` 列（`k=科目原文，cn=中文名，vals=各期值`），未命中反查指引 指向 `statements.fields`。
 - **类文档过期架构描述**：「一次 ``store.query`` 窗口批量取回」已不成立 （4.31.1 合并后 statements 改道平台读取脚本 `sys/statements/read.xs`， SDK 不再外发 `store.query`）；「不知道英文键怎么办」三条路的版本归属 4.31.0 → 4.32.0，并注明不经 SDK 的直连调用（官网测试面板/直连 API） 看到的是服务端键名回显。`_stmt_xs` 模块头与 `statements_fields.yaml` 头注释同步。</description>
-    </item>
-    <item>
-      <title>wmshare 4.32.1 (2026-12-10)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.32.1</link>
-      <guid isPermaLink="false">wmshare:4.32.1</guid>
-      <pubDate>Thu, 10 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Changed
-- **`margin.leverage` measured 成本档入包**（实测 2026-12-10 live 600900： 20 行 9,908 EC / 60 行 18,831 EC ≈ 每行 223 + 固定底价；成本主体是分母侧 日频网格 `$MV_FREE` 逐日对齐，非两融行数）。从 `_COST_NONE_DEBT` 出账， 新增 `test_margin_leverage_measured_tiers_scale_with_days` 守住「随 days 缩放」。 样本同批拍摄（`api_pack_samples` 286/286）。
-
-Fixed
-- **`statements.balance/income/cashflow/indicators` 的 `cn` 列未替换成中文名**： 4.32.0 引入的 `_statement_cn_map` 有两处缺陷——① 从门面的 `Session` 对象取 `catalog`（Session 没有该属性，异常被降级吞掉 → 空映射）；② 把门面 `kind` （`balance`/`income`/`cashflow`/`indicators`）直接当注册表 `statement` （`bs`/`is`/`cf`/`kf`）传，`composite_cn_map` 恒返回空。两处都表现为 「cn 静默退回键名回显」，用户看到的仍是 `totalEquity` 而不是「所有者权益合计」。 现改为走 `wmshare.load()` + kind→statement 映射；补两条回归守卫 （`test_statement_cn_map_kind_to_registry_statement` / `test_apply_statement_cn_replaces_key_echo`）。</description>
     </item>
   </channel>
 </rss>

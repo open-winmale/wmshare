@@ -1164,9 +1164,12 @@ class Client:
         """标的代码归一：按客户端市场消解美股交易所后缀与类别股写法（见 normalize_symbol）。"""
         return normalize_symbol(symbol, market=self.market, catalog=self.catalog)
 
-    # 市场推断白名单域：字母码 ticker 只在这些域推断为 us——其余域的字母参数可能是
-    # 指标码/宏观码/品种码（macro、"Au99.99"），猜市场会把请求误路由到错误注册表。
-    _MARKET_INFER_ALPHA_PREFIXES = ("kline.", "notice.", "intl.")
+    # 字母码不推断成美股的域：macro 的 code 是宏观指标码、gold 是品种码
+    # （Au99.99 / Au(T+D)）、futures 是合约码（IF2401 / global.CL）、cbond 是
+    # 债券码（字母占位不构成美股）。其余域的字母标的（AAPL / BRK_B / 00700.HK）
+    # 按证券代码形态推断——否则 holdertrade.by_symbol("AAPL") 这类会绕过市场
+    # 守卫，被送进 cn 引擎后返回一份无提示的空表。
+    _MARKET_INFER_ALPHA_EXCLUDE = frozenset({"macro", "gold", "futures", "cbond"})
 
     def _resolve_call_market(self, name: str, sym_value: str | None,
                              kwargs: dict[str, Any]) -> str | None:
@@ -1202,7 +1205,8 @@ class Client:
             s = self._canon_symbol(raw_s)
             if s.isdigit() and len(s) in (5, 6):
                 return infer_market(s)
-            if not s.isdigit() and name.startswith(self._MARKET_INFER_ALPHA_PREFIXES):
+            ns = name.split(".", 1)[0]
+            if not s.isdigit() and ns not in self._MARKET_INFER_ALPHA_EXCLUDE:
                 # 指数/行业选择器键不是美股 ticker：index.hs300 / industry.S11 /
                 # 399300.INDEX 的市场由会话（或显式 market）决定。此前一律猜 us，
                 # 把 cn 指数查到 us 库 → index.bars/kline.bars(index.*) 全空
