@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——469 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——472 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -7521,6 +7521,59 @@ class FuturesApi(_Api):
                             contract=contract or "", _raw=_raw)
         return _out(rows, raw=_raw)
 
+    def inventory(self, symbol: str, limit: int = 500, begin: str = "",
+                  end: str = "", _raw: bool = False) -> Any:
+        """期货品种库存日序列（79 品种四所；raw 直读，上游约 15 个月）。
+
+        ``symbol`` 收品种码（``RB`` / ``rb``）、连续码（``RB.SHF`` /
+        ``cn.RB.SHF``，兼容 ``.SHFE/.CZCE/.GFEX`` 后缀）或中文名（``螺纹钢``）。
+        返回按交易日升序的库存量 ``inventory`` 与较前一交易日增减 ``change``；
+        **单位逐品种固定**（SHFE 多数吨、AU/AG 千克；INE SC 桶、其余吨；DCE/GFEX
+        手；CZCE 张）见行内 ``unit`` 字段，跨品种禁直接加总。每品种首行
+        ``change`` 为 null（不补 0）；上游窗口仅约 15 个月。
+
+        :param symbol: 品种码/连续码/中文名（如 ``RB``、``RB.SHF``、``螺纹钢``）
+        :param limit: 最近 N 行（默认 500，上限 2000）
+        :param begin: 开始日期 YYYY-MM-DD（含）
+        :param end: 结束日期 YYYY-MM-DD（含）
+        :returns: DataFrame/行表 · date/symbol/variety_code/variety_name/
+            exchange/inventory/change/unit（date 升序）
+        """
+        rows = self._c.call("futures.inventory", symbol=symbol,
+                            limit=int(limit), begin=begin or "", end=end or "",
+                            _raw=_raw)
+        return _out(rows, raw=_raw)
+
+    def inventory_latest(self, exchange: str = "",
+                         _raw: bool = False) -> Any:
+        """全品种最新库存截面（每品种一行，取该品种最新有数据日）。
+
+        ``exchange`` 可空=全市场，或过滤 ``SHFE`` / ``INE`` / ``DCE`` / ``CZCE``
+        / ``GFEX``（兼容 ``SHF``/``ZCE``/``GFE``）。注意各品种最新日期可能不同
+        （如 AP 最后 2026-05-29、BB 2025-10-09），跨品种比较前先看行内 ``date``；
+        单位见 ``unit`` 不可跨品种加总。单品种历史序列用 ``inventory``。
+
+        :param exchange: 交易所过滤（空=全市场）
+        :returns: DataFrame/行表 · 字段同 ``inventory``（按交易所分组、代码升序）
+        """
+        rows = self._c.call("futures.inventory_latest",
+                            exchange=exchange or "", _raw=_raw)
+        return _out(rows, raw=_raw)
+
+    def inventory_varieties(self, exchange: str = "",
+                            _raw: bool = False) -> Any:
+        """期货库存品种目录（79 品种：代码/连续码/中文名/交易所/单位）。
+
+        静态映射表，不读库；``exchange`` 可过滤交易所。符号后缀与
+        ``futures.mapping`` / ``cli.futures`` 同口径（``.SHF``/``.ZCE``/``.GFE``）。
+
+        :param exchange: 交易所过滤（空=全市场）
+        :returns: DataFrame/行表 · code/symbol/name/exchange/unit
+        """
+        rows = self._c.call("futures.inventory_varieties",
+                            exchange=exchange or "", _raw=_raw)
+        return _out(rows, raw=_raw)
+
     def mapping(self, symbol: str, begin: str = "", end: str = "",
                 _raw: bool = False) -> Any:
         """主力换月映射（主力连续码 → 当日实际合约；date 升序）。
@@ -8197,6 +8250,9 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "futures", "receipts", "交易所仓单快照", "futures.receipts"),
     ("market", "futures", "holding", "期货每日持仓排名", "futures.holding"),
     ("market", "futures", "settle", "期货每日结算参数", "futures.settle"),
+    ("market", "futures", "inventory", "期货品种库存日序列", "futures.inventory"),
+    ("market", "futures", "inventory_latest", "期货品种最新库存截面", "futures.inventory_latest"),
+    ("market", "futures", "inventory_varieties", "期货库存品种目录", "futures.inventory_varieties"),
     ("market", "gold", "symbols", "金交所现货品种清单", "gold.symbols"),
     ("market", "gold", "bars", "金交所现货日线", "gold.bars"),
     ("market", "gold", "query_bars", "金交所现货区间日线", "gold.query_bars"),
@@ -8570,6 +8626,9 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("futures", "mapping"): "行情与主力连续",
     ("futures", "receipts"): "仓单与结算",
     ("futures", "settle"): "仓单与结算",
+    ("futures", "inventory"): "仓单与结算",
+    ("futures", "inventory_latest"): "仓单与结算",
+    ("futures", "inventory_varieties"): "仓单与结算",
     ("futures", "holding"): "持仓排名",
     # ---- 金交所现货 ----
     ("gold", "symbols"): "现货行情",

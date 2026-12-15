@@ -2,11 +2,11 @@
   "schema_version": 1,
   "generated_by": "tools/generate_api_pack_samples.py",
   "provenance": {
-    "captured_at": "2026-12-12",
+    "captured_at": "2026-12-15",
     "credentials": "maintainer",
-    "total_ec": 5537352.0,
-    "ok": 290,
-    "total": 290,
+    "total_ec": 5573674.0,
+    "ok": 294,
+    "total": 294,
     "sandbox_blocked": 0
   },
   "samples": [
@@ -22359,6 +22359,198 @@
           "name": "騰訊控股",
           "ratio": 0.12210000000000001,
           "vol": 1111138048
+        }
+      ]
+    },
+    {
+      "key": "futures.inventory",
+      "kwargs": {
+        "symbol": "RB",
+        "limit": 30
+      },
+      "ec": 8893.0,
+      "captured_at": "2026-12-15",
+      "shape_fp": "467d2c3aa6a1",
+      "result": [
+        {
+          "change": 0,
+          "date": "2026-12-07",
+          "exchange": "SHFE",
+          "inventory": 10058,
+          "symbol": "RB.SHF",
+          "unit": "吨",
+          "variety_code": "RB",
+          "variety_name": "螺纹钢"
+        },
+        {
+          "change": 0,
+          "date": "2026-12-08",
+          "exchange": "SHFE",
+          "inventory": 10058,
+          "symbol": "RB.SHF",
+          "unit": "吨",
+          "variety_code": "RB",
+          "variety_name": "螺纹钢"
+        },
+        {
+          "change": 0,
+          "date": "2026-12-09",
+          "exchange": "SHFE",
+          "inventory": 10058,
+          "symbol": "RB.SHF",
+          "unit": "吨",
+          "variety_code": "RB",
+          "variety_name": "螺纹钢"
+        },
+        {
+          "change": 0,
+          "date": "2026-12-10",
+          "exchange": "SHFE",
+          "inventory": 10058,
+          "symbol": "RB.SHF",
+          "unit": "吨",
+          "variety_code": "RB",
+          "variety_name": "螺纹钢"
+        },
+        {
+          "change": 0,
+          "date": "2026-12-11",
+          "exchange": "SHFE",
+          "inventory": 10058,
+          "symbol": "RB.SHF",
+          "unit": "吨",
+          "variety_code": "RB",
+          "variety_name": "螺纹钢"
+        },
+        {
+          "change": 0,
+          "date": "2026-12-14",
+          "exchange": "SHFE",
+          "inventory": 10058,
+          "symbol": "RB.SHF",
+          "unit": "吨",
+          "variety_code": "RB",
+          "variety_name": "螺纹钢"
+        }
+      ]
+    },
+    {
+      "key": "futures.inventory_latest",
+      "kwargs": {},
+      "ec": 6547.0,
+      "captured_at": "2026-12-15",
+      "shape_fp": "467d2c3aa6a1",
+      "result": [
+        {
+          "change": -240,
+          "date": "2026-12-14",
+          "exchange": "SHFE",
+          "inventory": 5432,
+          "symbol": "AD.SHF",
+          "unit": "吨",
+          "variety_code": "AD",
+          "variety_name": "铸造铝合金"
+        },
+        {
+          "change": -16779,
+          "date": "2026-12-14",
+          "exchange": "SHFE",
+          "inventory": 1246518,
+          "symbol": "AG.SHF",
+          "unit": "千克",
+          "variety_code": "AG",
+          "variety_name": "白银"
+        },
+        {
+          "change": 1344,
+          "date": "2026-12-14",
+          "exchange": "SHFE",
+          "inventory": 27747,
+          "symbol": "AL.SHF",
+          "unit": "吨",
+          "variety_code": "AL",
+          "variety_name": "铝"
+        },
+        {
+          "change": 0,
+          "date": "2026-12-14",
+          "exchange": "SHFE",
+          "inventory": 192030,
+          "symbol": "AO.SHF",
+          "unit": "吨",
+          "variety_code": "AO",
+          "variety_name": "氧化铝"
+        },
+        {
+          "change": 0,
+          "date": "2026-12-14",
+          "exchange": "SHFE",
+          "inventory": 119889,
+          "symbol": "AU.SHF",
+          "unit": "千克",
+          "variety_code": "AU",
+          "variety_name": "黄金"
+        },
+        {
+          "change": 0,
+          "date": "2026-12-14",
+          "exchange": "SHFE",
+          "inventory": 170,
+          "symbol": "BR.SHF",
+          "unit": "吨",
+          "variety_code": "BR",
+          "variety_name": "丁二烯胶"
+        }
+      ]
+    },
+    {
+      "key": "futures.inventory_varieties",
+      "kwargs": {},
+      "ec": 6351.0,
+      "captured_at": "2026-12-15",
+      "shape_fp": "e7057b161923",
+      "result": [
+        {
+          "code": "AD",
+          "exchange": "SHFE",
+          "name": "铸造铝合金",
+          "symbol": "AD.SHF",
+          "unit": "吨"
+        },
+        {
+          "code": "AG",
+          "exchange": "SHFE",
+          "name": "白银",
+          "symbol": "AG.SHF",
+          "unit": "千克"
+        },
+        {
+          "code": "AL",
+          "exchange": "SHFE",
+          "name": "铝",
+          "symbol": "AL.SHF",
+          "unit": "吨"
+        },
+        {
+          "code": "AO",
+          "exchange": "SHFE",
+          "name": "氧化铝",
+          "symbol": "AO.SHF",
+          "unit": "吨"
+        },
+        {
+          "code": "AU",
+          "exchange": "SHFE",
+          "name": "黄金",
+          "symbol": "AU.SHF",
+          "unit": "千克"
+        },
+        {
+          "code": "BR",
+          "exchange": "SHFE",
+          "name": "丁二烯胶",
+          "symbol": "BR.SHF",
+          "unit": "吨"
         }
       ]
     }

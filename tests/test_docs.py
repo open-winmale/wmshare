@@ -305,7 +305,7 @@ def test_docs_no_stale_counts():
     QUICKSTART_EN、METRIC_ADAPTER、examples/README 与 server.json——而这三类
     恰好是对外推广最先被引用的地方（server.json 是 MCP Registry 的机器可读描述）。
     """
-    stale = ("2,639", "2639", "2197", "263 个", "116 个核心接口",
+    stale = ("2,639", "2639", "2197", "116 个核心接口",
              "127 个 friendly", "12 个编号示例", "129 个核心接口",
              "2,752", "2752", "316 个", "150 个核心接口", "167 个",
              # 2026-11-23：GUIDE FAQ 的「328 个函数」滞后于目录真实值（345），

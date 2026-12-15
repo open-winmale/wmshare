@@ -112,6 +112,9 @@ _HAND_EXAMPLES: dict[str, str] = {
     "macro.intel_series": 'cli.macro.intel_series("cpcatop", "比亚迪汽车", "wholesale", 12)',
     "futures.get": 'cli.futures.get("AL.SHF")',
     "futures.snapshot": 'cli.futures.snapshot("AL.SHF")',
+    "futures.inventory": 'cli.futures.inventory("RB", limit=30)',
+    "futures.inventory_latest": 'cli.futures.inventory_latest()',
+    "futures.inventory_varieties": 'cli.futures.inventory_varieties()',
 }
 _SPECIAL_CATALOG: dict[tuple[str, str], str | None] = {
     ("valuation", "hist_stats"): None,

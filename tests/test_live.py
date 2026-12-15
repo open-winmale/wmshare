@@ -1732,6 +1732,41 @@ def test_futures_settle(cli):
     assert all(float(r["settle"]) > 0 for r in rows)
 
 
+def test_futures_inventory(cli):
+    """期货品种库存：日序列升序、增减自洽、单位随品种、截面与单品种同源、品种目录 79。"""
+    rows = _call_or_xfail(lambda: cli.futures.inventory("RB", limit=50))
+    recs = rows.to_dict("records") if hasattr(rows, "to_dict") else list(rows)
+    if not recs:
+        pytest.skip("期货库存无 RB 数据（采集器未跑）")
+    dates = [str(r["date"]) for r in recs]
+    assert dates == sorted(dates), "库存日序列应 date 升序"
+    assert all(len(d) == 10 for d in dates), "date 应为 ISO YYYY-MM-DD"
+    assert {str(r["symbol"]) for r in recs} == {"RB.SHF"}, "symbol 应归一为 RB.SHF"
+    assert {str(r["unit"]) for r in recs} == {"吨"}, "RB 单位为吨"
+    for prev, cur in zip(recs, recs[1:], strict=False):
+        if cur.get("change") is not None:
+            assert abs(float(prev["inventory"]) + float(cur["change"])
+                       - float(cur["inventory"])) < 0.001, "change 应与相邻库存差自洽"
+    last = recs[-1]
+    assert float(last["inventory"]) >= 0, "库存量非负"
+    # 截面与单品种同源（RB 最新一行 == inventory("RB", 1) 末行）
+    one = _call_or_xfail(lambda: cli.futures.inventory("RB", limit=1))
+    one_rows = one.to_dict("records") if hasattr(one, "to_dict") else list(one)
+    assert one_rows and str(one_rows[-1]["date"]) == str(last["date"])
+    assert float(one_rows[-1]["inventory"]) == float(last["inventory"])
+    latest = _call_or_xfail(lambda: cli.futures.inventory_latest(exchange="SHFE"))
+    latt = latest.to_dict("records") if hasattr(latest, "to_dict") else list(latest)
+    assert len(latt) == 20, "SHFE 库存截面应为 20 品种"
+    assert {str(x["exchange"]) for x in latt} == {"SHFE"}
+    rb_lat = next((x for x in latt if str(x["variety_code"]) == "RB"), None)
+    assert rb_lat is not None and str(rb_lat["date"]) == str(last["date"])
+    assert float(rb_lat["inventory"]) == float(last["inventory"])
+    vars_df = _call_or_xfail(lambda: cli.futures.inventory_varieties())
+    vars_rows = vars_df.to_dict("records") if hasattr(vars_df, "to_dict") else list(vars_df)
+    assert len(vars_rows) == 79, "品种目录应为 79 品种"
+    assert {"code", "symbol", "name", "exchange", "unit"} <= set(vars_rows[0])
+
+
 def test_gold_symbols(cli):
     """金交所现货品种清单：键带 .SGE 后缀、日期为 ISO、有成交的品种收盘为正。"""
     df = _call_or_xfail(lambda: cli.gold.symbols())

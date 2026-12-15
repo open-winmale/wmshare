@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "4724559f",
+ "upstream_rev": "9b000ec9",
  "domains": {
   "bank": {
    "entry": "sys/bank/init.xs",
@@ -199,7 +199,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 501,
+ "function_count": 504,
  "functions": [
   {
    "name": "bank.board",
@@ -8092,6 +8092,194 @@
    "returns_shape": null,
    "min_args": 0,
    "params": []
+  },
+  {
+   "name": "futures.inventory",
+   "cn": "期货品种库存日序列",
+   "example": "futures.inventory(\"RB\", 30)",
+   "returns": "ARR · 库存行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "库存行",
+    "items": {
+     "kind": "object",
+     "cn": "库存行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日 YYYY-MM-DD"
+      },
+      {
+       "name": "symbol",
+       "type": "string",
+       "cn": "连续合约码（品种.交易所，如 RB.SHF）"
+      },
+      {
+       "name": "variety_code",
+       "type": "string",
+       "cn": "品种代码（大写，如 RB）"
+      },
+      {
+       "name": "variety_name",
+       "type": "string",
+       "cn": "品种中文名"
+      },
+      {
+       "name": "exchange",
+       "type": "string",
+       "cn": "交易所（SHFE/INE/DCE/CZCE/GFEX）"
+      },
+      {
+       "name": "inventory",
+       "type": "float64",
+       "cn": "库存量（上游 ON_WARRANT_NUM，单位见 unit）"
+      },
+      {
+       "name": "change",
+       "type": "float64",
+       "cn": "较前一交易日增减（首行为空）",
+       "optional": true
+      },
+      {
+       "name": "unit",
+       "type": "string",
+       "cn": "单位（吨/千克/手/张/桶，逐品种固定）"
+      }
+     ]
+    }
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "symbol",
+     "type": "any"
+    },
+    {
+     "name": "limit",
+     "type": "any"
+    },
+    {
+     "name": "begin",
+     "type": "any"
+    },
+    {
+     "name": "end",
+     "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "futures.inventory_latest",
+   "cn": "期货品种最新库存截面",
+   "example": "futures.inventory_latest(\"\")",
+   "returns": "ARR · 库存行（同 futures.inventory，每品种一行）",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "库存行",
+    "items": {
+     "kind": "object",
+     "cn": "库存行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日 YYYY-MM-DD（该品种最新有数据日）"
+      },
+      {
+       "name": "symbol",
+       "type": "string",
+       "cn": "连续合约码（品种.交易所，如 RB.SHF）"
+      },
+      {
+       "name": "variety_code",
+       "type": "string",
+       "cn": "品种代码（大写，如 RB）"
+      },
+      {
+       "name": "variety_name",
+       "type": "string",
+       "cn": "品种中文名"
+      },
+      {
+       "name": "exchange",
+       "type": "string",
+       "cn": "交易所（SHFE/INE/DCE/CZCE/GFEX）"
+      },
+      {
+       "name": "inventory",
+       "type": "float64",
+       "cn": "库存量（上游 ON_WARRANT_NUM，单位见 unit）"
+      },
+      {
+       "name": "change",
+       "type": "float64",
+       "cn": "较前一交易日增减（首行为空）",
+       "optional": true
+      },
+      {
+       "name": "unit",
+       "type": "string",
+       "cn": "单位（吨/千克/手/张/桶，逐品种固定）"
+      }
+     ]
+    }
+   },
+   "min_args": 0,
+   "params": [
+    {
+     "name": "exchange",
+     "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "futures.inventory_varieties",
+   "cn": "期货库存品种目录",
+   "example": "futures.inventory_varieties(\"\")",
+   "returns": "ARR · 品种目录行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "品种目录行",
+    "items": {
+     "kind": "object",
+     "cn": "品种目录行",
+     "fields": [
+      {
+       "name": "code",
+       "type": "string",
+       "cn": "品种代码（大写，如 RB）"
+      },
+      {
+       "name": "symbol",
+       "type": "string",
+       "cn": "连续合约码（品种.交易所，如 RB.SHF）"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "品种中文名"
+      },
+      {
+       "name": "exchange",
+       "type": "string",
+       "cn": "交易所（SHFE/INE/DCE/CZCE/GFEX）"
+      },
+      {
+       "name": "unit",
+       "type": "string",
+       "cn": "库存单位（吨/千克/手/张/桶，逐品种固定）"
+      }
+     ]
+    }
+   },
+   "min_args": 0,
+   "params": [
+    {
+     "name": "exchange",
+     "type": "any"
+    }
+   ]
   },
   {
    "name": "futures.mapping",

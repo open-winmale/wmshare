@@ -52,6 +52,9 @@ METHOD_EXAMPLE_VALUES = {
     ("futures", "mapping"): {"_symbol": '"RB.SHF"', "begin": '"2025-01-01"', "end": '"2026-12-01"'},
     ("futures", "holding"): {"_skip": ("date",), "contract": '"CU"', "limit": "10"},
     ("futures", "settle"): {"_skip": ("date",), "contract": '"CU"'},
+    # 4.39.0 期货库存：symbol 收品种码 RB（非 A 股 600519）；示例取最近 30 行窗口
+    ("futures", "inventory"): {"_symbol": '"RB"', "limit": "30",
+                              "_skip": ("begin", "end")},
     # 批次1 暴露层：类目键真实示例；PDF 定位参数指向取值来源
     ("notice", "category_regex"): {"key": '"buyback"'},
     ("notice", "list"): {"window": '"6m"', "keyword": '""', "limit": "10"},

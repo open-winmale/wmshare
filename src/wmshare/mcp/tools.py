@@ -1443,7 +1443,10 @@ def futures(
     缓存 ≈135 EC），长区间建议 freq='m'（行数省约 20 倍）。snapshot/get 单行 ≈135~320 EC。
     holding=每日持仓排名（code=合约如 A2701、begin=交易日、n=行数上限；单合约
     ≈200~3 千 EC）；settle=每日结算参数（code=合约代码或品种前缀；前缀过滤后
-    数千 EC，全市场 ≈8.2 万 EC）。
+    数千 EC，全市场 ≈8.2 万 EC）。inventory=品种库存日序列（symbol=品种码/连续码/
+    中文名，n=行数，begin/end=日期；上游约 15 个月，单位逐品种固定不可加总）；
+    inventory_latest=全品种最新库存截面（code 可填交易所过滤）；inventory_varieties=
+    库存品种目录（79 品种代码/连续码/中文名/交易所/单位；code 可填交易所过滤）。
     """
     if action not in FUTURES_ACTIONS:
         raise ValueError(f"action 只支持 {'/'.join(FUTURES_ACTIONS)}")
@@ -1475,6 +1478,17 @@ def futures(
     elif action == "settle":
         # 每日结算参数（code=合约代码或品种前缀，begin=交易日）
         data = cli.futures.settle(date=str(begin or ""), contract=str(code or ""))
+    elif action == "inventory":
+        # 品种库存日序列（symbol=品种码/连续码/中文名；n=行数上限；begin/end=日期）
+        data = cli.futures.inventory(_symbol(action, symbol, allow_empty=False),
+                                     limit=int(n) if n else 500,
+                                     begin=str(begin or ""), end=str(end or ""))
+    elif action == "inventory_latest":
+        # 全品种最新库存截面（code 可填交易所过滤，如 SHFE；空=全市场）
+        data = cli.futures.inventory_latest(exchange=str(code or ""))
+    elif action == "inventory_varieties":
+        # 库存品种目录（code 可填交易所过滤）
+        data = cli.futures.inventory_varieties(exchange=str(code or ""))
     else:
         data = cli.futures.snapshot(_symbol(action, code, allow_empty=False),
                                     freq=str(freq or "d"))

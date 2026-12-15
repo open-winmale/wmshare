@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 260,
+    "core": 263,
     "composite": 24,
-    "docs_visible": 261,
+    "docs_visible": 264,
     "variants": 21,
     "domains": 37,
     "categories": [
@@ -46,13 +46,13 @@
       }
     ],
     "test_ready": 279,
-    "sampled": 283,
+    "sampled": 286,
     "samples_provenance": {
-      "captured_at": "2026-12-12",
+      "captured_at": "2026-12-15",
       "credentials": "maintainer",
-      "total_ec": 5537352.0,
-      "ok": 290,
-      "total": 290,
+      "total_ec": 5573674.0,
+      "ok": 294,
+      "total": 294,
       "sandbox_blocked": 0
     }
   },
@@ -52774,6 +52774,470 @@
               }
             ],
             "captured_at": "2026-12-05"
+          }
+        },
+        {
+          "key": "futures.inventory",
+          "ns": "futures",
+          "method": "inventory",
+          "cn": "期货品种库存日序列",
+          "composite": false,
+          "group": "仓单与结算",
+          "desc": "期货品种库存日序列（79 品种四所；raw 直读，上游约 15 个月）。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "品种码/连续码/中文名（如 ``RB``、``RB.SHF``、``螺纹钢``）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "500",
+              "desc": "最近 N 行（默认 500，上限 2000）"
+            },
+            {
+              "name": "begin",
+              "type": "string",
+              "required": false,
+              "default": "''",
+              "desc": "开始日期 YYYY-MM-DD（含）"
+            },
+            {
+              "name": "end",
+              "type": "string",
+              "required": false,
+              "default": "''",
+              "desc": "结束日期 YYYY-MM-DD（含）"
+            }
+          ],
+          "intro": [
+            "`symbol` 收品种码（`RB` / `rb`）、连续码（`RB.SHF` / `cn.RB.SHF`，兼容 `.SHFE/.CZCE/.GFEX` 后缀）或中文名（`螺纹钢`）。 返回按交易日升序的库存量 `inventory` 与较前一交易日增减 `change`； **单位逐品种固定**（SHFE 多数吨、AU/AG 千克；INE SC 桶、其余吨；DCE/GFEX 手；CZCE 张）见行内 `unit` 字段，跨品种禁直接加总。每品种首行 `change` 为 null（不补 0）；上游窗口仅约 15 个月。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "交易日 YYYY-MM-DD"
+              },
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "连续合约码（品种.交易所，如 RB.SHF）"
+              },
+              {
+                "name": "variety_code",
+                "type": "string",
+                "unit": null,
+                "desc": "品种代码（大写，如 RB）"
+              },
+              {
+                "name": "variety_name",
+                "type": "string",
+                "unit": null,
+                "desc": "品种中文名"
+              },
+              {
+                "name": "exchange",
+                "type": "string",
+                "unit": null,
+                "desc": "交易所（SHFE/INE/DCE/CZCE/GFEX）"
+              },
+              {
+                "name": "inventory",
+                "type": "float",
+                "unit": null,
+                "desc": "库存量（上游 ON_WARRANT_NUM，单位见 unit）"
+              },
+              {
+                "name": "change",
+                "type": "float",
+                "unit": null,
+                "desc": "较前一交易日增减（首行为空）"
+              },
+              {
+                "name": "unit",
+                "type": "string",
+                "unit": null,
+                "desc": "单位（吨/千克/手/张/桶，逐品种固定）"
+              }
+            ]
+          },
+          "notes": [
+            "79 品种四所：SHFE 20（AU/AG 千克、其余吨）/ INE 4（SC 桶、其余吨）/ DCE 23 手 / CZCE 27 张 / GFEX 5 手；单位逐品种固定，跨品种禁直接加总",
+            "与 futures.receipts 对拍（2026-12-14）：SHFE 仓库口径逐品种一致（不含厂库）；INE 数值一致但 SC unit 标签不同（本表 桶 / receipts 吨）；GFEX 本表=手、receipts=张（2 倍）；CZCE 数值不一致，两接口禁混算",
+            "上游历史仅约 15 个月（最早 2025-09-10）；覆盖不均：72 品种最新 2026-12-14，AP 最后 2026-05-29 且全 0，BB 2025-10-09（按上游如实返回最后有数据日）",
+            "ADDCHANGE=当日库存-前一交易日库存（实测 4,746 对连续行全等）；每品种首行 change 为 null（读面保持省略不补 0）"
+          ],
+          "when_to_use": [
+            "某个期货品种的库存/仓单历史走势",
+            "螺纹钢/铜/原油库存最近 N 个交易日变化",
+            "期货品种累库去库（库存增减）序列"
+          ],
+          "boundary": "单品种日序列（raw 直读，上游仅约 15 个月）；symbol 收品种码/连续码/中文名；单位逐品种固定（吨/千克/手/张/桶，见 unit），不可跨品种直接加总；与 futures.receipts 仓单日报口径不同，禁混算。",
+          "docs_visible": true,
+          "example": "cli.futures.inventory(\"RB\", limit=30)",
+          "test": null,
+          "test_note": "本面无法离线编译出可回放的请求体（组合链路依赖前置查询结果）。下方示例可直接复制运行。",
+          "sample": {
+            "key": "futures.inventory",
+            "kwargs": {
+              "symbol": "RB",
+              "limit": 30
+            },
+            "ec": 8893.0,
+            "captured_at": "2026-12-15",
+            "shape_fp": "467d2c3aa6a1",
+            "result": [
+              {
+                "change": 0,
+                "date": "2026-12-07",
+                "exchange": "SHFE",
+                "inventory": 10058,
+                "symbol": "RB.SHF",
+                "unit": "吨",
+                "variety_code": "RB",
+                "variety_name": "螺纹钢"
+              },
+              {
+                "change": 0,
+                "date": "2026-12-08",
+                "exchange": "SHFE",
+                "inventory": 10058,
+                "symbol": "RB.SHF",
+                "unit": "吨",
+                "variety_code": "RB",
+                "variety_name": "螺纹钢"
+              },
+              {
+                "change": 0,
+                "date": "2026-12-09",
+                "exchange": "SHFE",
+                "inventory": 10058,
+                "symbol": "RB.SHF",
+                "unit": "吨",
+                "variety_code": "RB",
+                "variety_name": "螺纹钢"
+              },
+              {
+                "change": 0,
+                "date": "2026-12-10",
+                "exchange": "SHFE",
+                "inventory": 10058,
+                "symbol": "RB.SHF",
+                "unit": "吨",
+                "variety_code": "RB",
+                "variety_name": "螺纹钢"
+              },
+              {
+                "change": 0,
+                "date": "2026-12-11",
+                "exchange": "SHFE",
+                "inventory": 10058,
+                "symbol": "RB.SHF",
+                "unit": "吨",
+                "variety_code": "RB",
+                "variety_name": "螺纹钢"
+              },
+              {
+                "change": 0,
+                "date": "2026-12-14",
+                "exchange": "SHFE",
+                "inventory": 10058,
+                "symbol": "RB.SHF",
+                "unit": "吨",
+                "variety_code": "RB",
+                "variety_name": "螺纹钢"
+              }
+            ]
+          }
+        },
+        {
+          "key": "futures.inventory_latest",
+          "ns": "futures",
+          "method": "inventory_latest",
+          "cn": "期货品种最新库存截面",
+          "composite": false,
+          "group": "仓单与结算",
+          "desc": "全品种最新库存截面（每品种一行，取该品种最新有数据日）。",
+          "params": [
+            {
+              "name": "exchange",
+              "type": "string",
+              "required": false,
+              "default": "''",
+              "desc": "交易所过滤（空=全市场）"
+            }
+          ],
+          "intro": [
+            "`exchange` 可空=全市场，或过滤 `SHFE` / `INE` / `DCE` / `CZCE` / `GFEX`（兼容 `SHF`/`ZCE`/`GFE`）。注意各品种最新日期可能不同 （如 AP 最后 2026-05-29、BB 2025-10-09），跨品种比较前先看行内 `date`； 单位见 `unit` 不可跨品种加总。单品种历史序列用 `inventory`。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "交易日 YYYY-MM-DD（该品种最新有数据日）"
+              },
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "连续合约码（品种.交易所，如 RB.SHF）"
+              },
+              {
+                "name": "variety_code",
+                "type": "string",
+                "unit": null,
+                "desc": "品种代码（大写，如 RB）"
+              },
+              {
+                "name": "variety_name",
+                "type": "string",
+                "unit": null,
+                "desc": "品种中文名"
+              },
+              {
+                "name": "exchange",
+                "type": "string",
+                "unit": null,
+                "desc": "交易所（SHFE/INE/DCE/CZCE/GFEX）"
+              },
+              {
+                "name": "inventory",
+                "type": "float",
+                "unit": null,
+                "desc": "库存量（上游 ON_WARRANT_NUM，单位见 unit）"
+              },
+              {
+                "name": "change",
+                "type": "float",
+                "unit": null,
+                "desc": "较前一交易日增减（首行为空）"
+              },
+              {
+                "name": "unit",
+                "type": "string",
+                "unit": null,
+                "desc": "单位（吨/千克/手/张/桶，逐品种固定）"
+              }
+            ]
+          },
+          "notes": [
+            "一次读取各品种最新档（79 档末行）并按 doc 版本指纹缓存；不扫描全量历史",
+            "各品种最新日期可能不同（如 2026-12-15 实况：72 品种 2026-12-14，AP=2026-05-29、BB=2025-10-09、BZ/CS=2026-11-30、JD=2026-12-04、LG=2026-09-11、RR=2026-12-11）——对比前先看 date"
+          ],
+          "when_to_use": [
+            "全市场期货品种最新库存一览",
+            "上期所/大商所/郑商所/广期所/能源中心最新库存截面",
+            "哪些品种今天库存增减最大"
+          ],
+          "boundary": "每品种一行（取各品种最新有数据日，不是统一交易日——AP/BB 等最后日期较早）；exchange 可空=全市场，或 SHFE/INE/DCE/CZCE/GFEX；单位见 unit 不可跨品种加总；单品种历史用 futures.inventory。",
+          "docs_visible": true,
+          "example": "cli.futures.inventory_latest()",
+          "test": null,
+          "test_note": "本面无法离线编译出可回放的请求体（组合链路依赖前置查询结果）。下方示例可直接复制运行。",
+          "sample": {
+            "key": "futures.inventory_latest",
+            "kwargs": {},
+            "ec": 6547.0,
+            "captured_at": "2026-12-15",
+            "shape_fp": "467d2c3aa6a1",
+            "result": [
+              {
+                "change": -240,
+                "date": "2026-12-14",
+                "exchange": "SHFE",
+                "inventory": 5432,
+                "symbol": "AD.SHF",
+                "unit": "吨",
+                "variety_code": "AD",
+                "variety_name": "铸造铝合金"
+              },
+              {
+                "change": -16779,
+                "date": "2026-12-14",
+                "exchange": "SHFE",
+                "inventory": 1246518,
+                "symbol": "AG.SHF",
+                "unit": "千克",
+                "variety_code": "AG",
+                "variety_name": "白银"
+              },
+              {
+                "change": 1344,
+                "date": "2026-12-14",
+                "exchange": "SHFE",
+                "inventory": 27747,
+                "symbol": "AL.SHF",
+                "unit": "吨",
+                "variety_code": "AL",
+                "variety_name": "铝"
+              },
+              {
+                "change": 0,
+                "date": "2026-12-14",
+                "exchange": "SHFE",
+                "inventory": 192030,
+                "symbol": "AO.SHF",
+                "unit": "吨",
+                "variety_code": "AO",
+                "variety_name": "氧化铝"
+              },
+              {
+                "change": 0,
+                "date": "2026-12-14",
+                "exchange": "SHFE",
+                "inventory": 119889,
+                "symbol": "AU.SHF",
+                "unit": "千克",
+                "variety_code": "AU",
+                "variety_name": "黄金"
+              },
+              {
+                "change": 0,
+                "date": "2026-12-14",
+                "exchange": "SHFE",
+                "inventory": 170,
+                "symbol": "BR.SHF",
+                "unit": "吨",
+                "variety_code": "BR",
+                "variety_name": "丁二烯胶"
+              }
+            ]
+          }
+        },
+        {
+          "key": "futures.inventory_varieties",
+          "ns": "futures",
+          "method": "inventory_varieties",
+          "cn": "期货库存品种目录",
+          "composite": false,
+          "group": "仓单与结算",
+          "desc": "期货库存品种目录（79 品种：代码/连续码/中文名/交易所/单位）。",
+          "params": [
+            {
+              "name": "exchange",
+              "type": "string",
+              "required": false,
+              "default": "''",
+              "desc": "交易所过滤（空=全市场）"
+            }
+          ],
+          "intro": [
+            "静态映射表，不读库；`exchange` 可过滤交易所。符号后缀与 `futures.mapping` / `cli.futures` 同口径（`.SHF`/`.ZCE`/`.GFE`）。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "code",
+                "type": "string",
+                "unit": null,
+                "desc": "品种代码（大写，如 RB）"
+              },
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "连续合约码（品种.交易所，如 RB.SHF）"
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "品种中文名"
+              },
+              {
+                "name": "exchange",
+                "type": "string",
+                "unit": null,
+                "desc": "交易所（SHFE/INE/DCE/CZCE/GFEX）"
+              },
+              {
+                "name": "unit",
+                "type": "string",
+                "unit": null,
+                "desc": "单位（吨/千克/手/张/桶，逐品种固定）"
+              }
+            ]
+          },
+          "notes": [
+            "符号后缀与 futures.mapping / cli.futures 同口径（SHFE→.SHF、CZCE→.ZCE、GFEX→.GFE；非 .SHFE/.CZCE）",
+            "中文名与平台期货品种命名一致；9 个小写上游码（bc/lc/lu/nr/pd/ps/pt/sc/si）在读面统一大写展示"
+          ],
+          "when_to_use": [
+            "期货库存覆盖哪些品种/交易所",
+            "期货品种代码、连续码与中文名对照表",
+            "某品种库存单位是什么（吨/手/张/千克/桶）"
+          ],
+          "boundary": "静态目录（79 品种：代码/连续码/中文名/交易所/单位）；不含行情与库存数值；取数值用 futures.inventory / inventory_latest。",
+          "docs_visible": true,
+          "example": "cli.futures.inventory_varieties()",
+          "test": null,
+          "test_note": "本面无法离线编译出可回放的请求体（组合链路依赖前置查询结果）。下方示例可直接复制运行。",
+          "sample": {
+            "key": "futures.inventory_varieties",
+            "kwargs": {},
+            "ec": 6351.0,
+            "captured_at": "2026-12-15",
+            "shape_fp": "e7057b161923",
+            "result": [
+              {
+                "code": "AD",
+                "exchange": "SHFE",
+                "name": "铸造铝合金",
+                "symbol": "AD.SHF",
+                "unit": "吨"
+              },
+              {
+                "code": "AG",
+                "exchange": "SHFE",
+                "name": "白银",
+                "symbol": "AG.SHF",
+                "unit": "千克"
+              },
+              {
+                "code": "AL",
+                "exchange": "SHFE",
+                "name": "铝",
+                "symbol": "AL.SHF",
+                "unit": "吨"
+              },
+              {
+                "code": "AO",
+                "exchange": "SHFE",
+                "name": "氧化铝",
+                "symbol": "AO.SHF",
+                "unit": "吨"
+              },
+              {
+                "code": "AU",
+                "exchange": "SHFE",
+                "name": "黄金",
+                "symbol": "AU.SHF",
+                "unit": "千克"
+              },
+              {
+                "code": "BR",
+                "exchange": "SHFE",
+                "name": "丁二烯胶",
+                "symbol": "BR.SHF",
+                "unit": "吨"
+              }
+            ]
           }
         }
       ],

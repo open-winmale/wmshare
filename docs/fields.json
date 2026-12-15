@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 368,
+  "count": 371,
   "domains": [
     {
       "id": "corp.equity",
@@ -16908,6 +16908,221 @@
             "交易成本测算底表"
           ],
           "boundary": "contract 支持合约码（CU2612.SHF）或品种前缀（CU）；空=全市场；比率=上游原值不做换算。"
+        },
+        {
+          "name": "futures.inventory",
+          "cn": "期货品种库存日序列",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "inventory": [
+              0,
+              5000000.0
+            ],
+            "change": [
+              -5000000.0,
+              5000000.0
+            ]
+          },
+          "checks": [
+            "date_iso"
+          ],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "交易日 YYYY-MM-DD"
+            },
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "连续合约码（品种.交易所，如 RB.SHF）"
+            },
+            {
+              "name": "variety_code",
+              "type": "string",
+              "optional": false,
+              "desc": "品种代码（大写，如 RB）"
+            },
+            {
+              "name": "variety_name",
+              "type": "string",
+              "optional": false,
+              "desc": "品种中文名"
+            },
+            {
+              "name": "exchange",
+              "type": "string",
+              "optional": false,
+              "desc": "交易所（SHFE/INE/DCE/CZCE/GFEX）"
+            },
+            {
+              "name": "inventory",
+              "type": "float64",
+              "optional": false,
+              "desc": "库存量（上游 ON_WARRANT_NUM，单位见 unit）",
+              "range": [
+                0,
+                5000000.0
+              ]
+            },
+            {
+              "name": "change",
+              "type": "float64",
+              "optional": true,
+              "desc": "较前一交易日增减（首行为空）",
+              "range": [
+                -5000000.0,
+                5000000.0
+              ]
+            },
+            {
+              "name": "unit",
+              "type": "string",
+              "optional": false,
+              "desc": "单位（吨/千克/手/张/桶，逐品种固定）"
+            }
+          ],
+          "when_to_use": [
+            "某个期货品种的库存/仓单历史走势",
+            "螺纹钢/铜/原油库存最近 N 个交易日变化",
+            "期货品种累库去库（库存增减）序列"
+          ],
+          "boundary": "单品种日序列（raw 直读，上游仅约 15 个月）；symbol 收品种码/连续码/中文名；单位逐品种固定（吨/千克/手/张/桶，见 unit），不可跨品种直接加总；与 futures.receipts 仓单日报口径不同，禁混算。"
+        },
+        {
+          "name": "futures.inventory_latest",
+          "cn": "期货品种最新库存截面",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "inventory": [
+              0,
+              5000000.0
+            ],
+            "change": [
+              -5000000.0,
+              5000000.0
+            ]
+          },
+          "checks": [
+            "date_iso"
+          ],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "交易日 YYYY-MM-DD（该品种最新有数据日）"
+            },
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "连续合约码（品种.交易所，如 RB.SHF）"
+            },
+            {
+              "name": "variety_code",
+              "type": "string",
+              "optional": false,
+              "desc": "品种代码（大写，如 RB）"
+            },
+            {
+              "name": "variety_name",
+              "type": "string",
+              "optional": false,
+              "desc": "品种中文名"
+            },
+            {
+              "name": "exchange",
+              "type": "string",
+              "optional": false,
+              "desc": "交易所（SHFE/INE/DCE/CZCE/GFEX）"
+            },
+            {
+              "name": "inventory",
+              "type": "float64",
+              "optional": false,
+              "desc": "库存量（上游 ON_WARRANT_NUM，单位见 unit）",
+              "range": [
+                0,
+                5000000.0
+              ]
+            },
+            {
+              "name": "change",
+              "type": "float64",
+              "optional": true,
+              "desc": "较前一交易日增减（首行为空）",
+              "range": [
+                -5000000.0,
+                5000000.0
+              ]
+            },
+            {
+              "name": "unit",
+              "type": "string",
+              "optional": false,
+              "desc": "单位（吨/千克/手/张/桶，逐品种固定）"
+            }
+          ],
+          "when_to_use": [
+            "全市场期货品种最新库存一览",
+            "上期所/大商所/郑商所/广期所/能源中心最新库存截面",
+            "哪些品种今天库存增减最大"
+          ],
+          "boundary": "每品种一行（取各品种最新有数据日，不是统一交易日——AP/BB 等最后日期较早）；exchange 可空=全市场，或 SHFE/INE/DCE/CZCE/GFEX；单位见 unit 不可跨品种加总；单品种历史用 futures.inventory。"
+        },
+        {
+          "name": "futures.inventory_varieties",
+          "cn": "期货库存品种目录",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "code",
+              "type": "string",
+              "optional": false,
+              "desc": "品种代码（大写，如 RB）"
+            },
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "连续合约码（品种.交易所，如 RB.SHF）"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "品种中文名"
+            },
+            {
+              "name": "exchange",
+              "type": "string",
+              "optional": false,
+              "desc": "交易所（SHFE/INE/DCE/CZCE/GFEX）"
+            },
+            {
+              "name": "unit",
+              "type": "string",
+              "optional": false,
+              "desc": "单位（吨/千克/手/张/桶，逐品种固定）"
+            }
+          ],
+          "when_to_use": [
+            "期货库存覆盖哪些品种/交易所",
+            "期货品种代码、连续码与中文名对照表",
+            "某品种库存单位是什么（吨/手/张/千克/桶）"
+          ],
+          "boundary": "静态目录（79 品种：代码/连续码/中文名/交易所/单位）；不含行情与库存数值；取数值用 futures.inventory / inventory_latest。"
         }
       ]
     },

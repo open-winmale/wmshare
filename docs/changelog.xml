@@ -8,6 +8,15 @@
     <lastBuildDate>Tue, 15 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.39.0 (2026-12-15)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.39.0</link>
+      <guid isPermaLink="false">wmshare:4.39.0</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- `market.futures` 域新增 3 个 raw 直读接口（79 品种四所：SHFE 20 / INE 4 / DCE 23 / CZCE 27 / GFEX 5；上游 RPT_FUTU_STOCKDATA，一品种一档，历史约 15 个月）： - `cli.futures.inventory(symbol, limit=500, begin=&quot;&quot;, end=&quot;&quot;)`：单品种库存日序列 （`date` 升序；`inventory`=库存量、`change`=较前一交易日增减、`unit`=逐品种固定 单位，跨品种禁直接加总；symbol 收品种码/连续码/中文名；每品种首行 change 为 null）。 - `cli.futures.inventory_latest(exchange=&quot;&quot;)`：全品种最新库存截面（每品种一行， exchange 可过滤；注意各品种最新日期可能不同）。 - `cli.futures.inventory_varieties(exchange=&quot;&quot;)`：79 品种目录（代码/连续码/中文名/ 交易所/单位）。
+- 目录 37 域 / 472 底层函数（+3 raw）；typed 门面/文档/LLMS/OpenAPI 生成物与测试基线同步； MCP `wmshare_futures` action 枚举同步（inventory / inventory_latest / inventory_varieties）。</description>
+    </item>
+    <item>
       <title>wmshare 4.38.0 (2026-12-15)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.38.0</link>
       <guid isPermaLink="false">wmshare:4.38.0</guid>
@@ -228,15 +237,6 @@ Changed
 Changed
 - 上游规范化行合同与 memo 缓存键同步（v4→v5，行形状变更）； 目录 returns 字段、api_pack / API.md / openapi / llms / INDICATORS 生成链再生。
 - 上游窗口助手修复：带 `begin`/`end` 的区间查询此前会把**闭区间末日整日丢掉** （报告期行时间成分不在当日零点，`endTs` 零点截断），涉及机构持股明细等 14 个面——现在 `end=当日` 恒含当日数据（本版 live 冒烟已加回归锁）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.32.3 (2026-12-10)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.32.3</link>
-      <guid isPermaLink="false">wmshare:4.32.3</guid>
-      <pubDate>Thu, 10 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Changed
-- **内部存储键形态改业务语言**：`estimates.query_reports` 四腿说明不再出现 `cn.research_report.LIST.&lt;股票码&gt;` 类存储键（改述为「个股腿按股票码取、行业腿按 行业码取、策略/宏观腿共享按发布日倒序的序列」）；`market.us_macro` 说明不再出现 `eco.macro / fred.LIST.{id}`、`xs/data/fred/topics.json` 与「store 硬顶」表述 （改述为「按原生频率分片」「内置静态主题包」「服务端单次硬顶」）。
-- **档案表名出说明**：`fund.indicators` profile 组 caliber 与 `stocks.query_list` 成本说明中的 `ref.info` 改为「公司档案／档案点查」。生成链 （API.md / api_pack / llms-full / INDICATORS / openapi / _generated）同步再生， 公开产物零内部名残留。</description>
     </item>
   </channel>
 </rss>

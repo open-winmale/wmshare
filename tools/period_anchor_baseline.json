@@ -39,6 +39,7 @@
   "financing.preshares",
   "futures.bars",
   "futures.get",
+  "futures.inventory_varieties",
   "futures.snapshot",
   "index.bars",
   "index.keys",

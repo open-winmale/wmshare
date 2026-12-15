@@ -1,5 +1,5 @@
 id: market.futures
-version: 1.2.0
+version: 1.3.0
 cn: 期货
 kind: raw
 category: market
@@ -8,10 +8,13 @@ markets: [cn]
 description: 国内期货辅助读面。主力连续行情经 `futures.query_bars`（store 直读，
   cli.futures.get / snapshot / bars）或 FUT 前缀指标码 + `fut_symbol`（eval 点读）；
   本域目录函数提供**换月映射**——主力连续码 → 当日实际合约（换月追踪，随日线日更）
-  ——以及**主力连续历史 K 线 store 直读**（全历史一次取，含结算/持仓字段）。
+  ——以及**主力连续历史 K 线 store 直读**（全历史一次取，含结算/持仓字段）；
+  另有**品种库存日序列/最新截面/品种目录**（79 品种四所，raw 直读，上游约 15 个月）
+  与交易所仓单快照、每日持仓排名、每日结算参数。
 data_origin: [外部行情源]
 units:
   date: YYYY-MM-DD
+  inventory: 随行 unit 字段（吨/千克/手/张/桶，逐品种固定）
 requires: {path: sys/futures/init.xs, preloaded: true}
 notes:
   - 主力连续码形如 "RB.SHF"（品种.交易所）；82 品种（74 商品 + 8 金融）见
@@ -218,6 +221,112 @@ functions:
       - "费率口径不统一：fee_rate 为 ‰ 原值；保证金率多为小数（0.11=11%），个别品种上游给 50（视为 50%），不做换算"
       - settle 价格单位随合约（元/吨、元/桶等），不是统一元；跨品种比较前先看合约单位
       - 成本：先在原始行层按合约代码前缀过滤再规范化（全量约 8.2 万 EC，前缀过滤后通常数十行）
+  - name: futures.inventory
+    when_to_use:
+      - "某个期货品种的库存/仓单历史走势"
+      - "螺纹钢/铜/原油库存最近 N 个交易日变化"
+      - "期货品种累库去库（库存增减）序列"
+    boundary: "单品种日序列（raw 直读，上游仅约 15 个月）；symbol 收品种码/连续码/中文名；单位逐品种固定（吨/千克/手/张/桶，见 unit），不可跨品种直接加总；与 futures.receipts 仓单日报口径不同，禁混算。"
+    cn: 期货品种库存日序列
+    kind: raw
+    layer: L0
+    params:
+      - {name: symbol, type: string, required: true, desc: 品种码（如 RB / rb）、连续码（RB.SHF / cn.RB.SHF，兼容 .SHFE/.CZCE/.GFEX 后缀）或中文名（螺纹钢）}
+      - {name: limit, type: int, required: false, default: 500, desc: '返回最近 N 行（默认 500，上限 2000）'}
+      - {name: begin, type: string, required: false, default: "", desc: 开始日期 YYYY-MM-DD（按交易日，含）}
+      - {name: end, type: string, required: false, default: "", desc: 结束日期 YYYY-MM-DD（按交易日，含）}
+    ranges:
+      inventory: [0, 5.0e+6]
+      change: [-5.0e+6, 5.0e+6]
+    checks: [date_iso]
+    returns:
+      desc: ARR · 库存行（date 升序）
+      shape:
+        kind: array
+        cn: 库存行
+        items:
+          kind: object
+          cn: 库存行
+          fields:
+            - {name: date, type: string, cn: 交易日 YYYY-MM-DD}
+            - {name: symbol, type: string, cn: "连续合约码（品种.交易所，如 RB.SHF）"}
+            - {name: variety_code, type: string, cn: 品种代码（大写，如 RB）}
+            - {name: variety_name, type: string, cn: 品种中文名}
+            - {name: exchange, type: string, cn: 交易所（SHFE/INE/DCE/CZCE/GFEX）}
+            - {name: inventory, type: float64, cn: 库存量（上游 ON_WARRANT_NUM，单位见 unit）}
+            - {name: change, type: float64, cn: 较前一交易日增减（首行为空）, optional: true}
+            - {name: unit, type: string, cn: 单位（吨/千克/手/张/桶，逐品种固定）}
+    example: 'futures.inventory("RB", 30)'
+    notes:
+      - 79 品种四所：SHFE 20（AU/AG 千克、其余吨）/ INE 4（SC 桶、其余吨）/ DCE 23 手 / CZCE 27 张 / GFEX 5 手；单位逐品种固定，跨品种禁直接加总
+      - 与 futures.receipts 对拍（2026-12-14）：SHFE 仓库口径逐品种一致（不含厂库）；INE 数值一致但 SC unit 标签不同（本表 桶 / receipts 吨）；GFEX 本表=手、receipts=张（2 倍）；CZCE 数值不一致，两接口禁混算
+      - 上游历史仅约 15 个月（最早 2025-09-10）；覆盖不均：72 品种最新 2026-12-14，AP 最后 2026-05-29 且全 0，BB 2025-10-09（按上游如实返回最后有数据日）
+      - ADDCHANGE=当日库存-前一交易日库存（实测 4,746 对连续行全等）；每品种首行 change 为 null（读面保持省略不补 0）
+  - name: futures.inventory_latest
+    when_to_use:
+      - "全市场期货品种最新库存一览"
+      - "上期所/大商所/郑商所/广期所/能源中心最新库存截面"
+      - "哪些品种今天库存增减最大"
+    boundary: "每品种一行（取各品种最新有数据日，不是统一交易日——AP/BB 等最后日期较早）；exchange 可空=全市场，或 SHFE/INE/DCE/CZCE/GFEX；单位见 unit 不可跨品种加总；单品种历史用 futures.inventory。"
+    cn: 期货品种最新库存截面
+    kind: raw
+    layer: L0
+    params:
+      - {name: exchange, type: string, required: false, default: "", desc: '交易所过滤（SHFE/INE/DCE/CZCE/GFEX，空=全市场；兼容 SHF/ZCE/GFE 别名）'}
+    ranges:
+      inventory: [0, 5.0e+6]
+      change: [-5.0e+6, 5.0e+6]
+    checks: [date_iso]
+    returns:
+      desc: ARR · 库存行（每品种一行；按交易所分组、代码升序）
+      shape:
+        kind: array
+        cn: 库存行
+        items:
+          kind: object
+          cn: 库存行
+          fields:
+            - {name: date, type: string, cn: 交易日 YYYY-MM-DD（该品种最新有数据日）}
+            - {name: symbol, type: string, cn: "连续合约码（品种.交易所，如 RB.SHF）"}
+            - {name: variety_code, type: string, cn: 品种代码（大写，如 RB）}
+            - {name: variety_name, type: string, cn: 品种中文名}
+            - {name: exchange, type: string, cn: 交易所（SHFE/INE/DCE/CZCE/GFEX）}
+            - {name: inventory, type: float64, cn: 库存量（上游 ON_WARRANT_NUM，单位见 unit）}
+            - {name: change, type: float64, cn: 较前一交易日增减（首行为空）, optional: true}
+            - {name: unit, type: string, cn: 单位（吨/千克/手/张/桶，逐品种固定）}
+    example: 'futures.inventory_latest("SHFE")'
+    notes:
+      - 一次读取各品种最新档（79 档末行）并按 doc 版本指纹缓存；不扫描全量历史
+      - 各品种最新日期可能不同（如 2026-12-15 实况：72 品种 2026-12-14，AP=2026-05-29、BB=2025-10-09、BZ/CS=2026-11-30、JD=2026-12-04、LG=2026-09-11、RR=2026-12-11）——对比前先看 date
+  - name: futures.inventory_varieties
+    when_to_use:
+      - "期货库存覆盖哪些品种/交易所"
+      - "期货品种代码、连续码与中文名对照表"
+      - "某品种库存单位是什么（吨/手/张/千克/桶）"
+    boundary: "静态目录（79 品种：代码/连续码/中文名/交易所/单位）；不含行情与库存数值；取数值用 futures.inventory / inventory_latest。"
+    cn: 期货库存品种目录
+    kind: raw
+    layer: L0
+    params:
+      - {name: exchange, type: string, required: false, default: "", desc: '交易所过滤（SHFE/INE/DCE/CZCE/GFEX，空=全市场）'}
+    returns:
+      desc: ARR · 品种目录行（按交易所分组、代码升序）
+      shape:
+        kind: array
+        cn: 品种目录行
+        items:
+          kind: object
+          cn: 品种目录行
+          fields:
+            - {name: code, type: string, cn: 品种代码（大写，如 RB）}
+            - {name: symbol, type: string, cn: "连续合约码（品种.交易所，如 RB.SHF）"}
+            - {name: name, type: string, cn: 品种中文名}
+            - {name: exchange, type: string, cn: 交易所（SHFE/INE/DCE/CZCE/GFEX）}
+            - {name: unit, type: string, cn: 单位（吨/千克/手/张/桶，逐品种固定）}
+    example: 'futures.inventory_varieties("")'
+    notes:
+      - 符号后缀与 futures.mapping / cli.futures 同口径（SHFE→.SHF、CZCE→.ZCE、GFEX→.GFE；非 .SHFE/.CZCE）
+      - 中文名与平台期货品种命名一致；9 个小写上游码（bc/lc/lu/nr/pd/ps/pt/sc/si）在读面统一大写展示
   - {name: futures.holding_dates, cn: 持仓排名可用交易日, kind: raw, layer: L1, internal: true}
   - {name: futures.settle_dates, cn: 结算参数可用交易日, kind: raw, layer: L1, internal: true}
   # ---- L1：格式化 ----

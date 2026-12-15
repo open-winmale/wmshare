@@ -1156,6 +1156,25 @@ def _cost_chain_4(name: str, p: dict[str, Any], out: dict[str, Any], *,
             out.update(ec_lo=2_000, ec_hi=90_000, model="measured",
                        note="全市场单日 874 行规范化 ≈8.2 万 EC（2026-11-24 live）；"
                             "传 contract/品种前缀可降到数千 EC")
+    elif name == "futures.inventory":
+        # 实测（2026-12-15 live 实拍，RB limit=30）：8,893 EC（≈170 EC/行 + 档点查）；
+        # 上游单品种最多约 65 行（窗口 ~15 个月但实测仅 ~65 交易日），按有效行数封顶。
+        _lim = min(int(p.get("limit") or 500), 2000)
+        _eff = min(_lim, 80)
+        out.update(ec_lo=300, ec_hi=3_000 + 220 * _eff, model="measured",
+                   note=f"实拍样本档（2026-12-15，RB limit=30 实付 8,893 EC）；单品种档点查 "
+                        f"+ 按 limit={_lim} 取尾行规范化（有效行封顶 80 ≈170 EC/行）；"
+                        "同版本参数复跑命中 memo 近零；上游仅约 15 个月历史")
+    elif name == "futures.inventory_latest":
+        # 实测（2026-12-15 live 实拍，全市场 79 品种）：6,547 EC。
+        out.update(ec_lo=3_000, ec_hi=15_000, model="measured",
+                   note="实拍样本档（2026-12-15，全市场 79 品种实付 6,547 EC）：读取各品种最新档"
+                        "末行（只取末行不规范化全史），按 doc 版本指纹缓存；exchange 过滤可减少文档数")
+    elif name == "futures.inventory_varieties":
+        # 实测（2026-12-15 live 实拍，79 品种静态目录）：6,351 EC。
+        out.update(ec_lo=2_000, ec_hi=15_000, model="measured",
+                   note="实拍样本档（2026-12-15，79 品种目录实付 6,351 EC）：静态 79 品种目录"
+                        "（无 store 读）；exchange 过滤只构造子集")
     elif name == "futures.bars":
         # 实测（2026-11-23 live，store 直读 futures.query_bars）：
         # 1 行冷 317 / 6 行 947 / 21 行 2,844 / 250 行 31,691 EC

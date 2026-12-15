@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.39.0] - 2026-12-15
+
+**期货品种库存读面（futures.inventory）**
+
+### Added
+
+- `market.futures` 域新增 3 个 raw 直读接口（79 品种四所：SHFE 20 / INE 4 / DCE 23 /
+  CZCE 27 / GFEX 5；上游 RPT_FUTU_STOCKDATA，一品种一档，历史约 15 个月）：
+  - `cli.futures.inventory(symbol, limit=500, begin="", end="")`：单品种库存日序列
+    （`date` 升序；`inventory`=库存量、`change`=较前一交易日增减、`unit`=逐品种固定
+    单位，跨品种禁直接加总；symbol 收品种码/连续码/中文名；每品种首行 change 为 null）。
+  - `cli.futures.inventory_latest(exchange="")`：全品种最新库存截面（每品种一行，
+    exchange 可过滤；注意各品种最新日期可能不同）。
+  - `cli.futures.inventory_varieties(exchange="")`：79 品种目录（代码/连续码/中文名/
+    交易所/单位）。
+- 目录 37 域 / 472 底层函数（+3 raw）；typed 门面/文档/LLMS/OpenAPI 生成物与测试基线同步；
+  MCP `wmshare_futures` action 枚举同步（inventory / inventory_latest / inventory_varieties）。
+
 ## [4.38.0] - 2026-12-15
 
 **新域：机构调研统计（disc.survey）**

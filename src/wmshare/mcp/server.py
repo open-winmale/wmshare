@@ -86,7 +86,8 @@ ValuationAction = Literal[
 ]
 ValuationMetric = Literal["pe", "pb", "ps", "pr"]
 ToplistAction = Literal["by_date", "by_symbol"]
-FuturesAction = Literal["get", "mapping", "snapshot", "bars", "receipts", "holding", "settle"]
+FuturesAction = Literal["get", "mapping", "snapshot", "bars", "receipts", "holding", "settle",
+                        "inventory", "inventory_latest", "inventory_varieties"]
 PdfAction = Literal["search", "read_markdown", "status"]
 CompanyBlock = Literal[
     "profile", "income", "balance", "cashflow", "indicators", "dividend", "notices"
@@ -709,8 +710,8 @@ def build_server(runtime: MCPRuntime | None = None) -> FastMCP:
     @mcp.tool()
     @protocol
     def wmshare_futures(
-        action: Annotated[FuturesAction, Field(description="get=合约字段取值 / mapping=主力连续映射 / snapshot=合约快照 / bars=主力连续历史K线 / receipts=交易所仓单快照（按月） / holding=每日持仓排名（按合约） / settle=每日结算参数")],
-        code: Annotated[str | None, Field(description="get/snapshot/bars 需要的主力连续代码，如 AL.SHF / RB.SHF / global.CL")] = None,
+        action: Annotated[FuturesAction, Field(description="get=合约字段取值 / mapping=主力连续映射 / snapshot=合约快照 / bars=主力连续历史K线 / receipts=交易所仓单快照（按月） / holding=每日持仓排名（按合约） / settle=每日结算参数 / inventory=品种库存日序列 / inventory_latest=全品种最新库存截面 / inventory_varieties=库存品种目录")],
+        code: Annotated[str | None, Field(description="get/snapshot/bars/holding 需要的合约/连续代码（如 AL.SHF / RB.SHF / global.CL / A2701）；inventory_latest/inventory_varieties 时可填交易所过滤（如 SHFE）")] = None,
         symbol: Annotated[str | None, Field(description="mapping 需要的品种代码，如 RB")] = None,
         field: Annotated[str, Field(description="get 的字段（close/open/…）")] = "close",
         freq: Annotated[str | None, Field(description="频率 d/w/m；snapshot/bars 缺省 d")] = None,
@@ -731,7 +732,9 @@ def build_server(runtime: MCPRuntime | None = None) -> FastMCP:
 
         holding=每日持仓排名（code=合约如 A2701，begin=交易日，n=行数上限；
         按成交量降序）；settle=每日结算参数（code=合约代码或品种前缀如 CU，
-        begin=交易日）。
+        begin=交易日）。inventory=品种库存日序列（symbol=品种码/连续码/中文名如
+        RB，n=行数，begin/end=日期）；inventory_latest=全品种最新库存截面（code
+        可填交易所过滤如 SHFE）；inventory_varieties=库存品种目录（79 品种）。
         """
         return tools.futures(rt, action, code=code, symbol=symbol, field=field,
                              freq=freq, native=native, n=n, begin=begin, end=end,

@@ -1617,6 +1617,49 @@ class FuturesNS(_Ns):
             kw["contract"] = contract
         return _out(self._client.call("futures.settle", **kw, _raw=_raw), _raw)
 
+    def inventory(self, symbol: str, limit: int = 500, begin: str = '', end: str = '', _raw: bool = False) -> Any:
+        """期货品种库存日序列
+
+:param symbol: 品种码（如 RB / rb）、连续码（RB.SHF / cn.RB.SHF，兼容 .SHFE/.CZCE/.GFEX 后缀）或中文名（螺纹钢）
+:param limit: 返回最近 N 行（默认 500，上限 2000）
+:param begin: 开始日期 YYYY-MM-DD（按交易日，含）
+:param end: 结束日期 YYYY-MM-DD（按交易日，含）
+
+:returns: ARR · 库存行（date 升序）
+        """
+        kw: dict[str, Any] = {"symbol": symbol}
+        if limit is not None:
+            kw["limit"] = limit
+        if begin is not None:
+            kw["begin"] = begin
+        if end is not None:
+            kw["end"] = end
+        return _out(self._client.call("futures.inventory", **kw, _raw=_raw), _raw)
+
+    def inventory_latest(self, exchange: str = '', _raw: bool = False) -> Any:
+        """期货品种最新库存截面
+
+:param exchange: 交易所过滤（SHFE/INE/DCE/CZCE/GFEX，空=全市场；兼容 SHF/ZCE/GFE 别名）
+
+:returns: ARR · 库存行（每品种一行；按交易所分组、代码升序）
+        """
+        kw: dict[str, Any] = {}
+        if exchange is not None:
+            kw["exchange"] = exchange
+        return _out(self._client.call("futures.inventory_latest", **kw, _raw=_raw), _raw)
+
+    def inventory_varieties(self, exchange: str = '', _raw: bool = False) -> Any:
+        """期货库存品种目录
+
+:param exchange: 交易所过滤（SHFE/INE/DCE/CZCE/GFEX，空=全市场）
+
+:returns: ARR · 品种目录行（按交易所分组、代码升序）
+        """
+        kw: dict[str, Any] = {}
+        if exchange is not None:
+            kw["exchange"] = exchange
+        return _out(self._client.call("futures.inventory_varieties", **kw, _raw=_raw), _raw)
+
 class FxNS(_Ns):
     """外汇汇率（market.fx）。
 

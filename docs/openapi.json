@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.38.0",
+    "version": "4.39.0",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 3029 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -7178,6 +7178,269 @@
               0,
               100
             ]
+          }
+        }
+      }
+    },
+    "/futures/inventory": {
+      "post": {
+        "operationId": "futures_inventory",
+        "summary": "期货品种库存日序列（79 品种四所；raw 直读，上游约 15 个月）。",
+        "description": "``symbol`` 收品种码（``RB`` / ``rb``）、连续码（``RB.SHF`` /、``cn.RB.SHF``，兼容 ``.SHFE/.CZCE/.GFEX`` 后缀）或中文名（``螺纹钢``）。、返回按交易日升序的库存量 ``inventory`` 与较前一交易日增减 ``change``；、**单位逐品种固定**（SHFE 多数吨、AU/AG 千克；INE SC 桶、其余吨；DCE/GFEX、手；CZCE 张）见行内 ``unit`` 字段，跨品种禁直接加总。每品种首行、``change`` 为 null（不补 0）；上游窗口仅约 15 个月。、:returns: DataFrame/行表 · date/symbol/variety_code/variety_name/、exchange/inventory/change/unit（date 升序）、底层目录函数 `futures.inventory`。SDK 调用：`cli.futures.inventory(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "品种码/连续码/中文名（如 ``RB``、``RB.SHF``、``螺纹钢``）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "最近 N 行（默认 500，上限 2000）"
+                  },
+                  "begin": {
+                    "type": "string",
+                    "description": "开始日期 YYYY-MM-DD（含）"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "结束日期 YYYY-MM-DD（含）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "库存行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "交易日 YYYY-MM-DD"
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "description": "连续合约码（品种.交易所，如 RB.SHF）"
+                      },
+                      "variety_code": {
+                        "type": "string",
+                        "description": "品种代码（大写，如 RB）"
+                      },
+                      "variety_name": {
+                        "type": "string",
+                        "description": "品种中文名"
+                      },
+                      "exchange": {
+                        "type": "string",
+                        "description": "交易所（SHFE/INE/DCE/CZCE/GFEX）"
+                      },
+                      "inventory": {
+                        "type": "number",
+                        "description": "库存量（上游 ON_WARRANT_NUM，单位见 unit）"
+                      },
+                      "change": {
+                        "type": "number",
+                        "description": "较前一交易日增减（首行为空）"
+                      },
+                      "unit": {
+                        "type": "string",
+                        "description": "单位（吨/千克/手/张/桶，逐品种固定）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "inventory": [
+              0,
+              5000000.0
+            ],
+            "change": [
+              -5000000.0,
+              5000000.0
+            ]
+          },
+          "checks": [
+            "date_iso"
+          ]
+        }
+      }
+    },
+    "/futures/inventory_latest": {
+      "post": {
+        "operationId": "futures_inventory_latest",
+        "summary": "全品种最新库存截面（每品种一行，取该品种最新有数据日）。",
+        "description": "``exchange`` 可空=全市场，或过滤 ``SHFE`` / ``INE`` / ``DCE`` / ``CZCE``、/ ``GFEX``（兼容 ``SHF``/``ZCE``/``GFE``）。注意各品种最新日期可能不同、（如 AP 最后 2026-05-29、BB 2025-10-09），跨品种比较前先看行内 ``date``；、单位见 ``unit`` 不可跨品种加总。单品种历史序列用 ``inventory``。、:returns: DataFrame/行表 · 字段同 ``inventory``（按交易所分组、代码升序）、底层目录函数 `futures.inventory_latest`。SDK 调用：`cli.futures.inventory_latest(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "exchange": {
+                    "type": "string",
+                    "description": "交易所过滤（空=全市场）"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "库存行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "交易日 YYYY-MM-DD（该品种最新有数据日）"
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "description": "连续合约码（品种.交易所，如 RB.SHF）"
+                      },
+                      "variety_code": {
+                        "type": "string",
+                        "description": "品种代码（大写，如 RB）"
+                      },
+                      "variety_name": {
+                        "type": "string",
+                        "description": "品种中文名"
+                      },
+                      "exchange": {
+                        "type": "string",
+                        "description": "交易所（SHFE/INE/DCE/CZCE/GFEX）"
+                      },
+                      "inventory": {
+                        "type": "number",
+                        "description": "库存量（上游 ON_WARRANT_NUM，单位见 unit）"
+                      },
+                      "change": {
+                        "type": "number",
+                        "description": "较前一交易日增减（首行为空）"
+                      },
+                      "unit": {
+                        "type": "string",
+                        "description": "单位（吨/千克/手/张/桶，逐品种固定）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "inventory": [
+              0,
+              5000000.0
+            ],
+            "change": [
+              -5000000.0,
+              5000000.0
+            ]
+          },
+          "checks": [
+            "date_iso"
+          ]
+        }
+      }
+    },
+    "/futures/inventory_varieties": {
+      "post": {
+        "operationId": "futures_inventory_varieties",
+        "summary": "期货库存品种目录（79 品种：代码/连续码/中文名/交易所/单位）。",
+        "description": "静态映射表，不读库；``exchange`` 可过滤交易所。符号后缀与、``futures.mapping`` / ``cli.futures`` 同口径（``.SHF``/``.ZCE``/``.GFE``）。、:returns: DataFrame/行表 · code/symbol/name/exchange/unit、底层目录函数 `futures.inventory_varieties`。SDK 调用：`cli.futures.inventory_varieties(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "exchange": {
+                    "type": "string",
+                    "description": "交易所过滤（空=全市场）"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "品种目录行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "description": "品种代码（大写，如 RB）"
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "description": "连续合约码（品种.交易所，如 RB.SHF）"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "品种中文名"
+                      },
+                      "exchange": {
+                        "type": "string",
+                        "description": "交易所（SHFE/INE/DCE/CZCE/GFEX）"
+                      },
+                      "unit": {
+                        "type": "string",
+                        "description": "单位（吨/千克/手/张/桶，逐品种固定）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
