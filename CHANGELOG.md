@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.39.1] - 2026-12-15
+
+### Changed
+
+- 目录锚点 `upstream_rev` 同步 script `2e91e21c`：期货库存域测试移除固定行数/品种计数断言
+  （改关系不变量，避免每日新增交易日导致测试失败）；无接口行为变化。
+
 ## [4.39.0] - 2026-12-15
 
 **期货品种库存读面（futures.inventory）**

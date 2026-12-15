@@ -8,6 +8,14 @@
     <lastBuildDate>Tue, 15 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.39.1 (2026-12-15)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.39.1</link>
+      <guid isPermaLink="false">wmshare:4.39.1</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Changed
+- 目录锚点 `upstream_rev` 同步 script `2e91e21c`：期货库存域测试移除固定行数/品种计数断言 （改关系不变量，避免每日新增交易日导致测试失败）；无接口行为变化。</description>
+    </item>
+    <item>
       <title>wmshare 4.39.0 (2026-12-15)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.39.0</link>
       <guid isPermaLink="false">wmshare:4.39.0</guid>
@@ -224,19 +232,6 @@ Changed
 - **notes 白名单域合同化落点声明**（fund.statements v1.10.0）：OPS_TBL 实数 **11 个 notes.* 域**（原记 10 系笔误）；动态列单位随 columns 目录运行时 自描述=契约本体；**`notes.executives` 的 `remuneration` 列=万元**（装配器 元→万元归一，全经营域唯一非元金额列）显式入 notes。
 - 上游 macro 域单测同车（精确表优先于 BJ_ 前缀回归 + 新码解析 + 采样频率 声明）；metric-memo-catalog 同批再生成（2990→3029 码）。
 - 「容易增加」盘点结论登记 BACKLOG（T1/T2/T3 池 + postalupu 库空/山东云南 清洗档未落剔除归因 + sw.metric 等回填维持 DEFERRED）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.33.0 (2026-12-11)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.33.0</link>
-      <guid isPermaLink="false">wmshare:4.33.0</guid>
-      <pubDate>Fri, 11 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **`equity.query_institution_detail` 行新增 `fund_code` 与 `netvalue_ratio`**： 基金行（`fund_code` 非空，与 `org_type=01` 一一对应）现在可以直接回答 「哪些基金进了这只票的前十大股东、各占该基金净值多少」；非基金行两键缺省 （不伪造空值）。`netvalue_ratio` 源为百分数（`&quot;1.33&quot;`=1.33%），SDK 已归一为 小数；`units`/`ranges` 契约同步声明（0~1，双十红线上界护栏）。
-- 边界如实声明：该口径只覆盖进入前十大股东名单的机构/基金行， **不是全市场基金持仓映射**——全量公募逐基金持仓属上游另一采集链路 （见 docs/BACKLOG.md 立项书）。
-
-Changed
-- 上游规范化行合同与 memo 缓存键同步（v4→v5，行形状变更）； 目录 returns 字段、api_pack / API.md / openapi / llms / INDICATORS 生成链再生。
-- 上游窗口助手修复：带 `begin`/`end` 的区间查询此前会把**闭区间末日整日丢掉** （报告期行时间成分不在当日零点，`endTs` 零点截断），涉及机构持股明细等 14 个面——现在 `end=当日` 恒含当日数据（本版 live 冒烟已加回归锁）。</description>
     </item>
   </channel>
 </rss>
