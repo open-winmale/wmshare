@@ -17,6 +17,15 @@
 - 目录 37 域 / 469 底层函数（+2 raw）；typed 门面/文档/LLMS/OpenAPI 生成物 与测试基线同步。</description>
     </item>
     <item>
+      <title>wmshare 4.37.8 (2026-12-14)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.37.8</link>
+      <guid isPermaLink="false">wmshare:4.37.8</guid>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Fixed
+- 此前只有 `kline.` / `notice.` / `intl.` 域把字母代码推断为美股，其余域（如 `holdertrade.by_symbol(&quot;AAPL&quot;)`）会以会话市场 `cn` 发出请求，绕过 `markets` 空结果提示，表现为&quot;无提示空表&quot;。
+- 现在除 `macro` / `gold` / `futures` / `cbond`（code 分别是指标码、品种码、 合约码、债券码）外，字母标的都按证券代码推断市场；配合 4.37.7 的空结果 + `market_note`，`holdertrade.by_symbol(&quot;AAPL&quot;)` 会返回空表并明确提示&quot;A 股专属&quot;。</description>
+    </item>
+    <item>
       <title>wmshare 4.37.7 (2026-12-14)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.37.7</link>
       <guid isPermaLink="false">wmshare:4.37.7</guid>
@@ -228,15 +237,6 @@ Changed
       <description>Changed
 - **内部存储键形态改业务语言**：`estimates.query_reports` 四腿说明不再出现 `cn.research_report.LIST.&lt;股票码&gt;` 类存储键（改述为「个股腿按股票码取、行业腿按 行业码取、策略/宏观腿共享按发布日倒序的序列」）；`market.us_macro` 说明不再出现 `eco.macro / fred.LIST.{id}`、`xs/data/fred/topics.json` 与「store 硬顶」表述 （改述为「按原生频率分片」「内置静态主题包」「服务端单次硬顶」）。
 - **档案表名出说明**：`fund.indicators` profile 组 caliber 与 `stocks.query_list` 成本说明中的 `ref.info` 改为「公司档案／档案点查」。生成链 （API.md / api_pack / llms-full / INDICATORS / openapi / _generated）同步再生， 公开产物零内部名残留。</description>
-    </item>
-    <item>
-      <title>wmshare 4.32.2 (2026-12-10)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.32.2</link>
-      <guid isPermaLink="false">wmshare:4.32.2</guid>
-      <pubDate>Thu, 10 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Fixed
-- **`statements.balance/income/cashflow/indicators` 文档仍写旧行为**：方法 docstring 的「cn: 同名／科目映射由消费侧负责」与 4.32.0 起的实际行为矛盾 （SDK 门面已用注册表把 `cn` 替换为真中文名，未登记科目保持键名回显）； 行说明补 `cn` 列（`k=科目原文，cn=中文名，vals=各期值`），未命中反查指引 指向 `statements.fields`。
-- **类文档过期架构描述**：「一次 ``store.query`` 窗口批量取回」已不成立 （4.31.1 合并后 statements 改道平台读取脚本 `sys/statements/read.xs`， SDK 不再外发 `store.query`）；「不知道英文键怎么办」三条路的版本归属 4.31.0 → 4.32.0，并注明不经 SDK 的直连调用（官网测试面板/直连 API） 看到的是服务端键名回显。`_stmt_xs` 模块头与 `statements_fields.yaml` 头注释同步。</description>
     </item>
   </channel>
 </rss>

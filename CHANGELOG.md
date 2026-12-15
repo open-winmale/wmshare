@@ -24,6 +24,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 目录 37 域 / 469 底层函数（+2 raw）；typed 门面/文档/LLMS/OpenAPI 生成物
   与测试基线同步。
 
+## [4.37.8] - 2026-12-14
+
+**补丁：字母标的的市场推断覆盖到所有证券域**
+
+### Fixed
+
+- 此前只有 `kline.` / `notice.` / `intl.` 域把字母代码推断为美股，其余域（如
+  `holdertrade.by_symbol("AAPL")`）会以会话市场 `cn` 发出请求，绕过 `markets`
+  空结果提示，表现为"无提示空表"。
+- 现在除 `macro` / `gold` / `futures` / `cbond`（code 分别是指标码、品种码、
+  合约码、债券码）外，字母标的都按证券代码推断市场；配合 4.37.7 的空结果 +
+  `market_note`，`holdertrade.by_symbol("AAPL")` 会返回空表并明确提示"A 股专属"。
+
 ## [4.37.7] - 2026-12-14
 
 **补丁：错市场调用改为「空结果 + 提示」**

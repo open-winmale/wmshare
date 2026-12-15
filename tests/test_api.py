@@ -757,7 +757,7 @@ def test_call_market_inference_and_precedence(cli):
     # 6 位 A 股码 → cn
     cli.kline.last("600519")
     assert cli.session.calls[-1]["json"]["market"] == "cn"
-    # 字母码仅在 kline/notice 白名单域推断 us
+    # 字母码在证券域推断 us（macro/gold 的 code 不参与）
     cli.kline.snapshot("AAPL")
     assert cli.session.calls[-1]["json"]["market"] == "us"
     # 指数/行业选择器键不是美股 ticker：不推断 us，跟随会话 cn

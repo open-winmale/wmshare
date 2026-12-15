@@ -148,6 +148,13 @@ def test_call_market_guard_returns_empty_with_note_and_autoroutes_symbolless(cli
     assert len(out2) == 0
     assert cli.last_market_note["supported_markets"] == ["hk"]
     assert not [x for x in cli.session.calls if x["url"].endswith("/xs/eval")]
+    # 用户例子：A 股股东增减持传美股代码 → 空结果 + 提示，不绕过守卫
+    with pytest.warns(RuntimeWarning):
+        out3 = cli.holdertrade.by_symbol("AAPL")
+    assert len(out3) == 0
+    assert cli.last_market_note["resolved_market"] == "us"
+    assert cli.last_market_note["function"] == "holdertrade.by_symbol"
+    assert not [x for x in cli.session.calls if x["url"].endswith("/xs/eval")]
     # 无标的美股面在 cn 默认客户端自动路由到 market="us"
     cli.intl.filing_forms()
     assert last_ev(cli)["market"] == "us"
