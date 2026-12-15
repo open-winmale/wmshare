@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.38.0] - 2026-12-15
+
+**新域：机构调研统计（disc.survey）**
+
+### Added
+
+- 新增 `disc.survey` 数据域：机构调研/业绩说明会统计（上游 RPT_ORG_SURVEYNEW，
+  一票一档，raw 直读）——`cli.survey.stats(sym, limit, begin, end)` 单票调研
+  统计明细（活动×接待对象拆行，`org_count`=该活动接待机构数量，同活动多行
+  重复禁逐行相加）、`cli.survey.stat_events(...)` 活动级聚合（`objects` 接待
+  对象名单 + `object_num`）。上游窗口 <14 个月；调研纪要正文/机构名单（明细表）
+  另立项。
+- 目录 37 域 / 469 底层函数（+2 raw）；typed 门面/文档/LLMS/OpenAPI 生成物
+  与测试基线同步。
+
 ## [4.37.7] - 2026-12-14
 
 **补丁：错市场调用改为「空结果 + 提示」**
