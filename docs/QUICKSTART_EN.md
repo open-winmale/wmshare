@@ -68,8 +68,7 @@ p = cli.indicator.get("600519", "$PCT_PE_TTM_10Y_LAST")
 print(p)   # 10-year PE percentile, e.g. 0.2115 = 21st percentile; moves daily
 ```
 
-Two separate meters apply. **Rate limiting** counts requests (free tier: 500/hour,
-5,000/day) — that is what batching fixes. **Billing** is measured in EC by the server
+Two separate meters apply. **Rate limiting** counts requests (tier-dependent; current price & quota snapshot: free tier available, Base ¥8.88/month, Pro ¥12.88/month — live values at https://open.winmale.com/benefits and `GET https://api.winmale.com/v1/public/pricing`) — that is what batching fixes. **Billing** is measured in EC by the server
 per materialized row, **not per request**: batching cuts request count and latency,
 but it does not cut EC. Estimate before you pull with
 `cli.cost_estimate(name, **params)` (offline, no request), and read the actual charge

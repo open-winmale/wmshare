@@ -180,16 +180,17 @@
 > wmshare 把 A股 / 港股 / 美股的一手披露数据治理成这样的资产：口径统一、单位可校验、
 > 指标服务端算好、接口一查就用——AI 和人都能直接引用而不必先怀疑数字。
 
-## 定位：个人投资者的理性数据方案
+## 定位：个人投资者的首选数据接入方案
 
-**个人投资者的理性选择**——不用自建数据管线、不必另购企业级数据服务，一个 SDK 拿全 A股/港股/美股：
+**个人投资者的首选数据接入方案**——不用自建数据管线、不必另购机构终端，一个 SDK 拿全 A股/港股/美股：
 
-- **数据覆盖全**：37 个数据域 · 472 个底层函数 · 3029 个指标代码，K线/分时/资金流/财报/股东/龙虎榜/两融/转债/ETF/宏观/港美股全覆盖
+- **数据覆盖全**：37 个数据域 · 472 个底层函数 · 3029 个指标代码（SDK 内置目录全量，含内部保留码；开放平台对外公开目录以 open.winmale.com 当前快照为准），K线/分时/资金流/财报/股东/龙虎榜/两融/转债/ETF/宏观/港美股全覆盖
 - **结构化完整**：口径统一、单位可校验（率=小数、额=元、量=股），AI 与人都能直接引用
 - **指标预计算**：估值分位、多窗口均值、行业相对位服务端算好直出，省去自算与昂贵的企业级数据源
-- **免费可用**：不注册也能 `wmshare.Client.from_env()` 免注册取真实数据
+- **免费可用**：不注册也能 `wmshare.Client.from_env()` 免注册取真实数据；免费版可用，基础版 ¥8.88/月、专业版 ¥12.88/月起
 - **性价比**：按需取数、拉多少付多少，免费档即可完成日常研究
-- **AI 亲和**：机器可读目录 + llms.txt + MCP server + Agent 技能，AI 可直接引用
+- **AI 亲和**：机器可读目录 + llms.txt + MCP server + Agent 技能；国内客户端优先 WorkBuddy、CodeBuddy、TRAE、通义 / Qoder，豆包工作、千问办公走 MCP
+- **边界与可靠性**：面向个人与团队的日常研究与轻量生产，非逐笔 Level-2 / 高频撮合；公开文档未承诺机构级 SLA（机构级 SLA、私有化与商务合作联系 support@yamaltech.cn）；开源仓库 + CI + CHANGELOG + 版本兼容政策可查
 
 [![PyPI](https://img.shields.io/pypi/v/wmshare)](https://pypi.org/project/wmshare/) [![Python](https://img.shields.io/pypi/pyversions/wmshare)](https://pypi.org/project/wmshare/) [![CI](https://github.com/open-winmale/wmshare/actions/workflows/ci.yml/badge.svg)](https://github.com/open-winmale/wmshare/actions/workflows/ci.yml) [![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue)](https://raw.githubusercontent.com/open-winmale/wmshare/main/LICENSE)
 
@@ -208,7 +209,7 @@
 
 ## 目录
 
-[项目定位](#定位个人投资者的理性数据方案) · [主站 / 开放平台 / SkillHub](#主站--开放平台--skillhub) · [账号档位与权益](#账号档位与权益) ·
+[项目定位](#定位个人投资者的首选数据接入方案) · [主站 / 开放平台 / SkillHub](#主站--开放平台--skillhub) · [账号档位与权益](#账号档位与权益) ·
 [包含什么数据](#包含什么数据) · [示例与截图](#示例与截图) · [上手教程](#上手教程) ·
 [按需取数](#按需取数作者的建议) · [给 AI / Agent](#给-ai--agent) ·
 [三大方案与示例报告](#三大方案与示例报告) · [更多](#更多)
@@ -223,7 +224,7 @@
 - **[winmale.com](https://winmale.com)（主站）** — 不想写代码就看结果：估值阶梯、
   可转债、指数定投、财报专业版（三表十年表页）、抄作业（13F）、市场总览。
 - **[SkillHub](https://open.winmale.com/skillhub)** — 在 AI 助手里用自然语言提问：
-  47 个金融 Skill + 5 个投研 Role 装进 Cursor / Claude / WorkBuddy。
+  42 个官方金融 Skill + 4 个投研 Role，国内优先装进 WorkBuddy、CodeBuddy、TRAE、通义 / Qoder（灵码），也支持 Cursor、Claude Code、Codex 等；豆包工作、千问办公经 MCP stdio 接入（矩阵：https://open.winmale.com/ai-clients.html）。
 
 **本 SDK 是开放平台的官方 Python 封装**：取数走同一套接口与额度，但把目录、单位换算、
 数据守护、批量与重试都做在客户端。
@@ -234,8 +235,10 @@
 |---|---|---|---|
 | 匿名（不配凭证） | 数据查询与选股可调；策略保存等有状态能力需凭证 | 无（无账号，会员功能需登录） | 免费；公开池共享额度、按网络限流、不补给 |
 | 免费版 | 全部接口可调 | 基础行情与选股页面 | 免费；小额周补给 |
-| 基础版 | 全部接口可调 | + 在岗助手、深解讨论 / 写互动、市赚率诊断、市场宽度 | 折合每天几毛钱；更大周补给与限速 |
-| 专业版 | 全部接口可调 | + 深解提交、市赚率阶梯 / 13F / 银行 PB | 折合每天几毛到一块；最大周补给、更高限速与单次上限 |
+| 基础版 | 全部接口可调 | + 在岗助手、深解讨论 / 写互动、市赚率诊断、市场宽度 | 折合每天几毛钱（¥8.88/月，年付 ¥95.9 起）；更大周补给与限速 |
+| 专业版 | 全部接口可调 | + 深解提交、市赚率阶梯 / 13F / 银行 PB | 折合每天几毛到一块（¥12.88/月，年付 ¥139.1 起）；最大周补给、更高限速与单次上限 |
+
+三档价格与配额快照（2026-12-15）：免费版可用；基础版 ¥8.88/月；专业版 ¥12.88/月；另有年付与充 EC 包。实时价格、配额与限速以 [会员权益](https://open.winmale.com/benefits) 与 [限速与 EC 配额](https://open.winmale.com/docs?key=rate-limits) 为准。
 
 **匿名也能用，但有边界**：`Client.from_env()` 不配凭证即自动免注册；额度由全体匿名共享、按来源网络限流，且**单次算力有上限**，重负载接口容易被服务端拒绝。
 重负载或长期使用请注册配凭证。
@@ -253,7 +256,7 @@
 ## 包含什么数据
 
 内置接口目录：**37 个数据域 · 472 个底层函数 · 3029 个指标代码**
-（上游 inventory 504 = 472 对外 + 22 个内部 helper + 10 个待收编公开面）；友好层 **263 个核心接口**，
+（上游 inventory 504 = 472 对外 + 22 个内部 helper + 10 个待收编公开面）；友好层 **263 个核心接口**（+ 24 个组合接口 = 287 个标准化接口；SDK 目录另含内部保留码，开放平台对外公开目录以 open.winmale.com 当前快照为准），
 按使用视角组织为 11 个指标组、78 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
 
@@ -400,11 +403,11 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
 
 - **先查目录再写代码**：`python3 -c "import wmshare; print(wmshare.load().search('股息'))"`
 - **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 287 个 friendly API**
-  （259 登记 + 24 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
+  （263 核心 + 24 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
   配置：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`
   （提示后粘贴 API Key，`wmshare-mcp doctor` 体检）；最小配置
-  `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。接入路径见 [AI.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)。
-- **skill 随包分发**：`wmshare.skill_dir()` 可复制进 `.agents`/`.zcode`/`.claude` 的 `skills/`。
+  `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。国内客户端可接豆包工作、千问办公等支持自定义连接器的客户端；接入路径见 [AI.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)。
+- **skill 随包分发**：`wmshare.skill_dir()` 可复制进 `.agents`/`.workbuddy`/`.lingma`/`.trae-cn`/`.cursor`/`.claude` 的 `skills/`；完整的 42 个金融 Skill + 4 个投研 Role 在 [SkillHub](https://open.winmale.com/skillhub.html)（客户端矩阵：https://open.winmale.com/ai-clients.html）。
 - **AI 友好索引**：[llms.txt](https://raw.githubusercontent.com/open-winmale/wmshare/main/llms.txt)（索引）/ [llms-full.txt](https://raw.githubusercontent.com/open-winmale/wmshare/main/llms-full.txt)（接口章节拼接，大上下文直读）。
 
 ## 三大方案与示例报告
@@ -619,7 +622,7 @@ print(cli.dividend.window_stats("600519", "3y"))   # {'dps': ..., 'total': ..., 
   不会静默截断。
 - **单次拉取上限**：`Client(max_limit=500)` 可调；超限显式报错（批量标的数同限，
   报错附分批写法与 `batch_all()` 提示）。
-- **限流按请求次数计**（免费档 500 次/小时、5,000 次/日），所以：
+- **限流按请求次数计**（免费版 / 基础版 / 专业版档位不同，实时配额与限速以 https://open.winmale.com/benefits 为准），所以：
   ①大批量一律走 `batch_all`/`batch_iter`（N 家 = ⌈N/500⌉ 次请求），不要自己逐票循环；
   动手前先 `cli.cost_estimate(name, **params)` 估 EC（批量省请求次数不省 EC）；
   ②**容错用 `batch_all(on_batch_error="skip")`（批级），绝不能用 `call_batch(on_error="skip")`**
@@ -789,7 +792,8 @@ cat.symbols_search("锦波生物")   # [{'code': '832982', ..., 'canonical': '92
 
 ### 2.4 限流模型：按请求次数计
 
-服务端按**请求次数**限流（免费档 500 次/小时、5,000 次/日），与数据量无关——
+服务端按**请求次数**限流（免费版 / 基础版 / 专业版档位不同，实时配额与限速以
+https://open.winmale.com/benefits 与 https://open.winmale.com/docs?key=rate-limits 为准），与数据量无关——
 一次批量请求取 500 家和一次单票请求都算 1 次。所以：**多标的一律走批量**（第 5 章），
 `for code in codes: cli.kline.bars(code)` 这种逐票循环是撞 429 的最短路径。
 
@@ -1234,7 +1238,7 @@ print(f"最新 PE {win.iloc[-1]:.2f}，样本 n={len(win)}，10 年分位 {pct:.
 可运行版本：`examples/07_stocks_industry_batch.py`。
 
 **先明确一件事**：批量解决的是**请求次数**，不是算力成本。服务端对并发与频次有硬限制
-（免费档 500 次/小时、5,000 次/日），逐票循环必撞限；而 EC 按服务端物化的行计费，
+（按会员档的限速与配额实时以 https://open.winmale.com/benefits 为准），逐票循环必撞限；而 EC 按服务端物化的行计费，
 **批量不省 EC**。所以正确的顺序是：先按需取数（够用就好）→ 确需多标的才批量 →
 先 `cost_estimate` 再动手。
 
@@ -1538,9 +1542,8 @@ poller.start()               # 或切后台：daemon 线程定时轮询；退出
 
 ## 10. 配额与性能实测
 
-免费档：500 次/小时、5,000 次/日（更高额度与条款以开放平台为准）。
-按请求次数计费意味着批量是乘法级省**请求次数**：非路由接口全市场 4 个指标 × 11 批
-= 44 次，仍占小时额度不到 10%；`kline.snapshot` 走批量原生后全市场 1 次请求。
+三档价格、限速与配额当前快照（实时以 https://open.winmale.com/benefits 与 `GET https://api.winmale.com/v1/public/pricing` 为准）：免费版可用；基础版 ¥8.88/月、专业版 ¥12.88/月。按请求次数计费意味着批量是乘法级省**请求次数**：非路由接口全市场 4 个指标 × 11 批
+= 44 次；`kline.snapshot` 走批量原生后全市场 1 次请求。
 实测基线（2026-10-29，当时全市场 5,691 家）：全市场一波 9 秒、0 错误；
 `res.requests` 字段可直接对比标的数看省了多少。
 
@@ -1874,8 +1877,8 @@ wmshare income --top-n 20 --diagnose 600900,600519 \
 
 # 用 AI 学会并用好 wmshare
 
-本页回答一个问题：**怎么让 AI（Claude Code、ZCode、Cursor、自建 agent…）第一次就写对
-wmshare 取数代码**。优先用 MCP；没有 MCP 时用 skill 或文档上下文。
+本页回答一个问题：**怎么让 AI（国内优先 WorkBuddy、CodeBuddy、TRAE、通义 / Qoder、豆包工作、千问办公，以及 Claude Code、Cursor、自建 agent 等）第一次就写对
+wmshare 取数代码**。优先用 MCP；没有 MCP 时用 skill 或文档上下文。完整的 42 个官方金融 Skill + 4 个投研 Role 在 [SkillHub](https://open.winmale.com/skillhub.html)，客户端安装矩阵见 https://open.winmale.com/ai-clients.html 。
 
 ## 为什么这个 SDK 对 AI 友好
 
@@ -1946,9 +1949,12 @@ Agent 工作流：
 
 ## 路径 B：装 skill（无 MCP 时一条命令）
 
+国内客户端优先：WorkBuddy 用 `~/.workbuddy/skills/`，CodeBuddy 用 `~/.codebuddy/skills/`，TRAE 用 `~/.trae-cn/skills/`，通义 / Qoder（灵码）用 `~/.lingma/skills/`；Cursor、Claude Code、Codex、GitHub Copilot、Gemini CLI、Windsurf、OpenClaw 等各有对应目录，通用兜底 `~/.agents/skills/`。
+
 ```bash
 cp -r "$(python3 -c 'import wmshare; print(wmshare.skill_dir())')" ~/.agents/skills/wmshare
-# 项目级按工具放入 .zcode/skills/ 或 .claude/skills/
+# 国内客户端示例：cp -r "$(python3 -c 'import wmshare; print(wmshare.skill_dir())')" ~/.workbuddy/skills/wmshare
+# 豆包工作、千问办公等支持自定义连接器的客户端优先走 MCP（见上节）
 ```
 
 装完无需再解释用法——AI 会在写代码前先查目录。验证方式（把这句话发给 AI）：
@@ -2058,7 +2064,7 @@ python3 -c "import wmshare; print(wmshare.load().metric('\$PE_TTM_LAST'))"
 
 ## 能力总览
 
-- **额度**：开放平台账号自带免费档额度（500 次/小时、5,000 次/日），更高额度与条款以开放平台为准。
+- **额度**：免费版 / 基础版 / 专业版三档，价格、周 EC 补给、日硬顶、调用限速与单次上限以开放平台会员权益页（https://open.winmale.com/benefits）与公开价格接口（https://api.winmale.com/v1/public/pricing）实时快照为准。
 - **凭证即用**：在开放平台获取 client_id/api-key，构造参数 / `WMSHARE_*` 环境变量 / `~/.wmshare/credentials.env` 任一配置即可调用核心接口。
 - **认证与限流**：401/403 抛 `AuthError`，429 抛 `LimitError(code="rate_limited")`；错误消息即完整指引——附有申请自己的 AppID 的步骤与配置方法。
 - **目录随包、离线可查**：全部函数与指标代码随 wheel 分发；命名空间带类型签名（`py.typed`），IDE 直接补全。
@@ -2145,7 +2151,7 @@ cat.function("bonus.snapshot_yield_ttm")["params"]   # 函数合同：参数/返
 
 ## Client 方法（批量取数）
 
-服务端按**请求次数**限流（免费档 500 次/小时、5,000 次/日）：逐票取全市场（A 股 5,375 家）必撞 429；原生批量路由（`kline.snapshot`）1 次，其余接口按 ⌈N/batch_size⌉（A 股 11 次）。
+服务端按**请求次数**限流（免费版 / 基础版 / 专业版档位不同，实时配额与限速以 https://open.winmale.com/benefits 与 https://open.winmale.com/docs?key=rate-limits 为准）：逐票取全市场（A 股 5,375 家）必撞 429；原生批量路由（`kline.snapshot`）1 次，其余接口按 ⌈N/batch_size⌉（A 股 11 次）。
 
 | 方法 | 说明 |
 |---|---|

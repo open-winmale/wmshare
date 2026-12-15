@@ -181,7 +181,7 @@ print(cli.dividend.window_stats("600519", "3y"))   # {'dps': ..., 'total': ..., 
   不会静默截断。
 - **单次拉取上限**：`Client(max_limit=500)` 可调；超限显式报错（批量标的数同限，
   报错附分批写法与 `batch_all()` 提示）。
-- **限流按请求次数计**（免费档 500 次/小时、5,000 次/日），所以：
+- **限流按请求次数计**（免费版 / 基础版 / 专业版档位不同，实时配额与限速以 https://open.winmale.com/benefits 为准），所以：
   ①大批量一律走 `batch_all`/`batch_iter`（N 家 = ⌈N/500⌉ 次请求），不要自己逐票循环；
   动手前先 `cli.cost_estimate(name, **params)` 估 EC（批量省请求次数不省 EC）；
   ②**容错用 `batch_all(on_batch_error="skip")`（批级），绝不能用 `call_batch(on_error="skip")`**

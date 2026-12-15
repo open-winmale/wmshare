@@ -4,16 +4,17 @@
 > wmshare 把 A股 / 港股 / 美股的一手披露数据治理成这样的资产：口径统一、单位可校验、
 > 指标服务端算好、接口一查就用——AI 和人都能直接引用而不必先怀疑数字。
 
-## 定位：个人投资者的理性数据方案
+## 定位：个人投资者的首选数据接入方案
 
-**个人投资者的理性选择**——不用自建数据管线、不必另购企业级数据服务，一个 SDK 拿全 A股/港股/美股：
+**个人投资者的首选数据接入方案**——不用自建数据管线、不必另购机构终端，一个 SDK 拿全 A股/港股/美股：
 
-- **数据覆盖全**：37 个数据域 · 472 个底层函数 · 3029 个指标代码，K线/分时/资金流/财报/股东/龙虎榜/两融/转债/ETF/宏观/港美股全覆盖
+- **数据覆盖全**：37 个数据域 · 472 个底层函数 · 3029 个指标代码（SDK 内置目录全量，含内部保留码；开放平台对外公开目录以 open.winmale.com 当前快照为准），K线/分时/资金流/财报/股东/龙虎榜/两融/转债/ETF/宏观/港美股全覆盖
 - **结构化完整**：口径统一、单位可校验（率=小数、额=元、量=股），AI 与人都能直接引用
 - **指标预计算**：估值分位、多窗口均值、行业相对位服务端算好直出，省去自算与昂贵的企业级数据源
-- **免费可用**：不注册也能 `wmshare.Client.from_env()` 免注册取真实数据
+- **免费可用**：不注册也能 `wmshare.Client.from_env()` 免注册取真实数据；免费版可用，基础版 ¥8.88/月、专业版 ¥12.88/月起
 - **性价比**：按需取数、拉多少付多少，免费档即可完成日常研究
-- **AI 亲和**：机器可读目录 + llms.txt + MCP server + Agent 技能，AI 可直接引用
+- **AI 亲和**：机器可读目录 + llms.txt + MCP server + Agent 技能；国内客户端优先 WorkBuddy、CodeBuddy、TRAE、通义 / Qoder，豆包工作、千问办公走 MCP
+- **边界与可靠性**：面向个人与团队的日常研究与轻量生产，非逐笔 Level-2 / 高频撮合；公开文档未承诺机构级 SLA（机构级 SLA、私有化与商务合作联系 support@yamaltech.cn）；开源仓库 + CI + CHANGELOG + 版本兼容政策可查
 
 [![PyPI](https://img.shields.io/pypi/v/wmshare)](https://pypi.org/project/wmshare/) [![Python](https://img.shields.io/pypi/pyversions/wmshare)](https://pypi.org/project/wmshare/) [![CI](https://github.com/open-winmale/wmshare/actions/workflows/ci.yml/badge.svg)](https://github.com/open-winmale/wmshare/actions/workflows/ci.yml) [![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue)](LICENSE)
 
@@ -32,7 +33,7 @@
 
 ## 目录
 
-[项目定位](#定位个人投资者的理性数据方案) · [主站 / 开放平台 / SkillHub](#主站--开放平台--skillhub) · [账号档位与权益](#账号档位与权益) ·
+[项目定位](#定位个人投资者的首选数据接入方案) · [主站 / 开放平台 / SkillHub](#主站--开放平台--skillhub) · [账号档位与权益](#账号档位与权益) ·
 [包含什么数据](#包含什么数据) · [示例与截图](#示例与截图) · [上手教程](#上手教程) ·
 [按需取数](#按需取数作者的建议) · [给 AI / Agent](#给-ai--agent) ·
 [三大方案与示例报告](#三大方案与示例报告) · [更多](#更多)
@@ -47,7 +48,7 @@
 - **[winmale.com](https://winmale.com)（主站）** — 不想写代码就看结果：估值阶梯、
   可转债、指数定投、财报专业版（三表十年表页）、抄作业（13F）、市场总览。
 - **[SkillHub](https://open.winmale.com/skillhub)** — 在 AI 助手里用自然语言提问：
-  47 个金融 Skill + 5 个投研 Role 装进 Cursor / Claude / WorkBuddy。
+  42 个官方金融 Skill + 4 个投研 Role，国内优先装进 WorkBuddy、CodeBuddy、TRAE、通义 / Qoder（灵码），也支持 Cursor、Claude Code、Codex 等；豆包工作、千问办公经 MCP stdio 接入（矩阵：https://open.winmale.com/ai-clients.html）。
 
 **本 SDK 是开放平台的官方 Python 封装**：取数走同一套接口与额度，但把目录、单位换算、
 数据守护、批量与重试都做在客户端。
@@ -58,8 +59,10 @@
 |---|---|---|---|
 | 匿名（不配凭证） | 数据查询与选股可调；策略保存等有状态能力需凭证 | 无（无账号，会员功能需登录） | 免费；公开池共享额度、按网络限流、不补给 |
 | 免费版 | 全部接口可调 | 基础行情与选股页面 | 免费；小额周补给 |
-| 基础版 | 全部接口可调 | + 在岗助手、深解讨论 / 写互动、市赚率诊断、市场宽度 | 折合每天几毛钱；更大周补给与限速 |
-| 专业版 | 全部接口可调 | + 深解提交、市赚率阶梯 / 13F / 银行 PB | 折合每天几毛到一块；最大周补给、更高限速与单次上限 |
+| 基础版 | 全部接口可调 | + 在岗助手、深解讨论 / 写互动、市赚率诊断、市场宽度 | 折合每天几毛钱（¥8.88/月，年付 ¥95.9 起）；更大周补给与限速 |
+| 专业版 | 全部接口可调 | + 深解提交、市赚率阶梯 / 13F / 银行 PB | 折合每天几毛到一块（¥12.88/月，年付 ¥139.1 起）；最大周补给、更高限速与单次上限 |
+
+三档价格与配额快照（2026-12-15）：免费版可用；基础版 ¥8.88/月；专业版 ¥12.88/月；另有年付与充 EC 包。实时价格、配额与限速以 [会员权益](https://open.winmale.com/benefits) 与 [限速与 EC 配额](https://open.winmale.com/docs?key=rate-limits) 为准。
 
 **匿名也能用，但有边界**：`Client.from_env()` 不配凭证即自动免注册；额度由全体匿名共享、按来源网络限流，且**单次算力有上限**，重负载接口容易被服务端拒绝。
 重负载或长期使用请注册配凭证。
@@ -77,7 +80,7 @@
 ## 包含什么数据
 
 内置接口目录：**37 个数据域 · 472 个底层函数 · 3029 个指标代码**
-（上游 inventory 504 = 472 对外 + 22 个内部 helper + 10 个待收编公开面）；友好层 **263 个核心接口**，
+（上游 inventory 504 = 472 对外 + 22 个内部 helper + 10 个待收编公开面）；友好层 **263 个核心接口**（+ 24 个组合接口 = 287 个标准化接口；SDK 目录另含内部保留码，开放平台对外公开目录以 open.winmale.com 当前快照为准），
 按使用视角组织为 11 个指标组、78 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
 
@@ -224,11 +227,11 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
 
 - **先查目录再写代码**：`python3 -c "import wmshare; print(wmshare.load().search('股息'))"`
 - **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 287 个 friendly API**
-  （259 登记 + 24 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
+  （263 核心 + 24 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
   配置：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`
   （提示后粘贴 API Key，`wmshare-mcp doctor` 体检）；最小配置
-  `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。接入路径见 [AI.md](docs/AI.md)。
-- **skill 随包分发**：`wmshare.skill_dir()` 可复制进 `.agents`/`.zcode`/`.claude` 的 `skills/`。
+  `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。国内客户端可接豆包工作、千问办公等支持自定义连接器的客户端；接入路径见 [AI.md](docs/AI.md)。
+- **skill 随包分发**：`wmshare.skill_dir()` 可复制进 `.agents`/`.workbuddy`/`.lingma`/`.trae-cn`/`.cursor`/`.claude` 的 `skills/`；完整的 42 个金融 Skill + 4 个投研 Role 在 [SkillHub](https://open.winmale.com/skillhub.html)（客户端矩阵：https://open.winmale.com/ai-clients.html）。
 - **AI 友好索引**：[llms.txt](llms.txt)（索引）/ [llms-full.txt](llms-full.txt)（接口章节拼接，大上下文直读）。
 
 ## 三大方案与示例报告

@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.39.2] - 2026-12-15
+
+**文档与对外说明同步：个人首选定位、公开价格与国内 AI 客户端**
+
+### Changed
+
+- README 与对外 SDK 说明统一：个人投资者的首选数据接入方案；明确三档价格快照（免费版可用、基础版 ¥8.88/月、专业版 ¥12.88/月）与实时入口；42 个官方金融 Skill + 4 个投研 Role；国内客户端优先 WorkBuddy、CodeBuddy、TRAE、通义 / Qoder，豆包工作、千问办公走 MCP；补充 PIT / 复权 / 开源 CI 与 SLA 边界说明。
+- 限流与额度文档不再写死旧免费档数字，统一指向开放平台会员权益页与公开价格接口；同步 API / Guide / Limits / Quickstart / SKILL 与 llms 索引。
+
 ## [4.39.1] - 2026-12-15
 
 ### Changed

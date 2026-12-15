@@ -336,7 +336,7 @@ def build_llms_txt() -> str:
         "- **MCP 优先**：`pip install \"wmshare[mcp]\"` 后先用 `wmshare_search` / "
         "`wmshare_contract`，再用 quote/history/metrics/company/screen/disclosures/batch/call",
         "- **按需取数优先，多标的走批量**：服务端对并发与请求次数有硬限制"
-        "（免费档 500 次/小时、5,000 次/日），逐票循环必撞限；"
+        "（免费版 / 基础版 / 专业版档位不同，实时配额与限速以 https://open.winmale.com/benefits 为准），逐票循环必撞限；"
         f"`cli.batch_all(name, codes)` 把 A 股 {n_cn:,} 家压成 {batches} 次请求，"
         "但**批量只省请求不省 EC**（EC 按服务端物化行计）——先 `cli.cost_estimate` 再取，"
         "K 线按需 `n=` 取小、不要一次拉很长区间；容错用批级 `on_batch_error=\"skip\"`，"

@@ -8,6 +8,15 @@
     <lastBuildDate>Tue, 15 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.39.2 (2026-12-15)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.39.2</link>
+      <guid isPermaLink="false">wmshare:4.39.2</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Changed
+- README 与对外 SDK 说明统一：个人投资者的首选数据接入方案；明确三档价格快照（免费版可用、基础版 ¥8.88/月、专业版 ¥12.88/月）与实时入口；42 个官方金融 Skill + 4 个投研 Role；国内客户端优先 WorkBuddy、CodeBuddy、TRAE、通义 / Qoder，豆包工作、千问办公走 MCP；补充 PIT / 复权 / 开源 CI 与 SLA 边界说明。
+- 限流与额度文档不再写死旧免费档数字，统一指向开放平台会员权益页与公开价格接口；同步 API / Guide / Limits / Quickstart / SKILL 与 llms 索引。</description>
+    </item>
+    <item>
       <title>wmshare 4.39.1 (2026-12-15)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.39.1</link>
       <guid isPermaLink="false">wmshare:4.39.1</guid>
@@ -216,22 +225,6 @@ Changed
       <pubDate>Fri, 11 Dec 2026 00:00:00 +0800</pubDate>
       <description>Changed
 - 上游 `segments.collection` note 字段措辞中性化：口径声明去掉行情终端 厂商名（保留 `$INCOME_STRU_*` 指标族名，公开面零竞品名纪律）——真实 样本随行透出，重拍同步；零代码行为变化。</description>
-    </item>
-    <item>
-      <title>wmshare 4.34.0 (2026-12-11)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.34.0</link>
-      <guid isPermaLink="false">wmshare:4.34.0</guid>
-      <pubDate>Fri, 11 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **`cli.segments.collection` 经营分部两源合集**：clean 标准清洗截面 × rptdom 年报自研结构化并列——`rows` 两源混排（源生字段不换算不重名），双源同键行带 `cross_source`/`xg` 勾稽组；`sources`/`completeness`/`note` 自说明。 实测 ≈10.7K EC/股（2026-12-11 probe，中耗档，成本模型实测档已入 `estimate_cost`）；`limit` 1–30、`years` 多期显式。
-- **电网代购价新增 14 省**：`$BJ/GS/GX/GZ/HA/HN/HL/JL/JS/NX/QH/SH/XJ/ZJ_PX_AGENCY` （元/MWh，月频）——清洗档在库经真实引擎实证；山东/云南配置在册但清洗档 未落库，如实不注册（数据到位后补）。
-- **`$CCTD_SPOT`** CCTD 动力煤现货价 5500K（元/吨，日频）。
-- **农产品批发价日报 `$PFSC_*` 13 码**：猪/牛/羊/蛋/鸡/28 蔬/6 果/四水产均价 （元/公斤）+ 农产品批发价格 200 指数 + 菜篮子指数（日频）。
-
-Changed
-- **notes 白名单域合同化落点声明**（fund.statements v1.10.0）：OPS_TBL 实数 **11 个 notes.* 域**（原记 10 系笔误）；动态列单位随 columns 目录运行时 自描述=契约本体；**`notes.executives` 的 `remuneration` 列=万元**（装配器 元→万元归一，全经营域唯一非元金额列）显式入 notes。
-- 上游 macro 域单测同车（精确表优先于 BJ_ 前缀回归 + 新码解析 + 采样频率 声明）；metric-memo-catalog 同批再生成（2990→3029 码）。
-- 「容易增加」盘点结论登记 BACKLOG（T1/T2/T3 池 + postalupu 库空/山东云南 清洗档未落剔除归因 + sw.metric 等回填维持 DEFERRED）。</description>
     </item>
   </channel>
 </rss>

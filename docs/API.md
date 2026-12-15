@@ -6,7 +6,7 @@
 
 ## 能力总览
 
-- **额度**：开放平台账号自带免费档额度（500 次/小时、5,000 次/日），更高额度与条款以开放平台为准。
+- **额度**：免费版 / 基础版 / 专业版三档，价格、周 EC 补给、日硬顶、调用限速与单次上限以开放平台会员权益页（https://open.winmale.com/benefits）与公开价格接口（https://api.winmale.com/v1/public/pricing）实时快照为准。
 - **凭证即用**：在开放平台获取 client_id/api-key，构造参数 / `WMSHARE_*` 环境变量 / `~/.wmshare/credentials.env` 任一配置即可调用核心接口。
 - **认证与限流**：401/403 抛 `AuthError`，429 抛 `LimitError(code="rate_limited")`；错误消息即完整指引——附有申请自己的 AppID 的步骤与配置方法。
 - **目录随包、离线可查**：全部函数与指标代码随 wheel 分发；命名空间带类型签名（`py.typed`），IDE 直接补全。
@@ -93,7 +93,7 @@ cat.function("bonus.snapshot_yield_ttm")["params"]   # 函数合同：参数/返
 
 ## Client 方法（批量取数）
 
-服务端按**请求次数**限流（免费档 500 次/小时、5,000 次/日）：逐票取全市场（A 股 5,375 家）必撞 429；原生批量路由（`kline.snapshot`）1 次，其余接口按 ⌈N/batch_size⌉（A 股 11 次）。
+服务端按**请求次数**限流（免费版 / 基础版 / 专业版档位不同，实时配额与限速以 https://open.winmale.com/benefits 与 https://open.winmale.com/docs?key=rate-limits 为准）：逐票取全市场（A 股 5,375 家）必撞 429；原生批量路由（`kline.snapshot`）1 次，其余接口按 ⌈N/batch_size⌉（A 股 11 次）。
 
 | 方法 | 说明 |
 |---|---|

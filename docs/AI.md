@@ -1,7 +1,7 @@
 # 用 AI 学会并用好 wmshare
 
-本页回答一个问题：**怎么让 AI（Claude Code、ZCode、Cursor、自建 agent…）第一次就写对
-wmshare 取数代码**。优先用 MCP；没有 MCP 时用 skill 或文档上下文。
+本页回答一个问题：**怎么让 AI（国内优先 WorkBuddy、CodeBuddy、TRAE、通义 / Qoder、豆包工作、千问办公，以及 Claude Code、Cursor、自建 agent 等）第一次就写对
+wmshare 取数代码**。优先用 MCP；没有 MCP 时用 skill 或文档上下文。完整的 42 个官方金融 Skill + 4 个投研 Role 在 [SkillHub](https://open.winmale.com/skillhub.html)，客户端安装矩阵见 https://open.winmale.com/ai-clients.html 。
 
 ## 为什么这个 SDK 对 AI 友好
 
@@ -72,9 +72,12 @@ Agent 工作流：
 
 ## 路径 B：装 skill（无 MCP 时一条命令）
 
+国内客户端优先：WorkBuddy 用 `~/.workbuddy/skills/`，CodeBuddy 用 `~/.codebuddy/skills/`，TRAE 用 `~/.trae-cn/skills/`，通义 / Qoder（灵码）用 `~/.lingma/skills/`；Cursor、Claude Code、Codex、GitHub Copilot、Gemini CLI、Windsurf、OpenClaw 等各有对应目录，通用兜底 `~/.agents/skills/`。
+
 ```bash
 cp -r "$(python3 -c 'import wmshare; print(wmshare.skill_dir())')" ~/.agents/skills/wmshare
-# 项目级按工具放入 .zcode/skills/ 或 .claude/skills/
+# 国内客户端示例：cp -r "$(python3 -c 'import wmshare; print(wmshare.skill_dir())')" ~/.workbuddy/skills/wmshare
+# 豆包工作、千问办公等支持自定义连接器的客户端优先走 MCP（见上节）
 ```
 
 装完无需再解释用法——AI 会在写代码前先查目录。验证方式（把这句话发给 AI）：
