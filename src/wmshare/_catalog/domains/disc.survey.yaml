@@ -1,0 +1,107 @@
+id: disc.survey
+version: 1.0.0
+cn: 机构调研
+kind: raw
+category: disclosure
+priority: P2
+markets: [cn]
+description: A 股机构调研/业绩说明会统计（上游数据服务，raw 直读）。
+  一票一档，按「调研活动 × 接待对象」拆行，SUM=该活动接待机构数量；提供单票统计
+  明细与活动级聚合两个读面。明细表（调研纪要全文/参会机构名单）另立项。
+data_origin: [披露原文提取, 平台数据服务]
+units:
+  date: YYYY-MM-DD
+  org_count: 家（该活动接待机构数量，上游 SUM）
+requires: {path: sys/survey/init.xs, preloaded: true}
+notes:
+  - '口径：RPT_ORG_SURVEYNEW 行 = 调研活动 × 接待对象（RECEIVE_OBJECT）拆行；
+    SUM=该活动接待机构数量，同一活动多行重复同一数值——禁逐行相加（活动级聚合
+    用 survey.stat_events）'
+  - '与明细表 cn_stock_survey（CONTENT 问答全文 + INVESTIGATORS 名单）不可混算：
+    统计表 SUM=活动机构数；明细逐行是参与机构/人员记录'
+  - '窗口：上游滚动窗口 <14 个月（2026-12-15 实况 4,718 票档；2025-10 前统计
+    为空）；超窗历史走公告线兜底（另立项）'
+  - '读面 raw 直读；控制档 stock_code=_control 只放回补状态，按票精确点查天然隔离'
+functions:
+  - name: survey.stats
+    when_to_use:
+      - "这只票最近有哪些机构来调研"
+      - "单票机构调研记录明细（接待对象/方式/地点）"
+      - "某只股票的调研活动日历与接待机构数量"
+    boundary: "统计表原始粒度（活动×接待对象拆行）；org_count=该活动接待机构数量
+      （同活动多行重复，勿逐行求和）；活动级聚合用 survey.stat_events；调研纪要
+      正文/参会人员名单不在本接口（明细另立项）。"
+    cn: 单票机构调研统计明细（活动×接待对象）
+    kind: raw
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位 A 股代码（也收带市场/交易所后缀写法）}
+      - {name: limit, type: int, required: false, default: 200, desc: '返回最近 N 行（默认 200，上限 1000）'}
+      - {name: begin, type: string, required: false, default: "", desc: 开始日期 YYYY-MM-DD（按接待日期，含）}
+      - {name: end, type: string, required: false, default: "", desc: 结束日期 YYYY-MM-DD（按接待日期，含）}
+    ranges:
+      org_count: [0, 1000]
+    returns:
+      desc: ARR · 调研统计行（日期升序）
+      shape:
+        kind: array
+        cn: 调研统计行
+        items:
+          kind: object
+          cn: 调研统计行
+          fields:
+            - {name: date, type: string, cn: 接待日期 YYYY-MM-DD}
+            - {name: notice_date, type: string, cn: 公告日期 YYYY-MM-DD}
+            - {name: receive_end_date, type: string, cn: 接待结束日期, optional: true}
+            - {name: stock_code, type: string, cn: 证券代码}
+            - {name: stock_name, type: string, cn: 证券简称}
+            - {name: org_count, type: int, cn: 该活动接待机构数量（上游 SUM；同活动多行重复，勿逐行相加）, optional: true}
+            - {name: object, type: string, cn: 接待对象（机构/投资者）}
+            - {name: object_type, type: string, cn: 接待对象类型代码, optional: true}
+            - {name: way, type: string, cn: 接待方式}
+            - {name: place, type: string, cn: 接待地点}
+            - {name: receive_time, type: string, cn: 接待时间说明, optional: true}
+            - {name: org_name, type: string, cn: 上市公司主体名称, optional: true}
+            - {name: is_max_report, type: string, cn: 是否最大报告标识, optional: true}
+    example: 'survey.stats("000001", 50)'
+    notes: ['date/notice_date 截 YYYY-MM-DD；缺失字段保持省略不补 0', '同活动多行重复 SUM，活动级看 survey.stat_events']
+  - name: survey.stat_events
+    when_to_use:
+      - "这只票每年/每季被多少家机构调研（活动级）"
+      - "单票调研活动聚合与接待对象名单"
+      - "统计调研活动次数与接待机构数量序列"
+    boundary: "活动级聚合（同 date+notice_date+way+place+org_count 并为一个活动，
+      objects 列接待对象，object_num=上游拆行数）；原始活动×对象行用
+      survey.stats；调研纪要正文/公告线历史不在本接口。"
+    cn: 单票机构调研活动（按活动聚合）
+    kind: raw
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位 A 股代码（也收带市场/交易所后缀写法）}
+      - {name: limit, type: int, required: false, default: 200, desc: '返回最近 N 个活动（默认 200，上限 1000）'}
+      - {name: begin, type: string, required: false, default: "", desc: 开始日期 YYYY-MM-DD（按接待日期，含）}
+      - {name: end, type: string, required: false, default: "", desc: 结束日期 YYYY-MM-DD（按接待日期，含）}
+    ranges:
+      org_count: [0, 1000]
+      object_num: [0, 1000]
+    returns:
+      desc: ARR · 调研活动行（日期升序）
+      shape:
+        kind: array
+        cn: 调研活动行
+        items:
+          kind: object
+          cn: 调研活动行
+          fields:
+            - {name: date, type: string, cn: 接待日期 YYYY-MM-DD}
+            - {name: notice_date, type: string, cn: 公告日期 YYYY-MM-DD}
+            - {name: stock_code, type: string, cn: 证券代码}
+            - {name: stock_name, type: string, cn: 证券简称}
+            - {name: org_count, type: int, cn: 该活动接待机构数量（上游 SUM）, optional: true}
+            - {name: way, type: string, cn: 接待方式}
+            - {name: place, type: string, cn: 接待地点}
+            - {name: receive_time, type: string, cn: 接待时间说明, optional: true}
+            - {name: object_num, type: int, cn: 接待对象名单条数（上游拆行数）}
+            - {name: objects, type: array, cn: 接待对象名单, items: {type: string}}
+    example: 'survey.stat_events("000001", 50)'
+    notes: ['活动键按 date+notice_date+way+place+org_count 合并；objects 保持上游行出现顺序']

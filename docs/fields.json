@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 366,
+  "count": 368,
   "domains": [
     {
       "id": "corp.equity",
@@ -8800,6 +8800,214 @@
             "键存在性校验"
           ],
           "boundary": "精确 file_key 匹配，无则 None。"
+        }
+      ]
+    },
+    {
+      "id": "disc.survey",
+      "kind": "raw",
+      "data_origin": [
+        "披露原文提取",
+        "平台数据服务"
+      ],
+      "functions": [
+        {
+          "name": "survey.stats",
+          "cn": "单票机构调研统计明细（活动×接待对象）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "org_count": [
+              0,
+              1000
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "接待日期 YYYY-MM-DD"
+            },
+            {
+              "name": "notice_date",
+              "type": "string",
+              "optional": false,
+              "desc": "公告日期 YYYY-MM-DD"
+            },
+            {
+              "name": "receive_end_date",
+              "type": "string",
+              "optional": true,
+              "desc": "接待结束日期"
+            },
+            {
+              "name": "stock_code",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码"
+            },
+            {
+              "name": "stock_name",
+              "type": "string",
+              "optional": false,
+              "desc": "证券简称"
+            },
+            {
+              "name": "org_count",
+              "type": "int",
+              "optional": true,
+              "desc": "该活动接待机构数量（上游 SUM；同活动多行重复，勿逐行相加）",
+              "range": [
+                0,
+                1000
+              ]
+            },
+            {
+              "name": "object",
+              "type": "string",
+              "optional": false,
+              "desc": "接待对象（机构/投资者）"
+            },
+            {
+              "name": "object_type",
+              "type": "string",
+              "optional": true,
+              "desc": "接待对象类型代码"
+            },
+            {
+              "name": "way",
+              "type": "string",
+              "optional": false,
+              "desc": "接待方式"
+            },
+            {
+              "name": "place",
+              "type": "string",
+              "optional": false,
+              "desc": "接待地点"
+            },
+            {
+              "name": "receive_time",
+              "type": "string",
+              "optional": true,
+              "desc": "接待时间说明"
+            },
+            {
+              "name": "org_name",
+              "type": "string",
+              "optional": true,
+              "desc": "上市公司主体名称"
+            },
+            {
+              "name": "is_max_report",
+              "type": "string",
+              "optional": true,
+              "desc": "是否最大报告标识"
+            }
+          ],
+          "when_to_use": [
+            "这只票最近有哪些机构来调研",
+            "单票机构调研记录明细（接待对象/方式/地点）",
+            "某只股票的调研活动日历与接待机构数量"
+          ],
+          "boundary": "统计表原始粒度（活动×接待对象拆行）；org_count=该活动接待机构数量 （同活动多行重复，勿逐行求和）；活动级聚合用 survey.stat_events；调研纪要 正文/参会人员名单不在本接口（明细另立项）。"
+        },
+        {
+          "name": "survey.stat_events",
+          "cn": "单票机构调研活动（按活动聚合）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "org_count": [
+              0,
+              1000
+            ],
+            "object_num": [
+              0,
+              1000
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "接待日期 YYYY-MM-DD"
+            },
+            {
+              "name": "notice_date",
+              "type": "string",
+              "optional": false,
+              "desc": "公告日期 YYYY-MM-DD"
+            },
+            {
+              "name": "stock_code",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码"
+            },
+            {
+              "name": "stock_name",
+              "type": "string",
+              "optional": false,
+              "desc": "证券简称"
+            },
+            {
+              "name": "org_count",
+              "type": "int",
+              "optional": true,
+              "desc": "该活动接待机构数量（上游 SUM）",
+              "range": [
+                0,
+                1000
+              ]
+            },
+            {
+              "name": "way",
+              "type": "string",
+              "optional": false,
+              "desc": "接待方式"
+            },
+            {
+              "name": "place",
+              "type": "string",
+              "optional": false,
+              "desc": "接待地点"
+            },
+            {
+              "name": "receive_time",
+              "type": "string",
+              "optional": true,
+              "desc": "接待时间说明"
+            },
+            {
+              "name": "object_num",
+              "type": "int",
+              "optional": false,
+              "desc": "接待对象名单条数（上游拆行数）",
+              "range": [
+                0,
+                1000
+              ]
+            },
+            {
+              "name": "objects",
+              "type": "array",
+              "optional": false,
+              "desc": "接待对象名单"
+            }
+          ],
+          "when_to_use": [
+            "这只票每年/每季被多少家机构调研（活动级）",
+            "单票调研活动聚合与接待对象名单",
+            "统计调研活动次数与接待机构数量序列"
+          ],
+          "boundary": "活动级聚合（同 date+notice_date+way+place+org_count 并为一个活动， objects 列接待对象，object_num=上游拆行数）；原始活动×对象行用 survey.stats；调研纪要正文/公告线历史不在本接口。"
         }
       ]
     },

@@ -122,6 +122,8 @@ INCLUDED_NS = frozenset({
     # + EC 实测 + 样本 + replay + 域 yaml 契约）；进白名单使 inventory 如实收录，
     # 从而 DEFERRED_SURFACES 登记能通过「必须在反向差集内」的账实一致校验。
     "bank",
+    # 4.38：机构调研统计（sys/survey raw 直读，disc.survey 域；T1b 首线）
+    "survey",
 })
 # rptdom 放行面：三表透视族 + 4.5 附注提取三函数（note_index/notes_for/note_stmt_values，
 # 经 cli.call 直调；域仍属 INTERNAL_CATALOG_NS，friendly/cat.search/docs/MCP 不露出）。

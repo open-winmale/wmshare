@@ -3968,6 +3968,54 @@ class StocksNS(_Ns):
         """
         return _out(self._client.call("stocks.lifecycle", sym=sym, _raw=_raw), _raw)
 
+class SurveyNS(_Ns):
+    """机构调研（disc.survey）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 口径：RPT_ORG_SURVEYNEW 行 = 调研活动 × 接待对象（RECEIVE_OBJECT）拆行； SUM=该活动接待机构数量，同一活动多行重复同一数值——禁逐行相加（活动级聚合 用 survey.stat_events）
+    - 与明细表 cn_stock_survey（CONTENT 问答全文 + INVESTIGATORS 名单）不可混算： 统计表 SUM=活动机构数；明细逐行是参与机构/人员记录
+    - 窗口：上游滚动窗口 <14 个月（2026-12-15 实况 4,718 票档；2025-10 前统计 为空）；超窗历史走公告线兜底（另立项）
+    - 读面 raw 直读；控制档 stock_code=_control 只放回补状态，按票精确点查天然隔离
+    """
+
+    def stats(self, sym: str, limit: int = 200, begin: str = '', end: str = '', _raw: bool = False) -> Any:
+        """单票机构调研统计明细（活动×接待对象）
+
+:param sym: 6 位 A 股代码（也收带市场/交易所后缀写法）
+:param limit: 返回最近 N 行（默认 200，上限 1000）
+:param begin: 开始日期 YYYY-MM-DD（按接待日期，含）
+:param end: 结束日期 YYYY-MM-DD（按接待日期，含）
+
+:returns: ARR · 调研统计行（日期升序）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
+        if begin is not None:
+            kw["begin"] = begin
+        if end is not None:
+            kw["end"] = end
+        return _out(self._client.call("survey.stats", **kw, _raw=_raw), _raw)
+
+    def stat_events(self, sym: str, limit: int = 200, begin: str = '', end: str = '', _raw: bool = False) -> Any:
+        """单票机构调研活动（按活动聚合）
+
+:param sym: 6 位 A 股代码（也收带市场/交易所后缀写法）
+:param limit: 返回最近 N 个活动（默认 200，上限 1000）
+:param begin: 开始日期 YYYY-MM-DD（按接待日期，含）
+:param end: 结束日期 YYYY-MM-DD（按接待日期，含）
+
+:returns: ARR · 调研活动行（日期升序）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
+        if begin is not None:
+            kw["begin"] = begin
+        if end is not None:
+            kw["end"] = end
+        return _out(self._client.call("survey.stat_events", **kw, _raw=_raw), _raw)
+
 class SwNS(_Ns):
     """行业比较（market.industry）。
 
@@ -4287,6 +4335,7 @@ NAMESPACES: dict[str, type[_Ns]] = {
     "rptdom": RptdomNS,
     "segments": SegmentsNS,
     "stocks": StocksNS,
+    "survey": SurveyNS,
     "sw": SwNS,
     "text": TextNS,
     "toplist": ToplistNS,

@@ -6,9 +6,9 @@ from wmshare.catalog import load
 def test_load_and_stats():
     cat = load()
     s = cat.stats()
-    assert s["domains"] == 36, s  # +market.limitlist（涨跌停/炸板榜，4.30.0）；+fund.financing（融资事件，4.29.0）先例
-    assert s["functions"] == 467, s  # 4.37.0 +2（rptdom.statement_periods/intl.hk_hold）；4.35.0 +2（macro.intel_list/intel_series）；4.34.0 +1（segments.collection）；4.31.0 -1（moneyflow.query_valid 移除）
-    assert s["raw"] == 357 and s["computed"] == 110, s  # 4.37.0 +2 raw（statement_periods/hk_hold）；4.35.0 +2 raw（macro.intel_list/intel_series）；4.34.0 +1 raw（segments.collection）；4.31.0 -1 raw  # 4.26.2 +2 raw（席位）；4.25.0 收缩 -3；4.18.0 +coverage（raw）；+公司投资/合同 6 读面 + 6 fmt；+industry 五面全 computed；+segments.history
+    assert s["domains"] == 37, s  # +market.limitlist（涨跌停/炸板榜，4.30.0）；+fund.financing（融资事件，4.29.0）先例
+    assert s["functions"] == 469, s  # 4.37.0 +2（rptdom.statement_periods/intl.hk_hold）；4.35.0 +2（macro.intel_list/intel_series）；4.34.0 +1（segments.collection）；4.31.0 -1（moneyflow.query_valid 移除）
+    assert s["raw"] == 359 and s["computed"] == 110, s  # 4.37.0 +2 raw（statement_periods/hk_hold）；4.35.0 +2 raw（macro.intel_list/intel_series）；4.34.0 +1 raw（segments.collection）；4.31.0 -1 raw  # 4.26.2 +2 raw（席位）；4.25.0 收缩 -3；4.18.0 +coverage（raw）；+公司投资/合同 6 读面 + 6 fmt；+industry 五面全 computed；+segments.history
     assert s["metric_catalog_total"] == 3029, s  # 2990→3029：4.34.0 电价 14 省/CCTD/PFSC 28 码 + 并发批 11 码（目录 2026-12-11 refresh）
     assert s["upstream_rev"], "inventory 应锚定 upstream rev"
 
@@ -88,7 +88,8 @@ def test_namespaces_and_metrics():
             "text",
             "metric",
             "sw",
-            "financing"} == cat.namespaces()  # +limitlist（4.30.0 涨跌停/炸板榜）；+financing（4.29.0）先例
+            "financing",
+            "survey"} == cat.namespaces()  # +limitlist（4.30.0 涨跌停/炸板榜）；+financing（4.29.0）先例
     m = cat.metric("$PE_TTM_LAST")
     assert m and m["cn"]
     assert cat.metric("$NOT_EXIST") is None
@@ -154,7 +155,7 @@ def test_catalog_shipped_inside_package():
     cdir = catmod.catalog_dir()
     assert cdir == pkg_root / "_catalog"
     assert (cdir / "schema" / "domain.schema.json").is_file()
-    assert len(list((cdir / "domains").glob("*.yaml"))) == 36  # +market.limitlist（4.30.0 涨跌停/炸板榜域）；+fund.financing（4.29.0）
+    assert len(list((cdir / "domains").glob("*.yaml"))) == 37  # +market.limitlist（4.30.0 涨跌停/炸板榜域）；+fund.financing（4.29.0）
     for g in ("inventory.json", "metrics.json"):
         assert (cdir / "generated" / g).is_file()
     # 财报科目注册表：StatementsAdapter 运行时读它，不在包内则装包用户必崩
