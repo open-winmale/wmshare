@@ -615,7 +615,9 @@ class Client:
             raise AuthError(
                 "client_id 与 client_secret 需成对提供。"
                 f"不配置则无法取数——{APPID_GUIDANCE}", code="config")
-        if not self.client_id and not self._public_pool:
+        # 外部注入 access_token（托管 MCP 的 Bearer 直透）时不需要 client_id/secret；
+        # 参数合法性在下方 access_token 块校验（空串/非字符串 → UsageError）。
+        if not self.client_id and not self._public_pool and access_token is None:
             legacy = _legacy_finpipe_hints()
             raise AuthError(
                 "缺少凭证：请先配置自己的开放平台凭证"

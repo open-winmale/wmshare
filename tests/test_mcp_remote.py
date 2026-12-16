@@ -84,6 +84,17 @@ def test_request_mode_reads_base_url_env(monkeypatch):
     assert MCPRuntime(credential_source="request").client().base_url == "https://test-api.winmale.com"
 
 
+def test_real_client_accepts_injected_access_token():
+    """D-1 回归缺口：注入 access_token 的真实 Client 构造不得被「缺少凭证」拦截。"""
+    from wmshare.client import Client
+    from wmshare.errors import UsageError
+
+    client = Client(access_token="tok_injected", market="cn")
+    assert client._get_token() == "tok_injected"
+    with pytest.raises(UsageError):
+        Client(access_token="", market="cn")
+
+
 def test_env_mode_keying_unchanged(monkeypatch):
     """本地 stdio 路径回归：按市场缓存、from_env 构造，行为不变。"""
     monkeypatch.setattr(
