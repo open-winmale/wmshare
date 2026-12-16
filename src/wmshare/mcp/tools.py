@@ -48,6 +48,7 @@ from wmshare.mcp.core import (
     batch_meta,
     credential_status,
     flatten_batch,
+    request_bearer,
     success,
 )
 
@@ -66,6 +67,15 @@ def status(
 ) -> dict[str, Any]:
     """Return runtime, credentials, and catalog facts without reading secrets."""
     creds = credential_status()
+    if runtime.credential_source == "request":
+        # 托管模式：凭证状态必须如实反映「本次请求」（反代注入），绝不能把
+        # 服务器侧 env 的凭证状态报给用户（那不是调用方要计费的账户）。
+        bearer = request_bearer.get()
+        creds = {
+            "configured": bool(bearer),
+            "source": "request",
+            "hint": "凭证由托管网关按 MCP Token 校验后注入；缺 Token 请到控制台重新生成接入 URL",
+        }
     stats = wmshare.load().stats()
     data = {
         "server_version": wmshare.__version__,
@@ -82,8 +92,10 @@ def status(
         },
         "setup": {
             "console": "open.winmale.com 开放平台 → 我的应用",
-            "command": "wmshare-mcp setup --client-id ... --client-secret-stdin --market cn",
-            "credential_path": creds["credential_path"],
+            "command": "wmshare-mcp setup --client-id ... --client-secret-stdin --market cn"
+            if runtime.credential_source == "env"
+            else "托管模式无需本地 setup；控制台生成 MCP 接入 URL 即用",
+            "credential_path": creds.get("credential_path", ""),
         },
     }
     return success(runtime, data, output=output, max_rows=max_rows)

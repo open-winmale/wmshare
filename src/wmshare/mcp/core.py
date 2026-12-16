@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import contextvars
+import hashlib
 import math
 import os
 import re
 import statistics
+from collections import OrderedDict
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from functools import lru_cache
@@ -59,35 +62,85 @@ Envelope = TypedDict(
 
 @dataclass
 class MCPRuntime:
-    """Process-local runtime.  Clients are created lazily and reused."""
+    """Process-local runtime.  Clients are created lazily and reused.
+
+    credential_source 两种模式：
+    - ``env``（默认，本地 stdio）：Client.from_env 按市场缓存一个客户端；
+    - ``request``（官方托管 streamable-http）：反代校验 MCP Token 后把 Bearer 注入
+      request_bearer contextvar，客户端按 (market, token 指纹) 键控缓存（LRU 上限
+      REQUEST_CLIENT_CAP，防多租户连接风暴），以 access_token 直透调数、不需要
+      appkey/secret；Bearer 缺失显式抛 AuthError，绝不回退公共池匿名。
+    """
 
     market: str = DEFAULT_MARKET
     # 单次 MCP 调用的 EC 事后上限。不是 LLM 可传参数，只能由部署方通过
     # WMSHARE_MCP_MAX_EC 收紧/放宽；超限时抛 LimitError(code="ec_budget")。
     max_ec_per_call: int = 200_000
-    _clients: dict[str, Client | Any] | None = None
+    credential_source: str = "env"
+    _clients: OrderedDict[tuple[str, str], Client | Any] | None = None
 
     def __post_init__(self) -> None:
         self.market = _market(self.market)
+        if self.credential_source not in ("env", "request"):
+            raise ValueError(f"credential_source 非法：{self.credential_source!r}（env|request）")
         raw = os.getenv("WMSHARE_MCP_MAX_EC", "").strip()
         if raw:
             try:
                 self.max_ec_per_call = max(1, int(raw))
             except ValueError:
                 pass  # 非法配置沿用默认值，不因环境变量让 MCP 起不来
-        self._clients = {}
+        self._clients = OrderedDict()
 
     def client(self, market: str | None = None) -> Client | Any:
         market = _market(market or self.market)
         assert self._clients is not None
-        if market not in self._clients:
+        if self.credential_source == "request":
+            bearer = request_bearer.get()
+            if not bearer:
+                raise AuthError(
+                    "本次请求缺少 MCP Token（反代未注入 Bearer）；"
+                    "托管 MCP 不回退匿名公共池，请携带 Token 访问或重新生成接入 URL",
+                    code="credentials_missing",
+                )
+            key = (market, _cred_fingerprint(bearer))
+            cached = self._clients.get(key)
+            if cached is None:
+                client = Client(access_token=bearer, market=market)
+                cached = self._decorate(client)
+                self._clients[key] = cached
+                self._clients.move_to_end(key)
+                while len(self._clients) > REQUEST_CLIENT_CAP:  # LRU：挤掉最久未用
+                    self._clients.popitem(last=False)
+            else:
+                self._clients.move_to_end(key)
+            return cached
+        env_key = (market, "")  # env 模式单用户，指纹位恒空串
+        if env_key not in self._clients:
             client = Client.from_env(market=market)
-            headers = getattr(client.session, "headers", None)
-            if headers is not None:
-                headers["User-Agent"] = f"wmshare-mcp/{wmshare.__version__}"
-                headers["X-WM-Client"] = f"wmshare-mcp/{wmshare.__version__}"
-            self._clients[market] = client
-        return self._clients[market]
+            self._clients[env_key] = self._decorate(client)
+        return self._clients[env_key]
+
+    def _decorate(self, client: Client | Any) -> Client | Any:
+        headers = getattr(client.session, "headers", None)
+        if headers is not None:
+            headers["User-Agent"] = f"wmshare-mcp/{wmshare.__version__}"
+            headers["X-WM-Client"] = f"wmshare-mcp/{wmshare.__version__}"
+        return client
+
+
+# 托管模式多租户客户端缓存上限：防每请求新建连接风暴（R4），也防 token 种类无限增长。
+REQUEST_CLIENT_CAP = 64
+
+# 反代（winmale /mcp）校验 MCP Token 后把 Bearer 放进 contextvar，工具线程经
+# client() 直透调数。只在本进程内存流转，不落盘不进日志。
+request_bearer: contextvars.ContextVar[str | None] = contextvars.ContextVar(
+    "wmshare_mcp_request_bearer", default=None
+)
+
+
+def _cred_fingerprint(token: str) -> str:
+    """token 指纹（SHA-256 前 16 位）——只作缓存键，不还原凭证。"""
+    return hashlib.sha256(token.encode()).hexdigest()[:16]
 
 
 def _market(value: str | None) -> str:

@@ -1,0 +1,155 @@
+"""托管 MCP（streamable-http）的行为契约：凭证注入、LRU 缓存、错误分支。
+
+本地 stdio 路径的回归由 test_mcp_apis.py 覆盖；这里只测 D 批新增的托管面——
+凭证缺失必须显式报错（绝不回退匿名公共池）、客户端按凭证指纹 LRU 键控、
+/healthz 与 MCP 端点在无会话态下可用。
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+import pytest
+from starlette.testclient import TestClient
+
+import wmshare
+from wmshare.errors import AuthError
+from wmshare.mcp import core as mcp_core
+from wmshare.mcp.cli import _build_http_app
+from wmshare.mcp.core import MCPRuntime, request_bearer
+
+
+class _StubClient:
+    """离线桩：只验证构造参数与实例身份，不触网。"""
+
+    instances: list["_StubClient"] = []
+
+    def __init__(self, base_url=None, client_id=None, client_secret=None, market="cn", **_: Any):
+        self.client_id = client_id
+        self.client_secret = client_secret
+        self.market = market
+        self.session = None  # _decorate 走 getattr(headers, None) 分支，无头不炸
+        _StubClient.instances.append(self)
+
+
+@pytest.fixture(autouse=True)
+def _reset_state():
+    _StubClient.instances.clear()
+    request_bearer.set(None)
+    yield
+    request_bearer.set(None)
+
+
+def test_request_mode_missing_credentials_raises():
+    """凭证缺失显式 AuthError——托管 MCP 绝不回退匿名公共池（notice-stream 先例）。"""
+    rt = MCPRuntime(credential_source="request")
+    with pytest.raises(AuthError) as exc:
+        rt.client()
+    assert exc.value.code == "credentials_missing"
+
+
+def test_request_mode_clients_cached_by_fingerprint(monkeypatch):
+    """同凭证复用同一客户端；不同凭证各自缓存（LRU 键=市场+指纹）。"""
+    monkeypatch.setattr(mcp_core, "Client", _StubClient)
+    rt = MCPRuntime(credential_source="request")
+
+    request_bearer.set("tok_a")
+    c1 = rt.client()
+    c2 = rt.client()
+    assert c1 is c2  # 同 token 指纹命中缓存
+    assert c1.client_id is None and c1.market == "cn"
+
+    request_bearer.set("tok_b")
+    c3 = rt.client()
+    assert c3 is not c1 and c3.client_id is None
+
+    request_bearer.set("tok_a")
+    assert rt.client() is c1  # 指纹键控：A/B 来回切换互不串号
+    assert len(_StubClient.instances) == 2
+
+
+def test_env_mode_keying_unchanged(monkeypatch):
+    """本地 stdio 路径回归：按市场缓存、from_env 构造，行为不变。"""
+    monkeypatch.setattr(
+        mcp_core.Client, "from_env", classmethod(lambda cls, market="cn": _StubClient(market=market))
+    )
+    rt = MCPRuntime()
+    assert rt.client() is rt.client()
+    assert len(_StubClient.instances) == 1
+
+
+def _rpc(method: str, params: dict | None = None, id_: int = 1) -> dict:
+    payload: dict[str, Any] = {"jsonrpc": "2.0", "id": id_, "method": method}
+    if params is not None:
+        payload["params"] = params
+    return payload
+
+
+def test_http_app_healthz_and_missing_cred_tool_call():
+    """/healthz 探针可用；stateless 端点 tools/call 在无凭证时返回显式错误信封。"""
+    app = _build_http_app("cn", stateless=True, json_response=True)
+    # Host 必须带端口：FastMCP 对 localhost 自动开 DNS-rebinding 防护（白名单 127.0.0.1:*），
+    # 不带端口被 421；with 形式触发 lifespan（FastMCP streamable session manager 必须）
+    with TestClient(app, base_url="http://127.0.0.1:8765") as client:
+        res = client.get("/healthz")
+        assert res.status_code == 200
+        body = res.json()
+        assert body["ok"] is True and body["version"] == wmshare.__version__
+        assert body["credential_source"] == "request"
+
+        init = client.post(
+            "/mcp",
+            json=_rpc(
+                "initialize",
+                {
+                    "protocolVersion": "2025-06-18",
+                    "capabilities": {},
+                    "clientInfo": {"name": "contract-test", "version": "0"},
+                },
+            ),
+            headers={"Accept": "application/json, text/event-stream"},
+        )
+        assert init.status_code == 200
+        assert "serverInfo" in json.dumps(init.json())
+
+        call = client.post(
+            "/mcp",
+            json=_rpc("tools/call", {"name": "wmshare_status", "arguments": {}}),
+            headers={"Accept": "application/json, text/event-stream"},
+        )
+        assert call.status_code == 200
+        status_text = json.dumps(call.json())
+        # status 在托管模式如实反映「本次请求」凭证状态，绝不把服务器 env 凭证报给用户
+        assert '"configured": false' in status_text
+        assert '"source": "request"' in status_text
+
+        # 数据面工具（走 client()）在无凭证时返回显式错误信封，绝不静默/不回退公共池
+        data_call = client.post(
+            "/mcp",
+            json=_rpc(
+                "tools/call",
+                {"name": "wmshare_call", "arguments": {"target": "kline.snapshot",
+                                                       "arguments": {"symbol": "600519"},
+                                                       "mode": "api"}},
+            ),
+            headers={"Accept": "application/json, text/event-stream"},
+        )
+        assert data_call.status_code == 200
+        assert "credentials_missing" in json.dumps(data_call.json())
+
+
+def test_http_app_tools_list_matches_contract():
+    """目录自检：托管端点 tools 列表与 TOOL_NAMES 合同一致（与 stdio 同源）。"""
+    from wmshare.mcp.constants import TOOL_NAMES
+
+    app = _build_http_app("cn", stateless=True, json_response=True)
+    with TestClient(app, base_url="http://127.0.0.1:8765") as client:
+        res = client.post(
+            "/mcp",
+            json=_rpc("tools/list"),
+            headers={"Accept": "application/json, text/event-stream"},
+        )
+        assert res.status_code == 200
+        names = {t["name"] for t in res.json()["result"]["tools"]}
+        assert names == set(TOOL_NAMES)

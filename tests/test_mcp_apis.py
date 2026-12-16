@@ -93,7 +93,7 @@ def routes() -> tuple[Any, ...]:
 @pytest.fixture()
 def runtime() -> MCPRuntime:
     rt = MCPRuntime(market="cn")
-    rt._clients = {"cn": GatewayFakeClient()}
+    rt._clients = {("cn", ""): GatewayFakeClient()}
     return rt
 
 
@@ -205,7 +205,7 @@ def test_generic_api_gateway_invokes_and_guards(runtime: Any) -> None:
 
 def test_generic_catalog_gateway_supports_raw_units() -> None:
     rt = MCPRuntime(market="cn")
-    rt._clients = {"cn": CatalogFakeClient()}
+    rt._clients = {("cn", ""): CatalogFakeClient()}
     result = tools.call(rt, "segments.snapshot", {"sym": "600519"}, raw=True, units="native")
     assert result["ok"] is True
     assert result["data"]["args"]["_raw"] is True
@@ -224,7 +224,7 @@ class BatchFakeClient:
 
 def test_batch_params_are_forwarded() -> None:
     rt = MCPRuntime(market="cn")
-    rt._clients = {"cn": BatchFakeClient()}
+    rt._clients = {("cn", ""): BatchFakeClient()}
     runtime = rt
     result = tools.batch(
         runtime, "kline.snapshot", ["600519"], params={"adj": "qfq"},
@@ -270,7 +270,7 @@ def test_every_friendly_route_is_invokable() -> None:
 
 def test_intl_requires_non_cn_market() -> None:
     rt = MCPRuntime(market="cn")
-    rt._clients = {"cn": GatewayFakeClient(), "hk": GatewayFakeClient(), "us": GatewayFakeClient()}
+    rt._clients = {("cn", ""): GatewayFakeClient(), ("hk", ""): GatewayFakeClient(), ("us", ""): GatewayFakeClient()}
     # A 股标的或显式 market="cn" 必须前置拒绝
     with pytest.raises(ValueError, match="hk/us"):
         tools.intl(rt, "query_ccass", "600519")
@@ -365,7 +365,8 @@ def test_function_and_api_resources_emit_json() -> None:
 
 def _domain_runtime() -> MCPRuntime:
     rt = MCPRuntime(market="cn")
-    rt._clients = {"cn": GatewayFakeClient(), "hk": GatewayFakeClient()}
+    # client() 自 D 批起按 (market, 凭证指纹) 元组键缓存（env 模式指纹位空串）
+    rt._clients = {("cn", ""): GatewayFakeClient(), ("hk", ""): GatewayFakeClient()}
     return rt
 
 
@@ -551,7 +552,7 @@ class _MarketNoteFakeClient:
 def test_generic_catalog_gateway_surfaces_market_note() -> None:
     """错市场标的返回空结果时，MCP 信封要把 market_note 一起带给模型。"""
     rt = MCPRuntime(market="cn")
-    rt._clients = {"cn": _MarketNoteFakeClient()}
+    rt._clients = {("cn", ""): _MarketNoteFakeClient()}
     result = tools.call(rt, "margin.query", {"sym": "00700"}, mode="catalog")
     assert result["ok"] is True
     assert result["data"] == []

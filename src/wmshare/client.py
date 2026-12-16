@@ -557,6 +557,7 @@ class Client:
         base_url: str | None = None,
         client_id: str | None = None,
         client_secret: str | None = None,
+        access_token: str | None = None,
         market: str = "cn",
         catalog: Catalog | None = None,
         session: requests.Session | None = None,
@@ -683,6 +684,14 @@ class Client:
         self._token_lock = threading.Lock()
         self._token: str = ""
         self._token_exp: float = 0.0
+        # 外部注入的 Bearer（托管 MCP：反代校验后的用户 access_token 直透）。
+        # 注入模式下不做 OAuth 换票、不做 401 自动刷新——token 失效（如服务端
+        # AuthEpoch 轮换/吊销）原样抛 AuthError，由调用方引导重新生成接入 URL。
+        if access_token is not None:
+            if not isinstance(access_token, str) or not access_token.strip():
+                raise UsageError("access_token 必须是非空字符串", code="config")
+            self._token = access_token.strip()
+            self._token_exp = float("inf")
 
     # ---- 凭证 ----
     @classmethod
@@ -1028,6 +1037,13 @@ class Client:
 
         resp = call_once()
         if resp.status_code == 401:
+            if self._token_exp == float("inf"):
+                # 外部注入 token：没有可换的 secret，401 即令牌失效/被吊销，
+                # 原样抛 AuthError 让调用方走「重新生成接入 URL」路径
+                raise AuthError(
+                    "注入的 access_token 已失效或被吊销（HTTP 401）；"
+                    "托管 MCP 请到控制台重新生成接入 URL",
+                    code="oauth", status=401)
             # 令牌可能已失效：清缓存强制刷新后重试一次（仅一次，避免环路）
             self._token = ""
             self._token_exp = 0.0

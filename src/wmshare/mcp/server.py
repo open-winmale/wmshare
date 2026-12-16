@@ -114,11 +114,24 @@ def runtime_from_env() -> MCPRuntime:
     return MCPRuntime(market=market)
 
 
-def build_server(runtime: MCPRuntime | None = None) -> FastMCP:
-    """Create an MCP server.  Call ``run('stdio')`` in a CLI process."""
+def build_server(
+    runtime: MCPRuntime | None = None,
+    *,
+    stateless_http: bool = False,
+    json_response: bool = False,
+) -> FastMCP:
+    """Create an MCP server.
+
+    本地 stdio：``run('stdio')``。官方托管（streamable-http）：
+    ``build_server(rt, stateless_http=True, json_response=True)`` 后取
+    ``streamable_http_app()`` 由反代/uvicorn 承载——stateless+json 组合规避
+    nginx SSE buffering，且无服务端会话态，多实例可水平扩展。
+    """
     rt = runtime or runtime_from_env()
     mcp = FastMCP(
         "wmshare",
+        stateless_http=stateless_http,
+        json_response=json_response,
         instructions=(
             f"{SOURCE}：29 个 task tools 覆盖高频与结论级数据面；长尾 friendly API 用 "
             "wmshare_call(mode='api')，目录函数批量用 wmshare_batch(params=...)。"

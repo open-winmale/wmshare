@@ -22,6 +22,18 @@ def parser() -> argparse.ArgumentParser:
     )
     result.add_argument("--check", action="store_true", help="校验安装与工具注册后退出")
     result.add_argument("--market", choices=MARKETS, help="默认市场")
+    result.add_argument(
+        "--transport",
+        choices=("stdio", "streamable-http"),
+        default="stdio",
+        help="stdio=本地子进程（默认）；streamable-http=官方托管模式（反代注入凭证头）",
+    )
+    result.add_argument("--host", default="127.0.0.1", help="托管模式监听地址（只应绑回环）")
+    result.add_argument("--port", type=int, default=8765, help="托管模式监听端口")
+    result.add_argument("--stateless", action="store_true", help="托管模式：无服务端会话态，多实例可扩展")
+    result.add_argument(
+        "--json-response", action="store_true", help="托管模式：POST JSON 响应（规避 nginx SSE buffering）"
+    )
     sub = result.add_subparsers(dest="command")
     setup_parser = sub.add_parser("setup", help="安全写入开放平台凭证")
     setup_parser.add_argument("--client-id", required=True)
@@ -61,8 +73,72 @@ def _serve(args: argparse.Namespace) -> int:
     from wmshare.mcp.server import build_server
 
     market = args.market or credential_values()["WMSHARE_MARKET"] or "cn"
-    server = build_server(MCPRuntime(market=market))
-    server.run("stdio")
+    if args.transport == "stdio":
+        server = build_server(MCPRuntime(market=market))
+        server.run("stdio")
+        return 0
+    return _serve_http(args, market)
+
+
+def _build_http_app(market: str, *, stateless: bool, json_response: bool) -> Any:
+    """组装托管模式 ASGI app（可独立测试）：/healthz + 凭证中间件 + FastMCP。"""
+    from starlette.applications import Starlette
+    from starlette.responses import JSONResponse
+    from starlette.routing import Mount, Route
+
+    from wmshare.mcp.core import MCPRuntime, request_bearer
+    from wmshare.mcp.server import build_server
+
+    runtime = MCPRuntime(market=market, credential_source="request")
+    server = build_server(runtime, stateless_http=stateless, json_response=json_response)
+    mcp_app = server.streamable_http_app()
+
+    class CredentialMiddleware:
+        """纯 ASGI：在本协程上下文设 contextvar，下游（FastMCP 处理器）直接可读。"""
+
+        def __init__(self, app: Any) -> None:
+            self.app = app
+
+        async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+            if scope["type"] == "http":
+                headers = {k.decode().lower(): v.decode() for k, v in scope.get("headers", [])}
+                auth = headers.get("authorization", "")
+                bearer = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+                request_bearer.set(bearer or None)
+            await self.app(scope, receive, send)
+
+    async def healthz(request: Any) -> JSONResponse:  # 探针：进程与目录自检，不触网
+        import wmshare as _w
+
+        return JSONResponse(
+            {"ok": True, "version": _w.__version__, "transport": "streamable-http",
+             "credential_source": "request", "market": market}
+        )
+
+    def _propagate_lifespan(_app: Any) -> Any:  # Mount(app=纯 ASGI 包装) 不传播子应用 lifespan
+        return mcp_app.router.lifespan_context(mcp_app)
+
+    return Starlette(
+        routes=[
+            Route("/healthz", healthz, methods=["GET"]),
+            Mount("/", app=CredentialMiddleware(mcp_app)),
+        ],
+        # session manager 必须显式接到根 app（否则首个请求即 "Task group is not initialized"）
+        lifespan=_propagate_lifespan,  # type: ignore[arg-type]
+    )
+
+
+def _serve_http(args: argparse.Namespace, market: str) -> int:
+    """官方托管模式：streamable-http sidecar。
+
+    鉴权与计费归属在反代（winmale /mcp：MCP Token 查库校验，拒绝匿名、
+    绝不落公共池）；校验通过的用户凭证经 X-WM-Client-Id / X-WM-Client-Secret
+    头传入本进程（只绑回环）。凭证只进内存 contextvar，不落盘不进日志。
+    """
+    import uvicorn
+
+    root = _build_http_app(market, stateless=args.stateless, json_response=args.json_response)
+    uvicorn.run(root, host=args.host, port=args.port, log_level="info")
     return 0
 
 
