@@ -105,7 +105,11 @@ class MCPRuntime:
             key = (market, _cred_fingerprint(bearer))
             cached = self._clients.get(key)
             if cached is None:
-                client = Client(access_token=bearer, market=market)
+                # 托管部署可用 WMSHARE_BASE_URL 指到 test-api（或其它白名单 host）；
+                # 缺省沿用 Client 默认 prod base。合法 host 由 Client 构造期 validate_base_url 校验。
+                base = (os.getenv("WMSHARE_BASE_URL")
+                        or os.getenv("OPEN_PLATFORM_BASE_URL") or "").strip() or None
+                client = Client(access_token=bearer, market=market, base_url=base)
                 cached = self._decorate(client)
                 self._clients[key] = cached
                 self._clients.move_to_end(key)

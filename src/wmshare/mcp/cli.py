@@ -129,11 +129,11 @@ def _build_http_app(market: str, *, stateless: bool, json_response: bool) -> Any
 
 
 def _serve_http(args: argparse.Namespace, market: str) -> int:
-    """官方托管模式：streamable-http sidecar。
+    """官方托管模式：streamable-http sidecar（只绑回环，随 winmale 伴生托管）。
 
-    鉴权与计费归属在反代（winmale /mcp：MCP Token 查库校验，拒绝匿名、
-    绝不落公共池）；校验通过的用户凭证经 X-WM-Client-Id / X-WM-Client-Secret
-    头传入本进程（只绑回环）。凭证只进内存 contextvar，不落盘不进日志。
+    鉴权与计费归属在反代（winmale /v1/mcp：MCP Token 校验，拒绝匿名、绝不落
+    公共池）；Bearer token 由反代原样直透传入本进程，由中间件放进内存
+    contextvar 驱动 SDK 调数，不落盘不进日志。
     """
     import uvicorn
 

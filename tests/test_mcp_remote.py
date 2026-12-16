@@ -26,6 +26,7 @@ class _StubClient:
     instances: list["_StubClient"] = []
 
     def __init__(self, base_url=None, client_id=None, client_secret=None, market="cn", **_: Any):
+        self.base_url = base_url
         self.client_id = client_id
         self.client_secret = client_secret
         self.market = market
@@ -67,6 +68,20 @@ def test_request_mode_clients_cached_by_fingerprint(monkeypatch):
     request_bearer.set("tok_a")
     assert rt.client() is c1  # 指纹键控：A/B 来回切换互不串号
     assert len(_StubClient.instances) == 2
+
+
+def test_request_mode_reads_base_url_env(monkeypatch):
+    """托管部署靠 WMSHARE_BASE_URL 指到 test-api（缺省保持 Client 默认 prod base）。"""
+    monkeypatch.setattr(mcp_core, "Client", _StubClient)
+    monkeypatch.delenv("WMSHARE_BASE_URL", raising=False)
+    monkeypatch.delenv("OPEN_PLATFORM_BASE_URL", raising=False)
+
+    request_bearer.set("tok_default")
+    assert MCPRuntime(credential_source="request").client().base_url is None
+
+    monkeypatch.setenv("WMSHARE_BASE_URL", "https://test-api.winmale.com")
+    request_bearer.set("tok_test")
+    assert MCPRuntime(credential_source="request").client().base_url == "https://test-api.winmale.com"
 
 
 def test_env_mode_keying_unchanged(monkeypatch):
