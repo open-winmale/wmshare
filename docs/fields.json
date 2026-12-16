@@ -8208,7 +8208,7 @@
             "公告分类筛查",
             "回购/减持等主题公告流"
           ],
-          "boundary": "类别为平台归类键（类别清单用 categories/type_keys）；date 升序；market 缺省 cn（港/美股显式传）。"
+          "boundary": "类别为平台归类键（类别清单用 categories/type_keys）；date 升序；market 缺省 cn（港股显式传 hk）。"
         },
         {
           "name": "notice.query_major_events",
@@ -8338,7 +8338,7 @@
             "财报季单日公告扫榜",
             "重大事件日的公告全览"
           ],
-          "boundary": "单日截面（YYYY-MM-DD）；market 缺省 cn（港/美股显式传）；区间查询用 query_find。"
+          "boundary": "单日截面（YYYY-MM-DD）；market 缺省 cn（港股显式传 hk）；区间查询用 query_find。"
         },
         {
           "name": "notice.query_find",
@@ -12111,20 +12111,20 @@
           "units": {},
           "ranges": {
             "pe_ttm": [
-              0,
-              3000
+              -10000.0,
+              10000.0
             ],
             "pb": [
-              0,
-              200
+              -10000.0,
+              10000.0
             ],
             "ps": [
               0,
-              500
+              100000.0
             ],
             "pr": [
-              0,
-              2000
+              -1000000.0,
+              1000000.0
             ],
             "total_mv": [
               0,
@@ -12136,11 +12136,11 @@
             ],
             "turnover_rate": [
               0,
-              1
+              100
             ],
             "dv_ttm": [
               0,
-              0.5
+              1
             ],
             "total_share": [
               0,
@@ -12187,20 +12187,20 @@
           "units": {},
           "ranges": {
             "pe_ttm": [
-              0,
-              3000
+              -10000.0,
+              10000.0
             ],
             "pb": [
-              0,
-              200
+              -10000.0,
+              10000.0
             ],
             "ps": [
               0,
-              500
+              100000.0
             ],
             "pr": [
-              0,
-              2000
+              -1000000.0,
+              1000000.0
             ],
             "total_mv": [
               0,
@@ -12212,11 +12212,11 @@
             ],
             "turnover_rate": [
               0,
-              1
+              100
             ],
             "dv_ttm": [
               0,
-              0.5
+              1
             ],
             "total_share": [
               0,

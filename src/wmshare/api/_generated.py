@@ -568,7 +568,7 @@ class BuybackNS(_Ns):
     def snapshot(self, sym: str, _raw: bool = False) -> BuybackSnapshotRow | dict[str, Any]:
         """回购六口径快照
 
-:param sym: 6 位裸码；港股 5 位需 market=hk 客户端（plan_* 为 nil，仅 exec_* 明细口径）
+:param sym: 6 位 A 股裸码（本面仅 A 股；港股/美股调用返回空结果 + market_note，不发请求不计 EC）
 
 :returns: MAP · 回购六口径（元/原币；无数据源字段 nil，不伪造 0）
         """
@@ -2049,7 +2049,7 @@ class IndicesNS(_Ns):
     - trend 的 pct.<col>.p 恒为 5 年分位（平台 pct_bundle 固定，与入参 window 无关）；SDK 按 window 取 p3/p5/p10 并回显 pe_pct_window，故 trend("3y")["pe_pct"] == pct.pe.p3
     - trend 覆盖宽基 11 + 申万一级 31（industry.SXX）+ 红利 14 键；L2/L3 行业未预热（ok=false），中信行业无该数据。指数/行业 PE 历史只能走 trend（$PCT_PE_TTM_* 按个股 $SYMBOL 绑定，不随 key 切换）
     - trend 口径：整体法 PE=Σ成分股市值/Σ成分股归母净利润TTM（$ID_PE_TTM_TOTAL），PB=ΣMV/ΣSE_NOGW；分母≤0 时 PE 为 nil（行业整体亏损则无 PE，SDK 标 pe_missing）。周频约 730 点（cursor.ds(3650)≈14.5 年，为覆盖 10y 分位窗口），月频约 174 点出正 PE 中位数。单键全量重算实测约 3.2M fuel/39s，故 cron 预热（交易日 16:20-16:29 增量首批、16:25-18:55 每半小时补跑班、19:00 最终兜底、周六全量）而非请求时现算；当日点在官方日 K 落库（SLA 16:10）后由 asof 门控推进
-    - 股息率只有当前值、没有历史序列（DV 无 series），因此不出股息率分位
+    - 股息率：v2 缓存起 trend 的 base 第 4 列为 dy 序列，并提供 dy_pct 分位与 dv_has_history 标志（dy 有效点 ≥30 才置 true）。v2 未预热的键服务端回退 v1 旧缓存，此时仅 PE/PB 可用、dy 列为空——判据看 dv_has_history 而非假定。行业层（sw.dividend）仍只有成员当前截面，无行业股息率分位
     - indices.weights 传入未注册的指数键时上游返回 HTTP 500（不是空结果）；SDK 以 ServerError 透出，不自动重试、不降级为空数组。先用 indices.keys / indices.universe_keys 校验键
     """
 
@@ -3153,6 +3153,7 @@ class MetricNS(_Ns):
     - 新旧会计准则适配在指标计算内部完成，输出口径已归一
     - 精选指标中声明 range 的代码由 SDK 在返回前做量级守护（违例抛 DataError）
     - units.yaml 台账登记的码（成交量族=手、宏观房地产=亿元、$ROC_TTM 族=百分数） 由 SDK 默认换算到基础单位；非登记且未精选的代码按上游原值返回。 原始口径逃生口：indicator.get/metrics(native=True)、cli.call(_units="native")
+    - **港美估值码实测锚（2026-12-16，Client(market="hk"/"us")）**：估值倍数与分位 在港美**真实可用**——00700 PE=11.25/PB=2.19/PS=3.31/EV_EBITDA=11.50、 PE 10Y 分位 0.0106（历史低位）；00005 PE=9.73；AAPL PE=36.03/PB=42.48/ PCT_PE_10Y=0.885。与独立外部数据源对拍 00700 PE 差约 1%（换算时点正常差）， 值域与量级互证。派生指标由服务端内部保持币种一致（股价=交易币种、 利润=披露币种时已归一），勿在消费端对派生指标再换算；原始披露币种 以三表元数据为准（currency 字段暴露另行处理）。 注意：$PS_TTM_LAST/$EV_EBITDA_LAST 精选组无 range（不守护），取数后 自行量级核对；$EV/$EV_EBITDA（无 _LAST）带 cn 门控，港美会话不可用。
     """
 
     def history(self, sym: str, codes: list, freq: str = 'annual', periods: int = 10, _raw: bool = False) -> Any:
@@ -3284,6 +3285,7 @@ class NoticeNS(_Ns):
 
     域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
     - type_regex 按公告标题/类型正则过滤；market 缺省 cn，港股自动路由
+    - 市场边界（2026-12-16 实测）：cn + hk。港股 00700 `notice.list` 返回真实行（title/pdf_url/url 齐全）； **美股无公告库**——`Client(market="us")` 下 `notice.list("AAPL")` 返回 0 行（非报错）。 美股申报信息走 `cli.intl.query_filings`（SEC 口径，非本域）。
     """
 
     def query_by_symbol(self, sym: str, window: str | None = None, type_regex: str | None = None, limit: int | None = None, market: str | None = None, _raw: bool = False) -> Any:
@@ -3329,7 +3331,7 @@ class NoticeNS(_Ns):
     def query_by_category(self, category: str, window: str | None = None, limit: int | None = None, market: str | None = None, _raw: bool = False) -> Any:
         """按类别查公告
 
-:param market: 缺省 cn；网关按标的注册表校验，港/美股显式传 hk/us
+:param market: 缺省 cn；网关按标的注册表校验，港股显式传 hk（美股无公告库）
 
 :returns: ARR · 公告行（date/title/type/url/pdf_url）
         """
@@ -3358,7 +3360,7 @@ class NoticeNS(_Ns):
     def query_on_date(self, date: str, type_regex: str | None = None, limit: int | None = None, market: str | None = None, _raw: bool = False) -> Any:
         """指定日期公告
 
-:param market: 缺省 cn；网关按标的注册表校验，港/美股显式传 hk/us
+:param market: 缺省 cn；网关按标的注册表校验，港股显式传 hk（美股无公告库）
 
 :returns: ARR · 公告行（date/title/type/url/pdf_url）
         """
@@ -3374,7 +3376,7 @@ class NoticeNS(_Ns):
     def query_find(self, from_date: str, to_date: str, type_regex: str | None = None, stock_code: str | None = None, limit: int | None = None, market: str | None = None, _raw: bool = False) -> Any:
         """按日期区间查公告
 
-:param market: 缺省 cn；网关按标的注册表校验，港/美股显式传 hk/us
+:param market: 缺省 cn；网关按标的注册表校验，港股显式传 hk（美股无公告库）
 
 :returns: ARR · 公告行（date/title/type/url/pdf_url）
         """
@@ -4381,7 +4383,7 @@ class ValuationNS(_Ns):
 
     域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
     - 可用性：仅 A 股（CN 专用表；HK/US 无流通股份源，诚实缺列不建表）
-    - 数据自物化日起可用；历史回填由样本 DAG 提供（pe/pb/ps/pr ≤3y，引擎窗口硬顶； mv 族受 K 线单次读取上限约束，约 250 交易日内可逐日回算），更早区间诚实缺行
+    - 数据自物化日起可用；历史回填由样本 DAG 提供（pe/pb/ps/pr ≤3y，引擎窗口硬顶； mv 族按 mv_days=1000 整票重算，覆盖约 4 年（起点约 2022-11），更早区间诚实缺行； 2022-11 前的遗留行 circ_mv 仍是旧「流通股份」口径，同一序列可能有一次跳变）
     - **口径（2026-11-25 修正）**：市值族取「当日收盘 × 当日股本」，不随物化时刻的 最新行情漂移。此前实现用 metric 层 `$MV_LAST` 一族（symbol 级缓存、恒为求值时 刻 tip）配 `AT(锚日)`，会把 T 的市值写进 T-1 的行，事故修复还会造成整段冻结； 修正后行内满足 `total_mv / total_share ≈ close`
     - 行内缺失字段诚实缺列（不零填充）；亏损期 pe_ttm 缺行与平台现算口径一致
     - **口径（2026-11-26 变更，4.3.0）**：`float_share`/`circ_mv` 改取「无限售股份」 （自由流通口径）。此前取上游「流通股份」，实测恒等于「总股份」，导致 `circ_mv` 与 `total_mv` 相同、次新股自由流通市值虚增（最极端 688801 只流通 4.16%，虚增约 24 倍；全市场 3,082/6,167 票受影响）。**历史行有边界**：只有 repair 窗口（默认近 60 交易日）内被重写，窗口外的旧行仍是「流通股份」口径， 同一条序列可能出现一次性跳变——需要口径一致的旧数据时用 `total_mv`，或核对 该票的 repair 覆盖区间。

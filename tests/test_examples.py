@@ -213,7 +213,8 @@ def test_12_futures_macro(capsys):
 def test_06_indicator_tour(snapshot, capsys):
     _load("06_indicator_tour.py").main(fake_client())
     out = capsys.readouterr().out
-    assert "指标组 11 个" in out                  # cat.metric_groups() 真目录
+    assert "指标组 12 个" in out                  # cat.metric_groups() 真目录
+                                                  # （2026-12-16 新增 valuation_params 组）
     expected = snapshot["data"]["dividend"]["yield_ttm"]["600519"]
     assert f"TTM 股息率 = {expected:.4f}（{expected:.2%}）" in out
     assert "（" in out

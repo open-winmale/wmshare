@@ -16,7 +16,7 @@ description: 财报深研双轨域（2026-12-09 公开化）。两族口径严�
   cli.statements 的认证三大报表。
 data_origin: [定期报告披露原值, 外部数据服务(主要指标)]
 units:
-  amount: 报表原币（CN=元，HK=港币，US=美元）
+  amount: 报表原币（CN=元；HK/US 随披露主体，不按上市地推定——00700 FY2025 为人民币、00005 为美元，故勿假定「HK=港币」）
   ratio: 小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）
   period: 报告期（年-采样，如 2024-Q4 / 2024 年报）
 requires: {path: sys/rptdom/init.xs, preloaded: false}

@@ -1,7 +1,7 @@
 """valuation.daily_basic 门面契约（服务端物化 alt.valuation_daily，仅 CN）。
 
 覆盖：字段校验/归一、信封直通、目录注册（units/ranges 可审计）、
-estimate_cost cached_eval 档。
+estimate_cost cached_eval 档、长表 ranges 运行时守护（2026-12-16）。
 """
 from __future__ import annotations
 
@@ -9,7 +9,8 @@ import pytest
 
 from wmshare.catalog import load
 from wmshare.client import Client, estimate_cost
-from wmshare.errors import UsageError
+from wmshare.errors import DataError, UsageError
+from wmshare.units import apply_units
 
 ENVELOPE = {
     "ok": True,
@@ -116,5 +117,67 @@ def test_daily_basic_estimate_cost_measured():
     one = estimate_cost("valuation.daily_basic",
                         {"begin": "2026-11-18", "end": "2026-11-18"})
     assert one["ec_hi"] < est2["ec_hi"], (one, est2)
+
+
+# ---- 长表 ranges 运行时守护（2026-12-16 修复） ----
+# 此前 apply_units 按行顶层键匹配，长表行 {date, symbol, field, value} 的
+# 20 条 ranges 声明永不生效（越界静默放行）。以下用例走真 Client 罐头会话
+# （client.call → apply_units 全链路），锁「运行时拦截」而非「声明存在」。
+
+def _bad_envelope(field: str, value: float) -> dict:
+    return {
+        "ok": True, "as_of": "2026-11-16",
+        "data": [{"date": "2026-11-14", "symbol": "600519",
+                  "field": field, "value": value}],
+        "meta": {"fields": [field], "count": 1, "requested_unknown": []},
+    }
+
+
+def test_daily_basic_long_row_out_of_bounds_raises():
+    """越界长表行（pe_ttm=999999，上界 3000 的 ×333 量级错）必须抛 DataError。"""
+    c, _ = make(_bad_envelope("pe_ttm", 999999.0))
+    with pytest.raises(DataError) as ei:
+        c.valuation.daily_basic("600519", begin="2026-11-01", end="2026-11-16")
+    assert "value[pe_ttm]" in str(ei.value), ei.value
+    assert getattr(ei.value, "code", "") == "range"
+
+
+def test_daily_basic_long_row_in_bounds_passes():
+    """界内值原样通过（ENVELOPE 的 21.4 / 2.69e12 均在声明界内）。"""
+    c, _ = make(dict(ENVELOPE))
+    out = c.valuation.daily_basic("600519", begin="2026-11-01", end="2026-11-16")
+    assert out == ENVELOPE
+
+
+def test_daily_basic_multi_long_row_out_of_bounds_raises():
+    """multi 变体同合同：turnover_rate=5555（界 [0,100] 的 ×55 量级错）拦截。"""
+    c, _ = make(_bad_envelope("turnover_rate", 5555.0))
+    with pytest.raises(DataError) as ei:
+        c.valuation.daily_basic_multi(["600519", "000001"],
+                                      begin="2026-11-01", end="2026-11-16")
+    assert "value[turnover_rate]" in str(ei.value), ei.value
+
+
+def test_daily_basic_validate_false_skips_long_ranges():
+    """validate=False 关闭守护（与扁平接口既有语义一致）：越界值放行。"""
+    c, _ = make(_bad_envelope("pe_ttm", 999999.0), validate=False)
+    out = c.valuation.daily_basic("600519", begin="2026-11-01", end="2026-11-16")
+    assert out["data"][0]["value"] == 999999.0
+
+
+def test_metric_history_style_rows_not_triggered():
+    """反向：metric.history 形态（code/metric_value 长表）不得误触发新分支。"""
+    rows = [{"period": "2025", "end_date": "2025-12-31", "code": "ROE_TTM",
+             "metric_value": 999999.0, "units": "ratio"}]
+    out = apply_units(rows, {"ranges": {"pe_ttm": [0, 3000]}},
+                      fname="metric.history")
+    assert out[0]["metric_value"] == 999999.0
+
+
+def test_reserve_value_only_rows_keep_flat_guard():
+    """reserve 形态（只有 value 无 field）走原扁平匹配，新分支不得改变其行为。"""
+    with pytest.raises(DataError):
+        apply_units([{"id": "x", "date": "2026-11-30", "value": 9.49e18}],
+                    {"ranges": {"value": [0, 1e15]}}, fname="reserve.list")
 
 

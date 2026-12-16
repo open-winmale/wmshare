@@ -368,13 +368,14 @@ functions:
             - {name: num_cap, type: float64, cn: 回购数量上限（股）, optional: true}
             - {name: num_lower, type: float64, cn: 回购数量下限（股）, optional: true}
             - {name: update_date, type: string, cn: 更新日期, optional: true}
-  - {name: equity.query_buyback_detail, cn: 回购执行明细, layer: L0, normalize_with: equity.fmt_buyback_detail, field_units: {repurchase_shares: 股, repurchase_amount: 元}, notes: ['仅 A 股有明细面；港股标的返回空表（走 cli.equity.buyback_snapshot）']}
+  - {name: equity.query_buyback_detail, cn: 回购执行明细, layer: L0, normalize_with: equity.fmt_buyback_detail, field_units: {repurchase_shares: 股, repurchase_amount: 元}, notes: ['仅 A 股有明细面；港股标的返回空表（本域无港股回购数据源）']}
   - name: buyback.snapshot
     cn: 回购六口径快照
     kind: raw
     layer: L0
+    markets: [cn]
     params:
-      - {name: sym, type: string, required: true, desc: 6 位裸码；港股 5 位需 market=hk 客户端（plan_* 为 nil，仅 exec_* 明细口径）}
+      - {name: sym, type: string, required: true, desc: 6 位 A 股裸码（本面仅 A 股；港股/美股调用返回空结果 + market_note，不发请求不计 EC）}
     ranges:
       exec_1y: [0, 1.0e+12]
       exec_total: [0, 1.0e+12]

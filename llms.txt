@@ -275,8 +275,8 @@
 - `toplist.by_symbol`: {"ranges": {"amount": [0, 50000000000.0], "amount_ratio": [0, 3], "close": [0, 10000.0], "float_mv": [0, 10000000000000.0], "net_amount": [-10000000000.0, 10000000000.0], "net_ratio": [-1, 1], "pct_chg": [-1, 1], "seat_amount": [0, 50000000000.0], "seat_buy": [0, 50000000000.0], "seat_sell": [0, 50000000000.0], "turnover_rate": [0, 2]}}
 - `toplist.seats_by_date`: {"ranges": {"buy": [0, 50000000000.0], "buy_rate": [0, 1], "net_buy": [-10000000000.0, 10000000000.0], "sell": [0, 50000000000.0], "sell_rate": [0, 1]}, "units": {"buy_rate": "percent", "sell_rate": "percent"}}
 - `toplist.seats_by_symbol`: {"ranges": {"buy": [0, 50000000000.0], "buy_rate": [0, 1], "net_buy": [-10000000000.0, 10000000000.0], "sell": [0, 50000000000.0], "sell_rate": [0, 1]}, "units": {"buy_rate": "percent", "sell_rate": "percent"}}
-- `valuation.daily_basic`: {"ranges": {"circ_mv": [0, 50000000000000.0], "dv_ttm": [0, 0.5], "float_share": [0, 10000000000000.0], "pb": [0, 200], "pe_ttm": [0, 3000], "pr": [0, 2000], "ps": [0, 500], "total_mv": [0, 50000000000000.0], "total_share": [0, 10000000000000.0], "turnover_rate": [0, 1]}}
-- `valuation.daily_basic_multi`: {"ranges": {"circ_mv": [0, 50000000000000.0], "dv_ttm": [0, 0.5], "float_share": [0, 10000000000000.0], "pb": [0, 200], "pe_ttm": [0, 3000], "pr": [0, 2000], "ps": [0, 500], "total_mv": [0, 50000000000000.0], "total_share": [0, 10000000000000.0], "turnover_rate": [0, 1]}}
+- `valuation.daily_basic`: {"ranges": {"circ_mv": [0, 50000000000000.0], "dv_ttm": [0, 1], "float_share": [0, 10000000000000.0], "pb": [-10000.0, 10000.0], "pe_ttm": [-10000.0, 10000.0], "pr": [-1000000.0, 1000000.0], "ps": [0, 100000.0], "total_mv": [0, 50000000000000.0], "total_share": [0, 10000000000000.0], "turnover_rate": [0, 100]}}
+- `valuation.daily_basic_multi`: {"ranges": {"circ_mv": [0, 50000000000000.0], "dv_ttm": [0, 1], "float_share": [0, 10000000000000.0], "pb": [-10000.0, 10000.0], "pe_ttm": [-10000.0, 10000.0], "pr": [-1000000.0, 1000000.0], "ps": [0, 100000.0], "total_mv": [0, 50000000000000.0], "total_share": [0, 10000000000000.0], "turnover_rate": [0, 100]}}
 
 ## Optional
 

@@ -6,7 +6,7 @@ category: fundamentals
 priority: P0
 markets: [cn, hk, us]
 description: 平台公式计算的派生指标——数值不存在于任何披露文件中，由平台以行情/报表/股本/
-  分红等原始数据计算得出。11 个指标组精选 78 个常用指标代码按用途分组；全量指标代码清单
+  分红等原始数据计算得出。12 个指标组精选 82 个常用指标代码按用途分组；全量指标代码清单
   随包内数据目录分发（generated/metrics.json，以生成时计数为准）。
 data_origin: [平台计算]
 units:
@@ -22,6 +22,15 @@ notes:
   - units.yaml 台账登记的码（成交量族=手、宏观房地产=亿元、$ROC_TTM 族=百分数）
     由 SDK 默认换算到基础单位；非登记且未精选的代码按上游原值返回。
     原始口径逃生口：indicator.get/metrics(native=True)、cli.call(_units="native")
+  - '**港美估值码实测锚（2026-12-16，Client(market="hk"/"us")）**：估值倍数与分位
+    在港美**真实可用**——00700 PE=11.25/PB=2.19/PS=3.31/EV_EBITDA=11.50、
+    PE 10Y 分位 0.0106（历史低位）；00005 PE=9.73；AAPL PE=36.03/PB=42.48/
+    PCT_PE_10Y=0.885。与独立外部数据源对拍 00700 PE 差约 1%（换算时点正常差），
+    值域与量级互证。派生指标由服务端内部保持币种一致（股价=交易币种、
+    利润=披露币种时已归一），勿在消费端对派生指标再换算；原始披露币种
+    以三表元数据为准（currency 字段暴露另行处理）。
+    注意：$PS_TTM_LAST/$EV_EBITDA_LAST 精选组无 range（不守护），取数后
+    自行量级核对；$EV/$EV_EBITDA（无 _LAST）带 cn 门控，港美会话不可用。'
 metric_groups:
   - id: valuation
     cn: 估值
@@ -105,7 +114,7 @@ metric_groups:
       - {code: '$GW_RATE', cn: 商誉占净资产比率, range: [-0.01, 10]}
       - {code: '$LD', cn: 流动比率, range: [0, 200]}
       - {code: '$QUICK_RATIO_LAST', cn: 最新速动比率, range: [0, 200]}
-      - {code: '$WACC', cn: 加权平均资本成本, range: [-1, 1]}
+      - {code: '$WACC', cn: 加权平均资本成本, range: [-1, 1], note: '**负值不可用于折现**（2026-12-16 实测 5696 票中 1313 票为负，占 23%）。实测根因排序：$SETL≤0（3322 票，公式以账面口径项做权重，资不抵债时权重为负）> $FE<0（1020 票，财务费用为净额、含利息收入冲减，作债务成本分子时为负）> $TAXR>1（71 票，有效税率失真）；三者均为公式输入口径与业界标准（市值权重+利息支出分子+税率钳制）不符，**修复由指标负责人另行处理**，本声明只拦 |WACC|>1 的 208 票量级错。接手人素材见 docs/unit_audit_summary.json wacc_probe'}
   - id: efficiency
     cn: 运营效率
     caliber: 周转天数=360/周转率；CCC=应收+存货-应付天数；费用率=费用/营收
@@ -169,6 +178,22 @@ metric_groups:
       - {code: '$OP_TR_AREA_FOREIGN_PCT_LAST', cn: 国外收入占比, range: [0, 1]}
       - {code: '$OP_TR_AREA_DOMESTIC_MARGIN_LAST', cn: 国内毛利率, range: [-1, 1]}
       - {code: '$OP_TR_AREA_FOREIGN_MARGIN_LAST', cn: 国外毛利率, range: [-1, 1]}
+  # 估值参数（2026-12-16 新增）：本组四码**不是逐票计算值，而是平台写死的固定假设**。
+  # 全市场实测 5696 票：$RF/$RM/$BETA 三码逐票完全相同（0.035 / 0.1 / 0.3），
+  # 故 $RSE = 0.035 + 0.3×(0.1-0.035) = 0.0545 对**所有 A 股恒等于 5.45%**。
+  # 这直接使下游 $WACC 失去个股区分度（并用固定 Beta 掩盖了真实风险差异）。
+  # 纳入精选组的目的不是"能用"，而是让 cat.metric_meta() 能给出量级界与警示 note；
+  # 做个股折现前必须自备 Beta/无风险利率，勿把 5.45% 当作该票的权益成本。
+  - id: valuation_params
+    cn: 估值参数（平台固定假设）
+    caliber: 'CAPM：$RSE=$RF+$BETA×($RM-$RF)。三输入为平台常数非逐票值——实测 $RF=0.035 / $RM=0.1 / $BETA=0.3（5696 票全等），故 $RSE 恒 0.0545'
+    depends_on: [market.kline, fund.statements]
+    unit: 小数（0.0545 = 5.45%）
+    metrics:
+      - {code: '$RF', cn: 无风险利率, range: [0, 0.2], note: '平台常数 0.035（3.5%），全市场同值——非逐票取数结果，勿当该票实际无风险利率'}
+      - {code: '$RM', cn: 市场预期回报率, range: [0, 0.5], note: '平台常数 0.1（10%），全市场同值'}
+      - {code: '$BETA', cn: 风险偏好（Beta）, range: [0, 5], note: '平台常数 0.3，全市场同值——**未做个股回归**，与真实 Beta 无关；个股风险定价须自备 Beta'}
+      - {code: '$RSE', cn: 权益资本成本, range: [0, 1], note: '由上三常数推导：0.035+0.3×(0.1-0.035)=0.0545，全市场恒等 5.45%——不含任何个股信息'}
 # metric.history（4.21.0）：指标多期序列通用底座——专业版基本面 14 子页与主要指标
 # 序列的数据源。上游滑期机制与页层一致（cursor 报告期轴），2026-12-07 远程实测
 # 与年报披露对拍一致；now 锚码上游拒绝（见 notes），SDK 另按 taxonomy scope/window

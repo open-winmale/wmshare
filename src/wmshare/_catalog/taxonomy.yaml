@@ -102,6 +102,9 @@ group_topics:
   market_quote: [stock, quote]
   profile: [stock, profile]
   revenue_mix: [stock, scale]
+  # 估值参数（2026-12-16）：$RF/$RM/$BETA/$RSE 是平台常数，归 valuation 主题
+  # （CAPM 输入属估值域）。unit_kind 由 code_overrides 逐码指定，不依赖启发式。
+  valuation_params: [stock, valuation]
 
 macro_themes:
   - CPI
@@ -176,6 +179,19 @@ code_overrides:
   "$ID_PE_TTM": {period: ttm, caliber: [overall], unit_kind: multiple}
   "$IDW_BONUS_RATE_HM": {period: ttm, caliber: [equal_weight], unit_kind: ratio}
   "$IDW_BONUS_RATE_MV": {period: ttm, caliber: [weighted], unit_kind: ratio}
+  # $WACC 上游 cn 是 XS 表达式残片（"* $RSE +($MV/$CR_CM/$EV)*..."），不含「率/比例」
+  # 也无金额词，启发式落 solvency 组兜底；该组 unit 串含「倍」→ 被误判 multiple。
+  # 实际是小数比率（0.07 = 7%），逐码覆盖为 ratio（2026-12-16）。
+  "$WACC": {unit_kind: ratio}
+  # 美股总股本码：cn「总股本ADS(亿)」，启发式误判 money（naming_legacy 的「亿」
+  # 后缀是命名遗留，值已是基础单位股数），实际是股数（2026-12-16）。
+  "$EQUITY_TOTAL_SHARES_LAST": {unit_kind: shares}
+  # 估值参数四码：CAPM 输入与输出都是小数比率。$RF/$RM/$BETA 的 cn 含 "(%)" 本可
+  # 命中 ratio 规则，但显式登记以免后续 cn 清洗时退回启发式。
+  "$RF": {unit_kind: ratio}
+  "$RM": {unit_kind: ratio}
+  "$BETA": {unit_kind: ratio}
+  "$RSE": {unit_kind: ratio}
   "$IDW_BONUS_RATE_TTM": {period: ttm, caliber: [weighted], unit_kind: ratio}
   "$BOND_ISSUE_COUPON_IR": {period: snapshot, unit_kind: ratio}
   # 官方储备：值已是美元（上游 Base=亿美元×1e8，展示层 /1e8 还原成亿美元），

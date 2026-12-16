@@ -416,7 +416,7 @@ FALLBACK_RETURNS = {
         "价=元、量=手、额=万元；date 为周期起点口径：月=当月 1 日、周=ISO 周一、日=当日）",
     ("valuation", "daily_basic"):
         "MAP · {ok, as_of, data: [{date, symbol, field, value}], meta}"
-        "（8 字段长表，date 升序；as_of=表内最新行日期；"
+        "（10 字段长表，date 升序；as_of=表内最新行日期；"
         "meta.window.truncated 标读窗口截断）",
     ("valuation", "daily_basic_multi"):
         "MAP · {ok, as_of, data: [{date, symbol, field, value}], meta}"

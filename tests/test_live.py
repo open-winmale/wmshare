@@ -2454,6 +2454,25 @@ def test_futures_metric_posture(cli):
     assert has is True
 
 
+def test_hk_us_valuation_codes_semantics():
+    """港美估值码语义断言（2026-12-16 确权）：真实值、合理量级、防回归。
+
+    此前港美估值只有美股 AAPL 常量实锚（tests/test_units.py），港股零测试。
+    本测试锁：三市场倍数非空且在正数合理带（量级守护靠精选 range，这里锁
+    语义）；00700 PE 10Y 分位 ∈ [0,1]。外部对拍参照：00700 PE ≈11.3（独立
+    数据源 2026-12-16），显著偏离即上游口径变化信号。
+    """
+    hk = Client.from_env(market="hk")
+    pe = _call_or_xfail(lambda: hk.indicator.get("00700", "$PE_TTM_LAST"))
+    assert _is_num(pe) and 0 < pe < 1000, f"00700 PE 异常: {pe!r}"
+    pct = _call_or_xfail(lambda: hk.indicator.get("00700", "$PCT_PE_TTM_10Y_LAST"))
+    assert _is_num(pct) and 0 <= pct <= 1, f"00700 PE 分位异常: {pct!r}"
+    us = Client.from_env(market="us")
+    for sym, lo, hi in (("AAPL", 5, 200), ("MSFT", 5, 200)):
+        v = _call_or_xfail(lambda s=sym: us.indicator.get(s, "$PE_TTM_LAST"))
+        assert _is_num(v) and lo < v < hi, f"{sym} PE 异常: {v!r}"
+
+
 def test_us_kline_daily_bars():
     """美股日 K（上游 us_kline_daily 管线已落库）：合同级断言。
 

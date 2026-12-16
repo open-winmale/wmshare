@@ -1,0 +1,49 @@
+{
+  "_meta": {
+    "purpose": "单位口径审计的受跟踪摘要（.internal/UNIT_AUDIT.md 被 gitignore，不能作 CI 事实源）",
+    "source": "tools/audit_units.py matrix",
+    "generated_at": "2026-12-16",
+    "note": "更新本文件须同步 docs/LIMITS.md §6 与 docs/coverage.json（gen_coverage 从 §6 解析）"
+  },
+  "definition": {
+    "undecided": "未定论 = RAW-NOTED + SAMPLE-NULL + DECIMAL-RAW + NO-DATA",
+    "rationale": "前三类都需要实测分布才能定界或确认换算；NO-DATA 是样本标的下无数据、需扩样本复核。DECLARED-OK/WRONG-DECL/FIX-PERCENT/CONFLICT 均为已判定项，不计入未定论。",
+    "superseded": "此前 LIMITS §6 记「未定论 344（RAW-NOTED 309 + SAMPLE-NULL 35）+ FIX-PERCENT 5」为 2026-12-04 旧快照，口径未定义且数字已随矩阵扩面漂移"
+  },
+  "counts": {
+    "CONFLICT": 1,
+    "DECIMAL-RAW": 210,
+    "DECLARED-OK": 36,
+    "FIX-PERCENT": 4,
+    "NO-DATA": 86,
+    "RAW-NOTED": 394,
+    "SAMPLE-NULL": 38
+  },
+  "undecided_total": 728,
+  "derived": {
+    "interfaces_covered": 255,
+    "interfaces_note": "UNIT_AUDIT.md 的二级节数（255 个接口节 + 1 个汇总节）；此前 LIMITS §6 记「22 面」为早期快照",
+    "wrong_decl": 0,
+    "wrong_decl_note": "WRONG-DECL=0 是硬红线：已声明 percent 但原值已是小数会二次除 100"
+  },
+  "daily_basic_ranges_probe": {
+    "status": "PENDING_RATE_LIMIT",
+    "probed_at": null,
+    "note": "2026-12-16 长表 ranges 启用运行时守护，同日对风险段（次新/亏损/负净资产/高换手 ~31 票）的实测探针因公共池当日请求额度 429 限流未跑成。已按『绝不误伤合法值』原则做防御性量级定界（fund.valuation.yaml 两函数 ranges：pe/pb 放宽至 ±1e4 含负值合法段、ps 上界 1e5、pr ±1e6、换手率上界 100、股息率上界 1），保留拦 ×100 量级错能力。额度恢复后须跑探针并按实测收紧、同步本节。",
+    "defensive_bounds_effective": "2026-12-16",
+    "probe_plan": "样本=688801/301558+000036/000096/000099/000156/000400+688/301/300/002 段各若干+600519/000001 对照；窗口近 250 交易日；validate=False 本地逐字段统计越界率"
+  },
+  "wacc_probe": {
+    "probed_at": "2026-12-16",
+    "method": "screener.query 全市场 count（不回拉全量，控制 EC）",
+    "total_with_value": 5696,
+    "neg": 1313,
+    "neg_deep_lt_neg_0_01": 1045,
+    "zero": 0,
+    "gt_0_5": 271,
+    "gt_1": 186,
+    "blocked_by_current_range": 208,
+    "finding": "负值根因排序（2026-12-16 二轮实测修正，推翻首轮『TAXR 主因』误判）：$SETL≤0 3322 票（公式以账面口径项做权重，资不抵债时权重为负）> $FE<0 1020 票（财务费用为净额、含利息收入冲减，作债务成本分子时为负）> $TAXR>1 71 票（有效税率失真）。公式 cn 本身是 XS 残片（前导权重项被截断），$CR_CM 为汇率因子恒 1，$FE 指标码 markets 标签与 CN 科目层冲突。",
+    "decision": "修复移交指标负责人（用户 2026-12-16 指定）。业界标准口径与仓内素材清单：市值权重（$MV）/ 利息支出分子（feInterestExpense，600519 实测锚）/ 真实 Rf（$BOND_YIELD_GOV_10Y，cb/daily.py『不内置利率常量』先例）/ 逐票 Beta（$BETA_HS300，用前需 live 验证区分度）/ 税率钳制法定 25%。SDK 侧维持 range [-1,1] 只拦量级错（208 票），note 已改为实测根因排序。"
+  }
+}

@@ -411,7 +411,11 @@ def finish_metric(value: Any, meta: dict | None, *, code: str,
             factor = CONVERSIONS[token]
             bounds = [b * factor if _is_num(b) else b for b in bounds]
     if native:
+        # native=True 表示「按上游原值口径返回」，range 声明是按基础单位标注的，
+        # 在原值口径下不适用（如 $VOLUME_LAST 的手/股差 100 倍），故一并跳过。
+        # 此前只清 token 不清 bounds，导致 native 原值被按换算后单位判界而误报。
         token = None
+        bounds = None
     if token:
         value = convert_field(token, value)
     if validate and bounds:
@@ -478,6 +482,15 @@ def apply_units(result: Any, meta: dict, *, fname: str, validate: bool = True,
             for f, bounds in ranges.items():
                 if f in row:
                     _check_bounds(row[f], bounds, fname=fname, where=f"{where}{f}")
+            # 长表行（{date, symbol, field, value}）：ranges 键不在行键上，而在
+            # field 列的值里（valuation.daily_basic/_multi 形态，2026-12-16 修复：
+            # 此前 20 条 ranges 声明对该形态永不生效）。双键自限 + field 为 str
+            # 才进入——仓内无其他接口返回此形态（2026-12-16 逐接口核对零误伤）；
+            # _check_bounds 对非数值天然跳过，文本字段安全。
+            f_long = row.get("field")
+            if isinstance(f_long, str) and "value" in row and f_long in ranges:
+                _check_bounds(row["value"], ranges[f_long], fname=fname,
+                              where=f"{where}value[{f_long}]")
             for cid, c in checks:
                 if index_like and cid == "volume_amount":
                     # 指数 close 是点数、amount 是聚合成交额，不变量不适用

@@ -96,7 +96,10 @@ def test_curated_groups_match_sidecar():
             row = by_code[metric["code"]]
             assert (row["scope"], row["topic"]) == (scope, topic)
             count += 1
-    assert count == 78
+    # 78→82（2026-12-16）：新增 valuation_params 组收录 $RF/$RM/$BETA/$RSE —
+    # 四码是平台常数（实测 5696 票全等），纳入精选组是为让 cat.metric_meta()
+    # 给出量级界与「非逐票值」警示，而非声称它们可作个股参数。
+    assert count == 82
 
 
 def test_dead_codes_are_exactly_drop_stubs():

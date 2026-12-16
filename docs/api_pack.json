@@ -66,7 +66,7 @@
       "domain_cn": "财务报表",
       "domain_description": "财报深研双轨域（2026-12-09 公开化）。两族口径严格分离、勿混用—— **认证三表**：`cli.statements.balance/income/cashflow/indicators`（读 fin_* 全市场宽表，科目=披露原文、披露原币、季度粒度，对外主入口）； **报告提取域（rptdom.*）**：年报深研 as-reported 提取口径——科目×期次透视 /合并 vs 母公司比较/目录树/审计意见（平台内部宽表投影）+ 附注提取三函数 （note_index/notes_for/note_stmt_values，披露原值，与认证三表口径分离， 各函数 notes 内有对账警示）+ 4.17 经营域二维表族（ops/ops_index，年报产销/ 产能/储量/采购/客户等直出二维表卡）。rptdom.* 的报表是提取域口径，**不是** cli.statements 的认证三大报表。",
       "domain_units": {
-        "amount": "报表原币（CN=元，HK=港币，US=美元）",
+        "amount": "报表原币（CN=元；HK/US 随披露主体，不按上市地推定——00700 FY2025 为人民币、00005 为美元，故勿假定「HK=港币」）",
         "ratio": "小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）",
         "period": "报告期（年-采样，如 2024-Q4 / 2024 年报）"
       },
@@ -4773,7 +4773,7 @@
           ],
           "returns": {
             "kind": "object",
-            "desc": "{ok, as_of, data: [{date, symbol, field, value}], meta}（8 字段长表，date 升序；as_of=表内最新行日期；meta.window.truncated 标读窗口截断）",
+            "desc": "{ok, as_of, data: [{date, symbol, field, value}], meta}（10 字段长表，date 升序；as_of=表内最新行日期；meta.window.truncated 标读窗口截断）",
             "fields": []
           },
           "notes": [],
@@ -13489,7 +13489,7 @@
             ]
           },
           "notes": [
-            "仅 A 股有明细面；港股标的返回空表（走 cli.equity.buyback_snapshot）"
+            "仅 A 股有明细面；港股标的返回空表（本域无港股回购数据源）"
           ],
           "when_to_use": [
             "这只票回购执行到什么程度",
@@ -31064,7 +31064,7 @@
             "公告分类筛查",
             "回购/减持等主题公告流"
           ],
-          "boundary": "类别为平台归类键（类别清单用 categories/type_keys）；date 升序；market 缺省 cn（港/美股显式传）。",
+          "boundary": "类别为平台归类键（类别清单用 categories/type_keys）；date 升序；market 缺省 cn（港股显式传 hk）。",
           "docs_visible": true,
           "example": "cli.notice.by_category(category=\"回购\", window=\"3m\", limit=10)",
           "test": {
@@ -31470,7 +31470,7 @@
             "财报季单日公告扫榜",
             "重大事件日的公告全览"
           ],
-          "boundary": "单日截面（YYYY-MM-DD）；market 缺省 cn（港/美股显式传）；区间查询用 query_find。",
+          "boundary": "单日截面（YYYY-MM-DD）；market 缺省 cn（港股显式传 hk）；区间查询用 query_find。",
           "docs_visible": true,
           "example": "cli.notice.on_date(date=\"2026-06-30\", keyword=\"回购\", limit=10)",
           "test": {

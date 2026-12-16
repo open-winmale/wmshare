@@ -4,7 +4,7 @@ cn: 宏观
 kind: raw
 category: reference
 priority: P2
-markets: [cn, hk, us]
+markets: [cn]
 description: 宏观与行业时序——宏观指标原生点列/as-of/采样频率（$CPI/$GDP/$M2 等指标码
   经本域取数）、中债收益率曲线按曲线名+期限取值，以及乘联会厂商排行、手机品牌周份额、
   新势力周销量与月交付、家电月度产销等市场情报单值查询。指标码层（cli.indicator）可

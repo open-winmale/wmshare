@@ -94,6 +94,7 @@ functions:
     boundary: "规则价（按交易所规则计算，非实际成交价）；非停牌全市场、按代码升序；单票用 limit_price、历史逐日用 limit_price_history；新股/无涨跌限制日 rule 列为 unbounded。"
     kind: computed
     layer: L0
+    markets: [cn]
     ranges:
       close: [0, 1.0e+4]
       percent: [-2, 2]
@@ -136,6 +137,7 @@ functions:
     boundary: "交易日 EOD 收盘后按交易所规则计算（非盘中实时）；未收录/停牌返回 None；历史逐日用 limit_price_history。"
     kind: computed
     layer: L0
+    markets: [cn]
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码或带 .SH/.SZ/.BJ 后缀}
     ranges:
@@ -169,6 +171,7 @@ functions:
     boundary: "按交易日升序的事件序列；begin/end 可空；长停个股每日一行、单次上限 2000 条（回测长窗分段取）。"
     kind: computed
     layer: L0
+    markets: [cn]
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码或带 .SH/.SZ/.BJ 后缀}
       - {name: begin, type: string, required: false, default: '', desc: 起始日 YYYY-MM-DD（空=不限）}
@@ -199,6 +202,7 @@ functions:
     boundary: "按生效日升序；ST 段带 is_st 标记；当前截面简称用 list()。"
     kind: computed
     layer: L0
+    markets: [cn]
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码或带 .SH/.SZ/.BJ 后缀}
     returns:
@@ -229,6 +233,7 @@ functions:
     boundary: "日期升序合并视图（ST 与停复牌事件合一）；单事件明细分别用 suspend_history/name_history。"
     kind: computed
     layer: L0
+    markets: [cn]
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码或带 .SH/.SZ/.BJ 后缀}
     returns:

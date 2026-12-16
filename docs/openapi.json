@@ -9511,7 +9511,7 @@
         },
         "responses": {
           "200": {
-            "description": "MAP · {ok, as_of, data: [{date, symbol, field, value}], meta}（8 字段长表，date 升序；as_of=表内最新行日期；meta.window.truncated 标读窗口截断）",
+            "description": "MAP · {ok, as_of, data: [{date, symbol, field, value}], meta}（10 字段长表，date 升序；as_of=表内最新行日期；meta.window.truncated 标读窗口截断）",
             "content": {
               "application/json": {
                 "schema": {

@@ -121,9 +121,12 @@ class Catalog:
         for doc in docs:
             for g in doc.get("metric_groups") or []:
                 for m in g.get("metrics") or []:
-                    if m.get("unit") or m.get("range"):
+                    # note 也要收：精选组常用 note 记录「平台固定假设」「负值成因」等
+                    # 消费侧必须知道的警示，此前被静默丢弃，cat.metric_meta() 看不到。
+                    if m.get("unit") or m.get("range") or m.get("note"):
                         meta = {"unit": m.get("unit"), "range": m.get("range"),
-                                "group": g["id"], "cn": m.get("cn", "")}
+                                "group": g["id"], "cn": m.get("cn", ""),
+                                "note": m.get("note")}
                         _metric_meta_valid(meta, m["code"])
                         self._metric_meta[m["code"]] = meta
         for doc in docs:

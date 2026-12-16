@@ -11,9 +11,9 @@
 
 | 层 | 入口 | 行键命名族 |
 |---|---|---|
-| 目录域 | `fund.statements.yaml`（rptdom 8 函数） | snake_case（`total_revenue`）+ 树视图 UPPER 码（`TA`/`GM`） |
-| 组合门面 | `cli.statements.*`（8 方法，用户主入口） | composite 宽表 camelCase（`totalAsset`/`operateCost`） |
-| MCP | `wmshare_statement`（8 actions） | 同组合门面 |
+| 目录域 | `fund.statements.yaml`（rptdom 12 函数） | snake_case（`total_revenue`）+ 树视图 UPPER 码（`TA`/`GM`） |
+| 组合门面 | `cli.statements.*`（7 个组合方法 + 6 个核心方法，用户主入口） | composite 宽表 camelCase（`totalAsset`/`operateCost`） |
+| MCP | `wmshare_statement`（9 actions） | 同组合门面 |
 | 文档/示例/夹具 | docs/API.md、examples、replay 夹具 | 同上层 |
 
 同一科目最多四套键名并行（历史演进而成，键名本身不改动——键名是返回合同）。

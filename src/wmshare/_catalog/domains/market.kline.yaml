@@ -713,8 +713,8 @@ functions:
   - {name: kline.screen_up_today, cn: 今日上涨, kind: computed, layer: L1}
   - {name: kline.screen_down_today, cn: 今日下跌, kind: computed, layer: L1}
   - {name: kline.screen_flat_today, cn: 今日平盘, kind: computed, layer: L1}
-  - {name: kline.screen_limit_up, cn: 涨停, kind: computed, layer: L1}
-  - {name: kline.screen_limit_down, cn: 跌停, kind: computed, layer: L1}
+  - {name: kline.screen_limit_up, cn: 涨停, kind: computed, layer: L1, markets: [cn]}
+  - {name: kline.screen_limit_down, cn: 跌停, kind: computed, layer: L1, markets: [cn]}
   - {name: kline.screen_pullback_20d, cn: 近 20 日回撤可控, kind: computed, layer: L1}
   - {name: kline.screen_volume_spike, cn: 放量, kind: computed, layer: L1}
   # ---- L1：指数盘中（raw，指数键）----
