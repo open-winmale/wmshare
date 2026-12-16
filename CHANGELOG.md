@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.42.0] - 2026-12-16
+
+### Added · 托管 Remote MCP（Streamable HTTP）
+
+- **托管模式**：`wmshare-mcp --transport streamable-http [--host 127.0.0.1] [--port 8765]
+  [--stateless] [--json-response]`；服务器入口 `/v1/mcp` 校验 MCP Token（Bearer，长效
+  access_token，默认 90 天、控制台可随时吊销）后反代到回环内的 wmshare-mcp 常驻进程，
+  同一 Bearer 直透数据面复用计费/限流/封禁/审计；拒绝匿名请求，不回退免注册公共池
+- 托管 request 模式按请求注入 Bearer：客户端按 token 指纹 LRU 缓存（上限 64）、
+  缺凭证显式 `credentials_missing`；`WMSHARE_BASE_URL` 在托管模式生效（test 实例可
+  指到 test-api）；`/healthz` 回环探针（不经公网代理暴露）
+- `server.json` 增 `remotes[]`（`streamable-http` → `https://api.winmale.com/v1/mcp`，
+  registry 可发现）；控制台 MCP 页可一键生成 Token 并复制客户端配置
+
+### Fixed
+
+- 注入 `access_token` 的 `Client(...)` 构造不再被「缺少凭证」拦截（仅影响托管 request 模式）
+
 ## [4.41.0] - 2026-12-16
 
 ### Added · 商品现期表（commodity.spot 新域；T3 线）

@@ -7,8 +7,8 @@ server.json 是 MCP 注册清单（schema: static.modelcontextprotocol.io/.../se
 
 设计要点：
   - 全程只读依赖 ``__init__.py`` 文本解析（不 import wmshare，避免门禁环境引入运行时依赖副作用）。
-  - 以当前 server.json 为模板，仅覆写两处版本号，保持其它字段 / 顺序不变，
-    故常态下磁盘文件零 diff（机制改造，不改交付物内容）。
+  - 以当前 server.json 为模板，覆写两处版本号（version / packages[0].version）
+    并注入 ``remotes[]``（托管 Remote MCP Streamable HTTP 端点），其余字段 / 顺序不变。
   - pyproject 同步声明 ``dynamic = ["version"]`` + ``attr = "wmshare.__version__"``，
     构建时由 setuptools 从同一基准注入，六处版本声明收敛到单一来源。
 
@@ -38,11 +38,30 @@ def read_version() -> str:
     return m.group(1)
 
 
+#: 托管 Remote MCP（Streamable HTTP）远端端点：MCP Registry 机器可读发现入口。
+#: 鉴权=MCP Token（Console MCP 页铸造的长效 access_token，Authorization: Bearer）。
+REMOTES = [
+    {
+        "type": "streamable-http",
+        "url": "https://api.winmale.com/v1/mcp",
+        "headers": [
+            {
+                "name": "Authorization",
+                "description": "Bearer <MCP Token>（open.winmale.com 控制台 MCP 页生成）",
+                "isRequired": True,
+                "isSecret": True,
+            }
+        ],
+    }
+]
+
+
 def expected_json(version: str) -> str:
-    """以当前 server.json 为模板，仅覆写两处版本号，其它字段 / 顺序不变。"""
+    """以当前 server.json 为模板，覆写两处版本号并注入 remotes[]，其它字段 / 顺序不变。"""
     data = json.loads(SERVER_JSON.read_text(encoding="utf-8"))
     data["version"] = version
     data["packages"][0]["version"] = version
+    data["remotes"] = REMOTES
     return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
 
 

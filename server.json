@@ -6,16 +6,30 @@
     "url": "https://github.com/open-winmale/wmshare",
     "source": "github"
   },
-  "version": "4.41.0",
+  "version": "4.42.0",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "wmshare",
-      "version": "4.41.0",
+      "version": "4.42.0",
       "transport": {
         "type": "stdio"
       },
       "runtimeHint": "wmshare-mcp"
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.winmale.com/v1/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer <MCP Token>（open.winmale.com 控制台 MCP 页生成）",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
     }
   ]
 }
