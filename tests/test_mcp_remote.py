@@ -179,3 +179,55 @@ def test_http_app_tools_list_matches_contract():
         assert res.status_code == 200
         names = {t["name"] for t in res.json()["result"]["tools"]}
         assert names == set(TOOL_NAMES)
+
+
+def test_http_app_honors_bearer_header_per_request():
+    """CredentialMiddleware：Authorization: Bearer 注入 request context；非 Bearer 视为无凭证。"""
+    app = _build_http_app("cn", stateless=True, json_response=True)
+    with TestClient(app, base_url="http://127.0.0.1:8765") as client:
+        call = client.post(
+            "/mcp",
+            json=_rpc("tools/call", {"name": "wmshare_status", "arguments": {}}),
+            headers={
+                "Accept": "application/json, text/event-stream",
+                "Authorization": "Bearer tok_header",
+            },
+        )
+        assert call.status_code == 200
+        text = json.dumps(call.json())
+        assert '"configured": true' in text
+        assert '"source": "request"' in text
+
+        call_basic = client.post(
+            "/mcp",
+            json=_rpc("tools/call", {"name": "wmshare_status", "arguments": {}}),
+            headers={
+                "Accept": "application/json, text/event-stream",
+                "Authorization": "Basic not-bearer",
+            },
+        )
+        assert call_basic.status_code == 200
+        assert '"configured": false' in json.dumps(call_basic.json())
+
+
+def test_request_mode_client_cache_lru_eviction(monkeypatch):
+    """request 模式客户端按凭证指纹 LRU 缓存，上限生效且最近使用不被淘汰。"""
+    monkeypatch.setattr(mcp_core, "Client", _StubClient)
+    monkeypatch.setattr(mcp_core, "REQUEST_CLIENT_CAP", 2)
+    rt = MCPRuntime(credential_source="request")
+
+    request_bearer.set("tok_a")
+    c_a = rt.client()
+    request_bearer.set("tok_b")
+    c_b = rt.client()
+    request_bearer.set("tok_a")
+    assert rt.client() is c_a  # 访问 A 使其成为最近使用
+    request_bearer.set("tok_c")
+    rt.client()  # 淘汰 B
+    request_bearer.set("tok_a")
+    assert rt.client() is c_a  # A 仍在缓存
+    request_bearer.set("tok_b")
+    c_b2 = rt.client()  # B 已被淘汰，需重建
+    assert c_b2 is not c_b
+    assert len(rt._clients) == 2
+    assert len(_StubClient.instances) == 4

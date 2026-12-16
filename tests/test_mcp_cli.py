@@ -230,3 +230,30 @@ def test_serve_builds_server_and_runs_stdio(monkeypatch: pytest.MonkeyPatch) -> 
     rc = main(["--market", "cn"])
     assert rc == 0
     assert seen["transport"] == "stdio"
+
+
+def test_serve_dispatches_streamable_http_flags(monkeypatch: pytest.MonkeyPatch) -> None:
+    import wmshare.mcp.cli as cli_mod
+    import wmshare.mcp.core as core
+
+    seen: dict[str, object] = {}
+
+    def fake_http(args, market):
+        seen["market"] = market
+        seen["args"] = args
+        return 0
+
+    monkeypatch.setattr(core, "credential_values", lambda: {"WMSHARE_MARKET": ""})
+    monkeypatch.setattr(cli_mod, "_serve_http", fake_http)
+    rc = main([
+        "--transport", "streamable-http",
+        "--stateless", "--json-response",
+        "--host", "127.0.0.1", "--port", "8766",
+        "--market", "cn",
+    ])
+    assert rc == 0
+    assert seen["market"] == "cn"
+    args = seen["args"]
+    assert (args.transport, args.stateless, args.json_response, args.host, args.port) == (
+        "streamable-http", True, True, "127.0.0.1", 8766,
+    )

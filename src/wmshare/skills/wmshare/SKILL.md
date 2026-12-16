@@ -1,6 +1,6 @@
 ---
 name: wmshare
-description: 用 wmshare Python SDK 或本地 MCP server 取 A 股数据：K 线（三种复权）、盘中快照、1 分钟分时、资金流、三大报表、3029 个指标码、选股筛选与全市场涨跌全景、分红、公告、公司档案。配置开放平台凭证后即可取数；内置接口目录可编程查询，指标码/函数名先查目录、禁止臆造。用户要 A 股行情/财务/指标/选股/分红/公告数据时用本 skill，即使用户没点名 wmshare。
+description: 用 wmshare Python SDK 或本地/远程托管 MCP server 取 A 股数据：K 线（三种复权）、盘中快照、1 分钟分时、资金流、三大报表、3029 个指标码、选股筛选与全市场涨跌全景、分红、公告、公司档案。配置开放平台凭证后即可取数；内置接口目录可编程查询，指标码/函数名先查目录、禁止臆造。用户要 A 股行情/财务/指标/选股/分红/公告数据时用本 skill，即使用户没点名 wmshare。
 when_to_use: 用户需要 A 股个股或全市场数据（价格、财务、指标、筛选、分红、公告）来回答问题、做分析或写代码时。
 ---
 
@@ -38,6 +38,10 @@ pip install "wmshare[mcp]"
 wmshare-mcp setup --client-id ... --client-secret-stdin --market cn
 wmshare-mcp doctor
 ```
+
+远程托管 MCP（免安装）：`https://api.winmale.com/v1/mcp`，请求头 `Authorization: Bearer <MCP Token>`
+（登录 open.winmale.com/mcp 生成，一次性展示、默认 90 天；轮换 API Key 或删除应用即失效）；
+客户端配置只需 `url` + 该请求头。
 
 凭证可选（无凭据时自动免注册免费试用）：要独立、稳定的额度在开放平台获取 client_id/api-key，
 配置其一（构造参数 / WMSHARE_CLIENT_ID+WMSHARE_CLIENT_SECRET 环境变量 /

@@ -94,6 +94,13 @@ Please include:
   repository — `tools/check_leak.py` and CI scan for secret-looking literals,
   but you are responsible for your own keys. Error messages redact known
   credential values and Bearer tokens before truncation.
+- **Hosted MCP**: `POST /v1/mcp` requires a per-app Bearer MCP Token (scope
+  `analysis:xs:eval`, default 90-day TTL), minted only through an authenticated
+  console/internal-admin flow and returned once with `Cache-Control: no-store`.
+  Tokens are stateless signed credentials (no plaintext token storage), missing
+  or invalid tokens are rejected (`MISSING_TOKEN`/`INVALID_TOKEN`) without
+  falling back to the anonymous pool, and auth-epoch rotation (`rotate-secret`,
+  delete, revoke) invalidates them immediately.
 
 ## What is in scope
 

@@ -7,10 +7,9 @@ wmshare 取数代码**。优先用 MCP；没有 MCP 时用 skill 或文档上下
 
 - **目录先行**：指标码与函数可编程检索（`cat.search("中文")`），AI 不需要"背"接口，
   查一下再用；编造的码在发请求前就被 `CatalogError` 拦下。
-- **本地 MCP server**：29 个 task tools 覆盖发现、行情、财务、治理、披露、收息、估值、
+- **MCP server（本地 stdio / 远程托管 Streamable HTTP）**：29 个 task tools 覆盖发现、行情、财务、治理、披露、收息、估值、
   ETF、回测、宏观、龙虎榜、期货、公告结构化与批量；全部 287 个 friendly API（263 登记 +
   24 个组合接口）均可经 `wmshare_call(mode="api")` 兜底（macro 长尾与
- `wmshare_call(mode="api")` 兜底（macro 长尾与
   `cbond.article/figures` 仅网关路径）。输出统一 units/rows/next_action。
   结果是**结构化行数组**（DataFrame 在 MCP 边界统一转 records，NaN/NaT→null，
   可直接 `json.dumps`）；时间序列超 `max_rows` 保留**最新**一段，排名类列表仍保留头部。
@@ -43,7 +42,20 @@ command = "wmshare-mcp"
 args = []
 ```
 
-MCP server 走 **stdio**：客户端以子进程启动 `wmshare-mcp`，不监听端口；远程接入由客户端传输层负责。
+本地 MCP server 走 **stdio**：客户端以子进程启动 `wmshare-mcp`，不监听端口。
+
+**远程托管 MCP（免安装）**：不想在本机安装时，可直连官方 Streamable HTTP 端点
+`https://api.winmale.com/v1/mcp`（test 为 `https://test-api.winmale.com/v1/mcp`）。
+在 [开放平台 MCP 页](https://open.winmale.com/mcp) 登录后点「生成 MCP Token」，
+把一次性展示的 Token 填入客户端配置（默认有效期 90 天；轮换 API Key 或删除应用后立即失效）：
+
+```json
+{"mcpServers":{"wmshare":{"url":"https://api.winmale.com/v1/mcp","headers":{"Authorization":"Bearer <MCP Token>"}}}}
+```
+
+托管端点与本地 stdio 共用同一套 29 个 task tools、目录、应用计费/限流/审计；Token 仅随
+`Authorization` 头逐请求直透，不落盘。无 Token 的请求在网关层被拒（`MISSING_TOKEN`），
+缺 Token 的托管数据调用返回 `credentials_missing`，绝不回退匿名公共池。
 
 doctor 成功时看 `ok=true`、`credentials.configured=true`、`client_constructed=true`；失败时
 `ok=false` 会给出凭证或 client 错误。零凭证仍可用 `wmshare_status`、`wmshare_search(kind="api")`、

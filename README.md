@@ -226,11 +226,10 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
 ## 给 AI / Agent
 
 - **先查目录再写代码**：`python3 -c "import wmshare; print(wmshare.load().search('股息'))"`
-- **本地 MCP server**（stdio，客户端子进程启动，不监听端口）：29 个 task tools；**全部 287 个 friendly API**
-  （263 核心 + 24 个组合接口）均可用 `wmshare_call(target=..., mode="api")` 兜底。
-  配置：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`
-  （提示后粘贴 API Key，`wmshare-mcp doctor` 体检）；最小配置
-  `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。国内客户端可接豆包工作、千问办公等支持自定义连接器的客户端；接入路径见 [AI.md](docs/AI.md)。
+- **MCP server**：29 个 task tools + **全部 287 个 friendly API**（263 核心 + 24 个组合接口，`wmshare_call(target=..., mode="api")` 兜底），两种接入：
+  - **本地 stdio**：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`（`wmshare-mcp doctor` 体检），最小配置 `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。
+  - **官方远程托管（Streamable HTTP，免安装）**：`https://api.winmale.com/v1/mcp` + `Authorization: Bearer <MCP Token>`；在 [开放平台 MCP 页](https://open.winmale.com/mcp) 登录后生成（仅展示一次，默认 90 天；轮换 API Key 或删除应用即失效）。
+  国内客户端可接豆包工作、千问办公等支持自定义连接器的客户端；接入路径见 [AI.md](docs/AI.md)。
 - **skill 随包分发**：`wmshare.skill_dir()` 可复制进 `.agents`/`.workbuddy`/`.lingma`/`.trae-cn`/`.cursor`/`.claude` 的 `skills/`；完整的 42 个金融 Skill + 4 个投研 Role 在 [SkillHub](https://open.winmale.com/skillhub.html)（客户端矩阵：https://open.winmale.com/ai-clients.html）。
 - **AI 友好索引**：[llms.txt](llms.txt)（索引）/ [llms-full.txt](llms-full.txt)（接口章节拼接，大上下文直读）。
 
