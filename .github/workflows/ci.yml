@@ -66,6 +66,8 @@ jobs:
         run: python tools/gen_errors.py --check
       - name: Data calendar drift gate (skips without sibling airflow repo)
         run: python tools/gen_data_calendar.py --check
+      - name: Coverage boundary drift gate (partial check without sibling airflow repo)
+        run: python tools/gen_coverage.py --check
       - name: Changelog feed drift gate
         run: python tools/gen_changelog_feed.py --check
       - name: server.json drift gate (generated from __version__)

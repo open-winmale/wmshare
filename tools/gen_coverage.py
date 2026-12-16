@@ -129,6 +129,14 @@ def build_doc() -> str:
     return json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
 
 
+def _comparable(doc: dict, *, with_calendar: bool) -> dict:
+    """漂移比对用的可比投影；兄弟仓缺失时剔除 calendar 段（否则 CI 恒红）。"""
+    out = {k: doc.get(k) for k in ("schema_version", "domains", "known_gaps", "sources")}
+    if with_calendar:
+        out["update_calendar"] = doc.get("update_calendar")
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="重生成并与 docs/coverage.json 逐字节比对")
@@ -138,10 +146,15 @@ def main() -> int:
         if not OUT.exists():
             print(f"[gen-coverage] drift: {OUT.name} 不存在（重跑 python tools/gen_coverage.py 更新）")
             return 1
-        current = OUT.read_text(encoding="utf-8")
-        if current != content:
+        with_calendar = SIBLING.exists()
+        expect = _comparable(json.loads(content), with_calendar=with_calendar)
+        actual = _comparable(json.loads(OUT.read_text(encoding="utf-8")), with_calendar=with_calendar)
+        if actual != expect:
             print("[gen-coverage] drift: coverage.json 与声明源不一致（重跑 python tools/gen_coverage.py 更新）")
             return 1
+        if not with_calendar:
+            print(f"[gen-coverage] partial: 兄弟仓缺失（{SIBLING}），仅校验 domains/known_gaps/sources")
+            return 0
         print("[gen-coverage] ok: coverage.json 与声明源一致")
         return 0
     OUT.write_text(content, encoding="utf-8")

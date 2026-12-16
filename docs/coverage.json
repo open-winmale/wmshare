@@ -2,6 +2,17 @@
   "schema_version": 1,
   "domains": [
     {
+      "id": "commodity.spot",
+      "cn": "商品现期表",
+      "kind": "raw",
+      "category": "market",
+      "priority": "P2",
+      "markets": [
+        "cn"
+      ],
+      "description": "大宗商品「现期表」每日快照（页面原值直读）——55 个品种的现货价 与最近/主力期货合约价、现期差（基差）。按日分桶（2013-01-04 起 3,385 桶，WP0 2026-12-16），T+0 16:30 挂网 19:05 拾取；单日全表 / 最新截面 / 品种目录 / 单品种日序列四个读面。"
+    },
+    {
       "id": "corp.equity",
       "cn": "股东与股本",
       "kind": "raw",
@@ -475,7 +486,7 @@
   ],
   "update_calendar": {
     "source_missing": false,
-    "anchor": "STATS_CHECKS@3d09bd040372",
+    "anchor": "STATS_CHECKS@c749fd11ef6c",
     "datasets": [
       {
         "group": "两融",
@@ -618,6 +629,16 @@
         "priority": "P2"
       },
       {
+        "group": "基金持仓",
+        "label": "逐基金持仓",
+        "market": "cn",
+        "collection": "cn_fund_portfolio_hold",
+        "frequency": "季（A 股）",
+        "stale_days": 120,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
         "group": "大宗交易",
         "label": "大宗交易",
         "market": "cn",
@@ -626,6 +647,16 @@
         "stale_days": 10,
         "warn_days": null,
         "priority": "P2"
+      },
+      {
+        "group": "大宗商品",
+        "label": "生意社100ppi",
+        "market": "cn",
+        "collection": "cn_spot_100ppi",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P1"
       },
       {
         "group": "宏观",
@@ -1619,6 +1650,16 @@
       },
       {
         "group": "期货",
+        "label": "品种库存",
+        "market": "cn",
+        "collection": "cn_futures_inventory",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "期货",
         "label": "期货每日持仓排名",
         "market": "cn",
         "collection": "cn_fut_holding",
@@ -1636,6 +1677,16 @@
         "stale_days": 10,
         "warn_days": 4,
         "priority": "P2"
+      },
+      {
+        "group": "机构持仓",
+        "label": "主力持仓六类",
+        "market": "cn",
+        "collection": "cn_stock_main_hold",
+        "frequency": "季（A 股）",
+        "stale_days": 120,
+        "warn_days": null,
+        "priority": "P1"
       },
       {
         "group": "机构持仓",
@@ -1664,6 +1715,26 @@
         "collection": "cn_stock_gdyj_jgtj",
         "frequency": "季（A 股）",
         "stale_days": 90,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "机构调研",
+        "label": "调研明细",
+        "market": "cn",
+        "collection": "cn_stock_survey",
+        "frequency": "日",
+        "stale_days": 7,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "机构调研",
+        "label": "调研统计",
+        "market": "cn",
+        "collection": "cn_stock_survey_stat",
+        "frequency": "日",
+        "stale_days": 7,
         "warn_days": null,
         "priority": "P1"
       },

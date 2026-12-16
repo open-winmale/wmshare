@@ -52,3 +52,26 @@ def test_coverage_step_runs_after_install():
     coverage = next(i for i, line in enumerate(lines)
                     if re.match(r"^\s*run: pytest", line))
     assert install < coverage
+
+
+def test_agents_gate_list_subset_of_ci_steps():
+    """AGENTS.md 里登记的**生成物漂移门禁**（`--check` 族）都必须真出现在 ci.yml。
+
+    2026-12-16 实锤：`gen_coverage.py --check` 写进 AGENTS.md 门禁清单（9280b2b）
+    但 ci.yml 未接（当批备注「另批征求」），随后 T3 加 commodity.spot 新域时
+    coverage.json 未再生、门禁在 main 上恒红而 CI 全绿——登记≠执行的口子。
+    本测试把「AGENTS 漂移门禁 ⊆ CI step」变成机器锚点。
+
+    只约束 `--check` 族：只读审计工具（audit_field_spec 等，docstring 明确
+    「不挂门禁」）与 floor 类非确定性命令不在本锚点范围。
+    """
+    agents = REPO / "AGENTS.md"
+    ci = CI.read_text(encoding="utf-8")
+    declared = set()
+    for line in agents.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^\s*(?:python\s+)?(tools/\w+\.py)\b", line)
+        if m and "--check" in line:
+            declared.add(m.group(1))
+    assert declared, "AGENTS.md 漂移门禁清单解析为空（格式变了？）"
+    missing = sorted(t for t in declared if t not in ci)
+    assert not missing, f"AGENTS.md 登记但 ci.yml 未接的漂移门禁：{missing}"
