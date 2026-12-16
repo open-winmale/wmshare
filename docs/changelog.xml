@@ -5,8 +5,15 @@
     <link>https://github.com/open-winmale/wmshare</link>
     <description>wmshare 版本变更与接口弃用公告（由 CHANGELOG.md 生成）</description>
     <language>zh-CN</language>
-    <lastBuildDate>Tue, 15 Dec 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>wmshare 4.40.0 (2026-12-16)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.40.0</link>
+      <guid isPermaLink="false">wmshare:4.40.0</guid>
+      <pubDate>Wed, 16 Dec 2026 00:00:00 +0800</pubDate>
+      <description>—</description>
+    </item>
     <item>
       <title>wmshare 4.39.2 (2026-12-15)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.39.2</link>
@@ -217,14 +224,6 @@ Changed
 - 仅覆盖 4 个在更新族。另两族源已停发不在 `family` 枚举内：新势力周销量 （自 2025-09）、手机品牌周份额（自 2026-09）；旧点查接口保留历史末档。
 - `period` 是数据期不是发布期；`avc` 当期可能只有 1 个品类在榜（源侧覆盖窄）。
 - 主体名须与披露原文精确匹配（`比亚迪汽车` 不能写 `比亚迪`）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.34.1 (2026-12-11)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.34.1</link>
-      <guid isPermaLink="false">wmshare:4.34.1</guid>
-      <pubDate>Fri, 11 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Changed
-- 上游 `segments.collection` note 字段措辞中性化：口径声明去掉行情终端 厂商名（保留 `$INCOME_STRU_*` 指标族名，公开面零竞品名纪律）——真实 样本随行透出，重拍同步；零代码行为变化。</description>
     </item>
   </channel>
 </rss>

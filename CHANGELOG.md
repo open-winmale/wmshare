@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added · 主力持仓六类（disc.holdings 新域；T5 线）
 
-- **新域 `disc.holdings`**：A 股主力持仓六类（东财「主力数据」榜单 zlsj/list raw 直读）——
+- **新域 `disc.holdings`**：A 股主力持仓六类（「主力数据」榜单 zlsj/list raw 直读）——
   `holdings.main(sym, org_type?, limit?, begin?, end?)` 单票六类全史季序列（date 升序、
   行内类型码升序）、`holdings.main_latest(sym)` 最新报告期截面、`holdings.org_types()`
   六类目录；目录 **37→38 域 / 472→475 函数**（raw 365）

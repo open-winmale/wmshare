@@ -5,7 +5,7 @@ kind: raw
 category: disclosure
 priority: P2
 markets: [cn]
-description: A 股主力持仓六类（东财「主力数据」榜单 zlsj/list，raw 直读）。
+description: A 股主力持仓六类（「主力数据」榜单 zlsj/list，raw 直读）。
   基金/QFII/社保/券商/保险/信托六类机构按季末全市场榜单：持有机构家数、持股总数、
   持股市值、占股本比与持仓变化。一票一档全史合并（2020Q1 起 27 季），单票六类
   季序列与最新截面两个读面。
