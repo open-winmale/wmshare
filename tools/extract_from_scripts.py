@@ -124,6 +124,8 @@ INCLUDED_NS = frozenset({
     "bank",
     # 4.38：机构调研统计（sys/survey raw 直读，disc.survey 域；T1b 首线）
     "survey",
+    # 4.40：主力持仓六类（sys/holdings raw 直读，disc.holdings 域；T5 线）
+    "holdings",
 })
 # rptdom 放行面：三表透视族 + 4.5 附注提取三函数（note_index/notes_for/note_stmt_values，
 # 经 cli.call 直调；域仍属 INTERNAL_CATALOG_NS，friendly/cat.search/docs/MCP 不露出）。

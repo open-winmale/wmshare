@@ -1,0 +1,154 @@
+id: disc.holdings
+version: 1.0.0
+cn: 主力持仓六类
+kind: raw
+category: disclosure
+priority: P2
+markets: [cn]
+description: A 股主力持仓六类（东财「主力数据」榜单 zlsj/list，raw 直读）。
+  基金/QFII/社保/券商/保险/信托六类机构按季末全市场榜单：持有机构家数、持股总数、
+  持股市值、占股本比与持仓变化。一票一档全史合并（2020Q1 起 27 季），单票六类
+  季序列与最新截面两个读面。
+data_origin: [披露原文提取, 平台数据服务]
+units:
+  date: YYYY-MM-DD（季末报告期）
+  hould_num: 家（持有机构家数，上游 HOULD_NUM）
+  total_shares: 股
+  hold_value: 元
+  shares_ratio: '%（占总股本，百分数值）'
+  free_ratio: '%（占流通股，百分数值）'
+  holdcha_num: 股（较上期增减）
+  holdcha_ratio: '%（较上期占比增减）'
+requires: {path: sys/holdings/init.xs, preloaded: true}
+notes:
+  - '口径：季频披露窗（季后 15 工作日内陆续挂网）；日更探针仅新披露季全量拉取，
+    平季短路；覆盖 2020-03-31 起 27 季全量（known_periods 控制档）'
+  - '六类映射：01/1=基金、02/2=QFII、03/3=社保、04/4=券商、05/5=保险、06/6=信托
+    （WP0 2026-12-16 实证）；org_type 收 1-6 或类型名'
+  - '覆盖不均如实返回：六类并非每票全有（600519 仅基金/券商/保险三类；北交所小票
+    稀疏），不造行不补 0；新进行 holdcha_ratio=null 不补 0（112/112 实证）'
+  - '禁混算：与 F10 主要机构持股 cn_zyjg_ggmx（月更批次/最新期落后/一档一行/type=0
+    合计混分项）口径不同；与 T2 逐基金持仓 cn_fund_holdings 互补（本线只有
+    「多少家机构持有」，没有「哪家机构持有多少」）'
+  - '读面 raw 直读；控制档 stock_code=_control 只放回补状态，按票精确点查天然隔离'
+functions:
+  - name: holdings.main
+    when_to_use:
+      - "这只票每季被多少家基金/QFII/社保等机构持有"
+      - "单票主力机构持仓家数/持股数/市值的全历史季序列"
+      - "机构持仓变化（增仓/减仓/新进）按季复盘"
+    coverage_start: {date: "2020-03-31", note: "采集回补起点 2020Q1；known_periods 控制档 27 季全量（WP0 2026-12-16）"}
+    boundary: "单票六类季序列（date 升序、行内类型码 1..6 升序）；六类并非每票全有
+      （如实返回有数据行）；逐基金明细与「哪家机构持有」不在本接口（T2 另线）；
+      与 F10 cn_zyjg_ggmx 禁混算。"
+    cn: 单票主力持仓六类全史季序列
+    kind: raw
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位 A 股代码（也收带市场/交易所后缀写法）}
+      - {name: org_type, type: any, required: false, default: 0, desc: '机构类型：1-6（基金/QFII/社保/券商/保险/信托）或类型名；0/""=全部六类'}
+      - {name: limit, type: int, required: false, default: 200, desc: '返回最近 N 行（默认 200=单票全史，上限 2000）'}
+      - {name: begin, type: string, required: false, default: "", desc: 开始报告期 YYYY-MM-DD（按季末，含）}
+      - {name: end, type: string, required: false, default: "", desc: 结束报告期 YYYY-MM-DD（按季末，含）}
+    ranges:
+      hould_num: [0, 20000]
+      total_shares: [0, 1.0e+11]
+      hold_value: [0, 5.0e+11]
+      shares_ratio: [0, 100]
+      free_ratio: [0, 100]
+      holdcha_num: [-1.0e+10, 1.0e+10]
+      holdcha_ratio: [-100, 100]
+    returns:
+      desc: ARR · 持仓行（date 升序、行内类型码升序）
+      shape:
+        kind: array
+        cn: 持仓行
+        items:
+          kind: object
+          cn: 持仓行
+          fields:
+            - {name: date, type: string, cn: 报告期（季末）YYYY-MM-DD}
+            - {name: org_type, type: int, cn: 机构类型码 1..6}
+            - {name: org_type_name, type: string, cn: 机构类型名（基金/QFII/社保/券商/保险/信托）}
+            - {name: code, type: string, cn: 证券代码}
+            - {name: name, type: string, cn: 证券简称}
+            - {name: hould_num, type: int, cn: 持有机构家数（上游 HOULD_NUM）}
+            - {name: total_shares, type: int, cn: 持股总数（股）}
+            - {name: hold_value, type: float64, cn: 持股市值（元）, optional: true}
+            - {name: shares_ratio, type: float64, cn: 占总股本比（%，百分数值）, optional: true}
+            - {name: free_ratio, type: float64, cn: 占流通股比（%，百分数值）, optional: true}
+            - {name: holdcha, type: string, cn: 持仓变化方向（新进/增仓/减仓/不变）, optional: true}
+            - {name: holdcha_num, type: int, cn: 较上期持股增减（股）, optional: true}
+            - {name: holdcha_ratio, type: float64, cn: 较上期占比增减（%；新进行恒为 null 不补 0）, optional: true}
+    example: 'holdings.main("600519", 1, 8)'
+    notes: ['date=季末 REPORT_DATE；新进行 holdcha_ratio=null 保持省略不补 0',
+            'org_type=1 与 "基金" 同解；未知类型名 fail-fast 抛错']
+  - name: holdings.main_latest
+    when_to_use:
+      - "这只票最新一期有哪些类型机构持有、各多少家"
+      - "单票最新季机构持仓截面（六类一行一类型）"
+      - "快照式看当前机构筹码结构"
+    coverage_start: {date: "2020-03-31", note: "同 holdings.main；截面取该票最新有数据季末"}
+    boundary: "该票最新有数据报告期的截面（各票最新期可能不同，披露窗陆续挂网）；
+      历史序列用 holdings.main；六类不全的票如实返回有数据的类型行。"
+    cn: 单票最新报告期主力持仓六类截面
+    kind: raw
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位 A 股代码（也收带市场/交易所后缀写法）}
+    ranges:
+      hould_num: [0, 20000]
+      total_shares: [0, 1.0e+11]
+      hold_value: [0, 5.0e+11]
+      shares_ratio: [0, 100]
+      free_ratio: [0, 100]
+      holdcha_num: [-1.0e+10, 1.0e+10]
+      holdcha_ratio: [-100, 100]
+    returns:
+      desc: ARR · 持仓行（行内类型码升序）
+      shape:
+        kind: array
+        cn: 持仓行
+        items:
+          kind: object
+          cn: 持仓行
+          fields:
+            - {name: date, type: string, cn: 报告期（该票最新有数据季末）YYYY-MM-DD}
+            - {name: org_type, type: int, cn: 机构类型码 1..6}
+            - {name: org_type_name, type: string, cn: 机构类型名}
+            - {name: code, type: string, cn: 证券代码}
+            - {name: name, type: string, cn: 证券简称}
+            - {name: hould_num, type: int, cn: 持有机构家数}
+            - {name: total_shares, type: int, cn: 持股总数（股）}
+            - {name: hold_value, type: float64, cn: 持股市值（元）, optional: true}
+            - {name: shares_ratio, type: float64, cn: 占总股本比（%）, optional: true}
+            - {name: free_ratio, type: float64, cn: 占流通股比（%）, optional: true}
+            - {name: holdcha, type: string, cn: 持仓变化方向, optional: true}
+            - {name: holdcha_num, type: int, cn: 较上期持股增减（股）, optional: true}
+            - {name: holdcha_ratio, type: float64, cn: 较上期占比增减（%）；新进行 null, optional: true}
+    example: 'holdings.main_latest("600519")'
+    notes: ['截面=该票 max(REPORT_DATE) 全部类型行；与序列末段同源（域测试守护）']
+  - name: holdings.org_types
+    when_to_use:
+      - "主力持仓接口的机构类型码对照（1-6 是哪六类）"
+      - "按类型过滤前先查类型目录"
+    coverage_start: {date: null, note: "静态映射（raw ORG_TYPES 1..6），无数据窗口语义"}
+    boundary: "静态目录（code/name 6 行）；不返回任何持仓数据；类型行数据用
+      holdings.main / holdings.main_latest。"
+    cn: 主力持仓六类机构类型目录
+    kind: raw
+    layer: L0
+    params: []
+    returns:
+      desc: ARR · 目录条目（6 行）
+      shape:
+        kind: array
+        cn: 目录条目
+        items:
+          kind: object
+          cn: 目录条目
+          fields:
+            - {name: code, type: int, cn: 类型码 1..6（raw TYPE_NUM；ORG_TYPE 为补零字符串 "01".."06"）}
+            - {name: name, type: string, cn: 类型名（基金/QFII/社保/券商/保险/信托）}
+    example: 'holdings.org_types()'
+    notes: ['QFII 为大写英文原值（上游 ORG_TYPE_NAME 如实）']

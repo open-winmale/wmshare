@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.40.0] - 2026-12-16
+
+### Added · 主力持仓六类（disc.holdings 新域；T5 线）
+
+- **新域 `disc.holdings`**：A 股主力持仓六类（东财「主力数据」榜单 zlsj/list raw 直读）——
+  `holdings.main(sym, org_type?, limit?, begin?, end?)` 单票六类全史季序列（date 升序、
+  行内类型码升序）、`holdings.main_latest(sym)` 最新报告期截面、`holdings.org_types()`
+  六类目录；目录 **37→38 域 / 472→475 函数**（raw 365）
+- 口径（WP0 2026-12-16 生产实测）：六类=基金/QFII/社保/券商/保险/信托（ORG_TYPE
+  01..06 / TYPE_NUM 1..6）；2020-03-31 起 27 季全量（known_periods 控制档）；
+  hold_value=元（600519 锚值 601.8 亿对拍）；占比=百分数值；新进行 holdcha_ratio=null
+  不补 0；覆盖不均如实（600519 仅三类 68 行；北交所稀疏）
+- typed 门面 `cli.holdings.*`（generated NS）+ FRIENDLY 分组不涉（wmshare_call
+  透传路由，survey 先例）+ MCP 经 `wmshare_call` 零枚举扩展
+- 上游锚点 `upstream_rev` → script `7bf68e6a`（sys/holdings 五件套 + 域测试 29 断言
+  关系不变量；T4 教训：目录函数字面量/无冻结计数）
+
 ## [4.39.2] - 2026-12-15
 
 **文档与对外说明同步：个人首选定位、公开价格与国内 AI 客户端**

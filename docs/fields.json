@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 371,
+  "count": 374,
   "domains": [
     {
       "id": "corp.equity",
@@ -5821,6 +5821,360 @@
           "ranges": {},
           "checks": [],
           "fields": []
+        }
+      ]
+    },
+    {
+      "id": "disc.holdings",
+      "kind": "raw",
+      "data_origin": [
+        "披露原文提取",
+        "平台数据服务"
+      ],
+      "functions": [
+        {
+          "name": "holdings.main",
+          "cn": "单票主力持仓六类全史季序列",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "hould_num": [
+              0,
+              20000
+            ],
+            "total_shares": [
+              0,
+              100000000000.0
+            ],
+            "hold_value": [
+              0,
+              500000000000.0
+            ],
+            "shares_ratio": [
+              0,
+              100
+            ],
+            "free_ratio": [
+              0,
+              100
+            ],
+            "holdcha_num": [
+              -10000000000.0,
+              10000000000.0
+            ],
+            "holdcha_ratio": [
+              -100,
+              100
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "报告期（季末）YYYY-MM-DD"
+            },
+            {
+              "name": "org_type",
+              "type": "int",
+              "optional": false,
+              "desc": "机构类型码 1..6"
+            },
+            {
+              "name": "org_type_name",
+              "type": "string",
+              "optional": false,
+              "desc": "机构类型名（基金/QFII/社保/券商/保险/信托）"
+            },
+            {
+              "name": "code",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "证券简称"
+            },
+            {
+              "name": "hould_num",
+              "type": "int",
+              "optional": false,
+              "desc": "持有机构家数（上游 HOULD_NUM）",
+              "range": [
+                0,
+                20000
+              ]
+            },
+            {
+              "name": "total_shares",
+              "type": "int",
+              "optional": false,
+              "desc": "持股总数（股）",
+              "range": [
+                0,
+                100000000000.0
+              ]
+            },
+            {
+              "name": "hold_value",
+              "type": "float64",
+              "optional": true,
+              "desc": "持股市值（元）",
+              "range": [
+                0,
+                500000000000.0
+              ]
+            },
+            {
+              "name": "shares_ratio",
+              "type": "float64",
+              "optional": true,
+              "desc": "占总股本比（%，百分数值）",
+              "range": [
+                0,
+                100
+              ]
+            },
+            {
+              "name": "free_ratio",
+              "type": "float64",
+              "optional": true,
+              "desc": "占流通股比（%，百分数值）",
+              "range": [
+                0,
+                100
+              ]
+            },
+            {
+              "name": "holdcha",
+              "type": "string",
+              "optional": true,
+              "desc": "持仓变化方向（新进/增仓/减仓/不变）"
+            },
+            {
+              "name": "holdcha_num",
+              "type": "int",
+              "optional": true,
+              "desc": "较上期持股增减（股）",
+              "range": [
+                -10000000000.0,
+                10000000000.0
+              ]
+            },
+            {
+              "name": "holdcha_ratio",
+              "type": "float64",
+              "optional": true,
+              "desc": "较上期占比增减（%；新进行恒为 null 不补 0）",
+              "range": [
+                -100,
+                100
+              ]
+            }
+          ],
+          "when_to_use": [
+            "这只票每季被多少家基金/QFII/社保等机构持有",
+            "单票主力机构持仓家数/持股数/市值的全历史季序列",
+            "机构持仓变化（增仓/减仓/新进）按季复盘"
+          ],
+          "boundary": "单票六类季序列（date 升序、行内类型码 1..6 升序）；六类并非每票全有 （如实返回有数据行）；逐基金明细与「哪家机构持有」不在本接口（T2 另线）； 与 F10 cn_zyjg_ggmx 禁混算。",
+          "coverage_start": {
+            "date": "2020-03-31",
+            "note": "采集回补起点 2020Q1；known_periods 控制档 27 季全量（WP0 2026-12-16）"
+          }
+        },
+        {
+          "name": "holdings.main_latest",
+          "cn": "单票最新报告期主力持仓六类截面",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "hould_num": [
+              0,
+              20000
+            ],
+            "total_shares": [
+              0,
+              100000000000.0
+            ],
+            "hold_value": [
+              0,
+              500000000000.0
+            ],
+            "shares_ratio": [
+              0,
+              100
+            ],
+            "free_ratio": [
+              0,
+              100
+            ],
+            "holdcha_num": [
+              -10000000000.0,
+              10000000000.0
+            ],
+            "holdcha_ratio": [
+              -100,
+              100
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "报告期（该票最新有数据季末）YYYY-MM-DD"
+            },
+            {
+              "name": "org_type",
+              "type": "int",
+              "optional": false,
+              "desc": "机构类型码 1..6"
+            },
+            {
+              "name": "org_type_name",
+              "type": "string",
+              "optional": false,
+              "desc": "机构类型名"
+            },
+            {
+              "name": "code",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "证券简称"
+            },
+            {
+              "name": "hould_num",
+              "type": "int",
+              "optional": false,
+              "desc": "持有机构家数",
+              "range": [
+                0,
+                20000
+              ]
+            },
+            {
+              "name": "total_shares",
+              "type": "int",
+              "optional": false,
+              "desc": "持股总数（股）",
+              "range": [
+                0,
+                100000000000.0
+              ]
+            },
+            {
+              "name": "hold_value",
+              "type": "float64",
+              "optional": true,
+              "desc": "持股市值（元）",
+              "range": [
+                0,
+                500000000000.0
+              ]
+            },
+            {
+              "name": "shares_ratio",
+              "type": "float64",
+              "optional": true,
+              "desc": "占总股本比（%）",
+              "range": [
+                0,
+                100
+              ]
+            },
+            {
+              "name": "free_ratio",
+              "type": "float64",
+              "optional": true,
+              "desc": "占流通股比（%）",
+              "range": [
+                0,
+                100
+              ]
+            },
+            {
+              "name": "holdcha",
+              "type": "string",
+              "optional": true,
+              "desc": "持仓变化方向"
+            },
+            {
+              "name": "holdcha_num",
+              "type": "int",
+              "optional": true,
+              "desc": "较上期持股增减（股）",
+              "range": [
+                -10000000000.0,
+                10000000000.0
+              ]
+            },
+            {
+              "name": "holdcha_ratio",
+              "type": "float64",
+              "optional": true,
+              "desc": "较上期占比增减（%）；新进行 null",
+              "range": [
+                -100,
+                100
+              ]
+            }
+          ],
+          "when_to_use": [
+            "这只票最新一期有哪些类型机构持有、各多少家",
+            "单票最新季机构持仓截面（六类一行一类型）",
+            "快照式看当前机构筹码结构"
+          ],
+          "boundary": "该票最新有数据报告期的截面（各票最新期可能不同，披露窗陆续挂网）； 历史序列用 holdings.main；六类不全的票如实返回有数据的类型行。",
+          "coverage_start": {
+            "date": "2020-03-31",
+            "note": "同 holdings.main；截面取该票最新有数据季末"
+          }
+        },
+        {
+          "name": "holdings.org_types",
+          "cn": "主力持仓六类机构类型目录",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "code",
+              "type": "int",
+              "optional": false,
+              "desc": "类型码 1..6（raw TYPE_NUM；ORG_TYPE 为补零字符串 \"01\"..\"06\"）"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "类型名（基金/QFII/社保/券商/保险/信托）"
+            }
+          ],
+          "when_to_use": [
+            "主力持仓接口的机构类型码对照（1-6 是哪六类）",
+            "按类型过滤前先查类型目录"
+          ],
+          "boundary": "静态目录（code/name 6 行）；不返回任何持仓数据；类型行数据用 holdings.main / holdings.main_latest。",
+          "coverage_start": {
+            "date": null,
+            "note": "静态映射（raw ORG_TYPES 1..6），无数据窗口语义"
+          }
         }
       ]
     },

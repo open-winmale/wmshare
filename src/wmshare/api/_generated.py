@@ -1812,6 +1812,55 @@ class HoldertradeNS(_Ns):
             kw["end"] = end
         return _out(self._client.call("holdertrade.by_symbol", **kw, _raw=_raw), _raw)
 
+class HoldingsNS(_Ns):
+    """主力持仓六类（disc.holdings）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 口径：季频披露窗（季后 15 工作日内陆续挂网）；日更探针仅新披露季全量拉取， 平季短路；覆盖 2020-03-31 起 27 季全量（known_periods 控制档）
+    - 六类映射：01/1=基金、02/2=QFII、03/3=社保、04/4=券商、05/5=保险、06/6=信托 （WP0 2026-12-16 实证）；org_type 收 1-6 或类型名
+    - 覆盖不均如实返回：六类并非每票全有（600519 仅基金/券商/保险三类；北交所小票 稀疏），不造行不补 0；新进行 holdcha_ratio=null 不补 0（112/112 实证）
+    - 禁混算：与 F10 主要机构持股 cn_zyjg_ggmx（月更批次/最新期落后/一档一行/type=0 合计混分项）口径不同；与 T2 逐基金持仓 cn_fund_holdings 互补（本线只有 「多少家机构持有」，没有「哪家机构持有多少」）
+    - 读面 raw 直读；控制档 stock_code=_control 只放回补状态，按票精确点查天然隔离
+    """
+
+    def main(self, sym: str, org_type: Any = 0, limit: int = 200, begin: str = '', end: str = '', _raw: bool = False) -> Any:
+        """单票主力持仓六类全史季序列
+
+:param sym: 6 位 A 股代码（也收带市场/交易所后缀写法）
+:param org_type: 机构类型：1-6（基金/QFII/社保/券商/保险/信托）或类型名；0/""=全部六类
+:param limit: 返回最近 N 行（默认 200=单票全史，上限 2000）
+:param begin: 开始报告期 YYYY-MM-DD（按季末，含）
+:param end: 结束报告期 YYYY-MM-DD（按季末，含）
+
+:returns: ARR · 持仓行（date 升序、行内类型码升序）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if org_type is not None:
+            kw["org_type"] = org_type
+        if limit is not None:
+            kw["limit"] = limit
+        if begin is not None:
+            kw["begin"] = begin
+        if end is not None:
+            kw["end"] = end
+        return _out(self._client.call("holdings.main", **kw, _raw=_raw), _raw)
+
+    def main_latest(self, sym: str, _raw: bool = False) -> Any:
+        """单票最新报告期主力持仓六类截面
+
+:param sym: 6 位 A 股代码（也收带市场/交易所后缀写法）
+
+:returns: ARR · 持仓行（行内类型码升序）
+        """
+        return _out(self._client.call("holdings.main_latest", sym=sym, _raw=_raw), _raw)
+
+    def org_types(self, _raw: bool = False) -> Any:
+        """主力持仓六类机构类型目录
+
+:returns: ARR · 目录条目（6 行）
+        """
+        return _out(self._client.call("holdings.org_types", _raw=_raw), _raw)
+
 class IncomeNS(_Ns):
     """收息（disc.income）。
 
@@ -4362,6 +4411,7 @@ NAMESPACES: dict[str, type[_Ns]] = {
     "fx": FxNS,
     "gold": GoldNS,
     "holdertrade": HoldertradeNS,
+    "holdings": HoldingsNS,
     "income": IncomeNS,
     "indices": IndicesNS,
     "intl": IntlNS,
