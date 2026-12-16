@@ -18,7 +18,8 @@ units:
   shares_ratio: '%（占总股本，百分数值）'
   free_ratio: '%（占流通股，百分数值）'
   holdcha_num: 股（较上期增减）
-  holdcha_ratio: '%（较上期占比增减）'
+  holdcha_ratio: '%（较上期持股量变化率：相对变化非百分点，减仓下限 -100=清仓，
+    增仓自近零基数不封顶——实测 max 29.17 亿%）'
 requires: {path: sys/holdings/init.xs, preloaded: true}
 notes:
   - '口径：季频披露窗（季后 15 工作日内陆续挂网）；日更探针仅新披露季全量拉取，
@@ -57,7 +58,7 @@ functions:
       shares_ratio: [0, 100]
       free_ratio: [0, 100]
       holdcha_num: [-1.0e+10, 1.0e+10]
-      holdcha_ratio: [-100, 100]
+      holdcha_ratio: [-100, 1.0e+10]
     returns:
       desc: ARR · 持仓行（date 升序、行内类型码升序）
       shape:
@@ -79,9 +80,12 @@ functions:
             - {name: free_ratio, type: float64, cn: 占流通股比（%，百分数值）, optional: true}
             - {name: holdcha, type: string, cn: 持仓变化方向（新进/增仓/减仓/不变）, optional: true}
             - {name: holdcha_num, type: int, cn: 较上期持股增减（股）, optional: true}
-            - {name: holdcha_ratio, type: float64, cn: 较上期占比增减（%；新进行恒为 null 不补 0）, optional: true}
+            - {name: holdcha_ratio, type: float64, cn: 较上期持股量变化率（%，相对变化非百分点：减仓下限 -100；新进行恒为 null 不补 0）, optional: true}
     example: 'holdings.main("600519", 1, 8)'
     notes: ['date=季末 REPORT_DATE；新进行 holdcha_ratio=null 保持省略不补 0',
+            'holdcha_ratio=较上期持股量变化率（相对 % 非百分点；2026-12-16 数值自洽实证
+            sr=3.8249 hr=+6.18 → 隐含上期 3.6022=上期实际；全库 19.1 万行 min=-100/max=29.17 亿%）；
+            holdcha_num 才是绝对股数增减',
             'org_type=1 与 "基金" 同解；未知类型名 fail-fast 抛错']
   - name: holdings.main_latest
     when_to_use:
@@ -103,7 +107,7 @@ functions:
       shares_ratio: [0, 100]
       free_ratio: [0, 100]
       holdcha_num: [-1.0e+10, 1.0e+10]
-      holdcha_ratio: [-100, 100]
+      holdcha_ratio: [-100, 1.0e+10]
     returns:
       desc: ARR · 持仓行（行内类型码升序）
       shape:
@@ -125,7 +129,7 @@ functions:
             - {name: free_ratio, type: float64, cn: 占流通股比（%）, optional: true}
             - {name: holdcha, type: string, cn: 持仓变化方向, optional: true}
             - {name: holdcha_num, type: int, cn: 较上期持股增减（股）, optional: true}
-            - {name: holdcha_ratio, type: float64, cn: 较上期占比增减（%）；新进行 null, optional: true}
+            - {name: holdcha_ratio, type: float64, cn: 较上期持股量变化率（%，相对变化非百分点）；新进行 null, optional: true}
     example: 'holdings.main_latest("600519")'
     notes: ['截面=该票 max(REPORT_DATE) 全部类型行；与序列末段同源（域测试守护）']
   - name: holdings.org_types

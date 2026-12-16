@@ -32,7 +32,7 @@ class _FrameClient:
 
 def _runtime(payload: Any) -> MCPRuntime:
     rt = MCPRuntime(market="cn")
-    rt._clients = {"cn": _FrameClient(payload)}
+    rt._clients = {("cn", ""): _FrameClient(payload)}
     return rt
 
 

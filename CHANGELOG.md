@@ -19,11 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   六类目录；目录 **37→38 域 / 472→475 函数**（raw 365）
 - 口径（WP0 2026-12-16 生产实测）：六类=基金/QFII/社保/券商/保险/信托（ORG_TYPE
   01..06 / TYPE_NUM 1..6）；2020-03-31 起 27 季全量（known_periods 控制档）；
-  hold_value=元（600519 锚值 601.8 亿对拍）；占比=百分数值；新进行 holdcha_ratio=null
-  不补 0；覆盖不均如实（600519 仅三类 68 行；北交所稀疏）
+  hold_value=元（600519 锚值 601.8 亿对拍）；占比=百分数值；holdcha_ratio=较上期
+  持股量变化率（相对 % 非百分点：减仓下限 -100=清仓，增仓自近零基数不封顶——
+  全库 19.1 万行实测 max 29.17 亿%）；新进行 holdcha_ratio=null 不补 0；
+  覆盖不均如实（600519 仅三类 68 行；北交所稀疏）
 - typed 门面 `cli.holdings.*`（generated NS）+ FRIENDLY 分组不涉（wmshare_call
   透传路由，survey 先例）+ MCP 经 `wmshare_call` 零枚举扩展
-- 上游锚点 `upstream_rev` → script `7bf68e6a`（sys/holdings 五件套 + 域测试 29 断言
+- 上游锚点 `upstream_rev` → script `ac1d551d`（sys/holdings 五件套 + 域测试 30 断言
   关系不变量；T4 教训：目录函数字面量/无冻结计数）
 
 ## [4.39.2] - 2026-12-15

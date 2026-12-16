@@ -129,7 +129,7 @@ class FakeClient:
 @pytest.fixture()
 def runtime() -> MCPRuntime:
     rt = MCPRuntime(market="cn")
-    rt._clients = {"cn": FakeClient()}
+    rt._clients = {("cn", ""): FakeClient()}
     return rt
 
 
@@ -180,7 +180,7 @@ def test_quote_history_metrics_company(runtime: MCPRuntime) -> None:
 
 
 def test_market_metadata_reflects_requested_market(runtime: MCPRuntime) -> None:
-    runtime._clients = {"cn": FakeClient(), "hk": FakeClient()}
+    runtime._clients = {("cn", ""): FakeClient(), ("hk", ""): FakeClient()}
     quote = tools.quote(runtime, ["00700"], market="hk")
     assert quote["meta"]["market"] == "hk"
 

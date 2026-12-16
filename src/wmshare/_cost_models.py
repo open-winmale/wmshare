@@ -1214,6 +1214,23 @@ def _cost_chain_4(name: str, p: dict[str, Any], out: dict[str, Any], *,
                    note=f"按行数线性 ≈128 EC/行 × {n} 行（10 行冷 867、250 行冷 31,691 "
                         "实测）；同日复跑走数据版本键缓存 ≈135 EC——全历史长窗冷态"
                         "上万元 EC，按需传 limit 或 begin/end")
+    elif name == "holdings.org_types":
+        # 实测（2026-12-16 live，production eval metering）：6 EC——静态六类目录
+        # （函数字面量），无 store 读、无缓存语义。
+        out.update(ec_lo=1, ec_hi=10, model="measured",
+                   note="静态六类机构目录实测恒 6 EC（无 store 读）")
+    elif name == "holdings.main":
+        # 实测（2026-12-16 live，production eval metering）：600519（68 行）与
+        # 000001（90 行）三连复跑均恒 134 EC——索引键点查小档的固定成本，
+        # 与行数/冷热复跑无关（此量级 memo 命中与全量重算同价）。
+        out.update(ec_lo=100, ec_hi=400, model="measured",
+                   note="单票点查+行规范化实测恒 ≈134 EC（68/90 行两票同价、冷热无差，"
+                        "limit 只截尾不改取数面）；上限给到理论满档 162 行余量；"
+                        "域测试 harness 冷 122,711 / 热 9,751 EC（含模块首次编译一次性成本）")
+    elif name == "holdings.main_latest":
+        # 实测（2026-12-16 live，production eval metering）：600519 截面 3 行 73 EC。
+        out.update(ec_lo=50, ec_hi=150, model="measured",
+                   note="单票最新报告期截面实测 ≈73 EC（600519 3 行；max 日期扫描在同一档内）")
     elif name.startswith(("fx.", "reserve.")):
         # 实测（2026-11-23 部署后 probe，全部取 metering.ec_cost）：
         #   fx.history 冷/热均 85；fx.list 61（含整表缓存）；reserve.asof 102；

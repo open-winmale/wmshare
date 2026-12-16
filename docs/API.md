@@ -43,7 +43,7 @@
 | `disc.bonus`（分红） | 分红历史明细、最近一次分红、指定报告期分红、财报期每股分红、财报期每股分红（截至日）… | dps=每股股利（本币；cn=元 / us=美元，按行 ccy 字段为准）；total=元（窗口合计金额）；window=如 "3y" / "5y" 窗口字符串；rate=小数（0.03 = 3%） |
 | `disc.events`（业绩披露事件） | 业绩预告历史、最新业绩预告、业绩快报历史、最新业绩快报、财报预约披露历史… | money=元（预告/快报区间与单期金额）；yoy=小数（0.1467 = 14.67%；SDK 自动由脚本的百分数口径换算）；date=YYYY-MM-DD |
 | `disc.filings`（定期报告清单） | 定期报告列表、最新一条定期报告 | date=YYYY-MM-DD |
-| `disc.holdings`（主力持仓六类） | 单票主力持仓六类全史季序列、单票最新报告期主力持仓六类截面、主力持仓六类机构类型目录 | date=YYYY-MM-DD（季末报告期）；hould_num=家（持有机构家数，上游 HOULD_NUM）；total_shares=股；hold_value=元；shares_ratio=%（占总股本，百分数值）；free_ratio=%（占流通股，百分数值）；holdcha_num=股（较上期增减）；holdcha_ratio=%（较上期占比增减） |
+| `disc.holdings`（主力持仓六类） | 单票主力持仓六类全史季序列、单票最新报告期主力持仓六类截面、主力持仓六类机构类型目录 | date=YYYY-MM-DD（季末报告期）；hould_num=家（持有机构家数，上游 HOULD_NUM）；total_shares=股；hold_value=元；shares_ratio=%（占总股本，百分数值）；free_ratio=%（占流通股，百分数值）；holdcha_num=股（较上期增减）；holdcha_ratio=%（较上期持股量变化率：相对变化非百分点，减仓下限 -100=清仓， 增仓自近零基数不封顶——实测 max 29.17 亿%） |
 | `disc.income`（收息） | 全市场收息排行（四维评分+档位+股息分排序）、收息诊断（原生批量：评分逐项解释+静态下限复原+榜内位置）、分红日历（窗口查全市场分红事件）、收益拆解（≤10 票批量：总收益=价格+股息贡献）、收益拆解（单票）… | rate=小数（0.05 = 5%；股息率/支付率/分位/国债收益率同口径）；score=分（0~100，档位 ≥75 strong / ≥60 good / ≥45 watch / <45 avoid）；mv=元（2026-12-04 实测 000651 mv=2.24e11 元≈2238 亿——标签曾是「亿元」属错标，值本来就是元）；amount=元；dps=元/股 |
 | `disc.notice`（公告） | 单票公告列表、近期公告（全市场）、按类别查公告、重大事件清单、指定日期公告… | window=枚举 "7d"\|"1m"\|"3m"\|"6m"\|"1y"\|"3y"\|"5y" 或天数整数；date=YYYY-MM-DD |
 | `disc.pdf_doc`（公告 PDF 全文） | PDF 文档检索、读 PDF 提取正文（opts: page/query/max_chars 片段寻址）、读财报 markdown/经营评述、PDF 文档状态、按原文链接定位文档… | date=YYYY-MM-DD；text=预览正文默认前 4000 字（TEXT_PREVIEW），截断时 text_truncated=true |
@@ -12822,7 +12822,7 @@ A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位
 **性质**：原始数据 · **版本**：1.0.0  
 A 股主力持仓六类（「主力数据」榜单 zlsj/list，raw 直读）。 基金/QFII/社保/券商/保险/信托六类机构按季末全市场榜单：持有机构家数、持股总数、 持股市值、占股本比与持仓变化。一票一档全史合并（2020Q1 起 27 季），单票六类 季序列与最新截面两个读面。
 数据来源：披露原文提取、平台数据服务。
-单位口径：date=YYYY-MM-DD（季末报告期）；hould_num=家（持有机构家数，上游 HOULD_NUM）；total_shares=股；hold_value=元；shares_ratio=%（占总股本，百分数值）；free_ratio=%（占流通股，百分数值）；holdcha_num=股（较上期增减）；holdcha_ratio=%（较上期占比增减）。
+单位口径：date=YYYY-MM-DD（季末报告期）；hould_num=家（持有机构家数，上游 HOULD_NUM）；total_shares=股；hold_value=元；shares_ratio=%（占总股本，百分数值）；free_ratio=%（占流通股，百分数值）；holdcha_num=股（较上期增减）；holdcha_ratio=%（较上期持股量变化率：相对变化非百分点，减仓下限 -100=清仓， 增仓自近零基数不封顶——实测 max 29.17 亿%）。
 - 口径：季频披露窗（季后 15 工作日内陆续挂网）；日更探针仅新披露季全量拉取， 平季短路；覆盖 2020-03-31 起 27 季全量（known_periods 控制档）
 - 六类映射：01/1=基金、02/2=QFII、03/3=社保、04/4=券商、05/5=保险、06/6=信托 （WP0 2026-12-16 实证）；org_type 收 1-6 或类型名
 - 覆盖不均如实返回：六类并非每票全有（600519 仅基金/券商/保险三类；北交所小票 稀疏），不造行不补 0；新进行 holdcha_ratio=null 不补 0（112/112 实证）

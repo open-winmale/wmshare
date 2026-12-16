@@ -71,6 +71,7 @@
 | `config` | 客户端构造参数或凭证配置错误 | 否 | 按消息修正配置 |
 | `credential_mode` | 凭证文件权限过宽且开启严格模式 | 否 | `chmod 600` 后重试 |
 | `credential_required` | 缺少凭证（MCP 边界拒绝无凭证取数） | 否 | wmshare-mcp setup 配置凭证，或设置 WMSHARE_CLIENT_ID/SECRET 后重试 |
+| `credentials_missing` | 请求缺少 MCP Token（托管模式不回退匿名公共池） | 否 | 携带 Token 访问，或到开放平台重新生成 MCP 接入 URL |
 | `denied` | 请求被拒（HTTP 401/403 兜底码，服务端未给细分码） | 否 | 核对凭证有效性；应用被平台停用时到控制台核查 |
 | `endpoint_unavailable` | 端点不可达或非官方主机未放行 | 否 | 用官方端点；自定义主机需 `allow_custom_host=True` |
 | `extra` | 导出格式需要可选依赖（xlsx/png） | 否 | 按消息安装：`pip install "wmshare[excel]"` 或 `"wmshare[figures]"` |

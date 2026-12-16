@@ -26,7 +26,6 @@ sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import yaml  # noqa: E402
-
 from gen_data_calendar import SIBLING, _parse_checks, _safe  # noqa: E402
 
 OUT = REPO / "docs" / "coverage.json"
@@ -143,7 +142,7 @@ def main() -> int:
         if current != content:
             print("[gen-coverage] drift: coverage.json 与声明源不一致（重跑 python tools/gen_coverage.py 更新）")
             return 1
-        print(f"[gen-coverage] ok: coverage.json 与声明源一致")
+        print("[gen-coverage] ok: coverage.json 与声明源一致")
         return 0
     OUT.write_text(content, encoding="utf-8")
     doc = json.loads(content)

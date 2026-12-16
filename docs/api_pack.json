@@ -48,11 +48,11 @@
     "test_ready": 279,
     "sampled": 286,
     "samples_provenance": {
-      "captured_at": "2026-12-15",
+      "captured_at": "2026-12-16",
       "credentials": "maintainer",
       "total_ec": 5573674.0,
-      "ok": 294,
-      "total": 294,
+      "ok": 293,
+      "total": 293,
       "sandbox_blocked": 0
     }
   },

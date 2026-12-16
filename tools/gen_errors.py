@@ -119,6 +119,8 @@ MEANINGS: dict[str, tuple[str, str, str, str]] = {
                        "改用 wmshare_call(mode='api'/'catalog') 或 wmshare_batch；文件类路由用本地 SDK"),
     "credential_required": ("env", "缺少凭证（MCP 边界拒绝无凭证取数）", "否",
                             "wmshare-mcp setup 配置凭证，或设置 WMSHARE_CLIENT_ID/SECRET 后重试"),
+    "credentials_missing": ("env", "请求缺少 MCP Token（托管模式不回退匿名公共池）", "否",
+                            "携带 Token 访问，或到开放平台重新生成 MCP 接入 URL"),
     "auth": ("env", "凭证被服务端拒绝", "否",
              "核对 client_id/client_secret；wmshare_status 自检凭证状态"),
     "catalog": ("catalog", "目录函数不存在或合同缺失（MCP 错误信封回落码）", "否",

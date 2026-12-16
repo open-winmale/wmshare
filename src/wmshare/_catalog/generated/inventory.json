@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "7bf68e6a",
+ "upstream_rev": "ac1d551d",
  "domains": {
   "bank": {
    "entry": "sys/bank/init.xs",
@@ -9069,7 +9069,7 @@
       {
        "name": "holdcha_ratio",
        "type": "float64",
-       "cn": "较上期占比增减（%；新进行恒为 null 不补 0）",
+       "cn": "较上期持股量变化率（%，相对变化非百分点：减仓下限 -100=清仓，增仓自近零基数不封顶，全库实测 max 29.17 亿%；新进行恒为 null 不补 0）",
        "optional": true
       }
      ]
@@ -9180,7 +9180,7 @@
       {
        "name": "holdcha_ratio",
        "type": "float64",
-       "cn": "较上期占比增减（%）；新进行 null",
+       "cn": "较上期持股量变化率（%，相对变化非百分点；减仓下限 -100；新进行 null）",
        "optional": true
       }
      ]
