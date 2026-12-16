@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.42.1] - 2026-12-16
+
+### Documentation · 托管 Remote MCP 文档与契约测试补齐
+
+- README / docs/AI.md / docs/QUICKSTART_EN.md / 随包 SKILL.md 补官方远程托管 MCP
+  接入（`https://api.winmale.com/v1/mcp` + `Authorization: Bearer <MCP Token>`、
+  控制台一次性展示、默认 90 天、轮换 API Key / 删除应用即失效），与本地 stdio 并列
+- SECURITY.md 补 Hosted MCP Token 合同：按应用 scope `analysis:xs:eval` 90 天 TTL、
+  无明文存储、缺失/无效拒绝且不回退匿名公共池、auth-epoch 轮换立即失效
+- 测试补 Authorization Bearer 注入/非 Bearer、request 模式 LRU 上限、CLI
+  `--transport streamable-http --stateless --json-response --host/--port` 分发
+
 ## [4.42.0] - 2026-12-16
 
 ### Added · 托管 Remote MCP（Streamable HTTP）
