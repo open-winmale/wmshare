@@ -27,6 +27,7 @@ python tools/gen_llms.py --check
 python tools/gen_indicators.py --check   # INDICATORS.md + indicators/ 逐码页
 python tools/gen_errors.py --check       # docs/ERRORS.md（错误码全集来自源码扫描）
 python tools/gen_data_calendar.py --check  # 兄弟仓缺失时 SKIP
+python tools/gen_coverage.py --check       # docs/coverage.json 数据覆盖边界单源（域声明×LIMITS §6×更新日历）
 python tools/gen_changelog_feed.py --check # docs/changelog.xml
 python tools/gen_server.py --check        # server.json 漂移（随 __version__ 生成）
 python -m mypy

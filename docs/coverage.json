@@ -1,0 +1,2218 @@
+{
+  "schema_version": 1,
+  "domains": [
+    {
+      "id": "corp.equity",
+      "cn": "股东与股本",
+      "kind": "raw",
+      "category": "reference",
+      "priority": "P1",
+      "markets": [
+        "cn"
+      ],
+      "description": "股东治理与股本全景——十大股东、股东户数、股权质押（明细+比例+市场/行业/ 机构分布）、限售解禁、机构持股（明细/占比/沪港通/国家队）、高管名册与增减持、股本结构、 回购（方案+执行）、并购重组、关联交易、一致行动人、对外担保、诉讼处罚、公司投资 （募投项目/长期股权投资/委托理财/证券投资）、重大合同。披露原值直采，比例字段统一换算 为小数（0.0522 = 5.22%）。"
+    },
+    {
+      "id": "deriv.option",
+      "cn": "期权",
+      "kind": "raw",
+      "category": "market",
+      "priority": "P2",
+      "markets": [
+        "cn"
+      ],
+      "description": "A 股期权（仅金融期权 SSE/SZSE/CFFEX 起步）——标的全部合约主档、单合约 日行情与 T 型截面。价=元、量=张（1 手=1 张）、日期=ISO。"
+    },
+    {
+      "id": "disc.bonus",
+      "cn": "分红",
+      "kind": "raw",
+      "category": "disclosure",
+      "priority": "P0",
+      "markets": [
+        "cn",
+        "hk",
+        "us"
+      ],
+      "description": "分红历史明细（预案/实施）、每股股利、窗口合计。列表与 DPS 为披露原值； 股息率/派息率 TTM 快照及全市场筛选为计算派生（函数级标注性质）。"
+    },
+    {
+      "id": "disc.events",
+      "cn": "业绩披露事件",
+      "kind": "raw",
+      "category": "disclosure",
+      "priority": "P0",
+      "markets": [
+        "cn"
+      ],
+      "description": "业绩预告（yjyg：净利/扣非/营收区间+同比+修正轨迹）、业绩快报（yjkb）、 财报预约披露日历（disclosure）。均为交易所披露文件的结构化直采。"
+    },
+    {
+      "id": "disc.filings",
+      "cn": "定期报告清单",
+      "kind": "raw",
+      "category": "disclosure",
+      "priority": "P0",
+      "markets": [
+        "cn"
+      ],
+      "description": "年报/半年报/季报清单（报告期、标题、PDF 链接）。与 fund.statements （结构化数字）分工：清单与原文链接走本域，结构化科目数字走三表。"
+    },
+    {
+      "id": "disc.holdings",
+      "cn": "主力持仓六类",
+      "kind": "raw",
+      "category": "disclosure",
+      "priority": "P2",
+      "markets": [
+        "cn"
+      ],
+      "description": "A 股主力持仓六类（「主力数据」榜单 zlsj/list，raw 直读）。 基金/QFII/社保/券商/保险/信托六类机构按季末全市场榜单：持有机构家数、持股总数、 持股市值、占股本比与持仓变化。一票一档全史合并（2020Q1 起 27 季），单票六类 季序列与最新截面两个读面。"
+    },
+    {
+      "id": "disc.income",
+      "cn": "收息",
+      "kind": "computed",
+      "category": "disclosure",
+      "priority": "P1",
+      "markets": [
+        "cn"
+      ],
+      "description": "收息流投研闭环——全市场收息排行（四维评分+档位+股息分）、单票收息诊断 （评分逐项解释+静态下限双腿复原+榜内位置）、分红日历、N 年持有收益拆解。 与 web 应用台「收息佬」、开放平台 wm-income 技能共享同一评分 SoT （sys/income/score.xs，golden-sample 对照守护）；真值在服务端，SDK 不重算。"
+    },
+    {
+      "id": "disc.notice",
+      "cn": "公告",
+      "kind": "raw",
+      "category": "disclosure",
+      "priority": "P0",
+      "markets": [
+        "cn",
+        "hk",
+        "us"
+      ],
+      "description": "公告检索（单票/日期/类别/区间）与公告信号（回购/减持/增持/股权激励证据行）。 公告标题与元数据为资讯源直采；signal_* 为窗口判定的薄计算（证据行仍为公告原值）。"
+    },
+    {
+      "id": "disc.pdf_doc",
+      "cn": "公告 PDF 全文",
+      "kind": "raw",
+      "category": "disclosure",
+      "priority": "P1",
+      "markets": [
+        "cn"
+      ],
+      "description": "公告 PDF 正文库——按票/日期/标题/状态检索、按 file_key/原文链接定位、 读提取正文（pdftotext 预览）与财报 markdown/经营评述、查转换任务状态。 notice.read_text 是公告口径的薄封装，本域提供库级检索与多形态读面。"
+    },
+    {
+      "id": "disc.survey",
+      "cn": "机构调研",
+      "kind": "raw",
+      "category": "disclosure",
+      "priority": "P2",
+      "markets": [
+        "cn"
+      ],
+      "description": "A 股机构调研/业绩说明会统计（上游数据服务，raw 直读）。 一票一档，按「调研活动 × 接待对象」拆行，SUM=该活动接待机构数量；提供单票统计 明细与活动级聚合两个读面。明细表（调研纪要全文/参会机构名单）另立项。"
+    },
+    {
+      "id": "disc.workout",
+      "cn": "契约套利",
+      "kind": "raw",
+      "category": "disclosure",
+      "priority": "P2",
+      "markets": [
+        "cn"
+      ],
+      "description": "契约套利条款事件——要约收购/换股吸收合并/现金选择权等（披露原文提取）， 提供进行中看板与单票条款查询。同业数据商暂无对应接口，属平台独有面。"
+    },
+    {
+      "id": "fund.estimates",
+      "cn": "盈利预测与研报",
+      "kind": "raw",
+      "category": "fundamentals",
+      "priority": "P1",
+      "markets": [
+        "cn"
+      ],
+      "description": "卖方研究数据——机构盈利预测（逐年 EPS/PE，A=实际 E=预测）、预测明细 （机构/研究员/归母净利/评级）、评级统计（综合评级与买卖家数按窗口）、个股研报列表。 金额=元、EPS=元/股、PE=倍。"
+    },
+    {
+      "id": "fund.financing",
+      "cn": "融资事件",
+      "kind": "raw",
+      "category": "fundamentals",
+      "priority": "P2",
+      "markets": [
+        "cn"
+      ],
+      "description": "融资事件读面——首发/增发/配股/优先股统一事件清单与债券发行（含可转债转股 条款）。数据来自平台清洗采样档（季度采样、相邻重复折叠为事件行），与专业版 「融资分析」页同源口径。"
+    },
+    {
+      "id": "fund.indicators",
+      "cn": "指标层",
+      "kind": "computed",
+      "category": "fundamentals",
+      "priority": "P0",
+      "markets": [
+        "cn",
+        "hk",
+        "us"
+      ],
+      "description": "平台公式计算的派生指标——数值不存在于任何披露文件中，由平台以行情/报表/股本/ 分红等原始数据计算得出。11 个指标组精选 78 个常用指标代码按用途分组；全量指标代码清单 随包内数据目录分发（generated/metrics.json，以生成时计数为准）。"
+    },
+    {
+      "id": "fund.segments",
+      "cn": "经营分部",
+      "kind": "raw",
+      "category": "fundamentals",
+      "priority": "P1",
+      "markets": [
+        "cn"
+      ],
+      "description": "主营构成的多维分解——分产品 / 分业务 / 分区域（境内外）/ 主营标签占比， 外加合并快照、披露覆盖度与多期序列。数据来自定期报告分部披露与平台清洗归一 （clean 口径），可选 raw 直采明细。收入构成见分部明细，指标层 revenue_mix 组为其指标化引用。"
+    },
+    {
+      "id": "fund.statements",
+      "cn": "财务报表",
+      "kind": "raw",
+      "category": "fundamentals",
+      "priority": "P0",
+      "markets": [
+        "cn",
+        "hk",
+        "us"
+      ],
+      "description": "财报深研双轨域（2026-12-09 公开化）。两族口径严格分离、勿混用—— **认证三表**：`cli.statements.balance/income/cashflow/indicators`（读 fin_* 全市场宽表，科目=披露原文、披露原币、季度粒度，对外主入口）； **报告提取域（rptdom.*）**：年报深研 as-reported 提取口径——科目×期次透视 /合并 vs 母公司比较/目录树/审计意见（平台内部宽表投影）+ 附注提取三函数 （note_index/notes_for/note_stmt_values，披露原值，与认证三表口径分离， 各函数 notes 内有对账警示）+ 4.17 经营域二维表族（ops/ops_index，年报产销/ 产能/储量/采购/客户等直出二维表卡）。rptdom.* 的报表是提取域口径，**不是** cli.statements 的认证三大报表。"
+    },
+    {
+      "id": "fund.valuation",
+      "cn": "每日估值",
+      "kind": "computed",
+      "category": "fundamentals",
+      "priority": "P0",
+      "markets": [
+        "cn"
+      ],
+      "description": "个股每日估值宽表（服务端物化 alt.valuation_daily，airflow pipeline.cn.valuation_daily 每日 17:05 物化。**引擎估值通常 T+1 交付**： 最新行通常为上一交易日（引擎当日提前交付时落当日，17:30 前未交付回退 T-1）。 每股每交易日一行，10 字段全部服务端现成口径直出，消费端零换算； **市值族与股本列同源**（total_mv = 当日不复权收盘 × 当日总股本， circ_mv = 当日不复权收盘 × 当日无限售股份），行内自洽。"
+    },
+    {
+      "id": "market.blocktrade",
+      "cn": "大宗交易",
+      "kind": "raw",
+      "category": "market",
+      "priority": "P1",
+      "markets": [
+        "cn"
+      ],
+      "description": "A 股大宗交易（日频全市场）——指定交易日全市场大宗明细（成交额降序）与 单票历史。额=元、量=股、价=元（上游 vol 万股/amount 万元已 ×1e4），日期=ISO。"
+    },
+    {
+      "id": "market.board",
+      "cn": "板块资金流",
+      "kind": "raw",
+      "category": "market",
+      "priority": "P1",
+      "markets": [
+        "cn"
+      ],
+      "description": "板块级日频资金流——ths 概念/行业与 dc 概念·行业三张全市场榜单（每交易日 一档，按主力净流入降序）。额=元、率=小数、指数点位保持点位；三源板块代码不互通。"
+    },
+    {
+      "id": "market.calendar",
+      "cn": "交易日历",
+      "kind": "raw",
+      "category": "market",
+      "priority": "P1",
+      "markets": [
+        "cn",
+        "hk",
+        "us"
+      ],
+      "description": "交易日历——区间交易日、是否开市、之后 N 个交易日。**按客户端市场路由** （cn → A 股交易所年历；hk → 港交所年历；us → NYSE 年历），回测/窗口计算的前置面 （此前交易日历上游缺失，靠日 K 存在性隐式判定的坑就此移除）。"
+    },
+    {
+      "id": "market.cbond",
+      "cn": "可转债",
+      "kind": "raw",
+      "category": "market",
+      "priority": "P1",
+      "markets": [
+        "cn"
+      ],
+      "description": "可转债合约快照、条款事件（下修/回售/赎回等）、正股关联、强赎触发计数、 独立日 K 与盘中 1 分钟。日 K 无复权（转债无除权口径）。"
+    },
+    {
+      "id": "market.fund",
+      "cn": "场内基金（ETF）",
+      "kind": "computed",
+      "category": "market",
+      "priority": "P1",
+      "markets": [
+        "cn"
+      ],
+      "description": "场内交易基金（ETF）的产品档案、净值、份额、分红、持仓、资产配置、折溢价与 榜单九视图。数据由平台 airflow 每日 22:30 灌库（LOF/封闭/场外/货基为生产端明确排除， 不是欠账）；读取走 skillhub 脚本 skhub.etf_build，SDK 门面为 cli.etf 九方法， 单位与量级守护经 units.yaml facades.\"etf.views\" 声明接入全库单一口径。"
+    },
+    {
+      "id": "market.futures",
+      "cn": "期货",
+      "kind": "raw",
+      "category": "market",
+      "priority": "P1",
+      "markets": [
+        "cn"
+      ],
+      "description": "国内期货辅助读面。主力连续行情经 `futures.query_bars`（store 直读， cli.futures.get / snapshot / bars）或 FUT 前缀指标码 + `fut_symbol`（eval 点读）； 本域目录函数提供**换月映射**——主力连续码 → 当日实际合约（换月追踪，随日线日更） ——以及**主力连续历史 K 线 store 直读**（全历史一次取，含结算/持仓字段）； 另有**品种库存日序列/最新截面/品种目录**（79 品种四所，raw 直读，上游约 15 个月） 与交易所仓单快照、每日持仓排名、每日结算参数。"
+    },
+    {
+      "id": "market.fx",
+      "cn": "外汇汇率",
+      "kind": "raw",
+      "category": "reference",
+      "priority": "P2",
+      "markets": [
+        "cn",
+        "hk",
+        "us"
+      ],
+      "description": "人民币外汇汇率——央行中间价与中行牌价日线。数据由平台日更入库 （17 币种中行牌价 + 外管局/央行中间价，中间价缺失按前值填充），本域提供 最新汇率、日线序列与区间查询三个读面。"
+    },
+    {
+      "id": "market.gold",
+      "cn": "金交所现货",
+      "kind": "raw",
+      "category": "market",
+      "priority": "P2",
+      "markets": [
+        "cn"
+      ],
+      "description": "上海黄金交易所现货品种日线（Au99.99 / Au(T+D) / Ag(T+D) / Pt99.95 等）。 数据由 airflow market.cn.gold_spot_daily 每个交易日 17:30 落库到 `mkt.futures_kline`（exchange=SGE，与国内期货主力连续同集合、不同品种族）， 本域提供品种清单、日线窗口与区间查询三个读面。"
+    },
+    {
+      "id": "market.holdertrade",
+      "cn": "股东增减持",
+      "kind": "raw",
+      "category": "market",
+      "priority": "P2",
+      "markets": [
+        "cn"
+      ],
+      "description": "A 股股东增减持（按公告日全市场）——指定公告日全市场增减持明细（变动股数 降序）与单票历史。量=股、率=小数（上游百分数已 ×0.01）、价=元，日期=ISO 公告日。"
+    },
+    {
+      "id": "market.index",
+      "cn": "指数",
+      "kind": "computed",
+      "category": "market",
+      "priority": "P1",
+      "markets": [
+        "cn"
+      ],
+      "description": "指数维度数据——指数键列表、成分股（含市值/估值中枢，可按 mv/pe/pb/roe/ps 排序）、权重股（披露权重降序）、指数与行业估值趋势（周频整体法 PE/PB，约 14 年， 带 3/5/10 年分位）、宽基估值时序（整体法 PE/PB 季采样 + 当前值/股息率）。 指数行情（K 线/快照）走 cli.kline。"
+    },
+    {
+      "id": "market.industry",
+      "cn": "行业比较",
+      "kind": "computed",
+      "category": "fundamentals",
+      "priority": "P1",
+      "markets": [
+        "cn"
+      ],
+      "description": "行业内横向对比——申万兄弟行业估值快照（多口径倍数+历史分位）与同一行业内 成员公司的占比/质量/人效/股息横截面。对应专业版「行业比较」页签的 API 化； 成员面入参传个股代码即取其所属申万三级行业（页面同语义），也可传任意行业节点码。"
+    },
+    {
+      "id": "market.intl",
+      "cn": "港美股披露",
+      "kind": "raw",
+      "category": "reference",
+      "priority": "P2",
+      "markets": [
+        "hk",
+        "us"
+      ],
+      "description": "港美股公司披露维度——港股 CCASS 经纪持仓、主要股东/董事权益、机构评级、 盈利预测（一致预期汇总与分券商明细，披露原文中文键），港美沽空 interest， 美股发行信息，美股 SEC 申报清单（含 EDGAR 原文链接）。客户端须用对应市场 （函数内部按标的代码路由到港美数据族）。"
+    },
+    {
+      "id": "market.kline",
+      "cn": "行情K线",
+      "kind": "raw",
+      "category": "market",
+      "priority": "P0",
+      "markets": [
+        "cn",
+        "hk",
+        "us"
+      ],
+      "description": "个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时 （盘中当日采样 OHLC + 历史 seal 档及 CN 最近 5 日回补）、当日 3 秒快照/3s K、CN 长周期 分钟兜底、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线与分钟线同链路入库； 指数键自动桥接指数点位。"
+    },
+    {
+      "id": "market.limitlist",
+      "cn": "涨跌停/炸板榜",
+      "kind": "raw",
+      "category": "market",
+      "priority": "P1",
+      "markets": [
+        "cn"
+      ],
+      "description": "A 股涨跌停/炸板榜单——指定交易日全市场榜单与单票上榜/炸板历史（单任务 全榜直读，榜别 U=涨停/D=跌停/Z=炸板随行区分；首末封板时间/炸板次数/封单额/ 连板统计/行业/双市值逐行携带）。"
+    },
+    {
+      "id": "market.macro",
+      "cn": "宏观",
+      "kind": "raw",
+      "category": "reference",
+      "priority": "P2",
+      "markets": [
+        "cn",
+        "hk",
+        "us"
+      ],
+      "description": "宏观与行业时序——宏观指标原生点列/as-of/采样频率（$CPI/$GDP/$M2 等指标码 经本域取数）、中债收益率曲线按曲线名+期限取值，以及乘联会厂商排行、手机品牌周份额、 新势力周销量与月交付、家电月度产销等市场情报单值查询。指标码层（cli.indicator）可 直接取宏观当前值；本域提供时序结构与原生频率。"
+    },
+    {
+      "id": "market.margin",
+      "cn": "融资融券",
+      "kind": "raw",
+      "category": "market",
+      "priority": "P1",
+      "markets": [
+        "cn"
+      ],
+      "description": "个股融资融券日频——融资买入/偿还/余额，融券卖出/偿还/余量。金额=元、 量=股，与全库基础单位一致。"
+    },
+    {
+      "id": "market.moneyflow",
+      "cn": "资金流向",
+      "kind": "raw",
+      "category": "market",
+      "priority": "P0",
+      "markets": [
+        "cn"
+      ],
+      "description": "个股日频资金流向（主力 / 超大单 / 大单 / 中单 / 小单净流入）、最新一行、 全市场快照一次取数（board）。非 Level2 逐笔数据。"
+    },
+    {
+      "id": "market.stocks",
+      "cn": "证券与行业基础",
+      "kind": "computed",
+      "category": "market",
+      "priority": "P1",
+      "markets": [
+        "cn",
+        "hk",
+        "us"
+      ],
+      "description": "证券基础库——全市场证券列表（代码/名称/交易所/三级行业/上市日期/ST）、 行业目录（申万 sw2021、恒生 hsi）、行业成分股（支持行业键/代码/中文名）、 涨跌停价快照、ST/停复牌变动史。代码池与行业过滤的取数底座；行情/指标等按 symbol 走各自域。"
+    },
+    {
+      "id": "market.text",
+      "cn": "财经语料",
+      "kind": "raw",
+      "category": "market",
+      "priority": "P1",
+      "markets": [
+        "cn"
+      ],
+      "description": "财经语料（新闻联播/互动易问答/7x24 快讯双源/管理层经营评述）——联播/ 互动易/快讯三面为**元数据行**（标题/时间/标的/分类），正文层不透出（版权与合规 拍板前仅 raw 内部留存）。字段合同就高对标 Datayes 语料族/互动问答族 ∩ 源可得性。"
+    },
+    {
+      "id": "market.toplist",
+      "cn": "龙虎榜",
+      "kind": "raw",
+      "category": "market",
+      "priority": "P1",
+      "markets": [
+        "cn"
+      ],
+      "description": "A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位/营业部明细 （交易所披露口径，日频落库直读）。同票多上榜原因各一行（榜单原值行合同）； 席位面按交易日或按标的取（交易所席位明细，按日增量落库）。"
+    },
+    {
+      "id": "market.us_macro",
+      "cn": "美宏观",
+      "kind": "raw",
+      "category": "reference",
+      "priority": "P2",
+      "markets": [
+        "cn",
+        "hk",
+        "us"
+      ],
+      "description": "美国宏观序列（精选 88 条 × 11 主题，随上游日更/月更/季更落库）。 读面是「主题树 → 检索 → 元信息 → 升序点序列」四件：单位随序列而变 （Percent / Billions of Dollars / Thousands of Persons…），必须读 `fred.series_meta().units` 再解读数值，本域**不提供统一单位声明**。 与 market.macro 的区别：后者是国产宏观指标码（$CPI/$GDP 走平台指标层、 单位已归一），本域是美元口径的原始观测序列，两者数据源与口径都不同，勿混。"
+    }
+  ],
+  "known_gaps": [
+    {
+      "face": "股本族长历史",
+      "gap": "全史重算后残余约 695 万行 pre-2022-11 尾巴；上游「流通股份」恒等于「总股份」，无逐日无限售源",
+      "sdk_behavior": "`total_mv = close × total_share` 行内恒等；`circ_mv == total_mv`",
+      "caller_guidance": "2022-11 前的 `circ_mv` 不当真实自由流通市值使用"
+    },
+    {
+      "face": "估值 PE band",
+      "gap": "约 1,319 票 + 34,440 行 PE 快照永久缺档（上游 Mongo standalone 无 oplog，日志兜底不可行）",
+      "sdk_behavior": "缺值如实为缺，不补 0、不外推",
+      "caller_guidance": "这些票/行的长历史估值分位按缺值处理"
+    },
+    {
+      "face": "单位口径审计",
+      "gap": "`audit_units matrix` 快照（2026-12-04，覆盖 22 面）：未定论 344（RAW-NOTED 309 + SAMPLE-NULL 35）+ FIX-PERCENT 5 候选，**WRONG-DECL=0**；数字随矩阵扩面增长，多为 raw 视图元数据/缺数占位（如 `hold_ratio_cn` 仅存在于 raw 视图、fmt 层已剥离，门面合同无此字段，不补声明以免悬空）",
+      "sdk_behavior": "未声明字段按基础单位透传，不替调用方猜测",
+      "caller_guidance": "需要精确单位时读 `cat.metric()` 的声明 + `units.yaml` overrides，或用 `cli.call(..., _units=\"native\")` / `cli.indicator.get(native=True)` 自判原始值"
+    },
+    {
+      "face": "CN 分钟历史",
+      "gap": "仅最近 5 个交易日回补 OHLC；公开源长周期分钟（5/15/30/60m）最多 1023 根（详见 §5.5 与 `market.kline.yaml`）",
+      "sdk_behavior": "`min_bars` seal 档单票单交易日一包；`min_bars_coarse` 超 1023 根截断",
+      "caller_guidance": "更长分钟历史与完整 OHLC 深度按缺值处理，不要当全史用"
+    },
+    {
+      "face": "HK/US 分钟历史",
+      "gap": "仅 seal 档（close + 累计量额），**无 OHLC 回补**（上游公开源即此形态，SDK 不伪造 K 线）",
+      "sdk_behavior": "`min_bars` 返回 seal 档且信封标注 `quality=sealed`",
+      "caller_guidance": "需要 OHLC 的分钟策略在港美按缺数据处理；当日盘中用 `min1`"
+    }
+  ],
+  "update_calendar": {
+    "source_missing": false,
+    "anchor": "STATS_CHECKS@3d09bd040372",
+    "datasets": [
+      {
+        "group": "两融",
+        "label": "个股融资融券",
+        "market": "cn",
+        "collection": "cn_stock_margin",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "交易日历",
+        "label": "A股交易日历",
+        "market": "cn",
+        "collection": "cn_trade_calendar",
+        "frequency": "月",
+        "stale_days": 400,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "交易日历",
+        "label": "NYSE交易日历",
+        "market": "us",
+        "collection": "us_trade_calendar",
+        "frequency": "月",
+        "stale_days": 400,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "交易日历",
+        "label": "港交所交易日历",
+        "market": "hk",
+        "collection": "hk_trade_calendar",
+        "frequency": "月",
+        "stale_days": 400,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "停复牌史",
+        "label": "停复牌史",
+        "market": "cn",
+        "collection": "cn_suspend_d",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "分红",
+        "label": "分红(第三方源)",
+        "market": "cn",
+        "collection": "cn_stock_dividend_lxr",
+        "frequency": "时间戳",
+        "stale_days": 90,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "利率",
+        "label": "LPR利率",
+        "market": "cn",
+        "collection": "cn_lpr_rate",
+        "frequency": "月",
+        "stale_days": 35,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "可转债",
+        "label": "十大持有人",
+        "market": "cn",
+        "collection": "cn_kzz_cb_holders",
+        "frequency": "月",
+        "stale_days": 200,
+        "warn_days": 170,
+        "priority": "P2"
+      },
+      {
+        "group": "可转债",
+        "label": "转债合约快照",
+        "market": "cn",
+        "collection": "cn_kzz_cb_list",
+        "frequency": "日",
+        "stale_days": 4,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "可转债",
+        "label": "转股结果",
+        "market": "cn",
+        "collection": "cn_kzz_cb_share",
+        "frequency": "日",
+        "stale_days": 14,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "同行比较",
+        "label": "估值比较",
+        "market": "cn",
+        "collection": "cn_stock_thbj_gzbj",
+        "frequency": "季（A 股）",
+        "stale_days": 90,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "同行比较",
+        "label": "成长性比较",
+        "market": "cn",
+        "collection": "cn_stock_thbj_czfx",
+        "frequency": "季（A 股）",
+        "stale_days": 90,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "同行比较",
+        "label": "杜邦分析",
+        "market": "cn",
+        "collection": "cn_stock_thbj_dbfx",
+        "frequency": "季（A 股）",
+        "stale_days": 90,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "回购",
+        "label": "回购明细",
+        "market": "cn",
+        "collection": "cn_gphg_hgmx",
+        "frequency": "时间戳",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "大宗交易",
+        "label": "大宗交易",
+        "market": "cn",
+        "collection": "cn_block_trade",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "宏观",
+        "label": "CCTD动力煤现货价",
+        "market": "cn",
+        "collection": "cn_macro_cctd_spot",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "CEA碳价日行情",
+        "market": "cn",
+        "collection": "cn_macro_cea_daily",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": 3,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "CLD到岸价日度",
+        "market": "cn",
+        "collection": "cn_macro_cld_daily",
+        "frequency": "日",
+        "stale_days": 5,
+        "warn_days": 3,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "EIA开放数据bulk",
+        "market": "cn",
+        "collection": "cn_macro_eia_bulk",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": 7,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "JODI石油",
+        "market": "cn",
+        "collection": "cn_macro_jodi_oil",
+        "frequency": "月",
+        "stale_days": 400,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "UPU全球邮政统计",
+        "market": "cn",
+        "collection": "cn_macro_postal_upu",
+        "frequency": "annual",
+        "stale_days": 800,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "USGS矿产展望",
+        "market": "cn",
+        "collection": "cn_macro_usgs_outlook",
+        "frequency": "annual",
+        "stale_days": 800,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "USGS矿产年报",
+        "market": "cn",
+        "collection": "cn_macro_usgs_mcs",
+        "frequency": "annual",
+        "stale_days": 800,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "USGS矿产年鉴抽表",
+        "market": "cn",
+        "collection": "cn_macro_usgs_ofr_myb",
+        "frequency": "annual",
+        "stale_days": 800,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "USGS矿产快报",
+        "market": "cn",
+        "collection": "cn_macro_usgs_mis",
+        "frequency": "weekly",
+        "stale_days": 200,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "USGS矿产概览",
+        "market": "cn",
+        "collection": "cn_macro_usgs_mcs_overview",
+        "frequency": "annual",
+        "stale_days": 800,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "USGS铜快报档案",
+        "market": "cn",
+        "collection": "cn_macro_usgs_mis_cu",
+        "frequency": "weekly",
+        "stale_days": 200,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "USGS铝快报档案",
+        "market": "cn",
+        "collection": "cn_macro_usgs_mis_al",
+        "frequency": "weekly",
+        "stale_days": 200,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "三峡水库水情",
+        "market": "cn",
+        "collection": "cn_cjh_sanxia_water",
+        "frequency": "日",
+        "stale_days": 3,
+        "warn_days": 1,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "上海电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_sh_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "中行汇率",
+        "market": "cn",
+        "collection": "currency_exchange_rate",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "宏观",
+        "label": "乘用车产销",
+        "market": "cn",
+        "collection": "cn_macro_cpca_pv",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "云南电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_yn_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "交易所仓单日报",
+        "market": "cn",
+        "collection": "cn_macro_futures_receipts",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": 4,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "产业在线家电月度",
+        "market": "cn",
+        "collection": "cn_macro_intel_chinaiol_monthly",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "宏观",
+        "label": "光伏新增装机",
+        "market": "cn",
+        "collection": "cn_macro_nea_solar",
+        "frequency": "quarterly",
+        "stale_days": 180,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "全社会用电量",
+        "market": "cn",
+        "collection": "cn_macro_nea_electricity",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "公募AUM",
+        "market": "cn",
+        "collection": "cn_macro_amac_fund_nav",
+        "frequency": "月",
+        "stale_days": 70,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "宏观",
+        "label": "农产品批发价日报",
+        "market": "cn",
+        "collection": "cn_macro_pfsc_farm_daily",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": 3,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "北京电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_bj_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "厂商排行",
+        "market": "cn",
+        "collection": "cn_macro_cpca_man_rank",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "原保险保费",
+        "market": "cn",
+        "collection": "cn_macro_nfra_insurance",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "宏观",
+        "label": "发电装机",
+        "market": "cn",
+        "collection": "cn_macro_nea_capacity",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "吉林电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_jl_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "名酒一批价",
+        "market": "cn",
+        "collection": "cn_macro_baijiu_batch",
+        "frequency": "日",
+        "stale_days": 5,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "啤酒产量",
+        "market": "cn",
+        "collection": "cn_macro_nbs_beer",
+        "frequency": "月",
+        "stale_days": 120,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "宏观",
+        "label": "四川电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_sc_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "国债收益率",
+        "market": "cn",
+        "collection": "cn_macro_bond_yield",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "宏观",
+        "label": "天津电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_tj_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "奥维家电月度",
+        "market": "cn",
+        "collection": "cn_macro_intel_avc_monthly",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "宏观",
+        "label": "宁夏电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_nx_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "安徽电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_ah_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "山东电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_sd_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "山西电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_sx_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "巴西海关镜像",
+        "market": "cn",
+        "collection": "cn_macro_br_comexstat",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "广东中长期综合价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_gd_midlong",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "广东月竞综合价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_gd_bid",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "广东电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_gd_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "广西电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_gx_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "德国包裹市场年度件量收入",
+        "market": "cn",
+        "collection": "cn_macro_postal_de",
+        "frequency": "annual",
+        "stale_days": 800,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "快递业务量",
+        "market": "cn",
+        "collection": "cn_macro_spb_express",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "房地产市场",
+        "market": "cn",
+        "collection": "cn_macro_nbs_real_estate",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "手机份额",
+        "market": "cn",
+        "collection": "cn_macro_intel_phone_share",
+        "frequency": "月",
+        "stale_days": 45,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "宏观",
+        "label": "新势力周交付",
+        "market": "cn",
+        "collection": "cn_macro_intel_nev_weekly",
+        "frequency": "weekly",
+        "stale_days": 21,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "宏观",
+        "label": "新势力月交付",
+        "market": "cn",
+        "collection": "cn_macro_intel_nev_monthly",
+        "frequency": "月",
+        "stale_days": 70,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "宏观",
+        "label": "新疆电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_xj_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "新能源汽车产销",
+        "market": "cn",
+        "collection": "cn_macro_cpca_nev",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "日本宅配便年度実績",
+        "market": "cn",
+        "collection": "cn_macro_postal_jp_annual",
+        "frequency": "annual",
+        "stale_days": 900,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "日本宅配便月度取扱個数",
+        "market": "cn",
+        "collection": "cn_macro_postal_jp",
+        "frequency": "月",
+        "stale_days": 120,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "欧盟海关HS",
+        "market": "cn",
+        "collection": "cn_macro_eu_comext_hs",
+        "frequency": "月",
+        "stale_days": 50,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "汇率(服务层)",
+        "market": "cn",
+        "collection": "bssaa",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "宏观",
+        "label": "江苏电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_js_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "江西电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_jx_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "河北电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_he_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "河南电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_ha_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "法国包裹市场",
+        "market": "cn",
+        "collection": "cn_macro_postal_fr",
+        "frequency": "annual",
+        "stale_days": 800,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "浙江电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_zj_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "海关HS",
+        "market": "cn",
+        "collection": "cn_macro_comtrade_hs",
+        "frequency": "月",
+        "stale_days": 400,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "海关月报量值",
+        "market": "cn",
+        "collection": "cn_macro_gacc_monthly",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "海南电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_hn_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "甘肃电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_gs_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "生鲜乳周价",
+        "market": "cn",
+        "collection": "cn_macro_moa_raw_milk",
+        "frequency": "weekly",
+        "stale_days": 14,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "宏观",
+        "label": "白酒产量",
+        "market": "cn",
+        "collection": "cn_macro_nbs_baijiu",
+        "frequency": "月",
+        "stale_days": 120,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "宏观",
+        "label": "社融存量",
+        "market": "cn",
+        "collection": "cn_macro_tsf_stock",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "宏观",
+        "label": "社零",
+        "market": "cn",
+        "collection": "cn_macro_nbs_retail",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "福建电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_fj_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "系别结构",
+        "market": "cn",
+        "collection": "cn_macro_cpca_origin",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "级别结构",
+        "market": "cn",
+        "collection": "cn_macro_cpca_segment",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "统计局精选全量",
+        "market": "cn",
+        "collection": "cn_macro_nbs_std",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "美国USPS季度邮件量",
+        "market": "cn",
+        "collection": "cn_macro_postal_us",
+        "frequency": "quarterly",
+        "stale_days": 200,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "美国海关镜像",
+        "market": "cn",
+        "collection": "cn_macro_us_census",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "股基成交额",
+        "market": "cn",
+        "collection": "cn_macro_stockfund_turnover",
+        "frequency": "月",
+        "stale_days": 45,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "宏观",
+        "label": "航交所运价SCFI",
+        "market": "cn",
+        "collection": "cn_macro_sse_freight_index",
+        "frequency": "weekly",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "英国邮政监测",
+        "market": "cn",
+        "collection": "cn_macro_postal_uk",
+        "frequency": "annual",
+        "stale_days": 700,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "财经日历",
+        "market": "cn",
+        "collection": "第三方源_finance_calendar",
+        "frequency": "日",
+        "stale_days": 3,
+        "warn_days": 1,
+        "priority": "P2"
+      },
+      {
+        "group": "宏观",
+        "label": "贵州电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_gz_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "车型大类",
+        "market": "cn",
+        "collection": "cn_macro_cpca_body",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "辽宁电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_ln_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "运价指数BDI",
+        "market": "cn",
+        "collection": "cn_macro_shipping_index",
+        "frequency": "日",
+        "stale_days": 5,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "重庆电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_cq_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "陕西电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_snx_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "青海电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_qh_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "韩国택배月度件量",
+        "market": "cn",
+        "collection": "cn_macro_postal_kr",
+        "frequency": "月",
+        "stale_days": 90,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "宏观",
+        "label": "食饮产量",
+        "market": "cn",
+        "collection": "cn_macro_nbs_food",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "宏观",
+        "label": "黑龙江电网代购价",
+        "market": "cn",
+        "collection": "cn_macro_power_px_hl_agency",
+        "frequency": "月",
+        "stale_days": 60,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "并购重组",
+        "label": "并购重组",
+        "market": "cn",
+        "collection": "cn_stock_bgcz",
+        "frequency": "时间戳",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "指数",
+        "label": "指数成分日快照",
+        "market": "cn",
+        "collection": "cn_index_members_daily",
+        "frequency": "日",
+        "stale_days": 4,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "指数",
+        "label": "指数行情",
+        "market": "cn",
+        "collection": "index_quote",
+        "frequency": "日",
+        "stale_days": 4,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "期权",
+        "label": "期权合约主档-上交所",
+        "market": "cn",
+        "collection": "cn_option_basic_sse",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "期权",
+        "label": "期权合约主档-中金所",
+        "market": "cn",
+        "collection": "cn_option_basic_cffex",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "期权",
+        "label": "期权合约主档-深交所",
+        "market": "cn",
+        "collection": "cn_option_basic_szse",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "期权",
+        "label": "期权日行情-上交所",
+        "market": "cn",
+        "collection": "cn_option_daily_sse",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "期权",
+        "label": "期权日行情-中金所",
+        "market": "cn",
+        "collection": "cn_option_daily_cffex",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "期权",
+        "label": "期权日行情-深交所",
+        "market": "cn",
+        "collection": "cn_option_daily_szse",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "期货",
+        "label": "期货每日持仓排名",
+        "market": "cn",
+        "collection": "cn_fut_holding",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": 4,
+        "priority": "P2"
+      },
+      {
+        "group": "期货",
+        "label": "期货每日结算参数",
+        "market": "cn",
+        "collection": "cn_fut_settle",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": 4,
+        "priority": "P2"
+      },
+      {
+        "group": "机构持仓",
+        "label": "机构持仓占比",
+        "market": "cn",
+        "collection": "cn_stock_gdyj_jgcczb",
+        "frequency": "季（A 股）",
+        "stale_days": 90,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "机构持仓",
+        "label": "机构明细",
+        "market": "cn",
+        "collection": "cn_stock_gdyj_jgmx",
+        "frequency": "季（A 股）",
+        "stale_days": 90,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "机构持仓",
+        "label": "机构统计",
+        "market": "cn",
+        "collection": "cn_stock_gdyj_jgtj",
+        "frequency": "季（A 股）",
+        "stale_days": 90,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "沪港通",
+        "label": "沪港通持股",
+        "market": "cn",
+        "collection": "cn_stock_gdyj_hgtcg",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "沽空",
+        "label": "港股沽空",
+        "market": "hk",
+        "collection": "hk_stock_sellshort",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "沽空",
+        "label": "美股空头头寸",
+        "market": "us",
+        "collection": "us_stock_sellshort",
+        "frequency": "日",
+        "stale_days": 21,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "涨跌停",
+        "label": "市场广度",
+        "market": "cn",
+        "collection": "cn_market_breadth_daily",
+        "frequency": "日",
+        "stale_days": 3,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "涨跌停",
+        "label": "涨跌停个股池",
+        "market": "cn",
+        "collection": "cn_limit_pool_daily",
+        "frequency": "日",
+        "stale_days": 3,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "港股披露",
+        "label": "A股回购预案",
+        "market": "cn",
+        "collection": "cn_gphg_hgql",
+        "frequency": "日",
+        "stale_days": 14,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "港股披露",
+        "label": "港股回购明细",
+        "market": "hk",
+        "collection": "hk_stock_gphg_hgmx",
+        "frequency": "日",
+        "stale_days": 14,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "港股披露",
+        "label": "港股机构评级",
+        "market": "hk",
+        "collection": "hk_stock_org_rating",
+        "frequency": "日",
+        "stale_days": 14,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "港股披露",
+        "label": "港股经营评述",
+        "market": "hk",
+        "collection": "hk_stock_business_review",
+        "frequency": "日",
+        "stale_days": 120,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "港股披露",
+        "label": "港股高管",
+        "market": "hk",
+        "collection": "hk_stock_executive",
+        "frequency": "日",
+        "stale_days": 30,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "盈利预测",
+        "label": "机构预测",
+        "market": "cn",
+        "collection": "cn_stock_ylyc_jgyc",
+        "frequency": "季（A 股）",
+        "stale_days": 90,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "盈利预测",
+        "label": "港股一致预期",
+        "market": "hk",
+        "collection": "hk_stock_profit_forecast",
+        "frequency": "时间戳",
+        "stale_days": 7,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "盈利预测",
+        "label": "港股机构预测明细",
+        "market": "hk",
+        "collection": "hk_stock_profit_forecast_detail",
+        "frequency": "时间戳",
+        "stale_days": 7,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "盈利预测",
+        "label": "评级统计",
+        "market": "cn",
+        "collection": "cn_stock_ylyc_pjtj",
+        "frequency": "季（A 股）",
+        "stale_days": 90,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "研报",
+        "label": "宏观研报",
+        "market": "cn",
+        "collection": "cn_macro_research_report",
+        "frequency": "weekly",
+        "stale_days": 10,
+        "warn_days": 8,
+        "priority": "P1"
+      },
+      {
+        "group": "研报",
+        "label": "策略研报",
+        "market": "cn",
+        "collection": "cn_strategy_research_report",
+        "frequency": "weekly",
+        "stale_days": 10,
+        "warn_days": 8,
+        "priority": "P1"
+      },
+      {
+        "group": "研报",
+        "label": "行业研报",
+        "market": "cn",
+        "collection": "cn_industry_research_report",
+        "frequency": "weekly",
+        "stale_days": 10,
+        "warn_days": 8,
+        "priority": "P1"
+      },
+      {
+        "group": "简称变更史",
+        "label": "简称变更史",
+        "market": "cn",
+        "collection": "cn_namechange",
+        "frequency": "事件驱动",
+        "stale_days": 30,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "美股基础面",
+        "label": "美股ETF清单",
+        "market": "us",
+        "collection": "us_etf_listed",
+        "frequency": "weekly",
+        "stale_days": 10,
+        "warn_days": 8,
+        "priority": "P1"
+      },
+      {
+        "group": "美股基础面",
+        "label": "美股退市池",
+        "market": "us",
+        "collection": "us_delisted",
+        "frequency": "weekly",
+        "stale_days": 10,
+        "warn_days": 8,
+        "priority": "P1"
+      },
+      {
+        "group": "股东",
+        "label": "十大流通股东",
+        "market": "cn",
+        "collection": "cn_stock_free_holders",
+        "frequency": "季（A 股）",
+        "stale_days": 90,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "股东",
+        "label": "股东人数",
+        "market": "cn",
+        "collection": "cn_stock_holder_num",
+        "frequency": "季（A 股）",
+        "stale_days": 90,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "股东增减持",
+        "label": "股东增减持",
+        "market": "cn",
+        "collection": "cn_holder_trade",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "股本变动",
+        "label": "股本变动",
+        "market": "cn",
+        "collection": "cn_stock_equity_change",
+        "frequency": "时间戳",
+        "stale_days": 90,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "行业分类",
+        "label": "申万行业分类",
+        "market": "cn",
+        "collection": "industry",
+        "frequency": "月",
+        "stale_days": 40,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "行情",
+        "label": "分钟线",
+        "market": "cn",
+        "collection": "cn_kline_min",
+        "frequency": "日",
+        "stale_days": 4,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "语料",
+        "label": "第三方源快讯",
+        "market": "cn",
+        "collection": "cn_news_flash_em",
+        "frequency": "日",
+        "stale_days": 1,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "语料",
+        "label": "互动易问答",
+        "market": "cn",
+        "collection": "cn_irm_qa",
+        "frequency": "日",
+        "stale_days": 2,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "语料",
+        "label": "第三方源快讯",
+        "market": "cn",
+        "collection": "cn_news_flash_第三方源",
+        "frequency": "日",
+        "stale_days": 1,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "语料",
+        "label": "新闻联播",
+        "market": "cn",
+        "collection": "cn_cctv_news",
+        "frequency": "日",
+        "stale_days": 2,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "财报PDF",
+        "label": "公告PDF",
+        "market": "cn",
+        "collection": "cn_stock_notice",
+        "frequency": "日",
+        "stale_days": 30,
+        "warn_days": null,
+        "priority": "P0"
+      },
+      {
+        "group": "财报PDF",
+        "label": "公告PDF",
+        "market": "hk",
+        "collection": "hk_stock_notice",
+        "frequency": "日",
+        "stale_days": 30,
+        "warn_days": null,
+        "priority": "P0"
+      },
+      {
+        "group": "财报三+一",
+        "label": "利润表",
+        "market": "cn",
+        "collection": "cn_stock_fn_income",
+        "frequency": "季（A 股）",
+        "stale_days": 120,
+        "warn_days": null,
+        "priority": "P0"
+      },
+      {
+        "group": "财报三+一",
+        "label": "利润表",
+        "market": "hk",
+        "collection": "hk_stock_fn_income",
+        "frequency": "季（港股）",
+        "stale_days": 120,
+        "warn_days": null,
+        "priority": "P0"
+      },
+      {
+        "group": "财报三+一",
+        "label": "现金流量表",
+        "market": "cn",
+        "collection": "cn_stock_fn_cashflow",
+        "frequency": "季（A 股）",
+        "stale_days": 120,
+        "warn_days": null,
+        "priority": "P0"
+      },
+      {
+        "group": "财报三+一",
+        "label": "现金流量表",
+        "market": "hk",
+        "collection": "hk_stock_fn_cashflow",
+        "frequency": "季（港股）",
+        "stale_days": 120,
+        "warn_days": null,
+        "priority": "P0"
+      },
+      {
+        "group": "财报三+一",
+        "label": "财务指标",
+        "market": "cn",
+        "collection": "cn_stock_fn_main",
+        "frequency": "季（A 股）",
+        "stale_days": 120,
+        "warn_days": null,
+        "priority": "P0"
+      },
+      {
+        "group": "财报三+一",
+        "label": "财务指标",
+        "market": "hk",
+        "collection": "hk_stock_fn_main",
+        "frequency": "季（港股）",
+        "stale_days": 120,
+        "warn_days": null,
+        "priority": "P0"
+      },
+      {
+        "group": "财报三+一",
+        "label": "资产负债表",
+        "market": "cn",
+        "collection": "cn_stock_fn_balance",
+        "frequency": "季（A 股）",
+        "stale_days": 120,
+        "warn_days": null,
+        "priority": "P0"
+      },
+      {
+        "group": "财报三+一",
+        "label": "资产负债表",
+        "market": "hk",
+        "collection": "hk_stock_fn_balance",
+        "frequency": "季（港股）",
+        "stale_days": 120,
+        "warn_days": null,
+        "priority": "P0"
+      },
+      {
+        "group": "质押",
+        "label": "质押概况",
+        "market": "cn",
+        "collection": "cn_gqzy_sctj",
+        "frequency": "事件驱动",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "资本运作",
+        "label": "资金募集进度",
+        "market": "cn",
+        "collection": "cn_stock_zbyz_zjmjjd",
+        "frequency": "时间戳",
+        "stale_days": 90,
+        "warn_days": null,
+        "priority": "P1"
+      },
+      {
+        "group": "资金流",
+        "label": "第三方源板块资金流",
+        "market": "cn",
+        "collection": "cn_sector_moneyflow_dc",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "资金流",
+        "label": "第三方源资金流",
+        "market": "cn",
+        "collection": "cn_stock_moneyflow_dc",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "资金流",
+        "label": "个股资金流",
+        "market": "cn",
+        "collection": "cn_stock_moneyflow",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "资金流",
+        "label": "第三方源资金流",
+        "market": "cn",
+        "collection": "cn_stock_moneyflow_ths",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "资金流",
+        "label": "大盘资金流",
+        "market": "cn",
+        "collection": "cn_market_moneyflow_dc",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "资金流",
+        "label": "概念板块资金流",
+        "market": "cn",
+        "collection": "cn_sector_moneyflow_ths",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "资金流",
+        "label": "沪深港通资金流",
+        "market": "cn",
+        "collection": "moneyflow_hsgt",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "资金流",
+        "label": "行业板块资金流",
+        "market": "cn",
+        "collection": "cn_industry_moneyflow_ths",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "龙虎榜",
+        "label": "席位明细",
+        "market": "cn",
+        "collection": "cn_top_inst",
+        "frequency": "日",
+        "stale_days": 2,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "龙虎榜",
+        "label": "涨跌停榜单",
+        "market": "cn",
+        "collection": "cn_limit_list_d",
+        "frequency": "日",
+        "stale_days": 2,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "龙虎榜",
+        "label": "港股通持股",
+        "market": "hk",
+        "collection": "hk_hold",
+        "frequency": "quarterly",
+        "stale_days": 110,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "龙虎榜",
+        "label": "龙虎榜",
+        "market": "cn",
+        "collection": "cn_top_list",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      }
+    ]
+  },
+  "sources": {
+    "domains_dir": "src/wmshare/_catalog/domains/*.yaml",
+    "gaps": "docs/LIMITS.md §6",
+    "calendar": "../airflow/data_monitor/stats_config.py STATS_CHECKS",
+    "note": "本文件为生成物（tools/gen_coverage.py），禁止手改；能力边界以目录声明与 LIMITS.md 为权威"
+  }
+}
