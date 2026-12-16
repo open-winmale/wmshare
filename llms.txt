@@ -1,6 +1,6 @@
 # wmshare
 
-> 覆盖 A 股、港股、美股的 Python 财经数据 SDK：38 个数据域、475 个底层函数、3029 个指标码、263 个核心接口 + 24 个组合接口（共 287 个 friendly API）。BSD-3-Clause 开源；取数需开放平台凭证（环境变量 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。
+> 覆盖 A 股、港股、美股的 Python 财经数据 SDK：39 个数据域、479 个底层函数、3029 个指标码、263 个核心接口 + 24 个组合接口（共 287 个 friendly API）。BSD-3-Clause 开源；取数需开放平台凭证（环境变量 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。
 
 ## Docs
 
@@ -32,6 +32,7 @@
 
 ## Data Domains
 
+- `commodity.spot`（商品现期表）：大宗商品「现期表」每日快照（页面原值直读）——55 个品种的现货价 与最近/主力期货合约价、现期差（基差）
 - `corp.equity`（股东与股本）（cli.equity）：股东治理与股本全景——十大股东、股东户数、股权质押（明细+比例+市场/行业/ 机构分布）、限售解禁、机构持股（明细/占比/沪港通/国家队）、高管名册与增减持、股本结构、 回购（方案+执行）、并购重组、关联交易、一致行动人、对外担保、诉讼处罚、公司投资 （募投项目/长期股权投资/委托理财/证券投资）、重大合同
 - `deriv.option`（期权）（cli.option）：A 股期权（仅金融期权 SSE/SZSE/CFFEX 起步）——标的全部合约主档、单合约 日行情与 T 型截面
 - `disc.bonus`（分红）（cli.dividend）：分红历史明细（预案/实施）、每股股利、窗口合计
@@ -124,7 +125,7 @@
 
 ## 单位与守护声明（机器可读）
 
-> 共 147 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
+> 共 150 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
 
 - `blocktrade.by_date`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
 - `blocktrade.by_symbol`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
@@ -255,6 +256,9 @@
 - `rptdom.statement_compare`: {"checks": ["diffp_ratio"], "units": {"diffp": "percent"}}
 - `segments.history`: {"ranges": {"cost": [-10000000000000.0, 10000000000000.0], "margin": [-10, 10], "ratio": [-10, 10], "total": [-10000000000000.0, 10000000000000.0], "tr": [-10000000000000.0, 10000000000000.0]}}
 - `segments.snapshot`: {"ranges": {"cost": [-10000000000000.0, 10000000000000.0], "margin": [-10, 10], "pct": [0, 1], "ratio": [0, 1], "tr": [-10000000000000.0, 10000000000000.0], "yoy": [-1, 100]}}
+- `spot.daily`: {"ranges": {"dom_diff": [-50000, 100000], "dom_diff_pct": [-100, 100], "dom_px": [0, 500000], "near_diff": [-50000, 100000], "near_diff_pct": [-100, 100], "near_px": [0, 500000], "spot_px": [0, 500000]}}
+- `spot.latest`: {"ranges": {"dom_diff": [-50000, 100000], "dom_diff_pct": [-100, 100], "dom_px": [0, 500000], "near_diff": [-50000, 100000], "near_diff_pct": [-100, 100], "near_px": [0, 500000], "spot_px": [0, 500000]}}
+- `spot.series`: {"ranges": {"dom_diff": [-50000, 100000], "dom_diff_pct": [-100, 100], "dom_px": [0, 500000], "near_diff": [-50000, 100000], "near_diff_pct": [-100, 100], "near_px": [0, 500000], "spot_px": [0, 500000]}}
 - `stocks.lifecycle`: {"checks": ["date_iso"]}
 - `stocks.limit_price`: {"ranges": {"basis": [0, 10000.0], "close": [0, 10000.0], "limit_down": [0, 10000.0], "limit_up": [0, 10000.0], "percent": [-2, 2]}}
 - `stocks.limit_prices`: {"ranges": {"basis": [0, 10000.0], "close": [0, 10000.0], "limit_down": [0, 10000.0], "limit_up": [0, 10000.0], "percent": [-2, 2]}}

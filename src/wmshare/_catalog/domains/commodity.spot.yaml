@@ -1,0 +1,190 @@
+id: commodity.spot
+version: 1.0.0
+cn: 商品现期表
+kind: raw
+category: market
+priority: P2
+markets: [cn]
+description: 大宗商品「现期表」每日快照（页面原值直读）——55 个品种的现货价
+  与最近/主力期货合约价、现期差（基差）。按日分桶（2013-01-04 起 3,385 桶，WP0
+  2026-12-16），T+0 16:30 挂网 19:05 拾取；单日全表 / 最新截面 / 品种目录 /
+  单品种日序列四个读面。
+data_origin: [披露原文提取, 平台数据服务]
+units:
+  date: YYYY-MM-DD（交易日桶）
+  spot_px: 页面原值（单位随品种未收录：元/吨为主，黄金/白银元/克等）
+  near_px: 合约页面原值（元/吨为主，期货口径）
+  dom_px: 合约页面原值（元/吨为主，期货口径）
+  near_diff: 期货可比口径（换算后现货−近月合约价）
+  dom_diff: 期货可比口径（换算后现货−主力合约价）
+  near_diff_pct: '%（百分数值；分母=换算后现货）'
+  dom_diff_pct: '%（百分数值；分母=换算后现货）'
+requires: {path: sys/spot/init.xs, preloaded: true}
+notes:
+  - '量纲（WP0 110/110 实证）：SPOT_PX=页面原值不换算（单位随品种——玻璃 元/㎡、
+    鸡蛋 元/斤 等），DIFF=已按品种系数换算为期货可比口径（换算后现货−合约价；
+    玻璃 12.25×80−871=109、鸡蛋 7.72×500−3468=392、生猪 9.73×1000−9155=575 实证），
+    DIFF_PCT=DIFF/(px+DIFF)×100（分母=换算后现货 非 SPOT_PX）——跨品种比价前先统一
+    单位口径（按品种系数换算挂账后置清洗层）'
+  - '覆盖：2013-01-04 起（源 2011-2012 无档如实）；非交易日/源缺日（已知 2018-09-12）
+    无档自然跳过；品种 roster 随源变化（现 55：铜/螺纹钢/…/碳酸锂/多晶硅/氢氧化锂），
+    不冻结——varieties() 实时返回'
+  - 'T+0：当日页 16:30 挂网，日更 19:05 拾取；档级新鲜度入 STATS_CHECKS（桶级 date，
+    staleness 10d 容长假）'
+  - '读面 raw 直读；控制档 _control 只放回补水位，按 (stock_code,bucket) 点查天然隔离'
+functions:
+  - name: spot.daily
+    when_to_use:
+      - "某交易日全品种现货价与近月/主力现期差快照"
+      - "按日复盘大宗商品基差结构（现期差=期货可比口径）"
+      - "取某一交易日 55 品种现期表做截面对比"
+    coverage_start: {date: "2013-01-04", note: "实库最早桶（源 2011-2012 无档如实）；非交易日/源缺日无档"}
+    boundary: "单日全品种快照（桶点查）；历史序列用 spot.series；价格单位随品种未收录
+      （页面原值），DIFF/PCT 已换算为期货可比口径；非交易日与源缺日返回空数组。"
+    cn: 大宗商品现期表单日快照
+    kind: raw
+    layer: L0
+    params:
+      - {name: day, type: string, required: true, desc: 交易日 YYYY-MM-DD（桶日；非交易日/源缺日 → 空数组）}
+    ranges:
+      spot_px: [0, 500000]
+      near_px: [0, 500000]
+      dom_px: [0, 500000]
+      near_diff: [-50000, 100000]
+      dom_diff: [-50000, 100000]
+      near_diff_pct: [-100, 100]
+      dom_diff_pct: [-100, 100]
+    returns:
+      desc: ARR · 现期表行（品种序=源页原序）
+      shape:
+        kind: array
+        cn: 现期表行
+        items:
+          kind: object
+          cn: 现期表行
+          fields:
+            - {name: date, type: string, cn: 交易日 YYYY-MM-DD}
+            - {name: name, type: string, cn: 品种名（VAR_NAME 如实）}
+            - {name: spot_px, type: float64, cn: 现货价（页面原值，单位随品种未收录）}
+            - {name: near_code, type: string, cn: 最近合约 YYMM 短码, optional: true}
+            - {name: near_px, type: float64, cn: 最近合约价（页面原值）, optional: true}
+            - {name: near_diff, type: float64, cn: 现期差（期货可比口径：换算后现货−近月）, optional: true}
+            - {name: near_diff_pct, type: float64, cn: 现期差百分比（%；分母=换算后现货）, optional: true}
+            - {name: dom_code, type: string, cn: 主力合约 YYMM 短码, optional: true}
+            - {name: dom_px, type: float64, cn: 主力合约价（页面原值）, optional: true}
+            - {name: dom_diff, type: float64, cn: 现期差（期货可比口径：换算后现货−主力）, optional: true}
+            - {name: dom_diff_pct, type: float64, cn: 现期差百分比（%；分母=换算后现货）, optional: true}
+    example: 'spot.daily("2026-12-14")'
+    notes: ['价格/现期差=页面原值或期货可比口径（见 units），跨品种比价先统一单位',
+            '无档日返回 [] 不造行；空 day 参数 fail-fast 抛错']
+  - name: spot.latest
+    when_to_use:
+      - "最新交易日的全品种现期表截面"
+      - "当日 19:05 后取 T+0 快照"
+      - "看当前基差结构（谁升水谁贴水）"
+    coverage_start: {date: "2013-01-04", note: "同 spot.daily；截面=该源最新有数据交易日"}
+    boundary: "该源最新有数据交易日桶（非交易日/当日页未挂网时=上一交易日）；
+      历史快照用 spot.daily；品种全表 55 行左右随源变化。"
+    cn: 大宗商品现期表最新交易日快照
+    kind: raw
+    layer: L0
+    params: []
+    ranges:
+      spot_px: [0, 500000]
+      near_px: [0, 500000]
+      dom_px: [0, 500000]
+      near_diff: [-50000, 100000]
+      dom_diff: [-50000, 100000]
+      near_diff_pct: [-100, 100]
+      dom_diff_pct: [-100, 100]
+    returns:
+      desc: ARR · 现期表行（品种序=源页原序）
+      shape:
+        kind: array
+        cn: 现期表行
+        items:
+          kind: object
+          cn: 现期表行
+          fields:
+            - {name: date, type: string, cn: 交易日 YYYY-MM-DD（该源最新有数据日）}
+            - {name: name, type: string, cn: 品种名}
+            - {name: spot_px, type: float64, cn: 现货价（页面原值）}
+            - {name: near_code, type: string, cn: 最近合约 YYMM 短码, optional: true}
+            - {name: near_px, type: float64, cn: 最近合约价, optional: true}
+            - {name: near_diff, type: float64, cn: 现期差（期货可比口径）, optional: true}
+            - {name: near_diff_pct, type: float64, cn: 现期差百分比（%）, optional: true}
+            - {name: dom_code, type: string, cn: 主力合约 YYMM 短码, optional: true}
+            - {name: dom_px, type: float64, cn: 主力合约价, optional: true}
+            - {name: dom_diff, type: float64, cn: 现期差（期货可比口径）, optional: true}
+            - {name: dom_diff_pct, type: float64, cn: 现期差百分比（%）, optional: true}
+    example: 'spot.latest()'
+    notes: ['与 spot.daily(最新日) 同源同键（域测试守护）；19:05 前最新桶=上一交易日']
+  - name: spot.varieties
+    when_to_use:
+      - "查现期表覆盖哪些大宗商品品种"
+      - "spot.series 前先查品种名 roster"
+    coverage_start: {date: null, note: "最新桶实时 roster（品种随源变化），无历史窗口语义"}
+    boundary: "最新桶实时目录（[{name}]）；不返回任何价格数据；品种历史用 spot.series；
+      品种名大小写/别名以目录返回值为准。"
+    cn: 现期表品种目录
+    kind: raw
+    layer: L0
+    params: []
+    returns:
+      desc: ARR · 目录条目
+      shape:
+        kind: array
+        cn: 目录条目
+        items:
+          kind: object
+          cn: 目录条目
+          fields:
+            - {name: name, type: string, cn: 品种名（VAR_NAME 如实，如 铜/螺纹钢/碳酸锂）}
+    example: 'spot.varieties()'
+    notes: ['实时 roster 随源变化（现 55）；与 spot.latest 同桶同源（域测试守护）']
+  - name: spot.series
+    when_to_use:
+      - "单品种现货价/现期差的日序列复盘"
+      - "按窗口取某品种基差历史（date 升序尾截）"
+    coverage_start: {date: "2013-01-04", note: "同 spot.daily；品种中途新增则序列自其首档起"}
+    boundary: "单品种日序列（窗口桶数上限 1500≈6 年，超帽 fail-loud 请分窗）；未知品种
+      返回空数组；价格量纲见 units（SPOT_PX 页面原值、DIFF 期货可比口径）。"
+    cn: 单品种现期表日序列
+    kind: raw
+    layer: L0
+    params:
+      - {name: name, type: string, required: true, desc: 品种名（精确匹配 VAR_NAME；spot.varieties() 查目录）}
+      - {name: begin, type: string, required: false, default: "", desc: 开始日期 YYYY-MM-DD（含）}
+      - {name: end, type: string, required: false, default: "", desc: 结束日期 YYYY-MM-DD（含）}
+      - {name: limit, type: int, required: false, default: 500, desc: '返回最近 N 行（date 升序尾截；缺省 500，上限受 Client max_limit）'}
+    ranges:
+      spot_px: [0, 500000]
+      near_px: [0, 500000]
+      dom_px: [0, 500000]
+      near_diff: [-50000, 100000]
+      dom_diff: [-50000, 100000]
+      near_diff_pct: [-100, 100]
+      dom_diff_pct: [-100, 100]
+    returns:
+      desc: ARR · 现期表行（date 升序、行内 name 全等请求品种）
+      shape:
+        kind: array
+        cn: 现期表行
+        items:
+          kind: object
+          cn: 现期表行
+          fields:
+            - {name: date, type: string, cn: 交易日 YYYY-MM-DD（严格升序、日互异）}
+            - {name: name, type: string, cn: 品种名（全等请求）}
+            - {name: spot_px, type: float64, cn: 现货价（页面原值）}
+            - {name: near_code, type: string, cn: 最近合约 YYMM 短码, optional: true}
+            - {name: near_px, type: float64, cn: 最近合约价, optional: true}
+            - {name: near_diff, type: float64, cn: 现期差（期货可比口径）, optional: true}
+            - {name: near_diff_pct, type: float64, cn: 现期差百分比（%）, optional: true}
+            - {name: dom_code, type: string, cn: 主力合约 YYMM 短码, optional: true}
+            - {name: dom_px, type: float64, cn: 主力合约价, optional: true}
+            - {name: dom_diff, type: float64, cn: 现期差（期货可比口径）, optional: true}
+            - {name: dom_diff_pct, type: float64, cn: 现期差百分比（%）, optional: true}
+    example: 'spot.series("铜", "", "", 30)'
+    notes: ['缓存键含最新桶 version——日更后首次调用重扫窗口',
+            '未知品种 → [] 不造行；窗口桶数 >1500 fail-loud 引导分窗']

@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "ac1d551d",
+ "upstream_rev": "f70f63ca",
  "domains": {
   "bank": {
    "entry": "sys/bank/init.xs",
@@ -149,6 +149,10 @@
    "entry": "sys/segments/init.xs",
    "exports": []
   },
+  "spot": {
+   "entry": "init.xs",
+   "exports": []
+  },
   "stocks": {
    "entry": "sys/stocks/init.xs",
    "exports": []
@@ -199,12 +203,13 @@
   "pdf_doc",
   "reserve",
   "segments",
+  "spot",
   "survey",
   "text",
   "toplist",
   "valuation"
  ],
- "function_count": 507,
+ "function_count": 511,
  "functions": [
   {
    "name": "bank.board",
@@ -17250,6 +17255,298 @@
      "type": "string"
     }
    ]
+  },
+  {
+   "name": "spot.daily",
+   "cn": "大宗商品现期表单日快照（全品种现货价+近月/主力现期差，页面原值）",
+   "example": "spot.daily(\"2026-12-14\")",
+   "returns": "ARR · 现期表行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "现期表行",
+    "items": {
+     "kind": "object",
+     "cn": "现期表行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日 YYYY-MM-DD"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "品种名（VAR_NAME 如实）"
+      },
+      {
+       "name": "spot_px",
+       "type": "float64",
+       "cn": "现货价（页面原值，单位随品种未收录）"
+      },
+      {
+       "name": "near_code",
+       "type": "string",
+       "cn": "最近合约 YYMM 短码",
+       "optional": true
+      },
+      {
+       "name": "near_px",
+       "type": "float64",
+       "cn": "最近合约价（页面原值）",
+       "optional": true
+      },
+      {
+       "name": "near_diff",
+       "type": "float64",
+       "cn": "现期差（已按品种系数换算为期货可比口径：换算后现货−近月合约价；SPOT_PX 本身未换算）",
+       "optional": true
+      },
+      {
+       "name": "near_diff_pct",
+       "type": "float64",
+       "cn": "现期差百分比（%百分数值；分母=换算后现货=px+DIFF，全库 110/110 实证）",
+       "optional": true
+      },
+      {
+       "name": "dom_code",
+       "type": "string",
+       "cn": "主力合约 YYMM 短码",
+       "optional": true
+      },
+      {
+       "name": "dom_px",
+       "type": "float64",
+       "cn": "主力合约价（页面原值）",
+       "optional": true
+      },
+      {
+       "name": "dom_diff",
+       "type": "float64",
+       "cn": "现期差（期货可比口径：换算后现货−主力合约价）",
+       "optional": true
+      },
+      {
+       "name": "dom_diff_pct",
+       "type": "float64",
+       "cn": "现期差百分比（%百分数值；分母=换算后现货=px+DIFF，全库 110/110 实证）",
+       "optional": true
+      }
+     ]
+    },
+    "name": ""
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "day",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "spot.latest",
+   "cn": "大宗商品现期表最新交易日快照",
+   "example": "spot.latest()",
+   "returns": "ARR · 现期表行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "现期表行",
+    "items": {
+     "kind": "object",
+     "cn": "现期表行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日 YYYY-MM-DD（该源最新有数据日）"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "品种名"
+      },
+      {
+       "name": "spot_px",
+       "type": "float64",
+       "cn": "现货价（页面原值）"
+      },
+      {
+       "name": "near_code",
+       "type": "string",
+       "cn": "最近合约 YYMM 短码",
+       "optional": true
+      },
+      {
+       "name": "near_px",
+       "type": "float64",
+       "cn": "最近合约价（页面原值）",
+       "optional": true
+      },
+      {
+       "name": "near_diff",
+       "type": "float64",
+       "cn": "现期差=现货−近月",
+       "optional": true
+      },
+      {
+       "name": "near_diff_pct",
+       "type": "float64",
+       "cn": "现期差百分比（%；分母=换算后现货）",
+       "optional": true
+      },
+      {
+       "name": "dom_code",
+       "type": "string",
+       "cn": "主力合约 YYMM 短码",
+       "optional": true
+      },
+      {
+       "name": "dom_px",
+       "type": "float64",
+       "cn": "主力合约价（页面原值）",
+       "optional": true
+      },
+      {
+       "name": "dom_diff",
+       "type": "float64",
+       "cn": "现期差=现货−主力",
+       "optional": true
+      },
+      {
+       "name": "dom_diff_pct",
+       "type": "float64",
+       "cn": "现期差百分比（%；分母=换算后现货）",
+       "optional": true
+      }
+     ]
+    },
+    "name": ""
+   },
+   "min_args": 0,
+   "params": []
+  },
+  {
+   "name": "spot.series",
+   "cn": "单品种现期表日序列（现货价+现期差按日，date 升序）",
+   "example": "spot.series(\"铜\", \"\", \"\", 30)",
+   "returns": "ARR · 现期表行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "现期表行",
+    "items": {
+     "kind": "object",
+     "cn": "现期表行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日 YYYY-MM-DD"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "品种名（全等请求）"
+      },
+      {
+       "name": "spot_px",
+       "type": "float64",
+       "cn": "现货价（页面原值）"
+      },
+      {
+       "name": "near_code",
+       "type": "string",
+       "cn": "最近合约 YYMM 短码",
+       "optional": true
+      },
+      {
+       "name": "near_px",
+       "type": "float64",
+       "cn": "最近合约价（页面原值）",
+       "optional": true
+      },
+      {
+       "name": "near_diff",
+       "type": "float64",
+       "cn": "现期差=现货−近月",
+       "optional": true
+      },
+      {
+       "name": "near_diff_pct",
+       "type": "float64",
+       "cn": "现期差百分比（%；分母=换算后现货）",
+       "optional": true
+      },
+      {
+       "name": "dom_code",
+       "type": "string",
+       "cn": "主力合约 YYMM 短码",
+       "optional": true
+      },
+      {
+       "name": "dom_px",
+       "type": "float64",
+       "cn": "主力合约价（页面原值）",
+       "optional": true
+      },
+      {
+       "name": "dom_diff",
+       "type": "float64",
+       "cn": "现期差=现货−主力",
+       "optional": true
+      },
+      {
+       "name": "dom_diff_pct",
+       "type": "float64",
+       "cn": "现期差百分比（%；分母=换算后现货）",
+       "optional": true
+      }
+     ]
+    },
+    "name": ""
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "name",
+     "type": "string"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "spot.varieties",
+   "cn": "现期表品种目录（最新桶实时 roster）",
+   "example": "spot.varieties()",
+   "returns": "ARR · 目录条目",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "目录条目",
+    "items": {
+     "kind": "object",
+     "cn": "目录条目",
+     "fields": [
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "品种名（VAR_NAME）"
+      }
+     ]
+    },
+    "name": ""
+   },
+   "min_args": 0,
+   "params": []
   },
   {
    "name": "stocks.industry_list",

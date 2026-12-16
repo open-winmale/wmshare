@@ -3974,6 +3974,58 @@ class SegmentsNS(_Ns):
             kw["limit"] = limit
         return _out(self._client.call("segments.history", **kw, _raw=_raw), _raw)
 
+class SpotNS(_Ns):
+    """商品现期表（commodity.spot）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 量纲（WP0 110/110 实证）：SPOT_PX=页面原值不换算（单位随品种——玻璃 元/㎡、 鸡蛋 元/斤 等），DIFF=已按品种系数换算为期货可比口径（换算后现货−合约价； 玻璃 12.25×80−871=109、鸡蛋 7.72×500−3468=392、生猪 9.73×1000−9155=575 实证）， DIFF_PCT=DIFF/(px+DIFF)×100（分母=换算后现货 非 SPOT_PX）——跨品种比价前先统一 单位口径（按品种系数换算挂账后置清洗层）
+    - 覆盖：2013-01-04 起（源 2011-2012 无档如实）；非交易日/源缺日（已知 2018-09-12） 无档自然跳过；品种 roster 随源变化（现 55：铜/螺纹钢/…/碳酸锂/多晶硅/氢氧化锂）， 不冻结——varieties() 实时返回
+    - T+0：当日页 16:30 挂网，日更 19:05 拾取；档级新鲜度入 STATS_CHECKS（桶级 date， staleness 10d 容长假）
+    - 读面 raw 直读；控制档 _control 只放回补水位，按 (stock_code,bucket) 点查天然隔离
+    """
+
+    def daily(self, day: str, _raw: bool = False) -> Any:
+        """大宗商品现期表单日快照
+
+:param day: 交易日 YYYY-MM-DD（桶日；非交易日/源缺日 → 空数组）
+
+:returns: ARR · 现期表行（品种序=源页原序）
+        """
+        return _out(self._client.call("spot.daily", day=day, _raw=_raw), _raw)
+
+    def latest(self, _raw: bool = False) -> Any:
+        """大宗商品现期表最新交易日快照
+
+:returns: ARR · 现期表行（品种序=源页原序）
+        """
+        return _out(self._client.call("spot.latest", _raw=_raw), _raw)
+
+    def varieties(self, _raw: bool = False) -> Any:
+        """现期表品种目录
+
+:returns: ARR · 目录条目
+        """
+        return _out(self._client.call("spot.varieties", _raw=_raw), _raw)
+
+    def series(self, name: str, begin: str = '', end: str = '', limit: int = 500, _raw: bool = False) -> Any:
+        """单品种现期表日序列
+
+:param name: 品种名（精确匹配 VAR_NAME；spot.varieties() 查目录）
+:param begin: 开始日期 YYYY-MM-DD（含）
+:param end: 结束日期 YYYY-MM-DD（含）
+:param limit: 返回最近 N 行（date 升序尾截；缺省 500，上限受 Client max_limit）
+
+:returns: ARR · 现期表行（date 升序、行内 name 全等请求品种）
+        """
+        kw: dict[str, Any] = {"name": name}
+        if begin is not None:
+            kw["begin"] = begin
+        if end is not None:
+            kw["end"] = end
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("spot.series", **kw, _raw=_raw), _raw)
+
 class StocksNS(_Ns):
     """证券与行业基础（market.stocks）。
 
@@ -4427,6 +4479,7 @@ NAMESPACES: dict[str, type[_Ns]] = {
     "reserve": ReserveNS,
     "rptdom": RptdomNS,
     "segments": SegmentsNS,
+    "spot": SpotNS,
     "stocks": StocksNS,
     "survey": SurveyNS,
     "sw": SwNS,

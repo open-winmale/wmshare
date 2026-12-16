@@ -9,6 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.41.0] - 2026-12-16
+
+### Added · 商品现期表（commodity.spot 新域；T3 线）
+
+- **新域 `commodity.spot`**：大宗商品「现期表」每日快照（页面原值直读）——
+  `spot.daily(day)` 单日全品种、`spot.latest()` 最新桶、`spot.varieties()` 品种目录、
+  `spot.series(name, begin?, end?, limit?)` 单品种日序列；目录 **38→39 域 /
+  475→479 函数**（raw 365→369）
+- 口径（WP0 2026-12-16 生产实测，110/110 数值自洽实证）：3,385 桶自 2013-01-04
+  （源 2011-2012 无档如实）、55 品种 roster 随源变化；**量纲三态**——
+  `spot_px`=页面原值不换算（单位随品种）、`*_diff`=已按品种系数换算的期货可比口径
+  （换算后现货−合约价）、`*_diff_pct`=DIFF/(px+DIFF)×100（分母=换算后现货，
+  **≠页面原值**）；非交易日/源缺日无档返回空数组
+- typed 门面 `cli.spot.*`（generated NS）+ `wmshare_call` 透传（MCP 零枚举扩展）
+- 上游锚点 `upstream_rev` → script `e080c2bd`（sys/spot 五件套 + 域测试 14 断言
+  关系不变量：PCT 自洽/桶序/尾截/不串品种/不造行）；series 窗口帽 1500 桶 fail-loud
+- 成本档（live 实测）：`daily`≈81 / `latest`≈123 / `varieties` 优化后百级 /
+  `series`≈670 EC/桶
+
 ## [4.40.0] - 2026-12-16
 
 ### Added · 主力持仓六类（disc.holdings 新域；T5 线）

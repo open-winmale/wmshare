@@ -1231,6 +1231,30 @@ def _cost_chain_4(name: str, p: dict[str, Any], out: dict[str, Any], *,
         # 实测（2026-12-16 live，production eval metering）：600519 截面 3 行 73 EC。
         out.update(ec_lo=50, ec_hi=150, model="measured",
                    note="单票最新报告期截面实测 ≈73 EC（600519 3 行；max 日期扫描在同一档内）")
+    elif name == "spot.daily":
+        # 实测（2026-12-16 live，production eval metering）：单桶 55 行 81 EC。
+        out.update(ec_lo=50, ec_hi=200, model="measured",
+                   note="单日桶点查+行规范化实测 ≈81 EC（55 行；非交易日空桶近零）；"
+                        "同 version 复跑命中 memo 近零")
+    elif name == "spot.latest":
+        # 实测（2026-12-16 live）：最新桶 55 行 123 EC。
+        out.update(ec_lo=80, ec_hi=300, model="measured",
+                   note="最新桶（sort 1 次 + daily 点查）实测 ≈123 EC；日更后首次冷取")
+    elif name == "spot.varieties":
+        # 实测（2026-12-16 live，真实现直读 VAR_NAME）：热 50 EC（memo 命中）；
+        # 冷 2,758 EC——冷态大头是**部署后首次调用的模块编译一次性成本**，
+        # 非品种目录本身（同 release 内 daily=81 / latest=123 同档量级）。
+        out.update(ec_lo=20, ec_hi=3_000, model="measured",
+                   note="品种目录实测热 50 EC / 冷 2,758 EC（冷含部署后模块编译一次性）；"
+                        "同 version memo 命中近零")
+    elif name == "spot.series":
+        # 实测（2026-12-16 live，铜 2026-11-01..12-14 31 桶）：20,751 EC ≈ 670 EC/桶。
+        _lim = min(int(p.get("limit") or 500), 1500)
+        _days = 120  # 缺省无窗口按保守 120 桶估（请传 begin/end 精确控窗）
+        out.update(ec_lo=500, ec_hi=600 + 700 * _days, model="measured",
+                   note=f"按窗口桶数线性 ≈670 EC/桶（31 桶实测 20,751 EC，limit={_lim}）；"
+                        "无 begin/end 时全史 3,385 桶会被 1500 帽 fail-loud 引导分窗；"
+                        "缓存键含最新桶 version——日更后首次重扫")
     elif name.startswith(("fx.", "reserve.")):
         # 实测（2026-11-23 部署后 probe，全部取 metering.ec_cost）：
         #   fx.history 冷/热均 85；fx.list 61（含整表缓存）；reserve.asof 102；

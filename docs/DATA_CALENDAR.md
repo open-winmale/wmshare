@@ -1,9 +1,9 @@
 # 数据更新日历
 
 本页由 `tools/gen_data_calendar.py` 从兄弟仓 `../airflow/data_monitor/stats_config.py` 的 `STATS_CHECKS` 生成（禁止手改）。用途：说明每个数据集**多久没更新算过期**、提前预警阈值与优先级；精确 cron 见 airflow `dag_registry.yaml`。
-> 阈值快照：`STATS_CHECKS@3d09bd040372`（源文件 sha256 前 12 位；上游配置变更即触发 `--check` 漂移，须重生本页）。
+> 阈值快照：`STATS_CHECKS@c749fd11ef6c`（源文件 sha256 前 12 位；上游配置变更即触发 `--check` 漂移，须重生本页）。
 
-共 **173** 个监控数据集。`过期阈值` = 最新业务期龄超过即 FAIL（红）；`预警阈值` = 提前降级 WARN（黄）。
+共 **179** 个监控数据集。`过期阈值` = 最新业务期龄超过即 FAIL（红）；`预警阈值` = 提前降级 WARN（黄）。
 
 ## 分组概览
 
@@ -17,13 +17,16 @@
 | 可转债 | 3 | 0 | 1 | 2 |
 | 同行比较 | 3 | 0 | 3 | 0 |
 | 回购 | 1 | 0 | 0 | 1 |
+| 基金持仓 | 1 | 0 | 1 | 0 |
 | 大宗交易 | 1 | 0 | 0 | 1 |
+| 大宗商品 | 1 | 0 | 1 | 0 |
 | 宏观 | 90 | 0 | 73 | 17 |
 | 并购重组 | 1 | 0 | 0 | 1 |
 | 指数 | 2 | 0 | 0 | 2 |
 | 期权 | 6 | 0 | 0 | 6 |
-| 期货 | 2 | 0 | 0 | 2 |
-| 机构持仓 | 3 | 0 | 3 | 0 |
+| 期货 | 3 | 0 | 1 | 2 |
+| 机构持仓 | 4 | 0 | 4 | 0 |
+| 机构调研 | 2 | 0 | 2 | 0 |
 | 沪港通 | 1 | 0 | 0 | 1 |
 | 沽空 | 2 | 0 | 0 | 2 |
 | 涨跌停 | 2 | 0 | 2 | 0 |
@@ -67,6 +70,8 @@
 | 同行比较 | 估值比较 | cn | `cn_stock_thbj_gzbj` | 季（A 股） | 90 天 | — | P1 |
 | 同行比较 | 成长性比较 | cn | `cn_stock_thbj_czfx` | 季（A 股） | 90 天 | — | P1 |
 | 同行比较 | 杜邦分析 | cn | `cn_stock_thbj_dbfx` | 季（A 股） | 90 天 | — | P1 |
+| 基金持仓 | 逐基金持仓 | cn | `cn_fund_portfolio_hold` | 季（A 股） | 120 天 | — | P1 |
+| 大宗商品 | 生意社100ppi | cn | `cn_spot_100ppi` | 日 | 10 天 | — | P1 |
 | 宏观 | CCTD动力煤现货价 | cn | `cn_macro_cctd_spot` | 日 | 10 天 | — | P1 |
 | 宏观 | CEA碳价日行情 | cn | `cn_macro_cea_daily` | 日 | 10 天 | 3 天 | P1 |
 | 宏观 | CLD到岸价日度 | cn | `cn_macro_cld_daily` | 日 | 5 天 | 3 天 | P1 |
@@ -140,9 +145,13 @@
 | 宏观 | 青海电网代购价 | cn | `cn_macro_power_px_qh_agency` | 月 | 60 天 | — | P1 |
 | 宏观 | 韩国택배月度件量 | cn | `cn_macro_postal_kr` | 月 | 90 天 | — | P1 |
 | 宏观 | 黑龙江电网代购价 | cn | `cn_macro_power_px_hl_agency` | 月 | 60 天 | — | P1 |
+| 期货 | 品种库存 | cn | `cn_futures_inventory` | 日 | 10 天 | — | P1 |
+| 机构持仓 | 主力持仓六类 | cn | `cn_stock_main_hold` | 季（A 股） | 120 天 | — | P1 |
 | 机构持仓 | 机构持仓占比 | cn | `cn_stock_gdyj_jgcczb` | 季（A 股） | 90 天 | — | P1 |
 | 机构持仓 | 机构明细 | cn | `cn_stock_gdyj_jgmx` | 季（A 股） | 90 天 | — | P1 |
 | 机构持仓 | 机构统计 | cn | `cn_stock_gdyj_jgtj` | 季（A 股） | 90 天 | — | P1 |
+| 机构调研 | 调研明细 | cn | `cn_stock_survey` | 日 | 7 天 | — | P1 |
+| 机构调研 | 调研统计 | cn | `cn_stock_survey_stat` | 日 | 7 天 | — | P1 |
 | 涨跌停 | 市场广度 | cn | `cn_market_breadth_daily` | 日 | 3 天 | — | P1 |
 | 涨跌停 | 涨跌停个股池 | cn | `cn_limit_pool_daily` | 日 | 3 天 | — | P1 |
 | 盈利预测 | 机构预测 | cn | `cn_stock_ylyc_jgyc` | 季（A 股） | 90 天 | — | P1 |
