@@ -10212,7 +10212,13 @@ cli.estimates.query_reports("600519", limit=10)
 | `date` | string | 是 | — | 日期 YYYY-MM-DD 或 YYYYMMDD（2016-02 起有档） |
 | `limit` | integer | 否 | `50` | 返回条数上限（缺省 50） |
 
-**输出**：ARR · 元数据行（date/title/url）
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `date` | string | 播出日期 YYYY-MM-DD |
+| `title` | string | 条目标题 |
+| `url` | string | 原文链接 |
 
 **示例**
 
@@ -10241,7 +10247,18 @@ cli.text.cctv_daily(date="2026-12-05", limit=10)
 | `date` | string | 否 | `''` | 提问日 YYYY-MM-DD（空=最新 limit 条） |
 | `limit` | integer | 否 | `50` | 返回条数上限（缺省 50，上限 200） |
 
-**输出**：ARR · 元数据行（es_id/pub_date/answer_date/symbol/company/industry/board/qa_status）
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `es_id` | string | — | — | 源侧问答 id |
+| `pub_date` | string | — | — | 提问日 YYYY-MM-DD |
+| `answer_date` | string | — | — | 董秘回复日 YYYY-MM-DD（未回复为空） |
+| `symbol` | string | — | — | 6 位裸码 |
+| `company` | string | — | — | 公司简称 |
+| `industry` | string | — | — | 行业 |
+| `board` | string | — | — | 板块 |
+| `qa_status` | int | — | [0, 5] | 问答状态码（0=待回复） |
 
 **示例**
 
@@ -10270,7 +10287,15 @@ cli.text.irm_qa(date="", limit=10)
 | `limit` | integer | 否 | `50` | 返回条数上限（缺省 50） |
 | `source` | string | 否 | `''` | "em" \| "sl" \| 空=双源合并（em=源 A，sl=源 B） |
 
-**输出**：ARR · 元数据行（time/source/title/symbol/id）
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `time` | string | 快讯时间（降序，最新在前） |
+| `source` | string | 来源 em/sl/空（em=源 A，sl=源 B） |
+| `title` | string? | 快讯标题（源 B 行无，空串） |
+| `symbol` | string? | 关联标的（无关联为空） |
+| `id` | string | 源侧快讯 id |
 
 **示例**
 
@@ -14038,7 +14063,26 @@ cli.intl.query_filings("AAPL", begin="2026-08-01", end="2026-11-30", limit=10)
 | `form` | string | 否 | `None` | 申报类别过滤（空=全部） |
 | `limit` | integer | 否 | `40` | 条数，默认 40，上限 500 |
 
-**输出**：ARR · 申报行（字段同 query_filings）
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `_id` | string | accession（如 0000320193-26-000026） |
+| `tickers` | array | 相关 ticker 列表 |
+| `ciks` | array | 申报主体 CIK 列表 |
+| `form` | string | 申报类别 |
+| `forms` | array | 申报类别（多值） |
+| `file_date` | string | 文件日期 YYYY-MM-DD |
+| `period_ending` | string? | 报告期截止日 |
+| `primary_document` | string? | 主文档文件名 |
+| `items` | array? | 8-K item 码（如 2.02） |
+| `events` | object? | 事件标记（fn_flash/dividend_review） |
+| `url` | string | EDGAR 原文 URL（缺料为空串） |
+| `display_name` | string? | 申报主体展示名 |
+| `acceptance_datetime` | string? | SEC 受理时间 |
+| `file_description` | string? | 文件描述 |
+| `first_seen_at` | string? | 首次发现时间（ISO） |
+| `source` | string? | 发现源标识（如 fts） |
 
 **示例**
 

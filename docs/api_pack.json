@@ -35406,8 +35406,27 @@
           ],
           "returns": {
             "kind": "array",
-            "desc": "元数据行（date/title/url）",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "播出日期 YYYY-MM-DD"
+              },
+              {
+                "name": "title",
+                "type": "string",
+                "unit": null,
+                "desc": "条目标题"
+              },
+              {
+                "name": "url",
+                "type": "string",
+                "unit": null,
+                "desc": "原文链接"
+              }
+            ]
           },
           "notes": [],
           "when_to_use": [
@@ -35513,8 +35532,57 @@
           ],
           "returns": {
             "kind": "array",
-            "desc": "元数据行（es_id/pub_date/answer_date/symbol/company/industry/board/qa_status）",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "es_id",
+                "type": "string",
+                "unit": null,
+                "desc": "源侧问答 id"
+              },
+              {
+                "name": "pub_date",
+                "type": "string",
+                "unit": null,
+                "desc": "提问日 YYYY-MM-DD"
+              },
+              {
+                "name": "answer_date",
+                "type": "string",
+                "unit": null,
+                "desc": "董秘回复日 YYYY-MM-DD（未回复为空）"
+              },
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "6 位裸码"
+              },
+              {
+                "name": "company",
+                "type": "string",
+                "unit": null,
+                "desc": "公司简称"
+              },
+              {
+                "name": "industry",
+                "type": "string",
+                "unit": null,
+                "desc": "行业"
+              },
+              {
+                "name": "board",
+                "type": "string",
+                "unit": null,
+                "desc": "板块"
+              },
+              {
+                "name": "qa_status",
+                "type": "int",
+                "unit": null,
+                "desc": "问答状态码（0=待回复）"
+              }
+            ]
           },
           "notes": [],
           "when_to_use": [
@@ -35646,8 +35714,39 @@
           ],
           "returns": {
             "kind": "array",
-            "desc": "元数据行（time/source/title/symbol/id）",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "time",
+                "type": "string",
+                "unit": null,
+                "desc": "快讯时间（降序，最新在前）"
+              },
+              {
+                "name": "source",
+                "type": "string",
+                "unit": null,
+                "desc": "来源 em/sl/空（em=源 A，sl=源 B）"
+              },
+              {
+                "name": "title",
+                "type": "string",
+                "unit": null,
+                "desc": "快讯标题（源 B 行无，空串）"
+              },
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "关联标的（无关联为空）"
+              },
+              {
+                "name": "id",
+                "type": "string",
+                "unit": null,
+                "desc": "源侧快讯 id"
+              }
+            ]
           },
           "notes": [],
           "when_to_use": [
@@ -56669,8 +56768,105 @@
           ],
           "returns": {
             "kind": "array",
-            "desc": "申报行（字段同 query_filings）",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "_id",
+                "type": "string",
+                "unit": null,
+                "desc": "accession（如 0000320193-26-000026）"
+              },
+              {
+                "name": "tickers",
+                "type": "array",
+                "unit": null,
+                "desc": "相关 ticker 列表"
+              },
+              {
+                "name": "ciks",
+                "type": "array",
+                "unit": null,
+                "desc": "申报主体 CIK 列表"
+              },
+              {
+                "name": "form",
+                "type": "string",
+                "unit": null,
+                "desc": "申报类别"
+              },
+              {
+                "name": "forms",
+                "type": "array",
+                "unit": null,
+                "desc": "申报类别（多值）"
+              },
+              {
+                "name": "file_date",
+                "type": "string",
+                "unit": null,
+                "desc": "文件日期 YYYY-MM-DD"
+              },
+              {
+                "name": "period_ending",
+                "type": "string",
+                "unit": null,
+                "desc": "报告期截止日"
+              },
+              {
+                "name": "primary_document",
+                "type": "string",
+                "unit": null,
+                "desc": "主文档文件名"
+              },
+              {
+                "name": "items",
+                "type": "array",
+                "unit": null,
+                "desc": "8-K item 码（如 2.02）"
+              },
+              {
+                "name": "events",
+                "type": "object",
+                "unit": null,
+                "desc": "事件标记（fn_flash/dividend_review）"
+              },
+              {
+                "name": "url",
+                "type": "string",
+                "unit": null,
+                "desc": "EDGAR 原文 URL（缺料为空串）"
+              },
+              {
+                "name": "display_name",
+                "type": "string",
+                "unit": null,
+                "desc": "申报主体展示名"
+              },
+              {
+                "name": "acceptance_datetime",
+                "type": "string",
+                "unit": null,
+                "desc": "SEC 受理时间"
+              },
+              {
+                "name": "file_description",
+                "type": "string",
+                "unit": null,
+                "desc": "文件描述"
+              },
+              {
+                "name": "first_seen_at",
+                "type": "string",
+                "unit": null,
+                "desc": "首次发现时间（ISO）"
+              },
+              {
+                "name": "source",
+                "type": "string",
+                "unit": null,
+                "desc": "发现源标识（如 fts）"
+              }
+            ]
           },
           "notes": [],
           "when_to_use": [

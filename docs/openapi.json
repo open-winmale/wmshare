@@ -3003,7 +3003,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "description": "联播条目行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "播出日期 YYYY-MM-DD"
+                      },
+                      "title": {
+                        "type": "string",
+                        "description": "条目标题"
+                      },
+                      "url": {
+                        "type": "string",
+                        "description": "原文链接"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -3046,7 +3064,45 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "description": "互动问答行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "es_id": {
+                        "type": "string",
+                        "description": "源侧问答 id"
+                      },
+                      "pub_date": {
+                        "type": "string",
+                        "description": "提问日 YYYY-MM-DD"
+                      },
+                      "answer_date": {
+                        "type": "string",
+                        "description": "董秘回复日 YYYY-MM-DD（未回复为空）"
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "description": "6 位裸码"
+                      },
+                      "company": {
+                        "type": "string",
+                        "description": "公司简称"
+                      },
+                      "industry": {
+                        "type": "string",
+                        "description": "行业"
+                      },
+                      "board": {
+                        "type": "string",
+                        "description": "板块"
+                      },
+                      "qa_status": {
+                        "type": "integer",
+                        "description": "问答状态码（0=待回复）"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -3097,7 +3153,33 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "description": "快讯行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "time": {
+                        "type": "string",
+                        "description": "快讯时间（降序，最新在前）"
+                      },
+                      "source": {
+                        "type": "string",
+                        "description": "来源 em/sl/空（em=源 A，sl=源 B）"
+                      },
+                      "title": {
+                        "type": "string",
+                        "description": "快讯标题（源 B 行无，空串）"
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "description": "关联标的（无关联为空）"
+                      },
+                      "id": {
+                        "type": "string",
+                        "description": "源侧快讯 id"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -22406,7 +22488,72 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "description": "申报行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "_id": {
+                        "type": "string",
+                        "description": "accession（如 0000320193-26-000026）"
+                      },
+                      "tickers": {
+                        "description": "相关 ticker 列表"
+                      },
+                      "ciks": {
+                        "description": "申报主体 CIK 列表"
+                      },
+                      "form": {
+                        "type": "string",
+                        "description": "申报类别"
+                      },
+                      "forms": {
+                        "description": "申报类别（多值）"
+                      },
+                      "file_date": {
+                        "type": "string",
+                        "description": "文件日期 YYYY-MM-DD"
+                      },
+                      "period_ending": {
+                        "type": "string",
+                        "description": "报告期截止日"
+                      },
+                      "primary_document": {
+                        "type": "string",
+                        "description": "主文档文件名"
+                      },
+                      "items": {
+                        "description": "8-K item 码（如 2.02）"
+                      },
+                      "events": {
+                        "description": "事件标记（fn_flash/dividend_review）"
+                      },
+                      "url": {
+                        "type": "string",
+                        "description": "EDGAR 原文 URL（缺料为空串）"
+                      },
+                      "display_name": {
+                        "type": "string",
+                        "description": "申报主体展示名"
+                      },
+                      "acceptance_datetime": {
+                        "type": "string",
+                        "description": "SEC 受理时间"
+                      },
+                      "file_description": {
+                        "type": "string",
+                        "description": "文件描述"
+                      },
+                      "first_seen_at": {
+                        "type": "string",
+                        "description": "首次发现时间（ISO）"
+                      },
+                      "source": {
+                        "type": "string",
+                        "description": "发现源标识（如 fts）"
+                      }
+                    }
+                  }
                 }
               }
             }

@@ -37,7 +37,18 @@ functions:
     params:
       - {name: date, type: string, required: true, desc: 日期 YYYY-MM-DD 或 YYYYMMDD}
       - {name: limit, type: int, required: false, desc: 返回条数上限（缺省 50）}
-    returns: {desc: "ARR · 元数据行（date/title/url）"}
+    returns:
+      desc: "ARR · 元数据行（date/title/url）"
+      shape:
+        kind: array
+        cn: 联播条目行
+        items:
+          kind: object
+          cn: 条目行
+          fields:
+            - {name: date, type: string, cn: 播出日期 YYYY-MM-DD}
+            - {name: title, type: string, cn: 条目标题}
+            - {name: url, type: string, cn: 原文链接}
   - name: text.irm_qa
     when_to_use:
       - "投资者正在问这家公司什么（互动易动态）"
@@ -55,7 +66,23 @@ functions:
       - {name: limit, type: int, required: false, desc: 返回条数上限（缺省 50，上限 200）}
     ranges:
       qa_status: [0, 5]
-    returns: {desc: "ARR · 元数据行（es_id/pub_date/answer_date/symbol/company/industry/board/qa_status）"}
+    returns:
+      desc: "ARR · 元数据行（es_id/pub_date/answer_date/symbol/company/industry/board/qa_status）"
+      shape:
+        kind: array
+        cn: 互动问答行
+        items:
+          kind: object
+          cn: 问答行
+          fields:
+            - {name: es_id, type: string, cn: 源侧问答 id}
+            - {name: pub_date, type: string, cn: 提问日 YYYY-MM-DD}
+            - {name: answer_date, type: string, cn: 董秘回复日 YYYY-MM-DD（未回复为空）}
+            - {name: symbol, type: string, cn: 6 位裸码}
+            - {name: company, type: string, cn: 公司简称}
+            - {name: industry, type: string, cn: 行业}
+            - {name: board, type: string, cn: 板块}
+            - {name: qa_status, type: int, cn: 问答状态码（0=待回复）}
   - name: text.flash_latest
     when_to_use:
       - "此刻市场在传什么（7x24 快讯流）"
@@ -71,7 +98,20 @@ functions:
     params:
       - {name: limit, type: int, required: false, desc: 返回条数上限（缺省 50）}
       - {name: source, type: string, required: false, desc: '"em"|"sl"|空=双源合并（em=源 A，sl=源 B）'}
-    returns: {desc: "ARR · 元数据行（time/source/title/symbol/id）"}
+    returns:
+      desc: "ARR · 元数据行（time/source/title/symbol/id）"
+      shape:
+        kind: array
+        cn: 快讯行
+        items:
+          kind: object
+          cn: 快讯行
+          fields:
+            - {name: time, type: string, cn: 快讯时间（降序，最新在前）}
+            - {name: source, type: string, cn: '来源 em/sl/空（em=源 A，sl=源 B）'}
+            - {name: title, type: string, cn: 快讯标题（源 B 行无，空串）, optional: true}
+            - {name: symbol, type: string, cn: 关联标的（无关联为空）, optional: true}
+            - {name: id, type: string, cn: 源侧快讯 id}
   - name: text.biz_review
     when_to_use:
       - "管理层怎么讲这一年（经营评述逐期全文）"

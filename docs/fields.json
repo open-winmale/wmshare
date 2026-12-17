@@ -20847,7 +20847,104 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": []
+          "fields": [
+            {
+              "name": "_id",
+              "type": "string",
+              "optional": false,
+              "desc": "accession（如 0000320193-26-000026）"
+            },
+            {
+              "name": "tickers",
+              "type": "array",
+              "optional": false,
+              "desc": "相关 ticker 列表"
+            },
+            {
+              "name": "ciks",
+              "type": "array",
+              "optional": false,
+              "desc": "申报主体 CIK 列表"
+            },
+            {
+              "name": "form",
+              "type": "string",
+              "optional": false,
+              "desc": "申报类别"
+            },
+            {
+              "name": "forms",
+              "type": "array",
+              "optional": false,
+              "desc": "申报类别（多值）"
+            },
+            {
+              "name": "file_date",
+              "type": "string",
+              "optional": false,
+              "desc": "文件日期 YYYY-MM-DD"
+            },
+            {
+              "name": "period_ending",
+              "type": "string",
+              "optional": true,
+              "desc": "报告期截止日"
+            },
+            {
+              "name": "primary_document",
+              "type": "string",
+              "optional": true,
+              "desc": "主文档文件名"
+            },
+            {
+              "name": "items",
+              "type": "array",
+              "optional": true,
+              "desc": "8-K item 码（如 2.02）"
+            },
+            {
+              "name": "events",
+              "type": "object",
+              "optional": true,
+              "desc": "事件标记（fn_flash/dividend_review）"
+            },
+            {
+              "name": "url",
+              "type": "string",
+              "optional": false,
+              "desc": "EDGAR 原文 URL（缺料为空串）"
+            },
+            {
+              "name": "display_name",
+              "type": "string",
+              "optional": true,
+              "desc": "申报主体展示名"
+            },
+            {
+              "name": "acceptance_datetime",
+              "type": "string",
+              "optional": true,
+              "desc": "SEC 受理时间"
+            },
+            {
+              "name": "file_description",
+              "type": "string",
+              "optional": true,
+              "desc": "文件描述"
+            },
+            {
+              "name": "first_seen_at",
+              "type": "string",
+              "optional": true,
+              "desc": "首次发现时间（ISO）"
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "optional": true,
+              "desc": "发现源标识（如 fts）"
+            }
+          ]
         },
         {
           "name": "intl.filing_forms",
@@ -26535,7 +26632,26 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "播出日期 YYYY-MM-DD"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false,
+              "desc": "条目标题"
+            },
+            {
+              "name": "url",
+              "type": "string",
+              "optional": false,
+              "desc": "原文链接"
+            }
+          ],
           "when_to_use": [
             "某天新闻联播播了什么（条目清单）",
             "联播内容的时间序列研究（政策信号面）",
@@ -26560,7 +26676,60 @@
             ]
           },
           "checks": [],
-          "fields": [],
+          "fields": [
+            {
+              "name": "es_id",
+              "type": "string",
+              "optional": false,
+              "desc": "源侧问答 id"
+            },
+            {
+              "name": "pub_date",
+              "type": "string",
+              "optional": false,
+              "desc": "提问日 YYYY-MM-DD"
+            },
+            {
+              "name": "answer_date",
+              "type": "string",
+              "optional": false,
+              "desc": "董秘回复日 YYYY-MM-DD（未回复为空）"
+            },
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "6 位裸码"
+            },
+            {
+              "name": "company",
+              "type": "string",
+              "optional": false,
+              "desc": "公司简称"
+            },
+            {
+              "name": "industry",
+              "type": "string",
+              "optional": false,
+              "desc": "行业"
+            },
+            {
+              "name": "board",
+              "type": "string",
+              "optional": false,
+              "desc": "板块"
+            },
+            {
+              "name": "qa_status",
+              "type": "int",
+              "optional": false,
+              "desc": "问答状态码（0=待回复）",
+              "range": [
+                0,
+                5
+              ]
+            }
+          ],
           "when_to_use": [
             "投资者正在问这家公司什么（互动易动态）",
             "某天的全市场互动问答流",
@@ -26576,7 +26745,38 @@
           "units": {},
           "ranges": {},
           "checks": [],
-          "fields": [],
+          "fields": [
+            {
+              "name": "time",
+              "type": "string",
+              "optional": false,
+              "desc": "快讯时间（降序，最新在前）"
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "optional": false,
+              "desc": "来源 em/sl/空（em=源 A，sl=源 B）"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "optional": true,
+              "desc": "快讯标题（源 B 行无，空串）"
+            },
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": true,
+              "desc": "关联标的（无关联为空）"
+            },
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "desc": "源侧快讯 id"
+            }
+          ],
           "when_to_use": [
             "此刻市场在传什么（7x24 快讯流）",
             "事件驱动的第一时间监测",

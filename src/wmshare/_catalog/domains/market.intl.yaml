@@ -197,7 +197,31 @@ functions:
       - {name: window_days, type: int, required: false, default: 7, desc: 回看自然日（<=0 或 >90 归 7）}
       - {name: form, type: string, required: false, desc: 申报类别过滤（空=全部）}
       - {name: limit, type: int, required: false, default: 40, desc: 条数 1~500}
-    returns: {desc: 'ARR · 申报行（字段同 query_filings）'}
+    returns:
+      desc: 'ARR · 申报行（file_date 降序；行合同与 query_filings 一致）'
+      shape:
+        kind: array
+        cn: 申报行
+        items:
+          kind: object
+          cn: 申报
+          fields:
+            - {name: _id, type: string, cn: 'accession（如 0000320193-26-000026）'}
+            - {name: tickers, type: array, cn: 相关 ticker 列表}
+            - {name: ciks, type: array, cn: 申报主体 CIK 列表}
+            - {name: form, type: string, cn: 申报类别}
+            - {name: forms, type: array, cn: 申报类别（多值）}
+            - {name: file_date, type: string, cn: 文件日期 YYYY-MM-DD}
+            - {name: period_ending, type: string, cn: 报告期截止日, optional: true}
+            - {name: primary_document, type: string, cn: 主文档文件名, optional: true}
+            - {name: items, type: array, cn: '8-K item 码（如 2.02）', optional: true, items: {type: string}}
+            - {name: events, type: object, cn: '事件标记（fn_flash/dividend_review）', optional: true}
+            - {name: url, type: string, cn: EDGAR 原文 URL（缺料为空串）}
+            - {name: display_name, type: string, cn: 申报主体展示名, optional: true}
+            - {name: acceptance_datetime, type: string, cn: SEC 受理时间, optional: true}
+            - {name: file_description, type: string, cn: 文件描述, optional: true}
+            - {name: first_seen_at, type: string, cn: 首次发现时间（ISO）, optional: true}
+            - {name: source, type: string, cn: 发现源标识（如 fts）, optional: true}
     example: 'intl.query_filings_recent(7, "8-K", 50)'
     # 同上：行日期键 file_date，非 date
   - name: intl.filing_forms

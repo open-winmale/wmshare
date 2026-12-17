@@ -8113,7 +8113,13 @@ cli.estimates.query_reports("600519", limit=10)
 | `date` | string | 是 | — | 日期 YYYY-MM-DD 或 YYYYMMDD（2016-02 起有档） |
 | `limit` | integer | 否 | `50` | 返回条数上限（缺省 50） |
 
-**输出**：ARR · 元数据行（date/title/url）
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `date` | string | 播出日期 YYYY-MM-DD |
+| `title` | string | 条目标题 |
+| `url` | string | 原文链接 |
 
 **示例**
 
@@ -8142,7 +8148,18 @@ cli.text.cctv_daily(date="2026-12-05", limit=10)
 | `date` | string | 否 | `''` | 提问日 YYYY-MM-DD（空=最新 limit 条） |
 | `limit` | integer | 否 | `50` | 返回条数上限（缺省 50，上限 200） |
 
-**输出**：ARR · 元数据行（es_id/pub_date/answer_date/symbol/company/industry/board/qa_status）
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `es_id` | string | — | — | 源侧问答 id |
+| `pub_date` | string | — | — | 提问日 YYYY-MM-DD |
+| `answer_date` | string | — | — | 董秘回复日 YYYY-MM-DD（未回复为空） |
+| `symbol` | string | — | — | 6 位裸码 |
+| `company` | string | — | — | 公司简称 |
+| `industry` | string | — | — | 行业 |
+| `board` | string | — | — | 板块 |
+| `qa_status` | int | — | [0, 5] | 问答状态码（0=待回复） |
 
 **示例**
 
@@ -8171,7 +8188,15 @@ cli.text.irm_qa(date="", limit=10)
 | `limit` | integer | 否 | `50` | 返回条数上限（缺省 50） |
 | `source` | string | 否 | `''` | "em" \| "sl" \| 空=双源合并（em=源 A，sl=源 B） |
 
-**输出**：ARR · 元数据行（time/source/title/symbol/id）
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `time` | string | 快讯时间（降序，最新在前） |
+| `source` | string | 来源 em/sl/空（em=源 A，sl=源 B） |
+| `title` | string? | 快讯标题（源 B 行无，空串） |
+| `symbol` | string? | 关联标的（无关联为空） |
+| `id` | string | 源侧快讯 id |
 
 **示例**
 
@@ -11939,7 +11964,26 @@ cli.intl.query_filings("AAPL", begin="2026-08-01", end="2026-11-30", limit=10)
 | `form` | string | 否 | `None` | 申报类别过滤（空=全部） |
 | `limit` | integer | 否 | `40` | 条数，默认 40，上限 500 |
 
-**输出**：ARR · 申报行（字段同 query_filings）
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `_id` | string | accession（如 0000320193-26-000026） |
+| `tickers` | array | 相关 ticker 列表 |
+| `ciks` | array | 申报主体 CIK 列表 |
+| `form` | string | 申报类别 |
+| `forms` | array | 申报类别（多值） |
+| `file_date` | string | 文件日期 YYYY-MM-DD |
+| `period_ending` | string? | 报告期截止日 |
+| `primary_document` | string? | 主文档文件名 |
+| `items` | array? | 8-K item 码（如 2.02） |
+| `events` | object? | 事件标记（fn_flash/dividend_review） |
+| `url` | string | EDGAR 原文 URL（缺料为空串） |
+| `display_name` | string? | 申报主体展示名 |
+| `acceptance_datetime` | string? | SEC 受理时间 |
+| `file_description` | string? | 文件描述 |
+| `first_seen_at` | string? | 首次发现时间（ISO） |
+| `source` | string? | 发现源标识（如 fts） |
 
 **示例**
 
@@ -13225,7 +13269,7 @@ A 股机构调研/业绩说明会统计（上游数据服务，raw 直读）。 
 | `intl.query_hk_sellshort` | 港股日频卖空成交 | 原始数据 | L0 | `sym:string` — 港股 5 位码（00700 / 09988） · `begin:string=""` — 交易日期起（含，YYYY-MM-DD） · `end:string=""` — 交易日期止（含，YYYY-MM-DD） · `limit:int=20` — 条数（最新在前） | ARR · 港股日频卖空成交窄行（7 列，支持 begin/end 区间筛选）；字段 trade_date:string（交易日期（YYYY-MM-DD）） / short_vol:float?（沽空股数（股）） / short_amt:float?（沽空金额（港元）） / short_avg_price:float?（沽空均价（港元）） / total_amt:float?（总成交额（港元）） / short_to_tot_rate:float?（沽空占成交比（小数）） / cur_price:float?（股价（港元）） | 量级界 `short_to_tot_rate`、`short_vol`、`short_amt`、`total_amt` | 例：`cli.call("intl.query_hk_sellshort", sym='00700', begin='2026-11-01', end='2026-12-02', limit=40)`
 | `intl.query_us_short_interest` | 美股双周空头头寸 | 原始数据 | L0 | `sym:string` — 美股 ticker（AAPL / BRK_B） · `begin:string=""` — 结算日期起（含，YYYY-MM-DD） · `end:string=""` — 结算日期止（含，YYYY-MM-DD） · `limit:int=20` — 条数（最新在前） | ARR · 美股双周未平仓空头头寸窄行（3 列，支持 begin/end 区间筛选）；字段 settle_date:string（结算日期（YYYY-MM-DD）） / short_selling_shares:float?（未平仓做空股数（股）） / cover_days:float?（回补天数） | 量级界 `short_selling_shares`、`cover_days` | 例：`cli.call("intl.query_us_short_interest", sym='BRK_B', begin='2025-01-01', end='2026-12-01', limit=20)`
 | `intl.query_filings` | 美股SEC申报清单 | 原始数据 | L0 | `sym:string` — 美股 ticker（AAPL / BRK_B） · `form:string?` — 申报类别（10-K/8-K/424B2…；空=全部已发现类别，见 filing_forms） · `begin:string?` — 文件日期起（含，YYYY-MM-DD）；可单边 · `end:string?` — 文件日期止（含，YYYY-MM-DD）；可单边 · `limit:int=40` — 条数 1~500 | ARR · 申报行（file_date 降序；含 url 原文链接） | — | 例：`cli.call("intl.query_filings", sym='AAPL', form='10-K', begin='', end='', limit=20)`
-| `intl.query_filings_recent` | 美股近期SEC申报 | 原始数据 | L0 | `window_days:int=7` — 回看自然日（<=0 或 >90 归 7） · `form:string?` — 申报类别过滤（空=全部） · `limit:int=40` — 条数 1~500 | ARR · 申报行（字段同 query_filings） | — | 例：`cli.call("intl.query_filings_recent", window_days=7, form='8-K', limit=50)`
+| `intl.query_filings_recent` | 美股近期SEC申报 | 原始数据 | L0 | `window_days:int=7` — 回看自然日（<=0 或 >90 归 7） · `form:string?` — 申报类别过滤（空=全部） · `limit:int=40` — 条数 1~500 | ARR · 申报行（file_date 降序；行合同与 query_filings 一致） | — | 例：`cli.call("intl.query_filings_recent", window_days=7, form='8-K', limit=50)`
 | `intl.filing_forms` | 美股申报类别清单 | 原始数据 | L0 | — | ARR · 已纳入发现面的 18 类申报类别 | — | 例：`cli.call("intl.filing_forms")`
 | `intl.holdings13f_roster` | 13F机构名单 | 原始数据 | L0 | — | ARR · 机构行（名单制 8 人） | — | 例：`cli.call("intl.holdings13f_roster")`
 | `intl.holdings13f_holdings` | 13F单季账本 | 原始数据 | L0 | `who:string="buffett"` — person_id（见 holdings13f_roster，缺省 buffett） · `period:string?` — 报告期 YYYY-MM-DD（空=该人最新季） | MAP · 单季账本（人/期不存在时 {ok:false, error}） | — | 例：`cli.call("intl.holdings13f_holdings", who='buffett', period='')`
