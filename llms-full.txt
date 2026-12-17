@@ -2622,7 +2622,14 @@ cli.indicator.history("600519", codes=["$PE_TTM", "$ROE_TTM"])
 | `metric` | string | 否 | `'pe'` | "pe" / "pb" / "ps" / "pr" |
 | `window` | string | 否 | `'3y'` | "6m" / "1y" / "2y" / "3y" / "5y" / "10y"（引擎按日历月回溯，深度受标的上市时长限制；实际可得序列长度以返回 count/series 为准） |
 
-**输出**：MAP · {avg, current, median, min, max, pct, count, series:[unix秒,值]}（窗口上限 3 年）
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `ok` | bool | 是否命中 |
+| `as_of` | string | 数据截止日 |
+| `data` | object | 窗口统计（avg/median/min/max/current/pct/count + series） |
+| `meta` | object | 查询元数据 |
 
 **示例**
 
@@ -2887,7 +2894,7 @@ cli.dividend.dps("600519")
 
 #### `cli.dividend.window_stats` — 窗口分红统计
 
-窗口统计（单次请求）：{"dps": 每股股利合计(元/股), "total": 总分红(元), "count": 次数}。
+窗口统计（单次请求）：{"dps", "total", "count", "window", "from_date", "as_of"}。
 
 **适用场景**
 
@@ -2904,7 +2911,16 @@ cli.dividend.dps("600519")
 | `symbol` | string | 是 | — | 6 位 A 股裸码（自动归一前缀/后缀） |
 | `window` | string | 否 | `'3y'` | 窗口字符串，如 "3y"/"5y" |
 
-**输出**：MAP · {dps: 每股股利合计(元/股), total: 总分红(元), count: 次数}（按除权日计、截至今天）
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `dps` | float | 窗口内每股股利合计（元/股） |
+| `total` | float | 窗口内分红总额（元） |
+| `count` | int | 分红次数（次，SDK 按除权日统计） |
+| `window` | string | 统计窗口（入参回显，如 3y） |
+| `from_date` | string | 窗口起点（今日−窗口） |
+| `as_of` | string | 数据截止日（窗口右端=今日） |
 
 **示例**
 
@@ -3682,10 +3698,13 @@ cli.segments.snapshot("600519")
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `income` | bool? | 主营 |
-| `region` | bool? | 地区 |
-| `product` | bool? | 产品 |
-| `business` | bool? | 业务 |
+| `symbol` | string | 证券代码 |
+| `has_income` | bool | 是否有分部收入 |
+| `has_region` | bool | 是否有分部地区 |
+| `has_products` | bool | 是否有分部产品 |
+| `has_business` | bool | 是否有分部业务 |
+| `report_sas` | int | 最新报告期 SAS 键 |
+| `goods_sas` | int | 商品维报告期 SAS 键 |
 
 **示例**
 
@@ -7324,7 +7343,14 @@ cli.screener.screen_volume_spike("600519", min_ratio=1.5)
 | `fields` | array | 否 | `None` | 额外返回列（$码 列表）；传了就用它替代默认列集合 |
 | `idx` | string | 否 | `None` | 服务端索引键（高级；默认不传 = 当前市场最新查询索引） |
 
-**输出**：MAP · 信封 {ok, as_of: serving 报价日 YYYY-MM-DD, data: {count: 全市场命中数（不受 limit 截断）, rows: [{symbol, name, $码: 值}]}}
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `ok` | bool | 是否命中索引 |
+| `as_of` | string | serving 报价日（数据截止日） |
+| `data` | object | 命中结果（count + rows，行键随 where 的 $码） |
+| `meta` | object | 查询元数据 |
 
 **示例**
 
@@ -13906,14 +13932,14 @@ cli.intl.query_org_rating("00700", limit=10)
 
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
-| `fiscal_year` | int | — | — | 财政年度 |
-| `currency` | string? | — | — | 披露币种（CNY/HKD/USD…） |
-| `net_profit` | float? | — | [-1e+06, 1e+06] | 纯利（百万披露币，见 currency） |
-| `eps` | float? | — | [-10000, 10000] | 每股盈利（分/仙，披露币） |
-| `dps` | float? | — | [0, 10000] | 每股派息（分/仙，披露币） |
-| `nav` | float? | — | [-10000, 10000] | 每股资产净值（披露币） |
-| `high` | float? | — | [-1e+06, 1e+06] | 纯利一致预期最高（百万披露币） |
-| `low` | float? | — | [-1e+06, 1e+06] | 纯利一致预期最低（百万披露币） |
+| `fiscal_year` | int | — | — | 财政年度（行时间坐标，降序） |
+| `currency` | string | — | — | 披露币种（HKD/USD 等） |
+| `net_profit` | float | — | [-1e+06, 1e+06] | 归母净利润（披露币种） |
+| `eps` | float | — | [-10000, 10000] | 每股盈利（披露币种/股） |
+| `dps` | float | — | [0, 10000] | 每股派息（披露币种/股） |
+| `nav` | float? | — | [-10000, 10000] | 每股资产净值（披露币种/股） |
+| `high` | float | — | [-1e+06, 1e+06] | 预测最高价（披露币种） |
+| `low` | float | — | [-1e+06, 1e+06] | 预测最低价（披露币种） |
 
 **示例**
 

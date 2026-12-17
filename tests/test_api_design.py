@@ -639,7 +639,11 @@ def test_window_stats_counts_rows_by_ex_div(cli):
         "dps": 10.0, "total": 100.0,
     }
     st = cli.dividend.window_stats("600519", "3y")
-    assert st == {"dps": 10.0, "total": 100.0, "count": 2}
+    assert st["dps"] == 10.0 and st["total"] == 100.0 and st["count"] == 2
+    # 窗口回显三键（2026-12-17）：window=入参、from_date=窗口起点、as_of=今日
+    assert st["window"] == "3y"
+    assert st["from_date"] == (date.today() - timedelta(days=1095)).isoformat()
+    assert st["as_of"] == date.today().isoformat()
 
 
 def test_window_token_validation(cli):

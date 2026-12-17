@@ -9467,24 +9467,36 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "覆盖",
+                  "description": "覆盖度预检",
                   "type": "object",
                   "properties": {
-                    "income": {
-                      "type": "boolean",
-                      "description": "主营"
+                    "symbol": {
+                      "type": "string",
+                      "description": "证券代码"
                     },
-                    "region": {
+                    "has_income": {
                       "type": "boolean",
-                      "description": "地区"
+                      "description": "是否有分部收入"
                     },
-                    "product": {
+                    "has_region": {
                       "type": "boolean",
-                      "description": "产品"
+                      "description": "是否有分部地区"
                     },
-                    "business": {
+                    "has_products": {
                       "type": "boolean",
-                      "description": "业务"
+                      "description": "是否有分部产品"
+                    },
+                    "has_business": {
+                      "type": "boolean",
+                      "description": "是否有分部业务"
+                    },
+                    "report_sas": {
+                      "type": "integer",
+                      "description": "最新报告期 SAS 键"
+                    },
+                    "goods_sas": {
+                      "type": "integer",
+                      "description": "商品维报告期 SAS 键"
                     }
                   }
                 }
@@ -16647,8 +16659,8 @@
     "/dividend/window_stats": {
       "post": {
         "operationId": "dividend_window_stats",
-        "summary": "窗口统计（单次请求）：{\"dps\": 每股股利合计(元/股), \"total\": 总分红(元), \"count\": 次数}。",
-        "description": "窗口按**除权日**计、截至今天；命名窗口仅支持 7d/1m/3m/6m/1y/3y/5y（最大 5 年）、或正整数天数。count 由 SDK 从规范化历史行统计——上游 count 聚合存在缺陷、（同窗口 sum 正常、count 恒 0），故不经上游 count。、bonus.query_*_window。SDK 调用：`cli.dividend.window_stats(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "summary": "窗口统计（单次请求）：{\"dps\", \"total\", \"count\", \"window\", \"from_date\", \"as_of\"}。",
+        "description": "窗口按**除权日**计、截至今天；命名窗口仅支持 7d/1m/3m/6m/1y/3y/5y（最大 5 年）、或正整数天数。count 由 SDK 从规范化历史行统计——上游 count 聚合存在缺陷、（同窗口 sum 正常、count 恒 0），故不经上游 count。、``window``/``from_date``/``as_of`` 为窗口回显（2026-12-17：window=入参回显、、from_date=窗口起点（今日−窗口）、as_of=数据截止日（窗口右端=今日，含今日、除权））——调用方不复算窗口也能对账。、bonus.query_*_window。SDK 调用：`cli.dividend.window_stats(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "信息披露"
         ],
@@ -21906,41 +21918,42 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "预测行",
                   "type": "array",
                   "items": {
                     "type": "object",
                     "properties": {
                       "fiscal_year": {
                         "type": "integer",
-                        "description": "财政年度"
+                        "description": "财政年度（行时间坐标，降序）"
                       },
                       "currency": {
                         "type": "string",
-                        "description": "披露币种（CNY/HKD/USD…）"
+                        "description": "披露币种（HKD/USD 等）"
                       },
                       "net_profit": {
                         "type": "number",
-                        "description": "纯利（百万披露币，见 currency）"
+                        "description": "归母净利润（披露币种）"
                       },
                       "eps": {
                         "type": "number",
-                        "description": "每股盈利（分/仙，披露币）"
+                        "description": "每股盈利（披露币种/股）"
                       },
                       "dps": {
                         "type": "number",
-                        "description": "每股派息（分/仙，披露币）"
+                        "description": "每股派息（披露币种/股）"
                       },
                       "nav": {
                         "type": "number",
-                        "description": "每股资产净值（披露币）"
+                        "description": "每股资产净值（披露币种/股）"
                       },
                       "high": {
                         "type": "number",
-                        "description": "纯利一致预期最高（百万披露币）"
+                        "description": "预测最高价（披露币种）"
                       },
                       "low": {
                         "type": "number",
-                        "description": "纯利一致预期最低（百万披露币）"
+                        "description": "预测最低价（披露币种）"
                       }
                     }
                   }

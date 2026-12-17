@@ -4889,11 +4889,14 @@ class DividendApi(_Api):
         return self._c.call("bonus.dps_rpt", sym=symbol)
 
     def window_stats(self, symbol: str, window: str = "3y") -> dict:
-        """窗口统计（单次请求）：{"dps": 每股股利合计(元/股), "total": 总分红(元), "count": 次数}。
+        """窗口统计（单次请求）：{"dps", "total", "count", "window", "from_date", "as_of"}。
 
         窗口按**除权日**计、截至今天；命名窗口仅支持 7d/1m/3m/6m/1y/3y/5y（最大 5 年）
         或正整数天数。count 由 SDK 从规范化历史行统计——上游 count 聚合存在缺陷
         （同窗口 sum 正常、count 恒 0），故不经上游 count。
+        ``window``/``from_date``/``as_of`` 为窗口回显（2026-12-17：window=入参回显、
+        from_date=窗口起点（今日−窗口）、as_of=数据截止日（窗口右端=今日，含今日
+        除权））——调用方不复算窗口也能对账。
 
         :param window: 窗口字符串，如 "3y"/"5y"
         """
@@ -4914,7 +4917,10 @@ class DividendApi(_Api):
         rows = res.pop("rows", []) or []
         count = sum(1 for r in rows if isinstance(r, dict)
                     and str(r.get("ex_div") or r.get("ex_date") or "")[:10] >= cutoff)
-        return {"dps": res.get("dps"), "total": res.get("total"), "count": count}
+        # 收参数必回显 + 计算窗口自证（query_capital_change_at 同款契约修复）
+        return {"dps": res.get("dps"), "total": res.get("total"), "count": count,
+                "window": str(window), "from_date": cutoff,
+                "as_of": date.today().isoformat()}
 
     def snapshot(self, symbol: str) -> Any:
         """股息快照（MAP：TTM/LYR/3 年均值/分位/趋势标记；率均为小数）。
@@ -8903,6 +8909,15 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "股息政策长周期观察",
         ],
         "boundary": ("窗口聚合口径（_window 族）；率=小数、额=元；明细史用 history；单票统计，多票暂无批量口，勿大量逐票。"),
+        # 2026-12-17 窗口回显（query_capital_change_at 同款）：window/from_date/as_of
+        "returns_shape": [
+            {"name": "dps", "type": "float", "cn": "窗口内每股股利合计（元/股）"},
+            {"name": "total", "type": "float", "cn": "窗口内分红总额（元）"},
+            {"name": "count", "type": "int", "cn": "分红次数（次，SDK 按除权日统计）"},
+            {"name": "window", "type": "string", "cn": "统计窗口（入参回显，如 3y）"},
+            {"name": "from_date", "type": "string", "cn": "窗口起点（今日−窗口）"},
+            {"name": "as_of", "type": "string", "cn": "数据截止日（窗口右端=今日）"},
+        ],
     },
     ("equity", "buyback_snapshot"): {
         "when_to_use": [
@@ -9407,6 +9422,13 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "把索引命中数当全市场统计",
         ],
         "boundary": ("表达式只接受查询索引已物化的 $码（见指标目录）；data.count 是全市场真实命中数（与 limit 无关，防把 topN 当全市场）；信封 as_of=serving 报价日（缺省索引；显式 idx 留空）；逐票复杂计算不走本接口（indicator 批量后本地筛）。"),
+        # 2026-12-17 字段契约（信封 4 键，data.rows 行键随 where 里的 $码变化）
+        "returns_shape": [
+            {"name": "ok", "type": "bool", "cn": "是否命中索引"},
+            {"name": "as_of", "type": "string", "cn": "serving 报价日（数据截止日）"},
+            {"name": "data", "type": "object", "cn": "命中结果（count + rows，行键随 where 的 $码）"},
+            {"name": "meta", "type": "object", "cn": "查询元数据"},
+        ],
     },
     ("stocks", "industries"): {
         "when_to_use": [
@@ -9480,6 +9502,13 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
         "boundary": ("窗口 3y/5y/10y（引擎按日历月回溯，深度受上市时长限制，实际长度以返回为准）；分位=小数；"
                      "多票分位截面用 screener.query(fields=['$PCT_PE_TTM_10Y_LAST', …])（索引直出分位列，"
                      "2026-12-10 实测 1 次 130 EC）。"),
+        # 2026-12-17 字段契约（信封 4 键；data=统计 MAP，series 为窗口序列）
+        "returns_shape": [
+            {"name": "ok", "type": "bool", "cn": "是否命中"},
+            {"name": "as_of", "type": "string", "cn": "数据截止日"},
+            {"name": "data", "type": "object", "cn": "窗口统计（avg/median/min/max/current/pct/count + series）"},
+            {"name": "meta", "type": "object", "cn": "查询元数据"},
+        ],
     },
     ("dividend", "last"): {
         "when_to_use": [

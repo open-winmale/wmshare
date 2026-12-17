@@ -14,7 +14,6 @@
     "dividend.screen_high_yield",
     "dividend.screen_quality",
     "dividend.screen_undervalued_yield",
-    "dividend.window_stats",
     "dividend.yield_ttm",
     "equity.buyback_snapshot",
     "equity.query_holder10",
@@ -38,9 +37,7 @@
     "intl.issue_info",
     "intl.query_delisted",
     "intl.query_etf_list",
-    "intl.query_profit_forecast",
     "kline.batch_live",
-    "kline.snapshot",
     "macro.asof",
     "macro.bond_curve",
     "macro.sampling_of",
@@ -52,12 +49,9 @@
     "notice.category_regex",
     "notice.has_buyback",
     "notice.has_reduction",
-    "option.contracts",
     "pdf_doc.read_markdown",
     "pdf_doc.read_text",
     "pdf_doc.status",
-    "screener.query",
-    "segments.coverage",
     "statements.audit",
     "statements.balance",
     "statements.cashflow",
@@ -74,13 +68,13 @@
     "us_macro.search",
     "us_macro.series_meta",
     "us_macro.topics",
-    "valuation.hist_stats",
     "workout.query"
   ],
   "r8_empty_asof": [
     "dividend.calendar",
     "dividend.diagnose",
     "etf.profile",
+    "screener.query",
     "valuation.daily_basic_coverage"
   ]
 }

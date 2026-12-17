@@ -57,6 +57,15 @@ ANCHOR_FIELDS = {
     # 上游源键原样，跨仓改名另批，先收编语义）
     "asOf", "endDate", "reportDate", "announceDate", "meetingDate",
     "recordDate",
+    # 快照行数据日（kline.snapshot 行的 kline_date=所据 K 线交易日，
+    # 2026-12-17 实拍全市场快照行实证）
+    "kline_date",
+    # 财年报告期（intl.query_profit_forecast 行=按财政年度的一致预期汇总，
+    # fiscal_year 为行的时间坐标；1f 实拍 00700 全列实证）
+    "fiscal_year",
+    # 期权合约到期日（option.contracts 行=合约，到期日为合约行时间坐标；
+    # list_date/delist_date 是档案生命周期属性、不收编）
+    "maturity_date",
 }
 # R8：信封 as_of 为空即视为「数据截止日不可自证」
 SAMPLE_DOC = REPO / "docs" / "api_pack_samples.json"

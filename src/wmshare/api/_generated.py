@@ -108,7 +108,7 @@ Pdf_docFind_by_keyRow = TypedDict("Pdf_docFind_by_keyRow", {"_id": str, "file_ke
 ReserveAsofRow = TypedDict("ReserveAsofRow", {"kind": str, "date": str, "value": float, "unit": str})
 SegmentsSnapshotRow = TypedDict("SegmentsSnapshotRow", {"symbol": str, "name": NotRequired[str], "report_sas": NotRequired[str], "goods_sas": NotRequired[str], "note": NotRequired[str], "overview": NotRequired[Any], "income": Any, "region": Any, "products": Any, "business": Any, "coverage": Any, "sources": Any})
 SegmentsCollectionRow = TypedDict("SegmentsCollectionRow", {"symbol": str, "rows": Any, "sources": NotRequired[Any], "completeness": NotRequired[Any], "note": NotRequired[str]})
-SegmentsCoverageRow = TypedDict("SegmentsCoverageRow", {"income": NotRequired[bool], "region": NotRequired[bool], "product": NotRequired[bool], "business": NotRequired[bool]})
+SegmentsCoverageRow = TypedDict("SegmentsCoverageRow", {"symbol": str, "has_income": bool, "has_region": bool, "has_products": bool, "has_business": bool, "report_sas": int, "goods_sas": int})
 SegmentsList_sasRow = TypedDict("SegmentsList_sasRow", {"clean_last": NotRequired[str], "clean_last_q4": NotRequired[str]})
 StocksLimit_priceRow = TypedDict("StocksLimit_priceRow", {"close": float, "percent": float, "basis": float, "limit_up": float, "limit_down": float, "rule": str})
 ValuationDaily_basicRow = TypedDict("ValuationDaily_basicRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
@@ -3941,7 +3941,7 @@ class SegmentsNS(_Ns):
     def coverage(self, sym: str, _raw: bool = False) -> SegmentsCoverageRow | dict[str, Any]:
         """分部披露覆盖度
 
-:returns: MAP · 各维是否有数据（has_income/has_region/has_products/has_business）
+:returns: MAP · 覆盖度预检（8 键：symbol/四维 has_* 布尔 + 清洗口径期次锚）
         """
         return _out(self._client.call("segments.coverage", sym=sym, _raw=_raw), _raw)
 

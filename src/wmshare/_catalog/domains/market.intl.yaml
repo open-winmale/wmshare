@@ -77,6 +77,21 @@ functions:
       - {name: limit, type: int, required: false, default: 20, desc: 条数（按财政年度降序）}
     returns:
       desc: ARR · 一致预期盈利预测汇总窄行（8 列：财政年度/币种/纯利/每股盈利/每股派息/每股资产净值/最高/最低）
+      shape:
+        kind: array
+        cn: 预测行
+        items:
+          kind: object
+          cn: 预测行（按财政年度降序；金额为披露币种，见 currency 列）
+          fields:
+            - {name: fiscal_year, type: int, cn: 财政年度（行时间坐标，降序）}
+            - {name: currency, type: string, cn: 披露币种（HKD/USD 等）}
+            - {name: net_profit, type: float64, cn: 归母净利润（披露币种）}
+            - {name: eps, type: float64, cn: 每股盈利（披露币种/股）}
+            - {name: dps, type: float64, cn: 每股派息（披露币种/股）}
+            - {name: nav, type: float64, cn: 每股资产净值（披露币种/股）, optional: true}
+            - {name: high, type: float64, cn: 预测最高价（披露币种）}
+            - {name: low, type: float64, cn: 预测最低价（披露币种）}
     example: 'intl.query_profit_forecast("00700", 20)'
   - name: intl.query_profit_forecast_detail
     cn: 港股盈利预测明细

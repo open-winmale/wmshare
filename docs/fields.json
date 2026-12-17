@@ -11409,28 +11409,46 @@
           "checks": [],
           "fields": [
             {
-              "name": "income",
-              "type": "bool",
-              "optional": true,
-              "desc": "主营"
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码"
             },
             {
-              "name": "region",
+              "name": "has_income",
               "type": "bool",
-              "optional": true,
-              "desc": "地区"
+              "optional": false,
+              "desc": "是否有分部收入"
             },
             {
-              "name": "product",
+              "name": "has_region",
               "type": "bool",
-              "optional": true,
-              "desc": "产品"
+              "optional": false,
+              "desc": "是否有分部地区"
             },
             {
-              "name": "business",
+              "name": "has_products",
               "type": "bool",
-              "optional": true,
-              "desc": "业务"
+              "optional": false,
+              "desc": "是否有分部产品"
+            },
+            {
+              "name": "has_business",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否有分部业务"
+            },
+            {
+              "name": "report_sas",
+              "type": "int",
+              "optional": false,
+              "desc": "最新报告期 SAS 键"
+            },
+            {
+              "name": "goods_sas",
+              "type": "int",
+              "optional": false,
+              "desc": "商品维报告期 SAS 键"
             }
           ],
           "when_to_use": [
@@ -20192,19 +20210,19 @@
               "name": "fiscal_year",
               "type": "int",
               "optional": false,
-              "desc": "财政年度"
+              "desc": "财政年度（行时间坐标，降序）"
             },
             {
               "name": "currency",
               "type": "string",
-              "optional": true,
-              "desc": "披露币种（CNY/HKD/USD…）"
+              "optional": false,
+              "desc": "披露币种（HKD/USD 等）"
             },
             {
               "name": "net_profit",
               "type": "float64",
-              "optional": true,
-              "desc": "纯利（百万披露币，见 currency）",
+              "optional": false,
+              "desc": "归母净利润（披露币种）",
               "range": [
                 -1000000.0,
                 1000000.0
@@ -20213,8 +20231,8 @@
             {
               "name": "eps",
               "type": "float64",
-              "optional": true,
-              "desc": "每股盈利（分/仙，披露币）",
+              "optional": false,
+              "desc": "每股盈利（披露币种/股）",
               "range": [
                 -10000.0,
                 10000.0
@@ -20223,8 +20241,8 @@
             {
               "name": "dps",
               "type": "float64",
-              "optional": true,
-              "desc": "每股派息（分/仙，披露币）",
+              "optional": false,
+              "desc": "每股派息（披露币种/股）",
               "range": [
                 0,
                 10000.0
@@ -20234,7 +20252,7 @@
               "name": "nav",
               "type": "float64",
               "optional": true,
-              "desc": "每股资产净值（披露币）",
+              "desc": "每股资产净值（披露币种/股）",
               "range": [
                 -10000.0,
                 10000.0
@@ -20243,8 +20261,8 @@
             {
               "name": "high",
               "type": "float64",
-              "optional": true,
-              "desc": "纯利一致预期最高（百万披露币）",
+              "optional": false,
+              "desc": "预测最高价（披露币种）",
               "range": [
                 -1000000.0,
                 1000000.0
@@ -20253,8 +20271,8 @@
             {
               "name": "low",
               "type": "float64",
-              "optional": true,
-              "desc": "纯利一致预期最低（百万披露币）",
+              "optional": false,
+              "desc": "预测最低价（披露币种）",
               "range": [
                 -1000000.0,
                 1000000.0

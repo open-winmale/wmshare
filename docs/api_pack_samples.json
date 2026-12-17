@@ -4,7 +4,7 @@
   "provenance": {
     "captured_at": "2026-12-17",
     "credentials": "maintainer",
-    "total_ec": 5665062.0,
+    "total_ec": 5665298.0,
     "ok": 294,
     "total": 294,
     "sandbox_blocked": 0
@@ -16096,64 +16096,6 @@
       ]
     },
     {
-      "key": "screener.query",
-      "kwargs": {
-        "where": "$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15",
-        "order": "$BONUS_RATE_3Y_AVG_LAST",
-        "desc": true,
-        "limit": 10
-      },
-      "ec": 230.0,
-      "captured_at": "2026-12-08",
-      "shape_fp": "683bbab06c79",
-      "result": {
-        "ok": true,
-        "as_of": "2026-12-08",
-        "data": {
-          "count": 109,
-          "rows": [
-            {
-              "symbol": "603519",
-              "name": "立霸股份",
-              "$BONUS_RATE_3Y_AVG_LAST": 0.11410043479300404,
-              "$ROE_TTM_LAST": 0.15618822497941576
-            },
-            {
-              "symbol": "002582",
-              "name": "好想你",
-              "$BONUS_RATE_3Y_AVG_LAST": 0.10614182601685,
-              "$ROE_TTM_LAST": 0.5078436373865618
-            },
-            {
-              "symbol": "603551",
-              "name": "奥普科技",
-              "$BONUS_RATE_3Y_AVG_LAST": 0.09574350495816376,
-              "$ROE_TTM_LAST": 0.18415045531483448
-            },
-            {
-              "symbol": "300770",
-              "name": "新媒股份",
-              "$BONUS_RATE_3Y_AVG_LAST": 0.08232184744965193,
-              "$ROE_TTM_LAST": 0.16239935627897475
-            },
-            {
-              "symbol": "000651",
-              "name": "格力电器",
-              "$BONUS_RATE_3Y_AVG_LAST": 0.07294961401683309,
-              "$ROE_TTM_LAST": 0.16829278514641852
-            },
-            {
-              "symbol": "603565",
-              "name": "中谷物流",
-              "$BONUS_RATE_3Y_AVG_LAST": 0.07284240956829596,
-              "$ROE_TTM_LAST": 0.23218229941986074
-            }
-          ]
-        },
-        "meta": {}
-      }
-    },
-    {
       "key": "equity.query_capital_change",
       "kwargs": {
         "symbol": "600519"
@@ -16399,60 +16341,6 @@
           "tr_text": "1227.53亿"
         }
       ]
-    },
-    {
-      "key": "valuation.hist_stats",
-      "kwargs": {
-        "symbol": "600519",
-        "metric": "pe",
-        "window": "3y"
-      },
-      "ec": 4.0,
-      "captured_at": "2026-12-09",
-      "shape_fp": "683bbab06c79",
-      "result": {
-        "ok": true,
-        "as_of": "2026-12-08",
-        "data": {
-          "avg": 22.479248824618683,
-          "count": 725,
-          "current": 22.853036853064104,
-          "max": 30.79008320508494,
-          "median": 21.74821152256647,
-          "min": 17.661621153011183,
-          "pct": 0.6629834254143646,
-          "series": [
-            {
-              "date": "2026-12-01",
-              "value": 22.53443326338157
-            },
-            {
-              "date": "2026-12-02",
-              "value": 22.545388114602748
-            },
-            {
-              "date": "2026-12-03",
-              "value": 22.59438064367523
-            },
-            {
-              "date": "2026-12-04",
-              "value": 23.020402635609848
-            },
-            {
-              "date": "2026-12-07",
-              "value": 23.322878249883427
-            },
-            {
-              "date": "2026-12-08",
-              "value": 22.853036853064104
-            }
-          ]
-        },
-        "meta": {
-          "metric": "pe",
-          "window": "3y"
-        }
-      }
     },
     {
       "key": "dividend.calendar",
@@ -22346,6 +22234,118 @@
         "as_of": "2026-12-17",
         "requested_date": "",
         "date_mismatch_days": null
+      }
+    },
+    {
+      "key": "valuation.hist_stats",
+      "kwargs": {
+        "symbol": "600519",
+        "metric": "pe",
+        "window": "3y"
+      },
+      "ec": 4.0,
+      "captured_at": "2026-12-17",
+      "shape_fp": "339139391b39",
+      "result": {
+        "ok": true,
+        "as_of": "2026-12-16",
+        "data": {
+          "avg": 22.437539267165462,
+          "count": 726,
+          "current": 23.03592200817318,
+          "max": 30.79008320508494,
+          "median": 21.765416438748296,
+          "min": 17.661621153011183,
+          "pct": 0.68,
+          "series": [
+            {
+              "date": "2026-12-09",
+              "value": 23.172553347015068
+            },
+            {
+              "date": "2026-12-10",
+              "value": 23.210895326289183
+            },
+            {
+              "date": "2026-12-11",
+              "value": 23.461639698684987
+            },
+            {
+              "date": "2026-12-14",
+              "value": 23.428166542175838
+            },
+            {
+              "date": "2026-12-15",
+              "value": 23.202983489296113
+            },
+            {
+              "date": "2026-12-16",
+              "value": 23.03592200817318
+            }
+          ]
+        },
+        "meta": {
+          "metric": "pe",
+          "window": "3y"
+        }
+      }
+    },
+    {
+      "key": "screener.query",
+      "kwargs": {
+        "where": "$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15",
+        "order": "$BONUS_RATE_3Y_AVG_LAST",
+        "desc": true,
+        "limit": 10
+      },
+      "ec": 232.0,
+      "captured_at": "2026-12-17",
+      "shape_fp": "339139391b39",
+      "result": {
+        "ok": true,
+        "as_of": "",
+        "data": {
+          "count": 106,
+          "rows": [
+            {
+              "symbol": "002582",
+              "name": "好想你",
+              "$BONUS_RATE_3Y_AVG_LAST": 0.10614182601685,
+              "$ROE_TTM_LAST": 0.5078436373865618
+            },
+            {
+              "symbol": "603551",
+              "name": "奥普科技",
+              "$BONUS_RATE_3Y_AVG_LAST": 0.09897571827895962,
+              "$ROE_TTM_LAST": 0.18415045531483448
+            },
+            {
+              "symbol": "603519",
+              "name": "立霸股份",
+              "$BONUS_RATE_3Y_AVG_LAST": 0.0945156325995062,
+              "$ROE_TTM_LAST": 0.15618822497941576
+            },
+            {
+              "symbol": "603565",
+              "name": "中谷物流",
+              "$BONUS_RATE_3Y_AVG_LAST": 0.0887057925624703,
+              "$ROE_TTM_LAST": 0.23218229941986074
+            },
+            {
+              "symbol": "300770",
+              "name": "新媒股份",
+              "$BONUS_RATE_3Y_AVG_LAST": 0.08547812440544948,
+              "$ROE_TTM_LAST": 0.16239935627897475
+            },
+            {
+              "symbol": "301004",
+              "name": "嘉益股份",
+              "$BONUS_RATE_3Y_AVG_LAST": 0.07886545884686814,
+              "$ROE_TTM_LAST": 0.1749476553846981
+            }
+          ]
+        },
+        "meta": {}
       }
     }
   ]

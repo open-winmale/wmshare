@@ -81,7 +81,7 @@ FULL_PARTS = [
 # 穿上一档 755K；4.27.0 coverage_start 另有 +7 接口的覆盖起点说明。两批合并后
 # 按先例提预算至 770K、硬顶 772K（须 <774K，见 tests/test_llms_budget.py），
 # 守护语义不变（不内联 INDICATORS 全文）。
-FULL_SIZE_BUDGET = 775_000  # bytes（UTF-8）；硬顶随提额同步（…724K→732K：分部多期；732K→745K：分钟/Tick；745K→747K：4.24.2 锚点/门禁；747K→755K：rptdom 公开化；755K→760K：4.27.0 coverage_start；760K→770K：4.26.2 toplist 席位两面；770K→775K：4.29.0 融资三面+重大事件，实测 770,685）
+FULL_SIZE_BUDGET = 778_000  # bytes（UTF-8）；硬顶随提额同步（…775K→778K：D-2 锚点批组合面字段表——screener/hist_stats 信封表、segments.coverage/intl 预测 8 键行表、window_stats 窗口回显表，实测 ≈777.3K，2026-12-17；并发批另提 780K 随其批落）
 
 API_APPENDIX_HEADING = "## 附录：全量底层函数目录"
 

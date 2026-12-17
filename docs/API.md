@@ -523,7 +523,14 @@ cli.indicator.history("600519", codes=["$PE_TTM", "$ROE_TTM"])
 | `metric` | string | 否 | `'pe'` | "pe" / "pb" / "ps" / "pr" |
 | `window` | string | 否 | `'3y'` | "6m" / "1y" / "2y" / "3y" / "5y" / "10y"（引擎按日历月回溯，深度受标的上市时长限制；实际可得序列长度以返回 count/series 为准） |
 
-**输出**：MAP · {avg, current, median, min, max, pct, count, series:[unix秒,值]}（窗口上限 3 年）
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `ok` | bool | 是否命中 |
+| `as_of` | string | 数据截止日 |
+| `data` | object | 窗口统计（avg/median/min/max/current/pct/count + series） |
+| `meta` | object | 查询元数据 |
 
 **示例**
 
@@ -788,7 +795,7 @@ cli.dividend.dps("600519")
 
 #### `cli.dividend.window_stats` — 窗口分红统计
 
-窗口统计（单次请求）：{"dps": 每股股利合计(元/股), "total": 总分红(元), "count": 次数}。
+窗口统计（单次请求）：{"dps", "total", "count", "window", "from_date", "as_of"}。
 
 **适用场景**
 
@@ -805,7 +812,16 @@ cli.dividend.dps("600519")
 | `symbol` | string | 是 | — | 6 位 A 股裸码（自动归一前缀/后缀） |
 | `window` | string | 否 | `'3y'` | 窗口字符串，如 "3y"/"5y" |
 
-**输出**：MAP · {dps: 每股股利合计(元/股), total: 总分红(元), count: 次数}（按除权日计、截至今天）
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `dps` | float | 窗口内每股股利合计（元/股） |
+| `total` | float | 窗口内分红总额（元） |
+| `count` | int | 分红次数（次，SDK 按除权日统计） |
+| `window` | string | 统计窗口（入参回显，如 3y） |
+| `from_date` | string | 窗口起点（今日−窗口） |
+| `as_of` | string | 数据截止日（窗口右端=今日） |
 
 **示例**
 
@@ -1583,10 +1599,13 @@ cli.segments.snapshot("600519")
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `income` | bool? | 主营 |
-| `region` | bool? | 地区 |
-| `product` | bool? | 产品 |
-| `business` | bool? | 业务 |
+| `symbol` | string | 证券代码 |
+| `has_income` | bool | 是否有分部收入 |
+| `has_region` | bool | 是否有分部地区 |
+| `has_products` | bool | 是否有分部产品 |
+| `has_business` | bool | 是否有分部业务 |
+| `report_sas` | int | 最新报告期 SAS 键 |
+| `goods_sas` | int | 商品维报告期 SAS 键 |
 
 **示例**
 
@@ -5225,7 +5244,14 @@ cli.screener.screen_volume_spike("600519", min_ratio=1.5)
 | `fields` | array | 否 | `None` | 额外返回列（$码 列表）；传了就用它替代默认列集合 |
 | `idx` | string | 否 | `None` | 服务端索引键（高级；默认不传 = 当前市场最新查询索引） |
 
-**输出**：MAP · 信封 {ok, as_of: serving 报价日 YYYY-MM-DD, data: {count: 全市场命中数（不受 limit 截断）, rows: [{symbol, name, $码: 值}]}}
+**输出字段**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `ok` | bool | 是否命中索引 |
+| `as_of` | string | serving 报价日（数据截止日） |
+| `data` | object | 命中结果（count + rows，行键随 where 的 $码） |
+| `meta` | object | 查询元数据 |
 
 **示例**
 
@@ -11807,14 +11833,14 @@ cli.intl.query_org_rating("00700", limit=10)
 
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
-| `fiscal_year` | int | — | — | 财政年度 |
-| `currency` | string? | — | — | 披露币种（CNY/HKD/USD…） |
-| `net_profit` | float? | — | [-1e+06, 1e+06] | 纯利（百万披露币，见 currency） |
-| `eps` | float? | — | [-10000, 10000] | 每股盈利（分/仙，披露币） |
-| `dps` | float? | — | [0, 10000] | 每股派息（分/仙，披露币） |
-| `nav` | float? | — | [-10000, 10000] | 每股资产净值（披露币） |
-| `high` | float? | — | [-1e+06, 1e+06] | 纯利一致预期最高（百万披露币） |
-| `low` | float? | — | [-1e+06, 1e+06] | 纯利一致预期最低（百万披露币） |
+| `fiscal_year` | int | — | — | 财政年度（行时间坐标，降序） |
+| `currency` | string | — | — | 披露币种（HKD/USD 等） |
+| `net_profit` | float | — | [-1e+06, 1e+06] | 归母净利润（披露币种） |
+| `eps` | float | — | [-10000, 10000] | 每股盈利（披露币种/股） |
+| `dps` | float | — | [0, 10000] | 每股派息（披露币种/股） |
+| `nav` | float? | — | [-10000, 10000] | 每股资产净值（披露币种/股） |
+| `high` | float | — | [-1e+06, 1e+06] | 预测最高价（披露币种） |
+| `low` | float | — | [-1e+06, 1e+06] | 预测最低价（披露币种） |
 
 **示例**
 
@@ -12866,7 +12892,7 @@ A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位
 |---|---|---|---|---|---|---|
 | `segments.snapshot` | 经营分部截面快照 | 原始数据 | L0 | `sym:string` · `opts:object?` — {source: clean\|raw} | MAP · 快照 {overview, income, region, product, business, coverage} | 量级界 `tr`、`cost`、`margin`、`ratio`、`pct`、`yoy` | 例：`cli.call("segments.snapshot", sym='600519', opts={})`
 | `segments.collection` | 经营分部两源合集 | 原始数据 | L0 | `sym:string` · `opts:object?` — {limit: clean 每维截断（默认 8 上限 30）, years: rptdom 多期年份 ARR（缺省最新一期）} | MAP · {symbol, rows, sources, completeness, note} | — | 例：`cli.call("segments.collection", sym='600519')`
-| `segments.coverage` | 分部披露覆盖度 | 原始数据 | L0 | `sym:string` | MAP · 各维是否有数据（has_income/has_region/has_products/has_business） | — | 例：`cli.call("segments.coverage", sym='600519')`
+| `segments.coverage` | 分部披露覆盖度 | 原始数据 | L0 | `sym:string` | MAP · 覆盖度预检（8 键：symbol/四维 has_* 布尔 + 清洗口径期次锚） | — | 例：`cli.call("segments.coverage", sym='600519')`
 | `segments.list_sas` | 可用报告期 | 原始数据 | L0 | `sym:string` | MAP · {clean_last, clean_last_q4} 清洗口径锚点报告期 | — | 例：`cli.call("segments.list_sas", sym='600519')`
 | `segments.history` | 分部多期序列 | 原始数据 | L0 | `sym:string` — 6 位裸码 · `dim:string="business"` — 维度：business 业务线 / products 分产品 / region 分地区（per_stock 明细） · `n:int=11` — 最近 N 期（1–28；years 显式时忽略） · `years:array?` — 显式年份列表（如 [2023, 2024, 2025]），给定时忽略 n · `sampling:string="annual"` — annual 仅年报（Q4）/ quarter 全部采样点 · `limit:int=200` — 每期行数帽（1–2000；按期截断，不撕裂业务块） | ARR · 分部多期行（period 升序、期内收入降序；nil 不出行、不补 0） | 量级界 `tr`、`cost`、`margin`、`ratio`、`total` | 例：`cli.call("segments.history", sym='600519', dim='business', n=11, years=[], sampling='annual', limit=200)`
 | `segments.fmt_maps` | 分部行规范化 | 原始数据 | L1 | `rows:array` — 分部行列表 | ARR · 规范化分部行 | — |
@@ -13290,7 +13316,7 @@ A 股机构调研/业绩说明会统计（上游数据服务，raw 直读）。 
 | `intl.query_shareholders` | 港股主要股东 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 股东行；字段 holder_name:string（股东名称） / hold_identity:string?（权益身份） / report_date:string?（报告期） / notice_date:string?（申报日期） / total_shares:float?（总股本（股）） / shares_type:string?（股份类型） / equity_type:string?（权益类型） / total_shares_ratio:float?（占总股本比（小数）） | 量级界 `total_shares_ratio` | 例：`cli.call("intl.query_shareholders", sym='00700', limit=20)`
 | `intl.query_org_rating` | 港股机构评级 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 评级行；字段 publish_date:string（发布日期） / org_name:string（券商机构） / rating_name:string?（评级） / target_price:float?（目标价（港元）） / pre_rating_name:string?（前次评级） / pre_target_price:float?（前次目标价） | — | 例：`cli.call("intl.query_org_rating", sym='00700', limit=20)`
 | `intl.hk_hold` | 港股通（南向）持股 | 原始数据 | L0 | `sym:string` — 港股 5 位码（00700） · `limit:int=40` — 交易日数（1~500，最新在前） | ARR · 南向持股行（date 降序；vol=股、ratio=小数） | 量级界 `ratio` | 例：`cli.call("intl.hk_hold", sym='00700', limit=20)`
-| `intl.query_profit_forecast` | 港股盈利预测 | 原始数据 | L0 | `sym:string` — 港股代码（00700 / 09988） · `limit:int=20` — 条数（按财政年度降序） | ARR · 一致预期盈利预测汇总窄行（8 列：财政年度/币种/纯利/每股盈利/每股派息/每股资产净值/最高/最低）；字段 fiscal_year:int（财政年度） / currency:string?（披露币种（CNY/HKD/USD…）） / net_profit:float?（纯利（百万披露币，见 currency）） / eps:float?（每股盈利（分/仙，披露币）） / dps:float?（每股派息（分/仙，披露币）） / nav:float?（每股资产净值（披露币）） / high:float?（纯利一致预期最高（百万披露币）） / low:float?（纯利一致预期最低（百万披露币）） | 量级界 `net_profit`、`eps`、`dps`、`nav`、`high`、`low` | 例：`cli.call("intl.query_profit_forecast", sym='00700', limit=20)`
+| `intl.query_profit_forecast` | 港股盈利预测 | 原始数据 | L0 | `sym:string` — 港股代码（00700 / 09988） · `limit:int=20` — 条数（按财政年度降序） | ARR · 一致预期盈利预测汇总窄行（8 列：财政年度/币种/纯利/每股盈利/每股派息/每股资产净值/最高/最低）；字段 fiscal_year:int（财政年度（行时间坐标，降序）） / currency:string（披露币种（HKD/USD 等）） / net_profit:float（归母净利润（披露币种）） / eps:float（每股盈利（披露币种/股）） / dps:float（每股派息（披露币种/股）） / nav:float?（每股资产净值（披露币种/股）） / high:float（预测最高价（披露币种）） / low:float（预测最低价（披露币种）） | 量级界 `net_profit`、`eps`、`dps`、`nav`、`high`、`low` | 例：`cli.call("intl.query_profit_forecast", sym='00700', limit=20)`
 | `intl.query_profit_forecast_detail` | 港股盈利预测明细 | 原始数据 | L0 | `sym:string` — 港股代码（00700 / 09988） · `limit:int=20` — 条数（按更新日期降序） | ARR · 分券商盈利预测明细窄行（10 列：发布日/证券商/财政年度/币种/纯利/每股盈利/每股派息/评级/目标价/目标价币种）；字段 publish_date:string?（更新日期（YYYY-MM-DD）） / org_name:string（券商机构） / fiscal_year:int（财政年度） / currency:string?（披露币种（CNY/HKD/USD…）） / net_profit:float?（纯利（百万披露币，见 currency）） / eps:float?（每股盈利（分/仙，披露币）） / dps:float?（每股派息（分/仙，披露币）） / rating_name:string?（评级） / target_price:float?（目标价（见 target_price_currency）） / target_price_currency:string?（目标价币种（HKD）） | 量级界 `net_profit`、`eps`、`dps`、`target_price` | 例：`cli.call("intl.query_profit_forecast_detail", sym='00700', limit=20)`
 | `intl.query_profit_forecast_detail_filtered` | 港股盈利预测明细（按需筛选） | 原始数据 | L0 | `sym:string` — 港股代码（00700 / 09988） · `fiscal_year:int=0` — 财政年度过滤（0=全部，如 2026） · `org_name:string=""` — 券商名子串过滤（空=全部，如 美银） · `begin:string=""` — 更新日期起（含，YYYY-MM-DD） · `end:string=""` — 更新日期止（含，YYYY-MM-DD） · `limit:int=20` — 条数（按更新日期降序） | ARR · 按财年/券商/日期窗按需筛选的港股分券商盈利预测明细窄行（10 列）；字段 publish_date:string?（更新日期（YYYY-MM-DD）） / org_name:string（券商机构） / fiscal_year:int（财政年度） / currency:string?（披露币种（CNY/HKD/USD…）） / net_profit:float?（纯利（百万披露币，见 currency）） / eps:float?（每股盈利（分/仙，披露币）） / dps:float?（每股派息（分/仙，披露币）） / rating_name:string?（评级） / target_price:float?（目标价（见 target_price_currency）） / target_price_currency:string?（目标价币种（HKD）） | 量级界 `net_profit`、`eps`、`dps`、`target_price` | 例：`cli.call("intl.query_profit_forecast_detail_filtered", sym='00700', fiscal_year=2026, org_name='', begin='2026-10-01', end='', limit=40)`
 | `intl.query_sellshort` | 港美沽空 | 原始数据 | L0 | `sym:string` — 港股 5 位码（00700）或美股 ticker（AAPL） · `limit:int=20` — 条数（最新在前） | ARR · 港股日频卖空成交（7 列：trade_date/short_vol/short_amt/short_avg_price/total_amt/short_to_tot_rate/cur_price）或美股双周未平仓空头（3 列：settle_date/short_selling_shares/cover_days）；字段 trade_date:string?（交易日期（港股）） / short_vol:float?（沽空股数（股，港股）） / short_amt:float?（沽空金额（港元，港股）） / short_avg_price:float?（沽空均价（港元，港股）） / total_amt:float?（总成交额（港元，港股）） / short_to_tot_rate:float?（沽空占成交比（小数，港股）） / cur_price:float?（股价（港元，港股）） / settle_date:string?（结算日期（美股）） / short_selling_shares:float?（未平仓做空股数（股，美股）） / cover_days:float?（回补天数（美股）） | 量级界 `short_to_tot_rate`、`short_vol`、`short_amt`、`total_amt` | 例：`cli.call("intl.query_sellshort", sym='00700', limit=20)`

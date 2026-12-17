@@ -221,7 +221,19 @@ functions:
     layer: L0
     params:
       - {name: sym, type: string, required: true}
-    returns: {desc: 'MAP · 各维是否有数据（has_income/has_region/has_products/has_business）'}
+    returns:
+      desc: 'MAP · 覆盖度预检（8 键：symbol/四维 has_* 布尔 + 清洗口径期次锚）'
+      shape:
+        kind: object
+        cn: 覆盖度预检
+        fields:
+          - {name: symbol, type: string, cn: 证券代码}
+          - {name: has_income, type: bool, cn: 是否有分部收入}
+          - {name: has_region, type: bool, cn: 是否有分部地区}
+          - {name: has_products, type: bool, cn: 是否有分部产品}
+          - {name: has_business, type: bool, cn: 是否有分部业务}
+          - {name: report_sas, type: int, cn: 最新报告期 SAS 键}
+          - {name: goods_sas, type: int, cn: 商品维报告期 SAS 键}
     example: 'segments.coverage("600519")'
   - name: segments.list_sas
     when_to_use:

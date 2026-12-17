@@ -50,7 +50,7 @@
     "samples_provenance": {
       "captured_at": "2026-12-17",
       "credentials": "maintainer",
-      "total_ec": 5665062.0,
+      "total_ec": 5665298.0,
       "ok": 294,
       "total": 294,
       "sandbox_blocked": 0
@@ -4107,28 +4107,46 @@
             "desc": null,
             "fields": [
               {
-                "name": "income",
-                "type": "bool",
+                "name": "symbol",
+                "type": "string",
                 "unit": null,
-                "desc": "主营"
+                "desc": "证券代码"
               },
               {
-                "name": "region",
+                "name": "has_income",
                 "type": "bool",
                 "unit": null,
-                "desc": "地区"
+                "desc": "是否有分部收入"
               },
               {
-                "name": "product",
+                "name": "has_region",
                 "type": "bool",
                 "unit": null,
-                "desc": "产品"
+                "desc": "是否有分部地区"
               },
               {
-                "name": "business",
+                "name": "has_products",
                 "type": "bool",
                 "unit": null,
-                "desc": "业务"
+                "desc": "是否有分部产品"
+              },
+              {
+                "name": "has_business",
+                "type": "bool",
+                "unit": null,
+                "desc": "是否有分部业务"
+              },
+              {
+                "name": "report_sas",
+                "type": "int",
+                "unit": null,
+                "desc": "最新报告期 SAS 键"
+              },
+              {
+                "name": "goods_sas",
+                "type": "int",
+                "unit": null,
+                "desc": "商品维报告期 SAS 键"
               }
             ]
           },
@@ -4882,7 +4900,32 @@
           "returns": {
             "kind": "object",
             "desc": "{avg, current, median, min, max, pct, count, series:[unix秒,值]}（窗口上限 3 年）",
-            "fields": []
+            "fields": [
+              {
+                "name": "ok",
+                "type": "bool",
+                "unit": null,
+                "desc": "是否命中"
+              },
+              {
+                "name": "as_of",
+                "type": "string",
+                "unit": null,
+                "desc": "数据截止日"
+              },
+              {
+                "name": "data",
+                "type": "object",
+                "unit": null,
+                "desc": "窗口统计（avg/median/min/max/current/pct/count + series）"
+              },
+              {
+                "name": "meta",
+                "type": "object",
+                "unit": null,
+                "desc": "查询元数据"
+              }
+            ]
           },
           "notes": [],
           "when_to_use": [
@@ -4921,43 +4964,43 @@
               "window": "3y"
             },
             "ec": 4.0,
-            "captured_at": "2026-12-09",
-            "shape_fp": "683bbab06c79",
+            "captured_at": "2026-12-17",
+            "shape_fp": "339139391b39",
             "result": {
               "ok": true,
-              "as_of": "2026-12-08",
+              "as_of": "2026-12-16",
               "data": {
-                "avg": 22.479248824618683,
-                "count": 725,
-                "current": 22.853036853064104,
+                "avg": 22.437539267165462,
+                "count": 726,
+                "current": 23.03592200817318,
                 "max": 30.79008320508494,
-                "median": 21.74821152256647,
+                "median": 21.765416438748296,
                 "min": 17.661621153011183,
-                "pct": 0.6629834254143646,
+                "pct": 0.68,
                 "series": [
                   {
-                    "date": "2026-12-01",
-                    "value": 22.53443326338157
+                    "date": "2026-12-09",
+                    "value": 23.172553347015068
                   },
                   {
-                    "date": "2026-12-02",
-                    "value": 22.545388114602748
+                    "date": "2026-12-10",
+                    "value": 23.210895326289183
                   },
                   {
-                    "date": "2026-12-03",
-                    "value": 22.59438064367523
+                    "date": "2026-12-11",
+                    "value": 23.461639698684987
                   },
                   {
-                    "date": "2026-12-04",
-                    "value": 23.020402635609848
+                    "date": "2026-12-14",
+                    "value": 23.428166542175838
                   },
                   {
-                    "date": "2026-12-07",
-                    "value": 23.322878249883427
+                    "date": "2026-12-15",
+                    "value": 23.202983489296113
                   },
                   {
-                    "date": "2026-12-08",
-                    "value": 22.853036853064104
+                    "date": "2026-12-16",
+                    "value": 23.03592200817318
                   }
                 ]
               },
@@ -6028,7 +6071,7 @@
           "cn": "窗口分红统计",
           "composite": false,
           "group": "分红派息",
-          "desc": "窗口统计（单次请求）：{\"dps\": 每股股利合计(元/股), \"total\": 总分红(元), \"count\": 次数}。",
+          "desc": "窗口统计（单次请求）：{\"dps\", \"total\", \"count\", \"window\", \"from_date\", \"as_of\"}。",
           "params": [
             {
               "name": "symbol",
@@ -6046,12 +6089,49 @@
             }
           ],
           "intro": [
-            "窗口按**除权日**计、截至今天；命名窗口仅支持 7d/1m/3m/6m/1y/3y/5y（最大 5 年） 或正整数天数。count 由 SDK 从规范化历史行统计——上游 count 聚合存在缺陷 （同窗口 sum 正常、count 恒 0），故不经上游 count。"
+            "窗口按**除权日**计、截至今天；命名窗口仅支持 7d/1m/3m/6m/1y/3y/5y（最大 5 年） 或正整数天数。count 由 SDK 从规范化历史行统计——上游 count 聚合存在缺陷 （同窗口 sum 正常、count 恒 0），故不经上游 count。 `window`/`from_date`/`as_of` 为窗口回显（2026-12-17：window=入参回显、 from_date=窗口起点（今日−窗口）、as_of=数据截止日（窗口右端=今日，含今日 除权））——调用方不复算窗口也能对账。"
           ],
           "returns": {
             "kind": "object",
             "desc": "{dps: 每股股利合计(元/股), total: 总分红(元), count: 次数}（按除权日计、截至今天）",
-            "fields": []
+            "fields": [
+              {
+                "name": "dps",
+                "type": "float",
+                "unit": null,
+                "desc": "窗口内每股股利合计（元/股）"
+              },
+              {
+                "name": "total",
+                "type": "float",
+                "unit": null,
+                "desc": "窗口内分红总额（元）"
+              },
+              {
+                "name": "count",
+                "type": "int",
+                "unit": null,
+                "desc": "分红次数（次，SDK 按除权日统计）"
+              },
+              {
+                "name": "window",
+                "type": "string",
+                "unit": null,
+                "desc": "统计窗口（入参回显，如 3y）"
+              },
+              {
+                "name": "from_date",
+                "type": "string",
+                "unit": null,
+                "desc": "窗口起点（今日−窗口）"
+              },
+              {
+                "name": "as_of",
+                "type": "string",
+                "unit": null,
+                "desc": "数据截止日（窗口右端=今日）"
+              }
+            ]
           },
           "notes": [],
           "when_to_use": [
@@ -22164,7 +22244,32 @@
           "returns": {
             "kind": "object",
             "desc": "信封 {ok, as_of: serving 报价日 YYYY-MM-DD, data: {count: 全市场命中数（不受 limit 截断）, rows: [{symbol, name, $码: 值}]}}",
-            "fields": []
+            "fields": [
+              {
+                "name": "ok",
+                "type": "bool",
+                "unit": null,
+                "desc": "是否命中索引"
+              },
+              {
+                "name": "as_of",
+                "type": "string",
+                "unit": null,
+                "desc": "serving 报价日（数据截止日）"
+              },
+              {
+                "name": "data",
+                "type": "object",
+                "unit": null,
+                "desc": "命中结果（count + rows，行键随 where 的 $码）"
+              },
+              {
+                "name": "meta",
+                "type": "object",
+                "unit": null,
+                "desc": "查询元数据"
+              }
+            ]
           },
           "notes": [],
           "when_to_use": [
@@ -22414,21 +22519,15 @@
               "desc": true,
               "limit": 10
             },
-            "ec": 230.0,
-            "captured_at": "2026-12-08",
-            "shape_fp": "683bbab06c79",
+            "ec": 232.0,
+            "captured_at": "2026-12-17",
+            "shape_fp": "339139391b39",
             "result": {
               "ok": true,
-              "as_of": "2026-12-08",
+              "as_of": "",
               "data": {
-                "count": 109,
+                "count": 106,
                 "rows": [
-                  {
-                    "symbol": "603519",
-                    "name": "立霸股份",
-                    "$BONUS_RATE_3Y_AVG_LAST": 0.11410043479300404,
-                    "$ROE_TTM_LAST": 0.15618822497941576
-                  },
                   {
                     "symbol": "002582",
                     "name": "好想你",
@@ -22438,26 +22537,32 @@
                   {
                     "symbol": "603551",
                     "name": "奥普科技",
-                    "$BONUS_RATE_3Y_AVG_LAST": 0.09574350495816376,
+                    "$BONUS_RATE_3Y_AVG_LAST": 0.09897571827895962,
                     "$ROE_TTM_LAST": 0.18415045531483448
                   },
                   {
-                    "symbol": "300770",
-                    "name": "新媒股份",
-                    "$BONUS_RATE_3Y_AVG_LAST": 0.08232184744965193,
-                    "$ROE_TTM_LAST": 0.16239935627897475
-                  },
-                  {
-                    "symbol": "000651",
-                    "name": "格力电器",
-                    "$BONUS_RATE_3Y_AVG_LAST": 0.07294961401683309,
-                    "$ROE_TTM_LAST": 0.16829278514641852
+                    "symbol": "603519",
+                    "name": "立霸股份",
+                    "$BONUS_RATE_3Y_AVG_LAST": 0.0945156325995062,
+                    "$ROE_TTM_LAST": 0.15618822497941576
                   },
                   {
                     "symbol": "603565",
                     "name": "中谷物流",
-                    "$BONUS_RATE_3Y_AVG_LAST": 0.07284240956829596,
+                    "$BONUS_RATE_3Y_AVG_LAST": 0.0887057925624703,
                     "$ROE_TTM_LAST": 0.23218229941986074
+                  },
+                  {
+                    "symbol": "300770",
+                    "name": "新媒股份",
+                    "$BONUS_RATE_3Y_AVG_LAST": 0.08547812440544948,
+                    "$ROE_TTM_LAST": 0.16239935627897475
+                  },
+                  {
+                    "symbol": "301004",
+                    "name": "嘉益股份",
+                    "$BONUS_RATE_3Y_AVG_LAST": 0.07886545884686814,
+                    "$ROE_TTM_LAST": 0.1749476553846981
                   }
                 ]
               },
@@ -56173,49 +56278,49 @@
                 "name": "fiscal_year",
                 "type": "int",
                 "unit": null,
-                "desc": "财政年度"
+                "desc": "财政年度（行时间坐标，降序）"
               },
               {
                 "name": "currency",
                 "type": "string",
                 "unit": null,
-                "desc": "披露币种（CNY/HKD/USD…）"
+                "desc": "披露币种（HKD/USD 等）"
               },
               {
                 "name": "net_profit",
                 "type": "float",
                 "unit": null,
-                "desc": "纯利（百万披露币，见 currency）"
+                "desc": "归母净利润（披露币种）"
               },
               {
                 "name": "eps",
                 "type": "float",
                 "unit": null,
-                "desc": "每股盈利（分/仙，披露币）"
+                "desc": "每股盈利（披露币种/股）"
               },
               {
                 "name": "dps",
                 "type": "float",
                 "unit": null,
-                "desc": "每股派息（分/仙，披露币）"
+                "desc": "每股派息（披露币种/股）"
               },
               {
                 "name": "nav",
                 "type": "float",
                 "unit": null,
-                "desc": "每股资产净值（披露币）"
+                "desc": "每股资产净值（披露币种/股）"
               },
               {
                 "name": "high",
                 "type": "float",
                 "unit": null,
-                "desc": "纯利一致预期最高（百万披露币）"
+                "desc": "预测最高价（披露币种）"
               },
               {
                 "name": "low",
                 "type": "float",
                 "unit": null,
-                "desc": "纯利一致预期最低（百万披露币）"
+                "desc": "预测最低价（披露币种）"
               }
             ]
           },
