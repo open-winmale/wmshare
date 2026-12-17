@@ -93,14 +93,15 @@ def test_daily_basic_replay_envelope():
     cli = replay_client()
     env = cli.valuation.daily_basic("600519", begin="2026-01-01", end="2026-03-31")
     assert env["ok"] is True and env["as_of"] == "2026-12-01"
-    dates = [(r["date"], r["field"]) for r in env["data"]]
+    rows = env["data"].to_dict("records")
+    dates = [(r["date"], r["field"]) for r in rows]
     assert dates == sorted(dates)
-    assert env["meta"]["count"] == len(env["data"]) > 0
+    assert env["meta"]["count"] == len(rows) > 0
     assert env["meta"]["window"]["truncated"] is False
 
     sub = cli.valuation.daily_basic("600519", begin="2026-01-01", end="2026-03-31",
                                     fields="total_mv")
-    assert {r["field"] for r in sub["data"]} == {"total_mv"}
+    assert {r["field"] for r in sub["data"].to_dict("records")} == {"total_mv"}
     assert sub["meta"]["fields"] == ["total_mv"]
     with pytest.raises(UsageError) as ei:
         cli.valuation.daily_basic("600519", fields="not_a_field")

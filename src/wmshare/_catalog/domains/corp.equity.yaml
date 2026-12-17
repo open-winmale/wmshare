@@ -1,5 +1,5 @@
 id: corp.equity
-version: 2.6.0
+version: 2.6.1
 cn: 股东与股本
 kind: raw
 category: reference
@@ -92,6 +92,7 @@ functions:
     cn: 股东户数历史序列
     kind: raw
     layer: L0
+    coverage_start: {date: "2001-12-31", note: "600519 实测 108 期，2001-12-31 起（单票可用起点随披露史）"}
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码或带 .SH/.SZ/.BJ 后缀}
       - {name: limit, type: int, required: false, default: 40, desc: 最近 N 期（40 期≈10 年；上限 500）}

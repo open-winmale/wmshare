@@ -1,0 +1,217 @@
+"""返回形态契约门禁：信封内行表统一 DataFrame + 路径类型断言 + 完整性扫描。
+
+规则见 docs/INTERFACE_SPEC.md §2.3：
+  - 统一信封顶层恒为 {ok, as_of, data, meta}；
+  - 信封内行表/长表字段（data / data.rows / data.series / data.points /
+    data.deals / data.events / data.items / data.holdings …）恒为 DataFrame；
+  - 结构化嵌套子对象（score / monthly / yearly / quotes 映射）保持 dict/list。
+"""
+from __future__ import annotations
+
+import copy
+import inspect
+
+import pandas as pd
+import pytest
+
+from wmshare.api import COMPOSITE_METHODS, FRIENDLY_INDEX, FRIENDLY_NAMESPACES
+from wmshare.catalog import load
+from wmshare.client import Client
+
+
+class FakeSession:
+    def __init__(self, result=None):
+        self.calls = []
+        self.eval_result = {"ok": True} if result is None else result
+
+    def post(self, url, json=None, data=None, headers=None, timeout=None):
+        self.calls.append({"url": url, "json": copy.deepcopy(json)})
+        outer = self
+
+        class R:
+            status_code = 200
+            text = "{}"
+
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                if url.endswith("/v1/oauth/token"):
+                    return {"data": {"access_token": "tok", "expires_in": 3600}}
+                return {"success": True,
+                        "data": {"result": copy.deepcopy(outer.eval_result)}}
+
+        return R()
+
+
+def _client(result=None):
+    return Client(base_url="https://t.example", client_id="i", client_secret="s",
+                  catalog=load(), session=FakeSession(result))
+
+
+def _assert_envelope(env):
+    assert isinstance(env, dict)
+    assert {"ok", "as_of", "data", "meta"} <= set(env)
+    assert isinstance(env["ok"], bool)
+    assert isinstance(env["as_of"], str)
+    assert isinstance(env["meta"], dict)
+
+
+# ---------------------------------------------------------------- dividend
+def test_dividend_row_tables_are_dataframes():
+    c = _client({"ok": True, "asof": "2026-01-05",
+                 "rows": [{"symbol": "600519", "score": {"total": 80}}]})
+    env = c.dividend.rating()
+    _assert_envelope(env)
+    assert isinstance(env["data"]["rows"], pd.DataFrame)
+    assert env["data"]["rows"].iloc[0]["symbol"] == "600519"
+    assert isinstance(env["data"]["rows"].iloc[0]["score"], dict)
+
+    all_env = c.dividend.rating_all()
+    assert isinstance(all_env["rows"], pd.DataFrame)
+    assert all_env["as_of"] == "2026-01-05"
+
+    c = _client({"ok": True, "count": 1,
+                 "items": [{"symbol": "600519", "score": {"total": 80},
+                            "floor_explain": {}, "rank": {}}]})
+    env = c.dividend.diagnose(["600519"])
+    _assert_envelope(env)
+    assert isinstance(env["data"]["items"], pd.DataFrame)
+
+    c = _client({"ok": True, "count": 1,
+                 "events": [{"announce_date": "2026-01-02", "symbol": "600519"}],
+                 "stocks": {"600519": {"name": "贵州茅台"}}})
+    env = c.dividend.calendar()
+    _assert_envelope(env)
+    assert isinstance(env["data"]["events"], pd.DataFrame)
+    assert isinstance(env["data"]["stocks"], dict)
+
+    c = _client({"ok": True, "count": 1, "years": 10, "mode": "single",
+                 "items": [{"symbol": "600519", "end_date": "2026-01-02",
+                            "monthly": [{"m": "2025-12", "ret": 0.01}],
+                            "yearly": []}]})
+    env = c.dividend.decomp(["600519"])
+    _assert_envelope(env)
+    assert isinstance(env["data"]["items"], pd.DataFrame)
+    assert isinstance(env["data"]["items"].iloc[0]["monthly"], list)
+
+
+def test_dividend_non_map_upstream_returns_failure_envelope():
+    c = _client(["not", "a", "map"])
+    for env in (c.dividend.rating(), c.dividend.calendar(),
+                c.dividend.diagnose(["600519"]), c.dividend.decomp(["600519"])):
+        _assert_envelope(env)
+        assert env["ok"] is False and env["data"] == {}
+
+
+# ---------------------------------------------------------------- etf
+def test_etf_inner_rows_are_dataframes():
+    c = _client({"ok": True, "view": "div", "n": 1,
+                 "rows": [{"ex_date": "2026-01-02", "amount": 0.05}]})
+    env = c.etf.div("510300")
+    _assert_envelope(env)
+    assert isinstance(env["data"]["rows"], pd.DataFrame)
+
+    c = _client({"ok": True, "view": "portfolio", "date": "2026-09-30",
+                 "holdings": [{"code": "600519", "ratio": 3.66}]})
+    env = c.etf.portfolio("510300")
+    assert isinstance(env["data"]["holdings"], pd.DataFrame)
+    assert env["data"]["holdings"].iloc[0]["ratio"] == pytest.approx(0.0366)
+
+    c = _client({"ok": True, "view": "card",
+                 "quote": {"close": 3.87, "percent": 1.0},
+                 "div": [{"ex_date": "2026-01-02", "amount": 0.05}],
+                 "portfolio": {"holdings": [{"code": "600519"}]},
+                 "freshness": {"nav_date": "20260102"}})
+    env = c.etf.card("510300")
+    assert isinstance(env["data"]["div"], pd.DataFrame)
+    assert isinstance(env["data"]["portfolio"]["holdings"], pd.DataFrame)
+    assert isinstance(env["data"]["quote"], dict)
+
+
+# ---------------------------------------------------------------- index / macro / workout
+def test_index_and_macro_series_always_dataframe():
+    c = _client({"series": [], "current": {}})
+    env = c.index.valuation("index.hs300")
+    assert isinstance(env["data"]["series"], pd.DataFrame)
+
+    c = _client({"ok": True, "asof": "2026-01-02",
+                 "base": [["2026-01-02", 10.0, 1.0], ["2026-01-01", 9.0, 1.0]],
+                 "med": [["2026-01-02", 10.0]], "pct": {}})
+    env = c.index.trend("index.hs300")
+    assert env["ok"] is True
+    assert isinstance(env["data"]["points"], pd.DataFrame)
+    assert isinstance(env["data"]["med"], pd.DataFrame)
+    assert list(env["data"]["points"]["date"]) == ["2026-01-01", "2026-01-02"]
+
+    c = _client({"frequency": "month", "periods": 0, "latest": None, "series": []})
+    env = c.macro.query("$CPI")
+    assert isinstance(env["data"]["series"], pd.DataFrame)
+
+    c = _client({"as_of": "2026-11-17", "deals": [{"deal": "a"}],
+                 "quotes": {"600001": 9.9}})
+    env = c.workout.board()
+    assert isinstance(env["data"]["deals"], pd.DataFrame)
+    assert isinstance(env["data"]["quotes"], dict)
+
+
+def test_members_history_failure_envelope_data_empty_dict():
+    c = _client(["not", "a", "map"])
+    env = c.index.members_history("index.hs300")
+    assert env["ok"] is False and env["data"] == {}
+
+
+def test_daily_basic_coverage_top_level_as_of():
+    c = _client({"ok": True, "as_of": "2026-01-02",
+                 "data": [{"date": "2026-01-02", "symbol": "600519",
+                           "field": "pe_ttm", "value": 12.5}],
+                 "meta": {"window": {"oldest_scanned": "2025-12-01",
+                                     "scan_days": 10, "scan_limit": 10,
+                                     "truncated": False}}})
+    env = c.valuation.daily_basic_coverage("600519")
+    _assert_envelope(env)
+    assert env["as_of"] == "2026-01-02"
+    assert env["data"]["as_of"] == "2026-01-02"
+    assert isinstance(c.valuation.daily_basic("600519")["data"], pd.DataFrame)
+
+
+# ---------------------------------------------------------------- 完整性扫描
+_ENVELOPE_METHODS = {
+    "board.highlow",
+    "dividend.calendar", "dividend.decomp", "dividend.diagnose",
+    "dividend.rating",
+    "index.members_history", "index.trend", "index.valuation",
+    "macro.query", "screener.query",
+    "valuation.daily_basic", "valuation.daily_basic_coverage",
+    "valuation.daily_basic_multi", "valuation.hist_stats",
+    "workout.board",
+}
+_ETF_VIEWS = {"etf.card", "etf.nav", "etf.share", "etf.div", "etf.portfolio",
+              "etf.profile", "etf.premium", "etf.asset", "etf.rank"}
+
+
+def _public_methods():
+    ids = ({(ns, m) for ns, m in
+            ((ns, m) for _, ns, m, _, _ in FRIENDLY_INDEX)}
+           | {(ns, m) for ns, names in COMPOSITE_METHODS.items() for m in names})
+    return sorted(ids)
+
+
+def test_envelope_method_surface_is_registered():
+    """任何公开方法源码出现 _envelope( 或走 _etf( 都必须在契约清单内。"""
+    found = set()
+    for ns, method in _public_methods():
+        cls = FRIENDLY_NAMESPACES.get(ns)
+        fn = getattr(cls, method, None) if cls else None
+        if fn is None:
+            continue
+        try:
+            src = inspect.getsource(fn)
+        except (OSError, TypeError):
+            continue
+        if "_envelope(" in src:
+            found.add(f"{ns}.{method}")
+        if "self._etf(" in src and method != "_etf":
+            found.add(f"{ns}.{method}")
+    expected = _ENVELOPE_METHODS | _ETF_VIEWS
+    assert found <= expected, f"未登记的信封/ETF 方法：{sorted(found - expected)}"

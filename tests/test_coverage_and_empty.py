@@ -74,7 +74,7 @@ def test_coverage_start_coverage_does_not_regress():
     新增接口请在自己的域 yaml 里声明；确实无稳定起点的用 {date: null, note: 理由}。
     """
     with_cov = [e["key"] for e in _pack_entries() if e.get("coverage_start")]
-    baseline = 7          # 4.27.0 首批：4 个池/序列面 + 停复牌 + 转股价台阶 + 新闻联播
+    baseline = 27         # 2026-12-17：coverage_start 证据补全（api_pack docs_visible 口径）
     assert len(with_cov) >= baseline, (
         f"coverage_start 声明数从基线 {baseline} 降到 {len(with_cov)}："
         f"{sorted(set(with_cov))}")

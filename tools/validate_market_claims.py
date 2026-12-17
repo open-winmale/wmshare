@@ -221,19 +221,46 @@ def collect(domains_dir: Path) -> dict[str, Any]:
             continue
         scanned += 1
         findings.extend(_scan_availability(doc))
+        d_markets = list(doc.get("markets") or [])
+        d_texts = _iter_text(doc.get("description") or "", "description")
+        d_texts += _iter_text(doc.get("cn") or "", "cn")
+        if d_markets:
+            findings.extend(_scan_cn_only_claims(str(doc.get("id") or path.stem),
+                                                d_markets, d_texts))
+            findings.extend(_scan_hkus_claims(str(doc.get("id") or path.stem),
+                                              d_markets, d_texts))
+        fn_union: set[str] = set()
         for fn in doc.get("functions") or []:
             if not isinstance(fn, dict) or not fn.get("name"):
                 continue
             name = fn["name"]
             markets = _markets_of(fn, doc)
-            # 只扫 params / returns 的描述文本；不扫 example（示例标的天然单一市场）
+            fn_union.update(markets)
+            # 扫 params / returns / boundary / notes / cn / when_to_use；
+            # 不扫 example（示例标的天然单一市场）
             texts = _iter_text(fn.get("params") or [], "params")
             texts += _iter_text(fn.get("returns") or {}, "returns")
             texts += [(p, t) for p, t in _iter_text(fn.get("boundary") or "", "boundary")]
             texts += [(p, t) for p, t in _iter_text(fn.get("notes") or [], "notes")]
+            texts += [(p, t) for p, t in _iter_text(fn.get("cn") or "", "cn")]
+            texts += [(p, t) for p, t in _iter_text(fn.get("when_to_use") or [], "when_to_use")]
             findings.extend(_scan_market_param(doc.get("id", ""), fn, markets))
             findings.extend(_scan_cn_only_claims(name, markets, texts))
             findings.extend(_scan_hkus_claims(name, markets, texts))
+        # 域级 markets 应等于子函数 markets 并集；超出并集需有显式组合面/门面说明
+        extra = [m for m in d_markets if m not in fn_union]
+        if extra and fn_union:
+            blob = " ".join(str(x) for x in (
+                [doc.get("description") or ""] + list(doc.get("notes") or [])))
+            if not re.search(r"组合面|门面", blob):
+                findings.append({
+                    "level": "ERROR",
+                    "domain": doc.get("id"),
+                    "markets": d_markets,
+                    "path": "markets",
+                    "reason": f"域 markets 含 {extra} 但无子函数覆盖，且 notes 未显式说明组合面/门面",
+                    "text": blob[:160],
+                })
     errors = [f for f in findings if f["level"] == "ERROR"]
     return {
         "domains_scanned": scanned,

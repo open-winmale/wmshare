@@ -753,7 +753,7 @@ def test_index_members_history_non_map_upstream_degrades_loud(cli):
     """上游返回非 MAP → 信封 ok=False（不抛、不冒充空表成功）。"""
     cli.session.eval_result = ["not", "a", "map"]
     out = cli.index.members_history("index.hs300")
-    assert out["ok"] is False and out["data"] == []
+    assert out["ok"] is False and out["data"] == {}
 
 
 def test_index_members_history_long_table_is_dataframe(cli):

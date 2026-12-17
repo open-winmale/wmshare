@@ -1297,9 +1297,9 @@ def test_valuation_daily_basic_live(cli):
     r = _call_or_xfail(
         lambda: cli.valuation.daily_basic("600519", begin="2026-09-01", end="2026-11-16",
                                           fields=["pe_ttm", "total_mv"]))
-    assert r.get("ok") is True and isinstance(r.get("data"), list)
+    assert r.get("ok") is True and hasattr(r.get("data"), "to_dict")
     assert r.get("as_of"), "缺 as_of（表内最新行日期）"
-    for row in r["data"]:
+    for row in r["data"].to_dict("records"):
         assert row["symbol"] == "600519" and row["field"] in ("pe_ttm", "total_mv")
         assert isinstance(row["value"], (int, float))
     # 2026-11-19 新增：meta.window 段暴露读窗口截断（BACKLOG 缺口闭环）
@@ -1307,7 +1307,7 @@ def test_valuation_daily_basic_live(cli):
     assert win.get("scan_limit"), "缺 meta.window.scan_limit"
     assert isinstance(win.get("truncated"), bool), "缺 meta.window.truncated"
     # 2026-11-24：服务端按日期降序返回，门面必须归一为 (date, field) 升序
-    pairs = [(row["date"], row["field"]) for row in r["data"]]
+    pairs = [(row["date"], row["field"]) for row in r["data"].to_dict("records")]
     assert pairs == sorted(pairs), "长表应按 (date, field) 升序"
 
 
@@ -1317,10 +1317,11 @@ def test_valuation_daily_basic_multi_live(cli):
         lambda: cli.valuation.daily_basic_multi(
             ["600519", "000001"], begin="2026-10-01", end="2026-11-16",
             fields=["pe_ttm"]))
-    assert r.get("ok") is True and isinstance(r.get("data"), list)
-    syms = {row["symbol"] for row in r["data"]}
+    assert r.get("ok") is True and hasattr(r.get("data"), "to_dict")
+    rows = r["data"].to_dict("records")
+    syms = {row["symbol"] for row in rows}
     assert syms == {"600519", "000001"}, syms
-    for row in r["data"]:
+    for row in rows:
         assert row["field"] == "pe_ttm"
         assert isinstance(row["value"], (int, float))
     per = (r.get("meta") or {}).get("per_symbol") or []
@@ -1329,7 +1330,7 @@ def test_valuation_daily_basic_multi_live(cli):
         assert isinstance(item.get("count"), int)
         assert isinstance(item.get("truncated"), bool)
     # 2026-11-24：多票长表按 (symbol, date, field) 升序，每票内 date 升序
-    keys = [(row["symbol"], row["date"], row["field"]) for row in r["data"]]
+    keys = [(row["symbol"], row["date"], row["field"]) for row in r["data"].to_dict("records")]
     assert keys == sorted(keys), "多票长表应按 (symbol, date, field) 升序"
 
 

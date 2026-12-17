@@ -1,5 +1,5 @@
 id: market.kline
-version: 1.10.0
+version: 1.10.1
 cn: 行情K线
 kind: raw
 category: market
@@ -77,6 +77,7 @@ functions:
     cn: 历史 K 线
     kind: raw
     layer: L0
+    coverage_start: {date: null, note: "覆盖起点随市场与标的而异（日线自各市场最早可得日；各市场/标的以首根可得 K 线为准）"}
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀）}
       - {name: limit, type: int, required: false, default: 120, desc: 根数，默认 120}

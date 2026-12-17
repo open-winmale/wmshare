@@ -11,14 +11,24 @@ from __future__ import annotations
 
 import json
 import os
-import re
 from pathlib import Path
 from typing import Any
 
 import yaml
 
 from wmshare.errors import CatalogError
+from wmshare.symbols import normalize_symbol, us_class_alias
 from wmshare.units import _metric_meta_valid, validate_meta
+
+
+def _catalog_market(market: str) -> str:
+    """目录查询的市场校验（与 _symbols_market 同错型：CatalogError）。"""
+    mk = str(market or "").strip().lower()
+    if mk not in SUPPORTED_SYMBOL_MARKETS:
+        raise CatalogError(
+            f"未知市场 {market!r}；支持：{list(SUPPORTED_SYMBOL_MARKETS)}",
+            code="market")
+    return mk
 
 _PACKAGE_CATALOG = Path(__file__).resolve().parent / "_catalog"
 SUPPORTED_SCHEMA_VERSION = 2
@@ -46,15 +56,9 @@ def is_internal_name(name: str) -> bool:
 SYMBOLS_DIR = "symbols"
 SUPPORTED_SYMBOL_MARKETS = ("cn", "hk", "us")
 
-#: 美股类别股分隔符（BRK.B / BRK-B → 注册表下划线写法 BRK_B）。
-#: 放在 catalog 供查询侧与 client 归一复用同一规则（避免两套正则漂移）。
-_US_CLASS_SEP = re.compile(r"^(?P<base>[A-Z][A-Z0-9]*)[.\-](?P<cls>[A-Z])$")
-
-
-def us_class_alias(code: str) -> str | None:
-    """``BRK.B`` / ``BRK-B`` → ``BRK_B``；非类别股写法返回 None（不猜）。"""
-    m = _US_CLASS_SEP.match(str(code or "").strip().upper())
-    return f"{m.group('base')}_{m.group('cls')}" if m else None
+#: 美股类别股写法（us_class_alias）与代码归一统一由 wmshare.symbols 提供，
+#: 此处保留导入名供既有调用方（catalog 历史公开面）继续引用。
+__all__ = ["Catalog", "load", "us_class_alias"]
 
 
 def _check_schema(doc: dict, filename: str) -> None:
@@ -535,17 +539,17 @@ class Catalog:
     def symbol(self, market: str, code: str) -> dict | None:
         """按代码精确查一条（A股6位/港股5位/美股字母代码）。未命中返回 None。
 
-        命中旧码（已换码标的）时额外返回 ``canonical``（现行新码）与
+        与 SDK/MCP 共用 symbols.resolve_symbol 的写法归一（前后缀、HK 补零、
+        美股大小写与类别股）；命中旧码时额外返回 ``canonical``（现行新码）与
         ``merged_into``（同值，语义化别名）；未换码的标的两键都不出现。
         """
-        code = code.strip()
-        # 美股类别股写法（BRK.B / BRK-B）对齐注册表下划线写法（BRK_B）；仅精确命中时生效
-        alias = us_class_alias(code) if str(market).lower() == "us" else None
-        for row in self._symbols_market(market):
-            if row[0] == code or (alias and row[0] == alias):
-                hit = {"market": market, "code": row[0], "name": row[1],
+        mk = _catalog_market(market)
+        norm = normalize_symbol(code, market=mk, catalog=self)
+        for row in self._symbols_market(mk):
+            if row[0] == norm:
+                hit = {"market": mk, "code": row[0], "name": row[1],
                        "pinyin": row[2], "abbr": row[3]}
-                return self._with_canonical(market, hit)
+                return self._with_canonical(mk, hit)
         return None
 
     def _with_canonical(self, market: str, row: dict) -> dict:
@@ -570,29 +574,32 @@ class Catalog:
         query = (query or "").strip()
         if not query:
             return []
+        mk = _catalog_market(market)
         q = query.casefold()
-        # 美股类别股写法（BRK.B / BRK-B）按精确代码命中 BRK_B；
-        # 仅当该写法归一后可命中代码表才生效（不猜）
-        us_alias = us_class_alias(query) if str(market).lower() == "us" else None
-        merges = self._symbol_merges(market)
+        # 与 SDK/MCP 共用写法规一（前后缀/HK 补零/美股大小写与类别股）
+        nq = normalize_symbol(query, market=mk, catalog=self).casefold()
+        merges = self._symbol_merges(mk)
         scored: list[tuple[int, dict]] = []
-        for code, name, pinyin, abbr in self._symbols_market(market):
+        for code, name, pinyin, abbr in self._symbols_market(mk):
+            code_cf = code.casefold()
             name_cf = name.casefold()
-            if code == q or (us_alias and code == us_alias):
+            abbr_cf = str(abbr or "").casefold()
+            pinyin_cf = str(pinyin or "").casefold()
+            if code_cf == q or code_cf == nq:
                 rank = 0
-            elif code.startswith(q):
+            elif code_cf.startswith(q) or (nq and code_cf.startswith(nq)):
                 rank = 1
             elif name_cf.startswith(q):
                 rank = 2
             elif q in name_cf:
                 rank = 3
-            elif abbr and q in abbr:
+            elif abbr_cf and q in abbr_cf:
                 rank = 4
-            elif pinyin and q in pinyin:
+            elif pinyin_cf and q in pinyin_cf:
                 rank = 5
             else:
                 continue
-            row = {"market": market, "code": code, "name": name,
+            row = {"market": mk, "code": code, "name": name,
                    "pinyin": pinyin, "abbr": abbr}
             canonical = merges.get(code)
             if canonical:

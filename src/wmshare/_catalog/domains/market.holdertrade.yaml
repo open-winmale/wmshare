@@ -1,5 +1,5 @@
 id: market.holdertrade
-version: 1.1.0
+version: 1.1.1
 cn: 股东增减持
 kind: raw
 category: market
@@ -41,6 +41,7 @@ functions:
     boundary: "按公告日聚合（披露口径非成交日）；变动股数降序；单票历史用 by_symbol。"
     kind: raw
     layer: L0
+    coverage_start: {date: "2010-01-01", note: "采集 initial_date=20100101（历史自 2010 年起，全史已回补）"}
     params:
       - {name: ann_date, type: string, required: true, desc: 公告日 YYYY-MM-DD 或 YYYYMMDD}
       - {name: limit, type: int, required: false, default: 100, desc: 返回前 N 条（变动股数降序）}
@@ -83,6 +84,7 @@ functions:
     boundary: "按 date 升序；limit 上限 200（SDK 同帽预检）；读平台清洗分档（与专业版页同源、按公告日降序直读），最新公告行以清洗落档为准——采集刚落库未清洗时单票面短暂滞后（当日批处理链内收敛，by_date 读 raw 无此窗）；全市场单日榜用 by_date。"
     kind: raw
     layer: L0
+    coverage_start: {date: "2010-01-01", note: "采集 initial_date=20100101（历史自 2010 年起，全史已回补）"}
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码或带 .SH/.SZ/.BJ 后缀}
       - {name: limit, type: int, required: false, default: 100, desc: '最近 N 条事件（上限 200，SDK 侧同帽预检、服务端受控报错）'}

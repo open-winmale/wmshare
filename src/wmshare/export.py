@@ -37,8 +37,10 @@ def _unwrap(data: Any) -> tuple[Any, str | None]:
     if isinstance(data, dict) and {"ok", "data"} <= set(data):
         as_of = str(data.get("as_of") or "") or None
         data = data.get("data")
-    if isinstance(data, dict) and isinstance(data.get("rows"), list):
-        data = data["rows"]
+    if isinstance(data, dict):
+        rows = data.get("rows")
+        if isinstance(rows, (list,)) or (rows is not None and hasattr(rows, "columns")):
+            data = rows
     return data, as_of
 
 

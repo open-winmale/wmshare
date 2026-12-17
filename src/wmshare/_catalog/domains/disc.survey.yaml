@@ -1,5 +1,5 @@
 id: disc.survey
-version: 1.1.0
+version: 1.1.1
 cn: 机构调研
 kind: raw
 category: disclosure
@@ -42,6 +42,7 @@ functions:
     cn: 单票机构调研统计明细（活动×接待对象）
     kind: raw
     layer: L0
+    coverage_start: {date: null, note: "统计表上游滚动窗口 <14 个月（2025-10 前统计为空）；明细窗口 ~13 个月日更"}
     params:
       - {name: sym, type: string, required: true, desc: 6 位 A 股代码（也收带市场/交易所后缀写法）}
       - {name: limit, type: int, required: false, default: 200, desc: '返回最近 N 行（默认 200，上限 1000）'}
@@ -84,6 +85,7 @@ functions:
     cn: 单票机构调研活动（按活动聚合）
     kind: raw
     layer: L0
+    coverage_start: {date: null, note: "统计表上游滚动窗口 <14 个月（2025-10 前统计为空）；明细窗口 ~13 个月日更"}
     params:
       - {name: sym, type: string, required: true, desc: 6 位 A 股代码（也收带市场/交易所后缀写法）}
       - {name: limit, type: int, required: false, default: 200, desc: '返回最近 N 个活动（默认 200，上限 1000）'}
@@ -124,6 +126,7 @@ functions:
     cn: 单票调研明细行（CONTENT 问答全文+名单+公告号）
     kind: raw
     layer: L0
+    coverage_start: {date: null, note: "统计表上游滚动窗口 <14 个月（2025-10 前统计为空）；明细窗口 ~13 个月日更"}
     params:
       - {name: sym, type: string, required: true, desc: 6 位 A 股代码（也收带市场/交易所后缀写法）}
       - {name: limit, type: int, required: false, default: 50, desc: '返回最近 N 行（默认 50，上限 500；行带全文较重）'}
@@ -168,6 +171,7 @@ functions:
     cn: 单票调研活动目录（按活动聚合，无正文）
     kind: raw
     layer: L0
+    coverage_start: {date: null, note: "统计表上游滚动窗口 <14 个月（2025-10 前统计为空）；明细窗口 ~13 个月日更"}
     params:
       - {name: sym, type: string, required: true, desc: 6 位 A 股代码（也收带市场/交易所后缀写法）}
       - {name: limit, type: int, required: false, default: 200, desc: '返回最近 N 个活动（默认 200，上限 1000）'}

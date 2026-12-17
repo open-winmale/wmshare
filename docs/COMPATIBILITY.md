@@ -78,6 +78,8 @@
 | `cli.segments.income(symbol, limit)` | `cli.segments.snapshot(symbol)["income"]`（同口径主营标签行）或指标层 `revenue_mix` 指标组 | 4.29.0 | 已移除（同上：上游主营标签是 symbol 快照、源侧无报告期维度且返回无任何期次/时点锚；近 30 天生产用量 SDK 直调 19 笔、EC 均值 207；调用报 `removed` 桩指引） |
 | `cli.moneyflow.valid(symbol, limit)` | `cli.moneyflow.bars(symbol, n=...)`（行字段完全相同；要剔除无数据日自行过滤 `net_mf` 非空行） | 4.31.0 | 已移除（重叠收缩例外 §3.5 第三例：与 `bars` 返回字段完全相同、无省成本价值（≈17.5 EC/行，与 bars 同行）；上游 `moneyflow.query_valid` 只是 `CONFT(query_bars, row_valid)` 一行谓词、无独立数据路径；近 30 天生产用量 **24 笔**（同期 `bars` 10,307 笔，占比 0.23%）、`ec_cost_used` 合计 0；examples/GUIDE/AI.md 零引用；调用报 `removed` 桩指引） |
 
+| 信封内行表（`dividend.rating` `data.rows`、`calendar` `data.events`、`diagnose`/`decomp` `data.items`、`rating_all` `rows`、`etf.div` `data.rows`、`etf.portfolio` `data.holdings`、`etf.card` `data.div`/`portfolio.holdings` 等）为 Python list | 统一为 `pandas.DataFrame`（嵌套 `score`/`monthly`/`yearly` 保持 dict/list 并在文档明示类型）；`index.valuation`/`macro.query` 空序列与 `index.trend` `med` 恒为 DataFrame；failure 分支 `data={}` | 待发（下一 MINOR） | 生效（**行为修正**：对齐 2.0 信封内行表契约；迁移：`env["data"]["rows"][0]` → `env["data"]["rows"].iloc[0]` / `.to_dict("records")`） |
+
 > 2.0.0 与 3.0.0 是无兼容负担的一次性大版本：全部破坏性变更集中在该版本，未做
 > 渐进弃用（2.0.0 拆 `_df` 与单位口径，3.0.0 拆 demo 模式——免注册试用已覆盖其
 > 用户面职责，离线测试夹具迁入 `tests/`）；小版本间按本文流程执行。

@@ -46,8 +46,7 @@ from wmshare._cost_models import (  # noqa: F401
 )
 from wmshare._credentials import DEFAULT_CREDENTIAL_PATH, read_credentials_file
 from wmshare._endpoints import validate_base_url
-from wmshare._stmt_xs import cn_index_code, infer_market
-from wmshare.catalog import Catalog, load, us_class_alias
+from wmshare.catalog import Catalog, load
 from wmshare.errors import (
     APPID_GUIDANCE,
     QUOTA_CODES,
@@ -61,6 +60,14 @@ from wmshare.errors import (
     TransportError,
     UsageError,
     WmshareError,
+)
+from wmshare.symbols import (  # noqa: F401
+    ALPHA_MARKET_EXCLUDE,
+    SymbolResolution,
+    infer_symbol_market,
+    normalize_market,
+    normalize_symbol,
+    resolve_symbol,
 )
 from wmshare.units import apply_units
 
@@ -93,133 +100,9 @@ def _redact(text: str, *secrets: str) -> str:
 DEFAULT_SYMBOLS = {"cn": "600519", "hk": "00700", "us": "AAPL"}
 
 
-_SYM_PREFIX = re.compile(r"^(?:cn|sh|sz|bj)\.", re.IGNORECASE)
-_SYM_SUFFIX = re.compile(r"\.(?:SH|SS|SZ|BJ)$", re.IGNORECASE)
-# 不带点的交易所前缀（SH600519 / SZ000001）：A 股常见写法；6 位数字限定，
-# 不会误伤 SHW / SHOP 等美股 ticker。
-_CN_EXCH_CODE_PREFIX = re.compile(r"^(?:sh|sz|bj)(\d{6})$", re.IGNORECASE)
-_HK_PREFIX = re.compile(r"^hk\.", re.IGNORECASE)
-_HK_SUFFIX = re.compile(r"\.HK$", re.IGNORECASE)
-_US_PREFIX = re.compile(r"^us\.", re.IGNORECASE)
-# 美股：交易所后缀（AAPL.O=纳斯达克、BRK.N=纽交所 …）与类别股分隔符。
-# 上游 symbol 注册表只有裸代码（AAPL、BRK_B）：带后缀的代码会被网关当作宏观序列
-# （SYMBOL_TYPE_MACRO），跳过 SETCURSOR，指标脚本里的 symbol 变量因此未绑定——
-# _LAST 族 500、分位族静默返 0（2026-10-30 实测 AAPL.O；AAPL 正常）。
-_US_EXCH_SUFFIX = re.compile(r"^(?P<base>[A-Z][A-Z0-9]*)[.\-](?:O|N|A|K|P|OQ|NQ|US)$")
-
-# 指数别名 → 市场：SDK 不携带完整 index_alias 表（服务端负责键归一），只保留
-# 港/美指数的少量别名，避免 HSI / SPX 这类字母码被「非纯数字 → us」误判。
-# 中文 A 股指数名不在此列：落到会话默认市场（cn 客户端即 cn）。
-_HK_INDEX_ALIASES = frozenset({
-    "hsi", "hsi.index", "hsi.sh", "hsi.sz", "shhsi", "szhsi", "恒生",
-    "恒生指数", "hscei", "hscei.index", "hscei.sh", "hscei.sz", "shhscei",
-    "szhscei", "恒生中国企业指数", "h股指数", "hscgsi", "hscgsi.index",
-    "hscgsi.sh", "hscgsi.sz", "shhscgsi", "szhscgsi", "恒生消费", "hstech",
-    "恒生科技", "恒生科技指数", "hkmsmall", "香港中小", "sphcmshp",
-    "sphcmshp.index", "shsphcmshp", "szsphcmshp",
-})
-_US_INDEX_ALIASES = frozenset({
-    "spx", "s&p500", "sp500", "sp500.index", "sp500.sh", "sp500.sz",
-    "shsp500", "szsp500", "标普", "标普500", "ndx", "ndx.index", "ndx.sh",
-    "ndx.sz", "shndx", "szndx", "纳斯达克100", "dji", "djs", "dji.index",
-    "道指", "道琼斯", ".inx", ".inx.index", ".dji", ".dji.index", ".ndx",
-    ".ndx.index",
-})
-
-
-def _normalize_us(s: str, catalog: "Catalog | None") -> str:
-    """美股代码归一：仅在离线代码表能确认时改写，避免误伤真实代码（如 ``O``）。"""
-    if not s or catalog is None:
-        return s
-    try:
-        universe = catalog.symbols_set("us")
-    except Exception:  # 代码表缺失/损坏时不改写，交由上游报错
-        return s
-    if not universe or s in universe:
-        return s
-    # 类别股优先：BRK.B / BRK-B → BRK_B（注册表用下划线分类别）
-    candidate = us_class_alias(s)
-    if candidate and candidate in universe:
-        return candidate
-    # 交易所后缀：AAPL.O / AAPL.N → AAPL
-    m = _US_EXCH_SUFFIX.match(s)
-    if m and m.group("base") in universe:
-        return m.group("base")
-    return s
-
-
-def normalize_symbol(symbol: str, *, market: str | None = None,
-                     catalog: "Catalog | None" = None) -> str:
-    """三市场对称标的代码归一：
-    - A 股：去 ``cn./sh./sz./bj.`` 前缀与 ``.SH/.SZ/.BJ`` 后缀；交易所标记的
-      指数写法（``SH000001`` / ``000001.SH`` / ``SZ399001``）归一为
-      ``{code}.INDEX``，避免被当成同号个股（``000001`` = 平安银行）；
-    - 港股：去 ``hk.`` 前缀与 ``.HK`` 后缀，港股语境或显式 HK 标记下 1–4 位数字左补零至 5 位（``700.HK``/``hk.700`` → ``00700``）；
-    - 美股：去 ``us.`` 前缀，在 ``market="us"`` 或显式美股后缀/类别写法下按代码表消解（``AAPL.O`` → ``AAPL``、``BRK.B``/``BRK-B`` → ``BRK_B``）。
-
-    例：``sh.600519.SH`` → ``600519``；``00700.HK`` → ``00700``；``aapl`` → ``AAPL``；
-    ``SH000001`` → ``000001.INDEX``。
-    """
-    s = str(symbol).strip()
-    idx = cn_index_code(s)
-    if idx:
-        # 000300.INDEX 是停更的旧爬虫档；平台新鲜键是 399300.INDEX（见 index_quote.store_symbol）。
-        return ("399300" if idx == "000300" else idx) + ".INDEX"
-    m = _CN_EXCH_CODE_PREFIX.match(s)
-    if m:
-        return m.group(1)
-    is_hk_explicit = bool(_HK_PREFIX.match(s) or _HK_SUFFIX.search(s))
-    is_us_explicit = bool(_US_PREFIX.match(s))
-    s = _SYM_PREFIX.sub("", s)
-    s = _SYM_SUFFIX.sub("", s)
-    if is_hk_explicit:
-        s = _HK_PREFIX.sub("", s)
-        s = _HK_SUFFIX.sub("", s)
-    if is_us_explicit:
-        s = _US_PREFIX.sub("", s)
-    s = s.upper()
-    mkt = str(market or "").lower()
-    if (is_hk_explicit or mkt == "hk") and s.isdigit() and 1 <= len(s) <= 4:
-        s = s.zfill(5)
-    if mkt == "us" or is_us_explicit:
-        s = _normalize_us(s, catalog)
-    return s
-
-
-def infer_symbol_market(symbol: str, *, default: str = "cn") -> str:
-    """按标的形态推断市场（MCP / 公司档案等未显式传 market 时路由用）。
-
-    规则与 ``Client._resolve_call_market`` 的形态推断一致：显式前后缀/指数别名
-    > 6 位 cn / 5 位 hk / 字母 ticker us；index./industry. 与非 ASCII 中文名回落
-    ``default``。不归一代码本身（归一由 ``normalize_symbol`` 负责）。
-    """
-    raw = str(symbol or "").strip()
-    if not raw:
-        return default
-    low = raw.lower()
-    if low in _HK_INDEX_ALIASES:
-        return "hk"
-    if low in _US_INDEX_ALIASES:
-        return "us"
-    if cn_index_code(raw):
-        return "cn"
-    if _HK_PREFIX.match(raw) or _HK_SUFFIX.search(raw):
-        return "hk"
-    if _US_PREFIX.match(raw):
-        return "us"
-    if _SYM_PREFIX.match(raw) or _SYM_SUFFIX.search(raw):
-        return "cn"
-    s = _SYM_SUFFIX.sub("", _SYM_PREFIX.sub("", raw)).upper()
-    if s.isdigit() and len(s) in (5, 6):
-        return "hk" if len(s) == 5 else "cn"
-    if not s.isdigit():
-        if low.startswith(("index.", "industry.")) or low.endswith(".index"):
-            return default
-        if not s.isascii():
-            return default
-        return "us"
-    return default
-
+# 标的归一与市场解析统一由 wmshare.symbols 提供（normalize_symbol /
+# infer_symbol_market / resolve_symbol / ALPHA_MARKET_EXCLUDE 等）；本模块
+# 保留 import 名兼容既有调用方。
 
 @dataclass
 class BatchResult:
@@ -1098,18 +981,22 @@ class Client:
            Agent 场景请走 ``call()`` / friendly API / MCP 网关（见 SECURITY.md）。
         """
         lines = xs if isinstance(xs, list) else [ln for ln in xs.splitlines() if ln.strip()]
-        mk = str(market or self.market or "cn").lower()
-        anchor = normalize_symbol(symbol, market=mk, catalog=self.catalog) \
-            if symbol is not None else DEFAULT_SYMBOLS.get(mk, "600519")
+        if symbol is not None:
+            res = resolve_symbol(symbol, explicit_market=market,
+                                 session_market=self.market,
+                                 catalog=self.catalog)
+            mk, anchor = res.market, res.symbol
+        else:
+            mk = normalize_market(market or self.market or "cn")
+            anchor = DEFAULT_SYMBOLS.get(mk, "600519")
         body: dict[str, Any] = {
             "symbol": anchor,
             "xs_lines": lines,
             "args": {"print.plain": True, **(args or {})},
             "script_files": {},
             "mode": mode,
+            "market": mk,
         }
-        if market := (market or self.market):
-            body["market"] = market
         self.last_ec_cost = None  # 每次求值重置：消耗只归因于本次调用
         resp = self._post_authed("/v1/analysis/xs/eval", body)
         if resp.status_code != 200:
@@ -1210,66 +1097,35 @@ class Client:
         return data.get("result")
 
     # ---- 目录驱动的调用门面 ----
-    def _canon_symbol(self, symbol: str) -> str:
-        """标的代码归一：按客户端市场消解美股交易所后缀与类别股写法（见 normalize_symbol）。"""
-        return normalize_symbol(symbol, market=self.market, catalog=self.catalog)
+    def _resolve_symbol(self, symbol: str, *, market: str | None = None,
+                        namespace: str | None = None) -> SymbolResolution:
+        """调用单一解析器（wmshare.symbols.resolve_symbol）。"""
+        return resolve_symbol(symbol, explicit_market=market,
+                              session_market=self.market,
+                              catalog=self.catalog, namespace=namespace)
 
-    # 字母码不推断成美股的域：macro 的 code 是宏观指标码、gold 是品种码
-    # （Au99.99 / Au(T+D)）、futures 是合约码（IF2401 / global.CL）、cbond 是
-    # 债券码（字母占位不构成美股）。其余域的字母标的（AAPL / BRK_B / 00700.HK）
-    # 按证券代码形态推断——否则 holdertrade.by_symbol("AAPL") 这类会绕过市场
-    # 守卫，被送进 cn 引擎后返回一份无提示的空表。
-    _MARKET_INFER_ALPHA_EXCLUDE = frozenset({"macro", "gold", "futures", "cbond"})
+    def _canon_symbol(self, symbol: str, *, market: str | None = None,
+                      namespace: str | None = None) -> str:
+        """标的代码归一（shape > session；显式 market 优先）。"""
+        return self._resolve_symbol(symbol, market=market, namespace=namespace).symbol
+
+    # 兼容历史类属性名（测试/外部引用）；单一事实源在 wmshare.symbols。
+    _MARKET_INFER_ALPHA_EXCLUDE = ALPHA_MARKET_EXCLUDE
 
     def _resolve_call_market(self, name: str, sym_value: str | None,
                              kwargs: dict[str, Any]) -> str | None:
-        """解析本次调用的 market：显式 kwargs > 标的显式前后缀/形态推断 > None（回落会话默认）。
+        """解析本次调用的 market：显式 kwargs > 标的标记/形态 > None（回落会话默认）。
 
-        4.9.0 行为修正：此前 ``call()`` 从不向 eval 传 market，body.market 恒为
-        会话默认（默认 "cn"）——5 位港股码在 cn 客户端发出必报 MARKET_MISMATCH；
-        notice 族显式传的 market= 只是目录参数、落到 XS 脚本层，到不了网关路由
-        读的 body 层（两层 market 互不校验）。推断与 ``_stmt_xs.infer_market``
-        同表（6 位=cn / 5 位=hk / 字母=us），支持 ``00700.HK``/``hk.700``/``us.AAPL``
-        显式标记；显式 kwargs market 优先（不 pop，目录参数仍需它进脚本行）。
+        与 wmshare.symbols.resolve_symbol 同源（shape > session）。返回 None 仅
+        表示「未显式、也未推断出市场」，由调用方回落会话默认。
         """
         explicit = kwargs.get("market")
         if isinstance(explicit, str) and explicit.strip():
-            return explicit.strip().lower()
-        if sym_value:
-            raw_s = str(sym_value).strip()
-            low_s = raw_s.lower()
-            if low_s in _HK_INDEX_ALIASES:
-                return "hk"
-            if low_s in _US_INDEX_ALIASES:
-                return "us"
-            if cn_index_code(raw_s):
-                # SH000001 / 000001.SH 等交易所标记的 A 股指数：显式 cn，不能
-                # 落到会话默认市场（美股会话下会把 cn 指数路由到 us 库）。
-                return "cn"
-            if _HK_PREFIX.match(raw_s) or _HK_SUFFIX.search(raw_s):
-                return "hk"
-            if _US_PREFIX.match(raw_s):
-                return "us"
-            if _SYM_PREFIX.match(raw_s) or _SYM_SUFFIX.search(raw_s):
-                return "cn"
-            s = self._canon_symbol(raw_s)
-            if s.isdigit() and len(s) in (5, 6):
-                return infer_market(s)
-            ns = name.split(".", 1)[0]
-            if not s.isdigit() and ns not in self._MARKET_INFER_ALPHA_EXCLUDE:
-                # 指数/行业选择器键不是美股 ticker：index.hs300 / industry.S11 /
-                # 399300.INDEX 的市场由会话（或显式 market）决定。此前一律猜 us，
-                # 把 cn 指数查到 us 库 → index.bars/kline.bars(index.*) 全空
-                # （2026-12-03 生产实证）。
-                low = raw_s.lower()
-                if low.startswith(("index.", "industry.")) or low.endswith(".index"):
-                    return None
-                if not s.isascii():
-                    # 中文指数名/别名（上证50 等）由服务端 index_alias 解析；
-                    # 不是美股 ticker，不能猜 us。
-                    return None
-                return "us"
-        return None
+            return normalize_market(explicit)
+        if not sym_value:
+            return None
+        res = self._resolve_symbol(str(sym_value), namespace=name.split(".", 1)[0])
+        return res.market if res.source != "session" else None
 
     # 返回形状 → 空结果的零值。目录 shape.kind 以 array/object/scalar 为主，
     # 个别接口写 map/list；未知按标量 None 处理。
@@ -1414,7 +1270,8 @@ class Client:
 
     def _build_call_line(self, name: str, params: list[dict], kwargs: dict[str, Any],
                          *, sym_override: str | None = None,
-                         sym_param: str | None = None) -> str:
+                         sym_param: str | None = None,
+                         market: str | None = None) -> str:
         """校验参数并生成单次调用字面量（含标的一体化归一）。"""
         def _validate(p: dict, value: Any) -> None:
             kind = p.get("type", "any")
@@ -1516,10 +1373,12 @@ class Client:
             return p["name"] in kwargs or (sym_override is not None and p["name"] == sym_param)
 
         # 大小写敏感的域（gold 现货品种码）不做裸码归一：见 RAW_SYMBOL_NAMESPACES。
-        _raw_sym = name.split(".", 1)[0] in self.RAW_SYMBOL_NAMESPACES
+        ns = name.split(".", 1)[0]
+        _raw_sym = ns in self.RAW_SYMBOL_NAMESPACES
 
         def _sym(value: str) -> str:
-            return value if _raw_sym else self._canon_symbol(value)
+            return value if _raw_sym else self._canon_symbol(
+                value, market=market, namespace=ns)
 
         last_provided = max((i for i, p in enumerate(params) if _provided(p)), default=-1)
         args = []
@@ -1533,6 +1392,10 @@ class Client:
                 # 只按 type=="string" 判断会漏掉，导致 "601009.SH" 原样下发。
                 if p["name"] in self.SYMBOL_PARAMS and isinstance(v, str):
                     v = _sym(v)
+                elif (isinstance(v, (list, tuple))
+                      and (p["name"] in ("syms", "symbols")
+                           or (name == "kline.snapshot_batch" and p["name"] == "codes"))):
+                    v = [_sym(str(x)) if isinstance(x, str) else x for x in v]
                 args.append(_xs_literal(v))
             elif "default" in p:
                 args.append(_xs_literal(p["default"]))
@@ -1581,7 +1444,17 @@ class Client:
                                                    _fields=_fields, **rest)
                 return self.call_batch(name, syms, _raw=_raw,
                                        _units=_units, _fields=_fields, **rest)
-        call_line = self._build_call_line(name, params, kwargs)
+        sym_value = None
+        for p in params:
+            if (self._is_symbol_param(name, p) and p["name"] in kwargs
+                    and str(kwargs[p["name"]] or "").strip()):
+                sym_value = str(kwargs[p["name"]])
+                break
+        mkt = self._resolve_call_market(name, sym_value, kwargs)
+        ns = name.split(".", 1)[0]
+        # 先解析 market 再构造 XS：标的一体化归一后的 canonical 代码同时进入
+        # xs_lines 与 body.symbol/锚点（CN 会话 BRK.B/AAPL.O 不再原样下发）。
+        call_line = self._build_call_line(name, params, kwargs, market=mkt)
         normalizer = fn.get("normalize_with")
         if normalizer and not _raw:
             lines = [f"__r := {call_line}", f"return {normalizer}(__r)"]
@@ -1589,14 +1462,8 @@ class Client:
             lines = [f"return {call_line}"]
         xs = self._require_lines(name) + lines
         symbol = DEFAULT_SYMBOLS.get(str(self.market or "cn").lower(), "600519")
-        sym_value = None
-        for p in params:
-            if (self._is_symbol_param(name, p) and p["name"] in kwargs
-                    and str(kwargs[p["name"]] or "").strip()):
-                sym_value = str(kwargs[p["name"]])
-                symbol = self._canon_symbol(sym_value)
-                break
-        mkt = self._resolve_call_market(name, sym_value, kwargs)
+        if sym_value is not None:
+            symbol = self._canon_symbol(sym_value, market=mkt, namespace=ns)
         # 目录单一源市场守卫（0 EC Fail-Fast）：
         # - internal L1 辅助函数无市场绑定，跳过；
         # - 无标的参数且未显式传 market= 时（如 intl.holdings13f_roster/filing_forms），
@@ -1610,18 +1477,16 @@ class Client:
             if mkt is None and sym_value is None and not has_explicit_mkt:
                 if str(self.market or "cn").lower() not in allowed_markets:
                     mkt = allowed_markets[0]
-            effective_market = (mkt or str(self.market or "cn")).lower()
+                    if sym_value is None:
+                        symbol = DEFAULT_SYMBOLS.get(mkt, symbol)
+            effective_market = normalize_market(mkt or self.market)
             if effective_market not in allowed_markets:
                 return self._empty_unsupported_market(
                     name, fn, allowed_markets, effective_market,
                     sym_value or symbol)
-        if mkt is not None:
-            # 锚点跟随本次市场：eval 内按 market 归一锚点、网关按 (symbol, market)
-            # 对注册表校验——会话默认锚（如 cn=600519）撞 hk/us 求值必 MARKET_MISMATCH。
-            if sym_value is None:
-                symbol = DEFAULT_SYMBOLS.get(mkt, symbol)
-            else:
-                symbol = normalize_symbol(sym_value, market=mkt, catalog=self.catalog)
+        if mkt is not None and sym_value is None:
+            # 无标的参数时锚点跟随本次解析市场
+            symbol = DEFAULT_SYMBOLS.get(mkt, symbol)
         result = self.eval_result(xs, symbol=symbol, market=mkt)
         if not _raw and _units == "base":
             # 单位换算跟随本次解析市场（会话 cn + 港/美股标的推断出 hk/us 时，

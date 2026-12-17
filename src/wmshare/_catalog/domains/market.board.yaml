@@ -1,5 +1,5 @@
 id: market.board
-version: 1.4.0
+version: 1.4.1
 cn: 板块资金流
 kind: raw
 category: market
@@ -341,6 +341,7 @@ functions:
     cn: 单票历史涨跌停/炸板记录
     kind: raw
     layer: L0
+    coverage_start: {date: "2025-04-15", note: "2025-04-15 起与涨跌停池同源日频落库（最新在前）"}
     markets: [cn]
     when_to_use:
       - "这只票历史上有哪些涨停/炸板记录"

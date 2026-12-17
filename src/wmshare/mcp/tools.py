@@ -52,6 +52,21 @@ from wmshare.mcp.core import (
     success,
 )
 
+
+def _resolve_target(runtime: MCPRuntime, symbol: Any, market: str | None = None,
+                    *, namespace: str | None = None) -> tuple[str, str]:
+    """与 SDK 同源的标的解析（shape > session；显式 market 最高优先）。
+
+    返回 (market, canonical_symbol)；MCP 各工具据此选 runtime.client(market)
+    与回显 meta.market，避免「SDK 推断成功而 MCP 报错/错报市场」。
+    """
+    from wmshare.symbols import resolve_symbol
+
+    res = resolve_symbol(str(symbol), explicit_market=market,
+                         session_market=runtime.market,
+                         catalog=wmshare.load(), namespace=namespace)
+    return _market(res.market), res.symbol
+
 # matched 语料类型强度（合并函数/接口双命中时取更强者；
 # scenario/boundary 是场景级信号，不应被 name/target 弱命中覆盖）
 _MATCHED_STRENGTH: dict[str, int] = {
@@ -183,7 +198,9 @@ def search(
     pure_api = [a for a in api_hits if id(a) not in seen_api]
     hits: list[dict[str, Any]] = merged_api + unmatched_fn + metric_rows + pure_api
     if kind in ("all", "symbol"):
-        for row in cat.symbols_search(query, market=market or runtime.market,
+        sym_market = _resolve_target(runtime, query, market)[0] \
+            if not market else selected_market
+        for row in cat.symbols_search(query, market=sym_market,
                                       limit=int(limit)):
             hits.append({"kind": "symbol", **row})
     hits = hits[:int(limit)]
@@ -251,12 +268,7 @@ def symbols(
     """
     if not 1 <= int(limit) <= 50:
         raise ValueError("limit 只支持 1~50")
-    if market:
-        selected_market = _market(market)
-    else:
-        from wmshare.client import infer_symbol_market
-        inf = infer_symbol_market(str(query), default=runtime.market)
-        selected_market = _market(inf if (str(runtime.market).lower() == "cn" and inf != "cn") else runtime.market)
+    selected_market = _resolve_target(runtime, query, market)[0]
     rows = wmshare.load().symbols_search(
         str(query), market=selected_market, limit=int(limit)
     )
@@ -274,8 +286,9 @@ def quote(
 ) -> dict[str, Any]:
     """Fetch one or more latest/realtime quotes without per-symbol loops."""
     symbols = _unique_symbols(symbols)
-    selected_market = _market(market or runtime.market)
-    cli = runtime.client(market)
+    selected_market = _resolve_target(runtime, symbols[0], market)[0] \
+        if symbols else _market(market or runtime.market)
+    cli = runtime.client(selected_market)
     meta: dict[str, Any] = {}
     if len(symbols) == 1:
         if live:
@@ -314,14 +327,15 @@ def history(
         raise ValueError("adj 只支持 None/qfq/hfq")
     if n is not None and (isinstance(n, bool) or not 1 <= int(n) <= 10000):
         raise ValueError("n 只支持 1~10000")
-    cli = runtime.client(market)
+    selected_market, resolved_symbol = _resolve_target(runtime, symbol, market)
+    cli = runtime.client(selected_market)
     data = cli.kline.bars(
-        str(symbol), n=None if n is None else int(n), adj=adj,
+        resolved_symbol, n=None if n is None else int(n), adj=adj,
         begin=begin, end=end,
     )
     return success(runtime, data, output=output, max_rows=max_rows,
-                   symbol=str(symbol), adj=adj, begin=begin, end=end,
-                   market=_market(market or runtime.market))
+                   symbol=resolved_symbol, adj=adj, begin=begin, end=end,
+                   market=selected_market)
 
 
 def metrics(
@@ -342,10 +356,11 @@ def metrics(
     missing = [code for code in codes if cat.metric(code) is None]
     if missing:
         raise CatalogError(f"未知指标 {missing}；先用 wmshare_search 确认指标码")
-    data = runtime.client(market).indicator.metrics(str(symbol), codes)
+    selected_market, resolved_symbol = _resolve_target(runtime, symbol, market)
+    data = runtime.client(selected_market).indicator.metrics(resolved_symbol, codes)
     return success(runtime, data, output=output, max_rows=max_rows,
-                   symbol=str(symbol), codes=codes,
-                   market=_market(market or runtime.market))
+                   symbol=resolved_symbol, codes=codes,
+                   market=selected_market)
 
 
 def company(
@@ -367,32 +382,27 @@ def company(
         raise ValueError("years 只支持 1~10")
     if not 1 <= int(limit) <= 100:
         raise ValueError("limit 只支持 1~100")
-    if market:
-        selected_market = _market(market)
-    else:
-        from wmshare.client import infer_symbol_market
-        inf = infer_symbol_market(str(symbol), default=runtime.market)
-        selected_market = _market(inf if (str(runtime.market).lower() == "cn" and inf != "cn") else runtime.market)
+    selected_market, resolved_symbol = _resolve_target(runtime, symbol, market)
     cli = runtime.client(selected_market)
     blocks: dict[str, Any] = {}
     if "profile" in include:
-        blocks["profile"] = cli.info.profile(str(symbol))
+        blocks["profile"] = cli.info.profile(resolved_symbol)
     if "income" in include:
-        blocks["income"] = cli.statements.income(str(symbol), years=int(years))
+        blocks["income"] = cli.statements.income(resolved_symbol, years=int(years))
     if "balance" in include:
-        blocks["balance"] = cli.statements.balance(str(symbol), years=int(years))
+        blocks["balance"] = cli.statements.balance(resolved_symbol, years=int(years))
     if "cashflow" in include:
-        blocks["cashflow"] = cli.statements.cashflow(str(symbol), years=int(years))
+        blocks["cashflow"] = cli.statements.cashflow(resolved_symbol, years=int(years))
     if "indicators" in include:
         codes = ["$PE_TTM_LAST", "$BONUS_TTM_RATE_LAST"]
-        blocks["indicators"] = cli.indicator.metrics(str(symbol), codes)
+        blocks["indicators"] = cli.indicator.metrics(resolved_symbol, codes)
     if "dividend" in include:
-        blocks["dividend"] = cli.dividend.history(str(symbol), limit=int(limit))
+        blocks["dividend"] = cli.dividend.history(resolved_symbol, limit=int(limit))
     if "notices" in include:
-        blocks["notices"] = cli.notice.list(str(symbol), limit=int(limit))
-    data = {"symbol": str(symbol), "blocks": blocks}
+        blocks["notices"] = cli.notice.list(resolved_symbol, limit=int(limit))
+    data = {"symbol": resolved_symbol, "blocks": blocks}
     return success(runtime, data, output=output, max_rows=max_rows,
-                   symbol=str(symbol), include=include, market=selected_market)
+                   symbol=resolved_symbol, include=include, market=selected_market)
 
 
 def screen(
@@ -480,43 +490,40 @@ def disclosures(
         raise ValueError("begin/end 目前只支持单票 notice 查询")
     if not 1 <= int(limit) <= 100:
         raise ValueError("limit 只支持 1~100")
-    if market:
-        selected_market = _market(market)
-    elif symbol:
-        from wmshare.client import infer_symbol_market
-        inf = infer_symbol_market(str(symbol), default=runtime.market)
-        selected_market = _market(inf if (str(runtime.market).lower() == "cn" and inf != "cn") else runtime.market)
+    if symbol:
+        selected_market, resolved_symbol = _resolve_target(runtime, symbol, market)
     else:
-        selected_market = _market(runtime.market)
+        selected_market = _market(market or runtime.market)
+        resolved_symbol = None
     cli = runtime.client(selected_market)
     if kind == "notice":
-        if symbol:
+        if resolved_symbol:
             if begin and end:
-                data = cli.notice.find(str(symbol), str(begin), str(end),
+                data = cli.notice.find(resolved_symbol, str(begin), str(end),
                                        keyword=keyword, limit=int(limit))
             else:
-                data = cli.notice.list(str(symbol), window=window, keyword=keyword,
+                data = cli.notice.list(resolved_symbol, window=window, keyword=keyword,
                                        limit=int(limit))
         else:
             data = cli.notice.recent(window=window, keyword=keyword, limit=int(limit))
     elif kind == "filing":
-        if not symbol:
+        if not resolved_symbol:
             raise ValueError("filing 查询需要 symbol")
         if selected_market == "us":
             # 美股定期/临时披露清单走 SEC 申报面（清单+原文 url；非正文/XBRL）
-            data = cli.intl.query_filings(str(symbol), limit=int(limit))
+            data = cli.intl.query_filings(resolved_symbol, limit=int(limit))
         else:
-            data = cli.filings.list(str(symbol), limit=int(limit))
+            data = cli.filings.list(resolved_symbol, limit=int(limit))
     elif kind == "forecast":
-        if not symbol:
+        if not resolved_symbol:
             raise ValueError("forecast 查询需要 symbol")
-        data = cli.forecast.yjyg(str(symbol), limit=int(limit))
+        data = cli.forecast.yjyg(resolved_symbol, limit=int(limit))
     elif kind == "dividend":
-        if not symbol:
+        if not resolved_symbol:
             raise ValueError("dividend 查询需要 symbol")
-        data = cli.dividend.history(str(symbol), limit=int(limit))
+        data = cli.dividend.history(resolved_symbol, limit=int(limit))
     else:
-        data = cli.workout.query(str(symbol)) if symbol else cli.workout.board()
+        data = cli.workout.query(resolved_symbol) if resolved_symbol else cli.workout.board()
     return success(runtime, data, output=output, max_rows=max_rows,
                    kind=kind, symbol=symbol, window=window,
                    market=selected_market)
@@ -561,8 +568,11 @@ def batch(
     forbidden = sorted(set(batch_params) & {"_df", "_raw", "_units"})
     if forbidden:
         raise ValueError(f"禁止通过 params 传入 SDK 私有选项 {forbidden}；请使用 tool 的 raw/units")
-    selected_market = _market(market or runtime.market)
-    cli = runtime.client(market)
+    selected_market = _resolve_target(
+        runtime, symbols[0], market,
+        namespace=function_name.split(".", 1)[0])[0] \
+        if symbols else _market(market or runtime.market)
+    cli = runtime.client(selected_market)
     collected = BatchResult()
     done = 0
     try:
@@ -626,10 +636,18 @@ def call(
     max_rows: int = 100,
 ) -> dict[str, Any]:
     """Controlled fallback for catalog functions and all friendly SDK APIs."""
-    selected_market = _market(market or runtime.market)
     if units not in ("base", "native"):
         raise ValueError("units 只支持 base/native")
     target_name = str(target)
+    args = dict(arguments or {})
+    _sym_arg = next((args[k] for k in ("symbol", "sym", "stk", "stock_code", "code")
+                     if isinstance(args.get(k), str) and args[k].strip()), None)
+    if _sym_arg is not None:
+        selected_market = _resolve_target(
+            runtime, _sym_arg, market,
+            namespace=target_name.split(".", 1)[0])[0]
+    else:
+        selected_market = _market(market or runtime.market)
     # 内部实现名不得经通用网关触达：contract/resource 已挡，call 是最后一个缺口。
     # 复用 catalog.is_internal_name 单一事实源（集合现为空——rptdom 已公开化）。
     if is_internal_name(target_name):
@@ -644,9 +662,8 @@ def call(
         if fn.get("internal"):
             raise CatalogError(
                 f"{target_name} 标记 internal:true，不对外暴露；请改用 friendly API")
-    args = dict(arguments or {})
     if mode == "api":
-        cli = runtime.client(market)
+        cli = runtime.client(selected_market)
         data = invoke_api(
             cli, str(target), args, market=selected_market,
             raw=raw, units=units,
@@ -668,7 +685,7 @@ def call(
         return success(runtime, data, output=output, max_rows=max_rows, **meta)
     if mode == "cost":
         # 2.0 计费透明度：调用前预估 EC 区间（估算值；不发起取数请求）。
-        est = runtime.client(market).cost_estimate(str(target), **args)
+        est = runtime.client(selected_market).cost_estimate(str(target), **args)
         return success(runtime, est, output="sample", max_rows=100,
                        target=str(target), mode=mode, market=selected_market)
     if mode != "catalog":
@@ -685,7 +702,7 @@ def call(
     unknown = sorted(set(args) - allowed)
     if unknown:
         raise ValueError(f"未知参数 {unknown}；目录合同参数为 {sorted(allowed)}")
-    cli = runtime.client(market)
+    cli = runtime.client(selected_market)
     data = cli.call(
         str(target), _raw=raw, _units=units, **args
     )
@@ -727,21 +744,21 @@ def statement(
     """Fetch curated statement views: three statements + audit + notes/policies."""
     if action not in STATEMENT_ACTIONS:
         raise ValueError(f"action 只支持 {'/'.join(STATEMENT_ACTIONS)}")
-    selected_market = _market(market or runtime.market)
-    cli = runtime.client(market)
+    selected_market, resolved_symbol = _resolve_target(runtime, symbol, market)
+    cli = runtime.client(selected_market)
     if action in {"income", "balance", "cashflow", "indicators"}:
-        data = getattr(cli.statements, action)(str(symbol), years=int(years))
+        data = getattr(cli.statements, action)(resolved_symbol, years=int(years))
     elif action == "audit":
-        data = cli.statements.audit(_symbol(action, symbol))
+        data = cli.statements.audit(resolved_symbol)
     elif action == "notes":
         note_key = str(code or "").strip()
         if not note_key:
             raise ValueError(
                 "notes 需要 code：附注科目目录代码（如 MFNS/IO/PPE）或科目中文名")
-        data = cli.statements.notes(_symbol(action, symbol), note_key,
+        data = cli.statements.notes(resolved_symbol, note_key,
                                     period=period)
     elif action == "notes_index":
-        data = cli.statements.notes_index(_symbol(action, symbol))
+        data = cli.statements.notes_index(resolved_symbol)
     elif action == "ops":
         dom = str(code or "").strip()
         if not dom:
@@ -754,10 +771,10 @@ def statement(
         if ps:
             year_list = [int(y) for y in ps.replace("，", ",").split(",")
                          if y.strip().isdigit()]
-        data = cli.statements.ops(_symbol(action, symbol), dom,
+        data = cli.statements.ops(resolved_symbol, dom,
                                   years=year_list)
     else:  # policies
-        data = cli.statements.policies(_symbol(action, symbol), period=period,
+        data = cli.statements.policies(resolved_symbol, period=period,
                                        hist_years=int(hist_years or 0),
                                        with_quote=bool(with_quote))
     return success(runtime, data, output=output, max_rows=max_rows,
@@ -784,9 +801,13 @@ def segments(
         raise ValueError(f"action 只支持 {'/'.join(SEGMENT_ACTIONS)}")
     if action == "snapshot":
         limit = _optional_limit(limit)
-    selected_market = _market(market or runtime.market)
-    cli = runtime.client(market)
-    symbol_value = _symbol(action, symbol, allow_empty=False)
+    if symbol is not None:
+        selected_market, resolved_symbol = _resolve_target(runtime, symbol, market)
+        symbol_value = resolved_symbol
+    else:
+        selected_market = _market(market or runtime.market)
+        symbol_value = _symbol(action, symbol, allow_empty=False)
+    cli = runtime.client(selected_market)
     if action == "snapshot":
         data = cli.segments.snapshot(symbol_value, source=source)
     elif action == "coverage":
@@ -828,8 +849,11 @@ def dividend(
     """Fetch dividend history, TTM metrics, window stats, and quality screens."""
     if action not in DIVIDEND_ACTIONS:
         raise ValueError(f"action 只支持 {'/'.join(DIVIDEND_ACTIONS)}")
-    selected_market = _market(market or runtime.market)
-    cli = runtime.client(market)
+    if symbol is not None:
+        selected_market, _ = _resolve_target(runtime, symbol, market)
+    else:
+        selected_market = _market(market or runtime.market)
+    cli = runtime.client(selected_market)
     if action == "history":
         begin, end = _required_date_pair(begin, end)
         if limit is not None:
@@ -879,12 +903,15 @@ def estimates(
     if action not in ESTIMATE_ACTIONS:
         raise ValueError(f"action 只支持 {'/'.join(ESTIMATE_ACTIONS)}")
     limit = _optional_limit(limit)
-    selected_market = _market(market or runtime.market)
-    cli = runtime.client(market)
-    # 策略/宏观研报无标的语义（单 global 桶），symbol 可空；其余 action 仍必填
     _rt = (report_type or "stock").strip().lower()
     _symbol_optional = action == "reports" and _rt in ("strategy", "macro")
-    symbol_value = _symbol(action, symbol, allow_empty=_symbol_optional)
+    if symbol is not None:
+        selected_market, resolved_symbol = _resolve_target(runtime, symbol, market)
+        symbol_value = resolved_symbol
+    else:
+        selected_market = _market(market or runtime.market)
+        symbol_value = _symbol(action, symbol, allow_empty=_symbol_optional)
+    cli = runtime.client(selected_market)
     if action == "forecast":
         data = cli.estimates.query_forecast(symbol_value, limit=limit)
     elif action == "forecast_detail":
@@ -943,15 +970,18 @@ def corporate(
     if action not in CORPORATE_ACTIONS:
         raise ValueError(f"action 只支持 {'/'.join(CORPORATE_ACTIONS)}")
     limit = _optional_limit(limit)
-    selected_market = _market(market or runtime.market)
-    cli = runtime.client(market)
     if action.endswith("_at"):
         if annual is None or sampling is None:
             raise ValueError(f"action={action} 需要同时提供 annual 和 sampling")
+        symbol = _symbol(action, symbol, allow_empty=False)
+        selected_market, symbol = _resolve_target(runtime, symbol, market)
     elif action in {"query_pledge_industry", "query_pledge_market", "query_pledge_org"}:
         symbol = None
+        selected_market = _market(market or runtime.market)
     else:
         symbol = _symbol(action, symbol, allow_empty=False)
+        selected_market, symbol = _resolve_target(runtime, symbol, market)
+    cli = runtime.client(selected_market)
     data = _corporate_call(cli, action, symbol, limit, annual, sampling)
     return success(runtime, data, output=output, max_rows=max_rows,
                    action=action, symbol=symbol, market=selected_market)
@@ -991,8 +1021,13 @@ def market(
     allowed_actions = MARKET_ACTIONS[domain]
     if action not in allowed_actions:
         raise ValueError(f"domain={domain} 的 action 只支持 {'/'.join(allowed_actions)}")
-    selected_market = _market(market or runtime.market)
-    cli = runtime.client(market)
+    if symbol is not None:
+        selected_market, _resolved = _resolve_target(
+            runtime, symbol, market, namespace=domain)
+        symbol = _resolved
+    else:
+        selected_market = _market(market or runtime.market)
+    cli = runtime.client(selected_market)
     if begin is not None or end is not None:
         begin, end = _required_date_pair(begin, end)
     if domain == "kline" and action == "minute":
@@ -1121,11 +1156,7 @@ def intl(
         raise ValueError(f"action 只支持 {'/'.join(INTL_ACTIONS)}")
     # 与 SDK 同源市场推断：未显式传 market 时，先按标的形态推断（5位/00700.HK→hk、
     # 字母/BRK.B→us），再回落 runtime.market，消除「SDK 自动推断成功而 MCP 报错」的分裂行为。
-    if market:
-        selected_market = _market(market)
-    else:
-        from wmshare.client import infer_symbol_market
-        selected_market = _market(infer_symbol_market(str(symbol), default=runtime.market))
+    selected_market = _resolve_target(runtime, symbol, market)[0]
     if selected_market not in {"hk", "us"}:
         raise ValueError("intl API 只支持 market=hk/us；不要用 cn client")
     limit = _optional_limit(limit)
@@ -1158,17 +1189,22 @@ def notice(
     if action not in NOTICE_ACTIONS:
         raise ValueError(f"action 只支持 {'/'.join(NOTICE_ACTIONS)}")
     limit = _optional_limit(limit)
-    selected_market = _market(market or runtime.market)
-    cli = runtime.client(market)
+    if symbol is not None:
+        selected_market, resolved_symbol = _resolve_target(runtime, symbol, market)
+        sym_value = resolved_symbol
+    else:
+        selected_market = _market(market or runtime.market)
+        sym_value = None
+    cli = runtime.client(selected_market)
     if action == "list":
-        data = cli.notice.list(_symbol(action, symbol), window=window,
-                               keyword=keyword, limit=limit)
+        data = cli.notice.list(sym_value if sym_value is not None else _symbol(action, symbol),
+                               window=window, keyword=keyword, limit=limit)
     elif action == "recent":
         data = cli.notice.recent(window=window, keyword=keyword, limit=limit)
     elif action == "find":
         begin, end = _required_date_pair(begin, end)
-        data = cli.notice.find(_symbol(action, symbol), str(begin), str(end),
-                               keyword=keyword, limit=limit)
+        data = cli.notice.find(sym_value if sym_value is not None else _symbol(action, symbol),
+                               str(begin), str(end), keyword=keyword, limit=limit)
     elif action == "by_category":
         if category is None:
             raise ValueError("notice.by_category 需要 category")
@@ -1178,11 +1214,13 @@ def notice(
             raise ValueError("notice.on_date 需要 date")
         data = cli.notice.on_date(date, keyword=keyword, limit=limit)
     elif action == "has_buyback":
-        data = {"symbol": _symbol(action, symbol), "window": window,
-                "value": bool(cli.notice.has_buyback(_symbol(action, symbol), window=window))}
+        _sv = sym_value if sym_value is not None else _symbol(action, symbol)
+        data = {"symbol": _sv, "window": window,
+                "value": bool(cli.notice.has_buyback(_sv, window=window))}
     else:
-        data = {"symbol": _symbol(action, symbol), "window": window,
-                "value": bool(cli.notice.has_reduction(_symbol(action, symbol), window=window))}
+        _sv = sym_value if sym_value is not None else _symbol(action, symbol)
+        data = {"symbol": _sv, "window": window,
+                "value": bool(cli.notice.has_reduction(_sv, window=window))}
     return success(runtime, data, output=output, max_rows=max_rows,
                    action=action, symbol=symbol, window=window,
                    market=selected_market)

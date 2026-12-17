@@ -1,5 +1,5 @@
 id: fund.statements
-version: 1.10.0
+version: 1.10.1
 cn: 财务报表
 kind: raw
 category: fundamentals
@@ -22,6 +22,7 @@ units:
 requires: {path: sys/rptdom/init.xs, preloaded: false}
 stores: [fin.balance, fin.income, fin.cashflow, fin.indicator]
 notes:
+  - '域级 markets 含三市场组合面 cli.statements 认证三表（cn/hk/us）；本域 functions 仅 rptdom.* 提取域（cn）——组合面覆盖见 cli.statements（不属本域目录函数）'
   - domain 取值 fin.balance_sheet / fin.income_statement / fin.cashflow_statement
   - opts.scope = 合并(默认) | 母公司；opts.n 期数（默认 5，年报降序）；opts.years 年份数组（如 [2024,2023]）
   - 新旧会计准则口径适配在平台内部层完成，本域输出已归一

@@ -10922,7 +10922,7 @@
                       "description": "表内最新行日期（供新鲜度判断）"
                     },
                     "data": {
-                      "description": "长表行数组（date/symbol/field/value，升序）"
+                      "description": "长表 DataFrame（列 date/symbol/field/value，按 (date, field) 升序）"
                     },
                     "meta": {
                       "description": "请求元数据（window/requested_unknown 等）"
@@ -11036,7 +11036,7 @@
                       "description": "表内最新行日期（供新鲜度判断）"
                     },
                     "data": {
-                      "description": "长表行数组（date/symbol/field/value，升序）"
+                      "description": "长表 DataFrame（列 date/symbol/field/value，按 (date, field) 升序）"
                     },
                     "meta": {
                       "description": "请求元数据（含 per_symbol 每票 count/oldest_scanned/truncated）"
@@ -17610,7 +17610,7 @@
       "post": {
         "operationId": "workout_board",
         "summary": "进行中契约套利看板（信封：data.deals / data.quotes）。",
-        "description": "事件扫描场景（要约收购/换股吸收合并/现金选择权的机会监控）：信封、``data`` = {deals 进行中条款行, quotes 现价行}、``as_of`` 为快照日。、价格为披露口径（公告对价/现价，元）；「现价 < 公告对价」的折价窗口、由调用方自行判定，SDK 不内置收益测算。单票条款细节用 ``query()``。、同业数据商暂无对应接口，属平台独有面；仅 A 股（沪深披露）。、底层目录函数 `workout.board`。SDK 调用：`cli.workout.board(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "事件扫描场景（要约收购/换股吸收合并/现金选择权的机会监控）：信封、``data.deals`` 为进行中条款行 DataFrame、``data.quotes`` 为、``{symbol: price}`` 现价映射 dict、``as_of`` 为快照日。、价格为披露口径（公告对价/现价，元）；「现价 < 公告对价」的折价窗口、由调用方自行判定，SDK 不内置收益测算。单票条款细节用 ``query()``。、同业数据商暂无对应接口，属平台独有面；仅 A 股（沪深披露）。、底层目录函数 `workout.board`。SDK 调用：`cli.workout.board(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "信息披露"
         ],

@@ -1,5 +1,5 @@
 id: fund.valuation
-version: 1.4.0
+version: 1.4.1
 cn: 每日估值
 kind: computed
 category: fundamentals
@@ -54,14 +54,14 @@ functions:
       - {name: end, type: string, required: false, desc: 'ISO 止日（含），""=开区间'}
       - {name: fields, type: array, required: false, desc: '字段子集 ARR，nil/空=全部 10 个'}
     returns:
-      desc: 'MAP 信封 {ok, as_of, data, meta}；data=长表 [{date, symbol, field, value}] 升序'
+      desc: 'MAP 信封 {ok, as_of, data, meta}；data=长表 DataFrame（列 date/symbol/field/value，按 (date, field) 升序）'
       shape:
         kind: object
         cn: 每日估值信封
         fields:
           - {name: ok, type: bool, cn: 是否成功}
           - {name: as_of, type: string, cn: 表内最新行日期（供新鲜度判断）}
-          - {name: data, type: array, cn: '长表行数组（date/symbol/field/value，升序）',
+          - {name: data, type: array, cn: '长表 DataFrame（列 date/symbol/field/value，按 (date, field) 升序）',
              items: {kind: object, cn: 长表行, fields: [
                {name: date, type: string, cn: 交易日},
                {name: symbol, type: string, cn: 6 位裸码},
@@ -104,14 +104,14 @@ functions:
       - {name: end, type: string, required: false, desc: 'ISO 止日（含），""=开区间'}
       - {name: fields, type: array, required: false, desc: '字段子集 ARR，nil/空=全部 10 个'}
     returns:
-      desc: 'MAP 信封 {ok, as_of, data, meta}；data=多票长表 [{date, symbol, field, value}] 升序，meta.per_symbol 给每票 count/oldest_scanned/truncated'
+      desc: 'MAP 信封 {ok, as_of, data, meta}；data=多票长表 DataFrame（列 date/symbol/field/value，按 (symbol, date, field) 升序），meta.per_symbol 给每票 count/oldest_scanned/truncated'
       shape:
         kind: object
         cn: 多票每日估值信封
         fields:
           - {name: ok, type: bool, cn: 是否成功}
           - {name: as_of, type: string, cn: 表内最新行日期（供新鲜度判断）}
-          - {name: data, type: array, cn: '长表行数组（date/symbol/field/value，升序）',
+          - {name: data, type: array, cn: '长表 DataFrame（列 date/symbol/field/value，按 (date, field) 升序）',
              items: {kind: object, cn: 长表行, fields: [
                {name: date, type: string, cn: 交易日},
                {name: symbol, type: string, cn: 6 位裸码},

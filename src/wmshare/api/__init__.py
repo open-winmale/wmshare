@@ -47,6 +47,7 @@ from wmshare.client import KLINE_SERVER_CAP as _KLINE_SERVER_CAP  # noqa: E402
 from wmshare.client import MONEYFLOW_SERVER_CAP as _MONEYFLOW_SERVER_CAP  # noqa: E402
 from wmshare.client import normalize_date as _normalize_date  # noqa: E402
 from wmshare.errors import ApiError, CatalogError, DataError, LimitError, ServerError, UsageError, WmshareError
+from wmshare.symbols import infer_symbol_market, normalize_market, normalize_symbol, resolve_symbol
 from wmshare.units import apply_facade_units, finish_metric, is_index_symbol, ledger_convert, metric_unit_kind
 
 # 服务端分桶 label 的排序前缀（如 i_涨停 / h_+5%~10%），单字母+下划线，对用户是噪音
@@ -1858,9 +1859,9 @@ class IndexApi(_Api):
         xs = f'return indices.members_daily("{k}", "{b}", "{e}")'
         res = self._c.eval_result(xs)
         if not isinstance(res, dict):
-            return {"ok": False, "as_of": "", "data": [], "meta": {"note": "upstream non-map"}}
+            return {"ok": False, "as_of": "", "data": {}, "meta": {"note": "upstream non-map"}}
+        res = dict(res)
         if isinstance(res.get("data"), list):
-            res = dict(res)
             res["data"] = _out(res["data"])
         return res
 
@@ -1885,13 +1886,17 @@ class IndexApi(_Api):
         res = self._c.call("indices.valuation", **kw)
         if not isinstance(res, dict):
             return res
+        res = dict(res)
         series = res.get("series")
         asof = str(res.get("asof") or "")
         if isinstance(series, list) and series and isinstance(series[0], dict):
             series = _sort_rows_by_date(series, key="d")
             # as_of=最新采样点日期（季采样序列的数据截止；上游无 asof 键时由行推导）
             asof = str(series[-1].get("d") or asof)
-            res["series"] = _out(series)
+        elif not isinstance(series, list):
+            series = []
+        # 信封内行表恒为 DataFrame（空序列也给空 DF，不再泄漏 list）
+        res["series"] = _out(series)
         return _envelope(True, res, as_of=asof)
 
     def universe_keys(self, group: str = "broad") -> Any:
@@ -2076,9 +2081,12 @@ class IndexApi(_Api):
         med = raw.get("med") or []
         if isinstance(med, list) and med and isinstance(med[0], (list, tuple)):
             med = list(reversed(med))
-        med_df = _out([{"date": str(m[0])[:10], "pe_med": m[1]}
-                       for m in med if isinstance(m, (list, tuple)) and len(m) >= 2]) \
-            if med and isinstance(med[0], (list, tuple)) else med
+            med_df = _out([{"date": str(m[0])[:10], "pe_med": m[1]}
+                           for m in med if isinstance(m, (list, tuple)) and len(m) >= 2])
+        elif isinstance(med, list):
+            med_df = _out(med)
+        else:
+            med_df = med
         # dy 分位只走服务端路径（pct.dy，0 值参与是服务端 min_v=-1e-9 语义）；
         # 本地兜底路径（source=client，旧服务端无 pct）不给 dy_pct——诚实 None，
         # 避免客户端再实现一套「0 参与」分位口径造成双源漂移。
@@ -2103,7 +2111,7 @@ class IndexApi(_Api):
             # 服务端 2026-12-05 起提供；旧服务端缺省不出现。
             _data["cache_v"] = _cv
         return _envelope(
-            True,
+            bool(raw.get("ok", True)),
             _data,
             as_of=str(raw.get("asof") or ""),
             pct_source=source, dv_has_history=bool(raw.get("dv_has_history", False)))
@@ -2983,7 +2991,7 @@ class StatementsApi(_Api):
         预约日 ``latest_appoint_date`` 只是计划，不能当披露日。
         """
         _require_single_symbol(symbol, "多票批量暂无对口接口，请控制标的数勿逐票大量循环")
-        from wmshare._stmt_xs import build_statement_call_xs, infer_market
+        from wmshare._stmt_xs import build_statement_call_xs
 
         self._kind_catalog(kind)  # validate kind; catalog no longer leaves the SDK
         years = self._validate_years(years)
@@ -2994,8 +3002,11 @@ class StatementsApi(_Api):
                 "替代 annual+quarter 两次调用——quarter 文档是 annual 的真子集，"
                 "两次调用约多付 1/4 财报成本）",
                 code="params") from None
-        xs = build_statement_call_xs(kind, symbol, years, period)
-        rows = self._c.eval_result(xs, symbol=symbol, market=infer_market(symbol))
+        res = resolve_symbol(str(symbol), session_market=self._c.market,
+                             catalog=self._c.catalog)
+        sym, mkt = res.symbol, res.market
+        xs = build_statement_call_xs(kind, sym, years, period)
+        rows = self._c.eval_result(xs, symbol=sym, market=mkt)
         if isinstance(rows, dict) and rows.get("ok") is False:
             raise UsageError(str(rows.get("error") or "statements 读取失败"), code="statements")
 
@@ -3119,8 +3130,8 @@ class StatementsApi(_Api):
 
     @staticmethod
     def _cn_symbol(symbol: str) -> str:
-        """附注/会计政策提取库仅覆盖 A 股：校验 6 位数字代码。"""
-        s = str(symbol or "").strip()
+        """附注/会计政策提取库仅覆盖 A 股：归一（支持前后缀）后校验 6 位数字。"""
+        s = resolve_symbol(str(symbol or ""), explicit_market="cn").symbol
         if len(s) != 6 or not s.isdigit():
             raise UsageError(
                 f"附注/会计政策库仅覆盖 A 股（6 位代码），收到 {symbol!r}",
@@ -3634,8 +3645,11 @@ class ValuationApi(_Api):
         if window not in self._WINDOWS:
             raise UsageError(
                 f"window 只支持 {list(self._WINDOWS)}", code="params")
+        res = resolve_symbol(str(symbol), session_market=self._c.market,
+                             catalog=self._c.catalog)
         raw = self._c.eval_result(
-            f'return HIST_STATS("{window}", "{self._METRICS[metric]}")', symbol=symbol)
+            f'return HIST_STATS("{window}", "{self._METRICS[metric]}")',
+            symbol=res.symbol, market=res.market)
         if not isinstance(raw, dict):
             return _envelope(False, {}, note="上游返回非 MAP")
         series = raw.get("series") or []
@@ -3852,7 +3866,7 @@ class ValuationApi(_Api):
             "truncated": bool(win.get("truncated")),
             "pages": int(meta.get("pages") or 1),
         }
-        return _envelope(True, data, symbol=str(symbol))
+        return _envelope(True, data, as_of=str(data.get("as_of") or ""), symbol=str(symbol))
 
 
 class EstimatesApi(_Api):
@@ -4239,13 +4253,16 @@ class IndicatorApi(_Api):
     def _eval_metric(self, xs: str, *, symbol: str, label: str,
                      fut_symbol: str | None = None) -> Any:
         """执行指标求值；把「标的没被识别成公司代码」的上游错误翻译成可执行的提示。"""
+        res = resolve_symbol(str(symbol), session_market=self._c.market,
+                             catalog=self._c.catalog)
         try:
-            return self._c.eval_result(xs, symbol=symbol,
+            return self._c.eval_result(xs, symbol=res.symbol,
+                                       market=res.market,
                                        args=({"fut.symbol": fut_symbol}
                                              if fut_symbol else None))
         except ServerError as e:
             if 'undefined variable "symbol"' in str(e):
-                mk = str(self._c.market or "cn").lower()
+                mk = res.market
                 hint = ("美股代码用裸代码（AAPL / BRK_B）：带交易所后缀（AAPL.O / BRK.N）"
                         "会被上游当成宏观序列，指标脚本里的 symbol 变量未绑定。"
                         if mk == "us" else
@@ -4729,8 +4746,9 @@ class ForecastApi(_Api):
 class WorkoutApi(_Api):
     """契约套利条款事件（要约收购/换股吸收合并/现金选择权等，披露原文提取）。
 
-    ``board()`` 返回统一信封（``data`` = {deals DataFrame, quotes DataFrame}、
-    ``as_of`` 为快照日）；``query()`` 返回单票规范化条款 DataFrame。
+    ``board()`` 返回统一信封（``data.deals`` 为条款行 DataFrame、
+    ``data.quotes`` 为 ``{symbol: price}`` 现价映射 dict，``as_of`` 为快照日）；
+    ``query()`` 返回单票规范化条款 DataFrame。
     价格为披露口径（公告对价/现价，元）；现价 < 公告对价的折价窗口由调用方
     自行判定，SDK 不内置收益测算（算法放工具仓）。同业数据商暂无对应接口，
     属平台独有面。
@@ -4740,7 +4758,8 @@ class WorkoutApi(_Api):
         """进行中契约套利看板（信封：data.deals / data.quotes）。
 
         事件扫描场景（要约收购/换股吸收合并/现金选择权的机会监控）：信封
-        ``data`` = {deals 进行中条款行, quotes 现价行}、``as_of`` 为快照日。
+        ``data.deals`` 为进行中条款行 DataFrame、``data.quotes`` 为
+        ``{symbol: price}`` 现价映射 dict、``as_of`` 为快照日。
         价格为披露口径（公告对价/现价，元）；「现价 < 公告对价」的折价窗口
         由调用方自行判定，SDK 不内置收益测算。单票条款细节用 ``query()``。
         同业数据商暂无对应接口，属平台独有面；仅 A 股（沪深披露）。
@@ -4750,6 +4769,8 @@ class WorkoutApi(_Api):
             return res
         data = dict(res)
         as_of = str(data.pop("as_of", "") or "")
+        # deals 为条款行表（DataFrame）；quotes 真实样本是 {symbol: price} 映射
+        # （dict 原样保留），仅在旧形态 list 时也收口为 DataFrame。
         for k in ("deals", "quotes"):
             if isinstance(data.get(k), list):
                 data[k] = _out(data[k])
@@ -4914,14 +4935,16 @@ class DividendApi(_Api):
         """
         days = _window_days(window)
         limit = min(self._c.max_limit or 10000, 10000)
-        s = json.dumps(symbol, ensure_ascii=False)
+        rs = resolve_symbol(str(symbol), session_market=self._c.market,
+                            catalog=self._c.catalog)
+        s = json.dumps(rs.symbol, ensure_ascii=False)
         w = json.dumps(str(window), ensure_ascii=False)
         xs = (f"__r := bonus.query_list({s}, {limit})\n"
               f"__rows := bonus.fmt_maps(__r)\n"
               f'return {{"rows": __rows, '
               f'"dps": bonus.query_dps_window({s}, {w}), '
               f'"total": bonus.query_total_window({s}, {w})}}')
-        res = self._c.eval_result(xs, symbol=symbol) or {}
+        res = self._c.eval_result(xs, symbol=rs.symbol, market=rs.market) or {}
         if not isinstance(res, dict):
             raise CatalogError(
                 f"window_stats: 返回不是 MAP（{type(res).__name__}）", code="shape")
@@ -4995,12 +5018,16 @@ class DividendApi(_Api):
             kw["min_yield"] = float(min_yield)
         res = self._c.call("income.rating_rows", **kw, _raw=True)
         if not isinstance(res, dict):
-            return res if _raw else _out(res, raw=_raw)
+            return res if _raw else _envelope(False, {}, note="上游返回非 MAP")
         if res.get("error") == "COLD_CACHE":
             # 榜单 cron 未就绪：显式 miss，不静默给空榜（勿现场重算全市场评分）
             return _envelope(False, {}, as_of=str(res.get("asof") or ""),
                              cache="miss", error="COLD_CACHE",
                              message=res.get("message"), note=res.get("note"))
+        if not _raw:
+            res = dict(res)
+            if isinstance(res.get("rows"), list):
+                res["rows"] = _out(res["rows"])
         return res if _raw else _envelope(
             bool(res.get("ok")), res,
             as_of=str(res.get("asof") or ""),
@@ -5028,7 +5055,11 @@ class DividendApi(_Api):
         res = self._c.call("income.diagnose", symbols=canon,
                            include_history=bool(include_history), _raw=True)
         if not isinstance(res, dict):
-            return res if _raw else _out(res, raw=_raw)
+            return res if _raw else _envelope(False, {}, note="上游返回非 MAP")
+        if not _raw:
+            res = dict(res)
+            if isinstance(res.get("items"), list):
+                res["items"] = _out(res["items"])
         return res if _raw else _envelope(
             bool(res.get("ok")), res,
             count=res.get("count"), include_history=res.get("include_history"),
@@ -5055,12 +5086,16 @@ class DividendApi(_Api):
             kw["cal_codes"] = [self._c._canon_symbol(str(s)) for s in codes]
         res = self._c.call("income.calendar_events", **kw, _raw=True)
         if not isinstance(res, dict):
-            return res if _raw else _out(res, raw=_raw)
+            return res if _raw else _envelope(False, {}, note="上游返回非 MAP")
         # as_of=窗口内最新公告日（日历是「已披露预案/实施」事件集合，公告日即
         # 数据截止的真实锚；events 空则诚实留空，不填调用时刻）
         events = res.get("events") if isinstance(res.get("events"), list) else []
         anns = [str(e.get("announce_date") or "") for e in (events or [])
                 if isinstance(e, dict) and e.get("announce_date")]
+        if not _raw:
+            res = dict(res)
+            if isinstance(res.get("events"), list):
+                res["events"] = _out(res["events"])
         return res if _raw else _envelope(
             bool(res.get("ok")), res,
             as_of=max(anns) if anns else "",
@@ -5091,10 +5126,14 @@ class DividendApi(_Api):
         if min_yield is not None:
             kw["min_yield"] = float(min_yield)
         res = self._c.call("income.rating_all", **kw)
-        if isinstance(res, dict) and "asof" in res:
-            # canonical-only 别名政策（etf rank asof→as_of 同款，Changed 登记）：
-            # 收息榜两姊妹面键制统一为蛇形 as_of（rating 信封本就 as_of）。
-            res["as_of"] = res.pop("asof")
+        if isinstance(res, dict):
+            res = dict(res)
+            if "asof" in res:
+                # canonical-only 别名政策（etf rank asof→as_of 同款，Changed 登记）：
+                # 收息榜两姊妹面键制统一为蛇形 as_of（rating 信封本就 as_of）。
+                res["as_of"] = res.pop("asof")
+            if isinstance(res.get("rows"), list):
+                res["rows"] = _out(res["rows"])
         return res
 
     def decomp(self, symbols: str | list[str] | tuple[str, ...],
@@ -5114,11 +5153,15 @@ class DividendApi(_Api):
         res = self._c.call("income.decomp", symbols=canon, years=int(years),
                            _raw=True)
         if not isinstance(res, dict):
-            return res if _raw else _out(res, raw=_raw)
+            return res if _raw else _envelope(False, {}, note="上游返回非 MAP")
         # as_of=各票拆解窗口的最末日（收益拆解 K 线样本的真实截止）；全失败留空
         items = res.get("items") if isinstance(res.get("items"), list) else []
         ends = [str(i.get("end_date") or "") for i in (items or [])
                 if isinstance(i, dict) and i.get("end_date")]
+        if not _raw:
+            res = dict(res)
+            if isinstance(res.get("items"), list):
+                res["items"] = _out(res["items"])
         return res if _raw else _envelope(
             bool(res.get("ok")), res,
             as_of=max(ends) if ends else "",
@@ -5138,8 +5181,7 @@ class DividendApi(_Api):
         :param symbol: 6 位代码
         :param years: 持有年限 3/5/10（默认 10）
         """
-        return self._c.call("income.decomp_one",
-                            sym=self._c._canon_symbol(str(symbol)), years=int(years))
+        return self._c.call("income.decomp_one", sym=symbol, years=int(years))
 
 
 # ---------------------------------------------------------------- 参考 reference
@@ -5177,15 +5219,10 @@ class InfoApi(_Api):
         自动剔除重试一次并记忆（同 Client 生命周期只降一次）。
         """
         _require_single_symbol(symbol, "多票批量暂无对口接口，请控制标的数勿逐票大量循环")
-        from wmshare.client import infer_symbol_market, normalize_symbol
-        market = getattr(self._c, "market", "cn")
-        # 按标的形态推断市场：默认 cn 客户端也能查港美档案（BRK.B/BRK_B/AAPL→us、00700→hk），
-        # 同时把美股类别股写法归一（BRK.B → BRK_B）再发 eval（与 Client.call 同口径）。
-        inferred = infer_symbol_market(str(symbol), default=market)
-        # 仅默认 cn 会话做跨市场形态路由；显式 hk/us 会话保持会话市场语义（回归兼容）
-        mk = inferred if (str(market).lower() == "cn" and inferred != "cn") else market
-        sym = normalize_symbol(str(symbol), market=mk,
-                               catalog=getattr(self._c, "catalog", None))
+        res = resolve_symbol(str(symbol),
+                             session_market=getattr(self._c, "market", "cn"),
+                             catalog=getattr(self._c, "catalog", None))
+        mk, sym = res.market, res.symbol
         skip = set(self._PROFILE_SKIP_BY_MARKET.get(mk, set())) \
             | self._dynamic_skip.setdefault(mk, set())
         for attempt in range(2):  # 最多一次缺码降级重试
@@ -6149,16 +6186,18 @@ class MacroApi(_Api):
         res = self._c.call("macro.query", code=code, n=n)
         if not isinstance(res, dict):
             return res
-        series = res.get("series") or []
+        raw_series = res.get("series")
+        series_rows = raw_series if isinstance(raw_series, list) else []
         latest = ledger_convert(code, res.get("latest"))
         asof = ""
-        if isinstance(series, list) and series and isinstance(series[0], dict):
-            for row in series:
+        if series_rows and isinstance(series_rows[0], dict):
+            for row in series_rows:
                 row["value"] = ledger_convert(code, row.get("value"))
-            series = _sort_rows_by_date(series, key="sas")
+            series_rows = _sort_rows_by_date(series_rows, key="sas")
             # as_of=最新一期报告期（宏观时序的数据截止期，如 "2026:Q3"）
-            asof = str(series[-1].get("sas") or "")
-            series = _out(series)
+            asof = str(series_rows[-1].get("sas") or "")
+        # 信封内行表恒为 DataFrame（空/异常序列也给空 DF）
+        series = _out(series_rows)
         return _envelope(True, {"frequency": res.get("frequency"),
                                 "periods": res.get("periods"),
                                 "latest": latest, "series": series}, as_of=asof)
@@ -6697,8 +6736,8 @@ class EtfApi(_Api):
             if not self._LIMIT_MIN <= limit <= self._LIMIT_MAX:
                 raise UsageError(f"limit 超出 [{self._LIMIT_MIN}, {self._LIMIT_MAX}]: {limit}",
                                  code="params")
-        from wmshare.client import normalize_symbol
-        sym = normalize_symbol(symbol)
+        sym = resolve_symbol(str(symbol), explicit_market="cn",
+                             catalog=getattr(self._c, "catalog", None)).symbol
         lit = json.dumps(sym, ensure_ascii=False)
         limit_lit = json.dumps(limit) if limit is not None else "nil"
         script_view = self._VIEW_FOR_METHOD.get(view, view)
@@ -6745,6 +6784,17 @@ class EtfApi(_Api):
             q = dict(data["quote"])
             q["pct_chg"] = q.pop("percent")
             data["quote"] = q
+        # 信封内行表统一 DataFrame（div.rows / portfolio.holdings / card.div /
+        # card.portfolio.holdings / nav series）；标量/档案 dict 保持原样。
+        data = dict(data)
+        for k, v in list(data.items()):
+            if isinstance(v, list):
+                data[k] = _out(v)
+        if isinstance(data.get("portfolio"), dict):
+            pf = dict(data["portfolio"])
+            if isinstance(pf.get("holdings"), list):
+                pf["holdings"] = _out(pf["holdings"])
+            data["portfolio"] = pf
         return _envelope(True, data, as_of=as_of, view=view, mode=mode)
 
     def card(self, symbol: str, mode: str = "latest") -> Any:

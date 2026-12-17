@@ -2979,7 +2979,7 @@ class MacroNS(_Ns):
 :param code: 指标码或名称（$CPI / cpi 均可，服务端自动归一为 $CPI 形态）
 :param n: 期数（1–48，超出按边界取）
 
-:returns: MAP · ok/metric/store/frequency/periods/latest/series（目录原生面；series 每点含 sas/annual/sampling/value）
+:returns: 统一信封 {ok, as_of, data, meta}；data={frequency, periods, latest, series}，data.series 为 DataFrame（sas 升序，含 sas/annual/sampling/value）
         """
         kw: dict[str, Any] = {"code": code}
         if n is not None:
@@ -3818,6 +3818,7 @@ class RptdomNS(_Ns):
     """财务报表（fund.statements）。
 
     域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 域级 markets 含三市场组合面 cli.statements 认证三表（cn/hk/us）；本域 functions 仅 rptdom.* 提取域（cn）——组合面覆盖见 cli.statements（不属本域目录函数）
     - domain 取值 fin.balance_sheet / fin.income_statement / fin.cashflow_statement
     - opts.scope = 合并(默认) | 母公司；opts.n 期数（默认 5，年报降序）；opts.years 年份数组（如 [2024,2023]）
     - 新旧会计准则口径适配在平台内部层完成，本域输出已归一
@@ -4491,7 +4492,7 @@ class ValuationNS(_Ns):
 :param end: ISO 止日（含），""=开区间
 :param fields: 字段子集 ARR，nil/空=全部 10 个
 
-:returns: MAP 信封 {ok, as_of, data, meta}；data=长表 [{date, symbol, field, value}] 升序
+:returns: MAP 信封 {ok, as_of, data, meta}；data=长表 DataFrame（列 date/symbol/field/value，按 (date, field) 升序）
         """
         kw: dict[str, Any] = {"sym": sym}
         if begin is not None:
@@ -4510,7 +4511,7 @@ class ValuationNS(_Ns):
 :param end: ISO 止日（含），""=开区间
 :param fields: 字段子集 ARR，nil/空=全部 10 个
 
-:returns: MAP 信封 {ok, as_of, data, meta}；data=多票长表 [{date, symbol, field, value}] 升序，meta.per_symbol 给每票 count/oldest_scanned/truncated
+:returns: MAP 信封 {ok, as_of, data, meta}；data=多票长表 DataFrame（列 date/symbol/field/value，按 (symbol, date, field) 升序），meta.per_symbol 给每票 count/oldest_scanned/truncated
         """
         kw: dict[str, Any] = {"syms": syms}
         if begin is not None:
@@ -4526,14 +4527,14 @@ class WorkoutNS(_Ns):
 
     域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
     - 可用性：仅 A 股（要约收购/换股/现金选择权等沪深披露）
-    - board() 返回 {as_of, deals, quotes} 进行中看板；query(sym) 返回单票规范化条款行
+    - board() 返回统一信封 {ok, as_of, data, meta}（data.deals DataFrame / data.quotes dict）；query(sym) 返回单票规范化条款行
     - 现价 < 公告对价 的折价窗口由调用方自行判定，SDK 不内置收益测算（算法放工具仓）
     """
 
     def board(self, _raw: bool = False) -> WorkoutBoardRow | dict[str, Any]:
         """进行中契约套利看板
 
-:returns: MAP · 进行中看板（as_of 快照日；deals 进行中条款行；quotes 现价行）
+:returns: 统一信封 {ok, as_of, data, meta}；data.deals 为进行中条款行 DataFrame，data.quotes 为 {symbol: price} 现价映射 dict
         """
         return _out(self._client.call("workout.board", _raw=_raw), _raw)
 

@@ -112,17 +112,34 @@ def test_profile_us_excludes_only_style_industry():
 
 @pytest.mark.parametrize("market", ["cn", "us", "hk"])
 def test_profile_key_set_stable_across_markets(market):
-    """返回键集合不随市场变化，us 的 style_industry 显式为 None。"""
+    """返回键集合不随市场变化；歧义标的（中文指数名）回落会话市场，
+    us 的 style_industry 显式为 None。"""
     c = make_client(market, result={"name": "贵州茅台", "industry": "industry.S340501",
                                     "style_industry": "大消费", "org_type": 1,
                                     "listing_date": "2001-08-27"})
-    out = c.info.profile("600519")
+    out = c.info.profile("上证50")
     assert set(out) == PROFILE_KEYS
     assert out["name"] == "贵州茅台"
     if market == "us":
         assert out["style_industry"] is None
     else:
         assert out["style_industry"] == "大消费"
+
+
+def test_profile_shape_inference_beats_session():
+    """形态推断优先于会话：us 会话传 600519 走 cn（保留 style_industry），
+    cn 会话传 AAPL 走 us（排除 $STYLE_INDUSTRY）。"""
+    us = make_client("us", result={"name": "贵州茅台"})
+    us.info.profile("600519")
+    body = us.session.calls[-1]["json"]
+    assert body["market"] == "cn"
+    assert "$STYLE_INDUSTRY" in body["xs_lines"][0]
+    cn = make_client("cn", result={"name": "Apple"})
+    res = cn.info.profile("AAPL")
+    body = cn.session.calls[-1]["json"]
+    assert body["market"] == "us" and body["symbol"] == "AAPL"
+    assert "$STYLE_INDUSTRY" not in body["xs_lines"][0]
+    assert res["style_industry"] is None
 
 
 def test_profile_us_single_eval_not_five():

@@ -935,7 +935,11 @@
                 1
               ]
             }
-          ]
+          ],
+          "coverage_start": {
+            "date": "2001-12-31",
+            "note": "600519 实测 108 期，2001-12-31 起（单票可用起点随披露史）"
+          }
         },
         {
           "name": "equity.query_pledge_detail",
@@ -4657,7 +4661,11 @@
             "期权链合约枚举",
             "含已摘牌合约的历史核查"
           ],
-          "boundary": "快照日缺省=最新、含已摘牌合约；underlying 必须带 .SH/.SZ 后缀（可带 OP 前缀，裸 6 位受控报错）。"
+          "boundary": "快照日缺省=最新、含已摘牌合约；underlying 必须带 .SH/.SZ 后缀（可带 OP 前缀，裸 6 位受控报错）。",
+          "coverage_start": {
+            "date": "2015-02-09",
+            "note": "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；覆盖随交易所与合约挂牌"
+          }
         },
         {
           "name": "option.bars",
@@ -4807,7 +4815,11 @@
             "期权价格序列",
             "隐含波动率分析的底表"
           ],
-          "boundary": "交易日 EOD 收盘口径（date 升序、上限 1000 超限受控报错）；合约码后缀路由交易所（.SH/.SZ/.CFX）。"
+          "boundary": "交易日 EOD 收盘口径（date 升序、上限 1000 超限受控报错）；合约码后缀路由交易所（.SH/.SZ/.CFX）。",
+          "coverage_start": {
+            "date": "2015-02-09",
+            "note": "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；覆盖随交易所与合约挂牌"
+          }
         },
         {
           "name": "option.chain",
@@ -4939,7 +4951,11 @@
             "期权链截面分析",
             "Greek/持仓量截面底表"
           ],
-          "boundary": "主档为 EOD 截面、当日行情为盘中实时，两者合并后按行权价升序 C/P 分组；limit 截前 N 行（上限 500 超限受控报错）。"
+          "boundary": "主档为 EOD 截面、当日行情为盘中实时，两者合并后按行权价升序 C/P 分组；limit 截前 N 行（上限 500 超限受控报错）。",
+          "coverage_start": {
+            "date": "2015-02-09",
+            "note": "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；覆盖随交易所与合约挂牌"
+          }
         }
       ]
     },
@@ -7893,7 +7909,7 @@
             "高股息组合排名",
             "收息评分筛选"
           ],
-          "boundary": "信封 {ok, as_of, data.rows, meta}；top_n 上限 100；grade 档位 strong/good/watch/avoid；行业过滤 industry.SXX/SXX/申万一级中文名；mv 为亿元（域内豁免）。"
+          "boundary": "信封 {ok, as_of, data.rows(DataFrame), meta}；top_n 上限 100；grade 档位 strong/good/watch/avoid；行业过滤 industry.SXX/SXX/申万一级中文名；mv 为元（域内豁免；单位与 units/字段/range 一致）。"
         },
         {
           "name": "income.diagnose",
@@ -8090,7 +8106,7 @@
             "未来分红事件提醒",
             "股权登记日/除息日跟踪"
           ],
-          "boundary": "信封 {ok, as_of, events, stocks, meta}；cal_from/cal_to 缺省当月 1 日~月末；cal_codes 可选过滤。"
+          "boundary": "信封 {ok, as_of, data.events, data.stocks, meta}；cal_from/cal_to 缺省当月 1 日~月末；cal_codes 可选过滤。"
         },
         {
           "name": "income.decomp",
@@ -10946,7 +10962,11 @@
             "单票机构调研记录明细（接待对象/方式/地点）",
             "某只股票的调研活动日历与接待机构数量"
           ],
-          "boundary": "统计表原始粒度（活动×接待对象拆行）；org_count=该活动接待机构数量 （同活动多行重复，勿逐行求和）；活动级聚合用 survey.stat_events；调研纪要 正文/参会人员名单不在本接口（用 survey.detail / survey.detail_events）。"
+          "boundary": "统计表原始粒度（活动×接待对象拆行）；org_count=该活动接待机构数量 （同活动多行重复，勿逐行求和）；活动级聚合用 survey.stat_events；调研纪要 正文/参会人员名单不在本接口（用 survey.detail / survey.detail_events）。",
+          "coverage_start": {
+            "date": null,
+            "note": "统计表上游滚动窗口 <14 个月（2025-10 前统计为空）；明细窗口 ~13 个月日更"
+          }
         },
         {
           "name": "survey.stat_events",
@@ -11040,7 +11060,11 @@
             "单票调研活动聚合与接待对象名单",
             "统计调研活动次数与接待机构数量序列"
           ],
-          "boundary": "活动级聚合（同 date+notice_date+way+place+org_count 并为一个活动， objects 列接待对象，object_num=上游拆行数）；原始活动×对象行用 survey.stats；调研纪要正文/公告线历史不在本接口（正文行用 survey.detail）。"
+          "boundary": "活动级聚合（同 date+notice_date+way+place+org_count 并为一个活动， objects 列接待对象，object_num=上游拆行数）；原始活动×对象行用 survey.stats；调研纪要正文/公告线历史不在本接口（正文行用 survey.detail）。",
+          "coverage_start": {
+            "date": null,
+            "note": "统计表上游滚动窗口 <14 个月（2025-10 前统计为空）；明细窗口 ~13 个月日更"
+          }
         },
         {
           "name": "survey.detail",
@@ -11156,7 +11180,11 @@
             "单票调研纪要原文与参会机构/调研机构名单",
             "取调研公告号（AN…）锚回公告线做勾稽"
           ],
-          "boundary": "明细表原始粒度（一次活动按参与机构拆行，行带 CONTENT 全文——同活动 拆行逐行重复，勿按行数当活动数、勿对 sum 逐行相加）；活动级目录（无正文） 用 survey.detail_events；统计口径（活动机构数）用 survey.stats。窗口 ~13 个月。"
+          "boundary": "明细表原始粒度（一次活动按参与机构拆行，行带 CONTENT 全文——同活动 拆行逐行重复，勿按行数当活动数、勿对 sum 逐行相加）；活动级目录（无正文） 用 survey.detail_events；统计口径（活动机构数）用 survey.stats。窗口 ~13 个月。",
+          "coverage_start": {
+            "date": null,
+            "note": "统计表上游滚动窗口 <14 个月（2025-10 前统计为空）；明细窗口 ~13 个月日更"
+          }
         },
         {
           "name": "survey.detail_events",
@@ -11244,7 +11272,11 @@
             "按活动看参与机构名单与问答全文长度",
             "先目录后按公告号用 survey.detail 取全文"
           ],
-          "boundary": "活动级聚合（同 date+notice_date+way+place+url 并为一个活动——url=一公告 一活动消歧键）；objects=参与机构名单折叠，object_num=拆行数； content_chars=全文长度（不返回正文本身——正文用 survey.detail）。"
+          "boundary": "活动级聚合（同 date+notice_date+way+place+url 并为一个活动——url=一公告 一活动消歧键）；objects=参与机构名单折叠，object_num=拆行数； content_chars=全文长度（不返回正文本身——正文用 survey.detail）。",
+          "coverage_start": {
+            "date": null,
+            "note": "统计表上游滚动窗口 <14 个月（2025-10 前统计为空）；明细窗口 ~13 个月日更"
+          }
         }
       ]
     },
@@ -13925,7 +13957,7 @@
               "name": "data",
               "type": "array",
               "optional": false,
-              "desc": "长表行数组（date/symbol/field/value，升序）",
+              "desc": "长表 DataFrame（列 date/symbol/field/value，按 (date, field) 升序）",
               "fields": [
                 {
                   "name": "date",
@@ -14031,7 +14063,7 @@
               "name": "data",
               "type": "array",
               "optional": false,
-              "desc": "长表行数组（date/symbol/field/value，升序）",
+              "desc": "长表 DataFrame（列 date/symbol/field/value，按 (date, field) 升序）",
               "fields": [
                 {
                   "name": "date",
@@ -15624,7 +15656,11 @@
             "单票打板/连板历史复盘",
             "妖股连续涨停史查询"
           ],
-          "boundary": "走 items_symbol 复合索引直查，成本随命中天数线性；事件行字段同 limit_pool、最新在前；数据版本键缓存（最新交易日入库即换键）。"
+          "boundary": "走 items_symbol 复合索引直查，成本随命中天数线性；事件行字段同 limit_pool、最新在前；数据版本键缓存（最新交易日入库即换键）。",
+          "coverage_start": {
+            "date": "2025-04-15",
+            "note": "2025-04-15 起与涨跌停池同源日频落库（最新在前）"
+          }
         },
         {
           "name": "board.highlow",
@@ -21009,7 +21045,11 @@
             "螺纹钢/铜/原油库存最近 N 个交易日变化",
             "期货品种累库去库（库存增减）序列"
           ],
-          "boundary": "单品种日序列（raw 直读，上游仅约 15 个月）；symbol 收品种码/连续码/中文名；单位逐品种固定（吨/千克/手/张/桶，见 unit），不可跨品种直接加总；与 futures.receipts 仓单日报口径不同，禁混算。"
+          "boundary": "单品种日序列（raw 直读，上游仅约 15 个月）；symbol 收品种码/连续码/中文名；单位逐品种固定（吨/千克/手/张/桶，见 unit），不可跨品种直接加总；与 futures.receipts 仓单日报口径不同，禁混算。",
+          "coverage_start": {
+            "date": null,
+            "note": "上游历史滚动约 15 个月（2026-12-17 实测最早 2025-09-10）；起点随采集前进"
+          }
         },
         {
           "name": "futures.inventory_latest",
@@ -21093,7 +21133,11 @@
             "上期所/大商所/郑商所/广期所/能源中心最新库存截面",
             "哪些品种今天库存增减最大"
           ],
-          "boundary": "每品种一行（取各品种最新有数据日，不是统一交易日——AP/BB 等最后日期较早）；exchange 可空=全市场，或 SHFE/INE/DCE/CZCE/GFEX；单位见 unit 不可跨品种加总；单品种历史用 futures.inventory。"
+          "boundary": "每品种一行（取各品种最新有数据日，不是统一交易日——AP/BB 等最后日期较早）；exchange 可空=全市场，或 SHFE/INE/DCE/CZCE/GFEX；单位见 unit 不可跨品种加总；单品种历史用 futures.inventory。",
+          "coverage_start": {
+            "date": null,
+            "note": "上游历史滚动约 15 个月（2026-12-17 实测最早 2025-09-10）；起点随采集前进"
+          }
         },
         {
           "name": "futures.inventory_varieties",
@@ -21845,7 +21889,11 @@
             "增减持公告当日全市场扫榜",
             "重要股东变动日历（按公告日）"
           ],
-          "boundary": "按公告日聚合（披露口径非成交日）；变动股数降序；单票历史用 by_symbol。"
+          "boundary": "按公告日聚合（披露口径非成交日）；变动股数降序；单票历史用 by_symbol。",
+          "coverage_start": {
+            "date": "2010-01-01",
+            "note": "采集 initial_date=20100101（历史自 2010 年起，全史已回补）"
+          }
         },
         {
           "name": "holdertrade.by_symbol",
@@ -21969,7 +22017,11 @@
             "大股东/高管买卖时点复盘",
             "减持计划执行跟踪"
           ],
-          "boundary": "按 date 升序；limit 上限 200（SDK 同帽预检）；读平台清洗分档（与专业版页同源、按公告日降序直读），最新公告行以清洗落档为准——采集刚落库未清洗时单票面短暂滞后（当日批处理链内收敛，by_date 读 raw 无此窗）；全市场单日榜用 by_date。"
+          "boundary": "按 date 升序；limit 上限 200（SDK 同帽预检）；读平台清洗分档（与专业版页同源、按公告日降序直读），最新公告行以清洗落档为准——采集刚落库未清洗时单票面短暂滞后（当日批处理链内收敛，by_date 读 raw 无此窗）；全市场单日榜用 by_date。",
+          "coverage_start": {
+            "date": "2010-01-01",
+            "note": "采集 initial_date=20100101（历史自 2010 年起，全史已回补）"
+          }
         }
       ]
     },
@@ -24966,7 +25018,11 @@
             "回测取历史收盘价序列",
             "某票过去一年的量价数据"
           ],
-          "boundary": "日K为交易日 EOD 收盘口径（每交易日收盘后更新，盘中不含当日未收盘 bar；要盘中实时价用 cli.kline.live）；要前复权/后复权价用 cli.kline.bars(adj=...)(组合面)；要分钟级用 cli.kline.min_bars。"
+          "boundary": "日K为交易日 EOD 收盘口径（每交易日收盘后更新，盘中不含当日未收盘 bar；要盘中实时价用 cli.kline.live）；要前复权/后复权价用 cli.kline.bars(adj=...)(组合面)；要分钟级用 cli.kline.min_bars。",
+          "coverage_start": {
+            "date": null,
+            "note": "覆盖起点随市场与标的而异（日线自各市场最早可得日；各市场/标的以首根可得 K 线为准）"
+          }
         },
         {
           "name": "kline.query_bars_period",

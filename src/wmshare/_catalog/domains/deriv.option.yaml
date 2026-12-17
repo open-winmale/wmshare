@@ -1,5 +1,5 @@
 id: deriv.option
-version: 1.0.0
+version: 1.0.1
 cn: 期权
 kind: raw
 category: market
@@ -41,6 +41,7 @@ functions:
     cn: 标的期权合约主档
     kind: raw
     layer: L0
+    coverage_start: {date: "2015-02-09", note: "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；覆盖随交易所与合约挂牌"}
     params:
       - {name: underlying, type: string, required: true, desc: 标的代码（可带 OP 前缀；必须带 .SH/.SZ 后缀，裸 6 位受控报错）}
       - {name: date, type: string, required: false, desc: 快照日 YYYY-MM-DD（缺省=最新）}
@@ -81,6 +82,7 @@ functions:
     cn: 单合约期权日行情
     kind: raw
     layer: L0
+    coverage_start: {date: "2015-02-09", note: "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；覆盖随交易所与合约挂牌"}
     params:
       - {name: contract, type: string, required: true, desc: 合约码（.SH/.SZ/.CFX 后缀路由交易所）}
       - {name: limit, type: int, required: false, default: 120, desc: 最近 N 个交易日（上限 1000，超限受控报错）}
@@ -126,6 +128,7 @@ functions:
     cn: 标的期权 T 型截面
     kind: raw
     layer: L0
+    coverage_start: {date: "2015-02-09", note: "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；覆盖随交易所与合约挂牌"}
     params:
       - {name: underlying, type: string, required: true, desc: 标的代码（可带 OP 前缀；必须带 .SH/.SZ 后缀）}
       - {name: date, type: string, required: false, desc: 交易日 YYYY-MM-DD（缺省=最新）}

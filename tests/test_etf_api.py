@@ -241,5 +241,5 @@ def test_portfolio_nested_holdings_ratio_converted_to_decimal():
     })
     out = _api(sess).portfolio("510300")
     assert out["ok"] is True
-    assert out["data"]["holdings"][0]["ratio"] == pytest.approx(0.0366)
+    assert out["data"]["holdings"].iloc[0]["ratio"] == pytest.approx(0.0366)
 

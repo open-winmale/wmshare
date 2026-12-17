@@ -1,0 +1,259 @@
+"""元数据声明真实性门禁：样本区间 / 标签量级 / 指标公式码 / coverage_start。
+
+把「人工抽查发现一笔修一笔」变成离线全量对拍：
+  - fields.json 声明的 ranges 与 api_pack 实拍样本（含信封内行表）全量比对；
+  - 计数名词标签 + 巨额量级交叉校验（防 label「笔数」配 1e10 量级）；
+  - 盈利预测 high/low 不得标成价格；
+  - metric_groups.caliber/note 引用的指标码必须存在于 metrics.json；
+  - coverage_start 必须进入 fields.json 与公开文档。
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import yaml
+
+REPO = Path(__file__).resolve().parents[1]
+PACK = json.loads((REPO / "docs" / "fields.json").read_text(encoding="utf-8"))
+SAMPLES = json.loads((REPO / "docs" / "api_pack_samples.json").read_text(encoding="utf-8"))
+METRICS = json.loads((REPO / "src" / "wmshare" / "_catalog" / "generated" / "metrics.json").read_text(encoding="utf-8"))
+
+ROW_KEYS = ("rows", "series", "points", "deals", "events", "items", "holdings")
+
+
+def _range_maps() -> dict[str, dict[str, list[float]]]:
+    out: dict[str, dict[str, list[float]]] = {}
+    for dom in PACK.get("domains", []):
+        for fn in dom.get("functions", []):
+            rm = {f["name"]: f["range"] for f in fn.get("fields") or []
+                  if isinstance(f.get("range"), list) and len(f["range"]) == 2}
+            if rm:
+                out[fn["name"]] = rm
+    return out
+
+
+def _row_tables(result) -> list[tuple[str, list[dict]]]:
+    """从 plain list 或信封/嵌套 MAP 中抽取行表（与运行时契约同路径）。"""
+    out: list[tuple[str, list[dict]]] = []
+    if isinstance(result, list):
+        if result and all(isinstance(r, dict) for r in result):
+            out.append(("$", result))
+    elif isinstance(result, dict):
+        for key in ROW_KEYS:
+            v = result.get(key)
+            if isinstance(v, list) and v and all(isinstance(r, dict) for r in v):
+                out.append((key, v))
+        data = result.get("data")
+        if isinstance(data, list):
+            if data and all(isinstance(r, dict) for r in data):
+                out.append(("data", data))
+        elif isinstance(data, dict):
+            for key in ROW_KEYS:
+                v = data.get(key)
+                if isinstance(v, list) and v and all(isinstance(r, dict) for r in v):
+                    out.append((f"data.{key}", v))
+    return out
+
+
+def test_sample_numeric_values_within_ranges_envelope_aware():
+    """信封内行表也参与 ranges 对拍；当前零越界（覆盖数只增不减）。"""
+    ranges = _range_maps()
+    violations: list[str] = []
+    checked = 0
+    for sample in SAMPLES.get("samples") or []:
+        key = sample.get("key")
+        rmap = ranges.get(key)
+        if not rmap:
+            continue
+        for path, rows in _row_tables(sample.get("result")):
+            keys = set().union(*(set(r) for r in rows))
+            hit = False
+            for fname, (lo, hi) in rmap.items():
+                if fname not in keys:
+                    continue
+                hit = True
+                for row in rows:
+                    val = row.get(fname)
+                    if isinstance(val, (int, float)) and not isinstance(val, bool):
+                        if not (lo <= val <= hi):
+                            violations.append(f"{key}@{path}.{fname}={val} not in [{lo},{hi}]")
+                            break
+            if hit:
+                checked += 1
+    assert not violations, f"样本数值越过 ranges：{violations[:20]}"
+    assert checked >= 90, f"样本区间对拍覆盖缩水：{checked} < 90"
+
+
+def _walk_fields(fields, path):
+    for f in fields or []:
+        if not isinstance(f, dict):
+            continue
+        yield path, f
+        yield from _walk_fields(f.get("fields") or [], path + "." + str(f.get("name")))
+        items = f.get("items")
+        if isinstance(items, dict):
+            yield from _walk_fields(items.get("fields") or [],
+                                    path + "." + str(f.get("name")) + "[]")
+
+
+def test_count_noun_labels_with_huge_magnitudes_are_flagged():
+    """标签含「笔数/家数/户数」且实拍样本 >1e8、又无 range/单位豁免 → 红。"""
+    pack = json.loads((REPO / "docs" / "api_pack.json").read_text(encoding="utf-8"))
+    samples = {s["key"]: s.get("result") for s in SAMPLES.get("samples") or []}
+    count_re = re.compile(r"(笔数|家数|户数)")
+    violations: list[str] = []
+    for ns in pack.get("namespaces", []):
+        for it in ns.get("interfaces", []) + ns.get("composites", []):
+            key = it["key"]
+            res = samples.get(key)
+            if res is None:
+                continue
+            tables = _row_tables(res)
+            if not tables:
+                continue
+            for _, f in _walk_fields((it.get("returns") or {}).get("fields"), key):
+                cn = str(f.get("cn") or "")
+                if not count_re.search(cn) or "单位" in cn:
+                    continue
+                fname = str(f.get("name") or "")
+                if f.get("range"):
+                    continue
+                mx = None
+                for _, rows in tables:
+                    for r in rows:
+                        v = r.get(fname)
+                        if isinstance(v, (int, float)) and not isinstance(v, bool):
+                            mx = v if mx is None else max(mx, v)
+                if mx is not None and mx > 1e8:
+                    violations.append(f"{key}.{fname} label={cn!r} max={mx}")
+    assert not violations, ("计数名词标签出现巨额量级（疑似单位/语义错标，请补 range 或更正标签）："
+                            + "; ".join(violations))
+
+
+def test_forecast_high_low_labels_not_price():
+    dom = yaml.safe_load((REPO / "src/wmshare/_catalog/domains/market.intl.yaml").read_text())
+    fn = next(f for f in dom["functions"] if f["name"] == "intl.query_profit_forecast")
+    shape = (fn.get("returns") or {}).get("shape") or {}
+    fields = {f["name"]: f for f in ((shape.get("items") or {}).get("fields") or [])}
+    for key in ("high", "low"):
+        cn = str(fields[key].get("cn") or "")
+        assert "价" not in cn, f"{key} 是纯利一致预期，不得标成价格：{cn}"
+        assert "最高" in cn or "最低" in cn, cn
+
+
+def test_caliber_metric_code_references_exist():
+    doc = yaml.safe_load((REPO / "src/wmshare/_catalog/domains/fund.indicators.yaml").read_text())
+    codes = {m["code"] for m in METRICS["metrics"]}
+    missing: set[tuple[str, str]] = set()
+    for group in doc.get("metric_groups") or []:
+        texts = [str(group.get("caliber") or "")]
+        texts += [str(n) for n in group.get("notes") or []]
+        texts += [str(m.get("note") or "") for m in group.get("metrics") or []]
+        for text in texts:
+            for token in re.findall(r"\$[A-Za-z0-9_]+", text):
+                if token not in codes:
+                    missing.add((str(group.get("id")), token))
+    assert not missing, f"caliber/note 引用了不存在的指标码：{sorted(missing)}"
+
+
+def test_coverage_start_reaches_fields_json():
+    fields_names = set()
+    for dom in PACK.get("domains", []):
+        for fn in dom.get("functions", []):
+            if isinstance(fn.get("coverage_start"), dict):
+                fields_names.add(fn["name"])
+    yaml_names = set()
+    for path in sorted((REPO / "src/wmshare/_catalog/domains").glob("*.yaml")):
+        doc = yaml.safe_load(path.read_text()) or {}
+        for fn in doc.get("functions") or []:
+            if isinstance(fn.get("coverage_start"), dict):
+                yaml_names.add(fn["name"])
+    assert yaml_names <= fields_names, f"coverage_start 未进入 fields.json：{sorted(yaml_names - fields_names)}"
+    for key in ("board.limit_pool_by_symbol", "equity.query_holdernum_history",
+                "holdertrade.by_date", "option.contracts", "kline.query_bars"):
+        assert key in yaml_names, f"{key} 缺 coverage_start"
+
+
+def test_docs_have_no_stale_coverage_claims():
+    readme = (REPO / "README.md").read_text(encoding="utf-8")
+    quick = (REPO / "docs" / "QUICKSTART_EN.md").read_text(encoding="utf-8")
+    assert "1991" not in readme and "1991" not in quick, "README/QUICKSTART 不得再声称深至 1991"
+    api_md = (REPO / "docs" / "API.md").read_text(encoding="utf-8")
+    if "覆盖起点见接口页" in readme:
+        # 声明覆盖起点的承诺必须在 API.md 有真实渲染行
+        section = api_md.split("#### `cli.kline.bars`", 1)[-1].split("####", 1)[0]
+        assert "覆盖起点" in section, "README 指向 kline 接口页覆盖起点，但 API.md 未渲染该行"
+
+
+def test_income_rating_mv_unit_consistent():
+    doc = yaml.safe_load((REPO / "src/wmshare/_catalog/domains/disc.income.yaml").read_text())
+    fn = next(f for f in doc["functions"] if f["name"] == "income.rating_rows")
+    assert "亿元" not in str(fn.get("boundary") or ""), "mv 口径单位不得在 boundary 写亿元"
+    assert doc.get("units", {}).get("mv", "").startswith("元")
+
+
+NESTED_FIELD_MISMATCH_ALLOW = {
+    ("statements.ops", "rows"),
+    ("segments.collection", "rows"),
+}
+
+
+def test_nested_declared_row_fields_match_samples():
+    """信封/嵌套行表声明的子字段必须与实拍样本行键集一致（存量 2 项登记豁免）。"""
+    pack = json.loads((REPO / "docs" / "api_pack.json").read_text(encoding="utf-8"))
+    samples = {s["key"]: s.get("result") for s in SAMPLES.get("samples") or []}
+    row_keys = ROW_KEYS + ("data",)
+
+    def _tables(res):
+        out = {}
+        if isinstance(res, list) and res and all(isinstance(r, dict) for r in res):
+            out["$"] = res
+        if isinstance(res, dict):
+            for k in ROW_KEYS:
+                v = res.get(k)
+                if isinstance(v, list) and v and all(isinstance(r, dict) for r in v):
+                    out[k] = v
+            d = res.get("data")
+            if isinstance(d, list) and d and all(isinstance(r, dict) for r in d):
+                out["data"] = d
+            if isinstance(d, dict):
+                for k in ROW_KEYS:
+                    v = d.get(k)
+                    if isinstance(v, list) and v and all(isinstance(r, dict) for r in v):
+                        out[f"data.{k}"] = v
+        return out
+
+    def _declared(fields, prefix=""):
+        out = {}
+        for f in fields or []:
+            if not isinstance(f, dict):
+                continue
+            name = f.get("name")
+            items = f.get("items")
+            sub = f.get("fields") or (items.get("fields") if isinstance(items, dict) else None)
+            if sub and name in row_keys:
+                out[f"{prefix}.{name}" if prefix else str(name)] = {
+                    x["name"] for x in sub if isinstance(x, dict) and x.get("name")}
+            if sub:
+                out.update(_declared(sub, f"{prefix}.{name}" if prefix else str(name)))
+        return out
+
+    mismatches = set()
+    for ns in pack.get("namespaces", []):
+        for it in ns.get("interfaces", []) + ns.get("composites", []):
+            key = it["key"]
+            res = samples.get(key)
+            if res is None:
+                continue
+            tables = _tables(res)
+            for path, declared in _declared((it.get("returns") or {}).get("fields")).items():
+                rows = tables.get(path) or (tables.get("$") if path == "data" else None)
+                if not rows:
+                    continue
+                runtime = set().union(*(set(r) for r in rows))
+                if declared != runtime:
+                    mismatches.add((key, path))
+    unexpected = mismatches - NESTED_FIELD_MISMATCH_ALLOW
+    assert not unexpected, f"嵌套行字段声明与样本不一致：{sorted(unexpected)}"

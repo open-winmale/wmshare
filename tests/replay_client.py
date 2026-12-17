@@ -714,20 +714,7 @@ class ReplayClient:
             reserves=self._macro_reserves,
             reserves_asof=self._macro_reserves_asof,
             reserves_history=self._macro_reserves_history,
-            query=lambda code, n=6: {
-                "ok": True, "metric": "$CPI", "store": "cpi", "frequency": "month",
-                "periods": 3,
-                "latest": {"sas": "600519:2026:M09", "annual": 2026,
-                           "sampling": "M09", "value": 100.9},
-                "series": [
-                    {"sas": "600519:2026:M09", "annual": 2026, "sampling": "M09",
-                     "value": 100.9},
-                    {"sas": "600519:2026:M08", "annual": 2026, "sampling": "M08",
-                     "value": 100.8},
-                    {"sas": "600519:2026:M07", "annual": 2026, "sampling": "M07",
-                     "value": 100.5},
-                ][:n],
-            },
+            query=self._macro_query,
             asof=lambda code: 107107120000000,
             spots=lambda code, n=4: ["2026:Q3", "2026:Q2", "2026:Q1", "2025:Q4"][:n],
             sampling_of=lambda code: "quarter",
@@ -2122,6 +2109,24 @@ class ReplayClient:
             out = project_fields(out, _fields, fname="us_macro.points")
         return self._df_asc(out)
 
+    def _macro_query(self, code: str, n: int = 6) -> dict[str, Any]:
+        """与 live MacroApi.query 同形：统一信封 + data.series 升序 DataFrame。"""
+        raw_series = [
+            {"sas": "600519:2026:M09", "annual": 2026, "sampling": "M09",
+             "value": 100.9},
+            {"sas": "600519:2026:M08", "annual": 2026, "sampling": "M08",
+             "value": 100.8},
+            {"sas": "600519:2026:M07", "annual": 2026, "sampling": "M07",
+             "value": 100.5},
+        ][:n]
+        series = sorted(raw_series, key=lambda r: str(r.get("sas") or ""))
+        latest = raw_series[0] if raw_series else None
+        from wmshare.client import to_output_frame
+        data = {"frequency": "month", "periods": 3, "latest": latest,
+                "series": to_output_frame(series)}
+        asof = str(series[-1].get("sas") or "") if series else ""
+        return {"ok": True, "as_of": asof, "data": data, "meta": {}}
+
     def _macro_reserves(self, *, _raw: bool = False, _fields: Any = None) -> Any:
         if _raw:
             raise UsageError("回放快照不提供 macro.reserves 的 _raw 原始口径",
@@ -2438,8 +2443,9 @@ class ReplayClient:
         meta["count"] = len(rows)
         meta["fields"] = req
         meta["requested_unknown"] = []
-        return {"ok": True, "as_of": str(snap.get("as_of") or ""), "data": rows,
-                "meta": meta}
+        from wmshare.client import to_output_frame
+        return {"ok": True, "as_of": str(snap.get("as_of") or ""),
+                "data": to_output_frame(rows), "meta": meta}
 
     def _valuation_daily_basic_multi(self, symbols: Any, begin: str = "",
                                      end: str = "", fields: Any = None) -> dict[str, Any]:
@@ -2479,8 +2485,9 @@ class ReplayClient:
                 "requested_unknown": [], "per_symbol": per_symbol,
                 "scan_limit": (snap.get("meta") or {}).get("scan_limit") or 1500,
                 "symbols": len(syms)}
-        return {"ok": True, "as_of": str(snap.get("as_of") or ""), "data": rows,
-                "meta": meta}
+        from wmshare.client import to_output_frame
+        return {"ok": True, "as_of": str(snap.get("as_of") or ""),
+                "data": to_output_frame(rows), "meta": meta}
 
     def _valuation_daily_basic_coverage(self, symbol: str, begin: str = "",
                                         end: str = "") -> dict[str, Any]:
@@ -2495,7 +2502,8 @@ class ReplayClient:
                 "scan_limit": int(win.get("scan_limit") or 0),
                 "truncated": bool(win.get("truncated")),
                 "pages": int(meta.get("pages") or 1)}
-        return {"ok": True, "as_of": "", "data": data, "meta": {"symbol": symbol}}
+        return {"ok": True, "as_of": str(data.get("as_of") or ""),
+                "data": data, "meta": {"symbol": symbol}}
 
     # ---- generic and batch surfaces ----
     def _notice_poller(self, *, group: str, consumer: str,

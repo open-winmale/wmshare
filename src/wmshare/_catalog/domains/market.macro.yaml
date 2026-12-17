@@ -1,5 +1,5 @@
 id: market.macro
-version: 1.3.0
+version: 1.3.1
 cn: 宏观
 kind: raw
 category: reference
@@ -54,7 +54,7 @@ functions:
       - {name: code, type: string, required: true, desc: 指标码或名称（$CPI / cpi 均可，服务端自动归一为 $CPI 形态）}
       - {name: n, type: int, required: false, default: 6, desc: 期数（1–48，超出按边界取）}
     returns:
-      desc: 'MAP · ok/metric/store/frequency/periods/latest/series（目录原生面；series 每点含 sas/annual/sampling/value）'
+      desc: '统一信封 {ok, as_of, data, meta}；data={frequency, periods, latest, series}，data.series 为 DataFrame（sas 升序，含 sas/annual/sampling/value）'
       shape:
         kind: object
         cn: 宏观时序结果

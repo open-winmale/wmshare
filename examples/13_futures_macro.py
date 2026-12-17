@@ -21,11 +21,13 @@ def main(cli=None) -> None:
                                   fut_symbol="cn.RB.SHF")
     print(f"螺纹钢主力 close/volume = {batch}（volume 单位=手）")
 
-    # ---- ② 宏观时序：query 返回 {frequency, latest, series}，最新在前 ----
+    # ---- ② 宏观时序：query 返回统一信封，data.series 为 DataFrame（sas 升序） ----
     cpi = cli.macro.query("$CPI", 3)
-    latest = cpi["latest"]
-    print(f"\n$CPI 频率={cpi['frequency']}，最新 {latest['sampling']} 期值 "
-          f"{latest['value']}（价格指数点，上年同期=100）")
+    d = cpi["data"]
+    latest = d["latest"]
+    print(f"\n$CPI 频率={d['frequency']}，最新 {latest['sampling']} 期值 "
+          f"{latest['value']}（价格指数点，上年同期=100）；"
+          f"序列 {len(d['series'])} 行（DataFrame，sas 升序）")
 
     # ---- ③ 宏观 as-of 与原生频率（原生口径：GDP/M2=元，勿套全库小数口径） ----
     gdp = cli.macro.asof("$GDP")

@@ -5074,7 +5074,7 @@
                 "name": "data",
                 "type": "array",
                 "unit": null,
-                "desc": "长表行数组（date/symbol/field/value，升序）",
+                "desc": "长表 DataFrame（列 date/symbol/field/value，按 (date, field) 升序）",
                 "fields": [
                   {
                     "name": "date",
@@ -5280,7 +5280,7 @@
                 "name": "data",
                 "type": "array",
                 "unit": null,
-                "desc": "长表行数组（date/symbol/field/value，升序）",
+                "desc": "长表 DataFrame（列 date/symbol/field/value，按 (date, field) 升序）",
                 "fields": [
                   {
                     "name": "date",
@@ -7104,7 +7104,7 @@
             "高股息组合排名",
             "收息评分筛选"
           ],
-          "boundary": "信封 {ok, as_of, data.rows, meta}；top_n 上限 100；grade 档位 strong/good/watch/avoid；行业过滤 industry.SXX/SXX/申万一级中文名；mv 为亿元（域内豁免）。",
+          "boundary": "信封 {ok, as_of, data.rows(DataFrame), meta}；top_n 上限 100；grade 档位 strong/good/watch/avoid；行业过滤 industry.SXX/SXX/申万一级中文名；mv 为元（域内豁免；单位与 units/字段/range 一致）。",
           "docs_visible": true,
           "example": "cli.dividend.rating(top_n=10)",
           "test": {
@@ -8426,7 +8426,7 @@
             "未来分红事件提醒",
             "股权登记日/除息日跟踪"
           ],
-          "boundary": "信封 {ok, as_of, events, stocks, meta}；cal_from/cal_to 缺省当月 1 日~月末；cal_codes 可选过滤。",
+          "boundary": "信封 {ok, as_of, data.events, data.stocks, meta}；cal_from/cal_to 缺省当月 1 日~月末；cal_codes 可选过滤。",
           "docs_visible": true,
           "example": "cli.dividend.calendar(codes=[\"$PE_TTM\", \"$ROE_TTM\"])",
           "test": {
@@ -11334,6 +11334,10 @@
             "total_num_ratio 上界 1e5（小数）：次新股首期户数可从个位数跳到数万户，实测 301269 首期 +8535 倍，属真实口径",
             "缺值不补 0；end_date 截断为 YYYY-MM-DD"
           ],
+          "coverage_start": {
+            "date": "2001-12-31",
+            "note": "600519 实测 108 期，2001-12-31 起（单票可用起点随披露史）"
+          },
           "when_to_use": [
             "股东户数历史序列（筹码集中度趋势）",
             "户数变化与股价对照",
@@ -17916,6 +17920,10 @@
             "重要股东变动日历（按公告日）"
           ],
           "boundary": "按公告日聚合（披露口径非成交日）；变动股数降序；单票历史用 by_symbol。",
+          "coverage_start": {
+            "date": "2010-01-01",
+            "note": "采集 initial_date=20100101（历史自 2010 年起，全史已回补）"
+          },
           "docs_visible": true,
           "example": "cli.holdertrade.by_date(ann_date=\"2026-11-27\", limit=10)",
           "test": {
@@ -18152,6 +18160,10 @@
             "减持计划执行跟踪"
           ],
           "boundary": "按 date 升序；limit 上限 200（SDK 同帽预检）；读平台清洗分档（与专业版页同源、按公告日降序直读），最新公告行以清洗落档为准——采集刚落库未清洗时单票面短暂滞后（当日批处理链内收敛，by_date 读 raw 无此窗）；全市场单日榜用 by_date。",
+          "coverage_start": {
+            "date": "2010-01-01",
+            "note": "采集 initial_date=20100101（历史自 2010 年起，全史已回补）"
+          },
           "docs_visible": true,
           "example": "cli.holdertrade.by_symbol(\"600519\", limit=10, begin=\"2026-01-01\", end=\"2026-03-31\")",
           "test": {
@@ -18667,7 +18679,7 @@
           "desc": "进行中契约套利看板（信封：data.deals / data.quotes）。",
           "params": [],
           "intro": [
-            "事件扫描场景（要约收购/换股吸收合并/现金选择权的机会监控）：信封 `data` = {deals 进行中条款行, quotes 现价行}、`as_of` 为快照日。 价格为披露口径（公告对价/现价，元）；「现价 < 公告对价」的折价窗口 由调用方自行判定，SDK 不内置收益测算。单票条款细节用 `query()`。 同业数据商暂无对应接口，属平台独有面；仅 A 股（沪深披露）。"
+            "事件扫描场景（要约收购/换股吸收合并/现金选择权的机会监控）：信封 `data.deals` 为进行中条款行 DataFrame、`data.quotes` 为 `{symbol: price}` 现价映射 dict、`as_of` 为快照日。 价格为披露口径（公告对价/现价，元）；「现价 < 公告对价」的折价窗口 由调用方自行判定，SDK 不内置收益测算。单票条款细节用 `query()`。 同业数据商暂无对应接口，属平台独有面；仅 A 股（沪深披露）。"
           ],
           "returns": {
             "kind": "object",
@@ -19154,6 +19166,10 @@
             "某票过去一年的量价数据"
           ],
           "boundary": "日K为交易日 EOD 收盘口径（每交易日收盘后更新，盘中不含当日未收盘 bar；要盘中实时价用 cli.kline.live）；要前复权/后复权价用 cli.kline.bars(adj=...)(组合面)；要分钟级用 cli.kline.min_bars。",
+          "coverage_start": {
+            "date": null,
+            "note": "覆盖起点随市场与标的而异（日线自各市场最早可得日；各市场/标的以首根可得 K 线为准）"
+          },
           "docs_visible": true,
           "example": "cli.kline.bars(\"600519\", n=30, adj=\"qfq\", begin=\"2026-01-01\", end=\"2026-03-31\")",
           "test": {
@@ -29568,6 +29584,10 @@
             "妖股连续涨停史查询"
           ],
           "boundary": "走 items_symbol 复合索引直查，成本随命中天数线性；事件行字段同 limit_pool、最新在前；数据版本键缓存（最新交易日入库即换键）。",
+          "coverage_start": {
+            "date": "2025-04-15",
+            "note": "2025-04-15 起与涨跌停池同源日频落库（最新在前）"
+          },
           "docs_visible": true,
           "example": "cli.board.limit_pool_by_symbol(\"600519\", limit=5)",
           "test": {
@@ -53337,7 +53357,7 @@
               },
               "script_files": {},
               "mode": "call",
-              "market": "cn"
+              "market": "us"
             }
           },
           "sample": {
@@ -54046,6 +54066,10 @@
             "期货品种累库去库（库存增减）序列"
           ],
           "boundary": "单品种日序列（raw 直读，上游仅约 15 个月）；symbol 收品种码/连续码/中文名；单位逐品种固定（吨/千克/手/张/桶，见 unit），不可跨品种直接加总；与 futures.receipts 仓单日报口径不同，禁混算。",
+          "coverage_start": {
+            "date": null,
+            "note": "上游历史滚动约 15 个月（2026-12-17 实测最早 2025-09-10）；起点随采集前进"
+          },
           "docs_visible": true,
           "example": "cli.futures.inventory(\"RB\", limit=30)",
           "test": null,
@@ -54207,6 +54231,10 @@
             "哪些品种今天库存增减最大"
           ],
           "boundary": "每品种一行（取各品种最新有数据日，不是统一交易日——AP/BB 等最后日期较早）；exchange 可空=全市场，或 SHFE/INE/DCE/CZCE/GFEX；单位见 unit 不可跨品种加总；单品种历史用 futures.inventory。",
+          "coverage_start": {
+            "date": null,
+            "note": "上游历史滚动约 15 个月（2026-12-17 实测最早 2025-09-10）；起点随采集前进"
+          },
           "docs_visible": true,
           "example": "cli.futures.inventory_latest()",
           "test": null,
@@ -54537,6 +54565,10 @@
             "含已摘牌合约的历史核查"
           ],
           "boundary": "快照日缺省=最新、含已摘牌合约；underlying 必须带 .SH/.SZ 后缀（可带 OP 前缀，裸 6 位受控报错）。",
+          "coverage_start": {
+            "date": "2015-02-09",
+            "note": "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；覆盖随交易所与合约挂牌"
+          },
           "docs_visible": true,
           "example": "cli.option.contracts(underlying=\"510050.SH\")",
           "test": {
@@ -54756,6 +54788,10 @@
             "隐含波动率分析的底表"
           ],
           "boundary": "交易日 EOD 收盘口径（date 升序、上限 1000 超限受控报错）；合约码后缀路由交易所（.SH/.SZ/.CFX）。",
+          "coverage_start": {
+            "date": "2015-02-09",
+            "note": "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；覆盖随交易所与合约挂牌"
+          },
           "docs_visible": true,
           "example": "cli.option.bars(contract=\"10004567.SH\", limit=20)",
           "test": {
@@ -54978,6 +55014,10 @@
             "Greek/持仓量截面底表"
           ],
           "boundary": "主档为 EOD 截面、当日行情为盘中实时，两者合并后按行权价升序 C/P 分组；limit 截前 N 行（上限 500 超限受控报错）。",
+          "coverage_start": {
+            "date": "2015-02-09",
+            "note": "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；覆盖随交易所与合约挂牌"
+          },
           "docs_visible": true,
           "example": "cli.option.chain(underlying=\"510050.SH\", limit=20)",
           "test": {
@@ -55338,7 +55378,7 @@
               },
               "script_files": {},
               "mode": "call",
-              "market": "cn"
+              "market": "us"
             }
           },
           "sample": {
@@ -55549,7 +55589,7 @@
               },
               "script_files": {},
               "mode": "call",
-              "market": "cn"
+              "market": "us"
             }
           },
           "sample": {
