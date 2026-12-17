@@ -1,6 +1,6 @@
 # wmshare
 
-> 覆盖 A 股、港股、美股的 Python 财经数据 SDK：39 个数据域、479 个底层函数、3029 个指标码、263 个核心接口 + 24 个组合接口（共 287 个 friendly API）。BSD-3-Clause 开源；取数需开放平台凭证（环境变量 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。
+> 覆盖 A 股、港股、美股的 Python 财经数据 SDK：40 个数据域、484 个底层函数、3050 个指标码、263 个核心接口 + 24 个组合接口（共 287 个 friendly API）。BSD-3-Clause 开源；取数需开放平台凭证（环境变量 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。
 
 ## Docs
 
@@ -42,10 +42,11 @@
 - `disc.income`（收息）：收息流投研闭环——全市场收息排行（四维评分+档位+股息分）、单票收息诊断 （评分逐项解释+静态下限双腿复原+榜内位置）、分红日历、N 年持有收益拆解
 - `disc.notice`（公告）（cli.notice）：公告检索（单票/日期/类别/区间）与公告信号（回购/减持/增持/股权激励证据行）
 - `disc.pdf_doc`（公告 PDF 全文）：公告 PDF 正文库——按票/日期/标题/状态检索、按 file_key/原文链接定位、 读提取正文（pdftotext 预览）与财报 markdown/经营评述、查转换任务状态
-- `disc.survey`（机构调研）：A 股机构调研/业绩说明会统计（上游数据服务，raw 直读）
+- `disc.survey`（机构调研）：A 股机构调研/业绩说明会（上游数据服务，raw 直读）
 - `disc.workout`（契约套利）（cli.workout）：契约套利条款事件——要约收购/换股吸收合并/现金选择权等（披露原文提取）， 提供进行中看板与单票条款查询
 - `fund.estimates`（盈利预测与研报）（cli.estimates）：卖方研究数据——机构盈利预测（逐年 EPS/PE，A=实际 E=预测）、预测明细 （机构/研究员/归母净利/评级）、评级统计（综合评级与买卖家数按窗口）、个股研报列表
 - `fund.financing`（融资事件）（cli.financing）：融资事件读面——首发/增发/配股/优先股统一事件清单与债券发行（含可转债转股 条款）
+- `fund.holdings`（逐基金持仓）：公募基金逐只持仓明细（天天基金 F10「基金持仓」jjcc，raw 直读）
 - `fund.indicators`（指标层）：平台公式计算的派生指标——数值不存在于任何披露文件中，由平台以行情/报表/股本/ 分红等原始数据计算得出
 - `fund.segments`（经营分部）：主营构成的多维分解——分产品 / 分业务 / 分区域（境内外）/ 主营标签占比， 外加合并快照、披露覆盖度与多期序列
 - `fund.statements`（财务报表）：财报深研双轨域（2026-12-09 公开化）
@@ -125,7 +126,7 @@
 
 ## 单位与守护声明（机器可读）
 
-> 共 150 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
+> 共 154 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
 
 - `blocktrade.by_date`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
 - `blocktrade.by_symbol`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
@@ -187,6 +188,8 @@
 - `forecast.yjyg_latest`: {"ranges": {"np_amp_lower": [-100, 1000], "np_amp_upper": [-100, 1000], "rev_amp_lower": [-100, 1000], "rev_amp_upper": [-100, 1000]}, "units": {"np_amp_lower": "percent", "np_amp_upper": "percent", "rev_amp_lower": "percent", "rev_amp_upper": "percent"}}
 - `forecast.yjyg_rows`: {"ranges": {"np_amp_lower": [-100, 1000], "np_amp_upper": [-100, 1000], "rev_amp_lower": [-100, 1000], "rev_amp_upper": [-100, 1000]}, "units": {"np_amp_lower": "percent", "np_amp_upper": "percent", "rev_amp_lower": "percent", "rev_amp_upper": "percent"}}
 - `fred.points_asc`: {"checks": ["date_iso"], "ranges": {"value": [-1000000000, 10000000000000]}}
+- `fund.holdings`: {"ranges": {"nav_ratio": [0, 100]}}
+- `fund.holdings_latest`: {"ranges": {"nav_ratio": [0, 100]}}
 - `futures.holding`: {"ranges": {"long_chg": [-10000000.0, 10000000.0], "long_hld": [0, 10000000.0], "short_chg": [-10000000.0, 10000000.0], "short_hld": [0, 10000000.0], "vol": [0, 10000000.0], "vol_chg": [-10000000.0, 10000000.0]}}
 - `futures.inventory`: {"checks": ["date_iso"], "ranges": {"change": [-5000000.0, 5000000.0], "inventory": [0, 5000000.0]}}
 - `futures.inventory_latest`: {"checks": ["date_iso"], "ranges": {"change": [-5000000.0, 5000000.0], "inventory": [0, 5000000.0]}}
@@ -263,6 +266,8 @@
 - `stocks.limit_price`: {"ranges": {"basis": [0, 10000.0], "close": [0, 10000.0], "limit_down": [0, 10000.0], "limit_up": [0, 10000.0], "percent": [-2, 2]}}
 - `stocks.limit_prices`: {"ranges": {"basis": [0, 10000.0], "close": [0, 10000.0], "limit_down": [0, 10000.0], "limit_up": [0, 10000.0], "percent": [-2, 2]}}
 - `stocks.suspend_history`: {"checks": ["date_iso"]}
+- `survey.detail`: {"ranges": {"sum": [0, 1000]}}
+- `survey.detail_events`: {"ranges": {"content_chars": [0, 50000], "object_num": [0, 1000]}}
 - `survey.stat_events`: {"ranges": {"object_num": [0, 1000], "org_count": [0, 1000]}}
 - `survey.stats`: {"ranges": {"org_count": [0, 1000]}}
 - `sw.dividend`: {"ranges": {"dividend_yield_ttm": [0, 1], "payout_ratio_ttm": [-100, 100]}}
@@ -282,5 +287,5 @@
 
 - [openapi.json](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/openapi.json)：OpenAPI 3.1 机器可读合同
 - [llms-full.txt](https://raw.githubusercontent.com/open-winmale/wmshare/main/llms-full.txt)：本页所列文档拼接（接口章节全文；API 全量函数附录与指标库全文未内联，按需查原文）
-- 指标库全文约 224 KiB **未内联**进 llms-full.txt：头部只给指标族摘要，全量指标码按 [INDICATORS](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/INDICATORS.md) 取原文
+- 指标库全文约 227 KiB **未内联**进 llms-full.txt：头部只给指标族摘要，全量指标码按 [INDICATORS](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/INDICATORS.md) 取原文
 - [CONTRIBUTING](https://raw.githubusercontent.com/open-winmale/wmshare/main/CONTRIBUTING.md)：贡献门禁与内容规范

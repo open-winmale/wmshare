@@ -1,6 +1,6 @@
 # 指标码单页索引
 
-共 **3029** 个预置指标码（按数据类型分组、逐码一页；由 `tools/gen_indicators.py` 生成，禁止手改）。
+共 **3050** 个预置指标码（按数据类型分组、逐码一页；由 `tools/gen_indicators.py` 生成，禁止手改）。
 
 全量表格见 [INDICATORS.md](../INDICATORS.md)；接口合同见 [API.md](../API.md)。
 
@@ -194,7 +194,7 @@
 - [`$x_tr_g3`](x_tr_g3.md) — 近3年营收几何增速(CONFT%)
 - [`$x_tr_g3_d`](x_tr_g3_d.md) — 近3年营收几何增速(%)
 
-## 股票指标码（1963）
+## 股票指标码（1984）
 
 - [`$ACC`](ACC.md) — 预收/合同负债及合同资产
 - [`$ACCOUNT_FIRM`](ACCOUNT_FIRM.md) — 审计机构
@@ -259,7 +259,7 @@
 - [`$BENCH_DEFAULT_SYMS`](BENCH_DEFAULT_SYMS.md) — 默认分析集合(行业/组合)
 - [`$BENCH_PRIMARY`](BENCH_PRIMARY.md) — 主对比基准指数
 - [`$BENCH_SECONDARY`](BENCH_SECONDARY.md) — 次对比基准指数
-- [`$BETA`](BETA.md) — 风险偏好(%)
+- [`$BETA`](BETA.md) — Beta(WACC)
 - [`$BETA_HS300`](BETA_HS300.md) — 相对沪深300 Beta
 - [`$BE_RATE`](BE_RATE.md) — 股息分配比例(%)
 - [`$BIAS_10`](BIAS_10.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
@@ -397,6 +397,8 @@
 - [`$CAP_UTIL_HOURS`](CAP_UTIL_HOURS.md) — 发电设备利用小时-年初累计(小时)
 - [`$CAP_WIND`](CAP_WIND.md) — 风电装机容量(千瓦)
 - [`$CAP_WIND_YOY`](CAP_WIND_YOY.md) — 风电装机容量-同比
+- [`$CAR`](CAR.md) — 资本充足率(%)（港股无对应源）
+- [`$CAR0`](CAR0.md) — 资本充足率(%)-期初（港股无对应源）
 - [`$CASH`](CASH.md) — 总现金(亿)
 - [`$CASH_RATIO`](CASH_RATIO.md) — 现金比率
 - [`$CASH_RATIO_LAST`](CASH_RATIO_LAST.md) — 最新现金比率
@@ -404,6 +406,8 @@
 - [`$CASH_TO_DEBT_LAST`](CASH_TO_DEBT_LAST.md) — 最新总现金/总负债
 - [`$CAS_DAYS`](CAS_DAYS.md) — 合同资产周转天数(D)
 - [`$CAS_DAYS_TTM`](CAS_DAYS_TTM.md) — TTM合同资产周转天数(D)
+- [`$CCAR`](CCAR.md) — 核心资本充足率(%)（港股无对应源）
+- [`$CCAR0`](CCAR0.md) — 核心资本充足率(%)-期初（港股无对应源）
 - [`$CCC_DAYS`](CCC_DAYS.md) — 净现金周转天数(D)
 - [`$CCC_DAYS_TTM`](CCC_DAYS_TTM.md) — TTM净现金周转天数(D)
 - [`$CCI_20`](CCI_20.md) — CCI商品通道指标(20日)
@@ -451,6 +455,8 @@
 - [`$CIOL_TV_VOLUME`](CIOL_TV_VOLUME.md) — 电视内销量(万台)
 - [`$CIOL_WASH_VOLUME`](CIOL_WASH_VOLUME.md) — 洗衣机内销量(万台)
 - [`$CIOL_WASH_YOY`](CIOL_WASH_YOY.md) — 洗衣机内销量同比
+- [`$CLB`](CLB.md) — 合同负债(A/H股科目，美股无对应源)
+- [`$CLB0`](CLB0.md) — 合同负债-期初(A/H股科目，美股无对应源)
 - [`$CLBDR`](CLBDR.md) — 合同负债预收款合计
 - [`$CLB_DAYS`](CLB_DAYS.md) — 合同负债周转天数(D)
 - [`$CLB_DAYS_TTM`](CLB_DAYS_TTM.md) — TTM合同负债周转天数(D)
@@ -528,6 +534,7 @@
 - [`$DCF2_YEARS`](DCF2_YEARS.md) — 第一段年数(D)
 - [`$DER`](DER.md) — 产权比率
 - [`$DER_LAST`](DER_LAST.md) — 最新产权比率
+- [`$DPGL`](DPGL.md) — 存贷款比例(%)
 - [`$DPPR`](DPPR.md) — 扣非归母净利润
 - [`$DPPR_10Y_MIN`](DPPR_10Y_MIN.md) — 近10年扣非净利润(TTM)最低
 - [`$DPPR_10Y_MIN_LAST`](DPPR_10Y_MIN_LAST.md) — 近10年扣非净利润(TTM)最低
@@ -644,6 +651,7 @@
 - [`$EQUITY_TAGS_SYNCED_AT`](EQUITY_TAGS_SYNCED_AT.md) — equity-tags平台同步时间(.release deployed_at)
 - [`$EQUITY_TOTAL_SHARES`](EQUITY_TOTAL_SHARES.md) — 总股本ADS(亿)
 - [`$EQUITY_TOTAL_SHARES_LAST`](EQUITY_TOTAL_SHARES_LAST.md) — 总股本ADS(亿)
+- [`$ERP`](ERP.md) — 股权风险溢价ERP(%)
 - [`$EV`](EV.md) — 企业账面价值(亿)
 - [`$EV_EBIT`](EV_EBIT.md) — EV/EBIT(倍)
 - [`$EV_EBITDA`](EV_EBITDA.md) — EV/EBITDA(倍)
@@ -745,6 +753,7 @@
 - [`$GD_PX_AGENCY`](GD_PX_AGENCY.md) — 广东电网代购价(元/MWh)
 - [`$GD_PX_BID`](GD_PX_BID.md) — 广东月竞综合价(元/MWh)
 - [`$GD_PX_MIDLONG`](GD_PX_MIDLONG.md) — 广东中长期综合价(元/MWh)
+- [`$GL`](GL.md) — 贷款总额(亿)
 - [`$GM`](GM.md) — 毛利率(%)
 - [`$GMR_10Y_AVG`](GMR_10Y_AVG.md) — 近10年毛利率(TTM)均值
 - [`$GMR_10Y_AVG_LAST`](GMR_10Y_AVG_LAST.md) — 近10年毛利率(TTM)均值
@@ -993,6 +1002,8 @@
 - [`$LITIGATION_SI_APPELLEE`](LITIGATION_SI_APPELLEE.md) — 二审被上诉人
 - [`$LITIGATION_SI_JUDGMENT_CONTENT`](LITIGATION_SI_JUDGMENT_CONTENT.md) — 二审判决内容
 - [`$LITIGATION_SI_JUDGMENT_DATE`](LITIGATION_SI_JUDGMENT_DATE.md) — 二审判决日期
+- [`$LLPCR`](LLPCR.md) — 不良贷款拨备覆盖率(%)（港股无对应源）
+- [`$LLPCR0`](LLPCR0.md) — 不良贷款拨备覆盖率(%)-期初（港股无对应源）
 - [`$LN_PX_AGENCY`](LN_PX_AGENCY.md) — 辽宁电网代购价(元/MWh)
 - [`$LOWER_SHADOW`](LOWER_SHADOW.md) — 下影线比例
 - [`$LOWER_SHADOW_LAST`](LOWER_SHADOW_LAST.md) — 下影线比例-最新
@@ -1217,6 +1228,8 @@
 - [`$NPET_RATE`](NPET_RATE.md) — 盈余再投资率(%)
 - [`$NPE_DAYS`](NPE_DAYS.md) — 应付票据周转天数(D)
 - [`$NPE_DAYS_TTM`](NPE_DAYS_TTM.md) — TTM应付票据周转天数(D)
+- [`$NPLR`](NPLR.md) — 不良贷款率(%)（港股无对应源）
+- [`$NPLR0`](NPLR0.md) — 不良贷款率(%)-期初（港股无对应源）
 - [`$NPLR_LLPCR`](NPLR_LLPCR.md) — 拨贷比(%)
 - [`$NPM_10Y_AVG`](NPM_10Y_AVG.md) — 近10年净利率(TTM)均值
 - [`$NPM_10Y_AVG_LAST`](NPM_10Y_AVG_LAST.md) — 近10年净利率(TTM)均值
@@ -1374,6 +1387,8 @@
 - [`$NT_B2`](NT_B2.md) — 归母净利率(B2)
 - [`$NX_PX_AGENCY`](NX_PX_AGENCY.md) — 宁夏电网代购价(元/MWh)
 - [`$N_DY_D`](N_DY_D.md) — 股利支付率修正系数(D)
+- [`$OBD`](OBD.md) — 折旧(A股科目，港股无对应源)
+- [`$OBD0`](OBD0.md) — 折旧-期初(A股科目，港股无对应源)
 - [`$OBIH`](OBIH.md) — 其他业务收入
 - [`$OC_TTM`](OC_TTM.md) — 营业成本(TTM)
 - [`$OC_WEIGHTED`](OC_WEIGHTED.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
@@ -1923,6 +1938,7 @@
 - [`$TCL_DAYS`](TCL_DAYS.md) — 流动资产周转天数(D)
 - [`$TCL_DAYS_TTM`](TCL_DAYS_TTM.md) — TTM流动资产周转天数(D)
 - [`$TCL_WEIGHTED`](TCL_WEIGHTED.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
+- [`$TDP`](TDP.md) — 存款总额(亿)
 - [`$TETL`](TETL.md) — 总权益及总负债
 - [`$TE_DAYS`](TE_DAYS.md) — 股东权益周转天数(D)
 - [`$TE_DAYS_TTM`](TE_DAYS_TTM.md) — TTM股东权益周转天数(D)
@@ -2085,7 +2101,12 @@
 - [`$VOLUME_LIVE`](VOLUME_LIVE.md) — drop stub
 - [`$VOLUME_NR_DAY`](VOLUME_NR_DAY.md) — 成交量(无复权)
 - [`$VST`](VST.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
-- [`$WACC`](WACC.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
+- [`$WACC`](WACC.md) — 加权平均资本成本
+- [`$WACC_INT`](WACC_INT.md) — WACC利息支出(亿)
+- [`$WACC_KD`](WACC_KD.md) — WACC债务成本(税前)
+- [`$WACC_TAX`](WACC_TAX.md) — WACC边际税率
+- [`$WACC_WD`](WACC_WD.md) — WACC债务权重
+- [`$WACC_WE`](WACC_WE.md) — WACC股权权重
 - [`$WC_TURNOVER`](WC_TURNOVER.md) — 营运资金周转率
 - [`$WC_TURNOVER_LAST`](WC_TURNOVER_LAST.md) — 最新营运资金周转率
 - [`$WC_TURNOVER_YOY`](WC_TURNOVER_YOY.md) — 营运资金周转率同比变化

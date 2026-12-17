@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 378,
+  "count": 383,
   "domains": [
     {
       "id": "commodity.spot",
@@ -9734,7 +9734,7 @@
             "单票机构调研记录明细（接待对象/方式/地点）",
             "某只股票的调研活动日历与接待机构数量"
           ],
-          "boundary": "统计表原始粒度（活动×接待对象拆行）；org_count=该活动接待机构数量 （同活动多行重复，勿逐行求和）；活动级聚合用 survey.stat_events；调研纪要 正文/参会人员名单不在本接口（明细另立项）。"
+          "boundary": "统计表原始粒度（活动×接待对象拆行）；org_count=该活动接待机构数量 （同活动多行重复，勿逐行求和）；活动级聚合用 survey.stat_events；调研纪要 正文/参会人员名单不在本接口（用 survey.detail / survey.detail_events）。"
         },
         {
           "name": "survey.stat_events",
@@ -9828,7 +9828,211 @@
             "单票调研活动聚合与接待对象名单",
             "统计调研活动次数与接待机构数量序列"
           ],
-          "boundary": "活动级聚合（同 date+notice_date+way+place+org_count 并为一个活动， objects 列接待对象，object_num=上游拆行数）；原始活动×对象行用 survey.stats；调研纪要正文/公告线历史不在本接口。"
+          "boundary": "活动级聚合（同 date+notice_date+way+place+org_count 并为一个活动， objects 列接待对象，object_num=上游拆行数）；原始活动×对象行用 survey.stats；调研纪要正文/公告线历史不在本接口（正文行用 survey.detail）。"
+        },
+        {
+          "name": "survey.detail",
+          "cn": "单票调研明细行（CONTENT 问答全文+名单+公告号）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "sum": [
+              0,
+              1000
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "接待日期 YYYY-MM-DD"
+            },
+            {
+              "name": "notice_date",
+              "type": "string",
+              "optional": false,
+              "desc": "公告日期 YYYY-MM-DD"
+            },
+            {
+              "name": "receive_end_date",
+              "type": "string",
+              "optional": true,
+              "desc": "接待结束日期"
+            },
+            {
+              "name": "stock_code",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码（6 位）"
+            },
+            {
+              "name": "stock_name",
+              "type": "string",
+              "optional": false,
+              "desc": "证券简称"
+            },
+            {
+              "name": "org_name",
+              "type": "string",
+              "optional": true,
+              "desc": "上市公司主体名称"
+            },
+            {
+              "name": "object",
+              "type": "string",
+              "optional": false,
+              "desc": "参与机构/投资者"
+            },
+            {
+              "name": "object_type",
+              "type": "string",
+              "optional": true,
+              "desc": "参与对象类型代码"
+            },
+            {
+              "name": "way",
+              "type": "string",
+              "optional": false,
+              "desc": "接待方式"
+            },
+            {
+              "name": "place",
+              "type": "string",
+              "optional": false,
+              "desc": "接待地点"
+            },
+            {
+              "name": "receive_time",
+              "type": "string",
+              "optional": true,
+              "desc": "接待时间说明"
+            },
+            {
+              "name": "content",
+              "type": "string",
+              "optional": false,
+              "desc": "活动问答全文（同活动拆行逐行重复）"
+            },
+            {
+              "name": "investigators",
+              "type": "string",
+              "optional": true,
+              "desc": "调研机构/人员名单全文（源侧稀疏，缺失省略）"
+            },
+            {
+              "name": "url",
+              "type": "string",
+              "optional": false,
+              "desc": "公告号（AN…，一公告一活动，锚回公告线）"
+            },
+            {
+              "name": "sum",
+              "type": "int",
+              "optional": true,
+              "desc": "该活动接待机构数量（同活动拆行重复，禁逐行相加）",
+              "range": [
+                0,
+                1000
+              ]
+            }
+          ],
+          "when_to_use": [
+            "这场调研活动问了什么、公司怎么答（问答全文）",
+            "单票调研纪要原文与参会机构/调研机构名单",
+            "取调研公告号（AN…）锚回公告线做勾稽"
+          ],
+          "boundary": "明细表原始粒度（一次活动按参与机构拆行，行带 CONTENT 全文——同活动 拆行逐行重复，勿按行数当活动数、勿对 sum 逐行相加）；活动级目录（无正文） 用 survey.detail_events；统计口径（活动机构数）用 survey.stats。窗口 ~13 个月。"
+        },
+        {
+          "name": "survey.detail_events",
+          "cn": "单票调研活动目录（按活动聚合，无正文）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "object_num": [
+              0,
+              1000
+            ],
+            "content_chars": [
+              0,
+              50000
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "接待日期 YYYY-MM-DD"
+            },
+            {
+              "name": "notice_date",
+              "type": "string",
+              "optional": false,
+              "desc": "公告日期 YYYY-MM-DD"
+            },
+            {
+              "name": "way",
+              "type": "string",
+              "optional": false,
+              "desc": "接待方式"
+            },
+            {
+              "name": "place",
+              "type": "string",
+              "optional": false,
+              "desc": "接待地点"
+            },
+            {
+              "name": "url",
+              "type": "string",
+              "optional": false,
+              "desc": "公告号（AN…）"
+            },
+            {
+              "name": "investigators",
+              "type": "string",
+              "optional": true,
+              "desc": "调研机构/人员名单全文"
+            },
+            {
+              "name": "objects",
+              "type": "array",
+              "optional": false,
+              "desc": "参与机构/投资者名单"
+            },
+            {
+              "name": "object_num",
+              "type": "int",
+              "optional": false,
+              "desc": "参与对象数（=拆行数）",
+              "range": [
+                0,
+                1000
+              ]
+            },
+            {
+              "name": "content_chars",
+              "type": "int",
+              "optional": false,
+              "desc": "活动问答全文长度（字符；同活动拆行等值）",
+              "range": [
+                0,
+                50000
+              ]
+            }
+          ],
+          "when_to_use": [
+            "这只票有哪些调研活动（活动目录，不含正文）",
+            "按活动看参与机构名单与问答全文长度",
+            "先目录后按公告号用 survey.detail 取全文"
+          ],
+          "boundary": "活动级聚合（同 date+notice_date+way+place+url 并为一个活动——url=一公告 一活动消歧键）；objects=参与机构名单折叠，object_num=拆行数； content_chars=全文长度（不返回正文本身——正文用 survey.detail）。"
         }
       ]
     },
@@ -10969,6 +11173,169 @@
             "债券发行规模与票面利率盘点"
           ],
           "boundary": "行=一次债券发行（notice_date 公告日锚，新→旧）；state 为上市状态原值（源侧字符串）； 覆盖为清洗采样档，行数 ≠ 完整发行史。可转债二级市场行情/条款面用 cli.cbond。"
+        }
+      ]
+    },
+    {
+      "id": "fund.holdings",
+      "kind": "raw",
+      "data_origin": [
+        "披露原文提取",
+        "平台数据服务"
+      ],
+      "functions": [
+        {
+          "name": "fund.holdings",
+          "cn": "单基金持仓全史或单期明细行",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "nav_ratio": [
+              0,
+              100
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "报告期（季末）YYYY-MM-DD"
+            },
+            {
+              "name": "stock_code",
+              "type": "string",
+              "optional": false,
+              "desc": "持仓股票代码（6 位补零串）"
+            },
+            {
+              "name": "stock_name",
+              "type": "string",
+              "optional": false,
+              "desc": "持仓股票简称"
+            },
+            {
+              "name": "nav_ratio",
+              "type": "float64",
+              "optional": true,
+              "desc": "占基金净值比（%，百分数值）",
+              "range": [
+                0,
+                100
+              ]
+            },
+            {
+              "name": "hold_shares",
+              "type": "float64",
+              "optional": true,
+              "desc": "持股数量（万股，源原值）"
+            },
+            {
+              "name": "hold_value",
+              "type": "float64",
+              "optional": true,
+              "desc": "持仓市值（万元，源原值）"
+            }
+          ],
+          "when_to_use": [
+            "这只基金每季重仓/全仓持有哪些股票、各占净值多少",
+            "单基金持仓的历史变迁复盘（报告期序列）",
+            "取某报告期该基金完整持仓截面做个股穿透"
+          ],
+          "boundary": "单基金视角（一行=该基金某报告期持某股）；基金清单/筛选不在本接口； 机构侧聚合（多少家机构持某票）用 disc.holdings；行内数值=源原值不缩放。"
+        },
+        {
+          "name": "fund.holdings_latest",
+          "cn": "单基金最新报告期持仓截面",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {
+            "nav_ratio": [
+              0,
+              100
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "报告期（该基金最新有数据季末）YYYY-MM-DD"
+            },
+            {
+              "name": "stock_code",
+              "type": "string",
+              "optional": false,
+              "desc": "持仓股票代码（6 位补零串）"
+            },
+            {
+              "name": "stock_name",
+              "type": "string",
+              "optional": false,
+              "desc": "持仓股票简称"
+            },
+            {
+              "name": "nav_ratio",
+              "type": "float64",
+              "optional": true,
+              "desc": "占基金净值比（%）",
+              "range": [
+                0,
+                100
+              ]
+            },
+            {
+              "name": "hold_shares",
+              "type": "float64",
+              "optional": true,
+              "desc": "持股数量（万股）"
+            },
+            {
+              "name": "hold_value",
+              "type": "float64",
+              "optional": true,
+              "desc": "持仓市值（万元）"
+            }
+          ],
+          "when_to_use": [
+            "这只基金最新一期持有什么（截面）",
+            "快查基金当前重仓股与占净值比",
+            "最新披露季的基金持仓明细穿透"
+          ],
+          "boundary": "该基金最新有数据报告期的截面（各基金最新期可能不同——披露窗陆续挂网）； 历史序列用 fund.holdings；期次目录用 fund.periods。"
+        },
+        {
+          "name": "fund.periods",
+          "cn": "单基金报告期目录",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "报告期（季末）YYYY-MM-DD"
+            },
+            {
+              "name": "rows",
+              "type": "int",
+              "optional": false,
+              "desc": "该期持仓行数（季报 ≤10 前十大、年/半年报 ≤100 全持仓）"
+            }
+          ],
+          "when_to_use": [
+            "这只基金有哪些报告期的持仓数据",
+            "判断某期是季报前十大还是年/半年报全持仓（rows 数）",
+            "取报告期目录后按期穿透 fund.holdings(sym, date)"
+          ],
+          "boundary": "期次目录（date 升序 + 各期行数）；不返回持仓行本身——行用 fund.holdings(sym, report_date) 点查。"
         }
       ]
     },

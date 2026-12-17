@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "upstream_rev": "f70f63ca",
+  "upstream_rev": "afd9678b",
   "taxonomy_version": "2026-11-24",
   "stats": {
-    "count": 3029,
-    "other": 0.006933,
+    "count": 3050,
+    "other": 0.006885,
     "caliber_unknown": 0.0,
-    "unit_unknown": 0.019148,
+    "unit_unknown": 0.019016,
     "dead": 20,
     "scopes": {
       "cbond": 24,
@@ -15,7 +15,7 @@
       "industry": 525,
       "macro": 437,
       "screener": 86,
-      "stock": 1805
+      "stock": 1826
     },
     "topics": {
       "cashflow": 78,
@@ -32,28 +32,28 @@
       "quote": 499,
       "scale": 261,
       "screener": 86,
-      "solvency": 74,
-      "statements": 403,
+      "solvency": 79,
+      "statements": 419,
       "terms": 24,
       "valuation": 113
     },
     "periods": {
       "annual": 1,
       "daily": 86,
-      "latest_report": 1011,
-      "monthly": 435,
+      "latest_report": 1031,
+      "monthly": 436,
       "multi_year": 458,
       "quarterly": 2,
       "snapshot": 729,
       "ttm": 307
     },
     "windows": {
-      "10y": 131,
+      "10y": 132,
       "1y": 8,
       "3q": 64,
       "3y": 200,
       "5y": 132,
-      "none": 2480,
+      "none": 2500,
       "ytd": 14
     },
     "unit_kinds": {
@@ -61,12 +61,12 @@
       "count": 29,
       "days": 70,
       "index_point": 167,
-      "money": 818,
+      "money": 825,
       "multiple": 106,
       "per_share": 50,
       "percentile": 55,
       "price": 160,
-      "ratio": 1081,
+      "ratio": 1095,
       "shares": 27,
       "text": 285,
       "unknown": 58,
@@ -2661,6 +2661,26 @@
       "status": "active"
     },
     {
+      "code": "$CAR",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$CAR0",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
       "code": "$CASH",
       "scope": "stock",
       "topic": "scale",
@@ -2732,6 +2752,26 @@
       "window": "none",
       "caliber": [],
       "unit_kind": "days",
+      "status": "active"
+    },
+    {
+      "code": "$CCAR",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$CCAR0",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
       "status": "active"
     },
     {
@@ -3385,6 +3425,26 @@
       "window": "none",
       "caliber": [],
       "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$CLB",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$CLB0",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
       "status": "active"
     },
     {
@@ -7604,6 +7664,16 @@
       "status": "active"
     },
     {
+      "code": "$DPGL",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
       "code": "$DPPR",
       "scope": "stock",
       "topic": "scale",
@@ -9129,6 +9199,16 @@
       "status": "active"
     },
     {
+      "code": "$ERP",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
       "code": "$EV",
       "scope": "stock",
       "topic": "scale",
@@ -10505,6 +10585,16 @@
       "scope": "macro",
       "topic": "macro",
       "period": "monthly",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$GL",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
       "window": "none",
       "caliber": [],
       "unit_kind": "money",
@@ -18414,6 +18504,26 @@
       "status": "active"
     },
     {
+      "code": "$LLPCR",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$LLPCR0",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
       "code": "$LN_PX_AGENCY",
       "scope": "macro",
       "topic": "macro",
@@ -21312,6 +21422,26 @@
       "status": "active"
     },
     {
+      "code": "$NPLR",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$NPLR0",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
       "code": "$NPLR_LLPCR",
       "scope": "stock",
       "topic": "statements",
@@ -22993,6 +23123,26 @@
       "window": "none",
       "caliber": [],
       "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$OBD",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$OBD0",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
       "status": "active"
     },
     {
@@ -26861,8 +27011,8 @@
       "code": "$RF",
       "scope": "stock",
       "topic": "statements",
-      "period": "latest_report",
-      "window": "none",
+      "period": "monthly",
+      "window": "10y",
       "caliber": [],
       "unit_kind": "ratio",
       "status": "active"
@@ -28865,6 +29015,16 @@
       "status": "active"
     },
     {
+      "code": "$TDP",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
       "code": "$TETL",
       "scope": "stock",
       "topic": "statements",
@@ -30720,8 +30880,62 @@
       "topic": "solvency",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "weighted"
+      ],
       "unit_kind": "multiple",
+      "status": "active"
+    },
+    {
+      "code": "$WACC_INT",
+      "scope": "stock",
+      "topic": "solvency",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$WACC_KD",
+      "scope": "stock",
+      "topic": "solvency",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [
+        "before_tax"
+      ],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$WACC_TAX",
+      "scope": "stock",
+      "topic": "solvency",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$WACC_WD",
+      "scope": "stock",
+      "topic": "solvency",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$WACC_WE",
+      "scope": "stock",
+      "topic": "solvency",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
       "status": "active"
     },
     {

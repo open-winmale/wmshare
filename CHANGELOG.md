@@ -9,6 +9,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.43.0] - 2026-12-17
+
+### Added · 逐基金持仓（fund.holdings 新域；T2 线）+ 调研明细面（disc.survey 扩展；T1 线）
+
+- **`fund.holdings` 新域（raw 直读，T2）**：公募基金逐只持仓明细（天天基金 F10
+  jjcc，权益类宇宙 12,060 码）。一(基金,报告期)一桶权威快照 REPLACE，季报前十大
+  + 年/半年报全持仓；三读面 `fund.holdings`（全史/单期，500/2000）、
+  `fund.holdings_latest`（最新期截面）、`fund.periods`（期次目录含行数辨别期型）。
+  单位三态=源原值（nav_ratio=%、hold_shares=万股、hold_value=万元），nil-not-zero；
+  深挖 10 年（最早桶 2017-03-31）+ @daily 日更双游标
+- **`survey.detail` / `survey.detail_events`（disc.survey 明细面，T1）**：调研问答
+  全文行（CONTENT 100% 填充、INVESTIGATORS 名单、URL=AN 公告号 100% 可锚回
+  公告线 pdf_doc 平面）与活动级目录（无正文轻量版，url 消歧同日多活动）。
+  CONTENT 同活动拆行逐行重复（2026-12-17 实档复核 000002 六机构 distinct=1），
+  禁按行数当活动数；窗口 ~13 个月日更必跑
+- 成本模型 7 面实测回填（production eval metering）：fund.holdings 全史冷 ≈58k EC
+  （25 桶）/memo 热 ≈2.7k；latest/periods ≈2.2-2.6k；survey 统计腿 115、明细腿 590
+- 生产 live 探针七面全通（remote eval 实跑出真数：survey.detail 问答 1,809 字符、
+  AN 公告号、holdings 25 期/前十大截面）
+
+### Changed
+
+- `extract_from_scripts.py` INCLUDED_NS += fund；llms-full 预算 775K→780K
+  （fund 域+survey 明细面实测 766,807 B；test_llms_budget 硬顶同步 784K）
+- disc.survey.yaml v1.0.0→v1.1.0：明细两面收编 + units(sum/content_chars) +
+  CONTENT 拆行重复与 url 勾稽口径注记（涓流「最新 300 饥饿」缺口登记
+  airflow docs/operations/t1-notice-wp0.md §5）
+
+
+
 ## [4.42.1] - 2026-12-16
 
 ### Documentation · 托管 Remote MCP 文档与契约测试补齐

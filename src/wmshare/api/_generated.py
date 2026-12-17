@@ -1523,6 +1523,51 @@ class FredNS(_Ns):
             kw["limit"] = limit
         return _out(self._client.call("fred.points_asc", **kw, _raw=_raw), _raw)
 
+class FundNS(_Ns):
+    """逐基金持仓（fund.holdings）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 口径：报告期表格即权威快照 REPLACE——同 (基金,报告期) 重挖整体覆盖，读面无须 自行去重；内容不变 version 零写；数值缺失 nil-not-zero（源 `--` 落 null 不补 0）
+    - 单位三态=源原值：HOLD_SHARES=万股、HOLD_VALUE=万元、NAV_RATIO=%（源列名带 单位后缀，采集层保单位保原值——字段名不带缩放语义，消费侧按万股/万元解读）
+    - 调度：@daily 日更切片 + backfill_cursor 全宇宙深挖（10 年窗，实测最早桶 2017-03-31）；披露窗（季后 15 工作日）内陆续挂网，各基金最新报告期可能不同
+    - 禁混算：与主力持仓六类 disc.holdings 互补不可互推——本线=基金侧明细（哪家 基金持有什么票），T5=机构侧聚合榜单（多少家机构持有该票，六类含基金外的 QFII/社保/券商/保险/信托）；机构侧家数 ≠ 基金侧明细求和
+    - 读面 raw 直读；控制档 stock_code=_control 存两套游标（日更切片水位 + 深挖状态机），按精确基金码点查天然隔离
+    """
+
+    def holdings(self, sym: str, report_date: str = '', limit: int = 500, _raw: bool = False) -> Any:
+        """单基金持仓全史或单期明细行
+
+:param sym: 6 位基金代码（也收带后缀写法 530010.OF / cn. 前缀）
+:param report_date: 报告期 YYYY-MM-DD（给定=仅该期；缺省=全史）
+:param limit: 返回最近 N 行（默认 500，上限 2000；升序合同尾截=最新报告期优先）
+
+:returns: ARR · 持仓行（报告期升序、行内股票代码升序）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if report_date is not None:
+            kw["report_date"] = report_date
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("fund.holdings", **kw, _raw=_raw), _raw)
+
+    def holdings_latest(self, sym: str, _raw: bool = False) -> Any:
+        """单基金最新报告期持仓截面
+
+:param sym: 6 位基金代码（也收带后缀写法）
+
+:returns: ARR · 持仓行（行内股票代码升序）
+        """
+        return _out(self._client.call("fund.holdings_latest", sym=sym, _raw=_raw), _raw)
+
+    def periods(self, sym: str, _raw: bool = False) -> Any:
+        """单基金报告期目录
+
+:param sym: 6 位基金代码（也收带后缀写法）
+
+:returns: ARR · 期次条目（报告期升序）
+        """
+        return _out(self._client.call("fund.periods", sym=sym, _raw=_raw), _raw)
+
 class FuturesNS(_Ns):
     """期货（market.futures）。
 
@@ -4116,10 +4161,11 @@ class SurveyNS(_Ns):
     """机构调研（disc.survey）。
 
     域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
-    - 口径：RPT_ORG_SURVEYNEW 行 = 调研活动 × 接待对象（RECEIVE_OBJECT）拆行； SUM=该活动接待机构数量，同一活动多行重复同一数值——禁逐行相加（活动级聚合 用 survey.stat_events）
-    - 与明细表 cn_stock_survey（CONTENT 问答全文 + INVESTIGATORS 名单）不可混算： 统计表 SUM=活动机构数；明细逐行是参与机构/人员记录
-    - 窗口：上游滚动窗口 <14 个月（2026-12-15 实况 4,718 票档；2025-10 前统计 为空）；超窗历史走公告线兜底（另立项）
+    - 口径：统计表 RPT_ORG_SURVEYNEW 行 = 调研活动 × 接待对象（RECEIVE_OBJECT）拆行； SUM=该活动接待机构数量，同一活动多行重复同一数值——禁逐行相加（活动级聚合 用 survey.stat_events）
+    - 两表不可混算：统计表 SUM=活动机构数（活动×对象拆行）；明细表行=参与机构记录 带全文（同活动拆行 CONTENT 逐行重复，2026-12-17 实档复核 000002 2026-03 六机构 6 行 distinct_CONTENT=1）——活动级消费明细表用 survey.detail_events
+    - 窗口：统计表上游滚动窗口 <14 个月（2026-12-15 实况 4,718 票档；2025-10 前统计 为空）；明细表窗口 ~13 个月日更必跑（断流超窗永久丢数）；超窗历史走公告线兜底
     - 读面 raw 直读；控制档 stock_code=_control 只放回补状态，按票精确点查天然隔离
+    - 明细行 URL=AN 公告号 100%（一公告=一活动），勾稽公告线经 cn_all_stock_notice CODE 点查→PDF_URL→document plane（涓流「最新 300 饥饿」缺口见 airflow docs/operations/t1-notice-wp0.md §5）
     """
 
     def stats(self, sym: str, limit: int = 200, begin: str = '', end: str = '', _raw: bool = False) -> Any:
@@ -4159,6 +4205,44 @@ class SurveyNS(_Ns):
         if end is not None:
             kw["end"] = end
         return _out(self._client.call("survey.stat_events", **kw, _raw=_raw), _raw)
+
+    def detail(self, sym: str, limit: int = 50, begin: str = '', end: str = '', _raw: bool = False) -> Any:
+        """单票调研明细行（CONTENT 问答全文+名单+公告号）
+
+:param sym: 6 位 A 股代码（也收带市场/交易所后缀写法）
+:param limit: 返回最近 N 行（默认 50，上限 500；行带全文较重）
+:param begin: 开始日期 YYYY-MM-DD（按接待日期，含）
+:param end: 结束日期 YYYY-MM-DD（按接待日期，含）
+
+:returns: ARR · 调研明细行（接待日期升序）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
+        if begin is not None:
+            kw["begin"] = begin
+        if end is not None:
+            kw["end"] = end
+        return _out(self._client.call("survey.detail", **kw, _raw=_raw), _raw)
+
+    def detail_events(self, sym: str, limit: int = 200, begin: str = '', end: str = '', _raw: bool = False) -> Any:
+        """单票调研活动目录（按活动聚合，无正文）
+
+:param sym: 6 位 A 股代码（也收带市场/交易所后缀写法）
+:param limit: 返回最近 N 个活动（默认 200，上限 1000）
+:param begin: 开始日期 YYYY-MM-DD（按接待日期，含）
+:param end: 结束日期 YYYY-MM-DD（按接待日期，含）
+
+:returns: ARR · 调研活动行（接待日期升序）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if limit is not None:
+            kw["limit"] = limit
+        if begin is not None:
+            kw["begin"] = begin
+        if end is not None:
+            kw["end"] = end
+        return _out(self._client.call("survey.detail_events", **kw, _raw=_raw), _raw)
 
 class SwNS(_Ns):
     """行业比较（market.industry）。
@@ -4459,6 +4543,7 @@ NAMESPACES: dict[str, type[_Ns]] = {
     "financing": FinancingNS,
     "forecast": ForecastNS,
     "fred": FredNS,
+    "fund": FundNS,
     "futures": FuturesNS,
     "fx": FxNS,
     "gold": GoldNS,
