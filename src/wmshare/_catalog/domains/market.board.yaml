@@ -108,6 +108,14 @@ functions:
       - {name: limit, type: int, required: false, default: 100, desc: 返回前 N 个板块（按主力净流入降序）}
     ranges:
       net_amount: [-1.0e+12, 1.0e+12]
+      # 2c-live（2026-12-17 审计）：板块流入/流出额（ths 实测 1.95e11）；板块
+      # 涨跌幅小数、领涨股涨跌幅（创业板涨停 20% 带）；成分股数/板块指数点位
+      net_buy: [0, 1.0e+12]
+      net_sell: [0, 1.0e+12]
+      pct_change: [-1, 1]
+      pct_change_stock: [-1, 21]
+      company_num: [0, 1.0e+4]
+      index_close: [0, 1.0e+5]
     returns:
       desc: ARR · 最新交易日板块资金流行（净额降序；其余字段同 board.moneyflow）
       shape:
@@ -269,6 +277,8 @@ functions:
       limit_down_main: [0, 5000]
       limit_down_st: [0, 5000]
       limit_down_chinext: [0, 5000]
+      limit_down_bse: [0, 5000]
+      limit_down_star: [0, 5000]
       seal_rate: [0, 1]
       streak_up: [0, 5000]
       max_streak: [0, 100]
@@ -414,6 +424,9 @@ functions:
       # 分页回显（2026-12-17 审计 2c）：page 无上界语义、size 1~100 合同
       page: [0, 1.0e+6]
       size: [0, 1.0e+3]
+      # 信封分页计数（2c-live）
+      total: [0, 1.0e+6]
+      pages: [0, 1.0e+6]
     returns:
       desc: MAP · 分页信封（ok/as_of/total/page/size/pages/rows；rows 为当页个股行表）
       shape:

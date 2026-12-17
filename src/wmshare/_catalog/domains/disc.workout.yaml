@@ -36,6 +36,8 @@ functions:
   - name: workout.query
     cn: 单票契约套利条款
     layer: L0
+    # 要约价/现金选择权界（2026-12-17 审计 2c-live；元/股，实测 ≤27.5）
+    ranges: {offerPrice: [0, 1.0e+04], cashOption: [0, 1.0e+04]}
     when_to_use:
       - "单票契约套利条款（规范化行）"
       - "要约收购条款明细"

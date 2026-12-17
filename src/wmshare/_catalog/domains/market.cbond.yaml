@@ -504,6 +504,7 @@ functions:
     boundary: "规范化事件行（下修/回售/赎回等）；触发计数用 counts、触发价近窗天数用 call_hits。"
     cn: 按标的查条款事件
     layer: L0
+    ranges: {floorBase: [0, 1.0e+04]}  # 条款基准价（2026-12-17 审计 2c-live；同触发价族界）
     returns:
       desc: ARR · 条款事件行（fmt_event 规范化投影；键位以 cbond.fmt_event 显式字面量为准，2026-12-01 溯源）
       shape:
@@ -752,7 +753,9 @@ functions:
     markets: [cn]
     params:
       - {name: code, type: string, required: true, desc: 6 位转债代码}
-    ranges: {callHits: [0, 30], resetHits: [0, 30], putHits: [0, 30]}
+    ranges: {callHits: [0, 30], resetHits: [0, 30], putHits: [0, 30],
+             callNeed: [0, 1.0e+03], callWindow: [0, 1.0e+03], putNeed: [0, 1.0e+03],
+             putWindow: [0, 1.0e+03], resetNeed: [0, 1.0e+03], resetWindow: [0, 1.0e+03]}  # 窗口/需天数（2026-12-17 审计 2c-live）
     returns:
       desc: MAP · 计数与窗口（快照 DAG 未给计数时缺 hits 三键）
       shape:
@@ -792,6 +795,10 @@ functions:
       transferValue: [0, 2000]
       convertPrice: [0, 2000]
       stockPrice: [0, 5000]
+      # 2c-live 扩：成交额同 bondAmount 界；换手/税前 YTM 小数口径
+      amount: [0, 1.0e+10]
+      turnover: [0, 1]
+      ytmPreTax: [-1, 1]
       remainSize: [0, 1.0e+11]
     returns:
       desc: ARR · 转债历史行
@@ -941,7 +948,7 @@ functions:
     markets: [cn]
     params:
       - {name: code, type: string, required: true, desc: 6 位转债代码}
-    ranges: {convertedRatio: [0, 1]}
+    ranges: {convertedRatio: [0, 1], remainSize: [0, 1.0e+11], convertPrice: [0, 1.0e+04]}  # 2c-live 扩：未转股余额同 issueScale 界、当期转股价同价签界
     returns:
       desc: MAP · 最新转股结果行（该债未披露过转股结果返空对象）
       shape:

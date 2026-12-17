@@ -195,6 +195,8 @@ functions:
     cn: 按文档键定位文档
     kind: raw
     layer: L0
+    # 时间戳（Unix 秒）/字节数/调度优先级界（2026-12-17 审计 2c-live）
+    ranges: {created_at: [1.0e+08, 3.0e+09], updated_at: [1.0e+08, 3.0e+09], size: [0, 1.0e+10]}
     params:
       - {name: file_key, type: string, required: true}
     returns:

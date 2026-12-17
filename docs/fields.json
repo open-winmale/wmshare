@@ -2135,7 +2135,16 @@
           "layer": "L0",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "shown": [
+              0,
+              1000000.0
+            ],
+            "total": [
+              0,
+              1000000.0
+            ]
+          },
           "checks": [],
           "fields": [
             {
@@ -2198,13 +2207,21 @@
               "name": "total",
               "type": "int",
               "optional": false,
-              "desc": "该标的全量股东行数"
+              "desc": "该标的全量股东行数",
+              "range": [
+                0,
+                1000000.0
+              ]
             },
             {
               "name": "shown",
               "type": "int",
               "optional": false,
-              "desc": "实际返回行数"
+              "desc": "实际返回行数",
+              "range": [
+                0,
+                1000000.0
+              ]
             },
             {
               "name": "truncated",
@@ -2364,20 +2381,37 @@
           "layer": "L0",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "repurchase_shares": [
+              0,
+              1000000000000.0
+            ],
+            "repurchase_amount": [
+              0,
+              1000000000000.0
+            ]
+          },
           "checks": [],
           "fields": [
             {
               "name": "repurchase_shares",
               "type": "float64",
               "optional": true,
-              "desc": "回购数量"
+              "desc": "回购数量",
+              "range": [
+                0,
+                1000000000000.0
+              ]
             },
             {
               "name": "repurchase_amount",
               "type": "float64",
               "optional": true,
-              "desc": "回购金额"
+              "desc": "回购金额",
+              "range": [
+                0,
+                1000000000000.0
+              ]
             },
             {
               "name": "notice_date",
@@ -2828,7 +2862,12 @@
           "layer": "L0",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "case_amount": [
+              0,
+              1000000000000.0
+            ]
+          },
           "checks": [],
           "fields": [
             {
@@ -2865,7 +2904,11 @@
               "name": "case_amount",
               "type": "float64",
               "optional": true,
-              "desc": "涉案金额（元）"
+              "desc": "涉案金额（元）",
+              "range": [
+                0,
+                1000000000000.0
+              ]
             },
             {
               "name": "ccy",
@@ -3897,7 +3940,24 @@
           "layer": "L0",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "amount": [
+              0,
+              1000000000000.0
+            ],
+            "net_asset": [
+              0,
+              10000000000000.0
+            ],
+            "net_profit": [
+              -1000000000000.0,
+              1000000000000.0
+            ],
+            "income": [
+              -100000000000.0,
+              100000000000.0
+            ]
+          },
           "checks": [],
           "fields": [
             {
@@ -3934,7 +3994,11 @@
               "name": "amount",
               "type": "float64",
               "optional": true,
-              "desc": "认购金额/额度上限(元)"
+              "desc": "认购金额/额度上限(元)",
+              "range": [
+                0,
+                1000000000000.0
+              ]
             },
             {
               "name": "funds_source",
@@ -3964,19 +4028,31 @@
               "name": "income",
               "type": "float64",
               "optional": true,
-              "desc": "实际收益(元)"
+              "desc": "实际收益(元)",
+              "range": [
+                -100000000000.0,
+                100000000000.0
+              ]
             },
             {
               "name": "net_asset",
               "type": "float64",
               "optional": true,
-              "desc": "公司净资产(元)"
+              "desc": "公司净资产(元)",
+              "range": [
+                0,
+                10000000000000.0
+              ]
             },
             {
               "name": "net_profit",
               "type": "float64",
               "optional": true,
-              "desc": "公司净利润(元)"
+              "desc": "公司净利润(元)",
+              "range": [
+                -1000000000000.0,
+                1000000000000.0
+              ]
             },
             {
               "name": "summary",
@@ -4126,14 +4202,35 @@
           "layer": "L0",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "revenue": [
+              0,
+              5000000000000.0
+            ],
+            "prev_revenue": [
+              0,
+              5000000000000.0
+            ],
+            "total_count": [
+              0,
+              100000.0
+            ],
+            "year": [
+              1990,
+              2100
+            ]
+          },
           "checks": [],
           "fields": [
             {
               "name": "year",
               "type": "int",
               "optional": false,
-              "desc": "年度"
+              "desc": "年度",
+              "range": [
+                1990,
+                2100
+              ]
             },
             {
               "name": "total_amount",
@@ -4145,7 +4242,11 @@
               "name": "total_count",
               "type": "float64",
               "optional": true,
-              "desc": "当年合同总笔数(笔)"
+              "desc": "当年合同总笔数(笔)",
+              "range": [
+                0,
+                100000.0
+              ]
             },
             {
               "name": "amount_yoy",
@@ -4187,13 +4288,21 @@
               "name": "revenue",
               "type": "float64",
               "optional": true,
-              "desc": "当年营业收入(元)"
+              "desc": "当年营业收入(元)",
+              "range": [
+                0,
+                5000000000000.0
+              ]
             },
             {
               "name": "prev_revenue",
               "type": "float64",
               "optional": true,
-              "desc": "上年营业收入(元)"
+              "desc": "上年营业收入(元)",
+              "range": [
+                0,
+                5000000000000.0
+              ]
             }
           ],
           "when_to_use": [
@@ -4209,14 +4318,23 @@
           "layer": "L0",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "year": [
+              1990,
+              2100
+            ]
+          },
           "checks": [],
           "fields": [
             {
               "name": "year",
               "type": "int",
               "optional": true,
-              "desc": "年度"
+              "desc": "年度",
+              "range": [
+                1990,
+                2100
+              ]
             },
             {
               "name": "contract_name",
@@ -4350,20 +4468,37 @@
           "layer": "L1",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "total_shares": [
+              0,
+              10000000000000.0
+            ],
+            "free_shares": [
+              0,
+              10000000000000.0
+            ]
+          },
           "checks": [],
           "fields": [
             {
               "name": "total_shares",
               "type": "float64",
               "optional": true,
-              "desc": "总股份（股）"
+              "desc": "总股份（股）",
+              "range": [
+                0,
+                10000000000000.0
+              ]
             },
             {
               "name": "free_shares",
               "type": "float64",
               "optional": true,
-              "desc": "流通股份（股）"
+              "desc": "流通股份（股）",
+              "range": [
+                0,
+                10000000000000.0
+              ]
             },
             {
               "name": "end_date",
@@ -4813,6 +4948,10 @@
             "net_profit": [
               0,
               1000000000000.0
+            ],
+            "bonus_share": [
+              0,
+              10
             ]
           },
           "checks": [],
@@ -4903,7 +5042,11 @@
               "name": "bonus_share",
               "type": "float64",
               "optional": true,
-              "desc": "每股送股数（0=无，转增未暴露）"
+              "desc": "每股送股数（0=无，转增未暴露）",
+              "range": [
+                0,
+                10
+              ]
             },
             {
               "name": "record_date",
@@ -6642,7 +6785,12 @@
           "layer": "L0",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "change_count": [
+              0,
+              1000.0
+            ]
+          },
           "checks": [],
           "fields": [
             {
@@ -6685,7 +6833,11 @@
               "name": "change_count",
               "type": "int",
               "optional": true,
-              "desc": "预约变更次数"
+              "desc": "预约变更次数",
+              "range": [
+                0,
+                1000.0
+              ]
             },
             {
               "name": "source",
@@ -10508,7 +10660,20 @@
           "layer": "L0",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "created_at": [
+              100000000.0,
+              3000000000.0
+            ],
+            "updated_at": [
+              100000000.0,
+              3000000000.0
+            ],
+            "size": [
+              0,
+              10000000000.0
+            ]
+          },
           "checks": [],
           "fields": [
             {
@@ -10593,19 +10758,31 @@
               "name": "size",
               "type": "int",
               "optional": true,
-              "desc": "文档字节数"
+              "desc": "文档字节数",
+              "range": [
+                0,
+                10000000000.0
+              ]
             },
             {
               "name": "created_at",
               "type": "int",
               "optional": true,
-              "desc": "创建时间戳"
+              "desc": "创建时间戳",
+              "range": [
+                100000000.0,
+                3000000000.0
+              ]
             },
             {
               "name": "updated_at",
               "type": "int",
               "optional": false,
-              "desc": "更新时间戳"
+              "desc": "更新时间戳",
+              "range": [
+                100000000.0,
+                3000000000.0
+              ]
             },
             {
               "name": "task",
@@ -10892,7 +11069,16 @@
           "layer": "L0",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "offerPrice": [
+              0,
+              10000.0
+            ],
+            "cashOption": [
+              0,
+              10000.0
+            ]
+          },
           "checks": [],
           "fields": [],
           "when_to_use": [
@@ -12415,6 +12601,10 @@
             "rows[].ratio": [
               0,
               1
+            ],
+            "rows[].margin": [
+              -1,
+              1
             ]
           },
           "checks": [],
@@ -13895,6 +14085,30 @@
             "net_amount": [
               -1000000000000.0,
               1000000000000.0
+            ],
+            "net_buy": [
+              0,
+              1000000000000.0
+            ],
+            "net_sell": [
+              0,
+              1000000000000.0
+            ],
+            "pct_change": [
+              -1,
+              1
+            ],
+            "pct_change_stock": [
+              -1,
+              21
+            ],
+            "company_num": [
+              0,
+              10000.0
+            ],
+            "index_close": [
+              0,
+              100000.0
             ]
           },
           "checks": [],
@@ -13943,31 +14157,51 @@
               "name": "net_buy",
               "type": "float64",
               "optional": true,
-              "desc": "流入额（元，仅 ths）"
+              "desc": "流入额（元，仅 ths）",
+              "range": [
+                0,
+                1000000000000.0
+              ]
             },
             {
               "name": "net_sell",
               "type": "float64",
               "optional": true,
-              "desc": "流出额（元，仅 ths）"
+              "desc": "流出额（元，仅 ths）",
+              "range": [
+                0,
+                1000000000000.0
+              ]
             },
             {
               "name": "pct_change",
               "type": "float64",
               "optional": true,
-              "desc": "板块涨跌幅（小数）"
+              "desc": "板块涨跌幅（小数）",
+              "range": [
+                -1,
+                1
+              ]
             },
             {
               "name": "pct_change_stock",
               "type": "float64",
               "optional": true,
-              "desc": "领涨股涨跌幅（小数，仅 ths）"
+              "desc": "领涨股涨跌幅（小数，仅 ths）",
+              "range": [
+                -1,
+                21
+              ]
             },
             {
               "name": "company_num",
               "type": "int",
               "optional": true,
-              "desc": "成分股数"
+              "desc": "成分股数",
+              "range": [
+                0,
+                10000.0
+              ]
             },
             {
               "name": "lead_stock",
@@ -13979,7 +14213,11 @@
               "name": "index_close",
               "type": "float64",
               "optional": true,
-              "desc": "板块指数点位"
+              "desc": "板块指数点位",
+              "range": [
+                0,
+                100000.0
+              ]
             },
             {
               "name": "content_type",
@@ -14271,6 +14509,14 @@
               0,
               5000
             ],
+            "limit_down_bse": [
+              0,
+              5000
+            ],
+            "limit_down_star": [
+              0,
+              5000
+            ],
             "seal_rate": [
               0,
               1
@@ -14556,13 +14802,21 @@
               "name": "limit_down_star",
               "type": "int",
               "optional": true,
-              "desc": "科创板跌停家数"
+              "desc": "科创板跌停家数",
+              "range": [
+                0,
+                5000
+              ]
             },
             {
               "name": "limit_down_bse",
               "type": "int",
               "optional": true,
-              "desc": "北交所跌停家数"
+              "desc": "北交所跌停家数",
+              "range": [
+                0,
+                5000
+              ]
             },
             {
               "name": "broken_limit_up",
@@ -15027,6 +15281,14 @@
             "size": [
               0,
               1000.0
+            ],
+            "total": [
+              0,
+              1000000.0
+            ],
+            "pages": [
+              0,
+              1000000.0
             ]
           },
           "checks": [],
@@ -15059,7 +15321,11 @@
               "name": "total",
               "type": "int",
               "optional": false,
-              "desc": "命中家数（上限 7000）"
+              "desc": "命中家数（上限 7000）",
+              "range": [
+                0,
+                1000000.0
+              ]
             },
             {
               "name": "page",
@@ -15085,7 +15351,11 @@
               "name": "pages",
               "type": "int",
               "optional": false,
-              "desc": "总页数"
+              "desc": "总页数",
+              "range": [
+                0,
+                1000000.0
+              ]
             },
             {
               "name": "sort",
@@ -18082,7 +18352,12 @@
           "layer": "L0",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "floorBase": [
+              0,
+              10000.0
+            ]
+          },
           "checks": [],
           "fields": [
             {
@@ -18233,7 +18508,11 @@
               "name": "floorBase",
               "type": "float64",
               "optional": true,
-              "desc": "条款基准价（元）"
+              "desc": "条款基准价（元）",
+              "range": [
+                0,
+                10000.0
+              ]
             },
             {
               "name": "floorBaseFrom",
@@ -18839,6 +19118,30 @@
             "putHits": [
               0,
               30
+            ],
+            "callNeed": [
+              0,
+              1000.0
+            ],
+            "callWindow": [
+              0,
+              1000.0
+            ],
+            "putNeed": [
+              0,
+              1000.0
+            ],
+            "putWindow": [
+              0,
+              1000.0
+            ],
+            "resetNeed": [
+              0,
+              1000.0
+            ],
+            "resetWindow": [
+              0,
+              1000.0
             ]
           },
           "checks": [],
@@ -18847,37 +19150,61 @@
               "name": "callNeed",
               "type": "int",
               "optional": false,
-              "desc": "强赎触发需天数（15）"
+              "desc": "强赎触发需天数（15）",
+              "range": [
+                0,
+                1000.0
+              ]
             },
             {
               "name": "callWindow",
               "type": "int",
               "optional": false,
-              "desc": "强赎计数窗口（30 交易日）"
+              "desc": "强赎计数窗口（30 交易日）",
+              "range": [
+                0,
+                1000.0
+              ]
             },
             {
               "name": "resetNeed",
               "type": "int",
               "optional": false,
-              "desc": "下修触发需天数（15）"
+              "desc": "下修触发需天数（15）",
+              "range": [
+                0,
+                1000.0
+              ]
             },
             {
               "name": "resetWindow",
               "type": "int",
               "optional": false,
-              "desc": "下修计数窗口（30 交易日）"
+              "desc": "下修计数窗口（30 交易日）",
+              "range": [
+                0,
+                1000.0
+              ]
             },
             {
               "name": "putNeed",
               "type": "int",
               "optional": false,
-              "desc": "回售触发需天数（30）"
+              "desc": "回售触发需天数（30）",
+              "range": [
+                0,
+                1000.0
+              ]
             },
             {
               "name": "putWindow",
               "type": "int",
               "optional": false,
-              "desc": "回售计数窗口（30 交易日）"
+              "desc": "回售计数窗口（30 交易日）",
+              "range": [
+                0,
+                1000.0
+              ]
             },
             {
               "name": "callHits",
@@ -18973,6 +19300,18 @@
             "stockPrice": [
               0,
               5000
+            ],
+            "amount": [
+              0,
+              10000000000.0
+            ],
+            "turnover": [
+              0,
+              1
+            ],
+            "ytmPreTax": [
+              -1,
+              1
             ],
             "remainSize": [
               0,
@@ -19072,19 +19411,31 @@
               "name": "ytmPreTax",
               "type": "float64",
               "optional": true,
-              "desc": "税前到期收益率（小数）"
+              "desc": "税前到期收益率（小数）",
+              "range": [
+                -1,
+                1
+              ]
             },
             {
               "name": "amount",
               "type": "float64",
               "optional": true,
-              "desc": "成交额（元）"
+              "desc": "成交额（元）",
+              "range": [
+                0,
+                10000000000.0
+              ]
             },
             {
               "name": "turnover",
               "type": "float64",
               "optional": true,
-              "desc": "换手率"
+              "desc": "换手率",
+              "range": [
+                0,
+                1
+              ]
             }
           ],
           "when_to_use": [
@@ -19440,6 +19791,14 @@
             "convertedRatio": [
               0,
               1
+            ],
+            "remainSize": [
+              0,
+              100000000000.0
+            ],
+            "convertPrice": [
+              0,
+              10000.0
             ]
           },
           "checks": [],
@@ -19466,7 +19825,11 @@
               "name": "remainSize",
               "type": "float64",
               "optional": false,
-              "desc": "剩余规模（元）"
+              "desc": "剩余规模（元）",
+              "range": [
+                0,
+                100000000000.0
+              ]
             },
             {
               "name": "convertedRatio",
@@ -19482,7 +19845,11 @@
               "name": "convertPrice",
               "type": "float64",
               "optional": false,
-              "desc": "当期转股价（元）"
+              "desc": "当期转股价（元）",
+              "range": [
+                0,
+                10000.0
+              ]
             }
           ],
           "when_to_use": [
@@ -19639,6 +20006,30 @@
             "amount": [
               0,
               10000000000000.0
+            ],
+            "close": [
+              0,
+              1000000.0
+            ],
+            "open": [
+              0,
+              1000000.0
+            ],
+            "high": [
+              0,
+              1000000.0
+            ],
+            "low": [
+              0,
+              1000000.0
+            ],
+            "settle": [
+              0,
+              1000000.0
+            ],
+            "pre_settle": [
+              0,
+              1000000.0
             ]
           },
           "checks": [
@@ -19661,37 +20052,61 @@
               "name": "open",
               "type": "float64",
               "optional": false,
-              "desc": "开盘价（元）"
+              "desc": "开盘价（元）",
+              "range": [
+                0,
+                1000000.0
+              ]
             },
             {
               "name": "high",
               "type": "float64",
               "optional": false,
-              "desc": "最高价（元）"
+              "desc": "最高价（元）",
+              "range": [
+                0,
+                1000000.0
+              ]
             },
             {
               "name": "low",
               "type": "float64",
               "optional": false,
-              "desc": "最低价（元）"
+              "desc": "最低价（元）",
+              "range": [
+                0,
+                1000000.0
+              ]
             },
             {
               "name": "close",
               "type": "float64",
               "optional": false,
-              "desc": "收盘价（元）"
+              "desc": "收盘价（元）",
+              "range": [
+                0,
+                1000000.0
+              ]
             },
             {
               "name": "settle",
               "type": "float64",
               "optional": false,
-              "desc": "结算价（元）"
+              "desc": "结算价（元）",
+              "range": [
+                0,
+                1000000.0
+              ]
             },
             {
               "name": "pre_settle",
               "type": "float64",
               "optional": false,
-              "desc": "昨结算价（元）"
+              "desc": "昨结算价（元）",
+              "range": [
+                0,
+                1000000.0
+              ]
             },
             {
               "name": "volume",
@@ -20772,6 +21187,22 @@
             "amount": [
               0,
               10000000000000.0
+            ],
+            "open": [
+              0,
+              100000
+            ],
+            "high": [
+              0,
+              100000
+            ],
+            "low": [
+              0,
+              100000
+            ],
+            "percent": [
+              -0.3,
+              0.3
             ]
           },
           "checks": [
@@ -20794,19 +21225,31 @@
               "name": "open",
               "type": "float64",
               "optional": true,
-              "desc": "开（元/克）"
+              "desc": "开（元/克）",
+              "range": [
+                0,
+                100000
+              ]
             },
             {
               "name": "high",
               "type": "float64",
               "optional": true,
-              "desc": "高（元/克）"
+              "desc": "高（元/克）",
+              "range": [
+                0,
+                100000
+              ]
             },
             {
               "name": "low",
               "type": "float64",
               "optional": true,
-              "desc": "低（元/克）"
+              "desc": "低（元/克）",
+              "range": [
+                0,
+                100000
+              ]
             },
             {
               "name": "close",
@@ -20842,7 +21285,11 @@
               "name": "percent",
               "type": "float64",
               "optional": true,
-              "desc": "涨跌幅（小数，由 change1 派生）"
+              "desc": "涨跌幅（小数，由 change1 派生）",
+              "range": [
+                -0.3,
+                0.3
+              ]
             }
           ],
           "when_to_use": [
@@ -22585,6 +23032,10 @@
             "ratio": [
               0,
               1
+            ],
+            "vol": [
+              0,
+              1000000000000.0
             ]
           },
           "checks": [],
@@ -22599,7 +23050,11 @@
               "name": "vol",
               "type": "float64",
               "optional": true,
-              "desc": "持股量(股)"
+              "desc": "持股量(股)",
+              "range": [
+                0,
+                1000000000000.0
+              ]
             },
             {
               "name": "ratio",
@@ -24993,6 +25448,14 @@
             "volume": [
               0,
               10000000000.0
+            ],
+            "side": [
+              0,
+              4
+            ],
+            "trades": [
+              0,
+              1000.0
             ]
           },
           "checks": [],
@@ -25028,13 +25491,21 @@
               "name": "trades",
               "type": "int",
               "optional": false,
-              "desc": "成交笔数（回落源为 0）"
+              "desc": "成交笔数（回落源为 0）",
+              "range": [
+                0,
+                1000.0
+              ]
             },
             {
               "name": "side",
               "type": "int",
               "optional": false,
-              "desc": "方向码（原始 1/2/4；回落源 1=买/2=卖/0=中性）"
+              "desc": "方向码（原始 1/2/4；回落源 1=买/2=卖/0=中性）",
+              "range": [
+                0,
+                4
+              ]
             },
             {
               "name": "kind",
@@ -25078,6 +25549,10 @@
             "low": [
               0,
               1000000.0
+            ],
+            "trades": [
+              0,
+              1000.0
             ]
           },
           "checks": [],
@@ -25143,7 +25618,11 @@
               "name": "trades",
               "type": "int",
               "optional": false,
-              "desc": "桶内成交笔数"
+              "desc": "桶内成交笔数",
+              "range": [
+                0,
+                1000.0
+              ]
             }
           ],
           "when_to_use": [
@@ -29804,7 +30283,12 @@
           "layer": "L0",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "char_count": [
+              0,
+              1000000.0
+            ]
+          },
           "checks": [],
           "fields": [
             {
@@ -29829,7 +30313,11 @@
               "name": "char_count",
               "type": "int",
               "optional": true,
-              "desc": "正文字符数（CN）"
+              "desc": "正文字符数（CN）",
+              "range": [
+                0,
+                1000000.0
+              ]
             },
             {
               "name": "extract_partial",

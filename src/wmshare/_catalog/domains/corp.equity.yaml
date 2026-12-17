@@ -318,6 +318,7 @@ functions:
       a20_pct: [-100, 1.0e+4]
       b20_pct: [-100, 1.0e+4]
   - name: equity.query_release_holders
+    ranges: {shown: [0, 1.0e+6], total: [0, 1.0e+6]}  # 分页计数（2026-12-17 审计 2c-live）
     cn: 历史解禁股东（前 N 大）
     layer: L0
     markets: [cn]
@@ -387,7 +388,7 @@ functions:
             - {name: num_cap, type: float64, cn: 回购数量上限（股）, optional: true}
             - {name: num_lower, type: float64, cn: 回购数量下限（股）, optional: true}
             - {name: update_date, type: string, cn: 更新日期, optional: true}
-  - {name: equity.query_buyback_detail, cn: 回购执行明细, layer: L0, normalize_with: equity.fmt_buyback_detail, field_units: {repurchase_shares: 股, repurchase_amount: 元}, notes: ['仅 A 股有明细面；港股标的返回空表（本域无港股回购数据源）']}
+  - {name: equity.query_buyback_detail, cn: 回购执行明细, layer: L0, normalize_with: equity.fmt_buyback_detail, field_units: {repurchase_shares: 股, repurchase_amount: 元}, ranges: {repurchase_shares: [0, 1.0e+12], repurchase_amount: [0, 1.0e+12]}, notes: ['仅 A 股有明细面；港股标的返回空表（本域无港股回购数据源）']}
   - name: buyback.snapshot
     cn: 回购六口径快照
     kind: raw
@@ -499,6 +500,7 @@ functions:
     cn: 诉讼记录
     layer: L0
     normalize_with: equity.fmt_litigation
+    ranges: {case_amount: [0, 1.0e+12]}  # 涉案金额界（2026-12-17 审计 2c-live；巨案极值带 ≤1e11）
     returns:
       desc: ARR · 诉讼行
       shape:
@@ -797,6 +799,9 @@ functions:
     cn: 委托理财逐笔
     kind: raw
     layer: L0
+    # 量级界（2026-12-17 审计 2c-live）：美的实测额度 4e10/净资产 1.7e11；净利可负
+    ranges: {amount: [0, 1.0e+12], net_asset: [0, 1.0e+13], net_profit: [-1.0e+12, 1.0e+12],
+             income: [-1.0e+11, 1.0e+11]}
     markets: [cn]
     normalize_with: equity.fmt_wealth_mgmt
     when_to_use:
@@ -883,6 +888,9 @@ functions:
     cn: 重大合同年度统计
     kind: raw
     layer: L0
+    # 量级界（2026-12-17 审计 2c-live）：营收界 [0,5e12]、合同笔数/年度
+    ranges: {revenue: [0, 5.0e+12], prev_revenue: [0, 5.0e+12],
+             total_count: [0, 1.0e+5], year: [1990, 2100]}
     markets: [cn]
     normalize_with: equity.fmt_contract_stats
     when_to_use:
@@ -922,6 +930,7 @@ functions:
     kind: raw
     layer: L0
     markets: [cn]
+    ranges: {year: [1990, 2100]}  # 合同年度（2026-12-17 审计 2c-live）
     normalize_with: equity.fmt_contracts
     when_to_use:
       - "重大合同逐笔清单（项目中标等）"
@@ -964,6 +973,7 @@ functions:
     cn: 指定报告期股本
     layer: L1
     normalize_with: equity.fmt_capital_change
+    ranges: {total_shares: [0, 1.0e+13], free_shares: [0, 1.0e+13]}  # 同 query_capital_change 界（2026-12-17 审计 2c-live）
     returns:
       desc: MAP · 股本行 + 回显 annual/sampling + end_date
       shape:

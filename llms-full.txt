@@ -21,18 +21,18 @@
 
 ## 单位与守护声明（机器可读）
 
-> 共 169 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
+> 共 181 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
 
 - `blocktrade.by_date`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
 - `blocktrade.by_symbol`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
 - `board.concept_list`: {"ranges": {"count": [0, 5000]}}
 - `board.concept_members`: {"ranges": {"close": [0, 10000.0], "percent": [-2, 2]}}
-- `board.highlow`: {"ranges": {"amount": [0, 100000000000.0], "float_mv": [0, 10000000000000.0], "high": [0, 10000.0], "last_price": [0, 10000.0], "low": [0, 10000.0], "open": [0, 10000.0], "page": [0, 1000000.0], "pct_chg": [-1, 1], "pct_to_high": [-1, 1], "range_position": [0, 1], "size": [0, 1000.0], "total_mv": [0, 10000000000000.0], "turnover_rate": [0, 1], "window_high": [0, 10000.0], "window_low": [0, 10000.0]}}
+- `board.highlow`: {"ranges": {"amount": [0, 100000000000.0], "float_mv": [0, 10000000000000.0], "high": [0, 10000.0], "last_price": [0, 10000.0], "low": [0, 10000.0], "open": [0, 10000.0], "page": [0, 1000000.0], "pages": [0, 1000000.0], "pct_chg": [-1, 1], "pct_to_high": [-1, 1], "range_position": [0, 1], "size": [0, 1000.0], "total": [0, 1000000.0], "total_mv": [0, 10000000000000.0], "turnover_rate": [0, 1], "window_high": [0, 10000.0], "window_low": [0, 10000.0]}}
 - `board.limit_pool`: {"ranges": {"amount": [0, 1000000000000.0], "close": [0, 10000.0], "high": [0, 10000.0], "pct_chg": [-0.3, 0.3], "streak": [0, 100], "turnover_rate": [0, 1]}}
 - `board.limit_pool_by_symbol`: {"ranges": {"amount": [0, 1000000000000.0], "close": [0, 10000.0], "high": [0, 10000.0], "pct_chg": [-0.3, 0.3], "streak": [0, 100], "turnover_rate": [0, 1]}}
-- `board.market_breadth`: {"checks": ["breadth_alive"], "ranges": {"above_ma20_ratio": [0, 1], "above_ma60_ratio": [0, 1], "alive": [0, 20000], "amount": [0, 20000000000000.0], "broken_limit_up": [0, 5000], "cybz_chg": [-0.3, 0.3], "down": [0, 20000], "down_ratio": [0, 1], "flat": [0, 20000], "hi60": [0, 20000], "hi_lo_60_diff": [-20000, 20000], "hs300_chg": [-0.3, 0.3], "limit_down": [0, 5000], "limit_down_chinext": [0, 5000], "limit_down_main": [0, 5000], "limit_down_st": [0, 5000], "limit_up": [0, 5000], "limit_up_bse": [0, 5000], "limit_up_chinext": [0, 5000], "limit_up_main": [0, 5000], "limit_up_st": [0, 5000], "limit_up_star": [0, 5000], "lo60": [0, 20000], "max_streak": [0, 100], "median_chg": [-0.3, 0.3], "prev_limit_up_premium": [-0.5, 0.5], "promotion_rate": [0, 1], "seal_rate": [0, 1], "shzs_chg": [-0.3, 0.3], "star50_chg": [-0.3, 0.3], "streak_up": [0, 5000], "szcz_chg": [-0.3, 0.3], "up": [0, 20000], "up_ratio": [0, 1]}}
+- `board.market_breadth`: {"checks": ["breadth_alive"], "ranges": {"above_ma20_ratio": [0, 1], "above_ma60_ratio": [0, 1], "alive": [0, 20000], "amount": [0, 20000000000000.0], "broken_limit_up": [0, 5000], "cybz_chg": [-0.3, 0.3], "down": [0, 20000], "down_ratio": [0, 1], "flat": [0, 20000], "hi60": [0, 20000], "hi_lo_60_diff": [-20000, 20000], "hs300_chg": [-0.3, 0.3], "limit_down": [0, 5000], "limit_down_bse": [0, 5000], "limit_down_chinext": [0, 5000], "limit_down_main": [0, 5000], "limit_down_st": [0, 5000], "limit_down_star": [0, 5000], "limit_up": [0, 5000], "limit_up_bse": [0, 5000], "limit_up_chinext": [0, 5000], "limit_up_main": [0, 5000], "limit_up_st": [0, 5000], "limit_up_star": [0, 5000], "lo60": [0, 20000], "max_streak": [0, 100], "median_chg": [-0.3, 0.3], "prev_limit_up_premium": [-0.5, 0.5], "promotion_rate": [0, 1], "seal_rate": [0, 1], "shzs_chg": [-0.3, 0.3], "star50_chg": [-0.3, 0.3], "streak_up": [0, 5000], "szcz_chg": [-0.3, 0.3], "up": [0, 20000], "up_ratio": [0, 1]}}
 - `board.moneyflow`: {"ranges": {"buy_elg": [-1000000000000.0, 1000000000000.0], "buy_lg": [-1000000000000.0, 1000000000000.0], "buy_md": [-1000000000000.0, 1000000000000.0], "buy_sm": [-1000000000000.0, 1000000000000.0], "company_num": [0, 5000], "index_close": [0, 1000000.0], "net_amount": [-1000000000000.0, 1000000000000.0], "net_buy": [0, 1000000000000.0], "net_sell": [0, 1000000000000.0], "pct_change": [-1, 1], "pct_change_stock": [-1, 1], "rank": [0, 5000]}}
-- `board.moneyflow_last`: {"ranges": {"net_amount": [-1000000000000.0, 1000000000000.0]}}
+- `board.moneyflow_last`: {"ranges": {"company_num": [0, 10000.0], "index_close": [0, 100000.0], "net_amount": [-1000000000000.0, 1000000000000.0], "net_buy": [0, 1000000000000.0], "net_sell": [0, 1000000000000.0], "pct_change": [-1, 1], "pct_change_stock": [-1, 21]}}
 - `bonus.query_at_sas`: {"ranges": {"dps": [0, 500], "payout_ratio": [0, 20], "total": [0, 2000000000000.0]}}
 - `bonus.query_last`: {"ranges": {"dps": [0, 500], "payout_ratio": [0, 20], "total": [0, 2000000000000.0]}}
 - `bonus.query_list`: {"ranges": {"dps": [0, 500], "net_profit": [0, 1000000000000.0], "payout_ratio": [0, 20], "total": [0, 2000000000000.0]}}
@@ -42,18 +42,23 @@
 - `calendar.days`: {"checks": ["date_iso"]}
 - `calendar.next`: {"checks": ["date_iso"]}
 - `cbond.board`: {"ranges": {"addRate": [0, 100], "bias20": [-1, 1], "bondAmount": [0, 10000000000.0], "bondExpire": [0, 100], "bondFloor": [0, 10000.0], "bondPercent": [-1, 2], "bondPrice": [0, 10000.0], "chg20d": [-1, 2], "convertPrice": [0, 10000.0], "convertPriceInitial": [0, 10000.0], "convertedRatio": [0, 1], "countWindow": [0, 1000.0], "couponIr": [0, 0.15], "issueScale": [0, 100000000000.0], "maturityCallPrice": [0, 1000.0], "modifiedDuration": [0, 100], "onlineWinRate": [0, 1], "optionValueModel": [0, 10000.0], "payPerYear": [0, 12], "perShareAllot": [0, 1000.0], "premiumRatio": [-100, 1000], "putCount": [0, 1000.0], "putNeed": [0, 1000.0], "redeemCount": [0, 1000.0], "redeemNeed": [0, 1000.0], "redeemTrig": [0, 10000.0], "redeemValue": [0, 1000.0], "remainSize": [0, 100000000000.0], "remainingInterest": [0, 1000.0], "resaleTrig": [0, 10000.0], "resetBase": [0, 10000.0], "resetBps": [0, 100000.0], "resetCount": [0, 1000.0], "resetFloor": [0, 10000.0], "resetNeed": [0, 1000.0], "resetP1": [0, 10000.0], "resetP20": [0, 10000.0], "resetRatio": [0, 2], "resetTrigPrice": [0, 10000.0], "stockBias20": [-1, 1], "stockChg20d": [-1, 2], "stockDiv": [0, 1], "stockMv": [0, 10000000000000.0], "stockPb": [-10000.0, 10000.0], "stockPe": [-10000.0, 10000.0], "stockPrice": [0, 1000000.0], "stockRoe": [-2, 5], "stockVol20": [0, 5], "theoreticalDeviation": [-1, 2], "theoreticalValue": [0, 10000.0], "transferValue": [0, 10000.0], "vol20": [0, 5], "ytmAfterTax": [-1, 1], "ytmPreTax": [-1, 1]}, "units": {"addRate": "percent", "couponIr": "percent", "premiumRatio": "percent"}}
-- `cbond.counts`: {"ranges": {"callHits": [0, 30], "putHits": [0, 30], "resetHits": [0, 30]}}
-- `cbond.history`: {"ranges": {"close": [0, 2000], "convertPrice": [0, 2000], "convertedRatio": [0, 1], "premiumRatio": [-100, 1000], "remainSize": [0, 100000000000.0], "remainingYears": [0, 100], "stockPrice": [0, 5000], "transferValue": [0, 2000]}, "units": {"premiumRatio": "percent"}}
+- `cbond.counts`: {"ranges": {"callHits": [0, 30], "callNeed": [0, 1000.0], "callWindow": [0, 1000.0], "putHits": [0, 30], "putNeed": [0, 1000.0], "putWindow": [0, 1000.0], "resetHits": [0, 30], "resetNeed": [0, 1000.0], "resetWindow": [0, 1000.0]}}
+- `cbond.history`: {"ranges": {"amount": [0, 10000000000.0], "close": [0, 2000], "convertPrice": [0, 2000], "convertedRatio": [0, 1], "premiumRatio": [-100, 1000], "remainSize": [0, 100000000000.0], "remainingYears": [0, 100], "stockPrice": [0, 5000], "transferValue": [0, 2000], "turnover": [0, 1], "ytmPreTax": [-1, 1]}, "units": {"premiumRatio": "percent"}}
 - `cbond.latest_quotes`: {"ranges": {"addRate": [0, 100], "bias20": [-1, 1], "bondAmount": [0, 10000000000.0], "bondExpire": [0, 100], "bondFloor": [0, 10000.0], "bondPrice": [0, 10000.0], "chg20d": [-1, 2], "convertPrice": [0, 10000.0], "convertPriceInitial": [0, 10000.0], "convertedRatio": [0, 1], "countWindow": [0, 1000.0], "couponIr": [0, 0.15], "issueScale": [0, 100000000000.0], "maturityCallPrice": [0, 1000.0], "modifiedDuration": [0, 100], "onlineWinRate": [0, 1], "optionValueModel": [0, 10000.0], "payPerYear": [0, 12], "perShareAllot": [0, 1000.0], "premiumRatio": [-100, 1000], "putCount": [0, 1000.0], "putNeed": [0, 1000.0], "redeemCount": [0, 1000.0], "redeemNeed": [0, 1000.0], "redeemTrig": [0, 10000.0], "redeemValue": [0, 1000.0], "remainSize": [0, 100000000000.0], "remainingInterest": [0, 1000.0], "resaleTrig": [0, 10000.0], "resetCount": [0, 1000.0], "resetNeed": [0, 1000.0], "resetRatio": [0, 2], "resetTrigPrice": [0, 10000.0], "stockBias20": [-1, 1], "stockChg20d": [-1, 2], "stockPrice": [0, 1000000.0], "stockRoe": [-2, 5], "stockVol20": [0, 5], "theoreticalDeviation": [-1, 2], "theoreticalValue": [0, 10000.0], "transferValue": [0, 10000.0], "vol20": [0, 5], "ytmAfterTax": [-1, 1], "ytmPreTax": [-1, 1]}, "units": {"addRate": "percent", "couponIr": "percent", "premiumRatio": "percent"}}
-- `cbond.latest_share`: {"ranges": {"convertedRatio": [0, 1]}}
+- `cbond.latest_share`: {"ranges": {"convertPrice": [0, 10000.0], "convertedRatio": [0, 1], "remainSize": [0, 100000000000.0]}}
 - `cbond.market`: {"ranges": {"discountN": [0, 2000], "n": [0, 10000.0], "premiumMedian": [-100, 1000], "priceMedian": [0, 10000.0]}, "units": {"premiumMedian": "percent"}}
 - `cbond.of_stock`: {"ranges": {"addRate": [0, 100], "bias20": [-1, 1], "bondAmount": [0, 10000000000.0], "bondExpire": [0, 100], "bondFloor": [0, 10000.0], "bondPrice": [0, 10000.0], "chg20d": [-1, 2], "convertPrice": [0, 10000.0], "convertPriceInitial": [0, 10000.0], "convertedRatio": [0, 1], "countWindow": [0, 1000.0], "couponIr": [0, 0.15], "issueScale": [0, 100000000000.0], "maturityCallPrice": [0, 1000.0], "modifiedDuration": [0, 100], "onlineWinRate": [0, 1], "optionValueModel": [0, 10000.0], "payPerYear": [0, 12], "perShareAllot": [0, 1000.0], "premiumRatio": [-100, 1000], "putCount": [0, 1000.0], "putNeed": [0, 1000.0], "redeemCount": [0, 1000.0], "redeemNeed": [0, 1000.0], "redeemTrig": [0, 10000.0], "redeemValue": [0, 1000.0], "remainSize": [0, 100000000000.0], "remainingInterest": [0, 1000.0], "resaleTrig": [0, 10000.0], "resetCount": [0, 1000.0], "resetNeed": [0, 1000.0], "resetRatio": [0, 2], "resetTrigPrice": [0, 10000.0], "stockBias20": [-1, 1], "stockChg20d": [-1, 2], "stockPrice": [0, 1000000.0], "stockRoe": [-2, 5], "stockVol20": [0, 5], "theoreticalDeviation": [-1, 2], "theoreticalValue": [0, 10000.0], "transferValue": [0, 10000.0], "vol20": [0, 5], "ytmAfterTax": [-1, 1], "ytmPreTax": [-1, 1]}, "units": {"addRate": "percent", "couponIr": "percent", "premiumRatio": "percent"}}
 - `cbond.one_quote`: {"ranges": {"couponIr": [0, 0.15], "premiumRatio": [-100, 1000]}, "units": {"couponIr": "percent", "premiumRatio": "percent"}}
 - `cbond.price_steps`: {"checks": ["price_step_change"], "ranges": {"change": [-1, 5], "prev": [0, 10000], "price": [0, 10000]}}
+- `cbond.query`: {"ranges": {"floorBase": [0, 10000.0]}}
 - `cbond.quote_list`: {"ranges": {"coupon_ir": [0, 0.15], "premium_ratio": [-100, 1000]}, "units": {"coupon_ir": "percent", "premium_ratio": "percent"}}
+- `equity.query_buyback_detail`: {"ranges": {"repurchase_amount": [0, 1000000000000.0], "repurchase_shares": [0, 1000000000000.0]}}
 - `equity.query_buyback_plan`: {"ranges": {"amount_limit": [0, 1000000000000.0], "amount_lower": [0, 1000000000000.0], "num_cap": [0, 1000000000000.0], "num_lower": [0, 1000000000000.0], "price_cap": [0, 1000000.0], "price_lower": [0, 1000000.0]}}
 - `equity.query_capital_change`: {"ranges": {"free_shares": [0, 10000000000000.0], "total_shares": [0, 10000000000000.0]}}
+- `equity.query_capital_change_at`: {"ranges": {"free_shares": [0, 10000000000000.0], "total_shares": [0, 10000000000000.0]}}
 - `equity.query_concert`: {"ranges": {"hold_ratio": [0, 1], "hold_shares": [0, 1000000000000.0]}, "units": {"hold_ratio": "percent"}}
+- `equity.query_contract_stats`: {"ranges": {"prev_revenue": [0, 5000000000000.0], "revenue": [0, 5000000000000.0], "total_count": [0, 100000.0], "year": [1990, 2100]}}
+- `equity.query_contracts`: {"ranges": {"year": [1990, 2100]}}
 - `equity.query_exec_change`: {"ranges": {"average_price": [0, 1000000.0], "change_num": [-1000000000000.0, 1000000000000.0]}}
 - `equity.query_exec_change_history`: {"ranges": {"after_hold_num": [0, 100000000000.0], "amount": [-1000000000000.0, 1000000000000.0], "avg_price": [0, 100000.0], "change_num": [-10000000000.0, 10000000000.0]}}
 - `equity.query_executives`: {"ranges": {"age": [0, 120], "birth_year": [1930, 2010], "hold_market_cap": [0, 1000000000000000.0], "hold_num": [0, 10000000000.0], "hold_ratio": [0, 1], "rank_code": [0, 10000], "salary": [0, 100000000.0]}}
@@ -64,6 +69,7 @@
 - `equity.query_holdernum_history`: {"ranges": {"avg_free_shares": [0, 10000000000.0], "avg_freeshares_ratio": [-2, 3], "avg_hold_amt": [0, 1000000000.0], "freehold_ratio_total": [0, 1], "hold_ratio_total": [0, 1], "holder_total_num": [0, 100000000.0], "price": [0, 10000.0], "total_num_ratio": [-1, 100000.0]}}
 - `equity.query_institution_detail`: {"ranges": {"free_shares_ratio": [0, 1], "hold_value": [0, 5000000000000.0], "netvalue_ratio": [0, 1], "total_shares": [0, 1000000000000.0], "total_shares_ratio": [0, 1]}, "units": {"free_shares_ratio": "percent", "netvalue_ratio": "percent", "total_shares_ratio": "percent"}}
 - `equity.query_institution_summary`: {"ranges": {"all_shares_ratio": [0, 1], "change_ratio": [-1, 1], "org_num": [0, 10000.0], "total_shares_ratio": [0, 1]}, "units": {"all_shares_ratio": "percent"}}
+- `equity.query_litigation`: {"ranges": {"case_amount": [0, 1000000000000.0]}}
 - `equity.query_lt_equity`: {"ranges": {"asset_ratio": [0, 1], "book_value": [0, 10000000000000.0], "hold_companies": [0, 10000.0], "net_profit": [-1000000000000.0, 1000000000000.0], "net_profit_yoy": [-1, 50]}}
 - `equity.query_national_team`: {"ranges": {"shares_ratio": [0, 1], "shares_ratio_change": [-1, 1]}, "units": {"shares_ratio": "percent", "shares_ratio_change": "percent"}}
 - `equity.query_pledge_detail`: {"ranges": {"accum_pledge_tsr": [0, 1], "pf_hold_ratio": [0, 1], "pf_tsr": [0, 1]}, "units": {"accum_pledge_tsr": "percent", "pf_hold_ratio": "percent", "pf_tsr": "percent"}}
@@ -75,16 +81,19 @@
 - `equity.query_related_trade`: {"ranges": {"trade_amt": [0, 1000000000000.0]}}
 - `equity.query_release`: {"ranges": {"total_shares_ratio": [0, 1], "unlimited_ratio": [0, 5]}}
 - `equity.query_release_batches`: {"ranges": {"a20_pct": [-100, 10000.0], "able_wan": [0, 1000000000.0], "b20_pct": [-100, 10000.0], "cap_yi": [0, 10000000.0], "free_pct": [0, 100000.0], "price": [0, 100000.0], "total_pct": [0, 100]}}
+- `equity.query_release_holders`: {"ranges": {"shown": [0, 1000000.0], "total": [0, 1000000.0]}}
 - `equity.query_reorg`: {"ranges": {"deal_amount": [0, 1000000000000.0], "transfer_ratio": [0, 1]}, "units": {"transfer_ratio": "percent"}}
 - `equity.query_securities`: {"ranges": {"asset_ratio": [0, 1], "market_value": [0, 10000000000000.0], "net_profit": [-1000000000000.0, 1000000000000.0], "net_profit_yoy": [-1, 50], "profit": [-1000000000000.0, 1000000000000.0], "profit_yoy": [-1, 50], "securities_count": [0, 10000.0]}}
 - `equity.query_staff`: {"ranges": {"admin": [0, 10000000.0], "associate": [0, 10000000.0], "bachelor": [0, 10000000.0], "education_basic": [0, 10000000.0], "financial": [0, 10000000.0], "master": [0, 10000000.0], "net_profit": [-10000000000000.0, 10000000000000.0], "other": [0, 10000000.0], "parent": [0, 10000000.0], "phd": [0, 10000000.0], "production": [0, 10000000.0], "profit_per_head": [-1000000000.0, 1000000000.0], "retired": [0, 10000000.0], "revenue": [-10000000000000.0, 10000000000000.0], "revenue_per_head": [-1000000000.0, 1000000000.0], "salary_per_head": [-1000000000.0, 1000000000.0], "salary_total": [-10000000000000.0, 10000000000000.0], "sales": [0, 10000000.0], "subsidiary": [0, 10000000.0], "technical": [0, 10000000.0], "total": [0, 10000000.0], "year": [1990, 2100]}}
 - `equity.query_violation`: {"ranges": {"punish_amt": [0, 100000000000.0]}}
+- `equity.query_wealth_mgmt`: {"ranges": {"amount": [0, 1000000000000.0], "income": [-100000000000.0, 100000000000.0], "net_asset": [0, 10000000000000.0], "net_profit": [-1000000000000.0, 1000000000000.0]}}
 - `estimates.query_forecast`: {"ranges": {"eps1": [0, 10000.0], "eps2": [0, 10000.0], "eps3": [0, 10000.0], "eps4": [0, 10000.0], "pe1": [0, 10000.0], "pe2": [0, 10000.0], "pe3": [0, 10000.0], "pe4": [0, 10000.0], "year1": [1990, 2100], "year2": [1990, 2100], "year3": [1990, 2100], "year4": [1990, 2100]}}
 - `estimates.query_forecast_detail`: {"ranges": {"eps1": [0, 10000.0], "eps2": [0, 10000.0], "eps3": [0, 10000.0], "eps4": [0, 10000.0], "parent_netprofit1": [-1000000000000.0, 1000000000000.0], "parent_netprofit2": [-1000000000000.0, 1000000000000.0], "parent_netprofit3": [-1000000000000.0, 1000000000000.0], "parent_netprofit4": [-1000000000000.0, 1000000000000.0], "pe1": [0, 10000.0], "pe2": [0, 10000.0], "pe3": [0, 10000.0], "pe4": [0, 10000.0], "year1": [1990, 2100], "year2": [1990, 2100], "year3": [1990, 2100], "year4": [1990, 2100]}}
 - `estimates.query_rating`: {"ranges": {"compre_rating_num": [0, 100], "rating_buy_num": [0, 10000.0], "rating_org_num": [0, 10000.0]}}
 - `financing.bonds`: {"ranges": {"coupon_ir": [0, 0.3], "scale": [0, 500000000000.0], "transfer_price": [0, 10000.0]}}
 - `financing.events`: {"ranges": {"amount": [0, 300000000000.0]}}
 - `financing.preshares`: {"ranges": {"amount": [0, 300000000000.0], "dividend_rate": [0, 0.2], "issue_price": [0, 100000.0], "num": [0, 500000000000.0]}}
+- `forecast.disclosure_rows`: {"ranges": {"change_count": [0, 1000.0]}}
 - `forecast.snapshot`: {"ranges": {"np_amp_lower": [-100, 1000], "np_amp_upper": [-100, 1000], "np_yoy": [-100, 1000], "rev_amp_lower": [-100, 1000], "rev_amp_upper": [-100, 1000], "rev_yoy": [-100, 1000], "roe": [-2, 5]}, "units": {"np_amp_lower": "percent", "np_amp_upper": "percent", "np_yoy": "percent", "rev_amp_lower": "percent", "rev_amp_upper": "percent", "rev_yoy": "percent", "roe": "percent"}}
 - `forecast.yjkb_latest`: {"ranges": {"basic_eps": [-1000.0, 1000.0], "bvps": [0, 100000.0], "netprofit": [-1000000000000.0, 1000000000000.0], "netprofit_ly": [-1000000000000.0, 1000000000000.0], "np_yoy": [-100, 1000], "rev_yoy": [-100, 1000], "revenue": [0, 5000000000000.0], "revenue_ly": [0, 5000000000000.0], "roe": [-2, 5]}, "units": {"np_yoy": "percent", "rev_yoy": "percent", "roe": "percent"}}
 - `forecast.yjkb_rows`: {"ranges": {"basic_eps": [-1000.0, 1000.0], "bvps": [0, 100000.0], "netprofit": [-1000000000000.0, 1000000000000.0], "netprofit_ly": [-1000000000000.0, 1000000000000.0], "np_yoy": [-100, 1000], "rev_yoy": [-100, 1000], "revenue": [0, 5000000000000.0], "revenue_ly": [0, 5000000000000.0], "roe": [-2, 5]}, "units": {"np_yoy": "percent", "rev_yoy": "percent", "roe": "percent"}}
@@ -94,7 +103,7 @@
 - `futures.holding`: {"ranges": {"long_chg": [-10000000.0, 10000000.0], "long_hld": [0, 10000000.0], "short_chg": [-10000000.0, 10000000.0], "short_hld": [0, 10000000.0], "vol": [0, 10000000.0], "vol_chg": [-10000000.0, 10000000.0]}}
 - `futures.inventory`: {"checks": ["date_iso"], "ranges": {"change": [-5000000.0, 5000000.0], "inventory": [0, 5000000.0]}}
 - `futures.inventory_latest`: {"checks": ["date_iso"], "ranges": {"change": [-5000000.0, 5000000.0], "inventory": [0, 5000000.0]}}
-- `futures.query_bars`: {"checks": ["date_iso"], "ranges": {"amount": [0, 10000000000000.0], "oi_chg": [-100000000.0, 100000000.0], "open_interest": [0, 100000000.0], "volume": [0, 100000000.0]}}
+- `futures.query_bars`: {"checks": ["date_iso"], "ranges": {"amount": [0, 10000000000000.0], "close": [0, 1000000.0], "high": [0, 1000000.0], "low": [0, 1000000.0], "oi_chg": [-100000000.0, 100000000.0], "open": [0, 1000000.0], "open_interest": [0, 100000000.0], "pre_settle": [0, 1000000.0], "settle": [0, 1000000.0], "volume": [0, 100000000.0]}}
 - `futures.receipts`: {"ranges": {"change": [-1000000000.0, 1000000000.0], "qty": [-1000000000.0, 1000000000.0]}}
 - `futures.settle`: {"ranges": {"b_hedge_margin_rate": [0, 100], "delivery_fee": [0, 100000.0], "fee": [0, 100000.0], "fee_rate": [0, 100], "long_margin_rate": [0, 100], "s_hedge_margin_rate": [0, 100], "settle": [0, 10000000.0], "short_margin_rate": [0, 100]}}
 - `fx.history`: {"checks": ["date_iso"], "ranges": {"buy": [1e-05, 2000], "middle": [1e-05, 2000]}}
@@ -102,7 +111,7 @@
 - `fx.query_bars`: {"checks": ["date_iso"], "ranges": {"buy": [1e-05, 2000], "middle": [1e-05, 2000]}}
 - `fx.rate`: {"ranges": {"buy": [1e-05, 2000], "cash_buy": [1e-05, 2000], "middle": [1e-05, 2000]}}
 - `gold.bars`: {"checks": ["date_iso"], "ranges": {"amount": [0, 10000000000000.0], "close": [0, 100000], "high": [0, 100000], "low": [0, 100000], "open": [0, 100000], "percent": [-0.3, 0.3], "volume": [0, 1000000000.0]}}
-- `gold.query_bars`: {"checks": ["date_iso"], "ranges": {"amount": [0, 10000000000000.0], "close": [0, 100000], "volume": [0, 1000000000.0]}}
+- `gold.query_bars`: {"checks": ["date_iso"], "ranges": {"amount": [0, 10000000000000.0], "close": [0, 100000], "high": [0, 100000], "low": [0, 100000], "open": [0, 100000], "percent": [-0.3, 0.3], "volume": [0, 1000000000.0]}}
 - `gold.symbols`: {"checks": ["date_iso"], "ranges": {"close": [0, 100000]}}
 - `holdertrade.by_date`: {"ranges": {"after_ratio": [0, 1], "after_share": [0, 1000000000000.0], "avg_price": [0, 100000.0], "change_ratio": [0, 1], "change_vol": [0, 10000000000.0]}}
 - `holdertrade.by_symbol`: {"ranges": {"after_ratio": [0, 1], "after_share": [0, 1000000000000.0], "avg_price": [0, 100000.0], "change_ratio": [0, 1], "change_vol": [0, 10000000000.0]}}
@@ -117,7 +126,7 @@
 - `indices.trend`: {"ranges": {"n": [0, 1000000.0], "pct_p": [0, 1], "win_n": [0, 1000000.0]}}
 - `indices.valuation`: {"ranges": {"pb": [-10000.0, 10000.0], "pe": [-10000.0, 10000.0]}}
 - `indices.weights`: {"ranges": {"mv": [0, 10000000000000.0], "pe_ttm": [-10000.0, 10000.0], "roe_ttm": [-2, 5], "weight": [0, 1]}}
-- `intl.hk_hold`: {"ranges": {"ratio": [0, 1]}}
+- `intl.hk_hold`: {"ranges": {"ratio": [0, 1], "vol": [0, 1000000000000.0]}}
 - `intl.holdings13f_roster`: {"ranges": {"period_count": [0, 10000.0], "position_count": [0, 100000.0], "value_sum": [0, 1000000000000000.0]}}
 - `intl.query_ccass`: {"ranges": {"pct_of_issued": [0, 1], "shareholding": [0, 1000000000000.0]}, "units": {"pct_of_issued": "percent"}}
 - `intl.query_hk_sellshort`: {"ranges": {"cur_price": [0, 10000.0], "short_amt": [0, 10000000000000.0], "short_avg_price": [0, 10000.0], "short_to_tot_rate": [0, 1], "short_vol": [0, 1000000000000.0], "total_amt": [0, 100000000000000.0]}}
@@ -128,7 +137,7 @@
 - `intl.query_sellshort`: {"ranges": {"cur_price": [0, 10000.0], "short_amt": [0, 10000000000000.0], "short_avg_price": [0, 10000.0], "short_to_tot_rate": [0, 1], "short_vol": [0, 1000000000000.0], "total_amt": [0, 100000000000000.0]}}
 - `intl.query_shareholders`: {"ranges": {"total_shares": [0, 1000000000000.0], "total_shares_ratio": [0, 1]}}
 - `intl.query_us_short_interest`: {"ranges": {"cover_days": [0, 1000], "short_selling_shares": [0, 1000000000000.0]}}
-- `kline.min3s`: {"ranges": {"close": [0, 1000000.0], "high": [0, 1000000.0], "low": [0, 1000000.0], "open": [0, 1000000.0], "volume": [0, 10000000000.0]}, "units": {"volume": "lot"}}
+- `kline.min3s`: {"ranges": {"close": [0, 1000000.0], "high": [0, 1000000.0], "low": [0, 1000000.0], "open": [0, 1000000.0], "trades": [0, 1000.0], "volume": [0, 10000000000.0]}, "units": {"volume": "lot"}}
 - `kline.min_bars_coarse`: {"ranges": {"amount": [0, 100000000000.0], "close": [0, 1000000.0], "high": [0, 1000000.0], "low": [0, 1000000.0], "open": [0, 1000000.0], "volume": [0, 10000000000.0]}}
 - `kline.query_at_anchor`: {"checks": ["volume_amount"], "ranges": {"amount": [0, 100000000000.0], "close": [0, 1000000.0], "high": [0, 1000000.0], "low": [0, 1000000.0], "open": [0, 1000000.0], "percent": [-1, 30], "volume": [0, 1000000000000.0]}, "units": {"volume": "lot"}}
 - `kline.query_at_anchor_adj`: {"units": {"volume": "lot"}}
@@ -144,7 +153,7 @@
 - `kline.query_min1_live`: {"ranges": {"amount": [0, 100000000000.0], "amount_delta": [0, 100000000000.0], "close": [0, 1000000.0], "high": [0, 1000000.0], "low": [0, 1000000.0], "n": [0, 100000.0], "open": [0, 1000000.0]}, "units": {"volume": "lot", "volume_delta": "lot"}}
 - `kline.query_min_bars`: {"checks": ["volume_amount"], "ranges": {"amount": [0, 100000000000.0], "close": [0, 1000000.0], "high": [0, 1000000.0], "low": [0, 1000000.0], "n": [0, 100000.0], "open": [0, 1000000.0], "volume": [0, 10000000000.0]}, "units": {"volume": "lot"}}
 - `kline.snapshot`: {"ranges": {"amount": [0, 100000000000.0], "chg_10d": [-1, 21], "chg_20d": [-1, 21], "chg_5d": [-1, 21], "chg_90d": [-1, 50], "close": [0, 1000000.0], "ma120": [0, 1000000.0], "ma20": [0, 1000000.0], "ma60": [0, 1000000.0], "mv": [0, 10000000000000.0], "mv_free": [0, 10000000000000.0], "percent": [-1, 21], "roi_1y": [-1, 50], "vol_ratio_5": [0, 100], "volume": [0, 10000000000.0]}, "units": {"volume": "lot"}}
-- `kline.trades_today`: {"ranges": {"last_price": [0, 1000000.0], "volume": [0, 10000000000.0]}, "units": {"volume": "lot"}}
+- `kline.trades_today`: {"ranges": {"last_price": [0, 1000000.0], "side": [0, 4], "trades": [0, 1000.0], "volume": [0, 10000000000.0]}, "units": {"volume": "lot"}}
 - `limitlist.by_date`: {"ranges": {"amount": [0, 1000000000000.0], "close": [0, 10000.0], "fd_amount": [0, 100000000000.0], "float_mv": [0, 10000000000000.0], "limit_amount": [0, 100000000000.0], "limit_times": [0, 100], "open_times": [0, 100], "pct_chg": [-0.3, 0.3], "total_mv": [0, 20000000000000.0], "turnover_ratio": [0, 1]}}
 - `limitlist.by_symbol`: {"ranges": {"amount": [0, 1000000000000.0], "close": [0, 10000.0], "fd_amount": [0, 100000000000.0], "float_mv": [0, 10000000000000.0], "limit_amount": [0, 100000000000.0], "limit_times": [0, 100], "open_times": [0, 100], "pct_chg": [-0.3, 0.3], "total_mv": [0, 20000000000000.0], "turnover_ratio": [0, 1]}}
 - `macro.calendar`: {"ranges": {"importance": [1, 3]}}
@@ -162,12 +171,13 @@
 - `option.bars`: {"ranges": {"amount": [0, 1000000000000.0], "close": [0, 100000.0], "high": [0, 100000.0], "low": [0, 100000.0], "oi": [0, 1000000000.0], "open": [0, 100000.0], "pre_settle": [0, 100000.0], "settle": [0, 100000.0], "vol": [0, 1000000000.0]}}
 - `option.chain`: {"ranges": {"amount": [0, 1000000000000.0], "close": [0, 100000.0], "exercise_price": [0, 1000000.0], "oi": [0, 1000000000.0], "settle": [0, 100000.0], "vol": [0, 1000000000.0]}}
 - `option.contracts`: {"ranges": {"exercise_price": [0, 1000000.0], "per_unit": [0, 1000000.0]}}
+- `pdf_doc.find_by_key`: {"ranges": {"created_at": [100000000.0, 3000000000.0], "size": [0, 10000000000.0], "updated_at": [100000000.0, 3000000000.0]}}
 - `pdf_doc.search`: {"ranges": {"text_chars": [0, 50000000.0], "updated_at": [100000000.0, 3000000000.0]}}
 - `reserve.asof`: {"ranges": {"value": [0, 1000000000000000]}}
 - `reserve.list`: {"ranges": {"value": [0, 1000000000000000]}}
 - `reserve.query`: {"ranges": {"value": [0, 1000000000000000]}}
 - `rptdom.statement_compare`: {"checks": ["diffp_ratio"], "units": {"diffp": "percent"}}
-- `segments.collection`: {"ranges": {"rows[].cost": [0, 5000000000000.0], "rows[].ratio": [0, 1], "rows[].tr": [0, 5000000000000.0]}}
+- `segments.collection`: {"ranges": {"rows[].cost": [0, 5000000000000.0], "rows[].margin": [-1, 1], "rows[].ratio": [0, 1], "rows[].tr": [0, 5000000000000.0]}}
 - `segments.history`: {"ranges": {"cost": [-10000000000000.0, 10000000000000.0], "margin": [-10, 10], "ratio": [-10, 10], "total": [-10000000000000.0, 10000000000000.0], "tr": [-10000000000000.0, 10000000000000.0]}}
 - `segments.snapshot`: {"ranges": {"cost": [-10000000000000.0, 10000000000000.0], "margin": [-10, 10], "pct": [0, 1], "ratio": [0, 1], "tr": [-10000000000000.0, 10000000000000.0], "yoy": [-1, 100]}}
 - `spot.daily`: {"ranges": {"dom_diff": [-50000, 100000], "dom_diff_pct": [-100, 100], "dom_px": [0, 500000], "near_diff": [-50000, 100000], "near_diff_pct": [-100, 100], "near_px": [0, 500000], "spot_px": [0, 500000]}}
@@ -185,6 +195,7 @@
 - `sw.returns`: {"ranges": {"expense_ratio": [-2, 2], "gross_margin": [-2, 2], "net_margin": [-2, 2], "roa_weighted": [-2, 2], "roe_deducted": [-2, 2], "roe_dupont": [-2, 2]}}
 - `sw.share`: {"ranges": {"market_value": [0, 10000000000000.0], "market_value_share": [0, 1], "net_profit": [-1000000000000.0, 1000000000000.0], "net_profit_share": [-1, 1], "revenue": [0, 10000000000000.0], "revenue_share": [0, 1], "total_assets": [0, 10000000000000.0], "total_assets_share": [0, 1]}}
 - `sw.valuation`: {"ranges": {"div": [0, 1], "div_mcw": [0, 1], "level": [1, 3], "market_value": [0, 100000000000000.0], "members": [0, 10000.0], "payout": [-10000.0, 10000.0], "pb_pct_10y": [0, 1], "pb_pct_3y": [0, 1], "pb_pct_5y": [0, 1], "pe_dppr": [-10000.0, 10000.0], "pe_pct_10y": [0, 1], "pe_pct_3y": [0, 1], "pe_pct_5y": [0, 1], "pt": [-2, 2], "roa": [-2, 2], "roe": [-2, 2], "roe_dppr": [-2, 2], "tl": [0, 1]}}
+- `text.biz_review`: {"ranges": {"char_count": [0, 1000000.0]}}
 - `text.irm_qa`: {"ranges": {"qa_status": [0, 5]}}
 - `toplist.by_date`: {"ranges": {"amount": [0, 50000000000.0], "amount_ratio": [0, 3], "close": [0, 10000.0], "float_mv": [0, 10000000000000.0], "net_amount": [-10000000000.0, 10000000000.0], "net_ratio": [-1, 1], "pct_chg": [-1, 1], "seat_amount": [0, 50000000000.0], "seat_buy": [0, 50000000000.0], "seat_sell": [0, 50000000000.0], "turnover_rate": [0, 2]}}
 - `toplist.by_symbol`: {"ranges": {"amount": [0, 50000000000.0], "amount_ratio": [0, 3], "close": [0, 10000.0], "float_mv": [0, 10000000000000.0], "net_amount": [-10000000000.0, 10000000000.0], "net_ratio": [-1, 1], "pct_chg": [-1, 1], "seat_amount": [0, 50000000000.0], "seat_buy": [0, 50000000000.0], "seat_sell": [0, 50000000000.0], "turnover_rate": [0, 2]}}
@@ -192,6 +203,7 @@
 - `toplist.seats_by_symbol`: {"ranges": {"buy": [0, 50000000000.0], "buy_rate": [0, 1], "net_buy": [-10000000000.0, 10000000000.0], "sell": [0, 50000000000.0], "sell_rate": [0, 1]}, "units": {"buy_rate": "percent", "sell_rate": "percent"}}
 - `valuation.daily_basic`: {"ranges": {"circ_mv": [0, 10000000000000.0], "dv_ttm": [0, 1], "float_share": [0, 1000000000000.0], "pb": [-10000.0, 10000.0], "pe_ttm": [-10000.0, 10000.0], "pr": [-1000000.0, 1000000.0], "ps": [0, 100000.0], "total_mv": [0, 10000000000000.0], "total_share": [0, 1000000000000.0], "turnover_rate": [0, 2]}}
 - `valuation.daily_basic_multi`: {"ranges": {"circ_mv": [0, 10000000000000.0], "dv_ttm": [0, 1], "float_share": [0, 1000000000000.0], "pb": [-10000.0, 10000.0], "pe_ttm": [-10000.0, 10000.0], "pr": [-1000000.0, 1000000.0], "ps": [0, 100000.0], "total_mv": [0, 10000000000000.0], "total_share": [0, 1000000000000.0], "turnover_rate": [0, 2]}}
+- `workout.query`: {"ranges": {"cashOption": [0, 10000.0], "offerPrice": [0, 10000.0]}}
 
 
 
@@ -4079,16 +4091,16 @@ cli.forecast.yjkb_latest("600519")
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `report_date` | string | 报告期 |
-| `report_type_name` | string | 报告类型名称 |
-| `first_appoint_date` | string? | 首次预约披露日 |
-| `latest_appoint_date` | string? | 最新预约披露日 |
-| `actual_publish_date` | string? | 实际披露日 |
-| `is_publish` | string | 是否已披露 |
-| `change_count` | int? | 预约变更次数 |
-| `source` | string | 数据来源 |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `report_date` | string | — | — | 报告期 |
+| `report_type_name` | string | — | — | 报告类型名称 |
+| `first_appoint_date` | string? | — | — | 首次预约披露日 |
+| `latest_appoint_date` | string? | — | — | 最新预约披露日 |
+| `actual_publish_date` | string? | — | — | 实际披露日 |
+| `is_publish` | string | — | — | 是否已披露 |
+| `change_count` | int? | — | [0, 1000] | 预约变更次数 |
+| `source` | string | — | — | 数据来源 |
 
 **示例**
 
@@ -4920,13 +4932,13 @@ cli.equity.query_capital_change("600519")
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `total_shares` | float? | 总股份（股） |
-| `free_shares` | float? | 流通股份（股） |
-| `end_date` | string? | 股本变动截止日（YYYY-MM-DD） |
-| `annual` | int | 请求的报告年度（回显） |
-| `sampling` | string | 请求的采样期（回显，如 Q4） |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `total_shares` | float? | — | [0, 1e+13] | 总股份（股） |
+| `free_shares` | float? | — | [0, 1e+13] | 流通股份（股） |
+| `end_date` | string? | — | — | 股本变动截止日（YYYY-MM-DD） |
+| `annual` | int | — | — | 请求的报告年度（回显） |
+| `sampling` | string | — | — | 请求的采样期（回显，如 Q4） |
 
 **示例**
 
@@ -5275,20 +5287,20 @@ cli.equity.query_release_batches("001389", limit=20)
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `rows` | array | 股东行（前 N 大） |
-| ↳ `LIMITED_HOLDER_NAME` | string | 限售股东名称 |
-| ↳ `FREE_SHARES_TYPE` | string | 解禁类型（如首发原股东限售股份） |
-| ↳ `ADD_LISTING_SHARES` | int | 新增上市股份（股） |
-| ↳ `ADD_LISTING_CAP` | float | 新增上市市值（元） |
-| ↳ `ACTUAL_LISTED_SHARES` | int | 实际上市股份（股） |
-| ↳ `RESIDUAL_LIMITED_SHARES` | int | 剩余限售股份（股） |
-| ↳ `LOCK_MONTH` | int | 锁定期（月） |
-| ↳ `PLAN_FEATURE` | string | 方案特征 |
-| `total` | int | 该标的全量股东行数 |
-| `shown` | int | 实际返回行数 |
-| `truncated` | bool | 是否被截断（total > shown） |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `rows` | array | — | — | 股东行（前 N 大） |
+| ↳ `LIMITED_HOLDER_NAME` | string | — | — | 限售股东名称 |
+| ↳ `FREE_SHARES_TYPE` | string | — | — | 解禁类型（如首发原股东限售股份） |
+| ↳ `ADD_LISTING_SHARES` | int | — | — | 新增上市股份（股） |
+| ↳ `ADD_LISTING_CAP` | float | — | — | 新增上市市值（元） |
+| ↳ `ACTUAL_LISTED_SHARES` | int | — | — | 实际上市股份（股） |
+| ↳ `RESIDUAL_LIMITED_SHARES` | int | — | — | 剩余限售股份（股） |
+| ↳ `LOCK_MONTH` | int | — | — | 锁定期（月） |
+| ↳ `PLAN_FEATURE` | string | — | — | 方案特征 |
+| `total` | int | — | [0, 1e+06] | 该标的全量股东行数 |
+| `shown` | int | — | [0, 1e+06] | 实际返回行数 |
+| `truncated` | bool | — | — | 是否被截断（total > shown） |
 
 **示例**
 
@@ -5380,8 +5392,8 @@ cli.equity.query_buyback_plan("600519", limit=10, begin="2026-01-01", end="2026-
 
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
-| `repurchase_shares` | float? | 股 | — | 回购数量 |
-| `repurchase_amount` | float? | 元 | — | 回购金额 |
+| `repurchase_shares` | float? | 股 | [0, 1e+12] | 回购数量 |
+| `repurchase_amount` | float? | 元 | [0, 1e+12] | 回购金额 |
 | `notice_date` | string? | — | — | 公告日期 |
 
 **示例**
@@ -5724,22 +5736,22 @@ cli.equity.query_lt_equity("600519", years=3)
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `announce_date` | string? | 公告日 YYYY-MM-DD |
-| `report_period` | string? | 报告期 YYYY-MM-DD |
-| `year` | string? | 年度(YYYY，源串直出) |
-| `product` | string | 产品/额度名称 |
-| `kind` | string | 行类型（quota=额度公告/item=逐笔） |
-| `amount` | float? | 认购金额/额度上限(元) |
-| `funds_source` | string? | 资金来源 |
-| `progress` | string? | 进展阶段 |
-| `currency` | string? | 币种 |
-| `trustee` | string? | 受托方(quota 行为空) |
-| `income` | float? | 实际收益(元) |
-| `net_asset` | float? | 公司净资产(元) |
-| `net_profit` | float? | 公司净利润(元) |
-| `summary` | string? | 公告摘要原文 |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `announce_date` | string? | — | — | 公告日 YYYY-MM-DD |
+| `report_period` | string? | — | — | 报告期 YYYY-MM-DD |
+| `year` | string? | — | — | 年度(YYYY，源串直出) |
+| `product` | string | — | — | 产品/额度名称 |
+| `kind` | string | — | — | 行类型（quota=额度公告/item=逐笔） |
+| `amount` | float? | — | [0, 1e+12] | 认购金额/额度上限(元) |
+| `funds_source` | string? | — | — | 资金来源 |
+| `progress` | string? | — | — | 进展阶段 |
+| `currency` | string? | — | — | 币种 |
+| `trustee` | string? | — | — | 受托方(quota 行为空) |
+| `income` | float? | — | [-1e+11, 1e+11] | 实际收益(元) |
+| `net_asset` | float? | — | [0, 1e+13] | 公司净资产(元) |
+| `net_profit` | float? | — | [-1e+12, 1e+12] | 公司净利润(元) |
+| `summary` | string? | — | — | 公告摘要原文 |
 
 **示例**
 
@@ -5822,19 +5834,19 @@ cli.equity.query_securities("000333", years=3)
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `year` | int | 年度 |
-| `total_amount` | float? | 当年合同总金额(元) |
-| `total_count` | float? | 当年合同总笔数(笔) |
-| `amount_yoy` | float? | 合同总金额同比(小数) |
-| `ratio_to_prev_revenue` | float? | 合同总金额占上年营收比(小数) |
-| `domestic_amount` | float? | 境内合同总金额(元) |
-| `domestic_count` | float? | 境内合同总笔数(笔) |
-| `prev_amount` | float? | 上年合同总金额(元) |
-| `prev_count` | float? | 上年合同总笔数(笔) |
-| `revenue` | float? | 当年营业收入(元) |
-| `prev_revenue` | float? | 上年营业收入(元) |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `year` | int | — | [1990, 2100] | 年度 |
+| `total_amount` | float? | — | — | 当年合同总金额(元) |
+| `total_count` | float? | — | [0, 100000] | 当年合同总笔数(笔) |
+| `amount_yoy` | float? | — | — | 合同总金额同比(小数) |
+| `ratio_to_prev_revenue` | float? | — | — | 合同总金额占上年营收比(小数) |
+| `domestic_amount` | float? | — | — | 境内合同总金额(元) |
+| `domestic_count` | float? | — | — | 境内合同总笔数(笔) |
+| `prev_amount` | float? | — | — | 上年合同总金额(元) |
+| `prev_count` | float? | — | — | 上年合同总笔数(笔) |
+| `revenue` | float? | — | [0, 5e+12] | 当年营业收入(元) |
+| `prev_revenue` | float? | — | [0, 5e+12] | 上年营业收入(元) |
 
 **示例**
 
@@ -5871,21 +5883,21 @@ cli.equity.query_contract_stats("601668", years=3)
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `year` | int? | 年度 |
-| `contract_name` | string | 合同/项目名称 |
-| `type_code` | string? | 合同类型码 |
-| `type_name` | string? | 合同类型名 |
-| `counterparty` | string? | 交易对手方 |
-| `counterparty_rel` | string? | 对手方关系 |
-| `signatory` | string? | 签署/中标单位 |
-| `signatory_rel` | string? | 签署方关系 |
-| `amount` | float? | 合同金额(元 |
-| `ratio_to_revenue` | float? | 占上年营收比(小数) |
-| `announce_date` | string? | 披露日 YYYY-MM-DD |
-| `abolished` | string? | 是否废止 |
-| `contents` | string? | 公告原文摘要 |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `year` | int? | — | [1990, 2100] | 年度 |
+| `contract_name` | string | — | — | 合同/项目名称 |
+| `type_code` | string? | — | — | 合同类型码 |
+| `type_name` | string? | — | — | 合同类型名 |
+| `counterparty` | string? | — | — | 交易对手方 |
+| `counterparty_rel` | string? | — | — | 对手方关系 |
+| `signatory` | string? | — | — | 签署/中标单位 |
+| `signatory_rel` | string? | — | — | 签署方关系 |
+| `amount` | float? | — | — | 合同金额(元 |
+| `ratio_to_revenue` | float? | — | — | 占上年营收比(小数) |
+| `announce_date` | string? | — | — | 披露日 YYYY-MM-DD |
+| `abolished` | string? | — | — | 是否废止 |
+| `contents` | string? | — | — | 公告原文摘要 |
 
 **示例**
 
@@ -6061,20 +6073,20 @@ cli.equity.query_guarantee("600900", limit=10, begin="2026-01-01", end="2026-03-
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `case_name` | string? | 案件名称 |
-| `case_profile` | string? | 案件基本情况 |
-| `plaintiff` | string? | 原告 |
-| `defence` | string? | 被告 |
-| `litigation_type` | string? | 诉讼类型 |
-| `case_amount` | float? | 涉案金额（元） |
-| `ccy` | string? | 币种 |
-| `fi_prosecute_date` | string? | 起诉（受理）日期 |
-| `fi_court` | string? | 受理法院 |
-| `fi_judgment_date` | string? | 判决日期 |
-| `fi_judgment_content` | string? | 判决内容 |
-| `execute_situation` | string? | 执行情况 |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `case_name` | string? | — | — | 案件名称 |
+| `case_profile` | string? | — | — | 案件基本情况 |
+| `plaintiff` | string? | — | — | 原告 |
+| `defence` | string? | — | — | 被告 |
+| `litigation_type` | string? | — | — | 诉讼类型 |
+| `case_amount` | float? | — | [0, 1e+12] | 涉案金额（元） |
+| `ccy` | string? | — | — | 币种 |
+| `fi_prosecute_date` | string? | — | — | 起诉（受理）日期 |
+| `fi_court` | string? | — | — | 受理法院 |
+| `fi_judgment_date` | string? | — | — | 判决日期 |
+| `fi_judgment_content` | string? | — | — | 判决内容 |
+| `execute_situation` | string? | — | — | 执行情况 |
 
 **示例**
 
@@ -6802,8 +6814,8 @@ cli.kline.min_bars("600519")
 | `time` | string | — | — | 时间（HH:MM:SS） |
 | `last_price` | float | — | [0, 1e+06] | 成交价（元，本币；快照价） |
 | `volume` | float | 手→股 | [0, 1e+10] | 成交量（股；CN 手→股，港美上游即股） |
-| `trades` | int | — | — | 成交笔数（回落源为 0） |
-| `side` | int | — | — | 方向码（原始 1/2/4；回落源 1=买/2=卖/0=中性） |
+| `trades` | int | — | [0, 1000] | 成交笔数（回落源为 0） |
+| `side` | int | — | [0, 4] | 方向码（原始 1/2/4；回落源 1=买/2=卖/0=中性） |
 | `kind` | string? | — | — | 回落源方向原文（B/S） |
 
 **示例**
@@ -6849,7 +6861,7 @@ cli.kline.trades_today("600519", limit=10)
 | `low` | float | — | [0, 1e+06] | 桶最低（元，本币） |
 | `close` | float | — | [0, 1e+06] | 桶收盘（元，本币） |
 | `volume` | float | 手→股 | [0, 1e+10] | 成交量（股；CN 手→股，港美上游即股） |
-| `trades` | int | — | — | 桶内成交笔数 |
+| `trades` | int | — | [0, 1000] | 桶内成交笔数 |
 
 **示例**
 
@@ -8016,13 +8028,13 @@ cli.board.moneyflow(src="ths_concept", trade_date="2026-11-20", limit=10)
 | `source` | string | — | — | 来源 ths_concept/ths_industry/dc |
 | `net_amount` | float? | — | [-1e+12, 1e+12] | 主力净流入（元） |
 | `net_amount_ratio` | float? | — | — | 净流入占比（小数，仅 dc） |
-| `net_buy` | float? | — | — | 流入额（元，仅 ths） |
-| `net_sell` | float? | — | — | 流出额（元，仅 ths） |
-| `pct_change` | float? | — | — | 板块涨跌幅（小数） |
-| `pct_change_stock` | float? | — | — | 领涨股涨跌幅（小数，仅 ths） |
-| `company_num` | int? | — | — | 成分股数 |
+| `net_buy` | float? | — | [0, 1e+12] | 流入额（元，仅 ths） |
+| `net_sell` | float? | — | [0, 1e+12] | 流出额（元，仅 ths） |
+| `pct_change` | float? | — | [-1, 1] | 板块涨跌幅（小数） |
+| `pct_change_stock` | float? | — | [-1, 21] | 领涨股涨跌幅（小数，仅 ths） |
+| `company_num` | int? | — | [0, 10000] | 成分股数 |
 | `lead_stock` | string? | — | — | 领涨股 |
-| `index_close` | float? | — | — | 板块指数点位 |
+| `index_close` | float? | — | [0, 100000] | 板块指数点位 |
 | `content_type` | string? | — | — | 概念/行业（仅 dc） |
 | `rank` | int? | — | — | 排名（仅 dc） |
 | `buy_elg` | float? | — | — | 超大单净额（元，仅 dc） |
@@ -8634,8 +8646,8 @@ A 股全市场每日广度与涨跌停情绪（DataFrame，date 升序）。
 | `limit_down_main` | int? | — | [0, 5000] | 主板非ST跌停家数 |
 | `limit_down_st` | int? | — | [0, 5000] | 主板ST跌停家数 |
 | `limit_down_chinext` | int? | — | [0, 5000] | 创业板跌停家数 |
-| `limit_down_star` | int? | — | — | 科创板跌停家数 |
-| `limit_down_bse` | int? | — | — | 北交所跌停家数 |
+| `limit_down_star` | int? | — | [0, 5000] | 科创板跌停家数 |
+| `limit_down_bse` | int? | — | [0, 5000] | 北交所跌停家数 |
 | `broken_limit_up` | int? | — | [0, 5000] | 涨停炸板家数 |
 | `seal_rate` | float? | — | [0, 1] | 涨停封板率(小数) |
 | `streak_up` | int? | — | [0, 5000] | 2连板及以上家数 |
@@ -8796,10 +8808,10 @@ cli.board.limit_pool_by_symbol("600519", limit=5)
 | `indicator` | string | — | — | 指标 hi20/lo20/hi60/lo60/hi90/lo90/hi240/lo240 |
 | `window` | string | — | — | 窗口 20d/60d/90d/240d |
 | `direction` | string | — | — | 方向 high/low |
-| `total` | int | — | — | 命中家数（上限 7000） |
+| `total` | int | — | [0, 1e+06] | 命中家数（上限 7000） |
 | `page` | int | — | [0, 1e+06] | 页码 |
 | `size` | int | — | [0, 1000] | 每页行数 |
-| `pages` | int | — | — | 总页数 |
+| `pages` | int | — | [0, 1e+06] | 总页数 |
 | `sort` | string | — | — | 排序列（range_position/pct_chg/amount/total_mv/turnover_rate） |
 | `desc` | bool | — | — | 排序方向 |
 | `as_of` | string | — | — | 行情交易日 YYYY-MM-DD（空=未取到） |
@@ -9983,27 +9995,27 @@ cli.pdf_doc.find_by_url(url="pdf_doc://filing/600519/2021-12-31")
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `_id` | string | 文档主键 |
-| `file_key` | string | 文档键 |
-| `status` | string | 文档状态 |
-| `kind` | string | 文档类型 |
-| `stock_code` | string | 证券代码 |
-| `announcement_id` | string? | 公告 ID |
-| `title` | string | 标题 |
-| `announce_date` | string | 披露日 |
-| `text_chars` | int | 正文字符数 |
-| `text` | string | 正文 |
-| `convert_policy` | string | 转换策略 |
-| `source_url` | string | 原文链接 |
-| `oss_url` | string? | 对象存储链接 |
-| `size` | int? | 文档字节数 |
-| `created_at` | int? | 创建时间戳 |
-| `updated_at` | int | 更新时间戳 |
-| `task` | object? | 抓取任务信息 |
-| `artifacts` | object? | 产物清单 |
-| `error` | string? | 错误码（无错为空） |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `_id` | string | — | — | 文档主键 |
+| `file_key` | string | — | — | 文档键 |
+| `status` | string | — | — | 文档状态 |
+| `kind` | string | — | — | 文档类型 |
+| `stock_code` | string | — | — | 证券代码 |
+| `announcement_id` | string? | — | — | 公告 ID |
+| `title` | string | — | — | 标题 |
+| `announce_date` | string | — | — | 披露日 |
+| `text_chars` | int | — | — | 正文字符数 |
+| `text` | string | — | — | 正文 |
+| `convert_policy` | string | — | — | 转换策略 |
+| `source_url` | string | — | — | 原文链接 |
+| `oss_url` | string? | — | — | 对象存储链接 |
+| `size` | int? | — | [0, 1e+10] | 文档字节数 |
+| `created_at` | int? | — | [1e+08, 3e+09] | 创建时间戳 |
+| `updated_at` | int | — | [1e+08, 3e+09] | 更新时间戳 |
+| `task` | object? | — | — | 抓取任务信息 |
+| `artifacts` | object? | — | — | 产物清单 |
+| `error` | string? | — | — | 错误码（无错为空） |
 
 **示例**
 
@@ -10391,15 +10403,15 @@ cli.text.flash_latest(limit=10, source="")
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `symbol` | string | 证券代码 |
-| `period` | string | 报告期 YYYY-MM-DD |
-| `content` | string? | 经营评述正文（CN，单期可达数万字） |
-| `char_count` | int? | 正文字符数（CN） |
-| `extract_partial` | bool? | 提取不完整旗标（CN） |
-| `business_review` | string? | 业务回顾（HK） |
-| `future_expect` | string? | 未来展望（HK） |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | — | — | 证券代码 |
+| `period` | string | — | — | 报告期 YYYY-MM-DD |
+| `content` | string? | — | — | 经营评述正文（CN，单期可达数万字） |
+| `char_count` | int? | — | [0, 1e+06] | 正文字符数（CN） |
+| `extract_partial` | bool? | — | — | 提取不完整旗标（CN） |
+| `business_review` | string? | — | — | 业务回顾（HK） |
+| `future_expect` | string? | — | — | 未来展望（HK） |
 
 **示例**
 
@@ -12417,9 +12429,9 @@ cli.cbond.bars("123291", n=30)
 | `convertedRatio` | float? | — | [0, 1] | 已转股比例（小数） |
 | `remainingYears` | float? | — | [0, 100] | 剩余年限（年） |
 | `remainSize` | float? | — | [0, 1e+11] | 剩余规模（元） |
-| `ytmPreTax` | float? | — | — | 税前到期收益率（小数） |
-| `amount` | float? | — | — | 成交额（元） |
-| `turnover` | float? | — | — | 换手率 |
+| `ytmPreTax` | float? | — | [-1, 1] | 税前到期收益率（小数） |
+| `amount` | float? | — | [0, 1e+10] | 成交额（元） |
+| `turnover` | float? | — | [0, 1] | 换手率 |
 
 **示例**
 
@@ -12755,38 +12767,38 @@ cli.cbond.price_steps("123291", limit=10)
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `id` | string | 事件 ID |
-| `pool` | string | 交易所池 |
-| `dealType` | string | 事件类型 |
-| `stockCode` | string | 正股代码 |
-| `stockName` | string | 正股简称 |
-| `bondCode` | string | 转债代码 |
-| `bondName` | string | 转债简称 |
-| `title` | string | 事件标题 |
-| `convertPriceOld` | float? | 原转股价（元） |
-| `convertPriceNew` | float? | 新转股价（元） |
-| `convertPriceEff` | string | 转股价生效日 |
-| `putPrice` | float? | 回售价（元） |
-| `putStart` | string | 回售起始日 |
-| `putEnd` | string | 回售截止日 |
-| `redeemQty` | float? | 赎回数量（张） |
-| `announceDate` | string | 公告日 |
-| `sourceUrl` | string | 源链接 |
-| `pageUrl` | string | 详情页链接 |
-| `quoteUrl` | string | 行情页链接 |
-| `floorFamily` | string | 下修地板口径族 a/b |
-| `floorHasPar` | bool | 条款含面值下限 |
-| `waiveIfAbove` | bool | 高于基准价可豁免 |
-| `meetingDate` | string | 股东会日期 |
-| `recordDate` | string | 股权登记日 |
-| `floorBase` | float? | 条款基准价（元） |
-| `floorBaseFrom` | string | 基准价来源 |
-| `floorClause` | string | 下修条款原文 |
-| `meetingTitle` | string | 股东会会议标题 |
-| `meetingUrl` | string | 股东会公告链接 |
-| `meetingFrom` | string | 股东会来源 |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `id` | string | — | — | 事件 ID |
+| `pool` | string | — | — | 交易所池 |
+| `dealType` | string | — | — | 事件类型 |
+| `stockCode` | string | — | — | 正股代码 |
+| `stockName` | string | — | — | 正股简称 |
+| `bondCode` | string | — | — | 转债代码 |
+| `bondName` | string | — | — | 转债简称 |
+| `title` | string | — | — | 事件标题 |
+| `convertPriceOld` | float? | — | — | 原转股价（元） |
+| `convertPriceNew` | float? | — | — | 新转股价（元） |
+| `convertPriceEff` | string | — | — | 转股价生效日 |
+| `putPrice` | float? | — | — | 回售价（元） |
+| `putStart` | string | — | — | 回售起始日 |
+| `putEnd` | string | — | — | 回售截止日 |
+| `redeemQty` | float? | — | — | 赎回数量（张） |
+| `announceDate` | string | — | — | 公告日 |
+| `sourceUrl` | string | — | — | 源链接 |
+| `pageUrl` | string | — | — | 详情页链接 |
+| `quoteUrl` | string | — | — | 行情页链接 |
+| `floorFamily` | string | — | — | 下修地板口径族 a/b |
+| `floorHasPar` | bool | — | — | 条款含面值下限 |
+| `waiveIfAbove` | bool | — | — | 高于基准价可豁免 |
+| `meetingDate` | string | — | — | 股东会日期 |
+| `recordDate` | string | — | — | 股权登记日 |
+| `floorBase` | float? | — | [0, 10000] | 条款基准价（元） |
+| `floorBaseFrom` | string | — | — | 基准价来源 |
+| `floorClause` | string | — | — | 下修条款原文 |
+| `meetingTitle` | string | — | — | 股东会会议标题 |
+| `meetingUrl` | string | — | — | 股东会公告链接 |
+| `meetingFrom` | string | — | — | 股东会来源 |
 
 **示例**
 
@@ -12847,12 +12859,12 @@ cli.cbond.call_hits("123291", trig=130.0)
 
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
-| `callNeed` | int | — | — | 强赎触发需天数（15） |
-| `callWindow` | int | — | — | 强赎计数窗口（30 交易日） |
-| `resetNeed` | int | — | — | 下修触发需天数（15） |
-| `resetWindow` | int | — | — | 下修计数窗口（30 交易日） |
-| `putNeed` | int | — | — | 回售触发需天数（30） |
-| `putWindow` | int | — | — | 回售计数窗口（30 交易日） |
+| `callNeed` | int | — | [0, 1000] | 强赎触发需天数（15） |
+| `callWindow` | int | — | [0, 1000] | 强赎计数窗口（30 交易日） |
+| `resetNeed` | int | — | [0, 1000] | 下修触发需天数（15） |
+| `resetWindow` | int | — | [0, 1000] | 下修计数窗口（30 交易日） |
+| `putNeed` | int | — | [0, 1000] | 回售触发需天数（30） |
+| `putWindow` | int | — | [0, 1000] | 回售计数窗口（30 交易日） |
 | `callHits` | int? | — | [0, 30] | 近窗口正股收盘≥强赎触发价天数 |
 | `resetHits` | int? | — | [0, 30] | 近窗口正股收盘≤下修触发价天数 |
 | `putHits` | int? | — | [0, 30] | 近窗口正股收盘≤回售触发价天数 |
@@ -12894,9 +12906,9 @@ cli.cbond.counts("123291")
 | `bondCode` | string | — | — | 转债代码 |
 | `asOf` | string | — | — | 公告日 YYYY-MM-DD |
 | `endDate` | string | — | — | 截止日 YYYY-MM-DD |
-| `remainSize` | float | — | — | 剩余规模（元） |
+| `remainSize` | float | — | [0, 1e+11] | 剩余规模（元） |
 | `convertedRatio` | float | — | [0, 1] | 累计已转股比例（小数；源百分比数值已 /100） |
-| `convertPrice` | float | — | — | 当期转股价（元） |
+| `convertPrice` | float | — | [0, 10000] | 当期转股价（元） |
 
 **示例**
 
@@ -13041,12 +13053,12 @@ cli.cbond.figures(payload, "/tmp/cb", date="20261107")  # 需 wmshare[figures]
 |---|---|---|---|---|
 | `date` | string | — | — | 交易日（周期起点） |
 | `sas` | int | — | — | 周期 SAS 戳 |
-| `open` | float | 元 | — | 开盘价（元） |
-| `high` | float | 元 | — | 最高价（元） |
-| `low` | float | 元 | — | 最低价（元） |
-| `close` | float | 元 | — | 收盘价（元） |
-| `settle` | float | 元 | — | 结算价（元） |
-| `pre_settle` | float | 元 | — | 昨结算价（元） |
+| `open` | float | 元 | [0, 1e+06] | 开盘价（元） |
+| `high` | float | 元 | [0, 1e+06] | 最高价（元） |
+| `low` | float | 元 | [0, 1e+06] | 最低价（元） |
+| `close` | float | 元 | [0, 1e+06] | 收盘价（元） |
+| `settle` | float | 元 | [0, 1e+06] | 结算价（元） |
+| `pre_settle` | float | 元 | [0, 1e+06] | 昨结算价（元） |
 | `volume` | int | 手 | [0, 1e+08] | 成交量（手） |
 | `amount` | float | 万元 | [0, 1e+13] | 成交额（万元；守护界=元口径） |
 | `oi_chg` | float | — | [-1e+08, 1e+08] | 持仓变化（手） |
@@ -13095,12 +13107,12 @@ cli.futures.get(fut_code="RB.SHF", field="close")
 |---|---|---|---|---|
 | `date` | string | — | — | 交易日（周期起点） |
 | `sas` | int | — | — | 周期 SAS 戳 |
-| `open` | float | 元 | — | 开盘价（元） |
-| `high` | float | 元 | — | 最高价（元） |
-| `low` | float | 元 | — | 最低价（元） |
-| `close` | float | 元 | — | 收盘价（元） |
-| `settle` | float | 元 | — | 结算价（元） |
-| `pre_settle` | float | 元 | — | 昨结算价（元） |
+| `open` | float | 元 | [0, 1e+06] | 开盘价（元） |
+| `high` | float | 元 | [0, 1e+06] | 最高价（元） |
+| `low` | float | 元 | [0, 1e+06] | 最低价（元） |
+| `close` | float | 元 | [0, 1e+06] | 收盘价（元） |
+| `settle` | float | 元 | [0, 1e+06] | 结算价（元） |
+| `pre_settle` | float | 元 | [0, 1e+06] | 昨结算价（元） |
 | `volume` | int | 手 | [0, 1e+08] | 成交量（手） |
 | `amount` | float | 万元 | [0, 1e+13] | 成交额（万元；守护界=元口径） |
 | `oi_chg` | float | — | [-1e+08, 1e+08] | 持仓变化（手） |
@@ -13153,12 +13165,12 @@ cli.futures.snapshot(fut_code="RB.SHF")
 |---|---|---|---|---|
 | `date` | string | — | — | 交易日（周期起点） |
 | `sas` | int | — | — | 周期 SAS 戳 |
-| `open` | float | 元 | — | 开盘价（元） |
-| `high` | float | 元 | — | 最高价（元） |
-| `low` | float | 元 | — | 最低价（元） |
-| `close` | float | 元 | — | 收盘价（元） |
-| `settle` | float | 元 | — | 结算价（元） |
-| `pre_settle` | float | 元 | — | 昨结算价（元） |
+| `open` | float | 元 | [0, 1e+06] | 开盘价（元） |
+| `high` | float | 元 | [0, 1e+06] | 最高价（元） |
+| `low` | float | 元 | [0, 1e+06] | 最低价（元） |
+| `close` | float | 元 | [0, 1e+06] | 收盘价（元） |
+| `settle` | float | 元 | [0, 1e+06] | 结算价（元） |
+| `pre_settle` | float | 元 | [0, 1e+06] | 昨结算价（元） |
 | `volume` | int | 手 | [0, 1e+08] | 成交量（手） |
 | `amount` | float | 万元 | [0, 1e+13] | 成交额（万元；守护界=元口径） |
 | `oi_chg` | float | — | [-1e+08, 1e+08] | 持仓变化（手） |
@@ -13751,13 +13763,13 @@ cli.gold.bars("Au99.99", n=30)
 |---|---|---|---|---|
 | `date` | string | — | — | 交易日 YYYY-MM-DD |
 | `symbol` | string | — | — | 品种键（含 .SGE 后缀） |
-| `open` | float? | — | — | 开（元/克） |
-| `high` | float? | — | — | 高（元/克） |
-| `low` | float? | — | — | 低（元/克） |
+| `open` | float? | — | [0, 100000] | 开（元/克） |
+| `high` | float? | — | [0, 100000] | 高（元/克） |
+| `low` | float? | — | [0, 100000] | 低（元/克） |
 | `close` | float? | — | [0, 100000] | 收（元/克） |
 | `volume` | float? | — | [0, 1e+09] | 成交量（千克） |
 | `amount` | float? | — | [0, 1e+13] | 成交额（元） |
-| `percent` | float? | — | — | 涨跌幅（小数，由 change1 派生） |
+| `percent` | float? | — | [-0.3, 0.3] | 涨跌幅（小数，由 change1 派生） |
 
 **示例**
 
@@ -13839,7 +13851,7 @@ cli.intl.query_ccass("00700", limit=10)
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
 | `date` | string | — | — | 交易日 |
-| `vol` | float? | — | — | 持股量(股) |
+| `vol` | float? | — | [0, 1e+12] | 持股量(股) |
 | `ratio` | float? | — | [0, 1] | 持股占比(小数，0.0156=1.56%) |
 | `name` | string? | — | — | 证券简称 |
 

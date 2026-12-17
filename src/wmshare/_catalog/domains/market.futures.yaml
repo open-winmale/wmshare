@@ -103,6 +103,14 @@ functions:
       open_interest: [0, 1.0e+8]
       oi_chg: [-1.0e+8, 1.0e+8]
       amount: [0, 1.0e+13]
+      # 价签/涨跌幅界（2026-12-17 审计 2c-live）：RB 实测 2938~3026（元/吨），
+      # 界 1e6 覆盖铜 8e4 与股指量级；percent 小数对前结算 [-1,1]（涨跌停 ±10%）
+      close: [0, 1.0e+6]
+      open: [0, 1.0e+6]
+      high: [0, 1.0e+6]
+      low: [0, 1.0e+6]
+      settle: [0, 1.0e+6]
+      pre_settle: [0, 1.0e+6]
     checks: [date_iso]
     notes:
       - 门面=归一化封装（周期起点换算/金额万元/补 sas/oi→open_interest/

@@ -71,7 +71,9 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     # 对外文案（llms.txt:105 / llms-full.txt:23）只报公开面，由
     # tools/gen_llms.py::_guard_manifest_lines 过滤 INTERNAL_CATALOG_NS 产出；
     # 此处同时断言两个口径，防止文案与基线再漂。
-    assert info["guard_declared"] == 169  # 151→169：审计 2c 守护扩面 18 函数（2026-12-17：
+    assert info["guard_declared"] == 181  # 169→181：2c-live 守护扩面 12 函数（cbond.query/buyback_detail/litigation/wealth_mgmt/
+    # contract_stats/capital_change_at/release_holders/workout.query/text.biz_review 等；
+    # 前批 151→169：
     # indices.members/indices.trend/indices.valuation/segments.collection/
     # estimates.query_rating/income.rating_all/income.decomp_one/equity 七面（pledge_org/
     # buyback_plan/related_trade/raise_projects/lt_equity/securities/exec_change）/
@@ -84,7 +86,7 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     public_guarded = sum(
         1 for fn in manifest if fn.split(".", 1)[0] not in INTERNAL_CATALOG_NS
     )
-    assert public_guarded == 169  # 同上
+    assert public_guarded == 181  # 同上
     assert info["functions"] == 479  # 4.41.0 +4（spot 四面）；4.40.0 +3；4.37.0 +2
     assert info["markets"]["total"] == 3050  # 3029→3050：2026-12-17 重提取跟进 script afd9678b（上游新增 21 码）
     assert info["markets"]["declared"] == 779  # 762→779：同上（新增码随上游带 markets 声明）

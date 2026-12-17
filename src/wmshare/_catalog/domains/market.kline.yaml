@@ -408,7 +408,8 @@ functions:
             - {name: kind, type: string, cn: 回落源方向原文（B/S）, optional: true}
     example: 'kline.trades_today("600519", 100)'
     units: {volume: lot}
-    ranges: {last_price: [0, 1.0e+06], volume: [0, 1.0e+10]}
+    ranges: {last_price: [0, 1.0e+06], volume: [0, 1.0e+10],
+             side: [0, 4], trades: [0, 1.0e+03]}  # side 0=中性回落源、trades 回落源为 0（cn 已文档化）
     notes:
       - 3 秒是快照源的采集粒度（约 3s 一档），不是交易所逐笔；不提供全量逐笔/
         Level-2 历史
@@ -447,7 +448,7 @@ functions:
     example: 'kline.min3s("600519", 600)'
     units: {volume: lot}
     ranges: {close: [0, 1.0e+06], volume: [0, 1.0e+10],
-             open: [0, 1.0e+06], high: [0, 1.0e+06], low: [0, 1.0e+06]}
+             open: [0, 1.0e+06], high: [0, 1.0e+06], low: [0, 1.0e+06], trades: [0, 1.0e+03]}
     notes:
       - 3 秒桶由快照聚合，OHLC 是快照价的桶内高低，不是交易所完整 3s bar
       - 仅当日、不落库；与 kline.trades_today 共享 3 秒 memo

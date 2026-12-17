@@ -221,6 +221,8 @@ functions:
             - {name: change_count, type: int, cn: 预约变更次数, optional: true}
             - {name: source, type: string, cn: 数据来源}
     # 键位双源：上游 forecast.yysj_map 显式投影（row.xs:102-117）+ 2026-12-01 实拍八键
+    # 预约变更次数/预约日期序列（2026-12-17 审计 2c-live）：计数与 SAS 年界
+    ranges: {change_count: [0, 1.0e+03]}
     example: 'forecast.disclosure_rows("600519", 8)'
   - name: forecast.disclosure_next
     when_to_use:

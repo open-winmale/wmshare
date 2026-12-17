@@ -122,6 +122,7 @@ functions:
       business_review/future_expect（HK F10 披露源 RPT_HKF10 口径）。period=报告期升序
       （旧→新）；limit 上限 60（单期正文可达数万字）；缓存 1h；无正文族标的
       （未披露/未入库）返回空数组不造空串。"
+    ranges: {char_count: [0, 1.0e+06]}  # 正文字符数（2026-12-17 审计 2c-live）
     cn: 管理层经营评述逐期正文
     kind: raw
     layer: L0

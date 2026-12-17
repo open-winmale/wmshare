@@ -125,5 +125,10 @@ functions:
       close: [0, 100000]
       volume: [0, 1.0e+9]
       amount: [0, 1.0e+13]
+      # OHLC/涨跌幅界（2026-12-17 审计 2c-live）：同 gold.bars 界（元/克实测 ~800）
+      open: [0, 100000]
+      high: [0, 100000]
+      low: [0, 100000]
+      percent: [-0.3, 0.3]
     checks: [date_iso]
     notes: [begin/end 通过服务端 startTs/endTs 下推（不客户端过滤）；区间无数据返回空数组]

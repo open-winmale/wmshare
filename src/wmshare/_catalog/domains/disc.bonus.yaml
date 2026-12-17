@@ -49,6 +49,8 @@ functions:
       payout_ratio: [0, 20]
       total: [0, 2.0e+12]
       net_profit: [0, 1.0e+12]
+      # 每股送股数（cn：0=无，转增未暴露——0 是文档化合法值；2c-live）
+      bonus_share: [0, 10]
     example: 'bonus.query_list("600519", 20)'
     field_units: {net_profit: 元, payout_ratio: 小数}
     normalize_with: bonus.fmt_maps

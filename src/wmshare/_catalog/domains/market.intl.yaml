@@ -42,6 +42,7 @@ functions:
     cn: 港股通（南向）持股
     layer: L0
     markets: [hk]
+
     coverage_start: {date: '2017-03-17', note: '生产 store 实测：hk.hkhold.PROPS 族首档 2017-03-17、日频（约 1000 票/日），2026-12-12 查得 1,592 个交易日、最新 2026-12-10'}
     params:
       - {name: sym, type: string, required: true, desc: '港股 5 位码（00700）'}
@@ -52,7 +53,7 @@ functions:
       - 这只港股被南向资金持了多少、逐日怎么变
       - 港股通持股占比走势（内外资结构变化）
       - 南向资金加减仓的个股明细序列
-    ranges: {ratio: [0, 1]}
+    ranges: {ratio: [0, 1], vol: [0, 1.0e+12]}  # vol 持股量 ≤ 总股本（2026-12-17 审计 2c-live）
     boundary: >-
       个股级南向持股（沪深港通持港股）日频序列，新→旧。与三个相邻面口径不同——
       query_ccass 是 CCASS 参与者级持仓（托管商维度）；moneyflow.hsgt 是市场级

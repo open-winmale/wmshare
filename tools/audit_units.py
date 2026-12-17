@@ -109,12 +109,97 @@ MATRIX_OVERRIDES: dict[str, dict] = {
     "macro.nev_weekly": {"brand": "零跑", "field": "sales"},
     "macro.phone_share": {"brand": "小米", "field": "share"},
     "macro.cpca_top": {"manufacturer": "比亚迪汽车", "field": "wholesale"},
-    "option.contracts": {"underlying": "510050.SH"},
-    "option.chain": {"underlying": "510050.SH", "limit": 20},
+    "option.contracts": {"underlying": "510050.SH", "date": None},
+    "option.chain": {"underlying": "510050.SH", "limit": 20, "date": None},
     "option.bars": {"contract": "10004567.SH", "limit": 20},
     "kline.min_bars_coarse": {"scale": 15, "limit": 10},
-    "cbond.call_hits": {"symbol": "113050", "trig": 130.0},
-    "cbond.history": {"symbol": "123291", "n": 5},
+    "cbond.call_hits": {"code": "113050", "trig": 130.0},
+    "cbond.history": {"code": "123291", "n": 5},
+    # 2c-live（2026-12-17）：NO-DATA/SAMPLE-NULL 面换真参/换票。参数名=inventory 名，
+    # 值取自 api_pack_samples 已验证 kwargs 对映（symbol→sym/code/stk 按 inventory
+    # 改写）；事件面样本换事件-rich 票（600376=2026-12-16 涨停探针票、000530=龙虎榜
+    # 常客样例票、000333=回购/理财票、600567=契约套利样例票）；EOD 当日行
+    # （moneyflow net_mf/live）盘中取样恒空，属诚实空，2d 收尾若盘后复拍
+    "futures.query_bars": {"sym": "RB.SHF"},
+    "futures.holding": {"contract": "CU", "date": None},
+    "futures.settle": {"contract": "CU", "date": None},
+    "futures.mapping": {"sym": "RB.SHF", "begin": "2025-01-01", "end": "2026-12-01"},
+    "futures.inventory": {"symbol": "RB"},
+    "gold.bars": {"code": "Au99.99"},
+    "gold.query_bars": {"code": "Au99.99"},
+    "fx.rate": {"ccy": "USD"},
+    "fx.history": {"ccy": "USD", "n": 30},
+    "fx.query_bars": {"ccy": "USD", "begin": "2026-01-01", "end": "2026-03-31", "limit": 10},
+    "fred.points_asc": {"id": "DGS10"},
+    "reserve.query": {"kind": "forex", "n": 12},
+    "reserve.asof": {"kind": "forex"},
+    "macro.intel_list": {"family": "cpcatop"},
+    "macro.intel_series": {"family": "cpcatop", "name": "比亚迪汽车", "metric": "wholesale", "n": 12},
+    "notice.query_by_symbol": {"sym": "600519", "window": "6m", "type_regex": ""},
+    "notice.query_find": {"from_date": "2026-10-01", "to_date": "2026-12-17", "type_regex": ""},
+    "notice.query_on_date": {"date": "2026-04-30", "type_regex": ""},
+    "notice.type_regex": {"key": "buyback"},
+    "notice.signal_has_buyback": {"sym": "000333"},
+    "notice.signal_has_reduction": {"sym": "000530"},
+    "toplist.by_date": {"trade_date": "2026-12-16"},
+    "toplist.seats_by_date": {"trade_date": "2026-12-16"},
+    "toplist.by_symbol": {"sym": "000530"},
+    "toplist.seats_by_symbol": {"sym": "000530"},
+    "blocktrade.by_date": {"trade_date": "2026-12-16"},
+    "holdertrade.by_date": {"ann_date": "2026-12-16"},
+    "limitlist.by_date": {"trade_date": "2026-12-16"},
+    "board.moneyflow": {"src": "ths_concept", "trade_date": "2026-12-16"},
+    "board.moneyflow_last": {"src": "ths_concept"},
+    "board.concept_members": {"name": "白酒"},
+    "board.limit_pool_by_symbol": {"sym": "600376"},
+    "kline.screen_limit_up": {"sym": "600376"},
+    "kline.screen_limit_down": {"sym": "600376"},
+    "kline.screen_above_ma20": {"sym": "600376"},
+    "kline.screen_ma60_up": {"sym": "600376"},
+    "kline.screen_breakout_ma20": {"sym": "600376"},
+    "kline.screen_momentum_20d": {"sym": "600376"},
+    "kline.screen_pullback_20d": {"sym": "600376"},
+    "kline.screen_volume_spike": {"sym": "600376"},
+    "kline.is_etf": {"sym": "510300"},
+    "calendar.days": {"begin": "2026-01-01", "end": "2026-03-31"},
+    "calendar.is_open": {"date": "2026-01-05"},
+    "text.irm_qa": {"date": ""},
+    "text.biz_review": {"symbol": "600519"},
+    "cbond.of_stock": {"stk": "300181"},
+    "cbond.query": {"sym": "113649"},
+    "cbond.kline_window": {"code": "123291", "n": 5},
+    "cbond.terms": {"code": "123291"},
+    "cbond.counts": {"code": "123291"},
+    "cbond.holders": {"code": "113071"},
+    "cbond.latest_share": {"code": "127110"},
+    "cbond.price_steps": {"code": "113050", "limit": 5},
+    "equity.query_exec_change_at": {"sym": "000002", "annual": 2024, "sampling": "Q4"},
+    "equity.query_pledge_detail": {"sym": "000001"},
+    "equity.query_national_team": {"sym": "000001"},
+    "equity.query_release_batches": {"sym": "000001"},
+    "equity.query_release": {"sym": "000002"},
+    "equity.query_buyback_detail": {"sym": "000333"},
+    "equity.query_guarantee": {"sym": "000002"},
+    "equity.query_litigation": {"sym": "000002"},
+    "equity.query_wealth_mgmt": {"sym": "000333"},
+    "equity.query_contract_stats": {"sym": "000002"},
+    "equity.query_contracts": {"sym": "000002"},
+    "financing.preshares": {"sym": "000001"},
+    "financing.bonds": {"sym": "000001"},
+    "equity.query_capital_change_at": {"sym": "000002", "annual": 2025, "sampling": "Q4"},
+    "equity.query_release_holders": {"sym": "000002"},
+    "workout.query": {"sym": "600567"},
+    "pdf_doc.find_by_key": {"file_key": "acb0f2ac48b25e57d49e8b89aeebd933202ea3b6"},
+    "intl.hk_hold": {"market": "hk", "sym": "00700"},
+    "intl.query_filings": {"market": "us", "sym": "AAPL", "begin": "2026-08-01", "end": "2026-11-30"},
+    "intl.holdings13f_holders": {"market": "us", "sym": "AAPL"},
+    "bonus.dps_rpt": {"sym": "600519"},
+    "bonus.snapshot_yield_ttm": {"sym": "600519"},
+    "bonus.snapshot_payout_ttm": {"sym": "600519"},
+    "bonus.screen_quality": {"sym": "600376"},
+    "bonus.screen_high_yield": {"sym": "600376"},
+    "bonus.screen_undervalued_yield": {"sym": "600376"},
+    "forecast.disclosure_next": {"sym": "600519"},
 }
 SPECIAL_PROBES = ("指标代码直查", "指标代码批量直查", "组合接口（宿主 HIST_STATS）",
                   "bonus.query_*_window", "kline.query_bars[_adj]")
@@ -195,6 +280,39 @@ MATRIX_FIELD_EXEMPTS: dict[tuple[str, str], str] = {
     ("segments.collection", "fuel_power"): "rptdom 源生键（不逐键枚举纪律）",
     ("segments.collection", "manufacturing_overhead"): "rptdom 源生键（不逐键枚举纪律）",
     ("segments.collection", "yoy"): "rptdom 源生键（不逐键枚举纪律）",
+    # 2c-live 补（2026-12-17 终轮）
+    ("futures.query_bars", "oi"): "raw 行附带列（门面投影 oi→open_interest 已有界）",
+    ("futures.query_bars", "percent"): "raw 行附带列（percent 小数对前结算，合同 shape 键外）",
+    ("equity.query_buyback_detail", "close_price"): "raw 行附带列（合同 shape 3 键：股/额/公告日）",
+    ("equity.query_buyback_detail", "price_high"): "raw 行附带列",
+    ("equity.query_buyback_detail", "price_low"): "raw 行附带列",
+    ("financing.preshares", "price"): "raw 键 price 经门面投影为 issue_price（已有界）",
+    # store.latest 原行的港美/估值稀疏列（A 股客户端恒空，门面合同无）
+    ("kline.query_last", "amount_post"): "raw 附随列（美股盘后额，A 股客户端恒空）",
+    ("kline.query_last", "hold_ratio_hk"): "raw 附随列（港股持股比，A 股恒空）",
+    ("kline.query_last", "hold_volume_hk"): "raw 附随列（港股持股量，A 股恒空）",
+    ("kline.query_last", "hold_volume_cn"): "raw 附随列（cn 持股量）",
+    ("kline.query_last", "market_capital"): "raw 附随列（港式市值口径列，合同用 mv）",
+    ("kline.query_last", "monthNum"): "raw 附随列（月序号）",
+    ("kline.query_last", "net_volume_cn"): "raw 附随列（cn 净量）",
+    ("kline.query_last", "net_volume_hk"): "raw 附随列（hk 净量，A 股恒空）",
+    ("kline.query_last", "orgType"): "raw 附随列（机构类型码）",
+    ("kline.query_last", "pb"): "raw 附随列（raw 估值列，valuation 域有界声明）",
+    ("kline.query_last", "pcf"): "raw 附随列（raw 估值列）",
+    ("kline.query_last", "pe_ttm"): "raw 附随列（raw 估值列，valuation 域有界声明）",
+    ("kline.query_last", "psr"): "raw 附随列（raw 估值列）",
+    ("kline.query_last", "volume_post"): "raw 附随列（美股盘后量，A 股恒空）",
+    # 产物/事件性稀疏列
+    ("notice.read_text", "text_chars"): "产物稀疏列（md 未生成时 0/null）",
+    ("pdf_doc.search", "md_rank"): "产物稀疏列（无 markdown 产物时缺）",
+    ("pdf_doc.find_by_key", "md_rank"): "产物稀疏列（同上）",
+    ("pdf_doc.find_by_key", "meta_registered_at"): "raw 行附带列（调度元数据，shape 键外）",
+    ("pdf_doc.find_by_key", "priority"): "raw 行附带列（调度优先级，shape 键外）",
+    ("equity.query_exec_change", "change_after_holdnum"): "事件性稀疏列（减持行为无增持后持股）",
+    # 第三方情报指标值多量纲混合（同比小数已归一 + 绝对值原口径，cn 已注明），
+    # 通用量级界无意义
+    ("macro.intel_list", "metric_value"): "多量纲混合（同比小数+绝对值，cn 已注明）",
+    ("macro.intel_series", "metric_value"): "多量纲混合（同比小数+绝对值，cn 已注明）",
 }
 
 
@@ -258,8 +376,21 @@ def audit_symbol(rep: Report, cli: wmshare.Client, sym: str, with_fundamentals: 
 # ---------------------------------------------------------------------------
 
 def _flatten_rows(result: object) -> tuple[str, list[dict]]:
-    """把接口返回规整成 (形态, 行列表)，覆盖 行数组/单行 MAP/容器 MAP。"""
+    """把接口返回规整成 (形态, 行列表)，覆盖 行数组/单行 MAP/容器 MAP。
+
+    2026-12-17 起区分标量族形态（2c-live）：裸标量/布尔（is_etf=true、
+    bonus.dps_rpt=53.6、cbond.call_hits=0）、字符串列表（universe_codes、
+    indices.keys）、None（disclosure_next 无预约）——这些没有行形态可审，
+    此前一律落 "empty" 被误记 NO-DATA。标量面是 D-2 锚点豁免类
+    （FIELD_CONVENTIONS §2：标量/布尔面不可加日期锚），矩阵诚实标注。
+    """
+    if result is None:
+        return "nil", []
+    if isinstance(result, bool) or isinstance(result, (int, float, str)):
+        return "scalar", []
     if isinstance(result, list):
+        if result and all(not isinstance(x, dict) for x in result):
+            return "scalar_list", []
         return "array", [r for r in result if isinstance(r, dict)]
     if isinstance(result, dict):
         if not result:
@@ -291,6 +422,12 @@ def _field_cn_hints(fn: dict) -> dict[str, str]:
     for f in fields or []:
         if isinstance(f, dict) and f.get("name"):
             hints[str(f["name"])] = str(f.get("cn") or "")
+    # MAP 面（无 shape）以 field_units 作单位证据；已有 shape cn 时合成
+    # （sm_net shape cn「小单」+ field_units「元」→「小单（元）」——两说启发式
+    # 据此放行；field_units 是运行时换算台账，单位词比展示 cn 更权威）
+    for k, v in (fn.get("field_units") or {}).items():
+        k, v = str(k), str(v)
+        hints[k] = f"{hints[k]}（{v}）" if k in hints and v not in hints[k] else (v if k not in hints else hints[k])
     return hints
 
 
@@ -324,6 +461,11 @@ def _classify_field(field: str, nums: list[float], token: str | None,
                                 "——运行时将 DataError，放宽界或修数据")
 
     if max(nums) == 0 and min(nums) == 0:
+        # 合法零值出口（2026-12-17 2c-live）：计数/事件未触发类字段全 0 是真值
+        # （强赎未触发 callHits=0、当日无北交所跌停、未送转 bonus_share=0），
+        # 量级界已声明即认定 0 在界内合法；未声明界则维持换票复核留账
+        if rng is not None:
+            return _range_verdict()
         return "SAMPLE-NULL", "样本全 0（缺数占位），无法判定口径——换 symbol 复核"
 
     # 金额量级抢占（2026-12-17）：真百分数/比例的量级不可能 ≥1e6——字段名或 cn
@@ -460,8 +602,11 @@ def run_matrix(cli: wmshare.Client, rep: Report, only: str | None, refresh: bool
             name = p["name"]
             if ov and name in ov:
                 # MATRIX_OVERRIDES 支持任意 kwargs（2026-12-17 扩展）：此前只认
-                # sym/syms/stock_code，option 后缀/macro 必填/日期敏感换票无法定向
-                kwargs[name] = ov[name]
+                # sym/syms/stock_code，option 后缀/macro 必填/日期敏感换票无法定向。
+                # 值为 None = 显式省参（2c-live：option date 等可选参传空串会空结
+                # 果，样例 kwargs 是「不带该键」）
+                if ov[name] is not None:
+                    kwargs[name] = ov[name]
             elif name in SAMPLE_PARAMS:
                 kwargs[name] = SAMPLE_PARAMS[name]
             elif i < required_n:
@@ -474,16 +619,18 @@ def run_matrix(cli: wmshare.Client, rep: Report, only: str | None, refresh: bool
             blob = json.loads(cache_file.read_text(encoding="utf-8"))
             status, rows, err = blob["status"], blob["rows"], blob.get("err", "")
         else:
+            shape_kind = ""
             try:
                 res = client_for(market).call(cat_name, **dict(kwargs), _units="native")
                 time.sleep(THROTTLE_SEC)
-                _, rows = _flatten_rows(res)
+                shape_kind, rows = _flatten_rows(res)
             except wmshare.WmshareError as e:
                 err = f"{type(e).__name__}: {str(e)[:160]}"
                 status = "ERR"
             if status == "OK":  # 失败结果不落缓存，下次自动重试
                 cache_file.write_text(json.dumps({"args": kwargs, "status": status,
-                                                  "rows": rows, "err": err},
+                                                  "rows": rows, "err": err,
+                                                  "shape": shape_kind},
                                                  ensure_ascii=False), encoding="utf-8")
 
         lines += [f"## {ns}.{method}（{cn_title} · `{cat_name}`）", "",
@@ -493,8 +640,21 @@ def run_matrix(cli: wmshare.Client, rep: Report, only: str | None, refresh: bool
             rep.add(False, f"matrix.{cat_name}", f"{market} 取数失败：{err}")
             continue
         if not rows:
-            lines += ["- NO-DATA（样本标的下无数据）", ""]
-            verdict_count["NO-DATA"] = verdict_count.get("NO-DATA", 0) + 1
+            # 形态分型（2c-live）：标量/布尔/字符串列表/nil 不是 NO-DATA——
+            # 标量面属 D-2 锚点豁免类（FIELD_CONVENTIONS §2），无行形态可审；
+            # 缓存旧格式无 shape 键时按 NO-DATA 语义回退
+            kind = (json.loads(cache_file.read_text(encoding="utf-8")).get("shape", "")
+                    if cache_file.exists() else "")
+            if kind == "scalar" or kind == "scalar_list" or kind == "nil":
+                label = {"scalar": "SCALAR（标量/布尔面：返回裸值，D-2 锚点豁免类，无行形态可审）",
+                         "scalar_list": "SCALAR-LIST（字符串列表，无数值字段可审）",
+                         "nil": "NIL（单值面如实返回 nil，样本标的下无该数据）"}[kind]
+                lines += [f"- {label}", ""]
+                key = "SCALAR" if kind in ("scalar", "scalar_list") else "NIL"
+                verdict_count[key] = verdict_count.get(key, 0) + 1
+            else:
+                lines += ["- NO-DATA（样本标的下无数据）", ""]
+                verdict_count["NO-DATA"] = verdict_count.get("NO-DATA", 0) + 1
             continue
 
         units_decl = fn.get("units") or {}
