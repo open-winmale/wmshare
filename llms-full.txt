@@ -35,7 +35,7 @@
 - `board.moneyflow_last`: {"ranges": {"company_num": [0, 10000.0], "index_close": [0, 100000.0], "net_amount": [-1000000000000.0, 1000000000000.0], "net_buy": [0, 1000000000000.0], "net_sell": [0, 1000000000000.0], "pct_change": [-1, 1], "pct_change_stock": [-1, 21]}}
 - `bonus.query_at_sas`: {"ranges": {"dps": [0, 500], "payout_ratio": [0, 20], "total": [0, 2000000000000.0]}}
 - `bonus.query_last`: {"ranges": {"dps": [0, 500], "payout_ratio": [0, 20], "total": [0, 2000000000000.0]}}
-- `bonus.query_list`: {"ranges": {"dps": [0, 500], "net_profit": [0, 1000000000000.0], "payout_ratio": [0, 20], "total": [0, 2000000000000.0]}}
+- `bonus.query_list`: {"ranges": {"bonus_share": [0, 10], "dps": [0, 500], "net_profit": [0, 1000000000000.0], "payout_ratio": [0, 20], "total": [0, 2000000000000.0]}}
 - `bonus.query_valid`: {"ranges": {"dps": [0, 500], "payout_ratio": [0, 20], "total": [0, 2000000000000.0]}}
 - `bonus.snapshot`: {"ranges": {"bonus_npts_rate": [0, 1], "bonus_total": [0, 2000000000000.0], "bonus_ttm": [0, 1000000000000.0], "dps_ttm": [0, 200], "mv": [0, 5000000000000.0], "payout_ttm": [0, 5], "pct_yield_3y": [0, 1], "pe_ttm": [-500, 5000], "yield_3y_avg": [0, 0.5], "yield_3y_min": [0, 0.5], "yield_lyr": [0, 0.5], "yield_ttm": [0, 0.5]}}
 - `buyback.snapshot`: {"ranges": {"exec_1y": [0, 1000000000000.0], "exec_total": [0, 1000000000000.0], "plan_1y": [0, 1000000000000.0], "plan_1y_cancel": [0, 1000000000000.0], "plan_total": [0, 1000000000000.0], "plan_total_cancel": [0, 1000000000000.0]}}
@@ -2824,7 +2824,7 @@ cli.valuation.daily_basic_coverage("600519", begin="2026-01-01", end="2026-03-31
 | `content` | string? | — | — | 方案摘要 |
 | `net_profit` | float? | 元 | [0, 1e+12] | 归母净利润 |
 | `payout_ratio` | float? | 小数 | [0, 20] | 派息率 |
-| `bonus_share` | float? | — | — | 每股送股数（0=无，转增未暴露） |
+| `bonus_share` | float? | — | [0, 10] | 每股送股数（0=无，转增未暴露） |
 | `record_date` | string? | — | — | 股权登记日 |
 | `status` | string? | — | — | 方案状态原文（董事会预案/已执行/取消/否决/不分配） |
 | `kind` | string? | — | — | 分红类型（年度/中期/转增；源未披露为空） |
@@ -2876,7 +2876,7 @@ cli.dividend.history("600519", limit=10, begin="2024-01-01", end="2026-12-01")
 | `content` | string? | — | — | 方案摘要 |
 | `net_profit` | float? | 元 | [0, 1e+12] | 归母净利润 |
 | `payout_ratio` | float? | 小数 | [0, 20] | 派息率 |
-| `bonus_share` | float? | — | — | 每股送股数（0=无，转增未暴露） |
+| `bonus_share` | float? | — | [0, 10] | 每股送股数（0=无，转增未暴露） |
 | `record_date` | string? | — | — | 股权登记日 |
 | `status` | string? | — | — | 方案状态原文（董事会预案/已执行/取消/否决/不分配） |
 | `kind` | string? | — | — | 分红类型（年度/中期/转增；源未披露为空） |
