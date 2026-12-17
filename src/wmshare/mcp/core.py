@@ -69,7 +69,8 @@ class MCPRuntime:
     - ``request``（官方托管 streamable-http）：反代校验 MCP Token 后把 Bearer 注入
       request_bearer contextvar，客户端按 (market, token 指纹) 键控缓存（LRU 上限
       REQUEST_CLIENT_CAP，防多租户连接风暴），以 access_token 直透调数、不需要
-      appkey/secret；Bearer 缺失显式抛 AuthError，绝不回退公共池匿名。
+      appkey/secret；无 Bearer 时走匿名公共池（_public_pool，与匿名 SDK/SkillHub
+      同一套规则），并把反代签名透传的访客标识带给接口，按来源 IP 限流/计量。
     """
 
     market: str = DEFAULT_MARKET
@@ -96,27 +97,41 @@ class MCPRuntime:
         assert self._clients is not None
         if self.credential_source == "request":
             bearer = request_bearer.get()
-            if not bearer:
-                raise AuthError(
-                    "本次请求缺少 MCP Token（反代未注入 Bearer）；"
-                    "托管 MCP 不回退匿名公共池，请携带 Token 访问或重新生成接入 URL",
-                    code="credentials_missing",
-                )
-            key = (market, _cred_fingerprint(bearer))
-            cached = self._clients.get(key)
-            if cached is None:
-                # 托管部署可用 WMSHARE_BASE_URL 指到 test-api（或其它白名单 host）；
-                # 缺省沿用 Client 默认 prod base。合法 host 由 Client 构造期 validate_base_url 校验。
-                base = (os.getenv("WMSHARE_BASE_URL")
-                        or os.getenv("OPEN_PLATFORM_BASE_URL") or "").strip() or None
-                client = Client(access_token=bearer, market=market, base_url=base)
-                cached = self._decorate(client)
-                self._clients[key] = cached
-                self._clients.move_to_end(key)
+            visitor = request_visitor_ip.get()
+            # 托管部署可用 WMSHARE_BASE_URL 指到 test-api（或其它白名单 host）；
+            # 缺省沿用 Client 默认 prod base。合法 host 由 Client 构造期 validate_base_url 校验。
+            base = (os.getenv("WMSHARE_BASE_URL")
+                    or os.getenv("OPEN_PLATFORM_BASE_URL") or "").strip() or None
+            if bearer:
+                key = (market, _cred_fingerprint(bearer))
+                cached = self._clients.get(key)
+                if cached is None:
+                    client = Client(access_token=bearer, market=market, base_url=base)
+                    cached = self._decorate(client)
+                    self._clients[key] = cached
+                else:
+                    self._clients.move_to_end(key)
                 while len(self._clients) > REQUEST_CLIENT_CAP:  # LRU：挤掉最久未用
                     self._clients.popitem(last=False)
+                return cached
+            # 匿名：走公共池（与匿名 SDK / SkillHub 同规则）；只认反代签名的访客标识，
+            # 避免直连 sidecar 时所有匿名流量挤进服务器出口 IP 的同一份额度。
+            if not visitor:
+                raise AuthError(
+                    "匿名 MCP 请求缺少网关注入的访客标识；请从 /v1/mcp 入口访问，"
+                    "或登录 open.winmale.com/mcp 生成 MCP Token",
+                    code="visitor_ip_missing",
+                )
+            key = (market, "public:" + _cred_fingerprint(visitor))
+            cached = self._clients.get(key)
+            if cached is None:
+                client = Client(_public_pool=True, market=market, base_url=base)
+                cached = self._decorate(client, visitor=visitor)
+                self._clients[key] = cached
             else:
                 self._clients.move_to_end(key)
+            while len(self._clients) > REQUEST_CLIENT_CAP:
+                self._clients.popitem(last=False)
             return cached
         env_key = (market, "")  # env 模式单用户，指纹位恒空串
         if env_key not in self._clients:
@@ -124,11 +139,13 @@ class MCPRuntime:
             self._clients[env_key] = self._decorate(client)
         return self._clients[env_key]
 
-    def _decorate(self, client: Client | Any) -> Client | Any:
+    def _decorate(self, client: Client | Any, visitor: str | None = None) -> Client | Any:
         headers = getattr(client.session, "headers", None)
         if headers is not None:
             headers["User-Agent"] = f"wmshare-mcp/{wmshare.__version__}"
             headers["X-WM-Client"] = f"wmshare-mcp/{wmshare.__version__}"
+            if visitor:
+                headers["X-WM-MCP-Client-IP"] = visitor
         return client
 
 
@@ -139,6 +156,11 @@ REQUEST_CLIENT_CAP = 64
 # client() 直透调数。只在本进程内存流转，不落盘不进日志。
 request_bearer: contextvars.ContextVar[str | None] = contextvars.ContextVar(
     "wmshare_mcp_request_bearer", default=None
+)
+
+# 反代（winmale /mcp）为无 Token 请求注入的访客标识（HMAC 签名串，原样透传给数据接口）。
+request_visitor_ip: contextvars.ContextVar[str | None] = contextvars.ContextVar(
+    "wmshare_mcp_request_visitor_ip", default=None
 )
 
 

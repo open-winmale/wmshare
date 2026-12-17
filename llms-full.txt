@@ -265,7 +265,7 @@
 - **[winmale.com](https://winmale.com)（主站）** — 不想写代码就看结果：估值阶梯、
   可转债、指数定投、财报专业版（三表十年表页）、抄作业（13F）、市场总览。
 - **[SkillHub](https://open.winmale.com/skillhub)** — 在 AI 助手里用自然语言提问：
-  42 个官方金融 Skill + 4 个投研 Role，国内优先装进 WorkBuddy、CodeBuddy、TRAE、通义 / Qoder（灵码），也支持 Cursor、Claude Code、Codex 等；豆包工作、千问办公经 MCP stdio 接入（矩阵：https://open.winmale.com/ai-clients.html）。
+  42 个官方金融 Skill + 4 个投研 Role，国内优先装进 WorkBuddy、CodeBuddy、TRAE、通义 / Qoder（灵码），也支持 Cursor、Claude Code、Codex 等；豆包工作、千问办公经 MCP 接入（本地 stdio 或官方远程托管，矩阵：https://open.winmale.com/ai-clients.html）。
 
 **本 SDK 是开放平台的官方 Python 封装**：取数走同一套接口与额度，但把目录、单位换算、
 数据守护、批量与重试都做在客户端。
@@ -445,7 +445,7 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
 - **先查目录再写代码**：`python3 -c "import wmshare; print(wmshare.load().search('股息'))"`
 - **MCP server**：29 个 task tools + **全部 287 个 friendly API**（263 核心 + 24 个组合接口，`wmshare_call(target=..., mode="api")` 兜底），两种接入：
   - **本地 stdio**：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`（`wmshare-mcp doctor` 体检），最小配置 `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。
-  - **官方远程托管（Streamable HTTP，免安装）**：`https://api.winmale.com/v1/mcp` + `Authorization: Bearer <MCP Token>`；在 [开放平台 MCP 页](https://open.winmale.com/mcp) 登录后生成（仅展示一次，默认 90 天；轮换 API Key 或删除应用即失效）。
+  - **官方远程托管（Streamable HTTP，免安装）**：`https://api.winmale.com/v1/mcp`；不带 `Authorization` 直接连也可用——匿名请求走公共池（与匿名 SDK / SkillHub 同一套规则：共享额度、按来源 IP 限流；重负载接口可能被拒）；登录后在 [开放平台 MCP 页](https://open.winmale.com/mcp) 生成 `MCP Token`（仅展示一次，默认 90 天；轮换 API Key 或删除应用即失效），以 `Authorization: Bearer <MCP Token>` 使用自己的应用额度与限流。
   国内客户端可接豆包工作、千问办公等支持自定义连接器的客户端；接入路径见 [AI.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)。
 - **skill 随包分发**：`wmshare.skill_dir()` 可复制进 `.agents`/`.workbuddy`/`.lingma`/`.trae-cn`/`.cursor`/`.claude` 的 `skills/`；完整的 42 个金融 Skill + 4 个投研 Role 在 [SkillHub](https://open.winmale.com/skillhub.html)（客户端矩阵：https://open.winmale.com/ai-clients.html）。
 - **AI 友好索引**：[llms.txt](https://raw.githubusercontent.com/open-winmale/wmshare/main/llms.txt)（索引）/ [llms-full.txt](https://raw.githubusercontent.com/open-winmale/wmshare/main/llms-full.txt)（接口章节拼接，大上下文直读）。
@@ -520,9 +520,9 @@ wmshare-mcp setup --client-id ... --client-secret-stdin --market cn
 wmshare-mcp doctor
 ```
 
-远程托管 MCP（免安装）：`https://api.winmale.com/v1/mcp`，请求头 `Authorization: Bearer <MCP Token>`
-（登录 open.winmale.com/mcp 生成，一次性展示、默认 90 天；轮换 API Key 或删除应用即失效）；
-客户端配置只需 `url` + 该请求头。
+远程托管 MCP（免安装）：`https://api.winmale.com/v1/mcp`。匿名直连走公共池（与匿名 SDK / SkillHub
+同一套规则：共享额度、按来源 IP 限流，重负载可能被拒）；也可加请求头 `Authorization: Bearer <MCP Token>`
+用自有应用额度（登录 open.winmale.com/mcp 生成，一次性展示、默认 90 天；轮换 API Key 或删除应用即失效）。
 
 凭证可选（无凭据时自动免注册免费试用）：要独立、稳定的额度在开放平台获取 client_id/api-key，
 配置其一（构造参数 / WMSHARE_CLIENT_ID+WMSHARE_CLIENT_SECRET 环境变量 /
@@ -1987,16 +1987,20 @@ args = []
 
 **远程托管 MCP（免安装）**：不想在本机安装时，可直连官方 Streamable HTTP 端点
 `https://api.winmale.com/v1/mcp`（test 为 `https://test-api.winmale.com/v1/mcp`）。
-在 [开放平台 MCP 页](https://open.winmale.com/mcp) 登录后点「生成 MCP Token」，
-把一次性展示的 Token 填入客户端配置（默认有效期 90 天；轮换 API Key 或删除应用后立即失效）：
+
+- **匿名直连（公共池）**：不带 `Authorization` 也能握手、列工具和调用数据工具——网关按访客 IP
+  签名透传，sidecar 走匿名公共池，与匿名 SDK / SkillHub 同一套规则（共享额度、按来源 IP 限流/计量/封禁；
+  长区间、全市场批量等重负载可能被拒）。适合零门槛试用。
+- **带 MCP Token（自有应用额度）**：在 [开放平台 MCP 页](https://open.winmale.com/mcp) 登录后点
+  「生成 MCP Token」，把一次性展示的 Token 填入客户端配置（默认有效期 90 天；轮换 API Key 或删除应用后立即失效）：
 
 ```json
 {"mcpServers":{"wmshare":{"url":"https://api.winmale.com/v1/mcp","headers":{"Authorization":"Bearer <MCP Token>"}}}}
 ```
 
 托管端点与本地 stdio 共用同一套 29 个 task tools、目录、应用计费/限流/审计；Token 仅随
-`Authorization` 头逐请求直透，不落盘。无 Token 的请求在网关层被拒（`MISSING_TOKEN`），
-缺 Token 的托管数据调用返回 `credentials_missing`，绝不回退匿名公共池。
+`Authorization` 头逐请求直透，不落盘。匿名请求必须经 `/v1/mcp` 网关入口（由网关签出访客标识），
+直连 sidecar 缺访客标识时返回 `visitor_ip_missing`，不裸落公共池。
 
 doctor 成功时看 `ok=true`、`credentials.configured=true`、`client_constructed=true`；失败时
 `ok=false` 会给出凭证或 client 错误。零凭证仍可用 `wmshare_status`、`wmshare_search(kind="api")`、

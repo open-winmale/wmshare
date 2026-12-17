@@ -86,7 +86,7 @@ def _build_http_app(market: str, *, stateless: bool, json_response: bool) -> Any
     from starlette.responses import JSONResponse
     from starlette.routing import Mount, Route
 
-    from wmshare.mcp.core import MCPRuntime, request_bearer
+    from wmshare.mcp.core import MCPRuntime, request_bearer, request_visitor_ip
     from wmshare.mcp.server import build_server
 
     runtime = MCPRuntime(market=market, credential_source="request")
@@ -105,6 +105,7 @@ def _build_http_app(market: str, *, stateless: bool, json_response: bool) -> Any
                 auth = headers.get("authorization", "")
                 bearer = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
                 request_bearer.set(bearer or None)
+                request_visitor_ip.set(headers.get("x-wm-mcp-client-ip", "").strip() or None)
             await self.app(scope, receive, send)
 
     async def healthz(request: Any) -> JSONResponse:  # 探针：进程与目录自检，不触网
@@ -131,9 +132,10 @@ def _build_http_app(market: str, *, stateless: bool, json_response: bool) -> Any
 def _serve_http(args: argparse.Namespace, market: str) -> int:
     """官方托管模式：streamable-http sidecar（只绑回环，随 winmale 伴生托管）。
 
-    鉴权与计费归属在反代（winmale /v1/mcp：MCP Token 校验，拒绝匿名、绝不落
-    公共池）；Bearer token 由反代原样直透传入本进程，由中间件放进内存
-    contextvar 驱动 SDK 调数，不落盘不进日志。
+    反代（winmale /v1/mcp）负责：有 Bearer 时校验 MCP Token 并归属到应用；
+    无 Bearer 时按访客 IP 签出 X-WM-MCP-Client-IP 透传，本进程走匿名公共池，
+    由数据接口沿用现有公共池规则（按来源 IP 限流/计量/封禁），不新增配额体系。
+    Bearer 与访客标识都只在本进程内存流转，不落盘不进日志。
     """
     import uvicorn
 

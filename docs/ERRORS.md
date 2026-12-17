@@ -71,7 +71,6 @@
 | `config` | 客户端构造参数或凭证配置错误 | 否 | 按消息修正配置 |
 | `credential_mode` | 凭证文件权限过宽且开启严格模式 | 否 | `chmod 600` 后重试 |
 | `credential_required` | 缺少凭证（MCP 边界拒绝无凭证取数） | 否 | wmshare-mcp setup 配置凭证，或设置 WMSHARE_CLIENT_ID/SECRET 后重试 |
-| `credentials_missing` | 请求缺少 MCP Token（托管模式不回退匿名公共池） | 否 | 携带 Token 访问，或到开放平台重新生成 MCP 接入 URL |
 | `denied` | 请求被拒（HTTP 401/403 兜底码，服务端未给细分码） | 否 | 核对凭证有效性；应用被平台停用时到控制台核查 |
 | `endpoint_unavailable` | 端点不可达或非官方主机未放行 | 否 | 用官方端点；自定义主机需 `allow_custom_host=True` |
 | `extra` | 导出格式需要可选依赖（xlsx/png） | 否 | 按消息安装：`pip install "wmshare[excel]"` 或 `"wmshare[figures]"` |
@@ -84,6 +83,7 @@
 | `pandas` | 缺少 pandas（DataFrame 默认路径依赖） | 否 | `pip install pandas`（>=1.5） |
 | `policy_denied` | 平台策略拒绝（应用停用/权限不足） | 否 | 开放平台控制台核对应用状态与权限；详情见 message |
 | `server` | 服务端内部错误（5xx 兜底码） | 是 | 稍后重试；持续失败附 request_id 反馈 |
+| `visitor_ip_missing` | 匿名 MCP 请求缺少网关注入的访客标识（不裸落公共池） | 否 | 从 /v1/mcp 入口访问，或登录 open.winmale.com/mcp 生成 MCP Token |
 
 ### 配额与限流
 
@@ -151,3 +151,4 @@ except DataError:             # 数据守护：先核对口径，勿盲目重试
 | `anon_failed` | 匿名凭据申领失败（其他 HTTP 错误） | 3.3.0 | 免注册访问不申领凭据；取数失败按新 code 处理 |
 | `anon_quota` | 匿名试用今日名额已满或本网络领取次数超限 | 3.3.0 | 免注册访问无发放名额；被拒时看 `ip_rate_limited` / `pool_unavailable` |
 | `anon_unavailable` | 服务端未开放匿名试用（端点 404） | 3.3.0 | 免注册入口改为 `Client.from_env()`（不再申领凭据）；长期使用请配置凭证 |
+| `credentials_missing` | 托管 MCP 已支持匿名公共池；该凭据缺失错误不再触发 | 4.44.0 | 匿名直连 /v1/mcp 走公共池，需自有额度时携带 MCP Token |

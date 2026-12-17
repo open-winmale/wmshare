@@ -39,9 +39,9 @@ wmshare-mcp setup --client-id ... --client-secret-stdin --market cn
 wmshare-mcp doctor
 ```
 
-远程托管 MCP（免安装）：`https://api.winmale.com/v1/mcp`，请求头 `Authorization: Bearer <MCP Token>`
-（登录 open.winmale.com/mcp 生成，一次性展示、默认 90 天；轮换 API Key 或删除应用即失效）；
-客户端配置只需 `url` + 该请求头。
+远程托管 MCP（免安装）：`https://api.winmale.com/v1/mcp`。匿名直连走公共池（与匿名 SDK / SkillHub
+同一套规则：共享额度、按来源 IP 限流，重负载可能被拒）；也可加请求头 `Authorization: Bearer <MCP Token>`
+用自有应用额度（登录 open.winmale.com/mcp 生成，一次性展示、默认 90 天；轮换 API Key 或删除应用即失效）。
 
 凭证可选（无凭据时自动免注册免费试用）：要独立、稳定的额度在开放平台获取 client_id/api-key，
 配置其一（构造参数 / WMSHARE_CLIENT_ID+WMSHARE_CLIENT_SECRET 环境变量 /

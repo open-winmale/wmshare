@@ -71,11 +71,20 @@ def status(
         # 托管模式：凭证状态必须如实反映「本次请求」（反代注入），绝不能把
         # 服务器侧 env 的凭证状态报给用户（那不是调用方要计费的账户）。
         bearer = request_bearer.get()
-        creds = {
-            "configured": bool(bearer),
-            "source": "request",
-            "hint": "凭证由托管网关按 MCP Token 校验后注入；缺 Token 请到控制台重新生成接入 URL",
-        }
+        if bearer:
+            creds = {
+                "configured": True,
+                "source": "request",
+                "mode": "mcp_token",
+                "hint": "凭证由托管网关按 MCP Token 校验后注入；轮换 API Key 或删除应用会使 Token 失效",
+            }
+        else:
+            creds = {
+                "configured": False,
+                "source": "request",
+                "mode": "public_pool",
+                "hint": "未带 MCP Token：匿名请求走公共池（共享额度、按来源 IP 限流，重负载可能被拒）；登录 open.winmale.com/mcp 生成 MCP Token 可用自己的应用额度",
+            }
     stats = wmshare.load().stats()
     data = {
         "server_version": wmshare.__version__,

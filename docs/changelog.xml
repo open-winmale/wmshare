@@ -8,6 +8,13 @@
     <lastBuildDate>Thu, 17 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.44.0 (2026-12-17)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.44.0</link>
+      <guid isPermaLink="false">wmshare:4.44.0</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 +0800</pubDate>
+      <description>—</description>
+    </item>
+    <item>
       <title>wmshare 4.43.1 (2026-12-17)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.43.1</link>
       <guid isPermaLink="false">wmshare:4.43.1</guid>
@@ -179,14 +186,6 @@ Fixed
 Changed
 - 回放快照体积闸 768 KiB → 3 MiB（三市场 kline.min_bars seal 桶、cbond 面板 与条款事件全量为体积大头，提额已注明批次）。
 - GUIDE 全门面巡礼大块（~50 调用）、`statements.income(period=&quot;both&quot;)`、 dividend 四连块（rating 依赖 cron 物化 memo）、`statements.indicators years=10`——单块清账需 2.5 万~10 万+ EC，专批处理（见 docs/BACKLOG.md）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.36.3 (2026-12-12)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.36.3</link>
-      <guid isPermaLink="false">wmshare:4.36.3</guid>
-      <pubDate>Sat, 12 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Changed
-- README 定位块两处去绝对化：标题「个人投资者的最优数据方案」→「理性数据方案」、 定位句「个人投资者的最优选择」→「理性选择」，目录锚点同步；`llms-full.txt` 随 `gen_llms` 再烤。档位描述里的「强档（评分最优）」是评分档位语义，不属定位 语，不动。</description>
     </item>
   </channel>
 </rss>

@@ -46,16 +46,20 @@ args = []
 
 **远程托管 MCP（免安装）**：不想在本机安装时，可直连官方 Streamable HTTP 端点
 `https://api.winmale.com/v1/mcp`（test 为 `https://test-api.winmale.com/v1/mcp`）。
-在 [开放平台 MCP 页](https://open.winmale.com/mcp) 登录后点「生成 MCP Token」，
-把一次性展示的 Token 填入客户端配置（默认有效期 90 天；轮换 API Key 或删除应用后立即失效）：
+
+- **匿名直连（公共池）**：不带 `Authorization` 也能握手、列工具和调用数据工具——网关按访客 IP
+  签名透传，sidecar 走匿名公共池，与匿名 SDK / SkillHub 同一套规则（共享额度、按来源 IP 限流/计量/封禁；
+  长区间、全市场批量等重负载可能被拒）。适合零门槛试用。
+- **带 MCP Token（自有应用额度）**：在 [开放平台 MCP 页](https://open.winmale.com/mcp) 登录后点
+  「生成 MCP Token」，把一次性展示的 Token 填入客户端配置（默认有效期 90 天；轮换 API Key 或删除应用后立即失效）：
 
 ```json
 {"mcpServers":{"wmshare":{"url":"https://api.winmale.com/v1/mcp","headers":{"Authorization":"Bearer <MCP Token>"}}}}
 ```
 
 托管端点与本地 stdio 共用同一套 29 个 task tools、目录、应用计费/限流/审计；Token 仅随
-`Authorization` 头逐请求直透，不落盘。无 Token 的请求在网关层被拒（`MISSING_TOKEN`），
-缺 Token 的托管数据调用返回 `credentials_missing`，绝不回退匿名公共池。
+`Authorization` 头逐请求直透，不落盘。匿名请求必须经 `/v1/mcp` 网关入口（由网关签出访客标识），
+直连 sidecar 缺访客标识时返回 `visitor_ip_missing`，不裸落公共池。
 
 doctor 成功时看 `ok=true`、`credentials.configured=true`、`client_constructed=true`；失败时
 `ok=false` 会给出凭证或 client 错误。零凭证仍可用 `wmshare_status`、`wmshare_search(kind="api")`、

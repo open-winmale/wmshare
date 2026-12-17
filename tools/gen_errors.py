@@ -119,8 +119,8 @@ MEANINGS: dict[str, tuple[str, str, str, str]] = {
                        "改用 wmshare_call(mode='api'/'catalog') 或 wmshare_batch；文件类路由用本地 SDK"),
     "credential_required": ("env", "缺少凭证（MCP 边界拒绝无凭证取数）", "否",
                             "wmshare-mcp setup 配置凭证，或设置 WMSHARE_CLIENT_ID/SECRET 后重试"),
-    "credentials_missing": ("env", "请求缺少 MCP Token（托管模式不回退匿名公共池）", "否",
-                            "携带 Token 访问，或到开放平台重新生成 MCP 接入 URL"),
+    "visitor_ip_missing": ("env", "匿名 MCP 请求缺少网关注入的访客标识（不裸落公共池）", "否",
+                           "从 /v1/mcp 入口访问，或登录 open.winmale.com/mcp 生成 MCP Token"),
     "auth": ("env", "凭证被服务端拒绝", "否",
              "核对 client_id/client_secret；wmshare_status 自检凭证状态"),
     "catalog": ("catalog", "目录函数不存在或合同缺失（MCP 错误信封回落码）", "否",
@@ -161,6 +161,8 @@ RESERVED: dict[str, tuple[str, str, str]] = {
                     "免注册访问不申领凭据；取数失败按新 code 处理"),
     "anon_bad_response": ("3.3.0", "匿名凭据响应缺少 client_id/client_secret",
                           "免注册访问不申领凭据；取数失败按新 code 处理"),
+    "credentials_missing": ("4.44.0", "托管 MCP 已支持匿名公共池；该凭据缺失错误不再触发",
+                            "匿名直连 /v1/mcp 走公共池，需自有额度时携带 MCP Token"),
 }
 
 # 两段扫描（2026-11-27 B2-4 扩展；此前 self.code 赋值与 code or 兜底全漏登 ERRORS.md）：

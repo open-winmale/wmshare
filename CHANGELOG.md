@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.44.0] - 2026-12-17
+
+### Added · 托管 Remote MCP 支持匿名公共池
+
+- 无 MCP Token 的 `POST /v1/mcp` 不再 401：网关按访客 IP 签名写入
+  `X-WM-MCP-Client-IP` 透传，sidecar 以 `Client(_public_pool=True)` 走匿名公共池，
+  与匿名 SDK / SkillHub 同一套规则（共享额度、按来源 IP 限流/计量/封禁、重负载可能被拒）；
+  带 Token 仍按 MCP Token 归属应用额度与限流。
+- 匿名托管客户端按访客标识指纹 LRU 缓存（上限 64），访客标识经 middleware →
+  contextvar → 会话头逐请求透传；缺网关签名访客标识时显式报 `visitor_ip_missing`，
+  不裸落公共池。
+- `wmshare_status` 托管模式区分 `mcp_token` / `public_pool` 两种来源并给出生成 Token 提示；
+  README / docs/AI.md / SECURITY.md / SKILL.md 同步匿名公共池说明。
+
 ## [4.43.1] - 2026-12-17
 
 ### Fixed · 发布修（v4.43.0 tag 被 GitHub 保护规则锁定不可平移，patch 递进承载）

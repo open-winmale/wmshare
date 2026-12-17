@@ -106,9 +106,12 @@ by default (`Client(max_limit=...)` to adjust).
 
 - MCP server: `pip install wmshare` provides the `wmshare-mcp` command
   (stdio transport; published on the official MCP registry). Hosted Streamable
-  HTTP endpoint: `https://api.winmale.com/v1/mcp` with
-  `Authorization: Bearer <MCP Token>` (generate in the console MCP page;
-  90-day default TTL, revoked by rotating the API Key or deleting the app).
+  HTTP endpoint: `https://api.winmale.com/v1/mcp`; works anonymously through
+  the shared public pool (same rules as anonymous SDK/SkillHub: shared quota,
+  per-visitor-IP limits, heavy calls may be rejected), or add
+  `Authorization: Bearer <MCP Token>` for your own app quota (generate in the
+  console MCP page; 90-day default TTL, revoked by rotating the API Key or
+  deleting the app).
 - Skill + `llms.txt` / `llms-full.txt` are generated from the docs for
   LLM-friendly context. See [docs/AI.md](AI.md).
 
