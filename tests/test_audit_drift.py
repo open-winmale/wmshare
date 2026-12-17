@@ -71,7 +71,7 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     # 对外文案（llms.txt:105 / llms-full.txt:23）只报公开面，由
     # tools/gen_llms.py::_guard_manifest_lines 过滤 INTERNAL_CATALOG_NS 产出；
     # 此处同时断言两个口径，防止文案与基线再漂。
-    assert info["guard_declared"] == 150  # 4.41.0 +4（spot 四面 ranges）；4.40.0 +2；4.37.0 +1
+    assert info["guard_declared"] == 154  # 4.43.0 +4（fund 三面+survey 明细面 ranges）；4.41.0 +4；4.40.0 +2
     from wmshare import load as _load_catalog
     from wmshare.catalog import INTERNAL_CATALOG_NS
 
@@ -79,12 +79,12 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     public_guarded = sum(
         1 for fn in manifest if fn.split(".", 1)[0] not in INTERNAL_CATALOG_NS
     )
-    assert public_guarded == 150  # 4.41.0 +4（spot 四面 ranges）；4.40.0 +2；4.37.0 +1
-    assert info["functions"] == 479  # 4.41.0 +4（spot 四面）；4.40.0 +3；4.37.0 +2
-    assert info["markets"]["total"] == 3029  # 2990→3029：4.34.0 宏观 28 码 + 并发 11 码（2026-12-11 refresh）
-    assert info["markets"]["declared"] == 762  # 734→762：4.34.0 宏观 28 码全 cn 声明 + 并发批（2026-12-11 refresh）
-    assert info["markets"]["undeclared"] == 2267
-    assert info["markets"]["by_market"] == {"cn": 693, "hk": 25, "us": 44}
+    assert public_guarded == 154  # 4.43.0 +4（fund 三面+survey 明细面 ranges）；4.41.0 +4；4.40.0 +2
+    assert info["functions"] == 484  # 4.43.0 +5（fund 三面+survey 明细两面）；4.41.0 +4；4.40.0 +3
+    assert info["markets"]["total"] == 3056  # 3056：4.43.0 metric-memo-catalog refresh（656dc68f WACC 批 +12）
+    assert info["markets"]["declared"] == 780  # 762→780：4.43.0 refresh（WACC 批 18 码声明）
+    assert info["markets"]["undeclared"] == 2276
+    assert info["markets"]["by_market"] == {"cn": 696, "hk": 38, "us": 46}  # 4.43.0 refresh（WACC 批 cn+3、hk+13、us+2）
     # .internal/UNIT_AUDIT.md 是本机联网 matrix 产物，不进 git 跟踪面；
     # CI 里不存在时 sections 为 0，只能要求非负，不能假设报告一定在。
     assert isinstance(info["matrix_sections"], int)

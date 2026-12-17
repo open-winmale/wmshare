@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.43.1] - 2026-12-17
+
+### Fixed · 发布修（v4.43.0 tag 被 GitHub 保护规则锁定不可平移，patch 递进承载）
+
+- docs/changelog.xml 走 `gen_changelog_feed.py` 生成器重出——前次手写 sed 未过
+  生成器，CI「Generated docs drift gate」第九条拦下（4.43.0 tag 因此未发布任何
+  PyPI 产物，本版本为其等价内容 + 本修复）
+
 ## [4.43.0] - 2026-12-17
 
 ### Added · 逐基金持仓（fund.holdings 新域；T2 线）+ 调研明细面（disc.survey 扩展；T1 线）

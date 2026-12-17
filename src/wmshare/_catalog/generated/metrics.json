@@ -1,7 +1,7 @@
 {
  "schema_version": 2,
- "upstream_rev": "afd9678b",
- "count": 3050,
+ "upstream_rev": "913a299d",
+ "count": 3056,
  "metrics": [
   {
    "code": "$ACC",
@@ -13741,8 +13741,31 @@
    "cn": "加权平均资本成本"
   },
   {
+   "code": "$WACC_DEBT_OK",
+   "cn": "WACC债务口径可用"
+  },
+  {
+   "code": "$WACC_IBD",
+   "cn": "WACC平均有息负债(亿)"
+  },
+  {
+   "code": "$WACC_IBD_CHG",
+   "cn": "WACC有息负债变动(亿)"
+  },
+  {
+   "code": "$WACC_IE",
+   "cn": "WACC利息费用(财务费用明细)",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
    "code": "$WACC_INT",
    "cn": "WACC利息支出(亿)"
+  },
+  {
+   "code": "$WACC_INT_TTM",
+   "cn": "WACC利息支出(TTM)(亿)"
   },
   {
    "code": "$WACC_KD",
@@ -13755,6 +13778,10 @@
   {
    "code": "$WACC_WD",
    "cn": "WACC债务权重"
+  },
+  {
+   "code": "$WACC_WD_RAW",
+   "cn": "WACC债务权重(原始)"
   },
   {
    "code": "$WACC_WE",
