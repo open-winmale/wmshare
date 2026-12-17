@@ -5,12 +5,21 @@
     <link>https://github.com/open-winmale/wmshare</link>
     <description>wmshare 版本变更与接口弃用公告（由 CHANGELOG.md 生成）</description>
     <language>zh-CN</language>
-    <lastBuildDate>Wed, 16 Dec 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
-      <title>wmshare 4.43.0 (2026-12-16)</title>
+      <title>wmshare 4.43.0 (2026-12-17)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.43.0</link>
       <guid isPermaLink="false">wmshare:4.43.0</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Changed
+- `extract_from_scripts.py` INCLUDED_NS += fund；llms-full 预算 775K→780K （fund 域+survey 明细面实测 766,807 B；test_llms_budget 硬顶同步 784K）
+- disc.survey.yaml v1.0.0→v1.1.0：明细两面收编 + units(sum/content_chars) + CONTENT 拆行重复与 url 勾稽口径注记（涓流「最新 300 饥饿」缺口登记 airflow docs/operations/t1-notice-wp0.md §5）</description>
+    </item>
+    <item>
+      <title>wmshare 4.42.1 (2026-12-16)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.42.1</link>
+      <guid isPermaLink="false">wmshare:4.42.1</guid>
       <pubDate>Wed, 16 Dec 2026 00:00:00 +0800</pubDate>
       <description>—</description>
     </item>
@@ -187,20 +196,6 @@ Changed
 - 文档引用补链：GUIDE §6.1 增 intel 两面用法与代码块；AI.md 常见错误对照表增 「主体名靠猜=静默空表」行；README 宏观行补行业情报描述与 `macro.intel_list` 深链。生成物（API.md/openapi/llms 等）随域 yaml 与 DOC_SPEC 变更同批再生成。
 - 罐头只拍 cpcatop 一族两面各一份（实拍即样本、不造数据）：非 cpcatop 族回放 返回空表（与 live「该族当期无档」同语义，不伪造）。
 - units 维持「逐行 unit 列自描述」既有设计，不强加族级 units 映射（yaml boundary 已声明口径）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.36.1 (2026-12-11)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.36.1</link>
-      <guid isPermaLink="false">wmshare:4.36.1</guid>
-      <pubDate>Fri, 11 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Fixed
-- **组合面的 `when_to_use`/`boundary` 从未进 API.md**：`composite_section` 只渲染 docstring 正文，24 个组合面在 HTML 文档里没有「适用场景」与「边界」段 （核心接口 237 处 vs 组合面 0 处）。料源在 `DOC_SPEC` 里一直是全的，纯渲染缺失。 补渲染后 261 处（236 核心 + 24 组合 + 变体页）。
-- **openapi 缺 24 个组合面**：`gen_openapi` 只遍历 `FRIENDLY_INDEX`，机器可读合同 是 260 条而接口总数 283——而 `docs/API.md` 把 openapi 描述为「机器可读合同」， 读者会以为全覆盖。现补 `_composite_paths()`，组合面带 `x-wmshare-composite: true` 标记位（消费方得以区分「本地编排」与「单目录函数直通」）。
-- **`market.fund` 的域能力描述张冠李戴**：能力总览对「0 个 L0 函数且无指标组」的域 一律落写死的「公司档案：名称/行业/组织类型/上市日期」——那是为静态档案域设计的 兜底。ETF 域九视图全在组合面，于是被写成「公司档案」，与域自身 description （「产品档案、净值、份额、分红、持仓…九视图」）直接矛盾。改用域 description 首句。
-- **`filings.list` 的 `kind` 枚举静默丢失**：`disc.filings.yaml` 里 `type_key` 的 `enum: [all, annual, semi, quarter]` 是全库**唯一**的 `enum:` 声明，因门面参数 改名 `kind` 而 `_PARAM_ALIASES` 无映射，api_pack 的 `options` 为空、参数说明退化 到通用兜底。补 `&quot;kind&quot;: (&quot;type_key&quot;,)` 别名后枚举恢复结构化罗列。
-- 新增 `tests/test_doc_rendering_completeness.py`（4 例）钉住上述四条：组合面 boundary 原文必须出现在 API.md、openapi 的 path 集合必须 ⊇ api_pack 全量接口、 能力总览不得再落写死兜底、`filings.list.kind` 的 options 必须完整。四例在旧生成器 下**全部红**（已实测反证），新生成器下全绿——不是空转测试。
-- 旧数字校正：`tools/gen_openapi.py` 头注「44 个方法」（实际 283）、 `tests/test_when_to_use.py` 注释「205 docs_visible」（实际 260）。
-- 依旧零接口行为变化：不改任何返回值、字段、单位、签名；本轮只动渲染与文档。</description>
     </item>
   </channel>
 </rss>
