@@ -37,7 +37,66 @@ functions:
     layer: L0
     units: {premiumRatio: percent, couponIr: percent, addRate: percent}
     field_units: {resetRatio: 小数}
-    ranges: {premiumRatio: [-100, 1000], couponIr: [0, 0.15], addRate: [0, 100]}
+    # 量级界（2026-12-17 审计 2c 全键集定性，三快照面同行合同对齐）：
+    # 价签类（元）界 1e4 拦 ×100（转债价/转股价/触发价实测 ≤435）；率/小数类界按
+    # 涨跌幅/中签率/波动率口径（转债首日实测 +57.8%、极值带 +132%→[-1,2]）；
+    # 额类界 issueScale/remainSize 覆盖银行大盘转债 5e10；stockPe/stockPb 复用
+    # fund.valuation ±1e4 先例（亏损期负 PE 实测 -299）
+    ranges:
+      premiumRatio: [-100, 1000]
+      couponIr: [0, 0.15]
+      addRate: [0, 100]
+      bondAmount: [0, 1.0e+10]
+      issueScale: [0, 1.0e+11]
+      remainSize: [0, 1.0e+11]
+      bondPrice: [0, 1.0e+04]
+      convertPrice: [0, 1.0e+04]
+      convertPriceInitial: [0, 1.0e+04]
+      redeemTrig: [0, 1.0e+04]
+      resaleTrig: [0, 1.0e+04]
+      resetTrigPrice: [0, 1.0e+04]
+      bondFloor: [0, 1.0e+04]
+      redeemValue: [0, 1.0e+03]
+      maturityCallPrice: [0, 1.0e+03]
+      theoreticalValue: [0, 1.0e+04]
+      optionValueModel: [0, 1.0e+04]
+      transferValue: [0, 1.0e+04]
+      remainingInterest: [0, 1.0e+03]
+      perShareAllot: [0, 1.0e+03]
+      stockPrice: [0, 1.0e+06]
+      bias20: [-1, 1]
+      chg20d: [-1, 2]
+      stockBias20: [-1, 1]
+      stockChg20d: [-1, 2]
+      vol20: [0, 5]
+      stockVol20: [0, 5]
+      ytmPreTax: [-1, 1]
+      ytmAfterTax: [-1, 1]
+      stockDiv: [0, 1]
+      stockRoe: [-2, 5]
+      stockPe: [-1.0e+04, 1.0e+04]
+      stockPb: [-1.0e+04, 1.0e+04]
+      theoreticalDeviation: [-1, 2]
+      modifiedDuration: [0, 100]
+      convertedRatio: [0, 1]
+      resetBase: [0, 1.0e+04]
+      resetFloor: [0, 1.0e+04]
+      resetP1: [0, 1.0e+04]
+      resetP20: [0, 1.0e+04]
+      resetBps: [0, 1.0e+05]
+      stockMv: [0, 1.0e+13]
+      bondPercent: [-1, 2]
+      onlineWinRate: [0, 1]
+      resetRatio: [0, 2]
+      countWindow: [0, 1.0e+03]
+      redeemNeed: [0, 1.0e+03]
+      putNeed: [0, 1.0e+03]
+      resetNeed: [0, 1.0e+03]
+      redeemCount: [0, 1.0e+03]
+      putCount: [0, 1.0e+03]
+      resetCount: [0, 1.0e+03]
+      payPerYear: [0, 12]
+      bondExpire: [0, 100]
     returns:
       desc: ARR · 面板行（fmt_quote 快照行 + 最新事件/下修地板/盘中价/计数合并）
       shape:
@@ -162,7 +221,52 @@ functions:
     layer: L0
     units: {premiumRatio: percent, couponIr: percent, addRate: percent}
     field_units: {resetRatio: 小数}
-    ranges: {premiumRatio: [-100, 1000], couponIr: [0, 0.15], addRate: [0, 100]}
+    # 量级界同 cbond.board（2026-12-17 审计 2c：三快照面同行合同，界集逐键对齐）
+    ranges:
+      premiumRatio: [-100, 1000]
+      couponIr: [0, 0.15]
+      addRate: [0, 100]
+      bondAmount: [0, 1.0e+10]
+      issueScale: [0, 1.0e+11]
+      remainSize: [0, 1.0e+11]
+      bondPrice: [0, 1.0e+04]
+      convertPrice: [0, 1.0e+04]
+      convertPriceInitial: [0, 1.0e+04]
+      redeemTrig: [0, 1.0e+04]
+      resaleTrig: [0, 1.0e+04]
+      resetTrigPrice: [0, 1.0e+04]
+      bondFloor: [0, 1.0e+04]
+      redeemValue: [0, 1.0e+03]
+      maturityCallPrice: [0, 1.0e+03]
+      theoreticalValue: [0, 1.0e+04]
+      optionValueModel: [0, 1.0e+04]
+      transferValue: [0, 1.0e+04]
+      remainingInterest: [0, 1.0e+03]
+      perShareAllot: [0, 1.0e+03]
+      stockPrice: [0, 1.0e+06]
+      bias20: [-1, 1]
+      chg20d: [-1, 2]
+      stockBias20: [-1, 1]
+      stockChg20d: [-1, 2]
+      vol20: [0, 5]
+      stockVol20: [0, 5]
+      ytmPreTax: [-1, 1]
+      ytmAfterTax: [-1, 1]
+      stockRoe: [-2, 5]
+      theoreticalDeviation: [-1, 2]
+      modifiedDuration: [0, 100]
+      convertedRatio: [0, 1]
+      onlineWinRate: [0, 1]
+      resetRatio: [0, 2]
+      bondExpire: [0, 100]
+      payPerYear: [0, 12]
+      countWindow: [0, 1.0e+03]
+      redeemNeed: [0, 1.0e+03]
+      putNeed: [0, 1.0e+03]
+      resetNeed: [0, 1.0e+03]
+      redeemCount: [0, 1.0e+03]
+      putCount: [0, 1.0e+03]
+      resetCount: [0, 1.0e+03]
     returns:
       desc: ARR · 规范化快照行（每债取 asOf 最新一行；fmt_quote 全键合同）
       shape:
@@ -259,7 +363,52 @@ functions:
     layer: L0
     units: {premiumRatio: percent, couponIr: percent, addRate: percent}
     field_units: {resetRatio: 小数}
-    ranges: {premiumRatio: [-100, 1000], couponIr: [0, 0.15], addRate: [0, 100]}
+    # 量级界同 cbond.board/latest_quotes（2026-12-17 审计 2c：三快照面同行合同对齐）
+    ranges:
+      premiumRatio: [-100, 1000]
+      couponIr: [0, 0.15]
+      addRate: [0, 100]
+      bondAmount: [0, 1.0e+10]
+      issueScale: [0, 1.0e+11]
+      remainSize: [0, 1.0e+11]
+      bondPrice: [0, 1.0e+04]
+      convertPrice: [0, 1.0e+04]
+      convertPriceInitial: [0, 1.0e+04]
+      redeemTrig: [0, 1.0e+04]
+      resaleTrig: [0, 1.0e+04]
+      resetTrigPrice: [0, 1.0e+04]
+      bondFloor: [0, 1.0e+04]
+      redeemValue: [0, 1.0e+03]
+      maturityCallPrice: [0, 1.0e+03]
+      theoreticalValue: [0, 1.0e+04]
+      optionValueModel: [0, 1.0e+04]
+      transferValue: [0, 1.0e+04]
+      remainingInterest: [0, 1.0e+03]
+      perShareAllot: [0, 1.0e+03]
+      stockPrice: [0, 1.0e+06]
+      bias20: [-1, 1]
+      chg20d: [-1, 2]
+      stockBias20: [-1, 1]
+      stockChg20d: [-1, 2]
+      vol20: [0, 5]
+      stockVol20: [0, 5]
+      ytmPreTax: [-1, 1]
+      ytmAfterTax: [-1, 1]
+      stockRoe: [-2, 5]
+      theoreticalDeviation: [-1, 2]
+      modifiedDuration: [0, 100]
+      convertedRatio: [0, 1]
+      onlineWinRate: [0, 1]
+      resetRatio: [0, 2]
+      bondExpire: [0, 100]
+      payPerYear: [0, 12]
+      countWindow: [0, 1.0e+03]
+      redeemNeed: [0, 1.0e+03]
+      putNeed: [0, 1.0e+03]
+      resetNeed: [0, 1.0e+03]
+      redeemCount: [0, 1.0e+03]
+      putCount: [0, 1.0e+03]
+      resetCount: [0, 1.0e+03]
     returns:
       desc: ARR · 该公司全部转债快照行（含已到期历史债，按 outstanding 过滤；键位同 cbond.latest_quotes）
       shape:
@@ -699,7 +848,8 @@ functions:
     layer: L0
     markets: [cn]
     units: {premiumMedian: percent}
-    ranges: {premiumMedian: [-100, 1000], discountN: [0, 2000]}
+    ranges: {premiumMedian: [-100, 1000], discountN: [0, 2000],
+             n: [0, 1.0e+04], priceMedian: [0, 1.0e+04]}
     returns:
       desc: MAP · 中位数与折价只数
       shape:

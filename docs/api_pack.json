@@ -8597,6 +8597,24 @@
                     "desc": "股息贡献（差值口径；小数）"
                   },
                   {
+                    "name": "close_start",
+                    "type": "float",
+                    "unit": null,
+                    "desc": "期初收盘价（nr，元）"
+                  },
+                  {
+                    "name": "close_end",
+                    "type": "float",
+                    "unit": null,
+                    "desc": "期末收盘价（nr，元）"
+                  },
+                  {
+                    "name": "span_years",
+                    "type": "float",
+                    "unit": null,
+                    "desc": "实际跨度（年）"
+                  },
+                  {
                     "name": "cagr_total",
                     "type": "float",
                     "unit": null,

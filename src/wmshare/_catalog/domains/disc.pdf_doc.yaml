@@ -31,7 +31,8 @@ functions:
     layer: L0
     params:
       - {name: opts, type: object, required: false, desc: '{stock_code/symbol, title, announce_date_from/to, status, kind, limit, skip}'}
-    ranges: {text_chars: [0, 5.0e+7]}
+    # updated_at Unix 秒时间戳界（2026-12-17 审计 2c；实测 1.797e9）
+    ranges: {text_chars: [0, 5.0e+7], updated_at: [1.0e+08, 3.0e+09]}
     returns:
       desc: ARR · 命中文档元数据行（不含正文；正文用 read_text/read_markdown）
       shape:

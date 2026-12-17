@@ -127,6 +127,27 @@ functions:
       'rows[].dividend_score': [0, 0.5]
       'rows[].payout': [0, 20]
       universe: [0, 1.0e+5]
+      # 2c 扩（2026-12-17 审计）：分位腿恒 0~1；市值/成交额为行级实测界
+      'rows[].pe_pct_5y': [0, 1]
+      'rows[].yield_pct_3y': [0, 1]
+      'rows[].mv': [0, 1.0e+13]
+      'rows[].amount': [0, 1.0e+11]
+      # 2c 再扩（2026-12-17 全键定性）：股息率族（含负下限腿）/估值/扣非 ROE/净利/名次
+      'rows[].yield_lyr': [0, 1]
+      'rows[].min_3y': [0, 1]
+      'rows[].min_5y': [0, 1]
+      'rows[].min_10y': [0, 1]
+      'rows[].avg_3y': [0, 1]
+      'rows[].avg_5y': [0, 1]
+      'rows[].avg_10y': [0, 1]
+      'rows[].floor_yield': [-0.5, 1]
+      'rows[].bonus_min_5y': [0, 1]
+      'rows[].pe_ttm': [-1.0e+04, 1.0e+04]
+      'rows[].pe_dppr': [-1.0e+04, 1.0e+04]
+      'rows[].roe_dppr_min_5y': [-2, 5]
+      'rows[].roe_dppr_ttm': [-2, 5]
+      'rows[].dppr_ttm': [-1.0e+12, 1.0e+12]
+      'rows[].rank': [0, 1.0e+5]
     example: 'income.rating_rows(20, "strong", "industry.S48", 0.04, true)'
     notes: ['排序 = 股息分(0.6×TTM+0.4×近3年最低) 降序，过资格门块在前、未过块沉底',
             'memo 直读零冷算（全市场评分循环在 cron 物化侧，分 5 片防 fuel 顶）']
@@ -255,6 +276,9 @@ functions:
                 - {name: total_return, type: float64, cn: 总收益（hfq，含分红再投；小数）, optional: true}
                 - {name: price_return, type: float64, cn: 价格收益（nr；小数）, optional: true}
                 - {name: dividend_return, type: float64, cn: 股息贡献（差值口径；小数）, optional: true}
+                - {name: close_start, type: float64, cn: 期初收盘价（nr，元）, optional: true}
+                - {name: close_end, type: float64, cn: 期末收盘价（nr，元）, optional: true}
+                - {name: span_years, type: float64, cn: 实际跨度（年）, optional: true}
                 - {name: cagr_total, type: float64, cn: 总收益年化, optional: true}
                 - {name: cagr_price, type: float64, cn: 价格收益年化, optional: true}
                 - {name: cagr_dividend, type: float64, cn: 股息贡献年化, optional: true}
@@ -285,6 +309,16 @@ functions:
     ranges:
       'items[].total_return': [-1, 50]
       'items[].dividend_return': [-0.5, 10]
+      # 2c 扩（2026-12-17 审计）：年化族 [-1,5]（十年十倍年化 25.9% 量级，
+      # 妖股极值带）；价格收益 nr ≤ 翻倍股极值带；跨度/年限为年数
+      'items[].price_return': [-1, 50]
+      'items[].cagr_total': [-1, 5]
+      'items[].cagr_price': [-1, 5]
+      'items[].cagr_dividend': [-1, 5]
+      'items[].span_years': [0, 100]
+      'items[].years': [0, 100]
+      'items[].close_start': [0, 1.0e+06]
+      'items[].close_end': [0, 1.0e+06]
     example: 'income.decomp(ARR{"600900", "601088"}, 10)'
     notes: ['全部小数；股息贡献 = hfq 后复权 − nr 不复权（差值口径，含再投效应）',
             'monthly 行带 close_nr/close_hfq/yield_ttm 供阈值触达判定']
@@ -348,7 +382,26 @@ functions:
                 - {name: div_pct, type: float64, cn: 股息贡献（小数）}
                 - {name: total_pct, type: float64, cn: 总收益（小数）}
     # 键位双源：上游 decomp_one 成功 payload 显式字面量（decomp.xs:204-222 十八键）
-    # + 失败分支（ok/schema/code/years/reason）    example: 'income.decomp_one("600900", 10)'
+    # + 失败分支（ok/schema/code/years/reason）
+    # 量级界（2026-12-17 审计 2c）：复权价界同 close 族（hfq 茅台 1.6e4 实测，
+    # 界 1e6）；累计收益 ≤ 翻倍带 50；TTM 股息率 [0,1]
+    ranges:
+      close_start: [0, 1.0e+06]
+      close_end: [0, 1.0e+06]
+      price_return: [-1, 50]
+      dividend_return: [-0.5, 10]
+      total_return: [-1, 50]
+      cagr_total: [-1, 5]
+      cagr_price: [-1, 5]
+      cagr_dividend: [-1, 5]
+      span_years: [0, 100]
+      years: [0, 100]
+      'monthly[].close_nr': [0, 1.0e+06]
+      'monthly[].close_hfq': [0, 1.0e+06]
+      'monthly[].yield_ttm': [0, 1]
+      'monthly[].cum_price': [0, 50]
+      'monthly[].cum_total': [0, 50]
+    example: 'income.decomp_one("600900", 10)'
   # ---- L1：评分原语（组合层/诊断解释的构件，公开只读）----
   - name: income.dividend_score
     cn: 股息分 = 0.6×TTM 股息率 + 0.4×近 3 年最低（缺项重归一，双缺 nil）
@@ -477,6 +530,32 @@ functions:
           - {name: hint, type: string, cn: 处置提示, optional: true}
     # 键位双源：上游 _rating_select 显式 MAP（query.xs:148-221）+ _rating_row_out 行
     # 字面量（:27-73）；COLD_CACHE 分支 error/message/hint 已按 optional 并入
+    # 量级界（2026-12-17 审计 2c）：与 rating_rows 同行合同对齐
+    ranges:
+      'rows[].yield_ttm': [0, 0.5]
+      'rows[].score.total': [0, 100]
+      'rows[].dividend_score': [0, 0.5]
+      'rows[].payout': [0, 20]
+      'rows[].pe_pct_5y': [0, 1]
+      'rows[].yield_pct_3y': [0, 1]
+      'rows[].mv': [0, 1.0e+13]
+      'rows[].amount': [0, 1.0e+11]
+      'rows[].yield_lyr': [0, 1]
+      'rows[].min_3y': [0, 1]
+      'rows[].min_5y': [0, 1]
+      'rows[].min_10y': [0, 1]
+      'rows[].avg_3y': [0, 1]
+      'rows[].avg_5y': [0, 1]
+      'rows[].avg_10y': [0, 1]
+      'rows[].floor_yield': [-0.5, 1]
+      'rows[].bonus_min_5y': [0, 1]
+      'rows[].pe_ttm': [-1.0e+04, 1.0e+04]
+      'rows[].pe_dppr': [-1.0e+04, 1.0e+04]
+      'rows[].roe_dppr_min_5y': [-2, 5]
+      'rows[].roe_dppr_ttm': [-2, 5]
+      'rows[].dppr_ttm': [-1.0e+12, 1.0e+12]
+      'rows[].rank': [0, 1.0e+5]
+      universe: [0, 1.0e+5]
     example: 'income.rating_all("", "", nil, true)'
     notes: ['供整表浏览场景（web 收息佬）；SDK 常规取数请用 rating_rows 限流',
             '全量 append 成本显著高于 rating_rows（后者够数即停），别在大批量循环里反复调']

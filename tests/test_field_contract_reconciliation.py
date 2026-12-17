@@ -89,7 +89,11 @@ POLYMORPHIC_BRANCH_FIELDS: dict[str, frozenset[str]] = {
 # 2026-12-04：cbond.history premiumRatio 补 units/ranges 守护时同步把 shape
 # 改 optional: true——当日未 seal 行（K 线腿补齐行）该字段合法为 null，
 # 「有 range=必填」审计按 shape optional 自动豁免，白名单保持销账。
-REQUIRED_FIELD_WHITELIST = {}
+REQUIRED_FIELD_WHITELIST = {
+    # sw.valuation pe_dppr（扣非市盈率）稀疏列：亏损/缺扣非数据的行业行缺值
+    # （live 实测 42/50 行有值；罐头样本部分行 null）——量级界仍对有值行守护
+    "sw.valuation": ["pe_dppr"],
+}
 
 
 def _entries():

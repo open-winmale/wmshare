@@ -260,6 +260,15 @@ functions:
       limit_up: [0, 5000]
       limit_down: [0, 5000]
       broken_limit_up: [0, 5000]
+      # 板块拆分涨跌停家数（2026-12-17 审计 2c）：同族同界
+      limit_up_main: [0, 5000]
+      limit_up_st: [0, 5000]
+      limit_up_chinext: [0, 5000]
+      limit_up_star: [0, 5000]
+      limit_up_bse: [0, 5000]
+      limit_down_main: [0, 5000]
+      limit_down_st: [0, 5000]
+      limit_down_chinext: [0, 5000]
       seal_rate: [0, 1]
       streak_up: [0, 5000]
       max_streak: [0, 100]
@@ -402,6 +411,9 @@ functions:
       window_high: [0, 1.0e+4]
       window_low: [0, 1.0e+4]
       pct_to_high: [-1, 1]
+      # 分页回显（2026-12-17 审计 2c）：page 无上界语义、size 1~100 合同
+      page: [0, 1.0e+6]
+      size: [0, 1.0e+3]
     returns:
       desc: MAP · 分页信封（ok/as_of/total/page/size/pages/rows；rows 为当页个股行表）
       shape:

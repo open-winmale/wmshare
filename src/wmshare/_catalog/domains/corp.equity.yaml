@@ -34,7 +34,7 @@ notes:
     sampling 如 Q4）'
 functions:
   # ---- 股东 ----
-  - {name: equity.query_holder10, cn: 最新一期十大流通股东, layer: L0, normalize_with: equity.fmt_holder10, ranges: {hold_num_ratio: [0, 1]}, notes: ['2026-11-29 起为流通口径（上游流通股东报告全史回补）：榜单=流通股东前十、hold_num_ratio=占流通股本比例（小数）；限售控股股东不入榜；出参键不变', '仅 A 股：非 cn 客户端调用返回空表 + market_note（不发请求、不计 EC）；港股没有「十大流通股东」同口径数据，主要股东权益披露用 cli.intl.query_shareholders']}
+  - {name: equity.query_holder10, cn: 最新一期十大流通股东, layer: L0, normalize_with: equity.fmt_holder10, ranges: {hold_num_ratio: [0, 1], hold_num: [0, 1.0e+12]}, notes: ['2026-11-29 起为流通口径（上游流通股东报告全史回补）：榜单=流通股东前十、hold_num_ratio=占流通股本比例（小数）；限售控股股东不入榜；出参键不变', '仅 A 股：非 cn 客户端调用返回空表 + market_note（不发请求、不计 EC）；港股没有「十大流通股东」同口径数据，主要股东权益披露用 cli.intl.query_shareholders']}
   - name: equity.query_holder10_history
     cn: 十大流通股东多期历史
     kind: raw
@@ -86,7 +86,8 @@ functions:
       - 'HOLD_NUM_CHANGE / HOLD_RATIO_QOQ 源为字符串（"不变"/"新进"/数字串）；非数字一律 null，不补 0'
       - 'hold_ratio 源 HOLD_NUM_RATIO 已是小数；缺失回退 HOLD_RATIO（百分数点值）/100；>1 的脏行按缺失'
       - '成本与期数线性相关：3 期≈8.2k、12 期≈43k、48 期≈345k EC（2026-12-07 页面头实测快照，实施当天重测）'
-  - {name: equity.query_holdernum, cn: 最新股东户数, layer: L0, normalize_with: equity.fmt_holdernum, ranges: {hold_ratio_total: [0, 1], freehold_ratio_total: [0, 1], total_num_ratio: [-1, 1], avg_freeshares_ratio: [-1, 1], avg_hold_amt: [0, 1.0e+09], avg_free_shares: [0, 1.0e+10]}, notes: [total_num_ratio 为股东户数环比变化率，可为负（户数减少），下界取 -1；原下界 0 会让默认调用抛 DataError]}
+  # 2c 扩（2026-12-17 审计）：holder_total_num 户数 / price 最新价（茅台 1258 元实测）
+  - {name: equity.query_holdernum, cn: 最新股东户数, layer: L0, normalize_with: equity.fmt_holdernum, ranges: {hold_ratio_total: [0, 1], freehold_ratio_total: [0, 1], total_num_ratio: [-1, 1], avg_freeshares_ratio: [-1, 1], avg_hold_amt: [0, 1.0e+09], avg_free_shares: [0, 1.0e+10], holder_total_num: [0, 1.0e+10], price: [0, 1.0e+06]}, notes: [total_num_ratio 为股东户数环比变化率，可为负（户数减少），下界取 -1；原下界 0 会让默认调用抛 DataError]}
   - name: equity.query_holdernum_history
     cn: 股东户数历史序列
     kind: raw
@@ -137,7 +138,10 @@ functions:
     cn: 公司质押比例
     layer: L0
     normalize_with: equity.fmt_pledge_summary
-    ranges: {pledge_ratio: [0, 1]}
+    # 量级界（2026-12-17 审计 2c）：质押股数 ≤ 总股本（界 1e12 同 fund.valuation
+    # share 界）；质押市值 ≤ 总市值（1e13 同 mv 界）；笔数为单票计数
+    ranges: {pledge_ratio: [0, 1], pledge_shares: [0, 1.0e+12], pledge_market_cap: [0, 1.0e+13],
+             pledge_deal_num: [0, 1.0e+5], unlimited_pledge_shares: [0, 1.0e+12], limited_pledge_shares: [0, 1.0e+12]}
     returns:
       desc: ARR · 公司质押汇总行
       shape:
@@ -158,12 +162,15 @@ functions:
             - {name: pledge_deal_num, type: int, cn: 质押笔数, optional: true}
             - {name: unlimited_pledge_shares, type: float64, cn: 无限售条件质押股数（股）, optional: true}
             - {name: limited_pledge_shares, type: float64, cn: 限售条件质押股数（股）, optional: true}
-  - {name: equity.query_pledge_market, cn: 市场整体质押, layer: L0, normalize_with: equity.fmt_pledge_market, ranges: {pledge_ratio_total: [0, 1], csi300_chg: [-1, 1], pledge_market_value: [0, 1.0e+14], total_pledged_shares: [0, 1.0e+13]}}
+  - {name: equity.query_pledge_market, cn: 市场整体质押, layer: L0, normalize_with: equity.fmt_pledge_market, ranges: {pledge_ratio_total: [0, 1], csi300_chg: [-1, 1], pledge_market_value: [0, 1.0e+14], total_pledged_shares: [0, 1.0e+13], csi300: [0, 1.0e+4], pledge_company_num: [0, 1.0e+4], pledge_deal_num: [0, 1.0e+5]}}  # 2c 扩（2026-12-17 审计）：点位/家数/笔数（2026-12-08 生产实测界）
   - name: equity.query_pledge_industry
     cn: 行业质押比例
     layer: L0
     normalize_with: equity.fmt_pledge_industry
-    ranges: {avg_pledge_ratio: [0, 1]}
+    # 量级界（2026-12-17 审计 2c）：行业级聚合（实测总市值 3.6e10，界留
+    # 全市场级余量）；家数/笔数为行业计数
+    ranges: {avg_pledge_ratio: [0, 1], company_num: [0, 1.0e+4], pledge_deal_num: [0, 1.0e+5],
+             total_pledge_shares: [0, 1.0e+12], total_pledge_market_cap: [0, 1.0e+12]}
     returns:
       desc: ARR · 行业质押汇总行
       shape:
@@ -186,6 +193,11 @@ functions:
     layer: L0
     field_units: {warning1_rate: 小数, warning2_rate: 小数, warning3_rate: 小数}
     normalize_with: equity.fmt_pledge_org
+    # 量级界（2026-12-17 审计 2c）：三档预警占比恒 0~1；家数/笔数为计数。
+    # pledge_num 不设界：cn 称「质押笔数」但实测 4.7e8~1.8e9 量级（LIMITS §6
+    # 数据口径存疑——笔数不可能上亿，疑为股数/金额误标），界会固化可疑口径
+    ranges: {warning1_rate: [0, 1], warning2_rate: [0, 1], warning3_rate: [0, 1],
+             company_num: [0, 1.0e+4], deal_num: [0, 1.0e+5]}
     returns:
       desc: ARR · 质押机构行
       shape:
@@ -221,8 +233,10 @@ functions:
     layer: L0
     normalize_with: equity.fmt_institution_detail
     units: {total_shares_ratio: percent, free_shares_ratio: percent, netvalue_ratio: percent}
-    ranges: {total_shares_ratio: [0, 1], free_shares_ratio: [0, 1], netvalue_ratio: [0, 1]}  # netvalue_ratio 源为百分数字符串（"1.33"=1.33%，仅基金行），SDK 归一小数；公募双十红线单票≤0.1，上界 1 防 ×100 未换算
-  - {name: equity.query_institution_summary, cn: 机构持仓占比, layer: L0, normalize_with: equity.fmt_institution_summary, units: {all_shares_ratio: percent}, ranges: {all_shares_ratio: [0, 1], total_shares_ratio: [0, 1], change_ratio: [-1, 1]}}
+    # 2c 扩（2026-12-17 审计）：持股数 ≤ 总股本（1e12）、持股市值 ≤ 总市值（1e13）
+    ranges: {total_shares_ratio: [0, 1], free_shares_ratio: [0, 1], netvalue_ratio: [0, 1],
+             total_shares: [0, 1.0e+12], hold_value: [0, 5.0e+12]}  # netvalue_ratio 源为百分数字符串（"1.33"=1.33%，仅基金行），SDK 归一小数；公募双十红线单票≤0.1，上界 1 防 ×100 未换算
+  - {name: equity.query_institution_summary, cn: 机构持仓占比, layer: L0, normalize_with: equity.fmt_institution_summary, units: {all_shares_ratio: percent}, ranges: {all_shares_ratio: [0, 1], total_shares_ratio: [0, 1], change_ratio: [-1, 1], org_num: [0, 1.0e+4]}}  # org_num 机构家数（2026-12-17 审计 2c）
   - name: equity.query_hgt
     cn: 沪港通持股（互联互通/北向资金持股）
     layer: L0
@@ -234,7 +248,7 @@ functions:
     boundary: "沪股通/深股通**合计**口径的个股持股行（持股数/市值/占比变动）；add_shares_pct 为百分数、free/total_shares_ratio 为小数（目录 units 逐字段声明）。全机构口径用 query_institution_detail；国家队用 query_national_team。"
     normalize_with: equity.fmt_hgt
     units: {add_shares_pct: percent}
-    ranges: {add_shares_pct: [-1, 50], free_shares_ratio: [0, 20], total_shares_ratio: [0, 20]}  # 实测（2026-10-30，600519）：add_shares_pct -0.85~+10.34（变动比例，减持为负、增持可超 100%）；free/total_shares_ratio 0~2.07（上游股本基数口径偏小，占比可 >100%）——原 [0,1]/[0,1] 误拦正常数据，上界仍可拦 ×100 未换算
+    ranges: {add_shares_pct: [-1, 50], free_shares_ratio: [0, 20], total_shares_ratio: [0, 20], hold_shares: [0, 1.0e+12], hold_market_cap: [0, 1.0e+13], add_market_cap: [-1.0e+12, 1.0e+12]}  # 2c 扩（2026-12-17 审计）：持股数 ≤ 流通股本、市值 ≤ 总市值带；add_market_cap 净减持日为负（罐头样本 -1.4e6 实证，下界对称放负）  # 实测（2026-10-30，600519）：add_shares_pct -0.85~+10.34（变动比例，减持为负、增持可超 100%）；free/total_shares_ratio 0~2.07（上游股本基数口径偏小，占比可 >100%）——原 [0,1]/[0,1] 误拦正常数据，上界仍可拦 ×100 未换算
     returns:
       desc: ARR · 沪港通持股行（含数据日 trade_date）
       shape:
@@ -344,6 +358,11 @@ functions:
     cn: 回购方案全览
     layer: L0
     normalize_with: equity.fmt_buyback_plan
+    # 量级界（2026-12-17 审计 2c）：价格界同域 close [0,1e6]（茅台回购价上限
+    # 1864 实测）；金额界同域 buyback.snapshot [0,1e12]；数量界 ≤ 总股本 1e12
+    ranges: {price_cap: [0, 1.0e+06], price_lower: [0, 1.0e+06],
+             amount_limit: [0, 1.0e+12], amount_lower: [0, 1.0e+12],
+             num_cap: [0, 1.0e+12], num_lower: [0, 1.0e+12]}
     notes: ['仅 A 股有方案面；港股标的返回空表（港股回购数据走 cli.equity.buyback_snapshot 的 exec_* 口径）']
     returns:
       desc: ARR · 回购方案行
@@ -403,11 +422,13 @@ functions:
         （原币直加不换汇率）；注销式口径仅 CN（方案目的字段仅外部行情源提供）
       - 依赖 sys/buyback 库（sys/init 预载）；窗口=滚动 365 天事件窗，命名 _1Y 对齐
         HAS_BUYBACK_*M 惯例，TTM 保留给财报报告期口径
-  - {name: equity.query_reorg, cn: 并购重组, layer: L0, normalize_with: equity.fmt_reorg, units: {transfer_ratio: percent}, ranges: {transfer_ratio: [0, 1]}}
+  - {name: equity.query_reorg, cn: 并购重组, layer: L0, normalize_with: equity.fmt_reorg, units: {transfer_ratio: percent}, ranges: {transfer_ratio: [0, 1], deal_amount: [0, 1.0e+12]}}  # deal_amount 交易金额界（2026-12-17 审计 2c；巨型合并极值带 ≤1e12）
   - name: equity.query_related_trade
     cn: 关联交易
     layer: L0
     normalize_with: equity.fmt_related_trade
+    # 交易金额界（2026-12-17 审计 2c）：单笔关联交易实测 ≤2.5e9，界同 reorg 族
+    ranges: {trade_amt: [0, 1.0e+12]}
     returns:
       desc: ARR · 关联交易行
       shape:
@@ -432,7 +453,7 @@ functions:
     layer: L0
     normalize_with: equity.fmt_concert
     units: {hold_ratio: percent}
-    ranges: {hold_ratio: [0, 1]}
+    ranges: {hold_ratio: [0, 1], hold_shares: [0, 1.0e+12]}  # hold_shares 一致行动人持股数（2026-12-17 审计 2c）
     returns:
       desc: ARR · 一致行动人行
       shape:
@@ -529,7 +550,7 @@ functions:
     # 自动路由 CN/HK/US，域级 markets:[cn] 是唯一误拦——函数级覆盖放开港美。
     markets: [cn, hk, us]
     normalize_with: equity.fmt_executives
-    ranges: {salary: [0, 1.0e+8], hold_num: [0, 1.0e+10], hold_ratio: [0, 1], hold_market_cap: [0, 1.0e+15], rank_code: [0, 10000], age: [0, 120]}
+    ranges: {salary: [0, 1.0e+8], hold_num: [0, 1.0e+10], hold_ratio: [0, 1], hold_market_cap: [0, 1.0e+15], rank_code: [0, 10000], age: [0, 120], birth_year: [1930, 2010]}  # birth_year（2026-12-17 审计 2c）拦年份解析错
     notes:
       - '市场口径：CN=董监高（沪深披露）；HK=董事及最高行政人员（披露易权益披露镜像，口径略窄于 A 股「董监高」）；US=SEC 申报口径'
       - '港股字段差异（2026-12-04 实测 00700）：person_name/position/salary/high_degree/age/birth_year 齐全；nationality 与 hold_num 在 hk 源缺失（返空，不是 0）'
@@ -566,7 +587,7 @@ functions:
             - {name: industry, type: string, cn: 二级行业, optional: true}
             - {name: report_date, type: string, cn: 记录报告日, optional: true}
             - {name: resume, type: string, cn: 简历, optional: true}
-  - {name: equity.query_exec_change, cn: 高管增减持最新, layer: L0, normalize_with: equity.fmt_exec_change}
+  - {name: equity.query_exec_change, cn: 高管增减持最新, layer: L0, normalize_with: equity.fmt_exec_change, ranges: {average_price: [0, 1.0e+06], change_num: [-1.0e+12, 1.0e+12]}}  # 均价/变动股数界（2026-12-17 审计 2c；减持为负）
   - {name: equity.query_exec_change_at, cn: 指定报告期增减持, layer: L1, normalize_with: equity.fmt_exec_change}
   - name: equity.query_exec_change_history
     cn: 高管逐笔增减持历史
@@ -725,6 +746,10 @@ functions:
             - {name: notice_date, type: string, cn: 公告日 YYYY-MM-DD, optional: true}
             - {name: build_period, type: float64, cn: 建设周期(年), optional: true}
             - {name: recovery_period, type: float64, cn: 投资回收期(年), optional: true}
+    # 量级界（2026-12-17 审计 2c）：募投金额 ≤ 全公司募资极值（ giants ~1e11，
+    # 界 1e12）；建设/回收周期为年数
+    ranges: {plan_invest: [0, 1.0e+12], actual_invest: [0, 1.0e+12],
+             build_period: [0, 100], recovery_period: [0, 100]}
     example: 'equity.query_raise_projects("600519", 100)'
     notes:
       - '金额源已是元（600519 PLAN_INVEST_AMT=1.993e8=1.993 亿实测）；空态返空表'
@@ -759,6 +784,12 @@ functions:
             - {name: net_profit, type: float64, cn: 公司净利润(元), optional: true}
             - {name: net_profit_yoy, type: float64, cn: 净利润同比(小数), optional: true}
             - {name: asset_ratio, type: float64, cn: 期末账面占总资产比(小数), optional: true}
+    # 量级界（2026-12-17 审计 2c）：账面价值 ≤ 总资产量级（界 1e13 同 float_mv）；
+    # 净利可负 ±1e12；同比小数界拦 ×100（扭亏极值带 ≤5000%）；家数为计数。
+    # profit_total 不设界：实测 1.7e4~1.8e4 与「损益合计(元)」语义差 6 个数量级
+    # （LIMITS §6 口径存疑——疑为万元或仅少数权益行），界会固化可疑口径
+    ranges: {asset_ratio: [0, 1], book_value: [0, 1.0e+13], net_profit: [-1.0e+12, 1.0e+12],
+             net_profit_yoy: [-1, 50], hold_companies: [0, 1.0e+4]}
     example: 'equity.query_lt_equity("600519", 10)'
     notes:
       - 'asset_ratio 源 ZB 小数口径已对拍（中国建筑 2026H1：3427.3 亿/36773 亿≈9.3%=0.0932）'
@@ -838,6 +869,12 @@ functions:
             - {name: profit_yoy, type: float64, cn: 损益同比(小数), optional: true}
             - {name: net_profit, type: float64, cn: 公司净利润(元), optional: true}
             - {name: net_profit_yoy, type: float64, cn: 净利润同比(小数), optional: true}
+    # 量级界（2026-12-17 审计 2c）：投资价值 ≤ 总资产量级（界 1e13）；损益/净利
+    # 可负 ±1e12；同比小数 [-1,50]；证券数为计数。profit_total 与 lt_equity 同源
+    # 口径存疑不设界（LIMITS §6）
+    ranges: {asset_ratio: [0, 1], market_value: [0, 1.0e+13], profit: [-1.0e+12, 1.0e+12],
+             net_profit: [-1.0e+12, 1.0e+12], net_profit_yoy: [-1, 50],
+             profit_yoy: [-1, 50], securities_count: [0, 1.0e+4]}
     example: 'equity.query_securities("000333", 10)'
     notes:
       - 'asset_ratio 源 ZQTZBL 小数口径已对拍（中国建筑/美的 2026H1：投资价值/总资产=ZQTZBL 全等）'

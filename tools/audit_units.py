@@ -133,6 +133,68 @@ MONEY_NAME_HINTS = ("amt", "amount", "balance", "total", "salary", "deal", "prof
 MATRIX_FIELD_EXEMPTS: dict[tuple[str, str], str] = {
     ("kline.query_last", "hold_ratio_cn"):
         "raw-only 豁免（d05b695：fmt 层已剥离、门面合同无此字段，不补声明以免悬空）",
+    ("kline.query_last", "turnover_rate"):
+        "raw-only 豁免：store.latest 原行附带列，合同 shape（9 键）无此字段；"
+        "同口径换手率界已在 fund.valuation turnover_rate [0,2] 声明",
+    ("kline.query_last_live", "mv_free"):
+        "raw-only 豁免：快照行附带列，inventory shape（10 键）无此字段；"
+        "同口径总市值界同域 snapshot.mv [0,1e13] 已声明",
+    ("kline.query_last_live", "turnover_rate"):
+        "raw-only 豁免：同 query_last.turnover_rate（shape 无此字段）",
+    ("sw.valuation", "mv"):
+        "raw-only 豁免：上游原键 mv 经 fmt 投影为 market_value（shape 键）且已有界 "
+        "[0,1e14]；raw 键不在合同 shape，补声明会悬空（drift WARN）",
+    # cbond 盘中 overlay 条件列（bondPercent 仅 live 命中、正股五键仅实时盘有值）：
+    # 76 键合同不含这些条件列，补声明悬空；同键量级界已在 board 面声明
+    ("cbond.latest_quotes", "bondPercent"): "盘中 overlay 条件列，界见 cbond.board",
+    ("cbond.latest_quotes", "stockDiv"): "实时正股 overlay 条件列，界见 cbond.board",
+    ("cbond.latest_quotes", "stockMv"): "实时正股 overlay 条件列，界见 cbond.board",
+    ("cbond.latest_quotes", "stockPb"): "实时正股 overlay 条件列，界见 cbond.board",
+    ("cbond.latest_quotes", "stockPe"): "实时正股 overlay 条件列，界见 cbond.board",
+    ("cbond.of_stock", "bondPercent"): "盘中 overlay 条件列，界见 cbond.board",
+    ("cbond.of_stock", "stockDiv"): "实时正股 overlay 条件列，界见 cbond.board",
+    ("cbond.of_stock", "stockMv"): "实时正股 overlay 条件列，界见 cbond.board",
+    ("cbond.of_stock", "stockPb"): "实时正股 overlay 条件列，界见 cbond.board",
+    ("cbond.of_stock", "stockPe"): "实时正股 overlay 条件列，界见 cbond.board",
+    # rptdom 源生键（revenue/gross_margin/pct 等）随 domain 不同逐域变化，
+    # 合同「不逐键枚举」（segments.collection boundary 已声明）；清洗口径列
+    # tr/cost/ratio 已有界
+    ("segments.collection", "pct"): "rptdom 源生键（不逐键枚举纪律），界见 rows[].ratio",
+    ("segments.collection", "revenue"): "rptdom 源生键（不逐键枚举纪律），界见 rows[].tr",
+    # workout.board deals[] 为要约条款行（43 行缓存实测合同稳定），但 catalog
+    # shape 只信封级声明（as_of/deals/quotes）；行字段合同批次另行收编
+    ("workout.board", "exchangeRatio"): "deals[] 行字段未逐键枚举（信封级 shape）",
+    ("workout.board", "cashOption"): "deals[] 行字段未逐键枚举（信封级 shape）",
+    ("workout.board", "offerPrice"): "deals[] 行字段未逐键枚举（信封级 shape）",
+    # store.latest / 快照原行附随列（合同 9/10 键外）：口径同 hold_ratio_cn
+    ("kline.query_last", "chg"): "raw 附随列（store.latest 原行，合同 shape 无）",
+    ("kline.query_last", "annual"): "raw 附随列（store.latest 原行，合同 shape 无）",
+    ("kline.query_last", "hold_volume_cn"): "raw 附随列（store.latest 原行，合同 shape 无）",
+    ("kline.query_last", "midx"): "raw 附随列（store.latest 原行，合同 shape 无）",
+    ("kline.query_last", "samplingTs"): "raw 附随列（Unix 秒时间戳，合同 shape 无）",
+    ("kline.query_last", "samplingType"): "raw 附随列（采样档位码，合同 shape 无）",
+    ("kline.query_last", "timestamp"): "raw 附随列（Unix 毫秒时间戳，合同 shape 无）",
+    ("kline.query_last_live", "amplitude"): "raw 附随列（振幅，合同 shape 无）",
+    ("kline.query_last_live", "change"): "raw 附随列（涨跌额，合同 shape 无）",
+    ("kline.trades_today", "price"):
+        "raw 键 price 经门面投影为 last_price（shape 键已有界）；raw 键补声明悬空",
+    # 分红日历 events 行的清洗层透传原键（合同只声明五日期键，其余透传）
+    ("income.calendar_events", "dps"): "清洗层透传原键（每股分红，元/股）",
+    ("income.calendar_events", "transfer"): "清洗层透传原键（送转比例）",
+    # 长表形态：ranges 按 field 值作用（units.py 长表双键自限，pe_ttm 等 10 字段
+    # 均有界），value 列本身量纲随 field，不设标量界
+    ("valuation.daily_basic", "value"): "长表值列（量纲随 field；ranges 按 field 名作用）",
+    ("valuation.daily_basic_multi", "value"): "长表值列（量纲随 field；ranges 按 field 名作用）",
+    # 宏观原披露口径多量纲（cn 已注明），通用界无意义
+    ("macro.calendar", "actual"): "宏观值原披露口径多量纲（cn 已注明）",
+    ("macro.calendar", "previous"): "宏观值原披露口径多量纲（cn 已注明）",
+    ("macro.query", "value"): "宏观值随指标量纲（GDP 万亿级~利率小数）",
+    # segments rptdom 源生成本键（direct_* 等，同 pct/revenue 纪律）
+    ("segments.collection", "direct_labor"): "rptdom 源生键（不逐键枚举纪律）",
+    ("segments.collection", "direct_material"): "rptdom 源生键（不逐键枚举纪律）",
+    ("segments.collection", "fuel_power"): "rptdom 源生键（不逐键枚举纪律）",
+    ("segments.collection", "manufacturing_overhead"): "rptdom 源生键（不逐键枚举纪律）",
+    ("segments.collection", "yoy"): "rptdom 源生键（不逐键枚举纪律）",
 }
 
 
@@ -214,11 +276,18 @@ def _flatten_rows(result: object) -> tuple[str, list[dict]]:
 
 
 def _field_cn_hints(fn: dict) -> dict[str, str]:
-    """从 returns_shape 抽 字段→中文描述（inventory cn 常带“百分数/万/亿”线索）。"""
+    """从 returns_shape 抽 字段→中文描述（inventory cn 常带“百分数/万/亿”线索）。
+
+    array 形态在 items.fields、object 信封形态直接在 shape.fields——此前只读
+    items 分支，object 面（moneyflow.snapshot 的 sm_net「（元）」等）hints 全空，
+    两说分支拿不到 cn 单位证据。
+    """
     hints: dict[str, str] = {}
     shape = (fn.get("returns_shape") or {})
     items = shape.get("items") if isinstance(shape, dict) else None
     fields = (items or {}).get("fields") if isinstance(items, dict) else None
+    if fields is None and isinstance(shape, dict):
+        fields = shape.get("fields")
     for f in fields or []:
         if isinstance(f, dict) and f.get("name"):
             hints[str(f["name"])] = str(f.get("cn") or "")
@@ -265,14 +334,18 @@ def _classify_field(field: str, nums: list[float], token: str | None,
             return _range_verdict()
         return "DECIMAL-RAW", f"金额量级 ≈ 元（{_stats(nums)}）"
 
-    # 数量口径抢占（2026-12-17）：cn 明示股/手/份而字段名含 money 词根时，词根是
+    # 数量口径抢占（2026-12-17）：cn 明示数量单位而字段名含 money 词根时，词根是
     # 子串误命中（loan_sell_vol 的 "sell" 曾被打成「万/元两说」）——按数量口径走
     # 未声明/界内判定，不做金额两说存疑。显式换算声明（percent/lot）与比例语义
     # （*_ratio、占比/比例）优先于本分支：后者保留 FIX-PERCENT/WRONG-DECL 检测
+    _QTY_UNITS = ("股", "手", "份", "人", "户", "只", "家", "笔", "次", "条", "点")
+    _QTY_COMPOUND = ("年度", "年份", "出生年", "财政年", "预测年")
+    _qty_cn = any(w in cn_hint for w in _QTY_UNITS) \
+        or any(w in cn_hint for w in _QTY_COMPOUND)
     if token not in ("percent", "lot") and not ratio_named \
             and "占比" not in cn_hint and "比例" not in cn_hint \
-            and (("股" in cn_hint or "手" in cn_hint or "份" in cn_hint)
-                 and "元" not in cn_hint and "额" not in cn_hint):
+            and (_qty_cn or (("股" in cn_hint or "手" in cn_hint or "份" in cn_hint)
+                             and "元" not in cn_hint and "额" not in cn_hint)):
         if rng is not None:
             return _range_verdict()
         return "RAW-NOTED", f"未声明（{_stats(nums)}；cn 明示数量口径）"
@@ -308,9 +381,11 @@ def _classify_field(field: str, nums: list[float], token: str | None,
         if abs(med) >= 1e6:
             return "DECIMAL-RAW", f"金额量级 ≈ 元（{_stats(nums)}）"
         if 1e2 <= abs(med) < 1e6:
-            # cn 明示「元」+ 界已声明 = 定性完成（收盘价 1374 这类价签误报）；
-            # cn 未明示币值口径的仍留人工定性（LIMITS §6 缺口路线）
-            if rng is not None and "元" in cn_hint:
+            # cn 明示任意单位词（元/百万/亿/万/币/价）+ 界已声明 = 定性完成：
+            # 两说启发式只在 cn 无单位证据时才有意义（收盘价 1374 元、目标价
+            # 600 港元、纯利百万披露币都是 cn 已定口径的价签误报）；cn 未明示
+            # 币值口径的仍留人工定性（LIMITS §6 缺口路线）
+            if rng is not None and any(w in cn_hint for w in ("元", "百万", "亿", "万", "币", "价")):
                 return _range_verdict()
             return "RAW-NOTED", f"金额量级可疑（{_stats(nums)}）——万/元两说，需人工判定"
     if rng is not None:  # 量级界已声明：无换算语义的数值字段以界内一致性收口
@@ -440,6 +515,13 @@ def run_matrix(cli: wmshare.Client, rep: Report, only: str | None, refresh: bool
                              f"| {cn_hint} | SKIP |")
                 continue
             rng = (fn.get("ranges") or {}).get(col)
+            if rng is None:
+                # 路径式守卫键（rows[].yield_ttm 等）按叶子名对位（与 drift 同规则）：
+                # 信封组合面的 ranges 写在嵌套行键上，矩阵逐列查表须剥路径前缀
+                for k, v in (fn.get("ranges") or {}).items():
+                    if isinstance(k, str) and k.rsplit(".", 1)[-1].replace("[]", "") == col:
+                        rng = v
+                        break
             rng = rng if isinstance(rng, list) and len(rng) == 2 else None
             verdict, why = _classify_field(col, nums, units_decl.get(col), cn_hint, rng)
             verdict_count[verdict] = verdict_count.get(verdict, 0) + 1

@@ -64,7 +64,13 @@ functions:
             - {name: source, type: string, cn: 数据来源标识, optional: true}
     example: 'forecast.yjyg_rows("688008", 8)'
     units: {np_amp_lower: percent, np_amp_upper: percent, rev_amp_lower: percent, rev_amp_upper: percent}
-    ranges: {np_amp_lower: [-100, 1000], np_amp_upper: [-100, 1000], rev_amp_lower: [-100, 1000], rev_amp_upper: [-100, 1000]}
+    # 金额界（2026-12-17 审计 2c）：预告净利可负（预亏），界 ±1e12 覆盖银行级
+    # 净利极值 3.6e11；营收非负，界覆盖单票营收极值 3.2e12（中石化）
+    ranges: {np_amp_lower: [-100, 1000], np_amp_upper: [-100, 1000], rev_amp_lower: [-100, 1000], rev_amp_upper: [-100, 1000],
+             np_lower: [-1.0e+12, 1.0e+12], np_upper: [-1.0e+12, 1.0e+12], np_preyear: [-1.0e+12, 1.0e+12],
+             rev_lower: [0, 5.0e+12], rev_upper: [0, 5.0e+12],
+             deduct_lower: [-1.0e+12, 1.0e+12], deduct_upper: [-1.0e+12, 1.0e+12],
+             revised_count: [0, 1.0e+03]}
   - name: forecast.yjyg_latest
     when_to_use:
       - "最新一期业绩预告"
@@ -102,7 +108,12 @@ functions:
           - {name: source, type: string, cn: 数据来源标识, optional: true}
     example: 'forecast.yjyg_latest("688008")'
     units: {np_amp_lower: percent, np_amp_upper: percent, rev_amp_lower: percent, rev_amp_upper: percent}
-    ranges: {np_amp_lower: [-100, 1000], np_amp_upper: [-100, 1000], rev_amp_lower: [-100, 1000], rev_amp_upper: [-100, 1000]}
+    # 金额界同 yjyg_rows（2026-12-17 审计 2c：双子面同行合同对齐）
+    ranges: {np_amp_lower: [-100, 1000], np_amp_upper: [-100, 1000], rev_amp_lower: [-100, 1000], rev_amp_upper: [-100, 1000],
+             np_lower: [-1.0e+12, 1.0e+12], np_upper: [-1.0e+12, 1.0e+12], np_preyear: [-1.0e+12, 1.0e+12],
+             rev_lower: [0, 5.0e+12], rev_upper: [0, 5.0e+12],
+             deduct_lower: [-1.0e+12, 1.0e+12], deduct_upper: [-1.0e+12, 1.0e+12],
+             revised_count: [0, 1.0e+03]}
   - name: forecast.yjkb_rows
     when_to_use:
       - "业绩快报历史序列"
@@ -137,7 +148,12 @@ functions:
             - {name: source, type: string, cn: 数据来源标识, optional: true}
     example: 'forecast.yjkb_rows("603092", 8)'
     units: {np_yoy: percent, rev_yoy: percent, roe: percent}
-    ranges: {np_yoy: [-100, 1000], rev_yoy: [-100, 1000], roe: [-2, 5]}
+    # 金额界（2026-12-17 审计 2c）：快报净利可负 ±1e12、营收 [0,5e12]；每股类
+    # eps 可负 ±1e3、bvps [0,1e5]（高价净值股极值带）
+    ranges: {np_yoy: [-100, 1000], rev_yoy: [-100, 1000], roe: [-2, 5],
+             revenue: [0, 5.0e+12], revenue_ly: [0, 5.0e+12],
+             netprofit: [-1.0e+12, 1.0e+12], netprofit_ly: [-1.0e+12, 1.0e+12],
+             basic_eps: [-1.0e+03, 1.0e+03], bvps: [0, 1.0e+05]}
   - name: forecast.yjkb_latest
     when_to_use:
       - "最新一期业绩快报"
@@ -169,7 +185,11 @@ functions:
           - {name: source, type: string, cn: 数据来源标识, optional: true}
     example: 'forecast.yjkb_latest("603092")'
     units: {np_yoy: percent, rev_yoy: percent, roe: percent}
-    ranges: {np_yoy: [-100, 1000], rev_yoy: [-100, 1000], roe: [-2, 5]}
+    # 金额界同 yjkb_rows（2026-12-17 审计 2c：双子面同行合同对齐）
+    ranges: {np_yoy: [-100, 1000], rev_yoy: [-100, 1000], roe: [-2, 5],
+             revenue: [0, 5.0e+12], revenue_ly: [0, 5.0e+12],
+             netprofit: [-1.0e+12, 1.0e+12], netprofit_ly: [-1.0e+12, 1.0e+12],
+             basic_eps: [-1.0e+03, 1.0e+03], bvps: [0, 1.0e+05]}
   - name: forecast.disclosure_rows
     when_to_use:
       - "历史财报预约披露时间（计划 vs 实际）"

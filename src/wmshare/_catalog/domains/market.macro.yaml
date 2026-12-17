@@ -76,6 +76,9 @@ functions:
                 # value 为原生观测值：裸名待 5.0 改 canonical（obs_value），
                 # 本批不新增 allowlist，故暂不列入行字段（cn 已在容器上注明）。
 
+    # annual 年份界（2026-12-17 审计 2c）拦年份解析错；value 为原生观测值
+    # 多量纲（容器 cn 已注明），不设标量界
+    ranges: {annual: [1990, 2100]}
     example: 'macro.query("$CPI", 6)'
   - name: macro.asof
     when_to_use:

@@ -29,7 +29,9 @@ functions:
     layer: L0
     field_units: {compre_rating_num: 点}
     normalize_with: estimates.fmt_maps
-    ranges: {eps1: [0, 1.0e+4], eps2: [0, 1.0e+4], eps3: [0, 1.0e+4], eps4: [0, 1.0e+4], pe1: [0, 1.0e+4], pe2: [0, 1.0e+4], pe3: [0, 1.0e+4], pe4: [0, 1.0e+4]}
+    # year* 预测年度界（2026-12-17 审计 2c）拦年份解析错（与 detail 面同款）
+    ranges: {eps1: [0, 1.0e+4], eps2: [0, 1.0e+4], eps3: [0, 1.0e+4], eps4: [0, 1.0e+4], pe1: [0, 1.0e+4], pe2: [0, 1.0e+4], pe3: [0, 1.0e+4], pe4: [0, 1.0e+4],
+             year1: [1990, 2100], year2: [1990, 2100], year3: [1990, 2100], year4: [1990, 2100]}
   - name: estimates.query_forecast_detail
     cn: 盈利预测明细
     layer: L0
@@ -40,7 +42,11 @@ functions:
     boundary: "机构披露口径；year_mark A=实际 E=预测；汇总用 query_forecast。"
     field_units: {compre_rating_num: 点}
     normalize_with: estimates.fmt_maps
-    ranges: {eps1: [0, 1.0e+4], eps2: [0, 1.0e+4], eps3: [0, 1.0e+4], eps4: [0, 1.0e+4], pe1: [0, 1.0e+4], pe2: [0, 1.0e+4], pe3: [0, 1.0e+4], pe4: [0, 1.0e+4]}
+    # 2c 扩（2026-12-17 审计）：parent_netprofit 归母净利预测可负（亏损票 E 值），
+    # 界 ±1e12 覆盖银行级极值 3.6e11；year* 预测年度界拦年份解析错
+    ranges: {eps1: [0, 1.0e+4], eps2: [0, 1.0e+4], eps3: [0, 1.0e+4], eps4: [0, 1.0e+4], pe1: [0, 1.0e+4], pe2: [0, 1.0e+4], pe3: [0, 1.0e+4], pe4: [0, 1.0e+4],
+             parent_netprofit1: [-1.0e+12, 1.0e+12], parent_netprofit2: [-1.0e+12, 1.0e+12], parent_netprofit3: [-1.0e+12, 1.0e+12], parent_netprofit4: [-1.0e+12, 1.0e+12],
+             year1: [1990, 2100], year2: [1990, 2100], year3: [1990, 2100], year4: [1990, 2100]}
   - name: estimates.query_rating
     cn: 评级统计
     layer: L0
@@ -51,6 +57,9 @@ functions:
     boundary: "窗口聚合口径；机构明细用 query_forecast_detail。"
     field_units: {compre_rating_num: 点}
     normalize_with: estimates.fmt_rating
+    # 量级界（2026-12-17 审计 2c）：综合评级数值跨 1~5/1~10/1~100 体系并存
+    # （源原样透出），界 [0,100] 全覆盖拦 ×100 以上量级错；家数为计数
+    ranges: {compre_rating_num: [0, 100], rating_buy_num: [0, 1.0e+04], rating_org_num: [0, 1.0e+04]}
   - name: estimates.query_reports
     cn: 研报列表（个股/行业/策略/宏观）
     layer: L0

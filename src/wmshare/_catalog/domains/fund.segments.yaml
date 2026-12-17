@@ -173,6 +173,13 @@ functions:
       - {name: sym, type: string, required: true}
       - {name: opts, type: object, required: false, desc: '{limit: clean 每维截断（默认 8 上限 30）, years: rptdom 多期年份 ARR（缺省最新一期）}'}
     field_units: {tr: 元, cost: 元, margin: 小数, ratio: 小数}
+    # 清洗口径列界（2026-12-17 审计 2c）：路径键作用于 rows[] 行字段（与 drift
+    # 同叶子规则）；tr/cost 界覆盖单票全公司营收极值（中石化 3.2e12）；rptdom
+    # 源生键（revenue/gross_margin 等）随 domain 变化不逐键枚举，不设标量界
+    ranges:
+      'rows[].tr': [0, 5.0e+12]
+      'rows[].cost': [0, 5.0e+12]
+      'rows[].ratio': [0, 1]
     returns:
       desc: 'MAP · {symbol, rows, sources, completeness, note}'
       shape:

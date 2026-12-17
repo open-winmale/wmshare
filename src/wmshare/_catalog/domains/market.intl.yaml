@@ -35,9 +35,9 @@ notes:
     ≤12h 陈旧无业务风险；list_date 缺失原样空串不伪造；退市票 ticker 可能与
     现役池复用（GE/FITB 同现两池），活跃态判定以 usall 为准'
 functions:
-  - {name: intl.query_ccass, cn: 港股CCASS持仓, layer: L0, markets: [hk], normalize_with: intl.fmt_ccass, units: {pct_of_issued: percent}, ranges: {pct_of_issued: [0, 1]}}
-  - {name: intl.query_shareholders, cn: 港股主要股东, layer: L0, markets: [hk], normalize_with: intl.fmt_shareholders, ranges: {total_shares_ratio: [0, 1]}}
-  - {name: intl.query_org_rating, cn: 港股机构评级, layer: L0, markets: [hk], normalize_with: intl.fmt_org_rating}
+  - {name: intl.query_ccass, cn: 港股CCASS持仓, layer: L0, markets: [hk], normalize_with: intl.fmt_ccass, units: {pct_of_issued: percent}, ranges: {pct_of_issued: [0, 1], shareholding: [0, 1.0e+12]}}  # shareholding 持股数 ≤ 总股本（2026-12-17 审计 2c）
+  - {name: intl.query_shareholders, cn: 港股主要股东, layer: L0, markets: [hk], normalize_with: intl.fmt_shareholders, ranges: {total_shares_ratio: [0, 1], total_shares: [0, 1.0e+12]}}  # 总股本（2026-12-17 审计 2c）
+  - {name: intl.query_org_rating, cn: 港股机构评级, layer: L0, markets: [hk], normalize_with: intl.fmt_org_rating, ranges: {target_price: [0, 1.0e+4], pre_target_price: [0, 1.0e+4]}}  # 目标价界（2026-12-17 审计 2c；茅台级 3e3 实测 668）
   - name: intl.hk_hold
     cn: 港股通（南向）持股
     layer: L0
@@ -71,7 +71,7 @@ functions:
       - "按财政年度看港股盈利预测汇总"
     boundary: "数据截止日 as_of=最新预测发布日（EOD 截面，非盘中实时）。"
     normalize_with: intl.fmt_profit_forecast
-    ranges: {net_profit: [-1.0e+6, 1.0e+6], eps: [-1.0e+4, 1.0e+4], dps: [0, 1.0e+4], nav: [-1.0e+4, 1.0e+4], high: [-1.0e+6, 1.0e+6], low: [-1.0e+6, 1.0e+6]}
+    ranges: {net_profit: [-1.0e+6, 1.0e+6], eps: [-1.0e+4, 1.0e+4], dps: [0, 1.0e+4], nav: [-1.0e+4, 1.0e+4], high: [-1.0e+6, 1.0e+6], low: [-1.0e+6, 1.0e+6], fiscal_year: [1990, 2100]}
     params:
       - {name: sym, type: string, required: true, desc: '港股代码（00700 / 09988）'}
       - {name: limit, type: int, required: false, default: 20, desc: 条数（按财政年度降序）}
@@ -99,7 +99,7 @@ functions:
     markets: [hk]
     normalize_with: intl.fmt_profit_forecast_detail
     field_units: {target_price: 披露币}
-    ranges: {net_profit: [-1.0e+6, 1.0e+6], eps: [-1.0e+4, 1.0e+4], dps: [0, 1.0e+4], target_price: [0, 1.0e+4]}
+    ranges: {net_profit: [-1.0e+6, 1.0e+6], eps: [-1.0e+4, 1.0e+4], dps: [0, 1.0e+4], target_price: [0, 1.0e+4], fiscal_year: [1990, 2100]}
     params:
       - {name: sym, type: string, required: true, desc: '港股代码（00700 / 09988）'}
       - {name: limit, type: int, required: false, default: 20, desc: 条数（按更新日期降序）}
@@ -111,7 +111,7 @@ functions:
     layer: L0
     markets: [hk]
     normalize_with: intl.fmt_profit_forecast_detail
-    ranges: {net_profit: [-1.0e+6, 1.0e+6], eps: [-1.0e+4, 1.0e+4], dps: [0, 1.0e+4], target_price: [0, 1.0e+4]}
+    ranges: {net_profit: [-1.0e+6, 1.0e+6], eps: [-1.0e+4, 1.0e+4], dps: [0, 1.0e+4], target_price: [0, 1.0e+4], fiscal_year: [1990, 2100]}
     params:
       - {name: sym, type: string, required: true, desc: '港股代码（00700 / 09988）'}
       - {name: fiscal_year, type: int, required: false, default: 0, desc: '财政年度过滤（0=全部，如 2026）'}
@@ -127,7 +127,9 @@ functions:
     layer: L0
     markets: [hk, us]
     normalize_with: intl.fmt_sellshort
-    ranges: {short_to_tot_rate: [0, 1], short_vol: [0, 1.0e+12], short_amt: [0, 1.0e+13], total_amt: [0, 1.0e+14]}
+    # 价界（2026-12-17 审计 2c）：股价/沽空均价（港元，cn 明示价）同 close 族界
+    ranges: {short_to_tot_rate: [0, 1], short_vol: [0, 1.0e+12], short_amt: [0, 1.0e+13], total_amt: [0, 1.0e+14],
+             cur_price: [0, 1.0e+4], short_avg_price: [0, 1.0e+4]}
     params:
       - {name: sym, type: string, required: true, desc: '港股 5 位码（00700）或美股 ticker（AAPL）'}
       - {name: limit, type: int, required: false, default: 20, desc: 条数（最新在前）}
@@ -139,7 +141,9 @@ functions:
     layer: L0
     markets: [hk]
     normalize_with: intl.fmt_hk_sellshort
-    ranges: {short_to_tot_rate: [0, 1], short_vol: [0, 1.0e+12], short_amt: [0, 1.0e+13], total_amt: [0, 1.0e+14]}
+    # 价界（2026-12-17 审计 2c）：股价/沽空均价（港元，cn 明示价）同 close 族界
+    ranges: {short_to_tot_rate: [0, 1], short_vol: [0, 1.0e+12], short_amt: [0, 1.0e+13], total_amt: [0, 1.0e+14],
+             cur_price: [0, 1.0e+4], short_avg_price: [0, 1.0e+4]}
     params:
       - {name: sym, type: string, required: true, desc: '港股 5 位码（00700 / 09988）'}
       - {name: begin, type: string, required: false, default: '', desc: '交易日期起（含，YYYY-MM-DD）'}
@@ -272,6 +276,9 @@ functions:
             - {name: value_sum, type: float64, cn: 最新季合计市值（申报原文单位）, optional: true}
             - {name: value_unit, type: string, cn: '金额单位（usd / thousands_usd）', optional: true}
             - {name: periods, type: array, cn: 报告期列表（新→旧）}
+    # 量级界（2026-12-17 审计 2c）：报告期数/持仓行数为计数；value_sum 申报原文
+    # 单位（13F 千美元惯例，实测 3e11），界拦 ×100 类错不拘申报单位
+    ranges: {period_count: [0, 1.0e+4], position_count: [0, 1.0e+5], value_sum: [0, 1.0e+15]}
     example: 'intl.holdings13f_roster()'
   - name: intl.holdings13f_holdings
     cn: 13F单季账本

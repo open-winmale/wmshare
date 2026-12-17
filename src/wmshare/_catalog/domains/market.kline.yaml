@@ -85,7 +85,9 @@ functions:
     normalize_with: kline.fmt_maps
     units: {volume: lot}
     field_units: {open: 元, high: 元, low: 元, close: 元, amount: 元, percent: 小数}
-    ranges: {percent: [-1, 30], volume: [0, 1.0e+12]}
+    # 价/额界（2026-12-17 审计 2c）：同域 query_min_bars 同行合同实测界复用
+    ranges: {percent: [-1, 30], volume: [0, 1.0e+12], close: [0, 1.0e+06], open: [0, 1.0e+06],
+             high: [0, 1.0e+06], low: [0, 1.0e+06], amount: [0, 1.0e+11]}
     checks: [volume_amount]
   - name: kline.query_bars_period
     cn: 历史 K 线（周/月周期）
@@ -142,7 +144,9 @@ functions:
     # 把 -7.6558 这类正常涨跌幅误判为量级错误（默认调用抛 DataError）。
     units: {volume: lot, percent: percent}
     field_units: {open: 元, high: 元, low: 元, close: 元, amount: 元}
-    ranges: {percent: [-1, 30], volume: [0, 1.0e+12]}
+    # 价界（2026-12-17 审计 2c）：同域 query_min_bars 实测界复用（茅台 1514 元实测）
+    ranges: {percent: [-1, 30], volume: [0, 1.0e+12], amount: [0, 1.0e+11],
+             open: [0, 1.0e+06], high: [0, 1.0e+06], low: [0, 1.0e+06], close: [0, 1.0e+06]}
     checks: [volume_amount]
   - name: kline.is_etf
     cn: 是否场内 ETF
@@ -173,8 +177,12 @@ functions:
     field_units: {open: 元, high: 元, low: 元, close: 元, mv: 亿元}
     # 界来源：同域 kline.query_min_bars 实测 ranges（close 元 / volume 手 / amount 元）。
     # 只补三项与 query_min_bars 同口径字段；percent 为裸小数（兄弟 query_last 是 percent-units，
-    # 数值差 100 倍），无同口径界，不补。UNIT_AUDIT.md:64-82 实测 1435.26/5.95e9/41779 均落界内。
-    ranges: {close: [0, 1.0e+06], volume: [0, 1.0e+10], amount: [0, 1.0e+11]}
+    # 数值差 100 倍）。UNIT_AUDIT.md:64-82 实测 1435.26/5.95e9/41779 均落界内。
+    # 2c 扩（2026-12-17）：mv 界同域 snapshot 复用；percent 小数界 [-1,21] 覆盖
+    # 新股首日无涨跌幅限制（实测极值带 ~+1700%），×100 错值（5%→5.0）越界拦截
+    ranges: {close: [0, 1.0e+06], volume: [0, 1.0e+10], amount: [0, 1.0e+11],
+             mv: [0, 1.0e+13], percent: [-1, 21],
+             open: [0, 1.0e+06], high: [0, 1.0e+06], low: [0, 1.0e+06]}
   - name: kline.query_last_live_many
     when_to_use:
       - "一次拿多只票的盘中最新价"
@@ -220,6 +228,11 @@ functions:
       - {name: sym, type: string, required: true, desc: '标的裸码：A股 6 位（600519）/ 港股 5 位补零（00700）/ 美股 ticker（AAPL）；场内 ETF 与 A 股股票同入口'}
     example: 'kline.query_min1_live("600519")'
     units: {volume: lot, volume_delta: lot}
+    # 额界（2026-12-17 审计 2c）：当日累计/单分钟增量同界（累计收盘极值 ~1e10；
+    # 量级界只拦 ×100 类错，量界由 units lot + volume_amount 不变量另行守护）
+    ranges: {amount: [0, 1.0e+11], amount_delta: [0, 1.0e+11],
+             open: [0, 1.0e+06], high: [0, 1.0e+06], low: [0, 1.0e+06], close: [0, 1.0e+06],
+             n: [0, 1.0e+05]}
     notes:
       - bars 字段口径（2026-12-08 实测）：open/high/low/close 为分钟采样 OHLC；实时采样 quality=sampled，开盘/收盘吸收窗可能为 sealed。volume/amount=当日**累计**（volume 换算后为股、amount 元，累计满足 volume×close≈amount）；volume_delta/amount_delta=**当分钟增量**；n=该分钟聚合 tick 数
       - 实时 OHLC 是 15s/5s tip 采样滚桶值，不是交易所完整 1m bar；CN 要精确 OHLC 用 query_min_bars 的最近 5 日回补；HK/US 历史档当前只有 seal 档，不应按 OHLC 使用
@@ -337,7 +350,10 @@ functions:
     # 键位双源：上游 xs:catalog 注解点名五顶层+桶字段（query.xs:498「shape 精修见
     # wmshare market.kline.yaml」）+ 2026-12-01 实拍 600519/2026-11-27 四键命中
     units: {volume: lot}
-    ranges: {close: [0, 1.0e+06], volume: [0, 1.0e+10], amount: [0, 1.0e+11]}
+    # OHLC 界（2026-12-17 审计 2c）：CN 近 5 日精确 OHLC（sealed 档只有 close），
+    # 界同 close；n=分钟聚合 tick 数
+    ranges: {close: [0, 1.0e+06], volume: [0, 1.0e+10], amount: [0, 1.0e+11],
+             open: [0, 1.0e+06], high: [0, 1.0e+06], low: [0, 1.0e+06], n: [0, 1.0e+05]}
     checks: [volume_amount]
     notes:
       - 分时 OHLC（2026-12-08 起）：仅 **CN** 最近 5 个交易日读时回补精确
@@ -430,7 +446,8 @@ functions:
             - {name: trades, type: int, cn: 桶内成交笔数}
     example: 'kline.min3s("600519", 600)'
     units: {volume: lot}
-    ranges: {close: [0, 1.0e+06], volume: [0, 1.0e+10]}
+    ranges: {close: [0, 1.0e+06], volume: [0, 1.0e+10],
+             open: [0, 1.0e+06], high: [0, 1.0e+06], low: [0, 1.0e+06]}
     notes:
       - 3 秒桶由快照聚合，OHLC 是快照价的桶内高低，不是交易所完整 3s bar
       - 仅当日、不落库；与 kline.trades_today 共享 3 秒 memo
@@ -465,7 +482,8 @@ functions:
             - {name: volume, type: float64, cn: 成交量（股）}
             - {name: amount, type: float64, cn: 成交额（元）}
     example: 'kline.min_bars_coarse("600519", 15, 200)'
-    ranges: {close: [0, 1.0e+06], volume: [0, 1.0e+10], amount: [0, 1.0e+11]}
+    ranges: {close: [0, 1.0e+06], volume: [0, 1.0e+10], amount: [0, 1.0e+11],
+             open: [0, 1.0e+06], high: [0, 1.0e+06], low: [0, 1.0e+06]}
     notes:
       - 仅 CN；港美码上游公开源该接口不支持，返回 []
       - 1023 根上限：5m≈21 天、15m≈64 天、30m≈128 天、60m≈256 天
@@ -515,9 +533,14 @@ functions:
     example: 'kline.snapshot("600519")'
     units: {volume: lot}
     # 界来源：同域 kline.query_min_bars 实测 ranges（close 元 / volume 手 / amount 元）。
-    # 只补三项明确同口径字段；percent 为裸小数、vol_ratio_5 无实测分布界，均不补。
     # UNIT_AUDIT.md:108-136 实测 close 1435.26 / ma20 1384.94 / amount 5.95e9 / volume 41779 落界内。
-    ranges: {close: [0, 1.0e+06], volume: [0, 1.0e+10], amount: [0, 1.0e+11]}
+    # 2c 扩（2026-12-17）：mv/mv_free 界复用 fund.valuation total_mv 实测（茅台 2.1e12，
+    # 界 1e13）；vol_ratio_5 量比界 [0,100] 只拦量级错（实测 0.823；复牌首日可 >20）
+    ranges: {close: [0, 1.0e+06], volume: [0, 1.0e+10], amount: [0, 1.0e+11],
+             mv: [0, 1.0e+13], mv_free: [0, 1.0e+13], vol_ratio_5: [0, 100],
+             percent: [-1, 21], chg_5d: [-1, 21], chg_10d: [-1, 21], chg_20d: [-1, 21],
+             chg_90d: [-1, 50], roi_1y: [-1, 50],
+             ma20: [0, 1.0e+06], ma60: [0, 1.0e+06], ma120: [0, 1.0e+06]}
     notes:
       - 快照内 percent 已是小数、volume 上游为手；缺此声明会让同一 MAP 混用两套单位
       - 本仓精修 returns.shape 列全 23 字段；上游 xs:catalog 注释仍只列 4 字段，待跨仓补齐后可移除本覆盖
@@ -681,7 +704,9 @@ functions:
     normalize_with: kline.fmt_maps
     units: {volume: lot}
     field_units: {open: 元, high: 元, low: 元, close: 元, amount: 元, percent: 小数}
-    ranges: {percent: [-1, 30], volume: [0, 1.0e+12]}
+    # 价/额界（2026-12-17 审计 2c）：同域 query_min_bars 同行合同实测界复用
+    ranges: {percent: [-1, 30], volume: [0, 1.0e+12], close: [0, 1.0e+06], open: [0, 1.0e+06],
+             high: [0, 1.0e+06], low: [0, 1.0e+06], amount: [0, 1.0e+11]}
     checks: [volume_amount]
     notes: [输出字段与行合同和 query_bars 完全一致（date/open/high/low/close/volume/amount/percent），
       只是窗口右端锚在 anchor_date（读 ≤ 锚点的最近 limit 根）；

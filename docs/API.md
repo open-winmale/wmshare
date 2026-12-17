@@ -1145,55 +1145,55 @@ cli.dividend.rating(top_n=10)
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `ok` | bool | 是否可用 |
-| `source` | string | 数据源（memo:m_income_rating:v1） |
-| `asof` | string? | 榜单数据日（上游原键） |
-| `as_of` | string? | 榜单数据日（2.0 信封级） |
-| `universe` | int | 全市场参与评分数 |
-| `after_filter` | int | 过滤后行数 |
-| `missing_slices` | array? | 缺失片号（物化未跑全的片） |
-| `floor_degraded` | bool | 下限是否降级档 |
-| `bond_yield_10y` | float? | 十年国债参照收益率（小数） |
-| `filters` | object | 生效过滤条件（gates/grade/industry/min_yield/top_n） |
-| `rows` | array | 榜单行（股息分降序；过资格门块在前） |
-| ↳ `rank` | int | 榜内名次 |
-| ↳ `symbol` | string | 证券代码 |
-| ↳ `name` | string | 证券简称 |
-| ↳ `industry` | string | 行业键（industry.SXX 申万一级） |
-| ↳ `yield_ttm` | float? | TTM 股息率（小数） |
-| ↳ `yield_lyr` | float? | LYR 股息率（小数） |
-| ↳ `yield_pct_3y` | float? | TTM 股息率 3 年分位（0~1） |
-| ↳ `min_3y` | float? | 近 3 年最低股息率（小数） |
-| ↳ `min_5y` | float? | 近 5 年最低股息率（小数） |
-| ↳ `min_10y` | float? | 近 10 年最低股息率（小数） |
-| ↳ `avg_3y` | float? | 近 3 年均值（小数） |
-| ↳ `avg_5y` | float? | 近 5 年均值（小数） |
-| ↳ `avg_10y` | float? | 近 10 年均值（小数） |
-| ↳ `trend_3y` | string | 3 年趋势 up/down/shrinking |
-| ↳ `dividend_trend_3y` | string | 3 年分红趋势 |
-| ↳ `payout` | float? | 派息率（小数） |
-| ↳ `pe_ttm` | float? | 市盈率 TTM（倍） |
-| ↳ `mv` | float? | 总市值（元） |
-| ↳ `floor_yield` | float? | 静态收益下限（小数） |
-| ↳ `amount` | float? | 成交额（元） |
-| ↳ `roe_dppr_min_5y` | float? | 近 5 年最低扣非 ROE（小数） |
-| ↳ `dppr_ttm` | float? | 扣非净利润 TTM（元） |
-| ↳ `pe_dppr` | float? | 扣非市盈率（倍） |
-| ↳ `pe_pct_5y` | float? | 扣非 PE 5 年分位（0~1） |
-| ↳ `bonus_min_5y` | float? | 近 5 年最低股息率（小数，下限腿输入） |
-| ↳ `roe_dppr_ttm` | float? | 扣非 ROE TTM（小数） |
-| ↳ `score` | object | 四维评分（total/grade/dimensions/max/flags） |
-| ↳ `dividend_score` | float? | 股息排序分（0.6×TTM+0.4×近3年最低；非收益率） |
-| ↳ `gate_pass` | bool | 资格门是否全过 |
-| ↳ `gate` | object | 五门明细（continuity/liquidity/tradable/payout_safe/profit_continuous/pass） |
-| `facets_industries` | object | 行业计数（industry 键→家数） |
-| `facets_grades` | object | 档位计数（过门+当前行业口径） |
-| `note` | string | 口径说明 |
-| `error` | string? | 错误码（COLD_CACHE 时） |
-| `message` | string? | 错误说明 |
-| `hint` | string? | 处置提示 |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `ok` | bool | — | — | 是否可用 |
+| `source` | string | — | — | 数据源（memo:m_income_rating:v1） |
+| `asof` | string? | — | — | 榜单数据日（上游原键） |
+| `as_of` | string? | — | — | 榜单数据日（2.0 信封级） |
+| `universe` | int | — | [0, 100000] | 全市场参与评分数 |
+| `after_filter` | int | — | — | 过滤后行数 |
+| `missing_slices` | array? | — | — | 缺失片号（物化未跑全的片） |
+| `floor_degraded` | bool | — | — | 下限是否降级档 |
+| `bond_yield_10y` | float? | — | — | 十年国债参照收益率（小数） |
+| `filters` | object | — | — | 生效过滤条件（gates/grade/industry/min_yield/top_n） |
+| `rows` | array | — | — | 榜单行（股息分降序；过资格门块在前） |
+| ↳ `rank` | int | — | — | 榜内名次 |
+| ↳ `symbol` | string | — | — | 证券代码 |
+| ↳ `name` | string | — | — | 证券简称 |
+| ↳ `industry` | string | — | — | 行业键（industry.SXX 申万一级） |
+| ↳ `yield_ttm` | float? | — | — | TTM 股息率（小数） |
+| ↳ `yield_lyr` | float? | — | — | LYR 股息率（小数） |
+| ↳ `yield_pct_3y` | float? | — | — | TTM 股息率 3 年分位（0~1） |
+| ↳ `min_3y` | float? | — | — | 近 3 年最低股息率（小数） |
+| ↳ `min_5y` | float? | — | — | 近 5 年最低股息率（小数） |
+| ↳ `min_10y` | float? | — | — | 近 10 年最低股息率（小数） |
+| ↳ `avg_3y` | float? | — | — | 近 3 年均值（小数） |
+| ↳ `avg_5y` | float? | — | — | 近 5 年均值（小数） |
+| ↳ `avg_10y` | float? | — | — | 近 10 年均值（小数） |
+| ↳ `trend_3y` | string | — | — | 3 年趋势 up/down/shrinking |
+| ↳ `dividend_trend_3y` | string | — | — | 3 年分红趋势 |
+| ↳ `payout` | float? | — | — | 派息率（小数） |
+| ↳ `pe_ttm` | float? | — | — | 市盈率 TTM（倍） |
+| ↳ `mv` | float? | — | — | 总市值（元） |
+| ↳ `floor_yield` | float? | — | — | 静态收益下限（小数） |
+| ↳ `amount` | float? | — | — | 成交额（元） |
+| ↳ `roe_dppr_min_5y` | float? | — | — | 近 5 年最低扣非 ROE（小数） |
+| ↳ `dppr_ttm` | float? | — | — | 扣非净利润 TTM（元） |
+| ↳ `pe_dppr` | float? | — | — | 扣非市盈率（倍） |
+| ↳ `pe_pct_5y` | float? | — | — | 扣非 PE 5 年分位（0~1） |
+| ↳ `bonus_min_5y` | float? | — | — | 近 5 年最低股息率（小数，下限腿输入） |
+| ↳ `roe_dppr_ttm` | float? | — | — | 扣非 ROE TTM（小数） |
+| ↳ `score` | object | — | — | 四维评分（total/grade/dimensions/max/flags） |
+| ↳ `dividend_score` | float? | — | — | 股息排序分（0.6×TTM+0.4×近3年最低；非收益率） |
+| ↳ `gate_pass` | bool | — | — | 资格门是否全过 |
+| ↳ `gate` | object | — | — | 五门明细（continuity/liquidity/tradable/payout_safe/profit_continuous/pass） |
+| `facets_industries` | object | — | — | 行业计数（industry 键→家数） |
+| `facets_grades` | object | — | — | 档位计数（过门+当前行业口径） |
+| `note` | string | — | — | 口径说明 |
+| `error` | string? | — | — | 错误码（COLD_CACHE 时） |
+| `message` | string? | — | — | 错误说明 |
+| `hint` | string? | — | — | 处置提示 |
 
 **示例**
 
@@ -1296,6 +1296,9 @@ N 年持有收益拆解（≤10 票批量）→ 信封 ``{ok, as_of, data.items,
 | ↳ `total_return` | float? | — | — | 总收益（hfq，含分红再投；小数） |
 | ↳ `price_return` | float? | — | — | 价格收益（nr；小数） |
 | ↳ `dividend_return` | float? | — | — | 股息贡献（差值口径；小数） |
+| ↳ `close_start` | float? | — | — | 期初收盘价（nr，元） |
+| ↳ `close_end` | float? | — | — | 期末收盘价（nr，元） |
+| ↳ `span_years` | float? | — | — | 实际跨度（年） |
 | ↳ `cagr_total` | float? | — | — | 总收益年化 |
 | ↳ `cagr_price` | float? | — | — | 价格收益年化 |
 | ↳ `cagr_dividend` | float? | — | — | 股息贡献年化 |
@@ -1348,37 +1351,37 @@ cli.dividend.decomp(symbols=["600519", "000001"], years=3)
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `ok` | bool | 是否成功 |
-| `schema` | string | 版本标识（income-decomp/v1） |
-| `code` | string | 证券代码 |
-| `years` | int | 持有年限 |
-| `reason` | string? | 失败原因 |
-| `start_date` | string? | 起点日 |
-| `end_date` | string? | 终点日 |
-| `close_start` | float? | 起点不复权价（元） |
-| `close_end` | float? | 终点不复权价（元） |
-| `total_return` | float? | 总收益（hfq，小数） |
-| `price_return` | float? | 价格收益（nr，小数） |
-| `dividend_return` | float? | 股息贡献（小数） |
-| `cagr_total` | float? | 总收益年化 |
-| `cagr_price` | float? | 价格收益年化 |
-| `cagr_dividend` | float? | 股息贡献年化 |
-| `span_years` | float? | 实际跨度（年） |
-| `attribution` | object? | EPS×PE 归因 |
-| `monthly` | array? | 月末累计序列 |
-| ↳ `date` | string | 月末日期 |
-| ↳ `close_nr` | float | 不复权收盘价（元） |
-| ↳ `close_hfq` | float | 后复权收盘价（元） |
-| ↳ `yield_ttm` | float | TTM 股息率（小数） |
-| ↳ `cum_price` | float | 累计价格收益（小数） |
-| ↳ `cum_total` | float | 累计总收益（小数） |
-| `yearly` | array? | 逐年表 |
-| ↳ `year` | string | 年份 |
-| ↳ `price_pct` | float | 价格收益（小数） |
-| ↳ `div_pct` | float | 股息贡献（小数） |
-| ↳ `total_pct` | float | 总收益（小数） |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `ok` | bool | — | — | 是否成功 |
+| `schema` | string | — | — | 版本标识（income-decomp/v1） |
+| `code` | string | — | — | 证券代码 |
+| `years` | int | — | [0, 100] | 持有年限 |
+| `reason` | string? | — | — | 失败原因 |
+| `start_date` | string? | — | — | 起点日 |
+| `end_date` | string? | — | — | 终点日 |
+| `close_start` | float? | — | [0, 1e+06] | 起点不复权价（元） |
+| `close_end` | float? | — | [0, 1e+06] | 终点不复权价（元） |
+| `total_return` | float? | — | [-1, 50] | 总收益（hfq，小数） |
+| `price_return` | float? | — | [-1, 50] | 价格收益（nr，小数） |
+| `dividend_return` | float? | — | [-0.5, 10] | 股息贡献（小数） |
+| `cagr_total` | float? | — | [-1, 5] | 总收益年化 |
+| `cagr_price` | float? | — | [-1, 5] | 价格收益年化 |
+| `cagr_dividend` | float? | — | [-1, 5] | 股息贡献年化 |
+| `span_years` | float? | — | [0, 100] | 实际跨度（年） |
+| `attribution` | object? | — | — | EPS×PE 归因 |
+| `monthly` | array? | — | — | 月末累计序列 |
+| ↳ `date` | string | — | — | 月末日期 |
+| ↳ `close_nr` | float | — | — | 不复权收盘价（元） |
+| ↳ `close_hfq` | float | — | — | 后复权收盘价（元） |
+| ↳ `yield_ttm` | float | — | — | TTM 股息率（小数） |
+| ↳ `cum_price` | float | — | — | 累计价格收益（小数） |
+| ↳ `cum_total` | float | — | — | 累计总收益（小数） |
+| `yearly` | array? | — | — | 逐年表 |
+| ↳ `year` | string | — | — | 年份 |
+| ↳ `price_pct` | float | — | — | 价格收益（小数） |
+| ↳ `div_pct` | float | — | — | 股息贡献（小数） |
+| ↳ `total_pct` | float | — | — | 总收益（小数） |
 
 **示例**
 
@@ -1776,18 +1779,18 @@ cli.segments.history("000333", n=3, sampling="annual", limit=2)
 | `report_date` | string | — | — | 报告期 |
 | `ann_date` | string | — | — | 公告日 |
 | `predict_type` | string | — | — | 预告类型 |
-| `np_lower` | float | — | — | 净利下限（元） |
-| `np_upper` | float | — | — | 净利上限（元） |
+| `np_lower` | float | — | [-1e+12, 1e+12] | 净利下限（元） |
+| `np_upper` | float | — | [-1e+12, 1e+12] | 净利上限（元） |
 | `np_amp_lower` | float | 百分数→小数 | [-100, 1000] | 净利增幅下限（小数） |
 | `np_amp_upper` | float | 百分数→小数 | [-100, 1000] | 净利增幅上限（小数） |
 | `rev_amp_lower` | float | 百分数→小数 | [-100, 1000] | 营收增幅下限（小数） |
 | `rev_amp_upper` | float | 百分数→小数 | [-100, 1000] | 营收增幅上限（小数） |
-| `rev_lower` | float? | — | — | 营收下限（元） |
-| `rev_upper` | float? | — | — | 营收上限（元） |
-| `deduct_lower` | float? | — | — | 扣非净利下限（元） |
-| `deduct_upper` | float? | — | — | 扣非净利上限（元） |
-| `np_preyear` | float? | — | — | 上年同期净利（元） |
-| `revised_count` | float? | — | — | 修正次数 |
+| `rev_lower` | float? | — | [0, 5e+12] | 营收下限（元） |
+| `rev_upper` | float? | — | [0, 5e+12] | 营收上限（元） |
+| `deduct_lower` | float? | — | [-1e+12, 1e+12] | 扣非净利下限（元） |
+| `deduct_upper` | float? | — | [-1e+12, 1e+12] | 扣非净利上限（元） |
+| `np_preyear` | float? | — | [-1e+12, 1e+12] | 上年同期净利（元） |
+| `revised_count` | float? | — | [0, 1000] | 修正次数 |
 | `first_ann_date` | string? | — | — | 首次公告日 |
 | `content` | string? | — | — | 预告内容 |
 | `source` | string? | — | — | 数据来源标识 |
@@ -1825,18 +1828,18 @@ cli.forecast.yjyg("600519", limit=10)
 | `report_date` | string | — | — | 报告期 |
 | `ann_date` | string | — | — | 公告日 |
 | `predict_type` | string | — | — | 预告类型 |
-| `np_lower` | float | — | — | 净利下限（元） |
-| `np_upper` | float | — | — | 净利上限（元） |
+| `np_lower` | float | — | [-1e+12, 1e+12] | 净利下限（元） |
+| `np_upper` | float | — | [-1e+12, 1e+12] | 净利上限（元） |
 | `np_amp_lower` | float | 百分数→小数 | [-100, 1000] | 净利增幅下限（小数） |
 | `np_amp_upper` | float | 百分数→小数 | [-100, 1000] | 净利增幅上限（小数） |
 | `rev_amp_lower` | float | 百分数→小数 | [-100, 1000] | 营收增幅下限（小数） |
 | `rev_amp_upper` | float | 百分数→小数 | [-100, 1000] | 营收增幅上限（小数） |
-| `rev_lower` | float? | — | — | 营收下限（元） |
-| `rev_upper` | float? | — | — | 营收上限（元） |
-| `deduct_lower` | float? | — | — | 扣非净利下限（元） |
-| `deduct_upper` | float? | — | — | 扣非净利上限（元） |
-| `np_preyear` | float? | — | — | 上年同期净利（元） |
-| `revised_count` | float? | — | — | 修正次数 |
+| `rev_lower` | float? | — | [0, 5e+12] | 营收下限（元） |
+| `rev_upper` | float? | — | [0, 5e+12] | 营收上限（元） |
+| `deduct_lower` | float? | — | [-1e+12, 1e+12] | 扣非净利下限（元） |
+| `deduct_upper` | float? | — | [-1e+12, 1e+12] | 扣非净利上限（元） |
+| `np_preyear` | float? | — | [-1e+12, 1e+12] | 上年同期净利（元） |
+| `revised_count` | float? | — | [0, 1000] | 修正次数 |
 | `first_ann_date` | string? | — | — | 首次公告日 |
 | `content` | string? | — | — | 预告内容 |
 | `source` | string? | — | — | 数据来源标识 |
@@ -1874,15 +1877,15 @@ cli.forecast.yjyg_latest("600519")
 |---|---|---|---|---|
 | `report_date` | string | — | — | 报告期 |
 | `ann_date` | string | — | — | 公告日 |
-| `revenue` | float | — | — | 营业收入（元） |
-| `netprofit` | float | — | — | 净利润（元） |
+| `revenue` | float | — | [0, 5e+12] | 营业收入（元） |
+| `netprofit` | float | — | [-1e+12, 1e+12] | 净利润（元） |
 | `np_yoy` | float | 百分数→小数 | [-100, 1000] | 净利同比（小数） |
 | `rev_yoy` | float | 百分数→小数 | [-100, 1000] | 营收同比（小数） |
 | `roe` | float | 百分数→小数 | [-2, 5] | ROE（小数） |
-| `basic_eps` | float | — | — | 基本每股收益（元） |
-| `bvps` | float | — | — | 每股净资产（元） |
-| `netprofit_ly` | float? | — | — | 上年同期净利（元） |
-| `revenue_ly` | float? | — | — | 上年同期营收（元） |
+| `basic_eps` | float | — | [-1000, 1000] | 基本每股收益（元） |
+| `bvps` | float | — | [0, 100000] | 每股净资产（元） |
+| `netprofit_ly` | float? | — | [-1e+12, 1e+12] | 上年同期净利（元） |
+| `revenue_ly` | float? | — | [0, 5e+12] | 上年同期营收（元） |
 | `source` | string? | — | — | 数据来源标识 |
 
 **示例**
@@ -1917,15 +1920,15 @@ cli.forecast.yjkb("600519", limit=10)
 |---|---|---|---|---|
 | `report_date` | string | — | — | 报告期 |
 | `ann_date` | string | — | — | 公告日 |
-| `revenue` | float | — | — | 营业收入（元） |
-| `netprofit` | float | — | — | 净利润（元） |
+| `revenue` | float | — | [0, 5e+12] | 营业收入（元） |
+| `netprofit` | float | — | [-1e+12, 1e+12] | 净利润（元） |
 | `np_yoy` | float | 百分数→小数 | [-100, 1000] | 净利同比（小数） |
 | `rev_yoy` | float | 百分数→小数 | [-100, 1000] | 营收同比（小数） |
 | `roe` | float | 百分数→小数 | [-2, 5] | ROE（小数） |
-| `basic_eps` | float | — | — | 基本每股收益（元） |
-| `bvps` | float | — | — | 每股净资产（元） |
-| `netprofit_ly` | float? | — | — | 上年同期净利（元） |
-| `revenue_ly` | float? | — | — | 上年同期营收（元） |
+| `basic_eps` | float | — | [-1000, 1000] | 基本每股收益（元） |
+| `bvps` | float | — | [0, 100000] | 每股净资产（元） |
+| `netprofit_ly` | float? | — | [-1e+12, 1e+12] | 上年同期净利（元） |
+| `revenue_ly` | float? | — | [0, 5e+12] | 上年同期营收（元） |
 | `source` | string? | — | — | 数据来源标识 |
 
 **示例**
@@ -2326,7 +2329,7 @@ CAPM：$RSE=$RF+$BETA×($RM-$RF)。三输入为平台常数非逐票值——实
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
 | `holder_name` | string | — | — | 股东名称 |
-| `hold_num` | float? | — | — | 持股数量(股) |
+| `hold_num` | float? | — | [0, 1e+12] | 持股数量(股) |
 | `hold_num_ratio` | float? | — | [0, 1] | 持股比例(小数) |
 
 **示例**
@@ -2418,12 +2421,12 @@ cli.equity.query_holder10_history("600519", begin="2026-01-01", end="2026-03-31"
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
 | `end_date` | string | — | — | 截止日期 |
-| `holder_total_num` | float? | — | — | 股东户数（户） |
+| `holder_total_num` | float? | — | [0, 1e+10] | 股东户数（户） |
 | `total_num_ratio` | float? | — | [-1, 1] | 股东户数环比（小数） |
 | `avg_free_shares` | float? | — | [0, 1e+10] | 户均流通持股数（股） |
 | `avg_freeshares_ratio` | float? | — | [-1, 1] | 户均流通占比（小数） |
 | `hold_focus` | string? | — | — | 持股集中度描述 |
-| `price` | float? | — | — | 最新价（元） |
+| `price` | float? | — | [0, 1e+06] | 最新价（元） |
 | `avg_hold_amt` | float? | — | [0, 1e+09] | 户均持股市值（元） |
 | `hold_ratio_total` | float? | — | [0, 1] | 持股比例合计（小数） |
 | `freehold_ratio_total` | float? | — | [0, 1] | 流通股持股比例合计（小数） |
@@ -2570,11 +2573,11 @@ cli.equity.query_pledge_detail("600031", limit=10, begin="2026-01-01", end="2026
 | `security_name` | string | — | — | 股票简称 |
 | `industry` | string | — | — | 所属行业 |
 | `pledge_ratio` | float? | — | [0, 1] | 质押比例（小数） |
-| `pledge_shares` | float? | — | — | 质押股数（股） |
-| `pledge_market_cap` | float? | — | — | 质押市值（元） |
-| `pledge_deal_num` | int? | — | — | 质押笔数 |
-| `unlimited_pledge_shares` | float? | — | — | 无限售条件质押股数（股） |
-| `limited_pledge_shares` | float? | — | — | 限售条件质押股数（股） |
+| `pledge_shares` | float? | — | [0, 1e+12] | 质押股数（股） |
+| `pledge_market_cap` | float? | — | [0, 1e+13] | 质押市值（元） |
+| `pledge_deal_num` | int? | — | [0, 100000] | 质押笔数 |
+| `unlimited_pledge_shares` | float? | — | [0, 1e+12] | 无限售条件质押股数（股） |
+| `limited_pledge_shares` | float? | — | [0, 1e+12] | 限售条件质押股数（股） |
 
 **示例**
 
@@ -2609,11 +2612,11 @@ cli.equity.query_pledge_summary("600519", limit=10, begin="2026-01-01", end="202
 | `trade_date` | string | — | — | 交易日 |
 | `total_pledged_shares` | float? | — | [0, 1e+13] | 质押总股数（股） |
 | `pledge_market_value` | float? | — | [0, 1e+14] | 质押市值（元） |
-| `csi300` | float? | — | — | 沪深300点位 |
+| `csi300` | float? | — | [0, 10000] | 沪深300点位 |
 | `csi300_chg` | float? | — | [-1, 1] | 沪深300涨跌幅（小数） |
 | `pledge_ratio_total` | float? | — | [0, 1] | 市场质押比例（小数） |
-| `pledge_company_num` | float? | — | — | 质押公司家数 |
-| `pledge_deal_num` | float? | — | — | 质押笔数 |
+| `pledge_company_num` | float? | — | [0, 10000] | 质押公司家数 |
+| `pledge_deal_num` | float? | — | [0, 100000] | 质押笔数 |
 
 **示例**
 
@@ -2649,10 +2652,10 @@ cli.equity.query_pledge_market(limit=10)
 | `industry_code` | string | — | — | 行业代码 |
 | `trade_date` | string | — | — | 交易日期 |
 | `avg_pledge_ratio` | float? | — | [0, 1] | 平均质押比例（小数） |
-| `company_num` | int? | — | — | 公司家数 |
-| `pledge_deal_num` | int? | — | — | 质押笔数 |
-| `total_pledge_shares` | float? | — | — | 质押总股数（股） |
-| `total_pledge_market_cap` | float? | — | — | 质押总市值（元） |
+| `company_num` | int? | — | [0, 10000] | 公司家数 |
+| `pledge_deal_num` | int? | — | [0, 100000] | 质押笔数 |
+| `total_pledge_shares` | float? | — | [0, 1e+12] | 质押总股数（股） |
+| `total_pledge_market_cap` | float? | — | [0, 1e+12] | 质押总市值（元） |
 
 **示例**
 
@@ -2686,12 +2689,12 @@ cli.equity.query_pledge_industry(limit=10)
 |---|---|---|---|---|
 | `org_name` | string | — | — | 机构名称 |
 | `pforg_type` | string | — | — | 机构类型 |
-| `company_num` | int? | — | — | 涉及公司家数 |
-| `deal_num` | int? | — | — | 交易笔数 |
+| `company_num` | int? | — | [0, 10000] | 涉及公司家数 |
+| `deal_num` | int? | — | [0, 100000] | 交易笔数 |
 | `pledge_num` | int? | — | — | 质押笔数 |
-| `warning1_rate` | float? | 小数 | — | 一档预警占比 |
-| `warning2_rate` | float? | 小数 | — | 二档预警占比 |
-| `warning3_rate` | float? | 小数 | — | 三档预警占比 |
+| `warning1_rate` | float? | 小数 | [0, 1] | 一档预警占比 |
+| `warning2_rate` | float? | 小数 | [0, 1] | 二档预警占比 |
+| `warning3_rate` | float? | 小数 | [0, 1] | 三档预警占比 |
 
 **示例**
 
@@ -2730,7 +2733,7 @@ cli.equity.query_pledge_org(limit=10)
 | `security_code` | string | — | — | 股票代码 |
 | `security_name` | string | — | — | 股票简称 |
 | `rank` | string | — | — | 排名 |
-| `hold_shares` | float? | — | — | 持股数（股） |
+| `hold_shares` | float? | — | [0, 1e+12] | 持股数（股） |
 | `hold_ratio` | float? | 百分数→小数 | [0, 1] | 持股比例 |
 | `notice_date` | string? | — | — | 公告日期 |
 | `end_date` | string? | — | — | 截止日期 |
@@ -2933,12 +2936,12 @@ cli.holdertrade.by_symbol("600519", limit=10, begin="2026-01-01", end="2026-03-3
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `end_date` | string? | 截止日期 |
-| `holder_name` | string? | 持股人名称 |
-| `change_num` | float? | 变动数量(股) |
-| `average_price` | float? | 交易均价(元) |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `end_date` | string? | — | — | 截止日期 |
+| `holder_name` | string? | — | — | 持股人名称 |
+| `change_num` | float? | — | [-1e+12, 1e+12] | 变动数量(股) |
+| `average_price` | float? | — | [0, 1e+06] | 交易均价(元) |
 
 **示例**
 
@@ -3208,22 +3211,22 @@ cli.equity.query_release_holders("300910", limit=5)
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `security_code` | string | 股票代码 |
-| `security_name` | string | 股票简称 |
-| `repur_code` | string | 回购代码 |
-| `progress` | string? | 回购进度 |
-| `purpose` | string | 回购目的 |
-| `start_date` | string? | 开始日期 |
-| `end_date` | string? | 截止日期 |
-| `price_cap` | float? | 回购价格上限（元） |
-| `price_lower` | float? | 回购价格下限（元） |
-| `amount_limit` | float? | 回购金额上限（元） |
-| `amount_lower` | float? | 回购金额下限（元） |
-| `num_cap` | float? | 回购数量上限（股） |
-| `num_lower` | float? | 回购数量下限（股） |
-| `update_date` | string? | 更新日期 |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `security_code` | string | — | — | 股票代码 |
+| `security_name` | string | — | — | 股票简称 |
+| `repur_code` | string | — | — | 回购代码 |
+| `progress` | string? | — | — | 回购进度 |
+| `purpose` | string | — | — | 回购目的 |
+| `start_date` | string? | — | — | 开始日期 |
+| `end_date` | string? | — | — | 截止日期 |
+| `price_cap` | float? | — | [0, 1e+06] | 回购价格上限（元） |
+| `price_lower` | float? | — | [0, 1e+06] | 回购价格下限（元） |
+| `amount_limit` | float? | — | [0, 1e+12] | 回购金额上限（元） |
+| `amount_lower` | float? | — | [0, 1e+12] | 回购金额下限（元） |
+| `num_cap` | float? | — | [0, 1e+12] | 回购数量上限（股） |
+| `num_lower` | float? | — | [0, 1e+12] | 回购数量下限（股） |
+| `update_date` | string? | — | — | 更新日期 |
 
 **示例**
 
@@ -3349,8 +3352,8 @@ cli.equity.buyback_snapshot("600519")
 | `org_type` | string | — | — | 机构类型 |
 | `report_date` | string | — | — | 报告期 |
 | `holder_name` | string | — | — | 机构名称 |
-| `total_shares` | float? | — | — | 持股数量（股） |
-| `hold_value` | float? | — | — | 持股市值（元） |
+| `total_shares` | float? | — | [0, 1e+12] | 持股数量（股） |
+| `hold_value` | float? | — | [0, 5e+12] | 持股市值（元） |
 | `total_shares_ratio` | float? | 百分数→小数 | [0, 1] | 占总股本比（小数） |
 | `free_shares_ratio` | float? | 百分数→小数 | [0, 1] | 占流通股比（小数） |
 | `fund_code` | string? | — | — | 基金代码（仅基金行，fund_code 非空 ⇔ org_type=01） |
@@ -3391,7 +3394,7 @@ cli.equity.query_institution_detail("600900", limit=40)
 |---|---|---|---|---|
 | `report_date` | string | — | — | 报告期 |
 | `org_type` | string | — | — | 机构类型 |
-| `org_num` | float? | — | — | 机构家数 |
+| `org_num` | float? | — | [0, 10000] | 机构家数 |
 | `total_shares_ratio` | float? | — | [0, 1] | 持股比例合计（小数） |
 | `org_name_type` | string? | — | — | 统计口径 |
 | `is_increase` | string? | — | — | 增减仓标识 |
@@ -3432,9 +3435,9 @@ cli.equity.query_institution_summary("600519", limit=3, begin="2026-01-01", end=
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
 | `org_name` | string | — | — | 持股机构 |
-| `hold_shares` | float? | — | — | 持股数量（股） |
-| `hold_market_cap` | float? | — | — | 持股市值（元） |
-| `add_market_cap` | float? | — | — | 增持市值（元） |
+| `hold_shares` | float? | — | [0, 1e+12] | 持股数量（股） |
+| `hold_market_cap` | float? | — | [0, 1e+13] | 持股市值（元） |
+| `add_market_cap` | float? | — | [-1e+12, 1e+12] | 增持市值（元） |
 | `free_shares_ratio` | float? | — | [0, 20] | 流通股占比（小数） |
 | `total_shares_ratio` | float? | — | [0, 20] | 总股本占比（小数） |
 | `add_shares_pct` | float? | 百分数→小数 | [-1, 50] | 持股变动比例（小数） |
@@ -3515,14 +3518,14 @@ cli.equity.query_national_team("600519", limit=10, begin="2026-01-01", end="2026
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `item_name` | string | 项目名称 |
-| `plan_invest` | float? | 计划投资金额(元) |
-| `actual_invest` | float? | 实际投入金额(元) |
-| `notice_date` | string? | 公告日 YYYY-MM-DD |
-| `build_period` | float? | 建设周期(年) |
-| `recovery_period` | float? | 投资回收期(年) |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `item_name` | string | — | — | 项目名称 |
+| `plan_invest` | float? | — | [0, 1e+12] | 计划投资金额(元) |
+| `actual_invest` | float? | — | [0, 1e+12] | 实际投入金额(元) |
+| `notice_date` | string? | — | — | 公告日 YYYY-MM-DD |
+| `build_period` | float? | — | [0, 100] | 建设周期(年) |
+| `recovery_period` | float? | — | [0, 100] | 投资回收期(年) |
 
 **示例**
 
@@ -3558,15 +3561,15 @@ cli.equity.query_raise_projects("600519", limit=10, begin="2026-01-01", end="202
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `end_date` | string | 报告期截止日 YYYY-MM-DD |
-| `hold_companies` | float? | 持股公司家数(家) |
-| `book_value` | float? | 期末账面价值合计(元) |
-| `profit_total` | float? | 损益合计(元) |
-| `net_profit` | float? | 公司净利润(元) |
-| `net_profit_yoy` | float? | 净利润同比(小数) |
-| `asset_ratio` | float? | 期末账面占总资产比(小数) |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `end_date` | string | — | — | 报告期截止日 YYYY-MM-DD |
+| `hold_companies` | float? | — | [0, 10000] | 持股公司家数(家) |
+| `book_value` | float? | — | [0, 1e+13] | 期末账面价值合计(元) |
+| `profit_total` | float? | — | — | 损益合计(元) |
+| `net_profit` | float? | — | [-1e+12, 1e+12] | 公司净利润(元) |
+| `net_profit_yoy` | float? | — | [-1, 50] | 净利润同比(小数) |
+| `asset_ratio` | float? | — | [0, 1] | 期末账面占总资产比(小数) |
 
 **示例**
 
@@ -3655,17 +3658,17 @@ cli.equity.query_wealth_mgmt("000333", limit=10, begin="2026-01-01", end="2026-0
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `end_date` | string | 报告期截止日 YYYY-MM-DD |
-| `securities_count` | float? | 持有证券数(只) |
-| `market_value` | float? | 期末投资价值合计(元) |
-| `asset_ratio` | float? | 占总资产比(小数) |
-| `profit` | float? | 年内损益(元) |
-| `profit_total` | float? | 损益合计(元) |
-| `profit_yoy` | float? | 损益同比(小数) |
-| `net_profit` | float? | 公司净利润(元) |
-| `net_profit_yoy` | float? | 净利润同比(小数) |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `end_date` | string | — | — | 报告期截止日 YYYY-MM-DD |
+| `securities_count` | float? | — | [0, 10000] | 持有证券数(只) |
+| `market_value` | float? | — | [0, 1e+13] | 期末投资价值合计(元) |
+| `asset_ratio` | float? | — | [0, 1] | 占总资产比(小数) |
+| `profit` | float? | — | [-1e+12, 1e+12] | 年内损益(元) |
+| `profit_total` | float? | — | — | 损益合计(元) |
+| `profit_yoy` | float? | — | [-1, 50] | 损益同比(小数) |
+| `net_profit` | float? | — | [-1e+12, 1e+12] | 公司净利润(元) |
+| `net_profit_yoy` | float? | — | [-1, 50] | 净利润同比(小数) |
 
 **示例**
 
@@ -3813,7 +3816,7 @@ cli.equity.query_contracts("601668", limit=10)
 | `transferor` | string? | — | — | 转让方 |
 | `transfer_ratio` | float? | 百分数→小数 | [0, 1] | 转让比例（小数） |
 | `object_type` | string? | — | — | 标的类型 |
-| `deal_amount` | float? | — | — | 交易金额（元） |
+| `deal_amount` | float? | — | [0, 1e+12] | 交易金额（元） |
 | `progress` | string? | — | — | 进度 |
 | `transfer_way` | string? | — | — | 转让方式 |
 | `list_notice_date` | string? | — | — | 权益变动披露日 |
@@ -3851,18 +3854,18 @@ cli.equity.query_reorg("600519", limit=10, begin="2026-01-01", end="2026-03-31")
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `security_code` | string | 股票代码 |
-| `security_name` | string | 股票简称 |
-| `related_party` | string | 交易方（关联方） |
-| `relation` | string | 关联关系 |
-| `trade_amt` | float? | 交易金额（元） |
-| `ccy` | string | 币种 |
-| `profile` | string | 交易概况 |
-| `trade_way` | string | 交易方式 |
-| `notice_date` | string? | 公告日期 |
-| `is_control` | string | 是否关联人（源 IS_CONTROL） |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `security_code` | string | — | — | 股票代码 |
+| `security_name` | string | — | — | 股票简称 |
+| `related_party` | string | — | — | 交易方（关联方） |
+| `relation` | string | — | — | 关联关系 |
+| `trade_amt` | float? | — | [0, 1e+12] | 交易金额（元） |
+| `ccy` | string | — | — | 币种 |
+| `profile` | string | — | — | 交易概况 |
+| `trade_way` | string | — | — | 交易方式 |
+| `notice_date` | string? | — | — | 公告日期 |
+| `is_control` | string | — | — | 是否关联人（源 IS_CONTROL） |
 
 **示例**
 
@@ -4042,7 +4045,7 @@ cli.equity.query_violation("600519", limit=10, begin="2026-01-01", end="2026-03-
 | `salary` | float? | — | [0, 1e+08] | 薪酬（元） |
 | `incumbent_date` | string? | — | — | 任职起始日 |
 | `incumbent_time` | string? | — | — | 任职时间文本 |
-| `birth_year` | int? | — | — | 出生年份 |
+| `birth_year` | int? | — | [1930, 2010] | 出生年份 |
 | `nationality` | string | — | — | 国籍 |
 | `hold_num` | float? | — | [0, 1e+10] | 持股数（股） |
 | `hold_ratio` | float? | — | [0, 1] | 持股比例（小数） |
@@ -4355,12 +4358,12 @@ K 线序列（日/周/月）→ DataFrame：date/open/high/low/close/volume/amou
 |---|---|---|---|---|
 | `sas` | string? | — | — | SAS |
 | `date` | string? | — | — | 日期 |
-| `open` | float? | 元 | — | 开 |
-| `high` | float? | 元 | — | 高 |
-| `low` | float? | 元 | — | 低 |
-| `close` | float? | 元 | — | 收 |
+| `open` | float? | 元 | [0, 1e+06] | 开 |
+| `high` | float? | 元 | [0, 1e+06] | 高 |
+| `low` | float? | 元 | [0, 1e+06] | 低 |
+| `close` | float? | 元 | [0, 1e+06] | 收 |
 | `volume` | float? | 手→股 | [0, 1e+12] | 量 |
-| `amount` | float? | 元 | — | 额 |
+| `amount` | float? | 元 | [0, 1e+11] | 额 |
 | `percent` | float? | 小数 | [-1, 30] | 涨跌幅 |
 
 **示例**
@@ -4397,12 +4400,12 @@ cli.kline.bars("600519", n=30, adj="qfq", begin="2026-01-01", end="2026-03-31")
 |---|---|---|---|---|
 | `sas` | string? | — | — | SAS |
 | `date` | string? | — | — | 日期 |
-| `open` | float? | 元 | — | 开 |
-| `high` | float? | 元 | — | 高 |
-| `low` | float? | 元 | — | 低 |
-| `close` | float? | 元 | — | 收 |
+| `open` | float? | 元 | [0, 1e+06] | 开 |
+| `high` | float? | 元 | [0, 1e+06] | 高 |
+| `low` | float? | 元 | [0, 1e+06] | 低 |
+| `close` | float? | 元 | [0, 1e+06] | 收 |
 | `volume` | float? | 手→股 | [0, 1e+12] | 量 |
-| `amount` | float? | 元 | — | 额 |
+| `amount` | float? | 元 | [0, 1e+11] | 额 |
 | `percent` | float? | 小数 | [-1, 30] | 涨跌幅 |
 
 **示例**
@@ -4441,12 +4444,12 @@ cli.kline.at_anchor("600519", n=30)
 |---|---|---|---|---|
 | `sas` | string? | — | — | SAS |
 | `date` | string? | — | — | 日期 |
-| `open` | float? | 元 | — | 开 |
-| `high` | float? | 元 | — | 高 |
-| `low` | float? | 元 | — | 低 |
-| `close` | float? | 元 | — | 收 |
+| `open` | float? | 元 | [0, 1e+06] | 开 |
+| `high` | float? | 元 | [0, 1e+06] | 高 |
+| `low` | float? | 元 | [0, 1e+06] | 低 |
+| `close` | float? | 元 | [0, 1e+06] | 收 |
 | `volume` | float? | 手→股 | [0, 1e+12] | 量 |
-| `amount` | float? | 元 | — | 额 |
+| `amount` | float? | 元 | [0, 1e+11] | 额 |
 | `percent` | float? | 百分数→小数 | [-1, 30] | 涨跌幅 |
 
 **示例**
@@ -4481,14 +4484,14 @@ cli.kline.last("600519")
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
 | `date` | string? | — | — | 日期 |
-| `open` | float? | 元 | — | 开 |
-| `high` | float? | 元 | — | 高 |
-| `low` | float? | 元 | — | 低 |
+| `open` | float? | 元 | [0, 1e+06] | 开 |
+| `high` | float? | 元 | [0, 1e+06] | 高 |
+| `low` | float? | 元 | [0, 1e+06] | 低 |
 | `close` | float? | 元 | [0, 1e+06] | 收/现价 |
 | `volume` | float? | 手→股 | [0, 1e+10] | 量(股) |
 | `amount` | float? | — | [0, 1e+11] | 额(元) |
-| `percent` | float? | — | — | 涨跌幅(小数) |
-| `mv` | float? | 亿元 | — | 市值(元) |
+| `percent` | float? | — | [-1, 21] | 涨跌幅(小数) |
+| `mv` | float? | 亿元 | [0, 1e+13] | 市值(元) |
 | `source` | string? | — | — | multi_source\|multi_source_rt\|source_a\|source_b\|source_c\|source_d |
 
 **示例**
@@ -4561,16 +4564,16 @@ cli.kline.batch_live(symbols=["600519", "000001"])
 | `bars` | array | — | — | 分钟桶列表（有损滚桶 + 采样 OHLC） |
 | ↳ `t` | string | — | — | 时分（HH:MM） |
 | ↳ `hm` | string | — | — | 时分（HHMM） |
-| ↳ `open` | float? | — | — | 分钟开盘（元；sampled/repaired） |
-| ↳ `high` | float? | — | — | 分钟最高（元；sampled/repaired） |
-| ↳ `low` | float? | — | — | 分钟最低（元；sampled/repaired） |
-| ↳ `close` | float | — | — | 分钟收盘（元） |
+| ↳ `open` | float? | — | [0, 1e+06] | 分钟开盘（元；sampled/repaired） |
+| ↳ `high` | float? | — | [0, 1e+06] | 分钟最高（元；sampled/repaired） |
+| ↳ `low` | float? | — | [0, 1e+06] | 分钟最低（元；sampled/repaired） |
+| ↳ `close` | float | — | [0, 1e+06] | 分钟收盘（元） |
 | ↳ `volume` | float | 手→股 | — | 当日累计成交量（手→股） |
-| ↳ `amount` | float | — | — | 当日累计成交额（元） |
+| ↳ `amount` | float | — | [0, 1e+11] | 当日累计成交额（元） |
 | ↳ `volume_delta` | float | 手→股 | — | 当分钟成交量增量（手→股） |
-| ↳ `amount_delta` | float | — | — | 当分钟成交额增量（元） |
+| ↳ `amount_delta` | float | — | [0, 1e+11] | 当分钟成交额增量（元） |
 | ↳ `quality` | string? | — | — | 质量档：sampled/sealed/repaired/exact |
-| ↳ `n` | int? | — | — | 该分钟聚合 tick 数 |
+| ↳ `n` | int? | — | [0, 100000] | 该分钟聚合 tick 数 |
 | ↳ `source` | string? | — | — | 数据源档 |
 | `bar_n` | int | — | — | 已落桶数 |
 
@@ -4624,9 +4627,9 @@ cli.kline.min1("600519")
 | `bars` | array | — | — | 分钟桶列表（volume/amount 为当日累计） |
 | ↳ `t` | string | — | — | 时分（HH:MM） |
 | ↳ `hm` | string | — | — | 时分（HHMM） |
-| ↳ `open` | float? | — | — | 分钟开盘（本币；exact/repaired） |
-| ↳ `high` | float? | — | — | 分钟最高（本币；exact/repaired） |
-| ↳ `low` | float? | — | — | 分钟最低（本币；exact/repaired） |
+| ↳ `open` | float? | — | [0, 1e+06] | 分钟开盘（本币；exact/repaired） |
+| ↳ `high` | float? | — | [0, 1e+06] | 分钟最高（本币；exact/repaired） |
+| ↳ `low` | float? | — | [0, 1e+06] | 分钟最低（本币；exact/repaired） |
 | ↳ `close` | float | — | [0, 1e+06] | 分钟收盘（本币） |
 | ↳ `volume` | float | 手→股 | [0, 1e+10] | 当日累计成交量（手→股；港美上游即股） |
 | ↳ `amount` | float | — | [0, 1e+11] | 当日累计成交额（本币） |
@@ -4634,7 +4637,7 @@ cli.kline.min1("600519")
 | ↳ `amount_delta` | float? | — | — | 当分钟成交额增量（本币） |
 | ↳ `quality` | string? | — | — | 质量档：exact/repaired/sealed/sampled |
 | ↳ `ohlc_source` | string? | — | — | OHLC 回补来源（repair） |
-| ↳ `n` | int? | — | — | 桶内成交笔数 |
+| ↳ `n` | int? | — | [0, 100000] | 桶内成交笔数 |
 | ↳ `source` | string? | — | — | 数据源档（seal/live/repair） |
 
 **示例**
@@ -4723,9 +4726,9 @@ cli.kline.trades_today("600519", limit=10)
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
 | `time` | string | — | — | 桶时间（HH:MM:SS，向下取整到 3 秒） |
-| `open` | float | — | — | 桶开盘（元，本币） |
-| `high` | float | — | — | 桶最高（元，本币） |
-| `low` | float | — | — | 桶最低（元，本币） |
+| `open` | float | — | [0, 1e+06] | 桶开盘（元，本币） |
+| `high` | float | — | [0, 1e+06] | 桶最高（元，本币） |
+| `low` | float | — | [0, 1e+06] | 桶最低（元，本币） |
 | `close` | float | — | [0, 1e+06] | 桶收盘（元，本币） |
 | `volume` | float | 手→股 | [0, 1e+10] | 成交量（股；CN 手→股，港美上游即股） |
 | `trades` | int | — | — | 桶内成交笔数 |
@@ -4768,9 +4771,9 @@ CN 长周期分钟兜底（公开源 5/15/30/60m，最多 1023 根）。
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
 | `time` | string | — | — | 周期末时间（YYYY-MM-DD HH:MM:SS） |
-| `open` | float | — | — | 开（元） |
-| `high` | float | — | — | 高（元） |
-| `low` | float | — | — | 低（元） |
+| `open` | float | — | [0, 1e+06] | 开（元） |
+| `high` | float | — | [0, 1e+06] | 高（元） |
+| `low` | float | — | [0, 1e+06] | 低（元） |
 | `close` | float | — | [0, 1e+06] | 收盘价（元） |
 | `volume` | float | — | [0, 1e+10] | 成交量（股） |
 | `amount` | float | — | [0, 1e+11] | 成交额（元） |
@@ -4818,20 +4821,20 @@ cli.kline.min_bars_coarse("600519", scale=15, limit=10)
 | `kline_date` | string | — | — | K 线日期 |
 | `kline_sas` | string | — | — | K 线采样戳 |
 | `close` | float | — | [0, 1e+06] | 最新价（元） |
-| `percent` | float | — | — | 涨跌幅（小数） |
+| `percent` | float | — | [-1, 21] | 涨跌幅（小数） |
 | `volume` | float | 手→股 | [0, 1e+10] | 成交量（股） |
 | `amount` | float | — | [0, 1e+11] | 成交额（元） |
-| `chg_5d` | float | — | — | 5 日涨跌（小数） |
-| `chg_10d` | float | — | — | 10 日涨跌（小数） |
-| `chg_20d` | float | — | — | 20 日涨跌（小数） |
-| `chg_90d` | float | — | — | 90 日涨跌（小数） |
-| `roi_1y` | float | — | — | 近 1 年收益（小数） |
-| `ma20` | float | — | — | 20 日均线（元） |
-| `ma60` | float | — | — | 60 日均线（元） |
-| `ma120` | float | — | — | 120 日均线（元） |
-| `vol_ratio_5` | float | — | — | 5 日量比（倍） |
-| `mv` | float | — | — | 总市值（元） |
-| `mv_free` | float | — | — | 流通市值（元） |
+| `chg_5d` | float | — | [-1, 21] | 5 日涨跌（小数） |
+| `chg_10d` | float | — | [-1, 21] | 10 日涨跌（小数） |
+| `chg_20d` | float | — | [-1, 21] | 20 日涨跌（小数） |
+| `chg_90d` | float | — | [-1, 50] | 90 日涨跌（小数） |
+| `roi_1y` | float | — | [-1, 50] | 近 1 年收益（小数） |
+| `ma20` | float | — | [0, 1e+06] | 20 日均线（元） |
+| `ma60` | float | — | [0, 1e+06] | 60 日均线（元） |
+| `ma120` | float | — | [0, 1e+06] | 120 日均线（元） |
+| `vol_ratio_5` | float | — | [0, 100] | 5 日量比（倍） |
+| `mv` | float | — | [0, 1e+13] | 总市值（元） |
+| `mv_free` | float | — | [0, 1e+13] | 流通市值（元） |
 | `ma60_up` | bool | — | — | MA60 上行 |
 | `is_st` | bool | — | — | 是否 ST |
 | `is_suspend` | bool | — | — | 是否停牌 |
@@ -6504,15 +6507,15 @@ A 股全市场每日广度与涨跌停情绪（DataFrame，date 升序）。
 | `lo60` | int? | — | [0, 20000] | 创60日新低家数 |
 | `hi_lo_60_diff` | int? | — | [-20000, 20000] | 60日新高减新低家数 |
 | `limit_up` | int? | — | [0, 5000] | 总涨停家数 |
-| `limit_up_main` | int? | — | — | 主板非ST涨停家数 |
-| `limit_up_st` | int? | — | — | 主板ST涨停家数 |
-| `limit_up_chinext` | int? | — | — | 创业板涨停家数 |
-| `limit_up_star` | int? | — | — | 科创板涨停家数 |
-| `limit_up_bse` | int? | — | — | 北交所涨停家数 |
+| `limit_up_main` | int? | — | [0, 5000] | 主板非ST涨停家数 |
+| `limit_up_st` | int? | — | [0, 5000] | 主板ST涨停家数 |
+| `limit_up_chinext` | int? | — | [0, 5000] | 创业板涨停家数 |
+| `limit_up_star` | int? | — | [0, 5000] | 科创板涨停家数 |
+| `limit_up_bse` | int? | — | [0, 5000] | 北交所涨停家数 |
 | `limit_down` | int? | — | [0, 5000] | 总跌停家数 |
-| `limit_down_main` | int? | — | — | 主板非ST跌停家数 |
-| `limit_down_st` | int? | — | — | 主板ST跌停家数 |
-| `limit_down_chinext` | int? | — | — | 创业板跌停家数 |
+| `limit_down_main` | int? | — | [0, 5000] | 主板非ST跌停家数 |
+| `limit_down_st` | int? | — | [0, 5000] | 主板ST跌停家数 |
+| `limit_down_chinext` | int? | — | [0, 5000] | 创业板跌停家数 |
 | `limit_down_star` | int? | — | — | 科创板跌停家数 |
 | `limit_down_bse` | int? | — | — | 北交所跌停家数 |
 | `broken_limit_up` | int? | — | [0, 5000] | 涨停炸板家数 |
@@ -6676,8 +6679,8 @@ cli.board.limit_pool_by_symbol("600519", limit=5)
 | `window` | string | — | — | 窗口 20d/60d/90d/240d |
 | `direction` | string | — | — | 方向 high/low |
 | `total` | int | — | — | 命中家数（上限 7000） |
-| `page` | int | — | — | 页码 |
-| `size` | int | — | — | 每页行数 |
+| `page` | int | — | [0, 1e+06] | 页码 |
+| `size` | int | — | [0, 1000] | 每页行数 |
 | `pages` | int | — | — | 总页数 |
 | `sort` | string | — | — | 排序列（range_position/pct_chg/amount/total_mv/turnover_rate） |
 | `desc` | bool | — | — | 排序方向 |
@@ -7648,7 +7651,7 @@ cli.filings.latest("600519", kind="annual")
 | `convert_policy` | string | — | — | 转换策略 |
 | `source_url` | string | — | — | 原文链接 |
 | `oss_url` | string? | — | — | 对象存储链接 |
-| `updated_at` | int | — | — | 更新时间戳 |
+| `updated_at` | int | — | [1e+08, 3e+09] | 更新时间戳 |
 | `task` | object? | — | — | 抓取任务信息 |
 | `artifacts` | object? | — | — | 产物清单 |
 | `error` | string? | — | — | 错误码（无错为空） |
@@ -7924,22 +7927,22 @@ cli.pdf_doc.find_by_key(file_key="24ee091286398acebd9c44f354b64b8a73f8522f")
 | `org_code` | string? | — | — | 机构代码 |
 | `researcher` | string? | — | — | 分析师 |
 | `date_type` | string? | — | — | 预测年度口径 |
-| `year1` | float? | — | — | 预测年度1 |
+| `year1` | float? | — | [1990, 2100] | 预测年度1 |
 | `year_mark1` | string? | — | — | 年度1标记 |
 | `eps1` | float? | — | [0, 10000] | 每股收益1（元） |
 | `pe1` | float? | — | [0, 10000] | 市盈率1（倍） |
 | `parent_netprofit1` | float? | — | — | 归母净利1（元） |
-| `year2` | float? | — | — | 预测年度2 |
+| `year2` | float? | — | [1990, 2100] | 预测年度2 |
 | `year_mark2` | string? | — | — | 年度2标记 |
 | `eps2` | float? | — | [0, 10000] | 每股收益2（元） |
 | `pe2` | float? | — | [0, 10000] | 市盈率2（倍） |
 | `parent_netprofit2` | float? | — | — | 归母净利2（元） |
-| `year3` | float? | — | — | 预测年度3 |
+| `year3` | float? | — | [1990, 2100] | 预测年度3 |
 | `year_mark3` | string? | — | — | 年度3标记 |
 | `eps3` | float? | — | [0, 10000] | 每股收益3（元） |
 | `pe3` | float? | — | [0, 10000] | 市盈率3（倍） |
 | `parent_netprofit3` | float? | — | — | 归母净利3（元） |
-| `year4` | float? | — | — | 预测年度4 |
+| `year4` | float? | — | [1990, 2100] | 预测年度4 |
 | `year_mark4` | string? | — | — | 年度4标记 |
 | `eps4` | float? | — | [0, 10000] | 每股收益4（元） |
 | `pe4` | float? | — | [0, 10000] | 市盈率4（倍） |
@@ -7998,26 +8001,26 @@ cli.estimates.query_forecast("600519", limit=10)
 | `org_code` | string? | — | — | 机构代码 |
 | `researcher` | string? | — | — | 分析师 |
 | `date_type` | string? | — | — | 预测年度口径 |
-| `year1` | float? | — | — | 预测年度1 |
+| `year1` | float? | — | [1990, 2100] | 预测年度1 |
 | `year_mark1` | string? | — | — | 年度1标记 |
 | `eps1` | float? | — | [0, 10000] | 每股收益1（元） |
 | `pe1` | float? | — | [0, 10000] | 市盈率1（倍） |
-| `parent_netprofit1` | float? | — | — | 归母净利1（元） |
-| `year2` | float? | — | — | 预测年度2 |
+| `parent_netprofit1` | float? | — | [-1e+12, 1e+12] | 归母净利1（元） |
+| `year2` | float? | — | [1990, 2100] | 预测年度2 |
 | `year_mark2` | string? | — | — | 年度2标记 |
 | `eps2` | float? | — | [0, 10000] | 每股收益2（元） |
 | `pe2` | float? | — | [0, 10000] | 市盈率2（倍） |
-| `parent_netprofit2` | float? | — | — | 归母净利2（元） |
-| `year3` | float? | — | — | 预测年度3 |
+| `parent_netprofit2` | float? | — | [-1e+12, 1e+12] | 归母净利2（元） |
+| `year3` | float? | — | [1990, 2100] | 预测年度3 |
 | `year_mark3` | string? | — | — | 年度3标记 |
 | `eps3` | float? | — | [0, 10000] | 每股收益3（元） |
 | `pe3` | float? | — | [0, 10000] | 市盈率3（倍） |
-| `parent_netprofit3` | float? | — | — | 归母净利3（元） |
-| `year4` | float? | — | — | 预测年度4 |
+| `parent_netprofit3` | float? | — | [-1e+12, 1e+12] | 归母净利3（元） |
+| `year4` | float? | — | [1990, 2100] | 预测年度4 |
 | `year_mark4` | string? | — | — | 年度4标记 |
 | `eps4` | float? | — | [0, 10000] | 每股收益4（元） |
 | `pe4` | float? | — | [0, 10000] | 市盈率4（倍） |
-| `parent_netprofit4` | float? | — | — | 归母净利4（元） |
+| `parent_netprofit4` | float? | — | [-1e+12, 1e+12] | 归母净利4（元） |
 | `rating` | string? | — | — | 评级 |
 | `compre_rating` | string? | — | — | 综合评级 |
 | `compre_rating_num` | float? | 点 | — | 综合评级数值 |
@@ -8070,9 +8073,9 @@ cli.estimates.query_forecast_detail("600519", limit=10)
 | `date_type` | string? | — | — | 统计窗口（如 1月内/3月内） |
 | `org_code` | string? | — | — | 机构代码 |
 | `compre_rating` | string? | — | — | 综合评级 |
-| `compre_rating_num` | float? | 点 | — | 综合评级数值 |
-| `rating_org_num` | float? | — | — | 评级机构家数 |
-| `rating_buy_num` | float? | — | — | 买入家数 |
+| `compre_rating_num` | float? | 点 | [0, 100] | 综合评级数值 |
+| `rating_org_num` | float? | — | [0, 10000] | 评级机构家数 |
+| `rating_buy_num` | float? | — | [0, 10000] | 买入家数 |
 | `rating_add_num` | float? | — | — | 增持家数 |
 | `rating_neutral_num` | float? | — | — | 中性家数 |
 | `rating_reduce_num` | float? | — | — | 减持家数 |
@@ -8417,17 +8420,17 @@ wk["close"].iloc[-1]                                  # 未走完周期 close=�
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `symbol` | string | 证券代码 |
-| `name` | string | 证券简称 |
-| `mv` | float? | 总市值（元） |
-| `pe_ttm` | float? | 市盈率 TTM（倍） |
-| `pb` | float? | 市净率（倍） |
-| `ps_ttm` | float? | 市销率 TTM（倍） |
-| `roe_ttm` | float? | 净资产收益率 TTM（小数） |
-| `close` | float? | 最新价（元） |
-| `percent` | float? | 当日涨跌幅（小数） |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | — | — | 证券代码 |
+| `name` | string | — | — | 证券简称 |
+| `mv` | float? | — | [0, 1e+13] | 总市值（元） |
+| `pe_ttm` | float? | — | [-10000, 10000] | 市盈率 TTM（倍） |
+| `pb` | float? | — | [-10000, 10000] | 市净率（倍） |
+| `ps_ttm` | float? | — | [0, 100000] | 市销率 TTM（倍） |
+| `roe_ttm` | float? | — | [-2, 5] | 净资产收益率 TTM（小数） |
+| `close` | float? | — | [0, 1e+06] | 最新价（元） |
+| `percent` | float? | — | [-1, 21] | 当日涨跌幅（小数） |
 
 **示例**
 
@@ -8500,9 +8503,9 @@ cli.index.members_history(key="index.hs300", begin="2026-11-01", end="2026-12-02
 | `symbol` | string | — | — | 证券代码 |
 | `name` | string | — | — | 证券简称 |
 | `weight` | float? | — | [0, 1] | 披露权重（小数） |
-| `mv` | float? | — | — | 总市值（元） |
-| `pe_ttm` | float? | — | — | 市盈率 TTM（倍） |
-| `roe_ttm` | float? | — | — | 净资产收益率 TTM（小数） |
+| `mv` | float? | — | [0, 1e+13] | 总市值（元） |
+| `pe_ttm` | float? | — | [-10000, 10000] | 市盈率 TTM（倍） |
+| `roe_ttm` | float? | — | [-2, 5] | 净资产收益率 TTM（小数） |
 
 **示例**
 
@@ -8535,13 +8538,13 @@ cli.index.weights(key="index.hs300", top_n=10)
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `current` | object | 最新估值 |
-| `series` | array | 季频历史序列（新→旧） |
-| ↳ `d` | string | 报告期 |
-| ↳ `pe` | float? | 市盈率（倍） |
-| ↳ `pb` | float | 市净率（倍） |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `current` | object | — | — | 最新估值 |
+| `series` | array | — | — | 季频历史序列（新→旧） |
+| ↳ `d` | string | — | — | 报告期 |
+| ↳ `pe` | float? | — | [-10000, 10000] | 市盈率（倍） |
+| ↳ `pb` | float | — | [-10000, 10000] | 市净率（倍） |
 
 **示例**
 
@@ -8573,26 +8576,26 @@ cli.index.valuation(key="index.hs300", points=12)
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `ok` | bool | 是否命中趋势缓存 |
-| `key` | string | 指数键 |
-| `asof` | string? | 数据截止日（上游原键） |
-| `as_of` | string? | 数据截止日（门面信封级） |
-| `density` | string? | 采样密度（weekly） |
-| `cache_v` | int? | 缓存版本（2=v2 含 dy 腿；1=回退 v1 旧缓存 dy 空；未命中不出现） |
-| `n` | int? | 样本点数 |
-| `base` | array? | 整体法估值序列（[date,pe,pb,dy] 点，新→旧；dy=股息率TTM 小数 0 合法，v1 期缓存无第 4 列） |
-| `med` | array? | 中位数序列（[date,med] 点，新→旧） |
-| `window` | string | 分位窗口（3y/5y/10y） |
-| `win_start` | string? | 窗口起点日 |
-| `win_n` | int? | 窗口内点数 |
-| `win_trunc` | bool? | 窗口是否不足整段（历史不足时 true） |
-| `pct` | object? | 分位结果（键=指标 pe/pb/pe_med/dy，值为 p/win_start/win_n/win_trunc 组；dy 分位 0 值参与，高分位=股息吸引力高） |
-| `pct_p` | float? | 当前分位（0~1，window 选档回显 pe 分位） |
-| `pct_method` | string | 分位方法说明 |
-| `dy` | float? | 股息率TTM 当期值（小数，**报告期 LTM 口径**，见 boundary；0=成分当期无分红；v2 缓存键起有） |
-| `dv_has_history` | bool | 股息率是否有历史序列（dy 有效点 ≥30） |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `ok` | bool | — | — | 是否命中趋势缓存 |
+| `key` | string | — | — | 指数键 |
+| `asof` | string? | — | — | 数据截止日（上游原键） |
+| `as_of` | string? | — | — | 数据截止日（门面信封级） |
+| `density` | string? | — | — | 采样密度（weekly） |
+| `cache_v` | int? | — | — | 缓存版本（2=v2 含 dy 腿；1=回退 v1 旧缓存 dy 空；未命中不出现） |
+| `n` | int? | — | [0, 1e+06] | 样本点数 |
+| `base` | array? | — | — | 整体法估值序列（[date,pe,pb,dy] 点，新→旧；dy=股息率TTM 小数 0 合法，v1 期缓存无第 4 列） |
+| `med` | array? | — | — | 中位数序列（[date,med] 点，新→旧） |
+| `window` | string | — | — | 分位窗口（3y/5y/10y） |
+| `win_start` | string? | — | — | 窗口起点日 |
+| `win_n` | int? | — | [0, 1e+06] | 窗口内点数 |
+| `win_trunc` | bool? | — | — | 窗口是否不足整段（历史不足时 true） |
+| `pct` | object? | — | — | 分位结果（键=指标 pe/pb/pe_med/dy，值为 p/win_start/win_n/win_trunc 组；dy 分位 0 值参与，高分位=股息吸引力高） |
+| `pct_p` | float? | — | [0, 1] | 当前分位（0~1，window 选档回显 pe 分位） |
+| `pct_method` | string | — | — | 分位方法说明 |
+| `dy` | float? | — | — | 股息率TTM 当期值（小数，**报告期 LTM 口径**，见 boundary；0=成分当期无分红；v2 缓存键起有） |
+| `dv_has_history` | bool | — | — | 股息率是否有历史序列（dy 有效点 ≥30） |
 
 **示例**
 
@@ -8639,7 +8642,7 @@ cli.index.trend(key="index.hs300", window="5y")
 | `members` | int | — | [0, 10000] | 成员股数（只） |
 | `market_value` | float | — | [0, 1e+14] | 行业总市值（元） |
 | `pe` | object | — | — | 滚动市盈率多口径 {total=整体法, median=中位数, mcw=加权, equal=平权}（_LAST 锚，倍） |
-| `pe_dppr` | float | — | — | 扣非市盈率（TTM 锚，倍） |
+| `pe_dppr` | float | — | [-10000, 10000] | 扣非市盈率（TTM 锚，倍） |
 | `pb` | object | — | — | 市净率(不含商誉)多口径 {total, median, mcw, equal恒null}（倍） |
 | `ps` | object | — | — | 滚动市销率多口径 {total, median, mcw}（TTM 锚，倍） |
 | `pcf` | object | — | — | 滚动市现率多口径 {total, mcw}（TTM 锚，倍） |
@@ -8650,7 +8653,7 @@ cli.index.trend(key="index.hs300", window="5y")
 | `tl` | float | — | [0, 1] | 行业资产负债率（小数） |
 | `div` | float | — | [0, 1] | 行业股息率（小数，_LAST 锚） |
 | `div_mcw` | float | — | [0, 1] | 行业股息率加权（小数） |
-| `payout` | float | — | — | 行业分红比例（小数） |
+| `payout` | float | — | [-10000, 10000] | 行业分红比例（小数） |
 | `pe_pct_3y` | float? | — | [0, 1] | 整体法 PE 3 年分位（0..1） |
 | `pe_pct_5y` | float? | — | [0, 1] | 整体法 PE 5 年分位（0..1） |
 | `pe_pct_10y` | float? | — | [0, 1] | 整体法 PE 10 年分位（0..1） |
@@ -8885,18 +8888,18 @@ cli.sw.dividend("600519")
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `ok` | bool | 是否成功 |
-| `metric` | string | 归一后指标码（$CPI 形态） |
-| `store` | string? | 数据 store 标识 |
-| `frequency` | string? | 采样频率 |
-| `periods` | array? | 期次列表 |
-| `latest` | object? | 最新一期点 |
-| `series` | array | 序列（每点 sas/annual/sampling/value；value=原生观测值，单位随指标见 notes） |
-| ↳ `sas` | string | 期次标识 |
-| ↳ `annual` | int | 年份 |
-| ↳ `sampling` | string | 采样点（如 M05） |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `ok` | bool | — | — | 是否成功 |
+| `metric` | string | — | — | 归一后指标码（$CPI 形态） |
+| `store` | string? | — | — | 数据 store 标识 |
+| `frequency` | string? | — | — | 采样频率 |
+| `periods` | array? | — | — | 期次列表 |
+| `latest` | object? | — | — | 最新一期点 |
+| `series` | array | — | — | 序列（每点 sas/annual/sampling/value；value=原生观测值，单位随指标见 notes） |
+| ↳ `sas` | string | — | — | 期次标识 |
+| ↳ `annual` | int | — | [1990, 2100] | 年份 |
+| ↳ `sampling` | string | — | — | 采样点（如 M05） |
 
 **示例**
 
@@ -9991,38 +9994,38 @@ series = cli.etf.nav("510300", mode="series")       # 净值序列（默认 late
 | `bondName` | string | — | — | 转债简称 |
 | `stockCode` | string | — | — | 正股代码 |
 | `stockName` | string | — | — | 正股简称 |
-| `convertPrice` | float? | — | — | 当期转股价（元） |
-| `convertPriceInitial` | float? | — | — | 初始转股价（元） |
-| `bondPrice` | float? | — | — | 转债价（元，面值 100） |
-| `bondAmount` | float? | — | — | 成交额（元） |
-| `stockPrice` | float? | — | — | 正股现价（元） |
-| `stockRoe` | float? | — | — | 正股 ROE |
-| `transferValue` | float? | — | — | 转股价值（元） |
+| `convertPrice` | float? | — | [0, 10000] | 当期转股价（元） |
+| `convertPriceInitial` | float? | — | [0, 10000] | 初始转股价（元） |
+| `bondPrice` | float? | — | [0, 10000] | 转债价（元，面值 100） |
+| `bondAmount` | float? | — | [0, 1e+10] | 成交额（元） |
+| `stockPrice` | float? | — | [0, 1e+06] | 正股现价（元） |
+| `stockRoe` | float? | — | [-2, 5] | 正股 ROE |
+| `transferValue` | float? | — | [0, 10000] | 转股价值（元） |
 | `premiumRatio` | float? | 百分数→小数 | [-100, 1000] | 转股溢价率（小数，0.0487 = +4.87%，可为负） |
-| `remainSize` | float? | — | — | 未转股余额（元） |
-| `issueScale` | float? | — | — | 发行规模（元） |
+| `remainSize` | float? | — | [0, 1e+11] | 未转股余额（元） |
+| `issueScale` | float? | — | [0, 1e+11] | 发行规模（元） |
 | `couponExplain` | string? | — | — | 票面利率说明（含分年票息表） |
 | `couponIr` | float? | 百分数→小数 | [0, 0.15] | 当年票息（百分比数值，随剩余年限变化，非恒定） |
-| `bondExpire` | float? | — | — | 债券年限（年，不是价格） |
-| `redeemValue` | float? | — | — | 到期赎回价（元，面值的百分比数值） |
+| `bondExpire` | float? | — | [0, 100] | 债券年限（年，不是价格） |
+| `redeemValue` | float? | — | [0, 1000] | 到期赎回价（元，面值的百分比数值） |
 | `valueDate` | string? | — | — | 转股价值基准日 |
-| `redeemTrig` | float? | — | — | 强赎触发价（正股口径） |
-| `resaleTrig` | float? | — | — | 回售触发价（正股口径） |
+| `redeemTrig` | float? | — | [0, 10000] | 强赎触发价（正股口径） |
+| `resaleTrig` | float? | — | [0, 10000] | 回售触发价（正股口径） |
 | `transferStart` | string? | — | — | 转股起始日 |
 | `expireDate` | string? | — | — | 到期日 YYYY-MM-DD |
 | `listDate` | string? | — | — | 上市日 |
 | `ceaseDate` | string? | — | — | 最后交易日（源 cease_date） |
 | `transferEnd` | string? | — | — | 转股截止日 |
 | `putStartDate` | string? | — | — | 回售起始日 |
-| `remainingInterest` | float? | — | — | 剩余利息（元） |
-| `resetTrigPrice` | float? | — | — | 下修触发价（元） |
-| `resetRatio` | float? | 小数 | — | 下修比例 |
-| `convertedRatio` | float? | — | — | 累计已转股比例（小数） |
+| `remainingInterest` | float? | — | [0, 1000] | 剩余利息（元） |
+| `resetTrigPrice` | float? | — | [0, 10000] | 下修触发价（元） |
+| `resetRatio` | float? | 小数 | [0, 2] | 下修比例 |
+| `convertedRatio` | float? | — | [0, 1] | 累计已转股比例（小数） |
 | `convCode` | string | — | — | 转股代码 |
 | `applyCode` | string | — | — | 申购代码 |
 | `allotCode` | string | — | — | 配售代码 |
-| `perShareAllot` | float? | — | — | 每股配售金额（元） |
-| `onlineWinRate` | float? | — | — | 网上中签率（小数） |
+| `perShareAllot` | float? | — | [0, 1000] | 每股配售金额（元） |
+| `onlineWinRate` | float? | — | [0, 1] | 网上中签率（小数） |
 | `shdRationRatio` | float? | — | — | 股东配售比例（小数） |
 | `bondRating` | string | — | — | 债项评级 |
 | `issueRating` | string | — | — | 发行时评级 |
@@ -10031,46 +10034,46 @@ series = cli.etf.nav("510300", mode="series")       # 净值序列（默认 late
 | `guarantor` | string | — | — | 担保人 |
 | `guaranteeType` | string | — | — | 担保方式 |
 | `suitability` | string | — | — | 适当性要求 |
-| `maturityCallPrice` | float? | — | — | 到期赎回价（元） |
-| `payPerYear` | float? | — | — | 每年付息次数 |
+| `maturityCallPrice` | float? | — | [0, 1000] | 到期赎回价（元） |
+| `payPerYear` | float? | — | [0, 12] | 每年付息次数 |
 | `addRate` | float? | 百分数→小数 | [0, 100] | 附加/补偿利率（小数，0.08 = 8%，源 add_rate） |
 | `asOf` | string? | — | — | 快照日 YYYY-MM-DD |
-| `chg20d` | float? | — | — | 转债 20 日涨跌幅（小数） |
-| `bias20` | float? | — | — | 转债 20 日乖离率 |
-| `vol20` | float? | — | — | 转债 20 日波动率 |
-| `stockChg20d` | float? | — | — | 正股 20 日涨跌幅（小数） |
-| `stockBias20` | float? | — | — | 正股 20 日乖离率 |
-| `stockVol20` | float? | — | — | 正股 20 日波动率 |
-| `redeemCount` | int? | — | — | 近窗口正股收盘≥强赎触发价天数 |
-| `redeemNeed` | int? | — | — | 强赎触发需天数（15） |
-| `resetCount` | int? | — | — | 近窗口正股收盘≤下修触发价天数 |
-| `resetNeed` | int? | — | — | 下修触发需天数（15） |
-| `putCount` | int? | — | — | 近窗口正股收盘≤回售触发价天数 |
-| `putNeed` | int? | — | — | 回售触发需天数（30） |
-| `countWindow` | int? | — | — | 计数窗口（30 交易日） |
-| `ytmPreTax` | float? | — | — | 税前到期收益率（小数） |
-| `ytmAfterTax` | float? | — | — | 税后到期收益率（小数） |
-| `modifiedDuration` | float? | — | — | 修正久期 |
+| `chg20d` | float? | — | [-1, 2] | 转债 20 日涨跌幅（小数） |
+| `bias20` | float? | — | [-1, 1] | 转债 20 日乖离率 |
+| `vol20` | float? | — | [0, 5] | 转债 20 日波动率 |
+| `stockChg20d` | float? | — | [-1, 2] | 正股 20 日涨跌幅（小数） |
+| `stockBias20` | float? | — | [-1, 1] | 正股 20 日乖离率 |
+| `stockVol20` | float? | — | [0, 5] | 正股 20 日波动率 |
+| `redeemCount` | int? | — | [0, 1000] | 近窗口正股收盘≥强赎触发价天数 |
+| `redeemNeed` | int? | — | [0, 1000] | 强赎触发需天数（15） |
+| `resetCount` | int? | — | [0, 1000] | 近窗口正股收盘≤下修触发价天数 |
+| `resetNeed` | int? | — | [0, 1000] | 下修触发需天数（15） |
+| `putCount` | int? | — | [0, 1000] | 近窗口正股收盘≤回售触发价天数 |
+| `putNeed` | int? | — | [0, 1000] | 回售触发需天数（30） |
+| `countWindow` | int? | — | [0, 1000] | 计数窗口（30 交易日） |
+| `ytmPreTax` | float? | — | [-1, 1] | 税前到期收益率（小数） |
+| `ytmAfterTax` | float? | — | [-1, 1] | 税后到期收益率（小数） |
+| `modifiedDuration` | float? | — | [0, 100] | 修正久期 |
 | `couponRates` | array? | — | — | 分年票息表 |
-| `bondFloor` | float? | — | — | 纯债价值（元） |
-| `optionValueModel` | float? | — | — | 期权价值（BSM，元） |
-| `theoreticalValue` | float? | — | — | 理论价值（元） |
-| `theoreticalDeviation` | float? | — | — | 理论价值偏离度 |
+| `bondFloor` | float? | — | [0, 10000] | 纯债价值（元） |
+| `optionValueModel` | float? | — | [0, 10000] | 期权价值（BSM，元） |
+| `theoreticalValue` | float? | — | [0, 10000] | 理论价值（元） |
+| `theoreticalDeviation` | float? | — | [-1, 2] | 理论价值偏离度 |
 | `metricsAsOf` | string? | — | — | 滚动指标基准日 |
 | `listed` | bool | — | — | 是否已上市 |
 | `canConvert` | bool | — | — | 是否已进入转股期 |
 | `quoteUrl` | string? | — | — | 行情页链接 |
 | `detailUrl` | string? | — | — | 详情页链接 |
 | `outstanding` | bool | — | — | 在市（未转股余额>0 且未到期） |
-| `bondPercent` | float? | — | — | 转债当日涨跌幅（仅盘中 live 命中时返回） |
+| `bondPercent` | float? | — | [-1, 2] | 转债当日涨跌幅（仅盘中 live 命中时返回） |
 | `callHits` | int? | — | — | 近 30 个交易日正股收盘 ≥ 强赎触发价天数 |
 | `callWindow` | int? | — | — | 强赎计数窗口（30 交易日） |
 | `event` | object? | — | — | 最新一条条款事件（不分类型） |
 | `resetEvent` | object? | — | — | 尚未被实施下修/不修正关掉的提议事件 |
-| `resetFloor` | float? | — | — | 下修地板价（元） |
-| `resetP1` | float? | — | — | 前 1 日均价（元） |
-| `resetP20` | float? | — | — | 前 20 日均价（元） |
-| `resetBps` | float? | — | — | 最近一期审计每股净资产（元） |
+| `resetFloor` | float? | — | [0, 10000] | 下修地板价（元） |
+| `resetP1` | float? | — | [0, 10000] | 前 1 日均价（元） |
+| `resetP20` | float? | — | [0, 10000] | 前 20 日均价（元） |
+| `resetBps` | float? | — | [0, 100000] | 最近一期审计每股净资产（元） |
 | `resetBpsYear` | string? | — | — | 净资产所属报告期 |
 | `resetEstimate` | bool? | — | — | 地板价为估算值 |
 | `resetWaive` | bool? | — | — | 按条款可豁免 |
@@ -10080,13 +10083,13 @@ series = cli.etf.nav("510300", mode="series")       # 净值序列（默认 late
 | `resetMeetingUrl` | string? | — | — | 股东会公告链接 |
 | `resetFamily` | string? | — | — | 地板口径族 a/b |
 | `resetHasPar` | bool? | — | — | 条款含面值下限 |
-| `resetBase` | float? | — | — | 条款基准价（元） |
+| `resetBase` | float? | — | [0, 10000] | 条款基准价（元） |
 | `resetBaseFrom` | string? | — | — | 基准价来源 |
 | `resetClause` | string? | — | — | 下修条款原文 |
-| `stockMv` | float? | — | — | 正股市值 |
-| `stockPb` | float? | — | — | 正股市净率 |
-| `stockPe` | float? | — | — | 正股市盈率 |
-| `stockDiv` | float? | — | — | 正股股息率 |
+| `stockMv` | float? | — | [0, 1e+13] | 正股市值 |
+| `stockPb` | float? | — | [-10000, 10000] | 正股市净率 |
+| `stockPe` | float? | — | [-10000, 10000] | 正股市盈率 |
+| `stockDiv` | float? | — | [0, 1] | 正股股息率 |
 
 **示例**
 
@@ -10124,38 +10127,38 @@ cli.cbond.board()
 | `bondName` | string | — | — | 转债简称 |
 | `stockCode` | string | — | — | 正股代码 |
 | `stockName` | string | — | — | 正股简称 |
-| `convertPrice` | float? | — | — | 当期转股价（元） |
-| `convertPriceInitial` | float? | — | — | 初始转股价（元） |
-| `bondPrice` | float? | — | — | 转债价（元，面值 100） |
-| `bondAmount` | float? | — | — | 成交额（元） |
-| `stockPrice` | float? | — | — | 正股现价（元） |
-| `stockRoe` | float? | — | — | 正股 ROE |
-| `transferValue` | float? | — | — | 转股价值（元） |
+| `convertPrice` | float? | — | [0, 10000] | 当期转股价（元） |
+| `convertPriceInitial` | float? | — | [0, 10000] | 初始转股价（元） |
+| `bondPrice` | float? | — | [0, 10000] | 转债价（元，面值 100） |
+| `bondAmount` | float? | — | [0, 1e+10] | 成交额（元） |
+| `stockPrice` | float? | — | [0, 1e+06] | 正股现价（元） |
+| `stockRoe` | float? | — | [-2, 5] | 正股 ROE |
+| `transferValue` | float? | — | [0, 10000] | 转股价值（元） |
 | `premiumRatio` | float? | 百分数→小数 | [-100, 1000] | 转股溢价率（小数，0.0487 = +4.87%，可为负） |
-| `remainSize` | float? | — | — | 未转股余额（元） |
-| `issueScale` | float? | — | — | 发行规模（元） |
+| `remainSize` | float? | — | [0, 1e+11] | 未转股余额（元） |
+| `issueScale` | float? | — | [0, 1e+11] | 发行规模（元） |
 | `couponExplain` | string? | — | — | 票面利率说明（含分年票息表） |
 | `couponIr` | float? | 百分数→小数 | [0, 0.15] | 当年票息（百分比数值，随剩余年限变化，非恒定） |
-| `bondExpire` | float? | — | — | 债券年限（年，不是价格） |
-| `redeemValue` | float? | — | — | 到期赎回价（元，面值的百分比数值） |
+| `bondExpire` | float? | — | [0, 100] | 债券年限（年，不是价格） |
+| `redeemValue` | float? | — | [0, 1000] | 到期赎回价（元，面值的百分比数值） |
 | `valueDate` | string? | — | — | 转股价值基准日 |
-| `redeemTrig` | float? | — | — | 强赎触发价（正股口径） |
-| `resaleTrig` | float? | — | — | 回售触发价（正股口径） |
+| `redeemTrig` | float? | — | [0, 10000] | 强赎触发价（正股口径） |
+| `resaleTrig` | float? | — | [0, 10000] | 回售触发价（正股口径） |
 | `transferStart` | string? | — | — | 转股起始日 |
 | `expireDate` | string? | — | — | 到期日 YYYY-MM-DD |
 | `listDate` | string? | — | — | 上市日 |
 | `ceaseDate` | string? | — | — | 最后交易日（源 cease_date） |
 | `transferEnd` | string? | — | — | 转股截止日 |
 | `putStartDate` | string? | — | — | 回售起始日 |
-| `remainingInterest` | float? | — | — | 剩余利息（元） |
-| `resetTrigPrice` | float? | — | — | 下修触发价（元） |
-| `resetRatio` | float? | 小数 | — | 下修比例 |
-| `convertedRatio` | float? | — | — | 累计已转股比例（小数） |
+| `remainingInterest` | float? | — | [0, 1000] | 剩余利息（元） |
+| `resetTrigPrice` | float? | — | [0, 10000] | 下修触发价（元） |
+| `resetRatio` | float? | 小数 | [0, 2] | 下修比例 |
+| `convertedRatio` | float? | — | [0, 1] | 累计已转股比例（小数） |
 | `convCode` | string | — | — | 转股代码 |
 | `applyCode` | string | — | — | 申购代码 |
 | `allotCode` | string | — | — | 配售代码 |
-| `perShareAllot` | float? | — | — | 每股配售金额（元） |
-| `onlineWinRate` | float? | — | — | 网上中签率（小数） |
+| `perShareAllot` | float? | — | [0, 1000] | 每股配售金额（元） |
+| `onlineWinRate` | float? | — | [0, 1] | 网上中签率（小数） |
 | `shdRationRatio` | float? | — | — | 股东配售比例（小数） |
 | `bondRating` | string | — | — | 债项评级 |
 | `issueRating` | string | — | — | 发行时评级 |
@@ -10164,31 +10167,31 @@ cli.cbond.board()
 | `guarantor` | string | — | — | 担保人 |
 | `guaranteeType` | string | — | — | 担保方式 |
 | `suitability` | string | — | — | 适当性要求 |
-| `maturityCallPrice` | float? | — | — | 到期赎回价（元） |
-| `payPerYear` | float? | — | — | 每年付息次数 |
+| `maturityCallPrice` | float? | — | [0, 1000] | 到期赎回价（元） |
+| `payPerYear` | float? | — | [0, 12] | 每年付息次数 |
 | `addRate` | float? | 百分数→小数 | [0, 100] | 附加/补偿利率（小数，0.08 = 8%，源 add_rate） |
 | `asOf` | string? | — | — | 快照日 YYYY-MM-DD |
-| `chg20d` | float? | — | — | 转债 20 日涨跌幅（小数） |
-| `bias20` | float? | — | — | 转债 20 日乖离率 |
-| `vol20` | float? | — | — | 转债 20 日波动率 |
-| `stockChg20d` | float? | — | — | 正股 20 日涨跌幅（小数） |
-| `stockBias20` | float? | — | — | 正股 20 日乖离率 |
-| `stockVol20` | float? | — | — | 正股 20 日波动率 |
-| `redeemCount` | int? | — | — | 近窗口正股收盘≥强赎触发价天数 |
-| `redeemNeed` | int? | — | — | 强赎触发需天数（15） |
-| `resetCount` | int? | — | — | 近窗口正股收盘≤下修触发价天数 |
-| `resetNeed` | int? | — | — | 下修触发需天数（15） |
-| `putCount` | int? | — | — | 近窗口正股收盘≤回售触发价天数 |
-| `putNeed` | int? | — | — | 回售触发需天数（30） |
-| `countWindow` | int? | — | — | 计数窗口（30 交易日） |
-| `ytmPreTax` | float? | — | — | 税前到期收益率（小数） |
-| `ytmAfterTax` | float? | — | — | 税后到期收益率（小数） |
-| `modifiedDuration` | float? | — | — | 修正久期 |
+| `chg20d` | float? | — | [-1, 2] | 转债 20 日涨跌幅（小数） |
+| `bias20` | float? | — | [-1, 1] | 转债 20 日乖离率 |
+| `vol20` | float? | — | [0, 5] | 转债 20 日波动率 |
+| `stockChg20d` | float? | — | [-1, 2] | 正股 20 日涨跌幅（小数） |
+| `stockBias20` | float? | — | [-1, 1] | 正股 20 日乖离率 |
+| `stockVol20` | float? | — | [0, 5] | 正股 20 日波动率 |
+| `redeemCount` | int? | — | [0, 1000] | 近窗口正股收盘≥强赎触发价天数 |
+| `redeemNeed` | int? | — | [0, 1000] | 强赎触发需天数（15） |
+| `resetCount` | int? | — | [0, 1000] | 近窗口正股收盘≤下修触发价天数 |
+| `resetNeed` | int? | — | [0, 1000] | 下修触发需天数（15） |
+| `putCount` | int? | — | [0, 1000] | 近窗口正股收盘≤回售触发价天数 |
+| `putNeed` | int? | — | [0, 1000] | 回售触发需天数（30） |
+| `countWindow` | int? | — | [0, 1000] | 计数窗口（30 交易日） |
+| `ytmPreTax` | float? | — | [-1, 1] | 税前到期收益率（小数） |
+| `ytmAfterTax` | float? | — | [-1, 1] | 税后到期收益率（小数） |
+| `modifiedDuration` | float? | — | [0, 100] | 修正久期 |
 | `couponRates` | array? | — | — | 分年票息表 |
-| `bondFloor` | float? | — | — | 纯债价值（元） |
-| `optionValueModel` | float? | — | — | 期权价值（BSM，元） |
-| `theoreticalValue` | float? | — | — | 理论价值（元） |
-| `theoreticalDeviation` | float? | — | — | 理论价值偏离度 |
+| `bondFloor` | float? | — | [0, 10000] | 纯债价值（元） |
+| `optionValueModel` | float? | — | [0, 10000] | 期权价值（BSM，元） |
+| `theoreticalValue` | float? | — | [0, 10000] | 理论价值（元） |
+| `theoreticalDeviation` | float? | — | [-1, 2] | 理论价值偏离度 |
 | `metricsAsOf` | string? | — | — | 滚动指标基准日 |
 | `listed` | bool | — | — | 是否已上市 |
 | `canConvert` | bool | — | — | 是否已进入转股期 |
@@ -10326,8 +10329,8 @@ cli.cbond.history("123291", n=30)
 
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
-| `n` | int | — | — | 计入截面的只数（剔除无价与已到期） |
-| `priceMedian` | float | — | — | 转债价中位数（元） |
+| `n` | int | — | [0, 10000] | 计入截面的只数（剔除无价与已到期） |
+| `priceMedian` | float | — | [0, 10000] | 转债价中位数（元） |
 | `premiumMedian` | float | 百分数→小数 | [-100, 1000] | 溢价率中位数（小数，0.03 = 3%，可为负） |
 | `discountN` | int | — | [0, 2000] | 折价只数（溢价率为负） |
 
@@ -10371,38 +10374,38 @@ cli.cbond.market()
 | `bondName` | string | — | — | 转债简称 |
 | `stockCode` | string | — | — | 正股代码 |
 | `stockName` | string | — | — | 正股简称 |
-| `convertPrice` | float? | — | — | 当期转股价（元） |
-| `convertPriceInitial` | float? | — | — | 初始转股价（元） |
-| `bondPrice` | float? | — | — | 转债价（元，面值 100） |
-| `bondAmount` | float? | — | — | 成交额（元） |
-| `stockPrice` | float? | — | — | 正股现价（元） |
-| `stockRoe` | float? | — | — | 正股 ROE |
-| `transferValue` | float? | — | — | 转股价值（元） |
+| `convertPrice` | float? | — | [0, 10000] | 当期转股价（元） |
+| `convertPriceInitial` | float? | — | [0, 10000] | 初始转股价（元） |
+| `bondPrice` | float? | — | [0, 10000] | 转债价（元，面值 100） |
+| `bondAmount` | float? | — | [0, 1e+10] | 成交额（元） |
+| `stockPrice` | float? | — | [0, 1e+06] | 正股现价（元） |
+| `stockRoe` | float? | — | [-2, 5] | 正股 ROE |
+| `transferValue` | float? | — | [0, 10000] | 转股价值（元） |
 | `premiumRatio` | float? | 百分数→小数 | [-100, 1000] | 转股溢价率（小数，0.0487 = +4.87%，可为负） |
-| `remainSize` | float? | — | — | 未转股余额（元） |
-| `issueScale` | float? | — | — | 发行规模（元） |
+| `remainSize` | float? | — | [0, 1e+11] | 未转股余额（元） |
+| `issueScale` | float? | — | [0, 1e+11] | 发行规模（元） |
 | `couponExplain` | string? | — | — | 票面利率说明（含分年票息表） |
 | `couponIr` | float? | 百分数→小数 | [0, 0.15] | 当年票息（百分比数值，随剩余年限变化，非恒定） |
-| `bondExpire` | float? | — | — | 债券年限（年，不是价格） |
-| `redeemValue` | float? | — | — | 到期赎回价（元，面值的百分比数值） |
+| `bondExpire` | float? | — | [0, 100] | 债券年限（年，不是价格） |
+| `redeemValue` | float? | — | [0, 1000] | 到期赎回价（元，面值的百分比数值） |
 | `valueDate` | string? | — | — | 转股价值基准日 |
-| `redeemTrig` | float? | — | — | 强赎触发价（正股口径） |
-| `resaleTrig` | float? | — | — | 回售触发价（正股口径） |
+| `redeemTrig` | float? | — | [0, 10000] | 强赎触发价（正股口径） |
+| `resaleTrig` | float? | — | [0, 10000] | 回售触发价（正股口径） |
 | `transferStart` | string? | — | — | 转股起始日 |
 | `expireDate` | string? | — | — | 到期日 YYYY-MM-DD |
 | `listDate` | string? | — | — | 上市日 |
 | `ceaseDate` | string? | — | — | 最后交易日（源 cease_date） |
 | `transferEnd` | string? | — | — | 转股截止日 |
 | `putStartDate` | string? | — | — | 回售起始日 |
-| `remainingInterest` | float? | — | — | 剩余利息（元） |
-| `resetTrigPrice` | float? | — | — | 下修触发价（元） |
-| `resetRatio` | float? | 小数 | — | 下修比例 |
-| `convertedRatio` | float? | — | — | 累计已转股比例（小数） |
+| `remainingInterest` | float? | — | [0, 1000] | 剩余利息（元） |
+| `resetTrigPrice` | float? | — | [0, 10000] | 下修触发价（元） |
+| `resetRatio` | float? | 小数 | [0, 2] | 下修比例 |
+| `convertedRatio` | float? | — | [0, 1] | 累计已转股比例（小数） |
 | `convCode` | string | — | — | 转股代码 |
 | `applyCode` | string | — | — | 申购代码 |
 | `allotCode` | string | — | — | 配售代码 |
-| `perShareAllot` | float? | — | — | 每股配售金额（元） |
-| `onlineWinRate` | float? | — | — | 网上中签率（小数） |
+| `perShareAllot` | float? | — | [0, 1000] | 每股配售金额（元） |
+| `onlineWinRate` | float? | — | [0, 1] | 网上中签率（小数） |
 | `shdRationRatio` | float? | — | — | 股东配售比例（小数） |
 | `bondRating` | string | — | — | 债项评级 |
 | `issueRating` | string | — | — | 发行时评级 |
@@ -10411,31 +10414,31 @@ cli.cbond.market()
 | `guarantor` | string | — | — | 担保人 |
 | `guaranteeType` | string | — | — | 担保方式 |
 | `suitability` | string | — | — | 适当性要求 |
-| `maturityCallPrice` | float? | — | — | 到期赎回价（元） |
-| `payPerYear` | float? | — | — | 每年付息次数 |
+| `maturityCallPrice` | float? | — | [0, 1000] | 到期赎回价（元） |
+| `payPerYear` | float? | — | [0, 12] | 每年付息次数 |
 | `addRate` | float? | 百分数→小数 | [0, 100] | 附加/补偿利率（小数，0.08 = 8%，源 add_rate） |
 | `asOf` | string? | — | — | 快照日 YYYY-MM-DD |
-| `chg20d` | float? | — | — | 转债 20 日涨跌幅（小数） |
-| `bias20` | float? | — | — | 转债 20 日乖离率 |
-| `vol20` | float? | — | — | 转债 20 日波动率 |
-| `stockChg20d` | float? | — | — | 正股 20 日涨跌幅（小数） |
-| `stockBias20` | float? | — | — | 正股 20 日乖离率 |
-| `stockVol20` | float? | — | — | 正股 20 日波动率 |
-| `redeemCount` | int? | — | — | 近窗口正股收盘≥强赎触发价天数 |
-| `redeemNeed` | int? | — | — | 强赎触发需天数（15） |
-| `resetCount` | int? | — | — | 近窗口正股收盘≤下修触发价天数 |
-| `resetNeed` | int? | — | — | 下修触发需天数（15） |
-| `putCount` | int? | — | — | 近窗口正股收盘≤回售触发价天数 |
-| `putNeed` | int? | — | — | 回售触发需天数（30） |
-| `countWindow` | int? | — | — | 计数窗口（30 交易日） |
-| `ytmPreTax` | float? | — | — | 税前到期收益率（小数） |
-| `ytmAfterTax` | float? | — | — | 税后到期收益率（小数） |
-| `modifiedDuration` | float? | — | — | 修正久期 |
+| `chg20d` | float? | — | [-1, 2] | 转债 20 日涨跌幅（小数） |
+| `bias20` | float? | — | [-1, 1] | 转债 20 日乖离率 |
+| `vol20` | float? | — | [0, 5] | 转债 20 日波动率 |
+| `stockChg20d` | float? | — | [-1, 2] | 正股 20 日涨跌幅（小数） |
+| `stockBias20` | float? | — | [-1, 1] | 正股 20 日乖离率 |
+| `stockVol20` | float? | — | [0, 5] | 正股 20 日波动率 |
+| `redeemCount` | int? | — | [0, 1000] | 近窗口正股收盘≥强赎触发价天数 |
+| `redeemNeed` | int? | — | [0, 1000] | 强赎触发需天数（15） |
+| `resetCount` | int? | — | [0, 1000] | 近窗口正股收盘≤下修触发价天数 |
+| `resetNeed` | int? | — | [0, 1000] | 下修触发需天数（15） |
+| `putCount` | int? | — | [0, 1000] | 近窗口正股收盘≤回售触发价天数 |
+| `putNeed` | int? | — | [0, 1000] | 回售触发需天数（30） |
+| `countWindow` | int? | — | [0, 1000] | 计数窗口（30 交易日） |
+| `ytmPreTax` | float? | — | [-1, 1] | 税前到期收益率（小数） |
+| `ytmAfterTax` | float? | — | [-1, 1] | 税后到期收益率（小数） |
+| `modifiedDuration` | float? | — | [0, 100] | 修正久期 |
 | `couponRates` | array? | — | — | 分年票息表 |
-| `bondFloor` | float? | — | — | 纯债价值（元） |
-| `optionValueModel` | float? | — | — | 期权价值（BSM，元） |
-| `theoreticalValue` | float? | — | — | 理论价值（元） |
-| `theoreticalDeviation` | float? | — | — | 理论价值偏离度 |
+| `bondFloor` | float? | — | [0, 10000] | 纯债价值（元） |
+| `optionValueModel` | float? | — | [0, 10000] | 期权价值（BSM，元） |
+| `theoreticalValue` | float? | — | [0, 10000] | 理论价值（元） |
+| `theoreticalDeviation` | float? | — | [-1, 2] | 理论价值偏离度 |
 | `metricsAsOf` | string? | — | — | 滚动指标基准日 |
 | `listed` | bool | — | — | 是否已上市 |
 | `canConvert` | bool | — | — | 是否已进入转股期 |
@@ -11682,7 +11685,7 @@ cli.gold.query_bars("Au99.99", begin="2026-01-01", end="2026-03-31", limit=10)
 | `query_date` | string | — | — | 查询日期 |
 | `participant_id` | string | — | — | 参与者ID |
 | `participant_name` | string | — | — | 参与者名称 |
-| `shareholding` | float | — | — | 持股数（股） |
+| `shareholding` | float | — | [0, 1e+12] | 持股数（股） |
 | `pct_of_issued` | float | 百分数→小数 | [0, 1] | 占已发行股份比（小数） |
 
 **示例**
@@ -11757,7 +11760,7 @@ cli.intl.hk_hold("00700", limit=10)
 | `hold_identity` | string? | — | — | 权益身份 |
 | `report_date` | string? | — | — | 报告期 |
 | `notice_date` | string? | — | — | 申报日期 |
-| `total_shares` | float? | — | — | 总股本（股） |
+| `total_shares` | float? | — | [0, 1e+12] | 总股本（股） |
 | `shares_type` | string? | — | — | 股份类型 |
 | `equity_type` | string? | — | — | 权益类型 |
 | `total_shares_ratio` | float? | — | [0, 1] | 占总股本比（小数） |
@@ -11793,14 +11796,14 @@ cli.intl.query_shareholders("00700", limit=10)
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `publish_date` | string | 发布日期 |
-| `org_name` | string | 券商机构 |
-| `rating_name` | string? | 评级 |
-| `target_price` | float? | 目标价（港元） |
-| `pre_rating_name` | string? | 前次评级 |
-| `pre_target_price` | float? | 前次目标价 |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `publish_date` | string | — | — | 发布日期 |
+| `org_name` | string | — | — | 券商机构 |
+| `rating_name` | string? | — | — | 评级 |
+| `target_price` | float? | — | [0, 10000] | 目标价（港元） |
+| `pre_rating_name` | string? | — | — | 前次评级 |
+| `pre_target_price` | float? | — | [0, 10000] | 前次目标价 |
 
 **示例**
 
@@ -11833,7 +11836,7 @@ cli.intl.query_org_rating("00700", limit=10)
 
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
-| `fiscal_year` | int | — | — | 财政年度（行时间坐标，降序） |
+| `fiscal_year` | int | — | [1990, 2100] | 财政年度（行时间坐标，降序） |
 | `currency` | string | — | — | 披露币种（HKD/USD 等） |
 | `net_profit` | float | — | [-1e+06, 1e+06] | 归母净利润（披露币种） |
 | `eps` | float | — | [-10000, 10000] | 每股盈利（披露币种/股） |
@@ -11879,7 +11882,7 @@ cli.intl.query_profit_forecast("00700", limit=10)
 |---|---|---|---|---|
 | `publish_date` | string? | — | — | 更新日期（YYYY-MM-DD） |
 | `org_name` | string | — | — | 券商机构 |
-| `fiscal_year` | int | — | — | 财政年度 |
+| `fiscal_year` | int | — | [1990, 2100] | 财政年度 |
 | `currency` | string? | — | — | 披露币种（CNY/HKD/USD…） |
 | `net_profit` | float? | — | [-1e+06, 1e+06] | 纯利（百万披露币，见 currency） |
 | `eps` | float? | — | [-10000, 10000] | 每股盈利（分/仙，披露币） |
@@ -11926,10 +11929,10 @@ cli.intl.query_profit_forecast_detail("00700", limit=10)
 | `trade_date` | string? | — | — | 交易日期（港股） |
 | `short_vol` | float? | — | [0, 1e+12] | 沽空股数（股，港股） |
 | `short_amt` | float? | — | [0, 1e+13] | 沽空金额（港元，港股） |
-| `short_avg_price` | float? | — | — | 沽空均价（港元，港股） |
+| `short_avg_price` | float? | — | [0, 10000] | 沽空均价（港元，港股） |
 | `total_amt` | float? | — | [0, 1e+14] | 总成交额（港元，港股） |
 | `short_to_tot_rate` | float? | — | [0, 1] | 沽空占成交比（小数，港股） |
-| `cur_price` | float? | — | — | 股价（港元，港股） |
+| `cur_price` | float? | — | [0, 10000] | 股价（港元，港股） |
 | `settle_date` | string? | — | — | 结算日期（美股） |
 | `short_selling_shares` | float? | — | — | 未平仓做空股数（股，美股） |
 | `cover_days` | float? | — | — | 回补天数（美股） |
@@ -12095,9 +12098,9 @@ cli.intl.filing_forms()
 | `cik` | string | — | — | 申报主体 CIK |
 | `latest` | string | — | — | 最新报告期 YYYY-MM-DD |
 | `oldest` | string? | — | — | 最早报告期 YYYY-MM-DD |
-| `period_count` | int | — | — | 报告期数 |
-| `position_count` | int | 个 | — | 最新季持仓行数 |
-| `value_sum` | float? | 美元 | — | 最新季合计市值（申报原文单位） |
+| `period_count` | int | — | [0, 10000] | 报告期数 |
+| `position_count` | int | 个 | [0, 100000] | 最新季持仓行数 |
+| `value_sum` | float? | 美元 | [0, 1e+15] | 最新季合计市值（申报原文单位） |
 | `value_unit` | string? | — | — | 金额单位（usd / thousands_usd） |
 | `periods` | array | — | — | 报告期列表（新→旧） |
 
@@ -12418,10 +12421,10 @@ A 股大宗交易（日频全市场）——指定交易日全市场大宗明细
 | `board.concepts_of` | 单票概念标签 | 指标 | L0 | `sym:string` — 6 位裸码或带 .SH/.SZ/.BJ 后缀 | MAP · symbol/name/tags（未收录返回 nil） | — | 例：`cli.call("board.concepts_of", sym='600519')`
 | `board.concept_members` | 概念成份股 | 指标 | L0 | `name:string` — 概念名（名称包含匹配，如 白酒/机器人） · `limit:int=100` — 返回前 N 只（按代码升序截断） | ARR · 成份行（代码升序） | 量级界 `close`、`percent` | 例：`cli.call("board.concept_members", name='白酒', limit=10)`
 | `board.concept_list` | 概念板块目录 | 指标 | L0 | `limit:int=0` — 返回前 N 个概念（按成员数降序）；0 或缺省=全量 | ARR · 概念行（成员数降序，同数按概念名升序） | 量级界 `count` | 例：`cli.call("board.concept_list", limit=20)`
-| `board.market_breadth` | 全市场每日广度与涨跌停情绪 | 原始数据 | L0 | `begin:string=""` — 开始日期 YYYY-MM-DD（可空） · `end:string=""` — 结束日期 YYYY-MM-DD（可空） · `limit:int=60` — 返回最近 N 个交易日（1–500，默认 60；Client 单次上限） | ARR · 市场广度行（额=元、率=小数；底层按交易日降序，门面按 date 升序）；字段 date:string（交易日 YYYY-MM-DD） / alive:int?（当日交易股票家数） / up:int?（上涨家数） / down:int?（下跌家数） / flat:int?（平盘家数） / up_ratio:float?（上涨家数占比(小数)） / down_ratio:float?（下跌家数占比(小数)） / median_chg:float?（全市场涨跌幅中位数(小数)） / amount:float?（全市场成交额(元)） / above_ma20_ratio:float?（站上20日均线占比(小数)） / above_ma60_ratio:float?（站上60日均线占比(小数)） / hi60:int?（创60日新高家数） / lo60:int?（创60日新低家数） / hi_lo_60_diff:int?（60日新高减新低家数） / limit_up:int?（总涨停家数） / limit_up_main:int?（主板非ST涨停家数） / limit_up_st:int?（主板ST涨停家数） / limit_up_chinext:int?（创业板涨停家数） / limit_up_star:int?（科创板涨停家数） / limit_up_bse:int?（北交所涨停家数） / limit_down:int?（总跌停家数） / limit_down_main:int?（主板非ST跌停家数） / limit_down_st:int?（主板ST跌停家数） / limit_down_chinext:int?（创业板跌停家数） / limit_down_star:int?（科创板跌停家数） / limit_down_bse:int?（北交所跌停家数） / broken_limit_up:int?（涨停炸板家数） / seal_rate:float?（涨停封板率(小数)） / streak_up:int?（2连板及以上家数） / max_streak:int?（当日最高连板高度） / promotion_rate:float?（昨日涨停今日晋级率(小数)） / prev_limit_up_premium:float?（昨日涨停今日平均溢价(小数)） / regime:string?（市场情绪阶段标签） / shzs_chg:float?（上证指数涨跌幅(小数)） / szcz_chg:float?（深证成指涨跌幅(小数)） / cybz_chg:float?（创业板指涨跌幅(小数)） / hs300_chg:float?（沪深300涨跌幅(小数)） / star50_chg:float?（科创50涨跌幅(小数)） | 量级界 `alive`、`up`、`down`、`flat`、`up_ratio`、`down_ratio`、`median_chg`、`amount`、`above_ma20_ratio`、`above_ma60_ratio`、`hi60`、`lo60`、`hi_lo_60_diff`、`limit_up`、`limit_down`、`broken_limit_up`、`seal_rate`、`streak_up`、`max_streak`、`promotion_rate`、`prev_limit_up_premium`、`shzs_chg`、`szcz_chg`、`cybz_chg`、`hs300_chg`、`star50_chg`；不变量 `breadth_alive` | 例：`cli.call("board.market_breadth", begin='', end='', limit=20)`
+| `board.market_breadth` | 全市场每日广度与涨跌停情绪 | 原始数据 | L0 | `begin:string=""` — 开始日期 YYYY-MM-DD（可空） · `end:string=""` — 结束日期 YYYY-MM-DD（可空） · `limit:int=60` — 返回最近 N 个交易日（1–500，默认 60；Client 单次上限） | ARR · 市场广度行（额=元、率=小数；底层按交易日降序，门面按 date 升序）；字段 date:string（交易日 YYYY-MM-DD） / alive:int?（当日交易股票家数） / up:int?（上涨家数） / down:int?（下跌家数） / flat:int?（平盘家数） / up_ratio:float?（上涨家数占比(小数)） / down_ratio:float?（下跌家数占比(小数)） / median_chg:float?（全市场涨跌幅中位数(小数)） / amount:float?（全市场成交额(元)） / above_ma20_ratio:float?（站上20日均线占比(小数)） / above_ma60_ratio:float?（站上60日均线占比(小数)） / hi60:int?（创60日新高家数） / lo60:int?（创60日新低家数） / hi_lo_60_diff:int?（60日新高减新低家数） / limit_up:int?（总涨停家数） / limit_up_main:int?（主板非ST涨停家数） / limit_up_st:int?（主板ST涨停家数） / limit_up_chinext:int?（创业板涨停家数） / limit_up_star:int?（科创板涨停家数） / limit_up_bse:int?（北交所涨停家数） / limit_down:int?（总跌停家数） / limit_down_main:int?（主板非ST跌停家数） / limit_down_st:int?（主板ST跌停家数） / limit_down_chinext:int?（创业板跌停家数） / limit_down_star:int?（科创板跌停家数） / limit_down_bse:int?（北交所跌停家数） / broken_limit_up:int?（涨停炸板家数） / seal_rate:float?（涨停封板率(小数)） / streak_up:int?（2连板及以上家数） / max_streak:int?（当日最高连板高度） / promotion_rate:float?（昨日涨停今日晋级率(小数)） / prev_limit_up_premium:float?（昨日涨停今日平均溢价(小数)） / regime:string?（市场情绪阶段标签） / shzs_chg:float?（上证指数涨跌幅(小数)） / szcz_chg:float?（深证成指涨跌幅(小数)） / cybz_chg:float?（创业板指涨跌幅(小数)） / hs300_chg:float?（沪深300涨跌幅(小数)） / star50_chg:float?（科创50涨跌幅(小数)） | 量级界 `alive`、`up`、`down`、`flat`、`up_ratio`、`down_ratio`、`median_chg`、`amount`、`above_ma20_ratio`、`above_ma60_ratio`、`hi60`、`lo60`、`hi_lo_60_diff`、`limit_up`、`limit_down`、`broken_limit_up`、`limit_up_main`、`limit_up_st`、`limit_up_chinext`、`limit_up_star`、`limit_up_bse`、`limit_down_main`、`limit_down_st`、`limit_down_chinext`、`seal_rate`、`streak_up`、`max_streak`、`promotion_rate`、`prev_limit_up_premium`、`shzs_chg`、`szcz_chg`、`cybz_chg`、`hs300_chg`、`star50_chg`；不变量 `breadth_alive` | 例：`cli.call("board.market_breadth", begin='', end='', limit=20)`
 | `board.limit_pool` | 每日涨跌停/炸板/连板个股池 | 原始数据 | L0 | `trade_date:string=""` — 交易日 YYYY-MM-DD（空=最新交易日） · `status:string=""` — 状态筛选（空=全部） · `limit:int=200` — 返回前 N 条（1–500，默认 200；档内排序=涨停按连板数降序→炸板→跌停） | ARR · 个股涨跌停/炸板行（date/symbol/name/board/status/streak/close/high/pct_chg/amount/turnover_rate）；字段 date:string（交易日 YYYY-MM-DD） / symbol:string（6 位股票代码） / name:string（当日历史股票简称） / board:string（板块 main/main_st/chinext/star/bse） / status:string（状态 limit_up/limit_down/broken） / streak:int（连板高度(涨停首板=1,跌停/炸板=0)） / close:float（收盘价(元)） / high:float（最高价(元)） / pct_chg:float（涨跌幅(小数)） / amount:float?（成交额(元)） / turnover_rate:float?（换手率(小数)） | 量级界 `streak`、`close`、`high`、`pct_chg`、`amount`、`turnover_rate` | 例：`cli.call("board.limit_pool", trade_date='', status='limit_up', limit=50)`
 | `board.limit_pool_by_symbol` | 单票历史涨跌停/炸板记录 | 原始数据 | L0 | `sym:string` — 6 位裸码（也接受 .SH/.SZ/.BJ 后缀） · `limit:int=60` — 最近 N 条事件（1–500，默认 60） | ARR · 单票历史涨跌停/炸板事件行（字段同 limit_pool，最新在前）；字段 date:string（交易日 YYYY-MM-DD） / symbol:string（6 位股票代码） / name:string（当日历史股票简称） / board:string（板块 main/main_st/chinext/star/bse） / status:string（状态 limit_up/limit_down/broken） / streak:int（连板高度(涨停首板=1,跌停/炸板=0)） / close:float（收盘价(元)） / high:float（最高价(元)） / pct_chg:float（涨跌幅(小数)） / amount:float?（成交额(元)） / turnover_rate:float?（换手率(小数)） | 量级界 `streak`、`close`、`high`、`pct_chg`、`amount`、`turnover_rate` | 例：`cli.call("board.limit_pool_by_symbol", sym='000158', limit=20)`
-| `board.highlow` | 盘口异动——新高/新低个股截面（20/60/90/240 日窗口） | 指标 | L0 | `indicator:string` — 榜单方向与窗口（4 档窗口 × 新高/新低，枚举见取值） · `page:int=1` — 页码（1 起） · `size:int=20` — 每页行数（1–100，缺省 20） · `sort:string="range_position"` — 排序列（缺省 range_position；canonical-only，无旧名别名） · `desc:bool?` — 降序开关；缺省 hi*=true、lo*=false（榜单语义：最强/最弱在前） · `min_amount:float=0` — 成交额下限（元，过滤流动性） · `exclude_st:bool=true` — 剔除 ST · `exclude_new:bool=true` — 剔除上市不足 0.25 年（20/60/90 窗口的短史票主要靠它挡；240 窗口另有满 240 根门闩） | MAP · 分页信封（ok/as_of/total/page/size/pages/rows；rows 为当页个股行表） | 量级界 `range_position`、`pct_chg`、`turnover_rate`、`last_price`、`open`、`high`、`low`、`amount`、`total_mv`、`float_mv`、`window_high`、`window_low`、`pct_to_high` | 例：`cli.call("board.highlow", indicator='hi60', page=1, size=20, sort='range_position', desc=True)`
+| `board.highlow` | 盘口异动——新高/新低个股截面（20/60/90/240 日窗口） | 指标 | L0 | `indicator:string` — 榜单方向与窗口（4 档窗口 × 新高/新低，枚举见取值） · `page:int=1` — 页码（1 起） · `size:int=20` — 每页行数（1–100，缺省 20） · `sort:string="range_position"` — 排序列（缺省 range_position；canonical-only，无旧名别名） · `desc:bool?` — 降序开关；缺省 hi*=true、lo*=false（榜单语义：最强/最弱在前） · `min_amount:float=0` — 成交额下限（元，过滤流动性） · `exclude_st:bool=true` — 剔除 ST · `exclude_new:bool=true` — 剔除上市不足 0.25 年（20/60/90 窗口的短史票主要靠它挡；240 窗口另有满 240 根门闩） | MAP · 分页信封（ok/as_of/total/page/size/pages/rows；rows 为当页个股行表） | 量级界 `range_position`、`pct_chg`、`turnover_rate`、`last_price`、`open`、`high`、`low`、`amount`、`total_mv`、`float_mv`、`window_high`、`window_low`、`pct_to_high`、`page`、`size` | 例：`cli.call("board.highlow", indicator='hi60', page=1, size=20, sort='range_position', desc=True)`
 | `board.fmt_limit_pool` | 涨跌停个股池行规范化 | 原始数据 | L1 | `trade_day:string` — 交易日 · `items:any` — 个股池原始明细行 | ARR · 规范化个股涨跌停/炸板行（额=元、率=小数） | — |
 | `board.fmt_breadth` | 市场广度行规范化 | 原始数据 | L1 | `rows:any` — 广度原始文档行 | ARR · 规范化市场广度行（额=元、率=小数，剥离代码数组） | — |
 | `board.fmt_maps` | 板块资金流行规范化 | 原始数据 | L1 | `rows:any` — moneyflow/moneyflow_last 的原始行 | ARR · 规范化板块行（额=元、率=小数、点位=指数点） | — |
@@ -12466,10 +12469,10 @@ A 股大宗交易（日频全市场）——指定交易日全市场大宗明细
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `cbond.board` | 转债全市场面板（快照+最新事件+盘中价+callHits+下修地板价） | 原始数据 | L0 | — | ARR · 面板行（fmt_quote 快照行 + 最新事件/下修地板/盘中价/计数合并） | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；`addRate`:百分数→小数；量级界 `premiumRatio`、`couponIr`、`addRate` | 例：`cli.call("cbond.board")`
+| `cbond.board` | 转债全市场面板（快照+最新事件+盘中价+callHits+下修地板价） | 原始数据 | L0 | — | ARR · 面板行（fmt_quote 快照行 + 最新事件/下修地板/盘中价/计数合并） | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；`addRate`:百分数→小数；量级界 `premiumRatio`、`couponIr`、`addRate`、`bondAmount`、`issueScale`、`remainSize`、`bondPrice`、`convertPrice`、`convertPriceInitial`、`redeemTrig`、`resaleTrig`、`resetTrigPrice`、`bondFloor`、`redeemValue`、`maturityCallPrice`、`theoreticalValue`、`optionValueModel`、`transferValue`、`remainingInterest`、`perShareAllot`、`stockPrice`、`bias20`、`chg20d`、`stockBias20`、`stockChg20d`、`vol20`、`stockVol20`、`ytmPreTax`、`ytmAfterTax`、`stockDiv`、`stockRoe`、`stockPe`、`stockPb`、`theoreticalDeviation`、`modifiedDuration`、`convertedRatio`、`resetBase`、`resetFloor`、`resetP1`、`resetP20`、`resetBps`、`stockMv`、`bondPercent`、`onlineWinRate`、`resetRatio`、`countWindow`、`redeemNeed`、`putNeed`、`resetNeed`、`redeemCount`、`putCount`、`resetCount`、`payPerYear`、`bondExpire` | 例：`cli.call("cbond.board")`
 | `cbond.quote_list` | 转债合约快照全表 | 原始数据 | L0 | — | ARR · 原始快照行（snake_case，未规范化） | `premium_ratio`:百分数→小数；`coupon_ir`:百分数→小数；量级界 `premium_ratio`、`coupon_ir` | 例：`cli.call("cbond.quote_list")`
-| `cbond.latest_quotes` | 转债最新快照 | 原始数据 | L0 | — | ARR · 规范化快照行（每债取 asOf 最新一行；fmt_quote 全键合同） | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；`addRate`:百分数→小数；量级界 `premiumRatio`、`couponIr`、`addRate` | 例：`cli.call("cbond.latest_quotes")`
-| `cbond.of_stock` | 正股关联转债 | 原始数据 | L0 | `stk:any`（签名） | ARR · 该公司全部转债快照行（含已到期历史债，按 outstanding 过滤；键位同 cbond.latest_quotes） | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；`addRate`:百分数→小数；量级界 `premiumRatio`、`couponIr`、`addRate` | 例：`cli.call("cbond.of_stock", stk='600519')`
+| `cbond.latest_quotes` | 转债最新快照 | 原始数据 | L0 | — | ARR · 规范化快照行（每债取 asOf 最新一行；fmt_quote 全键合同） | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；`addRate`:百分数→小数；量级界 `premiumRatio`、`couponIr`、`addRate`、`bondAmount`、`issueScale`、`remainSize`、`bondPrice`、`convertPrice`、`convertPriceInitial`、`redeemTrig`、`resaleTrig`、`resetTrigPrice`、`bondFloor`、`redeemValue`、`maturityCallPrice`、`theoreticalValue`、`optionValueModel`、`transferValue`、`remainingInterest`、`perShareAllot`、`stockPrice`、`bias20`、`chg20d`、`stockBias20`、`stockChg20d`、`vol20`、`stockVol20`、`ytmPreTax`、`ytmAfterTax`、`stockRoe`、`theoreticalDeviation`、`modifiedDuration`、`convertedRatio`、`onlineWinRate`、`resetRatio`、`bondExpire`、`payPerYear`、`countWindow`、`redeemNeed`、`putNeed`、`resetNeed`、`redeemCount`、`putCount`、`resetCount` | 例：`cli.call("cbond.latest_quotes")`
+| `cbond.of_stock` | 正股关联转债 | 原始数据 | L0 | `stk:any`（签名） | ARR · 该公司全部转债快照行（含已到期历史债，按 outstanding 过滤；键位同 cbond.latest_quotes） | `premiumRatio`:百分数→小数；`couponIr`:百分数→小数；`addRate`:百分数→小数；量级界 `premiumRatio`、`couponIr`、`addRate`、`bondAmount`、`issueScale`、`remainSize`、`bondPrice`、`convertPrice`、`convertPriceInitial`、`redeemTrig`、`resaleTrig`、`resetTrigPrice`、`bondFloor`、`redeemValue`、`maturityCallPrice`、`theoreticalValue`、`optionValueModel`、`transferValue`、`remainingInterest`、`perShareAllot`、`stockPrice`、`bias20`、`chg20d`、`stockBias20`、`stockChg20d`、`vol20`、`stockVol20`、`ytmPreTax`、`ytmAfterTax`、`stockRoe`、`theoreticalDeviation`、`modifiedDuration`、`convertedRatio`、`onlineWinRate`、`resetRatio`、`bondExpire`、`payPerYear`、`countWindow`、`redeemNeed`、`putNeed`、`resetNeed`、`redeemCount`、`putCount`、`resetCount` | 例：`cli.call("cbond.of_stock", stk='600519')`
 | `cbond.fmt_quote` | 快照行规范化 | 原始数据 | L1 | `row:object`（签名） | MAP · 转债快照行；字段 bondCode:string（转债代码） / bondName:string（转债简称） / stockCode:string（正股代码） / stockName:string（正股简称） / convertPrice:float?（当期转股价） / convertPriceInitial:float?（初始转股价） / bondPrice:float?（转债价（元，面值 100）） / stockPrice:float?（正股现价） / transferValue:float?（转股价值） / premiumRatio:float?（转股溢价率（百分比数值 4.87 = +4.87%，可为负）） / remainSize:float?（未转股余额（元）） / issueScale:float?（发行规模（元）） / couponExplain:string?（票面利率说明（含分年票息表）） / couponIr:float?（当年票息（百分比数值，随剩余年限变化，非恒定）） / bondExpire:float?（债券年限（年，不是价格）） / redeemValue:float?（到期赎回价（元，面值的百分比数值）） / valueDate:string?（转股价值基准日） / redeemTrig:float?（强赎触发价（正股口径）） / resaleTrig:float?（回售触发价（正股口径）） / transferStart:string?（转股起始日） / expireDate:string?（到期日 YYYY-MM-DD） / listDate:string?（上市日） / asOf:string?（快照日 YYYY-MM-DD） / quoteUrl:string?（行情页链接） / detailUrl:string?（详情页链接） / outstanding:bool（在市（未转股余额>0 且未到期）） | — |
 | `cbond.event_list` | 转债条款事件列表 | 原始数据 | L0 | — | ARR · 条款事件行 | — | 例：`cli.call("cbond.event_list")`
 | `cbond.event_rows_of` | 单标的条款事件 | 原始数据 | L0 | `sym:any`（签名） | ARR · 条款事件行 | — | 例：`cli.call("cbond.event_rows_of", sym='600519')`
@@ -12490,7 +12493,7 @@ A 股大宗交易（日频全市场）——指定交易日全市场大宗明细
 | `cbond.count_below` | 正股收盘<触发价天数（下修/回售用） | 原始数据 | L0 | `code:any` · `trig:any` · `window:any`（签名） | int | — | 例：`cli.call("cbond.count_below", code='113050', trig=12, window=30)`
 | `cbond.history` | 转债近 N 日历史（快照+债 K；快照上线前区间自动补齐） | 原始数据 | L0 | `code:string` — 6 位转债代码 · `n:int=60` — 条数，默认 60 | ARR · 转债历史行 | `premiumRatio`:百分数→小数；量级界 `premiumRatio`、`convertedRatio`、`remainingYears`、`close`、`transferValue`、`convertPrice`、`stockPrice`、`remainSize` | 例：`cli.call("cbond.history", code='127119', n=60)`
 | `cbond.notices` | 正股近 5 年转债相关公告（上限 200） | 原始数据 | L0 | `code:any` · `limit:any`（签名） | ARR · 公告行（notice.fmt_maps 同合同，按转债关键词过滤） | — | 例：`cli.call("cbond.notices", code='127119', limit=80)`
-| `cbond.market` | 转债市场截面（价格/溢价中位数与折价只数） | 原始数据 | L0 | — | MAP · 中位数与折价只数 | `premiumMedian`:百分数→小数；量级界 `premiumMedian`、`discountN` | 例：`cli.call("cbond.market")`
+| `cbond.market` | 转债市场截面（价格/溢价中位数与折价只数） | 原始数据 | L0 | — | MAP · 中位数与折价只数 | `premiumMedian`:百分数→小数；量级界 `premiumMedian`、`discountN`、`n`、`priceMedian` | 例：`cli.call("cbond.market")`
 | `cbond.concepts_of` | 正股概念标签（精确题材匹配前 12） | 原始数据 | L0 | `stk:any`（签名） | ARR · 概念名 | — | 例：`cli.call("cbond.concepts_of", stk='000887')`
 | `cbond.holders` | 十大持有人最新报告 | 原始数据 | L0 | `code:string` — 6 位转债代码 | MAP · 持有人报告（按报告期+来源取最新；无报告返回空对象） | — | 例：`cli.call("cbond.holders", code='127119')`
 | `cbond.holders_list` | 十大持有人报告序列 | 原始数据 | L1 | `code:any`（签名） | ARR · 持有人报告 | — | 例：`cli.call("cbond.holders_list", code='127119')`
@@ -12599,11 +12602,11 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
 | `indices.keys` | 指数键列表 | 指标 | L0 | — | ARR · 指数键 | — | 例：`cli.call("indices.keys")`
-| `indices.members` | 指数成分 | 指标 | L0 | `key:string` · `sort_by:string` · `top_n:int`（签名） | ARR · 成分行（可按 mv/pe/pb/roe/ps 排序取前 N） | — | 例：`cli.call("indices.members", key='index.hs300', sort_by='mv', top_n=10)`
-| `indices.weights` | 指数权重股 | 指标 | L0 | `key:string` · `top_n:int`（签名） | ARR · 权重行（披露权重降序） | 量级界 `weight` | 例：`cli.call("indices.weights", key='index.hs300', top_n=10)`
-| `indices.trend` | 指数估值趋势(周频整体法) | 指标 | L0 | `key:string` — 指数键（index.hs300 等，用 indices.universe_keys 枚举） · `window:string="3y"` — 分位回溯窗口（缺省 3y；pct.<col>.p 恒为 5 年分位，SDK 按 window 回显对应分位） | MAP · 周频趋势信封（约 14 年周采样 + 3/5/10 年分位） | — | 例：`cli.call("indices.trend", key='index.hs300', window='5y')`
+| `indices.members` | 指数成分 | 指标 | L0 | `key:string` · `sort_by:string` · `top_n:int`（签名） | ARR · 成分行（可按 mv/pe/pb/roe/ps 排序取前 N） | 量级界 `mv`、`close`、`percent`、`pe_ttm`、`pb`、`ps_ttm`、`roe_ttm` | 例：`cli.call("indices.members", key='index.hs300', sort_by='mv', top_n=10)`
+| `indices.weights` | 指数权重股 | 指标 | L0 | `key:string` · `top_n:int`（签名） | ARR · 权重行（披露权重降序） | 量级界 `weight`、`mv`、`pe_ttm`、`roe_ttm` | 例：`cli.call("indices.weights", key='index.hs300', top_n=10)`
+| `indices.trend` | 指数估值趋势(周频整体法) | 指标 | L0 | `key:string` — 指数键（index.hs300 等，用 indices.universe_keys 枚举） · `window:string="3y"` — 分位回溯窗口（缺省 3y；pct.<col>.p 恒为 5 年分位，SDK 按 window 回显对应分位） | MAP · 周频趋势信封（约 14 年周采样 + 3/5/10 年分位） | 量级界 `pct_p`、`n`、`win_n` | 例：`cli.call("indices.trend", key='index.hs300', window='5y')`
 | `indices.members_daily` | 指数成分日快照（前向 PIT：begin 时点的成分名单） | 指标 | L0 | `key:string` — 指数键（如 index.hs300） · `begin:string` — 起始日 YYYY-MM-DD · `end:string?` — 截止日，缺省最新 | MAP · 成分快照信封（as_of=表内最新快照日，与过滤区间无关） | — | 例：`cli.call("indices.members_daily", key='index.hs300', begin='2026-11-01', end='')`
-| `indices.valuation` | 指数估值时序（key 为指数键，如 index.hs300；可用键由 indices.universe_keys 枚举） | 指标 | L0 | `key:string` — 指数键（index.hs300 等，用 indices.universe_keys 枚举） · `points:int?` — 季采样点数；series 可自行算分位 | MAP · 估值序列 | — | 例：`cli.call("indices.valuation", key='index.hs300', points=12)`
+| `indices.valuation` | 指数估值时序（key 为指数键，如 index.hs300；可用键由 indices.universe_keys 枚举） | 指标 | L0 | `key:string` — 指数键（index.hs300 等，用 indices.universe_keys 枚举） · `points:int?` — 季采样点数；series 可自行算分位 | MAP · 估值序列 | 量级界 `pe`、`pb` | 例：`cli.call("indices.valuation", key='index.hs300', points=12)`
 | `indices.universe_keys` | 指数域可用键 | 指标 | L0 | `group:string`（签名） | ARR · 指数键 | — | 例：`cli.call("indices.universe_keys", group='broad')`
 
 #### 行情K线（`market.kline`）
@@ -12629,21 +12632,21 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `kline.query_bars` | 历史 K 线 | 原始数据 | L0 | `sym:string` — 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀） · `limit:int=120` — 根数，默认 120 | ARR · bars（date/open/high/low/close/volume/amount/percent）；字段 sas:string?（SAS） / date:string?（日期） / open:float?（开） / high:float?（高） / low:float?（低） / close:float?（收） / volume:float?（量） / amount:float?（额） / percent:float?（涨跌幅） | `volume`:手→股；量级界 `percent`、`volume`；不变量 `volume_amount` | 例：`cli.call("kline.query_bars", sym='600519', limit=30)`
+| `kline.query_bars` | 历史 K 线 | 原始数据 | L0 | `sym:string` — 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀） · `limit:int=120` — 根数，默认 120 | ARR · bars（date/open/high/low/close/volume/amount/percent）；字段 sas:string?（SAS） / date:string?（日期） / open:float?（开） / high:float?（高） / low:float?（低） / close:float?（收） / volume:float?（量） / amount:float?（额） / percent:float?（涨跌幅） | `volume`:手→股；量级界 `percent`、`volume`、`close`、`open`、`high`、`low`、`amount`；不变量 `volume_amount` | 例：`cli.call("kline.query_bars", sym='600519', limit=30)`
 | `kline.query_bars_period` | 历史 K 线（周/月周期） | 原始数据 | L0 | `sym:string` — 标的裸码（A股 6 位 / 港股 5 位 / 美股 ticker） · `limit:int=120` — 根数（按所选周期计），默认 120 · `period:string="D"` — 周期 D=日 / W=周 / M=月（未知值按 D） | ARR · bars（date/open/high/low/close/volume/amount/percent）；字段 sas:string?（SAS） / date:string?（日期） / open:float?（开） / high:float?（高） / low:float?（低） / close:float?（收） / volume:float?（量） / amount:float?（额） / percent:float?（涨跌幅） | `volume`:手→股；量级界 `percent`、`volume` | 例：`cli.call("kline.query_bars_period", sym='AAPL', limit=30, period='W')`
 | `kline.query_bars_period_adj` | 历史 K 线（周/月周期·复权） | 原始数据 | L1 | `sym:string` — 标的裸码 · `limit:int=120` — 根数（按所选周期计） · `period:string="D"` — 周期 D/W/M · `adj:string?` — 复权口径 nr(不复权,默认)/qfq(前复权)/hfq(后复权) | ARR · bars（字段同 query_bars_period）；字段 sas:string?（SAS） / date:string?（日期） / open:float?（开） / high:float?（高） / low:float?（低） / close:float?（收） / volume:float?（量） / amount:float?（额） / percent:float?（涨跌幅） | `volume`:手→股 | 例：`cli.call("kline.query_bars_period_adj", sym='AAPL', limit=30, period='W', adj='qfq')`
-| `kline.query_last` | 最新一根 K 线 | 原始数据 | L0 | `sym:string` — 6 位裸码 | MAP · K 线 bar；字段 sas:string?（SAS） / date:string?（日期） / open:float?（开） / high:float?（高） / low:float?（低） / close:float?（收） / volume:float?（量） / amount:float?（额） / percent:float?（涨跌幅） | `volume`:手→股；`percent`:百分数→小数；量级界 `percent`、`volume`；不变量 `volume_amount` | 例：`cli.call("kline.query_last", sym='600519')`
+| `kline.query_last` | 最新一根 K 线 | 原始数据 | L0 | `sym:string` — 6 位裸码 | MAP · K 线 bar；字段 sas:string?（SAS） / date:string?（日期） / open:float?（开） / high:float?（高） / low:float?（低） / close:float?（收） / volume:float?（量） / amount:float?（额） / percent:float?（涨跌幅） | `volume`:手→股；`percent`:百分数→小数；量级界 `percent`、`volume`、`amount`、`open`、`high`、`low`、`close`；不变量 `volume_amount` | 例：`cli.call("kline.query_last", sym='600519')`
 | `kline.is_etf` | 是否场内 ETF | 原始数据 | L0 | `sym:string` | bool · true=场内 ETF | — | 例：`cli.call("kline.is_etf", sym='510300')`
-| `kline.query_last_live` | 盘中日K快照 | 原始数据 | L0 | `sym:string` | MAP · 盘中日K；字段 date:string?（日期） / open:float?（开） / high:float?（高） / low:float?（低） / close:float?（收/现价） / volume:float?（量(股)） / amount:float?（额(元)） / percent:float?（涨跌幅(小数)） / mv:float?（市值(元)） / source:string?（multi_source\|multi_source_rt\|source_a\|source_b\|source_c\|source_d） | `volume`:手→股；量级界 `close`、`volume`、`amount` | 例：`cli.call("kline.query_last_live", sym='000807')`
+| `kline.query_last_live` | 盘中日K快照 | 原始数据 | L0 | `sym:string` | MAP · 盘中日K；字段 date:string?（日期） / open:float?（开） / high:float?（高） / low:float?（低） / close:float?（收/现价） / volume:float?（量(股)） / amount:float?（额(元)） / percent:float?（涨跌幅(小数)） / mv:float?（市值(元)） / source:string?（multi_source\|multi_source_rt\|source_a\|source_b\|source_c\|source_d） | `volume`:手→股；量级界 `close`、`volume`、`amount`、`mv`、`percent`、`open`、`high`、`low` | 例：`cli.call("kline.query_last_live", sym='000807')`
 | `kline.query_last_live_many` | 盘中日K批量快照 | 原始数据 | L0 | `syms:array` — 裸码列表 | MAP · symbol → bar | `volume`:手→股 | 例：`cli.call("kline.query_last_live_many", syms=['600519', '000807'])`
 | `kline.query_bars_live` | 盘中拉最近 n 根日K（外部行情源 HTTP，≠分时） | 原始数据 | L0 | `sym:string` · `limit:int?` — 最近 n 个交易日 | ARR · bars | 量级界 `close` | 例：`cli.call("kline.query_bars_live", sym='000807', limit=5)`
-| `kline.query_min1_live` | 当日 1 分钟分时（含采样 OHLC） | 原始数据 | L0 | `sym:string` — 标的裸码：A股 6 位（600519）/ 港股 5 位补零（00700）/ 美股 ticker（AAPL）；场内 ETF 与 A 股股票同入口 | MAP · 盘中分时包（缓存未就绪返回 nil） | `volume`:手→股；`volume_delta`:手→股 | 例：`cli.call("kline.query_min1_live", sym='600519')`
+| `kline.query_min1_live` | 当日 1 分钟分时（含采样 OHLC） | 原始数据 | L0 | `sym:string` — 标的裸码：A股 6 位（600519）/ 港股 5 位补零（00700）/ 美股 ticker（AAPL）；场内 ETF 与 A 股股票同入口 | MAP · 盘中分时包（缓存未就绪返回 nil） | `volume`:手→股；`volume_delta`:手→股；量级界 `amount`、`amount_delta`、`open`、`high`、`low`、`close`、`n` | 例：`cli.call("kline.query_min1_live", sym='600519')`
 | `kline.query_min1_live_meta` | 分时头（无 bars） | 原始数据 | L0 | `sym:string` | MAP · 分时头（盘中缓存未就绪返回 nil） | — | 例：`cli.call("kline.query_min1_live_meta", sym='600519')`
-| `kline.query_min_bars` | 历史分钟分时（seal 档 + CN 最近 5 日 OHLC/缺口回补） | 原始数据 | L0 | `sym:string` — 标的裸码：A股 6 位（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）/ 港股 5 位补零（00700）/ 美股 ticker（AAPL，.NASDAQ/.NYSE 等后缀自动剥离）；场内 ETF/指数/可转债同入口 · `day:string?` — 交易日 YYYY-MM-DD，缺省=最新已 seal 交易日 | MAP · 分时包；bars 每桶 t/hm/open/high/low/close/volume(当日累计)/amount(当日累计)/volume_delta/amount_delta/quality/n/source——收盘档桶数 CN 241（0930..1130+1305..1500）/ HK ≈331（0930..1200+1305..1600，半日市减半）/ US ≈391（0930..1600 美东，跨北京午夜连续会话）；CN 最近 5 日 OHLC 为 exact/repaired；HK/US 与更早档为 sealed（仅 close+量额） | `volume`:手→股；量级界 `close`、`volume`、`amount`；不变量 `volume_amount` | 例：`cli.call("kline.query_min_bars", sym='600519', day='2026-11-27')`
+| `kline.query_min_bars` | 历史分钟分时（seal 档 + CN 最近 5 日 OHLC/缺口回补） | 原始数据 | L0 | `sym:string` — 标的裸码：A股 6 位（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）/ 港股 5 位补零（00700）/ 美股 ticker（AAPL，.NASDAQ/.NYSE 等后缀自动剥离）；场内 ETF/指数/可转债同入口 · `day:string?` — 交易日 YYYY-MM-DD，缺省=最新已 seal 交易日 | MAP · 分时包；bars 每桶 t/hm/open/high/low/close/volume(当日累计)/amount(当日累计)/volume_delta/amount_delta/quality/n/source——收盘档桶数 CN 241（0930..1130+1305..1500）/ HK ≈331（0930..1200+1305..1600，半日市减半）/ US ≈391（0930..1600 美东，跨北京午夜连续会话）；CN 最近 5 日 OHLC 为 exact/repaired；HK/US 与更早档为 sealed（仅 close+量额） | `volume`:手→股；量级界 `close`、`volume`、`amount`、`open`、`high`、`low`、`n`；不变量 `volume_amount` | 例：`cli.call("kline.query_min_bars", sym='600519', day='2026-11-27')`
 | `kline.trades_today` | 当日 3 秒成交（3 秒快照源；单票按需） | 原始数据 | L0 | `sym:string` — 标的裸码：A股 6 位 / 港股 5 位补零 / 美股 ticker / 指数键 / 可转债 6 位 · `limit:int=500` — 条数（SDK 默认 500；脚本上限 5000，需调大 Client(max_limit)） | ARR · 当日 3 秒成交行（time/last_price/volume/trades/side；按时间升序） | `volume`:手→股；量级界 `last_price`、`volume` | 例：`cli.call("kline.trades_today", sym='600519', limit=100)`
-| `kline.min3s` | 当日 3 秒 K（3 秒快照聚合；单票按需） | 原始数据 | L0 | `sym:string` — 标的裸码：A股 6 位 / 港股 5 位补零 / 美股 ticker / 指数键 / 可转债 6 位 · `limit:int=500` — 参与聚合的成交条数（SDK 默认 500；脚本上限 5000，需调大 Client(max_limit)） | ARR · 3 秒桶（time/open/high/low/close/volume/trades；按时间升序） | `volume`:手→股；量级界 `close`、`volume` | 例：`cli.call("kline.min3s", sym='600519', limit=600)`
-| `kline.min_bars_coarse` | CN 长周期分钟兜底（公开源 5/15/30/60m，1023 根） | 原始数据 | L0 | `sym:string` — A股 6 位裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀） · `scale:int` — 周期 5/15/30/60 分钟 · `limit:int=500` — 根数（SDK 默认 500；脚本上限 1023，需调大 Client(max_limit)） | ARR · 长周期分钟 bar（time/open/high/low/close/volume/amount；按时间升序） | 量级界 `close`、`volume`、`amount` | 例：`cli.call("kline.min_bars_coarse", sym='600519', scale=15, limit=200)`
-| `kline.snapshot` | 行情快照（单票 MAP；列表 ≥3 票自动路由批量） | 原始数据 | L0 | `sym:string` | MAP · 23 字段行情快照（价量/涨跌/均线/市值/标识） | `volume`:手→股；量级界 `close`、`volume`、`amount` | 例：`cli.call("kline.snapshot", sym='600519')`
+| `kline.min3s` | 当日 3 秒 K（3 秒快照聚合；单票按需） | 原始数据 | L0 | `sym:string` — 标的裸码：A股 6 位 / 港股 5 位补零 / 美股 ticker / 指数键 / 可转债 6 位 · `limit:int=500` — 参与聚合的成交条数（SDK 默认 500；脚本上限 5000，需调大 Client(max_limit)） | ARR · 3 秒桶（time/open/high/low/close/volume/trades；按时间升序） | `volume`:手→股；量级界 `close`、`volume`、`open`、`high`、`low` | 例：`cli.call("kline.min3s", sym='600519', limit=600)`
+| `kline.min_bars_coarse` | CN 长周期分钟兜底（公开源 5/15/30/60m，1023 根） | 原始数据 | L0 | `sym:string` — A股 6 位裸码（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀） · `scale:int` — 周期 5/15/30/60 分钟 · `limit:int=500` — 根数（SDK 默认 500；脚本上限 1023，需调大 Client(max_limit)） | ARR · 长周期分钟 bar（time/open/high/low/close/volume/amount；按时间升序） | 量级界 `close`、`volume`、`amount`、`open`、`high`、`low` | 例：`cli.call("kline.min_bars_coarse", sym='600519', scale=15, limit=200)`
+| `kline.snapshot` | 行情快照（单票 MAP；列表 ≥3 票自动路由批量） | 原始数据 | L0 | `sym:string` | MAP · 23 字段行情快照（价量/涨跌/均线/市值/标识） | `volume`:手→股；量级界 `close`、`volume`、`amount`、`mv`、`mv_free`、`vol_ratio_5`、`percent`、`chg_5d`、`chg_10d`、`chg_20d`、`chg_90d`、`roi_1y`、`ma20`、`ma60`、`ma120` | 例：`cli.call("kline.snapshot", sym='600519')`
 | `kline.snapshot_batch` | 多标的行情快照（索引按量投影，60~90 EC/票） | 原始数据 | L0 | `codes:array?` — 标的代码数组；空/nil 返回全市场非停牌 | ARR · 索引原始行 [{row, values}]；values 内为 $指标→值（21 个字段） | — | 例：`cli.call("kline.snapshot_batch", codes=['600519', '000001'])`
 | `kline.screen_above_ma20` | 收盘价在 MA20 之上 | 指标 | L0 | `sym:string` | bool | — | 例：`cli.call("kline.screen_above_ma20", sym='600519')`
 | `kline.screen_momentum_20d` | 近 20 日涨幅达标 | 指标 | L0 | `sym:string` · `min_chg:float` — 如 0.1 = 10% | bool | — | 例：`cli.call("kline.screen_momentum_20d", sym='600519', min_chg=0.1)`
@@ -12657,7 +12660,7 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 | `kline.query_last_adj` | 最新一根 K 线（复权） | 原始数据 | L1 | `sym:string` · `adj:string`（签名） | MAP/any · bar | `volume`:手→股；`percent`:百分数→小数；量级界 `percent`、`volume` | 例：`cli.call("kline.query_last_adj", sym='600519', adj='qfq')`
 | `kline.query_valid` | 有效 K 线序列（过滤停牌空bar） | 原始数据 | L1 | `sym:string` · `limit:int`（签名） | ARR · bars | — | 例：`cli.call("kline.query_valid", sym='600519', limit=30)`
 | `kline.query_valid_adj` | 有效 K 线（复权） | 原始数据 | L1 | `sym:string` — 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀） · `limit:int=120` — 根数，默认 120（与 query_bars 同族缺省） · `adj:string?` — 复权口径 nr/qfq/hfq（缺省 nr=不复权） | ARR · bars | — | 例：`cli.call("kline.query_valid_adj", sym='600519', limit=30, adj='qfq')`
-| `kline.query_at_anchor` | 锚点日前 K 线 | 原始数据 | L1 | `sym:string` — 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀） · `limit:int=120` — 根数，默认 120（与 query_bars 同族缺省） · `anchor_date:string?` — 锚点日 YYYY-MM-DD（缺省=anchor.date() 当天，读 ≤ 锚点的最近 limit 根） | ARR · bars；字段 sas:string?（SAS） / date:string?（日期） / open:float?（开） / high:float?（高） / low:float?（低） / close:float?（收） / volume:float?（量） / amount:float?（额） / percent:float?（涨跌幅） | `volume`:手→股；量级界 `percent`、`volume`；不变量 `volume_amount` |
+| `kline.query_at_anchor` | 锚点日前 K 线 | 原始数据 | L1 | `sym:string` — 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀） · `limit:int=120` — 根数，默认 120（与 query_bars 同族缺省） · `anchor_date:string?` — 锚点日 YYYY-MM-DD（缺省=anchor.date() 当天，读 ≤ 锚点的最近 limit 根） | ARR · bars；字段 sas:string?（SAS） / date:string?（日期） / open:float?（开） / high:float?（高） / low:float?（低） / close:float?（收） / volume:float?（量） / amount:float?（额） / percent:float?（涨跌幅） | `volume`:手→股；量级界 `percent`、`volume`、`close`、`open`、`high`、`low`、`amount`；不变量 `volume_amount` |
 | `kline.query_at_anchor_adj` | 锚点日前 K 线（复权） | 原始数据 | L1 | `sym:string` — 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀） · `limit:int=120` — 根数，默认 120（与 query_bars 同族缺省） · `anchor_date:string` — 锚点日 YYYY-MM-DD（读 ≤ 锚点的最近 limit 根） · `adj:string?` — 复权口径 nr/qfq/hfq（缺省 nr=不复权） | ARR · bars；字段 sas:string?（SAS） / date:string?（日期） / open:float?（开） / high:float?（高） / low:float?（低） / close:float?（收） / volume:float?（量） / amount:float?（额） / percent:float?（涨跌幅） | `volume`:手→股 |
 | `kline.snapshot_close` | 最新收盘价 | 原始数据 | L1 | `sym:string`（签名） | float | — | 例：`cli.call("kline.snapshot_close", sym='600519')`
 | `kline.snapshot_percent` | 最新涨跌幅 | 指标 | L1 | `sym:string`（签名） | float | — | 例：`cli.call("kline.snapshot_percent", sym='600519')`
@@ -12774,7 +12777,7 @@ A 股涨跌停/炸板榜单——指定交易日全市场榜单与单票上榜/�
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
 | `stocks.query_list` | 全市场证券列表 | 指标 | L0 | — | ARR · 全市场证券行（cn≈5.7k / hk≈2.8k / us≈5.3k；排序不保证） | — | 例：`cli.call("stocks.query_list")`
-| `stocks.industry_list` | 行业目录 | 指标 | L0 | `level:int?` — 行业层级（按树层级过滤） | ARR · 行业行(symbol/name/level/parent/standard) | — | 例：`cli.call("stocks.industry_list", level=1)`
+| `stocks.industry_list` | 行业目录 | 指标 | L0 | `level:int?` — 行业层级（按树层级过滤） | ARR · 行业行(symbol/name/level/parent/standard) | 量级界 `level` | 例：`cli.call("stocks.industry_list", level=1)`
 | `stocks.industry_members` | 行业成分股 | 指标 | L0 | `ind:string`（签名） | ARR · 行业成分股行（2026-11-30 实拍键位） | — | 例：`cli.call("stocks.industry_members", ind='银行')`
 | `stocks.limit_prices` | 全市场涨跌停价（当日快照） | 指标 | L0 | — | ARR · 涨跌停价行（非停牌全市场，按代码升序） | 量级界 `close`、`percent`、`basis`、`limit_up`、`limit_down` | 例：`cli.call("stocks.limit_prices")`
 | `stocks.limit_price` | 单票涨跌停价（当日快照） | 指标 | L0 | `sym:string` — 6 位裸码或带 .SH/.SZ/.BJ 后缀 | MAP · 涨跌停价行（字段同 stocks.limit_prices；未收录/停牌返回 nil） | 量级界 `close`、`percent`、`basis`、`limit_up`、`limit_down` | 例：`cli.call("stocks.limit_price", sym='600519')`
@@ -12832,9 +12835,9 @@ A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `estimates.query_forecast` | 机构盈利预测 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 预测行；字段 security_code:string（证券代码） / security_name:string?（证券简称） / publish_date:string?（报告发布日） / org_name:string?（机构名称） / org_code:string?（机构代码） / researcher:string?（分析师） / date_type:string?（预测年度口径） / year1:float?（预测年度1） / year_mark1:string?（年度1标记） / eps1:float?（每股收益1（元）） / pe1:float?（市盈率1（倍）） / parent_netprofit1:float?（归母净利1（元）） / year2:float?（预测年度2） / year_mark2:string?（年度2标记） / eps2:float?（每股收益2（元）） / pe2:float?（市盈率2（倍）） / parent_netprofit2:float?（归母净利2（元）） / year3:float?（预测年度3） / year_mark3:string?（年度3标记） / eps3:float?（每股收益3（元）） / pe3:float?（市盈率3（倍）） / parent_netprofit3:float?（归母净利3（元）） / year4:float?（预测年度4） / year_mark4:string?（年度4标记） / eps4:float?（每股收益4（元）） / pe4:float?（市盈率4（倍）） / parent_netprofit4:float?（归母净利4（元）） / rating:string?（评级） / compre_rating:string?（综合评级） / compre_rating_num:float?（综合评级数值） / rating_org_num:float?（评级机构家数） / rating_buy_num:float?（买入家数） / rating_add_num:float?（增持家数） / rating_neutral_num:float?（中性家数） / rating_reduce_num:float?（减持家数） / rating_sale_num:float?（卖出家数） / title:string?（报告标题） / org_sname:string?（机构简称） / author:string?（作者） / info_code:string?（报告编码） / industry:string?（行业） / report_url:string?（报告链接） | 量级界 `eps1`、`eps2`、`eps3`、`eps4`、`pe1`、`pe2`、`pe3`、`pe4` | 例：`cli.call("estimates.query_forecast", sym='600900', limit=20)`
-| `estimates.query_forecast_detail` | 盈利预测明细 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 明细行；字段 security_code:string（证券代码） / security_name:string?（证券简称） / publish_date:string?（报告发布日） / org_name:string?（机构名称） / org_code:string?（机构代码） / researcher:string?（分析师） / date_type:string?（预测年度口径） / year1:float?（预测年度1） / year_mark1:string?（年度1标记） / eps1:float?（每股收益1（元）） / pe1:float?（市盈率1（倍）） / parent_netprofit1:float?（归母净利1（元）） / year2:float?（预测年度2） / year_mark2:string?（年度2标记） / eps2:float?（每股收益2（元）） / pe2:float?（市盈率2（倍）） / parent_netprofit2:float?（归母净利2（元）） / year3:float?（预测年度3） / year_mark3:string?（年度3标记） / eps3:float?（每股收益3（元）） / pe3:float?（市盈率3（倍）） / parent_netprofit3:float?（归母净利3（元）） / year4:float?（预测年度4） / year_mark4:string?（年度4标记） / eps4:float?（每股收益4（元）） / pe4:float?（市盈率4（倍）） / parent_netprofit4:float?（归母净利4（元）） / rating:string?（评级） / compre_rating:string?（综合评级） / compre_rating_num:float?（综合评级数值） / rating_org_num:float?（评级机构家数） / rating_buy_num:float?（买入家数） / rating_add_num:float?（增持家数） / rating_neutral_num:float?（中性家数） / rating_reduce_num:float?（减持家数） / rating_sale_num:float?（卖出家数） / title:string?（报告标题） / org_sname:string?（机构简称） / author:string?（作者） / info_code:string?（报告编码） / industry:string?（行业） / report_url:string?（报告链接） | 量级界 `eps1`、`eps2`、`eps3`、`eps4`、`pe1`、`pe2`、`pe3`、`pe4` | 例：`cli.call("estimates.query_forecast_detail", sym='600900', limit=20)`
-| `estimates.query_rating` | 评级统计 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 评级行；字段 security_code:string（证券代码） / security_name:string?（证券简称） / date_type:string?（统计窗口（如 1月内/3月内）） / org_code:string?（机构代码） / compre_rating:string?（综合评级） / compre_rating_num:float?（综合评级数值） / rating_org_num:float?（评级机构家数） / rating_buy_num:float?（买入家数） / rating_add_num:float?（增持家数） / rating_neutral_num:float?（中性家数） / rating_reduce_num:float?（减持家数） / rating_sale_num:float?（卖出家数） | — | 例：`cli.call("estimates.query_rating", sym='600660', limit=20)`
+| `estimates.query_forecast` | 机构盈利预测 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 预测行；字段 security_code:string（证券代码） / security_name:string?（证券简称） / publish_date:string?（报告发布日） / org_name:string?（机构名称） / org_code:string?（机构代码） / researcher:string?（分析师） / date_type:string?（预测年度口径） / year1:float?（预测年度1） / year_mark1:string?（年度1标记） / eps1:float?（每股收益1（元）） / pe1:float?（市盈率1（倍）） / parent_netprofit1:float?（归母净利1（元）） / year2:float?（预测年度2） / year_mark2:string?（年度2标记） / eps2:float?（每股收益2（元）） / pe2:float?（市盈率2（倍）） / parent_netprofit2:float?（归母净利2（元）） / year3:float?（预测年度3） / year_mark3:string?（年度3标记） / eps3:float?（每股收益3（元）） / pe3:float?（市盈率3（倍）） / parent_netprofit3:float?（归母净利3（元）） / year4:float?（预测年度4） / year_mark4:string?（年度4标记） / eps4:float?（每股收益4（元）） / pe4:float?（市盈率4（倍）） / parent_netprofit4:float?（归母净利4（元）） / rating:string?（评级） / compre_rating:string?（综合评级） / compre_rating_num:float?（综合评级数值） / rating_org_num:float?（评级机构家数） / rating_buy_num:float?（买入家数） / rating_add_num:float?（增持家数） / rating_neutral_num:float?（中性家数） / rating_reduce_num:float?（减持家数） / rating_sale_num:float?（卖出家数） / title:string?（报告标题） / org_sname:string?（机构简称） / author:string?（作者） / info_code:string?（报告编码） / industry:string?（行业） / report_url:string?（报告链接） | 量级界 `eps1`、`eps2`、`eps3`、`eps4`、`pe1`、`pe2`、`pe3`、`pe4`、`year1`、`year2`、`year3`、`year4` | 例：`cli.call("estimates.query_forecast", sym='600900', limit=20)`
+| `estimates.query_forecast_detail` | 盈利预测明细 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 明细行；字段 security_code:string（证券代码） / security_name:string?（证券简称） / publish_date:string?（报告发布日） / org_name:string?（机构名称） / org_code:string?（机构代码） / researcher:string?（分析师） / date_type:string?（预测年度口径） / year1:float?（预测年度1） / year_mark1:string?（年度1标记） / eps1:float?（每股收益1（元）） / pe1:float?（市盈率1（倍）） / parent_netprofit1:float?（归母净利1（元）） / year2:float?（预测年度2） / year_mark2:string?（年度2标记） / eps2:float?（每股收益2（元）） / pe2:float?（市盈率2（倍）） / parent_netprofit2:float?（归母净利2（元）） / year3:float?（预测年度3） / year_mark3:string?（年度3标记） / eps3:float?（每股收益3（元）） / pe3:float?（市盈率3（倍）） / parent_netprofit3:float?（归母净利3（元）） / year4:float?（预测年度4） / year_mark4:string?（年度4标记） / eps4:float?（每股收益4（元）） / pe4:float?（市盈率4（倍）） / parent_netprofit4:float?（归母净利4（元）） / rating:string?（评级） / compre_rating:string?（综合评级） / compre_rating_num:float?（综合评级数值） / rating_org_num:float?（评级机构家数） / rating_buy_num:float?（买入家数） / rating_add_num:float?（增持家数） / rating_neutral_num:float?（中性家数） / rating_reduce_num:float?（减持家数） / rating_sale_num:float?（卖出家数） / title:string?（报告标题） / org_sname:string?（机构简称） / author:string?（作者） / info_code:string?（报告编码） / industry:string?（行业） / report_url:string?（报告链接） | 量级界 `eps1`、`eps2`、`eps3`、`eps4`、`pe1`、`pe2`、`pe3`、`pe4`、`parent_netprofit1`、`parent_netprofit2`、`parent_netprofit3`、`parent_netprofit4`、`year1`、`year2`、`year3`、`year4` | 例：`cli.call("estimates.query_forecast_detail", sym='600900', limit=20)`
+| `estimates.query_rating` | 评级统计 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 评级行；字段 security_code:string（证券代码） / security_name:string?（证券简称） / date_type:string?（统计窗口（如 1月内/3月内）） / org_code:string?（机构代码） / compre_rating:string?（综合评级） / compre_rating_num:float?（综合评级数值） / rating_org_num:float?（评级机构家数） / rating_buy_num:float?（买入家数） / rating_add_num:float?（增持家数） / rating_neutral_num:float?（中性家数） / rating_reduce_num:float?（减持家数） / rating_sale_num:float?（卖出家数） | 量级界 `compre_rating_num`、`rating_buy_num`、`rating_org_num` | 例：`cli.call("estimates.query_rating", sym='600660', limit=20)`
 | `estimates.query_reports` | 研报列表（个股/行业/策略/宏观） | 原始数据 | L0 | `sym:string?` — 个股腿=股票码；行业腿=数字行业码（数据源行业口径，如 481 汽车零部件）；策略/宏观腿忽略 · `limit:int=8` — 条数（1~500） · `report_type:string="stock"` — stock 个股 / industry 行业 / strategy 策略 / macro 宏观（大小写归一；未知值回空） | ARR · 研报行；字段 security_code:string（证券代码） / security_name:string?（证券简称） / publish_date:string（报告发布日（YYYY-MM-DD）） / title:string（报告标题） / org_sname:string?（机构简称） / rating:string?（评级） / industry:string?（所属行业） / report_url:string?（报告链接） | — | 例：`cli.call("estimates.query_reports", sym='000001', limit=20)`
 | `estimates.fmt_rating` | 综合评级窄行规范化 | 原始数据 | L1 | `rows:array`（签名） | ARR · 综合评级统计窄行（12 列，无预测/研报无关列） | — |
 | `estimates.fmt_reports` | 研报列表窄行规范化 | 原始数据 | L1 | `rows:array` · `report_type:any`（签名） | ARR · 个股研报窄行（8 列，publish_date 已由 epoch 归一为 YYYY-MM-DD） | — |
@@ -12891,7 +12894,7 @@ A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
 | `segments.snapshot` | 经营分部截面快照 | 原始数据 | L0 | `sym:string` · `opts:object?` — {source: clean\|raw} | MAP · 快照 {overview, income, region, product, business, coverage} | 量级界 `tr`、`cost`、`margin`、`ratio`、`pct`、`yoy` | 例：`cli.call("segments.snapshot", sym='600519', opts={})`
-| `segments.collection` | 经营分部两源合集 | 原始数据 | L0 | `sym:string` · `opts:object?` — {limit: clean 每维截断（默认 8 上限 30）, years: rptdom 多期年份 ARR（缺省最新一期）} | MAP · {symbol, rows, sources, completeness, note} | — | 例：`cli.call("segments.collection", sym='600519')`
+| `segments.collection` | 经营分部两源合集 | 原始数据 | L0 | `sym:string` · `opts:object?` — {limit: clean 每维截断（默认 8 上限 30）, years: rptdom 多期年份 ARR（缺省最新一期）} | MAP · {symbol, rows, sources, completeness, note} | 量级界 `rows[].tr`、`rows[].cost`、`rows[].ratio` | 例：`cli.call("segments.collection", sym='600519')`
 | `segments.coverage` | 分部披露覆盖度 | 原始数据 | L0 | `sym:string` | MAP · 覆盖度预检（8 键：symbol/四维 has_* 布尔 + 清洗口径期次锚） | — | 例：`cli.call("segments.coverage", sym='600519')`
 | `segments.list_sas` | 可用报告期 | 原始数据 | L0 | `sym:string` | MAP · {clean_last, clean_last_q4} 清洗口径锚点报告期 | — | 例：`cli.call("segments.list_sas", sym='600519')`
 | `segments.history` | 分部多期序列 | 原始数据 | L0 | `sym:string` — 6 位裸码 · `dim:string="business"` — 维度：business 业务线 / products 分产品 / region 分地区（per_stock 明细） · `n:int=11` — 最近 N 期（1–28；years 显式时忽略） · `years:array?` — 显式年份列表（如 [2023, 2024, 2025]），给定时忽略 n · `sampling:string="annual"` — annual 仅年报（Q4）/ quarter 全部采样点 · `limit:int=200` — 每期行数帽（1–2000；按期截断，不撕裂业务块） | ARR · 分部多期行（period 升序、期内收入降序；nil 不出行、不补 0） | 量级界 `tr`、`cost`、`margin`、`ratio`、`total` | 例：`cli.call("segments.history", sym='600519', dim='business', n=11, years=[], sampling='annual', limit=200)`
@@ -12958,7 +12961,7 @@ A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `sw.valuation` | 行业估值比较快照（申万兄弟行业） | 指标 | L0 | `level:int=2` — 申万层级：1=一级 31 行 / 2=二级 134 行 / 3=三级 346 行 | ARR · 行业估值比较行（上游快照 v2 原形，行=申万行业） | 量级界 `level`、`members`、`market_value`、`pe_pct_3y`、`pe_pct_5y`、`pe_pct_10y`、`pb_pct_3y`、`pb_pct_5y`、`pb_pct_10y`、`roe`、`roe_dppr`、`roa`、`pt`、`tl`、`div`、`div_mcw` | 例：`cli.call("sw.valuation", level=2)`
+| `sw.valuation` | 行业估值比较快照（申万兄弟行业） | 指标 | L0 | `level:int=2` — 申万层级：1=一级 31 行 / 2=二级 134 行 / 3=三级 346 行 | ARR · 行业估值比较行（上游快照 v2 原形，行=申万行业） | 量级界 `level`、`members`、`market_value`、`pe_pct_3y`、`pe_pct_5y`、`pe_pct_10y`、`pb_pct_3y`、`pb_pct_5y`、`pb_pct_10y`、`roe`、`roe_dppr`、`roa`、`pt`、`tl`、`div`、`div_mcw`、`payout`、`pe_dppr` | 例：`cli.call("sw.valuation", level=2)`
 | `sw.share` | 行业内占比分析 | 指标 | L0 | `sym:string?` — 个股裸码（取其所属申万三级行业；缺省用会话标的；node 传入时忽略） · `node:string?` — 行业节点码（裸 S 码或 industry. 前缀，如 S3300；优先于 sym） | ARR · 成员占比行（成员自然序） | 量级界 `revenue`、`net_profit`、`total_assets`、`market_value`、`revenue_share`、`net_profit_share`、`total_assets_share`、`market_value_share` | 例：`cli.call("sw.share", sym='600519')`
 | `sw.returns` | 行业内收益率比较 | 指标 | L0 | `sym:string?` — 个股裸码（取其所属申万三级行业；缺省用会话标的；node 传入时忽略） · `node:string?` — 行业节点码（裸 S 码或 industry. 前缀；优先于 sym） | ARR · 成员质量行（成员自然序） | 量级界 `roe_dupont`、`roe_deducted`、`roa_weighted`、`gross_margin`、`net_margin`、`expense_ratio` | 例：`cli.call("sw.returns", sym='600519')`
 | `sw.efficiency` | 行业内人效比较 | 指标 | L0 | `sym:string?` — 个股裸码（取其所属申万三级行业；缺省用会话标的；node 传入时忽略） · `node:string?` — 行业节点码（裸 S 码或 industry. 前缀；优先于 sym） | ARR · 成员人效行（成员自然序） | 量级界 `revenue_per_emp`、`profit_per_emp`、`employees` | 例：`cli.call("sw.efficiency", sym='600519')`
@@ -13024,10 +13027,10 @@ A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `forecast.yjyg_rows` | 业绩预告历史 | 原始数据 | L0 | `sym:string` — 6 位裸码 · `limit:int?` — 条数 | ARR · 预告行（报告期/类型/净利与扣非区间/同比/修正轨迹） | `np_amp_lower`:百分数→小数；`np_amp_upper`:百分数→小数；`rev_amp_lower`:百分数→小数；`rev_amp_upper`:百分数→小数；量级界 `np_amp_lower`、`np_amp_upper`、`rev_amp_lower`、`rev_amp_upper` | 例：`cli.call("forecast.yjyg_rows", sym='688008', limit=8)`
-| `forecast.yjyg_latest` | 最新业绩预告 | 原始数据 | L0 | `sym:string` | 预告行 MAP 或 nil（字段同 yjyg_rows 行；无预告为 nil） | `np_amp_lower`:百分数→小数；`np_amp_upper`:百分数→小数；`rev_amp_lower`:百分数→小数；`rev_amp_upper`:百分数→小数；量级界 `np_amp_lower`、`np_amp_upper`、`rev_amp_lower`、`rev_amp_upper` | 例：`cli.call("forecast.yjyg_latest", sym='688008')`
-| `forecast.yjkb_rows` | 业绩快报历史 | 原始数据 | L0 | `sym:string` · `limit:int?` | ARR · 快报行 | `np_yoy`:百分数→小数；`rev_yoy`:百分数→小数；`roe`:百分数→小数；量级界 `np_yoy`、`rev_yoy`、`roe` | 例：`cli.call("forecast.yjkb_rows", sym='603092', limit=8)`
-| `forecast.yjkb_latest` | 最新业绩快报 | 原始数据 | L0 | `sym:string` | 快报行 MAP 或 nil（字段同 yjkb_rows 行；无快报为 nil） | `np_yoy`:百分数→小数；`rev_yoy`:百分数→小数；`roe`:百分数→小数；量级界 `np_yoy`、`rev_yoy`、`roe` | 例：`cli.call("forecast.yjkb_latest", sym='603092')`
+| `forecast.yjyg_rows` | 业绩预告历史 | 原始数据 | L0 | `sym:string` — 6 位裸码 · `limit:int?` — 条数 | ARR · 预告行（报告期/类型/净利与扣非区间/同比/修正轨迹） | `np_amp_lower`:百分数→小数；`np_amp_upper`:百分数→小数；`rev_amp_lower`:百分数→小数；`rev_amp_upper`:百分数→小数；量级界 `np_amp_lower`、`np_amp_upper`、`rev_amp_lower`、`rev_amp_upper`、`np_lower`、`np_upper`、`np_preyear`、`rev_lower`、`rev_upper`、`deduct_lower`、`deduct_upper`、`revised_count` | 例：`cli.call("forecast.yjyg_rows", sym='688008', limit=8)`
+| `forecast.yjyg_latest` | 最新业绩预告 | 原始数据 | L0 | `sym:string` | 预告行 MAP 或 nil（字段同 yjyg_rows 行；无预告为 nil） | `np_amp_lower`:百分数→小数；`np_amp_upper`:百分数→小数；`rev_amp_lower`:百分数→小数；`rev_amp_upper`:百分数→小数；量级界 `np_amp_lower`、`np_amp_upper`、`rev_amp_lower`、`rev_amp_upper`、`np_lower`、`np_upper`、`np_preyear`、`rev_lower`、`rev_upper`、`deduct_lower`、`deduct_upper`、`revised_count` | 例：`cli.call("forecast.yjyg_latest", sym='688008')`
+| `forecast.yjkb_rows` | 业绩快报历史 | 原始数据 | L0 | `sym:string` · `limit:int?` | ARR · 快报行 | `np_yoy`:百分数→小数；`rev_yoy`:百分数→小数；`roe`:百分数→小数；量级界 `np_yoy`、`rev_yoy`、`roe`、`revenue`、`revenue_ly`、`netprofit`、`netprofit_ly`、`basic_eps`、`bvps` | 例：`cli.call("forecast.yjkb_rows", sym='603092', limit=8)`
+| `forecast.yjkb_latest` | 最新业绩快报 | 原始数据 | L0 | `sym:string` | 快报行 MAP 或 nil（字段同 yjkb_rows 行；无快报为 nil） | `np_yoy`:百分数→小数；`rev_yoy`:百分数→小数；`roe`:百分数→小数；量级界 `np_yoy`、`rev_yoy`、`roe`、`revenue`、`revenue_ly`、`netprofit`、`netprofit_ly`、`basic_eps`、`bvps` | 例：`cli.call("forecast.yjkb_latest", sym='603092')`
 | `forecast.disclosure_rows` | 财报预约披露历史 | 原始数据 | L0 | `sym:string` · `limit:int?` | ARR · 预约披露行（报告期/计划披露日） | — | 例：`cli.call("forecast.disclosure_rows", sym='600519', limit=8)`
 | `forecast.disclosure_next` | 下次财报披露 | 原始数据 | L0 | `sym:string` | 预约披露行 MAP 或 nil（键位同 forecast.disclosure_rows 行） | — | 例：`cli.call("forecast.disclosure_next", sym='600519')`
 | `forecast.snapshot` | 业绩披露快照（预告+快报+日历合并视图） | 原始数据 | L0 | `sym:string` | MAP · 快照 | `np_amp_lower`:百分数→小数；`np_amp_upper`:百分数→小数；`rev_amp_lower`:百分数→小数；`rev_amp_upper`:百分数→小数；`np_yoy`:百分数→小数；`rev_yoy`:百分数→小数；`roe`:百分数→小数；量级界 `np_amp_lower`、`np_amp_upper`、`rev_amp_lower`、`rev_amp_upper`、`np_yoy`、`rev_yoy`、`roe` | 例：`cli.call("forecast.snapshot", sym='688008')`
@@ -13083,17 +13086,17 @@ A 股主力持仓六类（「主力数据」榜单 zlsj/list，raw 直读）。 
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `income.rating_rows` | 全市场收息排行（四维评分+档位+股息分排序） | 指标 | L0 | `top_n:int?` — 返回条数，默认 20，上限 100 · `grade:string?` — 收息档位过滤（空=全部） · `industry:string?` — 行业：industry.SXX / SXX / 申万一级中文名 · `min_yield:float?` — TTM 股息率下限（小数 0.04=4%） · `gates:bool?` — 资格门开关，默认 true | MAP · 收息榜（rows 行 + facets 全集 + 元数据；COLD_CACHE 时 ok=false 并带 error/message/hint） | 量级界 `rows[].yield_ttm`、`rows[].score.total`、`rows[].dividend_score`、`rows[].payout`、`universe` | 例：`cli.call("income.rating_rows", top_n=20, grade='strong', industry='industry.S48', min_yield=0.04, gates=True)`
+| `income.rating_rows` | 全市场收息排行（四维评分+档位+股息分排序） | 指标 | L0 | `top_n:int?` — 返回条数，默认 20，上限 100 · `grade:string?` — 收息档位过滤（空=全部） · `industry:string?` — 行业：industry.SXX / SXX / 申万一级中文名 · `min_yield:float?` — TTM 股息率下限（小数 0.04=4%） · `gates:bool?` — 资格门开关，默认 true | MAP · 收息榜（rows 行 + facets 全集 + 元数据；COLD_CACHE 时 ok=false 并带 error/message/hint） | 量级界 `rows[].yield_ttm`、`rows[].score.total`、`rows[].dividend_score`、`rows[].payout`、`universe`、`rows[].pe_pct_5y`、`rows[].yield_pct_3y`、`rows[].mv`、`rows[].amount`、`rows[].yield_lyr`、`rows[].min_3y`、`rows[].min_5y`、`rows[].min_10y`、`rows[].avg_3y`、`rows[].avg_5y`、`rows[].avg_10y`、`rows[].floor_yield`、`rows[].bonus_min_5y`、`rows[].pe_ttm`、`rows[].pe_dppr`、`rows[].roe_dppr_min_5y`、`rows[].roe_dppr_ttm`、`rows[].dppr_ttm`、`rows[].rank` | 例：`cli.call("income.rating_rows", top_n=20, grade='strong', industry='industry.S48', min_yield=0.04, gates=True)`
 | `income.diagnose` | 收息诊断（原生批量：评分逐项解释+静态下限复原+榜内位置） | 指标 | L0 | `symbols:array` — A 股代码数组（原生批量，一次 eval 按票计价；也接受单码带后缀写法） · `include_history:bool?` — 默认 false 只回评分/档位/flags/榜内 rank；true 才逐票带分红史+方案（批量不要开） | MAP · 批量诊断（items[] 逐票评分解释/下限复原/榜内位置） | 量级界 `items[].score.total`、`items[].bond_yield_10y` |
 | `income.calendar_events` | 分红日历（窗口查全市场分红事件） | 原始数据 | L0 | `cal_from:string?` — YYYY-MM-DD，缺省当月 1 日 · `cal_to:string?` — YYYY-MM-DD，缺省当月末 · `cal_codes:array?` — 可选代码过滤 | MAP · 分红日历（events 事件行 + stocks 指标 enrich） | — |
-| `income.decomp` | 收益拆解（≤10 票批量：总收益=价格+股息贡献） | 指标 | L0 | `symbols:array` — A 股代码数组，≤10（超出截断并标 truncated） · `years:int?` — 持有年限 3/5/10，默认 10 | MAP · 批量拆解（items[] 逐票收益归因） | 量级界 `items[].total_return`、`items[].dividend_return` |
-| `income.decomp_one` | 收益拆解（单票） | 指标 | L0 | `sym:string` · `years:int?` — 3/5/10，默认 10 | MAP · 单票拆解包（成功 19 键 / 失败 ok+schema+code+years+reason） | — | 例：`cli.call("income.decomp_one", sym='600900', years=10)`
+| `income.decomp` | 收益拆解（≤10 票批量：总收益=价格+股息贡献） | 指标 | L0 | `symbols:array` — A 股代码数组，≤10（超出截断并标 truncated） · `years:int?` — 持有年限 3/5/10，默认 10 | MAP · 批量拆解（items[] 逐票收益归因） | 量级界 `items[].total_return`、`items[].dividend_return`、`items[].price_return`、`items[].cagr_total`、`items[].cagr_price`、`items[].cagr_dividend`、`items[].span_years`、`items[].years`、`items[].close_start`、`items[].close_end` |
+| `income.decomp_one` | 收益拆解（单票） | 指标 | L0 | `sym:string` · `years:int?` — 3/5/10，默认 10 | MAP · 单票拆解包（成功 19 键 / 失败 ok+schema+code+years+reason） | 量级界 `close_start`、`close_end`、`price_return`、`dividend_return`、`total_return`、`cagr_total`、`cagr_price`、`cagr_dividend`、`span_years`、`years`、`monthly[].close_nr`、`monthly[].close_hfq`、`monthly[].yield_ttm`、`monthly[].cum_price`、`monthly[].cum_total` | 例：`cli.call("income.decomp_one", sym='600900', years=10)`
 | `income.dividend_score` | 股息分 = 0.6×TTM 股息率 + 0.4×近 3 年最低（缺项重归一，双缺 nil） | 指标 | L1 | `v:object` — 指标字段行（$FIELD 键或 memo 紧凑行） | float · 小数排序分（非股息率，勿当收益率表述） | — |
 | `income.gate` | 资格门五条（连续分红/流动性≥5000万/可交易/支付率(0,1]/近5年扣非ROE>0） | 指标 | L1 | `v:object` | MAP · 各门布尔 + pass（缺失不拦：缺数据 ≠ 危险） | — |
 | `income.grade_of` | 总分→档位 | 指标 | L1 | `total:int` | string · strong(≥75)/good(≥60)/watch(≥45)/avoid | — | 例：`cli.call("income.grade_of", total=78)`
 | `income.score` | 四维收息评分（紧凑：tot/gr/dims/fl 硬修正标记） | 指标 | L1 | `v:object` — 指标字段行 · `bond:float?` — 十年国债收益率（小数，利差腿参照） | MAP · tot 0~100 / gr 档位 / dims[收益,持续,稳定,成长] / fl 硬修正 | — |
 | `income.score_explain` | 四维收息评分（含 parts 逐项加减分解释，诊断用） | 指标 | L0 | `v:object` — 指标字段行 · `bond:float?` — 十年国债收益率（小数，利差腿参照） | MAP · tot/gr/dims 同 income.score，另带 parts[4]（dim/score/max/items[{label,delta}]） | — |
-| `income.rating_all` | 全市场收息排行·全量（无 top_n 上限） | 指标 | L1 | `grade:string?` — 档位过滤 strong/good/watch/avoid · `industry:string?` — 行业：industry.SXX / SXX / 申万一级中文名 · `min_yield:float?` — TTM 股息率下限（小数 0.04=4%） · `gates:bool?` — 资格门开关，默认 true | MAP · 收息榜（rows 行 + facets 全集 + 元数据；COLD_CACHE 时 ok=false 并带 error/message/hint） | — |
+| `income.rating_all` | 全市场收息排行·全量（无 top_n 上限） | 指标 | L1 | `grade:string?` — 档位过滤 strong/good/watch/avoid · `industry:string?` — 行业：industry.SXX / SXX / 申万一级中文名 · `min_yield:float?` — TTM 股息率下限（小数 0.04=4%） · `gates:bool?` — 资格门开关，默认 true | MAP · 收息榜（rows 行 + facets 全集 + 元数据；COLD_CACHE 时 ok=false 并带 error/message/hint） | 量级界 `rows[].yield_ttm`、`rows[].score.total`、`rows[].dividend_score`、`rows[].payout`、`rows[].pe_pct_5y`、`rows[].yield_pct_3y`、`rows[].mv`、`rows[].amount`、`rows[].yield_lyr`、`rows[].min_3y`、`rows[].min_5y`、`rows[].min_10y`、`rows[].avg_3y`、`rows[].avg_5y`、`rows[].avg_10y`、`rows[].floor_yield`、`rows[].bonus_min_5y`、`rows[].pe_ttm`、`rows[].pe_dppr`、`rows[].roe_dppr_min_5y`、`rows[].roe_dppr_ttm`、`rows[].dppr_ttm`、`rows[].rank`、`universe` |
 | `income.diag_fields` | 收息取数字段包（27 字段） | 原始数据 | L1 | — | ARR · 字段名数组（$FIELD 形态，供 INDEX_ROW_VALUES_MANY_SPEC） | — | 例：`cli.call("income.diag_fields")`
 | `income.floor_explain` | 静态收益下限双腿复原（扣非盈利腿×PE 分位门 + 可持续股息腿×质量门） | 指标 | L1 | `v:object` — 兼容原始 $FIELD 行与 memo 紧凑行（dp/pd/q5/b5/r5/fy） | MAP · ey_raw/pe_gate/ey_leg/dy_leg/composite/actual/residual/gate_uncertain | — |
 
@@ -13149,7 +13152,7 @@ A 股主力持仓六类（「主力数据」榜单 zlsj/list，raw 直读）。 
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `pdf_doc.search` | PDF 文档检索 | 原始数据 | L0 | `opts:object?` — {stock_code/symbol, title, announce_date_from/to, status, kind, limit, skip} | ARR · 命中文档元数据行（不含正文；正文用 read_text/read_markdown） | 量级界 `text_chars` | 例：`cli.call("pdf_doc.search", opts={'stock_code': '600519', 'limit': 10})`
+| `pdf_doc.search` | PDF 文档检索 | 原始数据 | L0 | `opts:object?` — {stock_code/symbol, title, announce_date_from/to, status, kind, limit, skip} | ARR · 命中文档元数据行（不含正文；正文用 read_text/read_markdown） | 量级界 `text_chars`、`updated_at` | 例：`cli.call("pdf_doc.search", opts={'stock_code': '600519', 'limit': 10})`
 | `pdf_doc.read_text` | 读 PDF 提取正文（opts: page/query/max_chars 片段寻址） | 原始数据 | L0 | `file_key:string` — 文档键；与 source_url 至少给一个 · `source_url:string?` — 原文链接 · `opts:object?` — {page, query, max_chars} 片段寻址；给 page 时只回该页并附 page 字段 | MAP · 正文与状态（片段寻址时附 page） | — | 例：`cli.call("pdf_doc.read_text", file_key='xxx', source_url='', opts={'page': 3})`
 | `pdf_doc.read_markdown` | 读财报 markdown/经营评述 | 原始数据 | L0 | `file_key:string?` — 文档键；与 source_url/stock_code 至少给一个 · `source_url:string?` — 原文链接 · `stock_code:string?` — 6 位裸码（定期报告定位用） · `period:string?` — 报告期（如 2024） | MAP · markdown 挂接或经营评述正文 | — | 例：`cli.call("pdf_doc.read_markdown", file_key='', source_url='', stock_code='600519', period='2024')`
 | `pdf_doc.status` | PDF 文档状态 | 原始数据 | L0 | `file_key:string` — 文档键；与 source_url 至少给一个 · `source_url:string?` — 原文链接 | MAP · 转换状态 | — | 例：`cli.call("pdf_doc.status", file_key='xxx', source_url='')`
@@ -13205,40 +13208,40 @@ A 股机构调研/业绩说明会统计（上游数据服务，raw 直读）。 
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `equity.query_holder10` | 最新一期十大流通股东 | 原始数据 | L0 | `sym:string`（签名） | ARR · 股东行；字段 holder_name:string（股东名称） / hold_num:float?（持股数量(股)） / hold_num_ratio:float?（持股比例(小数)） | 量级界 `hold_num_ratio` | 例：`cli.call("equity.query_holder10", sym='600519')`
+| `equity.query_holder10` | 最新一期十大流通股东 | 原始数据 | L0 | `sym:string`（签名） | ARR · 股东行；字段 holder_name:string（股东名称） / hold_num:float?（持股数量(股)） / hold_num_ratio:float?（持股比例(小数)） | 量级界 `hold_num_ratio`、`hold_num` | 例：`cli.call("equity.query_holder10", sym='600519')`
 | `equity.query_holder10_history` | 十大流通股东多期历史 | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股） · `limit_periods:int=8` — 最近 N 个报告期（1–48；按期下推 store.query，8 期约 3 万 EC 量级） · `begin:string?` · `end:string?` | ARR · 多期十大流通股东行（期次升序、期内名次升序）；字段 end_date:string（截止日期） / rank:int?（期内名次） / holder_name:string（股东名称） / hold_num:float?（持股数量（股）） / hold_ratio:float?（占流通股本比例（小数）） / hold_market_cap:float?（持股市值（元）） / hold_state:string?（增减状态（加仓/减仓/新进/不变）） / hold_num_change:float?（较上期变动（股，带符号）） / hold_ratio_qoq:float?（占比环比（小数，0.0613=6.13%）） / shares_type:string?（股份类型） / total_shares:float?（总股本（股）） | 量级界 `rank`、`hold_num`、`hold_ratio`、`hold_market_cap`、`hold_num_change`、`hold_ratio_qoq`、`total_shares` | 例：`cli.call("equity.query_holder10_history", sym='600519', limit_periods=8)`
-| `equity.query_holdernum` | 最新股东户数 | 原始数据 | L0 | `sym:string`（签名） | MAP · 户数行；字段 end_date:string（截止日期） / holder_total_num:float?（股东户数（户）） / total_num_ratio:float?（股东户数环比（小数）） / avg_free_shares:float?（户均流通持股数（股）） / avg_freeshares_ratio:float?（户均流通占比（小数）） / hold_focus:string?（持股集中度描述） / price:float?（最新价（元）） / avg_hold_amt:float?（户均持股市值（元）） / hold_ratio_total:float?（持股比例合计（小数）） / freehold_ratio_total:float?（流通股持股比例合计（小数）） | 量级界 `hold_ratio_total`、`freehold_ratio_total`、`total_num_ratio`、`avg_freeshares_ratio`、`avg_hold_amt`、`avg_free_shares` | 例：`cli.call("equity.query_holdernum", sym='600519')`
+| `equity.query_holdernum` | 最新股东户数 | 原始数据 | L0 | `sym:string`（签名） | MAP · 户数行；字段 end_date:string（截止日期） / holder_total_num:float?（股东户数（户）） / total_num_ratio:float?（股东户数环比（小数）） / avg_free_shares:float?（户均流通持股数（股）） / avg_freeshares_ratio:float?（户均流通占比（小数）） / hold_focus:string?（持股集中度描述） / price:float?（最新价（元）） / avg_hold_amt:float?（户均持股市值（元）） / hold_ratio_total:float?（持股比例合计（小数）） / freehold_ratio_total:float?（流通股持股比例合计（小数）） | 量级界 `hold_ratio_total`、`freehold_ratio_total`、`total_num_ratio`、`avg_freeshares_ratio`、`avg_hold_amt`、`avg_free_shares`、`holder_total_num`、`price` | 例：`cli.call("equity.query_holdernum", sym='600519')`
 | `equity.query_holdernum_history` | 股东户数历史序列 | 原始数据 | L0 | `sym:string` — 6 位裸码或带 .SH/.SZ/.BJ 后缀 · `limit:int=40` — 最近 N 期（40 期≈10 年；上限 500） · `begin:string?` · `end:string?` | ARR · 户数历史行（END_DATE 升序，最近 N 期）；字段 end_date:string（截止日期） / holder_total_num:float?（股东户数（户）） / total_num_ratio:float?（户数环比（小数）） / avg_free_shares:float?（户均流通持股（股）） / avg_freeshares_ratio:float?（户均流通占比（小数）） / hold_focus:string?（持股集中度描述） / price:float?（最新价（元）） / avg_hold_amt:float?（户均持股市值（元）） / hold_ratio_total:float?（持股比例合计（小数）） / freehold_ratio_total:float?（流通股持股比例合计（小数）） | 量级界 `holder_total_num`、`total_num_ratio`、`avg_free_shares`、`avg_freeshares_ratio`、`avg_hold_amt`、`price`、`hold_ratio_total`、`freehold_ratio_total` | 例：`cli.call("equity.query_holdernum_history", sym='600519', limit=8)`
 | `equity.query_pledge_detail` | 主要股东质押明细 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 质押明细行；字段 holder_name:string（质押股东） / is_control_shareholder:string?（控股股东标识） / accum_pledge_tsr:float?（累计质押占总股本比（小数）） / notice_date:string?（公告日） / pf_org:string?（质押机构） / pf_num:float?（质押股数（股）） / pf_hold_ratio:float?（质押占所持股份比（小数）） / pf_tsr:float?（质押占总股本比（小数）） / pf_start_date:string?（质押起始日） / unfreeze_date:string?（解押日） / unfreeze_state:string?（解押状态） / warning_state:string?（平仓风险标识） / pf_purpose:string?（质押用途） / pforg_type:string?（质押机构类型） | `accum_pledge_tsr`:百分数→小数；`pf_hold_ratio`:百分数→小数；`pf_tsr`:百分数→小数；量级界 `accum_pledge_tsr`、`pf_hold_ratio`、`pf_tsr` | 例：`cli.call("equity.query_pledge_detail", sym='002424', limit=40)`
-| `equity.query_pledge_summary` | 公司质押比例 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 公司质押汇总行；字段 trade_date:string（交易日期） / secucode:string（证券代码（带交易所后缀）） / security_code:string（股票代码） / security_name:string（股票简称） / industry:string（所属行业） / pledge_ratio:float?（质押比例（小数）） / pledge_shares:float?（质押股数（股）） / pledge_market_cap:float?（质押市值（元）） / pledge_deal_num:int?（质押笔数） / unlimited_pledge_shares:float?（无限售条件质押股数（股）） / limited_pledge_shares:float?（限售条件质押股数（股）） | 量级界 `pledge_ratio` | 例：`cli.call("equity.query_pledge_summary", sym='600196', limit=40)`
-| `equity.query_pledge_market` | 市场整体质押 | 原始数据 | L0 | `limit:int`（签名） | ARR · 市场质押行；字段 trade_date:string（交易日） / total_pledged_shares:float?（质押总股数（股）） / pledge_market_value:float?（质押市值（元）） / csi300:float?（沪深300点位） / csi300_chg:float?（沪深300涨跌幅（小数）） / pledge_ratio_total:float?（市场质押比例（小数）） / pledge_company_num:float?（质押公司家数） / pledge_deal_num:float?（质押笔数） | 量级界 `pledge_ratio_total`、`csi300_chg`、`pledge_market_value`、`total_pledged_shares` | 例：`cli.call("equity.query_pledge_market", limit=10)`
-| `equity.query_pledge_industry` | 行业质押比例 | 原始数据 | L0 | `limit:int`（签名） | ARR · 行业质押汇总行；字段 industry:string（行业名称） / industry_code:string（行业代码） / trade_date:string（交易日期） / avg_pledge_ratio:float?（平均质押比例（小数）） / company_num:int?（公司家数） / pledge_deal_num:int?（质押笔数） / total_pledge_shares:float?（质押总股数（股）） / total_pledge_market_cap:float?（质押总市值（元）） | 量级界 `avg_pledge_ratio` | 例：`cli.call("equity.query_pledge_industry", limit=20)`
-| `equity.query_pledge_org` | 质押机构分布 | 原始数据 | L0 | `limit:int`（签名） | ARR · 质押机构行；字段 org_name:string（机构名称） / pforg_type:string（机构类型） / company_num:int?（涉及公司家数） / deal_num:int?（交易笔数） / pledge_num:int?（质押笔数） / warning1_rate:float?（一档预警占比） / warning2_rate:float?（二档预警占比） / warning3_rate:float?（三档预警占比） | — | 例：`cli.call("equity.query_pledge_org", limit=20)`
-| `equity.query_institution_detail` | 机构持股明细 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 机构明细行；字段 org_type:string（机构类型） / report_date:string（报告期） / holder_name:string（机构名称） / total_shares:float?（持股数量（股）） / hold_value:float?（持股市值（元）） / total_shares_ratio:float?（占总股本比（小数）） / free_shares_ratio:float?（占流通股比（小数）） / fund_code:string?（基金代码（仅基金行，fund_code 非空 ⇔ org_type=01）） / netvalue_ratio:float?（占该基金净值比（小数，仅基金行）） | `total_shares_ratio`:百分数→小数；`free_shares_ratio`:百分数→小数；`netvalue_ratio`:百分数→小数；量级界 `total_shares_ratio`、`free_shares_ratio`、`netvalue_ratio` | 例：`cli.call("equity.query_institution_detail", sym='600900', limit=40)`
-| `equity.query_institution_summary` | 机构持仓占比 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 机构占比行；字段 report_date:string（报告期） / org_type:string（机构类型） / org_num:float?（机构家数） / total_shares_ratio:float?（持股比例合计（小数）） / org_name_type:string?（统计口径） / is_increase:string?（增减仓标识） / change_ratio:float?（持股变化比例（小数）） / all_shares_ratio:float?（占总股本比（小数）） | `all_shares_ratio`:百分数→小数；量级界 `all_shares_ratio`、`total_shares_ratio`、`change_ratio` | 例：`cli.call("equity.query_institution_summary", sym='600900', limit=40)`
-| `equity.query_hgt` | 沪港通持股（互联互通/北向资金持股） | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 沪港通持股行（含数据日 trade_date）；字段 org_name:string（持股机构） / hold_shares:float?（持股数量（股）） / hold_market_cap:float?（持股市值（元）） / add_market_cap:float?（增持市值（元）） / free_shares_ratio:float?（流通股占比（小数）） / total_shares_ratio:float?（总股本占比（小数）） / add_shares_pct:float?（持股变动比例（小数）） / trade_date:string?（持股数据日期（YYYY-MM-DD）） | `add_shares_pct`:百分数→小数；量级界 `add_shares_pct`、`free_shares_ratio`、`total_shares_ratio` | 例：`cli.call("equity.query_hgt", sym='600900', limit=40)`
+| `equity.query_pledge_summary` | 公司质押比例 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 公司质押汇总行；字段 trade_date:string（交易日期） / secucode:string（证券代码（带交易所后缀）） / security_code:string（股票代码） / security_name:string（股票简称） / industry:string（所属行业） / pledge_ratio:float?（质押比例（小数）） / pledge_shares:float?（质押股数（股）） / pledge_market_cap:float?（质押市值（元）） / pledge_deal_num:int?（质押笔数） / unlimited_pledge_shares:float?（无限售条件质押股数（股）） / limited_pledge_shares:float?（限售条件质押股数（股）） | 量级界 `pledge_ratio`、`pledge_shares`、`pledge_market_cap`、`pledge_deal_num`、`unlimited_pledge_shares`、`limited_pledge_shares` | 例：`cli.call("equity.query_pledge_summary", sym='600196', limit=40)`
+| `equity.query_pledge_market` | 市场整体质押 | 原始数据 | L0 | `limit:int`（签名） | ARR · 市场质押行；字段 trade_date:string（交易日） / total_pledged_shares:float?（质押总股数（股）） / pledge_market_value:float?（质押市值（元）） / csi300:float?（沪深300点位） / csi300_chg:float?（沪深300涨跌幅（小数）） / pledge_ratio_total:float?（市场质押比例（小数）） / pledge_company_num:float?（质押公司家数） / pledge_deal_num:float?（质押笔数） | 量级界 `pledge_ratio_total`、`csi300_chg`、`pledge_market_value`、`total_pledged_shares`、`csi300`、`pledge_company_num`、`pledge_deal_num` | 例：`cli.call("equity.query_pledge_market", limit=10)`
+| `equity.query_pledge_industry` | 行业质押比例 | 原始数据 | L0 | `limit:int`（签名） | ARR · 行业质押汇总行；字段 industry:string（行业名称） / industry_code:string（行业代码） / trade_date:string（交易日期） / avg_pledge_ratio:float?（平均质押比例（小数）） / company_num:int?（公司家数） / pledge_deal_num:int?（质押笔数） / total_pledge_shares:float?（质押总股数（股）） / total_pledge_market_cap:float?（质押总市值（元）） | 量级界 `avg_pledge_ratio`、`company_num`、`pledge_deal_num`、`total_pledge_shares`、`total_pledge_market_cap` | 例：`cli.call("equity.query_pledge_industry", limit=20)`
+| `equity.query_pledge_org` | 质押机构分布 | 原始数据 | L0 | `limit:int`（签名） | ARR · 质押机构行；字段 org_name:string（机构名称） / pforg_type:string（机构类型） / company_num:int?（涉及公司家数） / deal_num:int?（交易笔数） / pledge_num:int?（质押笔数） / warning1_rate:float?（一档预警占比） / warning2_rate:float?（二档预警占比） / warning3_rate:float?（三档预警占比） | 量级界 `warning1_rate`、`warning2_rate`、`warning3_rate`、`company_num`、`deal_num` | 例：`cli.call("equity.query_pledge_org", limit=20)`
+| `equity.query_institution_detail` | 机构持股明细 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 机构明细行；字段 org_type:string（机构类型） / report_date:string（报告期） / holder_name:string（机构名称） / total_shares:float?（持股数量（股）） / hold_value:float?（持股市值（元）） / total_shares_ratio:float?（占总股本比（小数）） / free_shares_ratio:float?（占流通股比（小数）） / fund_code:string?（基金代码（仅基金行，fund_code 非空 ⇔ org_type=01）） / netvalue_ratio:float?（占该基金净值比（小数，仅基金行）） | `total_shares_ratio`:百分数→小数；`free_shares_ratio`:百分数→小数；`netvalue_ratio`:百分数→小数；量级界 `total_shares_ratio`、`free_shares_ratio`、`netvalue_ratio`、`total_shares`、`hold_value` | 例：`cli.call("equity.query_institution_detail", sym='600900', limit=40)`
+| `equity.query_institution_summary` | 机构持仓占比 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 机构占比行；字段 report_date:string（报告期） / org_type:string（机构类型） / org_num:float?（机构家数） / total_shares_ratio:float?（持股比例合计（小数）） / org_name_type:string?（统计口径） / is_increase:string?（增减仓标识） / change_ratio:float?（持股变化比例（小数）） / all_shares_ratio:float?（占总股本比（小数）） | `all_shares_ratio`:百分数→小数；量级界 `all_shares_ratio`、`total_shares_ratio`、`change_ratio`、`org_num` | 例：`cli.call("equity.query_institution_summary", sym='600900', limit=40)`
+| `equity.query_hgt` | 沪港通持股（互联互通/北向资金持股） | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 沪港通持股行（含数据日 trade_date）；字段 org_name:string（持股机构） / hold_shares:float?（持股数量（股）） / hold_market_cap:float?（持股市值（元）） / add_market_cap:float?（增持市值（元）） / free_shares_ratio:float?（流通股占比（小数）） / total_shares_ratio:float?（总股本占比（小数）） / add_shares_pct:float?（持股变动比例（小数）） / trade_date:string?（持股数据日期（YYYY-MM-DD）） | `add_shares_pct`:百分数→小数；量级界 `add_shares_pct`、`free_shares_ratio`、`total_shares_ratio`、`hold_shares`、`hold_market_cap`、`add_market_cap` | 例：`cli.call("equity.query_hgt", sym='600900', limit=40)`
 | `equity.query_national_team` | 国家队持股 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 国家队行；字段 security_code:string（证券代码） / security_name:string（证券简称） / org_num:float?（机构家数） / report_date:string?（报告期） / total_shares:float?（持股数量（股）） / market_cap:float?（持股市值（元）） / shares_ratio:float?（持股比例合计（小数）） / shares_ratio_change:float?（持股比例变动（小数）） | `shares_ratio`:百分数→小数；`shares_ratio_change`:百分数→小数；量级界 `shares_ratio`、`shares_ratio_change` | 例：`cli.call("equity.query_national_team", sym='000088', limit=40)`
 | `equity.query_release` | 限售解禁日程 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 解禁行；字段 secucode:string（证券代码） / lift_date:string（解禁日期） / lift_num:float?（解禁数量（股）） / total_shares_ratio:float?（解禁占总股本比（小数）） / unlimited_ratio:float?（解禁占无限售流通股比（小数）） / lift_type:string?（解禁类型） | 量级界 `total_shares_ratio`、`unlimited_ratio` | 例：`cli.call("equity.query_release", sym='600900', limit=40)`
 | `equity.query_release_batches` | 限售解禁批次明细 | 原始数据 | L0 | `sym:string` — 股票代码 · `limit:int=40` — 批次条数（PROPS 形态受 limit 约束） | ARR · 解禁批次行（股数=万股、市值=亿元；*_pct 字段为 57.55=57.55% 口径）；字段 date:string（解禁日期） / type:string（解禁类型） / name:string?（证券简称） / able_wan:float?（解禁数量（万股）） / current_free_wan:float?（当前可流通股数（万股）） / non_free_wan:float?（解禁后仍受限（万股）） / total_pct:float?（解禁占总股本比（百分数）） / free_pct:float?（解禁占流通盘比（百分数，可 >100）） / cap_yi:float?（解禁市值（亿元，待解禁按抓取日现价估算）） / price:float?（解禁当日价（元）） / a20_pct:float?（解禁后 20 日涨跌幅（百分数）） / b20_pct:float?（B 股 20 日涨跌幅（百分数）） / holders:float?（批内持有人数） | 量级界 `able_wan`、`total_pct`、`free_pct`、`cap_yi`、`price`、`a20_pct`、`b20_pct` | 例：`cli.call("equity.query_release_batches", sym='001389', limit=60)`
 | `equity.query_release_holders` | 历史解禁股东（前 N 大） | 原始数据 | L0 | `sym:string` — 股票代码 · `limit:int=40` — 返回前 N 大（按新增上市股份降序） | MAP · {rows, total, shown, truncated} | — | 例：`cli.call("equity.query_release_holders", sym='300910', limit=60)`
-| `equity.query_buyback_plan` | 回购方案全览 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 回购方案行；字段 security_code:string（股票代码） / security_name:string（股票简称） / repur_code:string（回购代码） / progress:string?（回购进度） / purpose:string（回购目的） / start_date:string?（开始日期） / end_date:string?（截止日期） / price_cap:float?（回购价格上限（元）） / price_lower:float?（回购价格下限（元）） / amount_limit:float?（回购金额上限（元）） / amount_lower:float?（回购金额下限（元）） / num_cap:float?（回购数量上限（股）） / num_lower:float?（回购数量下限（股）） / update_date:string?（更新日期） | — | 例：`cli.call("equity.query_buyback_plan", sym='688496', limit=40)`
+| `equity.query_buyback_plan` | 回购方案全览 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 回购方案行；字段 security_code:string（股票代码） / security_name:string（股票简称） / repur_code:string（回购代码） / progress:string?（回购进度） / purpose:string（回购目的） / start_date:string?（开始日期） / end_date:string?（截止日期） / price_cap:float?（回购价格上限（元）） / price_lower:float?（回购价格下限（元）） / amount_limit:float?（回购金额上限（元）） / amount_lower:float?（回购金额下限（元）） / num_cap:float?（回购数量上限（股）） / num_lower:float?（回购数量下限（股）） / update_date:string?（更新日期） | 量级界 `price_cap`、`price_lower`、`amount_limit`、`amount_lower`、`num_cap`、`num_lower` | 例：`cli.call("equity.query_buyback_plan", sym='688496', limit=40)`
 | `equity.query_buyback_detail` | 回购执行明细 | 原始数据 | L0 | `sym:string`（签名） | MAP · 回购明细；字段 repurchase_shares:float?（回购数量） / repurchase_amount:float?（回购金额） / notice_date:string?（公告日期） | — | 例：`cli.call("equity.query_buyback_detail", sym='300347')`
 | `buyback.snapshot` | 回购六口径快照 | 原始数据 | L0 | `sym:string` — 6 位 A 股裸码（本面仅 A 股；港股/美股调用返回空结果 + market_note，不发请求不计 EC） | MAP · 回购六口径（元/原币；无数据源字段 nil，不伪造 0） | 量级界 `exec_1y`、`exec_total`、`plan_1y`、`plan_total`、`plan_1y_cancel`、`plan_total_cancel` | 例：`cli.call("buyback.snapshot", sym='600519')`
-| `equity.query_reorg` | 并购重组 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 重组行；字段 security_code:string（证券代码） / security_name:string（证券简称） / transferee:string?（受让方） / transferor:string?（转让方） / transfer_ratio:float?（转让比例（小数）） / object_type:string?（标的类型） / deal_amount:float?（交易金额（元）） / progress:string?（进度） / transfer_way:string?（转让方式） / list_notice_date:string?（权益变动披露日） / notice_date:string?（公告日） / ccy:string?（币种） | `transfer_ratio`:百分数→小数；量级界 `transfer_ratio` | 例：`cli.call("equity.query_reorg", sym='603363', limit=40)`
-| `equity.query_related_trade` | 关联交易 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 关联交易行；字段 security_code:string（股票代码） / security_name:string（股票简称） / related_party:string（交易方（关联方）） / relation:string（关联关系） / trade_amt:float?（交易金额（元）） / ccy:string（币种） / profile:string（交易概况） / trade_way:string（交易方式） / notice_date:string?（公告日期） / is_control:string（是否关联人（源 IS_CONTROL）） | — | 例：`cli.call("equity.query_related_trade", sym='600900', limit=40)`
-| `equity.query_concert` | 一致行动人 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 一致行动人行；字段 holder_names:string（股东名称（组）） / security_code:string（股票代码） / security_name:string（股票简称） / rank:string（排名） / hold_shares:float?（持股数（股）） / hold_ratio:float?（持股比例） / notice_date:string?（公告日期） / end_date:string?（截止日期） | `hold_ratio`:百分数→小数；量级界 `hold_ratio` | 例：`cli.call("equity.query_concert", sym='688211', limit=40)`
+| `equity.query_reorg` | 并购重组 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 重组行；字段 security_code:string（证券代码） / security_name:string（证券简称） / transferee:string?（受让方） / transferor:string?（转让方） / transfer_ratio:float?（转让比例（小数）） / object_type:string?（标的类型） / deal_amount:float?（交易金额（元）） / progress:string?（进度） / transfer_way:string?（转让方式） / list_notice_date:string?（权益变动披露日） / notice_date:string?（公告日） / ccy:string?（币种） | `transfer_ratio`:百分数→小数；量级界 `transfer_ratio`、`deal_amount` | 例：`cli.call("equity.query_reorg", sym='603363', limit=40)`
+| `equity.query_related_trade` | 关联交易 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 关联交易行；字段 security_code:string（股票代码） / security_name:string（股票简称） / related_party:string（交易方（关联方）） / relation:string（关联关系） / trade_amt:float?（交易金额（元）） / ccy:string（币种） / profile:string（交易概况） / trade_way:string（交易方式） / notice_date:string?（公告日期） / is_control:string（是否关联人（源 IS_CONTROL）） | 量级界 `trade_amt` | 例：`cli.call("equity.query_related_trade", sym='600900', limit=40)`
+| `equity.query_concert` | 一致行动人 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 一致行动人行；字段 holder_names:string（股东名称（组）） / security_code:string（股票代码） / security_name:string（股票简称） / rank:string（排名） / hold_shares:float?（持股数（股）） / hold_ratio:float?（持股比例） / notice_date:string?（公告日期） / end_date:string?（截止日期） | `hold_ratio`:百分数→小数；量级界 `hold_ratio`、`hold_shares` | 例：`cli.call("equity.query_concert", sym='688211', limit=40)`
 | `equity.query_guarantee` | 对外担保 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 担保行；字段 notice_date:string?（公告日期） / guarantor:string?（担保方） / guaranteed:string?（被担保方） / guarantee_way:string?（担保方式） / guarantee_amt:float?（担保金额（元）） / ccy:string?（币种） / start_date:string?（担保起始日） / end_date:string?（担保到期日） / is_performed:string?（是否履行完毕） / is_related_trade:string?（是否关联交易） / explain:string?（担保情况说明） | — | 例：`cli.call("equity.query_guarantee", sym='600900', limit=40)`
 | `equity.query_litigation` | 诉讼记录 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 诉讼行；字段 case_name:string?（案件名称） / case_profile:string?（案件基本情况） / plaintiff:string?（原告） / defence:string?（被告） / litigation_type:string?（诉讼类型） / case_amount:float?（涉案金额（元）） / ccy:string?（币种） / fi_prosecute_date:string?（起诉（受理）日期） / fi_court:string?（受理法院） / fi_judgment_date:string?（判决日期） / fi_judgment_content:string?（判决内容） / execute_situation:string?（执行情况） | — | 例：`cli.call("equity.query_litigation", sym='600900', limit=40)`
 | `equity.query_violation` | 违规处罚 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 违规处罚行；字段 notice_date:string?（公告日期） / solve_org:string（处理机构） / violate_type:string?（违规类型） / punish_type:string?（处罚类型） / punish_amt:float?（处罚金额（元）） / punish_object:string（处罚对象） / violate_behaviour:string（违规行为） / punish_step:string（处理阶段） | 量级界 `punish_amt` | 例：`cli.call("equity.query_violation", sym='600900', limit=40)`
-| `equity.query_executives` | 高管名册 | 原始数据 | L0 | `sym:string`（签名） | ARR · 高管行；字段 person_name:string（姓名） / position:string?（职位） / position_type_code:string?（职务类型码） / rank_code:int?（职务层级码） / is_director:bool?（是否董事） / is_supervisor:bool?（是否监事） / is_executive:bool?（是否高管） / sex:string?（性别） / high_degree:string?（学历） / age:int?（年龄） / salary:float?（薪酬（元）） / incumbent_date:string?（任职起始日） / incumbent_time:string?（任职时间文本） / birth_year:int?（出生年份） / nationality:string（国籍） / hold_num:float?（持股数（股）） / hold_ratio:float?（持股比例（小数）） / hold_market_cap:float?（持股市值（元）） / industry:string?（二级行业） / report_date:string?（记录报告日） / resume:string?（简历） | 量级界 `salary`、`hold_num`、`hold_ratio`、`hold_market_cap`、`rank_code`、`age` | 例：`cli.call("equity.query_executives", sym='600519')`
-| `equity.query_exec_change` | 高管增减持最新 | 原始数据 | L0 | `sym:string`（签名） | MAP · 增减持行；字段 end_date:string?（截止日期） / holder_name:string?（持股人名称） / change_num:float?（变动数量(股)） / average_price:float?（交易均价(元)） | — | 例：`cli.call("equity.query_exec_change", sym='600519')`
+| `equity.query_executives` | 高管名册 | 原始数据 | L0 | `sym:string`（签名） | ARR · 高管行；字段 person_name:string（姓名） / position:string?（职位） / position_type_code:string?（职务类型码） / rank_code:int?（职务层级码） / is_director:bool?（是否董事） / is_supervisor:bool?（是否监事） / is_executive:bool?（是否高管） / sex:string?（性别） / high_degree:string?（学历） / age:int?（年龄） / salary:float?（薪酬（元）） / incumbent_date:string?（任职起始日） / incumbent_time:string?（任职时间文本） / birth_year:int?（出生年份） / nationality:string（国籍） / hold_num:float?（持股数（股）） / hold_ratio:float?（持股比例（小数）） / hold_market_cap:float?（持股市值（元）） / industry:string?（二级行业） / report_date:string?（记录报告日） / resume:string?（简历） | 量级界 `salary`、`hold_num`、`hold_ratio`、`hold_market_cap`、`rank_code`、`age`、`birth_year` | 例：`cli.call("equity.query_executives", sym='600519')`
+| `equity.query_exec_change` | 高管增减持最新 | 原始数据 | L0 | `sym:string`（签名） | MAP · 增减持行；字段 end_date:string?（截止日期） / holder_name:string?（持股人名称） / change_num:float?（变动数量(股)） / average_price:float?（交易均价(元)） | 量级界 `average_price`、`change_num` | 例：`cli.call("equity.query_exec_change", sym='600519')`
 | `equity.query_exec_change_at` | 指定报告期增减持 | 原始数据 | L1 | `sym:string` · `annual:int` · `sampling:string`（签名） | MAP · 增减持行；字段 end_date:string?（截止日期） / holder_name:string?（持股人名称） / change_num:float?（变动数量(股)） / average_price:float?（交易均价(元)） | — | 例：`cli.call("equity.query_exec_change_at", sym='600519', annual=2024, sampling='Q4')`
 | `equity.query_exec_change_history` | 高管逐笔增减持历史 | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股） · `limit:int=120` — 最近 N 笔事件（1–200；上限同专业版，逐笔按事件计费） · `begin:string?` · `end:string?` | ARR · 逐笔增减持事件行（日期升序）；字段 end_date:string（截止日期） / holder_name:string?（持股人名称） / executive_name:string?（执行人名称） / job_title:string?（职位） / executive_relation:string?（与执行人关系） / trade_way:string?（交易方式） / direction:string?（方向（增持/减持）） / change_num:float?（变动数量（股，带符号）） / avg_price:float?（交易均价（元）） / amount:float?（变动金额（元，带符号；缺均价为 null）） / after_hold_num:float?（结存股数（股）） | 量级界 `change_num`、`avg_price`、`amount`、`after_hold_num` | 例：`cli.call("equity.query_exec_change_history", sym='600519', limit=20)`
 | `equity.query_staff` | 员工构成（年度） | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股） · `years:int=10` — 最近 N 个年报期（1–30；只取 Q4 年报档） | ARR · 年度员工构成行（year 升序） | 量级界 `year`、`total`、`production`、`sales`、`technical`、`financial`、`admin`、`other`、`phd`、`master`、`bachelor`、`associate`、`education_basic`、`parent`、`subsidiary`、`retired`、`revenue`、`net_profit`、`salary_total`、`revenue_per_head`、`profit_per_head`、`salary_per_head` | 例：`cli.call("equity.query_staff", sym='600519', years=10)`
-| `equity.query_raise_projects` | 募集资金项目 | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股） · `limit:int=100` — 最多返回条数（1–200） · `begin:string?` · `end:string?` | ARR · 募投项目行（公告日新→旧）；字段 item_name:string（项目名称） / plan_invest:float?（计划投资金额(元)） / actual_invest:float?（实际投入金额(元)） / notice_date:string?（公告日 YYYY-MM-DD） / build_period:float?（建设周期(年)） / recovery_period:float?（投资回收期(年)） | — | 例：`cli.call("equity.query_raise_projects", sym='600519', limit=100)`
-| `equity.query_lt_equity` | 长期股权投资多期统计 | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股） · `years:int=10` — 最近 N 个报告期（1–30） | ARR · 报告期行（end_date 升序）；字段 end_date:string（报告期截止日 YYYY-MM-DD） / hold_companies:float?（持股公司家数(家)） / book_value:float?（期末账面价值合计(元)） / profit_total:float?（损益合计(元)） / net_profit:float?（公司净利润(元)） / net_profit_yoy:float?（净利润同比(小数)） / asset_ratio:float?（期末账面占总资产比(小数)） | — | 例：`cli.call("equity.query_lt_equity", sym='600519', years=10)`
+| `equity.query_raise_projects` | 募集资金项目 | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股） · `limit:int=100` — 最多返回条数（1–200） · `begin:string?` · `end:string?` | ARR · 募投项目行（公告日新→旧）；字段 item_name:string（项目名称） / plan_invest:float?（计划投资金额(元)） / actual_invest:float?（实际投入金额(元)） / notice_date:string?（公告日 YYYY-MM-DD） / build_period:float?（建设周期(年)） / recovery_period:float?（投资回收期(年)） | 量级界 `plan_invest`、`actual_invest`、`build_period`、`recovery_period` | 例：`cli.call("equity.query_raise_projects", sym='600519', limit=100)`
+| `equity.query_lt_equity` | 长期股权投资多期统计 | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股） · `years:int=10` — 最近 N 个报告期（1–30） | ARR · 报告期行（end_date 升序）；字段 end_date:string（报告期截止日 YYYY-MM-DD） / hold_companies:float?（持股公司家数(家)） / book_value:float?（期末账面价值合计(元)） / profit_total:float?（损益合计(元)） / net_profit:float?（公司净利润(元)） / net_profit_yoy:float?（净利润同比(小数)） / asset_ratio:float?（期末账面占总资产比(小数)） | 量级界 `asset_ratio`、`book_value`、`net_profit`、`net_profit_yoy`、`hold_companies` | 例：`cli.call("equity.query_lt_equity", sym='600519', years=10)`
 | `equity.query_wealth_mgmt` | 委托理财逐笔 | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股） · `limit:int=100` — 最多返回条数（1–500） · `begin:string?` · `end:string?` | ARR · 理财行（公告日新→旧）；字段 announce_date:string?（公告日 YYYY-MM-DD） / report_period:string?（报告期 YYYY-MM-DD） / year:string?（年度(YYYY，源串直出)） / product:string（产品/额度名称） / kind:string（行类型（quota=额度公告/item=逐笔）） / amount:float?（认购金额/额度上限(元)） / funds_source:string?（资金来源） / progress:string?（进展阶段） / currency:string?（币种） / trustee:string?（受托方(quota 行为空)） / income:float?（实际收益(元)） / net_asset:float?（公司净资产(元)） / net_profit:float?（公司净利润(元)） / summary:string?（公告摘要原文） | — | 例：`cli.call("equity.query_wealth_mgmt", sym='000333', limit=100)`
-| `equity.query_securities` | 证券投资多期汇总 | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股） · `years:int=10` — 最近 N 个报告期（1–30） | ARR · 报告期行（end_date 升序）；字段 end_date:string（报告期截止日 YYYY-MM-DD） / securities_count:float?（持有证券数(只)） / market_value:float?（期末投资价值合计(元)） / asset_ratio:float?（占总资产比(小数)） / profit:float?（年内损益(元)） / profit_total:float?（损益合计(元)） / profit_yoy:float?（损益同比(小数)） / net_profit:float?（公司净利润(元)） / net_profit_yoy:float?（净利润同比(小数)） | — | 例：`cli.call("equity.query_securities", sym='000333', years=10)`
+| `equity.query_securities` | 证券投资多期汇总 | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股） · `years:int=10` — 最近 N 个报告期（1–30） | ARR · 报告期行（end_date 升序）；字段 end_date:string（报告期截止日 YYYY-MM-DD） / securities_count:float?（持有证券数(只)） / market_value:float?（期末投资价值合计(元)） / asset_ratio:float?（占总资产比(小数)） / profit:float?（年内损益(元)） / profit_total:float?（损益合计(元)） / profit_yoy:float?（损益同比(小数)） / net_profit:float?（公司净利润(元)） / net_profit_yoy:float?（净利润同比(小数)） | 量级界 `asset_ratio`、`market_value`、`profit`、`net_profit`、`net_profit_yoy`、`profit_yoy`、`securities_count` | 例：`cli.call("equity.query_securities", sym='000333', years=10)`
 | `equity.query_contract_stats` | 重大合同年度统计 | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股） · `years:int=10` — 最近 N 个年度（1–30） | ARR · 年度行（year 升序）；字段 year:int（年度） / total_amount:float?（当年合同总金额(元)） / total_count:float?（当年合同总笔数(笔)） / amount_yoy:float?（合同总金额同比(小数)） / ratio_to_prev_revenue:float?（合同总金额占上年营收比(小数)） / domestic_amount:float?（境内合同总金额(元)） / domestic_count:float?（境内合同总笔数(笔)） / prev_amount:float?（上年合同总金额(元)） / prev_count:float?（上年合同总笔数(笔)） / revenue:float?（当年营业收入(元)） / prev_revenue:float?（上年营业收入(元)） | — | 例：`cli.call("equity.query_contract_stats", sym='601668', years=10)`
 | `equity.query_contracts` | 重大合同逐笔明细 | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股） · `limit:int=100` — 最多返回条数（1–200） · `year:int=0` — 按年度过滤（0=全部） | ARR · 合同行（年度+披露日新→旧）；字段 year:int?（年度） / contract_name:string（合同/项目名称） / type_code:string?（合同类型码） / type_name:string?（合同类型名） / counterparty:string?（交易对手方） / counterparty_rel:string?（对手方关系） / signatory:string?（签署/中标单位） / signatory_rel:string?（签署方关系） / amount:float?（合同金额(元） / ratio_to_revenue:float?（占上年营收比(小数)） / announce_date:string?（披露日 YYYY-MM-DD） / abolished:string?（是否废止） / contents:string?（公告原文摘要） | — | 例：`cli.call("equity.query_contracts", sym='601668', limit=100, year=2025)`
 | `equity.query_capital_change` | 股本结构最新 | 原始数据 | L0 | `sym:string`（签名） | MAP · 股本行；字段 total_shares:float?（总股份） / free_shares:float?（流通股份） / end_date:string?（股本变动截止日（YYYY-MM-DD）） | 量级界 `total_shares`、`free_shares` | 例：`cli.call("equity.query_capital_change", sym='600519')`
@@ -13312,20 +13315,20 @@ A 股机构调研/业绩说明会统计（上游数据服务，raw 直读）。 
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `intl.query_ccass` | 港股CCASS持仓 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · CCASS行；字段 query_date:string（查询日期） / participant_id:string（参与者ID） / participant_name:string（参与者名称） / shareholding:float（持股数（股）） / pct_of_issued:float（占已发行股份比（小数）） | `pct_of_issued`:百分数→小数；量级界 `pct_of_issued` | 例：`cli.call("intl.query_ccass", sym='00700', limit=20)`
-| `intl.query_shareholders` | 港股主要股东 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 股东行；字段 holder_name:string（股东名称） / hold_identity:string?（权益身份） / report_date:string?（报告期） / notice_date:string?（申报日期） / total_shares:float?（总股本（股）） / shares_type:string?（股份类型） / equity_type:string?（权益类型） / total_shares_ratio:float?（占总股本比（小数）） | 量级界 `total_shares_ratio` | 例：`cli.call("intl.query_shareholders", sym='00700', limit=20)`
-| `intl.query_org_rating` | 港股机构评级 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 评级行；字段 publish_date:string（发布日期） / org_name:string（券商机构） / rating_name:string?（评级） / target_price:float?（目标价（港元）） / pre_rating_name:string?（前次评级） / pre_target_price:float?（前次目标价） | — | 例：`cli.call("intl.query_org_rating", sym='00700', limit=20)`
+| `intl.query_ccass` | 港股CCASS持仓 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · CCASS行；字段 query_date:string（查询日期） / participant_id:string（参与者ID） / participant_name:string（参与者名称） / shareholding:float（持股数（股）） / pct_of_issued:float（占已发行股份比（小数）） | `pct_of_issued`:百分数→小数；量级界 `pct_of_issued`、`shareholding` | 例：`cli.call("intl.query_ccass", sym='00700', limit=20)`
+| `intl.query_shareholders` | 港股主要股东 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 股东行；字段 holder_name:string（股东名称） / hold_identity:string?（权益身份） / report_date:string?（报告期） / notice_date:string?（申报日期） / total_shares:float?（总股本（股）） / shares_type:string?（股份类型） / equity_type:string?（权益类型） / total_shares_ratio:float?（占总股本比（小数）） | 量级界 `total_shares_ratio`、`total_shares` | 例：`cli.call("intl.query_shareholders", sym='00700', limit=20)`
+| `intl.query_org_rating` | 港股机构评级 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 评级行；字段 publish_date:string（发布日期） / org_name:string（券商机构） / rating_name:string?（评级） / target_price:float?（目标价（港元）） / pre_rating_name:string?（前次评级） / pre_target_price:float?（前次目标价） | 量级界 `target_price`、`pre_target_price` | 例：`cli.call("intl.query_org_rating", sym='00700', limit=20)`
 | `intl.hk_hold` | 港股通（南向）持股 | 原始数据 | L0 | `sym:string` — 港股 5 位码（00700） · `limit:int=40` — 交易日数（1~500，最新在前） | ARR · 南向持股行（date 降序；vol=股、ratio=小数） | 量级界 `ratio` | 例：`cli.call("intl.hk_hold", sym='00700', limit=20)`
-| `intl.query_profit_forecast` | 港股盈利预测 | 原始数据 | L0 | `sym:string` — 港股代码（00700 / 09988） · `limit:int=20` — 条数（按财政年度降序） | ARR · 一致预期盈利预测汇总窄行（8 列：财政年度/币种/纯利/每股盈利/每股派息/每股资产净值/最高/最低）；字段 fiscal_year:int（财政年度（行时间坐标，降序）） / currency:string（披露币种（HKD/USD 等）） / net_profit:float（归母净利润（披露币种）） / eps:float（每股盈利（披露币种/股）） / dps:float（每股派息（披露币种/股）） / nav:float?（每股资产净值（披露币种/股）） / high:float（预测最高价（披露币种）） / low:float（预测最低价（披露币种）） | 量级界 `net_profit`、`eps`、`dps`、`nav`、`high`、`low` | 例：`cli.call("intl.query_profit_forecast", sym='00700', limit=20)`
-| `intl.query_profit_forecast_detail` | 港股盈利预测明细 | 原始数据 | L0 | `sym:string` — 港股代码（00700 / 09988） · `limit:int=20` — 条数（按更新日期降序） | ARR · 分券商盈利预测明细窄行（10 列：发布日/证券商/财政年度/币种/纯利/每股盈利/每股派息/评级/目标价/目标价币种）；字段 publish_date:string?（更新日期（YYYY-MM-DD）） / org_name:string（券商机构） / fiscal_year:int（财政年度） / currency:string?（披露币种（CNY/HKD/USD…）） / net_profit:float?（纯利（百万披露币，见 currency）） / eps:float?（每股盈利（分/仙，披露币）） / dps:float?（每股派息（分/仙，披露币）） / rating_name:string?（评级） / target_price:float?（目标价（见 target_price_currency）） / target_price_currency:string?（目标价币种（HKD）） | 量级界 `net_profit`、`eps`、`dps`、`target_price` | 例：`cli.call("intl.query_profit_forecast_detail", sym='00700', limit=20)`
-| `intl.query_profit_forecast_detail_filtered` | 港股盈利预测明细（按需筛选） | 原始数据 | L0 | `sym:string` — 港股代码（00700 / 09988） · `fiscal_year:int=0` — 财政年度过滤（0=全部，如 2026） · `org_name:string=""` — 券商名子串过滤（空=全部，如 美银） · `begin:string=""` — 更新日期起（含，YYYY-MM-DD） · `end:string=""` — 更新日期止（含，YYYY-MM-DD） · `limit:int=20` — 条数（按更新日期降序） | ARR · 按财年/券商/日期窗按需筛选的港股分券商盈利预测明细窄行（10 列）；字段 publish_date:string?（更新日期（YYYY-MM-DD）） / org_name:string（券商机构） / fiscal_year:int（财政年度） / currency:string?（披露币种（CNY/HKD/USD…）） / net_profit:float?（纯利（百万披露币，见 currency）） / eps:float?（每股盈利（分/仙，披露币）） / dps:float?（每股派息（分/仙，披露币）） / rating_name:string?（评级） / target_price:float?（目标价（见 target_price_currency）） / target_price_currency:string?（目标价币种（HKD）） | 量级界 `net_profit`、`eps`、`dps`、`target_price` | 例：`cli.call("intl.query_profit_forecast_detail_filtered", sym='00700', fiscal_year=2026, org_name='', begin='2026-10-01', end='', limit=40)`
-| `intl.query_sellshort` | 港美沽空 | 原始数据 | L0 | `sym:string` — 港股 5 位码（00700）或美股 ticker（AAPL） · `limit:int=20` — 条数（最新在前） | ARR · 港股日频卖空成交（7 列：trade_date/short_vol/short_amt/short_avg_price/total_amt/short_to_tot_rate/cur_price）或美股双周未平仓空头（3 列：settle_date/short_selling_shares/cover_days）；字段 trade_date:string?（交易日期（港股）） / short_vol:float?（沽空股数（股，港股）） / short_amt:float?（沽空金额（港元，港股）） / short_avg_price:float?（沽空均价（港元，港股）） / total_amt:float?（总成交额（港元，港股）） / short_to_tot_rate:float?（沽空占成交比（小数，港股）） / cur_price:float?（股价（港元，港股）） / settle_date:string?（结算日期（美股）） / short_selling_shares:float?（未平仓做空股数（股，美股）） / cover_days:float?（回补天数（美股）） | 量级界 `short_to_tot_rate`、`short_vol`、`short_amt`、`total_amt` | 例：`cli.call("intl.query_sellshort", sym='00700', limit=20)`
-| `intl.query_hk_sellshort` | 港股日频卖空成交 | 原始数据 | L0 | `sym:string` — 港股 5 位码（00700 / 09988） · `begin:string=""` — 交易日期起（含，YYYY-MM-DD） · `end:string=""` — 交易日期止（含，YYYY-MM-DD） · `limit:int=20` — 条数（最新在前） | ARR · 港股日频卖空成交窄行（7 列，支持 begin/end 区间筛选）；字段 trade_date:string（交易日期（YYYY-MM-DD）） / short_vol:float?（沽空股数（股）） / short_amt:float?（沽空金额（港元）） / short_avg_price:float?（沽空均价（港元）） / total_amt:float?（总成交额（港元）） / short_to_tot_rate:float?（沽空占成交比（小数）） / cur_price:float?（股价（港元）） | 量级界 `short_to_tot_rate`、`short_vol`、`short_amt`、`total_amt` | 例：`cli.call("intl.query_hk_sellshort", sym='00700', begin='2026-11-01', end='2026-12-02', limit=40)`
+| `intl.query_profit_forecast` | 港股盈利预测 | 原始数据 | L0 | `sym:string` — 港股代码（00700 / 09988） · `limit:int=20` — 条数（按财政年度降序） | ARR · 一致预期盈利预测汇总窄行（8 列：财政年度/币种/纯利/每股盈利/每股派息/每股资产净值/最高/最低）；字段 fiscal_year:int（财政年度（行时间坐标，降序）） / currency:string（披露币种（HKD/USD 等）） / net_profit:float（归母净利润（披露币种）） / eps:float（每股盈利（披露币种/股）） / dps:float（每股派息（披露币种/股）） / nav:float?（每股资产净值（披露币种/股）） / high:float（预测最高价（披露币种）） / low:float（预测最低价（披露币种）） | 量级界 `net_profit`、`eps`、`dps`、`nav`、`high`、`low`、`fiscal_year` | 例：`cli.call("intl.query_profit_forecast", sym='00700', limit=20)`
+| `intl.query_profit_forecast_detail` | 港股盈利预测明细 | 原始数据 | L0 | `sym:string` — 港股代码（00700 / 09988） · `limit:int=20` — 条数（按更新日期降序） | ARR · 分券商盈利预测明细窄行（10 列：发布日/证券商/财政年度/币种/纯利/每股盈利/每股派息/评级/目标价/目标价币种）；字段 publish_date:string?（更新日期（YYYY-MM-DD）） / org_name:string（券商机构） / fiscal_year:int（财政年度） / currency:string?（披露币种（CNY/HKD/USD…）） / net_profit:float?（纯利（百万披露币，见 currency）） / eps:float?（每股盈利（分/仙，披露币）） / dps:float?（每股派息（分/仙，披露币）） / rating_name:string?（评级） / target_price:float?（目标价（见 target_price_currency）） / target_price_currency:string?（目标价币种（HKD）） | 量级界 `net_profit`、`eps`、`dps`、`target_price`、`fiscal_year` | 例：`cli.call("intl.query_profit_forecast_detail", sym='00700', limit=20)`
+| `intl.query_profit_forecast_detail_filtered` | 港股盈利预测明细（按需筛选） | 原始数据 | L0 | `sym:string` — 港股代码（00700 / 09988） · `fiscal_year:int=0` — 财政年度过滤（0=全部，如 2026） · `org_name:string=""` — 券商名子串过滤（空=全部，如 美银） · `begin:string=""` — 更新日期起（含，YYYY-MM-DD） · `end:string=""` — 更新日期止（含，YYYY-MM-DD） · `limit:int=20` — 条数（按更新日期降序） | ARR · 按财年/券商/日期窗按需筛选的港股分券商盈利预测明细窄行（10 列）；字段 publish_date:string?（更新日期（YYYY-MM-DD）） / org_name:string（券商机构） / fiscal_year:int（财政年度） / currency:string?（披露币种（CNY/HKD/USD…）） / net_profit:float?（纯利（百万披露币，见 currency）） / eps:float?（每股盈利（分/仙，披露币）） / dps:float?（每股派息（分/仙，披露币）） / rating_name:string?（评级） / target_price:float?（目标价（见 target_price_currency）） / target_price_currency:string?（目标价币种（HKD）） | 量级界 `net_profit`、`eps`、`dps`、`target_price`、`fiscal_year` | 例：`cli.call("intl.query_profit_forecast_detail_filtered", sym='00700', fiscal_year=2026, org_name='', begin='2026-10-01', end='', limit=40)`
+| `intl.query_sellshort` | 港美沽空 | 原始数据 | L0 | `sym:string` — 港股 5 位码（00700）或美股 ticker（AAPL） · `limit:int=20` — 条数（最新在前） | ARR · 港股日频卖空成交（7 列：trade_date/short_vol/short_amt/short_avg_price/total_amt/short_to_tot_rate/cur_price）或美股双周未平仓空头（3 列：settle_date/short_selling_shares/cover_days）；字段 trade_date:string?（交易日期（港股）） / short_vol:float?（沽空股数（股，港股）） / short_amt:float?（沽空金额（港元，港股）） / short_avg_price:float?（沽空均价（港元，港股）） / total_amt:float?（总成交额（港元，港股）） / short_to_tot_rate:float?（沽空占成交比（小数，港股）） / cur_price:float?（股价（港元，港股）） / settle_date:string?（结算日期（美股）） / short_selling_shares:float?（未平仓做空股数（股，美股）） / cover_days:float?（回补天数（美股）） | 量级界 `short_to_tot_rate`、`short_vol`、`short_amt`、`total_amt`、`cur_price`、`short_avg_price` | 例：`cli.call("intl.query_sellshort", sym='00700', limit=20)`
+| `intl.query_hk_sellshort` | 港股日频卖空成交 | 原始数据 | L0 | `sym:string` — 港股 5 位码（00700 / 09988） · `begin:string=""` — 交易日期起（含，YYYY-MM-DD） · `end:string=""` — 交易日期止（含，YYYY-MM-DD） · `limit:int=20` — 条数（最新在前） | ARR · 港股日频卖空成交窄行（7 列，支持 begin/end 区间筛选）；字段 trade_date:string（交易日期（YYYY-MM-DD）） / short_vol:float?（沽空股数（股）） / short_amt:float?（沽空金额（港元）） / short_avg_price:float?（沽空均价（港元）） / total_amt:float?（总成交额（港元）） / short_to_tot_rate:float?（沽空占成交比（小数）） / cur_price:float?（股价（港元）） | 量级界 `short_to_tot_rate`、`short_vol`、`short_amt`、`total_amt`、`cur_price`、`short_avg_price` | 例：`cli.call("intl.query_hk_sellshort", sym='00700', begin='2026-11-01', end='2026-12-02', limit=40)`
 | `intl.query_us_short_interest` | 美股双周空头头寸 | 原始数据 | L0 | `sym:string` — 美股 ticker（AAPL / BRK_B） · `begin:string=""` — 结算日期起（含，YYYY-MM-DD） · `end:string=""` — 结算日期止（含，YYYY-MM-DD） · `limit:int=20` — 条数（最新在前） | ARR · 美股双周未平仓空头头寸窄行（3 列，支持 begin/end 区间筛选）；字段 settle_date:string（结算日期（YYYY-MM-DD）） / short_selling_shares:float?（未平仓做空股数（股）） / cover_days:float?（回补天数） | 量级界 `short_selling_shares`、`cover_days` | 例：`cli.call("intl.query_us_short_interest", sym='BRK_B', begin='2025-01-01', end='2026-12-01', limit=20)`
 | `intl.query_filings` | 美股SEC申报清单 | 原始数据 | L0 | `sym:string` — 美股 ticker（AAPL / BRK_B） · `form:string?` — 申报类别（10-K/8-K/424B2…；空=全部已发现类别，见 filing_forms） · `begin:string?` — 文件日期起（含，YYYY-MM-DD）；可单边 · `end:string?` — 文件日期止（含，YYYY-MM-DD）；可单边 · `limit:int=40` — 条数 1~500 | ARR · 申报行（file_date 降序；含 url 原文链接） | — | 例：`cli.call("intl.query_filings", sym='AAPL', form='10-K', begin='', end='', limit=20)`
 | `intl.query_filings_recent` | 美股近期SEC申报 | 原始数据 | L0 | `window_days:int=7` — 回看自然日（<=0 或 >90 归 7） · `form:string?` — 申报类别过滤（空=全部） · `limit:int=40` — 条数 1~500 | ARR · 申报行（file_date 降序；行合同与 query_filings 一致） | — | 例：`cli.call("intl.query_filings_recent", window_days=7, form='8-K', limit=50)`
 | `intl.filing_forms` | 美股申报类别清单 | 原始数据 | L0 | — | ARR · 已纳入发现面的 18 类申报类别 | — | 例：`cli.call("intl.filing_forms")`
-| `intl.holdings13f_roster` | 13F机构名单 | 原始数据 | L0 | — | ARR · 机构行（名单制 8 人） | — | 例：`cli.call("intl.holdings13f_roster")`
+| `intl.holdings13f_roster` | 13F机构名单 | 原始数据 | L0 | — | ARR · 机构行（名单制 8 人） | 量级界 `period_count`、`position_count`、`value_sum` | 例：`cli.call("intl.holdings13f_roster")`
 | `intl.holdings13f_holdings` | 13F单季账本 | 原始数据 | L0 | `who:string="buffett"` — person_id（见 holdings13f_roster，缺省 buffett） · `period:string?` — 报告期 YYYY-MM-DD（空=该人最新季） | MAP · 单季账本（人/期不存在时 {ok:false, error}） | — | 例：`cli.call("intl.holdings13f_holdings", who='buffett', period='')`
 | `intl.holdings13f_holders` | 13F按股票找人 | 原始数据 | L0 | `sym:string` — 美股 ticker（AAPL / BRK.B / BRK_B） | ARR · 持有人行（action: add\|trim\|hold\|exit） | — | 例：`cli.call("intl.holdings13f_holders", sym='AAPL')`
 | `intl.query_delisted` | 美股退市池清单 | 原始数据 | L0 | `classify:string?` — 类别过滤（空=全部；EQ 主板普通股 / ADR / PF 优先股 / GDR，大小写归一，非法枚举回空） · `prefix:string?` — 代码前缀过滤（大小写归一，空=不过滤；全量游标用 prefix 逐段） · `limit:int=200` — 条数 1~500（<=0 或 >500 归 200） | ARR · 退市票行（symbol 升序=上游原生序；周更快照，池 ≈22,717 只） | — | 例：`cli.call("intl.query_delisted", classify='EQ', prefix='A', limit=200)`
@@ -13361,7 +13364,7 @@ A 股机构调研/业绩说明会统计（上游数据服务，raw 直读）。 
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `macro.query` | 宏观时序 | 原始数据 | L0 | `code:string` — 指标码或名称（$CPI / cpi 均可，服务端自动归一为 $CPI 形态） · `n:int=6` — 期数（1–48，超出按边界取） | MAP · ok/metric/store/frequency/periods/latest/series（目录原生面；series 每点含 sas/annual/sampling/value） | — | 例：`cli.call("macro.query", code='$CPI', n=6)`
+| `macro.query` | 宏观时序 | 原始数据 | L0 | `code:string` — 指标码或名称（$CPI / cpi 均可，服务端自动归一为 $CPI 形态） · `n:int=6` — 期数（1–48，超出按边界取） | MAP · ok/metric/store/frequency/periods/latest/series（目录原生面；series 每点含 sas/annual/sampling/value） | 量级界 `annual` | 例：`cli.call("macro.query", code='$CPI', n=6)`
 | `macro.asof` | 宏观 as-of 单点 | 原始数据 | L0 | `code:string` — 指标码或名称（同 query；人口类序列勿用） | 最新一期原生值（无数据返回 nil） | — | 例：`cli.call("macro.asof", code='$CPI')`
 | `macro.spots` | 宏观原生点列 | 原始数据 | L0 | `code:string` — 指标码或名称 · `n:int=4` — 期数（1–48） | ARR · 原生采样期点 | — | 例：`cli.call("macro.spots", code='$GDP', n=4)`
 | `macro.sampling_of` | 宏观指标原生采样频率 | 原始数据 | L0 | `code:string` — 指标码或名称 | "month"/"quarter"/"year"/"day"（无法判定时回退 "month"） | — | 例：`cli.call("macro.sampling_of", code='$CPI')`

@@ -62,6 +62,7 @@ functions:
     boundary: "standard 两套分类树（节点代码供 industry_members 使用）。"
     params:
       - {name: level, type: int, required: false, desc: 行业层级（按树层级过滤）}
+    ranges: {level: [1, 9]}  # 树层级（2026-12-17 审计 2c；申万/恒生树 ≤5 级，界留余量）
   - name: stocks.industry_members
     cn: 行业成分股
     when_to_use:
