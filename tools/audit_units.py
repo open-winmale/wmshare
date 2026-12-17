@@ -74,6 +74,12 @@ SAMPLE_PARAMS: dict[str, object] = {
     "idx": None,
     "key": "index.hs300",
     "kind": "annual",
+    # 2026-12-17 填参修复（此前 25 个 ERR 面的一半根因是标量/数组类型错填）：
+    "annual": 2025,            # 股本变动/高管变动等报告期（int 非字符串）
+    "codes": ["$ROE_TTM_LAST"],  # 指标码数组（metric.history）
+    "symbols": ["600519"],     # 批量标的数组（income.decomp 等）
+    "n": 30,                   # 近 N 条（cbond.history 等）
+    "ind": "S48",              # 行业节点（stocks.industry_members）
 }
 # 域级客户端与标的覆盖（intl 按市场路由；indices 用 cn 客户端 + 指数键）
 MATRIX_OVERRIDES: dict[str, dict] = {
@@ -90,8 +96,19 @@ SPECIAL_PROBES = ("指标代码直查", "指标代码批量直查", "组合接�
 
 # 字段名 → 比例语义提示（判定用；大小写不敏感子串）
 RATIO_NAME_HINTS = ("ratio", "pct", "tsr", "percent", "rate", "ratio_")
+# 比例名排除词："modifiedDuration" 的子串 "ratio"（duRATIOn）会误命中比例名——
+# 久期语义=年，2026-12-17 FIX-PERCENT 误报根因（cbond.board/latest_quotes）
+RATIO_NAME_EXCLUDES = ("duration",)
 MONEY_NAME_HINTS = ("amt", "amount", "balance", "total", "salary", "deal", "profit",
                     "revenue", "cost", "tr", "buy", "sell", "net", "mv", "cap")
+
+# 字段级豁免（cat_name, field）→ 说明：raw-only 字段不补声明。
+# hold_ratio_cn 仅存在于 raw 视图、fmt 层已剥离，门面合同无此字段（d05b695 定性）；
+# 换样本/refresh 都消不掉（上游 raw 持续返回），必须显式豁免。
+MATRIX_FIELD_EXEMPTS: dict[tuple[str, str], str] = {
+    ("kline.query_last", "hold_ratio_cn"):
+        "raw-only 豁免（d05b695：fmt 层已剥离、门面合同无此字段，不补声明以免悬空）",
+}
 
 
 class Report:
@@ -197,10 +214,17 @@ def _classify_field(field: str, nums: list[float], token: str | None,
     """返回 (verdict, 说明)。nums 为 native 口径实测值。"""
     med = statistics.median(nums) if nums else 0.0
     name_l = field.lower()
-    ratio_named = any(h in name_l for h in RATIO_NAME_HINTS)
+    ratio_named = any(h in name_l for h in RATIO_NAME_HINTS) \
+        and not any(x in name_l for x in RATIO_NAME_EXCLUDES)
 
     if max(nums) == 0 and min(nums) == 0:
         return "SAMPLE-NULL", "样本全 0（缺数占位），无法判定口径——换 symbol 复核"
+
+    # 金额量级抢占（2026-12-17）：真百分数/比例的量级不可能 ≥1e6——字段名或 cn
+    # 带金额语义且实测 ≥1e6 时先按元口径定案（segments.history total 的 cn
+    # 「占比分母」曾把金额字段顺带带进比例分支误报 FIX-PERCENT）
+    if abs(med) >= 1e6 and (any(h in name_l for h in MONEY_NAME_HINTS) or "元" in cn_hint):
+        return "DECIMAL-RAW", f"金额量级 ≈ 元（{_stats(nums)}）"
 
     if token == "percent":
         # 声明过 range 的小口径字段（票面利率 0.2% 等）以因子一致性为准：
@@ -215,8 +239,9 @@ def _classify_field(field: str, nums: list[float], token: str | None,
     if token == "lot":
         return "DECLARED-OK", "lot 换算由 volume_amount 不变量另行守护（cross 模式）"
 
-    # 未声明字段
-    if "百分数" in cn_hint or "%" in cn_hint:
+    # 未声明字段（cn 明说「小数」即信 cn——示意写法 0.0613=6.13% 的 % 号
+    # 曾让 hold_ratio_qoq 被判 CONFLICT）
+    if ("百分数" in cn_hint or "%" in cn_hint) and "小数" not in cn_hint:
         if med <= 1.5 and max(nums) <= 2.0:
             return "CONFLICT", f"inventory cn 称百分数但实测小数（{_stats(nums)}）"
         return "FIX-PERCENT", f"inventory cn 称百分数且实测百分数（{_stats(nums)}）→ 补 units: percent"
@@ -298,7 +323,9 @@ def run_matrix(cli: wmshare.Client, rep: Report, only: str | None, refresh: bool
         kwargs: dict[str, object] = {}
         for i, p in enumerate(inv_fn.get("params") or []):
             name = p["name"]
-            if name in ("sym", "syms", "stock_code") and ov and name in ov:
+            if ov and name in ov:
+                # MATRIX_OVERRIDES 支持任意 kwargs（2026-12-17 扩展）：此前只认
+                # sym/syms/stock_code，option 后缀/macro 必填/日期敏感换票无法定向
                 kwargs[name] = ov[name]
             elif name in SAMPLE_PARAMS:
                 kwargs[name] = SAMPLE_PARAMS[name]
@@ -341,6 +368,10 @@ def run_matrix(cli: wmshare.Client, rep: Report, only: str | None, refresh: bool
         anchors = _ratio_sum_anchor(rows)
         lines += ["| 字段 | 声明 | native 实测 | inventory cn | 判定 |", "|---|---|---|---|---|"]
         for col in cols:
+            if (cat_name, col) in MATRIX_FIELD_EXEMPTS:
+                lines.append(f"| {col} | {units_decl.get(col, '—')} | 豁免 | {hints.get(col, '')} "
+                             f"| SKIP-EXEMPT：{MATRIX_FIELD_EXEMPTS[(cat_name, col)]} |")
+                continue
             nums = [v for r in rows[:50] if _is_num(v := r.get(col))]
             cn_hint = hints.get(col, "")
             if not nums:
