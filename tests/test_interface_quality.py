@@ -163,7 +163,7 @@ def test_symbol_naming_contract():
 # 保留码：3.3.0 起不再触发，仅为旧程序的分支判断保留登记（兼容政策——code 取值
 # 属公开面，移除只能在 MAJOR；见 docs/COMPATIBILITY.md §1 与 gen_errors.RESERVED）。
 # 这里手写名单、不从生成器导入：独立于生成器逻辑正是本用例的价值。
-RESERVED_ERROR_CODES = frozenset({"anon_unavailable", "anon_quota", "anon_failed", "anon_bad_response"})
+RESERVED_ERROR_CODES = frozenset({"anon_unavailable", "anon_quota", "anon_failed", "anon_bad_response", "credentials_missing"})
 
 
 def test_error_codes_bidirectional_documented():

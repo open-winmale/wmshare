@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.44.1] - 2026-12-17
+
+### Fixed · 发布修（v4.44.0 tag 门禁失败，未发布任何产物；patch 等价承载）
+
+- `tests/test_interface_quality.py` 保留码名单补 `credentials_missing`：该码在
+  4.44.0 已退役进 `RESERVED` / `docs/ERRORS.md` 保留码节，原测试名单漏列导致
+  Offline test suite 失败，v4.44.0 未创建 Release 也未上传 PyPI/MCP Registry。
+
 ## [4.44.0] - 2026-12-17
 
 ### Added · 托管 Remote MCP 支持匿名公共池
