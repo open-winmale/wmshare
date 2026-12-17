@@ -549,18 +549,33 @@ cli.valuation.hist_stats("600519", metric="pe", window="3y")
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `symbol` | string | 是 | — | 6 位 A 股裸码（自动归一前缀/后缀） |
+| `symbol` | string | 是 | — | 6 位裸码 |
 | `begin` | string | 否 | `None` | ISO 起日（含），建议显式传入——缺省开区间按票回拉全窗口（上限 1,500 日文档，≈2~2.6 万 EC/票） |
 | `end` | string | 否 | `None` | ISO 止日（含），``None``/``""`` = 今天 |
 | `fields` | object | 否 | `None` | list[str] / 逗号字符串 / ``None``（全部 10 个） |
 
-**输出**：MAP · {ok, as_of, data: [{date, symbol, field, value}], meta}（10 字段长表，date 升序；as_of=表内最新行日期；meta.window.truncated 标读窗口截断）
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `ok` | bool | — | — | 是否成功 |
+| `as_of` | string | — | — | 表内最新行日期（供新鲜度判断） |
+| `data` | array | — | — | 长表行数组（date/symbol/field/value，升序） |
+| ↳ `date` | string | — | — | 交易日 |
+| ↳ `symbol` | string | — | — | 6 位裸码 |
+| ↳ `field` | string | — | — | 字段名（pe_ttm/pb/ps/pr/total_mv/circ_mv/turnover_rate/dv_ttm/total_share/float_share） |
+| ↳ `value` | float | — | — | 值（率=小数/额=元/量=股） |
+| `meta` | object | — | — | 请求元数据（window/requested_unknown 等） |
 
 **示例**
 
 ```python
 cli.valuation.daily_basic("600519", begin="2026-01-01", end="2026-03-31")
 ```
+
+**使用说明**
+
+- as_of = 表内最新行日期（与 begin/end 过滤无关，供调用方判新鲜度）； 未知字段名在 meta.requested_unknown 里如实回报，不静默丢弃
 
 **相关接口**：`cli.valuation.hist_stats` · `cli.valuation.daily_basic_multi` · `cli.valuation.daily_basic_coverage`
 
@@ -585,13 +600,30 @@ cli.valuation.daily_basic("600519", begin="2026-01-01", end="2026-03-31")
 | `end` | string | 否 | `None` | ISO 止日（含），``None``/``""`` = 今天 |
 | `fields` | object | 否 | `None` | list[str] / 逗号字符串 / ``None``（全部 10 个） |
 
-**输出**：MAP · {ok, as_of, data: [{date, symbol, field, value}], meta}（多票长表，行合同与 daily_basic 一致；meta.per_symbol 给每票 count/oldest_scanned/truncated）
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `ok` | bool | — | — | 是否成功 |
+| `as_of` | string | — | — | 表内最新行日期（供新鲜度判断） |
+| `data` | array | — | — | 长表行数组（date/symbol/field/value，升序） |
+| ↳ `date` | string | — | — | 交易日 |
+| ↳ `symbol` | string | — | — | 6 位裸码 |
+| ↳ `field` | string | — | — | 字段名（pe_ttm/pb/ps/pr/total_mv/circ_mv/turnover_rate/dv_ttm/total_share/float_share） |
+| ↳ `value` | float | — | — | 值（率=小数/额=元/量=股） |
+| `meta` | object | — | — | 请求元数据（含 per_symbol 每票 count/oldest_scanned/truncated） |
 
 **示例**
 
 ```python
 cli.valuation.daily_basic_multi(symbols=["600519", "000001"], begin="2026-11-01", end="2026-11-18", fields=["pe_ttm"])
 ```
+
+**使用说明**
+
+- 行合同与 valuation.daily_basic 完全一致，可 concat 后按 symbol 分组； EC 仍按票计价（批量只省请求调度，不省算力），地板 ≈1
+- 707 EC/票； 单票读窗口 1
+- 500 日文档，meta.per_symbol 各项的 truncated 标出被截断的票
 
 **相关接口**：`cli.valuation.hist_stats` · `cli.valuation.daily_basic` · `cli.valuation.daily_basic_coverage`
 
@@ -10791,11 +10823,11 @@ cli.cbond.figures(payload, "/tmp/cb", date="20261107")  # 需 wmshare[figures]
 
 **适用场景**
 
-- 取期货指标当前值（如 $FUT_SETTLE）
-- 期货 $码 单点速查
-- 结算价/持仓等指标读数
+- 期货合约/主力连续 K 线底表
+- get/snapshot/bars 三门面的共同底层
+- 期货行情序列原始读取
 
-**边界**：$码 求值面（一次一码）；周期由码后缀判定（_WEEK/_MONTH，无后缀=日频）；码表见指标目录；单合约接口，多合约暂无批量口。
+**边界**：底层直读函数——SDK 用户走 cli.futures.bars/snapshot/get 归一化封装（周期起点换算等在门面层）；本条目仅作目录合同锚点。
 
 **输入参数**
 
@@ -10806,13 +10838,37 @@ cli.cbond.figures(payload, "/tmp/cb", date="20261107")  # 需 wmshare[figures]
 | `freq` | string | 否 | `None` | ``d``（默认）/ ``w`` / ``m``（field 用短名时生效） |
 | `native` | boolean | 否 | `False` | 期货量价已为原生口径，本参数仅为接口一致性保留 |
 
-**输出**：标量 · 最新一根周期 bar 的字段值（价=元、量=手、额=万元；`$码` 透传上游口径）
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `date` | string | — | — | 交易日 |
+| `symbol` | string | — | — | 主力连续码（品种.交易所） |
+| `open` | float | 元 | — | 开 |
+| `high` | float | 元 | — | 高 |
+| `low` | float | 元 | — | 低 |
+| `close` | float | 元 | — | 收 |
+| `settle` | float | 元 | — | 结算价 |
+| `pre_settle` | float | 元 | — | 前结算价 |
+| `volume` | float | — | [0, 1e+08] | 成交量（手） |
+| `amount` | float | — | [0, 1e+13] | 成交额（元，上游万元×1e4） |
+| `oi` | float | — | [0, 1e+08] | 持仓量（手） |
+| `oi_chg` | float | — | [-1e+08, 1e+08] | 持仓变化（手） |
+| `percent` | float | — | [-1, 1] | 涨跌幅（小数，对前结算） |
 
 **示例**
 
 ```python
 cli.futures.get(fut_code="RB.SHF", field="close")
 ```
+
+**使用说明**
+
+- 与 cli.futures.bars 分工：门面=本函数的归一化封装（date 换周期起点、 金额万元、补齐 sas）；本函数=原始行（date=交易日、金额=元、含 percent）
+- 郑商所后缀 .ZCE（store 键系），与门面 czce 系口径不同；量/持仓=手、额=元、 percent=小数（对前结算）——期货原生单位，不做 SDK 单位换算
+- begin 含、end 为开区间（实测 begin=09-01/end=09-30 不含 09-30）
+- 数据版本键缓存（最新日 K 日期入键）：同日复跑近零成本，跨日自动取到新 bar
+- 外盘 global.* 同样可读，但上游仅日线有数据（周/月为空）
 
 **相关接口**：`cli.futures.snapshot` · `cli.futures.bars` · `cli.futures.mapping`
 
@@ -10822,11 +10878,11 @@ cli.futures.get(fut_code="RB.SHF", field="close")
 
 **适用场景**
 
-- 期货合约最新快照
-- 主力合约价格速览
-- 期货行情状态卡
+- 期货合约/主力连续 K 线底表
+- get/snapshot/bars 三门面的共同底层
+- 期货行情序列原始读取
 
-**边界**：快照截面（非序列）；序列用 bars；指标读数用 get；单合约接口，多合约暂无批量口。
+**边界**：底层直读函数——SDK 用户走 cli.futures.bars/snapshot/get 归一化封装（周期起点换算等在门面层）；本条目仅作目录合同锚点。
 
 **输入参数**
 
@@ -10835,13 +10891,37 @@ cli.futures.get(fut_code="RB.SHF", field="close")
 | `fut_code` | string | 是 | — | 合约键（同 ``get()``） |
 | `freq` | string | 否 | `'d'` | ``d``（默认，11 字段）/ ``w`` / ``m``（各 8 字段） |
 
-**输出**：MAP · {字段: 值, date}（最新一根周期 bar；date=周期起点口径）
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `date` | string | — | — | 交易日 |
+| `symbol` | string | — | — | 主力连续码（品种.交易所） |
+| `open` | float | 元 | — | 开 |
+| `high` | float | 元 | — | 高 |
+| `low` | float | 元 | — | 低 |
+| `close` | float | 元 | — | 收 |
+| `settle` | float | 元 | — | 结算价 |
+| `pre_settle` | float | 元 | — | 前结算价 |
+| `volume` | float | — | [0, 1e+08] | 成交量（手） |
+| `amount` | float | — | [0, 1e+13] | 成交额（元，上游万元×1e4） |
+| `oi` | float | — | [0, 1e+08] | 持仓量（手） |
+| `oi_chg` | float | — | [-1e+08, 1e+08] | 持仓变化（手） |
+| `percent` | float | — | [-1, 1] | 涨跌幅（小数，对前结算） |
 
 **示例**
 
 ```python
 cli.futures.snapshot(fut_code="RB.SHF")
 ```
+
+**使用说明**
+
+- 与 cli.futures.bars 分工：门面=本函数的归一化封装（date 换周期起点、 金额万元、补齐 sas）；本函数=原始行（date=交易日、金额=元、含 percent）
+- 郑商所后缀 .ZCE（store 键系），与门面 czce 系口径不同；量/持仓=手、额=元、 percent=小数（对前结算）——期货原生单位，不做 SDK 单位换算
+- begin 含、end 为开区间（实测 begin=09-01/end=09-30 不含 09-30）
+- 数据版本键缓存（最新日 K 日期入键）：同日复跑近零成本，跨日自动取到新 bar
+- 外盘 global.* 同样可读，但上游仅日线有数据（周/月为空）
 
 **相关接口**：`cli.futures.get` · `cli.futures.bars` · `cli.futures.mapping`
 
@@ -10851,11 +10931,11 @@ cli.futures.snapshot(fut_code="RB.SHF")
 
 **适用场景**
 
-- 期货合约 K 线（日/周/月）
-- 主力连续行情序列
-- 期货回测价格底表
+- 期货合约/主力连续 K 线底表
+- get/snapshot/bars 三门面的共同底层
+- 期货行情序列原始读取
 
-**边界**：最近 N 根窗口（日频只含交易日）；周/月 K 为服务端预派生；量=手（上游原值）；排序新→旧；单合约接口，多合约暂无批量口。
+**边界**：底层直读函数——SDK 用户走 cli.futures.bars/snapshot/get 归一化封装（周期起点换算等在门面层）；本条目仅作目录合同锚点。
 
 **输入参数**
 
@@ -10868,13 +10948,37 @@ cli.futures.snapshot(fut_code="RB.SHF")
 | `freq` | string | 否 | `None` | ``d``（默认，11 字段）/ ``w`` / ``m``（各 8 字段）；长区间建议 m |
 | `fields` | object | 否 | `None` | 列投影（字段名/``sas`` 列表，如 ``["date", "close"]``） |
 
-**输出**：DF · 历史K线（date 升序；日频只含交易日、无周末占位行；日频 11 字段/周月 8 字段，价=元、量=手、额=万元；date 为周期起点口径：月=当月 1 日、周=ISO 周一、日=当日）
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `date` | string | — | — | 交易日 |
+| `symbol` | string | — | — | 主力连续码（品种.交易所） |
+| `open` | float | 元 | — | 开 |
+| `high` | float | 元 | — | 高 |
+| `low` | float | 元 | — | 低 |
+| `close` | float | 元 | — | 收 |
+| `settle` | float | 元 | — | 结算价 |
+| `pre_settle` | float | 元 | — | 前结算价 |
+| `volume` | float | — | [0, 1e+08] | 成交量（手） |
+| `amount` | float | — | [0, 1e+13] | 成交额（元，上游万元×1e4） |
+| `oi` | float | — | [0, 1e+08] | 持仓量（手） |
+| `oi_chg` | float | — | [-1e+08, 1e+08] | 持仓变化（手） |
+| `percent` | float | — | [-1, 1] | 涨跌幅（小数，对前结算） |
 
 **示例**
 
 ```python
 cli.futures.bars(fut_code="AL.SHF", freq="m")
 ```
+
+**使用说明**
+
+- 与 cli.futures.bars 分工：门面=本函数的归一化封装（date 换周期起点、 金额万元、补齐 sas）；本函数=原始行（date=交易日、金额=元、含 percent）
+- 郑商所后缀 .ZCE（store 键系），与门面 czce 系口径不同；量/持仓=手、额=元、 percent=小数（对前结算）——期货原生单位，不做 SDK 单位换算
+- begin 含、end 为开区间（实测 begin=09-01/end=09-30 不含 09-30）
+- 数据版本键缓存（最新日 K 日期入键）：同日复跑近零成本，跨日自动取到新 bar
+- 外盘 global.* 同样可读，但上游仅日线有数据（周/月为空）
 
 **相关接口**：`cli.futures.get` · `cli.futures.snapshot` · `cli.futures.mapping`
 

@@ -12167,9 +12167,35 @@
             },
             {
               "name": "data",
-              "type": "object",
+              "type": "array",
               "optional": false,
-              "desc": "长表行数组（date/symbol/field/value，升序）"
+              "desc": "长表行数组（date/symbol/field/value，升序）",
+              "fields": [
+                {
+                  "name": "date",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "交易日"
+                },
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "6 位裸码"
+                },
+                {
+                  "name": "field",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "字段名（pe_ttm/pb/ps/pr/total_mv/circ_mv/turnover_rate/dv_ttm/total_share/float_share）"
+                },
+                {
+                  "name": "value",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "值（率=小数/额=元/量=股）"
+                }
+              ]
             },
             {
               "name": "meta",
@@ -12243,9 +12269,35 @@
             },
             {
               "name": "data",
-              "type": "object",
+              "type": "array",
               "optional": false,
-              "desc": "长表行数组（date/symbol/field/value，升序）"
+              "desc": "长表行数组（date/symbol/field/value，升序）",
+              "fields": [
+                {
+                  "name": "date",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "交易日"
+                },
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "6 位裸码"
+                },
+                {
+                  "name": "field",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "字段名（pe_ttm/pb/ps/pr/total_mv/circ_mv/turnover_rate/dv_ttm/total_share/float_share）"
+                },
+                {
+                  "name": "value",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "值（率=小数/额=元/量=股）"
+                }
+              ]
             },
             {
               "name": "meta",

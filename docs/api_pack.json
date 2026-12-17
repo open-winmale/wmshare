@@ -4742,7 +4742,7 @@
               "type": "string",
               "required": true,
               "default": null,
-              "desc": "6 位 A 股裸码（自动归一前缀/后缀）"
+              "desc": "6 位裸码"
             },
             {
               "name": "begin",
@@ -4773,10 +4773,63 @@
           ],
           "returns": {
             "kind": "object",
-            "desc": "{ok, as_of, data: [{date, symbol, field, value}], meta}（10 字段长表，date 升序；as_of=表内最新行日期；meta.window.truncated 标读窗口截断）",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "ok",
+                "type": "bool",
+                "unit": null,
+                "desc": "是否成功"
+              },
+              {
+                "name": "as_of",
+                "type": "string",
+                "unit": null,
+                "desc": "表内最新行日期（供新鲜度判断）"
+              },
+              {
+                "name": "data",
+                "type": "array",
+                "unit": null,
+                "desc": "长表行数组（date/symbol/field/value，升序）",
+                "fields": [
+                  {
+                    "name": "date",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "交易日"
+                  },
+                  {
+                    "name": "symbol",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "6 位裸码"
+                  },
+                  {
+                    "name": "field",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "字段名（pe_ttm/pb/ps/pr/total_mv/circ_mv/turnover_rate/dv_ttm/total_share/float_share）"
+                  },
+                  {
+                    "name": "value",
+                    "type": "float",
+                    "unit": null,
+                    "desc": "值（率=小数/额=元/量=股）"
+                  }
+                ]
+              },
+              {
+                "name": "meta",
+                "type": "object",
+                "unit": null,
+                "desc": "请求元数据（window/requested_unknown 等）"
+              }
+            ]
           },
-          "notes": [],
+          "notes": [
+            "as_of = 表内最新行日期（与 begin/end 过滤无关，供调用方判新鲜度）； 未知字段名在 meta.requested_unknown 里如实回报，不静默丢弃"
+          ],
           "when_to_use": [
             "单票区间估值序列（pe_ttm/pb/total_mv…）",
             "估值时序底表",
@@ -4922,10 +4975,65 @@
           ],
           "returns": {
             "kind": "object",
-            "desc": "{ok, as_of, data: [{date, symbol, field, value}], meta}（多票长表，行合同与 daily_basic 一致；meta.per_symbol 给每票 count/oldest_scanned/truncated）",
-            "fields": []
+            "desc": null,
+            "fields": [
+              {
+                "name": "ok",
+                "type": "bool",
+                "unit": null,
+                "desc": "是否成功"
+              },
+              {
+                "name": "as_of",
+                "type": "string",
+                "unit": null,
+                "desc": "表内最新行日期（供新鲜度判断）"
+              },
+              {
+                "name": "data",
+                "type": "array",
+                "unit": null,
+                "desc": "长表行数组（date/symbol/field/value，升序）",
+                "fields": [
+                  {
+                    "name": "date",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "交易日"
+                  },
+                  {
+                    "name": "symbol",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "6 位裸码"
+                  },
+                  {
+                    "name": "field",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "字段名（pe_ttm/pb/ps/pr/total_mv/circ_mv/turnover_rate/dv_ttm/total_share/float_share）"
+                  },
+                  {
+                    "name": "value",
+                    "type": "float",
+                    "unit": null,
+                    "desc": "值（率=小数/额=元/量=股）"
+                  }
+                ]
+              },
+              {
+                "name": "meta",
+                "type": "object",
+                "unit": null,
+                "desc": "请求元数据（含 per_symbol 每票 count/oldest_scanned/truncated）"
+              }
+            ]
           },
-          "notes": [],
+          "notes": [
+            "行合同与 valuation.daily_basic 完全一致，可 concat 后按 symbol 分组； EC 仍按票计价（批量只省请求调度，不省算力），地板 ≈1",
+            "707 EC/票； 单票读窗口 1",
+            "500 日文档，meta.per_symbol 各项的 truncated 标出被截断的票"
+          ],
           "when_to_use": [
             "多票区间估值批量（一次取数）",
             "组合估值因子批量回补",
@@ -51730,10 +51838,13 @@
       "cn": "futures",
       "chapter": "转债与衍生",
       "category": "market",
-      "domain": null,
-      "domain_cn": null,
-      "domain_description": null,
-      "domain_units": null,
+      "domain": "market.futures",
+      "domain_cn": "期货",
+      "domain_description": "国内期货辅助读面。主力连续行情经 `futures.query_bars`（store 直读， cli.futures.get / snapshot / bars）或 FUT 前缀指标码 + `fut_symbol`（eval 点读）； 本域目录函数提供**换月映射**——主力连续码 → 当日实际合约（换月追踪，随日线日更） ——以及**主力连续历史 K 线 store 直读**（全历史一次取，含结算/持仓字段）； 另有**品种库存日序列/最新截面/品种目录**（79 品种四所，raw 直读，上游约 15 个月） 与交易所仓单快照、每日持仓排名、每日结算参数。",
+      "domain_units": {
+        "date": "YYYY-MM-DD",
+        "inventory": "随行 unit 字段（吨/千克/手/张/桶，逐品种固定）"
+      },
       "interfaces": [
         {
           "key": "futures.get",
@@ -51777,11 +51888,96 @@
             "取该合约**最新一个周期 bar** 的字段值（国内/外盘同源 store）；`$码` 入参按码后缀判定周期（`_WEEK`/`_MONTH`，无后缀=日频）。"
           ],
           "returns": {
-            "kind": "scalar",
-            "desc": "最新一根周期 bar 的字段值（价=元、量=手、额=万元；`$码` 透传上游口径）",
-            "fields": []
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "交易日"
+              },
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "主力连续码（品种.交易所）"
+              },
+              {
+                "name": "open",
+                "type": "float",
+                "unit": null,
+                "desc": "开"
+              },
+              {
+                "name": "high",
+                "type": "float",
+                "unit": null,
+                "desc": "高"
+              },
+              {
+                "name": "low",
+                "type": "float",
+                "unit": null,
+                "desc": "低"
+              },
+              {
+                "name": "close",
+                "type": "float",
+                "unit": null,
+                "desc": "收"
+              },
+              {
+                "name": "settle",
+                "type": "float",
+                "unit": null,
+                "desc": "结算价"
+              },
+              {
+                "name": "pre_settle",
+                "type": "float",
+                "unit": null,
+                "desc": "前结算价"
+              },
+              {
+                "name": "volume",
+                "type": "float",
+                "unit": null,
+                "desc": "成交量（手）"
+              },
+              {
+                "name": "amount",
+                "type": "float",
+                "unit": null,
+                "desc": "成交额（元，上游万元×1e4）"
+              },
+              {
+                "name": "oi",
+                "type": "float",
+                "unit": null,
+                "desc": "持仓量（手）"
+              },
+              {
+                "name": "oi_chg",
+                "type": "float",
+                "unit": null,
+                "desc": "持仓变化（手）"
+              },
+              {
+                "name": "percent",
+                "type": "float",
+                "unit": null,
+                "desc": "涨跌幅（小数，对前结算）"
+              }
+            ]
           },
-          "notes": [],
+          "notes": [
+            "与 cli.futures.bars 分工：门面=本函数的归一化封装（date 换周期起点、 金额万元、补齐 sas）；本函数=原始行（date=交易日、金额=元、含 percent）",
+            "郑商所后缀 .ZCE（store 键系），与门面 czce 系口径不同；量/持仓=手、额=元、 percent=小数（对前结算）——期货原生单位，不做 SDK 单位换算",
+            "begin 含、end 为开区间（实测 begin=09-01/end=09-30 不含 09-30）",
+            "数据版本键缓存（最新日 K 日期入键）：同日复跑近零成本，跨日自动取到新 bar",
+            "外盘 global.* 同样可读，但上游仅日线有数据（周/月为空）"
+          ],
           "when_to_use": [
             "取期货指标当前值（如 $FUT_SETTLE）",
             "期货 $码 单点速查",
@@ -51848,11 +52044,96 @@
             "连续合约最新行情快照，全品种截面扫描与盯盘；历史 K 线用 `bars()`。"
           ],
           "returns": {
-            "kind": "object",
-            "desc": "{字段: 值, date}（最新一根周期 bar；date=周期起点口径）",
-            "fields": []
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "交易日"
+              },
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "主力连续码（品种.交易所）"
+              },
+              {
+                "name": "open",
+                "type": "float",
+                "unit": null,
+                "desc": "开"
+              },
+              {
+                "name": "high",
+                "type": "float",
+                "unit": null,
+                "desc": "高"
+              },
+              {
+                "name": "low",
+                "type": "float",
+                "unit": null,
+                "desc": "低"
+              },
+              {
+                "name": "close",
+                "type": "float",
+                "unit": null,
+                "desc": "收"
+              },
+              {
+                "name": "settle",
+                "type": "float",
+                "unit": null,
+                "desc": "结算价"
+              },
+              {
+                "name": "pre_settle",
+                "type": "float",
+                "unit": null,
+                "desc": "前结算价"
+              },
+              {
+                "name": "volume",
+                "type": "float",
+                "unit": null,
+                "desc": "成交量（手）"
+              },
+              {
+                "name": "amount",
+                "type": "float",
+                "unit": null,
+                "desc": "成交额（元，上游万元×1e4）"
+              },
+              {
+                "name": "oi",
+                "type": "float",
+                "unit": null,
+                "desc": "持仓量（手）"
+              },
+              {
+                "name": "oi_chg",
+                "type": "float",
+                "unit": null,
+                "desc": "持仓变化（手）"
+              },
+              {
+                "name": "percent",
+                "type": "float",
+                "unit": null,
+                "desc": "涨跌幅（小数，对前结算）"
+              }
+            ]
           },
-          "notes": [],
+          "notes": [
+            "与 cli.futures.bars 分工：门面=本函数的归一化封装（date 换周期起点、 金额万元、补齐 sas）；本函数=原始行（date=交易日、金额=元、含 percent）",
+            "郑商所后缀 .ZCE（store 键系），与门面 czce 系口径不同；量/持仓=手、额=元、 percent=小数（对前结算）——期货原生单位，不做 SDK 单位换算",
+            "begin 含、end 为开区间（实测 begin=09-01/end=09-30 不含 09-30）",
+            "数据版本键缓存（最新日 K 日期入键）：同日复跑近零成本，跨日自动取到新 bar",
+            "外盘 global.* 同样可读，但上游仅日线有数据（周/月为空）"
+          ],
           "when_to_use": [
             "期货合约最新快照",
             "主力合约价格速览",
@@ -51958,11 +52239,96 @@
             "与 `kline.bars` 同形：`date` 为周期起点口径（月=当月 1 日、周=ISO 周一、日=当日），`n` 为**交易日根数**（周/月为周期根数）。周/月线为 上游周期 bar 原样透传（成交量为周期合计），SDK 不做二次聚合。"
           ],
           "returns": {
-            "kind": "text",
-            "desc": "DF · 历史K线（date 升序；日频只含交易日、无周末占位行；日频 11 字段/周月 8 字段，价=元、量=手、额=万元；date 为周期起点口径：月=当月 1 日、周=ISO 周一、日=当日）",
-            "fields": []
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "date",
+                "type": "string",
+                "unit": null,
+                "desc": "交易日"
+              },
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "主力连续码（品种.交易所）"
+              },
+              {
+                "name": "open",
+                "type": "float",
+                "unit": null,
+                "desc": "开"
+              },
+              {
+                "name": "high",
+                "type": "float",
+                "unit": null,
+                "desc": "高"
+              },
+              {
+                "name": "low",
+                "type": "float",
+                "unit": null,
+                "desc": "低"
+              },
+              {
+                "name": "close",
+                "type": "float",
+                "unit": null,
+                "desc": "收"
+              },
+              {
+                "name": "settle",
+                "type": "float",
+                "unit": null,
+                "desc": "结算价"
+              },
+              {
+                "name": "pre_settle",
+                "type": "float",
+                "unit": null,
+                "desc": "前结算价"
+              },
+              {
+                "name": "volume",
+                "type": "float",
+                "unit": null,
+                "desc": "成交量（手）"
+              },
+              {
+                "name": "amount",
+                "type": "float",
+                "unit": null,
+                "desc": "成交额（元，上游万元×1e4）"
+              },
+              {
+                "name": "oi",
+                "type": "float",
+                "unit": null,
+                "desc": "持仓量（手）"
+              },
+              {
+                "name": "oi_chg",
+                "type": "float",
+                "unit": null,
+                "desc": "持仓变化（手）"
+              },
+              {
+                "name": "percent",
+                "type": "float",
+                "unit": null,
+                "desc": "涨跌幅（小数，对前结算）"
+              }
+            ]
           },
-          "notes": [],
+          "notes": [
+            "与 cli.futures.bars 分工：门面=本函数的归一化封装（date 换周期起点、 金额万元、补齐 sas）；本函数=原始行（date=交易日、金额=元、含 percent）",
+            "郑商所后缀 .ZCE（store 键系），与门面 czce 系口径不同；量/持仓=手、额=元、 percent=小数（对前结算）——期货原生单位，不做 SDK 单位换算",
+            "begin 含、end 为开区间（实测 begin=09-01/end=09-30 不含 09-30）",
+            "数据版本键缓存（最新日 K 日期入键）：同日复跑近零成本，跨日自动取到新 bar",
+            "外盘 global.* 同样可读，但上游仅日线有数据（周/月为空）"
+          ],
           "when_to_use": [
             "期货合约 K 线（日/周/月）",
             "主力连续行情序列",
