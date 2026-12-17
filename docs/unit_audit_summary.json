@@ -1,54 +1,57 @@
 {
-  "_meta": {
-    "purpose": "单位口径审计的受跟踪摘要（.internal/UNIT_AUDIT.md 被 gitignore，不能作 CI 事实源）",
-    "source": "tools/audit_units.py matrix",
-    "generated_at": "2026-12-17",
-    "note": "更新本文件须同步 docs/LIMITS.md §6 与 docs/coverage.json（gen_coverage 从 §6 解析）；2026-12-17：分类器四误报根修（FIX-PERCENT 4→0/CONFLICT 1→0，判例转入 DECIMAL-RAW/RAW-NOTED）+ 720dd6d 解锁 5 面首次入矩阵 + ERR 25→0（OVERRIDES 定向填参）"
-  },
-  "definition": {
-    "undecided": "未定论 = RAW-NOTED + SAMPLE-NULL + DECIMAL-RAW + NO-DATA",
-    "rationale": "前三类都需要实测分布才能定界或确认换算；NO-DATA 是样本标的下无数据、需扩样本复核。DECLARED-OK/WRONG-DECL/FIX-PERCENT/CONFLICT 均为已判定项，不计入未定论。",
-    "superseded": "此前 LIMITS §6 记「未定论 344（RAW-NOTED 309 + SAMPLE-NULL 35）+ FIX-PERCENT 5」为 2026-12-04 旧快照，口径未定义且数字已随矩阵扩面漂移"
-  },
-  "counts": {
-    "CONFLICT": 0,
-    "DECIMAL-RAW": 213,
-    "DECLARED-OK": 37,
-    "FIX-PERCENT": 0,
-    "NO-DATA": 104,
-    "RAW-NOTED": 430,
-    "SAMPLE-NULL": 42
-  },
-  "undecided_total": 789,
-  "derived": {
-    "interfaces_covered": 261,
-    "interfaces_note": "UNIT_AUDIT.md 的二级节数（261 个接口节 + 1 个汇总节）；2026-12-17 起 720dd6d 解锁的 5 面入矩阵",
-    "wrong_decl": 0,
-    "wrong_decl_note": "WRONG-DECL=0 是硬红线：已声明 percent 但原值已是小数会二次除 100"
-  },
-  "daily_basic_ranges_probe": {
-    "status": "CALIBRATED",
-    "probed_at": "2026-12-17",
-    "tool": "tools/probe_valuation_ranges.py（可复跑）",
-    "sample": "21 票全覆盖 0 缺票：600519/000001 对照 + 688801/301558 次新锚 + 000036/000096/000099/000156/000400 亏损/负净资产/高换手锚 + 688981/688111/688169/301269/300750/300059/300274/300015/002594/002415/002714/002230 段",
-    "window": "2025-12-01 ~ 2026-12-17（表内 as_of=2026-12-15），48,089 行",
-    "method": "validate=False 本地逐字段统计（完整分布存 .internal/probe_valuation_ranges_20261217.json，gitignored）",
-    "result": "对 2026-12-16 防御界零越界（n_out_defensive 全 0）。实测极值：pe_ttm max 2353（min 4.53，亏损期缺行故无负值）/ pb max 85.3 / ps max 124.2 / pr max 913.9 / turnover_rate max 0.760（小数=76%）/ dv_ttm max 0.0593 / total_mv max 2.13e12（茅台量级）/ circ_mv max 2.06e12 / total_share 与 float_share max 1.94e10",
-    "tightened": "turnover_rate [0,100]→[0,2]；total_mv/circ_mv [0,5e13]→[0,1e13]；total_share/float_share [0,1e13]→[0,1e12]（fund.valuation.yaml 两函数 2026-12-17 生效）",
-    "kept_wide_with_reason": "pe ±1e4（max 2353，全市场壳票微利可数千；负侧留防上游毛刺）、pb ±1e4（max 85.3，微净资产/资不抵债边缘 |pb| 可合法上万）、ps 1e5（max 124，停摆壳营收趋零可合法上万）、pr ±1e6（max 914，微利+微净资产可合法数万）、dv_ttm 1（max 0.059，×100 拦截已覆盖 >1% 全部正常股息带）",
-    "note": "2026-12-16 长表 ranges 启用运行时守护时风险段无样本，先按『绝不误伤合法值』做防御性量级定界（当日探针因公共池额度 429 未跑成）；2026-12-17 额度恢复后按 probe_plan 跑成并按实测收紧、同步本节与 fund.valuation.yaml。"
-  },
-  "wacc_probe": {
-    "probed_at": "2026-12-16",
-    "method": "screener.query 全市场 count（不回拉全量，控制 EC）",
-    "total_with_value": 5696,
-    "neg": 1313,
-    "neg_deep_lt_neg_0_01": 1045,
-    "zero": 0,
-    "gt_0_5": 271,
-    "gt_1": 186,
-    "blocked_by_current_range": 208,
-    "finding": "负值根因排序（2026-12-16 二轮实测修正，推翻首轮『TAXR 主因』误判）：$SETL≤0 3322 票（公式以账面口径项做权重，资不抵债时权重为负）> $FE<0 1020 票（财务费用为净额、含利息收入冲减，作债务成本分子时为负）> $TAXR>1 71 票（有效税率失真）。公式 cn 本身是 XS 残片（前导权重项被截断），$CR_CM 为汇率因子恒 1，$FE 指标码 markets 标签与 CN 科目层冲突。",
-    "decision": "修复移交指标负责人（用户 2026-12-16 指定）。业界标准口径与仓内素材清单：市值权重（$MV）/ 利息支出分子（feInterestExpense，600519 实测锚）/ 真实 Rf（$BOND_YIELD_GOV_10Y，cb/daily.py『不内置利率常量』先例）/ 逐票 Beta（$BETA_HS300，用前需 live 验证区分度）/ 税率钳制法定 25%。SDK 侧维持 range [-1,1] 只拦量级错（208 票），note 已改为实测根因排序。"
-  }
+ "_meta": {
+  "purpose": "单位口径审计的受跟踪摘要（.internal/UNIT_AUDIT.md 被 gitignore，不能作 CI 事实源）",
+  "source": "tools/audit_units.py matrix",
+  "generated_at": "2026-12-17",
+  "note": "更新本文件须同步 docs/LIMITS.md §6 与 docs/coverage.json（gen_coverage 从 §6 解析）；2026-12-17：分类器四误报根修（FIX-PERCENT 4→0/CONFLICT 1→0，判例转入 DECIMAL-RAW/RAW-NOTED）+ 720dd6d 解锁 5 面首次入矩阵 + ERR 25→0（OVERRIDES 定向填参）"
+ },
+ "definition": {
+  "undecided": "未定论 = RAW-NOTED + SAMPLE-NULL + NO-DATA（DECIMAL-RAW 已随量级界闭环机制清零；SCALAR/NIL 为形态判定非缺口）",
+  "rationale": "前三类都需要实测分布才能定界或确认换算；NO-DATA 是样本标的下无数据、需扩样本复核。DECLARED-OK/WRONG-DECL/FIX-PERCENT/CONFLICT 均为已判定项，不计入未定论。",
+  "superseded": "此前 LIMITS §6 记「未定论 344（RAW-NOTED 309 + SAMPLE-NULL 35）+ FIX-PERCENT 5」为 2026-12-04 旧快照，口径未定义且数字已随矩阵扩面漂移"
+ },
+ "counts": {
+  "CONFLICT": 0,
+  "DECLARED-OK": 916,
+  "FIX-PERCENT": 0,
+  "NO-DATA": 3,
+  "OUT-OF-RANGE": 0,
+  "RAW-NOTED": 2,
+  "SAMPLE-NULL": 0,
+  "SCALAR": 35,
+  "NIL": 6
+ },
+ "undecided_total": 5,
+ "derived": {
+  "interfaces_covered": 261,
+  "interfaces_note": "UNIT_AUDIT.md 的二级节数（261 个接口节 + 1 个汇总节）；2026-12-17 起 720dd6d 解锁的 5 面入矩阵",
+  "wrong_decl": 0,
+  "wrong_decl_note": "WRONG-DECL=0 是硬红线：已声明 percent 但原值已是小数会二次除 100",
+  "note_2026_12_17_2c": "2026-12-17 2c 清偿收敛：分类器量级界闭环（已声明 ranges 界内翻 DECLARED-OK）+ 标量形态分型（裸标量/布尔/字符串列表/nil 不再误记 NO-DATA）+ 定向重拍换真参 （70+ 面参数取自 api_pack_samples 已验证 kwargs）+ 三轮分域补界（guard 150→181）。未定论 789→5，全部逐项留账：pledge_num（笔数实测 1e9 量级，与语义差 6 个数量级，数据口径存疑待上游）、profit_total（1e4 量级万/元两说）、cbond.holders（上游无档）、pdf_doc.find_by_url（样例 URL 形态不符）、equity.query_release_batches（样例票无解禁）。SCALAR=标量/布尔面（D-2 锚点豁免类，无行形态可审）；NIL=单值面如实 nil。"
+ },
+ "daily_basic_ranges_probe": {
+  "status": "CALIBRATED",
+  "probed_at": "2026-12-17",
+  "tool": "tools/probe_valuation_ranges.py（可复跑）",
+  "sample": "21 票全覆盖 0 缺票：600519/000001 对照 + 688801/301558 次新锚 + 000036/000096/000099/000156/000400 亏损/负净资产/高换手锚 + 688981/688111/688169/301269/300750/300059/300274/300015/002594/002415/002714/002230 段",
+  "window": "2025-12-01 ~ 2026-12-17（表内 as_of=2026-12-15），48,089 行",
+  "method": "validate=False 本地逐字段统计（完整分布存 .internal/probe_valuation_ranges_20261217.json，gitignored）",
+  "result": "对 2026-12-16 防御界零越界（n_out_defensive 全 0）。实测极值：pe_ttm max 2353（min 4.53，亏损期缺行故无负值）/ pb max 85.3 / ps max 124.2 / pr max 913.9 / turnover_rate max 0.760（小数=76%）/ dv_ttm max 0.0593 / total_mv max 2.13e12（茅台量级）/ circ_mv max 2.06e12 / total_share 与 float_share max 1.94e10",
+  "tightened": "turnover_rate [0,100]→[0,2]；total_mv/circ_mv [0,5e13]→[0,1e13]；total_share/float_share [0,1e13]→[0,1e12]（fund.valuation.yaml 两函数 2026-12-17 生效）",
+  "kept_wide_with_reason": "pe ±1e4（max 2353，全市场壳票微利可数千；负侧留防上游毛刺）、pb ±1e4（max 85.3，微净资产/资不抵债边缘 |pb| 可合法上万）、ps 1e5（max 124，停摆壳营收趋零可合法上万）、pr ±1e6（max 914，微利+微净资产可合法数万）、dv_ttm 1（max 0.059，×100 拦截已覆盖 >1% 全部正常股息带）",
+  "note": "2026-12-16 长表 ranges 启用运行时守护时风险段无样本，先按『绝不误伤合法值』做防御性量级定界（当日探针因公共池额度 429 未跑成）；2026-12-17 额度恢复后按 probe_plan 跑成并按实测收紧、同步本节与 fund.valuation.yaml。"
+ },
+ "wacc_probe": {
+  "probed_at": "2026-12-16",
+  "method": "screener.query 全市场 count（不回拉全量，控制 EC）",
+  "total_with_value": 5696,
+  "neg": 1313,
+  "neg_deep_lt_neg_0_01": 1045,
+  "zero": 0,
+  "gt_0_5": 271,
+  "gt_1": 186,
+  "blocked_by_current_range": 208,
+  "finding": "负值根因排序（2026-12-16 二轮实测修正，推翻首轮『TAXR 主因』误判）：$SETL≤0 3322 票（公式以账面口径项做权重，资不抵债时权重为负）> $FE<0 1020 票（财务费用为净额、含利息收入冲减，作债务成本分子时为负）> $TAXR>1 71 票（有效税率失真）。公式 cn 本身是 XS 残片（前导权重项被截断），$CR_CM 为汇率因子恒 1，$FE 指标码 markets 标签与 CN 科目层冲突。",
+  "decision": "修复移交指标负责人（用户 2026-12-16 指定）。业界标准口径与仓内素材清单：市值权重（$MV）/ 利息支出分子（feInterestExpense，600519 实测锚）/ 真实 Rf（$BOND_YIELD_GOV_10Y，cb/daily.py『不内置利率常量』先例）/ 逐票 Beta（$BETA_HS300，用前需 live 验证区分度）/ 税率钳制法定 25%。SDK 侧维持 range [-1,1] 只拦量级错（208 票），note 已改为实测根因排序。"
+ }
 }
