@@ -71,7 +71,7 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     # 对外文案（llms.txt:105 / llms-full.txt:23）只报公开面，由
     # tools/gen_llms.py::_guard_manifest_lines 过滤 INTERNAL_CATALOG_NS 产出；
     # 此处同时断言两个口径，防止文案与基线再漂。
-    assert info["guard_declared"] == 150  # 4.41.0 +4（spot 四面 ranges）；4.40.0 +2；4.37.0 +1
+    assert info["guard_declared"] == 151  # 150→151：margin.query 量级界 6 键（2026-12-17 审计 2c 首批）
     from wmshare import load as _load_catalog
     from wmshare.catalog import INTERNAL_CATALOG_NS
 
@@ -79,7 +79,7 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     public_guarded = sum(
         1 for fn in manifest if fn.split(".", 1)[0] not in INTERNAL_CATALOG_NS
     )
-    assert public_guarded == 150  # 4.41.0 +4（spot 四面 ranges）；4.40.0 +2；4.37.0 +1
+    assert public_guarded == 151  # 同上
     assert info["functions"] == 479  # 4.41.0 +4（spot 四面）；4.40.0 +3；4.37.0 +2
     assert info["markets"]["total"] == 3050  # 3029→3050：2026-12-17 重提取跟进 script afd9678b（上游新增 21 码）
     assert info["markets"]["declared"] == 779  # 762→779：同上（新增码随上游带 markets 声明）

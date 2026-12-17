@@ -24798,7 +24798,32 @@
           "layer": "L0",
           "internal": false,
           "units": {},
-          "ranges": {},
+          "ranges": {
+            "fin_balance": [
+              0,
+              1000000000000.0
+            ],
+            "fin_buy_amt": [
+              0,
+              1000000000000.0
+            ],
+            "fin_repay_amt": [
+              0,
+              1000000000000.0
+            ],
+            "loan_balance": [
+              0,
+              100000000000.0
+            ],
+            "loan_sell_vol": [
+              0,
+              100000000000.0
+            ],
+            "loan_repay_vol": [
+              0,
+              100000000000.0
+            ]
+          },
           "checks": [],
           "fields": [
             {
@@ -24829,37 +24854,61 @@
               "name": "fin_buy_amt",
               "type": "float64",
               "optional": true,
-              "desc": "融资买入额（元）"
+              "desc": "融资买入额（元）",
+              "range": [
+                0,
+                1000000000000.0
+              ]
             },
             {
               "name": "fin_repay_amt",
               "type": "float64",
               "optional": true,
-              "desc": "融资偿还额（元）"
+              "desc": "融资偿还额（元）",
+              "range": [
+                0,
+                1000000000000.0
+              ]
             },
             {
               "name": "fin_balance",
               "type": "float64",
               "optional": true,
-              "desc": "融资余额（元）"
+              "desc": "融资余额（元）",
+              "range": [
+                0,
+                1000000000000.0
+              ]
             },
             {
               "name": "loan_sell_vol",
               "type": "float64",
               "optional": true,
-              "desc": "融券卖出量（股）"
+              "desc": "融券卖出量（股）",
+              "range": [
+                0,
+                100000000000.0
+              ]
             },
             {
               "name": "loan_repay_vol",
               "type": "float64",
               "optional": true,
-              "desc": "融券偿还量（股）"
+              "desc": "融券偿还量（股）",
+              "range": [
+                0,
+                100000000000.0
+              ]
             },
             {
               "name": "loan_balance",
               "type": "float64",
               "optional": true,
-              "desc": "融券余量（股）"
+              "desc": "融券余量（股）",
+              "range": [
+                0,
+                100000000000.0
+              ]
             }
           ],
           "when_to_use": [
@@ -24887,6 +24936,14 @@
             "float_mv": [
               0,
               10000000000000.0
+            ],
+            "close": [
+              0,
+              1000000.0
+            ],
+            "amount": [
+              0,
+              100000000000.0
             ]
           },
           "checks": [],
@@ -24931,13 +24988,21 @@
               "name": "close",
               "type": "float64",
               "optional": true,
-              "desc": "收盘价（元）"
+              "desc": "收盘价（元）",
+              "range": [
+                0,
+                1000000.0
+              ]
             },
             {
               "name": "amount",
               "type": "float64",
               "optional": true,
-              "desc": "成交额（元）"
+              "desc": "成交额（元）",
+              "range": [
+                0,
+                100000000000.0
+              ]
             }
           ],
           "when_to_use": [
@@ -24971,6 +25036,18 @@
               1000000000000.0
             ],
             "loan_sell_vol": [
+              0,
+              100000000000.0
+            ],
+            "loan_balance_amt": [
+              0,
+              100000000000.0
+            ],
+            "total_balance": [
+              0,
+              5000000000000.0
+            ],
+            "loan_repay_vol": [
               0,
               100000000000.0
             ]
@@ -25033,7 +25110,11 @@
               "name": "loan_repay_vol",
               "type": "float64",
               "optional": true,
-              "desc": "融券偿还量(股)"
+              "desc": "融券偿还量(股)",
+              "range": [
+                0,
+                100000000000.0
+              ]
             },
             {
               "name": "loan_balance",
@@ -25049,13 +25130,21 @@
               "name": "loan_balance_amt",
               "type": "float64",
               "optional": true,
-              "desc": "融券余额(元)"
+              "desc": "融券余额(元)",
+              "range": [
+                0,
+                100000000000.0
+              ]
             },
             {
               "name": "total_balance",
               "type": "float64",
               "optional": true,
-              "desc": "两融余额(元)"
+              "desc": "两融余额(元)",
+              "range": [
+                0,
+                5000000000000.0
+              ]
             }
           ],
           "when_to_use": [

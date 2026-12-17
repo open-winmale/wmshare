@@ -55,6 +55,11 @@ functions:
             - {name: loan_sell_vol, type: float64, cn: 融券卖出量（股）, optional: true}
             - {name: loan_repay_vol, type: float64, cn: 融券偿还量（股）, optional: true}
             - {name: loan_balance, type: float64, cn: 融券余量（股）, optional: true}
+    # 量级界（2026-12-17 审计 2c）：同域复用——额界与 leverage/market_summary 同款
+    # （个股融资余额历史峰 ≈2e10，界留 10x+ 余量）；量界同 market_summary 的
+    # loan_sell_vol（个股融券余量极值 ≤1e10 股，界 10x 余量）
+    ranges: {fin_balance: [0, 1.0e+12], fin_buy_amt: [0, 1.0e+12], fin_repay_amt: [0, 1.0e+12],
+             loan_balance: [0, 1.0e+11], loan_sell_vol: [0, 1.0e+11], loan_repay_vol: [0, 1.0e+11]}
   - name: margin.leverage
     when_to_use:
       - "这只票的杠杆率（融资余额÷流通市值）"
@@ -84,7 +89,11 @@ functions:
     example: 'margin.leverage("600900", 250)'
     # 界来源：杠杆率实测（600900 2026-11-17 = 1.53%，全市场常态 0.1%~15%），
     # 上界 100 只拦明显的 ×100 未换算；金额界同 margin.query 量级。
-    ranges: {leverage_ratio: [0, 100], fin_balance: [0, 1.0e+12], float_mv: [0, 1.0e+13]}
+    # 量级界（2026-12-17 审计 2c 补齐）：amount/close 界复用 kline 同名界
+    # （茅台收盘价 1374 元实测，close 界覆盖千元股）；leverage_ratio 上界 100
+    # 只拦 ×100 类量级错（实测中位 ≈0.01）
+    ranges: {leverage_ratio: [0, 100], fin_balance: [0, 1.0e+12], float_mv: [0, 1.0e+13],
+             close: [0, 1.0e+06], amount: [0, 1.0e+11]}
   - name: margin.market_summary
     cn: 市场级两融汇总
     layer: L0
@@ -94,7 +103,11 @@ functions:
       - "杠杆情绪水平监控"
     boundary: "trade_date/exchange 升序；额=元；个股用 query。"
     normalize_with: margin.fmt_summary_maps
-    ranges: {fin_balance: [0, 1.0e+13], loan_balance: [0, 1.0e+11], fin_buy_amt: [0, 1.0e+12], fin_repay_amt: [0, 1.0e+12], loan_sell_vol: [0, 1.0e+11]}
+    # 量级界（2026-12-17 审计 2c 扩 3 键）：total_balance 实测 1.17e12、2015 历史
+    # 峰 2.27e12 → 界 5e12（2x+ 余量）；loan_balance_amt/loan_repay_vol 与
+    # loan_balance/loan_sell_vol 同族同界
+    ranges: {fin_balance: [0, 1.0e+13], loan_balance: [0, 1.0e+11], fin_buy_amt: [0, 1.0e+12], fin_repay_amt: [0, 1.0e+12], loan_sell_vol: [0, 1.0e+11],
+             loan_balance_amt: [0, 1.0e+11], total_balance: [0, 5.0e+12], loan_repay_vol: [0, 1.0e+11]}
   - name: margin.universe
     cn: 两融标的名单
     layer: L0

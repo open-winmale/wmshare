@@ -125,7 +125,7 @@
 
 ## 单位与守护声明（机器可读）
 
-> 共 150 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
+> 共 151 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
 
 - `blocktrade.by_date`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
 - `blocktrade.by_symbol`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
@@ -237,8 +237,9 @@
 - `limitlist.by_date`: {"ranges": {"amount": [0, 1000000000000.0], "close": [0, 10000.0], "fd_amount": [0, 100000000000.0], "float_mv": [0, 10000000000000.0], "limit_amount": [0, 100000000000.0], "limit_times": [0, 100], "open_times": [0, 100], "pct_chg": [-0.3, 0.3], "total_mv": [0, 20000000000000.0], "turnover_ratio": [0, 1]}}
 - `limitlist.by_symbol`: {"ranges": {"amount": [0, 1000000000000.0], "close": [0, 10000.0], "fd_amount": [0, 100000000000.0], "float_mv": [0, 10000000000000.0], "limit_amount": [0, 100000000000.0], "limit_times": [0, 100], "open_times": [0, 100], "pct_chg": [-0.3, 0.3], "total_mv": [0, 20000000000000.0], "turnover_ratio": [0, 1]}}
 - `macro.calendar`: {"ranges": {"importance": [1, 3]}}
-- `margin.leverage`: {"ranges": {"fin_balance": [0, 1000000000000.0], "float_mv": [0, 10000000000000.0], "leverage_ratio": [0, 100]}}
-- `margin.market_summary`: {"ranges": {"fin_balance": [0, 10000000000000.0], "fin_buy_amt": [0, 1000000000000.0], "fin_repay_amt": [0, 1000000000000.0], "loan_balance": [0, 100000000000.0], "loan_sell_vol": [0, 100000000000.0]}}
+- `margin.leverage`: {"ranges": {"amount": [0, 100000000000.0], "close": [0, 1000000.0], "fin_balance": [0, 1000000000000.0], "float_mv": [0, 10000000000000.0], "leverage_ratio": [0, 100]}}
+- `margin.market_summary`: {"ranges": {"fin_balance": [0, 10000000000000.0], "fin_buy_amt": [0, 1000000000000.0], "fin_repay_amt": [0, 1000000000000.0], "loan_balance": [0, 100000000000.0], "loan_balance_amt": [0, 100000000000.0], "loan_repay_vol": [0, 100000000000.0], "loan_sell_vol": [0, 100000000000.0], "total_balance": [0, 5000000000000.0]}}
+- `margin.query`: {"ranges": {"fin_balance": [0, 1000000000000.0], "fin_buy_amt": [0, 1000000000000.0], "fin_repay_amt": [0, 1000000000000.0], "loan_balance": [0, 100000000000.0], "loan_repay_vol": [0, 100000000000.0], "loan_sell_vol": [0, 100000000000.0]}}
 - `moneyflow.board`: {"ranges": {"elg_net": [-100000000000.0, 100000000000.0], "lg_net": [-100000000000.0, 100000000000.0], "md_net": [-100000000000.0, 100000000000.0], "net_mf": [-100000000000.0, 100000000000.0], "net_mv_ratio": [-0.5, 0.5], "sm_net": [-100000000000.0, 100000000000.0]}}
 - `moneyflow.hsgt`: {"checks": ["hsgt_identity"], "ranges": {"ggt_ss": [-1000000000000.0, 2000000000000.0], "ggt_sz": [-1000000000000.0, 2000000000000.0], "hgt": [-1000000000000.0, 2000000000000.0], "north_money": [-1000000000000.0, 4000000000000.0], "sgt": [-1000000000000.0, 2000000000000.0], "south_money": [-1000000000000.0, 4000000000000.0]}}
 - `moneyflow.market`: {"checks": ["mf_market_identity"], "ranges": {"close_sh": [0, 100000.0], "close_sz": [0, 100000.0], "elg_net": [-2000000000000.0, 2000000000000.0], "elg_ratio": [-1, 1], "lg_net": [-2000000000000.0, 2000000000000.0], "lg_ratio": [-1, 1], "md_net": [-2000000000000.0, 2000000000000.0], "md_ratio": [-1, 1], "net_amount": [-2000000000000.0, 2000000000000.0], "net_amount_ratio": [-1, 1], "pct_change_sh": [-0.3, 0.3], "pct_change_sz": [-0.3, 0.3], "sm_net": [-2000000000000.0, 2000000000000.0], "sm_ratio": [-1, 1]}}

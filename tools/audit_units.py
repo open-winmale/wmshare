@@ -17,14 +17,19 @@ ERROR 影响退出码；markets 覆盖率与 shape 覆盖上游属 INFO（P2 跨
 SDK 默认调用路径（call() / indicator.get）已内置换算 + 量级守护 + 行内不变量。
 cross 在其之上补**跨接口**一致性核验（数据是否对所有公司同口径，而非单一样本）。
 matrix 以 `_units="native"` 逐接口取脚本原值，对每个数值字段给出判定：
-  DECLARED-OK   已声明换算且原值口径与声明一致（native ≈ 基础单位 × 因子）
+  DECLARED-OK   已声明换算且原值口径与声明一致（native ≈ 基础单位 × 因子）；
+                2026-12-17 起含量级界闭环：ranges 已声明且实测全部界内
   WRONG-DECL    已声明但原值已是基础单位（换算会把值弄错）→ 修声明
   FIX-PERCENT   未声明但证据指向百分数 → 补 units: percent
   DECIMAL-RAW   未声明、实测已是小数/元等基础单位 → 建议补 ranges 固化
-  RAW-NOTED     披露原文口径存疑（万/元两说等）→ 保持原值 + notes 说明
+                （补界后翻 DECLARED-OK；这就是 2c 清偿环的闭环机制）
+  RAW-NOTED     披露原文口径存疑（万/元两说等）→ 保持原值 + notes 说明；
+                补量级界不消解口径存疑，定性后才翻
+  OUT-OF-RANGE  实测越出已声明 ranges（运行时将 DataError）→ 放宽界或修数据
+                （与 WRONG-DECL 同级：声明错误，退出码 1）
   NO-DATA       样本标的下无数据（不代表能力缺失）
 报告写 .internal/UNIT_AUDIT.md；原始响应缓存 .internal/audit-cache/（断点续跑省额度）。
-存在 WRONG-DECL 时退出码 1；FIX-PERCENT/RAW-NOTED 属发现项，不影响退出码。
+存在 WRONG-DECL/OUT-OF-RANGE 时退出码 1；FIX-PERCENT/RAW-NOTED 属发现项，不影响退出码。
 """
 from __future__ import annotations
 
@@ -230,12 +235,24 @@ def _stats(nums: list[float]) -> str:
 
 
 def _classify_field(field: str, nums: list[float], token: str | None,
-                    cn_hint: str, range_hi: float | None = None) -> tuple[str, str]:
-    """返回 (verdict, 说明)。nums 为 native 口径实测值。"""
+                    cn_hint: str, rng: list | None = None) -> tuple[str, str]:
+    """返回 (verdict, 说明)。nums 为 native 口径实测值；rng 为已声明量级界 [lo, hi]。"""
     med = statistics.median(nums) if nums else 0.0
     name_l = field.lower()
     ratio_named = any(h in name_l for h in RATIO_NAME_HINTS) \
         and not any(x in name_l for x in RATIO_NAME_EXCLUDES)
+
+    def _range_verdict() -> tuple[str, str]:
+        """量级界闭环（2026-12-17）：已声明 ranges → 界内 DECLARED-OK / 越界 OUT-OF-RANGE。
+
+        只拦 ×100 类量级错（units.py 同语义）：界内即认定声明与实测自洽。
+        """
+        lo, hi = float(rng[0]), float(rng[1])
+        if all(lo <= v <= hi for v in nums):
+            return "DECLARED-OK", (f"量级界已声明且实测界内（{_stats(nums)}；"
+                                   f"界 [{lo:g}, {hi:g}]）")
+        return "OUT-OF-RANGE", (f"实测越声明界（{_stats(nums)}；界 [{lo:g}, {hi:g}]）"
+                                "——运行时将 DataError，放宽界或修数据")
 
     if max(nums) == 0 and min(nums) == 0:
         return "SAMPLE-NULL", "样本全 0（缺数占位），无法判定口径——换 symbol 复核"
@@ -244,11 +261,26 @@ def _classify_field(field: str, nums: list[float], token: str | None,
     # 带金额语义且实测 ≥1e6 时先按元口径定案（segments.history total 的 cn
     # 「占比分母」曾把金额字段顺带带进比例分支误报 FIX-PERCENT）
     if abs(med) >= 1e6 and (any(h in name_l for h in MONEY_NAME_HINTS) or "元" in cn_hint):
+        if rng is not None:
+            return _range_verdict()
         return "DECIMAL-RAW", f"金额量级 ≈ 元（{_stats(nums)}）"
+
+    # 数量口径抢占（2026-12-17）：cn 明示股/手/份而字段名含 money 词根时，词根是
+    # 子串误命中（loan_sell_vol 的 "sell" 曾被打成「万/元两说」）——按数量口径走
+    # 未声明/界内判定，不做金额两说存疑。显式换算声明（percent/lot）与比例语义
+    # （*_ratio、占比/比例）优先于本分支：后者保留 FIX-PERCENT/WRONG-DECL 检测
+    if token not in ("percent", "lot") and not ratio_named \
+            and "占比" not in cn_hint and "比例" not in cn_hint \
+            and (("股" in cn_hint or "手" in cn_hint or "份" in cn_hint)
+                 and "元" not in cn_hint and "额" not in cn_hint):
+        if rng is not None:
+            return _range_verdict()
+        return "RAW-NOTED", f"未声明（{_stats(nums)}；cn 明示数量口径）"
 
     if token == "percent":
         # 声明过 range 的小口径字段（票面利率 0.2% 等）以因子一致性为准：
         # native×0.01 落在声明 range 内即自洽（纯量级启发式对 <1.5% 的利率会误判）
+        range_hi = float(rng[1]) if rng else None
         if range_hi is not None and max(nums) * 0.01 <= range_hi:
             return "DECLARED-OK", (f"换算后落在声明 range（≤{range_hi:g}），小口径字段自洽"
                                    f"（{_stats(nums)}）")
@@ -267,6 +299,8 @@ def _classify_field(field: str, nums: list[float], token: str | None,
         return "FIX-PERCENT", f"inventory cn 称百分数且实测百分数（{_stats(nums)}）→ 补 units: percent"
     if ratio_named or "占比" in cn_hint or "比例" in cn_hint:
         if 0 < med <= 1.5 and max(nums) <= 2.0:
+            if rng is not None:
+                return _range_verdict()
             return "DECIMAL-RAW", f"比例语义、实测小数（{_stats(nums)}）→ 建议补 range 固化"
         if med > 1.5:
             return "FIX-PERCENT", f"比例语义、实测百分数形态（{_stats(nums)}）→ 补 units: percent"
@@ -274,7 +308,13 @@ def _classify_field(field: str, nums: list[float], token: str | None,
         if abs(med) >= 1e6:
             return "DECIMAL-RAW", f"金额量级 ≈ 元（{_stats(nums)}）"
         if 1e2 <= abs(med) < 1e6:
+            # cn 明示「元」+ 界已声明 = 定性完成（收盘价 1374 这类价签误报）；
+            # cn 未明示币值口径的仍留人工定性（LIMITS §6 缺口路线）
+            if rng is not None and "元" in cn_hint:
+                return _range_verdict()
             return "RAW-NOTED", f"金额量级可疑（{_stats(nums)}）——万/元两说，需人工判定"
+    if rng is not None:  # 量级界已声明：无换算语义的数值字段以界内一致性收口
+        return _range_verdict()
     return "RAW-NOTED", f"未声明（{_stats(nums)}）"
 
 
@@ -400,10 +440,10 @@ def run_matrix(cli: wmshare.Client, rep: Report, only: str | None, refresh: bool
                              f"| {cn_hint} | SKIP |")
                 continue
             rng = (fn.get("ranges") or {}).get(col)
-            range_hi = float(rng[1]) if isinstance(rng, list) and len(rng) == 2 else None
-            verdict, why = _classify_field(col, nums, units_decl.get(col), cn_hint, range_hi)
+            rng = rng if isinstance(rng, list) and len(rng) == 2 else None
+            verdict, why = _classify_field(col, nums, units_decl.get(col), cn_hint, rng)
             verdict_count[verdict] = verdict_count.get(verdict, 0) + 1
-            if verdict == "WRONG-DECL":
+            if verdict in ("WRONG-DECL", "OUT-OF-RANGE"):
                 wrong += 1
                 rep.add(False, f"matrix.{cat_name}.{col}", why)
             lines.append(f"| {col} | {units_decl.get(col, '—')} | {_stats(nums)} | {cn_hint} "

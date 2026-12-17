@@ -5946,18 +5946,18 @@ cli.board.moneyflow_last(src="ths_concept", limit=10)
 
 **输出字段**
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `trade_date` | string | 交易日期 |
-| `secucode` | string | 证券代码（带交易所后缀） |
-| `security_code` | string | 股票代码 |
-| `security_name` | string | 股票简称 |
-| `fin_buy_amt` | float? | 融资买入额（元） |
-| `fin_repay_amt` | float? | 融资偿还额（元） |
-| `fin_balance` | float? | 融资余额（元） |
-| `loan_sell_vol` | float? | 融券卖出量（股） |
-| `loan_repay_vol` | float? | 融券偿还量（股） |
-| `loan_balance` | float? | 融券余量（股） |
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `trade_date` | string | — | — | 交易日期 |
+| `secucode` | string | — | — | 证券代码（带交易所后缀） |
+| `security_code` | string | — | — | 股票代码 |
+| `security_name` | string | — | — | 股票简称 |
+| `fin_buy_amt` | float? | — | [0, 1e+12] | 融资买入额（元） |
+| `fin_repay_amt` | float? | — | [0, 1e+12] | 融资偿还额（元） |
+| `fin_balance` | float? | — | [0, 1e+12] | 融资余额（元） |
+| `loan_sell_vol` | float? | — | [0, 1e+11] | 融券卖出量（股） |
+| `loan_repay_vol` | float? | — | [0, 1e+11] | 融券偿还量（股） |
+| `loan_balance` | float? | — | [0, 1e+11] | 融券余量（股） |
 
 **示例**
 
@@ -5995,10 +5995,10 @@ cli.margin.query("600519", limit=10, begin="2026-01-01", end="2026-03-31")
 | `fin_repay_amt` | float? | — | [0, 1e+12] | 融资偿还额(元) |
 | `fin_balance` | float? | — | [0, 1e+13] | 融资余额(元) |
 | `loan_sell_vol` | float? | — | [0, 1e+11] | 融券卖出量(股) |
-| `loan_repay_vol` | float? | — | — | 融券偿还量(股) |
+| `loan_repay_vol` | float? | — | [0, 1e+11] | 融券偿还量(股) |
 | `loan_balance` | float? | — | [0, 1e+11] | 融券余量(股) |
-| `loan_balance_amt` | float? | — | — | 融券余额(元) |
-| `total_balance` | float? | — | — | 两融余额(元) |
+| `loan_balance_amt` | float? | — | [0, 1e+11] | 融券余额(元) |
+| `total_balance` | float? | — | [0, 5e+12] | 两融余额(元) |
 
 **示例**
 
@@ -6072,8 +6072,8 @@ cli.margin.universe(limit=20)
 | `fin_balance` | float? | — | [0, 1e+12] | 融资余额（元） |
 | `float_mv` | float? | — | [0, 1e+13] | 流通市值（元） |
 | `leverage_ratio` | float? | — | [0, 100] | 杠杆率（小数） |
-| `close` | float? | — | — | 收盘价（元） |
-| `amount` | float? | — | — | 成交额（元） |
+| `close` | float? | — | [0, 1e+06] | 收盘价（元） |
+| `amount` | float? | — | [0, 1e+11] | 成交额（元） |
 
 **示例**
 
@@ -12717,9 +12717,9 @@ A 股涨跌停/炸板榜单——指定交易日全市场榜单与单票上榜/�
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `margin.query` | 个股融资融券 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 两融行；字段 trade_date:string（交易日期） / secucode:string（证券代码（带交易所后缀）） / security_code:string（股票代码） / security_name:string（股票简称） / fin_buy_amt:float?（融资买入额（元）） / fin_repay_amt:float?（融资偿还额（元）） / fin_balance:float?（融资余额（元）） / loan_sell_vol:float?（融券卖出量（股）） / loan_repay_vol:float?（融券偿还量（股）） / loan_balance:float?（融券余量（股）） | — | 例：`cli.call("margin.query", sym='000568', limit=20)`
-| `margin.leverage` | 个股杠杆率（融资余额÷流通市值） | 原始数据 | L0 | `sym:string` — 6 位裸码 · `days:int=250` — 交易日数上限（1..4000） | ARR · 杠杆率行（date 升序） | 量级界 `leverage_ratio`、`fin_balance`、`float_mv` | 例：`cli.call("margin.leverage", sym='600900', days=250)`
-| `margin.market_summary` | 市场级两融汇总 | 原始数据 | L0 | `limit:int`（签名） | ARR · 市场两融汇总行；字段 trade_date:string（交易日期） / exchange:string（交易所(SSE/SZSE)） / fin_buy_amt:float?（融资买入额(元)） / fin_repay_amt:float?（融资偿还额(元)） / fin_balance:float?（融资余额(元)） / loan_sell_vol:float?（融券卖出量(股)） / loan_repay_vol:float?（融券偿还量(股)） / loan_balance:float?（融券余量(股)） / loan_balance_amt:float?（融券余额(元)） / total_balance:float?（两融余额(元)） | 量级界 `fin_balance`、`loan_balance`、`fin_buy_amt`、`fin_repay_amt`、`loan_sell_vol` | 例：`cli.call("margin.market_summary", limit=20)`
+| `margin.query` | 个股融资融券 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 两融行；字段 trade_date:string（交易日期） / secucode:string（证券代码（带交易所后缀）） / security_code:string（股票代码） / security_name:string（股票简称） / fin_buy_amt:float?（融资买入额（元）） / fin_repay_amt:float?（融资偿还额（元）） / fin_balance:float?（融资余额（元）） / loan_sell_vol:float?（融券卖出量（股）） / loan_repay_vol:float?（融券偿还量（股）） / loan_balance:float?（融券余量（股）） | 量级界 `fin_balance`、`fin_buy_amt`、`fin_repay_amt`、`loan_balance`、`loan_sell_vol`、`loan_repay_vol` | 例：`cli.call("margin.query", sym='000568', limit=20)`
+| `margin.leverage` | 个股杠杆率（融资余额÷流通市值） | 原始数据 | L0 | `sym:string` — 6 位裸码 · `days:int=250` — 交易日数上限（1..4000） | ARR · 杠杆率行（date 升序） | 量级界 `leverage_ratio`、`fin_balance`、`float_mv`、`close`、`amount` | 例：`cli.call("margin.leverage", sym='600900', days=250)`
+| `margin.market_summary` | 市场级两融汇总 | 原始数据 | L0 | `limit:int`（签名） | ARR · 市场两融汇总行；字段 trade_date:string（交易日期） / exchange:string（交易所(SSE/SZSE)） / fin_buy_amt:float?（融资买入额(元)） / fin_repay_amt:float?（融资偿还额(元)） / fin_balance:float?（融资余额(元)） / loan_sell_vol:float?（融券卖出量(股)） / loan_repay_vol:float?（融券偿还量(股)） / loan_balance:float?（融券余量(股)） / loan_balance_amt:float?（融券余额(元)） / total_balance:float?（两融余额(元)） | 量级界 `fin_balance`、`loan_balance`、`fin_buy_amt`、`fin_repay_amt`、`loan_sell_vol`、`loan_balance_amt`、`total_balance`、`loan_repay_vol` | 例：`cli.call("margin.market_summary", limit=20)`
 | `margin.universe` | 两融标的名单 | 原始数据 | L0 | `limit:any`（签名） | ARR · 两融标的行；字段 security_code:string（标的代码） / security_name:string（标的简称） / exchange:string（交易所） / in_date:string?（纳入日期） / effective_date:string?（生效日期） / out_date:string?（调出日期（空=生效中）） | — | 例：`cli.call("margin.universe", limit=2000)`
 | `margin.fmt_maps` | 两融行规范化 | 原始数据 | L1 | `rows:any`（签名） | ARR · 规范化行（MAP 输入返回单行 MAP） | — |
 | `margin.fmt_line` | 两融单行文本 | 原始数据 | L1 | `row:any`（签名） | string | — |
