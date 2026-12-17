@@ -243,8 +243,17 @@ def main() -> int:
                                "R3 数组容器缺行字段说明（items.fields）")
             # R5
             if leaf in BLACKLIST:
-                _issue(fails, warns, allow, used_allow, key, path,
-                       f"R5 禁用裸字段名 {leaf!r}（语义不明；见 FIELD_CONVENTIONS §1）")
+                # `data` 是统一信封协议键；有子字段/runtime 声明时语义自明，
+                # 不按裸名拦截。裸标量 data（无结构）仍走 allowlist/FAIL。
+                if leaf == "data" and (
+                    f.get("fields")
+                    or (isinstance(f.get("items"), dict) and f["items"].get("fields"))
+                    or f.get("runtime")
+                ):
+                    pass
+                else:
+                    _issue(fails, warns, allow, used_allow, key, path,
+                           f"R5 禁用裸字段名 {leaf!r}（语义不明；见 FIELD_CONVENTIONS §1）")
             elif leaf in DEPRECATED_NAMES:
                 if leaf == "close" and "收盘" in cn:
                     pass  # 确为收盘价的 close 合规

@@ -47,10 +47,12 @@ _HK_US_PATTERNS = (
     (re.compile(r"美股|SEC|EDGAR|10-K|13F"), "us", "美股专属措辞"),
 )
 
-# 否定语境：文本在**说明该市场没有**（而非声称支持）。命中则不算矛盾。
+# 否定语境：文本在**说明该市场没有**（而非声称支持），或是在解释“域 markets
+# 是子函数并集”的混合覆盖。命中则不算矛盾。
 _NEGATIVE_CONTEXT = re.compile(
     r"没有|无同口径|无此|不支持|返空|返回空|仅\s*A\s*股|仅覆盖\s*A\s*股|"
-    r"不支持的市场|无数据源|无源|无公告库|无库|未开通|无历史"
+    r"不支持的市场|无数据源|无源|无公告库|无库|未开通|无历史|"
+    r"域 markets 为子函数并集"
 )
 
 # 逐市场口径说明：`CN=…HK=…US=…` 这类并列写法是**正确的**多市场声明。
@@ -191,6 +193,8 @@ def _scan_availability(domain: dict[str, Any]) -> list[dict[str, Any]]:
         if not m:
             continue
         said = m.group(1)
+        if _NEGATIVE_CONTEXT.search(said):
+            continue
         says_cn_only = bool(re.search(r"仅\s*A\s*股|中国内地|沪深", said))
         if says_cn_only and any(x in declared for x in ("hk", "us")):
             hits.append({
@@ -247,7 +251,19 @@ def collect(domains_dir: Path) -> dict[str, Any]:
             findings.extend(_scan_market_param(doc.get("id", ""), fn, markets))
             findings.extend(_scan_cn_only_claims(name, markets, texts))
             findings.extend(_scan_hkus_claims(name, markets, texts))
-        # 域级 markets 应等于子函数 markets 并集；超出并集需有显式组合面/门面说明
+            # 函数覆盖不得超出域声明：错市场声明会让调用真发请求或被误拦。
+            missing_domain = [m for m in markets if m not in d_markets]
+            if missing_domain:
+                findings.append({
+                    "level": "ERROR",
+                    "domain": doc.get("id"),
+                    "function": name,
+                    "markets": markets,
+                    "path": "markets",
+                    "reason": f"函数 markets 含 {missing_domain}，但域 markets={d_markets} 未声明",
+                    "text": str(fn.get("cn") or "")[:160],
+                })
+        # 域级 markets 应等于子函数 markets 并集；域超出并集需有显式组合面/门面说明
         extra = [m for m in d_markets if m not in fn_union]
         if extra and fn_union:
             blob = " ".join(str(x) for x in (

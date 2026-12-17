@@ -26,6 +26,9 @@ REPO = Path(__file__).resolve().parents[1]
 SAMPLES = json.loads((REPO / "docs" / "api_pack_samples.json").read_text(encoding="utf-8"))
 FIELDS = json.loads((REPO / "docs" / "fields.json").read_text(encoding="utf-8"))
 
+from wmshare.api import FRIENDLY_INDEX  # noqa: E402
+from wmshare.contract import ROW_TABLE_KEYS  # noqa: E402
+
 ASC_CONTRACT_NS = frozenset({
     "kline", "moneyflow", "valuation", "index", "macro",
     "margin", "cbond", "indicator",
@@ -52,37 +55,73 @@ TYPE_MISMATCH_DEBT: frozenset[tuple[str, str]] = frozenset()
 ENVELOPE_FAIL_DEBT: frozenset[str] = frozenset()
 
 
+def _friendly_to_catalog() -> dict[str, str]:
+    """样本 key（friendly 面）→ fields.json 函数 key（catalog 面）。
+
+    此前 122/294 样本因 `kline.bars` vs `kline.query_bars`、`dividend.rating`
+    vs `income.rating_rows` 这类双命名而静默跳过类型/ranges 对拍。
+    """
+    out: dict[str, str] = {}
+    for _cat, ns, method, _cn, underlying in FRIENDLY_INDEX:
+        m = re.fullmatch(r"([a-z][a-z0-9_]*\.[A-Za-z0-9_]+)(?:\[.*\])?", underlying or "")
+        if m:
+            out[f"{ns}.{method}"] = m.group(1)
+    return out
+
+
+FN_KEY_MAP = _friendly_to_catalog()
+
+
+def _contract_for(key: str, contracts: dict[str, Any]) -> Any:
+    return contracts.get(FN_KEY_MAP.get(key, key), contracts.get(key))
+
+
 def _field_contracts() -> tuple[dict[str, dict[str, list[float]]], dict[str, dict[str, str]]]:
     ranges_by_fn: dict[str, dict[str, list[float]]] = {}
     types_by_fn: dict[str, dict[str, str]] = {}
+
+    def _walk(fn_name: str, fields: list[dict[str, Any]] | None) -> None:
+        for f in fields or []:
+            rng = f.get("range")
+            if isinstance(rng, list) and len(rng) == 2:
+                ranges_by_fn.setdefault(fn_name, {})[f["name"]] = rng
+            if f.get("type"):
+                types_by_fn.setdefault(fn_name, {})[f["name"]] = str(f["type"])
+            _walk(fn_name, f.get("fields") or [])
+
     for domain in FIELDS.get("domains") or []:
         for fn in domain.get("functions") or []:
-            r_map: dict[str, list[float]] = {}
-            t_map: dict[str, str] = {}
-            for f in fn.get("fields") or []:
-                rng = f.get("range")
-                if isinstance(rng, list) and len(rng) == 2:
-                    r_map[f["name"]] = rng
-                if f.get("type"):
-                    t_map[f["name"]] = str(f["type"])
-            if r_map:
-                ranges_by_fn[fn["name"]] = r_map
-            if t_map:
-                types_by_fn[fn["name"]] = t_map
+            _walk(fn["name"], fn.get("fields") or [])
     return ranges_by_fn, types_by_fn
 
 
 def _extract_rows(result: Any) -> list[dict[str, Any]] | None:
     if isinstance(result, list) and result and all(isinstance(r, dict) for r in result):
         return result
+    if not isinstance(result, dict):
+        return None
     if (
-        isinstance(result, dict)
-        and isinstance(result.get("data"), list)
+        isinstance(result.get("data"), list)
         and result["data"]
         and all(isinstance(r, dict) for r in result["data"])
     ):
         return result["data"]
-    return None
+
+    def _find(node: Any) -> list[dict[str, Any]] | None:
+        if not isinstance(node, dict):
+            return None
+        for key in ROW_TABLE_KEYS:
+            value = node.get(key)
+            if isinstance(value, list) and value \
+                    and all(isinstance(r, dict) for r in value):
+                return value
+            if isinstance(value, dict):
+                found = _find(value)
+                if found is not None:
+                    return found
+        return None
+
+    return _find(result)
 
 
 def _is_empty_cell(val: Any) -> bool:
@@ -160,6 +199,18 @@ def test_no_new_wide_sparse_mega_union_tables():
     )
 
 
+def test_sample_contract_join_coverage_does_not_regress():
+    """样本 key 必须能经 friendly→catalog 映射进入类型/ranges 对拍（只增不减）。"""
+    ranges_by_fn, types_by_fn = _field_contracts()
+    items = _sample_items()
+    mapped = sum(
+        1 for key, _res in items
+        if _contract_for(key, ranges_by_fn) or _contract_for(key, types_by_fn)
+    )
+    assert len(FN_KEY_MAP) >= 250, f"friendly→catalog 映射缩水：{len(FN_KEY_MAP)}"
+    assert mapped >= 200, f"样本契约对拍覆盖缩水：{mapped}"
+
+
 def test_sample_runtime_types_match_declared_field_types():
     """实拍样本非空值类型必须与 fields.json 声明的 type 一致（存量债走精确棘轮）。"""
     _, types_by_fn = _field_contracts()
@@ -167,7 +218,7 @@ def test_sample_runtime_types_match_declared_field_types():
     details: dict[tuple[str, str], str] = {}
     for key, res in _sample_items():
         rows = _extract_rows(res)
-        tmap = types_by_fn.get(key)
+        tmap = _contract_for(key, types_by_fn)
         if not rows or not tmap:
             continue
         for fname, decl in tmap.items():
@@ -214,7 +265,7 @@ def test_sample_numeric_values_within_declared_ranges():
     violations: list[str] = []
     for key, res in _sample_items():
         rows = _extract_rows(res)
-        rmap = ranges_by_fn.get(key)
+        rmap = _contract_for(key, ranges_by_fn)
         if not rows or not rmap:
             continue
         for fname, (lo, hi) in rmap.items():

@@ -131,7 +131,9 @@
 | **组合 / 面板 / 诊断面**（`COMPOSITE_METHODS`） | 统一信封 `{"ok": bool, "as_of": str, "data": Any, "meta": dict}`（失败时 `data={}`）；MCP 线协议同形对齐 `{"ok", "as_of", "meta", "links", "data"?, "error"?}` | `ok=True` 配空容器 + `meta` 说明，或缓存冷态显式 `MEMO_MISS` | 不受 `_fields` 投影裁剪 |
 | **单实体快照 / 标量查询** | `dict` / 标量（`int`/`float`/`str`/`bool`） | `None`（绝不伪装成 `0` 或空壳 dict） | `_raw=True` 返回原始对象 |
 
-> **信封内载荷类型**：统一信封顶层恒为 dict（`ok/as_of/data/meta` 保持）；信封内**行表/长表**字段（`data`、`data.rows`、`data.series`、`data.points`、`data.deals`/`data.quotes` 等）统一为 `pandas.DataFrame`（`_out()` 收口）；结构化嵌套载荷（如评分 `score`、月度序列 `monthly`、事件/持仓明细对象）维持 `dict`/`list[dict]`，但必须在 docstring/API 文档明示类型，不得让调用方猜。
+> **信封内载荷类型**：统一信封顶层恒为 dict（`ok/as_of/data/meta` 保持）；信封内**行表/长表**字段（`data`、`data.rows`、`data.series`、`data.points`、`data.deals`、`data.items`、`data.holdings` 等）统一为 `pandas.DataFrame`（`_out()`/`finalize_surface()` 收口）；`data.quotes`、评分 `score`、月度序列 `monthly`、事件/持仓明细对象等映射/结构化载荷维持 `dict`/`list[dict]`，但必须在 docstring/API 文档明示类型，不得让调用方猜。
+>
+> **DataFrame 兼容边界**：DataFrame 由 `wmshare.contract.CompatDataFrame` 承接，常用旧行访问 `rows[0]` / `rows[-1]` / `rows[0]["field"]` 继续可用，且 `isinstance(x, pandas.DataFrame)` 与 pandas API 不变；列表遍历、拼接、整体相等和直接 `json.dumps` 不伪装——迁移到 `.to_dict("records")`、`.iloc` 或 SDK/MCP/CLI 的 wire 序列化。生成层/旧接口已是 raw `list`/MAP 的面显式标 `legacy_shape`，不改型；新增信封/行表面必须在 `wmshare.contract.SURFACES` 登记路径契约，消费层（MCP/CLI/export）使用同一 `ROW_TABLE_KEYS` 解包。
 
 #### 空值、方向与 Schema 契约
 

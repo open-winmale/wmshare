@@ -1,5 +1,5 @@
 id: market.intl
-version: 1.8.0
+version: 1.9.0
 cn: 港美股披露
 kind: raw
 category: reference
@@ -310,8 +310,8 @@ functions:
                 - {name: issuer, type: string, cn: 发行人}
                 - {name: symbol, type: string, cn: 股票代码}
                 - {name: shares, type: float64, cn: 持股数（股）}
-                # value（申报市值，美元）裸名待 5.0 改 canonical，本批不新增 allowlist。
-                - {name: weight, type: float64, cn: 组合权重（小数）}
+                # 上游 weight 是字符串小数（"0.249514"）；5.0 再评估 canonical 数值化。
+                - {name: weight, type: string, cn: 组合权重（字符串小数）}
                 - {name: put_call, type: string, cn: 期权方向（put/call）}
                 - {name: share_type, type: string, cn: 股份类型}
           - name: changes

@@ -66,6 +66,19 @@ _US_INDEX_ALIASES = frozenset({
 # （Au99.99 / Au(T+D)）、futures 是合约码（IF2401 / global.CL）、cbond 是
 # 债券码（字母占位不构成美股）。
 ALPHA_MARKET_EXCLUDE = frozenset({"macro", "gold", "futures", "cbond"})
+# 这些域的代码大小写敏感，归一时必须原样保留（gold: Au99.99 / Au(T+D)）。
+RAW_SYMBOL_NAMESPACES = frozenset({"gold"})
+# 这些域的 code 参数不是证券代码（macro: $CPI/$GDP…）。
+NON_SECURITY_CODE_NAMESPACES = frozenset({"macro"})
+
+
+def is_selector_symbol(value: str) -> bool:
+    """是否为服务端选择器键（index.*/industry.*/*.index/非 ASCII 名称），不是证券码。"""
+    low = str(value or "").strip().lower()
+    if not low:
+        return False
+    return (low.startswith(("index.", "industry."))
+            or low.endswith(".index") or not low.isascii())
 
 
 def normalize_market(value: str | None, *, default: str = "cn") -> str:
@@ -215,12 +228,15 @@ def resolve_symbol(
             else:
                 market, source = session, "session"
 
-    symbol = _normalize_code(raw_s, market=market, catalog=catalog)
+    symbol = _normalize_code(raw_s, market=market, catalog=catalog, namespace=namespace)
     return SymbolResolution(symbol=symbol, market=market, source=source)
 
 
-def _normalize_code(raw: str, *, market: str, catalog: "Catalog | None") -> str:
+def _normalize_code(raw: str, *, market: str, catalog: "Catalog | None",
+                    namespace: str | None = None) -> str:
     s = raw.strip()
+    if namespace and str(namespace).split(".", 1)[0] in RAW_SYMBOL_NAMESPACES:
+        return s
     if s.lower() == "000300.index":
         return "399300.INDEX"
     idx = cn_index_code(s)
@@ -251,6 +267,11 @@ def _normalize_code(raw: str, *, market: str, catalog: "Catalog | None") -> str:
 def normalize_symbol(symbol: str, *, market: str | None = None,
                      catalog: "Catalog | None" = None) -> str:
     """三市场对称标的代码归一（兼容入口；市场解析由 resolve_symbol 统一）。"""
+    if catalog is None:
+        # 公开便捷入口没有显式目录时也必须确认美股别名，避免 BRK.B/AAPL.O
+        # 与 SDK/MCP/CLI 行为分叉；load() 进程内缓存，零网络。
+        from wmshare.catalog import load as _load_catalog
+        catalog = _load_catalog()
     if market is not None:
         res = resolve_symbol(symbol, explicit_market=market, session_market="cn",
                              catalog=catalog)

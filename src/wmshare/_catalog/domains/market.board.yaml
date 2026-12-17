@@ -1,5 +1,5 @@
 id: market.board
-version: 1.4.1
+version: 1.5.0
 cn: 板块资金流
 kind: raw
 category: market
@@ -430,48 +430,54 @@ functions:
       total: [0, 1.0e+6]
       pages: [0, 1.0e+6]
     returns:
-      desc: MAP · 分页信封（ok/as_of/total/page/size/pages/rows；rows 为当页个股行表）
+      desc: MAP · 统一信封（ok/as_of/data/meta；data 含分页指标与 rows 行表 DataFrame）
       shape:
         kind: object
-        cn: 新高/新低分页信封（20/60/90/240 日窗口）
+        cn: 新高/新低统一信封（20/60/90/240 日窗口）
         fields:
           - {name: ok, type: bool, cn: 是否成功}
-          - {name: indicator, type: string, cn: 指标 hi20/lo20/hi60/lo60/hi90/lo90/hi240/lo240}
-          - {name: window, type: string, cn: 窗口 20d/60d/90d/240d}
-          - {name: direction, type: string, cn: 方向 high/low}
-          - {name: total, type: int, cn: 命中家数（上限 7000）}
-          - {name: page, type: int, cn: 页码}
-          - {name: size, type: int, cn: 每页行数}
-          - {name: pages, type: int, cn: 总页数}
-          - {name: sort, type: string, cn: 排序列（range_position/pct_chg/amount/total_mv/turnover_rate）}
-          - {name: desc, type: bool, cn: 排序方向}
           - {name: as_of, type: string, cn: 行情交易日 YYYY-MM-DD（空=未取到）}
-          - name: rows
-            type: array
-            cn: 当页数据行（≤size 条；行字段见下）
-            items:
-              kind: object
-              cn: 个股行
-              fields:
-                - {name: symbol, type: string, cn: 证券代码（6 位）}
-                - {name: name, type: string, cn: 证券简称}
-                - {name: industry, type: string, cn: 申万一级行业名}
-                - {name: board, type: string, cn: 上市板块（交易所原文）}
-                - {name: is_st, type: bool, cn: 是否 ST（exclude_st=true 时已剔除）}
-                - {name: last_price, type: float64, cn: 最新价（元；盘中实时、收盘后=当日收盘）, optional: true}
-                - {name: open, type: float64, cn: 最新交易日开盘价（元）, optional: true}
-                - {name: high, type: float64, cn: 最新交易日最高价（元）, optional: true}
-                - {name: low, type: float64, cn: 最新交易日最低价（元）, optional: true}
-                - {name: pct_chg, type: float64, cn: 涨跌幅（小数，0.05=+5%）, optional: true}
-                - {name: amount, type: float64, cn: 成交额（元）, optional: true}
-                - {name: turnover_rate, type: float64, cn: 换手率（小数，0.02=2%）, optional: true}
-                - {name: total_mv, type: float64, cn: 总市值（元）, optional: true}
-                - {name: float_mv, type: float64, cn: 流通市值（元）, optional: true}
-                - {name: window_days, type: int, cn: 统计窗口交易日数（20/60/90/240）, optional: true}
-                - {name: window_high, type: float64, cn: 窗口最高价（元，前复权日K盘中最高价；截至 as_of，与 range_position 同源同锚）, optional: true}
-                - {name: window_low, type: float64, cn: 窗口最低价（元，前复权日K盘中最低价；截至 as_of，与 range_position 同源同锚）, optional: true}
-                - {name: pct_to_high, type: float64, cn: 距窗口最高价（小数，=last_price/window_high−1；最新价创窗口新高时为正）, optional: true}
-                - {name: range_position, type: float64, cn: 收盘价在窗口区间的位置（0–1；≥0.99 新高/≤0.01 新低）, optional: true}
+          - name: data
+            type: object
+            cn: 分页载荷
+            fields:
+              - {name: indicator, type: string, cn: 指标 hi20/lo20/hi60/lo60/hi90/lo90/hi240/lo240}
+              - {name: window, type: string, cn: 窗口 20d/60d/90d/240d}
+              - {name: direction, type: string, cn: 方向 high/low}
+              - {name: total, type: int, cn: 命中家数（上限 7000）}
+              - {name: page, type: int, cn: 页码}
+              - {name: size, type: int, cn: 每页行数}
+              - {name: pages, type: int, cn: 总页数}
+              - {name: sort, type: string, cn: 排序列（range_position/pct_chg/amount/total_mv/turnover_rate）}
+              - {name: desc, type: bool, cn: 排序方向}
+              - name: rows
+                type: array
+                runtime: dataframe
+                cn: 当页数据行 DataFrame（≤size 条；行字段见下）
+                items:
+                  kind: object
+                  cn: 个股行
+                  fields:
+                    - {name: symbol, type: string, cn: 证券代码（6 位）}
+                    - {name: name, type: string, cn: 证券简称}
+                    - {name: industry, type: string, cn: 申万一级行业名}
+                    - {name: board, type: string, cn: 上市板块（交易所原文）}
+                    - {name: is_st, type: bool, cn: 是否 ST（exclude_st=true 时已剔除）}
+                    - {name: last_price, type: float64, cn: 最新价（元；盘中实时、收盘后=当日收盘）, optional: true}
+                    - {name: open, type: float64, cn: 最新交易日开盘价（元）, optional: true}
+                    - {name: high, type: float64, cn: 最新交易日最高价（元）, optional: true}
+                    - {name: low, type: float64, cn: 最新交易日最低价（元）, optional: true}
+                    - {name: pct_chg, type: float64, cn: 涨跌幅（小数，0.05=+5%）, optional: true}
+                    - {name: amount, type: float64, cn: 成交额（元）, optional: true}
+                    - {name: turnover_rate, type: float64, cn: 换手率（小数，0.02=2%）, optional: true}
+                    - {name: total_mv, type: float64, cn: 总市值（元）, optional: true}
+                    - {name: float_mv, type: float64, cn: 流通市值（元）, optional: true}
+                    - {name: window_days, type: int, cn: 统计窗口交易日数（20/60/90/240）, optional: true}
+                    - {name: window_high, type: float64, cn: 窗口最高价（元，前复权日K盘中最高价；截至 as_of，与 range_position 同源同锚）, optional: true}
+                    - {name: window_low, type: float64, cn: 窗口最低价（元，前复权日K盘中最低价；截至 as_of，与 range_position 同源同锚）, optional: true}
+                    - {name: pct_to_high, type: float64, cn: 距窗口最高价（小数，=last_price/window_high−1；最新价创窗口新高时为正）, optional: true}
+                    - {name: range_position, type: float64, cn: 收盘价在窗口区间的位置（0–1；≥0.99 新高/≤0.01 新低）, optional: true}
+          - {name: meta, type: object, cn: 请求/新鲜度元数据（如 freshness=eod）}
     example: 'board.highlow("hi60", 1, 20, "range_position", true)'
     notes:
       - 口径：range_position=（最近交易日收盘价−窗口盘中最低价）/（窗口盘中最高价−窗口盘中最低价）∈[0,1]（N∈20/60/90/240；前复权日K**盘中价**口径、截至 as_of，非收盘价极值），≥0.99 即新高、≤0.01 即新低（与市场广度 hi60/lo60 家数同口径，**不是盘中突破**）；window_high/low 已随行返回（区间内前复权日K盘中最高/最低价，截至 as_of，与 range_position 同源同锚；最新价创窗口新高时 pct_to_high>0），无需另查；分红股的极值随逐 bar 历史复权因子、比统一前复权约低 1%（包口径更保守，同源自洽）

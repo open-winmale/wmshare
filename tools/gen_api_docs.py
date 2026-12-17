@@ -488,7 +488,9 @@ def interface_block(ns: str, method: str, cn: str, underlying: str,
                             f"| {esc(field_cn(f)) or '—'} |")
             else:
                 rows.append(f"| {label} | {t} | {esc(field_cn(f)) or '—'} |")
-            if depth < 2:
+            if depth < 1:
+                # API.md 只展开一层行字段；对象二级字段由 fields.json/api_pack
+                # 机器合同承载，避免 llms-full 直读面的字段表膨胀破预算。
                 for c in _child_fields(f):
                     rows.extend(_md_rows(c, depth + 1))
             return rows
@@ -1087,6 +1089,24 @@ def _shape_fields(name: str) -> list[dict]:
     return out
 
 
+def _apply_flat_metadata(fields: list[dict], units: dict, ranges: dict) -> None:
+    """把顶层 units/ranges 应用到递归字段树（同名唯一时命中）。"""
+
+    def _walk(rows: list[dict]) -> None:
+        for row in rows:
+            name = row.get("name")
+            if name in units:
+                tok = units[name]
+                row["unit"] = UNIT_CN.get(tok, tok)
+            if name in ranges:
+                rng = ranges[name]
+                if isinstance(rng, (list, tuple)) and len(rng) == 2:
+                    row["range"] = [rng[0], rng[1]]
+            _walk(row.get("fields") or [])
+
+    _walk(fields)
+
+
 def build_fields_json() -> str:
     """机器可读字段字典：**公开**目录函数 × 返回字段/单位/守护范围。
 
@@ -1110,8 +1130,10 @@ def build_fields_json() -> str:
                 # tests/test_internal_ns_visibility 会扫 docs/ 全部文件。
                 continue
             units = fn.get("units") or {}
+            field_units = fn.get("field_units") or {}
             ranges = fn.get("ranges") or {}
             fields = _shape_fields(name)
+            _apply_flat_metadata(fields, _unit_sources(fn), ranges)
             for f in fields:
                 if f["name"] in units:
                     tok = units[f["name"]]
@@ -1126,6 +1148,7 @@ def build_fields_json() -> str:
                 "layer": fn.get("layer") or "",
                 "internal": bool(fn.get("internal")),
                 "units": units,
+                "field_units": field_units,
                 "ranges": ranges,
                 "checks": fn.get("checks") or [],
                 "fields": fields,
@@ -1593,13 +1616,22 @@ _KIND_PREFIX = {"ARR": "array", "MAP": "object", "标量": "scalar", "数值": "
 
 
 def _child_fields(f: dict) -> list[dict]:
-    """数组字段的嵌套行字段（yaml field.items.fields）——多行返回（rows/items/bars…）
-    的字段说明在此，历史上被生成器整体丢弃（只平铺顶层）。
+    """嵌套字段：数组行字段（items.fields）与对象子字段（fields）。
+
+    两者此前只取前者，导致 `rows[].score.total`、`items[].score`、
+    `current.pe/pb/dv` 这类对象嵌套字段整体从 api_pack/fields.json 消失。
     """
+    out: list[dict] = []
     items = f.get("items")
-    if not isinstance(items, dict):
-        return []
-    return [c for c in (items.get("fields") or []) if isinstance(c, dict) and c.get("name")]
+    if isinstance(items, dict):
+        out.extend(items.get("fields") or [])
+    out.extend(f.get("fields") or [])
+    return [c for c in out if isinstance(c, dict) and c.get("name")]
+
+
+def _unit_sources(fn: dict) -> dict:
+    """展示单位 + 运行时换算单位合并视图（换算声明优先）。"""
+    return {**(fn.get("field_units") or {}), **(fn.get("units") or {})}
 
 
 def _nested_field_rows(f: dict, units: dict, depth: int = 0) -> list[dict]:
@@ -1638,7 +1670,7 @@ def _pack_fields(fn: dict, fn_key: str) -> list[dict]:
         sh = {}
     items = sh.get("items") if isinstance(sh.get("items"), dict) else sh
     fields = [f for f in (items or {}).get("fields") or [] if f.get("name")]
-    units = fn.get("units") or {}
+    units = _unit_sources(fn)
     out = []
     for f in fields:
         tok = units.get(f["name"])

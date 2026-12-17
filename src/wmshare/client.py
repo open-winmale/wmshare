@@ -63,8 +63,11 @@ from wmshare.errors import (
 )
 from wmshare.symbols import (  # noqa: F401
     ALPHA_MARKET_EXCLUDE,
+    NON_SECURITY_CODE_NAMESPACES,
+    RAW_SYMBOL_NAMESPACES,
     SymbolResolution,
     infer_symbol_market,
+    is_selector_symbol,
     normalize_market,
     normalize_symbol,
     resolve_symbol,
@@ -297,23 +300,16 @@ def estimate_cost(name: str, params: dict[str, Any] | None = None, *,
 
 
 def _to_dataframe(result: Any) -> Any:
-    try:
-        import pandas as pd
-    except ImportError as e:  # pragma: no cover
-        raise UsageError(
-            "DataFrame 返回需要 pandas：pip install pandas", code="pandas") from e
-    if isinstance(result, list):
-        return pd.DataFrame(result)
-    if isinstance(result, dict):
-        return pd.DataFrame([result])
-    raise UsageError(f"结果类型 {type(result).__name__} 无法转 DataFrame", code="dataframe")
+    from wmshare.contract import dataframe_from_records
+    return dataframe_from_records(result)
 
 
 def to_output_frame(value: Any) -> Any:
     """2.0 门面返回形态收口：行数组（list[dict]）默认转 DataFrame，其余原样。
 
     这是「查询/序列类默认 DataFrame」规范的唯一收口点：
-      - list[dict] → DataFrame（列序与行序由门面保证：标识列在前、时间升序）
+      - list[dict] → 兼容 DataFrame（列序与行序由门面保证：标识列在前、时间升序；
+        整数行访问 ``rows[0]`` 兼容旧 list 用法，pandas API 完整保留）
       - dict（MAP/信封）、标量、None → 原样
       - BatchResult 容器 → 原样，仅把 results 里的行数组逐标的转 DF
     两层契约：门面（``cli.ns.method``）给 DataFrame/dict/信封；底层
@@ -989,6 +985,11 @@ class Client:
         else:
             mk = normalize_market(market or self.market or "cn")
             anchor = DEFAULT_SYMBOLS.get(mk, "600519")
+        return self._eval_request(lines, anchor=anchor, mk=mk, args=args, mode=mode)
+
+    def _eval_request(self, lines: list[str], *, anchor: str, mk: str,
+                      args: dict | None = None, mode: str = "call") -> dict:
+        """已解析锚点的 eval 请求本体（call 使用 canonical 锚点，避免二次误判）。"""
         body: dict[str, Any] = {
             "symbol": anchor,
             "xs_lines": lines,
@@ -1033,6 +1034,11 @@ class Client:
         self._consume_metering(doc)
         self._consume_upgrade_hint(resp)
         return doc
+
+    def _eval_result_with_anchor(self, xs: list[str], *, anchor: str, mk: str) -> Any:
+        doc = self._eval_request(xs, anchor=anchor, mk=mk)
+        data = doc.get("data") or {}
+        return data.get("result")
 
     def _consume_upgrade_hint(self, resp: requests.Response) -> None:
         """读取服务端版本提示头 X-WM-SDK-Upgrade，本进程内每族只提示一次。
@@ -1226,15 +1232,9 @@ class Client:
     # 与 sym/stk 同义，同样归一代码写法。
     SYMBOL_PARAMS = ("sym", "symbol", "stk", "stock_code", "code")
     BATCH_SYMBOL_PARAMS = ("sym", "symbol", "stk", "code")
-    # 大小写敏感、不能做裸码归一的域（2026-11-25 实测踩过）：
-    # gold 的品种码形如 Au99.99 / Au(T+D)，而 V2 存储键同名大小写敏感；
-    # normalize_symbol 会把它拼上 .SGE 再转大写（AU99.99.SGE），查不到任何行。
-    # 这些域的 code 原样下发，归一由脚本侧 gold.norm_code 负责（只剥前后缀）。
-    RAW_SYMBOL_NAMESPACES = frozenset({"gold"})
-    # 这些域的参数名叫 code，但它不是证券代码，不能拿来当游标/路由市场：
-    # macro 的 code 是宏观指标码（$PMI / PMI），恰好与美股代码 PMI 同名时
-    # 会被送去美股注册表 → 400 MARKET_MISMATCH，或把 CN PMI 查成美股空序列。
-    NON_SECURITY_CODE_NAMESPACES = frozenset({"macro"})
+    # 领域例外统一在 wmshare.symbols（此处保留类属性别名，兼容既有引用）。
+    RAW_SYMBOL_NAMESPACES = RAW_SYMBOL_NAMESPACES
+    NON_SECURITY_CODE_NAMESPACES = NON_SECURITY_CODE_NAMESPACES
     # 通用别名 → 函数实际参数名：用户按目录习惯写 symbol= / sym= 时自动落到该
     # 函数的真实标的名（cbond.of_stock 叫 stk、cbond.call_hits 叫 code）。
     SYMBOL_ALIASES = ("symbol", "sym")
@@ -1445,13 +1445,52 @@ class Client:
                 return self.call_batch(name, syms, _raw=_raw,
                                        _units=_units, _fields=_fields, **rest)
         sym_value = None
+        ns = name.split(".", 1)[0]
+        # 数组型标的参数（syms/symbols/cal_codes/snapshot codes）同样参与
+        # 市场推断与同市场校验；此前只扫单值参数导致 daily_basic_multi 等
+        # 锚点落在会话默认标的、跨市场数组混批无拦截。
+        array_sym_names = [
+            p["name"] for p in params
+            if p["name"] in ("syms", "symbols", "cal_codes")
+            or (name == "kline.snapshot_batch" and p["name"] == "codes")
+        ]
         for p in params:
             if (self._is_symbol_param(name, p) and p["name"] in kwargs
+                    and not isinstance(kwargs[p["name"]], (list, tuple))
                     and str(kwargs[p["name"]] or "").strip()):
                 sym_value = str(kwargs[p["name"]])
                 break
+        for pname in array_sym_names:
+            val = kwargs.get(pname)
+            if isinstance(val, (list, tuple)) and val:
+                # 选择器键不作为求值锚点/市场推断依据；锚点仍用会话默认，
+                # 逐子树单位换算由返回容器 key 判定（batch_live 混合容器契约）。
+                first = next((str(x) for x in val
+                              if isinstance(x, str) and x.strip()
+                              and not is_selector_symbol(x)), None)
+                if first is not None:
+                    sym_value = first
+                break
         mkt = self._resolve_call_market(name, sym_value, kwargs)
-        ns = name.split(".", 1)[0]
+        # 数组标的统一归一（保留 raw-symbol 域的原始大小写）。
+        for pname in array_sym_names:
+            val = kwargs.get(pname)
+            if isinstance(val, (list, tuple)):
+                canon = []
+                for x in val:
+                    if not (isinstance(x, str) and x.strip()):
+                        canon.append(x)
+                        continue
+                    # 选择器键（index.hs300 / industry.S48 / *.index / 中文名）
+                    # 是服务端键，不是证券码；保持原样交服务端归一。
+                    if is_selector_symbol(x):
+                        canon.append(x)
+                    else:
+                        canon.append(self._resolve_symbol(
+                            x, market=mkt, namespace=ns).symbol)
+                kwargs[pname] = canon
+                if len([x for x in canon if isinstance(x, str) and x]) > 1:
+                    self._assert_same_market(name, [str(x) for x in canon if isinstance(x, str)])
         # 先解析 market 再构造 XS：标的一体化归一后的 canonical 代码同时进入
         # xs_lines 与 body.symbol/锚点（CN 会话 BRK.B/AAPL.O 不再原样下发）。
         call_line = self._build_call_line(name, params, kwargs, market=mkt)
@@ -1463,7 +1502,10 @@ class Client:
         xs = self._require_lines(name) + lines
         symbol = DEFAULT_SYMBOLS.get(str(self.market or "cn").lower(), "600519")
         if sym_value is not None:
-            symbol = self._canon_symbol(sym_value, market=mkt, namespace=ns)
+            if ns in RAW_SYMBOL_NAMESPACES:
+                symbol = str(sym_value).strip()
+            else:
+                symbol = self._canon_symbol(sym_value, market=mkt, namespace=ns)
         # 目录单一源市场守卫（0 EC Fail-Fast）：
         # - internal L1 辅助函数无市场绑定，跳过；
         # - 无标的参数且未显式传 market= 时（如 intl.holdings13f_roster/filing_forms），
@@ -1484,17 +1526,40 @@ class Client:
                 return self._empty_unsupported_market(
                     name, fn, allowed_markets, effective_market,
                     sym_value or symbol)
+        else:
+            effective_market = normalize_market(mkt or self.market)
         if mkt is not None and sym_value is None:
             # 无标的参数时锚点跟随本次解析市场
             symbol = DEFAULT_SYMBOLS.get(mkt, symbol)
-        result = self.eval_result(xs, symbol=symbol, market=mkt)
+        result = self._eval_result_with_anchor(
+            xs, anchor=symbol, mk=effective_market)
         if not _raw and _units == "base":
             # 单位换算跟随本次解析市场（会话 cn + 港/美股标的推断出 hk/us 时，
             # 手→股等 cn 专属换算不得套用到原生为股/份的他市场数据行）；
             # mkt=None 时回落会话默认，行为与 4.8 一致。
             result = apply_units(result, fn, fname=name, validate=self._validate,
-                                 market=mkt or self.market, symbol=symbol)
+                                 market=effective_market, symbol=symbol)
         return project_fields(result, _fields, fname=name)
+
+    def _canon_batch_symbols(self, name: str, symbols: Any,
+                             kwargs: dict[str, Any]) -> list[str]:
+        """批量标的统一走单一解析器；namespace/显式 market 不再在批量口丢失。
+
+        gold 等 raw-symbol 域保留原始大小写；``market=`` 显式给定时按该市场
+        归一，且批量市场校验/eval 锚点跟随同一市场，而不是落回会话默认。
+        """
+        ns = name.split(".", 1)[0]
+        explicit = kwargs.get("market")
+        mk = normalize_market(explicit) \
+            if isinstance(explicit, str) and explicit.strip() else None
+        canon = []
+        for value in symbols:
+            if ns in RAW_SYMBOL_NAMESPACES:
+                canon.append(str(value).strip())
+            else:
+                canon.append(self._resolve_symbol(
+                    str(value), market=mk, namespace=ns).symbol)
+        return list(dict.fromkeys(canon))
 
     def _call_native_batch(self, name: str, syms: list[str], *, _raw: bool = False,
                            _units: str = "base", _fields: Any = None,
@@ -1514,10 +1579,13 @@ class Client:
         if arr_param is None:
             raise UsageError(f"{impl}: 批量原生实现缺少数组参数", code="params")
         # 与 call_batch 同口径：归一 + 去重（保持首现顺序）；跨市场混批同拒。
-        syms = list(dict.fromkeys(self._canon_symbol(s) for s in syms))
+        explicit = kwargs.get("market")
+        batch_mk = normalize_market(explicit) \
+            if isinstance(explicit, str) and explicit.strip() else None
+        syms = self._canon_batch_symbols(name, syms, kwargs)
         if not syms:
             return BatchResult(requested=0)
-        self._assert_same_market(name, syms)
+        self._assert_same_market(name, syms, market=batch_mk)
         # 准全市场清单走空参捷径：服务端全市场扫描 + 客户端过滤，
         # 省掉数千元素数组字面量的求值计费（实测 5,693 票 ≈11 万 EC）。
         # 捷径语义 = 服务端「非停牌全市场」，停牌/ETF/无效票静默缺席。
@@ -1527,7 +1595,8 @@ class Client:
         adapted = adapter(raw, syms, name, allow_missing=shortcut)
         if not _raw and _units == "base":
             adapted = apply_units(adapted, self._resolve_function(name), fname=name,
-                                  validate=self._validate, market=self.market,
+                                  validate=self._validate,
+                                  market=batch_mk or self.market,
                                   symbol=syms[0])
         missing = [s for s in syms if s not in adapted]
         result = BatchResult(results=adapted, requests=1, requested=len(syms),
@@ -1563,11 +1632,14 @@ class Client:
         if sym_param in kwargs:
             raise UsageError(f"{name}: 批量调用请用 symbols 指定标的，不要在 kwargs 传 {sym_param}",
                              code="params")
-        syms = list(dict.fromkeys(self._canon_symbol(s) for s in symbols))
+        explicit = kwargs.get("market")
+        batch_mk = normalize_market(explicit) \
+            if isinstance(explicit, str) and explicit.strip() else None
+        syms = self._canon_batch_symbols(name, symbols, kwargs)
         if not syms:
             return BatchResult()
         requested = len(syms)
-        self._assert_same_market(name, syms)
+        self._assert_same_market(name, syms, market=batch_mk)
         # 批量原生路由（raise 模式）：单次 eval 调批量实现，EC 按量而非 N×单票放大。
         # 置于 max_limit 检查之前——原生路径单次 eval 可承载全市场清单，不受拼接 500 上限。
         route = BATCH_NATIVE_ROUTES.get(name)
@@ -1613,11 +1685,13 @@ class Client:
                 stacklevel=3)
         pairs = []
         for s in syms:
-            line = self._build_call_line(name, params, kwargs, sym_override=s, sym_param=sym_param)
+            line = self._build_call_line(name, params, kwargs, sym_override=s,
+                                         sym_param=sym_param, market=batch_mk)
             pairs.append(f'{_xs_literal(s)}: {normalizer}({line})' if normalizer and not _raw
                          else f"{_xs_literal(s)}: {line}")
         xs = self._require_lines(name) + [f"return {{{', '.join(pairs)}}}"]
-        result = self.eval_result(xs, symbol=syms[0])
+        result = self._eval_result_with_anchor(
+            xs, anchor=syms[0], mk=normalize_market(batch_mk or self.market))
         if not isinstance(result, dict):
             raise ApiError(f"{name}: 批量返回不是 MAP（{type(result).__name__}）", code="batch")
         missing = [sym for sym in syms if sym not in result]
@@ -1630,15 +1704,16 @@ class Client:
         if not _raw and _units == "base":
             for s, v in result.items():
                 result[s] = apply_units(v, fn, fname=name, validate=self._validate,
-                                        market=self.market, symbol=s)
+                                        market=batch_mk or self.market, symbol=s)
         # raise 模式把 N 个标的压进一次 eval：1 次请求
         out = BatchResult(results=result, requests=1, requested=requested,
                           ec_cost=self.last_ec_cost or 0)
         return _project_batch(out, _fields, fname=name)
 
     # ---- 分批执行器（批量绕开 429 的正式入口） ----
-    def _assert_same_market(self, name: str, syms: list[str]) -> None:
-        """批量代码必须同属客户端市场——跨市场混批会取到错误数据。
+    def _assert_same_market(self, name: str, syms: list[str],
+                            market: str | None = None) -> None:
+        """批量代码必须同属目标市场——跨市场混批会取到错误数据。
 
         实测（2026-10-29）：cn 客户端批量混入 00700 不报错，但该港股标的的 close/percent
         与 hk 客户端结果不符（387.6 vs 377.6、+0.62% vs -2.58%，连涨跌方向都相反）——
@@ -1646,9 +1721,10 @@ class Client:
         不校验，本市场引擎上下文解析他市场符号会走错数据管线。
 
         仅当代码出现在**其他市场代码表**时报错；代码表里都没有（新股/ETF）放行，
-        不误伤。常规同市场批量只加载本市场代码表（毫秒级、带缓存）。
+        不误伤。显式 ``market=`` 批量按目标市场校验；常规同市场批量只加载本市场
+        代码表（毫秒级、带缓存）。
         """
-        mk = str(self.market or "cn").lower()
+        mk = normalize_market(market or self.market or "cn")
         if mk not in ("cn", "hk", "us"):
             return
         try:
@@ -1727,8 +1803,11 @@ class Client:
                 "长表用 BatchResult.to_df()（每标的一行），"
                 "门面级 DataFrame 请逐批对 results 取值后自转。", code="params")
         size = self._batch_size(batch_size, name)
-        syms = list(dict.fromkeys(self._canon_symbol(s) for s in symbols))
-        self._assert_same_market(name, syms)
+        syms = self._canon_batch_symbols(name, symbols, kwargs)
+        explicit = kwargs.get("market")
+        batch_mk = normalize_market(explicit) \
+            if isinstance(explicit, str) and explicit.strip() else None
+        self._assert_same_market(name, syms, market=batch_mk)
         return self._batch_iter(name, syms, size, on_batch_error,
                                 _raw=_raw, _units=_units, _fields=_fields, **kwargs)
 
@@ -1809,7 +1888,7 @@ class Client:
         # 批量原生路由接口不分批：单次 eval 可承载全市场清单，切片反而多次点查。
         if self.native_batch and name in BATCH_NATIVE_ROUTES \
                 and on_batch_error != "skip":
-            syms = list(dict.fromkeys(self._canon_symbol(s) for s in symbols))
+            syms = self._canon_batch_symbols(name, symbols, kwargs)
             return self.call_batch(name, syms, _raw=_raw, _units=_units,
                                    _fields=_fields)
         out = BatchResult()

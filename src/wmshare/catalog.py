@@ -559,13 +559,16 @@ class Catalog:
             row["canonical"] = canonical
         return row
 
-    def symbols_search(self, query: str, market: str = "cn", limit: int = 20) -> list[dict]:
+    def symbols_search(self, query: str, market: str | None = "cn",
+                       limit: int = 20) -> list[dict]:
         """按 代码/名称/全拼/拼音首字母 搜索标的（大小写不敏感，按匹配质量排序）。
 
         匹配优先级：精确代码 > 代码前缀 > 名称前缀 > 名称包含 > 缩写包含
         > 全拼包含。全拼允许任意子串（如 "maotai" 命中 guizhoumaotai）——
         用户很少记得全拼开头，按词中段搜才是常态。
         离线可用、零网络零额度；名单为随包冻结快照，新股可能有滞后。
+        ``market=None`` 时按标的形态/显式标记推断（AAPL→us、00700.HK→hk），
+        与 SDK/MCP 取数入口同一 resolver；缺省 ``cn`` 保持既有行为。
 
         命中已换码标的（北交所 43/83/87xxx → 92xxxx）时，结果行多一个
         ``canonical``（现行新码）：冻结快照里仍是旧码，直接用旧码取数会读到
@@ -574,7 +577,11 @@ class Catalog:
         query = (query or "").strip()
         if not query:
             return []
-        mk = _catalog_market(market)
+        if market is None:
+            from wmshare.symbols import resolve_symbol
+            mk = resolve_symbol(query, catalog=self).market
+        else:
+            mk = _catalog_market(market)
         q = query.casefold()
         # 与 SDK/MCP 共用写法规一（前后缀/HK 补零/美股大小写与类别股）
         nq = normalize_symbol(query, market=mk, catalog=self).casefold()

@@ -27,6 +27,7 @@ import re
 import sys
 from datetime import date, datetime
 from pathlib import Path
+from typing import Any
 
 REPO = Path(__file__).resolve().parents[1]
 ALLOWLIST_PATH = REPO / "tools" / "examples_allowlist.json"
@@ -111,6 +112,39 @@ def _check_example(e: dict) -> list[str]:
     return msgs
 
 
+def _required_names(fields: list[dict]) -> set[str]:
+    return {str(f.get("name")) for f in fields or []
+            if isinstance(f, dict) and f.get("name") and not f.get("optional")}
+
+
+def _actual_matches_declared_shape(result: Any, fields: list[dict]) -> bool:
+    """实拍结构是否已符合当前路径声明（信封修正后无需联网重拍）。
+
+    shape_fp 定格的是拍摄时声明；只改“声明从 flat 修正为 envelope”时，
+    旧 result 本来就是新结构。此处按必填路径做结构复核，避免误放真正的
+    字段改名/增删漂移。
+    """
+    if not isinstance(result, dict) or not fields:
+        return False
+    if not _required_names(fields) <= set(result):
+        return False
+    for field in fields:
+        if not isinstance(field, dict):
+            continue
+        name = str(field.get("name") or "")
+        sub = field.get("fields")
+        if not sub:
+            continue
+        child = result.get(name)
+        if field.get("type") == "object" and isinstance(child, dict):
+            if not _required_names(sub) <= set(child):
+                return False
+        elif isinstance(child, dict):
+            if not _required_names(sub) <= set(child):
+                return False
+    return True
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--list", action="store_true", help="全量逐条输出")
@@ -157,7 +191,8 @@ def main() -> int:
         cur = shape_fp(e)
         if not fp:
             _issue(f"{key}:sample_legacy", "E5 legacy 样本无 shape_fp（待重拍升级）")
-        elif fp != cur:
+        elif fp != cur and not _actual_matches_declared_shape(
+                s.get("result"), (e.get("returns") or {}).get("fields") or []):
             _issue(f"{key}:sample_drift", "E4 样本形状漂移（shape_fp ≠ 当前声明）→ --reshoot")
         ca = s.get("captured_at")
         if not ca:

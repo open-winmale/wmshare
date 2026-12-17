@@ -3447,17 +3447,7 @@ N 年持有收益拆解（≤10 票批量）→ 信封 ``{ok, as_of, data.items,
 | ↳ `cagr_price` | float? | — | — | 价格收益年化 |
 | ↳ `cagr_dividend` | float? | — | — | 股息贡献年化 |
 | ↳ `monthly` | array | — | — | 月末累计序列（close_nr/close_hfq/yield_ttm） |
-| ↳ ↳ `date` | string | — | — | 月末日期 |
-| ↳ ↳ `close_nr` | float | — | — | 不复权收盘价（元） |
-| ↳ ↳ `close_hfq` | float | — | — | 后复权收盘价（元） |
-| ↳ ↳ `yield_ttm` | float | — | — | TTM 股息率（小数） |
-| ↳ ↳ `cum_price` | float | — | — | 累计价格收益（小数） |
-| ↳ ↳ `cum_total` | float | — | — | 累计总收益（小数） |
 | ↳ `yearly` | array | — | — | 逐年表 |
-| ↳ ↳ `year` | string | — | — | 年份 |
-| ↳ ↳ `price_pct` | float | — | — | 价格收益（小数） |
-| ↳ ↳ `div_pct` | float | — | — | 股息贡献（小数） |
-| ↳ ↳ `total_pct` | float | — | — | 总收益（小数） |
 | ↳ `attribution` | object? | — | — | EPS×PE 归因 |
 | `note` | string | — | — | 口径说明 |
 
@@ -3691,6 +3681,10 @@ cli.statements.ops_domains()
 | `goods_sas` | string? | — | — | 商品维报告期锚 |
 | `note` | string? | — | — | 口径说明 |
 | `overview` | object? | — | — | 合并概览 |
+| ↳ `max_name` | string? | — | — | 最大分部名称 |
+| ↳ `max_ratio` | float? | — | — | 最大分部占比（小数） |
+| ↳ `product_tags` | array? | — | — | 产品标签（字符串列表） |
+| ↳ `profile` | string? | — | — | 公司简介 |
 | `income` | array | — | — | 主营标签行（结构同 query_income） |
 | ↳ `name` | string | — | — | 标签名称 |
 | ↳ `tr` | float? | — | [-1e+13, 1e+13] | 收入（元） |
@@ -3699,6 +3693,10 @@ cli.statements.ops_domains()
 | ↳ `margin` | float? | — | [-10, 10] | 毛利率（小数） |
 | ↳ `ratio` | float? | 小数 | [0, 1] | 占比（小数） |
 | `region` | object | — | — | 境内外分部（结构同 query_region clean 口径） |
+| ↳ `source` | string | — | — | 口径标识 |
+| ↳ `report_sas` | string | — | — | 报告期 |
+| ↳ `domestic` | object | — | — | 境内分部 |
+| ↳ `overseas` | object | — | — | 境外分部 |
 | `products` | array | — | — | 产品分部行（tr/cost=元、margin/ratio 小数） |
 | ↳ `name` | string | — | — | 分部名称 |
 | ↳ `tr` | float? | — | [-1e+13, 1e+13] | 收入（元） |
@@ -3714,7 +3712,19 @@ cli.statements.ops_domains()
 | ↳ `margin` | float? | — | [-10, 10] | 毛利率（小数） |
 | ↳ `ratio` | float? | 小数 | [0, 1] | 占比（小数，income 维填充） |
 | `coverage` | object | — | — | 披露覆盖度 |
+| ↳ `has_income` | bool? | — | — | 收入维有数据 |
+| ↳ `has_region` | bool? | — | — | 地区维有数据 |
+| ↳ `has_products` | bool? | — | — | 产品维有数据 |
+| ↳ `has_business` | bool? | — | — | 业务维有数据 |
+| ↳ `has_overview` | bool? | — | — | 概览维有数据 |
+| ↳ `goods_sas` | string? | — | — | 商品维报告期锚 |
+| ↳ `report_sas` | string? | — | — | 报告期 |
+| ↳ `symbol` | string? | — | — | 股票代码 |
 | `sources` | object | — | — | 各维数据来源标识 |
+| ↳ `business` | string? | — | — | 业务维来源 |
+| ↳ `income` | string? | — | — | 收入维来源 |
+| ↳ `product` | string? | — | — | 产品维来源 |
+| ↳ `region` | string? | — | — | 地区维来源 |
 
 **示例**
 
@@ -5910,7 +5920,7 @@ cli.equity.query_contract_stats("601668", years=3)
 | `counterparty_rel` | string? | — | — | 对手方关系 |
 | `signatory` | string? | — | — | 签署/中标单位 |
 | `signatory_rel` | string? | — | — | 签署方关系 |
-| `amount` | float? | — | — | 合同金额(元 |
+| `amount` | float? | — | — | 合同金额(元,结构化字段常空) |
 | `ratio_to_revenue` | float? | — | — | 占上年营收比(小数) |
 | `announce_date` | string? | — | — | 披露日 YYYY-MM-DD |
 | `abolished` | string? | — | — | 是否废止 |
@@ -6419,9 +6429,12 @@ cli.financing.bonds("600036", limit=10)
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
+| `ok` | bool | 是否成功 |
 | `as_of` | string | 快照日（YYYY-MM-DD） |
-| `deals` | array | 进行中条款行数组 |
-| `quotes` | array | 现价行数组 |
+| `data` | object | 看板载荷 |
+| ↳ `deals` | array | 进行中条款行 DataFrame |
+| ↳ `quotes` | object | {symbol: price} 现价映射 dict |
+| `meta` | object | 请求元数据 |
 
 **示例**
 
@@ -8825,36 +8838,19 @@ cli.board.limit_pool_by_symbol("600519", limit=5)
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
 | `ok` | bool | — | — | 是否成功 |
-| `indicator` | string | — | — | 指标 hi20/lo20/hi60/lo60/hi90/lo90/hi240/lo240 |
-| `window` | string | — | — | 窗口 20d/60d/90d/240d |
-| `direction` | string | — | — | 方向 high/low |
-| `total` | int | — | [0, 1e+06] | 命中家数（上限 7000） |
-| `page` | int | — | [0, 1e+06] | 页码 |
-| `size` | int | — | [0, 1000] | 每页行数 |
-| `pages` | int | — | [0, 1e+06] | 总页数 |
-| `sort` | string | — | — | 排序列（range_position/pct_chg/amount/total_mv/turnover_rate） |
-| `desc` | bool | — | — | 排序方向 |
 | `as_of` | string | — | — | 行情交易日 YYYY-MM-DD（空=未取到） |
-| `rows` | array | — | — | 当页数据行（≤size 条；行字段见下） |
-| ↳ `symbol` | string | — | — | 证券代码（6 位） |
-| ↳ `name` | string | — | — | 证券简称 |
-| ↳ `industry` | string | — | — | 申万一级行业名 |
-| ↳ `board` | string | — | — | 上市板块（交易所原文） |
-| ↳ `is_st` | bool | — | — | 是否 ST（exclude_st=true 时已剔除） |
-| ↳ `last_price` | float? | — | [0, 10000] | 最新价（元；盘中实时、收盘后=当日收盘） |
-| ↳ `open` | float? | — | [0, 10000] | 最新交易日开盘价（元） |
-| ↳ `high` | float? | — | [0, 10000] | 最新交易日最高价（元） |
-| ↳ `low` | float? | — | [0, 10000] | 最新交易日最低价（元） |
-| ↳ `pct_chg` | float? | — | [-1, 1] | 涨跌幅（小数，0.05=+5%） |
-| ↳ `amount` | float? | — | [0, 1e+11] | 成交额（元） |
-| ↳ `turnover_rate` | float? | — | [0, 1] | 换手率（小数，0.02=2%） |
-| ↳ `total_mv` | float? | — | [0, 1e+13] | 总市值（元） |
-| ↳ `float_mv` | float? | — | [0, 1e+13] | 流通市值（元） |
-| ↳ `window_days` | int? | — | — | 统计窗口交易日数（20/60/90/240） |
-| ↳ `window_high` | float? | — | [0, 10000] | 窗口最高价（元，前复权日K盘中最高价；截至 as_of，与 range_position 同源同锚） |
-| ↳ `window_low` | float? | — | [0, 10000] | 窗口最低价（元，前复权日K盘中最低价；截至 as_of，与 range_position 同源同锚） |
-| ↳ `pct_to_high` | float? | — | [-1, 1] | 距窗口最高价（小数，=last_price/window_high−1；最新价创窗口新高时为正） |
-| ↳ `range_position` | float? | — | [0, 1] | 收盘价在窗口区间的位置（0–1；≥0.99 新高/≤0.01 新低） |
+| `data` | object | — | — | 分页载荷 |
+| ↳ `indicator` | string | — | — | 指标 hi20/lo20/hi60/lo60/hi90/lo90/hi240/lo240 |
+| ↳ `window` | string | — | — | 窗口 20d/60d/90d/240d |
+| ↳ `direction` | string | — | — | 方向 high/low |
+| ↳ `total` | int | — | [0, 1e+06] | 命中家数（上限 7000） |
+| ↳ `page` | int | — | [0, 1e+06] | 页码 |
+| ↳ `size` | int | — | [0, 1000] | 每页行数 |
+| ↳ `pages` | int | — | [0, 1e+06] | 总页数 |
+| ↳ `sort` | string | — | — | 排序列（range_position/pct_chg/amount/total_mv/turnover_rate） |
+| ↳ `desc` | bool | — | — | 排序方向 |
+| ↳ `rows` | array | — | — | 当页数据行 DataFrame（≤size 条；行字段见下） |
+| `meta` | object | — | — | 请求/新鲜度元数据（如 freshness=eod） |
 
 **示例**
 
@@ -10690,11 +10686,12 @@ cli.index.weights(key="index.hs300", top_n=10)
 
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
-| `current` | object | — | — | 最新估值 |
-| `series` | array | — | — | 季频历史序列（新→旧） |
-| ↳ `d` | string | — | — | 报告期 |
-| ↳ `pe` | float? | — | [-10000, 10000] | 市盈率（倍） |
-| ↳ `pb` | float | — | [-10000, 10000] | 市净率（倍） |
+| `ok` | bool | — | — | 是否成功 |
+| `as_of` | string | — | — | 最新采样点日期 |
+| `data` | object | — | — | 估值载荷 |
+| ↳ `current` | object | — | — | 最新估值 |
+| ↳ `series` | array | — | — | 季频历史序列 DataFrame（SDK 按 d 升序） |
+| `meta` | object | — | — | 请求元数据 |
 
 **示例**
 
@@ -11041,15 +11038,13 @@ cli.sw.dividend("600519")
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
 | `ok` | bool | — | — | 是否成功 |
-| `metric` | string | — | — | 归一后指标码（$CPI 形态） |
-| `store` | string? | — | — | 数据 store 标识 |
-| `frequency` | string? | — | — | 采样频率 |
-| `periods` | array? | — | — | 期次列表 |
-| `latest` | object? | — | — | 最新一期点 |
-| `series` | array | — | — | 序列（每点 sas/annual/sampling/value；value=原生观测值，单位随指标见 notes） |
-| ↳ `sas` | string | — | — | 期次标识 |
-| ↳ `annual` | int | — | [1990, 2100] | 年份 |
-| ↳ `sampling` | string | — | — | 采样点（如 M05） |
+| `as_of` | string | — | — | 最新期次标识（如 2026:M09） |
+| `data` | object | — | — | 时序载荷 |
+| ↳ `frequency` | string? | — | — | 采样频率 |
+| ↳ `periods` | array? | — | — | 期次列表 |
+| ↳ `latest` | object? | — | — | 最新一期点 |
+| ↳ `series` | array | — | — | 序列 DataFrame（每点 sas/annual/sampling/value；value=原生观测值，单位随指标见 notes） |
+| `meta` | object | — | — | 请求元数据 |
 
 **示例**
 
@@ -13072,7 +13067,7 @@ cli.cbond.figures(payload, "/tmp/cb", date="20261107")  # 需 wmshare[figures]
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
 | `date` | string | — | — | 交易日（周期起点） |
-| `sas` | int | — | — | 周期 SAS 戳 |
+| `sas` | string | — | — | 周期 SAS 戳（如 2026:D329） |
 | `open` | float | 元 | [0, 1e+06] | 开盘价（元） |
 | `high` | float | 元 | [0, 1e+06] | 最高价（元） |
 | `low` | float | 元 | [0, 1e+06] | 最低价（元） |
@@ -13126,7 +13121,7 @@ cli.futures.get(fut_code="RB.SHF", field="close")
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
 | `date` | string | — | — | 交易日（周期起点） |
-| `sas` | int | — | — | 周期 SAS 戳 |
+| `sas` | string | — | — | 周期 SAS 戳（如 2026:D329） |
 | `open` | float | 元 | [0, 1e+06] | 开盘价（元） |
 | `high` | float | 元 | [0, 1e+06] | 最高价（元） |
 | `low` | float | 元 | [0, 1e+06] | 最低价（元） |
@@ -13184,7 +13179,7 @@ cli.futures.snapshot(fut_code="RB.SHF")
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
 | `date` | string | — | — | 交易日（周期起点） |
-| `sas` | int | — | — | 周期 SAS 戳 |
+| `sas` | string | — | — | 周期 SAS 戳（如 2026:D329） |
 | `open` | float | 元 | [0, 1e+06] | 开盘价（元） |
 | `high` | float | 元 | [0, 1e+06] | 最高价（元） |
 | `low` | float | 元 | [0, 1e+06] | 最低价（元） |
@@ -14299,7 +14294,7 @@ cli.intl.holdings13f_roster()
 | ↳ `issuer` | string | — | — | 发行人 |
 | ↳ `symbol` | string | — | — | 股票代码 |
 | ↳ `shares` | float | — | — | 持股数（股） |
-| ↳ `weight` | float | — | — | 组合权重（小数） |
+| ↳ `weight` | string | — | — | 组合权重（字符串小数） |
 | ↳ `put_call` | string | — | — | 期权方向（put/call） |
 | ↳ `share_type` | string | — | — | 股份类型 |
 | `changes` | array? | — | — | 相对上一季变动（action: new\|add\|trim\|exit\|unchanged） |
@@ -14500,7 +14495,7 @@ cli.intl.query_etf_list(exchange="NYSEARCA", limit=5)
 - `spot.latest`（大宗商品现期表最新交易日快照）：与 spot.daily(最新日) 同源同键（域测试守护）；19:05 前最新桶=上一交易日｜**边界**：该源最新有数据交易日桶（非交易日/当日页未挂网时=上一交易日）； 历史快照用 spot.daily；品种全表 55 行左右随源变化。
 - `spot.varieties`（现期表品种目录）：实时 roster 随源变化（现 55）；与 spot.latest 同桶同源（域测试守护）｜**边界**：最新桶实时目录（[{name}]）；不返回任何价格数据；品种历史用 spot.series； 品种名大小写/别名以目录返回值为准。
 - `spot.series`（单品种现期表日序列）：缓存键含最新桶 version——日更后首次调用重扫窗口；未知品种 → [] 不造行；窗口桶数 >1500 fail-loud 引导分窗｜**边界**：单品种日序列（窗口桶数上限 1500≈6 年，超帽 fail-loud 请分窗）；未知品种 返回空数组；价格量纲见 units（SPOT_PX 页面原值、DIFF 期货可比口径）。
-- **股东与股本 域**：可用性：仅 A 股（沪深交易所披露口径；公司档案部分经 cli.info 含 hk/us）；公司档案（名称/行业/上市日期/简介）经 cli.info.profile() 与 fund.indicators 的 profile 指标组（$NAME/$INDUSTRY_CUR/$ORG_ORGTYPE/$ORG_LISTINGDATE）获取；比例字段换算以各函数 units 声明为准（同接口内可能混排：institution_summary 的 all_shares_ratio 为百分数、total_shares_ratio 已是小数）；ranges 为 2026-10-28 live 审计实测界；其余未声明字段保持披露原值；2026-10-28 审计已核验为元/股/小数并补 ranges：reorg.deal_amount（元）、 violation.punish_amt（元）、executives.salary（元/年）、capital_change.total_shares （股）、holdernum 比例族（小数）、pledge_market.pledge_ratio_total（小数， 上游 inventory cn「百分数」为遗留标注）；guarantee_amt、exec_change 族仍待样本；query_exec_change_at / query_capital_change_at 按报告期取数（annual 如 2024、 sampling 如 Q4）
+- **股东与股本 域**：可用性：域 markets 为子函数并集——股东/股本/回购/解禁等披露面仅 A 股（沪深交易所披露口径）；高管名册（equity.query_executives）覆盖 cn/hk/us；公司档案部分经 cli.info 含 hk/us；公司档案（名称/行业/上市日期/简介）经 cli.info.profile() 与 fund.indicators 的 profile 指标组（$NAME/$INDUSTRY_CUR/$ORG_ORGTYPE/$ORG_LISTINGDATE）获取；比例字段换算以各函数 units 声明为准（同接口内可能混排：institution_summary 的 all_shares_ratio 为百分数、total_shares_ratio 已是小数）；ranges 为 2026-10-28 live 审计实测界；其余未声明字段保持披露原值；2026-10-28 审计已核验为元/股/小数并补 ranges：reorg.deal_amount（元）、 violation.punish_amt（元）、executives.salary（元/年）、capital_change.total_shares （股）、holdernum 比例族（小数）、pledge_market.pledge_ratio_total（小数， 上游 inventory cn「百分数」为遗留标注）；guarantee_amt、exec_change 族仍待样本；query_exec_change_at / query_capital_change_at 按报告期取数（annual 如 2024、 sampling 如 Q4）
 - **期权 域**：起步范围=金融期权（ETF 期权+股指期权，三所）；商品期权登记不做（上游无参调用 会混入商品且单次 12,000 行帽截断——2026-11-29 探针，采集侧已分所三任务规避）；主档为「曾存在」全集（含已摘牌合约，delist_date 预填到期日非摘牌标记）； 日快照增量 upsert 不删；日行情 exchange 多值参数上游不支持 → 分所采集三任务；读面按合约码后缀路由 （.SH→SSE/.SZ→SZSE/.CFX→CFFEX）；标的所属所不能按代码后缀推断（CFFEX 指数 期权的标的是 .SH/.SZ 结尾），读面按 basic_u 前缀命中；上游无合约调整事件字段（除权除息导致的合约调整）→ 读面不做调整推断，以交易所 公告为准；IV/希腊字母为派生层登记不做；T 型截面（chain）行情侧读 raw 一日档 memo 永久物化（历史日期键不可变）；主档 侧走按标的分档 V2 小文档——按合约分档文档 1.3 万行，raw 直读按行计费不可接受；历史起点：SSE 2015-02-09、SZSE/CFFEX 2019-12-23（2026-11-29 实测）；量=张（1 手=1 张）；amount 上游万元，清洗层 ×1e4（bars/chain 读面均为元）； 单位台账 units.yaml facades 显式豁免不换算
 - **分红 域**：可用性：cn/hk/us——美股 2026-12-02 实测 `dividend.history("AAPL")` 返回 15 条 （dps/除权日/派息日/公告日齐全、货币 USD）；美股分红窗口固定 cash 口径 （除权日往前 12 个月），不读 bonus.CNHK_WINDOW 的 fiscal 开关；美股新鲜度预警：美股分红上游链（record-level）的自动刷新已于 2026-10-15 退役 （dag_registry 标 retired），当前仅靠 8-K/6-K 公告抽取增量 + 手动回补 （`dbtool trigger-crawl` 按票触发）。**不承诺日更**——查询前先看 `announce` 列 判断覆盖到哪一期；美股派生字段缺失：payout_ratio / net_profit 对美股恒 0（上游未回填）。要派息率 请用 DPS ÷ 对应期 EPS 自行计算；已知问题：最新年度/中期分红记录的 net_profit/payout_ratio 列可能回填滞后（暂为 0）， 仅影响 history 明细展示；筛选/快照走 TTM 派息指标（$BONUS_TTM_RATE_LAST）不受影响。 screen_quality 默认「精品」窗口=股息率>3% 且派息率 30%–70%，出界判 False 属设计；已知问题：直调 bonus.query_count_window 恒返回 0（上游 count 聚合存在缺陷）； 需要窗口计数用 dividend.window_stats / dividend.history 自行统计（SDK 已按除权日 自行计数绕开该缺陷）
 - `bonus.query_count_window`（窗口内分红次数）：已知问题：上游 count 聚合当前恒为 0（同窗口 sum 正常），待上游修复；SDK 的 window_stats 暂不返回该值

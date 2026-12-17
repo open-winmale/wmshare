@@ -1,10 +1,10 @@
 id: market.text
-version: 1.1.0
+version: 1.2.0
 cn: 财经语料
 kind: raw
 category: market
 priority: P1
-markets: [cn]
+markets: [cn, hk]
 description: 财经语料（新闻联播/互动易问答/7x24 快讯双源/管理层经营评述）——联播/
   互动易/快讯三面为**元数据行**（标题/时间/标的/分类），正文层不透出（版权与合规
   拍板前仅 raw 内部留存）。字段合同就高对标 Datayes 语料族/互动问答族 ∩ 源可得性。

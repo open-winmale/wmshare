@@ -6795,14 +6795,22 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "指数估值（当前值 + 季频历史序列；上游未供数的键 pb/dv 为 0、pe 为 null）",
+                  "description": "指数估值统一信封（当前值 + 季频历史序列；上游未供数的键 pb/dv 为 0、pe 为 null）",
                   "type": "object",
                   "properties": {
-                    "current": {
-                      "description": "最新估值"
+                    "ok": {
+                      "type": "boolean",
+                      "description": "是否成功"
                     },
-                    "series": {
-                      "description": "季频历史序列（新→旧）"
+                    "as_of": {
+                      "type": "string",
+                      "description": "最新采样点日期"
+                    },
+                    "data": {
+                      "description": "估值载荷"
+                    },
+                    "meta": {
+                      "description": "请求元数据"
                     }
                   }
                 }
@@ -7700,8 +7708,8 @@
                         "description": "交易日（周期起点）"
                       },
                       "sas": {
-                        "type": "integer",
-                        "description": "周期 SAS 戳"
+                        "type": "string",
+                        "description": "周期 SAS 戳（如 2026:D329）"
                       },
                       "open": {
                         "type": "number",
@@ -7850,8 +7858,8 @@
                         "description": "交易日（周期起点）"
                       },
                       "sas": {
-                        "type": "integer",
-                        "description": "周期 SAS 戳"
+                        "type": "string",
+                        "description": "周期 SAS 戳（如 2026:D329）"
                       },
                       "open": {
                         "type": "number",
@@ -8016,8 +8024,8 @@
                         "description": "交易日（周期起点）"
                       },
                       "sas": {
-                        "type": "integer",
-                        "description": "周期 SAS 戳"
+                        "type": "string",
+                        "description": "周期 SAS 戳（如 2026:D329）"
                       },
                       "open": {
                         "type": "number",
@@ -15235,55 +15243,22 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "新高/新低分页信封（20/60/90/240 日窗口）",
+                  "description": "新高/新低统一信封（20/60/90/240 日窗口）",
                   "type": "object",
                   "properties": {
                     "ok": {
                       "type": "boolean",
                       "description": "是否成功"
                     },
-                    "indicator": {
-                      "type": "string",
-                      "description": "指标 hi20/lo20/hi60/lo60/hi90/lo90/hi240/lo240"
-                    },
-                    "window": {
-                      "type": "string",
-                      "description": "窗口 20d/60d/90d/240d"
-                    },
-                    "direction": {
-                      "type": "string",
-                      "description": "方向 high/low"
-                    },
-                    "total": {
-                      "type": "integer",
-                      "description": "命中家数（上限 7000）"
-                    },
-                    "page": {
-                      "type": "integer",
-                      "description": "页码"
-                    },
-                    "size": {
-                      "type": "integer",
-                      "description": "每页行数"
-                    },
-                    "pages": {
-                      "type": "integer",
-                      "description": "总页数"
-                    },
-                    "sort": {
-                      "type": "string",
-                      "description": "排序列（range_position/pct_chg/amount/total_mv/turnover_rate）"
-                    },
-                    "desc": {
-                      "type": "boolean",
-                      "description": "排序方向"
-                    },
                     "as_of": {
                       "type": "string",
                       "description": "行情交易日 YYYY-MM-DD（空=未取到）"
                     },
-                    "rows": {
-                      "description": "当页数据行（≤size 条；行字段见下）"
+                    "data": {
+                      "description": "分页载荷"
+                    },
+                    "meta": {
+                      "description": "请求/新鲜度元数据（如 freshness=eod）"
                     }
                   }
                 }
@@ -17632,18 +17607,22 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "契约套利看板",
+                  "description": "契约套利统一信封",
                   "type": "object",
                   "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "description": "是否成功"
+                    },
                     "as_of": {
                       "type": "string",
                       "description": "快照日（YYYY-MM-DD）"
                     },
-                    "deals": {
-                      "description": "进行中条款行数组"
+                    "data": {
+                      "description": "看板载荷"
                     },
-                    "quotes": {
-                      "description": "现价行数组"
+                    "meta": {
+                      "description": "请求元数据"
                     }
                   }
                 }
@@ -23357,7 +23336,7 @@
                       },
                       "amount": {
                         "type": "number",
-                        "description": "合同金额(元"
+                        "description": "合同金额(元,结构化字段常空)"
                       },
                       "ratio_to_revenue": {
                         "type": "number",
@@ -25062,33 +25041,22 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "宏观时序结果",
+                  "description": "宏观时序统一信封",
                   "type": "object",
                   "properties": {
                     "ok": {
                       "type": "boolean",
                       "description": "是否成功"
                     },
-                    "metric": {
+                    "as_of": {
                       "type": "string",
-                      "description": "归一后指标码（$CPI 形态）"
+                      "description": "最新期次标识（如 2026:M09）"
                     },
-                    "store": {
-                      "type": "string",
-                      "description": "数据 store 标识"
+                    "data": {
+                      "description": "时序载荷"
                     },
-                    "frequency": {
-                      "type": "string",
-                      "description": "采样频率"
-                    },
-                    "periods": {
-                      "description": "期次列表"
-                    },
-                    "latest": {
-                      "description": "最新一期点"
-                    },
-                    "series": {
-                      "description": "序列（每点 sas/annual/sampling/value；value=原生观测值，单位随指标见 notes）"
+                    "meta": {
+                      "description": "请求元数据"
                     }
                   }
                 }

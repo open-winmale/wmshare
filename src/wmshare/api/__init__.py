@@ -46,6 +46,7 @@ from wmshare.client import DEFAULT_SYMBOLS as _DEFAULT_SYMBOLS  # noqa: E402
 from wmshare.client import KLINE_SERVER_CAP as _KLINE_SERVER_CAP  # noqa: E402
 from wmshare.client import MONEYFLOW_SERVER_CAP as _MONEYFLOW_SERVER_CAP  # noqa: E402
 from wmshare.client import normalize_date as _normalize_date  # noqa: E402
+from wmshare.contract import finalize_surface
 from wmshare.errors import ApiError, CatalogError, DataError, LimitError, ServerError, UsageError, WmshareError
 from wmshare.symbols import infer_symbol_market, normalize_market, normalize_symbol, resolve_symbol
 from wmshare.units import apply_facade_units, finish_metric, is_index_symbol, ledger_convert, metric_unit_kind
@@ -1856,14 +1857,20 @@ class IndexApi(_Api):
         if not k:
             raise UsageError("key 只支持非空指数键（见 keys()）", code="params")
         b, e = _check_date_order(begin, end)
-        xs = f'return indices.members_daily("{k}", "{b}", "{e}")'
+        # key/日期用 json 字面量拼接，避免裸 f-string 注入/转义漏洞。
+        xs = (f'return indices.members_daily({json.dumps(k, ensure_ascii=False)}, '
+              f'{json.dumps(b)}, {json.dumps(e)})')
         res = self._c.eval_result(xs)
         if not isinstance(res, dict):
-            return {"ok": False, "as_of": "", "data": {}, "meta": {"note": "upstream non-map"}}
+            return _envelope(False, {}, note="upstream non-map")
         res = dict(res)
-        if isinstance(res.get("data"), list):
-            res["data"] = _out(res["data"])
-        return res
+        if res.get("ok") is False:
+            res["data"] = {}
+        else:
+            res.setdefault("ok", True)
+            res.setdefault("as_of", "")
+            res.setdefault("meta", {})
+        return finalize_surface("index.members_history", res)
 
     def valuation(self, key: str, points: int | None = None) -> Any:
         """宽基估值时序（信封：``data.series`` 为 DataFrame，d/pe/pb 按 d 升序）。
@@ -1885,8 +1892,9 @@ class IndexApi(_Api):
             kw["points"] = points
         res = self._c.call("indices.valuation", **kw)
         if not isinstance(res, dict):
-            return res
+            return _envelope(False, {}, note="上游返回非 MAP")
         res = dict(res)
+        ok = bool(res.get("ok", True))
         series = res.get("series")
         asof = str(res.get("asof") or "")
         if isinstance(series, list) and series and isinstance(series[0], dict):
@@ -1895,9 +1903,12 @@ class IndexApi(_Api):
             asof = str(series[-1].get("d") or asof)
         elif not isinstance(series, list):
             series = []
+        if not ok:
+            return _envelope(False, {}, as_of=asof)
         # 信封内行表恒为 DataFrame（空序列也给空 DF，不再泄漏 list）
         res["series"] = _out(series)
-        return _envelope(True, res, as_of=asof)
+        return finalize_surface(
+            "index.valuation", _envelope(True, res, as_of=asof))
 
     def universe_keys(self, group: str = "broad") -> Any:
         """指数域可用键（榜单/估值场景的推荐取值域，按组返回）。
@@ -2805,6 +2816,10 @@ class BacktestApi(_Api):
                     f"sell={sell_threshold}", code="params")
         if float(cash) <= 0:
             raise UsageError(f"cash 必须为正数，收到 {cash!r}", code="params")
+        # 回测入口同样走单一解析器；后续 kline/hist_stats/结果回显共用 canonical 码，
+        # 避免 BRK.B/带后缀/异地形态码在这里旁路。
+        symbol = resolve_symbol(str(symbol), session_market=self._c.market,
+                                catalog=self._c.catalog).symbol
         # 按需取数（2026-12-01）：begin 必传——缺省会回拉 1990 年起的全历史
         # （≈1 万根、40 万 EC）。end 缺省=今天。
         if not begin:
@@ -3775,10 +3790,13 @@ class ValuationApi(_Api):
             raw["meta"] = meta
             raw["ok"] = bool(collected)
         raw = dict(raw)
+        if raw.get("ok") is False:
+            return {"ok": False, "as_of": str(raw.get("as_of") or ""),
+                    "data": {}, "meta": dict(raw.get("meta") or {})}
         # 信封内长表统一 DataFrame（与 screener.query.data.rows /
         # hist_stats.data.series 同款 2.0 收口；顶层信封保持不变）
         raw["data"] = _out(collected)
-        return raw
+        return finalize_surface("valuation.daily_basic", raw)
 
     def daily_basic_multi(
         self, symbols: Any, begin: str | None = None, end: str | None = None,
@@ -3828,6 +3846,10 @@ class ValuationApi(_Api):
             begin=b, end=e, fields=req)
         if not isinstance(raw, dict):
             return _envelope(False, {}, note="上游返回非 MAP")
+        raw = dict(raw)
+        if raw.get("ok") is False:
+            return {"ok": False, "as_of": str(raw.get("as_of") or ""),
+                    "data": {}, "meta": dict(raw.get("meta") or {})}
         rows = list(raw.get("data") or [])
         if rows:
             # 服务端按票分块、每块日期降序（2026-11-24 实测）。统一排序到
@@ -3835,9 +3857,8 @@ class ValuationApi(_Api):
             rows.sort(key=lambda r: (str(r.get("symbol") or ""),
                                      str(r.get("date") or ""),
                                      str(r.get("field") or "")))
-        raw = dict(raw)
         raw["data"] = _out(rows)
-        return raw
+        return finalize_surface("valuation.daily_basic_multi", raw)
 
     def daily_basic_coverage(
         self, symbol: str, begin: str | None = None, end: str | None = None,
@@ -3856,6 +3877,9 @@ class ValuationApi(_Api):
         raw = self.daily_basic(symbol, begin, end, fields=["pe_ttm"])
         if not isinstance(raw, dict):
             return _envelope(False, {}, note="上游返回非 MAP")
+        if raw.get("ok") is False:
+            return _envelope(False, {}, as_of=str(raw.get("as_of") or ""),
+                             meta=raw.get("meta") or {})
         meta = raw.get("meta") or {}
         win = meta.get("window") or {}
         data = {
@@ -3866,7 +3890,8 @@ class ValuationApi(_Api):
             "truncated": bool(win.get("truncated")),
             "pages": int(meta.get("pages") or 1),
         }
-        return _envelope(True, data, as_of=str(data.get("as_of") or ""), symbol=str(symbol))
+        return finalize_surface("valuation.daily_basic_coverage", _envelope(
+            True, data, as_of=str(data.get("as_of") or ""), symbol=str(symbol)))
 
 
 class EstimatesApi(_Api):
@@ -4589,7 +4614,7 @@ class PdfDocApi(_Api):
         """
         opts: dict = {"limit": limit, "skip": skip}
         if stock_code:
-            opts["stock_code"] = stock_code
+            opts["stock_code"] = self._c._canon_symbol(str(stock_code))
         if title:
             opts["title"] = title
         if announce_date_from:
@@ -4766,7 +4791,8 @@ class WorkoutApi(_Api):
         """
         res = self._c.call("workout.board")
         if not isinstance(res, dict):
-            return res
+            return _envelope(False, {}, note="上游返回非 MAP")
+        ok = bool(res.get("ok", True))
         data = dict(res)
         as_of = str(data.pop("as_of", "") or "")
         # deals 为条款行表（DataFrame）；quotes 真实样本是 {symbol: price} 映射
@@ -4774,7 +4800,10 @@ class WorkoutApi(_Api):
         for k in ("deals", "quotes"):
             if isinstance(data.get(k), list):
                 data[k] = _out(data[k])
-        return _envelope(True, data, as_of=as_of)
+        if not ok:
+            return _envelope(False, {}, as_of=as_of)
+        return finalize_surface(
+            "workout.board", _envelope(True, data, as_of=as_of))
 
     def query(self, symbol: str) -> Any:
         """单票契约套利条款（规范化条款行）。
@@ -6185,7 +6214,9 @@ class MacroApi(_Api):
         """
         res = self._c.call("macro.query", code=code, n=n)
         if not isinstance(res, dict):
-            return res
+            return _envelope(False, {}, note="上游返回非 MAP")
+        if res.get("ok") is False:
+            return _envelope(False, {}, as_of=str(res.get("asof") or ""))
         raw_series = res.get("series")
         series_rows = raw_series if isinstance(raw_series, list) else []
         latest = ledger_convert(code, res.get("latest"))
@@ -6198,9 +6229,10 @@ class MacroApi(_Api):
             asof = str(series_rows[-1].get("sas") or "")
         # 信封内行表恒为 DataFrame（空/异常序列也给空 DF）
         series = _out(series_rows)
-        return _envelope(True, {"frequency": res.get("frequency"),
-                                "periods": res.get("periods"),
-                                "latest": latest, "series": series}, as_of=asof)
+        return finalize_surface("macro.query", _envelope(True, {
+            "frequency": res.get("frequency"),
+            "periods": res.get("periods"),
+            "latest": latest, "series": series}, as_of=asof))
 
     def asof(self, code: str) -> Any:
         """宏观指标最新一期值（无数据返回 None；人口类序列勿用）。

@@ -17,6 +17,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "spot_px": [
               0,
@@ -161,6 +162,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "spot_px": [
               0,
@@ -305,6 +307,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -331,6 +334,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "spot_px": [
               0,
@@ -484,6 +488,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "hold_num_ratio": [
               0,
@@ -530,6 +535,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "rank": [
               0,
@@ -671,6 +677,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "hold_ratio_total": [
               0,
@@ -807,6 +814,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "holder_total_num": [
               0,
@@ -951,6 +959,7 @@
             "pf_hold_ratio": "percent",
             "pf_tsr": "percent"
           },
+          "field_units": {},
           "ranges": {
             "accum_pledge_tsr": [
               0,
@@ -1074,6 +1083,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "pledge_ratio": [
               0,
@@ -1200,6 +1210,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "pledge_ratio_total": [
               0,
@@ -1316,6 +1327,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "avg_pledge_ratio": [
               0,
@@ -1416,6 +1428,11 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {
+            "warning1_rate": "小数",
+            "warning2_rate": "小数",
+            "warning3_rate": "小数"
+          },
           "ranges": {
             "warning1_rate": [
               0,
@@ -1483,6 +1500,7 @@
               "type": "float64",
               "optional": true,
               "desc": "一档预警占比",
+              "unit": "小数",
               "range": [
                 0,
                 1
@@ -1493,6 +1511,7 @@
               "type": "float64",
               "optional": true,
               "desc": "二档预警占比",
+              "unit": "小数",
               "range": [
                 0,
                 1
@@ -1503,6 +1522,7 @@
               "type": "float64",
               "optional": true,
               "desc": "三档预警占比",
+              "unit": "小数",
               "range": [
                 0,
                 1
@@ -1520,6 +1540,7 @@
             "free_shares_ratio": "percent",
             "netvalue_ratio": "percent"
           },
+          "field_units": {},
           "ranges": {
             "total_shares_ratio": [
               0,
@@ -1638,6 +1659,7 @@
           "units": {
             "all_shares_ratio": "percent"
           },
+          "field_units": {},
           "ranges": {
             "all_shares_ratio": [
               0,
@@ -1733,6 +1755,7 @@
           "units": {
             "add_shares_pct": "percent"
           },
+          "field_units": {},
           "ranges": {
             "add_shares_pct": [
               -1,
@@ -1851,6 +1874,7 @@
             "shares_ratio": "percent",
             "shares_ratio_change": "percent"
           },
+          "field_units": {},
           "ranges": {
             "shares_ratio": [
               0,
@@ -1929,6 +1953,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "total_shares_ratio": [
               0,
@@ -1993,6 +2018,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "able_wan": [
               0,
@@ -2163,6 +2189,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "shown": [
               0,
@@ -2265,6 +2292,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "price_cap": [
               0,
@@ -2409,6 +2437,10 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {
+            "repurchase_shares": "股",
+            "repurchase_amount": "元"
+          },
           "ranges": {
             "repurchase_shares": [
               0,
@@ -2426,6 +2458,7 @@
               "type": "float64",
               "optional": true,
               "desc": "回购数量",
+              "unit": "股",
               "range": [
                 0,
                 1000000000000.0
@@ -2436,6 +2469,7 @@
               "type": "float64",
               "optional": true,
               "desc": "回购金额",
+              "unit": "元",
               "range": [
                 0,
                 1000000000000.0
@@ -2455,6 +2489,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "exec_1y": [
               0,
@@ -2553,6 +2588,7 @@
           "units": {
             "transfer_ratio": "percent"
           },
+          "field_units": {},
           "ranges": {
             "transfer_ratio": [
               0,
@@ -2654,6 +2690,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "trade_amt": [
               0,
@@ -2736,6 +2773,7 @@
           "units": {
             "hold_ratio": "percent"
           },
+          "field_units": {},
           "ranges": {
             "hold_ratio": [
               0,
@@ -2813,6 +2851,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -2890,6 +2929,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "case_amount": [
               0,
@@ -2982,6 +3022,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "punish_amt": [
               0,
@@ -3050,6 +3091,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "salary": [
               0,
@@ -3244,6 +3286,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "average_price": [
               0,
@@ -3296,6 +3339,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -3331,6 +3375,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "change_num": [
               -10000000000.0,
@@ -3448,6 +3493,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "year": [
               1990,
@@ -3782,6 +3828,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "plan_invest": [
               0,
@@ -3868,6 +3915,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "asset_ratio": [
               0,
@@ -3968,6 +4016,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "amount": [
               0,
@@ -4102,6 +4151,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "asset_ratio": [
               0,
@@ -4230,6 +4280,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "revenue": [
               0,
@@ -4346,6 +4397,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "year": [
               1990,
@@ -4410,7 +4462,7 @@
               "name": "amount",
               "type": "float64",
               "optional": true,
-              "desc": "合同金额(元"
+              "desc": "合同金额(元,结构化字段常空)"
             },
             {
               "name": "ratio_to_revenue",
@@ -4450,6 +4502,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "total_shares": [
               0,
@@ -4496,6 +4549,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "total_shares": [
               0,
@@ -4563,6 +4617,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "exercise_price": [
               0,
@@ -4673,6 +4728,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "open": [
               0,
@@ -4827,6 +4883,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "exercise_price": [
               0,
@@ -4972,6 +5029,10 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {
+            "net_profit": "元",
+            "payout_ratio": "小数"
+          },
           "ranges": {
             "dps": [
               0,
@@ -5063,6 +5124,7 @@
               "type": "float64",
               "optional": true,
               "desc": "归母净利润",
+              "unit": "元",
               "range": [
                 0,
                 1000000000000.0
@@ -5073,6 +5135,7 @@
               "type": "float64",
               "optional": true,
               "desc": "派息率",
+              "unit": "小数",
               "range": [
                 0,
                 20
@@ -5120,6 +5183,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "dps": [
               0,
@@ -5204,6 +5268,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "dps": [
               0,
@@ -5288,6 +5353,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -5304,6 +5370,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5314,6 +5381,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5324,6 +5392,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5334,6 +5403,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5344,6 +5414,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "dps": [
               0,
@@ -5434,6 +5505,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "yield_ttm": [
               0,
@@ -5662,6 +5734,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -5678,6 +5751,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -5694,6 +5768,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5704,6 +5779,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5714,6 +5790,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -5730,6 +5807,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5740,6 +5818,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5750,6 +5829,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -5766,6 +5846,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5776,6 +5857,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5786,6 +5868,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5796,6 +5879,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5806,6 +5890,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -5822,6 +5907,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5832,6 +5918,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5842,6 +5929,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5852,6 +5940,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5862,6 +5951,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5872,6 +5962,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5882,6 +5973,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5892,6 +5984,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5902,6 +5995,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5912,6 +6006,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5922,6 +6017,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5932,6 +6028,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5942,6 +6039,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5952,6 +6050,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -5962,6 +6061,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -5979,6 +6079,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -5996,6 +6097,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -6006,6 +6108,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -6030,6 +6133,7 @@
             "rev_amp_lower": "percent",
             "rev_amp_upper": "percent"
           },
+          "field_units": {},
           "ranges": {
             "np_amp_lower": [
               -100,
@@ -6261,6 +6365,7 @@
             "rev_amp_lower": "percent",
             "rev_amp_upper": "percent"
           },
+          "field_units": {},
           "ranges": {
             "np_amp_lower": [
               -100,
@@ -6491,6 +6596,7 @@
             "rev_yoy": "percent",
             "roe": "percent"
           },
+          "field_units": {},
           "ranges": {
             "np_yoy": [
               -100,
@@ -6660,6 +6766,7 @@
             "rev_yoy": "percent",
             "roe": "percent"
           },
+          "field_units": {},
           "ranges": {
             "np_yoy": [
               -100,
@@ -6825,6 +6932,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "change_count": [
               0,
@@ -6900,6 +7008,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -6973,6 +7082,7 @@
             "rev_yoy": "percent",
             "roe": "percent"
           },
+          "field_units": {},
           "ranges": {
             "np_amp_lower": [
               -100,
@@ -7015,19 +7125,246 @@
               "name": "yjyg",
               "type": "object",
               "optional": true,
-              "desc": "最新业绩预告"
+              "desc": "最新业绩预告",
+              "fields": [
+                {
+                  "name": "report_date",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "报告期"
+                },
+                {
+                  "name": "ann_date",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "公告日"
+                },
+                {
+                  "name": "predict_type",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "预告类型"
+                },
+                {
+                  "name": "np_lower",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "净利下限（元）"
+                },
+                {
+                  "name": "np_upper",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "净利上限（元）"
+                },
+                {
+                  "name": "np_amp_lower",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "净利增幅下限（小数）",
+                  "unit": "百分数→小数",
+                  "range": [
+                    -100,
+                    1000
+                  ]
+                },
+                {
+                  "name": "np_amp_upper",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "净利增幅上限（小数）",
+                  "unit": "百分数→小数",
+                  "range": [
+                    -100,
+                    1000
+                  ]
+                },
+                {
+                  "name": "rev_amp_lower",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "营收增幅下限（小数）",
+                  "unit": "百分数→小数",
+                  "range": [
+                    -100,
+                    1000
+                  ]
+                },
+                {
+                  "name": "rev_amp_upper",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "营收增幅上限（小数）",
+                  "unit": "百分数→小数",
+                  "range": [
+                    -100,
+                    1000
+                  ]
+                },
+                {
+                  "name": "rev_lower",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "营收下限（元）"
+                },
+                {
+                  "name": "rev_upper",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "营收上限（元）"
+                },
+                {
+                  "name": "deduct_lower",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "扣非净利下限（元）"
+                },
+                {
+                  "name": "deduct_upper",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "扣非净利上限（元）"
+                },
+                {
+                  "name": "np_preyear",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "上年同期净利（元）"
+                },
+                {
+                  "name": "revised_count",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "修正次数"
+                },
+                {
+                  "name": "first_ann_date",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "首次公告日"
+                },
+                {
+                  "name": "content",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "预告内容"
+                },
+                {
+                  "name": "source",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "数据来源标识"
+                }
+              ]
             },
             {
               "name": "yjkb",
               "type": "object",
               "optional": true,
-              "desc": "最新业绩快报"
+              "desc": "最新业绩快报",
+              "fields": [
+                {
+                  "name": "report_date",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "报告期"
+                },
+                {
+                  "name": "ann_date",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "公告日"
+                },
+                {
+                  "name": "revenue",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "营业收入（元）"
+                },
+                {
+                  "name": "netprofit",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "净利润（元）"
+                },
+                {
+                  "name": "np_yoy",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "净利同比（小数）",
+                  "unit": "百分数→小数",
+                  "range": [
+                    -100,
+                    1000
+                  ]
+                },
+                {
+                  "name": "rev_yoy",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "营收同比（小数）",
+                  "unit": "百分数→小数",
+                  "range": [
+                    -100,
+                    1000
+                  ]
+                },
+                {
+                  "name": "roe",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "ROE（小数）",
+                  "unit": "百分数→小数",
+                  "range": [
+                    -2,
+                    5
+                  ]
+                },
+                {
+                  "name": "basic_eps",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "基本每股收益（元）"
+                },
+                {
+                  "name": "bvps",
+                  "type": "float64",
+                  "optional": false,
+                  "desc": "每股净资产（元）"
+                },
+                {
+                  "name": "netprofit_ly",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "上年同期净利（元）"
+                },
+                {
+                  "name": "revenue_ly",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "上年同期营收（元）"
+                },
+                {
+                  "name": "source",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "数据来源标识"
+                }
+              ]
             },
             {
               "name": "next_disclosure",
               "type": "object",
               "optional": true,
-              "desc": "下次财报披露"
+              "desc": "下次财报披露",
+              "fields": [
+                {
+                  "name": "report_date",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "预约披露日"
+                }
+              ]
             }
           ]
         }
@@ -7046,6 +7383,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -7093,6 +7431,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -7140,6 +7479,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -7160,6 +7500,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "hould_num": [
               0,
@@ -7316,6 +7657,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "hould_num": [
               0,
@@ -7472,6 +7814,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -7515,6 +7858,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "rows[].yield_ttm": [
               0,
@@ -7845,7 +8189,39 @@
                   "name": "score",
                   "type": "object",
                   "optional": false,
-                  "desc": "四维评分（total/grade/dimensions/max/flags）"
+                  "desc": "四维评分（total/grade/dimensions/max/flags）",
+                  "fields": [
+                    {
+                      "name": "total",
+                      "type": "int",
+                      "optional": false,
+                      "desc": "总分（0~100）"
+                    },
+                    {
+                      "name": "grade",
+                      "type": "string",
+                      "optional": false,
+                      "desc": "档位 strong/good/watch/avoid"
+                    },
+                    {
+                      "name": "dimensions",
+                      "type": "object",
+                      "optional": false,
+                      "desc": "四维得分（yield/continuity/stability/growth）"
+                    },
+                    {
+                      "name": "max",
+                      "type": "object",
+                      "optional": false,
+                      "desc": "四维满分（30/25/25/20）"
+                    },
+                    {
+                      "name": "flags",
+                      "type": "array",
+                      "optional": false,
+                      "desc": "硬修正标记（payout_danger 等）"
+                    }
+                  ]
                 },
                 {
                   "name": "dividend_score",
@@ -7917,6 +8293,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "items[].score.total": [
               0,
@@ -7969,7 +8346,45 @@
                   "name": "score",
                   "type": "object",
                   "optional": false,
-                  "desc": "四维评分与解释"
+                  "desc": "四维评分与解释",
+                  "fields": [
+                    {
+                      "name": "total",
+                      "type": "int",
+                      "optional": false,
+                      "desc": "总分（0~100）"
+                    },
+                    {
+                      "name": "grade",
+                      "type": "string",
+                      "optional": false,
+                      "desc": "档位"
+                    },
+                    {
+                      "name": "dimensions",
+                      "type": "object",
+                      "optional": false,
+                      "desc": "四维得分"
+                    },
+                    {
+                      "name": "max",
+                      "type": "object",
+                      "optional": false,
+                      "desc": "四维满分"
+                    },
+                    {
+                      "name": "flags",
+                      "type": "array",
+                      "optional": false,
+                      "desc": "硬修正标记"
+                    },
+                    {
+                      "name": "parts",
+                      "type": "array",
+                      "optional": false,
+                      "desc": "逐项加减分明细"
+                    }
+                  ]
                 },
                 {
                   "name": "floor_explain",
@@ -8017,6 +8432,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -8114,6 +8530,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "items[].total_return": [
               -1,
@@ -8388,6 +8805,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "close_start": [
               0,
@@ -8684,6 +9102,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -8694,6 +9113,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -8711,6 +9131,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -8721,6 +9142,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -8756,6 +9178,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -8766,6 +9189,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "rows[].yield_ttm": [
               0,
@@ -9096,7 +9520,39 @@
                   "name": "score",
                   "type": "object",
                   "optional": false,
-                  "desc": "四维评分（total/grade/dimensions/max/flags）"
+                  "desc": "四维评分（total/grade/dimensions/max/flags）",
+                  "fields": [
+                    {
+                      "name": "total",
+                      "type": "int",
+                      "optional": false,
+                      "desc": "总分（0~100）"
+                    },
+                    {
+                      "name": "grade",
+                      "type": "string",
+                      "optional": false,
+                      "desc": "档位 strong/good/watch/avoid"
+                    },
+                    {
+                      "name": "dimensions",
+                      "type": "object",
+                      "optional": false,
+                      "desc": "四维得分（yield/continuity/stability/growth）"
+                    },
+                    {
+                      "name": "max",
+                      "type": "object",
+                      "optional": false,
+                      "desc": "四维满分（30/25/25/20）"
+                    },
+                    {
+                      "name": "flags",
+                      "type": "array",
+                      "optional": false,
+                      "desc": "硬修正标记（payout_danger 等）"
+                    }
+                  ]
                 },
                 {
                   "name": "dividend_score",
@@ -9168,6 +9624,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -9178,6 +9635,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -9197,6 +9655,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -9269,6 +9728,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -9340,6 +9800,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -9411,6 +9872,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -9470,6 +9932,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -9541,6 +10004,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -9613,6 +10077,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -9629,6 +10094,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -9645,6 +10111,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -9655,6 +10122,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -9665,6 +10133,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -9730,6 +10199,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -9789,6 +10259,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -9848,6 +10319,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -9858,6 +10330,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -9868,6 +10341,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -9878,6 +10352,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -9937,6 +10412,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -9947,6 +10423,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -9994,6 +10471,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -10010,6 +10488,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -10026,6 +10505,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -10055,6 +10535,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -10065,6 +10546,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -10088,6 +10570,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -10111,6 +10594,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -10194,6 +10678,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -10232,6 +10717,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "text_chars": [
               0,
@@ -10368,6 +10854,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -10439,6 +10926,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -10504,6 +10992,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -10569,6 +11058,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -10700,6 +11190,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "created_at": [
               100000000.0,
@@ -10866,6 +11357,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "org_count": [
               0,
@@ -10974,6 +11466,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "org_count": [
               0,
@@ -11072,6 +11565,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "sum": [
               0,
@@ -11192,6 +11686,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "object_num": [
               0,
@@ -11294,9 +11789,16 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
+            {
+              "name": "ok",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否成功"
+            },
             {
               "name": "as_of",
               "type": "string",
@@ -11304,16 +11806,30 @@
               "desc": "快照日（YYYY-MM-DD）"
             },
             {
-              "name": "deals",
-              "type": "array",
+              "name": "data",
+              "type": "object",
               "optional": false,
-              "desc": "进行中条款行数组"
+              "desc": "看板载荷",
+              "fields": [
+                {
+                  "name": "deals",
+                  "type": "array",
+                  "optional": false,
+                  "desc": "进行中条款行 DataFrame"
+                },
+                {
+                  "name": "quotes",
+                  "type": "object",
+                  "optional": false,
+                  "desc": "{symbol: price} 现价映射 dict"
+                }
+              ]
             },
             {
-              "name": "quotes",
-              "type": "array",
+              "name": "meta",
+              "type": "object",
               "optional": false,
-              "desc": "现价行数组"
+              "desc": "请求元数据"
             }
           ],
           "when_to_use": [
@@ -11329,6 +11845,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "offerPrice": [
               0,
@@ -11364,6 +11881,9 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {
+            "compre_rating_num": "点"
+          },
           "ranges": {
             "eps1": [
               0,
@@ -11642,7 +12162,8 @@
               "name": "compre_rating_num",
               "type": "float64",
               "optional": true,
-              "desc": "综合评级数值"
+              "desc": "综合评级数值",
+              "unit": "点"
             },
             {
               "name": "rating_org_num",
@@ -11730,6 +12251,9 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {
+            "compre_rating_num": "点"
+          },
           "ranges": {
             "eps1": [
               0,
@@ -12040,7 +12564,8 @@
               "name": "compre_rating_num",
               "type": "float64",
               "optional": true,
-              "desc": "综合评级数值"
+              "desc": "综合评级数值",
+              "unit": "点"
             },
             {
               "name": "rating_org_num",
@@ -12128,6 +12653,9 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {
+            "compre_rating_num": "点"
+          },
           "ranges": {
             "compre_rating_num": [
               0,
@@ -12179,6 +12707,7 @@
               "type": "float64",
               "optional": true,
               "desc": "综合评级数值",
+              "unit": "点",
               "range": [
                 0,
                 100
@@ -12242,6 +12771,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -12316,6 +12846,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "amount": [
               0,
@@ -12360,6 +12891,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "amount": [
               0,
@@ -12446,6 +12978,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "scale": [
               0,
@@ -12564,6 +13097,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "nav_ratio": [
               0,
@@ -12630,6 +13164,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "nav_ratio": [
               0,
@@ -12696,6 +13231,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -12738,6 +13274,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -12796,6 +13333,9 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {
+            "ratio": "小数"
+          },
           "ranges": {
             "tr": [
               -10000000000000.0,
@@ -12858,7 +13398,33 @@
               "name": "overview",
               "type": "object",
               "optional": true,
-              "desc": "合并概览"
+              "desc": "合并概览",
+              "fields": [
+                {
+                  "name": "max_name",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "最大分部名称"
+                },
+                {
+                  "name": "max_ratio",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "最大分部占比（小数）"
+                },
+                {
+                  "name": "product_tags",
+                  "type": "array",
+                  "optional": true,
+                  "desc": "产品标签（字符串列表）"
+                },
+                {
+                  "name": "profile",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "公司简介"
+                }
+              ]
             },
             {
               "name": "income",
@@ -12876,7 +13442,11 @@
                   "name": "tr",
                   "type": "float64",
                   "optional": true,
-                  "desc": "收入（元）"
+                  "desc": "收入（元）",
+                  "range": [
+                    -10000000000000.0,
+                    10000000000000.0
+                  ]
                 },
                 {
                   "name": "tr_text",
@@ -12888,19 +13458,32 @@
                   "name": "cost",
                   "type": "float64",
                   "optional": true,
-                  "desc": "成本（元）"
+                  "desc": "成本（元）",
+                  "range": [
+                    -10000000000000.0,
+                    10000000000000.0
+                  ]
                 },
                 {
                   "name": "margin",
                   "type": "float64",
                   "optional": true,
-                  "desc": "毛利率（小数）"
+                  "desc": "毛利率（小数）",
+                  "range": [
+                    -10,
+                    10
+                  ]
                 },
                 {
                   "name": "ratio",
                   "type": "float64",
                   "optional": true,
-                  "desc": "占比（小数）"
+                  "desc": "占比（小数）",
+                  "unit": "小数",
+                  "range": [
+                    0,
+                    1
+                  ]
                 }
               ]
             },
@@ -12908,7 +13491,117 @@
               "name": "region",
               "type": "object",
               "optional": false,
-              "desc": "境内外分部（结构同 query_region clean 口径）"
+              "desc": "境内外分部（结构同 query_region clean 口径）",
+              "fields": [
+                {
+                  "name": "source",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "口径标识"
+                },
+                {
+                  "name": "report_sas",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "报告期"
+                },
+                {
+                  "name": "domestic",
+                  "type": "object",
+                  "optional": false,
+                  "desc": "境内分部",
+                  "fields": [
+                    {
+                      "name": "tr",
+                      "type": "float64",
+                      "optional": false,
+                      "desc": "收入（元）",
+                      "range": [
+                        -10000000000000.0,
+                        10000000000000.0
+                      ]
+                    },
+                    {
+                      "name": "pct",
+                      "type": "float64",
+                      "optional": false,
+                      "desc": "占比（小数）",
+                      "range": [
+                        0,
+                        1
+                      ]
+                    },
+                    {
+                      "name": "margin",
+                      "type": "float64",
+                      "optional": false,
+                      "desc": "毛利率（小数）",
+                      "range": [
+                        -10,
+                        10
+                      ]
+                    },
+                    {
+                      "name": "yoy",
+                      "type": "float64",
+                      "optional": false,
+                      "desc": "同比（小数）",
+                      "range": [
+                        -1,
+                        100
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "overseas",
+                  "type": "object",
+                  "optional": false,
+                  "desc": "境外分部",
+                  "fields": [
+                    {
+                      "name": "tr",
+                      "type": "float64",
+                      "optional": false,
+                      "desc": "收入（元）",
+                      "range": [
+                        -10000000000000.0,
+                        10000000000000.0
+                      ]
+                    },
+                    {
+                      "name": "pct",
+                      "type": "float64",
+                      "optional": false,
+                      "desc": "占比（小数）",
+                      "range": [
+                        0,
+                        1
+                      ]
+                    },
+                    {
+                      "name": "margin",
+                      "type": "float64",
+                      "optional": false,
+                      "desc": "毛利率（小数）",
+                      "range": [
+                        -10,
+                        10
+                      ]
+                    },
+                    {
+                      "name": "yoy",
+                      "type": "float64",
+                      "optional": false,
+                      "desc": "同比（小数）",
+                      "range": [
+                        -1,
+                        100
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             {
               "name": "products",
@@ -12926,7 +13619,11 @@
                   "name": "tr",
                   "type": "float64",
                   "optional": true,
-                  "desc": "收入（元）"
+                  "desc": "收入（元）",
+                  "range": [
+                    -10000000000000.0,
+                    10000000000000.0
+                  ]
                 },
                 {
                   "name": "tr_text",
@@ -12938,19 +13635,32 @@
                   "name": "cost",
                   "type": "float64",
                   "optional": true,
-                  "desc": "成本（元）"
+                  "desc": "成本（元）",
+                  "range": [
+                    -10000000000000.0,
+                    10000000000000.0
+                  ]
                 },
                 {
                   "name": "margin",
                   "type": "float64",
                   "optional": true,
-                  "desc": "毛利率（小数）"
+                  "desc": "毛利率（小数）",
+                  "range": [
+                    -10,
+                    10
+                  ]
                 },
                 {
                   "name": "ratio",
                   "type": "float64",
                   "optional": true,
-                  "desc": "占比占位（income 维才有值）"
+                  "desc": "占比占位（income 维才有值）",
+                  "unit": "小数",
+                  "range": [
+                    0,
+                    1
+                  ]
                 }
               ]
             },
@@ -12970,7 +13680,11 @@
                   "name": "tr",
                   "type": "float64",
                   "optional": true,
-                  "desc": "收入（元）"
+                  "desc": "收入（元）",
+                  "range": [
+                    -10000000000000.0,
+                    10000000000000.0
+                  ]
                 },
                 {
                   "name": "tr_text",
@@ -12982,19 +13696,32 @@
                   "name": "cost",
                   "type": "float64",
                   "optional": true,
-                  "desc": "成本（元）"
+                  "desc": "成本（元）",
+                  "range": [
+                    -10000000000000.0,
+                    10000000000000.0
+                  ]
                 },
                 {
                   "name": "margin",
                   "type": "float64",
                   "optional": true,
-                  "desc": "毛利率（小数）"
+                  "desc": "毛利率（小数）",
+                  "range": [
+                    -10,
+                    10
+                  ]
                 },
                 {
                   "name": "ratio",
                   "type": "float64",
                   "optional": true,
-                  "desc": "占比（小数，income 维填充）"
+                  "desc": "占比（小数，income 维填充）",
+                  "unit": "小数",
+                  "range": [
+                    0,
+                    1
+                  ]
                 }
               ]
             },
@@ -13002,13 +13729,89 @@
               "name": "coverage",
               "type": "object",
               "optional": false,
-              "desc": "披露覆盖度"
+              "desc": "披露覆盖度",
+              "fields": [
+                {
+                  "name": "has_income",
+                  "type": "bool",
+                  "optional": true,
+                  "desc": "收入维有数据"
+                },
+                {
+                  "name": "has_region",
+                  "type": "bool",
+                  "optional": true,
+                  "desc": "地区维有数据"
+                },
+                {
+                  "name": "has_products",
+                  "type": "bool",
+                  "optional": true,
+                  "desc": "产品维有数据"
+                },
+                {
+                  "name": "has_business",
+                  "type": "bool",
+                  "optional": true,
+                  "desc": "业务维有数据"
+                },
+                {
+                  "name": "has_overview",
+                  "type": "bool",
+                  "optional": true,
+                  "desc": "概览维有数据"
+                },
+                {
+                  "name": "goods_sas",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "商品维报告期锚"
+                },
+                {
+                  "name": "report_sas",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "报告期"
+                },
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "股票代码"
+                }
+              ]
             },
             {
               "name": "sources",
               "type": "object",
               "optional": false,
-              "desc": "各维数据来源标识"
+              "desc": "各维数据来源标识",
+              "fields": [
+                {
+                  "name": "business",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "业务维来源"
+                },
+                {
+                  "name": "income",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "收入维来源"
+                },
+                {
+                  "name": "product",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "产品维来源"
+                },
+                {
+                  "name": "region",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "地区维来源"
+                }
+              ]
             }
           ],
           "when_to_use": [
@@ -13024,6 +13827,12 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {
+            "tr": "元",
+            "cost": "元",
+            "margin": "小数",
+            "ratio": "小数"
+          },
           "ranges": {
             "rows[].tr": [
               0,
@@ -13090,7 +13899,8 @@
                   "name": "tr",
                   "type": "float64",
                   "optional": true,
-                  "desc": "收入（元）"
+                  "desc": "收入（元）",
+                  "unit": "元"
                 },
                 {
                   "name": "tr_text",
@@ -13102,19 +13912,22 @@
                   "name": "cost",
                   "type": "float64",
                   "optional": true,
-                  "desc": "成本（元）"
+                  "desc": "成本（元）",
+                  "unit": "元"
                 },
                 {
                   "name": "margin",
                   "type": "float64",
                   "optional": true,
-                  "desc": "毛利率（小数）"
+                  "desc": "毛利率（小数）",
+                  "unit": "小数"
                 },
                 {
                   "name": "ratio",
                   "type": "float64",
                   "optional": true,
-                  "desc": "占比（小数）"
+                  "desc": "占比（小数）",
+                  "unit": "小数"
                 },
                 {
                   "name": "cross_source",
@@ -13163,6 +13976,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -13222,6 +14036,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -13251,6 +14066,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "tr": [
               -10000000000000.0,
@@ -13392,6 +14208,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -13427,6 +14244,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -13437,6 +14255,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -13455,6 +14274,7 @@
           "units": {
             "diffp": "percent"
           },
+          "field_units": {},
           "ranges": {},
           "checks": [
             "diffp_ratio"
@@ -13505,6 +14325,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -13569,6 +14390,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -13585,6 +14407,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -13595,6 +14418,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -13636,6 +14460,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -13689,6 +14514,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -13724,6 +14550,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -13821,6 +14648,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -13897,6 +14725,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "pe_ttm": [
               -10000.0,
@@ -14003,6 +14832,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "pe_ttm": [
               -10000.0,
@@ -14118,6 +14948,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "price": [
               0,
@@ -14202,6 +15033,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "price": [
               0,
@@ -14295,6 +15127,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "net_amount": [
               -1000000000000.0,
@@ -14524,6 +15357,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "net_amount": [
               -1000000000000.0,
@@ -14712,6 +15546,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -14747,6 +15582,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "close": [
               0,
@@ -14811,6 +15647,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "count": [
               0,
@@ -14855,6 +15692,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "alive": [
               0,
@@ -15396,6 +16234,9 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {
+            "streak": "天"
+          },
           "ranges": {
             "streak": [
               0,
@@ -15459,6 +16300,7 @@
               "type": "int",
               "optional": false,
               "desc": "连板高度(涨停首板=1,跌停/炸板=0)",
+              "unit": "天",
               "range": [
                 0,
                 100
@@ -15532,6 +16374,9 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {
+            "streak": "天"
+          },
           "ranges": {
             "streak": [
               0,
@@ -15595,6 +16440,7 @@
               "type": "int",
               "optional": false,
               "desc": "连板高度(涨停首板=1,跌停/炸板=0)",
+              "unit": "天",
               "range": [
                 0,
                 100
@@ -15668,6 +16514,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "range_position": [
               0,
@@ -15747,202 +16594,268 @@
               "desc": "是否成功"
             },
             {
-              "name": "indicator",
-              "type": "string",
-              "optional": false,
-              "desc": "指标 hi20/lo20/hi60/lo60/hi90/lo90/hi240/lo240"
-            },
-            {
-              "name": "window",
-              "type": "string",
-              "optional": false,
-              "desc": "窗口 20d/60d/90d/240d"
-            },
-            {
-              "name": "direction",
-              "type": "string",
-              "optional": false,
-              "desc": "方向 high/low"
-            },
-            {
-              "name": "total",
-              "type": "int",
-              "optional": false,
-              "desc": "命中家数（上限 7000）",
-              "range": [
-                0,
-                1000000.0
-              ]
-            },
-            {
-              "name": "page",
-              "type": "int",
-              "optional": false,
-              "desc": "页码",
-              "range": [
-                0,
-                1000000.0
-              ]
-            },
-            {
-              "name": "size",
-              "type": "int",
-              "optional": false,
-              "desc": "每页行数",
-              "range": [
-                0,
-                1000.0
-              ]
-            },
-            {
-              "name": "pages",
-              "type": "int",
-              "optional": false,
-              "desc": "总页数",
-              "range": [
-                0,
-                1000000.0
-              ]
-            },
-            {
-              "name": "sort",
-              "type": "string",
-              "optional": false,
-              "desc": "排序列（range_position/pct_chg/amount/total_mv/turnover_rate）"
-            },
-            {
-              "name": "desc",
-              "type": "bool",
-              "optional": false,
-              "desc": "排序方向"
-            },
-            {
               "name": "as_of",
               "type": "string",
               "optional": false,
               "desc": "行情交易日 YYYY-MM-DD（空=未取到）"
             },
             {
-              "name": "rows",
-              "type": "array",
+              "name": "data",
+              "type": "object",
               "optional": false,
-              "desc": "当页数据行（≤size 条；行字段见下）",
+              "desc": "分页载荷",
               "fields": [
                 {
-                  "name": "symbol",
+                  "name": "indicator",
                   "type": "string",
                   "optional": false,
-                  "desc": "证券代码（6 位）"
+                  "desc": "指标 hi20/lo20/hi60/lo60/hi90/lo90/hi240/lo240"
                 },
                 {
-                  "name": "name",
+                  "name": "window",
                   "type": "string",
                   "optional": false,
-                  "desc": "证券简称"
+                  "desc": "窗口 20d/60d/90d/240d"
                 },
                 {
-                  "name": "industry",
+                  "name": "direction",
                   "type": "string",
                   "optional": false,
-                  "desc": "申万一级行业名"
+                  "desc": "方向 high/low"
                 },
                 {
-                  "name": "board",
+                  "name": "total",
+                  "type": "int",
+                  "optional": false,
+                  "desc": "命中家数（上限 7000）",
+                  "range": [
+                    0,
+                    1000000.0
+                  ]
+                },
+                {
+                  "name": "page",
+                  "type": "int",
+                  "optional": false,
+                  "desc": "页码",
+                  "range": [
+                    0,
+                    1000000.0
+                  ]
+                },
+                {
+                  "name": "size",
+                  "type": "int",
+                  "optional": false,
+                  "desc": "每页行数",
+                  "range": [
+                    0,
+                    1000.0
+                  ]
+                },
+                {
+                  "name": "pages",
+                  "type": "int",
+                  "optional": false,
+                  "desc": "总页数",
+                  "range": [
+                    0,
+                    1000000.0
+                  ]
+                },
+                {
+                  "name": "sort",
                   "type": "string",
                   "optional": false,
-                  "desc": "上市板块（交易所原文）"
+                  "desc": "排序列（range_position/pct_chg/amount/total_mv/turnover_rate）"
                 },
                 {
-                  "name": "is_st",
+                  "name": "desc",
                   "type": "bool",
                   "optional": false,
-                  "desc": "是否 ST（exclude_st=true 时已剔除）"
+                  "desc": "排序方向"
                 },
                 {
-                  "name": "last_price",
-                  "type": "float64",
-                  "optional": true,
-                  "desc": "最新价（元；盘中实时、收盘后=当日收盘）"
-                },
-                {
-                  "name": "open",
-                  "type": "float64",
-                  "optional": true,
-                  "desc": "最新交易日开盘价（元）"
-                },
-                {
-                  "name": "high",
-                  "type": "float64",
-                  "optional": true,
-                  "desc": "最新交易日最高价（元）"
-                },
-                {
-                  "name": "low",
-                  "type": "float64",
-                  "optional": true,
-                  "desc": "最新交易日最低价（元）"
-                },
-                {
-                  "name": "pct_chg",
-                  "type": "float64",
-                  "optional": true,
-                  "desc": "涨跌幅（小数，0.05=+5%）"
-                },
-                {
-                  "name": "amount",
-                  "type": "float64",
-                  "optional": true,
-                  "desc": "成交额（元）"
-                },
-                {
-                  "name": "turnover_rate",
-                  "type": "float64",
-                  "optional": true,
-                  "desc": "换手率（小数，0.02=2%）"
-                },
-                {
-                  "name": "total_mv",
-                  "type": "float64",
-                  "optional": true,
-                  "desc": "总市值（元）"
-                },
-                {
-                  "name": "float_mv",
-                  "type": "float64",
-                  "optional": true,
-                  "desc": "流通市值（元）"
-                },
-                {
-                  "name": "window_days",
-                  "type": "int",
-                  "optional": true,
-                  "desc": "统计窗口交易日数（20/60/90/240）"
-                },
-                {
-                  "name": "window_high",
-                  "type": "float64",
-                  "optional": true,
-                  "desc": "窗口最高价（元，前复权日K盘中最高价；截至 as_of，与 range_position 同源同锚）"
-                },
-                {
-                  "name": "window_low",
-                  "type": "float64",
-                  "optional": true,
-                  "desc": "窗口最低价（元，前复权日K盘中最低价；截至 as_of，与 range_position 同源同锚）"
-                },
-                {
-                  "name": "pct_to_high",
-                  "type": "float64",
-                  "optional": true,
-                  "desc": "距窗口最高价（小数，=last_price/window_high−1；最新价创窗口新高时为正）"
-                },
-                {
-                  "name": "range_position",
-                  "type": "float64",
-                  "optional": true,
-                  "desc": "收盘价在窗口区间的位置（0–1；≥0.99 新高/≤0.01 新低）"
+                  "name": "rows",
+                  "type": "array",
+                  "optional": false,
+                  "desc": "当页数据行 DataFrame（≤size 条；行字段见下）",
+                  "fields": [
+                    {
+                      "name": "symbol",
+                      "type": "string",
+                      "optional": false,
+                      "desc": "证券代码（6 位）"
+                    },
+                    {
+                      "name": "name",
+                      "type": "string",
+                      "optional": false,
+                      "desc": "证券简称"
+                    },
+                    {
+                      "name": "industry",
+                      "type": "string",
+                      "optional": false,
+                      "desc": "申万一级行业名"
+                    },
+                    {
+                      "name": "board",
+                      "type": "string",
+                      "optional": false,
+                      "desc": "上市板块（交易所原文）"
+                    },
+                    {
+                      "name": "is_st",
+                      "type": "bool",
+                      "optional": false,
+                      "desc": "是否 ST（exclude_st=true 时已剔除）"
+                    },
+                    {
+                      "name": "last_price",
+                      "type": "float64",
+                      "optional": true,
+                      "desc": "最新价（元；盘中实时、收盘后=当日收盘）",
+                      "range": [
+                        0,
+                        10000.0
+                      ]
+                    },
+                    {
+                      "name": "open",
+                      "type": "float64",
+                      "optional": true,
+                      "desc": "最新交易日开盘价（元）",
+                      "range": [
+                        0,
+                        10000.0
+                      ]
+                    },
+                    {
+                      "name": "high",
+                      "type": "float64",
+                      "optional": true,
+                      "desc": "最新交易日最高价（元）",
+                      "range": [
+                        0,
+                        10000.0
+                      ]
+                    },
+                    {
+                      "name": "low",
+                      "type": "float64",
+                      "optional": true,
+                      "desc": "最新交易日最低价（元）",
+                      "range": [
+                        0,
+                        10000.0
+                      ]
+                    },
+                    {
+                      "name": "pct_chg",
+                      "type": "float64",
+                      "optional": true,
+                      "desc": "涨跌幅（小数，0.05=+5%）",
+                      "range": [
+                        -1,
+                        1
+                      ]
+                    },
+                    {
+                      "name": "amount",
+                      "type": "float64",
+                      "optional": true,
+                      "desc": "成交额（元）",
+                      "range": [
+                        0,
+                        100000000000.0
+                      ]
+                    },
+                    {
+                      "name": "turnover_rate",
+                      "type": "float64",
+                      "optional": true,
+                      "desc": "换手率（小数，0.02=2%）",
+                      "range": [
+                        0,
+                        1
+                      ]
+                    },
+                    {
+                      "name": "total_mv",
+                      "type": "float64",
+                      "optional": true,
+                      "desc": "总市值（元）",
+                      "range": [
+                        0,
+                        10000000000000.0
+                      ]
+                    },
+                    {
+                      "name": "float_mv",
+                      "type": "float64",
+                      "optional": true,
+                      "desc": "流通市值（元）",
+                      "range": [
+                        0,
+                        10000000000000.0
+                      ]
+                    },
+                    {
+                      "name": "window_days",
+                      "type": "int",
+                      "optional": true,
+                      "desc": "统计窗口交易日数（20/60/90/240）"
+                    },
+                    {
+                      "name": "window_high",
+                      "type": "float64",
+                      "optional": true,
+                      "desc": "窗口最高价（元，前复权日K盘中最高价；截至 as_of，与 range_position 同源同锚）",
+                      "range": [
+                        0,
+                        10000.0
+                      ]
+                    },
+                    {
+                      "name": "window_low",
+                      "type": "float64",
+                      "optional": true,
+                      "desc": "窗口最低价（元，前复权日K盘中最低价；截至 as_of，与 range_position 同源同锚）",
+                      "range": [
+                        0,
+                        10000.0
+                      ]
+                    },
+                    {
+                      "name": "pct_to_high",
+                      "type": "float64",
+                      "optional": true,
+                      "desc": "距窗口最高价（小数，=last_price/window_high−1；最新价创窗口新高时为正）",
+                      "range": [
+                        -1,
+                        1
+                      ]
+                    },
+                    {
+                      "name": "range_position",
+                      "type": "float64",
+                      "optional": true,
+                      "desc": "收盘价在窗口区间的位置（0–1；≥0.99 新高/≤0.01 新低）",
+                      "range": [
+                        0,
+                        1
+                      ]
+                    }
+                  ]
                 }
               ]
+            },
+            {
+              "name": "meta",
+              "type": "object",
+              "optional": false,
+              "desc": "请求/新鲜度元数据（如 freshness=eod）"
             }
           ],
           "when_to_use": [
@@ -15974,6 +16887,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [
             "date_iso"
@@ -16005,6 +16919,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -16015,6 +16930,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [
             "date_iso"
@@ -16053,6 +16969,9 @@
             "premiumRatio": "percent",
             "couponIr": "percent",
             "addRate": "percent"
+          },
+          "field_units": {
+            "resetRatio": "小数"
           },
           "ranges": {
             "premiumRatio": [
@@ -16523,6 +17442,7 @@
               "type": "float64",
               "optional": true,
               "desc": "下修比例",
+              "unit": "小数",
               "range": [
                 0,
                 2
@@ -17110,6 +18030,7 @@
             "premium_ratio": "percent",
             "coupon_ir": "percent"
           },
+          "field_units": {},
           "ranges": {
             "premium_ratio": [
               -100,
@@ -17132,6 +18053,9 @@
             "premiumRatio": "percent",
             "couponIr": "percent",
             "addRate": "percent"
+          },
+          "field_units": {
+            "resetRatio": "小数"
           },
           "ranges": {
             "premiumRatio": [
@@ -17562,6 +18486,7 @@
               "type": "float64",
               "optional": true,
               "desc": "下修比例",
+              "unit": "小数",
               "range": [
                 0,
                 2
@@ -17960,6 +18885,9 @@
             "couponIr": "percent",
             "addRate": "percent"
           },
+          "field_units": {
+            "resetRatio": "小数"
+          },
           "ranges": {
             "premiumRatio": [
               -100,
@@ -18389,6 +19317,7 @@
               "type": "float64",
               "optional": true,
               "desc": "下修比例",
+              "unit": "小数",
               "range": [
                 0,
                 2
@@ -18783,6 +19712,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -18793,6 +19723,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -18803,6 +19734,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "floorBase": [
               0,
@@ -19009,6 +19941,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -19025,6 +19958,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "price": [
               0,
@@ -19103,6 +20037,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -19119,6 +20054,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -19129,6 +20065,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -19170,6 +20107,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -19186,6 +20124,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -19199,13 +20138,161 @@
               "name": "terms",
               "type": "object",
               "optional": false,
-              "desc": "条款档案（结构同 cbond.terms）"
+              "desc": "条款档案（结构同 cbond.terms）",
+              "fields": [
+                {
+                  "name": "asOf",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "数据时点"
+                },
+                {
+                  "name": "bondCode",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "转债代码"
+                },
+                {
+                  "name": "bondName",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "转债简称"
+                },
+                {
+                  "name": "bondRating",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "债项评级"
+                },
+                {
+                  "name": "callClause",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "强赎条款原文"
+                },
+                {
+                  "name": "resetClause",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "下修条款原文"
+                },
+                {
+                  "name": "putClause",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "回售条款原文"
+                },
+                {
+                  "name": "guaranteeType",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "担保方式"
+                },
+                {
+                  "name": "guarantor",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "担保人"
+                },
+                {
+                  "name": "issueRating",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "发行评级"
+                },
+                {
+                  "name": "newestRating",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "最新评级"
+                },
+                {
+                  "name": "issueObject",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "发行对象"
+                },
+                {
+                  "name": "ratingComp",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "评级展望/机构"
+                },
+                {
+                  "name": "suitability",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "适当性匹配"
+                },
+                {
+                  "name": "remark",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "备注"
+                }
+              ]
             },
             {
               "name": "counts",
               "type": "object",
               "optional": false,
-              "desc": "强赎/下修/回售三项计数与窗口（无快照为 nil）"
+              "desc": "强赎/下修/回售三项计数与窗口（无快照为 nil）",
+              "fields": [
+                {
+                  "name": "callHits",
+                  "type": "int64",
+                  "optional": false,
+                  "desc": "已满足强赎条件天数"
+                },
+                {
+                  "name": "callNeed",
+                  "type": "int64",
+                  "optional": false,
+                  "desc": "强赎所需天数"
+                },
+                {
+                  "name": "callWindow",
+                  "type": "int64",
+                  "optional": false,
+                  "desc": "强赎观察窗口"
+                },
+                {
+                  "name": "resetHits",
+                  "type": "int64",
+                  "optional": false,
+                  "desc": "已满足下修条件天数"
+                },
+                {
+                  "name": "resetNeed",
+                  "type": "int64",
+                  "optional": false,
+                  "desc": "下修所需天数"
+                },
+                {
+                  "name": "resetWindow",
+                  "type": "int64",
+                  "optional": false,
+                  "desc": "下修观察窗口"
+                },
+                {
+                  "name": "putHits",
+                  "type": "int64",
+                  "optional": false,
+                  "desc": "已满足回售条件天数"
+                },
+                {
+                  "name": "putNeed",
+                  "type": "int64",
+                  "optional": false,
+                  "desc": "回售所需天数"
+                },
+                {
+                  "name": "putWindow",
+                  "type": "int64",
+                  "optional": false,
+                  "desc": "回售观察窗口"
+                }
+              ]
             },
             {
               "name": "region",
@@ -19254,6 +20341,7 @@
             "premiumRatio": "percent",
             "couponIr": "percent"
           },
+          "field_units": {},
           "ranges": {
             "premiumRatio": [
               -100,
@@ -19440,6 +20528,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -19547,6 +20636,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -19557,6 +20647,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "callHits": [
               0,
@@ -19701,6 +20792,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -19711,6 +20803,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -19723,6 +20816,7 @@
           "units": {
             "premiumRatio": "percent"
           },
+          "field_units": {},
           "ranges": {
             "premiumRatio": [
               -100,
@@ -19902,6 +20996,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -19969,6 +21064,7 @@
           "units": {
             "premiumMedian": "percent"
           },
+          "field_units": {},
           "ranges": {
             "premiumMedian": [
               -100,
@@ -20044,6 +21140,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -20054,6 +21151,9 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {
+            "qty": "张"
+          },
           "ranges": {},
           "checks": [],
           "fields": [
@@ -20109,7 +21209,8 @@
                   "name": "qty",
                   "type": "float64",
                   "optional": true,
-                  "desc": "持有数量"
+                  "desc": "持有数量",
+                  "unit": "张"
                 },
                 {
                   "name": "amount",
@@ -20139,6 +21240,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -20149,6 +21251,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -20228,6 +21331,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -20238,6 +21342,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "convertedRatio": [
               0,
@@ -20316,6 +21421,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -20326,6 +21432,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -20379,6 +21486,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -20406,6 +21514,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -20441,6 +21550,17 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {
+            "open": "元",
+            "high": "元",
+            "low": "元",
+            "close": "元",
+            "settle": "元",
+            "pre_settle": "元",
+            "amount": "万元",
+            "volume": "手",
+            "open_interest": "手"
+          },
           "ranges": {
             "volume": [
               0,
@@ -20495,15 +21615,16 @@
             },
             {
               "name": "sas",
-              "type": "int",
+              "type": "string",
               "optional": false,
-              "desc": "周期 SAS 戳"
+              "desc": "周期 SAS 戳（如 2026:D329）"
             },
             {
               "name": "open",
               "type": "float64",
               "optional": false,
               "desc": "开盘价（元）",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -20514,6 +21635,7 @@
               "type": "float64",
               "optional": false,
               "desc": "最高价（元）",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -20524,6 +21646,7 @@
               "type": "float64",
               "optional": false,
               "desc": "最低价（元）",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -20534,6 +21657,7 @@
               "type": "float64",
               "optional": false,
               "desc": "收盘价（元）",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -20544,6 +21668,7 @@
               "type": "float64",
               "optional": false,
               "desc": "结算价（元）",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -20554,6 +21679,7 @@
               "type": "float64",
               "optional": false,
               "desc": "昨结算价（元）",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -20564,6 +21690,7 @@
               "type": "int64",
               "optional": false,
               "desc": "成交量（手）",
+              "unit": "手",
               "range": [
                 0,
                 100000000.0
@@ -20574,6 +21701,7 @@
               "type": "float64",
               "optional": false,
               "desc": "成交额（万元；守护界=元口径）",
+              "unit": "万元",
               "range": [
                 0,
                 10000000000000.0
@@ -20594,6 +21722,7 @@
               "type": "float64",
               "optional": false,
               "desc": "持仓量（手）",
+              "unit": "手",
               "range": [
                 0,
                 100000000.0
@@ -20619,6 +21748,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "qty": [
               -1000000000.0,
@@ -20707,6 +21837,9 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {
+            "vol_chg": "手"
+          },
           "ranges": {
             "vol": [
               0,
@@ -20768,6 +21901,7 @@
               "type": "float64",
               "optional": false,
               "desc": "成交量增减",
+              "unit": "手",
               "range": [
                 -10000000.0,
                 10000000.0
@@ -20827,6 +21961,11 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {
+            "s_hedge_margin_rate": "小数",
+            "long_margin_rate": "小数",
+            "short_margin_rate": "小数"
+          },
           "ranges": {
             "settle": [
               0,
@@ -20930,6 +22069,7 @@
               "type": "float64",
               "optional": false,
               "desc": "卖套保保证金率",
+              "unit": "小数",
               "range": [
                 0,
                 100
@@ -20940,6 +22080,7 @@
               "type": "float64",
               "optional": false,
               "desc": "多头保证金率",
+              "unit": "小数",
               "range": [
                 0,
                 100
@@ -20950,6 +22091,7 @@
               "type": "float64",
               "optional": false,
               "desc": "空头保证金率",
+              "unit": "小数",
               "range": [
                 0,
                 100
@@ -20969,6 +22111,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "inventory": [
               0,
@@ -21057,6 +22200,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "inventory": [
               0,
@@ -21145,6 +22289,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -21201,6 +22346,10 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {
+            "buy": "元",
+            "cash_buy": "元"
+          },
           "ranges": {
             "middle": [
               1e-05,
@@ -21244,6 +22393,7 @@
               "type": "float64",
               "optional": false,
               "desc": "中行汇买价（同上口径）",
+              "unit": "元",
               "range": [
                 1e-05,
                 2000
@@ -21254,6 +22404,7 @@
               "type": "float64",
               "optional": false,
               "desc": "中行钞买价（同上口径）",
+              "unit": "元",
               "range": [
                 1e-05,
                 2000
@@ -21279,6 +22430,9 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {
+            "buy": "元"
+          },
           "ranges": {
             "middle": [
               1e-05,
@@ -21320,6 +22474,7 @@
               "type": "float64",
               "optional": false,
               "desc": "中行汇买价（同上口径）",
+              "unit": "元",
               "range": [
                 1e-05,
                 2000
@@ -21339,6 +22494,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "middle": [
               1e-05,
@@ -21383,6 +22539,9 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {
+            "buy": "元"
+          },
           "ranges": {
             "middle": [
               1e-05,
@@ -21424,6 +22583,7 @@
               "type": "float64",
               "optional": false,
               "desc": "中行汇买价（同上口径）",
+              "unit": "元",
               "range": [
                 1e-05,
                 2000
@@ -21452,6 +22612,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "close": [
               0,
@@ -21504,6 +22665,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "open": [
               0,
@@ -21634,6 +22796,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "close": [
               0,
@@ -21773,6 +22936,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "change_vol": [
               0,
@@ -21901,6 +23065,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "change_vol": [
               0,
@@ -22038,6 +23203,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -22054,6 +23220,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "mv": [
               0,
@@ -22182,6 +23349,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "weight": [
               0,
@@ -22268,6 +23436,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "pct_p": [
               0,
@@ -22419,6 +23588,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -22438,7 +23608,7 @@
               "name": "data",
               "type": "array",
               "optional": false,
-              "desc": "成分行（PIT 投影）"
+              "desc": "成分行 DataFrame（PIT 投影）"
             },
             {
               "name": "meta",
@@ -22454,6 +23624,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "pe": [
               -10000.0,
@@ -22467,36 +23638,98 @@
           "checks": [],
           "fields": [
             {
-              "name": "current",
-              "type": "object",
+              "name": "ok",
+              "type": "bool",
               "optional": false,
-              "desc": "最新估值"
+              "desc": "是否成功"
             },
             {
-              "name": "series",
-              "type": "array",
+              "name": "as_of",
+              "type": "string",
               "optional": false,
-              "desc": "季频历史序列（新→旧）",
+              "desc": "最新采样点日期"
+            },
+            {
+              "name": "data",
+              "type": "object",
+              "optional": false,
+              "desc": "估值载荷",
               "fields": [
                 {
-                  "name": "d",
-                  "type": "string",
+                  "name": "current",
+                  "type": "object",
                   "optional": false,
-                  "desc": "报告期"
+                  "desc": "最新估值",
+                  "fields": [
+                    {
+                      "name": "pe",
+                      "type": "float64",
+                      "optional": true,
+                      "desc": "市盈率（倍）",
+                      "range": [
+                        -10000.0,
+                        10000.0
+                      ]
+                    },
+                    {
+                      "name": "pb",
+                      "type": "float64",
+                      "optional": false,
+                      "desc": "市净率（倍）",
+                      "range": [
+                        -10000.0,
+                        10000.0
+                      ]
+                    },
+                    {
+                      "name": "dv",
+                      "type": "float64",
+                      "optional": false,
+                      "desc": "股息率"
+                    }
+                  ]
                 },
                 {
-                  "name": "pe",
-                  "type": "float64",
-                  "optional": true,
-                  "desc": "市盈率（倍）"
-                },
-                {
-                  "name": "pb",
-                  "type": "float64",
+                  "name": "series",
+                  "type": "array",
                   "optional": false,
-                  "desc": "市净率（倍）"
+                  "desc": "季频历史序列 DataFrame（SDK 按 d 升序）",
+                  "fields": [
+                    {
+                      "name": "d",
+                      "type": "string",
+                      "optional": false,
+                      "desc": "报告期"
+                    },
+                    {
+                      "name": "pe",
+                      "type": "float64",
+                      "optional": true,
+                      "desc": "市盈率（倍）",
+                      "range": [
+                        -10000.0,
+                        10000.0
+                      ]
+                    },
+                    {
+                      "name": "pb",
+                      "type": "float64",
+                      "optional": false,
+                      "desc": "市净率（倍）",
+                      "range": [
+                        -10000.0,
+                        10000.0
+                      ]
+                    }
+                  ]
                 }
               ]
+            },
+            {
+              "name": "meta",
+              "type": "object",
+              "optional": false,
+              "desc": "请求元数据"
             }
           ],
           "when_to_use": [
@@ -22512,6 +23745,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -22537,6 +23771,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "level": [
               1,
@@ -22849,6 +24084,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "revenue": [
               0,
@@ -23003,6 +24239,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "roe_dupont": [
               -2,
@@ -23129,6 +24366,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "revenue_per_emp": [
               0,
@@ -23213,6 +24451,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "dividend_yield_ttm": [
               0,
@@ -23296,6 +24535,7 @@
           "units": {
             "pct_of_issued": "percent"
           },
+          "field_units": {},
           "ranges": {
             "pct_of_issued": [
               0,
@@ -23355,6 +24595,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "total_shares_ratio": [
               0,
@@ -23431,6 +24672,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "target_price": [
               0,
@@ -23495,6 +24737,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "ratio": [
               0,
@@ -23557,6 +24800,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "net_profit": [
               -1000000.0,
@@ -23679,6 +24923,9 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {
+            "target_price": "披露币"
+          },
           "ranges": {
             "net_profit": [
               -1000000.0,
@@ -23772,6 +25019,7 @@
               "type": "float64",
               "optional": true,
               "desc": "目标价（见 target_price_currency）",
+              "unit": "披露币",
               "range": [
                 0,
                 10000.0
@@ -23791,6 +25039,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "net_profit": [
               -1000000.0,
@@ -23903,6 +25152,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "short_to_tot_rate": [
               0,
@@ -24023,6 +25273,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "short_to_tot_rate": [
               0,
@@ -24125,6 +25376,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "short_selling_shares": [
               0,
@@ -24171,6 +25423,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -24312,6 +25565,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -24423,6 +25677,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -24433,6 +25688,10 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {
+            "position_count": "个",
+            "value_sum": "美元"
+          },
           "ranges": {
             "period_count": [
               0,
@@ -24500,6 +25759,7 @@
               "type": "int",
               "optional": false,
               "desc": "最新季持仓行数",
+              "unit": "个",
               "range": [
                 0,
                 100000.0
@@ -24510,6 +25770,7 @@
               "type": "float64",
               "optional": true,
               "desc": "最新季合计市值（申报原文单位）",
+              "unit": "美元",
               "range": [
                 0,
                 1000000000000000.0
@@ -24535,6 +25796,9 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {
+            "value_sum": "美元"
+          },
           "ranges": {},
           "checks": [],
           "fields": [
@@ -24582,9 +25846,9 @@
                 },
                 {
                   "name": "weight",
-                  "type": "float64",
+                  "type": "string",
                   "optional": false,
-                  "desc": "组合权重（小数）"
+                  "desc": "组合权重（字符串小数）"
                 },
                 {
                   "name": "put_call",
@@ -24654,7 +25918,8 @@
               "name": "value_sum",
               "type": "float64",
               "optional": true,
-              "desc": "合计市值（申报原文单位）"
+              "desc": "合计市值（申报原文单位）",
+              "unit": "美元"
             },
             {
               "name": "value_unit",
@@ -24682,6 +25947,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -24711,6 +25977,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -24752,6 +26019,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -24805,6 +26073,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -24894,6 +26163,14 @@
           "units": {
             "volume": "lot"
           },
+          "field_units": {
+            "open": "元",
+            "high": "元",
+            "low": "元",
+            "close": "元",
+            "amount": "元",
+            "percent": "小数"
+          },
           "ranges": {
             "percent": [
               -1,
@@ -24945,6 +26222,7 @@
               "type": "float64",
               "optional": true,
               "desc": "开",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -24955,6 +26233,7 @@
               "type": "float64",
               "optional": true,
               "desc": "高",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -24965,6 +26244,7 @@
               "type": "float64",
               "optional": true,
               "desc": "低",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -24975,6 +26255,7 @@
               "type": "float64",
               "optional": true,
               "desc": "收",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -24996,6 +26277,7 @@
               "type": "float64",
               "optional": true,
               "desc": "额",
+              "unit": "元",
               "range": [
                 0,
                 100000000000.0
@@ -25006,6 +26288,7 @@
               "type": "float64",
               "optional": true,
               "desc": "涨跌幅",
+              "unit": "小数",
               "range": [
                 -1,
                 30
@@ -25032,6 +26315,7 @@
           "units": {
             "volume": "lot"
           },
+          "field_units": {},
           "ranges": {
             "percent": [
               -1,
@@ -25117,6 +26401,7 @@
           "units": {
             "volume": "lot"
           },
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -25186,6 +26471,13 @@
             "volume": "lot",
             "percent": "percent"
           },
+          "field_units": {
+            "open": "元",
+            "high": "元",
+            "low": "元",
+            "close": "元",
+            "amount": "元"
+          },
           "ranges": {
             "percent": [
               -1,
@@ -25237,6 +26529,7 @@
               "type": "float64",
               "optional": true,
               "desc": "开",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -25247,6 +26540,7 @@
               "type": "float64",
               "optional": true,
               "desc": "高",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -25257,6 +26551,7 @@
               "type": "float64",
               "optional": true,
               "desc": "低",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -25267,6 +26562,7 @@
               "type": "float64",
               "optional": true,
               "desc": "收",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -25288,6 +26584,7 @@
               "type": "float64",
               "optional": true,
               "desc": "额",
+              "unit": "元",
               "range": [
                 0,
                 100000000000.0
@@ -25318,6 +26615,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -25329,6 +26627,13 @@
           "internal": false,
           "units": {
             "volume": "lot"
+          },
+          "field_units": {
+            "open": "元",
+            "high": "元",
+            "low": "元",
+            "close": "元",
+            "mv": "亿元"
           },
           "ranges": {
             "close": [
@@ -25377,6 +26682,7 @@
               "type": "float64",
               "optional": true,
               "desc": "开",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -25387,6 +26693,7 @@
               "type": "float64",
               "optional": true,
               "desc": "高",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -25397,6 +26704,7 @@
               "type": "float64",
               "optional": true,
               "desc": "低",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -25407,6 +26715,7 @@
               "type": "float64",
               "optional": true,
               "desc": "收/现价",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -25448,6 +26757,7 @@
               "type": "float64",
               "optional": true,
               "desc": "市值(元)",
+              "unit": "亿元",
               "range": [
                 0,
                 10000000000000.0
@@ -25476,6 +26786,7 @@
           "units": {
             "volume": "lot"
           },
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -25492,6 +26803,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "close": [
               0,
@@ -25527,6 +26839,7 @@
             "volume": "lot",
             "volume_delta": "lot"
           },
+          "field_units": {},
           "ranges": {
             "amount": [
               0,
@@ -25605,49 +26918,75 @@
                   "name": "open",
                   "type": "float64",
                   "optional": true,
-                  "desc": "分钟开盘（元；sampled/repaired）"
+                  "desc": "分钟开盘（元；sampled/repaired）",
+                  "range": [
+                    0,
+                    1000000.0
+                  ]
                 },
                 {
                   "name": "high",
                   "type": "float64",
                   "optional": true,
-                  "desc": "分钟最高（元；sampled/repaired）"
+                  "desc": "分钟最高（元；sampled/repaired）",
+                  "range": [
+                    0,
+                    1000000.0
+                  ]
                 },
                 {
                   "name": "low",
                   "type": "float64",
                   "optional": true,
-                  "desc": "分钟最低（元；sampled/repaired）"
+                  "desc": "分钟最低（元；sampled/repaired）",
+                  "range": [
+                    0,
+                    1000000.0
+                  ]
                 },
                 {
                   "name": "close",
                   "type": "float64",
                   "optional": false,
-                  "desc": "分钟收盘（元）"
+                  "desc": "分钟收盘（元）",
+                  "range": [
+                    0,
+                    1000000.0
+                  ]
                 },
                 {
                   "name": "volume",
                   "type": "float64",
                   "optional": false,
-                  "desc": "当日累计成交量（手→股）"
+                  "desc": "当日累计成交量（手→股）",
+                  "unit": "手→股"
                 },
                 {
                   "name": "amount",
                   "type": "float64",
                   "optional": false,
-                  "desc": "当日累计成交额（元）"
+                  "desc": "当日累计成交额（元）",
+                  "range": [
+                    0,
+                    100000000000.0
+                  ]
                 },
                 {
                   "name": "volume_delta",
                   "type": "float64",
                   "optional": false,
-                  "desc": "当分钟成交量增量（手→股）"
+                  "desc": "当分钟成交量增量（手→股）",
+                  "unit": "手→股"
                 },
                 {
                   "name": "amount_delta",
                   "type": "float64",
                   "optional": false,
-                  "desc": "当分钟成交额增量（元）"
+                  "desc": "当分钟成交额增量（元）",
+                  "range": [
+                    0,
+                    100000000000.0
+                  ]
                 },
                 {
                   "name": "quality",
@@ -25659,7 +26998,11 @@
                   "name": "n",
                   "type": "int",
                   "optional": true,
-                  "desc": "该分钟聚合 tick 数"
+                  "desc": "该分钟聚合 tick 数",
+                  "range": [
+                    0,
+                    100000.0
+                  ]
                 },
                 {
                   "name": "source",
@@ -25690,6 +27033,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -25739,6 +27083,7 @@
           "units": {
             "volume": "lot"
           },
+          "field_units": {},
           "ranges": {
             "close": [
               0,
@@ -25831,37 +27176,62 @@
                   "name": "open",
                   "type": "float64",
                   "optional": true,
-                  "desc": "分钟开盘（本币；exact/repaired）"
+                  "desc": "分钟开盘（本币；exact/repaired）",
+                  "range": [
+                    0,
+                    1000000.0
+                  ]
                 },
                 {
                   "name": "high",
                   "type": "float64",
                   "optional": true,
-                  "desc": "分钟最高（本币；exact/repaired）"
+                  "desc": "分钟最高（本币；exact/repaired）",
+                  "range": [
+                    0,
+                    1000000.0
+                  ]
                 },
                 {
                   "name": "low",
                   "type": "float64",
                   "optional": true,
-                  "desc": "分钟最低（本币；exact/repaired）"
+                  "desc": "分钟最低（本币；exact/repaired）",
+                  "range": [
+                    0,
+                    1000000.0
+                  ]
                 },
                 {
                   "name": "close",
                   "type": "float64",
                   "optional": false,
-                  "desc": "分钟收盘（本币）"
+                  "desc": "分钟收盘（本币）",
+                  "range": [
+                    0,
+                    1000000.0
+                  ]
                 },
                 {
                   "name": "volume",
                   "type": "float64",
                   "optional": false,
-                  "desc": "当日累计成交量（手→股；港美上游即股）"
+                  "desc": "当日累计成交量（手→股；港美上游即股）",
+                  "unit": "手→股",
+                  "range": [
+                    0,
+                    10000000000.0
+                  ]
                 },
                 {
                   "name": "amount",
                   "type": "float64",
                   "optional": false,
-                  "desc": "当日累计成交额（本币）"
+                  "desc": "当日累计成交额（本币）",
+                  "range": [
+                    0,
+                    100000000000.0
+                  ]
                 },
                 {
                   "name": "volume_delta",
@@ -25891,7 +27261,11 @@
                   "name": "n",
                   "type": "int",
                   "optional": true,
-                  "desc": "桶内成交笔数"
+                  "desc": "桶内成交笔数",
+                  "range": [
+                    0,
+                    100000.0
+                  ]
                 },
                 {
                   "name": "source",
@@ -25919,6 +27293,7 @@
           "units": {
             "volume": "lot"
           },
+          "field_units": {},
           "ranges": {
             "last_price": [
               0,
@@ -26008,6 +27383,7 @@
           "units": {
             "volume": "lot"
           },
+          "field_units": {},
           "ranges": {
             "close": [
               0,
@@ -26117,6 +27493,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "close": [
               0,
@@ -26227,6 +27604,7 @@
           "units": {
             "volume": "lot"
           },
+          "field_units": {},
           "ranges": {
             "close": [
               0,
@@ -26505,6 +27883,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -26528,6 +27907,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -26538,6 +27918,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -26548,6 +27929,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -26589,6 +27971,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -26618,6 +28001,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -26630,6 +28014,7 @@
           "units": {
             "volume": "lot"
           },
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -26696,6 +28081,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -26761,6 +28147,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -26829,6 +28216,7 @@
             "volume": "lot",
             "percent": "percent"
           },
+          "field_units": {},
           "ranges": {
             "percent": [
               -1,
@@ -26913,6 +28301,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -26984,6 +28373,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -27057,6 +28447,14 @@
           "units": {
             "volume": "lot"
           },
+          "field_units": {
+            "open": "元",
+            "high": "元",
+            "low": "元",
+            "close": "元",
+            "amount": "元",
+            "percent": "小数"
+          },
           "ranges": {
             "percent": [
               -1,
@@ -27108,6 +28506,7 @@
               "type": "float64",
               "optional": true,
               "desc": "开",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -27118,6 +28517,7 @@
               "type": "float64",
               "optional": true,
               "desc": "高",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -27128,6 +28528,7 @@
               "type": "float64",
               "optional": true,
               "desc": "低",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -27138,6 +28539,7 @@
               "type": "float64",
               "optional": true,
               "desc": "收",
+              "unit": "元",
               "range": [
                 0,
                 1000000.0
@@ -27159,6 +28561,7 @@
               "type": "float64",
               "optional": true,
               "desc": "额",
+              "unit": "元",
               "range": [
                 0,
                 100000000000.0
@@ -27169,6 +28572,7 @@
               "type": "float64",
               "optional": true,
               "desc": "涨跌幅",
+              "unit": "小数",
               "range": [
                 -1,
                 30
@@ -27190,6 +28594,7 @@
           "units": {
             "volume": "lot"
           },
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -27256,6 +28661,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -27266,6 +28672,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -27276,6 +28683,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -27286,6 +28694,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -27296,6 +28705,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -27306,6 +28716,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -27316,6 +28727,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -27326,6 +28738,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -27336,6 +28749,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -27346,6 +28760,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -27356,6 +28771,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -27366,6 +28782,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -27376,6 +28793,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -27386,6 +28804,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -27396,6 +28815,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -27406,6 +28826,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -27416,6 +28837,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -27426,6 +28848,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -27436,6 +28859,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -27477,6 +28901,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -27506,6 +28931,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -27535,6 +28961,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -27552,6 +28979,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -27569,6 +28997,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -27586,6 +29015,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -27596,6 +29026,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -27606,6 +29037,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -27625,6 +29057,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "close": [
               0,
@@ -27835,6 +29268,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "close": [
               0,
@@ -28054,6 +29488,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "annual": [
               1990,
@@ -28069,60 +29504,78 @@
               "desc": "是否成功"
             },
             {
-              "name": "metric",
+              "name": "as_of",
               "type": "string",
               "optional": false,
-              "desc": "归一后指标码（$CPI 形态）"
+              "desc": "最新期次标识（如 2026:M09）"
             },
             {
-              "name": "store",
-              "type": "string",
-              "optional": true,
-              "desc": "数据 store 标识"
-            },
-            {
-              "name": "frequency",
-              "type": "string",
-              "optional": true,
-              "desc": "采样频率"
-            },
-            {
-              "name": "periods",
-              "type": "array",
-              "optional": true,
-              "desc": "期次列表"
-            },
-            {
-              "name": "latest",
+              "name": "data",
               "type": "object",
-              "optional": true,
-              "desc": "最新一期点"
-            },
-            {
-              "name": "series",
-              "type": "array",
               "optional": false,
-              "desc": "序列（每点 sas/annual/sampling/value；value=原生观测值，单位随指标见 notes）",
+              "desc": "时序载荷",
               "fields": [
                 {
-                  "name": "sas",
+                  "name": "frequency",
                   "type": "string",
-                  "optional": false,
-                  "desc": "期次标识"
+                  "optional": true,
+                  "desc": "采样频率"
                 },
                 {
-                  "name": "annual",
-                  "type": "int",
-                  "optional": false,
-                  "desc": "年份"
+                  "name": "periods",
+                  "type": "array",
+                  "optional": true,
+                  "desc": "期次列表"
                 },
                 {
-                  "name": "sampling",
-                  "type": "string",
+                  "name": "latest",
+                  "type": "object",
+                  "optional": true,
+                  "desc": "最新一期点"
+                },
+                {
+                  "name": "series",
+                  "type": "array",
                   "optional": false,
-                  "desc": "采样点（如 M05）"
+                  "desc": "序列 DataFrame（每点 sas/annual/sampling/value；value=原生观测值，单位随指标见 notes）",
+                  "fields": [
+                    {
+                      "name": "sas",
+                      "type": "string",
+                      "optional": false,
+                      "desc": "期次标识"
+                    },
+                    {
+                      "name": "annual",
+                      "type": "int",
+                      "optional": false,
+                      "desc": "年份",
+                      "range": [
+                        1990,
+                        2100
+                      ]
+                    },
+                    {
+                      "name": "sampling",
+                      "type": "string",
+                      "optional": false,
+                      "desc": "采样点（如 M05）"
+                    },
+                    {
+                      "name": "value",
+                      "type": "any",
+                      "optional": false,
+                      "desc": "原生观测值（多量纲；单位随指标见域 notes）"
+                    }
+                  ]
                 }
               ]
+            },
+            {
+              "name": "meta",
+              "type": "object",
+              "optional": false,
+              "desc": "请求元数据"
             }
           ],
           "when_to_use": [
@@ -28138,6 +29591,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -28154,6 +29608,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -28170,6 +29625,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -28186,6 +29642,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -28202,6 +29659,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -28212,6 +29670,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -28222,6 +29681,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -28232,6 +29692,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -28242,6 +29703,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -28252,6 +29714,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": []
@@ -28262,6 +29725,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -28320,6 +29784,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -28378,6 +29843,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "value": [
               0,
@@ -28440,6 +29906,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "value": [
               0,
@@ -28484,6 +29951,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "value": [
               0,
@@ -28534,6 +30002,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "importance": [
               1,
@@ -28648,6 +30117,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "fin_balance": [
               0,
@@ -28774,6 +30244,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "leverage_ratio": [
               0,
@@ -28868,6 +30339,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "fin_balance": [
               0,
@@ -29010,6 +30482,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -29072,6 +30545,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "net_mf": [
               -100000000000.0,
@@ -29178,6 +30652,7 @@
           "layer": "L1",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "net_mf": [
               -100000000000.0,
@@ -29278,6 +30753,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -29331,6 +30807,13 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {
+            "net_mf": "元",
+            "elg_net": "元",
+            "lg_net": "元",
+            "md_net": "元",
+            "sm_net": "元"
+          },
           "ranges": {
             "net_mf": [
               -100000000000.0,
@@ -29366,6 +30849,7 @@
               "type": "float64",
               "optional": true,
               "desc": "主力净流入",
+              "unit": "元",
               "range": [
                 -100000000000.0,
                 100000000000.0
@@ -29376,6 +30860,7 @@
               "type": "float64",
               "optional": true,
               "desc": "超大单",
+              "unit": "元",
               "range": [
                 -100000000000.0,
                 100000000000.0
@@ -29386,6 +30871,7 @@
               "type": "float64",
               "optional": true,
               "desc": "大单",
+              "unit": "元",
               "range": [
                 -100000000000.0,
                 100000000000.0
@@ -29396,6 +30882,7 @@
               "type": "float64",
               "optional": true,
               "desc": "中单",
+              "unit": "元",
               "range": [
                 -100000000000.0,
                 100000000000.0
@@ -29406,6 +30893,7 @@
               "type": "float64",
               "optional": true,
               "desc": "小单",
+              "unit": "元",
               "range": [
                 -100000000000.0,
                 100000000000.0
@@ -29431,6 +30919,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "net_mv_ratio": [
               -0.5,
@@ -29623,6 +31112,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [],
@@ -29639,6 +31129,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "net_mv_ratio": [
               -0.5,
@@ -29759,6 +31250,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "hgt": [
               -1000000000000.0,
@@ -29873,6 +31365,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "close_sh": [
               0,
@@ -30108,6 +31601,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -30167,6 +31661,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "level": [
               1,
@@ -30188,6 +31683,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -30247,6 +31743,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "close": [
               0,
@@ -30365,6 +31862,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "close": [
               0,
@@ -30459,6 +31957,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [
             "date_iso"
@@ -30500,6 +31999,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -30553,6 +32053,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [
             "date_iso"
@@ -30602,6 +32103,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -30641,6 +32143,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "qa_status": [
               0,
@@ -30715,6 +32218,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -30762,6 +32266,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "char_count": [
               0,
@@ -30839,6 +32344,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "close": [
               0,
@@ -31035,6 +32541,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "close": [
               0,
@@ -31234,6 +32741,7 @@
             "buy_rate": "percent",
             "sell_rate": "percent"
           },
+          "field_units": {},
           "ranges": {
             "buy": [
               0,
@@ -31357,6 +32865,7 @@
             "buy_rate": "percent",
             "sell_rate": "percent"
           },
+          "field_units": {},
           "ranges": {
             "buy": [
               0,
@@ -31486,6 +32995,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -31521,6 +33031,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -31562,6 +33073,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {},
           "checks": [],
           "fields": [
@@ -31651,6 +33163,7 @@
           "layer": "L0",
           "internal": false,
           "units": {},
+          "field_units": {},
           "ranges": {
             "value": [
               -1000000000,

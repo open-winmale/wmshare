@@ -1,5 +1,5 @@
 id: fund.valuation
-version: 1.4.1
+version: 1.5.0
 cn: 每日估值
 kind: computed
 category: fundamentals
@@ -61,7 +61,7 @@ functions:
         fields:
           - {name: ok, type: bool, cn: 是否成功}
           - {name: as_of, type: string, cn: 表内最新行日期（供新鲜度判断）}
-          - {name: data, type: array, cn: '长表 DataFrame（列 date/symbol/field/value，按 (date, field) 升序）',
+          - {name: data, type: array, runtime: dataframe, cn: '长表 DataFrame（列 date/symbol/field/value，按 (date, field) 升序）',
              items: {kind: object, cn: 长表行, fields: [
                {name: date, type: string, cn: 交易日},
                {name: symbol, type: string, cn: 6 位裸码},
@@ -111,7 +111,7 @@ functions:
         fields:
           - {name: ok, type: bool, cn: 是否成功}
           - {name: as_of, type: string, cn: 表内最新行日期（供新鲜度判断）}
-          - {name: data, type: array, cn: '长表 DataFrame（列 date/symbol/field/value，按 (date, field) 升序）',
+          - {name: data, type: array, runtime: dataframe, cn: '长表 DataFrame（列 date/symbol/field/value，按 (date, field) 升序）',
              items: {kind: object, cn: 长表行, fields: [
                {name: date, type: string, cn: 交易日},
                {name: symbol, type: string, cn: 6 位裸码},

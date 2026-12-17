@@ -1,5 +1,5 @@
 id: market.index
-version: 1.7.0
+version: 1.8.0
 cn: 指数
 kind: computed
 category: market
@@ -160,7 +160,7 @@ functions:
         fields:
           - {name: ok, type: bool, cn: 是否命中}
           - {name: as_of, type: string, cn: 表内最新快照日}
-          - {name: data, type: array, cn: 成分行（PIT 投影）, items: {type: object}}
+          - {name: data, type: array, runtime: dataframe, cn: 成分行 DataFrame（PIT 投影）, items: {type: object}}
           - {name: meta, type: object, cn: '查询元数据（key/count/db/window：scan_days/scan_limit/pushed_down/oldest_scanned/truncated/requested_begin）'}
     # 键位双源：上游 members_daily 显式信封（members_daily.xs:166-221，含 window 段语义）
     params:
@@ -182,28 +182,36 @@ functions:
       - {name: key, type: string, required: true, desc: 指数键（index.hs300 等，用 indices.universe_keys 枚举）}
       - {name: points, type: int, required: false, desc: 季采样点数；series 可自行算分位}
     returns:
-      desc: MAP · 估值序列
+      desc: MAP · 统一信封（ok/as_of/data/meta；data={current,series}，series 为 DataFrame）
       shape:
         kind: object
-        cn: 指数估值（当前值 + 季频历史序列；上游未供数的键 pb/dv 为 0、pe 为 null）
+        cn: 指数估值统一信封（当前值 + 季频历史序列；上游未供数的键 pb/dv 为 0、pe 为 null）
         fields:
-          - name: current
+          - {name: ok, type: bool, cn: 是否成功}
+          - {name: as_of, type: string, cn: 最新采样点日期}
+          - name: data
             type: object
-            cn: 最新估值
+            cn: 估值载荷
             fields:
-              - {name: pe, type: float64, cn: 市盈率（倍）, optional: true}
-              - {name: pb, type: float64, cn: 市净率（倍）}
-              - {name: dv, type: float64, cn: 股息率}
-          - name: series
-            type: array
-            cn: 季频历史序列（新→旧）
-            items:
-              kind: object
-              cn: 估值点
-              fields:
-                - {name: d, type: string, cn: 报告期}
-                - {name: pe, type: float64, cn: 市盈率（倍）, optional: true}
-                - {name: pb, type: float64, cn: 市净率（倍）}
+              - name: current
+                type: object
+                cn: 最新估值
+                fields:
+                  - {name: pe, type: float64, cn: 市盈率（倍）, optional: true}
+                  - {name: pb, type: float64, cn: 市净率（倍）}
+                  - {name: dv, type: float64, cn: 股息率}
+              - name: series
+                type: array
+                runtime: dataframe
+                cn: 季频历史序列 DataFrame（SDK 按 d 升序）
+                items:
+                  kind: object
+                  cn: 估值点
+                  fields:
+                    - {name: d, type: string, cn: 报告期}
+                    - {name: pe, type: float64, cn: 市盈率（倍）, optional: true}
+                    - {name: pb, type: float64, cn: 市净率（倍）}
+          - {name: meta, type: object, cn: 请求元数据}
   - name: indices.universe_keys
     cn: 指数域可用键
     layer: L0

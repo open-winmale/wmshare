@@ -10,7 +10,12 @@ import inspect
 
 import pytest
 
-from wmshare.api import COMPOSITE_METHODS, FRIENDLY_INDEX, FRIENDLY_NAMESPACES
+from wmshare.api import (
+    COMPOSITE_METHODS,
+    FRIENDLY_INDEX,
+    FRIENDLY_NAMESPACES,
+    GENERATED_NAMESPACES,
+)
 from wmshare.catalog import load
 from wmshare.client import Client
 from wmshare.errors import UsageError
@@ -319,6 +324,30 @@ def test_direct_eval_methods_are_all_registered():
         if ".eval_result(" in src and f"{ns}.{method}" not in DIRECT_EVAL_METHODS:
             missing.append(f"{ns}.{method}")
     assert not missing, f"直调 eval_result 未登记解析器契约：{missing}"
+
+
+def test_generated_symbol_methods_delegate_to_resolver_backed_call():
+    """生成层不得自带解析/直拼请求；所有公开方法必须经 Client.call 收口。
+
+    ``Client.call`` 是 namespace-aware resolver 的唯一入口；生成层若直接
+    ``eval_result`` / 自己改码，就会绕过 shape > session、raw-symbol 与
+    数组归一规则。
+    """
+    checked = 0
+    for ns, cls in GENERATED_NAMESPACES.items():
+        for method, fn in inspect.getmembers(cls, inspect.isfunction):
+            if method.startswith("_"):
+                continue
+            try:
+                src = inspect.getsource(fn)
+            except (OSError, TypeError):
+                continue
+            assert "self._client.call(" in src, \
+                f"{ns}.{method} 绕过 Client.call（解析器收口）"
+            assert ".eval_result(" not in src, \
+                f"{ns}.{method} 直调 eval_result（绕过 Client.call）"
+            checked += 1
+    assert checked >= 300, f"生成层方法扫描缩水：{checked}"
 
 
 def test_mcp_symbol_market_tools_are_covered():

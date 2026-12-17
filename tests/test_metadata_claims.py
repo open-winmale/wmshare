@@ -24,11 +24,26 @@ ROW_KEYS = ("rows", "series", "points", "deals", "events", "items", "holdings")
 
 
 def _range_maps() -> dict[str, dict[str, list[float]]]:
+    """函数级 ranges 展平到叶子字段（嵌套 rows[].x / series[].x 不再丢失）。"""
     out: dict[str, dict[str, list[float]]] = {}
+
+    def _walk(fields, rm: dict[str, list[float]]) -> None:
+        for f in fields or []:
+            if not isinstance(f, dict):
+                continue
+            rng = f.get("range")
+            if isinstance(rng, list) and len(rng) == 2:
+                name = str(f.get("name"))
+                if name in rm and rm[name] != rng:
+                    raise AssertionError(
+                        f"同名叶子字段 ranges 冲突：{name}: {rm[name]} vs {rng}")
+                rm[name] = rng
+            _walk(f.get("fields") or [], rm)
+
     for dom in PACK.get("domains", []):
         for fn in dom.get("functions", []):
-            rm = {f["name"]: f["range"] for f in fn.get("fields") or []
-                  if isinstance(f.get("range"), list) and len(f["range"]) == 2}
+            rm: dict[str, list[float]] = {}
+            _walk(fn.get("fields") or [], rm)
             if rm:
                 out[fn["name"]] = rm
     return out
@@ -146,6 +161,18 @@ def test_forecast_high_low_labels_not_price():
 def test_caliber_metric_code_references_exist():
     doc = yaml.safe_load((REPO / "src/wmshare/_catalog/domains/fund.indicators.yaml").read_text())
     codes = {m["code"] for m in METRICS["metrics"]}
+    tree_codes = set()
+    registry = yaml.safe_load((REPO / "src/wmshare/_catalog/statements_fields.yaml").read_text()) or {}
+    for row in registry.get("items") or []:
+        if isinstance(row, dict) and row.get("tree_code"):
+            tree_codes.add(str(row["tree_code"]))
+    bare_metric_codes = {code.lstrip("$") for code in codes}
+    # 财务/金融惯用缩写不是字段码；公式中的字段码必须能落到 metrics/tree_code。
+    concept_tokens = {
+        "TTM", "YOY", "QOQ", "PE", "PB", "PS", "PEG", "ROE", "ROA", "ROIC",
+        "EPS", "DPS", "WACC", "CAPM", "FCFF", "FCFE", "DCF", "EV", "EBITDA",
+        "CCC", "NP", "NPTS", "TR", "FCF", "ROI_N",
+    }
     missing: set[tuple[str, str]] = set()
     for group in doc.get("metric_groups") or []:
         texts = [str(group.get("caliber") or "")]
@@ -155,7 +182,11 @@ def test_caliber_metric_code_references_exist():
             for token in re.findall(r"\$[A-Za-z0-9_]+", text):
                 if token not in codes:
                     missing.add((str(group.get("id")), token))
-    assert not missing, f"caliber/note 引用了不存在的指标码：{sorted(missing)}"
+            for token in re.findall(r"(?<![A-Za-z0-9_$])[A-Z][A-Z0-9_]{2,}(?![A-Za-z0-9_])", text):
+                if (token not in bare_metric_codes and token not in tree_codes
+                        and token not in concept_tokens):
+                    missing.add((str(group.get("id")), token))
+    assert not missing, f"caliber/note 引用了不存在的指标/科目码：{sorted(missing)}"
 
 
 def test_coverage_start_reaches_fields_json():
@@ -198,6 +229,51 @@ NESTED_FIELD_MISMATCH_ALLOW = {
     ("statements.ops", "rows"),
     ("segments.collection", "rows"),
 }
+
+
+def test_display_units_and_nested_metadata_reach_fields_json():
+    """field_units、对象嵌套字段与嵌套 ranges 必须进入机器合同，不能只渲染 API.md。"""
+    by_fn = {fn["name"]: fn for dom in PACK.get("domains", [])
+             for fn in dom.get("functions", [])}
+
+    kline = by_fn["kline.query_bars"]
+    assert kline.get("field_units", {}).get("open") == "元"
+    kfields = {f["name"]: f for f in kline.get("fields") or []}
+    assert kfields["open"].get("unit") == "元"
+    assert kfields["volume"].get("unit") == "手→股"
+
+    board = by_fn["board.highlow"]
+    data = next(f for f in board.get("fields") or [] if f["name"] == "data")
+    rows = next(f for f in data.get("fields") or [] if f["name"] == "rows")
+    row_fields = {f["name"]: f for f in rows.get("fields") or []}
+    assert row_fields["range_position"].get("range") == [0, 1]
+
+    rating = by_fn["income.rating_rows"]
+    rows = next(f for f in rating.get("fields") or [] if f["name"] == "rows")
+    row_names = {f["name"] for f in rows.get("fields") or []}
+    assert {"yield_ttm", "score"} <= row_names
+    score = next(f for f in rows.get("fields") or [] if f["name"] == "score")
+    assert {"total", "grade"} <= {f["name"] for f in score.get("fields") or []}
+
+    valuation = by_fn["indices.valuation"]
+    data = next(f for f in valuation.get("fields") or [] if f["name"] == "data")
+    series = next(f for f in data.get("fields") or [] if f["name"] == "series")
+    pe = next(f for f in series.get("fields") or [] if f["name"] == "pe")
+    assert pe.get("range") == [-10000, 10000]
+
+
+FIELD_SPEC_ALLOW_BASELINE = 49
+EXAMPLES_ALLOW_BASELINE = 195
+
+
+def test_debt_allowlists_only_shrink():
+    """字段契约/示例债务豁免必须精确登记且只降不增（防 --write-allowlist 静默膨胀）。"""
+    field_spec = json.loads((REPO / "tools/field_spec_allowlist.json").read_text())
+    examples = json.loads((REPO / "tools/examples_allowlist.json").read_text())
+    assert len(field_spec) <= FIELD_SPEC_ALLOW_BASELINE, \
+        f"field_spec allowlist 膨胀：{len(field_spec)} > {FIELD_SPEC_ALLOW_BASELINE}"
+    assert len(examples) <= EXAMPLES_ALLOW_BASELINE, \
+        f"examples allowlist 膨胀：{len(examples)} > {EXAMPLES_ALLOW_BASELINE}"
 
 
 def test_nested_declared_row_fields_match_samples():

@@ -3808,7 +3808,33 @@
                 "name": "overview",
                 "type": "object",
                 "unit": null,
-                "desc": "合并概览"
+                "desc": "合并概览",
+                "fields": [
+                  {
+                    "name": "max_name",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "最大分部名称"
+                  },
+                  {
+                    "name": "max_ratio",
+                    "type": "float",
+                    "unit": null,
+                    "desc": "最大分部占比（小数）"
+                  },
+                  {
+                    "name": "product_tags",
+                    "type": "array",
+                    "unit": null,
+                    "desc": "产品标签（字符串列表）"
+                  },
+                  {
+                    "name": "profile",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "公司简介"
+                  }
+                ]
               },
               {
                 "name": "income",
@@ -3849,7 +3875,7 @@
                   {
                     "name": "ratio",
                     "type": "float",
-                    "unit": null,
+                    "unit": "小数",
                     "desc": "占比（小数）"
                   }
                 ]
@@ -3858,7 +3884,85 @@
                 "name": "region",
                 "type": "object",
                 "unit": null,
-                "desc": "境内外分部（结构同 query_region clean 口径）"
+                "desc": "境内外分部（结构同 query_region clean 口径）",
+                "fields": [
+                  {
+                    "name": "source",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "口径标识"
+                  },
+                  {
+                    "name": "report_sas",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "报告期"
+                  },
+                  {
+                    "name": "domestic",
+                    "type": "object",
+                    "unit": null,
+                    "desc": "境内分部",
+                    "fields": [
+                      {
+                        "name": "tr",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "收入（元）"
+                      },
+                      {
+                        "name": "pct",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "占比（小数）"
+                      },
+                      {
+                        "name": "margin",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "毛利率（小数）"
+                      },
+                      {
+                        "name": "yoy",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "同比（小数）"
+                      }
+                    ]
+                  },
+                  {
+                    "name": "overseas",
+                    "type": "object",
+                    "unit": null,
+                    "desc": "境外分部",
+                    "fields": [
+                      {
+                        "name": "tr",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "收入（元）"
+                      },
+                      {
+                        "name": "pct",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "占比（小数）"
+                      },
+                      {
+                        "name": "margin",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "毛利率（小数）"
+                      },
+                      {
+                        "name": "yoy",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "同比（小数）"
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "name": "products",
@@ -3899,7 +4003,7 @@
                   {
                     "name": "ratio",
                     "type": "float",
-                    "unit": null,
+                    "unit": "小数",
                     "desc": "占比占位（income 维才有值）"
                   }
                 ]
@@ -3943,7 +4047,7 @@
                   {
                     "name": "ratio",
                     "type": "float",
-                    "unit": null,
+                    "unit": "小数",
                     "desc": "占比（小数，income 维填充）"
                   }
                 ]
@@ -3952,13 +4056,89 @@
                 "name": "coverage",
                 "type": "object",
                 "unit": null,
-                "desc": "披露覆盖度"
+                "desc": "披露覆盖度",
+                "fields": [
+                  {
+                    "name": "has_income",
+                    "type": "bool",
+                    "unit": null,
+                    "desc": "收入维有数据"
+                  },
+                  {
+                    "name": "has_region",
+                    "type": "bool",
+                    "unit": null,
+                    "desc": "地区维有数据"
+                  },
+                  {
+                    "name": "has_products",
+                    "type": "bool",
+                    "unit": null,
+                    "desc": "产品维有数据"
+                  },
+                  {
+                    "name": "has_business",
+                    "type": "bool",
+                    "unit": null,
+                    "desc": "业务维有数据"
+                  },
+                  {
+                    "name": "has_overview",
+                    "type": "bool",
+                    "unit": null,
+                    "desc": "概览维有数据"
+                  },
+                  {
+                    "name": "goods_sas",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "商品维报告期锚"
+                  },
+                  {
+                    "name": "report_sas",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "报告期"
+                  },
+                  {
+                    "name": "symbol",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "股票代码"
+                  }
+                ]
               },
               {
                 "name": "sources",
                 "type": "object",
                 "unit": null,
-                "desc": "各维数据来源标识"
+                "desc": "各维数据来源标识",
+                "fields": [
+                  {
+                    "name": "business",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "业务维来源"
+                  },
+                  {
+                    "name": "income",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "收入维来源"
+                  },
+                  {
+                    "name": "product",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "产品维来源"
+                  },
+                  {
+                    "name": "region",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "地区维来源"
+                  }
+                ]
               }
             ]
           },
@@ -4357,7 +4537,7 @@
                   {
                     "name": "tr",
                     "type": "float",
-                    "unit": null,
+                    "unit": "元",
                     "desc": "收入（元）"
                   },
                   {
@@ -4369,19 +4549,19 @@
                   {
                     "name": "cost",
                     "type": "float",
-                    "unit": null,
+                    "unit": "元",
                     "desc": "成本（元）"
                   },
                   {
                     "name": "margin",
                     "type": "float",
-                    "unit": null,
+                    "unit": "小数",
                     "desc": "毛利率（小数）"
                   },
                   {
                     "name": "ratio",
                     "type": "float",
-                    "unit": null,
+                    "unit": "小数",
                     "desc": "占比（小数）"
                   },
                   {
@@ -5651,13 +5831,13 @@
               {
                 "name": "net_profit",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "归母净利润"
               },
               {
                 "name": "payout_ratio",
                 "type": "float",
-                "unit": null,
+                "unit": "小数",
                 "desc": "派息率"
               },
               {
@@ -5919,13 +6099,13 @@
               {
                 "name": "net_profit",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "归母净利润"
               },
               {
                 "name": "payout_ratio",
                 "type": "float",
-                "unit": null,
+                "unit": "小数",
                 "desc": "派息率"
               },
               {
@@ -7035,7 +7215,39 @@
                     "name": "score",
                     "type": "object",
                     "unit": null,
-                    "desc": "四维评分（total/grade/dimensions/max/flags）"
+                    "desc": "四维评分（total/grade/dimensions/max/flags）",
+                    "fields": [
+                      {
+                        "name": "total",
+                        "type": "int",
+                        "unit": null,
+                        "desc": "总分（0~100）"
+                      },
+                      {
+                        "name": "grade",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "档位 strong/good/watch/avoid"
+                      },
+                      {
+                        "name": "dimensions",
+                        "type": "object",
+                        "unit": null,
+                        "desc": "四维得分（yield/continuity/stability/growth）"
+                      },
+                      {
+                        "name": "max",
+                        "type": "object",
+                        "unit": null,
+                        "desc": "四维满分（30/25/25/20）"
+                      },
+                      {
+                        "name": "flags",
+                        "type": "array",
+                        "unit": null,
+                        "desc": "硬修正标记（payout_danger 等）"
+                      }
+                    ]
                   },
                   {
                     "name": "dividend_score",
@@ -7813,7 +8025,39 @@
                     "name": "score",
                     "type": "object",
                     "unit": null,
-                    "desc": "四维评分（total/grade/dimensions/max/flags）"
+                    "desc": "四维评分（total/grade/dimensions/max/flags）",
+                    "fields": [
+                      {
+                        "name": "total",
+                        "type": "int",
+                        "unit": null,
+                        "desc": "总分（0~100）"
+                      },
+                      {
+                        "name": "grade",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "档位 strong/good/watch/avoid"
+                      },
+                      {
+                        "name": "dimensions",
+                        "type": "object",
+                        "unit": null,
+                        "desc": "四维得分（yield/continuity/stability/growth）"
+                      },
+                      {
+                        "name": "max",
+                        "type": "object",
+                        "unit": null,
+                        "desc": "四维满分（30/25/25/20）"
+                      },
+                      {
+                        "name": "flags",
+                        "type": "array",
+                        "unit": null,
+                        "desc": "硬修正标记（payout_danger 等）"
+                      }
+                    ]
                   },
                   {
                     "name": "dividend_score",
@@ -8430,18 +8674,13 @@
           "docs_visible": true,
           "example": "cli.dividend.calendar(codes=[\"$PE_TTM\", \"$ROE_TTM\"])",
           "test": {
-            "kwargs": {
-              "codes": [
-                "$PE_TTM",
-                "$ROE_TTM"
-              ]
-            },
+            "kwargs": {},
             "path": "/v1/analysis/xs/eval",
             "body": {
               "symbol": "600519",
               "xs_lines": [
                 "xs.require(\"sys/income/init.xs\")",
-                "return income.calendar_events(nil, nil, [\"$PE_TTM\", \"$ROE_TTM\"])"
+                "return income.calendar_events()"
               ],
               "args": {
                 "print.plain": true
@@ -12279,19 +12518,19 @@
               {
                 "name": "warning1_rate",
                 "type": "float",
-                "unit": null,
+                "unit": "小数",
                 "desc": "一档预警占比"
               },
               {
                 "name": "warning2_rate",
                 "type": "float",
-                "unit": null,
+                "unit": "小数",
                 "desc": "二档预警占比"
               },
               {
                 "name": "warning3_rate",
                 "type": "float",
-                "unit": null,
+                "unit": "小数",
                 "desc": "三档预警占比"
               }
             ]
@@ -13943,13 +14182,13 @@
               {
                 "name": "repurchase_shares",
                 "type": "float",
-                "unit": null,
+                "unit": "股",
                 "desc": "回购数量"
               },
               {
                 "name": "repurchase_amount",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "回购金额"
               },
               {
@@ -17459,7 +17698,7 @@
                 "name": "amount",
                 "type": "float",
                 "unit": null,
-                "desc": "合同金额(元"
+                "desc": "合同金额(元,结构化字段常空)"
               },
               {
                 "name": "ratio_to_revenue",
@@ -18686,22 +18925,42 @@
             "desc": null,
             "fields": [
               {
+                "name": "ok",
+                "type": "bool",
+                "unit": null,
+                "desc": "是否成功"
+              },
+              {
                 "name": "as_of",
                 "type": "string",
                 "unit": null,
                 "desc": "快照日（YYYY-MM-DD）"
               },
               {
-                "name": "deals",
-                "type": "array",
+                "name": "data",
+                "type": "object",
                 "unit": null,
-                "desc": "进行中条款行数组"
+                "desc": "看板载荷",
+                "fields": [
+                  {
+                    "name": "deals",
+                    "type": "array",
+                    "unit": null,
+                    "desc": "进行中条款行 DataFrame"
+                  },
+                  {
+                    "name": "quotes",
+                    "type": "object",
+                    "unit": null,
+                    "desc": "{symbol: price} 现价映射 dict"
+                  }
+                ]
               },
               {
-                "name": "quotes",
-                "type": "array",
+                "name": "meta",
+                "type": "object",
                 "unit": null,
-                "desc": "现价行数组"
+                "desc": "请求元数据"
               }
             ]
           },
@@ -19117,25 +19376,25 @@
               {
                 "name": "open",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "开"
               },
               {
                 "name": "high",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "高"
               },
               {
                 "name": "low",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "低"
               },
               {
                 "name": "close",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "收"
               },
               {
@@ -19147,13 +19406,13 @@
               {
                 "name": "amount",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "额"
               },
               {
                 "name": "percent",
                 "type": "float",
-                "unit": null,
+                "unit": "小数",
                 "desc": "涨跌幅"
               }
             ]
@@ -19325,25 +19584,25 @@
               {
                 "name": "open",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "开"
               },
               {
                 "name": "high",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "高"
               },
               {
                 "name": "low",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "低"
               },
               {
                 "name": "close",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "收"
               },
               {
@@ -19355,13 +19614,13 @@
               {
                 "name": "amount",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "额"
               },
               {
                 "name": "percent",
                 "type": "float",
-                "unit": null,
+                "unit": "小数",
                 "desc": "涨跌幅"
               }
             ]
@@ -19514,25 +19773,25 @@
               {
                 "name": "open",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "开"
               },
               {
                 "name": "high",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "高"
               },
               {
                 "name": "low",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "低"
               },
               {
                 "name": "close",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "收"
               },
               {
@@ -19544,7 +19803,7 @@
               {
                 "name": "amount",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "额"
               },
               {
@@ -19635,25 +19894,25 @@
               {
                 "name": "open",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "开"
               },
               {
                 "name": "high",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "高"
               },
               {
                 "name": "low",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "低"
               },
               {
                 "name": "close",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "收/现价"
               },
               {
@@ -19677,7 +19936,7 @@
               {
                 "name": "mv",
                 "type": "float",
-                "unit": null,
+                "unit": "亿元",
                 "desc": "市值(元)"
               },
               {
@@ -23667,31 +23926,31 @@
               {
                 "name": "net_mf",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "主力净流入"
               },
               {
                 "name": "elg_net",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "超大单"
               },
               {
                 "name": "lg_net",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "大单"
               },
               {
                 "name": "md_net",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "中单"
               },
               {
                 "name": "sm_net",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "小单"
               },
               {
@@ -29327,7 +29586,7 @@
               {
                 "name": "streak",
                 "type": "int",
-                "unit": null,
+                "unit": "天",
                 "desc": "连板高度(涨停首板=1,跌停/炸板=0)"
               },
               {
@@ -29540,7 +29799,7 @@
               {
                 "name": "streak",
                 "type": "int",
-                "unit": null,
+                "unit": "天",
                 "desc": "连板高度(涨停首板=1,跌停/炸板=0)"
               },
               {
@@ -29760,186 +30019,200 @@
                 "desc": "是否成功"
               },
               {
-                "name": "indicator",
-                "type": "string",
-                "unit": null,
-                "desc": "指标 hi20/lo20/hi60/lo60/hi90/lo90/hi240/lo240"
-              },
-              {
-                "name": "window",
-                "type": "string",
-                "unit": null,
-                "desc": "窗口 20d/60d/90d/240d"
-              },
-              {
-                "name": "direction",
-                "type": "string",
-                "unit": null,
-                "desc": "方向 high/low"
-              },
-              {
-                "name": "total",
-                "type": "int",
-                "unit": null,
-                "desc": "命中家数（上限 7000）"
-              },
-              {
-                "name": "page",
-                "type": "int",
-                "unit": null,
-                "desc": "页码"
-              },
-              {
-                "name": "size",
-                "type": "int",
-                "unit": null,
-                "desc": "每页行数"
-              },
-              {
-                "name": "pages",
-                "type": "int",
-                "unit": null,
-                "desc": "总页数"
-              },
-              {
-                "name": "sort",
-                "type": "string",
-                "unit": null,
-                "desc": "排序列（range_position/pct_chg/amount/total_mv/turnover_rate）"
-              },
-              {
-                "name": "desc",
-                "type": "bool",
-                "unit": null,
-                "desc": "排序方向"
-              },
-              {
                 "name": "as_of",
                 "type": "string",
                 "unit": null,
                 "desc": "行情交易日 YYYY-MM-DD（空=未取到）"
               },
               {
-                "name": "rows",
-                "type": "array",
+                "name": "data",
+                "type": "object",
                 "unit": null,
-                "desc": "当页数据行（≤size 条；行字段见下）",
+                "desc": "分页载荷",
                 "fields": [
                   {
-                    "name": "symbol",
+                    "name": "indicator",
                     "type": "string",
                     "unit": null,
-                    "desc": "证券代码（6 位）"
+                    "desc": "指标 hi20/lo20/hi60/lo60/hi90/lo90/hi240/lo240"
                   },
                   {
-                    "name": "name",
+                    "name": "window",
                     "type": "string",
                     "unit": null,
-                    "desc": "证券简称"
+                    "desc": "窗口 20d/60d/90d/240d"
                   },
                   {
-                    "name": "industry",
+                    "name": "direction",
                     "type": "string",
                     "unit": null,
-                    "desc": "申万一级行业名"
+                    "desc": "方向 high/low"
                   },
                   {
-                    "name": "board",
-                    "type": "string",
-                    "unit": null,
-                    "desc": "上市板块（交易所原文）"
-                  },
-                  {
-                    "name": "is_st",
-                    "type": "bool",
-                    "unit": null,
-                    "desc": "是否 ST（exclude_st=true 时已剔除）"
-                  },
-                  {
-                    "name": "last_price",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "最新价（元；盘中实时、收盘后=当日收盘）"
-                  },
-                  {
-                    "name": "open",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "最新交易日开盘价（元）"
-                  },
-                  {
-                    "name": "high",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "最新交易日最高价（元）"
-                  },
-                  {
-                    "name": "low",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "最新交易日最低价（元）"
-                  },
-                  {
-                    "name": "pct_chg",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "涨跌幅（小数，0.05=+5%）"
-                  },
-                  {
-                    "name": "amount",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "成交额（元）"
-                  },
-                  {
-                    "name": "turnover_rate",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "换手率（小数，0.02=2%）"
-                  },
-                  {
-                    "name": "total_mv",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "总市值（元）"
-                  },
-                  {
-                    "name": "float_mv",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "流通市值（元）"
-                  },
-                  {
-                    "name": "window_days",
+                    "name": "total",
                     "type": "int",
                     "unit": null,
-                    "desc": "统计窗口交易日数（20/60/90/240）"
+                    "desc": "命中家数（上限 7000）"
                   },
                   {
-                    "name": "window_high",
-                    "type": "float",
+                    "name": "page",
+                    "type": "int",
                     "unit": null,
-                    "desc": "窗口最高价（元，前复权日K盘中最高价；截至 as_of，与 range_position 同源同锚）"
+                    "desc": "页码"
                   },
                   {
-                    "name": "window_low",
-                    "type": "float",
+                    "name": "size",
+                    "type": "int",
                     "unit": null,
-                    "desc": "窗口最低价（元，前复权日K盘中最低价；截至 as_of，与 range_position 同源同锚）"
+                    "desc": "每页行数"
                   },
                   {
-                    "name": "pct_to_high",
-                    "type": "float",
+                    "name": "pages",
+                    "type": "int",
                     "unit": null,
-                    "desc": "距窗口最高价（小数，=last_price/window_high−1；最新价创窗口新高时为正）"
+                    "desc": "总页数"
                   },
                   {
-                    "name": "range_position",
-                    "type": "float",
+                    "name": "sort",
+                    "type": "string",
                     "unit": null,
-                    "desc": "收盘价在窗口区间的位置（0–1；≥0.99 新高/≤0.01 新低）"
+                    "desc": "排序列（range_position/pct_chg/amount/total_mv/turnover_rate）"
+                  },
+                  {
+                    "name": "desc",
+                    "type": "bool",
+                    "unit": null,
+                    "desc": "排序方向"
+                  },
+                  {
+                    "name": "rows",
+                    "type": "array",
+                    "unit": null,
+                    "desc": "当页数据行 DataFrame（≤size 条；行字段见下）",
+                    "fields": [
+                      {
+                        "name": "symbol",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "证券代码（6 位）"
+                      },
+                      {
+                        "name": "name",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "证券简称"
+                      },
+                      {
+                        "name": "industry",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "申万一级行业名"
+                      },
+                      {
+                        "name": "board",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "上市板块（交易所原文）"
+                      },
+                      {
+                        "name": "is_st",
+                        "type": "bool",
+                        "unit": null,
+                        "desc": "是否 ST（exclude_st=true 时已剔除）"
+                      },
+                      {
+                        "name": "last_price",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "最新价（元；盘中实时、收盘后=当日收盘）"
+                      },
+                      {
+                        "name": "open",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "最新交易日开盘价（元）"
+                      },
+                      {
+                        "name": "high",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "最新交易日最高价（元）"
+                      },
+                      {
+                        "name": "low",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "最新交易日最低价（元）"
+                      },
+                      {
+                        "name": "pct_chg",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "涨跌幅（小数，0.05=+5%）"
+                      },
+                      {
+                        "name": "amount",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "成交额（元）"
+                      },
+                      {
+                        "name": "turnover_rate",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "换手率（小数，0.02=2%）"
+                      },
+                      {
+                        "name": "total_mv",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "总市值（元）"
+                      },
+                      {
+                        "name": "float_mv",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "流通市值（元）"
+                      },
+                      {
+                        "name": "window_days",
+                        "type": "int",
+                        "unit": null,
+                        "desc": "统计窗口交易日数（20/60/90/240）"
+                      },
+                      {
+                        "name": "window_high",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "窗口最高价（元，前复权日K盘中最高价；截至 as_of，与 range_position 同源同锚）"
+                      },
+                      {
+                        "name": "window_low",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "窗口最低价（元，前复权日K盘中最低价；截至 as_of，与 range_position 同源同锚）"
+                      },
+                      {
+                        "name": "pct_to_high",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "距窗口最高价（小数，=last_price/window_high−1；最新价创窗口新高时为正）"
+                      },
+                      {
+                        "name": "range_position",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "收盘价在窗口区间的位置（0–1；≥0.99 新高/≤0.01 新低）"
+                      }
+                    ]
                   }
                 ]
+              },
+              {
+                "name": "meta",
+                "type": "object",
+                "unit": null,
+                "desc": "请求/新鲜度元数据（如 freshness=eod）"
               }
             ]
           },
@@ -34666,7 +34939,7 @@
               {
                 "name": "compre_rating_num",
                 "type": "float",
-                "unit": null,
+                "unit": "点",
                 "desc": "综合评级数值"
               },
               {
@@ -35256,7 +35529,7 @@
               {
                 "name": "compre_rating_num",
                 "type": "float",
-                "unit": null,
+                "unit": "点",
                 "desc": "综合评级数值"
               },
               {
@@ -35702,7 +35975,7 @@
               {
                 "name": "compre_rating_num",
                 "type": "float",
-                "unit": null,
+                "unit": "点",
                 "desc": "综合评级数值"
               },
               {
@@ -37259,36 +37532,82 @@
             "desc": null,
             "fields": [
               {
-                "name": "current",
-                "type": "object",
+                "name": "ok",
+                "type": "bool",
                 "unit": null,
-                "desc": "最新估值"
+                "desc": "是否成功"
               },
               {
-                "name": "series",
-                "type": "array",
+                "name": "as_of",
+                "type": "string",
                 "unit": null,
-                "desc": "季频历史序列（新→旧）",
+                "desc": "最新采样点日期"
+              },
+              {
+                "name": "data",
+                "type": "object",
+                "unit": null,
+                "desc": "估值载荷",
                 "fields": [
                   {
-                    "name": "d",
-                    "type": "string",
+                    "name": "current",
+                    "type": "object",
                     "unit": null,
-                    "desc": "报告期"
+                    "desc": "最新估值",
+                    "fields": [
+                      {
+                        "name": "pe",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "市盈率（倍）"
+                      },
+                      {
+                        "name": "pb",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "市净率（倍）"
+                      },
+                      {
+                        "name": "dv",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "股息率"
+                      }
+                    ]
                   },
                   {
-                    "name": "pe",
-                    "type": "float",
+                    "name": "series",
+                    "type": "array",
                     "unit": null,
-                    "desc": "市盈率（倍）"
-                  },
-                  {
-                    "name": "pb",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "市净率（倍）"
+                    "desc": "季频历史序列 DataFrame（SDK 按 d 升序）",
+                    "fields": [
+                      {
+                        "name": "d",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "报告期"
+                      },
+                      {
+                        "name": "pe",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "市盈率（倍）"
+                      },
+                      {
+                        "name": "pb",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "市净率（倍）"
+                      }
+                    ]
                   }
                 ]
+              },
+              {
+                "name": "meta",
+                "type": "object",
+                "unit": null,
+                "desc": "请求元数据"
               }
             ]
           },
@@ -39364,60 +39683,74 @@
                 "desc": "是否成功"
               },
               {
-                "name": "metric",
+                "name": "as_of",
                 "type": "string",
                 "unit": null,
-                "desc": "归一后指标码（$CPI 形态）"
+                "desc": "最新期次标识（如 2026:M09）"
               },
               {
-                "name": "store",
-                "type": "string",
-                "unit": null,
-                "desc": "数据 store 标识"
-              },
-              {
-                "name": "frequency",
-                "type": "string",
-                "unit": null,
-                "desc": "采样频率"
-              },
-              {
-                "name": "periods",
-                "type": "array",
-                "unit": null,
-                "desc": "期次列表"
-              },
-              {
-                "name": "latest",
+                "name": "data",
                 "type": "object",
                 "unit": null,
-                "desc": "最新一期点"
-              },
-              {
-                "name": "series",
-                "type": "array",
-                "unit": null,
-                "desc": "序列（每点 sas/annual/sampling/value；value=原生观测值，单位随指标见 notes）",
+                "desc": "时序载荷",
                 "fields": [
                   {
-                    "name": "sas",
+                    "name": "frequency",
                     "type": "string",
                     "unit": null,
-                    "desc": "期次标识"
+                    "desc": "采样频率"
                   },
                   {
-                    "name": "annual",
-                    "type": "int",
+                    "name": "periods",
+                    "type": "array",
                     "unit": null,
-                    "desc": "年份"
+                    "desc": "期次列表"
                   },
                   {
-                    "name": "sampling",
-                    "type": "string",
+                    "name": "latest",
+                    "type": "object",
                     "unit": null,
-                    "desc": "采样点（如 M05）"
+                    "desc": "最新一期点"
+                  },
+                  {
+                    "name": "series",
+                    "type": "array",
+                    "unit": null,
+                    "desc": "序列 DataFrame（每点 sas/annual/sampling/value；value=原生观测值，单位随指标见 notes）",
+                    "fields": [
+                      {
+                        "name": "sas",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "期次标识"
+                      },
+                      {
+                        "name": "annual",
+                        "type": "int",
+                        "unit": null,
+                        "desc": "年份"
+                      },
+                      {
+                        "name": "sampling",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "采样点（如 M05）"
+                      },
+                      {
+                        "name": "value",
+                        "type": "any",
+                        "unit": null,
+                        "desc": "原生观测值（多量纲；单位随指标见域 notes）"
+                      }
+                    ]
                   }
                 ]
+              },
+              {
+                "name": "meta",
+                "type": "object",
+                "unit": null,
+                "desc": "请求元数据"
               }
             ]
           },
@@ -41361,13 +41694,13 @@
               {
                 "name": "buy",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "中行汇买价（同上口径）"
               },
               {
                 "name": "cash_buy",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "中行钞买价（同上口径）"
               },
               {
@@ -41472,7 +41805,7 @@
               {
                 "name": "buy",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "中行汇买价（同上口径）"
               }
             ]
@@ -41619,7 +41952,7 @@
               {
                 "name": "buy",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "中行汇买价（同上口径）"
               }
             ]
@@ -44795,7 +45128,7 @@
               {
                 "name": "resetRatio",
                 "type": "float",
-                "unit": null,
+                "unit": "小数",
                 "desc": "下修比例"
               },
               {
@@ -46138,7 +46471,7 @@
               {
                 "name": "resetRatio",
                 "type": "float",
-                "unit": null,
+                "unit": "小数",
                 "desc": "下修比例"
               },
               {
@@ -47153,7 +47486,7 @@
               {
                 "name": "resetRatio",
                 "type": "float",
-                "unit": null,
+                "unit": "小数",
                 "desc": "下修比例"
               },
               {
@@ -49003,7 +49336,7 @@
                   {
                     "name": "qty",
                     "type": "float",
-                    "unit": null,
+                    "unit": "张",
                     "desc": "持有数量"
                   },
                   {
@@ -52711,56 +53044,56 @@
               },
               {
                 "name": "sas",
-                "type": "int",
+                "type": "string",
                 "unit": null,
-                "desc": "周期 SAS 戳"
+                "desc": "周期 SAS 戳（如 2026:D329）"
               },
               {
                 "name": "open",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "开盘价（元）"
               },
               {
                 "name": "high",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "最高价（元）"
               },
               {
                 "name": "low",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "最低价（元）"
               },
               {
                 "name": "close",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "收盘价（元）"
               },
               {
                 "name": "settle",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "结算价（元）"
               },
               {
                 "name": "pre_settle",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "昨结算价（元）"
               },
               {
                 "name": "volume",
                 "type": "int",
-                "unit": null,
+                "unit": "手",
                 "desc": "成交量（手）"
               },
               {
                 "name": "amount",
                 "type": "float",
-                "unit": null,
+                "unit": "万元",
                 "desc": "成交额（万元；守护界=元口径）"
               },
               {
@@ -52772,7 +53105,7 @@
               {
                 "name": "open_interest",
                 "type": "float",
-                "unit": null,
+                "unit": "手",
                 "desc": "持仓量（手）"
               },
               {
@@ -52868,56 +53201,56 @@
               },
               {
                 "name": "sas",
-                "type": "int",
+                "type": "string",
                 "unit": null,
-                "desc": "周期 SAS 戳"
+                "desc": "周期 SAS 戳（如 2026:D329）"
               },
               {
                 "name": "open",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "开盘价（元）"
               },
               {
                 "name": "high",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "最高价（元）"
               },
               {
                 "name": "low",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "最低价（元）"
               },
               {
                 "name": "close",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "收盘价（元）"
               },
               {
                 "name": "settle",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "结算价（元）"
               },
               {
                 "name": "pre_settle",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "昨结算价（元）"
               },
               {
                 "name": "volume",
                 "type": "int",
-                "unit": null,
+                "unit": "手",
                 "desc": "成交量（手）"
               },
               {
                 "name": "amount",
                 "type": "float",
-                "unit": null,
+                "unit": "万元",
                 "desc": "成交额（万元；守护界=元口径）"
               },
               {
@@ -52929,7 +53262,7 @@
               {
                 "name": "open_interest",
                 "type": "float",
-                "unit": null,
+                "unit": "手",
                 "desc": "持仓量（手）"
               },
               {
@@ -53064,56 +53397,56 @@
               },
               {
                 "name": "sas",
-                "type": "int",
+                "type": "string",
                 "unit": null,
-                "desc": "周期 SAS 戳"
+                "desc": "周期 SAS 戳（如 2026:D329）"
               },
               {
                 "name": "open",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "开盘价（元）"
               },
               {
                 "name": "high",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "最高价（元）"
               },
               {
                 "name": "low",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "最低价（元）"
               },
               {
                 "name": "close",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "收盘价（元）"
               },
               {
                 "name": "settle",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "结算价（元）"
               },
               {
                 "name": "pre_settle",
                 "type": "float",
-                "unit": null,
+                "unit": "元",
                 "desc": "昨结算价（元）"
               },
               {
                 "name": "volume",
                 "type": "int",
-                "unit": null,
+                "unit": "手",
                 "desc": "成交量（手）"
               },
               {
                 "name": "amount",
                 "type": "float",
-                "unit": null,
+                "unit": "万元",
                 "desc": "成交额（万元；守护界=元口径）"
               },
               {
@@ -53125,7 +53458,7 @@
               {
                 "name": "open_interest",
                 "type": "float",
-                "unit": null,
+                "unit": "手",
                 "desc": "持仓量（手）"
               },
               {
@@ -53357,7 +53690,7 @@
               },
               "script_files": {},
               "mode": "call",
-              "market": "us"
+              "market": "cn"
             }
           },
           "sample": {
@@ -53654,7 +53987,7 @@
               {
                 "name": "vol_chg",
                 "type": "float",
-                "unit": null,
+                "unit": "手",
                 "desc": "成交量增减"
               },
               {
@@ -53827,19 +54160,19 @@
               {
                 "name": "s_hedge_margin_rate",
                 "type": "float",
-                "unit": null,
+                "unit": "小数",
                 "desc": "卖套保保证金率"
               },
               {
                 "name": "long_margin_rate",
                 "type": "float",
-                "unit": null,
+                "unit": "小数",
                 "desc": "多头保证金率"
               },
               {
                 "name": "short_margin_rate",
                 "type": "float",
-                "unit": null,
+                "unit": "小数",
                 "desc": "空头保证金率"
               }
             ]
@@ -55369,7 +55702,7 @@
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
-              "symbol": "AU99.99",
+              "symbol": "Au99.99",
               "xs_lines": [
                 "return gold.bars(\"Au99.99\", 30)"
               ],
@@ -55378,7 +55711,7 @@
               },
               "script_files": {},
               "mode": "call",
-              "market": "us"
+              "market": "cn"
             }
           },
           "sample": {
@@ -55580,7 +55913,7 @@
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
-              "symbol": "AU99.99",
+              "symbol": "Au99.99",
               "xs_lines": [
                 "return gold.query_bars(\"Au99.99\", \"2026-01-01\", \"2026-03-31\", 10)"
               ],
@@ -55589,7 +55922,7 @@
               },
               "script_files": {},
               "mode": "call",
-              "market": "us"
+              "market": "cn"
             }
           },
           "sample": {
@@ -56575,7 +56908,7 @@
               {
                 "name": "target_price",
                 "type": "float",
-                "unit": null,
+                "unit": "披露币",
                 "desc": "目标价（见 target_price_currency）"
               },
               {
@@ -57956,13 +58289,13 @@
               {
                 "name": "position_count",
                 "type": "int",
-                "unit": null,
+                "unit": "个",
                 "desc": "最新季持仓行数"
               },
               {
                 "name": "value_sum",
                 "type": "float",
-                "unit": null,
+                "unit": "美元",
                 "desc": "最新季合计市值（申报原文单位）"
               },
               {
@@ -58209,9 +58542,9 @@
                   },
                   {
                     "name": "weight",
-                    "type": "float",
+                    "type": "string",
                     "unit": null,
-                    "desc": "组合权重（小数）"
+                    "desc": "组合权重（字符串小数）"
                   },
                   {
                     "name": "put_call",
@@ -58280,7 +58613,7 @@
               {
                 "name": "value_sum",
                 "type": "float",
-                "unit": null,
+                "unit": "美元",
                 "desc": "合计市值（申报原文单位）"
               },
               {

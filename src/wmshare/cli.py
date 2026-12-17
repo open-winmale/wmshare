@@ -353,7 +353,10 @@ def _cast_params(decl: list[dict], kv: dict[str, str]) -> dict[str, Any]:
     for name, raw in kv.items():
         t = types_by_name[name]
         try:
-            if t in ("int", "integer", "long"):
+            if t in ("array", "list"):
+                # CLI 约定逗号分隔；空串/空白 = 空数组，不当作字面量字符串下发
+                out[name] = [item.strip() for item in raw.split(",") if item.strip()]
+            elif t in ("int", "integer", "long"):
                 out[name] = int(raw)
             elif t in ("float", "number", "double", "decimal"):
                 out[name] = float(raw)
@@ -402,11 +405,15 @@ def _emit(cli: Any, res: Any, args: argparse.Namespace, *, title: str) -> int:
 
 
 def _j(value: Any) -> Any:
-    """DataFrame/行数组/信封 → 可 JSON 序列化。"""
+    """DataFrame/行数组/信封 → 可 JSON 序列化（递归处理嵌套 DataFrame）。"""
     from wmshare.client import BatchResult
 
     if isinstance(value, BatchResult):
         return {k: _j(v) for k, v in value.results.items()}
+    if isinstance(value, dict):
+        return {str(k): _j(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_j(v) for v in value]
     to_records = getattr(value, "to_dict", None)
     if callable(to_records):
         try:

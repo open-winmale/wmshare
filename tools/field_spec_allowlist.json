@@ -45,9 +45,7 @@
   "stocks.limit_prices.close": "R5 旧名 close（存量冻结，清理后删除）",
   "stocks.limit_prices.percent": "R5 旧名 percent（存量冻结，清理后删除）",
   "us_macro.points.value": "R5 禁用裸名 value（存量冻结，清理后删除）",
-  "valuation.daily_basic.data": "R5 裸名 data（2.0 统一信封容器名，存量冻结）",
   "valuation.daily_basic.data[].value": "R5 裸名 value（长表行合同列名，存量冻结，清理后删除）",
-  "valuation.daily_basic_multi.data": "R5 裸名 data（2.0 统一信封容器名，存量冻结）",
   "valuation.daily_basic_multi.data[].value": "R5 裸名 value（长表行合同列名，存量冻结，清理后删除）",
   "valuation.hist_stats.data": "R5 裸名 data（2.0 统一信封容器名，2026-12-17 声明随批冻结）"
 }

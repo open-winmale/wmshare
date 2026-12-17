@@ -1,5 +1,5 @@
 id: disc.workout
-version: 1.1.1
+version: 1.2.0
 cn: 契约套利
 kind: raw
 category: disclosure
@@ -28,11 +28,17 @@ functions:
       desc: '统一信封 {ok, as_of, data, meta}；data.deals 为进行中条款行 DataFrame，data.quotes 为 {symbol: price} 现价映射 dict'
       shape:
         kind: object
-        cn: 契约套利看板
+        cn: 契约套利统一信封
         fields:
+          - {name: ok, type: bool, cn: 是否成功}
           - {name: as_of, type: string, cn: 快照日（YYYY-MM-DD）}
-          - {name: deals, type: array, cn: 进行中条款行数组}
-          - {name: quotes, type: array, cn: 现价行数组}
+          - name: data
+            type: object
+            cn: 看板载荷
+            fields:
+              - {name: deals, type: array, runtime: dataframe, cn: 进行中条款行 DataFrame}
+              - {name: quotes, type: object, runtime: object, cn: '{symbol: price} 现价映射 dict'}
+          - {name: meta, type: object, cn: 请求元数据}
   - name: workout.query
     cn: 单票契约套利条款
     layer: L0

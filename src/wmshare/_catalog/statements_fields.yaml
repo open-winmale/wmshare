@@ -306,7 +306,7 @@ items:
   - {id: net_cash_investing, cn: 投资活动产生的现金流量净额, statement: cf, section: cf_inv, kind: disclosed, unit_kind: money, caliber: [consolidated, parent], total: true, composite: netCashFlowfromInvestingActivities, tree_code: NCFI}
   - {id: withdraw_invest, cn: 收回投资收到的现金, statement: cf, section: cf_inv, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: withdrawInvest}
   - {id: receive_invest_income, cn: 取得投资收益收到的现金, statement: cf, section: cf_inv, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: receiveInvestIncome}
-  - {id: disposal_long_asset, cn: 处置固定资产、无形资产和其他长期资产收回的现金, statement: cf, section: cf_inv, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: disposalLongAsset}
+  - {id: disposal_long_asset, cn: 处置固定资产、无形资产和其他长期资产收回的现金, statement: cf, section: cf_inv, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: disposalLongAsset, tree_code: DLAL}
   - {id: disposal_longasset_loss, cn: 处置长期资产损失（收益为负）, statement: cf, section: cf_inv, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: disposalLongassetLoss, note: 三司符号双向实证（银行 +0.32e8 损失/国寿 -0.03e8 收益），损失项语义+符号行为吻合}
   - {id: receive_other_invest, cn: 收到其他与投资活动有关的现金, statement: cf, section: cf_inv, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: receiveOtherInvest}
   - {id: cash_paid_for_investments, cn: 投资支付的现金, statement: cf, section: cf_inv, kind: disclosed, unit_kind: money, caliber: [consolidated], composite: cashPaidforInvestments}

@@ -1,5 +1,5 @@
 id: market.macro
-version: 1.3.1
+version: 1.4.0
 cn: 宏观
 kind: raw
 category: reference
@@ -57,25 +57,29 @@ functions:
       desc: '统一信封 {ok, as_of, data, meta}；data={frequency, periods, latest, series}，data.series 为 DataFrame（sas 升序，含 sas/annual/sampling/value）'
       shape:
         kind: object
-        cn: 宏观时序结果
+        cn: 宏观时序统一信封
         fields:
           - {name: ok, type: bool, cn: 是否成功}
-          - {name: metric, type: string, cn: 归一后指标码（$CPI 形态）}
-          - {name: store, type: string, cn: 数据 store 标识, optional: true}
-          - {name: frequency, type: string, cn: 采样频率, optional: true}
-          - {name: periods, type: array, cn: 期次列表, optional: true}
-          - {name: latest, type: object, cn: 最新一期点, optional: true}
-          - name: series
-            type: array
-            cn: 序列（每点 sas/annual/sampling/value；value=原生观测值，单位随指标见 notes）
-            items:
-              kind: object
-              fields:
-                - {name: sas, type: string, cn: 期次标识}
-                - {name: annual, type: int, cn: 年份}
-                - {name: sampling, type: string, cn: 采样点（如 M05）}
-                # value 为原生观测值：裸名待 5.0 改 canonical（obs_value），
-                # 本批不新增 allowlist，故暂不列入行字段（cn 已在容器上注明）。
+          - {name: as_of, type: string, cn: 最新期次标识（如 2026:M09）}
+          - name: data
+            type: object
+            cn: 时序载荷
+            fields:
+              - {name: frequency, type: string, cn: 采样频率, optional: true}
+              - {name: periods, type: array, cn: 期次列表, optional: true}
+              - {name: latest, type: object, cn: 最新一期点, optional: true}
+              - name: series
+                type: array
+                runtime: dataframe
+                cn: 序列 DataFrame（每点 sas/annual/sampling/value；value=原生观测值，单位随指标见 notes）
+                items:
+                  kind: object
+                  fields:
+                    - {name: sas, type: string, cn: 期次标识}
+                    - {name: annual, type: int, cn: 年份}
+                    - {name: sampling, type: string, cn: 采样点（如 M05）}
+                    - {name: value, type: any, cn: '原生观测值（多量纲；单位随指标见域 notes）'}
+          - {name: meta, type: object, cn: 请求元数据}
 
     # annual 年份界（2026-12-17 审计 2c）拦年份解析错；value 为原生观测值
     # 多量纲（容器 cn 已注明），不设标量界

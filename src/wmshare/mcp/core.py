@@ -18,6 +18,7 @@ from typing import Any, NotRequired, TypedDict
 import wmshare
 from wmshare._credentials import read_credentials_file
 from wmshare.client import BatchResult, Client
+from wmshare.contract import ROW_TABLE_KEYS
 from wmshare.errors import (
     AuthError,
     CatalogError,
@@ -342,7 +343,7 @@ def success(
             # 上限分档——max_rows 已到 MAX_ROWS 时再劝「提高 max_rows」是无解建议
             # （min_bars 全天桶数 CN 241 / HK ≈331 / US ≈391 > 硬上限 200，MCP
             # 单次永远拿不全，全量只在 SDK 门面侧完整返回）。
-            has_tail_series = any(tail_keys.values())
+            has_tail_series = any(tail_keys.values()) or _has_tail_series(data)
             if has_tail_series:
                 tail_action = (
                     f"已保留最新 {max_rows} 个时间序列点；要更多请提高 max_rows"
@@ -487,7 +488,9 @@ def _time_series_tail(value: Any) -> bool:
     """是否为升序时间序列 DataFrame（超限时保留最新行）。
 
     只认 ``date`` / ``sas`` 列且字符串升序；排名类 DataFrame（如龙虎榜）
-    不含这两列，仍走头部截断。
+    不含这两列，仍走头部截断。裸 list[dict] 不在此泛化——顶层普通列表
+    （history 行数组等）保持既有“头部截断”语义，嵌套键方向由 `_tail_keys`
+    的上下文键判定（data.series / data.points / bars）。
     """
     to_records = getattr(value, "to_dict", None)
     columns = getattr(value, "columns", None)
@@ -523,22 +526,86 @@ def _time_series_tail(value: Any) -> bool:
 _TAIL_LIST_KEYS = frozenset({"bars"})
 
 
-def _tail_keys(data: Any) -> dict[str, bool]:
-    """顶层 dict/blocks 中值为时间序列的键（须在 _plain 前判定）。
+#: 嵌套信封中明确按时间序列/采样点处理的键；rows/items/events/deals 等榜单
+#: 行表仍保持头部截断。顶层裸 list 不在此泛化，避免普通行数组被误当时间序列。
+_TAIL_NESTED_KEYS = frozenset({"series", "points", "data"})
 
-    两种识别：DataFrame 带 date/sas 列且升序（既有逻辑），或键名在
-    ``_TAIL_LIST_KEYS`` 且值为 list（分时包的 bars）。
+
+def _list_ascending_by_time(value: Any) -> bool:
+    """list[dict] 是否按 date/sas 升序（只用于明确的嵌套时间序列键）。"""
+    if not isinstance(value, list) or not value \
+            or not all(isinstance(row, dict) for row in value):
+        return False
+    names = {str(k) for row in value[:20] for k in row.keys()}
+    key = "date" if "date" in names else "sas" if "sas" in names else None
+    if key is None:
+        return False
+    values: list[str] = []
+    for row in value:
+        item = row.get(key)
+        if item is None:
+            continue
+        token = str(item)
+        if token in {"nan", "NaT", "None", ""}:
+            continue
+        values.append(token)
+    return bool(values) and values == sorted(values)
+
+
+def _tail_keys(data: Any) -> dict[str, bool]:
+    """dict/blocks 中值为时间序列的键（须在 _plain 前判定）。
+
+    DataFrame 带 date/sas 列且升序按尾部保留；``bars`` 等显式分时键、
+    嵌套信封里的 ``data.series`` / ``data.points`` / 升序 ``data`` 长表
+    也按尾部保留；其余行表/榜单仍头部截断。
     """
     if not isinstance(data, dict):
         return {}
     blocks = data.get("blocks")
     target = blocks if isinstance(blocks, dict) else data
-    return {
-        str(key): (
-            isinstance(value, list) and str(key) in _TAIL_LIST_KEYS
-        ) or _time_series_tail(value)
-        for key, value in target.items()
-    }
+    out: dict[str, bool] = {}
+    for key, value in target.items():
+        name = str(key)
+        out[name] = (
+            (isinstance(value, list) and name in _TAIL_LIST_KEYS)
+            or _time_series_tail(value)
+            or (name in _TAIL_NESTED_KEYS
+                and isinstance(value, list)
+                and _list_ascending_by_time(value))
+        )
+    return out
+
+
+def _find_row_table(data: Any) -> list[Any] | None:
+    """递归寻找主行表（信封 data / data.rows / items / events / series / points...）。"""
+    if isinstance(data, list):
+        return data if not data or all(isinstance(r, dict) for r in data) else None
+    if not isinstance(data, dict):
+        return None
+    if isinstance(data.get("data"), (dict, list)):
+        found = _find_row_table(data["data"])
+        if found is not None:
+            return found
+    for key in ROW_TABLE_KEYS:
+        value = data.get(key)
+        if isinstance(value, list):
+            if not value or all(isinstance(r, dict) for r in value):
+                return value
+        elif isinstance(value, dict):
+            found = _find_row_table(value)
+            if found is not None:
+                return found
+    return None
+
+
+def _has_tail_series(data: Any) -> bool:
+    if isinstance(data, dict):
+        if any(_tail_keys(data).values()):
+            return True
+        return any(_has_tail_series(v) for v in data.values())
+    if isinstance(data, list) and data and all(isinstance(v, dict) for v in data):
+        return any(_has_tail_series(v) for v in data)
+    return False
 
 
 def _row_count(data: Any) -> int:
@@ -549,6 +616,9 @@ def _row_count(data: Any) -> int:
     if isinstance(data, dict):
         if data.get("blocks") and isinstance(data["blocks"], dict):
             return sum(_row_count(v) for v in data["blocks"].values())
+        table = _find_row_table(data)
+        if table is not None:
+            return len(table)
         return 1
     return 1
 
@@ -562,7 +632,7 @@ def _summary(data: Any) -> dict[str, Any]:
                     name: _row_count(value) for name, value in data["blocks"].items()
                 }
             }
-        rows = data.get("rows") if isinstance(data.get("rows"), list) else None
+        rows = _find_row_table(data)
     if rows is None:
         return {"row_count": _row_count(data)}
     numeric: dict[str, list[float]] = {}
@@ -628,7 +698,10 @@ def _limit_tree(data: Any, max_rows: int,
                             else value[:max_rows])
                 truncated = True
             elif isinstance(value, dict):
-                out[key], value_truncated = _limit_tree(value, max_rows)
+                # 递归时必须带上该层自己的时间序列键（如信封 data.series），
+                # 否则嵌套升序序列会被默认头部截断，丢掉最新行。
+                out[key], value_truncated = _limit_tree(
+                    value, max_rows, _tail_keys(value))
                 truncated = truncated or value_truncated
             else:
                 out[key] = value

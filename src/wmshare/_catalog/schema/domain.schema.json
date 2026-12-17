@@ -178,8 +178,7 @@
               "description": "字段级结构直用 catalog/generated/inventory.json 的 returns_shape"
             },
             "shape": {
-              "type": "object",
-              "description": "人工补写结构（须可追溯，慎用）"
+              "$ref": "#/$defs/shape"
             }
           },
           "additionalProperties": false
@@ -284,6 +283,154 @@
             "note": {
               "type": "string",
               "description": "口径补充：起点为何是这天、有何例外（如「2022-05-06 前的包不含北交所」）；date=null 时必填原因"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "shape": {
+      "type": "object",
+      "description": "路径级返回结构：kind/fields/items 可递归声明；runtime 声明 SDK 出口容器类型",
+      "properties": {
+        "kind": {
+          "enum": [
+            "object",
+            "array",
+            "map",
+            "scalar",
+            "envelope"
+          ]
+        },
+        "cn": {
+          "type": "string"
+        },
+        "runtime": {
+          "enum": [
+            "dataframe",
+            "records",
+            "object",
+            "scalar",
+            "legacy_shape"
+          ]
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/shapeField"
+          }
+        },
+        "items": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string"
+            },
+            "cn": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "runtime": {
+              "enum": [
+                "dataframe",
+                "records",
+                "object",
+                "scalar",
+                "legacy_shape"
+              ]
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/shapeField"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "shapeField": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "cn": {
+          "type": "string"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "runtime": {
+          "enum": [
+            "dataframe",
+            "records",
+            "object",
+            "scalar",
+            "legacy_shape"
+          ]
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/shapeField"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "items": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string"
+            },
+            "cn": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "runtime": {
+              "enum": [
+                "dataframe",
+                "records",
+                "object",
+                "scalar",
+                "legacy_shape"
+              ]
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/shapeField"
+              }
             }
           },
           "additionalProperties": false

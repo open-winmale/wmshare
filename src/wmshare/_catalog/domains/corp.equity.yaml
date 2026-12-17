@@ -1,10 +1,10 @@
 id: corp.equity
-version: 2.6.1
+version: 2.7.0
 cn: 股东与股本
 kind: raw
 category: reference
 priority: P1
-markets: [cn]
+markets: [cn, hk, us]
 description: 股东治理与股本全景——十大股东、股东户数、股权质押（明细+比例+市场/行业/
   机构分布）、限售解禁、机构持股（明细/占比/沪港通/国家队）、高管名册与增减持、股本结构、
   回购（方案+执行）、并购重组、关联交易、一致行动人、对外担保、诉讼处罚、公司投资
@@ -20,7 +20,7 @@ units:
   price: 元（交易均价/回购价）
 requires: {path: sys/equity/init.xs, preloaded: true}
 notes:
-  - 可用性：仅 A 股（沪深交易所披露口径；公司档案部分经 cli.info 含 hk/us）
+  - 可用性：域 markets 为子函数并集——股东/股本/回购/解禁等披露面仅 A 股（沪深交易所披露口径）；高管名册（equity.query_executives）覆盖 cn/hk/us；公司档案部分经 cli.info 含 hk/us
   - '公司档案（名称/行业/上市日期/简介）经 cli.info.profile() 与 fund.indicators 的
     profile 指标组（$NAME/$INDUSTRY_CUR/$ORG_ORGTYPE/$ORG_LISTINGDATE）获取'
   - '比例字段换算以各函数 units 声明为准（同接口内可能混排：institution_summary 的
@@ -963,7 +963,7 @@ functions:
             - {name: counterparty_rel, type: string, cn: 对手方关系, optional: true}
             - {name: signatory, type: string, cn: 签署/中标单位, optional: true}
             - {name: signatory_rel, type: string, cn: 签署方关系, optional: true}
-            - {name: amount, type: float64, cn: 合同金额(元,结构化字段常空), optional: true}
+            - {name: amount, type: float64, cn: '合同金额(元,结构化字段常空)', optional: true}
             - {name: ratio_to_revenue, type: float64, cn: 占上年营收比(小数), optional: true}
             - {name: announce_date, type: string, cn: 披露日 YYYY-MM-DD, optional: true}
             - {name: abolished, type: string, cn: 是否废止, optional: true}

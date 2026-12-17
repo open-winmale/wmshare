@@ -59,13 +59,38 @@ def _resolve_target(runtime: MCPRuntime, symbol: Any, market: str | None = None,
 
     返回 (market, canonical_symbol)；MCP 各工具据此选 runtime.client(market)
     与回显 meta.market，避免「SDK 推断成功而 MCP 报错/错报市场」。
+    ``None`` / 空串不是标的，不 coerced 成字符串 "None"。
     """
+    from wmshare.errors import UsageError
     from wmshare.symbols import resolve_symbol
 
-    res = resolve_symbol(str(symbol), explicit_market=market,
+    raw = "" if symbol is None else str(symbol).strip()
+    if not raw:
+        raise UsageError("symbol 不能为空", code="symbol")
+    res = resolve_symbol(raw, explicit_market=market,
                          session_market=runtime.market,
                          catalog=wmshare.load(), namespace=namespace)
     return _market(res.market), res.symbol
+
+
+def _resolve_symbols(runtime: MCPRuntime, values: Sequence[str],
+                     market: str | None = None,
+                     *, namespace: str | None = None) -> tuple[str, list[str]]:
+    """批量标的解析；同批必须同市场，返回 (market, canonical symbols)。"""
+    from wmshare.errors import UsageError
+    from wmshare.symbols import resolve_symbol
+
+    raw = _unique_symbols(values)
+    res = [resolve_symbol(str(value), explicit_market=market,
+                          session_market=runtime.market,
+                          catalog=wmshare.load(), namespace=namespace)
+           for value in raw]
+    markets = {_market(item.market) for item in res}
+    if len(markets) != 1:
+        raise UsageError(
+            f"批量标的跨市场混批：{sorted(markets)}；请按市场分别调用",
+            code="market")
+    return next(iter(markets)), [item.symbol for item in res]
 
 # matched 语料类型强度（合并函数/接口双命中时取更强者；
 # scenario/boundary 是场景级信号，不应被 name/target 弱命中覆盖）
@@ -285,9 +310,7 @@ def quote(
     max_rows: int = 50,
 ) -> dict[str, Any]:
     """Fetch one or more latest/realtime quotes without per-symbol loops."""
-    symbols = _unique_symbols(symbols)
-    selected_market = _resolve_target(runtime, symbols[0], market)[0] \
-        if symbols else _market(market or runtime.market)
+    selected_market, symbols = _resolve_symbols(runtime, symbols, market)
     cli = runtime.client(selected_market)
     meta: dict[str, Any] = {}
     if len(symbols) == 1:
@@ -568,10 +591,10 @@ def batch(
     forbidden = sorted(set(batch_params) & {"_df", "_raw", "_units"})
     if forbidden:
         raise ValueError(f"禁止通过 params 传入 SDK 私有选项 {forbidden}；请使用 tool 的 raw/units")
-    selected_market = _resolve_target(
-        runtime, symbols[0], market,
-        namespace=function_name.split(".", 1)[0])[0] \
-        if symbols else _market(market or runtime.market)
+    selected_market, canonical_symbols = _resolve_symbols(
+        runtime, symbols, market,
+        namespace=function_name.split(".", 1)[0])
+    symbols = canonical_symbols
     cli = runtime.client(selected_market)
     collected = BatchResult()
     done = 0
@@ -640,12 +663,21 @@ def call(
         raise ValueError("units 只支持 base/native")
     target_name = str(target)
     args = dict(arguments or {})
-    _sym_arg = next((args[k] for k in ("symbol", "sym", "stk", "stock_code", "code")
+    array_keys = ("symbols", "syms", "codes", "cal_codes")
+    _sym_key = next((k for k in ("symbol", "sym", "stk", "stock_code", "code")
                      if isinstance(args.get(k), str) and args[k].strip()), None)
-    if _sym_arg is not None:
-        selected_market = _resolve_target(
-            runtime, _sym_arg, market,
-            namespace=target_name.split(".", 1)[0])[0]
+    _array_key = next((k for k in array_keys
+                       if isinstance(args.get(k), list) and args[k]), None)
+    if _sym_key is not None:
+        selected_market, canonical_symbol = _resolve_target(
+            runtime, args[_sym_key], market,
+            namespace=target_name.split(".", 1)[0])
+        args[_sym_key] = canonical_symbol
+    elif _array_key is not None:
+        selected_market, canonical_symbols = _resolve_symbols(
+            runtime, args[_array_key], market,
+            namespace=target_name.split(".", 1)[0])
+        args[_array_key] = canonical_symbols
     else:
         selected_market = _market(market or runtime.market)
     # 内部实现名不得经通用网关触达：contract/resource 已挡，call 是最后一个缺口。
@@ -744,6 +776,8 @@ def statement(
     """Fetch curated statement views: three statements + audit + notes/policies."""
     if action not in STATEMENT_ACTIONS:
         raise ValueError(f"action 只支持 {'/'.join(STATEMENT_ACTIONS)}")
+    if symbol is None or not str(symbol).strip():
+        raise ValueError(f"statement.{action} 需要 symbol")
     selected_market, resolved_symbol = _resolve_target(runtime, symbol, market)
     cli = runtime.client(selected_market)
     if action in {"income", "balance", "cashflow", "indicators"}:
@@ -850,42 +884,45 @@ def dividend(
     if action not in DIVIDEND_ACTIONS:
         raise ValueError(f"action 只支持 {'/'.join(DIVIDEND_ACTIONS)}")
     if symbol is not None:
-        selected_market, _ = _resolve_target(runtime, symbol, market)
+        selected_market, resolved_symbol = _resolve_target(runtime, symbol, market)
     else:
         selected_market = _market(market or runtime.market)
+        resolved_symbol = None
     cli = runtime.client(selected_market)
     if action == "history":
         begin, end = _required_date_pair(begin, end)
         if limit is not None:
             _optional_limit(limit, 1000)
         data = cli.dividend.history(
-            _symbol(action, symbol), limit=limit, begin=begin, end=end
+            _symbol(action, resolved_symbol), limit=limit, begin=begin, end=end
         )
     elif action == "last":
-        data = cli.dividend.last(_symbol(action, symbol))
+        data = cli.dividend.last(_symbol(action, resolved_symbol))
     elif action == "dps":
-        data = cli.dividend.dps(_symbol(action, symbol))
+        data = cli.dividend.dps(_symbol(action, resolved_symbol))
     elif action == "yield_ttm":
-        data = cli.dividend.yield_ttm(_symbol(action, symbol))
+        data = cli.dividend.yield_ttm(_symbol(action, resolved_symbol))
     elif action == "payout_ttm":
-        data = cli.dividend.payout_ttm(_symbol(action, symbol))
+        data = cli.dividend.payout_ttm(_symbol(action, resolved_symbol))
     elif action == "window_stats":
-        data = cli.dividend.window_stats(_symbol(action, symbol), window=window)
+        data = cli.dividend.window_stats(_symbol(action, resolved_symbol), window=window)
     elif action == "screen_quality":
         data = cli.dividend.screen_quality(
-            _symbol(action, symbol), min_yield=min_yield,
+            _symbol(action, resolved_symbol), min_yield=min_yield,
             payout_min=payout_min, payout_max=payout_max,
         )
     elif action == "screen_high_yield":
         data = cli.dividend.screen_high_yield(
-            _symbol(action, symbol), min_yield=min_yield
+            _symbol(action, resolved_symbol), min_yield=min_yield
         )
     else:
         data = cli.dividend.screen_undervalued_yield(
-            _symbol(action, symbol), min_yield=min_yield, min_pct=min_pct
+            _symbol(action, resolved_symbol), min_yield=min_yield, min_pct=min_pct
         )
     return success(runtime, data, output=output, max_rows=max_rows,
-                   action=action, symbol=symbol, window=window,
+                   action=action,
+                   symbol=resolved_symbol if resolved_symbol is not None else symbol,
+                   window=window,
                    market=selected_market)
 
 
@@ -1156,18 +1193,18 @@ def intl(
         raise ValueError(f"action 只支持 {'/'.join(INTL_ACTIONS)}")
     # 与 SDK 同源市场推断：未显式传 market 时，先按标的形态推断（5位/00700.HK→hk、
     # 字母/BRK.B→us），再回落 runtime.market，消除「SDK 自动推断成功而 MCP 报错」的分裂行为。
-    selected_market = _resolve_target(runtime, symbol, market)[0]
+    selected_market, resolved_symbol = _resolve_target(runtime, symbol, market)
     if selected_market not in {"hk", "us"}:
         raise ValueError("intl API 只支持 market=hk/us；不要用 cn client")
     limit = _optional_limit(limit)
     cli = runtime.client(selected_market)
     fn = getattr(cli.intl, action)
-    sig_kwargs: dict[str, Any] = {"symbol": str(symbol)}
+    sig_kwargs: dict[str, Any] = {"symbol": resolved_symbol}
     if action not in ("issue_info", "holdings13f_holders"):
         sig_kwargs["limit"] = limit
     data = fn(**sig_kwargs)
     return success(runtime, data, output=output, max_rows=max_rows,
-                   action=action, symbol=str(symbol), market=selected_market)
+                   action=action, symbol=resolved_symbol, market=selected_market)
 
 
 def notice(

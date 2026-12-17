@@ -30,17 +30,39 @@ _UNIT_NOTE = "单位口径：比率/涨跌幅/占比=小数（0.03=3%）、金�
 def _unwrap(data: Any) -> tuple[Any, str | None]:
     """归一输入：统一信封拆包，返回 ``(行数组/DataFrame/dict, as_of)``。
 
-    识别 2.0 信封 ``{ok, as_of, data, meta}`` 与 ``{rows: [...]}`` 包装；
-    其余形态原样透传（DataFrame/dict/标量由各写入器自行处理）。
+    识别 2.0 信封 ``{ok, as_of, data, meta}`` 与各种声明行表键
+    （rows/items/events/series/points/deals/holdings/div…）；嵌套的
+    ``portfolio.holdings`` 也递归识别。其余形态原样透传。
     """
+    from wmshare.contract import ROW_TABLE_KEYS
+
     as_of: str | None = None
     if isinstance(data, dict) and {"ok", "data"} <= set(data):
         as_of = str(data.get("as_of") or "") or None
         data = data.get("data")
-    if isinstance(data, dict):
-        rows = data.get("rows")
-        if isinstance(rows, (list,)) or (rows is not None and hasattr(rows, "columns")):
-            data = rows
+
+    def _pick(value: Any) -> Any:
+        if isinstance(value, list) or (value is not None and hasattr(value, "columns")):
+            return value
+        if not isinstance(value, dict):
+            return None
+        for key in ROW_TABLE_KEYS:
+            node = value.get(key)
+            picked = _pick(node)
+            if picked is not None:
+                return picked
+        # 嵌套对象（如 portfolio.holdings）下探一层
+        for node in value.values():
+            if isinstance(node, dict):
+                picked = _pick(node)
+                if picked is not None:
+                    return picked
+        return None
+
+    if isinstance(data, dict) or isinstance(data, list):
+        picked = _pick(data)
+        if picked is not None:
+            data = picked
     return data, as_of
 
 

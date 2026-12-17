@@ -176,16 +176,8 @@ def test_daily_basic_coverage_top_level_as_of():
 
 
 # ---------------------------------------------------------------- 完整性扫描
-_ENVELOPE_METHODS = {
-    "board.highlow",
-    "dividend.calendar", "dividend.decomp", "dividend.diagnose",
-    "dividend.rating",
-    "index.members_history", "index.trend", "index.valuation",
-    "macro.query", "screener.query",
-    "valuation.daily_basic", "valuation.daily_basic_coverage",
-    "valuation.daily_basic_multi", "valuation.hist_stats",
-    "workout.board",
-}
+from wmshare.contract import SURFACES  # noqa: E402
+
 _ETF_VIEWS = {"etf.card", "etf.nav", "etf.share", "etf.div", "etf.portfolio",
               "etf.profile", "etf.premium", "etf.asset", "etf.rank"}
 
@@ -198,7 +190,7 @@ def _public_methods():
 
 
 def test_envelope_method_surface_is_registered():
-    """任何公开方法源码出现 _envelope( 或走 _etf( 都必须在契约清单内。"""
+    """任何公开方法源码出现 _envelope(/finalize_surface( 或走 _etf( 都必须在契约清单内。"""
     found = set()
     for ns, method in _public_methods():
         cls = FRIENDLY_NAMESPACES.get(ns)
@@ -209,9 +201,14 @@ def test_envelope_method_surface_is_registered():
             src = inspect.getsource(fn)
         except (OSError, TypeError):
             continue
-        if "_envelope(" in src:
+        if "_envelope(" in src or "finalize_surface(" in src:
             found.add(f"{ns}.{method}")
         if "self._etf(" in src and method != "_etf":
             found.add(f"{ns}.{method}")
-    expected = _ENVELOPE_METHODS | _ETF_VIEWS
-    assert found <= expected, f"未登记的信封/ETF 方法：{sorted(found - expected)}"
+    registered = {key for key, contract in SURFACES.items()
+                  if contract.kind in ("envelope", "map", "legacy")}
+    assert found <= registered, f"未登记的信封/组合面方法：{sorted(found - registered)}"
+    # 反向孤儿契约：登记了 friendly/composite 面，但公开方法已不存在。
+    public = {f"{ns}.{method}" for ns, method in _public_methods()}
+    orphan = registered - _ETF_VIEWS - public
+    assert not orphan, f"契约登记了不存在的公开面：{sorted(orphan)}"

@@ -33,7 +33,7 @@ class _Ns:
 
 # object-kind 返回结构（字段级类型；复合字段退化 Any）
 BoardConcepts_ofRow = TypedDict("BoardConcepts_ofRow", {"symbol": str, "name": str, "tags": Any})
-BoardHighlowRow = TypedDict("BoardHighlowRow", {"ok": bool, "indicator": str, "window": str, "direction": str, "total": int, "page": int, "size": int, "pages": int, "sort": str, "desc": bool, "as_of": str, "rows": Any})
+BoardHighlowRow = TypedDict("BoardHighlowRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
 BonusQuery_lastRow = TypedDict("BonusQuery_lastRow", {"sas": NotRequired[str], "dps": NotRequired[float], "total": NotRequired[float], "announce_date": NotRequired[str], "ex_div_date": NotRequired[str], "pay_date": NotRequired[str], "content": NotRequired[str], "payout_ratio": NotRequired[float]})
 BonusQuery_at_sasRow = TypedDict("BonusQuery_at_sasRow", {"sas": NotRequired[str], "dps": NotRequired[float], "total": NotRequired[float], "announce_date": NotRequired[str], "ex_div_date": NotRequired[str], "pay_date": NotRequired[str], "content": NotRequired[str], "payout_ratio": NotRequired[float]})
 BonusSnapshotRow = TypedDict("BonusSnapshotRow", {"symbol": str, "name": str, "industry": str, "quote_date": str, "is_suspend": bool, "yield_ttm": float, "yield_lyr": float, "yield_3y_avg": float, "yield_3y_min": float, "yield_3y_trend": str, "pct_yield_3y": float, "payout_ttm": float, "dps_ttm": float, "pe_ttm": float, "mv": float, "bonus_ttm": float, "bonus_total": float, "bonus_3y_trend": str, "bonus_npts_rate": float})
@@ -76,7 +76,7 @@ IncomeScoreRow = TypedDict("IncomeScoreRow", {"tot": float, "gr": str, "dims": A
 IncomeRating_allRow = TypedDict("IncomeRating_allRow", {"ok": bool, "source": str, "asof": NotRequired[str], "as_of": NotRequired[str], "universe": int, "after_filter": int, "missing_slices": NotRequired[Any], "floor_degraded": bool, "bond_yield_10y": NotRequired[float], "filters": Any, "rows": Any, "facets_industries": Any, "facets_grades": Any, "note": str, "error": NotRequired[str], "message": NotRequired[str], "hint": NotRequired[str]})
 IndicesTrendRow = TypedDict("IndicesTrendRow", {"ok": bool, "key": str, "asof": NotRequired[str], "as_of": NotRequired[str], "density": NotRequired[str], "cache_v": NotRequired[int], "n": NotRequired[int], "base": NotRequired[Any], "med": NotRequired[Any], "window": str, "win_start": NotRequired[str], "win_n": NotRequired[int], "win_trunc": NotRequired[bool], "pct": NotRequired[Any], "pct_p": NotRequired[float], "pct_method": str, "dy": NotRequired[float], "dv_has_history": bool})
 IndicesMembers_dailyRow = TypedDict("IndicesMembers_dailyRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
-IndicesValuationRow = TypedDict("IndicesValuationRow", {"current": Any, "series": Any})
+IndicesValuationRow = TypedDict("IndicesValuationRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
 IntlHoldings13f_holdingsRow = TypedDict("IntlHoldings13f_holdingsRow", {"ok": bool, "period": NotRequired[str], "positions": NotRequired[Any], "changes": NotRequired[Any], "counts": NotRequired[Any], "scope": NotRequired[str], "value_sum": NotRequired[float], "value_unit": NotRequired[str], "previous_period": NotRequired[str], "error": NotRequired[str]})
 IntlIssue_infoRow = TypedDict("IntlIssue_infoRow", {"SECUCODE": str, "SECURITY_CODE": str, "SECURITY_NAME_ABBR": str, "ISIN_CODE": str, "BOARD": str, "TRADE_MARKET": str, "TRADE_UNIT": int, "LISTING_DATE": str, "SECURITY_TYPE": str, "GANGGUTONGBIAODISHEN": NotRequired[str], "GANGGUTONGBIAODIHU": NotRequired[str]})
 KlineQuery_lastRow = TypedDict("KlineQuery_lastRow", {"sas": NotRequired[str], "date": NotRequired[str], "open": NotRequired[float], "high": NotRequired[float], "low": NotRequired[float], "close": NotRequired[float], "volume": NotRequired[float], "amount": NotRequired[float], "percent": NotRequired[float]})
@@ -91,7 +91,7 @@ KlineQuery_index_min1_live_metaRow = TypedDict("KlineQuery_index_min1_live_metaR
 KlineIndex_field_loadRow = TypedDict("KlineIndex_field_loadRow", {"idx": NotRequired[Any]})
 KlineIndex_field_load_analysisRow = TypedDict("KlineIndex_field_load_analysisRow", {"idx": NotRequired[Any]})
 KlineIndex_field_load_breadthRow = TypedDict("KlineIndex_field_load_breadthRow", {"idx": NotRequired[Any]})
-MacroQueryRow = TypedDict("MacroQueryRow", {"ok": bool, "metric": str, "store": NotRequired[str], "frequency": NotRequired[str], "periods": NotRequired[Any], "latest": NotRequired[Any], "series": Any})
+MacroQueryRow = TypedDict("MacroQueryRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
 MoneyflowQuery_lastRow = TypedDict("MoneyflowQuery_lastRow", {"sas": NotRequired[str], "date": NotRequired[str], "net_mf": NotRequired[float], "elg_net": NotRequired[float], "lg_net": NotRequired[float], "md_net": NotRequired[float], "sm_net": NotRequired[float]})
 MoneyflowQuery_last_liveRow = TypedDict("MoneyflowQuery_last_liveRow", {"date": NotRequired[str], "net_mf": NotRequired[float], "elg_net": NotRequired[float], "lg_net": NotRequired[float], "md_net": NotRequired[float], "sm_net": NotRequired[float], "source": NotRequired[str]})
 MoneyflowSnapshotRow = TypedDict("MoneyflowSnapshotRow", {"symbol": str, "name": str, "industry": str, "mf_date": str, "quote_date": str, "source": str, "net_mf": float, "elg_net": float, "lg_net": float, "md_net": float, "sm_net": float, "net_5d": float, "net_10d": float, "net_20d": float, "net_mv_ratio": float, "trend_5d": str, "trend_20d": str})
@@ -113,7 +113,7 @@ SegmentsList_sasRow = TypedDict("SegmentsList_sasRow", {"clean_last": NotRequire
 StocksLimit_priceRow = TypedDict("StocksLimit_priceRow", {"close": float, "percent": float, "basis": float, "limit_up": float, "limit_down": float, "rule": str})
 ValuationDaily_basicRow = TypedDict("ValuationDaily_basicRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
 ValuationDaily_basic_multiRow = TypedDict("ValuationDaily_basic_multiRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
-WorkoutBoardRow = TypedDict("WorkoutBoardRow", {"as_of": str, "deals": Any, "quotes": Any})
+WorkoutBoardRow = TypedDict("WorkoutBoardRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
 
 class BlocktradeNS(_Ns):
     """大宗交易（market.blocktrade）。
@@ -290,7 +290,7 @@ class BoardNS(_Ns):
 :param exclude_st: 剔除 ST
 :param exclude_new: 剔除上市不足 0.25 年（20/60/90 窗口的短史票主要靠它挡；240 窗口另有满 240 根门闩）
 
-:returns: MAP · 分页信封（ok/as_of/total/page/size/pages/rows；rows 为当页个股行表）
+:returns: MAP · 统一信封（ok/as_of/data/meta；data 含分页指标与 rows 行表 DataFrame）
         """
         kw: dict[str, Any] = {"indicator": indicator}
         if page is not None:
@@ -558,7 +558,7 @@ class BuybackNS(_Ns):
     """股东与股本（corp.equity）。
 
     域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
-    - 可用性：仅 A 股（沪深交易所披露口径；公司档案部分经 cli.info 含 hk/us）
+    - 可用性：域 markets 为子函数并集——股东/股本/回购/解禁等披露面仅 A 股（沪深交易所披露口径）；高管名册（equity.query_executives）覆盖 cn/hk/us；公司档案部分经 cli.info 含 hk/us
     - 公司档案（名称/行业/上市日期/简介）经 cli.info.profile() 与 fund.indicators 的 profile 指标组（$NAME/$INDUSTRY_CUR/$ORG_ORGTYPE/$ORG_LISTINGDATE）获取
     - 比例字段换算以各函数 units 声明为准（同接口内可能混排：institution_summary 的 all_shares_ratio 为百分数、total_shares_ratio 已是小数）；ranges 为 2026-10-28 live 审计实测界；其余未声明字段保持披露原值
     - 2026-10-28 审计已核验为元/股/小数并补 ranges：reorg.deal_amount（元）、 violation.punish_amt（元）、executives.salary（元/年）、capital_change.total_shares （股）、holdernum 比例族（小数）、pledge_market.pledge_ratio_total（小数， 上游 inventory cn「百分数」为遗留标注）；guarantee_amt、exec_change 族仍待样本
@@ -833,7 +833,7 @@ class EquityNS(_Ns):
     """股东与股本（corp.equity）。
 
     域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
-    - 可用性：仅 A 股（沪深交易所披露口径；公司档案部分经 cli.info 含 hk/us）
+    - 可用性：域 markets 为子函数并集——股东/股本/回购/解禁等披露面仅 A 股（沪深交易所披露口径）；高管名册（equity.query_executives）覆盖 cn/hk/us；公司档案部分经 cli.info 含 hk/us
     - 公司档案（名称/行业/上市日期/简介）经 cli.info.profile() 与 fund.indicators 的 profile 指标组（$NAME/$INDUSTRY_CUR/$ORG_ORGTYPE/$ORG_LISTINGDATE）获取
     - 比例字段换算以各函数 units 声明为准（同接口内可能混排：institution_summary 的 all_shares_ratio 为百分数、total_shares_ratio 已是小数）；ranges 为 2026-10-28 live 审计实测界；其余未声明字段保持披露原值
     - 2026-10-28 审计已核验为元/股/小数并补 ranges：reorg.deal_amount（元）、 violation.punish_amt（元）、executives.salary（元/年）、capital_change.total_shares （股）、holdernum 比例族（小数）、pledge_market.pledge_ratio_total（小数， 上游 inventory cn「百分数」为遗留标注）；guarantee_amt、exec_change 族仍待样本
@@ -2162,7 +2162,7 @@ class IndicesNS(_Ns):
 :param key: 指数键（index.hs300 等，用 indices.universe_keys 枚举）
 :param points: 季采样点数；series 可自行算分位
 
-:returns: MAP · 估值序列
+:returns: MAP · 统一信封（ok/as_of/data/meta；data={current,series}，series 为 DataFrame）
         """
         kw: dict[str, Any] = {"key": key}
         if points is not None:
