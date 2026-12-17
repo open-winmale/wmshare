@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "d3489579",
+ "upstream_rev": "913a299d",
  "domains": {
   "bank": {
    "entry": "sys/bank/init.xs",
@@ -52,6 +52,10 @@
   },
   "fred": {
    "entry": "sys/fred/init.xs",
+   "exports": []
+  },
+  "fund": {
+   "entry": "sys/fund/init.xs",
    "exports": []
   },
   "futures": {
@@ -187,6 +191,7 @@
   "filings",
   "financing",
   "fred",
+  "fund",
   "futures",
   "fx",
   "gold",
@@ -209,7 +214,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 513,
+ "function_count": 516,
  "functions": [
   {
    "name": "bank.board",
@@ -8032,6 +8037,162 @@
    },
    "min_args": 0,
    "params": []
+  },
+  {
+   "name": "fund.holdings",
+   "cn": "单基金持仓全史或单期明细行（季报前十大/年半年报全持仓）",
+   "example": "fund.holdings(\"530010\", \"\", 20)",
+   "returns": "ARR · 持仓行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "持仓行",
+    "items": {
+     "kind": "object",
+     "cn": "持仓行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "报告期（季末）YYYY-MM-DD"
+      },
+      {
+       "name": "stock_code",
+       "type": "string",
+       "cn": "持仓股票代码（6 位补零串）"
+      },
+      {
+       "name": "stock_name",
+       "type": "string",
+       "cn": "持仓股票简称"
+      },
+      {
+       "name": "nav_ratio",
+       "type": "float64",
+       "cn": "占基金净值比（%，百分数值）",
+       "optional": true
+      },
+      {
+       "name": "hold_shares",
+       "type": "float64",
+       "cn": "持股数量（万股，源原值）",
+       "optional": true
+      },
+      {
+       "name": "hold_value",
+       "type": "float64",
+       "cn": "持仓市值（万元，源原值）",
+       "optional": true
+      }
+     ]
+    },
+    "name": ""
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "report_date",
+     "type": "any"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "fund.holdings_latest",
+   "cn": "单基金最新报告期持仓截面",
+   "example": "fund.holdings_latest(\"530010\")",
+   "returns": "ARR · 持仓行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "持仓行",
+    "items": {
+     "kind": "object",
+     "cn": "持仓行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "报告期（该基金最新有数据季末）YYYY-MM-DD"
+      },
+      {
+       "name": "stock_code",
+       "type": "string",
+       "cn": "持仓股票代码（6 位补零串）"
+      },
+      {
+       "name": "stock_name",
+       "type": "string",
+       "cn": "持仓股票简称"
+      },
+      {
+       "name": "nav_ratio",
+       "type": "float64",
+       "cn": "占基金净值比（%）",
+       "optional": true
+      },
+      {
+       "name": "hold_shares",
+       "type": "float64",
+       "cn": "持股数量（万股）",
+       "optional": true
+      },
+      {
+       "name": "hold_value",
+       "type": "float64",
+       "cn": "持仓市值（万元）",
+       "optional": true
+      }
+     ]
+    },
+    "name": ""
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "fund.periods",
+   "cn": "单基金报告期目录（含各期持仓行数）",
+   "example": "fund.periods(\"530010\")",
+   "returns": "ARR · 期次条目",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "期次条目",
+    "items": {
+     "kind": "object",
+     "cn": "期次条目",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "报告期（季末）YYYY-MM-DD"
+      },
+      {
+       "name": "rows",
+       "type": "int",
+       "cn": "该期持仓行数（季报 ≤10 前十大、年/半年报 ≤100 全持仓）"
+      }
+     ]
+    },
+    "name": ""
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    }
+   ]
   },
   {
    "name": "futures.fmt_maps",

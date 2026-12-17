@@ -128,6 +128,9 @@ INCLUDED_NS = frozenset({
     "holdings",
     # 4.41：生意社 100ppi 现期表（sys/spot raw 直读，commodity.spot 域；T3 线）
     "spot",
+    # 4.42：逐基金持仓明细（sys/fund raw 直读，fund.holdings 域；T2 线——
+    # 一(基金,报告期)一桶 REPLACE 快照；与 disc.holdings 机构侧聚合互补不可互推）
+    "fund",
 })
 # rptdom 放行面：三表透视族 + 4.5 附注提取三函数（note_index/notes_for/note_stmt_values，
 # 经 cli.call 直调；域仍属 INTERNAL_CATALOG_NS，friendly/cat.search/docs/MCP 不露出）。

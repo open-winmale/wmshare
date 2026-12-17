@@ -291,7 +291,6 @@ MATRIX_FIELD_EXEMPTS: dict[tuple[str, str], str] = {
     ("kline.query_last", "amount_post"): "raw 附随列（美股盘后额，A 股客户端恒空）",
     ("kline.query_last", "hold_ratio_hk"): "raw 附随列（港股持股比，A 股恒空）",
     ("kline.query_last", "hold_volume_hk"): "raw 附随列（港股持股量，A 股恒空）",
-    ("kline.query_last", "hold_volume_cn"): "raw 附随列（cn 持股量）",
     ("kline.query_last", "market_capital"): "raw 附随列（港式市值口径列，合同用 mv）",
     ("kline.query_last", "monthNum"): "raw 附随列（月序号）",
     ("kline.query_last", "net_volume_cn"): "raw 附随列（cn 净量）",

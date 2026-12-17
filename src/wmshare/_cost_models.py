@@ -1255,6 +1255,33 @@ def _cost_chain_4(name: str, p: dict[str, Any], out: dict[str, Any], *,
                    note=f"按窗口桶数线性 ≈670 EC/桶（31 桶实测 20,751 EC，limit={_lim}）；"
                         "无 begin/end 时全史 3,385 桶会被 1500 帽 fail-loud 引导分窗；"
                         "缓存键含最新桶 version——日更后首次重扫")
+    elif name == "fund.holdings":
+        # 实测（2026-12-17 live，production eval metering）：530010 全史 25 桶
+        # 20 行冷 58,476 EC（全桶装载+规范化），同签名复跑命中 memo 2,662 EC。
+        out.update(ec_lo=2_000, ec_hi=60_000, model="measured",
+                   note="单基金全史冷 ≈58k EC（25 桶）；report_date 单期点查与 memo "
+                        "复跑 ≈2-3k EC；limit 尾截不降装载成本——只取最新期用 "
+                        "fund.holdings_latest")
+    elif name == "fund.holdings_latest":
+        # 实测（2026-12-17 live）：最新报告期截面 10 行 2,232 EC。
+        out.update(ec_lo=1_000, ec_hi=3_000, model="measured",
+                   note="末桶点查+截面规范化实测 2,232 EC；memo 命中近零")
+    elif name == "fund.periods":
+        # 实测（2026-12-17 live）：25 期目录 2,639 EC。
+        out.update(ec_lo=1_000, ec_hi=3_000, model="measured",
+                   note="全桶 (bucket,version) 签名+目录实测 2,639 EC；memo 命中近零")
+    elif name in ("survey.stats", "survey.stat_events"):
+        # 实测（2026-12-17 live，production eval metering）：000001 各 3 行 115 EC
+        #（窗口 <14 个月、档小，单票点查同为 115）。
+        out.update(ec_lo=50, ec_hi=300, model="measured",
+                   note="统计腿单票点查实测 115 EC（limit≤1000 行级放大有限）；"
+                        "同 version memo 命中近零")
+    elif name in ("survey.detail", "survey.detail_events"):
+        # 实测（2026-12-17 live）：detail 2 行（CONTENT 全文）/detail_events 3 活动
+        # 均 590 EC——明细腿档行带问答全文，单票整档装载 ≈0.6k EC。
+        out.update(ec_lo=200, ec_hi=1_000, model="measured",
+                   note="明细腿单票点查实测 590 EC（CONTENT 行较重）；limit 500 上限"
+                        "时按行数近线性；同 version memo 命中近零")
     elif name.startswith(("fx.", "reserve.")):
         # 实测（2026-11-23 部署后 probe，全部取 metering.ec_cost）：
         #   fx.history 冷/热均 85；fx.list 61（含整表缓存）；reserve.asof 102；

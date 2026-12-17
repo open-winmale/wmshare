@@ -71,14 +71,7 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     # 对外文案（llms.txt:105 / llms-full.txt:23）只报公开面，由
     # tools/gen_llms.py::_guard_manifest_lines 过滤 INTERNAL_CATALOG_NS 产出；
     # 此处同时断言两个口径，防止文案与基线再漂。
-    assert info["guard_declared"] == 181  # 169→181：2c-live 守护扩面 12 函数（cbond.query/buyback_detail/litigation/wealth_mgmt/
-    # contract_stats/capital_change_at/release_holders/workout.query/text.biz_review 等；
-    # 前批 151→169：
-    # indices.members/indices.trend/indices.valuation/segments.collection/
-    # estimates.query_rating/income.rating_all/income.decomp_one/equity 七面（pledge_org/
-    # buyback_plan/related_trade/raise_projects/lt_equity/securities/exec_change）/
-    # intl.query_org_rating/intl.holdings13f_roster/macro.query/stocks.industry_list）；
-    # 其余为既有声明扩键（guard_manifest 按函数计数不涨）
+    assert info["guard_declared"] == 185  # 150→181（2026-12-17 审计 2c 守护扩面）+4（4.43.0 fund 三面+survey 明细面 ranges）
     from wmshare import load as _load_catalog
     from wmshare.catalog import INTERNAL_CATALOG_NS
 
@@ -86,12 +79,12 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     public_guarded = sum(
         1 for fn in manifest if fn.split(".", 1)[0] not in INTERNAL_CATALOG_NS
     )
-    assert public_guarded == 181  # 同上
-    assert info["functions"] == 479  # 4.41.0 +4（spot 四面）；4.40.0 +3；4.37.0 +2
-    assert info["markets"]["total"] == 3050  # 3029→3050：2026-12-17 重提取跟进 script afd9678b（上游新增 21 码）
-    assert info["markets"]["declared"] == 779  # 762→779：同上（新增码随上游带 markets 声明）
-    assert info["markets"]["undeclared"] == 2271
-    assert info["markets"]["by_market"] == {"cn": 695, "hk": 38, "us": 46}
+    assert public_guarded == 185  # 同上（全部公开面）
+    assert info["functions"] == 484  # 4.43.0 +5（fund 三面+survey 明细两面）；4.41.0 +4；4.40.0 +3；4.37.0 +2；4.35.0 +2
+    assert info["markets"]["total"] == 3056  # 3056：4.43.0 metric-memo-catalog refresh（656dc68f WACC 批 +12；上游 913a299d 提取）
+    assert info["markets"]["declared"] == 780  # 762→780：4.43.0 refresh（WACC 批 18 码声明）
+    assert info["markets"]["undeclared"] == 2276
+    assert info["markets"]["by_market"] == {"cn": 696, "hk": 38, "us": 46}  # 4.43.0 refresh（WACC 批 cn+3、hk+13、us+2）
     # .internal/UNIT_AUDIT.md 是本机联网 matrix 产物，不进 git 跟踪面；
     # CI 里不存在时 sections 为 0，只能要求非负，不能假设报告一定在。
     assert isinstance(info["matrix_sections"], int)

@@ -8,7 +8,7 @@
 
 **个人投资者的首选数据接入方案**——不用自建数据管线、不必另购机构终端，一个 SDK 拿全 A股/港股/美股：
 
-- **数据覆盖全**：39 个数据域 · 479 个底层函数 · 3050 个指标代码（SDK 内置目录全量，含内部保留码；开放平台对外公开目录以 open.winmale.com 当前快照为准），K线/分时/资金流/财报/股东/龙虎榜/两融/转债/ETF/宏观/港美股全覆盖
+- **数据覆盖全**：40 个数据域 · 484 个底层函数 · 3056 个指标代码（SDK 内置目录全量，含内部保留码；开放平台对外公开目录以 open.winmale.com 当前快照为准），K线/分时/资金流/财报/股东/龙虎榜/两融/转债/ETF/宏观/港美股全覆盖
 - **结构化完整**：口径统一、单位可校验（率=小数、额=元、量=股），AI 与人都能直接引用
 - **指标预计算**：估值分位、多窗口均值、行业相对位服务端算好直出，省去自算与昂贵的企业级数据源
 - **免费可用**：不注册也能 `wmshare.Client.from_env()` 免注册取真实数据；免费版可用，基础版 ¥8.88/月、专业版 ¥12.88/月起
@@ -20,7 +20,7 @@
 
 > **English TL;DR** — `wmshare` is a BSD-3-Clause Python SDK for China A-share / Hong Kong / US
 > market data: k-line, intraday, money flow, statements, screener, whole-market batch, and
-> **3,050 server-precomputed metrics** (percentile ranks, multi-window averages, industry-relative
+> **3,056 server-precomputed metrics** (percentile ranks, multi-window averages, industry-relative
 > ranks — no DIY computation). Ships a searchable interface catalog, data guards and AI skill. **No sign-up**
 > needed: `wmshare.Client.from_env()` auto-falls-back to free guest access (real data).
 > Best-value positioning for individual investors: full coverage, fully structured, free to start, AI-agent ready.
@@ -79,8 +79,8 @@
 
 ## 包含什么数据
 
-内置接口目录：**39 个数据域 · 479 个底层函数 · 3050 个指标代码**
-（上游 inventory 513 = 479 对外 + 22 个内部 helper + 12 个待收编公开面）；友好层 **263 个核心接口**（+ 24 个组合接口 = 287 个标准化接口；SDK 目录另含内部保留码，开放平台对外公开目录以 open.winmale.com 当前快照为准），
+内置接口目录：**40 个数据域 · 484 个底层函数 · 3056 个指标代码**
+（上游 inventory 516 = 484 对外 + 22 个内部 helper + 10 个待收编公开面）；友好层 **263 个核心接口**（+ 24 个组合接口 = 287 个标准化接口；SDK 目录另含内部保留码，开放平台对外公开目录以 open.winmale.com 当前快照为准），
 按使用视角组织为 12 个指标组、82 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
 

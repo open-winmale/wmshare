@@ -1,27 +1,35 @@
 id: disc.survey
-version: 1.0.0
+version: 1.1.0
 cn: 机构调研
 kind: raw
 category: disclosure
 priority: P2
 markets: [cn]
-description: A 股机构调研/业绩说明会统计（上游数据服务，raw 直读）。
-  一票一档，按「调研活动 × 接待对象」拆行，SUM=该活动接待机构数量；提供单票统计
-  明细与活动级聚合两个读面。明细表（调研纪要全文/参会机构名单）另立项。
+description: A 股机构调研/业绩说明会（上游数据服务，raw 直读）。
+  统计表一票一档按「调研活动 × 接待对象」拆行（SUM=该活动接待机构数量），提供
+  统计明细与活动级聚合两个读面；明细表一(stock_code,月)一桶按参与机构拆行，
+  携 CONTENT 问答全文 + INVESTIGATORS 名单 + 公告号 URL，提供全文行与活动目录
+  （无正文轻量版）两个读面。
 data_origin: [披露原文提取, 平台数据服务]
 units:
   date: YYYY-MM-DD
   org_count: 家（该活动接待机构数量，上游 SUM）
+  sum: 家（明细行同款活动机构数，同活动拆行重复）
+  content_chars: 字符（活动问答全文长度，同活动拆行等值）
 requires: {path: sys/survey/init.xs, preloaded: true}
 notes:
-  - '口径：RPT_ORG_SURVEYNEW 行 = 调研活动 × 接待对象（RECEIVE_OBJECT）拆行；
+  - '口径：统计表 RPT_ORG_SURVEYNEW 行 = 调研活动 × 接待对象（RECEIVE_OBJECT）拆行；
     SUM=该活动接待机构数量，同一活动多行重复同一数值——禁逐行相加（活动级聚合
     用 survey.stat_events）'
-  - '与明细表 cn_stock_survey（CONTENT 问答全文 + INVESTIGATORS 名单）不可混算：
-    统计表 SUM=活动机构数；明细逐行是参与机构/人员记录'
-  - '窗口：上游滚动窗口 <14 个月（2026-12-15 实况 4,718 票档；2025-10 前统计
-    为空）；超窗历史走公告线兜底（另立项）'
+  - '两表不可混算：统计表 SUM=活动机构数（活动×对象拆行）；明细表行=参与机构记录
+    带全文（同活动拆行 CONTENT 逐行重复，2026-12-17 实档复核 000002 2026-03
+    六机构 6 行 distinct_CONTENT=1）——活动级消费明细表用 survey.detail_events'
+  - '窗口：统计表上游滚动窗口 <14 个月（2026-12-15 实况 4,718 票档；2025-10 前统计
+    为空）；明细表窗口 ~13 个月日更必跑（断流超窗永久丢数）；超窗历史走公告线兜底'
   - '读面 raw 直读；控制档 stock_code=_control 只放回补状态，按票精确点查天然隔离'
+  - '明细行 URL=AN 公告号 100%（一公告=一活动），勾稽公告线经 cn_all_stock_notice
+    CODE 点查→PDF_URL→document plane（涓流「最新 300 饥饿」缺口见
+    airflow docs/operations/t1-notice-wp0.md §5）'
 functions:
   - name: survey.stats
     when_to_use:
@@ -30,7 +38,7 @@ functions:
       - "某只股票的调研活动日历与接待机构数量"
     boundary: "统计表原始粒度（活动×接待对象拆行）；org_count=该活动接待机构数量
       （同活动多行重复，勿逐行求和）；活动级聚合用 survey.stat_events；调研纪要
-      正文/参会人员名单不在本接口（明细另立项）。"
+      正文/参会人员名单不在本接口（用 survey.detail / survey.detail_events）。"
     cn: 单票机构调研统计明细（活动×接待对象）
     kind: raw
     layer: L0
@@ -72,7 +80,7 @@ functions:
       - "统计调研活动次数与接待机构数量序列"
     boundary: "活动级聚合（同 date+notice_date+way+place+org_count 并为一个活动，
       objects 列接待对象，object_num=上游拆行数）；原始活动×对象行用
-      survey.stats；调研纪要正文/公告线历史不在本接口。"
+      survey.stats；调研纪要正文/公告线历史不在本接口（正文行用 survey.detail）。"
     cn: 单票机构调研活动（按活动聚合）
     kind: raw
     layer: L0
@@ -105,3 +113,86 @@ functions:
             - {name: objects, type: array, cn: 接待对象名单, items: {type: string}}
     example: 'survey.stat_events("000001", 50)'
     notes: ['活动键按 date+notice_date+way+place+org_count 合并；objects 保持上游行出现顺序']
+  - name: survey.detail
+    when_to_use:
+      - "这场调研活动问了什么、公司怎么答（问答全文）"
+      - "单票调研纪要原文与参会机构/调研机构名单"
+      - "取调研公告号（AN…）锚回公告线做勾稽"
+    boundary: "明细表原始粒度（一次活动按参与机构拆行，行带 CONTENT 全文——同活动
+      拆行逐行重复，勿按行数当活动数、勿对 sum 逐行相加）；活动级目录（无正文）
+      用 survey.detail_events；统计口径（活动机构数）用 survey.stats。窗口 ~13 个月。"
+    cn: 单票调研明细行（CONTENT 问答全文+名单+公告号）
+    kind: raw
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位 A 股代码（也收带市场/交易所后缀写法）}
+      - {name: limit, type: int, required: false, default: 50, desc: '返回最近 N 行（默认 50，上限 500；行带全文较重）'}
+      - {name: begin, type: string, required: false, default: "", desc: 开始日期 YYYY-MM-DD（按接待日期，含）}
+      - {name: end, type: string, required: false, default: "", desc: 结束日期 YYYY-MM-DD（按接待日期，含）}
+    ranges:
+      sum: [0, 1000]
+    returns:
+      desc: ARR · 调研明细行（接待日期升序）
+      shape:
+        kind: array
+        cn: 调研明细行
+        items:
+          kind: object
+          cn: 调研明细行
+          fields:
+            - {name: date, type: string, cn: 接待日期 YYYY-MM-DD}
+            - {name: notice_date, type: string, cn: 公告日期 YYYY-MM-DD}
+            - {name: receive_end_date, type: string, cn: 接待结束日期, optional: true}
+            - {name: stock_code, type: string, cn: 证券代码（6 位）}
+            - {name: stock_name, type: string, cn: 证券简称}
+            - {name: org_name, type: string, cn: 上市公司主体名称, optional: true}
+            - {name: object, type: string, cn: 参与机构/投资者}
+            - {name: object_type, type: string, cn: 参与对象类型代码, optional: true}
+            - {name: way, type: string, cn: 接待方式}
+            - {name: place, type: string, cn: 接待地点}
+            - {name: receive_time, type: string, cn: 接待时间说明, optional: true}
+            - {name: content, type: string, cn: 活动问答全文（同活动拆行逐行重复）}
+            - {name: investigators, type: string, cn: 调研机构/人员名单全文（源侧稀疏，缺失省略）, optional: true}
+            - {name: url, type: string, cn: 公告号（AN…，一公告一活动，锚回公告线）}
+            - {name: sum, type: int, cn: 该活动接待机构数量（同活动拆行重复，禁逐行相加）, optional: true}
+    example: 'survey.detail("000001", 5)'
+    notes: ['窗口 ~13 个月日更必跑；CONTENT 拆行重复——活动级去重用 survey.detail_events', '缺失字段保持省略不补 0；investigators 源侧稀疏（WP0 34.5%）']
+  - name: survey.detail_events
+    when_to_use:
+      - "这只票有哪些调研活动（活动目录，不含正文）"
+      - "按活动看参与机构名单与问答全文长度"
+      - "先目录后按公告号用 survey.detail 取全文"
+    boundary: "活动级聚合（同 date+notice_date+way+place+url 并为一个活动——url=一公告
+      一活动消歧键）；objects=参与机构名单折叠，object_num=拆行数；
+      content_chars=全文长度（不返回正文本身——正文用 survey.detail）。"
+    cn: 单票调研活动目录（按活动聚合，无正文）
+    kind: raw
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位 A 股代码（也收带市场/交易所后缀写法）}
+      - {name: limit, type: int, required: false, default: 200, desc: '返回最近 N 个活动（默认 200，上限 1000）'}
+      - {name: begin, type: string, required: false, default: "", desc: 开始日期 YYYY-MM-DD（按接待日期，含）}
+      - {name: end, type: string, required: false, default: "", desc: 结束日期 YYYY-MM-DD（按接待日期，含）}
+    ranges:
+      object_num: [0, 1000]
+      content_chars: [0, 50000]
+    returns:
+      desc: ARR · 调研活动行（接待日期升序）
+      shape:
+        kind: array
+        cn: 调研活动行
+        items:
+          kind: object
+          cn: 调研活动行
+          fields:
+            - {name: date, type: string, cn: 接待日期 YYYY-MM-DD}
+            - {name: notice_date, type: string, cn: 公告日期 YYYY-MM-DD}
+            - {name: way, type: string, cn: 接待方式}
+            - {name: place, type: string, cn: 接待地点}
+            - {name: url, type: string, cn: 公告号（AN…）}
+            - {name: investigators, type: string, cn: 调研机构/人员名单全文, optional: true}
+            - {name: objects, type: array, cn: 参与机构/投资者名单, items: {type: string}}
+            - {name: object_num, type: int, cn: 参与对象数（=拆行数）}
+            - {name: content_chars, type: int, cn: 活动问答全文长度（字符；同活动拆行等值）}
+    example: 'survey.detail_events("000001", 20)'
+    notes: ['活动键按 date+notice_date+way+place+url 合并（url 消歧同日多活动）', 'content_chars 为长度不携带正文——全文用 survey.detail 按公告号取']

@@ -1,6 +1,6 @@
 # 指标码单页索引
 
-共 **3050** 个预置指标码（按数据类型分组、逐码一页；由 `tools/gen_indicators.py` 生成，禁止手改）。
+共 **3056** 个预置指标码（按数据类型分组、逐码一页；由 `tools/gen_indicators.py` 生成，禁止手改）。
 
 全量表格见 [INDICATORS.md](../INDICATORS.md)；接口合同见 [API.md](../API.md)。
 
@@ -194,7 +194,7 @@
 - [`$x_tr_g3`](x_tr_g3.md) — 近3年营收几何增速(CONFT%)
 - [`$x_tr_g3_d`](x_tr_g3_d.md) — 近3年营收几何增速(%)
 
-## 股票指标码（1984）
+## 股票指标码（1990）
 
 - [`$ACC`](ACC.md) — 预收/合同负债及合同资产
 - [`$ACCOUNT_FIRM`](ACCOUNT_FIRM.md) — 审计机构
@@ -2102,10 +2102,16 @@
 - [`$VOLUME_NR_DAY`](VOLUME_NR_DAY.md) — 成交量(无复权)
 - [`$VST`](VST.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$WACC`](WACC.md) — 加权平均资本成本
+- [`$WACC_DEBT_OK`](WACC_DEBT_OK.md) — WACC债务口径可用
+- [`$WACC_IBD`](WACC_IBD.md) — WACC平均有息负债(亿)
+- [`$WACC_IBD_CHG`](WACC_IBD_CHG.md) — WACC有息负债变动(亿)
+- [`$WACC_IE`](WACC_IE.md) — WACC利息费用(财务费用明细)
 - [`$WACC_INT`](WACC_INT.md) — WACC利息支出(亿)
+- [`$WACC_INT_TTM`](WACC_INT_TTM.md) — WACC利息支出(TTM)(亿)
 - [`$WACC_KD`](WACC_KD.md) — WACC债务成本(税前)
 - [`$WACC_TAX`](WACC_TAX.md) — WACC边际税率
 - [`$WACC_WD`](WACC_WD.md) — WACC债务权重
+- [`$WACC_WD_RAW`](WACC_WD_RAW.md) — WACC债务权重(原始)
 - [`$WACC_WE`](WACC_WE.md) — WACC股权权重
 - [`$WC_TURNOVER`](WC_TURNOVER.md) — 营运资金周转率
 - [`$WC_TURNOVER_LAST`](WC_TURNOVER_LAST.md) — 最新营运资金周转率

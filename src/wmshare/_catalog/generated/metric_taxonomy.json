@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "upstream_rev": "d3489579",
+  "upstream_rev": "913a299d",
   "taxonomy_version": "2026-11-24",
   "stats": {
-    "count": 3050,
-    "other": 0.006885,
+    "count": 3056,
+    "other": 0.006872,
     "caliber_unknown": 0.0,
-    "unit_unknown": 0.019016,
+    "unit_unknown": 0.018979,
     "dead": 20,
     "scopes": {
       "cbond": 24,
@@ -15,7 +15,7 @@
       "industry": 525,
       "macro": 437,
       "screener": 86,
-      "stock": 1826
+      "stock": 1832
     },
     "topics": {
       "cashflow": 78,
@@ -32,7 +32,7 @@
       "quote": 498,
       "scale": 261,
       "screener": 86,
-      "solvency": 79,
+      "solvency": 85,
       "statements": 416,
       "terms": 24,
       "valuation": 117
@@ -40,12 +40,12 @@
     "periods": {
       "annual": 1,
       "daily": 86,
-      "latest_report": 1032,
+      "latest_report": 1036,
       "monthly": 436,
       "multi_year": 458,
       "quarterly": 2,
       "snapshot": 728,
-      "ttm": 307
+      "ttm": 309
     },
     "windows": {
       "10y": 132,
@@ -53,7 +53,7 @@
       "3q": 64,
       "3y": 200,
       "5y": 132,
-      "none": 2500,
+      "none": 2506,
       "ytd": 14
     },
     "unit_kinds": {
@@ -61,12 +61,12 @@
       "count": 29,
       "days": 70,
       "index_point": 167,
-      "money": 824,
+      "money": 827,
       "multiple": 105,
       "per_share": 50,
       "percentile": 55,
       "price": 160,
-      "ratio": 1096,
+      "ratio": 1099,
       "shares": 28,
       "text": 285,
       "unknown": 58,
@@ -30887,6 +30887,46 @@
       "status": "active"
     },
     {
+      "code": "$WACC_DEBT_OK",
+      "scope": "stock",
+      "topic": "solvency",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$WACC_IBD",
+      "scope": "stock",
+      "topic": "solvency",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$WACC_IBD_CHG",
+      "scope": "stock",
+      "topic": "solvency",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$WACC_IE",
+      "scope": "stock",
+      "topic": "solvency",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
       "code": "$WACC_INT",
       "scope": "stock",
       "topic": "solvency",
@@ -30897,10 +30937,20 @@
       "status": "active"
     },
     {
+      "code": "$WACC_INT_TTM",
+      "scope": "stock",
+      "topic": "solvency",
+      "period": "ttm",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
       "code": "$WACC_KD",
       "scope": "stock",
       "topic": "solvency",
-      "period": "latest_report",
+      "period": "ttm",
       "window": "none",
       "caliber": [
         "before_tax"
@@ -30920,6 +30970,16 @@
     },
     {
       "code": "$WACC_WD",
+      "scope": "stock",
+      "topic": "solvency",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$WACC_WD_RAW",
       "scope": "stock",
       "topic": "solvency",
       "period": "latest_report",

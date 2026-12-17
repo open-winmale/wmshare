@@ -55,8 +55,7 @@ def test_sidecar_is_one_to_one_with_metrics():
     assert tax["schema_version"] == 1
     # 2752→2983：上游 catalog 2026-11-19 刷新（同 test_compat_contract）
     # 2990→3029：4.34.0 宏观 28 码 + 并发 11 码（2026-12-11 refresh）
-    # 3029→3050：2026-12-17 重提取跟进 script afd9678b（上游新增 21 码）
-    assert tax["stats"]["count"] == len(rows) == 3050
+    assert tax["stats"]["count"] == len(rows) == 3056  # 3056：4.43.0 metric-memo-catalog refresh（656dc68f WACC 版 +12；上游 913a299d 提取）
     assert len(codes) == len(set(codes))
     assert set(codes) == metrics
 

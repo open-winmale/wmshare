@@ -1,0 +1,119 @@
+id: fund.holdings
+version: 1.0.0
+cn: 逐基金持仓
+kind: raw
+category: fundamentals
+priority: P2
+markets: [cn]
+description: 公募基金逐只持仓明细（天天基金 F10「基金持仓」jjcc，raw 直读）。
+  权益类宇宙 12,060 码（股票/混合/指数按 A/C 去重）；一(基金,报告期)一桶，
+  季报前十大 + 年/半年报全持仓；单基金全史/单期、最新截面与报告期目录三个读面。
+data_origin: [披露原文提取, 平台数据服务]
+units:
+  date: YYYY-MM-DD（报告期，季末）
+  nav_ratio: '%（占基金净值比，百分数值：9.96=9.96%）'
+  hold_shares: 万股（源原值，不缩放）
+  hold_value: 万元（源原值，不缩放）
+requires: {path: sys/fund/init.xs, preloaded: true}
+notes:
+  - '口径：报告期表格即权威快照 REPLACE——同 (基金,报告期) 重挖整体覆盖，读面无须
+    自行去重；内容不变 version 零写；数值缺失 nil-not-zero（源 `--` 落 null 不补 0）'
+  - '单位三态=源原值：HOLD_SHARES=万股、HOLD_VALUE=万元、NAV_RATIO=%（源列名带
+    单位后缀，采集层保单位保原值——字段名不带缩放语义，消费侧按万股/万元解读）'
+  - '调度：@daily 日更切片 + backfill_cursor 全宇宙深挖（10 年窗，实测最早桶
+    2017-03-31）；披露窗（季后 15 工作日）内陆续挂网，各基金最新报告期可能不同'
+  - '禁混算：与主力持仓六类 disc.holdings 互补不可互推——本线=基金侧明细（哪家
+    基金持有什么票），T5=机构侧聚合榜单（多少家机构持有该票，六类含基金外的
+    QFII/社保/券商/保险/信托）；机构侧家数 ≠ 基金侧明细求和'
+  - '读面 raw 直读；控制档 stock_code=_control 存两套游标（日更切片水位 +
+    深挖状态机），按精确基金码点查天然隔离'
+functions:
+  - name: fund.holdings
+    when_to_use:
+      - "这只基金每季重仓/全仓持有哪些股票、各占净值多少"
+      - "单基金持仓的历史变迁复盘（报告期序列）"
+      - "取某报告期该基金完整持仓截面做个股穿透"
+    boundary: "单基金视角（一行=该基金某报告期持某股）；基金清单/筛选不在本接口；
+      机构侧聚合（多少家机构持某票）用 disc.holdings；行内数值=源原值不缩放。"
+    cn: 单基金持仓全史或单期明细行
+    kind: raw
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位基金代码（也收带后缀写法 530010.OF / cn. 前缀）}
+      - {name: report_date, type: string, required: false, default: "", desc: 报告期 YYYY-MM-DD（给定=仅该期；缺省=全史）}
+      - {name: limit, type: int, required: false, default: 500, desc: '返回最近 N 行（默认 500，上限 2000；升序合同尾截=最新报告期优先）'}
+    ranges:
+      nav_ratio: [0, 100]
+    returns:
+      desc: ARR · 持仓行（报告期升序、行内股票代码升序）
+      shape:
+        kind: array
+        cn: 持仓行
+        items:
+          kind: object
+          cn: 持仓行
+          fields:
+            - {name: date, type: string, cn: 报告期（季末）YYYY-MM-DD}
+            - {name: stock_code, type: string, cn: 持仓股票代码（6 位补零串）}
+            - {name: stock_name, type: string, cn: 持仓股票简称}
+            - {name: nav_ratio, type: float64, cn: 占基金净值比（%，百分数值）, optional: true}
+            - {name: hold_shares, type: float64, cn: 持股数量（万股，源原值）, optional: true}
+            - {name: hold_value, type: float64, cn: 持仓市值（万元，源原值）, optional: true}
+    example: 'fund.holdings("530010", "", 20)'
+    notes: ['stock_code 采集层已 6 位补零（源 numpy int 丢前导零）', '数值缺失保持省略不补 0']
+  - name: fund.holdings_latest
+    when_to_use:
+      - "这只基金最新一期持有什么（截面）"
+      - "快查基金当前重仓股与占净值比"
+      - "最新披露季的基金持仓明细穿透"
+    boundary: "该基金最新有数据报告期的截面（各基金最新期可能不同——披露窗陆续挂网）；
+      历史序列用 fund.holdings；期次目录用 fund.periods。"
+    cn: 单基金最新报告期持仓截面
+    kind: raw
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位基金代码（也收带后缀写法）}
+    ranges:
+      nav_ratio: [0, 100]
+    returns:
+      desc: ARR · 持仓行（行内股票代码升序）
+      shape:
+        kind: array
+        cn: 持仓行
+        items:
+          kind: object
+          cn: 持仓行
+          fields:
+            - {name: date, type: string, cn: 报告期（该基金最新有数据季末）YYYY-MM-DD}
+            - {name: stock_code, type: string, cn: 持仓股票代码（6 位补零串）}
+            - {name: stock_name, type: string, cn: 持仓股票简称}
+            - {name: nav_ratio, type: float64, cn: 占基金净值比（%）, optional: true}
+            - {name: hold_shares, type: float64, cn: 持股数量（万股）, optional: true}
+            - {name: hold_value, type: float64, cn: 持仓市值（万元）, optional: true}
+    example: 'fund.holdings_latest("530010")'
+    notes: ['date=该基金最新有数据报告期', '数值缺失保持省略不补 0']
+  - name: fund.periods
+    when_to_use:
+      - "这只基金有哪些报告期的持仓数据"
+      - "判断某期是季报前十大还是年/半年报全持仓（rows 数）"
+      - "取报告期目录后按期穿透 fund.holdings(sym, date)"
+    boundary: "期次目录（date 升序 + 各期行数）；不返回持仓行本身——行用
+      fund.holdings(sym, report_date) 点查。"
+    cn: 单基金报告期目录
+    kind: raw
+    layer: L0
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位基金代码（也收带后缀写法）}
+    returns:
+      desc: ARR · 期次条目（报告期升序）
+      shape:
+        kind: array
+        cn: 期次条目
+        items:
+          kind: object
+          cn: 期次条目
+          fields:
+            - {name: date, type: string, cn: 报告期（季末）YYYY-MM-DD}
+            - {name: rows, type: int, cn: 该期持仓行数（季报 ≤10 前十大、年/半年报 ≤100 全持仓）}
+    example: 'fund.periods("530010")'
+    notes: ['rows>0 恒成立（空结果基金无档）']
