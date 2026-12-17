@@ -906,3 +906,30 @@ def test_financial_three_face_keys_claimed(registry: dict) -> None:
 
 
 
+
+
+def test_currency_notice_date_meta_rows_registered(registry: dict) -> None:
+    """2026-12-17 read.xs META 移出四键后，币种/公告日 meta 行必须被注册表认领。
+
+    read.xs 黑名单制透视对非 META 键自动成 {k,cn,vals} 行——SDK 侧认领即
+    statements_fields.yaml 的 4 键 × 4 报表面（currency_bs…update_date_kf）。
+    港美 fin 文档无此键（2026-12-17 test 实拍三票 NONE），待上游富化。
+    """
+    items = {x["id"]: x for x in registry["items"]}
+    for stmt, sec in (("bs", "bs_eq"), ("is", "is_net"), ("cf", "cf_end"), ("kf", "kf_headline")):
+        for prefix, comp in (("currency", "currency"), ("currency_name", "currencyName"),
+                             ("notice_date", "noticeDate"), ("update_date", "updateDate")):
+            iid = f"{prefix}_{stmt}"
+            row = items[iid]
+            assert row["statement"] == stmt and row["section"] == sec, iid
+            assert row["kind"] == "meta" and row["unit_kind"] == "text", iid
+            comp_v = row.get("composite")
+            comps = [comp_v] if isinstance(comp_v, str) else list(comp_v or [])
+            assert comp in comps, (iid, comp)
+            assert row.get("status", "active") == "active", iid
+    # 门面 cn 映射四键全解析（bs 面抽查）
+    from wmshare.catalog import load
+    from wmshare.statements_adapter import StatementsAdapter
+    m = StatementsAdapter(load()).composite_cn_map("bs")
+    for comp in ("currency", "currencyName", "noticeDate", "updateDate"):
+        assert m.get(comp), comp

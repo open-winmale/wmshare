@@ -31,12 +31,17 @@ _META_COLS = (
     "orgType", "orgTypeName", "quoteName", "report", "samplingTs",
     "samplingType", "samplingName", "samplingStart", "securityCode",
     "securityNameAbbr", "settleDate", "statuses", "symbol", "tip",
-    "secucode", "updateDate", "noticeDate", "accountingStandard",
-    "exchange", "fiscalYear", "annual", "sampling", "currency",
-    "currencyName", "opinionType", "samplingEnd", "reportDate",
+    "secucode", "accountingStandard",
+    "exchange", "fiscalYear", "annual", "sampling",
+    "opinionType", "samplingEnd", "reportDate",
     "reportType", "reportDateName", "listingState", "securityTypeCode",
 )
-"""宽表簿记列（非科目行），透视时剔除。"""
+"""宽表簿记列（非科目行），透视时剔除。
+
+2026-12-17 移出 updateDate/noticeDate/currency/currencyName：与上游
+sys/statements/read.xs 同步——三表面的公告日/更新日与披露币种是 PIT
+消费锚，透出为 meta 行；annual/sampling/reportDate 等期间轴键保留剔除。
+"""
 
 
 _CN_EXCH_CODE = re.compile(r"^(sh|sz|bj)\.?(\d{6})$", re.IGNORECASE)

@@ -66,7 +66,7 @@
       "domain_cn": "财务报表",
       "domain_description": "财报深研双轨域（2026-12-09 公开化）。两族口径严格分离、勿混用—— **认证三表**：`cli.statements.balance/income/cashflow/indicators`（读 fin_* 全市场宽表，科目=披露原文、披露原币、季度粒度，对外主入口）； **报告提取域（rptdom.*）**：年报深研 as-reported 提取口径——科目×期次透视 /合并 vs 母公司比较/目录树/审计意见（平台内部宽表投影）+ 附注提取三函数 （note_index/notes_for/note_stmt_values，披露原值，与认证三表口径分离， 各函数 notes 内有对账警示）+ 4.17 经营域二维表族（ops/ops_index，年报产销/ 产能/储量/采购/客户等直出二维表卡）。rptdom.* 的报表是提取域口径，**不是** cli.statements 的认证三大报表。",
       "domain_units": {
-        "amount": "报表原币（CN=元；HK/US 随披露主体，不按上市地推定——00700 FY2025 为人民币、00005 为美元，故勿假定「HK=港币」）",
+        "amount": "报表原币（CN=元；HK/US 随披露主体，不按上市地推定——00700 FY2025 为人民币、00005 为美元，故勿假定「HK=港币」；**CN 面币种已逐期显式暴露**：2026-12-17 起 read.xs 透出 currency/currencyName meta 行，600519 实测 CNY/人民币）",
         "ratio": "小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）",
         "period": "报告期（年-采样，如 2024-Q4 / 2024 年报）"
       },
@@ -1299,7 +1299,7 @@
                 "unit_kind": "money"
               }
             ],
-            "row_count": 480
+            "row_count": 496
           }
         }
       ],

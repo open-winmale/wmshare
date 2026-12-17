@@ -599,6 +599,26 @@ items:
   - {caliber: [consolidated], cn: 平台内部证券代码（美）, composite_us: [securityInnerCode], id: security_inner_code, kind: meta, section: kf_headline, statement: kf, status: active, unit_kind: text}
   - {caliber: [consolidated], cn: 上年同期报告期（港）, composite_hk: [reportDateSq], id: report_date_sq, kind: meta, note: Sq 族期锚（2024 行=2023-12-31 逐位）, section: kf_headline, statement: kf, status: active, unit_kind: text}
   - {caliber: [consolidated], cn: 上年同期报告类型（港）, composite_hk: [reportTypeSq], id: report_type_sq, kind: meta, note: 2024 行=2023年年报 逐位, section: kf_headline, statement: kf, status: active, unit_kind: text}
+
+  # ---- 披露币种与公告日 meta 行（2026-12-17 read.xs META 移出四键后透出）----
+  # 仅 CN fin_* 文档携带（test 实拍 600519 currency=CNY/currencyName=人民币/
+  # noticeDate=2025-04-03 起逐期）；HK/US fin 文档无此键，待上游富化。
+  - {caliber: [consolidated], cn: 披露币种（ISO 代码）, composite: currency, id: currency_bs, kind: meta, note: 2026-12-17 read.xs 透出，仅 CN 文档携带（600519 实测 CNY）；HK/US fin 文档无此键待上游富化；消费侧应过滤, section: bs_eq, statement: bs, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 披露币种名（中文）, composite: currencyName, id: currency_name_bs, kind: meta, note: 同 currency_bs（600519 实测 人民币）, section: bs_eq, statement: bs, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 公告日（PIT 公告锚）, composite: noticeDate, id: notice_date_bs, kind: meta, note: 值形如 2025-04-03 00:00:00（600519 FY2024/FY2025 实测），取前 10 位为公告日——同报告期口径的 PIT 锚, section: bs_eq, statement: bs, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 数据更新日, composite: updateDate, id: update_date_bs, kind: meta, note: 值形如 2026-10-31 00:00:00（更正/重述时点）；公告日用 noticeDate, section: bs_eq, statement: bs, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 披露币种（ISO 代码）, composite: currency, id: currency_is, kind: meta, note: 同 currency_bs, section: is_net, statement: is, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 披露币种名（中文）, composite: currencyName, id: currency_name_is, kind: meta, note: 同 currency_bs, section: is_net, statement: is, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 公告日（PIT 公告锚）, composite: noticeDate, id: notice_date_is, kind: meta, note: 同 notice_date_bs, section: is_net, statement: is, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 数据更新日, composite: updateDate, id: update_date_is, kind: meta, note: 同 update_date_bs, section: is_net, statement: is, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 披露币种（ISO 代码）, composite: currency, id: currency_cf, kind: meta, note: 同 currency_bs, section: cf_end, statement: cf, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 披露币种名（中文）, composite: currencyName, id: currency_name_cf, kind: meta, note: 同 currency_bs, section: cf_end, statement: cf, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 公告日（PIT 公告锚）, composite: noticeDate, id: notice_date_cf, kind: meta, note: 同 notice_date_bs, section: cf_end, statement: cf, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 数据更新日, composite: updateDate, id: update_date_cf, kind: meta, note: 同 update_date_bs, section: cf_end, statement: cf, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 披露币种（ISO 代码）, composite: currency, id: currency_kf, kind: meta, note: 同 currency_bs, section: kf_headline, statement: kf, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 披露币种名（中文）, composite: currencyName, id: currency_name_kf, kind: meta, note: 同 currency_bs, section: kf_headline, statement: kf, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 公告日（PIT 公告锚）, composite: noticeDate, id: notice_date_kf, kind: meta, note: 同 notice_date_bs, section: kf_headline, statement: kf, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 数据更新日, composite: updateDate, id: update_date_kf, kind: meta, note: 同 update_date_bs, section: kf_headline, statement: kf, status: active, unit_kind: text}
   - {caliber: [consolidated], cn: 贷款收益率（银行）, composite_us: [loanRateOfReturn], id: loan_rate_return, kind: disclosed, note: 银行专项；非金融司=0（AAPL 实测）——是否恒空未证勿挡消费, section: kf_headline, statement: kf, status: active, unit_kind: ratio}
   - {caliber: [consolidated], cn: 存款收益率（银行）, composite_us: [depositRateOfReturn], id: deposit_rate_return, kind: disclosed, note: 同 loan_rate_return, section: kf_headline, statement: kf, status: active, unit_kind: ratio}
   - {caliber: [consolidated], cn: 贷款/资产（银行，原生百分数）, composite_hk: [loanAsset], id: loan_asset_ratio, kind: disclosed, note: 00005=34.2, section: kf_headline, statement: kf, status: active, unit_kind: percent}
