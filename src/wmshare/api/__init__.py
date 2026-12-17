@@ -1837,8 +1837,8 @@ class IndexApi(_Api):
         """指数成分**日快照**长表（前向 PIT；信封 {ok, as_of, data, meta}）。
 
         数据源是物化表 ``alt.index_members_daily``（airflow
-        ``pipeline.cn.index_members_daily`` 每日快照）：``data`` 为长表行
-        ``{date, symbol, name, mv, weight}``（weight 可能缺失=诚实 nil），
+        ``pipeline.cn.index_members_daily`` 每日快照）：``data`` 为长表 DataFrame
+        （列 ``date/symbol/name/mv/weight``，weight 可能缺失=诚实 nil），
         meta.window 语义与 ``valuation.daily_basic`` 逐字段同形
         （scan_days/scan_limit/pushed_down/oldest_scanned/truncated）。
 
@@ -1859,6 +1859,9 @@ class IndexApi(_Api):
         res = self._c.eval_result(xs)
         if not isinstance(res, dict):
             return {"ok": False, "as_of": "", "data": [], "meta": {"note": "upstream non-map"}}
+        if isinstance(res.get("data"), list):
+            res = dict(res)
+            res["data"] = _out(res["data"])
         return res
 
     def valuation(self, key: str, points: int | None = None) -> Any:
@@ -1885,9 +1888,10 @@ class IndexApi(_Api):
         series = res.get("series")
         asof = str(res.get("asof") or "")
         if isinstance(series, list) and series and isinstance(series[0], dict):
-            res["series"] = series = _sort_rows_by_date(series, key="d")
+            series = _sort_rows_by_date(series, key="d")
             # as_of=最新采样点日期（季采样序列的数据截止；上游无 asof 键时由行推导）
             asof = str(series[-1].get("d") or asof)
+            res["series"] = _out(series)
         return _envelope(True, res, as_of=asof)
 
     def universe_keys(self, group: str = "broad") -> Any:
@@ -2975,7 +2979,8 @@ class StatementsApi(_Api):
         ``forecast.disclosure_rows(symbol)`` 的 ``actual_publish_date``（实际
         披露日）做披露日过滤：quarter 期次键 ``YYYY-Qn`` ↔ 报告期末日
         （Q1=03-31 / Q2=06-30 / Q3=09-30 / Q4=12-31）标准映射后与
-        ``report_date`` 对齐。
+        ``report_date`` 对齐。该配方仅 A 股（``forecast`` 域 markets=[cn]）；
+        预约日 ``latest_appoint_date`` 只是计划，不能当披露日。
         """
         _require_single_symbol(symbol, "多票批量暂无对口接口，请控制标的数勿逐票大量循环")
         from wmshare._stmt_xs import build_statement_call_xs, infer_market
@@ -3697,7 +3702,7 @@ class ValuationApi(_Api):
         :param end: ISO 止日（含），``None``/``""`` = 今天
         :param fields: list[str] / 逗号字符串 / ``None``（全部 10 个）
         :returns: 统一信封 ``{ok, as_of, data, meta}``；``data`` 为长表
-            ``[{date, symbol, field, value}...]``，按 ``(date, field)`` 升序
+            DataFrame（列 ``date/symbol/field/value``），按 ``(date, field)`` 升序
             （同一天内按字段名）；``as_of`` 为表内最新行日期（与过滤区间无关，
             供调用方判新鲜度）。
 
@@ -3755,7 +3760,10 @@ class ValuationApi(_Api):
             raw = dict(raw)
             raw["meta"] = meta
             raw["ok"] = bool(collected)
-        raw["data"] = collected
+        raw = dict(raw)
+        # 信封内长表统一 DataFrame（与 screener.query.data.rows /
+        # hist_stats.data.series 同款 2.0 收口；顶层信封保持不变）
+        raw["data"] = _out(collected)
         return raw
 
     def daily_basic_multi(
@@ -3775,6 +3783,9 @@ class ValuationApi(_Api):
         :param begin: ISO 起日（含），**必传**——缺省开区间按票回拉全窗口（上限 1,500 日文档）
         :param end: ISO 止日（含），``None``/``""`` = 今天
         :param fields: list[str] / 逗号字符串 / ``None``（全部 10 个）
+        :returns: 统一信封 ``{ok, as_of, data, meta}``；``data`` 为长表 DataFrame
+            （列 ``date/symbol/field/value``，按 ``(symbol, date, field)`` 升序）；
+            ``meta.per_symbol`` 为每票 count/oldest_scanned/truncated。
         """
         if isinstance(symbols, (str, bytes)) or not isinstance(symbols, (list, tuple)):
             raise UsageError("symbols 只接受 list/tuple", code="params")
@@ -3810,8 +3821,8 @@ class ValuationApi(_Api):
             rows.sort(key=lambda r: (str(r.get("symbol") or ""),
                                      str(r.get("date") or ""),
                                      str(r.get("field") or "")))
-            raw = dict(raw)
-            raw["data"] = rows
+        raw = dict(raw)
+        raw["data"] = _out(rows)
         return raw
 
     def daily_basic_coverage(
@@ -3850,7 +3861,8 @@ class EstimatesApi(_Api):
     机构盈利预测逐年 EPS/PE（year_mark A=实际 E=预测，YEAR1..YEAR4 为预测年份
     序列）、预测明细（机构/研究员/归母净利/评级）、评级统计（综合评级与买卖
     家数按窗口）、个股研报列表（标题/机构/作者/行业/链接；研报正文不在接口
-    范围）。EPS=元/股、金额=元、PE=倍。
+    范围）。EPS=元/股、金额=元、PE=倍。仅 A 股（无目标价字段；港股一致预期/分券商预测
+    走 ``cli.intl.query_profit_forecast*``；美股无卖方预测源）。
     """
 
     def query_forecast(self, symbol: str, limit: int = 8) -> Any:
@@ -5165,15 +5177,24 @@ class InfoApi(_Api):
         自动剔除重试一次并记忆（同 Client 生命周期只降一次）。
         """
         _require_single_symbol(symbol, "多票批量暂无对口接口，请控制标的数勿逐票大量循环")
+        from wmshare.client import infer_symbol_market, normalize_symbol
         market = getattr(self._c, "market", "cn")
-        skip = set(self._PROFILE_SKIP_BY_MARKET.get(market, set())) \
-            | self._dynamic_skip.setdefault(market, set())
+        # 按标的形态推断市场：默认 cn 客户端也能查港美档案（BRK.B/BRK_B/AAPL→us、00700→hk），
+        # 同时把美股类别股写法归一（BRK.B → BRK_B）再发 eval（与 Client.call 同口径）。
+        inferred = infer_symbol_market(str(symbol), default=market)
+        # 仅默认 cn 会话做跨市场形态路由；显式 hk/us 会话保持会话市场语义（回归兼容）
+        mk = inferred if (str(market).lower() == "cn" and inferred != "cn") else market
+        sym = normalize_symbol(str(symbol), market=mk,
+                               catalog=getattr(self._c, "catalog", None))
+        skip = set(self._PROFILE_SKIP_BY_MARKET.get(mk, set())) \
+            | self._dynamic_skip.setdefault(mk, set())
         for attempt in range(2):  # 最多一次缺码降级重试
             pairs = [(k, c) for k, c in zip(self._PROFILE_KEYS, self._PROFILE_CODES, strict=False)
                      if c not in skip]
             body = ", ".join(f'"{k}": {c}' for k, c in pairs)
             try:
-                out = self._c.eval_result(f"return {{{body}}}", symbol=symbol) or {}
+                out = self._c.eval_result(f"return {{{body}}}", symbol=sym,
+                                          market=mk) or {}
                 break
             except ServerError as e:
                 m = re.search(r'undefined variable "(\$?[A-Za-z_]\w*)"', str(e))
@@ -5182,7 +5203,7 @@ class InfoApi(_Api):
                 bad = m.group(1).upper()
                 if not bad.startswith("$"):
                     bad = f"${bad}"
-                self._dynamic_skip.setdefault(market, set()).add(bad)
+                self._dynamic_skip.setdefault(mk, set()).add(bad)
                 skip.add(bad)
         # 上游正常返回 MAP；非 MAP 时按无数据处理，仍保持 dict 返回契约
         values = out if isinstance(out, dict) else {}
@@ -5476,8 +5497,7 @@ class EquityApi(_Api):
     def query_buyback_detail(self, symbol: str) -> Any:
         """回购执行明细单行（已回购股数/金额/公告日）。
 
-        仅 A 股有明细面；港股标的返回**空行数组**（港股回购数据走
-        ``buyback_snapshot``，只给 ``exec_*`` 口径）。
+        仅 A 股有明细面；港股标的返回**空行数组**（本域无港股回购数据源）。
 
         .. note::
            本方法历史上直接返回行数组（不经 ``_out``），2.0 起未改；为免静默
@@ -5493,9 +5513,8 @@ class EquityApi(_Api):
         全市场回购概览（汇总口径），回购主题监测与公司行为研究；逐条计划与
         成交明细用 ``query_buyback_plan()`` / ``query_buyback_detail()``。
 
-        :param symbol: 6 位 A 股码 / 港股 5 位码
-        :returns: MAP · 元/原币；无数据源字段为 None（不伪造 0）；
-            A股 plan_*/cancel_* 齐全，港股仅 exec_*（明细逐日精确加总，原币直加不换汇率）
+        :param symbol: 6 位 A 股裸码（本面仅 A 股；非 cn 调用返回空结果 + market_note）
+        :returns: MAP · 元/原币；无数据源字段为 None（不伪造 0）；A 股六口径字段齐全
         """
         return self._c.call("buyback.snapshot", sym=symbol)
 

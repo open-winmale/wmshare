@@ -369,6 +369,7 @@ functions:
     kind: computed
     layer: L0
     markets: [cn]
+    coverage_start: {date: "2026-12-04", note: "上线日起 60 日窗口；2026-12-05 扩 20/90/240 日四档"}
     when_to_use:
       - "今天有哪些股票收盘创 60 日新高"
       - "哪些股票创 20 日/90 日新低"

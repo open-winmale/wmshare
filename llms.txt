@@ -185,7 +185,7 @@
 - `equity.query_raise_projects`: {"ranges": {"actual_invest": [0, 1000000000000.0], "build_period": [0, 100], "plan_invest": [0, 1000000000000.0], "recovery_period": [0, 100]}}
 - `equity.query_related_trade`: {"ranges": {"trade_amt": [0, 1000000000000.0]}}
 - `equity.query_release`: {"ranges": {"total_shares_ratio": [0, 1], "unlimited_ratio": [0, 5]}}
-- `equity.query_release_batches`: {"ranges": {"a20_pct": [-100, 10000.0], "able_wan": [0, 1000000000.0], "b20_pct": [-100, 10000.0], "cap_yi": [0, 10000000.0], "free_pct": [0, 100000.0], "price": [0, 100000.0], "total_pct": [0, 100]}}
+- `equity.query_release_batches`: {"ranges": {"a20_pct": [-100, 10000.0], "able_wan": [0, 1000000000.0], "b20_pct": [-100, 10000.0], "cap_yi": [0, 10000000.0], "current_free_wan": [0, 1000000000.0], "free_pct": [0, 100000.0], "holders": [0, 1000000.0], "non_free_wan": [0, 1000000000.0], "price": [0, 100000.0], "total_pct": [0, 100]}}
 - `equity.query_release_holders`: {"ranges": {"shown": [0, 1000000.0], "total": [0, 1000000.0]}}
 - `equity.query_reorg`: {"ranges": {"deal_amount": [0, 1000000000000.0], "transfer_ratio": [0, 1]}, "units": {"transfer_ratio": "percent"}}
 - `equity.query_securities`: {"ranges": {"asset_ratio": [0, 1], "market_value": [0, 10000000000000.0], "net_profit": [-1000000000000.0, 1000000000000.0], "net_profit_yoy": [-1, 50], "profit": [-1000000000000.0, 1000000000000.0], "profit_yoy": [-1, 50], "securities_count": [0, 10000.0]}}

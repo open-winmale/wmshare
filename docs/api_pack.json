@@ -5113,6 +5113,10 @@
           "notes": [
             "as_of = 表内最新行日期（与 begin/end 过滤无关，供调用方判新鲜度）； 未知字段名在 meta.requested_unknown 里如实回报，不静默丢弃"
           ],
+          "coverage_start": {
+            "date": null,
+            "note": "无固定自然日起点：mv 族按 mv_days=1000 整票重算（起点约 2022-11，随物化滚动）；pe/pb/ps/pr ≤3y 引擎窗口；更早区间诚实缺行"
+          },
           "when_to_use": [
             "单票区间估值序列（pe_ttm/pb/total_mv…）",
             "估值时序底表",
@@ -5317,6 +5321,10 @@
             "707 EC/票； 单票读窗口 1",
             "500 日文档，meta.per_symbol 各项的 truncated 标出被截断的票"
           ],
+          "coverage_start": {
+            "date": null,
+            "note": "无固定自然日起点：mv 族按 mv_days=1000 整票重算（起点约 2022-11，随物化滚动）；pe/pb/ps/pr ≤3y 引擎窗口；更早区间诚实缺行"
+          },
           "when_to_use": [
             "多票区间估值批量（一次取数）",
             "组合估值因子批量回补",
@@ -12262,7 +12270,7 @@
                 "name": "pledge_num",
                 "type": "int",
                 "unit": null,
-                "desc": "质押笔数"
+                "desc": "质押数量（源单位待核，原标签「笔数」与实测 1e8~1e9 量级不符）"
               },
               {
                 "name": "warning1_rate",
@@ -13827,7 +13835,7 @@
             ]
           },
           "notes": [
-            "仅 A 股有方案面；港股标的返回空表（港股回购数据走 cli.equity.buyback_snapshot 的 exec_* 口径）"
+            "仅 A 股有方案面；港股标的返回空表（本域无港股回购数据源）"
           ],
           "when_to_use": [
             "回购方案全览（进度/价格上限/金额上限）",
@@ -13921,7 +13929,7 @@
             }
           ],
           "intro": [
-            "仅 A 股有明细面；港股标的返回**空行数组**（港股回购数据走 `buyback_snapshot`，只给 `exec_*` 口径）。",
+            "仅 A 股有明细面；港股标的返回**空行数组**（本域无港股回购数据源）。",
             " 本方法历史上直接返回行数组（不经 `_out`），2.0 起未改；为免静默 改变返回形态，这里保持「行数组」不变，只在无数据时把 `None` 归一为 `[]`（此前港股会返回 `None`，调用方 `len()` 直接崩）。"
           ],
           "returns": {
@@ -14014,7 +14022,7 @@
               "type": "string",
               "required": true,
               "default": null,
-              "desc": "6 位 A 股码 / 港股 5 位码"
+              "desc": "6 位 A 股裸码（本面仅 A 股；非 cn 调用返回空结果 + market_note）"
             }
           ],
           "intro": [
@@ -14064,7 +14072,7 @@
           },
           "notes": [
             "金额 ranges 为结构性宽界（上界=万亿，拦 ×1e6 以上数量级错位；A股无单票累计回购破千亿）， 待 live 分布实测后收紧",
-            "CN 已实施口径=方案最新累计（近1年按更新日期近似）；HK 为明细逐日精确加总 （原币直加不换汇率）；注销式口径仅 CN（方案目的字段仅外部行情源提供）",
+            "CN 已实施口径=方案最新累计（近1年按更新日期近似）；注销式口径仅 CN （方案目的字段仅外部行情源提供）。当前目录声明仅 A 股（非 cn 调用返回空结果 + market_note；HK 回购能力未在本目录声明）",
             "依赖 sys/buyback 库（sys/init 预载）；窗口=滚动 365 天事件窗，命名 _1Y 对齐 HAS_BUYBACK_*M 惯例，TTM 保留给财报报告期口径"
           ],
           "when_to_use": [
@@ -29928,6 +29936,10 @@
             "强势股创新高名单导出/弱势股新低监控轮询"
           ],
           "boundary": "判定口径：最近一个交易日（as_of）的收盘价，在前复权日K窗口（20/60/90/240 交易日，截至 as_of）中的位置 ≥0.99 为新高、≤0.01 为新低——不是盘中突破；240 窗口要求满 240 根日K（不足自动落榜）。时点：选样与 range_position 为 EOD（盘中返回上一交易日收盘榜），last_price/open/high/low/pct_chg/amount/turnover_rate 盘中实时、收盘后=当日收盘；window_high/window_low 与 range_position 同源同锚（截至 as_of），最新价创窗口新高时 pct_to_high>0。52 周/250 日不提供（一年量级用 hi240/lo240，240≠250）；单票自查用 cli.kline 指标码经 cli.screener.query。",
+          "coverage_start": {
+            "date": "2026-12-04",
+            "note": "上线日起 60 日窗口；2026-12-05 扩 20/90/240 日四档"
+          },
           "docs_visible": true,
           "example": "cli.board.highlow(indicator=\"hi60\", size=20, desc=True)",
           "test": {
@@ -36903,7 +36915,7 @@
             }
           ],
           "intro": [
-            "数据源是物化表 `alt.index_members_daily`（airflow `pipeline.cn.index_members_daily` 每日快照）：`data` 为长表行 `{date, symbol, name, mv, weight}`（weight 可能缺失=诚实 nil）， meta.window 语义与 `valuation.daily_basic` 逐字段同形 （scan_days/scan_limit/pushed_down/oldest_scanned/truncated）。",
+            "数据源是物化表 `alt.index_members_daily`（airflow `pipeline.cn.index_members_daily` 每日快照）：`data` 为长表 DataFrame （列 `date/symbol/name/mv/weight`，weight 可能缺失=诚实 nil）， meta.window 语义与 `valuation.daily_basic` 逐字段同形 （scan_days/scan_limit/pushed_down/oldest_scanned/truncated）。",
             "**前向 PIT 合同**：只有表内真实快照日；更早的历史上游不存在 （`members` 无日期参数、引擎成分绑当前时点），`count==0` 表示 「尚无快照」而非「成分无变化」。典型用途：按日聚合成分 → 拼 Qlib instruments episode 文件（wmshare-qlib `write-universe --index`）。"
           ],
           "returns": {
@@ -56332,13 +56344,13 @@
                 "name": "high",
                 "type": "float",
                 "unit": null,
-                "desc": "预测最高价（披露币种）"
+                "desc": "纯利一致预期最高（百万披露币）"
               },
               {
                 "name": "low",
                 "type": "float",
                 "unit": null,
-                "desc": "预测最低价（披露币种）"
+                "desc": "纯利一致预期最低（百万披露币）"
               }
             ]
           },
@@ -57175,6 +57187,10 @@
             ]
           },
           "notes": [],
+          "coverage_start": {
+            "date": "2026-07-31",
+            "note": "EDGAR 全市场日窗发现链上线日起累积，非历史申报全量；内部人 3/4/5 与 DEF 14A/SC 13G 不在发现面"
+          },
           "when_to_use": [
             "美股 SEC 申报清单",
             "某公司申报历史（含原文 url）",
@@ -57553,6 +57569,10 @@
             ]
           },
           "notes": [],
+          "coverage_start": {
+            "date": "2026-07-31",
+            "note": "EDGAR 全市场日窗发现链上线日起累积，非历史申报全量；内部人 3/4/5 与 DEF 14A/SC 13G 不在发现面"
+          },
           "when_to_use": [
             "全市场近期 SEC 申报",
             "按 form 扫全市场申报流",

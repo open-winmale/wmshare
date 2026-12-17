@@ -453,6 +453,15 @@ def test_info_profile(cli):
                             '"business_scope": $ORG_BUSINESSSCOPE}']
 
 
+def test_info_profile_infers_us_market_and_class_alias(cli):
+    """默认 cn 客户端也能查美股档案：按形态路由 us 并把 BRK.B 归一为 BRK_B。"""
+    cli.session.eval_result = {"name": "伯克希尔-B"}
+    out = cli.info.profile("BRK.B")
+    assert out["name"] == "伯克希尔-B"
+    ev = [c for c in cli.session.calls if c["url"].endswith("/xs/eval")][-1]["json"]
+    assert ev["market"] == "us" and ev["symbol"] == "BRK_B"
+
+
 def test_unknown_param_still_guards(cli):
     # 友好层为强类型签名：越权参数在 Python 层即被拒
     with pytest.raises(TypeError):
@@ -745,6 +754,33 @@ def test_index_members_history_non_map_upstream_degrades_loud(cli):
     cli.session.eval_result = ["not", "a", "map"]
     out = cli.index.members_history("index.hs300")
     assert out["ok"] is False and out["data"] == []
+
+
+def test_index_members_history_long_table_is_dataframe(cli):
+    """信封内长表 data 统一 DataFrame（与 valuation.daily_basic 同款 2.0 收口）。"""
+    cli.session.eval_result = {
+        "ok": True, "as_of": "2026-11-19",
+        "data": [{"date": "2026-11-19", "symbol": "600519", "name": "贵州茅台",
+                  "mv": 1.0, "weight": 0.1}],
+        "meta": {"key": "hs300"},
+    }
+    out = cli.index.members_history("index.hs300")
+    assert isinstance(out["data"], pd.DataFrame)
+    assert out["data"].iloc[0]["symbol"] == "600519"
+
+
+def test_index_valuation_series_is_dataframe_sorted(cli):
+    """宽基估值信封 data.series 为 DataFrame（文档承诺）且按 d 升序。"""
+    cli.session.eval_result = {
+        "series": [{"d": "2026-09-30", "pe": 12.0, "pb": 1.2},
+                   {"d": "2026-06-30", "pe": 13.0, "pb": 1.3}],
+        "asof": "2026-09-30",
+    }
+    out = cli.index.valuation("index.hs300", points=2)
+    assert out["ok"] is True
+    assert isinstance(out["data"]["series"], pd.DataFrame)
+    assert list(out["data"]["series"]["d"]) == ["2026-06-30", "2026-09-30"]
+    assert out["as_of"] == "2026-09-30"
 
 
 # ---------------------------------------------------------------- 4.9.0 market 统一

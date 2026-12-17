@@ -112,6 +112,7 @@ INTL_ACTIONS = (
     "query_ccass", "query_shareholders", "query_org_rating",
     "query_profit_forecast", "query_profit_forecast_detail", "query_sellshort",
     "query_hk_sellshort", "query_us_short_interest",
+    "query_filings", "holdings13f_holders",
     "issue_info",
 )
 NOTICE_ACTIONS = (

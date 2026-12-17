@@ -170,13 +170,15 @@ MATRIX_OVERRIDES: dict[str, dict] = {
     "cbond.kline_window": {"code": "123291", "n": 5},
     "cbond.terms": {"code": "123291"},
     "cbond.counts": {"code": "123291"},
-    "cbond.holders": {"code": "113071"},
+    # 2026-12-17 live 复核：127119（test_live 锚）与 113071/113050/123291 在 prod/test 均返空对象——
+    # 上游持有人报告当前无数据（非换票可解），留 NO-DATA 待上游回补
+    "cbond.holders": {"code": "127119"},
     "cbond.latest_share": {"code": "127110"},
     "cbond.price_steps": {"code": "113050", "limit": 5},
     "equity.query_exec_change_at": {"sym": "000002", "annual": 2024, "sampling": "Q4"},
     "equity.query_pledge_detail": {"sym": "000001"},
     "equity.query_national_team": {"sym": "000001"},
-    "equity.query_release_batches": {"sym": "000001"},
+    "equity.query_release_batches": {"sym": "001389", "limit": 60},
     "equity.query_release": {"sym": "000002"},
     "equity.query_buyback_detail": {"sym": "000333"},
     "equity.query_guarantee": {"sym": "000002"},
@@ -190,6 +192,8 @@ MATRIX_OVERRIDES: dict[str, dict] = {
     "equity.query_release_holders": {"sym": "000002"},
     "workout.query": {"sym": "600567"},
     "pdf_doc.find_by_key": {"file_key": "acb0f2ac48b25e57d49e8b89aeebd933202ea3b6"},
+    # 2026-12-17 live 复核：find_by_url 对 find_by_key 返回的 source_url/oss_url 均返 None
+    # （prod/test 同）——上游按 URL 反查失效；不设 override 以免假装清账，留 NO-DATA 待上游修复
     "intl.hk_hold": {"market": "hk", "sym": "00700"},
     "intl.query_filings": {"market": "us", "sym": "AAPL", "begin": "2026-08-01", "end": "2026-11-30"},
     "intl.holdings13f_holders": {"market": "us", "sym": "AAPL"},
@@ -312,6 +316,12 @@ MATRIX_FIELD_EXEMPTS: dict[tuple[str, str], str] = {
     # 通用量级界无意义
     ("macro.intel_list", "metric_value"): "多量纲混合（同比小数+绝对值，cn 已注明）",
     ("macro.intel_series", "metric_value"): "多量纲混合（同比小数+绝对值，cn 已注明）",
+    # 单位豁免（2026-12-04 域 notes）：query_release_batches 为原始单位，_pct 后缀=百分数原文
+    # 不做基础单位换算（test_live 锁定 57.55=57.55% 口径）；补 units:percent 会二次除 100
+    ("equity.query_release_batches", "a20_pct"): "单位豁免：原始百分数不换算（域 notes 2026-12-04）",
+    ("equity.query_release_batches", "b20_pct"): "单位豁免：原始百分数不换算（域 notes 2026-12-04）",
+    ("equity.query_release_batches", "total_pct"): "单位豁免：原始百分数不换算（域 notes 2026-12-04）",
+    ("equity.query_release_batches", "free_pct"): "单位豁免：原始百分数不换算（域 notes 2026-12-04）",
 }
 
 
@@ -614,10 +624,16 @@ def run_matrix(cli: wmshare.Client, rep: Report, only: str | None, refresh: bool
         cache_key = cat_name.replace("/", "_")
         cache_file = CACHE_DIR / f"{cache_key}.json"
         status, rows, err = "OK", [], ""
+        cache_hit = False
         if cache_file.exists() and not refresh:
             blob = json.loads(cache_file.read_text(encoding="utf-8"))
-            status, rows, err = blob["status"], blob["rows"], blob.get("err", "")
-        else:
+            # 缓存键只按 cat_name 不按 kwargs：override/默认参数变了必须重取，
+            # 否则出现「报告打印新 args、实际仍是旧 args 缓存」的假结果
+            # （2026-12-17 equity.query_release_batches 踩坑）。
+            if blob.get("args") == kwargs:
+                status, rows, err = blob["status"], blob["rows"], blob.get("err", "")
+                cache_hit = True
+        if not cache_hit:
             shape_kind = ""
             try:
                 res = client_for(market).call(cat_name, **dict(kwargs), _units="native")

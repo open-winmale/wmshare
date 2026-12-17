@@ -553,6 +553,7 @@ cli.valuation.hist_stats("600519", metric="pe", window="3y")
 
 **边界**：单票区间序列（fields 投影）；额=元、率=小数；多票批量用 daily_basic_multi。
 
+**覆盖起点**：源头无稳定起点（无固定自然日起点：mv 族按 mv_days=1000 整票重算（起点约 2022-11，随物化滚动）；pe/pb/ps/pr ≤3y 引擎窗口；更早区间诚实缺行）
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -599,6 +600,7 @@ cli.valuation.daily_basic("600519", begin="2026-01-01", end="2026-03-31")
 
 **边界**：多票 × 区间一次取数（免逐票批量，EC 仍按票计价）；字段投影 fields；额=元、率=小数。
 
+**覆盖起点**：源头无稳定起点（无固定自然日起点：mv 族按 mv_days=1000 整票重算（起点约 2022-11，随物化滚动）；pe/pb/ps/pr ≤3y 引擎窗口；更早区间诚实缺行）
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -2204,7 +2206,7 @@ TTM 聚合（最近四个季度滚动求和）与单期披露值（单位 元（
 | `$EBITDA_TTM` | 息税折旧摊销前净利润TTM | 范围 -10000000000000.0…10000000000000.0 |
 
 #### 指标组 现金流（cashflow）
-现金流量表 TTM 聚合与比率（FCF=经营净额-资本开支；NCFO_NP=经营净额/净利润）（单位 元 / 小数）
+现金流量表 TTM 聚合与比率（$FCF = 经营净额 NCFO − 购建长期资产 CLAR + **处置长期资产净回款 DLAL**：含处置回款非可持续 FCF；上游未拆 FCFF/FCFE；NCFO_NP=经营净额/净利润）（单位 元 / 小数）
 
 | 指标代码 | 中文名 | 量级守护 |
 |---|---|---|
@@ -2692,7 +2694,7 @@ cli.equity.query_pledge_industry(limit=10)
 | `pforg_type` | string | — | — | 机构类型 |
 | `company_num` | int? | — | [0, 10000] | 涉及公司家数 |
 | `deal_num` | int? | — | [0, 100000] | 交易笔数 |
-| `pledge_num` | int? | — | — | 质押笔数 |
+| `pledge_num` | int? | — | — | 质押数量（源单位待核，原标签「笔数」与实测 1e8~1e9 量级不符） |
 | `warning1_rate` | float? | 小数 | [0, 1] | 一档预警占比 |
 | `warning2_rate` | float? | 小数 | [0, 1] | 二档预警占比 |
 | `warning3_rate` | float? | 小数 | [0, 1] | 三档预警占比 |
@@ -3111,15 +3113,15 @@ cli.equity.query_release("000333", limit=10, begin="2026-01-01", end="2026-03-31
 | `type` | string | — | — | 解禁类型 |
 | `name` | string? | — | — | 证券简称 |
 | `able_wan` | float? | — | [0, 1e+09] | 解禁数量（万股） |
-| `current_free_wan` | float? | — | — | 当前可流通股数（万股） |
-| `non_free_wan` | float? | — | — | 解禁后仍受限（万股） |
+| `current_free_wan` | float? | — | [0, 1e+09] | 当前可流通股数（万股） |
+| `non_free_wan` | float? | — | [0, 1e+09] | 解禁后仍受限（万股） |
 | `total_pct` | float? | — | [0, 100] | 解禁占总股本比（百分数） |
 | `free_pct` | float? | — | [0, 100000] | 解禁占流通盘比（百分数，可 >100） |
 | `cap_yi` | float? | — | [0, 1e+07] | 解禁市值（亿元，待解禁按抓取日现价估算） |
 | `price` | float? | — | [0, 100000] | 解禁当日价（元） |
 | `a20_pct` | float? | — | [-100, 10000] | 解禁后 20 日涨跌幅（百分数） |
 | `b20_pct` | float? | — | [-100, 10000] | B 股 20 日涨跌幅（百分数） |
-| `holders` | float? | — | — | 批内持有人数 |
+| `holders` | float? | — | [0, 1e+06] | 批内持有人数 |
 
 **示例**
 
@@ -3237,7 +3239,7 @@ cli.equity.query_buyback_plan("600519", limit=10, begin="2026-01-01", end="2026-
 
 **使用说明**
 
-- 仅 A 股有方案面；港股标的返回空表（港股回购数据走 cli.equity.buyback_snapshot 的 exec_* 口径）
+- 仅 A 股有方案面；港股标的返回空表（本域无港股回购数据源）
 
 **相关接口**：`cli.equity.query_release` · `cli.equity.query_release_batches` · `cli.equity.query_release_holders`
 
@@ -3295,7 +3297,7 @@ cli.equity.query_buyback_detail("000002")
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `symbol` | string | 是 | — | 6 位 A 股码 / 港股 5 位码 |
+| `symbol` | string | 是 | — | 6 位 A 股裸码（本面仅 A 股；非 cn 调用返回空结果 + market_note） |
 
 **输出字段**
 
@@ -3317,7 +3319,7 @@ cli.equity.buyback_snapshot("600519")
 **使用说明**
 
 - 金额 ranges 为结构性宽界（上界=万亿，拦 ×1e6 以上数量级错位；A股无单票累计回购破千亿）， 待 live 分布实测后收紧
-- CN 已实施口径=方案最新累计（近1年按更新日期近似）；HK 为明细逐日精确加总 （原币直加不换汇率）；注销式口径仅 CN（方案目的字段仅外部行情源提供）
+- CN 已实施口径=方案最新累计（近1年按更新日期近似）；注销式口径仅 CN （方案目的字段仅外部行情源提供）。当前目录声明仅 A 股（非 cn 调用返回空结果 + market_note；HK 回购能力未在本目录声明）
 - 依赖 sys/buyback 库（sys/init 预载）；窗口=滚动 365 天事件窗，命名 _1Y 对齐 HAS_BUYBACK_*M 惯例，TTM 保留给财报报告期口径
 
 **相关接口**：`cli.equity.query_release` · `cli.equity.query_release_batches` · `cli.equity.query_release_holders`
@@ -6658,6 +6660,7 @@ cli.board.limit_pool_by_symbol("600519", limit=5)
 
 **边界**：判定口径：最近一个交易日（as_of）的收盘价，在前复权日K窗口（20/60/90/240 交易日，截至 as_of）中的位置 ≥0.99 为新高、≤0.01 为新低——不是盘中突破；240 窗口要求满 240 根日K（不足自动落榜）。时点：选样与 range_position 为 EOD（盘中返回上一交易日收盘榜），last_price/open/high/low/pct_chg/amount/turnover_rate 盘中实时、收盘后=当日收盘；window_high/window_low 与 range_position 同源同锚（截至 as_of），最新价创窗口新高时 pct_to_high>0。52 周/250 日不提供（一年量级用 hi240/lo240，240≠250）；单票自查用 cli.kline 指标码经 cli.screener.query。
 
+**覆盖起点**：2026-12-04（上线日起 60 日窗口；2026-12-05 扩 20/90/240 日四档）
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -7106,7 +7109,7 @@ cli.calendar.next(date="2026-01-30", n=3)
 
 - **`cli.notice`**：市场：数据含 cn + 港股。`list`/`find`/`has_buyback` 按标的代码自动 路由（港股 5 位码直传），`list` 可用 `market=` 显式覆盖推断；全市场类 方法（recent/by_category/on_date）缺省 cn，用 `market="hk"` 取港股公告。 列表类返回 DataFrame，按 `date` **升序**（旧→新，2.0 标准；1.x 为倒序透传）。
 - **`cli.pdf_doc`**：写面（submit/ensure 触发抓取任务）未暴露——纯读面；公告口径的薄封装见 `cli.notice.read_text`。短文走 pdftotext 预览，财报走 markdown/经营评述。
-- **`cli.estimates`**：机构盈利预测逐年 EPS/PE（year_mark A=实际 E=预测，YEAR1..YEAR4 为预测年份 序列）、预测明细（机构/研究员/归母净利/评级）、评级统计（综合评级与买卖 家数按窗口）、个股研报列表（标题/机构/作者/行业/链接；研报正文不在接口 范围）。EPS=元/股、金额=元、PE=倍。
+- **`cli.estimates`**：机构盈利预测逐年 EPS/PE（year_mark A=实际 E=预测，YEAR1..YEAR4 为预测年份 序列）、预测明细（机构/研究员/归母净利/评级）、评级统计（综合评级与买卖 家数按窗口）、个股研报列表（标题/机构/作者/行业/链接；研报正文不在接口 范围）。EPS=元/股、金额=元、PE=倍。仅 A 股（无目标价字段；港股一致预期/分券商预测 走 `cli.intl.query_profit_forecast*`；美股无卖方预测源）。
 - **`cli.text`**：正文=元数据先行（版权与合规拍板前仅 raw 留存）；字段合同就高对标 Datayes 语料族/互动问答族 ∩ 源可得性。快讯源 B 腿历史仅自采集上线起 积累（源 5 天滚动窗），不做历史回补承诺。
 
 ### 公告
@@ -11843,8 +11846,8 @@ cli.intl.query_org_rating("00700", limit=10)
 | `eps` | float | — | [-10000, 10000] | 每股盈利（披露币种/股） |
 | `dps` | float | — | [0, 10000] | 每股派息（披露币种/股） |
 | `nav` | float? | — | [-10000, 10000] | 每股资产净值（披露币种/股） |
-| `high` | float | — | [-1e+06, 1e+06] | 预测最高价（披露币种） |
-| `low` | float | — | [-1e+06, 1e+06] | 预测最低价（披露币种） |
+| `high` | float | — | [-1e+06, 1e+06] | 纯利一致预期最高（百万披露币） |
+| `low` | float | — | [-1e+06, 1e+06] | 纯利一致预期最低（百万披露币） |
 
 **示例**
 
@@ -11958,6 +11961,7 @@ cli.intl.query_sellshort("00700", limit=10)
 
 **边界**：EDGAR 日窗发现链覆盖自 2026-07-31 起（非历史全量）、发现面 18 类（内部人 3/4/5 与代理类不在面内）；file_date 降序；全市场近期申报用 query_filings_recent，类别清单用 filing_forms；多票用 batch_all('intl.query_filings', codes)（≤500/批；批量省请求次数不省 EC）。
 
+**覆盖起点**：2026-07-31（EDGAR 全市场日窗发现链上线日起累积，非历史申报全量；内部人 3/4/5 与 DEF 14A/SC 13G 不在发现面）
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -12014,6 +12018,7 @@ cli.intl.query_filings("AAPL", begin="2026-08-01", end="2026-11-30", limit=10)
 
 **边界**：window_days 受发现范围约束（2026-07-31 起）；单票清单用 query_filings。
 
+**覆盖起点**：2026-07-31（EDGAR 全市场日窗发现链上线日起累积，非历史申报全量；内部人 3/4/5 与 DEF 14A/SC 13G 不在发现面）
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -12833,6 +12838,8 @@ A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位
 - 可用性：仅 A 股（券商研报卖方口径）
 - year_mark A=实际值 E=预测值；YEAR1..YEAR4 为预测年份序列
 - 研报行含标题/机构/作者/行业/报告链接；研报正文不在接口范围
+- 跨市场路由：本域仅 A 股（无目标价字段，A 股目标价源侧无）；港股一致预期与分券商预测走 cli.intl.query_profit_forecast / query_profit_forecast_detail（港股专用，含目标价/目标价币种）；美股无卖方一致预期/评级/目标价源
+- 业绩预告/快报/披露日程见 cli.forecast（disc.events 域，仅 A 股）；预告/快报 ≠ 管理层业绩指引，目录无结构化 guidance 面
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
@@ -13039,6 +13046,8 @@ A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位
 数据来源：交易所披露。
 单位口径：money=元（预告/快报区间与单期金额）；yoy=小数（0.1467 = 14.67%；SDK 自动由脚本的百分数口径换算）；date=YYYY-MM-DD。
 - 可用性：仅 A 股（交易所业绩预告/快报披露）
+- 业绩预告/快报为交易所披露文件的结构化直采，**不等于管理层业绩指引**；目录无结构化 guidance 字段（管理层指引/兑现率无源）
+- PIT 披露日配方（仅 A 股）：取 forecast.disclosure_rows(sym) → report_date 对齐 statements quarter 期次键 YYYY-Qn ↔ 季末日（03-31/06-30/09-30/12-31）→ 只留 actual_publish_date ≤ 评估日；预约日 latest_appoint_date 是计划不可当披露日；不解决源侧 vintage（更正版本链无源）
 - 预告为区间（下限/上限）；快报为披露的近似单值——两者在报告期正式报表发布前使用
 - 未披露的数值字段为 null（不补 0）——0 是合法预测值，补 0 会把「未披露」 伪装成「预测为零」（如扣非上下限仅在原文披露时给值）
 - 脚本原生 np_amp_* / rev_amp_* / np_yoy / rev_yoy / roe 为百分数；SDK 已换算为 小数并守护范围；_units="native"/_raw=True 取脚本原值
@@ -13238,13 +13247,13 @@ A 股机构调研/业绩说明会（上游数据服务，raw 直读）。 统计
 | `equity.query_pledge_summary` | 公司质押比例 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 公司质押汇总行；字段 trade_date:string（交易日期） / secucode:string（证券代码（带交易所后缀）） / security_code:string（股票代码） / security_name:string（股票简称） / industry:string（所属行业） / pledge_ratio:float?（质押比例（小数）） / pledge_shares:float?（质押股数（股）） / pledge_market_cap:float?（质押市值（元）） / pledge_deal_num:int?（质押笔数） / unlimited_pledge_shares:float?（无限售条件质押股数（股）） / limited_pledge_shares:float?（限售条件质押股数（股）） | 量级界 `pledge_ratio`、`pledge_shares`、`pledge_market_cap`、`pledge_deal_num`、`unlimited_pledge_shares`、`limited_pledge_shares` | 例：`cli.call("equity.query_pledge_summary", sym='600196', limit=40)`
 | `equity.query_pledge_market` | 市场整体质押 | 原始数据 | L0 | `limit:int`（签名） | ARR · 市场质押行；字段 trade_date:string（交易日） / total_pledged_shares:float?（质押总股数（股）） / pledge_market_value:float?（质押市值（元）） / csi300:float?（沪深300点位） / csi300_chg:float?（沪深300涨跌幅（小数）） / pledge_ratio_total:float?（市场质押比例（小数）） / pledge_company_num:float?（质押公司家数） / pledge_deal_num:float?（质押笔数） | 量级界 `pledge_ratio_total`、`csi300_chg`、`pledge_market_value`、`total_pledged_shares`、`csi300`、`pledge_company_num`、`pledge_deal_num` | 例：`cli.call("equity.query_pledge_market", limit=10)`
 | `equity.query_pledge_industry` | 行业质押比例 | 原始数据 | L0 | `limit:int`（签名） | ARR · 行业质押汇总行；字段 industry:string（行业名称） / industry_code:string（行业代码） / trade_date:string（交易日期） / avg_pledge_ratio:float?（平均质押比例（小数）） / company_num:int?（公司家数） / pledge_deal_num:int?（质押笔数） / total_pledge_shares:float?（质押总股数（股）） / total_pledge_market_cap:float?（质押总市值（元）） | 量级界 `avg_pledge_ratio`、`company_num`、`pledge_deal_num`、`total_pledge_shares`、`total_pledge_market_cap` | 例：`cli.call("equity.query_pledge_industry", limit=20)`
-| `equity.query_pledge_org` | 质押机构分布 | 原始数据 | L0 | `limit:int`（签名） | ARR · 质押机构行；字段 org_name:string（机构名称） / pforg_type:string（机构类型） / company_num:int?（涉及公司家数） / deal_num:int?（交易笔数） / pledge_num:int?（质押笔数） / warning1_rate:float?（一档预警占比） / warning2_rate:float?（二档预警占比） / warning3_rate:float?（三档预警占比） | 量级界 `warning1_rate`、`warning2_rate`、`warning3_rate`、`company_num`、`deal_num` | 例：`cli.call("equity.query_pledge_org", limit=20)`
+| `equity.query_pledge_org` | 质押机构分布 | 原始数据 | L0 | `limit:int`（签名） | ARR · 质押机构行；字段 org_name:string（机构名称） / pforg_type:string（机构类型） / company_num:int?（涉及公司家数） / deal_num:int?（交易笔数） / pledge_num:int?（质押数量（源单位待核，原标签「笔数」与实测 1e8~1e9 量级不符）） / warning1_rate:float?（一档预警占比） / warning2_rate:float?（二档预警占比） / warning3_rate:float?（三档预警占比） | 量级界 `warning1_rate`、`warning2_rate`、`warning3_rate`、`company_num`、`deal_num` | 例：`cli.call("equity.query_pledge_org", limit=20)`
 | `equity.query_institution_detail` | 机构持股明细 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 机构明细行；字段 org_type:string（机构类型） / report_date:string（报告期） / holder_name:string（机构名称） / total_shares:float?（持股数量（股）） / hold_value:float?（持股市值（元）） / total_shares_ratio:float?（占总股本比（小数）） / free_shares_ratio:float?（占流通股比（小数）） / fund_code:string?（基金代码（仅基金行，fund_code 非空 ⇔ org_type=01）） / netvalue_ratio:float?（占该基金净值比（小数，仅基金行）） | `total_shares_ratio`:百分数→小数；`free_shares_ratio`:百分数→小数；`netvalue_ratio`:百分数→小数；量级界 `total_shares_ratio`、`free_shares_ratio`、`netvalue_ratio`、`total_shares`、`hold_value` | 例：`cli.call("equity.query_institution_detail", sym='600900', limit=40)`
 | `equity.query_institution_summary` | 机构持仓占比 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 机构占比行；字段 report_date:string（报告期） / org_type:string（机构类型） / org_num:float?（机构家数） / total_shares_ratio:float?（持股比例合计（小数）） / org_name_type:string?（统计口径） / is_increase:string?（增减仓标识） / change_ratio:float?（持股变化比例（小数）） / all_shares_ratio:float?（占总股本比（小数）） | `all_shares_ratio`:百分数→小数；量级界 `all_shares_ratio`、`total_shares_ratio`、`change_ratio`、`org_num` | 例：`cli.call("equity.query_institution_summary", sym='600900', limit=40)`
 | `equity.query_hgt` | 沪港通持股（互联互通/北向资金持股） | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 沪港通持股行（含数据日 trade_date）；字段 org_name:string（持股机构） / hold_shares:float?（持股数量（股）） / hold_market_cap:float?（持股市值（元）） / add_market_cap:float?（增持市值（元）） / free_shares_ratio:float?（流通股占比（小数）） / total_shares_ratio:float?（总股本占比（小数）） / add_shares_pct:float?（持股变动比例（小数）） / trade_date:string?（持股数据日期（YYYY-MM-DD）） | `add_shares_pct`:百分数→小数；量级界 `add_shares_pct`、`free_shares_ratio`、`total_shares_ratio`、`hold_shares`、`hold_market_cap`、`add_market_cap` | 例：`cli.call("equity.query_hgt", sym='600900', limit=40)`
 | `equity.query_national_team` | 国家队持股 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 国家队行；字段 security_code:string（证券代码） / security_name:string（证券简称） / org_num:float?（机构家数） / report_date:string?（报告期） / total_shares:float?（持股数量（股）） / market_cap:float?（持股市值（元）） / shares_ratio:float?（持股比例合计（小数）） / shares_ratio_change:float?（持股比例变动（小数）） | `shares_ratio`:百分数→小数；`shares_ratio_change`:百分数→小数；量级界 `shares_ratio`、`shares_ratio_change` | 例：`cli.call("equity.query_national_team", sym='000088', limit=40)`
 | `equity.query_release` | 限售解禁日程 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 解禁行；字段 secucode:string（证券代码） / lift_date:string（解禁日期） / lift_num:float?（解禁数量（股）） / total_shares_ratio:float?（解禁占总股本比（小数）） / unlimited_ratio:float?（解禁占无限售流通股比（小数）） / lift_type:string?（解禁类型） | 量级界 `total_shares_ratio`、`unlimited_ratio` | 例：`cli.call("equity.query_release", sym='600900', limit=40)`
-| `equity.query_release_batches` | 限售解禁批次明细 | 原始数据 | L0 | `sym:string` — 股票代码 · `limit:int=40` — 批次条数（PROPS 形态受 limit 约束） | ARR · 解禁批次行（股数=万股、市值=亿元；*_pct 字段为 57.55=57.55% 口径）；字段 date:string（解禁日期） / type:string（解禁类型） / name:string?（证券简称） / able_wan:float?（解禁数量（万股）） / current_free_wan:float?（当前可流通股数（万股）） / non_free_wan:float?（解禁后仍受限（万股）） / total_pct:float?（解禁占总股本比（百分数）） / free_pct:float?（解禁占流通盘比（百分数，可 >100）） / cap_yi:float?（解禁市值（亿元，待解禁按抓取日现价估算）） / price:float?（解禁当日价（元）） / a20_pct:float?（解禁后 20 日涨跌幅（百分数）） / b20_pct:float?（B 股 20 日涨跌幅（百分数）） / holders:float?（批内持有人数） | 量级界 `able_wan`、`total_pct`、`free_pct`、`cap_yi`、`price`、`a20_pct`、`b20_pct` | 例：`cli.call("equity.query_release_batches", sym='001389', limit=60)`
+| `equity.query_release_batches` | 限售解禁批次明细 | 原始数据 | L0 | `sym:string` — 股票代码 · `limit:int=40` — 批次条数（PROPS 形态受 limit 约束） | ARR · 解禁批次行（股数=万股、市值=亿元；*_pct 字段为 57.55=57.55% 口径）；字段 date:string（解禁日期） / type:string（解禁类型） / name:string?（证券简称） / able_wan:float?（解禁数量（万股）） / current_free_wan:float?（当前可流通股数（万股）） / non_free_wan:float?（解禁后仍受限（万股）） / total_pct:float?（解禁占总股本比（百分数）） / free_pct:float?（解禁占流通盘比（百分数，可 >100）） / cap_yi:float?（解禁市值（亿元，待解禁按抓取日现价估算）） / price:float?（解禁当日价（元）） / a20_pct:float?（解禁后 20 日涨跌幅（百分数）） / b20_pct:float?（B 股 20 日涨跌幅（百分数）） / holders:float?（批内持有人数） | 量级界 `able_wan`、`total_pct`、`free_pct`、`cap_yi`、`price`、`a20_pct`、`b20_pct`、`current_free_wan`、`non_free_wan`、`holders` | 例：`cli.call("equity.query_release_batches", sym='001389', limit=60)`
 | `equity.query_release_holders` | 历史解禁股东（前 N 大） | 原始数据 | L0 | `sym:string` — 股票代码 · `limit:int=40` — 返回前 N 大（按新增上市股份降序） | MAP · {rows, total, shown, truncated} | 量级界 `shown`、`total` | 例：`cli.call("equity.query_release_holders", sym='300910', limit=60)`
 | `equity.query_buyback_plan` | 回购方案全览 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 回购方案行；字段 security_code:string（股票代码） / security_name:string（股票简称） / repur_code:string（回购代码） / progress:string?（回购进度） / purpose:string（回购目的） / start_date:string?（开始日期） / end_date:string?（截止日期） / price_cap:float?（回购价格上限（元）） / price_lower:float?（回购价格下限（元）） / amount_limit:float?（回购金额上限（元）） / amount_lower:float?（回购金额下限（元）） / num_cap:float?（回购数量上限（股）） / num_lower:float?（回购数量下限（股）） / update_date:string?（更新日期） | 量级界 `price_cap`、`price_lower`、`amount_limit`、`amount_lower`、`num_cap`、`num_lower` | 例：`cli.call("equity.query_buyback_plan", sym='688496', limit=40)`
 | `equity.query_buyback_detail` | 回购执行明细 | 原始数据 | L0 | `sym:string`（签名） | MAP · 回购明细；字段 repurchase_shares:float?（回购数量） / repurchase_amount:float?（回购金额） / notice_date:string?（公告日期） | 量级界 `repurchase_shares`、`repurchase_amount` | 例：`cli.call("equity.query_buyback_detail", sym='300347')`
@@ -13314,6 +13323,7 @@ A 股机构调研/业绩说明会（上游数据服务，raw 直读）。 统计
 - 中间价（央行授权外汇交易中心发布）与中行牌价（汇买价/钞买价）是两个口径： middle=中间价，buy=中行汇买价，cash_buy=中行钞买价，勿混用
 - 在库币种由 fx.list 枚举（2026-11-23 实测 16 个：美元/欧元/日元/港币/英镑/澳元/ 加元/新加坡元/瑞士法郎/林吉特/泰铢/韩元/新西兰元/瑞典克朗/挪威克朗/丹麦克朗； 新台币与人民币不在库）；探测不到的币种不出现、不造 0
 - 中间价按交易日发布且缺失时前向填充（上游 common_fill_forward）；牌价仅在发布日写入 ——因此 buy 可能有缺口而 middle 连续
+- **指标层月频提示**：$CR_HKD_LAST / $CR_USD_LAST 等指标码取月频参考值（实测最新 2026-11-30）； 估值日即期或日频序列请用本域 fx.rate / fx.history / fx.query_bars（日频）
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
@@ -13330,8 +13340,9 @@ A 股机构调研/业绩说明会（上游数据服务，raw 直读）。 统计
 单位口径：shares=股（持股数/沽空量）；ratio=小数（占比字段已由百分数换算）；price=披露币种（目标价/发行价随市场币种，不做汇率换算）。
 - 客户端 market 参数须与标的注册市场一致：cn 客户端调港美股代码会 400 market mismatch（v1.1.0 起如实标注）
 - A股标的调用多返回空（对应数据集为港美股口径）
-- 港股盈利预测 = 市场一致预期汇总（按财政年度；org_name/rating_name/ target_price 恒为空串/空值，不是分券商数据）；分券商明细 （证券商/评级/目标价/更新日期）走 query_profit_forecast_detail。数值为披露 原文口径不做换算，币种随披露主体（currency 字段=CNY/HKD/USD 等）：纯利=百万 披露币、每股盈利/每股派息=分或仙（如 00700 纯利 226795 = 2.27 千亿人民币、 00005 每股 167.1 美仙 = 1.671 美元），目标价为港元（2026-12-02 三币种实测）
+- 港股盈利预测 = 市场一致预期汇总（按财政年度；8 列汇总行不含 org_name/rating_name/ target_price——这些字段只在分券商明细 query_profit_forecast_detail 存在）。数值为披露 原文口径不做换算，币种随披露主体（currency 字段=CNY/HKD/USD 等）：纯利=百万 披露币、每股盈利/每股派息=分或仙（如 00700 纯利 226795 = 2.27 千亿人民币、 00005 每股 167.1 美仙 = 1.671 美元），目标价为港元（2026-12-02 三币种实测）
 - issue_info 为美股发行快照（发行价/数量/日期），字段以披露源为准
+- 卖方一致预期/评级/目标价仅港股（query_profit_forecast* 与 query_org_rating）；美股无卖方一致预期/评级/目标价源（美股披露走 SEC 申报清单与 13F）
 - SEC 申报（2026-12 新增）覆盖边界：来自 EDGAR 全市场日窗发现链，自 2026-07-31 起累积，**不是历史申报全量**；发现面 18 类（内部人 3/4/5 与 DEF 14A / SC 13G 代理类不在面内，见 filing_forms）；PDF 层约 9.6% 行有 PDF_OSS_URL，缺失不阻塞行； url 由 cik+accession+primary_document 拼出，缺料时为空串
 - 美股 universe 两清单（2026-12 新增）=周更单文档快照直读（退市池 ≈22,717 只 / ETF 现役 ≈4,702 只，行序=symbol 升序上游原生序）；不做 offset 分页（SDK 单次 帽 500，全量游标用 prefix 逐段 A/B/…）；早退扫描+TTL 结果缓存，快照周更下 ≤12h 陈旧无业务风险；list_date 缺失原样空串不伪造；退市票 ticker 可能与 现役池复用（GE/FITB 同现两池），活跃态判定以 usall 为准
 
@@ -13341,7 +13352,7 @@ A 股机构调研/业绩说明会（上游数据服务，raw 直读）。 统计
 | `intl.query_shareholders` | 港股主要股东 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 股东行；字段 holder_name:string（股东名称） / hold_identity:string?（权益身份） / report_date:string?（报告期） / notice_date:string?（申报日期） / total_shares:float?（总股本（股）） / shares_type:string?（股份类型） / equity_type:string?（权益类型） / total_shares_ratio:float?（占总股本比（小数）） | 量级界 `total_shares_ratio`、`total_shares` | 例：`cli.call("intl.query_shareholders", sym='00700', limit=20)`
 | `intl.query_org_rating` | 港股机构评级 | 原始数据 | L0 | `sym:string` · `limit:int`（签名） | ARR · 评级行；字段 publish_date:string（发布日期） / org_name:string（券商机构） / rating_name:string?（评级） / target_price:float?（目标价（港元）） / pre_rating_name:string?（前次评级） / pre_target_price:float?（前次目标价） | 量级界 `target_price`、`pre_target_price` | 例：`cli.call("intl.query_org_rating", sym='00700', limit=20)`
 | `intl.hk_hold` | 港股通（南向）持股 | 原始数据 | L0 | `sym:string` — 港股 5 位码（00700） · `limit:int=40` — 交易日数（1~500，最新在前） | ARR · 南向持股行（date 降序；vol=股、ratio=小数） | 量级界 `ratio`、`vol` | 例：`cli.call("intl.hk_hold", sym='00700', limit=20)`
-| `intl.query_profit_forecast` | 港股盈利预测 | 原始数据 | L0 | `sym:string` — 港股代码（00700 / 09988） · `limit:int=20` — 条数（按财政年度降序） | ARR · 一致预期盈利预测汇总窄行（8 列：财政年度/币种/纯利/每股盈利/每股派息/每股资产净值/最高/最低）；字段 fiscal_year:int（财政年度（行时间坐标，降序）） / currency:string（披露币种（HKD/USD 等）） / net_profit:float（归母净利润（披露币种）） / eps:float（每股盈利（披露币种/股）） / dps:float（每股派息（披露币种/股）） / nav:float?（每股资产净值（披露币种/股）） / high:float（预测最高价（披露币种）） / low:float（预测最低价（披露币种）） | 量级界 `net_profit`、`eps`、`dps`、`nav`、`high`、`low`、`fiscal_year` | 例：`cli.call("intl.query_profit_forecast", sym='00700', limit=20)`
+| `intl.query_profit_forecast` | 港股盈利预测 | 原始数据 | L0 | `sym:string` — 港股代码（00700 / 09988） · `limit:int=20` — 条数（按财政年度降序） | ARR · 一致预期盈利预测汇总窄行（8 列：财政年度/币种/纯利/每股盈利/每股派息/每股资产净值/最高/最低）；字段 fiscal_year:int（财政年度（行时间坐标，降序）） / currency:string（披露币种（HKD/USD 等）） / net_profit:float（归母净利润（披露币种）） / eps:float（每股盈利（披露币种/股）） / dps:float（每股派息（披露币种/股）） / nav:float?（每股资产净值（披露币种/股）） / high:float（纯利一致预期最高（百万披露币）） / low:float（纯利一致预期最低（百万披露币）） | 量级界 `net_profit`、`eps`、`dps`、`nav`、`high`、`low`、`fiscal_year` | 例：`cli.call("intl.query_profit_forecast", sym='00700', limit=20)`
 | `intl.query_profit_forecast_detail` | 港股盈利预测明细 | 原始数据 | L0 | `sym:string` — 港股代码（00700 / 09988） · `limit:int=20` — 条数（按更新日期降序） | ARR · 分券商盈利预测明细窄行（10 列：发布日/证券商/财政年度/币种/纯利/每股盈利/每股派息/评级/目标价/目标价币种）；字段 publish_date:string?（更新日期（YYYY-MM-DD）） / org_name:string（券商机构） / fiscal_year:int（财政年度） / currency:string?（披露币种（CNY/HKD/USD…）） / net_profit:float?（纯利（百万披露币，见 currency）） / eps:float?（每股盈利（分/仙，披露币）） / dps:float?（每股派息（分/仙，披露币）） / rating_name:string?（评级） / target_price:float?（目标价（见 target_price_currency）） / target_price_currency:string?（目标价币种（HKD）） | 量级界 `net_profit`、`eps`、`dps`、`target_price`、`fiscal_year` | 例：`cli.call("intl.query_profit_forecast_detail", sym='00700', limit=20)`
 | `intl.query_profit_forecast_detail_filtered` | 港股盈利预测明细（按需筛选） | 原始数据 | L0 | `sym:string` — 港股代码（00700 / 09988） · `fiscal_year:int=0` — 财政年度过滤（0=全部，如 2026） · `org_name:string=""` — 券商名子串过滤（空=全部，如 美银） · `begin:string=""` — 更新日期起（含，YYYY-MM-DD） · `end:string=""` — 更新日期止（含，YYYY-MM-DD） · `limit:int=20` — 条数（按更新日期降序） | ARR · 按财年/券商/日期窗按需筛选的港股分券商盈利预测明细窄行（10 列）；字段 publish_date:string?（更新日期（YYYY-MM-DD）） / org_name:string（券商机构） / fiscal_year:int（财政年度） / currency:string?（披露币种（CNY/HKD/USD…）） / net_profit:float?（纯利（百万披露币，见 currency）） / eps:float?（每股盈利（分/仙，披露币）） / dps:float?（每股派息（分/仙，披露币）） / rating_name:string?（评级） / target_price:float?（目标价（见 target_price_currency）） / target_price_currency:string?（目标价币种（HKD）） | 量级界 `net_profit`、`eps`、`dps`、`target_price`、`fiscal_year` | 例：`cli.call("intl.query_profit_forecast_detail_filtered", sym='00700', fiscal_year=2026, org_name='', begin='2026-10-01', end='', limit=40)`
 | `intl.query_sellshort` | 港美沽空 | 原始数据 | L0 | `sym:string` — 港股 5 位码（00700）或美股 ticker（AAPL） · `limit:int=20` — 条数（最新在前） | ARR · 港股日频卖空成交（7 列：trade_date/short_vol/short_amt/short_avg_price/total_amt/short_to_tot_rate/cur_price）或美股双周未平仓空头（3 列：settle_date/short_selling_shares/cover_days）；字段 trade_date:string?（交易日期（港股）） / short_vol:float?（沽空股数（股，港股）） / short_amt:float?（沽空金额（港元，港股）） / short_avg_price:float?（沽空均价（港元，港股）） / total_amt:float?（总成交额（港元，港股）） / short_to_tot_rate:float?（沽空占成交比（小数，港股）） / cur_price:float?（股价（港元，港股）） / settle_date:string?（结算日期（美股）） / short_selling_shares:float?（未平仓做空股数（股，美股）） / cover_days:float?（回补天数（美股）） | 量级界 `short_to_tot_rate`、`short_vol`、`short_amt`、`total_amt`、`cur_price`、`short_avg_price` | 例：`cli.call("intl.query_sellshort", sym='00700', limit=20)`
@@ -13374,6 +13385,7 @@ A 股机构调研/业绩说明会（上游数据服务，raw 直读）。 统计
 数据来源：平台数据服务。
 单位口径：value=上游原值（宏观指标为原生口径，非全库小数比率口径；见 notes）。
 - 可用性：中国内地宏观口径
+- 汇率类指标码 $CR_HKD_LAST / $CR_USD_LAST 为月频（不是估值日即期）；日频/即期请用 cli.fx.rate / fx.history / fx.query_bars
 - 宏观数值为上游原生口径不做换算：$CPI 等价格指数=点（上年同期=100，实测 100.9）， $GDP/$M2 等流量存量=元（asof 实测 $GDP 107107120000000 ≈ 107.1 万亿元）；使用时 按指标含义解读，勿套用全库小数比率口径
 - bond_curve 返回小数口径收益率（10年 0.0168 = 1.68%，2026-11 实测）；曲线名/期限 须与服务端披露名一致
 - query.series 与 spots 按期降序（最新在前），期点格式如 "2026:M09"/"2026:Q3"； 指标码大小写与 $ 前缀可省（"cpi" 等价 "$CPI"）

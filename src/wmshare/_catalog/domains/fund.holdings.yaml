@@ -38,6 +38,7 @@ functions:
     cn: 单基金持仓全史或单期明细行
     kind: raw
     layer: L0
+    coverage_start: {date: "2017-03-31", note: "全宇宙深挖实测最早桶（10 年窗）；披露窗内各基金最新报告期可能不同"}
     params:
       - {name: sym, type: string, required: true, desc: 6 位基金代码（也收带后缀写法 530010.OF / cn. 前缀）}
       - {name: report_date, type: string, required: false, default: "", desc: 报告期 YYYY-MM-DD（给定=仅该期；缺省=全史）}
@@ -71,6 +72,7 @@ functions:
     cn: 单基金最新报告期持仓截面
     kind: raw
     layer: L0
+    coverage_start: {date: null, note: "最新截面：按基金取各自最新报告期，无单一历史窗口语义"}
     params:
       - {name: sym, type: string, required: true, desc: 6 位基金代码（也收带后缀写法）}
     ranges:
@@ -102,6 +104,7 @@ functions:
     cn: 单基金报告期目录
     kind: raw
     layer: L0
+    coverage_start: {date: "2017-03-31", note: "报告期目录（全宇宙深挖实测最早桶 2017-03-31 起，随披露滚动新增）"}
     params:
       - {name: sym, type: string, required: true, desc: 6 位基金代码（也收带后缀写法）}
     returns:

@@ -1269,6 +1269,8 @@ class EstimatesNS(_Ns):
     - 可用性：仅 A 股（券商研报卖方口径）
     - year_mark A=实际值 E=预测值；YEAR1..YEAR4 为预测年份序列
     - 研报行含标题/机构/作者/行业/报告链接；研报正文不在接口范围
+    - 跨市场路由：本域仅 A 股（无目标价字段，A 股目标价源侧无）；港股一致预期与分券商预测走 cli.intl.query_profit_forecast / query_profit_forecast_detail（港股专用，含目标价/目标价币种）；美股无卖方一致预期/评级/目标价源
+    - 业绩预告/快报/披露日程见 cli.forecast（disc.events 域，仅 A 股）；预告/快报 ≠ 管理层业绩指引，目录无结构化 guidance 面
     """
 
     def query_forecast(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
@@ -1396,6 +1398,8 @@ class ForecastNS(_Ns):
 
     域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
     - 可用性：仅 A 股（交易所业绩预告/快报披露）
+    - 业绩预告/快报为交易所披露文件的结构化直采，**不等于管理层业绩指引**；目录无结构化 guidance 字段（管理层指引/兑现率无源）
+    - PIT 披露日配方（仅 A 股）：取 forecast.disclosure_rows(sym) → report_date 对齐 statements quarter 期次键 YYYY-Qn ↔ 季末日（03-31/06-30/09-30/12-31）→ 只留 actual_publish_date ≤ 评估日；预约日 latest_appoint_date 是计划不可当披露日；不解决源侧 vintage（更正版本链无源）
     - 预告为区间（下限/上限）；快报为披露的近似单值——两者在报告期正式报表发布前使用
     - 未披露的数值字段为 null（不补 0）——0 是合法预测值，补 0 会把「未披露」 伪装成「预测为零」（如扣非上下限仅在原文披露时给值）
     - 脚本原生 np_amp_* / rev_amp_* / np_yoy / rev_yoy / roe 为百分数；SDK 已换算为 小数并守护范围；_units="native"/_raw=True 取脚本原值
@@ -1713,6 +1717,7 @@ class FxNS(_Ns):
     - 中间价（央行授权外汇交易中心发布）与中行牌价（汇买价/钞买价）是两个口径： middle=中间价，buy=中行汇买价，cash_buy=中行钞买价，勿混用
     - 在库币种由 fx.list 枚举（2026-11-23 实测 16 个：美元/欧元/日元/港币/英镑/澳元/ 加元/新加坡元/瑞士法郎/林吉特/泰铢/韩元/新西兰元/瑞典克朗/挪威克朗/丹麦克朗； 新台币与人民币不在库）；探测不到的币种不出现、不造 0
     - 中间价按交易日发布且缺失时前向填充（上游 common_fill_forward）；牌价仅在发布日写入 ——因此 buy 可能有缺口而 middle 连续
+    - **指标层月频提示**：$CR_HKD_LAST / $CR_USD_LAST 等指标码取月频参考值（实测最新 2026-11-30）； 估值日即期或日频序列请用本域 fx.rate / fx.history / fx.query_bars（日频）
     """
 
     def rate(self, ccy: str, _raw: bool = False) -> FxRateRow | dict[str, Any]:
@@ -2177,8 +2182,9 @@ class IntlNS(_Ns):
     域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
     - 客户端 market 参数须与标的注册市场一致：cn 客户端调港美股代码会 400 market mismatch（v1.1.0 起如实标注）
     - A股标的调用多返回空（对应数据集为港美股口径）
-    - 港股盈利预测 = 市场一致预期汇总（按财政年度；org_name/rating_name/ target_price 恒为空串/空值，不是分券商数据）；分券商明细 （证券商/评级/目标价/更新日期）走 query_profit_forecast_detail。数值为披露 原文口径不做换算，币种随披露主体（currency 字段=CNY/HKD/USD 等）：纯利=百万 披露币、每股盈利/每股派息=分或仙（如 00700 纯利 226795 = 2.27 千亿人民币、 00005 每股 167.1 美仙 = 1.671 美元），目标价为港元（2026-12-02 三币种实测）
+    - 港股盈利预测 = 市场一致预期汇总（按财政年度；8 列汇总行不含 org_name/rating_name/ target_price——这些字段只在分券商明细 query_profit_forecast_detail 存在）。数值为披露 原文口径不做换算，币种随披露主体（currency 字段=CNY/HKD/USD 等）：纯利=百万 披露币、每股盈利/每股派息=分或仙（如 00700 纯利 226795 = 2.27 千亿人民币、 00005 每股 167.1 美仙 = 1.671 美元），目标价为港元（2026-12-02 三币种实测）
     - issue_info 为美股发行快照（发行价/数量/日期），字段以披露源为准
+    - 卖方一致预期/评级/目标价仅港股（query_profit_forecast* 与 query_org_rating）；美股无卖方一致预期/评级/目标价源（美股披露走 SEC 申报清单与 13F）
     - SEC 申报（2026-12 新增）覆盖边界：来自 EDGAR 全市场日窗发现链，自 2026-07-31 起累积，**不是历史申报全量**；发现面 18 类（内部人 3/4/5 与 DEF 14A / SC 13G 代理类不在面内，见 filing_forms）；PDF 层约 9.6% 行有 PDF_OSS_URL，缺失不阻塞行； url 由 cik+accession+primary_document 拼出，缺料时为空串
     - 美股 universe 两清单（2026-12 新增）=周更单文档快照直读（退市池 ≈22,717 只 / ETF 现役 ≈4,702 只，行序=symbol 升序上游原生序）；不做 offset 分页（SDK 单次 帽 500，全量游标用 prefix 逐段 A/B/…）；早退扫描+TTL 结果缓存，快照周更下 ≤12h 陈旧无业务风险；list_date 缺失原样空串不伪造；退市票 ticker 可能与 现役池复用（GE/FITB 同现两池），活跃态判定以 usall 为准
     """
@@ -2955,6 +2961,7 @@ class MacroNS(_Ns):
 
     域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
     - 可用性：中国内地宏观口径
+    - 汇率类指标码 $CR_HKD_LAST / $CR_USD_LAST 为月频（不是估值日即期）；日频/即期请用 cli.fx.rate / fx.history / fx.query_bars
     - 宏观数值为上游原生口径不做换算：$CPI 等价格指数=点（上年同期=100，实测 100.9）， $GDP/$M2 等流量存量=元（asof 实测 $GDP 107107120000000 ≈ 107.1 万亿元）；使用时 按指标含义解读，勿套用全库小数比率口径
     - bond_curve 返回小数口径收益率（10年 0.0168 = 1.68%，2026-11 实测）；曲线名/期限 须与服务端披露名一致
     - query.series 与 spots 按期降序（最新在前），期点格式如 "2026:M09"/"2026:Q3"； 指标码大小写与 $ 前缀可省（"cpi" 等价 "$CPI"）
@@ -3766,6 +3773,7 @@ class ReserveNS(_Ns):
 
     域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
     - 可用性：中国内地宏观口径
+    - 汇率类指标码 $CR_HKD_LAST / $CR_USD_LAST 为月频（不是估值日即期）；日频/即期请用 cli.fx.rate / fx.history / fx.query_bars
     - 宏观数值为上游原生口径不做换算：$CPI 等价格指数=点（上年同期=100，实测 100.9）， $GDP/$M2 等流量存量=元（asof 实测 $GDP 107107120000000 ≈ 107.1 万亿元）；使用时 按指标含义解读，勿套用全库小数比率口径
     - bond_curve 返回小数口径收益率（10年 0.0168 = 1.68%，2026-11 实测）；曲线名/期限 须与服务端披露名一致
     - query.series 与 spots 按期降序（最新在前），期点格式如 "2026:M09"/"2026:Q3"； 指标码大小写与 $ 前缀可省（"cpi" 等价 "$CPI"）

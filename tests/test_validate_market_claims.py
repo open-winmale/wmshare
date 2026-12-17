@@ -156,22 +156,20 @@ def test_strict_exit_code(tmp_path):
 
 # ---- 真实仓文件：已修项不得回归 + 判据不得放松 ----
 
-def test_real_repo_catches_known_gaps():
-    """锁定 2026-12-16 收窄批后的状态。
+def test_real_repo_has_no_market_claim_gaps():
+    """真实仓声明-能力一致性清零（2026-12-17 收尾）。
 
-    已修（不得重现）：`buyback.snapshot` 港股误导描述、`market.macro` 中国内地口径
-    声明三市场、`disc.notice` 声明含 us 但无美股公告库。
-    存量未修：`rptdom.ops`/`rptdom.coverage` 的「A 股年报」与 hk/us 声明冲突
-    （财报提取面，本期不处理）。
+    已修（不得回归）：`buyback.snapshot` 港股误导描述、`market.macro` 中国内地口径
+    声明三市场、`disc.notice` 声明含 us 但无美股公告库、`rptdom.*` 12 函数
+    （现函数级 `[cn]`）、`notice` 三个 A 股专用工具面。
     """
     mod = _load()
     res = mod.collect(mod.DEFAULT_DOMAINS)
     found = {f.get("function") or f.get("domain") for f in res["findings"]}
-    # 已修项不得回归
     assert "buyback.snapshot" not in found, "buyback 港股误导描述回归"
     assert "market.macro" not in found, "macro 中国内地口径声明三市场回归"
     assert not any("notice." in (f.get("function") or "") for f in res["findings"]), \
         "disc.notice 声明含 us 的错配回归"
-    # 存量未修项应仍被捕获（判据放松会让它们消失）
-    assert "rptdom.ops" in found or "rptdom.coverage" in found
-    assert res["errors"] <= 4, f"误报过多（{res['errors']}），判据需收紧"
+    assert not any("rptdom." in (f.get("function") or "") for f in res["findings"]), \
+        "rptdom 函数级 [cn] 声明回归"
+    assert res["errors"] == 0, f"声明-能力仍有错配：{res['findings']}"

@@ -8,7 +8,7 @@
 
 **个人投资者的首选数据接入方案**——不用自建数据管线、不必另购机构终端，一个 SDK 拿全 A股/港股/美股：
 
-- **数据覆盖全**：40 个数据域 · 484 个底层函数 · 3056 个指标代码（SDK 内置目录全量，含内部保留码；开放平台对外公开目录以 open.winmale.com 当前快照为准），K线/分时/资金流/财报/股东/龙虎榜/两融/转债/ETF/宏观/港美股全覆盖
+- **数据覆盖全**：40 个数据域 · 484 个底层函数 · 3056 个指标代码（SDK 内置目录全量，含内部保留码；开放平台对外公开目录以 open.winmale.com 当前快照为准）；A 股深度覆盖（行情/资金/两融/龙虎榜/股东/转债/期货/宏观）+ 港股美股披露与行情（分层见下表）
 - **结构化完整**：口径统一、单位可校验（率=小数、额=元、量=股），AI 与人都能直接引用
 - **指标预计算**：估值分位、多窗口均值、行业相对位服务端算好直出，省去自算与昂贵的企业级数据源
 - **免费可用**：不注册也能 `wmshare.Client.from_env()` 免注册取真实数据；免费版可用，基础版 ¥8.88/月、专业版 ¥12.88/月起
@@ -86,15 +86,15 @@
 
 | 数据类别 | 市场 | 包含什么 | 开放平台文档 |
 |---|---|---|---|
-| **财务数据** | cn / hk / us | 三大报表 + 主要指标（季度粒度、披露原币）、财报附注与会计政策（cn）、审计意见、分红历史与 TTM 股息率、派息率、**11 个质量筛选器**、收息排行与诊断、分红日历、每日估值、经营分部、业绩预告/快报与披露节奏 | [statements.balance](https://open.winmale.com/sdk-api/statements/balance) · [dividend.history](https://open.winmale.com/sdk-api/dividend/history) · [valuation.daily_basic](https://open.winmale.com/sdk-api/valuation/daily_basic) |
-| **股本股东** | cn | 十大股东与户数、股本结构、股权质押（明细+比例+行业分布）、解禁与回购、机构持股（占比/沪港通/国家队）、高管名册与增减持、公司投资（募投项目/长期股权投资/委托理财/证券投资）、并购重组/关联交易/担保/诉讼处罚、融资事件 | [equity.query_holder10](https://open.winmale.com/sdk-api/equity/query_holder10) · [equity.query_hgt](https://open.winmale.com/sdk-api/equity/query_hgt) · [equity.query_raise_projects](https://open.winmale.com/sdk-api/equity/query_raise_projects) |
-| **A股数据** | cn | 日/周/月 K（三种复权，深至 1991）、1 分钟分时与历史分时、快照与盘中、条件选股、涨跌全景、资金流、**杠杆率**、两融、龙虎榜、大宗交易、股东增减持、涨跌停/炸板榜、板块与概念、交易日历、公司档案与代码表 | [kline.bars](https://open.winmale.com/sdk-api/kline/bars) · [margin.leverage](https://open.winmale.com/sdk-api/margin/leverage) · [stocks.list](https://open.winmale.com/sdk-api/stocks/list) |
-| **公告与研报** | cn / hk / us | 公告检索与 PDF 全文解析、披露文件与财报原文、机构盈利预测与评级、研报、公告交易信号（回购/减持）、新闻联播/互动易/7×24 快讯（元数据行） | [notice.find](https://open.winmale.com/sdk-api/notice/find) · [pdf_doc.read_markdown](https://open.winmale.com/sdk-api/pdf_doc/read_markdown) · [estimates.query_forecast](https://open.winmale.com/sdk-api/estimates/query_forecast) |
+| **财务数据** | cn / hk / us（附注/估值/分部等仅 cn） | 三大报表 + 主要指标（季度粒度、披露原币；CN 三表含币种/公告日 meta 行）、分红历史与 TTM 股息率、派息率；财报附注与会计政策、审计意见、每日估值、经营分部、业绩预告/快报与披露节奏、**11 个质量筛选器**、收息排行与诊断、分红日历（后四项仅 cn） | [statements.balance](https://open.winmale.com/sdk-api/statements/balance) · [dividend.history](https://open.winmale.com/sdk-api/dividend/history) · [valuation.daily_basic](https://open.winmale.com/sdk-api/valuation/daily_basic) |
+| **股本股东** | cn（高管名册 cn/hk/us） | 十大股东与户数、股本结构、股权质押（明细+比例+行业分布）、解禁与回购、机构持股（占比/沪港通/国家队）、高管名册（三地：HK 董事及最高行政人员、US SEC 口径；增减持仅 A 股）、公司投资（募投项目/长期股权投资/委托理财/证券投资）、并购重组/关联交易/担保/诉讼处罚、融资事件 | [equity.query_holder10](https://open.winmale.com/sdk-api/equity/query_holder10) · [equity.query_hgt](https://open.winmale.com/sdk-api/equity/query_hgt) · [equity.query_raise_projects](https://open.winmale.com/sdk-api/equity/query_raise_projects) |
+| **A股数据** | cn | 日/周/月 K（三种复权，覆盖起点见接口页）、1 分钟分时与历史分时、快照与盘中、条件选股、涨跌全景、资金流、**杠杆率**、两融、龙虎榜、大宗交易、股东增减持、涨跌停/炸板榜、板块与概念、交易日历、公司档案与代码表 | [kline.bars](https://open.winmale.com/sdk-api/kline/bars) · [margin.leverage](https://open.winmale.com/sdk-api/margin/leverage) · [stocks.list](https://open.winmale.com/sdk-api/stocks/list) |
+| **公告与研报** | cn / hk（公告）；预测仅 A 股 | 公告检索（cn/hk）与 PDF 全文解析（cn）、披露文件与财报原文（cn）、机构盈利预测与评级（A 股；港股专用预测走 intl）、研报（cn）、公告交易信号（回购/减持）、新闻联播/互动易/7×24 快讯（元数据行，cn）；美股 SEC 申报清单见「港股与美股」行 | [notice.find](https://open.winmale.com/sdk-api/notice/find) · [pdf_doc.read_markdown](https://open.winmale.com/sdk-api/pdf_doc/read_markdown) · [estimates.query_forecast](https://open.winmale.com/sdk-api/estimates/query_forecast) |
 | **指数与行业** | cn | 指数键目录、成分股与权重、**指数与申万一级行业估值趋势**（周频整体法 PE/PB，约 14 年，带 3/5/10 年分位）、成分日快照（前向 PIT）、申万行业比较（估值/份额/收益/效率/股息） | [index.trend](https://open.winmale.com/sdk-api/index/trend) · [sw.valuation](https://open.winmale.com/sdk-api/sw/valuation) |
 | **宏观** | cn / us | 宏观时序与 as-of、中债收益率曲线、官方储备（外汇/黄金）、人民币汇率（中间价 + 中行牌价）、行业情报名单/时序（家电产销/新势力交付/乘联会排行 4 族）、美国宏观精选 88 条序列 | [macro.query](https://open.winmale.com/sdk-api/macro/query) · [macro.intel_list](https://open.winmale.com/sdk-api/macro/intel_list) · [fx.rate](https://open.winmale.com/sdk-api/fx/rate) |
 | **ETF** | cn / hk / us | 场内 ETF 九视图（净值/溢价/份额/持仓/分红…）、ETF 日 K 与 1 分钟分时 | [etf.card](https://open.winmale.com/sdk-api/etf/card) · [etf.nav](https://open.winmale.com/sdk-api/etf/nav) |
 | **转债与衍生** | cn | 可转债全市场面板（快照+条款事件+盘中价+强赎计数+下修地板）、条款事件流、正股关联、独立日 K 与分时、日更事实包 → 成稿 → 出图；期货主力连续与仓单/持仓/结算；金融期权三所合约与 T 型截面；金交所现货 | [cbond.report](https://open.winmale.com/sdk-api/cbond/report) · [futures.bars](https://open.winmale.com/sdk-api/futures/bars) · [option.chain](https://open.winmale.com/sdk-api/option/chain) |
-| **港股与美股** | hk / us | 港股 CCASS 筹码、主要股东、机构评级、盈利预测、港美沽空、**美股 SEC 申报原文与 13F 机构持仓**、美股发行信息 | [intl.query_ccass](https://open.winmale.com/sdk-api/intl/query_ccass) · [intl.holdings13f_holdings](https://open.winmale.com/sdk-api/intl/holdings13f_holdings) |
+| **港股与美股** | hk / us | 港股 CCASS 筹码、主要股东、机构评级、盈利预测、港美沽空、**美股 SEC 申报清单与 13F 机构持仓**（清单含原文 url，非正文/XBRL）、美股发行信息、港股/美股高管名册（equity.query_executives） | [intl.query_ccass](https://open.winmale.com/sdk-api/intl/query_ccass) · [intl.holdings13f_holdings](https://open.winmale.com/sdk-api/intl/holdings13f_holdings) |
 
 ## 示例与截图
 

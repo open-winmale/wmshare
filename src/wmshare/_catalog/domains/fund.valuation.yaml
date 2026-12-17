@@ -47,6 +47,7 @@ functions:
     cn: 个股每日估值序列
     kind: computed
     layer: L0
+    coverage_start: {date: null, note: "无固定自然日起点：mv 族按 mv_days=1000 整票重算（起点约 2022-11，随物化滚动）；pe/pb/ps/pr ≤3y 引擎窗口；更早区间诚实缺行"}
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码}
       - {name: begin, type: string, required: false, desc: 'ISO 起日（含），""=开区间'}
@@ -96,6 +97,7 @@ functions:
     cn: 多票每日估值序列
     kind: computed
     layer: L0
+    coverage_start: {date: null, note: "无固定自然日起点：mv 族按 mv_days=1000 整票重算（起点约 2022-11，随物化滚动）；pe/pb/ps/pr ≤3y 引擎窗口；更早区间诚实缺行"}
     params:
       - {name: syms, type: array, required: true, desc: 标的清单 ARR（≥1）}
       - {name: begin, type: string, required: false, desc: 'ISO 起日（含），""=开区间'}

@@ -15,6 +15,8 @@ units:
 requires: {path: sys/forecast/init.xs, preloaded: false}
 notes:
   - 可用性：仅 A 股（交易所业绩预告/快报披露）
+  - 业绩预告/快报为交易所披露文件的结构化直采，**不等于管理层业绩指引**；目录无结构化 guidance 字段（管理层指引/兑现率无源）
+  - 'PIT 披露日配方（仅 A 股）：取 forecast.disclosure_rows(sym) → report_date 对齐 statements quarter 期次键 YYYY-Qn ↔ 季末日（03-31/06-30/09-30/12-31）→ 只留 actual_publish_date ≤ 评估日；预约日 latest_appoint_date 是计划不可当披露日；不解决源侧 vintage（更正版本链无源）'
   - 预告为区间（下限/上限）；快报为披露的近似单值——两者在报告期正式报表发布前使用
   - 未披露的数值字段为 null（不补 0）——0 是合法预测值，补 0 会把「未披露」
     伪装成「预测为零」（如扣非上下限仅在原文披露时给值）

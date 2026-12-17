@@ -97,13 +97,13 @@ metric_groups:
       - {code: '$EBITDA_TTM', cn: 息税折旧摊销前净利润TTM, range: [-1.0e+13, 1.0e+13]}
   - id: cashflow
     cn: 现金流
-    caliber: 现金流量表 TTM 聚合与比率（FCF=经营净额-资本开支；NCFO_NP=经营净额/净利润）
+    caliber: 现金流量表 TTM 聚合与比率（$FCF = 经营净额 NCFO − 购建长期资产 CLAR + **处置长期资产净回款 DLAL**：含处置回款非可持续 FCF；上游未拆 FCFF/FCFE；NCFO_NP=经营净额/净利润）
     depends_on: [fund.statements]
     unit: 元 / 小数
     metrics:
       - {code: '$NCFO_TTM_LAST', cn: 经营活动现金流净额TTM, range: [-1.0e+13, 1.0e+13]}
       - {code: '$NCFO_NP', cn: 经营现金流量净额对净利润比率, range: [-100, 100]}
-      - {code: '$FCF_TTM', cn: 自由现金流量TTM, range: [-1.0e+13, 1.0e+13]}
+      - {code: '$FCF_TTM', cn: 自由现金流量TTM, range: [-1.0e+13, 1.0e+13], note: '上游口径 $FCF = 经营净额 NCFO − 购建长期资产 CLAR + 处置长期资产净回款 DLAL（含处置回款，非可持续自由现金流）；上游未拆 FCFF/FCFE，勿直接当 DCF 自由现金流；$FCF_TTM 继承同口径'}
       - {code: '$NROE', cn: 净资产现金收益率, range: [-100, 100]}
       - {code: '$NCFI_TTM', cn: 投资活动现金流净额TTM, range: [-1.0e+13, 1.0e+13]}
       - {code: '$NCFF_TTM', cn: 筹资活动现金流净额TTM, range: [-1.0e+13, 1.0e+13]}

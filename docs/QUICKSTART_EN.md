@@ -99,7 +99,8 @@ shares**. Upstream quirks (lot counts, percent-as-number) are normalized; `_raw=
 ## Daily K-line depth
 
 Individual stocks and ETFs have daily bars since their first listing day
-(earliest 1991); a single range query is capped at 5 years, 500 bars per call
+(earliest date per each interface's `coverage_start` in the API docs); a single
+range query is capped at 5 years, 500 bars per call
 by default (`Client(max_limit=...)` to adjust).
 
 ## Use it from AI agents

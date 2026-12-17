@@ -127,7 +127,10 @@ cat.symbols_search("锦波生物")                            # 代码/名称/�
 | 最近/下个月谁分红 / 除息日历 | `cli.dividend.calendar("2026-11-01", "2026-11-30", codes=[...])`（窗口内任一日期命中即返回） |
 | 这票拿 N 年总收益多少 / 股息贡献 vs 价格贡献 | `cli.dividend.decomp(["600900"], years=10)`（≤10 票批量；差值口径 hfq−nr；**首次查某票有冷物化尖刺 ~20 万 EC，复查即热**） |
 | 公告 / 有无回购 | `cli.notice.list(sym, window="3m")` / `cli.notice.has_buyback(sym, "6m")` |
-| 业绩预告 | `cli.forecast.yjyg_latest(sym)` |
+| 美股 SEC 申报清单 / 13F | `cli.intl.query_filings("AAPL")` / `cli.intl.holdings13f_holders("AAPL")`（清单+原文 url；不是正文/XBRL；自 2026-07-31 起累积） |
+| 业绩预告 | `cli.forecast.yjyg_latest(sym)`（仅 A 股；预告/快报 ≠ 管理层指引） |
+| 盈利预测 | A 股 `cli.estimates.query_forecast(sym)`（无目标价字段）；港股 `cli.intl.query_profit_forecast(sym)`（分券商含目标价走 `query_profit_forecast_detail`）；美股无卖方预测源 |
+| 高管名册（三地） | `cli.equity.query_executives(sym)`（cn/hk/us；增减持 `query_exec_change*` 仅 A 股） |
 | 公司档案 | `cli.info.profile(sym)` |
 | 可转债双低榜 / 强赎下修观测 | `cli.cbond.daily()`（全市场面板一次取数 → 三层口径 + 三道闸 + 状态机 + 事件日历，返回带 `sources` 的事实包）；只要原始面板用 `cli.cbond.board()` |
 | 可转债图文成稿 / 出图 | `cli.cbond.article(payload, date="20261107")` / `cli.cbond.figures(payload, "/tmp/cb", date="20261107")`（后者需 `pip install "wmshare[figures]"`） |

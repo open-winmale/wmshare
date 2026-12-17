@@ -179,10 +179,10 @@ def _is_route_method(owner: type, name: str, func: Callable[..., Any]) -> bool:
 
 
 #: intl 域里参数形态装不进 ``wmshare_intl`` 方法签名的方法 → 推荐到通用网关。
-#: （美股披露面：SEC 申报 3 + 13F 3；见 ``_recommended_tool`` 内的理由）
+#: （美股披露面未接入 wmshare_intl 的 4 面：见 ``_recommended_tool`` 内的理由）
 _INTL_GENERIC_CALL_METHODS = frozenset({
-    "query_filings", "query_filings_recent", "filing_forms",
-    "holdings13f_roster", "holdings13f_holdings", "holdings13f_holders",
+    "query_filings_recent", "filing_forms",
+    "holdings13f_roster", "holdings13f_holdings",
 })
 
 

@@ -53,6 +53,7 @@ functions:
     cn: 提取口径：科目×期次透视（非认证三大报表）
     kind: raw
     layer: L0
+    markets: [cn]
     when_to_use:
       - "年报深研：三表科目 × 期次宽表（提取口径）"
       - "合并 vs 母公司逐科目对比底表"
@@ -82,6 +83,7 @@ functions:
     cn: 报表可用年报（Q4 档，降序）
     kind: raw
     layer: L0
+    markets: [cn]
     params:
       - {name: sym, type: string, required: true}
       - {name: domain, type: string, required: true,
@@ -93,6 +95,7 @@ functions:
     cn: 报表可用期间全集（SAS 串含采样后缀，新→旧）
     kind: raw
     layer: L0
+    markets: [cn]
     params:
       - {name: sym, type: string, required: true}
       - {name: domain, type: string, required: true,
@@ -113,6 +116,7 @@ functions:
     cn: 合并 vs 母公司报表比较
     kind: computed
     layer: L0
+    markets: [cn]
     params:
       - {name: sym, type: string, required: true}
       - {name: domain, type: string, required: true,
@@ -145,6 +149,7 @@ functions:
     cn: 提取口径：目录树视图（树序 + 比率/占比行；非认证三大报表）
     kind: raw
     layer: L0
+    markets: [cn]
     when_to_use:
       - "深研页目录树展示与核对"
       - "比率/占比派生行的成树输出"
@@ -187,6 +192,7 @@ functions:
     cn: 审计意见（Q4 年轴）
     kind: raw
     layer: L0
+    markets: [cn]
     params:
       - {name: sym, type: string, required: true}
     returns: {desc: 'MAP · {年份: 审计意见}'}
@@ -196,6 +202,7 @@ functions:
     cn: 附注角标（提取原文口径）
     kind: raw
     layer: L0
+    markets: [cn]
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码（附注提取库仅覆盖 A 股）}
     returns: {desc: 'MAP · {科目目录码: {cn, periods[报告期降序]}}（各提取车道并集）'}
@@ -208,6 +215,7 @@ functions:
     cn: 附注明细（提取原文卡）
     kind: raw
     layer: L0
+    markets: [cn]
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码}
       - {name: code, type: string, required: true, desc: 科目目录码（如 MFNS/IO/PPE，53 码见附注目录；不认中文名——中文名匹配走 cli.statements.notes 组合面）}
@@ -235,6 +243,7 @@ functions:
     cn: 报表行值（提取车道重建，非认证三表）
     kind: raw
     layer: L0
+    markets: [cn]
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码}
       - {name: period, type: string, required: true, desc: 报告期 YYYY-MM-DD（年报档）}
@@ -269,6 +278,7 @@ functions:
     cn: 经营域目录（年报经营数据入册面）
     kind: raw
     layer: L0
+    markets: [cn]
     params: []
     returns:
       desc: 'ARR · {id, cn, cols:[{k, cn, unit?}]}（每域一条）'
@@ -296,6 +306,7 @@ functions:
     cn: 经营域二维表卡（年报经营数据直出：产销/产能/储量/采购/客户等）
     kind: raw
     layer: L0
+    markets: [cn]
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码（A 股年报经营数据提取库）}
       - {name: domain, type: string, required: true, desc: 域名（本域目录函数枚举；如 ops.production_sales / ops.reserves / ops.procurement_structure / notes.top5_customers——仅白名单域，fin.* 与未知域拒绝）}
@@ -354,6 +365,7 @@ functions:
     cn: 单票数据覆盖体检（26 域×期次：先体检后点查）
     kind: raw
     layer: L0
+    markets: [cn]
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码（A 股年报经营数据提取库）}
     returns:

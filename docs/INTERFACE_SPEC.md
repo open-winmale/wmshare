@@ -131,6 +131,8 @@
 | **组合 / 面板 / 诊断面**（`COMPOSITE_METHODS`） | 统一信封 `{"ok": bool, "as_of": str, "data": Any, "meta": dict}`（失败时 `data={}`）；MCP 线协议同形对齐 `{"ok", "as_of", "meta", "links", "data"?, "error"?}` | `ok=True` 配空容器 + `meta` 说明，或缓存冷态显式 `MEMO_MISS` | 不受 `_fields` 投影裁剪 |
 | **单实体快照 / 标量查询** | `dict` / 标量（`int`/`float`/`str`/`bool`） | `None`（绝不伪装成 `0` 或空壳 dict） | `_raw=True` 返回原始对象 |
 
+> **信封内载荷类型**：统一信封顶层恒为 dict（`ok/as_of/data/meta` 保持）；信封内**行表/长表**字段（`data`、`data.rows`、`data.series`、`data.points`、`data.deals`/`data.quotes` 等）统一为 `pandas.DataFrame`（`_out()` 收口）；结构化嵌套载荷（如评分 `score`、月度序列 `monthly`、事件/持仓明细对象）维持 `dict`/`list[dict]`，但必须在 docstring/API 文档明示类型，不得让调用方猜。
+
 #### 空值、方向与 Schema 契约
 
 1. **空值语义铁律（`nil-not-zero`）**：源未披露、不适用、停牌缺失或上游脏极值（如比率 >100% 脏点）一律输出 `null`/`None`；`NaN`/`Inf` 在服务端序列化前用 `ISNAN` 归一为 `null`（防网关 BSON NaN 返回 200 空包）；**严禁补 `0` 伪装有效数据**。业务上合法全零的列（如未发生赎回的计数）须在审计台账中逐个登记。

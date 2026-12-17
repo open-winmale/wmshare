@@ -211,7 +211,7 @@ functions:
             - {name: pforg_type, type: string, cn: 机构类型}
             - {name: company_num, type: int, cn: 涉及公司家数, optional: true}
             - {name: deal_num, type: int, cn: 交易笔数, optional: true}
-            - {name: pledge_num, type: int, cn: 质押笔数, optional: true}
+            - {name: pledge_num, type: int, cn: 质押数量（源单位待核，原标签「笔数」与实测 1e8~1e9 量级不符）, optional: true}
             - {name: warning1_rate, type: float64, cn: 一档预警占比, optional: true}
             - {name: warning2_rate, type: float64, cn: 二档预警占比, optional: true}
             - {name: warning3_rate, type: float64, cn: 三档预警占比, optional: true}
@@ -317,6 +317,9 @@ functions:
       price: [0, 1.0e+5]
       a20_pct: [-100, 1.0e+4]
       b20_pct: [-100, 1.0e+4]
+      current_free_wan: [0, 1.0e+9]  # 与 able_wan 同量纲（万股，解禁/流通股数量；2026-12-17 实测 max 2.72e4）
+      non_free_wan: [0, 1.0e+9]      # 解禁后仍受限（万股；实测 max 3.84e4）
+      holders: [0, 1.0e+6]           # 批内持有人数（实测 max 25）
   - name: equity.query_release_holders
     ranges: {shown: [0, 1.0e+6], total: [0, 1.0e+6]}  # 分页计数（2026-12-17 审计 2c-live）
     cn: 历史解禁股东（前 N 大）
@@ -364,7 +367,7 @@ functions:
     ranges: {price_cap: [0, 1.0e+06], price_lower: [0, 1.0e+06],
              amount_limit: [0, 1.0e+12], amount_lower: [0, 1.0e+12],
              num_cap: [0, 1.0e+12], num_lower: [0, 1.0e+12]}
-    notes: ['仅 A 股有方案面；港股标的返回空表（港股回购数据走 cli.equity.buyback_snapshot 的 exec_* 口径）']
+    notes: ['仅 A 股有方案面；港股标的返回空表（本域无港股回购数据源）']
     returns:
       desc: ARR · 回购方案行
       shape:
@@ -419,8 +422,9 @@ functions:
     notes:
       - 金额 ranges 为结构性宽界（上界=万亿，拦 ×1e6 以上数量级错位；A股无单票累计回购破千亿），
         待 live 分布实测后收紧
-      - CN 已实施口径=方案最新累计（近1年按更新日期近似）；HK 为明细逐日精确加总
-        （原币直加不换汇率）；注销式口径仅 CN（方案目的字段仅外部行情源提供）
+      - CN 已实施口径=方案最新累计（近1年按更新日期近似）；注销式口径仅 CN
+        （方案目的字段仅外部行情源提供）。当前目录声明仅 A 股（非 cn 调用返回空结果
+        + market_note；HK 回购能力未在本目录声明）
       - 依赖 sys/buyback 库（sys/init 预载）；窗口=滚动 365 天事件窗，命名 _1Y 对齐
         HAS_BUYBACK_*M 惯例，TTM 保留给财报报告期口径
   - {name: equity.query_reorg, cn: 并购重组, layer: L0, normalize_with: equity.fmt_reorg, units: {transfer_ratio: percent}, ranges: {transfer_ratio: [0, 1], deal_amount: [0, 1.0e+12]}}  # deal_amount 交易金额界（2026-12-17 审计 2c；巨型合并极值带 ≤1e12）

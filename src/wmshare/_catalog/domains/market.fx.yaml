@@ -22,6 +22,8 @@ notes:
     新台币与人民币不在库）；探测不到的币种不出现、不造 0'
   - '中间价按交易日发布且缺失时前向填充（上游 common_fill_forward）；牌价仅在发布日写入
     ——因此 buy 可能有缺口而 middle 连续'
+  - '**指标层月频提示**：$CR_HKD_LAST / $CR_USD_LAST 等指标码取月频参考值（实测最新 2026-11-30）；
+    估值日即期或日频序列请用本域 fx.rate / fx.history / fx.query_bars（日频）'
 functions:
   - name: fx.rate
     when_to_use:

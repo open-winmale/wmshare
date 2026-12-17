@@ -5,6 +5,7 @@ estimate_cost cached_eval 档、长表 ranges 运行时守护（2026-12-16）。
 """
 from __future__ import annotations
 
+import pandas as pd
 import pytest
 
 from wmshare.catalog import load
@@ -77,7 +78,11 @@ def test_daily_basic_registered_in_catalog():
 def test_daily_basic_default_all_fields_passthrough():
     c, s = make(dict(ENVELOPE))
     out = c.valuation.daily_basic("600519", begin="2026-01-01", end="2026-11-16")
-    assert out == ENVELOPE  # 信封直通，不二次包装
+    assert out["ok"] is True and out["as_of"] == "2026-11-16"
+    assert set(out) == {"ok", "as_of", "data", "meta"}  # 顶层信封不变
+    assert isinstance(out["data"], pd.DataFrame)  # 信封内长表统一 DataFrame
+    assert out["data"].to_dict("records") == ENVELOPE["data"]
+    assert out["meta"] == ENVELOPE["meta"]
     body = s.calls[-1]["json"]["xs_lines"]
     assert body[-1] == ('return valuation.daily_basic("600519", "2026-01-01", "2026-11-16", '
                         '["pe_ttm", "pb", "ps", "pr", "total_mv", "circ_mv", '
@@ -146,7 +151,8 @@ def test_daily_basic_long_row_in_bounds_passes():
     """界内值原样通过（ENVELOPE 的 21.4 / 2.69e12 均在声明界内）。"""
     c, _ = make(dict(ENVELOPE))
     out = c.valuation.daily_basic("600519", begin="2026-11-01", end="2026-11-16")
-    assert out == ENVELOPE
+    assert out["ok"] is True and isinstance(out["data"], pd.DataFrame)
+    assert out["data"].to_dict("records") == ENVELOPE["data"]
 
 
 def test_daily_basic_multi_long_row_out_of_bounds_raises():
@@ -162,7 +168,7 @@ def test_daily_basic_validate_false_skips_long_ranges():
     """validate=False 关闭守护（与扁平接口既有语义一致）：越界值放行。"""
     c, _ = make(_bad_envelope("pe_ttm", 999999.0), validate=False)
     out = c.valuation.daily_basic("600519", begin="2026-11-01", end="2026-11-16")
-    assert out["data"][0]["value"] == 999999.0
+    assert out["data"].iloc[0]["value"] == 999999.0
 
 
 def test_metric_history_style_rows_not_triggered():

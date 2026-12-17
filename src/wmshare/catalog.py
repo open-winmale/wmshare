@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -44,6 +45,16 @@ def is_internal_name(name: str) -> bool:
 #: 随包分发的全市场代码目录（companies.<market>.json，来自上游同步冻结）
 SYMBOLS_DIR = "symbols"
 SUPPORTED_SYMBOL_MARKETS = ("cn", "hk", "us")
+
+#: 美股类别股分隔符（BRK.B / BRK-B → 注册表下划线写法 BRK_B）。
+#: 放在 catalog 供查询侧与 client 归一复用同一规则（避免两套正则漂移）。
+_US_CLASS_SEP = re.compile(r"^(?P<base>[A-Z][A-Z0-9]*)[.\-](?P<cls>[A-Z])$")
+
+
+def us_class_alias(code: str) -> str | None:
+    """``BRK.B`` / ``BRK-B`` → ``BRK_B``；非类别股写法返回 None（不猜）。"""
+    m = _US_CLASS_SEP.match(str(code or "").strip().upper())
+    return f"{m.group('base')}_{m.group('cls')}" if m else None
 
 
 def _check_schema(doc: dict, filename: str) -> None:
@@ -528,8 +539,10 @@ class Catalog:
         ``merged_into``（同值，语义化别名）；未换码的标的两键都不出现。
         """
         code = code.strip()
+        # 美股类别股写法（BRK.B / BRK-B）对齐注册表下划线写法（BRK_B）；仅精确命中时生效
+        alias = us_class_alias(code) if str(market).lower() == "us" else None
         for row in self._symbols_market(market):
-            if row[0] == code:
+            if row[0] == code or (alias and row[0] == alias):
                 hit = {"market": market, "code": row[0], "name": row[1],
                        "pinyin": row[2], "abbr": row[3]}
                 return self._with_canonical(market, hit)
@@ -558,11 +571,14 @@ class Catalog:
         if not query:
             return []
         q = query.casefold()
+        # 美股类别股写法（BRK.B / BRK-B）按精确代码命中 BRK_B；
+        # 仅当该写法归一后可命中代码表才生效（不猜）
+        us_alias = us_class_alias(query) if str(market).lower() == "us" else None
         merges = self._symbol_merges(market)
         scored: list[tuple[int, dict]] = []
         for code, name, pinyin, abbr in self._symbols_market(market):
             name_cf = name.casefold()
-            if code == q:
+            if code == q or (us_alias and code == us_alias):
                 rank = 0
             elif code.startswith(q):
                 rank = 1

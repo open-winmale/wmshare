@@ -44,6 +44,15 @@ def test_symbol_miss_returns_none(cat):
     assert cat.symbol("cn", "999999") is None
 
 
+def test_symbol_us_class_alias_lookup(cat):
+    """美股类别股写法 BRK.B / BRK-B 归一命中 BRK_B；无法确认的写法不猜。"""
+    got = cat.symbol("us", "BRK.B")
+    assert got is not None and got["code"] == "BRK_B" and got["name"]
+    assert cat.symbol("us", "BRK-B")["code"] == "BRK_B"
+    assert cat.symbol("us", "BRK.A")["code"] == "BRK_A"
+    assert cat.symbol("us", "ZZZZ.B") is None
+
+
 # ---- 搜索 ----
 
 
@@ -109,6 +118,12 @@ def test_search_other_markets(cat):
 
 def test_search_limit(cat):
     assert len(cat.symbols_search("a", "us", limit=3)) <= 3
+
+
+def test_symbols_search_us_class_alias(cat):
+    hits = cat.symbols_search("BRK.B", "us")
+    assert hits and hits[0]["code"] == "BRK_B"
+    assert cat.symbols_search("ZZZZ.B", "us") == []
 
 
 # ---- 北交所换码 canonical（2026-12-09）----

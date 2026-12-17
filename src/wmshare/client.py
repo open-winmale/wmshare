@@ -47,7 +47,7 @@ from wmshare._cost_models import (  # noqa: F401
 from wmshare._credentials import DEFAULT_CREDENTIAL_PATH, read_credentials_file
 from wmshare._endpoints import validate_base_url
 from wmshare._stmt_xs import cn_index_code, infer_market
-from wmshare.catalog import Catalog, load
+from wmshare.catalog import Catalog, load, us_class_alias
 from wmshare.errors import (
     APPID_GUIDANCE,
     QUOTA_CODES,
@@ -106,7 +106,6 @@ _US_PREFIX = re.compile(r"^us\.", re.IGNORECASE)
 # （SYMBOL_TYPE_MACRO），跳过 SETCURSOR，指标脚本里的 symbol 变量因此未绑定——
 # _LAST 族 500、分位族静默返 0（2026-10-30 实测 AAPL.O；AAPL 正常）。
 _US_EXCH_SUFFIX = re.compile(r"^(?P<base>[A-Z][A-Z0-9]*)[.\-](?:O|N|A|K|P|OQ|NQ|US)$")
-_US_CLASS_SEP = re.compile(r"^(?P<base>[A-Z][A-Z0-9]*)[.\-](?P<cls>[A-Z])$")
 
 # 指数别名 → 市场：SDK 不携带完整 index_alias 表（服务端负责键归一），只保留
 # 港/美指数的少量别名，避免 HSI / SPX 这类字母码被「非纯数字 → us」误判。
@@ -139,11 +138,9 @@ def _normalize_us(s: str, catalog: "Catalog | None") -> str:
     if not universe or s in universe:
         return s
     # 类别股优先：BRK.B / BRK-B → BRK_B（注册表用下划线分类别）
-    m = _US_CLASS_SEP.match(s)
-    if m:
-        candidate = f"{m.group('base')}_{m.group('cls')}"
-        if candidate in universe:
-            return candidate
+    candidate = us_class_alias(s)
+    if candidate and candidate in universe:
+        return candidate
     # 交易所后缀：AAPL.O / AAPL.N → AAPL
     m = _US_EXCH_SUFFIX.match(s)
     if m and m.group("base") in universe:
@@ -187,6 +184,41 @@ def normalize_symbol(symbol: str, *, market: str | None = None,
     if mkt == "us" or is_us_explicit:
         s = _normalize_us(s, catalog)
     return s
+
+
+def infer_symbol_market(symbol: str, *, default: str = "cn") -> str:
+    """按标的形态推断市场（MCP / 公司档案等未显式传 market 时路由用）。
+
+    规则与 ``Client._resolve_call_market`` 的形态推断一致：显式前后缀/指数别名
+    > 6 位 cn / 5 位 hk / 字母 ticker us；index./industry. 与非 ASCII 中文名回落
+    ``default``。不归一代码本身（归一由 ``normalize_symbol`` 负责）。
+    """
+    raw = str(symbol or "").strip()
+    if not raw:
+        return default
+    low = raw.lower()
+    if low in _HK_INDEX_ALIASES:
+        return "hk"
+    if low in _US_INDEX_ALIASES:
+        return "us"
+    if cn_index_code(raw):
+        return "cn"
+    if _HK_PREFIX.match(raw) or _HK_SUFFIX.search(raw):
+        return "hk"
+    if _US_PREFIX.match(raw):
+        return "us"
+    if _SYM_PREFIX.match(raw) or _SYM_SUFFIX.search(raw):
+        return "cn"
+    s = _SYM_SUFFIX.sub("", _SYM_PREFIX.sub("", raw)).upper()
+    if s.isdigit() and len(s) in (5, 6):
+        return "hk" if len(s) == 5 else "cn"
+    if not s.isdigit():
+        if low.startswith(("index.", "industry.")) or low.endswith(".index"):
+            return default
+        if not s.isascii():
+            return default
+        return "us"
+    return default
 
 
 @dataclass

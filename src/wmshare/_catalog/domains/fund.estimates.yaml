@@ -18,6 +18,8 @@ notes:
   - 可用性：仅 A 股（券商研报卖方口径）
   - 'year_mark A=实际值 E=预测值；YEAR1..YEAR4 为预测年份序列'
   - '研报行含标题/机构/作者/行业/报告链接；研报正文不在接口范围'
+  - '跨市场路由：本域仅 A 股（无目标价字段，A 股目标价源侧无）；港股一致预期与分券商预测走 cli.intl.query_profit_forecast / query_profit_forecast_detail（港股专用，含目标价/目标价币种）；美股无卖方一致预期/评级/目标价源'
+  - '业绩预告/快报/披露日程见 cli.forecast（disc.events 域，仅 A 股）；预告/快报 ≠ 管理层业绩指引，目录无结构化 guidance 面'
 functions:
   - name: estimates.query_forecast
     when_to_use:

@@ -80,6 +80,7 @@ functions:
     cn: 重大事件清单
     kind: raw
     layer: L0
+    markets: [cn]
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码}
       - {name: limit, type: int, required: false, desc: 根数，缺省 200，1~500（服务端下推截断）}
@@ -235,8 +236,8 @@ functions:
   - {name: notice.signal_has_category, cn: 窗口内是否有指定类别, kind: computed, layer: L1}
   - {name: notice.signal_no_reduction, cn: 窗口内是否无减持, kind: computed, layer: L1}
   - {name: notice.signal_evidence, cn: 信号证据（规范化）, kind: computed, layer: L1}
-  - {name: notice.query_symbols_on_date, cn: 指定日期出现公告的代码列表, kind: raw, layer: L1}
-  - {name: notice.query_stats_recent, cn: 近期公告类别计数, kind: raw, layer: L1}
+  - {name: notice.query_symbols_on_date, cn: 指定日期出现公告的代码列表, kind: raw, layer: L1, markets: [cn]}
+  - {name: notice.query_stats_recent, cn: 近期公告类别计数, kind: raw, layer: L1, markets: [cn]}
   - name: notice.type_keys
     when_to_use:
       - "公告类目键列表"

@@ -190,7 +190,8 @@ def test_daily_basic_sorts_long_table_ascending():
     cli = make_client({"valuation.daily_basic": {
         "ok": True, "as_of": "2026-11-13", "data": rows, "meta": {}}})
     env = cli.valuation.daily_basic("600519")
-    got = [(r["date"], r["field"]) for r in env["data"]]
+    assert hasattr(env["data"], "to_dict")
+    got = [(r["date"], r["field"]) for r in env["data"].to_dict("records")]
     assert got == sorted(got), got
 
 
@@ -214,7 +215,8 @@ def test_daily_basic_multi_sorts_symbol_date_field():
         "ok": True, "as_of": "2026-11-13", "data": rows, "meta": {}}})
     env = cli.valuation.daily_basic_multi(["600519", "000001"],
                                           begin="2026-11-01", end="2026-11-20")
-    got = [(r["symbol"], r["date"], r["field"]) for r in env["data"]]
+    assert hasattr(env["data"], "to_dict")
+    got = [(r["symbol"], r["date"], r["field"]) for r in env["data"].to_dict("records")]
     assert got == sorted(got), got
 
 
@@ -233,7 +235,7 @@ def test_daily_basic_pe_matches_indicator():
         "$PE_TTM_LAST": 21.3,
     })
     env = cli.valuation.daily_basic("600519", fields="pe_ttm")
-    rows = [r for r in env["data"] if r["field"] == "pe_ttm"]
+    rows = [r for r in env["data"].to_dict("records") if r["field"] == "pe_ttm"]
     assert rows and math.isclose(float(rows[0]["value"]),
                                  float(cli.indicator.get("600519", "$PE_TTM_LAST")),
                                  rel_tol=0.02)

@@ -15,6 +15,7 @@ units:
 requires: {path: sys/macro/init.xs, preloaded: true}
 notes:
   - 可用性：中国内地宏观口径
+  - '汇率类指标码 $CR_HKD_LAST / $CR_USD_LAST 为月频（不是估值日即期）；日频/即期请用 cli.fx.rate / fx.history / fx.query_bars'
   - '宏观数值为上游原生口径不做换算：$CPI 等价格指数=点（上年同期=100，实测 100.9），
     $GDP/$M2 等流量存量=元（asof 实测 $GDP 107107120000000 ≈ 107.1 万亿元）；使用时
     按指标含义解读，勿套用全库小数比率口径'

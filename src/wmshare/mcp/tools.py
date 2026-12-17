@@ -251,7 +251,12 @@ def symbols(
     """
     if not 1 <= int(limit) <= 50:
         raise ValueError("limit 只支持 1~50")
-    selected_market = _market(market or runtime.market)
+    if market:
+        selected_market = _market(market)
+    else:
+        from wmshare.client import infer_symbol_market
+        inf = infer_symbol_market(str(query), default=runtime.market)
+        selected_market = _market(inf if (str(runtime.market).lower() == "cn" and inf != "cn") else runtime.market)
     rows = wmshare.load().symbols_search(
         str(query), market=selected_market, limit=int(limit)
     )
@@ -362,8 +367,13 @@ def company(
         raise ValueError("years 只支持 1~10")
     if not 1 <= int(limit) <= 100:
         raise ValueError("limit 只支持 1~100")
-    selected_market = _market(market or runtime.market)
-    cli = runtime.client(market)
+    if market:
+        selected_market = _market(market)
+    else:
+        from wmshare.client import infer_symbol_market
+        inf = infer_symbol_market(str(symbol), default=runtime.market)
+        selected_market = _market(inf if (str(runtime.market).lower() == "cn" and inf != "cn") else runtime.market)
+    cli = runtime.client(selected_market)
     blocks: dict[str, Any] = {}
     if "profile" in include:
         blocks["profile"] = cli.info.profile(str(symbol))
@@ -470,8 +480,15 @@ def disclosures(
         raise ValueError("begin/end 目前只支持单票 notice 查询")
     if not 1 <= int(limit) <= 100:
         raise ValueError("limit 只支持 1~100")
-    selected_market = _market(market or runtime.market)
-    cli = runtime.client(market)
+    if market:
+        selected_market = _market(market)
+    elif symbol:
+        from wmshare.client import infer_symbol_market
+        inf = infer_symbol_market(str(symbol), default=runtime.market)
+        selected_market = _market(inf if (str(runtime.market).lower() == "cn" and inf != "cn") else runtime.market)
+    else:
+        selected_market = _market(runtime.market)
+    cli = runtime.client(selected_market)
     if kind == "notice":
         if symbol:
             if begin and end:
@@ -483,10 +500,13 @@ def disclosures(
         else:
             data = cli.notice.recent(window=window, keyword=keyword, limit=int(limit))
     elif kind == "filing":
-        if symbol:
-            data = cli.filings.list(str(symbol), limit=int(limit))
-        else:
+        if not symbol:
             raise ValueError("filing 查询需要 symbol")
+        if selected_market == "us":
+            # 美股定期/临时披露清单走 SEC 申报面（清单+原文 url；非正文/XBRL）
+            data = cli.intl.query_filings(str(symbol), limit=int(limit))
+        else:
+            data = cli.filings.list(str(symbol), limit=int(limit))
     elif kind == "forecast":
         if not symbol:
             raise ValueError("forecast 查询需要 symbol")
@@ -1099,27 +1119,20 @@ def intl(
     """Fetch HK/US disclosure-facing international facts through the selected market."""
     if action not in INTL_ACTIONS:
         raise ValueError(f"action 只支持 {'/'.join(INTL_ACTIONS)}")
-    # 与 SDK 同源市场推断：未显式传 market 时，先按标的形态推断（5位/00700.HK→hk、字母→us），
-    # 再回落 runtime.market，消除「SDK 自动推断成功而 MCP 报错」的分裂行为。
+    # 与 SDK 同源市场推断：未显式传 market 时，先按标的形态推断（5位/00700.HK→hk、
+    # 字母/BRK.B→us），再回落 runtime.market，消除「SDK 自动推断成功而 MCP 报错」的分裂行为。
     if market:
         selected_market = _market(market)
     else:
-        from wmshare.client import normalize_symbol
-        raw_s = str(symbol or "").strip()
-        norm_s = normalize_symbol(raw_s)
-        if raw_s.lower().startswith("hk.") or raw_s.upper().endswith(".HK") or (norm_s.isdigit() and len(norm_s) == 5):
-            selected_market = "hk"
-        elif raw_s.lower().startswith("us.") or (norm_s and not norm_s.isdigit() and norm_s.replace("_", "").isalnum()):
-            selected_market = "us"
-        else:
-            selected_market = _market(runtime.market)
+        from wmshare.client import infer_symbol_market
+        selected_market = _market(infer_symbol_market(str(symbol), default=runtime.market))
     if selected_market not in {"hk", "us"}:
         raise ValueError("intl API 只支持 market=hk/us；不要用 cn client")
     limit = _optional_limit(limit)
     cli = runtime.client(selected_market)
     fn = getattr(cli.intl, action)
     sig_kwargs: dict[str, Any] = {"symbol": str(symbol)}
-    if action != "issue_info":
+    if action not in ("issue_info", "holdings13f_holders"):
         sig_kwargs["limit"] = limit
     data = fn(**sig_kwargs)
     return success(runtime, data, output=output, max_rows=max_rows,

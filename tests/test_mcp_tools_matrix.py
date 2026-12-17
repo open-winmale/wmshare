@@ -258,6 +258,15 @@ def test_intl_rejects_cn_market(runtime):
         tools.intl(runtime, "query_ccass", "00700", market="cn")
 
 
+def test_intl_infers_us_from_class_alias(runtime):
+    """BRK.B 类别股写法应推断为 us 市场（不再落到「只支持 market=hk/us」）。"""
+    _ok(tools.intl(runtime, "query_ccass", "BRK.B"), action="query_ccass", market="us")
+
+
+def test_company_infers_us_from_class_alias(runtime):
+    _ok(tools.company(runtime, "BRK.B", include=["profile"]), market="us")
+
+
 # ---- statement / segments / dividend / estimates / corporate ----
 @pytest.mark.parametrize("action", list(STATEMENT_ACTIONS))
 def test_statement_every_action(runtime, action):
@@ -341,6 +350,12 @@ def test_basic_discovery_tools(runtime):
     _ok(tools.symbols(runtime, "贵州"))
     _ok(tools.history(runtime, "600519"))
     _ok(tools.metrics(runtime, "600519", ["$PE_TTM_LAST"]))
+
+
+def test_symbols_infers_us_from_class_alias(runtime):
+    result = tools.symbols(runtime, "BRK.B")
+    _ok(result, market="us")
+    assert result["data"][0]["code"] == "BRK_B"
 
 
 @pytest.mark.parametrize("tool,arguments", [

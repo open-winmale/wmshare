@@ -66,6 +66,7 @@ IntlAction = Literal[
     "query_ccass", "query_shareholders", "query_org_rating",
     "query_profit_forecast", "query_profit_forecast_detail", "query_sellshort",
     "query_hk_sellshort", "query_us_short_interest",
+    "query_filings", "holdings13f_holders",
     "issue_info",
 ]
 NoticeAction = Literal[
@@ -348,7 +349,9 @@ def build_server(
         """取公告、定期报告、业绩事件、分红历史或契约套利事件。
 
         示例：kind='notice', symbol='600519', window='3m'（近三个月公告）；
-        kind='filing'（定期报告清单）；kind='dividend', symbol='600519'（分红历史）。
+        kind='filing'（定期报告清单；美股 ticker 自动路由 intl.query_filings，
+        返回 SEC 申报清单+原文 url；A 股走 filings.list）；
+        kind='dividend', symbol='600519'（分红历史）。
         公告 PDF 正文结构化请用 wmshare_pdf。
         单票区间回看才是本工具；全市场公告流用 wmshare_notice(action='recent'/'on_date')，勿逐票循环。"""
         return tools.disclosures(rt, kind, symbol=symbol, market=market,
@@ -494,6 +497,8 @@ def build_server(
         示例：action='forecast', symbol='600519'（逐年 EPS/PE）；
         action='next_disclosure', symbol='600519'（下次披露日）；
         action='yjkb_latest'（最新业绩快报）。
+        仅 A 股（无目标价字段）；港股一致预期/分券商预测走 wmshare_intl(query_profit_forecast*)；
+        美股无卖方一致预期/评级/目标价源。
         多票批量走 wmshare_batch(function='estimates.query_forecast', symbols=[...])；勿逐票循环本工具。"""
         return tools.estimates(rt, action, symbol=symbol, market=market,
                                limit=limit, output=output, max_rows=max_rows)
@@ -791,7 +796,7 @@ def build_server(
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """取 CCASS、主要股东、评级、盈利预测、沽空或美股发行信息；market 必须 hk/us。"""
+        """取 CCASS、主要股东、评级、盈利预测、沽空、美股 SEC 申报清单/13F 或发行信息；market 必须 hk/us（可由标的形态推断）。"""
         return tools.intl(rt, action, symbol=symbol, market=market,
                           limit=limit, output=output, max_rows=max_rows)
 

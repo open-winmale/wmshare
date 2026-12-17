@@ -3,7 +3,7 @@
   "purpose": "单位口径审计的受跟踪摘要（.internal/UNIT_AUDIT.md 被 gitignore，不能作 CI 事实源）",
   "source": "tools/audit_units.py matrix",
   "generated_at": "2026-12-17",
-  "note": "更新本文件须同步 docs/LIMITS.md §6 与 docs/coverage.json（gen_coverage 从 §6 解析）；2026-12-17：分类器四误报根修（FIX-PERCENT 4→0/CONFLICT 1→0，判例转入 DECIMAL-RAW/RAW-NOTED）+ 720dd6d 解锁 5 面首次入矩阵 + ERR 25→0（OVERRIDES 定向填参）"
+  "note": "更新本文件须同步 docs/LIMITS.md §6 与 docs/coverage.json（gen_coverage 从 §6 解析）；2026-12-17：分类器四误报根修（FIX-PERCENT 4→0/CONFLICT 1→0，判例转入 DECIMAL-RAW/RAW-NOTED）+ 720dd6d 解锁 5 面首次入矩阵 + ERR 25→0（OVERRIDES 定向填参）；2026-12-17 尾批：审计缓存 args 校验修复（kwargs 变更自动重取）+ query_release_batches 换 001389/limit 60 清账（6 DECLARED-OK，4 个原始百分数字段走单位豁免）+ find_by_url/cbond.holders live 复核（上游 URL 反查失效 / 持有人档全空）"
  },
  "definition": {
   "undecided": "未定论 = RAW-NOTED + SAMPLE-NULL + NO-DATA（DECIMAL-RAW 已随量级界闭环机制清零；SCALAR/NIL 为形态判定非缺口）",
@@ -12,22 +12,22 @@
  },
  "counts": {
   "CONFLICT": 0,
-  "DECLARED-OK": 916,
+  "DECLARED-OK": 922,
   "FIX-PERCENT": 0,
-  "NO-DATA": 3,
+  "NO-DATA": 1,
   "OUT-OF-RANGE": 0,
   "RAW-NOTED": 2,
   "SAMPLE-NULL": 0,
   "SCALAR": 35,
-  "NIL": 6
+  "NIL": 7
  },
- "undecided_total": 5,
+ "undecided_total": 3,
  "derived": {
-  "interfaces_covered": 261,
-  "interfaces_note": "UNIT_AUDIT.md 的二级节数（261 个接口节 + 1 个汇总节）；2026-12-17 起 720dd6d 解锁的 5 面入矩阵",
+  "interfaces_covered": 260,
+  "interfaces_note": "UNIT_AUDIT.md 的接口节数（260 个接口节 + 1 个汇总节 = 261 个二级节）；2026-12-17 起 720dd6d 解锁的 5 面入矩阵",
   "wrong_decl": 0,
   "wrong_decl_note": "WRONG-DECL=0 是硬红线：已声明 percent 但原值已是小数会二次除 100",
-  "note_2026_12_17_2c": "2026-12-17 2c 清偿收敛：分类器量级界闭环（已声明 ranges 界内翻 DECLARED-OK）+ 标量形态分型（裸标量/布尔/字符串列表/nil 不再误记 NO-DATA）+ 定向重拍换真参 （70+ 面参数取自 api_pack_samples 已验证 kwargs）+ 三轮分域补界（guard 150→181）。未定论 789→5，全部逐项留账：pledge_num（笔数实测 1e9 量级，与语义差 6 个数量级，数据口径存疑待上游）、profit_total（1e4 量级万/元两说）、cbond.holders（上游无档）、pdf_doc.find_by_url（样例 URL 形态不符）、equity.query_release_batches（样例票无解禁）。SCALAR=标量/布尔面（D-2 锚点豁免类，无行形态可审）；NIL=单值面如实 nil。"
+  "note_2026_12_17_2c": "2026-12-17 2c 清偿收敛：分类器量级界闭环（已声明 ranges 界内翻 DECLARED-OK）+ 标量形态分型（裸标量/布尔/字符串列表/nil 不再误记 NO-DATA）+ 定向重拍换真参（70+ 面参数取自 api_pack_samples 已验证 kwargs）+ 三轮分域补界（guard 150→181）。2026-12-17 尾批：query_release_batches 换 001389/limit 60 清账 → 未定论 5→3（RAW-NOTED 2 [pledge_num 笔数 1e9 量级存疑、profit_total 万/元两说] + NO-DATA 1 [cbond.holders：prod/test 127119/113071/113050/123291 实测均空，上游未回补]）；pdf_doc.find_by_url 实拍对 find_by_key 返回的 source_url/oss_url 均 None（上游 URL 反查失效），按契约返回 nil 归 NIL 并记待上游修复。SCALAR=标量/布尔面（D-2 锚点豁免类，无行形态可审）；NIL=单值面如实 nil。"
  },
  "daily_basic_ranges_probe": {
   "status": "CALIBRATED",

@@ -117,6 +117,11 @@
 | vals 年份键=上游财年标签，**不可假定** | AAPL（9 月年结）键=财年结束年；MSFT（6 月年结）键=财年开始年（键 2025=FY 止 2026-06-30） |
 | 权威期锚三字段 | `reportDataType`（财年标签）+ `startDate`（财年始）+ `financialDate`（财年截止日月），均已 `kind: meta` 登记 |
 
+### 8.1b PIT 披露日过滤配方（仅 A 股；不解决源侧 vintage）
+
+三表按报告期回填、行内无披露时间戳，历史期会被上游修订改写（§1）；做回测/时点时点研究时，可用 A 股的 `cli.forecast.disclosure_rows(symbol)`（`disc.events` 域，markets=[cn]）做披露日过滤：
+按 `report_date` 把 `quarter` 档期次键 `YYYY-Qn` 对齐到季末日（`Q1=03-31 / Q2=06-30 / Q3=09-30 / Q4=12-31`）→ 再只保留 `actual_publish_date <= 评估日` 的期次。`actual_publish_date` 为空的行不要纳入（未实际披露）；预约日 `latest_appoint_date` 只是计划，不能当披露日。该配方是消费侧过滤，**不是**上游 vintage/更正版本链——严格 PIT 的源侧版本链仍为已知缺口（BACKLOG）。
+
 ### 8.2 消费陷阱二：存储档位跨市场/跨司分裂
 
 | 键 | CN（600519） | hk（00700） | us/银行 |

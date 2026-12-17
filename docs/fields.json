@@ -1472,7 +1472,7 @@
               "name": "pledge_num",
               "type": "int",
               "optional": true,
-              "desc": "质押笔数"
+              "desc": "质押数量（源单位待核，原标签「笔数」与实测 1e8~1e9 量级不符）"
             },
             {
               "name": "warning1_rate",
@@ -2017,6 +2017,18 @@
             "b20_pct": [
               -100,
               10000.0
+            ],
+            "current_free_wan": [
+              0,
+              1000000000.0
+            ],
+            "non_free_wan": [
+              0,
+              1000000000.0
+            ],
+            "holders": [
+              0,
+              1000000.0
             ]
           },
           "checks": [],
@@ -2053,13 +2065,21 @@
               "name": "current_free_wan",
               "type": "float64",
               "optional": true,
-              "desc": "当前可流通股数（万股）"
+              "desc": "当前可流通股数（万股）",
+              "range": [
+                0,
+                1000000000.0
+              ]
             },
             {
               "name": "non_free_wan",
               "type": "float64",
               "optional": true,
-              "desc": "解禁后仍受限（万股）"
+              "desc": "解禁后仍受限（万股）",
+              "range": [
+                0,
+                1000000000.0
+              ]
             },
             {
               "name": "total_pct",
@@ -2125,7 +2145,11 @@
               "name": "holders",
               "type": "float64",
               "optional": true,
-              "desc": "批内持有人数"
+              "desc": "批内持有人数",
+              "range": [
+                0,
+                1000000.0
+              ]
             }
           ]
         },
@@ -12562,7 +12586,11 @@
             "单基金持仓的历史变迁复盘（报告期序列）",
             "取某报告期该基金完整持仓截面做个股穿透"
           ],
-          "boundary": "单基金视角（一行=该基金某报告期持某股）；基金清单/筛选不在本接口； 机构侧聚合（多少家机构持某票）用 disc.holdings；行内数值=源原值不缩放。"
+          "boundary": "单基金视角（一行=该基金某报告期持某股）；基金清单/筛选不在本接口； 机构侧聚合（多少家机构持某票）用 disc.holdings；行内数值=源原值不缩放。",
+          "coverage_start": {
+            "date": "2017-03-31",
+            "note": "全宇宙深挖实测最早桶（10 年窗）；披露窗内各基金最新报告期可能不同"
+          }
         },
         {
           "name": "fund.holdings_latest",
@@ -12624,7 +12652,11 @@
             "快查基金当前重仓股与占净值比",
             "最新披露季的基金持仓明细穿透"
           ],
-          "boundary": "该基金最新有数据报告期的截面（各基金最新期可能不同——披露窗陆续挂网）； 历史序列用 fund.holdings；期次目录用 fund.periods。"
+          "boundary": "该基金最新有数据报告期的截面（各基金最新期可能不同——披露窗陆续挂网）； 历史序列用 fund.holdings；期次目录用 fund.periods。",
+          "coverage_start": {
+            "date": null,
+            "note": "最新截面：按基金取各自最新报告期，无单一历史窗口语义"
+          }
         },
         {
           "name": "fund.periods",
@@ -12653,7 +12685,11 @@
             "判断某期是季报前十大还是年/半年报全持仓（rows 数）",
             "取报告期目录后按期穿透 fund.holdings(sym, date)"
           ],
-          "boundary": "期次目录（date 升序 + 各期行数）；不返回持仓行本身——行用 fund.holdings(sym, report_date) 点查。"
+          "boundary": "期次目录（date 升序 + 各期行数）；不返回持仓行本身——行用 fund.holdings(sym, report_date) 点查。",
+          "coverage_start": {
+            "date": "2017-03-31",
+            "note": "报告期目录（全宇宙深挖实测最早桶 2017-03-31 起，随披露滚动新增）"
+          }
         }
       ]
     },
@@ -13923,7 +13959,11 @@
               "optional": false,
               "desc": "请求元数据（window/requested_unknown 等）"
             }
-          ]
+          ],
+          "coverage_start": {
+            "date": null,
+            "note": "无固定自然日起点：mv 族按 mv_days=1000 整票重算（起点约 2022-11，随物化滚动）；pe/pb/ps/pr ≤3y 引擎窗口；更早区间诚实缺行"
+          }
         },
         {
           "name": "valuation.daily_basic_multi",
@@ -14025,7 +14065,11 @@
               "optional": false,
               "desc": "请求元数据（含 per_symbol 每票 count/oldest_scanned/truncated）"
             }
-          ]
+          ],
+          "coverage_start": {
+            "date": null,
+            "note": "无固定自然日起点：mv 族按 mv_days=1000 整票重算（起点约 2022-11，随物化滚动）；pe/pb/ps/pr ≤3y 引擎窗口；更早区间诚实缺行"
+          }
         }
       ]
     },
@@ -15872,7 +15916,11 @@
             "盘口异动榜（新高/新低名单）",
             "强势股创新高名单导出/弱势股新低监控轮询"
           ],
-          "boundary": "判定口径：最近一个交易日（as_of）的收盘价，在前复权日K窗口（20/60/90/240 交易日，截至 as_of）中的位置 ≥0.99 为新高、≤0.01 为新低——不是盘中突破；240 窗口要求满 240 根日K（不足自动落榜）。时点：选样与 range_position 为 EOD（盘中返回上一交易日收盘榜），last_price/open/high/low/pct_chg/amount/turnover_rate 盘中实时、收盘后=当日收盘；window_high/window_low 与 range_position 同源同锚（截至 as_of），最新价创窗口新高时 pct_to_high>0。52 周/250 日不提供（一年量级用 hi240/lo240，240≠250）；单票自查用 cli.kline 指标码经 cli.screener.query。"
+          "boundary": "判定口径：最近一个交易日（as_of）的收盘价，在前复权日K窗口（20/60/90/240 交易日，截至 as_of）中的位置 ≥0.99 为新高、≤0.01 为新低——不是盘中突破；240 窗口要求满 240 根日K（不足自动落榜）。时点：选样与 range_position 为 EOD（盘中返回上一交易日收盘榜），last_price/open/high/low/pct_chg/amount/turnover_rate 盘中实时、收盘后=当日收盘；window_high/window_low 与 range_position 同源同锚（截至 as_of），最新价创窗口新高时 pct_to_high>0。52 周/250 日不提供（一年量级用 hi240/lo240，240≠250）；单票自查用 cli.kline 指标码经 cli.screener.query。",
+          "coverage_start": {
+            "date": "2026-12-04",
+            "note": "上线日起 60 日窗口；2026-12-05 扩 20/90/240 日四档"
+          }
         }
       ]
     },
@@ -23549,7 +23597,7 @@
               "name": "high",
               "type": "float64",
               "optional": false,
-              "desc": "预测最高价（披露币种）",
+              "desc": "纯利一致预期最高（百万披露币）",
               "range": [
                 -1000000.0,
                 1000000.0
@@ -23559,7 +23607,7 @@
               "name": "low",
               "type": "float64",
               "optional": false,
-              "desc": "预测最低价（披露币种）",
+              "desc": "纯利一致预期最低（百万披露币）",
               "range": [
                 -1000000.0,
                 1000000.0
@@ -24200,7 +24248,11 @@
               "optional": true,
               "desc": "PDF 上传时间"
             }
-          ]
+          ],
+          "coverage_start": {
+            "date": "2026-07-31",
+            "note": "EDGAR 全市场日窗发现链上线日起累积，非历史申报全量；内部人 3/4/5 与 DEF 14A/SC 13G 不在发现面"
+          }
         },
         {
           "name": "intl.query_filings_recent",
@@ -24307,7 +24359,11 @@
               "optional": true,
               "desc": "发现源标识（如 fts）"
             }
-          ]
+          ],
+          "coverage_start": {
+            "date": "2026-07-31",
+            "note": "EDGAR 全市场日窗发现链上线日起累积，非历史申报全量；内部人 3/4/5 与 DEF 14A/SC 13G 不在发现面"
+          }
         },
         {
           "name": "intl.filing_forms",
