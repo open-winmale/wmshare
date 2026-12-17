@@ -159,11 +159,18 @@ def _resolve_fields(cat, e: dict, underlying: str | None, fd: dict) -> list:
         sh2 = _inv_shape(str(underlying).split("[")[0])
         top2 = sh2.get("items") if isinstance(sh2.get("items"), dict) else sh2
         fields = (top2 or {}).get("fields") or []
-    if not fields and not underlying:
+    if not fields:
         # 4.26.0 组合面（无目录 underlying）：字段契约由 gen 落在 api_pack
         # entry["returns"]["fields"]（DOC_SPEC returns_shape 料源）——组合面
         # 由此进入锚点/字段门禁，与核心接口同合同。api_pack 行结构只带
         # desc（站点消费口径），此处递归归一为门禁用的 cn。
+        # 2026-12-17 去 `and not underlying` 限定：B 类「组合接口（…）」
+        # FRIENDLY_INDEX 行（screener.query/index.members_history/
+        # stocks.limit_price_history/valuation.hist_stats）第 5 列是自由文本，
+        #UNDERLYING 存原字符串为真值、第二分支必落空——原条件使第三分支对
+        # 它们永不触发，声明写得再满也出不了 R7 账（黑洞）。去掉限定后仅
+        # 这 4 行新增读本分支（其 api_pack fields 声明前为空、无行为变化）；
+        # 有真 underlying 的面第一/二分支已取到字段，不受影响。
         def _with_cn(f: dict) -> dict:
             out = dict(f, cn=f.get("cn") or f.get("desc") or "")
             items = f.get("items")

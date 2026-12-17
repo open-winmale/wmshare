@@ -2476,7 +2476,7 @@ def test_hk_us_valuation_codes_semantics():
 def test_disclosure_currency_ccy_fin_semantics():
     """三市场财报计量货币 $CCY_FIN 语义锚（2026-12-17 实测）+ 港美 $CCY 陷阱钉。
 
-    $CCY_FIN=财报计量货币：CN/HK=CNY（东财港股金额存储层已统一折算人民币）、
+    $CCY_FIN=财报计量货币：CN/HK=CNY（上游港股金额存储层已统一折算人民币）、
     US=公司货币（USD）。$CCY 在港美戳的是**上市货币**（00700=HKD、
     currency.xs 上游注记「不可信」）——两者差异钉死，防消费端把 $CCY 当
     披露币种用。CN 面三表另有逐期 currency/currencyName meta 行（read.xs

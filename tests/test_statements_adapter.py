@@ -19,7 +19,8 @@ def sa() -> StatementsAdapter:
 def test_load_registry_counts(sa: StatementsAdapter) -> None:
     stats = {s["statement"]: s for s in sa.statements()}
     assert set(stats) == {"bs", "is", "cf", "kf"}
-    assert sum(s["items"] for s in stats.values()) == 528
+    # 528 + 16（2026-12-17 currency/currencyName/noticeDate/updateDate × 4 表 meta 行）
+    assert sum(s["items"] for s in stats.values()) == 544
     # 2026-12-04 起三档互斥（deprecated 单独成档，不再并入 active）
     assert all(s["active"] + s["pending"] + s["deprecated"] == s["items"]
                for s in stats.values())

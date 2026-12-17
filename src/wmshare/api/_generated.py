@@ -66,15 +66,15 @@ ForecastDisclosure_nextRow = TypedDict("ForecastDisclosure_nextRow", {"report_da
 ForecastSnapshotRow = TypedDict("ForecastSnapshotRow", {"symbol": str, "yjyg": NotRequired[Any], "yjkb": NotRequired[Any], "next_disclosure": NotRequired[Any]})
 FredSeries_metaRow = TypedDict("FredSeries_metaRow", {"id": str, "title": str, "title_zh": str, "blurb_zh": str, "units": str, "frequency_short": str, "release_name": str, "status": str, "has_data": bool, "series_url": str, "citation": str, "hint": str})
 FxRateRow = TypedDict("FxRateRow", {"ccy": str, "date": str, "middle": float, "buy": float, "cash_buy": float, "currency": str})
-IncomeRating_rowsRow = TypedDict("IncomeRating_rowsRow", {"ok": bool, "source": str, "asof": NotRequired[str], "universe": int, "after_filter": int, "missing_slices": NotRequired[Any], "floor_degraded": bool, "bond_yield_10y": NotRequired[float], "filters": Any, "rows": Any, "facets_industries": Any, "facets_grades": Any, "note": str, "error": NotRequired[str], "message": NotRequired[str], "hint": NotRequired[str]})
+IncomeRating_rowsRow = TypedDict("IncomeRating_rowsRow", {"ok": bool, "source": str, "asof": NotRequired[str], "as_of": NotRequired[str], "universe": int, "after_filter": int, "missing_slices": NotRequired[Any], "floor_degraded": bool, "bond_yield_10y": NotRequired[float], "filters": Any, "rows": Any, "facets_industries": Any, "facets_grades": Any, "note": str, "error": NotRequired[str], "message": NotRequired[str], "hint": NotRequired[str]})
 IncomeDiagnoseRow = TypedDict("IncomeDiagnoseRow", {"ok": bool, "count": int, "include_history": bool, "items": Any, "note": str})
 IncomeCalendar_eventsRow = TypedDict("IncomeCalendar_eventsRow", {"ok": bool, "schema": str, "from": str, "to": str, "count": int, "events": Any, "stocks": Any, "note": str})
 IncomeDecompRow = TypedDict("IncomeDecompRow", {"ok": bool, "schema": str, "years": int, "count": int, "truncated": bool, "mode": str, "items": Any, "note": str})
 IncomeDecomp_oneRow = TypedDict("IncomeDecomp_oneRow", {"ok": bool, "schema": str, "code": str, "years": int, "reason": NotRequired[str], "start_date": NotRequired[str], "end_date": NotRequired[str], "close_start": NotRequired[float], "close_end": NotRequired[float], "total_return": NotRequired[float], "price_return": NotRequired[float], "dividend_return": NotRequired[float], "cagr_total": NotRequired[float], "cagr_price": NotRequired[float], "cagr_dividend": NotRequired[float], "span_years": NotRequired[float], "attribution": NotRequired[Any], "monthly": NotRequired[Any], "yearly": NotRequired[Any]})
 IncomeGateRow = TypedDict("IncomeGateRow", {"pass": bool})
 IncomeScoreRow = TypedDict("IncomeScoreRow", {"tot": float, "gr": str, "dims": Any, "fl": Any})
-IncomeRating_allRow = TypedDict("IncomeRating_allRow", {"ok": bool, "source": str, "asof": NotRequired[str], "universe": int, "after_filter": int, "missing_slices": NotRequired[Any], "floor_degraded": bool, "bond_yield_10y": NotRequired[float], "filters": Any, "rows": Any, "facets_industries": Any, "facets_grades": Any, "note": str, "error": NotRequired[str], "message": NotRequired[str], "hint": NotRequired[str]})
-IndicesTrendRow = TypedDict("IndicesTrendRow", {"ok": bool, "key": str, "asof": NotRequired[str], "density": NotRequired[str], "cache_v": NotRequired[int], "n": NotRequired[int], "base": NotRequired[Any], "med": NotRequired[Any], "window": str, "win_start": NotRequired[str], "win_n": NotRequired[int], "win_trunc": NotRequired[bool], "pct": NotRequired[Any], "pct_p": NotRequired[float], "pct_method": str, "dy": NotRequired[float], "dv_has_history": bool})
+IncomeRating_allRow = TypedDict("IncomeRating_allRow", {"ok": bool, "source": str, "asof": NotRequired[str], "as_of": NotRequired[str], "universe": int, "after_filter": int, "missing_slices": NotRequired[Any], "floor_degraded": bool, "bond_yield_10y": NotRequired[float], "filters": Any, "rows": Any, "facets_industries": Any, "facets_grades": Any, "note": str, "error": NotRequired[str], "message": NotRequired[str], "hint": NotRequired[str]})
+IndicesTrendRow = TypedDict("IndicesTrendRow", {"ok": bool, "key": str, "asof": NotRequired[str], "as_of": NotRequired[str], "density": NotRequired[str], "cache_v": NotRequired[int], "n": NotRequired[int], "base": NotRequired[Any], "med": NotRequired[Any], "window": str, "win_start": NotRequired[str], "win_n": NotRequired[int], "win_trunc": NotRequired[bool], "pct": NotRequired[Any], "pct_p": NotRequired[float], "pct_method": str, "dy": NotRequired[float], "dv_has_history": bool})
 IndicesMembers_dailyRow = TypedDict("IndicesMembers_dailyRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
 IndicesValuationRow = TypedDict("IndicesValuationRow", {"current": Any, "series": Any})
 IntlHoldings13f_holdingsRow = TypedDict("IntlHoldings13f_holdingsRow", {"ok": bool, "period": NotRequired[str], "positions": NotRequired[Any], "changes": NotRequired[Any], "counts": NotRequired[Any], "scope": NotRequired[str], "value_sum": NotRequired[float], "value_unit": NotRequired[str], "previous_period": NotRequired[str], "error": NotRequired[str]})
@@ -1559,7 +1559,7 @@ class FuturesNS(_Ns):
 :param limit: 根数，缺省取满（日 5500/周 1200/月 360）
 :param period: 周期 D/W/M（也收 day/week/month）
 
-:returns: ARR · bars（date 升序；date/symbol/open/high/low/close/settle/pre_settle/volume/amount/oi/oi_chg/percent）
+:returns: ARR · bars（date 升序；raw 键集见 notes）
         """
         kw: dict[str, Any] = {"sym": sym}
         if begin is not None:
@@ -2303,7 +2303,7 @@ class IntlNS(_Ns):
 :param form: 申报类别过滤（空=全部）
 :param limit: 条数 1~500
 
-:returns: ARR · 申报行（字段同 query_filings）
+:returns: ARR · 申报行（file_date 降序；行合同与 query_filings 一致）
         """
         kw: dict[str, Any] = {}
         if window_days is not None:
@@ -3153,7 +3153,7 @@ class MetricNS(_Ns):
     - 新旧会计准则适配在指标计算内部完成，输出口径已归一
     - 精选指标中声明 range 的代码由 SDK 在返回前做量级守护（违例抛 DataError）
     - units.yaml 台账登记的码（成交量族=手、宏观房地产=亿元、$ROC_TTM 族=百分数） 由 SDK 默认换算到基础单位；非登记且未精选的代码按上游原值返回。 原始口径逃生口：indicator.get/metrics(native=True)、cli.call(_units="native")
-    - **港美估值码实测锚（2026-12-16，Client(market="hk"/"us")）**：估值倍数与分位 在港美**真实可用**——00700 PE=11.25/PB=2.19/PS=3.31/EV_EBITDA=11.50、 PE 10Y 分位 0.0106（历史低位）；00005 PE=9.73；AAPL PE=36.03/PB=42.48/ PCT_PE_10Y=0.885。与独立外部数据源对拍 00700 PE 差约 1%（换算时点正常差）， 值域与量级互证。派生指标由服务端内部保持币种一致（股价=交易币种、 利润=披露币种时已归一），勿在消费端对派生指标再换算；三市场披露/ 计量货币判别：**$CCY_FIN**（财报计量货币——CN/HK=CNY 存储口径 〔东财港股金额已统一折算人民币〕、US=公司货币，2026-12-17 实测 600519=CNY/00700=CNY/AAPL=USD）。注意 $CCY 在港美戳的是**上市 货币**（00700=HKD）不可用作披露币种；CN 面三表另带逐期 currency/currencyName meta 行（read.xs 2026-12-17 透出）。 注意：$PS_TTM_LAST/$EV_EBITDA_LAST 精选组无 range（不守护），取数后 自行量级核对；$EV/$EV_EBITDA（无 _LAST）带 cn 门控，港美会话不可用。
+    - **港美估值码实测锚（2026-12-16，Client(market="hk"/"us")）**：估值倍数与分位 在港美**真实可用**——00700 PE=11.25/PB=2.19/PS=3.31/EV_EBITDA=11.50、 PE 10Y 分位 0.0106（历史低位）；00005 PE=9.73；AAPL PE=36.03/PB=42.48/ PCT_PE_10Y=0.885。与独立外部数据源对拍 00700 PE 差约 1%（换算时点正常差）， 值域与量级互证。派生指标由服务端内部保持币种一致（股价=交易币种、 利润=披露币种时已归一），勿在消费端对派生指标再换算；三市场披露/ 计量货币判别：**$CCY_FIN**（财报计量货币——CN/HK=CNY 存储口径 〔上游港股金额存储层已统一折算人民币〕、US=公司货币，2026-12-17 实测 600519=CNY/00700=CNY/AAPL=USD）。注意 $CCY 在港美戳的是**上市 货币**（00700=HKD）不可用作披露币种；CN 面三表另带逐期 currency/currencyName meta 行（read.xs 2026-12-17 透出）。 注意：$PS_TTM_LAST/$EV_EBITDA_LAST 精选组无 range（不守护），取数后 自行量级核对；$EV/$EV_EBITDA（无 _LAST）带 cn 门控，港美会话不可用。
     """
 
     def history(self, sym: str, codes: list, freq: str = 'annual', periods: int = 10, _raw: bool = False) -> Any:

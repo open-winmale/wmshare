@@ -34,14 +34,29 @@ ANCHOR_FIELDS = {
     # 本质就是期次锚点，2026-12-09 增补（region/snapshot/periods 出 R7 账）
     "report_sas", "goods_sas", "clean_last", "clean_last_q4",
     # 分钟/Tick 面：time=逐笔/桶时间、day=日粒度时间戳（kline.min3s/
-    # trades_today/min_bars_coarse 的行级时间锚）
-    "time", "t", "day",
+    # trades_today/min_bars_coarse 的行级时间锚）；d=点序列日期轴
+    # （indices.valuation series[].d 报告期，单字母键与 t/day 同族先例）
+    "time", "t", "day", "d",
     # 事件日锚（4.26.0 三分法收编）：事件清单面的行=事件，事件时间坐标即该行
     # 数据的业务锚点——公告（announce_date/ann_date/notice_date/pub_date/
     # publish_date）、申报（file_date）、解禁生效（lift_date）、分红除权/登记/
     # 发放（ex_date/record_date/pay_date）
     "announce_date", "ann_date", "notice_date", "pub_date", "publish_date",
     "file_date", "lift_date", "ex_date", "record_date", "pay_date",
+    # 诉讼事件日（equity.query_litigation 行=诉讼事件：起诉受理日/判决日，
+    # 事件日锚同族，2026-12-17 实证收编）
+    "fi_prosecute_date", "fi_judgment_date",
+    # 13F 名单报告期界（intl.holdings13f_roster：latest=最新报告期/
+    # oldest=最早报告期，值=真实期末日，名单面的唯一定位坐标）
+    "latest", "oldest",
+    # 列式窗口数据日（cbond.kline_window 列式 MAP 的 samplingName=逐根 ISO
+    # 交易日数组；time/day 分钟面先例同族——列式窗口的行级时间坐标）
+    "samplingName",
+    # 上游驼峰变体系（cbond 面 2026-12-17 实证：值即真实日期，语义与蛇形
+    # 收编键一一对应——公告/会议/股权登记等事件日与档案日；camelCase 为
+    # 上游源键原样，跨仓改名另批，先收编语义）
+    "asOf", "endDate", "reportDate", "announceDate", "meetingDate",
+    "recordDate",
 }
 # R8：信封 as_of 为空即视为「数据截止日不可自证」
 SAMPLE_DOC = REPO / "docs" / "api_pack_samples.json"

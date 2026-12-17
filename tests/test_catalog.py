@@ -9,7 +9,7 @@ def test_load_and_stats():
     assert s["domains"] == 39, s  # +commodity.spot（商品现期表，4.41.0）；+disc.holdings（4.40.0）；+market.limitlist（4.30.0）
     assert s["functions"] == 479, s  # 4.41.0 +4（spot.daily/latest/varieties/series）；4.40.0 +3；4.37.0 +2；4.35.0 +2
     assert s["raw"] == 369 and s["computed"] == 110, s  # 4.40.0 +3 raw（holdings 三面）；4.37.0 +2 raw；4.35.0 +2 raw；4.34.0 +1 raw；4.31.0 -1 raw  # 4.26.2 +2 raw（席位）；4.25.0 收缩 -3；4.18.0 +coverage（raw）；+公司投资/合同 6 读面 + 6 fmt；+industry 五面全 computed；+segments.history
-    assert s["metric_catalog_total"] == 3029, s  # 2990→3029：4.34.0 电价 14 省/CCTD/PFSC 28 码 + 并发批 11 码（目录 2026-12-11 refresh）
+    assert s["metric_catalog_total"] == 3050, s  # 2990→3029：4.34.0 电价 14 省/CCTD/PFSC 28 码 + 并发批 11 码（目录 2026-12-11 refresh）；3029→3050：2026-12-17 重提取跟进 script afd9678b（上游新增 21 码）
     assert s["upstream_rev"], "inventory 应锚定 upstream rev"
 
 

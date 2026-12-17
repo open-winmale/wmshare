@@ -77,6 +77,10 @@ POLYMORPHIC_BRANCH_FIELDS: dict[str, frozenset[str]] = {
     # 单一样本只能覆盖一族的键子集（幻影≠漏列，2026-12-08）。
     "text.biz_review": frozenset({"business_review", "future_expect",
                                   "extract_partial"}),
+    # 4.31.0 科目字典：行构造为稀疏投影（api/__init__.py statements.fields
+    # `{k: r.get(k) for k in keep if r.get(k) is not None}`）——note_code/tree_code
+    # 仅登记了附注/树码的科目行才携带（幻影≠漏列，2026-12-17）。
+    "statements.fields": frozenset({"note_code", "tree_code"}),
 }
 # 守护声明里有 range 且 shape 未声明 optional 的字段按「必填」审计（阈值 0%）。
 # optional: true 的字段契约允许 None、运行时 units.walk() 对缺失值也不校验——

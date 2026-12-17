@@ -113,7 +113,8 @@ functions:
         fields:
           - {name: ok, type: bool, cn: 是否命中趋势缓存}
           - {name: key, type: string, cn: 指数键}
-          - {name: asof, type: string, cn: 数据截止日, optional: true}
+          - {name: asof, type: string, cn: 数据截止日（上游原键）, optional: true}
+          - {name: as_of, type: string, cn: 数据截止日（门面信封级）, optional: true}
           - {name: density, type: string, cn: 采样密度（weekly）, optional: true}
           - {name: cache_v, type: int, cn: 缓存版本（2=v2 含 dy 腿；1=回退 v1 旧缓存 dy 空；未命中不出现）, optional: true}
           - {name: n, type: int, cn: 样本点数, optional: true}

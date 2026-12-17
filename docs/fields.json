@@ -6700,7 +6700,13 @@
               "name": "asof",
               "type": "string",
               "optional": true,
-              "desc": "榜单数据日"
+              "desc": "榜单数据日（上游原键）"
+            },
+            {
+              "name": "as_of",
+              "type": "string",
+              "optional": true,
+              "desc": "榜单数据日（2.0 信封级）"
             },
             {
               "name": "universe",
@@ -7697,7 +7703,13 @@
               "name": "asof",
               "type": "string",
               "optional": true,
-              "desc": "榜单数据日"
+              "desc": "榜单数据日（上游原键）"
+            },
+            {
+              "name": "as_of",
+              "type": "string",
+              "optional": true,
+              "desc": "榜单数据日（2.0 信封级）"
             },
             {
               "name": "universe",
@@ -17301,15 +17313,11 @@
           "internal": false,
           "units": {},
           "ranges": {
-            "percent": [
-              -1,
-              1
-            ],
             "volume": [
               0,
               100000000.0
             ],
-            "oi": [
+            "open_interest": [
               0,
               100000000.0
             ],
@@ -17330,53 +17338,53 @@
               "name": "date",
               "type": "string",
               "optional": false,
-              "desc": "交易日"
+              "desc": "交易日（周期起点）"
             },
             {
-              "name": "symbol",
-              "type": "string",
+              "name": "sas",
+              "type": "int",
               "optional": false,
-              "desc": "主力连续码（品种.交易所）"
+              "desc": "周期 SAS 戳"
             },
             {
               "name": "open",
               "type": "float64",
               "optional": false,
-              "desc": "开"
+              "desc": "开盘价（元）"
             },
             {
               "name": "high",
               "type": "float64",
               "optional": false,
-              "desc": "高"
+              "desc": "最高价（元）"
             },
             {
               "name": "low",
               "type": "float64",
               "optional": false,
-              "desc": "低"
+              "desc": "最低价（元）"
             },
             {
               "name": "close",
               "type": "float64",
               "optional": false,
-              "desc": "收"
+              "desc": "收盘价（元）"
             },
             {
               "name": "settle",
               "type": "float64",
               "optional": false,
-              "desc": "结算价"
+              "desc": "结算价（元）"
             },
             {
               "name": "pre_settle",
               "type": "float64",
               "optional": false,
-              "desc": "前结算价"
+              "desc": "昨结算价（元）"
             },
             {
               "name": "volume",
-              "type": "float64",
+              "type": "int64",
               "optional": false,
               "desc": "成交量（手）",
               "range": [
@@ -17388,20 +17396,10 @@
               "name": "amount",
               "type": "float64",
               "optional": false,
-              "desc": "成交额（元，上游万元×1e4）",
+              "desc": "成交额（万元；守护界=元口径）",
               "range": [
                 0,
                 10000000000000.0
-              ]
-            },
-            {
-              "name": "oi",
-              "type": "float64",
-              "optional": false,
-              "desc": "持仓量（手）",
-              "range": [
-                0,
-                100000000.0
               ]
             },
             {
@@ -17415,14 +17413,20 @@
               ]
             },
             {
-              "name": "percent",
+              "name": "open_interest",
               "type": "float64",
               "optional": false,
-              "desc": "涨跌幅（小数，对前结算）",
+              "desc": "持仓量（手）",
               "range": [
-                -1,
-                1
+                0,
+                100000000.0
               ]
+            },
+            {
+              "name": "has_kline",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否有 K 线"
             }
           ],
           "when_to_use": [
@@ -17430,7 +17434,7 @@
             "get/snapshot/bars 三门面的共同底层",
             "期货行情序列原始读取"
           ],
-          "boundary": "底层直读函数——SDK 用户走 cli.futures.bars/snapshot/get 归一化封装（周期起点换算等在门面层）；本条目仅作目录合同锚点。"
+          "boundary": "底层直读函数——SDK 用户走 cli.futures.bars/snapshot/get 归一化封装；本条目仅作合同锚点（shape=门面键集，EOD 收盘口径）。"
         },
         {
           "name": "futures.receipts",
@@ -18977,7 +18981,13 @@
               "name": "asof",
               "type": "string",
               "optional": true,
-              "desc": "数据截止日"
+              "desc": "数据截止日（上游原键）"
+            },
+            {
+              "name": "as_of",
+              "type": "string",
+              "optional": true,
+              "desc": "数据截止日（门面信封级）"
             },
             {
               "name": "density",

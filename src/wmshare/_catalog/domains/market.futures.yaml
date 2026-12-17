@@ -60,7 +60,7 @@ functions:
       - "期货合约/主力连续 K 线底表"
       - "get/snapshot/bars 三门面的共同底层"
       - "期货行情序列原始读取"
-    boundary: "底层直读函数——SDK 用户走 cli.futures.bars/snapshot/get 归一化封装（周期起点换算等在门面层）；本条目仅作目录合同锚点。"
+    boundary: "底层直读函数——SDK 用户走 cli.futures.bars/snapshot/get 归一化封装；本条目仅作合同锚点（shape=门面键集，EOD 收盘口径）。"
     cn: 主力连续历史 K 线（store 直读）
     kind: raw
     layer: L0
@@ -71,20 +71,44 @@ functions:
       - {name: limit, type: int, required: false, desc: 根数，缺省取满（日 5500/周 1200/月 360）}
       - {name: period, type: string, required: false, default: D, desc: 周期 D/W/M（也收 day/week/month）}
     returns:
-      desc: ARR · bars（date 升序；date/symbol/open/high/low/close/settle/pre_settle/volume/amount/oi/oi_chg/percent）
-      shape_ref: inventory
+      desc: ARR · bars（date 升序；raw 键集见 notes）
+      shape:
+        kind: array
+        cn: K 线行
+        items:
+          kind: object
+          cn: K 线行
+          fields:
+            - {name: date, type: string, cn: 交易日（周期起点）}
+            - {name: sas, type: int, cn: 周期 SAS 戳}
+            - {name: open, type: float64, cn: 开盘价（元）}
+            - {name: high, type: float64, cn: 最高价（元）}
+            - {name: low, type: float64, cn: 最低价（元）}
+            - {name: close, type: float64, cn: 收盘价（元）}
+            - {name: settle, type: float64, cn: 结算价（元）}
+            - {name: pre_settle, type: float64, cn: 昨结算价（元）}
+            - {name: volume, type: int64, cn: 成交量（手）}
+            - {name: amount, type: float64, cn: 成交额（万元；守护界=元口径）}
+            - {name: oi_chg, type: float64, cn: 持仓变化（手）}
+            - {name: open_interest, type: float64, cn: 持仓量（手）}
+            - {name: has_kline, type: bool, cn: 是否有 K 线}
+      # 2026-12-17 shape_ref: inventory → 显式 shape：inventory 描述的是 raw store 行
+      # （symbol/oi/percent），而 get/snapshot/bars 三门面经 _store_rows 统一投影
+      # （oi→open_interest、补 has_kline/sas、去 symbol/percent）——原借用形态与
+      # 三面实发键集错位，test_field_contract_reconciliation 双向棘轮拦下。
     example: 'futures.query_bars("RB.SHF", "", "", 250, "D")'
-    field_units: {open: 元, high: 元, low: 元, close: 元, settle: 元, pre_settle: 元}
+    field_units: {open: 元, high: 元, low: 元, close: 元, settle: 元, pre_settle: 元, amount: 万元, volume: 手, open_interest: 手}
     ranges:
-      percent: [-1, 1]
       volume: [0, 1.0e+8]
-      oi: [0, 1.0e+8]
+      open_interest: [0, 1.0e+8]
       oi_chg: [-1.0e+8, 1.0e+8]
       amount: [0, 1.0e+13]
     checks: [date_iso]
     notes:
-      - 与 cli.futures.bars 分工：门面=本函数的归一化封装（date 换周期起点、
-        金额万元、补齐 sas）；本函数=原始行（date=交易日、金额=元、含 percent）
+      - 门面=归一化封装（周期起点换算/金额万元/补 sas/oi→open_interest/
+        has_kline）；本函数 raw 直读行含 symbol/oi/percent（金额=元、
+        量/持仓=手、percent=小数对前结算）
+      - ranges 按上游原始行口径标定（amount=元；量/持仓门面同为手）
       - 郑商所后缀 .ZCE（store 键系），与门面 czce 系口径不同；量/持仓=手、额=元、
         percent=小数（对前结算）——期货原生单位，不做 SDK 单位换算
       - begin 含、end 为开区间（实测 begin=09-01/end=09-30 不含 09-30）

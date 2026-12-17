@@ -1,7 +1,7 @@
 {
  "schema_version": 2,
- "upstream_rev": "f70f63ca",
- "count": 3029,
+ "upstream_rev": "afd9678b",
+ "count": 3050,
  "metrics": [
   {
    "code": "$ACC",
@@ -370,7 +370,10 @@
   },
   {
    "code": "$BETA",
-   "cn": "风险偏好(%)"
+   "cn": "Beta(WACC)",
+   "markets": [
+    "cn"
+   ]
   },
   {
    "code": "$BETA_HS300",
@@ -1238,6 +1241,20 @@
    ]
   },
   {
+   "code": "$CAR",
+   "cn": "资本充足率(%)（港股无对应源）",
+   "markets": [
+    "hk"
+   ]
+  },
+  {
+   "code": "$CAR0",
+   "cn": "资本充足率(%)-期初（港股无对应源）",
+   "markets": [
+    "hk"
+   ]
+  },
+  {
    "code": "$CASH",
    "cn": "总现金(亿)",
    "markets": [
@@ -1267,6 +1284,20 @@
   {
    "code": "$CAS_DAYS_TTM",
    "cn": "TTM合同资产周转天数(D)"
+  },
+  {
+   "code": "$CCAR",
+   "cn": "核心资本充足率(%)（港股无对应源）",
+   "markets": [
+    "hk"
+   ]
+  },
+  {
+   "code": "$CCAR0",
+   "cn": "核心资本充足率(%)-期初（港股无对应源）",
+   "markets": [
+    "hk"
+   ]
   },
   {
    "code": "$CCC_DAYS",
@@ -1550,6 +1581,20 @@
    "cn": "洗衣机内销量同比",
    "markets": [
     "cn"
+   ]
+  },
+  {
+   "code": "$CLB",
+   "cn": "合同负债(A/H股科目，美股无对应源)",
+   "markets": [
+    "us"
+   ]
+  },
+  {
+   "code": "$CLB0",
+   "cn": "合同负债-期初(A/H股科目，美股无对应源)",
+   "markets": [
+    "us"
    ]
   },
   {
@@ -3385,6 +3430,13 @@
    "cn": "最新产权比率"
   },
   {
+   "code": "$DPGL",
+   "cn": "存贷款比例(%)",
+   "markets": [
+    "hk"
+   ]
+  },
+  {
    "code": "$DPPR",
    "cn": "扣非归母净利润",
    "markets": [
@@ -4078,6 +4130,13 @@
    "cn": "总股本ADS(亿)",
    "markets": [
     "us"
+   ]
+  },
+  {
+   "code": "$ERP",
+   "cn": "股权风险溢价ERP(%)",
+   "markets": [
+    "cn"
    ]
   },
   {
@@ -4886,6 +4945,13 @@
    "cn": "广东中长期综合价(元/MWh)",
    "markets": [
     "cn"
+   ]
+  },
+  {
+   "code": "$GL",
+   "cn": "贷款总额(亿)",
+   "markets": [
+    "hk"
    ]
   },
   {
@@ -8101,6 +8167,20 @@
    "cn": "二审判决日期"
   },
   {
+   "code": "$LLPCR",
+   "cn": "不良贷款拨备覆盖率(%)（港股无对应源）",
+   "markets": [
+    "hk"
+   ]
+  },
+  {
+   "code": "$LLPCR0",
+   "cn": "不良贷款拨备覆盖率(%)-期初（港股无对应源）",
+   "markets": [
+    "hk"
+   ]
+  },
+  {
    "code": "$LN_PX_AGENCY",
    "cn": "辽宁电网代购价(元/MWh)",
    "markets": [
@@ -9425,6 +9505,20 @@
    "cn": "TTM应付票据周转天数(D)"
   },
   {
+   "code": "$NPLR",
+   "cn": "不良贷款率(%)（港股无对应源）",
+   "markets": [
+    "hk"
+   ]
+  },
+  {
+   "code": "$NPLR0",
+   "cn": "不良贷款率(%)-期初（港股无对应源）",
+   "markets": [
+    "hk"
+   ]
+  },
+  {
    "code": "$NPLR_LLPCR",
    "cn": "拨贷比(%)",
    "markets": [
@@ -10063,6 +10157,20 @@
   {
    "code": "$N_DY_D",
    "cn": "股利支付率修正系数(D)"
+  },
+  {
+   "code": "$OBD",
+   "cn": "折旧(A股科目，港股无对应源)",
+   "markets": [
+    "hk"
+   ]
+  },
+  {
+   "code": "$OBD0",
+   "cn": "折旧-期初(A股科目，港股无对应源)",
+   "markets": [
+    "hk"
+   ]
   },
   {
    "code": "$OBIH",
@@ -11949,7 +12057,10 @@
   },
   {
    "code": "$RF",
-   "cn": "无风险利率(%)"
+   "cn": "无风险利率(%)",
+   "markets": [
+    "cn"
+   ]
   },
   {
    "code": "$RISK_COVER_RATE",
@@ -12851,6 +12962,13 @@
    ]
   },
   {
+   "code": "$TDP",
+   "cn": "存款总额(亿)",
+   "markets": [
+    "hk"
+   ]
+  },
+  {
    "code": "$TETL",
    "cn": "总权益及总负债",
    "markets": [
@@ -13620,10 +13738,27 @@
   },
   {
    "code": "$WACC",
-   "cn": "* $RSE +($MV / $CR_CM / $EV) *($FE / $IBD) *(1 - $TAXR)",
-   "markets": [
-    "cn"
-   ]
+   "cn": "加权平均资本成本"
+  },
+  {
+   "code": "$WACC_INT",
+   "cn": "WACC利息支出(亿)"
+  },
+  {
+   "code": "$WACC_KD",
+   "cn": "WACC债务成本(税前)"
+  },
+  {
+   "code": "$WACC_TAX",
+   "cn": "WACC边际税率"
+  },
+  {
+   "code": "$WACC_WD",
+   "cn": "WACC债务权重"
+  },
+  {
+   "code": "$WACC_WE",
+   "cn": "WACC股权权重"
   },
   {
    "code": "$WC_TURNOVER",

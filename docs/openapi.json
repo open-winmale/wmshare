@@ -3,7 +3,7 @@
   "info": {
     "title": "wmshare 数据 API",
     "version": "4.42.1",
-    "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 3029 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
+    "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 3050 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
       "url": "https://github.com/open-winmale/wmshare/blob/main/LICENSE"
@@ -5960,7 +5960,11 @@
                     },
                     "asof": {
                       "type": "string",
-                      "description": "数据截止日"
+                      "description": "数据截止日（上游原键）"
+                    },
+                    "as_of": {
+                      "type": "string",
+                      "description": "数据截止日（门面信封级）"
                     },
                     "density": {
                       "type": "string",
@@ -6748,62 +6752,62 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "期货 K 线序列",
+                  "description": "K 线行",
                   "type": "array",
                   "items": {
                     "type": "object",
                     "properties": {
                       "date": {
                         "type": "string",
-                        "description": "交易日"
+                        "description": "交易日（周期起点）"
                       },
-                      "symbol": {
-                        "type": "string",
-                        "description": "主力连续码（品种.交易所）"
+                      "sas": {
+                        "type": "integer",
+                        "description": "周期 SAS 戳"
                       },
                       "open": {
                         "type": "number",
-                        "description": "开"
+                        "description": "开盘价（元）"
                       },
                       "high": {
                         "type": "number",
-                        "description": "高"
+                        "description": "最高价（元）"
                       },
                       "low": {
                         "type": "number",
-                        "description": "低"
+                        "description": "最低价（元）"
                       },
                       "close": {
                         "type": "number",
-                        "description": "收"
+                        "description": "收盘价（元）"
                       },
                       "settle": {
                         "type": "number",
-                        "description": "结算价"
+                        "description": "结算价（元）"
                       },
                       "pre_settle": {
                         "type": "number",
-                        "description": "前结算价"
+                        "description": "昨结算价（元）"
                       },
                       "volume": {
-                        "type": "number",
+                        "type": "integer",
                         "description": "成交量（手）"
                       },
                       "amount": {
                         "type": "number",
-                        "description": "成交额（元，上游万元×1e4）"
-                      },
-                      "oi": {
-                        "type": "number",
-                        "description": "持仓量（手）"
+                        "description": "成交额（万元；守护界=元口径）"
                       },
                       "oi_chg": {
                         "type": "number",
                         "description": "持仓变化（手）"
                       },
-                      "percent": {
+                      "open_interest": {
                         "type": "number",
-                        "description": "涨跌幅（小数，对前结算）"
+                        "description": "持仓量（手）"
+                      },
+                      "has_kline": {
+                        "type": "boolean",
+                        "description": "是否有 K 线"
                       }
                     }
                   }
@@ -6814,15 +6818,11 @@
         },
         "x-wmshare-guards": {
           "ranges": {
-            "percent": [
-              -1,
-              1
-            ],
             "volume": [
               0,
               100000000.0
             ],
-            "oi": [
+            "open_interest": [
               0,
               100000000.0
             ],
@@ -6878,62 +6878,62 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "期货 K 线序列",
+                  "description": "K 线行",
                   "type": "array",
                   "items": {
                     "type": "object",
                     "properties": {
                       "date": {
                         "type": "string",
-                        "description": "交易日"
+                        "description": "交易日（周期起点）"
                       },
-                      "symbol": {
-                        "type": "string",
-                        "description": "主力连续码（品种.交易所）"
+                      "sas": {
+                        "type": "integer",
+                        "description": "周期 SAS 戳"
                       },
                       "open": {
                         "type": "number",
-                        "description": "开"
+                        "description": "开盘价（元）"
                       },
                       "high": {
                         "type": "number",
-                        "description": "高"
+                        "description": "最高价（元）"
                       },
                       "low": {
                         "type": "number",
-                        "description": "低"
+                        "description": "最低价（元）"
                       },
                       "close": {
                         "type": "number",
-                        "description": "收"
+                        "description": "收盘价（元）"
                       },
                       "settle": {
                         "type": "number",
-                        "description": "结算价"
+                        "description": "结算价（元）"
                       },
                       "pre_settle": {
                         "type": "number",
-                        "description": "前结算价"
+                        "description": "昨结算价（元）"
                       },
                       "volume": {
-                        "type": "number",
+                        "type": "integer",
                         "description": "成交量（手）"
                       },
                       "amount": {
                         "type": "number",
-                        "description": "成交额（元，上游万元×1e4）"
-                      },
-                      "oi": {
-                        "type": "number",
-                        "description": "持仓量（手）"
+                        "description": "成交额（万元；守护界=元口径）"
                       },
                       "oi_chg": {
                         "type": "number",
                         "description": "持仓变化（手）"
                       },
-                      "percent": {
+                      "open_interest": {
                         "type": "number",
-                        "description": "涨跌幅（小数，对前结算）"
+                        "description": "持仓量（手）"
+                      },
+                      "has_kline": {
+                        "type": "boolean",
+                        "description": "是否有 K 线"
                       }
                     }
                   }
@@ -6944,15 +6944,11 @@
         },
         "x-wmshare-guards": {
           "ranges": {
-            "percent": [
-              -1,
-              1
-            ],
             "volume": [
               0,
               100000000.0
             ],
-            "oi": [
+            "open_interest": [
               0,
               100000000.0
             ],
@@ -7024,62 +7020,62 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "期货 K 线序列",
+                  "description": "K 线行",
                   "type": "array",
                   "items": {
                     "type": "object",
                     "properties": {
                       "date": {
                         "type": "string",
-                        "description": "交易日"
+                        "description": "交易日（周期起点）"
                       },
-                      "symbol": {
-                        "type": "string",
-                        "description": "主力连续码（品种.交易所）"
+                      "sas": {
+                        "type": "integer",
+                        "description": "周期 SAS 戳"
                       },
                       "open": {
                         "type": "number",
-                        "description": "开"
+                        "description": "开盘价（元）"
                       },
                       "high": {
                         "type": "number",
-                        "description": "高"
+                        "description": "最高价（元）"
                       },
                       "low": {
                         "type": "number",
-                        "description": "低"
+                        "description": "最低价（元）"
                       },
                       "close": {
                         "type": "number",
-                        "description": "收"
+                        "description": "收盘价（元）"
                       },
                       "settle": {
                         "type": "number",
-                        "description": "结算价"
+                        "description": "结算价（元）"
                       },
                       "pre_settle": {
                         "type": "number",
-                        "description": "前结算价"
+                        "description": "昨结算价（元）"
                       },
                       "volume": {
-                        "type": "number",
+                        "type": "integer",
                         "description": "成交量（手）"
                       },
                       "amount": {
                         "type": "number",
-                        "description": "成交额（元，上游万元×1e4）"
-                      },
-                      "oi": {
-                        "type": "number",
-                        "description": "持仓量（手）"
+                        "description": "成交额（万元；守护界=元口径）"
                       },
                       "oi_chg": {
                         "type": "number",
                         "description": "持仓变化（手）"
                       },
-                      "percent": {
+                      "open_interest": {
                         "type": "number",
-                        "description": "涨跌幅（小数，对前结算）"
+                        "description": "持仓量（手）"
+                      },
+                      "has_kline": {
+                        "type": "boolean",
+                        "description": "是否有 K 线"
                       }
                     }
                   }
@@ -7090,15 +7086,11 @@
         },
         "x-wmshare-guards": {
           "ranges": {
-            "percent": [
-              -1,
-              1
-            ],
             "volume": [
               0,
               100000000.0
             ],
-            "oi": [
+            "open_interest": [
               0,
               100000000.0
             ],
@@ -17152,7 +17144,11 @@
                     },
                     "asof": {
                       "type": "string",
-                      "description": "榜单数据日"
+                      "description": "榜单数据日（上游原键）"
+                    },
+                    "as_of": {
+                      "type": "string",
+                      "description": "榜单数据日（2.0 信封级）"
                     },
                     "universe": {
                       "type": "integer",
@@ -17237,7 +17233,7 @@
       "post": {
         "operationId": "dividend_rating_all",
         "summary": "全市场收息排行·全量（无 top_n 上限）→ 原生信封 MAP。",
-        "description": "``rating()`` 的全量版：``rows`` 不截断（2026-12-05 实测全量 1,687 行）。、**成本重**：全量 append ≈600 EC/行，无过滤单次触 1M 封顶——整表浏览/、导出才用本面，常规取数一律 ``rating()``（够数即停 ≈15k~70k EC）。、排序与行字段同 ``rating()``（股息分降序、过门块在前）；memo 直读，、COLD_CACHE 时 ``ok=false`` 显式失败（不现场重算全市场评分）。、底层目录函数 `income.rating_all`。SDK 调用：`cli.dividend.rating_all(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "``rating()`` 的全量版：``rows`` 不截断（2026-12-05 实测全量 1,687 行）。、**成本重**：全量 append ≈600 EC/行，无过滤单次触 1M 封顶——整表浏览/、导出才用本面，常规取数一律 ``rating()``（够数即停 ≈15k~70k EC）。、排序与行字段同 ``rating()``（股息分降序、过门块在前）；memo 直读，、COLD_CACHE 时 ``ok=false`` 显式失败（不现场重算全市场评分）。、信封数据日键为 ``as_of``（2026-12-17 canonical-only 归一，etf rank、同款，Changed 登记；上游原键 ``asof`` 已改名）。、底层目录函数 `income.rating_all`。SDK 调用：`cli.dividend.rating_all(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "信息披露"
         ],
@@ -17289,7 +17285,11 @@
                     },
                     "asof": {
                       "type": "string",
-                      "description": "榜单数据日"
+                      "description": "榜单数据日（上游原键）"
+                    },
+                    "as_of": {
+                      "type": "string",
+                      "description": "榜单数据日（2.0 信封级）"
                     },
                     "universe": {
                       "type": "integer",
@@ -24571,7 +24571,7 @@
       "post": {
         "operationId": "backtest_run",
         "summary": "跑一次单股买卖点回测，返回成交明细与净值汇总。",
-        "description": "两种规则（成交/费用/净值口径完全相同）：、``rule=\"ma_cross\"``（默认）用收盘价 SMA：``fast`` 上穿 ``slow`` 买、下穿卖；、``rule=\"pe\"/\"pb\"/\"ps\"/\"pr\"`` 用估值：当根估值 ``<= buy`` 买、``>= sell`` 卖。、**估值回测核默认取 3 年窗口**（``cli.valuation.hist_stats`` 支持、6m~10y，公告日 TTM、PIT），所以估值回测区间自动限制在序列覆盖内，、亏损期等无估值的日子不出信号。、成交：信号当根收盘后确定、**次日开盘**成交（T+1）；100 股整手；现金不足一手、则放弃该次买入（见 ``warnings``）。一字板（open==high==low==close）与零量、（停牌占位）顺延到下一根，次数见 ``caliber.skipped``。期末未平仓按最后一根、收盘平仓（``reason=\"期末平仓\"``）。、``trades`` 每行一笔成交：买入带 date/side/price/shares/amount/fee/reason；、卖出额外带本次闭环的 pnl/ret/hold_days。``summary`` 只有 8 个数字；、``equity`` 是逐日 ``[{date, nav}]``。成本口径：佣金 0.03%（最低 5 元）、、卖出印花 0.05%，见 ``caliber``；估值规则的 ``caliber.valuation`` 记录、``{metric, window: \"3y\"}``。、取数成本：不给 begin/end 时取全历史（1 万根，约 40 万 EC，EC 按请求行数计费）；、给了区间就只取该区间需要的根数，EC 同步下降——看近两年请显式传 begin/end。、单股设计：多票策略对比只能逐票（每票独立取数计费），无批量口。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：begin/end 必传（不给区间拉全历史 ≈40 万 EC——UsageError 已拦）；T+1、手数 100、费率口径见返回 caliber；估值规则走 valuation.hist_stats（≤3 年）；本地撮合不计 EC、取数按区间根数计费；单股设计（多票策略对比只能逐票，每票独立取数计费）。 SDK 调用：`cli.backtest.run(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "两种规则（成交/费用/净值口径完全相同）：、``rule=\"ma_cross\"``（默认）用收盘价 SMA：``fast`` 上穿 ``slow`` 买、下穿卖；、``rule=\"pe\"/\"pb\"/\"ps\"/\"pr\"`` 用估值：当根估值 ``<= buy`` 买、``>= sell`` 卖。、**估值回测核默认取 3 年窗口**（``cli.valuation.hist_stats`` 支持、6m~10y，公告日 TTM、PIT），所以估值回测区间自动限制在序列覆盖内，、亏损期等无估值的日子不出信号。、成交：信号当根收盘后确定、**次日开盘**成交（T+1）；100 股整手；现金不足一手、则放弃该次买入（见 ``warnings``）。一字板（open==high==low==close）与零量、（停牌占位）顺延到下一根，次数见 ``caliber.skipped``。期末未平仓按最后一根、收盘平仓（``reason=\"期末平仓\"``）。、``trades`` 每行一笔成交：买入带 date/side/price/shares/amount/fee/reason；、卖出额外带本次闭环的 pnl/ret/hold_days。``summary`` 只有 8 个数字；、``equity`` 是逐日 ``[{date, nav}]``。成本口径：佣金 0.03%（最低 5 元）、、卖出印花 0.05%，见 ``caliber``；估值规则的 ``caliber.valuation`` 记录、``{metric, window: \"3y\"}``。、取数成本：不给 begin/end 时取全历史（1 万根，约 40 万 EC，EC 按请求行数计费）；、给了区间就只取该区间需要的根数，EC 同步下降——看近两年请显式传 begin/end。、单股设计：多票策略对比只能逐票（每票独立取数计费），无批量口。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：begin/end 必传（不给区间拉全历史 ≈40 万 EC——UsageError 已拦）；T+1、手数 100、费率口径见返回 caliber（日线 EOD 收盘价撮合）；估值规则走 valuation.hist_stats（≤3 年）；本地撮合不计 EC、取数按区间根数计费；单股设计（多票策略对比只能逐票，每票独立取数计费）。 SDK 调用：`cli.backtest.run(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],

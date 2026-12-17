@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "f70f63ca",
+ "upstream_rev": "afd9678b",
  "domains": {
   "bank": {
    "entry": "sys/bank/init.xs",
@@ -209,7 +209,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 511,
+ "function_count": 513,
  "functions": [
   {
    "name": "bank.board",
@@ -17647,6 +17647,205 @@
     {
      "name": "sym",
      "type": "string"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "survey.detail",
+   "cn": "单票机构调研明细行（CONTENT 问答全文+INVESTIGATORS 名单+公告号 URL）",
+   "example": "survey.detail(\"000001\", 20)",
+   "returns": "ARR · 调研明细行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "调研明细行",
+    "items": {
+     "kind": "object",
+     "cn": "调研明细行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "接待日期（RECEIVE_START_DATE）YYYY-MM-DD"
+      },
+      {
+       "name": "notice_date",
+       "type": "string",
+       "cn": "公告日期 YYYY-MM-DD"
+      },
+      {
+       "name": "receive_end_date",
+       "type": "string",
+       "cn": "接待结束日期",
+       "optional": true
+      },
+      {
+       "name": "stock_code",
+       "type": "string",
+       "cn": "证券代码（6 位）"
+      },
+      {
+       "name": "stock_name",
+       "type": "string",
+       "cn": "证券简称"
+      },
+      {
+       "name": "org_name",
+       "type": "string",
+       "cn": "上市公司主体名称",
+       "optional": true
+      },
+      {
+       "name": "object",
+       "type": "string",
+       "cn": "参与机构/投资者（RECEIVE_OBJECT）"
+      },
+      {
+       "name": "object_type",
+       "type": "string",
+       "cn": "参与对象类型代码",
+       "optional": true
+      },
+      {
+       "name": "way",
+       "type": "string",
+       "cn": "接待方式（RECEIVE_WAY_EXPLAIN）"
+      },
+      {
+       "name": "place",
+       "type": "string",
+       "cn": "接待地点"
+      },
+      {
+       "name": "receive_time",
+       "type": "string",
+       "cn": "接待时间说明",
+       "optional": true
+      },
+      {
+       "name": "content",
+       "type": "string",
+       "cn": "活动问答全文（同活动拆行逐行重复——活动级去重用 survey.detail_events）"
+      },
+      {
+       "name": "investigators",
+       "type": "string",
+       "cn": "调研机构/人员名单全文（源侧稀疏，缺失省略）",
+       "optional": true
+      },
+      {
+       "name": "url",
+       "type": "string",
+       "cn": "公告号（AN…，锚回公告线）"
+      },
+      {
+       "name": "sum",
+       "type": "int",
+       "cn": "该活动接待机构数量（同活动拆行重复，禁逐行相加）",
+       "optional": true
+      }
+     ]
+    },
+    "name": ""
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "survey.detail_events",
+   "cn": "单票调研活动目录（按活动聚合，含名单/全文长度，无正文）",
+   "example": "survey.detail_events(\"000001\", 20)",
+   "returns": "ARR · 活动条目",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "活动条目",
+    "items": {
+     "kind": "object",
+     "cn": "活动条目",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "接待日期 YYYY-MM-DD"
+      },
+      {
+       "name": "notice_date",
+       "type": "string",
+       "cn": "公告日期 YYYY-MM-DD"
+      },
+      {
+       "name": "way",
+       "type": "string",
+       "cn": "接待方式"
+      },
+      {
+       "name": "place",
+       "type": "string",
+       "cn": "接待地点"
+      },
+      {
+       "name": "url",
+       "type": "string",
+       "cn": "公告号（AN…，一公告一活动）"
+      },
+      {
+       "name": "investigators",
+       "type": "string",
+       "cn": "调研机构/人员名单全文",
+       "optional": true
+      },
+      {
+       "name": "objects",
+       "type": "array",
+       "cn": "参与机构/投资者名单（拆行折叠）"
+      },
+      {
+       "name": "object_num",
+       "type": "int",
+       "cn": "参与对象数（=拆行数）"
+      },
+      {
+       "name": "content_chars",
+       "type": "int",
+       "cn": "活动问答全文长度（字符）"
+      }
+     ]
+    },
+    "name": ""
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
     },
     {
      "name": "begin",

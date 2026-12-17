@@ -1160,7 +1160,11 @@ def build_fields_json() -> str:
 
 API_PACK_OUT = REPO / "docs" / "api_pack.json"
 API_PACK_SAMPLES = REPO / "docs" / "api_pack_samples.json"
-API_PACK_BUDGET = 2_165_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+API_PACK_BUDGET = 2_200_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+# 2026-12-17 2,165,000→2,200,000：D-2 组合面字段契约批（index.bars/statements.policies/
+# limit_price_history/members_history/cbond.daily·article·report/backtest.run 八面
+# 首份 returns.fields）净增 ≈28KB——增量全是字段声明行，示例响应帽（ROW_CAP/TEXT_CAP）
+# 未动。
 # 2026-12-11 4.35.0：macro.intel_list/intel_series 两面（长表窄 schema，
 # returns_shape 各 6 字段 + family 四枚举 options 双写）——实测 2,111,915B；
 # 按先例提额 2115K→2165K（+50K 余量给后续同批补口与样本重拍）。

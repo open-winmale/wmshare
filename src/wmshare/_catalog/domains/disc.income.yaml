@@ -60,7 +60,8 @@ functions:
         fields:
           - {name: ok, type: bool, cn: 是否可用}
           - {name: source, type: string, cn: 数据源（memo:m_income_rating:v1）}
-          - {name: asof, type: string, cn: 榜单数据日, optional: true}
+          - {name: asof, type: string, cn: 榜单数据日（上游原键）, optional: true}
+          - {name: as_of, type: string, cn: 榜单数据日（2.0 信封级）, optional: true}
           - {name: universe, type: int, cn: 全市场参与评分数}
           - {name: after_filter, type: int, cn: 过滤后行数}
           - {name: missing_slices, type: array, cn: 缺失片号（物化未跑全的片）, optional: true, items: {type: int}}
@@ -415,7 +416,8 @@ functions:
         fields:
           - {name: ok, type: bool, cn: 是否可用}
           - {name: source, type: string, cn: 数据源（memo:m_income_rating:v1）}
-          - {name: asof, type: string, cn: 榜单数据日, optional: true}
+          - {name: asof, type: string, cn: 榜单数据日（上游原键）, optional: true}
+          - {name: as_of, type: string, cn: 榜单数据日（2.0 信封级）, optional: true}
           - {name: universe, type: int, cn: 全市场参与评分数}
           - {name: after_filter, type: int, cn: 过滤后行数}
           - {name: missing_slices, type: array, cn: 缺失片号（物化未跑全的片）, optional: true, items: {type: int}}

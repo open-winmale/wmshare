@@ -5057,6 +5057,8 @@ class DividendApi(_Api):
         导出才用本面，常规取数一律 ``rating()``（够数即停 ≈15k~70k EC）。
         排序与行字段同 ``rating()``（股息分降序、过门块在前）；memo 直读，
         COLD_CACHE 时 ``ok=false`` 显式失败（不现场重算全市场评分）。
+        信封数据日键为 ``as_of``（2026-12-17 canonical-only 归一，etf rank
+        同款，Changed 登记；上游原键 ``asof`` 已改名）。
 
         :param grade: 档位过滤 ``strong``(≥75)/``good``(≥60)/``watch``(≥45)/``avoid``
         :param industry: 行业过滤——``industry.S48`` / ``S48`` / 申万一级中文名（如 "银行"）
@@ -5070,7 +5072,12 @@ class DividendApi(_Api):
             kw["industry"] = str(industry)
         if min_yield is not None:
             kw["min_yield"] = float(min_yield)
-        return self._c.call("income.rating_all", **kw)
+        res = self._c.call("income.rating_all", **kw)
+        if isinstance(res, dict) and "asof" in res:
+            # canonical-only 别名政策（etf rank asof→as_of 同款，Changed 登记）：
+            # 收息榜两姊妹面键制统一为蛇形 as_of（rating 信封本就 as_of）。
+            res["as_of"] = res.pop("asof")
+        return res
 
     def decomp(self, symbols: str | list[str] | tuple[str, ...],
                years: int = 10, *, _raw: bool = False) -> Any:
@@ -9185,7 +9192,15 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "某期成分复盘",
             "成分调整（调入调出）分析",
         ],
-        "boundary": ("按期返回历史成分；键口径同 members；单指数接口，多指数暂无批量口。"),
+        "boundary": ("按期返回历史成分（表内真实快照日 as_of 口径，前向 PIT）；键口径同 "
+                     "members；单指数接口，多指数暂无批量口。"),
+        # 4.26.0 组合面字段契约（2026-12-17 R7 出账）：信封 {ok, as_of, data, meta}
+        "returns_shape": [
+            {"name": "ok", "type": "bool", "cn": "是否命中物化表"},
+            {"name": "as_of", "type": "string", "cn": "表内最新快照日"},
+            {"name": "data", "type": "object", "cn": "成分长表行（PIT；行含 date/symbol/name/mv/weight——快照日 date、市值 元、权重小数）"},
+            {"name": "meta", "type": "object", "cn": "查询元数据（window 语义同 daily_basic）"},
+        ],
     },
     ("indicator", "basic"): {
         "when_to_use": [
@@ -9413,8 +9428,24 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "回测的价格边界回补",
             "涨跌停规则变化（rule 列）复盘",
         ],
-        "boundary": ("组合面（K 线区间 × 涨跌停规则）；date 升序；单票当日用 limit_price；"
-                     "组合面较重（单票冷 ≈1.7 万 EC）且无批量口，按需逐票勿全市场横扫。"),
+        "boundary": ("组合面（K 线区间 × 涨跌停规则，收盘价口径 EOD）；date 升序；"
+                     "单票当日用 limit_price；组合面较重（单票冷 ≈1.7 万 EC）且无批量口，"
+                     "按需逐票勿全市场横扫。"),
+        # 4.26.0 组合面字段契约（2026-12-17 R7 出账）：行键以实拍样本 12 键为准
+        "returns_shape": [
+            {"name": "date", "type": "string", "cn": "交易日（升序）"},
+            {"name": "name", "type": "string", "cn": "证券简称"},
+            {"name": "close", "type": "float", "cn": "收盘价（元）"},
+            {"name": "high", "type": "float", "cn": "最高价（元）"},
+            {"name": "low", "type": "float", "cn": "最低价（元）"},
+            {"name": "percent", "type": "float", "cn": "当日涨跌幅（小数；旧名 percent，存量惯例）"},
+            {"name": "basis", "type": "float", "cn": "除权参考价（元）"},
+            {"name": "limit_up", "type": "float", "cn": "涨停价（元）"},
+            {"name": "limit_down", "type": "float", "cn": "跌停价（元）"},
+            {"name": "band", "type": "float", "cn": "涨跌停幅度（小数）"},
+            {"name": "rule", "type": "string", "cn": "档位规则"},
+            {"name": "is_st", "type": "bool", "cn": "是否 ST"},
+        ],
     },
     ("stocks", "query_list"): {
         "when_to_use": [
@@ -9585,6 +9616,21 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
 # fields.json/锚点门禁——组合面由此与核心接口同合同）。
 # 字段规范化随声明同批落地（canonical-only 别名政策）：rank asof→as_of、
 # card quote percent→pct_chg（_etf 内投影，Changed 登记）。
+# 会计政策卡 12 键（statements.policies cards/hist 共用；2026-12-17 实拍定形）：
+_POLICY_CARD_FIELDS = [
+    {"name": "policy_id", "type": "string", "cn": "政策族 id（policy.ppe_depreciation 等）"},
+    {"name": "asset_class", "type": "string", "cn": "资产类别/适用范围行"},
+    {"name": "scope", "type": "string", "cn": "政策 scope（合并/母公司口径）"},
+    {"name": "status", "type": "string", "cn": "适用状态"},
+    {"name": "period", "type": "string", "cn": "报告期 YYYY-MM-DD"},
+    {"name": "params", "type": "object", "cn": "政策参数（method/life_years/rate 等解析键 + *_raw 原文；键随政策族变化）"},
+    {"name": "page_start", "type": "int", "cn": "起始页码"},
+    {"name": "page_end", "type": "int", "cn": "结束页码"},
+    {"name": "checkbox", "type": "string", "cn": "勾选框原文（√适用□不适用）"},
+    {"name": "cross_ref", "type": "string", "cn": "交叉引用（可空）"},
+    {"name": "amount_domain", "type": "string", "cn": "金额域 notes 键（notes.fixed_assets 等）"},
+    {"name": "quote", "type": "string", "cn": "政策表原文引用（markdown 表格；hist 不含）"},
+]
 _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
     # ---- statements.note_codes（零 EC 离线元数据面；非组合面，DOC_SPEC 通用料源）----
     ("statements", "note_codes"): {
@@ -9897,6 +9943,14 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
         "boundary": ("镜像专业版「会计政策」页；仅年报期；with_quote=False 整跳当期"
                      "拉取（diff 场景最省）；hist 恒不含 quote 控体积；实测冷 ≈3.5-8 万 EC；"
                      "单票接口，暂无批量口。"),
+        # 4.26.0 组合面字段契约（2026-12-17 R7 出账）：卡键以实拍样本 12 键为准
+        "returns_shape": [
+            {"name": "symbol", "type": "string", "cn": "证券代码"},
+            {"name": "periods", "type": "array", "cn": "可比年报期列表（降序）", "items": {"type": "string"}},
+            {"name": "period", "type": "string", "cn": "当期报告期 YYYY-MM-DD"},
+            {"name": "cards", "type": "array", "cn": "当期政策卡（21 族命中项）", "items": {"kind": "object", "cn": "政策卡", "fields": _POLICY_CARD_FIELDS}},
+            {"name": "hist", "type": "array", "cn": "历史期政策卡（跨期 diff；不含 quote）", "items": {"kind": "object", "cn": "历史政策卡", "fields": [f for f in _POLICY_CARD_FIELDS if f["name"] != "quote"]}},
+        ],
     },
     # ---- cbond 四面：wtu/boundary ----
     ("cbond", "daily"): {
@@ -9908,6 +9962,42 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
         "boundary": ("budget 缺省 60 单期请求上限（重参数；成本随 budget 线性）；"
                      "每个 fact 自带 as_of+sources（包级 as_of/date=快照日，4.26.0）；"
                      "空域诚实空态不缓存；coverage.requests_made 可审计请求数。"),
+        # 4.26.0 组合面字段契约（2026-12-17 R7 出账）：顶层键以实拍样本为准
+        "returns_shape": [
+            {"name": "as_of", "type": "string", "cn": "数据截止日（快照日）"},
+            {"name": "date", "type": "string", "cn": "快照日 YYYY-MM-DD"},
+            {"name": "data_date", "type": "string", "cn": "行情数据实际交易日"},
+            {"name": "date_mismatch_days", "type": "int", "cn": "数据日与请求日差（天）"},
+            {"name": "rules_version", "type": "string", "cn": "筛选规则版本（wmshare-cb-v1）"},
+            {"name": "source", "type": "string", "cn": "数据来源标识"},
+            {"name": "source_id", "type": "string", "cn": "来源 id（含快照日）"},
+            {"name": "facts", "type": "array", "cn": "事实行（统一载体）", "items": {"kind": "object", "cn": "事实行", "fields": [
+                {"name": "as_of", "type": "string", "cn": "该条事实取数时点"},
+                {"name": "id", "type": "string", "cn": "事实 id"},
+                {"name": "metric", "type": "string", "cn": "指标名"},
+                {"name": "subject", "type": "string", "cn": "主体（转债/正股代码）"},
+                {"name": "status", "type": "string", "cn": "状态标记"},
+                {"name": "unit", "type": "string", "cn": "值单位标签"},
+                {"name": "value_num", "type": "float", "cn": "数值（单位见 unit 列）"},
+                {"name": "value_text", "type": "string", "cn": "文本值（可空）"},
+                {"name": "window", "type": "string", "cn": "统计窗口（可空）"},
+                {"name": "used_in", "type": "array", "cn": "被成稿段落引用"},
+                {"name": "sources", "type": "array", "cn": "来源清单"},
+            ]}},
+            {"name": "states", "type": "array", "cn": "重点券状态行"},
+            {"name": "top", "type": "array", "cn": "双低/溢价榜单行"},
+            {"name": "derived", "type": "array", "cn": "派生指标行"},
+            {"name": "scatter", "type": "array", "cn": "散点底表行"},
+            {"name": "call_watch", "type": "array", "cn": "强赎观察行"},
+            {"name": "calendar", "type": "object", "cn": "条款日历"},
+            {"name": "coverage", "type": "object", "cn": "取数覆盖审计"},
+            {"name": "event_stats", "type": "object", "cn": "事件统计"},
+            {"name": "field_coverage", "type": "object", "cn": "字段覆盖审计"},
+            {"name": "gates", "type": "object", "cn": "资格门审计"},
+            {"name": "thresholds", "type": "object", "cn": "阈值档"},
+            {"name": "hist_series_n", "type": "int", "cn": "历史序列点数"},
+            {"name": "intraday_risk", "type": "bool", "cn": "是否盘中风险口径"},
+        ],
     },
     ("cbond", "article"): {
         "when_to_use": [
@@ -9917,6 +10007,14 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
         ],
         "boundary": ("纯本地 CPU（0 EC）；数字只从 payload 拷贝、缺条目抛 LookupError"
                      "（不补猜测值）；入参 payload= daily() 事实包（示例见 cbond ns 页级块）。"),
+        # 4.26.0 组合面字段契约（2026-12-17 R7 出账）：成稿五键（实拍）
+        "returns_shape": [
+            {"name": "source", "type": "string", "cn": "源稿正文（markdown）"},
+            {"name": "wechat", "type": "string", "cn": "公众号稿正文（markdown）"},
+            {"name": "summary", "type": "string", "cn": "摘要/数据卡"},
+            {"name": "date", "type": "string", "cn": "快照日 YYYY-MM-DD"},
+            {"name": "campaign", "type": "string", "cn": "专栏/活动标识"},
+        ],
     },
     ("cbond", "figures"): {
         "when_to_use": [
@@ -9936,6 +10034,15 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
         "boundary": ("EC ≈daily() 一期（成稿/出图本地不计）；返回 {payload, article,"
                      " figures, date, as_of, campaign}（as_of=数据截止日，4.26.0）；"
                      "需要 matplotlib；budget 语义同 daily。"),
+        # 4.26.0 组合面字段契约（2026-12-17 R7 出账）：六键（实拍）
+        "returns_shape": [
+            {"name": "payload", "type": "object", "cn": "daily() 事实包（字段表见 cbond.daily）"},
+            {"name": "article", "type": "object", "cn": "成稿包（source/wechat/summary/date/campaign，字段表见 cbond.article）"},
+            {"name": "figures", "type": "object", "cn": "出图路径表（table/scatter PNG 路径）"},
+            {"name": "date", "type": "string", "cn": "快照日 YYYY-MM-DD"},
+            {"name": "as_of", "type": "string", "cn": "数据截止日"},
+            {"name": "campaign", "type": "string", "cn": "专栏/活动标识"},
+        ],
     },
     # ---- backtest / index.bars / kline.adj_factor / dividend.diagnose ----
     ("backtest", "run"): {
@@ -9945,9 +10052,38 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
             "策略想法的快速验证",
         ],
         "boundary": ("begin/end 必传（不给区间拉全历史 ≈40 万 EC——UsageError 已拦）；"
-                     "T+1、手数 100、费率口径见返回 caliber；估值规则走 "
-                     "valuation.hist_stats（≤3 年）；本地撮合不计 EC、取数按区间根数计费；"
-                     "单股设计（多票策略对比只能逐票，每票独立取数计费）。"),
+                     "T+1、手数 100、费率口径见返回 caliber（日线 EOD 收盘价撮合）；"
+                     "估值规则走 valuation.hist_stats（≤3 年）；本地撮合不计 EC、"
+                     "取数按区间根数计费；单股设计（多票策略对比只能逐票，每票独立取数计费）。"),
+        # 4.26.0 组合面字段契约（2026-12-17 R7 出账）：交易/净值行均带 date 锚
+        "returns_shape": [
+            {"name": "symbol", "type": "string", "cn": "标的代码"},
+            {"name": "rule", "type": "string", "cn": "规则名"},
+            {"name": "period", "type": "object", "cn": "回测区间", "items": {"kind": "object", "fields": [
+                {"name": "start", "type": "string", "cn": "起始日 YYYY-MM-DD"},
+                {"name": "end", "type": "string", "cn": "截止日 YYYY-MM-DD"},
+                {"name": "bars", "type": "int", "cn": "区间交易日数（个）"},
+            ]}},
+            {"name": "trades", "type": "array", "cn": "成交明细行", "items": {"kind": "object", "cn": "成交行", "fields": [
+                {"name": "date", "type": "string", "cn": "成交日 YYYY-MM-DD"},
+                {"name": "side", "type": "string", "cn": "方向（buy/sell）"},
+                {"name": "price", "type": "float", "cn": "成交价（元）"},
+                {"name": "shares", "type": "int", "cn": "股数（股）"},
+                {"name": "amount", "type": "float", "cn": "成交额（元）"},
+                {"name": "fee", "type": "float", "cn": "费用（元）"},
+                {"name": "reason", "type": "string", "cn": "触发原因"},
+                {"name": "pnl", "type": "float", "cn": "本笔盈亏（元）"},
+                {"name": "ret", "type": "float", "cn": "本笔收益率（小数）"},
+                {"name": "hold_days", "type": "int", "cn": "持有交易日数（天）"},
+            ]}},
+            {"name": "equity", "type": "array", "cn": "净值曲线（日频）", "items": {"kind": "object", "cn": "净值点", "fields": [
+                {"name": "date", "type": "string", "cn": "交易日 YYYY-MM-DD"},
+                {"name": "nav", "type": "float", "cn": "策略净值（初始=1，无量纲）"},
+            ]}},
+            {"name": "summary", "type": "object", "cn": "统计摘要（收益/回撤/胜率等，键随规则）"},
+            {"name": "warnings", "type": "array", "cn": "回测警告（数据不足/停牌跳过等）", "items": {"type": "string"}},
+            {"name": "caliber", "type": "string", "cn": "撮合口径说明"},
+        ],
     },
     ("index", "bars"): {
         "when_to_use": [
@@ -9964,6 +10100,17 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
                 {"value": "M", "desc": "月 K（每期约 21 个交易日重采样为一条）"},
             ],
         },
+        # 4.26.0 组合面字段契约（2026-12-17 R7 出账）：行键以 api_pack 实拍样本为准
+        "returns_shape": [
+            {"name": "date", "type": "string", "cn": "交易日（周期内最后交易日，升序）"},
+            {"name": "open", "type": "float", "cn": "开盘价（点）"},
+            {"name": "high", "type": "float", "cn": "最高价（点）"},
+            {"name": "low", "type": "float", "cn": "最低价（点）"},
+            {"name": "close", "type": "float", "cn": "收盘价（点，收盘口径）"},
+            {"name": "volume", "type": "int", "cn": "成交量（股，期内日 K 累计）"},
+            {"name": "amount", "type": "float", "cn": "成交额（元，期内日 K 累计）"},
+            {"name": "percent", "type": "float", "cn": "周期涨跌幅（小数，0.01=1%；旧名 percent，与 kline 域存量惯例一致）"},
+        ],
     },
     ("kline", "adj_factor"): {
         "when_to_use": [

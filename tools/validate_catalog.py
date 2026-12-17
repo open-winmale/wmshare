@@ -128,6 +128,11 @@ DEFERRED_SURFACES: set[str] = {
     "bank.series",
     "bank.board",
     "bank.coverage",
+    # 2026-12-17 上游新增（inventory 重提取跟进 afd9678b 时发现）：disc.survey
+    # 明细两面（survey.detail/detail_events，机构调研明细/事件）。真公开面，
+    # 由在途 survey 明细批收编（域 yaml 契约+样本+replay 同批落），先登记暂不暴露。
+    "survey.detail",
+    "survey.detail_events",
 }
 # 2026-12-10 limitlist 专批已收编（by_date/by_symbol 进 market.limitlist 域，
 # 上游同批补 fmt_maps 规范化；由 DEFERRED 迁出，覆盖期 2020-06-01 起回补后实测）。
