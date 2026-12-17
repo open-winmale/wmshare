@@ -323,18 +323,23 @@ def test_direct_eval_methods_are_all_registered():
 
 def test_mcp_symbol_market_tools_are_covered():
     """所有带 symbol/market/symbols 参数的 MCP 工具均已纳入解析器接线。"""
-    exported = set(TOOL_NAMES)
     covered = {
         "search", "symbols", "quote", "history", "metrics", "company",
         "disclosures", "batch", "call", "statement", "segments", "dividend",
         "estimates", "corporate", "market", "notice", "intl",
     }
+    # 仅 A 股工具（显式硬编码 cn client，不接受跨市场标的）：登记为契约例外
+    cn_only = {"screen", "income", "valuation", "etf", "backtest",
+               "toplist", "futures"}
     missing = []
-    for name in sorted(exported):
-        fn = getattr(tools, name, None)
+    for name in sorted(TOOL_NAMES):
+        fn_name = name[8:] if name.startswith("wmshare_") else name
+        fn = getattr(tools, fn_name, None)
         if fn is None:
+            missing.append(name)
             continue
         sig = inspect.signature(fn)
-        if {"symbol", "symbols", "market"} & set(sig.parameters) and name not in covered:
-            missing.append(name)
+        if ({"symbol", "symbols", "market"} & set(sig.parameters)
+                and fn_name not in covered and fn_name not in cn_only):
+            missing.append(fn_name)
     assert not missing, f"MCP 工具未登记 market/symbol 解析契约：{missing}"
