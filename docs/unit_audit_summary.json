@@ -27,11 +27,16 @@
     "wrong_decl_note": "WRONG-DECL=0 是硬红线：已声明 percent 但原值已是小数会二次除 100"
   },
   "daily_basic_ranges_probe": {
-    "status": "PENDING_RATE_LIMIT",
-    "probed_at": null,
-    "note": "2026-12-16 长表 ranges 启用运行时守护，同日对风险段（次新/亏损/负净资产/高换手 ~31 票）的实测探针因公共池当日请求额度 429 限流未跑成。已按『绝不误伤合法值』原则做防御性量级定界（fund.valuation.yaml 两函数 ranges：pe/pb 放宽至 ±1e4 含负值合法段、ps 上界 1e5、pr ±1e6、换手率上界 100、股息率上界 1），保留拦 ×100 量级错能力。额度恢复后须跑探针并按实测收紧、同步本节。",
-    "defensive_bounds_effective": "2026-12-16",
-    "probe_plan": "样本=688801/301558+000036/000096/000099/000156/000400+688/301/300/002 段各若干+600519/000001 对照；窗口近 250 交易日；validate=False 本地逐字段统计越界率"
+    "status": "CALIBRATED",
+    "probed_at": "2026-12-17",
+    "tool": "tools/probe_valuation_ranges.py（可复跑）",
+    "sample": "21 票全覆盖 0 缺票：600519/000001 对照 + 688801/301558 次新锚 + 000036/000096/000099/000156/000400 亏损/负净资产/高换手锚 + 688981/688111/688169/301269/300750/300059/300274/300015/002594/002415/002714/002230 段",
+    "window": "2025-12-01 ~ 2026-12-17（表内 as_of=2026-12-15），48,089 行",
+    "method": "validate=False 本地逐字段统计（完整分布存 .internal/probe_valuation_ranges_20261217.json，gitignored）",
+    "result": "对 2026-12-16 防御界零越界（n_out_defensive 全 0）。实测极值：pe_ttm max 2353（min 4.53，亏损期缺行故无负值）/ pb max 85.3 / ps max 124.2 / pr max 913.9 / turnover_rate max 0.760（小数=76%）/ dv_ttm max 0.0593 / total_mv max 2.13e12（茅台量级）/ circ_mv max 2.06e12 / total_share 与 float_share max 1.94e10",
+    "tightened": "turnover_rate [0,100]→[0,2]；total_mv/circ_mv [0,5e13]→[0,1e13]；total_share/float_share [0,1e13]→[0,1e12]（fund.valuation.yaml 两函数 2026-12-17 生效）",
+    "kept_wide_with_reason": "pe ±1e4（max 2353，全市场壳票微利可数千；负侧留防上游毛刺）、pb ±1e4（max 85.3，微净资产/资不抵债边缘 |pb| 可合法上万）、ps 1e5（max 124，停摆壳营收趋零可合法上万）、pr ±1e6（max 914，微利+微净资产可合法数万）、dv_ttm 1（max 0.059，×100 拦截已覆盖 >1% 全部正常股息带）",
+    "note": "2026-12-16 长表 ranges 启用运行时守护时风险段无样本，先按『绝不误伤合法值』做防御性量级定界（当日探针因公共池额度 429 未跑成）；2026-12-17 额度恢复后按 probe_plan 跑成并按实测收紧、同步本节与 fund.valuation.yaml。"
   },
   "wacc_probe": {
     "probed_at": "2026-12-16",

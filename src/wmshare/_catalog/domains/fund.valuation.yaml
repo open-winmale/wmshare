@@ -63,21 +63,27 @@ functions:
           - {name: data, type: object, cn: '长表行数组（date/symbol/field/value，升序）'}
           - {name: meta, type: object, cn: 请求元数据（window/requested_unknown 等）}
     ranges:
-      # 2026-12-16 防御性量级定界（启用长表运行时守护前的安全线）：
-      # 界宽以「绝不误伤合法值」为准（已知极端：负净资产→pb/pr 为负、微小自由
-      # 流通→换手率>1、近零营收壳股→ps 极大、亏损期 pe 缺行为主口径但防御负值），
-      # 仍保留拦 ×100 类量级错的上界能力。风险段全市场校准待实测探针
-      # （2026-12-16 公共池当日请求额度限流未跑成），跑成后收紧并同步台账。
+      # 2026-12-17 实测收紧（tools/probe_valuation_ranges.py：台账风险段样本
+      # 21 票 × 2025-12-01~2026-12-17 = 48,089 行，对 12-16 防御界零越界；
+      # INTERFACE_SPEC §3.1.4 按实测分布定界）。收紧 3 族：turnover_rate
+      # [0,100]→[0,2]（实测 max 0.760=76%，自由流通换手 >200% 无先例，×100
+      # 拦截覆盖 >2% 主流带）；mv 族 [0,5e13]→[0,1e13]（实测 max 2.13e12=
+      # 茅台量级，单票市值 <5 万亿）；股本族 [0,1e13]→[0,1e12]（实测 max
+      # 1.94e10，工行 3564 亿股 ≈3.6e11 仍有 ~2.8× 余量）。其余 5 字段维持
+      # 宽界，全市场合法尾部宽于样本：pe max 2353（亏损期缺行故无负值，负侧
+      # 留防上游毛刺）、pb max 85.3（微净资产/资不抵债边缘 |pb| 可合法上万）、
+      # ps max 124（停摆壳营收趋零可合法上万）、pr max 914（微利+微净资产可
+      # 合法数万）、dv_ttm max 0.059（×100 拦截已覆盖 >1% 全部正常股息带）。
       pe_ttm: [-1.0e+4, 1.0e+4]
       pb: [-1.0e+4, 1.0e+4]
       ps: [0, 1.0e+5]
       pr: [-1.0e+6, 1.0e+6]
-      total_mv: [0, 5.0e+13]
-      circ_mv: [0, 5.0e+13]
-      turnover_rate: [0, 100]
+      total_mv: [0, 1.0e+13]
+      circ_mv: [0, 1.0e+13]
+      turnover_rate: [0, 2]
       dv_ttm: [0, 1]
-      total_share: [0, 1.0e+13]
-      float_share: [0, 1.0e+13]
+      total_share: [0, 1.0e+12]
+      float_share: [0, 1.0e+12]
     example: 'valuation.daily_basic("600519", "2025-01-01", "", ARR{"pe_ttm", "total_mv"})'
     notes: [as_of = 表内最新行日期（与 begin/end 过滤无关，供调用方判新鲜度）；
       未知字段名在 meta.requested_unknown 里如实回报，不静默丢弃]
@@ -101,17 +107,17 @@ functions:
           - {name: data, type: object, cn: '长表行数组（date/symbol/field/value，升序）'}
           - {name: meta, type: object, cn: 请求元数据（含 per_symbol 每票 count/oldest_scanned/truncated）}
     ranges:
-      # 同 daily_basic：2026-12-16 防御性量级定界（见该函数 ranges 注释）。
+      # 同 daily_basic：2026-12-17 实测收紧（见该函数 ranges 注释）。
       pe_ttm: [-1.0e+4, 1.0e+4]
       pb: [-1.0e+4, 1.0e+4]
       ps: [0, 1.0e+5]
       pr: [-1.0e+6, 1.0e+6]
-      total_mv: [0, 5.0e+13]
-      circ_mv: [0, 5.0e+13]
-      turnover_rate: [0, 100]
+      total_mv: [0, 1.0e+13]
+      circ_mv: [0, 1.0e+13]
+      turnover_rate: [0, 2]
       dv_ttm: [0, 1]
-      total_share: [0, 1.0e+13]
-      float_share: [0, 1.0e+13]
+      total_share: [0, 1.0e+12]
+      float_share: [0, 1.0e+12]
     example: 'valuation.daily_basic_multi(ARR{"600519", "000001"}, "2026-11-01", "2026-11-18", ARR{"pe_ttm"})'
     notes: [行合同与 valuation.daily_basic 完全一致，可 concat 后按 symbol 分组；
       EC 仍按票计价（批量只省请求调度，不省算力），地板 ≈1,707 EC/票；

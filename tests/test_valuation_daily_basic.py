@@ -150,7 +150,7 @@ def test_daily_basic_long_row_in_bounds_passes():
 
 
 def test_daily_basic_multi_long_row_out_of_bounds_raises():
-    """multi 变体同合同：turnover_rate=5555（界 [0,100] 的 ×55 量级错）拦截。"""
+    """multi 变体同合同：turnover_rate=5555（界 [0,2] 的 ~×2777 量级错）拦截。"""
     c, _ = make(_bad_envelope("turnover_rate", 5555.0))
     with pytest.raises(DataError) as ei:
         c.valuation.daily_basic_multi(["600519", "000001"],
