@@ -90,6 +90,26 @@ MATRIX_OVERRIDES: dict[str, dict] = {
     "intl.query_profit_forecast": {"market": "hk", "sym": "00700"},
     "intl.query_sellshort": {"market": "hk", "sym": "00700"},
     "intl.issue_info": {"market": "us", "sym": "BRK_B"},
+    # 2026-12-17 定界刷新批（2b）：ERR 面按 api_pack_samples 已验证 kwargs 定向
+    # 填参（此前必填缺失是 macro 11 面 ERR 的根因）；cbond.history 压 n=5
+    # （n=30 实测 37.6 万 EC/次，压后 ≈6 万且成功后落缓存）
+    "macro.query": {"code": "$CPI", "n": 6},
+    "macro.asof": {"code": "$CPI"},
+    "macro.spots": {"code": "$GDP", "n": 4},
+    "macro.sampling_of": {"code": "$GDP"},
+    "macro.bond_curve": {"curve_name": "中债国债收益率曲线", "tenor": "10年"},
+    "macro.avc_monthly": {"category": "消费级摄像头", "field": "volume"},
+    "macro.chinaiol_monthly": {"category": "洗衣机", "field": "volume"},
+    "macro.nev_monthly": {"brand": "零跑", "field": "sales"},
+    "macro.nev_weekly": {"brand": "零跑", "field": "sales"},
+    "macro.phone_share": {"brand": "小米", "field": "share"},
+    "macro.cpca_top": {"manufacturer": "比亚迪汽车", "field": "wholesale"},
+    "option.contracts": {"underlying": "510050.SH"},
+    "option.chain": {"underlying": "510050.SH", "limit": 20},
+    "option.bars": {"contract": "10004567.SH", "limit": 20},
+    "kline.min_bars_coarse": {"scale": 15, "limit": 10},
+    "cbond.call_hits": {"symbol": "113050", "trig": 130.0},
+    "cbond.history": {"symbol": "123291", "n": 5},
 }
 SPECIAL_PROBES = ("指标代码直查", "指标代码批量直查", "组合接口（宿主 HIST_STATS）",
                   "bonus.query_*_window", "kline.query_bars[_adj]")

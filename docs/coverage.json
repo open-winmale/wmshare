@@ -123,7 +123,7 @@
       "markets": [
         "cn"
       ],
-      "description": "A 股机构调研/业绩说明会统计（上游数据服务，raw 直读）。 一票一档，按「调研活动 × 接待对象」拆行，SUM=该活动接待机构数量；提供单票统计 明细与活动级聚合两个读面。明细表（调研纪要全文/参会机构名单）另立项。"
+      "description": "A 股机构调研/业绩说明会（上游数据服务，raw 直读）。 统计表一票一档按「调研活动 × 接待对象」拆行（SUM=该活动接待机构数量），提供 统计明细与活动级聚合两个读面；明细表一(stock_code,月)一桶按参与机构拆行， 携 CONTENT 问答全文 + INVESTIGATORS 名单 + 公告号 URL，提供全文行与活动目录 （无正文轻量版）两个读面。"
     },
     {
       "id": "disc.workout",
@@ -157,6 +157,17 @@
         "cn"
       ],
       "description": "融资事件读面——首发/增发/配股/优先股统一事件清单与债券发行（含可转债转股 条款）。数据来自平台清洗采样档（季度采样、相邻重复折叠为事件行），与专业版 「融资分析」页同源口径。"
+    },
+    {
+      "id": "fund.holdings",
+      "cn": "逐基金持仓",
+      "kind": "raw",
+      "category": "fundamentals",
+      "priority": "P2",
+      "markets": [
+        "cn"
+      ],
+      "description": "公募基金逐只持仓明细（天天基金 F10「基金持仓」jjcc，raw 直读）。 权益类宇宙 12,060 码（股票/混合/指数按 A/C 去重）；一(基金,报告期)一桶， 季报前十大 + 年/半年报全持仓；单基金全史/单期、最新截面与报告期目录三个读面。"
     },
     {
       "id": "fund.indicators",
@@ -464,7 +475,7 @@
     },
     {
       "face": "单位口径审计",
-      "gap": "`audit_units matrix` 快照（2026-12-16，覆盖 255 面）：未定论 728（RAW-NOTED 394 + DECIMAL-RAW 210 + SAMPLE-NULL 38 + NO-DATA 86）+ CONFLICT 1 + FIX-PERCENT 4（已知分类器误报，复定性中），**WRONG-DECL=0**；数字随矩阵扩面增长，多为 raw 视图元数据/缺数占位（如 `hold_ratio_cn` 仅存在于 raw 视图、fmt 层已剥离，门面合同无此字段，不补声明以免悬空）",
+      "gap": "`audit_units matrix` 快照（2026-12-17，覆盖 261 面）：未定论 789（RAW-NOTED 430 + DECIMAL-RAW 213 + SAMPLE-NULL 42 + NO-DATA 104），**WRONG-DECL=0**、取数 ERR=0；CONFLICT/FIX-PERCENT 已随分类器根修（duration 排除词/金额量级抢占/cn 小数守卫）清零；数字随矩阵扩面增长，多为 raw 视图元数据/缺数占位（如 `hold_ratio_cn` 仅存在于 raw 视图、fmt 层已剥离，门面合同无此字段，不补声明以免悬空）",
       "sdk_behavior": "未声明字段按基础单位透传，不替调用方猜测",
       "caller_guidance": "需要精确单位时读 `cat.metric()` 的声明 + `units.yaml` overrides，或用 `cli.call(..., _units=\"native\")` / `cli.indicator.get(native=True)` 自判原始值"
     },

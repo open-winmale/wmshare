@@ -2,8 +2,8 @@
   "_meta": {
     "purpose": "单位口径审计的受跟踪摘要（.internal/UNIT_AUDIT.md 被 gitignore，不能作 CI 事实源）",
     "source": "tools/audit_units.py matrix",
-    "generated_at": "2026-12-16",
-    "note": "更新本文件须同步 docs/LIMITS.md §6 与 docs/coverage.json（gen_coverage 从 §6 解析）"
+    "generated_at": "2026-12-17",
+    "note": "更新本文件须同步 docs/LIMITS.md §6 与 docs/coverage.json（gen_coverage 从 §6 解析）；2026-12-17：分类器四误报根修（FIX-PERCENT 4→0/CONFLICT 1→0，判例转入 DECIMAL-RAW/RAW-NOTED）+ 720dd6d 解锁 5 面首次入矩阵 + ERR 25→0（OVERRIDES 定向填参）"
   },
   "definition": {
     "undecided": "未定论 = RAW-NOTED + SAMPLE-NULL + DECIMAL-RAW + NO-DATA",
@@ -11,18 +11,18 @@
     "superseded": "此前 LIMITS §6 记「未定论 344（RAW-NOTED 309 + SAMPLE-NULL 35）+ FIX-PERCENT 5」为 2026-12-04 旧快照，口径未定义且数字已随矩阵扩面漂移"
   },
   "counts": {
-    "CONFLICT": 1,
-    "DECIMAL-RAW": 210,
-    "DECLARED-OK": 36,
-    "FIX-PERCENT": 4,
-    "NO-DATA": 86,
-    "RAW-NOTED": 394,
-    "SAMPLE-NULL": 38
+    "CONFLICT": 0,
+    "DECIMAL-RAW": 213,
+    "DECLARED-OK": 37,
+    "FIX-PERCENT": 0,
+    "NO-DATA": 104,
+    "RAW-NOTED": 430,
+    "SAMPLE-NULL": 42
   },
-  "undecided_total": 728,
+  "undecided_total": 789,
   "derived": {
-    "interfaces_covered": 255,
-    "interfaces_note": "UNIT_AUDIT.md 的二级节数（255 个接口节 + 1 个汇总节）；此前 LIMITS §6 记「22 面」为早期快照",
+    "interfaces_covered": 261,
+    "interfaces_note": "UNIT_AUDIT.md 的二级节数（261 个接口节 + 1 个汇总节）；2026-12-17 起 720dd6d 解锁的 5 面入矩阵",
     "wrong_decl": 0,
     "wrong_decl_note": "WRONG-DECL=0 是硬红线：已声明 percent 但原值已是小数会二次除 100"
   },
