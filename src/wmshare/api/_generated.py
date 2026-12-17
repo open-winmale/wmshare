@@ -3153,7 +3153,7 @@ class MetricNS(_Ns):
     - 新旧会计准则适配在指标计算内部完成，输出口径已归一
     - 精选指标中声明 range 的代码由 SDK 在返回前做量级守护（违例抛 DataError）
     - units.yaml 台账登记的码（成交量族=手、宏观房地产=亿元、$ROC_TTM 族=百分数） 由 SDK 默认换算到基础单位；非登记且未精选的代码按上游原值返回。 原始口径逃生口：indicator.get/metrics(native=True)、cli.call(_units="native")
-    - **港美估值码实测锚（2026-12-16，Client(market="hk"/"us")）**：估值倍数与分位 在港美**真实可用**——00700 PE=11.25/PB=2.19/PS=3.31/EV_EBITDA=11.50、 PE 10Y 分位 0.0106（历史低位）；00005 PE=9.73；AAPL PE=36.03/PB=42.48/ PCT_PE_10Y=0.885。与独立外部数据源对拍 00700 PE 差约 1%（换算时点正常差）， 值域与量级互证。派生指标由服务端内部保持币种一致（股价=交易币种、 利润=披露币种时已归一），勿在消费端对派生指标再换算；原始披露币种： **CN 面已逐期暴露**（2026-12-17 三表 currency/currencyName meta 行， 600519 实测 CNY/人民币），**HK/US 面仍待上游富化**（港美 fin 文档无 币种键，暂按三表 units 注记的披露主体口径 + 独立外部数据源对拍校验）。 注意：$PS_TTM_LAST/$EV_EBITDA_LAST 精选组无 range（不守护），取数后 自行量级核对；$EV/$EV_EBITDA（无 _LAST）带 cn 门控，港美会话不可用。
+    - **港美估值码实测锚（2026-12-16，Client(market="hk"/"us")）**：估值倍数与分位 在港美**真实可用**——00700 PE=11.25/PB=2.19/PS=3.31/EV_EBITDA=11.50、 PE 10Y 分位 0.0106（历史低位）；00005 PE=9.73；AAPL PE=36.03/PB=42.48/ PCT_PE_10Y=0.885。与独立外部数据源对拍 00700 PE 差约 1%（换算时点正常差）， 值域与量级互证。派生指标由服务端内部保持币种一致（股价=交易币种、 利润=披露币种时已归一），勿在消费端对派生指标再换算；三市场披露/ 计量货币判别：**$CCY_FIN**（财报计量货币——CN/HK=CNY 存储口径 〔东财港股金额已统一折算人民币〕、US=公司货币，2026-12-17 实测 600519=CNY/00700=CNY/AAPL=USD）。注意 $CCY 在港美戳的是**上市 货币**（00700=HKD）不可用作披露币种；CN 面三表另带逐期 currency/currencyName meta 行（read.xs 2026-12-17 透出）。 注意：$PS_TTM_LAST/$EV_EBITDA_LAST 精选组无 range（不守护），取数后 自行量级核对；$EV/$EV_EBITDA（无 _LAST）带 cn 门控，港美会话不可用。
     """
 
     def history(self, sym: str, codes: list, freq: str = 'annual', periods: int = 10, _raw: bool = False) -> Any:
@@ -3771,7 +3771,7 @@ class RptdomNS(_Ns):
     - 可见性（2026-12-09 起）：rptdom.* 为公开目录面（cli.rptdom.* 属性直达、 cat.search/docs 收录）；提取域口径与 cli.statements 认证三表口径分离， 深研/as-reported 场景用本域，认证合并口径用 cli.statements
     - 可用性注记：目录函数族面向平台内部页面（平台内部宽表 LIST 投影，合并/母公司 口径与溯源列）；SDK 对外报表（cli.statements 三加一）读取全市场宽表 fin_income / fin_balance / fin_cashflow / fin_indicator（季度粒度、披露 原币、列名=披露科目原文），经平台 sys/statements 封装读取，不经本目录函数
     - 科目口径治理：三面键名（composite 宽表 camelCase / rptdom snake_case / 树视图+附注 UPPER 码族）的映射与单位分类统一登记在 _catalog/statements_fields.yaml（科目注册表），治理契约见 docs/STATEMENTS_GOVERNANCE.md；composite 行键本身不翻译，映射由消费侧 按注册表负责
-    - **币种与公告日 meta 行（2026-12-17 起，CN 面）**：read.xs 透视透出 currency（ISO，实测 CNY）/ currencyName（人民币）/ noticeDate（公告日， 值形 2025-04-03 00:00:00，取前 10 位）四类 meta 行——PIT 公告锚与币种 判别直接可读，中文名由注册表映射（statements_fields.yaml currency_* / notice_date_* / update_date_* 条目）。**HK/US 面暂无**：港美 fin 文档 无此键（待上游富化），勿以行缺行判定该票异常；SDK 全程零换算 （fx.rate/fx.history 归消费端）
+    - **币种与公告日 meta 行（2026-12-17 起，CN 面）**：read.xs 透视透出 currency（ISO，实测 CNY）/ currencyName（人民币）/ noticeDate（公告日， 值形 2025-04-03 00:00:00，取前 10 位）四类 meta 行——PIT 公告锚与币种 判别直接可读，中文名由注册表映射（statements_fields.yaml currency_* / notice_date_* / update_date_* 条目）。**HK/US 面口径**：港美 bs/is/cf 文档无币种键；kf 面透出的 currency 是**上市货币**（00700 实测 HKD） 不可作披露币种——港美披露/计量货币一律走指标层 **$CCY_FIN**（财报 计量货币：HK=CNY 存储层已折算、US=公司货币，实测 00700=CNY / AAPL=USD；indicator.get 直查）。SDK 全程零换算（fx.rate/fx.history 归消费端）；SDK 侧勿对港美行缺币种键判异常
     """
 
     def statement(self, sym: str, domain: str, opts: dict | None = None, _raw: bool = False) -> Any:

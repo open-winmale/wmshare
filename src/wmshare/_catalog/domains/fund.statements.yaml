@@ -16,7 +16,7 @@ description: 财报深研双轨域（2026-12-09 公开化）。两族口径严�
   cli.statements 的认证三大报表。
 data_origin: [定期报告披露原值, 外部数据服务(主要指标)]
 units:
-  amount: 报表原币（CN=元；HK/US 随披露主体，不按上市地推定——00700 FY2025 为人民币、00005 为美元，故勿假定「HK=港币」；**CN 面币种已逐期显式暴露**：2026-12-17 起 read.xs 透出 currency/currencyName meta 行，600519 实测 CNY/人民币）
+  amount: 报表原币（CN=元；HK=人民币——东财存储层已统一折算，指标 **$CCY_FIN** 实测 00700=CNY；US=公司货币，AAPL=USD；勿假定「HK=港币」，也勿用 kf 面透出的 currency 键〔港美=上市货币〕。CN 面币种另逐期显式暴露：2026-12-17 起 read.xs 透出 currency/currencyName meta 行，600519 实测 CNY/人民币）
   ratio: 小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）
   period: 报告期（年-采样，如 2024-Q4 / 2024 年报）
 requires: {path: sys/rptdom/init.xs, preloaded: false}
@@ -42,9 +42,12 @@ notes:
     currency（ISO，实测 CNY）/ currencyName（人民币）/ noticeDate（公告日，
     值形 2025-04-03 00:00:00，取前 10 位）四类 meta 行——PIT 公告锚与币种
     判别直接可读，中文名由注册表映射（statements_fields.yaml currency_* /
-    notice_date_* / update_date_* 条目）。**HK/US 面暂无**：港美 fin 文档
-    无此键（待上游富化），勿以行缺行判定该票异常；SDK 全程零换算
-    （fx.rate/fx.history 归消费端）'
+    notice_date_* / update_date_* 条目）。**HK/US 面口径**：港美 bs/is/cf
+    文档无币种键；kf 面透出的 currency 是**上市货币**（00700 实测 HKD）
+    不可作披露币种——港美披露/计量货币一律走指标层 **$CCY_FIN**（财报
+    计量货币：HK=CNY 存储层已折算、US=公司货币，实测 00700=CNY /
+    AAPL=USD；indicator.get 直查）。SDK 全程零换算（fx.rate/fx.history
+    归消费端）；SDK 侧勿对港美行缺币种键判异常'
 functions:
   - name: rptdom.statement
     cn: 提取口径：科目×期次透视（非认证三大报表）

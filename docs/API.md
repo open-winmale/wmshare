@@ -38,7 +38,7 @@
 | `fund.financing`（融资事件） | 股权融资事件清单、优先股发行清单、债券发行清单 | money=元（募资金额 amount、发行规模 scale 原始口径为元；展示层自行换算亿）；price=元（发行价格 issue_price、转股价格 transfer_price）；ratio=小数（票面股息率 dividend_rate、票面利率 coupon_ir；0.01 = 1%） |
 | `fund.indicators`（指标层） | 指标多期序列（基本面深度指标通用底座） | ratio=小数（如 0.332 = 33.2%；指标层比率统一为小数，不是 15.0=15%）；money=元（与报表/资金流同口径；精选指标声明了量级守护范围） |
 | `fund.segments`（经营分部） | 经营分部截面快照、经营分部两源合集、分部披露覆盖度、可用报告期、分部多期序列 | money=元（分部收入 tr / 成本 cost 原币口径，实测元；tr_text 为披露展示串如「2334.83亿」）；ratio=小数（占比 ratio/pct、毛利率 margin、同比 yoy；0.332 = 33.2%） |
-| `fund.statements`（财务报表） | 提取口径：科目×期次透视（非认证三大报表）、报表可用年报（Q4 档，降序）、报表可用期间全集（SAS 串含采样后缀，新→旧）、合并 vs 母公司报表比较、提取口径：目录树视图（树序 + 比率/占比行；非认证三大报表）… | amount=报表原币（CN=元；HK/US 随披露主体，不按上市地推定——00700 FY2025 为人民币、00005 为美元，故勿假定「HK=港币」；**CN 面币种已逐期显式暴露**：2026-12-17 起 read.xs 透出 currency/currencyName meta 行，600519 实测 CNY/人民币）；ratio=小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）；period=报告期（年-采样，如 2024-Q4 / 2024 年报） |
+| `fund.statements`（财务报表） | 提取口径：科目×期次透视（非认证三大报表）、报表可用年报（Q4 档，降序）、报表可用期间全集（SAS 串含采样后缀，新→旧）、合并 vs 母公司报表比较、提取口径：目录树视图（树序 + 比率/占比行；非认证三大报表）… | amount=报表原币（CN=元；HK=人民币——东财存储层已统一折算，指标 **$CCY_FIN** 实测 00700=CNY；US=公司货币，AAPL=USD；勿假定「HK=港币」，也勿用 kf 面透出的 currency 键〔港美=上市货币〕。CN 面币种另逐期显式暴露：2026-12-17 起 read.xs 透出 currency/currencyName meta 行，600519 实测 CNY/人民币）；ratio=小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）；period=报告期（年-采样，如 2024-Q4 / 2024 年报） |
 | `fund.valuation`（每日估值） | 个股每日估值序列、多票每日估值序列 | pe_ttm=倍（MV ÷ NPTS_TTM，公告日 TTM）；pb=倍（MV ÷ 净资产，公告日时点前向填充）；ps=倍（MV ÷ TR_TTM）；pr=倍（PE_TTM ÷ ROE_TTM ÷ 100，市赚率）；total_mv=元（**当日**不复权收盘 × **当日**总股份，变更日含当日生效）；circ_mv=元（**当日**不复权收盘 × **当日无限售股份**——自由流通口径，2026-11-26 起）；turnover_rate=小数（0.012 = 1.2%）；dv_ttm=小数（0.03 = 3%，DPS_TTM ÷ CLOSE）；total_share=股（当日总股本）；float_share=股（当日**无限售股份**——自由流通股本，2026-11-26 起；早年档位无该字段时回退「流通股份」） |
 | `market.industry`（行业比较） | 行业估值比较快照（申万兄弟行业）、行业内占比分析、行业内收益率比较、行业内人效比较、行业内股息比较 | ratio=小数（率/占比/分位统一小数：0.15 = 15%，占比/分位 0..1）；money=元（营收/净利/总资产/市值/人均值）；count=个（成员数/员工数） |
 | `disc.bonus`（分红） | 分红历史明细、最近一次分红、指定报告期分红、财报期每股分红、财报期每股分红（截至日）… | dps=每股股利（本币；cn=元 / us=美元，按行 ccy 字段为准）；total=元（窗口合计金额）；window=如 "3y" / "5y" 窗口字符串；rate=小数（0.03 = 3%） |
@@ -12768,7 +12768,7 @@ A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位
 - 新旧会计准则适配在指标计算内部完成，输出口径已归一
 - 精选指标中声明 range 的代码由 SDK 在返回前做量级守护（违例抛 DataError）
 - units.yaml 台账登记的码（成交量族=手、宏观房地产=亿元、$ROC_TTM 族=百分数） 由 SDK 默认换算到基础单位；非登记且未精选的代码按上游原值返回。 原始口径逃生口：indicator.get/metrics(native=True)、cli.call(_units="native")
-- **港美估值码实测锚（2026-12-16，Client(market="hk"/"us")）**：估值倍数与分位 在港美**真实可用**——00700 PE=11.25/PB=2.19/PS=3.31/EV_EBITDA=11.50、 PE 10Y 分位 0.0106（历史低位）；00005 PE=9.73；AAPL PE=36.03/PB=42.48/ PCT_PE_10Y=0.885。与独立外部数据源对拍 00700 PE 差约 1%（换算时点正常差）， 值域与量级互证。派生指标由服务端内部保持币种一致（股价=交易币种、 利润=披露币种时已归一），勿在消费端对派生指标再换算；原始披露币种： **CN 面已逐期暴露**（2026-12-17 三表 currency/currencyName meta 行， 600519 实测 CNY/人民币），**HK/US 面仍待上游富化**（港美 fin 文档无 币种键，暂按三表 units 注记的披露主体口径 + 独立外部数据源对拍校验）。 注意：$PS_TTM_LAST/$EV_EBITDA_LAST 精选组无 range（不守护），取数后 自行量级核对；$EV/$EV_EBITDA（无 _LAST）带 cn 门控，港美会话不可用。
+- **港美估值码实测锚（2026-12-16，Client(market="hk"/"us")）**：估值倍数与分位 在港美**真实可用**——00700 PE=11.25/PB=2.19/PS=3.31/EV_EBITDA=11.50、 PE 10Y 分位 0.0106（历史低位）；00005 PE=9.73；AAPL PE=36.03/PB=42.48/ PCT_PE_10Y=0.885。与独立外部数据源对拍 00700 PE 差约 1%（换算时点正常差）， 值域与量级互证。派生指标由服务端内部保持币种一致（股价=交易币种、 利润=披露币种时已归一），勿在消费端对派生指标再换算；三市场披露/ 计量货币判别：**$CCY_FIN**（财报计量货币——CN/HK=CNY 存储口径 〔东财港股金额已统一折算人民币〕、US=公司货币，2026-12-17 实测 600519=CNY/00700=CNY/AAPL=USD）。注意 $CCY 在港美戳的是**上市 货币**（00700=HKD）不可用作披露币种；CN 面三表另带逐期 currency/currencyName meta 行（read.xs 2026-12-17 透出）。 注意：$PS_TTM_LAST/$EV_EBITDA_LAST 精选组无 range（不守护），取数后 自行量级核对；$EV/$EV_EBITDA（无 _LAST）带 cn 门控，港美会话不可用。
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
@@ -12806,14 +12806,14 @@ A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位
 **性质**：原始数据 · **版本**：1.10.0  
 财报深研双轨域（2026-12-09 公开化）。两族口径严格分离、勿混用—— **认证三表**：`cli.statements.balance/income/cashflow/indicators`（读 fin_* 全市场宽表，科目=披露原文、披露原币、季度粒度，对外主入口）； **报告提取域（rptdom.*）**：年报深研 as-reported 提取口径——科目×期次透视 /合并 vs 母公司比较/目录树/审计意见（平台内部宽表投影）+ 附注提取三函数 （note_index/notes_for/note_stmt_values，披露原值，与认证三表口径分离， 各函数 notes 内有对账警示）+ 4.17 经营域二维表族（ops/ops_index，年报产销/ 产能/储量/采购/客户等直出二维表卡）。rptdom.* 的报表是提取域口径，**不是** cli.statements 的认证三大报表。
 数据来源：定期报告披露原值、外部数据服务(主要指标)。
-单位口径：amount=报表原币（CN=元；HK/US 随披露主体，不按上市地推定——00700 FY2025 为人民币、00005 为美元，故勿假定「HK=港币」；**CN 面币种已逐期显式暴露**：2026-12-17 起 read.xs 透出 currency/currencyName meta 行，600519 实测 CNY/人民币）；ratio=小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）；period=报告期（年-采样，如 2024-Q4 / 2024 年报）。
+单位口径：amount=报表原币（CN=元；HK=人民币——东财存储层已统一折算，指标 **$CCY_FIN** 实测 00700=CNY；US=公司货币，AAPL=USD；勿假定「HK=港币」，也勿用 kf 面透出的 currency 键〔港美=上市货币〕。CN 面币种另逐期显式暴露：2026-12-17 起 read.xs 透出 currency/currencyName meta 行，600519 实测 CNY/人民币）；ratio=小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）；period=报告期（年-采样，如 2024-Q4 / 2024 年报）。
 - domain 取值 fin.balance_sheet / fin.income_statement / fin.cashflow_statement
 - opts.scope = 合并(默认) \| 母公司；opts.n 期数（默认 5，年报降序）；opts.years 年份数组（如 [2024,2023]）
 - 新旧会计准则口径适配在平台内部层完成，本域输出已归一
 - 可见性（2026-12-09 起）：rptdom.* 为公开目录面（cli.rptdom.* 属性直达、 cat.search/docs 收录）；提取域口径与 cli.statements 认证三表口径分离， 深研/as-reported 场景用本域，认证合并口径用 cli.statements
 - 可用性注记：目录函数族面向平台内部页面（平台内部宽表 LIST 投影，合并/母公司 口径与溯源列）；SDK 对外报表（cli.statements 三加一）读取全市场宽表 fin_income / fin_balance / fin_cashflow / fin_indicator（季度粒度、披露 原币、列名=披露科目原文），经平台 sys/statements 封装读取，不经本目录函数
 - 科目口径治理：三面键名（composite 宽表 camelCase / rptdom snake_case / 树视图+附注 UPPER 码族）的映射与单位分类统一登记在 _catalog/statements_fields.yaml（科目注册表），治理契约见 docs/STATEMENTS_GOVERNANCE.md；composite 行键本身不翻译，映射由消费侧 按注册表负责
-- **币种与公告日 meta 行（2026-12-17 起，CN 面）**：read.xs 透视透出 currency（ISO，实测 CNY）/ currencyName（人民币）/ noticeDate（公告日， 值形 2025-04-03 00:00:00，取前 10 位）四类 meta 行——PIT 公告锚与币种 判别直接可读，中文名由注册表映射（statements_fields.yaml currency_* / notice_date_* / update_date_* 条目）。**HK/US 面暂无**：港美 fin 文档 无此键（待上游富化），勿以行缺行判定该票异常；SDK 全程零换算 （fx.rate/fx.history 归消费端）
+- **币种与公告日 meta 行（2026-12-17 起，CN 面）**：read.xs 透视透出 currency（ISO，实测 CNY）/ currencyName（人民币）/ noticeDate（公告日， 值形 2025-04-03 00:00:00，取前 10 位）四类 meta 行——PIT 公告锚与币种 判别直接可读，中文名由注册表映射（statements_fields.yaml currency_* / notice_date_* / update_date_* 条目）。**HK/US 面口径**：港美 bs/is/cf 文档无币种键；kf 面透出的 currency 是**上市货币**（00700 实测 HKD） 不可作披露币种——港美披露/计量货币一律走指标层 **$CCY_FIN**（财报 计量货币：HK=CNY 存储层已折算、US=公司货币，实测 00700=CNY / AAPL=USD；indicator.get 直查）。SDK 全程零换算（fx.rate/fx.history 归消费端）；SDK 侧勿对港美行缺币种键判异常
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|

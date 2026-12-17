@@ -603,7 +603,7 @@ items:
   # ---- 披露币种与公告日 meta 行（2026-12-17 read.xs META 移出四键后透出）----
   # 仅 CN fin_* 文档携带（test 实拍 600519 currency=CNY/currencyName=人民币/
   # noticeDate=2025-04-03 起逐期）；HK/US fin 文档无此键，待上游富化。
-  - {caliber: [consolidated], cn: 披露币种（ISO 代码）, composite: currency, id: currency_bs, kind: meta, note: 2026-12-17 read.xs 透出，仅 CN 文档携带（600519 实测 CNY）；HK/US fin 文档无此键待上游富化；消费侧应过滤, section: bs_eq, statement: bs, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 披露币种（ISO 代码）, composite: currency, id: currency_bs, kind: meta, note: 2026-12-17 read.xs 透出，仅 CN 文档携带（600519 实测 CNY）；港美计量货币走指标 $CCY_FIN（HK=CNY 存储已折算、US=公司货币）；消费侧应过滤, section: bs_eq, statement: bs, status: active, unit_kind: text}
   - {caliber: [consolidated], cn: 披露币种名（中文）, composite: currencyName, id: currency_name_bs, kind: meta, note: 同 currency_bs（600519 实测 人民币）, section: bs_eq, statement: bs, status: active, unit_kind: text}
   - {caliber: [consolidated], cn: 公告日（PIT 公告锚）, composite: noticeDate, id: notice_date_bs, kind: meta, note: 值形如 2025-04-03 00:00:00（600519 FY2024/FY2025 实测），取前 10 位为公告日——同报告期口径的 PIT 锚, section: bs_eq, statement: bs, status: active, unit_kind: text}
   - {caliber: [consolidated], cn: 数据更新日, composite: updateDate, id: update_date_bs, kind: meta, note: 值形如 2026-10-31 00:00:00（更正/重述时点）；公告日用 noticeDate, section: bs_eq, statement: bs, status: active, unit_kind: text}
@@ -615,7 +615,7 @@ items:
   - {caliber: [consolidated], cn: 披露币种名（中文）, composite: currencyName, id: currency_name_cf, kind: meta, note: 同 currency_bs, section: cf_end, statement: cf, status: active, unit_kind: text}
   - {caliber: [consolidated], cn: 公告日（PIT 公告锚）, composite: noticeDate, id: notice_date_cf, kind: meta, note: 同 notice_date_bs, section: cf_end, statement: cf, status: active, unit_kind: text}
   - {caliber: [consolidated], cn: 数据更新日, composite: updateDate, id: update_date_cf, kind: meta, note: 同 update_date_bs, section: cf_end, statement: cf, status: active, unit_kind: text}
-  - {caliber: [consolidated], cn: 披露币种（ISO 代码）, composite: currency, id: currency_kf, kind: meta, note: 同 currency_bs, section: kf_headline, statement: kf, status: active, unit_kind: text}
+  - {caliber: [consolidated], cn: 披露币种（ISO 代码）, composite: currency, composite_hk: [currency], id: currency_kf, kind: meta, note: CN 同 currency_bs；**HK 面该键=上市货币（00700 实测 HKD）不可作披露币种**——港美披露/计量货币一律走指标 $CCY_FIN（HK=CNY 存储已折算）；US 同 currency_bs（实测 USD）, section: kf_headline, statement: kf, status: active, unit_kind: text}
   - {caliber: [consolidated], cn: 披露币种名（中文）, composite: currencyName, id: currency_name_kf, kind: meta, note: 同 currency_bs, section: kf_headline, statement: kf, status: active, unit_kind: text}
   - {caliber: [consolidated], cn: 公告日（PIT 公告锚）, composite: noticeDate, id: notice_date_kf, kind: meta, note: 同 notice_date_bs, section: kf_headline, statement: kf, status: active, unit_kind: text}
   - {caliber: [consolidated], cn: 数据更新日, composite: updateDate, id: update_date_kf, kind: meta, note: 同 update_date_bs, section: kf_headline, statement: kf, status: active, unit_kind: text}

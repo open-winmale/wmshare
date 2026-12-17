@@ -2473,6 +2473,29 @@ def test_hk_us_valuation_codes_semantics():
         assert _is_num(v) and lo < v < hi, f"{sym} PE 异常: {v!r}"
 
 
+def test_disclosure_currency_ccy_fin_semantics():
+    """三市场财报计量货币 $CCY_FIN 语义锚（2026-12-17 实测）+ 港美 $CCY 陷阱钉。
+
+    $CCY_FIN=财报计量货币：CN/HK=CNY（东财港股金额存储层已统一折算人民币）、
+    US=公司货币（USD）。$CCY 在港美戳的是**上市货币**（00700=HKD、
+    currency.xs 上游注记「不可信」）——两者差异钉死，防消费端把 $CCY 当
+    披露币种用。CN 面三表另有逐期 currency/currencyName meta 行（read.xs
+    2026-12-17 透出，prod 发布后由 statements 断言覆盖）。
+    """
+    cn = Client.from_env(market="cn")
+    v = _call_or_xfail(lambda: cn.indicator.get("600519", "$CCY_FIN"))
+    assert v == "CNY", f"600519 $CCY_FIN 异常: {v!r}"
+    hk = Client.from_env(market="hk")
+    for sym in ("00700", "00005"):
+        fin = _call_or_xfail(lambda s=sym: hk.indicator.get(s, "$CCY_FIN"))
+        assert fin == "CNY", f"{sym} $CCY_FIN 应为 CNY（存储折算口径）: {fin!r}"
+        ccy = _call_or_xfail(lambda s=sym: hk.indicator.get(s, "$CCY"))
+        assert ccy == "HKD", f"{sym} $CCY 应为上市货币 HKD: {ccy!r}"
+    us = Client.from_env(market="us")
+    fin = _call_or_xfail(lambda: us.indicator.get("AAPL", "$CCY_FIN"))
+    assert fin == "USD", f"AAPL $CCY_FIN 异常: {fin!r}"
+
+
 def test_us_kline_daily_bars():
     """美股日 K（上游 us_kline_daily 管线已落库）：合同级断言。
 
