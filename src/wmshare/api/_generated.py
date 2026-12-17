@@ -326,7 +326,7 @@ class BonusNS(_Ns):
 :param sym: 6 位裸码
 :param limit: 条数
 
-:returns: ARR · 分红行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind）
+:returns: ARR · 分红行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind/ccy）
         """
         kw: dict[str, Any] = {"sym": sym}
         if limit is not None:

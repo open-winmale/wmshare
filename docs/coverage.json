@@ -464,7 +464,7 @@
     },
     {
       "face": "单位口径审计",
-      "gap": "`audit_units matrix` 快照（2026-12-04，覆盖 22 面）：未定论 344（RAW-NOTED 309 + SAMPLE-NULL 35）+ FIX-PERCENT 5 候选，**WRONG-DECL=0**；数字随矩阵扩面增长，多为 raw 视图元数据/缺数占位（如 `hold_ratio_cn` 仅存在于 raw 视图、fmt 层已剥离，门面合同无此字段，不补声明以免悬空）",
+      "gap": "`audit_units matrix` 快照（2026-12-16，覆盖 255 面）：未定论 728（RAW-NOTED 394 + DECIMAL-RAW 210 + SAMPLE-NULL 38 + NO-DATA 86）+ CONFLICT 1 + FIX-PERCENT 4（已知分类器误报，复定性中），**WRONG-DECL=0**；数字随矩阵扩面增长，多为 raw 视图元数据/缺数占位（如 `hold_ratio_cn` 仅存在于 raw 视图、fmt 层已剥离，门面合同无此字段，不补声明以免悬空）",
       "sdk_behavior": "未声明字段按基础单位透传，不替调用方猜测",
       "caller_guidance": "需要精确单位时读 `cat.metric()` 的声明 + `units.yaml` overrides，或用 `cli.call(..., _units=\"native\")` / `cli.indicator.get(native=True)` 自判原始值"
     },

@@ -483,6 +483,27 @@ def _validate_snapshot(document: Any) -> dict[str, Any]:
     return doc
 
 
+_VALUATION_DAILY_FIELDS = ("pe_ttm", "pb", "ps", "pr", "total_mv", "circ_mv",
+                           "turnover_rate", "dv_ttm", "total_share", "float_share")
+
+
+def _norm_daily_fields(fields: Any) -> tuple[list[str], list[str]]:
+    """与门面 ``ValuationApi._daily_fields`` 同口径：逗号串/list/None → 去重保序。"""
+    if fields is None or fields == "":
+        return list(_VALUATION_DAILY_FIELDS), []
+    if isinstance(fields, str):
+        req = [f.strip().lower() for f in fields.split(",") if f.strip()]
+    elif isinstance(fields, (list, tuple)):
+        req = [str(f).strip().lower() for f in fields]
+    else:
+        raise UsageError("fields 只接受 list[str] / 逗号字符串 / None", code="params")
+    unknown = [f for f in req if f not in _VALUATION_DAILY_FIELDS]
+    if unknown:
+        raise UsageError(f"fields 含未知字段 {unknown}；只支持 {list(_VALUATION_DAILY_FIELDS)}",
+                         code="params")
+    return list(dict.fromkeys(req)), []
+
+
 def load_replay_snapshot() -> dict[str, Any]:
     """加载、校验并返回打包的 回放快照（内部函数，测试和生成器校验可用）。"""
     global _SNAPSHOT
@@ -2398,32 +2419,83 @@ class ReplayClient:
 
     def _valuation_daily_basic(self, symbol: str, begin: str = "",
                                end: str = "", fields: str = "") -> dict[str, Any]:
-        """回放快照未收录该物化表——显式不支持（2.0 纪律：不伪造）。
+        """回放 600519 罐头（docs/api_pack_samples.json 2026-12-05 真实拍摄转存）。
 
-        罐头样本待服务端 pipeline.cn.valuation_daily 样本组首跑后重拍快照；
-        live 模式（valuation.daily_basic 物化表就绪后）不受影响。
+        行合同与 live 同形：长表 {date, symbol, field, value} 按 (date, field)
+        升序；fields 过滤与未知字段拒绝同门面口径；begin/end 闭区间过滤；
+        meta.window 保留拍摄时原值作快照出处，count 按过滤后行数如实计。
         """
         self._require_symbol(symbol)
-        raise UsageError(
-            "回放快照未收录 valuation.daily_basic（服务端物化表尚未投产，"
-            "无真实罐头值可回放）；live 模式可用。", code="replay_unsupported")
+        req, _ = _norm_daily_fields(fields)
+        snap = self._data["valuation_daily_basic"]
+        rows = [dict(r) for r in snap.get("data") or []
+                if r.get("symbol") == symbol
+                and (not begin or str(r.get("date") or "") >= begin)
+                and (not end or str(r.get("date") or "") <= end)
+                and r.get("field") in req]
+        rows.sort(key=lambda r: (str(r.get("date") or ""), str(r.get("field") or "")))
+        meta = dict(snap.get("meta") or {})
+        meta["count"] = len(rows)
+        meta["fields"] = req
+        meta["requested_unknown"] = []
+        return {"ok": True, "as_of": str(snap.get("as_of") or ""), "data": rows,
+                "meta": meta}
 
     def _valuation_daily_basic_multi(self, symbols: Any, begin: str = "",
                                      end: str = "", fields: Any = None) -> dict[str, Any]:
-        """与 live 同签名；物化表未入快照，显式 replay_unsupported。"""
+        """与 live 同合同；罐头 600519/000001（api_pack_samples 2026-12-05 转存）。
+
+        begin 必传与 live 同契约（params）；meta.per_symbol 按过滤后行数如实计，
+        oldest_scanned/truncated 保留拍摄时原值。
+        """
         if not isinstance(symbols, (list, tuple)) or not symbols:
             raise UsageError("symbols 只接受非空 list/tuple", code="params")
-        raise UsageError(
-            "回放快照未收录 valuation.daily_basic_multi；live 模式可用。",
-            code="replay_unsupported")
+        if not begin:
+            raise UsageError(
+                "daily_basic_multi: begin 必传（与 live 同契约——缺省开区间按票 × "
+                "全窗口回拉计费）", code="params")
+        syms = [str(s) for s in symbols]
+        for s in syms:
+            self._require_symbol(s)
+        req, _ = _norm_daily_fields(fields)
+        snap = self._data["valuation_daily_basic_multi"]
+        rows = [dict(r) for r in snap.get("data") or []
+                if r.get("symbol") in syms
+                and (not begin or str(r.get("date") or "") >= begin)
+                and (not end or str(r.get("date") or "") <= end)
+                and r.get("field") in req]
+        rows.sort(key=lambda r: (str(r.get("date") or ""), str(r.get("field") or "")))
+        canned_ps = {str(p.get("symbol")): p
+                     for p in (snap.get("meta") or {}).get("per_symbol") or []}
+        per_symbol = []
+        for s in dict.fromkeys(syms):
+            cp = canned_ps.get(s) or {}
+            per_symbol.append({
+                "symbol": s,
+                "count": sum(1 for r in rows if r.get("symbol") == s),
+                "oldest_scanned": str(cp.get("oldest_scanned") or ""),
+                "truncated": bool(cp.get("truncated"))})
+        meta = {"db": "alt.valuation_daily", "fields": req,
+                "requested_unknown": [], "per_symbol": per_symbol,
+                "scan_limit": (snap.get("meta") or {}).get("scan_limit") or 1500,
+                "symbols": len(syms)}
+        return {"ok": True, "as_of": str(snap.get("as_of") or ""), "data": rows,
+                "meta": meta}
 
     def _valuation_daily_basic_coverage(self, symbol: str, begin: str = "",
                                         end: str = "") -> dict[str, Any]:
-        """与 live 同签名；物化表未入快照，显式 replay_unsupported（不伪造范围）。"""
+        """可用范围发现：与门面同构——从 daily_basic 罐头的 meta.window 派生。"""
         self._require_symbol(symbol)
-        raise UsageError(
-            "回放快照未收录 valuation.daily_basic 的 window 元数据；live 模式可用。",
-            code="replay_unsupported")
+        env = self._valuation_daily_basic(symbol, begin, end, fields=["pe_ttm"])
+        meta = env.get("meta") or {}
+        win = meta.get("window") or {}
+        data = {"as_of": str(env.get("as_of") or "")[:10],
+                "oldest_scanned": str(win.get("oldest_scanned") or "")[:10],
+                "scan_days": int(win.get("scan_days") or 0),
+                "scan_limit": int(win.get("scan_limit") or 0),
+                "truncated": bool(win.get("truncated")),
+                "pages": int(meta.get("pages") or 1)}
+        return {"ok": True, "as_of": "", "data": data, "meta": {"symbol": symbol}}
 
     # ---- generic and batch surfaces ----
     def _notice_poller(self, *, group: str, consumer: str,

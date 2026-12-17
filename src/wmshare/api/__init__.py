@@ -4831,8 +4831,9 @@ class DividendApi(_Api):
         """分红历史明细 → DataFrame（ex_date 升序；dps=元/股、payout_ratio=小数）。
 
         字段：announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/
-        record_date/status/kind（与目录 returns 契约一致；status=方案状态原文
-        董事会预案/已执行/取消/否决/不分配，kind=分红类型 年度/中期/转增，源未披露为空）。
+        record_date/status/kind/ccy（与目录 returns 契约一致；status=方案状态原文
+        董事会预案/已执行/取消/否决/不分配，kind=分红类型 年度/中期/转增，源未披露为空；
+        ccy=行币种，dps/total 按该币种计，跨币种聚合先按 ccy 分组）。
 
         市场范围 cn/hk/us：美股 2026-12-02 实测可用（``history("AAPL")`` 返回 15 条，
         dps/除权日/派息日/公告日齐全、ccy=USD），窗口固定 cash 口径（除权日往前

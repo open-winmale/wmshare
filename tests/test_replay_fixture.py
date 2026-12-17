@@ -17,9 +17,10 @@ from wmshare.errors import UsageError
 REPO = Path(__file__).resolve().parents[1]
 
 # 字节级锚：CI 是干净 checkout，快照数据被改动即红；若确为有意更新，
-# 须同步本常量并复核 content_hash。
+# 须同步本常量并复核 content_hash。（2026-12-17：valuation.daily_basic/_multi
+# 罐头回填——api_pack_samples 2026-12-05 真实拍摄转存，见 _valuation_daily_basic）
 REPLAY_DATA_SHA256 = (
-    "2b38edde9e774cf341f605792858c5f9bd9a5de0e3ce8fe041c5c07689142275"
+    "d44f045d450f96fb27f9e5114478006f3a6c11dcb4aaf857c01d9ce124a2e3c9"
 )
 
 
@@ -85,4 +86,53 @@ def test_text_facades_mirror_live_dataframe_contract():
 
     raw = cli.text.cctv_daily("2026-12-05", 3, _raw=True)
     assert isinstance(raw, list) and raw
+
+
+def test_daily_basic_replay_envelope():
+    """daily_basic 罐头（2026-12-05 转存）：信封同形 + (date, field) 升序 + fields 过滤。"""
+    cli = replay_client()
+    env = cli.valuation.daily_basic("600519", begin="2026-01-01", end="2026-03-31")
+    assert env["ok"] is True and env["as_of"] == "2026-12-01"
+    dates = [(r["date"], r["field"]) for r in env["data"]]
+    assert dates == sorted(dates)
+    assert env["meta"]["count"] == len(env["data"]) > 0
+    assert env["meta"]["window"]["truncated"] is False
+
+    sub = cli.valuation.daily_basic("600519", begin="2026-01-01", end="2026-03-31",
+                                    fields="total_mv")
+    assert {r["field"] for r in sub["data"]} == {"total_mv"}
+    assert sub["meta"]["fields"] == ["total_mv"]
+    with pytest.raises(UsageError) as ei:
+        cli.valuation.daily_basic("600519", fields="not_a_field")
+    assert ei.value.code == "params"
+
+
+def test_daily_basic_multi_replay_per_symbol():
+    """multi 罐头：per_symbol 按过滤后行数如实计；begin 必传与 live 同契约。
+
+    罐头 data 数组系文档拍摄时截断（只保留 000001 的 6 行）——600519 计数 0
+    是罐头实况，回放逐字转存不补行（2.0 不伪造纪律）。
+    """
+    cli = replay_client()
+    env = cli.valuation.daily_basic_multi(["600519", "000001"], begin="2026-11-01",
+                                          end="2026-11-18", fields=["pe_ttm"])
+    assert env["ok"] is True and env["as_of"] == "2026-11-18"
+    counts = {p["symbol"]: p["count"] for p in env["meta"]["per_symbol"]}
+    assert counts == {"600519": 0, "000001": 6}
+    assert env["meta"]["fields"] == ["pe_ttm"]
+    with pytest.raises(UsageError) as ei:
+        cli.valuation.daily_basic_multi(["600519"])
+    assert ei.value.code == "params"
+
+
+def test_daily_basic_coverage_replay_derived():
+    """coverage 与门面同构：从 daily_basic 罐头 meta.window 派生（2026-12-05 形态）。"""
+    cli = replay_client()
+    env = cli.valuation.daily_basic_coverage("600519", begin="2026-01-01",
+                                             end="2026-03-31")
+    d = env["data"]
+    assert d["as_of"] == "2026-12-01"
+    assert d["oldest_scanned"] == "2025-12-03"
+    assert d["scan_days"] == 77 and d["scan_limit"] == 76
+    assert d["truncated"] is False and d["pages"] == 1
 

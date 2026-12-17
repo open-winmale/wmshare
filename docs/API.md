@@ -668,8 +668,9 @@ cli.dividend.history("600519", limit=10, begin="2024-01-01", end="2026-12-01")
 
 **使用说明**
 
-- 输出为规范化的扁平行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind），不再嵌套 props
+- 输出为规范化的扁平行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind/ccy），不再嵌套 props
 - status=方案状态原文（董事会预案/已执行/取消/否决/不分配）；kind=分红类型（年度/中期/转增），源未披露行为空串——预案未实施的方案可按 status 筛（1.4.0）
+- ccy=行币种（AAPL 实测 USD），dps/total 按该币种计——跨币种聚合前先按 ccy 分组，SDK 不做汇率换算（fx.rate/fx.history 归消费端）
 
 **相关接口**：`cli.dividend.last` · `cli.dividend.dps` · `cli.dividend.window_stats`
 
@@ -719,8 +720,9 @@ cli.dividend.last("600519")
 
 **使用说明**
 
-- 输出为规范化的扁平行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind），不再嵌套 props
+- 输出为规范化的扁平行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind/ccy），不再嵌套 props
 - status=方案状态原文（董事会预案/已执行/取消/否决/不分配）；kind=分红类型（年度/中期/转增），源未披露行为空串——预案未实施的方案可按 status 筛（1.4.0）
+- ccy=行币种（AAPL 实测 USD），dps/total 按该币种计——跨币种聚合前先按 ccy 分组，SDK 不做汇率换算（fx.rate/fx.history 归消费端）
 
 **相关接口**：`cli.dividend.history` · `cli.dividend.dps` · `cli.dividend.window_stats`
 
@@ -12775,7 +12777,7 @@ A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `bonus.query_list` | 分红历史明细 | 原始数据 | L0 | `sym:string` — 6 位裸码 · `limit:int?` — 条数 | ARR · 分红行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind）；字段 sas:string?（SAS） / ex_date:string?（除权日） / ex_div:string?（除权除息日） / dps:float?（每股股利） / total:float?（分红总额） / ccy:string?（货币） / announce:string?（公告日） / pay:string?（派息日） / content:string?（方案摘要） / net_profit:float?（归母净利润） / payout_ratio:float?（派息率） / bonus_share:float?（每股送股数（0=无，转增未暴露）） / record_date:string?（股权登记日） / status:string?（方案状态原文（董事会预案/已执行/取消/否决/不分配）） / kind:string?（分红类型（年度/中期/转增；源未披露为空）） | 量级界 `dps`、`payout_ratio`、`total`、`net_profit` | 例：`cli.call("bonus.query_list", sym='600519', limit=20)`
+| `bonus.query_list` | 分红历史明细 | 原始数据 | L0 | `sym:string` — 6 位裸码 · `limit:int?` — 条数 | ARR · 分红行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind/ccy）；字段 sas:string?（SAS） / ex_date:string?（除权日） / ex_div:string?（除权除息日） / dps:float?（每股股利） / total:float?（分红总额） / ccy:string?（货币） / announce:string?（公告日） / pay:string?（派息日） / content:string?（方案摘要） / net_profit:float?（归母净利润） / payout_ratio:float?（派息率） / bonus_share:float?（每股送股数（0=无，转增未暴露）） / record_date:string?（股权登记日） / status:string?（方案状态原文（董事会预案/已执行/取消/否决/不分配）） / kind:string?（分红类型（年度/中期/转增；源未披露为空）） | 量级界 `dps`、`payout_ratio`、`total`、`net_profit` | 例：`cli.call("bonus.query_list", sym='600519', limit=20)`
 | `bonus.query_last` | 最近一次分红 | 原始数据 | L0 | `sym:string` | 分红行 MAP 或 nil | 量级界 `dps`、`total`、`payout_ratio` | 例：`cli.call("bonus.query_last", sym='600519')`
 | `bonus.query_at_sas` | 指定报告期分红 | 原始数据 | L0 | `sym:string` · `sas:string` — 报告期，如 "2024-Q4" | 分红行 MAP 或 nil | 量级界 `dps`、`total`、`payout_ratio` | 例：`cli.call("bonus.query_at_sas", sym='600519', sas='2024-Q4')`
 | `bonus.dps_rpt` | 财报期每股分红 | 原始数据 | L0 | `sym:string` | float · 财报期每股分红（元/股） | — | 例：`cli.call("bonus.dps_rpt", sym='600519')`

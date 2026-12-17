@@ -43,7 +43,7 @@ functions:
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码}
       - {name: limit, type: int, required: false, desc: 条数}
-    returns: {desc: 'ARR · 分红行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind）'}
+    returns: {desc: 'ARR · 分红行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind/ccy）'}
     ranges:
       dps: [0, 500]
       payout_ratio: [0, 20]
@@ -52,8 +52,9 @@ functions:
     example: 'bonus.query_list("600519", 20)'
     field_units: {net_profit: 元, payout_ratio: 小数}
     normalize_with: bonus.fmt_maps
-    notes: ['输出为规范化的扁平行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind），不再嵌套 props',
-            'status=方案状态原文（董事会预案/已执行/取消/否决/不分配）；kind=分红类型（年度/中期/转增），源未披露行为空串——预案未实施的方案可按 status 筛（1.4.0）']
+    notes: ['输出为规范化的扁平行（announce/ex_date/pay/dps/total/content/sas/payout_ratio/bonus_share/record_date/status/kind/ccy），不再嵌套 props',
+            'status=方案状态原文（董事会预案/已执行/取消/否决/不分配）；kind=分红类型（年度/中期/转增），源未披露行为空串——预案未实施的方案可按 status 筛（1.4.0）',
+            'ccy=行币种（AAPL 实测 USD），dps/total 按该币种计——跨币种聚合前先按 ccy 分组，SDK 不做汇率换算（fx.rate/fx.history 归消费端）']
   - name: bonus.query_last
     cn: 最近一次分红
     kind: raw
