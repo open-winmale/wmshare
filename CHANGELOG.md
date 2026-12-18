@@ -9,6 +9,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.45.0] - 2026-12-18
+
+### Changed · 生成层契约全量对齐（同语义面双入口同形；行为修正 + 代码层兼容）
+
+- 生成层旧 raw MAP/list 面与 friendly 同语义面统一返回形态：`cli.indices.trend` /
+  `indices.valuation` / `indices.members_daily`、`cli.income.rating_rows` / `rating_all` /
+  `diagnose` / `calendar_events` / `decomp` 与 `cli.rptdom.ops` / `coverage` 收敛为统一信封
+  `{ok, as_of, data, meta}` + 兼容型 DataFrame——常用旧行访问 `rows[0]["field"]` 由
+  CompatDataFrame 继续承接；`indices.trend` 的 `base`/`med` 点阵重排为 `data.points` /
+  `data.med` **升序** DataFrame，分位按**请求**窗口取档（服务端回显停在默认档时不再把
+  3y 窗口静默当 5y 用）；`income.rating_all` `asof`→`as_of` 键制归一。需要原始 wire
+  形态用 `_raw=True` / `cli.call`。迁移指引见 `docs/COMPATIBILITY.md` §4
+- 收息榜/诊断/日历/拆解的构造逻辑单一来源化（`wmshare.contract.SURFACES[].build`）：
+  friendly `dividend.*` 与生成层 `income.*` 走同一构造函数；`dividend.decomp`
+  `data.items` 声明补 `start_date`/`end_date`（声明-样本对账暴露的存量缺口）
+- indices / income / bonus / rptdom 四生成 namespace 返回契约 100% 登记
+  （SURFACES 25→98 条），新面未登记门禁即红；行数组面已是 DataFrame、标量/布尔/
+  where 表达式面如实标 legacy 不改型（兼容边界见 `docs/COMPATIBILITY.md`）
+- 修复 `examples/19_income_rating.py` 对信封行表的 list 语义遍历（pandas 迭代产出
+  列名），迁移 `.to_dict("records")`
+- gen_api_docs 嵌套字段深度 2→3：信封形三级嵌套（data→rows→score.fields）不再从
+  fields.json / api_pack 断链
+
 ## [4.44.1] - 2026-12-17
 
 ### Fixed · 发布修（v4.44.0 tag 门禁失败，未发布任何产物；patch 等价承载）
