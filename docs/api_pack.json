@@ -38399,7 +38399,7 @@
       "category": "market",
       "domain": "market.index",
       "domain_cn": "指数",
-      "domain_description": "指数维度数据——指数键列表、成分股（含市值/估值中枢，可按 mv/pe/pb/roe/ps 排序）、权重股（披露权重降序）、指数与行业估值趋势（周频整体法 PE/PB，约 14 年， 带 3/5/10 年分位）、宽基估值时序（整体法 PE/PB 季采样 + 当前值/股息率）。 指数行情（K 线/快照）走 cli.kline。",
+      "domain_description": "指数维度数据——指数键列表、成分股（含市值/估值中枢，可按 mv/pe/pb/roe/ps 排序）、权重股（披露权重降序）、指数与行业估值趋势（周频整体法 PE/PB，约 14 年， 带 3/5/10 年分位；A 股宽基/行业/红利与港美主题键）、宽基估值时序（整体法 PE/PB 季采样 + 当前值/股息率）。指数行情（K 线/快照）走 cli.kline。",
       "domain_units": {
         "money": "元（市值）",
         "ratio": "小数（roe_ttm 等比率，指标层口径）",
@@ -39650,7 +39650,7 @@
               "type": "string",
               "required": false,
               "default": "'broad'",
-              "desc": "``broad``（默认，11 个宽基）/ ``industry``（申万一级）/ ``dividend``（红利类 14 键）/ ``all``（三组并集）"
+              "desc": "``broad``（默认，11 个宽基）/ ``industry``（申万一级）/ ``dividend``（红利类 14 键）/ ``hk``（恒生系/港股通系 7 键：hsi/hscei/ hscgsi/hkmsmall/hkdividend/csihktech/hstech）/ ``all``（四组并集）"
             }
           ],
           "intro": [
@@ -39665,9 +39665,9 @@
           "when_to_use": [
             "指数域可用键（按组）",
             "榜单/估值场景推荐键域",
-            "dividend/all 组键枚举"
+            "dividend/hk/all 组键枚举"
           ],
-          "boundary": "按组返回（dividend 红利类 / all 三组并集）；与 keys 的差异见各自键集。",
+          "boundary": "按组返回（dividend 红利类 / hk 恒生系与港股通系 7 键 / all 四组并集）；与 keys 的差异见各自键集。",
           "docs_visible": true,
           "example": "cli.index.universe_keys()",
           "test": {

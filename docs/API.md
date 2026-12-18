@@ -8332,15 +8332,15 @@ cli.index.keys()
 
 - 指数域可用键（按组）
 - 榜单/估值场景推荐键域
-- dividend/all 组键枚举
+- dividend/hk/all 组键枚举
 
-**边界**：按组返回（dividend 红利类 / all 三组并集）；与 keys 的差异见各自键集。
+**边界**：按组返回（dividend 红利类 / hk 恒生系与港股通系 7 键 / all 四组并集）；与 keys 的差异见各自键集。
 
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `group` | string | 否 | `'broad'` | ``broad``（默认，11 个宽基）/ ``industry``（申万一级）/ ``dividend``（红利类 14 键）/ ``all``（三组并集） |
+| `group` | string | 否 | `'broad'` | ``broad``（默认，11 个宽基）/ ``industry``（申万一级）/ ``dividend``（红利类 14 键）/ ``hk``（恒生系/港股通系 7 键：hsi/hscei/ hscgsi/hkmsmall/hkdividend/csihktech/hstech）/ ``all``（四组并集） |
 
 **输出**：ARR · 指数键
 
@@ -12619,17 +12619,18 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 
 #### 指数（`market.index`）
 
-**性质**：指标 · **版本**：1.9.0  
-指数维度数据——指数键列表、成分股（含市值/估值中枢，可按 mv/pe/pb/roe/ps 排序）、权重股（披露权重降序）、指数与行业估值趋势（周频整体法 PE/PB，约 14 年， 带 3/5/10 年分位）、宽基估值时序（整体法 PE/PB 季采样 + 当前值/股息率）。 指数行情（K 线/快照）走 cli.kline。
+**性质**：指标 · **版本**：1.10.0  
+指数维度数据——指数键列表、成分股（含市值/估值中枢，可按 mv/pe/pb/roe/ps 排序）、权重股（披露权重降序）、指数与行业估值趋势（周频整体法 PE/PB，约 14 年， 带 3/5/10 年分位；A 股宽基/行业/红利与港美主题键）、宽基估值时序（整体法 PE/PB 季采样 + 当前值/股息率）。指数行情（K 线/快照）走 cli.kline。
 数据来源：平台数据服务。
 单位口径：money=元（市值）；ratio=小数（roe_ttm 等比率，指标层口径）；weight=小数（披露权重，上游 fmt 已换算，SDK 不再处理）。
-- 可用性：指数键与申万行业为 cn 口径
+- 可用性：成分股/权重/行业键为 cn 口径；trend 估值趋势另覆盖港美主题键（见覆盖 note）
 - v1.1.0 函数前缀 index.* → indices.*：上游内建 index 常量 MAP 占名（selector policy violation），cli.index 门面不变
 - 成员行 roe_ttm/pe_ttm 等为指标层原值（比率小数、倍数口径），SDK 不再换算
 - valuation.series 为季采样点（d/pe/pb），前端/调用方可自行算分位；trend.base/med 为周频/月频点，均为降序（新→旧）
 - trend 自带历史分位：rank0/(n-1) 并列取中点，pct.pe/pb/pe_med 各含 p/p3/p5/p10；win_trunc=true 表示缓存序列盖不住所选窗口，相关分位为 null（不拿短窗口冒充长窗口）
 - trend 的 pct.<col>.p 恒为 5 年分位（平台 pct_bundle 固定，与入参 window 无关）；SDK 按 window 取 p3/p5/p10 并回显 pe_pct_window，故 trend("3y")["pe_pct"] == pct.pe.p3
-- trend 覆盖宽基 11 + 申万一级 31（industry.SXX）+ 红利 14 键；L2/L3 行业未预热（ok=false），中信行业无该数据。指数/行业 PE 历史只能走 trend（$PCT_PE_TTM_* 按个股 $SYMBOL 绑定，不随 key 切换）
+- trend 覆盖宽基 11 + 申万一级 31（industry.SXX）+ 红利 14 键 + 港美主题 13 键（恒生系/港股通系 hsi/hscei/hscgsi/hkmsmall/hkdividend/csihktech/hstech + 美股 sp500/ndx + 沪港深 csihksdivlv/csihkscons50 + CN 红利主题 spdivopp/hzdiv50——2026-12-18 v2 预热缓存实测 13/13 命中，约 810 周频点/键）；universe_keys 的 hk 组=恒生系/港股通系 7 键。L2/L3 行业未预热（ok=false），中信行业无该数据。指数/行业 PE 历史只能走 trend（$PCT_PE_TTM_* 按个股 $SYMBOL 绑定，不随 key 切换）
+- 港美 13 键成分口径分级（上游 _names.xs 口径边界）：hstech=恒生官方名单（30 只）；hsi/hscei/hscgsi/hkmsmall/sp500/ndx/spdivopp/hzdiv50=基金定期报告全持仓近似（半年频、无权重，趋势分位可用但非官方逐日口径）；沪港深 csihksdivlv/csihkscons50 跨市场成分未做汇率折算，整体法 PE 与指数公司有系统性偏差（趋势分位仍可用）；sp500/ndx 成分 USD 自洽，PB 与主流行情口径差约 +20~50%（SE 分母口径差异，与全库 PB 同源同偏差）
 - trend 口径：整体法 PE=Σ成分股市值/Σ成分股归母净利润TTM（$ID_PE_TTM_TOTAL），PB=ΣMV/ΣSE_NOGW；分母≤0 时 PE 为 nil（行业整体亏损则无 PE，SDK 标 pe_missing）。周频约 730 点（cursor.ds(3650)≈14.5 年，为覆盖 10y 分位窗口），月频约 174 点出正 PE 中位数。单键全量重算实测约 3.2M fuel/39s，故 cron 预热（交易日 16:20-16:29 增量首批、16:25-18:55 每半小时补跑班、19:00 最终兜底、周六全量）而非请求时现算；当日点在官方日 K 落库（SLA 16:10）后由 asof 门控推进
 - 股息率：v2 缓存起 trend 的 base 第 4 列为 dy 序列，并提供 dy_pct 分位与 dv_has_history 标志（dy 有效点 ≥30 才置 true）。v2 未预热的键服务端回退 v1 旧缓存，此时仅 PE/PB 可用、dy 列为空——判据看 dv_has_history 而非假定。行业层（sw.dividend）仍只有成员当前截面，无行业股息率分位
 - indices.weights 传入未注册的指数键时上游返回 HTTP 500（不是空结果）；SDK 以 ServerError 透出，不自动重试、不降级为空数组。先用 indices.keys / indices.universe_keys 校验键

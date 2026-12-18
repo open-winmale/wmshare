@@ -99,8 +99,8 @@ def parser() -> argparse.ArgumentParser:
                              argparse.ArgumentParser(add_help=False), top=False)])
     xt.add_argument("--keys", default=None, help="指数键（逗号分隔；缺省按 --group 全组）")
     xt.add_argument("--group", default="broad",
-                    choices=("broad", "industry", "dividend", "all"),
-                    help="缺省键组")
+                    choices=("broad", "industry", "dividend", "hk", "all"),
+                    help="缺省键组（hk=恒生系/港股通系 7 键）")
     xt.add_argument("--window", default="5y", choices=("3y", "5y", "10y"))
     xt.add_argument("--out", default=None, help="落盘路径（.md/.csv/.xlsx）")
 

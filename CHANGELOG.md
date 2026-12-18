@@ -9,6 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.47.0] - 2026-12-18
+
+### Added · 港美指数估值序列暴露（13 键全命中）+ US noticeDate 十年回补启动
+
+- `cli.indices.trend` 覆盖扩展到港美主题 13 键：恒生系/港股通系（hsi/hscei/hscgsi/
+  hkmsmall/hkdividend/csihktech/hstech）+ 美股（sp500/ndx）+ 沪港深（csihksdivlv/
+  csihkscons50）+ CN 红利主题（spdivopp/hzdiv50）——上游 v2 预热缓存实测 13/13 命中，
+  约 810 周频点/键（≈15.5 年）。成分口径分级如实声明：hstech=恒生官方名单；恒生系/
+  美股等=基金定期报告全持仓近似（半年频、无权重）；沪港深两键跨市场成分未折算汇率
+  （趋势分位可用，绝对值与指数公司有系统性偏差）；sp500/ndx PB 与主流行情口径差约
+  +20~50%（SE 分母口径，与全库同源同偏差）
+- `cli.indices.universe_keys` 新增 ``hk`` 组（恒生系/港股通系 7 键）；`all` 组扩为
+  四组并集；CLI `index trend --group` choices 同步加 `hk`
+- 目录 market.index 1.10.0：`markets [cn]` → `[cn, hk, us]`；覆盖与口径 note 增补
+- US noticeDate 十年回补启动（数据层，随本版声明）：SEC submissions 深回补
+  （usall 池 5208 CIK）进行中，回补后 `cli.statements` 美股面 noticeDate 历史期次
+  自动变厚；`docs/BACKLOG.md` 台账 4 行按调研结论更正（美股披露原文=PDF 在库差读面、
+  招股书 raw 表已存在、港美估值序列指数级不缺、US noticeDate 回补中）
+
 ## [4.46.0] - 2026-12-18
 
 ### Changed · 声明清偿与台账批（HK/US 三表 meta 透出 + 30 面声明对齐）

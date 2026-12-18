@@ -24022,9 +24022,9 @@
           "when_to_use": [
             "指数域可用键（按组）",
             "榜单/估值场景推荐键域",
-            "dividend/all 组键枚举"
+            "dividend/hk/all 组键枚举"
           ],
-          "boundary": "按组返回（dividend 红利类 / all 三组并集）；与 keys 的差异见各自键集。"
+          "boundary": "按组返回（dividend 红利类 / hk 恒生系与港股通系 7 键 / all 四组并集）；与 keys 的差异见各自键集。"
         }
       ]
     },

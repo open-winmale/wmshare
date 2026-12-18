@@ -1902,7 +1902,8 @@ class IndexApi(_Api):
         支撑、可整体法估值或可算分位的键。
 
         :param group: ``broad``（默认，11 个宽基）/ ``industry``（申万一级）/
-            ``dividend``（红利类 14 键）/ ``all``（三组并集）
+            ``dividend``（红利类 14 键）/ ``hk``（恒生系/港股通系 7 键：hsi/hscei/
+            hscgsi/hkmsmall/hkdividend/csihktech/hstech）/ ``all``（四组并集）
         """
         try:
             return self._c.call("indices.universe_keys", group=group)
