@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "upstream_rev": "913a299d",
+  "upstream_rev": "7858db74",
   "taxonomy_version": "2026-11-24",
   "stats": {
     "count": 3056,
@@ -32,10 +32,10 @@
       "quote": 498,
       "scale": 261,
       "screener": 86,
-      "solvency": 85,
-      "statements": 416,
+      "solvency": 74,
+      "statements": 415,
       "terms": 24,
-      "valuation": 117
+      "valuation": 129
     },
     "periods": {
       "annual": 1,
@@ -62,11 +62,11 @@
       "days": 70,
       "index_point": 167,
       "money": 827,
-      "multiple": 105,
+      "multiple": 111,
       "per_share": 50,
       "percentile": 55,
       "price": 160,
-      "ratio": 1099,
+      "ratio": 1093,
       "shares": 28,
       "text": 285,
       "unknown": 58,
@@ -9201,7 +9201,7 @@
     {
       "code": "$ERP",
       "scope": "stock",
-      "topic": "statements",
+      "topic": "valuation",
       "period": "latest_report",
       "window": "none",
       "caliber": [],
@@ -30889,17 +30889,17 @@
     {
       "code": "$WACC_DEBT_OK",
       "scope": "stock",
-      "topic": "solvency",
+      "topic": "valuation",
       "period": "latest_report",
       "window": "none",
       "caliber": [],
-      "unit_kind": "ratio",
+      "unit_kind": "multiple",
       "status": "active"
     },
     {
       "code": "$WACC_IBD",
       "scope": "stock",
-      "topic": "solvency",
+      "topic": "valuation",
       "period": "latest_report",
       "window": "none",
       "caliber": [],
@@ -30909,7 +30909,7 @@
     {
       "code": "$WACC_IBD_CHG",
       "scope": "stock",
-      "topic": "solvency",
+      "topic": "valuation",
       "period": "latest_report",
       "window": "none",
       "caliber": [],
@@ -30919,17 +30919,17 @@
     {
       "code": "$WACC_IE",
       "scope": "stock",
-      "topic": "solvency",
+      "topic": "valuation",
       "period": "latest_report",
       "window": "none",
       "caliber": [],
-      "unit_kind": "ratio",
+      "unit_kind": "multiple",
       "status": "active"
     },
     {
       "code": "$WACC_INT",
       "scope": "stock",
-      "topic": "solvency",
+      "topic": "valuation",
       "period": "latest_report",
       "window": "none",
       "caliber": [],
@@ -30939,7 +30939,7 @@
     {
       "code": "$WACC_INT_TTM",
       "scope": "stock",
-      "topic": "solvency",
+      "topic": "valuation",
       "period": "ttm",
       "window": "none",
       "caliber": [],
@@ -30949,19 +30949,19 @@
     {
       "code": "$WACC_KD",
       "scope": "stock",
-      "topic": "solvency",
+      "topic": "valuation",
       "period": "ttm",
       "window": "none",
       "caliber": [
         "before_tax"
       ],
-      "unit_kind": "ratio",
+      "unit_kind": "multiple",
       "status": "active"
     },
     {
       "code": "$WACC_TAX",
       "scope": "stock",
-      "topic": "solvency",
+      "topic": "valuation",
       "period": "latest_report",
       "window": "none",
       "caliber": [],
@@ -30971,31 +30971,31 @@
     {
       "code": "$WACC_WD",
       "scope": "stock",
-      "topic": "solvency",
+      "topic": "valuation",
       "period": "latest_report",
       "window": "none",
       "caliber": [],
-      "unit_kind": "ratio",
+      "unit_kind": "multiple",
       "status": "active"
     },
     {
       "code": "$WACC_WD_RAW",
       "scope": "stock",
-      "topic": "solvency",
+      "topic": "valuation",
       "period": "latest_report",
       "window": "none",
       "caliber": [],
-      "unit_kind": "ratio",
+      "unit_kind": "multiple",
       "status": "active"
     },
     {
       "code": "$WACC_WE",
       "scope": "stock",
-      "topic": "solvency",
+      "topic": "valuation",
       "period": "latest_report",
       "window": "none",
       "caliber": [],
-      "unit_kind": "ratio",
+      "unit_kind": "multiple",
       "status": "active"
     },
     {

@@ -118,7 +118,7 @@ metric_groups:
       - {code: '$GW_RATE', cn: 商誉占净资产比率, range: [-0.01, 10]}
       - {code: '$LD', cn: 流动比率, range: [0, 200]}
       - {code: '$QUICK_RATIO_LAST', cn: 最新速动比率, range: [0, 200]}
-      - {code: '$WACC', cn: 加权平均资本成本, range: [-1, 1], note: '**负值不可用于折现**（2026-12-16 实测 5696 票中 1313 票为负，占 23%）。实测根因排序：$SETL≤0（3322 票，公式以账面口径项做权重，资不抵债时权重为负）> $FE<0（1020 票，财务费用为净额、含利息收入冲减，作债务成本分子时为负）> $TAXR>1（71 票，有效税率失真）；三者均为公式输入口径与业界标准（市值权重+利息支出分子+税率钳制）不符，**修复由指标负责人另行处理**，本声明只拦 |WACC|>1 的 208 票量级错。接手人素材见 docs/unit_audit_summary.json wacc_probe'}
+      - {code: '$WACC', cn: 加权平均资本成本, range: [-1, 1], note: '**负值不可用于折现**。2026-12-17 起主公式已整链重写（平台 ev_base.xs：市值权重 + 利息支出分子 + 税率 25% 钳制 + 债务可信闸门 $WACC_DEBT_OK）——2026-12-16 实测的三大负值根因（$SETL≤0 权重 3322 票 / $FE<0 分子 1020 票 / $TAXR>1 失真 71 票）均已消除。**残留**：逐票 Beta 未回归（全市场中性 1.0）、HK/US 无风险利率仍占位 0.035——WACC 仍非逐票精确值，做个股折现前自备 Beta。2026-12-18 探针（8 票）实测 0.027~0.082、零负值；全市场量级复核另批（docs/backlog 台账）。历史素材 wacc_probe'}
   - id: efficiency
     cn: 运营效率
     caliber: 周转天数=360/周转率；CCC=应收+存货-应付天数；费用率=费用/营收
@@ -182,22 +182,38 @@ metric_groups:
       - {code: '$OP_TR_AREA_FOREIGN_PCT_LAST', cn: 国外收入占比, range: [0, 1]}
       - {code: '$OP_TR_AREA_DOMESTIC_MARGIN_LAST', cn: 国内毛利率, range: [-1, 1]}
       - {code: '$OP_TR_AREA_FOREIGN_MARGIN_LAST', cn: 国外毛利率, range: [-1, 1]}
-  # 估值参数（2026-12-16 新增）：本组四码**不是逐票计算值，而是平台写死的固定假设**。
-  # 全市场实测 5696 票：$RF/$RM/$BETA 三码逐票完全相同（0.035 / 0.1 / 0.3），
-  # 故 $RSE = 0.035 + 0.3×(0.1-0.035) = 0.0545 对**所有 A 股恒等于 5.45%**。
-  # 这直接使下游 $WACC 失去个股区分度（并用固定 Beta 掩盖了真实风险差异）。
-  # 纳入精选组的目的不是"能用"，而是让 cat.metric_meta() 能给出量级界与警示 note；
-  # 做个股折现前必须自备 Beta/无风险利率，勿把 5.45% 当作该票的权益成本。
+  # 估值参数（2026-12-16 新增，2026-12-18 随平台 wacc_params 下沉重写）：
+  # 12-17 平台修复（script 仓 714dbdd4）后 CN 侧 $RF=中债国债 10Y 动态值（逐日随
+  # 曲线漂移，2026-12-17 实测 1.6822%）、$ERP=6.5% 常量拆分、$RM=$RF+$ERP；
+  # $BETA 全市场中性 1.0（逐票回归挂账：单股 252 日回归实测为负，须 Blume 调整
+  # +clamp 后才可接入，ev_base.xs 挂账单列）。HK/US 的 $RF 仍 0.035 占位
+  # （无国债曲线源，known-limitation）。故 $RSE(CN)≈1.6822%+1.0×6.5%≈8.2%、
+  # 逐日漂移但全市场同值——「非逐票」对 Beta 仍成立，做个股折现前自备 Beta。
+  # 下方 WACC 链 11 码与 $ERP 为 12-17 修复新增/改口径码，一并纳入精选组给
+  # cat.metric_meta() 量级界与口径注；量级界先放宽覆盖修复后口径，待本批探针
+  # 实测收紧（标注「量级界待实测复核」）。
   - id: valuation_params
-    cn: 估值参数（平台固定假设）
-    caliber: 'CAPM：$RSE=$RF+$BETA×($RM-$RF)。三输入为平台常数非逐票值——实测 $RF=0.035 / $RM=0.1 / $BETA=0.3（5696 票全等），故 $RSE 恒 0.0545'
+    cn: 估值参数（WACC/CAPM 链）
+    caliber: 'CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WACC_KD×(1-$WACC_TAX)（2026-12-17 平台重写后口径）。CN 侧 $RF 走中债 10Y 动态、$ERP=6.5% 常量、$BETA=1.0 市场中性（逐票回归挂账）；HK/US $RF 占位 0.035'
     depends_on: [market.kline, fund.statements]
-    unit: 小数（0.0545 = 5.45%）
+    unit: 小数（0.082 = 8.2%）；金额码为亿元
     metrics:
-      - {code: '$RF', cn: 无风险利率, range: [0, 0.2], note: '平台常数 0.035（3.5%），全市场同值——非逐票取数结果，勿当该票实际无风险利率'}
-      - {code: '$RM', cn: 市场预期回报率, range: [0, 0.5], note: '平台常数 0.1（10%），全市场同值'}
-      - {code: '$BETA', cn: 风险偏好（Beta）, range: [0, 5], note: '平台常数 0.3，全市场同值——**未做个股回归**，与真实 Beta 无关；个股风险定价须自备 Beta'}
-      - {code: '$RSE', cn: 权益资本成本, range: [0, 1], note: '由上三常数推导：0.035+0.3×(0.1-0.035)=0.0545，全市场恒等 5.45%——不含任何个股信息'}
+      - {code: '$RF', cn: 无风险利率, range: [0, 0.2], note: 'CN=中债国债 10Y 到期收益率动态值（小数；2026-12-18 实测 0.016822，随曲线逐日漂移）；HK/US=占位常数 0.035（无国债曲线源）。metrics.json cn 后缀 (%) 为上游措辞，值口径=小数（2026-12-18 探针复核）'}
+      - {code: '$ERP', cn: 股权风险溢价ERP, range: [0, 0.2], note: '0.065 常量（小数；与 Rf 拆开，避免 Rf 一动 ERP 漂移）；2026-12-18 探针复核'}
+      - {code: '$RM', cn: 市场预期回报率, range: [0, 0.5], note: '=$RF+$ERP（小数；2026-12-18 实测 0.081822）'}
+      - {code: '$BETA', cn: 风险偏好（Beta）, range: [0, 5], note: '全市场中性 1.0——**未做个股回归**（单股 252 日回归实测为负，须 Blume 调整+clamp[0.5,2.0] 后接入，平台挂账）；个股风险定价须自备 Beta'}
+      - {code: '$RSE', cn: 权益资本成本, range: [0, 1], note: '=$RF+$BETA×$ERP（小数；2026-12-18 实测 0.081822，逐日随中债曲线漂移但全市场同值——不含个股信息）'}
+      - {code: '$WACC_WE', cn: WACC股权权重, range: [0, 1]}
+      - {code: '$WACC_WD', cn: WACC债务权重, range: [0, 1]}
+      - {code: '$WACC_WD_RAW', cn: WACC债务权重(原始), range: [0, 1], note: 'IBD/(MV/CR_CM+IBD) 原始口径，稳定化前值'}
+      - {code: '$WACC_KD', cn: WACC债务成本(税前), range: [0, 0.3], note: '利息支出 TTM/平均有息负债，平台钳制上限 30%'}
+      - {code: '$WACC_TAX', cn: WACC边际税率, range: [0, 1], note: '越界(<0/>1)回落法定 25%'}
+      - {code: '$WACC_IE', cn: WACC利息费用(财务费用明细), range: [0, 1.0e+12], note: '财务费用附注「其中利息费用」，Kd 优先分子（markets [cn]）'}
+      - {code: '$WACC_INT', cn: WACC利息支出(亿), range: [0, 1.0e+6]}
+      - {code: '$WACC_INT_TTM', cn: WACC利息支出(TTM)(亿), range: [0, 1.0e+6]}
+      - {code: '$WACC_IBD', cn: WACC平均有息负债(亿), range: [0, 1.0e+6]}
+      - {code: '$WACC_IBD_CHG', cn: WACC有息负债变动(亿), range: [-1.0e+6, 1.0e+6]}
+      - {code: '$WACC_DEBT_OK', cn: WACC债务口径可用, note: '布尔闸门：金控/类金融退化口径 WACC=Ke 时为 false——false 时勿把 $WACC 当含债成本'}
 # metric.history（4.21.0）：指标多期序列通用底座——专业版基本面 14 子页与主要指标
 # 序列的数据源。上游滑期机制与页层一致（cursor 报告期轴），2026-12-07 远程实测
 # 与年报披露对拍一致；now 锚码上游拒绝（见 notes），SDK 另按 taxonomy scope/window

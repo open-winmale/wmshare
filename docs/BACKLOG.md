@@ -5,6 +5,67 @@
 > 本清单由 2026-11-19 消费端盘点产出，均不改现有合同；落地后应在此标记
 > 状态并同步 CHANGELOG 的对应版本段。
 
+## 三地投研数据核验 28 类处置台账（2026-12-16 外部实盘抽测对拍；2026-12-18 收敛落账）
+
+> 12-16 外部抽测（8 sheet / 44 只三地证券 / 28 类补数清单 / 15 种估值模型）与本仓
+> 自核（`.workbuddy/reports/data-base-institutional-verification-2026-12-16.md`，
+> gitignore 内部报告）双向对拍后的逐类处置账。**口径纪律：元数据/契约/警示层已修
+> ≠ 数据已修**——「SDK 已修」指本仓可做且已做；「上游采集缺口」指需要采集/建库/
+> 指标层立项，本仓只能声明诚实化。
+
+### A. 已修（SDK 面，带提交号）
+
+| 项 | 内容 | 提交 |
+|---|---|---|
+| 报表币种/公告日（CN） | `read.xs` META 黑名单删 4 键，CN 三表透出 currency/currencyName/noticeDate/updateDate（600519 实测） | script `afd9678b`（test 已发，**prod 待发布**）+ wmshare `8887e00` |
+| 三市场计量货币口径 | 权威码 `$CCY_FIN`（HK=CNY 存储折算 / US=公司货币）+ `$CCY`=上市货币陷阱警示 + test_live 语义锚 | `aa7b394` |
+| WACC 主公式三根因 | 市值权重（$SETL≤0 除）+ 利息支出分子（$FE<0 除）+ 税率 25% 钳制（$TAXR 除）+ Kd 钳制 + 债务闸门；CN `$RF` 改中债 10Y 动态 | script `714dbdd4`+`913a299d`（已随 main 部署生产） |
+| 估值参数透明化 | `$RF/$RM/$BETA/$RSE/$ERP` + WACC 链 11 码入精选组，量级界+口径警示 | 12-16 批 + 本批（声明随 714dbdd4 同步） |
+| BRK.B 别名 | `BRK.B`/`BRK-B`→`BRK_B` 全入口（目录/MCP/profile/symbols 解析器） | `9ff135c`+`4388f8b` |
+| `$FCF` 口径警示 | 「含处置长期资产净回款（DLAL），非可持续 FCF；上游未拆 FCFF/FCFE」 | `9ff135c` |
+| 美股 SEC 申报入口 | MCP intl 路由 `query_filings`/`holdings13f_holders` + coverage_start=2026-07-31 诚实声明 | `9ff135c` |
+| 汇率日频指路 | `$CR_*_LAST` 月频指标码 → fx.rate/fx.history/fx.query_bars 日频面指路 | `9ff135c` |
+| 时点/财年声明 | 组合面锚点字段契约 + 财年陷阱公告（美股 `stdReportDate`≠财年截止日，权威锚=`reportDataType`+`startDate`+`financialDate`） | D-2 批 + `STATEMENTS_GOVERNANCE` §8.1 |
+| daily_basic 量级界 | 21 票×260 日探针零越界后收紧三族 ranges | `978b10e` |
+| O 行情断流 | 美股 hfq 整表换基重建（5,547/5,557 零失败）+ `us_kline_daily` DAG SLA | 12-03 批（早于核验） |
+
+### B. 本批处置中（2026-12-18 清欠总批）
+
+| 项 | 动作 |
+|---|---|
+| HK/US 三表 noticeDate/currency | **可修**（与 CN 同一条 `read.xs` 链）：currency HK=CNY 常量 / US=`fin.indicator` currency（$CCY_FIN 口径）；noticeDate HK join `caibao.LIST`、US join SEC `file_date`（仅 2026-07-31 起）；updateDate 无等价源维持 CN-only。另修 skillhub 面构建器黑名单同步遗漏（`statements.xs` 四键仍拉黑） |
+| WACC 声明滞后 | fund.indicators 目录声明随 714dbdd4 新口径重写（本批） |
+| `$WACC_*` 分项码治理 | 12 分项码 + `$ERP` 入精选组（note+量级界，随 714dbdd4 新口径） |
+| object 样本声明缺口 | 38→30→清偿（信封声明改写 + 对账语义修正 + 定向重拍，见本批） |
+| live 样本重拍 | 过时样本定向重拍（维护者钱包，EC 经 Admin cost 接口按需补） |
+
+### C. 上游采集/建库缺口（本仓只能声明诚实化，须采集/指标层立项）
+
+| 项 | 现状与性质 |
+|---|---|
+| 港美三表币种/公告日的**历史期次** | US noticeDate 仅 2026-07-31 起（SEC 发现链窗口）；更早历史期需上游回补 |
+| `00823` 身份未识别 | HK 代码表无此码（**本批前仓内零留账**，本表首登）；上游档案缺失 |
+| `JNJ`/`09988` 财年/年轴 | 源侧年轴异常（美股 `stdReportDate` 恒自然年末；港股 Q4 年轴两源同名异源）——SDK 已声明陷阱，数据修复在上游 |
+| 美股披露原文历史（0/24） | EDGAR 发现链自 2026-07-31 累积非全量；内部人 3/4/5 与 DEF 14A/SC 13G 不在发现面——历史回补+发现面扩类=采集缺口 |
+| 美股分析师预测 | 无卖方一致预期/评级/目标价源（BACKLOG 登记「不做」） |
+| 港美估值序列 | HK/US 无流通股本逐日源（前视根因），建表被诚实拒绝（`fund.valuation` CN 专用）；历史估值需自算 |
+| 港美分部/附注 | 上游只采 A 股年报深研库（rptdom cn-only 已显式声明）；港美覆盖需建库 |
+| 港美治理（proxy/内部人） | US proxy（DEF 14A）不在 EDGAR 发现面；HK 已有 CCASS/股东权益面 |
+| EV→股权桥（净债务/少数股东/现金调整项） | **本批前仓内无留账**（本表首登）；上游无现成调整链，需指标层立项 |
+| 招股书 | **本批前仓内无留账**（本表首登）；无采集管线 |
+| 研报正文 | raw 只存 REPORT_URL；PDF 抓取/解析层未建（另立项维持登记） |
+| 银行保险等金融垂直 | 金融业 32 恒空键（宽表列存在恒 0）+ bank 五面 DEFERRED 只登记未收编——需上游填列+收编专批 |
+| 相对估值历史时点 | 快照族上游只供最新截面；现值/分位在港美真实可用（实测锚已录） |
+| 汇率指标码日频 | `$CR_*` 指标层恒月频（日频走 fx 域面已指路）；日频指标码=上游指标层立项 |
+| A 股目标价 | 源侧无 TARGET_PRICE 字段（仅港股链路有）——**源侧硬边界不立项**（实测 25 键留证） |
+| 全量边界/无报价券 | 停牌/索引外标的缺席走 `BatchResult.truncated` 声明；无报价券全量补拉=采集缺口 |
+| CN 长历史残余 | 股本族 pre-2022-11 尾巴 ≈695 万行（circ_mv==total_mv）；PE band 1,319 票缺档（standalone 无 oplog） |
+| 港股口径债 | Tr 族存储 ÷100 消费需 ×100、equityRatio 跨市场漂移、00005 键族——声明+锚测试（`STATEMENTS_GOVERNANCE` §8.2/8.4） |
+| `cbond.holders` 全空卡 | prod/test 四库实测全空，上游未回补（unit_audit NO-DATA 登记） |
+| `find_by_url` 反查失效 | 上游 URL 反查返回 source_url/oss_url 均 None（audit NIL 登记） |
+| `O` 非池旧基残留 | 6,267 只旧基 ≈1,100 万行删除待确认后执行（生产写） |
+| 指标 markets 标签覆盖 | metrics.json 缺 markets 标签码 2,276（drift INFO P2）；`$FE` 误标 [us] 与 CN 科目层冲突——随上游提取侧修正 |
+
 ## ✅ 公告变更订阅（notice stream）端到端闭环（2026-12-14，test 环境验证）
 
 `NoticePoller`（1.6.0 起）⇄ 网关 `/v1/notice-stream/{poll,read,ack}` ⇄ airflow
