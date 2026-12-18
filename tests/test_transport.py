@@ -5,8 +5,9 @@
 import pytest
 import requests
 
+import wmshare
 from wmshare.catalog import load
-from wmshare.client import SDK_VERSION, Client, WmshareError
+from wmshare.client import Client, WmshareError, sdk_version
 from wmshare.errors import AuthError, LimitError, QuotaError
 
 
@@ -110,15 +111,22 @@ def test_backoff_jitter_is_applied():
 def test_user_agent_is_sent_on_all_posts():
     c, s, _ = make([("json", 1)])
     c.call("kline.query_last", sym="600519")
-    assert all(call["headers"]["User-Agent"] == f"wmshare/{SDK_VERSION}"
+    assert all(call["headers"]["User-Agent"] == f"wmshare/{sdk_version()}"
                for call in s.calls)
 
 
 def test_client_marker_header_is_sent_on_all_posts():
     c, s, _ = make([("json", 1)])
     c.call("kline.query_last", sym="600519")
-    assert all(call["headers"]["X-WM-Client"] == f"wmshare-py/{SDK_VERSION}"
+    assert all(call["headers"]["X-WM-Client"] == f"wmshare-py/{sdk_version()}"
                for call in s.calls)
+
+
+def test_reported_version_tracks_source_not_install_metadata():
+    # 上报版本必须与正在运行的代码同源：editable 安装下 dist 元数据可能远落后
+    # 于源码（2026-12-18 实测 4.24.2 vs 4.48.1），网关据此挂「版本落后」并
+    # 提示走按票放大 EC 的旧批量路径。
+    assert sdk_version() == wmshare.__version__
 
 
 def test_client_marker_respects_injected_header():

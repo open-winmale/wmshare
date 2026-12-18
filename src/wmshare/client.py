@@ -75,7 +75,22 @@ from wmshare.symbols import (  # noqa: F401
 from wmshare.units import apply_units
 
 DEFAULT_BASE_URL = "https://api.winmale.com"
-SDK_VERSION = version("wmshare")
+_DIST_VERSION = version("wmshare")
+
+
+def sdk_version() -> str:
+    """上报给网关的 SDK 版本：源码自证版本优先，安装元数据只兜底。
+
+    ``importlib.metadata.version("wmshare")`` 读的是**已安装 dist** 的元数据，
+    editable 安装或源码直跑时它会落后于代码（2026-12-18 实测：代码
+    ``__version__=4.48.1``、dist 元数据 4.24.2）。网关按 ``X-WM-Client`` 判
+    版本落后会在成功响应上挂 ``X-WM-SDK-Upgrade`` 并提示走旧版批量路径
+    （旧路径按票线性放大 EC），所以版本号必须与实际运行的代码同源。
+    """
+    import wmshare  # noqa: PLC0415 —— 延迟导入，避免包初始化期循环
+
+    pinned = getattr(wmshare, "__version__", "")
+    return pinned if isinstance(pinned, str) and pinned else _DIST_VERSION
 
 # 网关若回显请求体，异常消息会把 client_secret 带进 traceback / MCP 信封。
 # 所有错误出口统一走 _redact，且必须「先脱敏后截断」——否则落在 [:300]
@@ -551,10 +566,11 @@ class Client:
         self.session = session or requests.Session()
         session_headers = getattr(self.session, "headers", None)
         if session_headers is not None:
-            session_headers.setdefault("User-Agent", f"wmshare/{SDK_VERSION}")
+            reported = sdk_version()
+            session_headers.setdefault("User-Agent", f"wmshare/{reported}")
             # 来源标记：网关按此头落库 call_log（client 字段），审计可区分
             # SDK/MCP/裸 HTTP。MCP 层会覆写为 wmshare-mcp/<版本>（mcp/core.py）。
-            session_headers.setdefault("X-WM-Client", f"wmshare-py/{SDK_VERSION}")
+            session_headers.setdefault("X-WM-Client", f"wmshare-py/{reported}")
         self.timeout = timeout
         self.max_limit = max_limit
         # 批量原生路由开关：命中 BATCH_NATIVE_ROUTES 的接口收列表时自动改走
