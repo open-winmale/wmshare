@@ -14,6 +14,7 @@ returns 形状）+ docs/api_pack_samples.json（真实拍摄样本）。
   E5 legacy 样本：无 shape_fp（fp 上线前拍摄，待重拍升级）
   E6 样本陈旧：captured_at 距今 > STALE_DAYS
   E7 docs_visible 接口无样本
+  E8 孤儿样本：样本 key 不在 api_pack 全量 key 集（接口已移除仍残留）
 
 存量允许清单：``tools/examples_allowlist.json``（{key: 原因}）。清单只降不增：
 新增违规一律失败；已合规条目提示可清理。
@@ -39,17 +40,19 @@ sys.path.insert(0, str(REPO / "tools"))
 from generate_api_pack_samples import shape_fp  # noqa: E402
 
 
-def _load_interfaces() -> list[dict]:
+def _load_interfaces() -> tuple[list[dict], set[str]]:
     if not PACK_PATH.is_file():
         print("FAIL: docs/api_pack.json 缺失（先跑 gen_api_docs.py）")
         sys.exit(1)
     pack = json.loads(PACK_PATH.read_text(encoding="utf-8"))
     out = []
+    pack_keys: set[str] = set()
     for ns in pack.get("namespaces") or []:
         for e in (*(ns.get("interfaces") or []), *(ns.get("composites") or [])):
+            pack_keys.add(e["key"])  # 全量 key（含 docs_visible=False 的变体面）
             if e.get("docs_visible"):
                 out.append(e)
-    return out
+    return out, pack_keys
 
 
 _TOKEN_TRUE = re.compile(r"\btrue\b")
@@ -151,7 +154,7 @@ def main() -> int:
     ap.add_argument("--write-allowlist", action="store_true", help="冻结当前违规为 allowlist")
     args = ap.parse_args()
 
-    ifaces = _load_interfaces()
+    ifaces, pack_keys = _load_interfaces()
     allow = json.loads(ALLOWLIST_PATH.read_text(encoding="utf-8")) if ALLOWLIST_PATH.is_file() else {}
     samples: dict[str, dict] = {}
     if SAMPLES_PATH.is_file():
@@ -205,6 +208,13 @@ def main() -> int:
             except ValueError:
                 _issue(f"{key}:sample_date", f"E6 captured_at 非法：{ca!r}")
 
+    # E8 孤儿样本：反方向核查（样本 → 接口已不存在）。E1–E7 只查
+    # 「docs_visible 接口 → 样本」，§3.5 移除接口的残留样本此前无人拦
+    # （重拍脚本现在加载时自动剪枝，此门禁兜底防旧文件回流）。
+    for k in sorted(set(samples) - pack_keys):
+        _issue(f"{k}:sample_orphan",
+               "E8 孤儿样本：key 不在 api_pack（接口已移除）"
+               "→ generate_api_pack_samples --prune 剪除")
     stale = sorted(set(allow) - used_allow)
     print(f"docs_visible 接口 {len(ifaces)}：FAIL {len(fails)} / ALLOW 命中 {len(used_allow)} / "
           f"样本 {len(samples)} / 可清理 {len(stale)}")

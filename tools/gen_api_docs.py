@@ -3,7 +3,8 @@
 
 按资产类别分章的核心参考：每章（行情/可转债/指数/期货/宏观/财务/披露/港美/参考）
 内按命名空间分节，每个核心接口一个独立小节（说明/输入参数表/输出字段表/示例），
-对齐主流数据平台逐接口文档形态；全量底层函数目录收进文末折叠附录。
+对齐主流数据平台逐接口文档形态；底层函数目录收进文末折叠附录
+（索引/内部辅助面不列入，仍可经 cli.call 调用）。
 Deterministic; `--check` verifies the on-disk doc matches (drift gate).
 
 Usage:
@@ -837,6 +838,10 @@ def overview_table(docs: list[dict]) -> list[str]:
 def build() -> str:
     docs = [yaml.safe_load(p.read_text(encoding="utf-8")) for p in sorted(DOMAINS.glob("*.yaml"))]
     total_fn = sum(len(d.get("functions") or []) for d in docs)
+    # 附录只收录 doc_hidden 过滤后的可见面（与 render_domain 同口径）；
+    # 头部/附录若声称「全量见附录」而实渲染的是过滤集，即口径自相矛盾。
+    visible_fn = sum(1 for d in docs for fn in (d.get("functions") or [])
+                     if not doc_hidden(fn))
     total_groups = sum(len(d.get("metric_groups") or []) for d in docs)
     metric_count = json.loads(
         (catalog_dir() / "generated" / "metrics.json").read_text(encoding="utf-8"))["count"]
@@ -883,7 +888,8 @@ def build() -> str:
         "",
         f"共 **{len(docs)}** 个数据域 · **{len(FRIENDLY_INDEX)}** 个核心接口 · "
         f"**{total_groups}** 个指标组（指标目录全量 {metric_count} 个指标代码）；"
-        f"全量 {total_fn} 个底层函数见文末折叠附录。核心接口按资产类别分章、"
+        f"底层函数全量 {total_fn} 个，文末折叠附录收录 {visible_fn} 个"
+        "（其余为索引/内部辅助面，仍可经 `cli.call` 调用）。核心接口按资产类别分章、"
         "章内按业务类目分组（接口级唯一归属，同命名空间可跨类目），"
         "每接口一节（输入参数 / 输出字段 / 示例）。",
         "",
@@ -1034,13 +1040,15 @@ def build() -> str:
                     out += metric_groups_lines(d)
 
     out += [
-        "## 附录：全量底层函数目录（进阶）",
+        "## 附录：底层函数目录（进阶）",
         "",
         "底层函数经 `cli.call(\"ns.fn\", ...)` 调用（友好层未覆盖的命名空间有类型化门面，"
-        "如 `cli.bonus.query_list(...)`）；单位口径与域说明随域列出。",
+        f"如 `cli.bonus.query_list(...)`）；单位口径与域说明随域列出。目录全量 {total_fn} 个，"
+        f"此处收录 {visible_fn} 个——其余为索引/内部辅助面（`index_where_*` / `index_field*` / "
+        "`*_bin_expr` / status:internal），仍可经 `cli.call` 调用。",
         "",
         "<details>",
-        "<summary><b>展开全量底层函数目录</b></summary>",
+        "<summary><b>展开底层函数目录</b></summary>",
         "",
     ]
     for cat in CATEGORY_ORDER:

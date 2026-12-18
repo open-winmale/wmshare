@@ -12,9 +12,12 @@
 - 断点续拍：已有样本文件里 result 非空的 key 跳过（``--force`` 全量重拍）；
   ``--reshoot`` 定向重拍已拍键（G6 债务销账：旧样本 nil 缺列/口径过期时刷新指定面，
   与 ``--only`` 同为子串匹配，命中且已拍的键替换旧样本并重计 EC）。
+- 孤儿剪枝：加载时自动剔除 key 已不在当前 pack 的残留样本（接口按
+  COMPATIBILITY §3.5 移除后旧样本不得续命；validate_examples E8 同口径）；
+  ``--prune`` 只剪枝回写文件，不联网零 EC（与 ``--force`` 互斥）。
 - 成本：每次调用真实计 EC（汇总写 provenance.total_ec）；逐条间隔 0.3s 防 429。
 
-用法：.venv/bin/python tools/generate_api_pack_samples.py [--force] [--only key subs] [--reshoot key subs]
+用法：.venv/bin/python tools/generate_api_pack_samples.py [--force] [--only key subs] [--reshoot key subs] [--prune]
 """
 from __future__ import annotations
 
@@ -81,9 +84,13 @@ def main() -> int:
                     help="只拍 key 含该子串的接口（可多次）")
     ap.add_argument("--reshoot", action="append", default=[],
                     help="定向重拍已拍键（子串匹配，可多次；替换旧样本重计 EC）")
+    ap.add_argument("--prune", action="store_true",
+                    help="只按当前 pack 剪掉孤儿样本并回写文件（不联网零 EC；与 --force 互斥）")
     ap.add_argument("--strict-sandbox", action="store_true",
                     help="若存在沙箱拒绝/算力超限接口（sandbox_ready=false）返回非零退出码")
     args = ap.parse_args()
+    if args.prune and args.force:
+        ap.error("--prune 与 --force 互斥（force 丢弃存量，无从剪枝）")
 
     pack = json.loads(API_PACK_OUT.read_text(encoding="utf-8"))
     ifaces = [i for n in pack["namespaces"]
@@ -93,6 +100,15 @@ def main() -> int:
     if API_PACK_SAMPLES.is_file() and not args.force:
         prev = json.loads(API_PACK_SAMPLES.read_text(encoding="utf-8"))
     prev_map = {s["key"]: s for s in prev.get("samples") or []}
+    # 孤儿剪枝：接口已从合同移除（COMPATIBILITY §3.5）后，旧样本不得随续拍
+    # 永久续命——key 不在当前 pack 即孤儿（validate_examples E8 同口径），
+    # 否则站点会拿残留样本给已下线接口当「示例响应」。
+    orphans = sorted(set(prev_map) - {i["key"] for i in ifaces})
+    for k in orphans:
+        del prev_map[k]
+    if orphans:
+        print(f"[samples] pruned {len(orphans)} orphan key(s) not in pack: "
+              + ", ".join(orphans))
     # 续拍语义：只保留上次成功的（result 键存在，值可以是 None=标的真实无数据）；
     # 上次 error 的无条件重试
     samples = [s for s in prev_map.values() if "result" in s]
@@ -108,6 +124,32 @@ def main() -> int:
     for s in samples:
         if not s.get("captured_at"):
             s["captured_at"] = prev_date
+
+    if args.prune:
+        # 只回写剪枝结果（不联网零 EC）：ok/total 按现存条目重算；total_ec 是
+        # 历史累计花费不回退；error 条目原样保留（下轮续拍无条件重试）。
+        entries = list(prev_map.values())
+        ok = sum(1 for s in entries if "result" in s)
+        doc = {
+            "schema_version": 1,
+            "generated_by": "tools/generate_api_pack_samples.py",
+            "provenance": {
+                "captured_at": prev_date or time.strftime("%Y-%m-%d"),
+                "credentials": prev.get("provenance", {}).get("credentials", "unknown"),
+                "total_ec": total_ec,
+                "ok": ok,
+                "total": len(entries),
+                "sandbox_blocked": sum(
+                    1 for s in entries if s.get("sandbox_ready") is False),
+            },
+            "samples": entries,
+        }
+        API_PACK_SAMPLES.write_text(
+            json.dumps(doc, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+            encoding="utf-8")
+        print(f"[samples] prune-only wrote {API_PACK_SAMPLES.relative_to(Path.cwd())}: "
+              f"{ok}/{len(entries)} ok, total_ec={total_ec:.0f}")
+        return 0
 
     cli, cred = build_client()
     cli_hk, _ = build_client(market="hk")

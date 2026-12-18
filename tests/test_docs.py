@@ -242,7 +242,8 @@ def test_api_md_counts_match_catalog():
     assert f"**{len(FRIENDLY_INDEX)}** 个核心接口" in API_MD
     assert f"**{groups}** 个指标组" in API_MD
     assert f"{metrics} 个指标代码" in API_MD
-    assert f"全量 {CAT.stats()['functions']} 个底层函数" in API_MD
+    assert f"底层函数全量 {CAT.stats()['functions']} 个" in API_MD
+    assert "文末折叠附录收录" in API_MD  # 附录只收录可见面（doc_hidden 过滤），头部必须带收录数
 
 
 def test_readme_counts_match_catalog():
@@ -469,7 +470,7 @@ def visible_catalog_functions(cat) -> list[str]:
 
 
 def test_api_md_appendix_functions_match_catalog():
-    appendix = API_MD.split("附录：全量底层函数目录", 1)[1]
+    appendix = API_MD.split("附录：底层函数目录", 1)[1]
     doc_fns = [m.group(1) for m in map(FN_ROW.match, appendix.splitlines()) if m]
     assert sorted(doc_fns) == sorted(visible_catalog_functions(CAT)), \
         "附录函数表与目录（可见函数）不一致"

@@ -5,8 +5,8 @@
     "captured_at": "2026-12-17",
     "credentials": "maintainer",
     "total_ec": 5665298.0,
-    "ok": 294,
-    "total": 294,
+    "ok": 287,
+    "total": 287,
     "sandbox_blocked": 0
   },
   "samples": [
@@ -791,24 +791,6 @@
       "captured_at": "2026-12-05"
     },
     {
-      "key": "moneyflow.last",
-      "kwargs": {
-        "symbol": "600519"
-      },
-      "ec": 120.0,
-      "result": {
-        "date": "2026-12-02",
-        "elg_net": 578902400,
-        "lg_net": -741283000,
-        "md_net": 162429700,
-        "net_mf": 1052969800,
-        "sas": "2026:D336",
-        "sm_net": -49100,
-        "source": "store"
-      },
-      "captured_at": "2026-12-05"
-    },
-    {
       "key": "moneyflow.board",
       "kwargs": {},
       "ec": 20.0,
@@ -972,26 +954,6 @@
           "trade_date": "2026-12-01"
         }
       ],
-      "captured_at": "2026-12-05"
-    },
-    {
-      "key": "margin.latest",
-      "kwargs": {
-        "symbol": "600519"
-      },
-      "ec": 182.0,
-      "result": {
-        "fin_balance": 14451232459,
-        "fin_buy_amt": 416162660,
-        "fin_repay_amt": 374483340,
-        "loan_balance": 336867097,
-        "loan_repay_vol": 2100,
-        "loan_sell_vol": 6300,
-        "secucode": "600519.SH",
-        "security_code": "600519",
-        "security_name": "贵州茅台",
-        "trade_date": "2026-12-01"
-      },
       "captured_at": "2026-12-05"
     },
     {
@@ -8505,58 +8467,6 @@
       "captured_at": "2026-12-05"
     },
     {
-      "key": "segments.region",
-      "kwargs": {
-        "symbol": "600519",
-        "limit": 10
-      },
-      "ec": 322.0,
-      "result": {
-        "domestic": {
-          "margin": 0,
-          "pct": 0.9874600137309584,
-          "tr": 129252586100,
-          "yoy": 0.03813357053226896
-        },
-        "overseas": {
-          "margin": 0,
-          "pct": 0.012539986269041601,
-          "tr": 1641408900,
-          "yoy": -0.5783781280383216
-        },
-        "report_sas": "2026:Q3",
-        "source": "clean"
-      },
-      "captured_at": "2026-12-05"
-    },
-    {
-      "key": "segments.income",
-      "kwargs": {
-        "symbol": "600519",
-        "limit": 10
-      },
-      "ec": 203.0,
-      "result": [
-        {
-          "cost": null,
-          "margin": null,
-          "name": "茅台酒",
-          "ratio": 0.8626999999999999,
-          "tr": null,
-          "tr_text": ""
-        },
-        {
-          "cost": null,
-          "margin": null,
-          "name": "系列酒",
-          "ratio": 0.1373,
-          "tr": null,
-          "tr_text": ""
-        }
-      ],
-      "captured_at": "2026-12-05"
-    },
-    {
       "key": "segments.snapshot",
       "kwargs": {
         "symbol": "600519"
@@ -10172,33 +10082,6 @@
       "captured_at": "2026-12-05"
     },
     {
-      "key": "segments.products",
-      "kwargs": {
-        "symbol": "000333",
-        "limit": 10
-      },
-      "ec": 510.0,
-      "result": [
-        {
-          "cost": 171497489000,
-          "margin": 0.2654818803012346,
-          "name": "制造业",
-          "ratio": 0,
-          "tr": 233482993000,
-          "tr_text": "2334.83亿"
-        },
-        {
-          "cost": 22869282000,
-          "margin": 0.13894144907940087,
-          "name": "其他(补充)",
-          "ratio": 0,
-          "tr": 26559497000,
-          "tr_text": "265.59亿"
-        }
-      ],
-      "captured_at": "2026-12-05"
-    },
-    {
       "key": "notice.list",
       "kwargs": {
         "symbol": "600519",
@@ -10759,33 +10642,6 @@
           "oi": null,
           "settle": null,
           "vol": null
-        }
-      ],
-      "captured_at": "2026-12-05"
-    },
-    {
-      "key": "segments.business",
-      "kwargs": {
-        "symbol": "600519",
-        "limit": 10
-      },
-      "ec": 454.0,
-      "result": [
-        {
-          "cost": null,
-          "margin": null,
-          "name": "茅台酒",
-          "ratio": 0.8627244687580969,
-          "tr": 112925452300,
-          "tr_text": ""
-        },
-        {
-          "cost": null,
-          "margin": null,
-          "name": "其他系列酒",
-          "ratio": 0.13727553124190303,
-          "tr": 17968542700,
-          "tr_text": ""
         }
       ],
       "captured_at": "2026-12-05"
@@ -13860,65 +13716,6 @@
         ],
         "sym": "600497"
       },
-      "captured_at": "2026-12-05"
-    },
-    {
-      "key": "moneyflow.valid",
-      "kwargs": {
-        "symbol": "600519",
-        "limit": 10
-      },
-      "ec": 226.0,
-      "result": [
-        {
-          "date": "2026-11-27",
-          "net_mf": 639942500.0,
-          "elg_net": -71235500.0,
-          "lg_net": -38934499.99999976,
-          "md_net": 110417700.00000048,
-          "sm_net": -247600.00000000003
-        },
-        {
-          "date": "2026-11-30",
-          "net_mf": -812854600.0000001,
-          "elg_net": 208220900.0,
-          "lg_net": -466209000.0,
-          "md_net": 258251900.0,
-          "sm_net": -263800.0
-        },
-        {
-          "date": "2026-12-01",
-          "net_mf": 504843700.0,
-          "elg_net": -87313300.0,
-          "lg_net": -167654600.0,
-          "md_net": 255020100.0,
-          "sm_net": -52200.0
-        },
-        {
-          "date": "2026-12-02",
-          "net_mf": 1052969800.0,
-          "elg_net": 578902400.0,
-          "lg_net": -741283000.0,
-          "md_net": 162429700.0,
-          "sm_net": -49100.0
-        },
-        {
-          "date": "2026-12-03",
-          "net_mf": 374941700.0,
-          "elg_net": 148913199.99999988,
-          "lg_net": -310347200.0,
-          "md_net": 161516800.0,
-          "sm_net": -82700.0
-        },
-        {
-          "date": "2026-12-04",
-          "net_mf": 1823512300.0,
-          "elg_net": 225041800.0,
-          "lg_net": 387100600.0,
-          "md_net": -611459500.0000005,
-          "sm_net": -682900.0
-        }
-      ],
       "captured_at": "2026-12-05"
     },
     {

@@ -83,7 +83,7 @@ FULL_PARTS = [
 # 守护语义不变（不内联 INDICATORS 全文）。
 FULL_SIZE_BUDGET = 810_000  # bytes（UTF-8）；硬顶随提额同步（…724K→732K：分部多期；732K→745K：分钟/Tick；745K→747K：4.24.2 锚点/门禁；747K→755K：rptdom 公开化；755K→760K：4.27.0 coverage_start；760K→770K：4.26.2 toplist 席位两面；770K→775K：4.29.0 融资三面+重大事件，实测 770,685；775K→780K：fund 域三面+survey 明细两面，实测 777,374；780K→800K：D-2 锚点批组合面字段表 + 审计 2c 守护扩面 19 函数合同行，实测 793,960；800K→810K：4.43.0 合并后实测 803,268，2026-12-17）
 
-API_APPENDIX_HEADING = "## 附录：全量底层函数目录"
+API_APPENDIX_HEADING = "## 附录：底层函数目录"
 
 
 def _strip_api_appendix(text: str) -> str:
@@ -96,7 +96,7 @@ def _strip_api_appendix(text: str) -> str:
     if idx < 0:
         return text
     return (text[:idx].rstrip()
-            + "\n\n> 附录「全量底层函数目录」未内联（约 150 KB）：完整表见 "
+            + "\n\n> 附录「底层函数目录」未内联（约 150 KB）：完整表见 "
             f"[API.md]({RAW}/docs/API.md)，或运行时用 cat.search / cat.function 查询。\n")
 
 
