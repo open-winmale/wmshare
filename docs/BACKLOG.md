@@ -27,13 +27,13 @@
 | 汇率日频指路 | `$CR_*_LAST` 月频指标码 → fx.rate/fx.history/fx.query_bars 日频面指路 | `9ff135c` |
 | 时点/财年声明 | 组合面锚点字段契约 + 财年陷阱公告（美股 `stdReportDate`≠财年截止日，权威锚=`reportDataType`+`startDate`+`financialDate`） | D-2 批 + `STATEMENTS_GOVERNANCE` §8.1 |
 | daily_basic 量级界 | 21 票×260 日探针零越界后收紧三族 ranges | `978b10e` |
-| O 行情断流 | 美股 hfq 整表换基重建（5,547/5,557 零失败）+ `us_kline_daily` DAG SLA | 12-03 批（早于核验） |
+| O 行情断流 | ❌ **未修复（2026-12-18 live 复测：`O` 最新 bar 仍 2026-03-13，同日 AAPL=2026-12-17）**——12-03 批 hfq 换基重建未覆盖该票，`us_kline_daily` DAG SLA 只按整表成功判定，拦不住单票停更 | 12-03 批（未覆盖）+ 12-18 live 复测 |
 
 ### B. 本批处置中（2026-12-18 清欠总批）
 
 | 项 | 动作 |
 |---|---|
-| HK/US 三表 noticeDate/currency | **可修**（与 CN 同一条 `read.xs` 链）：currency HK=CNY 常量 / US=`fin.indicator` currency（$CCY_FIN 口径）；noticeDate HK join `caibao.LIST`、US join SEC `file_date`（仅 2026-07-31 起）；updateDate 无等价源维持 CN-only。另修 skillhub 面构建器黑名单同步遗漏（`statements.xs` 四键仍拉黑） |
+| HK/US 三表 noticeDate/currency | ⏳ **未落地（2026-12-18 live 复测：`00700` 三表列仍只有 `cn/k/vals`，`attrs` 只有 amount_basis/source_currency/temporal_coverage/pit_supported，无 currency/noticeDate）**。路径已明确（与 CN 同一条 `read.xs` 链）：currency HK=CNY 常量 / US=`fin.indicator` currency（$CCY_FIN 口径）；noticeDate HK join `caibao.LIST`、US join SEC `file_date`（仅 2026-07-31 起）；updateDate 无等价源维持 CN-only。另修 skillhub 面构建器黑名单同步遗漏（`statements.xs` 四键仍拉黑）。4.48.0 只补了机制级 `amount_basis`（HK=normalized/US=as_reported）+`source_currency=null`，**不等于币种/公告日已透出** |
 | WACC 声明滞后 | fund.indicators 目录声明随 714dbdd4 新口径重写（本批） |
 | `$WACC_*` 分项码治理 | 12 分项码 + `$ERP` 入精选组（note+量级界，随 714dbdd4 新口径） |
 | object 样本声明缺口 | 38→30→清偿（信封声明改写 + 对账语义修正 + 定向重拍，见本批） |
@@ -65,6 +65,53 @@
 | `find_by_url` 反查失效 | 上游 URL 反查返回 source_url/oss_url 均 None（audit NIL 登记） |
 | `O` 非池旧基残留 | 6,267 只旧基 ≈1,100 万行删除待确认后执行（生产写） |
 | 指标 markets 标签覆盖 | metrics.json 缺 markets 标签码 2,276（drift INFO P2）；`$FE` 误标 [us] 与 CN 科目层冲突——随上游提取侧修正 |
+| 指数估值 `quality` 无上游源 | 4.48.0 已发 `quality{components,weights,fx_normalized,metrics}` 字段，但 2026-12-18 live 实测 `indices.trend(_raw=True)` 原始响应**无 `quality` 键**（hsi 全键 17 个已列），SDK 按契约降级为 `unknown` —— **当前 13 个港美键全部回 `unknown`，口径分级只在目录 note 里**。要落地须上游 `_names.xs` 把成分口径/权重/fx 归一作为结构化 meta 透出；在此之前不得把 `quality` 当「已分级」读取 |
+| 港美 `$RF`/`$BETA` 仍为固定值 | 2026-12-18 live：CN `600519` 已用中债 10Y 动态（`$RF`=1.68%、`$RSE`=8.18%、`$WACC`=8.09%）；**HK `00700`/US `AAPL` 仍 `$RF`=3.5%、`$RSE`=10%、`$BETA`=1 常数**——个股滚动 Beta 未进公式，港美折现率仍不反映个股风险与币种（12-16 抽测「44 样本 RSE 恒 5.45%」已缓解为「分市场常数」）。修 $BETA 需上游按市场取滚动 Beta 序列 |
+| 单票行情时效无守卫 | 2026-12-18 live 复测：`O`=2026-03-13、`00823`=2026-07-28（同日 `AAPL`/`00700`=2026-12-17）；`00823` 连 `info.profile` 都返 400「symbol 不存在」。SDK 层没有「跨过应交易日仍无新 bar 即标过期」的逐票守卫（现仅 DAG 整表 SLA） |
+| `JNJ` 年表空 | 12-16 抽测记录「有当日行情但年度序列空」，2026-12-18 live 复测仍为 0 行（`attrs.empty_reason=no_data`）——已验证原因标记可用，数据本体仍未回补（上游） |
+
+### D. 28 类逐项对账（2026-12-18 复核 xlsx 原件）
+
+> 原件：`赢麻了_三地投研数据缺口与估值核验_20261216.xlsx`（8 sheet / 44 只三地证券 /
+> 15 种估值模型，微信附件，不入仓）。A/B/C 三表是按处置动作分的，本表按 xlsx「02 补数
+> 清单」**逐行 1:1** 对账（P0 11 + P1 14 + P2 3 = 28），证据 = 仓内提交号 + 2026-12-18
+> live 复测（`Client.from_env()` 真机、`indices.trend(_raw=True)`/`statements.*`/`kline.last`）。
+> **判定纪律：契约/声明层已修 ≠ 数据已修**——标「部分」均指声明已到位、数据仍缺。
+
+| # | 优先级 | xlsx 主题 | 现状 | 承接面与证据 | 归属 |
+|---|---|---|---|---|---|
+| 1 | P0 | 全量边界·上市公司与证券主表 | 部分 | `BRK.B`→`BRK_B` 全入口（`9ff135c`/`4388f8b`）；`00823` 身份未识别（live `info.profile` 400）；交易所主表/永久发行人 ID/代码有效期/上市状态史无源；无报价券走 `BatchResult.truncated` | 上游建库 |
+| 2 | P0 | 时点与版本·行情时效和状态 | ❌ | live：`O`=2026-03-13、`00823`=2026-07-28（同日 AAPL/00700=12-17）；无逐票「过期即标」守卫（C 表新增行） | 采集 + SDK 守卫 |
+| 3 | P0 | 时点与版本·财年/报告期/可见日期 | 部分 | 财年陷阱已声明（`STATEMENTS_GOVERNANCE` §8.1；权威锚 `reportDataType`+`startDate`+`financialDate`）；`09988`/`BABA` 两源年轴异常、`JNJ` 年表 0 行未回补；首披/更正版本链无源，`pit_supported=false` | 上游 |
+| 4 | P0 | 可比口径·报表币种与汇兑 | 部分 | CN 四键生产生效（live 600519：CNY/人民币/noticeDate 2026-04-17/updateDate 2026-10-31）；港美未透出（B 表）；4.48.0 只补机制级 `amount_basis`+`source_currency=null` | SDK（港美待上游 read.xs） |
+| 5 | P0 | 美股披露原文（10-K/10-Q/8-K/20-F/委托书） | 部分 | 十年回补 130,043 行（2016-12-20 起；57.8% 票深达 2018，重申报人源侧截断）+ OSS PDF 约 9.6%；缺 EDGAR 域读面（现只认 A 股 caibao 域） | SDK 接线另批 + 上游扩类 |
+| 6 | P0 | 招股与完整历史报告 | 部分 | raw `{market}_stock_prospectus` 在库、PDF 已转 OSS；读面与完整性核对未建 | SDK 另批 |
+| 7 | P0 | 三表科目与缺失标记 | 部分 | `empty_reason` 已随行表 attrs 暴露（live JNJ=`no_data`）；原报/标准科目双列、追溯调整、审计意见分市场分级未做（审计意见 cn-only） | SDK + 上游 |
+| 8 | P0 | 资本成本·股权成本按市场与公司重建 | 部分 | CN 已动态（live `$RF`=1.68%→`$RSE`=8.18%）；港美仍 `$RF`=3.5%、`$BETA`=1 常数（C 表新增行） | 上游指标层 |
+| 9 | P0 | 资本成本·债务成本与 WACC | 部分 | live `$WACC`：600519=8.09%（转正）、00700=8.91%、AAPL=9.84%——但港美基于固定 RF/BETA；股债权重与利息收支拆分未逐票验证 | 上游 |
+| 10 | P0 | 企业价值→股权价值调节链 | 未做 | 本批首登台账；上游无净债务/少数股东/受限现金/租赁调整链 | 指标层立项 |
+| 11 | P0 | 可持续自由现金流（FCFF/FCFE） | 声明化 | `$FCF` 口径警示（含 DLAL，未拆 FCFF/FCFE）；两条路径重建未做 | 指标层立项 |
+| 12 | P1 | 港美分部深研 | ❌ | `rptdom` cn-only 已显式声明；港美分部合集实测空 | 上游建库 |
+| 13 | P1 | A 股分部明细与成本可比 | 部分 | `fund.segments` 双源合集有记录；跨源毛利率口径未归一（缺单位/口径对齐声明） | SDK 后续 |
+| 14 | P1 | 美股分析师预测与修订 | ❌ | 无卖方一致预期源（登记「不做」）；`estimates.query_forecast` 美股 0/24 | 不立项 |
+| 15 | P1 | A/H 股预测口径与公司指引 | 部分 | A 股 `$FC_EPS_2` 10/10、港股 `intl.query_profit_forecast` 9/10；`forecast` 动作 INPUT_INVALID（12-16 实测，待上游核）；公司指引无源 | 上游入口 |
+| 16 | P1 | 港美治理与高管激励 | 部分 | US proxy（DEF 14A）不在 EDGAR 发现面；港股 CCASS/主要股东/南向持股有面；高管入口仅 A 股 | 上游 |
+| 17 | P1 | 分红、回购与稀释事件 | 部分 | A 股 dividend 15 面 + buyback（预案/注销口径）；港美仅快照与有限专项，稀释事件无结构化 | SDK 部分 + 上游 |
+| 18 | P1 | 会计附注与非经常项目 | 部分 | 附注三函数（`note_index`/`notes_for`/`note_stmt_values`）+ 会计政策族 cn-only；港美无附注 | 上游 |
+| 19 | P1 | 竞争与经营驱动（量价/份额/订单/集中度） | ❌ | 宏观与行业序列不能替代单司经营指标；无订单/客户集中度源 | 上游 |
+| 20 | P1 | 相对估值同业样本与历史时点 | 部分 | 倍数族现值/分位可用（A 股个股直出，港美走指数级 `trend`）；历史行业归属/退市样本/同日分母对齐无源 | 上游 |
+| 21 | P1 | 银行资本与资产质量 | 部分 | `bank` 五面在 `tools/validate_catalog.py::DEFERRED_SURFACES`（5 项，未收编）；CAR 仅两家 A 股银行有值 | 上游填列 + 收编专批 |
+| 22 | P1 | 保险专用（EV/NBV/CSM/偿付能力） | ❌ | 无结构化寿险/财险口径，物化库不含保险 | 上游 |
+| 23 | P1 | 地产与 REIT（项目现金流/NOI/FFO） | ❌ | 无物业级数据与 FFO/AFFO 标准化；`O` 行情停更叠加 | 上游 |
+| 24 | P1 | 资源与周期（储量/成本曲线） | 部分 | `rptdom.ops` 26 域有 A 股储量面（茅台空卡=无披露）；港美无矿山/油田级 | 上游 |
+| 25 | P1 | 生物医药研发管线 | ❌ | 无适应症/临床阶段/专利到期结构化 | 上游 |
+| 26 | P2 | 科技与消费单位经济 | ❌ | 无订阅/留存/CAC/同店结构化 | 上游 |
+| 27 | P2 | 公用与基建受监管资产 | ❌ | 无核定资产基础/允许回报/特许权年限 | 上游 |
+| 28 | P2 | 券商与资管资本占用 | ❌ | 与 #21 同批（金融垂直）；无分业务收入/净资本限额 | 上游 |
+
+**汇总（28 = 部分 16 + 未建/无源 10 + 未做 2）**：SDK 侧仍可推进的只有 #4（港美币种/公告日，
+待上游 `read.xs` 链）、#5/#6（EDGAR 与招股书读面接线）、#7（缺失标记分级）、#13（跨源口径
+归一）、#17 部分；其余 20 项属采集/建库/指标层立项，本仓只能做诚实声明。
 
 ## ✅ 公告变更订阅（notice stream）端到端闭环（2026-12-14，test 环境验证）
 
