@@ -8,6 +8,27 @@
     <lastBuildDate>Fri, 18 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.48.0 (2026-12-18)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.48.0</link>
+      <guid isPermaLink="false">wmshare:4.48.0</guid>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- 指数估值趋势/宽基估值增加可选 `quality`：描述成分来源、权重、跨市场换汇与 PE/PB 可比范围。事实由数据服务提供，缺失保持 `unknown`，SDK 不按指数键猜。
+- 认证财报 DataFrame 通过 `attrs`、MCP 通过 `meta` 暴露金额基准和时点边界： 港股金额为上游归一人民币，内地/美国为报告币种；当前数据是快照，不声明 `pit_supported`。未提供的原币与折算信息保持 `null`。
+
+Changed
+- `index.trend` / `indices.trend` 的 `window` 明确为规范化的请求窗口；新增 `requested_window`、`effective_window` 与 `service_window`。截断时 `effective_window` 为 `null`，上游陈旧回显只保留在诊断字段。
+- 单位审计 verdict 拆分为 `DECLARED` 与 `RANGE-CONSISTENT`：两者只证明声明或 量级自洽，不再作为独立单位/语义核验计数。
+- 港美指数估值的已知近似成分、未换汇和有偏 PB 统一以 `data.quality` 表达， 不再只能从说明文字推断可比范围。
+
+Deprecated
+- `data.pe_pct_window` 保留为 `effective_window` 的只读兼容别名，计划 5.0.0 移除。
+
+Fixed
+- 修正指数分位实际使用 3 年而 `data.window` 返回上游陈旧 5 年回显的矛盾。
+- 修正港股财报金额在目录与文档中被同时描述为“披露原币”和“统一折算人民币”的冲突； 当前明确为平台报告币种，不伪造原币金额或折算日期。</description>
+    </item>
+    <item>
       <title>wmshare 4.47.0 (2026-12-18)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.47.0</link>
       <guid isPermaLink="false">wmshare:4.47.0</guid>
@@ -158,14 +179,6 @@ Fixed
       <pubDate>Sun, 13 Dec 2026 00:00:00 +0800</pubDate>
       <description>Fixed
 - `000905.SS` / `000001.SS` / `600519.SS` 等 `.SS` 后缀（Yahoo 沪市写法） 此前被当作未知后缀，指数代码会因 `market=us` 报 `MARKET_MISMATCH`。 现 `.SS` 等价 `.SH`：指数代码归一为 `*.INDEX`，个股去后缀，市场判定为 `cn`。</description>
-    </item>
-    <item>
-      <title>wmshare 4.37.4 (2026-12-13)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.37.4</link>
-      <guid isPermaLink="false">wmshare:4.37.4</guid>
-      <pubDate>Sun, 13 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Fixed
-- `HSI` / `恒生指数` / `标普500` / `SPX` 等港美指数别名：SDK 用一份精简别名表 显式路由 `hk` / `us`，不再落进「非纯数字 → us」分支。中文 A 股指数名仍回落 会话默认市场（cn 客户端即 cn），由服务端完整别名表解析。</description>
     </item>
   </channel>
 </rss>

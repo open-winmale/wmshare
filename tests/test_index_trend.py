@@ -95,6 +95,52 @@ def test_pe_pct_follows_window():
     assert t3["data"]["pct"]["pe"]["n3"] < t3["data"]["pct"]["pe"]["n5"], "3y 样本数应少于 5y"
 
 
+def test_window_metadata_separates_request_effect_and_stale_service_echo():
+    """服务端陈旧回显不得冒充 SDK 实际使用的窗口。"""
+    from wmshare.contract import build_index_trend
+
+    raw = {
+        "ok": True, "asof": "2026-12-17", "window": "5y",
+        "base": [["2026-12-17", 10, 1, 0]], "med": [],
+        "pct": {
+            "pe": {"p3": 0.3, "p5": 0.5, "p10": 0.6},
+            "pb": {"p3": 0.4, "p5": 0.5, "p10": 0.6},
+        },
+    }
+    data = build_index_trend(raw, "3y")["data"]
+    assert data["window"] == data["requested_window"] == "3y"
+    assert data["effective_window"] == data["pe_pct_window"] == "3y"
+    assert data["service_window"] == "5y"
+    assert data["pe_pct"] == 0.3
+
+
+def test_index_quality_is_data_driven_and_unknown_by_default():
+    """质量事实缺失不按指数键猜；上游非法枚举降级为 unknown。"""
+    from wmshare.contract import build_index_trend, build_index_valuation
+
+    raw = {
+        "ok": True, "asof": "2026-12-17",
+        "base": [["2026-12-17", 10, 1, 0]], "med": [],
+        "quality": {
+            "components": "fund_holdings_proxy", "weights": "missing",
+            "fx_normalized": False,
+            "metrics": {"pe": "relative_only", "pb": "invented"},
+        },
+    }
+    quality = build_index_trend(raw, "5y")["data"]["quality"]
+    assert quality == {
+        "components": "fund_holdings_proxy", "weights": "missing",
+        "fx_normalized": False,
+        "metrics": {"pe": "relative_only", "pb": "unknown"},
+    }
+    valuation = build_index_valuation({"ok": True, "series": []})["data"]["quality"]
+    assert valuation == {
+        "components": "unknown", "weights": "unknown",
+        "fx_normalized": None,
+        "metrics": {"pe": "unknown", "pb": "unknown"},
+    }
+
+
 def test_pb_pct_follows_window():
     """``pb_pct`` 与 pe 侧同选择逻辑（旧回放罐头曾让 pb 恒取 p5，掩盖了同类回归）。"""
     cli = replay_client()

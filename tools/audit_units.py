@@ -17,12 +17,14 @@ ERROR 影响退出码；markets 覆盖率与 shape 覆盖上游属 INFO（P2 跨
 SDK 默认调用路径（call() / indicator.get）已内置换算 + 量级守护 + 行内不变量。
 cross 在其之上补**跨接口**一致性核验（数据是否对所有公司同口径，而非单一样本）。
 matrix 以 `_units="native"` 逐接口取脚本原值，对每个数值字段给出判定：
-  DECLARED-OK   已声明换算且原值口径与声明一致（native ≈ 基础单位 × 因子）；
-                2026-12-17 起含量级界闭环：ranges 已声明且实测全部界内
+  DECLARED      换算声明与样本一致（native ≈ 基础单位 × 因子）；只证明
+                声明自洽，不证明声明本身正确
+  RANGE-CONSISTENT 已声明 ranges 且实测全部界内；只证明没有量级突变，
+                不证明单位、币种或业务语义，必须另有独立锚点才可算核验
   WRONG-DECL    已声明但原值已是基础单位（换算会把值弄错）→ 修声明
   FIX-PERCENT   未声明但证据指向百分数 → 补 units: percent
   DECIMAL-RAW   未声明、实测已是小数/元等基础单位 → 建议补 ranges 固化
-                （补界后翻 DECLARED-OK；这就是 2c 清偿环的闭环机制）
+                （补界后归 RANGE-CONSISTENT；这是量级观察，不是口径核验）
   RAW-NOTED     披露原文口径存疑（万/元两说等）→ 保持原值 + notes 说明；
                 补量级界不消解口径存疑，定性后才翻
   OUT-OF-RANGE  实测越出已声明 ranges（运行时将 DataError）→ 放宽界或修数据
@@ -458,14 +460,16 @@ def _classify_field(field: str, nums: list[float], token: str | None,
         and not any(x in name_l for x in RATIO_NAME_EXCLUDES)
 
     def _range_verdict() -> tuple[str, str]:
-        """量级界闭环（2026-12-17）：已声明 ranges → 界内 DECLARED-OK / 越界 OUT-OF-RANGE。
+        """量级界检查：已声明 ranges → 界内 RANGE-CONSISTENT / 越界 OUT-OF-RANGE。
 
-        只拦 ×100 类量级错（units.py 同语义）：界内即认定声明与实测自洽。
+        只证明样本与自报界不冲突；宽界会同时容纳正确值和单位错误的
+        ×100 值，因此该结论不得计入独立口径核验。
         """
         lo, hi = float(rng[0]), float(rng[1])
         if all(lo <= v <= hi for v in nums):
-            return "DECLARED-OK", (f"量级界已声明且实测界内（{_stats(nums)}；"
-                                   f"界 [{lo:g}, {hi:g}]）")
+            return "RANGE-CONSISTENT", (
+                f"声明范围内，仅证明量级一致（{_stats(nums)}；"
+                f"界 [{lo:g}, {hi:g}]）；单位/语义仍需独立锚点")
         return "OUT-OF-RANGE", (f"实测越声明界（{_stats(nums)}；界 [{lo:g}, {hi:g}]）"
                                 "——运行时将 DataError，放宽界或修数据")
 
@@ -506,14 +510,14 @@ def _classify_field(field: str, nums: list[float], token: str | None,
         # native×0.01 落在声明 range 内即自洽（纯量级启发式对 <1.5% 的利率会误判）
         range_hi = float(rng[1]) if rng else None
         if range_hi is not None and max(nums) * 0.01 <= range_hi:
-            return "DECLARED-OK", (f"换算后落在声明 range（≤{range_hi:g}），小口径字段自洽"
-                                   f"（{_stats(nums)}）")
+            return "DECLARED", (f"换算后落在声明 range（≤{range_hi:g}），小口径字段声明自洽"
+                                f"（{_stats(nums)}）")
         # 原值应为百分数：典型 >1.5；若中位数 ≤1.5 且 max≤2 说明已是小数 → 声明错
         if med <= 1.5 and max(nums) <= 2.0:
             return "WRONG-DECL", f"原值已是小数（{_stats(nums)}），percent 换算会再除 100"
-        return "DECLARED-OK", f"原值百分数口径（{_stats(nums)}）→ 换算后小数"
+        return "DECLARED", f"原值百分数口径（{_stats(nums)}）→ 换算后小数"
     if token == "lot":
-        return "DECLARED-OK", "lot 换算由 volume_amount 不变量另行守护（cross 模式）"
+        return "DECLARED", "lot 换算由 volume_amount 不变量另行守护（cross 模式）"
 
     # 未声明字段（cn 明说「小数」即信 cn——示意写法 0.0613=6.13% 的 % 号
     # 曾让 hold_ratio_qoq 被判 CONFLICT）

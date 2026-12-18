@@ -23766,10 +23766,28 @@
                   ]
                 },
                 {
+                  "name": "requested_window",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "调用方请求并规范化的窗口（3y/5y/10y）"
+                },
+                {
+                  "name": "effective_window",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "实际参与分位计算的窗口（截断/无分位为 null）"
+                },
+                {
+                  "name": "service_window",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "上游原始回显，仅供诊断，不代表 SDK 实际选档"
+                },
+                {
                   "name": "pe_pct_window",
                   "type": "string",
                   "optional": true,
-                  "desc": "分位实际生效窗口（正常=入参 window；截断/无分位为 null）"
+                  "desc": "弃用别名，与 effective_window 同义"
                 },
                 {
                   "name": "pe_missing",
@@ -23805,7 +23823,39 @@
                   "name": "window",
                   "type": "string",
                   "optional": false,
-                  "desc": "分位窗口（3y/5y/10y）"
+                  "desc": "调用方请求并规范化的窗口（3y/5y/10y）；不再透传可能陈旧的上游回显"
+                },
+                {
+                  "name": "quality",
+                  "type": "object",
+                  "optional": true,
+                  "desc": "指数估值可比质量；缺失事实一律 unknown，不按指数键猜",
+                  "fields": [
+                    {
+                      "name": "components",
+                      "type": "string",
+                      "optional": false,
+                      "desc": "official|fund_holdings_proxy|unknown"
+                    },
+                    {
+                      "name": "weights",
+                      "type": "string",
+                      "optional": false,
+                      "desc": "official|missing|unknown"
+                    },
+                    {
+                      "name": "fx_normalized",
+                      "type": "bool",
+                      "optional": true,
+                      "desc": "跨市场成分是否已换汇；未知为 null"
+                    },
+                    {
+                      "name": "metrics",
+                      "type": "object",
+                      "optional": false,
+                      "desc": "pe/pb 各自为 comparable|relative_only|unknown"
+                    }
+                  ]
                 },
                 {
                   "name": "win_start",
@@ -23990,6 +24040,38 @@
                         -10000.0,
                         10000.0
                       ]
+                    }
+                  ]
+                },
+                {
+                  "name": "quality",
+                  "type": "object",
+                  "optional": true,
+                  "desc": "指数估值可比质量；components/weights/fx_normalized 与 pe/pb 的 metrics 判定均以数据服务为准",
+                  "fields": [
+                    {
+                      "name": "components",
+                      "type": "string",
+                      "optional": false,
+                      "desc": "official|fund_holdings_proxy|unknown"
+                    },
+                    {
+                      "name": "weights",
+                      "type": "string",
+                      "optional": false,
+                      "desc": "official|missing|unknown"
+                    },
+                    {
+                      "name": "fx_normalized",
+                      "type": "bool",
+                      "optional": true,
+                      "desc": "跨市场成分是否已换汇；未知为 null"
+                    },
+                    {
+                      "name": "metrics",
+                      "type": "object",
+                      "optional": false,
+                      "desc": "pe/pb 各自为 comparable|relative_only|unknown"
                     }
                   ]
                 }

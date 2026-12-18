@@ -91,7 +91,7 @@ def matrix_client(monorow: dict | None = None, strip_ranges_from: str | None = N
     （有 range 的小口径字段走一致性判定，纯量级启发式只对无 range 的声明生效）。
     """
     row = monorow if monorow is not None else {
-        "accum_pledge_tsr": 30.0,      # 百分数原值（声明 percent → DECLARED-OK）
+        "accum_pledge_tsr": 30.0,      # 百分数原值（声明 percent → DECLARED）
         "pledgor_name": "贵州茅台酒厂集团",
         "pledge_num": 1.7e8,
     }
@@ -125,9 +125,20 @@ def test_matrix_classifies_declared_percent(monkeypatch, capsys, tmp_path):
     monkeypatch.setattr(audit_units, "REPORT_PATH", tmp_path / "UNIT_AUDIT.md")
     rc = audit_units.main(["matrix", "--only", "query_pledge_detail"])
     report = (tmp_path / "UNIT_AUDIT.md").read_text(encoding="utf-8")
-    assert "DECLARED-OK" in report          # accum_pledge_tsr=30.0 原值百分数，声明正确
+    assert "- DECLARED: 1" in report        # accum_pledge_tsr=30.0 原值百分数，声明自洽
+    assert "DECLARED-OK" not in report      # 声明自洽不再伪装成独立口径核验
     assert "RAW-NOTED" in report            # hold_num 金额/股数语义未声明 → 人工判定项
     assert rc == 0
+
+
+def test_range_consistency_is_not_claimed_as_verified_units():
+    """宽范围只能证明量级一致，不能把未知单位/语义升级成已核验。"""
+    verdict, why = audit_units._classify_field(
+        "mystery_amount", [100.0, 10_000.0], None, "未注明币值",
+        [0, 1e12],
+    )
+    assert verdict == "RANGE-CONSISTENT"
+    assert "单位/语义仍需独立锚点" in why
 
 
 def test_matrix_flags_wrong_declaration(monkeypatch, capsys, tmp_path):

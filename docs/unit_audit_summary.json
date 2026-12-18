@@ -3,7 +3,7 @@
   "purpose": "单位口径审计的受跟踪摘要（.internal/UNIT_AUDIT.md 被 gitignore，不能作 CI 事实源）",
   "source": "tools/audit_units.py matrix",
   "generated_at": "2026-12-17",
-  "note": "更新本文件须同步 docs/LIMITS.md §6 与 docs/coverage.json（gen_coverage 从 §6 解析）；2026-12-17：分类器四误报根修（FIX-PERCENT 4→0/CONFLICT 1→0，判例转入 DECIMAL-RAW/RAW-NOTED）+ 720dd6d 解锁 5 面首次入矩阵 + ERR 25→0（OVERRIDES 定向填参）；2026-12-17 尾批：审计缓存 args 校验修复（kwargs 变更自动重取）+ query_release_batches 换 001389/limit 60 清账（6 DECLARED-OK，4 个原始百分数字段走单位豁免）+ find_by_url/cbond.holders live 复核（上游 URL 反查失效 / 持有人档全空）"
+  "note": "更新本文件须同步 docs/LIMITS.md §6 与 docs/coverage.json（gen_coverage 从 §6 解析）；2026-12-17：分类器四误报根修（FIX-PERCENT 4→0/CONFLICT 1→0，判例转入 DECIMAL-RAW/RAW-NOTED）+ 720dd6d 解锁 5 面首次入矩阵 + ERR 25→0（OVERRIDES 定向填参）；2026-12-17 尾批：审计缓存 args 校验修复（kwargs 变更自动重取）+ query_release_batches 换 001389/limit 60 清账（6 DECLARED-OK，4 个原始百分数字段走单位豁免）+ find_by_url/cbond.holders live 复核（上游 URL 反查失效 / 持有人档全空）。本文件是旧分类器的历史快照；新分类器输出 DECLARED / RANGE-CONSISTENT，均不代表独立口径核验"
  },
  "definition": {
   "undecided": "未定论 = RAW-NOTED + SAMPLE-NULL + NO-DATA（DECIMAL-RAW 已随量级界闭环机制清零；SCALAR/NIL 为形态判定非缺口）",

@@ -8,6 +8,7 @@ from typing import Any
 import wmshare
 from wmshare.catalog import is_internal_name
 from wmshare.client import BatchResult
+from wmshare.contract import statement_amount_meta
 from wmshare.errors import CatalogError, LimitError
 from wmshare.mcp.apis import (
     batchable_catalog_functions,
@@ -811,7 +812,13 @@ def statement(
         data = cli.statements.policies(resolved_symbol, period=period,
                                        hist_years=int(hist_years or 0),
                                        with_quote=bool(with_quote))
+    amount_meta = (
+        statement_amount_meta(selected_market)
+        if action in {"income", "balance", "cashflow", "indicators"}
+        else {}
+    )
     return success(runtime, data, output=output, max_rows=max_rows,
+                   **amount_meta,
                    action=action, kind=kind, symbol=symbol,
                    market=selected_market)
 

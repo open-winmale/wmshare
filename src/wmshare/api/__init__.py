@@ -55,6 +55,7 @@ from wmshare.contract import (
     build_index_trend,
     build_index_valuation,
     finalize_surface,
+    statement_amount_meta,
 )
 from wmshare.contract import sort_rows_by_date as _sort_rows_by_date
 from wmshare.errors import ApiError, CatalogError, DataError, LimitError, ServerError, UsageError, WmshareError
@@ -2780,10 +2781,11 @@ class BacktestApi(_Api):
 
 # ---------------------------------------------------------------- 财务 fundamentals
 class StatementsApi(_Api):
-    """三大报表 + 主要指标透视（三加一，cn/hk/us 全市场；披露原值、报表原币）。
+    """三大报表 + 主要指标透视（三加一，cn/hk/us 全市场；披露科目、平台报告币种）。
 
     数据源与平台专业版同构：fin_income / fin_balance / fin_cashflow /
-    fin_indicator 宽表（季度粒度、披露原币），平台读取脚本一次窗口取回
+    fin_indicator 宽表（季度粒度、平台报告币种：CN=元、HK=上游折算人民币、
+    US=公司货币），平台读取脚本一次窗口取回
     全部期次后按「披露科目原文 × 期次」透视成行式。行键 ``k`` 为各市场
     披露科目原文，``cn`` 为注册表中文名（4.32.0 起 SDK 门面替换；未登记
     科目保持键名回显）。本方法族为组合门面（底层是读取脚本而非单一目录
@@ -2843,6 +2845,23 @@ class StatementsApi(_Api):
                              code="params") from None
         return int(years)
 
+    @staticmethod
+    def _amount_meta(market: str) -> dict[str, Any]:
+        """机制级金额口径；不推测上游未提供的原币或折算汇率。"""
+        return statement_amount_meta(market)
+
+    @classmethod
+    def _attach_statement_meta(cls, value: Any, market: str) -> Any:
+        meta = cls._amount_meta(market)
+        if hasattr(value, "attrs"):
+            value.attrs.update(meta)
+            return value
+        if isinstance(value, dict):
+            for frame in value.values():
+                if hasattr(frame, "attrs"):
+                    frame.attrs.update(meta)
+        return value
+
     def _statement(self, kind: str, symbol: str, years: int, period: str) -> Any:
         """三表/指标跨期透视公共通道（kind ∈ income/balance/cashflow/indicator）。
 
@@ -2891,7 +2910,7 @@ class StatementsApi(_Api):
                                      for k, v in r["vals"].items()}
                     _apply_statement_cn(r, cn_map)
                 out[view] = _out(sub)
-            return out
+            return self._attach_statement_meta(out, mkt)
         sub = rows.get(period) if isinstance(rows, dict) else rows
         if not isinstance(sub, list):
             sub = []
@@ -2901,14 +2920,15 @@ class StatementsApi(_Api):
                 r["vals"] = {re.sub(r"^(\d{4}):Q(\d)$", r"\1-Q\2", k): v
                              for k, v in r["vals"].items()}
             _apply_statement_cn(r, cn_map)
-        return _out(sub)
+        return self._attach_statement_meta(_out(sub), mkt)
 
     def balance(self, symbol: str, years: int = 5,
                 period: str = "annual") -> Any:
         """资产负债表（fin_balance 宽表；cn/hk/us）→ DataFrame（k=科目原文，cn=中文名，vals=各期值）。
 
         资产结构/杠杆/流动性分析场景：行 ``{k: 披露科目原文, cn: 中文名,
-        vals: {期次: 值}}``，值=披露原币（CN=元/HK=港币/US=美元）、季度粒度；
+        vals: {期次: 值}}``，值=平台报告币种（CN=元/HK=人民币/US=公司货币，
+        港美口径见域声明）、季度粒度；
         k 不做 CN 口径翻译，cn 由 SDK 按注册表替换为真中文名（未登记科目
         保持键名回显，反查用 ``fields()``）。年轴纵比用缺省
         ``"annual"``，季度节奏用 ``"quarter"``；两档都要时传 ``"both"``
@@ -2947,7 +2967,7 @@ class StatementsApi(_Api):
         """现金流量表（fin_cashflow 宽表；cn/hk/us）→ DataFrame（k=科目原文，cn=中文名，vals=各期值）。
 
         造血能力/利润质量场景（经营现金流与净利润的背离检查）：行
-        ``{k, cn, vals: {期次: 值}}``，值=披露原币、k=披露科目原文（cn=注册
+        ``{k, cn, vals: {期次: 值}}``，值=平台报告币种、k=披露科目原文（cn=注册
         表中文名）。常见
         姿势：与 ``income()`` 同窗口各取一次，按期次键对齐后比经营现金流
         净额 vs 归母净利润；比率速查（如现金流质量类指标）先看
@@ -2965,7 +2985,7 @@ class StatementsApi(_Api):
         """主要指标（fin_indicator 宽表；cn/hk/us）→ DataFrame（k=指标原文，cn=中文名，vals=各期值）。
 
         财务比率速查/跨票横向对比场景：ROE/EPS 类主要指标按披露原文键
-        直出（行 ``{k, cn, vals: {期次: 值}}``，披露原币），不必从三表科目
+        直出（行 ``{k, cn, vals: {期次: 值}}``，平台报告币种），不必从三表科目
         行手工拼比率。坑位：金融业部分细分指标（如保险已赚保费
         ``earnedPremium``）只在本宽表供键；键存在但恒 0 的子项清单与替代
         聚合键见 ``docs/STATEMENTS_GOVERNANCE.md`` §9.1。单票接口：传列表
@@ -9906,7 +9926,8 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
             "跨报告期的资产科目透视",
             "合并 vs 母公司口径对照",
         ],
-        "boundary": ("认证三表口径（fin_* 全市场宽表、披露原文科目、披露原币）；"
+        "boundary": ("认证三表口径（fin_* 全市场宽表、披露原文科目、平台报告币种；"
+                     "港股金额由上游折算人民币，不是披露原币）；"
                      "行={k, cn, vals:{期次:值}}，期次即 vals 键位（年报/季报档）；"
                      "行内无披露时间戳（PIT 用 forecast.disclosure_rows 补）；"
                      "quarter 档单窗口双视图省 1/4 成本；"
@@ -9919,7 +9940,8 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
             "归母净利与扣非速查",
         ],
         "boundary": ("同 balance：认证三表口径、行={k, cn, vals:{期次:值}}、期次在 "
-                     "vals 键位；披露原币（CN=元）；period=quarter 单窗口双视图；"
+                     "vals 键位；平台报告币种（CN=元/HK=人民币/US=公司货币）；"
+                     "period=quarter 单窗口双视图；"
                      "单票接口：传列表会被 SDK 拦截报错，暂无批量口。"),
     },
     ("statements", "cashflow"): {
@@ -9928,7 +9950,8 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
             "经营/投资/筹资现金流跨期透视",
             "净现比速查",
         ],
-        "boundary": ("同 balance：认证三表口径、期次在 vals 键位；披露原币；"
+        "boundary": ("同 balance：认证三表口径、期次在 vals 键位；平台报告币种"
+                     "（港股已归一人民币）；"
                      "period=quarter 单窗口双视图；单票接口：传列表会被 SDK 拦截报错，暂无批量口。"),
     },
     ("statements", "indicators"): {

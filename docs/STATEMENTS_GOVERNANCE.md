@@ -122,6 +122,11 @@
 三表按报告期回填、行内无披露时间戳，历史期会被上游修订改写（§1）；做回测/时点时点研究时，可用 A 股的 `cli.forecast.disclosure_rows(symbol)`（`disc.events` 域，markets=[cn]）做披露日过滤：
 按 `report_date` 把 `quarter` 档期次键 `YYYY-Qn` 对齐到季末日（`Q1=03-31 / Q2=06-30 / Q3=09-30 / Q4=12-31`）→ 再只保留 `actual_publish_date <= 评估日` 的期次。`actual_publish_date` 为空的行不要纳入（未实际披露）；预约日 `latest_appoint_date` 只是计划，不能当披露日。该配方是消费侧过滤，**不是**上游 vintage/更正版本链——严格 PIT 的源侧版本链仍为已知缺口（BACKLOG）。
 
+运行结果不把该配方升级成“支持 PIT”：返回的 DataFrame 在 `attrs` 中明确
+`temporal_coverage="current_snapshot"`、`pit_supported=false`；MCP 将同名字段写入
+`meta`。金额同时标明 `amount_basis`：内地/美国为 `as_reported`，港股为
+`normalized`（上游折算人民币）；上游未提供的原币和折算信息保持 `null`，SDK 不推测。
+
 ### 8.2 消费陷阱二：存储档位跨市场/跨司分裂
 
 | 键 | CN（600519） | hk（00700） | us/银行 |

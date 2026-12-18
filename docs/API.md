@@ -39,7 +39,7 @@
 | `fund.holdings`（逐基金持仓） | 单基金持仓全史或单期明细行、单基金最新报告期持仓截面、单基金报告期目录 | date=YYYY-MM-DD（报告期，季末）；nav_ratio=%（占基金净值比，百分数值：9.96=9.96%）；hold_shares=万股（源原值，不缩放）；hold_value=万元（源原值，不缩放） |
 | `fund.indicators`（指标层） | 指标多期序列（基本面深度指标通用底座） | ratio=小数（如 0.332 = 33.2%；指标层比率统一为小数，不是 15.0=15%）；money=元（与报表/资金流同口径；精选指标声明了量级守护范围） |
 | `fund.segments`（经营分部） | 经营分部截面快照、经营分部两源合集、分部披露覆盖度、可用报告期、分部多期序列 | money=元（分部收入 tr / 成本 cost 原币口径，实测元；tr_text 为披露展示串如「2334.83亿」）；ratio=小数（占比 ratio/pct、毛利率 margin、同比 yoy；0.332 = 33.2%） |
-| `fund.statements`（财务报表） | 提取口径：科目×期次透视（非认证三大报表）、报表可用年报（Q4 档，降序）、报表可用期间全集（SAS 串含采样后缀，新→旧）、合并 vs 母公司报表比较、提取口径：目录树视图（树序 + 比率/占比行；非认证三大报表）… | amount=报表原币（CN=元；HK=人民币——上游存储层已统一折算，指标 **$CCY_FIN** 实测 00700=CNY；US=公司货币，AAPL=USD；勿假定「HK=港币」，也勿用 kf 面透出的 currency 键〔港美=上市货币〕。CN 面币种另逐期显式暴露：2026-12-17 起 read.xs 透出 currency/currencyName meta 行，600519 实测 CNY/人民币）；ratio=小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）；period=报告期（年-采样，如 2024-Q4 / 2024 年报） |
+| `fund.statements`（财务报表） | 提取口径：科目×期次透视（非认证三大报表）、报表可用年报（Q4 档，降序）、报表可用期间全集（SAS 串含采样后缀，新→旧）、合并 vs 母公司报表比较、提取口径：目录树视图（树序 + 比率/占比行；非认证三大报表）… | amount=平台报告币种（CN=元；HK=人民币——上游存储层已统一折算，不是披露原币且当前不保留原币金额/折算日；指标 **$CCY_FIN** 实测 00700=CNY；US=公司货币，AAPL=USD；勿假定「HK=港币」，也勿用 kf 面透出的 currency 键〔港美=上市货币〕。CN 面币种逐期显式暴露：2026-12-17 起 read.xs 透出 currency/currencyName meta 行，600519 实测 CNY/人民币）；ratio=小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）；period=报告期（年-采样，如 2024-Q4 / 2024 年报） |
 | `fund.valuation`（每日估值） | 个股每日估值序列、多票每日估值序列 | pe_ttm=倍（MV ÷ NPTS_TTM，公告日 TTM）；pb=倍（MV ÷ 净资产，公告日时点前向填充）；ps=倍（MV ÷ TR_TTM）；pr=倍（PE_TTM ÷ ROE_TTM ÷ 100，市赚率）；total_mv=元（**当日**不复权收盘 × **当日**总股份，变更日含当日生效）；circ_mv=元（**当日**不复权收盘 × **当日无限售股份**——自由流通口径，2026-11-26 起）；turnover_rate=小数（0.012 = 1.2%）；dv_ttm=小数（0.03 = 3%，DPS_TTM ÷ CLOSE）；total_share=股（当日总股本）；float_share=股（当日**无限售股份**——自由流通股本，2026-11-26 起；早年档位无该字段时回退「流通股份」） |
 | `market.industry`（行业比较） | 行业估值比较快照（申万兄弟行业）、行业内占比分析、行业内收益率比较、行业内人效比较、行业内股息比较 | ratio=小数（率/占比/分位统一小数：0.15 = 15%，占比/分位 0..1）；money=元（营收/净利/总资产/市值/人均值）；count=个（成员数/员工数） |
 | `disc.bonus`（分红） | 分红历史明细、最近一次分红、指定报告期分红、财报期每股分红、财报期每股分红（截至日）… | dps=每股股利（本币；cn=元 / us=美元，按行 ccy 字段为准）；total=元（窗口合计金额）；window=如 "3y" / "5y" 窗口字符串；rate=小数（0.03 = 3%） |
@@ -132,7 +132,7 @@ df = cli.batch_all("kline.snapshot", ["600519", "000001"]).to_df()   # 需 panda
 
 ## 财务数据
 
-- **`cli.statements`**：数据源与平台专业版同构：fin_income / fin_balance / fin_cashflow / fin_indicator 宽表（季度粒度、披露原币），平台读取脚本一次窗口取回 全部期次后按「披露科目原文 × 期次」透视成行式。行键 `k` 为各市场 披露科目原文，`cn` 为注册表中文名（4.32.0 起 SDK 门面替换；未登记 科目保持键名回显）。本方法族为组合门面（底层是读取脚本而非单一目录 函数），不经过目录合同的单位换算与量级守护层。
+- **`cli.statements`**：数据源与平台专业版同构：fin_income / fin_balance / fin_cashflow / fin_indicator 宽表（季度粒度、平台报告币种：CN=元、HK=上游折算人民币、 US=公司货币），平台读取脚本一次窗口取回 全部期次后按「披露科目原文 × 期次」透视成行式。行键 `k` 为各市场 披露科目原文，`cn` 为注册表中文名（4.32.0 起 SDK 门面替换；未登记 科目保持键名回显）。本方法族为组合门面（底层是读取脚本而非单一目录 函数），不经过目录合同的单位换算与量级守护层。
   - **不知道某科目的英文键怎么办**（4.32.0 起三条路，全部零 EC）： ① `fields(keyword="应交税费")` 直接反查行键（→ `taxPayable`）； ② `cat.search("应交税费")` 检索时命中 `statement_field` 结果； ③ 透视行自带 `cn` 真中文名列（4.32.0 起由 SDK 门面按注册表替换， 不再是键名回显；不经 SDK 的直连调用看到的仍是服务端键名回显），可 直接按 `df[df["cn"].str.contains("应交")]` 筛行。
   - `period` 两档：`"annual"`（年报档，缺省，vals 键=纯年份）/ `"quarter"`（季报全档 Q1..Q4 混合，键=`2026-Q1`，2.0 起由 `2026:Q1` 统一为 ISO 风格连字符）。`years` 期数 1..12（与专业版前端窗口对齐）。 `audit` 读审计意见（按报告期对齐的年轴口径，仅 cn）。
   - `notes` / `notes_index` / `policies`（4.4.0，仅 cn）读财报深研 提取库：附注明细按「科目 × 报告期」点查（科目认目录代码也认中文名， `notes_index` 先探覆盖）；会计政策卡镜像专业版「经营分析·会计政策」 页（当期全套含 quote 原文 + 全期历史卡供跨期 diff，提取车道按期解析）。 覆盖到哪家/哪期/哪个科目以返回为准（`found=false` / 空角标 = 尚未 入库，勿外推）。三者同为组合门面，不经过目录合同的单位换算与量级 守护层。
@@ -194,7 +194,7 @@ cli.statements.audit("600519")
 
 **`cli.statements.balance`** — 资产负债表（fin_balance 宽表；cn/hk/us）→ DataFrame（k=科目原文，cn=中文名，vals=各期值）。
 
-资产结构/杠杆/流动性分析场景：行 `{k: 披露科目原文, cn: 中文名, vals: {期次: 值}}`，值=披露原币（CN=元/HK=港币/US=美元）、季度粒度； k 不做 CN 口径翻译，cn 由 SDK 按注册表替换为真中文名（未登记科目 保持键名回显，反查用 `fields()`）。年轴纵比用缺省 `"annual"`，季度节奏用 `"quarter"`；两档都要时传 `"both"` （同一批季度文档只付一遍平台读取成本）。利润/现金流/比率速查分别 用 `income()`/`cashflow()`/`indicators()`。单票接口：传列表 会被 SDK 拦截报错（多票暂无批量口，勿逐票大量循环）。
+资产结构/杠杆/流动性分析场景：行 `{k: 披露科目原文, cn: 中文名, vals: {期次: 值}}`，值=平台报告币种（CN=元/HK=人民币/US=公司货币， 港美口径见域声明）、季度粒度； k 不做 CN 口径翻译，cn 由 SDK 按注册表替换为真中文名（未登记科目 保持键名回显，反查用 `fields()`）。年轴纵比用缺省 `"annual"`，季度节奏用 `"quarter"`；两档都要时传 `"both"` （同一批季度文档只付一遍平台读取成本）。利润/现金流/比率速查分别 用 `income()`/`cashflow()`/`indicators()`。单票接口：传列表 会被 SDK 拦截报错（多票暂无批量口，勿逐票大量循环）。
 
 **适用场景**
 
@@ -202,7 +202,7 @@ cli.statements.audit("600519")
 - 跨报告期的资产科目透视
 - 合并 vs 母公司口径对照
 
-**边界**：认证三表口径（fin_* 全市场宽表、披露原文科目、披露原币）；行={k, cn, vals:{期次:值}}，期次即 vals 键位（年报/季报档）；行内无披露时间戳（PIT 用 forecast.disclosure_rows 补）；quarter 档单窗口双视图省 1/4 成本；单票接口：传列表会被 SDK 拦截报错，暂无批量口。
+**边界**：认证三表口径（fin_* 全市场宽表、披露原文科目、平台报告币种；港股金额由上游折算人民币，不是披露原币）；行={k, cn, vals:{期次:值}}，期次即 vals 键位（年报/季报档）；行内无披露时间戳（PIT 用 forecast.disclosure_rows 补）；quarter 档单窗口双视图省 1/4 成本；单票接口：传列表会被 SDK 拦截报错，暂无批量口。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -212,7 +212,7 @@ cli.statements.audit("600519")
 
 **`cli.statements.cashflow`** — 现金流量表（fin_cashflow 宽表；cn/hk/us）→ DataFrame（k=科目原文，cn=中文名，vals=各期值）。
 
-造血能力/利润质量场景（经营现金流与净利润的背离检查）：行 `{k, cn, vals: {期次: 值}}`，值=披露原币、k=披露科目原文（cn=注册 表中文名）。常见 姿势：与 `income()` 同窗口各取一次，按期次键对齐后比经营现金流 净额 vs 归母净利润；比率速查（如现金流质量类指标）先看 `indicators()` 是否已供，不必从科目行手工拼。单票接口：传列表 会被 SDK 拦截报错（多票暂无批量口），勿逐票大量循环。
+造血能力/利润质量场景（经营现金流与净利润的背离检查）：行 `{k, cn, vals: {期次: 值}}`，值=平台报告币种、k=披露科目原文（cn=注册 表中文名）。常见 姿势：与 `income()` 同窗口各取一次，按期次键对齐后比经营现金流 净额 vs 归母净利润；比率速查（如现金流质量类指标）先看 `indicators()` 是否已供，不必从科目行手工拼。单票接口：传列表 会被 SDK 拦截报错（多票暂无批量口），勿逐票大量循环。
 
 **适用场景**
 
@@ -220,7 +220,7 @@ cli.statements.audit("600519")
 - 经营/投资/筹资现金流跨期透视
 - 净现比速查
 
-**边界**：同 balance：认证三表口径、期次在 vals 键位；披露原币；period=quarter 单窗口双视图；单票接口：传列表会被 SDK 拦截报错，暂无批量口。
+**边界**：同 balance：认证三表口径、期次在 vals 键位；平台报告币种（港股已归一人民币）；period=quarter 单窗口双视图；单票接口：传列表会被 SDK 拦截报错，暂无批量口。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -238,7 +238,7 @@ cli.statements.audit("600519")
 - 跨期利润表科目透视
 - 归母净利与扣非速查
 
-**边界**：同 balance：认证三表口径、行={k, cn, vals:{期次:值}}、期次在 vals 键位；披露原币（CN=元）；period=quarter 单窗口双视图；单票接口：传列表会被 SDK 拦截报错，暂无批量口。
+**边界**：同 balance：认证三表口径、行={k, cn, vals:{期次:值}}、期次在 vals 键位；平台报告币种（CN=元/HK=人民币/US=公司货币）；period=quarter 单窗口双视图；单票接口：传列表会被 SDK 拦截报错，暂无批量口。
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
@@ -248,7 +248,7 @@ cli.statements.audit("600519")
 
 **`cli.statements.indicators`** — 主要指标（fin_indicator 宽表；cn/hk/us）→ DataFrame（k=指标原文，cn=中文名，vals=各期值）。
 
-财务比率速查/跨票横向对比场景：ROE/EPS 类主要指标按披露原文键 直出（行 `{k, cn, vals: {期次: 值}}`，披露原币），不必从三表科目 行手工拼比率。坑位：金融业部分细分指标（如保险已赚保费 `earnedPremium`）只在本宽表供键；键存在但恒 0 的子项清单与替代 聚合键见 `docs/STATEMENTS_GOVERNANCE.md` §9.1。单票接口：传列表 会被 SDK 拦截报错（多票暂无批量口），勿逐票大量循环。
+财务比率速查/跨票横向对比场景：ROE/EPS 类主要指标按披露原文键 直出（行 `{k, cn, vals: {期次: 值}}`，平台报告币种），不必从三表科目 行手工拼比率。坑位：金融业部分细分指标（如保险已赚保费 `earnedPremium`）只在本宽表供键；键存在但恒 0 的子项清单与替代 聚合键见 `docs/STATEMENTS_GOVERNANCE.md` §9.1。单票接口：传列表 会被 SDK 拦截报错（多票暂无批量口），勿逐票大量循环。
 
 **适用场景**
 
@@ -8541,6 +8541,7 @@ cli.index.weights(key="index.hs300", top_n=10)
 | `data` | object | — | — | 估值载荷 |
 | ↳ `current` | object | — | — | 最新估值 |
 | ↳ `series` | array | — | — | 季频历史序列 DataFrame（SDK 按 d 升序） |
+| ↳ `quality` | object? | — | — | 指数估值可比质量；components/weights/fx_normalized 与 pe/pb 的 metrics 判定均以数据服务为准 |
 | `meta` | object | — | — | 请求元数据 |
 
 **示例**
@@ -8587,13 +8588,17 @@ cli.index.valuation(key="index.hs300", points=12)
 | ↳ `pe_pct` | float? | — | [0, 1] | 最新点 PE 历史分位（0~1 按 window 取档；None=窗口盖不住或该主体无 PE，用 pe_pct_window/pe_missing 区分） |
 | ↳ `pb_pct` | float? | — | [0, 1] | 最新点 PB 历史分位（0~1） |
 | ↳ `dy_pct` | float? | — | [0, 1] | 最新点股息率历史分位（0~1，0 值参与；仅服务端分位路径，pct_source=client 时为 None） |
-| ↳ `pe_pct_window` | string? | — | — | 分位实际生效窗口（正常=入参 window；截断/无分位为 null） |
+| ↳ `requested_window` | string | — | — | 调用方请求并规范化的窗口（3y/5y/10y） |
+| ↳ `effective_window` | string? | — | — | 实际参与分位计算的窗口（截断/无分位为 null） |
+| ↳ `service_window` | string? | — | — | 上游原始回显，仅供诊断，不代表 SDK 实际选档 |
+| ↳ `pe_pct_window` | string? | — | — | 弃用别名，与 effective_window 同义 |
 | ↳ `pe_missing` | bool | — | — | 最新点本身无 PE（行业整体亏损≠窗口不足） |
 | ↳ `pb_missing` | bool | — | — | 最新点本身无 PB |
 | ↳ `dy_missing` | bool | — | — | 最新点本身无 dy（0 合法不算缺失；v1 缓存缺列→true） |
 | ↳ `dy` | float? | — | — | 股息率TTM 当期值（小数，报告期 LTM 口径；0=成分当期无分红） |
 | ↳ `pct` | object? | — | — | 分位结果束（键=pe/pb/pe_med/dy，值含 p/p3/p5/p10/trunc10；p 恒为 5 年分位，SDK 按 window 取档） |
-| ↳ `window` | string | — | — | 分位窗口（3y/5y/10y） |
+| ↳ `window` | string | — | — | 调用方请求并规范化的窗口（3y/5y/10y）；不再透传可能陈旧的上游回显 |
+| ↳ `quality` | object? | — | — | 指数估值可比质量；缺失事实一律 unknown，不按指数键猜 |
 | ↳ `win_start` | string | — | — | 窗口起点日 |
 | ↳ `win_n` | int | — | [0, 1e+06] | 窗口内点数 |
 | ↳ `win_trunc` | bool | — | — | 缓存序列盖不住所选窗口（相关分位 None，不拿短窗口冒充长窗口） |
@@ -12628,7 +12633,7 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 - 成员行 roe_ttm/pe_ttm 等为指标层原值（比率小数、倍数口径），SDK 不再换算
 - valuation.series 为季采样点（d/pe/pb），前端/调用方可自行算分位；trend.base/med 为周频/月频点，均为降序（新→旧）
 - trend 自带历史分位：rank0/(n-1) 并列取中点，pct.pe/pb/pe_med 各含 p/p3/p5/p10；win_trunc=true 表示缓存序列盖不住所选窗口，相关分位为 null（不拿短窗口冒充长窗口）
-- trend 的 pct.<col>.p 恒为 5 年分位（平台 pct_bundle 固定，与入参 window 无关）；SDK 按 window 取 p3/p5/p10 并回显 pe_pct_window，故 trend("3y")["pe_pct"] == pct.pe.p3
+- trend 的 pct.<col>.p 恒为 5 年分位（平台 pct_bundle 固定，与入参 window 无关）；SDK 按请求取 p3/p5/p10。data.window/requested_window 恒为请求值，effective_window 是实际生效窗口（截断为 null），service_window 只保存上游回显诊断；旧 pe_pct_window 与 effective_window 同义但已弃用
 - trend 覆盖宽基 11 + 申万一级 31（industry.SXX）+ 红利 14 键 + 港美主题 13 键（恒生系/港股通系 hsi/hscei/hscgsi/hkmsmall/hkdividend/csihktech/hstech + 美股 sp500/ndx + 沪港深 csihksdivlv/csihkscons50 + CN 红利主题 spdivopp/hzdiv50——2026-12-18 v2 预热缓存实测 13/13 命中，约 810 周频点/键）；universe_keys 的 hk 组=恒生系/港股通系 7 键。L2/L3 行业未预热（ok=false），中信行业无该数据。指数/行业 PE 历史只能走 trend（$PCT_PE_TTM_* 按个股 $SYMBOL 绑定，不随 key 切换）
 - 港美 13 键成分口径分级（上游 _names.xs 口径边界）：hstech=恒生官方名单（30 只）；hsi/hscei/hscgsi/hkmsmall/sp500/ndx/spdivopp/hzdiv50=基金定期报告全持仓近似（半年频、无权重，趋势分位可用但非官方逐日口径）；沪港深 csihksdivlv/csihkscons50 跨市场成分未做汇率折算，整体法 PE 与指数公司有系统性偏差（趋势分位仍可用）；sp500/ndx 成分 USD 自洽，PB 与主流行情口径差约 +20~50%（SE 分母口径差异，与全库 PB 同源同偏差）
 - trend 口径：整体法 PE=Σ成分股市值/Σ成分股归母净利润TTM（$ID_PE_TTM_TOTAL），PB=ΣMV/ΣSE_NOGW；分母≤0 时 PE 为 nil（行业整体亏损则无 PE，SDK 标 pe_missing）。周频约 730 点（cursor.ds(3650)≈14.5 年，为覆盖 10y 分位窗口），月频约 174 点出正 PE 中位数。单键全量重算实测约 3.2M fuel/39s，故 cron 预热（交易日 16:20-16:29 增量首批、16:25-18:55 每半小时补跑班、19:00 最终兜底、周六全量）而非请求时现算；当日点在官方日 K 落库（SLA 16:10）后由 asof 门控推进
@@ -12961,15 +12966,15 @@ A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位
 #### 财务报表（`fund.statements`）
 
 **性质**：原始数据 · **版本**：1.11.0  
-财报深研双轨域（2026-12-09 公开化）。两族口径严格分离、勿混用—— **认证三表**：`cli.statements.balance/income/cashflow/indicators`（读 fin_* 全市场宽表，科目=披露原文、披露原币、季度粒度，对外主入口）； **报告提取域（rptdom.*）**：年报深研 as-reported 提取口径——科目×期次透视 /合并 vs 母公司比较/目录树/审计意见（平台内部宽表投影）+ 附注提取三函数 （note_index/notes_for/note_stmt_values，披露原值，与认证三表口径分离， 各函数 notes 内有对账警示）+ 4.17 经营域二维表族（ops/ops_index，年报产销/ 产能/储量/采购/客户等直出二维表卡）。rptdom.* 的报表是提取域口径，**不是** cli.statements 的认证三大报表。
+财报深研双轨域（2026-12-09 公开化）。两族口径严格分离、勿混用—— **认证三表**：`cli.statements.balance/income/cashflow/indicators`（读 fin_* 全市场宽表，科目=披露原文、金额采用平台报告币种、季度粒度，对外主入口）； **报告提取域（rptdom.*）**：年报深研 as-reported 提取口径——科目×期次透视 /合并 vs 母公司比较/目录树/审计意见（平台内部宽表投影）+ 附注提取三函数 （note_index/notes_for/note_stmt_values，披露原值，与认证三表口径分离， 各函数 notes 内有对账警示）+ 4.17 经营域二维表族（ops/ops_index，年报产销/ 产能/储量/采购/客户等直出二维表卡）。rptdom.* 的报表是提取域口径，**不是** cli.statements 的认证三大报表。
 数据来源：定期报告披露原值、外部数据服务(主要指标)。
-单位口径：amount=报表原币（CN=元；HK=人民币——上游存储层已统一折算，指标 **$CCY_FIN** 实测 00700=CNY；US=公司货币，AAPL=USD；勿假定「HK=港币」，也勿用 kf 面透出的 currency 键〔港美=上市货币〕。CN 面币种另逐期显式暴露：2026-12-17 起 read.xs 透出 currency/currencyName meta 行，600519 实测 CNY/人民币）；ratio=小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）；period=报告期（年-采样，如 2024-Q4 / 2024 年报）。
+单位口径：amount=平台报告币种（CN=元；HK=人民币——上游存储层已统一折算，不是披露原币且当前不保留原币金额/折算日；指标 **$CCY_FIN** 实测 00700=CNY；US=公司货币，AAPL=USD；勿假定「HK=港币」，也勿用 kf 面透出的 currency 键〔港美=上市货币〕。CN 面币种逐期显式暴露：2026-12-17 起 read.xs 透出 currency/currencyName meta 行，600519 实测 CNY/人民币）；ratio=小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）；period=报告期（年-采样，如 2024-Q4 / 2024 年报）。
 - 域级 markets 含三市场组合面 cli.statements 认证三表（cn/hk/us）；本域 functions 仅 rptdom.* 提取域（cn）——组合面覆盖见 cli.statements（不属本域目录函数）
 - domain 取值 fin.balance_sheet / fin.income_statement / fin.cashflow_statement
 - opts.scope = 合并(默认) \| 母公司；opts.n 期数（默认 5，年报降序）；opts.years 年份数组（如 [2024,2023]）
 - 新旧会计准则口径适配在平台内部层完成，本域输出已归一
 - 可见性（2026-12-09 起）：rptdom.* 为公开目录面（cli.rptdom.* 属性直达、 cat.search/docs 收录）；提取域口径与 cli.statements 认证三表口径分离， 深研/as-reported 场景用本域，认证合并口径用 cli.statements
-- 可用性注记：目录函数族面向平台内部页面（平台内部宽表 LIST 投影，合并/母公司 口径与溯源列）；SDK 对外报表（cli.statements 三加一）读取全市场宽表 fin_income / fin_balance / fin_cashflow / fin_indicator（季度粒度、披露 原币、列名=披露科目原文），经平台 sys/statements 封装读取，不经本目录函数
+- 可用性注记：目录函数族面向平台内部页面（平台内部宽表 LIST 投影，合并/母公司 口径与溯源列）；SDK 对外报表（cli.statements 三加一）读取全市场宽表 fin_income / fin_balance / fin_cashflow / fin_indicator（季度粒度、平台 报告币种、列名=披露科目原文；港股金额已由上游折算，非披露原币）， 经平台 sys/statements 封装读取，不经本目录函数
 - 科目口径治理：三面键名（composite 宽表 camelCase / rptdom snake_case / 树视图+附注 UPPER 码族）的映射与单位分类统一登记在 _catalog/statements_fields.yaml（科目注册表），治理契约见 docs/STATEMENTS_GOVERNANCE.md；composite 行键本身不翻译，映射由消费侧 按注册表负责
 - **币种与公告日 meta 行（2026-12-17 起，CN 面）**：read.xs 透视透出 currency（ISO，实测 CNY）/ currencyName（人民币）/ noticeDate（公告日， 值形 2025-04-03 00:00:00，取前 10 位）四类 meta 行——PIT 公告锚与币种 判别直接可读，中文名由注册表映射（statements_fields.yaml currency_* / notice_date_* / update_date_* 条目）。**HK/US 面口径**：港美源 fin 文档 不带币种/公告日键，meta 行由 read.xs 脚本层合成（2026-12-18 起）—— currency 按 **$CCY_FIN** 权威口径（HK=CNY 存储层已折算、US=公司货币， 实测 00700=CNY / AAPL=USD）；noticeDate HK join 披露库 caibao.LIST、 US join SEC 申报 file_date（EDGAR 发现链仅 2026-07-31 起，更早期次诚实 缺行）；updateDate 港美无等价源维持 CN-only。合成前的 $CCY（kf 文档 元数据）在港美戳的是**上市货币**（00700=HKD）勿混淆。SDK 全程零换算 （fx.rate/fx.history 归消费端）
 

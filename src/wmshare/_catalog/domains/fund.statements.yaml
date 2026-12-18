@@ -7,7 +7,7 @@ priority: P0
 markets: [cn, hk, us]
 description: 财报深研双轨域（2026-12-09 公开化）。两族口径严格分离、勿混用——
   **认证三表**：`cli.statements.balance/income/cashflow/indicators`（读 fin_*
-  全市场宽表，科目=披露原文、披露原币、季度粒度，对外主入口）；
+  全市场宽表，科目=披露原文、金额采用平台报告币种、季度粒度，对外主入口）；
   **报告提取域（rptdom.*）**：年报深研 as-reported 提取口径——科目×期次透视
   /合并 vs 母公司比较/目录树/审计意见（平台内部宽表投影）+ 附注提取三函数
   （note_index/notes_for/note_stmt_values，披露原值，与认证三表口径分离，
@@ -16,7 +16,7 @@ description: 财报深研双轨域（2026-12-09 公开化）。两族口径严�
   cli.statements 的认证三大报表。
 data_origin: [定期报告披露原值, 外部数据服务(主要指标)]
 units:
-  amount: 报表原币（CN=元；HK=人民币——上游存储层已统一折算，指标 **$CCY_FIN** 实测 00700=CNY；US=公司货币，AAPL=USD；勿假定「HK=港币」，也勿用 kf 面透出的 currency 键〔港美=上市货币〕。CN 面币种另逐期显式暴露：2026-12-17 起 read.xs 透出 currency/currencyName meta 行，600519 实测 CNY/人民币）
+  amount: 平台报告币种（CN=元；HK=人民币——上游存储层已统一折算，不是披露原币且当前不保留原币金额/折算日；指标 **$CCY_FIN** 实测 00700=CNY；US=公司货币，AAPL=USD；勿假定「HK=港币」，也勿用 kf 面透出的 currency 键〔港美=上市货币〕。CN 面币种逐期显式暴露：2026-12-17 起 read.xs 透出 currency/currencyName meta 行，600519 实测 CNY/人民币）
   ratio: 小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）
   period: 报告期（年-采样，如 2024-Q4 / 2024 年报）
 requires: {path: sys/rptdom/init.xs, preloaded: false}
@@ -31,8 +31,9 @@ notes:
     深研/as-reported 场景用本域，认证合并口径用 cli.statements'
   - '可用性注记：目录函数族面向平台内部页面（平台内部宽表 LIST 投影，合并/母公司
     口径与溯源列）；SDK 对外报表（cli.statements 三加一）读取全市场宽表
-    fin_income / fin_balance / fin_cashflow / fin_indicator（季度粒度、披露
-    原币、列名=披露科目原文），经平台 sys/statements 封装读取，不经本目录函数'
+    fin_income / fin_balance / fin_cashflow / fin_indicator（季度粒度、平台
+    报告币种、列名=披露科目原文；港股金额已由上游折算，非披露原币），
+    经平台 sys/statements 封装读取，不经本目录函数'
 
   - '科目口径治理：三面键名（composite 宽表 camelCase / rptdom snake_case /
     树视图+附注 UPPER 码族）的映射与单位分类统一登记在

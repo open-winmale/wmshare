@@ -186,7 +186,59 @@ def build_index_valuation(value: Any) -> Any:
         return _mk_envelope(False, {}, as_of=asof)
     # 信封内行表恒为 DataFrame（空序列也给空 DF，不再泄漏 list）
     res["series"] = to_output_frame(series)
+    res["quality"] = index_quality(res)
     return _mk_envelope(True, res, as_of=asof)
+
+
+_INDEX_COMPONENT_QUALITY = frozenset({
+    "official", "fund_holdings_proxy", "unknown",
+})
+_INDEX_WEIGHT_QUALITY = frozenset({"official", "missing", "unknown"})
+_INDEX_METRIC_COMPARABILITY = frozenset({
+    "comparable", "relative_only", "unknown",
+})
+
+
+def index_quality(value: Any) -> dict[str, Any]:
+    """规范化指数估值质量；缺失或非法值一律降为 unknown。
+
+    质量事实由数据服务随原始结果提供。README/目录中的说明不能反推出运行值，
+    SDK 也不按指数键维护第二份名单。该块只描述可比范围，不删除近似序列：
+    相对历史分位仍可使用，绝对跨指数比较须看 metrics。
+    """
+    raw = value.get("quality") if isinstance(value, dict) else None
+    raw = raw if isinstance(raw, dict) else {}
+
+    def choice(key: str, allowed: frozenset[str], default: str) -> str:
+        candidate = str(raw.get(key) or default).strip().lower()
+        return candidate if candidate in allowed else default
+
+    fx = raw.get("fx_normalized")
+    metrics_raw = raw.get("metrics")
+    metrics_raw = metrics_raw if isinstance(metrics_raw, dict) else {}
+    metrics: dict[str, str] = {}
+    for metric in ("pe", "pb"):
+        candidate = str(metrics_raw.get(metric) or "unknown").strip().lower()
+        metrics[metric] = (
+            candidate if candidate in _INDEX_METRIC_COMPARABILITY else "unknown"
+        )
+    return {
+        "components": choice(
+            "components", _INDEX_COMPONENT_QUALITY, "unknown"),
+        "weights": choice("weights", _INDEX_WEIGHT_QUALITY, "unknown"),
+        "fx_normalized": fx if isinstance(fx, bool) else None,
+        "metrics": metrics,
+    }
+
+
+def statement_amount_meta(market: str) -> dict[str, Any]:
+    """认证三表的金额/时点机制说明；不推测未提供的原始币种或修订版本。"""
+    return {
+        "amount_basis": "normalized" if market == "hk" else "as_reported",
+        "source_currency": None,
+        "temporal_coverage": "current_snapshot",
+        "pit_supported": False,
+    }
 
 
 def build_index_trend(value: Any, window: str = "") -> Any:
@@ -328,13 +380,21 @@ def build_index_trend(value: Any, window: str = "") -> Any:
                              "density": str(raw.get("density") or "weekly"),
                              "n": len(pts), "points": pts_asc,
                              "pe_pct": pe_pct, "pb_pct": pb_pct, "dy_pct": dy_pct,
+                             # ``window`` is the caller's normalized request.  Live
+                             # caches can echo an older default window; expose that
+                             # raw value only as a diagnostic instead of letting it
+                             # contradict the p3/p5/p10 actually selected below.
+                             "requested_window": w,
+                             "effective_window": eff_win,
+                             "service_window": str(raw.get("window") or "") or None,
                              "pe_pct_window": eff_win,
                              "pe_missing": pe_missing, "pb_missing": pb_missing,
                              "dy_missing": dy_missing,
                              "dy": last_dy,
                              "med": med_rows,
                              "pct": server_pct,
-                             "window": str(raw.get("window") or w),
+                             "window": w,
+                             "quality": index_quality(raw),
                              "win_start": str(raw.get("win_start") or ""),
                              "win_n": win_n,
                              "win_trunc": win_trunc}

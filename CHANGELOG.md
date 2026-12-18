@@ -9,6 +9,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.48.0] - 2026-12-18
+
+### Added
+
+- 指数估值趋势/宽基估值增加可选 `quality`：描述成分来源、权重、跨市场换汇与
+  PE/PB 可比范围。事实由数据服务提供，缺失保持 `unknown`，SDK 不按指数键猜。
+- 认证财报 DataFrame 通过 `attrs`、MCP 通过 `meta` 暴露金额基准和时点边界：
+  港股金额为上游归一人民币，内地/美国为报告币种；当前数据是快照，不声明
+  `pit_supported`。未提供的原币与折算信息保持 `null`。
+
+### Changed
+
+- `index.trend` / `indices.trend` 的 `window` 明确为规范化的请求窗口；新增
+  `requested_window`、`effective_window` 与 `service_window`。截断时
+  `effective_window` 为 `null`，上游陈旧回显只保留在诊断字段。
+- 单位审计 verdict 拆分为 `DECLARED` 与 `RANGE-CONSISTENT`：两者只证明声明或
+  量级自洽，不再作为独立单位/语义核验计数。
+- 港美指数估值的已知近似成分、未换汇和有偏 PB 统一以 `data.quality` 表达，
+  不再只能从说明文字推断可比范围。
+
+### Deprecated
+
+- `data.pe_pct_window` 保留为 `effective_window` 的只读兼容别名，计划 5.0.0 移除。
+
+### Fixed
+
+- 修正指数分位实际使用 3 年而 `data.window` 返回上游陈旧 5 年回显的矛盾。
+- 修正港股财报金额在目录与文档中被同时描述为“披露原币”和“统一折算人民币”的冲突；
+  当前明确为平台报告币种，不伪造原币金额或折算日期。
+
 ## [4.47.0] - 2026-12-18
 
 ### Added · 港美指数估值序列暴露（13 键全命中）+ US noticeDate 十年回补启动

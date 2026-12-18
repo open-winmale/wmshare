@@ -206,7 +206,7 @@
         "hk",
         "us"
       ],
-      "description": "财报深研双轨域（2026-12-09 公开化）。两族口径严格分离、勿混用—— **认证三表**：`cli.statements.balance/income/cashflow/indicators`（读 fin_* 全市场宽表，科目=披露原文、披露原币、季度粒度，对外主入口）； **报告提取域（rptdom.*）**：年报深研 as-reported 提取口径——科目×期次透视 /合并 vs 母公司比较/目录树/审计意见（平台内部宽表投影）+ 附注提取三函数 （note_index/notes_for/note_stmt_values，披露原值，与认证三表口径分离， 各函数 notes 内有对账警示）+ 4.17 经营域二维表族（ops/ops_index，年报产销/ 产能/储量/采购/客户等直出二维表卡）。rptdom.* 的报表是提取域口径，**不是** cli.statements 的认证三大报表。"
+      "description": "财报深研双轨域（2026-12-09 公开化）。两族口径严格分离、勿混用—— **认证三表**：`cli.statements.balance/income/cashflow/indicators`（读 fin_* 全市场宽表，科目=披露原文、金额采用平台报告币种、季度粒度，对外主入口）； **报告提取域（rptdom.*）**：年报深研 as-reported 提取口径——科目×期次透视 /合并 vs 母公司比较/目录树/审计意见（平台内部宽表投影）+ 附注提取三函数 （note_index/notes_for/note_stmt_values，披露原值，与认证三表口径分离， 各函数 notes 内有对账警示）+ 4.17 经营域二维表族（ops/ops_index，年报产销/ 产能/储量/采购/客户等直出二维表卡）。rptdom.* 的报表是提取域口径，**不是** cli.statements 的认证三大报表。"
     },
     {
       "id": "fund.valuation",
@@ -480,7 +480,7 @@
     },
     {
       "face": "单位口径审计",
-      "gap": "`audit_units matrix` 快照（2026-12-17 尾批，覆盖 260 接口 / 261 节）：未定论 **3**（RAW-NOTED 2【质押笔数实测 1e9 量级与「笔数」语义差 6 个数量级、损益合计 1e4 量级万/元两说】+ NO-DATA 1【cbond.holders：prod/test 127119 等实测均空，上游未回补】）；find_by_url 实拍对真实 source_url 亦返 None（上游 URL 反查失效）按契约归 NIL 并记待上游修复；**WRONG-DECL=0**、OUT-OF-RANGE=0；其余 964 项判定收敛（DECLARED-OK 922 + SCALAR 35【标量/布尔面属锚点豁免类】+ NIL 7）；守护面 185 个（units/ranges/checks 声明，4.43.0 合流后 181+4）",
+      "gap": "`audit_units matrix` 快照（2026-12-17 尾批，覆盖 260 接口 / 261 节）：未定论 **3**（RAW-NOTED 2【质押笔数实测 1e9 量级与「笔数」语义差 6 个数量级、损益合计 1e4 量级万/元两说】+ NO-DATA 1【cbond.holders：prod/test 127119 等实测均空，上游未回补】）；find_by_url 实拍对真实 source_url 亦返 None（上游 URL 反查失效）按契约归 NIL 并记待上游修复；**WRONG-DECL=0**、OUT-OF-RANGE=0；其余 964 项判定收敛（旧标签 DECLARED-OK 922 + SCALAR 35【标量/布尔面属锚点豁免类】+ NIL 7）；守护面 185 个（units/ranges/checks 声明，4.43.0 合流后 181+4）。新分类器已拆成 `DECLARED` 与 `RANGE-CONSISTENT`：两者都只证明声明/量级自洽，不计独立口径核验",
       "sdk_behavior": "未声明字段按基础单位透传，不替调用方猜测",
       "caller_guidance": "需要精确单位时读 `cat.metric()` 的声明 + `units.yaml` overrides，或用 `cli.call(..., _units=\"native\")` / `cli.indicator.get(native=True)` 自判原始值"
     },

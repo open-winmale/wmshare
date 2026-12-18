@@ -82,10 +82,16 @@
 | `cli.etf.portfolio`（及 card 的 portfolio 块）持仓行上游第三方指纹键（ts 开头 code 结尾的带市场后缀代码键） | `code_full`（带后缀全码；SDK 投影改名，行为修正） | 4.46.0 | 生效（**行为修正**：上游第三方数据商指纹键名不上公开面；列集不变仅改名，旧行解包按 `code_full` 取） |
 | 生成层旧 raw MAP/list 面（`cli.indices.trend`/`indices.valuation`/`indices.members_daily`、`cli.income.rating_rows`/`rating_all`/`diagnose`/`calendar_events`/`decomp`、`cli.rptdom.ops` `rows` 与 `coverage` `domains`）返回裸 dict/点阵/裸行数组 | 与 friendly 同语义面**同形**：信封 `{ok, as_of, data, meta}` + 行表 CompatDataFrame（`indices.trend` 的 `base`/`med` 点阵重排为 `data.points`/`data.med` 升序 DataFrame，分位按请求窗口取档；`income.rating_all` `asof`→`as_of` 归一）；旧 `res["rows"][0]["field"]` 由 CompatDataFrame 承接。其余生成面如实登记不改型：行数组面（`indices.members`、`bonus.query_list`、`rptdom.statement` 等）已是 DataFrame、标量/布尔/where 表达式面标 `legacy`、单票 MAP 面（`bonus.snapshot`、`rptdom.note_*` 等）标 `map` 原样透传 | 4.45.0 | 生效（**行为修正 + 代码层兼容**：同一语义面两条入口形态一致，构造器单一来源 `wmshare.contract.SURFACES[].build`——friendly 与生成层共用同一函数；四生成 namespace（indices/income/bonus/rptdom）契约登记 100% 进门禁，新面未登记即红；需要原始 wire 形态用 `_raw=True` / `cli.call`） |
 | gold/futures 等 excluded 域的求值锚点曾二次按裸字母码推断为 us；批量与数组标的（`syms`/`symbols`/`cal_codes`）曾丢 namespace/market、gold 批量丢原始大小写；`call_batch(..., market=)` 曾只影响脚本参数不影响锚点 | 全部单发/批量/数组入口走 `wmshare.symbols.resolve_symbol`：gold 大小写敏感码原样保留、锚点跟随解析/显式市场，跨市场数组与批量显式拒绝，`market=` 影响归一、同市场校验与 eval 锚点 | 4.45.0 | 生效（**行为修正**：签名不变；此前错市场/错大小写请求属错误数据路径，不保留旧行为） |
+| `indices.trend` / `index.trend` 的 `data.pe_pct_window` | `data.effective_window`（截断/无分位为 `null`；`data.requested_window` 是规范化的请求值，`data.service_window` 仅保存上游回显诊断） | 4.48.0 | 弃用：4.48.0 起保留 `pe_pct_window` 为只读兼容别名，计划 **5.0.0** 移除；`data.window` 仍表示请求窗口 |
 
 > 2.0.0 与 3.0.0 是无兼容负担的一次性大版本：全部破坏性变更集中在该版本，未做
 > 渐进弃用（2.0.0 拆 `_df` 与单位口径，3.0.0 拆 demo 模式——免注册试用已覆盖其
 > 用户面职责，离线测试夹具迁入 `tests/`）；小版本间按本文流程执行。
+>
+> **4.47 基线冻结（2026-12-18）**：4.45/4.46 已发布的返回形态不再回滚，避免对已迁移用户
+> 造成第二次中断。后续返回字段、类型、窗口/方向语义和默认值变更必须附弃用版本与移除
+> 版本，只能在下个 MAJOR 移除；仅为修正明显错误值而改变同一字段的解释也必须在变更公告
+> 中单列并配旧行为测试。新增质量、金额口径、版本等可选信息不改变旧字段时按 MINOR 发布。
 >
 > 3.3.0 把免注册访问从「申领匿名凭据」换成「不带令牌、按来源网络记账」，按本文
 > 流程走 MINOR：入口、旗标、签名与返回形态全部不变，只有 `refresh` 参数进入弃用

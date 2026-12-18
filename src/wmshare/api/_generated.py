@@ -2101,7 +2101,7 @@ class IndicesNS(_Ns):
     - 成员行 roe_ttm/pe_ttm 等为指标层原值（比率小数、倍数口径），SDK 不再换算
     - valuation.series 为季采样点（d/pe/pb），前端/调用方可自行算分位；trend.base/med 为周频/月频点，均为降序（新→旧）
     - trend 自带历史分位：rank0/(n-1) 并列取中点，pct.pe/pb/pe_med 各含 p/p3/p5/p10；win_trunc=true 表示缓存序列盖不住所选窗口，相关分位为 null（不拿短窗口冒充长窗口）
-    - trend 的 pct.<col>.p 恒为 5 年分位（平台 pct_bundle 固定，与入参 window 无关）；SDK 按 window 取 p3/p5/p10 并回显 pe_pct_window，故 trend("3y")["pe_pct"] == pct.pe.p3
+    - trend 的 pct.<col>.p 恒为 5 年分位（平台 pct_bundle 固定，与入参 window 无关）；SDK 按请求取 p3/p5/p10。data.window/requested_window 恒为请求值，effective_window 是实际生效窗口（截断为 null），service_window 只保存上游回显诊断；旧 pe_pct_window 与 effective_window 同义但已弃用
     - trend 覆盖宽基 11 + 申万一级 31（industry.SXX）+ 红利 14 键 + 港美主题 13 键（恒生系/港股通系 hsi/hscei/hscgsi/hkmsmall/hkdividend/csihktech/hstech + 美股 sp500/ndx + 沪港深 csihksdivlv/csihkscons50 + CN 红利主题 spdivopp/hzdiv50——2026-12-18 v2 预热缓存实测 13/13 命中，约 810 周频点/键）；universe_keys 的 hk 组=恒生系/港股通系 7 键。L2/L3 行业未预热（ok=false），中信行业无该数据。指数/行业 PE 历史只能走 trend（$PCT_PE_TTM_* 按个股 $SYMBOL 绑定，不随 key 切换）
     - 港美 13 键成分口径分级（上游 _names.xs 口径边界）：hstech=恒生官方名单（30 只）；hsi/hscei/hscgsi/hkmsmall/sp500/ndx/spdivopp/hzdiv50=基金定期报告全持仓近似（半年频、无权重，趋势分位可用但非官方逐日口径）；沪港深 csihksdivlv/csihkscons50 跨市场成分未做汇率折算，整体法 PE 与指数公司有系统性偏差（趋势分位仍可用）；sp500/ndx 成分 USD 自洽，PB 与主流行情口径差约 +20~50%（SE 分母口径差异，与全库 PB 同源同偏差）
     - trend 口径：整体法 PE=Σ成分股市值/Σ成分股归母净利润TTM（$ID_PE_TTM_TOTAL），PB=ΣMV/ΣSE_NOGW；分母≤0 时 PE 为 nil（行业整体亏损则无 PE，SDK 标 pe_missing）。周频约 730 点（cursor.ds(3650)≈14.5 年，为覆盖 10y 分位窗口），月频约 174 点出正 PE 中位数。单键全量重算实测约 3.2M fuel/39s，故 cron 预热（交易日 16:20-16:29 增量首批、16:25-18:55 每半小时补跑班、19:00 最终兜底、周六全量）而非请求时现算；当日点在官方日 K 落库（SLA 16:10）后由 asof 门控推进
@@ -3829,7 +3829,7 @@ class RptdomNS(_Ns):
     - opts.scope = 合并(默认) | 母公司；opts.n 期数（默认 5，年报降序）；opts.years 年份数组（如 [2024,2023]）
     - 新旧会计准则口径适配在平台内部层完成，本域输出已归一
     - 可见性（2026-12-09 起）：rptdom.* 为公开目录面（cli.rptdom.* 属性直达、 cat.search/docs 收录）；提取域口径与 cli.statements 认证三表口径分离， 深研/as-reported 场景用本域，认证合并口径用 cli.statements
-    - 可用性注记：目录函数族面向平台内部页面（平台内部宽表 LIST 投影，合并/母公司 口径与溯源列）；SDK 对外报表（cli.statements 三加一）读取全市场宽表 fin_income / fin_balance / fin_cashflow / fin_indicator（季度粒度、披露 原币、列名=披露科目原文），经平台 sys/statements 封装读取，不经本目录函数
+    - 可用性注记：目录函数族面向平台内部页面（平台内部宽表 LIST 投影，合并/母公司 口径与溯源列）；SDK 对外报表（cli.statements 三加一）读取全市场宽表 fin_income / fin_balance / fin_cashflow / fin_indicator（季度粒度、平台 报告币种、列名=披露科目原文；港股金额已由上游折算，非披露原币）， 经平台 sys/statements 封装读取，不经本目录函数
     - 科目口径治理：三面键名（composite 宽表 camelCase / rptdom snake_case / 树视图+附注 UPPER 码族）的映射与单位分类统一登记在 _catalog/statements_fields.yaml（科目注册表），治理契约见 docs/STATEMENTS_GOVERNANCE.md；composite 行键本身不翻译，映射由消费侧 按注册表负责
     - **币种与公告日 meta 行（2026-12-17 起，CN 面）**：read.xs 透视透出 currency（ISO，实测 CNY）/ currencyName（人民币）/ noticeDate（公告日， 值形 2025-04-03 00:00:00，取前 10 位）四类 meta 行——PIT 公告锚与币种 判别直接可读，中文名由注册表映射（statements_fields.yaml currency_* / notice_date_* / update_date_* 条目）。**HK/US 面口径**：港美源 fin 文档 不带币种/公告日键，meta 行由 read.xs 脚本层合成（2026-12-18 起）—— currency 按 **$CCY_FIN** 权威口径（HK=CNY 存储层已折算、US=公司货币， 实测 00700=CNY / AAPL=USD）；noticeDate HK join 披露库 caibao.LIST、 US join SEC 申报 file_date（EDGAR 发现链仅 2026-07-31 起，更早期次诚实 缺行）；updateDate 港美无等价源维持 CN-only。合成前的 $CCY（kf 文档 元数据）在港美戳的是**上市货币**（00700=HKD）勿混淆。SDK 全程零换算 （fx.rate/fx.history 归消费端）
     """
