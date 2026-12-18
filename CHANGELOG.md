@@ -9,6 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.48.2] - 2026-12-18
+
+### Fixed
+
+- SDK 上报版本改为取源码 `__version__`（安装元数据只兜底）：editable 安装或
+  源码直跑时 `importlib.metadata` 可能远落后于代码（实测代码 4.48.1、元数据
+  4.24.2），网关按 `X-WM-Client` 判版本落后会在每次成功响应上挂
+  `X-WM-SDK-Upgrade`，并提示走「按票线性放大 EC」的旧批量路径。现 User-Agent /
+  `X-WM-Client` 与实际运行的代码同源，并加回归测试防再次漂移。
+
+### Docs
+
+- `docs/BACKLOG.md` 新增 §D「28 类逐项对账」：按外部核验表 `02 补数清单`
+  逐行 1:1 落账（P0 11 + P1 14 + P2 3），判定 = 部分 16 / 未建或无源 10 /
+  未做 2，并列出 SDK 侧仍可推进的 6 项。
+- 台账三项勘误（以 2026-12-18 live 复测为证据）：`O` 行情断流**未修复**
+  （最新 bar 仍 2026-03-13）；港股/美股三表 `currency`/`noticeDate` **未落地**
+  （`00700` 仍只有 `cn/k/vals`）；新增「指数 `quality` 无上游源（当前恒
+  `unknown`）」「港美 `$RF`/`$BETA` 仍为常数」「单票行情时效无守卫（`00823`
+  停在 2026-07-28 且 `info.profile` 400）」「`JNJ` 年表仍 0 行」四行。
+
 ## [4.48.1] - 2026-12-18
 
 ### Added
