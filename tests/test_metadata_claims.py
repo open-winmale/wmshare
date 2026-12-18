@@ -228,6 +228,8 @@ def test_income_rating_mv_unit_consistent():
 NESTED_FIELD_MISMATCH_ALLOW = {
     ("statements.ops", "rows"),
     ("segments.collection", "rows"),
+    # decomp items 的 reason 仅失败行（ok=false，K 线覆盖不足）携带，成功样本无此键
+    ("dividend.decomp", "data.items"),
 }
 
 
@@ -249,7 +251,8 @@ def test_display_units_and_nested_metadata_reach_fields_json():
     assert row_fields["range_position"].get("range") == [0, 1]
 
     rating = by_fn["income.rating_rows"]
-    rows = next(f for f in rating.get("fields") or [] if f["name"] == "rows")
+    rating_data = next(f for f in rating.get("fields") or [] if f["name"] == "data")
+    rows = next(f for f in rating_data.get("fields") or [] if f["name"] == "rows")
     row_names = {f["name"] for f in rows.get("fields") or []}
     assert {"yield_ttm", "score"} <= row_names
     score = next(f for f in rows.get("fields") or [] if f["name"] == "score")
@@ -262,7 +265,7 @@ def test_display_units_and_nested_metadata_reach_fields_json():
     assert pe.get("range") == [-10000, 10000]
 
 
-FIELD_SPEC_ALLOW_BASELINE = 49
+FIELD_SPEC_ALLOW_BASELINE = 47
 EXAMPLES_ALLOW_BASELINE = 195
 
 

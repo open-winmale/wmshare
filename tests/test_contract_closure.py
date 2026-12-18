@@ -280,3 +280,131 @@ def test_mcp_batch_rejects_cross_market_and_canonicalizes_symbols() -> None:
     assert out["meta"]["market"] == "cn"
     body = [x for x in session.calls if x["url"].endswith("/xs/eval")][-1]["json"]
     assert '"600519"' in body["xs_lines"][0]
+
+
+# ------------------------------------------------- 生成层与 friendly 同形（contract.build 单一来源）
+def test_generated_rating_rows_matches_friendly_envelope() -> None:
+    """生成层 income.rating_rows 与 friendly dividend.rating 走同一 build。"""
+    c = client(result={"ok": True, "asof": "2026-01-05", "universe": 5000,
+                       "rows": [{"symbol": "600519", "score": {"total": 80}}]})
+    env = c.income.rating_rows()
+    assert {"ok", "as_of", "data", "meta"} <= set(env)
+    assert env["as_of"] == "2026-01-05"
+    assert isinstance(env["data"]["rows"], pd.DataFrame)
+    # 旧 list 行访问兼容：rows[0]["field"]
+    assert env["data"]["rows"][0]["symbol"] == "600519"
+    assert env["meta"]["universe"] == 5000
+
+    # COLD_CACHE：显式 miss 失败信封，不静默给空榜
+    cold = client(result={"error": "COLD_CACHE", "asof": "2026-01-05",
+                          "message": "cron 未就绪", "note": "稍后重试"}).income.rating_rows()
+    assert cold["ok"] is False and cold["data"] == {}
+    assert cold["meta"]["cache"] == "miss" and cold["meta"]["error"] == "COLD_CACHE"
+
+    # _raw=True 透传原始行
+    raw = client(result={"ok": True, "rows": [{"symbol": "600519"}]}
+                 ).income.rating_rows(_raw=True)
+    assert raw == {"ok": True, "rows": [{"symbol": "600519"}]}
+
+    # 上游非 MAP → 失败信封
+    bad = client(result=["not", "a", "map"]).income.rating_rows()
+    assert bad["ok"] is False and bad["data"] == {}
+
+
+def test_generated_rating_all_renames_asof_and_dataframe_rows() -> None:
+    c = client(result={"ok": True, "asof": "2026-01-05",
+                       "rows": [{"symbol": "600519", "div_yield": 0.05}]})
+    out = c.income.rating_all()
+    assert out["as_of"] == "2026-01-05" and "asof" not in out
+    assert isinstance(out["rows"], pd.DataFrame)
+    assert out["rows"][-1]["symbol"] == "600519"
+
+
+def test_generated_income_envelopes_match_friendly() -> None:
+    d = client(result={"ok": True, "count": 1, "include_history": False,
+                       "items": [{"symbol": "600519", "rank": {}}]}
+               ).income.diagnose(["600519"])
+    assert d["ok"] is True and d["as_of"] == ""
+    assert isinstance(d["data"]["items"], pd.DataFrame)
+    assert d["meta"]["count"] == 1
+
+    cal = client(result={"ok": True, "count": 1, "schema": "v1",
+                         "events": [{"announce_date": "2026-01-02", "symbol": "600519"},
+                                    {"announce_date": "2026-01-08", "symbol": "000001"}],
+                         "stocks": {"600519": {"name": "贵州茅台"}}}
+                 ).income.calendar_events()
+    assert cal["as_of"] == "2026-01-08"  # 窗口内最新公告日
+    assert isinstance(cal["data"]["events"], pd.DataFrame)
+    assert isinstance(cal["data"]["stocks"], dict)
+
+    dc = client(result={"ok": True, "years": 10, "count": 1, "mode": "single",
+                        "truncated": False,
+                        "items": [{"symbol": "600519", "end_date": "2026-01-02",
+                                   "monthly": [], "yearly": []}]}
+                ).income.decomp(["600519"])
+    assert dc["as_of"] == "2026-01-02"
+    assert isinstance(dc["data"]["items"], pd.DataFrame)
+    # 结构化嵌套子对象保持 list（不是行表）
+    assert isinstance(dc["data"]["items"].iloc[0]["monthly"], list)
+
+
+def test_generated_indices_surfaces_match_friendly() -> None:
+    # trend：点阵重排升序 + 按窗口取档（3y→p3，不读恒为 5 年的 p）
+    tr = client(result={"ok": True, "key": "index.hs300", "window": "3y",
+                        "asof": "2026-01-02",
+                        "base": [["2026-01-02", 10.0, 1.0], ["2026-01-01", 9.0, 1.0]],
+                        "med": [["2026-01-02", 10.0]],
+                        "pct": {"pe": {"p3": 0.61, "p5": 0.76}}}).indices.trend("index.hs300")
+    assert tr["ok"] is True and tr["as_of"] == "2026-01-02"
+    assert isinstance(tr["data"]["points"], pd.DataFrame)
+    assert list(tr["data"]["points"]["date"]) == ["2026-01-01", "2026-01-02"]
+    assert tr["data"]["pe_pct"] == 0.61  # 3y 窗口取 p3
+    assert isinstance(tr["data"]["med"], pd.DataFrame)
+
+    # 预热缓存未命中 → 显式 miss
+    miss = client(result="not a map").indices.trend("index.hs300")
+    assert miss["ok"] is False and miss["data"] == {}
+    assert miss["meta"]["cache"] == "miss"
+
+    # valuation：series 升序 + as_of=最新采样点
+    va = client(result={"ok": True, "series": [{"d": "2026-01-01", "pe": 9.0},
+                                               {"d": "2026-04-01", "pe": 10.0}],
+                        "current": {"pe": 10.0}}).indices.valuation("index.hs300")
+    assert va["as_of"] == "2026-04-01"
+    assert isinstance(va["data"]["series"], pd.DataFrame)
+    assert list(va["data"]["series"]["d"]) == ["2026-01-01", "2026-04-01"]
+
+    # members_daily：data 行表 DataFrame 化
+    md = client(result={"ok": True, "as_of": "2026-01-02",
+                        "data": [{"date": "2026-01-02", "symbol": "600519",
+                                  "weight": 0.01}],
+                        "meta": {"window": {}}}).indices.members_daily(
+        "index.hs300", "2026-01-01")
+    assert isinstance(md["data"], pd.DataFrame)
+    assert md["data"][0]["symbol"] == "600519"
+
+
+def test_generated_map_and_table_surfaces_keep_declared_shape() -> None:
+    # 行表 map：rptdom.ops rows → CompatDataFrame；其余键保持原样
+    ops = client(result={"sym": "600519", "domain": "ops.production_sales",
+                         "columns": [{"k": "vol"}],
+                         "rows": [{"year": 2025, "vol": 100.0}]}).rptdom.ops(
+        "600519", "ops.production_sales")
+    assert isinstance(ops["rows"], pd.DataFrame)
+    assert ops["rows"][0]["year"] == 2025
+    assert isinstance(ops["columns"], list)
+
+    cov = client(result={"sym": "600519",
+                         "domains": [{"domain": "ops.production_sales",
+                                      "periods": ["2025:Q4"]}],
+                         "has_data_count": 1}).rptdom.coverage("600519")
+    assert isinstance(cov["domains"], pd.DataFrame)
+
+    # table/legacy 登记面：运行时形状不变（标量 MAP/单列 DF 现状原样）
+    snap = client(result={"symbol": "600519", "yield_ttm": 0.05}
+                  ).bonus.snapshot("600519")
+    assert snap == {"symbol": "600519", "yield_ttm": 0.05}
+
+    # 未登记面（其他 namespace）保持透传
+    raw = client(result={"sas": "2026-01-05", "close": 1.0}).kline.query_last("600519")
+    assert raw == {"sas": "2026-01-05", "close": 1.0}

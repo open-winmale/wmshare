@@ -46,7 +46,17 @@ from wmshare.client import DEFAULT_SYMBOLS as _DEFAULT_SYMBOLS  # noqa: E402
 from wmshare.client import KLINE_SERVER_CAP as _KLINE_SERVER_CAP  # noqa: E402
 from wmshare.client import MONEYFLOW_SERVER_CAP as _MONEYFLOW_SERVER_CAP  # noqa: E402
 from wmshare.client import normalize_date as _normalize_date  # noqa: E402
-from wmshare.contract import finalize_surface
+from wmshare.contract import (
+    build_income_calendar,
+    build_income_decomp,
+    build_income_diagnose,
+    build_income_rating,
+    build_income_rating_all,
+    build_index_trend,
+    build_index_valuation,
+    finalize_surface,
+)
+from wmshare.contract import sort_rows_by_date as _sort_rows_by_date
 from wmshare.errors import ApiError, CatalogError, DataError, LimitError, ServerError, UsageError, WmshareError
 from wmshare.symbols import infer_symbol_market, normalize_market, normalize_symbol, resolve_symbol
 from wmshare.units import apply_facade_units, finish_metric, is_index_symbol, ledger_convert, metric_unit_kind
@@ -239,18 +249,8 @@ def _require_cn_market(client: Any, what: str, *, alt: str = "") -> None:
         f"{what} 仅支持 A 股（当前 Client market={mk!r}）{hint}", code="market")
 
 
-def _sort_rows_by_date(rows: Any, key: str = "date", *,
-                       desc: bool = False) -> Any:
-    """序列方向标准化（2.0）：按日期键稳定排序，缺省**升序**（旧→新）。
-
-    上游 store 窗口/查询返回新→旧（cursor.ds 顺序），1.x 契约把它透传给用户
-    是全局 footgun；2.0 起时间序列门面统一在此翻转为升序。非行数组原样。
-
-    ``desc=True`` 供**事件流**（「最新在前」更自然，无「旧→新」序列语义）。
-    """
-    if isinstance(rows, list) and rows and isinstance(rows[0], dict):
-        return sorted(rows, key=lambda r: str(r.get(key) or ""), reverse=desc)
-    return rows
+# 序列方向标准化单一事实源在 wmshare.contract（friendly 与生成层共享）；此处
+# 保留既有调用名 `_sort_rows_by_date` 作别名导入（见模块头 import）。
 
 
 # 龙虎榜席位行客户端投影（上游席位原值行 → 用户面基础口径）。
@@ -1891,24 +1891,9 @@ class IndexApi(_Api):
         if points is not None:
             kw["points"] = points
         res = self._c.call("indices.valuation", **kw)
-        if not isinstance(res, dict):
-            return _envelope(False, {}, note="上游返回非 MAP")
-        res = dict(res)
-        ok = bool(res.get("ok", True))
-        series = res.get("series")
-        asof = str(res.get("asof") or "")
-        if isinstance(series, list) and series and isinstance(series[0], dict):
-            series = _sort_rows_by_date(series, key="d")
-            # as_of=最新采样点日期（季采样序列的数据截止；上游无 asof 键时由行推导）
-            asof = str(series[-1].get("d") or asof)
-        elif not isinstance(series, list):
-            series = []
-        if not ok:
-            return _envelope(False, {}, as_of=asof)
-        # 信封内行表恒为 DataFrame（空序列也给空 DF，不再泄漏 list）
-        res["series"] = _out(series)
-        return finalize_surface(
-            "index.valuation", _envelope(True, res, as_of=asof))
+        # 共享构造器（生成层 indices.valuation 同一函数，单一来源）：
+        # series 按 d 升序翻转、as_of=最新采样点日期（上游无 asof 键时由行推导）
+        return finalize_surface("index.valuation", res)
 
     def universe_keys(self, group: str = "broad") -> Any:
         """指数域可用键（榜单/估值场景的推荐取值域，按组返回）。
@@ -1982,150 +1967,13 @@ class IndexApi(_Api):
         if not isinstance(raw, dict):
             # 预热缓存未命中：显式降级（ok=False + meta.cache="miss"），不静默给错值
             return _envelope(False, {}, as_of="", cache="miss", pct_source="client")
-        base = raw.get("base") or []
-        pts = []
-        for p in base:
-            if not isinstance(p, (list, tuple)) or len(p) < 3:
-                continue
-            row = {"date": str(p[0])[:10], "pe": p[1], "pb": p[2]}
-            # 2026-12-05 v2：第 4 列 dy（股息率TTM 小数；0 合法=成分当期无分红）。
-            # v1 期缓存行无此列，len 守卫兼容（过渡期 dy 缺列→None）。
-            if len(p) > 3:
-                row["dy"] = p[3]
-            pts.append(row)
-        server_pct = raw.get("pct") or {}
-        # 服务端 base 是「新→旧」：当前值就是 pts[0]。
-        # 这里曾经写成 reversed(pts)，取到的是**最旧点**，把 2020 年的分位当今天用。
-        last_pe = next((p["pe"] for p in pts
-                        if isinstance(p.get("pe"), (int, float)) and p["pe"] > 0), None)
-        last_pb = next((p["pb"] for p in pts
-                        if isinstance(p.get("pb"), (int, float)) and p["pb"] > 0), None)
-        # dy 当期值：与 pe/pb 不同，**不做 >0 过滤**——0（成分当期无分红）是合法读数，
-        # None 才是缺失（v1 缓存缺列/断供）；最新点缺失与否用 dy_missing 区分。
-        last_dy = next((p["dy"] for p in pts
-                        if isinstance(p.get("dy"), (int, float))), None)
-
-        def _pct(cur: float | None, vals: list[float]) -> float | None:
-            """本地分位（服务端未部署 pct 时的兜底）：rank0/(n-1)，并列取中点。"""
-            if cur is None or len(vals) < 60:
-                return None
-            ordered = sorted(vals)
-            lo = sum(1 for v in ordered if v < cur)
-            eq = sum(1 for v in ordered if v == cur)
-            if eq <= 0 or len(ordered) < 2:
-                return None
-            return (lo + lo + eq - 1) / 2 / (len(ordered) - 1)
-
-        def _cut(asof: str, years: int) -> str:
-            """窗口下界：asof 回退 years 年（与前端 cutoffIso 同口径）。"""
-            head = str(asof)[:4]
-            if len(str(asof)) < 10 or not head.isdigit():
-                return ""
-            return f"{int(head) - years}{str(asof)[4:10]}"
-
-        def _win(col: str, years: int) -> tuple[float | None, int, bool]:
-            """按窗口取样本：返回 (最新点分位, 样本数, 是否因序列过短而截断)。
-
-            序列盖不住窗口时返回 (None, n, True)——**不拿短窗口冒充长窗口**，
-            与 XS 侧 ``indices.pct_window`` 的 trunc→nil 语义一致。
-            """
-            cur = last_pb if col == "pb" else last_pe
-            cut = _cut(str(raw.get("asof") or ""), years)
-            rows = [p for p in pts if p["date"] >= cut] if cut else list(pts)
-            vals = [p[col] for p in rows
-                    if isinstance(p.get(col), (int, float)) and p[col] > 0]
-            earliest = min((p["date"] for p in pts if p["date"]), default="")
-            trunc = bool(cut) and earliest > cut
-            return (None if trunc else _pct(cur, vals)), len(vals), trunc
-
-        # 服务端的 ``pct.<col>.p`` **恒为 5 年分位**（pct_bundle 里 "p": w5["p"]），
-        # 与入参 window 无关。直接读 p 会让 trend(k, "3y") 静默返回 5 年分位
-        # （实测 hs300：p=0.7671 而 p3=0.6119，差 15.5 个百分点）。因此按窗口取档：
-        # 3y→p3、5y→p5、10y→p10。
-        _FIELD = {"3y": "p3", "5y": "p5", "10y": "p10"}
-        _TRUNC = {"10y": "trunc10"}
-
-        def _pick(col: str) -> float | None:
-            """按 window 取该档分位；该档截断或缺失时返回 None。
-
-            契约是「**不拿短窗口冒充长窗口**」（market.index.yaml / API.md）：序列盖不住
-            所选窗口时给 None，绝不降级到更短的窗口。实测 hs300 序列跨 2016-11-16 →
-            2026-11-09（9.98 年），服务端 trunc10=True、p10=None，故 trend(k,"10y")
-            的分位为 None——调用方可通过 ``pe_pct_window``/``pct.<col>.trunc10`` 分辨。
-            """
-            node = server_pct.get(col)
-            if not isinstance(node, dict):
-                return None
-            if node.get(_TRUNC.get(w, "")):
-                return None
-            val = node.get(_FIELD[w])
-            return val if isinstance(val, (int, float)) else None
-
-        pe_pct = _pick("pe")
-        pb_pct = _pick("pb")
-        # 实际生效窗口：拿到分位才等于入参 window（截断时为 None）
-        eff_win = w if (pe_pct is not None or pb_pct is not None) else None
-        # 分位为 None 的两种原因必须可区分，否则调用方无法判断「窗口不够」还是
-        # 「该主体当前无 PE」：整体法下行业近期整体亏损时 ΣNPTS_TTM ≤ 0，价格侧指标
-        # 返回 nil（实测 industry.S11 最新 PE=None 但 PB 有值），此时无 PE 分位是正常
-        # 结果，不是数据缺失。注意判断的是**最新点** pts[0]，而 last_pe 取的是「最近的
-        # 正值点」（供本地分位兜底用），二者不能混用。
-        head = pts[0] if pts else {}
-        pe_missing = not (isinstance(head.get("pe"), (int, float)) and head["pe"] > 0)
-        pb_missing = not (isinstance(head.get("pb"), (int, float)) and head["pb"] > 0)
-        # dy 最新点缺失判定：0 是合法值不算缺失；None（v1 缺列/断供）才算。
-        dy_missing = not isinstance(head.get("dy"), (int, float))
-        source = "server"
-        win_n = int(raw.get("win_n") or 0)
-        win_trunc = bool(raw.get("win_trunc", False))
-        if pe_pct is None and pb_pct is None:
-            # 旧服务端没有 pct/窗口：本地按同一口径补算，并如实标记截断
-            years = int(w[:-1]) if w[:-1].isdigit() else 5
-            pe_pct, pe_n, pe_trunc = _win("pe", years)
-            pb_pct, pb_n, pb_trunc = _win("pb", years)
-            win_n, win_trunc, source = max(pe_n, pb_n), (pe_trunc or pb_trunc), "client"
-            eff_win = None if win_trunc else w
-        # 2.0 契约：points/med 统一升序（旧→新）输出——服务端 base 是新→旧
-        # （cursor.ds 顺序），1.x 直接透传是全局方向 footgun。分位计算内部仍按
-        # 降序进行（head=pts[0] 是最新点），只在出口翻转，两套语义不再混淆。
-        pts_asc = list(reversed(pts))
-        med = raw.get("med") or []
-        if isinstance(med, list) and med and isinstance(med[0], (list, tuple)):
-            med = list(reversed(med))
-            med_df = _out([{"date": str(m[0])[:10], "pe_med": m[1]}
-                           for m in med if isinstance(m, (list, tuple)) and len(m) >= 2])
-        elif isinstance(med, list):
-            med_df = _out(med)
-        else:
-            med_df = med
-        # dy 分位只走服务端路径（pct.dy，0 值参与是服务端 min_v=-1e-9 语义）；
-        # 本地兜底路径（source=client，旧服务端无 pct）不给 dy_pct——诚实 None，
-        # 避免客户端再实现一套「0 参与」分位口径造成双源漂移。
-        dy_pct = _pick("dy")
-        _data = {"ok": bool(raw.get("ok", False)),
-                 "key": key, "density": str(raw.get("density") or "weekly"),
-                 "n": len(pts), "points": _out(pts_asc),
-                 "pe_pct": pe_pct, "pb_pct": pb_pct, "dy_pct": dy_pct,
-                 "pe_pct_window": eff_win,
-                 "pe_missing": pe_missing, "pb_missing": pb_missing,
-                 "dy_missing": dy_missing,
-                 "dy": last_dy,
-                 "med": med_df,
-                 "pct": server_pct,
-                 "window": str(raw.get("window") or w),
-                 "win_start": str(raw.get("win_start") or ""),
-                 "win_n": win_n,
-                 "win_trunc": win_trunc}
-        _cv = raw.get("cache_v")
-        if isinstance(_cv, int):
-            # 缓存版本（2=v2 含 dy 腿；1=v2 未预热回退 v1 旧缓存，dy 系列为空）。
-            # 服务端 2026-12-05 起提供；旧服务端缺省不出现。
-            _data["cache_v"] = _cv
-        return _envelope(
-            bool(raw.get("ok", True)),
-            _data,
-            as_of=str(raw.get("asof") or ""),
-            pct_source=source, dv_has_history=bool(raw.get("dv_has_history", False)))
+        raw = dict(raw)
+        raw.setdefault("key", key)
+        # 共享构造器（生成层 indices.trend 同一函数，单一来源）：点阵重排升序、
+        # 分位按窗口取档、信封组装与行表 DataFrame 化都在 contract.build_index_trend。
+        # 取档窗口传本方法已校验的入参 w——服务端回显可能停在默认档，按回显
+        # 取档会把 3 年窗口静默当 5 年用（test_index_trend 实证桩形）。
+        return finalize_surface("index.trend", raw, window=w)
 
     def bars(self, key: str, freq: str = "W", n: int = 120,
              begin: str | None = None, end: str | None = None) -> Any:
@@ -5046,24 +4894,11 @@ class DividendApi(_Api):
         if min_yield is not None:
             kw["min_yield"] = float(min_yield)
         res = self._c.call("income.rating_rows", **kw, _raw=True)
-        if not isinstance(res, dict):
-            return res if _raw else _envelope(False, {}, note="上游返回非 MAP")
-        if res.get("error") == "COLD_CACHE":
-            # 榜单 cron 未就绪：显式 miss，不静默给空榜（勿现场重算全市场评分）
-            return _envelope(False, {}, as_of=str(res.get("asof") or ""),
-                             cache="miss", error="COLD_CACHE",
-                             message=res.get("message"), note=res.get("note"))
-        if not _raw:
-            res = dict(res)
-            if isinstance(res.get("rows"), list):
-                res["rows"] = _out(res["rows"])
-        return res if _raw else _envelope(
-            bool(res.get("ok")), res,
-            as_of=str(res.get("asof") or ""),
-            universe=res.get("universe"), after_filter=res.get("after_filter"),
-            missing_slices=res.get("missing_slices"),
-            floor_degraded=res.get("floor_degraded"),
-            filters=res.get("filters"), note=res.get("note"))
+        # _raw 透传保持 COLD_CACHE 显式 miss 语义（不静默给空榜）；
+        # 信封路径走共享构造器（生成层 income.rating_rows 同一函数，单一来源）。
+        if _raw and not (isinstance(res, dict) and res.get("error") == "COLD_CACHE"):
+            return res
+        return finalize_surface("dividend.rating", res)
 
     def diagnose(self, symbols: str | list[str] | tuple[str, ...],
                  include_history: bool = False, *, _raw: bool = False) -> Any:
@@ -5083,16 +4918,10 @@ class DividendApi(_Api):
         canon = [self._c._canon_symbol(str(s)) for s in syms]
         res = self._c.call("income.diagnose", symbols=canon,
                            include_history=bool(include_history), _raw=True)
-        if not isinstance(res, dict):
-            return res if _raw else _envelope(False, {}, note="上游返回非 MAP")
-        if not _raw:
-            res = dict(res)
-            if isinstance(res.get("items"), list):
-                res["items"] = _out(res["items"])
-        return res if _raw else _envelope(
-            bool(res.get("ok")), res,
-            count=res.get("count"), include_history=res.get("include_history"),
-            note=res.get("note"))
+        if _raw:
+            return res
+        # 共享构造器（生成层 income.diagnose 同一函数，单一来源）
+        return finalize_surface("dividend.diagnose", res)
 
     def calendar(self, cal_from: str | None = None, cal_to: str | None = None,
                  codes: list[str] | None = None, *, _raw: bool = False) -> Any:
@@ -5114,21 +4943,11 @@ class DividendApi(_Api):
         if codes:
             kw["cal_codes"] = [self._c._canon_symbol(str(s)) for s in codes]
         res = self._c.call("income.calendar_events", **kw, _raw=True)
-        if not isinstance(res, dict):
-            return res if _raw else _envelope(False, {}, note="上游返回非 MAP")
-        # as_of=窗口内最新公告日（日历是「已披露预案/实施」事件集合，公告日即
-        # 数据截止的真实锚；events 空则诚实留空，不填调用时刻）
-        events = res.get("events") if isinstance(res.get("events"), list) else []
-        anns = [str(e.get("announce_date") or "") for e in (events or [])
-                if isinstance(e, dict) and e.get("announce_date")]
-        if not _raw:
-            res = dict(res)
-            if isinstance(res.get("events"), list):
-                res["events"] = _out(res["events"])
-        return res if _raw else _envelope(
-            bool(res.get("ok")), res,
-            as_of=max(anns) if anns else "",
-            count=res.get("count"), schema=res.get("schema"), note=res.get("note"))
+        if _raw:
+            return res
+        # 共享构造器（生成层 income.calendar_events 同一函数，单一来源）：
+        # as_of=窗口内最新公告日（公告日即数据截止的真实锚，events 空则诚实留空）
+        return finalize_surface("dividend.calendar", res)
 
     def rating_all(self, grade: str | None = None, industry: str | None = None,
                    min_yield: float | None = None, gates: bool = True) -> Any:
@@ -5155,15 +4974,9 @@ class DividendApi(_Api):
         if min_yield is not None:
             kw["min_yield"] = float(min_yield)
         res = self._c.call("income.rating_all", **kw)
-        if isinstance(res, dict):
-            res = dict(res)
-            if "asof" in res:
-                # canonical-only 别名政策（etf rank asof→as_of 同款，Changed 登记）：
-                # 收息榜两姊妹面键制统一为蛇形 as_of（rating 信封本就 as_of）。
-                res["as_of"] = res.pop("asof")
-            if isinstance(res.get("rows"), list):
-                res["rows"] = _out(res["rows"])
-        return res
+        # 共享构造器（生成层 income.rating_all 同一函数，单一来源）：
+        # 原生 MAP 不套信封，asof→as_of 归一 + rows 转 CompatDataFrame
+        return finalize_surface("dividend.rating_all", res)
 
     def decomp(self, symbols: str | list[str] | tuple[str, ...],
                years: int = 10, *, _raw: bool = False) -> Any:
@@ -5181,22 +4994,11 @@ class DividendApi(_Api):
         canon = [self._c._canon_symbol(str(s)) for s in syms]
         res = self._c.call("income.decomp", symbols=canon, years=int(years),
                            _raw=True)
-        if not isinstance(res, dict):
-            return res if _raw else _envelope(False, {}, note="上游返回非 MAP")
-        # as_of=各票拆解窗口的最末日（收益拆解 K 线样本的真实截止）；全失败留空
-        items = res.get("items") if isinstance(res.get("items"), list) else []
-        ends = [str(i.get("end_date") or "") for i in (items or [])
-                if isinstance(i, dict) and i.get("end_date")]
-        if not _raw:
-            res = dict(res)
-            if isinstance(res.get("items"), list):
-                res["items"] = _out(res["items"])
-        return res if _raw else _envelope(
-            bool(res.get("ok")), res,
-            as_of=max(ends) if ends else "",
-            years=res.get("years"), count=res.get("count"),
-            mode=res.get("mode"), truncated=res.get("truncated"),
-            note=res.get("note"))
+        if _raw:
+            return res
+        # 共享构造器（生成层 income.decomp 同一函数，单一来源）：
+        # as_of=各票拆解窗口的最末日（K 线样本真实截止），全失败留空
+        return finalize_surface("dividend.decomp", res)
 
     def decomp_one(self, symbol: str, years: int = 10) -> dict[str, Any] | None:
         """单票 N 年持有收益拆解 → 原生 MAP（成功 19 键，不套信封）。

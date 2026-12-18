@@ -1065,52 +1065,18 @@ cli.dividend.screen_undervalued_yield("600519")
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
 | `ok` | bool | — | — | 是否可用 |
-| `source` | string | — | — | 数据源（memo:m_income_rating:v1） |
-| `asof` | string? | — | — | 榜单数据日（上游原键） |
-| `as_of` | string? | — | — | 榜单数据日（2.0 信封级） |
-| `universe` | int | — | [0, 100000] | 全市场参与评分数 |
-| `after_filter` | int | — | — | 过滤后行数 |
-| `missing_slices` | array? | — | — | 缺失片号（物化未跑全的片） |
-| `floor_degraded` | bool | — | — | 下限是否降级档 |
-| `bond_yield_10y` | float? | — | — | 十年国债参照收益率（小数） |
-| `filters` | object | — | — | 生效过滤条件（gates/grade/industry/min_yield/top_n） |
-| `rows` | array | — | — | 榜单行（股息分降序；过资格门块在前） |
-| ↳ `rank` | int | — | — | 榜内名次 |
-| ↳ `symbol` | string | — | — | 证券代码 |
-| ↳ `name` | string | — | — | 证券简称 |
-| ↳ `industry` | string | — | — | 行业键（industry.SXX 申万一级） |
-| ↳ `yield_ttm` | float? | — | — | TTM 股息率（小数） |
-| ↳ `yield_lyr` | float? | — | — | LYR 股息率（小数） |
-| ↳ `yield_pct_3y` | float? | — | — | TTM 股息率 3 年分位（0~1） |
-| ↳ `min_3y` | float? | — | — | 近 3 年最低股息率（小数） |
-| ↳ `min_5y` | float? | — | — | 近 5 年最低股息率（小数） |
-| ↳ `min_10y` | float? | — | — | 近 10 年最低股息率（小数） |
-| ↳ `avg_3y` | float? | — | — | 近 3 年均值（小数） |
-| ↳ `avg_5y` | float? | — | — | 近 5 年均值（小数） |
-| ↳ `avg_10y` | float? | — | — | 近 10 年均值（小数） |
-| ↳ `trend_3y` | string | — | — | 3 年趋势 up/down/shrinking |
-| ↳ `dividend_trend_3y` | string | — | — | 3 年分红趋势 |
-| ↳ `payout` | float? | — | — | 派息率（小数） |
-| ↳ `pe_ttm` | float? | — | — | 市盈率 TTM（倍） |
-| ↳ `mv` | float? | — | — | 总市值（元） |
-| ↳ `floor_yield` | float? | — | — | 静态收益下限（小数） |
-| ↳ `amount` | float? | — | — | 成交额（元） |
-| ↳ `roe_dppr_min_5y` | float? | — | — | 近 5 年最低扣非 ROE（小数） |
-| ↳ `dppr_ttm` | float? | — | — | 扣非净利润 TTM（元） |
-| ↳ `pe_dppr` | float? | — | — | 扣非市盈率（倍） |
-| ↳ `pe_pct_5y` | float? | — | — | 扣非 PE 5 年分位（0~1） |
-| ↳ `bonus_min_5y` | float? | — | — | 近 5 年最低股息率（小数，下限腿输入） |
-| ↳ `roe_dppr_ttm` | float? | — | — | 扣非 ROE TTM（小数） |
-| ↳ `score` | object | — | — | 四维评分（total/grade/dimensions/max/flags） |
-| ↳ `dividend_score` | float? | — | — | 股息排序分（0.6×TTM+0.4×近3年最低；非收益率） |
-| ↳ `gate_pass` | bool | — | — | 资格门是否全过 |
-| ↳ `gate` | object | — | — | 五门明细（continuity/liquidity/tradable/payout_safe/profit_continuous/pass） |
-| `facets_industries` | object | — | — | 行业计数（industry 键→家数） |
-| `facets_grades` | object | — | — | 档位计数（过门+当前行业口径） |
-| `note` | string | — | — | 口径说明 |
-| `error` | string? | — | — | 错误码（COLD_CACHE 时） |
-| `message` | string? | — | — | 错误说明 |
-| `hint` | string? | — | — | 处置提示 |
+| `as_of` | string | — | — | 榜单数据日（上游 asof 键在 data 内） |
+| `data` | object | — | — | 榜单载荷（rows 为 CompatDataFrame，旧 rows[i] 行访问兼容） |
+| ↳ `source` | string | — | — | 数据源（memo:m_income_rating:v1） |
+| ↳ `asof` | string? | — | — | 榜单数据日（上游原键） |
+| ↳ `universe` | int | — | [0, 100000] | 全市场参与评分数 |
+| ↳ `after_filter` | int | — | — | 过滤后行数 |
+| ↳ `missing_slices` | array? | — | — | 缺失片号（物化未跑全的片） |
+| ↳ `floor_degraded` | bool | — | — | 下限是否降级档 |
+| ↳ `bond_yield_10y` | float? | — | — | 十年国债参照收益率（小数） |
+| ↳ `filters` | object | — | — | 生效过滤条件（gates/grade/industry/min_yield/top_n） |
+| ↳ `rows` | array | — | — | 榜单行（股息分降序；过资格门块在前） |
+| `meta` | object | — | — | universe/after_filter/missing_slices/floor_degraded/filters/note；COLD_CACHE 时 ok=false、data={}、meta.cache=miss 与 error/message/hint |
 
 **示例**
 
@@ -1152,8 +1118,7 @@ cli.dividend.rating(top_n=10)
 |---|---|---|---|---|
 | `ok` | bool | — | — | 是否可用 |
 | `source` | string | — | — | 数据源（memo:m_income_rating:v1） |
-| `asof` | string? | — | — | 榜单数据日（上游原键） |
-| `as_of` | string? | — | — | 榜单数据日（2.0 信封级） |
+| `as_of` | string | — | — | 榜单数据日（上游 asof 键归一；rows 为 CompatDataFrame，旧整行访问兼容） |
 | `universe` | int | — | [0, 100000] | 全市场参与评分数 |
 | `after_filter` | int | — | — | 过滤后行数 |
 | `missing_slices` | array? | — | — | 缺失片号（物化未跑全的片） |
@@ -1236,18 +1201,14 @@ cli.dividend.rating_all()
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `ok` | bool | 是否成功 |
-| `schema` | string | 版本标识（income-calendar/v1） |
-| `from` | string | 窗口起 |
-| `to` | string | 窗口止 |
-| `count` | int | 事件数 |
-| `events` | array | 事件行（含公告/登记/除息/到账四日期，ex_date 升序；其余清洗层原键透传） |
-| ↳ `stock_code` | string | 股票代码 |
-| ↳ `ex_date` | string | 除息日 |
-| ↳ `announce_date` | string | 公告日 |
-| ↳ `record_date` | string | 股权登记日 |
-| ↳ `pay_date` | string | 到账日 |
-| `stocks` | object | 指标 enrich（代码→ name/yield/mv 组） |
-| `note` | string | 口径说明 |
+| `as_of` | string | 窗口内最新公告日（公告日即数据截止锚；events 空则留空） |
+| `data` | object | 日历载荷（events 为 CompatDataFrame；stocks enrich 保持 dict） |
+| ↳ `schema` | string | 版本标识（income-calendar/v1） |
+| ↳ `from` | string | 窗口起 |
+| ↳ `to` | string | 窗口止 |
+| ↳ `count` | int | 事件数 |
+| ↳ `events` | array | 事件行（含公告/登记/除息/到账四日期，ex_date 升序；其余清洗层原键透传） |
+| `meta` | object | count/schema/note |
 
 **示例**
 
@@ -1285,30 +1246,15 @@ N 年持有收益拆解（≤10 票批量）→ 信封 ``{ok, as_of, data.items,
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
 | `ok` | bool | — | — | 是否至少一票成功 |
-| `schema` | string | — | — | 版本标识（income-decomp/v1） |
-| `years` | int | — | — | 持有年限 |
-| `count` | int | — | — | 票数 |
-| `truncated` | bool | — | — | 是否截断（>10 票） |
-| `mode` | string | — | — | single/batch |
-| `items` | array | — | — | 逐票拆解行 |
-| ↳ `ok` | bool | — | — | 是否成功 |
-| ↳ `schema` | string | — | — | 版本标识 |
-| ↳ `code` | string | — | — | 证券代码 |
+| `as_of` | string | — | — | 各票拆解窗口最末日（K 线样本真实截止）；全失败留空 |
+| `data` | object | — | — | 拆解载荷（items 为 CompatDataFrame；逐票 monthly/yearly 保持 list） |
+| ↳ `schema` | string | — | — | 版本标识（income-decomp/v1） |
 | ↳ `years` | int | — | — | 持有年限 |
-| ↳ `reason` | string? | — | — | 失败原因（K 线覆盖不足） |
-| ↳ `total_return` | float? | — | — | 总收益（hfq，含分红再投；小数） |
-| ↳ `price_return` | float? | — | — | 价格收益（nr；小数） |
-| ↳ `dividend_return` | float? | — | — | 股息贡献（差值口径；小数） |
-| ↳ `close_start` | float? | — | — | 期初收盘价（nr，元） |
-| ↳ `close_end` | float? | — | — | 期末收盘价（nr，元） |
-| ↳ `span_years` | float? | — | — | 实际跨度（年） |
-| ↳ `cagr_total` | float? | — | — | 总收益年化 |
-| ↳ `cagr_price` | float? | — | — | 价格收益年化 |
-| ↳ `cagr_dividend` | float? | — | — | 股息贡献年化 |
-| ↳ `monthly` | array | — | — | 月末累计序列（close_nr/close_hfq/yield_ttm） |
-| ↳ `yearly` | array | — | — | 逐年表 |
-| ↳ `attribution` | object? | — | — | EPS×PE 归因 |
-| `note` | string | — | — | 口径说明 |
+| ↳ `count` | int | — | — | 票数 |
+| ↳ `truncated` | bool | — | — | 是否截断（>10 票） |
+| ↳ `mode` | string | — | — | single/batch |
+| ↳ `items` | array | — | — | 逐票拆解行 |
+| `meta` | object | — | — | years/count/mode/truncated/note |
 
 **示例**
 
@@ -8585,23 +8531,29 @@ cli.index.valuation(key="index.hs300", points=12)
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
 | `ok` | bool | — | — | 是否命中趋势缓存 |
-| `key` | string | — | — | 指数键 |
-| `asof` | string? | — | — | 数据截止日（上游原键） |
-| `as_of` | string? | — | — | 数据截止日（门面信封级） |
-| `density` | string? | — | — | 采样密度（weekly） |
-| `cache_v` | int? | — | — | 缓存版本（2=v2 含 dy 腿；1=回退 v1 旧缓存 dy 空；未命中不出现） |
-| `n` | int? | — | [0, 1e+06] | 样本点数 |
-| `base` | array? | — | — | 整体法估值序列（[date,pe,pb,dy] 点，新→旧；dy=股息率TTM 小数 0 合法，v1 期缓存无第 4 列） |
-| `med` | array? | — | — | 中位数序列（[date,med] 点，新→旧） |
-| `window` | string | — | — | 分位窗口（3y/5y/10y） |
-| `win_start` | string? | — | — | 窗口起点日 |
-| `win_n` | int? | — | [0, 1e+06] | 窗口内点数 |
-| `win_trunc` | bool? | — | — | 窗口是否不足整段（历史不足时 true） |
-| `pct` | object? | — | — | 分位结果（键=指标 pe/pb/pe_med/dy，值为 p/win_start/win_n/win_trunc 组；dy 分位 0 值参与，高分位=股息吸引力高） |
-| `pct_p` | float? | — | [0, 1] | 当前分位（0~1，window 选档回显 pe 分位） |
-| `pct_method` | string | — | — | 分位方法说明 |
-| `dy` | float? | — | — | 股息率TTM 当期值（小数，**报告期 LTM 口径**，见 boundary；0=成分当期无分红；v2 缓存键起有） |
-| `dv_has_history` | bool | — | — | 股息率是否有历史序列（dy 有效点 ≥30） |
+| `as_of` | string | — | — | 数据截止日（缓存序列 asof） |
+| `data` | object | — | — | 趋势载荷 |
+| ↳ `ok` | bool | — | — | 是否命中趋势预热缓存（false=n=0 显式空态，不冒充数据） |
+| ↳ `key` | string | — | — | 指数键 |
+| ↳ `density` | string | — | — | 采样密度（weekly） |
+| ↳ `n` | int | — | [0, 1e+06] | 样本点数 |
+| ↳ `points` | array | — | — | 周频估值点 DataFrame（date/pe/pb[/dy]；SDK 升序旧→新，最新点用 .iloc[-1]） |
+| ↳ `med` | array | — | — | 月频 PE 中位数 DataFrame（date/pe_med） |
+| ↳ `pe_pct` | float? | — | [0, 1] | 最新点 PE 历史分位（0~1 按 window 取档；None=窗口盖不住或该主体无 PE，用 pe_pct_window/pe_missing 区分） |
+| ↳ `pb_pct` | float? | — | [0, 1] | 最新点 PB 历史分位（0~1） |
+| ↳ `dy_pct` | float? | — | [0, 1] | 最新点股息率历史分位（0~1，0 值参与；仅服务端分位路径，pct_source=client 时为 None） |
+| ↳ `pe_pct_window` | string? | — | — | 分位实际生效窗口（正常=入参 window；截断/无分位为 null） |
+| ↳ `pe_missing` | bool | — | — | 最新点本身无 PE（行业整体亏损≠窗口不足） |
+| ↳ `pb_missing` | bool | — | — | 最新点本身无 PB |
+| ↳ `dy_missing` | bool | — | — | 最新点本身无 dy（0 合法不算缺失；v1 缓存缺列→true） |
+| ↳ `dy` | float? | — | — | 股息率TTM 当期值（小数，报告期 LTM 口径；0=成分当期无分红） |
+| ↳ `pct` | object? | — | — | 分位结果束（键=pe/pb/pe_med/dy，值含 p/p3/p5/p10/trunc10；p 恒为 5 年分位，SDK 按 window 取档） |
+| ↳ `window` | string | — | — | 分位窗口（3y/5y/10y） |
+| ↳ `win_start` | string | — | — | 窗口起点日 |
+| ↳ `win_n` | int | — | [0, 1e+06] | 窗口内点数 |
+| ↳ `win_trunc` | bool | — | — | 缓存序列盖不住所选窗口（相关分位 None，不拿短窗口冒充长窗口） |
+| ↳ `cache_v` | int? | — | — | 缓存版本（2=v2 含 dy 腿；1=回退 v1 旧缓存 dy 空） |
+| `meta` | object | — | — | pct_source（server/client 本地补算）/ dv_has_history（股息率历史是否就绪） |
 
 **示例**
 
@@ -12595,7 +12547,7 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 
 #### 指数（`market.index`）
 
-**性质**：指标 · **版本**：1.8.0  
+**性质**：指标 · **版本**：1.9.0  
 指数维度数据——指数键列表、成分股（含市值/估值中枢，可按 mv/pe/pb/roe/ps 排序）、权重股（披露权重降序）、指数与行业估值趋势（周频整体法 PE/PB，约 14 年， 带 3/5/10 年分位）、宽基估值时序（整体法 PE/PB 季采样 + 当前值/股息率）。 指数行情（K 线/快照）走 cli.kline。
 数据来源：平台数据服务。
 单位口径：money=元（市值）；ratio=小数（roe_ttm 等比率，指标层口径）；weight=小数（披露权重，上游 fmt 已换算，SDK 不再处理）。
@@ -12615,7 +12567,7 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 | `indices.keys` | 指数键列表 | 指标 | L0 | — | ARR · 指数键 | — | 例：`cli.call("indices.keys")`
 | `indices.members` | 指数成分 | 指标 | L0 | `key:string` · `sort_by:string` · `top_n:int`（签名） | ARR · 成分行（可按 mv/pe/pb/roe/ps 排序取前 N） | 量级界 `mv`、`close`、`percent`、`pe_ttm`、`pb`、`ps_ttm`、`roe_ttm` | 例：`cli.call("indices.members", key='index.hs300', sort_by='mv', top_n=10)`
 | `indices.weights` | 指数权重股 | 指标 | L0 | `key:string` · `top_n:int`（签名） | ARR · 权重行（披露权重降序） | 量级界 `weight`、`mv`、`pe_ttm`、`roe_ttm` | 例：`cli.call("indices.weights", key='index.hs300', top_n=10)`
-| `indices.trend` | 指数估值趋势(周频整体法) | 指标 | L0 | `key:string` — 指数键（index.hs300 等，用 indices.universe_keys 枚举） · `window:string="3y"` — 分位回溯窗口（缺省 3y；pct.<col>.p 恒为 5 年分位，SDK 按 window 回显对应分位） | MAP · 周频趋势信封（约 14 年周采样 + 3/5/10 年分位） | 量级界 `pct_p`、`n`、`win_n` | 例：`cli.call("indices.trend", key='index.hs300', window='5y')`
+| `indices.trend` | 指数估值趋势(周频整体法) | 指标 | L0 | `key:string` — 指数键（index.hs300 等，用 indices.universe_keys 枚举） · `window:string="3y"` — 分位回溯窗口（缺省 3y；pct.<col>.p 恒为 5 年分位，SDK 按 window 回显对应分位） | MAP · 周频趋势信封（data.points 为 DataFrame 升序旧→新；约 14 年周采样 + 3/5/10 年分位） | 量级界 `pe_pct`、`pb_pct`、`dy_pct`、`n`、`win_n` | 例：`cli.call("indices.trend", key='index.hs300', window='5y')`
 | `indices.members_daily` | 指数成分日快照（前向 PIT：begin 时点的成分名单） | 指标 | L0 | `key:string` — 指数键（如 index.hs300） · `begin:string` — 起始日 YYYY-MM-DD · `end:string?` — 截止日，缺省最新 | MAP · 成分快照信封（as_of=表内最新快照日，与过滤区间无关） | — | 例：`cli.call("indices.members_daily", key='index.hs300', begin='2026-11-01', end='')`
 | `indices.valuation` | 指数估值时序（key 为指数键，如 index.hs300；可用键由 indices.universe_keys 枚举） | 指标 | L0 | `key:string` — 指数键（index.hs300 等，用 indices.universe_keys 枚举） · `points:int?` — 季采样点数；series 可自行算分位 | MAP · 统一信封（ok/as_of/data/meta；data={current,series}，series 为 DataFrame） | 量级界 `pe`、`pb` | 例：`cli.call("indices.valuation", key='index.hs300', points=12)`
 | `indices.universe_keys` | 指数域可用键 | 指标 | L0 | `group:string`（签名） | ARR · 指数键 | — | 例：`cli.call("indices.universe_keys", group='broad')`
@@ -12935,7 +12887,7 @@ A 股龙虎榜——指定交易日全市场榜单、单票上榜历史与席位
 
 #### 财务报表（`fund.statements`）
 
-**性质**：原始数据 · **版本**：1.10.1  
+**性质**：原始数据 · **版本**：1.11.0  
 财报深研双轨域（2026-12-09 公开化）。两族口径严格分离、勿混用—— **认证三表**：`cli.statements.balance/income/cashflow/indicators`（读 fin_* 全市场宽表，科目=披露原文、披露原币、季度粒度，对外主入口）； **报告提取域（rptdom.*）**：年报深研 as-reported 提取口径——科目×期次透视 /合并 vs 母公司比较/目录树/审计意见（平台内部宽表投影）+ 附注提取三函数 （note_index/notes_for/note_stmt_values，披露原值，与认证三表口径分离， 各函数 notes 内有对账警示）+ 4.17 经营域二维表族（ops/ops_index，年报产销/ 产能/储量/采购/客户等直出二维表卡）。rptdom.* 的报表是提取域口径，**不是** cli.statements 的认证三大报表。
 数据来源：定期报告披露原值、外部数据服务(主要指标)。
 单位口径：amount=报表原币（CN=元；HK=人民币——上游存储层已统一折算，指标 **$CCY_FIN** 实测 00700=CNY；US=公司货币，AAPL=USD；勿假定「HK=港币」，也勿用 kf 面透出的 currency 键〔港美=上市货币〕。CN 面币种另逐期显式暴露：2026-12-17 起 read.xs 透出 currency/currencyName meta 行，600519 实测 CNY/人民币）；ratio=小数（compare 的差额占比已由 SDK 从百分数换算；树视图 pct 行为原生百分数未换算）；period=报告期（年-采样，如 2024-Q4 / 2024 年报）。
@@ -13109,7 +13061,7 @@ A 股主力持仓六类（「主力数据」榜单 zlsj/list，raw 直读）。 
 
 #### 收息（`disc.income`）
 
-**性质**：指标 · **版本**：1.1.1  
+**性质**：指标 · **版本**：1.2.0  
 收息流投研闭环——全市场收息排行（四维评分+档位+股息分）、单票收息诊断 （评分逐项解释+静态下限双腿复原+榜内位置）、分红日历、N 年持有收益拆解。 与 web 应用台「收息佬」、开放平台 wm-income 技能共享同一评分 SoT （sys/income/score.xs，golden-sample 对照守护）；真值在服务端，SDK 不重算。
 数据来源：公司公告披露、指标层物化列、行情月K。
 单位口径：rate=小数（0.05 = 5%；股息率/支付率/分位/国债收益率同口径）；score=分（0~100，档位 ≥75 strong / ≥60 good / ≥45 watch / <45 avoid）；mv=元（2026-12-04 实测 000651 mv=2.24e11 元≈2238 亿——标签曾是「亿元」属错标，值本来就是元）；amount=元；dps=元/股。
@@ -13120,10 +13072,10 @@ A 股主力持仓六类（「主力数据」榜单 zlsj/list，raw 直读）。 
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `income.rating_rows` | 全市场收息排行（四维评分+档位+股息分排序） | 指标 | L0 | `top_n:int?` — 返回条数，默认 20，上限 100 · `grade:string?` — 收息档位过滤（空=全部） · `industry:string?` — 行业：industry.SXX / SXX / 申万一级中文名 · `min_yield:float?` — TTM 股息率下限（小数 0.04=4%） · `gates:bool?` — 资格门开关，默认 true | MAP · 收息榜（rows 行 + facets 全集 + 元数据；COLD_CACHE 时 ok=false 并带 error/message/hint） | 量级界 `rows[].yield_ttm`、`rows[].score.total`、`rows[].dividend_score`、`rows[].payout`、`universe`、`rows[].pe_pct_5y`、`rows[].yield_pct_3y`、`rows[].mv`、`rows[].amount`、`rows[].yield_lyr`、`rows[].min_3y`、`rows[].min_5y`、`rows[].min_10y`、`rows[].avg_3y`、`rows[].avg_5y`、`rows[].avg_10y`、`rows[].floor_yield`、`rows[].bonus_min_5y`、`rows[].pe_ttm`、`rows[].pe_dppr`、`rows[].roe_dppr_min_5y`、`rows[].roe_dppr_ttm`、`rows[].dppr_ttm`、`rows[].rank` | 例：`cli.call("income.rating_rows", top_n=20, grade='strong', industry='industry.S48', min_yield=0.04, gates=True)`
-| `income.diagnose` | 收息诊断（原生批量：评分逐项解释+静态下限复原+榜内位置） | 指标 | L0 | `symbols:array` — A 股代码数组（原生批量，一次 eval 按票计价；也接受单码带后缀写法） · `include_history:bool?` — 默认 false 只回评分/档位/flags/榜内 rank；true 才逐票带分红史+方案（批量不要开） | MAP · 批量诊断（items[] 逐票评分解释/下限复原/榜内位置） | 量级界 `items[].score.total`、`items[].bond_yield_10y` |
-| `income.calendar_events` | 分红日历（窗口查全市场分红事件） | 原始数据 | L0 | `cal_from:string?` — YYYY-MM-DD，缺省当月 1 日 · `cal_to:string?` — YYYY-MM-DD，缺省当月末 · `cal_codes:array?` — 可选代码过滤 | MAP · 分红日历（events 事件行 + stocks 指标 enrich） | — |
-| `income.decomp` | 收益拆解（≤10 票批量：总收益=价格+股息贡献） | 指标 | L0 | `symbols:array` — A 股代码数组，≤10（超出截断并标 truncated） · `years:int?` — 持有年限 3/5/10，默认 10 | MAP · 批量拆解（items[] 逐票收益归因） | 量级界 `items[].total_return`、`items[].dividend_return`、`items[].price_return`、`items[].cagr_total`、`items[].cagr_price`、`items[].cagr_dividend`、`items[].span_years`、`items[].years`、`items[].close_start`、`items[].close_end` |
+| `income.rating_rows` | 全市场收息排行（四维评分+档位+股息分排序） | 指标 | L0 | `top_n:int?` — 返回条数，默认 20，上限 100 · `grade:string?` — 收息档位过滤（空=全部） · `industry:string?` — 行业：industry.SXX / SXX / 申万一级中文名 · `min_yield:float?` — TTM 股息率下限（小数 0.04=4%） · `gates:bool?` — 资格门开关，默认 true | MAP · 收息榜信封（data.rows 为 CompatDataFrame；COLD_CACHE 时 ok=false + meta.cache=miss） | 量级界 `rows[].yield_ttm`、`rows[].score.total`、`rows[].dividend_score`、`rows[].payout`、`universe`、`rows[].pe_pct_5y`、`rows[].yield_pct_3y`、`rows[].mv`、`rows[].amount`、`rows[].yield_lyr`、`rows[].min_3y`、`rows[].min_5y`、`rows[].min_10y`、`rows[].avg_3y`、`rows[].avg_5y`、`rows[].avg_10y`、`rows[].floor_yield`、`rows[].bonus_min_5y`、`rows[].pe_ttm`、`rows[].pe_dppr`、`rows[].roe_dppr_min_5y`、`rows[].roe_dppr_ttm`、`rows[].dppr_ttm`、`rows[].rank` | 例：`cli.call("income.rating_rows", top_n=20, grade='strong', industry='industry.S48', min_yield=0.04, gates=True)`
+| `income.diagnose` | 收息诊断（原生批量：评分逐项解释+静态下限复原+榜内位置） | 指标 | L0 | `symbols:array` — A 股代码数组（原生批量，一次 eval 按票计价；也接受单码带后缀写法） · `include_history:bool?` — 默认 false 只回评分/档位/flags/榜内 rank；true 才逐票带分红史+方案（批量不要开） | MAP · 批量诊断信封（data.items 为 CompatDataFrame；逐票嵌套对象保持原生） | 量级界 `items[].score.total`、`items[].bond_yield_10y` |
+| `income.calendar_events` | 分红日历（窗口查全市场分红事件） | 原始数据 | L0 | `cal_from:string?` — YYYY-MM-DD，缺省当月 1 日 · `cal_to:string?` — YYYY-MM-DD，缺省当月末 · `cal_codes:array?` — 可选代码过滤 | MAP · 分红日历信封（data.events 为 CompatDataFrame；data.stocks 保持 dict） | — |
+| `income.decomp` | 收益拆解（≤10 票批量：总收益=价格+股息贡献） | 指标 | L0 | `symbols:array` — A 股代码数组，≤10（超出截断并标 truncated） · `years:int?` — 持有年限 3/5/10，默认 10 | MAP · 批量拆解信封（data.items 为 CompatDataFrame；monthly/yearly 保持 list） | 量级界 `items[].total_return`、`items[].dividend_return`、`items[].price_return`、`items[].cagr_total`、`items[].cagr_price`、`items[].cagr_dividend`、`items[].span_years`、`items[].years`、`items[].close_start`、`items[].close_end` |
 | `income.decomp_one` | 收益拆解（单票） | 指标 | L0 | `sym:string` · `years:int?` — 3/5/10，默认 10 | MAP · 单票拆解包（成功 19 键 / 失败 ok+schema+code+years+reason） | 量级界 `close_start`、`close_end`、`price_return`、`dividend_return`、`total_return`、`cagr_total`、`cagr_price`、`cagr_dividend`、`span_years`、`years`、`monthly[].close_nr`、`monthly[].close_hfq`、`monthly[].yield_ttm`、`monthly[].cum_price`、`monthly[].cum_total` | 例：`cli.call("income.decomp_one", sym='600900', years=10)`
 | `income.dividend_score` | 股息分 = 0.6×TTM 股息率 + 0.4×近 3 年最低（缺项重归一，双缺 nil） | 指标 | L1 | `v:object` — 指标字段行（$FIELD 键或 memo 紧凑行） | float · 小数排序分（非股息率，勿当收益率表述） | — |
 | `income.gate` | 资格门五条（连续分红/流动性≥5000万/可交易/支付率(0,1]/近5年扣非ROE>0） | 指标 | L1 | `v:object` | MAP · 各门布尔 + pass（缺失不拦：缺数据 ≠ 危险） | — |

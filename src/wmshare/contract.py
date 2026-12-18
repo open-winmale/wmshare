@@ -6,6 +6,9 @@
     DataFrame。列表遍历/拼接/整体相等/直接 json.dumps 不做伪装，迁移到
     ``.to_dict("records")`` / ``.iloc`` / wire 序列化。
   - 行表/信封路径识别的公共名单（MCP/export/CLI 共享，避免各自写死）。
+  - ``SURFACES`` 公开面路径级契约 + 共享信封构造器（``build``）：同一语义面的
+    friendly 门面与生成层门面（``cli.indices.trend`` 等）走同一构造函数，
+    返回形态由构造保证一致，不再各写一份重排逻辑。
 
 本模块只依赖标准库与延迟导入的 pandas/numpy（pandas 是可选依赖）。
 """
@@ -13,7 +16,7 @@ from __future__ import annotations
 
 import numbers
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Callable
 
 # 公开信封/组合面里常见的“行表”键。消费层（MCP 截断、export 解包）共享此名单，
 # 避免 data.rows / data.items / data.series 等只在一处被识别。
@@ -30,16 +33,360 @@ class SurfaceContract:
     kind: str                      # envelope | map | table | legacy
     row_paths: tuple[str, ...] = ()  # 以点分隔的行表路径（含嵌套）
     passthrough_non_map: bool = False
+    # 信封构造器（envelope/map 可选）：raw wire 值 → 目标信封/MAP。同一语义面的
+    # friendly 与生成层门面共用同一构造函数（单一来源），形态由构造保证一致。
+    build: Callable[[Any], Any] | None = None
 
 
-# 已知路径级契约：优先覆盖已有信封/嵌套行表；生成层旧 raw 面保持 legacy
-# （不强制改类型），由测试按契约核对。后续新面必须在此登记（见 test_contract）。
+# ---------------------------------------------------------------------------
+# 共享信封构造器（friendly 门面与生成层门面同源；纯值变换，不触 client）。
+# 约定：非 MAP 输入 → 统一失败信封；行表先转 CompatDataFrame 再入信封
+# （finalize_surface 声明路径上的二次转换对 DF 是无害跳过）。
+# ---------------------------------------------------------------------------
+
+def _mk_envelope(ok: bool, data: Any, as_of: str = "", **meta: Any) -> dict[str, Any]:
+    """2.0 组合面统一信封（与 ``api._envelope`` 同一形状，契约层单一事实）。"""
+    if not ok:
+        return {"ok": False, "as_of": str(as_of or ""), "data": {}, "meta": meta}
+    return {"ok": True, "as_of": str(as_of or ""), "data": data, "meta": meta}
+
+
+def sort_rows_by_date(rows: Any, key: str = "date", *,
+                      desc: bool = False) -> Any:
+    """序列方向标准化（2.0）：按日期键稳定排序，缺省升序（旧→新）。
+
+    上游 store 窗口/查询返回新→旧（cursor.ds 顺序），透传给用户是全局
+    footgun；时间序列行表统一在此翻转。非行数组原样；``desc=True`` 供
+    事件流（「最新在前」语义）。
+    """
+    if isinstance(rows, list) and rows and isinstance(rows[0], dict):
+        return sorted(rows, key=lambda r: str(r.get(key) or ""), reverse=desc)
+    return rows
+
+
+def build_income_rating(value: Any) -> Any:
+    """收息排行 → 信封 ``{ok, as_of, data:{rows,...}, meta}``。
+
+    friendly ``dividend.rating`` 与生成层 ``income.rating_rows`` 共用。
+    COLD_CACHE（榜单 cron 未就绪）→ 显式 ``ok=False`` miss，绝不静默给空榜、
+    也不现场重算全市场评分。
+    """
+    if not isinstance(value, dict):
+        return _mk_envelope(False, {}, note="上游返回非 MAP")
+    if value.get("error") == "COLD_CACHE":
+        return _mk_envelope(False, {}, as_of=str(value.get("asof") or ""),
+                            cache="miss", error="COLD_CACHE",
+                            message=value.get("message"), note=value.get("note"))
+    res = dict(value)
+    if isinstance(res.get("rows"), list):
+        res["rows"] = to_output_frame(res["rows"])
+    return _mk_envelope(
+        bool(res.get("ok")), res,
+        as_of=str(res.get("asof") or ""),
+        universe=res.get("universe"), after_filter=res.get("after_filter"),
+        missing_slices=res.get("missing_slices"),
+        floor_degraded=res.get("floor_degraded"),
+        filters=res.get("filters"), note=res.get("note"))
+
+
+def build_income_rating_all(value: Any) -> Any:
+    """全量收息排行 → 原生 MAP（不套信封），``asof``→``as_of`` 归一。
+
+    friendly ``dividend.rating_all`` 与生成层 ``income.rating_all`` 共用；
+    行表 ``rows`` 由 finalize_surface 按声明路径转 CompatDataFrame。
+    """
+    if not isinstance(value, dict):
+        return value
+    res = dict(value)
+    if "asof" in res:
+        # canonical-only 别名政策（etf rank asof→as_of 同款，Changed 登记）：
+        # 收息榜两姊妹面键制统一为蛇形 as_of。
+        res["as_of"] = res.pop("asof")
+    return res
+
+
+def build_income_diagnose(value: Any) -> Any:
+    """收息诊断 → 信封 ``{ok, as_of, data:{items,...}, meta}``。
+
+    诊断为收息质量模型的计算快照、无单一数据截止日，信封 ``as_of`` 恒为
+    空串（不填调用时刻冒充数据日）。
+    """
+    if not isinstance(value, dict):
+        return _mk_envelope(False, {}, note="上游返回非 MAP")
+    res = dict(value)
+    if isinstance(res.get("items"), list):
+        res["items"] = to_output_frame(res["items"])
+    return _mk_envelope(
+        bool(res.get("ok")), res,
+        count=res.get("count"), include_history=res.get("include_history"),
+        note=res.get("note"))
+
+
+def build_income_calendar(value: Any) -> Any:
+    """分红日历 → 信封 ``{ok, as_of, data:{events,stocks,...}, meta}``。
+
+    ``as_of``=窗口内最新公告日（日历是「已披露预案/实施」事件集合，公告日
+    即数据截止的真实锚）；events 空则诚实留空，不填调用时刻。
+    """
+    if not isinstance(value, dict):
+        return _mk_envelope(False, {}, note="上游返回非 MAP")
+    events = value.get("events") if isinstance(value.get("events"), list) else []
+    anns = [str(e.get("announce_date") or "") for e in (events or [])
+            if isinstance(e, dict) and e.get("announce_date")]
+    res = dict(value)
+    if isinstance(res.get("events"), list):
+        res["events"] = to_output_frame(res["events"])
+    return _mk_envelope(
+        bool(res.get("ok")), res,
+        as_of=max(anns) if anns else "",
+        count=res.get("count"), schema=res.get("schema"), note=res.get("note"))
+
+
+def build_income_decomp(value: Any) -> Any:
+    """N 年持有收益拆解 → 信封 ``{ok, as_of, data:{items,...}, meta}``。
+
+    ``as_of``=各票拆解窗口的最末日（收益拆解 K 线样本的真实截止）；全失败
+    留空。
+    """
+    if not isinstance(value, dict):
+        return _mk_envelope(False, {}, note="上游返回非 MAP")
+    items = value.get("items") if isinstance(value.get("items"), list) else []
+    ends = [str(i.get("end_date") or "") for i in (items or [])
+            if isinstance(i, dict) and i.get("end_date")]
+    res = dict(value)
+    if isinstance(res.get("items"), list):
+        res["items"] = to_output_frame(res["items"])
+    return _mk_envelope(
+        bool(res.get("ok")), res,
+        as_of=max(ends) if ends else "",
+        years=res.get("years"), count=res.get("count"),
+        mode=res.get("mode"), truncated=res.get("truncated"),
+        note=res.get("note"))
+
+
+def build_index_valuation(value: Any) -> Any:
+    """宽基估值时序 → 信封 ``{ok, as_of, data:{series,...}, meta}``。
+
+    friendly ``index.valuation`` 与生成层 ``indices.valuation`` 共用；上游扁平
+    ``{ok, series[]}``（series 新→旧），此处按 ``d`` 升序翻转、``as_of``=最新
+    采样点日期（上游无 asof 键时由行推导）。
+    """
+    if not isinstance(value, dict):
+        return _mk_envelope(False, {}, note="上游返回非 MAP")
+    res = dict(value)
+    ok = bool(res.get("ok", True))
+    series = res.get("series")
+    asof = str(res.get("asof") or "")
+    if isinstance(series, list) and series and isinstance(series[0], dict):
+        series = sort_rows_by_date(series, key="d")
+        asof = str(series[-1].get("d") or asof)
+    elif not isinstance(series, list):
+        series = []
+    if not ok:
+        return _mk_envelope(False, {}, as_of=asof)
+    # 信封内行表恒为 DataFrame（空序列也给空 DF，不再泄漏 list）
+    res["series"] = to_output_frame(series)
+    return _mk_envelope(True, res, as_of=asof)
+
+
+def build_index_trend(value: Any, window: str = "") -> Any:
+    """指数估值趋势 → 信封 ``{ok, as_of, data:{points,med,pct,...}, meta}``。
+
+    friendly ``index.trend`` 与生成层 ``indices.trend`` 共用。raw ``base``/
+    ``med`` 是点阵 ``list[list]``（服务端**新→旧**），此处重排为 date/pe/pb[/
+    dy] 命名列行表并由 finalize 按声明路径转 CompatDataFrame（升序旧→新出口）。
+    分位按窗口取档（3y→p3/5y→p5/10y→p10——服务端 ``p`` 恒为 5 年分位，直接
+    读 ``p`` 会把 3 年窗口静默当 5 年用）；分位双缺时本地按 rank0/(n-1) 补算
+    并标 ``pct_source="client"``，窗口盖不住显式 ``win_trunc``，绝不拿短窗口
+    冒充长窗口。取档窗口以 ``window`` 入参（调用方请求，friendly 已校验归一）
+    为准，缺省回退 raw 回显——线上服务端回显可能停在默认档（实测桩形
+    ``window:"5y"`` 而请求 3y），按回显取档会把 3 年窗口静默当 5 年用。
+    """
+    if not isinstance(value, dict):
+        # 预热缓存未命中：显式降级（ok=False + meta.cache="miss"），不静默给错值
+        return _mk_envelope(False, {}, as_of="", cache="miss", pct_source="client")
+    raw = value
+    w = str(window or raw.get("window") or "5y").lower()
+    if w not in ("3y", "5y", "10y"):
+        w = "5y"
+    base = raw.get("base") or []
+    pts: list[dict[str, Any]] = []
+    for p in base:
+        if not isinstance(p, (list, tuple)) or len(p) < 3:
+            continue
+        row: dict[str, Any] = {"date": str(p[0])[:10], "pe": p[1], "pb": p[2]}
+        # 2026-12-05 v2：第 4 列 dy（股息率TTM 小数；0 合法=成分当期无分红）。
+        # v1 期缓存行无此列，len 守卫兼容（过渡期 dy 缺列→None）。
+        if len(p) > 3:
+            row["dy"] = p[3]
+        pts.append(row)
+    server_pct = raw.get("pct") or {}
+    # 服务端 base 是「新→旧」：当前值就是 pts[0]。
+    # 这里曾经写成 reversed(pts)，取到的是**最旧点**，把 2020 年的分位当今天用。
+    last_pe = next((p["pe"] for p in pts
+                    if isinstance(p.get("pe"), (int, float)) and p["pe"] > 0), None)
+    last_pb = next((p["pb"] for p in pts
+                    if isinstance(p.get("pb"), (int, float)) and p["pb"] > 0), None)
+    # dy 当期值：与 pe/pb 不同，**不做 >0 过滤**——0（成分当期无分红）是合法读数，
+    # None 才是缺失（v1 缓存缺列/断供）；最新点缺失与否用 dy_missing 区分。
+    last_dy = next((p["dy"] for p in pts
+                    if isinstance(p.get("dy"), (int, float))), None)
+
+    def _pct(cur: float | None, vals: list[float]) -> float | None:
+        """本地分位（服务端未部署 pct 时的兜底）：rank0/(n-1)，并列取中点。"""
+        if cur is None or len(vals) < 60:
+            return None
+        ordered = sorted(vals)
+        lo = sum(1 for v in ordered if v < cur)
+        eq = sum(1 for v in ordered if v == cur)
+        if eq <= 0 or len(ordered) < 2:
+            return None
+        return (lo + lo + eq - 1) / 2 / (len(ordered) - 1)
+
+    def _cut(asof: str, years: int) -> str:
+        """窗口下界：asof 回退 years 年（与前端 cutoffIso 同口径）。"""
+        head = str(asof)[:4]
+        if len(str(asof)) < 10 or not head.isdigit():
+            return ""
+        return f"{int(head) - years}{str(asof)[4:10]}"
+
+    def _win(col: str, years: int) -> tuple[float | None, int, bool]:
+        """按窗口取样本：返回 (最新点分位, 样本数, 是否因序列过短而截断)。
+
+        序列盖不住窗口时返回 (None, n, True)——**不拿短窗口冒充长窗口**，
+        与 XS 侧 ``indices.pct_window`` 的 trunc→nil 语义一致。
+        """
+        cur = last_pb if col == "pb" else last_pe
+        cut = _cut(str(raw.get("asof") or ""), years)
+        rows = [p for p in pts if p["date"] >= cut] if cut else list(pts)
+        vals = [p[col] for p in rows
+                if isinstance(p.get(col), (int, float)) and p[col] > 0]
+        earliest = min((p["date"] for p in pts if p["date"]), default="")
+        trunc = bool(cut) and earliest > cut
+        return (None if trunc else _pct(cur, vals)), len(vals), trunc
+
+    # 服务端的 ``pct.<col>.p`` **恒为 5 年分位**（pct_bundle 里 "p": w5["p"]），
+    # 与入参 window 无关。直接读 p 会让 trend(k, "3y") 静默返回 5 年分位
+    # （实测 hs300：p=0.7671 而 p3=0.6119，差 15.5 个百分点）。因此按窗口取档：
+    # 3y→p3、5y→p5、10y→p10。
+    _field = {"3y": "p3", "5y": "p5", "10y": "p10"}
+    _trunc = {"10y": "trunc10"}
+
+    def _pick(col: str) -> float | None:
+        """按 window 取该档分位；该档截断或缺失时返回 None。"""
+        node = server_pct.get(col)
+        if not isinstance(node, dict):
+            return None
+        if node.get(_trunc.get(w, "")):
+            return None
+        val = node.get(_field[w])
+        return val if isinstance(val, (int, float)) else None
+
+    pe_pct = _pick("pe")
+    pb_pct = _pick("pb")
+    # 实际生效窗口：拿到分位才等于入参 window（截断时为 None）
+    eff_win = w if (pe_pct is not None or pb_pct is not None) else None
+    # 分位为 None 的两种原因必须可区分，否则调用方无法判断「窗口不够」还是
+    # 「该主体当前无 PE」：整体法下行业近期整体亏损时 ΣNPTS_TTM ≤ 0，价格侧指标
+    # 返回 nil（实测 industry.S11 最新 PE=None 但 PB 有值），此时无 PE 分位是正常
+    # 结果，不是数据缺失。注意判断的是**最新点** pts[0]，而 last_pe 取的是「最近的
+    # 正值点」（供本地分位兜底用），二者不能混用。
+    head = pts[0] if pts else {}
+    pe_missing = not (isinstance(head.get("pe"), (int, float)) and head["pe"] > 0)
+    pb_missing = not (isinstance(head.get("pb"), (int, float)) and head["pb"] > 0)
+    # dy 最新点缺失判定：0 是合法值不算缺失；None（v1 缺列/断供）才算。
+    dy_missing = not isinstance(head.get("dy"), (int, float))
+    source = "server"
+    win_n = int(raw.get("win_n") or 0)
+    win_trunc = bool(raw.get("win_trunc", False))
+    if pe_pct is None and pb_pct is None:
+        # 旧服务端没有 pct/窗口：本地按同一口径补算，并如实标记截断
+        years = int(w[:-1]) if w[:-1].isdigit() else 5
+        pe_pct, pe_n, pe_trunc = _win("pe", years)
+        pb_pct, pb_n, pb_trunc = _win("pb", years)
+        win_n, win_trunc, source = max(pe_n, pb_n), (pe_trunc or pb_trunc), "client"
+        eff_win = None if win_trunc else w
+    # 2.0 契约：points/med 统一升序（旧→新）输出——服务端 base 是新→旧
+    # （cursor.ds 顺序），1.x 直接透传是全局方向 footgun。分位计算内部仍按
+    # 降序进行（head=pts[0] 是最新点），只在出口翻转，两套语义不再混淆。
+    pts_asc = list(reversed(pts))
+    med = raw.get("med") or []
+    if isinstance(med, list) and med and isinstance(med[0], (list, tuple)):
+        med = list(reversed(med))
+        med_rows = [{"date": str(m[0])[:10], "pe_med": m[1]}
+                    for m in med if isinstance(m, (list, tuple)) and len(m) >= 2]
+    elif isinstance(med, list):
+        med_rows = med
+    else:
+        med_rows = med
+    # dy 分位只走服务端路径（pct.dy，0 值参与是服务端 min_v=-1e-9 语义）；
+    # 本地兜底路径（source=client，旧服务端无 pct）不给 dy_pct——诚实 None，
+    # 避免客户端再实现一套「0 参与」分位口径造成双源漂移。
+    dy_pct = _pick("dy")
+    _data: dict[str, Any] = {"ok": bool(raw.get("ok", False)),
+                             "key": str(raw.get("key") or ""),
+                             "density": str(raw.get("density") or "weekly"),
+                             "n": len(pts), "points": pts_asc,
+                             "pe_pct": pe_pct, "pb_pct": pb_pct, "dy_pct": dy_pct,
+                             "pe_pct_window": eff_win,
+                             "pe_missing": pe_missing, "pb_missing": pb_missing,
+                             "dy_missing": dy_missing,
+                             "dy": last_dy,
+                             "med": med_rows,
+                             "pct": server_pct,
+                             "window": str(raw.get("window") or w),
+                             "win_start": str(raw.get("win_start") or ""),
+                             "win_n": win_n,
+                             "win_trunc": win_trunc}
+    _cv = raw.get("cache_v")
+    if isinstance(_cv, int):
+        # 缓存版本（2=v2 含 dy 腿；1=v2 未预热回退 v1 旧缓存，dy 系列为空）。
+        # 服务端 2026-12-05 起提供；旧服务端缺省不出现。
+        _data["cache_v"] = _cv
+    return _mk_envelope(
+        bool(raw.get("ok", True)),
+        _data,
+        as_of=str(raw.get("asof") or ""),
+        pct_source=source, dv_has_history=bool(raw.get("dv_has_history", False)))
+
+
+# 已知路径级契约：friendly / composite / generated 公开面全量登记——同一语义面
+# 两条入口共用同一 build（单一来源）；table/legacy 是如实声明（不改运行时形状）。
+# 后续新面必须在此登记：tests/test_contract_closure 反查四生成 namespace 全覆盖，
+# test_return_shape_contract 反查 friendly 信封/组合面（见各测试 docstring）。
 SURFACES: dict[str, SurfaceContract] = {
-    "dividend.rating": SurfaceContract("envelope", ("data.rows",)),
-    "dividend.rating_all": SurfaceContract("map", ("rows",)),
-    "dividend.calendar": SurfaceContract("envelope", ("data.events",)),
-    "dividend.diagnose": SurfaceContract("envelope", ("data.items",)),
-    "dividend.decomp": SurfaceContract("envelope", ("data.items",)),
+    # ---- 收息（friendly dividend.* 与生成层 income.* 同源同形）----
+    "dividend.rating": SurfaceContract("envelope", ("data.rows",), build=build_income_rating),
+    "income.rating_rows": SurfaceContract("envelope", ("data.rows",), build=build_income_rating),
+    "dividend.rating_all": SurfaceContract("map", ("rows",), build=build_income_rating_all),
+    "income.rating_all": SurfaceContract("map", ("rows",), build=build_income_rating_all),
+    "dividend.calendar": SurfaceContract("envelope", ("data.events",), build=build_income_calendar),
+    "income.calendar_events": SurfaceContract("envelope", ("data.events",), build=build_income_calendar),
+    "dividend.diagnose": SurfaceContract("envelope", ("data.items",), build=build_income_diagnose),
+    "income.diagnose": SurfaceContract("envelope", ("data.items",), build=build_income_diagnose),
+    "dividend.decomp": SurfaceContract("envelope", ("data.items",), build=build_income_decomp),
+    "income.decomp": SurfaceContract("envelope", ("data.items",), build=build_income_decomp),
+    # 单票拆解原生 MAP（friendly dividend.decomp_one 同为直通，不套信封）
+    "income.decomp_one": SurfaceContract("legacy"),
+    "income.gate": SurfaceContract("map"),
+    "income.score": SurfaceContract("map"),
+    "income.score_explain": SurfaceContract("map"),
+    "income.floor_explain": SurfaceContract("map"),
+    "income.dividend_score": SurfaceContract("legacy"),   # float 标量
+    "income.grade_of": SurfaceContract("legacy"),         # string 档位
+    "income.diag_fields": SurfaceContract("table"),       # ARR·字段名（1 列 DF 现状）
+    # ---- 指数（friendly index.* 与生成层 indices.* 同源同形）----
+    "index.members_history": SurfaceContract("envelope", ("data",)),
+    "indices.members_daily": SurfaceContract("envelope", ("data",)),
+    "index.valuation": SurfaceContract("envelope", ("data.series",), build=build_index_valuation),
+    "indices.valuation": SurfaceContract("envelope", ("data.series",), build=build_index_valuation),
+    "index.trend": SurfaceContract("envelope", ("data.points", "data.med"), build=build_index_trend),
+    "indices.trend": SurfaceContract("envelope", ("data.points", "data.med"), build=build_index_trend),
+    "indices.keys": SurfaceContract("table"),             # ARR·指数键（1 列 DF 现状）
+    "indices.members": SurfaceContract("table"),
+    "indices.weights": SurfaceContract("table"),
+    "indices.universe_keys": SurfaceContract("map"),
+    # ---- ETF / 宏观 / 估值 / 板块 / 大宗（2.0 信封组合面）----
     "etf.card": SurfaceContract("envelope", ("data.div", "data.portfolio.holdings")),
     "etf.nav": SurfaceContract("envelope", ("data.series",)),
     "etf.share": SurfaceContract("envelope", ("data.series",)),
@@ -49,9 +396,6 @@ SURFACES: dict[str, SurfaceContract] = {
     "etf.premium": SurfaceContract("envelope", ("data.series",)),
     "etf.asset": SurfaceContract("envelope", ("data.series",)),
     "etf.rank": SurfaceContract("envelope"),
-    "index.members_history": SurfaceContract("envelope", ("data",)),
-    "index.valuation": SurfaceContract("envelope", ("data.series",)),
-    "index.trend": SurfaceContract("envelope", ("data.points", "data.med")),
     "macro.query": SurfaceContract("envelope", ("data.series",)),
     "valuation.daily_basic": SurfaceContract("envelope", ("data",)),
     "valuation.daily_basic_multi": SurfaceContract("envelope", ("data",)),
@@ -59,8 +403,56 @@ SURFACES: dict[str, SurfaceContract] = {
     "valuation.hist_stats": SurfaceContract("envelope", ("data.series",)),
     "board.highlow": SurfaceContract("envelope", ("data.rows",)),
     "workout.board": SurfaceContract("envelope", ("data.deals",)),
+    # ---- 分红提取（bonus.*：行表已由 _out 转 DF；标量/布尔/表达式如实 legacy）----
+    "bonus.query_list": SurfaceContract("table"),
+    "bonus.query_valid": SurfaceContract("table"),
+    "bonus.query_last": SurfaceContract("map"),
+    "bonus.query_at_sas": SurfaceContract("map"),
+    "bonus.snapshot": SurfaceContract("map"),
+    "bonus.snapshot_yield_ttm": SurfaceContract("legacy"),   # float
+    "bonus.snapshot_payout_ttm": SurfaceContract("legacy"),  # float
+    "bonus.dps_rpt": SurfaceContract("legacy"),              # float
+    "bonus.dps_rpt_asof": SurfaceContract("legacy"),         # float
+    "bonus.query_dps_window": SurfaceContract("legacy"),     # float
+    "bonus.query_total_window": SurfaceContract("legacy"),   # float
+    "bonus.query_count_window": SurfaceContract("legacy"),   # int
+    "bonus.index_field_load": SurfaceContract("map"),
+    "bonus.index_field_load_analysis": SurfaceContract("map"),
+    "bonus.index_fields_basic": SurfaceContract("table"),    # ARR·字段名
+    "bonus.index_fields_analysis": SurfaceContract("table"), # ARR·字段名
+    "bonus.index_yield_bin_expr": SurfaceContract("legacy"), # where 表达式串
+    # ---- 报表提取（rptdom.*：行表/单票 MAP 如实登记）----
+    "rptdom.statement": SurfaceContract("table"),
+    "rptdom.statement_compare": SurfaceContract("table"),
+    "rptdom.statement_tree": SurfaceContract("table"),
+    "rptdom.statement_years": SurfaceContract("table"),      # ARR·年份（1 列 DF 现状）
+    "rptdom.statement_periods": SurfaceContract("table"),    # ARR·期档串（1 列 DF 现状）
+    "rptdom.ops_index": SurfaceContract("table"),
+    "rptdom.ops": SurfaceContract("map", ("rows",)),
+    "rptdom.coverage": SurfaceContract("map", ("domains",)),
+    "rptdom.statement_audit": SurfaceContract("map"),
+    "rptdom.note_index": SurfaceContract("map"),
+    "rptdom.notes_for": SurfaceContract("map"),
+    "rptdom.note_stmt_values": SurfaceContract("map"),
+    # ---- 退出保留（§3.5 遗留直通语义，COMPATIBILITY 登记）----
     "screener.query": SurfaceContract("legacy", passthrough_non_map=True),
 }
+
+# bonus 布尔筛选 / where 表达式族（单票布尔判定与引擎表达式，均非行表/信封）：
+# 机械展开登记，kind=legacy（不改型）；新成员加入时同步本表与 catalog。
+for _screen in ("screen_active", "screen_has_dividend", "screen_high_yield",
+                "screen_ample_payout", "screen_danger_payout", "screen_quality",
+                "screen_stable_yield", "screen_improving_yield", "screen_trend_ok",
+                "screen_declining_yield", "screen_undervalued_yield"):
+    SURFACES[f"bonus.{_screen}"] = SurfaceContract("legacy")
+for _where in ("index_where_active", "index_where_no_dividend",
+               "index_where_has_dividend", "index_where_high_yield",
+               "index_where_high_yield_5", "index_where_ample_payout",
+               "index_where_danger_payout", "index_where_quality",
+               "index_where_stable", "index_where_improving",
+               "index_where_declining", "index_where_trend_up",
+               "index_where_undervalued"):
+    SURFACES[f"bonus.{_where}"] = SurfaceContract("legacy")
 
 
 def surface_contract(surface: str) -> SurfaceContract | None:
@@ -92,9 +484,13 @@ def _set_path(obj: Any, path: str, value: Any) -> None:
     cur[parts[-1]] = value
 
 
-def finalize_surface(surface: str, value: Any, *, raw: bool = False) -> Any:
+def finalize_surface(surface: str, value: Any, *, raw: bool = False,
+                     **build_kwargs: Any) -> Any:
     """按公开面契约做路径级收口（不改变 legacy 面的既有类型）。
 
+    - ``build``：登记了共享构造器的面先构造（friendly 与生成层入口同源），
+      再走下方通用归一；``build_kwargs`` 转发给构造器（如 trend 的调用方
+      请求窗口——服务端回显可能停在默认档，取档必须以请求为准）。
     - ``envelope``：非 dict → 失败信封；``ok=False`` → ``data={}``；
       声明的行表路径上 list → CompatDataFrame（空 list → 空 DF）。
     - ``map``：只转换声明路径上的行表。
@@ -105,6 +501,8 @@ def finalize_surface(surface: str, value: Any, *, raw: bool = False) -> Any:
     contract = surface_contract(surface)
     if contract is None or contract.kind not in ("envelope", "map"):
         return value
+    if contract.build is not None:
+        value = contract.build(value, **build_kwargs)
     if contract.kind == "envelope":
         if not isinstance(value, dict):
             if contract.passthrough_non_map:

@@ -6996,314 +6996,260 @@
                 "desc": "是否可用"
               },
               {
-                "name": "source",
-                "type": "string",
-                "unit": null,
-                "desc": "数据源（memo:m_income_rating:v1）"
-              },
-              {
-                "name": "asof",
-                "type": "string",
-                "unit": null,
-                "desc": "榜单数据日（上游原键）"
-              },
-              {
                 "name": "as_of",
                 "type": "string",
                 "unit": null,
-                "desc": "榜单数据日（2.0 信封级）"
+                "desc": "榜单数据日（上游 asof 键在 data 内）"
               },
               {
-                "name": "universe",
-                "type": "int",
-                "unit": null,
-                "desc": "全市场参与评分数"
-              },
-              {
-                "name": "after_filter",
-                "type": "int",
-                "unit": null,
-                "desc": "过滤后行数"
-              },
-              {
-                "name": "missing_slices",
-                "type": "array",
-                "unit": null,
-                "desc": "缺失片号（物化未跑全的片）"
-              },
-              {
-                "name": "floor_degraded",
-                "type": "bool",
-                "unit": null,
-                "desc": "下限是否降级档"
-              },
-              {
-                "name": "bond_yield_10y",
-                "type": "float",
-                "unit": null,
-                "desc": "十年国债参照收益率（小数）"
-              },
-              {
-                "name": "filters",
+                "name": "data",
                 "type": "object",
                 "unit": null,
-                "desc": "生效过滤条件（gates/grade/industry/min_yield/top_n）"
-              },
-              {
-                "name": "rows",
-                "type": "array",
-                "unit": null,
-                "desc": "榜单行（股息分降序；过资格门块在前）",
+                "desc": "榜单载荷（rows 为 CompatDataFrame，旧 rows[i] 行访问兼容）",
                 "fields": [
                   {
-                    "name": "rank",
+                    "name": "source",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "数据源（memo:m_income_rating:v1）"
+                  },
+                  {
+                    "name": "asof",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "榜单数据日（上游原键）"
+                  },
+                  {
+                    "name": "universe",
                     "type": "int",
                     "unit": null,
-                    "desc": "榜内名次"
+                    "desc": "全市场参与评分数"
                   },
                   {
-                    "name": "symbol",
-                    "type": "string",
+                    "name": "after_filter",
+                    "type": "int",
                     "unit": null,
-                    "desc": "证券代码"
+                    "desc": "过滤后行数"
                   },
                   {
-                    "name": "name",
-                    "type": "string",
+                    "name": "missing_slices",
+                    "type": "array",
                     "unit": null,
-                    "desc": "证券简称"
+                    "desc": "缺失片号（物化未跑全的片）"
                   },
                   {
-                    "name": "industry",
-                    "type": "string",
-                    "unit": null,
-                    "desc": "行业键（industry.SXX 申万一级）"
-                  },
-                  {
-                    "name": "yield_ttm",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "TTM 股息率（小数）"
-                  },
-                  {
-                    "name": "yield_lyr",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "LYR 股息率（小数）"
-                  },
-                  {
-                    "name": "yield_pct_3y",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "TTM 股息率 3 年分位（0~1）"
-                  },
-                  {
-                    "name": "min_3y",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "近 3 年最低股息率（小数）"
-                  },
-                  {
-                    "name": "min_5y",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "近 5 年最低股息率（小数）"
-                  },
-                  {
-                    "name": "min_10y",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "近 10 年最低股息率（小数）"
-                  },
-                  {
-                    "name": "avg_3y",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "近 3 年均值（小数）"
-                  },
-                  {
-                    "name": "avg_5y",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "近 5 年均值（小数）"
-                  },
-                  {
-                    "name": "avg_10y",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "近 10 年均值（小数）"
-                  },
-                  {
-                    "name": "trend_3y",
-                    "type": "string",
-                    "unit": null,
-                    "desc": "3 年趋势 up/down/shrinking"
-                  },
-                  {
-                    "name": "dividend_trend_3y",
-                    "type": "string",
-                    "unit": null,
-                    "desc": "3 年分红趋势"
-                  },
-                  {
-                    "name": "payout",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "派息率（小数）"
-                  },
-                  {
-                    "name": "pe_ttm",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "市盈率 TTM（倍）"
-                  },
-                  {
-                    "name": "mv",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "总市值（元）"
-                  },
-                  {
-                    "name": "floor_yield",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "静态收益下限（小数）"
-                  },
-                  {
-                    "name": "amount",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "成交额（元）"
-                  },
-                  {
-                    "name": "roe_dppr_min_5y",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "近 5 年最低扣非 ROE（小数）"
-                  },
-                  {
-                    "name": "dppr_ttm",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "扣非净利润 TTM（元）"
-                  },
-                  {
-                    "name": "pe_dppr",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "扣非市盈率（倍）"
-                  },
-                  {
-                    "name": "pe_pct_5y",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "扣非 PE 5 年分位（0~1）"
-                  },
-                  {
-                    "name": "bonus_min_5y",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "近 5 年最低股息率（小数，下限腿输入）"
-                  },
-                  {
-                    "name": "roe_dppr_ttm",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "扣非 ROE TTM（小数）"
-                  },
-                  {
-                    "name": "score",
-                    "type": "object",
-                    "unit": null,
-                    "desc": "四维评分（total/grade/dimensions/max/flags）",
-                    "fields": [
-                      {
-                        "name": "total",
-                        "type": "int",
-                        "unit": null,
-                        "desc": "总分（0~100）"
-                      },
-                      {
-                        "name": "grade",
-                        "type": "string",
-                        "unit": null,
-                        "desc": "档位 strong/good/watch/avoid"
-                      },
-                      {
-                        "name": "dimensions",
-                        "type": "object",
-                        "unit": null,
-                        "desc": "四维得分（yield/continuity/stability/growth）"
-                      },
-                      {
-                        "name": "max",
-                        "type": "object",
-                        "unit": null,
-                        "desc": "四维满分（30/25/25/20）"
-                      },
-                      {
-                        "name": "flags",
-                        "type": "array",
-                        "unit": null,
-                        "desc": "硬修正标记（payout_danger 等）"
-                      }
-                    ]
-                  },
-                  {
-                    "name": "dividend_score",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "股息排序分（0.6×TTM+0.4×近3年最低；非收益率）"
-                  },
-                  {
-                    "name": "gate_pass",
+                    "name": "floor_degraded",
                     "type": "bool",
                     "unit": null,
-                    "desc": "资格门是否全过"
+                    "desc": "下限是否降级档"
                   },
                   {
-                    "name": "gate",
+                    "name": "bond_yield_10y",
+                    "type": "float",
+                    "unit": null,
+                    "desc": "十年国债参照收益率（小数）"
+                  },
+                  {
+                    "name": "filters",
                     "type": "object",
                     "unit": null,
-                    "desc": "五门明细（continuity/liquidity/tradable/payout_safe/profit_continuous/pass）"
+                    "desc": "生效过滤条件（gates/grade/industry/min_yield/top_n）"
+                  },
+                  {
+                    "name": "rows",
+                    "type": "array",
+                    "unit": null,
+                    "desc": "榜单行（股息分降序；过资格门块在前）",
+                    "fields": [
+                      {
+                        "name": "rank",
+                        "type": "int",
+                        "unit": null,
+                        "desc": "榜内名次"
+                      },
+                      {
+                        "name": "symbol",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "证券代码"
+                      },
+                      {
+                        "name": "name",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "证券简称"
+                      },
+                      {
+                        "name": "industry",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "行业键（industry.SXX 申万一级）"
+                      },
+                      {
+                        "name": "yield_ttm",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "TTM 股息率（小数）"
+                      },
+                      {
+                        "name": "yield_lyr",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "LYR 股息率（小数）"
+                      },
+                      {
+                        "name": "yield_pct_3y",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "TTM 股息率 3 年分位（0~1）"
+                      },
+                      {
+                        "name": "min_3y",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "近 3 年最低股息率（小数）"
+                      },
+                      {
+                        "name": "min_5y",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "近 5 年最低股息率（小数）"
+                      },
+                      {
+                        "name": "min_10y",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "近 10 年最低股息率（小数）"
+                      },
+                      {
+                        "name": "avg_3y",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "近 3 年均值（小数）"
+                      },
+                      {
+                        "name": "avg_5y",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "近 5 年均值（小数）"
+                      },
+                      {
+                        "name": "avg_10y",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "近 10 年均值（小数）"
+                      },
+                      {
+                        "name": "trend_3y",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "3 年趋势 up/down/shrinking"
+                      },
+                      {
+                        "name": "dividend_trend_3y",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "3 年分红趋势"
+                      },
+                      {
+                        "name": "payout",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "派息率（小数）"
+                      },
+                      {
+                        "name": "pe_ttm",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "市盈率 TTM（倍）"
+                      },
+                      {
+                        "name": "mv",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "总市值（元）"
+                      },
+                      {
+                        "name": "floor_yield",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "静态收益下限（小数）"
+                      },
+                      {
+                        "name": "amount",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "成交额（元）"
+                      },
+                      {
+                        "name": "roe_dppr_min_5y",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "近 5 年最低扣非 ROE（小数）"
+                      },
+                      {
+                        "name": "dppr_ttm",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "扣非净利润 TTM（元）"
+                      },
+                      {
+                        "name": "pe_dppr",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "扣非市盈率（倍）"
+                      },
+                      {
+                        "name": "pe_pct_5y",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "扣非 PE 5 年分位（0~1）"
+                      },
+                      {
+                        "name": "bonus_min_5y",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "近 5 年最低股息率（小数，下限腿输入）"
+                      },
+                      {
+                        "name": "roe_dppr_ttm",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "扣非 ROE TTM（小数）"
+                      },
+                      {
+                        "name": "score",
+                        "type": "object",
+                        "unit": null,
+                        "desc": "四维评分（total/grade/dimensions/max/flags）"
+                      },
+                      {
+                        "name": "dividend_score",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "股息排序分（0.6×TTM+0.4×近3年最低；非收益率）"
+                      },
+                      {
+                        "name": "gate_pass",
+                        "type": "bool",
+                        "unit": null,
+                        "desc": "资格门是否全过"
+                      },
+                      {
+                        "name": "gate",
+                        "type": "object",
+                        "unit": null,
+                        "desc": "五门明细（continuity/liquidity/tradable/payout_safe/profit_continuous/pass）"
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "name": "facets_industries",
+                "name": "meta",
                 "type": "object",
                 "unit": null,
-                "desc": "行业计数（industry 键→家数）"
-              },
-              {
-                "name": "facets_grades",
-                "type": "object",
-                "unit": null,
-                "desc": "档位计数（过门+当前行业口径）"
-              },
-              {
-                "name": "note",
-                "type": "string",
-                "unit": null,
-                "desc": "口径说明"
-              },
-              {
-                "name": "error",
-                "type": "string",
-                "unit": null,
-                "desc": "错误码（COLD_CACHE 时）"
-              },
-              {
-                "name": "message",
-                "type": "string",
-                "unit": null,
-                "desc": "错误说明"
-              },
-              {
-                "name": "hint",
-                "type": "string",
-                "unit": null,
-                "desc": "处置提示"
+                "desc": "universe/after_filter/missing_slices/floor_degraded/filters/note；COLD_CACHE 时 ok=false、data={}、meta.cache=miss 与 error/message/hint"
               }
             ]
           },
@@ -7812,16 +7758,10 @@
                 "desc": "数据源（memo:m_income_rating:v1）"
               },
               {
-                "name": "asof",
-                "type": "string",
-                "unit": null,
-                "desc": "榜单数据日（上游原键）"
-              },
-              {
                 "name": "as_of",
                 "type": "string",
                 "unit": null,
-                "desc": "榜单数据日（2.0 信封级）"
+                "desc": "榜单数据日（上游 asof 键归一；rows 为 CompatDataFrame，旧整行访问兼容）"
               },
               {
                 "name": "universe",
@@ -8587,78 +8527,86 @@
                 "desc": "是否成功"
               },
               {
-                "name": "schema",
+                "name": "as_of",
                 "type": "string",
                 "unit": null,
-                "desc": "版本标识（income-calendar/v1）"
+                "desc": "窗口内最新公告日（公告日即数据截止锚；events 空则留空）"
               },
               {
-                "name": "from",
-                "type": "string",
+                "name": "data",
+                "type": "object",
                 "unit": null,
-                "desc": "窗口起"
-              },
-              {
-                "name": "to",
-                "type": "string",
-                "unit": null,
-                "desc": "窗口止"
-              },
-              {
-                "name": "count",
-                "type": "int",
-                "unit": null,
-                "desc": "事件数"
-              },
-              {
-                "name": "events",
-                "type": "array",
-                "unit": null,
-                "desc": "事件行（含公告/登记/除息/到账四日期，ex_date 升序；其余清洗层原键透传）",
+                "desc": "日历载荷（events 为 CompatDataFrame；stocks enrich 保持 dict）",
                 "fields": [
                   {
-                    "name": "stock_code",
+                    "name": "schema",
                     "type": "string",
                     "unit": null,
-                    "desc": "股票代码"
+                    "desc": "版本标识（income-calendar/v1）"
                   },
                   {
-                    "name": "ex_date",
+                    "name": "from",
                     "type": "string",
                     "unit": null,
-                    "desc": "除息日"
+                    "desc": "窗口起"
                   },
                   {
-                    "name": "announce_date",
+                    "name": "to",
                     "type": "string",
                     "unit": null,
-                    "desc": "公告日"
+                    "desc": "窗口止"
                   },
                   {
-                    "name": "record_date",
-                    "type": "string",
+                    "name": "count",
+                    "type": "int",
                     "unit": null,
-                    "desc": "股权登记日"
+                    "desc": "事件数"
                   },
                   {
-                    "name": "pay_date",
-                    "type": "string",
+                    "name": "events",
+                    "type": "array",
                     "unit": null,
-                    "desc": "到账日"
+                    "desc": "事件行（含公告/登记/除息/到账四日期，ex_date 升序；其余清洗层原键透传）",
+                    "fields": [
+                      {
+                        "name": "stock_code",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "股票代码"
+                      },
+                      {
+                        "name": "ex_date",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "除息日"
+                      },
+                      {
+                        "name": "announce_date",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "公告日"
+                      },
+                      {
+                        "name": "record_date",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "股权登记日"
+                      },
+                      {
+                        "name": "pay_date",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "到账日"
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "name": "stocks",
+                "name": "meta",
                 "type": "object",
                 "unit": null,
-                "desc": "指标 enrich（代码→ name/yield/mv 组）"
-              },
-              {
-                "name": "note",
-                "type": "string",
-                "unit": null,
-                "desc": "口径说明"
+                "desc": "count/schema/note"
               }
             ]
           },
@@ -8760,58 +8708,22 @@
                 "desc": "是否至少一票成功"
               },
               {
-                "name": "schema",
+                "name": "as_of",
                 "type": "string",
                 "unit": null,
-                "desc": "版本标识（income-decomp/v1）"
+                "desc": "各票拆解窗口最末日（K 线样本真实截止）；全失败留空"
               },
               {
-                "name": "years",
-                "type": "int",
+                "name": "data",
+                "type": "object",
                 "unit": null,
-                "desc": "持有年限"
-              },
-              {
-                "name": "count",
-                "type": "int",
-                "unit": null,
-                "desc": "票数"
-              },
-              {
-                "name": "truncated",
-                "type": "bool",
-                "unit": null,
-                "desc": "是否截断（>10 票）"
-              },
-              {
-                "name": "mode",
-                "type": "string",
-                "unit": null,
-                "desc": "single/batch"
-              },
-              {
-                "name": "items",
-                "type": "array",
-                "unit": null,
-                "desc": "逐票拆解行",
+                "desc": "拆解载荷（items 为 CompatDataFrame；逐票 monthly/yearly 保持 list）",
                 "fields": [
-                  {
-                    "name": "ok",
-                    "type": "bool",
-                    "unit": null,
-                    "desc": "是否成功"
-                  },
                   {
                     "name": "schema",
                     "type": "string",
                     "unit": null,
-                    "desc": "版本标识"
-                  },
-                  {
-                    "name": "code",
-                    "type": "string",
-                    "unit": null,
-                    "desc": "证券代码"
+                    "desc": "版本标识（income-decomp/v1）"
                   },
                   {
                     "name": "years",
@@ -8820,154 +8732,152 @@
                     "desc": "持有年限"
                   },
                   {
-                    "name": "reason",
+                    "name": "count",
+                    "type": "int",
+                    "unit": null,
+                    "desc": "票数"
+                  },
+                  {
+                    "name": "truncated",
+                    "type": "bool",
+                    "unit": null,
+                    "desc": "是否截断（>10 票）"
+                  },
+                  {
+                    "name": "mode",
                     "type": "string",
                     "unit": null,
-                    "desc": "失败原因（K 线覆盖不足）"
+                    "desc": "single/batch"
                   },
                   {
-                    "name": "total_return",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "总收益（hfq，含分红再投；小数）"
-                  },
-                  {
-                    "name": "price_return",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "价格收益（nr；小数）"
-                  },
-                  {
-                    "name": "dividend_return",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "股息贡献（差值口径；小数）"
-                  },
-                  {
-                    "name": "close_start",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "期初收盘价（nr，元）"
-                  },
-                  {
-                    "name": "close_end",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "期末收盘价（nr，元）"
-                  },
-                  {
-                    "name": "span_years",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "实际跨度（年）"
-                  },
-                  {
-                    "name": "cagr_total",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "总收益年化"
-                  },
-                  {
-                    "name": "cagr_price",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "价格收益年化"
-                  },
-                  {
-                    "name": "cagr_dividend",
-                    "type": "float",
-                    "unit": null,
-                    "desc": "股息贡献年化"
-                  },
-                  {
-                    "name": "monthly",
+                    "name": "items",
                     "type": "array",
                     "unit": null,
-                    "desc": "月末累计序列（close_nr/close_hfq/yield_ttm）",
+                    "desc": "逐票拆解行",
                     "fields": [
                       {
-                        "name": "date",
+                        "name": "ok",
+                        "type": "bool",
+                        "unit": null,
+                        "desc": "是否成功"
+                      },
+                      {
+                        "name": "schema",
                         "type": "string",
                         "unit": null,
-                        "desc": "月末日期"
+                        "desc": "版本标识"
                       },
                       {
-                        "name": "close_nr",
-                        "type": "float",
-                        "unit": null,
-                        "desc": "不复权收盘价（元）"
-                      },
-                      {
-                        "name": "close_hfq",
-                        "type": "float",
-                        "unit": null,
-                        "desc": "后复权收盘价（元）"
-                      },
-                      {
-                        "name": "yield_ttm",
-                        "type": "float",
-                        "unit": null,
-                        "desc": "TTM 股息率（小数）"
-                      },
-                      {
-                        "name": "cum_price",
-                        "type": "float",
-                        "unit": null,
-                        "desc": "累计价格收益（小数）"
-                      },
-                      {
-                        "name": "cum_total",
-                        "type": "float",
-                        "unit": null,
-                        "desc": "累计总收益（小数）"
-                      }
-                    ]
-                  },
-                  {
-                    "name": "yearly",
-                    "type": "array",
-                    "unit": null,
-                    "desc": "逐年表",
-                    "fields": [
-                      {
-                        "name": "year",
+                        "name": "code",
                         "type": "string",
                         "unit": null,
-                        "desc": "年份"
+                        "desc": "证券代码"
                       },
                       {
-                        "name": "price_pct",
-                        "type": "float",
+                        "name": "years",
+                        "type": "int",
                         "unit": null,
-                        "desc": "价格收益（小数）"
+                        "desc": "持有年限"
                       },
                       {
-                        "name": "div_pct",
-                        "type": "float",
+                        "name": "reason",
+                        "type": "string",
                         "unit": null,
-                        "desc": "股息贡献（小数）"
+                        "desc": "失败原因（K 线覆盖不足）"
                       },
                       {
-                        "name": "total_pct",
+                        "name": "start_date",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "拆解窗口起始日"
+                      },
+                      {
+                        "name": "end_date",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "拆解窗口最末日（信封 as_of=各票此键最大值）"
+                      },
+                      {
+                        "name": "total_return",
                         "type": "float",
                         "unit": null,
-                        "desc": "总收益（小数）"
+                        "desc": "总收益（hfq，含分红再投；小数）"
+                      },
+                      {
+                        "name": "price_return",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "价格收益（nr；小数）"
+                      },
+                      {
+                        "name": "dividend_return",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "股息贡献（差值口径；小数）"
+                      },
+                      {
+                        "name": "close_start",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "期初收盘价（nr，元）"
+                      },
+                      {
+                        "name": "close_end",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "期末收盘价（nr，元）"
+                      },
+                      {
+                        "name": "span_years",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "实际跨度（年）"
+                      },
+                      {
+                        "name": "cagr_total",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "总收益年化"
+                      },
+                      {
+                        "name": "cagr_price",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "价格收益年化"
+                      },
+                      {
+                        "name": "cagr_dividend",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "股息贡献年化"
+                      },
+                      {
+                        "name": "monthly",
+                        "type": "array",
+                        "unit": null,
+                        "desc": "月末累计序列（close_nr/close_hfq/yield_ttm）"
+                      },
+                      {
+                        "name": "yearly",
+                        "type": "array",
+                        "unit": null,
+                        "desc": "逐年表"
+                      },
+                      {
+                        "name": "attribution",
+                        "type": "object",
+                        "unit": null,
+                        "desc": "EPS×PE 归因"
                       }
                     ]
-                  },
-                  {
-                    "name": "attribution",
-                    "type": "object",
-                    "unit": null,
-                    "desc": "EPS×PE 归因"
                   }
                 ]
               },
               {
-                "name": "note",
-                "type": "string",
+                "name": "meta",
+                "type": "object",
                 "unit": null,
-                "desc": "口径说明"
+                "desc": "years/count/mode/truncated/note"
               }
             ]
           },
@@ -37757,106 +37667,184 @@
                 "desc": "是否命中趋势缓存"
               },
               {
-                "name": "key",
-                "type": "string",
-                "unit": null,
-                "desc": "指数键"
-              },
-              {
-                "name": "asof",
-                "type": "string",
-                "unit": null,
-                "desc": "数据截止日（上游原键）"
-              },
-              {
                 "name": "as_of",
                 "type": "string",
                 "unit": null,
-                "desc": "数据截止日（门面信封级）"
+                "desc": "数据截止日（缓存序列 asof）"
               },
               {
-                "name": "density",
-                "type": "string",
-                "unit": null,
-                "desc": "采样密度（weekly）"
-              },
-              {
-                "name": "cache_v",
-                "type": "int",
-                "unit": null,
-                "desc": "缓存版本（2=v2 含 dy 腿；1=回退 v1 旧缓存 dy 空；未命中不出现）"
-              },
-              {
-                "name": "n",
-                "type": "int",
-                "unit": null,
-                "desc": "样本点数"
-              },
-              {
-                "name": "base",
-                "type": "array",
-                "unit": null,
-                "desc": "整体法估值序列（[date,pe,pb,dy] 点，新→旧；dy=股息率TTM 小数 0 合法，v1 期缓存无第 4 列）"
-              },
-              {
-                "name": "med",
-                "type": "array",
-                "unit": null,
-                "desc": "中位数序列（[date,med] 点，新→旧）"
-              },
-              {
-                "name": "window",
-                "type": "string",
-                "unit": null,
-                "desc": "分位窗口（3y/5y/10y）"
-              },
-              {
-                "name": "win_start",
-                "type": "string",
-                "unit": null,
-                "desc": "窗口起点日"
-              },
-              {
-                "name": "win_n",
-                "type": "int",
-                "unit": null,
-                "desc": "窗口内点数"
-              },
-              {
-                "name": "win_trunc",
-                "type": "bool",
-                "unit": null,
-                "desc": "窗口是否不足整段（历史不足时 true）"
-              },
-              {
-                "name": "pct",
+                "name": "data",
                 "type": "object",
                 "unit": null,
-                "desc": "分位结果（键=指标 pe/pb/pe_med/dy，值为 p/win_start/win_n/win_trunc 组；dy 分位 0 值参与，高分位=股息吸引力高）"
+                "desc": "趋势载荷",
+                "fields": [
+                  {
+                    "name": "ok",
+                    "type": "bool",
+                    "unit": null,
+                    "desc": "是否命中趋势预热缓存（false=n=0 显式空态，不冒充数据）"
+                  },
+                  {
+                    "name": "key",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "指数键"
+                  },
+                  {
+                    "name": "density",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "采样密度（weekly）"
+                  },
+                  {
+                    "name": "n",
+                    "type": "int",
+                    "unit": null,
+                    "desc": "样本点数"
+                  },
+                  {
+                    "name": "points",
+                    "type": "array",
+                    "unit": null,
+                    "desc": "周频估值点 DataFrame（date/pe/pb[/dy]；SDK 升序旧→新，最新点用 .iloc[-1]）",
+                    "fields": [
+                      {
+                        "name": "date",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "周截止日"
+                      },
+                      {
+                        "name": "pe",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "整体法 PE（倍；nil=行业整体亏损无 PE，见 pe_missing）"
+                      },
+                      {
+                        "name": "pb",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "整体法 PB（倍）"
+                      },
+                      {
+                        "name": "dy",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "股息率TTM（小数 0 合法，报告期 LTM 口径见 boundary；v1 期缓存缺列→缺失）"
+                      }
+                    ]
+                  },
+                  {
+                    "name": "med",
+                    "type": "array",
+                    "unit": null,
+                    "desc": "月频 PE 中位数 DataFrame（date/pe_med）",
+                    "fields": [
+                      {
+                        "name": "date",
+                        "type": "string",
+                        "unit": null,
+                        "desc": "月截止日"
+                      },
+                      {
+                        "name": "pe_med",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "正 PE 月度中位数（倍）"
+                      }
+                    ]
+                  },
+                  {
+                    "name": "pe_pct",
+                    "type": "float",
+                    "unit": null,
+                    "desc": "最新点 PE 历史分位（0~1 按 window 取档；None=窗口盖不住或该主体无 PE，用 pe_pct_window/pe_missing 区分）"
+                  },
+                  {
+                    "name": "pb_pct",
+                    "type": "float",
+                    "unit": null,
+                    "desc": "最新点 PB 历史分位（0~1）"
+                  },
+                  {
+                    "name": "dy_pct",
+                    "type": "float",
+                    "unit": null,
+                    "desc": "最新点股息率历史分位（0~1，0 值参与；仅服务端分位路径，pct_source=client 时为 None）"
+                  },
+                  {
+                    "name": "pe_pct_window",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "分位实际生效窗口（正常=入参 window；截断/无分位为 null）"
+                  },
+                  {
+                    "name": "pe_missing",
+                    "type": "bool",
+                    "unit": null,
+                    "desc": "最新点本身无 PE（行业整体亏损≠窗口不足）"
+                  },
+                  {
+                    "name": "pb_missing",
+                    "type": "bool",
+                    "unit": null,
+                    "desc": "最新点本身无 PB"
+                  },
+                  {
+                    "name": "dy_missing",
+                    "type": "bool",
+                    "unit": null,
+                    "desc": "最新点本身无 dy（0 合法不算缺失；v1 缓存缺列→true）"
+                  },
+                  {
+                    "name": "dy",
+                    "type": "float",
+                    "unit": null,
+                    "desc": "股息率TTM 当期值（小数，报告期 LTM 口径；0=成分当期无分红）"
+                  },
+                  {
+                    "name": "pct",
+                    "type": "object",
+                    "unit": null,
+                    "desc": "分位结果束（键=pe/pb/pe_med/dy，值含 p/p3/p5/p10/trunc10；p 恒为 5 年分位，SDK 按 window 取档）"
+                  },
+                  {
+                    "name": "window",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "分位窗口（3y/5y/10y）"
+                  },
+                  {
+                    "name": "win_start",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "窗口起点日"
+                  },
+                  {
+                    "name": "win_n",
+                    "type": "int",
+                    "unit": null,
+                    "desc": "窗口内点数"
+                  },
+                  {
+                    "name": "win_trunc",
+                    "type": "bool",
+                    "unit": null,
+                    "desc": "缓存序列盖不住所选窗口（相关分位 None，不拿短窗口冒充长窗口）"
+                  },
+                  {
+                    "name": "cache_v",
+                    "type": "int",
+                    "unit": null,
+                    "desc": "缓存版本（2=v2 含 dy 腿；1=回退 v1 旧缓存 dy 空）"
+                  }
+                ]
               },
               {
-                "name": "pct_p",
-                "type": "float",
+                "name": "meta",
+                "type": "object",
                 "unit": null,
-                "desc": "当前分位（0~1，window 选档回显 pe 分位）"
-              },
-              {
-                "name": "pct_method",
-                "type": "string",
-                "unit": null,
-                "desc": "分位方法说明"
-              },
-              {
-                "name": "dy",
-                "type": "float",
-                "unit": null,
-                "desc": "股息率TTM 当期值（小数，**报告期 LTM 口径**，见 boundary；0=成分当期无分红；v2 缓存键起有）"
-              },
-              {
-                "name": "dv_has_history",
-                "type": "bool",
-                "unit": null,
-                "desc": "股息率是否有历史序列（dy 有效点 ≥30）"
+                "desc": "pct_source（server/client 本地补算）/ dv_has_history（股息率历史是否就绪）"
               }
             ]
           },

@@ -176,6 +176,7 @@ def test_daily_basic_coverage_top_level_as_of():
 
 
 # ---------------------------------------------------------------- 完整性扫描
+from wmshare.api._generated import NAMESPACES as _GEN_NAMESPACES  # noqa: E402
 from wmshare.contract import SURFACES  # noqa: E402
 
 _ETF_VIEWS = {"etf.card", "etf.nav", "etf.share", "etf.div", "etf.portfolio",
@@ -185,7 +186,11 @@ _ETF_VIEWS = {"etf.card", "etf.nav", "etf.share", "etf.div", "etf.portfolio",
 def _public_methods():
     ids = ({(ns, m) for ns, m in
             ((ns, m) for _, ns, m, _, _ in FRIENDLY_INDEX)}
-           | {(ns, m) for ns, names in COMPOSITE_METHODS.items() for m in names})
+           | {(ns, m) for ns, names in COMPOSITE_METHODS.items() for m in names}
+           # 生成层类型化门面同属公开面（cli.indices.trend 等属性直达）：
+           # 契约登记覆盖 friendly/composite/生成层三入口
+           | {(ns, m) for ns, cls in _GEN_NAMESPACES.items()
+              for m in dir(cls) if not m.startswith("_")})
     return sorted(ids)
 
 
@@ -212,3 +217,21 @@ def test_envelope_method_surface_is_registered():
     public = {f"{ns}.{method}" for ns, method in _public_methods()}
     orphan = registered - _ETF_VIEWS - public
     assert not orphan, f"契约登记了不存在的公开面：{sorted(orphan)}"
+
+
+def test_generated_legacy_namespaces_fully_registered():
+    """生成层旧 raw 面四 namespace（indices/income/bonus/rptdom）契约登记 100%。
+
+    收敛政策（COMPATIBILITY §4）：生成层与 friendly 同语义面共用同一 build
+    （形态一致），行表/标量/布尔面如实登记 table/legacy。新加目录函数落在
+    这四个 namespace 而不登记 → 本测试红（同类问题闭环的入闸口）。
+    """
+    cat = load()
+    for dom_id in sorted(cat.domains):
+        for fn in cat.domains[dom_id].get("functions") or []:
+            if fn.get("internal"):
+                continue
+            name = fn["name"]
+            if name.split(".", 1)[0] not in ("indices", "income", "bonus", "rptdom"):
+                continue
+            assert name in SURFACES, f"生成层面未登记契约：{name}"

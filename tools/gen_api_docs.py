@@ -1084,7 +1084,9 @@ def _shape_fields(name: str) -> list[dict]:
             "optional": bool(f.get("optional")),
             "desc": field_cn(f) or "",
         }
-        if depth < 2:
+        if depth < 3:
+            # 信封形声明（data→rows→score）比扁平形多一层，2 层会把 score.fields
+            # 这类三级嵌套从 fields.json/api_pack 挤掉（与 API.md 同源断链）。
             kids = [_row(c, depth + 1) for c in _child_fields(f)]
             if kids:
                 row["fields"] = kids

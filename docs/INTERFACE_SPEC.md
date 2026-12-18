@@ -133,7 +133,7 @@
 
 > **信封内载荷类型**：统一信封顶层恒为 dict（`ok/as_of/data/meta` 保持）；信封内**行表/长表**字段（`data`、`data.rows`、`data.series`、`data.points`、`data.deals`、`data.items`、`data.holdings` 等）统一为 `pandas.DataFrame`（`_out()`/`finalize_surface()` 收口）；`data.quotes`、评分 `score`、月度序列 `monthly`、事件/持仓明细对象等映射/结构化载荷维持 `dict`/`list[dict]`，但必须在 docstring/API 文档明示类型，不得让调用方猜。
 >
-> **DataFrame 兼容边界**：DataFrame 由 `wmshare.contract.CompatDataFrame` 承接，常用旧行访问 `rows[0]` / `rows[-1]` / `rows[0]["field"]` 继续可用，且 `isinstance(x, pandas.DataFrame)` 与 pandas API 不变；列表遍历、拼接、整体相等和直接 `json.dumps` 不伪装——迁移到 `.to_dict("records")`、`.iloc` 或 SDK/MCP/CLI 的 wire 序列化。生成层/旧接口已是 raw `list`/MAP 的面显式标 `legacy_shape`，不改型；新增信封/行表面必须在 `wmshare.contract.SURFACES` 登记路径契约，消费层（MCP/CLI/export）使用同一 `ROW_TABLE_KEYS` 解包。
+> **DataFrame 兼容边界**：DataFrame 由 `wmshare.contract.CompatDataFrame` 承接，常用旧行访问 `rows[0]` / `rows[-1]` / `rows[0]["field"]` 继续可用，且 `isinstance(x, pandas.DataFrame)` 与 pandas API 不变；列表遍历、拼接、整体相等和直接 `json.dumps` 不伪装——迁移到 `.to_dict("records")`、`.iloc` 或 SDK/MCP/CLI 的 wire 序列化。生成层与 friendly 同语义面共用 `wmshare.contract.SURFACES[].build` 构造器（friendly 与生成层两条入口形态由构造保证一致，如 `index.trend` 与 `indices.trend`）；无法兼容承接的面显式登记 `table`/`legacy`/`map`（如实声明、不改型）；新增信封/行表面必须在 `wmshare.contract.SURFACES` 登记路径契约（indices/income/bonus/rptdom 四生成 namespace 由 `test_generated_legacy_namespaces_fully_registered` 强制全覆盖），消费层（MCP/CLI/export）使用同一 `ROW_TABLE_KEYS` 解包。
 
 #### 空值、方向与 Schema 契约
 

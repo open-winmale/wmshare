@@ -42,8 +42,10 @@ HEADER = '''# -*- coding: utf-8 -*-
 
 由 tools/gen_typed_api.py 从数据目录生成；方法签名与 docstring 来自目录合同，
 运行时统一委托 ``client.call()``（参数校验、max_limit 上限、normalize_with
-规范化均在该层生效）。2.0 返回契约：行数组默认经 ``to_output_frame`` 转
-DataFrame（``_raw=True`` 透传原始行）。重新生成：
+规范化均在该层生效）。2.0 返回契约：登记面按 ``wmshare.contract.SURFACES``
+路径级契约收口（信封构造/行表转 DataFrame，与友好门面同一构造器——同一语义
+面两条入口形态一致）；行数组默认经 ``to_output_frame`` 转 DataFrame；
+``_raw=True`` 透传原始行。重新生成：
 
   python3 tools/gen_typed_api.py
 
@@ -54,10 +56,13 @@ from __future__ import annotations
 from typing import Any, NotRequired, TypedDict
 
 
-def _out(value: Any, raw: bool) -> Any:
-    """2.0 返回收口：行数组默认转 DataFrame（与友好门面同一函数）。"""
+def _out(value: Any, raw: bool, surface: str | None = None) -> Any:
+    """2.0 返回收口：登记面按 SURFACES 契约收口；行数组默认转 DataFrame。"""
     if raw:
         return value
+    if surface is not None:
+        from wmshare.contract import finalize_surface
+        value = finalize_surface(surface, value)
     from wmshare.client import to_output_frame
     return to_output_frame(value)
 '''
@@ -183,13 +188,13 @@ def render_method(cat: Catalog, fn: dict) -> list[str]:
         head = f'        return _out(self._client.call("{name}"'
         if fixed:
             head += ", " + ", ".join(f"{p['name']}={p['name']}" for p in fixed)
-        lines.append(head + ", _raw=_raw), _raw)")
+        lines.append(head + f', _raw=_raw), _raw, surface="{name}")')
     else:
         lines.append(f"        kw: dict[str, Any] = {{{fixed_kw}}}")
         for p in opt:
             lines.append(f"        if {p['name']} is not None:")
             lines.append(f'            kw["{p["name"]}"] = {p["name"]}')
-        lines.append(f'        return _out(self._client.call("{name}", **kw, _raw=_raw), _raw)')
+        lines.append(f'        return _out(self._client.call("{name}", **kw, _raw=_raw), _raw, surface="{name}")')
     return lines
 
 

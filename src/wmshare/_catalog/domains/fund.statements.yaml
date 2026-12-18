@@ -1,5 +1,5 @@
 id: fund.statements
-version: 1.10.1
+version: 1.11.0
 cn: 财务报表
 kind: raw
 category: fundamentals
@@ -325,6 +325,7 @@ functions:
           - {name: columns, type: array, cn: '列目录 {key, cn, unit}——unit 是声明族键（吨/元），值已换算进该族'}
           - name: rows
             type: array
+            runtime: dataframe
             cn: '行：列目录 key 取值 + 溯源字段；null=未披露或未过单位门，诚实空'
             items:
               kind: object
@@ -379,6 +380,7 @@ functions:
           - {name: period, type: string, cn: '该股各域最新可用档 SAS 键（如 2026:Q2/2025；空串=无数据——卡级期次锚）'}
           - name: domains
             type: array
+            runtime: dataframe
             cn: 逐域覆盖行（序=域目录序，26 域全量）
             items:
               kind: map

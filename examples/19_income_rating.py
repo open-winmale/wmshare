@@ -25,7 +25,9 @@ def main(cli: Any = None) -> None:
     if not env.get("ok"):
         print("  COLD_CACHE：收息榜 cron 未就绪（16:50/19:40 物化），稍后重试")
         return
-    for row in env["data"]["rows"]:
+    # data.rows 是 CompatDataFrame（2.0 信封行表）：for 遍历会产出列名，
+    # 行迭代走 .to_dict("records")（GUIDE §DataFrame 迁移口径）
+    for row in env["data"]["rows"].to_dict("records"):
         sc = row["score"]
         print(f"  #{row['rank']} {row['symbol']} {row['name']}  "
               f"TTM息率={row['yield_ttm']:.2%}  档位={sc['grade']}({sc['total']}分)  "
@@ -33,7 +35,7 @@ def main(cli: Any = None) -> None:
               f"flags={sc['flags'] or '—'}")
 
     print("== 2. 研判：批量收息诊断（一次调用，勿逐票循环） ==")
-    picks = [r["symbol"] for r in env["data"]["rows"][:3]]
+    picks = [r["symbol"] for r in env["data"]["rows"].head(3).to_dict("records")]
     diag = _safe(cli.dividend.diagnose, picks)
     if diag is None:
         return
