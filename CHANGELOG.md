@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
-## [4.48.0] - 2026-12-18
+## [4.48.1] - 2026-12-18
 
 ### Added
 
@@ -38,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 修正指数分位实际使用 3 年而 `data.window` 返回上游陈旧 5 年回显的矛盾。
 - 修正港股财报金额在目录与文档中被同时描述为“披露原币”和“统一折算人民币”的冲突；
   当前明确为平台报告币种，不伪造原币金额或折算日期。
+- 同步重新生成 `llms-full.txt`，补齐本次财报金额基准和指数质量/窗口契约说明，
+  修复发布工作流中的生成文档漂移门禁。
 
 ## [4.47.0] - 2026-12-18
 
