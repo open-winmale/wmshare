@@ -614,7 +614,20 @@ functions:
     layer: L0
     params:
       - {name: idx, type: any, required: true, desc: '服务端索引键（动态解析、无稳定字面量；推荐经 cli.screener 门面免传）'}
-    returns: {desc: MAP · 涨跌统计}
+    returns:
+      desc: MAP · 涨跌统计
+      shape:
+        kind: object
+        cn: 全市场涨跌全景
+        fields:
+          - {name: total, type: int, cn: 参与统计的证券数}
+          - {name: up_pct, type: float64, cn: 上涨占比（小数）}
+          - {name: down_pct, type: float64, cn: 下跌占比（小数）}
+          - {name: flat_pct, type: float64, cn: 平盘占比（小数）}
+          - {name: median_pct, type: float64, cn: 全市场涨跌幅中位数（小数）}
+          - {name: up, type: int, cn: 上涨家数, optional: true}
+          - {name: down, type: int, cn: 下跌家数, optional: true}
+          - {name: flat, type: int, cn: 平盘家数, optional: true}
     example: 'kline.index_breadth_summary(LatestIndexKey())'
   - name: kline.index_top_movers
     cn: 涨跌榜

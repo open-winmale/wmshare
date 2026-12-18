@@ -242,6 +242,7 @@ functions:
           - {name: has_business, type: bool, cn: 是否有分部业务}
           - {name: report_sas, type: int, cn: 最新报告期 SAS 键}
           - {name: goods_sas, type: int, cn: 商品维报告期 SAS 键}
+          - {name: has_overview, type: bool, cn: 是否有 overview 总览段（部分报告期无）}
     example: 'segments.coverage("600519")'
   - name: segments.list_sas
     when_to_use:

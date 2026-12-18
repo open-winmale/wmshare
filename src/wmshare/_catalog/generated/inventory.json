@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "913a299d",
+ "upstream_rev": "7858db74",
  "domains": {
   "bank": {
    "entry": "sys/bank/init.xs",
@@ -11112,15 +11112,15 @@
    "params": [
     {
      "name": "sym",
-     "type": "string"
+     "type": "any"
     },
     {
      "name": "scale",
-     "type": "int"
+     "type": "any"
     },
     {
      "name": "limit",
-     "type": "int"
+     "type": "any"
     }
    ]
   },

@@ -2480,6 +2480,54 @@
               "type": "string",
               "optional": true,
               "desc": "公告日期"
+            },
+            {
+              "name": "security_code",
+              "type": "string",
+              "optional": true,
+              "desc": "证券代码"
+            },
+            {
+              "name": "security_name",
+              "type": "string",
+              "optional": true,
+              "desc": "证券简称"
+            },
+            {
+              "name": "trade_date",
+              "type": "string",
+              "optional": true,
+              "desc": "成交日期 YYYY-MM-DD"
+            },
+            {
+              "name": "close_price",
+              "type": "float64",
+              "optional": true,
+              "desc": "当日收盘价（元）"
+            },
+            {
+              "name": "price_low",
+              "type": "float64",
+              "optional": true,
+              "desc": "成交价下限（元）"
+            },
+            {
+              "name": "price_high",
+              "type": "float64",
+              "optional": true,
+              "desc": "成交价上限（元）"
+            },
+            {
+              "name": "method",
+              "type": "string",
+              "optional": true,
+              "desc": "回购方式代码（如 001）"
+            },
+            {
+              "name": "ccy",
+              "type": "string",
+              "optional": true,
+              "desc": "币种（ISO）"
             }
           ]
         },
@@ -2577,6 +2625,24 @@
                 0,
                 1000000000000.0
               ]
+            },
+            {
+              "name": "market",
+              "type": "string",
+              "optional": false,
+              "desc": "市场（cn）"
+            },
+            {
+              "name": "plan_covered",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否覆盖回购计划口径"
+            },
+            {
+              "name": "exec_covered",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否覆盖回购执行口径"
             }
           ]
         },
@@ -3330,6 +3396,36 @@
                 0,
                 1000000.0
               ]
+            },
+            {
+              "name": "executive_name",
+              "type": "string",
+              "optional": true,
+              "desc": "高管姓名"
+            },
+            {
+              "name": "position",
+              "type": "string",
+              "optional": true,
+              "desc": "职务"
+            },
+            {
+              "name": "executive_relation",
+              "type": "string",
+              "optional": true,
+              "desc": "与本人关系（本人/配偶/父母…）"
+            },
+            {
+              "name": "trade_way",
+              "type": "string",
+              "optional": true,
+              "desc": "变动方式（二级市场买卖等）"
+            },
+            {
+              "name": "change_after_holdnum",
+              "type": "int",
+              "optional": true,
+              "desc": "变动后持股数（股）"
             }
           ]
         },
@@ -3366,6 +3462,36 @@
               "type": "float64",
               "optional": true,
               "desc": "交易均价(元)"
+            },
+            {
+              "name": "executive_name",
+              "type": "string",
+              "optional": true,
+              "desc": "高管姓名"
+            },
+            {
+              "name": "position",
+              "type": "string",
+              "optional": true,
+              "desc": "职务"
+            },
+            {
+              "name": "executive_relation",
+              "type": "string",
+              "optional": true,
+              "desc": "与本人关系（本人/配偶/父母…）"
+            },
+            {
+              "name": "trade_way",
+              "type": "string",
+              "optional": true,
+              "desc": "变动方式（二级市场买卖等）"
+            },
+            {
+              "name": "change_after_holdnum",
+              "type": "int",
+              "optional": true,
+              "desc": "变动后持股数（股）"
             }
           ]
         },
@@ -7438,32 +7564,32 @@
             {
               "name": "title",
               "type": "string",
-              "optional": true,
-              "desc": "标题"
-            },
-            {
-              "name": "type",
-              "type": "string",
-              "optional": true,
-              "desc": "报告类型中文"
-            },
-            {
-              "name": "notice_date",
-              "type": "string",
               "optional": false,
-              "desc": "公告日"
+              "desc": "报告标题（含公司名）"
             },
             {
               "name": "report_date",
               "type": "string",
               "optional": false,
-              "desc": "报告期"
+              "desc": "报告期 YYYY-MM-DD"
             },
             {
-              "name": "url",
+              "name": "notice_date",
               "type": "string",
-              "optional": true,
-              "desc": "链接"
+              "optional": false,
+              "desc": "公告日 YYYY-MM-DD"
+            },
+            {
+              "name": "notice_type",
+              "type": "string",
+              "optional": false,
+              "desc": "报告类型中文（年报/半年报等；原 type 键已改名）"
+            },
+            {
+              "name": "pdf_url",
+              "type": "string",
+              "optional": false,
+              "desc": "PDF 下载地址（原 url 键已改名）"
             }
           ],
           "when_to_use": [
@@ -10911,7 +11037,7 @@
             {
               "name": "page",
               "type": "integer",
-              "optional": false,
+              "optional": true,
               "desc": "片段寻址命中的页号（可选）"
             },
             {
@@ -10923,13 +11049,13 @@
             {
               "name": "error",
               "type": "string",
-              "optional": false,
+              "optional": true,
               "desc": "错误码（未就绪时）"
             },
             {
               "name": "note",
               "type": "string",
-              "optional": false,
+              "optional": true,
               "desc": "说明（未就绪时引导 read_markdown）"
             }
           ],
@@ -10977,13 +11103,13 @@
             {
               "name": "kind",
               "type": "string",
-              "optional": false,
+              "optional": true,
               "desc": "文档类型"
             },
             {
               "name": "error",
               "type": "string",
-              "optional": false,
+              "optional": true,
               "desc": "错误码（markdown_not_linked 等）"
             },
             {
@@ -10995,8 +11121,26 @@
             {
               "name": "artifacts",
               "type": "object",
-              "optional": false,
+              "optional": true,
               "desc": "产物挂接（pdf_oss/markdown cache_id）"
+            },
+            {
+              "name": "markdown",
+              "type": "object",
+              "optional": false,
+              "desc": "markdown 产物包（cache_id/lane/mda_available 等）"
+            },
+            {
+              "name": "mda",
+              "type": "string",
+              "optional": true,
+              "desc": "markdown 正文（mda_available=true 时）"
+            },
+            {
+              "name": "stock_code",
+              "type": "string",
+              "optional": true,
+              "desc": "关联证券代码（可空）"
             }
           ],
           "when_to_use": [
@@ -11063,6 +11207,12 @@
               "type": "string",
               "optional": false,
               "desc": "PDF 存储链接"
+            },
+            {
+              "name": "error",
+              "type": "string",
+              "optional": false,
+              "desc": "失败原因（status=failed 时，可空串）"
             }
           ],
           "when_to_use": [
@@ -11133,7 +11283,7 @@
             {
               "name": "text_chars",
               "type": "int",
-              "optional": false,
+              "optional": true,
               "desc": "正文字符数"
             },
             {
@@ -11278,7 +11428,7 @@
             {
               "name": "text_chars",
               "type": "int",
-              "optional": false,
+              "optional": true,
               "desc": "正文字符数"
             },
             {
@@ -14041,6 +14191,12 @@
               "type": "int",
               "optional": false,
               "desc": "商品维报告期 SAS 键"
+            },
+            {
+              "name": "has_overview",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否有 overview 总览段（部分报告期无）"
             }
           ],
           "when_to_use": [
@@ -25920,20 +26076,135 @@
               "name": "ok",
               "type": "bool",
               "optional": false,
-              "desc": "是否命中"
+              "desc": "是否成功"
+            },
+            {
+              "name": "person_id",
+              "type": "string",
+              "optional": false,
+              "desc": "经理人 id（如 buffett）"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "经理人中文名"
+            },
+            {
+              "name": "manager_name",
+              "type": "string",
+              "optional": false,
+              "desc": "经理人英文名"
+            },
+            {
+              "name": "filer_cik",
+              "type": "string",
+              "optional": false,
+              "desc": "申报机构 CIK"
+            },
+            {
+              "name": "reported_by_cik",
+              "type": "string",
+              "optional": false,
+              "desc": "代报 CIK"
+            },
+            {
+              "name": "form",
+              "type": "string",
+              "optional": false,
+              "desc": "申报表型（13F-HR 等）"
+            },
+            {
+              "name": "accession",
+              "type": "string",
+              "optional": false,
+              "desc": "本期 accession 号"
+            },
+            {
+              "name": "filing_accessions",
+              "type": "array",
+              "optional": false,
+              "desc": "关联 accession 列表"
+            },
+            {
+              "name": "notice_accession",
+              "type": "string",
+              "optional": true,
+              "desc": "NOTICE 关联号（可空）"
+            },
+            {
+              "name": "filing_date",
+              "type": "string",
+              "optional": false,
+              "desc": "EDGAR 申报日 YYYY-MM-DD"
             },
             {
               "name": "period",
               "type": "string",
+              "optional": false,
+              "desc": "报告期末 YYYY-MM-DD"
+            },
+            {
+              "name": "previous_period",
+              "type": "string",
               "optional": true,
-              "desc": "报告期"
+              "desc": "上期报告期末"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "optional": false,
+              "desc": "抓取状态（fetched 等）"
+            },
+            {
+              "name": "scope",
+              "type": "string",
+              "optional": false,
+              "desc": "账本口径说明（13(f) 多头等）"
+            },
+            {
+              "name": "position_count",
+              "type": "int",
+              "optional": false,
+              "desc": "持仓只数（个）"
+            },
+            {
+              "name": "raw_row_count",
+              "type": "int",
+              "optional": false,
+              "desc": "上游原始行数"
+            },
+            {
+              "name": "value_sum",
+              "type": "float64",
+              "optional": false,
+              "desc": "持仓总市值（value_unit 计）",
+              "unit": "美元"
+            },
+            {
+              "name": "value_unit",
+              "type": "string",
+              "optional": false,
+              "desc": "市值币种（usd）"
             },
             {
               "name": "positions",
               "type": "array",
-              "optional": true,
-              "desc": "持仓行（cusip/issuer/symbol/shares/value/weight/put_call/share_type）",
+              "optional": false,
+              "desc": "持仓明细行（13F 原始投影）",
               "fields": [
+                {
+                  "name": "issuer",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "发行人名称"
+                },
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "交易代码"
+                },
                 {
                   "name": "cusip",
                   "type": "string",
@@ -25941,54 +26212,90 @@
                   "desc": "CUSIP"
                 },
                 {
-                  "name": "issuer",
+                  "name": "share_type",
                   "type": "string",
-                  "optional": false,
-                  "desc": "发行人"
-                },
-                {
-                  "name": "symbol",
-                  "type": "string",
-                  "optional": false,
-                  "desc": "股票代码"
-                },
-                {
-                  "name": "shares",
-                  "type": "float64",
-                  "optional": false,
-                  "desc": "持股数（股）"
-                },
-                {
-                  "name": "weight",
-                  "type": "string",
-                  "optional": false,
-                  "desc": "组合权重（字符串小数）"
+                  "optional": true,
+                  "desc": "股份类别"
                 },
                 {
                   "name": "put_call",
                   "type": "string",
-                  "optional": false,
-                  "desc": "期权方向（put/call）"
+                  "optional": true,
+                  "desc": "期权方向（Put/Call，空=股票）"
                 },
                 {
-                  "name": "share_type",
+                  "name": "title_of_class",
                   "type": "string",
-                  "optional": false,
-                  "desc": "股份类型"
+                  "optional": true,
+                  "desc": "分类别"
+                },
+                {
+                  "name": "value",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "市值（千美元，EDGAR 披露口径）"
+                },
+                {
+                  "name": "shares",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "持股数"
+                },
+                {
+                  "name": "other_managers",
+                  "type": "array",
+                  "optional": true,
+                  "desc": "共同申报人编号数组"
+                },
+                {
+                  "name": "row_count",
+                  "type": "int",
+                  "optional": true,
+                  "desc": "行内计数"
+                },
+                {
+                  "name": "market",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "市场"
+                },
+                {
+                  "name": "value_raw",
+                  "type": "any",
+                  "optional": true,
+                  "desc": "市值原值"
+                },
+                {
+                  "name": "weight",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "组合权重（EDGAR 原文小数串，如 0.249514；SDK 派生）"
                 }
               ]
             },
             {
               "name": "changes",
               "type": "array",
-              "optional": true,
-              "desc": "相对上一季变动（action: new|add|trim|exit|unchanged）",
+              "optional": false,
+              "desc": "较上期变动行（SDK 派生）",
               "fields": [
                 {
                   "name": "action",
                   "type": "string",
                   "optional": false,
-                  "desc": "变动类型（new/add/trim/exit/unchanged）"
+                  "desc": "变动动作（new/add/trim/exit/unchanged）"
+                },
+                {
+                  "name": "issuer",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "发行人名称"
+                },
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "交易代码"
                 },
                 {
                   "name": "cusip",
@@ -25997,61 +26304,72 @@
                   "desc": "CUSIP"
                 },
                 {
-                  "name": "issuer",
+                  "name": "market",
                   "type": "string",
-                  "optional": false,
-                  "desc": "发行人"
+                  "optional": true,
+                  "desc": "市场"
                 },
                 {
-                  "name": "symbol",
+                  "name": "put_call",
                   "type": "string",
-                  "optional": false,
-                  "desc": "股票代码"
+                  "optional": true,
+                  "desc": "期权方向"
+                },
+                {
+                  "name": "title_of_class",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "分类别"
                 },
                 {
                   "name": "shares",
                   "type": "float64",
-                  "optional": false,
-                  "desc": "本期持股数（股）"
+                  "optional": true,
+                  "desc": "本期持股数"
+                },
+                {
+                  "name": "previous_shares",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "上期持股数"
+                },
+                {
+                  "name": "share_delta",
+                  "type": "float64",
+                  "optional": true,
+                  "desc": "持股变动"
+                },
+                {
+                  "name": "weight",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "本期权重（EDGAR 原文小数串）"
+                },
+                {
+                  "name": "previous_weight",
+                  "type": "string",
+                  "optional": true,
+                  "desc": "上期权重（EDGAR 原文小数串）"
                 }
               ]
             },
             {
               "name": "counts",
               "type": "object",
-              "optional": true,
-              "desc": "变动计数（add/new/trim/unchanged）"
+              "optional": false,
+              "desc": "变动计数（add/trim/new/unchanged）"
             },
             {
-              "name": "scope",
+              "name": "_id",
               "type": "string",
-              "optional": true,
-              "desc": "口径说明原文"
-            },
-            {
-              "name": "value_sum",
-              "type": "float64",
-              "optional": true,
-              "desc": "合计市值（申报原文单位）",
-              "unit": "美元"
-            },
-            {
-              "name": "value_unit",
-              "type": "string",
-              "optional": true,
-              "desc": "金额单位"
-            },
-            {
-              "name": "previous_period",
-              "type": "string",
-              "optional": true,
-              "desc": "上一报告期"
+              "optional": false,
+              "desc": "桶 id（person:period；内部键）"
             },
             {
               "name": "error",
               "type": "string",
               "optional": true,
-              "desc": "未命中原因"
+              "desc": "失败原因（ok=false 时）"
             }
           ]
         },
@@ -28048,6 +28366,36 @@
           "checks": [],
           "fields": [
             {
+              "name": "total",
+              "type": "int",
+              "optional": false,
+              "desc": "参与统计的证券数"
+            },
+            {
+              "name": "up_pct",
+              "type": "float64",
+              "optional": false,
+              "desc": "上涨占比（小数）"
+            },
+            {
+              "name": "down_pct",
+              "type": "float64",
+              "optional": false,
+              "desc": "下跌占比（小数）"
+            },
+            {
+              "name": "flat_pct",
+              "type": "float64",
+              "optional": false,
+              "desc": "平盘占比（小数）"
+            },
+            {
+              "name": "median_pct",
+              "type": "float64",
+              "optional": false,
+              "desc": "全市场涨跌幅中位数（小数）"
+            },
+            {
               "name": "up",
               "type": "int",
               "optional": true,
@@ -28064,18 +28412,6 @@
               "type": "int",
               "optional": true,
               "desc": "平盘家数"
-            },
-            {
-              "name": "limit_up",
-              "type": "int",
-              "optional": true,
-              "desc": "涨停"
-            },
-            {
-              "name": "limit_down",
-              "type": "int",
-              "optional": true,
-              "desc": "跌停"
             }
           ]
         },
@@ -32056,6 +32392,30 @@
               "type": "string",
               "optional": false,
               "desc": "涨跌停规则标识（主板/创业板带宽或 unbounded/delisting/no_price）"
+            },
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "证券简称"
+            },
+            {
+              "name": "board",
+              "type": "string",
+              "optional": false,
+              "desc": "上市板（含主板/创业板标识）"
+            },
+            {
+              "name": "is_st",
+              "type": "bool",
+              "optional": false,
+              "desc": "是否风险警示（ST）"
             }
           ],
           "when_to_use": [

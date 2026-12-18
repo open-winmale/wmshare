@@ -4,7 +4,7 @@
 
 ## 指标族摘要（全量指标码见 INDICATORS.md，未内联进本文件）
 
-目录声明 12 个指标族 / 82 个精选指标码；全量指标码共 3056 个。按 [INDICATORS](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/INDICATORS.md) 查码，禁止自算已有指标。
+目录声明 12 个指标族 / 94 个精选指标码；全量指标码共 3056 个。按 [INDICATORS](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/INDICATORS.md) 查码，禁止自算已有指标。
 
 - `valuation` 估值（fund.indicators）：14 个
 - `profitability` 盈利与回报（含杜邦）（fund.indicators）：9 个
@@ -17,7 +17,7 @@
 - `market_quote` 行情与风险（K线衍生）（fund.indicators）：9 个
 - `profile` 公司信息（档案直读）（fund.indicators）：5 个
 - `revenue_mix` 收入构成占比（fund.indicators）：4 个
-- `valuation_params` 估值参数（平台固定假设）（fund.indicators）：4 个
+- `valuation_params` 估值参数（WACC/CAPM 链）（fund.indicators）：16 个
 
 ## 单位与守护声明（机器可读）
 
@@ -298,7 +298,7 @@
 
 内置接口目录：**40 个数据域 · 484 个底层函数 · 3056 个指标代码**
 （上游 inventory 516 = 484 对外 + 22 个内部 helper + 10 个待收编公开面）；友好层 **263 个核心接口**（+ 24 个组合接口 = 287 个标准化接口；SDK 目录另含内部保留码，开放平台对外公开目录以 open.winmale.com 当前快照为准），
-按使用视角组织为 12 个指标组、82 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)。
+按使用视角组织为 12 个指标组、94 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
 
 | 数据类别 | 市场 | 包含什么 | 开放平台文档 |
@@ -3709,6 +3709,7 @@ cli.segments.snapshot("600519")
 | `has_business` | bool | 是否有分部业务 |
 | `report_sas` | int | 最新报告期 SAS 键 |
 | `goods_sas` | int | 商品维报告期 SAS 键 |
+| `has_overview` | bool | 是否有 overview 总览段（部分报告期无） |
 
 **示例**
 
@@ -4241,7 +4242,7 @@ cli.statements.fields(keyword="回购")
 
 ---
 
-> 指标码全量 3056 个：按数据类型分章的全量导航见 [INDICATORS.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/INDICATORS.md)（生成物）；本节为精选 82 码。
+> 指标码全量 3056 个：按数据类型分章的全量导航见 [INDICATORS.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/INDICATORS.md)（生成物）；本节为精选 94 码。
 
 #### 指标组 估值（valuation）
 价格与股本 × TTM 利润/净资产/营收/现金流：PE=市值/归母净利TTM，PB=市值/归母净资产，PEG=PE/(增速×100) 等（单位 倍（分位类为小数））
@@ -4387,15 +4388,27 @@ TTM 聚合（最近四个季度滚动求和）与单期披露值（单位 元（
 | `$OP_TR_AREA_DOMESTIC_MARGIN_LAST` | 国内毛利率 | 范围 -1…1 |
 | `$OP_TR_AREA_FOREIGN_MARGIN_LAST` | 国外毛利率 | 范围 -1…1 |
 
-#### 指标组 估值参数（平台固定假设）（valuation_params）
-CAPM：$RSE=$RF+$BETA×($RM-$RF)。三输入为平台常数非逐票值——实测 $RF=0.035 / $RM=0.1 / $BETA=0.3（5696 票全等），故 $RSE 恒 0.0545（单位 小数（0.0545 = 5.45%））
+#### 指标组 估值参数（WACC/CAPM 链）（valuation_params）
+CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WACC_KD×(1-$WACC_TAX)（2026-12-17 平台重写后口径）。CN 侧 $RF 走中债 10Y 动态、$ERP=6.5% 常量、$BETA=1.0 市场中性（逐票回归挂账）；HK/US $RF 占位 0.035（单位 小数（0.082 = 8.2%）；金额码为亿元）
 
 | 指标代码 | 中文名 | 量级守护 |
 |---|---|---|
 | `$RF` | 无风险利率 | 范围 0…0.2 |
+| `$ERP` | 股权风险溢价ERP | 范围 0…0.2 |
 | `$RM` | 市场预期回报率 | 范围 0…0.5 |
 | `$BETA` | 风险偏好（Beta） | 范围 0…5 |
 | `$RSE` | 权益资本成本 | 范围 0…1 |
+| `$WACC_WE` | WACC股权权重 | 范围 0…1 |
+| `$WACC_WD` | WACC债务权重 | 范围 0…1 |
+| `$WACC_WD_RAW` | WACC债务权重(原始) | 范围 0…1 |
+| `$WACC_KD` | WACC债务成本(税前) | 范围 0…0.3 |
+| `$WACC_TAX` | WACC边际税率 | 范围 0…1 |
+| `$WACC_IE` | WACC利息费用(财务费用明细) | 范围 0…1000000000000.0 |
+| `$WACC_INT` | WACC利息支出(亿) | 范围 0…1000000.0 |
+| `$WACC_INT_TTM` | WACC利息支出(TTM)(亿) | 范围 0…1000000.0 |
+| `$WACC_IBD` | WACC平均有息负债(亿) | 范围 0…1000000.0 |
+| `$WACC_IBD_CHG` | WACC有息负债变动(亿) | 范围 -1000000.0…1000000.0 |
+| `$WACC_DEBT_OK` | WACC债务口径可用 |  |
 
 ## 股本股东
 
@@ -5045,6 +5058,11 @@ cli.holdertrade.by_symbol("600519", limit=10, begin="2026-01-01", end="2026-03-3
 | `holder_name` | string? | — | — | 持股人名称 |
 | `change_num` | float? | — | [-1e+12, 1e+12] | 变动数量(股) |
 | `average_price` | float? | — | [0, 1e+06] | 交易均价(元) |
+| `executive_name` | string? | — | — | 高管姓名 |
+| `position` | string? | — | — | 职务 |
+| `executive_relation` | string? | — | — | 与本人关系（本人/配偶/父母…） |
+| `trade_way` | string? | — | — | 变动方式（二级市场买卖等） |
+| `change_after_holdnum` | int? | — | — | 变动后持股数（股） |
 
 **示例**
 
@@ -5082,6 +5100,11 @@ cli.equity.query_exec_change("600519")
 | `holder_name` | string? | 持股人名称 |
 | `change_num` | float? | 变动数量(股) |
 | `average_price` | float? | 交易均价(元) |
+| `executive_name` | string? | 高管姓名 |
+| `position` | string? | 职务 |
+| `executive_relation` | string? | 与本人关系（本人/配偶/父母…） |
+| `trade_way` | string? | 变动方式（二级市场买卖等） |
+| `change_after_holdnum` | int? | 变动后持股数（股） |
 
 **示例**
 
@@ -5368,6 +5391,14 @@ cli.equity.query_buyback_plan("600519", limit=10, begin="2026-01-01", end="2026-
 | `repurchase_shares` | float? | 股 | [0, 1e+12] | 回购数量 |
 | `repurchase_amount` | float? | 元 | [0, 1e+12] | 回购金额 |
 | `notice_date` | string? | — | — | 公告日期 |
+| `security_code` | string? | — | — | 证券代码 |
+| `security_name` | string? | — | — | 证券简称 |
+| `trade_date` | string? | — | — | 成交日期 YYYY-MM-DD |
+| `close_price` | float? | — | — | 当日收盘价（元） |
+| `price_low` | float? | — | — | 成交价下限（元） |
+| `price_high` | float? | — | — | 成交价上限（元） |
+| `method` | string? | — | — | 回购方式代码（如 001） |
+| `ccy` | string? | — | — | 币种（ISO） |
 
 **示例**
 
@@ -5409,6 +5440,9 @@ cli.equity.query_buyback_detail("000002")
 | `plan_total` | float | — | [0, 1e+12] | 累计公告回购计划金额上限（元） |
 | `plan_1y_cancel` | float | — | [0, 1e+12] | 近1年注销式回购计划金额（元，仅A股） |
 | `plan_total_cancel` | float | — | [0, 1e+12] | 累计注销式回购计划金额（元，仅A股） |
+| `market` | string | — | — | 市场（cn） |
+| `plan_covered` | bool | — | — | 是否覆盖回购计划口径 |
+| `exec_covered` | bool | — | — | 是否覆盖回购执行口径 |
 
 **示例**
 
@@ -7059,6 +7093,10 @@ cli.stocks.limit_prices()
 | `limit_up` | float | — | [0, 10000] | 涨停价（元） |
 | `limit_down` | float | — | [0, 10000] | 跌停价（元） |
 | `rule` | string | — | — | 涨跌停规则标识（主板/创业板带宽或 unbounded/delisting/no_price） |
+| `symbol` | string | — | — | 证券代码 |
+| `name` | string | — | — | 证券简称 |
+| `board` | string | — | — | 上市板（含主板/创业板标识） |
+| `is_st` | bool | — | — | 是否风险警示（ST） |
 
 **示例**
 
@@ -8491,11 +8529,14 @@ cli.toplist.seats_by_symbol("000530", limit=10, begin="2026-01-01", end="2026-03
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
+| `total` | int | 参与统计的证券数 |
+| `up_pct` | float | 上涨占比（小数） |
+| `down_pct` | float | 下跌占比（小数） |
+| `flat_pct` | float | 平盘占比（小数） |
+| `median_pct` | float | 全市场涨跌幅中位数（小数） |
 | `up` | int? | 上涨家数 |
 | `down` | int? | 下跌家数 |
 | `flat` | int? | 平盘家数 |
-| `limit_up` | int? | 涨停 |
-| `limit_down` | int? | 跌停 |
 
 **示例**
 
@@ -9687,11 +9728,11 @@ cli.filings.list("600519", kind="annual", limit=10)
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `title` | string? | 标题 |
-| `type` | string? | 报告类型中文 |
-| `notice_date` | string | 公告日 |
-| `report_date` | string | 报告期 |
-| `url` | string? | 链接 |
+| `title` | string | 报告标题（含公司名） |
+| `report_date` | string | 报告期 YYYY-MM-DD |
+| `notice_date` | string | 公告日 YYYY-MM-DD |
+| `notice_type` | string | 报告类型中文（年报/半年报等；原 type 键已改名） |
+| `pdf_url` | string | PDF 下载地址（原 url 键已改名） |
 
 **示例**
 
@@ -9788,10 +9829,10 @@ cli.pdf_doc.search(kind="annual", limit=10)
 | `file_key` | string | 文档键 |
 | `text` | string | 正文（默认前 4000 字预览；opts 可改窗口） |
 | `text_truncated` | bool | 是否截断 |
-| `page` | integer | 片段寻址命中的页号（可选） |
+| `page` | integer? | 片段寻址命中的页号（可选） |
 | `source_url` | string | 原文链接 |
-| `error` | string | 错误码（未就绪时） |
-| `note` | string | 说明（未就绪时引导 read_markdown） |
+| `error` | string? | 错误码（未就绪时） |
+| `note` | string? | 说明（未就绪时引导 read_markdown） |
 
 **示例**
 
@@ -9830,10 +9871,13 @@ cli.pdf_doc.read_text(file_key="df5d5c6c7932f148d290f4903e60577af9a9cda2")
 | `file_key` | string | 文档键 |
 | `status` | string | 文档状态 |
 | `source_url` | string | 原文链接 |
-| `kind` | string | 文档类型 |
-| `error` | string | 错误码（markdown_not_linked 等） |
+| `kind` | string? | 文档类型 |
+| `error` | string? | 错误码（markdown_not_linked 等） |
 | `note` | string | 说明（命中经营评述/markdown 挂接状态） |
-| `artifacts` | object | 产物挂接（pdf_oss/markdown cache_id） |
+| `artifacts` | object? | 产物挂接（pdf_oss/markdown cache_id） |
+| `markdown` | object | markdown 产物包（cache_id/lane/mda_available 等） |
+| `mda` | string? | markdown 正文（mda_available=true 时） |
+| `stock_code` | string? | 关联证券代码（可空） |
 
 **示例**
 
@@ -9878,6 +9922,7 @@ cli.pdf_doc.read_markdown(file_key="24ee091286398acebd9c44f354b64b8a73f8522f")
 | `task` | object | 转换任务信息 |
 | `source_url` | string | 原文链接 |
 | `oss_url` | string | PDF 存储链接 |
+| `error` | string | 失败原因（status=failed 时，可空串） |
 
 **示例**
 
@@ -9917,7 +9962,7 @@ cli.pdf_doc.status(file_key="24ee091286398acebd9c44f354b64b8a73f8522f")
 | `announcement_id` | string? | 公告 ID |
 | `title` | string | 标题 |
 | `announce_date` | string | 披露日 |
-| `text_chars` | int | 正文字符数 |
+| `text_chars` | int? | 正文字符数 |
 | `text` | string | 正文 |
 | `convert_policy` | string | 转换策略 |
 | `source_url` | string | 原文链接 |
@@ -9967,7 +10012,7 @@ cli.pdf_doc.find_by_url(url="pdf_doc://filing/600519/2021-12-31")
 | `announcement_id` | string? | — | — | 公告 ID |
 | `title` | string | — | — | 标题 |
 | `announce_date` | string | — | — | 披露日 |
-| `text_chars` | int | — | — | 正文字符数 |
+| `text_chars` | int? | — | — | 正文字符数 |
 | `text` | string | — | — | 正文 |
 | `convert_policy` | string | — | — | 转换策略 |
 | `source_url` | string | — | — | 原文链接 |
@@ -14239,28 +14284,55 @@ cli.intl.holdings13f_roster()
 
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
-| `ok` | bool | — | — | 是否命中 |
-| `period` | string? | — | — | 报告期 |
-| `positions` | array? | — | — | 持仓行（cusip/issuer/symbol/shares/value/weight/put_call/share_type） |
+| `ok` | bool | — | — | 是否成功 |
+| `person_id` | string | — | — | 经理人 id（如 buffett） |
+| `name` | string | — | — | 经理人中文名 |
+| `manager_name` | string | — | — | 经理人英文名 |
+| `filer_cik` | string | — | — | 申报机构 CIK |
+| `reported_by_cik` | string | — | — | 代报 CIK |
+| `form` | string | — | — | 申报表型（13F-HR 等） |
+| `accession` | string | — | — | 本期 accession 号 |
+| `filing_accessions` | array | — | — | 关联 accession 列表 |
+| `notice_accession` | string? | — | — | NOTICE 关联号（可空） |
+| `filing_date` | string | — | — | EDGAR 申报日 YYYY-MM-DD |
+| `period` | string | — | — | 报告期末 YYYY-MM-DD |
+| `previous_period` | string? | — | — | 上期报告期末 |
+| `status` | string | — | — | 抓取状态（fetched 等） |
+| `scope` | string | — | — | 账本口径说明（13(f) 多头等） |
+| `position_count` | int | — | — | 持仓只数（个） |
+| `raw_row_count` | int | — | — | 上游原始行数 |
+| `value_sum` | float | 美元 | — | 持仓总市值（value_unit 计） |
+| `value_unit` | string | — | — | 市值币种（usd） |
+| `positions` | array | — | — | 持仓明细行（13F 原始投影） |
+| ↳ `issuer` | string | — | — | 发行人名称 |
+| ↳ `symbol` | string? | — | — | 交易代码 |
 | ↳ `cusip` | string | — | — | CUSIP |
-| ↳ `issuer` | string | — | — | 发行人 |
-| ↳ `symbol` | string | — | — | 股票代码 |
-| ↳ `shares` | float | — | — | 持股数（股） |
-| ↳ `weight` | string | — | — | 组合权重（字符串小数） |
-| ↳ `put_call` | string | — | — | 期权方向（put/call） |
-| ↳ `share_type` | string | — | — | 股份类型 |
-| `changes` | array? | — | — | 相对上一季变动（action: new\|add\|trim\|exit\|unchanged） |
-| ↳ `action` | string | — | — | 变动类型（new/add/trim/exit/unchanged） |
+| ↳ `share_type` | string? | — | — | 股份类别 |
+| ↳ `put_call` | string? | — | — | 期权方向（Put/Call，空=股票） |
+| ↳ `title_of_class` | string? | — | — | 分类别 |
+| ↳ `value` | float? | — | — | 市值（千美元，EDGAR 披露口径） |
+| ↳ `shares` | float? | — | — | 持股数 |
+| ↳ `other_managers` | array? | — | — | 共同申报人编号数组 |
+| ↳ `row_count` | int? | — | — | 行内计数 |
+| ↳ `market` | string? | — | — | 市场 |
+| ↳ `value_raw` | any? | — | — | 市值原值 |
+| ↳ `weight` | string? | — | — | 组合权重（EDGAR 原文小数串，如 0.249514；SDK 派生） |
+| `changes` | array | — | — | 较上期变动行（SDK 派生） |
+| ↳ `action` | string | — | — | 变动动作（new/add/trim/exit/unchanged） |
+| ↳ `issuer` | string | — | — | 发行人名称 |
+| ↳ `symbol` | string? | — | — | 交易代码 |
 | ↳ `cusip` | string | — | — | CUSIP |
-| ↳ `issuer` | string | — | — | 发行人 |
-| ↳ `symbol` | string | — | — | 股票代码 |
-| ↳ `shares` | float | — | — | 本期持股数（股） |
-| `counts` | object? | — | — | 变动计数（add/new/trim/unchanged） |
-| `scope` | string? | — | — | 口径说明原文 |
-| `value_sum` | float? | 美元 | — | 合计市值（申报原文单位） |
-| `value_unit` | string? | — | — | 金额单位 |
-| `previous_period` | string? | — | — | 上一报告期 |
-| `error` | string? | — | — | 未命中原因 |
+| ↳ `market` | string? | — | — | 市场 |
+| ↳ `put_call` | string? | — | — | 期权方向 |
+| ↳ `title_of_class` | string? | — | — | 分类别 |
+| ↳ `shares` | float? | — | — | 本期持股数 |
+| ↳ `previous_shares` | float? | — | — | 上期持股数 |
+| ↳ `share_delta` | float? | — | — | 持股变动 |
+| ↳ `weight` | string? | — | — | 本期权重（EDGAR 原文小数串） |
+| ↳ `previous_weight` | string? | — | — | 上期权重（EDGAR 原文小数串） |
+| `counts` | object | — | — | 变动计数（add/trim/new/unchanged） |
+| `_id` | string | — | — | 桶 id（person:period；内部键） |
+| `error` | string? | — | — | 失败原因（ok=false 时） |
 
 **示例**
 
@@ -14480,7 +14552,7 @@ cli.intl.query_etf_list(exchange="NYSEARCA", limit=5)
 - `fund.periods`（单基金报告期目录）：rows>0 恒成立（空结果基金无档）｜**边界**：期次目录（date 升序 + 各期行数）；不返回持仓行本身——行用 fund.holdings(sym, report_date) 点查。
 - **指标层 域**：指标代码带 _LAST 后缀 = 最新截面值；不带后缀 = 随最新财报期取值；指标层比率统一为小数（0.332=33.2%），金额统一为元（上游 cn 名偶带 "(%)"/"(亿)" 后缀， 是命名遗留、不代表数值口径）；业绩预告的同比/幅度字段 SDK 已换算为小数（disc.events 域）；新旧会计准则适配在指标计算内部完成，输出口径已归一；精选指标中声明 range 的代码由 SDK 在返回前做量级守护（违例抛 DataError）；units.yaml 台账登记的码（成交量族=手、宏观房地产=亿元、$ROC_TTM 族=百分数） 由 SDK 默认换算到基础单位；非登记且未精选的代码按上游原值返回。 原始口径逃生口：indicator.get/metrics(native=True)、cli.call(_units="native")；**港美估值码实测锚（2026-12-16，Client(market="hk"/"us")）**：估值倍数与分位 在港美**真实可用**——00700 PE=11.25/PB=2.19/PS=3.31/EV_EBITDA=11.50、 PE 10Y 分位 0.0106（历史低位）；00005 PE=9.73；AAPL PE=36.03/PB=42.48/ PCT_PE_10Y=0.885。与独立外部数据源对拍 00700 PE 差约 1%（换算时点正常差）， 值域与量级互证。派生指标由服务端内部保持币种一致（股价=交易币种、 利润=披露币种时已归一），勿在消费端对派生指标再换算；三市场披露/ 计量货币判别：**$CCY_FIN**（财报计量货币——CN/HK=CNY 存储口径 〔上游港股金额存储层已统一折算人民币〕、US=公司货币，2026-12-17 实测 600519=CNY/00700=CNY/AAPL=USD）。注意 $CCY 在港美戳的是**上市 货币**（00700=HKD）不可用作披露币种；CN 面三表另带逐期 currency/currencyName meta 行（read.xs 2026-12-17 透出）。 注意：$PS_TTM_LAST/$EV_EBITDA_LAST 精选组无 range（不守护），取数后 自行量级核对；$EV/$EV_EBITDA（无 _LAST）带 cn 门控，港美会话不可用。
 - **经营分部 域**：可用性：仅 A 股（定期报告分部披露）；query_products/query_business 于 4.25.0 移除、query_region/query_income 于 4.29.0 移除（重叠收缩，COMPATIBILITY §3.5）：script 侧同名函数保留（snapshot 内部后端）；单期截面用 history(dim, n=1, sampling="quarter")；主营标签块与 境内外聚合仍可从 snapshot 取；行结构 {name, tr, tr_text, cost, margin, ratio}；margin = (tr - cost) / tr（小数）， cost 缺失时为 nil；ratio 仅 income 维填充占比、其余维为 0 占位；各维可用报告期不同（coverage/list_sas 可查）；products 维在部分公司为空；多期序列用 history（business/products/region 三维，按报告期出行、带 period/end_date/ report_type/source 判别列）；单期截面用 history(dim, n=1, sampling="quarter")。 income 维无历史（symbol 快照），标签行仅 snapshot 承载；cost 可为负：分部间抵销/内部交易抵消是真实披露口径（2026-12-08 实测 601398 region -2,200 万、600028 products -1.37 万亿），ranges 下限 -1e13；margin=(tr-cost)/tr 在 cost 为负时可>1（601398 region 实测 1.3377）， 用 [-10,10] 宽界：负 cost 合法可>1（601398 实测 1.3377），但百分数混入（92.28）仍被拦；ratio=tr/当期有效行合计，含负值行（抵销）时分母可小于单行 tr → ratio>1 （600585 region 实测 1.2775）；history 维给 [-10,10] 宽松界（实测最大 1.2775），仍可拦百分数混入（如 127.75）；脚本原生输出即基础单位（元/小数），SDK 不做换算，仅做量级守护
-- **财务报表 域**：域级 markets 含三市场组合面 cli.statements 认证三表（cn/hk/us）；本域 functions 仅 rptdom.* 提取域（cn）——组合面覆盖见 cli.statements（不属本域目录函数）；domain 取值 fin.balance_sheet / fin.income_statement / fin.cashflow_statement；opts.scope = 合并(默认) | 母公司；opts.n 期数（默认 5，年报降序）；opts.years 年份数组（如 [2024,2023]）；新旧会计准则口径适配在平台内部层完成，本域输出已归一；可见性（2026-12-09 起）：rptdom.* 为公开目录面（cli.rptdom.* 属性直达、 cat.search/docs 收录）；提取域口径与 cli.statements 认证三表口径分离， 深研/as-reported 场景用本域，认证合并口径用 cli.statements；可用性注记：目录函数族面向平台内部页面（平台内部宽表 LIST 投影，合并/母公司 口径与溯源列）；SDK 对外报表（cli.statements 三加一）读取全市场宽表 fin_income / fin_balance / fin_cashflow / fin_indicator（季度粒度、披露 原币、列名=披露科目原文），经平台 sys/statements 封装读取，不经本目录函数；科目口径治理：三面键名（composite 宽表 camelCase / rptdom snake_case / 树视图+附注 UPPER 码族）的映射与单位分类统一登记在 _catalog/statements_fields.yaml（科目注册表），治理契约见 docs/STATEMENTS_GOVERNANCE.md；composite 行键本身不翻译，映射由消费侧 按注册表负责；**币种与公告日 meta 行（2026-12-17 起，CN 面）**：read.xs 透视透出 currency（ISO，实测 CNY）/ currencyName（人民币）/ noticeDate（公告日， 值形 2025-04-03 00:00:00，取前 10 位）四类 meta 行——PIT 公告锚与币种 判别直接可读，中文名由注册表映射（statements_fields.yaml currency_* / notice_date_* / update_date_* 条目）。**HK/US 面口径**：港美 bs/is/cf 文档无币种键；kf 面透出的 currency 是**上市货币**（00700 实测 HKD） 不可作披露币种——港美披露/计量货币一律走指标层 **$CCY_FIN**（财报 计量货币：HK=CNY 存储层已折算、US=公司货币，实测 00700=CNY / AAPL=USD；indicator.get 直查）。SDK 全程零换算（fx.rate/fx.history 归消费端）；SDK 侧勿对港美行缺币种键判异常
+- **财务报表 域**：域级 markets 含三市场组合面 cli.statements 认证三表（cn/hk/us）；本域 functions 仅 rptdom.* 提取域（cn）——组合面覆盖见 cli.statements（不属本域目录函数）；domain 取值 fin.balance_sheet / fin.income_statement / fin.cashflow_statement；opts.scope = 合并(默认) | 母公司；opts.n 期数（默认 5，年报降序）；opts.years 年份数组（如 [2024,2023]）；新旧会计准则口径适配在平台内部层完成，本域输出已归一；可见性（2026-12-09 起）：rptdom.* 为公开目录面（cli.rptdom.* 属性直达、 cat.search/docs 收录）；提取域口径与 cli.statements 认证三表口径分离， 深研/as-reported 场景用本域，认证合并口径用 cli.statements；可用性注记：目录函数族面向平台内部页面（平台内部宽表 LIST 投影，合并/母公司 口径与溯源列）；SDK 对外报表（cli.statements 三加一）读取全市场宽表 fin_income / fin_balance / fin_cashflow / fin_indicator（季度粒度、披露 原币、列名=披露科目原文），经平台 sys/statements 封装读取，不经本目录函数；科目口径治理：三面键名（composite 宽表 camelCase / rptdom snake_case / 树视图+附注 UPPER 码族）的映射与单位分类统一登记在 _catalog/statements_fields.yaml（科目注册表），治理契约见 docs/STATEMENTS_GOVERNANCE.md；composite 行键本身不翻译，映射由消费侧 按注册表负责；**币种与公告日 meta 行（2026-12-17 起，CN 面）**：read.xs 透视透出 currency（ISO，实测 CNY）/ currencyName（人民币）/ noticeDate（公告日， 值形 2025-04-03 00:00:00，取前 10 位）四类 meta 行——PIT 公告锚与币种 判别直接可读，中文名由注册表映射（statements_fields.yaml currency_* / notice_date_* / update_date_* 条目）。**HK/US 面口径**：港美源 fin 文档 不带币种/公告日键，meta 行由 read.xs 脚本层合成（2026-12-18 起）—— currency 按 **$CCY_FIN** 权威口径（HK=CNY 存储层已折算、US=公司货币， 实测 00700=CNY / AAPL=USD）；noticeDate HK join 披露库 caibao.LIST、 US join SEC 申报 file_date（EDGAR 发现链仅 2026-07-31 起，更早期次诚实 缺行）；updateDate 港美无等价源维持 CN-only。合成前的 $CCY（kf 文档 元数据）在港美戳的是**上市货币**（00700=HKD）勿混淆。SDK 全程零换算 （fx.rate/fx.history 归消费端）
 - `rptdom.statement`（提取口径：科目×期次透视（非认证三大报表））：**边界**：披露原值提取口径（平台内部宽表投影，年报深研用）；认证合并口径的 全市场三表宽表请用 cli.statements.balance/income/cashflow，两者勿混用。
 - `rptdom.statement_periods`（报表可用期间全集（SAS 串含采样后缀，新→旧））：**边界**：期档发现面（元数据枚举，2026-12-12 实测单次约 1.5k EC）：返回该域全部可用档的 SAS 串，保留 ":Qn" 采样后缀，新→旧。与三个相邻面的分工——statement_years 只回 Q4 年轴（整数年）；coverage 的 domains[].periods 只回年份去重（丢了采样）； statement 的 opts.sampling="Q2" 是定向取某档（需逐档猜调付费）。 想「某域有哪些半年报/季报档」用本面，想「有哪些年报」用 statement_years。
 - `rptdom.statement_compare`（合并 vs 母公司报表比较）：差额占比 diffp = 差额 / 合并值，SDK 已由脚本百分数换算为小数（0.078 = 7.8%）； 母公司未披露的科目差额为空；_units="native"/_raw=True 取脚本原值（百分数）。 守护用精确不变量 diffp_ratio（diffp≈diff/合并值）而非量级范围（量级豁免）： 合并值≈0 的科目 diffp 会合法地极大，范围界必然误报

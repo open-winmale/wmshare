@@ -159,6 +159,10 @@ functions:
           - {name: limit_up, type: float64, cn: 涨停价（元）}
           - {name: limit_down, type: float64, cn: 跌停价（元）}
           - {name: rule, type: string, cn: 涨跌停规则标识（主板/创业板带宽或 unbounded/delisting/no_price）}
+          - {name: symbol, type: string, cn: 证券代码}
+          - {name: name, type: string, cn: 证券简称}
+          - {name: board, type: string, cn: 上市板（含主板/创业板标识）}
+          - {name: is_st, type: bool, cn: 是否风险警示（ST）}
     example: 'stocks.limit_price("600519")'
     notes:
       - 索引单票点查（≈30-50 EC），口径与全市场快照完全一致

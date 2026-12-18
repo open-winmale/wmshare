@@ -43,12 +43,14 @@ notes:
     currency（ISO，实测 CNY）/ currencyName（人民币）/ noticeDate（公告日，
     值形 2025-04-03 00:00:00，取前 10 位）四类 meta 行——PIT 公告锚与币种
     判别直接可读，中文名由注册表映射（statements_fields.yaml currency_* /
-    notice_date_* / update_date_* 条目）。**HK/US 面口径**：港美 bs/is/cf
-    文档无币种键；kf 面透出的 currency 是**上市货币**（00700 实测 HKD）
-    不可作披露币种——港美披露/计量货币一律走指标层 **$CCY_FIN**（财报
-    计量货币：HK=CNY 存储层已折算、US=公司货币，实测 00700=CNY /
-    AAPL=USD；indicator.get 直查）。SDK 全程零换算（fx.rate/fx.history
-    归消费端）；SDK 侧勿对港美行缺币种键判异常'
+    notice_date_* / update_date_* 条目）。**HK/US 面口径**：港美源 fin 文档
+    不带币种/公告日键，meta 行由 read.xs 脚本层合成（2026-12-18 起）——
+    currency 按 **$CCY_FIN** 权威口径（HK=CNY 存储层已折算、US=公司货币，
+    实测 00700=CNY / AAPL=USD）；noticeDate HK join 披露库 caibao.LIST、
+    US join SEC 申报 file_date（EDGAR 发现链仅 2026-07-31 起，更早期次诚实
+    缺行）；updateDate 港美无等价源维持 CN-only。合成前的 $CCY（kf 文档
+    元数据）在港美戳的是**上市货币**（00700=HKD）勿混淆。SDK 全程零换算
+    （fx.rate/fx.history 归消费端）'
 functions:
   - name: rptdom.statement
     cn: 提取口径：科目×期次透视（非认证三大报表）

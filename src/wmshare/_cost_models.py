@@ -107,7 +107,9 @@ _SAMPLE_TIERS: dict[str, tuple[float, int, int, str, str]] = {
     "dividend.screen_high_yield": (219.0, 153, 350, "2026-12-05", "{'symbol': '600519'}"),
     "dividend.screen_quality": (624.0, 436, 998, "2026-12-05", "{'symbol': '600519'}"),
     "dividend.screen_undervalued_yield": (478.0, 334, 764, "2026-12-05", "{'symbol': '600519'}"),
-    "dividend.window_stats": (856.0, 599, 1369, "2026-12-05", "{'symbol': '600519', 'window': '3m'}"),
+    # 2026-12-18 重拍 5,699 EC：12-17 窗口回显批后 composite 增读（limit 10000 全窗），
+    # 旧档 856（2026-12-05）不再代表现口径
+    "dividend.window_stats": (5699.0, 3989, 7980, "2026-12-18", "{'symbol': '600519', 'window': '3m'}"),
     "dividend.yield_ttm": (23.0, 16, 36, "2026-12-05", "{'symbol': '600519'}"),
     "equity.query_buyback_detail": (204.0, 142, 326, "2026-12-05", "{'symbol': '000002'}"),
     "equity.query_buyback_plan": (166.0, 116, 265, "2026-12-05", "{'symbol': '600519', 'limit': 10}"),

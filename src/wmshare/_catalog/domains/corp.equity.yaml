@@ -419,6 +419,9 @@ functions:
           - {name: plan_total, type: float64, cn: 累计公告回购计划金额上限（元）}
           - {name: plan_1y_cancel, type: float64, cn: 近1年注销式回购计划金额（元，仅A股）}
           - {name: plan_total_cancel, type: float64, cn: 累计注销式回购计划金额（元，仅A股）}
+          - {name: market, type: string, cn: 市场（cn）}
+          - {name: plan_covered, type: bool, cn: 是否覆盖回购计划口径}
+          - {name: exec_covered, type: bool, cn: 是否覆盖回购执行口径}
     example: 'buyback.snapshot("600519")'
     notes:
       - 金额 ranges 为结构性宽界（上界=万亿，拦 ×1e6 以上数量级错位；A股无单票累计回购破千亿），
@@ -1237,7 +1240,29 @@ functions:
             - {name: residual_wan, type: float64, cn: 剩余限售股份（万股）, optional: true}
             - {name: plan, type: string, cn: 计划特征, optional: true}
   - {name: equity.fmt_buyback_plan, cn: 回购方案行规范化, layer: L1, internal: true}
-  - {name: equity.fmt_buyback_detail, cn: 回购明细规范化, layer: L1, internal: true}
+  - name: equity.fmt_buyback_detail
+    cn: 回购明细规范化
+    layer: L1
+    internal: true
+    # shape 显式覆盖（12-18 声明-样本对账）：inventory 滞后于运行时投影——
+    # 运行时行含上游原始键（下表 optional 键），审计口径见 unit_audit。
+    returns:
+      desc: 规范化行（SDK 客户端投影 + 上游原始键；optional=条件键）
+      shape:
+        kind: object
+        cn: 回购明细规范化行（投影合同 + 上游原始键）
+        fields:
+        - {name: repurchase_shares, type: float64, cn: 回购数量, optional: true}
+        - {name: repurchase_amount, type: float64, cn: 回购金额, optional: true}
+        - {name: notice_date, type: string, cn: 公告日期, optional: true}
+        - {name: security_code, type: string, cn: 证券代码, optional: true}
+        - {name: security_name, type: string, cn: 证券简称, optional: true}
+        - {name: trade_date, type: string, cn: 成交日期 YYYY-MM-DD, optional: true}
+        - {name: close_price, type: float64, cn: 当日收盘价（元）, optional: true}
+        - {name: price_low, type: float64, cn: 成交价下限（元）, optional: true}
+        - {name: price_high, type: float64, cn: 成交价上限（元）, optional: true}
+        - {name: method, type: string, cn: 回购方式代码（如 001）, optional: true}
+        - {name: ccy, type: string, cn: 币种（ISO）, optional: true}
   - name: equity.fmt_reorg
     internal: true
     cn: 重组行规范化
@@ -1268,7 +1293,27 @@ functions:
   - {name: equity.fmt_litigation, cn: 诉讼行规范化, layer: L1, internal: true}
   - {name: equity.fmt_violation, cn: 处罚行规范化, layer: L1, internal: true}
   - {name: equity.fmt_executives, cn: 高管行规范化, layer: L1, internal: true}
-  - {name: equity.fmt_exec_change, cn: 增减持行规范化, layer: L1, internal: true}
+  - name: equity.fmt_exec_change
+    cn: 增减持行规范化
+    layer: L1
+    internal: true
+    # shape 显式覆盖（12-18 声明-样本对账）：inventory 滞后于运行时投影——
+    # 运行时行含上游原始键（下表 optional 键），审计口径见 unit_audit。
+    returns:
+      desc: 规范化行（SDK 客户端投影 + 上游原始键；optional=条件键）
+      shape:
+        kind: object
+        cn: 增减持行规范化行（投影合同 + 上游原始键）
+        fields:
+        - {name: end_date, type: string, cn: 截止日期, optional: true}
+        - {name: holder_name, type: string, cn: 持股人名称, optional: true}
+        - {name: change_num, type: float64, cn: 变动数量(股), optional: true}
+        - {name: average_price, type: float64, cn: 交易均价(元), optional: true}
+        - {name: executive_name, type: string, cn: 高管姓名, optional: true}
+        - {name: position, type: string, cn: 职务, optional: true}
+        - {name: executive_relation, type: string, cn: 与本人关系（本人/配偶/父母…）, optional: true}
+        - {name: trade_way, type: string, cn: 变动方式（二级市场买卖等）, optional: true}
+        - {name: change_after_holdnum, type: int, cn: 变动后持股数（股）, optional: true}
   - {name: equity.fmt_exec_change_history, cn: 逐笔增减持规范化, layer: L1, internal: true}
   - {name: equity.fmt_capital_change, cn: 股本行规范化, layer: L1, internal: true}
   - {name: equity.fmt_lines, cn: 规范化行转文本, layer: L1, internal: true}

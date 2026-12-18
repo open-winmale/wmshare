@@ -1254,10 +1254,12 @@ def test_api_pack_contract():
             assert p["desc"] != "—", f"{ns}.{method}.{p['name']} 参数说明缺失"
             assert isinstance(p["type"], str) and p["type"], \
                 f"{ns}.{method}.{p['name']} 参数类型缺失"
-        # 字段表四字段对齐 API.md 输出字段表：name/type/unit/desc
-        # （类型/单位结构化列；守护范围/可空语义仍不上用户面）
+        # 字段表对齐 API.md 输出字段表：name/type/unit/desc/fields/optional
+        # （类型/单位结构化列；守护范围不上用户面；optional 自 12-18 清欠批
+        # 随行进机器合同——组合面唯一机器合同就是 api_pack，声明-样本对账
+        # 门禁按它判定必填集）
         def _assert_field(f: dict, owner: str) -> None:
-            assert set(f) <= {"name", "type", "unit", "desc", "fields"}, \
+            assert set(f) <= {"name", "type", "unit", "desc", "fields", "optional"}, \
                 f"{owner} 返回字段行结构漂移"
             assert isinstance(f["type"], str) and f["type"], f"{owner}.{f['name']} 字段类型缺失"
             kids = f.get("fields")

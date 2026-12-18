@@ -45,5 +45,8 @@
   "us_macro.points.value": "R5 禁用裸名 value（存量冻结，清理后删除）",
   "valuation.daily_basic.data[].value": "R5 裸名 value（长表行合同列名，存量冻结，清理后删除）",
   "valuation.daily_basic_multi.data[].value": "R5 裸名 value（长表行合同列名，存量冻结，清理后删除）",
-  "valuation.hist_stats.data": "R5 裸名 data（2.0 统一信封容器名，2026-12-17 声明随批冻结）"
+  "valuation.hist_stats.data": "R5 裸名 data（2.0 统一信封容器名，2026-12-17 声明随批冻结）",
+  "intl.holdings13f_holdings.positions[].value": "R5 裸名 value（EDGAR 申报行上游原键，12-18 声明随批冻结）",
+  "equity.query_exec_change.position": "R5/R6 上游 EDGAR 原键=高管职务（非派生比值），12-18 fmt 声明随批冻结",
+  "equity.query_exec_change_at.position": "同 query_exec_change.position（L1 报告期变体）"
 }

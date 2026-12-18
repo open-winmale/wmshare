@@ -1193,7 +1193,9 @@ def build_fields_json() -> str:
 
 API_PACK_OUT = REPO / "docs" / "api_pack.json"
 API_PACK_SAMPLES = REPO / "docs" / "api_pack_samples.json"
-API_PACK_BUDGET = 2_200_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+# 2026-12-18 清欠批：etf 八视图声明信封化（平铺载荷迁 data 嵌套，字段合同双写）
+# + 30 面声明-样本对账清欠补键——实测 2,215,265B + fmt 继承 13 键/optional 序列化 ≈73K；etf 行键补齐 + code_full 改名双写 ≈6K；按先例提额 2200K→2310K。
+API_PACK_BUDGET = 2_310_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
 # 2026-12-17 2,165,000→2,200,000：D-2 组合面字段契约批（index.bars/statements.policies/
 # limit_price_history/members_history/cbond.daily·article·report/backtest.run 八面
 # 首份 returns.fields）净增 ≈28KB——增量全是字段声明行，示例响应帽（ROW_CAP/TEXT_CAP）
@@ -1665,14 +1667,33 @@ def _nested_field_rows(f: dict, units: dict, depth: int = 0) -> list[dict]:
     return out
 
 
+def _conv_field(f: dict) -> dict:
+    """DOC_SPEC 字段行 → api_pack 字段行（name/type/unit/desc/optional/items）。
+
+    ``optional`` 随行保留（12-18 清欠批）：组合面唯一机器合同就是 api_pack，
+    声明-样本对账门禁按它判定必填集。
+    """
+    out = {"name": str(f["name"]), "type": str(f.get("type") or "string"),
+           "unit": None, "desc": str(f.get("cn") or "")}
+    if f.get("optional"):
+        out["optional"] = True
+    items = f.get("items")
+    if isinstance(items, dict) and items.get("fields"):
+        out["items"] = {"kind": str(items.get("kind") or "object"),
+                        "fields": [_conv_field(k) for k in items["fields"]]}
+    return out
+
+
 def _pack_fields(fn: dict, fn_key: str) -> list[dict]:
     """返回字段行四字段：字段 | 类型 | 单位 | 说明（列名对齐 API.md 输出字段表）。
 
     shape 读目录本体（CAT.function），不走 generated/inventory.json——两者在
     returns_shape 上有漂移（inventory 缺新面），目录才是合同事实源。
     类型/单位为结构化字段（单位是换算口径如「手→股」，不再是说明文字后缀）；
-    守护范围与可空标记是内部 QA 机制，不进面向用户的文档面（机器合同仍在
-    fields.json / openapi x-wmshare-guards）。
+    守护范围不进面向用户的文档面（机器合同在 fields.json / openapi
+    x-wmshare-guards）；``optional`` 随行保留——组合面唯一机器合同就是
+    api_pack（无 fields.json 条目），声明-样本对账门禁按它判定必填集
+    （2026-12-18 清欠批）。
     """
     try:
         sh = CAT.function(fn_key).get("returns_shape") or {}
@@ -1690,6 +1711,7 @@ def _pack_fields(fn: dict, fn_key: str) -> list[dict]:
             "type": t,
             "unit": UNIT_CN.get(tok, tok) if tok else None,
             "desc": field_cn(f) or "—",
+            "optional": bool(f.get("optional")),
         }
         nested = _nested_field_rows(f, units)
         if nested:
@@ -1810,7 +1832,14 @@ def build_api_pack() -> str:
         if intro:
             entry["intro"] = intro
         if underlying:  # 目录函数支撑：shape 字段表 + 目录 notes
-            shape = return_shape_for(CAT, ns, method, underlying)
+            # DOC_SPEC 显式 returns_shape 优先（12-18 清欠批）：组合面的底层
+            # 家族继承（如 dividend.last→bonus.query_list、futures.snapshot→
+            # query_bars）会把底层行合同整包抄给门面，与门面真实输出（条件键
+            # optional 化/键集投影）漂移——显式契约覆盖抄写值（与下方 4.25.0
+            # wtu/boundary 覆盖同语义）。
+            spec_shape = (DOC_SPEC.get((ns, method)) or {}).get("returns_shape")
+            shape = ({"kind": "object", "fields": spec_shape} if spec_shape
+                     else return_shape_for(CAT, ns, method, underlying))
             raw_desc = RETURNS_OVERRIDES.get((ns, method)) \
                 or fmt_returns(fn, inv, shape=shape)
             kind, stripped = _split_kind_prefix(raw_desc)
@@ -1822,6 +1851,8 @@ def build_api_pack() -> str:
                 else (stripped or None),
                 "fields": _pack_fields(fn, underlying),
             }
+            if spec_shape:
+                entry["returns"]["fields"] = [_conv_field(f) for f in spec_shape]
             entry["notes"] = fn.get("notes") or []
             # 场景锚点（2026-12-04 M 批）：AI/检索面用，与 notes（坑位）语义分离
             if fn.get("when_to_use"):
@@ -1839,16 +1870,6 @@ def build_api_pack() -> str:
             # 锚点门禁（R7 组合面出账）——只落显式声明的面，其余保持 desc-only。
             spec_shape = (DOC_SPEC.get((ns, method)) or {}).get("returns_shape")
             if spec_shape:
-                def _conv_field(f: dict) -> dict:
-                    # 只写 desc（api_pack 字段行结构白名单：name/type/unit/desc/
-                    # items）；门禁侧 _resolve_fields 回落时把 desc 归一为 cn。
-                    out = {"name": str(f["name"]), "type": str(f.get("type") or "string"),
-                           "unit": None, "desc": str(f.get("cn") or "")}
-                    items = f.get("items")
-                    if isinstance(items, dict) and items.get("fields"):
-                        out["items"] = {"kind": str(items.get("kind") or "object"),
-                                        "fields": [_conv_field(k) for k in items["fields"]]}
-                    return out
                 entry["returns"]["fields"] = [_conv_field(f) for f in spec_shape]
         meta = DOC_META.get((ns, method)) or {}
         # 文档规范料源第二位：无目录 yaml 的门面（手编译组合面）走 DOC_SPEC

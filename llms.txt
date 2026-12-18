@@ -318,5 +318,5 @@
 
 - [openapi.json](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/openapi.json)：OpenAPI 3.1 机器可读合同
 - [llms-full.txt](https://raw.githubusercontent.com/open-winmale/wmshare/main/llms-full.txt)：本页所列文档拼接（接口章节全文；API 全量函数附录与指标库全文未内联，按需查原文）
-- 指标库全文约 228 KiB **未内联**进 llms-full.txt：头部只给指标族摘要，全量指标码按 [INDICATORS](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/INDICATORS.md) 取原文
+- 指标库全文约 229 KiB **未内联**进 llms-full.txt：头部只给指标族摘要，全量指标码按 [INDICATORS](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/INDICATORS.md) 取原文
 - [CONTRIBUTING](https://raw.githubusercontent.com/open-winmale/wmshare/main/CONTRIBUTING.md)：贡献门禁与内容规范

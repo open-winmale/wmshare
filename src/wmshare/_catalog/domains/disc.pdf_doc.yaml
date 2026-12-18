@@ -85,10 +85,13 @@ functions:
           - {name: file_key, type: string, cn: 文档键}
           - {name: text, type: string, cn: 正文（默认前 4000 字预览；opts 可改窗口）}
           - {name: text_truncated, type: bool, cn: 是否截断}
-          - {name: page, type: integer, cn: 片段寻址命中的页号（可选）}
+          - {name: page, type: integer, cn: 片段寻址命中的页号（可选）, optional: true}
+
           - {name: source_url, type: string, cn: 原文链接}
-          - {name: error, type: string, cn: 错误码（未就绪时）}
-          - {name: note, type: string, cn: 说明（未就绪时引导 read_markdown）}
+          - {name: error, type: string, cn: 错误码（未就绪时）, optional: true}
+
+          - {name: note, type: string, cn: 说明（未就绪时引导 read_markdown）, optional: true}
+
     example: 'pdf_doc.read_text("xxx", "", {"page": 3})'
   - name: pdf_doc.read_markdown
     when_to_use:
@@ -114,10 +117,16 @@ functions:
           - {name: file_key, type: string, cn: 文档键}
           - {name: status, type: string, cn: 文档状态}
           - {name: source_url, type: string, cn: 原文链接}
-          - {name: kind, type: string, cn: 文档类型}
-          - {name: error, type: string, cn: 错误码（markdown_not_linked 等）}
+          - {name: kind, type: string, cn: 文档类型, optional: true}
+
+          - {name: error, type: string, cn: 错误码（markdown_not_linked 等）, optional: true}
+
           - {name: note, type: string, cn: 说明（命中经营评述/markdown 挂接状态）}
-          - {name: artifacts, type: object, cn: 产物挂接（pdf_oss/markdown cache_id）}
+          - {name: artifacts, type: object, cn: 产物挂接（pdf_oss/markdown cache_id）, optional: true}
+
+          - {name: markdown, type: object, cn: 'markdown 产物包（cache_id/lane/mda_available 等）'}
+          - {name: mda, type: string, cn: markdown 正文（mda_available=true 时）, optional: true}
+          - {name: stock_code, type: string, cn: 关联证券代码（可空）, optional: true}
     example: 'pdf_doc.read_markdown("", "", "600519", "2024")'
     notes:
       - 优先返回经营评述（rpt_txt_mda，按 stock+period 命中）；全量 report.md 在
@@ -148,6 +157,7 @@ functions:
           - {name: task, type: object, cn: 转换任务信息}
           - {name: source_url, type: string, cn: 原文链接}
           - {name: oss_url, type: string, cn: PDF 存储链接}
+          - {name: error, type: string, cn: 失败原因（status=failed 时，可空串）}
     example: 'pdf_doc.status("xxx", "")'
   - name: pdf_doc.find_by_url
     when_to_use:
@@ -174,7 +184,8 @@ functions:
           - {name: announcement_id, type: string, cn: 公告 ID, optional: true}
           - {name: title, type: string, cn: 标题}
           - {name: announce_date, type: string, cn: 披露日}
-          - {name: text_chars, type: int, cn: 正文字符数}
+          - {name: text_chars, type: int, cn: 正文字符数, optional: true}
+
           - {name: text, type: string, cn: 正文}
           - {name: convert_policy, type: string, cn: 转换策略}
           - {name: source_url, type: string, cn: 原文链接}
@@ -213,7 +224,8 @@ functions:
           - {name: announcement_id, type: string, cn: 公告 ID, optional: true}
           - {name: title, type: string, cn: 标题}
           - {name: announce_date, type: string, cn: 披露日}
-          - {name: text_chars, type: int, cn: 正文字符数}
+          - {name: text_chars, type: int, cn: 正文字符数, optional: true}
+
           - {name: text, type: string, cn: 正文}
           - {name: convert_policy, type: string, cn: 转换策略}
           - {name: source_url, type: string, cn: 原文链接}

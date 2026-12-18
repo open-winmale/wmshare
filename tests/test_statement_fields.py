@@ -913,7 +913,10 @@ def test_currency_notice_date_meta_rows_registered(registry: dict) -> None:
 
     read.xs 黑名单制透视对非 META 键自动成 {k,cn,vals} 行——SDK 侧认领即
     statements_fields.yaml 的 4 键 × 4 报表面（currency_bs…update_date_kf）。
-    港美 fin 文档无此键（2026-12-17 test 实拍三票 NONE），待上游富化。
+    港美源 fin 文档无此键（2026-12-17 test 实拍三票 NONE）——meta 行由
+    read.xs 脚本层合成（2026-12-18 script hkus-stmt-meta：currency=$CCY_FIN
+    口径、noticeDate HK=caibao / US=SEC file_date 仅 2026-07-31 起），
+    合成行发布后补 HK/US 各一票 live 断言。
     """
     items = {x["id"]: x for x in registry["items"]}
     for stmt, sec in (("bs", "bs_eq"), ("is", "is_net"), ("cf", "cf_end"), ("kf", "kf_headline")):

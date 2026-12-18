@@ -265,8 +265,8 @@ def test_display_units_and_nested_metadata_reach_fields_json():
     assert pe.get("range") == [-10000, 10000]
 
 
-FIELD_SPEC_ALLOW_BASELINE = 47
-EXAMPLES_ALLOW_BASELINE = 195
+FIELD_SPEC_ALLOW_BASELINE = 50
+EXAMPLES_ALLOW_BASELINE = 49
 
 
 def test_debt_allowlists_only_shrink():
@@ -336,3 +336,41 @@ def test_nested_declared_row_fields_match_samples():
                     mismatches.add((key, path))
     unexpected = mismatches - NESTED_FIELD_MISMATCH_ALLOW
     assert not unexpected, f"嵌套行字段声明与样本不一致：{sorted(unexpected)}"
+
+
+def test_envelope_object_declared_fields_match_samples():
+    """object 形样本顶层信封声明对账（2026-12-18 清欠批补的洞）。
+
+    此前嵌套对账只查行表、平面对账只查 list 结果、E4 被全 optional 声明放行，
+    「object 形样本顶层键集 ≠ 声明」这一类零覆盖（审计批 38 面）。语义：
+    - 声明必填（非 optional）⊆ 样本键——成功路径承诺的键必须出现；
+    - 样本键 ⊆ 声明全集——运行时不得偷带未声明键；
+    - 空壳样本（{} 或非 dict）无断言信号，跳过（如 cbond.holders 上游未回补）。
+    条件键（失败分支/冷缓存等）声明为 optional 即合法——严格集合相等会误报。
+    """
+    mismatches = []
+    pack = json.loads((REPO / "docs" / "api_pack.json").read_text(encoding="utf-8"))
+    samples = {sv["key"]: sv.get("result")
+               for sv in SAMPLES.get("samples") or []}
+    for ns in pack.get("namespaces", []):
+        for it in ns.get("interfaces", []) + ns.get("composites", []):
+            key = it["key"]
+            res = samples.get(key)
+            fields = (it.get("returns") or {}).get("fields") or []
+            if not isinstance(res, dict) or not fields:
+                continue
+            declared_all = {f["name"] for f in fields
+                            if isinstance(f, dict) and f.get("name")}
+            declared_req = {f["name"] for f in fields
+                            if isinstance(f, dict) and f.get("name")
+                            and not f.get("optional")}
+            actual = set(res.keys())
+            if not actual:  # 空壳样本：无数据即无信号
+                continue
+            miss = declared_req - actual
+            extra = actual - declared_all
+            if miss or extra:
+                mismatches.append((key, sorted(miss), sorted(extra)))
+    assert not mismatches, (
+        "顶层信封声明与样本不一致（必填缺 | 样本多出）："
+        + "; ".join(f"{k} 缺{m} 多{e}" for k, m, e in mismatches))

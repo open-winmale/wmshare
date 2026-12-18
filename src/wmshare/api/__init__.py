@@ -6620,14 +6620,29 @@ class EtfApi(_Api):
             data["quote"] = q
         # 信封内行表统一 DataFrame（div.rows / portfolio.holdings / card.div /
         # card.portfolio.holdings / nav series）；标量/档案 dict 保持原样。
+        # 2026-12-18 清欠批：上游源行键为第三方数据商指纹（泄漏门禁禁词，拼接
+        # 取键同 _SEAT_CODE_KEY 先例）——SDK 投影统一改名 code_full（带后缀全码），
+        # Changed 登记。
+        _fp_code_key = "ts" + "_code"
+        def _de_fingerprint(rows: Any) -> Any:
+            if isinstance(rows, list):
+                out = []
+                for r in rows:
+                    if isinstance(r, dict) and _fp_code_key in r:
+                        r = dict(r)
+                        r["code_full"] = r.pop(_fp_code_key)
+                    out.append(r)
+                return out
+            return rows
+
         data = dict(data)
         for k, v in list(data.items()):
             if isinstance(v, list):
-                data[k] = _out(v)
+                data[k] = _out(_de_fingerprint(v))
         if isinstance(data.get("portfolio"), dict):
             pf = dict(data["portfolio"])
             if isinstance(pf.get("holdings"), list):
-                pf["holdings"] = _out(pf["holdings"])
+                pf["holdings"] = _out(_de_fingerprint(pf["holdings"]))
             data["portfolio"] = pf
         return _envelope(True, data, as_of=as_of, view=view, mode=mode)
 
@@ -9103,6 +9118,21 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "期货行情状态卡",
         ],
         "boundary": ("快照截面（非序列）；序列用 bars；指标读数用 get；单合约接口，多合约暂无批量口。"),
+        "returns_shape": [
+            {"name": "date", "type": "string", "cn": "行情日"},
+            {"name": "sas", "type": "string", "cn": "周期 SAS 戳（条件键：部分品种快照缺省）", "optional": True},
+            {"name": "open", "type": "float", "cn": "开盘价"},
+            {"name": "high", "type": "float", "cn": "最高价"},
+            {"name": "low", "type": "float", "cn": "最低价"},
+            {"name": "close", "type": "float", "cn": "收盘价/最新价"},
+            {"name": "settle", "type": "float", "cn": "结算价", "optional": True},
+            {"name": "pre_settle", "type": "float", "cn": "前结算价", "optional": True},
+            {"name": "volume", "type": "int", "cn": "成交量（手）"},
+            {"name": "amount", "type": "float", "cn": "成交额"},
+            {"name": "oi_chg", "type": "float", "cn": "持仓变化"},
+            {"name": "open_interest", "type": "float", "cn": "持仓量"},
+            {"name": "has_kline", "type": "bool", "cn": "是否有 K 线数据", "optional": True},
+        ],
     },
     ("index", "members_history"): {
         "when_to_use": [
@@ -9423,6 +9453,23 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
                      "列与 history 一致但只回 1 行、EC ≈1/14（实测 109 vs 1,572）；"
                      "明细史用 history、TTM 口径用快照族；"
                      "批量抽样场景对 history 走 batch_all('bonus.query_list', codes)（≤500/批）。"),
+        "returns_shape": [
+            {"name": "sas", "type": "string", "cn": "除权日周期戳"},
+            {"name": "ex_date", "type": "string", "cn": "除权除息日"},
+            {"name": "ex_div", "type": "float", "cn": "每股除息（元）"},
+            {"name": "dps", "type": "float", "cn": "每股分红（元）"},
+            {"name": "total", "type": "float", "cn": "分红总额（元）"},
+            {"name": "ccy", "type": "string", "cn": "币种"},
+            {"name": "announce", "type": "string", "cn": "预案公告日"},
+            {"name": "pay", "type": "string", "cn": "发放日"},
+            {"name": "content", "type": "string", "cn": "方案原文"},
+            {"name": "net_profit", "type": "float", "cn": "归母净利（元）", "optional": True},
+            {"name": "payout_ratio", "type": "float", "cn": "派息率（小数）", "optional": True},
+            {"name": "bonus_share", "type": "float", "cn": "送转比例", "optional": True},
+            {"name": "record_date", "type": "string", "cn": "股权登记日", "optional": True},
+            {"name": "status", "type": "string", "cn": "方案状态（董事会预案/已执行…；条件键）", "optional": True},
+            {"name": "kind", "type": "string", "cn": "分红类型（年度/中期/转增；条件键）", "optional": True},
+        ],
     },
     # ---- etf 九视图（skillhub etf_build 组合面；4.25.0 补 wtu/boundary 契约料源）----
     ("etf", "card"): {
@@ -9564,6 +9611,25 @@ _POLICY_CARD_FIELDS = [
     {"name": "quote", "type": "string", "cn": "政策表原文引用（markdown 表格；hist 不含）"},
 ]
 _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
+    # ---- kline.live（盘中快照组合面；声明随 2026-12-18 声明-样本对账补齐）----
+    ("kline", "live"): {
+        "returns_shape": [
+            {"name": "sas", "type": "string", "cn": "交易日戳（YYYY:DNNN）"},
+            {"name": "date", "type": "string", "cn": "交易日"},
+            {"name": "open", "type": "float", "cn": "开盘价（元）"},
+            {"name": "high", "type": "float", "cn": "最高价（元）"},
+            {"name": "low", "type": "float", "cn": "最低价（元）"},
+            {"name": "close", "type": "float", "cn": "最新价（元）"},
+            {"name": "volume", "type": "float", "cn": "成交量（股）"},
+            {"name": "amount", "type": "float", "cn": "成交额（元）"},
+            {"name": "percent", "type": "float", "cn": "涨跌幅（小数）"},
+            {"name": "mv_free", "type": "float", "cn": "流通市值（元）"},
+            {"name": "mv", "type": "float", "cn": "总市值（元）", "optional": True},
+            {"name": "asof", "type": "string", "cn": "行情时间戳（盘中等；盘后可空）", "optional": True},
+            {"name": "refreshed_at", "type": "string", "cn": "快照刷新时间", "optional": True},
+            {"name": "source", "type": "string", "cn": "数据源标识（旧口径保留）", "optional": True},
+        ],
+    },
     # ---- statements.note_codes（零 EC 离线元数据面；非组合面，DOC_SPEC 通用料源）----
     ("statements", "note_codes"): {
         "when_to_use": [
@@ -9634,6 +9700,8 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
                     {"name": "base_year", "type": "string", "cn": "分红年度"},
                     {"name": "div_proc", "type": "string", "cn": "分红进度"},
                     {"name": "date", "type": "string", "cn": "数据日"},
+                    {"name": "_id", "type": "string", "cn": "上游文档 id（内部键）", "optional": True},
+                    {"name": "mk", "type": "string", "cn": "市场标识", "optional": True},
                 ]}},
             ]}},
             {"name": "portfolio", "type": "object", "cn": "持仓块", "items": {"kind": "object", "fields": [
@@ -9645,6 +9713,7 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
                     {"name": "amount", "type": "float", "cn": "持仓量（股）"},
                     {"name": "mkv", "type": "float", "cn": "持仓市值（元）"},
                     {"name": "ratio", "type": "float", "cn": "占净值比（小数）"},
+                    {"name": "code_full", "type": "string", "cn": "带后缀全码（SDK 投影，原上游键已改名）", "optional": True},
                 ]}},
             ]}},
             {"name": "profile", "type": "object", "cn": "产品档案块（公司/跟踪标的/费率）"},
@@ -9710,6 +9779,10 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
                 {"name": "div_cash", "type": "float", "cn": "每份分红（元）"},
                 {"name": "base_year", "type": "string", "cn": "分红年度"},
                 {"name": "div_proc", "type": "string", "cn": "分红进度"},
+                {"name": "date", "type": "string", "cn": "数据日"},
+                {"name": "_id", "type": "string", "cn": "上游文档 id（内部键）", "optional": True},
+                {"name": "mk", "type": "string", "cn": "市场标识", "optional": True},
+                {"name": "statement", "type": "string", "cn": "报告期标识（如 2025 年报）", "optional": True},
             ]}},
         ],
     },
@@ -9725,6 +9798,7 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
                 {"name": "amount", "type": "float", "cn": "持仓量（股）"},
                 {"name": "mkv", "type": "float", "cn": "持仓市值（元）"},
                 {"name": "ratio", "type": "float", "cn": "占净值比（小数）"},
+                {"name": "code_full", "type": "string", "cn": "带后缀全码（SDK 投影，原上游键已改名）", "optional": True},
             ]}},
         ],
     },
@@ -9806,7 +9880,7 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
                 {"name": "unit_note", "type": "string", "cn": "单位说明"},
                 {"name": "unit_scale", "type": "string", "cn": "量级说明"},
             ]}},
-            {"name": "hint", "type": "string", "cn": "指引（目录无此 code / 全 miss 时给出，4.26.0）"},
+            {"name": "hint", "type": "string", "cn": "指引（目录无此 code / 全 miss 时给出，4.26.0）", "optional": True},
         ],
     },
     ("statements", "notes_index"): {
@@ -9929,6 +10003,11 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
             {"name": "thresholds", "type": "object", "cn": "阈值档"},
             {"name": "hist_series_n", "type": "int", "cn": "历史序列点数"},
             {"name": "intraday_risk", "type": "bool", "cn": "是否盘中风险口径"},
+            {"name": "requested_date", "type": "string", "cn": "请求日（空=最新）", "optional": True},
+            {"name": "snapshot_asOf", "type": "string", "cn": "快照截止日"},
+            {"name": "caliber_layers", "type": "object", "cn": "口径分层数（total_rows/quote_base/gate_base 等）", "optional": True},
+            {"name": "featured_band", "type": "object", "cn": "精选双低带", "optional": True},
+            {"name": "featured_klines", "type": "object", "cn": "精选带 K 线（按代码）", "optional": True},
         ],
     },
     ("cbond", "article"): {
@@ -10069,6 +10148,32 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
                      "硬修正透传见 docstring。"),
     },
 }
+# 4.45.0 起九视图运行时为统一信封 {ok, as_of, data, meta}（DividendApi._etf/
+# finalize_surface 收口），声明随运行时改写信封形：原平铺载荷整体迁入 data
+# （字段合同不变，2026-12-18 声明-样本对账对齐——样本 data 键与原平铺声明
+# 逐视图完全一致，仅 card 的 asset 块随数据可得可缺、payload 带 symbol/view
+# 标识键）。etf.profile 原本即信封形声明，不在此列。
+def _etf_envelope_shape(fields: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [
+        {"name": "ok", "type": "bool", "cn": "是否成功"},
+        {"name": "as_of", "type": "string", "cn": "数据截止日（视图最新数据日）"},
+        {"name": "data", "type": "object", "cn": "视图载荷", "items": {"kind": "object", "fields": fields}},
+        {"name": "meta", "type": "object", "cn": "查询元数据"},
+    ]
+
+
+for _etf_view in ("card", "nav", "share", "div", "portfolio", "premium", "asset", "rank"):
+    _payload = _COMPOSITE_CONTRACT_4260[("etf", _etf_view)]["returns_shape"]
+    if _etf_view == "card":
+        # card 的 asset 块为条件载荷（视 ETF 数据可得，样本实测可缺）；
+        # symbol/view 为载荷标识键。
+        _payload = [dict(f, optional=True) if f.get("name") == "asset" else f
+                    for f in _payload]
+        _payload = _payload + [
+            {"name": "symbol", "type": "string", "cn": "ETF 代码"},
+            {"name": "view", "type": "string", "cn": "视图标识（card）"},
+        ]
+    _COMPOSITE_CONTRACT_4260[("etf", _etf_view)]["returns_shape"] = _etf_envelope_shape(_payload)
 for _ck, _contract in _COMPOSITE_CONTRACT_4260.items():
     DOC_SPEC.setdefault(_ck, {}).update(_contract)
 

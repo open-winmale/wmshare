@@ -297,42 +297,57 @@ functions:
         kind: object
         cn: 单季账本
         fields:
-          - {name: ok, type: bool, cn: 是否命中}
-          - {name: period, type: string, cn: 报告期, optional: true}
-          - name: positions
-            type: array
-            cn: 持仓行（cusip/issuer/symbol/shares/value/weight/put_call/share_type）
-            optional: true
-            items:
-              kind: object
-              fields:
-                - {name: cusip, type: string, cn: CUSIP}
-                - {name: issuer, type: string, cn: 发行人}
-                - {name: symbol, type: string, cn: 股票代码}
-                - {name: shares, type: float64, cn: 持股数（股）}
-                # 上游 weight 是字符串小数（"0.249514"）；5.0 再评估 canonical 数值化。
-                - {name: weight, type: string, cn: 组合权重（字符串小数）}
-                - {name: put_call, type: string, cn: 期权方向（put/call）}
-                - {name: share_type, type: string, cn: 股份类型}
-          - name: changes
-            type: array
-            cn: '相对上一季变动（action: new|add|trim|exit|unchanged）'
-            optional: true
-            items:
-              kind: object
-              fields:
-                - {name: action, type: string, cn: 变动类型（new/add/trim/exit/unchanged）}
-                - {name: cusip, type: string, cn: CUSIP}
-                - {name: issuer, type: string, cn: 发行人}
-                - {name: symbol, type: string, cn: 股票代码}
-                - {name: shares, type: float64, cn: 本期持股数（股）}
-                # value（本期申报市值，美元）裸名待 5.0 改 canonical，本批不新增 allowlist。
-          - {name: counts, type: object, cn: '变动计数（add/new/trim/unchanged）', optional: true}
-          - {name: scope, type: string, cn: 口径说明原文, optional: true}
-          - {name: value_sum, type: float64, cn: 合计市值（申报原文单位）, optional: true}
-          - {name: value_unit, type: string, cn: 金额单位, optional: true}
-          - {name: previous_period, type: string, cn: 上一报告期, optional: true}
-          - {name: error, type: string, cn: 未命中原因, optional: true}
+          - {name: ok, type: bool, cn: 是否成功}
+          - {name: person_id, type: string, cn: 经理人 id（如 buffett）}
+          - {name: name, type: string, cn: 经理人中文名}
+          - {name: manager_name, type: string, cn: 经理人英文名}
+          - {name: filer_cik, type: string, cn: 申报机构 CIK}
+          - {name: reported_by_cik, type: string, cn: 代报 CIK}
+          - {name: form, type: string, cn: 申报表型（13F-HR 等）}
+          - {name: accession, type: string, cn: 本期 accession 号}
+          - {name: filing_accessions, type: array, cn: 关联 accession 列表, items: {type: string}}
+          - {name: notice_accession, type: string, cn: NOTICE 关联号（可空）, optional: true}
+          - {name: filing_date, type: string, cn: EDGAR 申报日 YYYY-MM-DD}
+          - {name: period, type: string, cn: 报告期末 YYYY-MM-DD}
+          - {name: previous_period, type: string, cn: 上期报告期末, optional: true}
+          - {name: status, type: string, cn: 抓取状态（fetched 等）}
+          - {name: scope, type: string, cn: 账本口径说明（13(f) 多头等）}
+          - {name: position_count, type: int, cn: 持仓只数（个）}
+          - {name: raw_row_count, type: int, cn: 上游原始行数}
+          - {name: value_sum, type: float64, cn: 持仓总市值（value_unit 计）}
+          - {name: value_unit, type: string, cn: 市值币种（usd）}
+          - {name: positions, type: array, cn: 持仓明细行（13F 原始投影）, items: {kind: object, fields: [
+    {name: issuer, type: string, cn: 发行人名称},
+    {name: symbol, type: string, cn: 交易代码, optional: true},
+    {name: cusip, type: string, cn: CUSIP},
+    {name: share_type, type: string, cn: 股份类别, optional: true},
+    {name: put_call, type: string, cn: 期权方向（Put/Call，空=股票）, optional: true},
+    {name: title_of_class, type: string, cn: 分类别, optional: true},
+    {name: value, type: float64, cn: 市值（千美元，EDGAR 披露口径）, optional: true},
+    {name: shares, type: float64, cn: 持股数, optional: true},
+    {name: other_managers, type: array, cn: 共同申报人编号数组, optional: true, items: {type: string}},
+    {name: row_count, type: int, cn: 行内计数, optional: true},
+    {name: market, type: string, cn: 市场, optional: true},
+    {name: value_raw, type: any, cn: 市值原值, optional: true},
+    {name: weight, type: string, cn: 组合权重（EDGAR 原文小数串，如 0.249514；SDK 派生）, optional: true},
+  ]}}
+          - {name: changes, type: array, cn: 较上期变动行（SDK 派生）, items: {kind: object, fields: [
+    {name: action, type: string, cn: 变动动作（new/add/trim/exit/unchanged）},
+    {name: issuer, type: string, cn: 发行人名称},
+    {name: symbol, type: string, cn: 交易代码, optional: true},
+    {name: cusip, type: string, cn: CUSIP},
+    {name: market, type: string, cn: 市场, optional: true},
+    {name: put_call, type: string, cn: 期权方向, optional: true},
+    {name: title_of_class, type: string, cn: 分类别, optional: true},
+    {name: shares, type: float64, cn: 本期持股数, optional: true},
+    {name: previous_shares, type: float64, cn: 上期持股数, optional: true},
+    {name: share_delta, type: float64, cn: 持股变动, optional: true},
+    {name: weight, type: string, cn: 本期权重（EDGAR 原文小数串）, optional: true},
+    {name: previous_weight, type: string, cn: 上期权重（EDGAR 原文小数串）, optional: true},
+  ]}}
+          - {name: counts, type: object, cn: 变动计数（add/trim/new/unchanged）}
+          - {name: _id, type: string, cn: 桶 id（person:period；内部键）}
+          - {name: error, type: string, cn: 失败原因（ok=false 时）, optional: true}
     example: 'intl.holdings13f_holdings("buffett", "")'
   - name: intl.holdings13f_holders
     cn: 13F按股票找人

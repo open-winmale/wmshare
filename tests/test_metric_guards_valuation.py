@@ -36,13 +36,23 @@ def test_metric_meta_carries_note(cat):
 
 
 def test_metric_meta_carries_note_for_valuation_params(cat):
-    """四码的 note 要说明「平台常数」，否则用户会把 5.45% 当个股权益成本。"""
+    """估值参数 note 必须说明非逐票口径，否则用户会把 8.2% 当个股权益成本。
+
+    2026-12-17 平台 wacc_params 下沉后：CN $RF=中债 10Y 动态、$ERP=6.5% 常量、
+    $BETA=1.0 市场中性（逐票回归挂账）——「全市场同值」仍真但不再是固定常数，
+    断言改为按码校验口径来源与非逐票警示。
+    """
     for code in ("$RF", "$RM", "$BETA", "$RSE"):
         meta = cat.metric_meta(code)
         assert meta is not None, f"{code} 未进精选组"
         assert meta.get("range"), f"{code} 缺 range"
         note = meta.get("note") or ""
-        assert "常数" in note or "固定" in note, f"{code} note 未说明是平台常数"
+        if code == "$RF":
+            assert "中债" in note, "$RF note 未说明中债 10Y 动态口径"
+        elif code == "$RM":
+            assert "$RF+$ERP" in note, "$RM note 未说明组合口径"
+        else:
+            assert "个股" in note, f"{code} note 未含非逐票警示"
 
 
 # ---- 2. native=True 真的跳过守护 ----
@@ -111,10 +121,15 @@ def test_curated_group_count(cat):
     assert any(g["id"] == "valuation_params" for g in groups)
     # metric_groups() 是摘要视图，明细从 metrics_in_group 取
     total = sum(len(cat.metrics_in_group(g["id"])) for g in groups)
-    assert total == 82
+    # 12-18 清欠批：valuation_params 补 $ERP + WACC 链 11 码（随平台 714dbdd4
+    # 参数下沉），精选 82→94
+    assert total == 94
 
 
 def test_valuation_params_group_in_catalog(cat):
     ms = cat.metrics_in_group("valuation_params")
     codes = {m["code"] for m in ms}
-    assert codes == {"$RF", "$RM", "$BETA", "$RSE"}
+    assert codes == {"$RF", "$ERP", "$RM", "$BETA", "$RSE",
+                     "$WACC_WE", "$WACC_WD", "$WACC_WD_RAW", "$WACC_KD",
+                     "$WACC_TAX", "$WACC_IE", "$WACC_INT", "$WACC_INT_TTM",
+                     "$WACC_IBD", "$WACC_IBD_CHG", "$WACC_DEBT_OK"}

@@ -84,6 +84,8 @@ def main() -> int:
                     help="只拍 key 含该子串的接口（可多次）")
     ap.add_argument("--reshoot", action="append", default=[],
                     help="定向重拍已拍键（子串匹配，可多次；替换旧样本重计 EC）")
+    ap.add_argument("--backfill-fp", action="store_true",
+                    help="离线结构复核回填 shape_fp（零 EC；与 --force 互斥）")
     ap.add_argument("--prune", action="store_true",
                     help="只按当前 pack 剪掉孤儿样本并回写文件（不联网零 EC；与 --force 互斥）")
     ap.add_argument("--strict-sandbox", action="store_true",
@@ -91,6 +93,8 @@ def main() -> int:
     args = ap.parse_args()
     if args.prune and args.force:
         ap.error("--prune 与 --force 互斥（force 丢弃存量，无从剪枝）")
+    if args.backfill_fp and (args.force or args.prune):
+        ap.error("--backfill-fp 与 --force/--prune 互斥（独立离线回写）")
 
     pack = json.loads(API_PACK_OUT.read_text(encoding="utf-8"))
     ifaces = [i for n in pack["namespaces"]
@@ -124,6 +128,79 @@ def main() -> int:
     for s in samples:
         if not s.get("captured_at"):
             s["captured_at"] = prev_date
+
+    if args.backfill_fp:
+        # 离线结构复核回填 shape_fp（零 EC）：样本键集与当前声明双向一致
+        # （声明必填⊆样本键⊆声明全集，嵌套一层下探）才回填——不是伪造 fp，
+        # 是「该样本与当前声明结构一致」的程序化取证；不一致者保持 legacy
+        # （validate_examples E5 继续 counts），定性后走定向重拍。
+        # （此前注释「shape_fp 不回填不得伪造」针对的是无取证盲回填。）
+        entry_map = {i["key"]: i for i in ifaces}
+
+        def _matches(res, fields):
+            declared = [f for f in fields if isinstance(f, dict) and f.get("name")]
+            all_names = {f["name"] for f in declared}
+            req = {f["name"] for f in declared if not f.get("optional")}
+            chunks = res if isinstance(res, list) else [res]
+            if isinstance(res, list) and not res:
+                return False
+            for ch in chunks:
+                if not isinstance(ch, dict):
+                    return False
+                k = set(ch.keys())
+                if not k or not req <= k or not k <= all_names:
+                    return False
+            for f in declared:
+                items = f.get("items")
+                sub = items.get("fields") if isinstance(items, dict) else None
+                if not sub:
+                    continue
+                sub_all = {x["name"] for x in sub if isinstance(x, dict) and x.get("name")}
+                sub_req = {x["name"] for x in sub if isinstance(x, dict)
+                           and x.get("name") and not x.get("optional")}
+                vals = (res.get(f["name"]) if isinstance(res, dict) else None)
+                vals = vals if isinstance(vals, list) else [vals]
+                for ch in vals:
+                    if not isinstance(ch, dict):
+                        continue
+                    ck = set(ch.keys())
+                    if not sub_req <= ck or not ck <= sub_all:
+                        return False
+            return True
+
+        filled = 0
+        kept_legacy = []
+        for smp in prev_map.values():
+            if smp.get("shape_fp") or "result" not in smp:
+                continue
+            iface = entry_map.get(smp["key"])
+            if not iface:
+                continue
+            if _matches(smp.get("result"), (iface.get("returns") or {}).get("fields") or []):
+                smp["shape_fp"] = shape_fp(iface)
+                filled += 1
+            else:
+                kept_legacy.append(smp["key"])
+        entries = list(prev_map.values())
+        ok = sum(1 for x in entries if "result" in x)
+        doc = {
+            "schema_version": 1,
+            "generated_by": "tools/generate_api_pack_samples.py",
+            "provenance": {
+                "credentials": prev.get("provenance", {}).get("credentials", "maintainer"),
+                "captured_at": prev.get("provenance", {}).get("captured_at", ""),
+                "ok": ok,
+                "total": len(entries),
+                "total_ec": prev.get("provenance", {}).get("total_ec", 0),
+                "note": "shape_fp 经 --backfill-fp 离线结构复核回填（零 EC）",
+            },
+            "samples": entries,
+        }
+        API_PACK_SAMPLES.write_text(
+            json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(f"[backfill-fp] 回填 {filled} 个；保持 legacy {len(kept_legacy)} 个"
+              + (": " + ", ".join(sorted(kept_legacy)) if kept_legacy else ""))
+        return 0
 
     if args.prune:
         # 只回写剪枝结果（不联网零 EC）：ok/total 按现存条目重算；total_ec 是
