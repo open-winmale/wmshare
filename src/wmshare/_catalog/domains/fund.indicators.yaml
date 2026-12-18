@@ -15,6 +15,10 @@ units:
 requires: {path: sys/metric, preloaded: true}
 notes:
   - 指标代码带 _LAST 后缀 = 最新截面值；不带后缀 = 随最新财报期取值
+  - '对**宏观码**（$CPI / $CCTD_SPOT / $*_PX_AGENCY 等）上一条的「随最新财报期」指的是
+    **标的的财报期**（如传 symbol=600519 则随其季报游标折算成月），不是宏观数据自身的
+    发布期；宏观最新期与序列请用 cli.macro.query / cli.macro.asof（详见 market.macro 域
+    notes「时点口径差异」）。两者可能不同期，宏观码走 indicator.get 时缺月返回 null'
   - 指标层比率统一为小数（0.332=33.2%），金额统一为元（上游 cn 名偶带 "(%)"/"(亿)" 后缀，
     是命名遗留、不代表数值口径）；业绩预告的同比/幅度字段 SDK 已换算为小数（disc.events 域）
   - 新旧会计准则适配在指标计算内部完成，输出口径已归一

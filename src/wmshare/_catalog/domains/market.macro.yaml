@@ -7,8 +7,9 @@ priority: P2
 markets: [cn]
 description: 宏观与行业时序——宏观指标原生点列/as-of/采样频率（$CPI/$GDP/$M2 等指标码
   经本域取数）、中债收益率曲线按曲线名+期限取值，以及乘联会厂商排行、手机品牌周份额、
-  新势力周销量与月交付、家电月度产销等市场情报单值查询。指标码层（cli.indicator）可
-  直接取宏观当前值；本域提供时序结构与原生频率。
+  新势力周销量与月交付、家电月度产销等市场情报单值查询。指标码层（cli.indicator）对
+  宏观码沿用**标的财报游标**取「当期」，与本域的最新落库期可能不同期（见 notes 时点
+  口径差异）；本域提供时序结构与原生频率，宏观最新期与序列以本域为准。
 data_origin: [平台数据服务]
 units:
   value: 上游原值（宏观指标为原生口径，非全库小数比率口径；见 notes）
@@ -21,16 +22,25 @@ notes:
     按指标含义解读，勿套用全库小数比率口径'
   - 'bond_curve 返回小数口径收益率（10年 0.0168 = 1.68%，2026-11 实测）；曲线名/期限
     须与服务端披露名一致'
-  - 'query.series 与 spots 按期降序（最新在前），期点格式如 "2026:M09"/"2026:Q3"；
-    指标码大小写与 $ 前缀可省（"cpi" 等价 "$CPI"）'
+  - 'query.series 按期**升序**（旧→新，最新在末行，as_of=series[-1].sas）；服务端
+    spots 原始返回为降序（新→旧），SDK 已统一翻转为升序，调用方取最新点用 iloc[-1]。
+    期点格式如 "2026:M09"/"2026:Q3"；指标码大小写与 $ 前缀可省（"cpi" 等价 "$CPI"）'
   - '行业情报按披露名单精确匹配取值（厂商「比亚迪汽车」、品牌「小米」），当期无行/
     名单不含该名返回 nil（实测 nev_weekly/avc/chinaiol 部分名单在库为空即返回 nil）；
     share/rank 为披露原值（小米 share=11、rank=4）'
   - 'nev_weekly/phone_share 源已停发（分别自 2025-09 / 2026-09 起，采集任务暂停）：
     接口返回的是停发前最后值而非当期，调用方勿当作实时数据使用；
     nev_monthly/avc_monthly/chinaiol_monthly 采集正常持续更新'
-  - '指标码层等价物：cli.indicator.get(sym, "$CPI") 与宏观 as-of 同源（指标码层走
-    单位换算管线，本域返回上游原值）'
+  - '指标码层等价物：cli.indicator.get(sym, "$CPI") 与 macro.asof **同源**（两者都走
+    store.latest 语义：取该 store 最新落库期；指标码层另过单位换算管线，本域返回上游
+    原值）'
+  - '**时点口径差异（重要）**：cli.indicator.get 对宏观码的「当期」由**标的财报游标**
+    决定（游标降粒度到月后精确命中，缺该月文档即返回 null），与宏观数据自身发布期
+    无关；macro.query 的 latest 是**该 store 最新落库期**（缺期自动回溯到更早一期）。
+    因此同一码两者可能不同期甚至一个 null 一个有值（2026-12-18 实测：河北
+    $HE_PX_AGENCY indicator.get=null / macro.query=2026-M08；广东 $GD_PX_AGENCY
+    505.8 / 489.6）。**宏观时序与最新期请统一用 macro.query / macro.asof**；
+    indicator.get 仅适合「随标的财报期对齐」的横向比较'
   - '官方储备（reserve.*）：forex/gold 有数据、sdr/total 上游无生产者（reserve.list 以
     available=false 如实标注）；返回美元数值（实测 forex=3.405e12=3.4 万亿美元、
     gold=3.064e11=3064 亿美元），不是亿元也不是亿美元——上游 Base=亿美元×1e8，

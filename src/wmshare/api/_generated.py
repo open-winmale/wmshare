@@ -2970,10 +2970,11 @@ class MacroNS(_Ns):
     - 汇率类指标码 $CR_HKD_LAST / $CR_USD_LAST 为月频（不是估值日即期）；日频/即期请用 cli.fx.rate / fx.history / fx.query_bars
     - 宏观数值为上游原生口径不做换算：$CPI 等价格指数=点（上年同期=100，实测 100.9）， $GDP/$M2 等流量存量=元（asof 实测 $GDP 107107120000000 ≈ 107.1 万亿元）；使用时 按指标含义解读，勿套用全库小数比率口径
     - bond_curve 返回小数口径收益率（10年 0.0168 = 1.68%，2026-11 实测）；曲线名/期限 须与服务端披露名一致
-    - query.series 与 spots 按期降序（最新在前），期点格式如 "2026:M09"/"2026:Q3"； 指标码大小写与 $ 前缀可省（"cpi" 等价 "$CPI"）
+    - query.series 按期**升序**（旧→新，最新在末行，as_of=series[-1].sas）；服务端 spots 原始返回为降序（新→旧），SDK 已统一翻转为升序，调用方取最新点用 iloc[-1]。 期点格式如 "2026:M09"/"2026:Q3"；指标码大小写与 $ 前缀可省（"cpi" 等价 "$CPI"）
     - 行业情报按披露名单精确匹配取值（厂商「比亚迪汽车」、品牌「小米」），当期无行/ 名单不含该名返回 nil（实测 nev_weekly/avc/chinaiol 部分名单在库为空即返回 nil）； share/rank 为披露原值（小米 share=11、rank=4）
     - nev_weekly/phone_share 源已停发（分别自 2025-09 / 2026-09 起，采集任务暂停）： 接口返回的是停发前最后值而非当期，调用方勿当作实时数据使用； nev_monthly/avc_monthly/chinaiol_monthly 采集正常持续更新
-    - 指标码层等价物：cli.indicator.get(sym, "$CPI") 与宏观 as-of 同源（指标码层走 单位换算管线，本域返回上游原值）
+    - 指标码层等价物：cli.indicator.get(sym, "$CPI") 与 macro.asof **同源**（两者都走 store.latest 语义：取该 store 最新落库期；指标码层另过单位换算管线，本域返回上游 原值）
+    - **时点口径差异（重要）**：cli.indicator.get 对宏观码的「当期」由**标的财报游标** 决定（游标降粒度到月后精确命中，缺该月文档即返回 null），与宏观数据自身发布期 无关；macro.query 的 latest 是**该 store 最新落库期**（缺期自动回溯到更早一期）。 因此同一码两者可能不同期甚至一个 null 一个有值（2026-12-18 实测：河北 $HE_PX_AGENCY indicator.get=null / macro.query=2026-M08；广东 $GD_PX_AGENCY 505.8 / 489.6）。**宏观时序与最新期请统一用 macro.query / macro.asof**； indicator.get 仅适合「随标的财报期对齐」的横向比较
     - 官方储备（reserve.*）：forex/gold 有数据、sdr/total 上游无生产者（reserve.list 以 available=false 如实标注）；返回美元数值（实测 forex=3.405e12=3.4 万亿美元、 gold=3.064e11=3064 亿美元），不是亿元也不是亿美元——上游 Base=亿美元×1e8， 展示层 /1e8 还原成亿美元；黄金为美元市值口径（非吨数/盎司）
     - 储备数据来自已停摆的采集链，末值可能滞后（实测 forex/gold 最新期 2026-10）； reserve.asof/query 返回真实期次，调用方自行判断新鲜度，勿假定当月
     - 全球财经日历（macro.calendar）：覆盖 77 个国家/地区的经济数据公布（economic）、 重大财经事件（event）、交易所休市安排（holiday）与专题会议（meet）；importance=1/2/3 （一般/重要/极重要）；经济数据 actual/forecast/previous 保留原披露口径并配 unit 列 自说明，未公布或缺失字段返回 nil（不补 0）
@@ -3207,6 +3208,7 @@ class MetricNS(_Ns):
 
     域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
     - 指标代码带 _LAST 后缀 = 最新截面值；不带后缀 = 随最新财报期取值
+    - 对**宏观码**（$CPI / $CCTD_SPOT / $*_PX_AGENCY 等）上一条的「随最新财报期」指的是 **标的的财报期**（如传 symbol=600519 则随其季报游标折算成月），不是宏观数据自身的 发布期；宏观最新期与序列请用 cli.macro.query / cli.macro.asof（详见 market.macro 域 notes「时点口径差异」）。两者可能不同期，宏观码走 indicator.get 时缺月返回 null
     - 指标层比率统一为小数（0.332=33.2%），金额统一为元（上游 cn 名偶带 "(%)"/"(亿)" 后缀， 是命名遗留、不代表数值口径）；业绩预告的同比/幅度字段 SDK 已换算为小数（disc.events 域）
     - 新旧会计准则适配在指标计算内部完成，输出口径已归一
     - 精选指标中声明 range 的代码由 SDK 在返回前做量级守护（违例抛 DataError）
@@ -3782,10 +3784,11 @@ class ReserveNS(_Ns):
     - 汇率类指标码 $CR_HKD_LAST / $CR_USD_LAST 为月频（不是估值日即期）；日频/即期请用 cli.fx.rate / fx.history / fx.query_bars
     - 宏观数值为上游原生口径不做换算：$CPI 等价格指数=点（上年同期=100，实测 100.9）， $GDP/$M2 等流量存量=元（asof 实测 $GDP 107107120000000 ≈ 107.1 万亿元）；使用时 按指标含义解读，勿套用全库小数比率口径
     - bond_curve 返回小数口径收益率（10年 0.0168 = 1.68%，2026-11 实测）；曲线名/期限 须与服务端披露名一致
-    - query.series 与 spots 按期降序（最新在前），期点格式如 "2026:M09"/"2026:Q3"； 指标码大小写与 $ 前缀可省（"cpi" 等价 "$CPI"）
+    - query.series 按期**升序**（旧→新，最新在末行，as_of=series[-1].sas）；服务端 spots 原始返回为降序（新→旧），SDK 已统一翻转为升序，调用方取最新点用 iloc[-1]。 期点格式如 "2026:M09"/"2026:Q3"；指标码大小写与 $ 前缀可省（"cpi" 等价 "$CPI"）
     - 行业情报按披露名单精确匹配取值（厂商「比亚迪汽车」、品牌「小米」），当期无行/ 名单不含该名返回 nil（实测 nev_weekly/avc/chinaiol 部分名单在库为空即返回 nil）； share/rank 为披露原值（小米 share=11、rank=4）
     - nev_weekly/phone_share 源已停发（分别自 2025-09 / 2026-09 起，采集任务暂停）： 接口返回的是停发前最后值而非当期，调用方勿当作实时数据使用； nev_monthly/avc_monthly/chinaiol_monthly 采集正常持续更新
-    - 指标码层等价物：cli.indicator.get(sym, "$CPI") 与宏观 as-of 同源（指标码层走 单位换算管线，本域返回上游原值）
+    - 指标码层等价物：cli.indicator.get(sym, "$CPI") 与 macro.asof **同源**（两者都走 store.latest 语义：取该 store 最新落库期；指标码层另过单位换算管线，本域返回上游 原值）
+    - **时点口径差异（重要）**：cli.indicator.get 对宏观码的「当期」由**标的财报游标** 决定（游标降粒度到月后精确命中，缺该月文档即返回 null），与宏观数据自身发布期 无关；macro.query 的 latest 是**该 store 最新落库期**（缺期自动回溯到更早一期）。 因此同一码两者可能不同期甚至一个 null 一个有值（2026-12-18 实测：河北 $HE_PX_AGENCY indicator.get=null / macro.query=2026-M08；广东 $GD_PX_AGENCY 505.8 / 489.6）。**宏观时序与最新期请统一用 macro.query / macro.asof**； indicator.get 仅适合「随标的财报期对齐」的横向比较
     - 官方储备（reserve.*）：forex/gold 有数据、sdr/total 上游无生产者（reserve.list 以 available=false 如实标注）；返回美元数值（实测 forex=3.405e12=3.4 万亿美元、 gold=3.064e11=3064 亿美元），不是亿元也不是亿美元——上游 Base=亿美元×1e8， 展示层 /1e8 还原成亿美元；黄金为美元市值口径（非吨数/盎司）
     - 储备数据来自已停摆的采集链，末值可能滞后（实测 forex/gold 最新期 2026-10）； reserve.asof/query 返回真实期次，调用方自行判断新鲜度，勿假定当月
     - 全球财经日历（macro.calendar）：覆盖 77 个国家/地区的经济数据公布（economic）、 重大财经事件（event）、交易所休市安排（holiday）与专题会议（meet）；importance=1/2/3 （一般/重要/极重要）；经济数据 actual/forecast/previous 保留原披露口径并配 unit 列 自说明，未公布或缺失字段返回 nil（不补 0）

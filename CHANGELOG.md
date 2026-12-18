@@ -9,6 +9,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.48.3] - 2026-12-18
+
+### Fixed · 宏观域时点口径声明止血（纯文档，零行为变更）
+
+- `market.macro` / `fund.indicators` 明确 **`indicator.get` 与 `macro.query` 的「当期」
+  不是同一概念**：前者对宏观码沿用**标的财报游标**（降粒度到月后精确命中，缺月返回
+  `null`），后者取**该 store 最新落库期**（缺期自动回溯）。实测同码可不同期甚至一空一有
+  （河北 `$HE_PX_AGENCY`：`indicator.get=null` / `macro.query=2026-M08`；广东
+  `$GD_PX_AGENCY`：505.8 vs 489.6）。宏观最新期与序列请统一用 `macro.query` / `macro.asof`
+- 修正 `market.macro` 内升降序自相矛盾的说明：`data.series` 为**升序**（旧→新，最新在
+  末行，`as_of=series[-1].sas`），服务端 `spots` 原始降序由 SDK 统一翻转
+- 修正一致性承诺措辞：`indicator.get` 对齐的是 `macro.asof`（`store.latest` 语义），
+  不是 `macro.query.latest`
+- 定位结论：这是**锚点设计差异**而非缺数据——宏观时序/分位/最新值以 macro 域为准
+
+### Changed · 上游巡检补盲（airflow 仓随本版说明）
+
+- `daily_data_guard` 新增宏观 PROPS 期次停更检测：按「缺 2 期」口径（100 天）抓长期
+  不动的最小期次，补动量检测只看环比的盲区（河北电价 2026-08 停更 4 个月此前在日报
+  完全不可见）。首轮实测命中 4 个真停更（河北 139d、广东月竞/中长期 139d、山东 382d），
+  其余 29 个 prefix 零误报
+- 河北电网代购价补跑（上游采集侧 transcription 修复后的补数，与 SDK 无关）
+
 ## [4.48.2] - 2026-12-18
 
 ### Fixed
