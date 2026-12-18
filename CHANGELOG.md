@@ -9,6 +9,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.46.0] - 2026-12-18
+
+### Changed · 声明清偿与台账批（HK/US 三表 meta 透出 + 30 面声明对齐）
+
+- `cli.etf.portfolio`（及 `etf.card` 的 portfolio 块）持仓行键改名：上游第三方数据商
+  指纹键（带市场后缀代码键）→ `code_full`。列集不变仅改名，旧行解包改按 `code_full` 取；
+  依兼容政策 §3.4 例外（泄漏门禁红线：第三方数据商指纹键不得上公开面）立即改正并在此明示
+- `cli.statements` 港/美面补齐 `currency` / `noticeDate` meta 行（与 A 股同款 PIT 锚）：
+  HK 币种=人民币常量（存储层已统一折算）、US=公司货币；公告日 HK join 披露库
+  NOTICE_DATE、US join SEC 申报 `file_date`（EDGAR 发现链自 2026-07-31 起，更早期次
+  诚实缺行）；`updateDate` 港美无等价源，维持 A 股独有。上游脚本已部署生产
+- WACC 指标族声明随上游主公式重写同步（市值权重 + 利息支出分子 + 税率/债务成本钳制）：
+  CN 无风险利率=中债 10Y 动态值、Beta=市场中性 1.0（逐票回归另行挂账）、HK/US 无风险
+  利率仍为占位值；12 个 `$WACC_*` 分项码补进精选组，range 按实测量级收紧
+- 30 面信封声明清偿：etf 八视图 `returns_shape` 对齐 2.0 信封形；`buyback.snapshot` /
+  `stocks.limit_price` / `segments.coverage` / `pdf_doc.*` 等补缺声明字段；
+  `filings.latest` 键名对齐运行时投影；`intl.holdings13f_holdings` 字段表重写；
+  条件出现字段 optional 化（声明必填⊆样本⊆声明全集）
+- 新增 object 形样本顶层信封对账门禁（声明↔样本双向对账），存量缺口清零且不再回潮；
+  E5 离线结构复核回填 149 个样本指纹 + 定向重拍（`statements.ops` / `dividend.window_stats` /
+  `kline.live` / `dividend.rating_all`）
+- `docs/BACKLOG.md` 落「三地投研数据核验 28 类处置台账」：逐类标注已修（带提交号）/
+  已声明不立项 / 待上游采集 / 待立项
+
 ## [4.45.0] - 2026-12-18
 
 ### Changed · 生成层契约全量对齐（同语义面双入口同形；行为修正 + 代码层兼容）

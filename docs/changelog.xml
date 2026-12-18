@@ -8,6 +8,13 @@
     <lastBuildDate>Fri, 18 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.46.0 (2026-12-18)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.46.0</link>
+      <guid isPermaLink="false">wmshare:4.46.0</guid>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 +0800</pubDate>
+      <description>—</description>
+    </item>
+    <item>
       <title>wmshare 4.45.0 (2026-12-18)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.45.0</link>
       <guid isPermaLink="false">wmshare:4.45.0</guid>
@@ -161,16 +168,6 @@ Fixed
       <description>Fixed
 - `kline.query_bars(sym=&quot;上证50&quot;)` 等中文指数名在 cn 客户端此前被 `_resolve_call_market` 的「非纯数字 → us」分支判成美股，网关报 `MARKET_MISMATCH`。现非 ASCII 标识符不再猜市场，回落会话默认（cn）， 由服务端 `index_alias` 解析为 `index.sz50`。
 - 服务端配套：指数标识符兼容扩展到 `index.*` / 短键 / 代码 / 交易所双向写法 / 中文名（生成表 `index_alias.generated.xs`）；`indices.*` 入参同步归一。</description>
-    </item>
-    <item>
-      <title>wmshare 4.37.2 (2026-12-13)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.37.2</link>
-      <guid isPermaLink="false">wmshare:4.37.2</guid>
-      <pubDate>Sun, 13 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Fixed
-- `SH000001` / `000001.SH` / `SZ399001` / `399001.SZ` 等「交易所 + 指数号段」 写法此前被 `infer_market` 按「非纯数字 → us」判成美股，网关读 `body.market=us` 后直接报 `MARKET_MISMATCH: market mismatch for 000001: request=us registry=MARKET_CN`。 现统一识别为 `cn`，并归一到平台指数键 `000001.INDEX` / `399001.INDEX`； `SH600519`、`000001.SZ` 等个股写法不受影响，裸 `000001` 仍按平安银行处理。
-- 显式美股会话下同样强制 `cn`，避免 A 股指数被路由到 us 库。
-- 平台侧配套：`kline.is_index_sym` / `index_quote.store_symbol` 同步识别 交易所标记写法；`indices.members` / `indices.weights` 对裸代码（如 `930955`） 给出可执行的参数错误，不再抛 `COUNT: not container type` 内部错误。</description>
     </item>
   </channel>
 </rss>
