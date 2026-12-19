@@ -109,6 +109,17 @@
 | D2 | 上游同步 SLA | 上游提交后 24h 内不做清单重生成，本仓清单检查必红（12-18 实例：上游两次提交导致 484→516）。要么排进例行，要么把该检查降为「维护者本地必跑、CI 跳过」并写明 |
 | D3 | 版本上报一致性 | 4.48.2 已修客户端版本上报；把 MCP 侧与客户端侧两条路径用断言锁在一起 |
 
+### 轨道 F · skillhub 暴露面（2026-12-19，方案 B 定稿）
+
+本周五新域（spot 现期表 / disc.holdings 主力六类 / fund.holdings 逐基金 / disc.survey 调研 / futures.inventory）SDK 侧已全量对接；skillhub 侧 12-18 P0 已落地（函数分片 2655 收编、wm-xs 域库表 23→32 域、wm-data 路由五条 + 「期货全市场扫描」口径修正为「行情单合约、库存已支持」）。分层收尾：
+
+| # | 事项 | 状态 | 升级/降级判据 |
+|---|---|---|---|
+| F1 | `wm-fund-portfolio` L1 新技能（holdings/latest/periods + symbols≤20 批量） | 已落地 | call_log 出现「某票被哪些基金持有」高频查询 → 立项反向穿透（现只有基金→股票单向，反向需建索引，禁笛卡尔积） |
+| F2 | `wm-shareholder-structure` 收编六类（`include=institutions6`，1.6.0；技能层出 canonical `hold_num`） | 已落地 | — |
+| F3 | spot / survey 保持 P0 指路（wm-data routing + discover vfunc） | 已决策 | `wm-discover` vfunc 命中或对应自然语言 query 稳定出现 → 升 L1；指路行长期零命中 → 降 discover-only |
+| F4 | `hould_num` 拼写债（上游 HOULD_NUM typo；wmshare 4.40 已公开） | **登记未动** | skill 层已 canonical；wmshare 侧改名走 Breaking 批次（skill+sys+yaml+下游 grep，不设双名期） |
+
 ### 里程碑
 
 | 里程碑 | 内容 | 判定 |
