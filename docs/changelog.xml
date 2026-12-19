@@ -8,6 +8,21 @@
     <lastBuildDate>Sat, 19 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.49.0 (2026-12-19)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.49.0</link>
+      <guid isPermaLink="false">wmshare:4.49.0</guid>
+      <pubDate>Sat, 19 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- `intl.query_filings` / `intl.query_filings_recent` 行合同新增 5 个归档平面字段： `doc_file_key`（文档平面 file_key）、`oss_url`（归档链接权威现值）、 `pdf_state`（pending|downloading|fetched|failed）、`has_text`（正文可读性）、 `md_gate`（正文质量三态 ok|degraded|fail）。行归档注入由服务端 `_attach_doc` 统一执行，未入队/未归档行诚实给空值，不拿 sec.gov 链接冒充已归档。 实时进度取决于公告订阅 egress 车道抓取（≈39 条/分持续消化）。
+
+Changed
+- 两个申报面的 `coverage_start` 由 `2026-07-31`（发现链上线日）更正为 `2016-12-20`：上游 submissions 深回补实测最早 2016-12-20；重申报人（如 BAC 每年上千条 424B2）受 SEC submissions.recent[] 窗口截断，较早年份可能缺行。
+- `intl.query_filings_recent` 的行 shape 声明补齐与 `query_filings` 一致的 10 个字段（`dn_enqueued`/`ec_enqueued`/`PDF_*` 稀疏列 + 5 归档字段）， 字段对账棘轮两面均转 EXACT；`ec_enqueued`/`PDF_*` 为稀疏列（仅部分行携带）， 按 `POLYMORPHIC_BRANCH_FIELDS` 惯例登记为分支字段。
+
+Fixed
+- 上游脚本 `sys/intl/filings.xs` 的 `_attach_doc` 尾行误写为自调用造成无限 递归，两个申报读面每次调用都撞服务端超时（空集路径 0.58s 实证基查询无碍， 修复后 `query_filings` 实测 2s 内返回）。随上游 inventory 同步（516→517）， `intl.filing_doc` 登记为待收编公开面（与归档字段服务端投影同批收编）。</description>
+    </item>
+    <item>
       <title>wmshare 4.48.4 (2026-12-19)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.48.4</link>
       <guid isPermaLink="false">wmshare:4.48.4</guid>
@@ -169,15 +184,6 @@ Fixed
       <description>Added
 - 新增 `disc.survey` 数据域：机构调研/业绩说明会统计（上游 RPT_ORG_SURVEYNEW， 一票一档，raw 直读）——`cli.survey.stats(sym, limit, begin, end)` 单票调研 统计明细（活动×接待对象拆行，`org_count`=该活动接待机构数量，同活动多行 重复禁逐行相加）、`cli.survey.stat_events(...)` 活动级聚合（`objects` 接待 对象名单 + `object_num`）。上游窗口 &lt;14 个月；调研纪要正文/机构名单（明细表） 另立项。
 - 目录 37 域 / 469 底层函数（+2 raw）；typed 门面/文档/LLMS/OpenAPI 生成物 与测试基线同步。</description>
-    </item>
-    <item>
-      <title>wmshare 4.37.8 (2026-12-14)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.37.8</link>
-      <guid isPermaLink="false">wmshare:4.37.8</guid>
-      <pubDate>Mon, 14 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Fixed
-- 此前只有 `kline.` / `notice.` / `intl.` 域把字母代码推断为美股，其余域（如 `holdertrade.by_symbol(&quot;AAPL&quot;)`）会以会话市场 `cn` 发出请求，绕过 `markets` 空结果提示，表现为&quot;无提示空表&quot;。
-- 现在除 `macro` / `gold` / `futures` / `cbond`（code 分别是指标码、品种码、 合约码、债券码）外，字母标的都按证券代码推断市场；配合 4.37.7 的空结果 + `market_note`，`holdertrade.by_symbol(&quot;AAPL&quot;)` 会返回空表并明确提示&quot;A 股专属&quot;。</description>
     </item>
   </channel>
 </rss>

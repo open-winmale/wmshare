@@ -1195,7 +1195,9 @@ API_PACK_OUT = REPO / "docs" / "api_pack.json"
 API_PACK_SAMPLES = REPO / "docs" / "api_pack_samples.json"
 # 2026-12-18 清欠批：etf 八视图声明信封化（平铺载荷迁 data 嵌套，字段合同双写）
 # + 30 面声明-样本对账清欠补键——实测 2,215,265B + fmt 继承 13 键/optional 序列化 ≈73K；etf 行键补齐 + code_full 改名双写 ≈6K；按先例提额 2200K→2310K。
-API_PACK_BUDGET = 2_310_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+# 2026-12-19 4.49.0：intl 申报读面 5 归档字段（doc_file_key/oss_url/pdf_state/has_text/md_gate）
+# 双面重拍实测 2,310,623B——净增全是样本行新列，按先例提额 2310K→2320K。
+API_PACK_BUDGET = 2_320_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
 # 2026-12-17 2,165,000→2,200,000：D-2 组合面字段契约批（index.bars/statements.policies/
 # limit_price_history/members_history/cbond.daily·article·report/backtest.run 八面
 # 首份 returns.fields）净增 ≈28KB——增量全是字段声明行，示例响应帽（ROW_CAP/TEXT_CAP）

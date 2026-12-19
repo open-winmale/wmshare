@@ -297,7 +297,7 @@
 ## 包含什么数据
 
 内置接口目录：**40 个数据域 · 484 个底层函数 · 3056 个指标代码**
-（上游 inventory 516 = 484 对外 + 22 个内部 helper + 10 个待收编公开面）；友好层 **263 个核心接口**（+ 24 个组合接口 = 287 个标准化接口；SDK 目录另含内部保留码，开放平台对外公开目录以 open.winmale.com 当前快照为准），
+（上游 inventory 517 = 484 对外 + 22 个内部 helper + 11 个待收编公开面）；友好层 **263 个核心接口**（+ 24 个组合接口 = 287 个标准化接口；SDK 目录另含内部保留码，开放平台对外公开目录以 open.winmale.com 当前快照为准），
 按使用视角组织为 12 个指标组、94 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
 
@@ -14109,7 +14109,7 @@ cli.intl.query_sellshort("00700", limit=10)
 
 **边界**：EDGAR 日窗发现链覆盖自 2026-07-31 起（非历史全量）、发现面 18 类（内部人 3/4/5 与代理类不在面内）；file_date 降序；全市场近期申报用 query_filings_recent，类别清单用 filing_forms；多票用 batch_all('intl.query_filings', codes)（≤500/批；批量省请求次数不省 EC）。
 
-**覆盖起点**：2026-07-31（EDGAR 全市场日窗发现链上线日起累积，非历史申报全量；内部人 3/4/5 与 DEF 14A/SC 13G 不在发现面）
+**覆盖起点**：2016-12-20（submissions 深回补实测最早 2016-12-20；重申报人（如 BAC 每年上千条 424B2）受 SEC submissions.recent[] 窗口截断，较早年份可能缺行；内部人 3/4/5 与 DEF 14A/SC 13G 不在发现面）
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -14145,6 +14145,11 @@ cli.intl.query_sellshort("00700", limit=10)
 | `PDF_OSS_URL` | string? | 结构化 PDF 链接（约 9.6% 行有） |
 | `PDF_KIND` | string? | PDF 文档类别 |
 | `PDF_UPLOADED_AT` | string? | PDF 上传时间 |
+| `doc_file_key` | string | 文档平面 file_key（未入队为空串） |
+| `oss_url` | string | 文档平面归档链接（权威现值；未归档为空串，不拿 sec.gov 链接冒充） |
+| `pdf_state` | string | 归档状态 pending\|downloading\|fetched\|failed（未入队为空串） |
+| `has_text` | bool | 是否已有可读正文（text/md 任一落库或已归档 OSS） |
+| `md_gate` | string | 正文质量三态 ok\|degraded\|fail（未转换/未评级为空串） |
 
 **示例**
 
@@ -14166,7 +14171,7 @@ cli.intl.query_filings("AAPL", begin="2026-08-01", end="2026-11-30", limit=10)
 
 **边界**：window_days 受发现范围约束（2026-07-31 起）；单票清单用 query_filings。
 
-**覆盖起点**：2026-07-31（EDGAR 全市场日窗发现链上线日起累积，非历史申报全量；内部人 3/4/5 与 DEF 14A/SC 13G 不在发现面）
+**覆盖起点**：2016-12-20（submissions 深回补实测最早 2016-12-20；重申报人（如 BAC 每年上千条 424B2）受 SEC submissions.recent[] 窗口截断，较早年份可能缺行；内部人 3/4/5 与 DEF 14A/SC 13G 不在发现面）
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -14195,6 +14200,16 @@ cli.intl.query_filings("AAPL", begin="2026-08-01", end="2026-11-30", limit=10)
 | `file_description` | string? | 文件描述 |
 | `first_seen_at` | string? | 首次发现时间（ISO） |
 | `source` | string? | 发现源标识（如 fts） |
+| `dn_enqueued` | string? | 分红核查入队时间 |
+| `ec_enqueued` | string? | 财报提取入队时间 |
+| `PDF_OSS_URL` | string? | 结构化 PDF 链接（约 9.6% 行有） |
+| `PDF_KIND` | string? | PDF 文档类别 |
+| `PDF_UPLOADED_AT` | string? | PDF 上传时间 |
+| `doc_file_key` | string | 文档平面 file_key（未入队为空串） |
+| `oss_url` | string | 文档平面归档链接（权威现值；未归档为空串，不拿 sec.gov 链接冒充） |
+| `pdf_state` | string | 归档状态 pending\|downloading\|fetched\|failed（未入队为空串） |
+| `has_text` | bool | 是否已有可读正文（text/md 任一落库或已归档 OSS） |
+| `md_gate` | string | 正文质量三态 ok\|degraded\|fail（未转换/未评级为空串） |
 
 **示例**
 

@@ -9,6 +9,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.49.0] - 2026-12-19
+
+### Added
+
+- `intl.query_filings` / `intl.query_filings_recent` 行合同新增 5 个归档平面字段：
+  `doc_file_key`（文档平面 file_key）、`oss_url`（归档链接权威现值）、
+  `pdf_state`（pending|downloading|fetched|failed）、`has_text`（正文可读性）、
+  `md_gate`（正文质量三态 ok|degraded|fail）。行归档注入由服务端 `_attach_doc`
+  统一执行，未入队/未归档行诚实给空值，不拿 sec.gov 链接冒充已归档。
+  实时进度取决于公告订阅 egress 车道抓取（≈39 条/分持续消化）。
+
+### Changed
+
+- 两个申报面的 `coverage_start` 由 `2026-07-31`（发现链上线日）更正为
+  `2016-12-20`：上游 submissions 深回补实测最早 2016-12-20；重申报人（如 BAC
+  每年上千条 424B2）受 SEC submissions.recent[] 窗口截断，较早年份可能缺行。
+- `intl.query_filings_recent` 的行 shape 声明补齐与 `query_filings` 一致的
+  10 个字段（`dn_enqueued`/`ec_enqueued`/`PDF_*` 稀疏列 + 5 归档字段），
+  字段对账棘轮两面均转 EXACT；`ec_enqueued`/`PDF_*` 为稀疏列（仅部分行携带），
+  按 `POLYMORPHIC_BRANCH_FIELDS` 惯例登记为分支字段。
+
+### Fixed
+
+- 上游脚本 `sys/intl/filings.xs` 的 `_attach_doc` 尾行误写为自调用造成无限
+  递归，两个申报读面每次调用都撞服务端超时（空集路径 0.58s 实证基查询无碍，
+  修复后 `query_filings` 实测 2s 内返回）。随上游 inventory 同步（516→517），
+  `intl.filing_doc` 登记为待收编公开面（与归档字段服务端投影同批收编）。
+
 ## [4.48.4] - 2026-12-19
 
 ### Fixed

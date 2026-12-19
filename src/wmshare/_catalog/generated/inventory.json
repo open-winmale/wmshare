@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "97612bba",
+ "upstream_rev": "00682162",
  "domains": {
   "bank": {
    "entry": "sys/bank/init.xs",
@@ -214,7 +214,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 516,
+ "function_count": 517,
  "functions": [
   {
    "name": "bank.board",
@@ -9826,6 +9826,20 @@
     {
      "name": "top_n",
      "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "intl.filing_doc",
+   "cn": "美股申报原文归档",
+   "example": "intl.filing_doc(\"0000320193-26-000026\")",
+   "returns": "MAP · 归档文档",
+   "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "accession",
+     "type": "string"
     }
    ]
   },

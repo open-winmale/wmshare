@@ -2,9 +2,9 @@
   "schema_version": 1,
   "generated_by": "tools/generate_api_pack_samples.py",
   "provenance": {
-    "captured_at": "2026-12-18",
+    "captured_at": "2026-12-19",
     "credentials": "maintainer",
-    "total_ec": 6687829.0,
+    "total_ec": 6690863.0,
     "ok": 287,
     "total": 287,
     "sandbox_blocked": 0
@@ -10254,405 +10254,6 @@
       ],
       "captured_at": "2026-12-05",
       "shape_fp": "450aabed58ea"
-    },
-    {
-      "key": "intl.query_filings",
-      "kwargs": {
-        "symbol": "AAPL",
-        "begin": "2026-08-01",
-        "end": "2026-11-30",
-        "limit": 10
-      },
-      "ec": 730.0,
-      "result": [
-        {
-          "_id": "0001140361-26-042798",
-          "acceptance_datetime": "",
-          "ciks": [
-            "0000320193"
-          ],
-          "display_name": "Apple Inc.  (AAPL)  (CIK 0000320193)",
-          "dn_enqueued": "2026-11-16T21:10:04.053899+00:00",
-          "events": {
-            "dividend_review": true,
-            "fn_flash": false
-          },
-          "file_date": "2026-11-09",
-          "file_description": "",
-          "first_seen_at": "2026-11-09T21:35:03.224926+00:00",
-          "form": "8-K",
-          "forms": [
-            "8-K"
-          ],
-          "items": [
-            "8.01",
-            "9.01"
-          ],
-          "period_ending": "2026-11-05",
-          "primary_document": "ef20085077_8k.htm",
-          "source": "fts",
-          "tickers": [
-            "AAPL"
-          ],
-          "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126042798/ef20085077_8k.htm",
-          "PDF_KIND": null,
-          "PDF_OSS_URL": null,
-          "PDF_UPLOADED_AT": null,
-          "ec_enqueued": null
-        },
-        {
-          "_id": "0001140361-26-042173",
-          "acceptance_datetime": "",
-          "ciks": [
-            "0000320193"
-          ],
-          "display_name": "Apple Inc.  (AAPL)  (CIK 0000320193)",
-          "dn_enqueued": null,
-          "events": {
-            "dividend_review": false,
-            "fn_flash": false
-          },
-          "file_date": "2026-11-06",
-          "file_description": "FWP",
-          "first_seen_at": "2026-11-06T11:05:03.069084+00:00",
-          "form": "FWP",
-          "forms": [
-            "FWP"
-          ],
-          "items": [],
-          "period_ending": "",
-          "primary_document": "ny20084621x3_fwp.htm",
-          "source": "fts",
-          "tickers": [
-            "AAPL"
-          ],
-          "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126042173/ny20084621x3_fwp.htm",
-          "PDF_KIND": null,
-          "PDF_OSS_URL": null,
-          "PDF_UPLOADED_AT": null,
-          "ec_enqueued": null
-        },
-        {
-          "_id": "0001140361-26-042505",
-          "acceptance_datetime": "",
-          "ciks": [
-            "0000320193"
-          ],
-          "display_name": "Apple Inc.  (AAPL)  (CIK 0000320193)",
-          "dn_enqueued": null,
-          "events": {
-            "dividend_review": false,
-            "fn_flash": false
-          },
-          "file_date": "2026-11-06",
-          "file_description": "424B2",
-          "first_seen_at": "2026-11-06T21:35:02.445765+00:00",
-          "form": "424B2",
-          "forms": [
-            "424B2"
-          ],
-          "items": [],
-          "period_ending": "",
-          "primary_document": "ny20084621x2_424b2.htm",
-          "source": "fts",
-          "tickers": [
-            "AAPL"
-          ],
-          "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126042505/ny20084621x2_424b2.htm",
-          "PDF_KIND": null,
-          "PDF_OSS_URL": null,
-          "PDF_UPLOADED_AT": null,
-          "ec_enqueued": null
-        },
-        {
-          "_id": "0001140361-26-042046",
-          "acceptance_datetime": "",
-          "ciks": [
-            "0000320193"
-          ],
-          "display_name": "Apple Inc.  (AAPL)  (CIK 0000320193)",
-          "dn_enqueued": null,
-          "events": {
-            "dividend_review": false,
-            "fn_flash": false
-          },
-          "file_date": "2026-11-05",
-          "file_description": "424B2",
-          "first_seen_at": "2026-11-05T13:15:03.256416+00:00",
-          "form": "424B2",
-          "forms": [
-            "424B2"
-          ],
-          "items": [],
-          "period_ending": "",
-          "primary_document": "ny20084621x1_424b2.htm",
-          "source": "fts",
-          "tickers": [
-            "AAPL"
-          ],
-          "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126042046/ny20084621x1_424b2.htm",
-          "PDF_KIND": null,
-          "PDF_OSS_URL": null,
-          "PDF_UPLOADED_AT": null,
-          "ec_enqueued": null
-        },
-        {
-          "_id": "0000320193-26-000026",
-          "acceptance_datetime": "",
-          "ciks": [
-            "0000320193"
-          ],
-          "display_name": "Apple Inc.  (AAPL)  (CIK 0000320193)",
-          "dn_enqueued": null,
-          "events": {
-            "dividend_review": false,
-            "fn_flash": false
-          },
-          "file_date": "2026-11-03",
-          "file_description": "10-K",
-          "first_seen_at": "2026-11-03T13:10:04.895954+00:00",
-          "form": "10-K",
-          "forms": [
-            "10-K"
-          ],
-          "items": [],
-          "period_ending": "2026-09-26",
-          "primary_document": "aapl-20260926.htm",
-          "source": "fts",
-          "tickers": [
-            "AAPL"
-          ],
-          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm",
-          "PDF_KIND": "pdf",
-          "PDF_OSS_URL": "https://res.winmale.com/fr/us/AAPL_2026FY_4f97bb7a6321.pdf",
-          "PDF_UPLOADED_AT": "2026-11-03T13:23:47.761044+00:00",
-          "ec_enqueued": "2026-11-10T23:50:04.451564+00:00"
-        },
-        {
-          "_id": "0000320193-26-000024",
-          "acceptance_datetime": "",
-          "ciks": [
-            "0000320193"
-          ],
-          "display_name": "Apple Inc.  (AAPL)  (CIK 0000320193)",
-          "dn_enqueued": "2026-11-05T21:30:06.453903+00:00",
-          "events": {
-            "dividend_review": true,
-            "fn_flash": true
-          },
-          "file_date": "2026-11-02",
-          "file_description": "8-K",
-          "first_seen_at": "2026-11-02T21:35:03.558915+00:00",
-          "form": "8-K",
-          "forms": [
-            "8-K"
-          ],
-          "items": [
-            "2.02",
-            "9.01"
-          ],
-          "period_ending": "2026-11-02",
-          "primary_document": "aapl-20261102.htm",
-          "source": "fts",
-          "tickers": [
-            "AAPL"
-          ],
-          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/aapl-20261102.htm",
-          "PDF_KIND": null,
-          "PDF_OSS_URL": null,
-          "PDF_UPLOADED_AT": null,
-          "ec_enqueued": null
-        }
-      ],
-      "captured_at": "2026-12-05",
-      "shape_fp": "1a700792972d"
-    },
-    {
-      "key": "intl.query_filings_recent",
-      "kwargs": {
-        "limit": 10
-      },
-      "ec": 1228.0,
-      "result": [
-        {
-          "_id": "0001918704-26-037878",
-          "acceptance_datetime": "",
-          "ciks": [
-            "0000019617",
-            "0001665650"
-          ],
-          "display_name": "JPMORGAN CHASE & CO  (JPM, AMJB, VYLD, JPM-PC, JPM-PD, JPM-PJ, JPM-PK, JPM-PL, JPM-PM)  (CIK 0000019617)",
-          "events": {
-            "dividend_review": false,
-            "fn_flash": false
-          },
-          "file_date": "2026-12-02",
-          "file_description": "PRELIMINARY PRICING SUPPLEMENT",
-          "first_seen_at": "2026-12-02T11:05:02.480060+00:00",
-          "form": "424B2",
-          "forms": [
-            "424B2"
-          ],
-          "items": [],
-          "period_ending": "",
-          "primary_document": "form424b2.htm",
-          "source": "fts",
-          "tickers": [
-            "AMJB",
-            "JPM",
-            "VYLD"
-          ],
-          "url": "https://www.sec.gov/Archives/edgar/data/19617/000191870426037878/form424b2.htm"
-        },
-        {
-          "_id": "0001918704-26-037879",
-          "acceptance_datetime": "",
-          "ciks": [
-            "0000831001",
-            "0000200245"
-          ],
-          "display_name": "CITIGROUP INC  (C, C-PN, C-PR)  (CIK 0000831001)",
-          "events": {
-            "dividend_review": false,
-            "fn_flash": false
-          },
-          "file_date": "2026-12-02",
-          "file_description": "PRELIMINARY PRICING SUPPLEMENT",
-          "first_seen_at": "2026-12-02T11:05:02.480060+00:00",
-          "form": "424B2",
-          "forms": [
-            "424B2"
-          ],
-          "items": [],
-          "period_ending": "",
-          "primary_document": "form424b2.htm",
-          "source": "fts",
-          "tickers": [
-            "C"
-          ],
-          "url": "https://www.sec.gov/Archives/edgar/data/831001/000191870426037879/form424b2.htm"
-        },
-        {
-          "_id": "0001918704-26-037875",
-          "acceptance_datetime": "",
-          "ciks": [
-            "0000019617",
-            "0001665650"
-          ],
-          "display_name": "JPMORGAN CHASE & CO  (JPM, AMJB, VYLD, JPM-PC, JPM-PD, JPM-PJ, JPM-PK, JPM-PL, JPM-PM)  (CIK 0000019617)",
-          "events": {
-            "dividend_review": false,
-            "fn_flash": false
-          },
-          "file_date": "2026-12-02",
-          "file_description": "PRELIMINARY PRICING SUPPLEMENT",
-          "first_seen_at": "2026-12-02T11:05:02.480060+00:00",
-          "form": "424B2",
-          "forms": [
-            "424B2"
-          ],
-          "items": [],
-          "period_ending": "",
-          "primary_document": "form424b2.htm",
-          "source": "fts",
-          "tickers": [
-            "AMJB",
-            "JPM",
-            "VYLD"
-          ],
-          "url": "https://www.sec.gov/Archives/edgar/data/19617/000191870426037875/form424b2.htm"
-        },
-        {
-          "_id": "0001918704-26-037877",
-          "acceptance_datetime": "",
-          "ciks": [
-            "0000019617",
-            "0001665650"
-          ],
-          "display_name": "JPMORGAN CHASE & CO  (JPM, AMJB, VYLD, JPM-PC, JPM-PD, JPM-PJ, JPM-PK, JPM-PL, JPM-PM)  (CIK 0000019617)",
-          "events": {
-            "dividend_review": false,
-            "fn_flash": false
-          },
-          "file_date": "2026-12-02",
-          "file_description": "PRELIMINARY PRICING SUPPLEMENT",
-          "first_seen_at": "2026-12-02T11:05:02.480060+00:00",
-          "form": "424B2",
-          "forms": [
-            "424B2"
-          ],
-          "items": [],
-          "period_ending": "",
-          "primary_document": "form424b2.htm",
-          "source": "fts",
-          "tickers": [
-            "AMJB",
-            "JPM",
-            "VYLD"
-          ],
-          "url": "https://www.sec.gov/Archives/edgar/data/19617/000191870426037877/form424b2.htm"
-        },
-        {
-          "_id": "0001918704-26-037881",
-          "acceptance_datetime": "",
-          "ciks": [
-            "0001682472",
-            "0000070858"
-          ],
-          "display_name": "BofA Finance LLC  (CIK 0001682472)",
-          "events": {
-            "dividend_review": false,
-            "fn_flash": false
-          },
-          "file_date": "2026-12-02",
-          "file_description": "424B2",
-          "first_seen_at": "2026-12-02T11:05:02.480060+00:00",
-          "form": "424B2",
-          "forms": [
-            "424B2"
-          ],
-          "items": [],
-          "period_ending": "",
-          "primary_document": "form424b2.htm",
-          "source": "fts",
-          "tickers": [
-            "BAC"
-          ],
-          "url": "https://www.sec.gov/Archives/edgar/data/1682472/000191870426037881/form424b2.htm"
-        },
-        {
-          "_id": "0001918704-26-037876",
-          "acceptance_datetime": "",
-          "ciks": [
-            "0000019617",
-            "0001665650"
-          ],
-          "display_name": "JPMORGAN CHASE & CO  (JPM, AMJB, VYLD, JPM-PC, JPM-PD, JPM-PJ, JPM-PK, JPM-PL, JPM-PM)  (CIK 0000019617)",
-          "events": {
-            "dividend_review": false,
-            "fn_flash": false
-          },
-          "file_date": "2026-12-02",
-          "file_description": "PRELIMINARY PRICING SUPPLEMENT",
-          "first_seen_at": "2026-12-02T11:05:02.480060+00:00",
-          "form": "424B2",
-          "forms": [
-            "424B2"
-          ],
-          "items": [],
-          "period_ending": "",
-          "primary_document": "form424b2.htm",
-          "source": "fts",
-          "tickers": [
-            "AMJB",
-            "JPM",
-            "VYLD"
-          ],
-          "url": "https://www.sec.gov/Archives/edgar/data/19617/000191870426037876/form424b2.htm"
-        }
-      ],
-      "captured_at": "2026-12-05",
-      "shape_fp": "8a62ec74919f"
     },
     {
       "key": "option.chain",
@@ -22165,6 +21766,466 @@
           "mode": "latest"
         }
       }
+    },
+    {
+      "key": "intl.query_filings",
+      "kwargs": {
+        "symbol": "AAPL",
+        "begin": "2026-08-01",
+        "end": "2026-11-30",
+        "limit": 10
+      },
+      "ec": 768.0,
+      "captured_at": "2026-12-19",
+      "shape_fp": "e4fa8d716b81",
+      "result": [
+        {
+          "_id": "0001140361-26-042798",
+          "acceptance_datetime": "2026-11-09T21:30:40.000Z",
+          "ciks": [
+            "0000320193"
+          ],
+          "display_name": "",
+          "dn_enqueued": "2026-11-16T21:10:04.053899+00:00",
+          "doc_file_key": "",
+          "events": {
+            "dividend_review": true,
+            "fn_flash": false
+          },
+          "file_date": "2026-11-09",
+          "file_description": "",
+          "first_seen_at": "2026-11-09T21:35:03.224926+00:00",
+          "form": "8-K",
+          "forms": [
+            "8-K"
+          ],
+          "has_text": false,
+          "items": [
+            "8.01",
+            "9.01"
+          ],
+          "md_gate": "",
+          "oss_url": "",
+          "pdf_state": "",
+          "period_ending": "2026-11-05",
+          "primary_document": "ef20085077_8k.htm",
+          "source": "submissions",
+          "tickers": [
+            "AAPL"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126042798/ef20085077_8k.htm",
+          "PDF_KIND": null,
+          "PDF_OSS_URL": null,
+          "PDF_UPLOADED_AT": null,
+          "ec_enqueued": null
+        },
+        {
+          "_id": "0001140361-26-042173",
+          "acceptance_datetime": "2026-11-06T02:54:06.000Z",
+          "ciks": [
+            "0000320193"
+          ],
+          "display_name": "",
+          "dn_enqueued": null,
+          "doc_file_key": "",
+          "events": {
+            "dividend_review": false,
+            "fn_flash": false
+          },
+          "file_date": "2026-11-06",
+          "file_description": "",
+          "first_seen_at": "2026-11-06T11:05:03.069084+00:00",
+          "form": "FWP",
+          "forms": [
+            "FWP"
+          ],
+          "has_text": false,
+          "items": [],
+          "md_gate": "",
+          "oss_url": "",
+          "pdf_state": "",
+          "period_ending": "",
+          "primary_document": "ny20084621x3_fwp.htm",
+          "source": "submissions",
+          "tickers": [
+            "AAPL"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126042173/ny20084621x3_fwp.htm",
+          "PDF_KIND": null,
+          "PDF_OSS_URL": null,
+          "PDF_UPLOADED_AT": null,
+          "ec_enqueued": null
+        },
+        {
+          "_id": "0001140361-26-042505",
+          "acceptance_datetime": "2026-11-06T21:30:47.000Z",
+          "ciks": [
+            "0000320193"
+          ],
+          "display_name": "",
+          "dn_enqueued": null,
+          "doc_file_key": "",
+          "events": {
+            "dividend_review": false,
+            "fn_flash": false
+          },
+          "file_date": "2026-11-06",
+          "file_description": "",
+          "first_seen_at": "2026-11-06T21:35:02.445765+00:00",
+          "form": "424B2",
+          "forms": [
+            "424B2"
+          ],
+          "has_text": false,
+          "items": [],
+          "md_gate": "",
+          "oss_url": "",
+          "pdf_state": "",
+          "period_ending": "",
+          "primary_document": "ny20084621x2_ex107.htm",
+          "source": "submissions",
+          "tickers": [
+            "AAPL"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126042505/ny20084621x2_ex107.htm",
+          "PDF_KIND": null,
+          "PDF_OSS_URL": null,
+          "PDF_UPLOADED_AT": null,
+          "ec_enqueued": null
+        },
+        {
+          "_id": "0001140361-26-042046",
+          "acceptance_datetime": "2026-11-05T13:14:16.000Z",
+          "ciks": [
+            "0000320193"
+          ],
+          "display_name": "",
+          "dn_enqueued": null,
+          "doc_file_key": "",
+          "events": {
+            "dividend_review": false,
+            "fn_flash": false
+          },
+          "file_date": "2026-11-05",
+          "file_description": "",
+          "first_seen_at": "2026-11-05T13:15:03.256416+00:00",
+          "form": "424B2",
+          "forms": [
+            "424B2"
+          ],
+          "has_text": false,
+          "items": [],
+          "md_gate": "",
+          "oss_url": "",
+          "pdf_state": "",
+          "period_ending": "",
+          "primary_document": "ny20084621x1_424b2.htm",
+          "source": "submissions",
+          "tickers": [
+            "AAPL"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126042046/ny20084621x1_424b2.htm",
+          "PDF_KIND": null,
+          "PDF_OSS_URL": null,
+          "PDF_UPLOADED_AT": null,
+          "ec_enqueued": null
+        },
+        {
+          "_id": "0000320193-26-000026",
+          "acceptance_datetime": "2026-11-03T13:05:15.000Z",
+          "ciks": [
+            "0000320193"
+          ],
+          "display_name": "",
+          "dn_enqueued": null,
+          "doc_file_key": "",
+          "events": {
+            "dividend_review": false,
+            "fn_flash": false
+          },
+          "file_date": "2026-11-03",
+          "file_description": "",
+          "first_seen_at": "2026-11-03T13:10:04.895954+00:00",
+          "form": "10-K",
+          "forms": [
+            "10-K"
+          ],
+          "has_text": false,
+          "items": [],
+          "md_gate": "",
+          "oss_url": "",
+          "pdf_state": "",
+          "period_ending": "2026-09-26",
+          "primary_document": "aapl-20260926.htm",
+          "source": "submissions",
+          "tickers": [
+            "AAPL"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm",
+          "PDF_KIND": "pdf",
+          "PDF_OSS_URL": "https://res.winmale.com/fr/us/AAPL_2026FY_4f97bb7a6321.pdf",
+          "PDF_UPLOADED_AT": "2026-11-03T13:23:47.761044+00:00",
+          "ec_enqueued": "2026-11-10T23:50:04.451564+00:00"
+        },
+        {
+          "_id": "0000320193-26-000024",
+          "acceptance_datetime": "2026-11-02T21:30:23.000Z",
+          "ciks": [
+            "0000320193"
+          ],
+          "display_name": "",
+          "dn_enqueued": "2026-11-05T21:30:06.453903+00:00",
+          "doc_file_key": "",
+          "events": {
+            "dividend_review": true,
+            "fn_flash": true
+          },
+          "file_date": "2026-11-02",
+          "file_description": "",
+          "first_seen_at": "2026-11-02T21:35:03.558915+00:00",
+          "form": "8-K",
+          "forms": [
+            "8-K"
+          ],
+          "has_text": false,
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "md_gate": "",
+          "oss_url": "",
+          "pdf_state": "",
+          "period_ending": "2026-11-02",
+          "primary_document": "aapl-20261102.htm",
+          "source": "submissions",
+          "tickers": [
+            "AAPL"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/aapl-20261102.htm",
+          "PDF_KIND": null,
+          "PDF_OSS_URL": null,
+          "PDF_UPLOADED_AT": null,
+          "ec_enqueued": null
+        }
+      ]
+    },
+    {
+      "key": "intl.query_filings_recent",
+      "kwargs": {
+        "limit": 10
+      },
+      "ec": 1133.0,
+      "captured_at": "2026-12-19",
+      "shape_fp": "e4fa8d716b81",
+      "result": [
+        {
+          "_id": "0001683168-26-009627",
+          "acceptance_datetime": "",
+          "ciks": [
+            "0000766011"
+          ],
+          "display_name": "Caledonia Mining Corp Plc  (CMCL)  (CIK 0000766011)",
+          "dn_enqueued": "2026-12-19T03:50:04.038743+00:00",
+          "doc_file_key": "",
+          "events": {
+            "dividend_review": true,
+            "fn_flash": false
+          },
+          "file_date": "2026-12-18",
+          "file_description": "CURRENT REPORT",
+          "first_seen_at": "2026-12-18T11:05:04.268893+00:00",
+          "form": "6-K",
+          "forms": [
+            "6-K"
+          ],
+          "has_text": false,
+          "items": [],
+          "md_gate": "",
+          "oss_url": "",
+          "pdf_state": "",
+          "period_ending": "2026-11-05",
+          "primary_document": "caledonia_6k.htm",
+          "source": "fts",
+          "tickers": [
+            "CMCL"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/766011/000168316826009627/caledonia_6k.htm"
+        },
+        {
+          "_id": "0001708599-26-000075",
+          "acceptance_datetime": "",
+          "ciks": [
+            "0001708599"
+          ],
+          "display_name": "Serina Therapeutics, Inc.  (SER)  (CIK 0001708599)",
+          "dn_enqueued": "2026-12-19T03:50:04.038743+00:00",
+          "doc_file_key": "",
+          "events": {
+            "dividend_review": true,
+            "fn_flash": false
+          },
+          "file_date": "2026-12-18",
+          "file_description": "8-K",
+          "first_seen_at": "2026-12-18T11:05:04.268893+00:00",
+          "form": "8-K",
+          "forms": [
+            "8-K"
+          ],
+          "has_text": false,
+          "items": [
+            "8.01"
+          ],
+          "md_gate": "",
+          "oss_url": "",
+          "pdf_state": "",
+          "period_ending": "2026-12-17",
+          "primary_document": "ser-20261217.htm",
+          "source": "fts",
+          "tickers": [
+            "SER"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/1708599/000170859926000075/ser-20261217.htm"
+        },
+        {
+          "_id": "0001564708-26-000285",
+          "acceptance_datetime": "",
+          "ciks": [
+            "0001564708"
+          ],
+          "display_name": "NEWS CORP  (NWS, NWSA, NWSLL)  (CIK 0001564708)",
+          "dn_enqueued": "2026-12-19T03:50:04.038743+00:00",
+          "doc_file_key": "",
+          "events": {
+            "dividend_review": true,
+            "fn_flash": false
+          },
+          "file_date": "2026-12-18",
+          "file_description": "8-K",
+          "first_seen_at": "2026-12-18T11:05:04.268893+00:00",
+          "form": "8-K",
+          "forms": [
+            "8-K"
+          ],
+          "has_text": false,
+          "items": [
+            "8.01",
+            "9.01"
+          ],
+          "md_gate": "",
+          "oss_url": "",
+          "pdf_state": "",
+          "period_ending": "2026-12-17",
+          "primary_document": "nws-20261217.htm",
+          "source": "fts",
+          "tickers": [
+            "NWS",
+            "NWSA"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/1564708/000156470826000285/nws-20261217.htm"
+        },
+        {
+          "_id": "0001628280-26-080189",
+          "acceptance_datetime": "",
+          "ciks": [
+            "0001620737"
+          ],
+          "display_name": "ORGANIGRAM GLOBAL INC.  (OGI)  (CIK 0001620737)",
+          "dn_enqueued": "2026-12-19T03:50:04.038743+00:00",
+          "doc_file_key": "",
+          "events": {
+            "dividend_review": true,
+            "fn_flash": false
+          },
+          "file_date": "2026-12-18",
+          "file_description": "6-K",
+          "first_seen_at": "2026-12-18T11:05:04.268893+00:00",
+          "form": "6-K",
+          "forms": [
+            "6-K"
+          ],
+          "has_text": false,
+          "items": [],
+          "md_gate": "",
+          "oss_url": "",
+          "pdf_state": "",
+          "period_ending": "2026-12-17",
+          "primary_document": "form6-kxdecember172026.htm",
+          "source": "fts",
+          "tickers": [
+            "OGI"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/1620737/000162828026080189/form6-kxdecember172026.htm"
+        },
+        {
+          "_id": "0001839882-26-060697",
+          "acceptance_datetime": "",
+          "ciks": [
+            "0000072971"
+          ],
+          "display_name": "WELLS FARGO & COMPANY/MN  (WFC, WFCNP, WFC-PA, WFC-PC, WFC-PD, WFC-PL, WFC-PY, WFC-PZ)  (CIK 0000072971)",
+          "dn_enqueued": null,
+          "doc_file_key": "",
+          "events": {
+            "dividend_review": false,
+            "fn_flash": false
+          },
+          "file_date": "2026-12-18",
+          "file_description": "TERM SHEET TO PRELIMINARY PRICING SUPPLEMENT NO. 546",
+          "first_seen_at": "2026-12-18T11:05:04.268893+00:00",
+          "form": "FWP",
+          "forms": [
+            "FWP"
+          ],
+          "has_text": false,
+          "items": [],
+          "md_gate": "",
+          "oss_url": "",
+          "pdf_state": "",
+          "period_ending": "",
+          "primary_document": "r11380wfc_fwp-41852.htm",
+          "source": "fts",
+          "tickers": [
+            "WFC"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/72971/000183988226060697/r11380wfc_fwp-41852.htm"
+        },
+        {
+          "_id": "0001628280-26-080138",
+          "acceptance_datetime": "",
+          "ciks": [
+            "0001178970"
+          ],
+          "display_name": "PROVIDENT FINANCIAL SERVICES INC  (PFS)  (CIK 0001178970)",
+          "dn_enqueued": "2026-12-19T03:50:04.038743+00:00",
+          "doc_file_key": "",
+          "events": {
+            "dividend_review": true,
+            "fn_flash": false
+          },
+          "file_date": "2026-12-18",
+          "file_description": "8-K",
+          "first_seen_at": "2026-12-18T11:05:04.268893+00:00",
+          "form": "8-K",
+          "forms": [
+            "8-K"
+          ],
+          "has_text": false,
+          "items": [
+            "5.04",
+            "9.01"
+          ],
+          "md_gate": "",
+          "oss_url": "",
+          "pdf_state": "",
+          "period_ending": "2026-12-10",
+          "primary_document": "pfs-20261210.htm",
+          "source": "fts",
+          "tickers": [
+            "PFS"
+          ],
+          "url": "https://www.sec.gov/Archives/edgar/data/1178970/000162828026080138/pfs-20261210.htm"
+        }
+      ]
     }
   ]
 }

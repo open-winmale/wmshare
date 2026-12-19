@@ -11968,7 +11968,7 @@ cli.intl.query_sellshort("00700", limit=10)
 
 **边界**：EDGAR 日窗发现链覆盖自 2026-07-31 起（非历史全量）、发现面 18 类（内部人 3/4/5 与代理类不在面内）；file_date 降序；全市场近期申报用 query_filings_recent，类别清单用 filing_forms；多票用 batch_all('intl.query_filings', codes)（≤500/批；批量省请求次数不省 EC）。
 
-**覆盖起点**：2026-07-31（EDGAR 全市场日窗发现链上线日起累积，非历史申报全量；内部人 3/4/5 与 DEF 14A/SC 13G 不在发现面）
+**覆盖起点**：2016-12-20（submissions 深回补实测最早 2016-12-20；重申报人（如 BAC 每年上千条 424B2）受 SEC submissions.recent[] 窗口截断，较早年份可能缺行；内部人 3/4/5 与 DEF 14A/SC 13G 不在发现面）
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -12004,6 +12004,11 @@ cli.intl.query_sellshort("00700", limit=10)
 | `PDF_OSS_URL` | string? | 结构化 PDF 链接（约 9.6% 行有） |
 | `PDF_KIND` | string? | PDF 文档类别 |
 | `PDF_UPLOADED_AT` | string? | PDF 上传时间 |
+| `doc_file_key` | string | 文档平面 file_key（未入队为空串） |
+| `oss_url` | string | 文档平面归档链接（权威现值；未归档为空串，不拿 sec.gov 链接冒充） |
+| `pdf_state` | string | 归档状态 pending\|downloading\|fetched\|failed（未入队为空串） |
+| `has_text` | bool | 是否已有可读正文（text/md 任一落库或已归档 OSS） |
+| `md_gate` | string | 正文质量三态 ok\|degraded\|fail（未转换/未评级为空串） |
 
 **示例**
 
@@ -12025,7 +12030,7 @@ cli.intl.query_filings("AAPL", begin="2026-08-01", end="2026-11-30", limit=10)
 
 **边界**：window_days 受发现范围约束（2026-07-31 起）；单票清单用 query_filings。
 
-**覆盖起点**：2026-07-31（EDGAR 全市场日窗发现链上线日起累积，非历史申报全量；内部人 3/4/5 与 DEF 14A/SC 13G 不在发现面）
+**覆盖起点**：2016-12-20（submissions 深回补实测最早 2016-12-20；重申报人（如 BAC 每年上千条 424B2）受 SEC submissions.recent[] 窗口截断，较早年份可能缺行；内部人 3/4/5 与 DEF 14A/SC 13G 不在发现面）
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -12054,6 +12059,16 @@ cli.intl.query_filings("AAPL", begin="2026-08-01", end="2026-11-30", limit=10)
 | `file_description` | string? | 文件描述 |
 | `first_seen_at` | string? | 首次发现时间（ISO） |
 | `source` | string? | 发现源标识（如 fts） |
+| `dn_enqueued` | string? | 分红核查入队时间 |
+| `ec_enqueued` | string? | 财报提取入队时间 |
+| `PDF_OSS_URL` | string? | 结构化 PDF 链接（约 9.6% 行有） |
+| `PDF_KIND` | string? | PDF 文档类别 |
+| `PDF_UPLOADED_AT` | string? | PDF 上传时间 |
+| `doc_file_key` | string | 文档平面 file_key（未入队为空串） |
+| `oss_url` | string | 文档平面归档链接（权威现值；未归档为空串，不拿 sec.gov 链接冒充） |
+| `pdf_state` | string | 归档状态 pending\|downloading\|fetched\|failed（未入队为空串） |
+| `has_text` | bool | 是否已有可读正文（text/md 任一落库或已归档 OSS） |
+| `md_gate` | string | 正文质量三态 ok\|degraded\|fail（未转换/未评级为空串） |
 
 **示例**
 
@@ -13397,7 +13412,7 @@ A 股机构调研/业绩说明会（上游数据服务，raw 直读）。 统计
 | `intl.query_hk_sellshort` | 港股日频卖空成交 | 原始数据 | L0 | `sym:string` — 港股 5 位码（00700 / 09988） · `begin:string=""` — 交易日期起（含，YYYY-MM-DD） · `end:string=""` — 交易日期止（含，YYYY-MM-DD） · `limit:int=20` — 条数（最新在前） | ARR · 港股日频卖空成交窄行（7 列，支持 begin/end 区间筛选）；字段 trade_date:string（交易日期（YYYY-MM-DD）） / short_vol:float?（沽空股数（股）） / short_amt:float?（沽空金额（港元）） / short_avg_price:float?（沽空均价（港元）） / total_amt:float?（总成交额（港元）） / short_to_tot_rate:float?（沽空占成交比（小数）） / cur_price:float?（股价（港元）） | 量级界 `short_to_tot_rate`、`short_vol`、`short_amt`、`total_amt`、`cur_price`、`short_avg_price` | 例：`cli.call("intl.query_hk_sellshort", sym='00700', begin='2026-11-01', end='2026-12-02', limit=40)`
 | `intl.query_us_short_interest` | 美股双周空头头寸 | 原始数据 | L0 | `sym:string` — 美股 ticker（AAPL / BRK_B） · `begin:string=""` — 结算日期起（含，YYYY-MM-DD） · `end:string=""` — 结算日期止（含，YYYY-MM-DD） · `limit:int=20` — 条数（最新在前） | ARR · 美股双周未平仓空头头寸窄行（3 列，支持 begin/end 区间筛选）；字段 settle_date:string（结算日期（YYYY-MM-DD）） / short_selling_shares:float?（未平仓做空股数（股）） / cover_days:float?（回补天数） | 量级界 `short_selling_shares`、`cover_days` | 例：`cli.call("intl.query_us_short_interest", sym='BRK_B', begin='2025-01-01', end='2026-12-01', limit=20)`
 | `intl.query_filings` | 美股SEC申报清单 | 原始数据 | L0 | `sym:string` — 美股 ticker（AAPL / BRK_B） · `form:string?` — 申报类别（10-K/8-K/424B2…；空=全部已发现类别，见 filing_forms） · `begin:string?` — 文件日期起（含，YYYY-MM-DD）；可单边 · `end:string?` — 文件日期止（含，YYYY-MM-DD）；可单边 · `limit:int=40` — 条数 1~500 | ARR · 申报行（file_date 降序；含 url 原文链接） | — | 例：`cli.call("intl.query_filings", sym='AAPL', form='10-K', begin='', end='', limit=20)`
-| `intl.query_filings_recent` | 美股近期SEC申报 | 原始数据 | L0 | `window_days:int=7` — 回看自然日（<=0 或 >90 归 7） · `form:string?` — 申报类别过滤（空=全部） · `limit:int=40` — 条数 1~500 | ARR · 申报行（file_date 降序；行合同与 query_filings 一致） | — | 例：`cli.call("intl.query_filings_recent", window_days=7, form='8-K', limit=50)`
+| `intl.query_filings_recent` | 美股近期SEC申报 | 原始数据 | L0 | `window_days:int=7` — 回看自然日（<=0 或 >90 归 7） · `form:string?` — 申报类别过滤（空=全部） · `limit:int=40` — 条数 1~500 | ARR · 申报行（file_date 降序；行合同与 query_filings 完全一致，含归档字段 doc_file_key/oss_url/pdf_state/has_text/md_gate） | — | 例：`cli.call("intl.query_filings_recent", window_days=7, form='8-K', limit=50)`
 | `intl.filing_forms` | 美股申报类别清单 | 原始数据 | L0 | — | ARR · 已纳入发现面的 18 类申报类别 | — | 例：`cli.call("intl.filing_forms")`
 | `intl.holdings13f_roster` | 13F机构名单 | 原始数据 | L0 | — | ARR · 机构行（名单制 8 人） | 量级界 `period_count`、`position_count`、`value_sum` | 例：`cli.call("intl.holdings13f_roster")`
 | `intl.holdings13f_holdings` | 13F单季账本 | 原始数据 | L0 | `who:string="buffett"` — person_id（见 holdings13f_roster，缺省 buffett） · `period:string?` — 报告期 YYYY-MM-DD（空=该人最新季） | MAP · 单季账本（人/期不存在时 {ok:false, error}） | — | 例：`cli.call("intl.holdings13f_holdings", who='buffett', period='')`

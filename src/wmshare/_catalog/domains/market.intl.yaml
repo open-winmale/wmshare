@@ -171,7 +171,7 @@ functions:
     cn: 美股SEC申报清单
     layer: L0
     markets: [us]
-    coverage_start: {date: "2026-07-31", note: "EDGAR 全市场日窗发现链上线日起累积，非历史申报全量；内部人 3/4/5 与 DEF 14A/SC 13G 不在发现面"}
+    coverage_start: {date: "2016-12-20", note: "submissions 深回补实测最早 2016-12-20；重申报人（如 BAC 每年上千条 424B2）受 SEC submissions.recent[] 窗口截断，较早年份可能缺行；内部人 3/4/5 与 DEF 14A/SC 13G 不在发现面"}
     params:
       - {name: sym, type: string, required: true, desc: '美股 ticker（AAPL / BRK_B）'}
       - {name: form, type: string, required: false, desc: '申报类别（10-K/8-K/424B2…；空=全部已发现类别，见 filing_forms）'}
@@ -208,19 +208,24 @@ functions:
             - {name: PDF_OSS_URL, type: string, cn: 结构化 PDF 链接（约 9.6% 行有）, optional: true}
             - {name: PDF_KIND, type: string, cn: PDF 文档类别, optional: true}
             - {name: PDF_UPLOADED_AT, type: string, cn: PDF 上传时间, optional: true}
+            - {name: doc_file_key, type: string, cn: '文档平面 file_key（未入队为空串）'}
+            - {name: oss_url, type: string, cn: '文档平面归档链接（权威现值；未归档为空串，不拿 sec.gov 链接冒充）'}
+            - {name: pdf_state, type: string, cn: '归档状态 pending|downloading|fetched|failed（未入队为空串）'}
+            - {name: has_text, type: bool, cn: '是否已有可读正文（text/md 任一落库或已归档 OSS）'}
+            - {name: md_gate, type: string, cn: '正文质量三态 ok|degraded|fail（未转换/未评级为空串）'}
     example: 'intl.query_filings("AAPL", "10-K", "", "", 20)'
     # 不声明 date_iso：该不变量只校验 date 字段，本域行日期键是 file_date
   - name: intl.query_filings_recent
     cn: 美股近期SEC申报
     layer: L0
     markets: [us]
-    coverage_start: {date: "2026-07-31", note: "EDGAR 全市场日窗发现链上线日起累积，非历史申报全量；内部人 3/4/5 与 DEF 14A/SC 13G 不在发现面"}
+    coverage_start: {date: "2016-12-20", note: "submissions 深回补实测最早 2016-12-20；重申报人（如 BAC 每年上千条 424B2）受 SEC submissions.recent[] 窗口截断，较早年份可能缺行；内部人 3/4/5 与 DEF 14A/SC 13G 不在发现面"}
     params:
       - {name: window_days, type: int, required: false, default: 7, desc: 回看自然日（<=0 或 >90 归 7）}
       - {name: form, type: string, required: false, desc: 申报类别过滤（空=全部）}
       - {name: limit, type: int, required: false, default: 40, desc: 条数 1~500}
     returns:
-      desc: 'ARR · 申报行（file_date 降序；行合同与 query_filings 一致）'
+      desc: 'ARR · 申报行（file_date 降序；行合同与 query_filings 完全一致，含归档字段 doc_file_key/oss_url/pdf_state/has_text/md_gate）'
       shape:
         kind: array
         cn: 申报行
@@ -244,6 +249,16 @@ functions:
             - {name: file_description, type: string, cn: 文件描述, optional: true}
             - {name: first_seen_at, type: string, cn: 首次发现时间（ISO）, optional: true}
             - {name: source, type: string, cn: 发现源标识（如 fts）, optional: true}
+            - {name: dn_enqueued, type: string, cn: 分红核查入队时间, optional: true}
+            - {name: ec_enqueued, type: string, cn: 财报提取入队时间, optional: true}
+            - {name: PDF_OSS_URL, type: string, cn: 结构化 PDF 链接（约 9.6% 行有）, optional: true}
+            - {name: PDF_KIND, type: string, cn: PDF 文档类别, optional: true}
+            - {name: PDF_UPLOADED_AT, type: string, cn: PDF 上传时间, optional: true}
+            - {name: doc_file_key, type: string, cn: '文档平面 file_key（未入队为空串）'}
+            - {name: oss_url, type: string, cn: '文档平面归档链接（权威现值；未归档为空串，不拿 sec.gov 链接冒充）'}
+            - {name: pdf_state, type: string, cn: '归档状态 pending|downloading|fetched|failed（未入队为空串）'}
+            - {name: has_text, type: bool, cn: '是否已有可读正文（text/md 任一落库或已归档 OSS）'}
+            - {name: md_gate, type: string, cn: '正文质量三态 ok|degraded|fail（未转换/未评级为空串）'}
     example: 'intl.query_filings_recent(7, "8-K", 50)'
     # 同上：行日期键 file_date，非 date
   - name: intl.filing_forms

@@ -132,6 +132,16 @@
 - `cli.ns.gone(...)`：移除版本与迁移路径（MAJOR 段；重叠收缩例外按 §3.5 可在 MINOR）。
 ```
 
+### 4.2 美股申报读面归档字段（2026-12-19，MINOR）
+
+- `intl.query_filings` / `intl.query_filings_recent` 返回行新增
+  `doc_file_key` / `oss_url` / `pdf_state` / `has_text` / `md_gate` 五个字段
+  （additive；未入队或未归档时为空串/false，不删任何既有键）。
+- `intl.query_filings*` 的 `coverage_start` 由 2026-07-31 更正为 2016-12-20
+  （submissions 深回补实测最早日期），并注明重申报人受 `recent[]` 窗口截断。
+- 语义边界：`oss_url` 是文档平面现值（权威）；元数据表的 `PDF_OSS_URL`
+  是回填值，可能滞后。
+
 ## 6. 改动检查清单
 
 任何触及公开面的 PR 必须同时更新（缺一即被门禁拦截）：

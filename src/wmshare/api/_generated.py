@@ -2361,7 +2361,7 @@ class IntlNS(_Ns):
 :param form: 申报类别过滤（空=全部）
 :param limit: 条数 1~500
 
-:returns: ARR · 申报行（file_date 降序；行合同与 query_filings 一致）
+:returns: ARR · 申报行（file_date 降序；行合同与 query_filings 完全一致，含归档字段 doc_file_key/oss_url/pdf_state/has_text/md_gate）
         """
         kw: dict[str, Any] = {}
         if window_days is not None:

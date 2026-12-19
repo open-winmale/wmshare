@@ -38,7 +38,8 @@ EXACT_BASELINE = frozenset({
     "filings.list", "forecast.disclosure_history",
     "forecast.yjkb", "forecast.yjyg", "futures.receipts", "fx.bars", "fx.history",
     "fx.list", "gold.symbols", "holdertrade.by_date", "intl.query_ccass",
-    "intl.query_filings", "intl.query_org_rating", "intl.query_profit_forecast",
+    "intl.query_filings", "intl.query_filings_recent",
+    "intl.query_org_rating", "intl.query_profit_forecast",
     "intl.query_profit_forecast_detail", "intl.query_sellshort",
     "intl.query_shareholders", "kline.bars", "macro.reserves",
     "margin.market_summary", "margin.query", "margin.universe", "moneyflow.bars",
@@ -63,6 +64,11 @@ KNOWN_MISMATCH = frozenset({
 # HK 样本只返回 7 列港股字段，美股 3 列分支字段在 HK 样本中合法不出现。
 POLYMORPHIC_BRANCH_FIELDS: dict[str, frozenset[str]] = {
     "intl.query_sellshort": frozenset({"settle_date", "short_selling_shares", "cover_days"}),
+    # 4.49.0 申报行稀疏列：ec_enqueued/PDF_* 仅部分行携带（PDF 层约 9.6% 行、
+    # ec_enqueued 仅财报提取入队行）。query_filings 样本窗口恰好命中故无需登记；
+    # recent 默认 7 日窗样本可能整窗不命中——登记为分支字段（幻影≠漏列，
+    # 先例 equity.query_raise_projects.recovery_period）。
+    "intl.query_filings_recent": frozenset({"ec_enqueued", "PDF_OSS_URL", "PDF_KIND", "PDF_UPLOADED_AT"}),
     # 专业版批次 2（4.21.0）行级披露差异字段：仅部分行出现（2026-12-08 实拍样本
     # 均不含——委托理财 quota 额度行无逐笔列、重大合同年度统计仅部分年度分拆
     # 境内境外、募投项目仅部分披露回收期、合同逐笔列随合同类型变化），幻影≠漏列。

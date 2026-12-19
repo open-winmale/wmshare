@@ -128,6 +128,12 @@ DEFERRED_SURFACES: set[str] = {
     "bank.series",
     "bank.board",
     "bank.coverage",
+    # 2026-12-19 上游新增（script 8dd856cd6 批，sys/intl/filings.xs）：美股申报
+    # 原文单条读面 intl.filing_doc——随申报行归档字段批同步入上游 func-catalog。
+    # 有 xs:catalog 注解、真公开面；收编需专批（EC 实测 + 样本 + replay + 域 yaml
+    # 契约），且应与归档字段的服务端投影（_attach_doc 真实注入）同批做，
+    # 按「宁缺毋滥」先登记为暂不暴露。
+    "intl.filing_doc",
     # 2026-12-17：上游新增的 disc.survey 明细两面（survey.detail/detail_events）
     # 已随 4.43.0 收编进 disc.survey 域（域 yaml 契约+样本+replay 同批落），
     # 从待收编清单移除。
