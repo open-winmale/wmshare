@@ -8,6 +8,14 @@
     <lastBuildDate>Sat, 19 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.50.0 (2026-12-19)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.50.0</link>
+      <guid isPermaLink="false">wmshare:4.50.0</guid>
+      <pubDate>Sat, 19 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- `intl.filing_doc(accession)` 收编为友好接口：按 `query_filings` 行的 `_id` 返回单条美股申报原文归档 MAP（`doc_file_key`/`oss_url`/`pdf_state`/`md_gate`/ `has_text` 等 11 个字段），未找到返回 `{}`。归档字段由服务端投影写入 `us_stock_filing` 行内，`query_filings`/`query_filings_recent` 直接读行内字段， 不在脚本侧跨库 join。实测成本档 50~200 EC（2026-12-19 命中 141 EC/未命中 54 EC）；MCP 路由、examples/39、接口目录与文档同步收编。</description>
+    </item>
+    <item>
       <title>wmshare 4.49.0 (2026-12-19)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.49.0</link>
       <guid isPermaLink="false">wmshare:4.49.0</guid>
@@ -175,15 +183,6 @@ Fixed
       <description>Added
 - `market.futures` 域新增 3 个 raw 直读接口（79 品种四所：SHFE 20 / INE 4 / DCE 23 / CZCE 27 / GFEX 5；上游 RPT_FUTU_STOCKDATA，一品种一档，历史约 15 个月）： - `cli.futures.inventory(symbol, limit=500, begin=&quot;&quot;, end=&quot;&quot;)`：单品种库存日序列 （`date` 升序；`inventory`=库存量、`change`=较前一交易日增减、`unit`=逐品种固定 单位，跨品种禁直接加总；symbol 收品种码/连续码/中文名；每品种首行 change 为 null）。 - `cli.futures.inventory_latest(exchange=&quot;&quot;)`：全品种最新库存截面（每品种一行， exchange 可过滤；注意各品种最新日期可能不同）。 - `cli.futures.inventory_varieties(exchange=&quot;&quot;)`：79 品种目录（代码/连续码/中文名/ 交易所/单位）。
 - 目录 37 域 / 472 底层函数（+3 raw）；typed 门面/文档/LLMS/OpenAPI 生成物与测试基线同步； MCP `wmshare_futures` action 枚举同步（inventory / inventory_latest / inventory_varieties）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.38.0 (2026-12-15)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.38.0</link>
-      <guid isPermaLink="false">wmshare:4.38.0</guid>
-      <pubDate>Tue, 15 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- 新增 `disc.survey` 数据域：机构调研/业绩说明会统计（上游 RPT_ORG_SURVEYNEW， 一票一档，raw 直读）——`cli.survey.stats(sym, limit, begin, end)` 单票调研 统计明细（活动×接待对象拆行，`org_count`=该活动接待机构数量，同活动多行 重复禁逐行相加）、`cli.survey.stat_events(...)` 活动级聚合（`objects` 接待 对象名单 + `object_num`）。上游窗口 &lt;14 个月；调研纪要正文/机构名单（明细表） 另立项。
-- 目录 37 域 / 469 底层函数（+2 raw）；typed 门面/文档/LLMS/OpenAPI 生成物 与测试基线同步。</description>
     </item>
   </channel>
 </rss>

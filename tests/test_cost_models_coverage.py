@@ -142,6 +142,7 @@ def test_measured_tiers_are_honest():
         # 2026-12-04 批次实测点档（2026-12-02~04 新增面，源=api_pack 实拍与直呼 probe）
         ("intl.query_filings", 700, 1500),
         ("intl.filing_forms", 4, 8),
+        ("intl.filing_doc", 50, 200),
         ("intl.holdings13f_holders", 5000, 6500),
         ("intl.query_profit_forecast_detail", 2500, 3200),
         ("intl.query_hk_sellshort", 1400, 3700),

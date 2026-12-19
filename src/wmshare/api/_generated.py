@@ -82,6 +82,7 @@ IncomeRating_allRow = TypedDict("IncomeRating_allRow", {"ok": bool, "source": st
 IndicesTrendRow = TypedDict("IndicesTrendRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
 IndicesMembers_dailyRow = TypedDict("IndicesMembers_dailyRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
 IndicesValuationRow = TypedDict("IndicesValuationRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
+IntlFiling_docRow = TypedDict("IntlFiling_docRow", {"accession": NotRequired[str], "file_key": NotRequired[str], "stock_code": NotRequired[str], "form": NotRequired[str], "file_date": NotRequired[str], "source_url": NotRequired[str], "oss_url": NotRequired[str], "pdf_state": NotRequired[str], "status": NotRequired[str], "md_gate": NotRequired[str], "has_text": NotRequired[bool]})
 IntlHoldings13f_holdingsRow = TypedDict("IntlHoldings13f_holdingsRow", {"ok": bool, "person_id": str, "name": str, "manager_name": str, "filer_cik": str, "reported_by_cik": str, "form": str, "accession": str, "filing_accessions": Any, "notice_accession": NotRequired[str], "filing_date": str, "period": str, "previous_period": NotRequired[str], "status": str, "scope": str, "position_count": int, "raw_row_count": int, "value_sum": float, "value_unit": str, "positions": Any, "changes": Any, "counts": Any, "_id": str, "error": NotRequired[str]})
 IntlIssue_infoRow = TypedDict("IntlIssue_infoRow", {"SECUCODE": str, "SECURITY_CODE": str, "SECURITY_NAME_ABBR": str, "ISIN_CODE": str, "BOARD": str, "TRADE_MARKET": str, "TRADE_UNIT": int, "LISTING_DATE": str, "SECURITY_TYPE": str, "GANGGUTONGBIAODISHEN": NotRequired[str], "GANGGUTONGBIAODIHU": NotRequired[str]})
 KlineQuery_lastRow = TypedDict("KlineQuery_lastRow", {"sas": NotRequired[str], "date": NotRequired[str], "open": NotRequired[float], "high": NotRequired[float], "low": NotRequired[float], "close": NotRequired[float], "volume": NotRequired[float], "amount": NotRequired[float], "percent": NotRequired[float]})
@@ -2378,6 +2379,15 @@ class IntlNS(_Ns):
 :returns: ARR · 已纳入发现面的 18 类申报类别
         """
         return _out(self._client.call("intl.filing_forms", _raw=_raw), _raw, surface="intl.filing_forms")
+
+    def filing_doc(self, accession: str, _raw: bool = False) -> IntlFiling_docRow | dict[str, Any]:
+        """美股申报原文归档
+
+:param accession: 申报 accession 号（如 0000320193-26-000026）
+
+:returns: MAP · 单条申报归档文档（未找到时 {}）
+        """
+        return _out(self._client.call("intl.filing_doc", accession=accession, _raw=_raw), _raw, surface="intl.filing_doc")
 
     def holdings13f_roster(self, _raw: bool = False) -> Any:
         """13F机构名单

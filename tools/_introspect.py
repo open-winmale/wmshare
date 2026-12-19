@@ -180,7 +180,7 @@ METHOD_EXAMPLE_VALUES = {
     # 方法级覆盖为 AAPL，否则文档示例在 us 客户端跑不通（且 query_filings 的
     # 语义是 SEC 申报，港股码恒空——示例等于教人拿错码）。
     # `_market` 供文档捕获期选客户端：无 symbol 参数的美股面（filing_forms /
-    # holdings13f_roster / holdings13f_holdings）拿不到形态线索，不标就会以
+    # filing_doc / holdings13f_roster / holdings13f_holdings）拿不到形态线索，不标就会以
     # cn 会话编译出 market=cn 的 payload，站点一键测试必报 MARKET_MISMATCH。
     ("intl", "query_profit_forecast_detail"): {
         "_skip": ("fiscal_year", "org_name", "begin", "end"),
@@ -190,6 +190,8 @@ METHOD_EXAMPLE_VALUES = {
                                 "begin": '"2026-08-01"', "end": '"2026-11-30"'},
     ("intl", "query_filings_recent"): {"_market": "us"},
     ("intl", "filing_forms"): {"_market": "us"},
+    ("intl", "filing_doc"): {"_market": "us",
+                             "accession": '"0001493152-26-050599"'},
     ("intl", "holdings13f_roster"): {"_market": "us"},
     ("intl", "holdings13f_holdings"): {"_market": "us"},
     ("intl", "holdings13f_holders"): {"_symbol": '"AAPL"', "_market": "us"},

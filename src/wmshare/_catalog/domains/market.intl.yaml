@@ -1,5 +1,5 @@
 id: market.intl
-version: 1.9.0
+version: 1.10.0
 cn: 港美股披露
 kind: raw
 category: reference
@@ -268,6 +268,30 @@ functions:
     params: []
     returns: {desc: 'ARR · 已纳入发现面的 18 类申报类别'}
     example: 'intl.filing_forms()'
+  - name: intl.filing_doc
+    cn: 美股申报原文归档
+    layer: L0
+    markets: [us]
+    params:
+      - {name: accession, type: string, required: true, desc: '申报 accession 号（如 0000320193-26-000026）'}
+    returns:
+      desc: MAP · 单条申报归档文档（未找到时 {}）
+      shape:
+        kind: object
+        cn: 归档文档
+        fields:
+          - {name: accession, type: string, cn: 申报 accession 号, optional: true}
+          - {name: file_key, type: string, cn: 文档归档键, optional: true}
+          - {name: stock_code, type: string, cn: 股票代码, optional: true}
+          - {name: form, type: string, cn: 申报类别, optional: true}
+          - {name: file_date, type: string, cn: '申报日期 YYYY-MM-DD', optional: true}
+          - {name: source_url, type: string, cn: SEC EDGAR 原文地址, optional: true}
+          - {name: oss_url, type: string, cn: 结构化归档地址, optional: true}
+          - {name: pdf_state, type: string, cn: PDF 抓取状态, optional: true}
+          - {name: status, type: string, cn: 文档任务状态, optional: true}
+          - {name: md_gate, type: string, cn: 转正文门禁结论, optional: true}
+          - {name: has_text, type: bool, cn: 是否已有可检索正文, optional: true}
+    example: 'intl.filing_doc("0000320193-26-000026")'
   - name: intl.holdings13f_roster
     cn: 13F机构名单
     layer: L0

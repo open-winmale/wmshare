@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 263,
+    "core": 264,
     "composite": 24,
-    "docs_visible": 264,
+    "docs_visible": 265,
     "variants": 21,
     "domains": 40,
     "categories": [
@@ -45,14 +45,14 @@
         "cn": "港股与美股"
       }
     ],
-    "test_ready": 279,
-    "sampled": 287,
+    "test_ready": 280,
+    "sampled": 288,
     "samples_provenance": {
       "captured_at": "2026-12-19",
       "credentials": "maintainer",
-      "total_ec": 6690863.0,
-      "ok": 287,
-      "total": 287,
+      "total_ec": 6691002.0,
+      "ok": 288,
+      "total": 288,
       "sandbox_blocked": 0
     }
   },
@@ -61166,6 +61166,159 @@
               }
             ],
             "captured_at": "2026-12-05"
+          }
+        },
+        {
+          "key": "intl.filing_doc",
+          "ns": "intl",
+          "method": "filing_doc",
+          "cn": "美股申报原文归档",
+          "composite": false,
+          "group": "美股 SEC 与 13F",
+          "desc": "单条美股申报原文归档 → MAP（未找到返回 {}）。",
+          "params": [
+            {
+              "name": "accession",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "申报 accession 号（取自 ``query_filings()`` 行的 ``_id``）"
+            }
+          ],
+          "intro": [
+            "传入 `query_filings()` 行的 `_id`（accession 号），返回该申报的 原文归档状态：`doc_file_key/oss_url/pdf_state/md_gate/has_text` 等。"
+          ],
+          "returns": {
+            "kind": "object",
+            "desc": null,
+            "fields": [
+              {
+                "name": "accession",
+                "type": "string",
+                "unit": null,
+                "desc": "申报 accession 号",
+                "optional": true
+              },
+              {
+                "name": "file_key",
+                "type": "string",
+                "unit": null,
+                "desc": "文档归档键",
+                "optional": true
+              },
+              {
+                "name": "stock_code",
+                "type": "string",
+                "unit": null,
+                "desc": "股票代码",
+                "optional": true
+              },
+              {
+                "name": "form",
+                "type": "string",
+                "unit": null,
+                "desc": "申报类别",
+                "optional": true
+              },
+              {
+                "name": "file_date",
+                "type": "string",
+                "unit": null,
+                "desc": "申报日期 YYYY-MM-DD",
+                "optional": true
+              },
+              {
+                "name": "source_url",
+                "type": "string",
+                "unit": null,
+                "desc": "SEC EDGAR 原文地址",
+                "optional": true
+              },
+              {
+                "name": "oss_url",
+                "type": "string",
+                "unit": null,
+                "desc": "结构化归档地址",
+                "optional": true
+              },
+              {
+                "name": "pdf_state",
+                "type": "string",
+                "unit": null,
+                "desc": "PDF 抓取状态",
+                "optional": true
+              },
+              {
+                "name": "status",
+                "type": "string",
+                "unit": null,
+                "desc": "文档任务状态",
+                "optional": true
+              },
+              {
+                "name": "md_gate",
+                "type": "string",
+                "unit": null,
+                "desc": "转正文门禁结论",
+                "optional": true
+              },
+              {
+                "name": "has_text",
+                "type": "bool",
+                "unit": null,
+                "desc": "是否已有可检索正文",
+                "optional": true
+              }
+            ]
+          },
+          "notes": [],
+          "when_to_use": [
+            "按 accession 查单条申报的原文归档状态",
+            "从 query_filings 行反查 PDF/正文是否已归档",
+            "核对单条申报的原文链接与结构化产物"
+          ],
+          "boundary": "单条申报归档 MAP；未找到返回 {}（不造空字段）；accession 取自 query_filings 行 _id，不是 ticker。",
+          "docs_visible": true,
+          "example": "cli.intl.filing_doc(accession=\"0001493152-26-050599\")",
+          "test": {
+            "kwargs": {
+              "accession": "0001493152-26-050599"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "AAPL",
+              "xs_lines": [
+                "return intl.filing_doc(\"0001493152-26-050599\")"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "us"
+            }
+          },
+          "sample": {
+            "key": "intl.filing_doc",
+            "kwargs": {
+              "accession": "0001493152-26-050599"
+            },
+            "ec": 139.0,
+            "captured_at": "2026-12-19",
+            "shape_fp": "da3528ed4de6",
+            "result": {
+              "accession": "0001493152-26-050599",
+              "file_date": "2026-11-09",
+              "file_key": "8652240f84a5b187e82fa90c8cb04785bf54cf45",
+              "form": "10-Q",
+              "has_text": true,
+              "md_gate": "",
+              "oss_url": "https://res.winmale.com/fr/us/NESR_2026Q4_cfa044dbb0f7.pdf",
+              "pdf_state": "fetched",
+              "source_url": "https://www.sec.gov/Archives/edgar/data/1698514/000149315226050599/form10-q.htm",
+              "status": "ready",
+              "stock_code": "NESR"
+            }
           }
         },
         {

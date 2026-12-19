@@ -87,6 +87,7 @@ _HAND_EXAMPLES: dict[str, str] = {
     # 2026-12：美股 SEC 申报 / 13F（who 取 roster 名单内的 person_id）
     "intl.query_filings": 'cli.intl.query_filings("AAPL", form="10-K", limit=5)',
     "intl.query_filings_recent": 'cli.intl.query_filings_recent(7, form="8-K", limit=10)',
+    "intl.filing_doc": 'cli.intl.filing_doc("0001493152-26-050599")',
     "intl.holdings13f_holdings": 'cli.intl.holdings13f_holdings("buffett")',
     "intl.holdings13f_holders": 'cli.intl.holdings13f_holders("AAPL")',
     # B2-3：占位符清零补齐——名字/类型规则推导不出的必填参数逐条手写（禁 <REQUIRED>）。
@@ -179,9 +180,9 @@ def _is_route_method(owner: type, name: str, func: Callable[..., Any]) -> bool:
 
 
 #: intl 域里参数形态装不进 ``wmshare_intl`` 方法签名的方法 → 推荐到通用网关。
-#: （美股披露面未接入 wmshare_intl 的 4 面：见 ``_recommended_tool`` 内的理由）
+#: （美股披露面未接入 wmshare_intl 的 5 面：见 ``_recommended_tool`` 内的理由）
 _INTL_GENERIC_CALL_METHODS = frozenset({
-    "query_filings_recent", "filing_forms",
+    "query_filings_recent", "filing_forms", "filing_doc",
     "holdings13f_roster", "holdings13f_holdings",
 })
 

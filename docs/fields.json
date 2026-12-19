@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 383,
+  "count": 384,
   "domains": [
     {
       "id": "commodity.spot",
@@ -26123,6 +26123,84 @@
           "ranges": {},
           "checks": [],
           "fields": []
+        },
+        {
+          "name": "intl.filing_doc",
+          "cn": "美股申报原文归档",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "field_units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "accession",
+              "type": "string",
+              "optional": true,
+              "desc": "申报 accession 号"
+            },
+            {
+              "name": "file_key",
+              "type": "string",
+              "optional": true,
+              "desc": "文档归档键"
+            },
+            {
+              "name": "stock_code",
+              "type": "string",
+              "optional": true,
+              "desc": "股票代码"
+            },
+            {
+              "name": "form",
+              "type": "string",
+              "optional": true,
+              "desc": "申报类别"
+            },
+            {
+              "name": "file_date",
+              "type": "string",
+              "optional": true,
+              "desc": "申报日期 YYYY-MM-DD"
+            },
+            {
+              "name": "source_url",
+              "type": "string",
+              "optional": true,
+              "desc": "SEC EDGAR 原文地址"
+            },
+            {
+              "name": "oss_url",
+              "type": "string",
+              "optional": true,
+              "desc": "结构化归档地址"
+            },
+            {
+              "name": "pdf_state",
+              "type": "string",
+              "optional": true,
+              "desc": "PDF 抓取状态"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "optional": true,
+              "desc": "文档任务状态"
+            },
+            {
+              "name": "md_gate",
+              "type": "string",
+              "optional": true,
+              "desc": "转正文门禁结论"
+            },
+            {
+              "name": "has_text",
+              "type": "bool",
+              "optional": true,
+              "desc": "是否已有可检索正文"
+            }
+          ]
         },
         {
           "name": "intl.holdings13f_roster",

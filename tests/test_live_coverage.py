@@ -69,7 +69,8 @@ _ANCHOR_BASELINE = frozenset({
     "intl.query_org_rating", "intl.query_profit_forecast",
     "intl.query_profit_forecast_detail", "intl.query_sellshort",
     "intl.query_shareholders", "intl.query_filings", "intl.query_filings_recent",
-    "intl.filing_forms", "intl.holdings13f_roster", "intl.holdings13f_holdings",
+    "intl.filing_forms", "intl.filing_doc", "intl.holdings13f_roster",
+    "intl.holdings13f_holdings",
     "intl.holdings13f_holders", "kline.bars", "kline.last", "kline.live",
     "kline.min_bars", "kline.snapshot", "macro.asof", "macro.avc_monthly",
     "macro.bond_curve", "macro.calendar", "macro.chinaiol_monthly",
@@ -252,5 +253,4 @@ def test_composite_interfaces_live_coverage_ratchet():
         f"组合面 Live 覆盖与棘轮不符（新增漏测 {sorted(missing - _MISSING_COMPOSITE_LIVE_DEBT)} / "
         f"已补齐 {sorted(_MISSING_COMPOSITE_LIVE_DEBT - missing)}）"
     )
-
 

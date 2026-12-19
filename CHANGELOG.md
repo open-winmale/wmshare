@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.50.0] - 2026-12-19
+
+### Added
+
+- `intl.filing_doc(accession)` 收编为友好接口：按 `query_filings` 行的 `_id`
+  返回单条美股申报原文归档 MAP（`doc_file_key`/`oss_url`/`pdf_state`/`md_gate`/
+  `has_text` 等 11 个字段），未找到返回 `{}`。归档字段由服务端投影写入
+  `us_stock_filing` 行内，`query_filings`/`query_filings_recent` 直接读行内字段，
+  不在脚本侧跨库 join。实测成本档 50~200 EC（2026-12-19 命中 141 EC/未命中
+  54 EC）；MCP 路由、examples/39、接口目录与文档同步收编。
+
 ## [4.49.0] - 2026-12-19
 
 ### Added

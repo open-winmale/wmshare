@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——484 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——485 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -5916,6 +5916,16 @@ class IntlApi(_Api):
         """
         return _out([{"form": f} for f in (self._c.call("intl.filing_forms") or [])])
 
+    def filing_doc(self, accession: str) -> dict:
+        """单条美股申报原文归档 → MAP（未找到返回 {}）。
+
+        传入 ``query_filings()`` 行的 ``_id``（accession 号），返回该申报的
+        原文归档状态：``doc_file_key/oss_url/pdf_state/md_gate/has_text`` 等。
+
+        :param accession: 申报 accession 号（取自 ``query_filings()`` 行的 ``_id``）
+        """
+        return self._c.call("intl.filing_doc", accession=accession)
+
     # ---- 13F 机构持仓（2026-12 新增）----
     def holdings13f_roster(self) -> Any:
         """13F 跟踪机构名单 → DataFrame（一人一行）。
@@ -8399,6 +8409,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("reference", "intl", "query_filings", "美股SEC申报清单", "intl.query_filings"),
     ("reference", "intl", "query_filings_recent", "美股近期SEC申报", "intl.query_filings_recent"),
     ("reference", "intl", "filing_forms", "美股申报类别清单", "intl.filing_forms"),
+    ("reference", "intl", "filing_doc", "美股申报原文归档", "intl.filing_doc"),
     ("reference", "intl", "holdings13f_roster", "13F机构名单", "intl.holdings13f_roster"),
     ("reference", "intl", "holdings13f_holdings", "13F单季账本", "intl.holdings13f_holdings"),
     ("reference", "intl", "holdings13f_holders", "13F按股票找人", "intl.holdings13f_holders"),
@@ -8754,6 +8765,7 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("intl", "query_filings"): "美股 SEC 与 13F",
     ("intl", "query_filings_recent"): "美股 SEC 与 13F",
     ("intl", "filing_forms"): "美股 SEC 与 13F",
+    ("intl", "filing_doc"): "美股 SEC 与 13F",
     ("intl", "holdings13f_roster"): "美股 SEC 与 13F",
     ("intl", "holdings13f_holdings"): "美股 SEC 与 13F",
     ("intl", "holdings13f_holders"): "美股 SEC 与 13F",
@@ -9240,6 +9252,14 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "发现面覆盖范围核对",
         ],
         "boundary": ("静态 18 类清单（单列 form）；query_filings/query_filings_recent 的 form 入参以此为准。"),
+    },
+    ("intl", "filing_doc"): {
+        "when_to_use": [
+            "按 accession 查单条申报的原文归档状态",
+            "从 query_filings 行反查 PDF/正文是否已归档",
+            "核对单条申报的原文链接与结构化产物",
+        ],
+        "boundary": ("单条申报归档 MAP；未找到返回 {}（不造空字段）；accession 取自 query_filings 行 _id，不是 ticker。"),
     },
     ("intl", "holdings13f_holders"): {
         "when_to_use": [

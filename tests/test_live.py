@@ -2344,6 +2344,12 @@ def test_us_sec_filings_and_13f_smoke():
     assert len(forms) == 18, f"发现面应 18 类，实际 {len(forms)}"
     assert all(r.get("form") for r in forms), f"类别行不得有空值：{forms}"
 
+    doc = _call_or_xfail(lambda: us.intl.filing_doc("0001493152-26-050599"))
+    assert isinstance(doc, dict), f"filing_doc 应返回 MAP：{doc!r}"
+    assert doc.get("accession") == "0001493152-26-050599"
+    assert doc.get("pdf_state") == "fetched" and doc.get("has_text") is True
+    assert doc.get("file_key") and str(doc.get("oss_url", "")).startswith("https://")
+
     rows = _records(_call_or_xfail(lambda: us.intl.query_filings("AAPL", limit=10)))
     assert rows, "AAPL 应有申报行（发现链 2026-07-31 起）"
     dates = [r.get("file_date") for r in rows]

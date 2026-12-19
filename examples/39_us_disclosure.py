@@ -2,7 +2,7 @@
 
 前提：凭证可选——无凭证自动免注册免费试用（真实数据、需网络）；建议 us 客户端
 运行：python examples/39_us_disclosure.py
-学到：intl.query_filings/query_filings_recent/filing_forms 与 holdings13f_* 的口径边界
+学到：intl.query_filings/query_filings_recent/filing_forms/filing_doc 与 holdings13f_* 的口径边界
 文档：docs/GUIDE.md（多市场与港美专项）、API·港美股披露章
 
 关键边界（照抄前先读）：
@@ -62,6 +62,13 @@ def main(cli=None) -> None:
         print(f"    {r['file_date']}  period_ending={r.get('period_ending') or '-'}")
         if r.get("PDF_OSS_URL"):
             print(f"      结构化 PDF：{r['PDF_OSS_URL']}")
+
+    # ---- 3b) 单条申报的原文归档状态 ----
+    if len(tenk) > 0:
+        acc = str(tenk.to_dict("records")[0].get("_id") or "")
+        doc = cli.intl.filing_doc(acc)
+        print(f"\n[3b] 申报 {acc} 归档：pdf_state={doc.get('pdf_state') or '-'} "
+              f"has_text={doc.get('has_text', False)} oss={doc.get('oss_url') or '-'}")
 
     # ---- 4) 全市场近期 8-K（事件流视角） ----
     print("\n[4] 最近 7 天全市场的 8-K 前 5 条：")

@@ -279,6 +279,10 @@ def _cost_pre_rows(name: str, p: dict[str, Any], out: dict[str, Any]) -> bool:
         out.update(ec_lo=4, ec_hi=8, model="measured",
                    note="恒 18 类静态枚举（2026-12-03 实拍 4 EC）")
         return True
+    if name == "intl.filing_doc":
+        out.update(ec_lo=50, ec_hi=200, model="measured",
+                   note="单条申报归档 document 读面（2026-12-19 实测命中 141 EC/未命中 54 EC）")
+        return True
     if name == "intl.holdings13f_roster":
         out.update(ec_lo=500, ec_hi=600, model="measured",
                    note="13F 名单制 8 位投资者（2026-12-03 实拍 524 EC）")
