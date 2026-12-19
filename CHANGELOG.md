@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.48.4] - 2026-12-19
+
+### Fixed
+
+- `dividend.window_stats` 生成底层 `bonus.query_list` 脚本时，现在统一钳到服务端
+  单次上限 500，不再把 `Client(max_limit=1000)` 这类通用熔断线透传为分红历史行数。
+  修复该场景下取数服务报 `INVALID_REQUEST` 且整个窗口统计失败的问题。
+- 上游取数服务同步对已发 SDK 的超帽请求做兼容：`bonus.query_list` 收到超过 500 的
+  limit 时钳到 500 后继续执行；分红历史约十年、实际 ≈80 条，不会截掉可用数据。
+
 ## [4.48.3] - 2026-12-18
 
 ### Fixed · 宏观域时点口径声明止血（纯文档，零行为变更）

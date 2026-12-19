@@ -5,8 +5,17 @@
     <link>https://github.com/open-winmale/wmshare</link>
     <description>wmshare 版本变更与接口弃用公告（由 CHANGELOG.md 生成）</description>
     <language>zh-CN</language>
-    <lastBuildDate>Fri, 18 Dec 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>wmshare 4.48.4 (2026-12-19)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.48.4</link>
+      <guid isPermaLink="false">wmshare:4.48.4</guid>
+      <pubDate>Sat, 19 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Fixed
+- `dividend.window_stats` 生成底层 `bonus.query_list` 脚本时，现在统一钳到服务端 单次上限 500，不再把 `Client(max_limit=1000)` 这类通用熔断线透传为分红历史行数。 修复该场景下取数服务报 `INVALID_REQUEST` 且整个窗口统计失败的问题。
+- 上游取数服务同步对已发 SDK 的超帽请求做兼容：`bonus.query_list` 收到超过 500 的 limit 时钳到 500 后继续执行；分红历史约十年、实际 ≈80 条，不会截掉可用数据。</description>
+    </item>
     <item>
       <title>wmshare 4.48.3 (2026-12-18)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.48.3</link>
@@ -169,15 +178,6 @@ Fixed
       <description>Fixed
 - 此前只有 `kline.` / `notice.` / `intl.` 域把字母代码推断为美股，其余域（如 `holdertrade.by_symbol(&quot;AAPL&quot;)`）会以会话市场 `cn` 发出请求，绕过 `markets` 空结果提示，表现为&quot;无提示空表&quot;。
 - 现在除 `macro` / `gold` / `futures` / `cbond`（code 分别是指标码、品种码、 合约码、债券码）外，字母标的都按证券代码推断市场；配合 4.37.7 的空结果 + `market_note`，`holdertrade.by_symbol(&quot;AAPL&quot;)` 会返回空表并明确提示&quot;A 股专属&quot;。</description>
-    </item>
-    <item>
-      <title>wmshare 4.37.7 (2026-12-14)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.37.7</link>
-      <guid isPermaLink="false">wmshare:4.37.7</guid>
-      <pubDate>Mon, 14 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Changed
-- 目录函数在&quot;函数只覆盖某市场 + 标的属于另一个市场&quot;时不再抛 `UsageError(code=&quot;market&quot;)`： 按目录声明的返回形状返回空值（ARR→`[]`、MAP→`{}`、标量→`None`），不发请求、不计 EC。 Python 侧仍 `warnings.warn`，并把说明写入 `client.last_market_note`； MCP 信封带 `meta.market_note`（`code=&quot;market_unsupported&quot;`）。 例如 `holdertrade.by_symbol(&quot;AAPL&quot;)` 返回空表并提示&quot;A 股专属数据&quot;。
-- 跨市场标的（cn 会话查 AAPL / us 会话查 600519）仍按代码形态自动路由； 错市场只影响&quot;该函数根本没有这个市场的数据&quot;，不影响单标的求值。</description>
     </item>
   </channel>
 </rss>

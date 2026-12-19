@@ -6308,7 +6308,7 @@
             "body": {
               "symbol": "600519",
               "xs_lines": [
-                "__r := bonus.query_list(\"600519\", 10000)",
+                "__r := bonus.query_list(\"600519\", 500)",
                 "__rows := bonus.fmt_maps(__r)",
                 "return {\"rows\": __rows, \"dps\": bonus.query_dps_window(\"600519\", \"3m\"), \"total\": bonus.query_total_window(\"600519\", \"3m\")}"
               ],

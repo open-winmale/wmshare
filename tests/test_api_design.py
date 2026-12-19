@@ -646,6 +646,24 @@ def test_window_stats_counts_rows_by_ex_div(cli):
     assert st["as_of"] == date.today().isoformat()
 
 
+def test_window_stats_clamps_bonus_query_limit_to_server_cap():
+    """Client(max_limit=1000) 是通用熔断线，不能透传给 bonus.query_list。
+
+    已发 SDK 的旧 bug：window_stats 直接把 max_limit 塞进本地编排脚本，
+    服务端 bonus.query_list 受控帽 500，因此 4.48.3 会在 eval 层报
+    INVALID_REQUEST。这里守住编排层最终脚本只发 500。
+    """
+    cli = Client(base_url="https://t", client_id="i", client_secret="s",
+                 max_limit=1000, catalog=load(), session=FakeSession({
+                     "rows": [], "dps": 0.0, "total": 0.0,
+                 }))
+    st = cli.dividend.window_stats("600519", "3y")
+    assert st["window"] == "3y"
+    xs = last_ev(cli)["xs_lines"][0]
+    assert 'bonus.query_list("600519", 500)' in xs
+    assert "1000" not in xs
+
+
 def test_window_token_validation(cli):
     with pytest.raises(UsageError, match="未知窗口"):
         cli.dividend.window_stats("600519", "10y")   # 上游会静默退化为 30 天

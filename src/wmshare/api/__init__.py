@@ -4832,7 +4832,10 @@ class DividendApi(_Api):
         :param window: 窗口字符串，如 "3y"/"5y"
         """
         days = _window_days(window)
-        limit = min(self._c.max_limit or 10000, 10000)
+        # bonus.query_list 有 500 的服务端受控帽（dividend.history 同源）。
+        # window_stats 是本地编排面，max_limit 只是 Client 的通用熔断线；
+        # 不在这里钳住会让 max_limit=1000 的旧客户端把超帽参数原样发到服务端。
+        limit = min(self._c.max_limit or 10000, _BONUS_SERVER_CAP)
         rs = resolve_symbol(str(symbol), session_market=self._c.market,
                             catalog=self._c.catalog)
         s = json.dumps(rs.symbol, ensure_ascii=False)
