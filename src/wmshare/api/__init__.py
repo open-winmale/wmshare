@@ -2537,7 +2537,7 @@ class ScreenerApi(_Api):
                                  code="params")
             key = f'"{idx}"'
         cond = json.dumps(text, ensure_ascii=False)
-        # 不再显式 INDEX_FIELD_LOAD：INDEX_QUERY_SPEC 对 where/order/ITER 引用到的字段
+        # 不再显式 INDEX_FIELD_LOAD：INDEX_QUERY_SPEC 对 where/order/fields 引用到的字段
         # 惰性加载（2026-12-08 实测等价：同 count/rows）；FIELD_LOAD 属索引缓存写
         # （state.write.runtime），标准生产沙箱（openapi.preset.enforce_compute_sandbox v6）
         # 一律 403——预编译测试体与 SDK 用户全量踩坑。
@@ -2551,20 +2551,40 @@ class ScreenerApi(_Api):
                 'as_of := STRING(DEFAULT(DEFAULT(info.opts, {}).quote_date, ""))')
         else:
             lines.append('as_of := ""')
-        lines += [
-            f'ids := INDEX_QUERY_SPEC(idx, {{"where": {cond}, "result": "row_ids"}})',
-        ]
         if limit:
             spec = f'"where": {cond}'
             if order_code is not None:
                 spec += f', "order": "{order_code}", "order_desc": {str(bool(desc)).lower()}'
             spec += f', "limit": {limit}, "offset": {offset}'
-            lines.append(f"rows := INDEX_QUERY_SPEC(idx, {{{spec}}})")
+            # 单次调用：with_total 由引擎在谓词求值时免费带回全量命中数（切片前），
+            # fields 直接投影列值——旧模板「row_ids 查一遍 + rows 再查一遍 + CONOF
+            # 逐行求值」同一 where 打两遍、值不走物化列，400ms 级耗时白付。
+            # 旧引擎不认识 with_total（unknown query spec key）→ 回退两查模板。
+            single = [
+                *lines,
+                (f'res := INDEX_QUERY_SPEC(idx, {{{spec}, '
+                 f'"fields": {json.dumps(labels, ensure_ascii=False)}, "with_total": true}})'),
+                'return {"count": res.total, "rows": res.rows, "as_of": as_of}',
+            ]
             it = ", ".join(labels)
-            lines.append(f'return {{"count": LEN(ids), "rows": CONOF(rows, ITER({it})), "as_of": as_of}}')
+            legacy = [
+                *lines,
+                f'ids := INDEX_QUERY_SPEC(idx, {{"where": {cond}, "result": "row_ids"}})',
+                f"rows := INDEX_QUERY_SPEC(idx, {{{spec}}})",
+                f'return {{"count": LEN(ids), "rows": CONOF(rows, ITER({it})), "as_of": as_of}}',
+            ]
+            try:
+                res = self._c.eval_result(single)
+            except ApiError as exc:
+                if "unknown query spec key" not in str(exc):
+                    raise
+                res = self._c.eval_result(legacy)
         else:
-            lines.append('return {"count": LEN(ids), "rows": [], "as_of": as_of}')
-        res = self._c.eval_result(lines)
+            lines += [
+                f'ids := INDEX_QUERY_SPEC(idx, {{"where": {cond}, "result": "row_ids"}})',
+                'return {"count": LEN(ids), "rows": [], "as_of": as_of}',
+            ]
+            res = self._c.eval_result(lines)
         if not isinstance(res, dict):
             return res  # 上游异常形态原样透传（同 indicator.metrics）
         rows = res.get("rows") or []

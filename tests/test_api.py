@@ -535,7 +535,7 @@ def test_screener_top_movers_limit_clamped(cli):
 
 
 def test_screener_query_builds_index_spec(cli):
-    """全市场条件选股：一条 XS 出 count + 前 N 行（服务端索引，不是逐票 eval）。"""
+    """全市场条件选股：单次 INDEX_QUERY_SPEC 出 total+rows（引擎列投影，不再两查+逐行 CONOF）。"""
     pd = pytest.importorskip("pandas")
     cli.session.eval_result = {"count": 108,
                                "rows": [["900948", "伊泰B股", 0.2104, 0.1631, False]]}
@@ -547,15 +547,18 @@ def test_screener_query_builds_index_spec(cli):
     assert xs[0] == "idx := LatestIndexKey()"
     assert any(ln.startswith("info := INDEX_INFO(idx)") for ln in xs)
     assert not any("INDEX_FIELD_LOAD" in ln for ln in xs)
-    ids_line = next(ln for ln in xs if "INDEX_QUERY_SPEC" in ln and '"row_ids"' in ln)
+    # 单次调用：同一 where 不再打两遍；total 由引擎切片前免费带回；值走 fields 列投影
+    q_lines = [ln for ln in xs if "INDEX_QUERY_SPEC" in ln]
+    assert len(q_lines) == 1
+    q = q_lines[0]
     assert ('"where": "$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15 && !$IS_ST"'
-            in ids_line)
-    assert ids_line.endswith('"result": "row_ids"})')
-    rows_line = next(ln for ln in xs if "INDEX_QUERY_SPEC" in ln and '"limit"' in ln)
+            in q)
     assert ('"order": "$BONUS_RATE_3Y_AVG_LAST", "order_desc": true, "limit": 10, '
-            '"offset": 0') in rows_line
+            '"offset": 0') in q
+    assert ('"fields": ["$SYMBOL", "$NAME", "$BONUS_RATE_3Y_AVG_LAST", "$ROE_TTM_LAST", '
+            '"$IS_ST"], "with_total": true') in q
     ret = next(ln for ln in xs if ln.startswith("return"))
-    assert "LEN(ids)" in ret and '"as_of": as_of' in ret
+    assert "res.total" in ret and "res.rows" in ret and '"as_of": as_of' in ret
     # 2.0 统一信封：count/rows 进 data；rows 为 DataFrame（行键 = symbol/name + 指标码原文）
     assert res["ok"] is True and res["data"]["count"] == 108
     rows = res["data"]["rows"]
@@ -565,15 +568,58 @@ def test_screener_query_builds_index_spec(cli):
                                       "$ROE_TTM_LAST": 0.1631, "$IS_ST": False}
 
 
+def test_screener_query_legacy_engine_fallback(cli):
+    """旧引擎不认识 with_total（unknown query spec key）→ 自动回退两查+CONOF 模板。"""
+    pd = pytest.importorskip("pandas")
+
+    class LegacyEngineSession(FakeSession):
+        def __init__(self):
+            super().__init__()
+            self.n = 0
+
+        def post(self, url, json=None, data=None, headers=None, timeout=None):
+            if url.endswith("/xs/eval"):
+                self.n += 1
+                if self.n == 1:
+                    class R:
+                        status_code = 200
+                        text = "{}"
+                        def raise_for_status(self):
+                            pass
+                        def json(self):
+                            return {"success": False, "error": {
+                                "code": "XS_EVAL",
+                                "message": 'unknown query spec key "with_total"'}}
+                    return R()
+            return super().post(url, json=json, data=data,
+                                headers=headers, timeout=timeout)
+
+    cli.session = LegacyEngineSession()
+    cli.session.eval_result = {"count": 7, "rows": [["600519", "贵州茅台", 0.21]]}
+    res = cli.screener.query("$ROE_TTM_LAST > 0.15", limit=5)
+    xs = last_xs(cli)
+    assert cli.session.n == 2  # 单次模板被拒 → 回退模板重发一次
+    assert len([ln for ln in xs if "INDEX_QUERY_SPEC" in ln]) == 2
+    ids_line = next(ln for ln in xs if '"row_ids"' in ln)
+    assert '"with_total"' not in ids_line and '"fields"' not in ids_line
+    assert any("CONOF(rows" in ln for ln in xs)
+    assert res["ok"] is True and res["data"]["count"] == 7
+    rows = res["data"]["rows"]
+    assert isinstance(rows, pd.DataFrame)
+    assert rows.iloc[0].to_dict() == {"symbol": "600519", "name": "贵州茅台",
+                                      "$ROE_TTM_LAST": 0.21}
+
+
 def test_screener_query_fields_and_count_only(cli):
-    """fields 覆盖默认列集合；limit=0 只查 count（不再写第二条索引查询）。"""
+    """fields 覆盖默认列集合（fields 只进投影列表不进 where）；limit=0 只查 count。"""
     cli.session.eval_result = {"count": 0, "rows": []}
     cli.screener.query("$ROE_TTM_LAST > 0.3", fields=["$PE_TTM_LAST"])
     xs = last_xs(cli)
     assert not any("INDEX_FIELD_LOAD" in ln for ln in xs)
-    ids_line = next(ln for ln in xs if "INDEX_QUERY_SPEC" in ln and '"row_ids"' in ln)
-    assert '"$PE_TTM_LAST"' not in ids_line   # fields 只进返回列（ITER），不进 where
-    assert '"order"' not in ids_line          # 未传 order 不生成 order 键
+    q = next(ln for ln in xs if "INDEX_QUERY_SPEC" in ln)
+    assert '"fields": ["$SYMBOL", "$NAME", "$PE_TTM_LAST"], "with_total": true' in q
+    assert '"where": "$ROE_TTM_LAST > 0.3"' in q  # fields 只进投影列表，不进 where
+    assert '"order"' not in q                     # 未传 order 不生成 order 键
     cli.session.eval_result = {"count": 164, "rows": []}
     res0 = cli.screener.query("$ROE_TTM_LAST > 0.3", limit=0)
     assert res0["data"]["count"] == 164  # 信封 + 空 DataFrame

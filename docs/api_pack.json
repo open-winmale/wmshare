@@ -23355,9 +23355,8 @@
                 "idx := LatestIndexKey()",
                 "info := INDEX_INFO(idx)",
                 "as_of := STRING(DEFAULT(DEFAULT(info.opts, {}).quote_date, \"\"))",
-                "ids := INDEX_QUERY_SPEC(idx, {\"where\": \"$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15\", \"result\": \"row_ids\"})",
-                "rows := INDEX_QUERY_SPEC(idx, {\"where\": \"$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15\", \"order\": \"$BONUS_RATE_3Y_AVG_LAST\", \"order_desc\": true, \"limit\": 10, \"offset\": 0})",
-                "return {\"count\": LEN(ids), \"rows\": CONOF(rows, ITER($SYMBOL, $NAME, $BONUS_RATE_3Y_AVG_LAST, $ROE_TTM_LAST)), \"as_of\": as_of}"
+                "res := INDEX_QUERY_SPEC(idx, {\"where\": \"$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15\", \"order\": \"$BONUS_RATE_3Y_AVG_LAST\", \"order_desc\": true, \"limit\": 10, \"offset\": 0, \"fields\": [\"$SYMBOL\", \"$NAME\", \"$BONUS_RATE_3Y_AVG_LAST\", \"$ROE_TTM_LAST\"], \"with_total\": true})",
+                "return {\"count\": res.total, \"rows\": res.rows, \"as_of\": as_of}"
               ],
               "args": {
                 "print.plain": true
