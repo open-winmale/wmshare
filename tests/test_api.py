@@ -610,6 +610,47 @@ def test_screener_query_legacy_engine_fallback(cli):
                                       "$ROE_TTM_LAST": 0.21}
 
 
+def test_screener_query_legacy_engine_fallback_http500(cli):
+    """旧引擎把脚本错误包成 HTTP 500 → ServerError（非 ApiError）——回退必须同样触发。
+
+    2026-12-21 live 实证：网关对 eval 内脚本错误回 HTTP 500，仅捕 ApiError 会漏掉
+    这条出口，screener.query 在旧引擎上直接报错（4.50.2 的线上缺陷，4.50.3 修复）。
+    """
+    pd = pytest.importorskip("pandas")
+
+    class LegacyEngine500Session(FakeSession):
+        def __init__(self):
+            super().__init__()
+            self.n = 0
+
+        def post(self, url, json=None, data=None, headers=None, timeout=None):
+            if url.endswith("/xs/eval"):
+                self.n += 1
+                xs = " ".join((json or {}).get("xs_lines") or [])
+                if "with_total" in xs:  # 忠实旧引擎：拒的是脚本（含重试），不是次数
+                    class R:
+                        status_code = 500
+                        text = 'openapi:4: INDEX_QUERY_SPEC: unknown query spec key "fields"'
+                        def raise_for_status(self):
+                            pass
+                        def json(self):
+                            return {}
+                    return R()
+            return super().post(url, json=json, data=data,
+                                headers=headers, timeout=timeout)
+
+    cli.session = LegacyEngine500Session()
+    cli.session.eval_result = {"count": 3, "rows": [["000001", "平安银行", 0.18]]}
+    res = cli.screener.query("$ROE_TTM_LAST > 0.15", limit=5)
+    xs = last_xs(cli)
+    assert cli.session.n == 4  # single×3(retries=2 全 500) → ServerError 回退 → legacy×1
+    assert len([ln for ln in xs if "INDEX_QUERY_SPEC" in ln]) == 2
+    assert any("CONOF(rows" in ln for ln in xs)
+    assert res["ok"] is True and res["data"]["count"] == 3
+    assert res["data"]["rows"].iloc[0].to_dict() == {
+        "symbol": "000001", "name": "平安银行", "$ROE_TTM_LAST": 0.18}
+
+
 def test_screener_query_fields_and_count_only(cli):
     """fields 覆盖默认列集合（fields 只进投影列表不进 where）；limit=0 只查 count。"""
     cli.session.eval_result = {"count": 0, "rows": []}

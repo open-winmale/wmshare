@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.50.3] - 2026-12-21
+
+### Fixed
+
+- `screener.query` 旧引擎回退补漏：旧版服务端把脚本错误包成 **HTTP 500 →
+  `ServerError`**（与错误信封的 `ApiError` 是兄弟类），4.50.2 仅捕 `ApiError`
+  导致旧引擎上直接报错（live 实证）。放宽为捕 `WmshareError` + 引擎报错文案
+  精确子串匹配，其余错误照旧上抛；补 HTTP 500 路径的离线回归（含 5xx 自动重试
+  语义——拒的是脚本不是次数）。
+
 ## [4.50.2] - 2026-12-21
 
 > 注：4.50.1 的 tag 因发布流水线未被触发（tag 经镜像同步不带 push 事件）未上 PyPI，

@@ -8,6 +8,14 @@
     <lastBuildDate>Mon, 21 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.50.3 (2026-12-21)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.50.3</link>
+      <guid isPermaLink="false">wmshare:4.50.3</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Fixed
+- `screener.query` 旧引擎回退补漏：旧版服务端把脚本错误包成 **HTTP 500 → `ServerError`**（与错误信封的 `ApiError` 是兄弟类），4.50.2 仅捕 `ApiError` 导致旧引擎上直接报错（live 实证）。放宽为捕 `WmshareError` + 引擎报错文案 精确子串匹配，其余错误照旧上抛；补 HTTP 500 路径的离线回归（含 5xx 自动重试 语义——拒的是脚本不是次数）。</description>
+    </item>
+    <item>
       <title>wmshare 4.50.2 (2026-12-21)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.50.2</link>
       <guid isPermaLink="false">wmshare:4.50.2</guid>
@@ -177,14 +185,6 @@ Fixed
       <description>Changed
 - README 与对外 SDK 说明统一：个人投资者的首选数据接入方案；明确三档价格快照（免费版可用、基础版 ¥8.88/月、专业版 ¥12.88/月）与实时入口；42 个官方金融 Skill + 4 个投研 Role；国内客户端优先 WorkBuddy、CodeBuddy、TRAE、通义 / Qoder，豆包工作、千问办公走 MCP；补充 PIT / 复权 / 开源 CI 与 SLA 边界说明。
 - 限流与额度文档不再写死旧免费档数字，统一指向开放平台会员权益页与公开价格接口；同步 API / Guide / Limits / Quickstart / SKILL 与 llms 索引。</description>
-    </item>
-    <item>
-      <title>wmshare 4.39.1 (2026-12-15)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.39.1</link>
-      <guid isPermaLink="false">wmshare:4.39.1</guid>
-      <pubDate>Tue, 15 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Changed
-- 目录锚点 `upstream_rev` 同步 script `2e91e21c`：期货库存域测试移除固定行数/品种计数断言 （改关系不变量，避免每日新增交易日导致测试失败）；无接口行为变化。</description>
     </item>
   </channel>
 </rss>

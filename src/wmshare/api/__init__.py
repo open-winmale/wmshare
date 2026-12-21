@@ -2575,7 +2575,10 @@ class ScreenerApi(_Api):
             ]
             try:
                 res = self._c.eval_result(single)
-            except ApiError as exc:
+            except WmshareError as exc:
+                # 旧引擎拒新 spec 键有两条出口：HTTP 200 错误信封→ApiError、脚本错误
+                # 包成 HTTP 500→ServerError（2026-12-21 live 实证，仅捕 ApiError 会漏
+                # 后者）。子串精确匹配，其余 WmshareError 原样上抛。
                 if "unknown query spec key" not in str(exc):
                     raise
                 res = self._c.eval_result(legacy)
