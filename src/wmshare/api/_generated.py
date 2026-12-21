@@ -2476,8 +2476,8 @@ class KlineNS(_Ns):
     - 盘中三分工：query_last_live=最新一根快照；query_bars_live=最近 n 根日 K（外部行情源）； query_min1_live=当日 1 分钟分时（有损合成采样，非逐笔 Level2）
     - 快照入口：cli.kline.snapshot 单票快照（23 字段 MAP）；门面传 ≥3 票列表自动路由 snapshot_batch（单次 eval 按量计费），<3 票或 Client(native_batch=False) 逐票—— 目录函数本身只收单票 sym，批量请走门面列表或 kline.snapshot_batch
     - 分时历史分工（2026-11-30；2026-12-02 三市场补齐；2026-12-08 补 OHLC）： query_min1_live=盘中当日 memo（休市读上一交易日；cn/hk/us 三市场，US 仅盘中 core 时段写入；实时 OHLC 为 15s/5s 采样值 quality=sampled）；query_min_bars=历史 seal 档 （分钟线原始档按市场分集合，盘后落库：CN 15:40 2026-11-28 起、HK 16:40 / US 凌晨 05:40 北京时间自 2026-12 起，滚动保留 120 天，超窗受控报错）。两面包字段同形 （trading_day/bars{t,hm,open,high,low,close,volume,amount,quality,n,...}）
-    - 分时 OHLC（2026-12-08 起）：query_min1_live 实时桶为采样 OHLC（quality=sampled）； query_min_bars 仅 **CN** 最近 5 个交易日读时回补精确 OHLC/缺口（公开 1m 源优先）；HK/US 当前只有 seal 档 close+累计量额（quality=sealed），OHLC 回补因源出口受限暂不承诺； 指数/转债按源可用性。volume/amount 为当日**累计**，分钟增量用 volume_delta/amount_delta（服务端已算）或相邻行差分
-    - seal 档=盘后 seal 任务把当日 memo 分钟包固化到分钟线原始档与 V2；只有 close+累计量额， quality=sealed，不是交易所完整 1m bar，不伪造 OHLC
+    - 分时 OHLC（2026-12-08 起）：query_min1_live 实时桶为采样 OHLC（quality=sampled）； seal 档自 2026-12-08 起随 min1 采样 OHLC 落库（quality=sampled，三市场同）； 更早的 seal 档只有 close+累计量额（无 open/high/low/quality 字段）。query_min_bars 读时：已带 OHLC 的档零外网；最近 5 个交易日若缺 OHLC/缺桶，cn/hk/us 三市场均 按需回补（quality=exact/repaired，CN 先公开 1m 源、回退公开行情源； HK/US 走公开行情源；ohlc_source 为回补来源）；指数/转债按源可用性。 volume/amount 为当日**累计**；分钟增量：query_min1_live 行内带 volume_delta/amount_delta（服务端算），query_min_bars 桶**没有**这两个字段， 用相邻行差分
+    - seal 档=盘后 seal 任务把当日 memo 分钟包固化到分钟线原始档与 V2；2026-12-08 前 只有 close+累计量额，不是交易所完整 1m bar，不伪造 OHLC
     - ETF（沪 51/52/56/58、深 159，共 1600+ 只）日线有数据；分钟线（2026-12 起） 与股票同链路：15s warm 独立 cron（ETF 权威清单缓存）+ 15:40 etf_min1_seal_cn 落同一分钟线原始档（cn 集合）与 mkt.kline_min。min1/min_bars 已放开；query_last_live / query_bars_live 仍拦截（ETF 日 K warm 未做）。ETF 档 从上线日起累积，无上线前历史
     - HK/US 分钟线（2026-12-02 三市场补齐）：min1（盘中 live memo）与 min_bars（历史 seal 档）同入口；码制=港股 5 位补零（00700，hk. 前缀可选）/美股裸 ticker（AAPL）。 seal 链 min1_seal_hk（16:40）/min1_seal_us（05:40，US trading_day=刚结束的美股 交易日）；raw 落分钟线原始档（hk/us 集合），V2 同集合 mkt.kline_min 靠 hk./us. 前缀区分（对 SDK 透明）。从上线日起累积，无上线前历史
     - query_bars_live 读预热变量而非实时请求：冷缓存返回空数组（尚未预热）， 语义不是「该标的无数据」；按防坑清单不得把空数组当 0 或静默降级， 需显式标注缓存状态，或改用 query_bars 取已入库日 K
@@ -2595,12 +2595,12 @@ class KlineNS(_Ns):
         return _out(self._client.call("kline.query_min1_live_meta", sym=sym, _raw=_raw), _raw, surface="kline.query_min1_live_meta")
 
     def query_min_bars(self, sym: str, day: str | None = None, _raw: bool = False) -> KlineQuery_min_barsRow | dict[str, Any]:
-        """历史分钟分时（seal 档 + CN 最近 5 日 OHLC/缺口回补）
+        """历史分钟分时（seal 档 + 三市场最近 5 日 OHLC/缺口回补）
 
 :param sym: 标的裸码：A股 6 位（可带 cn./sh./sz. 前缀或 .SH/.SZ/.BJ 后缀）/ 港股 5 位补零（00700）/ 美股 ticker（AAPL，.NASDAQ/.NYSE 等后缀自动剥离）；场内 ETF/指数/可转债同入口
 :param day: 交易日 YYYY-MM-DD，缺省=最新已 seal 交易日
 
-:returns: MAP · 分时包；bars 每桶 t/hm/open/high/low/close/volume(当日累计)/amount(当日累计)/volume_delta/amount_delta/quality/n/source——收盘档桶数 CN 241（0930..1130+1305..1500）/ HK ≈331（0930..1200+1305..1600，半日市减半）/ US ≈391（0930..1600 美东，跨北京午夜连续会话）；CN 最近 5 日 OHLC 为 exact/repaired；HK/US 与更早档为 sealed（仅 close+量额）
+:returns: MAP · 分时包；bars 每桶 t/hm/open/high/low/close/volume(当日累计)/amount(当日累计)/quality/n/source——收盘档桶数 CN 241（0930..1130+1305..1500）/ HK ≈331（0930..1200+1305..1600，半日市减半）/ US ≈391（0930..1600 美东，跨北京午夜连续会话）；2026-12-08 起三市场 seal 档带采样 OHLC（quality=sampled），最近 5 日缺 OHLC/缺口按需回补（exact/repaired）；更早档为 sealed（仅 close+量额）
         """
         kw: dict[str, Any] = {"sym": sym}
         if day is not None:

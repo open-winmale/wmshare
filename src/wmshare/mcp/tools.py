@@ -1058,7 +1058,8 @@ def market(
     valuation, and universe facts.
 
     kline/minute 与 kline/min_bars 三市场同入口（cn/hk/us；ETF 与股票同一
-    seal 链路、从上线日起累积、无 OHLC；live/bars_live 仍仅股票）。
+    seal 链路、从上线日起累积；2026-12-08 起三市场 seal 档带采样 OHLC，
+    最近 5 日缺 OHLC 按需回补；live/bars_live 仍仅股票）。
     """
     if domain not in MARKET_DOMAINS:
         raise ValueError(f"domain 只支持 {'/'.join(MARKET_DOMAINS)}")

@@ -2,7 +2,8 @@
 
 前提：凭证可选——无凭证自动免注册免费试用（真实数据、需网络）
 运行：python examples/38_minute_bars.py
-学到：分时语义=分钟收盘+量额（无 OHLC，不做 OHLC 伪造）；bars 的 volume/amount
+学到：分时语义=分钟收盘+量额（2026-12-08 起 seal 档带采样 OHLC，quality=sampled；
+      更早档无 OHLC，不做 OHLC 伪造）；bars 的 volume/amount
       为当日**累计**，分钟增量=相邻行差分（本例演示一行 diff）；收盘档桶数
       CN 241 / HK ≈331（半日市减半）/ US ≈391（跨北京午夜）；滚动保留近期
       交易日，day 缺省=最新已 seal 交易日；当日实时另见 cli.kline.min1；ETF

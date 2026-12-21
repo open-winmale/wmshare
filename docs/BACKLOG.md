@@ -1339,7 +1339,7 @@ CHAPTER_GROUPS 三表同址 `wmshare/api/__init__.py`（单一事实源）；API
     上游分钟接口降兜底（读取权限已有但偏好不用）→ **定案：winmale 仓 Go maintenance
     handler**（`internal/sealmin1`，进程本就配置 memo Redis+存储 Mongo，
     `@maintenance:min1_seal_cn` 直调，`openapi_ec_weekly_topup` 先例）——零
-    外购源、零安全组、零全局翻转。**分时语义=分钟收盘+量额累计（无 OHLC）**，
+    外购源、零安全组、零全局翻转。**分时语义=分钟收盘+量额累计（2026-12-08 起 seal 档随 min1 采样 OHLC 落库；更早无 OHLC）**，
     读面差分沿用 9d4ec52 口径。
   - 存储（用户拍板：存储已切 V2，不建 V1 正表）：分钟线原始档忠实
     日志（一键一日，可全量重建 V2）+ V2 `mkt.kline_min`/`mkt_kline_min` 读面
