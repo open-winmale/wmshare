@@ -616,7 +616,7 @@ def test_screener_query_legacy_engine_fallback_http500(cli):
     2026-12-21 live 实证：网关对 eval 内脚本错误回 HTTP 500，仅捕 ApiError 会漏掉
     这条出口，screener.query 在旧引擎上直接报错（4.50.2 的线上缺陷，4.50.3 修复）。
     """
-    pd = pytest.importorskip("pandas")
+    pytest.importorskip("pandas")
 
     class LegacyEngine500Session(FakeSession):
         def __init__(self):
