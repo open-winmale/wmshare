@@ -46,13 +46,13 @@
       }
     ],
     "test_ready": 280,
-    "sampled": 288,
+    "sampled": 289,
     "samples_provenance": {
-      "captured_at": "2026-12-19",
+      "captured_at": "2026-12-21",
       "credentials": "maintainer",
-      "total_ec": 6691002.0,
-      "ok": 288,
-      "total": 288,
+      "total_ec": 6691005.0,
+      "ok": 289,
+      "total": 289,
       "sandbox_blocked": 0
     }
   },
@@ -57548,7 +57548,17 @@
           "docs_visible": true,
           "example": "cli.futures.contracts(limit=10)",
           "test": null,
-          "test_note": "本面无法离线编译出可回放的请求体（组合链路依赖前置查询结果）。下方示例可直接复制运行。"
+          "test_note": "本面无法离线编译出可回放的请求体（组合链路依赖前置查询结果）。下方示例可直接复制运行。",
+          "sample": {
+            "key": "futures.contracts",
+            "kwargs": {
+              "limit": 10
+            },
+            "ec": 3.0,
+            "captured_at": "2026-12-21",
+            "shape_fp": "4a5588faafae",
+            "result": []
+          }
         }
       ],
       "composites": []

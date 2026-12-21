@@ -9,6 +9,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.51.0] - 2026-12-21
+
+### Added
+
+- **示例覆盖补全**：新增 `examples/53_discover_then_fetch.py` 至
+  `examples/63_holder_survey_fund.py` 共 11 个示例，补齐 ETF 九视图、估值日频、
+  申万行业、金交所现货、业绩预告、公告申报与原文、限售解禁、机构调研、
+  基金持仓与股东/调研等空白，示例总数 63 个、覆盖全部 40 个数据域。
+- `tools/audit_examples.py` 示例审计棘轮（四行元信息、文档锚点、无漏测、
+  域 40/40、docs_visible≥153），并接入 CI 与发布门禁。
+- `futures.contracts` 期货合约主档友好接口（六所普通合约、含退市，
+  支持按合约码/交易所/有效日期过滤，16 字段），MCP 与文档同步。
+- `docs/api_pack_samples.json` 补拍 `futures.contracts` 样本。
+
+### Changed
+
+- 既有示例按真实签名、日期窗与返回契约重写，统一 `main(cli=None)`
+  与四行元信息；63 个示例全部纳入离线回放端到端测试（4 个纯离线 + 59 个回放），
+  新增 `tests/fixtures/replay_examples_ext.json` 扩展夹具。
+- 示例文档与生成物同步：示例目录、README/AI/GUIDE、openapi/swagger、
+  llms-full 与 API 文档按新示例与新接口重生成。
+
+### Fixed
+
+- 示例 14 的双低筛选过滤 NaN（原会把 NaN 当有效价）；示例 24 对原始 FRED
+  零值如实说明；示例 56 营收比率仅对利润表可用；示例 63 ETF 展示改为
+  `%` / 万股 / 万元口径；示例 59 删除样例夹具措辞；并修正若干示例的
+  文档锚点、日期边界与内部字段泄漏文案。
+- `tests/test_live.py` 合同断言改用 schema 列断言，保持泄漏门禁零命中。
+
 ## [4.50.4] - 2026-12-21
 
 ### Docs

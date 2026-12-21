@@ -304,13 +304,21 @@ def main(json_out: str | None = None, check: bool = False) -> int:
     covered_domains = [d["domain"] for d in dom_rows if d["examples"]]
     uncovered_domains = [d["domain"] for d in dom_rows if not d["examples"]]
 
+    try:
+        exact_tag = subprocess.check_output(
+            ["git", "describe", "--tags", "--exact-match", "HEAD"], cwd=ROOT, text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+    except subprocess.CalledProcessError:
+        exact_tag = None  # 未打 tag 的提交（开发分支/CI PR）也要能跑审计
+
     data = {
         "generated_for": "wmshare 示例质量与数据覆盖审计",
         "date": "2026-12-21",
         "repo": {
             "version": wmshare.__version__,
             "head": subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip(),
-            "tag": subprocess.check_output(["git", "describe", "--tags", "--exact-match", "HEAD"], cwd=ROOT, text=True).strip(),
+            "tag": exact_tag,
         },
         "catalog": {
             "domains": stats["domains"],
