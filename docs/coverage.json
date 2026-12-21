@@ -369,7 +369,7 @@
         "hk",
         "us"
       ],
-      "description": "个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时 （盘中当日采样 OHLC + 历史 seal 档及 CN 最近 5 日回补）、当日 3 秒快照/3s K、CN 长周期 分钟兜底、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线与分钟线同链路入库； 指数键自动桥接指数点位。"
+      "description": "个股日 K（不复权 / 前复权 / 后复权）、最新一根、盘中最新快照、分钟分时 （盘中当日采样 OHLC + 历史 seal 档及三市场最近 5 日回补）、当日 3 秒快照/3s K、CN 长周期 分钟兜底、单股快照与均线类筛选、全市场涨跌宽度。ETF 日线与分钟线同链路入库； 指数键自动桥接指数点位。"
     },
     {
       "id": "market.limitlist",
@@ -486,15 +486,15 @@
     },
     {
       "face": "CN 分钟历史",
-      "gap": "仅最近 5 个交易日回补 OHLC；公开源长周期分钟（5/15/30/60m）最多 1023 根（详见 §5.5 与 `market.kline.yaml`）",
+      "gap": "2026-12-08 起 seal 档带采样 OHLC；最近 5 个交易日缺 OHLC/缺口可回补；公开源长周期分钟（5/15/30/60m）最多 1023 根（详见 §5.5 与 `market.kline.yaml`）",
       "sdk_behavior": "`min_bars` seal 档单票单交易日一包；`min_bars_coarse` 超 1023 根截断",
       "caller_guidance": "更长分钟历史与完整 OHLC 深度按缺值处理，不要当全史用"
     },
     {
       "face": "HK/US 分钟历史",
-      "gap": "仅 seal 档（close + 累计量额），**无 OHLC 回补**（上游公开源即此形态，SDK 不伪造 K 线）",
-      "sdk_behavior": "`min_bars` 返回 seal 档且信封标注 `quality=sealed`",
-      "caller_guidance": "需要 OHLC 的分钟策略在港美按缺数据处理；当日盘中用 `min1`"
+      "gap": "2026-12-08 前只有 seal 档（close + 累计量额，无 OHLC）；2026-12-08 起 seal 档带采样 OHLC，最近 5 个交易日缺 OHLC/缺口可回补（quality=exact/repaired）",
+      "sdk_behavior": "`min_bars` 返回 seal 档（quality=sampled/sealed）",
+      "caller_guidance": "更早档按无 OHLC 处理；当日盘中用 `min1`"
     }
   ],
   "update_calendar": {

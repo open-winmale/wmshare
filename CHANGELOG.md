@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.50.4] - 2026-12-21
+
+### Docs
+
+- 修正 `kline.min_bars` / `kline.min1` 的分钟 OHLC 口径说明（2026-12-21 live 实测
+  与上游 `min_bars_repair` 对齐）：2026-12-08 起三市场 seal 档随 `min1` 采样 OHLC
+  落库（`quality=sampled`），更早档只有 close+累计量额（无 OHLC）；最近 5 个交易日
+  缺 OHLC/缺口时 cn/hk/us 三市场读时按需回补（`quality=exact/repaired`，CN 先公开
+  1m 源、HK/US 走公开行情源）。同步删除 `min_bars` 桶的
+  `volume_delta/amount_delta` 字段声明（该两字段仅 `min1` 行有）。
+- 目录、API 文档、GUIDE/LIMITS/COMPATIBILITY/SKILL、MCP 描述与生成物同步。
+
 ## [4.50.3] - 2026-12-21
 
 ### Fixed

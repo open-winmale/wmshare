@@ -250,7 +250,7 @@ def test_fixture_gap_blocks_are_ratcheted():
         # min_bars_coarse、kline_window、pledge/release、has_buyback、
         # margin.query、00700 indicators、三种 screener 表达式——单块清账
         # 需 ≈10 万+ EC 与 figures 可选依赖，专批处理（kline_ext 部分罐头已就位）
-        "docs/GUIDE.md::import wmshare [50e5e178]",
+        "docs/GUIDE.md::import wmshare [fb9b03b4]",
         # statements.income(period="both")：信封双视图罐头需 years=5 both 实拍 ≈3 万 EC
         "docs/SOLUTIONS.md::import wmshare [026fb855]",
         # dividend 四连块：rating 依赖 cron 物化 memo（冷拍 ≈9 万 EC）+

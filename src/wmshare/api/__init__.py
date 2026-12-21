@@ -833,8 +833,8 @@ class KlineApi(_Api):
 
         bars 每桶含 ``t/hm/open/high/low/close/volume/amount/quality/n/source``；
         实时 OHLC 为 15s/5s tip 采样值（``quality=sampled/sealed``），**不是交易所
-        完整 1m bar**。CN 要精确 OHLC 用 ``min_bars`` 的最近 5 日回补；HK/US 历史档
-        当前只有 seal 档，不应按 OHLC 使用。
+        完整 1m bar**。要精确 OHLC 用 ``min_bars`` 的最近 5 日回补（三市场均可）；
+        2026-12-08 前的历史档没有 OHLC，只有 close+累计量额。
 
         **EC 警告**：单票单次实测 63,726 EC（2026-12-01 live，241 桶逐行构造），
         全市场遍历按票数线性放大；批量/全市场勿用 ``min1``，历史档用
@@ -846,16 +846,17 @@ class KlineApi(_Api):
         return self._c.call("kline.query_min1_live", sym=symbol)
 
     def min_bars(self, symbol: str, day: str | None = None) -> Any:
-        """历史分钟分时（seal 档 + CN 最近 5 日 OHLC/缺口回补；cn/hk/us/指数/转债）。
+        """历史分钟分时（seal 档 + 三市场最近 5 日 OHLC/缺口回补；cn/hk/us/指数/转债）。
 
         返回 ``{trading_day, updated_at, bar_n, bars}``；bars 每桶
-        ``t/hm/open/high/low/close/volume/amount/volume_delta/amount_delta/quality/n/source``
+        ``t/hm/open/high/low/close/volume/amount/quality/n/source``
         ——收盘档桶数 CN 241 / HK ≈331（半日市减半）/ US ≈391（跨北京午夜连续
-        会话）。仅 **CN** 最近 5 个交易日会按需回补精确 OHLC/缺口（公开 1m 源优先），
-        ``quality=exact/repaired``；更早档与 **HK/US 全档**只有 seal 档
-        ``quality=sealed``（close + 累计量额，不伪造 OHLC），行情源出口恢复后再开港美回补。
-        ``volume/amount`` 为当日**累计**，分钟增量用 ``volume_delta/amount_delta``
-        或相邻行差分。
+        会话）。2026-12-08 起三市场 seal 档随 ``min1`` 采样 OHLC 落库
+        （``quality=sampled``）；更早档只有 close+累计量额（无 OHLC/quality）。
+        最近 5 个交易日若缺 OHLC/缺桶，三市场读时按需回补（``quality=exact/repaired``，
+        CN 先公开 1m 源、回退公开行情源；HK/US 走公开行情源）；已有完整 OHLC 的票/日零外网。
+        ``volume/amount`` 为当日**累计**；本接口桶没有 ``volume_delta/amount_delta``，
+        分钟增量用相邻行差分（``min1`` 行内才有服务端算的 delta）。
 
         落库链（盘后 seal）：CN 15:40（2026-11-28 起累积）/ HK 16:40 /
         US 凌晨 05:40（2026-12 起；US 的 ``day`` = 刚结束的美股交易日）。

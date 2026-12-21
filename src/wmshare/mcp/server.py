@@ -570,8 +570,9 @@ def build_server(
         估值历史、证券全集与板块资金流。
 
         kline/minute 与 kline/min_bars 三市场同入口（cn/hk/us；码制 A股 6 位 /
-        港股 5 位补零 / 美股 ticker；ETF 与股票同一 seal 链路、从上线日起累积、
-        无 OHLC；live/bars_live 仍仅股票）。kline/minute 单票单次实测 ≈6.4 万 EC
+        港股 5 位补零 / 美股 ticker；ETF 与股票同一 seal 链路、从上线日起累积；
+        2026-12-08 起三市场 seal 档带采样 OHLC，最近 5 日缺 OHLC 按需回补；
+        live/bars_live 仍仅股票）。kline/minute 单票单次实测 ≈6.4 万 EC
         （241 桶逐行构造），批量/全市场勿用；历史档用 min_bars（≈123 EC/次，
         滚动保留近期交易日）。
 
@@ -579,7 +580,7 @@ def build_server(
         domain='board', action='moneyflow_last', src='ths_concept'（概念板块资金流）；
         domain='moneyflow', action='bars', symbol='600519', n=20（主力资金流）；
         domain='kline', action='min_bars', symbol='600519', date='2026-12-01'
-        （历史分钟分时、CN 241 桶、无 OHLC、量额累计、≈123 EC/次）；
+        （历史分钟分时、CN 241 桶、量额累计、≈123 EC/次）；
         domain='kline', action='min_bars', symbol='510300', date='2026-12-02'
         （ETF 同入口，ETF 档从上线日起累积）；
         domain='kline', action='min_bars', symbol='00700' / 'AAPL'
