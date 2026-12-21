@@ -8,9 +8,9 @@
     <lastBuildDate>Mon, 21 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
-      <title>wmshare 4.50.1 (2026-12-21)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.50.1</link>
-      <guid isPermaLink="false">wmshare:4.50.1</guid>
+      <title>wmshare 4.50.2 (2026-12-21)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.50.2</link>
+      <guid isPermaLink="false">wmshare:4.50.2</guid>
       <pubDate>Mon, 21 Dec 2026 00:00:00 +0800</pubDate>
       <description>Changed
 - `screener.query` 生成的服务端脚本单查化：同一条 `INDEX_QUERY_SPEC` 由引擎一次带 回命中总数（切片前，与 `limit` 无关的契约不变）与分页行（`fields` 走物化列直取， 不再逐行 CONOF）。旧版服务端不认识新参数时自动回退两查模板（混跑窗口安全）； `limit=0` 只取 count 的路径不变。返回信封、行形状与台账换算零变化。
