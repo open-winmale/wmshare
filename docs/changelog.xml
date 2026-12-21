@@ -5,8 +5,19 @@
     <link>https://github.com/open-winmale/wmshare</link>
     <description>wmshare 版本变更与接口弃用公告（由 CHANGELOG.md 生成）</description>
     <language>zh-CN</language>
-    <lastBuildDate>Sat, 19 Dec 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>wmshare 4.50.1 (2026-12-21)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.50.1</link>
+      <guid isPermaLink="false">wmshare:4.50.1</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Changed
+- `screener.query` 生成的服务端脚本单查化：同一条 `INDEX_QUERY_SPEC` 由引擎一次带 回命中总数（切片前，与 `limit` 无关的契约不变）与分页行（`fields` 走物化列直取， 不再逐行 CONOF）。旧版服务端不认识新参数时自动回退两查模板（混跑窗口安全）； `limit=0` 只取 count 的路径不变。返回信封、行形状与台账换算零变化。
+
+Fixed
+- 上游同步 `generated/inventory.json`/`metrics.json`/`metric_taxonomy.json` （script 仓演进的存量漂移，本机维护者执行 extract 同步）。</description>
+    </item>
     <item>
       <title>wmshare 4.50.0 (2026-12-19)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.50.0</link>
@@ -174,15 +185,6 @@ Fixed
       <pubDate>Tue, 15 Dec 2026 00:00:00 +0800</pubDate>
       <description>Changed
 - 目录锚点 `upstream_rev` 同步 script `2e91e21c`：期货库存域测试移除固定行数/品种计数断言 （改关系不变量，避免每日新增交易日导致测试失败）；无接口行为变化。</description>
-    </item>
-    <item>
-      <title>wmshare 4.39.0 (2026-12-15)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.39.0</link>
-      <guid isPermaLink="false">wmshare:4.39.0</guid>
-      <pubDate>Tue, 15 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- `market.futures` 域新增 3 个 raw 直读接口（79 品种四所：SHFE 20 / INE 4 / DCE 23 / CZCE 27 / GFEX 5；上游 RPT_FUTU_STOCKDATA，一品种一档，历史约 15 个月）： - `cli.futures.inventory(symbol, limit=500, begin=&quot;&quot;, end=&quot;&quot;)`：单品种库存日序列 （`date` 升序；`inventory`=库存量、`change`=较前一交易日增减、`unit`=逐品种固定 单位，跨品种禁直接加总；symbol 收品种码/连续码/中文名；每品种首行 change 为 null）。 - `cli.futures.inventory_latest(exchange=&quot;&quot;)`：全品种最新库存截面（每品种一行， exchange 可过滤；注意各品种最新日期可能不同）。 - `cli.futures.inventory_varieties(exchange=&quot;&quot;)`：79 品种目录（代码/连续码/中文名/ 交易所/单位）。
-- 目录 37 域 / 472 底层函数（+3 raw）；typed 门面/文档/LLMS/OpenAPI 生成物与测试基线同步； MCP `wmshare_futures` action 枚举同步（inventory / inventory_latest / inventory_varieties）。</description>
     </item>
   </channel>
 </rss>

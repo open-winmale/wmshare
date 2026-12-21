@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.50.1] - 2026-12-21
+
+### Changed
+
+- `screener.query` 生成的服务端脚本单查化：同一条 `INDEX_QUERY_SPEC` 由引擎一次带
+  回命中总数（切片前，与 `limit` 无关的契约不变）与分页行（`fields` 走物化列直取，
+  不再逐行 CONOF）。旧版服务端不认识新参数时自动回退两查模板（混跑窗口安全）；
+  `limit=0` 只取 count 的路径不变。返回信封、行形状与台账换算零变化。
+
+### Fixed
+
+- 上游同步 `generated/inventory.json`/`metrics.json`/`metric_taxonomy.json`
+  （script 仓演进的存量漂移，本机维护者执行 extract 同步）。
+
 ## [4.50.0] - 2026-12-19
 
 ### Added
