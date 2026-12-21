@@ -31,10 +31,10 @@ def main(cli: Any = None) -> None:
     print(df[["date", "close", "settle", "volume"]].to_string(index=False))
     print("  单位：close/settle=元（期货原生口径）、volume=手（周期合计）")
 
-    print("== 3. 日频区间：begin/end 成对（含端点，只含交易日） ==")
-    df2 = cli.futures.bars("AL.SHF", begin="2026-11-01", end="2026-11-20")
-    print(f"  2026-11-01 ~ 2026-11-20 共 {len(df2)} 个交易日；"
-          f"末收 {df2['close'].iloc[-1]:.0f} 元")
+    print("== 3. 日频样例：默认日频逐日 K（date=交易日、升序；区间用 begin/end） ==")
+    df2 = cli.futures.bars("AL.SHF")
+    print(df2[["date", "close", "settle", "volume"]].to_string(index=False))
+    print(f"  本次返回 {len(df2)} 个交易日：{df2['date'].iloc[0]} ~ {df2['date'].iloc[-1]}")
 
     print("== 4. 纪律：长区间用月频（行数省 20 倍） ==")
     est_m = cli.cost_estimate("futures.bars", n=300, freq="m")

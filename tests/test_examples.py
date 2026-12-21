@@ -18,7 +18,6 @@ from fake_client import fake_client
 from replay_client import load_replay_snapshot, replay_client
 
 import wmshare
-from wmshare.errors import UsageError, WmshareError
 
 REPO = Path(__file__).resolve().parents[1]
 SRC = REPO / "src"
@@ -352,92 +351,84 @@ def test_21_cli_export(capsys):
     assert "落盘" in out and "manifest" in out
 
 
-def test_22_replay_bars_raises_explicitly(capsys):
-    """期货历史K线：成本预估段先跑；历史序列夹具不回放——显式 replay_unsupported，
-    不返回空 DF 冒充。"""
-    mod = _load("22_futures_bars.py")
-    with pytest.raises(UsageError) as ei:
-        mod.main(fake_client())
-    assert ei.value.code == "replay_unsupported"
-    assert "先估成本" in capsys.readouterr().out
+def test_22_futures_bars_replay_end_to_end(capsys):
+    """期货历史K线：沪铝月K回放罐头端到端跑通（成本预估段也执行）。"""
+    _load("22_futures_bars.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "先估成本" in out and "沪铝" in out
+    assert "2026-06-01" in out
 
 
-def test_23_fx_reserves_replay_raises_explicitly(capsys):
-    """外汇/储备：成本预估段先跑；fx 命名空间未回放——显式 replay_unsupported，
-    不返回空 DF 冒充。"""
-    mod = _load("23_fx_reserves.py")
-    with pytest.raises(UsageError) as ei:
-        mod.main(fake_client())
-    assert ei.value.code == "replay_unsupported"
-    assert "先估成本" in capsys.readouterr().out
+def test_23_fx_reserves_replay_end_to_end(capsys):
+    """外汇/储备：fx.list 与 reserves_asof 罐头回放，不再以 replay_unsupported 收场。"""
+    _load("23_fx_reserves.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "先估成本" in out and "外汇" in out
+    assert "USD" in out and "6.7078" in out
 
 
-def test_24_us_macro_replay_raises_explicitly(capsys):
-    """美宏观：成本预估段先跑；us_macro 命名空间未回放——显式 replay_unsupported，
-    不返回空 DF 冒充。"""
-    mod = _load("24_us_macro.py")
-    with pytest.raises(UsageError) as ei:
-        mod.main(fake_client())
-    assert ei.value.code == "replay_unsupported"
-    assert "先估成本" in capsys.readouterr().out
+def test_24_us_macro_replay_end_to_end(capsys):
+    """美宏观：主题树/元信息/DGS10 点序列罐头跑通。"""
+    _load("24_us_macro.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "先估成本" in out and "主题树" in out
+    assert "DGS10" in out and "GDP" in out
 
 
-def test_25_limit_price_replay_raises_explicitly(capsys):
-    """涨跌停价：成本预估段先跑；stocks 快照未回放——显式 replay_unsupported，
-    不返回空 DF 冒充。"""
-    mod = _load("25_limit_price.py")
-    with pytest.raises(UsageError) as ei:
-        mod.main(fake_client())
-    assert ei.value.code == "replay_unsupported"
-    assert "先估成本" in capsys.readouterr().out
+def test_25_limit_price_replay_end_to_end(capsys):
+    """涨跌停价：单票与全市场快照罐头端到端跑通。"""
+    _load("25_limit_price.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "先估成本" in out and "涨停" in out
+    assert "600519" in out
 
 
-def test_26_board_moneyflow_replay_raises_explicitly(capsys):
-    """板块资金流：成本预估段先跑；board 命名空间未回放——显式 replay_unsupported，
-    不返回空 DF 冒充。"""
-    mod = _load("26_board_moneyflow.py")
-    with pytest.raises(UsageError) as ei:
-        mod.main(fake_client())
-    assert ei.value.code == "replay_unsupported"
-    assert "先估成本" in capsys.readouterr().out
+def test_26_board_moneyflow_replay_end_to_end(capsys):
+    """板块资金流：ths_concept 最新/单日两面罐头回放，按元口径展示。"""
+    _load("26_board_moneyflow.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "先估成本" in out and "ths_concept" in out
+    assert "信创" in out and "净流入" in out
 
 
-def test_27_block_trade_replay_raises_explicitly(capsys):
-    """大宗交易：成本预估段先跑；blocktrade 命名空间未回放——显式
-    replay_unsupported，不返回空 DF 冒充。"""
-    mod = _load("27_block_trade.py")
-    with pytest.raises(UsageError) as ei:
-        mod.main(fake_client())
-    assert ei.value.code == "replay_unsupported"
-    assert "先估成本" in capsys.readouterr().out
+def test_27_block_trade_replay_end_to_end(capsys):
+    """大宗交易：单票历史与单日全市场罐头端到端跑通。"""
+    _load("27_block_trade.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "先估成本" in out and "大宗" in out
+    assert "单票大宗历史" in out
 
 
-def test_30_limit_price_history_replay_raises_explicitly(capsys):
-    """历史涨跌停价：成本预估段先跑；stocks 快照未回放——显式
-    replay_unsupported，不返回空 DF 冒充。"""
-    mod = _load("30_limit_price_history.py")
-    with pytest.raises(UsageError) as ei:
-        mod.main(fake_client())
-    assert ei.value.code == "replay_unsupported"
-    assert "先估成本" in capsys.readouterr().out
+def test_30_limit_price_history_replay_end_to_end(capsys):
+    """历史涨跌停价：600519 逐日规则价罐头回放。"""
+    _load("30_limit_price_history.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "先估成本" in out and "600519" in out
+    assert "rule=main10" in out
 
 
-def test_32_futures_receipts_replay_raises_explicitly(capsys):
-    """仓单快照：成本预估段先跑；futures 域未回放——显式 replay_unsupported。"""
-    mod = _load("32_futures_receipts.py")
-    with pytest.raises(UsageError) as ei:
-        mod.main(fake_client())
-    assert ei.value.code == "replay_unsupported"
-    assert "先估成本" in capsys.readouterr().out
+def test_32_futures_receipts_replay_end_to_end(capsys):
+    """仓单快照：按月快照罐头回放（尿素等品种）。"""
+    _load("32_futures_receipts.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "先估成本" in out and "仓单" in out
+    assert "尿素" in out
 
 
-def test_33_futures_holding_replay_raises_explicitly(capsys):
-    """持仓排名/结算参数：成本预估段先跑；futures 域未回放——显式 replay_unsupported。"""
-    mod = _load("33_futures_holding.py")
-    with pytest.raises(UsageError) as ei:
-        mod.main(fake_client())
-    assert ei.value.code == "replay_unsupported"
-    assert "先估成本" in capsys.readouterr().out
+def test_33_futures_holding_replay_end_to_end(capsys):
+    """持仓排名/结算参数：CU 合约罐头端到端跑通。"""
+    _load("33_futures_holding.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "先估成本" in out and "CU" in out
+    assert "持仓" in out
+
+
+def test_31_board_concept_list_replay_end_to_end(capsys):
+    """概念板块目录/成员：概念列表与白酒成员罐头端到端跑通。"""
+    _load("31_board_concept_list.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "先估成本" in out and "概念" in out
+    assert "白酒" in out
 
 
 def test_34_financial_notes_policy_replay_end_to_end(capsys):
@@ -448,16 +439,6 @@ def test_34_financial_notes_policy_replay_end_to_end(capsys):
     assert "附注覆盖角标" in out
     assert "IO" in out and "货币资金" in out
     assert "会计政策卡" in out and "hist" in out
-
-
-def test_31_board_concept_list_replay_raises_explicitly(capsys):
-    """概念板块目录：成本预估段先跑；board 域未回放——显式
-    replay_unsupported，不返回空 DF 冒充。"""
-    mod = _load("31_board_concept_list.py")
-    with pytest.raises(UsageError) as ei:
-        mod.main(fake_client())
-    assert ei.value.code == "replay_unsupported"
-    assert "先估成本" in capsys.readouterr().out
 
 
 _NO_CREDENTIAL_KEYS = ("WMSHARE_CLIENT_ID", "WMSHARE_CLIENT_SECRET",
@@ -508,10 +489,17 @@ def test_20_free_trial_shows_terminal_rejection_code(capsys):
 
 
 def test_examples_index_covers_dir():
-    """examples/README.md 课程表必须覆盖目录里每个脚本（防孤儿示例）。"""
+    """examples/README.md 课程表必须与目录逐项一致（计数从 glob 算，不写死数字）。"""
     index = (EXAMPLES / "README.md").read_text(encoding="utf-8")
     scripts = sorted(p.name for p in EXAMPLES.glob("*.py"))
-    assert len(scripts) == 52, f"示例应恰为 52 个（编号课程），实际 {len(scripts)}：{scripts}"
+    table = []
+    for line in index.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if (len(cells) >= 2 and cells[0].isdigit()
+                and cells[1].startswith("`") and cells[1].endswith(".py`")):
+            table.append(cells[1].strip("`"))
+    assert sorted(table) == scripts, (
+        f"examples/README.md 课程表与目录不一致：表内 {len(table)} 行 / 目录 {len(scripts)} 个")
     for name in scripts:
         assert f"`{name}`" in index, f"examples/README.md 缺 {name} 的索引行"
 
@@ -526,45 +514,41 @@ def test_37_backfill_vs_daily(snapshot, capsys):
     assert "勿当日更" in out or "日更请回到" in out
 
 
-def test_38_minute_bars_replay_raises_explicitly():
-    """历史分钟分时：罐头外组合（day=2026-11-27）显式 replay_unsupported（非静默空）。"""
-    mod = _load("38_minute_bars.py")
-    cli = fake_client()
-    with pytest.raises(WmshareError, match="回放快照不提供"):
-        mod.main(cli)
+def test_38_minute_bars_replay_end_to_end(capsys):
+    """历史分钟分时：600519 最新已 seal 分时包罐头端到端跑通（241 桶）。"""
+    _load("38_minute_bars.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "分时" in out and "600519" in out
+    assert "241" in out
 
 
-def test_39_us_disclosure_replay_raises_explicitly():
-    """美股 SEC 申报 + 13F：intl 整域未回放——显式 replay_unsupported（非静默空）。"""
-    mod = _load("39_us_disclosure.py")
-    cli = fake_client()
-    with pytest.raises(WmshareError, match="回放快照不提供门面方法"):
-        mod.main(cli)
+def test_39_us_disclosure_replay_runs(capsys):
+    """美股 SEC 申报 + 13F：intl 罐头已回放（申报清单/10-K/13F 单人账本）——离线端到端跑通。"""
+    _load("39_us_disclosure.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "AAPL" in out and "10-K" in out
+    assert "13F" in out
 
 
-def test_40_hk_profit_forecast_replay_raises_explicitly():
-    """港股盈利预测双口径：intl 整域未回放——显式 replay_unsupported（非静默空）。"""
-    mod = _load("40_hk_profit_forecast.py")
-    cli = fake_client()
-    with pytest.raises(WmshareError, match="回放快照不提供门面方法"):
-        mod.main(cli)
+def test_40_hk_profit_forecast_replay_runs(capsys):
+    """港股盈利预测双口径：intl 一致预期/预测明细罐头离线端到端跑通。"""
+    _load("40_hk_profit_forecast.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "00700" in out and "盈利预测" in out
 
 
-def test_41_board_highlow_replay_raises_explicitly():
-    """盘口异动：board 整域未回放——显式 replay_unsupported（非静默空）。"""
-    mod = _load("41_board_highlow.py")
-    cli = fake_client()
-    with pytest.raises(WmshareError, match="回放快照不提供门面方法"):
-        mod.main(cli)
+def test_41_board_highlow_replay_runs(capsys):
+    """盘口异动：board.highlow 60 日新高榜罐头端到端跑通。"""
+    _load("41_board_highlow.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "hi60" in out and "range_position" in out
 
 
-def test_42_statements_ops_replay_raises_explicitly():
-    """经营域二维表：statements 整域未回放——显式 replay_unsupported（非静默空）。"""
-    mod = _load("42_statements_ops.py")
-    cli = fake_client()
-    with pytest.raises(WmshareError, match="回放快照不提供门面方法"):
-        mod.main(cli)
-
+def test_42_statements_ops_replay_runs(capsys):
+    """经营域二维表：statements.ops_domains 与 ops 罐头端到端跑通。"""
+    _load("42_statements_ops.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "ops.reserves" in out and "600497" in out
 
 
 def test_43_text_corpus_replay_runs():
@@ -634,3 +618,182 @@ def test_52_industry_intel(snapshot, capsys):
     assert "2025-09-01" in out and "2026-10-01" in out, "period 升序（旧→新）"
     # 跨族禁加总演示段：nevm 罐头未拍 → 空表降级提示（不伪造数据）
     assert "④ 新势力月交付当期榜" in out and "当期无档" in out
+
+
+def test_examples_audit_gate(capsys):
+    """示例质量棘轮：docstring 契约 / 文档锚点 / 每例有测试 / 域与接口覆盖。
+
+    底数由 ``python tools/audit_examples.py --check`` 同源计算（见该工具文档）。
+    """
+    from tools import audit_examples
+
+    assert audit_examples.main(check=True) == 0, "示例审计门禁未通过（见 stdout 的 AUDIT FAIL）"
+    capsys.readouterr()  # 别让审计摘要淹掉 -q 输出
+
+
+# ---- 4.51 新增 53-63：覆盖零示例域与组合面（回放罐头端到端） ----
+
+def test_53_discover_then_fetch_replay_runs(capsys):
+    """发现动线：cat.search → cat.function/params → guard → symbols → cost → 小样本。"""
+    _load("53_discover_then_fetch.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "cat.search('股息'" in out and "cat.function(" in out
+    assert "guard_manifest(" in out and "symbols_search(" in out
+    assert "cost_estimate('statements.coverage'" in out
+    assert "statements.coverage" in out and "has_data=" in out
+
+
+def test_54_etf_views_replay_runs(capsys):
+    """ETF 九个组合面：asset/card/div/nav/portfolio/premium/profile/rank/share。"""
+    _load("54_etf_views.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "① asset" in out and "② card" in out and "⑨ share" in out
+    assert "etf.card" in out
+    assert "溢价率" in out
+
+
+def test_55_estimates_replay_runs(capsys):
+    """一致预期：汇总 / 分券商明细 / 评级统计 / 研报元数据。"""
+    _load("55_estimates.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "query_forecast（一致预期）" in out
+    assert "query_forecast_detail（分券商明细）" in out
+    assert "query_rating（评级统计）" in out
+    assert "query_reports（研报元数据）" in out
+    assert "EPS1=" in out and "PE1=" in out
+
+
+def test_56_segments_replay_runs(capsys):
+    """分部数据：snapshot/coverage/periods/collection/history 全链路。"""
+    _load("56_segments.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "① snapshot" in out and "② coverage" in out
+    assert "③ periods" in out and "⑤ history" in out
+    assert "茅台酒" in out
+
+
+def test_57_valuation_daily_replay_runs(capsys):
+    """估值日度：daily_basic / multi / hist_stats（date 升序）。"""
+    _load("57_valuation_daily.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "① daily_basic" in out and "② daily_basic_multi" in out
+    assert "③ hist_stats" in out and "date 升序" in out
+    assert "pe_ttm" in out
+
+
+def test_58_sw_industry_replay_runs(capsys):
+    """申万行业：valuation/share/returns/efficiency/dividend。"""
+    _load("58_sw_industry.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "① sw.valuation(level=2)" in out and "② sw.share" in out
+    assert "③ sw.returns" in out and "④ sw.efficiency" in out
+    assert "⑤ sw.dividend" in out
+
+
+def test_59_gold_spot_replay_runs(capsys):
+    """黄金与现货：gold.symbols/bars/query_bars + spot.varieties/latest/daily/series。"""
+    _load("59_gold_spot.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "① gold.symbols" in out and "② gold.bars" in out
+    assert "④ cli.call('spot.varieties')" in out and "⑦ cli.call('spot.series'" in out
+    assert "Au99.99" in out
+
+
+def test_60_forecast_timeline_replay_runs(capsys):
+    """业绩预告/快报/预约披露：yjyg/yjkb/disclosure_history/next_disclosure。"""
+    _load("60_forecast_timeline.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "① yjyg" in out and "③ yjkb" in out
+    assert "⑤ disclosure_history" in out and "⑥ next_disclosure" in out
+
+
+def test_61_filings_workout_replay_runs(capsys):
+    """公告与要约：filings.list/latest + workout.board/query。"""
+    _load("61_filings_workout.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "① filings.list" in out and "② filings.latest" in out
+    assert "③ workout.board" in out and "④ workout.query" in out
+    assert "贵州茅台" in out
+
+
+def test_62_pdf_doc_flow_replay_runs(capsys):
+    """PDF 文本链路：search → read_text → read_markdown → status → find_by_url。"""
+    _load("62_pdf_doc_flow.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "① pdf_doc.search" in out and "② read_text" in out
+    assert "③ read_markdown" in out and "④ status" in out and "⑤ find_by_url" in out
+    assert "超募资金" in out
+
+
+def test_63_holder_survey_fund_replay_runs(capsys):
+    """持仓/调研/基金：holdings、survey 与 fund.holdings 系列。"""
+    _load("63_holder_survey_fund.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "① holdings.org_types" in out and "④ survey.stats" in out
+    assert "⑧ fund.periods" in out and "⑨ fund.holdings_latest" in out
+    assert "⑩ fund.holdings" in out
+
+
+# ---- 补上此前无测试引用的 8 个示例（28/29/35/36/45/46/47/50） ----
+
+def test_28_stock_lifecycle_replay_runs(capsys):
+    """股票生命周期：简称变更/停复牌/上市状态罐头端到端跑通。"""
+    _load("28_stock_lifecycle.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "简称变更史" in out and "贵州茅台" in out
+    assert "stocks.lifecycle" in out
+
+
+def test_29_concept_tags_replay_runs(capsys):
+    """概念标签：单票概念与概念成员两面罐头回放。"""
+    _load("29_concept_tags.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "单票概念标签" in out and "贵州茅台" in out
+
+
+def test_35_holder_trade_replay_runs(capsys):
+    """股东增减持历史：600519 变动记录罐头端到端跑通。"""
+    _load("35_holder_trade.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "2026-07-30" in out and "减持" in out
+    assert "600519" in out
+
+
+def test_36_option_replay_runs(capsys):
+    """期权：合约主档/chain/bars 罐头端到端跑通。"""
+    _load("36_option.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "标的合约主档" in out and "510050" in out
+    assert "认沽" in out
+
+
+def test_45_indicator_history_replay_runs(capsys):
+    """指标多期序列：盈利指标年报 + 营收 TTM 长表。"""
+    _load("45_indicator_history.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "盈利指标" in out and "ROE" in out and "年报序列" in out
+    assert "营收" in out
+
+
+def test_46_company_investment_replay_runs(capsys):
+    """公司投资四页 + 重大合同：募集资金/证券投资/委托理财。"""
+    _load("46_company_investment.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "募集资金项目" in out and "证券投资" in out
+    assert "委托理财" in out
+
+
+def test_47_coverage_replay_runs(capsys):
+    """单票覆盖体检：statements.coverage 罐头端到端跑通。"""
+    _load("47_coverage.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "覆盖" in out and "fin.balance_sheet" in out
+    assert "600519" in out
+
+
+def test_50_limitlist_replay_runs(capsys):
+    """涨跌停/炸板榜：limitlist.by_date 罐头端到端跑通。"""
+    _load("50_limitlist.py").main(fake_client())
+    out = capsys.readouterr().out
+    assert "涨跌停" in out and "涨停" in out
+    assert "炸板" in out

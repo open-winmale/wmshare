@@ -4,7 +4,7 @@
 运行：python examples/19_income_rating.py
 学到：dividend.rating 全市场一次取数（勿现场重算评分）、diagnose 原生批量
       （勿逐票循环）、COLD_CACHE 与冷首查尖刺的处理姿势
-文档：docs/GUIDE.md「收息场景」节 · 目录 `cat.function("income.rating_rows")`
+文档：docs/GUIDE.md §2.7 收息排行与单票诊断 · 目录 `cat.function("income.rating_rows")`
 """
 
 from __future__ import annotations

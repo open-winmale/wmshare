@@ -5,7 +5,7 @@
 学到：附注按「科目 × 报告期」点查（code 认目录码也认中文名，found=false =
       未入库、覆盖以返回为准勿外推）；notes_index 先探覆盖再查明细；会计
       政策卡当期含 quote 原文、hist 不含 quote（车道按期解析，可安全跨期 diff）
-文档：docs/API.md「财务基本面」章 · examples/README.md 课程表
+文档：docs/API.md「财务数据」章 · examples/README.md 课程表
 """
 
 from __future__ import annotations

@@ -12,6 +12,7 @@
       （wmshare.cb.valuation 现金流 IRR，basis 分档，与日更线同源）；强赎/下修观测行内直读
 文档：docs/GUIDE.md（单票菜谱·可转债）、docs/notebooks/cb_double_low.ipynb（完整实战）
 """
+import math
 import sys
 
 import wmshare
@@ -44,7 +45,11 @@ def main(cli=None) -> None:
         if not isinstance(r, dict):
             continue
         px, prem = r.get("bondPrice"), r.get("premiumRatio")
-        if isinstance(px, (int, float)) and px and isinstance(prem, (int, float)):
+        # NaN 也是 float 且真值为 True：只做 isinstance+truthy 会让缺价/缺溢价的
+        # 行混进榜里，双低和均值都变成 nan。先要求是有限正数再参与计算。
+        if (isinstance(px, (int, float)) and not isinstance(px, bool) and math.isfinite(px) and px > 0
+                and isinstance(prem, (int, float)) and not isinstance(prem, bool)
+                and math.isfinite(prem)):
             r = dict(r)
             r["_price"] = float(px)
             r["_prem_pct"] = float(prem) * 100            # premiumRatio 小数 → 百分数展示
@@ -67,11 +72,14 @@ def main(cli=None) -> None:
               f"价格={r['_price']:.2f}元  溢价率={r['_prem_pct']:.2f}%  "
               f"双低={r['_dl']:.2f}  YTM={ytm:<18} 正股={r.get('stockName') or '—'}  警示={st}")
 
-    mean_dl = sum(r["_dl"] for r in traded) / len(traded)
-    srt = sorted(r["_dl"] for r in traded)
-    n = len(srt)
-    median_dl = srt[n // 2] if n % 2 else (srt[n // 2 - 1] + srt[n // 2]) / 2
-    print(f"\n全市场双低均值 {mean_dl:.2f} · 中位数 {median_dl:.2f}（元+%，两数对照防极值误导）")
+    if traded:
+        mean_dl = sum(r["_dl"] for r in traded) / len(traded)
+        srt = sorted(r["_dl"] for r in traded)
+        n = len(srt)
+        median_dl = srt[n // 2] if n % 2 else (srt[n // 2 - 1] + srt[n // 2]) / 2
+        print(f"\n全市场双低均值 {mean_dl:.2f} · 中位数 {median_dl:.2f}（元+%，两数对照防极值误导）")
+    else:
+        print("\n没有价格与溢价率都齐全的转债，跳过双低均值/中位数")
 
     # ---- 强赎观测（board 行内直读，服务端 30 交易日窗计数）----
     active = sorted([r for r in traded if isinstance(r.get("callHits"), (int, float))

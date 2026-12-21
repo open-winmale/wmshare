@@ -23,7 +23,7 @@ CLIENT_CONFIG = {
 }
 
 
-def main() -> None:
+def main(cli=None) -> None:  # 纯离线示例；保留 cli 形参以统一签名
     executable = shutil.which("wmshare-mcp")
     install_hint = '未安装；先执行 pip install "wmshare[mcp]"'
     print(f"wmshare-mcp 位置：{executable or install_hint}")

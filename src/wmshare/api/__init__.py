@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——485 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——486 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -5901,8 +5901,9 @@ class IntlApi(_Api):
         与原文**（含 ``url`` 指向 sec.gov Archives 的 primary document，
         另有部分行带 ``PDF_OSS_URL`` 结构化 PDF）。
 
-        **覆盖边界（必读）**：数据来自 EDGAR 全市场日窗发现链，自 **2026-07-31**
-        起累积（发现链上线日），**不是历史申报全量**——更早的 10-K/10-Q 不在库里，
+        **覆盖边界（必读）**：数据来自 EDGAR 全市场日窗发现链，自 **2016-12-20**
+        起累积（重申报人受 SEC submissions.recent[] 窗口截断，较早年份可能缺行），
+        **不是历史申报全量**——更早的 10-K/10-Q 不在库里，
         年报序列请走 ``cli.statements``。发现面只含 18 类申报（``filing_forms()``
         可枚举）；内部人 3/4/5 与 DEF 14A / SC 13G 代理类**不在**发现面。
 
@@ -7564,6 +7565,55 @@ class FuturesApi(_Api):
                             exchange=exchange or "", _raw=_raw)
         return _out(rows, raw=_raw)
 
+    _CONTRACT_COLUMNS = (
+        "contract_code", "symbol", "exchange", "name", "fut_code",
+        "multiplier", "trade_unit", "per_unit", "quote_unit",
+        "quote_unit_desc", "d_mode_desc", "list_date", "delist_date",
+        "d_month", "last_ddate", "trade_time_desc",
+    )
+
+    def contracts(self, contract_code: str | None = None, exchange: str | None = None,
+                  active_on: str | None = None, include_delisted: bool = True,
+                  limit: int = 500, offset: int = 0,
+                  _raw: bool = False) -> Any:
+        """期货合约主档（六所普通合约，含已退市；历史合约基线 10 年）。
+
+        返回 2016-12-19..2026-12-18 生命周期相交的 7,822 个国内期货合约的 16 个
+        源字段。可按精确合约代码、交易所、有效日期查询；``active_on`` 按
+        ``list_date <= active_on <= delist_date`` 口径，此时忽略
+        ``include_delisted``。日期统一 ``YYYY-MM-DD``，``d_month`` 保留
+        ``YYYYMM``；``multiplier``/``d_mode_desc``/``last_ddate`` 源为空保留
+        null，不补 0。仅合约主档，不含行情、主力连续、换月映射或期权。
+
+        :param contract_code: 精确合约代码（如 ``CU2601.SHF``）；空=不限，无命中返回空表
+        :param exchange: CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容 CFX/ZCE/SHF/GFE）；空=全部
+        :param active_on: 有效日期 ``YYYY-MM-DD``；空=不按日期筛
+        :param include_delisted: 仅 ``active_on`` 为空时生效；False=排除已退市
+        :param limit: 行数上限（默认 500；须调大 Client(max_limit) 才可传更高，
+            单次上限 10000；10000=一次全量）
+        :param offset: 跳过前 N 行（>=0）；达到 limit 时可能被截断，请翻页
+        :returns: DataFrame/行表 · 16 字段（按 exchange/list_date/contract_code 升序；
+            空结果保留完整 16 列；默认输出 DataFrame.attrs['truncated'] 指示本次
+            结果是否达到 limit，可能还有下一页）
+        """
+        rows = self._c.call(
+            "futures.contracts", contract_code=contract_code or "",
+            exchange=exchange or "", active_on=active_on or "",
+            include_delisted=include_delisted, limit=int(limit),
+            offset=int(offset), _raw=_raw,
+        )
+        if not _raw and not rows:
+            import pandas as pd
+
+            out = pd.DataFrame(columns=list(self._CONTRACT_COLUMNS))
+        else:
+            out = _out(rows, raw=_raw)
+        if not _raw and hasattr(out, "attrs"):
+            eff_limit = int(limit) if int(limit) > 0 else 500
+            out.attrs["truncated"] = bool(rows) and len(rows) >= eff_limit
+            out.attrs["offset"] = int(offset)
+        return out
+
     def mapping(self, symbol: str, begin: str = "", end: str = "",
                 _raw: bool = False) -> Any:
         """主力换月映射（主力连续码 → 当日实际合约；date 升序）。
@@ -8243,6 +8293,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "futures", "inventory", "期货品种库存日序列", "futures.inventory"),
     ("market", "futures", "inventory_latest", "期货品种最新库存截面", "futures.inventory_latest"),
     ("market", "futures", "inventory_varieties", "期货库存品种目录", "futures.inventory_varieties"),
+    ("market", "futures", "contracts", "期货合约主档", "futures.contracts"),
     ("market", "gold", "symbols", "金交所现货品种清单", "gold.symbols"),
     ("market", "gold", "bars", "金交所现货日线", "gold.bars"),
     ("market", "gold", "query_bars", "金交所现货区间日线", "gold.query_bars"),
@@ -8621,6 +8672,7 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("futures", "inventory_latest"): "仓单与结算",
     ("futures", "inventory_varieties"): "仓单与结算",
     ("futures", "holding"): "持仓排名",
+    ("futures", "contracts"): "行情与主力连续",
     # ---- 金交所现货 ----
     ("gold", "symbols"): "现货行情",
     ("gold", "bars"): "现货行情",
@@ -9360,7 +9412,7 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "某公司申报历史（含原文 url）",
             "8-K/13G 等按 form 筛选",
         ],
-        "boundary": ("EDGAR 日窗发现链覆盖自 2026-07-31 起（非历史全量）、发现面 18 类（内部人 3/4/5 与代理类不在面内）；file_date 降序；全市场近期申报用 query_filings_recent，类别清单用 filing_forms；"
+        "boundary": ("EDGAR 日窗发现链覆盖自 2016-12-20 起（非历史全量；重申报人受 SEC submissions.recent[] 窗口截断，较早年份可能缺行）、发现面 18 类（内部人 3/4/5 与代理类不在面内）；file_date 降序；全市场近期申报用 query_filings_recent，类别清单用 filing_forms；"
                      "多票用 batch_all('intl.query_filings', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("intl", "query_filings_recent"): {
@@ -9369,7 +9421,7 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "按 form 扫全市场申报流",
             "申报事件驱动的筛选",
         ],
-        "boundary": ("window_days 受发现范围约束（2026-07-31 起）；单票清单用 query_filings。"),
+        "boundary": ("window_days 受发现范围约束（2016-12-20 起）；单票清单用 query_filings。"),
     },
     ("intl", "query_org_rating"): {
         "when_to_use": [

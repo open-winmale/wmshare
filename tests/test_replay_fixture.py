@@ -40,10 +40,10 @@ def test_load_replay_snapshot_passes_validation():
 
 def test_unbacked_call_raises_replay_unsupported():
     cli = replay_client()
-    # segments 是整域未拍摄命名空间：任意方法可点出、调用即显式报错
-    # （cbond/intl 已于 4.36.4 挂已拍方法，迁出 _UNBACKED_NAMESPACES）
+    # 4.51.0 起 segments 等命名空间已有实拍罐头；没有拍到的门面方法仍必须
+    # 可点出并显式报错（同签名垫片），不能退化成 AttributeError 或空结果。
     with pytest.raises(UsageError) as ei:
-        cli.segments.collection("600519")
+        cli.segments.not_a_real_method("600519")
     assert ei.value.code == "replay_unsupported"
     assert "functions_by_domain" in str(ei.value)
     assert "Client.from_env()" in str(ei.value)

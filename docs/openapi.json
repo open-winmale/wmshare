@@ -8773,6 +8773,147 @@
         }
       }
     },
+    "/futures/contracts": {
+      "post": {
+        "operationId": "futures_contracts",
+        "summary": "期货合约主档（六所普通合约，含已退市；历史合约基线 10 年）。",
+        "description": "返回 2016-12-19..2026-12-18 生命周期相交的 7,822 个国内期货合约的 16 个、源字段。可按精确合约代码、交易所、有效日期查询；``active_on`` 按、``list_date <= active_on <= delist_date`` 口径，此时忽略、``include_delisted``。日期统一 ``YYYY-MM-DD``，``d_month`` 保留、``YYYYMM``；``multiplier``/``d_mode_desc``/``last_ddate`` 源为空保留、null，不补 0。仅合约主档，不含行情、主力连续、换月映射或期权。、:returns: DataFrame/行表 · 16 字段（按 exchange/list_date/contract_code 升序；、空结果保留完整 16 列；默认输出 DataFrame.attrs['truncated'] 指示本次、结果是否达到 limit，可能还有下一页）、底层目录函数 `futures.contracts`。SDK 调用：`cli.futures.contracts(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "contract_code": {
+                    "type": "string",
+                    "description": "精确合约代码（如 ``CU2601.SHF``）；空=不限，无命中返回空表"
+                  },
+                  "exchange": {
+                    "type": "string",
+                    "description": "CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容 CFX/ZCE/SHF/GFE）；空=全部"
+                  },
+                  "active_on": {
+                    "type": "string",
+                    "description": "有效日期 ``YYYY-MM-DD``；空=不按日期筛"
+                  },
+                  "include_delisted": {
+                    "type": "boolean",
+                    "description": "仅 ``active_on`` 为空时生效；False=排除已退市"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "行数上限（默认 500；须调大 Client(max_limit) 才可传更高，单次上限 10000；10000=一次全量）"
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "description": "跳过前 N 行（>=0）；达到 limit 时可能被截断，请翻页"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "合约主档行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "contract_code": {
+                        "type": "string",
+                        "description": "交易所合约代码（交易所后缀 CFX/DCE/ZCE/SHF/INE/GFE）"
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "description": "交易标识（不含交易所后缀）"
+                      },
+                      "exchange": {
+                        "type": "string",
+                        "description": "交易市场（CFFEX/DCE/CZCE/SHFE/INE/GFEX）"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "中文简称"
+                      },
+                      "fut_code": {
+                        "type": "string",
+                        "description": "合约产品代码"
+                      },
+                      "multiplier": {
+                        "type": "number",
+                        "description": "合约乘数（只适用于国债期货、指数期货；源可为空）"
+                      },
+                      "trade_unit": {
+                        "type": "string",
+                        "description": "交易计量单位"
+                      },
+                      "per_unit": {
+                        "type": "number",
+                        "description": "交易单位（每手）"
+                      },
+                      "quote_unit": {
+                        "type": "string",
+                        "description": "报价单位"
+                      },
+                      "quote_unit_desc": {
+                        "type": "string",
+                        "description": "最小报价单位说明"
+                      },
+                      "d_mode_desc": {
+                        "type": "string",
+                        "description": "交割方式说明（源可为空）"
+                      },
+                      "list_date": {
+                        "type": "string",
+                        "description": "上市日期 YYYY-MM-DD"
+                      },
+                      "delist_date": {
+                        "type": "string",
+                        "description": "最后交易日期 YYYY-MM-DD"
+                      },
+                      "d_month": {
+                        "type": "string",
+                        "description": "交割月份 YYYYMM"
+                      },
+                      "last_ddate": {
+                        "type": "string",
+                        "description": "最后交割日 YYYY-MM-DD（源可为空）"
+                      },
+                      "trade_time_desc": {
+                        "type": "string",
+                        "description": "交易时间说明"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "multiplier": [
+              0,
+              500000.0
+            ],
+            "per_unit": [
+              0,
+              10000.0
+            ]
+          }
+        }
+      }
+    },
     "/gold/symbols": {
       "post": {
         "operationId": "gold_symbols",
@@ -24320,7 +24461,7 @@
       "post": {
         "operationId": "intl_query_filings",
         "summary": "美股 SEC 申报清单 → DataFrame（file_date 降序；含原文 url）。",
-        "description": "SEC 原文层场景：8-K/10-K/10-Q/20-F/424B 系列等申报清单 + EDGAR 原文链接。、与 ``cli.statements`` 分工：那是清洗后的三表科目数字，本接口是**申报事件、与原文**（含 ``url`` 指向 sec.gov Archives 的 primary document，、另有部分行带 ``PDF_OSS_URL`` 结构化 PDF）。、**覆盖边界（必读）**：数据来自 EDGAR 全市场日窗发现链，自 **2026-07-31**、起累积（发现链上线日），**不是历史申报全量**——更早的 10-K/10-Q 不在库里，、年报序列请走 ``cli.statements``。发现面只含 18 类申报（``filing_forms()``、可枚举）；内部人 3/4/5 与 DEF 14A / SC 13G 代理类**不在**发现面。、底层目录函数 `intl.query_filings`。SDK 调用：`cli.intl.query_filings(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "SEC 原文层场景：8-K/10-K/10-Q/20-F/424B 系列等申报清单 + EDGAR 原文链接。、与 ``cli.statements`` 分工：那是清洗后的三表科目数字，本接口是**申报事件、与原文**（含 ``url`` 指向 sec.gov Archives 的 primary document，、另有部分行带 ``PDF_OSS_URL`` 结构化 PDF）。、**覆盖边界（必读）**：数据来自 EDGAR 全市场日窗发现链，自 **2016-12-20**、起累积（重申报人受 SEC submissions.recent[] 窗口截断，较早年份可能缺行），、**不是历史申报全量**——更早的 10-K/10-Q 不在库里，、年报序列请走 ``cli.statements``。发现面只含 18 类申报（``filing_forms()``、可枚举）；内部人 3/4/5 与 DEF 14A / SC 13G 代理类**不在**发现面。、底层目录函数 `intl.query_filings`。SDK 调用：`cli.intl.query_filings(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "参考数据"
         ],

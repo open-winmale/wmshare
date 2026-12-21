@@ -915,11 +915,12 @@ def test_currency_notice_date_meta_rows_registered(registry: dict) -> None:
     statements_fields.yaml 的 4 键 × 4 报表面（currency_bs…update_date_kf）。
     港美源 fin 文档无此键（2026-12-17 test 实拍三票 NONE）——meta 行由
     read.xs 脚本层合成（2026-12-18 script hkus-stmt-meta：currency=$CCY_FIN
-    口径、noticeDate HK=caibao / US=SEC file_date 仅 2026-07-31 起）。
+    口径、noticeDate HK=caibao / US=SEC file_date 覆盖自 2016-12-20 起）。
     live 验收（2026-12-18，prod，script d3693b84）：HK 00700 三表
     currency=CNY + noticeDate（年报 2025-04-08/2026-04-09）双行透出；
-    US AAPL currency=USD + noticeDate 自 2026-Q2（2026-07-31）起、更早
-    期次诚实缺行；CN 600519 原生三键不变；SEC 申报源授权登记追加后
+    US AAPL currency=USD + noticeDate 覆盖自 2016-12-20 起（重申报人受
+    submissions.recent[] 窗口截断，较早年份可能缺行；更早期次诚实缺行）；
+    CN 600519 原生三键不变；SEC 申报源授权登记追加后
     intl.holdings13f_roster 回归 8 行正常。
     """
     items = {x["id"]: x for x in registry["items"]}

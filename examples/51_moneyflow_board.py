@@ -5,7 +5,7 @@
 学到：moneyflow.board 服务端索引一次取数（免逐票批量，勿与全市场扫描混用）；
   额=元、net_mv_ratio=小数（主力净流入/市值）；榜单天然按主力净流入降序；
   「绝对额榜」与「占市值比榜」是两个问题——大盘股霸榜时用 ratio 看相对强度
-文档：docs/GUIDE.md（§2.7 全市场速查、§5 一站式快照）+ docs/API.md（moneyflow 章）
+文档：docs/GUIDE.md（§2.7 全市场速查、§5 一站式快照）+ docs/API.md（A股数据：moneyflow）
 """
 from typing import Any
 

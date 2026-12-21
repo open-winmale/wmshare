@@ -224,8 +224,9 @@ def test_iso_to_sas_roundtrip():
             __import__("datetime").date.fromisoformat(_sas_to_iso(sas))) == sas
 
 
-def test_replay_bars_unsupported():
+def test_replay_bars_returns_canned_snapshot():
+    """futures.bars 已有回放罐头：示例 22 在 ReplayClient 上作业，不能再要求抛错。"""
     from replay_client import replay_client
-    with pytest.raises(UsageError, match="replay_unsupported|期货历史序列") as ei:
-        replay_client().futures.bars("AL.SHF", n=6)
-    assert ei.value.code == "replay_unsupported"
+    df = replay_client().futures.bars("AL.SHF", n=6)
+    assert len(df) == 6
+    assert {"date", "close", "settle", "volume"}.issubset(df.columns)

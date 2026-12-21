@@ -6,7 +6,7 @@
       概念名含指数/风格标签（HS300_/MSCI中国/融资融券），不做概念/风格分流；
       concept_members 是名称包含匹配（"白酒" 命中多个标签），按代码升序；
       当前截面无 PIT 历史——历史成份不可得，不要用它回测历史选股
-文档：docs/GUIDE.md「行情」节 · API.md「板块」章 · estimate_cost('board.concept_members')
+文档：docs/GUIDE.md「行情」节 · docs/API.md「A股数据」章 · estimate_cost('board.concept_members')
 """
 
 from __future__ import annotations

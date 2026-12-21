@@ -5,7 +5,7 @@
 学到：仓单=交易所注册仓单量（吨/张逐行，看 unit 字段），不是成交量/持仓量；
       覆盖 SHFE/CZCE/GFEX 三所，DCE 反爬未采；**按月口径**——上游按月 REPLACE，
       只保留当月最后一天快照，不是逐日历史（逐日序列要等上游改按日分档）
-文档：docs/API.md「期货」章 · estimate_cost('futures.receipts')
+文档：docs/API.md「转债与衍生」章 · estimate_cost('futures.receipts')
 """
 
 from __future__ import annotations

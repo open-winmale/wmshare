@@ -4,7 +4,7 @@
 运行：python examples/45_indicator_history.py
 学到：cli.indicator.history 按报告期轴取任意目录内指标码的多期序列
 （年报轴/季报轴、长表 period 升序、逐码 units 口径列、nil 不出行）
-文档：docs/API.md·指标层章（indicator.history）、docs/INDICATORS.md（选码）
+文档：docs/API.md·财务数据（indicator.history）、docs/INDICATORS.md（选码）
 
 关键边界（照抄前先读）：
   - 报告期口径序列，不是日频估值序列（估值历史走 cli.valuation.daily_basic /

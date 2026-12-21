@@ -5,7 +5,7 @@
 学到：停复牌按交易日（S=停牌 / R=复牌）、简称变更按生效日，两源日期口径不同；
       lifecycle 由两者合并派生（rename/st_enter/st_exit/suspend/resume），
       ST 判定 = 简称含 ST（覆盖 ST/*ST/SST）；时间轴不含上市/退市事件
-文档：docs/GUIDE.md「行情」节 · API.md「证券与行业基础」章 ·
+文档：docs/GUIDE.md「行情」节 · docs/API.md「A股数据」章 ·
       estimate_cost('stocks.lifecycle')
 """
 

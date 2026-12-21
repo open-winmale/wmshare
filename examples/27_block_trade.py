@@ -5,7 +5,7 @@
 学到：大宗行只带证券代码（无简称），要名称需 join stocks/info；额=元、量=股、
       价=元（上游万元/万股已换算）；单日榜按成交额降序，单票历史 date 升序；
       同一天同票可有多笔（不同价格/买卖方），各占一行
-文档：docs/GUIDE.md「行情」节 · API.md「大宗交易」章 · estimate_cost('blocktrade.by_date')
+文档：docs/GUIDE.md「行情」节 · docs/API.md「A股数据」章 · estimate_cost('blocktrade.by_date')
 """
 
 from __future__ import annotations
@@ -30,20 +30,20 @@ def main(cli: Any = None) -> None:
             print(f"  {name}：{lo}~{hi} EC（{est['model']}）")
 
     print("== 2. 单票大宗历史（最近 5 笔，amount 元→亿元展示） ==")
-    hist = cli.blocktrade.by_symbol("000001", 5)
+    hist = cli.blocktrade.by_symbol("600519", 10)
     rows = hist.to_dict("records") if hasattr(hist, "to_dict") else list(hist)
     if not rows:
         print("  暂无数据（采集上线后回补即出）")
-    for r in rows:
+    for r in rows[:5]:
         print(f"  {r['date']} 价 {r['price']} 元 量 {r['volume']} 股 "
               f"额 {r['amount'] / 1e8:.2f} 亿元 买方={r['buyer']}")
 
     print("== 3. 某交易日全市场前 5（成交额降序） ==")
-    day = cli.blocktrade.by_date("2026-11-20", 5)
+    day = cli.blocktrade.by_date("2026-11-20", 10)
     day_rows = day.to_dict("records") if hasattr(day, "to_dict") else list(day)
     if not day_rows:
         print("  该日暂无数据（回补后可用）")
-    for r in day_rows:
+    for r in day_rows[:5]:
         print(f"  {r['symbol']} 额 {r['amount'] / 1e8:.2f} 亿元 "
               f"价 {r['price']} 量 {r['volume']}")
 

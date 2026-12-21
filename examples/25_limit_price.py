@@ -5,7 +5,7 @@
 学到：涨跌停价是「前收盘 × (1±带宽)」的规则价（四舍五入到分），带宽只看代码
       号段（30x/68x=20%、北交所=30%、其余=10%）；rule=unbounded/delisting 时
       价格为空（新股无涨跌幅日/退市整理期），不要当 0
-文档：docs/GUIDE.md「行情」节 · API.md「证券与行业基础」章 · estimate_cost('stocks.limit_prices')
+文档：docs/GUIDE.md「行情」节 · docs/API.md「A股数据」章 · estimate_cost('stocks.limit_prices')
 """
 
 from __future__ import annotations

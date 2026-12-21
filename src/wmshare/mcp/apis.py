@@ -116,6 +116,7 @@ _HAND_EXAMPLES: dict[str, str] = {
     "futures.inventory": 'cli.futures.inventory("RB", limit=30)',
     "futures.inventory_latest": 'cli.futures.inventory_latest()',
     "futures.inventory_varieties": 'cli.futures.inventory_varieties()',
+    "futures.contracts": 'cli.futures.contracts(limit=10)',
 }
 _SPECIAL_CATALOG: dict[tuple[str, str], str | None] = {
     ("valuation", "hist_stats"): None,

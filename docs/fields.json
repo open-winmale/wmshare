@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 384,
+  "count": 385,
   "domains": [
     {
       "id": "commodity.spot",
@@ -22506,6 +22506,141 @@
             "某品种库存单位是什么（吨/手/张/千克/桶）"
           ],
           "boundary": "静态目录（79 品种：代码/连续码/中文名/交易所/单位）；不含行情与库存数值；取数值用 futures.inventory / inventory_latest。"
+        },
+        {
+          "name": "futures.contracts",
+          "cn": "期货合约主档",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "field_units": {},
+          "ranges": {
+            "multiplier": [
+              0,
+              500000.0
+            ],
+            "per_unit": [
+              0,
+              10000.0
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "contract_code",
+              "type": "string",
+              "optional": false,
+              "desc": "交易所合约代码（交易所后缀 CFX/DCE/ZCE/SHF/INE/GFE）"
+            },
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "交易标识（不含交易所后缀）"
+            },
+            {
+              "name": "exchange",
+              "type": "string",
+              "optional": false,
+              "desc": "交易市场（CFFEX/DCE/CZCE/SHFE/INE/GFEX）"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "中文简称"
+            },
+            {
+              "name": "fut_code",
+              "type": "string",
+              "optional": false,
+              "desc": "合约产品代码"
+            },
+            {
+              "name": "multiplier",
+              "type": "float64",
+              "optional": true,
+              "desc": "合约乘数（只适用于国债期货、指数期货；源可为空）",
+              "range": [
+                0,
+                500000.0
+              ]
+            },
+            {
+              "name": "trade_unit",
+              "type": "string",
+              "optional": false,
+              "desc": "交易计量单位"
+            },
+            {
+              "name": "per_unit",
+              "type": "float64",
+              "optional": false,
+              "desc": "交易单位（每手）",
+              "range": [
+                0,
+                10000.0
+              ]
+            },
+            {
+              "name": "quote_unit",
+              "type": "string",
+              "optional": false,
+              "desc": "报价单位"
+            },
+            {
+              "name": "quote_unit_desc",
+              "type": "string",
+              "optional": false,
+              "desc": "最小报价单位说明"
+            },
+            {
+              "name": "d_mode_desc",
+              "type": "string",
+              "optional": true,
+              "desc": "交割方式说明（源可为空）"
+            },
+            {
+              "name": "list_date",
+              "type": "string",
+              "optional": false,
+              "desc": "上市日期 YYYY-MM-DD"
+            },
+            {
+              "name": "delist_date",
+              "type": "string",
+              "optional": false,
+              "desc": "最后交易日期 YYYY-MM-DD"
+            },
+            {
+              "name": "d_month",
+              "type": "string",
+              "optional": false,
+              "desc": "交割月份 YYYYMM"
+            },
+            {
+              "name": "last_ddate",
+              "type": "string",
+              "optional": true,
+              "desc": "最后交割日 YYYY-MM-DD（源可为空）"
+            },
+            {
+              "name": "trade_time_desc",
+              "type": "string",
+              "optional": false,
+              "desc": "交易时间说明"
+            }
+          ],
+          "when_to_use": [
+            "查某交易所或某一日仍在有效期的期货合约",
+            "按合约代码查名称、交易单位、最后交易日与最后交割日",
+            "回测期货合约宇宙或核对已退市合约"
+          ],
+          "boundary": "国内六所普通期货合约主档（CFFEX/DCE/CZCE/SHFE/INE/GFEX；普通合约 fut_type=1，含已退市）；不含主力连续行情、换月映射、期权与外盘。覆盖为生命周期与 2016-12-19..2026-12-18 窗口相交的 7,822 个合约；日期读面统一 YYYY-MM-DD，d_month 保留 YYYYMM。",
+          "coverage_start": {
+            "date": "2016-12-19",
+            "note": "历史合约基线十年窗口 2016-12-19..2026-12-18；含窗口前挂牌且在窗内有效的 473 个旧合约；源为空保留 null"
+          }
         }
       ]
     },

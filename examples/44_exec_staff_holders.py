@@ -5,7 +5,7 @@
 学到：cli.equity.query_exec_change_history 逐笔事件（关联人/交易方式/结存）、
 cli.equity.query_staff 年度员工构成与人效、cli.equity.query_holder10_history
 多期十大流通股东（加仓/减仓/新进/不变三件套）
-文档：docs/API.md·参考数据章（equity.query_exec_change_history/query_staff/
+文档：docs/API.md·股本股东（equity.query_exec_change_history/query_staff/
 query_holder10_history）、docs/BACKLOG.md（员工口径与 rptdom 边界）
 
 关键边界（照抄前先读）：

@@ -37,7 +37,7 @@ def main(cli=None) -> None:
     if batch.errors:
         print(f"  错误隔离：{len(batch.errors)} 个失败 → {dict(list(batch.errors.items())[:3])}")
 
-    # ---- 底层选股函数经属性直达（__getattr__ 兜底，252 个目录函数都能直达）----
+    # ---- 底层选股函数经属性直达（__getattr__ 兜底，按目录函数名访问）----
     # 注意：index_where_* 返回的是服务端查询引擎的筛选条件表达式（非本地可执行的票池），
     # 供下游工具消费（如 big-winner）；SDK 不内置执行入口。
     print("\n--- 底层函数直达：cli.dividend.index_where_high_yield_5() ---")

@@ -18,10 +18,25 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
 sys.path.insert(0, str(REPO / "src"))
 
-from audit_field_spec import collect_anchors, collect_asof  # noqa: E402
+from audit_field_spec import (  # noqa: E402
+    R7_STATIC_ARCHIVE_EXEMPTIONS,
+    collect_anchors,
+    collect_asof,
+)
 
 BASELINE = json.loads(
     (REPO / "tools" / "period_anchor_baseline.json").read_text(encoding="utf-8"))
+
+
+def test_static_archive_exemptions_are_exact_and_justified():
+    """静态档案豁免必须逐条写明理由且真实命中未锚点接口（防空挂/防滥用）。"""
+    raw = set(collect_anchors(include_exempt=True))
+    exempt = set(R7_STATIC_ARCHIVE_EXEMPTIONS)
+    assert all(str(reason).strip() for reason in R7_STATIC_ARCHIVE_EXEMPTIONS.values())
+    assert exempt <= raw, f"豁免已无必要或不属于无锚点接口：{sorted(exempt - raw)}"
+    assert raw - exempt == set(collect_anchors())
+
+
 
 
 def test_no_new_unanchored_interfaces():

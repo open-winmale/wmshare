@@ -4,7 +4,7 @@
 运行：python examples/40_hk_profit_forecast.py
 学到：query_profit_forecast（一致预期，无机构名）与 query_profit_forecast_detail
 （证券商/评级/目标价）的分工、披露币种（currency=CNY/HKD/USD）与单位换算
-文档：docs/GUIDE.md（多市场与港美专项）、API·港美股披露章
+文档：docs/GUIDE.md（多市场与港美专项）、docs/API.md·港股与美股
 
 关键边界（照抄前先读）：
   - 一致预期口径是「市场汇总」（按财政年度一行），要机构名称/目标价走明细接口；
@@ -24,7 +24,7 @@ def main(cli=None) -> None:
 
     # ---- 1) 一致预期汇总（逐年一行，无机构名称） ----
     print(f"[1] {sym} 一致预期汇总（cli.intl.query_profit_forecast）：")
-    df = cli.intl.query_profit_forecast(sym, limit=6)
+    df = cli.intl.query_profit_forecast(sym, limit=10)
     if df is None or len(df) == 0:
         print("    无覆盖数据（部分港股无券商覆盖，返回空）")
         return
@@ -44,7 +44,7 @@ def main(cli=None) -> None:
 
     # ---- 2) 分券商明细（证券商/评级/目标价/更新日期） ----
     print(f"\n[2] {sym} 分券商明细（cli.intl.query_profit_forecast_detail）：")
-    dd = cli.intl.query_profit_forecast_detail(sym, limit=5)
+    dd = cli.intl.query_profit_forecast_detail(sym, limit=10)
     if dd is None or len(dd) == 0:
         print("    无明细数据（明细面随采集上线逐步覆盖）")
         return

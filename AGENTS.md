@@ -19,6 +19,7 @@ python tools/validate_doc_spec.py                 # 文档规范：when_to_use/b
 python tools/validate_field_spec.py               # 字段契约：命名/单位/时点/容器行字段（规范见 docs/FIELD_CONVENTIONS.md；存量 allowlist 只降不增）
 python tools/audit_field_spec.py                  # 只读清欠清单（按规则/接口汇总；--write-allowlist 冻结存量）
 python tools/validate_examples.py                 # 示例/样本门禁：presence/params/freshness/shape-drift（allowlist 只降不增）
+python tools/audit_examples.py --check            # 示例审计棘轮：四行元信息/文档锚点/无漏测/域 40、docs_visible≥153
 python tools/check_license.py --check             # License 一致性（BSD-3-Clause）
 python tools/gen_api_docs.py --check  # 以下为生成物漂移门禁
 python tools/gen_typed_api.py --check

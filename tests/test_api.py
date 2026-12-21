@@ -536,7 +536,7 @@ def test_screener_top_movers_limit_clamped(cli):
 
 def test_screener_query_builds_index_spec(cli):
     """全市场条件选股：单次 INDEX_QUERY_SPEC 出 total+rows（引擎列投影，不再两查+逐行 CONOF）。"""
-    pd = pytest.importorskip("pandas")
+    pytest.importorskip("pandas")
     cli.session.eval_result = {"count": 108,
                                "rows": [["900948", "伊泰B股", 0.2104, 0.1631, False]]}
     res = cli.screener.query(

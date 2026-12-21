@@ -5,7 +5,7 @@ png 需 "wmshare[figures]"
 运行：python examples/21_cli_export.py
 学到：to_markdown 的口径表头（as_of/单位约定）；write 按扩展名分派；
       write_bundle 一次落一整套文件并附 manifest.json（收稿方按它核对新鲜度）
-文档：README「不写 Python：wmshare 命令行出成品」（命令行版同能力）、docs/API.md·组合接口
+文档：README「不写 Python：wmshare 命令行出成品」（命令行版同能力）、docs/API.md「A股数据」·组合接口
 """
 import tempfile
 from pathlib import Path

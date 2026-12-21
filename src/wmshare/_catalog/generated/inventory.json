@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "4d8db0ea",
+ "upstream_rev": "ee0e607a",
  "domains": {
   "bank": {
    "entry": "sys/bank/init.xs",
@@ -214,7 +214,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 517,
+ "function_count": 519,
  "functions": [
   {
    "name": "bank.board",
@@ -8195,6 +8195,132 @@
    ]
   },
   {
+   "name": "futures.contracts",
+   "cn": "期货合约主档",
+   "example": "futures.contracts(\"\", \"SHFE\", \"2026-12-18\", true, 20, 0)",
+   "returns": "ARR · 合约主档行（16 字段）",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "合约主档行",
+    "items": {
+     "kind": "object",
+     "cn": "合约主档",
+     "fields": [
+      {
+       "name": "contract_code",
+       "type": "string",
+       "cn": "交易所合约代码（交易所后缀 CFX/DCE/ZCE/SHF/INE/GFE）"
+      },
+      {
+       "name": "symbol",
+       "type": "string",
+       "cn": "合约代码（不含交易所后缀）"
+      },
+      {
+       "name": "exchange",
+       "type": "string",
+       "cn": "交易所简称（CFFEX/DCE/CZCE/SHFE/INE/GFEX）"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "合约简称"
+      },
+      {
+       "name": "fut_code",
+       "type": "string",
+       "cn": "品种代码"
+      },
+      {
+       "name": "multiplier",
+       "type": "float64",
+       "cn": "合约乘数（源可为空）",
+       "optional": true
+      },
+      {
+       "name": "trade_unit",
+       "type": "string",
+       "cn": "交易单位"
+      },
+      {
+       "name": "per_unit",
+       "type": "float64",
+       "cn": "每手数量"
+      },
+      {
+       "name": "quote_unit",
+       "type": "string",
+       "cn": "报价单位"
+      },
+      {
+       "name": "quote_unit_desc",
+       "type": "string",
+       "cn": "报价单位说明"
+      },
+      {
+       "name": "d_mode_desc",
+       "type": "string",
+       "cn": "交割方式（源可为空）",
+       "optional": true
+      },
+      {
+       "name": "list_date",
+       "type": "string",
+       "cn": "上市日期 YYYY-MM-DD"
+      },
+      {
+       "name": "delist_date",
+       "type": "string",
+       "cn": "退市日期 YYYY-MM-DD"
+      },
+      {
+       "name": "d_month",
+       "type": "string",
+       "cn": "交割月份 YYYYMM"
+      },
+      {
+       "name": "last_ddate",
+       "type": "string",
+       "cn": "最后交割日 YYYY-MM-DD（源可为空）",
+       "optional": true
+      },
+      {
+       "name": "trade_time_desc",
+       "type": "string",
+       "cn": "交易时间说明"
+      }
+     ]
+    }
+   },
+   "min_args": 0,
+   "params": [
+    {
+     "name": "contract_code",
+     "type": "any"
+    },
+    {
+     "name": "exchange",
+     "type": "any"
+    },
+    {
+     "name": "active_on",
+     "type": "any"
+    },
+    {
+     "name": "include_delisted",
+     "type": "any"
+    },
+    {
+     "name": "limit",
+     "type": "any"
+    },
+    {
+     "name": "offset",
+     "type": "any"
+    }
+   ]
+  },
+  {
    "name": "futures.fmt_maps",
    "cn": "映射行规范化",
    "example": "futures.fmt_maps(futures.mapping(\"RB.SHF\", \"\", \"\"))",
@@ -9859,6 +9985,20 @@
    "returns": "ARR · CCASS窄行",
    "returns_shape": null,
    "min_args": null,
+   "params": [
+    {
+     "name": "rows",
+     "type": "array"
+    }
+   ]
+  },
+  {
+   "name": "intl.fmt_filings",
+   "cn": "美股申报行整形",
+   "example": "intl.fmt_filings(intl.query_filings(\"AAPL\", \"\", \"\", \"\", 20))",
+   "returns": "ARR · 整形申报行",
+   "returns_shape": null,
+   "min_args": 1,
    "params": [
     {
      "name": "rows",

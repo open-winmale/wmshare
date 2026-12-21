@@ -132,6 +132,10 @@ DEFERRED_SURFACES: set[str] = {
     # 2026-12-17：上游新增的 disc.survey 明细两面（survey.detail/detail_events）
     # 已随 4.43.0 收编进 disc.survey 域（域 yaml 契约+样本+replay 同批落），
     # 从待收编清单移除。
+    # 2026-12-21 重抽上游 inventory 时发现的存量漂移：intl.fmt_filings 带
+    # xs:catalog 注解，是美股申报行整形助手；本次只同步 futures.contracts，
+    # 不顺手暴露新公开面，先登记为待收编，后续按专批核字段与回放。
+    "intl.fmt_filings",
 }
 # 2026-12-10 limitlist 专批已收编（by_date/by_symbol 进 market.limitlist 域，
 # 上游同批补 fmt_maps 规范化；由 DEFERRED 迁出，覆盖期 2020-06-01 起回补后实测）。

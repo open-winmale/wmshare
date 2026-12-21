@@ -7,8 +7,8 @@ def test_load_and_stats():
     cat = load()
     s = cat.stats()
     assert s["domains"] == 40, s  # +fund.holdings（逐基金持仓，4.43.0）；+commodity.spot（商品现期表，4.41.0）；+disc.holdings（4.40.0）；+market.limitlist（4.30.0）
-    assert s["functions"] == 485, s  # 8.3 收编 intl.filing_doc +1；4.43.0 +5（fund 三面+survey 明细两面）；4.41.0 +4；4.40.0 +3；4.37.0 +2；4.35.0 +2
-    assert s["raw"] == 375 and s["computed"] == 110, s  # 8.3 收编 intl.filing_doc raw +1；4.43.0 +5 raw（fund 三面+survey 明细两面）；4.40.0 +3 raw（holdings 三面）；4.37.0 +2 raw；4.35.0 +2 raw；4.34.0 +1 raw；4.31.0 -1 raw  # 4.26.2 +2 raw（席位）；4.25.0 收缩 -3；4.18.0 +coverage（raw）；+公司投资/合同 6 读面 + 6 fmt；+industry 五面全 computed；+segments.history
+    assert s["functions"] == 486, s  # 8.3 收编 intl.filing_doc +1；4.43.0 +5（fund 三面+survey 明细两面）；4.41.0 +4；4.40.0 +3；4.37.0 +2；4.35.0 +2
+    assert s["raw"] == 376 and s["computed"] == 110, s  # 8.3 收编 intl.filing_doc raw +1；4.43.0 +5 raw（fund 三面+survey 明细两面）；4.40.0 +3 raw（holdings 三面）；4.37.0 +2 raw；4.35.0 +2 raw；4.34.0 +1 raw；4.31.0 -1 raw  # 4.26.2 +2 raw（席位）；4.25.0 收缩 -3；4.18.0 +coverage（raw）；+公司投资/合同 6 读面 + 6 fmt；+industry 五面全 computed；+segments.history
     assert s["metric_catalog_total"] == 3056, s  # 3056：4.43.0 metric-memo-catalog refresh（656dc68f WACC 批 +12；上游 913a299d 提取）
     assert s["upstream_rev"], "inventory 应锚定 upstream rev"
 

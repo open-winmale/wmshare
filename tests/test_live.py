@@ -1768,6 +1768,17 @@ def test_futures_inventory(cli):
     assert {"code", "symbol", "name", "exchange", "unit"} <= set(vars_rows[0])
 
 
+def test_futures_contracts(cli):
+    """期货合约主档：精确代码单条可取，16 列 DATE 为 ISO，字段不泄漏内部键。"""
+    df = _call_or_xfail(lambda: cli.futures.contracts("A1701.DCE", limit=1))
+    rows = df.to_dict("records") if hasattr(df, "to_dict") else list(df)
+    assert len(rows) == 1 and rows[0]["contract_code"] == "A1701.DCE"
+    assert len(df.columns) == 16 and {"contract_code", "delist_date", "d_month"} <= set(df.columns)
+    assert rows[0]["list_date"] == "2015-07-15"
+    assert rows[0]["delist_date"] == "2017-01-16"
+    assert rows[0]["d_month"] == "201701"
+
+
 def test_gold_symbols(cli):
     """金交所现货品种清单：键带 .SGE 后缀、日期为 ISO、有成交的品种收盘为正。"""
     df = _call_or_xfail(lambda: cli.gold.symbols())
@@ -2351,12 +2362,12 @@ def test_us_sec_filings_and_13f_smoke():
     assert doc.get("file_key") and str(doc.get("oss_url", "")).startswith("https://")
 
     rows = _records(_call_or_xfail(lambda: us.intl.query_filings("AAPL", limit=10)))
-    assert rows, "AAPL 应有申报行（发现链 2026-07-31 起）"
+    assert rows, "AAPL 应有申报行（发现链覆盖自 2016-12-20 起）"
     dates = [r.get("file_date") for r in rows]
     assert dates == sorted(dates, reverse=True), "file_date 必须降序（新→旧）"
     u = rows[0].get("url") or ""
     assert u.startswith("https://www.sec.gov/Archives/edgar/data/"), f"原文 url 异常：{u}"
-    assert rows[0].get("file_date", "") >= "2026-07-31", "不得早于发现链上线日"
+    assert rows[0].get("file_date", "") >= "2016-12-20", "不得早于覆盖起点"
 
     tenk = _records(_call_or_xfail(
         lambda: us.intl.query_filings("AAPL", form="10-K", limit=5)))

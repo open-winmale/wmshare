@@ -4,7 +4,7 @@
 运行：python examples/50_limitlist.py
 学到：U=涨停/D=跌停/Z=炸板随行区分的全榜行合同；榜别字段系统性缺失的诚实
 缺列（首末封板时间/封单额仅特定榜别有）；与 board.limit_pool 的分工边界
-文档：docs/API.md·A 股行情与选股章、docs/GUIDE.md·按需取数
+文档：docs/API.md·A股数据章、docs/GUIDE.md·按需取数
 
 关键边界（照抄前先读）：
   - **一次调用即全榜**：榜别 limit 列随行（U/D/Z），不做榜别参数拆分；

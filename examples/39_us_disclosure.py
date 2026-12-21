@@ -3,10 +3,11 @@
 前提：凭证可选——无凭证自动免注册免费试用（真实数据、需网络）；建议 us 客户端
 运行：python examples/39_us_disclosure.py
 学到：intl.query_filings/query_filings_recent/filing_forms/filing_doc 与 holdings13f_* 的口径边界
-文档：docs/GUIDE.md（多市场与港美专项）、API·港美股披露章
+文档：docs/GUIDE.md（多市场与港美专项）、docs/API.md·港股与美股
 
 关键边界（照抄前先读）：
-  - SEC 申报来自 EDGAR 日窗发现链，覆盖自 2026-07-31 起，**不是历史申报全量**；
+  - SEC 申报来自 EDGAR 日窗发现链，覆盖自 2016-12-20 起（重申报人受
+    submissions.recent[] 窗口截断，较早年份可能缺行），**不是历史申报全量**；
     发现面只 18 类（内部人 3/4/5 与 DEF 14A / SC 13G 代理类不在面内）。
   - 13F 是**名单制**（8 位机构投资者），13(f) 证券多头口径——空头/现金/港股/A 股
     不在账内；value 单位随申报（多数 usd，个别 thousands_usd），跨人比金额前先看
@@ -28,7 +29,7 @@ def main(cli=None) -> None:
     # 实测都在百级 EC 量级（filings 33~38 / 13F 账本一次读）。
     print("\n[0] 成本预估（先估再取，避免照抄就烧额度）：")
     for label, target, kw in [
-        ("AAPL 申报 5 条", "intl.query_filings", {"sym": "AAPL"}),
+        ("AAPL 申报 5 条", "intl.query_filings", {"symbol": "AAPL"}),
         ("13F 单人账本", "intl.holdings13f_holdings", {"who": "buffett"}),
     ]:
         est = cli.cost_estimate(target, **kw)
@@ -49,33 +50,37 @@ def main(cli=None) -> None:
     print("   ", ", ".join(names))
 
     # ---- 2) 单票申报清单（含 EDGAR 原文 URL） ----
-    print("\n[2] AAPL 最近的申报（全部类别，最多 5 条）：")
-    rows = cli.intl.query_filings("AAPL", limit=5)
-    for r in rows.to_dict("records"):
+    print("\n[2] AAPL 最近的申报（全部类别，最多 10 条）：")
+    rows = cli.intl.query_filings("AAPL", begin="2026-08-01", end="2026-11-30", limit=10)
+    filings = rows.to_dict("records")
+    for r in filings:
         print(f"    {r['file_date']}  {r['form']:<8} {r.get('primary_document') or '-'}")
         print(f"      原文：{r['url']}")
 
-    # ---- 3) 只看年报 ----
+    # ---- 3) 只看年报（在客户端按清单筛选，避免重复取数） ----
     print("\n[3] AAPL 的 10-K（发现链覆盖期内）：")
-    tenk = cli.intl.query_filings("AAPL", form="10-K", limit=5)
-    for r in tenk.to_dict("records"):
+    tenk = [r for r in filings if r.get("form") == "10-K"]
+    if not tenk:
+        print("    本窗口无 10-K")
+    for r in tenk:
         print(f"    {r['file_date']}  period_ending={r.get('period_ending') or '-'}")
         if r.get("PDF_OSS_URL"):
             print(f"      结构化 PDF：{r['PDF_OSS_URL']}")
 
     # ---- 3b) 单条申报的原文归档状态 ----
-    if len(tenk) > 0:
-        acc = str(tenk.to_dict("records")[0].get("_id") or "")
-        doc = cli.intl.filing_doc(acc)
-        print(f"\n[3b] 申报 {acc} 归档：pdf_state={doc.get('pdf_state') or '-'} "
-              f"has_text={doc.get('has_text', False)} oss={doc.get('oss_url') or '-'}")
+    acc = "0001493152-26-050599"  # 示例申报；线上取 query_filings 行的 _id
+    doc = cli.intl.filing_doc(acc)
+    print(f"\n[3b] {doc.get('stock_code')} {doc.get('form')} {doc.get('file_date')} 归档："
+          f"pdf_state={doc.get('pdf_state') or '-'} "
+          f"has_text={doc.get('has_text', False)} oss={doc.get('oss_url') or '-'}")
 
-    # ---- 4) 全市场近期 8-K（事件流视角） ----
-    print("\n[4] 最近 7 天全市场的 8-K 前 5 条：")
-    recent = cli.intl.query_filings_recent(7, form="8-K", limit=5)
+    # ---- 4) 全市场近期申报（事件流视角） ----
+    print("\n[4] 全市场近期申报（window_days 缺省 7 天，此处 limit=10）：")
+    recent = cli.intl.query_filings_recent(limit=10)
     for r in recent.to_dict("records"):
         ticks = ",".join(r.get("tickers") or [])
-        print(f"    {r['file_date']}  {ticks:<12} items={','.join(r.get('items') or []) or '-'}")
+        print(f"    {r['file_date']} {r['form']:<6} {ticks:<12} "
+              f"items={','.join(r.get('items') or []) or '-'}")
 
     # ---- 5) 13F 名单 ----
     print("\n[5] 13F 跟踪机构（名单制，非全市场）：")

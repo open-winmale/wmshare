@@ -6,7 +6,7 @@
       （1 手=1 张）；标的代码必须带 .SH/.SZ 后缀（CFFEX 指数期权的标的是
       .SH 结尾，合约码却是 .CFX——标的所属所由读面自动命中）；主档为
       「曾存在」全集含已摘牌；IV/希腊字母为派生层不提供
-文档：docs/GUIDE.md「行情」节 · API.md「期权」章
+文档：docs/GUIDE.md「行情」节 · docs/API.md「转债与衍生」章
 """
 
 from __future__ import annotations

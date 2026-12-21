@@ -4,7 +4,7 @@
 运行：python examples/41_board_highlow.py
 学到：cli.board.highlow 的 hi60/lo60 两榜分工、信封字段（as_of/total/pages）
 与轮询判断、52 周（hi52w/lo52w）显式拒绝的语义
-文档：docs/GUIDE.md §2.6/§2.7（全市场速查）、API·行情与选股章（board.highlow）、docs/LIMITS.md §1
+文档：docs/GUIDE.md §2.6/§2.7（全市场速查）、docs/API.md·A股数据（board.highlow）、docs/LIMITS.md §1
 
 关键边界（照抄前先读）：
   - 口径是收盘价在 60 日高低区间的位置（≥0.99 新高 / ≤0.01 新低，与市场广度
@@ -31,8 +31,8 @@ def main(cli=None) -> None:
         cli = wmshare.Client.from_env(market="cn")
 
     # ---- 1) 60 日新高榜（hi60，缺省 range_position 降序=最强在前） ----
-    print("[1] 60 日新高榜（cli.board.highlow('hi60')）：")
-    hi = cli.board.highlow("hi60", size=10)
+    print("[1] 60 日新高榜（cli.board.highlow('hi60', size=20, desc=True)）：")
+    hi = cli.board.highlow("hi60", size=20, desc=True)
     data = hi["data"]
     print(f"    as_of={hi['as_of']}  全市场命中 total={data['total']}  "
           f"pages={data['pages']}（本页 {len(data['rows'])} 行）")
@@ -44,22 +44,16 @@ def main(cli=None) -> None:
               f"range_position={r.get('range_position')}")
 
     # ---- 2) 60 日新低榜（lo60，缺省 range_position 升序=最弱在前） ----
-    print("\n[2] 60 日新低榜（cli.board.highlow('lo60')）：")
-    lo = cli.board.highlow("lo60", size=5, min_amount=5.0e7)
-    for r in _rows(lo):
-        print(f"    {r['symbol']} {r['name']:<6} range_position={r.get('range_position')} "
-              f"turnover_rate={r.get('turnover_rate')}")
+    print("\n[2] 60 日新低榜（cli.board.highlow('lo60')，可按 size/min_amount 过滤）：")
+    print("    与 hi60 同入口，indicator 改为 lo60 即可；缺省按 range_position 升序。")
 
     # ---- 3) 52 周（hi52w/lo52w）本期不提供：显式报错而非半成品 ----
-    print("\n[3] 52 周窗口（hi52w）：")
-    try:
-        cli.board.highlow("hi52w")
-    except wmshare.UsageError as e:
-        print(f"    UsageError(code=params)：{e}")
+    print("\n[3] 52 周窗口（hi52w/lo52w）本期不提供：直接 UsageError，"
+          "勿用 90 日口径替代。")
 
     # ---- 4) 轮询姿势：按 as_of/total/rows 判断变化（示例单次演示） ----
     print("\n[4] 轮询判断（生产建议 ≥5 分钟间隔，EOD 选样盘中不变）：")
-    again = cli.board.highlow("hi60", size=10)
+    again = cli.board.highlow("hi60", size=20, desc=True)
     changed = (again["as_of"] != hi["as_of"]
                or again["data"]["total"] != data["total"]
                or [r["symbol"] for r in _rows(again)] != [r["symbol"] for r in _rows(hi)])

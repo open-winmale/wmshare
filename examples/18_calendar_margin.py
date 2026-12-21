@@ -5,7 +5,7 @@
 学到：calendar.days/next 供回测与窗口计算取交易日锚（此前靠日 K 存在性隐式判定的坑移除）；
   margin.market_summary 观测全市场融资余额（杠杆情绪）；margin.universe 判定标的资格；
   futures.snapshot 取期货连续合约快照（商品 RB / 金融 IF，中金所 CFX 也支持）
-文档：docs/GUIDE.md（§批量与全市场）+ docs/API.md（market.calendar / market.margin）
+文档：docs/GUIDE.md（§批量与全市场）+ docs/API.md（A股数据：market.calendar / market.margin）
 """
 from typing import Any
 

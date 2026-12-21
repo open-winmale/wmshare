@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 264,
+    "core": 265,
     "composite": 24,
-    "docs_visible": 265,
+    "docs_visible": 266,
     "variants": 21,
     "domains": 40,
     "categories": [
@@ -55489,7 +55489,7 @@
       "category": "market",
       "domain": "market.futures",
       "domain_cn": "期货",
-      "domain_description": "国内期货辅助读面。主力连续行情经 `futures.query_bars`（store 直读， cli.futures.get / snapshot / bars）或 FUT 前缀指标码 + `fut_symbol`（eval 点读）； 本域目录函数提供**换月映射**——主力连续码 → 当日实际合约（换月追踪，随日线日更） ——以及**主力连续历史 K 线 store 直读**（全历史一次取，含结算/持仓字段）； 另有**品种库存日序列/最新截面/品种目录**（79 品种四所，raw 直读，上游约 15 个月） 与交易所仓单快照、每日持仓排名、每日结算参数。",
+      "domain_description": "国内期货辅助读面。主力连续行情经 `futures.query_bars`（store 直读， cli.futures.get / snapshot / bars）或 FUT 前缀指标码 + `fut_symbol`（eval 点读）； 本域目录函数提供**换月映射**——主力连续码 → 当日实际合约（换月追踪，随日线日更） ——以及**主力连续历史 K 线 store 直读**（全历史一次取，含结算/持仓字段）； 另有**品种库存日序列/最新截面/品种目录**（79 品种四所，raw 直读，上游约 15 个月） 与交易所仓单快照、每日持仓排名、每日结算参数；`futures.contracts` 提供 六所普通期货合约主档（含已退市，生命周期与 10 年基线窗口相交）。",
       "domain_units": {
         "date": "YYYY-MM-DD",
         "inventory": "随行 unit 字段（吨/千克/手/张/桶，逐品种固定）"
@@ -57355,6 +57355,200 @@
               }
             ]
           }
+        },
+        {
+          "key": "futures.contracts",
+          "ns": "futures",
+          "method": "contracts",
+          "cn": "期货合约主档",
+          "composite": false,
+          "group": "行情与主力连续",
+          "desc": "期货合约主档（六所普通合约，含已退市；历史合约基线 10 年）。",
+          "params": [
+            {
+              "name": "contract_code",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "精确合约代码（如 ``CU2601.SHF``）；空=不限，无命中返回空表"
+            },
+            {
+              "name": "exchange",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容 CFX/ZCE/SHF/GFE）；空=全部"
+            },
+            {
+              "name": "active_on",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "有效日期 ``YYYY-MM-DD``；空=不按日期筛"
+            },
+            {
+              "name": "include_delisted",
+              "type": "boolean",
+              "required": false,
+              "default": "True",
+              "desc": "仅 ``active_on`` 为空时生效；False=排除已退市"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "500",
+              "desc": "行数上限（默认 500；须调大 Client(max_limit) 才可传更高，单次上限 10000；10000=一次全量）"
+            },
+            {
+              "name": "offset",
+              "type": "integer",
+              "required": false,
+              "default": "0",
+              "desc": "跳过前 N 行（>=0）；达到 limit 时可能被截断，请翻页"
+            }
+          ],
+          "intro": [
+            "返回 2016-12-19..2026-12-18 生命周期相交的 7,822 个国内期货合约的 16 个 源字段。可按精确合约代码、交易所、有效日期查询；`active_on` 按 `list_date <= active_on <= delist_date` 口径，此时忽略 `include_delisted`。日期统一 `YYYY-MM-DD`，`d_month` 保留 `YYYYMM`；`multiplier`/`d_mode_desc`/`last_ddate` 源为空保留 null，不补 0。仅合约主档，不含行情、主力连续、换月映射或期权。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "contract_code",
+                "type": "string",
+                "unit": null,
+                "desc": "交易所合约代码（交易所后缀 CFX/DCE/ZCE/SHF/INE/GFE）",
+                "optional": false
+              },
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "交易标识（不含交易所后缀）",
+                "optional": false
+              },
+              {
+                "name": "exchange",
+                "type": "string",
+                "unit": null,
+                "desc": "交易市场（CFFEX/DCE/CZCE/SHFE/INE/GFEX）",
+                "optional": false
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "中文简称",
+                "optional": false
+              },
+              {
+                "name": "fut_code",
+                "type": "string",
+                "unit": null,
+                "desc": "合约产品代码",
+                "optional": false
+              },
+              {
+                "name": "multiplier",
+                "type": "float",
+                "unit": null,
+                "desc": "合约乘数（只适用于国债期货、指数期货；源可为空）",
+                "optional": true
+              },
+              {
+                "name": "trade_unit",
+                "type": "string",
+                "unit": null,
+                "desc": "交易计量单位",
+                "optional": false
+              },
+              {
+                "name": "per_unit",
+                "type": "float",
+                "unit": null,
+                "desc": "交易单位（每手）",
+                "optional": false
+              },
+              {
+                "name": "quote_unit",
+                "type": "string",
+                "unit": null,
+                "desc": "报价单位",
+                "optional": false
+              },
+              {
+                "name": "quote_unit_desc",
+                "type": "string",
+                "unit": null,
+                "desc": "最小报价单位说明",
+                "optional": false
+              },
+              {
+                "name": "d_mode_desc",
+                "type": "string",
+                "unit": null,
+                "desc": "交割方式说明（源可为空）",
+                "optional": true
+              },
+              {
+                "name": "list_date",
+                "type": "string",
+                "unit": null,
+                "desc": "上市日期 YYYY-MM-DD",
+                "optional": false
+              },
+              {
+                "name": "delist_date",
+                "type": "string",
+                "unit": null,
+                "desc": "最后交易日期 YYYY-MM-DD",
+                "optional": false
+              },
+              {
+                "name": "d_month",
+                "type": "string",
+                "unit": null,
+                "desc": "交割月份 YYYYMM",
+                "optional": false
+              },
+              {
+                "name": "last_ddate",
+                "type": "string",
+                "unit": null,
+                "desc": "最后交割日 YYYY-MM-DD（源可为空）",
+                "optional": true
+              },
+              {
+                "name": "trade_time_desc",
+                "type": "string",
+                "unit": null,
+                "desc": "交易时间说明",
+                "optional": false
+              }
+            ]
+          },
+          "notes": [
+            "2026-12-21 基线：7,822 个唯一 contract_code；六所 CFFEX 565 / CZCE 2,127 / DCE 2,299 / GFEX 159 / INE 494 / SHFE 2,178；字段来自历史基线 16/16 输出（trade_time_desc 已补齐）",
+            "源空值保留 null：multiplier 7,230、d_mode_desc 79、last_ddate 79；不能把空值补 0 或 1。日期从上游 YYYYMMDD 规范为 ISO，d_month 保留 YYYYMM。",
+            "limit 默认 500、单次上限 10000；默认受 Client.max_limit=500 约束，调大 Client(max_limit=...) 后可用 10000 一次取全量。行数达到 limit 时可能截断，可用 offset 翻页；排序按 exchange/list_date/contract_code 稳定。空查询仍应返回 16 列。",
+            "纯 V2 物理读面（datastore.mkt_futures_contract，ts=0、period={}）；旧 V1 cn.futures_basic 不是本接口的数据源。"
+          ],
+          "when_to_use": [
+            "查某交易所或某一日仍在有效期的期货合约",
+            "按合约代码查名称、交易单位、最后交易日与最后交割日",
+            "回测期货合约宇宙或核对已退市合约"
+          ],
+          "boundary": "国内六所普通期货合约主档（CFFEX/DCE/CZCE/SHFE/INE/GFEX；普通合约 fut_type=1，含已退市）；不含主力连续行情、换月映射、期权与外盘。覆盖为生命周期与 2016-12-19..2026-12-18 窗口相交的 7,822 个合约；日期读面统一 YYYY-MM-DD，d_month 保留 YYYYMM。",
+          "coverage_start": {
+            "date": "2016-12-19",
+            "note": "历史合约基线十年窗口 2016-12-19..2026-12-18；含窗口前挂牌且在窗内有效的 473 个旧合约；源为空保留 null"
+          },
+          "docs_visible": true,
+          "example": "cli.futures.contracts(limit=10)",
+          "test": null,
+          "test_note": "本面无法离线编译出可回放的请求体（组合链路依赖前置查询结果）。下方示例可直接复制运行。"
         }
       ],
       "composites": []
@@ -60147,7 +60341,7 @@
           ],
           "intro": [
             "SEC 原文层场景：8-K/10-K/10-Q/20-F/424B 系列等申报清单 + EDGAR 原文链接。 与 `cli.statements` 分工：那是清洗后的三表科目数字，本接口是**申报事件 与原文**（含 `url` 指向 sec.gov Archives 的 primary document， 另有部分行带 `PDF_OSS_URL` 结构化 PDF）。",
-            "**覆盖边界（必读）**：数据来自 EDGAR 全市场日窗发现链，自 **2026-07-31** 起累积（发现链上线日），**不是历史申报全量**——更早的 10-K/10-Q 不在库里， 年报序列请走 `cli.statements`。发现面只含 18 类申报（`filing_forms()` 可枚举）；内部人 3/4/5 与 DEF 14A / SC 13G 代理类**不在**发现面。"
+            "**覆盖边界（必读）**：数据来自 EDGAR 全市场日窗发现链，自 **2016-12-20** 起累积（重申报人受 SEC submissions.recent[] 窗口截断，较早年份可能缺行）， **不是历史申报全量**——更早的 10-K/10-Q 不在库里， 年报序列请走 `cli.statements`。发现面只含 18 类申报（`filing_forms()` 可枚举）；内部人 3/4/5 与 DEF 14A / SC 13G 代理类**不在**发现面。"
           ],
           "returns": {
             "kind": "array",
@@ -60347,7 +60541,7 @@
             "某公司申报历史（含原文 url）",
             "8-K/13G 等按 form 筛选"
           ],
-          "boundary": "EDGAR 日窗发现链覆盖自 2026-07-31 起（非历史全量）、发现面 18 类（内部人 3/4/5 与代理类不在面内）；file_date 降序；全市场近期申报用 query_filings_recent，类别清单用 filing_forms；多票用 batch_all('intl.query_filings', codes)（≤500/批；批量省请求次数不省 EC）。",
+          "boundary": "EDGAR 日窗发现链覆盖自 2016-12-20 起（非历史全量；重申报人受 SEC submissions.recent[] 窗口截断，较早年份可能缺行）、发现面 18 类（内部人 3/4/5 与代理类不在面内）；file_date 降序；全市场近期申报用 query_filings_recent，类别清单用 filing_forms；多票用 batch_all('intl.query_filings', codes)（≤500/批；批量省请求次数不省 EC）。",
           "docs_visible": true,
           "example": "cli.intl.query_filings(\"AAPL\", begin=\"2026-08-01\", end=\"2026-11-30\", limit=10)",
           "test": {
@@ -60846,7 +61040,7 @@
             "按 form 扫全市场申报流",
             "申报事件驱动的筛选"
           ],
-          "boundary": "window_days 受发现范围约束（2026-07-31 起）；单票清单用 query_filings。",
+          "boundary": "window_days 受发现范围约束（2016-12-20 起）；单票清单用 query_filings。",
           "docs_visible": true,
           "example": "cli.intl.query_filings_recent(limit=10)",
           "test": {

@@ -71,7 +71,7 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     # 对外文案（llms.txt:105 / llms-full.txt:23）只报公开面，由
     # tools/gen_llms.py::_guard_manifest_lines 过滤 INTERNAL_CATALOG_NS 产出；
     # 此处同时断言两个口径，防止文案与基线再漂。
-    assert info["guard_declared"] == 185  # 150→181（2026-12-17 审计 2c 守护扩面）+4（4.43.0 fund 三面+survey 明细面 ranges）
+    assert info["guard_declared"] == 186  # 150→181（2026-12-17 审计 2c 守护扩面）+4（4.43.0 fund 三面+survey 明细面 ranges）；+1 futures.contracts
     from wmshare import load as _load_catalog
     from wmshare.catalog import INTERNAL_CATALOG_NS
 
@@ -79,8 +79,8 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     public_guarded = sum(
         1 for fn in manifest if fn.split(".", 1)[0] not in INTERNAL_CATALOG_NS
     )
-    assert public_guarded == 185  # 同上（全部公开面）
-    assert info["functions"] == 485  # 8.3 收编 intl.filing_doc +1；4.43.0 +5（fund 三面+survey 明细两面）；4.41.0 +4；4.40.0 +3；4.37.0 +2；4.35.0 +2
+    assert public_guarded == 186  # 同上（全部公开面）
+    assert info["functions"] == 486  # 8.3 收编 intl.filing_doc +1；4.43.0 +5（fund 三面+survey 明细两面）；4.41.0 +4；4.40.0 +3；4.37.0 +2；4.35.0 +2
     assert info["markets"]["total"] == 3056  # 3056：4.43.0 metric-memo-catalog refresh（656dc68f WACC 批 +12；上游 913a299d 提取）
     assert info["markets"]["declared"] == 780  # 762→780：4.43.0 refresh（WACC 批 18 码声明）
     assert info["markets"]["undeclared"] == 2276

@@ -1715,6 +1715,33 @@ class FuturesNS(_Ns):
             kw["exchange"] = exchange
         return _out(self._client.call("futures.inventory_varieties", **kw, _raw=_raw), _raw, surface="futures.inventory_varieties")
 
+    def contracts(self, contract_code: str | None = None, exchange: str | None = None, active_on: str | None = None, include_delisted: bool = True, limit: int = 500, offset: int = 0, _raw: bool = False) -> Any:
+        """期货合约主档
+
+:param contract_code: 精确合约代码（如 CU2601.SHF），空=不限；无命中返回空表
+:param exchange: 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX；大小写归一，兼容 CFX/ZCE/SHF/GFE 别名，空=全部；非法值受控报错
+:param active_on: 有效日期 YYYY-MM-DD；按 list_date <= active_on <= delist_date 过滤，给出时不看 include_delisted
+:param include_delisted: 仅 active_on 为空时生效；true=含已退市，false=排除截至今天的已退市合约
+:param limit: 本次返回行数，默认 500（受 Client.max_limit 约束，调大后可传至 10000 一次取全量 7,822 条）
+:param offset: 跳过前 N 行（>=0）；结果行数达到 limit 时可能被截断，请调整 offset 翻页
+
+:returns: ARR · 合约主档行（16 字段；按 exchange/list_date/contract_code 升序；空结果保留 16 字段 schema）
+        """
+        kw: dict[str, Any] = {}
+        if contract_code is not None:
+            kw["contract_code"] = contract_code
+        if exchange is not None:
+            kw["exchange"] = exchange
+        if active_on is not None:
+            kw["active_on"] = active_on
+        if include_delisted is not None:
+            kw["include_delisted"] = include_delisted
+        if limit is not None:
+            kw["limit"] = limit
+        if offset is not None:
+            kw["offset"] = offset
+        return _out(self._client.call("futures.contracts", **kw, _raw=_raw), _raw, surface="futures.contracts")
+
 class FxNS(_Ns):
     """外汇汇率（market.fx）。
 
@@ -2193,7 +2220,7 @@ class IntlNS(_Ns):
     - 港股盈利预测 = 市场一致预期汇总（按财政年度；8 列汇总行不含 org_name/rating_name/ target_price——这些字段只在分券商明细 query_profit_forecast_detail 存在）。数值为披露 原文口径不做换算，币种随披露主体（currency 字段=CNY/HKD/USD 等）：纯利=百万 披露币、每股盈利/每股派息=分或仙（如 00700 纯利 226795 = 2.27 千亿人民币、 00005 每股 167.1 美仙 = 1.671 美元），目标价为港元（2026-12-02 三币种实测）
     - issue_info 为美股发行快照（发行价/数量/日期），字段以披露源为准
     - 卖方一致预期/评级/目标价仅港股（query_profit_forecast* 与 query_org_rating）；美股无卖方一致预期/评级/目标价源（美股披露走 SEC 申报清单与 13F）
-    - SEC 申报（2026-12 新增）覆盖边界：来自 EDGAR 全市场日窗发现链，自 2026-07-31 起累积，**不是历史申报全量**；发现面 18 类（内部人 3/4/5 与 DEF 14A / SC 13G 代理类不在面内，见 filing_forms）；PDF 层约 9.6% 行有 PDF_OSS_URL，缺失不阻塞行； url 由 cik+accession+primary_document 拼出，缺料时为空串
+    - SEC 申报（2026-12 新增）覆盖边界：来自 EDGAR 全市场日窗发现链，自 2016-12-20 起累积（重申报人受 SEC submissions.recent[] 窗口截断，较早年份可能缺行）， **不是历史申报全量**；发现面 18 类（内部人 3/4/5 与 DEF 14A / SC 13G 代理类不在面内，见 filing_forms）；PDF 层约 9.6% 行有 PDF_OSS_URL，缺失不阻塞行； url 由 cik+accession+primary_document 拼出，缺料时为空串
     - 美股 universe 两清单（2026-12 新增）=周更单文档快照直读（退市池 ≈22,717 只 / ETF 现役 ≈4,702 只，行序=symbol 升序上游原生序）；不做 offset 分页（SDK 单次 帽 500，全量游标用 prefix 逐段 A/B/…）；早退扫描+TTL 结果缓存，快照周更下 ≤12h 陈旧无业务风险；list_date 缺失原样空串不伪造；退市票 ticker 可能与 现役池复用（GE/FITB 同现两池），活跃态判定以 usall 为准
     """
 
@@ -3845,7 +3872,7 @@ class RptdomNS(_Ns):
     - 可见性（2026-12-09 起）：rptdom.* 为公开目录面（cli.rptdom.* 属性直达、 cat.search/docs 收录）；提取域口径与 cli.statements 认证三表口径分离， 深研/as-reported 场景用本域，认证合并口径用 cli.statements
     - 可用性注记：目录函数族面向平台内部页面（平台内部宽表 LIST 投影，合并/母公司 口径与溯源列）；SDK 对外报表（cli.statements 三加一）读取全市场宽表 fin_income / fin_balance / fin_cashflow / fin_indicator（季度粒度、平台 报告币种、列名=披露科目原文；港股金额已由上游折算，非披露原币）， 经平台 sys/statements 封装读取，不经本目录函数
     - 科目口径治理：三面键名（composite 宽表 camelCase / rptdom snake_case / 树视图+附注 UPPER 码族）的映射与单位分类统一登记在 _catalog/statements_fields.yaml（科目注册表），治理契约见 docs/STATEMENTS_GOVERNANCE.md；composite 行键本身不翻译，映射由消费侧 按注册表负责
-    - **币种与公告日 meta 行（2026-12-17 起，CN 面）**：read.xs 透视透出 currency（ISO，实测 CNY）/ currencyName（人民币）/ noticeDate（公告日， 值形 2025-04-03 00:00:00，取前 10 位）四类 meta 行——PIT 公告锚与币种 判别直接可读，中文名由注册表映射（statements_fields.yaml currency_* / notice_date_* / update_date_* 条目）。**HK/US 面口径**：港美源 fin 文档 不带币种/公告日键，meta 行由 read.xs 脚本层合成（2026-12-18 起）—— currency 按 **$CCY_FIN** 权威口径（HK=CNY 存储层已折算、US=公司货币， 实测 00700=CNY / AAPL=USD）；noticeDate HK join 披露库 caibao.LIST、 US join SEC 申报 file_date（EDGAR 发现链仅 2026-07-31 起，更早期次诚实 缺行）；updateDate 港美无等价源维持 CN-only。合成前的 $CCY（kf 文档 元数据）在港美戳的是**上市货币**（00700=HKD）勿混淆。SDK 全程零换算 （fx.rate/fx.history 归消费端）
+    - **币种与公告日 meta 行（2026-12-17 起，CN 面）**：read.xs 透视透出 currency（ISO，实测 CNY）/ currencyName（人民币）/ noticeDate（公告日， 值形 2025-04-03 00:00:00，取前 10 位）四类 meta 行——PIT 公告锚与币种 判别直接可读，中文名由注册表映射（statements_fields.yaml currency_* / notice_date_* / update_date_* 条目）。**HK/US 面口径**：港美源 fin 文档 不带币种/公告日键，meta 行由 read.xs 脚本层合成（2026-12-18 起）—— currency 按 **$CCY_FIN** 权威口径（HK=CNY 存储层已折算、US=公司货币， 实测 00700=CNY / AAPL=USD）；noticeDate HK join 披露库 caibao.LIST、 US join SEC 申报 file_date（EDGAR 覆盖自 2016-12-20 起，更早期次诚实 缺行；重申报人受 SEC submissions.recent[] 窗口截断，较早年份可能缺行）； updateDate 港美无等价源维持 CN-only。合成前的 $CCY（kf 文档 元数据）在港美戳的是**上市货币**（00700=HKD）勿混淆。SDK 全程零换算 （fx.rate/fx.history 归消费端）
     """
 
     def statement(self, sym: str, domain: str, opts: dict | None = None, _raw: bool = False) -> Any:

@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import copy
 import datetime as _dt
 import hashlib
 import inspect
@@ -525,6 +526,70 @@ def load_replay_snapshot() -> dict[str, Any]:
     return _SNAPSHOT
 
 
+# ---- docs_visible 新面的实拍样例（api_pack_samples 摘录 + 4 个 raw 域补充探针） ----
+# 主快照 replay_data.json 冻结（SHA 锚定，不重拍）。新面样例单放在
+# replay_examples_ext.json：api_pack_samples 的 maintainer 实拍结果 + 2026-12-21
+# 对 holdings/survey/fund.holdings/spot 的 live 小探针。只用于测试与离线回放。
+_EXT_SAMPLES_PATH = Path(__file__).parent / "fixtures" / "replay_examples_ext.json"
+_EXT_SAMPLES: dict[str, Any] | None = None
+
+
+def _replay_frame(rows: list[dict[str, Any]]) -> Any:
+    from wmshare.client import to_output_frame
+
+    return to_output_frame(rows)
+
+
+def load_replay_examples_ext() -> dict[str, Any]:
+    """加载 docs_visible 新面的离线样例（只读缓存；与主快照分文件）。"""
+    global _EXT_SAMPLES
+    if _EXT_SAMPLES is None:
+        try:
+            doc = json.loads(_EXT_SAMPLES_PATH.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
+            raise RuntimeError("回放扩展样例缺失或不可读：replay_examples_ext.json") from e
+        # 只有 live 门面经 _out() 收口的方法才是 DataFrame；row 列表/字典面保持原样。
+        frame_keys = {
+            "blocktrade.by_symbol", "board.concept_list", "board.moneyflow_last",
+            "estimates.query_forecast", "estimates.query_forecast_detail",
+            "estimates.query_rating", "estimates.query_reports", "filings.list",
+            "forecast.disclosure_history", "forecast.yjkb", "forecast.yjyg",
+            "futures.bars", "futures.holding", "futures.receipts", "gold.bars",
+            "gold.query_bars", "gold.symbols", "holdertrade.by_symbol",
+            "intl.filing_forms", "intl.query_profit_forecast", "limitlist.by_date",
+            "option.contracts", "pdf_doc.search", "segments.history",
+            "stocks.limit_price_history", "stocks.name_history", "sw.dividend",
+            "sw.efficiency", "sw.returns", "sw.share", "sw.valuation",
+            "workout.query", "us_macro.points", "stocks.limit_prices",
+            "board.moneyflow", "blocktrade.by_date", "futures.settle",
+            "intl.query_filings", "intl.query_profit_forecast_detail",
+            "stocks.suspend_history", "board.concept_members",
+            "holdertrade.by_date", "option.bars", "limitlist.by_symbol",
+            "intl.query_filings_recent", "intl.holdings13f_roster", "intl.holdings13f_holders",
+        }
+        out: dict[str, Any] = {}
+        for key, item in (doc.get("samples") or {}).items():
+            result = item.get("result")
+            if isinstance(result, list) and key in frame_keys:
+                result = _replay_frame(result)
+            elif key in ("valuation.daily_basic", "valuation.daily_basic_multi"):
+                result = dict(result)
+                rows = result.get("data")
+                if isinstance(rows, list):
+                    rows = sorted(rows, key=lambda r: (str(r.get("date") or ""),
+                                                        str(r.get("field") or "")))
+                    result["data"] = _replay_frame(rows)
+            elif key == "valuation.hist_stats":
+                result = dict(result)
+                data = dict(result.get("data") or {})
+                series = data.get("series")
+                if isinstance(series, list):
+                    data["series"] = _replay_frame(series)
+                result["data"] = data
+            out[key] = result
+        _EXT_SAMPLES = out
+    return _EXT_SAMPLES
+
 def _quality_args_key(min_yield: float | None, payout_min: float | None,
                       payout_max: float | None) -> str:
     return json.dumps(
@@ -628,16 +693,67 @@ class _UnsupportedNamespace(SimpleNamespace):
     否则 ``copy``/``inspect``/``repr`` 会拿到假的可调用对象而行为诡异。
     """
 
-    def __init__(self, ns: str, backed: Any = None) -> None:
+    def __init__(self, ns: str, backed: Any = None,
+                 canned: Mapping[str, Any] | None = None) -> None:
         if backed is not None:
             super().__init__(**backed.__dict__)
         else:
             super().__init__()
         self._replay_ns = ns
+        self._replay_canned = dict(canned or {})
+        # 已实现方法遇到「参数组合没拍」的 replay_unsupported 时退回实拍样例；
+        # 其它错误（如 replay_symbol）原样抛出，不吞。
+        for attr, value in list(self.__dict__.items()):
+            if attr.startswith("_") or not callable(value):
+                continue
+            if f"{ns}.{attr}" in self._replay_canned:
+                setattr(self, attr, self._canned_retry(attr, value))
+
+    def _facade_signature(self, name: str) -> Any:
+        live = _live_facade(self._replay_ns, name)
+        if live is None:
+            return None
+        try:
+            return inspect.signature(live).replace(
+                parameters=list(inspect.signature(live).parameters.values())[1:])
+        except (TypeError, ValueError):
+            return None
+
+    def _canned_retry(self, name: str, orig: Any) -> Any:
+        key = f"{self._replay_ns}.{name}"
+        canned = self._replay_canned[key]
+
+        def _canned_with_retry(*args: Any, **kwargs: Any) -> Any:
+            try:
+                return orig(*args, **kwargs)
+            except UsageError as e:
+                if e.code != "replay_unsupported":
+                    raise
+                return copy.deepcopy(canned)
+
+        _canned_with_retry.__name__ = getattr(orig, "__name__", name)
+        _canned_with_retry.__qualname__ = f"ReplayClient.{self._replay_ns}.{name}"
+        sig = self._facade_signature(name)
+        if sig is not None:
+            _canned_with_retry.__signature__ = sig  # type: ignore[attr-defined]
+        return _canned_with_retry
 
     def __getattr__(self, name: str) -> Any:
         if name.startswith("__") and name.endswith("__"):
             raise AttributeError(name)
+
+        key = f"{self._replay_ns}.{name}"
+        canned = self.__dict__.get("_replay_canned") or {}
+        if key in canned:
+            def _canned_method(*args: Any, **kwargs: Any) -> Any:
+                return copy.deepcopy(canned[key])
+
+            _canned_method.__name__ = name
+            _canned_method.__qualname__ = f"ReplayClient.{self._replay_ns}.{name}"
+            sig = self._facade_signature(name)
+            if sig is not None:
+                _canned_method.__signature__ = sig  # type: ignore[attr-defined]
+            return _canned_method
 
         def _unsupported_method(*args: Any, **kwargs: Any) -> Any:
             raise _unsupported(f"{self._replay_ns}.{name}", "门面方法")
@@ -948,12 +1064,14 @@ class ReplayClient:
     )
 
     def _wrap_namespaces(self) -> None:
+        canned = load_replay_examples_ext()
         for name in _REPLAY_NAMESPACE_NAMES:
             current = self.__dict__.get(name)
             if current is None:
-                setattr(self, name, _UnsupportedNamespace(name))
+                setattr(self, name, _UnsupportedNamespace(name, canned=canned))
             else:
-                setattr(self, name, _UnsupportedNamespace(name, backed=current))
+                setattr(self, name, _UnsupportedNamespace(name, backed=current,
+                                                          canned=canned))
 
 
     def _cost_estimate(self, name: str, /, **params: Any) -> dict:
@@ -1004,9 +1122,11 @@ class ReplayClient:
         return dict(self._data["buyback"][sym])
 
     def _equity_pro_rows(self, key: str, symbol: str) -> list[dict[str, Any]]:
-        sym = self._require_symbol(symbol)
-        return [dict(r) for r in
-                ((self._data.get("equity_pro") or {}).get(key) or {}).get(sym) or []]
+        table = (self._data.get("equity_pro") or {}).get(key) or {}
+        sym = str(symbol)
+        if sym not in table:
+            sym = self._require_symbol(symbol)
+        return [dict(r) for r in table.get(sym) or []]
 
     def _equity_query_exec_change_history(self, symbol: str,
                                           limit: int = 120,
@@ -2552,6 +2672,9 @@ class ReplayClient:
             return self._kline_snapshot(symbol)
         if name == "bonus.snapshot_yield_ttm":
             return self._dividend_yield(symbol)
+        canned = load_replay_examples_ext()
+        if name in canned:
+            return copy.deepcopy(canned[name])
         raise _unsupported(name)
 
     def close(self) -> None:

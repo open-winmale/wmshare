@@ -24,6 +24,7 @@ python3 tools/validate_catalog.py   # 域目录合同 + 防编造回溯
 python3 tools/extract_metric_taxonomy.py --check  # 指标适配层 sidecar 漂移
 python3 tools/validate_metric_taxonomy.py         # sidecar 与 metrics.json 1:1
 python3 tools/validate_units.py                   # 单位台账（手/亿元/百分数）
+python3 tools/audit_examples.py --check           # 示例审计棘轮：元信息/文档锚点/无漏测/覆盖下限
 python3 tools/check_version.py --check  # 六处版本声明互校（含 SECURITY.md 表头）
 python3 tools/guard_coverage.py --min 0.25    # 守护声明覆盖率下限（防回退；阈值以 tests/test_guard_baseline.py 基线为准）
 python3 tools/gen_api_docs.py       # 重生成 docs/API.md + docs/fields.json（改了目录必须重跑）

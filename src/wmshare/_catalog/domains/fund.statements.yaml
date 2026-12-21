@@ -48,8 +48,9 @@ notes:
     不带币种/公告日键，meta 行由 read.xs 脚本层合成（2026-12-18 起）——
     currency 按 **$CCY_FIN** 权威口径（HK=CNY 存储层已折算、US=公司货币，
     实测 00700=CNY / AAPL=USD）；noticeDate HK join 披露库 caibao.LIST、
-    US join SEC 申报 file_date（EDGAR 发现链仅 2026-07-31 起，更早期次诚实
-    缺行）；updateDate 港美无等价源维持 CN-only。合成前的 $CCY（kf 文档
+    US join SEC 申报 file_date（EDGAR 覆盖自 2016-12-20 起，更早期次诚实
+    缺行；重申报人受 SEC submissions.recent[] 窗口截断，较早年份可能缺行）；
+    updateDate 港美无等价源维持 CN-only。合成前的 $CCY（kf 文档
     元数据）在港美戳的是**上市货币**（00700=HKD）勿混淆。SDK 全程零换算
     （fx.rate/fx.history 归消费端）'
 functions:

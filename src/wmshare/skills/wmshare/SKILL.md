@@ -127,7 +127,7 @@ cat.symbols_search("锦波生物")                            # 代码/名称/�
 | 最近/下个月谁分红 / 除息日历 | `cli.dividend.calendar("2026-11-01", "2026-11-30", codes=[...])`（窗口内任一日期命中即返回） |
 | 这票拿 N 年总收益多少 / 股息贡献 vs 价格贡献 | `cli.dividend.decomp(["600900"], years=10)`（≤10 票批量；差值口径 hfq−nr；**首次查某票有冷物化尖刺 ~20 万 EC，复查即热**） |
 | 公告 / 有无回购 | `cli.notice.list(sym, window="3m")` / `cli.notice.has_buyback(sym, "6m")` |
-| 美股 SEC 申报清单 / 13F | `cli.intl.query_filings("AAPL")` / `cli.intl.holdings13f_holders("AAPL")`（清单+原文 url；不是正文/XBRL；自 2026-07-31 起累积） |
+| 美股 SEC 申报清单 / 13F | `cli.intl.query_filings("AAPL")` / `cli.intl.holdings13f_holders("AAPL")`（清单+原文 url；不是正文/XBRL；自 2016-12-20 起累积） |
 | 业绩预告 | `cli.forecast.yjyg_latest(sym)`（仅 A 股；预告/快报 ≠ 管理层指引） |
 | 盈利预测 | A 股 `cli.estimates.query_forecast(sym)`（无目标价字段）；港股 `cli.intl.query_profit_forecast(sym)`（分券商含目标价走 `query_profit_forecast_detail`）；美股无卖方预测源 |
 | 高管名册（三地） | `cli.equity.query_executives(sym)`（cn/hk/us；增减持 `query_exec_change*` 仅 A 股） |
@@ -142,7 +142,7 @@ cat.symbols_search("锦波生物")                            # 代码/名称/�
 | 行业目录 / 行业成分 | `cli.stocks.industries(1)`（申万/恒生；美股目录树暂缺）/ `cli.stocks.industry_members("银行")`（中文名或代码 S48） |
 | 少量标的单批（≤500） | `cli.call_batch("kline.snapshot", ["600519", "000001"])` 或任意单标的接口传 list：`cli.kline.last(["600519", "000001"])`；`to_df()` 出每标的一行长表 |
 
-完整 264 个核心接口 + 24 个组合接口（可转债 4 + 回测 1 + 报表 10〔三加一 + 附注明细/覆盖角标/科目目录 + 会计政策卡 + 经营域目录/二维表卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 涨跌停榜 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与
+完整 265 个核心接口 + 24 个组合接口（可转债 4 + 回测 1 + 报表 10〔三加一 + 附注明细/覆盖角标/科目目录 + 会计政策卡 + 经营域目录/二维表卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 涨跌停榜 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与
 docs/API.md（参考）；pip 用户用 `cat.search(...)` / `cat.function(...)` 查（同一份合同）。
 全量指标码（3056 个）按数据类型分章的导航、命名语法与死码清单见 docs/INDICATORS.md（生成物）。
 

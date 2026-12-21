@@ -71,6 +71,17 @@ ANCHOR_FIELDS = {
 SAMPLE_DOC = REPO / "docs" / "api_pack_samples.json"
 ANCHOR_BASELINE = REPO / "tools" / "period_anchor_baseline.json"
 
+# 新增静态档案的诚实豁免：档案没有「数据截止日」，不能用调用时刻或生命周期
+# 起止日冒充 as_of。新增接口只有在这里写明静态语义理由才免于 R7 欠账；
+# 本表不是放任新增无锚接口——每条都必须仍在 collect_anchors(raw) 中命中，
+# 日后补上真实锚点后须删掉本条（test_period_anchor_ratchet 守护）。
+R7_STATIC_ARCHIVE_EXEMPTIONS = {
+    "futures.contracts": (
+        "静态生命周期主档：契约标识/上市退市日/交割月是标的自有属性，"
+        "无数据截止日语义；不填 as_of，读面按固定 10 年窗口验收"
+    ),
+}
+
 
 def _iface_fields(cat, e):
     """与门禁同口径解析接口字段（变体后缀剥离 + normalizer/inventory 形状）。"""
@@ -83,14 +94,20 @@ def _iface_fields(cat, e):
     return vfs._resolve_fields(cat, e, underlying, fd)
 
 
-def collect_anchors() -> list[str]:
-    """R7 audit：无任何期次/日期锚点字段的 docs_visible 接口（存量冻结）。"""
+def collect_anchors(*, include_exempt: bool = False) -> list[str]:
+    """R7 audit：无任何期次/日期锚点字段的 docs_visible 接口（存量冻结）。
+
+    ``include_exempt=True`` 返回未应用静态档案豁免的原始清单，供豁免台账
+    精确对账；默认应用诚实豁免，避免把已登记静态档案误记为逾期欠账。
+    """
     cat = vfs.wmshare.load()
     out: list[str] = []
     for e in vfs._visible_functions(cat):
         fields = _iface_fields(cat, e)
         names = {p.split("[")[-1].split(".")[-1] for p, _ in vfs._iter_fields(fields)}
         if not (names & ANCHOR_FIELDS):
+            if not include_exempt and e["key"] in R7_STATIC_ARCHIVE_EXEMPTIONS:
+                continue
             out.append(e["key"])
     return sorted(out)
 

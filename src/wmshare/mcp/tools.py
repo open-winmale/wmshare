@@ -1549,6 +1549,8 @@ def futures(
     n: int | None = None,
     begin: str | None = None,
     end: str | None = None,
+    include_delisted: bool = True,
+    offset: int = 0,
     output: str = "sample",
     max_rows: int = MAX_ROWS,
 ) -> dict[str, Any]:
@@ -1563,7 +1565,9 @@ def futures(
     数千 EC，全市场 ≈8.2 万 EC）。inventory=品种库存日序列（symbol=品种码/连续码/
     中文名，n=行数，begin/end=日期；上游约 15 个月，单位逐品种固定不可加总）；
     inventory_latest=全品种最新库存截面（code 可填交易所过滤）；inventory_varieties=
-    库存品种目录（79 品种代码/连续码/中文名/交易所/单位；code 可填交易所过滤）。
+    库存品种目录（79 品种代码/连续码/中文名/交易所/单位；code 可填交易所过滤）；
+    contracts=期货合约主档（code=精确合约代码，symbol=交易所过滤，begin=有效日期；
+    n=行数上限，offset=跳过行数，include_delisted=是否含已退市，10 年基线）。
     """
     if action not in FUTURES_ACTIONS:
         raise ValueError(f"action 只支持 {'/'.join(FUTURES_ACTIONS)}")
@@ -1606,6 +1610,12 @@ def futures(
     elif action == "inventory_varieties":
         # 库存品种目录（code 可填交易所过滤）
         data = cli.futures.inventory_varieties(exchange=str(code or ""))
+    elif action == "contracts":
+        data = cli.futures.contracts(
+            contract_code=str(code or ""), exchange=str(symbol or ""),
+            active_on=str(begin or ""), include_delisted=bool(include_delisted),
+            limit=int(n) if n else 500, offset=int(offset),
+        )
     else:
         data = cli.futures.snapshot(_symbol(action, code, allow_empty=False),
                                     freq=str(freq or "d"))

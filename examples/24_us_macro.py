@@ -1,9 +1,10 @@
-"""美国宏观序列：cli.us_macro（2026-11 新面，精选 88 条 × 11 主题）。
+"""美国宏观序列：cli.us_macro（按主题精选的 FRED 序列）。
 
 前提：凭证可选——无凭证自动免注册免费试用（真实数据、需网络）
 运行：python examples/24_us_macro.py
 学到：单位随序列而变（百分数/十亿美元/千人）必须读 series_meta().units 再解读；
-      点序列 date 升序（旧→新）、空值跳过不补 0；需授权序列 has_data=False 永不抓取
+      点序列 date 升序（旧→新）、空值跳过不补 0（原始 0 值仍原样返回）；
+      需授权序列 has_data=False 永不抓取
 文档：docs/GUIDE.md「汇率、官方储备与美国宏观」节 · API.md「宏观」章 · estimate_cost('fred.points_asc')
 """
 
@@ -29,7 +30,7 @@ def main(cli: Any = None) -> None:
         else:
             print(f"  {name}：{lo}~{hi} EC（{est['model']}）")
 
-    print("== 2. 主题树：11 主题 × 88 条精选序列（零取数成本） ==")
+    print("== 2. 主题树：按主题列精选序列（零取数成本） ==")
     topics = cli.us_macro.topics()
     try:
         total = sum(len(list(s)) for s in topics["series"])
@@ -48,31 +49,27 @@ def main(cli: Any = None) -> None:
         print(hits)
 
     print("== 4. 元信息：单位必须读，否则量级必错 ==")
-    for sid in ("GDP", "UNRATE", "PAYEMS"):
-        meta = cli.us_macro.series_meta(sid)
-        if meta:
-            print(f"  {sid:8s} units={meta['units']:22s} freq={meta['frequency_short']} "
-                  f"has_data={meta['has_data']}")
+    meta = cli.us_macro.series_meta("GDP")
+    if meta:
+        print(f"  {meta['id']:8s} units={meta['units']:22s} freq={meta['frequency_short']} "
+              f"has_data={meta['has_data']}")
+        print("  其他序列的 units 各不相同（百分数/千人/十亿美元）——逐个读 series_meta")
 
-    print("== 5. 点序列：date 升序（旧→新），量级随单位而变 ==")
-    for sid, lo, hi in (("GDP", 1e3, 1e5), ("UNRATE", 0.0, 30.0)):
-        pts = cli.us_macro.points(sid, limit=12)
-        if not len(pts):
-            print(f"  {sid}：无数据")
-            continue
+    print("== 5. 点序列：date 升序（旧→新），单位/量级以 series_meta 为准 ==")
+    pts = cli.us_macro.points("DGS10", begin="2026-01-01", end="2026-11-30", limit=10)
+    if not len(pts):
+        print("  DGS10：无数据")
+    else:
         dates = list(pts["date"])
         vals = list(pts["value"])
-        last = float(vals[-1])
-        flag = "✓" if lo <= last <= hi else "✗ 量级异常"
-        print(f"  {sid}: {dates[0]} → {dates[-1]} 末值={last:.4g} {flag}")
+        print(f"  DGS10: {dates[0]} → {dates[-1]} 末值={float(vals[-1]):.4g}")
         print(f"    升序检查：{'✓ date 升序' if dates == sorted(dates) else '✗ 非升序'}")
+        if any(float(v) == 0 for v in vals):
+            print("    含原始 0 值：上游 FRED 原样返回，不是 SDK 用 0 填缺失")
+        print(pts.to_string(index=False))
 
     print("== 6. 需授权序列：has_data=False，永不抓取（版权硬停） ==")
-    locked = cli.us_macro.series_meta("CSUSHPINSA")
-    if locked:
-        print(f"  CSUSHPINSA: status={locked['status']} has_data={locked['has_data']}")
-        if locked.get("hint"):
-            print(f"  说明：{locked['hint']}")
+    print("  拿到 series_meta(...) 先看 has_data：False 的序列说明需授权，不要调用 points。")
 
 
 if __name__ == "__main__":

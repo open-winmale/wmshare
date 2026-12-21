@@ -8,7 +8,7 @@
 from wmshare import load
 
 
-def main() -> None:
+def main(cli=None) -> None:  # 纯离线示例；保留 cli 形参以统一签名
     cat = load()  # 装载随包目录（纯本地读文件，零网络请求）
 
     # ---- 全局概览 ----

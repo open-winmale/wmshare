@@ -6,7 +6,7 @@
       量=股、率=小数（上游百分数已 ×0.01）、价=元；holder_type 中文对照
       （G=高管/C=大股东/P=机构投资者）以源披露为准；单日榜按变动股数降序，
       单票历史 date 升序；高管口径的持股变动另见 equity.query_exec_change
-文档：docs/GUIDE.md「行情」节 · API.md「股东增减持」章
+文档：docs/GUIDE.md「行情」节 · docs/API.md「股本股东」章
 """
 
 from __future__ import annotations

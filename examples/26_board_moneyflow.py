@@ -5,7 +5,7 @@
 学到：三源（ths 概念/行业、dc 概念+行业）各成一套板块体系，不做跨源映射；
       额统一为元（ths 原值亿元已换算）、比率统一为小数、板块指数是点位；
       榜单按主力净额降序，缺字段为空（ths 无四档单量、dc 无买卖总额）
-文档：docs/GUIDE.md「行情」节 · API.md「板块资金流」章 · estimate_cost('board.moneyflow_last')
+文档：docs/GUIDE.md「行情」节 · docs/API.md「A股数据」章 · estimate_cost('board.moneyflow_last')
 """
 
 from __future__ import annotations
@@ -29,40 +29,31 @@ def main(cli: Any = None) -> None:
         else:
             print(f"  {name}：{lo}~{hi} EC（{est['model']}）")
 
-    print("== 2. 三源最新交易日：主力净流入 Top 3（元） ==")
-    latest_date = ""
-    for src in ("ths_concept", "ths_industry", "dc"):
-        df = cli.board.moneyflow_last(src, 3)
-        rows = df.to_dict("records") if hasattr(df, "to_dict") else list(df)
-        if not rows:
-            print(f"  {src}: 无数据")
-            continue
-        latest_date = rows[0]["date"]
-        for r in rows:
-            net = r["net_amount"]
-            net_yi = "—" if net is None else f"{net / 1e8:.2f} 亿元"
-            pct = r["pct_change"]
-            pct_txt = "—" if pct is None else f"{pct * 100:+.2f}%"
-            print(f"  {src:12s} {r['name'][:10]:10s} 净流入 {net_yi:>10s} 涨跌 {pct_txt}")
+    print("== 2. 最新交易日板块资金流 Top 3（ths_concept 源，元） ==")
+    df = cli.board.moneyflow_last("ths_concept", 10)
+    rows = df.to_dict("records") if hasattr(df, "to_dict") else list(df)
+    for r in rows[:3]:
+        net = r["net_amount"]
+        net_yi = "—" if net is None else f"{net / 1e8:.2f} 亿元"
+        pct = r["pct_change"]
+        pct_txt = "—" if pct is None else f"{pct * 100:+.2f}%"
+        print(f"  {r['name'][:10]:10s} 净流入 {net_yi:>10s} 涨跌 {pct_txt}")
+    print("  其他源（ths_industry / dc）同入口、只换 src；各源板块体系不同，不做跨源映射")
 
-    print("== 3. 指定交易日回查：与最新榜单逐行一致（同排序） ==")
-    if latest_date:
-        top_last = cli.board.moneyflow_last("ths_concept", 5)
-        top_day = cli.board.moneyflow("ths_concept", latest_date, 5)
-        a = top_last.to_dict("records") if hasattr(top_last, "to_dict") else list(top_last)
-        b = top_day.to_dict("records") if hasattr(top_day, "to_dict") else list(top_day)
-        same = [x["code"] for x in a] == [x["code"] for x in b]
-        print(f"  {latest_date} 前 5 板块与最新榜单一致：{same}")
+    print("== 3. 指定交易日回查：传 trade_date 取同日榜单（同排序） ==")
+    day = cli.board.moneyflow("ths_concept", "2026-11-20", 10)
+    drows = day.to_dict("records") if hasattr(day, "to_dict") else list(day)
+    for r in drows[:3]:
+        print(f"  {r['date']} {r['name'][:10]:10s} 净流入 {r['net_amount'] / 1e8:.2f} 亿元")
 
-    print("== 4. 字段边界：ths 有买卖总额，dc 有四档单量（缺失为空） ==")
-    ths = cli.board.moneyflow_last("ths_concept", 1)
-    dc = cli.board.moneyflow_last("dc", 1)
-    for name, df in (("ths_concept", ths), ("dc", dc)):
-        rows = df.to_dict("records") if hasattr(df, "to_dict") else list(df)
-        if rows:
-            r = rows[0]
-            print(f"  {name}: net_buy={r['net_buy']} buy_elg={r['buy_elg']} "
-                  f"content_type={r['content_type']!r}")
+    print("== 4. 字段边界：ths 概念没有四档单量（缺失为空） ==")
+    ths = cli.board.moneyflow_last("ths_concept", 10)
+    trows = ths.to_dict("records") if hasattr(ths, "to_dict") else list(ths)
+    if trows:
+        r = trows[0]
+        print(f"  net_buy={r['net_buy']} buy_elg={r['buy_elg']} "
+              f"content_type={r['content_type']!r}")
+        print("  dc 源补四档单量、但没有买卖总额；缺失字段统一为 None / 空串，不当 0 用")
 
 
 if __name__ == "__main__":

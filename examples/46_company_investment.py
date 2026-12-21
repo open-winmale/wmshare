@@ -6,7 +6,7 @@
 query_securities 长期股权与证券投资多期统计、cli.equity.query_wealth_mgmt
 委托理财（额度公告/逐笔两类行）、cli.equity.query_contract_stats /
 query_contracts 重大合同年度统计与逐笔明细
-文档：docs/API.md·参考数据章（equity.query_raise_projects 等 6 面）、
+文档：docs/API.md·股本股东（equity.query_raise_projects 等 6 面）、
 docs/BACKLOG.md（公司投资批）
 
 关键边界（照抄前先读）：

@@ -75,7 +75,7 @@ def safe_call(label: str, fn, *args, **kwargs):
         print(f"[error] {label}: code={e.code} status={e.status} → {e}")
 
 
-def main() -> None:
+def main(cli=None) -> None:  # 纯离线示例；保留 cli 形参以统一签名
     cat = load()
 
     # 1) OAuth 401：消息中直接包含 AppID 申请步骤

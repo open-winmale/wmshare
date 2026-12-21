@@ -5,7 +5,7 @@
 学到：cli.text.cctv_daily 单日联播条目（历史不可变、按日缓存）、cli.text.irm_qa
 最新流与按提问日过滤、cli.text.flash_latest 双源合并快讯流（source 取值与
 窗口语义）、诚实空态处理
-文档：docs/API.md·财经语料章（text.cctv_daily/irm_qa/flash_latest）、
+文档：docs/API.md·公告与研报（text.cctv_daily/irm_qa/flash_latest）、
 docs/DATA_CALENDAR.md（22:30/20:30/*/5 更新时点）
 
 关键边界（照抄前先读）：

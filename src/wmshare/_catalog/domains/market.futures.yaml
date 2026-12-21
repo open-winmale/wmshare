@@ -1,5 +1,5 @@
 id: market.futures
-version: 1.4.0
+version: 1.5.0
 cn: 期货
 kind: raw
 category: market
@@ -10,7 +10,8 @@ description: 国内期货辅助读面。主力连续行情经 `futures.query_bar
   本域目录函数提供**换月映射**——主力连续码 → 当日实际合约（换月追踪，随日线日更）
   ——以及**主力连续历史 K 线 store 直读**（全历史一次取，含结算/持仓字段）；
   另有**品种库存日序列/最新截面/品种目录**（79 品种四所，raw 直读，上游约 15 个月）
-  与交易所仓单快照、每日持仓排名、每日结算参数。
+  与交易所仓单快照、每日持仓排名、每日结算参数；`futures.contracts` 提供
+  六所普通期货合约主档（含已退市，生命周期与 10 年基线窗口相交）。
 data_origin: [外部行情源]
 units:
   date: YYYY-MM-DD
@@ -362,6 +363,57 @@ functions:
     notes:
       - 符号后缀与 futures.mapping / cli.futures 同口径（SHFE→.SHF、CZCE→.ZCE、GFEX→.GFE；非 .SHFE/.CZCE）
       - 中文名与平台期货品种命名一致；9 个小写上游码（bc/lc/lu/nr/pd/ps/pt/sc/si）在读面统一大写展示
+  - name: futures.contracts
+    when_to_use:
+      - "查某交易所或某一日仍在有效期的期货合约"
+      - "按合约代码查名称、交易单位、最后交易日与最后交割日"
+      - "回测期货合约宇宙或核对已退市合约"
+    boundary: "国内六所普通期货合约主档（CFFEX/DCE/CZCE/SHFE/INE/GFEX；普通合约 fut_type=1，含已退市）；不含主力连续行情、换月映射、期权与外盘。覆盖为生命周期与 2016-12-19..2026-12-18 窗口相交的 7,822 个合约；日期读面统一 YYYY-MM-DD，d_month 保留 YYYYMM。"
+    cn: 期货合约主档
+    kind: raw
+    layer: L0
+    coverage_start: {date: "2016-12-19", note: "历史合约基线十年窗口 2016-12-19..2026-12-18；含窗口前挂牌且在窗内有效的 473 个旧合约；源为空保留 null"}
+    params:
+      - {name: contract_code, type: string, required: false, desc: "精确合约代码（如 CU2601.SHF），空=不限；无命中返回空表"}
+      - {name: exchange, type: string, required: false, desc: "交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX；大小写归一，兼容 CFX/ZCE/SHF/GFE 别名，空=全部；非法值受控报错"}
+      - {name: active_on, type: string, required: false, desc: "有效日期 YYYY-MM-DD；按 list_date <= active_on <= delist_date 过滤，给出时不看 include_delisted"}
+      - {name: include_delisted, type: bool, required: false, default: true, desc: "仅 active_on 为空时生效；true=含已退市，false=排除截至今天的已退市合约"}
+      - {name: limit, type: int, required: false, default: 500, desc: "本次返回行数，默认 500（受 Client.max_limit 约束，调大后可传至 10000 一次取全量 7,822 条）"}
+      - {name: offset, type: int, required: false, default: 0, desc: "跳过前 N 行（>=0）；结果行数达到 limit 时可能被截断，请调整 offset 翻页"}
+    ranges:
+      multiplier: [0, 5.0e+05]
+      per_unit: [0, 1.0e+04]
+    returns:
+      desc: ARR · 合约主档行（16 字段；按 exchange/list_date/contract_code 升序；空结果保留 16 字段 schema）
+      shape:
+        kind: array
+        cn: 合约主档行
+        items:
+          kind: object
+          cn: 合约主档
+          fields:
+            - {name: contract_code, type: string, cn: 交易所合约代码（交易所后缀 CFX/DCE/ZCE/SHF/INE/GFE）}
+            - {name: symbol, type: string, cn: 交易标识（不含交易所后缀）}
+            - {name: exchange, type: string, cn: 交易市场（CFFEX/DCE/CZCE/SHFE/INE/GFEX）}
+            - {name: name, type: string, cn: 中文简称}
+            - {name: fut_code, type: string, cn: 合约产品代码}
+            - {name: multiplier, type: float64, cn: 合约乘数（只适用于国债期货、指数期货；源可为空）, optional: true}
+            - {name: trade_unit, type: string, cn: 交易计量单位}
+            - {name: per_unit, type: float64, cn: 交易单位（每手）}
+            - {name: quote_unit, type: string, cn: 报价单位}
+            - {name: quote_unit_desc, type: string, cn: 最小报价单位说明}
+            - {name: d_mode_desc, type: string, cn: 交割方式说明（源可为空）, optional: true}
+            - {name: list_date, type: string, cn: 上市日期 YYYY-MM-DD}
+            - {name: delist_date, type: string, cn: 最后交易日期 YYYY-MM-DD}
+            - {name: d_month, type: string, cn: 交割月份 YYYYMM}
+            - {name: last_ddate, type: string, cn: 最后交割日 YYYY-MM-DD（源可为空）, optional: true}
+            - {name: trade_time_desc, type: string, cn: 交易时间说明}
+    example: 'futures.contracts("", "SHFE", "2026-12-18", true, 20, 0)'
+    notes:
+      - "2026-12-21 基线：7,822 个唯一 contract_code；六所 CFFEX 565 / CZCE 2,127 / DCE 2,299 / GFEX 159 / INE 494 / SHFE 2,178；字段来自历史基线 16/16 输出（trade_time_desc 已补齐）"
+      - "源空值保留 null：multiplier 7,230、d_mode_desc 79、last_ddate 79；不能把空值补 0 或 1。日期从上游 YYYYMMDD 规范为 ISO，d_month 保留 YYYYMM。"
+      - "limit 默认 500、单次上限 10000；默认受 Client.max_limit=500 约束，调大 Client(max_limit=...) 后可用 10000 一次取全量。行数达到 limit 时可能截断，可用 offset 翻页；排序按 exchange/list_date/contract_code 稳定。空查询仍应返回 16 列。"
+      - "纯 V2 物理读面（datastore.mkt_futures_contract，ts=0、period={}）；旧 V1 cn.futures_basic 不是本接口的数据源。"
   - {name: futures.holding_dates, cn: 持仓排名可用交易日, kind: raw, layer: L1, internal: true}
   - {name: futures.settle_dates, cn: 结算参数可用交易日, kind: raw, layer: L1, internal: true}
   # ---- L1：格式化 ----

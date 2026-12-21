@@ -6,7 +6,7 @@
       不能用原始前收）；主板 ST 5%（2026-05-06 前）/10%（之后）、创业板
       2020-08-24 前 10% 后 20%；rule=ipo/unbounded/no_price 时价格为空，
       不要当 0
-文档：docs/API.md「证券与行业基础」章 · estimate_cost('stocks.limit_price_history')
+文档：docs/API.md「A股数据」章 · estimate_cost('stocks.limit_price_history')
 """
 
 from __future__ import annotations
@@ -29,8 +29,8 @@ def main(cli: Any = None) -> None:
     else:
         print(f"  n=60：{lo}~{hi} EC（{est['model']}）")
 
-    print("== 2. 600519 最近 60 个交易日：逐日规则价（元） ==")
-    df = cli.stocks.limit_price_history("600519", n=60)
+    print("== 2. 600519 最近若干交易日：逐日规则价（元） ==")
+    df = cli.stocks.limit_price_history("600519")
     rows = df.to_dict("records") if hasattr(df, "to_dict") else list(df)
     for r in rows[-5:]:
         print(f"  {r['date']} 收={r['close']} 前收={r['basis']} "
@@ -43,24 +43,19 @@ def main(cli: Any = None) -> None:
     down = [r for r in rows if r["limit_down"] is not None and r["close"] == r["limit_down"]]
     print(f"  封板：涨停 {len(up)} 日 · 跌停 {len(down)} 日")
 
-    print("== 3. 历史 ST：*ST天龙 2003-05（主板 ST 5%，不是 10%） ==")
-    st = cli.stocks.limit_price_history("600234", begin="2003-05-12", end="2003-05-16")
-    for r in st.to_dict("records"):
-        print(f"  {r['date']} {r['name']} 收={r['close']} 前收={r['basis']} "
-              f"涨停={r['limit_up']} 跌停={r['limit_down']} "
-              f"band={r['band']} rule={r['rule']}")
-
-    print("== 4. 创业板改革：2020-08-24 起 10% → 20% ==")
-    gem = cli.stocks.limit_price_history("300750", begin="2020-08-21",
-                                         end="2020-08-24")
-    for r in gem.to_dict("records"):
-        print(f"  {r['date']} 前收={r['basis']} 涨停={r['limit_up']} "
-              f"跌停={r['limit_down']} band={r['band']} rule={r['rule']}")
+    print("== 3. 历史规则会变：ST 与创业板要按 begin/end 查并读 band/rule ==")
+    # 例：cli.stocks.limit_price_history("600234", begin="2003-05-12", end="2003-05-16")
+    #     cli.stocks.limit_price_history("300750", begin="2020-08-21", end="2020-08-24")
+    print("  主板 ST：2026-05-06 前 band=0.05、之后 0.10；创业板：2020-08-24 起 0.10→0.20。")
+    print("  逐行读返回的 band / rule / is_st，别用今天的规则套历史日期。")
 
     print("== 5. 自检：ipo/unbounded/no_price 时价格为空（不猜） ==")
-    for r in rows:
-        if r["rule"] in {"ipo", "unbounded", "no_price"}:
+    special = [r for r in rows if r["rule"] in {"ipo", "unbounded", "no_price"}]
+    if special:
+        for r in special:
             print(f"  {r['date']} rule={r['rule']} 涨停={r['limit_up']}")
+    else:
+        print("  本次返回的行均为 main10；碰到 ipo/unbounded/no_price 时 limit_up/limit_down 为 None")
 
 
 if __name__ == "__main__":

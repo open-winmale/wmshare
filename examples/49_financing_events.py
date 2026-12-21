@@ -4,7 +4,7 @@
 运行：python examples/49_financing_events.py
 学到：融资事件面与债券发行面的行合同、覆盖边界的诚实解读（行数≠融资史）、
 两域分工（financing=发行事件清单视角，cbond=可转债二级行情/条款面）
-文档：docs/API.md·财务基本面章、docs/GUIDE.md·按需取数
+文档：docs/API.md·财务数据章、docs/GUIDE.md·按需取数
 
 关键边界（照抄前先读）：
   - **金额=元**（amount 募资金额 / scale 发行规模），**率=小数**（dividend_rate

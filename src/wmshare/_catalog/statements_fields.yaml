@@ -602,7 +602,7 @@ items:
 
   # ---- 披露币种与公告日 meta 行（2026-12-17 read.xs META 移出四键后透出）----
   # CN fin_* 文档原生携带（test 实拍 600519 currency=CNY/currencyName=人民币/
-  # noticeDate=2025-04-03 起逐期）；HK/US 由 read.xs 脚本层合成（2026-12-18 script hkus-stmt-meta）：currency 按 $CCY_FIN 权威口径（HK=CNY 存储已折算、US=fin.indicator 公司货币）、noticeDate HK join caibao.LIST / US join SEC filing file_date（仅 2026-07-31 起，更早期次诚实缺行）；updateDate 港美无等价源维持 CN-only。
+  # noticeDate=2025-04-03 起逐期）；HK/US 由 read.xs 脚本层合成（2026-12-18 script hkus-stmt-meta）：currency 按 $CCY_FIN 权威口径（HK=CNY 存储已折算、US=fin.indicator 公司货币）、noticeDate HK join caibao.LIST / US join SEC filing file_date（覆盖自 2016-12-20 起，更早期次诚实缺行；重申报人受 SEC submissions.recent[] 窗口截断）；updateDate 港美无等价源维持 CN-only。
   - {caliber: [consolidated], cn: 披露币种（ISO 代码）, composite: currency, id: currency_bs, kind: meta, note: 2026-12-17 read.xs 透出，CN 原生携带（600519 实测 CNY）；HK/US 合成行同 $CCY_FIN 口径（HK=CNY 存储已折算、US=公司货币）；消费侧应过滤, section: bs_eq, statement: bs, status: active, unit_kind: text}
   - {caliber: [consolidated], cn: 披露币种名（中文）, composite: currencyName, id: currency_name_bs, kind: meta, note: 同 currency_bs（600519 实测 人民币）, section: bs_eq, statement: bs, status: active, unit_kind: text}
   - {caliber: [consolidated], cn: 公告日（PIT 公告锚）, composite: noticeDate, id: notice_date_bs, kind: meta, note: 值形如 2025-04-03 00:00:00（600519 FY2024/FY2025 实测），取前 10 位为公告日——同报告期口径的 PIT 锚, section: bs_eq, statement: bs, status: active, unit_kind: text}

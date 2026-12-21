@@ -4,7 +4,7 @@
 运行：python examples/23_fx_reserves.py
 学到：人民币中间价「每 1 单位外币」口径（上游原始是每 100 外币，SDK 已 /100 归一）、
       中间价 vs 中行牌价的区别、储备值是美元数值（非亿元/非亿美元）且黄金是市值口径
-文档：docs/GUIDE.md「外汇与官方储备」节 · API.md「宏观」章 · estimate_cost('fx.history')
+文档：docs/GUIDE.md §6.2 汇率、官方储备与美国宏观 · docs/API.md「宏观」 · estimate_cost('fx.history')
 """
 
 from __future__ import annotations
@@ -32,19 +32,15 @@ def main(cli: Any = None) -> None:
     else:
         print("  无数据（币种不在库）")
 
-    print("== 3. 多币种横向对比（日元/港币量级差异很大，正是归一的意义） ==")
-    for ccy in ("USD", "EUR", "JPY", "HKD"):
-        r = cli.fx.rate(ccy)
-        if r:
-            print(f"  {ccy}: {r['middle']:.6g} @ {r['date']}")
+    print("== 3. 多币种横向对比：fx.list 一次看全（日元/港币量级差异正是归一的意义） ==")
+    df = cli.fx.list()
+    rows = df.to_dict("records") if hasattr(df, "to_dict") else list(df)
+    for r in rows[:4]:
+        print(f"  {r['ccy']}: {r['middle']:.6g} @ {r['date']}")
 
     print("== 4. 在库币种清单（哪些币种有数据） ==")
-    df = cli.fx.list()
-    try:
-        print(f"  共 {len(df)} 个币种")
-        print(df.head(8).to_string(index=False))
-    except AttributeError:
-        print(f"  共 {len(df)} 个币种")
+    print(f"  共 {len(df)} 个币种")
+    print(df.head(8).to_string(index=False) if hasattr(df, "head") else df)
 
     print("== 5. 美元中间价近 10 个交易日（date 升序，旧→新） ==")
     hist = cli.fx.history("USD", n=10)
@@ -72,11 +68,10 @@ def main(cli: Any = None) -> None:
     except (AttributeError, IndexError, KeyError, TypeError, ZeroDivisionError):
         print(fx_df)
 
-    gold = cli.macro.reserves_asof("gold")
-    if gold:
-        print(f"\n  黄金储备最新：{gold['date']} {gold['value'] / 1e8:.0f} 亿美元（市值口径）")
-    sdr = cli.macro.reserves_asof("sdr")
-    print(f"  SDR：{'无数据（上游无生产者，清单里 available=False）' if sdr is None else sdr}")
+    cur = cli.macro.reserves_asof("forex")
+    print(f"\n  reserves_asof('forex')：{cur['date']} {cur['value'] / 1e12:.3f} 万亿美元")
+    print("  黄金/特别提款权看上面清单行的 available/unit：黄金是市值口径，"
+          "SDR 上游无生产者时 available=False")
 
 
 if __name__ == "__main__":

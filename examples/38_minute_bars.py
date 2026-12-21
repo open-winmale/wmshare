@@ -8,7 +8,7 @@
       CN 241 / HK ≈331（半日市减半）/ US ≈391（跨北京午夜）；滚动保留近期
       交易日，day 缺省=最新已 seal 交易日；当日实时另见 cli.kline.min1；ETF
       （510300）与港股（00700，5 位补零）/美股（AAPL）同入口，从上线日起累积
-文档：docs/GUIDE.md「行情」节 · API.md「行情K线」章
+文档：docs/GUIDE.md「行情」节 · docs/API.md「A股数据」章
 """
 
 from __future__ import annotations
@@ -23,13 +23,10 @@ def main(cli: Any = None) -> None:
     if cli is None:
         cli = wmshare.Client.from_env()
 
-    print("== 1. 指定交易日的分时包（600519 @ 2026-11-27） ==")
-    pack = cli.kline.min_bars("600519", "2026-11-27")
+    print("== 1. 最新已 seal 交易日的分时包（600519；指定历史日传 day） ==")
+    pack = cli.kline.min_bars("600519")
     if not isinstance(pack, dict) or not pack.get("bars"):
-        print("  该日无 seal 档（未 seal/停牌/非交易日）——缺省 day 取最新已 seal 交易日")
-        pack = cli.kline.min_bars("600519")
-    if not isinstance(pack, dict) or not pack.get("bars"):
-        print("  尚无分时档（累积路线 2026-11-28 起每日 seal）")
+        print("  尚无分时档（未 seal/停牌/非交易日）——换交易日或稍后再试")
         return
     bars = pack["bars"]
     print(f"  交易日={pack['trading_day']}  桶数={pack['bar_n']}  seal 时刻={pack['updated_at']}")

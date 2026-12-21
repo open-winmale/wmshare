@@ -1181,6 +1181,20 @@ def _cost_chain_4(name: str, p: dict[str, Any], out: dict[str, Any], *,
         out.update(ec_lo=2_000, ec_hi=15_000, model="measured",
                    note="实拍样本档（2026-12-15，79 品种目录实付 6,351 EC）：静态 79 品种目录"
                         "（无 store 读）；exchange 过滤只构造子集")
+    elif name == "futures.contracts":
+        # 实测（2026-12-21 live eval，生产同版 XS 函数）：1 行 244、50 行 5,487、
+        # 500 行 53,637、1,000 行 107,137、全量 7,822 行 836,657 EC；
+        # 冷读按输出行规范化约 137 + 107×行，无 memo；按实际 rows 或 limit 估档。
+        _fc = rows if (rows and rows > 0) else int(p.get("limit") or 500)
+        if not rows and p.get("contract_code"):
+            _fc = 1
+        _fc = min(max(_fc, 1), 10_000)
+        out.update(ec_lo=137 + 106 * _fc, ec_hi=137 + 108 * _fc,
+                   model="measured",
+                   note=f"2026-12-21 live eval 实测：1 行 244、50 行 5,487、500 行 53,637、"
+                        f"1,000 行 107,137、全量 7,822 行 836,657 EC；冷态约 "
+                        f"137+107×{_fc}（按返回行号，无 memo）；"
+                        "调大 Client(max_limit)/limit 前先看此行数成本")
     elif name == "futures.bars":
         # 实测（2026-11-23 live，store 直读 futures.query_bars）：
         # 1 行冷 317 / 6 行 947 / 21 行 2,844 / 250 行 31,691 EC

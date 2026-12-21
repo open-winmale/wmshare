@@ -2,7 +2,7 @@
 
 **编号即学习路径**：每个脚本独立可跑；输出里的数值都带单位注释——读输出就能学会
 「率/分位=小数（0.0396 = 3.96%）、金额=元、量=股」的基础口径。
-52 个示例的测试策略：4 个纯离线在 CI 里子进程真实执行（02/03/09/12）；其余在 CI
+63 个示例的测试策略：4 个纯离线在 CI 里子进程真实执行（02/03/09/12）；其余在 CI
 注入离线回放夹具端到端跑 `main(cli)`（签名/输出不回退）；20 号在免注册回落关闭时
 走确定性的降级路径。运行时统一 `main(cli=None)`，无凭证自动免注册免费试用。
 可放心照抄。
@@ -61,15 +61,12 @@ export WMSHARE_CLIENT_ID=... WMSHARE_CLIENT_SECRET=...   # 长期额度：配置
 | 36 | `36_option.py` | 4.8 期权新面（仅金融期权三所） | 免注册/凭证 | 价=元、量=张（1 手=1 张）；标的必须带 .SH/.SZ 后缀（CFFEX 指数期权标的是 .SH 结尾、合约码 .CFX，读面自动命中归属所）；主档=曾存在全集含已摘牌；bars 门面统一 date 升序；chain 行权价升序 C/P 分组；IV/希腊字母派生层不做 | GUIDE·行情、API·期权章 |
 | 37 | `37_backfill_vs_daily.py` | 4.9 回补 vs 日更取数纪律 | 免注册/凭证 | 日更=kline.last / snapshot_batch（批量 ≈60~90 EC/票）；缺口=bars(begin,end)（计费≈区间实际根数）；query_at_anchor 是 bars 区间分页的切片原语（anchor_date 缺省=今天）勿作日更——千根页冷 2.3万~7.2万 EC（2026-11 实测）；回补脚本建议调低 ec_warn_threshold | GUIDE·§5.5、LIMITS·§1/§4 |
 | 38 | `38_minute_bars.py` | 4.9 历史分钟分时（seal 档；4.11 三市场） | 免注册/凭证 | 分时语义=分钟收盘+量额（2026-12-08 起 seal 档带采样 OHLC）；volume/amount 当日累计、分钟增量=相邻行差分（客户端一行 diff 零 EC）；收盘档桶数 CN 241 / HK ≈331 / US ≈391；滚动保留近期交易日、day 缺省=最新已 seal 交易日；当日实时另见 kline.min1；ETF（510300）/港股（00700）/美股（AAPL）同入口，从上线日起累积 | GUIDE·行情、API·行情K线 |
-| 39 | `39_us_disclosure.py` | 2026-12 美股披露新面（SEC 申报 + 原文归档 + 13F） | 免注册/凭证 | SEC 申报来自 EDGAR 日窗发现链，覆盖自 2026-07-31 起（**非历史全量**）、发现面 18 类（内部人 3/4/5 与代理类不在面内）；行含 url 指向 EDGAR 原文，filing_doc 按 accession 查单条归档状态（doc_file_key/oss_url/pdf_state/md_gate/has_text）；13F **名单制 8 人** + 13(f) 证券多头口径（空头/现金/港A股不在账内）；value 单位随申报（usd / thousands_usd），跨人比金额前先看 value_unit | GUIDE·§6 港美专项、API·港美股披露章 |
+| 39 | `39_us_disclosure.py` | 2026-12 美股披露新面（SEC 申报 + 原文归档 + 13F） | 免注册/凭证 | SEC 申报来自 EDGAR 日窗发现链，覆盖自 2016-12-20 起（重申报人受 submissions.recent[] 窗口截断，较早年份可能缺行；**非历史全量**）、发现面 18 类（内部人 3/4/5 与代理类不在面内）；行含 url 指向 EDGAR 原文，filing_doc 按 accession 查单条归档状态（doc_file_key/oss_url/pdf_state/md_gate/has_text）；13F **名单制 8 人** + 13(f) 证券多头口径（空头/现金/港A股不在账内）；value 单位随申报（usd / thousands_usd），跨人比金额前先看 value_unit | GUIDE·§6 港美专项、API·港美股披露章 |
 | 40 | `40_hk_profit_forecast.py` | 2026-12 港股盈利预测双口径（一致预期 + 分券商明细） | 免注册/凭证 | `query_profit_forecast` 是**一致预期汇总**（按财年一行，无机构名称）；机构名称/评级/目标价走 `query_profit_forecast_detail`（按更新日期降序）；数值为披露原文口径：纯利=百万披露币、每股=分/仙、目标价=港元，币种随披露主体（`currency`=CNY/HKD/USD）——先读 `currency` 再换数量级 | GUIDE·§6 港美专项、API·港美股披露章 |
 | 41 | `41_board_highlow.py` | 2026-12 盘口异动轮询（60 日新高/新低截面） | 免注册/凭证 | 口径=收盘价在 60 日高低区间的位置（≥0.99 新高/≤0.01 新低，与广度 hi60/lo60 家数同口径），**EOD 截面**不是盘中最高价突破、盘中轮询返回上一交易日收盘选样（17:30 后盖回）；52 周（hi52w/lo52w）本期不提供显式 UsageError；额=元、率/position=小数，≈1.9k EC/页 | GUIDE·§2.6/§2.7 全市场速查、API·行情与选股章、LIMITS·§1 |
 | 42 | `42_statements_ops.py` | 2026-12 经营域二维表（年报经营数据第五张表） | 免注册/凭证 | 先 `ops_domains()` 枚举白名单入册面再 `ops(symbol, domain)` 点查（domain 只认白名单，fin.*/未知域上游拒绝）；columns 列目录含声明族键 unit（储量=吨、采购金额=元）；rows **null=未披露或未过单位门（诚实空），勿当 0**；无行返回 `{error: NO_ROWS}` 空态合同；≈7.2k~8.4k EC/卡 | API·财务章（statements.ops/ops_domains）、BACKLOG（域覆盖现状）、LIMITS |
-
 | 43 | `43_text_corpus.py` | 2026-12 财经语料三面（联播/互动易/7x24 快讯元数据流） | 免注册/凭证 | 三面**只透元数据行**（联播 content、问答正文、快讯 summary/rich_text 均仅 raw 留存）；联播 2016-02 起有档、无档日诚实空数组；快讯=最新流语义（≈15 分钟滚动窗，limit 不加回看深度；源 B 行仅时间骨架；source=`sl`/`em`/空=双源合并）；联播 memo 命中 ≈65、冷首查 ≈0.8~1.6k EC、互动易/快讯 memo 热 ≈30 EC（互动易冷首查可达 ≈2~3 万 EC） | API·财经语料章（text.*）、DATA_CALENDAR（更新时点）、LIMITS |
-
 | 44 | `44_exec_staff_holders.py` | 2026-12 专业版高管员工/股东多期数据面 | 免注册/凭证 | 高管逐笔增减持=exchangehold 交易截止日口径（含关联人/交易方式，与 holdertrade 公告日口径不同）；员工构成只取 Q4 年报、金额=元/人效=元/人（指标标签「亿/万」是展示值）；十大流通股东多期 hold_ratio/qoq=小数，成本随 limit_periods 线性（8 期约 3 万 EC），最新一期用 query_holder10 更省 | API·参考数据章（equity 三面）、BACKLOG（员工/高管口径边界） |
-
 | 45 | `45_indicator_history.py` | 2026-12 指标多期序列（基本面深度指标通用底座） | 免注册/凭证 | 报告期轴（年报/季报累计）对任意目录内指标码取多期长表（period 升序、逐码 units 口径列）；`_LAST`/分位/窗口平均/一致预期/DCF/行业聚合码 fail-fast 拒绝（滑期恒定=静默错数据）；nil 不出行（缺行=该期无值）；成本 ≈8–13 EC/值、结果按披露进度缓存 | API·指标层章（indicator.history）、INDICATORS（选码） |
 | 46 | `46_company_investment.py` | 2026-12 公司投资四页 / 重大合同两页 | 免注册/凭证 | 金额一律=元（页面亿元是前端换算）、率=小数；委托理财行分 kind=quota 额度公告与 item 逐笔两类；重大合同当年未披露完 total_amount=None（上年值滚动在 prev_amount）、结构化金额常空（金额嵌 contents 文本）；六面 A 股口径、空态诚实空表 | API·参考数据章（equity 六面）、BACKLOG |
 | 47 | `47_coverage.py` | 2026-12 单票数据覆盖体检（先体检后点查） | 免注册/凭证 | 披露依赖型数据发现前置：coverage(symbol) 一次回 26 域×期次（`has_data=false`=该股无此披露，诚实空态**勿当故障/勿当 0**）；茅台 ops.reserves 空卡=无矿区储量披露非接口异常（2026-12-09 事故教学锚）；≈1-3k EC/票冷、memo 热 1-20 EC——先体检再点查总成本更低（单卡 ≈7.2k~8.4k EC）；反查 domain→股票清单暂无（BACKLOG 登记需上游物化） | API·财务章（statements.coverage）、LIMITS·§1、BACKLOG（反查未排期） |
@@ -78,6 +75,18 @@ export WMSHARE_CLIENT_ID=... WMSHARE_CLIENT_SECRET=...   # 长期额度：配置
 | 50 | `50_limitlist.py` | 涨跌停/炸板榜（连板梯队 + 封板强度） | 免注册/凭证 | 榜别 U=涨停/D=跌停/Z=炸板随行（一次调用即全榜，不做参数拆分）；率=小数（pct_chg 0.1002=+10.02%）、额=元、时间=HHMMSS 原样；榜别字段系统性缺失（first_time 仅 U/Z、last_time 仅 D/U、limit_amount 仅 D、fd_amount/limit_times 仅 D/U、up_stat 仅 U/Z、industry 个别行缺）——缺失键=不适用不是 0；覆盖期 2020-06-01 起；by_symbol 上限 200，更长历史用 by_date 按交易日取；与 board.limit_pool（2025-04 起、status 枚举参数）互为补充 | API·A 股行情与选股章、GUIDE·按需取数 |
 | 51 | `51_moneyflow_board.py` | 全市场资金流快照 | 免注册/凭证 | `moneyflow.board` 服务端索引一次取数（免逐票批量，勿与全市场扫描混用）；额=元、net_mv_ratio=小数；榜单天然按主力净流入降序；绝对额榜与占市值比榜是两个问题——大盘股霸榜时用 ratio 看相对强度 | GUIDE·§2.7 速查、§5 一站式快照、API·moneyflow 章 |
 | 52 | `52_industry_intel.py` | 行业情报名单/时序新面 | 免注册/凭证 | `intel_list` 当期全名单一次取全榜（长表每行=主体×指标、unit 逐行自描述、跨族禁加总）；名单面兼作 intel_series 的主体枚举目录；`intel_series` 的 n 是期档数不是行数、返回行数=该主体有值的期数、主体名须精确匹配、period 升序；同比列源已是小数勿再 ÷100；空表=当期无档是合法返回 | GUIDE·§6.2、API·宏观数据章 |
+
+| 53 | `53_discover_then_fetch.py` | 2026-12 发现动线（目录→合同→守卫→新鲜度→成本→取数） | 免注册/凭证 | 先 `cat.search` 找接口，再用 `cat.function`/`inventory_params` 看合同、`guard_manifest` 查守卫、`symbols_search`+`symbols_freshness` 定 universe，`cost_estimate` 先算 EC，最后才用 `cli.call` 取小样本；全程无接口名可凭记忆造句 | GUIDE·核心概念（目录先行、按需取数）、AI.md（防臆造纪律） |
+| 54 | `54_etf_views.py` | 2026-12 ETF 九视图（资产配置/一页看全/分红/净值/持仓/溢价/概况/排行/份额） | 免注册/凭证 | `etf.asset/card/div/nav/portfolio/premium/profile/rank/share` 九个组合面一次学；占净值比=小数、金额=元、份额=份；单票视图别逐票批量刷 | API·ETF 章、GUIDE·核心概念 |
+| 55 | `55_estimates.py` | 2026-12 盈利预测四面（一致预期/分券商明细/评级统计/研报列表） | 免注册/凭证 | `query_forecast` 一致预期 ≠ `query_forecast_detail` 分券商明细（机构/评级/目标价在这里）；评级统计看多空家数，reports 是研报元数据（title/rating/report_url）；EPS=元/股、PE=倍 | API·公告与研报章、GUIDE·核心概念 |
+| 56 | `56_segments.py` | 2026-12 经营分部（snapshot/coverage/periods/collection/history） | 免注册/凭证 | 先 `segments.coverage` 看有没有披露（has_*=false=没披露，勿当 0），再 `snapshot` 看 business/region/products/income，`history` 多期轴看每期披露什么；ratio=小数、金额=元；空表=该维度未披露 | API·财务数据章、GUIDE·核心概念 |
+| 57 | `57_valuation_daily.py` | 2026-12 每日估值序列（daily_basic 单票/多票/分位） | 免注册/凭证 | `valuation.daily_basic` 返回长表 `{date, field, symbol, value}`（value=倍，按字段 read units）；`daily_basic_multi` 一次 eval 多票（行合同相同）；`hist_stats` 一步给当前值/分位/中位数（分位=小数 0.68→68%）；仅 CN；未知字段诚实报告 | API·A股数据章、GUIDE·核心概念 |
+| 58 | `58_sw_industry.py` | 2026-12 申万行业五面（估值/营收占比/盈利质量/人均效率/股息） | 免注册/凭证 | `sw.valuation` 给行业内 PE/PB 分位（分位=小数）；`sw.share/returns/efficiency/dividend` 是同行公司对照横断面；ROE/占比/分位=小数；行业口径默认申万二级 | API·指数与行业章、GUIDE·全市场与行业 |
+| 59 | `59_gold_spot.py` | 2026-12 黄金与现货（金交所 gold.* + commodity.spot.*） | 免注册/凭证 | `gold.symbols/bars/query_bars` 是上金所现货日线（月/区间用 query_bars）；`commodity.spot.varieties/latest/daily/series` 是现货快照/序列、要 `cli.call`（日期参数传 day）；价=元、量按行读 unit；spot 返回 list 非 DataFrame | API·A股数据章、GUIDE·核心概念 |
+| 60 | `60_forecast_timeline.py` | 2026-12 业绩披露事件线（预告/快报 + 预约披露历史/下次预约） | 免注册/凭证 | `forecast.yjyg/yjkb` 是历史序列，`yjyg_latest/yjkb_latest` 是最新一条（dict）；`disclosure_history` 配 `next_disclosure` 看预约排期；next_disclosure 无记录返回 None（诚实空态）；np_amp_*=同比小数 | API·公告与研报章、GUIDE·核心概念 |
+| 61 | `61_filings_workout.py` | 2026-12 定期报告清单 + 契约套利（filings.list/latest、workout.board/query） | 免注册/凭证 | filings 按 report_date 报告期（title/pdf_url/report_date DataFrame）；`workout.board` 信封 `{ok, as_of, data:{deals, quotes}}`，quotes 是 code→价（元）；`workout.query` 单票条款（offerPrice=元、exchangeRatio=小数）；dealType=contract/tender/merger 以行内值为准 | API·公告与研报章、GUIDE·核心概念 |
+| 62 | `62_pdf_doc_flow.py` | 2026-12 公告 PDF 全文（search → read_text/read_markdown → status → find_by_url） | 免注册/凭证 | 先用 `pdf_doc.search(title=…)` 定位再拿 file_key/source_url；search 只回元数据不含正文；read_text 前 4000 字预览（text_truncated）、read_markdown 给经营评述 mda、status 看转换进度；has_markdown 与 status=fetched 才是就绪 | API·公告与研报章、GUIDE·核心概念 |
+| 63 | `63_holder_survey_fund.py` | 2026-12 机构持仓/调研纪要/公募基金持仓（三族底层函数） | 免注册/凭证 | 这三族没有 cli.<ns>.<method> 门面，统一 `cli.call("<domain>.<fn>", **params)` 返回 list[dict] 需自己组织；holdings 先 `org_types` 枚举再主表；survey 的 stats 是统计口径、detail 才是正文；基金用 6 位基金代码 | API·公告与研报章、GUIDE·核心概念 |
 
 ## 约定（新增示例请遵守）
 
