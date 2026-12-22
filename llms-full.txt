@@ -21,7 +21,7 @@
 
 ## 单位与守护声明（机器可读）
 
-> 共 189 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
+> 共 190 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
 
 - `bank.board`: {"ranges": {"raw_value": [0, 1000000000000000.0]}}
 - `bank.metrics`: {"ranges": {"disclosed": [0, 1000000000000000.0], "raw_value": [0, 1000000000000000.0]}}
@@ -106,6 +106,7 @@
 - `fund.holdings`: {"ranges": {"nav_ratio": [0, 100]}}
 - `fund.holdings_latest`: {"ranges": {"nav_ratio": [0, 100]}}
 - `futures.contracts`: {"ranges": {"multiplier": [0, 500000.0], "per_unit": [0, 10000.0]}}
+- `futures.daily`: {"ranges": {"amount": [0, 10000000000000.0], "change1": [-1000000.0, 1000000.0], "change2": [-1000000.0, 1000000.0], "close": [0, 1000000.0], "high": [0, 1000000.0], "low": [0, 1000000.0], "oi_chg": [-100000000.0, 100000000.0], "open": [0, 1000000.0], "open_interest": [0, 100000000.0], "pre_close": [0, 1000000.0], "pre_settle": [0, 1000000.0], "settle": [0, 1000000.0], "volume": [0, 100000000.0]}}
 - `futures.holding`: {"ranges": {"long_chg": [-10000000.0, 10000000.0], "long_hld": [0, 10000000.0], "short_chg": [-10000000.0, 10000000.0], "short_hld": [0, 10000000.0], "vol": [0, 10000000.0], "vol_chg": [-10000000.0, 10000000.0]}}
 - `futures.inventory`: {"checks": ["date_iso"], "ranges": {"change": [-5000000.0, 5000000.0], "inventory": [0, 5000000.0]}}
 - `futures.inventory_latest`: {"checks": ["date_iso"], "ranges": {"change": [-5000000.0, 5000000.0], "inventory": [0, 5000000.0]}}
@@ -269,7 +270,7 @@
 - **[winmale.com](https://winmale.com)（主站）** — 不想写代码就看结果：估值阶梯、
   可转债、指数定投、财报专业版（三表十年表页）、抄作业（13F）、市场总览。
 - **[SkillHub](https://open.winmale.com/skillhub)** — 在 AI 助手里用自然语言提问：
-  42 个官方金融 Skill + 4 个投研 Role，国内优先装进 WorkBuddy、CodeBuddy、TRAE、通义 / Qoder（灵码），也支持 Cursor、Claude Code、Codex 等；豆包工作、千问办公经 MCP 接入（本地 stdio 或官方远程托管，矩阵：https://open.winmale.com/ai-clients.html）。
+  46 个官方金融 Skill + 4 个投研 Role（SkillHub 公开安装卡口径，与站点一致），国内优先装进 WorkBuddy、CodeBuddy、TRAE、通义 / Qoder（灵码），也支持 Cursor、Claude Code、Codex 等；豆包工作、千问办公经 MCP 接入（本地 stdio 或官方远程托管，矩阵：https://open.winmale.com/ai-clients.html）。
 
 **本 SDK 是开放平台的官方 Python 封装**：取数走同一套接口与额度，但把目录、单位换算、
 数据守护、批量与重试都做在客户端。
@@ -451,7 +452,7 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
   - **本地 stdio**：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`（`wmshare-mcp doctor` 体检），最小配置 `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。
   - **官方远程托管（Streamable HTTP，免安装）**：`https://api.winmale.com/v1/mcp`；不带 `Authorization` 直接连也可用——匿名请求走公共池（与匿名 SDK / SkillHub 同一套规则：共享额度、按来源 IP 限流；重负载接口可能被拒）；登录后在 [开放平台 MCP 页](https://open.winmale.com/mcp) 生成 `MCP Token`（仅展示一次，默认 90 天；轮换 API Key 或删除应用即失效），以 `Authorization: Bearer <MCP Token>` 使用自己的应用额度与限流。
   国内客户端可接豆包工作、千问办公等支持自定义连接器的客户端；接入路径见 [AI.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)。
-- **skill 随包分发**：`wmshare.skill_dir()` 可复制进 `.agents`/`.workbuddy`/`.lingma`/`.trae-cn`/`.cursor`/`.claude` 的 `skills/`；完整的 42 个金融 Skill + 4 个投研 Role 在 [SkillHub](https://open.winmale.com/skillhub.html)（客户端矩阵：https://open.winmale.com/ai-clients.html）。
+- **skill 随包分发**：`wmshare.skill_dir()` 可复制进 `.agents`/`.workbuddy`/`.lingma`/`.trae-cn`/`.cursor`/`.claude` 的 `skills/`；完整的 46 个金融 Skill + 4 个投研 Role 在 [SkillHub](https://open.winmale.com/skillhub.html)（客户端矩阵：https://open.winmale.com/ai-clients.html）。
 - **AI 友好索引**：[llms.txt](https://raw.githubusercontent.com/open-winmale/wmshare/main/llms.txt)（索引）/ [llms-full.txt](https://raw.githubusercontent.com/open-winmale/wmshare/main/llms-full.txt)（接口章节拼接，大上下文直读）。
 
 ## 三大方案与示例报告
@@ -782,7 +783,7 @@ export WMSHARE_CLIENT_ID=<AppId> WMSHARE_CLIENT_SECRET=<API Key>
 
 ### 2.1 双层 API：门面 + 目录
 
-- **门面层** `cli.<命名空间>.<方法>()`：42 个命名空间、269 个核心接口，方法名动宾化可猜
+- **门面层** `cli.<命名空间>.<方法>()`：39 个命名空间、269 个核心接口，方法名动宾化可猜
   （`kline.bars`、`dividend.yield_ttm`、`screener.screen_limit_up`）。
 - **目录层** `cli.call("<域>.<函数名>", ...)`：490 个底层函数按目录合同直调，
   参数名以 `cat.function(name)["params"]` 为准。**取数优先走门面**——门面带默认值、
@@ -1672,7 +1673,7 @@ poller.start()               # 或切后台：daemon 线程定时轮询；退出
 - **和直接下交易所数据比，图什么？** 目录先行 + 单位统一 + 数据守护 + 批量限流治理——
   取数正确性的工程问题 SDK 替你管了。
 - **数据能离线吗？** 不能。行情、财报等数据全部在云端，需凭证与额度（免注册试用有共享额度）；
-  本地只提供可查询的接口清单（468 个函数/3056 个指标码/代码表），供写代码前核对，不含数据。
+  本地只提供可查询的接口清单（490 个底层函数/3056 个指标码/代码表），供写代码前核对，不含数据。
 - **支持哪些 Python？** ≥3.11（3.10 已 EOL，1.19.0 起不再支持）；pandas 自 2.0 起为核心依赖。
 - **怎么贡献/报漏洞？** 见 [CONTRIBUTING](https://raw.githubusercontent.com/open-winmale/wmshare/main/CONTRIBUTING.md) 与 [SECURITY](https://raw.githubusercontent.com/open-winmale/wmshare/main/SECURITY.md)；
   agent 贡献者另见 [AGENTS.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/AGENTS.md)。
@@ -1965,7 +1966,7 @@ wmshare income --top-n 20 --diagnose 600900,600519 \
 # 用 AI 学会并用好 wmshare
 
 本页回答一个问题：**怎么让 AI（国内优先 WorkBuddy、CodeBuddy、TRAE、通义 / Qoder、豆包工作、千问办公，以及 Claude Code、Cursor、自建 agent 等）第一次就写对
-wmshare 取数代码**。优先用 MCP；没有 MCP 时用 skill 或文档上下文。完整的 42 个官方金融 Skill + 4 个投研 Role 在 [SkillHub](https://open.winmale.com/skillhub.html)，客户端安装矩阵见 https://open.winmale.com/ai-clients.html 。
+wmshare 取数代码**。优先用 MCP；没有 MCP 时用 skill 或文档上下文。完整的 46 个官方金融 Skill + 4 个投研 Role 在 [SkillHub](https://open.winmale.com/skillhub.html)（公开安装卡口径），客户端安装矩阵见 https://open.winmale.com/ai-clients.html 。
 
 ## 为什么这个 SDK 对 AI 友好
 
@@ -14918,6 +14919,7 @@ cli.intl.query_etf_list(exchange="NYSEARCA", limit=5)
 - `cbond.projects`（转债募集资金投向）：双源一致：上游 fmt_project 显式投影（query.xs:630，金额单位元已由 DAG 从 万元换算）+ 2026-12-01 实拍 127119 七键+items 六键逐一命中
 - **场内基金（ETF） 域**：与个股日 K 同构的行情走 cli.kline（``cli.kline.bars("510300")``）； ETF 分钟线走 cli.kline.min1 / min_bars（与股票同一 seal 链路：min1 含采样 OHLC，min_bars 最近 5 日回补 OHLC/缺口；15:40 etf_min1_seal_cn 落 分钟线原始档（cn 集合）。query_last_live / query_bars_live 仍拦截（ETF 日 K warm 未做）；九视图返回统一信封 {ok, as_of, data, meta}；占比/涨幅/折溢价为小数、 规模（net_asset）为元、份额（fd_share）为份（2.0 标准化换算）；2026-12-03 已闭环：曾观测到 net_asset 达 1e18 量级，根因是 SDK apply_facade_units 对期间 MAP（{date, net_asset}）二次换算，已修 （units.py walk 不再递归已换算字段）；data.note 的 1e14 置空分支保留作 上游真异常兜底；方法名 asset/rank 内部映射，内部映射 script view ``fund_asset``/``etf_rank``；LOF/封闭式/场外/货基不在采集范围（etf_fund_data.py 生产端排除声明）
 - **期货 域**：主力连续码形如 "RB.SHF"（品种.交易所）；82 品种（74 商品 + 8 金融）见 cli.futures.snapshot 的品种寻址；外盘键形如 "global.CL"（仅日线有数据）；门面统一走 `futures.query_bars`（store 直读：日频只含交易日、最新一根随上游 日更、同数据版本复跑近零成本）；FUT 前缀标量 eval 会继承 A 股锚点的报告期 上下文（锚到锚点股最新财报期末），只适合显式 cursor 点读；映射行不可变（换月历史固定），fmt_maps 结果按行指纹缓存（36a5de20 范式）；周/月线是上游周期 bar（上游周/月线原样直存，成交量为周期合计），SDK 不做 二次聚合；外盘周/月线上游未提供（返回空）；成本：query_bars 按行计费（≈190+126 EC/行 冷、同日复跑版本键缓存 ≈135 EC）； mapping 全历史冷 ≈21 万 EC，建议传 begin/end 收窄窗口
+- `futures.daily`（期货全合约日线）：2026-12-22 基线：2,429 交易日 × 全合约 → 1,630,408 行（六所 DCE 502,892 / SHFE 467,914 / CZCE 465,983 / INE 108,708 / CFFEX 56,732 / GFEX 28,179）；只收主档存在的合约（主力连续/指数连续/TAS/月均价剔除），上市前占位行按主档 list_date 截断。；源空值保留 null：open/high/low 空 394,632、pre_close 空 129,934、close 空 123,577、oi_chg 空 10,649、settle 空 26、oi 空 4,180、amount 空 644；不补 0。；limit 默认 500、单次上限 10000；排序固定按 trade_date 升序（store.find 只支持单键 sort），SDK 门面再按 (trade_date, contract_code) 稳定排序。空查询仍应返回 15 列。；纯 V2 物理读面（datastore.mkt_futures_daily，ts=交易日 00:00 CST+5、period.sampling_type=5）；不是主力连续（主力连续走 futures.bars / futures.query_bars）。；无 contract_code 过滤的 begin/end 区间最多 31 自然日（约 20 交易日，成本护栏）；单日截面请用 trade_date。｜**边界**：国内六所普通期货合约（非主力连续）单合约日线，一合约一交易日一行；合约宇宙以 futures.contracts 主档为准（上市前占位行按 list_date 截断）。15 字段（源 delv_settle 不可得，不进 schema）；金额=万元、量/持仓=手（期货原生口径，不做换算）；仅合约级，不含主力连续/指数连续/TAS/月均价/外盘。
 - **外汇汇率 域**：口径：middle/buy 均为「每 1 单位外币折人民币」（已由上游 /100 归一；原始央行 中间价是每 100 外币口径，美元≈673.5、日元≈4.2，直接使用会差 100 倍）；中间价（央行授权外汇交易中心发布）与中行牌价（汇买价/钞买价）是两个口径： middle=中间价，buy=中行汇买价，cash_buy=中行钞买价，勿混用；在库币种由 fx.list 枚举（2026-11-23 实测 16 个：美元/欧元/日元/港币/英镑/澳元/ 加元/新加坡元/瑞士法郎/林吉特/泰铢/韩元/新西兰元/瑞典克朗/挪威克朗/丹麦克朗； 新台币与人民币不在库）；探测不到的币种不出现、不造 0；中间价按交易日发布且缺失时前向填充（上游 common_fill_forward）；牌价仅在发布日写入 ——因此 buy 可能有缺口而 middle 连续；**指标层月频提示**：$CR_HKD_LAST / $CR_USD_LAST 等指标码取月频参考值（实测最新 2026-11-30）； 估值日即期或日频序列请用本域 fx.rate / fx.history / fx.query_bars（日频）
 - **金交所现货 域**：**计价口径**：价=元/克（黄金与白银同为元/克）、量=千克、额=元。实测 `volume × 1000 × close ≈ amount`（Au99.99 2026-11-24：10590.78 千克 × 777.72 元/克 = 8.24e9 ≈ amount 8.28e9），与国内期货（元/吨、手、万元） 完全不同，故独立成域而不并入 futures；percent 为 SDK 派生：上游 `pre_settle`/`pre_close` 恒为 0、`percent` 为 nil， 仅有 `change1`（相对前收的绝对涨跌额）——`percent = change1 / (close - change1)` （实测 777.72 - (-3.68) = 781.40 = 前一交易日收盘）。无法派生时为 nil，不发明 0；settle / 持仓量 / 持仓变化 对现货无意义，上游恒 0，本域不出这些字段；**键大小写敏感**：V2 键不做大小写归一，实存 `cn.Au99.99.SGE` / `cn.Au(T+D).SGE`。`cli.futures.bars("Au99.99.SGE")` 取不到（futures 归一器 会 UPPER 品种段），必须用本域 `cli.gold.bars("Au99.99")`；品种清单由 `gold.symbols` 实探得出（候选清单见 script `sys/gold/init.xs`）， 不在库的品种不出现、不造 0；标注 .FWD 的远期/租赁报价合约不入库（无 OHLC）；日期口径：trade_date 的 bar 含「当日 9:00-15:30 日盘 + 前一夜盘 20:00-02:30」 双向计量（交易所口径），与股票日线不可直接对比
 - **股东增减持 域**：上游不返回交易发生日（trade_date）列（2026-11-28 实测）——行只有公告日 ann_date； 增持/减持方向见 direction 字段（in_de=IN/DE 归一）；holder_type 中文对照（G=高管、C=大股东（≥5%，含机构）、P=机构投资者）以源披露为准， 未知代码原样透出；avg_price/after_share/after_ratio 部分行上游为 NaN/nil（源数据边界）→ 读面**不落该键** （不补 0，避免假 0 污染口径；NaN 落 JSON 会打穿网关成 HTTP 200 空包，2026-11-28 实证）；change_ratio/after_ratio 上游偶发 >100%（源缺陷；2026-11-28 全史实测 after_ratio 1,383/482,345 行、change_ratio 143 行）→ 读面按缺失处理（不落该键），量级守护 [0,1] 保持不放宽；单日榜按变动股数降序取前 N；单票历史按公告日收集、SDK 门面统一升序（date 升序）；行内只有证券代码（无简称）；要名称请用 cli.stocks.list 或 cli.info.profile 关联；历史自 2010 年起（采集 initial_date=20100101），全史已回补（4,954 公告日 / 479,961 行，上游重复行已去重）； 成本档位见 estimate_cost（by_date/by_symbol 均 live 实测校准）

@@ -9,6 +9,7 @@
 ruff check .                          # lint（语法/未定义名/未使用/导入序/bugbear）
 python tools/check_leak.py            # 泄漏 / 竞品名 / 凭证字面量
 python tools/validate_catalog.py      # 目录合同 + 防编造
+python tools/check_counts.py          # 对外计数正向断言（真源=目录运行时值，防旧值回潮；见规范 §5.5）
 python tools/extract_metric_taxonomy.py --check  # 指标适配层 sidecar 漂移
 python tools/validate_metric_taxonomy.py         # sidecar 与 metrics.json 1:1
 python tools/validate_units.py                   # 单位台账（手/亿元/百分数）
@@ -64,6 +65,13 @@ pytest -q --cov-branch                # 离线全量（行/分支覆盖率 ≥85
   会拦下「顺手补个数字」的改动。免费档按注册天数分四级衰减，静态表格一定会写错；
 - **不要写「绕开限流」当卖点**：限流是约束不是功能。对外一律讲「按需取数」——拉多少付多少、
   批量省请求不省 EC、先 `cost_estimate` 再取；绝对 EC 量级表放 GUIDE/LIMITS，不进 README；
+- **对外计数只做正向断言，不做「过时值黑名单」（MUST，2026-12-22）**：README/GUIDE/
+  API.md/llms*/SKILL.md 里每个「N 个数据域 / N 个底层函数 / N 个核心接口 / N 个指标代码」
+  必须等于目录运行时真源，由 `python tools/check_counts.py` 逐处比对（规范见
+  `docs/INTERFACE_SPEC.md` §5.5）。**禁止靠往黑名单里加旧数字解决问题**——黑名单只能
+  覆盖已犯过的错，坏值写法无穷（换数字/插 HTML 标签/换名词/改表格列）；站点
+  `"36 个数据域"` 匹配不到 `<strong>36</strong>个数据域`，假绿一周就是教训。
+  新增计数口径先补 `NOUN_TO_KEY`；跨仓数字（技能/Role）必须带「SkillHub」溯源。
 - **新增示例**：`NN_主题.py` 编号进 examples/ 课程表，docstring 四行元信息
   （前提/运行/学到/文档），`main(cli=None)` 可注入，tests 端到端覆盖，并加进 examples/README.md 索引；
 - **文档引用全部受门禁校验**：README/GUIDE/AI 里的 `cli.*` 调用、`$指标码`、`cat.*` 方法、

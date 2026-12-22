@@ -33,6 +33,8 @@ jobs:
         run: python tools/check_leak.py
       - name: Catalog contract + anti-fabrication gate
         run: python tools/validate_catalog.py
+      - name: "Public count consistency gate (forward assertion vs catalog truth)"
+        run: python tools/check_counts.py
       - name: Metric taxonomy drift gate (optional adapter sidecar)
         run: python tools/extract_metric_taxonomy.py --check
       - name: Metric taxonomy contract (1:1 with metrics.json)

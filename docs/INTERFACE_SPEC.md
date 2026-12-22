@@ -339,15 +339,52 @@ schema 见 [../src/wmshare/_catalog/schema/domain.schema.json](../src/wmshare/_c
 
 ### 5.5 计数级联、示例与内容合规红线
 
+**计数铁律（MUST，2026-12-22 定版）**：对外公开面出现的每一个「N 个XX」（数据域/
+底层函数/核心接口/组合接口/标准化接口/命名空间/指标代码/指标组/精选指标码），
+必须**等于目录运行时真源**，或在门禁里显式登记豁免理由。**禁止把「过时值黑名单」
+当唯一防线**——黑名单只能覆盖已经犯过的错，见下方三次事故。
+
 | 同步面 | 校验点 |
 |---|---|
+| 全部公开计数面（README / GUIDE / AI / docs-README / QUICKSTART_EN / API.md / llms* / server.json / SKILL.md） | **正向断言**：`tools/check_counts.py` 逐处比对目录真源（`catalog.stats()` + `FRIENDLY_INDEX` + `api_pack.meta`），不符即 FAIL；未登记名词经 `--verbose` 露头 |
 | `README.md` / `docs/API.md` | 底层函数/核心接口/指标代码计数与目录实时值一致（`tests/test_docs.py`） |
-| `docs/{GUIDE,AI,README}.md` / `QUICKSTART_EN.md` / `server.json` | 历史过时计数黑名单（`test_docs_no_stale_counts`） |
+| `docs/{GUIDE,AI,README}.md` / `QUICKSTART_EN.md` / `server.json` | 历史过时计数黑名单（`test_docs_no_stale_counts`）——**仅作补充防线，不得单独依赖** |
 | `src/wmshare/api/__init__.py` docstring | 底层函数计数与目录实时值一致 |
 | `llms.txt` / `llms-full.txt` | 头部计数 + 组合方法在列 + 字节预算（`tests/test_llms_budget.py`） |
 | `src/wmshare/skills/wmshare/SKILL.md` | 所有 `cli.*` / `cat.*` 引用可真实绑定（`tests/test_skill.py`） |
 | `tests/test_mcp_apis.py` | README 工具计数 == 路由/工具定义 |
-| 开放平台门户 | `src/data/apiDocs.json` 由 `pnpm gen:api-docs` 生成，同步核对站点统计常量与单测 |
+| 跨仓（技能 / Role 数） | 权威在 SkillHub 仓 `catalog.json`（visibility=public+opt_in）；wmshare 侧只引用，**该句必须带「SkillHub」字样可溯源**，数值本身不由本仓校验 |
+| 开放平台门户 | `src/data/apiDocs.json` 由 `pnpm gen:api-docs` 生成；`platformStats.ts` 是站点唯一数值源，`platformStats.test.ts` 对拍生成物；手写静态资产（about.html / llms*.txt）**必须用正向断言绑定 `PLATFORM_STATS`，不能只靠禁词黑名单** |
+
+**为什么废除黑名单式防御（三次真实事故，同一根因）**：
+
+1. **wmshare「127 / 2,639 / 2,752」**：每发现一个陈旧值就往 `stale` 元组加一条，
+   但 `docs/GUIDE.md` 的「468 个函数」因名词是「函数」而非「底层函数」，三条黑名单
+   全不匹配，漂移多个版本；「42 个命名空间」（真值 39）从未被任何黑名单收录。
+2. **站点「284 / 260 / 36 / 223」**：`seoAssets.test.ts` 黑名单写 `"36 个数据域"`，
+   而实际 HTML 是 `<strong>36</strong>个数据域`、Markdown 是 `| 数据域 | 36 |`。
+   **测试全绿，线上错了整整一周**（2026-12-15 → 12-22 才发现）。
+3. **跨仓技能数**：wmshare 写 42、站点写 43、SkillHub 实际 47（三个口径各自漂移）。
+   更隐蔽的一层：本机存在两个 skillhub 检出（`end/skillhub` 52 卡 / `web/skillhub`
+   48 卡），`pnpm sync:skillhub-install` 的默认路径 `$root/../skillhub` 命中的是
+   **与 open-platform 同级**的那个，于是把 46 卡镜像同步成 42 卡并误删 `wm-learn`
+   （它在旧检出里不存在）。**同步脚本一旦指向错树，镜像会静默退化成旧版**；脚本
+   现已加「多检出」告警，跨仓同步一律用 `SKILLHUB_ROOT=<最新检出>` 显式指定。
+
+共同根因不是「漏加黑名单」，而是**真值方向反了**：黑名单枚举坏值，而坏值有无穷多种
+写法（换数字、插标签、换名词、换语序）；正确方向是枚举好值——运行时取真源逐条正向
+断言，只有显式登记的例外才放行。
+
+**跨仓口径定版（2026-12-22）**：技能数对外一律以「SkillHub 公开安装卡」为口径
+（= `public/install/skills/wm-*.md` 数量 = 站点 `PLATFORM_STATS.skills`），
+wmshare 文档引用同一数字并带「SkillHub」溯源。注意 `wm-product` 虽在 catalog 标
+`public`，但 `path` 在 `employee/` 侧、不产 install 卡，**不计入**该口径——
+catalog 的 `visibility=public+opt_in`（47）与安装卡（46）差的就是它。
+
+**门禁自身不可被削弱（MUST）**：`tests/test_counts_gate.py` 锁三件事——
+① 门禁脚本存在且扫描面清单不缩水（少一个文件即 FAIL）；② 故意注入陈旧值必须被捕获
+（自证用例）；③ 匹配器能穿透 HTML 标签与「N 个函数」省略形态。任何人删门禁、砍
+扫描面、放宽匹配再「通过」，测试先红。
 
 - **示例规范**（[../examples/README.md](../examples/README.md)）：`NN_主题.py` 顺延编号；四行元信息（前提/运行/学到/文档）；`def main(cli=None)` 走 `Client.from_env()`；打印带单位注释；**必须正确处理 DataFrame 中的 `NaN`/`None`（禁止打印 `"nan 港元"` 等脏串）**；同步课程表与 `tests/test_examples.py`；计数动态打印。
 - **公开仓内容红线**：`python3 tools/check_leak.py` 零第三方/竞品名、零内网主机与路径、零凭证字面量；`README.md` 守行数上限（`test_readme_is_lean`）、零配额数字（`test_readme_tier_links_are_authoritative`）、零导流话术（`test_docs_no_ad_diversion_cta`）、不写「绕开限流」；所有 `docs/*.md` 相对链接仅指向仓内已跟踪文件（跨仓与本地路径用行内代码）。

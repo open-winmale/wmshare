@@ -1,6 +1,6 @@
 # wmshare
 
-> 覆盖 A 股、港股、美股的 Python 财经数据 SDK：41 个数据域、490 个底层函数、3056 个指标码、269 个核心接口 + 24 个组合接口（共 293 个 friendly API）。BSD-3-Clause 开源；取数需开放平台凭证（环境变量 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。
+> 覆盖 A 股、港股、美股的 Python 财经数据 SDK：41 个数据域、491 个底层函数、3056 个指标码、269 个核心接口 + 24 个组合接口（共 293 个 friendly API）。BSD-3-Clause 开源；取数需开放平台凭证（环境变量 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。
 
 ## Docs
 
@@ -127,7 +127,7 @@
 
 ## 单位与守护声明（机器可读）
 
-> 共 189 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
+> 共 190 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
 
 - `bank.board`: {"ranges": {"raw_value": [0, 1000000000000000.0]}}
 - `bank.metrics`: {"ranges": {"disclosed": [0, 1000000000000000.0], "raw_value": [0, 1000000000000000.0]}}
@@ -212,6 +212,7 @@
 - `fund.holdings`: {"ranges": {"nav_ratio": [0, 100]}}
 - `fund.holdings_latest`: {"ranges": {"nav_ratio": [0, 100]}}
 - `futures.contracts`: {"ranges": {"multiplier": [0, 500000.0], "per_unit": [0, 10000.0]}}
+- `futures.daily`: {"ranges": {"amount": [0, 10000000000000.0], "change1": [-1000000.0, 1000000.0], "change2": [-1000000.0, 1000000.0], "close": [0, 1000000.0], "high": [0, 1000000.0], "low": [0, 1000000.0], "oi_chg": [-100000000.0, 100000000.0], "open": [0, 1000000.0], "open_interest": [0, 100000000.0], "pre_close": [0, 1000000.0], "pre_settle": [0, 1000000.0], "settle": [0, 1000000.0], "volume": [0, 100000000.0]}}
 - `futures.holding`: {"ranges": {"long_chg": [-10000000.0, 10000000.0], "long_hld": [0, 10000000.0], "short_chg": [-10000000.0, 10000000.0], "short_hld": [0, 10000000.0], "vol": [0, 10000000.0], "vol_chg": [-10000000.0, 10000000.0]}}
 - `futures.inventory`: {"checks": ["date_iso"], "ranges": {"change": [-5000000.0, 5000000.0], "inventory": [0, 5000000.0]}}
 - `futures.inventory_latest`: {"checks": ["date_iso"], "ranges": {"change": [-5000000.0, 5000000.0], "inventory": [0, 5000000.0]}}

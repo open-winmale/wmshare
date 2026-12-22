@@ -1,7 +1,7 @@
 # 用 AI 学会并用好 wmshare
 
 本页回答一个问题：**怎么让 AI（国内优先 WorkBuddy、CodeBuddy、TRAE、通义 / Qoder、豆包工作、千问办公，以及 Claude Code、Cursor、自建 agent 等）第一次就写对
-wmshare 取数代码**。优先用 MCP；没有 MCP 时用 skill 或文档上下文。完整的 42 个官方金融 Skill + 4 个投研 Role 在 [SkillHub](https://open.winmale.com/skillhub.html)，客户端安装矩阵见 https://open.winmale.com/ai-clients.html 。
+wmshare 取数代码**。优先用 MCP；没有 MCP 时用 skill 或文档上下文。完整的 46 个官方金融 Skill + 4 个投研 Role 在 [SkillHub](https://open.winmale.com/skillhub.html)（公开安装卡口径），客户端安装矩阵见 https://open.winmale.com/ai-clients.html 。
 
 ## 为什么这个 SDK 对 AI 友好
 
