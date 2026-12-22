@@ -11,8 +11,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [4.51.1] - 2026-12-22
 
+### Added
+
+- **`screener.query` 的 `where` 语法守卫**：SQL/Python 风格的 `in` 中缀
+  （`$SYMBOL in [...]`）在 XS 表达式层不合法——`in` 只是 `for ... in` 的
+  上下文关键字，成员判断只认 `IN($码, [清单])` 函数形态。此前这类写法会
+  原样发给服务端并回一句无指向性的 `expected ';'`，用户无从判断错在哪。
+  现在 SDK 在本地拦下并给出正确写法（`IN($SYMBOL, ["600519"])`，或 `||`
+  展开等值）；同时把 Python 布尔词守卫扩到大小写（`AND`/`OR`/`NOT` 同拦）
+  并先剥离字符串字面量以免内容误伤（`$NAME == "in and out"` 正常放行）。
+- **`examples/04_screener.py` 补经典策略与三市场同构示例**：新增 7 条 A 股
+  策略 where 模板（格雷厄姆防御型七准则 / 晚年机械法、市赚率低估桶与阶梯
+  入场、神奇公式宇宙过滤、行业内筛选、`IN()` 圈定自选清单），其中格雷厄姆
+  两法与市赚率阶梯的表达式原文取自平台策略脚本（`xs/product/graham/*.xs`、
+  `xs/simulation/lib/pr_ladder.xs`）。另加三市场同构段：同一条策略按
+  `Client(market="cn"/"hk"/"us")` 切换，注释逐条写明实测差异——`$LISTING_BOARD`
+  仅 A 股有板块语义；`$IS_SUSPEND` 港股可用（实测命中 138 只）但美股恒假；
+  美股索引无可靠 NPTS 家族，改用 NP 家族（两者口径不同，**跨市场命中数不可
+  直接比较**）。live 实测三个市场均出数（A 股防御型 21 / 港股 23 / 美股 11）。
+
 ### Fixed
 
+- **`examples/04_screener.py` 的 `data.rows` 迭代错误**：`screener.query` 返回
+  的信封里 `data.rows` 默认是 DataFrame，示例却按 dict 迭代取 `r["symbol"]`，
+  8 处均会抛 `TypeError: string indices must be integers`。改为统一的
+  `_rows()` 转换（`to_dict("records")`）。此前未被测试发现，因为
+  `test_04_screener` 不断言这一段输出。
+- **`examples/04_screener.py` 离线测试会发真实请求**：三市场段对 hk/us 走
+  `Client.from_env(market=...)`，而 `test_04_screener` 只注入 cn 的 fake
+  client——离线 pytest 实测发起 12 次真实连接（本机有凭证时真计费、CI 无
+  凭证时打匿名池），且「跳过路径仍绿」会掩盖这一泄漏。改为
+  `main(cli=None, market_clients=None)` 注入式，测试传 `market_clients={}`
+  后连接尝试归零。
 - **`idx` 参数写错时的错误链路**：给宽度接口（`index_breadth_summary` /
   `index_breadth_bins` / `index_breadth_bin_industries`）或 `screener.query`
   传手写的索引名（`aStock`、`cnall`、`index.cnall`、`index.hs300` 等）时，

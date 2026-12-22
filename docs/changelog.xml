@@ -12,10 +12,16 @@
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.51.1</link>
       <guid isPermaLink="false">wmshare:4.51.1</guid>
       <pubDate>Tue, 22 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Changed
+      <description>Added
+- **`screener.query` 的 `where` 语法守卫**：SQL/Python 风格的 `in` 中缀 （`$SYMBOL in [...]`）在 XS 表达式层不合法——`in` 只是 `for ... in` 的 上下文关键字，成员判断只认 `IN($码, [清单])` 函数形态。此前这类写法会 原样发给服务端并回一句无指向性的 `expected &#x27;;&#x27;`，用户无从判断错在哪。 现在 SDK 在本地拦下并给出正确写法（`IN($SYMBOL, [&quot;600519&quot;])`，或 `||` 展开等值）；同时把 Python 布尔词守卫扩到大小写（`AND`/`OR`/`NOT` 同拦） 并先剥离字符串字面量以免内容误伤（`$NAME == &quot;in and out&quot;` 正常放行）。
+- **`examples/04_screener.py` 补经典策略与三市场同构示例**：新增 7 条 A 股 策略 where 模板（格雷厄姆防御型七准则 / 晚年机械法、市赚率低估桶与阶梯 入场、神奇公式宇宙过滤、行业内筛选、`IN()` 圈定自选清单），其中格雷厄姆 两法与市赚率阶梯的表达式原文取自平台策略脚本（`xs/product/graham/*.xs`、 `xs/simulation/lib/pr_ladder.xs`）。另加三市场同构段：同一条策略按 `Client(market=&quot;cn&quot;/&quot;hk&quot;/&quot;us&quot;)` 切换，注释逐条写明实测差异——`$LISTING_BOARD` 仅 A 股有板块语义；`$IS_SUSPEND` 港股可用（实测命中 138 只）但美股恒假； 美股索引无可靠 NPTS 家族，改用 NP 家族（两者口径不同，**跨市场命中数不可 直接比较**）。live 实测三个市场均出数（A 股防御型 21 / 港股 23 / 美股 11）。
+
+Changed
 - `cli.index.keys()` 的语义与文档对齐：返回**指数实体键**（`index.*`， 宽基 + 红利 + 港股三组共 32 个，逐个可直接用于 `members` / `weights` / `valuation`），不再返回引擎查询索引 cache_key。此前实现与 docstring 承诺 不符——`members(index.keys()[0])` 必然 400。需要引擎 cache_key 的运维场景 用 `ops.index_list`。
 
 Fixed
+- **`examples/04_screener.py` 的 `data.rows` 迭代错误**：`screener.query` 返回 的信封里 `data.rows` 默认是 DataFrame，示例却按 dict 迭代取 `r[&quot;symbol&quot;]`， 8 处均会抛 `TypeError: string indices must be integers`。改为统一的 `_rows()` 转换（`to_dict(&quot;records&quot;)`）。此前未被测试发现，因为 `test_04_screener` 不断言这一段输出。
+- **`examples/04_screener.py` 离线测试会发真实请求**：三市场段对 hk/us 走 `Client.from_env(market=...)`，而 `test_04_screener` 只注入 cn 的 fake client——离线 pytest 实测发起 12 次真实连接（本机有凭证时真计费、CI 无 凭证时打匿名池），且「跳过路径仍绿」会掩盖这一泄漏。改为 `main(cli=None, market_clients=None)` 注入式，测试传 `market_clients={}` 后连接尝试归零。
 - **`idx` 参数写错时的错误链路**：给宽度接口（`index_breadth_summary` / `index_breadth_bins` / `index_breadth_bin_industries`）或 `screener.query` 传手写的索引名（`aStock`、`cnall`、`index.cnall`、`index.hs300` 等）时， 服务端 500，SDK 又把 500 当可重试错误，导致确定性参数错被重试 3 次 （实测 1.75s）并提示「稍后重试」。现在： - 门面在本地校验 `idx`，只放行引擎 cache_key 形态（`idx_&lt;n&gt;_&lt;hex&gt;`）， 其余抛 `UsageError(code=&quot;params&quot;)` 并给可执行指引——**零请求、零 EC** （实测 0.01s）； - 服务端仍然报缺键时（形态合法但快照已失效），新增 `ServerError(code=&quot;index_not_found&quot;)`，不再重试，也不再回显引擎原文中的 Redis namespace / `MIDX` 等内部细节。 - `idx=&quot;&quot;` / 纯空白统一视同「未提供」，五个门面行为一致（此前 `index_top_movers` 会带空键发请求）。
 - **文档纠正**：宽度四件套此前在文档中只有「服务端索引键（高级）」一句， 没有说明它既不是指数代码也不是市场名，且 `screener.query` 的报错文案曾把 `index.hs300` 当正例（该值实测同样 500）。现补齐 `when_to_use` / `boundary` / 输出字段表与 `idx` 完整释义，GUIDE、SKILL、站点错误码页同步 成文「不传即默认，勿手写」。</description>
     </item>
