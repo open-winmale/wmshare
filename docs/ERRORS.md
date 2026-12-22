@@ -75,6 +75,7 @@
 | `endpoint_unavailable` | 端点不可达或非官方主机未放行 | 否 | 用官方端点；自定义主机需 `allow_custom_host=True` |
 | `extra` | 导出格式需要可选依赖（xlsx/png） | 否 | 按消息安装：`pip install "wmshare[excel]"` 或 `"wmshare[figures]"` |
 | `http` | HTTP 非 2xx（服务端未给细分码的兜底） | 是 | 按 message 里的 status 退避重试；持续失败附状态码反馈 |
+| `index_not_found` | 查询索引找不到（服务端 500；idx 或 INDEX_* 首参指向的 cache_key 不存在） | 否 | 删掉 idx 参数即用当前市场最新索引；换市场用 Client(market=...)；确需指定须取 INDEX_KEYS() 返回值，勿手写 aStock/cnall/index.hs300 等短名 |
 | `ip_banned` | 免注册访问：来源网络被禁止免注册访问（HTTP 403，IP_BANNED） | 否 | 配置自有应用凭证后不受此限制 |
 | `network` | 网络层失败（重试耗尽） | 是 | 检查网络/代理后重试 |
 | `oauth` | OAuth 取 token 失败 | 是 | 检查 client_id/secret；瞬时失败可重试 |

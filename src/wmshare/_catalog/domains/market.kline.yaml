@@ -617,7 +617,7 @@ functions:
     kind: computed
     layer: L0
     params:
-      - {name: idx, type: any, required: true, desc: '服务端索引键（动态解析、无稳定字面量；推荐经 cli.screener 门面免传）'}
+      - {name: idx, type: any, required: true, desc: '查询索引 cache_key（形如 idx_1_xxx，由服务端生成、无稳定字面量；勿手写短名如 aStock/cnall/index.hs300，均在服务端报 no meta。缺省解析走 LatestIndexKey()，推荐经 cli.screener 门面免传）'}
     returns:
       desc: MAP · 涨跌统计
       shape:
@@ -638,7 +638,7 @@ functions:
     kind: computed
     layer: L0
     params:
-      - {name: idx, type: any, required: true}
+      - {name: idx, type: any, required: true, desc: '查询索引 cache_key（同上：服务端生成，勿手写短名）'}
       - {name: limit, type: int, required: false}
       - {name: desc, type: bool, required: false, desc: true=涨幅榜}
     returns: {desc: ARR · 行}

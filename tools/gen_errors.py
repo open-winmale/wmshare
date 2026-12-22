@@ -101,6 +101,9 @@ MEANINGS: dict[str, tuple[str, str, str, str]] = {
     "ip_banned": ("env", "免注册访问：来源网络被禁止免注册访问（HTTP 403，IP_BANNED）", "否",
                   "配置自有应用凭证后不受此限制"),
     "network": ("env", "网络层失败（重试耗尽）", "是", "检查网络/代理后重试"),
+    "index_not_found": ("env", "查询索引找不到（服务端 500；idx 或 INDEX_* 首参指向的 cache_key 不存在）", "否",
+                        "删掉 idx 参数即用当前市场最新索引；换市场用 Client(market=...)；"
+                        "确需指定须取 INDEX_KEYS() 返回值，勿手写 aStock/cnall/index.hs300 等短名"),
     "pandas": ("env", "缺少 pandas（DataFrame 默认路径依赖）", "否",
                "`pip install pandas`（>=1.5）"),
     # 成品出口（wmshare.export）

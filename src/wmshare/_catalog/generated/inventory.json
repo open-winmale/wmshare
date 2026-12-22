@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "ee0e607a",
+ "upstream_rev": "bf1f47a1",
  "domains": {
   "bank": {
    "entry": "sys/bank/init.xs",
@@ -186,6 +186,7 @@
   "bank",
   "bonus",
   "buyback",
+  "cbond",
   "equity",
   "estimates",
   "filings",

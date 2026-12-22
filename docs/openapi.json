@@ -2522,7 +2522,7 @@
                 "properties": {
                   "idx": {
                     "type": "string",
-                    "description": "服务端索引键（高级；默认不传 = A 股最新查询索引）"
+                    "description": "高级选项，**通常不要传**。它是引擎内部索引快照的cache_key（形如 idx_1_5ce52254dd998cc4，服务端按需生成），不是指数代码/市场名——aStock、cnall、index.cnall、index.hs300都会在服务端 500。缺省（不传）= 自动解析当前市场最新索引。"
                   }
                 },
                 "required": []
@@ -2596,7 +2596,7 @@
                 "properties": {
                   "idx": {
                     "type": "string",
-                    "description": "服务端索引键（高级；默认不传 = A 股最新查询索引）"
+                    "description": "高级选项，**通常不要传**。它是引擎内部索引快照的cache_key（形如 idx_1_5ce52254dd998cc4，服务端按需生成），不是指数代码/市场名——aStock、cnall、index.cnall、index.hs300都会在服务端 500。缺省（不传）= 自动解析当前市场最新索引。"
                   }
                 },
                 "required": []
@@ -2653,7 +2653,7 @@
                 "properties": {
                   "idx": {
                     "type": "string",
-                    "description": "服务端索引键（高级；默认不传 = A 股最新查询索引）"
+                    "description": "高级选项，**通常不要传**。它是引擎内部索引快照的cache_key（形如 idx_1_5ce52254dd998cc4，服务端按需生成），不是指数代码/市场名——aStock、cnall、index.cnall、index.hs300都会在服务端 500。缺省（不传）= 自动解析当前市场最新索引。"
                   }
                 },
                 "required": []
@@ -2718,7 +2718,7 @@
                   },
                   "idx": {
                     "type": "string",
-                    "description": "服务端索引键（高级；默认不传 = A 股最新查询索引）"
+                    "description": "高级选项，**通常不要传**。它是引擎内部索引快照的cache_key（形如 idx_1_5ce52254dd998cc4，服务端按需生成），不是指数代码/市场名——aStock、cnall、index.cnall、index.hs300都会在服务端 500。缺省（不传）= 自动解析当前市场最新索引。"
                   }
                 },
                 "required": []
@@ -2761,7 +2761,7 @@
       "post": {
         "operationId": "screener_query",
         "summary": "全市场条件选股：一条表达式扫最新索引，返回命中总数与前 N 行。",
-        "description": "``where`` 是 XS 布尔表达式（与/或用 ``&&`` / ``||``、非用 ``!``；比率一律、小数，0.03 = 3%），服务端索引引擎一次查完，**不是**逐票 eval、也不需要先、拉全市场再本地过滤。返回统一信封，数据在 ``data`` 内——``data.count`` 是、全市场真实命中数，与 ``limit`` 无关（防把 topN 当全市场）。、返回统一信封：``data.count`` 是全市场真实命中数（与 limit 无关，防把 topN、当全市场）、``data.rows`` 为 DataFrame（列=symbol/name+$码原文）。、口径与成本：索引为**日频 EOD**（盘中不刷新）；返回列与 indicator/macro、同一台账换算管线（登记码默认换算到基础单位）。``$IS_ST``/``$IS_SUSPEND``、仅 A 股索引有列，港美请改用其它条件。成本 = 1 次请求，EC 随 where/order、引用列的物化成本变化（实测 70~4.8 万，不计标的数），远低于全市场逐票、eval（≈45.6 万且按标的数放大）。、组合接口（宿主 INDEX_QUERY_SPEC）。SDK 调用：`cli.screener.query(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "``where`` 是 XS 布尔表达式（与/或用 ``&&`` / ``||``、非用 ``!``；成员判断用、``IN($码, [\"600519\"])``，不是 SQL/Python 的 ``in`` 中缀；比率一律小数，、0.03 = 3%），服务端索引引擎一次查完，**不是**逐票 eval、也不需要先、拉全市场再本地过滤。返回统一信封，数据在 ``data`` 内——``data.count`` 是、全市场真实命中数，与 ``limit`` 无关（防把 topN 当全市场）。、返回统一信封：``data.count`` 是全市场真实命中数（与 limit 无关，防把 topN、当全市场）、``data.rows`` 为 DataFrame（列=symbol/name+$码原文）。、口径与成本：索引为**日频 EOD**（盘中不刷新）；返回列与 indicator/macro、同一台账换算管线（登记码默认换算到基础单位）。``$IS_ST``/``$IS_SUSPEND``、仅 A 股索引有列，港美请改用其它条件。成本 = 1 次请求，EC 随 where/order、引用列的物化成本变化（实测 70~4.8 万，不计标的数），远低于全市场逐票、eval（≈45.6 万且按标的数放大）。、组合接口（宿主 INDEX_QUERY_SPEC）。SDK 调用：`cli.screener.query(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -2798,7 +2798,7 @@
                   },
                   "idx": {
                     "type": "string",
-                    "description": "服务端索引键（高级；默认不传 = 当前市场最新查询索引）"
+                    "description": "高级选项，**通常不要传**（同宽度接口：idx 是引擎内部cache_key 形如 idx_1_xxx，勿写 aStock/cnall/index.hs300）；缺省 = 当前市场最新查询索引"
                   }
                 },
                 "required": [
@@ -6473,7 +6473,7 @@
       "post": {
         "operationId": "index_keys",
         "summary": "可用指数键列表（``members``/``weights``/``valuation`` 的 key 取值域）。",
-        "description": "先校验后取数的场景：``key`` 勿臆造（传入未注册键上游会拒绝，SDK 以、``ServerError`` 透出）。本方法返回服务端全部注册键；只要「有名录支撑、、可整体法估值/可算分位」的键用 ``universe_keys()``（宽基/申万一级/、红利分组返回）。、底层目录函数 `indices.keys`。SDK 调用：`cli.index.keys(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "先校验后取数的场景：``key`` 勿臆造（传入未注册键上游会拒绝，SDK 以、``ServerError`` 透出）。本方法返回**指数实体键**（``index.hs300`` 这类，、broad + dividend + hk 三组并集），逐个可直接传给 ``members``/``weights``/、``valuation``；按组细分用 ``universe_keys()``。、注意：不含 ``industry.*``（行业成分走 ``stocks.industry_members``）；、也**不是**查询索引 cache_key——那是引擎内部键（``idx_1_xxx``），、只出现在宽度/选股接口的 ``idx`` 参数上，两者不可混用。、底层目录函数 `indices.keys`。SDK 调用：`cli.index.keys(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -8777,7 +8777,7 @@
       "post": {
         "operationId": "futures_contracts",
         "summary": "期货合约主档（六所普通合约，含已退市；历史合约基线 10 年）。",
-        "description": "返回 2016-12-19..2026-12-18 生命周期相交的 7,822 个国内期货合约的 16 个、源字段。可按精确合约代码、交易所、有效日期查询；``active_on`` 按、``list_date <= active_on <= delist_date`` 口径，此时忽略、``include_delisted``。日期统一 ``YYYY-MM-DD``，``d_month`` 保留、``YYYYMM``；``multiplier``/``d_mode_desc``/``last_ddate`` 源为空保留、null，不补 0。仅合约主档，不含行情、主力连续、换月映射或期权。、:returns: DataFrame/行表 · 16 字段（按 exchange/list_date/contract_code 升序；、空结果保留完整 16 列；默认输出 DataFrame.attrs['truncated'] 指示本次、结果是否达到 limit，可能还有下一页）、底层目录函数 `futures.contracts`。SDK 调用：`cli.futures.contracts(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "返回 2016-12-19..2026-12-18 生命周期相交的 7,822 个国内期货合约的 16 个、源字段。可按精确合约代码、交易所、有效日期查询；``active_on`` 按、``list_date <= active_on <= delist_date`` 口径，此时忽略、``include_delisted``。日期统一 ``YYYY-MM-DD``，``d_month`` 保留、``YYYYMM``；``multiplier``/``d_mode_desc``/``last_ddate`` 源为空保留、null，不补 0。仅合约主档，不含行情、主力连续、换月映射或期权。、:returns: DataFrame/行表 · 16 字段（按 contract_code 升序；空结果保留完整、16 列；默认输出 DataFrame.attrs['truncated'] 指示本次结果是否达到、limit，可能还有下一页）。排序固定为单键 contract_code 升序（store.find、只支持单键 sort）；按交易所浏览请传 exchange 过滤，按上市日排序请对返回行、自行排序、底层目录函数 `futures.contracts`。SDK 调用：`cli.futures.contracts(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],

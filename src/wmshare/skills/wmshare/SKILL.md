@@ -220,7 +220,11 @@ print(cli.dividend.window_stats("600519", "3y"))   # {'dps': ..., 'total': ..., 
   分红 `history` 明细里最新记录的 net_profit/payout_ratio 列可能回填滞后为 0，
   只影响展示、不影响筛选与窗口统计（筛选走 TTM 派息指标）。判读用
   `cli.dividend.yield_ttm(sym)` 与 `cli.indicator.get(sym, "$BONUS_TTM_RATE_LAST")`。
-- **宽度接口的 `idx` 不要传臆造键**：不传 = 服务端自动解析 A 股最新查询索引。
+- **宽度/选股接口的 `idx` 不要传臆造键**：不传 = 服务端自动解析当前市场最新查询索引。
+  `idx` 是引擎内部索引快照的 cache_key（形如 `idx_1_5ce52254dd998cc4`，服务端按需生成），
+  **不是**指数代码、也不是市场名——`aStock` / `cnall` / `index.cnall` / `index.hs300`
+  全都不存在（服务端报 `not in this process runtime map`）。换市场用 `Client(market="hk")`。
+  SDK 已在本地拦下非 cache_key 形态的 `idx`（`UsageError`，零 EC 零重试）。
 - **空结果 ≠ 市场为空**：先核对 symbol 与窗口再下结论。
 - 门面默认 DataFrame（pandas 为硬依赖）；`_df` 参数已移除，`_raw=True` 取原始行。
 - ETF 用 6 位码直接查（如 `510300`）；`cli.kline.is_etf(sym)` 可判断。

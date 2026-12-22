@@ -1725,7 +1725,7 @@ class FuturesNS(_Ns):
 :param limit: 本次返回行数，默认 500（受 Client.max_limit 约束，调大后可传至 10000 一次取全量 7,822 条）
 :param offset: 跳过前 N 行（>=0）；结果行数达到 limit 时可能被截断，请调整 offset 翻页
 
-:returns: ARR · 合约主档行（16 字段；按 exchange/list_date/contract_code 升序；空结果保留 16 字段 schema）
+:returns: ARR · 合约主档行（16 字段；按 contract_code 升序；空结果保留 16 字段 schema）
         """
         kw: dict[str, Any] = {}
         if contract_code is not None:
@@ -2712,7 +2712,7 @@ class KlineNS(_Ns):
     def index_breadth_summary(self, idx: Any, _raw: bool = False) -> KlineIndex_breadth_summaryRow | dict[str, Any]:
         """全市场涨跌全景
 
-:param idx: 服务端索引键（动态解析、无稳定字面量；推荐经 cli.screener 门面免传）
+:param idx: 查询索引 cache_key（形如 idx_1_xxx，由服务端生成、无稳定字面量；勿手写短名如 aStock/cnall/index.hs300，均在服务端报 no meta。缺省解析走 LatestIndexKey()，推荐经 cli.screener 门面免传）
 
 :returns: MAP · 涨跌统计
         """
@@ -2721,6 +2721,7 @@ class KlineNS(_Ns):
     def index_top_movers(self, idx: Any, limit: int | None = None, desc: bool | None = None, _raw: bool = False) -> Any:
         """涨跌榜
 
+:param idx: 查询索引 cache_key（同上：服务端生成，勿手写短名）
 :param desc: true=涨幅榜
 
 :returns: ARR · 行

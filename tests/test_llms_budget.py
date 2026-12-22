@@ -34,7 +34,7 @@ def test_full_text_has_brief_and_respects_budget():
 def test_indicators_full_text_is_not_inlined():
     mod = _load()
     assert "docs/INDICATORS.md" not in mod.FULL_PARTS
-    assert mod.FULL_SIZE_BUDGET < 825_000  # 见 tools/gen_llms.py 同步注释  # 内联 226 KB 会直接击穿（硬顶随预算提额同步：…4.29.0 融资三面+重大事件 775K；4.43.0 fund 域三面+survey 明细两面 780K；D-2 锚点批 778K；审计 2c 守护扩面 19 函数合同行 800K；合并后 810K；12-18 清欠批 812K；12-18 港美指数估值暴露批 814K；12-18 宏观口径声明批 818K；12-19 intl.filing_doc 收编 820K；12-21 futures.contracts 824K）
+    assert mod.FULL_SIZE_BUDGET < 834_000  # 见 tools/gen_llms.py 同步注释  # 内联 226 KB 会直接击穿（硬顶随预算提额同步：…4.29.0 融资三面+重大事件 775K；4.43.0 fund 域三面+survey 明细两面 780K；D-2 锚点批 778K；审计 2c 守护扩面 19 函数合同行 800K；合并后 810K；12-18 清欠批 812K；12-18 港美指数估值暴露批 814K；12-18 宏观口径声明批 818K；12-19 intl.filing_doc 收编 820K；12-21 futures.contracts 824K；12-22 idx 语义批 833K）
     content = mod.build_llms_full_txt()
     assert "## 4. 股票指标码" not in content  # INDICATORS 全文的独有 H2
 

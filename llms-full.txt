@@ -702,7 +702,11 @@ print(cli.dividend.window_stats("600519", "3y"))   # {'dps': ..., 'total': ..., 
   分红 `history` 明细里最新记录的 net_profit/payout_ratio 列可能回填滞后为 0，
   只影响展示、不影响筛选与窗口统计（筛选走 TTM 派息指标）。判读用
   `cli.dividend.yield_ttm(sym)` 与 `cli.indicator.get(sym, "$BONUS_TTM_RATE_LAST")`。
-- **宽度接口的 `idx` 不要传臆造键**：不传 = 服务端自动解析 A 股最新查询索引。
+- **宽度/选股接口的 `idx` 不要传臆造键**：不传 = 服务端自动解析当前市场最新查询索引。
+  `idx` 是引擎内部索引快照的 cache_key（形如 `idx_1_5ce52254dd998cc4`，服务端按需生成），
+  **不是**指数代码、也不是市场名——`aStock` / `cnall` / `index.cnall` / `index.hs300`
+  全都不存在（服务端报 `not in this process runtime map`）。换市场用 `Client(market="hk")`。
+  SDK 已在本地拦下非 cache_key 形态的 `idx`（`UsageError`，零 EC 零重试）。
 - **空结果 ≠ 市场为空**：先核对 symbol 与窗口再下结论。
 - 门面默认 DataFrame（pandas 为硬依赖）；`_df` 参数已移除，`_raw=True` 取原始行。
 - ETF 用 6 位码直接查（如 `510300`）；`cli.kline.is_etf(sym)` 可判断。
@@ -907,12 +911,15 @@ https://open.winmale.com/benefits 与 https://open.winmale.com/docs?key=rate-lim
 | 看公司在行业里的位置 | `$CUR_IND_ROE_PCT_LAST`（行业内 ROE 分位，1=行业最高） | 拉全行业成分→逐票取 ROE→排序 |
 | 筛高股息且派息可持续 | `cli.dividend.screen_quality(sym)` | 自写股息/派息率质量模型 |
 | 全市场按任意指标组合选股 | `cli.screener.query("$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15")` | 先批量拉全市场→本地过滤（还容易漏样本） |
+| 按票清单圈定范围 | `cli.screener.query('IN($SYMBOL, ["600519"]) && $ROE_TTM_LAST > 0.15')`（成员用 `IN($码,[清单])`，非 `in` 中缀） | 免逐票 eval |
+| 港股/美股选股 | `Client(market="hk").screener.query("$ROE_TTM_LAST > 0.15")`（换市场用 `market=` 不是 `idx=`；美股缺 NPTS 家族改用 NP 家族，跨市场命中数不可比） | 逐票批量再本地筛 |
 | 收息排行与单票诊断 | `cli.dividend.rating(top_n=20)` / `cli.dividend.diagnose(["600900"])` | 拉全市场分红史→自建评分模型→排序 |
 | ETF 一页看清（净值/溢价/份额/持仓） | `cli.etf.card(sym)` | 行情+基金档案+持仓九路数据自己拼 |
 | 回测这只票的均线买卖点 | `cli.backtest.run("600519", fast=5, slow=20)` | 拉 K 线→自己写撮合/费用→算净值回撤 |
 | 回测 PE/PB 估值买卖点 | `cli.backtest.run("600519", rule="pe", buy=20, sell=40)` | 拉估值序列→自己判买卖→算净值（估值序列平台最多 3 年） |
 | 站上 20 日线了吗 | `cli.screener.screen_above_ma20(sym)` | 拉 K 线→算均线→比较 |
 | 全市场今天涨跌如何 | `cli.screener.index_breadth_summary()` | 全市场扫描→聚合统计 |
+| 换个市场/指数范围看涨跌 | `Client(market="hk")` 后同样调 `index_breadth_summary()`；**不要给 `idx` 传市场名或指数码** | 手写 `idx="aStock"` / `idx="index.hs300"`（会 500，见 §9.2） |
 | 看最新十大股东 | `cli.equity.query_holder10(sym)` | 翻定期报告→抄股东名单 |
 | 质押比例高不高 | `cli.equity.query_pledge_summary(sym)` | 翻质押公告→逐笔累加 |
 | 下半年解禁压力大吗 | `cli.equity.query_release(sym)` | 翻解禁公告→手工排期 |
@@ -1084,6 +1091,13 @@ cli.screener.index_top_movers(limit=10)     # 涨幅榜（desc=False 跌幅榜�
 # 公司档案
 cli.info.profile("600519")
 ```
+
+> **`idx` 参数别手写**。宽度四件套（`index_breadth_summary` / `index_breadth_bins` /
+> `index_breadth_bin_industries` / `index_top_movers`）与 `screener.query` 都有 `idx`，
+> 但它是**引擎内部索引快照的 cache_key**（形如 `idx_1_5ce52254dd998cc4`，由服务端
+> 按需生成），不是指数代码、也不是市场名——`aStock` / `cnall` / `index.cnall` /
+> `index.hs300` 全都不存在，写了会在服务端报 `no meta`。**不传就对了**：门面自动
+> 解析当前市场最新索引。要换市场请用 `Client(market="hk")`，不要拿 `idx` 当范围开关。
 
 ### 3.1 单股回测：买卖点 → 成交明细
 
@@ -1608,6 +1622,7 @@ poller.start()               # 或切后台：daemon 线程定时轮询；退出
 | 拉十年 K 线报 LimitError | 区间超 5 年上限 | 分段拉取或缩窗口 |
 | ETF 查不到 | 用了场内全称 | 6 位码直查（`510300`），`kline.is_etf()` 可判 |
 | 空结果 | symbol 拼错 / 窗口无数据 / 该票无此类事件 | 先 `cat.symbols_search` 核对代码再下结论 |
+| 报 `index_not_found` / 500「not in this process runtime map」 | 给 `idx` 手写了索引名（`aStock`/`cnall`/`index.hs300` 等），服务端查不到该 cache_key | 删掉 `idx` 参数即用当前市场最新索引；换市场用 `Client(market=...)`。SDK ≥4.51.1 已在本地拦下这类值，不再打到服务端 |
 
 ## 10. 配额与性能实测
 
@@ -7390,7 +7405,7 @@ cli.screener.screen_volume_spike("600519", min_ratio=1.5)
 | `limit` | integer | 否 | `50` | 返回行数，默认 50；传 0 = 只取 count；受 Client(max_limit=...) 与单次 10000 行硬上限钳制 |
 | `offset` | integer | 否 | `0` | 跳过前 N 条（配合 order 分页） |
 | `fields` | array | 否 | `None` | 额外返回列（$码 列表）；传了就用它替代默认列集合 |
-| `idx` | string | 否 | `None` | 服务端索引键（高级；默认不传 = 当前市场最新查询索引） |
+| `idx` | string | 否 | `None` | 高级选项，**通常不要传**（同宽度接口：idx 是引擎内部cache_key 形如 idx_1_xxx，勿写 aStock/cnall/index.hs300）；缺省 = 当前市场最新查询索引 |
 
 **输出字段**
 
@@ -8519,11 +8534,19 @@ cli.toplist.seats_by_symbol("000530", limit=10, begin="2026-01-01", end="2026-03
 
 全市场涨跌全景（上涨/下跌/平盘家数、占比与涨跌幅中位数；占比=小数）。
 
+**适用场景**
+
+- 全市场今天涨跌如何（涨跌平家数与占比）
+- 市场情绪温度（涨跌幅中位数）
+- 与分桶/涨跌榜一起做当日盘面概览
+
+**边界**：服务端预计算索引聚合直出、免本地扫描，日频 EOD；*_pct 与 median_pct 均为小数（0.803=80.3%）。idx 是引擎内部 cache_key（形如 idx_1_xxx），**不要手写**——不传即自动解析当前市场最新索引；aStock/cnall/index.hs300 等短名均不存在，客户端会直接拦下。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `idx` | string | 否 | `None` | 服务端索引键（高级；默认不传 = A 股最新查询索引） |
+| `idx` | string | 否 | `None` | 高级选项，**通常不要传**。它是引擎内部索引快照的cache_key（形如 idx_1_5ce52254dd998cc4，服务端按需生成），不是指数代码/市场名——aStock、cnall、index.cnall、index.hs300都会在服务端 500。缺省（不传）= 自动解析当前市场最新索引。 |
 
 **输出字段**
 
@@ -8550,11 +8573,19 @@ cli.screener.index_breadth_summary()
 
 涨跌幅 9 档分桶（DataFrame：label/count/pct_of_total 小数）。
 
+**适用场景**
+
+- 涨跌幅 9 档分布（看涨跌结构而非只看家数）
+- 涨停/大跌档位家数速览
+- 与全景 summary 对账（分桶合计=参与统计家数）
+
+**边界**：9 档固定分桶（涨停 / +5~10% / +3~5% / 0~3% / 平盘 / -3~0% / -5~-3% / -10~-5% / 跌停），label 已剥服务端排序前缀；pct_of_total 为百分数（52.3=52.3%）、非小数，与 summary 的 *_pct 口径不同。idx 同 summary：不传即默认，勿手写短名。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `idx` | string | 否 | `None` | 服务端索引键（高级；默认不传 = A 股最新查询索引） |
+| `idx` | string | 否 | `None` | 高级选项，**通常不要传**。它是引擎内部索引快照的cache_key（形如 idx_1_5ce52254dd998cc4，服务端按需生成），不是指数代码/市场名——aStock、cnall、index.cnall、index.hs300都会在服务端 500。缺省（不传）= 自动解析当前市场最新索引。 |
 
 **输出**：ARR · 行 label:str（档位） count:int pct_of_total:float（百分数，52.3=52.3%）
 
@@ -8570,11 +8601,19 @@ cli.screener.index_breadth_bins()
 
 涨跌幅分桶 × 一级行业分布（DataFrame：bin/industry/count；bin 同样剥前缀）。
 
+**适用场景**
+
+- 哪个行业在涨/在跌（分桶 × 一级行业）
+- 涨跌结构归因到行业
+- 板块轮动当日的粗粒度切片
+
+**边界**：分桶 × 申万一级行业双键聚合（bin/industry/count）；同一桶跨多行业出多行，不是每桶一行。idx 同 summary：不传即默认，勿手写短名。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `idx` | string | 否 | `None` | 服务端索引键（高级；默认不传 = A 股最新查询索引） |
+| `idx` | string | 否 | `None` | 高级选项，**通常不要传**。它是引擎内部索引快照的cache_key（形如 idx_1_5ce52254dd998cc4，服务端按需生成），不是指数代码/市场名——aStock、cnall、index.cnall、index.hs300都会在服务端 500。缺省（不传）= 自动解析当前市场最新索引。 |
 
 **输出**：ARR · 行 bin:str（档位） industry:str（行业代码，如 industry.S77） count:int
 
@@ -8590,13 +8629,21 @@ cli.screener.index_breadth_bin_industries()
 
 涨跌榜（按当日涨跌幅排序，行含 symbol/name/percent；percent 为小数）。
 
+**适用场景**
+
+- 今日涨幅榜 / 跌幅榜
+- 领涨领跌个股速览
+- 与全景/分桶一起做盘面复盘
+
+**边界**：按当日涨跌幅排序取前 N（desc=False 为跌幅榜）；percent 为小数；limit 受 Client(max_limit) 与 1 万行硬上限钳制；只含当日有成交的标的（停牌不参与排序）。idx 同 summary：不传即默认，勿手写短名。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `limit` | integer | 否 | `20` | 条数，默认 20；受 Client(max_limit=...) 与单次 10000 行硬上限钳制 |
 | `desc` | boolean | 否 | `True` | true=涨幅榜（默认）；false=跌幅榜 |
-| `idx` | string | 否 | `None` | 服务端索引键（高级；默认不传 = A 股最新查询索引） |
+| `idx` | string | 否 | `None` | 高级选项，**通常不要传**。它是引擎内部索引快照的cache_key（形如 idx_1_5ce52254dd998cc4，服务端按需生成），不是指数代码/市场名——aStock、cnall、index.cnall、index.hs300都会在服务端 500。缺省（不传）= 自动解析当前市场最新索引。 |
 
 **输出字段**
 
@@ -10451,7 +10498,7 @@ cli.text.biz_review("600519", limit=10)
 - members/weights/valuation 的 key 取值域
 - 指数键下拉枚举
 
-**边界**：键可见性按会话市场（冲突 cn 胜出）；未注册键上游 500（SDK 以 ServerError 透出，不降级空表）。
+**边界**：返回指数**实体键**（index.*；broad+dividend+hk 并集，逐个可直接作 members/weights/valuation 的 key）；不含 industry.* 分组（行业成分走 industry_members）。2026-12-22 修正：此前误返回引擎查询索引 cache_key（idx_1_xxx），与本函数承诺的实体键不是一回事；要引擎 cache_key 的运维场景走 ops.index_list。键可见性按会话市场（冲突 cn 胜出）；未注册键上游 500（SDK 以 ServerError 透出，不降级空表）。
 
 **输入参数**：无。
 
@@ -13302,8 +13349,9 @@ cli.futures.contracts(limit=10)
 
 - 2026-12-21 基线：7,822 个唯一 contract_code；六所 CFFEX 565 / CZCE 2,127 / DCE 2,299 / GFEX 159 / INE 494 / SHFE 2,178；字段来自历史基线 16/16 输出（trade_time_desc 已补齐）
 - 源空值保留 null：multiplier 7,230、d_mode_desc 79、last_ddate 79；不能把空值补 0 或 1。日期从上游 YYYYMMDD 规范为 ISO，d_month 保留 YYYYMM。
-- limit 默认 500、单次上限 10000；默认受 Client.max_limit=500 约束，调大 Client(max_limit=...) 后可用 10000 一次取全量。行数达到 limit 时可能截断，可用 offset 翻页；排序按 exchange/list_date/contract_code 稳定。空查询仍应返回 16 列。
+- limit 默认 500、单次上限 10000；默认受 Client.max_limit=500 约束，调大 Client(max_limit=...) 后可用 10000 一次取全量。行数达到 limit 时可能截断，可用 offset 翻页；排序固定按 contract_code 升序（唯一键，offset 翻页稳定）。空查询仍应返回 16 列。
 - 纯 V2 物理读面（datastore.mkt_futures_contract，ts=0、period={}）；旧 V1 cn.futures_basic 不是本接口的数据源。
+- 排序只支持单键（store.find 的 sort 仅接受单键 MAP，多键会被内核拒）；因此排序键为唯一键 contract_code 升序，而非 exchange/list_date/contract_code 多字段排序。按交易所浏览请传 exchange 过滤；要按上市日/交易所排序请在调用方对返回行自行排序（limit≤500 时行数可控）。
 
 **相关接口**：`cli.futures.get` · `cli.futures.snapshot` · `cli.futures.bars`
 

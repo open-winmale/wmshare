@@ -171,12 +171,15 @@ https://open.winmale.com/benefits 与 https://open.winmale.com/docs?key=rate-lim
 | 看公司在行业里的位置 | `$CUR_IND_ROE_PCT_LAST`（行业内 ROE 分位，1=行业最高） | 拉全行业成分→逐票取 ROE→排序 |
 | 筛高股息且派息可持续 | `cli.dividend.screen_quality(sym)` | 自写股息/派息率质量模型 |
 | 全市场按任意指标组合选股 | `cli.screener.query("$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15")` | 先批量拉全市场→本地过滤（还容易漏样本） |
+| 按票清单圈定范围 | `cli.screener.query('IN($SYMBOL, ["600519"]) && $ROE_TTM_LAST > 0.15')`（成员用 `IN($码,[清单])`，非 `in` 中缀） | 免逐票 eval |
+| 港股/美股选股 | `Client(market="hk").screener.query("$ROE_TTM_LAST > 0.15")`（换市场用 `market=` 不是 `idx=`；美股缺 NPTS 家族改用 NP 家族，跨市场命中数不可比） | 逐票批量再本地筛 |
 | 收息排行与单票诊断 | `cli.dividend.rating(top_n=20)` / `cli.dividend.diagnose(["600900"])` | 拉全市场分红史→自建评分模型→排序 |
 | ETF 一页看清（净值/溢价/份额/持仓） | `cli.etf.card(sym)` | 行情+基金档案+持仓九路数据自己拼 |
 | 回测这只票的均线买卖点 | `cli.backtest.run("600519", fast=5, slow=20)` | 拉 K 线→自己写撮合/费用→算净值回撤 |
 | 回测 PE/PB 估值买卖点 | `cli.backtest.run("600519", rule="pe", buy=20, sell=40)` | 拉估值序列→自己判买卖→算净值（估值序列平台最多 3 年） |
 | 站上 20 日线了吗 | `cli.screener.screen_above_ma20(sym)` | 拉 K 线→算均线→比较 |
 | 全市场今天涨跌如何 | `cli.screener.index_breadth_summary()` | 全市场扫描→聚合统计 |
+| 换个市场/指数范围看涨跌 | `Client(market="hk")` 后同样调 `index_breadth_summary()`；**不要给 `idx` 传市场名或指数码** | 手写 `idx="aStock"` / `idx="index.hs300"`（会 500，见 §9.2） |
 | 看最新十大股东 | `cli.equity.query_holder10(sym)` | 翻定期报告→抄股东名单 |
 | 质押比例高不高 | `cli.equity.query_pledge_summary(sym)` | 翻质押公告→逐笔累加 |
 | 下半年解禁压力大吗 | `cli.equity.query_release(sym)` | 翻解禁公告→手工排期 |
@@ -348,6 +351,13 @@ cli.screener.index_top_movers(limit=10)     # 涨幅榜（desc=False 跌幅榜�
 # 公司档案
 cli.info.profile("600519")
 ```
+
+> **`idx` 参数别手写**。宽度四件套（`index_breadth_summary` / `index_breadth_bins` /
+> `index_breadth_bin_industries` / `index_top_movers`）与 `screener.query` 都有 `idx`，
+> 但它是**引擎内部索引快照的 cache_key**（形如 `idx_1_5ce52254dd998cc4`，由服务端
+> 按需生成），不是指数代码、也不是市场名——`aStock` / `cnall` / `index.cnall` /
+> `index.hs300` 全都不存在，写了会在服务端报 `no meta`。**不传就对了**：门面自动
+> 解析当前市场最新索引。要换市场请用 `Client(market="hk")`，不要拿 `idx` 当范围开关。
 
 ### 3.1 单股回测：买卖点 → 成交明细
 
@@ -872,6 +882,7 @@ poller.start()               # 或切后台：daemon 线程定时轮询；退出
 | 拉十年 K 线报 LimitError | 区间超 5 年上限 | 分段拉取或缩窗口 |
 | ETF 查不到 | 用了场内全称 | 6 位码直查（`510300`），`kline.is_etf()` 可判 |
 | 空结果 | symbol 拼错 / 窗口无数据 / 该票无此类事件 | 先 `cat.symbols_search` 核对代码再下结论 |
+| 报 `index_not_found` / 500「not in this process runtime map」 | 给 `idx` 手写了索引名（`aStock`/`cnall`/`index.hs300` 等），服务端查不到该 cache_key | 删掉 `idx` 参数即用当前市场最新索引；换市场用 `Client(market=...)`。SDK ≥4.51.1 已在本地拦下这类值，不再打到服务端 |
 
 ## 10. 配额与性能实测
 

@@ -703,6 +703,30 @@ class Client:
         code, _ = self._error_detail(resp)
         return code if code in TERMINAL_429_CODES else ""
 
+    def _terminal_5xx(self, resp: requests.Response) -> bool:
+        """5xx 响应体是「确定性参数错」时返回 True（重试必然同样失败）。
+
+        上游网关把引擎的索引缺键错误映射成 500 + 原文（winmale
+        apperrors/map.go 的 default 分支），这类错误与请求体强相关：同样的
+        请求重发只会再错一次。识别后立即终止，交由 _raise_http_error 给
+        可执行指引。
+        """
+        if resp.status_code < 500:
+            return False
+        _, detail = self._error_detail(resp)
+        return self._is_index_miss_detail(detail)
+
+    @staticmethod
+    def _is_index_miss_detail(detail: str) -> bool:
+        """错误详情是否属于「查询索引 cache_key 不存在」（确定性参数错）。
+
+        与 ``wmshare.api._INDEX_MISS_ERROR_MARKERS`` 同一组子串；两处都要改
+        （client 不能 import api，后者依赖 client，避免循环导入）。
+        """
+        lowered = (detail or "").lower()
+        return ("not in this process runtime map" in lowered
+                or 'no meta at "idx:' in lowered)
+
     def _retry_after(self, resp: requests.Response | None) -> float | None:
         if resp is None or not hasattr(resp, "headers"):
             return None
@@ -764,6 +788,11 @@ class Client:
                 if self._terminal_429_code(resp):
                     # 终态 429（配额耗尽 / 免注册单 IP 限流 / 池分片停用）：重试只会
                     # 再被拒一次，立即终止本次调用。
+                    break
+                if self._terminal_5xx(resp):
+                    # 500 里的「确定性参数错」（上游把引擎缺键等映射成 500 + 原文）：
+                    # 请求体不变结果必然不变，重试纯烧时间（实测 idx 写错时 3 请求
+                    # 1.75s），且「稍后重试」的文案会把人引向错误方向。
                     break
                 self._sleep_for_retry(i, resp)
                 continue
@@ -853,6 +882,18 @@ class Client:
                 f"{APPID_GUIDANCE}",
                 code=code or "denied", status=status)
         if status >= 500:
+            if self._is_index_miss_detail(detail):
+                # 网关把引擎缺键映射成 500：本质是参数错，不下「稍后重试」的
+                # 误导性结论，改给可执行指引（原文含 Redis/MIDX 等内部细节，
+                # 也不再回显，避免把实现暴露给用户）。
+                raise ServerError(
+                    f"索引查找失败（{label}）：服务端找不到该查询索引"
+                    f"（请求里的 idx / INDEX_* 第一个参数指向的 cache_key 不存在）。"
+                    f"请检查是否手写了 idx——宽度接口与 screener.query 不传 idx 即"
+                    f"自动用当前市场最新索引；确需指定须取服务端 INDEX_KEYS() 的返回值，"
+                    f"勿用 aStock / cnall / index.hs300 这类名字。"
+                    f"{suffix}",
+                    code="index_not_found", status=status)
             raise ServerError(
                 f"服务端错误（HTTP {status}）{suffix}。已自动重试仍失败，请稍后重试；"
                 "若持续出现请携带时间与请求名到项目 issues 反馈。",

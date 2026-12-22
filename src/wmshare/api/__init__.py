@@ -67,7 +67,43 @@ _BIN_PREFIX = re.compile(r"^[a-z]_")
 
 # 选股条件里的指标码（$ 开头）与 Python 式布尔词（XS 只认 && / || / !）
 _METRIC_CODE = re.compile(r"\$[A-Za-z_][A-Za-z0-9_]*")
-_PY_BOOL_RE = re.compile(r"(?<![A-Za-z0-9_])(and|or|not)(?![A-Za-z0-9_])")
+# (?i) 大小写都拦；lookbehind 排除 $码（$AND/$OR 是合法码名位形）。
+_PY_BOOL_RE = re.compile(r"(?i)(?<![A-Za-z0-9_$.])(and|or|not)(?![A-Za-z0-9_])")
+# XS 字符串只有双引号/反引号（单引号是 rune），剥掉后再做关键词检查，防内容误伤
+_XS_STR_LIT = re.compile(r'"(?:\\.|[^"\\])*"|`[^`]*`')
+# SQL/Python 的 in 中缀（XS 成员判断只认 IN(...) 函数形态；in 仅 for-in 上下文合法，
+# 服务端会报 expected ';'）；IN( 前瞻放行合法函数调用
+_XS_INFIX_IN_RE = re.compile(r"(?i)(?<![A-Za-z0-9_$.])in(?![A-Za-z0-9_$])(?!\s*\()")
+
+# 查询索引 cache_key 形态：idx_<midx>_<sha1 前 8+ 字节>（kernel indexCacheKeyOf
+# 生成，无稳定字面量）。宽度/选股接口的 ``idx`` 只认这一族，或 None（走服务端
+# LatestIndexKey）。2026-12-22 live 取证：aStock / cnall / index.cnall /
+# index.hs300 全部 500「not in this process runtime map」——用户按文档里的
+# 「索引键」想象出一堆短名，故客户端白名单化提前拦下（零 EC、零重试）。
+_INDEX_CACHE_KEY_RE = re.compile(r"idx_\d+_[0-9a-f]{8,}")
+
+
+def _check_idx(idx: Any) -> str | None:
+    """校验门面 ``idx`` 参数；返回规范化后的键（None=不传）。
+
+    只放行引擎生成的 ``idx_<n>_<hex>`` cache_key。这是**白名单**而非黑名单：
+    所有「看起来像索引名」的字面量（``aStock`` / ``cnall`` / ``index.cnall`` /
+    ``index.hs300``）实测都会 500，没有一个可用，所以一律拦下并指路默认路径。
+    """
+    if idx is None:
+        return None
+    text = str(idx).strip()
+    if not text:
+        return None
+    if _INDEX_CACHE_KEY_RE.fullmatch(text):
+        return text
+    raise UsageError(
+        f"idx={idx!r} 不是可用的查询索引键。idx 是引擎内部索引快照的 cache_key"
+        "（形如 idx_1_5ce52254dd998cc4，由服务端按需生成），不是指数代码、"
+        "也不是市场名——aStock / cnall / index.cnall / index.hs300 全都不存在。"
+        "直接不传 idx 即可：门面会自己解析当前市场最新索引（推荐）；"
+        "确需指定索引须先取服务端枚举值（XS: INDEX_KEYS()），不要手写。",
+        code="params")
 
 
 def _strip_bin_prefixes(rows: Any, key: str) -> Any:
@@ -1794,9 +1830,13 @@ class IndexApi(_Api):
         """可用指数键列表（``members``/``weights``/``valuation`` 的 key 取值域）。
 
         先校验后取数的场景：``key`` 勿臆造（传入未注册键上游会拒绝，SDK 以
-        ``ServerError`` 透出）。本方法返回服务端全部注册键；只要「有名录支撑、
-        可整体法估值/可算分位」的键用 ``universe_keys()``（宽基/申万一级/
-        红利分组返回）。
+        ``ServerError`` 透出）。本方法返回**指数实体键**（``index.hs300`` 这类，
+        broad + dividend + hk 三组并集），逐个可直接传给 ``members``/``weights``/
+        ``valuation``；按组细分用 ``universe_keys()``。
+
+        注意：不含 ``industry.*``（行业成分走 ``stocks.industry_members``）；
+        也**不是**查询索引 cache_key——那是引擎内部键（``idx_1_xxx``），
+        只出现在宽度/选股接口的 ``idx`` 参数上，两者不可混用。
         """
         return _out(self._c.call("indices.keys"))
 
@@ -2398,10 +2438,11 @@ class ScreenerApi(_Api):
     # 2026-12-04 起替换原 _normalize_pct 手写散换算（规范：散换算必须登记）。
     def _breadth(self, fn: str, idx: str | None,
                  label_key: str | None = None) -> Any:
-        if idx is None:
+        key = _check_idx(idx)
+        if key is None:
             rows = self._c.eval_result(f"return {fn}(LatestIndexKey())")
         else:
-            rows = self._c.call(fn, idx=idx)
+            rows = self._c.call(fn, idx=key)
         if label_key is not None:
             rows = _strip_bin_prefixes(rows, label_key)
         return _out(apply_facade_units("screener.breadth", rows))
@@ -2409,7 +2450,10 @@ class ScreenerApi(_Api):
     def index_breadth_summary(self, idx: str | None = None) -> dict:
         """全市场涨跌全景（上涨/下跌/平盘家数、占比与涨跌幅中位数；占比=小数）。
 
-        :param idx: 服务端索引键（高级；默认不传 = A 股最新查询索引）
+        :param idx: 高级选项，**通常不要传**。它是引擎内部索引快照的
+            cache_key（形如 idx_1_5ce52254dd998cc4，服务端按需生成），
+            不是指数代码/市场名——aStock、cnall、index.cnall、index.hs300
+            都会在服务端 500。缺省（不传）= 自动解析当前市场最新索引。
         """
         return self._breadth("kline.index_breadth_summary", idx)
 
@@ -2418,14 +2462,20 @@ class ScreenerApi(_Api):
 
         label 已剥服务端排序前缀（上游 `i_涨停` → `涨停`）。
 
-        :param idx: 服务端索引键（高级；默认不传 = A 股最新查询索引）
+        :param idx: 高级选项，**通常不要传**。它是引擎内部索引快照的
+            cache_key（形如 idx_1_5ce52254dd998cc4，服务端按需生成），
+            不是指数代码/市场名——aStock、cnall、index.cnall、index.hs300
+            都会在服务端 500。缺省（不传）= 自动解析当前市场最新索引。
         """
         return self._breadth("kline.index_breadth_bins", idx, label_key="label")
 
     def index_breadth_bin_industries(self, idx: str | None = None) -> Any:
         """涨跌幅分桶 × 一级行业分布（DataFrame：bin/industry/count；bin 同样剥前缀）。
 
-        :param idx: 服务端索引键（高级；默认不传 = A 股最新查询索引）
+        :param idx: 高级选项，**通常不要传**。它是引擎内部索引快照的
+            cache_key（形如 idx_1_5ce52254dd998cc4，服务端按需生成），
+            不是指数代码/市场名——aStock、cnall、index.cnall、index.hs300
+            都会在服务端 500。缺省（不传）= 自动解析当前市场最新索引。
         """
         return self._breadth("kline.index_breadth_bin_industries", idx,
                              label_key="bin")
@@ -2436,7 +2486,10 @@ class ScreenerApi(_Api):
 
         :param limit: 条数，默认 20；受 Client(max_limit=...) 与单次 10000 行硬上限钳制
         :param desc: true=涨幅榜（默认）；false=跌幅榜
-        :param idx: 服务端索引键（高级；默认不传 = A 股最新查询索引）
+        :param idx: 高级选项，**通常不要传**。它是引擎内部索引快照的
+            cache_key（形如 idx_1_5ce52254dd998cc4，服务端按需生成），
+            不是指数代码/市场名——aStock、cnall、index.cnall、index.hs300
+            都会在服务端 500。缺省（不传）= 自动解析当前市场最新索引。
         """
         cap = min(self._c.max_limit or 10000, 10000)
         if limit > cap:
@@ -2449,7 +2502,8 @@ class ScreenerApi(_Api):
                   f"{'true' if desc else 'false'})")
             rows = self._c.eval_result(xs)
         else:
-            rows = self._c.call("kline.index_top_movers", idx=idx, limit=limit, desc=desc)
+            rows = self._c.call("kline.index_top_movers", idx=_check_idx(idx),
+                                limit=limit, desc=desc)
         return _out(rows)
 
     # ---- 全市场条件选股（服务端索引引擎直出，免逐票 eval）----
@@ -2474,8 +2528,9 @@ class ScreenerApi(_Api):
               idx: str | None = None) -> Any:
         """全市场条件选股：一条表达式扫最新索引，返回命中总数与前 N 行。
 
-        ``where`` 是 XS 布尔表达式（与/或用 ``&&`` / ``||``、非用 ``!``；比率一律
-        小数，0.03 = 3%），服务端索引引擎一次查完，**不是**逐票 eval、也不需要先
+        ``where`` 是 XS 布尔表达式（与/或用 ``&&`` / ``||``、非用 ``!``；成员判断用
+        ``IN($码, ["600519"])``，不是 SQL/Python 的 ``in`` 中缀；比率一律小数，
+        0.03 = 3%），服务端索引引擎一次查完，**不是**逐票 eval、也不需要先
         拉全市场再本地过滤。返回统一信封，数据在 ``data`` 内——``data.count`` 是
         全市场真实命中数，与 ``limit`` 无关（防把 topN 当全市场）。
 
@@ -2485,7 +2540,9 @@ class ScreenerApi(_Api):
         :param limit: 返回行数，默认 50；传 0 = 只取 count；受 Client(max_limit=...) 与单次 10000 行硬上限钳制
         :param offset: 跳过前 N 条（配合 order 分页）
         :param fields: 额外返回列（$码 列表）；传了就用它替代默认列集合
-        :param idx: 服务端索引键（高级；默认不传 = 当前市场最新查询索引）
+        :param idx: 高级选项，**通常不要传**（同宽度接口：idx 是引擎内部
+            cache_key 形如 idx_1_xxx，勿写 aStock/cnall/index.hs300）；
+            缺省 = 当前市场最新查询索引
 
         返回统一信封：``data.count`` 是全市场真实命中数（与 limit 无关，防把 topN
         当全市场）、``data.rows`` 为 DataFrame（列=symbol/name+$码原文）。
@@ -2500,10 +2557,16 @@ class ScreenerApi(_Api):
             raise UsageError(
                 "where 不能为空；示例：cli.screener.query(\"$ROE_TTM_LAST > 0.15\")",
                 code="params")
-        if _PY_BOOL_RE.search(text):
+        if _PY_BOOL_RE.search(_XS_STR_LIT.sub(" ", text)):
             raise UsageError(
                 "where 是 XS 表达式：与/或用 && / ||、非用 !（不是 Python 的 "
-                f"and/or/not）：{where!r}", code="params")
+                f"and/or/not，大小写都不行）：{where!r}", code="params")
+        if _XS_INFIX_IN_RE.search(_XS_STR_LIT.sub(" ", text)):
+            raise UsageError(
+                "where 不支持 SQL/Python 的 in 中缀写法（服务端会报 expected ';' "
+                "语法错）；成员判断用 IN 函数：IN($SYMBOL, [\"600519\", \"000858\"])，"
+                "或用 || 展开等值（$SYMBOL==\"600519\" || $SYMBOL==\"000858\"）："
+                f"{where!r}", code="params")
         try:
             limit, offset = int(limit), int(offset)
         except (TypeError, ValueError):
@@ -2531,21 +2594,17 @@ class ScreenerApi(_Api):
         self._check_codes(extra)
         projected = extra if extra else ([order_code] if order_code else []) + codes
         labels = list(dict.fromkeys(["$SYMBOL", "$NAME", *projected]))
-        key = "LatestIndexKey()"
-        if idx is not None:
-            if not re.fullmatch(r"[\w.\-]+", str(idx)):
-                raise UsageError(f"idx 只接受索引键（如 index.hs300），收到 {idx!r}",
-                                 code="params")
-            key = f'"{idx}"'
+        idx_key = _check_idx(idx)  # None = 不传/空串，走服务端 LatestIndexKey
+        key = "LatestIndexKey()" if idx_key is None else f'"{idx_key}"'
         cond = json.dumps(text, ensure_ascii=False)
         # 不再显式 INDEX_FIELD_LOAD：INDEX_QUERY_SPEC 对 where/order/fields 引用到的字段
         # 惰性加载（2026-12-08 实测等价：同 count/rows）；FIELD_LOAD 属索引缓存写
         # （state.write.runtime），标准生产沙箱（openapi.preset.enforce_compute_sandbox v6）
         # 一律 403——预编译测试体与 SDK 用户全量踩坑。
         lines = [f"idx := {key}"]
-        if idx is None:
+        if idx_key is None:
             # as_of 取 serving 索引的报价日（真实截面日，不用 TODAY 冒充）；
-            # 自定义 idx 的索引不一定在 MetaCache 可读（实测 index.hs300 会 500），
+            # 显式 idx 的索引不一定在 MetaCache 可读（实测 index.hs300 会 500），
             # 因此只在缺省 LatestIndexKey 路径取，显式 idx 留空。
             lines.append("info := INDEX_INFO(idx)")
             lines.append(
@@ -7592,9 +7651,11 @@ class FuturesApi(_Api):
         :param limit: 行数上限（默认 500；须调大 Client(max_limit) 才可传更高，
             单次上限 10000；10000=一次全量）
         :param offset: 跳过前 N 行（>=0）；达到 limit 时可能被截断，请翻页
-        :returns: DataFrame/行表 · 16 字段（按 exchange/list_date/contract_code 升序；
-            空结果保留完整 16 列；默认输出 DataFrame.attrs['truncated'] 指示本次
-            结果是否达到 limit，可能还有下一页）
+        :returns: DataFrame/行表 · 16 字段（按 contract_code 升序；空结果保留完整
+            16 列；默认输出 DataFrame.attrs['truncated'] 指示本次结果是否达到
+            limit，可能还有下一页）。排序固定为单键 contract_code 升序（store.find
+            只支持单键 sort）；按交易所浏览请传 exchange 过滤，按上市日排序请对返回行
+            自行排序
         """
         rows = self._c.call(
             "futures.contracts", contract_code=contract_code or "",
@@ -9482,6 +9543,57 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             {"name": "data", "type": "object", "cn": "命中结果（count + rows，行键随 where 的 $码）"},
             {"name": "meta", "type": "object", "cn": "查询元数据"},
         ],
+    },
+    # 宽度四件套（2026-12-22 idx 语义批）：站点接口页此前对这四面无场景锚，
+    # 而 idx 恰恰是最容易写错的一处——补 when_to_use/boundary 让在线文档
+    # 与 API.md 同步成文（口径源同 api_pack，不另维护）。
+    ("screener", "index_breadth_summary"): {
+        "when_to_use": [
+            "全市场今天涨跌如何（涨跌平家数与占比）",
+            "市场情绪温度（涨跌幅中位数）",
+            "与分桶/涨跌榜一起做当日盘面概览",
+        ],
+        "boundary": ("服务端预计算索引聚合直出、免本地扫描，日频 EOD；*_pct 与 median_pct 均为小数（0.803=80.3%）。"
+                     "idx 是引擎内部 cache_key（形如 idx_1_xxx），**不要手写**——不传即自动解析当前市场最新索引；"
+                     "aStock/cnall/index.hs300 等短名均不存在，客户端会直接拦下。"),
+        "returns_shape": [
+            {"name": "total", "type": "int", "cn": "参与统计的证券数"},
+            {"name": "up", "type": "int", "cn": "上涨家数"},
+            {"name": "down", "type": "int", "cn": "下跌家数"},
+            {"name": "flat", "type": "int", "cn": "平盘家数"},
+            {"name": "up_pct", "type": "float", "cn": "上涨占比（小数）"},
+            {"name": "down_pct", "type": "float", "cn": "下跌占比（小数）"},
+            {"name": "flat_pct", "type": "float", "cn": "平盘占比（小数）"},
+            {"name": "median_pct", "type": "float", "cn": "全市场涨跌幅中位数（小数）"},
+        ],
+    },
+    ("screener", "index_breadth_bins"): {
+        "when_to_use": [
+            "涨跌幅 9 档分布（看涨跌结构而非只看家数）",
+            "涨停/大跌档位家数速览",
+            "与全景 summary 对账（分桶合计=参与统计家数）",
+        ],
+        "boundary": ("9 档固定分桶（涨停 / +5~10% / +3~5% / 0~3% / 平盘 / -3~0% / -5~-3% / -10~-5% / 跌停），"
+                     "label 已剥服务端排序前缀；pct_of_total 为百分数（52.3=52.3%）、非小数，与 summary 的 *_pct 口径不同。"
+                     "idx 同 summary：不传即默认，勿手写短名。"),
+    },
+    ("screener", "index_breadth_bin_industries"): {
+        "when_to_use": [
+            "哪个行业在涨/在跌（分桶 × 一级行业）",
+            "涨跌结构归因到行业",
+            "板块轮动当日的粗粒度切片",
+        ],
+        "boundary": ("分桶 × 申万一级行业双键聚合（bin/industry/count）；同一桶跨多行业出多行，不是每桶一行。"
+                     "idx 同 summary：不传即默认，勿手写短名。"),
+    },
+    ("screener", "index_top_movers"): {
+        "when_to_use": [
+            "今日涨幅榜 / 跌幅榜",
+            "领涨领跌个股速览",
+            "与全景/分桶一起做盘面复盘",
+        ],
+        "boundary": ("按当日涨跌幅排序取前 N（desc=False 为跌幅榜）；percent 为小数；limit 受 Client(max_limit) 与 1 万行硬上限钳制；"
+                     "只含当日有成交的标的（停牌不参与排序）。idx 同 summary：不传即默认，勿手写短名。"),
     },
     ("stocks", "industries"): {
         "when_to_use": [

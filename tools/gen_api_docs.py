@@ -86,7 +86,7 @@ PARAM_DOCS: dict[str, str] = {
     "top_n": "只取前 N 条",
     "sort_by": "排序字段",
     "years": "最近 N 个报告期",
-    "idx": "宽度索引（None=服务端解析全市场）",
+    "idx": "查询索引 cache_key（引擎内部，形如 idx_1_xxx；勿手写，不传=自动解析）",
     "points": "采样点数",
     "mode": "返回模式（\"latest\"=最新一条 / \"series\"=序列；ETF 九视图共用）",
     "kind": "报告类型（all | annual | semi | quarter）",

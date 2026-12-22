@@ -5247,7 +5247,7 @@ cli.screener.screen_volume_spike("600519", min_ratio=1.5)
 | `limit` | integer | 否 | `50` | 返回行数，默认 50；传 0 = 只取 count；受 Client(max_limit=...) 与单次 10000 行硬上限钳制 |
 | `offset` | integer | 否 | `0` | 跳过前 N 条（配合 order 分页） |
 | `fields` | array | 否 | `None` | 额外返回列（$码 列表）；传了就用它替代默认列集合 |
-| `idx` | string | 否 | `None` | 服务端索引键（高级；默认不传 = 当前市场最新查询索引） |
+| `idx` | string | 否 | `None` | 高级选项，**通常不要传**（同宽度接口：idx 是引擎内部cache_key 形如 idx_1_xxx，勿写 aStock/cnall/index.hs300）；缺省 = 当前市场最新查询索引 |
 
 **输出字段**
 
@@ -6376,11 +6376,19 @@ cli.toplist.seats_by_symbol("000530", limit=10, begin="2026-01-01", end="2026-03
 
 全市场涨跌全景（上涨/下跌/平盘家数、占比与涨跌幅中位数；占比=小数）。
 
+**适用场景**
+
+- 全市场今天涨跌如何（涨跌平家数与占比）
+- 市场情绪温度（涨跌幅中位数）
+- 与分桶/涨跌榜一起做当日盘面概览
+
+**边界**：服务端预计算索引聚合直出、免本地扫描，日频 EOD；*_pct 与 median_pct 均为小数（0.803=80.3%）。idx 是引擎内部 cache_key（形如 idx_1_xxx），**不要手写**——不传即自动解析当前市场最新索引；aStock/cnall/index.hs300 等短名均不存在，客户端会直接拦下。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `idx` | string | 否 | `None` | 服务端索引键（高级；默认不传 = A 股最新查询索引） |
+| `idx` | string | 否 | `None` | 高级选项，**通常不要传**。它是引擎内部索引快照的cache_key（形如 idx_1_5ce52254dd998cc4，服务端按需生成），不是指数代码/市场名——aStock、cnall、index.cnall、index.hs300都会在服务端 500。缺省（不传）= 自动解析当前市场最新索引。 |
 
 **输出字段**
 
@@ -6407,11 +6415,19 @@ cli.screener.index_breadth_summary()
 
 涨跌幅 9 档分桶（DataFrame：label/count/pct_of_total 小数）。
 
+**适用场景**
+
+- 涨跌幅 9 档分布（看涨跌结构而非只看家数）
+- 涨停/大跌档位家数速览
+- 与全景 summary 对账（分桶合计=参与统计家数）
+
+**边界**：9 档固定分桶（涨停 / +5~10% / +3~5% / 0~3% / 平盘 / -3~0% / -5~-3% / -10~-5% / 跌停），label 已剥服务端排序前缀；pct_of_total 为百分数（52.3=52.3%）、非小数，与 summary 的 *_pct 口径不同。idx 同 summary：不传即默认，勿手写短名。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `idx` | string | 否 | `None` | 服务端索引键（高级；默认不传 = A 股最新查询索引） |
+| `idx` | string | 否 | `None` | 高级选项，**通常不要传**。它是引擎内部索引快照的cache_key（形如 idx_1_5ce52254dd998cc4，服务端按需生成），不是指数代码/市场名——aStock、cnall、index.cnall、index.hs300都会在服务端 500。缺省（不传）= 自动解析当前市场最新索引。 |
 
 **输出**：ARR · 行 label:str（档位） count:int pct_of_total:float（百分数，52.3=52.3%）
 
@@ -6427,11 +6443,19 @@ cli.screener.index_breadth_bins()
 
 涨跌幅分桶 × 一级行业分布（DataFrame：bin/industry/count；bin 同样剥前缀）。
 
+**适用场景**
+
+- 哪个行业在涨/在跌（分桶 × 一级行业）
+- 涨跌结构归因到行业
+- 板块轮动当日的粗粒度切片
+
+**边界**：分桶 × 申万一级行业双键聚合（bin/industry/count）；同一桶跨多行业出多行，不是每桶一行。idx 同 summary：不传即默认，勿手写短名。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `idx` | string | 否 | `None` | 服务端索引键（高级；默认不传 = A 股最新查询索引） |
+| `idx` | string | 否 | `None` | 高级选项，**通常不要传**。它是引擎内部索引快照的cache_key（形如 idx_1_5ce52254dd998cc4，服务端按需生成），不是指数代码/市场名——aStock、cnall、index.cnall、index.hs300都会在服务端 500。缺省（不传）= 自动解析当前市场最新索引。 |
 
 **输出**：ARR · 行 bin:str（档位） industry:str（行业代码，如 industry.S77） count:int
 
@@ -6447,13 +6471,21 @@ cli.screener.index_breadth_bin_industries()
 
 涨跌榜（按当日涨跌幅排序，行含 symbol/name/percent；percent 为小数）。
 
+**适用场景**
+
+- 今日涨幅榜 / 跌幅榜
+- 领涨领跌个股速览
+- 与全景/分桶一起做盘面复盘
+
+**边界**：按当日涨跌幅排序取前 N（desc=False 为跌幅榜）；percent 为小数；limit 受 Client(max_limit) 与 1 万行硬上限钳制；只含当日有成交的标的（停牌不参与排序）。idx 同 summary：不传即默认，勿手写短名。
+
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `limit` | integer | 否 | `20` | 条数，默认 20；受 Client(max_limit=...) 与单次 10000 行硬上限钳制 |
 | `desc` | boolean | 否 | `True` | true=涨幅榜（默认）；false=跌幅榜 |
-| `idx` | string | 否 | `None` | 服务端索引键（高级；默认不传 = A 股最新查询索引） |
+| `idx` | string | 否 | `None` | 高级选项，**通常不要传**。它是引擎内部索引快照的cache_key（形如 idx_1_5ce52254dd998cc4，服务端按需生成），不是指数代码/市场名——aStock、cnall、index.cnall、index.hs300都会在服务端 500。缺省（不传）= 自动解析当前市场最新索引。 |
 
 **输出字段**
 
@@ -8308,7 +8340,7 @@ cli.text.biz_review("600519", limit=10)
 - members/weights/valuation 的 key 取值域
 - 指数键下拉枚举
 
-**边界**：键可见性按会话市场（冲突 cn 胜出）；未注册键上游 500（SDK 以 ServerError 透出，不降级空表）。
+**边界**：返回指数**实体键**（index.*；broad+dividend+hk 并集，逐个可直接作 members/weights/valuation 的 key）；不含 industry.* 分组（行业成分走 industry_members）。2026-12-22 修正：此前误返回引擎查询索引 cache_key（idx_1_xxx），与本函数承诺的实体键不是一回事；要引擎 cache_key 的运维场景走 ops.index_list。键可见性按会话市场（冲突 cn 胜出）；未注册键上游 500（SDK 以 ServerError 透出，不降级空表）。
 
 **输入参数**：无。
 
@@ -11159,8 +11191,9 @@ cli.futures.contracts(limit=10)
 
 - 2026-12-21 基线：7,822 个唯一 contract_code；六所 CFFEX 565 / CZCE 2,127 / DCE 2,299 / GFEX 159 / INE 494 / SHFE 2,178；字段来自历史基线 16/16 输出（trade_time_desc 已补齐）
 - 源空值保留 null：multiplier 7,230、d_mode_desc 79、last_ddate 79；不能把空值补 0 或 1。日期从上游 YYYYMMDD 规范为 ISO，d_month 保留 YYYYMM。
-- limit 默认 500、单次上限 10000；默认受 Client.max_limit=500 约束，调大 Client(max_limit=...) 后可用 10000 一次取全量。行数达到 limit 时可能截断，可用 offset 翻页；排序按 exchange/list_date/contract_code 稳定。空查询仍应返回 16 列。
+- limit 默认 500、单次上限 10000；默认受 Client.max_limit=500 约束，调大 Client(max_limit=...) 后可用 10000 一次取全量。行数达到 limit 时可能截断，可用 offset 翻页；排序固定按 contract_code 升序（唯一键，offset 翻页稳定）。空查询仍应返回 16 列。
 - 纯 V2 物理读面（datastore.mkt_futures_contract，ts=0、period={}）；旧 V1 cn.futures_basic 不是本接口的数据源。
+- 排序只支持单键（store.find 的 sort 仅接受单键 MAP，多键会被内核拒）；因此排序键为唯一键 contract_code 升序，而非 exchange/list_date/contract_code 多字段排序。按交易所浏览请传 exchange 过滤；要按上市日/交易所排序请在调用方对返回行自行排序（limit≤500 时行数可控）。
 
 **相关接口**：`cli.futures.get` · `cli.futures.snapshot` · `cli.futures.bars`
 
@@ -12694,7 +12727,7 @@ A 股大宗交易（日频全市场）——指定交易日全市场大宗明细
 | `futures.inventory` | 期货品种库存日序列 | 原始数据 | L0 | `symbol:string` — 品种码（如 RB / rb）、连续码（RB.SHF / cn.RB.SHF，兼容 .SHFE/.CZCE/.GFEX 后缀）或中文名（螺纹钢） · `limit:int=500` — 返回最近 N 行（默认 500，上限 2000） · `begin:string=""` — 开始日期 YYYY-MM-DD（按交易日，含） · `end:string=""` — 结束日期 YYYY-MM-DD（按交易日，含） | ARR · 库存行（date 升序） | 量级界 `inventory`、`change`；不变量 `date_iso` | 例：`cli.call("futures.inventory", symbol='RB', limit=30)`
 | `futures.inventory_latest` | 期货品种最新库存截面 | 原始数据 | L0 | `exchange:string=""` — 交易所过滤（SHFE/INE/DCE/CZCE/GFEX，空=全市场；兼容 SHF/ZCE/GFE 别名） | ARR · 库存行（每品种一行；按交易所分组、代码升序） | 量级界 `inventory`、`change`；不变量 `date_iso` | 例：`cli.call("futures.inventory_latest", exchange='SHFE')`
 | `futures.inventory_varieties` | 期货库存品种目录 | 原始数据 | L0 | `exchange:string=""` — 交易所过滤（SHFE/INE/DCE/CZCE/GFEX，空=全市场） | ARR · 品种目录行（按交易所分组、代码升序） | — | 例：`cli.call("futures.inventory_varieties", exchange='')`
-| `futures.contracts` | 期货合约主档 | 原始数据 | L0 | `contract_code:string?` — 精确合约代码（如 CU2601.SHF），空=不限；无命中返回空表 · `exchange:string?` — 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX；大小写归一，兼容 CFX/ZCE/SHF/GFE 别名，空=全部；非法值受控报错 · `active_on:string?` — 有效日期 YYYY-MM-DD；按 list_date <= active_on <= delist_date 过滤，给出时不看 include_delisted · `include_delisted:bool=true` — 仅 active_on 为空时生效；true=含已退市，false=排除截至今天的已退市合约 · `limit:int=500` — 本次返回行数，默认 500（受 Client.max_limit 约束，调大后可传至 10000 一次取全量 7,822 条） · `offset:int=0` — 跳过前 N 行（>=0）；结果行数达到 limit 时可能被截断，请调整 offset 翻页 | ARR · 合约主档行（16 字段；按 exchange/list_date/contract_code 升序；空结果保留 16 字段 schema） | 量级界 `multiplier`、`per_unit` | 例：`cli.call("futures.contracts", contract_code='', exchange='SHFE', active_on='2026-12-18', include_delisted=True, limit=20, offset=0)`
+| `futures.contracts` | 期货合约主档 | 原始数据 | L0 | `contract_code:string?` — 精确合约代码（如 CU2601.SHF），空=不限；无命中返回空表 · `exchange:string?` — 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX；大小写归一，兼容 CFX/ZCE/SHF/GFE 别名，空=全部；非法值受控报错 · `active_on:string?` — 有效日期 YYYY-MM-DD；按 list_date <= active_on <= delist_date 过滤，给出时不看 include_delisted · `include_delisted:bool=true` — 仅 active_on 为空时生效；true=含已退市，false=排除截至今天的已退市合约 · `limit:int=500` — 本次返回行数，默认 500（受 Client.max_limit 约束，调大后可传至 10000 一次取全量 7,822 条） · `offset:int=0` — 跳过前 N 行（>=0）；结果行数达到 limit 时可能被截断，请调整 offset 翻页 | ARR · 合约主档行（16 字段；按 contract_code 升序；空结果保留 16 字段 schema） | 量级界 `multiplier`、`per_unit` | 例：`cli.call("futures.contracts", contract_code='', exchange='SHFE', active_on='2026-12-18', include_delisted=True, limit=20, offset=0)`
 | `futures.holding_dates` | 持仓排名可用交易日 | 原始数据 | L1 | — | ARR · 日期(YYYYMMDD 升序) | — | 例：`cli.call("futures.holding_dates")`
 | `futures.settle_dates` | 结算参数可用交易日 | 原始数据 | L1 | — | ARR · 日期(YYYYMMDD 升序) | — | 例：`cli.call("futures.settle_dates")`
 | `futures.fmt_maps` | 映射行规范化 | 原始数据 | L1 | `rows:any`（签名） | ARR · 规范化映射行 | — |
@@ -12810,8 +12843,8 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 | `kline.screen_momentum_20d` | 近 20 日涨幅达标 | 指标 | L0 | `sym:string` · `min_chg:float` — 如 0.1 = 10% | bool | — | 例：`cli.call("kline.screen_momentum_20d", sym='600519', min_chg=0.1)`
 | `kline.fmt_maps` | K 线规范化 MAP 列表 | 原始数据 | L0 | `rows:array` — query_bars 等返回的 bars | ARR · 规范化 bar MAP | — |
 | `kline.fmt_lines` | K 线文本行 | 原始数据 | L0 | `rows:array` | ARR · 文本 | — |
-| `kline.index_breadth_summary` | 全市场涨跌全景 | 指标 | L0 | `idx:any` — 服务端索引键（动态解析、无稳定字面量；推荐经 cli.screener 门面免传） | MAP · 涨跌统计 | — |
-| `kline.index_top_movers` | 涨跌榜 | 指标 | L0 | `idx:any` · `limit:int?` · `desc:bool?` — true=涨幅榜 | ARR · 行 | — |
+| `kline.index_breadth_summary` | 全市场涨跌全景 | 指标 | L0 | `idx:any` — 查询索引 cache_key（形如 idx_1_xxx，由服务端生成、无稳定字面量；勿手写短名如 aStock/cnall/index.hs300，均在服务端报 no meta。缺省解析走 LatestIndexKey()，推荐经 cli.screener 门面免传） | MAP · 涨跌统计 | — |
+| `kline.index_top_movers` | 涨跌榜 | 指标 | L0 | `idx:any` — 查询索引 cache_key（同上：服务端生成，勿手写短名） · `limit:int?` · `desc:bool?` — true=涨幅榜 | ARR · 行 | — |
 | `kline.query_bars_adj` | 历史 K 线（复权） | 原始数据 | L1 | `sym:string` — 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀） · `limit:int=120` — 根数，默认 120（与 query_bars 同族缺省） · `adj:string?` — 复权口径 nr/qfq/hfq（缺省 nr=不复权） | ARR · bars；字段 sas:string?（SAS） / date:string?（日期） / open:float?（开） / high:float?（高） / low:float?（低） / close:float?（收） / volume:float?（量） / amount:float?（额） / percent:float?（涨跌幅） | `volume`:手→股 | 例：`cli.call("kline.query_bars_adj", sym='600519', limit=30, adj='qfq')`
 | `kline.query_bars_props` | 历史 K 线（指定字段） | 原始数据 | L1 | `sym:string` — 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀） · `limit:int=120` — 根数，默认 120（与 query_bars 同族缺省） · `props:array` — 字段名列表（如 ["close", "volume"]） | MAP · 列式字段序列 | — | 例：`cli.call("kline.query_bars_props", sym='600519', limit=30, props=['close'])`
 | `kline.query_bars_props_adj` | 历史 K 线（字段+复权） | 原始数据 | L1 | `sym:string` — 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀） · `limit:int=120` — 根数，默认 120（与 query_bars 同族缺省） · `props:array` — 字段名列表（如 ["close", "volume"]） · `adj:string?` — 复权口径 nr/qfq/hfq（缺省 nr=不复权） | MAP · 列式字段序列 | — | 例：`cli.call("kline.query_bars_props_adj", sym='600519', limit=30, props=['close'], adj='qfq')`

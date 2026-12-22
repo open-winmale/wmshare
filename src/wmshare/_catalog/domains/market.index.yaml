@@ -36,7 +36,7 @@ functions:
       - "可用指数键列表"
       - "members/weights/valuation 的 key 取值域"
       - "指数键下拉枚举"
-    boundary: "键可见性按会话市场（冲突 cn 胜出）；未注册键上游 500（SDK 以 ServerError 透出，不降级空表）。"
+    boundary: "返回指数**实体键**（index.*；broad+dividend+hk 并集，逐个可直接作 members/weights/valuation 的 key）；不含 industry.* 分组（行业成分走 industry_members）。2026-12-22 修正：此前误返回引擎查询索引 cache_key（idx_1_xxx），与本函数承诺的实体键不是一回事；要引擎 cache_key 的运维场景走 ops.index_list。键可见性按会话市场（冲突 cn 胜出）；未注册键上游 500（SDK 以 ServerError 透出，不降级空表）。"
   - name: indices.members
     when_to_use:
       - "指数成分股名单"

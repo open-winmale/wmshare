@@ -677,14 +677,90 @@ def test_screener_query_validates(cli):
         cli.screener.query("$NOT_A_CODE > 1")
     with pytest.raises(UsageError, match="XS 表达式"):
         cli.screener.query("$ROE_TTM_LAST > 0.15 and 1")
+    with pytest.raises(UsageError, match="XS 表达式"):
+        cli.screener.query("$ROE_TTM_LAST > 0.15 AND 1")  # 大写布尔词同拦
+    with pytest.raises(UsageError, match="in 中缀"):
+        cli.screener.query("$SYMBOL in ['600519', '000858']")
+    with pytest.raises(UsageError, match="in 中缀"):
+        cli.screener.query('$SYMBOL IN ["600519", "000858"]')  # 大写 in 同拦
     with pytest.raises(UsageError, match=r"没有 \$指标码"):
         cli.screener.query("ROE_TTM_LAST > 0.15")
     with pytest.raises(UsageError, match="order 必须是单个指标码"):
         cli.screener.query("$ROE_TTM_LAST > 0.15", order="roe")
     with pytest.raises(CatalogError, match="防编造"):
         cli.screener.query("$ROE_TTM_LAST > 0.15", fields=["$PE_NO_SUCH_LAST"])
-    with pytest.raises(UsageError, match="idx 只接受索引键"):
+    with pytest.raises(UsageError, match="不是可用的查询索引键"):
         cli.screener.query("$ROE_TTM_LAST > 0.15", idx='index.cnall" }')
+
+
+@pytest.mark.parametrize("bad", ["aStock", "cnall", "index.cnall", "index.hs300",
+                                 "ashare", "A", "", "  "])
+def test_idx_rejects_non_cache_key(cli, bad):
+    """idx 白名单：只有引擎 cache_key（idx_<n>_<hex>）放行；短名/指数码一律拦。
+
+    2026-12-22 live 取证：线上 INDEX_KEYS() 只有 idx_1_xxx 形态，aStock /
+    cnall / index.cnall / index.hs300 全部 500「not in this process runtime
+    map」。空串按「未提供」处理（走默认），不算错。
+    """
+    from wmshare.api import _check_idx
+    if bad.strip():
+        with pytest.raises(UsageError, match="不是可用的查询索引键"):
+            _check_idx(bad)
+        for call in (lambda: cli.screener.index_breadth_summary(idx=bad),
+                     lambda: cli.screener.index_breadth_bins(idx=bad),
+                     lambda: cli.screener.index_breadth_bin_industries(idx=bad),
+                     lambda: cli.screener.index_top_movers(idx=bad),
+                     lambda: cli.screener.query("$ROE_TTM_LAST > 0", idx=bad)):
+            with pytest.raises(UsageError, match="不是可用的查询索引键"):
+                call()
+    else:
+        assert _check_idx(bad) is None
+
+
+def test_idx_accepts_engine_cache_key(cli):
+    """引擎 cache_key 放行并原样进 XS 字面量（不丢字符、不加引号层）。"""
+    cli.session.eval_result = {"count": 0, "rows": []}
+    key = "idx_1_5ce52254dd998cc4"
+    cli.screener.query("$ROE_TTM_LAST > 0.15", idx=key, limit=1)
+    assert f'idx := "{key}"' in last_xs(cli)
+
+
+def test_terminal_5xx_detects_index_miss():
+    """索引缺键类 500 必须判为终态（不重试、不显示「稍后重试」）。"""
+    import json as _json
+
+    from wmshare.client import Client
+
+    class _Resp:
+        status_code = 500
+
+        def __init__(self, msg):
+            self._body = {"error": {"code": "INTERNAL_ERROR", "message": msg}}
+            self.text = _json.dumps(self._body)
+
+        def json(self):
+            return self._body
+
+        headers: dict = {}
+
+    c = Client(_public_pool=True)
+    assert c._terminal_5xx(_Resp(
+        'index key "aStock": not in this process runtime map, and not loadable'))
+    assert c._terminal_5xx(_Resp(
+        'no meta at "idx:aStock:meta" in MetaCache/Redis (MIDX=1 namespace "lru-index")'))
+    assert not c._terminal_5xx(_Resp("upstream connection reset"))
+
+
+def test_screener_query_in_function_allowed(cli):
+    """IN() 函数形态放行且原样进生成脚本；字符串字面量含 and/in 不触发守卫。"""
+    cli.session.eval_result = {"count": 0, "rows": []}
+    cli.screener.query('IN($SYMBOL, ["600519", "000858"]) && $ROE_TTM_LAST > 0.15', limit=5)
+    xs = last_xs(cli)
+    q = next(ln for ln in xs if "INDEX_QUERY_SPEC" in ln)
+    assert 'IN($SYMBOL, [\\"600519\\", \\"000858\\"])' in q
+
+    cli.session.eval_result = {"count": 0, "rows": []}
+    cli.screener.query('$NAME == "in and out" && $ROE_TTM_LAST > 0.15', limit=5)
 
 
 def test_screener_query_limit_df_and_passthrough(cli):
