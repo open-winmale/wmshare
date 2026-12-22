@@ -93,7 +93,9 @@ def test_01_quickstart(snapshot, capsys):
 
 
 def test_04_screener(snapshot, capsys):
-    _load("04_screener.py").main(fake_client())
+    # market_clients={} 阻断港美段的自动构造——否则离线测试会对 hk/us 发真实请求
+    # （本机有凭证时真计费、CI 无凭证时打匿名池）。三市场段离线降级为「跳过」。
+    _load("04_screener.py").main(fake_client(), market_clients={})
     out = capsys.readouterr().out
     assert "站上MA20=True" in out
     summary = snapshot["data"]["screener"]["breadth_summary"]
