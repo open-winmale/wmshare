@@ -46,6 +46,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   银行资产质量」类目 4 页、api_pack 实拍样本 4 份、回放夹具 4 条、live 语义断言
   （五类占比之和、不良率=后三类之和、disclosed 不串号、缺数与 status 自洽）。
 
+### Changed
+
+- **对外计数正向断言门禁 `tools/check_counts.py`**：README / GUIDE / AI / API.md /
+  llms* / server.json / SKILL.md 里每个「N 个数据域 / 底层函数 / 核心接口 / 指标代码」
+  逐处比对目录运行时真源，不符即 FAIL。取代只能覆盖已犯写法的「过时值黑名单」——
+  穿透 HTML 标签分隔（`<strong>36</strong>个数据域`）、markdown 表格列
+  （`| 数据域 | 36 |`）、省略「底层」的「N 个函数」三类历史漏检形态；跨仓技能/Role
+  数不校验数值但要求带 SkillHub 溯源。配套 `tests/test_counts_gate.py` 锁住门禁
+  自身（扫描面不缩水、注入陈旧值必被捕获、真源取自运行时目录）。
+  规范写入 `docs/INTERFACE_SPEC.md` §5.5（计数铁律 + 三次事故记录），AGENTS /
+  CONTRIBUTING / ci.yml 同步接入。
+- 公开面计数修正：GUIDE「42 个命名空间」→ 39、GUIDE FAQ「468 个函数」→ 490 个底层
+  函数、README/AI 技能数 42 → 46（SkillHub 公开安装卡口径）、llms 随源重生成。
+
 ### Notes
 
 - **上游未做任何改动**：`bank.*` 五个读面（含 `bank.coverage`）保持原样，出口
