@@ -384,7 +384,7 @@ functions:
       multiplier: [0, 5.0e+05]
       per_unit: [0, 1.0e+04]
     returns:
-      desc: ARR · 合约主档行（16 字段；按 exchange/list_date/contract_code 升序；空结果保留 16 字段 schema）
+      desc: ARR · 合约主档行（16 字段；按 contract_code 升序；空结果保留 16 字段 schema）
       shape:
         kind: array
         cn: 合约主档行
@@ -412,8 +412,9 @@ functions:
     notes:
       - "2026-12-21 基线：7,822 个唯一 contract_code；六所 CFFEX 565 / CZCE 2,127 / DCE 2,299 / GFEX 159 / INE 494 / SHFE 2,178；字段来自历史基线 16/16 输出（trade_time_desc 已补齐）"
       - "源空值保留 null：multiplier 7,230、d_mode_desc 79、last_ddate 79；不能把空值补 0 或 1。日期从上游 YYYYMMDD 规范为 ISO，d_month 保留 YYYYMM。"
-      - "limit 默认 500、单次上限 10000；默认受 Client.max_limit=500 约束，调大 Client(max_limit=...) 后可用 10000 一次取全量。行数达到 limit 时可能截断，可用 offset 翻页；排序按 exchange/list_date/contract_code 稳定。空查询仍应返回 16 列。"
+      - "limit 默认 500、单次上限 10000；默认受 Client.max_limit=500 约束，调大 Client(max_limit=...) 后可用 10000 一次取全量。行数达到 limit 时可能截断，可用 offset 翻页；排序固定按 contract_code 升序（唯一键，offset 翻页稳定）。空查询仍应返回 16 列。"
       - "纯 V2 物理读面（datastore.mkt_futures_contract，ts=0、period={}）；旧 V1 cn.futures_basic 不是本接口的数据源。"
+      - "排序只支持单键（store.find 的 sort 仅接受单键 MAP，多键会被内核拒）；因此排序键为唯一键 contract_code 升序，而非 exchange/list_date/contract_code 多字段排序。按交易所浏览请传 exchange 过滤；要按上市日/交易所排序请在调用方对返回行自行排序（limit≤500 时行数可控）。"
   - {name: futures.holding_dates, cn: 持仓排名可用交易日, kind: raw, layer: L1, internal: true}
   - {name: futures.settle_dates, cn: 结算参数可用交易日, kind: raw, layer: L1, internal: true}
   # ---- L1：格式化 ----
