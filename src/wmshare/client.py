@@ -845,6 +845,12 @@ class Client:
         code, detail = self._error_detail(resp)
         label = f"HTTP {status}" + (f"，{code}" if code else "")
         suffix = f"：{detail}" if detail else ""
+        # 索引缺键的原始 detail 会带 Redis namespace / MIDX / 结构体指针等引擎内部
+        # 细节（2026-12-22 live 取证），换自述文案时也不能把它拼回信封末尾。
+        # 先记标志再清 detail：后续分支要按「缺键」走专属文案，不能靠已清空的串判断。
+        index_miss = self._is_index_miss_detail(detail)
+        if index_miss:
+            detail, suffix = "", ""
         if self._public_pool and status in (401, 403, 429):
             # 免注册访问的拒绝与凭证无关（额度、频次按来源网络共享）：文案不能套用
             # 「检查凭证配置」「换默认应用/等周补」这些自有应用的说法。
@@ -882,7 +888,7 @@ class Client:
                 f"{APPID_GUIDANCE}",
                 code=code or "denied", status=status)
         if status >= 500:
-            if self._is_index_miss_detail(detail):
+            if index_miss:
                 # 网关把引擎缺键映射成 500：本质是参数错，不下「稍后重试」的
                 # 误导性结论，改给可执行指引（原文含 Redis/MIDX 等内部细节，
                 # 也不再回显，避免把实现暴露给用户）。

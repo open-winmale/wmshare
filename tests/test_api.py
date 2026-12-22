@@ -751,6 +751,40 @@ def test_terminal_5xx_detects_index_miss():
     assert not c._terminal_5xx(_Resp("upstream connection reset"))
 
 
+def test_index_miss_error_does_not_leak_internals():
+    """500 缺键错误的对外文案不得回显引擎内部细节（2026-12-22 live 取证）。
+
+    引擎原文带 Redis namespace（lru-index）、MIDX、MetaCache 字样——对外发布
+    内容不允许暴露内部实现，故转成自述文案后连 detail 拼尾也要清掉。
+    """
+    import json as _json
+
+    from wmshare.client import Client
+
+    raw = ('openapi:1: kline.index_breadth_summary: xs-vm host: INDEX_QUERY_SPEC: '
+           'index key "aStock": not in this process runtime map, and not loadable '
+           'from MetaCache/Redis: no meta at "idx:aStock:meta" in MetaCache/Redis '
+           '(MIDX=1 namespace "lru-index"); check same DB/addr and midx, or rebuild cache')
+
+    class _Resp:
+        status_code = 500
+        text = _json.dumps({"error": {"code": "INTERNAL_ERROR", "message": raw}})
+        headers: dict = {}
+
+        @staticmethod
+        def json():
+            return {"error": {"code": "INTERNAL_ERROR", "message": raw}}
+
+    c = Client(_public_pool=True)
+    with pytest.raises(Exception) as ei:
+        c._raise_http_error(_Resp(), stage="eval")  # type: ignore[arg-type]
+    msg = str(ei.value)
+    assert getattr(ei.value, "code", None) == "index_not_found"
+    for leak in ("lru-index", "MIDX=", "MetaCache", "not in this process runtime map"):
+        assert leak not in msg, f"对外文案泄漏 {leak!r}: {msg}"
+    assert "idx" in msg and "最新索引" in msg
+
+
 def test_screener_query_in_function_allowed(cli):
     """IN() 函数形态放行且原样进生成脚本；字符串字面量含 and/in 不触发守卫。"""
     cli.session.eval_result = {"count": 0, "rows": []}
