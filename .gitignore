@@ -1,6 +1,9 @@
 __pycache__/
 *.pyc
 *.egg-info/
+# 本地备份（编辑器/脚本留下的 *.bak / *~ 不入库）
+*.bak
+*~
 build/
 dist/
 .pytest_cache/
