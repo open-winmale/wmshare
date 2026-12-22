@@ -94,15 +94,22 @@ jobs:
       - name: Dependency vulnerability scan (pip-audit, hash lock)
         # 供应链漏洞扫描：优先审计 hash 锁文件（requirements-dev.lock，uv 生成、
         # 缺锁文件时回退扫描已装 dev 环境。发现已知漏洞即非零退出。
-        # 不用 --ignore-vuln：同一漏洞存在 PYSEC/GHSA/CVE 多源别名，逐 ID
-        # 枚举会被别名击穿（1.18.x 曾在 3.10 腿踩到，1.19.0 随 3.10 出矩阵一并移除豁免表）。
+        # 豁免只用 --ignore-vuln，且**必须枚举全部别名**：同一漏洞存在
+        # PYSEC/GHSA/CVE 多源别名，漏一个就会被别名击穿（1.18.x 在 3.10 腿踩过）。
+        # 当前豁免（2026-12-22，复审：pillow 发修复版后立即移除）：
+        #   pillow CVE-2026-137940 = GHSA-rr9w-vmjp-9cg9（Moderate，CVSS v4 5.7）
+        #   ImageMath 整除/取模对 INT32_MIN 触发硬件除零；影响 <=13.0.0。
+        #   pillow 13.0.0 已是 PyPI 最新且**上游无已发布修复版**，pin 不住；
+        #   该能力（ImageMath 除法）本仓不调用——pillow 仅由 pdfplumber 间接引入，
+        #   用途是 PDF 页图渲染，不消费攻击者可控的 ImageMath 表达式。
         run: |
           python -m pip install pip-audit
           # 3.11 解释器 ensurepip 捆绑的 setuptools 79.0.1 命中已披露通告
           # （修复版 84.1.0，仍支持 >=3.11）；3.12+ 已不捆绑，升级对全腿无害。
           python -m pip install -U "setuptools>=84.1.0"
+          IGNORE="--ignore-vuln CVE-2026-137940 --ignore-vuln GHSA-rr9w-vmjp-9cg9"
           if [ -f requirements-dev.lock ]; then
-            python -m pip_audit -r requirements-dev.lock --require-hashes
+            python -m pip_audit -r requirements-dev.lock --require-hashes $IGNORE
           else
-            python -m pip_audit
+            python -m pip_audit $IGNORE
           fi
