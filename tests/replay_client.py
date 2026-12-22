@@ -1008,6 +1008,7 @@ class ReplayClient:
             get=self._futures_get,
             bars=self._futures_bars,
             mapping=self._futures_mapping,
+            daily=self._futures_daily,
         )
         self.calendar = SimpleNamespace(
             days=self._calendar_days,
@@ -1520,6 +1521,17 @@ class ReplayClient:
             return rows
         # live 的 mapping 是 date 升序（store 层已 sort）
         return self._df_asc(rows, "date")
+
+    def _futures_daily(self, contract_code: str | None = None,
+                       trade_date: str | None = None, exchange: str | None = None,
+                       begin: str | None = None, end: str | None = None,
+                       limit: int = 500, offset: int = 0,
+                       _raw: bool = False) -> Any:
+        # 签名与 live 门面逐字对齐（签名门禁 逐参比对）；全合约日线离线快照
+        # 未拍摄 → 显式 replay_unsupported（不假装有能力、不静默吞参）。
+        raise UsageError(
+            "futures.daily：离线回放快照未拍摄（全合约日线）；"
+            "请用 live 客户端或 _raw=True 直读", code="replay_unsupported")
 
     def _df_asc(self, rows: Any, key: str = "date", *,
                 desc: bool = False) -> Any:

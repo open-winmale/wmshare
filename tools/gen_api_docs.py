@@ -1197,7 +1197,7 @@ API_PACK_SAMPLES = REPO / "docs" / "api_pack_samples.json"
 # + 30 面声明-样本对账清欠补键——实测 2,215,265B + fmt 继承 13 键/optional 序列化 ≈73K；etf 行键补齐 + code_full 改名双写 ≈6K；按先例提额 2200K→2310K。
 # 2026-12-19 4.49.0：intl 申报读面 5 归档字段（doc_file_key/oss_url/pdf_state/has_text/md_gate）
 # 双面重拍实测 2,310,623B——净增全是样本行新列，按先例提额 2310K→2320K。
-API_PACK_BUDGET = 2_385_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+API_PACK_BUDGET = 2_400_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
 # 2026-12-22 4.52.0：银行资产质量四面（fund.bank：metrics/series/board/metric_ids）
 # 入册——4 面字段表 + when_to_use/boundary + 参数 options + **实拍样本入册**
 # （metrics 10 行 / series 5 期 / board 6 行截断 / metric_ids 10 行），

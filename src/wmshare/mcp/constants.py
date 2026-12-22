@@ -137,5 +137,6 @@ VALUATION_ACTIONS = (
 VALUATION_METRICS = ("pe", "pb", "ps", "pr")
 TOPLIST_ACTIONS = ("by_date", "by_symbol")
 FUTURES_ACTIONS = ("get", "mapping", "snapshot", "bars", "receipts", "holding", "settle",
-                   "inventory", "inventory_latest", "inventory_varieties", "contracts")
+                   "inventory", "inventory_latest", "inventory_varieties", "contracts",
+                   "daily")
 PDF_ACTIONS = ("search", "read_markdown", "status")

@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "53060ba4",
+ "upstream_rev": "834ca99e",
  "domains": {
   "bank": {
    "entry": "sys/bank/init.xs",
@@ -215,7 +215,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 519,
+ "function_count": 520,
  "functions": [
   {
    "name": "bank.board",
@@ -8309,6 +8309,141 @@
     },
     {
      "name": "include_delisted",
+     "type": "any"
+    },
+    {
+     "name": "limit",
+     "type": "any"
+    },
+    {
+     "name": "offset",
+     "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "futures.daily",
+   "cn": "期货全合约日线",
+   "example": "futures.daily(\"CU1811.SHF\", \"\", \"\", \"\", \"\", 20, 0)",
+   "returns": "ARR · 全合约日线行（15 字段）",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "全合约日线行",
+    "items": {
+     "kind": "object",
+     "cn": "合约日线",
+     "fields": [
+      {
+       "name": "contract_code",
+       "type": "string",
+       "cn": "交易所合约代码（交易所后缀 CFX/DCE/ZCE/SHF/INE/GFE）"
+      },
+      {
+       "name": "trade_date",
+       "type": "string",
+       "cn": "交易日 YYYY-MM-DD"
+      },
+      {
+       "name": "pre_close",
+       "type": "float64",
+       "cn": "昨收盘价（元）",
+       "optional": true
+      },
+      {
+       "name": "pre_settle",
+       "type": "float64",
+       "cn": "昨结算价（元）",
+       "optional": true
+      },
+      {
+       "name": "open",
+       "type": "float64",
+       "cn": "开盘价（元）",
+       "optional": true
+      },
+      {
+       "name": "high",
+       "type": "float64",
+       "cn": "最高价（元）",
+       "optional": true
+      },
+      {
+       "name": "low",
+       "type": "float64",
+       "cn": "最低价（元）",
+       "optional": true
+      },
+      {
+       "name": "close",
+       "type": "float64",
+       "cn": "收盘价（元）",
+       "optional": true
+      },
+      {
+       "name": "settle",
+       "type": "float64",
+       "cn": "结算价（元）",
+       "optional": true
+      },
+      {
+       "name": "change1",
+       "type": "float64",
+       "cn": "涨跌1 收盘价-昨结算价（元）",
+       "optional": true
+      },
+      {
+       "name": "change2",
+       "type": "float64",
+       "cn": "涨跌2 结算价-昨结算价（元）",
+       "optional": true
+      },
+      {
+       "name": "volume",
+       "type": "float64",
+       "cn": "成交量（手）",
+       "optional": true
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "成交金额（万元）",
+       "optional": true
+      },
+      {
+       "name": "open_interest",
+       "type": "float64",
+       "cn": "持仓量（手）",
+       "optional": true
+      },
+      {
+       "name": "oi_chg",
+       "type": "float64",
+       "cn": "持仓量变化（手）",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": 0,
+   "params": [
+    {
+     "name": "contract_code",
+     "type": "any"
+    },
+    {
+     "name": "trade_date",
+     "type": "any"
+    },
+    {
+     "name": "exchange",
+     "type": "any"
+    },
+    {
+     "name": "begin",
+     "type": "any"
+    },
+    {
+     "name": "end",
      "type": "any"
     },
     {

@@ -5,8 +5,8 @@
     "captured_at": "2026-12-21",
     "credentials": "maintainer",
     "total_ec": 6691005.0,
-    "ok": 289,
-    "total": 289,
+    "ok": 294,
+    "total": 294,
     "sandbox_blocked": 0
   },
   "samples": [
@@ -22805,6 +22805,17 @@
           "unit": "%"
         }
       ]
+    },
+    {
+      "key": "futures.daily",
+      "kwargs": {
+        "contract_code": "CU1811.SHF",
+        "limit": 10
+      },
+      "ec": 0.0,
+      "captured_at": "2026-12-22",
+      "shape_fp": "1dac45804086",
+      "result": []
     }
   ]
 }

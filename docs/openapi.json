@@ -8914,6 +8914,191 @@
         }
       }
     },
+    "/futures/daily": {
+      "post": {
+        "operationId": "futures_daily",
+        "summary": "期货全合约日线行情（一合约一交易日一行；10 年窗口 2016-12-19 起）。",
+        "description": "国内六所**单合约**日线（合约宇宙以 ``futures.contracts`` 主档为准），、与主力连续（``futures.bars``）是两套数据。15 个字段：昨收/昨结/开高低收/、结算/涨跌1/涨跌2/成交量/成交额/持仓量/持仓变化；``delv_settle``（交割结算价）、源不可得，不进 schema。金额=万元（源原值），量/持仓=手（期货原生口径）。、按 ``trade_date`` 查单日全市场截面（约 600–900 行）；按 ``contract_code`` 查、单合约序列（最多约 5,500 行）。``begin``/``end`` 区间与 ``trade_date`` 互斥；、不给 ``contract_code`` 时区间最多 31 自然日（约 20 交易日）。、:returns: DataFrame/行表 · 15 字段（按 trade_date 升序、同日按 contract_code；、空结果保留完整 15 列；默认输出 DataFrame.attrs['truncated'] 指示本次结果、是否达到 limit）。排序键由服务端固定（store.find 只支持单键 sort）、底层目录函数 `futures.daily`。SDK 调用：`cli.futures.daily(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "contract_code": {
+                    "type": "string",
+                    "description": "精确合约代码（如 ``CU1811.SHF``，可带 ``cn.`` 前缀）；空=不限"
+                  },
+                  "trade_date": {
+                    "type": "string",
+                    "description": "单交易日 ``YYYY-MM-DD`` 或 ``YYYYMMDD``；空=不按日筛"
+                  },
+                  "exchange": {
+                    "type": "string",
+                    "description": "CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容 CFX/ZCE/SHF/GFE）；空=全部"
+                  },
+                  "begin": {
+                    "type": "string",
+                    "description": "区间起点（含）；须与 ``end`` 成对、且不与 ``trade_date`` 同用"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "区间终点（含）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "行数上限（默认 500；须调大 Client(max_limit) 才可传更高，单次上限 10000）"
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "description": "跳过前 N 行（>=0）；达到 limit 时可能被截断，请翻页"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "全合约日线行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "contract_code": {
+                        "type": "string",
+                        "description": "交易所合约代码（交易所后缀 CFX/DCE/ZCE/SHF/INE/GFE）"
+                      },
+                      "trade_date": {
+                        "type": "string",
+                        "description": "交易日 YYYY-MM-DD"
+                      },
+                      "pre_close": {
+                        "type": "number",
+                        "description": "昨收盘价（元）"
+                      },
+                      "pre_settle": {
+                        "type": "number",
+                        "description": "昨结算价（元）"
+                      },
+                      "open": {
+                        "type": "number",
+                        "description": "开盘价（元）"
+                      },
+                      "high": {
+                        "type": "number",
+                        "description": "最高价（元）"
+                      },
+                      "low": {
+                        "type": "number",
+                        "description": "最低价（元）"
+                      },
+                      "close": {
+                        "type": "number",
+                        "description": "收盘价（元）"
+                      },
+                      "settle": {
+                        "type": "number",
+                        "description": "结算价（元）"
+                      },
+                      "change1": {
+                        "type": "number",
+                        "description": "涨跌1 收盘价-昨结算价（元）"
+                      },
+                      "change2": {
+                        "type": "number",
+                        "description": "涨跌2 结算价-昨结算价（元）"
+                      },
+                      "volume": {
+                        "type": "number",
+                        "description": "成交量（手）"
+                      },
+                      "amount": {
+                        "type": "number",
+                        "description": "成交金额（万元）"
+                      },
+                      "open_interest": {
+                        "type": "number",
+                        "description": "持仓量（手）"
+                      },
+                      "oi_chg": {
+                        "type": "number",
+                        "description": "持仓量变化（手）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "pre_close": [
+              0,
+              1000000.0
+            ],
+            "pre_settle": [
+              0,
+              1000000.0
+            ],
+            "open": [
+              0,
+              1000000.0
+            ],
+            "high": [
+              0,
+              1000000.0
+            ],
+            "low": [
+              0,
+              1000000.0
+            ],
+            "close": [
+              0,
+              1000000.0
+            ],
+            "settle": [
+              0,
+              1000000.0
+            ],
+            "change1": [
+              -1000000.0,
+              1000000.0
+            ],
+            "change2": [
+              -1000000.0,
+              1000000.0
+            ],
+            "volume": [
+              0,
+              100000000.0
+            ],
+            "amount": [
+              0,
+              10000000000000.0
+            ],
+            "open_interest": [
+              0,
+              100000000.0
+            ],
+            "oi_chg": [
+              -100000000.0,
+              100000000.0
+            ]
+          }
+        }
+      }
+    },
     "/gold/symbols": {
       "post": {
         "operationId": "gold_symbols",

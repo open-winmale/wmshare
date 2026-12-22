@@ -1567,7 +1567,9 @@ def futures(
     inventory_latest=全品种最新库存截面（code 可填交易所过滤）；inventory_varieties=
     库存品种目录（79 品种代码/连续码/中文名/交易所/单位；code 可填交易所过滤）；
     contracts=期货合约主档（code=精确合约代码，symbol=交易所过滤，begin=有效日期；
-    n=行数上限，offset=跳过行数，include_delisted=是否含已退市，10 年基线）。
+    n=行数上限，offset=跳过行数，include_delisted=是否含已退市，10 年基线）；
+    daily=期货全合约日线（code=精确合约代码，symbol=交易所过滤，begin=交易日
+    （给 begin 且无 end 时按单日截面）或 begin+end 区间，n=行数上限）。
     """
     if action not in FUTURES_ACTIONS:
         raise ValueError(f"action 只支持 {'/'.join(FUTURES_ACTIONS)}")
@@ -1616,6 +1618,19 @@ def futures(
             active_on=str(begin or ""), include_delisted=bool(include_delisted),
             limit=int(n) if n else 500, offset=int(offset),
         )
+    elif action == "daily":
+        if begin and not end:
+            data = cli.futures.daily(
+                contract_code=str(code or ""), trade_date=str(begin),
+                exchange=str(symbol or ""), limit=int(n) if n else 500,
+                offset=int(offset),
+            )
+        else:
+            data = cli.futures.daily(
+                contract_code=str(code or ""), exchange=str(symbol or ""),
+                begin=str(begin or ""), end=str(end or ""),
+                limit=int(n) if n else 500, offset=int(offset),
+            )
     else:
         data = cli.futures.snapshot(_symbol(action, code, allow_empty=False),
                                     freq=str(freq or "d"))

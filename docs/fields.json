@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 389,
+  "count": 390,
   "domains": [
     {
       "id": "commodity.spot",
@@ -22909,6 +22909,250 @@
           "coverage_start": {
             "date": "2016-12-19",
             "note": "历史合约基线十年窗口 2016-12-19..2026-12-18；含窗口前挂牌且在窗内有效的 473 个旧合约；源为空保留 null"
+          }
+        },
+        {
+          "name": "futures.daily",
+          "cn": "期货全合约日线",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "field_units": {
+            "pre_close": "元",
+            "pre_settle": "元",
+            "open": "元",
+            "high": "元",
+            "low": "元",
+            "close": "元",
+            "settle": "元",
+            "change1": "元",
+            "change2": "元",
+            "volume": "手",
+            "amount": "万元",
+            "open_interest": "手",
+            "oi_chg": "手"
+          },
+          "ranges": {
+            "pre_close": [
+              0,
+              1000000.0
+            ],
+            "pre_settle": [
+              0,
+              1000000.0
+            ],
+            "open": [
+              0,
+              1000000.0
+            ],
+            "high": [
+              0,
+              1000000.0
+            ],
+            "low": [
+              0,
+              1000000.0
+            ],
+            "close": [
+              0,
+              1000000.0
+            ],
+            "settle": [
+              0,
+              1000000.0
+            ],
+            "change1": [
+              -1000000.0,
+              1000000.0
+            ],
+            "change2": [
+              -1000000.0,
+              1000000.0
+            ],
+            "volume": [
+              0,
+              100000000.0
+            ],
+            "amount": [
+              0,
+              10000000000000.0
+            ],
+            "open_interest": [
+              0,
+              100000000.0
+            ],
+            "oi_chg": [
+              -100000000.0,
+              100000000.0
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "contract_code",
+              "type": "string",
+              "optional": false,
+              "desc": "交易所合约代码（交易所后缀 CFX/DCE/ZCE/SHF/INE/GFE）"
+            },
+            {
+              "name": "trade_date",
+              "type": "string",
+              "optional": false,
+              "desc": "交易日 YYYY-MM-DD"
+            },
+            {
+              "name": "pre_close",
+              "type": "float64",
+              "optional": false,
+              "desc": "昨收盘价（元）",
+              "unit": "元",
+              "range": [
+                0,
+                1000000.0
+              ]
+            },
+            {
+              "name": "pre_settle",
+              "type": "float64",
+              "optional": false,
+              "desc": "昨结算价（元）",
+              "unit": "元",
+              "range": [
+                0,
+                1000000.0
+              ]
+            },
+            {
+              "name": "open",
+              "type": "float64",
+              "optional": false,
+              "desc": "开盘价（元）",
+              "unit": "元",
+              "range": [
+                0,
+                1000000.0
+              ]
+            },
+            {
+              "name": "high",
+              "type": "float64",
+              "optional": false,
+              "desc": "最高价（元）",
+              "unit": "元",
+              "range": [
+                0,
+                1000000.0
+              ]
+            },
+            {
+              "name": "low",
+              "type": "float64",
+              "optional": false,
+              "desc": "最低价（元）",
+              "unit": "元",
+              "range": [
+                0,
+                1000000.0
+              ]
+            },
+            {
+              "name": "close",
+              "type": "float64",
+              "optional": false,
+              "desc": "收盘价（元）",
+              "unit": "元",
+              "range": [
+                0,
+                1000000.0
+              ]
+            },
+            {
+              "name": "settle",
+              "type": "float64",
+              "optional": false,
+              "desc": "结算价（元）",
+              "unit": "元",
+              "range": [
+                0,
+                1000000.0
+              ]
+            },
+            {
+              "name": "change1",
+              "type": "float64",
+              "optional": false,
+              "desc": "涨跌1 收盘价-昨结算价（元）",
+              "unit": "元",
+              "range": [
+                -1000000.0,
+                1000000.0
+              ]
+            },
+            {
+              "name": "change2",
+              "type": "float64",
+              "optional": false,
+              "desc": "涨跌2 结算价-昨结算价（元）",
+              "unit": "元",
+              "range": [
+                -1000000.0,
+                1000000.0
+              ]
+            },
+            {
+              "name": "volume",
+              "type": "float64",
+              "optional": false,
+              "desc": "成交量（手）",
+              "unit": "手",
+              "range": [
+                0,
+                100000000.0
+              ]
+            },
+            {
+              "name": "amount",
+              "type": "float64",
+              "optional": false,
+              "desc": "成交金额（万元）",
+              "unit": "万元",
+              "range": [
+                0,
+                10000000000000.0
+              ]
+            },
+            {
+              "name": "open_interest",
+              "type": "float64",
+              "optional": false,
+              "desc": "持仓量（手）",
+              "unit": "手",
+              "range": [
+                0,
+                100000000.0
+              ]
+            },
+            {
+              "name": "oi_chg",
+              "type": "float64",
+              "optional": false,
+              "desc": "持仓量变化（手）",
+              "unit": "手",
+              "range": [
+                -100000000.0,
+                100000000.0
+              ]
+            }
+          ],
+          "when_to_use": [
+            "查某期货合约在某一交易日/某段日期的日线行情",
+            "某交易日全市场期货合约截面（按交易所过滤）",
+            "核对昨收、结算价、涨跌额与持仓量"
+          ],
+          "boundary": "国内六所普通期货合约（非主力连续）单合约日线，一合约一交易日一行；合约宇宙以 futures.contracts 主档为准（上市前占位行按 list_date 截断）。15 字段（源 delv_settle 不可得，不进 schema）；金额=万元、量/持仓=手（期货原生口径，不做换算）；仅合约级，不含主力连续/指数连续/TAS/月均价/外盘。",
+          "coverage_start": {
+            "date": "2016-12-19",
+            "note": "10 年窗口 2016-12-19..2026-12-18（2,429 交易日、约 163 万行）；日更随交易日追加"
           }
         }
       ]

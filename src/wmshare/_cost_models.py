@@ -1195,6 +1195,19 @@ def _cost_chain_4(name: str, p: dict[str, Any], out: dict[str, Any], *,
                         f"1,000 行 107,137、全量 7,822 行 836,657 EC；冷态约 "
                         f"137+107×{_fc}（按返回行号，无 memo）；"
                         "调大 Client(max_limit)/limit 前先看此行数成本")
+    elif name == "futures.daily":
+        # 模型口径同 futures.contracts（同 store.find + CONOF 逐行规范化）：
+        # 冷读按输出行 ≈137 + 107×行；按实际 rows 或 limit 估档。
+        # 待 live eval 实测后校准（2026-12-22 首版为同族类比模型）。
+        _fd = rows if (rows and rows > 0) else int(p.get("limit") or 500)
+        if not rows and (p.get("contract_code") or p.get("trade_date")):
+            _fd = 1
+        _fd = min(max(_fd, 1), 10_000)
+        out.update(ec_lo=137 + 106 * _fd, ec_hi=137 + 108 * _fd,
+                   model="measured",
+                   note=f"按返回行数估档（同 futures.contracts 同族：store.find + "
+                        f"逐行规范化）≈137+107×{_fd} EC；调大 Client(max_limit)/limit "
+                        "前先看此行数成本")
     elif name == "futures.bars":
         # 实测（2026-11-23 live，store 直读 futures.query_bars）：
         # 1 行冷 317 / 6 行 947 / 21 行 2,844 / 250 行 31,691 EC

@@ -88,7 +88,8 @@ ValuationAction = Literal[
 ValuationMetric = Literal["pe", "pb", "ps", "pr"]
 ToplistAction = Literal["by_date", "by_symbol"]
 FuturesAction = Literal["get", "mapping", "snapshot", "bars", "receipts", "holding", "settle",
-                        "inventory", "inventory_latest", "inventory_varieties", "contracts"]
+                        "inventory", "inventory_latest", "inventory_varieties", "contracts",
+                        "daily"]
 PdfAction = Literal["search", "read_markdown", "status"]
 CompanyBlock = Literal[
     "profile", "income", "balance", "cashflow", "indicators", "dividend", "notices"
@@ -729,9 +730,9 @@ def build_server(
     @mcp.tool()
     @protocol
     def wmshare_futures(
-        action: Annotated[FuturesAction, Field(description="get=合约字段取值 / mapping=主力连续映射 / snapshot=合约快照 / bars=主力连续历史K线 / receipts=交易所仓单快照（按月） / holding=每日持仓排名（按合约） / settle=每日结算参数 / inventory=品种库存日序列 / inventory_latest=全品种最新库存截面 / inventory_varieties=库存品种目录 / contracts=期货合约主档")],
-        code: Annotated[str | None, Field(description="get/snapshot/bars/holding 需要的合约/连续代码（如 AL.SHF / RB.SHF / global.CL / A2701）；inventory_latest/inventory_varieties 时可填交易所过滤（如 SHFE）；contracts 时为精确合约代码")] = None,
-        symbol: Annotated[str | None, Field(description="mapping 需要的品种代码，如 RB；contracts 时为交易所过滤")] = None,
+        action: Annotated[FuturesAction, Field(description="get=合约字段取值 / mapping=主力连续映射 / snapshot=合约快照 / bars=主力连续历史K线 / receipts=交易所仓单快照（按月） / holding=每日持仓排名（按合约） / settle=每日结算参数 / inventory=品种库存日序列 / inventory_latest=全品种最新库存截面 / inventory_varieties=库存品种目录 / contracts=期货合约主档 / daily=期货全合约日线")],
+        code: Annotated[str | None, Field(description="get/snapshot/bars/holding 需要的合约/连续代码（如 AL.SHF / RB.SHF / global.CL / A2701）；inventory_latest/inventory_varieties 时可填交易所过滤（如 SHFE）；contracts/daily 时为精确合约代码")] = None,
+        symbol: Annotated[str | None, Field(description="mapping 需要的品种代码，如 RB；contracts/daily 时为交易所过滤")] = None,
         field: Annotated[str, Field(description="get 的字段（close/open/…）")] = "close",
         freq: Annotated[str | None, Field(description="频率 d/w/m；snapshot/bars 缺省 d")] = None,
         native: Annotated[bool, Field(description="get=true 保留上游原值口径")] = False,
@@ -758,7 +759,8 @@ def build_server(
         可填交易所过滤如 SHFE）；inventory_varieties=库存品种目录（79 品种）；
         contracts=期货合约主档（code=contract_code、symbol=exchange、begin=active_on、
         n=limit（默认 500，受 Client.max_limit 约束）；offset/include_delisted
-        见参数，10 年基线含已退市）。
+        见参数，10 年基线含已退市）；daily=期货全合约日线（code=contract_code、
+        symbol=exchange、begin=trade_date（单日）或与 end 成对区间、n=limit）。
         """
         return tools.futures(rt, action, code=code, symbol=symbol, field=field,
                              freq=freq, native=native, n=n, begin=begin, end=end,

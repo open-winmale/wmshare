@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——490 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——491 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -7680,6 +7680,64 @@ class FuturesApi(_Api):
             out.attrs["offset"] = int(offset)
         return out
 
+    _DAILY_COLUMNS = (
+        "contract_code", "trade_date", "pre_close", "pre_settle", "open",
+        "high", "low", "close", "settle", "change1", "change2", "volume",
+        "amount", "open_interest", "oi_chg",
+    )
+
+    def daily(self, contract_code: str | None = None,
+              trade_date: str | None = None, exchange: str | None = None,
+              begin: str | None = None, end: str | None = None,
+              limit: int = 500, offset: int = 0,
+              _raw: bool = False) -> Any:
+        """期货全合约日线行情（一合约一交易日一行；10 年窗口 2016-12-19 起）。
+
+        国内六所**单合约**日线（合约宇宙以 ``futures.contracts`` 主档为准），
+        与主力连续（``futures.bars``）是两套数据。15 个字段：昨收/昨结/开高低收/
+        结算/涨跌1/涨跌2/成交量/成交额/持仓量/持仓变化；``delv_settle``（交割结算价）
+        源不可得，不进 schema。金额=万元（源原值），量/持仓=手（期货原生口径）。
+
+        按 ``trade_date`` 查单日全市场截面（约 600–900 行）；按 ``contract_code`` 查
+        单合约序列（最多约 5,500 行）。``begin``/``end`` 区间与 ``trade_date`` 互斥；
+        不给 ``contract_code`` 时区间最多 31 自然日（约 20 交易日）。
+
+        :param contract_code: 精确合约代码（如 ``CU1811.SHF``，可带 ``cn.`` 前缀）；空=不限
+        :param trade_date: 单交易日 ``YYYY-MM-DD`` 或 ``YYYYMMDD``；空=不按日筛
+        :param exchange: CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容 CFX/ZCE/SHF/GFE）；空=全部
+        :param begin: 区间起点（含）；须与 ``end`` 成对、且不与 ``trade_date`` 同用
+        :param end: 区间终点（含）
+        :param limit: 行数上限（默认 500；须调大 Client(max_limit) 才可传更高，
+            单次上限 10000）
+        :param offset: 跳过前 N 行（>=0）；达到 limit 时可能被截断，请翻页
+        :returns: DataFrame/行表 · 15 字段（按 trade_date 升序、同日按 contract_code；
+            空结果保留完整 15 列；默认输出 DataFrame.attrs['truncated'] 指示本次结果
+            是否达到 limit）。排序键由服务端固定（store.find 只支持单键 sort）
+        """
+        rows = self._c.call(
+            "futures.daily", contract_code=contract_code or "",
+            trade_date=trade_date or "", exchange=exchange or "",
+            begin=begin or "", end=end or "", limit=int(limit),
+            offset=int(offset), _raw=_raw,
+        )
+        if not _raw and not rows:
+            import pandas as pd
+
+            out = pd.DataFrame(columns=list(self._DAILY_COLUMNS))
+        else:
+            out = _out(rows, raw=_raw)
+        if not _raw and hasattr(out, "attrs"):
+            eff_limit = int(limit) if int(limit) > 0 else 500
+            out.attrs["truncated"] = bool(rows) and len(rows) >= eff_limit
+            out.attrs["offset"] = int(offset)
+            if len(out) > 1:
+                out = out.sort_values(
+                    ["trade_date", "contract_code"], kind="mergesort"
+                ).reset_index(drop=True)
+                out.attrs["truncated"] = bool(rows) and len(rows) >= eff_limit
+                out.attrs["offset"] = int(offset)
+        return out
+
     def mapping(self, symbol: str, begin: str = "", end: str = "",
                 _raw: bool = False) -> Any:
         """主力换月映射（主力连续码 → 当日实际合约；date 升序）。
@@ -8540,6 +8598,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "futures", "inventory_latest", "期货品种最新库存截面", "futures.inventory_latest"),
     ("market", "futures", "inventory_varieties", "期货库存品种目录", "futures.inventory_varieties"),
     ("market", "futures", "contracts", "期货合约主档", "futures.contracts"),
+    ("market", "futures", "daily", "期货全合约日线", "futures.daily"),
     ("market", "gold", "symbols", "金交所现货品种清单", "gold.symbols"),
     ("market", "gold", "bars", "金交所现货日线", "gold.bars"),
     ("market", "gold", "query_bars", "金交所现货区间日线", "gold.query_bars"),
@@ -8924,6 +8983,7 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("futures", "inventory_varieties"): "仓单与结算",
     ("futures", "holding"): "持仓排名",
     ("futures", "contracts"): "行情与主力连续",
+    ("futures", "daily"): "行情与主力连续",
     # ---- 金交所现货 ----
     ("gold", "symbols"): "现货行情",
     ("gold", "bars"): "现货行情",

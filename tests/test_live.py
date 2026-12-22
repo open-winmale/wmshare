@@ -1779,6 +1779,19 @@ def test_futures_contracts(cli):
     assert rows[0]["d_month"] == "201701"
 
 
+def test_futures_daily(cli):
+    """期货全合约日线：单合约可取，15 列为合约日线字段，日期为 ISO。"""
+    df = _call_or_xfail(lambda: cli.futures.daily("CU1811.SHF", limit=5))
+    rows = df.to_dict("records") if hasattr(df, "to_dict") else list(df)
+    assert rows, "CU1811.SHF 应有历史日线"
+    assert len(df.columns) == 15
+    assert {"contract_code", "trade_date", "pre_close", "pre_settle",
+            "change1", "change2", "volume", "amount", "open_interest",
+            "oi_chg"} <= set(df.columns)
+    assert rows[0]["contract_code"] == "CU1811.SHF"
+    assert len(str(rows[0]["trade_date"])) == 10
+
+
 def test_gold_symbols(cli):
     """金交所现货品种清单：键带 .SGE 后缀、日期为 ISO、有成交的品种收盘为正。"""
     df = _call_or_xfail(lambda: cli.gold.symbols())

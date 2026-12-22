@@ -2,9 +2,9 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 269,
+    "core": 270,
     "composite": 24,
-    "docs_visible": 270,
+    "docs_visible": 271,
     "variants": 21,
     "domains": 41,
     "categories": [
@@ -45,14 +45,14 @@
         "cn": "港股与美股"
       }
     ],
-    "test_ready": 283,
-    "sampled": 293,
+    "test_ready": 284,
+    "sampled": 294,
     "samples_provenance": {
       "captured_at": "2026-12-21",
       "credentials": "maintainer",
       "total_ec": 6691005.0,
-      "ok": 289,
-      "total": 289,
+      "ok": 294,
+      "total": 294,
       "sandbox_blocked": 0
     }
   },
@@ -56439,7 +56439,7 @@
       "category": "market",
       "domain": "market.futures",
       "domain_cn": "期货",
-      "domain_description": "国内期货辅助读面。主力连续行情经 `futures.query_bars`（store 直读， cli.futures.get / snapshot / bars）或 FUT 前缀指标码 + `fut_symbol`（eval 点读）； 本域目录函数提供**换月映射**——主力连续码 → 当日实际合约（换月追踪，随日线日更） ——以及**主力连续历史 K 线 store 直读**（全历史一次取，含结算/持仓字段）； 另有**品种库存日序列/最新截面/品种目录**（79 品种四所，raw 直读，上游约 15 个月） 与交易所仓单快照、每日持仓排名、每日结算参数；`futures.contracts` 提供 六所普通期货合约主档（含已退市，生命周期与 10 年基线窗口相交）。",
+      "domain_description": "国内期货辅助读面。主力连续行情经 `futures.query_bars`（store 直读， cli.futures.get / snapshot / bars）或 FUT 前缀指标码 + `fut_symbol`（eval 点读）； 本域目录函数提供**换月映射**——主力连续码 → 当日实际合约（换月追踪，随日线日更） ——以及**主力连续历史 K 线 store 直读**（全历史一次取，含结算/持仓字段）； 另有**品种库存日序列/最新截面/品种目录**（79 品种四所，raw 直读，上游约 15 个月） 与交易所仓单快照、每日持仓排名、每日结算参数；`futures.contracts` 提供 六所普通期货合约主档（含已退市，生命周期与 10 年基线窗口相交）；`futures.daily` 提供六所普通期货合约单合约日线（15 字段，2016-12-19 起）。",
       "domain_units": {
         "date": "YYYY-MM-DD",
         "inventory": "随行 unit 字段（吨/千克/手/张/桶，逐品种固定）"
@@ -58508,6 +58508,231 @@
             "ec": 3.0,
             "captured_at": "2026-12-21",
             "shape_fp": "4a5588faafae",
+            "result": []
+          }
+        },
+        {
+          "key": "futures.daily",
+          "ns": "futures",
+          "method": "daily",
+          "cn": "期货全合约日线",
+          "composite": false,
+          "group": "行情与主力连续",
+          "desc": "期货全合约日线行情（一合约一交易日一行；10 年窗口 2016-12-19 起）。",
+          "params": [
+            {
+              "name": "contract_code",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "精确合约代码（如 ``CU1811.SHF``，可带 ``cn.`` 前缀）；空=不限"
+            },
+            {
+              "name": "trade_date",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "单交易日 ``YYYY-MM-DD`` 或 ``YYYYMMDD``；空=不按日筛"
+            },
+            {
+              "name": "exchange",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容 CFX/ZCE/SHF/GFE）；空=全部"
+            },
+            {
+              "name": "begin",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "区间起点（含）；须与 ``end`` 成对、且不与 ``trade_date`` 同用"
+            },
+            {
+              "name": "end",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "desc": "区间终点（含）"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": "500",
+              "desc": "行数上限（默认 500；须调大 Client(max_limit) 才可传更高，单次上限 10000）"
+            },
+            {
+              "name": "offset",
+              "type": "integer",
+              "required": false,
+              "default": "0",
+              "desc": "跳过前 N 行（>=0）；达到 limit 时可能被截断，请翻页"
+            }
+          ],
+          "intro": [
+            "国内六所**单合约**日线（合约宇宙以 `futures.contracts` 主档为准）， 与主力连续（`futures.bars`）是两套数据。15 个字段：昨收/昨结/开高低收/ 结算/涨跌1/涨跌2/成交量/成交额/持仓量/持仓变化；`delv_settle`（交割结算价） 源不可得，不进 schema。金额=万元（源原值），量/持仓=手（期货原生口径）。",
+            "按 `trade_date` 查单日全市场截面（约 600–900 行）；按 `contract_code` 查 单合约序列（最多约 5,500 行）。`begin`/`end` 区间与 `trade_date` 互斥； 不给 `contract_code` 时区间最多 31 自然日（约 20 交易日）。"
+          ],
+          "returns": {
+            "kind": "array",
+            "desc": null,
+            "fields": [
+              {
+                "name": "contract_code",
+                "type": "string",
+                "unit": null,
+                "desc": "交易所合约代码（交易所后缀 CFX/DCE/ZCE/SHF/INE/GFE）",
+                "optional": false
+              },
+              {
+                "name": "trade_date",
+                "type": "string",
+                "unit": null,
+                "desc": "交易日 YYYY-MM-DD",
+                "optional": false
+              },
+              {
+                "name": "pre_close",
+                "type": "float",
+                "unit": "元",
+                "desc": "昨收盘价（元）",
+                "optional": false
+              },
+              {
+                "name": "pre_settle",
+                "type": "float",
+                "unit": "元",
+                "desc": "昨结算价（元）",
+                "optional": false
+              },
+              {
+                "name": "open",
+                "type": "float",
+                "unit": "元",
+                "desc": "开盘价（元）",
+                "optional": false
+              },
+              {
+                "name": "high",
+                "type": "float",
+                "unit": "元",
+                "desc": "最高价（元）",
+                "optional": false
+              },
+              {
+                "name": "low",
+                "type": "float",
+                "unit": "元",
+                "desc": "最低价（元）",
+                "optional": false
+              },
+              {
+                "name": "close",
+                "type": "float",
+                "unit": "元",
+                "desc": "收盘价（元）",
+                "optional": false
+              },
+              {
+                "name": "settle",
+                "type": "float",
+                "unit": "元",
+                "desc": "结算价（元）",
+                "optional": false
+              },
+              {
+                "name": "change1",
+                "type": "float",
+                "unit": "元",
+                "desc": "涨跌1 收盘价-昨结算价（元）",
+                "optional": false
+              },
+              {
+                "name": "change2",
+                "type": "float",
+                "unit": "元",
+                "desc": "涨跌2 结算价-昨结算价（元）",
+                "optional": false
+              },
+              {
+                "name": "volume",
+                "type": "float",
+                "unit": "手",
+                "desc": "成交量（手）",
+                "optional": false
+              },
+              {
+                "name": "amount",
+                "type": "float",
+                "unit": "万元",
+                "desc": "成交金额（万元）",
+                "optional": false
+              },
+              {
+                "name": "open_interest",
+                "type": "float",
+                "unit": "手",
+                "desc": "持仓量（手）",
+                "optional": false
+              },
+              {
+                "name": "oi_chg",
+                "type": "float",
+                "unit": "手",
+                "desc": "持仓量变化（手）",
+                "optional": false
+              }
+            ]
+          },
+          "notes": [
+            "2026-12-22 基线：2,429 交易日 × 全合约 → 1,630,408 行（六所 DCE 502,892 / SHFE 467,914 / CZCE 465,983 / INE 108,708 / CFFEX 56,732 / GFEX 28,179）；只收主档存在的合约（主力连续/指数连续/TAS/月均价剔除），上市前占位行按主档 list_date 截断。",
+            "源空值保留 null：open/high/low 空 394,632、pre_close 空 129,934、close 空 123,577、oi_chg 空 10,649、settle 空 26、oi 空 4,180、amount 空 644；不补 0。",
+            "limit 默认 500、单次上限 10000；排序固定按 trade_date 升序（store.find 只支持单键 sort），SDK 门面再按 (trade_date, contract_code) 稳定排序。空查询仍应返回 15 列。",
+            "纯 V2 物理读面（datastore.mkt_futures_daily，ts=交易日 00:00 CST+5、period.sampling_type=5）；不是主力连续（主力连续走 futures.bars / futures.query_bars）。",
+            "无 contract_code 过滤的 begin/end 区间最多 31 自然日（约 20 交易日，成本护栏）；单日截面请用 trade_date。"
+          ],
+          "when_to_use": [
+            "查某期货合约在某一交易日/某段日期的日线行情",
+            "某交易日全市场期货合约截面（按交易所过滤）",
+            "核对昨收、结算价、涨跌额与持仓量"
+          ],
+          "boundary": "国内六所普通期货合约（非主力连续）单合约日线，一合约一交易日一行；合约宇宙以 futures.contracts 主档为准（上市前占位行按 list_date 截断）。15 字段（源 delv_settle 不可得，不进 schema）；金额=万元、量/持仓=手（期货原生口径，不做换算）；仅合约级，不含主力连续/指数连续/TAS/月均价/外盘。",
+          "coverage_start": {
+            "date": "2016-12-19",
+            "note": "10 年窗口 2016-12-19..2026-12-18（2,429 交易日、约 163 万行）；日更随交易日追加"
+          },
+          "docs_visible": true,
+          "example": "cli.futures.daily(begin=\"2026-01-01\", end=\"2026-03-31\", limit=10)",
+          "test": {
+            "kwargs": {
+              "begin": "2026-01-01",
+              "end": "2026-03-31",
+              "limit": 10
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return futures.daily(\"\", \"\", \"\", \"2026-01-01\", \"2026-03-31\", 10, 0)"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "futures.daily",
+            "kwargs": {
+              "contract_code": "CU1811.SHF",
+              "limit": 10
+            },
+            "ec": 0.0,
+            "captured_at": "2026-12-22",
+            "shape_fp": "1dac45804086",
             "result": []
           }
         }

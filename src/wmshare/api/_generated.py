@@ -1802,6 +1802,36 @@ class FuturesNS(_Ns):
             kw["offset"] = offset
         return _out(self._client.call("futures.contracts", **kw, _raw=_raw), _raw, surface="futures.contracts")
 
+    def daily(self, contract_code: str | None = None, trade_date: str | None = None, exchange: str | None = None, begin: str | None = None, end: str | None = None, limit: int = 500, offset: int = 0, _raw: bool = False) -> Any:
+        """期货全合约日线
+
+:param contract_code: 精确合约代码（如 CU1811.SHF，可带 cn. 前缀），空=不限
+:param trade_date: 单交易日 YYYY-MM-DD 或 YYYYMMDD；与 begin/end 互斥；空=不按日筛
+:param exchange: 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容 CFX/ZCE/SHF/GFE 别名）；空=全部
+:param begin: 区间起点（含，YYYY-MM-DD/YYYYMMDD）；须与 end 成对；不给 contract_code 时区间 ≤31 自然日
+:param end: 区间终点（含）
+:param limit: 本次返回行数（默认 500；调大 Client(max_limit) 后可传至 10000）
+:param offset: 跳过前 N 行（>=0）；结果行数达到 limit 时可能被截断，请调整 offset 翻页
+
+:returns: ARR · 全合约日线行（15 字段；按 trade_date 升序、同日按 contract_code；空结果保留 15 字段 schema）
+        """
+        kw: dict[str, Any] = {}
+        if contract_code is not None:
+            kw["contract_code"] = contract_code
+        if trade_date is not None:
+            kw["trade_date"] = trade_date
+        if exchange is not None:
+            kw["exchange"] = exchange
+        if begin is not None:
+            kw["begin"] = begin
+        if end is not None:
+            kw["end"] = end
+        if limit is not None:
+            kw["limit"] = limit
+        if offset is not None:
+            kw["offset"] = offset
+        return _out(self._client.call("futures.daily", **kw, _raw=_raw), _raw, surface="futures.daily")
+
 class FxNS(_Ns):
     """外汇汇率（market.fx）。
 

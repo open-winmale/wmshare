@@ -113,6 +113,24 @@ facades:
       oi_chg: lot
       amount: money       # 万元（原生，不换算）
     note: "主力连续历史K线（eval 点读面）；price/lot/money 为文档审计 token 不换算。门面两条取数路径（eval 直读与 store 包装）输出统一为万元——store 原始函数 futures.query_bars 金额=元，门面 /1e4 折算，fields.json 的「元」标签只描述 raw 层"
+  "futures.daily":
+    # 期货全合约日线原生口径（与 futures.bars 同口径）：价=元、量/持仓=手、
+    # 金额=万元（源原值，不换算）。change1/change2 为价差（元）。
+    fields:
+      pre_close: price
+      pre_settle: price
+      open: price
+      high: price
+      low: price
+      close: price
+      settle: price
+      change1: price
+      change2: price
+      volume: lot         # 手（原生，不换算）
+      open_interest: lot
+      oi_chg: lot
+      amount: money       # 万元（原生，不换算）
+    note: "全合约日线（10 年窗口）；price/lot/money 为文档审计 token 不换算；金额=万元、量/持仓=手，与 futures.bars 同口径"
   "option.contracts":
     # 期权主档（2026-11-29 落地，仅金融期权 SSE/SZSE/CFFEX）：行权价=元、
     # 合约单位=张对应标的数量（原生不换算）。
