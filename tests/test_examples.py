@@ -799,3 +799,18 @@ def test_50_limitlist_replay_runs(capsys):
     out = capsys.readouterr().out
     assert "涨跌停" in out and "涨停" in out
     assert "炸板" in out
+
+
+def test_64_bank_quality_replay_runs(capsys):
+    """银行资产质量：四面（metric_ids/metrics/series/board）罐头端到端跑通。"""
+    _load("64_bank_quality.py").main(replay_client())
+    out = capsys.readouterr().out
+    assert "① metric_ids" in out and "② metrics" in out
+    assert "③ series" in out and "④ board" in out
+    # 指标中文名 + 真实数值口径（率=小数）+ 横截面行自证
+    assert "贷款总额" in out and "不良贷款率" in out and "拨备覆盖率" in out
+    # 原值透传：金额带百万元单位、率是百分数（不是小数）
+    assert "7,258,058.0000 百万元" in out and "0.9397 %" in out
+    assert "兰州银行" in out and "不良率 1.8231%" in out
+    # 单位混用提示（百万元/千元两簇）
+    assert "千元表" in out

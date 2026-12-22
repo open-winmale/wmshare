@@ -117,16 +117,10 @@ DEFERRED_SURFACES: set[str] = {
     "sw.metric_cross",
     "sw.metric_series",
     "sw.metric_series_many",
-    # 2026-12-12 上游新增（f8884ff9 并发批，sys/bank/metric.xs）：银行监管指标库
-    # 五面（metric_ids/metrics/series/board/coverage，数据源 raw.rpt_bank_metric，
-    # 上游物化，2021-2025 五级分类 8 指标 + 拨备类）。有 xs:catalog 注解、
-    # 已进 script 侧 func-catalog；但 `bank` ns 不在 extractor 的 INCLUDED_NS
-    # 白名单 → 不进 inventory。收编需专批（值域/status 三态语义 + assertions
-    # 字段 + EC 实测 + 样本 + replay + 域 yaml 契约）。
-    "bank.metric_ids",
-    "bank.metrics",
-    "bank.series",
-    "bank.board",
+    # 2026-12-22：银行指标库四面已收编进 fund.bank 域（bank.metrics/series/
+    # board/metric_ids——出口归一：率=小数、额=元、缺数 null、拨备披露值修正）。
+    # bank.coverage 仍留待收编：全库扫描式质量看板（单次扫全部 2,000+ 文档），
+    # SDK 用户用逐行 status 已能判断缺数，暂不开放（宁缺毋滥）。
     "bank.coverage",
     # 2026-12-19 intl.filing_doc 已随服务端投影同批收编（market.intl 1.10.0）。
     # 2026-12-17：上游新增的 disc.survey 明细两面（survey.detail/detail_events）

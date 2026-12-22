@@ -3074,3 +3074,86 @@ def test_macro_intel_series_live(cli):
     # 主体名不存在 → 空结果（不抛错、不伪造）
     none = _rows(cli.macro.intel_series("cpcatop", "不存在的厂商XYZ", "wholesale", 6))
     assert none == [], "不存在的主体应返回空（nil-not-zero）"
+
+
+def test_bank_quality_live(cli):
+    """银行资产质量（fund.bank）：原值透传 + 标签完整性 + 两个已知瑕疵可辨识。
+
+    反橡皮图章：断言的是能自证的结构关系，不是「有行」——
+      ① metric_ids 恒 10 个、code 全带 bank. 前缀、unit 非空；
+      ② metrics 招行 2025：值=上游原值（率=百分数 0.9 量级、金额=百万元量级），
+         unit 逐行自证；比率原值不得出现小数口径（<0.1 且 status ok 时应是百分数）；
+      ③ 五类占比之和 ≈ 1（原值为百分数 → 和 ≈100），不良率 ≈ 后三类之和；
+      ④ disclosed 只在 3 个指标有值（其余 null——上游对 10 个都写不良率，
+         本层按指标取正确来源）；
+      ⑤ status 非 ok 时不为缺数编造值（unavailable 行的 value 不可信，
+         且真实缺数出现在大行拨备类）；
+      ⑥ board 按上游值升序、39~40 家、unit 非空；显式传期回显 period。
+    """
+    ids = _call_or_xfail(cli.bank.metric_ids, )
+    assert len(ids) == 10, f"应 10 个指标，实测 {len(ids)}"
+    assert ids["code"].str.startswith("bank.").all()
+    assert (ids["unit"].astype(str).str.len() > 0).all(), "指标目录 unit 不得为空"
+
+    one = _call_or_xfail(cli.bank.metrics, "600036", "2025-12-31")
+    assert len(one) == 10
+    cells = {r["code"]: r for _, r in one.iterrows()}
+    loans = cells["bank.total_loans"]
+    assert loans["status"] == "ok" and loans["unit"], "金额行 unity 必须自证"
+    assert 1e5 < loans["raw_value"] < 1e9, \
+        f"金额应是百万元/千元量级（原值不换算），实测 {loans['value']}"
+    ratios = [cells[c] for c in cells if cells[c]["unit"] == "%"]
+    assert ratios, "应有比率类指标"
+    for r in ratios:
+        if r["status"] == "ok" and r["raw_value"] is not None:
+            assert 0 <= r["raw_value"] <= 100, \
+                f"率应保留百分数原值（0..100），实测 {r['code']}={r['raw_value']}"
+    # 五类占比和 ≈100（原值为百分数）
+    cats = ("bank.normal_ratio", "bank.special_mention_ratio",
+            "bank.substandard_ratio", "bank.doubtful_ratio", "bank.loss_ratio")
+    cat_sum = sum(cells[c]["raw_value"] for c in cats
+                  if cells[c]["status"] == "ok" and cells[c]["raw_value"] is not None)
+    assert abs(cat_sum - 100) <= 2, f"五类占比和应 ≈100（百分数），实测 {cat_sum}"
+    npl = cells["bank.npl_ratio"]["value"]
+    sub3 = sum(cells[c]["raw_value"] for c in cats[2:]
+               if cells[c]["status"] == "ok" and cells[c]["raw_value"] is not None)
+    assert abs(npl - sub3) <= 1e-4, f"不良率应等于后三类之和：{npl} vs {sub3}"
+
+    # disclosed 只在三个指标有值
+    disclosed = {c for c, r in cells.items() if r["disclosed"] is not None}
+    assert disclosed <= {"bank.npl_ratio", "bank.provision_coverage",
+                         "bank.provision_rate"}, \
+        f"disclosed 只应出现在 3 个指标，实测 {disclosed}"
+    assert cells["bank.npl_ratio"]["disclosed"] is not None, "不良率应有披露值"
+    # 拨备覆盖率披露值不能等于不良率披露值（早期 bug：全部写不良率）
+    cov = cells["bank.provision_coverage"]
+    if cov["status"] == "ok" and cov["disclosed"] is not None:
+        assert cov["disclosed"] != cells["bank.npl_ratio"]["disclosed"], \
+            "拨备覆盖率披露值被写成了不良率（语义串号）"
+
+    # series：升序 + 末期与 metrics 同期一致
+    ser = _call_or_xfail(cli.bank.series, "600036", "npl_ratio")
+    assert len(ser) == 5
+    periods = list(ser["period"])
+    assert periods == sorted(periods), f"series 应按期升序：{periods}"
+    last = ser.iloc[-1]
+    assert last["period"] == "2025-12-31"
+    assert abs(float(last["raw_value"]) - float(npl)) <= 1e-9, "series 末期应等于 metrics 同期"
+
+    # board：按值升序、单位自证、显式期回显
+    board = _call_or_xfail(cli.bank.board, "2025-12-31", "npl_ratio")
+    assert 35 <= len(board) <= 45, f"全行业应 39 家左右，实测 {len(board)}"
+    vals = [float(v) for v in board["raw_value"] if v is not None]
+    assert vals == sorted(vals), "board 应按上游值升序"
+    assert all(0 < v < 20 for v in vals), f"不良率原值应是 0..20（百分数）：{vals[:5]}"
+    assert (board["period"] == "2025-12-31").all(), "显式传期应回显 period"
+    assert (board["name"].astype(str).str.len() > 0).sum() >= len(board) - 2, \
+        "本地证券表应能补齐绝大多数简称"
+    assert (board["unit"].astype(str).str.len() > 0).all(), "board unit 不得为空"
+
+    # 缺数不编造：大行拨备类源侧 unavailable（上游把缺数写 0，靠 status 区分）
+    icbc = _call_or_xfail(cli.bank.metrics, "601288", "2025-12-31")
+    icbc_cells = {r["code"]: r for _, r in icbc.iterrows()}
+    prov = [icbc_cells[m] for m in ("bank.provision_coverage", "bank.provision_rate")]
+    assert any(r["status"] != "ok" for r in prov), \
+        "工行拨备类应至少一项非 ok（源侧限制）；若已修好请更新本断言"

@@ -1302,6 +1302,30 @@ def _cost_chain_4(name: str, p: dict[str, Any], out: dict[str, Any], *,
         out.update(ec_lo=200, ec_hi=1_000, model="measured",
                    note="明细腿单票点查实测 590 EC（CONTENT 行较重）；limit 500 上限"
                         "时按行数近线性；同 version memo 命中近零")
+    elif name == "bank.metric_ids":
+        # 实测（2026-12-22 live，production eval metering）：9 EC——函数字面量目录，
+        # 无 store 读、无缓存语义（同 holdings.org_types 量级）。
+        out.update(ec_lo=1, ec_hi=20, model="measured",
+                   note="静态 10 条指标目录实测恒 9 EC（零 store 读）；复跑同价无 memo")
+    elif name == "bank.metrics":
+        # 实测（2026-12-22 live，**上游出口归一改造前基线**）：600036/601288/000001
+        # 各 10 行 610~620 EC。改造后不增读（同一次 find 取全部字段），出口只做纯换算。
+        out.update(ec_lo=400, ec_hi=1_500, model="measured",
+                   note="单家单期 10 行点查实测 ≈610 EC（2026-12-22 三票复验）；"
+                        "一期一 find、出口纯换算无额外读；复跑同价（无 memo）")
+    elif name == "bank.series":
+        # 实测（2026-12-22 live，改造前基线）：单指标 5 期 328 EC。金额指标改造后
+        # 追加 1 次 total_loans 批读（逐期判单位）——按同档单价估 ≈+150 EC。
+        out.update(ec_lo=200, ec_hi=1_200, model="measured",
+                   note="单票单指标 5 期点查实测 328 EC（2026-12-22）；金额指标多一次"
+                        "同票批读判单位（≈+0.2k）；无跨票扫描")
+    elif name == "bank.board":
+        # 实测（2026-12-22 live，改造前基线）：39 行全行业 = 3,131 EC（率类）/
+        # 3,167 EC（金额类）；金额指标改造后再多一次 total_loans 全期扫描 ≈+0.3k。
+        # 成本大头是逐行规范化 + 名称查询，不是行数本身。
+        out.update(ec_lo=2_000, ec_hi=8_000, model="measured",
+                   note="全行业 39~40 行横截面实测 3.1k EC（2026-12-22）；金额指标多"
+                        "一次同票批读判单位；与 metric_ids 不同**有 store 全期扫描**")
     elif name.startswith(("fx.", "reserve.")):
         # 实测（2026-11-23 部署后 probe，全部取 metering.ec_cost）：
         #   fx.history 冷/热均 85；fx.list 61（含整表缓存）；reserve.asof 102；

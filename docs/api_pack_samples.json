@@ -22258,6 +22258,553 @@
       "captured_at": "2026-12-21",
       "shape_fp": "4a5588faafae",
       "result": []
+    },
+    {
+      "key": "bank.metrics",
+      "kwargs": {
+        "symbol": "600036",
+        "period": "2025-12-31"
+      },
+      "ec": 620.0,
+      "captured_at": "2026-12-22",
+      "shape_fp": "102792389e7f",
+      "result": [
+        {
+          "period": "2025-12-31",
+          "code": "bank.total_loans",
+          "cn": "贷款总额",
+          "raw_value": 7258058.0,
+          "unit": "百万元",
+          "status": "ok",
+          "reason": "",
+          "disclosed": null
+        },
+        {
+          "period": "2025-12-31",
+          "code": "bank.npl_balance",
+          "cn": "不良贷款余额",
+          "raw_value": 68206.0,
+          "unit": "百万元",
+          "status": "ok",
+          "reason": "",
+          "disclosed": null
+        },
+        {
+          "period": "2025-12-31",
+          "code": "bank.npl_ratio",
+          "cn": "不良贷款率",
+          "raw_value": 0.9397,
+          "unit": "%",
+          "status": "ok",
+          "reason": "",
+          "disclosed": 0.94
+        },
+        {
+          "period": "2025-12-31",
+          "code": "bank.normal_ratio",
+          "cn": "正常类贷款占比",
+          "raw_value": 97.6293,
+          "unit": "%",
+          "status": "ok",
+          "reason": "",
+          "disclosed": null
+        },
+        {
+          "period": "2025-12-31",
+          "code": "bank.special_mention_ratio",
+          "cn": "关注类贷款占比",
+          "raw_value": 1.431,
+          "unit": "%",
+          "status": "ok",
+          "reason": "",
+          "disclosed": null
+        },
+        {
+          "period": "2025-12-31",
+          "code": "bank.substandard_ratio",
+          "cn": "次级类贷款占比",
+          "raw_value": 0.2239,
+          "unit": "%",
+          "status": "ok",
+          "reason": "",
+          "disclosed": null
+        },
+        {
+          "period": "2025-12-31",
+          "code": "bank.doubtful_ratio",
+          "cn": "可疑类贷款占比",
+          "raw_value": 0.2713,
+          "unit": "%",
+          "status": "ok",
+          "reason": "",
+          "disclosed": null
+        },
+        {
+          "period": "2025-12-31",
+          "code": "bank.loss_ratio",
+          "cn": "损失类贷款占比",
+          "raw_value": 0.4445,
+          "unit": "%",
+          "status": "ok",
+          "reason": "",
+          "disclosed": null
+        },
+        {
+          "period": "2025-12-31",
+          "code": "bank.provision_coverage",
+          "cn": "拨备覆盖率",
+          "raw_value": 391.7866,
+          "unit": "%",
+          "status": "ok",
+          "reason": "",
+          "disclosed": 391.79
+        },
+        {
+          "period": "2025-12-31",
+          "code": "bank.provision_rate",
+          "cn": "拨贷比",
+          "raw_value": 3.6817,
+          "unit": "%",
+          "status": "ok",
+          "reason": "",
+          "disclosed": 3.68
+        }
+      ]
+    },
+    {
+      "key": "bank.series",
+      "kwargs": {
+        "symbol": "600036",
+        "metric": "npl_ratio"
+      },
+      "ec": 328.0,
+      "captured_at": "2026-12-22",
+      "shape_fp": "df0073b22113",
+      "result": [
+        {
+          "period": "2025-12-31",
+          "code": "bank.npl_ratio",
+          "raw_value": 0.9397,
+          "unit": "%",
+          "status": "ok",
+          "reason": ""
+        },
+        {
+          "period": "2024-12-31",
+          "code": "bank.npl_ratio",
+          "raw_value": 0.9525,
+          "unit": "%",
+          "status": "ok",
+          "reason": ""
+        },
+        {
+          "period": "2023-12-31",
+          "code": "bank.npl_ratio",
+          "raw_value": 0.9461,
+          "unit": "%",
+          "status": "ok",
+          "reason": ""
+        },
+        {
+          "period": "2022-12-31",
+          "code": "bank.npl_ratio",
+          "raw_value": 0.9585,
+          "unit": "%",
+          "status": "ok",
+          "reason": ""
+        },
+        {
+          "period": "2021-12-31",
+          "code": "bank.npl_ratio",
+          "raw_value": 0.9131,
+          "unit": "%",
+          "status": "ok",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "key": "bank.board",
+      "kwargs": {
+        "period": "2025-12-31",
+        "metric": "npl_ratio"
+      },
+      "ec": 3131.0,
+      "captured_at": "2026-12-22",
+      "shape_fp": "4c9f84baeb90",
+      "result": [
+        {
+          "period": "2025-12-31",
+          "symbol": "001227",
+          "name": "兰州银行",
+          "raw_value": 1.8231,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "002958",
+          "name": "青农商行",
+          "raw_value": 1.7463,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "002936",
+          "name": "郑州银行",
+          "raw_value": 1.7134,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "600928",
+          "name": "西安银行",
+          "raw_value": 1.6492,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601997",
+          "name": "贵阳银行",
+          "raw_value": 1.5861,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "600015",
+          "name": "华夏银行",
+          "raw_value": 1.554,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "600016",
+          "name": "民生银行",
+          "raw_value": 1.4931,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601916",
+          "name": "浙商银行",
+          "raw_value": 1.3542,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601860",
+          "name": "紫金银行",
+          "raw_value": 1.3481,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601939",
+          "name": "建设银行",
+          "raw_value": 1.313,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601398",
+          "name": "工商银行",
+          "raw_value": 1.308,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601169",
+          "name": "北京银行",
+          "raw_value": 1.2904,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601328",
+          "name": "交通银行",
+          "raw_value": 1.2822,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601818",
+          "name": "光大银行",
+          "raw_value": 1.2749,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601288",
+          "name": "农业银行",
+          "raw_value": 1.2657,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601988",
+          "name": "中国银行",
+          "raw_value": 1.2305,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601229",
+          "name": "上海银行",
+          "raw_value": 1.1797,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601577",
+          "name": "长沙银行",
+          "raw_value": 1.152,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601998",
+          "name": "中信银行",
+          "raw_value": 1.1466,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601963",
+          "name": "重庆银行",
+          "raw_value": 1.1403,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601166",
+          "name": "兴业银行",
+          "raw_value": 1.08,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601077",
+          "name": "渝农商行",
+          "raw_value": 1.0773,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "000001",
+          "name": "平安银行",
+          "raw_value": 1.0529,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601665",
+          "name": "齐鲁银行",
+          "raw_value": 1.0499,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "002948",
+          "name": "青岛银行",
+          "raw_value": 0.9676,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601825",
+          "name": "沪农商行",
+          "raw_value": 0.9577,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601658",
+          "name": "邮储银行",
+          "raw_value": 0.9503,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "600036",
+          "name": "招商银行",
+          "raw_value": 0.9397,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "603323",
+          "name": "苏农银行",
+          "raw_value": 0.8805,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "600919",
+          "name": "江苏银行",
+          "raw_value": 0.8358,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601009",
+          "name": "南京银行",
+          "raw_value": 0.8311,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "002966",
+          "name": "苏州银行",
+          "raw_value": 0.8245,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "002807",
+          "name": "江阴银行",
+          "raw_value": 0.8203,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "600908",
+          "name": "无锡银行",
+          "raw_value": 0.7739,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601187",
+          "name": "厦门银行",
+          "raw_value": 0.7682,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601128",
+          "name": "常熟银行",
+          "raw_value": 0.7589,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "002142",
+          "name": "宁波银行",
+          "raw_value": 0.7585,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "600926",
+          "name": "杭州银行",
+          "raw_value": 0.7578,
+          "unit": "%",
+          "status": "ok"
+        },
+        {
+          "period": "2025-12-31",
+          "symbol": "601838",
+          "name": "成都银行",
+          "raw_value": 0.6831,
+          "unit": "%",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "key": "bank.metric_ids",
+      "kwargs": {},
+      "ec": 9.0,
+      "captured_at": "2026-12-22",
+      "shape_fp": "f5048a9b5439",
+      "result": [
+        {
+          "code": "bank.total_loans",
+          "cn": "贷款总额",
+          "unit": "百万元（部分银行为千元，见说明）"
+        },
+        {
+          "code": "bank.npl_balance",
+          "cn": "不良贷款余额",
+          "unit": "百万元（部分银行为千元，见说明）"
+        },
+        {
+          "code": "bank.npl_ratio",
+          "cn": "不良贷款率",
+          "unit": "%"
+        },
+        {
+          "code": "bank.normal_ratio",
+          "cn": "正常类贷款占比",
+          "unit": "%"
+        },
+        {
+          "code": "bank.special_mention_ratio",
+          "cn": "关注类贷款占比",
+          "unit": "%"
+        },
+        {
+          "code": "bank.substandard_ratio",
+          "cn": "次级类贷款占比",
+          "unit": "%"
+        },
+        {
+          "code": "bank.doubtful_ratio",
+          "cn": "可疑类贷款占比",
+          "unit": "%"
+        },
+        {
+          "code": "bank.loss_ratio",
+          "cn": "损失类贷款占比",
+          "unit": "%"
+        },
+        {
+          "code": "bank.provision_coverage",
+          "cn": "拨备覆盖率",
+          "unit": "%"
+        },
+        {
+          "code": "bank.provision_rate",
+          "cn": "拨贷比",
+          "unit": "%"
+        }
+      ]
     }
   ]
 }

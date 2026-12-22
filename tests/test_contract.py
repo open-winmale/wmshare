@@ -160,6 +160,13 @@ def test_core_interface_dispatches(cli, core_id):
         records = rows.to_dict("records") if hasattr(rows, "columns") else rows
         assert len(records) >= 50 and {"code", "cn"} <= set(records[0])
         return
+    if (ns, method) == ("bank", "metric_ids"):
+        # 4.52 纯离线指标目录：门面本地构造（零 EC、不产生 xs/eval），同 note_codes 先例
+        rows = cli.bank.metric_ids()
+        records = rows.to_dict("records") if hasattr(rows, "columns") else rows
+        assert len(records) == 10 and {"code", "cn", "unit"} <= set(records[0])
+        assert all(r["cn"] for r in records)
+        return
     if (ns, method) == ("statements", "fields"):
         # 4.31.0 同款离线面：科目字典（480 条 active），cn 必须是非空中文名
         rows = cli.statements.fields()

@@ -80,6 +80,10 @@ R7_STATIC_ARCHIVE_EXEMPTIONS = {
         "静态生命周期主档：契约标识/上市退市日/交割月是标的自有属性，"
         "无数据截止日语义；不填 as_of，读面按固定 10 年窗口验收"
     ),
+    "bank.metric_ids": (
+        "纯离线指标目录（10 条函数字面量，零取数、无缓存）：只有 code/cn/units，"
+        "不含任何期次或数值，无数据截止日语义；取数面 metrics/series/board 均带 period 锚"
+    ),
 }
 
 

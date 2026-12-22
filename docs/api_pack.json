@@ -2,11 +2,11 @@
   "schema_version": 2,
   "generated_by": "tools/gen_api_docs.py",
   "meta": {
-    "core": 265,
+    "core": 269,
     "composite": 24,
-    "docs_visible": 266,
+    "docs_visible": 270,
     "variants": 21,
-    "domains": 40,
+    "domains": 41,
     "categories": [
       {
         "key": "财务数据",
@@ -45,8 +45,8 @@
         "cn": "港股与美股"
       }
     ],
-    "test_ready": 280,
-    "sampled": 289,
+    "test_ready": 283,
+    "sampled": 293,
     "samples_provenance": {
       "captured_at": "2026-12-21",
       "credentials": "maintainer",
@@ -10979,6 +10979,954 @@
             "ec": 454.0,
             "result": null,
             "captured_at": "2026-12-05"
+          }
+        }
+      ],
+      "composites": []
+    },
+    {
+      "ns": "bank",
+      "cn": "银行资产质量",
+      "chapter": "财务数据",
+      "category": "fundamentals",
+      "domain": "fund.bank",
+      "domain_cn": "银行资产质量",
+      "domain_description": "A 股上市银行资产质量监管口径（年报原文五级分类表 + 拨备变动表提取， 2021–2025 五个年报期，41 家覆盖）。10 个指标：贷款总额 / 不良贷款余额 / 不良率 / 五级分类五档占比 / 拨备覆盖率 / 拨贷比。每条指标自带质量状态（ok/review/ unavailable/missing_row/out_of_range）与披露值对照——**看数值前先看 status**。 三个读面：单家一期全指标、单指标五期序列、某期全行业横截面。",
+      "domain_units": {
+        "raw_value": "上游年报提取**原值**（本域不做换算）：率=百分数（1.2657 = 1.2657%）、 金额=百万元或千元（源表声明单位见 unit 列，二者混用）",
+        "unit": "源表声明单位（金额多为「百万元」、率「%」；部分银行金额实为千元，见 notes）",
+        "disclosed": "与 value 同单位的上游披露值（只对不良率/拨备覆盖率/拨贷比有值）",
+        "period": "报告期 YYYY-MM-DD（年报期，固定 XX-12-31）"
+      },
+      "interfaces": [
+        {
+          "key": "bank.metrics",
+          "ns": "bank",
+          "method": "metrics",
+          "cn": "单家银行一期全部监管指标",
+          "composite": false,
+          "group": "银行资产质量",
+          "desc": "单家银行一期全部监管指标（10 行，上游原值）→ DataFrame。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位 A 股银行代码（也收带市场/交易所后缀写法）"
+            },
+            {
+              "name": "period",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "报告期 ``YYYY-MM-DD``（年报期，已覆盖 2021-12-31~2025-12-31）"
+            }
+          ],
+          "intro": [
+            "行 = 指标（固定序），**数值原样透传**：`raw_value` 是上游提取值、`unit` 是源表声明单位（率=百分数如 1.2657；金额=百万元或千元，见类说明）。 `status` 非 ok 时 `raw_value` 不可用（上游把缺数写成 0，此处不为它编造 null——如实给出并靠 status 区分）。`disclosed` 只对不良率/拨备覆盖率/ 拨贷比有值。"
+          ],
+          "returns": {
+            "kind": "object",
+            "desc": null,
+            "fields": [
+              {
+                "name": "period",
+                "type": "string",
+                "unit": null,
+                "desc": "报告期 YYYY-MM-DD（年报期）"
+              },
+              {
+                "name": "code",
+                "type": "string",
+                "unit": null,
+                "desc": "指标代码（bank.* 共 10 个）"
+              },
+              {
+                "name": "cn",
+                "type": "string",
+                "unit": null,
+                "desc": "指标中文名"
+              },
+              {
+                "name": "raw_value",
+                "type": "float",
+                "unit": null,
+                "desc": "上游原值（率=百分数、金额=百万元或千元）",
+                "optional": true
+              },
+              {
+                "name": "unit",
+                "type": "string",
+                "unit": null,
+                "desc": "源表声明单位（% / 百万元 / 千元）"
+              },
+              {
+                "name": "status",
+                "type": "string",
+                "unit": null,
+                "desc": "质量状态（ok/review/unavailable/missing_row；非 ok 时 value 不可用）"
+              },
+              {
+                "name": "reason",
+                "type": "string",
+                "unit": null,
+                "desc": "状态原因",
+                "optional": true
+              },
+              {
+                "name": "disclosed",
+                "type": "float",
+                "unit": null,
+                "desc": "披露值（与 value 同单位；仅不良率/拨备覆盖率/拨贷比有值）",
+                "optional": true
+              }
+            ]
+          },
+          "notes": [
+            "status 非 ok 时 raw_value 不可用（上游缺数写 0）；disclosed 只有 3 个指标有值"
+          ],
+          "when_to_use": [
+            "这家银行这一年资产质量怎么样（不良率/五级分类/拨备一次看全）",
+            "单家银行某年年报的贷款总额与不良贷款余额",
+            "对比自算拨备覆盖率与年报披露值是否一致",
+            "AI 问答：给出银行代码与年份，返回 10 个监管指标清单"
+          ],
+          "boundary": "单家**单期**全指标（10 行，指标固定序）。看五期走势用 bank.series； 看某期全行业排名用 bank.board。period 必须是已覆盖的年报期（2021–2025 的 12-31），传其他期返回空行不是报错。返回行自带 status，unavailable 表示源侧 不可得——不要当 0 参与计算。",
+          "coverage_start": {
+            "date": "2021-12-31",
+            "note": "41 家上市银行 2021–2025 五个年报期；2018–2020 与半年报/季报源侧未提取"
+          },
+          "docs_visible": true,
+          "example": "cli.bank.metrics(\"600036\", period=\"2025-12-31\")",
+          "test": {
+            "kwargs": {
+              "symbol": "600036",
+              "period": "2025-12-31"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600036",
+              "xs_lines": [
+                "return bank.metrics(\"600036\", \"2025-12-31\")"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "bank.metrics",
+            "kwargs": {
+              "symbol": "600036",
+              "period": "2025-12-31"
+            },
+            "ec": 620.0,
+            "captured_at": "2026-12-22",
+            "shape_fp": "102792389e7f",
+            "result": [
+              {
+                "period": "2025-12-31",
+                "code": "bank.total_loans",
+                "cn": "贷款总额",
+                "raw_value": 7258058.0,
+                "unit": "百万元",
+                "status": "ok",
+                "reason": "",
+                "disclosed": null
+              },
+              {
+                "period": "2025-12-31",
+                "code": "bank.npl_balance",
+                "cn": "不良贷款余额",
+                "raw_value": 68206.0,
+                "unit": "百万元",
+                "status": "ok",
+                "reason": "",
+                "disclosed": null
+              },
+              {
+                "period": "2025-12-31",
+                "code": "bank.npl_ratio",
+                "cn": "不良贷款率",
+                "raw_value": 0.9397,
+                "unit": "%",
+                "status": "ok",
+                "reason": "",
+                "disclosed": 0.94
+              },
+              {
+                "period": "2025-12-31",
+                "code": "bank.normal_ratio",
+                "cn": "正常类贷款占比",
+                "raw_value": 97.6293,
+                "unit": "%",
+                "status": "ok",
+                "reason": "",
+                "disclosed": null
+              },
+              {
+                "period": "2025-12-31",
+                "code": "bank.special_mention_ratio",
+                "cn": "关注类贷款占比",
+                "raw_value": 1.431,
+                "unit": "%",
+                "status": "ok",
+                "reason": "",
+                "disclosed": null
+              },
+              {
+                "period": "2025-12-31",
+                "code": "bank.substandard_ratio",
+                "cn": "次级类贷款占比",
+                "raw_value": 0.2239,
+                "unit": "%",
+                "status": "ok",
+                "reason": "",
+                "disclosed": null
+              },
+              {
+                "period": "2025-12-31",
+                "code": "bank.doubtful_ratio",
+                "cn": "可疑类贷款占比",
+                "raw_value": 0.2713,
+                "unit": "%",
+                "status": "ok",
+                "reason": "",
+                "disclosed": null
+              },
+              {
+                "period": "2025-12-31",
+                "code": "bank.loss_ratio",
+                "cn": "损失类贷款占比",
+                "raw_value": 0.4445,
+                "unit": "%",
+                "status": "ok",
+                "reason": "",
+                "disclosed": null
+              },
+              {
+                "period": "2025-12-31",
+                "code": "bank.provision_coverage",
+                "cn": "拨备覆盖率",
+                "raw_value": 391.7866,
+                "unit": "%",
+                "status": "ok",
+                "reason": "",
+                "disclosed": 391.79
+              },
+              {
+                "period": "2025-12-31",
+                "code": "bank.provision_rate",
+                "cn": "拨贷比",
+                "raw_value": 3.6817,
+                "unit": "%",
+                "status": "ok",
+                "reason": "",
+                "disclosed": 3.68
+              }
+            ]
+          }
+        },
+        {
+          "key": "bank.series",
+          "ns": "bank",
+          "method": "series",
+          "cn": "单家银行单指标五期序列",
+          "composite": false,
+          "group": "银行资产质量",
+          "desc": "单家银行单指标五期序列（period 升序，上游原值）→ DataFrame。",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "desc": "6 位 A 股银行代码（也收带市场/交易所后缀写法）"
+            },
+            {
+              "name": "metric",
+              "type": "string",
+              "required": false,
+              "default": "'npl_ratio'",
+              "desc": "指标代码（``bank.`` 前缀可省，缺省 ``npl_ratio``）"
+            }
+          ],
+          "intro": [
+            "数值原样透传（率=百分数、金额=百万元/千元，单位随源表）。`status` 非 ok 的期 `raw_value` 不可用（上游缺数写成 0）。看多个指标请多次调用。"
+          ],
+          "returns": {
+            "kind": "object",
+            "desc": null,
+            "fields": [
+              {
+                "name": "period",
+                "type": "string",
+                "unit": null,
+                "desc": "报告期 YYYY-MM-DD（升序）"
+              },
+              {
+                "name": "code",
+                "type": "string",
+                "unit": null,
+                "desc": "指标代码（入参回显）"
+              },
+              {
+                "name": "raw_value",
+                "type": "float",
+                "unit": null,
+                "desc": "上游原值（率=百分数、金额=百万元或千元）",
+                "optional": true
+              },
+              {
+                "name": "unit",
+                "type": "string",
+                "unit": null,
+                "desc": "源表声明单位（% / 百万元 / 千元）"
+              },
+              {
+                "name": "status",
+                "type": "string",
+                "unit": null,
+                "desc": "质量状态"
+              },
+              {
+                "name": "reason",
+                "type": "string",
+                "unit": null,
+                "desc": "状态原因",
+                "optional": true
+              }
+            ]
+          },
+          "notes": [
+            "status 非 ok 的期 raw_value 不可用（上游缺数写 0）"
+          ],
+          "when_to_use": [
+            "这家银行的不良率近五年怎么走的",
+            "某家银行拨备覆盖率逐年变化（是否持续下降）",
+            "贷款总额/不良余额的五年趋势",
+            "单指标跨年可比序列（已统一元/小数口径）"
+          ],
+          "boundary": "单家**单指标**五期序列（period 升序）。一次看多个指标请多次调用或用 bank.metrics 逐期取；看某期全行业该指标分布用 bank.board。metric_id 必须是 bank.metric_ids 里的 10 个之一（bank. 前缀必需），未知代码返回空行。",
+          "coverage_start": {
+            "date": "2021-12-31",
+            "note": "同 bank.metrics；每家最多 5 个年报期"
+          },
+          "docs_visible": true,
+          "example": "cli.bank.series(\"600036\", metric=\"npl_ratio\")",
+          "test": {
+            "kwargs": {
+              "symbol": "600036",
+              "metric": "npl_ratio"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600036",
+              "xs_lines": [
+                "return bank.series(\"600036\", \"bank.npl_ratio\")"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "bank.series",
+            "kwargs": {
+              "symbol": "600036",
+              "metric": "npl_ratio"
+            },
+            "ec": 328.0,
+            "captured_at": "2026-12-22",
+            "shape_fp": "df0073b22113",
+            "result": [
+              {
+                "period": "2025-12-31",
+                "code": "bank.npl_ratio",
+                "raw_value": 0.9397,
+                "unit": "%",
+                "status": "ok",
+                "reason": ""
+              },
+              {
+                "period": "2024-12-31",
+                "code": "bank.npl_ratio",
+                "raw_value": 0.9525,
+                "unit": "%",
+                "status": "ok",
+                "reason": ""
+              },
+              {
+                "period": "2023-12-31",
+                "code": "bank.npl_ratio",
+                "raw_value": 0.9461,
+                "unit": "%",
+                "status": "ok",
+                "reason": ""
+              },
+              {
+                "period": "2022-12-31",
+                "code": "bank.npl_ratio",
+                "raw_value": 0.9585,
+                "unit": "%",
+                "status": "ok",
+                "reason": ""
+              },
+              {
+                "period": "2021-12-31",
+                "code": "bank.npl_ratio",
+                "raw_value": 0.9131,
+                "unit": "%",
+                "status": "ok",
+                "reason": ""
+              }
+            ]
+          }
+        },
+        {
+          "key": "bank.board",
+          "ns": "bank",
+          "method": "board",
+          "cn": "某期全行业单指标横截面",
+          "composite": false,
+          "group": "银行资产质量",
+          "desc": "某期全行业单指标横截面（上游原值，按上游值升序）→ DataFrame。",
+          "params": [
+            {
+              "name": "period",
+              "type": "string",
+              "required": false,
+              "default": "''",
+              "desc": "报告期 ``YYYY-MM-DD``；空 = 上游最新期末"
+            },
+            {
+              "name": "metric",
+              "type": "string",
+              "required": false,
+              "default": "'npl_ratio'",
+              "desc": "指标代码（``bank.`` 前缀可省，缺省 ``npl_ratio``）"
+            }
+          ],
+          "intro": [
+            "每期约 39~40 家，`name` 由本地冻结证券表补齐（零 EC）。数值原样透传； `period` 显式传入时回显请求期，传空取上游最新期（上游不回传该字段， 故此时 `period` 为空串——不编造）。`status` 非 ok 的行 `raw_value` 不可用。"
+          ],
+          "returns": {
+            "kind": "object",
+            "desc": null,
+            "fields": [
+              {
+                "name": "period",
+                "type": "string",
+                "unit": null,
+                "desc": "报告期 YYYY-MM-DD（显式传期时回显；空=上游最新期、此处为空串）"
+              },
+              {
+                "name": "symbol",
+                "type": "string",
+                "unit": null,
+                "desc": "证券代码（6 位）"
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "unit": null,
+                "desc": "证券简称（本地冻结证券表）"
+              },
+              {
+                "name": "raw_value",
+                "type": "float",
+                "unit": null,
+                "desc": "上游原值（率=百分数、金额=百万元或千元）",
+                "optional": true
+              },
+              {
+                "name": "unit",
+                "type": "string",
+                "unit": null,
+                "desc": "源表声明单位（% / 百万元 / 千元）"
+              },
+              {
+                "name": "status",
+                "type": "string",
+                "unit": null,
+                "desc": "质量状态（非 ok 时 value 不可用）"
+              }
+            ]
+          },
+          "notes": [
+            "rate 类指标（不良率/各档占比/拨备类）升序 = 从低到高；额类（贷款总额/不良余额）= 从小到大"
+          ],
+          "when_to_use": [
+            "2025 年全部上市银行的不良率排名",
+            "某期哪家银行拨备覆盖率最高/最低",
+            "全行业某指标横截面对比（按值升序，缺值在最后）",
+            "筛选资产质量相对更优的银行"
+          ],
+          "boundary": "某期**全行业单指标**横截面（39~40 家，按值升序、缺值排后）。period 传空取库里最新期末（新一期入库自动前移，不写死年份）。单家全指标用 bank.metrics；跨期走势用 bank.series。status 非 ok 的行照样返回（数值可能为 null）——排名前请按 status 过滤。",
+          "coverage_start": {
+            "date": "2021-12-31",
+            "note": "同 bank.metrics；每期覆盖约 39 家（个别银行该期无表）"
+          },
+          "docs_visible": true,
+          "example": "cli.bank.board(period=\"2025-12-31\", metric=\"npl_ratio\")",
+          "test": {
+            "kwargs": {
+              "period": "2025-12-31",
+              "metric": "npl_ratio"
+            },
+            "path": "/v1/analysis/xs/eval",
+            "body": {
+              "symbol": "600519",
+              "xs_lines": [
+                "return bank.board(\"2025-12-31\", \"bank.npl_ratio\")"
+              ],
+              "args": {
+                "print.plain": true
+              },
+              "script_files": {},
+              "mode": "call",
+              "market": "cn"
+            }
+          },
+          "sample": {
+            "key": "bank.board",
+            "kwargs": {
+              "period": "2025-12-31",
+              "metric": "npl_ratio"
+            },
+            "ec": 3131.0,
+            "captured_at": "2026-12-22",
+            "shape_fp": "4c9f84baeb90",
+            "result": [
+              {
+                "period": "2025-12-31",
+                "symbol": "001227",
+                "name": "兰州银行",
+                "raw_value": 1.8231,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "002958",
+                "name": "青农商行",
+                "raw_value": 1.7463,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "002936",
+                "name": "郑州银行",
+                "raw_value": 1.7134,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "600928",
+                "name": "西安银行",
+                "raw_value": 1.6492,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601997",
+                "name": "贵阳银行",
+                "raw_value": 1.5861,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "600015",
+                "name": "华夏银行",
+                "raw_value": 1.554,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "600016",
+                "name": "民生银行",
+                "raw_value": 1.4931,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601916",
+                "name": "浙商银行",
+                "raw_value": 1.3542,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601860",
+                "name": "紫金银行",
+                "raw_value": 1.3481,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601939",
+                "name": "建设银行",
+                "raw_value": 1.313,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601398",
+                "name": "工商银行",
+                "raw_value": 1.308,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601169",
+                "name": "北京银行",
+                "raw_value": 1.2904,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601328",
+                "name": "交通银行",
+                "raw_value": 1.2822,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601818",
+                "name": "光大银行",
+                "raw_value": 1.2749,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601288",
+                "name": "农业银行",
+                "raw_value": 1.2657,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601988",
+                "name": "中国银行",
+                "raw_value": 1.2305,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601229",
+                "name": "上海银行",
+                "raw_value": 1.1797,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601577",
+                "name": "长沙银行",
+                "raw_value": 1.152,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601998",
+                "name": "中信银行",
+                "raw_value": 1.1466,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601963",
+                "name": "重庆银行",
+                "raw_value": 1.1403,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601166",
+                "name": "兴业银行",
+                "raw_value": 1.08,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601077",
+                "name": "渝农商行",
+                "raw_value": 1.0773,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "000001",
+                "name": "平安银行",
+                "raw_value": 1.0529,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601665",
+                "name": "齐鲁银行",
+                "raw_value": 1.0499,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "002948",
+                "name": "青岛银行",
+                "raw_value": 0.9676,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601825",
+                "name": "沪农商行",
+                "raw_value": 0.9577,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601658",
+                "name": "邮储银行",
+                "raw_value": 0.9503,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "600036",
+                "name": "招商银行",
+                "raw_value": 0.9397,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "603323",
+                "name": "苏农银行",
+                "raw_value": 0.8805,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "600919",
+                "name": "江苏银行",
+                "raw_value": 0.8358,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601009",
+                "name": "南京银行",
+                "raw_value": 0.8311,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "002966",
+                "name": "苏州银行",
+                "raw_value": 0.8245,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "002807",
+                "name": "江阴银行",
+                "raw_value": 0.8203,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "600908",
+                "name": "无锡银行",
+                "raw_value": 0.7739,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601187",
+                "name": "厦门银行",
+                "raw_value": 0.7682,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601128",
+                "name": "常熟银行",
+                "raw_value": 0.7589,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "002142",
+                "name": "宁波银行",
+                "raw_value": 0.7585,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "600926",
+                "name": "杭州银行",
+                "raw_value": 0.7578,
+                "unit": "%",
+                "status": "ok"
+              },
+              {
+                "period": "2025-12-31",
+                "symbol": "601838",
+                "name": "成都银行",
+                "raw_value": 0.6831,
+                "unit": "%",
+                "status": "ok"
+              }
+            ]
+          }
+        },
+        {
+          "key": "bank.metric_ids",
+          "ns": "bank",
+          "method": "metric_ids",
+          "cn": "银行指标代码目录",
+          "composite": false,
+          "group": "银行资产质量",
+          "desc": "银行指标代码目录（10 行：code/cn/unit/native_scale）→ DataFrame。",
+          "params": [],
+          "intro": [
+            "纯离线清单（零 EC、零上游读）。`unit` 是源表声明单位（金额类统一标 「百万元」但部分银行实为千元，见类说明）；`native_scale` 给出该指标的 原始量纲语义（金额多百万元/率百分数）。"
+          ],
+          "returns": {
+            "kind": "object",
+            "desc": null,
+            "fields": [
+              {
+                "name": "code",
+                "type": "string",
+                "unit": null,
+                "desc": "指标代码（bank.*）"
+              },
+              {
+                "name": "cn",
+                "type": "string",
+                "unit": null,
+                "desc": "指标中文名"
+              },
+              {
+                "name": "unit",
+                "type": "string",
+                "unit": null,
+                "desc": "源表声明单位（% / 百万元，部分银行千元）"
+              }
+            ]
+          },
+          "notes": [
+            "目录函数无期次语义（纯静态清单）——按 FIELD_CONVENTIONS 静态档案豁免登记"
+          ],
+          "when_to_use": [
+            "这套银行指标有哪些可用代码",
+            "取 10 个指标的代码与中文名做映射表",
+            "确认 metric_id 参数该传什么"
+          ],
+          "boundary": "纯离线指标目录（10 条，指标固定序，零取数开销）。不含期次与数值—— 取数用 bank.metrics/bank.series/bank.board。",
+          "docs_visible": true,
+          "example": "cli.bank.metric_ids()",
+          "test": null,
+          "test_note": "本面无法离线编译出可回放的请求体（组合链路依赖前置查询结果）。下方示例可直接复制运行。",
+          "sample": {
+            "key": "bank.metric_ids",
+            "kwargs": {},
+            "ec": 9.0,
+            "captured_at": "2026-12-22",
+            "shape_fp": "f5048a9b5439",
+            "result": [
+              {
+                "code": "bank.total_loans",
+                "cn": "贷款总额",
+                "unit": "百万元（部分银行为千元，见说明）"
+              },
+              {
+                "code": "bank.npl_balance",
+                "cn": "不良贷款余额",
+                "unit": "百万元（部分银行为千元，见说明）"
+              },
+              {
+                "code": "bank.npl_ratio",
+                "cn": "不良贷款率",
+                "unit": "%"
+              },
+              {
+                "code": "bank.normal_ratio",
+                "cn": "正常类贷款占比",
+                "unit": "%"
+              },
+              {
+                "code": "bank.special_mention_ratio",
+                "cn": "关注类贷款占比",
+                "unit": "%"
+              },
+              {
+                "code": "bank.substandard_ratio",
+                "cn": "次级类贷款占比",
+                "unit": "%"
+              },
+              {
+                "code": "bank.doubtful_ratio",
+                "cn": "可疑类贷款占比",
+                "unit": "%"
+              },
+              {
+                "code": "bank.loss_ratio",
+                "cn": "损失类贷款占比",
+                "unit": "%"
+              },
+              {
+                "code": "bank.provision_coverage",
+                "cn": "拨备覆盖率",
+                "unit": "%"
+              },
+              {
+                "code": "bank.provision_rate",
+                "cn": "拨贷比",
+                "unit": "%"
+              }
+            ]
           }
         }
       ],

@@ -121,6 +121,66 @@ ValuationDaily_basicRow = TypedDict("ValuationDaily_basicRow", {"ok": bool, "as_
 ValuationDaily_basic_multiRow = TypedDict("ValuationDaily_basic_multiRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
 WorkoutBoardRow = TypedDict("WorkoutBoardRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
 
+class BankNS(_Ns):
+    """银行资产质量（fund.bank）。
+
+    域备注（入口选择与口径；完整语义见 docs/GUIDE.md）：
+    - 覆盖率：上市银行 41 家 × 2021–2025 五个年报期；非银行标的无此套指标（返回空）。 2018–2020 与半年报/季报未覆盖（源侧未提取）
+    - 更新频率 = 年报频，且**非自动**：年报季后由维护者手工重跑物化，新一期入库后 board 的缺省期自动前移；无日更/季更承诺
+    - status 五态必须逐行看：ok=三档断言全过；review=断言有未过项（值可疑）； unavailable=源侧不可得（该期无表/无合计行，**不是 0**）；missing_row=表在但缺 必要行（如缺分母）；out_of_range=量级不合理已弃值。把 review 当 ok 用=把可疑 数字当结论
+    - 拨备两指标（覆盖率/拨贷比）覆盖率低是**源侧限制不是数据缺陷**：跨域取数 （拨备变动表期末余额 ÷ 五级分类分母），与披露值 2% 内对账通过才算 ok； 未过对账的如实标 review，缺期末余额行的标 unavailable。不必为此重试
+    - disclosed_value 是年报披露值，只对三个指标有值：不良率（表内披露不良占比）、 拨备覆盖率、拨贷比；其余 7 个指标恒为 null（源侧不单独披露）
+    - 与指标码族的分工：$NPLR/$LLPCR/$NPLR_LLPCR 是引擎实时求值口径（覆盖仅个别 银行），本域是年报原文五级分类表提取口径（覆盖 41 家 × 5 期、带质量状态）。 两者来源不同、数字可能不同，不可混用或互相校验
+    - **不做数值换算**：value 是上游原值（率=百分数 1.2657=1.2657%、金额=百万元 或千元）。要「率=小数/额=元」请按 unit 自行换算——SDK 不替用户猜单位
+    - **unit 不可全信**：库里金额一律写「百万元」，但部分银行（多为 2025 起新披露 表）实为千元。判别线索：同一 (证券, 报告期) 的 total_loans 实测两簇——百万元 上限 2.71e7、千元下限 1.34e8（间隙 5 倍、零重叠），>4e7 基本可判为千元表
+    - **raw_value=0 不代表 0**：源侧不可得的期上游写了 0。status 非 ok 时 value 一律 不可用（unavailable=源侧无表/无合计行、missing_row=缺分母、review=值可疑）
+    """
+
+    def metrics(self, sym: str, period: str, _raw: bool = False) -> Any:
+        """单家银行一期全部监管指标
+
+:param sym: 6 位 A 股银行代码（也收带市场/交易所后缀写法）
+:param period: 报告期 YYYY-MM-DD（年报期，已覆盖 2021-12-31 ~ 2025-12-31）
+
+:returns: ARR · 10 行指标（指标固定序：规模→资产质量→五级分类→拨备）
+        """
+        return _out(self._client.call("bank.metrics", sym=sym, period=period, _raw=_raw), _raw, surface="bank.metrics")
+
+    def series(self, sym: str, metric_id: str = 'bank.npl_ratio', _raw: bool = False) -> Any:
+        """单家银行单指标五期序列
+
+:param sym: 6 位 A 股银行代码（也收带市场/交易所后缀写法）
+:param metric_id: 指标代码（bank. 前缀，见 bank.metric_ids；缺省 bank.npl_ratio）
+
+:returns: ARR · 按期升序（旧→新）
+        """
+        kw: dict[str, Any] = {"sym": sym}
+        if metric_id is not None:
+            kw["metric_id"] = metric_id
+        return _out(self._client.call("bank.series", **kw, _raw=_raw), _raw, surface="bank.series")
+
+    def board(self, period: str = '', metric_id: str = 'bank.npl_ratio', _raw: bool = False) -> Any:
+        """某期全行业单指标横截面
+
+:param period: 报告期 YYYY-MM-DD；空 = 库内最新期末
+:param metric_id: 指标代码（bank. 前缀，见 bank.metric_ids；缺省 bank.npl_ratio）
+
+:returns: ARR · 按值升序（缺值在后）
+        """
+        kw: dict[str, Any] = {}
+        if period is not None:
+            kw["period"] = period
+        if metric_id is not None:
+            kw["metric_id"] = metric_id
+        return _out(self._client.call("bank.board", **kw, _raw=_raw), _raw, surface="bank.board")
+
+    def metric_ids(self, _raw: bool = False) -> Any:
+        """银行指标代码目录
+
+:returns: ARR · 10 行指标目录（固定序）
+        """
+        return _out(self._client.call("bank.metric_ids", _raw=_raw), _raw, surface="bank.metric_ids")
+
 class BlocktradeNS(_Ns):
     """大宗交易（market.blocktrade）。
 
@@ -4591,6 +4651,7 @@ class WorkoutNS(_Ns):
         return _out(self._client.call("workout.query", sym=sym, _raw=_raw), _raw, surface="workout.query")
 
 NAMESPACES: dict[str, type[_Ns]] = {
+    "bank": BankNS,
     "blocktrade": BlocktradeNS,
     "board": BoardNS,
     "bonus": BonusNS,

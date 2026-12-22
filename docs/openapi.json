@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.51.1",
+    "version": "4.52.0",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 3056 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -10479,6 +10479,318 @@
               -100,
               100
             ]
+          }
+        }
+      }
+    },
+    "/bank/metrics": {
+      "post": {
+        "operationId": "bank_metrics",
+        "summary": "单家银行一期全部监管指标（10 行，上游原值）→ DataFrame。",
+        "description": "行 = 指标（固定序），**数值原样透传**：``raw_value`` 是上游提取值、``unit``、是源表声明单位（率=百分数如 1.2657；金额=百万元或千元，见类说明）。、``status`` 非 ok 时 ``raw_value`` 不可用（上游把缺数写成 0，此处不为它编造、null——如实给出并靠 status 区分）。``disclosed`` 只对不良率/拨备覆盖率/、拨贷比有值。、:returns: DataFrame · period/code/cn/raw_value/unit/status/reason/disclosed、底层目录函数 `bank.metrics`。SDK 调用：`cli.bank.metrics(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股银行代码（也收带市场/交易所后缀写法）"
+                  },
+                  "period": {
+                    "type": "string",
+                    "description": "报告期 ``YYYY-MM-DD``（年报期，已覆盖 2021-12-31~2025-12-31）"
+                  }
+                },
+                "required": [
+                  "symbol",
+                  "period"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "银行指标行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "period": {
+                        "type": "string",
+                        "description": "报告期 YYYY-MM-DD（年报期）"
+                      },
+                      "code": {
+                        "type": "string",
+                        "description": "指标代码（bank.total_loans / bank.npl_ratio 等 10 个）"
+                      },
+                      "cn": {
+                        "type": "string",
+                        "description": "指标中文名"
+                      },
+                      "raw_value": {
+                        "type": "number",
+                        "description": "上游原值（率=百分数 1.2657=1.2657%、金额=百万元或千元；见 unit 与 status）"
+                      },
+                      "unit": {
+                        "type": "string",
+                        "description": "源表声明单位（金额多为百万元、率 %；部分银行金额实为千元）"
+                      },
+                      "status": {
+                        "type": "string",
+                        "description": "质量状态 ok/review/unavailable/missing_row/out_of_range（非 ok 时 value 不可用）"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "description": "状态原因（非 ok 时的说明；ok 为空串）"
+                      },
+                      "disclosed": {
+                        "type": "number",
+                        "description": "披露值（口径同 raw_value：率=百分数、额=百万元或千元；只对不良率/拨备覆盖率/拨贷比有值，其余 null）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "raw_value": [
+              0,
+              1000000000000000.0
+            ],
+            "disclosed": [
+              0,
+              1000000000000000.0
+            ]
+          }
+        }
+      }
+    },
+    "/bank/series": {
+      "post": {
+        "operationId": "bank_series",
+        "summary": "单家银行单指标五期序列（period 升序，上游原值）→ DataFrame。",
+        "description": "数值原样透传（率=百分数、金额=百万元/千元，单位随源表）。``status`` 非、ok 的期 ``raw_value`` 不可用（上游缺数写成 0）。看多个指标请多次调用。、:returns: DataFrame · period/code/raw_value/unit/status/reason、底层目录函数 `bank.series`。SDK 调用：`cli.bank.series(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股银行代码（也收带市场/交易所后缀写法）"
+                  },
+                  "metric": {
+                    "type": "string",
+                    "description": "指标代码（``bank.`` 前缀可省，缺省 ``npl_ratio``）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "指标序列行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "period": {
+                        "type": "string",
+                        "description": "报告期 YYYY-MM-DD（升序）"
+                      },
+                      "code": {
+                        "type": "string",
+                        "description": "指标代码（入参回显）"
+                      },
+                      "raw_value": {
+                        "type": "number",
+                        "description": "上游原值（率=百分数、金额=百万元或千元）"
+                      },
+                      "unit": {
+                        "type": "string",
+                        "description": "源表声明单位（% / 百万元 / 千元）"
+                      },
+                      "status": {
+                        "type": "string",
+                        "description": "质量状态（unavailable 该期源侧不可得）"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "description": "状态原因"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "raw_value": [
+              0,
+              1000000000000000.0
+            ]
+          }
+        }
+      }
+    },
+    "/bank/board": {
+      "post": {
+        "operationId": "bank_board",
+        "summary": "某期全行业单指标横截面（上游原值，按上游值升序）→ DataFrame。",
+        "description": "每期约 39~40 家，``name`` 由本地冻结证券表补齐（零 EC）。数值原样透传；、``period`` 显式传入时回显请求期，传空取上游最新期（上游不回传该字段，、故此时 ``period`` 为空串——不编造）。``status`` 非 ok 的行 ``raw_value`` 不可用。、:returns: DataFrame · period/symbol/name/raw_value/unit/status、底层目录函数 `bank.board`。SDK 调用：`cli.bank.board(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "period": {
+                    "type": "string",
+                    "description": "报告期 ``YYYY-MM-DD``；空 = 上游最新期末"
+                  },
+                  "metric": {
+                    "type": "string",
+                    "description": "指标代码（``bank.`` 前缀可省，缺省 ``npl_ratio``）"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "横截面行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "period": {
+                        "type": "string",
+                        "description": "报告期 YYYY-MM-DD（实际取到的期末）"
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "description": "证券代码（6 位）"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "证券简称"
+                      },
+                      "raw_value": {
+                        "type": "number",
+                        "description": "上游原值（率=百分数、金额=百万元或千元）"
+                      },
+                      "unit": {
+                        "type": "string",
+                        "description": "源表声明单位（% / 百万元 / 千元）"
+                      },
+                      "status": {
+                        "type": "string",
+                        "description": "质量状态（非 ok 行数值可能为 null）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "raw_value": [
+              0,
+              1000000000000000.0
+            ]
+          }
+        }
+      }
+    },
+    "/bank/metric_ids": {
+      "post": {
+        "operationId": "bank_metric_ids",
+        "summary": "银行指标代码目录（10 行：code/cn/unit/native_scale）→ DataFrame。",
+        "description": "纯离线清单（零 EC、零上游读）。``unit`` 是源表声明单位（金额类统一标、「百万元」但部分银行实为千元，见类说明）；``native_scale`` 给出该指标的、原始量纲语义（金额多百万元/率百分数）。、:returns: DataFrame · code/cn/unit（指标固定序：规模→资产质量→五级分类→拨备）、底层目录函数 `bank.metric_ids`。SDK 调用：`cli.bank.metric_ids(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "指标目录行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "description": "指标代码（bank.*）"
+                      },
+                      "cn": {
+                        "type": "string",
+                        "description": "指标中文名"
+                      },
+                      "unit": {
+                        "type": "string",
+                        "description": "源表声明单位（% / 百万元，部分银行千元）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

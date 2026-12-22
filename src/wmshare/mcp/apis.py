@@ -23,7 +23,7 @@ from wmshare.catalog import is_internal_name
 
 _SYMBOL_NAMES = {"symbol", "sym", "stk", "code"}
 _LIST_SYMBOL_NAMES = {"symbols", "codes"}
-_DATE_NAME_HINTS = ("date", "begin", "end")
+_DATE_NAME_HINTS = ("date", "begin", "end", "period")
 
 #: 无默认值必填参数的按名样值（字面量，可被 ast.literal_eval）；推导不出返回 None。
 #: None 的参数不进示例，路由示例缺参由 test_mcp_apis 的签名绑定门禁红出来补手工表。
@@ -33,10 +33,16 @@ _SAMPLE_BY_NAME: dict[str, str] = {
     "n": "5",
     "trig": "130.0",
     "annual": "2024",
+    # 4.52 银行资产质量：银行指标码（非 $ 前缀）与年报期
+    "metric": '"npl_ratio"',
 }
 
 # 必选参数无自然字面值的方法走手工示例（占位描述指向取值来源，禁 <REQUIRED>）。
 _HAND_EXAMPLES: dict[str, str] = {
+    # 4.52 银行资产质量：示例标的必须落在银行（600519 是白酒，返回空表）
+    "bank.metrics": 'cli.bank.metrics("600036", period="2025-12-31")',
+    "bank.series": 'cli.bank.series("600036", metric="npl_ratio")',
+    "bank.board": 'cli.bank.board(period="2025-12-31", metric="npl_ratio")',
     "notice.category_regex": 'cli.notice.category_regex("buyback")',
     "pdf_doc.find_by_url": 'cli.pdf_doc.find_by_url("<公告行 url 字段>")',
     "pdf_doc.find_by_key": 'cli.pdf_doc.find_by_key("<search() 行 file_key 字段>")',

@@ -1,6 +1,6 @@
 # wmshare
 
-> 覆盖 A 股、港股、美股的 Python 财经数据 SDK：40 个数据域、486 个底层函数、3056 个指标码、265 个核心接口 + 24 个组合接口（共 289 个 friendly API）。BSD-3-Clause 开源；取数需开放平台凭证（环境变量 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。
+> 覆盖 A 股、港股、美股的 Python 财经数据 SDK：41 个数据域、490 个底层函数、3056 个指标码、269 个核心接口 + 24 个组合接口（共 293 个 friendly API）。BSD-3-Clause 开源；取数需开放平台凭证（环境变量 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。
 
 ## Docs
 
@@ -12,12 +12,12 @@
 - [指标库 INDICATORS](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/INDICATORS.md)：全量指标码按族导航——命名语法、11 组精选口径、死码清单与场景速查（先查码，禁止自算已有指标）
 - [指标单页索引](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/indicators/README.md)：逐码一页（类型/市场/单位/取数示例），长尾检索与 AI 引用入口
 - [AI 用法](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)：MCP server、skill、文档上下文与报错驱动的 Agent 接入路径
-- [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)：265 个核心接口 + 24 个组合接口的参数 / 返回 / 单位口径（字段字典 [fields.json](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/fields.json)）
+- [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)：269 个核心接口 + 24 个组合接口的参数 / 返回 / 单位口径（字段字典 [fields.json](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/fields.json)）
 - [限制与配额](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/LIMITS.md)：单次/批量/限流/重试硬限制、先估后取（`cli.cost_estimate`）与取数配方
 - [错误码](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/ERRORS.md)：异常层级 + 全部 `code`（含义/可重试/处理）
 - [数据日历](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/DATA_CALENDAR.md)：各数据集更新频率与过期阈值；[兼容政策](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/COMPATIBILITY.md)：弃用窗口与迁移表
 - [Agent Skill](https://raw.githubusercontent.com/open-winmale/wmshare/main/src/wmshare/skills/wmshare/SKILL.md)：随包分发的 agent 用法合同（目录先行、单位铁律、决策树、坑位）
-- [可运行示例](https://raw.githubusercontent.com/open-winmale/wmshare/main/examples/README.md)：63 个编号示例（全部支持演示客户端离线试跑），CI 端到端覆盖
+- [可运行示例](https://raw.githubusercontent.com/open-winmale/wmshare/main/examples/README.md)：64 个编号示例（全部支持演示客户端离线试跑），CI 端到端覆盖
 - [CHANGELOG](https://raw.githubusercontent.com/open-winmale/wmshare/main/CHANGELOG.md)：版本历史
 
 ## Key Concepts
@@ -44,6 +44,7 @@
 - `disc.pdf_doc`（公告 PDF 全文）：公告 PDF 正文库——按票/日期/标题/状态检索、按 file_key/原文链接定位、 读提取正文（pdftotext 预览）与财报 markdown/经营评述、查转换任务状态
 - `disc.survey`（机构调研）：A 股机构调研/业绩说明会（上游数据服务，raw 直读）
 - `disc.workout`（契约套利）（cli.workout）：契约套利条款事件——要约收购/换股吸收合并/现金选择权等（披露原文提取）， 提供进行中看板与单票条款查询
+- `fund.bank`（银行资产质量）（cli.bank）：A 股上市银行资产质量监管口径（年报原文五级分类表 + 拨备变动表提取， 2021–2025 五个年报期，41 家覆盖）
 - `fund.estimates`（盈利预测与研报）（cli.estimates）：卖方研究数据——机构盈利预测（逐年 EPS/PE，A=实际 E=预测）、预测明细 （机构/研究员/归母净利/评级）、评级统计（综合评级与买卖家数按窗口）、个股研报列表
 - `fund.financing`（融资事件）（cli.financing）：融资事件读面——首发/增发/配股/优先股统一事件清单与债券发行（含可转债转股 条款）
 - `fund.holdings`（逐基金持仓）：公募基金逐只持仓明细（天天基金 F10「基金持仓」jjcc，raw 直读）
@@ -77,7 +78,7 @@
 
 9 章 × 章内业务类目；接口级唯一归属（同命名空间可跨类目），与 [API.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md) 章节分节同源。
 
-- **财务数据**（49）：三大报表(8) · 财务指标(5) · 估值(4) · 分红派息(16) · 经营分部(7) · 业绩预告(6) · 数据覆盖与发现(3)
+- **财务数据**（53）：三大报表(8) · 财务指标(5) · 估值(4) · 分红派息(16) · 经营分部(7) · 业绩预告(6) · 银行资产质量(4) · 数据覆盖与发现(3)
 - **股本股东**（45）：股本与质押(12) · 股东增减持(5) · 解禁与回购(6) · 机构与北向持仓(4) · 公司投资与合同(6) · 并购与重大事项(5) · 高管与员工(2) · 融资事件(3) · 契约套利(2)
 - **A股数据**（68）：行情与快照(16) · 条件选股与回测(10) · 个股资料(5) · 资金流向(9) · 融资融券(4) · 龙虎榜与大宗交易(6) · 市场广度与情绪(10) · 板块与概念(5) · 日历与参考(3)
 - **公告与研报**（27）：公告(11) · 披露文件与财报原文(8) · 盈利预测与研报(4) · 语料源(4)
@@ -126,8 +127,11 @@
 
 ## 单位与守护声明（机器可读）
 
-> 共 186 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
+> 共 189 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
 
+- `bank.board`: {"ranges": {"raw_value": [0, 1000000000000000.0]}}
+- `bank.metrics`: {"ranges": {"disclosed": [0, 1000000000000000.0], "raw_value": [0, 1000000000000000.0]}}
+- `bank.series`: {"ranges": {"raw_value": [0, 1000000000000000.0]}}
 - `blocktrade.by_date`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
 - `blocktrade.by_symbol`: {"ranges": {"amount": [0, 100000000000.0], "price": [0, 10000.0], "volume": [0, 1000000000.0]}}
 - `board.concept_list`: {"ranges": {"count": [0, 5000]}}

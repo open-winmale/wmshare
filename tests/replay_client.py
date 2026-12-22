@@ -96,6 +96,10 @@ _REPLAY_NAMESPACE_NAMES = (
     "option",
     # 4.23 行业比较（sys/industry，库名 sw）：快照未拍 → 整域 replay_unsupported
     "sw",
+    # 4.52 银行资产质量（sys/bank）：**已挂罐头**（replay_examples_ext.json 的
+    # bank.* 四条 = 2026-12-22 live 实拍值按新出口口径换算），canned 命中即返回
+    # 真数据；未拍参数组合仍落 replay_unsupported。
+    "bank",
 )
 
 
@@ -566,6 +570,8 @@ def load_replay_examples_ext() -> dict[str, Any]:
             "stocks.suspend_history", "board.concept_members",
             "holdertrade.by_date", "option.bars", "limitlist.by_symbol",
             "intl.query_filings_recent", "intl.holdings13f_roster", "intl.holdings13f_holders",
+            # 4.52 银行资产质量四面（门面经 _out() 收口 → DataFrame）
+            "bank.metrics", "bank.series", "bank.board", "bank.metric_ids",
         }
         out: dict[str, Any] = {}
         for key, item in (doc.get("samples") or {}).items():

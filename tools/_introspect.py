@@ -272,6 +272,12 @@ METHOD_EXAMPLE_VALUES = {
     ("sw", "returns"): {"_symbol": '"600519"'},
     ("sw", "efficiency"): {"_symbol": '"600519"'},
     ("sw", "dividend"): {"_symbol": '"600519"'},
+    # 银行资产质量（4.52）：period 必填则示例必须给真实年报期（缺表会落 … 占位）；
+    # code 是 bank.* 指标码，不能沿用 EXAMPLE_VALUES 的 $PE_TTM。
+    ("bank", "metrics"): {"_symbol": '"600036"', "period": '"2025-12-31"'},
+    ("bank", "series"): {"_symbol": '"600036"', "metric": '"npl_ratio"'},
+    # board 的 period 可选（空=最新期），示例给显式期更能说明形态
+    ("bank", "board"): {"period": '"2025-12-31"', "metric": '"npl_ratio"'},
 }
 
 # 组合接口的文档补充：说明纯计算内核所在包（自备数据时不联网、不计 EC）

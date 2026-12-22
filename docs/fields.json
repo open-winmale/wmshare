@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 385,
+  "count": 389,
   "domains": [
     {
       "id": "commodity.spot",
@@ -12034,6 +12034,275 @@
             "套利公式参数底表"
           ],
           "boundary": "规范化条款行（单票）；看板全览用 board。"
+        }
+      ]
+    },
+    {
+      "id": "fund.bank",
+      "kind": "raw",
+      "data_origin": [
+        "披露原文提取"
+      ],
+      "functions": [
+        {
+          "name": "bank.metrics",
+          "cn": "单家银行一期全部监管指标",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "field_units": {},
+          "ranges": {
+            "raw_value": [
+              0,
+              1000000000000000.0
+            ],
+            "disclosed": [
+              0,
+              1000000000000000.0
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "period",
+              "type": "string",
+              "optional": false,
+              "desc": "报告期 YYYY-MM-DD（年报期）"
+            },
+            {
+              "name": "code",
+              "type": "string",
+              "optional": false,
+              "desc": "指标代码（bank.total_loans / bank.npl_ratio 等 10 个）"
+            },
+            {
+              "name": "cn",
+              "type": "string",
+              "optional": false,
+              "desc": "指标中文名"
+            },
+            {
+              "name": "raw_value",
+              "type": "float64",
+              "optional": true,
+              "desc": "上游原值（率=百分数 1.2657=1.2657%、金额=百万元或千元；见 unit 与 status）",
+              "range": [
+                0,
+                1000000000000000.0
+              ]
+            },
+            {
+              "name": "unit",
+              "type": "string",
+              "optional": false,
+              "desc": "源表声明单位（金额多为百万元、率 %；部分银行金额实为千元）"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "optional": false,
+              "desc": "质量状态 ok/review/unavailable/missing_row/out_of_range（非 ok 时 value 不可用）"
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "optional": true,
+              "desc": "状态原因（非 ok 时的说明；ok 为空串）"
+            },
+            {
+              "name": "disclosed",
+              "type": "float64",
+              "optional": true,
+              "desc": "披露值（口径同 raw_value：率=百分数、额=百万元或千元；只对不良率/拨备覆盖率/拨贷比有值，其余 null）",
+              "range": [
+                0,
+                1000000000000000.0
+              ]
+            }
+          ],
+          "when_to_use": [
+            "这家银行这一年资产质量怎么样（不良率/五级分类/拨备一次看全）",
+            "单家银行某年年报的贷款总额与不良贷款余额",
+            "对比自算拨备覆盖率与年报披露值是否一致",
+            "AI 问答：给出银行代码与年份，返回 10 个监管指标清单"
+          ],
+          "boundary": "单家**单期**全指标（10 行，指标固定序）。看五期走势用 bank.series； 看某期全行业排名用 bank.board。period 必须是已覆盖的年报期（2021–2025 的 12-31），传其他期返回空行不是报错。返回行自带 status，unavailable 表示源侧 不可得——不要当 0 参与计算。",
+          "coverage_start": {
+            "date": "2021-12-31",
+            "note": "41 家上市银行 2021–2025 五个年报期；2018–2020 与半年报/季报源侧未提取"
+          }
+        },
+        {
+          "name": "bank.series",
+          "cn": "单家银行单指标五期序列",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "field_units": {},
+          "ranges": {
+            "raw_value": [
+              0,
+              1000000000000000.0
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "period",
+              "type": "string",
+              "optional": false,
+              "desc": "报告期 YYYY-MM-DD（升序）"
+            },
+            {
+              "name": "code",
+              "type": "string",
+              "optional": false,
+              "desc": "指标代码（入参回显）"
+            },
+            {
+              "name": "raw_value",
+              "type": "float64",
+              "optional": true,
+              "desc": "上游原值（率=百分数、金额=百万元或千元）",
+              "range": [
+                0,
+                1000000000000000.0
+              ]
+            },
+            {
+              "name": "unit",
+              "type": "string",
+              "optional": false,
+              "desc": "源表声明单位（% / 百万元 / 千元）"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "optional": false,
+              "desc": "质量状态（unavailable 该期源侧不可得）"
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "optional": true,
+              "desc": "状态原因"
+            }
+          ],
+          "when_to_use": [
+            "这家银行的不良率近五年怎么走的",
+            "某家银行拨备覆盖率逐年变化（是否持续下降）",
+            "贷款总额/不良余额的五年趋势",
+            "单指标跨年可比序列（已统一元/小数口径）"
+          ],
+          "boundary": "单家**单指标**五期序列（period 升序）。一次看多个指标请多次调用或用 bank.metrics 逐期取；看某期全行业该指标分布用 bank.board。metric_id 必须是 bank.metric_ids 里的 10 个之一（bank. 前缀必需），未知代码返回空行。",
+          "coverage_start": {
+            "date": "2021-12-31",
+            "note": "同 bank.metrics；每家最多 5 个年报期"
+          }
+        },
+        {
+          "name": "bank.board",
+          "cn": "某期全行业单指标横截面",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "field_units": {},
+          "ranges": {
+            "raw_value": [
+              0,
+              1000000000000000.0
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "period",
+              "type": "string",
+              "optional": false,
+              "desc": "报告期 YYYY-MM-DD（实际取到的期末）"
+            },
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "证券代码（6 位）"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "desc": "证券简称"
+            },
+            {
+              "name": "raw_value",
+              "type": "float64",
+              "optional": true,
+              "desc": "上游原值（率=百分数、金额=百万元或千元）",
+              "range": [
+                0,
+                1000000000000000.0
+              ]
+            },
+            {
+              "name": "unit",
+              "type": "string",
+              "optional": false,
+              "desc": "源表声明单位（% / 百万元 / 千元）"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "optional": false,
+              "desc": "质量状态（非 ok 行数值可能为 null）"
+            }
+          ],
+          "when_to_use": [
+            "2025 年全部上市银行的不良率排名",
+            "某期哪家银行拨备覆盖率最高/最低",
+            "全行业某指标横截面对比（按值升序，缺值在最后）",
+            "筛选资产质量相对更优的银行"
+          ],
+          "boundary": "某期**全行业单指标**横截面（39~40 家，按值升序、缺值排后）。period 传空取库里最新期末（新一期入库自动前移，不写死年份）。单家全指标用 bank.metrics；跨期走势用 bank.series。status 非 ok 的行照样返回（数值可能为 null）——排名前请按 status 过滤。",
+          "coverage_start": {
+            "date": "2021-12-31",
+            "note": "同 bank.metrics；每期覆盖约 39 家（个别银行该期无表）"
+          }
+        },
+        {
+          "name": "bank.metric_ids",
+          "cn": "银行指标代码目录",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "field_units": {},
+          "ranges": {},
+          "checks": [],
+          "fields": [
+            {
+              "name": "code",
+              "type": "string",
+              "optional": false,
+              "desc": "指标代码（bank.*）"
+            },
+            {
+              "name": "cn",
+              "type": "string",
+              "optional": false,
+              "desc": "指标中文名"
+            },
+            {
+              "name": "unit",
+              "type": "string",
+              "optional": false,
+              "desc": "源表声明单位（% / 百万元，部分银行千元）"
+            }
+          ],
+          "when_to_use": [
+            "这套银行指标有哪些可用代码",
+            "取 10 个指标的代码与中文名做映射表",
+            "确认 metric_id 参数该传什么"
+          ],
+          "boundary": "纯离线指标目录（10 条，指标固定序，零取数开销）。不含期次与数值—— 取数用 bank.metrics/bank.series/bank.board。"
         }
       ]
     },

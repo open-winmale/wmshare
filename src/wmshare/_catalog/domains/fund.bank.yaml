@@ -1,0 +1,184 @@
+id: fund.bank
+version: 1.0.0
+cn: 银行资产质量
+kind: raw
+category: fundamentals
+priority: P1
+markets: [cn]
+description: A 股上市银行资产质量监管口径（年报原文五级分类表 + 拨备变动表提取，
+  2021–2025 五个年报期，41 家覆盖）。10 个指标：贷款总额 / 不良贷款余额 / 不良率 /
+  五级分类五档占比 / 拨备覆盖率 / 拨贷比。每条指标自带质量状态（ok/review/
+  unavailable/missing_row/out_of_range）与披露值对照——**看数值前先看 status**。
+  三个读面：单家一期全指标、单指标五期序列、某期全行业横截面。
+data_origin: [披露原文提取]
+units:
+  raw_value: 上游年报提取**原值**（本域不做换算）：率=百分数（1.2657 = 1.2657%）、
+    金额=百万元或千元（源表声明单位见 unit 列，二者混用）
+  unit: 源表声明单位（金额多为「百万元」、率「%」；部分银行金额实为千元，见 notes）
+  disclosed: 与 value 同单位的上游披露值（只对不良率/拨备覆盖率/拨贷比有值）
+  period: 报告期 YYYY-MM-DD（年报期，固定 XX-12-31）
+requires: {path: sys/bank/init.xs, preloaded: true}
+notes:
+  - '覆盖率：上市银行 41 家 × 2021–2025 五个年报期；非银行标的无此套指标（返回空）。
+    2018–2020 与半年报/季报未覆盖（源侧未提取）'
+  - '更新频率 = 年报频，且**非自动**：年报季后由维护者手工重跑物化，新一期入库后
+    board 的缺省期自动前移；无日更/季更承诺'
+  - 'status 五态必须逐行看：ok=三档断言全过；review=断言有未过项（值可疑）；
+    unavailable=源侧不可得（该期无表/无合计行，**不是 0**）；missing_row=表在但缺
+    必要行（如缺分母）；out_of_range=量级不合理已弃值。把 review 当 ok 用=把可疑
+    数字当结论'
+  - '拨备两指标（覆盖率/拨贷比）覆盖率低是**源侧限制不是数据缺陷**：跨域取数
+    （拨备变动表期末余额 ÷ 五级分类分母），与披露值 2% 内对账通过才算 ok；
+    未过对账的如实标 review，缺期末余额行的标 unavailable。不必为此重试'
+  - 'disclosed_value 是年报披露值，只对三个指标有值：不良率（表内披露不良占比）、
+    拨备覆盖率、拨贷比；其余 7 个指标恒为 null（源侧不单独披露）'
+  - '与指标码族的分工：$NPLR/$LLPCR/$NPLR_LLPCR 是引擎实时求值口径（覆盖仅个别
+    银行），本域是年报原文五级分类表提取口径（覆盖 41 家 × 5 期、带质量状态）。
+    两者来源不同、数字可能不同，不可混用或互相校验'
+  - '**不做数值换算**：value 是上游原值（率=百分数 1.2657=1.2657%、金额=百万元
+    或千元）。要「率=小数/额=元」请按 unit 自行换算——SDK 不替用户猜单位'
+  - '**unit 不可全信**：库里金额一律写「百万元」，但部分银行（多为 2025 起新披露
+    表）实为千元。判别线索：同一 (证券, 报告期) 的 total_loans 实测两簇——百万元
+    上限 2.71e7、千元下限 1.34e8（间隙 5 倍、零重叠），>4e7 基本可判为千元表'
+  - '**raw_value=0 不代表 0**：源侧不可得的期上游写了 0。status 非 ok 时 value 一律
+    不可用（unavailable=源侧无表/无合计行、missing_row=缺分母、review=值可疑）'
+functions:
+  - name: bank.metrics
+    when_to_use:
+      - "这家银行这一年资产质量怎么样（不良率/五级分类/拨备一次看全）"
+      - "单家银行某年年报的贷款总额与不良贷款余额"
+      - "对比自算拨备覆盖率与年报披露值是否一致"
+      - "AI 问答：给出银行代码与年份，返回 10 个监管指标清单"
+    boundary: "单家**单期**全指标（10 行，指标固定序）。看五期走势用 bank.series；
+      看某期全行业排名用 bank.board。period 必须是已覆盖的年报期（2021–2025 的
+      12-31），传其他期返回空行不是报错。返回行自带 status，unavailable 表示源侧
+      不可得——不要当 0 参与计算。"
+    cn: 单家银行一期全部监管指标
+    kind: raw
+    layer: L0
+    coverage_start: {date: "2021-12-31", note: "41 家上市银行 2021–2025 五个年报期；2018–2020 与半年报/季报源侧未提取"}
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位 A 股银行代码（也收带市场/交易所后缀写法）}
+      - {name: period, type: string, required: true, desc: '报告期 YYYY-MM-DD（年报期，已覆盖 2021-12-31 ~ 2025-12-31）'}
+    ranges:
+      raw_value: [0, 1.0e+15]
+      disclosed: [0, 1.0e+15]
+    returns:
+      desc: ARR · 10 行指标（指标固定序：规模→资产质量→五级分类→拨备）
+      shape:
+        kind: array
+        cn: 银行指标行
+        items:
+          kind: object
+          cn: 指标行
+          fields:
+            - {name: period, type: string, cn: 报告期 YYYY-MM-DD（年报期）}
+            - {name: code, type: string, cn: '指标代码（bank.total_loans / bank.npl_ratio 等 10 个）'}
+            - {name: cn, type: string, cn: 指标中文名}
+            - {name: raw_value, type: float64, cn: '上游原值（率=百分数 1.2657=1.2657%、金额=百万元或千元；见 unit 与 status）', optional: true}
+            - {name: unit, type: string, cn: '源表声明单位（金额多为百万元、率 %；部分银行金额实为千元）'}
+            - {name: status, type: string, cn: '质量状态 ok/review/unavailable/missing_row/out_of_range（非 ok 时 value 不可用）'}
+            - {name: reason, type: string, cn: '状态原因（非 ok 时的说明；ok 为空串）', optional: true}
+            - {name: disclosed, type: float64, cn: '披露值（口径同 raw_value：率=百分数、额=百万元或千元；只对不良率/拨备覆盖率/拨贷比有值，其余 null）', optional: true}
+    example: 'bank.metrics("600036", "2025-12-31")'
+    notes:
+      - 'status 非 ok 时 raw_value 不可用（上游缺数写 0）；disclosed 只有 3 个指标有值'
+  - name: bank.series
+    when_to_use:
+      - "这家银行的不良率近五年怎么走的"
+      - "某家银行拨备覆盖率逐年变化（是否持续下降）"
+      - "贷款总额/不良余额的五年趋势"
+      - "单指标跨年可比序列（已统一元/小数口径）"
+    boundary: "单家**单指标**五期序列（period 升序）。一次看多个指标请多次调用或用
+      bank.metrics 逐期取；看某期全行业该指标分布用 bank.board。metric_id 必须是
+      bank.metric_ids 里的 10 个之一（bank. 前缀必需），未知代码返回空行。"
+    cn: 单家银行单指标五期序列
+    kind: raw
+    layer: L0
+    coverage_start: {date: "2021-12-31", note: "同 bank.metrics；每家最多 5 个年报期"}
+    params:
+      - {name: sym, type: string, required: true, desc: 6 位 A 股银行代码（也收带市场/交易所后缀写法）}
+      - {name: metric_id, type: string, required: false, default: bank.npl_ratio, desc: '指标代码（bank. 前缀，见 bank.metric_ids；缺省 bank.npl_ratio）'}
+    ranges:
+      raw_value: [0, 1.0e+15]
+    returns:
+      desc: ARR · 按期升序（旧→新）
+      shape:
+        kind: array
+        cn: 指标序列行
+        items:
+          kind: object
+          cn: 序列行
+          fields:
+            - {name: period, type: string, cn: 报告期 YYYY-MM-DD（升序）}
+            - {name: code, type: string, cn: 指标代码（入参回显）}
+            - {name: raw_value, type: float64, cn: '上游原值（率=百分数、金额=百万元或千元）', optional: true}
+            - {name: unit, type: string, cn: '源表声明单位（% / 百万元 / 千元）'}
+            - {name: status, type: string, cn: '质量状态（unavailable 该期源侧不可得）'}
+            - {name: reason, type: string, cn: 状态原因, optional: true}
+    example: 'bank.series("600036", "bank.npl_ratio")'
+    notes:
+      - 'status 非 ok 的期 raw_value 不可用（上游缺数写 0）'
+  - name: bank.board
+    when_to_use:
+      - "2025 年全部上市银行的不良率排名"
+      - "某期哪家银行拨备覆盖率最高/最低"
+      - "全行业某指标横截面对比（按值升序，缺值在最后）"
+      - "筛选资产质量相对更优的银行"
+    boundary: "某期**全行业单指标**横截面（39~40 家，按值升序、缺值排后）。period
+      传空取库里最新期末（新一期入库自动前移，不写死年份）。单家全指标用
+      bank.metrics；跨期走势用 bank.series。status 非 ok 的行照样返回（数值可能为
+      null）——排名前请按 status 过滤。"
+    cn: 某期全行业单指标横截面
+    kind: raw
+    layer: L0
+    coverage_start: {date: "2021-12-31", note: "同 bank.metrics；每期覆盖约 39 家（个别银行该期无表）"}
+    params:
+      - {name: period, type: string, required: false, default: "", desc: '报告期 YYYY-MM-DD；空 = 库内最新期末'}
+      - {name: metric_id, type: string, required: false, default: bank.npl_ratio, desc: '指标代码（bank. 前缀，见 bank.metric_ids；缺省 bank.npl_ratio）'}
+    ranges:
+      raw_value: [0, 1.0e+15]
+    returns:
+      desc: ARR · 按值升序（缺值在后）
+      shape:
+        kind: array
+        cn: 横截面行
+        items:
+          kind: object
+          cn: 横截面行
+          fields:
+            - {name: period, type: string, cn: 报告期 YYYY-MM-DD（实际取到的期末）}
+            - {name: symbol, type: string, cn: 证券代码（6 位）}
+            - {name: name, type: string, cn: 证券简称}
+            - {name: raw_value, type: float64, cn: '上游原值（率=百分数、金额=百万元或千元）', optional: true}
+            - {name: unit, type: string, cn: '源表声明单位（% / 百万元 / 千元）'}
+            - {name: status, type: string, cn: '质量状态（非 ok 行数值可能为 null）'}
+    example: 'bank.board("2025-12-31", "bank.npl_ratio")'
+    notes:
+      - 'rate 类指标（不良率/各档占比/拨备类）升序 = 从低到高；额类（贷款总额/不良余额）= 从小到大'
+  - name: bank.metric_ids
+    when_to_use:
+      - "这套银行指标有哪些可用代码"
+      - "取 10 个指标的代码与中文名做映射表"
+      - "确认 metric_id 参数该传什么"
+    boundary: "纯离线指标目录（10 条，指标固定序，零取数开销）。不含期次与数值——
+      取数用 bank.metrics/bank.series/bank.board。"
+    cn: 银行指标代码目录
+    kind: raw
+    layer: L0
+    params: []
+    example: 'bank.metric_ids()'
+    returns:
+      desc: ARR · 10 行指标目录（固定序）
+      shape:
+        kind: array
+        cn: 指标目录行
+        items:
+          kind: object
+          cn: 指标目录行
+          fields:
+            - {name: code, type: string, cn: 指标代码（bank.*）}
+            - {name: cn, type: string, cn: 指标中文名}
+            - {name: unit, type: string, cn: '源表声明单位（% / 百万元，部分银行千元）'}
+    notes:
+      - '目录函数无期次语义（纯静态清单）——按 FIELD_CONVENTIONS 静态档案豁免登记'

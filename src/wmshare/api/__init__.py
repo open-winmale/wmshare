@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——486 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——490 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -574,6 +574,7 @@ _FRIENDLY_NS_TO_CATALOG: dict[str, str] = {
     "futures": "futures",
     "option": "option",
     "sw": "sw",
+    "bank": "bank",
 }
 
 
@@ -8227,6 +8228,185 @@ class SwApi(_Api):
         return _out(self._member_call("sw.dividend", symbol, industry))
 
 
+class BankApi(_Api):
+    """银行资产质量（年报五级分类 + 拨备；fund.bank 域，A 股 41 家 × 2021–2025）。
+
+    **不做数值换算**：``raw_value`` 是上游年报提取原值、``unit`` 是源表声明单位
+    （率=百分数 1.2657=1.2657%；金额=百万元或千元）——要「率=小数/额=元」自行按
+    unit 换算。**两个源侧瑕疵**：①金额一律标「百万元」但部分银行实为千元，看同期
+    ``total_loans`` 量级（>4e7 基本是千元表，实测两簇 2.71e7/1.34e8 零重叠）；
+    ②``raw_value=0`` 不代表 0——**``status`` 非 ``ok`` 时 ``raw_value`` 一律不可用**
+    （``unavailable`` 源侧无表 / ``missing_row`` 缺分母 / ``review`` 值可疑）。
+    ``disclosed`` 只对不良率、拨备覆盖率、拨贷比有值（上游对 10 指标都写同一个
+    不良率，本层按指标取正确来源）。``$NPLR``/``$LLPCR`` 族是引擎实时求值口径
+    （覆盖仅个别银行），与本域年报提取口径不可混用。
+    """
+
+    #: 10 个指标代码（银行前缀必需；门面兜底补前缀并校验）
+    _METRICS = (
+        "bank.total_loans", "bank.npl_balance", "bank.npl_ratio",
+        "bank.normal_ratio", "bank.special_mention_ratio",
+        "bank.substandard_ratio", "bank.doubtful_ratio", "bank.loss_ratio",
+        "bank.provision_coverage", "bank.provision_rate",
+    )
+    #: 金额类指标（原单位多为百万元、部分千元）；其余为比率类（原单位百分数）
+    _MONEY = frozenset({"bank.total_loans", "bank.npl_balance"})
+    _CN = {
+        "bank.total_loans": "贷款总额", "bank.npl_balance": "不良贷款余额",
+        "bank.npl_ratio": "不良贷款率", "bank.normal_ratio": "正常类贷款占比",
+        "bank.special_mention_ratio": "关注类贷款占比",
+        "bank.substandard_ratio": "次级类贷款占比",
+        "bank.doubtful_ratio": "可疑类贷款占比", "bank.loss_ratio": "损失类贷款占比",
+        "bank.provision_coverage": "拨备覆盖率", "bank.provision_rate": "拨贷比",
+    }
+
+    @classmethod
+    def _norm_metric(cls, code: str | None, default: str = "bank.npl_ratio") -> str:
+        """指标代码归一：可省 ``bank.`` 前缀；未知代码 fail-fast（0 EC）。"""
+        raw = str(code or "").strip() or default
+        mid = raw if raw.startswith("bank.") else f"bank.{raw}"
+        if mid not in cls._METRICS:
+            raise UsageError(
+                f"未知银行指标 {raw!r}；可用："
+                f"{', '.join(m[len('bank.'):] for m in cls._METRICS)}"
+                "（完整清单用 cli.bank.metric_ids()）", code="params") from None
+        return mid
+
+    @classmethod
+    def _unit_of(cls, mid: str) -> str:
+        """指标声明的源表单位（上游个别读面不透出 unit 时的兜底）。
+
+        注意这是**声明单位**，不是换算：金额类库内一律记「百万元」但部分银行
+        实为千元（见类说明），率类为「%」。
+        """
+        return "百万元" if mid in cls._MONEY else "%"
+
+    @staticmethod
+    def _disclosed_of(mid: str, cell: dict) -> Any:
+        """招股书/年报披露值——**只对三个指标有值**，其余返回 None。
+
+        上游 ``disclosed`` 字段对全部 10 个指标都写了不良率，直接透出会把
+        不良率冒充成拨备覆盖率的披露值；故按指标取正确来源。
+        """
+        if mid == "bank.npl_ratio":
+            return cell.get("disclosed")
+        dis = ((cell.get("assertions") or {}).get("disclosed") or {})
+        if mid == "bank.provision_coverage":
+            return dis.get("coverage")
+        if mid == "bank.provision_rate":
+            return dis.get("rate")
+        return None
+
+    def metric_ids(self) -> Any:
+        """银行指标代码目录（10 行：code/cn/unit/native_scale）→ DataFrame。
+
+        纯离线清单（零 EC、零上游读）。``unit`` 是源表声明单位（金额类统一标
+        「百万元」但部分银行实为千元，见类说明）；``native_scale`` 给出该指标的
+        原始量纲语义（金额多百万元/率百分数）。
+
+        :returns: DataFrame · code/cn/unit（指标固定序：规模→资产质量→五级分类→拨备）
+        """
+        rows = [{"code": m, "cn": self._CN[m],
+                 "unit": "百万元（部分银行为千元，见说明）" if m in self._MONEY else "%"}
+                for m in self._METRICS]
+        return _out(rows)
+
+    def metrics(self, symbol: str, period: str) -> Any:
+        """单家银行一期全部监管指标（10 行，上游原值）→ DataFrame。
+
+        行 = 指标（固定序），**数值原样透传**：``raw_value`` 是上游提取值、``unit``
+        是源表声明单位（率=百分数如 1.2657；金额=百万元或千元，见类说明）。
+        ``status`` 非 ok 时 ``raw_value`` 不可用（上游把缺数写成 0，此处不为它编造
+        null——如实给出并靠 status 区分）。``disclosed`` 只对不良率/拨备覆盖率/
+        拨贷比有值。
+
+        :param symbol: 6 位 A 股银行代码（也收带市场/交易所后缀写法）
+        :param period: 报告期 ``YYYY-MM-DD``（年报期，已覆盖 2021-12-31~2025-12-31）
+        :returns: DataFrame · period/code/cn/raw_value/unit/status/reason/disclosed
+        """
+        raw = self._c.call("bank.metrics", sym=symbol, period=period, _raw=True)
+        if not isinstance(raw, dict):
+            return _out(raw)
+        rows = []
+        for mid in self._METRICS:
+            cell = raw.get(mid) or {}
+            rows.append({
+                "period": period,
+                "code": mid,
+                "cn": cell.get("cn") or self._CN[mid],
+                "raw_value": cell.get("value"),
+                "unit": str(cell.get("unit") or self._unit_of(mid)),
+                "status": str(cell.get("status") or ""),
+                "reason": str(cell.get("reason") or ""),
+                "disclosed": self._disclosed_of(mid, cell),
+            })
+        return _out(rows)
+
+    def series(self, symbol: str, metric: str = "npl_ratio") -> Any:
+        """单家银行单指标五期序列（period 升序，上游原值）→ DataFrame。
+
+        数值原样透传（率=百分数、金额=百万元/千元，单位随源表）。``status`` 非
+        ok 的期 ``raw_value`` 不可用（上游缺数写成 0）。看多个指标请多次调用。
+
+        :param symbol: 6 位 A 股银行代码（也收带市场/交易所后缀写法）
+        :param metric: 指标代码（``bank.`` 前缀可省，缺省 ``npl_ratio``）
+        :returns: DataFrame · period/code/raw_value/unit/status/reason
+        """
+        mid = self._norm_metric(metric)
+        rows = self._c.call("bank.series", sym=symbol, metric_id=mid, _raw=True)
+        if not isinstance(rows, list):
+            return _out(rows)
+        out = [{
+            "period": str(r.get("period") or ""),
+            "code": mid,
+            "raw_value": r.get("value"),
+            "unit": str(r.get("unit") or self._unit_of(mid)),
+            "status": str(r.get("status") or ""),
+            "reason": str(r.get("reason") or ""),
+        } for r in rows]
+        return _out(out)
+
+    def board(self, period: str = "", metric: str = "npl_ratio") -> Any:
+        """某期全行业单指标横截面（上游原值，按上游值升序）→ DataFrame。
+
+        每期约 39~40 家，``name`` 由本地冻结证券表补齐（零 EC）。数值原样透传；
+        ``period`` 显式传入时回显请求期，传空取上游最新期（上游不回传该字段，
+        故此时 ``period`` 为空串——不编造）。``status`` 非 ok 的行 ``raw_value`` 不可用。
+
+        :param period: 报告期 ``YYYY-MM-DD``；空 = 上游最新期末
+        :param metric: 指标代码（``bank.`` 前缀可省，缺省 ``npl_ratio``）
+        :returns: DataFrame · period/symbol/name/raw_value/unit/status
+        """
+        mid = self._norm_metric(metric)
+        kw: dict[str, Any] = {"metric_id": mid}
+        if str(period or "").strip():
+            kw["period"] = period
+        rows = self._c.call("bank.board", _raw=True, **kw)
+        if not isinstance(rows, list):
+            return _out(rows)
+        echo = str(period or "").strip()
+        out = []
+        for r in rows:
+            sym = str(r.get("symbol") or "")
+            out.append({
+                "period": echo,
+                "symbol": sym,
+                "name": self._name(sym),
+                "raw_value": r.get("value"),
+                "unit": str(r.get("unit") or self._unit_of(mid)),
+                "status": str(r.get("status") or ""),
+            })
+        return _out(out)
+
+    def _name(self, symbol: str) -> str:
+        """证券简称（本地冻结表，零 EC）；取不到返回空串（不伪造代码当名字）。"""
+        try:
+            hit = self._c.catalog.symbol("cn", symbol) or {}
+        except Exception:  # noqa: BLE001 —— 名称是增益信息，缺表不该让取数失败
+            return ""
+        return str(hit.get("name") or "")
+
+
 FRIENDLY_NAMESPACES: dict[str, type[_Api]] = {
     "kline": KlineApi,
     "screener": ScreenerApi,
@@ -8266,6 +8446,7 @@ FRIENDLY_NAMESPACES: dict[str, type[_Api]] = {
     "text": TextApi,
     "calendar": CalendarApi,
     "sw": SwApi,
+    "bank": BankApi,
 }
 
 # 文档索引用注册表：(category, namespace, method, cn, 底层函数)
@@ -8383,6 +8564,11 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("fundamentals", "sw", "returns", "行业内收益率比较", "sw.returns"),
     ("fundamentals", "sw", "efficiency", "行业内人效比较", "sw.efficiency"),
     ("fundamentals", "sw", "dividend", "行业内股息比较", "sw.dividend"),
+    # ---- 银行资产质量（fund.bank 域，2026-12；年报五级分类 + 拨备）----
+    ("fundamentals", "bank", "metrics", "单家银行一期全部监管指标", "bank.metrics"),
+    ("fundamentals", "bank", "series", "单家银行单指标五期序列", "bank.series"),
+    ("fundamentals", "bank", "board", "某期全行业单指标横截面", "bank.board"),
+    ("fundamentals", "bank", "metric_ids", "银行指标代码目录", "bank.metric_ids"),
     ("fundamentals", "segments", "snapshot", "分部截面快照", "segments.snapshot"),
     ("fundamentals", "segments", "coverage", "分部披露覆盖度", "segments.coverage"),
     ("fundamentals", "segments", "periods", "分部可用报告期", "segments.list_sas"),
@@ -8599,7 +8785,7 @@ CHAPTERS: list[tuple[str, list[str]]] = [
     # 「财经语料」（4 面 → 公告与研报）；四个小资产章合并为「转债与衍生」；
     # sw 从财务迁「指数与行业」；forecast 从披露迁「财务数据」；
     # equity 整章提升为「股本股东」（不拆 ns —— 拆分会破坏 cli.equity.* 兼容）。
-    ("财务数据", ["statements", "indicator", "segments", "valuation", "dividend", "forecast"]),
+    ("财务数据", ["statements", "indicator", "segments", "valuation", "dividend", "forecast", "bank"]),
     ("股本股东", ["equity", "holdertrade", "financing", "workout"]),
     ("A股数据", ["kline", "screener", "backtest", "moneyflow", "margin", "calendar",
                  "stocks", "toplist", "board", "blocktrade", "limitlist", "info"]),
@@ -8810,6 +8996,11 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("sw", "returns"): "行业比较",
     ("sw", "efficiency"): "行业比较",
     ("sw", "dividend"): "行业比较",
+    # ---- 银行资产质量 ----
+    ("bank", "metrics"): "银行资产质量",
+    ("bank", "series"): "银行资产质量",
+    ("bank", "board"): "银行资产质量",
+    ("bank", "metric_ids"): "银行资产质量",
     # ---- 信息披露与公司行动 ----
     ("notice", "list"): "公告",
     ("notice", "recent"): "公告",
@@ -8940,7 +9131,7 @@ CHAPTER_GROUPS: dict[str, list[str]] = {
     # 并吸收 Datayes 二级类目与专业版页签的分组口径（如「股东增减持」含高管
     # 增减持、「并购与重大事项」独立成组）。
     "财务数据": ["三大报表", "财务指标", "估值", "分红派息", "经营分部",
-                 "业绩预告", "数据覆盖与发现"],
+                 "业绩预告", "银行资产质量", "数据覆盖与发现"],
     "股本股东": ["股本与质押", "股东增减持", "解禁与回购", "机构与北向持仓",
                  "公司投资与合同", "并购与重大事项", "高管与员工", "融资事件",
                  "契约套利"],
@@ -8997,6 +9188,83 @@ DOC_META: dict[tuple[str, str], dict] = {
 
 
 DOC_SPEC: dict[tuple[str, str], dict] = {
+    # ---- 银行资产质量（4 面；年报五级分类 + 拨备，覆盖 41 家 × 2021-2025）----
+    ("bank", "metrics"): {
+        "when_to_use": [
+            "这家银行这一年资产质量怎么样（不良率/五级分类/拨备一次看全）",
+            "单家银行某年年报的贷款总额与不良贷款余额",
+            "对比自算拨备覆盖率与年报披露值是否一致",
+        ],
+        "boundary": ("单家单期全指标（10 行，指标固定序），**不换算**：raw_value="
+                     "上游原值（率=百分数、金额=百万元或千元，见 unit）。两坑：①unit "
+                     "不可全信（金额一律写百万元但部分银行实为千元，看同期 "
+                     "total_loans 量级，>4e7 基本是千元表）；②status 非 ok 时 raw_value "
+                     "不可用（上游把缺数写成 0）。走势用 series、排名用 board；与 "
+                     "$NPLR/$LLPCR 口径不同不可混用。"),
+        "returns_shape": [
+            {"name": "period", "type": "string", "cn": "报告期 YYYY-MM-DD（年报期）"},
+            {"name": "code", "type": "string", "cn": "指标代码（bank.* 共 10 个）"},
+            {"name": "cn", "type": "string", "cn": "指标中文名"},
+            {"name": "raw_value", "type": "float", "cn": "上游原值（率=百分数、金额=百万元或千元）", "optional": True},
+            {"name": "unit", "type": "string", "cn": "源表声明单位（% / 百万元 / 千元）"},
+            {"name": "status", "type": "string", "cn": "质量状态（ok/review/unavailable/missing_row；非 ok 时 value 不可用）"},
+            {"name": "reason", "type": "string", "cn": "状态原因", "optional": True},
+            {"name": "disclosed", "type": "float", "cn": "披露值（与 value 同单位；仅不良率/拨备覆盖率/拨贷比有值）", "optional": True},
+        ],
+    },
+    ("bank", "series"): {
+        "when_to_use": [
+            "这家银行的不良率近五年怎么走的",
+            "某家银行拨备覆盖率逐年变化（是否持续下降）",
+            "单指标跨年序列（数值为上游原值，单位随源表）",
+        ],
+        "boundary": ("单家**单指标**五期序列（period 升序，旧→新），数值不换算。"
+                     "多指标请多次调用或按期调 metrics；全行业分布用 board。"
+                     "metric_id 须为 10 个之一（bank. 前缀可省），未知代码 0 EC "
+                     "fail-fast。status 非 ok 的期 value 不可用（上游缺数写成 0）。"),
+        "returns_shape": [
+            {"name": "period", "type": "string", "cn": "报告期 YYYY-MM-DD（升序）"},
+            {"name": "code", "type": "string", "cn": "指标代码（入参回显）"},
+            {"name": "raw_value", "type": "float", "cn": "上游原值（率=百分数、金额=百万元或千元）", "optional": True},
+            {"name": "unit", "type": "string", "cn": "源表声明单位（% / 百万元 / 千元）"},
+            {"name": "status", "type": "string", "cn": "质量状态"},
+            {"name": "reason", "type": "string", "cn": "状态原因", "optional": True},
+        ],
+    },
+    ("bank", "board"): {
+        "when_to_use": [
+            "2025 年全部上市银行的不良率排名",
+            "某期哪家银行拨备覆盖率最高/最低",
+            "筛选资产质量相对更优的银行（按上游值升序）",
+        ],
+        "boundary": ("某期**全行业单指标**横截面（39~40 家，数值上游原值不换算，"
+                     "按上游值升序）。period 传空取上游最新期，此时 period 列为空串"
+                     "（上游不回传该字段，不编造）。**跨行比金额前先核 unit**——"
+                     "百万元与千元混用。status 非 ok 的行值不可用，排名前先过滤。"),
+        "returns_shape": [
+            {"name": "period", "type": "string", "cn": "报告期 YYYY-MM-DD（显式传期时回显；空=上游最新期、此处为空串）"},
+            {"name": "symbol", "type": "string", "cn": "证券代码（6 位）"},
+            {"name": "name", "type": "string", "cn": "证券简称（本地冻结证券表）"},
+            {"name": "raw_value", "type": "float", "cn": "上游原值（率=百分数、金额=百万元或千元）", "optional": True},
+            {"name": "unit", "type": "string", "cn": "源表声明单位（% / 百万元 / 千元）"},
+            {"name": "status", "type": "string", "cn": "质量状态（非 ok 时 value 不可用）"},
+        ],
+    },
+    ("bank", "metric_ids"): {
+        "when_to_use": [
+            "这套银行指标有哪些可用代码",
+            "取 10 个指标的代码与中文名做映射表",
+            "确认 metric_id 参数该传什么",
+        ],
+        "boundary": ("纯离线指标目录（10 条，固定序，零取数开销）。不含期次与数值——"
+                     "取数用 metrics/series/board。静态清单无期次语义（FIELD_CONVENTIONS"
+                     " 静态档案豁免）。"),
+        "returns_shape": [
+            {"name": "code", "type": "string", "cn": "指标代码（bank.*）"},
+            {"name": "cn", "type": "string", "cn": "指标中文名"},
+            {"name": "unit", "type": "string", "cn": "源表声明单位（% / 百万元，部分银行千元）"},
+        ],
+    },
     ("dividend", "window_stats"): {
         "when_to_use": [
             "窗口期分红统计（近 1/3/5/10 年）",

@@ -410,7 +410,9 @@ def main(json_out: str | None = None, check: bool = False) -> int:
 
 
 # 覆盖棘轮：只升不降。提升时同步改这里（并说明是哪批示例带来的提升）。
-RATCHET = {"domains_covered": 40, "docs_visible_used": 153}
+# 2026-12-22 4.52.0：examples/64_bank_quality.py 覆盖 fund.bank 域四面
+# （domains 40→41、docs_visible_used 153→157）。
+RATCHET = {"domains_covered": 41, "docs_visible_used": 157}
 
 
 def _check(data: dict) -> list[str]:
