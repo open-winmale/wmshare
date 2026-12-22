@@ -19,3 +19,8 @@ htmlcov/
 .ipynb_checkpoints/
 # 临时生成的配图/封面（可复现产物，不入库）
 generated-images/
+# 站外推广物料与本地调研草稿（非仓库发布物）
+marketing/
+.research/
+reports/
+.dsh-elements/

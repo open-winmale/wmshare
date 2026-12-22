@@ -5,8 +5,20 @@
     <link>https://github.com/open-winmale/wmshare</link>
     <description>wmshare 版本变更与接口弃用公告（由 CHANGELOG.md 生成）</description>
     <language>zh-CN</language>
-    <lastBuildDate>Mon, 21 Dec 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>wmshare 4.51.1 (2026-12-22)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.51.1</link>
+      <guid isPermaLink="false">wmshare:4.51.1</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Changed
+- `cli.index.keys()` 的语义与文档对齐：返回**指数实体键**（`index.*`， 宽基 + 红利 + 港股三组共 32 个，逐个可直接用于 `members` / `weights` / `valuation`），不再返回引擎查询索引 cache_key。此前实现与 docstring 承诺 不符——`members(index.keys()[0])` 必然 400。需要引擎 cache_key 的运维场景 用 `ops.index_list`。
+
+Fixed
+- **`idx` 参数写错时的错误链路**：给宽度接口（`index_breadth_summary` / `index_breadth_bins` / `index_breadth_bin_industries`）或 `screener.query` 传手写的索引名（`aStock`、`cnall`、`index.cnall`、`index.hs300` 等）时， 服务端 500，SDK 又把 500 当可重试错误，导致确定性参数错被重试 3 次 （实测 1.75s）并提示「稍后重试」。现在： - 门面在本地校验 `idx`，只放行引擎 cache_key 形态（`idx_&lt;n&gt;_&lt;hex&gt;`）， 其余抛 `UsageError(code=&quot;params&quot;)` 并给可执行指引——**零请求、零 EC** （实测 0.01s）； - 服务端仍然报缺键时（形态合法但快照已失效），新增 `ServerError(code=&quot;index_not_found&quot;)`，不再重试，也不再回显引擎原文中的 Redis namespace / `MIDX` 等内部细节。 - `idx=&quot;&quot;` / 纯空白统一视同「未提供」，五个门面行为一致（此前 `index_top_movers` 会带空键发请求）。
+- **文档纠正**：宽度四件套此前在文档中只有「服务端索引键（高级）」一句， 没有说明它既不是指数代码也不是市场名，且 `screener.query` 的报错文案曾把 `index.hs300` 当正例（该值实测同样 500）。现补齐 `when_to_use` / `boundary` / 输出字段表与 `idx` 完整释义，GUIDE、SKILL、站点错误码页同步 成文「不传即默认，勿手写」。</description>
+    </item>
     <item>
       <title>wmshare 4.51.0 (2026-12-21)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.51.0</link>
@@ -188,13 +200,6 @@ Fixed
       <pubDate>Wed, 16 Dec 2026 00:00:00 +0800</pubDate>
       <description>Fixed
 - 注入 `access_token` 的 `Client(...)` 构造不再被「缺少凭证」拦截（仅影响托管 request 模式）</description>
-    </item>
-    <item>
-      <title>wmshare 4.41.0 (2026-12-16)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.41.0</link>
-      <guid isPermaLink="false">wmshare:4.41.0</guid>
-      <pubDate>Wed, 16 Dec 2026 00:00:00 +0800</pubDate>
-      <description>—</description>
     </item>
   </channel>
 </rss>
