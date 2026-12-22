@@ -720,8 +720,10 @@ class Client:
     def _is_index_miss_detail(detail: str) -> bool:
         """错误详情是否属于「查询索引 cache_key 不存在」（确定性参数错）。
 
-        与 ``wmshare.api._INDEX_MISS_ERROR_MARKERS`` 同一组子串；两处都要改
-        （client 不能 import api，后者依赖 client，避免循环导入）。
+        子串取自引擎原文（kernel analysis/index_runtime.go 的
+        indexResolveArtifact / indexCacheExplainArtifactGetFailure）。写在 client
+        而不是 import wmshare.api：后者依赖 client，反向导入会成环。网关侧同义
+        分支见 winmale internal/openapigw/apperrors/map.go（两处需同步演进）。
         """
         lowered = (detail or "").lower()
         return ("not in this process runtime map" in lowered
@@ -889,15 +891,17 @@ class Client:
                 code=code or "denied", status=status)
         if status >= 500:
             if index_miss:
-                # 网关把引擎缺键映射成 500：本质是参数错，不下「稍后重试」的
-                # 误导性结论，改给可执行指引（原文含 Redis/MIDX 等内部细节，
-                # 也不再回显，避免把实现暴露给用户）。
+                # 网关把引擎缺键映射成 500：本质是参数/状态错，不下「稍后重试」的
+                # 误导性结论（原文含 Redis/MIDX 等内部细节，也不再回显）。
+                # 两种成因文案不同：门面已把非 cache_key 形态在本地拦掉，能走到
+                # 这里还带 idx 的，多半是「键形态对但快照已失效」（索引重建/过期），
+                # 此时训「不要手写」是错的——引导改用默认解析或重建即可。
                 raise ServerError(
-                    f"索引查找失败（{label}）：服务端找不到该查询索引"
-                    f"（请求里的 idx / INDEX_* 第一个参数指向的 cache_key 不存在）。"
-                    f"请检查是否手写了 idx——宽度接口与 screener.query 不传 idx 即"
-                    f"自动用当前市场最新索引；确需指定须取服务端 INDEX_KEYS() 的返回值，"
-                    f"勿用 aStock / cnall / index.hs300 这类名字。"
+                    f"索引查找失败（{label}）：服务端没有这个查询索引的快照"
+                    f"（idx 指向的 cache_key 不存在，可能已过期或随重建换名）。"
+                    f"最省事的做法是**不传 idx**——宽度接口与 screener.query 会自动"
+                    f"解析当前市场最新索引。若确实需要固定索引，请重新取 "
+                    f"INDEX_KEYS() 的当前值再传。"
                     f"{suffix}",
                     code="index_not_found", status=status)
             raise ServerError(

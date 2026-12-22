@@ -785,6 +785,47 @@ def test_index_miss_error_does_not_leak_internals():
     assert "idx" in msg and "最新索引" in msg
 
 
+def test_empty_string_idx_means_default(cli):
+    """idx="" / 纯空白视同「未提供」，五个门面都走默认索引（review 2026-12-22）。
+
+    index_top_movers 此前只判 `idx is None`，空串会带 idx=None 调目录函数而失败；
+    其余四个门面经 _check_idx 已正确归一。这里钉住五面一致。
+    """
+    cli.session.eval_result = {"count": 0, "rows": []}
+    for bad in ("", "   "):
+        cli.screener.index_breadth_summary(idx=bad)
+        assert last_xs(cli) == ['return kline.index_breadth_summary(LatestIndexKey())']
+        cli.screener.index_top_movers(idx=bad, limit=3)
+        assert last_xs(cli) == ['return kline.index_top_movers(LatestIndexKey(), 3, true)']
+
+
+def test_index_not_found_message_targets_snapshot_not_typo():
+    """形态合法但快照失效时，文案不能训「不要手写 idx」（那是另一条路径的事）。"""
+    import json as _json
+
+    from wmshare.client import Client
+
+    raw = ('index key "idx_1_deadbeefdeadbeef": not in this process runtime map, '
+           'and not loadable from MetaCache/Redis')
+
+    class _Resp:
+        status_code = 500
+        text = _json.dumps({"error": {"code": "INTERNAL_ERROR", "message": raw}})
+        headers: dict = {}
+
+        @staticmethod
+        def json():
+            return {"error": {"code": "INTERNAL_ERROR", "message": raw}}
+
+    c = Client(_public_pool=True)
+    with pytest.raises(Exception) as ei:
+        c._raise_http_error(_Resp(), stage="eval")  # type: ignore[arg-type]
+    msg = str(ei.value)
+    assert getattr(ei.value, "code", None) == "index_not_found"
+    assert "快照" in msg and "INDEX_KEYS()" in msg
+    assert "勿用 aStock" not in msg  # 那是短名路径的措辞，不能串台
+
+
 def test_screener_query_in_function_allowed(cli):
     """IN() 函数形态放行且原样进生成脚本；字符串字面量含 and/in 不触发守卫。"""
     cli.session.eval_result = {"count": 0, "rows": []}

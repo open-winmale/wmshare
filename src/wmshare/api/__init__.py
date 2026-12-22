@@ -2497,12 +2497,16 @@ class ScreenerApi(_Api):
                 f"index_top_movers: limit={limit} 超过单次上限 {cap}"
                 "（防止单次拉取过大；可在 Client(max_limit=...) 调整，设 None 关闭）",
                 code="limit")
-        if idx is None:
+        # 与 _breadth / query 保持同一语义：空串视同「未提供」，走默认索引路径。
+        # 只判 `idx is None` 会让 idx="" 走进 _check_idx → None → 仍带 idx=None 调
+        # 目录函数，必填参数校验失败或发出空键请求（review 2026-12-22 实测漏网）。
+        idx_key = _check_idx(idx)
+        if idx_key is None:
             xs = (f"return kline.index_top_movers(LatestIndexKey(), {int(limit)}, "
                   f"{'true' if desc else 'false'})")
             rows = self._c.eval_result(xs)
         else:
-            rows = self._c.call("kline.index_top_movers", idx=_check_idx(idx),
+            rows = self._c.call("kline.index_top_movers", idx=idx_key,
                                 limit=limit, desc=desc)
         return _out(rows)
 
