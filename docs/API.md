@@ -11697,8 +11697,8 @@ cli.futures.inventory_varieties()
 |---|---|---|---|---|
 | `date` | string | 否 | `''` | 交易日 ``YYYYMMDD`` 或 ``YYYY-MM-DD``；空=最新交易日 |
 | `contract` | string | 否 | `''` | 合约代码（如 ``A2701``）；空=不限 |
-| `exchange` | string | 否 | `''` | 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容别名）；空=全部 |
 | `limit` | integer | 否 | `200` | 单页行数上限（默认 200，最大 500；翻页用 offset） |
+| `exchange` | string | 否 | `''` | 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容别名）；空=全部 |
 | `offset` | integer | 否 | `0` | 跳过前 N 行（>=0）；达到 limit 时可能被截断，请翻页 |
 
 **输出字段**
@@ -11719,7 +11719,7 @@ cli.futures.inventory_varieties()
 **示例**
 
 ```python
-cli.futures.holding(contract="CU", exchange="SHFE", limit=10)
+cli.futures.holding(contract="CU", limit=10, exchange="SHFE")
 ```
 
 **使用说明**

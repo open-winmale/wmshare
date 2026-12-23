@@ -7538,8 +7538,8 @@ class FuturesApi(_Api):
         rows = self._c.call("futures.receipts", month=month or "", _raw=_raw)
         return _out(rows, raw=_raw)
 
-    def holding(self, date: str = "", contract: str = "", exchange: str = "",
-                limit: int = 200, offset: int = 0, _raw: bool = False) -> Any:
+    def holding(self, date: str = "", contract: str = "", limit: int = 200,
+                exchange: str = "", offset: int = 0, _raw: bool = False) -> Any:
         """期货每日持仓排名（会员多空/成交量榜；2005 年起全历史）。
 
         数据源为上游期货持仓排名，按交易日一档（单日约 1 万行，历史自 2005-01
@@ -7551,10 +7551,13 @@ class FuturesApi(_Api):
           排序请翻页取齐后自行排序**（查询路径禁大集合排序的成本约束）；
         - ``offset`` 对「过滤后全量行」翻页（单页上限 500，翻页取全量）。
 
+        位置参数序与目录/服务端一致 ``(date, contract, limit, exchange, offset)``
+        ——旧 3 位置调用 ``holding(date, contract, limit)`` 完全兼容。
+
         :param date: 交易日 ``YYYYMMDD`` 或 ``YYYY-MM-DD``；空=最新交易日
         :param contract: 合约代码（如 ``A2701``）；空=不限
-        :param exchange: 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容别名）；空=全部
         :param limit: 单页行数上限（默认 200，最大 500；翻页用 offset）
+        :param exchange: 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容别名）；空=全部
         :param offset: 跳过前 N 行（>=0）；达到 limit 时可能被截断，请翻页
         :returns: DataFrame/行表 · date/contract/exchange/broker/vol/vol_chg/
             long_hld/long_chg/short_hld/short_chg（量=手/张，上游原值，不做换算；

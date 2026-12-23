@@ -139,11 +139,11 @@
 
 ### 4.4 futures.holding 扩 exchange/offset + SDK 排序（2026-12-23，MINOR）
 
-- `cli.futures.holding(date, contract, exchange, limit, offset)` 新增
+- `cli.futures.holding(date, contract, limit, exchange, offset)` 新增
   `exchange`（交易所过滤，兼容 CFX/ZCE/SHF/GFE 别名归一）与 `offset`
-  （offset 翻页，单页 ≤500）两个位置参数（additive；旧 3 位置调用
-  `(date, contract, limit)` 兼容不变）。返回行新增 `exchange` 列
-  （additive；9→10 列，列序 contract 后）。
+  （offset 翻页，单页 ≤500）两个位置参数——**追加在 `limit` 之后**（additive；
+  旧 3 位置调用 `(date, contract, limit)` 兼容不变，签名序与目录/服务端一致）。
+  返回行新增 `exchange` 列（additive；9→10 列，列序 contract 后）。
 - **历史深度**：2005-01 起全历史（受控回补 + 日更自动追加）；此前仅
   2026-11 下旬起日更档。memo 缓存键 v3→v4（按 (date, contract, exchange)
   过滤面缓存过滤后全量行，翻页切片命中缓存）。

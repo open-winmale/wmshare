@@ -57510,18 +57510,18 @@
               "desc": "合约代码（如 ``A2701``）；空=不限"
             },
             {
-              "name": "exchange",
-              "type": "string",
-              "required": false,
-              "default": "''",
-              "desc": "交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容别名）；空=全部"
-            },
-            {
               "name": "limit",
               "type": "integer",
               "required": false,
               "default": "200",
               "desc": "单页行数上限（默认 200，最大 500；翻页用 offset）"
+            },
+            {
+              "name": "exchange",
+              "type": "string",
+              "required": false,
+              "default": "''",
+              "desc": "交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容别名）；空=全部"
             },
             {
               "name": "offset",
@@ -57535,7 +57535,8 @@
             "数据源为上游期货持仓排名，按交易日一档（单日约 1 万行，历史自 2005-01 受控回补、日更自动追加）。`contract`/`exchange` 可组合过滤：",
             "给 `contract`：该合约会员按成交量降序（服务端排序，通常 <100 行）；",
             "给 `exchange`（收 CFX/ZCE/SHF/GFE 别名）或全市场：保持上游顺序，`(contract, vol)` 排序合同由 SDK 对本次返回行稳定排序——**全日完整排序请翻页取齐后自行排序**（查询路径禁大集合排序的成本约束）；",
-            "`offset` 对「过滤后全量行」翻页（单页上限 500，翻页取全量）。"
+            "`offset` 对「过滤后全量行」翻页（单页上限 500，翻页取全量）。",
+            "位置参数序与目录/服务端一致 `(date, contract, limit, exchange, offset)` ——旧 3 位置调用 `holding(date, contract, limit)` 完全兼容。"
           ],
           "returns": {
             "kind": "array",
@@ -57628,12 +57629,12 @@
           ],
           "boundary": "按合约/交易所查会员排名，offset 翻页（单页 ≤500）；量=手/张（上游原值）；给 contract 时按成交量降序（服务端排），exchange/全市场保持上游顺序、(contract, vol) 排序由 SDK 侧完成。",
           "docs_visible": true,
-          "example": "cli.futures.holding(contract=\"CU\", exchange=\"SHFE\", limit=10)",
+          "example": "cli.futures.holding(contract=\"CU\", limit=10, exchange=\"SHFE\")",
           "test": {
             "kwargs": {
               "contract": "CU",
-              "exchange": "SHFE",
-              "limit": 10
+              "limit": 10,
+              "exchange": "SHFE"
             },
             "path": "/v1/analysis/xs/eval",
             "body": {

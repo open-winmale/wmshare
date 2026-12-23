@@ -94,3 +94,14 @@ def test_holding_truncated_flag():
     assert df.attrs["truncated"] is True
     df2 = cli.futures.holding(contract="A2701", limit=500)
     assert df2.attrs["truncated"] is False
+
+
+def test_holding_positional_backcompat():
+    # 旧 3 位置调用 holding(date, contract, limit)：limit 必须绑第 3 位（生产 §5
+    # 验收实证曾因门面序 exchange 第 3 位而错位——修正为与目录/服务端同序）
+    cli = _client()
+    cli.session.result = [_row("20250106", "A2701", "会员A", 100)]
+    cli.futures.holding("20250106", "A2701", 20)
+    assert _xs(cli) == 'return futures.holding("20250106", "A2701", 20, "", 0)'
+    cli.futures.holding("20250106", "A2701", 20, "DCE")
+    assert _xs(cli) == 'return futures.holding("20250106", "A2701", 20, "DCE", 0)'

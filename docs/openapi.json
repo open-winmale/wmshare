@@ -8344,7 +8344,7 @@
       "post": {
         "operationId": "futures_holding",
         "summary": "期货每日持仓排名（会员多空/成交量榜；2005 年起全历史）。",
-        "description": "数据源为上游期货持仓排名，按交易日一档（单日约 1 万行，历史自 2005-01、受控回补、日更自动追加）。``contract``/``exchange`` 可组合过滤：、- 给 ``contract``：该合约会员按成交量降序（服务端排序，通常 <100 行）；、- 给 ``exchange``（收 CFX/ZCE/SHF/GFE 别名）或全市场：保持上游顺序，、``(contract, vol)`` 排序合同由 SDK 对本次返回行稳定排序——**全日完整、排序请翻页取齐后自行排序**（查询路径禁大集合排序的成本约束）；、- ``offset`` 对「过滤后全量行」翻页（单页上限 500，翻页取全量）。、:returns: DataFrame/行表 · date/contract/exchange/broker/vol/vol_chg/、long_hld/long_chg/short_hld/short_chg（量=手/张，上游原值，不做换算；、默认输出 ``attrs['truncated']``/``attrs['offset']`` 指示翻页状态）、底层目录函数 `futures.holding`。SDK 调用：`cli.futures.holding(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "数据源为上游期货持仓排名，按交易日一档（单日约 1 万行，历史自 2005-01、受控回补、日更自动追加）。``contract``/``exchange`` 可组合过滤：、- 给 ``contract``：该合约会员按成交量降序（服务端排序，通常 <100 行）；、- 给 ``exchange``（收 CFX/ZCE/SHF/GFE 别名）或全市场：保持上游顺序，、``(contract, vol)`` 排序合同由 SDK 对本次返回行稳定排序——**全日完整、排序请翻页取齐后自行排序**（查询路径禁大集合排序的成本约束）；、- ``offset`` 对「过滤后全量行」翻页（单页上限 500，翻页取全量）。、位置参数序与目录/服务端一致 ``(date, contract, limit, exchange, offset)``、——旧 3 位置调用 ``holding(date, contract, limit)`` 完全兼容。、:returns: DataFrame/行表 · date/contract/exchange/broker/vol/vol_chg/、long_hld/long_chg/short_hld/short_chg（量=手/张，上游原值，不做换算；、默认输出 ``attrs['truncated']``/``attrs['offset']`` 指示翻页状态）、底层目录函数 `futures.holding`。SDK 调用：`cli.futures.holding(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -8363,13 +8363,13 @@
                     "type": "string",
                     "description": "合约代码（如 ``A2701``）；空=不限"
                   },
-                  "exchange": {
-                    "type": "string",
-                    "description": "交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容别名）；空=全部"
-                  },
                   "limit": {
                     "type": "integer",
                     "description": "单页行数上限（默认 200，最大 500；翻页用 offset）"
+                  },
+                  "exchange": {
+                    "type": "string",
+                    "description": "交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容别名）；空=全部"
                   },
                   "offset": {
                     "type": "integer",
