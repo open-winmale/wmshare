@@ -11719,7 +11719,7 @@ cli.futures.inventory_varieties()
 **示例**
 
 ```python
-cli.futures.holding(contract="CU", limit=10)
+cli.futures.holding(contract="CU", exchange="SHFE", limit=10)
 ```
 
 **使用说明**
@@ -11727,8 +11727,8 @@ cli.futures.holding(contract="CU", limit=10)
 - 覆盖 2005-01 起全历史（ts-139 受控回补 + 日更自动追加；审计 sys_futures_holding_audit）
 - 上游期货持仓排名接口，按交易日一档（单日约 1 万行）；上游真实单次帽 4000（官方文档 2000 为过时口径），采集按返回行数步进拉满
 - exchange 列需请求显式 fields 才返回（官方标「默认显示 N」）；历史日实测 100% 返值（Phase 0 探针）
-- 量=手/张（随交易所惯例，不做换算）；vol_chg 等增减可负；上游部分会员行 vol/持仓为空（nil 呈现）
-- 成本：过滤下推在原始行层（单日全量规范化约 121 万 EC；按合约查询约数百 EC）；memo v4 按 (date, contract, exchange) 过滤面缓存过滤后全量行，翻页切片命中缓存
+- 量=手/张（随交易所惯例，不做换算）；vol_chg 等增减可负；上游缺失值以 0.0 呈现（2026-11-24 NaN 打穿网关 JSON 的既定补偿——缺失与真 0 不可分，调用方自行甄别）
+- 成本：memo v4 按 (date, contract, exchange) 过滤面缓存过滤后全量行，翻页切片命中缓存；冷面实测（2026-12-23）：单合约 3 万-9 万 EC（历史日期首算）、exchange 全所约 55 万 EC（SHFE 单日）、全市场百万级（生产共享缓存命中后 ≈84 EC）
 - limit 单页上限 500（offset 翻页取全量）；给 contract 时服务端按 vol 降序（<100 行），exchange/全市场不做服务端排序（§查询路径禁大集合 SORTBY）
 
 ### 合约与链

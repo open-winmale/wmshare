@@ -502,6 +502,12 @@
       "caller_guidance": "更长分钟历史与完整 OHLC 深度按缺值处理，不要当全史用"
     },
     {
+      "face": "`futures.holding` 上游缺失值",
+      "gap": "部分会员行的 vol/持仓在上游缺失（pandas NaN 落库）；读面以 **0.0** 呈现——2026-11-24 NaN 打穿网关 JSON 编码的既定补偿，缺失与真 0 在读面不可分",
+      "sdk_behavior": "上游原值口径不改；缺失语义见 `market.futures.yaml` notes",
+      "caller_guidance": "需要区分「缺报」与「真 0」的分析以原始库为准，或联系维护者"
+    },
+    {
       "face": "HK/US 分钟历史",
       "gap": "2026-12-08 前只有 seal 档（close + 累计量额，无 OHLC）；2026-12-08 起 seal 档带采样 OHLC，最近 5 个交易日缺 OHLC/缺口可回补（quality=exact/repaired）",
       "sdk_behavior": "`min_bars` 返回 seal 档（quality=sampled/sealed）",

@@ -50,7 +50,9 @@ METHOD_EXAMPLE_VALUES = {
     ("kline", "min_bars_coarse"): {"scale": "15", "limit": "10"},
     ("futures", "receipts"): {"month": '"202611"'},
     ("futures", "mapping"): {"_symbol": '"RB.SHF"', "begin": '"2025-01-01"', "end": '"2026-12-01"'},
-    ("futures", "holding"): {"_skip": ("date",), "contract": '"CU"', "limit": "10"},
+    # ts-139：exchange/offset 扩列后示例带 exchange 演示（CU 本属 SHFE，一致）
+    ("futures", "holding"): {"_skip": ("date",), "contract": '"CU"',
+                             "exchange": '"SHFE"', "limit": "10"},
     ("futures", "settle"): {"_skip": ("date",), "contract": '"CU"'},
     # 4.39.0 期货库存：symbol 收品种码 RB（非 A 股 600519）；示例取最近 30 行窗口
     ("futures", "inventory"): {"_symbol": '"RB"', "limit": "30",
