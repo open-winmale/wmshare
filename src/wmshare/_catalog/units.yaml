@@ -107,12 +107,15 @@ facades:
       low: price
       close: price
       settle: price
+      change1: price      # 仅日频；价差（元），同 futures.daily 口径
+      change2: price      # 仅日频
+      pre_close: price    # 仅日频
       pre_settle: price
       volume: lot         # 手（原生，不换算）
       open_interest: lot
       oi_chg: lot
       amount: money       # 万元（原生，不换算）
-    note: "主力连续历史K线（eval 点读面）；price/lot/money 为文档审计 token 不换算。门面两条取数路径（eval 直读与 store 包装）输出统一为万元——store 原始函数 futures.query_bars 金额=元，门面 /1e4 折算，fields.json 的「元」标签只描述 raw 层"
+    note: "主力连续历史K线（eval 点读面）；price/lot/money 为文档审计 token 不换算。门面两条取数路径（eval 直读与 store 包装）输出统一为万元——store 原始函数 futures.query_bars 金额=元，门面 /1e4 折算，fields.json 的「元」标签只描述 raw 层。change1/change2/pre_close 仅日频（2026-12-23 补），周/月恒空"
   "futures.daily":
     # 期货全合约日线原生口径（与 futures.bars 同口径）：价=元、量/持仓=手、
     # 金额=万元（源原值，不换算）。change1/change2 为价差（元）。

@@ -216,7 +216,7 @@
 - `futures.holding`: {"ranges": {"long_chg": [-10000000.0, 10000000.0], "long_hld": [0, 10000000.0], "short_chg": [-10000000.0, 10000000.0], "short_hld": [0, 10000000.0], "vol": [0, 10000000.0], "vol_chg": [-10000000.0, 10000000.0]}}
 - `futures.inventory`: {"checks": ["date_iso"], "ranges": {"change": [-5000000.0, 5000000.0], "inventory": [0, 5000000.0]}}
 - `futures.inventory_latest`: {"checks": ["date_iso"], "ranges": {"change": [-5000000.0, 5000000.0], "inventory": [0, 5000000.0]}}
-- `futures.query_bars`: {"checks": ["date_iso"], "ranges": {"amount": [0, 10000000000000.0], "close": [0, 1000000.0], "high": [0, 1000000.0], "low": [0, 1000000.0], "oi_chg": [-100000000.0, 100000000.0], "open": [0, 1000000.0], "open_interest": [0, 100000000.0], "pre_settle": [0, 1000000.0], "settle": [0, 1000000.0], "volume": [0, 100000000.0]}}
+- `futures.query_bars`: {"checks": ["date_iso"], "ranges": {"amount": [0, 10000000000000.0], "change1": [-1000000.0, 1000000.0], "change2": [-1000000.0, 1000000.0], "close": [0, 1000000.0], "high": [0, 1000000.0], "low": [0, 1000000.0], "oi_chg": [-100000000.0, 100000000.0], "open": [0, 1000000.0], "open_interest": [0, 100000000.0], "pre_close": [0, 1000000.0], "pre_settle": [0, 1000000.0], "settle": [0, 1000000.0], "volume": [0, 100000000.0]}}
 - `futures.receipts`: {"ranges": {"change": [-1000000000.0, 1000000000.0], "qty": [-1000000000.0, 1000000000.0]}}
 - `futures.settle`: {"ranges": {"b_hedge_margin_rate": [0, 100], "delivery_fee": [0, 100000.0], "fee": [0, 100000.0], "fee_rate": [0, 100], "long_margin_rate": [0, 100], "s_hedge_margin_rate": [0, 100], "settle": [0, 10000000.0], "short_margin_rate": [0, 100]}}
 - `fx.history`: {"checks": ["date_iso"], "ranges": {"buy": [1e-05, 2000], "middle": [1e-05, 2000]}}

@@ -11136,6 +11136,9 @@ cli.cbond.figures(payload, "/tmp/cb", date="20261107")  # 需 wmshare[figures]
 | `low` | float | 元 | [0, 1e+06] | 最低价（元） |
 | `close` | float | 元 | [0, 1e+06] | 收盘价（元） |
 | `settle` | float | 元 | [0, 1e+06] | 结算价（元） |
+| `change1` | float | 元 | [-1e+06, 1e+06] | 涨跌1 收盘价-昨结算价（元；仅日频） |
+| `change2` | float | 元 | [-1e+06, 1e+06] | 涨跌2 结算价-昨结算价（元；仅日频） |
+| `pre_close` | float | 元 | [0, 1e+06] | 昨收盘价（元；仅日频） |
 | `pre_settle` | float | 元 | [0, 1e+06] | 昨结算价（元） |
 | `volume` | int | 手 | [0, 1e+08] | 成交量（手） |
 | `amount` | float | 万元 | [0, 1e+13] | 成交额（万元；守护界=元口径） |
@@ -11157,6 +11160,7 @@ cli.futures.get(fut_code="RB.SHF", field="close")
 - begin 含、end 为开区间（实测 begin=09-01/end=09-30 不含 09-30）
 - 数据版本键缓存（最新日 K 日期入键）：同日复跑近零成本，跨日自动取到新 bar
 - 外盘 global.* 同样可读，但上游仅日线有数据（周/月为空）
+- 日频行另含 pre_close/change1/change2（2026-12-23 补；仅日频，周/月恒空）： 昨收=底层合约昨收盘、涨跌1=收盘-昨结算、涨跌2=结算-昨结算；主力连续换月日 随底层合约跳变；上游历史批次对缺失的昨收/涨跌以 0 落库（存量日频行昨收缺失 约 27%、涨跌1 约 15%、涨跌2 约 30%，多为早年行），读侧 0 哨兵一律消解为 空值呈现、不透出假 0；涨跌两列真 0（收/结算==昨结算）保留
 
 **相关接口**：`cli.futures.snapshot` · `cli.futures.bars` · `cli.futures.mapping`
 
@@ -11190,6 +11194,9 @@ cli.futures.get(fut_code="RB.SHF", field="close")
 | `low` | float | 元 | [0, 1e+06] | 最低价（元） |
 | `close` | float | 元 | [0, 1e+06] | 收盘价（元） |
 | `settle` | float | 元 | [0, 1e+06] | 结算价（元） |
+| `change1` | float | 元 | [-1e+06, 1e+06] | 涨跌1 收盘价-昨结算价（元；仅日频） |
+| `change2` | float | 元 | [-1e+06, 1e+06] | 涨跌2 结算价-昨结算价（元；仅日频） |
+| `pre_close` | float | 元 | [0, 1e+06] | 昨收盘价（元；仅日频） |
 | `pre_settle` | float | 元 | [0, 1e+06] | 昨结算价（元） |
 | `volume` | int | 手 | [0, 1e+08] | 成交量（手） |
 | `amount` | float | 万元 | [0, 1e+13] | 成交额（万元；守护界=元口径） |
@@ -11211,6 +11218,7 @@ cli.futures.snapshot(fut_code="RB.SHF")
 - begin 含、end 为开区间（实测 begin=09-01/end=09-30 不含 09-30）
 - 数据版本键缓存（最新日 K 日期入键）：同日复跑近零成本，跨日自动取到新 bar
 - 外盘 global.* 同样可读，但上游仅日线有数据（周/月为空）
+- 日频行另含 pre_close/change1/change2（2026-12-23 补；仅日频，周/月恒空）： 昨收=底层合约昨收盘、涨跌1=收盘-昨结算、涨跌2=结算-昨结算；主力连续换月日 随底层合约跳变；上游历史批次对缺失的昨收/涨跌以 0 落库（存量日频行昨收缺失 约 27%、涨跌1 约 15%、涨跌2 约 30%，多为早年行），读侧 0 哨兵一律消解为 空值呈现、不透出假 0；涨跌两列真 0（收/结算==昨结算）保留
 
 **相关接口**：`cli.futures.get` · `cli.futures.bars` · `cli.futures.mapping`
 
@@ -11234,7 +11242,7 @@ cli.futures.snapshot(fut_code="RB.SHF")
 | `n` | integer | 否 | `None` | 取最近 n 根（默认 120；与 begin/end 二选一） |
 | `begin` | string | 否 | `None` | 开始日期 YYYY-MM-DD（含当日；须与 end 成对） |
 | `end` | string | 否 | `None` | 结束日期 YYYY-MM-DD（含当日） |
-| `freq` | string | 否 | `None` | ``d``（默认，11 字段）/ ``w`` / ``m``（各 8 字段）；长区间建议 m |
+| `freq` | string | 否 | `None` | ``d``（默认，日频 14 字段）/ ``w`` / ``m``（各 8 字段）；长区间建议 m |
 | `fields` | object | 否 | `None` | 列投影（字段名/``sas`` 列表，如 ``["date", "close"]``） |
 
 **输出字段**
@@ -11248,6 +11256,9 @@ cli.futures.snapshot(fut_code="RB.SHF")
 | `low` | float | 元 | [0, 1e+06] | 最低价（元） |
 | `close` | float | 元 | [0, 1e+06] | 收盘价（元） |
 | `settle` | float | 元 | [0, 1e+06] | 结算价（元） |
+| `change1` | float | 元 | [-1e+06, 1e+06] | 涨跌1 收盘价-昨结算价（元；仅日频） |
+| `change2` | float | 元 | [-1e+06, 1e+06] | 涨跌2 结算价-昨结算价（元；仅日频） |
+| `pre_close` | float | 元 | [0, 1e+06] | 昨收盘价（元；仅日频） |
 | `pre_settle` | float | 元 | [0, 1e+06] | 昨结算价（元） |
 | `volume` | int | 手 | [0, 1e+08] | 成交量（手） |
 | `amount` | float | 万元 | [0, 1e+13] | 成交额（万元；守护界=元口径） |
@@ -11258,7 +11269,7 @@ cli.futures.snapshot(fut_code="RB.SHF")
 **示例**
 
 ```python
-cli.futures.bars(fut_code="AL.SHF", freq="m")
+cli.futures.bars(fut_code="AL.SHF")
 ```
 
 **使用说明**
@@ -11269,6 +11280,7 @@ cli.futures.bars(fut_code="AL.SHF", freq="m")
 - begin 含、end 为开区间（实测 begin=09-01/end=09-30 不含 09-30）
 - 数据版本键缓存（最新日 K 日期入键）：同日复跑近零成本，跨日自动取到新 bar
 - 外盘 global.* 同样可读，但上游仅日线有数据（周/月为空）
+- 日频行另含 pre_close/change1/change2（2026-12-23 补；仅日频，周/月恒空）： 昨收=底层合约昨收盘、涨跌1=收盘-昨结算、涨跌2=结算-昨结算；主力连续换月日 随底层合约跳变；上游历史批次对缺失的昨收/涨跌以 0 落库（存量日频行昨收缺失 约 27%、涨跌1 约 15%、涨跌2 约 30%，多为早年行），读侧 0 哨兵一律消解为 空值呈现、不透出假 0；涨跌两列真 0（收/结算==昨结算）保留
 
 **相关接口**：`cli.futures.get` · `cli.futures.snapshot` · `cli.futures.mapping`
 
@@ -12951,7 +12963,7 @@ A 股大宗交易（日频全市场）——指定交易日全市场大宗明细
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
 | `futures.mapping` | 主力换月映射 | 原始数据 | L0 | `sym:string` — 主力连续码（品种.交易所，如 RB.SHF） · `begin:string?` — 开始日期 YYYY-MM-DD（可空=全历史） · `end:string?` — 结束日期 YYYY-MM-DD（可空） | ARR · 映射行（date 升序；换月事件≈每年 4-6 次）；字段 date:string（交易日） / symbol:string（主力连续码（品种.交易所）） / mapping_symbol:string（当日实际合约） | — | 例：`cli.call("futures.mapping", sym='RB.SHF', begin='2026-11-01', end='2026-11-18')`
-| `futures.query_bars` | 主力连续历史 K 线（store 直读） | 原始数据 | L0 | `sym:string` — 主力连续码（品种.交易所，如 RB.SHF；自动补 cn. 前缀；郑商所后缀 .ZCE；外盘用 global.CL） · `begin:string?` — 开始日期 YYYY-MM-DD（可空=全历史；含） · `end:string?` — 结束日期 YYYY-MM-DD（可空；**开区间**，要含当日请传次日） · `limit:int?` — 根数，缺省取满（日 5500/周 1200/月 360） · `period:string="D"` — 周期 D/W/M（也收 day/week/month） | ARR · bars（date 升序；raw 键集见 notes） | 量级界 `volume`、`open_interest`、`oi_chg`、`amount`、`close`、`open`、`high`、`low`、`settle`、`pre_settle`；不变量 `date_iso` | 例：`cli.call("futures.query_bars", sym='RB.SHF', begin='', end='', limit=250, period='D')`
+| `futures.query_bars` | 主力连续历史 K 线（store 直读） | 原始数据 | L0 | `sym:string` — 主力连续码（品种.交易所，如 RB.SHF；自动补 cn. 前缀；郑商所后缀 .ZCE；外盘用 global.CL） · `begin:string?` — 开始日期 YYYY-MM-DD（可空=全历史；含） · `end:string?` — 结束日期 YYYY-MM-DD（可空；**开区间**，要含当日请传次日） · `limit:int?` — 根数，缺省取满（日 5500/周 1200/月 360） · `period:string="D"` — 周期 D/W/M（也收 day/week/month） | ARR · bars（date 升序；raw 键集见 notes） | 量级界 `volume`、`open_interest`、`oi_chg`、`amount`、`close`、`open`、`high`、`low`、`settle`、`change1`、`change2`、`pre_close`、`pre_settle`；不变量 `date_iso` | 例：`cli.call("futures.query_bars", sym='RB.SHF', begin='', end='', limit=250, period='D')`
 | `futures.receipts` | 交易所仓单快照（按业务月） | 原始数据 | L0 | `month:string?` — 业务月 YYYYMM 或 YYYY-MM（空=最新月） | ARR · 仓单行（按 title 升序） | 量级界 `qty`、`change` | 例：`cli.call("futures.receipts", month='202611')`
 | `futures.receipts_latest` | 最新仓单快照 | 原始数据 | L1 | — | ARR · 仓单行（同 futures.receipts） | — | 例：`cli.call("futures.receipts_latest")`
 | `futures.receipts_months` | 仓单可用月份 | 原始数据 | L1 | — | ARR · 月份(YYYYMM 升序) | — | 例：`cli.call("futures.receipts_months")`

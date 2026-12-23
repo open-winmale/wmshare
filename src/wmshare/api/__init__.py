@@ -7766,7 +7766,8 @@ class FuturesApi(_Api):
     单位为**期货原生口径**（显式豁免全库基础单位）：价格=元、量=手（期货一手
     = 合约乘数，换算成「股」无意义）、金额=万元——与交易所披露一致。
 
-    ``freq``：``d``（默认，日频 11 字段）/ ``w``（周频 8 字段）/ ``m``（月频 8 字段）。
+    ``freq``：``d``（默认，日频 14 字段，另含昨收/涨跌1/涨跌2，源缺失为空值
+    不做 0 兜底）/ ``w``（周频 8 字段）/ ``m``（月频 8 字段）。
     周/月线为上游周期 bar（上游周/月线原样直存，成交量为周期合计），**SDK 不做
     二次聚合**；外盘仅日线（``global.*`` 的周/月线上游未提供，返回空）。
     """
@@ -7934,6 +7935,11 @@ class FuturesApi(_Api):
                 "settle": item.get("settle"),
             }
             if key == "d":
+                # 日频专用三列（2026-12-23）：脚本侧已做哨兵守卫（周/月恒 nil、
+                # 源缺失 0.0→nil），此处直透；列序对齐 futures.daily（收盘簇/昨基簇）。
+                row["change1"] = item.get("change1")
+                row["change2"] = item.get("change2")
+                row["pre_close"] = item.get("pre_close")
                 row["pre_settle"] = item.get("pre_settle")
             row["volume"] = item.get("volume")
             if key == "d":
@@ -7990,7 +7996,7 @@ class FuturesApi(_Api):
         :param n: 取最近 n 根（默认 120；与 begin/end 二选一）
         :param begin: 开始日期 YYYY-MM-DD（含当日；须与 end 成对）
         :param end: 结束日期 YYYY-MM-DD（含当日）
-        :param freq: ``d``（默认，11 字段）/ ``w`` / ``m``（各 8 字段）；长区间建议 m
+        :param freq: ``d``（默认，日频 14 字段）/ ``w`` / ``m``（各 8 字段）；长区间建议 m
         :param fields: 列投影（字段名/``sas`` 列表，如 ``["date", "close"]``）
         :param _raw: True 返回 ``{sas, vals}`` 原始形态（sas=周期戳、vals 按 ``$码``
             顺序、新→旧；日频只含交易日）

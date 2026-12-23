@@ -48,9 +48,9 @@
     "test_ready": 284,
     "sampled": 294,
     "samples_provenance": {
-      "captured_at": "2026-12-21",
+      "captured_at": "2026-12-23",
       "credentials": "maintainer",
-      "total_ec": 6691005.0,
+      "total_ec": 6736441.0,
       "ok": 294,
       "total": 294,
       "sandbox_blocked": 0
@@ -56540,6 +56540,27 @@
                 "optional": false
               },
               {
+                "name": "change1",
+                "type": "float",
+                "unit": "元",
+                "desc": "涨跌1 收盘价-昨结算价（元；仅日频）",
+                "optional": false
+              },
+              {
+                "name": "change2",
+                "type": "float",
+                "unit": "元",
+                "desc": "涨跌2 结算价-昨结算价（元；仅日频）",
+                "optional": false
+              },
+              {
+                "name": "pre_close",
+                "type": "float",
+                "unit": "元",
+                "desc": "昨收盘价（元；仅日频）",
+                "optional": false
+              },
+              {
                 "name": "pre_settle",
                 "type": "float",
                 "unit": "元",
@@ -56589,7 +56610,8 @@
             "郑商所后缀 .ZCE（store 键系），与门面 czce 系口径不同；量/持仓=手、额=元、 percent=小数（对前结算）——期货原生单位，不做 SDK 单位换算",
             "begin 含、end 为开区间（实测 begin=09-01/end=09-30 不含 09-30）",
             "数据版本键缓存（最新日 K 日期入键）：同日复跑近零成本，跨日自动取到新 bar",
-            "外盘 global.* 同样可读，但上游仅日线有数据（周/月为空）"
+            "外盘 global.* 同样可读，但上游仅日线有数据（周/月为空）",
+            "日频行另含 pre_close/change1/change2（2026-12-23 补；仅日频，周/月恒空）： 昨收=底层合约昨收盘、涨跌1=收盘-昨结算、涨跌2=结算-昨结算；主力连续换月日 随底层合约跳变；上游历史批次对缺失的昨收/涨跌以 0 落库（存量日频行昨收缺失 约 27%、涨跌1 约 15%、涨跌2 约 30%，多为早年行），读侧 0 哨兵一律消解为 空值呈现、不透出假 0；涨跌两列真 0（收/结算==昨结算）保留"
           ],
           "when_to_use": [
             "取期货指标当前值（如 $FUT_SETTLE）",
@@ -56750,7 +56772,8 @@
             "郑商所后缀 .ZCE（store 键系），与门面 czce 系口径不同；量/持仓=手、额=元、 percent=小数（对前结算）——期货原生单位，不做 SDK 单位换算",
             "begin 含、end 为开区间（实测 begin=09-01/end=09-30 不含 09-30）",
             "数据版本键缓存（最新日 K 日期入键）：同日复跑近零成本，跨日自动取到新 bar",
-            "外盘 global.* 同样可读，但上游仅日线有数据（周/月为空）"
+            "外盘 global.* 同样可读，但上游仅日线有数据（周/月为空）",
+            "日频行另含 pre_close/change1/change2（2026-12-23 补；仅日频，周/月恒空）： 昨收=底层合约昨收盘、涨跌1=收盘-昨结算、涨跌2=结算-昨结算；主力连续换月日 随底层合约跳变；上游历史批次对缺失的昨收/涨跌以 0 落库（存量日频行昨收缺失 约 27%、涨跌1 约 15%、涨跌2 约 30%，多为早年行），读侧 0 哨兵一律消解为 空值呈现、不透出假 0；涨跌两列真 0（收/结算==昨结算）保留"
           ],
           "when_to_use": [
             "期货合约最新快照",
@@ -56844,7 +56867,7 @@
               "type": "string",
               "required": false,
               "default": null,
-              "desc": "``d``（默认，11 字段）/ ``w`` / ``m``（各 8 字段）；长区间建议 m"
+              "desc": "``d``（默认，日频 14 字段）/ ``w`` / ``m``（各 8 字段）；长区间建议 m"
             },
             {
               "name": "fields",
@@ -56911,6 +56934,27 @@
                 "optional": false
               },
               {
+                "name": "change1",
+                "type": "float",
+                "unit": "元",
+                "desc": "涨跌1 收盘价-昨结算价（元；仅日频）",
+                "optional": false
+              },
+              {
+                "name": "change2",
+                "type": "float",
+                "unit": "元",
+                "desc": "涨跌2 结算价-昨结算价（元；仅日频）",
+                "optional": false
+              },
+              {
+                "name": "pre_close",
+                "type": "float",
+                "unit": "元",
+                "desc": "昨收盘价（元；仅日频）",
+                "optional": false
+              },
+              {
                 "name": "pre_settle",
                 "type": "float",
                 "unit": "元",
@@ -56960,7 +57004,8 @@
             "郑商所后缀 .ZCE（store 键系），与门面 czce 系口径不同；量/持仓=手、额=元、 percent=小数（对前结算）——期货原生单位，不做 SDK 单位换算",
             "begin 含、end 为开区间（实测 begin=09-01/end=09-30 不含 09-30）",
             "数据版本键缓存（最新日 K 日期入键）：同日复跑近零成本，跨日自动取到新 bar",
-            "外盘 global.* 同样可读，但上游仅日线有数据（周/月为空）"
+            "外盘 global.* 同样可读，但上游仅日线有数据（周/月为空）",
+            "日频行另含 pre_close/change1/change2（2026-12-23 补；仅日频，周/月恒空）： 昨收=底层合约昨收盘、涨跌1=收盘-昨结算、涨跌2=结算-昨结算；主力连续换月日 随底层合约跳变；上游历史批次对缺失的昨收/涨跌以 0 落库（存量日频行昨收缺失 约 27%、涨跌1 约 15%、涨跌2 约 30%，多为早年行），读侧 0 哨兵一律消解为 空值呈现、不透出假 0；涨跌两列真 0（收/结算==昨结算）保留"
           ],
           "when_to_use": [
             "期货合约 K 线（日/周/月）",
@@ -56969,17 +57014,16 @@
           ],
           "boundary": "最近 N 根窗口（日频只含交易日）；周/月 K 为服务端预派生；量=手（上游原值）；排序新→旧；单合约接口，多合约暂无批量口。",
           "docs_visible": true,
-          "example": "cli.futures.bars(fut_code=\"AL.SHF\", freq=\"m\")",
+          "example": "cli.futures.bars(fut_code=\"AL.SHF\")",
           "test": {
             "kwargs": {
-              "fut_code": "AL.SHF",
-              "freq": "m"
+              "fut_code": "AL.SHF"
             },
             "path": "/v1/analysis/xs/eval",
             "body": {
               "symbol": "AL.SHF",
               "xs_lines": [
-                "return futures.query_bars(\"AL.SHF\", nil, nil, 120, \"M\")"
+                "return futures.query_bars(\"AL.SHF\", nil, nil, 120, \"D\")"
               ],
               "args": {
                 "print.plain": true
@@ -56994,101 +57038,119 @@
             "kwargs": {
               "fut_code": "AL.SHF"
             },
-            "ec": 151.0,
+            "ec": 25062.0,
+            "captured_at": "2026-12-23",
+            "shape_fp": "00251e044801",
             "result": [
               {
-                "sas": "2026:D329",
-                "date": "2026-11-25",
-                "open": 21200,
-                "high": 21445,
-                "low": 20580,
-                "close": 20600,
-                "settle": 21020,
-                "pre_settle": 21560,
-                "volume": 405464,
-                "amount": 4261966.4575,
-                "open_interest": 251930,
-                "oi_chg": -4731,
+                "sas": "2026:D349",
+                "date": "2026-12-15",
+                "open": 18740,
+                "high": 19065,
+                "low": 18605,
+                "close": 19005,
+                "settle": 18895,
+                "change1": 30,
+                "change2": -80,
+                "pre_close": 18860,
+                "pre_settle": 18975,
+                "volume": 350101,
+                "amount": 3307647.875,
+                "open_interest": 311090,
+                "oi_chg": -8719,
                 "has_kline": true
               },
               {
-                "sas": "2026:D330",
-                "date": "2026-11-26",
-                "open": 20700,
-                "high": 21320,
-                "low": 20665,
-                "close": 21080,
-                "settle": 21000,
-                "pre_settle": 21020,
-                "volume": 401518,
-                "amount": 4216824.3875,
-                "open_interest": 227314,
-                "oi_chg": -24616,
+                "sas": "2026:D350",
+                "date": "2026-12-16",
+                "open": 18850,
+                "high": 19115,
+                "low": 18635,
+                "close": 18915,
+                "settle": 18855,
+                "change1": 20,
+                "change2": -40,
+                "pre_close": 19005,
+                "pre_settle": 18895,
+                "volume": 402625,
+                "amount": 3795778.7825,
+                "open_interest": 302847,
+                "oi_chg": -8243,
                 "has_kline": true
               },
               {
-                "sas": "2026:D331",
-                "date": "2026-11-27",
-                "open": 21150,
-                "high": 21625,
-                "low": 20960,
-                "close": 21510,
-                "settle": 21305,
-                "pre_settle": 21000,
-                "volume": 362943,
-                "amount": 3866658.3725,
-                "open_interest": 216241,
-                "oi_chg": -11073,
+                "sas": "2026:D351",
+                "date": "2026-12-17",
+                "open": 18985,
+                "high": 19270,
+                "low": 18805,
+                "close": 19235,
+                "settle": 18975,
+                "change1": 380,
+                "change2": 120,
+                "pre_close": 18915,
+                "pre_settle": 18855,
+                "volume": 313564,
+                "amount": 2975658.985,
+                "open_interest": 285510,
+                "oi_chg": -17337,
                 "has_kline": true
               },
               {
-                "sas": "2026:D334",
-                "date": "2026-11-30",
-                "open": 21445,
-                "high": 21475,
-                "low": 20975,
-                "close": 21175,
-                "settle": 21195,
-                "pre_settle": 21305,
-                "volume": 277606,
-                "amount": 2942579.805,
-                "open_interest": 213487,
-                "oi_chg": -2754,
+                "sas": "2026:D352",
+                "date": "2026-12-18",
+                "open": 19270,
+                "high": 19400,
+                "low": 18915,
+                "close": 19025,
+                "settle": 19160,
+                "change1": 50,
+                "change2": 185,
+                "pre_close": 19235,
+                "pre_settle": 18975,
+                "volume": 335478,
+                "amount": 3214576.055,
+                "open_interest": 287899,
+                "oi_chg": 2389,
                 "has_kline": true
               },
               {
-                "sas": "2026:D335",
-                "date": "2026-12-01",
-                "open": 21115,
-                "high": 21305,
-                "low": 21000,
-                "close": 21220,
-                "settle": 21175,
-                "pre_settle": 21195,
-                "volume": 172929,
-                "amount": 1831161.9425,
-                "open_interest": 214453,
-                "oi_chg": 966,
+                "sas": "2026:D355",
+                "date": "2026-12-21",
+                "open": 19085,
+                "high": 19260,
+                "low": 19060,
+                "close": 19190,
+                "settle": 19165,
+                "change1": 30,
+                "change2": 5,
+                "pre_close": 19025,
+                "pre_settle": 19160,
+                "volume": 261454,
+                "amount": 2505526.305,
+                "open_interest": 287037,
+                "oi_chg": -862,
                 "has_kline": true
               },
               {
-                "sas": "2026:D336",
-                "date": "2026-12-02",
-                "open": 21290,
-                "high": 21545,
-                "low": 21240,
-                "close": 21485,
-                "settle": 21365,
-                "pre_settle": 21175,
-                "volume": 200800,
-                "amount": 2145302.4025,
-                "open_interest": 212067,
-                "oi_chg": -2386,
+                "sas": "2026:D356",
+                "date": "2026-12-22",
+                "open": 19080,
+                "high": 19345,
+                "low": 18990,
+                "close": 19200,
+                "settle": 19205,
+                "change1": 35,
+                "change2": 40,
+                "pre_close": 19190,
+                "pre_settle": 19165,
+                "volume": 212757,
+                "amount": 2043371.4725,
+                "open_interest": 279549,
+                "oi_chg": -7488,
                 "has_kline": true
               }
-            ],
-            "captured_at": "2026-12-05",
-            "shape_fp": "741ed9f1fe11"
+            ]
           }
         },
         {
