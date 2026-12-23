@@ -116,6 +116,27 @@
 `reinsure_income` / `reinsure_premium` / `amortize_reinsure_expense` /
 `other_operating_expense` —— ≤2022 有值、2023+ 新准则无行，仍为 pending 态。
 
+### 4.2 美股申报读面归档字段（2026-12-19，MINOR）
+
+- `intl.query_filings` / `intl.query_filings_recent` 返回行新增
+  `doc_file_key` / `oss_url` / `pdf_state` / `has_text` / `md_gate` 五个字段
+  （additive；未入队或未归档时为空串/false，不删任何既有键）。
+- `intl.query_filings*` 的 `coverage_start` 由 2026-07-31 更正为 2016-12-20
+  （submissions 深回补实测最早日期），并注明重申报人受 `recent[]` 窗口截断。
+- 语义边界：`oss_url` 是文档平面现值（权威）；元数据表的 `PDF_OSS_URL`
+  是回填值，可能滞后。
+
+### 4.3 futures.bars 日频补 3 列（2026-12-23，MINOR）
+
+- `cli.futures.bars(freq="d")` 返回行新增 `pre_close` / `change1` / `change2`
+  三个字段（additive；日频 11→14 字段）。`change1=收盘价−昨结算价`、
+  `change2=结算价−昨结算价`、单位均元；列序对齐 `cli.futures.daily`。
+- **周期合同不变**：`freq="w"/"m"` 仍 8 字段；`_raw=True` 原始形态（`{sas, vals}`，
+  vals 按 `$码` 顺序 11 列）与 `$FUT_*` 码族、`get()`/`snapshot()` 键集均不变。
+- **缺失语义**：上游历史批次对缺失昨收/涨跌以 0 落库（哨兵），读侧一律消解为空值
+  呈现、不透假 0；真 0（收/结算==昨结算）保留；周/月恒空。
+- 未发版（随下一次 MINOR 发版统一出 CHANGELOG）。
+
 ## 5. 变更公告模板（写入 CHANGELOG 对应版本段）
 
 ```markdown
@@ -131,16 +152,6 @@
 ### Removed
 - `cli.ns.gone(...)`：移除版本与迁移路径（MAJOR 段；重叠收缩例外按 §3.5 可在 MINOR）。
 ```
-
-### 4.2 美股申报读面归档字段（2026-12-19，MINOR）
-
-- `intl.query_filings` / `intl.query_filings_recent` 返回行新增
-  `doc_file_key` / `oss_url` / `pdf_state` / `has_text` / `md_gate` 五个字段
-  （additive；未入队或未归档时为空串/false，不删任何既有键）。
-- `intl.query_filings*` 的 `coverage_start` 由 2026-07-31 更正为 2016-12-20
-  （submissions 深回补实测最早日期），并注明重申报人受 `recent[]` 窗口截断。
-- 语义边界：`oss_url` 是文档平面现值（权威）；元数据表的 `PDF_OSS_URL`
-  是回填值，可能滞后。
 
 ## 6. 改动检查清单
 

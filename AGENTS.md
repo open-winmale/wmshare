@@ -98,6 +98,13 @@ pytest -q --cov-branch                # 离线全量（行/分支覆盖率 ≥85
   完整接口设计规范（参数/返回/单位/自说明、正确性·完整性·及时性三核、EC 成本与开放平台文档、
   六层闭环测试与反橡皮图章守卫、五层上下游工程闭环与总验收 checklist）见
   `docs/INTERFACE_SPEC.md`；跨仓内部运维命令与调度/监控/发布细则见 `~/INTERFACE_CLOSURE_SPEC.md`。
+- **既有面字段扩展模板（MINOR 增量，2026-12-23 沉淀，全文见 docs/INTERFACE_SPEC.md §7.3）**：
+  守卫与缓存键 bump（script 侧）→ `xs:catalog` + func-catalog/discover-index 再生 →
+  SDK 投影与文案源（`_introspect`/`gen_api_docs`）→ 目录 yaml（shape/field_units/ranges/notes）→
+  units facades → FIELD_CONVENTIONS 字典 → 拍摄参数超集核对 → 样本 `--reshoot` →
+  生成物全量重烤（**含 gen_data_calendar**）→ 测试（列集常量/守卫用例/合同不变面）→
+  门禁全清单 → 生产验收（列集/自洽不变量/合同不变面/跨面对拍，checklist 见 §7.3）→
+  COMPATIBILITY §4 备案。新增列=MINOR；`$码` 族/`_raw`/快照等既有合同面默认不动。
 
 ## 防坑清单（都踩过，别再踩）
 
@@ -124,3 +131,18 @@ pytest -q --cov-branch                # 离线全量（行/分支覆盖率 ≥85
 9. **`estimate_cost` 档位必须 live 实测校准**：成本模型数字以生产 `metering.ec_cost`
    probe 为准，禁止拍脑袋标 `cache_hit`（2.2.1 实证：daily_basic 标 4~200，实测按扫描行
    计费 1,707~18,317 EC）。新增档位先 probe 再写模型，模型里注明实测日期。
+10. **样本拍摄参数必须取声明 shape 的超集形态**：`METHOD_EXAMPLE_VALUES` 配了低频变体
+    （futures.bars 曾配 `freq="m"`）重拍出 10 键样本，缺日频独有 6 字段 → G6 字段对账
+    棘轮「幻影字段」直接红（声明有/运行时无，债务账本只许减不许增）。多频面样本一律
+    拍超集频（2026-12-23 实证）。
+11. **worktree 嵌套会断兄弟仓路径**：`extract_from_scripts`/`extract_metric_taxonomy`/
+    `gen_data_calendar` 默认 `REPO.parent/兄弟仓`，在 `.agents/worktrees/<name>` 下全断
+    ——显式 `--scripts-root`/`--upstream`，或临时 symlink **三层 `../../../`**
+    （worktrees→.agents→wmshare→src/end；两层会落到 wmshare 内，静默 not found）。
+12. **生成物再生命令清单必须含 `gen_data_calendar`**：漏跑 + 嵌套路径 SKIP →
+    `gen_coverage` 把 `update_calendar` 烤成 `source_missing` 占位（coverage.json
+    静默假删 1,797 行，2026-12-23 实证）——重烤后必看 coverage.json diff 体量。
+13. **上游 ETL 兜 0.0 哨兵必须读侧消解**：写入侧 `_f` 把源缺失兜成 0.0，与真 0 在
+    库里不可分（mkt_futures_kline 三列哨兵 26.7%/15.4%/30.4% 实证）。读面新增列必须
+    守卫：不可能为 0 的价列 `>0` 才出值；带基准的差值列「基准>0 且对侧非空」；
+    真 0（收==昨结算类）保留。范式见 script `sys/futures/query_bars.xs` 守卫函数。

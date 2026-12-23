@@ -5,6 +5,16 @@
 > 本清单由 2026-11-19 消费端盘点产出，均不改现有合同；落地后应在此标记
 > 状态并同步 CHANGELOG 的对应版本段。
 
+## 工具门禁候选（2026-12-23 标准沉淀批登记，未排期）
+
+> 来源：futures.bars 日频补 3 列收口批（script `3003f150` / wmshare `e3eaf48b`）。
+> 两条均为「文档标准已立（AGENTS.md 防坑清单 10-13 / INTERFACE_SPEC §7.3）、机器化待做」的候选。
+
+| # | 事项 | 验收判据 |
+|---|---|---|
+| G1 | `gen_data_calendar` 兄弟仓缺失时从静默 SKIP（退出 0）改为显式告警：`gen_coverage` 检测到 `update_calendar.source_missing=true` 且非首次生成时至少 warn-only 提示 diff 异常（本次曾静默把 coverage.json 烤成占位、假删 1,797 行） | worktree 嵌套场景下重烤后能从命令输出/退出码看出日历未生效；`gen_coverage --check` 对占位塌缩给出可判读信号 |
+| G2 | units CHECKS 注册表新增期货涨跌不变量：`change1 ≈ close − pre_settle`、`change2 ≈ settle − pre_settle`（容差与空值语义按 §6.1 硬约束；基准缺失行跳过） | futures.bars/daily 两面启用后全量 pytest 绿；上游口径漂移能被最早信号拦截 |
+
 ## 后续计划·四轨（2026-12-18 起，基线 4.48.3）
 
 > 依据：28 类对账（本文件 §D）+ 12-18 live 复测 + 上游进展。
