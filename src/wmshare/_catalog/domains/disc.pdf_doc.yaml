@@ -60,6 +60,8 @@ functions:
             - {name: error, type: string, cn: 错误码（无错为空）, optional: true}
     notes:
       - text_chars 上限按巨型年报实测放宽（2026-11-24：单篇 1,450 万字符 > 旧上限 1e7）
+      - 排序是更新时间降序（旧行重转会排前），非披露日序；要「最新报告」请客户端按
+        announce_date 倒序再取（limit 给足，默认 20 可能截断同票多行）
     example: 'pdf_doc.search({"stock_code": "600519", "limit": 10})'
   - name: pdf_doc.read_text
     when_to_use:
@@ -106,7 +108,7 @@ functions:
       - {name: file_key, type: string, required: false, desc: 文档键；与 source_url/stock_code 至少给一个}
       - {name: source_url, type: string, required: false, desc: 原文链接}
       - {name: stock_code, type: string, required: false, desc: 6 位裸码（定期报告定位用）}
-      - {name: period, type: string, required: false, desc: 报告期（如 2024）}
+      - {name: period, type: string, required: false, desc: 报告期；裸年份=年报档（YYYY-12-31），半年报/季报传完整日期（如 2026-06-30）}
     returns:
       desc: MAP · markdown 挂接或经营评述正文
       shape:
@@ -131,6 +133,8 @@ functions:
     notes:
       - 优先返回经营评述（rpt_txt_mda，按 stock+period 命中）；全量 report.md 在
         财报抽取管线缓存，本接口返回挂接信息
+      - 同报告多行并存（fin_extract 评述行/base_md/base_text）；读评述 md 先用
+        search 选 has_markdown=true 的行，未挂接行只回 error/note 引导，不冒充正文
   - name: pdf_doc.status
     when_to_use:
       - "文档转换状态查询"

@@ -3863,7 +3863,7 @@ class Pdf_docNS(_Ns):
 :param file_key: 文档键；与 source_url/stock_code 至少给一个
 :param source_url: 原文链接
 :param stock_code: 6 位裸码（定期报告定位用）
-:param period: 报告期（如 2024）
+:param period: 报告期；裸年份=年报档（YYYY-12-31），半年报/季报传完整日期（如 2026-06-30）
 
 :returns: MAP · markdown 挂接或经营评述正文
         """

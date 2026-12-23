@@ -10021,6 +10021,7 @@ cli.pdf_doc.search(kind="annual", limit=10)
 **使用说明**
 
 - text_chars 上限按巨型年报实测放宽（2026-11-24：单篇 1,450 万字符 > 旧上限 1e7）
+- 排序是更新时间降序（旧行重转会排前），非披露日序；要「最新报告」请客户端按 announce_date 倒序再取（limit 给足，默认 20 可能截断同票多行）
 
 **相关接口**：`cli.pdf_doc.read_text` · `cli.pdf_doc.read_markdown` · `cli.pdf_doc.status`
 
@@ -10111,6 +10112,7 @@ cli.pdf_doc.read_markdown(file_key="24ee091286398acebd9c44f354b64b8a73f8522f")
 **使用说明**
 
 - 优先返回经营评述（rpt_txt_mda，按 stock+period 命中）；全量 report.md 在 财报抽取管线缓存，本接口返回挂接信息
+- 同报告多行并存（fin_extract 评述行/base_md/base_text）；读评述 md 先用 search 选 has_markdown=true 的行，未挂接行只回 error/note 引导，不冒充正文
 
 **相关接口**：`cli.pdf_doc.search` · `cli.pdf_doc.read_text` · `cli.pdf_doc.status`
 

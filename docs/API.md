@@ -7859,6 +7859,7 @@ cli.pdf_doc.search(kind="annual", limit=10)
 **使用说明**
 
 - text_chars 上限按巨型年报实测放宽（2026-11-24：单篇 1,450 万字符 > 旧上限 1e7）
+- 排序是更新时间降序（旧行重转会排前），非披露日序；要「最新报告」请客户端按 announce_date 倒序再取（limit 给足，默认 20 可能截断同票多行）
 
 **相关接口**：`cli.pdf_doc.read_text` · `cli.pdf_doc.read_markdown` · `cli.pdf_doc.status`
 
@@ -7949,6 +7950,7 @@ cli.pdf_doc.read_markdown(file_key="24ee091286398acebd9c44f354b64b8a73f8522f")
 **使用说明**
 
 - 优先返回经营评述（rpt_txt_mda，按 stock+period 命中）；全量 report.md 在 财报抽取管线缓存，本接口返回挂接信息
+- 同报告多行并存（fin_extract 评述行/base_md/base_text）；读评述 md 先用 search 选 has_markdown=true 的行，未挂接行只回 error/note 引导，不冒充正文
 
 **相关接口**：`cli.pdf_doc.search` · `cli.pdf_doc.read_text` · `cli.pdf_doc.status`
 
@@ -13638,7 +13640,7 @@ A 股主力持仓六类（「主力数据」榜单 zlsj/list，raw 直读）。 
 |---|---|---|---|---|---|---|
 | `pdf_doc.search` | PDF 文档检索 | 原始数据 | L0 | `opts:object?` — {stock_code/symbol, title, announce_date_from/to, status, kind, limit, skip} | ARR · 命中文档元数据行（不含正文；正文用 read_text/read_markdown） | 量级界 `text_chars`、`updated_at` | 例：`cli.call("pdf_doc.search", opts={'stock_code': '600519', 'limit': 10})`
 | `pdf_doc.read_text` | 读 PDF 提取正文（opts: page/query/max_chars 片段寻址） | 原始数据 | L0 | `file_key:string` — 文档键；与 source_url 至少给一个 · `source_url:string?` — 原文链接 · `opts:object?` — {page, query, max_chars} 片段寻址；给 page 时只回该页并附 page 字段 | MAP · 正文与状态（片段寻址时附 page） | — | 例：`cli.call("pdf_doc.read_text", file_key='xxx', source_url='', opts={'page': 3})`
-| `pdf_doc.read_markdown` | 读财报 markdown/经营评述 | 原始数据 | L0 | `file_key:string?` — 文档键；与 source_url/stock_code 至少给一个 · `source_url:string?` — 原文链接 · `stock_code:string?` — 6 位裸码（定期报告定位用） · `period:string?` — 报告期（如 2024） | MAP · markdown 挂接或经营评述正文 | — | 例：`cli.call("pdf_doc.read_markdown", file_key='', source_url='', stock_code='600519', period='2024')`
+| `pdf_doc.read_markdown` | 读财报 markdown/经营评述 | 原始数据 | L0 | `file_key:string?` — 文档键；与 source_url/stock_code 至少给一个 · `source_url:string?` — 原文链接 · `stock_code:string?` — 6 位裸码（定期报告定位用） · `period:string?` — 报告期；裸年份=年报档（YYYY-12-31），半年报/季报传完整日期（如 2026-06-30） | MAP · markdown 挂接或经营评述正文 | — | 例：`cli.call("pdf_doc.read_markdown", file_key='', source_url='', stock_code='600519', period='2024')`
 | `pdf_doc.status` | PDF 文档状态 | 原始数据 | L0 | `file_key:string` — 文档键；与 source_url 至少给一个 · `source_url:string?` — 原文链接 | MAP · 转换状态 | — | 例：`cli.call("pdf_doc.status", file_key='xxx', source_url='')`
 | `pdf_doc.find_by_url` | 按原文链接定位文档 | 原始数据 | L0 | `url:string` | MAP · 原始文档行或 nil（字段同 find_by_key 原始文档行） | — | 例：`cli.call("pdf_doc.find_by_url", url='pdf_doc://filing/600519/2021-12-31')`
 | `pdf_doc.find_by_key` | 按文档键定位文档 | 原始数据 | L0 | `file_key:string` | MAP · 原始文档行或 nil（2026-11-30 实拍键位） | 量级界 `created_at`、`updated_at`、`size` | 例：`cli.call("pdf_doc.find_by_key", file_key='xxx')`
