@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "3003f150",
+ "upstream_rev": "71b7b1ab",
  "domains": {
   "bank": {
    "entry": "sys/bank/init.xs",
@@ -8497,9 +8497,9 @@
   },
   {
    "name": "futures.holding",
-   "cn": "期货每日持仓排名（按合约查会员排名）",
+   "cn": "期货每日持仓排名（按合约/交易所查会员排名，offset 翻页）",
    "example": "futures.holding(\"\", \"A2701\", 20)",
-   "returns": "ARR · 持仓行(date/contract/broker/vol/vol_chg/long_hld/long_chg/short_hld/short_chg)",
+   "returns": "ARR · 持仓行(date/contract/exchange/broker/vol/vol_chg/long_hld/long_chg/short_hld/short_chg)",
    "returns_shape": null,
    "min_args": 0,
    "params": [
@@ -8513,6 +8513,14 @@
     },
     {
      "name": "limit",
+     "type": "any"
+    },
+    {
+     "name": "exchange",
+     "type": "any"
+    },
+    {
+     "name": "offset",
      "type": "any"
     }
    ]
