@@ -7,8 +7,8 @@ from wmshare.client import Client
 from wmshare.errors import UsageError
 
 _D_COLS = ["sas", "date", "open", "high", "low", "close", "settle",
-           "pre_settle", "volume", "amount", "open_interest", "oi_chg",
-           "has_kline"]
+           "change1", "change2", "pre_close", "pre_settle", "volume",
+           "amount", "open_interest", "oi_chg", "has_kline"]
 _WM_COLS = ["sas", "date", "open", "high", "low", "close", "settle",
             "volume", "open_interest", "has_kline"]
 
@@ -47,6 +47,7 @@ def _row(day, close, **kw):
     row = {"date": day, "symbol": "cn.AL.SHF",
            "open": close - 10, "high": close + 10, "low": close - 20,
            "close": close, "settle": close - 5, "pre_settle": close - 15,
+           "pre_close": close - 12, "change1": 15, "change2": 10,
            "volume": 100000, "amount": 100000 * 5 * close,  # 元
            "oi": 200000, "oi_chg": 123, "percent": 0.001}
     row.update(kw)
@@ -68,8 +69,31 @@ def test_bars_daily_normalization():
     assert list(df["sas"]) == ["2026:D321", "2026:D322", "2026:D323"]
     assert df["open_interest"].tolist() == [200000, 200000, 200000]  # oi → 短名
     assert df["amount"].iloc[-1] == pytest.approx(100000 * 5 * 21330 / 1e4)  # 元→万元
+    assert df["change1"].tolist() == [15, 15, 15]  # 收盘-昨结算（元）
+    assert df["change2"].tolist() == [10, 10, 10]  # 结算-昨结算（元）
+    assert df["pre_close"].tolist() == [22068, 21538, 21318]
     assert bool(df["has_kline"].all())
     assert "symbol" not in df.columns and "percent" not in df.columns
+
+
+def test_bars_daily_new_columns_passthrough():
+    """日频三列直透：哨兵 0→None 消解在脚本层已做，SDK 见到的缺失已是 None；
+    真 0（收==昨结算）原样保留。周/月不含此三列（_WM_COLS 8 字段不变）。"""
+    cli = _client()
+    cli.session.result = [
+        _row("2026-11-18", 21550, pre_close=None, change1=None, change2=None),
+        _row("2026-11-19", 21330, pre_settle=21330, change1=0),
+    ]
+    df = cli.futures.bars("AL.SHF", n=2)
+    assert list(df.columns) == _D_COLS
+    # 缺失在 DataFrame 里为 NaN（值层 None）；真 0 原样保留
+    import pandas as pd
+
+    assert pd.isna(df["pre_close"]).tolist() == [True, False]
+    assert df["pre_close"].dropna().tolist() == [21318]
+    assert pd.isna(df["change1"]).tolist() == [True, False]
+    assert df["change1"].dropna().tolist() == [0]
+    assert df["change2"].dropna().tolist() == [10]
 
 
 def test_bars_store_call_payload():

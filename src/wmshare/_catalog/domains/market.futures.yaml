@@ -88,6 +88,9 @@ functions:
             - {name: low, type: float64, cn: 最低价（元）}
             - {name: close, type: float64, cn: 收盘价（元）}
             - {name: settle, type: float64, cn: 结算价（元）}
+            - {name: change1, type: float64, cn: 涨跌1 收盘价-昨结算价（元；仅日频）}
+            - {name: change2, type: float64, cn: 涨跌2 结算价-昨结算价（元；仅日频）}
+            - {name: pre_close, type: float64, cn: 昨收盘价（元；仅日频）}
             - {name: pre_settle, type: float64, cn: 昨结算价（元）}
             - {name: volume, type: int64, cn: 成交量（手）}
             - {name: amount, type: float64, cn: 成交额（万元；守护界=元口径）}
@@ -99,7 +102,7 @@ functions:
       # （oi→open_interest、补 has_kline/sas、去 symbol/percent）——原借用形态与
       # 三面实发键集错位，test_field_contract_reconciliation 双向棘轮拦下。
     example: 'futures.query_bars("RB.SHF", "", "", 250, "D")'
-    field_units: {open: 元, high: 元, low: 元, close: 元, settle: 元, pre_settle: 元, amount: 万元, volume: 手, open_interest: 手}
+    field_units: {open: 元, high: 元, low: 元, close: 元, settle: 元, change1: 元, change2: 元, pre_close: 元, pre_settle: 元, amount: 万元, volume: 手, open_interest: 手}
     ranges:
       volume: [0, 1.0e+8]
       open_interest: [0, 1.0e+8]
@@ -112,6 +115,9 @@ functions:
       high: [0, 1.0e+6]
       low: [0, 1.0e+6]
       settle: [0, 1.0e+6]
+      change1: [-1.0e+6, 1.0e+6]
+      change2: [-1.0e+6, 1.0e+6]
+      pre_close: [0, 1.0e+6]
       pre_settle: [0, 1.0e+6]
     checks: [date_iso]
     notes:
@@ -124,6 +130,11 @@ functions:
       - begin 含、end 为开区间（实测 begin=09-01/end=09-30 不含 09-30）
       - 数据版本键缓存（最新日 K 日期入键）：同日复跑近零成本，跨日自动取到新 bar
       - 外盘 global.* 同样可读，但上游仅日线有数据（周/月为空）
+      - 日频行另含 pre_close/change1/change2（2026-12-23 补；仅日频，周/月恒空）：
+        昨收=底层合约昨收盘、涨跌1=收盘-昨结算、涨跌2=结算-昨结算；主力连续换月日
+        随底层合约跳变；上游历史批次对缺失的昨收/涨跌以 0 落库（存量日频行昨收缺失
+        约 27%、涨跌1 约 15%、涨跌2 约 30%，多为早年行），读侧 0 哨兵一律消解为
+        空值呈现、不透出假 0；涨跌两列真 0（收/结算==昨结算）保留
   - name: futures.receipts
     when_to_use:
       - "交易所仓单（库存）快照"

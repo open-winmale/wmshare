@@ -22001,6 +22001,9 @@
             "low": "元",
             "close": "元",
             "settle": "元",
+            "change1": "元",
+            "change2": "元",
+            "pre_close": "元",
             "pre_settle": "元",
             "amount": "万元",
             "volume": "手",
@@ -22040,6 +22043,18 @@
               1000000.0
             ],
             "settle": [
+              0,
+              1000000.0
+            ],
+            "change1": [
+              -1000000.0,
+              1000000.0
+            ],
+            "change2": [
+              -1000000.0,
+              1000000.0
+            ],
+            "pre_close": [
               0,
               1000000.0
             ],
@@ -22113,6 +22128,39 @@
               "type": "float64",
               "optional": false,
               "desc": "结算价（元）",
+              "unit": "元",
+              "range": [
+                0,
+                1000000.0
+              ]
+            },
+            {
+              "name": "change1",
+              "type": "float64",
+              "optional": false,
+              "desc": "涨跌1 收盘价-昨结算价（元；仅日频）",
+              "unit": "元",
+              "range": [
+                -1000000.0,
+                1000000.0
+              ]
+            },
+            {
+              "name": "change2",
+              "type": "float64",
+              "optional": false,
+              "desc": "涨跌2 结算价-昨结算价（元；仅日频）",
+              "unit": "元",
+              "range": [
+                -1000000.0,
+                1000000.0
+              ]
+            },
+            {
+              "name": "pre_close",
+              "type": "float64",
+              "optional": false,
+              "desc": "昨收盘价（元；仅日频）",
               "unit": "元",
               "range": [
                 0,

@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "834ca99e",
+ "upstream_rev": "3003f150",
  "domains": {
   "bank": {
    "entry": "sys/bank/init.xs",
@@ -8782,6 +8782,24 @@
        "name": "settle",
        "type": "float64",
        "cn": "结算价"
+      },
+      {
+       "name": "change1",
+       "type": "float64",
+       "cn": "涨跌1 收盘价-昨结算价（元）",
+       "optional": true
+      },
+      {
+       "name": "change2",
+       "type": "float64",
+       "cn": "涨跌2 结算价-昨结算价（元）",
+       "optional": true
+      },
+      {
+       "name": "pre_close",
+       "type": "float64",
+       "cn": "昨收盘价（元）",
+       "optional": true
       },
       {
        "name": "pre_settle",

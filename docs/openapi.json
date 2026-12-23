@@ -7712,6 +7712,18 @@
                         "type": "number",
                         "description": "结算价（元）"
                       },
+                      "change1": {
+                        "type": "number",
+                        "description": "涨跌1 收盘价-昨结算价（元；仅日频）"
+                      },
+                      "change2": {
+                        "type": "number",
+                        "description": "涨跌2 结算价-昨结算价（元；仅日频）"
+                      },
+                      "pre_close": {
+                        "type": "number",
+                        "description": "昨收盘价（元；仅日频）"
+                      },
                       "pre_settle": {
                         "type": "number",
                         "description": "昨结算价（元）"
@@ -7778,6 +7790,18 @@
               1000000.0
             ],
             "settle": [
+              0,
+              1000000.0
+            ],
+            "change1": [
+              -1000000.0,
+              1000000.0
+            ],
+            "change2": [
+              -1000000.0,
+              1000000.0
+            ],
+            "pre_close": [
               0,
               1000000.0
             ],
@@ -7862,6 +7886,18 @@
                         "type": "number",
                         "description": "结算价（元）"
                       },
+                      "change1": {
+                        "type": "number",
+                        "description": "涨跌1 收盘价-昨结算价（元；仅日频）"
+                      },
+                      "change2": {
+                        "type": "number",
+                        "description": "涨跌2 结算价-昨结算价（元；仅日频）"
+                      },
+                      "pre_close": {
+                        "type": "number",
+                        "description": "昨收盘价（元；仅日频）"
+                      },
                       "pre_settle": {
                         "type": "number",
                         "description": "昨结算价（元）"
@@ -7928,6 +7964,18 @@
               1000000.0
             ],
             "settle": [
+              0,
+              1000000.0
+            ],
+            "change1": [
+              -1000000.0,
+              1000000.0
+            ],
+            "change2": [
+              -1000000.0,
+              1000000.0
+            ],
+            "pre_close": [
               0,
               1000000.0
             ],
@@ -7975,7 +8023,7 @@
                   },
                   "freq": {
                     "type": "string",
-                    "description": "``d``（默认，11 字段）/ ``w`` / ``m``（各 8 字段）；长区间建议 m"
+                    "description": "``d``（默认，日频 14 字段）/ ``w`` / ``m``（各 8 字段）；长区间建议 m"
                   },
                   "fields": {
                     "type": "object",
@@ -7991,7 +8039,7 @@
         },
         "responses": {
           "200": {
-            "description": "DF · 历史K线（date 升序；日频只含交易日、无周末占位行；日频 11 字段/周月 8 字段，价=元、量=手、额=万元；date 为周期起点口径：月=当月 1 日、周=ISO 周一、日=当日）",
+            "description": "DF · 历史K线（date 升序；日频只含交易日、无周末占位行；日频 14 字段/周月 8 字段，价=元、量=手、额=万元；date 为周期起点口径：月=当月 1 日、周=ISO 周一、日=当日）",
             "content": {
               "application/json": {
                 "schema": {
@@ -8027,6 +8075,18 @@
                       "settle": {
                         "type": "number",
                         "description": "结算价（元）"
+                      },
+                      "change1": {
+                        "type": "number",
+                        "description": "涨跌1 收盘价-昨结算价（元；仅日频）"
+                      },
+                      "change2": {
+                        "type": "number",
+                        "description": "涨跌2 结算价-昨结算价（元；仅日频）"
+                      },
+                      "pre_close": {
+                        "type": "number",
+                        "description": "昨收盘价（元；仅日频）"
                       },
                       "pre_settle": {
                         "type": "number",
@@ -8094,6 +8154,18 @@
               1000000.0
             ],
             "settle": [
+              0,
+              1000000.0
+            ],
+            "change1": [
+              -1000000.0,
+              1000000.0
+            ],
+            "change2": [
+              -1000000.0,
+              1000000.0
+            ],
+            "pre_close": [
               0,
               1000000.0
             ],

@@ -158,7 +158,10 @@ METHOD_EXAMPLE_VALUES = {
                                    "_skip": ("source_url", "stock_code", "period")},
     ("pdf_doc", "status"): {"file_key": '"24ee091286398acebd9c44f354b64b8a73f8522f"'},
     ("futures", "snapshot"): {"fut_code": '"RB.SHF"'},
-    ("futures", "bars"): {"fut_code": '"AL.SHF"', "freq": '"m"', "_skip": ("n", "begin", "end")},  # 互斥组：示例取 n 缺省形态
+    # 互斥组取 n 缺省形态；freq 必须缺席（=日频）——声明 shape 是 d/w/m 三频的
+    # 超集（日频独有 pre_settle/amount/oi_chg/change1/change2/pre_close），样本行
+    # 须覆盖全集，m 频样本会触发字段对账棘轮「幻影字段」（2026-12-23 日频补 3 列）
+    ("futures", "bars"): {"fut_code": '"AL.SHF"', "_skip": ("n", "begin", "end", "freq")},
     ("calendar", "is_open"): {"date": '"2026-01-05"'},
     ("calendar", "next"): {"date": '"2026-01-30"', "n": "3"},
     # 市场广度与财经日历（2026-12-04）：limit=5 精炼样本，财经日历筛重要经济数据演示公布/预测/前值形态
@@ -420,7 +423,7 @@ FALLBACK_RETURNS = {
     ("futures", "snapshot"):
         "MAP · {字段: 值, date}（最新一根周期 bar；date=周期起点口径）",
     ("futures", "bars"):
-        "DF · 历史K线（date 升序；日频只含交易日、无周末占位行；日频 11 字段/周月 8 字段，"
+        "DF · 历史K线（date 升序；日频只含交易日、无周末占位行；日频 14 字段/周月 8 字段，"
         "价=元、量=手、额=万元；date 为周期起点口径：月=当月 1 日、周=ISO 周一、日=当日）",
     ("valuation", "daily_basic"):
         "MAP · {ok, as_of, data: [{date, symbol, field, value}], meta}"
