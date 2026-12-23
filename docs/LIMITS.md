@@ -122,6 +122,7 @@ Mongo 集合可运行时覆盖，运营可调）——任何写死的表格都�
 | 估值 PE band | 约 1,319 票 + 34,440 行 PE 快照永久缺档（上游 Mongo standalone 无 oplog，日志兜底不可行） | 缺值如实为缺，不补 0、不外推 | 这些票/行的长历史估值分位按缺值处理 |
 | 单位口径审计 | `audit_units matrix` 快照（2026-12-17 尾批，覆盖 260 接口 / 261 节）：未定论 **3**（RAW-NOTED 2【质押笔数实测 1e9 量级与「笔数」语义差 6 个数量级、损益合计 1e4 量级万/元两说】+ NO-DATA 1【cbond.holders：prod/test 127119 等实测均空，上游未回补】）；find_by_url 实拍对真实 source_url 亦返 None（上游 URL 反查失效）按契约归 NIL 并记待上游修复；**WRONG-DECL=0**、OUT-OF-RANGE=0；其余 964 项判定收敛（旧标签 DECLARED-OK 922 + SCALAR 35【标量/布尔面属锚点豁免类】+ NIL 7）；守护面 185 个（units/ranges/checks 声明，4.43.0 合流后 181+4）。新分类器已拆成 `DECLARED` 与 `RANGE-CONSISTENT`：两者都只证明声明/量级自洽，不计独立口径核验 | 未声明字段按基础单位透传，不替调用方猜测 | 需要精确单位时读 `cat.metric()` 的声明 + `units.yaml` overrides，或用 `cli.call(..., _units="native")` / `cli.indicator.get(native=True)` 自判原始值 |
 | CN 分钟历史 | 2026-12-08 起 seal 档带采样 OHLC；最近 5 个交易日缺 OHLC/缺口可回补；公开源长周期分钟（5/15/30/60m）最多 1023 根（详见 §5.5 与 `market.kline.yaml`） | `min_bars` seal 档单票单交易日一包；`min_bars_coarse` 超 1023 根截断 | 更长分钟历史与完整 OHLC 深度按缺值处理，不要当全史用 |
+| `futures.holding` 上游缺失值 | 部分会员行的 vol/持仓在上游缺失（pandas NaN 落库）；读面以 **0.0** 呈现——2026-11-24 NaN 打穿网关 JSON 编码的既定补偿，缺失与真 0 在读面不可分 | 上游原值口径不改；缺失语义见 `market.futures.yaml` notes | 需要区分「缺报」与「真 0」的分析以原始库为准，或联系维护者 |
 | HK/US 分钟历史 | 2026-12-08 前只有 seal 档（close + 累计量额，无 OHLC）；2026-12-08 起 seal 档带采样 OHLC，最近 5 个交易日缺 OHLC/缺口可回补（quality=exact/repaired） | `min_bars` 返回 seal 档（quality=sampled/sealed） | 更早档按无 OHLC 处理；当日盘中用 `min1` |
 
 以上缺口均在上游数据面；本仓只做声明与登记，不做无依据的修复承诺。
