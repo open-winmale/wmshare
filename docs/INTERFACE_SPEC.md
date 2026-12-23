@@ -137,7 +137,7 @@
 
 #### 空值、方向与 Schema 契约
 
-1. **空值语义铁律（`nil-not-zero`）**：源未披露、不适用、停牌缺失或上游脏极值（如比率 >100% 脏点）一律输出 `null`/`None`；`NaN`/`Inf` 在服务端序列化前用 `ISNAN` 归一为 `null`（防网关 BSON NaN 返回 200 空包）；**严禁补 `0` 伪装有效数据**。业务上合法全零的列（如未发生赎回的计数）须在审计台账中逐个登记。
+1. **空值语义铁律（`nil-not-zero`）**：源未披露、不适用、停牌缺失或上游脏极值（如比率 >100% 脏点）一律输出 `null`/`None`；`NaN`/`Inf` 在服务端序列化前用 `ISNAN` 归一为 `null`（防网关 BSON NaN 返回 200 空包）；**严禁补 `0` 伪装有效数据**。业务上合法全零的列（如未发生赎回的计数）须在审计台账中逐个登记。反向同理：**上游 ETL 兜 0.0 哨兵**（源缺失被写层兜成 0.0，与真 0 在库中不可分）必须在读侧消解为空值——不可能为 0 的价列 `>0` 才出值、带基准的差值列以「基准>0 且对侧非空」为前提、真 0（业务恰为零）保留；哨兵存量与守卫口径在接口 notes 如实声明（先例 `futures.bars` 的 pre_close/change1/change2，2026-12-23）。
 2. **序列方向铁律**：
    - 时间序列门面默认 **date 升序（旧→新）**。若服务端返回降序，门面必须在 `_out()` 前调用 `_sort_rows_by_date()` 排序并配单元测试，不可仅靠 docstring 承诺；
    - 榜单、排名、最新事件/公告列表按业务自然序（如降序或最新在前），必须在 docstring 与目录说明中显式写明排序键与方向；
@@ -191,7 +191,7 @@
    - 多市场判别式：交易日历类接口须取“同一自然日一市场开市、另一市场休市”的日期互验，确认绝不回落到 A 股日历。
 3. **空值与缓存版本纪律**：
    - 严格执行 `nil-not-zero`，核对不存在把未披露/缺失值填 `0` 的列；
-   - **任何映射逻辑、字段增删或口径语义变更，必须同步升级缓存键版本号（如 `v1→v2`）**，防止线上继续吐出修改前的旧错值。
+   - **任何映射逻辑、字段增删或口径语义变更，必须同步升级缓存键版本号（如 `v1→v2`）**，防止线上继续吐出修改前的旧错值。哨兵消解（§2.3 铁律 1 反向子句）与字段新增同属映射逻辑变更，必须与缓存键 bump 同批落地（先例 `m_futures_bars:v1→v2`，2026-12-23）。
 4. **类型与值域守护闭环**：
    - 实拍样本字段的运行时值类型必须与域 YAML 声明的 `type` 完全一致（防 `fiscal_year: string` 实返 `int` 类漂移，由 `tests/test_sample_data_quality.py` 拦截）；
    - 域 YAML 的 `ranges` 必须基于全市场实测分布设定（覆盖美股高价股、负值、极值），`percent` 类型必配 `ranges`，绝不拍脑袋猜界。
@@ -494,9 +494,45 @@ catalog 的 `visibility=public+opt_in`（47）与安装卡（46）差的就是�
 
 > 各内部仓库的精确路径、CLI（`dbtool` / `ops.cron_import` / `make release` / `deploy.sh` 等）、监控注册点与发布核对命令，统一维护于内部 SSOT `~/INTERFACE_CLOSURE_SPEC.md` 及各仓库根 `AGENTS.md`，本文不重复抄写以防漂移与公开仓泄漏。
 
+### 7.3 既有面字段扩展（MINOR 增量）原子闭环（MUST，2026-12-23 沉淀）
+
+给**已发布面**新增返回列（additive MINOR）不走 §5.1 新接口全量级联，走本节精简闭环；
+改名/删列/改单位等破坏性变更不适用本节，按 [COMPATIBILITY.md](COMPATIBILITY.md) §3 走弃用窗口。
+完整实战例：`futures.bars` 日频补 pre_close/change1/change2（script `3003f150` + wmshare `e3eaf48b`）。
+
+**级联顺序**（上游在前，逐层生效后再动下游）：
+
+1. **上游（script）**：读侧守卫（哨兵/缺列语义，§2.3 铁律 1 反向子句）→ CONOF 补字段 →
+   **缓存键版本 bump**（§3.1 纪律 3）→ `xs:catalog` 注解补 fields（optional 标注仅部分周期携带的列）→
+   func-catalog/discover-index 再生 + `catalog_freshness_check` 验绿 → 推送部署并验证热载生效；
+2. **SDK（wmshare）**：投影补列（列序对齐同域先例）→ 文案源（类 docstring、
+   `tools/_introspect.py` FALLBACK、`tools/gen_api_docs.py` 生成串）→ 域 yaml
+   （shape/field_units/ranges/notes）→ units facades → [FIELD_CONVENTIONS.md](FIELD_CONVENTIONS.md)
+   字典（新概念先补表）→ **拍摄参数超集核对**（`METHOD_EXAMPLE_VALUES`：多频面样本必须拍声明
+   shape 的超集频，低频变体样本缺列 = G6 幻影字段）→ 样本 `--reshoot` →
+   生成物全量重烤（**必含 gen_data_calendar**，防 coverage 静默塌缩）→
+   测试（列集常量/守卫用例/合同不变面）→ 门禁全清单；
+3. **备案**：COMPATIBILITY.md §4 MINOR 条目；闭包台账/批记。
+
+**MINOR 增量验收 checklist**（§8.2 通用项之上的增量专项）：
+
+- [ ] 新列列集 == 目录声明（G6 双向棘轮绿；样本行覆盖声明全集）
+- [ ] 既有合同不变面逐项断言不变：`_raw` 原始形态（如 vals 列数）、快照键集、其它周期字段集、`$码` 族映射（未拍板不动）
+- [ ] 数值自洽不变量成立（如 `change1 ≈ close − pre_settle`，非空行抽样验证）
+- [ ] 排序合同不变；若变更按 §2.3 铁律 2 显式声明
+- [ ] 缺失/哨兵语义：0.0 哨兵已消解、真 0 保留、空结果保留完整列 schema
+- [ ] 跨面对拍：同一底层事实在两个接口（如主力连续 bars ↔ 单合约 daily 经 mapping 定位）逐值一致
+- [ ] 生产验收：受控 400 无 500；有翻页面时 offset 翻页不重叠
+- [ ] 新列进 units 台账 + field_units，token 与同域先例一致
+- [ ] 缓存键已 bump（上游映射变更时），memo 旧档不复用
+- [ ] 样本 `shape_fp` 已随重拍更新（`validate_examples` E4 绿）
+
 ---
 
 ## 8. 兼容、发版级联与总验收 Checklist
+
+> 既有面字段扩展（MINOR 增量）不走本节全流程，走 **§7.3 精简闭环 + 其增量 checklist**；
+> 破坏性变更仍走本节 + [COMPATIBILITY.md](COMPATIBILITY.md)。
 
 ### 8.1 兼容与发版级联速查
 
