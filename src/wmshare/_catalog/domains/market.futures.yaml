@@ -180,14 +180,16 @@ functions:
       - "合约会员持仓排名（多空榜）"
       - "主力席位动向"
       - "持仓集中度分析"
-    boundary: "按合约查会员排名；contract 空=全市场按上游顺序截 limit；量=手/张（上游原值）；给 contract 时按成交量降序取前 limit。"
-    cn: 期货每日持仓排名（按合约查会员排名）
+    boundary: "按合约/交易所查会员排名，offset 翻页（单页 ≤500）；量=手/张（上游原值）；给 contract 时按成交量降序（服务端排），exchange/全市场保持上游顺序、(contract, vol) 排序由 SDK 侧完成。"
+    cn: 期货每日持仓排名（按合约/交易所查会员排名，offset 翻页）
     kind: raw
     layer: L0
     params:
       - {name: date, type: string, required: false, desc: 交易日 YYYYMMDD 或 YYYY-MM-DD（空=最新交易日）}
-      - {name: contract, type: string, required: false, desc: 合约代码（如 A2701）；空=全市场按上游顺序截 limit}
-      - {name: limit, type: int, required: false, desc: 返回行数上限（默认 200）；给 contract 时按成交量降序取前 limit}
+      - {name: contract, type: string, required: false, desc: 合约代码（如 A2701）；空=不限}
+      - {name: limit, type: int, required: false, desc: 单页行数上限（默认 200，最大 500）；翻页用 offset 勿调大 limit}
+      - {name: exchange, type: string, required: false, desc: "交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容 CFX/ZCE/SHF/GFE 别名）；空=全部"}
+      - {name: offset, type: int, required: false, desc: 跳过前 N 行（>=0）；结果达到 limit 时请翻页}
     field_units: {vol_chg: 手}
     ranges:
       vol: [0, 1.0e+7]
@@ -197,7 +199,7 @@ functions:
       short_hld: [0, 1.0e+7]
       short_chg: [-1.0e+7, 1.0e+7]
     returns:
-      desc: ARR · 持仓行（给 contract 时按 vol 降序；不给时上游顺序）
+      desc: ARR · 持仓行（给 contract 时按 vol 降序；exchange/全市场上游顺序、SDK 侧 (contract, vol) 排序）
       shape:
         kind: array
         cn: 持仓排名行
@@ -207,6 +209,7 @@ functions:
           fields:
             - {name: date, type: string, cn: 交易日 YYYYMMDD}
             - {name: contract, type: string, cn: 合约代码（上游 symbol）}
+            - {name: exchange, type: string, cn: 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX}
             - {name: broker, type: string, cn: 期货公司会员}
             - {name: vol, type: float64, cn: 成交量（手/张，上游原值）}
             - {name: vol_chg, type: float64, cn: 成交量增减}
@@ -216,10 +219,12 @@ functions:
             - {name: short_chg, type: float64, cn: 空头持仓增减}
     example: 'futures.holding("", "A2701", 20)'
     notes:
-      - 上游期货持仓排名接口，按交易日一档（单日约 1 万行）；上游单次 4000 行已分页拉满
-      - 量=手/张（随交易所惯例，不做换算）；vol_chg 等增减可负
-      - 成本：先在原始行层按合约过滤/截断再规范化（单日全量规范化约 121 万 EC，按合约查询约数百 EC）
-      - 不给 contract 时不做跨合约成交量排序（1 万行 SORTBY 会放大 EC 数百倍），按上游顺序截前 limit
+      - 覆盖 2005-01 起全历史（ts-139 受控回补 + 日更自动追加；审计 sys_futures_holding_audit）
+      - 上游期货持仓排名接口，按交易日一档（单日约 1 万行）；上游真实单次帽 4000（官方文档 2000 为过时口径），采集按返回行数步进拉满
+      - exchange 列需请求显式 fields 才返回（官方标「默认显示 N」）；历史日实测 100% 返值（Phase 0 探针）
+      - 量=手/张（随交易所惯例，不做换算）；vol_chg 等增减可负；上游部分会员行 vol/持仓为空（nil 呈现）
+      - 成本：过滤下推在原始行层（单日全量规范化约 121 万 EC；按合约查询约数百 EC）；memo v4 按 (date, contract, exchange) 过滤面缓存过滤后全量行，翻页切片命中缓存
+      - limit 单页上限 500（offset 翻页取全量）；给 contract 时服务端按 vol 降序（<100 行），exchange/全市场不做服务端排序（§查询路径禁大集合 SORTBY）
   - name: futures.settle
     when_to_use:
       - "合约结算价/手续费/保证金率"

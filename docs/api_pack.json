@@ -57493,7 +57493,7 @@
           "cn": "期货每日持仓排名",
           "composite": false,
           "group": "持仓排名",
-          "desc": "期货每日持仓排名（按合约查会员排名）。",
+          "desc": "期货每日持仓排名（会员多空/成交量榜；2005 年起全历史）。",
           "params": [
             {
               "name": "date",
@@ -57507,18 +57507,35 @@
               "type": "string",
               "required": false,
               "default": "''",
-              "desc": "合约代码（如 ``A2701``）；空=全市场（上游顺序）"
+              "desc": "合约代码（如 ``A2701``）；空=不限"
+            },
+            {
+              "name": "exchange",
+              "type": "string",
+              "required": false,
+              "default": "''",
+              "desc": "交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容别名）；空=全部"
             },
             {
               "name": "limit",
               "type": "integer",
               "required": false,
               "default": "200",
-              "desc": "行数上限（默认 200；给 contract 时按成交量降序取前 limit）"
+              "desc": "单页行数上限（默认 200，最大 500；翻页用 offset）"
+            },
+            {
+              "name": "offset",
+              "type": "integer",
+              "required": false,
+              "default": "0",
+              "desc": "跳过前 N 行（>=0）；达到 limit 时可能被截断，请翻页"
             }
           ],
           "intro": [
-            "数据源为上游期货持仓排名，按交易日一档（单日约 1 万行）。给 `contract` 时返回该合约会员按成交量降序的前 `limit` 行；不给 contract 时按上游顺序 截取（跨合约排序成本过高，不提供全市场排名）。"
+            "数据源为上游期货持仓排名，按交易日一档（单日约 1 万行，历史自 2005-01 受控回补、日更自动追加）。`contract`/`exchange` 可组合过滤：",
+            "给 `contract`：该合约会员按成交量降序（服务端排序，通常 <100 行）；",
+            "给 `exchange`（收 CFX/ZCE/SHF/GFE 别名）或全市场：保持上游顺序，`(contract, vol)` 排序合同由 SDK 对本次返回行稳定排序——**全日完整排序请翻页取齐后自行排序**（查询路径禁大集合排序的成本约束）；",
+            "`offset` 对「过滤后全量行」翻页（单页上限 500，翻页取全量）。"
           ],
           "returns": {
             "kind": "array",
@@ -57536,6 +57553,13 @@
                 "type": "string",
                 "unit": null,
                 "desc": "合约代码（上游 symbol）",
+                "optional": false
+              },
+              {
+                "name": "exchange",
+                "type": "string",
+                "unit": null,
+                "desc": "交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX",
                 "optional": false
               },
               {
@@ -57590,17 +57614,19 @@
             ]
           },
           "notes": [
-            "上游期货持仓排名接口，按交易日一档（单日约 1 万行）；上游单次 4000 行已分页拉满",
-            "量=手/张（随交易所惯例，不做换算）；vol_chg 等增减可负",
-            "成本：先在原始行层按合约过滤/截断再规范化（单日全量规范化约 121 万 EC，按合约查询约数百 EC）",
-            "不给 contract 时不做跨合约成交量排序（1 万行 SORTBY 会放大 EC 数百倍），按上游顺序截前 limit"
+            "覆盖 2005-01 起全历史（ts-139 受控回补 + 日更自动追加；审计 sys_futures_holding_audit）",
+            "上游期货持仓排名接口，按交易日一档（单日约 1 万行）；上游真实单次帽 4000（官方文档 2000 为过时口径），采集按返回行数步进拉满",
+            "exchange 列需请求显式 fields 才返回（官方标「默认显示 N」）；历史日实测 100% 返值（Phase 0 探针）",
+            "量=手/张（随交易所惯例，不做换算）；vol_chg 等增减可负；上游部分会员行 vol/持仓为空（nil 呈现）",
+            "成本：过滤下推在原始行层（单日全量规范化约 121 万 EC；按合约查询约数百 EC）；memo v4 按 (date, contract, exchange) 过滤面缓存过滤后全量行，翻页切片命中缓存",
+            "limit 单页上限 500（offset 翻页取全量）；给 contract 时服务端按 vol 降序（<100 行），exchange/全市场不做服务端排序（§查询路径禁大集合 SORTBY）"
           ],
           "when_to_use": [
             "合约会员持仓排名（多空榜）",
             "主力席位动向",
             "持仓集中度分析"
           ],
-          "boundary": "按合约查会员排名；contract 空=全市场按上游顺序截 limit；量=手/张（上游原值）；给 contract 时按成交量降序取前 limit。",
+          "boundary": "按合约/交易所查会员排名，offset 翻页（单页 ≤500）；量=手/张（上游原值）；给 contract 时按成交量降序（服务端排），exchange/全市场保持上游顺序、(contract, vol) 排序由 SDK 侧完成。",
           "docs_visible": true,
           "example": "cli.futures.holding(contract=\"CU\", limit=10)",
           "test": {
@@ -57612,7 +57638,7 @@
             "body": {
               "symbol": "600519",
               "xs_lines": [
-                "return futures.holding(\"\", \"CU\", 10)"
+                "return futures.holding(\"\", \"CU\", 10, \"\", 0)"
               ],
               "args": {
                 "print.plain": true

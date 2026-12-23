@@ -13,7 +13,7 @@
 | `moneyflow.query_bars` 服务端单次行数上限 | **500** | 2026-11-24 起 script `store_limit` 对超限**无条件拒绝**（背景：11-16 老客户端 `limit=10000` 全历史单笔 5.15M EC）；SDK 门面 `moneyflow.bars` 预先拦截并引导分页 | 更长历史走 `moneyflow.bars(begin=, end=)` 自动锚点分页（计费≈区间行数），或显式分段 n≤500 |
 | `holdertrade.by_symbol` 服务端单次行数上限 | **200** | 服务端 `INT(文案)` 受控拒绝（HTTP 500 语义、文案可读、EC=0）；SDK `client._FACADE_LIMIT_CAPS` 已在门面先行拦下（201 起即抛 `LimitError(code="limit")`，零 EC），不留 200~500 漏检区间 | 更长历史用 `by_date()` 按公告日分段取；全市场当日扫描用 `by_date()` |
 | `kline.query_bars` / `bonus.query_list` / `cbond.kline_window` / `cbond.query` 服务端单次上限 | **1000 / 500 / 1000 / 500** | 2026-11-24 起 script 侧对超限**无条件拒绝**（同 moneyflow 范式；`INT(文案)` 受控抛错，EC≈0）；SDK 门面先按 `max_limit` 拦截，服务端上限是兜底 | `kline.bars(begin=, end=)` 锚点分页；bonus 按年分段；cbond 减小 n/limit |
-| `futures.holding` 单次行数上限 | **500** | 单合约会员行实测最多 90（2026-11-23）；不给合约时按上游顺序截取，不做跨合约成交量排序（1 万行 SORTBY 成本过高） | 减小 `limit`；按合约查询才有会员排名 |
+| `futures.holding` 单次行数上限 | **500**/页 | 单合约会员行实测最多 90（2026-11-23）；`exchange`/全市场保持上游顺序、SDK 对返回行做 (contract, vol) 稳定排序（查询路径禁大集合 SORTBY——单日 ~1 万行 SORTBY 成本过高）；全量取数走 `offset` 翻页（memo v4 过滤面缓存，翻页近零成本） | `offset` 翻页；单合约排名给 `contract`（服务端按成交量降序） |
 | 区间查询行数上限 | **10,000**/片 | `kline.bars` 日 K 与 `moneyflow.bars` 区间自动锚点切片补齐（`kline.bars` 每片 ≤ `max_limit`；`moneyflow.bars` 每片 ≤ min(`max_limit`, 500)，覆盖 begin 即停，任意区间完整返回）；`dividend.history` 单次请求，超出显式报 `LimitError(code="range")` | 分红长区间：调大 `max_limit` 或收窄窗口 |
 | 单一批次拼接票数告警 | **200** | 非原生路由接口逐票拼接 ≥200 票发 `UserWarning`（EC 随票数放大） | 用批量原生接口或 `batch_all()` 分批 |
 | SDK 版本提示 | 最低支持 **1.22.2**（服务端可配） | 网关按 `X-WM-Client` 比对最新版（每 6h 从 PyPI 刷新）：落后挂 `X-WM-SDK-Upgrade` 响应头，SDK 转成一条 `RuntimeWarning`（同进程一次）；低于最低支持版另给 App 属主发站内通知 | `pip install -U wmshare`；`<1.22.2` 的大批逐票拼接会被 400 `LEGACY_SNAPSHOT_SPLICE_BLOCKED` 拦下（EC 0，正文带版本与升级命令） |

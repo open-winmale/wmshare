@@ -23,7 +23,7 @@
 | `market.calendar`（交易日历） | 交易日历区间、是否交易日、之后 N 个交易日 | date=ISO 日期字符串（YYYY-MM-DD） |
 | `market.cbond`（可转债） | 转债全市场面板（快照+最新事件+盘中价+callHits+下修地板价）、转债合约快照全表、转债最新快照、正股关联转债、转债条款事件列表… | price=元（转债价/转股价，面值 100 口径）；ratio=小数（SDK 基础单位；上游 percent 已按 percent 声明换算） |
 | `market.fund`（场内基金（ETF）） | 场内交易基金（ETF）的产品档案、净值、份额、分红、持仓、资产配置、折溢价与 榜单九视图 | — |
-| `market.futures`（期货） | 主力换月映射、主力连续历史 K 线（store 直读）、交易所仓单快照（按业务月）、期货每日持仓排名（按合约查会员排名）、期货每日结算参数… | date=YYYY-MM-DD；inventory=随行 unit 字段（吨/千克/手/张/桶，逐品种固定） |
+| `market.futures`（期货） | 主力换月映射、主力连续历史 K 线（store 直读）、交易所仓单快照（按业务月）、期货每日持仓排名（按合约/交易所查会员排名，offset 翻页）、期货每日结算参数… | date=YYYY-MM-DD；inventory=随行 unit 字段（吨/千克/手/张/桶，逐品种固定） |
 | `market.gold`（金交所现货） | 在库现货品种清单、金交所现货日线窗口、金交所现货区间日线 | date=YYYY-MM-DD；price=元/克（open/high/low/close）；volume=千克；amount=元；percent=小数（0.01 = 1%） |
 | `market.holdertrade`（股东增减持） | 指定公告日股东增减持、单票股东增减持历史 | change_vol=股；after_share=股；change_ratio=小数；after_ratio=小数；avg_price=元 |
 | `market.index`（指数） | 指数键列表、指数成分、指数权重股、指数估值趋势(周频整体法)、指数成分日快照（前向 PIT：begin 时点的成分名单）… | money=元（市值）；ratio=小数（roe_ttm 等比率，指标层口径）；weight=小数（披露权重，上游 fmt 已换算，SDK 不再处理） |
@@ -11681,7 +11681,7 @@ cli.futures.inventory_varieties()
 
 #### `cli.futures.holding` — 期货每日持仓排名
 
-期货每日持仓排名（按合约查会员排名）。
+期货每日持仓排名（会员多空/成交量榜；2005 年起全历史）。
 
 **适用场景**
 
@@ -11689,15 +11689,17 @@ cli.futures.inventory_varieties()
 - 主力席位动向
 - 持仓集中度分析
 
-**边界**：按合约查会员排名；contract 空=全市场按上游顺序截 limit；量=手/张（上游原值）；给 contract 时按成交量降序取前 limit。
+**边界**：按合约/交易所查会员排名，offset 翻页（单页 ≤500）；量=手/张（上游原值）；给 contract 时按成交量降序（服务端排），exchange/全市场保持上游顺序、(contract, vol) 排序由 SDK 侧完成。
 
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `date` | string | 否 | `''` | 交易日 ``YYYYMMDD`` 或 ``YYYY-MM-DD``；空=最新交易日 |
-| `contract` | string | 否 | `''` | 合约代码（如 ``A2701``）；空=全市场（上游顺序） |
-| `limit` | integer | 否 | `200` | 行数上限（默认 200；给 contract 时按成交量降序取前 limit） |
+| `contract` | string | 否 | `''` | 合约代码（如 ``A2701``）；空=不限 |
+| `exchange` | string | 否 | `''` | 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容别名）；空=全部 |
+| `limit` | integer | 否 | `200` | 单页行数上限（默认 200，最大 500；翻页用 offset） |
+| `offset` | integer | 否 | `0` | 跳过前 N 行（>=0）；达到 limit 时可能被截断，请翻页 |
 
 **输出字段**
 
@@ -11705,6 +11707,7 @@ cli.futures.inventory_varieties()
 |---|---|---|---|---|
 | `date` | string | — | — | 交易日 YYYYMMDD |
 | `contract` | string | — | — | 合约代码（上游 symbol） |
+| `exchange` | string | — | — | 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX |
 | `broker` | string | — | — | 期货公司会员 |
 | `vol` | float | — | [0, 1e+07] | 成交量（手/张，上游原值） |
 | `vol_chg` | float | 手 | [-1e+07, 1e+07] | 成交量增减 |
@@ -11721,10 +11724,12 @@ cli.futures.holding(contract="CU", limit=10)
 
 **使用说明**
 
-- 上游期货持仓排名接口，按交易日一档（单日约 1 万行）；上游单次 4000 行已分页拉满
-- 量=手/张（随交易所惯例，不做换算）；vol_chg 等增减可负
-- 成本：先在原始行层按合约过滤/截断再规范化（单日全量规范化约 121 万 EC，按合约查询约数百 EC）
-- 不给 contract 时不做跨合约成交量排序（1 万行 SORTBY 会放大 EC 数百倍），按上游顺序截前 limit
+- 覆盖 2005-01 起全历史（ts-139 受控回补 + 日更自动追加；审计 sys_futures_holding_audit）
+- 上游期货持仓排名接口，按交易日一档（单日约 1 万行）；上游真实单次帽 4000（官方文档 2000 为过时口径），采集按返回行数步进拉满
+- exchange 列需请求显式 fields 才返回（官方标「默认显示 N」）；历史日实测 100% 返值（Phase 0 探针）
+- 量=手/张（随交易所惯例，不做换算）；vol_chg 等增减可负；上游部分会员行 vol/持仓为空（nil 呈现）
+- 成本：过滤下推在原始行层（单日全量规范化约 121 万 EC；按合约查询约数百 EC）；memo v4 按 (date, contract, exchange) 过滤面缓存过滤后全量行，翻页切片命中缓存
+- limit 单页上限 500（offset 翻页取全量）；给 contract 时服务端按 vol 降序（<100 行），exchange/全市场不做服务端排序（§查询路径禁大集合 SORTBY）
 
 ### 合约与链
 
@@ -12969,7 +12974,7 @@ A 股大宗交易（日频全市场）——指定交易日全市场大宗明细
 | `futures.receipts` | 交易所仓单快照（按业务月） | 原始数据 | L0 | `month:string?` — 业务月 YYYYMM 或 YYYY-MM（空=最新月） | ARR · 仓单行（按 title 升序） | 量级界 `qty`、`change` | 例：`cli.call("futures.receipts", month='202611')`
 | `futures.receipts_latest` | 最新仓单快照 | 原始数据 | L1 | — | ARR · 仓单行（同 futures.receipts） | — | 例：`cli.call("futures.receipts_latest")`
 | `futures.receipts_months` | 仓单可用月份 | 原始数据 | L1 | — | ARR · 月份(YYYYMM 升序) | — | 例：`cli.call("futures.receipts_months")`
-| `futures.holding` | 期货每日持仓排名（按合约查会员排名） | 原始数据 | L0 | `date:string?` — 交易日 YYYYMMDD 或 YYYY-MM-DD（空=最新交易日） · `contract:string?` — 合约代码（如 A2701）；空=全市场按上游顺序截 limit · `limit:int?` — 返回行数上限（默认 200）；给 contract 时按成交量降序取前 limit | ARR · 持仓行（给 contract 时按 vol 降序；不给时上游顺序） | 量级界 `vol`、`vol_chg`、`long_hld`、`long_chg`、`short_hld`、`short_chg` | 例：`cli.call("futures.holding", date='', contract='A2701', limit=20)`
+| `futures.holding` | 期货每日持仓排名（按合约/交易所查会员排名，offset 翻页） | 原始数据 | L0 | `date:string?` — 交易日 YYYYMMDD 或 YYYY-MM-DD（空=最新交易日） · `contract:string?` — 合约代码（如 A2701）；空=不限 · `limit:int?` — 单页行数上限（默认 200，最大 500）；翻页用 offset 勿调大 limit · `exchange:string?` — 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容 CFX/ZCE/SHF/GFE 别名）；空=全部 · `offset:int?` — 跳过前 N 行（>=0）；结果达到 limit 时请翻页 | ARR · 持仓行（给 contract 时按 vol 降序；exchange/全市场上游顺序、SDK 侧 (contract, vol) 排序） | 量级界 `vol`、`vol_chg`、`long_hld`、`long_chg`、`short_hld`、`short_chg` | 例：`cli.call("futures.holding", date='', contract='A2701', limit=20)`
 | `futures.settle` | 期货每日结算参数 | 原始数据 | L0 | `date:string?` — 交易日 YYYYMMDD 或 YYYY-MM-DD（空=最新交易日） · `contract:string?` — 合约代码（如 CU2612.SHF）或品种前缀（如 CU）；空=全市场 | ARR · 结算行（contract 升序） | 量级界 `settle`、`fee_rate`、`fee`、`delivery_fee`、`b_hedge_margin_rate`、`s_hedge_margin_rate`、`long_margin_rate`、`short_margin_rate` | 例：`cli.call("futures.settle", date='', contract='CU')`
 | `futures.inventory` | 期货品种库存日序列 | 原始数据 | L0 | `symbol:string` — 品种码（如 RB / rb）、连续码（RB.SHF / cn.RB.SHF，兼容 .SHFE/.CZCE/.GFEX 后缀）或中文名（螺纹钢） · `limit:int=500` — 返回最近 N 行（默认 500，上限 2000） · `begin:string=""` — 开始日期 YYYY-MM-DD（按交易日，含） · `end:string=""` — 结束日期 YYYY-MM-DD（按交易日，含） | ARR · 库存行（date 升序） | 量级界 `inventory`、`change`；不变量 `date_iso` | 例：`cli.call("futures.inventory", symbol='RB', limit=30)`
 | `futures.inventory_latest` | 期货品种最新库存截面 | 原始数据 | L0 | `exchange:string=""` — 交易所过滤（SHFE/INE/DCE/CZCE/GFEX，空=全市场；兼容 SHF/ZCE/GFE 别名） | ARR · 库存行（每品种一行；按交易所分组、代码升序） | 量级界 `inventory`、`change`；不变量 `date_iso` | 例：`cli.call("futures.inventory_latest", exchange='SHFE')`

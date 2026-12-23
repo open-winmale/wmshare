@@ -1699,14 +1699,16 @@ class FuturesNS(_Ns):
             kw["month"] = month
         return _out(self._client.call("futures.receipts", **kw, _raw=_raw), _raw, surface="futures.receipts")
 
-    def holding(self, date: str | None = None, contract: str | None = None, limit: int | None = None, _raw: bool = False) -> Any:
-        """期货每日持仓排名（按合约查会员排名）
+    def holding(self, date: str | None = None, contract: str | None = None, limit: int | None = None, exchange: str | None = None, offset: int | None = None, _raw: bool = False) -> Any:
+        """期货每日持仓排名（按合约/交易所查会员排名，offset 翻页）
 
 :param date: 交易日 YYYYMMDD 或 YYYY-MM-DD（空=最新交易日）
-:param contract: 合约代码（如 A2701）；空=全市场按上游顺序截 limit
-:param limit: 返回行数上限（默认 200）；给 contract 时按成交量降序取前 limit
+:param contract: 合约代码（如 A2701）；空=不限
+:param limit: 单页行数上限（默认 200，最大 500）；翻页用 offset 勿调大 limit
+:param exchange: 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容 CFX/ZCE/SHF/GFE 别名）；空=全部
+:param offset: 跳过前 N 行（>=0）；结果达到 limit 时请翻页
 
-:returns: ARR · 持仓行（给 contract 时按 vol 降序；不给时上游顺序）
+:returns: ARR · 持仓行（给 contract 时按 vol 降序；exchange/全市场上游顺序、SDK 侧 (contract, vol) 排序）
         """
         kw: dict[str, Any] = {}
         if date is not None:
@@ -1715,6 +1717,10 @@ class FuturesNS(_Ns):
             kw["contract"] = contract
         if limit is not None:
             kw["limit"] = limit
+        if exchange is not None:
+            kw["exchange"] = exchange
+        if offset is not None:
+            kw["offset"] = offset
         return _out(self._client.call("futures.holding", **kw, _raw=_raw), _raw, surface="futures.holding")
 
     def settle(self, date: str | None = None, contract: str | None = None, _raw: bool = False) -> Any:

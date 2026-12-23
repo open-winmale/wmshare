@@ -22326,7 +22326,7 @@
         },
         {
           "name": "futures.holding",
-          "cn": "期货每日持仓排名（按合约查会员排名）",
+          "cn": "期货每日持仓排名（按合约/交易所查会员排名，offset 翻页）",
           "layer": "L0",
           "internal": false,
           "units": {},
@@ -22372,6 +22372,12 @@
               "type": "string",
               "optional": false,
               "desc": "合约代码（上游 symbol）"
+            },
+            {
+              "name": "exchange",
+              "type": "string",
+              "optional": false,
+              "desc": "交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX"
             },
             {
               "name": "broker",
@@ -22446,7 +22452,7 @@
             "主力席位动向",
             "持仓集中度分析"
           ],
-          "boundary": "按合约查会员排名；contract 空=全市场按上游顺序截 limit；量=手/张（上游原值）；给 contract 时按成交量降序取前 limit。"
+          "boundary": "按合约/交易所查会员排名，offset 翻页（单页 ≤500）；量=手/张（上游原值）；给 contract 时按成交量降序（服务端排），exchange/全市场保持上游顺序、(contract, vol) 排序由 SDK 侧完成。"
         },
         {
           "name": "futures.settle",

@@ -7538,23 +7538,45 @@ class FuturesApi(_Api):
         rows = self._c.call("futures.receipts", month=month or "", _raw=_raw)
         return _out(rows, raw=_raw)
 
-    def holding(self, date: str = "", contract: str = "", limit: int = 200,
-                _raw: bool = False) -> Any:
-        """期货每日持仓排名（按合约查会员排名）。
+    def holding(self, date: str = "", contract: str = "", exchange: str = "",
+                limit: int = 200, offset: int = 0, _raw: bool = False) -> Any:
+        """期货每日持仓排名（会员多空/成交量榜；2005 年起全历史）。
 
-        数据源为上游期货持仓排名，按交易日一档（单日约 1 万行）。给 ``contract``
-        时返回该合约会员按成交量降序的前 ``limit`` 行；不给 contract 时按上游顺序
-        截取（跨合约排序成本过高，不提供全市场排名）。
+        数据源为上游期货持仓排名，按交易日一档（单日约 1 万行，历史自 2005-01
+        受控回补、日更自动追加）。``contract``/``exchange`` 可组合过滤：
+
+        - 给 ``contract``：该合约会员按成交量降序（服务端排序，通常 <100 行）；
+        - 给 ``exchange``（收 CFX/ZCE/SHF/GFE 别名）或全市场：保持上游顺序，
+          ``(contract, vol)`` 排序合同由 SDK 对本次返回行稳定排序——**全日完整
+          排序请翻页取齐后自行排序**（查询路径禁大集合排序的成本约束）；
+        - ``offset`` 对「过滤后全量行」翻页（单页上限 500，翻页取全量）。
 
         :param date: 交易日 ``YYYYMMDD`` 或 ``YYYY-MM-DD``；空=最新交易日
-        :param contract: 合约代码（如 ``A2701``）；空=全市场（上游顺序）
-        :param limit: 行数上限（默认 200；给 contract 时按成交量降序取前 limit）
-        :returns: DataFrame/行表 · date/contract/broker/vol/vol_chg/long_hld/
-            long_chg/short_hld/short_chg（量=手/张，上游原值，不做换算）
+        :param contract: 合约代码（如 ``A2701``）；空=不限
+        :param exchange: 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容别名）；空=全部
+        :param limit: 单页行数上限（默认 200，最大 500；翻页用 offset）
+        :param offset: 跳过前 N 行（>=0）；达到 limit 时可能被截断，请翻页
+        :returns: DataFrame/行表 · date/contract/exchange/broker/vol/vol_chg/
+            long_hld/long_chg/short_hld/short_chg（量=手/张，上游原值，不做换算；
+            默认输出 ``attrs['truncated']``/``attrs['offset']`` 指示翻页状态）
         """
         rows = self._c.call("futures.holding", date=date or "",
-                            contract=contract or "", limit=limit, _raw=_raw)
-        return _out(rows, raw=_raw)
+                            contract=contract or "", limit=int(limit),
+                            exchange=exchange or "", offset=int(offset),
+                            _raw=_raw)
+        out = _out(rows, raw=_raw)
+        if not _raw and hasattr(out, "attrs"):
+            eff_limit = int(limit) if int(limit) > 0 else 200
+            out.attrs["truncated"] = bool(len(out)) and len(out) >= eff_limit
+            out.attrs["offset"] = int(offset)
+            if not contract and len(out) > 1:
+                out = out.sort_values(
+                    ["contract", "vol"], ascending=[True, False],
+                    na_position="last", kind="mergesort",
+                ).reset_index(drop=True)
+                out.attrs["truncated"] = bool(len(out)) and len(out) >= eff_limit
+                out.attrs["offset"] = int(offset)
+        return out
 
     def settle(self, date: str = "", contract: str = "", _raw: bool = False) -> Any:
         """期货每日结算参数（结算价/手续费/保证金率）。
