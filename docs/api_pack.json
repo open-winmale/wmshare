@@ -50,7 +50,7 @@
     "samples_provenance": {
       "captured_at": "2026-12-23",
       "credentials": "maintainer",
-      "total_ec": 6736441.0,
+      "total_ec": 6821899.0,
       "ok": 294,
       "total": 294,
       "sandbox_blocked": 0
@@ -57653,35 +57653,38 @@
             "key": "futures.holding",
             "kwargs": {
               "contract": "CU",
+              "exchange": "SHFE",
               "limit": 10
             },
-            "ec": 83255.0,
+            "ec": 85458.0,
+            "captured_at": "2026-12-23",
+            "shape_fp": "e00f3e12f674",
             "result": [
               {
                 "broker": "期货公司会员/境外特殊经纪参与者",
                 "contract": "CU",
-                "date": "20261202",
-                "long_chg": -7001,
-                "long_hld": 614954,
-                "short_chg": -7446,
-                "short_hld": 598974,
-                "vol": 568865,
-                "vol_chg": -49029
+                "date": "20261222",
+                "exchange": "SHFE",
+                "long_chg": -2396,
+                "long_hld": 594826,
+                "short_chg": -3131,
+                "short_hld": 575403,
+                "vol": 352147,
+                "vol_chg": -144938
               },
               {
                 "broker": "非期货公司会员/境外特殊非经纪参与者",
                 "contract": "CU",
-                "date": "20261202",
-                "long_chg": -162,
-                "long_hld": 2823,
-                "short_chg": 283,
-                "short_hld": 18803,
-                "vol": 2685,
-                "vol_chg": 1449
+                "date": "20261222",
+                "exchange": "SHFE",
+                "long_chg": -135,
+                "long_hld": 2189,
+                "short_chg": 600,
+                "short_hld": 21612,
+                "vol": 2019,
+                "vol_chg": 58
               }
-            ],
-            "captured_at": "2026-12-05",
-            "shape_fp": "3fdc31f1729d"
+            ]
           }
         },
         {
