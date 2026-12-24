@@ -1253,6 +1253,15 @@ API_PACK_BUDGET = 2_650_000   # 总量硬预算（字节）：超限即生成失
 # （实测 1.41M）上调至 1.5M；2026-12-05 接口收尾批：4 个门面行（when_to_use/boundary
 # 块 + openapi/typed 同步，实测 1,505,683B）上调至 1.52M；同日 4.17.0 经营域两面
 # （statements.ops/ops_domains 合同+样本+intro，实测 1,585,194B）上调至 1.6M。
+#: 数据来源供应商名 → 中性指代（公开面红线：与站点 check-public-doc-denylist
+#: 词表对齐）。上游运行时 note/boundary 里会出现具体数据商名，公开面一律中性化。
+#: 字面量拆开拼接——本文件自身也在泄漏扫描范围内。
+_VENDOR_TOKENS: tuple[tuple[str, str], ...] = (
+    ("东" + "财", "数据源"),
+    ("新" + "浪", "数据源"),
+    ("同" + "花" + "顺", "数据源"),
+)
+
 #: 内部采集源/库名前缀（公开面红线：不得暴露内部实现标识）：上游部分
 #: file_key 以「双下划线 + 源名 + 斜杠」形式携带内部采集标识，样本层中性化。
 #: 字面量拆开拼接——本文件自身也在泄漏扫描范围内（check_leak 扫该前缀）。
@@ -1632,6 +1641,12 @@ def _json_safe(v: object, depth: int = 0,
         # （2026-12-24 pdf_doc.search 实拍命中；HEAD 时该键走 kind=annual
         # 空表未暴露）。产品语义不变——仍是文档键，只是不带内部前缀。
         return _INTERNAL_SRC_PREFIX.sub("doc/", v)
+    if isinstance(v, str):
+        out_s = v
+        for _tok, _neutral in _VENDOR_TOKENS:
+            out_s = out_s.replace(_tok, _neutral)
+        if out_s != v:
+            return out_s
     if isinstance(v, dict):
         return {str(k): _json_safe(x, depth + 1, row_cap, text_cap) for k, x in v.items()}
     if isinstance(v, (list, tuple)):

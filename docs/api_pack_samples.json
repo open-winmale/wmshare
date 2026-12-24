@@ -4,7 +4,7 @@
   "provenance": {
     "captured_at": "2026-12-24",
     "credentials": "maintainer",
-    "total_ec": 18039553.0,
+    "total_ec": 18041117.0,
     "ok": 307,
     "total": 307,
     "sandbox_blocked": 0
@@ -1553,99 +1553,6 @@
           "units": "ratio"
         }
       ]
-    },
-    {
-      "key": "segments.snapshot",
-      "kwargs": {
-        "symbol": "600519"
-      },
-      "ec": 1564.0,
-      "captured_at": "2026-12-24",
-      "shape_fp": "82502ba0a237",
-      "result": {
-        "business": [
-          {
-            "cost": null,
-            "margin": null,
-            "name": "茅台酒",
-            "ratio": 0.8627244687580969,
-            "tr": 112925452300,
-            "tr_text": ""
-          },
-          {
-            "cost": null,
-            "margin": null,
-            "name": "其他系列酒",
-            "ratio": 0.13727553124190303,
-            "tr": 17968542700,
-            "tr_text": ""
-          }
-        ],
-        "coverage": {
-          "goods_sas": "600519:2026:Q3",
-          "has_business": true,
-          "has_income": true,
-          "has_overview": true,
-          "has_products": false,
-          "has_region": false,
-          "report_sas": "2026:Q3",
-          "symbol": "600519"
-        },
-        "goods_sas": "600519:2026:Q3",
-        "income": [
-          {
-            "cost": null,
-            "margin": null,
-            "name": "茅台酒",
-            "ratio": 0.8626999999999999,
-            "tr": null,
-            "tr_text": ""
-          },
-          {
-            "cost": null,
-            "margin": null,
-            "name": "系列酒",
-            "ratio": 0.1373,
-            "tr": null,
-            "tr_text": ""
-          }
-        ],
-        "name": "贵州茅台",
-        "note": "经营分部（IFRS 8 / segments.*）。region/product/business 默认 op_clean；income 为东财 $INCOME_STRU_*（对应 UI tab=segment，≠ 本库全称）。ratio/pct/margin/yoy 为小数；金额单位与指标一致（多为元）。",
-        "overview": {
-          "max_name": "茅台酒",
-          "max_ratio": 0.8626999999999999,
-          "product_tags": [
-            "白酒"
-          ],
-          "profile": "贵州茅台酒股份有限公司(以下简称“公司”)成立于1999年11月20日,由中国贵州茅台酒厂(集团)有限责任公司(以下简称“茅台集团”)作为主发起人,联合另外七家单位共同发起设立,目前控股股东为茅台集团。公司总部位于贵州省北部风光旖旎的赤水河畔茅台镇,主营茅台酒及茅台酱香系列酒的生产与销售,主导产品贵州茅台酒是我国大曲酱香型白酒的鼻祖和典型代表,是有机食品和国家地理标志保护产品,是香飘世界的中国名片…(截断，原长 265)"
-        },
-        "products": [],
-        "region": {
-          "domestic": {
-            "margin": 0,
-            "pct": 0.9874600137309584,
-            "tr": 129252586100,
-            "yoy": 0.03813357053226896
-          },
-          "overseas": {
-            "margin": 0,
-            "pct": 0.012539986269041601,
-            "tr": 1641408900,
-            "yoy": -0.5783781280383216
-          },
-          "report_sas": "2026:Q3",
-          "source": "clean"
-        },
-        "report_sas": "2026:Q3",
-        "sources": {
-          "business": "optrbusiness_clean → $OP_TR_BUSINESS_PER_STOCK",
-          "income": "equity-tags → $INCOME_STRU_*",
-          "product": "optrgoods_clean → $OP_GOODS_TWO_LIST_LAST",
-          "region": "optrarea_clean → $OP_TR_AREA_*_LAST"
-        },
-        "symbol": "600519"
-      }
     },
     {
       "key": "segments.coverage",
@@ -23722,6 +23629,99 @@
         "text_engine": "sina_md",
         "title": "贵州茅台：贵州茅台2021年年度报告",
         "updated_at": 1796791219
+      }
+    },
+    {
+      "key": "segments.snapshot",
+      "kwargs": {
+        "symbol": "600519"
+      },
+      "ec": 1564.0,
+      "captured_at": "2026-12-24",
+      "shape_fp": "82502ba0a237",
+      "result": {
+        "business": [
+          {
+            "cost": null,
+            "margin": null,
+            "name": "茅台酒",
+            "ratio": 0.8627244687580969,
+            "tr": 112925452300,
+            "tr_text": ""
+          },
+          {
+            "cost": null,
+            "margin": null,
+            "name": "其他系列酒",
+            "ratio": 0.13727553124190303,
+            "tr": 17968542700,
+            "tr_text": ""
+          }
+        ],
+        "coverage": {
+          "goods_sas": "600519:2026:Q3",
+          "has_business": true,
+          "has_income": true,
+          "has_overview": true,
+          "has_products": false,
+          "has_region": false,
+          "report_sas": "2026:Q3",
+          "symbol": "600519"
+        },
+        "goods_sas": "600519:2026:Q3",
+        "income": [
+          {
+            "cost": null,
+            "margin": null,
+            "name": "茅台酒",
+            "ratio": 0.8626999999999999,
+            "tr": null,
+            "tr_text": ""
+          },
+          {
+            "cost": null,
+            "margin": null,
+            "name": "系列酒",
+            "ratio": 0.1373,
+            "tr": null,
+            "tr_text": ""
+          }
+        ],
+        "name": "贵州茅台",
+        "note": "经营分部（IFRS 8 / segments.*）。region/product/business 默认 op_clean；income 为数据源 $INCOME_STRU_*（对应 UI tab=segment，≠ 本库全称）。ratio/pct/margin/yoy 为小数；金额单位与指标一致（多为元）。",
+        "overview": {
+          "max_name": "茅台酒",
+          "max_ratio": 0.8626999999999999,
+          "product_tags": [
+            "白酒"
+          ],
+          "profile": "贵州茅台酒股份有限公司(以下简称“公司”)成立于1999年11月20日,由中国贵州茅台酒厂(集团)有限责任公司(以下简称“茅台集团”)作为主发起人,联合另外七家单位共同发起设立,目前控股股东为茅台集团。公司总部位于贵州省北部风光旖旎的赤水河畔茅台镇,主营茅台酒及茅台酱香系列酒的生产与销售,主导产品贵州茅台酒是我国大曲酱香型白酒的鼻祖和典型代表,是有机食品和国家地理标志保护产品,是香飘世界的中国名片…(截断，原长 265)"
+        },
+        "products": [],
+        "region": {
+          "domestic": {
+            "margin": 0,
+            "pct": 0.9874600137309584,
+            "tr": 129252586100,
+            "yoy": 0.03813357053226896
+          },
+          "overseas": {
+            "margin": 0,
+            "pct": 0.012539986269041601,
+            "tr": 1641408900,
+            "yoy": -0.5783781280383216
+          },
+          "report_sas": "2026:Q3",
+          "source": "clean"
+        },
+        "report_sas": "2026:Q3",
+        "sources": {
+          "business": "optrbusiness_clean → $OP_TR_BUSINESS_PER_STOCK",
+          "income": "equity-tags → $INCOME_STRU_*",
+          "product": "optrgoods_clean → $OP_GOODS_TWO_LIST_LAST",
+          "region": "optrarea_clean → $OP_TR_AREA_*_LAST"
+        },
+        "symbol": "600519"
       }
     }
   ]
