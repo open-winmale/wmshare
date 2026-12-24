@@ -348,6 +348,37 @@ def _check_price_step_change(row: dict, fname: str, path: str) -> None:
             code="invariant")
 
 
+def _check_futures_change(row: dict, fname: str, path: str) -> None:
+    """期货日线涨跌双不变量（硬约束，§6.1 2026-12-23 实锚）：change1 ≈ close−pre_settle、
+    change2 ≈ settle−pre_settle（同源同刻，元）。
+
+    跳过语义（防坑 13 范式）：基准缺失（pre_settle 空/≤0）或参与侧缺失（源空值
+    保留 null）不校验；close/settle ≤0 视为哨兵不入判定；真 0（收/结算==昨结算）
+    是合法解自然通过。容差 0.05 元：上游偶发以 1 位小数中间值计算涨跌——
+    2026-12-24 全量扫描实证 mkt_futures_daily 163 万行 1 例（diff=0.04）、
+    mkt_futures_kline 日频暴露面 24.9 万行 0 例；>0.05 即真口径漂移，
+    是上游重算/换锚的最早信号。
+    """
+    ps = _num(row.get("pre_settle"))
+    if ps is None or ps <= 0:
+        return
+    tol = 0.05
+    close = _num(row.get("close"))
+    c1 = _num(row.get("change1"))
+    if close is not None and close > 0 and c1 is not None and abs(close - ps - c1) > tol:
+        raise DataError(
+            f"{fname}: 不变量 futures_change 违例（{path or '行'}）："
+            f"change1={c1} 与 close−pre_settle={close - ps:.4g} 不一致（>0.05 元）。"
+            f"{ESCAPE_HINT}", code="invariant")
+    settle = _num(row.get("settle"))
+    c2 = _num(row.get("change2"))
+    if settle is not None and settle > 0 and c2 is not None and abs(settle - ps - c2) > tol:
+        raise DataError(
+            f"{fname}: 不变量 futures_change 违例（{path or '行'}）："
+            f"change2={c2} 与 settle−pre_settle={settle - ps:.4g} 不一致（>0.05 元）。"
+            f"{ESCAPE_HINT}", code="invariant")
+
+
 CHECKS: dict[str, Any] = {
     "diffp_ratio": _check_diffp_ratio,
     "volume_amount": _check_volume_amount,
@@ -356,6 +387,7 @@ CHECKS: dict[str, Any] = {
     "mf_market_identity": _check_mf_market_identity,
     "breadth_alive": _check_breadth_alive,
     "price_step_change": _check_price_step_change,
+    "futures_change": _check_futures_change,
 }
 
 

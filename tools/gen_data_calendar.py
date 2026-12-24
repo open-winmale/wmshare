@@ -2,15 +2,16 @@
 """生成 docs/DATA_CALENDAR.md：数据集 × 更新频率 × 过期阈值（读兄弟仓配置）。
 
 数据源：`../airflow/data_monitor/stats_config.py` 的 `STATS_CHECKS`（AST 解析，
-不 import、不依赖 airflow）。兄弟仓缺失时显式 SKIP（退出 0），与
-`check-v2-mapping` 同语义——CI 在单仓环境不会假红。
+不 import、不依赖 airflow）。兄弟仓缺失时跳过生成（退出 0，CI 单仓环境不假红），
+但**必须显式 WARN 到 stderr**（G1，2026-12-24：此前静默 SKIP 曾连锁把 coverage.json
+的 update_calendar 烤成占位、假删 1,797 行——worktree 嵌套场景下从命令输出即可判读）。
 
 注意：这里渲染的是**新鲜度看板配置**（何时算过期/预警），不是精确 cron；
 精确调度在 airflow `dag_registry.yaml` / `task_catalog.yaml`。
 
 Usage:
   python3 tools/gen_data_calendar.py          # write docs/DATA_CALENDAR.md
-  python3 tools/gen_data_calendar.py --check  # exit 1 on drift（兄弟仓缺失则 SKIP）
+  python3 tools/gen_data_calendar.py --check  # exit 1 on drift（兄弟仓缺失则 WARN+跳过）
 """
 from __future__ import annotations
 
@@ -164,7 +165,10 @@ def main() -> int:
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     if not SIBLING.is_file():
-        print(f"gen_data_calendar skip: sibling config not found ({SIBLING})")
+        print(f"[gen-data-calendar] WARN: 兄弟仓缺失（{SIBLING}）——跳过生成（退出 0），"
+              "docs/DATA_CALENDAR.md 的更新日历未生效；下游 gen_coverage 会把 "
+              "update_calendar 烤成占位，请在主检出或带正确上游路径重烤",
+              file=sys.stderr)
         return 0
     body = build()
     if args.check:

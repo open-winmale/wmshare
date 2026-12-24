@@ -5,15 +5,22 @@
 > 本清单由 2026-11-19 消费端盘点产出，均不改现有合同；落地后应在此标记
 > 状态并同步 CHANGELOG 的对应版本段。
 
-## 工具门禁候选（2026-12-23 标准沉淀批登记，未排期）
+## 工具门禁候选（2026-12-23 标准沉淀批登记；G1/G2 已于 2026-12-24 落地 ✅）
 
 > 来源：futures.bars 日频补 3 列收口批（script `3003f150` / wmshare `e3eaf48b`）。
 > 两条均为「文档标准已立（AGENTS.md 防坑清单 10-13 / INTERFACE_SPEC §7.3）、机器化待做」的候选。
 
 | # | 事项 | 验收判据 |
 |---|---|---|
-| G1 | `gen_data_calendar` 兄弟仓缺失时从静默 SKIP（退出 0）改为显式告警：`gen_coverage` 检测到 `update_calendar.source_missing=true` 且非首次生成时至少 warn-only 提示 diff 异常（本次曾静默把 coverage.json 烤成占位、假删 1,797 行） | worktree 嵌套场景下重烤后能从命令输出/退出码看出日历未生效；`gen_coverage --check` 对占位塌缩给出可判读信号 |
-| G2 | units CHECKS 注册表新增期货涨跌不变量：`change1 ≈ close − pre_settle`、`change2 ≈ settle − pre_settle`（容差与空值语义按 §6.1 硬约束；基准缺失行跳过） | futures.bars/daily 两面启用后全量 pytest 绿；上游口径漂移能被最早信号拦截 |
+| G1 ✅ 2026-12-24 | `gen_data_calendar` 兄弟仓缺失时从静默 SKIP（退出 0）改为显式告警：`gen_coverage` 检测到 `update_calendar.source_missing=true` 且非首次生成时至少 warn-only 提示 diff 异常（本次曾静默把 coverage.json 烤成占位、假删 1,797 行） | worktree 嵌套场景下重烤后能从命令输出/退出码看出日历未生效；`gen_coverage --check` 对占位塌缩给出可判读信号 |
+| G2 ✅ 2026-12-24 | units CHECKS 注册表新增期货涨跌不变量：`change1 ≈ close − pre_settle`、`change2 ≈ settle − pre_settle`（容差与空值语义按 §6.1 硬约束；基准缺失行跳过） | futures.bars/daily 两面启用后全量 pytest 绿；上游口径漂移能被最早信号拦截 |
+
+> G1/G2 落地注记（2026-12-24）：G1 两工具均为 stderr WARN、退出码不变（worktree/CI
+> 单仓场景合法路径不受影响）；G2 启用前全量生产扫描——`mkt_futures_daily` 163 万行
+> change1 违例 0/change2 违例 1（0.04 元，上游 1 位小数中间值舍入痕）→ 容差定为
+> 0.05 元；`mkt_futures_kline` 日频暴露面 c1 24.4 万行/c2 25.3 万行零违例零假 0。
+> 两面挂 `futures_change`（`futures.daily` 行键为 `trade_date`，不挂 date_iso——
+> 该检查只认 `date` 键）。
 
 ## 后续计划·四轨（2026-12-18 起，基线 4.48.3）
 

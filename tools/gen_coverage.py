@@ -153,12 +153,41 @@ def main() -> int:
             print("[gen-coverage] drift: coverage.json 与声明源不一致（重跑 python tools/gen_coverage.py 更新）")
             return 1
         if not with_calendar:
+            # G1（2026-12-24）：兄弟仓缺失但 committed 产物含真实日历 = 重烤即塌缩，
+            # 必须给出可判读信号（曾静默假删 1,797 行，防坑 12）；warn-only 不改退出码。
+            try:
+                committed = json.loads(OUT.read_text(encoding="utf-8")).get("update_calendar") or {}
+            except (OSError, ValueError):
+                committed = {}
+            if committed and not committed.get("source_missing"):
+                print(
+                    f"[gen-coverage] WARN: 兄弟仓缺失但 committed coverage.json 含真实 "
+                    f"update_calendar（{len(committed.get('datasets') or [])} 数据集）——"
+                    "此状态下重烤会把它塌缩为占位（曾静默假删 1,797 行，防坑 12）；"
+                    "请在主检出或带正确上游路径重烤",
+                    file=sys.stderr)
             print(f"[gen-coverage] partial: 兄弟仓缺失（{SIBLING}），仅校验 domains/known_gaps/sources")
             return 0
         print("[gen-coverage] ok: coverage.json 与声明源一致")
         return 0
+    _prev_cal = None
+    if OUT.exists():
+        try:
+            _prev_cal = json.loads(OUT.read_text(encoding="utf-8")).get("update_calendar") or None
+        except (OSError, ValueError):
+            _prev_cal = None
     OUT.write_text(content, encoding="utf-8")
     doc = json.loads(content)
+    if doc["update_calendar"].get("source_missing"):
+        if _prev_cal and not _prev_cal.get("source_missing"):
+            print(
+                f"[gen-coverage] WARN: 本次兄弟仓缺失，update_calendar 由真实日历"
+                f"（{len(_prev_cal.get('datasets') or [])} 数据集）塌缩为占位"
+                "（曾静默假删 1,797 行，防坑 12）——请在主检出或带正确上游路径重烤后再次运行",
+                file=sys.stderr)
+        else:
+            print("[gen-coverage] WARN: 兄弟仓缺失，update_calendar 为占位（本次未生成日历）",
+                  file=sys.stderr)
     n_cal = "missing" if doc["update_calendar"]["source_missing"] else len(doc["update_calendar"]["datasets"])
     print(
         f"wrote docs/coverage.json（{len(content.encode('utf-8'))} bytes）："
