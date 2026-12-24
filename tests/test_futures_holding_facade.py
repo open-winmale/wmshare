@@ -1,5 +1,4 @@
 """futures.holding 门面测试：exchange/offset 扩列与排序合同（mock 传输，不联网）。"""
-import pytest
 
 from wmshare.catalog import load
 from wmshare.client import Client

@@ -1,5 +1,4 @@
 """futures.wsr 门面测试：仓库级仓单日报合同（mock 传输，不联网）。"""
-import pytest
 
 from wmshare.catalog import load
 from wmshare.client import Client
