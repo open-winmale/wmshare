@@ -4,7 +4,7 @@
   "provenance": {
     "captured_at": "2026-12-24",
     "credentials": "maintainer",
-    "total_ec": 6852908.0,
+    "total_ec": 6854097.0,
     "ok": 295,
     "total": 295,
     "sandbox_blocked": 0
@@ -22672,17 +22672,6 @@
       ]
     },
     {
-      "key": "futures.daily",
-      "kwargs": {
-        "contract_code": "CU1811.SHF",
-        "limit": 10
-      },
-      "ec": 0.0,
-      "captured_at": "2026-12-22",
-      "shape_fp": "1dac45804086",
-      "result": []
-    },
-    {
       "key": "futures.bars",
       "kwargs": {
         "fut_code": "AL.SHF"
@@ -22968,6 +22957,120 @@
           "warehouse": "上港云仓安达",
           "wh_id": "NaN",
           "year": "0"
+        }
+      ]
+    },
+    {
+      "key": "futures.daily",
+      "kwargs": {
+        "contract_code": "CU2606.SHF",
+        "limit": 10
+      },
+      "ec": 1189.0,
+      "captured_at": "2026-12-24",
+      "shape_fp": "1dac45804086",
+      "result": [
+        {
+          "amount": 346.32,
+          "change1": -10,
+          "change2": 150,
+          "close": 76790,
+          "contract_code": "CU2606.SHF",
+          "high": 77100,
+          "low": 76790,
+          "oi_chg": -3.0,
+          "open": 77100,
+          "open_interest": 52,
+          "pre_close": 76680.0,
+          "pre_settle": 76800,
+          "settle": 76950,
+          "trade_date": "2025-06-23",
+          "volume": 9
+        },
+        {
+          "amount": 1079.01,
+          "change1": 380,
+          "change2": 120,
+          "close": 77330,
+          "contract_code": "CU2606.SHF",
+          "high": 77330,
+          "low": 76830,
+          "oi_chg": 18.0,
+          "open": 76830,
+          "open_interest": 70,
+          "pre_close": 76790.0,
+          "pre_settle": 76950,
+          "settle": 77070,
+          "trade_date": "2025-06-24",
+          "volume": 28
+        },
+        {
+          "amount": 3745.7,
+          "change1": 80,
+          "change2": 160,
+          "close": 77150,
+          "contract_code": "CU2606.SHF",
+          "high": 77370,
+          "low": 77090,
+          "oi_chg": 71.0,
+          "open": 77230,
+          "open_interest": 141,
+          "pre_close": 77330.0,
+          "pre_settle": 77070,
+          "settle": 77230,
+          "trade_date": "2025-06-25",
+          "volume": 97
+        },
+        {
+          "amount": 3946.81,
+          "change1": 270,
+          "change2": 150,
+          "close": 77500,
+          "contract_code": "CU2606.SHF",
+          "high": 77500,
+          "low": 77200,
+          "oi_chg": 83.0,
+          "open": 77240,
+          "open_interest": 224,
+          "pre_close": 77150.0,
+          "pre_settle": 77230,
+          "settle": 77380,
+          "trade_date": "2025-06-26",
+          "volume": 102
+        },
+        {
+          "amount": 3600.155,
+          "change1": 950,
+          "change2": 880,
+          "close": 78330,
+          "contract_code": "CU2606.SHF",
+          "high": 78510,
+          "low": 77920,
+          "oi_chg": 47.0,
+          "open": 77920,
+          "open_interest": 271,
+          "pre_close": 77500.0,
+          "pre_settle": 77380,
+          "settle": 78260,
+          "trade_date": "2025-06-27",
+          "volume": 92
+        },
+        {
+          "amount": 587.18,
+          "change1": 10,
+          "change2": 30,
+          "close": 78270,
+          "contract_code": "CU2606.SHF",
+          "high": 78460,
+          "low": 78150,
+          "oi_chg": 2.0,
+          "open": 78220,
+          "open_interest": 273,
+          "pre_close": 78330.0,
+          "pre_settle": 78260,
+          "settle": 78290,
+          "trade_date": "2025-06-30",
+          "volume": 15
         }
       ]
     }

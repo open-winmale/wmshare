@@ -11431,7 +11431,7 @@ cli.futures.contracts(limit=10)
 **示例**
 
 ```python
-cli.futures.daily(begin="2026-01-01", end="2026-03-31", limit=10)
+cli.futures.daily(contract_code="CU2606.SHF", limit=10)
 ```
 
 **使用说明**

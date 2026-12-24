@@ -61,6 +61,11 @@ METHOD_EXAMPLE_VALUES = {
     # 4.39.0 期货库存：symbol 收品种码 RB（非 A 股 600519）；示例取最近 30 行窗口
     ("futures", "inventory"): {"_symbol": '"RB"', "limit": "30",
                               "_skip": ("begin", "end")},
+    # futures.daily 空占位重拍（2026-12-24）：活合约单合约序列（15 列任意查询面同形，
+    # 防坑 10）；contract_code 非 symbol 命名合同参数，走普通 values 键；
+    # begin/end 与合约序列演示无关，skip 防 31 日窗混淆
+    ("futures", "daily"): {"contract_code": '"CU2606.SHF"', "limit": "10",
+                           "_skip": ("begin", "end")},
     # 批次1 暴露层：类目键真实示例；PDF 定位参数指向取值来源
     ("notice", "category_regex"): {"key": '"buyback"'},
     ("notice", "list"): {"window": '"6m"', "keyword": '""', "limit": "10"},
