@@ -27,3 +27,7 @@ marketing/
 .research/
 reports/
 .dsh-elements/
+
+# 兄弟仓 symlink（worktree 工具链解析用，误落主检出根时不得入库）
+/airflow
+/script
