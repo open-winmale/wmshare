@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "tools/gen_api_docs.py",
-  "count": 390,
+  "count": 391,
   "domains": [
     {
       "id": "commodity.spot",
@@ -22453,6 +22453,168 @@
             "持仓集中度分析"
           ],
           "boundary": "按合约/交易所查会员排名，offset 翻页（单页 ≤500）；量=手/张（上游原值）；给 contract 时按成交量降序（服务端排），exchange/全市场保持上游顺序、(contract, vol) 排序由 SDK 侧完成。"
+        },
+        {
+          "name": "futures.wsr",
+          "cn": "期货仓单日报（仓库级，按品种/交易所查仓库行，offset 翻页）",
+          "layer": "L0",
+          "internal": false,
+          "units": {},
+          "field_units": {
+            "vol_chg": "张"
+          },
+          "ranges": {
+            "pre_vol": [
+              0,
+              10000000.0
+            ],
+            "vol": [
+              0,
+              10000000.0
+            ],
+            "vol_chg": [
+              -10000000.0,
+              10000000.0
+            ],
+            "pd": [
+              -100000.0,
+              100000.0
+            ]
+          },
+          "checks": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "desc": "交易日 YYYYMMDD"
+            },
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false,
+              "desc": "品种码（如 CU/ZN）"
+            },
+            {
+              "name": "fut_name",
+              "type": "string",
+              "optional": false,
+              "desc": "品种名称"
+            },
+            {
+              "name": "warehouse",
+              "type": "string",
+              "optional": false,
+              "desc": "仓库名称"
+            },
+            {
+              "name": "wh_id",
+              "type": "string",
+              "optional": false,
+              "desc": "仓库编号（上游未填则空）"
+            },
+            {
+              "name": "pre_vol",
+              "type": "float64",
+              "optional": false,
+              "desc": "昨日仓单量（单位随行 unit）",
+              "range": [
+                0,
+                10000000.0
+              ]
+            },
+            {
+              "name": "vol",
+              "type": "float64",
+              "optional": false,
+              "desc": "今日仓单量（单位随行 unit）",
+              "range": [
+                0,
+                10000000.0
+              ]
+            },
+            {
+              "name": "vol_chg",
+              "type": "float64",
+              "optional": false,
+              "desc": "增减量（今日-昨日）",
+              "unit": "张",
+              "range": [
+                -10000000.0,
+                10000000.0
+              ]
+            },
+            {
+              "name": "area",
+              "type": "string",
+              "optional": false,
+              "desc": "地区"
+            },
+            {
+              "name": "year",
+              "type": "string",
+              "optional": false,
+              "desc": "年度"
+            },
+            {
+              "name": "grade",
+              "type": "string",
+              "optional": false,
+              "desc": "等级"
+            },
+            {
+              "name": "brand",
+              "type": "string",
+              "optional": false,
+              "desc": "品牌"
+            },
+            {
+              "name": "place",
+              "type": "string",
+              "optional": false,
+              "desc": "产地"
+            },
+            {
+              "name": "pd",
+              "type": "float64",
+              "optional": false,
+              "desc": "升贴水（元，上游原值）",
+              "range": [
+                -100000.0,
+                100000.0
+              ]
+            },
+            {
+              "name": "is_ct",
+              "type": "string",
+              "optional": false,
+              "desc": "是否折算仓单标记"
+            },
+            {
+              "name": "unit",
+              "type": "string",
+              "optional": false,
+              "desc": "单位（吨/张/桶等，随交易所与品种）"
+            },
+            {
+              "name": "exchange",
+              "type": "string",
+              "optional": false,
+              "desc": "交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX"
+            },
+            {
+              "name": "fore_vol",
+              "type": "string",
+              "optional": false,
+              "desc": "有效预报"
+            }
+          ],
+          "when_to_use": [
+            "仓库/厂库级仓单明细（逐仓行）",
+            "品种仓单变化 + 升贴水/品牌/等级现货属性",
+            "有效预报（fore_vol）监控"
+          ],
+          "boundary": "按品种/交易所查仓库行（offset 翻页，单页 ≤500）；量列单位随行 unit（吨/张/桶，不做换算）；仓库行无自然全序、保持上游仓库名序；与品种级月快照 futures.receipts 是两个口径（逐日仓库级 vs 月末快照），长期并存。"
         },
         {
           "name": "futures.settle",

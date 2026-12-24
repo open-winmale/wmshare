@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——491 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——493 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -7581,6 +7581,41 @@ class FuturesApi(_Api):
                 out.attrs["offset"] = int(offset)
         return out
 
+    def wsr(self, symbol: str = "", date: str = "", limit: int = 200,
+            exchange: str = "", offset: int = 0, _raw: bool = False) -> Any:
+        """期货仓单日报（仓库/厂库级逐仓行；2017-01 起全历史）。
+
+        数据源为期货仓单日报（四所有数据 SHFE/CZCE/DCE/GFEX，INE/CFFEX 上游
+        恒空），按交易日一档（单日全市场约 1,366 行、74 品种；历史自 2017-01
+        受控回补、日更自动追加）。``symbol``/``exchange`` 可组合过滤；行字段
+        18 列含现货属性（``brand``/``grade``/``pd`` 升贴水/``fore_vol`` 有效
+        预报等），量列单位随行 ``unit``（吨/张/桶等，不做换算）。
+
+        与品种级月快照 ``futures.receipts`` 是两个口径（逐日仓库级 vs 月末
+        快照），长期并存互不影响。排序合同：仓库行无自然全序，保持上游仓库名
+        序（不做排序）；``offset`` 翻页取全量（单页上限 500）。
+
+        :param date: 交易日 ``YYYYMMDD`` 或 ``YYYY-MM-DD``；空=最新交易日
+        :param symbol: 品种码（如 ``CU``/``ZN``）；空=不限
+        :param exchange: 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容别名）；空=全部
+        :param limit: 单页行数上限（默认 200，最大 500；翻页用 offset）
+        :param offset: 跳过前 N 行（>=0）；达到 limit 时可能被截断，请翻页
+        :returns: DataFrame/行表 · date/symbol/fut_name/warehouse/wh_id/pre_vol/
+            vol/vol_chg/area/year/grade/brand/place/pd/is_ct/unit/exchange/
+            fore_vol（上游原值；缺失值呈现约定见 LIMITS §6；默认输出
+            ``attrs['truncated']``/``attrs['offset']`` 指示翻页状态）
+        """
+        rows = self._c.call("futures.wsr", date=date or "",
+                            symbol=symbol or "", exchange=exchange or "",
+                            limit=int(limit), offset=int(offset),
+                            _raw=_raw)
+        out = _out(rows, raw=_raw)
+        if not _raw and hasattr(out, "attrs"):
+            eff_limit = int(limit) if int(limit) > 0 else 200
+            out.attrs["truncated"] = bool(len(out)) and len(out) >= eff_limit
+            out.attrs["offset"] = int(offset)
+        return out
+
     def settle(self, date: str = "", contract: str = "", _raw: bool = False) -> Any:
         """期货每日结算参数（结算价/手续费/保证金率）。
 
@@ -8624,6 +8659,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "futures", "mapping", "主力换月映射", "futures.mapping"),
     ("market", "futures", "receipts", "交易所仓单快照", "futures.receipts"),
     ("market", "futures", "holding", "期货每日持仓排名", "futures.holding"),
+    ("market", "futures", "wsr", "期货仓单日报（仓库级）", "futures.wsr"),
     ("market", "futures", "settle", "期货每日结算参数", "futures.settle"),
     ("market", "futures", "inventory", "期货品种库存日序列", "futures.inventory"),
     ("market", "futures", "inventory_latest", "期货品种最新库存截面", "futures.inventory_latest"),
@@ -9013,6 +9049,7 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("futures", "inventory_latest"): "仓单与结算",
     ("futures", "inventory_varieties"): "仓单与结算",
     ("futures", "holding"): "持仓排名",
+    ("futures", "wsr"): "仓单与结算",
     ("futures", "contracts"): "行情与主力连续",
     ("futures", "daily"): "行情与主力连续",
     # ---- 金交所现货 ----

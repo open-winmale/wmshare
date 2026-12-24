@@ -21,7 +21,7 @@
 
 ## 单位与守护声明（机器可读）
 
-> 共 190 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
+> 共 191 个函数带 units / ranges / checks 声明；每行 `` `函数名`: JSON ``，键为 units（换算）/ ranges（量级界）/ checks（不变量）。SDK 在返回前按声明换算并校验，违例抛 DataError；原生口径用 `_units="native"`。内部命名空间的函数声明见 openapi.json 的 `x-wmshare-guards`（按友好接口）。
 
 - `bank.board`: {"ranges": {"raw_value": [0, 1000000000000000.0]}}
 - `bank.metrics`: {"ranges": {"disclosed": [0, 1000000000000000.0], "raw_value": [0, 1000000000000000.0]}}
@@ -113,6 +113,7 @@
 - `futures.query_bars`: {"checks": ["date_iso"], "ranges": {"amount": [0, 10000000000000.0], "change1": [-1000000.0, 1000000.0], "change2": [-1000000.0, 1000000.0], "close": [0, 1000000.0], "high": [0, 1000000.0], "low": [0, 1000000.0], "oi_chg": [-100000000.0, 100000000.0], "open": [0, 1000000.0], "open_interest": [0, 100000000.0], "pre_close": [0, 1000000.0], "pre_settle": [0, 1000000.0], "settle": [0, 1000000.0], "volume": [0, 100000000.0]}}
 - `futures.receipts`: {"ranges": {"change": [-1000000000.0, 1000000000.0], "qty": [-1000000000.0, 1000000000.0]}}
 - `futures.settle`: {"ranges": {"b_hedge_margin_rate": [0, 100], "delivery_fee": [0, 100000.0], "fee": [0, 100000.0], "fee_rate": [0, 100], "long_margin_rate": [0, 100], "s_hedge_margin_rate": [0, 100], "settle": [0, 10000000.0], "short_margin_rate": [0, 100]}}
+- `futures.wsr`: {"ranges": {"pd": [-100000.0, 100000.0], "pre_vol": [0, 10000000.0], "vol": [0, 10000000.0], "vol_chg": [-10000000.0, 10000000.0]}}
 - `fx.history`: {"checks": ["date_iso"], "ranges": {"buy": [1e-05, 2000], "middle": [1e-05, 2000]}}
 - `fx.list`: {"ranges": {"middle": [1e-05, 2000]}}
 - `fx.query_bars`: {"checks": ["date_iso"], "ranges": {"buy": [1e-05, 2000], "middle": [1e-05, 2000]}}
@@ -230,7 +231,7 @@
 
 **个人投资者的首选数据接入方案**——不用自建数据管线、不必另购机构终端，一个 SDK 拿全 A股/港股/美股：
 
-- **数据覆盖全**：41 个数据域 · 491 个底层函数 · 3056 个指标代码（SDK 内置目录全量，含内部保留码；开放平台对外公开目录以 open.winmale.com 当前快照为准）；A 股深度覆盖（行情/资金/两融/龙虎榜/股东/转债/期货/宏观）+ 港股美股披露与行情（分层见下表）
+- **数据覆盖全**：41 个数据域 · 493 个底层函数 · 3056 个指标代码（SDK 内置目录全量，含内部保留码；开放平台对外公开目录以 open.winmale.com 当前快照为准）；A 股深度覆盖（行情/资金/两融/龙虎榜/股东/转债/期货/宏观）+ 港股美股披露与行情（分层见下表）
 - **结构化完整**：口径统一、单位可校验（率=小数、额=元、量=股），AI 与人都能直接引用
 - **指标预计算**：估值分位、多窗口均值、行业相对位服务端算好直出，省去自算与昂贵的企业级数据源
 - **免费可用**：不注册也能 `wmshare.Client.from_env()` 免注册取真实数据；免费版可用，基础版 ¥8.88/月、专业版 ¥12.88/月起
@@ -301,8 +302,8 @@
 
 ## 包含什么数据
 
-内置接口目录：**41 个数据域 · 491 个底层函数 · 3056 个指标代码**
-（上游 inventory 520 = 491 对外 + 22 个内部 helper + 7 个待收编公开面）；友好层 **270 个核心接口**（+ 24 个组合接口 = 294 个标准化接口；SDK 目录另含内部保留码，开放平台对外公开目录以 open.winmale.com 当前快照为准），
+内置接口目录：**41 个数据域 · 493 个底层函数 · 3056 个指标代码**
+（上游 inventory 522 = 493 对外 + 22 个内部 helper + 7 个待收编公开面）；友好层 **271 个核心接口**（+ 24 个组合接口 = 295 个标准化接口；SDK 目录另含内部保留码，开放平台对外公开目录以 open.winmale.com 当前快照为准），
 按使用视角组织为 12 个指标组、94 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
 
@@ -448,7 +449,7 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
 ## 给 AI / Agent
 
 - **先查目录再写代码**：`python3 -c "import wmshare; print(wmshare.load().search('股息'))"`
-- **MCP server**：29 个 task tools + **全部 294 个 friendly API**（270 核心 + 24 个组合接口，`wmshare_call(target=..., mode="api")` 兜底），两种接入：
+- **MCP server**：29 个 task tools + **全部 295 个 friendly API**（270 核心 + 24 个组合接口，`wmshare_call(target=..., mode="api")` 兜底），两种接入：
   - **本地 stdio**：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`（`wmshare-mcp doctor` 体检），最小配置 `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。
   - **官方远程托管（Streamable HTTP，免安装）**：`https://api.winmale.com/v1/mcp`；不带 `Authorization` 直接连也可用——匿名请求走公共池（与匿名 SDK / SkillHub 同一套规则：共享额度、按来源 IP 限流；重负载接口可能被拒）；登录后在 [开放平台 MCP 页](https://open.winmale.com/mcp) 生成 `MCP Token`（仅展示一次，默认 90 天；轮换 API Key 或删除应用即失效），以 `Authorization: Bearer <MCP Token>` 使用自己的应用额度与限流。
   国内客户端可接豆包工作、千问办公等支持自定义连接器的客户端；接入路径见 [AI.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)。
@@ -628,7 +629,7 @@ cat.symbols_search("锦波生物")                            # 代码/名称/�
 | 行业目录 / 行业成分 | `cli.stocks.industries(1)`（申万/恒生；美股目录树暂缺）/ `cli.stocks.industry_members("银行")`（中文名或代码 S48） |
 | 少量标的单批（≤500） | `cli.call_batch("kline.snapshot", ["600519", "000001"])` 或任意单标的接口传 list：`cli.kline.last(["600519", "000001"])`；`to_df()` 出每标的一行长表 |
 
-完整 270 个核心接口 + 24 个组合接口（可转债 4 + 回测 1 + 报表 10〔三加一 + 附注明细/覆盖角标/科目目录 + 会计政策卡 + 经营域目录/二维表卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 涨跌停榜 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与
+完整 271 个核心接口 + 24 个组合接口（可转债 4 + 回测 1 + 报表 10〔三加一 + 附注明细/覆盖角标/科目目录 + 会计政策卡 + 经营域目录/二维表卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 涨跌停榜 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与
 docs/API.md（参考）；pip 用户用 `cat.search(...)` / `cat.function(...)` 查（同一份合同）。
 全量指标码（3056 个）按数据类型分章的导航、命名语法与死码清单见 docs/INDICATORS.md（生成物）。
 
@@ -746,7 +747,7 @@ cp -r "$(python3 -c 'import wmshare; print(wmshare.skill_dir())')" ~/.agents/ski
 
 本指南是 **how-to + 解释层**：会做什么 → 怎么做好。其他层各有其位——
 教程看 [README](https://raw.githubusercontent.com/open-winmale/wmshare/main/README.md) 与 [examples/](https://raw.githubusercontent.com/open-winmale/wmshare/main/examples/README.md)（可运行课程），
-接口参考看 [API.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)（按资产类别分章的 270 个核心接口，生成物），
+接口参考看 [API.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/API.md)（按资产类别分章的 271 个核心接口，生成物），
 AI 用法看 [AI.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/docs/AI.md)。
 
 > 代码块里的输出注释都是**真实运行结果**（2026-10-29，cn 市场，免费档凭证），
@@ -783,9 +784,9 @@ export WMSHARE_CLIENT_ID=<AppId> WMSHARE_CLIENT_SECRET=<API Key>
 
 ### 2.1 双层 API：门面 + 目录
 
-- **门面层** `cli.<命名空间>.<方法>()`：39 个命名空间、270 个核心接口，方法名动宾化可猜
+- **门面层** `cli.<命名空间>.<方法>()`：39 个命名空间、271 个核心接口，方法名动宾化可猜
   （`kline.bars`、`dividend.yield_ttm`、`screener.screen_limit_up`）。
-- **目录层** `cli.call("<域>.<函数名>", ...)`：491 个底层函数按目录合同直调，
+- **目录层** `cli.call("<域>.<函数名>", ...)`：493 个底层函数按目录合同直调，
   参数名以 `cat.function(name)["params"]` 为准。**取数优先走门面**——门面带默认值、
   上限预检与成本估算；`cli.call` 直调会绕过这些保护，参数（尤其 `limit`）自行负责。
   门面未包装的函数经属性直达
@@ -1673,7 +1674,7 @@ poller.start()               # 或切后台：daemon 线程定时轮询；退出
 - **和直接下交易所数据比，图什么？** 目录先行 + 单位统一 + 数据守护 + 批量限流治理——
   取数正确性的工程问题 SDK 替你管了。
 - **数据能离线吗？** 不能。行情、财报等数据全部在云端，需凭证与额度（免注册试用有共享额度）；
-  本地只提供可查询的接口清单（491 个底层函数/3056 个指标码/代码表），供写代码前核对，不含数据。
+  本地只提供可查询的接口清单（493 个底层函数/3056 个指标码/代码表），供写代码前核对，不含数据。
 - **支持哪些 Python？** ≥3.11（3.10 已 EOL，1.19.0 起不再支持）；pandas 自 2.0 起为核心依赖。
 - **怎么贡献/报漏洞？** 见 [CONTRIBUTING](https://raw.githubusercontent.com/open-winmale/wmshare/main/CONTRIBUTING.md) 与 [SECURITY](https://raw.githubusercontent.com/open-winmale/wmshare/main/SECURITY.md)；
   agent 贡献者另见 [AGENTS.md](https://raw.githubusercontent.com/open-winmale/wmshare/main/AGENTS.md)。
@@ -1973,7 +1974,7 @@ wmshare 取数代码**。优先用 MCP；没有 MCP 时用 skill 或文档上下
 - **目录先行**：指标码与函数可编程检索（`cat.search("中文")`），AI 不需要"背"接口，
   查一下再用；编造的码在发请求前就被 `CatalogError` 拦下。
 - **MCP server（本地 stdio / 远程托管 Streamable HTTP）**：29 个 task tools 覆盖发现、行情、财务、治理、披露、收息、估值、
-  ETF、回测、宏观、龙虎榜、期货、公告结构化与批量；全部 294 个 friendly API（270 登记 +
+  ETF、回测、宏观、龙虎榜、期货、公告结构化与批量；全部 295 个 friendly API（271 登记 +
   24 个组合接口）均可经 `wmshare_call(mode="api")` 兜底（macro 长尾与
   `cbond.article/figures` 仅网关路径）。输出统一 units/rows/next_action。
   结果是**结构化行数组**（DataFrame 在 MCP 边界统一转 records，NaN/NaT→null，
@@ -2164,7 +2165,7 @@ python3 -c "import wmshare; print(wmshare.load().metric('\$PE_TTM_LAST'))"
 
 <!-- GENERATED by tools/gen_api_docs.py — do not hand-edit -->
 
-共 **41** 个数据域 · **270** 个核心接口 · **12** 个指标组（指标目录全量 3056 个指标代码）；底层函数全量 491 个，文末折叠附录收录 461 个（其余为索引/内部辅助面，仍可经 `cli.call` 调用）。核心接口按资产类别分章、章内按业务类目分组（接口级唯一归属，同命名空间可跨类目），每接口一节（输入参数 / 输出字段 / 示例）。
+共 **41** 个数据域 · **271** 个核心接口 · **12** 个指标组（指标目录全量 3056 个指标代码）；底层函数全量 493 个，文末折叠附录收录 463 个（其余为索引/内部辅助面，仍可经 `cli.call` 调用）。核心接口按资产类别分章、章内按业务类目分组（接口级唯一归属，同命名空间可跨类目），每接口一节（输入参数 / 输出字段 / 示例）。
 
 ## 能力总览
 
@@ -2185,7 +2186,7 @@ python3 -c "import wmshare; print(wmshare.load().metric('\$PE_TTM_LAST'))"
 | `market.calendar`（交易日历） | 交易日历区间、是否交易日、之后 N 个交易日 | date=ISO 日期字符串（YYYY-MM-DD） |
 | `market.cbond`（可转债） | 转债全市场面板（快照+最新事件+盘中价+callHits+下修地板价）、转债合约快照全表、转债最新快照、正股关联转债、转债条款事件列表… | price=元（转债价/转股价，面值 100 口径）；ratio=小数（SDK 基础单位；上游 percent 已按 percent 声明换算） |
 | `market.fund`（场内基金（ETF）） | 场内交易基金（ETF）的产品档案、净值、份额、分红、持仓、资产配置、折溢价与 榜单九视图 | — |
-| `market.futures`（期货） | 主力换月映射、主力连续历史 K 线（store 直读）、交易所仓单快照（按业务月）、期货每日持仓排名（按合约/交易所查会员排名，offset 翻页）、期货每日结算参数… | date=YYYY-MM-DD；inventory=随行 unit 字段（吨/千克/手/张/桶，逐品种固定） |
+| `market.futures`（期货） | 主力换月映射、主力连续历史 K 线（store 直读）、交易所仓单快照（按业务月）、期货每日持仓排名（按合约/交易所查会员排名，offset 翻页）、期货仓单日报（仓库级，按品种/交易所查仓库行，offset 翻页）… | date=YYYY-MM-DD；inventory=随行 unit 字段（吨/千克/手/张/桶，逐品种固定） |
 | `market.gold`（金交所现货） | 在库现货品种清单、金交所现货日线窗口、金交所现货区间日线 | date=YYYY-MM-DD；price=元/克（open/high/low/close）；volume=千克；amount=元；percent=小数（0.01 = 1%） |
 | `market.holdertrade`（股东增减持） | 指定公告日股东增减持、单票股东增减持历史 | change_vol=股；after_share=股；change_ratio=小数；after_ratio=小数；avg_price=元 |
 | `market.index`（指数） | 指数键列表、指数成分、指数权重股、指数估值趋势(周频整体法)、指数成分日快照（前向 PIT：begin 时点的成分名单）… | money=元（市值）；ratio=小数（roe_ttm 等比率，指标层口径）；weight=小数（披露权重，上游 fmt 已换算，SDK 不再处理） |
@@ -2270,7 +2271,7 @@ cat.function("bonus.snapshot_yield_ttm")["params"]   # 函数合同：参数/返
 
 **三原则**：① 批次只能同一市场（跨市场混批 SDK 直接报错）；② 容错用批级`on_batch_error="skip"`（跳过失败批继续），**不要**用 `call_batch(on_error="skip")`——它是票级逐票请求，会放大请求数正好制造 429；③ 单批撞 `CALC_LIMIT_EXCEEDED`（算力超限）减小 `batch_size`，遇 429 停止并按消息里的 `codes[done:]` 续跑。
 
-**指标码不是批量 `name`**：`name` 必须是目录函数名（491 个，如 `kline.snapshot`），传 `indicator.get` 会报 CatalogError。一票多码用 `cli.indicator.metrics(sym, codes)`；多票指标截面用 `cli.screener.query(where=..., fields=codes)`（服务端索引一次查完，EC 不随标的数放大），少量多票也可用 `IndicatorAdapter.many(symbols, codes)`；勿逐票循环。
+**指标码不是批量 `name`**：`name` 必须是目录函数名（493 个，如 `kline.snapshot`），传 `indicator.get` 会报 CatalogError。一票多码用 `cli.indicator.metrics(sym, codes)`；多票指标截面用 `cli.screener.query(where=..., fields=codes)`（服务端索引一次查完，EC 不随标的数放大），少量多票也可用 `IndicatorAdapter.many(symbols, codes)`；勿逐票循环。
 
 ```python
 codes = [r["symbol"] for r in cli.stocks.list()]      # 全市场代码池（A 股 5,375 家）
@@ -13652,7 +13653,70 @@ cli.futures.receipts(month="202611")
 - 覆盖 SHFE/CZCE/GFEX 三所；DCE 反爬未采（上游如实排除）
 - 仓单量口径=交易所披露的注册仓单量（吨/张逐行），不是成交量/持仓量
 
-**相关接口**：`cli.futures.settle` · `cli.futures.inventory` · `cli.futures.inventory_latest`
+**相关接口**：`cli.futures.wsr` · `cli.futures.settle` · `cli.futures.inventory`
+
+#### `cli.futures.wsr` — 期货仓单日报（仓库级）
+
+期货仓单日报（仓库/厂库级逐仓行；2017-01 起全历史）。
+
+**适用场景**
+
+- 仓库/厂库级仓单明细（逐仓行）
+- 品种仓单变化 + 升贴水/品牌/等级现货属性
+- 有效预报（fore_vol）监控
+
+**边界**：按品种/交易所查仓库行（offset 翻页，单页 ≤500）；量列单位随行 unit（吨/张/桶，不做换算）；仓库行无自然全序、保持上游仓库名序；与品种级月快照 futures.receipts 是两个口径（逐日仓库级 vs 月末快照），长期并存。
+
+**输入参数**
+
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---|---|---|
+| `symbol` | string | 否 | `''` | 品种码（如 ``CU``/``ZN``）；空=不限 |
+| `date` | string | 否 | `''` | 交易日 ``YYYYMMDD`` 或 ``YYYY-MM-DD``；空=最新交易日 |
+| `limit` | integer | 否 | `200` | 单页行数上限（默认 200，最大 500；翻页用 offset） |
+| `exchange` | string | 否 | `''` | 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容别名）；空=全部 |
+| `offset` | integer | 否 | `0` | 跳过前 N 行（>=0）；达到 limit 时可能被截断，请翻页 |
+
+**输出字段**
+
+| 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
+|---|---|---|---|---|
+| `date` | string | — | — | 交易日 YYYYMMDD |
+| `symbol` | string | — | — | 品种码（如 CU/ZN） |
+| `fut_name` | string | — | — | 品种名称 |
+| `warehouse` | string | — | — | 仓库名称 |
+| `wh_id` | string | — | — | 仓库编号（上游未填则空） |
+| `pre_vol` | float | — | [0, 1e+07] | 昨日仓单量（单位随行 unit） |
+| `vol` | float | — | [0, 1e+07] | 今日仓单量（单位随行 unit） |
+| `vol_chg` | float | 张 | [-1e+07, 1e+07] | 增减量（今日-昨日） |
+| `area` | string | — | — | 地区 |
+| `year` | string | — | — | 年度 |
+| `grade` | string | — | — | 等级 |
+| `brand` | string | — | — | 品牌 |
+| `place` | string | — | — | 产地 |
+| `pd` | float | — | [-100000, 100000] | 升贴水（元，上游原值） |
+| `is_ct` | string | — | — | 是否折算仓单标记 |
+| `unit` | string | — | — | 单位（吨/张/桶等，随交易所与品种） |
+| `exchange` | string | — | — | 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX |
+| `fore_vol` | string | — | — | 有效预报 |
+
+**示例**
+
+```python
+cli.futures.wsr("CU", limit=10, exchange="SHFE")
+```
+
+**使用说明**
+
+- 覆盖 2017-01 起全历史（近 10 年受控回补 + 日更自动追加；上游更早年份稀疏期登记 BACKLOG）；四所有数据 SHFE/CZCE/DCE/GFEX，INE/CFFEX 上游恒空
+- 上游单次帽 1,000（单日全市场 ~1,366 行超帽）→ 采集按 offset 分页拉满；读面单页 500+offset 翻页
+- 现货属性列（wh_id/area/year/grade/brand/place/pd/is_ct/exchange/fore_vol）需请求显式 fields 才返回（Phase 0 探针实证历史日 100% 返值）
+- 量列（pre_vol/vol/vol_chg）单位随行 unit 列（吨/张/桶等，随交易所与品种惯例），不做换算；vol_chg 可负；pd 升贴水=元原值
+- 缺失值以 0.0 呈现（读面既定补偿——与 futures.holding 同款语义，见 LIMITS §6）
+- 成本：memo v1 按 (date, symbol, exchange) 过滤面缓存过滤后全量规范化行，翻页切片命中缓存；冷面按过滤面行数计（全市场单日全量规范化十万级 EC）
+- 仓库行不做排序（无自然全序，保持上游仓库名序；§查询路径禁大集合 SORTBY）
+
+**相关接口**：`cli.futures.receipts` · `cli.futures.settle` · `cli.futures.inventory`
 
 #### `cli.futures.settle` — 期货每日结算参数
 
@@ -13701,7 +13765,7 @@ cli.futures.settle(contract="CU")
 - settle 价格单位随合约（元/吨、元/桶等），不是统一元；跨品种比较前先看合约单位
 - 成本：先在原始行层按合约代码前缀过滤再规范化（全量约 8.2 万 EC，前缀过滤后通常数十行）
 
-**相关接口**：`cli.futures.receipts` · `cli.futures.inventory` · `cli.futures.inventory_latest`
+**相关接口**：`cli.futures.receipts` · `cli.futures.wsr` · `cli.futures.inventory`
 
 #### `cli.futures.inventory` — 期货品种库存日序列
 
@@ -13751,7 +13815,7 @@ cli.futures.inventory("RB", limit=30)
 - 上游历史仅约 15 个月（最早 2025-09-10）；覆盖不均：72 品种最新 2026-12-14，AP 最后 2026-05-29 且全 0，BB 2025-10-09（按上游如实返回最后有数据日）
 - ADDCHANGE=当日库存-前一交易日库存（实测 4,746 对连续行全等）；每品种首行 change 为 null（读面保持省略不补 0）
 
-**相关接口**：`cli.futures.receipts` · `cli.futures.settle` · `cli.futures.inventory_latest`
+**相关接口**：`cli.futures.receipts` · `cli.futures.wsr` · `cli.futures.settle`
 
 #### `cli.futures.inventory_latest` — 期货品种最新库存截面
 
@@ -13796,7 +13860,7 @@ cli.futures.inventory_latest()
 - 一次读取各品种最新档（79 档末行）并按 doc 版本指纹缓存；不扫描全量历史
 - 各品种最新日期可能不同（如 2026-12-15 实况：72 品种 2026-12-14，AP=2026-05-29、BB=2025-10-09、BZ/CS=2026-11-30、JD=2026-12-04、LG=2026-09-11、RR=2026-12-11）——对比前先看 date
 
-**相关接口**：`cli.futures.receipts` · `cli.futures.settle` · `cli.futures.inventory`
+**相关接口**：`cli.futures.receipts` · `cli.futures.wsr` · `cli.futures.settle`
 
 #### `cli.futures.inventory_varieties` — 期货库存品种目录
 
@@ -13837,7 +13901,7 @@ cli.futures.inventory_varieties()
 - 符号后缀与 futures.mapping / cli.futures 同口径（SHFE→.SHF、CZCE→.ZCE、GFEX→.GFE；非 .SHFE/.CZCE）
 - 中文名与平台期货品种命名一致；9 个小写上游码（bc/lc/lu/nr/pd/ps/pt/sc/si）在读面统一大写展示
 
-**相关接口**：`cli.futures.receipts` · `cli.futures.settle` · `cli.futures.inventory`
+**相关接口**：`cli.futures.receipts` · `cli.futures.wsr` · `cli.futures.settle`
 
 ### 持仓排名
 

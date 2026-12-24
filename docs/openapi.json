@@ -8469,6 +8469,159 @@
         }
       }
     },
+    "/futures/wsr": {
+      "post": {
+        "operationId": "futures_wsr",
+        "summary": "期货仓单日报（仓库/厂库级逐仓行；2017-01 起全历史）。",
+        "description": "数据源为期货仓单日报（四所有数据 SHFE/CZCE/DCE/GFEX，INE/CFFEX 上游、恒空），按交易日一档（单日全市场约 1,366 行、74 品种；历史自 2017-01、受控回补、日更自动追加）。``symbol``/``exchange`` 可组合过滤；行字段、18 列含现货属性（``brand``/``grade``/``pd`` 升贴水/``fore_vol`` 有效、预报等），量列单位随行 ``unit``（吨/张/桶等，不做换算）。、与品种级月快照 ``futures.receipts`` 是两个口径（逐日仓库级 vs 月末、快照），长期并存互不影响。排序合同：仓库行无自然全序，保持上游仓库名、序（不做排序）；``offset`` 翻页取全量（单页上限 500）。、:returns: DataFrame/行表 · date/symbol/fut_name/warehouse/wh_id/pre_vol/、vol/vol_chg/area/year/grade/brand/place/pd/is_ct/unit/exchange/、fore_vol（上游原值；缺失值呈现约定见 LIMITS §6；默认输出、``attrs['truncated']``/``attrs['offset']`` 指示翻页状态）、底层目录函数 `futures.wsr`。SDK 调用：`cli.futures.wsr(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "品种码（如 ``CU``/``ZN``）；空=不限"
+                  },
+                  "date": {
+                    "type": "string",
+                    "description": "交易日 ``YYYYMMDD`` 或 ``YYYY-MM-DD``；空=最新交易日"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "单页行数上限（默认 200，最大 500；翻页用 offset）"
+                  },
+                  "exchange": {
+                    "type": "string",
+                    "description": "交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容别名）；空=全部"
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "description": "跳过前 N 行（>=0）；达到 limit 时可能被截断，请翻页"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "仓单行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "交易日 YYYYMMDD"
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "description": "品种码（如 CU/ZN）"
+                      },
+                      "fut_name": {
+                        "type": "string",
+                        "description": "品种名称"
+                      },
+                      "warehouse": {
+                        "type": "string",
+                        "description": "仓库名称"
+                      },
+                      "wh_id": {
+                        "type": "string",
+                        "description": "仓库编号（上游未填则空）"
+                      },
+                      "pre_vol": {
+                        "type": "number",
+                        "description": "昨日仓单量（单位随行 unit）"
+                      },
+                      "vol": {
+                        "type": "number",
+                        "description": "今日仓单量（单位随行 unit）"
+                      },
+                      "vol_chg": {
+                        "type": "number",
+                        "description": "增减量（今日-昨日）"
+                      },
+                      "area": {
+                        "type": "string",
+                        "description": "地区"
+                      },
+                      "year": {
+                        "type": "string",
+                        "description": "年度"
+                      },
+                      "grade": {
+                        "type": "string",
+                        "description": "等级"
+                      },
+                      "brand": {
+                        "type": "string",
+                        "description": "品牌"
+                      },
+                      "place": {
+                        "type": "string",
+                        "description": "产地"
+                      },
+                      "pd": {
+                        "type": "number",
+                        "description": "升贴水（元，上游原值）"
+                      },
+                      "is_ct": {
+                        "type": "string",
+                        "description": "是否折算仓单标记"
+                      },
+                      "unit": {
+                        "type": "string",
+                        "description": "单位（吨/张/桶等，随交易所与品种）"
+                      },
+                      "exchange": {
+                        "type": "string",
+                        "description": "交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX"
+                      },
+                      "fore_vol": {
+                        "type": "string",
+                        "description": "有效预报"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "pre_vol": [
+              0,
+              10000000.0
+            ],
+            "vol": [
+              0,
+              10000000.0
+            ],
+            "vol_chg": [
+              -10000000.0,
+              10000000.0
+            ],
+            "pd": [
+              -100000.0,
+              100000.0
+            ]
+          }
+        }
+      }
+    },
     "/futures/settle": {
       "post": {
         "operationId": "futures_settle",

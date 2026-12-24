@@ -1153,6 +1153,21 @@ def _cost_chain_4(name: str, p: dict[str, Any], out: dict[str, Any], *,
                    note=f"过滤下推后按命中行规范化 ≈120 EC/行 × {_lim} 行；"
                         "单日全量 10,532 行 ≈121 万 EC（2026-11-24 实测）已避免；"
                         "单合约会员行实测最多 90")
+    elif name == "futures.wsr":
+        # 2026-12-24：过滤下推（symbol/exchange 在原始行层筛）+ memo v1 过滤面
+        # 缓存（翻页切片近零成本）。档位以 Phase 0 探针+holding 同构类比登记
+        # （CU 单品种 ~23 行/日、全市场 ~1,366 行/日），live probe 校准见
+        # ts-140 验收段（防坑 9：模型登记注明口径来源）。
+        _lim = min(int(p.get("limit") or 200), 500)
+        _sym = str(p.get("symbol") or "").strip()
+        if _sym:
+            out.update(ec_lo=200, ec_hi=4_000 + 120 * _lim, model="estimate",
+                       note=f"品种过滤面 ≈23 行/日（CU 实测），命中行规范化"
+                             f" ≈120 EC/行 × {_lim} 行；单品种仓库行实测最多 ~30")
+        else:
+            out.update(ec_lo=2_000, ec_hi=200_000, model="estimate",
+                       note="全市场单日 ~1,366 行（2026-12-23 探针）全量规范化"
+                            "十万级 EC；传 symbol 品种码或 exchange 可降 1-2 个量级")
     elif name == "futures.settle":
         _ct = str(p.get("contract") or "").strip()
         if _ct:

@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "71b7b1ab",
+ "upstream_rev": "7aecb1e5",
  "domains": {
   "bank": {
    "entry": "sys/bank/init.xs",
@@ -215,7 +215,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 520,
+ "function_count": 522,
  "functions": [
   {
    "name": "bank.board",
@@ -8921,6 +8921,45 @@
    "name": "futures.settle_dates",
    "cn": "结算参数可用交易日",
    "example": "futures.settle_dates()",
+   "returns": "ARR · 日期(YYYYMMDD 升序)",
+   "returns_shape": null,
+   "min_args": 0,
+   "params": []
+  },
+  {
+   "name": "futures.wsr",
+   "cn": "期货仓单日报（仓库级，按品种/交易所查仓库行，offset 翻页）",
+   "example": "futures.wsr(\"\", \"CU\", \"SHFE\", 20)",
+   "returns": "ARR · 仓单行(date/symbol/fut_name/warehouse/wh_id/pre_vol/vol/vol_chg/area/year/grade/brand/place/pd/is_ct/unit/exchange/fore_vol)",
+   "returns_shape": null,
+   "min_args": 0,
+   "params": [
+    {
+     "name": "date",
+     "type": "any"
+    },
+    {
+     "name": "symbol",
+     "type": "any"
+    },
+    {
+     "name": "limit",
+     "type": "any"
+    },
+    {
+     "name": "exchange",
+     "type": "any"
+    },
+    {
+     "name": "offset",
+     "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "futures.wsr_dates",
+   "cn": "仓单日报可用交易日",
+   "example": "futures.wsr_dates()",
    "returns": "ARR · 日期(YYYYMMDD 升序)",
    "returns_shape": null,
    "min_args": 0,

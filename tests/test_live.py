@@ -1718,6 +1718,24 @@ def test_futures_holding(cli):
     assert {"broker", "long_hld", "short_hld"} <= set(rows[0])
 
 
+def test_futures_wsr(cli):
+    """仓单日报（仓库级）：品种过滤生效、18 列齐全、上游仓库名序（不排序）。"""
+    dates = _call_or_xfail(lambda: cli.call("futures.wsr_dates"))
+    if not dates:
+        pytest.skip("无仓单日报档（采集器未跑）")
+    probe = _call_or_xfail(lambda: cli.futures.wsr(limit=1))
+    rows0 = probe.to_dict("records") if hasattr(probe, "to_dict") else list(probe)
+    if not rows0:
+        pytest.skip("最新交易日无仓单行")
+    symbol = str(rows0[0]["symbol"])
+    df = _call_or_xfail(lambda: cli.futures.wsr(symbol=symbol, limit=10))
+    rows = df.to_dict("records") if hasattr(df, "to_dict") else list(df)
+    assert rows, f"{symbol} 应有仓单行"
+    assert all(str(r["symbol"]) == symbol for r in rows)
+    assert {"warehouse", "vol", "unit", "exchange"} <= set(rows[0])
+    assert len(df.columns) == 18, f"仓单行应 18 列，实际 {len(df.columns)}"
+
+
 def test_futures_settle(cli):
     """每日结算参数：品种前缀过滤生效、合约升序、结算价为正。"""
     dates = _call_or_xfail(lambda: cli.call("futures.settle_dates"))

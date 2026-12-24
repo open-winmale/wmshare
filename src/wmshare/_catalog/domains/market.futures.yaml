@@ -225,6 +225,63 @@ functions:
       - 量=手/张（随交易所惯例，不做换算）；vol_chg 等增减可负；上游缺失值以 0.0 呈现（2026-11-24 NaN 打穿网关 JSON 的既定补偿——缺失与真 0 不可分，调用方自行甄别）
       - 成本：memo v4 按 (date, contract, exchange) 过滤面缓存过滤后全量行，翻页切片命中缓存；冷面实测（2026-12-23）：单合约 3 万-9 万 EC（历史日期首算）、exchange 全所约 55 万 EC（SHFE 单日）、全市场百万级（生产共享缓存命中后 ≈84 EC）
       - limit 单页上限 500（offset 翻页取全量）；给 contract 时服务端按 vol 降序（<100 行），exchange/全市场不做服务端排序（§查询路径禁大集合 SORTBY）
+  - name: futures.wsr
+    when_to_use:
+      - "仓库/厂库级仓单明细（逐仓行）"
+      - "品种仓单变化 + 升贴水/品牌/等级现货属性"
+      - "有效预报（fore_vol）监控"
+    boundary: "按品种/交易所查仓库行（offset 翻页，单页 ≤500）；量列单位随行 unit（吨/张/桶，不做换算）；仓库行无自然全序、保持上游仓库名序；与品种级月快照 futures.receipts 是两个口径（逐日仓库级 vs 月末快照），长期并存。"
+    cn: 期货仓单日报（仓库级，按品种/交易所查仓库行，offset 翻页）
+    kind: raw
+    layer: L0
+    params:
+      - {name: symbol, type: string, required: false, desc: 品种码（如 CU/ZN）；空=不限}
+      - {name: date, type: string, required: false, desc: 交易日 YYYYMMDD 或 YYYY-MM-DD（空=最新交易日）}
+      - {name: limit, type: int, required: false, desc: 单页行数上限（默认 200，最大 500）；翻页用 offset 勿调大 limit}
+      - {name: exchange, type: string, required: false, desc: "交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容 CFX/ZCE/SHF/GFE 别名）；空=全部"}
+      - {name: offset, type: int, required: false, desc: 跳过前 N 行（>=0）；结果达到 limit 时请翻页}
+    field_units: {vol_chg: 张}
+    ranges:
+      pre_vol: [0, 1.0e+7]
+      vol: [0, 1.0e+7]
+      vol_chg: [-1.0e+7, 1.0e+7]
+      pd: [-1.0e+5, 1.0e+5]
+    returns:
+      desc: ARR · 仓单行（保持上游仓库名序，不做排序）
+      shape:
+        kind: array
+        cn: 仓单行
+        items:
+          kind: object
+          cn: 仓单行
+          fields:
+            - {name: date, type: string, cn: 交易日 YYYYMMDD}
+            - {name: symbol, type: string, cn: 品种码（如 CU/ZN）}
+            - {name: fut_name, type: string, cn: 品种名称}
+            - {name: warehouse, type: string, cn: 仓库名称}
+            - {name: wh_id, type: string, cn: 仓库编号（上游未填则空）}
+            - {name: pre_vol, type: float64, cn: 昨日仓单量（单位随行 unit）}
+            - {name: vol, type: float64, cn: 今日仓单量（单位随行 unit）}
+            - {name: vol_chg, type: float64, cn: 增减量（今日-昨日）}
+            - {name: area, type: string, cn: 地区}
+            - {name: year, type: string, cn: 年度}
+            - {name: grade, type: string, cn: 等级}
+            - {name: brand, type: string, cn: 品牌}
+            - {name: place, type: string, cn: 产地}
+            - {name: pd, type: float64, cn: 升贴水（元，上游原值）}
+            - {name: is_ct, type: string, cn: 是否折算仓单标记}
+            - {name: unit, type: string, cn: 单位（吨/张/桶等，随交易所与品种）}
+            - {name: exchange, type: string, cn: 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX}
+            - {name: fore_vol, type: string, cn: 有效预报}
+    example: 'futures.wsr("CU", "", 20, "SHFE")'
+    notes:
+      - 覆盖 2017-01 起全历史（近 10 年受控回补 + 日更自动追加；上游更早年份稀疏期登记 BACKLOG）；四所有数据 SHFE/CZCE/DCE/GFEX，INE/CFFEX 上游恒空
+      - 上游单次帽 1,000（单日全市场 ~1,366 行超帽）→ 采集按 offset 分页拉满；读面单页 500+offset 翻页
+      - 现货属性列（wh_id/area/year/grade/brand/place/pd/is_ct/exchange/fore_vol）需请求显式 fields 才返回（Phase 0 探针实证历史日 100% 返值）
+      - 量列（pre_vol/vol/vol_chg）单位随行 unit 列（吨/张/桶等，随交易所与品种惯例），不做换算；vol_chg 可负；pd 升贴水=元原值
+      - 缺失值以 0.0 呈现（读面既定补偿——与 futures.holding 同款语义，见 LIMITS §6）
+      - 成本：memo v1 按 (date, symbol, exchange) 过滤面缓存过滤后全量规范化行，翻页切片命中缓存；冷面按过滤面行数计（全市场单日全量规范化十万级 EC）
+      - 仓库行不做排序（无自然全序，保持上游仓库名序；§查询路径禁大集合 SORTBY）
   - name: futures.settle
     when_to_use:
       - "合约结算价/手续费/保证金率"
@@ -497,6 +554,7 @@ functions:
       - "纯 V2 物理读面（datastore.mkt_futures_daily，ts=交易日 00:00 CST+5、period.sampling_type=5）；不是主力连续（主力连续走 futures.bars / futures.query_bars）。"
       - "无 contract_code 过滤的 begin/end 区间最多 31 自然日（约 20 交易日，成本护栏）；单日截面请用 trade_date。"
   - {name: futures.holding_dates, cn: 持仓排名可用交易日, kind: raw, layer: L1, internal: true}
+  - {name: futures.wsr_dates, cn: 仓单日报可用交易日, kind: raw, layer: L1, internal: true}
   - {name: futures.settle_dates, cn: 结算参数可用交易日, kind: raw, layer: L1, internal: true}
   # ---- L1：格式化 ----
   - {name: futures.fmt_maps, cn: 映射行规范化, kind: raw, layer: L1, internal: true}

@@ -558,7 +558,7 @@ def load_replay_examples_ext() -> dict[str, Any]:
             "estimates.query_forecast", "estimates.query_forecast_detail",
             "estimates.query_rating", "estimates.query_reports", "filings.list",
             "forecast.disclosure_history", "forecast.yjkb", "forecast.yjyg",
-            "futures.bars", "futures.holding", "futures.receipts", "gold.bars",
+            "futures.bars", "futures.holding", "futures.receipts", "futures.wsr", "gold.bars",
             "gold.query_bars", "gold.symbols", "holdertrade.by_symbol",
             "intl.filing_forms", "intl.query_profit_forecast", "limitlist.by_date",
             "option.contracts", "pdf_doc.search", "segments.history",

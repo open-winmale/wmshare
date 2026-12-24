@@ -53,6 +53,10 @@ METHOD_EXAMPLE_VALUES = {
     # ts-139：exchange/offset 扩列后示例带 exchange 演示（CU 本属 SHFE，一致）
     ("futures", "holding"): {"_skip": ("date",), "contract": '"CU"',
                              "exchange": '"SHFE"', "limit": "10"},
+    # ts-140：仓单日报仓库行——超集形态（全部 18 列任意过滤面都在），CU+SHFE 一致；
+    # symbol 走 _symbol 三级优先通道（普通 values 键对 symbol 参数无效）
+    ("futures", "wsr"): {"_skip": ("date",), "_symbol": '"CU"',
+                         "exchange": '"SHFE"', "limit": "10"},
     ("futures", "settle"): {"_skip": ("date",), "contract": '"CU"'},
     # 4.39.0 期货库存：symbol 收品种码 RB（非 A 股 600519）；示例取最近 30 行窗口
     ("futures", "inventory"): {"_symbol": '"RB"', "limit": "30",

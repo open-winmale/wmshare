@@ -1723,6 +1723,30 @@ class FuturesNS(_Ns):
             kw["offset"] = offset
         return _out(self._client.call("futures.holding", **kw, _raw=_raw), _raw, surface="futures.holding")
 
+    def wsr(self, symbol: str | None = None, date: str | None = None, limit: int | None = None, exchange: str | None = None, offset: int | None = None, _raw: bool = False) -> Any:
+        """期货仓单日报（仓库级，按品种/交易所查仓库行，offset 翻页）
+
+:param symbol: 品种码（如 CU/ZN）；空=不限
+:param date: 交易日 YYYYMMDD 或 YYYY-MM-DD（空=最新交易日）
+:param limit: 单页行数上限（默认 200，最大 500）；翻页用 offset 勿调大 limit
+:param exchange: 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容 CFX/ZCE/SHF/GFE 别名）；空=全部
+:param offset: 跳过前 N 行（>=0）；结果达到 limit 时请翻页
+
+:returns: ARR · 仓单行（保持上游仓库名序，不做排序）
+        """
+        kw: dict[str, Any] = {}
+        if symbol is not None:
+            kw["symbol"] = symbol
+        if date is not None:
+            kw["date"] = date
+        if limit is not None:
+            kw["limit"] = limit
+        if exchange is not None:
+            kw["exchange"] = exchange
+        if offset is not None:
+            kw["offset"] = offset
+        return _out(self._client.call("futures.wsr", **kw, _raw=_raw), _raw, surface="futures.wsr")
+
     def settle(self, date: str | None = None, contract: str | None = None, _raw: bool = False) -> Any:
         """期货每日结算参数
 

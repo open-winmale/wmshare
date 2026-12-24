@@ -87,7 +87,7 @@ ValuationAction = Literal[
 ]
 ValuationMetric = Literal["pe", "pb", "ps", "pr"]
 ToplistAction = Literal["by_date", "by_symbol"]
-FuturesAction = Literal["get", "mapping", "snapshot", "bars", "receipts", "holding", "settle",
+FuturesAction = Literal["get", "mapping", "snapshot", "bars", "receipts", "holding", "wsr", "settle",
                         "inventory", "inventory_latest", "inventory_varieties", "contracts",
                         "daily"]
 PdfAction = Literal["search", "read_markdown", "status"]
