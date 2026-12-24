@@ -2554,7 +2554,7 @@ class ScreenerApi(_Api):
 
     def query(self, where: str, order: str | None = None, desc: bool = True,
               limit: int = 50, offset: int = 0, fields: list[str] | None = None,
-              idx: str | None = None) -> Any:
+              idx: str | None = None, normalize_last: bool = True) -> Any:
         """全市场条件选股：一条表达式扫最新索引，返回命中总数与前 N 行。
 
         ``where`` 是 XS 布尔表达式（与/或用 ``&&`` / ``||``、非用 ``!``；成员判断用
@@ -2562,6 +2562,11 @@ class ScreenerApi(_Api):
         0.03 = 3%），服务端索引引擎一次查完，**不是**逐票 eval、也不需要先
         拉全市场再本地过滤。返回统一信封，数据在 ``data`` 内——``data.count`` 是
         全市场真实命中数，与 ``limit`` 无关（防把 topN 当全市场）。
+
+        默认会将 ``where / order / fields`` 里未带 ``_LAST`` 的指标码归一为
+        查询索引实际已物化的 ``*_LAST`` 快照码（如 ``$ROE_5Y_MIN`` →
+        ``$ROE_5Y_MIN_LAST``）；仅当该索引确已物化对应 ``_LAST`` 列时才改写，
+        未物化的码保持原样。传 ``normalize_last=False`` 可关闭此归一。
 
         :param where: 条件表达式，$码须在指标目录内，如 "$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15"
         :param order: 排序指标码（单个 $码）；不传则按索引顺序
@@ -2572,6 +2577,8 @@ class ScreenerApi(_Api):
         :param idx: 高级选项，**通常不要传**（同宽度接口：idx 是引擎内部
             cache_key 形如 idx_1_xxx，勿写 aStock/cnall/index.hs300）；
             缺省 = 当前市场最新查询索引
+        :param normalize_last: 是否把未带 ``_LAST`` 且已物化的指标码归一到
+            ``*_LAST``（默认 True；传 False 关闭）
 
         返回统一信封：``data.count`` 是全市场真实命中数（与 limit 无关，防把 topN
         当全市场）、``data.rows`` 为 DataFrame（列=symbol/name+$码原文）。
@@ -2621,9 +2628,38 @@ class ScreenerApi(_Api):
             self._check_codes([order_code])
         extra = [self._metric_code(c, what="fields") for c in (fields or [])]
         self._check_codes(extra)
+        idx_key = _check_idx(idx)  # None = 不传/空串，走服务端 LatestIndexKey
+        if normalize_last:
+            # 只对「指标目录里有 _LAST 同名码」的裸码做候选，再按索引 field_exprs
+            # 确认是否已物化；未物化的指标不猜、不改写（保持原始报错/行为）。
+            all_codes = [*codes, *([order_code] if order_code else []), *extra]
+            candidates = {
+                c: f"{c}_LAST"
+                for c in dict.fromkeys(all_codes)
+                if not c.endswith("_LAST")
+                and self._c.catalog.metric(f"{c}_LAST") is not None
+            }
+            if candidates:
+                index_fields = self._c._query_index_field_exprs(idx_key)
+                # 元数据可读时只归一索引确已物化的列；旧引擎/显式 idx 取不到
+                # field_exprs 时退化为目录同名 *_LAST 兜底，避免空等一次预检白跑。
+                mapping = {
+                    c: twin for c, twin in candidates.items()
+                    if index_fields is None or twin in index_fields
+                }
+                if mapping:
+                    text = _METRIC_CODE.sub(
+                        lambda m: mapping.get(m.group(0), m.group(0)), text)
+                    if order_code is not None:
+                        order_code = mapping.get(order_code, order_code)
+                    extra = [mapping.get(c, c) for c in extra]
+                    codes = list(dict.fromkeys(_METRIC_CODE.findall(text)))
+                    self._check_codes(codes)
+                    if order_code is not None:
+                        self._check_codes([order_code])
+                    self._check_codes(extra)
         projected = extra if extra else ([order_code] if order_code else []) + codes
         labels = list(dict.fromkeys(["$SYMBOL", "$NAME", *projected]))
-        idx_key = _check_idx(idx)  # None = 不传/空串，走服务端 LatestIndexKey
         key = "LatestIndexKey()" if idx_key is None else f'"{idx_key}"'
         cond = json.dumps(text, ensure_ascii=False)
         # 不再显式 INDEX_FIELD_LOAD：INDEX_QUERY_SPEC 对 where/order/fields 引用到的字段
@@ -9974,7 +10010,7 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "按指标组合筛票（免逐票 eval）",
             "把索引命中数当全市场统计",
         ],
-        "boundary": ("表达式只接受查询索引已物化的 $码（见指标目录）；data.count 是全市场真实命中数（与 limit 无关，防把 topN 当全市场）；信封 as_of=serving 报价日（缺省索引；显式 idx 留空）；逐票复杂计算不走本接口（indicator 批量后本地筛）。"),
+        "boundary": ("表达式只接受查询索引已物化的 $码（见指标目录）；未带 _LAST 的指标码默认自动归一到已物化的 *_LAST（normalize_last=False 可关闭）；data.count 是全市场真实命中数（与 limit 无关，防把 topN 当全市场）；信封 as_of=serving 报价日（缺省索引；显式 idx 留空）；逐票复杂计算不走本接口（indicator 批量后本地筛）。"),
         # 2026-12-17 字段契约（信封 4 键，data.rows 行键随 where 里的 $码变化）
         "returns_shape": [
             {"name": "ok", "type": "bool", "cn": "是否命中索引"},

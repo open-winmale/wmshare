@@ -77,6 +77,8 @@ def parser() -> argparse.ArgumentParser:
     sp.add_argument("--limit", type=int, default=50)
     sp.add_argument("--offset", type=int, default=0)
     sp.add_argument("--fields", default=None, help="额外列（逗号分隔 $码）")
+    sp.add_argument("--no-normalize-last", action="store_true",
+                    help="关闭未带 _LAST 的已物化指标码自动归一到 *_LAST")
     sp.add_argument("--asc", action="store_true", help="升序（默认降序）")
     sp.add_argument("--out", default=None, help="落盘路径（.md/.csv/.xlsx）")
 
@@ -196,7 +198,8 @@ def _cmd_screen(cli: Any, args: argparse.Namespace) -> int:
         print("[wmshare] 警告：当前是免注册访问，试用额度由全体免注册用户共享；fields 重列"
               "首跑消耗很大，可能一次用完可用额度（介意请注册免费账号后重跑）", file=sys.stderr)
     res = cli.screener.query(args.where, order=args.order, desc=not args.asc,
-                             limit=args.limit, offset=args.offset, fields=fields)
+                             limit=args.limit, offset=args.offset, fields=fields,
+                             normalize_last=not args.no_normalize_last)
     data = _unwrap(res) or {}
     rows = _rows(data.get("rows")) if isinstance(data, dict) else _rows(res)
     count = data.get("count") if isinstance(data, dict) else None

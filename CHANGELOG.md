@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.55.0] - 2026-12-24
+
+### Added
+
+- **`cli.screener.query(..., normalize_last=True)` 默认归一已物化指标码**：SDK 入口会先解析
+  `where / order / fields` 中的 `$码`，对未带 `_LAST` 且指标目录存在同名 `_LAST` 的码，
+  按查询索引 `INDEX_INFO(idx).field_exprs` 确认已物化后自动改写为 `*_LAST` 快照码
+  （如 `$ROE_5Y_MIN` → `$ROE_5Y_MIN_LAST`、`$PE_TTM` → `$PE_TTM_LAST`）；未物化指标保持
+  原样，不会把全市场逐票历史计算静默送进索引查询。传 `normalize_last=False` 可关闭归一；
+  CLI 为 `wmshare screen --no-normalize-last`，MCP `wmshare_screen` / `tools.screen`
+  同步新增 `normalize_last` 参数（默认开启）。查询索引 `field_exprs` 在客户端按市场+索引
+  缓存 300 秒；元数据不可读时按指标目录同名 `_LAST` 兜底。
+
 ## [4.54.0] - 2026-12-24
 
 ### Changed

@@ -601,6 +601,9 @@ class Client:
         self.last_ec_cost: int | None = None  # 最近一次成功 eval 的 EC 消耗
         # 最近一次因「函数只覆盖某市场」而返回空结果时的说明（成功返回 None）。
         self.last_market_note: dict[str, Any] | None = None
+        # queried index field_exprs cache: (market, idx or "") -> (ts, frozenset)
+        # Used by screener.query to normalize bare metric codes to materialized *_LAST.
+        self._index_field_exprs_cache: dict[tuple[str, str], tuple[float, frozenset[str]]] = {}
         self._validate = validate  # False=关闭单位量级/不变量校验（换算仍执行）
         if not validate:
             # 构造期只提示一次：这是全局开关，调用期反复告警会淹没日志。
@@ -1168,6 +1171,33 @@ class Client:
         doc = self.eval(xs, **kw)
         data = doc.get("data") or {}
         return data.get("result")
+
+    def _query_index_field_exprs(self, idx: str | None, *, ttl: float = 300.0) -> frozenset[str] | None:
+        """查询索引已物化列表达式集合（screener.query 裸码归一用）。
+
+        以 ``INDEX_INFO(LatestIndexKey()|idx).field_exprs`` 为准，按
+        ``(market, idx)`` 缓存 ``ttl`` 秒；取不到元数据（旧引擎/显式 idx 不可读）
+        返回 ``None``，由调用方决定兜底策略，不阻断原查询。
+        """
+        key = (str(self.market or "cn").lower(), idx or "")
+        now = time.time()
+        cached = self._index_field_exprs_cache.get(key)
+        if cached is not None and now - cached[0] < ttl:
+            return cached[1]
+        idx_expr = "LatestIndexKey()" if not idx else json.dumps(idx, ensure_ascii=False)
+        lines = [f"idx := {idx_expr}", "return INDEX_INFO(idx)"]
+        try:
+            info = self.eval_result(lines)
+        except WmshareError:
+            return None
+        raw = info.get("field_exprs") if isinstance(info, dict) else None
+        if not isinstance(raw, list):
+            return None
+        fields = frozenset(
+            str(item).strip() for item in raw if isinstance(item, str) and item.strip())
+        if fields:
+            self._index_field_exprs_cache[key] = (now, fields)
+        return fields
 
     # ---- 目录驱动的调用门面 ----
     def _resolve_symbol(self, symbol: str, *, market: str | None = None,

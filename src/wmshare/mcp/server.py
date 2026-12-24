@@ -318,6 +318,7 @@ def build_server(
         limit: LimitArg = 20,
         desc: Annotated[bool, Field(description="top_movers / query 的 order 是否降序")] = True,
         where: Annotated[str | None, Field(description="action=query 的条件表达式（$码 用 && / || / !，比率=小数）")] = None,
+        normalize_last: Annotated[bool, Field(description="action=query 时是否把未带 _LAST 的已物化指标码自动归一到 *_LAST（默认开启）")] = True,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = 100,
     ) -> dict[str, Any]:
@@ -328,7 +329,8 @@ def build_server(
         action='boolean', symbol='600519', test='above_ma20'（单票筛选）。"""
         return tools.screen(rt, action, symbol=symbol, test=test, params=params,
                             idx=idx, industry=industry, limit=limit, desc=desc,
-                            where=where, output=output, max_rows=max_rows)
+                            where=where, output=output, max_rows=max_rows,
+                            normalize_last=normalize_last)
 
     @mcp.tool()
     @protocol

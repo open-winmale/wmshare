@@ -2507,7 +2507,8 @@ class ReplayClient:
 
     def _screen_query(self, where: str, order: str | None = None, desc: bool = True,
                       limit: int = 50, offset: int = 0,
-                      fields: list[str] | None = None, idx: str | None = None) -> Any:
+                      fields: list[str] | None = None, idx: str | None = None,
+                      normalize_last: bool = True) -> Any:
         """全市场查询只回放实拍过的表达式组合（README 三年股息率示例）。
 
         罐头 = api_pack_samples 实拍信封（where/order/desc/limit 与文档块一致）；

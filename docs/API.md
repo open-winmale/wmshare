@@ -5407,7 +5407,7 @@ cli.screener.screen_volume_spike("600519", min_ratio=1.5)
 - 按指标组合筛票（免逐票 eval）
 - 把索引命中数当全市场统计
 
-**边界**：表达式只接受查询索引已物化的 $码（见指标目录）；data.count 是全市场真实命中数（与 limit 无关，防把 topN 当全市场）；信封 as_of=serving 报价日（缺省索引；显式 idx 留空）；逐票复杂计算不走本接口（indicator 批量后本地筛）。
+**边界**：表达式只接受查询索引已物化的 $码（见指标目录）；未带 _LAST 的指标码默认自动归一到已物化的 *_LAST（normalize_last=False 可关闭）；data.count 是全市场真实命中数（与 limit 无关，防把 topN 当全市场）；信封 as_of=serving 报价日（缺省索引；显式 idx 留空）；逐票复杂计算不走本接口（indicator 批量后本地筛）。
 
 **输入参数**
 
@@ -5420,6 +5420,7 @@ cli.screener.screen_volume_spike("600519", min_ratio=1.5)
 | `offset` | integer | 否 | `0` | 跳过前 N 条（配合 order 分页） |
 | `fields` | array | 否 | `None` | 额外返回列（$码 列表）；传了就用它替代默认列集合 |
 | `idx` | string | 否 | `None` | 高级选项，**通常不要传**（同宽度接口：idx 是引擎内部cache_key 形如 idx_1_xxx，勿写 aStock/cnall/index.hs300）；缺省 = 当前市场最新查询索引 |
+| `normalize_last` | boolean | 否 | `True` | 是否把未带 ``_LAST`` 且已物化的指标码归一到``*_LAST``（默认 True；传 False 关闭） |
 
 **输出字段**
 
@@ -11938,7 +11939,7 @@ cli.option.chain(underlying="510050.SH", limit=20)
 **示例**
 
 ```python
-cli.option.bars(contract="10004567.SH", limit=20, begin="2026-01-01", end="2026-03-31")
+cli.option.bars(contract="10004567.SH", limit=20)
 ```
 
 **使用说明**

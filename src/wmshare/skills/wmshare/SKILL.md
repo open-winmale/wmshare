@@ -110,7 +110,7 @@ cat.symbols_search("锦波生物")                            # 代码/名称/�
 | 当日 1 分钟分时 | `cli.kline.min1("600519")`（有损合成采样，非逐笔） |
 | 历史分钟分时（seal 档，三市场） | `cli.kline.min_bars("600519", day="2026-12-01")`（单票单日；2026-12-08 起 seal 档带采样 OHLC，最近 5 日可回补 OHLC；量额累计；`day` 缺省=最新已 seal 交易日；hk 5 位补零 / us ticker 同入口；滚动保留近期交易日） |
 | 今日涨停了吗 / 全市场涨停梯队 | 单票 `cli.screener.screen_limit_up("600519")`；**全市场涨停梯队 `cli.board.limit_pool()`**（一发全市场，勿逐票循环 screen_limit_up） |
-| **全市场按指标条件选股（股息/ROE/PE 任意组合）** | `cli.screener.query("$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15 && !$IS_ST", order="$BONUS_RATE_3Y_AVG_LAST")`——服务端索引一次查完，返回 `{"count": 全市场命中数, "rows": 前 N 行}`；**不要先批量取数再本地过滤**（`count` 才是真命中数，`len(rows)` 不是） |
+| **全市场按指标条件选股（股息/ROE/PE 任意组合）** | `cli.screener.query("$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15 && !$IS_ST", order="$BONUS_RATE_3Y_AVG_LAST")`——服务端索引一次查完，返回 `{"count": 全市场命中数, "rows": 前 N 行}`；**不要先批量取数再本地过滤**（`count` 才是真命中数，`len(rows)` 不是）。未带 `_LAST` 的指标码默认自动归一到已物化 `*_LAST` 快照码（如 `$ROE_5Y_MIN` → `$ROE_5Y_MIN_LAST`）；需要原始码时传 `normalize_last=False` |
 | 给一只票跑买卖点回测 | `cli.backtest.run("600519", fast=5, slow=20)`（均线金叉/死叉）或 `cli.backtest.run("600519", rule="pe", buy=20, sell=40)`（估值阈值；估值序列 ≤3 年）——返回 `trades`（每笔买/卖，卖出带 pnl/ret/hold_days）+ `summary` + `equity`；取全历史需 `Client(max_limit=None)`；**`cli.backtest.run` 会取数、EC 按请求行数**，纯内核 `wmshare.backtest.run_backtest(bars, signals)` 不联网 |
 | 全市场今天涨跌如何 | `cli.screener.index_breadth_summary()` |
 | 涨幅榜 / 跌幅榜 | `cli.screener.index_top_movers(limit=20)`（`desc=False` 跌幅） |

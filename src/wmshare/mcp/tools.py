@@ -442,6 +442,7 @@ def screen(
     where: str | None = None,
     output: str = "sample",
     max_rows: int = 100,
+    normalize_last: bool = True,
 ) -> dict[str, Any]:
     """Expose screener facts without turning Agent output into local loops."""
     if not 1 <= int(limit) <= 100:
@@ -475,11 +476,14 @@ def screen(
     elif action == "query":
         if not where:
             raise ValueError("action=query 需要 where（如 \"$ROE_TTM_LAST > 0.15\"）")
-        data = cli.screener.query(
-            where, order=p.get("order"), desc=bool(p.get("desc", desc)),
+        query_kwargs = dict(
+            order=p.get("order"), desc=bool(p.get("desc", desc)),
             limit=int(limit), offset=int(p.get("offset") or 0),
             fields=p.get("fields"), idx=idx,
         )
+        if not normalize_last:
+            query_kwargs["normalize_last"] = False
+        data = cli.screener.query(where, **query_kwargs)
     elif action == "industries":
         data = cli.stocks.industries()
     elif action == "industry_members":

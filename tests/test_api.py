@@ -670,6 +670,105 @@ def test_screener_query_fields_and_count_only(cli):
     assert xs[-1] == 'return {"count": LEN(ids), "rows": [], "as_of": as_of}'
 
 
+class IndexInfoSession(FakeSession):
+    """eval 按脚本返回：INDEX_INFO 预检返回 field_exprs，查询返回 eval_result。"""
+
+    def __init__(self, fields):
+        super().__init__()
+        self.fields = list(fields)
+
+    def post(self, url, json=None, data=None, headers=None, timeout=None):
+        if url.endswith("/xs/eval"):
+            self.calls.append({"url": url, "json": json})
+            lines = (json or {}).get("xs_lines") or []
+            if any(ln.strip().startswith("return INDEX_INFO(idx)") for ln in lines):
+                result = {"field_exprs": list(self.fields)}
+            else:
+                result = self.eval_result
+
+            class R:
+                status_code = 200
+                text = "{}"
+                _result = result
+
+                def raise_for_status(self):
+                    pass
+
+                def json(self):
+                    import copy
+                    return {"success": True,
+                            "data": {"result": copy.deepcopy(self._result)}}
+            return R()
+        return super().post(url, json=json, data=data,
+                            headers=headers, timeout=timeout)
+
+
+def test_screener_query_normalizes_bare_codes_to_materialized_last(cli):
+    """裸指标码默认按 INDEX_INFO.field_exprs 归一到已物化 *_LAST；缓存后不重复预检。"""
+    pd = pytest.importorskip("pandas")
+    session = IndexInfoSession([
+        "$ROE_5Y_MIN_LAST", "$ROIC_5Y_MIN_LAST", "$PE_TTM_LAST", "$IS_ST",
+    ])
+    cli.session = session
+    cli.session.eval_result = {
+        "count": 2,
+        "rows": [["600519", "贵州茅台", 15.0, 12.0, 0.21]],
+    }
+    res = cli.screener.query(
+        "$ROE_5Y_MIN > 0.15 && $FCF_TTM > 0 && $PE_TTM < 20 && !$IS_ST",
+        order="$ROE_5Y_MIN", limit=5,
+        fields=["$ROIC_5Y_MIN", "$PE_TTM", "$FCF_TTM"],
+    )
+    evals = [x for x in session.calls if x["url"].endswith("/xs/eval")]
+    assert len(evals) == 2  # 1 次 INDEX_INFO 预检 + 1 次查询
+    assert evals[0]["json"]["xs_lines"] == [
+        "idx := LatestIndexKey()", "return INDEX_INFO(idx)"]
+    xs = last_xs(cli)
+    q = next(ln for ln in xs if "INDEX_QUERY_SPEC" in ln)
+    assert ('"where": "$ROE_5Y_MIN_LAST > 0.15 && $FCF_TTM > 0 && '
+            '$PE_TTM_LAST < 20 && !$IS_ST"') in q
+    assert '"order": "$ROE_5Y_MIN_LAST"' in q
+    assert ('"fields": ["$SYMBOL", "$NAME", "$ROIC_5Y_MIN_LAST", '
+            '"$PE_TTM_LAST", "$FCF_TTM"]') in q
+    rows = res["data"]["rows"]
+    assert isinstance(rows, pd.DataFrame)
+    assert rows.iloc[0].to_dict() == {
+        "symbol": "600519", "name": "贵州茅台",
+        "$ROIC_5Y_MIN_LAST": 15.0, "$PE_TTM_LAST": 12.0, "$FCF_TTM": 0.21,
+    }
+
+    # 同一客户端再查：命中 field_exprs 缓存，不再发 INDEX_INFO 预检。
+    cli.session.eval_result = {"count": 1, "rows": []}
+    cli.screener.query("$ROE_5Y_MIN > 0.1", limit=0)
+    assert len([x for x in session.calls if x["url"].endswith("/xs/eval")]) == 3
+    xs2 = last_xs(cli)
+    assert '"where": "$ROE_5Y_MIN_LAST > 0.1"' in next(
+        ln for ln in xs2 if "INDEX_QUERY_SPEC" in ln)
+
+
+def test_screener_query_normalize_last_false_and_unmaterialized(cli):
+    """normalize_last=False 关闭归一；索引未物化 *_LAST 时也不改写并跳过预检外结果。"""
+    pytest.importorskip("pandas")
+
+    # 关闭归一：不预检，原码原样进入查询与返回列。
+    cli.session = IndexInfoSession(["$ROE_5Y_MIN_LAST"])
+    cli.session.eval_result = {"count": 1, "rows": [["600519", "贵州茅台", 0.2]]}
+    res = cli.screener.query("$ROE_5Y_MIN > 0.15", limit=5, normalize_last=False)
+    assert len([x for x in cli.session.calls if x["url"].endswith("/xs/eval")]) == 1
+    q = next(ln for ln in last_xs(cli) if "INDEX_QUERY_SPEC" in ln)
+    assert '"where": "$ROE_5Y_MIN > 0.15"' in q and "$ROE_5Y_MIN_LAST" not in q
+    assert list(res["data"]["rows"].columns) == ["symbol", "name", "$ROE_5Y_MIN"]
+
+    # 索引没有物化 $_LAST：预检后保持原码，不伪造映射。
+    cli2 = Client(base_url="https://t.example", client_id="i", client_secret="s",
+                  catalog=load(), session=IndexInfoSession(["$IS_ST"]))
+    cli2.session.eval_result = {"count": 1, "rows": [["600519", "贵州茅台", 0.2]]}
+    cli2.screener.query("$ROE_5Y_MIN > 0.15", limit=5)
+    assert len([x for x in cli2.session.calls if x["url"].endswith("/xs/eval")]) == 2
+    q2 = next(ln for ln in last_xs(cli2) if "INDEX_QUERY_SPEC" in ln)
+    assert '"where": "$ROE_5Y_MIN > 0.15"' in q2 and "$ROE_5Y_MIN_LAST" not in q2
+
+
 def test_screener_query_validates(cli):
     """where/order/fields 的指标码走目录白名单；Python 式布尔词直接报 XS 语法。"""
     from wmshare import CatalogError, UsageError

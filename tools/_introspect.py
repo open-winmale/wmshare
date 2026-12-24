@@ -98,7 +98,8 @@ METHOD_EXAMPLE_VALUES = {
     ("limitlist", "by_symbol"): {"_symbol": '"000066"', "limit": "10"},
     # 期权：标的必须带后缀；date 留空走最新交易日（防固定过期日返空）；bars 用 ETF 期权合约码（8 位数字 .SH）
     ("option", "contracts"): {"underlying": '"510050.SH"', "_skip": ("date",)},
-    ("option", "bars"): {"contract": '"10004567.SH"', "limit": "20"},
+    ("option", "bars"): {"contract": '"10004567.SH"', "limit": "20",
+                         "_skip": ("begin", "end")},
     ("option", "chain"): {"underlying": '"510050.SH"', "_skip": ("date",), "limit": "20"},
     # 经营分部：茅台无 products 维，用美的 000333（与域 yaml 示例同源）
     ("segments", "products"): {"_symbol": '"000333"', "limit": "10"},
