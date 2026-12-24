@@ -286,6 +286,30 @@ def _require_cn_market(client: Any, what: str, *, alt: str = "") -> None:
         f"{what} 仅支持 A 股（当前 Client market={mk!r}）{hint}", code="market")
 
 
+# 板块资金流三源白名单（单一事实源 = 目录 market.board.yaml options；与
+# script sys/board/const.xs board.coll、MCP tools.py board 分支三处对齐）。
+BOARD_MF_SRCS = ("ths_concept", "ths_industry", "dc")
+
+
+def _require_board_src(src: Any, what: str) -> str:
+    """板块资金流 ``src`` 枚举守卫：非法值响亮拒绝，不出网烧 EC。
+
+    脚本侧对未知 src 返回空数组（sys/board/const.xs「不猜默认」），静默空表
+    让调用方无法区分「真的没数据」与「参数写错被吞」（2026-12-24 实证：
+    src="行业"/"concept" 得空表）。与 ``board.highlow`` indicator、
+    ``segments.history`` dimension 的既有守卫同款；文案给三源语义对照，
+    让「想要行业/概念」的调用方一步改对。
+    """
+    s = str(src or "").strip()
+    if s in BOARD_MF_SRCS:
+        return s
+    raise UsageError(
+        f"{what}: src 只支持 ths_concept（ths 概念板块榜）/ ths_industry"
+        f"（ths 行业板块榜）/ dc（概念+行业全量），收到 {src!r}——"
+        "中文/别名不识别，行业榜用 ths_industry、概念榜用 ths_concept",
+        code="params") from None
+
+
 # 序列方向标准化单一事实源在 wmshare.contract（friendly 与生成层共享）；此处
 # 保留既有调用名 `_sort_rows_by_date` 作别名导入（见模块头 import）。
 
@@ -6872,7 +6896,8 @@ class BoardApi(_Api):
         板块资金流向历史（ths 概念/行业 + dc 概念·行业口径），板块轮动与资金
         集中度分析；最新一日快照用 ``moneyflow_last()``。
 
-        :param src: ths_concept / ths_industry / dc
+        :param src: ths_concept / ths_industry / dc（非法值抛
+            UsageError(code="params")，合法值见目录 options）
         :param trade_date: 交易日 YYYY-MM-DD（或 YYYYMMDD）
         :param limit: 返回前 N 个板块，默认 100
         :returns: DataFrame/行表 · date/code/name/source/net_amount/net_buy/
@@ -6880,6 +6905,7 @@ class BoardApi(_Api):
             index_close/content_type/rank/buy_elg/buy_lg/buy_md/buy_sm
             （缺字段为空；ths 无四档单量、dc 无买卖总额）
         """
+        src = _require_board_src(src, "board.moneyflow")
         return _out(self._c.call("board.moneyflow", src=src,
                                  trade_date=trade_date, limit=limit))
 
@@ -6889,10 +6915,12 @@ class BoardApi(_Api):
         最新交易日板块资金流快照，盘后板块强度排序与异动速览；历史序列用
         ``moneyflow()``。
 
-        :param src: ths_concept / ths_industry / dc
+        :param src: ths_concept / ths_industry / dc（非法值抛
+            UsageError(code="params")，合法值见目录 options）
         :param limit: 返回前 N 个板块，默认 100
         :returns: DataFrame/行表 · 字段同 ``moneyflow``
         """
+        src = _require_board_src(src, "board.moneyflow_last")
         return _out(self._c.call("board.moneyflow_last", src=src, limit=limit))
 
     def concepts_of(self, symbol: str) -> Any:

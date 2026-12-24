@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.54.0] - 2026-12-24
+
+### Changed
+
+- **`cli.board.moneyflow` / `board.moneyflow_last` 非法 `src` 由静默空表改为
+  `UsageError(code="params")`**：`src` 白名单仅 `ths_concept`（ths 概念板块榜）/
+  `ths_industry`（ths 行业板块榜）/ `dc`（概念+行业全量，content_type 区分）；此前传「行业」、
+  「concept」等未知值会静默返回空 DataFrame（脚本侧「不猜默认」约定），调用方
+  无法区分「真没数据」与「参数写错」。守卫在出网前拦截（零 EC），错误消息带
+  三源语义对照；与 `board.highlow` indicator、`segments.history` dimension 的
+  既有守卫同款。合法调用行为零变化，无需迁移。
+
 ## [4.53.0] - 2026-12-24
 
 ### Added

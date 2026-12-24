@@ -660,6 +660,34 @@ def test_moneyflow_board_builds_bare_call():
     assert ev["json"]["mode"] == "call"
 
 
+def test_board_moneyflow_bad_src_raises():
+    """非法 src 响亮拒绝（2026-12-24 实证「行业/concept」静默空表坑）。
+
+    守卫须在出网前拦截（session.calls 为空断言），错误带三源语义对照，
+    code="params" 与 board.highlow / segments.history 守卫同款。
+    """
+    client = Client(base_url="https://t", client_id="id", client_secret="sec",
+                    catalog=load(), session=FakeSession())
+    for bad in ("行业", "concept", "", None):
+        with pytest.raises(UsageError, match="ths_concept.*ths_industry.*dc") as ei:
+            client.board.moneyflow_last(bad)
+        assert ei.value.code == "params"
+        with pytest.raises(UsageError, match="收到"):
+            client.board.moneyflow(bad, "2026-12-23")
+    assert client.session.calls == []  # 一次网络请求都没发
+
+
+def test_board_moneyflow_valid_src_passes_through():
+    """三个合法 src 原样透传——守卫只拦非法值，合法路径行为零变化。"""
+    client = Client(base_url="https://t", client_id="id", client_secret="sec",
+                    catalog=load(), session=FakeSession())
+    for src in ("ths_concept", "ths_industry", "dc"):
+        client.board.moneyflow_last(src, 10)
+        ev = last_eval(client)
+        assert any("board.moneyflow_last" in ln
+                   for ln in ev["json"]["xs_lines"])
+
+
 # ---- kline.last 回归：store.latest 取当日 + 单行单位/字段收口 ----
 # 2026-11-13 收盘后 300058 的 store 原始行（D317）：percent 为百分数、volume 为手。
 _KLINE_LAST_RAW = {

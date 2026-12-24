@@ -40,6 +40,9 @@ SAMPLES = {
     "market": "cn",
     # board.highlow（4.16.0）indicator 是枚举入参：'x' 会被门面按 params 拒
     "indicator": "hi60",
+    # board.moneyflow/moneyflow_last（4.54.0）src 是枚举入参（'x' 会被门面按
+    # params 拒）；仅 market.board.yaml 两面有 src 参数
+    "src": "ths_concept",
     # macro.intel_list/intel_series（4.35.0）family 是枚举入参（'x' 会被门面按
     # params 拒）；name 须真实主体名，metric 须是该族有效指标列
     "family": "cpcatop", "name": "比亚迪汽车",
