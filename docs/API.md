@@ -10176,7 +10176,7 @@ series = cli.etf.nav("510300", mode="series")       # 净值序列（默认 late
 ## 转债与衍生
 
 - **`cli.cbond`**：价格为面值 100 口径（元）；转债无除权口径，日 K 不复权。`board` 是 全市场面板（快照 + 最新事件 + 盘中价 + callHits + resetFloor）；`call_hits` 统计正股无复权收盘 ≥ 强赎触发价的近窗交易日数，勿以单日价判定已满足； `kline_window` 返回 store 列式窗口（open/close/high/low/volume/amount）。 目录内其余函数（quote_list/event_list/min1_live 等）经属性直达。
-- **`cli.option`**：标的代码必须带 .SH/.SZ 后缀（可带 OP 前缀）；合约码后缀路由交易所 （.SH→SSE/.SZ→SZSE/.CFX→CFFEX）。主档为「曾存在」全集（含已摘牌）。 商品期权与 IV/希腊字母登记不做；bars 由门面统一 date 升序。
+- **`cli.option`**：标的代码必须带 .SH/.SZ 后缀（可带 OP 前缀）；合约码后缀路由交易所 （.SH→SSE/.SZ→SZSE/.CFX→CFFEX/.DCE→DCE/.CZCE→CZCE/.SHF→SHFE/ .INE→INE/.GFE→GFEX）。主档为「曾存在」全集（含已摘牌）。 IV/希腊字母登记不做；bars 由门面统一 date 升序。 商品五所日行情起点（批 4，2026-12-24）：DCE 2017-03-31 / CZCE 2017-04-19 / SHFE 2018-09-21 / INE 2021-06-21 / GFEX 2022-12-26。
 - **`cli.gold`**：**计价口径与期货不同**，勿混用：价=元/克（黄金与白银同为元/克）、量=千克、 额=元；期货是元/吨、手、万元。故独立成本域而不并入 `cli.futures`。
   - 数据由 airflow 每个交易日 17:30 落库（`mkt.futures_kline` 的 `exchange="SGE"` 品种族），日更。V2 键大小写敏感（`cn.Au99.99.SGE`）—— `cli.futures.bars("Au99.99.SGE")` 取不到（futures 归一器会 UPPER 品种段）。
 
@@ -11808,7 +11808,7 @@ cli.futures.holding(contract="CU", limit=10, exchange="SHFE")
 
 **边界**：快照日缺省=最新、含已摘牌合约；underlying 必须带 .SH/.SZ 后缀（可带 OP 前缀，裸 6 位受控报错）。
 
-**覆盖起点**：2015-02-09（SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；覆盖随交易所与合约挂牌）
+**覆盖起点**：2015-02-09（SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；商品五所自 DCE 2017-03-31/CZCE 2017-04-19/SHFE 2018-09-21/INE 2021-06-21/GFEX 2022-12-26（2026-12-24 批 4 实测）；覆盖随交易所与合约挂牌）
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -11857,7 +11857,7 @@ cli.option.contracts(underlying="510050.SH")
 
 **边界**：主档为 EOD 截面、当日行情为盘中实时，两者合并后按行权价升序 C/P 分组；limit 截前 N 行（上限 500 超限受控报错）。
 
-**覆盖起点**：2015-02-09（SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；覆盖随交易所与合约挂牌）
+**覆盖起点**：2015-02-09（SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；商品五所自 DCE 2017-03-31/CZCE 2017-04-19/SHFE 2018-09-21/INE 2021-06-21/GFEX 2022-12-26（2026-12-24 批 4 实测）；覆盖随交易所与合约挂牌）
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
@@ -11896,25 +11896,27 @@ cli.option.chain(underlying="510050.SH", limit=20)
 
 ### 期权行情
 
-#### `cli.option.bars` — 单合约期权日行情
+#### `cli.option.bars` — 单合约期权日行情（支持区间）
 
-单合约期权日行情（最近 N 个交易日，date 升序）。
+单合约期权日行情（date 升序；支持 begin/end 区间）。
 
 **适用场景**
 
-- 单合约期权日行情（最近 N 日）
+- 单合约期权日行情（最近 N 日或 begin/end 区间）
 - 期权价格序列
 - 隐含波动率分析的底表
 
-**边界**：交易日 EOD 收盘口径（date 升序、上限 1000 超限受控报错）；合约码后缀路由交易所（.SH/.SZ/.CFX）。
+**边界**：交易日 EOD 收盘口径（date 升序、上限 1000 超限受控报错；begin/end 区间命中 >1000 行受控报错、不静默截断）；合约码后缀路由交易所（.SH/.SZ/.CFX/.DCE/.CZCE/.SHF/.INE/.GFE 八所）。
 
-**覆盖起点**：2015-02-09（SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；覆盖随交易所与合约挂牌）
+**覆盖起点**：2015-02-09（SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；商品五所自 DCE 2017-03-31/CZCE 2017-04-19/SHFE 2018-09-21/INE 2021-06-21/GFEX 2022-12-26（2026-12-24 批 4 实测）；覆盖随交易所与合约挂牌）
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `contract` | string | 是 | — | 合约码（10004567.SH 形态；.CFX=中金所） |
-| `limit` | integer | 否 | `120` | 最近交易日数，默认 120（上限 1000，超限受控报错） |
+| `contract` | string | 是 | — | 合约码（10004567.SH / m2405-C-3000.DCE 形态；后缀路由八所：.SH/.SZ/.CFX/.DCE/.CZCE/.SHF/.INE/.GFE） |
+| `limit` | integer | 否 | `120` | 返回行数，默认 120（上限 1000，超限受控报错） |
+| `begin` | string | 否 | `''` | 区间起点 YYYY-MM-DD/YYYYMMDD（与 end 成对使用；可选） |
+| `end` | string | 否 | `''` | 区间终点（含）；区间命中 >1000 行受控报错——请缩小窗口分段查询（不静默截断） |
 
 **输出字段**
 
@@ -11930,16 +11932,19 @@ cli.option.chain(underlying="510050.SH", limit=20)
 | `vol` | float? | — | [0, 1e+09] | 成交量（张） |
 | `amount` | float? | — | [0, 1e+12] | 成交额（元） |
 | `oi` | float? | — | [0, 1e+09] | 持仓量（张） |
+| `pre_close` | float? | — | [0, 100000] | 昨收（元） |
+| `exchange` | string? | — | — | 交易所 |
 
 **示例**
 
 ```python
-cli.option.bars(contract="10004567.SH", limit=20)
+cli.option.bars(contract="10004567.SH", limit=20, begin="2026-01-01", end="2026-03-31")
 ```
 
 **使用说明**
 
 - 期权日中可能有无成交行（OHLC 缺失），缺失字段不落键
+- 2026-12-24 批 4 扩面：行增 pre_close/exchange（additive）；begin/end 区间 下推读侧过滤，区间命中 >1000 行受控报错（批 4 拍板）；合约码后缀扩商品 五所，商品日行情历史起点见 coverage_start
 
 ### 现货行情
 
@@ -12880,7 +12885,7 @@ A 股期权（仅金融期权 SSE/SZSE/CFFEX 起步）——标的全部合约�
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
 | `option.contracts` | 标的期权合约主档 | 原始数据 | L0 | `underlying:string` — 标的代码（可带 OP 前缀；必须带 .SH/.SZ 后缀，裸 6 位受控报错） · `date:string?` — 快照日 YYYY-MM-DD（缺省=最新） | ARR · 合约主档行；字段 code:string（合约码） / name:string（合约简称） / call_put:string?（C/P） / cp:string?（认购/认沽） / exercise_price:float?（行权价（元）） / maturity_date:string?（到期日） / list_date:string?（上市日） / delist_date:string?（摘牌日） / exercise_type:string?（行权方式（欧式）） / per_unit:float?（合约单位） / opt_type:string?（期权类型（ETF期权/指数期权）） / month:string?（到期月份） | 量级界 `exercise_price`、`per_unit` | 例：`cli.call("option.contracts", underlying='510050.SH')`
-| `option.bars` | 单合约期权日行情 | 原始数据 | L0 | `contract:string` — 合约码（.SH/.SZ/.CFX 后缀路由交易所） · `limit:int=120` — 最近 N 个交易日（上限 1000，超限受控报错） | ARR · 日行情行（date 升序）；字段 date:string（交易日） / open:float?（开盘（元）） / high:float?（最高（元）） / low:float?（最低（元）） / close:float?（收盘（元）） / pre_settle:float?（昨结（元）） / settle:float?（结算价（元）） / vol:float?（成交量（张）） / amount:float?（成交额（元）） / oi:float?（持仓量（张）） | 量级界 `open`、`high`、`low`、`close`、`settle`、`pre_settle`、`vol`、`amount`、`oi` | 例：`cli.call("option.bars", contract='10004567.SH', limit=20)`
+| `option.bars` | 单合约期权日行情 | 原始数据 | L0 | `contract:string` — 合约码（.SH/.SZ/.CFX/.DCE/.CZCE/.SHF/.INE/.GFE 后缀路由八所） · `limit:int=120` — 返回行数（上限 1000，超限受控报错） · `begin:string=""` — 区间起点 YYYY-MM-DD/YYYYMMDD（与 end 成对；可选） · `end:string=""` — 区间终点（含）；区间命中 >1000 行受控报错，请缩小窗口分段查询 | ARR · 日行情行（date 升序）；字段 date:string（交易日） / open:float?（开盘（元）） / high:float?（最高（元）） / low:float?（最低（元）） / close:float?（收盘（元）） / pre_settle:float?（昨结（元）） / settle:float?（结算价（元）） / vol:float?（成交量（张）） / amount:float?（成交额（元）） / oi:float?（持仓量（张）） / pre_close:float?（昨收（元）） / exchange:string?（交易所） | 量级界 `open`、`high`、`low`、`close`、`settle`、`pre_settle`、`pre_close`、`vol`、`amount`、`oi` | 例：`cli.call("option.bars", contract='10004567.SH', limit=20)`
 | `option.chain` | 标的期权 T 型截面 | 原始数据 | L0 | `underlying:string` — 标的代码（可带 OP 前缀；必须带 .SH/.SZ 后缀） · `date:string?` — 交易日 YYYY-MM-DD（缺省=最新） · `limit:int=200` — 截前 N 行（行权价升序 + C/P 分组；上限 500 超限受控报错） | ARR · 截面行（主档字段 + 当日行情；行权价升序 C/P 分组）；字段 code:string（合约码） / name:string（合约简称） / call_put:string?（C/P） / cp:string?（认购/认沽） / exercise_price:float?（行权价（元）） / date:string?（交易日） / close:float?（收盘（元）） / settle:float?（结算价（元）） / vol:float?（成交量（张）） / oi:float?（持仓量（张）） / amount:float?（成交额（元）） | 量级界 `exercise_price`、`close`、`settle`、`vol`、`oi`、`amount` | 例：`cli.call("option.chain", underlying='510050.SH')`
 | `option.fmt_contracts` | 期权合约行规范化 | 原始数据 | L1 | `rows:any` — contracts 的原始行 | ARR · 规范化合约行（价=元、日期=ISO） | — |
 | `option.fmt_bars` | 期权日行情行规范化 | 原始数据 | L1 | `rows:any` — bars 的原始行 | ARR · 规范化行情行（价=元、量=张、日期=ISO） | — |
@@ -13033,7 +13038,7 @@ A 股大宗交易（日频全市场）——指定交易日全市场大宗明细
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
 | `futures.mapping` | 主力换月映射 | 原始数据 | L0 | `sym:string` — 主力连续码（品种.交易所，如 RB.SHF） · `begin:string?` — 开始日期 YYYY-MM-DD（可空=全历史） · `end:string?` — 结束日期 YYYY-MM-DD（可空） | ARR · 映射行（date 升序；换月事件≈每年 4-6 次）；字段 date:string（交易日） / symbol:string（主力连续码（品种.交易所）） / mapping_symbol:string（当日实际合约） | — | 例：`cli.call("futures.mapping", sym='RB.SHF', begin='2026-11-01', end='2026-11-18')`
-| `futures.query_bars` | 主力连续历史 K 线（store 直读） | 原始数据 | L0 | `sym:string` — 主力连续码（品种.交易所，如 RB.SHF；自动补 cn. 前缀；郑商所后缀 .ZCE；外盘用 global.CL） · `begin:string?` — 开始日期 YYYY-MM-DD（可空=全历史；含） · `end:string?` — 结束日期 YYYY-MM-DD（可空；**开区间**，要含当日请传次日） · `limit:int?` — 根数，缺省取满（日 5500/周 1200/月 360） · `period:string="D"` — 周期 D/W/M（也收 day/week/month） | ARR · bars（date 升序；raw 键集见 notes） | 量级界 `volume`、`open_interest`、`oi_chg`、`amount`、`close`、`open`、`high`、`low`、`settle`、`change1`、`change2`、`pre_close`、`pre_settle`；不变量 `date_iso` | 例：`cli.call("futures.query_bars", sym='RB.SHF', begin='', end='', limit=250, period='D')`
+| `futures.query_bars` | 主力连续历史 K 线（store 直读） | 原始数据 | L0 | `sym:string` — 主力连续码（品种.交易所，如 RB.SHF；自动补 cn. 前缀；郑商所后缀 .ZCE；外盘用 global.CL） · `begin:string?` — 开始日期 YYYY-MM-DD（可空=全历史；含） · `end:string?` — 结束日期 YYYY-MM-DD（可空；**开区间**，要含当日请传次日） · `limit:int?` — 根数，缺省取满（日 5500/周 1200/月 360） · `period:string="D"` — 周期 D/W/M（也收 day/week/month） | ARR · bars（date 升序；raw 键集见 notes） | 量级界 `volume`、`open_interest`、`oi_chg`、`amount`、`close`、`open`、`high`、`low`、`settle`、`change1`、`change2`、`pre_close`、`pre_settle`；不变量 `date_iso`、`futures_change` | 例：`cli.call("futures.query_bars", sym='RB.SHF', begin='', end='', limit=250, period='D')`
 | `futures.receipts` | 交易所仓单快照（按业务月） | 原始数据 | L0 | `month:string?` — 业务月 YYYYMM 或 YYYY-MM（空=最新月） | ARR · 仓单行（按 title 升序） | 量级界 `qty`、`change` | 例：`cli.call("futures.receipts", month='202611')`
 | `futures.receipts_latest` | 最新仓单快照 | 原始数据 | L1 | — | ARR · 仓单行（同 futures.receipts） | — | 例：`cli.call("futures.receipts_latest")`
 | `futures.receipts_months` | 仓单可用月份 | 原始数据 | L1 | — | ARR · 月份(YYYYMM 升序) | — | 例：`cli.call("futures.receipts_months")`
@@ -13044,7 +13049,7 @@ A 股大宗交易（日频全市场）——指定交易日全市场大宗明细
 | `futures.inventory_latest` | 期货品种最新库存截面 | 原始数据 | L0 | `exchange:string=""` — 交易所过滤（SHFE/INE/DCE/CZCE/GFEX，空=全市场；兼容 SHF/ZCE/GFE 别名） | ARR · 库存行（每品种一行；按交易所分组、代码升序） | 量级界 `inventory`、`change`；不变量 `date_iso` | 例：`cli.call("futures.inventory_latest", exchange='SHFE')`
 | `futures.inventory_varieties` | 期货库存品种目录 | 原始数据 | L0 | `exchange:string=""` — 交易所过滤（SHFE/INE/DCE/CZCE/GFEX，空=全市场） | ARR · 品种目录行（按交易所分组、代码升序） | — | 例：`cli.call("futures.inventory_varieties", exchange='')`
 | `futures.contracts` | 期货合约主档 | 原始数据 | L0 | `contract_code:string?` — 精确合约代码（如 CU2601.SHF），空=不限；无命中返回空表 · `exchange:string?` — 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX；大小写归一，兼容 CFX/ZCE/SHF/GFE 别名，空=全部；非法值受控报错 · `active_on:string?` — 有效日期 YYYY-MM-DD；按 list_date <= active_on <= delist_date 过滤，给出时不看 include_delisted · `include_delisted:bool=true` — 仅 active_on 为空时生效；true=含已退市，false=排除截至今天的已退市合约 · `limit:int=500` — 本次返回行数，默认 500（受 Client.max_limit 约束，调大后可传至 10000 一次取全量 7,822 条） · `offset:int=0` — 跳过前 N 行（>=0）；结果行数达到 limit 时可能被截断，请调整 offset 翻页 | ARR · 合约主档行（16 字段；按 contract_code 升序；空结果保留 16 字段 schema） | 量级界 `multiplier`、`per_unit` | 例：`cli.call("futures.contracts", contract_code='', exchange='SHFE', active_on='2026-12-18', include_delisted=True, limit=20, offset=0)`
-| `futures.daily` | 期货全合约日线 | 原始数据 | L0 | `contract_code:string?` — 精确合约代码（如 CU1811.SHF，可带 cn. 前缀），空=不限 · `trade_date:string?` — 单交易日 YYYY-MM-DD 或 YYYYMMDD；与 begin/end 互斥；空=不按日筛 · `exchange:string?` — 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容 CFX/ZCE/SHF/GFE 别名）；空=全部 · `begin:string?` — 区间起点（含，YYYY-MM-DD/YYYYMMDD）；须与 end 成对；不给 contract_code 时区间 ≤31 自然日 · `end:string?` — 区间终点（含） · `limit:int=500` — 本次返回行数（默认 500；调大 Client(max_limit) 后可传至 10000） · `offset:int=0` — 跳过前 N 行（>=0）；结果行数达到 limit 时可能被截断，请调整 offset 翻页 | ARR · 全合约日线行（15 字段；按 trade_date 升序、同日按 contract_code；空结果保留 15 字段 schema） | 量级界 `pre_close`、`pre_settle`、`open`、`high`、`low`、`close`、`settle`、`change1`、`change2`、`volume`、`amount`、`open_interest`、`oi_chg` | 例：`cli.call("futures.daily", contract_code='CU1811.SHF', trade_date='', exchange='', begin='', end='', limit=20, offset=0)`
+| `futures.daily` | 期货全合约日线 | 原始数据 | L0 | `contract_code:string?` — 精确合约代码（如 CU1811.SHF，可带 cn. 前缀），空=不限 · `trade_date:string?` — 单交易日 YYYY-MM-DD 或 YYYYMMDD；与 begin/end 互斥；空=不按日筛 · `exchange:string?` — 交易所 CFFEX/DCE/CZCE/SHFE/INE/GFEX（兼容 CFX/ZCE/SHF/GFE 别名）；空=全部 · `begin:string?` — 区间起点（含，YYYY-MM-DD/YYYYMMDD）；须与 end 成对；不给 contract_code 时区间 ≤31 自然日 · `end:string?` — 区间终点（含） · `limit:int=500` — 本次返回行数（默认 500；调大 Client(max_limit) 后可传至 10000） · `offset:int=0` — 跳过前 N 行（>=0）；结果行数达到 limit 时可能被截断，请调整 offset 翻页 | ARR · 全合约日线行（15 字段；按 trade_date 升序、同日按 contract_code；空结果保留 15 字段 schema） | 量级界 `pre_close`、`pre_settle`、`open`、`high`、`low`、`close`、`settle`、`change1`、`change2`、`volume`、`amount`、`open_interest`、`oi_chg`；不变量 `futures_change` | 例：`cli.call("futures.daily", contract_code='CU1811.SHF', trade_date='', exchange='', begin='', end='', limit=20, offset=0)`
 | `futures.holding_dates` | 持仓排名可用交易日 | 原始数据 | L1 | — | ARR · 日期(YYYYMMDD 升序) | — | 例：`cli.call("futures.holding_dates")`
 | `futures.wsr_dates` | 仓单日报可用交易日 | 原始数据 | L1 | — | ARR · 日期(YYYYMMDD 升序) | — | 例：`cli.call("futures.wsr_dates")`
 | `futures.settle_dates` | 结算参数可用交易日 | 原始数据 | L1 | — | ARR · 日期(YYYYMMDD 升序) | — | 例：`cli.call("futures.settle_dates")`

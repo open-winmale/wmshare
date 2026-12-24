@@ -7811,7 +7811,8 @@
             ]
           },
           "checks": [
-            "date_iso"
+            "date_iso",
+            "futures_change"
           ]
         }
       }
@@ -7985,7 +7986,8 @@
             ]
           },
           "checks": [
-            "date_iso"
+            "date_iso",
+            "futures_change"
           ]
         }
       }
@@ -8175,7 +8177,8 @@
             ]
           },
           "checks": [
-            "date_iso"
+            "date_iso",
+            "futures_change"
           ]
         }
       }
@@ -9332,7 +9335,10 @@
               -100000000.0,
               100000000.0
             ]
-          }
+          },
+          "checks": [
+            "futures_change"
+          ]
         }
       }
     },
@@ -17115,8 +17121,8 @@
     "/option/bars": {
       "post": {
         "operationId": "option_bars",
-        "summary": "单合约期权日行情（最近 N 个交易日，date 升序）。",
-        "description": "单合约期权日行情序列（价=元、量=张），期权走势与波动分析；合约筛选、用 ``contracts()``，链截面用 ``chain()``。、:returns: DataFrame/行表 · date/open/high/low/close/pre_settle/、settle/vol(张)/amount(元)/oi(张)、底层目录函数 `option.bars`。SDK 调用：`cli.option.bars(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "summary": "单合约期权日行情（date 升序；支持 begin/end 区间）。",
+        "description": "单合约期权日行情序列（价=元、量=张），期权走势与波动分析；合约筛选、用 ``contracts()``，链截面用 ``chain()``。、:returns: DataFrame/行表 · date/open/high/low/close/pre_close/、pre_settle/settle/vol(张)/amount(元)/oi(张)/exchange、底层目录函数 `option.bars`。SDK 调用：`cli.option.bars(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -17129,11 +17135,19 @@
                 "properties": {
                   "contract": {
                     "type": "string",
-                    "description": "合约码（10004567.SH 形态；.CFX=中金所）"
+                    "description": "合约码（10004567.SH / m2405-C-3000.DCE 形态；后缀路由八所：.SH/.SZ/.CFX/.DCE/.CZCE/.SHF/.INE/.GFE）"
                   },
                   "limit": {
                     "type": "integer",
-                    "description": "最近交易日数，默认 120（上限 1000，超限受控报错）"
+                    "description": "返回行数，默认 120（上限 1000，超限受控报错）"
+                  },
+                  "begin": {
+                    "type": "string",
+                    "description": "区间起点 YYYY-MM-DD/YYYYMMDD（与 end 成对使用；可选）"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "区间终点（含）；区间命中 >1000 行受控报错——请缩小窗口分段查询（不静默截断）"
                   }
                 },
                 "required": [
@@ -17193,6 +17207,14 @@
                       "oi": {
                         "type": "number",
                         "description": "持仓量（张）"
+                      },
+                      "pre_close": {
+                        "type": "number",
+                        "description": "昨收（元）"
+                      },
+                      "exchange": {
+                        "type": "string",
+                        "description": "交易所"
                       }
                     }
                   }
@@ -17224,6 +17246,10 @@
               100000.0
             ],
             "pre_settle": [
+              0,
+              100000.0
+            ],
+            "pre_close": [
               0,
               100000.0
             ],

@@ -4,7 +4,7 @@
   "provenance": {
     "captured_at": "2026-12-24",
     "credentials": "maintainer",
-    "total_ec": 6854097.0,
+    "total_ec": 6859815.0,
     "ok": 295,
     "total": 295,
     "sandbox_blocked": 0
@@ -4024,90 +4024,6 @@
       ],
       "captured_at": "2026-12-05",
       "shape_fp": "1ec742a620c3"
-    },
-    {
-      "key": "option.bars",
-      "kwargs": {
-        "contract": "10004567.SH",
-        "limit": 20
-      },
-      "ec": 236.0,
-      "result": [
-        {
-          "amount": 2861928,
-          "close": 0.5106,
-          "date": "2023-03-15",
-          "high": 0.5223,
-          "low": 0.4802,
-          "oi": 3307,
-          "open": 0.5194,
-          "pre_settle": 0.543,
-          "settle": 0.5106,
-          "vol": 573
-        },
-        {
-          "amount": 8604164,
-          "close": 0.5844,
-          "date": "2023-03-16",
-          "high": 0.5978,
-          "low": 0.5199,
-          "oi": 2776,
-          "open": 0.5338,
-          "pre_settle": 0.5106,
-          "settle": 0.585,
-          "vol": 1547
-        },
-        {
-          "amount": 3075050,
-          "close": 0.5538,
-          "date": "2023-03-17",
-          "high": 0.5695,
-          "low": 0.4905,
-          "oi": 2544,
-          "open": 0.5455,
-          "pre_settle": 0.585,
-          "settle": 0.55,
-          "vol": 585
-        },
-        {
-          "amount": 2140845,
-          "close": 0.5662,
-          "date": "2023-03-20",
-          "high": 0.5795,
-          "low": 0.5301,
-          "oi": 2159,
-          "open": 0.5575,
-          "pre_settle": 0.55,
-          "settle": 0.568,
-          "vol": 381
-        },
-        {
-          "amount": 6392220,
-          "close": 0.5071,
-          "date": "2023-03-21",
-          "high": 0.5554,
-          "low": 0.5037,
-          "oi": 1299,
-          "open": 0.55,
-          "pre_settle": 0.568,
-          "settle": 0.5071,
-          "vol": 1225
-        },
-        {
-          "amount": 7443149,
-          "close": 0.4739,
-          "date": "2023-03-22",
-          "high": 0.495,
-          "low": 0.4684,
-          "oi": 866,
-          "open": 0.4926,
-          "pre_settle": 0.5071,
-          "settle": 0.469,
-          "vol": 1551
-        }
-      ],
-      "captured_at": "2026-12-05",
-      "shape_fp": "36ad3a60a3af"
     },
     {
       "key": "macro.asof",
@@ -23073,6 +22989,19 @@
           "volume": 15
         }
       ]
+    },
+    {
+      "key": "option.bars",
+      "kwargs": {
+        "contract": "10004567.SH",
+        "limit": 20,
+        "begin": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "ec": 2140.0,
+      "captured_at": "2026-12-24",
+      "shape_fp": "621ee1cb1d80",
+      "result": []
     }
   ]
 }

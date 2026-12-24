@@ -155,6 +155,20 @@
   网关 JSON 的既定补偿，LIMITS §6）——本批未改该行为。
 - 未发版（随下一次 MINOR 发版统一出 CHANGELOG）。
 
+### 4.5 option.bars 扩 begin/end 区间 + exchange/pre_close 列 + 商品五所（2026-12-24，MINOR）
+
+- `cli.option.bars(contract, limit, begin, end)` 新增 `begin`/`end` 区间参数
+  （追加在 `limit` 之后、keyword 兼容——旧 2 位置调用 `(contract, limit)` 与
+  3 位置调用不受影响）；区间命中 >1000 行受控报错（不静默截断，批 4 拍板）。
+- 返回行新增 `pre_close` / `exchange` 两列（additive；清洗档字段透出）。
+- 合约码后缀路由扩商品五所（.DCE/.CZCE/.SHF/.INE/.GFE）；商品日行情历史起点
+  DCE 2017-03-31 / CZCE 2017-04-19 / SHFE 2018-09-21 / INE 2021-06-21 /
+  GFEX 2022-12-26（Phase 0 实测）。
+- `option.contracts` / `option.chain` 行新增合约静态字段（opt_code/exchange/
+  opt_multiplier/s_month/list_price/last_edate/last_ddate/quote_unit/
+  min_price_chg/exercise_type；additive，stored 主档全字段 100% 非空）。
+- 未发版（随下一次 MINOR 发版统一出 CHANGELOG）。
+
 ## 5. 变更公告模板（写入 CHANGELOG 对应版本段）
 
 ```markdown

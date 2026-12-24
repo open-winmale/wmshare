@@ -516,7 +516,7 @@
   ],
   "update_calendar": {
     "source_missing": false,
-    "anchor": "STATS_CHECKS@c749fd11ef6c",
+    "anchor": "STATS_CHECKS@1cf40d027696",
     "datasets": [
       {
         "group": "两融",
@@ -557,6 +557,16 @@
         "stale_days": 400,
         "warn_days": null,
         "priority": "P1"
+      },
+      {
+        "group": "估值",
+        "label": "个股每日估值",
+        "market": "cn",
+        "collection": "alt_valuation_daily",
+        "frequency": "日",
+        "stale_days": 4,
+        "warn_days": 1,
+        "priority": "P2"
       },
       {
         "group": "停复牌史",

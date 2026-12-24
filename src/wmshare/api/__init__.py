@@ -7321,11 +7321,14 @@ class LimitlistApi(_Api):
 
 
 class OptionApi(_Api):
-    """A 股期权（仅金融期权 SSE/SZSE/CFFEX 起步；价=元/量=张）。
+    """A 股期权（金融三所 + 商品五所；价=元/量=张）。
 
     标的代码必须带 .SH/.SZ 后缀（可带 OP 前缀）；合约码后缀路由交易所
-    （.SH→SSE/.SZ→SZSE/.CFX→CFFEX）。主档为「曾存在」全集（含已摘牌）。
-    商品期权与 IV/希腊字母登记不做；bars 由门面统一 date 升序。
+    （.SH→SSE/.SZ→SZSE/.CFX→CFFEX/.DCE→DCE/.CZCE→CZCE/.SHF→SHFE/
+    .INE→INE/.GFE→GFEX）。主档为「曾存在」全集（含已摘牌）。
+    IV/希腊字母登记不做；bars 由门面统一 date 升序。
+    商品五所日行情起点（批 4，2026-12-24）：DCE 2017-03-31 / CZCE 2017-04-19 /
+    SHFE 2018-09-21 / INE 2021-06-21 / GFEX 2022-12-26。
     """
 
     def contracts(self, underlying: str, date: str | None = None,
@@ -7346,20 +7349,28 @@ class OptionApi(_Api):
         rows = self._c.call("option.contracts", **kw, _raw=_raw)
         return _out(rows, raw=_raw)
 
-    def bars(self, contract: str, limit: int = 120,
-             _raw: bool = False) -> Any:
-        """单合约期权日行情（最近 N 个交易日，date 升序）。
+    def bars(self, contract: str, limit: int = 120, begin: str = "",
+             end: str = "", _raw: bool = False) -> Any:
+        """单合约期权日行情（date 升序；支持 begin/end 区间）。
 
         单合约期权日行情序列（价=元、量=张），期权走势与波动分析；合约筛选
         用 ``contracts()``，链截面用 ``chain()``。
 
-        :param contract: 合约码（10004567.SH 形态；.CFX=中金所）
-        :param limit: 最近交易日数，默认 120（上限 1000，超限受控报错）
-        :returns: DataFrame/行表 · date/open/high/low/close/pre_settle/
-            settle/vol(张)/amount(元)/oi(张)
+        :param contract: 合约码（10004567.SH / m2405-C-3000.DCE 形态；后缀路由
+            八所：.SH/.SZ/.CFX/.DCE/.CZCE/.SHF/.INE/.GFE）
+        :param limit: 返回行数，默认 120（上限 1000，超限受控报错）
+        :param begin: 区间起点 YYYY-MM-DD/YYYYMMDD（与 end 成对使用；可选）
+        :param end: 区间终点（含）；区间命中 >1000 行受控报错——请缩小窗口分段
+            查询（不静默截断）
+        :returns: DataFrame/行表 · date/open/high/low/close/pre_close/
+            pre_settle/settle/vol(张)/amount(元)/oi(张)/exchange
         """
-        rows = self._c.call("option.bars", contract=contract, limit=limit,
-                            _raw=_raw)
+        kw: dict[str, Any] = {"contract": contract, "limit": limit}
+        if begin:
+            kw["begin"] = begin
+        if end:
+            kw["end"] = end
+        rows = self._c.call("option.bars", **kw, _raw=_raw)
         return _out(_sort_rows_by_date(rows), raw=_raw)
 
     def chain(self, underlying: str, date: str | None = None,
@@ -8786,7 +8797,7 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("market", "limitlist", "by_symbol", "单票涨跌停/炸板历史",
      "limitlist.by_symbol"),
     ("market", "option", "contracts", "标的期权合约主档", "option.contracts"),
-    ("market", "option", "bars", "单合约期权日行情", "option.bars"),
+    ("market", "option", "bars", "单合约期权日行情（支持区间）", "option.bars"),
     ("market", "option", "chain", "标的期权T型截面", "option.chain"),
     ("market", "toplist", "by_symbol", "单票上榜历史", "toplist.by_symbol"),
     ("market", "toplist", "seats_by_symbol", "单票席位明细历史",

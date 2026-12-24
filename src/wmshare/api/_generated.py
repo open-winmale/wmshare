@@ -3822,17 +3822,23 @@ class OptionNS(_Ns):
             kw["date"] = date
         return _out(self._client.call("option.contracts", **kw, _raw=_raw), _raw, surface="option.contracts")
 
-    def bars(self, contract: str, limit: int = 120, _raw: bool = False) -> Any:
+    def bars(self, contract: str, limit: int = 120, begin: str = '', end: str = '', _raw: bool = False) -> Any:
         """单合约期权日行情
 
-:param contract: 合约码（.SH/.SZ/.CFX 后缀路由交易所）
-:param limit: 最近 N 个交易日（上限 1000，超限受控报错）
+:param contract: 合约码（.SH/.SZ/.CFX/.DCE/.CZCE/.SHF/.INE/.GFE 后缀路由八所）
+:param limit: 返回行数（上限 1000，超限受控报错）
+:param begin: 区间起点 YYYY-MM-DD/YYYYMMDD（与 end 成对；可选）
+:param end: 区间终点（含）；区间命中 >1000 行受控报错，请缩小窗口分段查询
 
 :returns: ARR · 日行情行（date 升序）
         """
         kw: dict[str, Any] = {"contract": contract}
         if limit is not None:
             kw["limit"] = limit
+        if begin is not None:
+            kw["begin"] = begin
+        if end is not None:
+            kw["end"] = end
         return _out(self._client.call("option.bars", **kw, _raw=_raw), _raw, surface="option.bars")
 
     def chain(self, underlying: str, date: str | None = None, limit: int = 200, _raw: bool = False) -> Any:

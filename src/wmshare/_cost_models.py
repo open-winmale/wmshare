@@ -1123,7 +1123,9 @@ def _cost_chain_4(name: str, p: dict[str, Any], out: dict[str, Any], *,
         out.update(ec_lo=240, ec_hi=1_000 + 220 * _ob, model="measured",
                    note=f"按 limit={_ob} 估算：冷态 ≈210 EC/行 + ≈1K 底"
                         "（2026-11-30 实测 5 行 1,069、120 行 25,458）；"
-                        "复跑走版本键 memo ≈236 EC")
+                        "复跑走版本键 memo ≈236 EC；"
+                        "begin/end 区间档首查多扫至 2000 行（读窗上界），"
+                        "档位待 live 实测校准（批 4 验收补，防坑 9）")
     elif name == "option.chain":
         # 实测（2026-12-03 live，script@21c6de8f TOPK 前置后）：先对主档行做 O(n)
         # TOPK(cap) 选出目标合约再仅合并命中行，510050 limit=20 从旧 1M 封顶降至
