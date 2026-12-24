@@ -14527,7 +14527,7 @@ cli.futures.holding(contract="CU", limit=10, exchange="SHFE")
 - 期权链合约枚举
 - 含已摘牌合约的历史核查
 
-**边界**：快照日缺省=最新、含已摘牌合约；underlying 必须带 .SH/.SZ 后缀（可带 OP 前缀，裸 6 位受控报错）。
+**边界**：快照日缺省=最新、含已摘牌合约；underlying 必须带 .SH/.SZ 后缀（可带 OP 前缀，裸 6 位受控报错）。商品期权（DCE/CZCE/SHFE/INE/GFEX）的 underlying 是含年月的 opt_code（如 OPA2211.DCE = 豆一 2022 年 11 月），只传品种（OPA.DCE）返回空——这是上游按到期月分档的设计。
 
 **覆盖起点**：2015-02-09（SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；覆盖随交易所与合约挂牌）
 **输入参数**

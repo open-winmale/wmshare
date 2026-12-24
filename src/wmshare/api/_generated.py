@@ -3812,7 +3812,7 @@ class OptionNS(_Ns):
     def contracts(self, underlying: str, date: str | None = None, _raw: bool = False) -> Any:
         """标的期权合约主档
 
-:param underlying: 标的代码（可带 OP 前缀；必须带 .SH/.SZ 后缀，裸 6 位受控报错）
+:param underlying: 标的代码（可带 OP 前缀；必须带 .SH/.SZ 后缀，裸 6 位受控报错）；商品期权传含年月的 opt_code（OPA2211.DCE），只传品种返回空
 :param date: 快照日 YYYY-MM-DD（缺省=最新）
 
 :returns: ARR · 合约主档行
@@ -3844,7 +3844,7 @@ class OptionNS(_Ns):
     def chain(self, underlying: str, date: str | None = None, limit: int = 200, _raw: bool = False) -> Any:
         """标的期权 T 型截面
 
-:param underlying: 标的代码（可带 OP 前缀；必须带 .SH/.SZ 后缀）
+:param underlying: 标的代码（可带 OP 前缀；必须带 .SH/.SZ 后缀）；商品期权传含年月的 opt_code（OPA2211.DCE），只传品种返回空
 :param date: 交易日 YYYY-MM-DD（缺省=最新）
 :param limit: 截前 N 行（行权价升序 + C/P 分组；上限 500 超限受控报错）
 

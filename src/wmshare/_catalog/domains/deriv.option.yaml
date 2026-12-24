@@ -37,13 +37,13 @@ functions:
       - "标的全部期权合约主档"
       - "期权链合约枚举"
       - "含已摘牌合约的历史核查"
-    boundary: "快照日缺省=最新、含已摘牌合约；underlying 必须带 .SH/.SZ 后缀（可带 OP 前缀，裸 6 位受控报错）。"
+    boundary: "快照日缺省=最新、含已摘牌合约；underlying 必须带 .SH/.SZ 后缀（可带 OP 前缀，裸 6 位受控报错）。商品期权（DCE/CZCE/SHFE/INE/GFEX）的 underlying 是含年月的 opt_code（如 OPA2211.DCE = 豆一 2022 年 11 月），只传品种（OPA.DCE）返回空——这是上游按到期月分档的设计。"
     cn: 标的期权合约主档
     kind: raw
     layer: L0
     coverage_start: {date: "2015-02-09", note: "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；覆盖随交易所与合约挂牌"}
     params:
-      - {name: underlying, type: string, required: true, desc: 标的代码（可带 OP 前缀；必须带 .SH/.SZ 后缀，裸 6 位受控报错）}
+      - {name: underlying, type: string, required: true, desc: 标的代码（可带 OP 前缀；必须带 .SH/.SZ 后缀，裸 6 位受控报错）；商品期权传含年月的 opt_code（OPA2211.DCE），只传品种返回空}
       - {name: date, type: string, required: false, desc: 快照日 YYYY-MM-DD（缺省=最新）}
     ranges:
       exercise_price: [0, 1.0e+06]
@@ -144,7 +144,7 @@ functions:
     layer: L0
     coverage_start: {date: "2015-02-09", note: "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；覆盖随交易所与合约挂牌"}
     params:
-      - {name: underlying, type: string, required: true, desc: 标的代码（可带 OP 前缀；必须带 .SH/.SZ 后缀）}
+      - {name: underlying, type: string, required: true, desc: 标的代码（可带 OP 前缀；必须带 .SH/.SZ 后缀）；商品期权传含年月的 opt_code（OPA2211.DCE），只传品种返回空}
       - {name: date, type: string, required: false, desc: 交易日 YYYY-MM-DD（缺省=最新）}
       - {name: limit, type: int, required: false, default: 200, desc: 截前 N 行（行权价升序 + C/P 分组；上限 500 超限受控报错）}
     ranges:
