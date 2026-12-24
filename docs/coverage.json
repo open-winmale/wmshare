@@ -516,7 +516,7 @@
   ],
   "update_calendar": {
     "source_missing": false,
-    "anchor": "STATS_CHECKS@1cf40d027696",
+    "anchor": "STATS_CHECKS@10c0cfa89012",
     "datasets": [
       {
         "group": "两融",
@@ -1640,9 +1640,49 @@
       },
       {
         "group": "期权",
+        "label": "期权合约主档-上期所",
+        "market": "cn",
+        "collection": "cn_option_basic_shfe",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "期权",
+        "label": "期权合约主档-上期能源",
+        "market": "cn",
+        "collection": "cn_option_basic_ine",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "期权",
         "label": "期权合约主档-中金所",
         "market": "cn",
         "collection": "cn_option_basic_cffex",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "期权",
+        "label": "期权合约主档-大商所",
+        "market": "cn",
+        "collection": "cn_option_basic_dce",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "期权",
+        "label": "期权合约主档-广期所",
+        "market": "cn",
+        "collection": "cn_option_basic_gfex",
         "frequency": "日",
         "stale_days": 10,
         "warn_days": null,
@@ -1660,9 +1700,39 @@
       },
       {
         "group": "期权",
+        "label": "期权合约主档-郑商所",
+        "market": "cn",
+        "collection": "cn_option_basic_czce",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "期权",
         "label": "期权日行情-上交所",
         "market": "cn",
         "collection": "cn_option_daily_sse",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "期权",
+        "label": "期权日行情-上期所",
+        "market": "cn",
+        "collection": "cn_option_daily_shfe",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "期权",
+        "label": "期权日行情-上期能源",
+        "market": "cn",
+        "collection": "cn_option_daily_ine",
         "frequency": "日",
         "stale_days": 10,
         "warn_days": null,
@@ -1680,9 +1750,39 @@
       },
       {
         "group": "期权",
+        "label": "期权日行情-大商所",
+        "market": "cn",
+        "collection": "cn_option_daily_dce",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "期权",
+        "label": "期权日行情-广期所",
+        "market": "cn",
+        "collection": "cn_option_daily_gfex",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "期权",
         "label": "期权日行情-深交所",
         "market": "cn",
         "collection": "cn_option_daily_szse",
+        "frequency": "日",
+        "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "期权",
+        "label": "期权日行情-郑商所",
+        "market": "cn",
+        "collection": "cn_option_daily_czce",
         "frequency": "日",
         "stale_days": 10,
         "warn_days": null,

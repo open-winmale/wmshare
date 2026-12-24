@@ -34,7 +34,7 @@ notes:
     sampling 如 Q4）'
 functions:
   # ---- 股东 ----
-  - {name: equity.query_holder10, cn: 最新一期十大流通股东, layer: L0, normalize_with: equity.fmt_holder10, ranges: {hold_num_ratio: [0, 1], hold_num: [0, 1.0e+12]}, notes: ['2026-11-29 起为流通口径（上游流通股东报告全史回补）：榜单=流通股东前十、hold_num_ratio=占流通股本比例（小数）；限售控股股东不入榜；出参键不变', '仅 A 股：非 cn 客户端调用返回空表 + market_note（不发请求、不计 EC）；港股没有「十大流通股东」同口径数据，主要股东权益披露用 cli.intl.query_shareholders']}
+  - {name: equity.query_holder10, cn: 最新一期十大流通股东, layer: L0, normalize_with: equity.fmt_holder10, ranges: {hold_num_ratio: [0, 1], hold_num: [0, 1.0e+12], rank: [0, 100], hold_market_cap: [0, 1.0e+15], hold_num_change: [-1.0e+11, 1.0e+11], hold_ratio_qoq: [-1, 20]}, notes: ['2026-11-29 起为流通口径（上游流通股东报告全史回补）：榜单=流通股东前十、hold_num_ratio=占流通股本比例（小数）；限售控股股东不入榜；出参键不变', '2026-12-24 批补列：新增报告期锚 end_date 与 rank/hold_market_cap/hold_state/hold_num_change/hold_ratio_qoq 六列（口径与 query_holder10_history 逐字段一致；缺失不落键）；股东性质（nature）源无字段诚实不建列', '仅 A 股：非 cn 客户端调用返回空表 + market_note（不发请求、不计 EC）；港股没有「十大流通股东」同口径数据，主要股东权益披露用 cli.intl.query_shareholders']}
   - name: equity.query_holder10_history
     cn: 十大流通股东多期历史
     kind: raw
@@ -244,9 +244,9 @@ functions:
     markets: [cn]
     when_to_use:
       - "互联互通持股（沪股通/深股通）"
-      - "北向资金对这只票的持仓变化"
+      - "北向资金对该票的最新季度持仓截面（2024-08-19 起交易所改季度披露，历史日频变化已停）"
       - "外资持股占比与变动比例"
-    boundary: "沪股通/深股通**合计**口径的个股持股行（持股数/市值/占比变动）；add_shares_pct 为百分数、free/total_shares_ratio 为小数（目录 units 逐字段声明）。全机构口径用 query_institution_detail；国家队用 query_national_team。"
+    boundary: "沪股通/深股通**合计**口径的个股持股行（持股数/市值/占比变动）；**披露节奏：2024-08-19 起交易所停止每日披露北向持股明细、改季度披露（每季末），本面返回最新一期季度截面（实测 600519 仅 2026-09-30 一期），2024-08-16 之前才有历史日频序列**；add_shares_pct 为百分数、free/total_shares_ratio 为小数（目录 units 逐字段声明）。全机构口径用 query_institution_detail；国家队用 query_national_team。"
     normalize_with: equity.fmt_hgt
     units: {add_shares_pct: percent}
     ranges: {add_shares_pct: [-1, 50], free_shares_ratio: [0, 20], total_shares_ratio: [0, 20], hold_shares: [0, 1.0e+12], hold_market_cap: [0, 1.0e+13], add_market_cap: [-1.0e+12, 1.0e+12]}  # 2c 扩（2026-12-17 审计）：持股数 ≤ 流通股本、市值 ≤ 总市值带；add_market_cap 净减持日为负（罐头样本 -1.4e6 实证，下界对称放负）  # 实测（2026-10-30，600519）：add_shares_pct -0.85~+10.34（变动比例，减持为负、增持可超 100%）；free/total_shares_ratio 0~2.07（上游股本基数口径偏小，占比可 >100%）——原 [0,1]/[0,1] 误拦正常数据，上界仍可拦 ×100 未换算

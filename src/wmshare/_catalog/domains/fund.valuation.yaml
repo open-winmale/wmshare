@@ -92,6 +92,11 @@ functions:
       float_share: [0, 1.0e+12]
     example: 'valuation.daily_basic("600519", "2025-01-01", "", ARR{"pe_ttm", "total_mv"})'
     notes: [as_of = 表内最新行日期（与 begin/end 过滤无关，供调用方判新鲜度）；
+      新鲜度合同：工作日 17:05 DAG 物化当日行，引擎 17:30 前未交付按 T-1 落库（2026-12-23
+      实证一轮），缺口由次一交易日 run 的 self_heal 窗口回补——短时 T+2 属预期内回退，
+      连续两日落后即故障（datastore 侧 48h SLA + 监控双登记已设）；
+      **dv_ttm 即个股股息率日频序列**（TTM 口径=DPS_TTM÷收盘，fields 参数填 dv_ttm 窄投影；
+      仅 A 股、序列窗 ≈3y、最新行常 T+1）——LYR 口径与分位数用 cli.dividend.snapshot；
       未知字段名在 meta.requested_unknown 里如实回报，不静默丢弃]
   - name: valuation.daily_basic_multi
     cn: 多票每日估值序列

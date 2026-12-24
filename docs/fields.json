@@ -320,7 +320,8 @@
           ],
           "when_to_use": [
             "查现期表覆盖哪些大宗商品品种",
-            "spot.series 前先查品种名 roster"
+            "spot.series 前先查品种名 roster",
+            "期现比价前的品种系数核对（换算口径随品种）"
           ],
           "boundary": "最新桶实时目录（[{name}]）；不返回任何价格数据；品种历史用 spot.series； 品种名大小写/别名以目录返回值为准。",
           "coverage_start": {
@@ -464,7 +465,8 @@
           ],
           "when_to_use": [
             "单品种现货价/现期差的日序列复盘",
-            "按窗口取某品种基差历史（date 升序尾截）"
+            "按窗口取某品种基差历史（date 升序尾截）",
+            "期现价差（diff/diff_pct）随现货与合约逐日演化的时间序列复盘"
           ],
           "boundary": "单品种日序列（窗口桶数上限 1500≈6 年，超帽 fail-loud 请分窗）；未知品种 返回空数组；价格量纲见 units（SPOT_PX 页面原值、DIFF 期货可比口径）。",
           "coverage_start": {
@@ -497,6 +499,22 @@
             "hold_num": [
               0,
               1000000000000.0
+            ],
+            "rank": [
+              0,
+              100
+            ],
+            "hold_market_cap": [
+              0,
+              1000000000000000.0
+            ],
+            "hold_num_change": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "hold_ratio_qoq": [
+              -1,
+              20
             ]
           },
           "checks": [],
@@ -525,6 +543,58 @@
               "range": [
                 0,
                 1
+              ]
+            },
+            {
+              "name": "end_date",
+              "type": "string",
+              "optional": true,
+              "desc": "报告期(YYYY-MM-DD)"
+            },
+            {
+              "name": "rank",
+              "type": "int",
+              "optional": true,
+              "desc": "股东排名",
+              "range": [
+                0,
+                100
+              ]
+            },
+            {
+              "name": "hold_market_cap",
+              "type": "float64",
+              "optional": true,
+              "desc": "持股市值(元)",
+              "range": [
+                0,
+                1000000000000000.0
+              ]
+            },
+            {
+              "name": "hold_state",
+              "type": "string",
+              "optional": true,
+              "desc": "增减持状态(不变/新进/增持/减持)"
+            },
+            {
+              "name": "hold_num_change",
+              "type": "float64",
+              "optional": true,
+              "desc": "持股变动数(股)",
+              "range": [
+                -100000000000.0,
+                100000000000.0
+              ]
+            },
+            {
+              "name": "hold_ratio_qoq",
+              "type": "float64",
+              "optional": true,
+              "desc": "比例环比(小数)",
+              "range": [
+                -1,
+                20
               ]
             }
           ]
@@ -1860,10 +1930,10 @@
           ],
           "when_to_use": [
             "互联互通持股（沪股通/深股通）",
-            "北向资金对这只票的持仓变化",
+            "北向资金对该票的最新季度持仓截面（2024-08-19 起交易所改季度披露，历史日频变化已停）",
             "外资持股占比与变动比例"
           ],
-          "boundary": "沪股通/深股通**合计**口径的个股持股行（持股数/市值/占比变动）；add_shares_pct 为百分数、free/total_shares_ratio 为小数（目录 units 逐字段声明）。全机构口径用 query_institution_detail；国家队用 query_national_team。"
+          "boundary": "沪股通/深股通**合计**口径的个股持股行（持股数/市值/占比变动）；**披露节奏：2024-08-19 起交易所停止每日披露北向持股明细、改季度披露（每季末），本面返回最新一期季度截面（实测 600519 仅 2026-09-30 一期），2024-08-16 之前才有历史日频序列**；add_shares_pct 为百分数、free/total_shares_ratio 为小数（目录 units 逐字段声明）。全机构口径用 query_institution_detail；国家队用 query_national_team。"
         },
         {
           "name": "equity.query_national_team",
@@ -4835,6 +4905,60 @@
               "type": "string",
               "optional": true,
               "desc": "到期月份"
+            },
+            {
+              "name": "opt_code",
+              "type": "string",
+              "optional": true,
+              "desc": "标的代码"
+            },
+            {
+              "name": "exchange",
+              "type": "string",
+              "optional": true,
+              "desc": "交易所"
+            },
+            {
+              "name": "opt_multiplier",
+              "type": "float64",
+              "optional": true,
+              "desc": "合约乘数"
+            },
+            {
+              "name": "s_month",
+              "type": "string",
+              "optional": true,
+              "desc": "到期月份（原值）"
+            },
+            {
+              "name": "list_price",
+              "type": "float64",
+              "optional": true,
+              "desc": "挂牌价（元）"
+            },
+            {
+              "name": "last_edate",
+              "type": "string",
+              "optional": true,
+              "desc": "最后交易日"
+            },
+            {
+              "name": "last_ddate",
+              "type": "string",
+              "optional": true,
+              "desc": "最后交割日"
+            },
+            {
+              "name": "quote_unit",
+              "type": "string",
+              "optional": true,
+              "desc": "报价单位"
+            },
+            {
+              "name": "min_price_chg",
+              "type": "float64",
+              "optional": true,
+              "desc": "最小价格变动（元）"
             }
           ],
           "when_to_use": [
@@ -4845,7 +4969,7 @@
           "boundary": "快照日缺省=最新、含已摘牌合约；underlying 必须带 .SH/.SZ 后缀（可带 OP 前缀，裸 6 位受控报错）。",
           "coverage_start": {
             "date": "2015-02-09",
-            "note": "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；商品五所自 DCE 2017-03-31/CZCE 2017-04-19/SHFE 2018-09-21/INE 2021-06-21/GFEX 2022-12-26（2026-12-24 批 4 实测）；覆盖随交易所与合约挂牌"
+            "note": "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；覆盖随交易所与合约挂牌"
           }
         },
         {
@@ -5013,14 +5137,14 @@
             }
           ],
           "when_to_use": [
-            "单合约期权日行情（最近 N 日或 begin/end 区间）",
+            "单合约期权日行情（最近 N 日）",
             "期权价格序列",
             "隐含波动率分析的底表"
           ],
-          "boundary": "交易日 EOD 收盘口径（date 升序、上限 1000 超限受控报错；begin/end 区间命中 >1000 行受控报错、不静默截断）；合约码后缀路由交易所（.SH/.SZ/.CFX/.DCE/.CZCE/.SHF/.INE/.GFE 八所）。",
+          "boundary": "交易日 EOD 收盘口径（date 升序、上限 1000 超限受控报错）；合约码后缀路由交易所（.SH/.SZ/.CFX）。",
           "coverage_start": {
             "date": "2015-02-09",
-            "note": "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；商品五所自 DCE 2017-03-31/CZCE 2017-04-19/SHFE 2018-09-21/INE 2021-06-21/GFEX 2022-12-26（2026-12-24 批 4 实测）；覆盖随交易所与合约挂牌"
+            "note": "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；覆盖随交易所与合约挂牌"
           }
         },
         {
@@ -5139,6 +5263,12 @@
               ]
             },
             {
+              "name": "exchange",
+              "type": "string",
+              "optional": true,
+              "desc": "交易所"
+            },
+            {
               "name": "amount",
               "type": "float64",
               "optional": true,
@@ -5147,6 +5277,60 @@
                 0,
                 1000000000000.0
               ]
+            },
+            {
+              "name": "opt_code",
+              "type": "string",
+              "optional": true,
+              "desc": "标的代码"
+            },
+            {
+              "name": "opt_multiplier",
+              "type": "float64",
+              "optional": true,
+              "desc": "合约乘数"
+            },
+            {
+              "name": "s_month",
+              "type": "string",
+              "optional": true,
+              "desc": "到期月份（原值）"
+            },
+            {
+              "name": "list_price",
+              "type": "float64",
+              "optional": true,
+              "desc": "挂牌价（元）"
+            },
+            {
+              "name": "last_edate",
+              "type": "string",
+              "optional": true,
+              "desc": "最后交易日"
+            },
+            {
+              "name": "last_ddate",
+              "type": "string",
+              "optional": true,
+              "desc": "最后交割日"
+            },
+            {
+              "name": "quote_unit",
+              "type": "string",
+              "optional": true,
+              "desc": "报价单位"
+            },
+            {
+              "name": "min_price_chg",
+              "type": "float64",
+              "optional": true,
+              "desc": "最小价格变动（元）"
+            },
+            {
+              "name": "exercise_type",
+              "type": "string",
+              "optional": true,
+              "desc": "行权方式"
             }
           ],
           "when_to_use": [
@@ -5157,7 +5341,7 @@
           "boundary": "主档为 EOD 截面、当日行情为盘中实时，两者合并后按行权价升序 C/P 分组；limit 截前 N 行（上限 500 超限受控报错）。",
           "coverage_start": {
             "date": "2015-02-09",
-            "note": "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；商品五所自 DCE 2017-03-31/CZCE 2017-04-19/SHFE 2018-09-21/INE 2021-06-21/GFEX 2022-12-26（2026-12-24 批 4 实测）；覆盖随交易所与合约挂牌"
+            "note": "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；覆盖随交易所与合约挂牌"
           }
         }
       ]
@@ -5889,7 +6073,7 @@
             "股息率速查（小数）",
             "高股息筛选的基准值"
           ],
-          "boundary": "TTM 分红总额 / 最新市值（小数，0.0396=3.96%）；无分红记录返回 None；分位与趋势用 snapshot。"
+          "boundary": "TTM 分红总额 / 最新市值（小数，0.0396=3.96%）；无分红记录返回 None；分位与趋势用 snapshot。要 TTM 股息率的**日频历史序列**用 cli.valuation.daily_basic（fields=[\"dv_ttm\"]，同引擎同口径的逐日版本；仅 A 股、窗 ≈3y）。"
         },
         {
           "name": "bonus.snapshot_payout_ttm",
@@ -7979,7 +8163,8 @@
           ],
           "when_to_use": [
             "主力持仓接口的机构类型码对照（1-6 是哪六类）",
-            "按类型过滤前先查类型目录"
+            "按类型过滤前先查类型目录",
+            "跨面口径核对：机构侧六类家数与基金侧明细（cli.fund.holdings）互补不可互推"
           ],
           "boundary": "静态目录（code/name 6 行）；不返回任何持仓数据；类型行数据用 holdings.main / holdings.main_latest。",
           "coverage_start": {
@@ -8651,6 +8836,78 @@
                       "type": "string",
                       "optional": false,
                       "desc": "到账日"
+                    },
+                    {
+                      "name": "_id",
+                      "type": "string",
+                      "optional": true,
+                      "desc": "事件主键"
+                    },
+                    {
+                      "name": "report_period",
+                      "type": "string",
+                      "optional": true,
+                      "desc": "报告期"
+                    },
+                    {
+                      "name": "dividend_type",
+                      "type": "string",
+                      "optional": true,
+                      "desc": "分红类型（年度/中期等）"
+                    },
+                    {
+                      "name": "dps",
+                      "type": "float64",
+                      "optional": true,
+                      "desc": "每股股利（元/股）"
+                    },
+                    {
+                      "name": "bonus_share",
+                      "type": "float64",
+                      "optional": true,
+                      "desc": "每股送股"
+                    },
+                    {
+                      "name": "transfer",
+                      "type": "float64",
+                      "optional": true,
+                      "desc": "每股转增"
+                    },
+                    {
+                      "name": "currency",
+                      "type": "string",
+                      "optional": true,
+                      "desc": "币种"
+                    },
+                    {
+                      "name": "status",
+                      "type": "string",
+                      "optional": true,
+                      "desc": "方案状态"
+                    },
+                    {
+                      "name": "uk",
+                      "type": "string",
+                      "optional": true,
+                      "desc": "唯一键"
+                    },
+                    {
+                      "name": "notice_title",
+                      "type": "string",
+                      "optional": true,
+                      "desc": "公告标题"
+                    },
+                    {
+                      "name": "notice_url",
+                      "type": "string",
+                      "optional": true,
+                      "desc": "公告链接"
+                    },
+                    {
+                      "name": "notice_pdf",
+                      "type": "string",
+                      "optional": true,
+                      "desc": "公告 PDF 链接"
                     }
                   ]
                 }
@@ -11005,6 +11262,108 @@
               "type": "string",
               "optional": true,
               "desc": "错误码（无错为空）"
+            },
+            {
+              "name": "summary",
+              "type": "string",
+              "optional": true,
+              "desc": "文档摘要首行"
+            },
+            {
+              "name": "report_period",
+              "type": "string",
+              "optional": true,
+              "desc": "报告期"
+            },
+            {
+              "name": "canonical_md",
+              "type": "bool",
+              "optional": true,
+              "desc": "是否规范 markdown 档"
+            },
+            {
+              "name": "md_gate",
+              "type": "string",
+              "optional": true,
+              "desc": "质量门判定"
+            },
+            {
+              "name": "md_score",
+              "type": "int",
+              "optional": true,
+              "desc": "markdown 质量分"
+            },
+            {
+              "name": "md_rank",
+              "type": "int",
+              "optional": true,
+              "desc": "markdown 质量档位"
+            },
+            {
+              "name": "md_metrics",
+              "type": "object",
+              "optional": true,
+              "desc": "markdown 质量明细"
+            },
+            {
+              "name": "archive_policy",
+              "type": "string",
+              "optional": true,
+              "desc": "归档策略"
+            },
+            {
+              "name": "clean_state",
+              "type": "string",
+              "optional": true,
+              "desc": "清洗状态"
+            },
+            {
+              "name": "pdf_state",
+              "type": "string",
+              "optional": true,
+              "desc": "PDF 归档状态 pending|downloading|fetched|failed"
+            },
+            {
+              "name": "meta_registered_at",
+              "type": "int",
+              "optional": true,
+              "desc": "元数据登记时间戳"
+            },
+            {
+              "name": "priority",
+              "type": "int",
+              "optional": true,
+              "desc": "调度优先级"
+            },
+            {
+              "name": "raw_backfill_adapter",
+              "type": "string",
+              "optional": true,
+              "desc": "回补适配器"
+            },
+            {
+              "name": "raw_backfill_state",
+              "type": "string",
+              "optional": true,
+              "desc": "回补状态"
+            },
+            {
+              "name": "text_engine",
+              "type": "string",
+              "optional": true,
+              "desc": "正文提取引擎"
+            },
+            {
+              "name": "has_base_text",
+              "type": "bool",
+              "optional": true,
+              "desc": "是否有基线正文"
+            },
+            {
+              "name": "markdown_kind",
+              "type": "string",
+              "optional": true,
+              "desc": "markdown 档类型"
             }
           ],
           "when_to_use": [
@@ -11053,6 +11412,12 @@
               "type": "bool",
               "optional": false,
               "desc": "是否截断"
+            },
+            {
+              "name": "text_oss",
+              "type": "string",
+              "optional": true,
+              "desc": "正文全文对象存储链接（含全文时）"
             },
             {
               "name": "page",
@@ -11161,6 +11526,66 @@
               "type": "string",
               "optional": true,
               "desc": "关联证券代码（可空）"
+            },
+            {
+              "name": "summary",
+              "type": "string",
+              "optional": true,
+              "desc": "文档摘要首行"
+            },
+            {
+              "name": "report_period",
+              "type": "string",
+              "optional": true,
+              "desc": "报告期"
+            },
+            {
+              "name": "canonical_md",
+              "type": "bool",
+              "optional": true,
+              "desc": "是否规范 markdown 档"
+            },
+            {
+              "name": "md_gate",
+              "type": "string",
+              "optional": true,
+              "desc": "质量门判定"
+            },
+            {
+              "name": "md_score",
+              "type": "int",
+              "optional": true,
+              "desc": "markdown 质量分"
+            },
+            {
+              "name": "md_rank",
+              "type": "int",
+              "optional": true,
+              "desc": "markdown 质量档位"
+            },
+            {
+              "name": "md_metrics",
+              "type": "object",
+              "optional": true,
+              "desc": "markdown 质量明细"
+            },
+            {
+              "name": "base_text_available",
+              "type": "bool",
+              "optional": true,
+              "desc": "是否有基线正文"
+            },
+            {
+              "name": "mda_chars",
+              "type": "int",
+              "optional": true,
+              "desc": "经营评述字符数"
+            },
+            {
+              "name": "mda_sections",
+              "type": "int",
+              "optional": true,
+              "desc": "经营评述节数"
             }
           ],
           "when_to_use": [
@@ -11233,6 +11658,48 @@
               "type": "string",
               "optional": false,
               "desc": "失败原因（status=failed 时，可空串）"
+            },
+            {
+              "name": "summary",
+              "type": "string",
+              "optional": true,
+              "desc": "文档摘要首行"
+            },
+            {
+              "name": "report_period",
+              "type": "string",
+              "optional": true,
+              "desc": "报告期"
+            },
+            {
+              "name": "canonical_md",
+              "type": "bool",
+              "optional": true,
+              "desc": "是否规范 markdown 档"
+            },
+            {
+              "name": "md_gate",
+              "type": "string",
+              "optional": true,
+              "desc": "质量门判定"
+            },
+            {
+              "name": "md_score",
+              "type": "int",
+              "optional": true,
+              "desc": "markdown 质量分"
+            },
+            {
+              "name": "md_rank",
+              "type": "int",
+              "optional": true,
+              "desc": "markdown 质量档位"
+            },
+            {
+              "name": "md_metrics",
+              "type": "object",
+              "optional": true,
+              "desc": "markdown 质量明细"
             }
           ],
           "when_to_use": [
@@ -11309,8 +11776,8 @@
             {
               "name": "text",
               "type": "string",
-              "optional": false,
-              "desc": "正文"
+              "optional": true,
+              "desc": "正文（find_by_key 惰性投影，按需才回）"
             },
             {
               "name": "convert_policy",
@@ -11365,6 +11832,96 @@
               "type": "string",
               "optional": true,
               "desc": "错误码（无错为空）"
+            },
+            {
+              "name": "summary",
+              "type": "string",
+              "optional": true,
+              "desc": "文档摘要首行"
+            },
+            {
+              "name": "report_period",
+              "type": "string",
+              "optional": true,
+              "desc": "报告期"
+            },
+            {
+              "name": "canonical_md",
+              "type": "bool",
+              "optional": true,
+              "desc": "是否规范 markdown 档"
+            },
+            {
+              "name": "md_gate",
+              "type": "string",
+              "optional": true,
+              "desc": "质量门判定"
+            },
+            {
+              "name": "md_score",
+              "type": "int",
+              "optional": true,
+              "desc": "markdown 质量分"
+            },
+            {
+              "name": "md_rank",
+              "type": "int",
+              "optional": true,
+              "desc": "markdown 质量档位"
+            },
+            {
+              "name": "md_metrics",
+              "type": "object",
+              "optional": true,
+              "desc": "markdown 质量明细"
+            },
+            {
+              "name": "archive_policy",
+              "type": "string",
+              "optional": true,
+              "desc": "归档策略"
+            },
+            {
+              "name": "clean_state",
+              "type": "string",
+              "optional": true,
+              "desc": "清洗状态"
+            },
+            {
+              "name": "pdf_state",
+              "type": "string",
+              "optional": true,
+              "desc": "PDF 归档状态 pending|downloading|fetched|failed"
+            },
+            {
+              "name": "meta_registered_at",
+              "type": "int",
+              "optional": true,
+              "desc": "元数据登记时间戳"
+            },
+            {
+              "name": "priority",
+              "type": "int",
+              "optional": true,
+              "desc": "调度优先级"
+            },
+            {
+              "name": "raw_backfill_adapter",
+              "type": "string",
+              "optional": true,
+              "desc": "回补适配器"
+            },
+            {
+              "name": "raw_backfill_state",
+              "type": "string",
+              "optional": true,
+              "desc": "回补状态"
+            },
+            {
+              "name": "text_engine",
+              "type": "string",
+              "optional": true,
+              "desc": "正文提取引擎"
             }
           ],
           "when_to_use": [
@@ -11454,8 +12011,8 @@
             {
               "name": "text",
               "type": "string",
-              "optional": false,
-              "desc": "正文"
+              "optional": true,
+              "desc": "正文（find_by_key 惰性投影，按需才回）"
             },
             {
               "name": "convert_policy",
@@ -11522,6 +12079,96 @@
               "type": "string",
               "optional": true,
               "desc": "错误码（无错为空）"
+            },
+            {
+              "name": "summary",
+              "type": "string",
+              "optional": true,
+              "desc": "文档摘要首行"
+            },
+            {
+              "name": "report_period",
+              "type": "string",
+              "optional": true,
+              "desc": "报告期"
+            },
+            {
+              "name": "canonical_md",
+              "type": "bool",
+              "optional": true,
+              "desc": "是否规范 markdown 档"
+            },
+            {
+              "name": "md_gate",
+              "type": "string",
+              "optional": true,
+              "desc": "质量门判定"
+            },
+            {
+              "name": "md_score",
+              "type": "int",
+              "optional": true,
+              "desc": "markdown 质量分"
+            },
+            {
+              "name": "md_rank",
+              "type": "int",
+              "optional": true,
+              "desc": "markdown 质量档位"
+            },
+            {
+              "name": "md_metrics",
+              "type": "object",
+              "optional": true,
+              "desc": "markdown 质量明细"
+            },
+            {
+              "name": "archive_policy",
+              "type": "string",
+              "optional": true,
+              "desc": "归档策略"
+            },
+            {
+              "name": "clean_state",
+              "type": "string",
+              "optional": true,
+              "desc": "清洗状态"
+            },
+            {
+              "name": "pdf_state",
+              "type": "string",
+              "optional": true,
+              "desc": "PDF 归档状态 pending|downloading|fetched|failed"
+            },
+            {
+              "name": "meta_registered_at",
+              "type": "int",
+              "optional": true,
+              "desc": "元数据登记时间戳"
+            },
+            {
+              "name": "priority",
+              "type": "int",
+              "optional": true,
+              "desc": "调度优先级"
+            },
+            {
+              "name": "raw_backfill_adapter",
+              "type": "string",
+              "optional": true,
+              "desc": "回补适配器"
+            },
+            {
+              "name": "raw_backfill_state",
+              "type": "string",
+              "optional": true,
+              "desc": "回补状态"
+            },
+            {
+              "name": "text_engine",
+              "type": "string",
+              "optional": true,
+              "desc": "正文提取引擎"
             }
           ],
           "when_to_use": [
@@ -11935,7 +12582,7 @@
               "name": "object_num",
               "type": "int",
               "optional": false,
-              "desc": "参与对象数（=拆行数）",
+              "desc": "参与对象数（家，=拆行数）",
               "range": [
                 0,
                 1000
@@ -17453,7 +18100,7 @@
             ],
             "bondAmount": [
               0,
-              10000000000.0
+              100000000000.0
             ],
             "issueScale": [
               0,
@@ -17560,12 +18207,12 @@
               1
             ],
             "stockRoe": [
-              -2,
-              5
+              -200,
+              20
             ],
             "stockPe": [
-              -10000.0,
-              10000.0
+              -100000.0,
+              100000.0
             ],
             "stockPb": [
               -10000.0,
@@ -17613,7 +18260,7 @@
             ],
             "onlineWinRate": [
               0,
-              1
+              10
             ],
             "resetRatio": [
               0,
@@ -17719,7 +18366,7 @@
               "desc": "成交额（元）",
               "range": [
                 0,
-                10000000000.0
+                100000000000.0
               ]
             },
             {
@@ -17738,8 +18385,8 @@
               "optional": true,
               "desc": "正股 ROE",
               "range": [
-                -2,
-                5
+                -200,
+                20
               ]
             },
             {
@@ -17955,10 +18602,10 @@
               "name": "onlineWinRate",
               "type": "float64",
               "optional": true,
-              "desc": "网上中签率（小数）",
+              "desc": "网上中签率（%）",
               "range": [
                 0,
-                1
+                10
               ]
             },
             {
@@ -18464,8 +19111,8 @@
               "optional": true,
               "desc": "正股市盈率",
               "range": [
-                -10000.0,
-                10000.0
+                -100000.0,
+                100000.0
               ]
             },
             {
@@ -18537,7 +19184,7 @@
             ],
             "bondAmount": [
               0,
-              10000000000.0
+              100000000000.0
             ],
             "issueScale": [
               0,
@@ -18640,8 +19287,8 @@
               1
             ],
             "stockRoe": [
-              -2,
-              5
+              -200,
+              20
             ],
             "theoreticalDeviation": [
               -1,
@@ -18657,7 +19304,7 @@
             ],
             "onlineWinRate": [
               0,
-              1
+              10
             ],
             "resetRatio": [
               0,
@@ -18763,7 +19410,7 @@
               "desc": "成交额（元）",
               "range": [
                 0,
-                10000000000.0
+                100000000000.0
               ]
             },
             {
@@ -18782,8 +19429,8 @@
               "optional": true,
               "desc": "正股 ROE",
               "range": [
-                -2,
-                5
+                -200,
+                20
               ]
             },
             {
@@ -18999,10 +19646,10 @@
               "name": "onlineWinRate",
               "type": "float64",
               "optional": true,
-              "desc": "网上中签率（小数）",
+              "desc": "网上中签率（%）",
               "range": [
                 0,
-                1
+                10
               ]
             },
             {
@@ -19368,7 +20015,7 @@
             ],
             "bondAmount": [
               0,
-              10000000000.0
+              100000000000.0
             ],
             "issueScale": [
               0,
@@ -19471,8 +20118,8 @@
               1
             ],
             "stockRoe": [
-              -2,
-              5
+              -200,
+              20
             ],
             "theoreticalDeviation": [
               -1,
@@ -19488,7 +20135,7 @@
             ],
             "onlineWinRate": [
               0,
-              1
+              10
             ],
             "resetRatio": [
               0,
@@ -19594,7 +20241,7 @@
               "desc": "成交额（元）",
               "range": [
                 0,
-                10000000000.0
+                100000000000.0
               ]
             },
             {
@@ -19613,8 +20260,8 @@
               "optional": true,
               "desc": "正股 ROE",
               "range": [
-                -2,
-                5
+                -200,
+                20
               ]
             },
             {
@@ -19830,10 +20477,10 @@
               "name": "onlineWinRate",
               "type": "float64",
               "optional": true,
-              "desc": "网上中签率（小数）",
+              "desc": "网上中签率（%）",
               "range": [
                 0,
-                1
+                10
               ]
             },
             {
@@ -21313,7 +21960,7 @@
             ],
             "amount": [
               0,
-              10000000000.0
+              100000000000.0
             ],
             "turnover": [
               0,
@@ -21434,7 +22081,7 @@
               "desc": "成交额（元）",
               "range": [
                 0,
-                10000000000.0
+                100000000000.0
               ]
             },
             {
@@ -24976,7 +25623,7 @@
             "指数当前估值水平",
             "沪深300 现在贵不贵？"
           ],
-          "boundary": "要看历史趋势与分位用 cli.index.trend（周频序列）。"
+          "boundary": "要看历史趋势与分位用 cli.index.trend（周频序列）。**series 为季度采样点**（每季末一档，非日频——最新档可能滞后当前日期一个季度内，属设计而非断更）；上游未供数的键 pb/dv 为 0、pe 为 null。"
         },
         {
           "name": "indices.universe_keys",
@@ -27738,7 +28385,10 @@
             "low": "元",
             "close": "元",
             "amount": "元",
-            "percent": "小数"
+            "percent": "小数",
+            "pre_close": "元",
+            "change": "元",
+            "amplitude": "小数"
           },
           "ranges": {
             "percent": [
@@ -27767,7 +28417,19 @@
             ],
             "amount": [
               0,
-              100000000000.0
+              1000000000000.0
+            ],
+            "pre_close": [
+              0,
+              10000000.0
+            ],
+            "change": [
+              -1000000.0,
+              1000000.0
+            ],
+            "amplitude": [
+              0,
+              20
             ]
           },
           "checks": [
@@ -27849,7 +28511,7 @@
               "unit": "元",
               "range": [
                 0,
-                100000000000.0
+                1000000000000.0
               ]
             },
             {
@@ -27862,6 +28524,39 @@
                 -1,
                 30
               ]
+            },
+            {
+              "name": "pre_close",
+              "type": "float64",
+              "optional": true,
+              "desc": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）",
+              "unit": "元",
+              "range": [
+                0,
+                10000000.0
+              ]
+            },
+            {
+              "name": "change",
+              "type": "float64",
+              "optional": true,
+              "desc": "涨跌额 close−pre_close（元）",
+              "unit": "元",
+              "range": [
+                -1000000.0,
+                1000000.0
+              ]
+            },
+            {
+              "name": "amplitude",
+              "type": "float64",
+              "optional": true,
+              "desc": "振幅 (high−low)÷pre_close（小数）",
+              "unit": "小数",
+              "range": [
+                0,
+                20
+              ]
             }
           ],
           "when_to_use": [
@@ -27870,7 +28565,7 @@
             "回测取历史收盘价序列",
             "某票过去一年的量价数据"
           ],
-          "boundary": "日K为交易日 EOD 收盘口径（每交易日收盘后更新，盘中不含当日未收盘 bar；要盘中实时价用 cli.kline.live）；要前复权/后复权价用 cli.kline.bars(adj=...)(组合面)；要分钟级用 cli.kline.min_bars。",
+          "boundary": "日K为交易日 EOD 收盘口径（每交易日收盘后更新，盘中不含当日未收盘 bar；要盘中实时价用 cli.kline.live）；要前复权/后复权价用 cli.kline.bars(adj=...)(组合面)；要分钟级用 cli.kline.min_bars。pre_close/change/amplitude 为推导列（由 close÷(1+percent) 反推，源涨跌幅缺失的行诚实缺列不补 0）；换手率不在此面——用 cli.valuation.daily_basic（fields 含 turnover_rate，自由流通口径），逐行 join 不经济且口径分域。",
           "coverage_start": {
             "date": null,
             "note": "覆盖起点随市场与标的而异（日线自各市场最早可得日；各市场/标的以首根可得 K 线为准）"
@@ -27959,6 +28654,24 @@
                 -1,
                 30
               ]
+            },
+            {
+              "name": "pre_close",
+              "type": "float64",
+              "optional": true,
+              "desc": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）"
+            },
+            {
+              "name": "change",
+              "type": "float64",
+              "optional": true,
+              "desc": "涨跌额 close−pre_close（元）"
+            },
+            {
+              "name": "amplitude",
+              "type": "float64",
+              "optional": true,
+              "desc": "振幅 (high−low)÷pre_close（小数）"
             }
           ]
         },
@@ -28028,6 +28741,24 @@
               "type": "float64",
               "optional": true,
               "desc": "涨跌幅"
+            },
+            {
+              "name": "pre_close",
+              "type": "float64",
+              "optional": true,
+              "desc": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）"
+            },
+            {
+              "name": "change",
+              "type": "float64",
+              "optional": true,
+              "desc": "涨跌额 close−pre_close（元）"
+            },
+            {
+              "name": "amplitude",
+              "type": "float64",
+              "optional": true,
+              "desc": "振幅 (high−low)÷pre_close（小数）"
             }
           ]
         },
@@ -28045,7 +28776,10 @@
             "high": "元",
             "low": "元",
             "close": "元",
-            "amount": "元"
+            "amount": "元",
+            "pre_close": "元",
+            "change": "元",
+            "amplitude": "小数"
           },
           "ranges": {
             "percent": [
@@ -28058,7 +28792,7 @@
             ],
             "amount": [
               0,
-              100000000000.0
+              1000000000000.0
             ],
             "open": [
               0,
@@ -28156,7 +28890,7 @@
               "unit": "元",
               "range": [
                 0,
-                100000000000.0
+                1000000000000.0
               ]
             },
             {
@@ -28169,6 +28903,27 @@
                 -1,
                 30
               ]
+            },
+            {
+              "name": "pre_close",
+              "type": "float64",
+              "optional": true,
+              "desc": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）",
+              "unit": "元"
+            },
+            {
+              "name": "change",
+              "type": "float64",
+              "optional": true,
+              "desc": "涨跌额（元）",
+              "unit": "元"
+            },
+            {
+              "name": "amplitude",
+              "type": "float64",
+              "optional": true,
+              "desc": "振幅（小数）",
+              "unit": "小数"
             }
           ],
           "when_to_use": [
@@ -29647,6 +30402,24 @@
               "type": "float64",
               "optional": true,
               "desc": "涨跌幅"
+            },
+            {
+              "name": "pre_close",
+              "type": "float64",
+              "optional": true,
+              "desc": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）"
+            },
+            {
+              "name": "change",
+              "type": "float64",
+              "optional": true,
+              "desc": "涨跌额 close−pre_close（元）"
+            },
+            {
+              "name": "amplitude",
+              "type": "float64",
+              "optional": true,
+              "desc": "振幅 (high−low)÷pre_close（小数）"
             }
           ]
         },
@@ -29713,6 +30486,24 @@
               "type": "float64",
               "optional": true,
               "desc": "涨跌幅"
+            },
+            {
+              "name": "pre_close",
+              "type": "float64",
+              "optional": true,
+              "desc": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）"
+            },
+            {
+              "name": "change",
+              "type": "float64",
+              "optional": true,
+              "desc": "涨跌额（元）"
+            },
+            {
+              "name": "amplitude",
+              "type": "float64",
+              "optional": true,
+              "desc": "振幅（小数）"
             }
           ]
         },
@@ -29779,6 +30570,24 @@
               "type": "float64",
               "optional": true,
               "desc": "涨跌幅"
+            },
+            {
+              "name": "pre_close",
+              "type": "float64",
+              "optional": true,
+              "desc": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）"
+            },
+            {
+              "name": "change",
+              "type": "float64",
+              "optional": true,
+              "desc": "涨跌额（元）"
+            },
+            {
+              "name": "amplitude",
+              "type": "float64",
+              "optional": true,
+              "desc": "振幅（小数）"
             }
           ]
         },
@@ -29867,6 +30676,24 @@
                 -1,
                 30
               ]
+            },
+            {
+              "name": "pre_close",
+              "type": "float64",
+              "optional": true,
+              "desc": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）"
+            },
+            {
+              "name": "change",
+              "type": "float64",
+              "optional": true,
+              "desc": "涨跌额（元）"
+            },
+            {
+              "name": "amplitude",
+              "type": "float64",
+              "optional": true,
+              "desc": "振幅（小数）"
             }
           ]
         },
@@ -29933,6 +30760,24 @@
               "type": "float64",
               "optional": true,
               "desc": "涨跌幅"
+            },
+            {
+              "name": "pre_close",
+              "type": "float64",
+              "optional": true,
+              "desc": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）"
+            },
+            {
+              "name": "change",
+              "type": "float64",
+              "optional": true,
+              "desc": "涨跌额（元）"
+            },
+            {
+              "name": "amplitude",
+              "type": "float64",
+              "optional": true,
+              "desc": "振幅（小数）"
             }
           ],
           "when_to_use": [
@@ -30005,6 +30850,24 @@
               "type": "float64",
               "optional": true,
               "desc": "涨跌幅"
+            },
+            {
+              "name": "pre_close",
+              "type": "float64",
+              "optional": true,
+              "desc": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）"
+            },
+            {
+              "name": "change",
+              "type": "float64",
+              "optional": true,
+              "desc": "涨跌额（元）"
+            },
+            {
+              "name": "amplitude",
+              "type": "float64",
+              "optional": true,
+              "desc": "振幅（小数）"
             }
           ],
           "when_to_use": [
@@ -30028,7 +30891,10 @@
             "low": "元",
             "close": "元",
             "amount": "元",
-            "percent": "小数"
+            "percent": "小数",
+            "pre_close": "元",
+            "change": "元",
+            "amplitude": "小数"
           },
           "ranges": {
             "percent": [
@@ -30057,7 +30923,19 @@
             ],
             "amount": [
               0,
-              100000000000.0
+              1000000000000.0
+            ],
+            "pre_close": [
+              0,
+              10000000.0
+            ],
+            "change": [
+              -1000000.0,
+              1000000.0
+            ],
+            "amplitude": [
+              0,
+              20
             ]
           },
           "checks": [
@@ -30139,7 +31017,7 @@
               "unit": "元",
               "range": [
                 0,
-                100000000000.0
+                1000000000000.0
               ]
             },
             {
@@ -30151,6 +31029,39 @@
               "range": [
                 -1,
                 30
+              ]
+            },
+            {
+              "name": "pre_close",
+              "type": "float64",
+              "optional": true,
+              "desc": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）",
+              "unit": "元",
+              "range": [
+                0,
+                10000000.0
+              ]
+            },
+            {
+              "name": "change",
+              "type": "float64",
+              "optional": true,
+              "desc": "涨跌额 close−pre_close（元）",
+              "unit": "元",
+              "range": [
+                -1000000.0,
+                1000000.0
+              ]
+            },
+            {
+              "name": "amplitude",
+              "type": "float64",
+              "optional": true,
+              "desc": "振幅 (high−low)÷pre_close（小数）",
+              "unit": "小数",
+              "range": [
+                0,
+                20
               ]
             }
           ],
@@ -30227,6 +31138,24 @@
               "type": "float64",
               "optional": true,
               "desc": "涨跌幅"
+            },
+            {
+              "name": "pre_close",
+              "type": "float64",
+              "optional": true,
+              "desc": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）"
+            },
+            {
+              "name": "change",
+              "type": "float64",
+              "optional": true,
+              "desc": "涨跌额 close−pre_close（元）"
+            },
+            {
+              "name": "amplitude",
+              "type": "float64",
+              "optional": true,
+              "desc": "振幅 (high−low)÷pre_close（小数）"
             }
           ]
         },
@@ -32924,7 +33853,7 @@
             }
           ],
           "when_to_use": [
-            "北向资金今天净流入多少",
+            "北向资金今天成交了多少（2024-08-19 起交易所披露成交总额，净买入额已停披露）",
             "沪深港通南向/北向资金序列",
             "外资动向（沪股通/深股通/港股通）跟踪"
           ],
@@ -33228,7 +34157,7 @@
             "筛选器标的全集",
             "批量任务的标的清单底表"
           ],
-          "boundary": "当前市场全量截面（A≈5.7k / 港≈2.8k / 美≈5.3k 行），排序不保证——按代码处理前自行排序；含退市标识列；状态时间线用 lifecycle。"
+          "boundary": "当前市场全量截面（A≈5.7k / 港≈2.8k / 美≈5.3k 行），排序不保证——按代码处理前自行排序；本面为**当前在市证券**，无退市标识/退市日期列（上游无退市日期源），退市清单用 cli.intl.query_delisted（美股退市池），ST/停复牌时间线用 lifecycle；is_st 仅标识 ST 状态。"
         },
         {
           "name": "stocks.industry_list",

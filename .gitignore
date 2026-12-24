@@ -31,3 +31,6 @@ reports/
 # 兄弟仓 symlink（worktree 工具链解析用，误落主检出根时不得入库）
 /airflow
 /script
+
+# 运行时图表产物（cbond 图表生成器等本地产出，非仓库资产）
+figs/

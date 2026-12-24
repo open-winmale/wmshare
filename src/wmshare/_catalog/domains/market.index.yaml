@@ -214,7 +214,7 @@ functions:
       - "这个指数现在的 PE/PB 是多少？"
       - "指数当前估值水平"
       - "沪深300 现在贵不贵？"
-    boundary: "要看历史趋势与分位用 cli.index.trend（周频序列）。"
+    boundary: "要看历史趋势与分位用 cli.index.trend（周频序列）。**series 为季度采样点**（每季末一档，非日频——最新档可能滞后当前日期一个季度内，属设计而非断更）；上游未供数的键 pb/dv 为 0、pe 为 null。"
     cn: 指数估值时序（key 为指数键，如 index.hs300；可用键由 indices.universe_keys 枚举）
     layer: L0
     # 估值倍数界（2026-12-17 审计 2c）：复用 fund.valuation ±1e4 先例

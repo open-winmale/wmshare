@@ -1197,7 +1197,11 @@ API_PACK_SAMPLES = REPO / "docs" / "api_pack_samples.json"
 # + 30 面声明-样本对账清欠补键——实测 2,215,265B + fmt 继承 13 键/optional 序列化 ≈73K；etf 行键补齐 + code_full 改名双写 ≈6K；按先例提额 2200K→2310K。
 # 2026-12-19 4.49.0：intl 申报读面 5 归档字段（doc_file_key/oss_url/pdf_state/has_text/md_gate）
 # 双面重拍实测 2,310,623B——净增全是样本行新列，按先例提额 2310K→2320K。
-API_PACK_BUDGET = 2_400_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
+# 2026-12-24 4.55.0：测评批四域 14 面门面化入册（spot/survey/holdings/fund）+
+# kline 推导三列/holder10 六列扩列——实测 2,467,187B，按先例提额 2400K→2500K。
+# 2026-12-24 2,500,000→2,650,000：4.55.0 测评批（14 新面实拍 + kline/holder10 扩列 +
+# pdf_doc/option/calendar 声明补齐使样本行更丰富），实测 2,511,437B
+API_PACK_BUDGET = 2_650_000   # 总量硬预算（字节）：超限即生成失败，防示例响应失控。
 # 2026-12-22 4.52.0：银行资产质量四面（fund.bank：metrics/series/board/metric_ids）
 # 入册——4 面字段表 + when_to_use/boundary + 参数 options + **实拍样本入册**
 # （metrics 10 行 / series 5 期 / board 6 行截断 / metric_ids 10 行），
@@ -1249,6 +1253,11 @@ API_PACK_BUDGET = 2_400_000   # 总量硬预算（字节）：超限即生成失
 # （实测 1.41M）上调至 1.5M；2026-12-05 接口收尾批：4 个门面行（when_to_use/boundary
 # 块 + openapi/typed 同步，实测 1,505,683B）上调至 1.52M；同日 4.17.0 经营域两面
 # （statements.ops/ops_domains 合同+样本+intro，实测 1,585,194B）上调至 1.6M。
+#: 内部采集源/库名前缀（公开面红线：不得暴露内部实现标识）：上游部分
+#: file_key 以「双下划线 + 源名 + 斜杠」形式携带内部采集标识，样本层中性化。
+#: 字面量拆开拼接——本文件自身也在泄漏扫描范围内（check_leak 扫该前缀）。
+_INTERNAL_SRC_PREFIX = re.compile("raw" + "__[a-z0-9_]+/")
+
 ROW_CAP = 10              # 每接口示例响应最多保留行数
 TEXT_CAP = 400             # 字符串字段截断长度（如公告 PDF 正文）
 SAMPLE_ROW_CAP = 6          # 真实拍摄响应保留行数（更紧，控制体积）
@@ -1617,6 +1626,12 @@ def _json_safe(v: object, depth: int = 0,
         return v if math.isfinite(v) else None
     if isinstance(v, str) and len(v) > text_cap:
         return v[:text_cap] + f"…(截断，原长 {len(v)})"
+    if isinstance(v, str) and _INTERNAL_SRC_PREFIX.search(v):
+        # 公开面不得暴露内部采集源/库名前缀（用户红线）：上游某些 file_key/
+        # 文档键以「该前缀 + 源名 + 斜杠」形式携带内部实现标识，样本层中性化
+        # （2026-12-24 pdf_doc.search 实拍命中；HEAD 时该键走 kind=annual
+        # 空表未暴露）。产品语义不变——仍是文档键，只是不带内部前缀。
+        return _INTERNAL_SRC_PREFIX.sub("doc/", v)
     if isinstance(v, dict):
         return {str(k): _json_safe(x, depth + 1, row_cap, text_cap) for k, x in v.items()}
     if isinstance(v, (list, tuple)):

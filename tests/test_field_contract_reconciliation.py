@@ -53,7 +53,7 @@ EXACT_BASELINE = frozenset({
     "cbond.board", "cbond.latest_quotes",
 })
 KNOWN_MISMATCH = frozenset({
-    "holdertrade.by_symbol",
+    # 2026-12-24：holdertrade.by_symbol 重拍样本后销账（宽窗有数据，声明↔运行时全等）
     # （moneyflow.valid 于 2026-12-05 销账后，又于 4.31.0 重叠收缩移除，不再在册）
 })
 # equity.query_guarantee/query_litigation 已于 2026-12-03 销账：corp.equity.yaml
@@ -68,7 +68,10 @@ POLYMORPHIC_BRANCH_FIELDS: dict[str, frozenset[str]] = {
     # ec_enqueued 仅财报提取入队行）。query_filings 样本窗口恰好命中故无需登记；
     # recent 默认 7 日窗样本可能整窗不命中——登记为分支字段（幻影≠漏列，
     # 先例 equity.query_raise_projects.recovery_period）。
-    "intl.query_filings_recent": frozenset({"ec_enqueued", "PDF_OSS_URL", "PDF_KIND", "PDF_UPLOADED_AT"}),
+    # 2026-12-24 补登记 dn_enqueued（分红核查入队时间）：与 ec_enqueued 同族
+    # 稀疏列，script 侧 sys/intl/filings.xs 零产出、样本恒不出现（存量声明债）。
+    "intl.query_filings_recent": frozenset({"dn_enqueued", "ec_enqueued", "PDF_OSS_URL",
+                                            "PDF_KIND", "PDF_UPLOADED_AT"}),
     # 专业版批次 2（4.21.0）行级披露差异字段：仅部分行出现（2026-12-08 实拍样本
     # 均不含——委托理财 quota 额度行无逐笔列、重大合同年度统计仅部分年度分拆
     # 境内境外、募投项目仅部分披露回收期、合同逐笔列随合同类型变化），幻影≠漏列。
@@ -87,6 +90,15 @@ POLYMORPHIC_BRANCH_FIELDS: dict[str, frozenset[str]] = {
     # `{k: r.get(k) for k in keep if r.get(k) is not None}`）——note_code/tree_code
     # 仅登记了附注/树码的科目行才携带（幻影≠漏列，2026-12-17）。
     "statements.fields": frozenset({"note_code", "tree_code"}),
+    # pdf_doc.search 稀疏运维列（2026-12-24）：archive_policy/raw_backfill_* 等
+    # 只在已进入归档/回补流程的行携带，普通已 ready 行无这些键——单一样本
+    # 只能覆盖一类行（幻影≠漏列，同 intl.query_filings_recent 先例）。
+    "pdf_doc.search": frozenset({"archive_policy", "clean_state", "meta_registered_at",
+                                 "pdf_state", "priority", "raw_backfill_adapter",
+                                 "raw_backfill_state"}),
+    # kline.trades_today 回落分支字段（2026-12-24）：kind 只在逐笔回落源路径
+    # 出现（B/S 方向原文），主快照源路径无此键——单一样本只能覆盖一路。
+    "kline.trades_today": frozenset({"kind"}),
 }
 # 守护声明里有 range 且 shape 未声明 optional 的字段按「必填」审计（阈值 0%）。
 # optional: true 的字段契约允许 None、运行时 units.walk() 对缺失值也不校验——

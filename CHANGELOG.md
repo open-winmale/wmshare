@@ -9,6 +9,76 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.56.0] - 2026-12-24
+
+- **四域 14 面门面化**（测评批）：`cli.spot.daily/latest/varieties/series`（商品现期表）、
+  `cli.survey.stats/stat_events/detail/detail_events`（机构调研）、
+  `cli.holdings.main/main_latest/org_types`（主力持仓六类）、
+  `cli.fund.holdings/holdings_latest/periods`（逐基金持仓）——此前仅生成面/
+  底层 `cli.call` 可达、不在 FRIENDLY_INDEX 与 API.md；本批升入核心门面
+  （271→285，命名空间 39→43），签名/docstring 与生成面同源、行为零变化。
+- **`kline.bars`/`kline.last`/`kline.at_anchor`/`index.bars` 新增推导三列
+  `pre_close`/`change`/`amplitude`**（§7.3 MINOR 增量）：pre_close=close÷(1+涨跌幅)
+  反推（script fmt_maps 消费原始百分数、SDK 单行收口消费小数——数学等价）；
+  源涨跌幅缺失的行诚实缺列不补 0、真 0（平盘）保留；换手率不进 K 线面
+  （口径在 `valuation.daily_basic`，boundary 已指路）。script 侧缓存键
+  `m_kline_fmtmaps` v7→v8。
+- **`equity.query_holder10` 补报告期锚与增减持六列** `end_date`/`rank`/
+  `hold_market_cap`/`hold_state`/`hold_num_change`/`hold_ratio_qoq`——口径与
+  `query_holder10_history` 逐字段一致（缺失不落键）；股东性质源无字段诚实不建列。
+  script 侧共享缓存键 `m_eq_*` v5→v6。
+
+### Changed
+
+- **`moneyflow.hsgt` when_to_use 口径**：首条任务句改为「北向今日成交了多少
+  （2024-08-19 起披露成交总额）」——原文案仍教用户问净流入，与自家 boundary
+  的口径切换警戒自相矛盾。
+- **`equity.query_hgt` boundary 明示季度披露**：2024-08-19 起交易所停止每日
+  披露北向持股明细、改季度披露（实测最新一期 2026-09-30 单期截面）；
+  when_to_use 同步收敛为「最新季度持仓截面」。
+- **`index.valuation` boundary 明示季度采样**：series 为每季末一档（最新档可能
+  滞后一个季度内，属设计而非断更）。
+- **`stocks.list` boundary 修正**：删「含退市标识列」假声明（实现无该列，
+  上游亦无退市日期源），改指 `intl.query_delisted` 与 `lifecycle`。
+- **`valuation.daily_basic` notes 补新鲜度合同**：工作日 17:05 物化、引擎
+  17:30 前未交付按 T-1 落库（2026-12-23 实证一轮）、缺口次日 self_heal 回补；
+  上游监控双登记（datastore 48h SLA + DATA_CALENDAR 180 集）。
+- **`dv_ttm` 双向互链**：valuation 侧明示「即个股股息率日频序列（TTM，仅 A 股）」、
+  `dividend.snapshot_yield_ttm` 侧指路日频序列。
+- **`kline` 域 `amount` 上界 1e11→1e12**：重拍实证指数键（沪深300 日成交
+  3.5e11）被个股口径误伤。
+- **`market.cbond.yaml` 量纲守护范围重校准（4 字段 × 三处同构块）**：全市场
+  1071 只转债实测分布定标——`bondAmount` 上界 1e10→1e11（146 亿成交被打穿）、
+  `amount` 同步 1e10→1e11、`stockRoe` [-2,5]→[-200,20]（分母趋零双尾无界，
+  实测 min -193.9 / max 5.63）、`stockPe` ±1e4→±1e5（EPS 趋零时 -69058 实测）、
+  `onlineWinRate` [0,1]→[0,10] 且单位标签由「小数」订正为「%」（实测 med
+  0.0042 / max 5.31 = 百分数数值，原声明单位与范围双错）。
+- **`deriv.option.yaml` 三面声明对齐上游 0d4d7429 读面扩面**：`option.bars`
+  补 `begin`/`end` 区间参数声明（原 yaml 缺参被 catalog 门禁拦下）+ `pre_close`/
+  `exchange` 两列；`option.contracts`/`option.chain` 补 9 合约静态键
+  （opt_code/exchange/opt_multiplier/s_month/list_price/last_edate/last_ddate/
+  quote_unit/min_price_chg，chain 另加 exercise_type）。
+- **`disc.pdf_doc.yaml` 五面声明补齐实拍键**：`read_text` 补 `text_oss`；
+  `read_markdown` 补质量门族 10 键（summary/report_period/canonical_md/
+  base_text_available/md_gate/md_score/md_rank/md_metrics/mda_chars/mda_sections）；
+  `status` 补 7 键；`find_by_key`/`find_by_url`/`search` 原始文档行补归档回补族
+  15 键；`text` 由必填改 optional（元数据面惰性投影，按需才回正文）。
+- **`disc.income.yaml` 分红日历 events 行补 12 键**：清洗层其余原键透传
+  （_id/report_period/dividend_type/dps/bonus_share/transfer/currency/status/
+  uk/notice_title/notice_url/notice_pdf），声明须覆盖样本全集。
+- **`__init__.py` DOC_SPEC 三处补登**：`index.bars` 补推导三列声明、
+  `kline.live` 补上游 tip 新增 4 键（symbol/change/amplitude/turnover_rate）。
+- **示例参数表修正（`tools/_introspect.py`）**：全局 `begin`/`end` 由 2026Q1
+  窄窗（3 个月）改近两年宽窗——窄窗把并购重组/违规处罚/股东户数等 15 个事件
+  稀疏面筛成空集、样本失去 shape 锻炼价值；`survey`/`holdings`/`fund` 新面参数名
+  由目录层 `sym` 订正为门面层 `symbol`（写错被静默吞掉退化成命名空间默认值，
+  fund 面因此拿到股票代码返空集）；`dividend.calendar` 的 `codes` 由指标码示例
+  （$PE_TTM）订正为证券代码（600519/000858）；`equity.query_violation` 示例标的
+  改 600696（600519 近两年零违规）；`pdf_doc.search` skip kind（annual 无档）。
+- **`tests/test_field_contract_reconciliation.py` 债务账本**：`holdertrade.by_symbol`
+  重拍后销账、`KNOWN_MISMATCH` 清空；新增 4 条 POLY 分支登记（intl.query_filings_recent
+  的 dn_enqueued、kline.trades_today 的 kind、pdf_doc.search 的 7 个归档运维列）。
+
 ## [4.55.0] - 2026-12-24
 
 ### Added

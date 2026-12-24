@@ -136,6 +136,7 @@ functions:
     when_to_use:
       - "主力持仓接口的机构类型码对照（1-6 是哪六类）"
       - "按类型过滤前先查类型目录"
+      - "跨面口径核对：机构侧六类家数与基金侧明细（cli.fund.holdings）互补不可互推"
     coverage_start: {date: null, note: "静态映射（raw ORG_TYPES 1..6），无数据窗口语义"}
     boundary: "静态目录（code/name 6 行）；不返回任何持仓数据；类型行数据用
       holdings.main / holdings.main_latest。"

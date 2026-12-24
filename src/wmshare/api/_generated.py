@@ -85,14 +85,14 @@ IndicesValuationRow = TypedDict("IndicesValuationRow", {"ok": bool, "as_of": str
 IntlFiling_docRow = TypedDict("IntlFiling_docRow", {"accession": NotRequired[str], "file_key": NotRequired[str], "stock_code": NotRequired[str], "form": NotRequired[str], "file_date": NotRequired[str], "source_url": NotRequired[str], "oss_url": NotRequired[str], "pdf_state": NotRequired[str], "status": NotRequired[str], "md_gate": NotRequired[str], "has_text": NotRequired[bool]})
 IntlHoldings13f_holdingsRow = TypedDict("IntlHoldings13f_holdingsRow", {"ok": bool, "person_id": str, "name": str, "manager_name": str, "filer_cik": str, "reported_by_cik": str, "form": str, "accession": str, "filing_accessions": Any, "notice_accession": NotRequired[str], "filing_date": str, "period": str, "previous_period": NotRequired[str], "status": str, "scope": str, "position_count": int, "raw_row_count": int, "value_sum": float, "value_unit": str, "positions": Any, "changes": Any, "counts": Any, "_id": str, "error": NotRequired[str]})
 IntlIssue_infoRow = TypedDict("IntlIssue_infoRow", {"SECUCODE": str, "SECURITY_CODE": str, "SECURITY_NAME_ABBR": str, "ISIN_CODE": str, "BOARD": str, "TRADE_MARKET": str, "TRADE_UNIT": int, "LISTING_DATE": str, "SECURITY_TYPE": str, "GANGGUTONGBIAODISHEN": NotRequired[str], "GANGGUTONGBIAODIHU": NotRequired[str]})
-KlineQuery_lastRow = TypedDict("KlineQuery_lastRow", {"sas": NotRequired[str], "date": NotRequired[str], "open": NotRequired[float], "high": NotRequired[float], "low": NotRequired[float], "close": NotRequired[float], "volume": NotRequired[float], "amount": NotRequired[float], "percent": NotRequired[float]})
+KlineQuery_lastRow = TypedDict("KlineQuery_lastRow", {"sas": NotRequired[str], "date": NotRequired[str], "open": NotRequired[float], "high": NotRequired[float], "low": NotRequired[float], "close": NotRequired[float], "volume": NotRequired[float], "amount": NotRequired[float], "percent": NotRequired[float], "pre_close": NotRequired[float], "change": NotRequired[float], "amplitude": NotRequired[float]})
 KlineQuery_last_liveRow = TypedDict("KlineQuery_last_liveRow", {"date": NotRequired[str], "open": NotRequired[float], "high": NotRequired[float], "low": NotRequired[float], "close": NotRequired[float], "volume": NotRequired[float], "amount": NotRequired[float], "percent": NotRequired[float], "mv": NotRequired[float], "source": NotRequired[str]})
 KlineQuery_min1_liveRow = TypedDict("KlineQuery_min1_liveRow", {"symbol": str, "market": str, "trading_day": str, "updated_at": str, "bars": Any, "bar_n": int})
 KlineQuery_min1_live_metaRow = TypedDict("KlineQuery_min1_live_metaRow", {"symbol": str, "market": str, "trading_day": str, "updated_at": str, "bar_n": int})
 KlineQuery_min_barsRow = TypedDict("KlineQuery_min_barsRow", {"symbol": NotRequired[str], "market": NotRequired[str], "trading_day": str, "updated_at": str, "source": NotRequired[str], "bar_n": int, "bars": Any})
 KlineSnapshotRow = TypedDict("KlineSnapshotRow", {"symbol": str, "name": str, "industry": str, "kline_date": str, "kline_sas": str, "close": float, "percent": float, "volume": float, "amount": float, "chg_5d": float, "chg_10d": float, "chg_20d": float, "chg_90d": float, "roi_1y": float, "ma20": float, "ma60": float, "ma120": float, "vol_ratio_5": float, "mv": float, "mv_free": float, "ma60_up": bool, "is_st": bool, "is_suspend": bool})
 KlineIndex_breadth_summaryRow = TypedDict("KlineIndex_breadth_summaryRow", {"total": int, "up_pct": float, "down_pct": float, "flat_pct": float, "median_pct": float, "up": NotRequired[int], "down": NotRequired[int], "flat": NotRequired[int]})
-KlineQuery_last_adjRow = TypedDict("KlineQuery_last_adjRow", {"sas": NotRequired[str], "date": NotRequired[str], "open": NotRequired[float], "high": NotRequired[float], "low": NotRequired[float], "close": NotRequired[float], "volume": NotRequired[float], "amount": NotRequired[float], "percent": NotRequired[float]})
+KlineQuery_last_adjRow = TypedDict("KlineQuery_last_adjRow", {"sas": NotRequired[str], "date": NotRequired[str], "open": NotRequired[float], "high": NotRequired[float], "low": NotRequired[float], "close": NotRequired[float], "volume": NotRequired[float], "amount": NotRequired[float], "percent": NotRequired[float], "pre_close": NotRequired[float], "change": NotRequired[float], "amplitude": NotRequired[float]})
 KlineQuery_index_min1_live_metaRow = TypedDict("KlineQuery_index_min1_live_metaRow", {"symbol": str, "market": str, "trading_day": str, "updated_at": str, "bar_n": int})
 KlineIndex_field_loadRow = TypedDict("KlineIndex_field_loadRow", {"idx": NotRequired[Any]})
 KlineIndex_field_load_analysisRow = TypedDict("KlineIndex_field_load_analysisRow", {"idx": NotRequired[Any]})
@@ -106,11 +106,11 @@ NoticeQuery_stats_recentRow = TypedDict("NoticeQuery_stats_recentRow", {"reducti
 NoticeQuery_buildRow = TypedDict("NoticeQuery_buildRow", {"NOTICE_DATE": NotRequired[Any], "NOTICE_TYPE": NotRequired[Any], "stock_code": NotRequired[str]})
 NoticeRead_textRow = TypedDict("NoticeRead_textRow", {"ok": bool, "status": str, "text": str, "text_chars": int, "text_truncated": bool, "file_key": str, "source_url": str, "announce_date": str, "title": str, "error": str, "note": str})
 NoticeWindow_errorRow = TypedDict("NoticeWindow_errorRow", {"error": str, "field": str, "message": str})
-Pdf_docRead_textRow = TypedDict("Pdf_docRead_textRow", {"ok": bool, "status": str, "file_key": str, "text": str, "text_truncated": bool, "page": NotRequired[Any], "source_url": str, "error": NotRequired[str], "note": NotRequired[str]})
-Pdf_docRead_markdownRow = TypedDict("Pdf_docRead_markdownRow", {"ok": bool, "file_key": str, "status": str, "source_url": str, "kind": NotRequired[str], "error": NotRequired[str], "note": str, "artifacts": NotRequired[Any], "markdown": Any, "mda": NotRequired[str], "stock_code": NotRequired[str]})
-Pdf_docStatusRow = TypedDict("Pdf_docStatusRow", {"file_key": str, "status": str, "convert_policy": str, "kind": str, "has_markdown": bool, "task": Any, "source_url": str, "oss_url": str, "error": str})
-Pdf_docFind_by_urlRow = TypedDict("Pdf_docFind_by_urlRow", {"_id": str, "file_key": str, "status": str, "kind": str, "stock_code": str, "announcement_id": NotRequired[str], "title": str, "announce_date": str, "text_chars": NotRequired[int], "text": str, "convert_policy": str, "source_url": str, "oss_url": NotRequired[str], "size": NotRequired[int], "created_at": NotRequired[int], "updated_at": int, "task": NotRequired[Any], "artifacts": NotRequired[Any], "error": NotRequired[str]})
-Pdf_docFind_by_keyRow = TypedDict("Pdf_docFind_by_keyRow", {"_id": str, "file_key": str, "status": str, "kind": str, "stock_code": str, "announcement_id": NotRequired[str], "title": str, "announce_date": str, "text_chars": NotRequired[int], "text": str, "convert_policy": str, "source_url": str, "oss_url": NotRequired[str], "size": NotRequired[int], "created_at": NotRequired[int], "updated_at": int, "task": NotRequired[Any], "artifacts": NotRequired[Any], "error": NotRequired[str]})
+Pdf_docRead_textRow = TypedDict("Pdf_docRead_textRow", {"ok": bool, "status": str, "file_key": str, "text": str, "text_truncated": bool, "text_oss": NotRequired[str], "page": NotRequired[Any], "source_url": str, "error": NotRequired[str], "note": NotRequired[str]})
+Pdf_docRead_markdownRow = TypedDict("Pdf_docRead_markdownRow", {"ok": bool, "file_key": str, "status": str, "source_url": str, "kind": NotRequired[str], "error": NotRequired[str], "note": str, "artifacts": NotRequired[Any], "markdown": Any, "mda": NotRequired[str], "stock_code": NotRequired[str], "summary": NotRequired[str], "report_period": NotRequired[str], "canonical_md": NotRequired[bool], "md_gate": NotRequired[str], "md_score": NotRequired[int], "md_rank": NotRequired[int], "md_metrics": NotRequired[Any], "base_text_available": NotRequired[bool], "mda_chars": NotRequired[int], "mda_sections": NotRequired[int]})
+Pdf_docStatusRow = TypedDict("Pdf_docStatusRow", {"file_key": str, "status": str, "convert_policy": str, "kind": str, "has_markdown": bool, "task": Any, "source_url": str, "oss_url": str, "error": str, "summary": NotRequired[str], "report_period": NotRequired[str], "canonical_md": NotRequired[bool], "md_gate": NotRequired[str], "md_score": NotRequired[int], "md_rank": NotRequired[int], "md_metrics": NotRequired[Any]})
+Pdf_docFind_by_urlRow = TypedDict("Pdf_docFind_by_urlRow", {"_id": str, "file_key": str, "status": str, "kind": str, "stock_code": str, "announcement_id": NotRequired[str], "title": str, "announce_date": str, "text_chars": NotRequired[int], "text": NotRequired[str], "convert_policy": str, "source_url": str, "oss_url": NotRequired[str], "size": NotRequired[int], "created_at": NotRequired[int], "updated_at": int, "task": NotRequired[Any], "artifacts": NotRequired[Any], "error": NotRequired[str], "summary": NotRequired[str], "report_period": NotRequired[str], "canonical_md": NotRequired[bool], "md_gate": NotRequired[str], "md_score": NotRequired[int], "md_rank": NotRequired[int], "md_metrics": NotRequired[Any], "archive_policy": NotRequired[str], "clean_state": NotRequired[str], "pdf_state": NotRequired[str], "meta_registered_at": NotRequired[int], "priority": NotRequired[int], "raw_backfill_adapter": NotRequired[str], "raw_backfill_state": NotRequired[str], "text_engine": NotRequired[str]})
+Pdf_docFind_by_keyRow = TypedDict("Pdf_docFind_by_keyRow", {"_id": str, "file_key": str, "status": str, "kind": str, "stock_code": str, "announcement_id": NotRequired[str], "title": str, "announce_date": str, "text_chars": NotRequired[int], "text": NotRequired[str], "convert_policy": str, "source_url": str, "oss_url": NotRequired[str], "size": NotRequired[int], "created_at": NotRequired[int], "updated_at": int, "task": NotRequired[Any], "artifacts": NotRequired[Any], "error": NotRequired[str], "summary": NotRequired[str], "report_period": NotRequired[str], "canonical_md": NotRequired[bool], "md_gate": NotRequired[str], "md_score": NotRequired[int], "md_rank": NotRequired[int], "md_metrics": NotRequired[Any], "archive_policy": NotRequired[str], "clean_state": NotRequired[str], "pdf_state": NotRequired[str], "meta_registered_at": NotRequired[int], "priority": NotRequired[int], "raw_backfill_adapter": NotRequired[str], "raw_backfill_state": NotRequired[str], "text_engine": NotRequired[str]})
 ReserveAsofRow = TypedDict("ReserveAsofRow", {"kind": str, "date": str, "value": float, "unit": str})
 SegmentsSnapshotRow = TypedDict("SegmentsSnapshotRow", {"symbol": str, "name": NotRequired[str], "report_sas": NotRequired[str], "goods_sas": NotRequired[str], "note": NotRequired[str], "overview": NotRequired[Any], "income": Any, "region": Any, "products": Any, "business": Any, "coverage": Any, "sources": Any})
 SegmentsCollectionRow = TypedDict("SegmentsCollectionRow", {"symbol": str, "rows": Any, "sources": NotRequired[Any], "completeness": NotRequired[Any], "note": NotRequired[str]})
@@ -2639,7 +2639,7 @@ class KlineNS(_Ns):
 :param sym: 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀）
 :param limit: 根数，默认 120
 
-:returns: ARR · bars（date/open/high/low/close/volume/amount/percent）
+:returns: ARR · bars（date/open/high/low/close/volume/amount/percent/pre_close/change/amplitude）
         """
         kw: dict[str, Any] = {"sym": sym}
         if limit is not None:
@@ -2653,7 +2653,7 @@ class KlineNS(_Ns):
 :param limit: 根数（按所选周期计），默认 120
 :param period: 周期 D=日 / W=周 / M=月（未知值按 D）
 
-:returns: ARR · bars（date/open/high/low/close/volume/amount/percent）
+:returns: ARR · bars（date/open/high/low/close/volume/amount/percent/pre_close/change/amplitude）
         """
         kw: dict[str, Any] = {"sym": sym}
         if limit is not None:
@@ -3822,13 +3822,13 @@ class OptionNS(_Ns):
             kw["date"] = date
         return _out(self._client.call("option.contracts", **kw, _raw=_raw), _raw, surface="option.contracts")
 
-    def bars(self, contract: str, limit: int = 120, begin: str = '', end: str = '', _raw: bool = False) -> Any:
+    def bars(self, contract: str, limit: int = 120, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
         """单合约期权日行情
 
-:param contract: 合约码（.SH/.SZ/.CFX/.DCE/.CZCE/.SHF/.INE/.GFE 后缀路由八所）
-:param limit: 返回行数（上限 1000，超限受控报错）
-:param begin: 区间起点 YYYY-MM-DD/YYYYMMDD（与 end 成对；可选）
-:param end: 区间终点（含）；区间命中 >1000 行受控报错，请缩小窗口分段查询
+:param contract: 合约码（.SH/.SZ/.CFX 后缀路由交易所）
+:param limit: 最近 N 个交易日（上限 1000，超限受控报错）
+:param begin: 起始日期（含，YYYY-MM-DD）；须与 end 成对，与 limit 互斥优先级：区间优先
+:param end: 结束日期（含）；命中数 >MAX_BARS 受控报错，不静默截断
 
 :returns: ARR · 日行情行（date 升序）
         """

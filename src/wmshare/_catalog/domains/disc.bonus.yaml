@@ -199,7 +199,7 @@ functions:
       - "这只票当前 TTM 股息率"
       - "股息率速查（小数）"
       - "高股息筛选的基准值"
-    boundary: "TTM 分红总额 / 最新市值（小数，0.0396=3.96%）；无分红记录返回 None；分位与趋势用 snapshot。"
+    boundary: "TTM 分红总额 / 最新市值（小数，0.0396=3.96%）；无分红记录返回 None；分位与趋势用 snapshot。要 TTM 股息率的**日频历史序列**用 cli.valuation.daily_basic（fields=[\"dv_ttm\"]，同引擎同口径的逐日版本；仅 A 股、窗 ≈3y）。"
     cn: LTM 股息率
     kind: computed
     layer: L0

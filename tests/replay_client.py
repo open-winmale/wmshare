@@ -100,6 +100,12 @@ _REPLAY_NAMESPACE_NAMES = (
     # bank.* 四条 = 2026-12-22 live 实拍值按新出口口径换算），canned 命中即返回
     # 真数据；未拍参数组合仍落 replay_unsupported。
     "bank",
+    # 4.55 门面化（测评批）：spot/survey/holdings/fund 四域 14 面快照未拍 →
+    # 整域 replay_unsupported（签名由门禁逐项核对 live 定义）
+    "spot",
+    "survey",
+    "holdings",
+    "fund",
 )
 
 

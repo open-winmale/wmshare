@@ -1,9 +1,9 @@
 # 数据更新日历
 
 本页由 `tools/gen_data_calendar.py` 从兄弟仓 `../airflow/data_monitor/stats_config.py` 的 `STATS_CHECKS` 生成（禁止手改）。用途：说明每个数据集**多久没更新算过期**、提前预警阈值与优先级；精确 cron 见 airflow `dag_registry.yaml`。
-> 阈值快照：`STATS_CHECKS@1cf40d027696`（源文件 sha256 前 12 位；上游配置变更即触发 `--check` 漂移，须重生本页）。
+> 阈值快照：`STATS_CHECKS@10c0cfa89012`（源文件 sha256 前 12 位；上游配置变更即触发 `--check` 漂移，须重生本页）。
 
-共 **180** 个监控数据集。`过期阈值` = 最新业务期龄超过即 FAIL（红）；`预警阈值` = 提前降级 WARN（黄）。
+共 **190** 个监控数据集。`过期阈值` = 最新业务期龄超过即 FAIL（红）；`预警阈值` = 提前降级 WARN（黄）。
 
 ## 分组概览
 
@@ -24,7 +24,7 @@
 | 宏观 | 90 | 0 | 73 | 17 |
 | 并购重组 | 1 | 0 | 0 | 1 |
 | 指数 | 2 | 0 | 0 | 2 |
-| 期权 | 6 | 0 | 0 | 6 |
+| 期权 | 16 | 0 | 0 | 16 |
 | 期货 | 3 | 0 | 1 | 2 |
 | 机构持仓 | 4 | 0 | 4 | 0 |
 | 机构调研 | 2 | 0 | 2 | 0 |
@@ -197,11 +197,21 @@
 | 指数 | 指数成分日快照 | cn | `cn_index_members_daily` | 日 | 4 天 | — | P2 |
 | 指数 | 指数行情 | cn | `index_quote` | 日 | 4 天 | — | P2 |
 | 期权 | 期权合约主档-上交所 | cn | `cn_option_basic_sse` | 日 | 10 天 | — | P2 |
+| 期权 | 期权合约主档-上期所 | cn | `cn_option_basic_shfe` | 日 | 10 天 | — | P2 |
+| 期权 | 期权合约主档-上期能源 | cn | `cn_option_basic_ine` | 日 | 10 天 | — | P2 |
 | 期权 | 期权合约主档-中金所 | cn | `cn_option_basic_cffex` | 日 | 10 天 | — | P2 |
+| 期权 | 期权合约主档-大商所 | cn | `cn_option_basic_dce` | 日 | 10 天 | — | P2 |
+| 期权 | 期权合约主档-广期所 | cn | `cn_option_basic_gfex` | 日 | 10 天 | — | P2 |
 | 期权 | 期权合约主档-深交所 | cn | `cn_option_basic_szse` | 日 | 10 天 | — | P2 |
+| 期权 | 期权合约主档-郑商所 | cn | `cn_option_basic_czce` | 日 | 10 天 | — | P2 |
 | 期权 | 期权日行情-上交所 | cn | `cn_option_daily_sse` | 日 | 10 天 | — | P2 |
+| 期权 | 期权日行情-上期所 | cn | `cn_option_daily_shfe` | 日 | 10 天 | — | P2 |
+| 期权 | 期权日行情-上期能源 | cn | `cn_option_daily_ine` | 日 | 10 天 | — | P2 |
 | 期权 | 期权日行情-中金所 | cn | `cn_option_daily_cffex` | 日 | 10 天 | — | P2 |
+| 期权 | 期权日行情-大商所 | cn | `cn_option_daily_dce` | 日 | 10 天 | — | P2 |
+| 期权 | 期权日行情-广期所 | cn | `cn_option_daily_gfex` | 日 | 10 天 | — | P2 |
 | 期权 | 期权日行情-深交所 | cn | `cn_option_daily_szse` | 日 | 10 天 | — | P2 |
+| 期权 | 期权日行情-郑商所 | cn | `cn_option_daily_czce` | 日 | 10 天 | — | P2 |
 | 期货 | 期货每日持仓排名 | cn | `cn_fut_holding` | 日 | 10 天 | 4 天 | P2 |
 | 期货 | 期货每日结算参数 | cn | `cn_fut_settle` | 日 | 10 天 | 4 天 | P2 |
 | 沪港通 | 沪港通持股 | cn | `cn_stock_gdyj_hgtcg` | 日 | 10 天 | — | P2 |

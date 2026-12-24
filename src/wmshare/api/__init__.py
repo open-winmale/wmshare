@@ -519,12 +519,16 @@ def _per_symbol(v: Any, fn: Any) -> Any:
 
 
 def _kline_last_row(row: Any) -> Any:
-    """把 ``kline.query_last`` 的 store 单行收口成与 ``bars()`` 一致的 9 字段。
+    """把 ``kline.query_last`` 的 store 单行收口成与 ``bars()`` 一致的 12 字段。
 
     上游 ``kline.fmt_maps`` 只接受数组（对单个 MAP 会报 CONOF NotSupportedType），
-    故单行路径在 SDK 侧按 ``sys/kline/format.xs`` 的同一字段映射收口。
+    故单行路径在 SDK 侧按 ``sys/kline/format.xs`` 的同一字段映射收口（2026-12-24
+    起含推导三列 pre_close/change/amplitude，语义与 row.xs 守卫一致）。
     单位换算已由 ``apply_units`` 依目录声明完成（percent 百分数→小数、
-    volume 手→股），此处只做字段挑选与 date/sas 派生，不重算任何数值。
+    volume 手→股），本函数收到的 percent 已是小数——推导用小数口径
+    ``pre_close = close ÷ (1 + percent)``（script 侧 fmt_maps 消费原始百分数
+    ``close ÷ (1 + percent/100)``，两者数学等价）；缺失/percent ≤ -1（除数非正）
+    → 缺列不补 0；percent 真 0（平盘）→ pre_close == close 真值保留。
     """
     if not isinstance(row, dict) or not row:
         return None
@@ -535,7 +539,18 @@ def _kline_last_row(row: Any) -> Any:
         # 与上游 time.date(samplingTs) 同义。
         bar_date = (date(1970, 1, 1)
                     + timedelta(seconds=float(ts) + 8 * 3600)).isoformat()
-    return {
+    close = row.get("close")
+    pct_src = row.get("percent")
+    pre_close: float | None = None
+    close_f = float(close) if close is not None else None
+    if (close_f is not None and pct_src is not None):
+        try:
+            pf = float(pct_src)
+            if pf > -1:
+                pre_close = close_f / (1 + pf)
+        except (TypeError, ValueError):
+            pre_close = None
+    out: dict[str, Any] = {
         "sas": f"{row.get('annual', '')}:{row.get('sampling', '')}",
         "date": bar_date,
         "open": float(row.get("open") or 0),
@@ -546,6 +561,13 @@ def _kline_last_row(row: Any) -> Any:
         "amount": float(row.get("amount") or 0),
         "percent": float(row.get("percent") or 0),
     }
+    if pre_close is not None and close_f is not None:
+        out["pre_close"] = pre_close
+        out["change"] = close_f - pre_close
+        high, low = row.get("high"), row.get("low")
+        if (high is not None and low is not None and pre_close > 0):
+            out["amplitude"] = (float(high) - float(low)) / pre_close
+    return out
 
 
 def _warn_large_moneyflow_list(symbol: Any) -> None:
@@ -582,6 +604,10 @@ _FRIENDLY_NS_TO_CATALOG: dict[str, str] = {
     "margin": "margin",
     "calendar": "calendar",
     "estimates": "estimates",
+    "spot": "spot",
+    "survey": "survey",
+    "holdings": "holdings",
+    "fund": "fund",
     "cbond": "cbond",
     "workout": "workout",
     "index": "indices",
@@ -691,7 +717,7 @@ class KlineApi(_Api):
              begin: str | None = None, end: str | None = None,
              freq: str | None = None,
              _raw: bool = False, _fields: Any = None) -> Any:
-        """K 线序列（日/周/月）→ DataFrame：date/open/high/low/close/volume/amount/percent。
+        """K 线序列（日/周/月）→ DataFrame：date/open/high/low/close/volume/amount/percent/pre_close/change/amplitude。
 
         **按需取数**：绝大多数分析用 ``n=``（默认 120）取最近根数即可——成本随根数
         线性放大（冷读每根 46~75 EC 量级），先 ``cost_estimate`` 后取。
@@ -810,7 +836,7 @@ class KlineApi(_Api):
     def at_anchor(self, symbol: str, n: int = 120,
                   anchor_date: str | None = None,
                   _raw: bool = False, _fields: Any = None) -> Any:
-        """锚点日前 K 线（DataFrame：date/open/high/low/close/volume/amount/percent）。
+        """锚点日前 K 线（DataFrame：date/open/high/low/close/volume/amount/percent/pre_close/change/amplitude）。
 
         读 ≤ ``anchor_date`` 的最近 ``n`` 根日 K（缺省锚=当天）——回测按日期
         定位、窗口分页切片的直读入口；输出字段与行合同和 ``bars(n=)`` 完全
@@ -836,7 +862,7 @@ class KlineApi(_Api):
         return _out(out, raw=_raw, _fields=_fields)
 
     def last(self, symbol: str, _raw: bool = False) -> Any:
-        """最新一根日 K（dict：date/open/high/low/close/volume/amount/percent），无数据返回 None。
+        """最新一根日 K（dict：date/open/high/low/close/volume/amount/percent/pre_close/change/amplitude），无数据返回 None。
 
         取最新一行（``kline.query_last``），含当日已入库的日 K；
         不受回测锚点截断——需要「锚点内最新一根」请用 ``bars(n=1)``（DataFrame 末行）。
@@ -2045,7 +2071,7 @@ class IndexApi(_Api):
 
     def bars(self, key: str, freq: str = "W", n: int = 120,
              begin: str | None = None, end: str | None = None) -> Any:
-        """指数周/月 K 线（DataFrame：date/open/high/low/close/volume/amount/percent）。
+        """指数周/月 K 线（DataFrame：date/open/high/low/close/volume/amount/percent/pre_close/change/amplitude）。
 
         **SDK 侧聚合**（上游不派生指数周月线）：取指数日线（``kline.bars`` 的指数
         分流）后按 ISO 周 / 自然月重采样——open=周期首、high/low=极值、close=周期
@@ -2076,9 +2102,12 @@ class IndexApi(_Api):
         if not str(key).strip():
             raise UsageError("index.bars: key 不能为空", code="params")
 
-        # 源窗口：周线每周期 ≈5 个交易日，月线 ≈21；多取 20% 余量保证 n 根完整
+        # 源窗口：周线每周期 ≈5 个交易日，月线 ≈21；多取 20% 余量保证 n 根完整。
+        # 同时钳 Client(max_limit)（2026-12-24 实证：默认 500 时 span=720 直接
+        # LimitError——钳小只影响余量，取不满 n 根由聚合语义自然兜底）
         span = int(n) * (5 if f == "W" else 21)
-        span = max(min(span + span // 5, _KLINE_SERVER_CAP), 1)
+        span = max(min(span + span // 5, _KLINE_SERVER_CAP,
+                       int(self._c.max_limit) if self._c.max_limit else _KLINE_SERVER_CAP), 1)
         if begin is not None or end is not None:
             if not (begin and end):
                 raise UsageError("begin 与 end 需同时提供", code="range")
@@ -2090,7 +2119,8 @@ class IndexApi(_Api):
         if not isinstance(daily, pd.DataFrame) or daily.empty:
             return pd.DataFrame(
                 columns=["date", "open", "high", "low", "close", "volume",
-                         "amount", "percent"])
+                         "amount", "percent", "pre_close", "change",
+                         "amplitude"])
 
         df = daily.copy()
         df["date"] = df["date"].astype(str).str.slice(0, 10)
@@ -2115,8 +2145,14 @@ class IndexApi(_Api):
             out["amount"] = None
         closes = out["close"].astype(float)
         out["percent"] = closes.pct_change()
+        # 推导三列（2026-12-24 批，与 kline.bars 行合同对齐）：聚合后的
+        # pre_close 直接用上一周期收盘 shift(1)——比服务端 percent 反推更精确
+        out["pre_close"] = closes.shift(1)
+        out["change"] = closes - out["pre_close"]
+        hl = out.assign(_h=out["high"].astype(float), _l=out["low"].astype(float))
+        out["amplitude"] = (hl["_h"] - hl["_l"]) / out["pre_close"]
         out = out[["date", "open", "high", "low", "close", "volume", "amount",
-                   "percent"]]
+                   "percent", "pre_close", "change", "amplitude"]]
         # 取最近 n 根（源窗口有 20% 余量，末尾对齐与 kline.bars 的 n 语义一致）
         if begin is None and end is None and len(out) > int(n):
             out = out.iloc[-int(n):]
@@ -5265,7 +5301,14 @@ class EquityApi(_Api):
 
     # ---- 股东 ----
     def query_holder10(self, symbol: str) -> Any:
-        """最新一期十大股东（holder_name/hold_num/hold_num_ratio）。
+        """最新一期十大股东（holder_name/hold_num/hold_num_ratio + 报告期锚与增减持六列）。
+
+        行含报告期锚 ``end_date``、期内名次 ``rank``、持股市值 ``hold_market_cap``、
+        增减状态 ``hold_state``、持股变动 ``hold_num_change``、占比环比
+        ``hold_ratio_qoq``（小数）——口径与 ``query_holder10_history`` 逐字段一致；
+        源行缺该字段的行诚实缺列（不补 0）。股东性质（机构/个人）源无字段，
+        需要机构口径用 ``query_institution_detail``。多期变化场景用
+        ``query_holder10_history``。
 
         **仅 A 股**：非 cn 客户端的 ``Client.market`` 会直接抛
         ``UsageError(code="market")``。港股没有「十大流通股东」同口径数据，
@@ -5274,7 +5317,8 @@ class EquityApi(_Api):
 
         :param symbol: 6 位裸码（A 股，也可带 .SH/.SZ/.BJ 后缀）
         :raises UsageError: ``code="market"`` 当客户端市场不是 cn
-        :returns: DataFrame · holder_name/hold_num/hold_num_ratio
+        :returns: DataFrame · end_date/rank/holder_name/hold_num/hold_num_ratio/
+            hold_market_cap/hold_state/hold_num_change/hold_ratio_qoq
         """
         _require_cn_market(
             self._c, "equity.query_holder10",
@@ -7401,12 +7445,11 @@ class OptionApi(_Api):
         :returns: DataFrame/行表 · date/open/high/low/close/pre_close/
             pre_settle/settle/vol(张)/amount(元)/oi(张)/exchange
         """
-        kw: dict[str, Any] = {"contract": contract, "limit": limit}
-        if begin:
-            kw["begin"] = begin
-        if end:
-            kw["end"] = end
-        rows = self._c.call("option.bars", **kw, _raw=_raw)
+        # begin/end 缺省按 "" 占位发射（同 futures.holding 缺省串参合同）：
+        # 服务端把空串视为「不限区间」，显式发射保持目录参数序 [contract,
+        # limit, begin, end] 与 eval 载荷逐字一致（远端 ts-158/159 合同）。
+        rows = self._c.call("option.bars", contract=contract, limit=limit,
+                            begin=begin, end=end, _raw=_raw)
         return _out(_sort_rows_by_date(rows), raw=_raw)
 
     def chain(self, underlying: str, date: str | None = None,
@@ -8606,6 +8649,197 @@ class BankApi(_Api):
         return str(hit.get("name") or "")
 
 
+# ---------------------------------------------------------------------------
+# 4.55.0 门面化（测评批）：commodity.spot / disc.survey / disc.holdings /
+# fund.holdings 四域 14 个目录公开函数此前只有生成面/底层 call 可达、不在
+# FRIENDLY_INDEX 与 API.md（用户不可见即不存在）——本批按 wsr 先例补手写门面。
+# 签名/docstring 与生成面（_generated.py）同源：先有目录 yaml 才有生成面，
+# 手写门面只做「注册 + 人读 docstring + 参数注记」，不改行为不换算数值。
+# ---------------------------------------------------------------------------
+class SpotApi(_Api):
+    """商品现期表（commodity.spot 域）。
+
+    现货价 vs 期货主力合约的期现比价数据面（2013-01-04 起，55 品种 roster
+    随源变化、``varieties()`` 实时返回）。**量纲随品种**：``spot_px`` 是页面
+    原值不换算（玻璃 元/㎡、鸡蛋 元/斤 等），``diff`` 已按品种系数换算为期货
+    可比口径（换算后现货−合约价），``diff_pct`` 分母=换算后现货；跨品种比价
+    前先统一单位口径。T+0：当日页 16:30 挂网、日更 19:05 拾取。
+    """
+
+    def daily(self, day: str, _raw: bool = False) -> Any:
+        """大宗商品现期表单日快照。
+
+        :param day: 交易日 YYYY-MM-DD（桶日；非交易日/源缺日 → 空数组）
+        :returns: DataFrame · 现期表行（品种序=源页原序）
+        """
+        return _out(self._c.call("spot.daily", day=day, _raw=_raw))
+
+    def latest(self, _raw: bool = False) -> Any:
+        """大宗商品现期表最新交易日快照。
+
+        :returns: DataFrame · 现期表行（品种序=源页原序）
+        """
+        return _out(self._c.call("spot.latest", _raw=_raw))
+
+    def varieties(self, _raw: bool = False) -> Any:
+        """现期表品种目录。
+
+        :returns: DataFrame · 目录条目（品种名/系数等；roster 不冻结）
+        """
+        return _out(self._c.call("spot.varieties", _raw=_raw))
+
+    def series(self, name: str, begin: str = "", end: str = "",
+               limit: int = 500, _raw: bool = False) -> Any:
+        """单品种现期表日序列。
+
+        :param name: 品种名（精确匹配 VAR_NAME；``varieties()`` 查目录）
+        :param begin: 开始日期 YYYY-MM-DD（含）
+        :param end: 结束日期 YYYY-MM-DD（含）
+        :param limit: 返回最近 N 行（date 升序尾截；缺省 500，上限受 max_limit）
+        :returns: DataFrame · 现期表行（date 升序、行内品种全等请求）
+        """
+        return _out(self._c.call("spot.series", name=name, begin=begin,
+                                 end=end, limit=limit, _raw=_raw))
+
+
+class SurveyApi(_Api):
+    """机构调研（disc.survey 域）。
+
+    统计表（活动×接待对象拆行，``SUM``=该活动接待机构数量、同活动多行重复
+    同一数值——**禁逐行相加**，活动级聚合用 ``stat_events()``）与明细表
+    （参与机构记录带问答全文，同活动拆行）两表不可混算。上游统计表滚动
+    窗口 <14 个月、明细表 ~13 个月日更，超窗历史走公告线兜底。
+    """
+
+    def stats(self, symbol: str, limit: int = 200,
+              begin: str = "", end: str = "", _raw: bool = False) -> Any:
+        """单票机构调研统计明细（活动×接待对象）。
+
+        :param symbol: 6 位 A 股代码（也收带市场/交易所后缀写法）
+        :param limit: 返回最近 N 行（默认 200，上限 1000）
+        :param begin: 开始日期 YYYY-MM-DD（按接待日期，含）
+        :param end: 结束日期 YYYY-MM-DD（按接待日期，含）
+        :returns: DataFrame · 调研统计行（日期升序）
+        """
+        return _out(self._c.call("survey.stats", sym=symbol, limit=limit,
+                                 begin=begin, end=end, _raw=_raw))
+
+    def stat_events(self, symbol: str, limit: int = 200,
+                    begin: str = "", end: str = "",
+                    _raw: bool = False) -> Any:
+        """单票机构调研活动（按活动聚合，活动级机构数）。
+
+        :param symbol: 6 位 A 股代码（也收带市场/交易所后缀写法）
+        :param limit: 返回最近 N 个活动（默认 200，上限 1000）
+        :param begin: 开始日期 YYYY-MM-DD（按接待日期，含）
+        :param end: 结束日期 YYYY-MM-DD（按接待日期，含）
+        :returns: DataFrame · 调研活动行（日期升序）
+        """
+        return _out(self._c.call("survey.stat_events", sym=symbol,
+                                 limit=limit, begin=begin, end=end, _raw=_raw))
+
+    def detail(self, symbol: str, limit: int = 50,
+               begin: str = "", end: str = "", _raw: bool = False) -> Any:
+        """单票调研明细行（CONTENT 问答全文+名单+公告号；行带全文较重）。
+
+        :param limit: 返回最近 N 行（默认 50，上限 500）
+        """
+        return _out(self._c.call("survey.detail", sym=symbol, limit=limit,
+                                 begin=begin, end=end, _raw=_raw))
+
+    def detail_events(self, symbol: str, limit: int = 50,
+                      begin: str = "", end: str = "",
+                      _raw: bool = False) -> Any:
+        """单票调研明细按活动聚合（活动级消费明细表的入口）。
+
+        :param symbol: 6 位 A 股代码（也收带市场/交易所后缀写法）
+        :param limit: 返回最近 N 个活动（默认 50，上限 500）
+        :param begin: 开始日期 YYYY-MM-DD（按接待日期，含）
+        :param end: 结束日期 YYYY-MM-DD（按接待日期，含）
+        :returns: DataFrame · 调研活动行（接待日期升序）
+        """
+        return _out(self._c.call("survey.detail_events", sym=symbol,
+                                 limit=limit, begin=begin, end=end, _raw=_raw))
+
+
+class HoldingsApi(_Api):
+    """主力持仓六类（disc.holdings 域）。
+
+    机构侧聚合榜单：基金/QFII/社保/券商/保险/信托六类对该票的持仓家数与
+    仓位（季频）。与基金侧明细（``cli.fund.holdings``）互补不可互推——
+    机构侧家数 ≠ 基金侧明细求和（六类含基金外的 QFII/社保等）。
+    """
+
+    def main(self, symbol: str, org_type: Any = 0, limit: int = 200,
+             begin: str = "", end: str = "", _raw: bool = False) -> Any:
+        """单票主力持仓六类全史季序列。
+
+        :param symbol: 6 位 A 股代码（也收带市场/交易所后缀写法）
+        :param org_type: 机构类型：1-6（基金/QFII/社保/券商/保险/信托）或
+            类型名；0/""=全部六类
+        :param limit: 返回最近 N 行（默认 200=单票全史，上限 2000）
+        :param begin: 开始报告期 YYYY-MM-DD（按季末，含）
+        :param end: 结束报告期 YYYY-MM-DD（按季末，含）
+        :returns: DataFrame · 持仓行（报告期升序）
+        """
+        return _out(self._c.call("holdings.main", sym=symbol, org_type=org_type,
+                                 limit=limit, begin=begin, end=end, _raw=_raw))
+
+    def main_latest(self, symbol: str, _raw: bool = False) -> Any:
+        """单票最新报告期主力持仓六类截面。
+
+        :param symbol: 6 位 A 股代码（也收带市场/交易所后缀写法）
+        :returns: DataFrame · 持仓行（行内类型码升序）
+        """
+        return _out(self._c.call("holdings.main_latest", sym=symbol, _raw=_raw))
+
+    def org_types(self, _raw: bool = False) -> Any:
+        """主力持仓六类机构类型目录（6 行）。"""
+        return _out(self._c.call("holdings.org_types", _raw=_raw))
+
+
+class FundHoldingsApi(_Api):
+    """逐基金持仓（fund.holdings 域）。
+
+    基金侧明细：哪家基金持有什么票（报告期表格=权威快照 REPLACE，同
+    (基金,报告期) 重挖整体覆盖，读面无须自行去重）。**单位三态=源原值**：
+    hold_shares=万股、hold_value=万元、nav_ratio=%（消费侧按字段名解读，
+    本面不做换算）。@daily 日更切片 + 全宇宙深挖（10 年窗，实测最早
+    2017-03-31）；披露窗内各基金最新报告期可能不同。与主力持仓六类
+    （``cli.holdings.main``）互补不可互推。
+    """
+
+    def holdings(self, symbol: str, report_date: str = "",
+                 limit: int = 500, _raw: bool = False) -> Any:
+        """单基金持仓全史或单期明细行。
+
+        :param symbol: 6 位基金代码（也收带后缀写法 530010.OF / cn. 前缀）
+        :param report_date: 报告期 YYYY-MM-DD（给定=仅该期；缺省=全史）
+        :param limit: 返回最近 N 行（默认 500，上限 2000；升序合同尾截=
+            最新报告期优先）
+        :returns: DataFrame · 持仓行（报告期升序、行内股票代码升序）
+        """
+        return _out(self._c.call("fund.holdings", sym=symbol,
+                                 report_date=report_date, limit=limit,
+                                 _raw=_raw))
+
+    def holdings_latest(self, symbol: str, _raw: bool = False) -> Any:
+        """单基金最新报告期持仓截面。
+
+        :param symbol: 6 位基金代码（也收带后缀写法 530010.OF / cn. 前缀）
+        :returns: DataFrame · 持仓行（行内股票代码升序）
+        """
+        return _out(self._c.call("fund.holdings_latest", sym=symbol, _raw=_raw))
+
+    def periods(self, symbol: str, _raw: bool = False) -> Any:
+        """单基金报告期目录（报告期升序）。
+
+        :param symbol: 6 位基金代码（也收带后缀写法 530010.OF / cn. 前缀）
+        :returns: DataFrame · 期次条目（报告期升序）
+        """
+        return _out(self._c.call("fund.periods", sym=symbol, _raw=_raw))
+
+
 FRIENDLY_NAMESPACES: dict[str, type[_Api]] = {
     "kline": KlineApi,
     "screener": ScreenerApi,
@@ -8646,6 +8880,10 @@ FRIENDLY_NAMESPACES: dict[str, type[_Api]] = {
     "calendar": CalendarApi,
     "sw": SwApi,
     "bank": BankApi,
+    "spot": SpotApi,
+    "survey": SurveyApi,
+    "holdings": HoldingsApi,
+    "fund": FundHoldingsApi,
 }
 
 # 文档索引用注册表：(category, namespace, method, cn, 底层函数)
@@ -8971,6 +9209,21 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("reference", "us_macro", "search", "美宏观序列检索", "fred.search"),
     ("reference", "us_macro", "series_meta", "美宏观序列元信息", "fred.series_meta"),
     ("reference", "us_macro", "points", "美宏观序列点（升序）", "fred.points_asc"),
+    # ---- 4.55.0 门面化（测评批）：四域 14 函数从生成面升入核心门面 ----
+    ("market", "spot", "daily", "大宗商品现期表单日快照", "spot.daily"),
+    ("market", "spot", "latest", "大宗商品现期表最新快照", "spot.latest"),
+    ("market", "spot", "varieties", "现期表品种目录", "spot.varieties"),
+    ("market", "spot", "series", "单品种现期表日序列", "spot.series"),
+    ("disclosure", "survey", "stats", "单票机构调研统计明细", "survey.stats"),
+    ("disclosure", "survey", "stat_events", "单票机构调研活动", "survey.stat_events"),
+    ("disclosure", "survey", "detail", "单票调研明细（问答全文）", "survey.detail"),
+    ("disclosure", "survey", "detail_events", "单票调研明细按活动聚合", "survey.detail_events"),
+    ("disclosure", "holdings", "main", "主力持仓六类全史", "holdings.main"),
+    ("disclosure", "holdings", "main_latest", "主力持仓六类最新截面", "holdings.main_latest"),
+    ("disclosure", "holdings", "org_types", "主力持仓机构类型目录", "holdings.org_types"),
+    ("fundamentals", "fund", "holdings", "单基金持仓明细", "fund.holdings"),
+    ("fundamentals", "fund", "holdings_latest", "单基金最新持仓截面", "fund.holdings_latest"),
+    ("fundamentals", "fund", "periods", "单基金报告期目录", "fund.periods"),
 ]
 
 # 文档目录树·章级（资产类别分章，文档主轴，对齐主流数据平台的目录形态）：
@@ -8987,14 +9240,14 @@ CHAPTERS: list[tuple[str, list[str]]] = [
     # sw 从财务迁「指数与行业」；forecast 从披露迁「财务数据」；
     # equity 整章提升为「股本股东」（不拆 ns —— 拆分会破坏 cli.equity.* 兼容）。
     ("财务数据", ["statements", "indicator", "segments", "valuation", "dividend", "forecast", "bank"]),
-    ("股本股东", ["equity", "holdertrade", "financing", "workout"]),
+    ("股本股东", ["equity", "holdertrade", "financing", "workout", "holdings", "fund"]),
     ("A股数据", ["kline", "screener", "backtest", "moneyflow", "margin", "calendar",
                  "stocks", "toplist", "board", "blocktrade", "limitlist", "info"]),
-    ("公告与研报", ["notice", "filings", "pdf_doc", "estimates", "text"]),
+    ("公告与研报", ["notice", "filings", "pdf_doc", "estimates", "text", "survey"]),
     ("指数与行业", ["index", "sw"]),
     ("宏观", ["macro", "fx", "us_macro"]),
     ("ETF", ["etf"]),
-    ("转债与衍生", ["cbond", "futures", "option", "gold"]),
+    ("转债与衍生", ["cbond", "futures", "option", "gold", "spot"]),
     ("港股与美股", ["intl"]),
 ]
 
@@ -9131,6 +9384,21 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("gold", "symbols"): "现货行情",
     ("gold", "bars"): "现货行情",
     ("gold", "query_bars"): "现货行情",
+    # ---- 4.55.0 门面化（测评批）四域 14 面 ----
+    ("spot", "daily"): "现货行情",
+    ("spot", "latest"): "现货行情",
+    ("spot", "varieties"): "现货行情",
+    ("spot", "series"): "现货行情",
+    ("survey", "stats"): "机构调研",
+    ("survey", "stat_events"): "机构调研",
+    ("survey", "detail"): "机构调研",
+    ("survey", "detail_events"): "机构调研",
+    ("holdings", "main"): "机构与北向持仓",
+    ("holdings", "main_latest"): "机构与北向持仓",
+    ("holdings", "org_types"): "机构与北向持仓",
+    ("fund", "holdings"): "机构与北向持仓",
+    ("fund", "holdings_latest"): "机构与北向持仓",
+    ("fund", "periods"): "机构与北向持仓",
     # ---- 期权 ----
     ("option", "contracts"): "合约与链",
     ("option", "chain"): "合约与链",
@@ -9340,7 +9608,7 @@ CHAPTER_GROUPS: dict[str, list[str]] = {
                  "契约套利"],
     "A股数据": ["行情与快照", "条件选股与回测", "个股资料", "资金流向", "融资融券",
                 "龙虎榜与大宗交易", "市场广度与情绪", "板块与概念", "日历与参考"],
-    "公告与研报": ["公告", "披露文件与财报原文", "盈利预测与研报", "语料源"],
+    "公告与研报": ["公告", "披露文件与财报原文", "盈利预测与研报", "机构调研", "语料源"],
     "指数与行业": ["指数行情与键目录", "成分与权重", "估值与趋势", "行业比较"],
     "宏观": ["中国宏观", "行业与高频景气", "储备资产", "汇率", "美国宏观"],
     "ETF": ["档案与卡片", "净值与份额", "分红与折溢价", "持仓与排名"],
@@ -10335,6 +10603,11 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
             {"name": "asof", "type": "string", "cn": "行情时间戳（盘中等；盘后可空）", "optional": True},
             {"name": "refreshed_at", "type": "string", "cn": "快照刷新时间", "optional": True},
             {"name": "source", "type": "string", "cn": "数据源标识（旧口径保留）", "optional": True},
+            # 2026-12-24 实拍补登（上游 tip 新增；早前样本未覆盖）
+            {"name": "symbol", "type": "string", "cn": "标的代码（归一后裸码）", "optional": True},
+            {"name": "change", "type": "float", "cn": "涨跌额（元，close−pre_close）", "optional": True},
+            {"name": "amplitude", "type": "float", "cn": "振幅（%，(high−low)÷pre_close×100）", "optional": True},
+            {"name": "turnover_rate", "type": "float", "cn": "换手率（%，源缺时为 0.0）", "optional": True},
         ],
     },
     # ---- statements.note_codes（零 EC 离线元数据面；非组合面，DOC_SPEC 通用料源）----
@@ -10831,6 +11104,9 @@ _COMPOSITE_CONTRACT_4260: dict[tuple[str, str], dict[str, Any]] = {
             {"name": "volume", "type": "int", "cn": "成交量（股，期内日 K 累计）"},
             {"name": "amount", "type": "float", "cn": "成交额（元，期内日 K 累计）"},
             {"name": "percent", "type": "float", "cn": "周期涨跌幅（小数，0.01=1%；旧名 percent，与 kline 域存量惯例一致）"},
+            {"name": "pre_close", "type": "float", "cn": "上周期收盘（点，由末周期 close÷(1+percent) 反推；源涨跌幅缺失时缺列）"},
+            {"name": "change", "type": "float", "cn": "周期涨跌额（点，close−pre_close）"},
+            {"name": "amplitude", "type": "float", "cn": "周期振幅（小数，(high−low)÷pre_close）"},
         ],
     },
     ("kline", "adj_factor"): {

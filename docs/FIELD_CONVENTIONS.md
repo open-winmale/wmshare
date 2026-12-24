@@ -25,7 +25,9 @@
 | 昨收 | `pre_close` | 元 | — | — |
 | 昨结算 | `pre_settle` | 元 | 期货/结算口径字段 | — |
 | 涨跌1/涨跌2 | `change1` / `change2` | 元 | 期货价差：收盘价-昨结算价 / 结算价-昨结算价（`futures.daily`/`futures.bars` 日频） | — |
+| 涨跌额 | `change` | 元 | 现货价差：收盘价-昨收（`kline.bars` 推导列，2026-12-24 起） | — |
 | 开/高/低 | `open` / `high` / `low` | 元 | 当日行情 | — |
+| 振幅 | `amplitude` | 小数 | (high−low)÷pre_close，0.03 = 3%（`kline.bars` 推导列，2026-12-24 起） | — |
 | 涨跌幅 | `pct_chg` | 小数 | 0.05 = +5%（禁止存百分数，除非字段名带 `_pct` 且说明百分数） | `pct`、`percent` |
 | 换手率 | `turnover_rate` | 小数 | 0.02 = 2% | `turnover` |
 | 成交量 | `volume` | 股 | 禁止手/万股混用（非股口径必须写进单位） | `vol` |

@@ -46,7 +46,7 @@ functions:
       premiumRatio: [-100, 1000]
       couponIr: [0, 0.15]
       addRate: [0, 100]
-      bondAmount: [0, 1.0e+10]
+      bondAmount: [0, 1.0e+11]
       issueScale: [0, 1.0e+11]
       remainSize: [0, 1.0e+11]
       bondPrice: [0, 1.0e+04]
@@ -73,8 +73,10 @@ functions:
       ytmPreTax: [-1, 1]
       ytmAfterTax: [-1, 1]
       stockDiv: [0, 1]
-      stockRoe: [-2, 5]
-      stockPe: [-1.0e+04, 1.0e+04]
+      # 正股 ROE 小数口径；分母趋零时双尾无界（2026-12-24 全市场实测 med 0.052 / min -193.9 / max 5.63），宽钳防误伤
+      stockRoe: [-200, 20]
+      # 正股 PE 源端不封顶：EPS 趋零时双尾无界（2026-12-24 实测 -69058~11060），宽钳防误伤
+      stockPe: [-1.0e+05, 1.0e+05]
       stockPb: [-1.0e+04, 1.0e+04]
       theoreticalDeviation: [-1, 2]
       modifiedDuration: [0, 100]
@@ -86,7 +88,7 @@ functions:
       resetBps: [0, 1.0e+05]
       stockMv: [0, 1.0e+13]
       bondPercent: [-1, 2]
-      onlineWinRate: [0, 1]
+      onlineWinRate: [0, 10]
       resetRatio: [0, 2]
       countWindow: [0, 1.0e+03]
       redeemNeed: [0, 1.0e+03]
@@ -141,7 +143,7 @@ functions:
             - {name: applyCode, type: string, cn: 申购代码}
             - {name: allotCode, type: string, cn: 配售代码}
             - {name: perShareAllot, type: float64, cn: 每股配售金额（元）, optional: true}
-            - {name: onlineWinRate, type: float64, cn: 网上中签率（小数）, optional: true}
+            - {name: onlineWinRate, type: float64, cn: 网上中签率（%）, optional: true}
             - {name: shdRationRatio, type: float64, cn: 股东配售比例（小数）, optional: true}
             - {name: bondRating, type: string, cn: 债项评级}
             - {name: issueRating, type: string, cn: 发行时评级}
@@ -226,7 +228,7 @@ functions:
       premiumRatio: [-100, 1000]
       couponIr: [0, 0.15]
       addRate: [0, 100]
-      bondAmount: [0, 1.0e+10]
+      bondAmount: [0, 1.0e+11]
       issueScale: [0, 1.0e+11]
       remainSize: [0, 1.0e+11]
       bondPrice: [0, 1.0e+04]
@@ -252,11 +254,11 @@ functions:
       stockVol20: [0, 5]
       ytmPreTax: [-1, 1]
       ytmAfterTax: [-1, 1]
-      stockRoe: [-2, 5]
+      stockRoe: [-200, 20]
       theoreticalDeviation: [-1, 2]
       modifiedDuration: [0, 100]
       convertedRatio: [0, 1]
-      onlineWinRate: [0, 1]
+      onlineWinRate: [0, 10]
       resetRatio: [0, 2]
       bondExpire: [0, 100]
       payPerYear: [0, 12]
@@ -311,7 +313,7 @@ functions:
             - {name: applyCode, type: string, cn: 申购代码}
             - {name: allotCode, type: string, cn: 配售代码}
             - {name: perShareAllot, type: float64, cn: 每股配售金额（元）, optional: true}
-            - {name: onlineWinRate, type: float64, cn: 网上中签率（小数）, optional: true}
+            - {name: onlineWinRate, type: float64, cn: 网上中签率（%）, optional: true}
             - {name: shdRationRatio, type: float64, cn: 股东配售比例（小数）, optional: true}
             - {name: bondRating, type: string, cn: 债项评级}
             - {name: issueRating, type: string, cn: 发行时评级}
@@ -368,7 +370,7 @@ functions:
       premiumRatio: [-100, 1000]
       couponIr: [0, 0.15]
       addRate: [0, 100]
-      bondAmount: [0, 1.0e+10]
+      bondAmount: [0, 1.0e+11]
       issueScale: [0, 1.0e+11]
       remainSize: [0, 1.0e+11]
       bondPrice: [0, 1.0e+04]
@@ -394,11 +396,11 @@ functions:
       stockVol20: [0, 5]
       ytmPreTax: [-1, 1]
       ytmAfterTax: [-1, 1]
-      stockRoe: [-2, 5]
+      stockRoe: [-200, 20]
       theoreticalDeviation: [-1, 2]
       modifiedDuration: [0, 100]
       convertedRatio: [0, 1]
-      onlineWinRate: [0, 1]
+      onlineWinRate: [0, 10]
       resetRatio: [0, 2]
       bondExpire: [0, 100]
       payPerYear: [0, 12]
@@ -453,7 +455,7 @@ functions:
             - {name: applyCode, type: string, cn: 申购代码}
             - {name: allotCode, type: string, cn: 配售代码}
             - {name: perShareAllot, type: float64, cn: 每股配售金额（元）, optional: true}
-            - {name: onlineWinRate, type: float64, cn: 网上中签率（小数）, optional: true}
+            - {name: onlineWinRate, type: float64, cn: 网上中签率（%）, optional: true}
             - {name: shdRationRatio, type: float64, cn: 股东配售比例（小数）, optional: true}
             - {name: bondRating, type: string, cn: 债项评级}
             - {name: issueRating, type: string, cn: 发行时评级}
@@ -796,7 +798,7 @@ functions:
       convertPrice: [0, 2000]
       stockPrice: [0, 5000]
       # 2c-live 扩：成交额同 bondAmount 界；换手/税前 YTM 小数口径
-      amount: [0, 1.0e+10]
+      amount: [0, 1.0e+11]
       turnover: [0, 1]
       ytmPreTax: [-1, 1]
       remainSize: [0, 1.0e+11]

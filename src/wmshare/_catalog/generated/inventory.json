@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "cd010af0",
+ "upstream_rev": "0d4d7429",
  "domains": {
   "bank": {
    "entry": "sys/bank/init.xs",
@@ -4745,6 +4745,42 @@
        "name": "hold_num_ratio",
        "type": "float64",
        "cn": "持股比例(小数)",
+       "optional": true
+      },
+      {
+       "name": "end_date",
+       "type": "string",
+       "cn": "报告期(YYYY-MM-DD)",
+       "optional": true
+      },
+      {
+       "name": "rank",
+       "type": "int",
+       "cn": "股东排名",
+       "optional": true
+      },
+      {
+       "name": "hold_market_cap",
+       "type": "float64",
+       "cn": "持股市值(元)",
+       "optional": true
+      },
+      {
+       "name": "hold_state",
+       "type": "string",
+       "cn": "增减持状态(不变/新进/增持/减持)",
+       "optional": true
+      },
+      {
+       "name": "hold_num_change",
+       "type": "float64",
+       "cn": "持股变动数(股)",
+       "optional": true
+      },
+      {
+       "name": "hold_ratio_qoq",
+       "type": "float64",
+       "cn": "比例环比(小数)",
        "optional": true
       }
      ],
@@ -10990,6 +11026,24 @@
        "type": "float64",
        "cn": "涨跌幅",
        "optional": true
+      },
+      {
+       "name": "pre_close",
+       "type": "float64",
+       "cn": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）",
+       "optional": true
+      },
+      {
+       "name": "change",
+       "type": "float64",
+       "cn": "涨跌额（元）",
+       "optional": true
+      },
+      {
+       "name": "amplitude",
+       "type": "float64",
+       "cn": "振幅（小数）",
+       "optional": true
       }
      ],
      "name": ""
@@ -11132,6 +11186,24 @@
        "name": "percent",
        "type": "float64",
        "cn": "涨跌幅",
+       "optional": true
+      },
+      {
+       "name": "pre_close",
+       "type": "float64",
+       "cn": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）",
+       "optional": true
+      },
+      {
+       "name": "change",
+       "type": "float64",
+       "cn": "涨跌额 close−pre_close（元）",
+       "optional": true
+      },
+      {
+       "name": "amplitude",
+       "type": "float64",
+       "cn": "振幅 (high−low)÷pre_close（小数）",
        "optional": true
       }
      ],
@@ -11544,6 +11616,24 @@
        "type": "float64",
        "cn": "涨跌幅",
        "optional": true
+      },
+      {
+       "name": "pre_close",
+       "type": "float64",
+       "cn": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）",
+       "optional": true
+      },
+      {
+       "name": "change",
+       "type": "float64",
+       "cn": "涨跌额（元）",
+       "optional": true
+      },
+      {
+       "name": "amplitude",
+       "type": "float64",
+       "cn": "振幅（小数）",
+       "optional": true
       }
      ],
      "name": ""
@@ -11629,6 +11719,24 @@
        "name": "percent",
        "type": "float64",
        "cn": "涨跌幅",
+       "optional": true
+      },
+      {
+       "name": "pre_close",
+       "type": "float64",
+       "cn": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）",
+       "optional": true
+      },
+      {
+       "name": "change",
+       "type": "float64",
+       "cn": "涨跌额（元）",
+       "optional": true
+      },
+      {
+       "name": "amplitude",
+       "type": "float64",
+       "cn": "振幅（小数）",
        "optional": true
       }
      ],
@@ -11720,6 +11828,24 @@
        "type": "float64",
        "cn": "涨跌幅",
        "optional": true
+      },
+      {
+       "name": "pre_close",
+       "type": "float64",
+       "cn": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）",
+       "optional": true
+      },
+      {
+       "name": "change",
+       "type": "float64",
+       "cn": "涨跌额（元）",
+       "optional": true
+      },
+      {
+       "name": "amplitude",
+       "type": "float64",
+       "cn": "振幅（小数）",
+       "optional": true
       }
      ],
      "name": ""
@@ -11801,6 +11927,24 @@
        "name": "percent",
        "type": "float64",
        "cn": "涨跌幅",
+       "optional": true
+      },
+      {
+       "name": "pre_close",
+       "type": "float64",
+       "cn": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）",
+       "optional": true
+      },
+      {
+       "name": "change",
+       "type": "float64",
+       "cn": "涨跌额（元）",
+       "optional": true
+      },
+      {
+       "name": "amplitude",
+       "type": "float64",
+       "cn": "振幅（小数）",
        "optional": true
       }
      ],
@@ -11927,6 +12071,24 @@
        "type": "float64",
        "cn": "涨跌幅",
        "optional": true
+      },
+      {
+       "name": "pre_close",
+       "type": "float64",
+       "cn": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）",
+       "optional": true
+      },
+      {
+       "name": "change",
+       "type": "float64",
+       "cn": "涨跌额（元）",
+       "optional": true
+      },
+      {
+       "name": "amplitude",
+       "type": "float64",
+       "cn": "振幅（小数）",
+       "optional": true
       }
      ],
      "name": ""
@@ -12012,6 +12174,24 @@
        "name": "percent",
        "type": "float64",
        "cn": "涨跌幅",
+       "optional": true
+      },
+      {
+       "name": "pre_close",
+       "type": "float64",
+       "cn": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）",
+       "optional": true
+      },
+      {
+       "name": "change",
+       "type": "float64",
+       "cn": "涨跌额（元）",
+       "optional": true
+      },
+      {
+       "name": "amplitude",
+       "type": "float64",
+       "cn": "振幅（小数）",
        "optional": true
       }
      ],
@@ -12103,6 +12283,24 @@
        "type": "float64",
        "cn": "涨跌幅",
        "optional": true
+      },
+      {
+       "name": "pre_close",
+       "type": "float64",
+       "cn": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）",
+       "optional": true
+      },
+      {
+       "name": "change",
+       "type": "float64",
+       "cn": "涨跌额（元）",
+       "optional": true
+      },
+      {
+       "name": "amplitude",
+       "type": "float64",
+       "cn": "振幅（小数）",
+       "optional": true
       }
      ],
      "name": ""
@@ -12188,6 +12386,24 @@
        "name": "percent",
        "type": "float64",
        "cn": "涨跌幅",
+       "optional": true
+      },
+      {
+       "name": "pre_close",
+       "type": "float64",
+       "cn": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）",
+       "optional": true
+      },
+      {
+       "name": "change",
+       "type": "float64",
+       "cn": "涨跌额（元）",
+       "optional": true
+      },
+      {
+       "name": "amplitude",
+       "type": "float64",
+       "cn": "振幅（小数）",
        "optional": true
       }
      ],
@@ -12332,6 +12548,24 @@
       "type": "float64",
       "cn": "涨跌幅",
       "optional": true
+     },
+     {
+      "name": "pre_close",
+      "type": "float64",
+      "cn": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）",
+      "optional": true
+     },
+     {
+      "name": "change",
+      "type": "float64",
+      "cn": "涨跌额（元）",
+      "optional": true
+     },
+     {
+      "name": "amplitude",
+      "type": "float64",
+      "cn": "振幅（小数）",
+      "optional": true
      }
     ]
    },
@@ -12404,6 +12638,24 @@
       "name": "percent",
       "type": "float64",
       "cn": "涨跌幅",
+      "optional": true
+     },
+     {
+      "name": "pre_close",
+      "type": "float64",
+      "cn": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）",
+      "optional": true
+     },
+     {
+      "name": "change",
+      "type": "float64",
+      "cn": "涨跌额（元）",
+      "optional": true
+     },
+     {
+      "name": "amplitude",
+      "type": "float64",
+      "cn": "振幅（小数）",
       "optional": true
      }
     ]
@@ -12624,6 +12876,24 @@
        "type": "float64",
        "cn": "涨跌幅",
        "optional": true
+      },
+      {
+       "name": "pre_close",
+       "type": "float64",
+       "cn": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）",
+       "optional": true
+      },
+      {
+       "name": "change",
+       "type": "float64",
+       "cn": "涨跌额（元）",
+       "optional": true
+      },
+      {
+       "name": "amplitude",
+       "type": "float64",
+       "cn": "振幅（小数）",
+       "optional": true
       }
      ],
      "name": ""
@@ -12705,6 +12975,24 @@
        "name": "percent",
        "type": "float64",
        "cn": "涨跌幅",
+       "optional": true
+      },
+      {
+       "name": "pre_close",
+       "type": "float64",
+       "cn": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）",
+       "optional": true
+      },
+      {
+       "name": "change",
+       "type": "float64",
+       "cn": "涨跌额（元）",
+       "optional": true
+      },
+      {
+       "name": "amplitude",
+       "type": "float64",
+       "cn": "振幅（小数）",
        "optional": true
       }
      ],
@@ -16206,11 +16494,11 @@
     },
     {
      "name": "begin",
-     "type": "any"
+     "type": "string"
     },
     {
      "name": "end",
-     "type": "any"
+     "type": "string"
     }
    ]
   },
@@ -16323,6 +16611,18 @@
        "type": "float64",
        "cn": "持仓量(张)",
        "optional": true
+      },
+      {
+       "name": "pre_close",
+       "type": "float64",
+       "cn": "昨收(元)",
+       "optional": true
+      },
+      {
+       "name": "exchange",
+       "type": "string",
+       "cn": "交易所",
+       "optional": true
       }
      ]
     }
@@ -16408,6 +16708,66 @@
        "name": "amount",
        "type": "float64",
        "cn": "成交额(元)",
+       "optional": true
+      },
+      {
+       "name": "opt_code",
+       "type": "string",
+       "cn": "标的代码",
+       "optional": true
+      },
+      {
+       "name": "exchange",
+       "type": "string",
+       "cn": "交易所",
+       "optional": true
+      },
+      {
+       "name": "opt_multiplier",
+       "type": "float64",
+       "cn": "合约乘数",
+       "optional": true
+      },
+      {
+       "name": "s_month",
+       "type": "string",
+       "cn": "到期月份（原值）",
+       "optional": true
+      },
+      {
+       "name": "list_price",
+       "type": "float64",
+       "cn": "挂牌价",
+       "optional": true
+      },
+      {
+       "name": "last_edate",
+       "type": "string",
+       "cn": "最后交易日",
+       "optional": true
+      },
+      {
+       "name": "last_ddate",
+       "type": "string",
+       "cn": "最后交割日",
+       "optional": true
+      },
+      {
+       "name": "quote_unit",
+       "type": "string",
+       "cn": "报价单位",
+       "optional": true
+      },
+      {
+       "name": "min_price_chg",
+       "type": "float64",
+       "cn": "最小价格变动",
+       "optional": true
+      },
+      {
+       "name": "exercise_type",
+       "type": "string",
+       "cn": "行权方式",
        "optional": true
       }
      ]
@@ -16500,6 +16860,60 @@
        "name": "month",
        "type": "string",
        "cn": "到期月份",
+       "optional": true
+      },
+      {
+       "name": "opt_code",
+       "type": "string",
+       "cn": "标的代码",
+       "optional": true
+      },
+      {
+       "name": "exchange",
+       "type": "string",
+       "cn": "交易所",
+       "optional": true
+      },
+      {
+       "name": "opt_multiplier",
+       "type": "float64",
+       "cn": "合约乘数",
+       "optional": true
+      },
+      {
+       "name": "s_month",
+       "type": "string",
+       "cn": "到期月份（原值）",
+       "optional": true
+      },
+      {
+       "name": "list_price",
+       "type": "float64",
+       "cn": "挂牌价",
+       "optional": true
+      },
+      {
+       "name": "last_edate",
+       "type": "string",
+       "cn": "最后交易日",
+       "optional": true
+      },
+      {
+       "name": "last_ddate",
+       "type": "string",
+       "cn": "最后交割日",
+       "optional": true
+      },
+      {
+       "name": "quote_unit",
+       "type": "string",
+       "cn": "报价单位",
+       "optional": true
+      },
+      {
+       "name": "min_price_chg",
+       "type": "float64",
+       "cn": "最小价格变动",
        "optional": true
       }
      ]

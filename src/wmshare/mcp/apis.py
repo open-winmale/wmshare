@@ -39,6 +39,22 @@ _SAMPLE_BY_NAME: dict[str, str] = {
 
 # 必选参数无自然字面值的方法走手工示例（占位描述指向取值来源，禁 <REQUIRED>）。
 _HAND_EXAMPLES: dict[str, str] = {
+    # 4.55.0 门面化四域 14 面：必填参数无法按名推导（day/name/org_type/sym，
+    # 且 fund 面吃基金代码不是股票代码）——一律手工登记，禁推导错值
+    "spot.daily": 'cli.spot.daily("2026-12-23")',
+    "spot.latest": 'cli.spot.latest()',
+    "spot.varieties": 'cli.spot.varieties()',
+    "spot.series": 'cli.spot.series("铜", begin="2026-01-01", limit=30)',
+    "survey.stats": 'cli.survey.stats("000001", limit=10)',
+    "survey.stat_events": 'cli.survey.stat_events("000001", limit=10)',
+    "survey.detail": 'cli.survey.detail("000001", limit=5)',
+    "survey.detail_events": 'cli.survey.detail_events("000001", limit=10)',
+    "holdings.main": 'cli.holdings.main("600519", org_type=1, limit=8)',
+    "holdings.main_latest": 'cli.holdings.main_latest("600519")',
+    "holdings.org_types": 'cli.holdings.org_types()',
+    "fund.holdings": 'cli.fund.holdings("530010", limit=20)',
+    "fund.holdings_latest": 'cli.fund.holdings_latest("530010")',
+    "fund.periods": 'cli.fund.periods("530010")',
     # 4.52 银行资产质量：示例标的必须落在银行（600519 是白酒，返回空表）
     "bank.metrics": 'cli.bank.metrics("600036", period="2025-12-31")',
     "bank.series": 'cli.bank.series("600036", metric="npl_ratio")',

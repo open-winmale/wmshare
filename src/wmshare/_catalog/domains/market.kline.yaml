@@ -77,7 +77,7 @@ functions:
       - "算某票的近 20 日均线"
       - "回测取历史收盘价序列"
       - "某票过去一年的量价数据"
-    boundary: "日K为交易日 EOD 收盘口径（每交易日收盘后更新，盘中不含当日未收盘 bar；要盘中实时价用 cli.kline.live）；要前复权/后复权价用 cli.kline.bars(adj=...)(组合面)；要分钟级用 cli.kline.min_bars。"
+    boundary: "日K为交易日 EOD 收盘口径（每交易日收盘后更新，盘中不含当日未收盘 bar；要盘中实时价用 cli.kline.live）；要前复权/后复权价用 cli.kline.bars(adj=...)(组合面)；要分钟级用 cli.kline.min_bars。pre_close/change/amplitude 为推导列（由 close÷(1+percent) 反推，源涨跌幅缺失的行诚实缺列不补 0）；换手率不在此面——用 cli.valuation.daily_basic（fields 含 turnover_rate，自由流通口径），逐行 join 不经济且口径分域。"
     cn: 历史 K 线
     kind: raw
     layer: L0
@@ -85,14 +85,19 @@ functions:
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码（自动剥 cn./sh. 前缀与 .SH/.SZ/.BJ 后缀）}
       - {name: limit, type: int, required: false, default: 120, desc: 根数，默认 120}
-    returns: {desc: ARR · bars（date/open/high/low/close/volume/amount/percent）, shape_ref: inventory}
+    returns: {desc: ARR · bars（date/open/high/low/close/volume/amount/percent/pre_close/change/amplitude）, shape_ref: inventory}
     example: 'kline.query_bars("600519", 30)'
     normalize_with: kline.fmt_maps
     units: {volume: lot}
-    field_units: {open: 元, high: 元, low: 元, close: 元, amount: 元, percent: 小数}
-    # 价/额界（2026-12-17 审计 2c）：同域 query_min_bars 同行合同实测界复用
+    field_units: {open: 元, high: 元, low: 元, close: 元, amount: 元, percent: 小数,
+                   pre_close: 元, change: 元, amplitude: 小数}
+    # 价/额界（2026-12-17 审计 2c）：同域 query_min_bars 同行合同实测界复用；
+    # pre_close/change/amplitude 推导列（2026-12-24 批）：pre_close=close÷(1+percent)
+    # amount 上界 1e11→1e12（2026-12-24 重拍实证：指数键沪深300 日成交 3.5e11，个股口径误伤指数键）
+    # 反推，percent 接近 -1 时数值放大，上界放宽 1e7；amplitude 上界 20 容极端日
     ranges: {percent: [-1, 30], volume: [0, 1.0e+12], close: [0, 1.0e+06], open: [0, 1.0e+06],
-             high: [0, 1.0e+06], low: [0, 1.0e+06], amount: [0, 1.0e+11]}
+             high: [0, 1.0e+06], low: [0, 1.0e+06], amount: [0, 1.0e+12],
+             pre_close: [0, 1.0e+07], change: [-1.0e+06, 1.0e+06], amplitude: [0, 20]}
     checks: [volume_amount]
   - name: kline.query_bars_period
     cn: 历史 K 线（周/月周期）
@@ -102,7 +107,7 @@ functions:
       - {name: sym, type: string, required: true, desc: 标的裸码（A股 6 位 / 港股 5 位 / 美股 ticker）}
       - {name: limit, type: int, required: false, default: 120, desc: 根数（按所选周期计），默认 120}
       - {name: period, type: string, required: false, default: D, desc: 周期 D=日 / W=周 / M=月（未知值按 D）}
-    returns: {desc: ARR · bars（date/open/high/low/close/volume/amount/percent）, shape_ref: inventory}
+    returns: {desc: ARR · bars（date/open/high/low/close/volume/amount/percent/pre_close/change/amplitude）, shape_ref: inventory}
     example: 'kline.query_bars_period("AAPL", 30, "W")'
     normalize_with: kline.fmt_maps
     units: {volume: lot}
@@ -148,9 +153,11 @@ functions:
     # 且无 date/sas。此处显式声明 percent 换算，避免 ranges.percent=[-1,30]
     # 把 -7.6558 这类正常涨跌幅误判为量级错误（默认调用抛 DataError）。
     units: {volume: lot, percent: percent}
-    field_units: {open: 元, high: 元, low: 元, close: 元, amount: 元}
-    # 价界（2026-12-17 审计 2c）：同域 query_min_bars 实测界复用（茅台 1514 元实测）
-    ranges: {percent: [-1, 30], volume: [0, 1.0e+12], amount: [0, 1.0e+11],
+    field_units: {open: 元, high: 元, low: 元, close: 元, amount: 元,
+                   pre_close: 元, change: 元, amplitude: 小数}
+    # 价界（2026-12-17 审计 2c）：同域 query_min_bars 实测界复用（茅台 1514 元实测）；
+    # amount 上界 1e11→1e12 与 query_bars 同步（指数键误伤，2026-12-24）
+    ranges: {percent: [-1, 30], volume: [0, 1.0e+12], amount: [0, 1.0e+12],
              open: [0, 1.0e+06], high: [0, 1.0e+06], low: [0, 1.0e+06], close: [0, 1.0e+06]}
     checks: [volume_amount]
   - name: kline.is_etf
@@ -665,7 +672,7 @@ functions:
       - {name: adj, type: string, required: false, desc: 复权口径 nr/qfq/hfq（缺省 nr=不复权）}
     normalize_with: kline.fmt_maps
     units: {volume: lot}
-    notes: [输出字段与 query_bars 一致（date/open/high/low/close/volume/amount/percent）；
+    notes: [输出字段与 query_bars 一致（date/open/high/low/close/volume/amount/percent/pre_close/change/amplitude）；
       close 为复权价，volume×close 与 amount 不再可比，故不套 volume_amount 不变量]
   - name: kline.query_bars_props
     cn: 历史 K 线（指定字段）
@@ -722,12 +729,16 @@ functions:
       - {name: anchor_date, type: string, required: false, desc: 锚点日 YYYY-MM-DD（缺省=anchor.date() 当天，读 ≤ 锚点的最近 limit 根）}
     normalize_with: kline.fmt_maps
     units: {volume: lot}
-    field_units: {open: 元, high: 元, low: 元, close: 元, amount: 元, percent: 小数}
-    # 价/额界（2026-12-17 审计 2c）：同域 query_min_bars 同行合同实测界复用
+    field_units: {open: 元, high: 元, low: 元, close: 元, amount: 元, percent: 小数,
+                   pre_close: 元, change: 元, amplitude: 小数}
+    # 价/额界（2026-12-17 审计 2c）：同域 query_min_bars 同行合同实测界复用；
+    # pre_close/change/amplitude 推导列（2026-12-24 批）：pre_close=close÷(1+percent)
+    # 反推，percent 接近 -1 时数值放大，上界放宽 1e7；amplitude 上界 20 容极端日
     ranges: {percent: [-1, 30], volume: [0, 1.0e+12], close: [0, 1.0e+06], open: [0, 1.0e+06],
-             high: [0, 1.0e+06], low: [0, 1.0e+06], amount: [0, 1.0e+11]}
+             high: [0, 1.0e+06], low: [0, 1.0e+06], amount: [0, 1.0e+12],
+             pre_close: [0, 1.0e+07], change: [-1.0e+06, 1.0e+06], amplitude: [0, 20]}
     checks: [volume_amount]
-    notes: [输出字段与行合同和 query_bars 完全一致（date/open/high/low/close/volume/amount/percent），
+    notes: [输出字段与行合同和 query_bars 完全一致（date/open/high/low/close/volume/amount/percent/pre_close/change/amplitude），
       只是窗口右端锚在 anchor_date（读 ≤ 锚点的最近 limit 根）；
       kline.bars 区间查询的锚点分页切片入口——只物化 ≤end 的行、覆盖 begin 即停，
       计费 ≈ 区间实际根数]

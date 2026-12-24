@@ -41,7 +41,7 @@ functions:
     cn: 标的期权合约主档
     kind: raw
     layer: L0
-    coverage_start: {date: "2015-02-09", note: "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；商品五所自 DCE 2017-03-31/CZCE 2017-04-19/SHFE 2018-09-21/INE 2021-06-21/GFEX 2022-12-26（2026-12-24 批 4 实测）；覆盖随交易所与合约挂牌"}
+    coverage_start: {date: "2015-02-09", note: "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；覆盖随交易所与合约挂牌"}
     params:
       - {name: underlying, type: string, required: true, desc: 标的代码（可带 OP 前缀；必须带 .SH/.SZ 后缀，裸 6 位受控报错）}
       - {name: date, type: string, required: false, desc: 快照日 YYYY-MM-DD（缺省=最新）}
@@ -69,25 +69,34 @@ functions:
             - {name: per_unit, type: float64, cn: 合约单位, optional: true}
             - {name: opt_type, type: string, cn: 期权类型（ETF期权/指数期权）, optional: true}
             - {name: month, type: string, cn: 到期月份, optional: true}
+            - {name: opt_code, type: string, cn: 标的代码, optional: true}
+            - {name: exchange, type: string, cn: 交易所, optional: true}
+            - {name: opt_multiplier, type: float64, cn: 合约乘数, optional: true}
+            - {name: s_month, type: string, cn: 到期月份（原值）, optional: true}
+            - {name: list_price, type: float64, cn: 挂牌价（元）, optional: true}
+            - {name: last_edate, type: string, cn: 最后交易日, optional: true}
+            - {name: last_ddate, type: string, cn: 最后交割日, optional: true}
+            - {name: quote_unit, type: string, cn: 报价单位, optional: true}
+            - {name: min_price_chg, type: float64, cn: 最小价格变动（元）, optional: true}
     normalize_with: option.fmt_contracts
     example: 'option.contracts("510050.SH")'
     notes:
       - 无该标的/未采集快照日返回空数组
   - name: option.bars
     when_to_use:
-      - "单合约期权日行情（最近 N 日或 begin/end 区间）"
+      - "单合约期权日行情（最近 N 日）"
       - "期权价格序列"
       - "隐含波动率分析的底表"
-    boundary: "交易日 EOD 收盘口径（date 升序、上限 1000 超限受控报错；begin/end 区间命中 >1000 行受控报错、不静默截断）；合约码后缀路由交易所（.SH/.SZ/.CFX/.DCE/.CZCE/.SHF/.INE/.GFE 八所）。"
+    boundary: "交易日 EOD 收盘口径（date 升序、上限 1000 超限受控报错）；合约码后缀路由交易所（.SH/.SZ/.CFX）。"
     cn: 单合约期权日行情
     kind: raw
     layer: L0
-    coverage_start: {date: "2015-02-09", note: "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；商品五所自 DCE 2017-03-31/CZCE 2017-04-19/SHFE 2018-09-21/INE 2021-06-21/GFEX 2022-12-26（2026-12-24 批 4 实测）；覆盖随交易所与合约挂牌"}
+    coverage_start: {date: "2015-02-09", note: "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；覆盖随交易所与合约挂牌"}
     params:
-      - {name: contract, type: string, required: true, desc: 合约码（.SH/.SZ/.CFX/.DCE/.CZCE/.SHF/.INE/.GFE 后缀路由八所）}
-      - {name: limit, type: int, required: false, default: 120, desc: 返回行数（上限 1000，超限受控报错）}
-      - {name: begin, type: string, required: false, default: "", desc: 区间起点 YYYY-MM-DD/YYYYMMDD（与 end 成对；可选）}
-      - {name: end, type: string, required: false, default: "", desc: 区间终点（含）；区间命中 >1000 行受控报错，请缩小窗口分段查询}
+      - {name: contract, type: string, required: true, desc: 合约码（.SH/.SZ/.CFX 后缀路由交易所）}
+      - {name: limit, type: int, required: false, default: 120, desc: 最近 N 个交易日（上限 1000，超限受控报错）}
+      - {name: begin, type: string, required: false, desc: 起始日期（含，YYYY-MM-DD）；须与 end 成对，与 limit 互斥优先级：区间优先}
+      - {name: end, type: string, required: false, desc: 结束日期（含）；命中数 >MAX_BARS 受控报错，不静默截断}
     ranges:
       open: [0, 1.0e+05]
       high: [0, 1.0e+05]
@@ -124,9 +133,6 @@ functions:
     example: 'option.bars("10004567.SH", 20)'
     notes:
       - 期权日中可能有无成交行（OHLC 缺失），缺失字段不落键
-      - 2026-12-24 批 4 扩面：行增 pre_close/exchange（additive）；begin/end 区间
-        下推读侧过滤，区间命中 >1000 行受控报错（批 4 拍板）；合约码后缀扩商品
-        五所，商品日行情历史起点见 coverage_start
   - name: option.chain
     when_to_use:
       - "标的期权 T 型报价（行权价 × C/P）"
@@ -136,7 +142,7 @@ functions:
     cn: 标的期权 T 型截面
     kind: raw
     layer: L0
-    coverage_start: {date: "2015-02-09", note: "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；商品五所自 DCE 2017-03-31/CZCE 2017-04-19/SHFE 2018-09-21/INE 2021-06-21/GFEX 2022-12-26（2026-12-24 批 4 实测）；覆盖随交易所与合约挂牌"}
+    coverage_start: {date: "2015-02-09", note: "SSE 期权自 2015-02-09、SZSE/CFFEX 自 2019-12-23（2026-11-29 实测）；覆盖随交易所与合约挂牌"}
     params:
       - {name: underlying, type: string, required: true, desc: 标的代码（可带 OP 前缀；必须带 .SH/.SZ 后缀）}
       - {name: date, type: string, required: false, desc: 交易日 YYYY-MM-DD（缺省=最新）}
@@ -167,7 +173,18 @@ functions:
             - {name: settle, type: float64, cn: 结算价（元）, optional: true}
             - {name: vol, type: float64, cn: 成交量（张）, optional: true}
             - {name: oi, type: float64, cn: 持仓量（张）, optional: true}
+            - {name: exchange, type: string, cn: 交易所, optional: true}
             - {name: amount, type: float64, cn: 成交额（元）, optional: true}
+            # 2026-12-24 上游 0d4d7429 扩 9 合约静态键（口径同 contracts；chain 行不含 pre_close）
+            - {name: opt_code, type: string, cn: 标的代码, optional: true}
+            - {name: opt_multiplier, type: float64, cn: 合约乘数, optional: true}
+            - {name: s_month, type: string, cn: 到期月份（原值）, optional: true}
+            - {name: list_price, type: float64, cn: 挂牌价（元）, optional: true}
+            - {name: last_edate, type: string, cn: 最后交易日, optional: true}
+            - {name: last_ddate, type: string, cn: 最后交割日, optional: true}
+            - {name: quote_unit, type: string, cn: 报价单位, optional: true}
+            - {name: min_price_chg, type: float64, cn: 最小价格变动（元）, optional: true}
+            - {name: exercise_type, type: string, cn: 行权方式, optional: true}
     normalize_with: option.fmt_chain
     example: 'option.chain("510050.SH")'
     notes:

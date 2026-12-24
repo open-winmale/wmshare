@@ -717,14 +717,21 @@ def test_kline_last_uses_query_last_not_anchor_window(client):
 
 
 def test_kline_last_fields_and_numeric_anchor(client):
-    """单行收口成 bars() 同款 9 字段，单位为基础单位，数值自洽。"""
+    """单行收口成 bars() 同款 12 字段（2026-12-24 批补 pre_close/change/amplitude），数值自洽。"""
     client.session.eval_result = dict(_KLINE_LAST_RAW)
     bar = client.kline.last("300058")
     assert set(bar) == {"sas", "date", "open", "high", "low", "close",
-                        "volume", "amount", "percent"}
+                        "volume", "amount", "percent",
+                        "pre_close", "change", "amplitude"}
     assert bar["close"] == 13.63
     assert bar["percent"] == pytest.approx(-0.076558)
     assert bar["volume"] == 523900800.0
+    # 推导三列锚点（_kline_last_row 消费 apply_units 后的小数 percent）：
+    # pre_close = close ÷ (1+percent)（percent=-0.076558 → ≈14.7656）
+    assert bar["pre_close"] == pytest.approx(13.63 / (1 - 0.076558), rel=1e-6)
+    assert bar["change"] == pytest.approx(13.63 - bar["pre_close"], rel=1e-6)
+    assert bar["amplitude"] == pytest.approx((14.58 - 13.63) / bar["pre_close"],
+                                             rel=1e-6)
     # 数值锚点：均价落在当日振幅内，且 volume×close≈amount（volume_amount 守护）
     assert bar["low"] <= bar["amount"] / bar["volume"] <= bar["high"]
     assert 0.4 <= bar["volume"] * bar["close"] / bar["amount"] <= 2.5

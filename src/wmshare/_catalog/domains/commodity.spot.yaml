@@ -123,6 +123,7 @@ functions:
     when_to_use:
       - "查现期表覆盖哪些大宗商品品种"
       - "spot.series 前先查品种名 roster"
+      - "期现比价前的品种系数核对（换算口径随品种）"
     coverage_start: {date: null, note: "最新桶实时 roster（品种随源变化），无历史窗口语义"}
     boundary: "最新桶实时目录（[{name}]）；不返回任何价格数据；品种历史用 spot.series；
       品种名大小写/别名以目录返回值为准。"
@@ -146,6 +147,7 @@ functions:
     when_to_use:
       - "单品种现货价/现期差的日序列复盘"
       - "按窗口取某品种基差历史（date 升序尾截）"
+      - "期现价差（diff/diff_pct）随现货与合约逐日演化的时间序列复盘"
     coverage_start: {date: "2013-01-04", note: "同 spot.daily；品种中途新增则序列自其首档起"}
     boundary: "单品种日序列（窗口桶数上限 1500≈6 年，超帽 fail-loud 请分窗）；未知品种
       返回空数组；价格量纲见 units（SPOT_PX 页面原值、DIFF 期货可比口径）。"

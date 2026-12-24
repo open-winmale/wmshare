@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.55.0",
+    "version": "4.56.0",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 3056 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -53,7 +53,7 @@
     "/kline/bars": {
       "post": {
         "operationId": "kline_bars",
-        "summary": "K 线序列（日/周/月）→ DataFrame：date/open/high/low/close/volume/amount/percent。",
+        "summary": "K 线序列（日/周/月）→ DataFrame：date/open/high/low/close/volume/amount/percent/pre_close/change/amplitude。",
         "description": "**按需取数**：绝大多数分析用 ``n=``（默认 120）取最近根数即可——成本随根数、线性放大（冷读每根 46~75 EC 量级），先 ``cost_estimate`` 后取。、周/月 K 为服务端预派生（由日线先复权再聚合，date 为周期末交易日）。、2.0 契约：按 ``date`` **升序**（旧→新）返回；``_raw=True`` 返回上游原始行、（诊断逃生口，不支持 begin/end）。指数只有日频：``freq`` 非 D 显式报错、（1.x 静默返回空序列的坑已移除）。、区间查询（日 K，不传 n，**高成本进阶场景**）：按「锚点切片」自动分页——每片走、``kline.query_at_anchor(_adj)``（窗口右端锚在已取最早一根），只物化、≤ end 的行、覆盖 begin 即停；任意区间拿到全量、不静默截断，、计费 ≈ 区间实际根数（服务端窗口读取，不在客户端砍量）。、长区间/全史属高成本用法（一只票全史数十万 EC 量级，全市场全史属亿级）：、仅回测/研究确需历史序列时使用，先 ``cost_estimate`` 估再取；日常分析按需 ``n=`` 足够。、周/月 K 与显式 n 为单次请求，超出单次上限显式报错（不静默截断）。、底层目录函数 `kline.query_bars[_adj]`。SDK 调用：`cli.kline.bars(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
@@ -142,6 +142,18 @@
                       "percent": {
                         "type": "number",
                         "description": "涨跌幅"
+                      },
+                      "pre_close": {
+                        "type": "number",
+                        "description": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）"
+                      },
+                      "change": {
+                        "type": "number",
+                        "description": "涨跌额 close−pre_close（元）"
+                      },
+                      "amplitude": {
+                        "type": "number",
+                        "description": "振幅 (high−low)÷pre_close（小数）"
                       }
                     }
                   }
@@ -181,7 +193,19 @@
             ],
             "amount": [
               0,
-              100000000000.0
+              1000000000000.0
+            ],
+            "pre_close": [
+              0,
+              10000000.0
+            ],
+            "change": [
+              -1000000.0,
+              1000000.0
+            ],
+            "amplitude": [
+              0,
+              20
             ]
           },
           "checks": [
@@ -193,7 +217,7 @@
     "/kline/at_anchor": {
       "post": {
         "operationId": "kline_at_anchor",
-        "summary": "锚点日前 K 线（DataFrame：date/open/high/low/close/volume/amount/percent）。",
+        "summary": "锚点日前 K 线（DataFrame：date/open/high/low/close/volume/amount/percent/pre_close/change/amplitude）。",
         "description": "读 ≤ ``anchor_date`` 的最近 ``n`` 根日 K（缺省锚=当天）——回测按日期、定位、窗口分页切片的直读入口；输出字段与行合同和 ``bars(n=)`` 完全、一致，2.0 契约：按 ``date`` **升序**（旧→新）。区间全史查询不要逐页、手撸本方法：``bars(begin=, end=)`` 已内置同款锚点切片（覆盖 begin、即停、计费 ≈ 区间实际根数）。、底层目录函数 `kline.query_at_anchor`。SDK 调用：`cli.kline.at_anchor(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
@@ -270,6 +294,18 @@
                       "percent": {
                         "type": "number",
                         "description": "涨跌幅"
+                      },
+                      "pre_close": {
+                        "type": "number",
+                        "description": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）"
+                      },
+                      "change": {
+                        "type": "number",
+                        "description": "涨跌额 close−pre_close（元）"
+                      },
+                      "amplitude": {
+                        "type": "number",
+                        "description": "振幅 (high−low)÷pre_close（小数）"
                       }
                     }
                   }
@@ -309,7 +345,19 @@
             ],
             "amount": [
               0,
-              100000000000.0
+              1000000000000.0
+            ],
+            "pre_close": [
+              0,
+              10000000.0
+            ],
+            "change": [
+              -1000000.0,
+              1000000.0
+            ],
+            "amplitude": [
+              0,
+              20
             ]
           },
           "checks": [
@@ -321,7 +369,7 @@
     "/kline/last": {
       "post": {
         "operationId": "kline_last",
-        "summary": "最新一根日 K（dict：date/open/high/low/close/volume/amount/percent），无数据返回 None。",
+        "summary": "最新一根日 K（dict：date/open/high/low/close/volume/amount/percent/pre_close/change/amplitude），无数据返回 None。",
         "description": "取最新一行（``kline.query_last``），含当日已入库的日 K；、不受回测锚点截断——需要「锚点内最新一根」请用 ``bars(n=1)``（DataFrame 末行）。、字段与 ``bars()`` 列一致；``_raw=True`` 时跳过规范化，返回上游原始行、（字段名不同，含 CreatedAt/sampling 等）。、底层目录函数 `kline.query_last`。SDK 调用：`cli.kline.last(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
@@ -388,6 +436,18 @@
                     "percent": {
                       "type": "number",
                       "description": "涨跌幅"
+                    },
+                    "pre_close": {
+                      "type": "number",
+                      "description": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）"
+                    },
+                    "change": {
+                      "type": "number",
+                      "description": "涨跌额（元）"
+                    },
+                    "amplitude": {
+                      "type": "number",
+                      "description": "振幅（小数）"
                     }
                   }
                 }
@@ -411,7 +471,7 @@
             ],
             "amount": [
               0,
-              100000000000.0
+              1000000000000.0
             ],
             "open": [
               0,
@@ -3893,7 +3953,7 @@
                       },
                       "onlineWinRate": {
                         "type": "number",
-                        "description": "网上中签率（小数）"
+                        "description": "网上中签率（%）"
                       },
                       "shdRationRatio": {
                         "type": "number",
@@ -4176,7 +4236,7 @@
             ],
             "bondAmount": [
               0,
-              10000000000.0
+              100000000000.0
             ],
             "issueScale": [
               0,
@@ -4283,12 +4343,12 @@
               1
             ],
             "stockRoe": [
-              -2,
-              5
+              -200,
+              20
             ],
             "stockPe": [
-              -10000.0,
-              10000.0
+              -100000.0,
+              100000.0
             ],
             "stockPb": [
               -10000.0,
@@ -4336,7 +4396,7 @@
             ],
             "onlineWinRate": [
               0,
-              1
+              10
             ],
             "resetRatio": [
               0,
@@ -4555,7 +4615,7 @@
                       },
                       "onlineWinRate": {
                         "type": "number",
-                        "description": "网上中签率（小数）"
+                        "description": "网上中签率（%）"
                       },
                       "shdRationRatio": {
                         "type": "number",
@@ -4740,7 +4800,7 @@
             ],
             "bondAmount": [
               0,
-              10000000000.0
+              100000000000.0
             ],
             "issueScale": [
               0,
@@ -4843,8 +4903,8 @@
               1
             ],
             "stockRoe": [
-              -2,
-              5
+              -200,
+              20
             ],
             "theoreticalDeviation": [
               -1,
@@ -4860,7 +4920,7 @@
             ],
             "onlineWinRate": [
               0,
-              1
+              10
             ],
             "resetRatio": [
               0,
@@ -5086,7 +5146,7 @@
                       },
                       "onlineWinRate": {
                         "type": "number",
-                        "description": "网上中签率（小数）"
+                        "description": "网上中签率（%）"
                       },
                       "shdRationRatio": {
                         "type": "number",
@@ -5271,7 +5331,7 @@
             ],
             "bondAmount": [
               0,
-              10000000000.0
+              100000000000.0
             ],
             "issueScale": [
               0,
@@ -5374,8 +5434,8 @@
               1
             ],
             "stockRoe": [
-              -2,
-              5
+              -200,
+              20
             ],
             "theoreticalDeviation": [
               -1,
@@ -5391,7 +5451,7 @@
             ],
             "onlineWinRate": [
               0,
-              1
+              10
             ],
             "resetRatio": [
               0,
@@ -6142,7 +6202,7 @@
             ],
             "amount": [
               0,
-              10000000000.0
+              100000000000.0
             ],
             "turnover": [
               0,
@@ -14110,6 +14170,73 @@
                       "error": {
                         "type": "string",
                         "description": "错误码（无错为空）"
+                      },
+                      "summary": {
+                        "type": "string",
+                        "description": "文档摘要首行"
+                      },
+                      "report_period": {
+                        "type": "string",
+                        "description": "报告期"
+                      },
+                      "canonical_md": {
+                        "type": "boolean",
+                        "description": "是否规范 markdown 档"
+                      },
+                      "md_gate": {
+                        "type": "string",
+                        "description": "质量门判定"
+                      },
+                      "md_score": {
+                        "type": "integer",
+                        "description": "markdown 质量分"
+                      },
+                      "md_rank": {
+                        "type": "integer",
+                        "description": "markdown 质量档位"
+                      },
+                      "md_metrics": {
+                        "description": "markdown 质量明细"
+                      },
+                      "archive_policy": {
+                        "type": "string",
+                        "description": "归档策略"
+                      },
+                      "clean_state": {
+                        "type": "string",
+                        "description": "清洗状态"
+                      },
+                      "pdf_state": {
+                        "type": "string",
+                        "description": "PDF 归档状态 pending|downloading|fetched|failed"
+                      },
+                      "meta_registered_at": {
+                        "type": "integer",
+                        "description": "元数据登记时间戳"
+                      },
+                      "priority": {
+                        "type": "integer",
+                        "description": "调度优先级"
+                      },
+                      "raw_backfill_adapter": {
+                        "type": "string",
+                        "description": "回补适配器"
+                      },
+                      "raw_backfill_state": {
+                        "type": "string",
+                        "description": "回补状态"
+                      },
+                      "text_engine": {
+                        "type": "string",
+                        "description": "正文提取引擎"
+                      },
+                      "has_base_text": {
+                        "type": "boolean",
+                        "description": "是否有基线正文"
+                      },
+                      "markdown_kind": {
+                        "type": "string",
+                        "description": "markdown 档类型"
                       }
                     }
                   }
@@ -14188,6 +14315,10 @@
                     "text_truncated": {
                       "type": "boolean",
                       "description": "是否截断"
+                    },
+                    "text_oss": {
+                      "type": "string",
+                      "description": "正文全文对象存储链接（含全文时）"
                     },
                     "page": {
                       "description": "片段寻址命中的页号（可选）"
@@ -14299,6 +14430,45 @@
                     "stock_code": {
                       "type": "string",
                       "description": "关联证券代码（可空）"
+                    },
+                    "summary": {
+                      "type": "string",
+                      "description": "文档摘要首行"
+                    },
+                    "report_period": {
+                      "type": "string",
+                      "description": "报告期"
+                    },
+                    "canonical_md": {
+                      "type": "boolean",
+                      "description": "是否规范 markdown 档"
+                    },
+                    "md_gate": {
+                      "type": "string",
+                      "description": "质量门判定"
+                    },
+                    "md_score": {
+                      "type": "integer",
+                      "description": "markdown 质量分"
+                    },
+                    "md_rank": {
+                      "type": "integer",
+                      "description": "markdown 质量档位"
+                    },
+                    "md_metrics": {
+                      "description": "markdown 质量明细"
+                    },
+                    "base_text_available": {
+                      "type": "boolean",
+                      "description": "是否有基线正文"
+                    },
+                    "mda_chars": {
+                      "type": "integer",
+                      "description": "经营评述字符数"
+                    },
+                    "mda_sections": {
+                      "type": "integer",
+                      "description": "经营评述节数"
                     }
                   }
                 }
@@ -14379,6 +14549,33 @@
                     "error": {
                       "type": "string",
                       "description": "失败原因（status=failed 时，可空串）"
+                    },
+                    "summary": {
+                      "type": "string",
+                      "description": "文档摘要首行"
+                    },
+                    "report_period": {
+                      "type": "string",
+                      "description": "报告期"
+                    },
+                    "canonical_md": {
+                      "type": "boolean",
+                      "description": "是否规范 markdown 档"
+                    },
+                    "md_gate": {
+                      "type": "string",
+                      "description": "质量门判定"
+                    },
+                    "md_score": {
+                      "type": "integer",
+                      "description": "markdown 质量分"
+                    },
+                    "md_rank": {
+                      "type": "integer",
+                      "description": "markdown 质量档位"
+                    },
+                    "md_metrics": {
+                      "description": "markdown 质量明细"
                     }
                   }
                 }
@@ -14462,7 +14659,7 @@
                     },
                     "text": {
                       "type": "string",
-                      "description": "正文"
+                      "description": "正文（find_by_key 惰性投影，按需才回）"
                     },
                     "convert_policy": {
                       "type": "string",
@@ -14497,6 +14694,65 @@
                     "error": {
                       "type": "string",
                       "description": "错误码（无错为空）"
+                    },
+                    "summary": {
+                      "type": "string",
+                      "description": "文档摘要首行"
+                    },
+                    "report_period": {
+                      "type": "string",
+                      "description": "报告期"
+                    },
+                    "canonical_md": {
+                      "type": "boolean",
+                      "description": "是否规范 markdown 档"
+                    },
+                    "md_gate": {
+                      "type": "string",
+                      "description": "质量门判定"
+                    },
+                    "md_score": {
+                      "type": "integer",
+                      "description": "markdown 质量分"
+                    },
+                    "md_rank": {
+                      "type": "integer",
+                      "description": "markdown 质量档位"
+                    },
+                    "md_metrics": {
+                      "description": "markdown 质量明细"
+                    },
+                    "archive_policy": {
+                      "type": "string",
+                      "description": "归档策略"
+                    },
+                    "clean_state": {
+                      "type": "string",
+                      "description": "清洗状态"
+                    },
+                    "pdf_state": {
+                      "type": "string",
+                      "description": "PDF 归档状态 pending|downloading|fetched|failed"
+                    },
+                    "meta_registered_at": {
+                      "type": "integer",
+                      "description": "元数据登记时间戳"
+                    },
+                    "priority": {
+                      "type": "integer",
+                      "description": "调度优先级"
+                    },
+                    "raw_backfill_adapter": {
+                      "type": "string",
+                      "description": "回补适配器"
+                    },
+                    "raw_backfill_state": {
+                      "type": "string",
+                      "description": "回补状态"
+                    },
+                    "text_engine": {
+                      "type": "string",
+                      "description": "正文提取引擎"
                     }
                   }
                 }
@@ -14580,7 +14836,7 @@
                     },
                     "text": {
                       "type": "string",
-                      "description": "正文"
+                      "description": "正文（find_by_key 惰性投影，按需才回）"
                     },
                     "convert_policy": {
                       "type": "string",
@@ -14615,6 +14871,65 @@
                     "error": {
                       "type": "string",
                       "description": "错误码（无错为空）"
+                    },
+                    "summary": {
+                      "type": "string",
+                      "description": "文档摘要首行"
+                    },
+                    "report_period": {
+                      "type": "string",
+                      "description": "报告期"
+                    },
+                    "canonical_md": {
+                      "type": "boolean",
+                      "description": "是否规范 markdown 档"
+                    },
+                    "md_gate": {
+                      "type": "string",
+                      "description": "质量门判定"
+                    },
+                    "md_score": {
+                      "type": "integer",
+                      "description": "markdown 质量分"
+                    },
+                    "md_rank": {
+                      "type": "integer",
+                      "description": "markdown 质量档位"
+                    },
+                    "md_metrics": {
+                      "description": "markdown 质量明细"
+                    },
+                    "archive_policy": {
+                      "type": "string",
+                      "description": "归档策略"
+                    },
+                    "clean_state": {
+                      "type": "string",
+                      "description": "清洗状态"
+                    },
+                    "pdf_state": {
+                      "type": "string",
+                      "description": "PDF 归档状态 pending|downloading|fetched|failed"
+                    },
+                    "meta_registered_at": {
+                      "type": "integer",
+                      "description": "元数据登记时间戳"
+                    },
+                    "priority": {
+                      "type": "integer",
+                      "description": "调度优先级"
+                    },
+                    "raw_backfill_adapter": {
+                      "type": "string",
+                      "description": "回补适配器"
+                    },
+                    "raw_backfill_state": {
+                      "type": "string",
+                      "description": "回补状态"
+                    },
+                    "text_engine": {
+                      "type": "string",
+                      "description": "正文提取引擎"
                     }
                   }
                 }
@@ -17100,6 +17415,42 @@
                       "month": {
                         "type": "string",
                         "description": "到期月份"
+                      },
+                      "opt_code": {
+                        "type": "string",
+                        "description": "标的代码"
+                      },
+                      "exchange": {
+                        "type": "string",
+                        "description": "交易所"
+                      },
+                      "opt_multiplier": {
+                        "type": "number",
+                        "description": "合约乘数"
+                      },
+                      "s_month": {
+                        "type": "string",
+                        "description": "到期月份（原值）"
+                      },
+                      "list_price": {
+                        "type": "number",
+                        "description": "挂牌价（元）"
+                      },
+                      "last_edate": {
+                        "type": "string",
+                        "description": "最后交易日"
+                      },
+                      "last_ddate": {
+                        "type": "string",
+                        "description": "最后交割日"
+                      },
+                      "quote_unit": {
+                        "type": "string",
+                        "description": "报价单位"
+                      },
+                      "min_price_chg": {
+                        "type": "number",
+                        "description": "最小价格变动（元）"
                       }
                     }
                   }
@@ -17359,9 +17710,49 @@
                         "type": "number",
                         "description": "持仓量（张）"
                       },
+                      "exchange": {
+                        "type": "string",
+                        "description": "交易所"
+                      },
                       "amount": {
                         "type": "number",
                         "description": "成交额（元）"
+                      },
+                      "opt_code": {
+                        "type": "string",
+                        "description": "标的代码"
+                      },
+                      "opt_multiplier": {
+                        "type": "number",
+                        "description": "合约乘数"
+                      },
+                      "s_month": {
+                        "type": "string",
+                        "description": "到期月份（原值）"
+                      },
+                      "list_price": {
+                        "type": "number",
+                        "description": "挂牌价（元）"
+                      },
+                      "last_edate": {
+                        "type": "string",
+                        "description": "最后交易日"
+                      },
+                      "last_ddate": {
+                        "type": "string",
+                        "description": "最后交割日"
+                      },
+                      "quote_unit": {
+                        "type": "string",
+                        "description": "报价单位"
+                      },
+                      "min_price_chg": {
+                        "type": "number",
+                        "description": "最小价格变动（元）"
+                      },
+                      "exercise_type": {
+                        "type": "string",
+                        "description": "行权方式"
                       }
                     }
                   }
@@ -20121,8 +20512,8 @@
     "/equity/query_holder10": {
       "post": {
         "operationId": "equity_query_holder10",
-        "summary": "最新一期十大股东（holder_name/hold_num/hold_num_ratio）。",
-        "description": "**仅 A 股**：非 cn 客户端的 ``Client.market`` 会直接抛、``UsageError(code=\"market\")``。港股没有「十大流通股东」同口径数据，、主要股东权益披露请改用 ``cli.intl.query_shareholders``（口径不同：、权益披露原文，不是按持股排序的前十大流通股东）。、:raises UsageError: ``code=\"market\"`` 当客户端市场不是 cn、:returns: DataFrame · holder_name/hold_num/hold_num_ratio、底层目录函数 `equity.query_holder10`。SDK 调用：`cli.equity.query_holder10(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "summary": "最新一期十大股东（holder_name/hold_num/hold_num_ratio + 报告期锚与增减持六列）。",
+        "description": "行含报告期锚 ``end_date``、期内名次 ``rank``、持股市值 ``hold_market_cap``、、增减状态 ``hold_state``、持股变动 ``hold_num_change``、占比环比、``hold_ratio_qoq``（小数）——口径与 ``query_holder10_history`` 逐字段一致；、源行缺该字段的行诚实缺列（不补 0）。股东性质（机构/个人）源无字段，、需要机构口径用 ``query_institution_detail``。多期变化场景用、``query_holder10_history``。、**仅 A 股**：非 cn 客户端的 ``Client.market`` 会直接抛、``UsageError(code=\"market\")``。港股没有「十大流通股东」同口径数据，、主要股东权益披露请改用 ``cli.intl.query_shareholders``（口径不同：、权益披露原文，不是按持股排序的前十大流通股东）。、:raises UsageError: ``code=\"market\"`` 当客户端市场不是 cn、:returns: DataFrame · end_date/rank/holder_name/hold_num/hold_num_ratio/、hold_market_cap/hold_state/hold_num_change/hold_ratio_qoq、底层目录函数 `equity.query_holder10`。SDK 调用：`cli.equity.query_holder10(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "参考数据"
         ],
@@ -20147,7 +20538,7 @@
         },
         "responses": {
           "200": {
-            "description": "最新一期十大股东行表（holder_name/hold_num/hold_num_ratio）",
+            "description": "最新一期十大股东行表（holder_name/hold_num/hold_num_ratio/end_date/rank/hold_market_cap/hold_state/hold_num_change/hold_ratio_qoq）",
             "content": {
               "application/json": {
                 "schema": {
@@ -20166,6 +20557,30 @@
                       "hold_num_ratio": {
                         "type": "number",
                         "description": "持股比例(小数)"
+                      },
+                      "end_date": {
+                        "type": "string",
+                        "description": "报告期(YYYY-MM-DD)"
+                      },
+                      "rank": {
+                        "type": "integer",
+                        "description": "股东排名"
+                      },
+                      "hold_market_cap": {
+                        "type": "number",
+                        "description": "持股市值(元)"
+                      },
+                      "hold_state": {
+                        "type": "string",
+                        "description": "增减持状态(不变/新进/增持/减持)"
+                      },
+                      "hold_num_change": {
+                        "type": "number",
+                        "description": "持股变动数(股)"
+                      },
+                      "hold_ratio_qoq": {
+                        "type": "number",
+                        "description": "比例环比(小数)"
                       }
                     }
                   }
@@ -20183,6 +20598,22 @@
             "hold_num": [
               0,
               1000000000000.0
+            ],
+            "rank": [
+              0,
+              100
+            ],
+            "hold_market_cap": [
+              0,
+              1000000000000000.0
+            ],
+            "hold_num_change": [
+              -100000000000.0,
+              100000000000.0
+            ],
+            "hold_ratio_qoq": [
+              -1,
+              20
             ]
           }
         }
@@ -27696,6 +28127,1430 @@
         }
       }
     },
+    "/spot/daily": {
+      "post": {
+        "operationId": "spot_daily",
+        "summary": "大宗商品现期表单日快照。",
+        "description": ":returns: DataFrame · 现期表行（品种序=源页原序）、底层目录函数 `spot.daily`。SDK 调用：`cli.spot.daily(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "day": {
+                    "type": "string",
+                    "description": "交易日 YYYY-MM-DD（桶日；非交易日/源缺日 → 空数组）"
+                  }
+                },
+                "required": [
+                  "day"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "现期表行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "交易日 YYYY-MM-DD"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "品种名（VAR_NAME 如实）"
+                      },
+                      "spot_px": {
+                        "type": "number",
+                        "description": "现货价（页面原值，单位随品种未收录）"
+                      },
+                      "near_code": {
+                        "type": "string",
+                        "description": "最近合约 YYMM 短码"
+                      },
+                      "near_px": {
+                        "type": "number",
+                        "description": "最近合约价（页面原值）"
+                      },
+                      "near_diff": {
+                        "type": "number",
+                        "description": "现期差（期货可比口径：换算后现货−近月）"
+                      },
+                      "near_diff_pct": {
+                        "type": "number",
+                        "description": "现期差百分比（%；分母=换算后现货）"
+                      },
+                      "dom_code": {
+                        "type": "string",
+                        "description": "主力合约 YYMM 短码"
+                      },
+                      "dom_px": {
+                        "type": "number",
+                        "description": "主力合约价（页面原值）"
+                      },
+                      "dom_diff": {
+                        "type": "number",
+                        "description": "现期差（期货可比口径：换算后现货−主力）"
+                      },
+                      "dom_diff_pct": {
+                        "type": "number",
+                        "description": "现期差百分比（%；分母=换算后现货）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "spot_px": [
+              0,
+              500000
+            ],
+            "near_px": [
+              0,
+              500000
+            ],
+            "dom_px": [
+              0,
+              500000
+            ],
+            "near_diff": [
+              -50000,
+              100000
+            ],
+            "dom_diff": [
+              -50000,
+              100000
+            ],
+            "near_diff_pct": [
+              -100,
+              100
+            ],
+            "dom_diff_pct": [
+              -100,
+              100
+            ]
+          }
+        }
+      }
+    },
+    "/spot/latest": {
+      "post": {
+        "operationId": "spot_latest",
+        "summary": "大宗商品现期表最新交易日快照。",
+        "description": ":returns: DataFrame · 现期表行（品种序=源页原序）、底层目录函数 `spot.latest`。SDK 调用：`cli.spot.latest(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "现期表行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "交易日 YYYY-MM-DD（该源最新有数据日）"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "品种名"
+                      },
+                      "spot_px": {
+                        "type": "number",
+                        "description": "现货价（页面原值）"
+                      },
+                      "near_code": {
+                        "type": "string",
+                        "description": "最近合约 YYMM 短码"
+                      },
+                      "near_px": {
+                        "type": "number",
+                        "description": "最近合约价"
+                      },
+                      "near_diff": {
+                        "type": "number",
+                        "description": "现期差（期货可比口径）"
+                      },
+                      "near_diff_pct": {
+                        "type": "number",
+                        "description": "现期差百分比（%）"
+                      },
+                      "dom_code": {
+                        "type": "string",
+                        "description": "主力合约 YYMM 短码"
+                      },
+                      "dom_px": {
+                        "type": "number",
+                        "description": "主力合约价"
+                      },
+                      "dom_diff": {
+                        "type": "number",
+                        "description": "现期差（期货可比口径）"
+                      },
+                      "dom_diff_pct": {
+                        "type": "number",
+                        "description": "现期差百分比（%）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "spot_px": [
+              0,
+              500000
+            ],
+            "near_px": [
+              0,
+              500000
+            ],
+            "dom_px": [
+              0,
+              500000
+            ],
+            "near_diff": [
+              -50000,
+              100000
+            ],
+            "dom_diff": [
+              -50000,
+              100000
+            ],
+            "near_diff_pct": [
+              -100,
+              100
+            ],
+            "dom_diff_pct": [
+              -100,
+              100
+            ]
+          }
+        }
+      }
+    },
+    "/spot/varieties": {
+      "post": {
+        "operationId": "spot_varieties",
+        "summary": "现期表品种目录。",
+        "description": ":returns: DataFrame · 目录条目（品种名/系数等；roster 不冻结）、底层目录函数 `spot.varieties`。SDK 调用：`cli.spot.varieties(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "目录条目",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "品种名（VAR_NAME 如实，如 铜/螺纹钢/碳酸锂）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/spot/series": {
+      "post": {
+        "operationId": "spot_series",
+        "summary": "单品种现期表日序列。",
+        "description": ":returns: DataFrame · 现期表行（date 升序、行内品种全等请求）、底层目录函数 `spot.series`。SDK 调用：`cli.spot.series(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "市场行情"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "品种名（精确匹配 VAR_NAME；``varieties()`` 查目录）"
+                  },
+                  "begin": {
+                    "type": "string",
+                    "description": "开始日期 YYYY-MM-DD（含）"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "结束日期 YYYY-MM-DD（含）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "返回最近 N 行（date 升序尾截；缺省 500，上限受 max_limit）"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "现期表行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "交易日 YYYY-MM-DD（严格升序、日互异）"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "品种名（全等请求）"
+                      },
+                      "spot_px": {
+                        "type": "number",
+                        "description": "现货价（页面原值）"
+                      },
+                      "near_code": {
+                        "type": "string",
+                        "description": "最近合约 YYMM 短码"
+                      },
+                      "near_px": {
+                        "type": "number",
+                        "description": "最近合约价"
+                      },
+                      "near_diff": {
+                        "type": "number",
+                        "description": "现期差（期货可比口径）"
+                      },
+                      "near_diff_pct": {
+                        "type": "number",
+                        "description": "现期差百分比（%）"
+                      },
+                      "dom_code": {
+                        "type": "string",
+                        "description": "主力合约 YYMM 短码"
+                      },
+                      "dom_px": {
+                        "type": "number",
+                        "description": "主力合约价"
+                      },
+                      "dom_diff": {
+                        "type": "number",
+                        "description": "现期差（期货可比口径）"
+                      },
+                      "dom_diff_pct": {
+                        "type": "number",
+                        "description": "现期差百分比（%）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "spot_px": [
+              0,
+              500000
+            ],
+            "near_px": [
+              0,
+              500000
+            ],
+            "dom_px": [
+              0,
+              500000
+            ],
+            "near_diff": [
+              -50000,
+              100000
+            ],
+            "dom_diff": [
+              -50000,
+              100000
+            ],
+            "near_diff_pct": [
+              -100,
+              100
+            ],
+            "dom_diff_pct": [
+              -100,
+              100
+            ]
+          }
+        }
+      }
+    },
+    "/survey/stats": {
+      "post": {
+        "operationId": "survey_stats",
+        "summary": "单票机构调研统计明细（活动×接待对象）。",
+        "description": ":returns: DataFrame · 调研统计行（日期升序）、底层目录函数 `survey.stats`。SDK 调用：`cli.survey.stats(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "信息披露"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股代码（也收带市场/交易所后缀写法）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "返回最近 N 行（默认 200，上限 1000）"
+                  },
+                  "begin": {
+                    "type": "string",
+                    "description": "开始日期 YYYY-MM-DD（按接待日期，含）"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "结束日期 YYYY-MM-DD（按接待日期，含）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "调研统计行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "接待日期 YYYY-MM-DD"
+                      },
+                      "notice_date": {
+                        "type": "string",
+                        "description": "公告日期 YYYY-MM-DD"
+                      },
+                      "receive_end_date": {
+                        "type": "string",
+                        "description": "接待结束日期"
+                      },
+                      "stock_code": {
+                        "type": "string",
+                        "description": "证券代码"
+                      },
+                      "stock_name": {
+                        "type": "string",
+                        "description": "证券简称"
+                      },
+                      "org_count": {
+                        "type": "integer",
+                        "description": "该活动接待机构数量（上游 SUM；同活动多行重复，勿逐行相加）"
+                      },
+                      "object": {
+                        "type": "string",
+                        "description": "接待对象（机构/投资者）"
+                      },
+                      "object_type": {
+                        "type": "string",
+                        "description": "接待对象类型代码"
+                      },
+                      "way": {
+                        "type": "string",
+                        "description": "接待方式"
+                      },
+                      "place": {
+                        "type": "string",
+                        "description": "接待地点"
+                      },
+                      "receive_time": {
+                        "type": "string",
+                        "description": "接待时间说明"
+                      },
+                      "org_name": {
+                        "type": "string",
+                        "description": "上市公司主体名称"
+                      },
+                      "is_max_report": {
+                        "type": "string",
+                        "description": "是否最大报告标识"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "org_count": [
+              0,
+              1000
+            ]
+          }
+        }
+      }
+    },
+    "/survey/stat_events": {
+      "post": {
+        "operationId": "survey_stat_events",
+        "summary": "单票机构调研活动（按活动聚合，活动级机构数）。",
+        "description": ":returns: DataFrame · 调研活动行（日期升序）、底层目录函数 `survey.stat_events`。SDK 调用：`cli.survey.stat_events(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "信息披露"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股代码（也收带市场/交易所后缀写法）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "返回最近 N 个活动（默认 200，上限 1000）"
+                  },
+                  "begin": {
+                    "type": "string",
+                    "description": "开始日期 YYYY-MM-DD（按接待日期，含）"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "结束日期 YYYY-MM-DD（按接待日期，含）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "调研活动行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "接待日期 YYYY-MM-DD"
+                      },
+                      "notice_date": {
+                        "type": "string",
+                        "description": "公告日期 YYYY-MM-DD"
+                      },
+                      "stock_code": {
+                        "type": "string",
+                        "description": "证券代码"
+                      },
+                      "stock_name": {
+                        "type": "string",
+                        "description": "证券简称"
+                      },
+                      "org_count": {
+                        "type": "integer",
+                        "description": "该活动接待机构数量（上游 SUM）"
+                      },
+                      "way": {
+                        "type": "string",
+                        "description": "接待方式"
+                      },
+                      "place": {
+                        "type": "string",
+                        "description": "接待地点"
+                      },
+                      "receive_time": {
+                        "type": "string",
+                        "description": "接待时间说明"
+                      },
+                      "object_num": {
+                        "type": "integer",
+                        "description": "接待对象名单条数（上游拆行数）"
+                      },
+                      "objects": {
+                        "description": "接待对象名单"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "org_count": [
+              0,
+              1000
+            ],
+            "object_num": [
+              0,
+              1000
+            ]
+          }
+        }
+      }
+    },
+    "/survey/detail": {
+      "post": {
+        "operationId": "survey_detail",
+        "summary": "单票调研明细行（CONTENT 问答全文+名单+公告号；行带全文较重）。",
+        "description": "底层目录函数 `survey.detail`。SDK 调用：`cli.survey.detail(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "信息披露"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "返回最近 N 行（默认 50，上限 500）"
+                  },
+                  "begin": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "调研明细行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "接待日期 YYYY-MM-DD"
+                      },
+                      "notice_date": {
+                        "type": "string",
+                        "description": "公告日期 YYYY-MM-DD"
+                      },
+                      "receive_end_date": {
+                        "type": "string",
+                        "description": "接待结束日期"
+                      },
+                      "stock_code": {
+                        "type": "string",
+                        "description": "证券代码（6 位）"
+                      },
+                      "stock_name": {
+                        "type": "string",
+                        "description": "证券简称"
+                      },
+                      "org_name": {
+                        "type": "string",
+                        "description": "上市公司主体名称"
+                      },
+                      "object": {
+                        "type": "string",
+                        "description": "参与机构/投资者"
+                      },
+                      "object_type": {
+                        "type": "string",
+                        "description": "参与对象类型代码"
+                      },
+                      "way": {
+                        "type": "string",
+                        "description": "接待方式"
+                      },
+                      "place": {
+                        "type": "string",
+                        "description": "接待地点"
+                      },
+                      "receive_time": {
+                        "type": "string",
+                        "description": "接待时间说明"
+                      },
+                      "content": {
+                        "type": "string",
+                        "description": "活动问答全文（同活动拆行逐行重复）"
+                      },
+                      "investigators": {
+                        "type": "string",
+                        "description": "调研机构/人员名单全文（源侧稀疏，缺失省略）"
+                      },
+                      "url": {
+                        "type": "string",
+                        "description": "公告号（AN…，一公告一活动，锚回公告线）"
+                      },
+                      "sum": {
+                        "type": "integer",
+                        "description": "该活动接待机构数量（同活动拆行重复，禁逐行相加）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "sum": [
+              0,
+              1000
+            ]
+          }
+        }
+      }
+    },
+    "/survey/detail_events": {
+      "post": {
+        "operationId": "survey_detail_events",
+        "summary": "单票调研明细按活动聚合（活动级消费明细表的入口）。",
+        "description": ":returns: DataFrame · 调研活动行（接待日期升序）、底层目录函数 `survey.detail_events`。SDK 调用：`cli.survey.detail_events(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "信息披露"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股代码（也收带市场/交易所后缀写法）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "返回最近 N 个活动（默认 50，上限 500）"
+                  },
+                  "begin": {
+                    "type": "string",
+                    "description": "开始日期 YYYY-MM-DD（按接待日期，含）"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "结束日期 YYYY-MM-DD（按接待日期，含）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "调研活动行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "接待日期 YYYY-MM-DD"
+                      },
+                      "notice_date": {
+                        "type": "string",
+                        "description": "公告日期 YYYY-MM-DD"
+                      },
+                      "way": {
+                        "type": "string",
+                        "description": "接待方式"
+                      },
+                      "place": {
+                        "type": "string",
+                        "description": "接待地点"
+                      },
+                      "url": {
+                        "type": "string",
+                        "description": "公告号（AN…）"
+                      },
+                      "investigators": {
+                        "type": "string",
+                        "description": "调研机构/人员名单全文"
+                      },
+                      "objects": {
+                        "description": "参与机构/投资者名单"
+                      },
+                      "object_num": {
+                        "type": "integer",
+                        "description": "参与对象数（家，=拆行数）"
+                      },
+                      "content_chars": {
+                        "type": "integer",
+                        "description": "活动问答全文长度（字符；同活动拆行等值）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "object_num": [
+              0,
+              1000
+            ],
+            "content_chars": [
+              0,
+              50000
+            ]
+          }
+        }
+      }
+    },
+    "/holdings/main": {
+      "post": {
+        "operationId": "holdings_main",
+        "summary": "单票主力持仓六类全史季序列。",
+        "description": ":returns: DataFrame · 持仓行（报告期升序）、底层目录函数 `holdings.main`。SDK 调用：`cli.holdings.main(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "信息披露"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股代码（也收带市场/交易所后缀写法）"
+                  },
+                  "org_type": {
+                    "type": "object",
+                    "description": "机构类型：1-6（基金/QFII/社保/券商/保险/信托）或类型名；0/\"\"=全部六类"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "返回最近 N 行（默认 200=单票全史，上限 2000）"
+                  },
+                  "begin": {
+                    "type": "string",
+                    "description": "开始报告期 YYYY-MM-DD（按季末，含）"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "结束报告期 YYYY-MM-DD（按季末，含）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "持仓行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "报告期（季末）YYYY-MM-DD"
+                      },
+                      "org_type": {
+                        "type": "integer",
+                        "description": "机构类型码 1..6"
+                      },
+                      "org_type_name": {
+                        "type": "string",
+                        "description": "机构类型名（基金/QFII/社保/券商/保险/信托）"
+                      },
+                      "code": {
+                        "type": "string",
+                        "description": "证券代码"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "证券简称"
+                      },
+                      "hould_num": {
+                        "type": "integer",
+                        "description": "持有机构家数（上游 HOULD_NUM）"
+                      },
+                      "total_shares": {
+                        "type": "integer",
+                        "description": "持股总数（股）"
+                      },
+                      "hold_value": {
+                        "type": "number",
+                        "description": "持股市值（元）"
+                      },
+                      "shares_ratio": {
+                        "type": "number",
+                        "description": "占总股本比（%，百分数值）"
+                      },
+                      "free_ratio": {
+                        "type": "number",
+                        "description": "占流通股比（%，百分数值）"
+                      },
+                      "holdcha": {
+                        "type": "string",
+                        "description": "持仓变化方向（新进/增仓/减仓/不变）"
+                      },
+                      "holdcha_num": {
+                        "type": "integer",
+                        "description": "较上期持股增减（股）"
+                      },
+                      "holdcha_ratio": {
+                        "type": "number",
+                        "description": "较上期持股量变化率（%，相对变化非百分点：减仓下限 -100；新进行恒为 null 不补 0）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "hould_num": [
+              0,
+              20000
+            ],
+            "total_shares": [
+              0,
+              100000000000.0
+            ],
+            "hold_value": [
+              0,
+              500000000000.0
+            ],
+            "shares_ratio": [
+              0,
+              100
+            ],
+            "free_ratio": [
+              0,
+              100
+            ],
+            "holdcha_num": [
+              -10000000000.0,
+              10000000000.0
+            ],
+            "holdcha_ratio": [
+              -100,
+              10000000000.0
+            ]
+          }
+        }
+      }
+    },
+    "/holdings/main_latest": {
+      "post": {
+        "operationId": "holdings_main_latest",
+        "summary": "单票最新报告期主力持仓六类截面。",
+        "description": ":returns: DataFrame · 持仓行（行内类型码升序）、底层目录函数 `holdings.main_latest`。SDK 调用：`cli.holdings.main_latest(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "信息披露"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位 A 股代码（也收带市场/交易所后缀写法）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "持仓行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "报告期（该票最新有数据季末）YYYY-MM-DD"
+                      },
+                      "org_type": {
+                        "type": "integer",
+                        "description": "机构类型码 1..6"
+                      },
+                      "org_type_name": {
+                        "type": "string",
+                        "description": "机构类型名"
+                      },
+                      "code": {
+                        "type": "string",
+                        "description": "证券代码"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "证券简称"
+                      },
+                      "hould_num": {
+                        "type": "integer",
+                        "description": "持有机构家数"
+                      },
+                      "total_shares": {
+                        "type": "integer",
+                        "description": "持股总数（股）"
+                      },
+                      "hold_value": {
+                        "type": "number",
+                        "description": "持股市值（元）"
+                      },
+                      "shares_ratio": {
+                        "type": "number",
+                        "description": "占总股本比（%）"
+                      },
+                      "free_ratio": {
+                        "type": "number",
+                        "description": "占流通股比（%）"
+                      },
+                      "holdcha": {
+                        "type": "string",
+                        "description": "持仓变化方向"
+                      },
+                      "holdcha_num": {
+                        "type": "integer",
+                        "description": "较上期持股增减（股）"
+                      },
+                      "holdcha_ratio": {
+                        "type": "number",
+                        "description": "较上期持股量变化率（%，相对变化非百分点）；新进行 null"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "hould_num": [
+              0,
+              20000
+            ],
+            "total_shares": [
+              0,
+              100000000000.0
+            ],
+            "hold_value": [
+              0,
+              500000000000.0
+            ],
+            "shares_ratio": [
+              0,
+              100
+            ],
+            "free_ratio": [
+              0,
+              100
+            ],
+            "holdcha_num": [
+              -10000000000.0,
+              10000000000.0
+            ],
+            "holdcha_ratio": [
+              -100,
+              10000000000.0
+            ]
+          }
+        }
+      }
+    },
+    "/holdings/org_types": {
+      "post": {
+        "operationId": "holdings_org_types",
+        "summary": "主力持仓六类机构类型目录（6 行）。",
+        "description": "底层目录函数 `holdings.org_types`。SDK 调用：`cli.holdings.org_types(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "信息披露"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "目录条目",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "integer",
+                        "description": "类型码 1..6（raw TYPE_NUM；ORG_TYPE 为补零字符串 \"01\"..\"06\"）"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "类型名（基金/QFII/社保/券商/保险/信托）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fund/holdings": {
+      "post": {
+        "operationId": "fund_holdings",
+        "summary": "单基金持仓全史或单期明细行。",
+        "description": ":returns: DataFrame · 持仓行（报告期升序、行内股票代码升序）、底层目录函数 `fund.holdings`。SDK 调用：`cli.fund.holdings(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位基金代码（也收带后缀写法 530010.OF / cn. 前缀）"
+                  },
+                  "report_date": {
+                    "type": "string",
+                    "description": "报告期 YYYY-MM-DD（给定=仅该期；缺省=全史）"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "返回最近 N 行（默认 500，上限 2000；升序合同尾截=最新报告期优先）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "持仓行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "报告期（季末）YYYY-MM-DD"
+                      },
+                      "stock_code": {
+                        "type": "string",
+                        "description": "持仓股票代码（6 位补零串）"
+                      },
+                      "stock_name": {
+                        "type": "string",
+                        "description": "持仓股票简称"
+                      },
+                      "nav_ratio": {
+                        "type": "number",
+                        "description": "占基金净值比（%，百分数值）"
+                      },
+                      "hold_shares": {
+                        "type": "number",
+                        "description": "持股数量（万股，源原值）"
+                      },
+                      "hold_value": {
+                        "type": "number",
+                        "description": "持仓市值（万元，源原值）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "nav_ratio": [
+              0,
+              100
+            ]
+          }
+        }
+      }
+    },
+    "/fund/holdings_latest": {
+      "post": {
+        "operationId": "fund_holdings_latest",
+        "summary": "单基金最新报告期持仓截面。",
+        "description": ":returns: DataFrame · 持仓行（行内股票代码升序）、底层目录函数 `fund.holdings_latest`。SDK 调用：`cli.fund.holdings_latest(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位基金代码（也收带后缀写法 530010.OF / cn. 前缀）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "持仓行",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "报告期（该基金最新有数据季末）YYYY-MM-DD"
+                      },
+                      "stock_code": {
+                        "type": "string",
+                        "description": "持仓股票代码（6 位补零串）"
+                      },
+                      "stock_name": {
+                        "type": "string",
+                        "description": "持仓股票简称"
+                      },
+                      "nav_ratio": {
+                        "type": "number",
+                        "description": "占基金净值比（%）"
+                      },
+                      "hold_shares": {
+                        "type": "number",
+                        "description": "持股数量（万股）"
+                      },
+                      "hold_value": {
+                        "type": "number",
+                        "description": "持仓市值（万元）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "nav_ratio": [
+              0,
+              100
+            ]
+          }
+        }
+      }
+    },
+    "/fund/periods": {
+      "post": {
+        "operationId": "fund_periods",
+        "summary": "单基金报告期目录（报告期升序）。",
+        "description": ":returns: DataFrame · 期次条目（报告期升序）、底层目录函数 `fund.periods`。SDK 调用：`cli.fund.periods(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "6 位基金代码（也收带后缀写法 530010.OF / cn. 前缀）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "期次条目",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "报告期（季末）YYYY-MM-DD"
+                      },
+                      "rows": {
+                        "type": "integer",
+                        "description": "该期持仓行数（季报 ≤10 前十大、年/半年报 ≤100 全持仓）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/backtest/run": {
       "post": {
         "operationId": "backtest_run",
@@ -28435,7 +30290,7 @@
     "/index/bars": {
       "post": {
         "operationId": "index_bars",
-        "summary": "指数周/月 K 线（DataFrame：date/open/high/low/close/volume/amount/percent）。",
+        "summary": "指数周/月 K 线（DataFrame：date/open/high/low/close/volume/amount/percent/pre_close/change/amplitude）。",
         "description": "**SDK 侧聚合**（上游不派生指数周月线）：取指数日线（``kline.bars`` 的指数、分流）后按 ISO 周 / 自然月重采样——open=周期首、high/low=极值、close=周期、末、volume/amount=累计，``date`` 为周期内**最后一个交易日**，``percent``、由周期末收盘对上一周期末收盘重算。``kline.bars(freq=\"W\")`` 对指数键报、``UsageError(code=\"freq\")``，周/月需求走本方法。、包含当前**未走完**的周期（date = 最新交易日），与期货/股票的「周期末 bar」、语义一致：该 bar 会随后续交易日继续变化。组合接口（本地编排多个取数 + 计算），非单一目录函数。边界：key 先 cli.index.keys() 枚举；freq 只支持 W/M（date 为周期内最后交易日，收盘口径）；成本=日 K 行模型（W≈5/M≈21 交易日每期，见 estimate_cost）；重采样本地不计费。 SDK 调用：`cli.index.bars(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
@@ -28477,7 +30332,7 @@
         },
         "responses": {
           "200": {
-            "description": "DataFrame · date/open/high/low/close/volume/amount/percent（SDK 聚合；date=周期内最后交易日，含未走完的当前周期）",
+            "description": "DataFrame · date/open/high/low/close/volume/amount/percent/pre_close/change/amplitude（SDK 聚合；date=周期内最后交易日，含未走完的当前周期）",
             "content": {
               "application/json": {
                 "schema": {

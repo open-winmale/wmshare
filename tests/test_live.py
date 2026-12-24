@@ -3188,3 +3188,54 @@ def test_bank_quality_live(cli):
     prov = [icbc_cells[m] for m in ("bank.provision_coverage", "bank.provision_rate")]
     assert any(r["status"] != "ok" for r in prov), \
         "工行拨备类应至少一项非 ok（源侧限制）；若已修好请更新本断言"
+
+
+def test_spot_survey_holdings_fund_faces(cli):
+    """4.55.0 门面化四域 14 面：live 冒烟（形状/行键/参数语义）。
+
+    覆盖点：spot 四壁（day/name 参数语义）、survey 四壁（无窗口语义、
+    sym 是股票代码）、holdings 三壁（org_type 枚举 + 锚点 end_date）、
+    fund 三壁（sym 是**基金代码**不是股票代码）。
+    """
+    # spot：现期表
+    d = _call_or_xfail(cli.spot.daily, "2026-12-23")
+    assert len(d) >= 30, f"现期表应有 50+ 品种，实测 {len(d)}"
+    assert {"date", "name", "spot_px"} <= set(d.columns)
+
+    latest = _call_or_xfail(cli.spot.latest)  # cli.spot.latest()
+    assert len(latest) == len(d), "latest 与 daily 同品种数"
+    assert float(latest["date"].iloc[0][:4]) >= 2026
+
+    vars_ = _call_or_xfail(cli.spot.varieties)  # cli.spot.varieties()
+    assert len(vars_) >= 30 and {"name"} <= set(vars_.columns)
+
+    ser = _call_or_xfail(cli.spot.series, "铜", begin="2026-01-01", limit=30)
+    assert len(ser) >= 1 and {"date", "spot_px"} <= set(ser.columns)
+    assert list(ser["date"]) == sorted(ser["date"]), "series 应 date 升序"
+
+    # survey：调研面无窗口语义（带窗口会筛空）
+    st = _call_or_xfail(cli.survey.stats, "000001", limit=5)
+    assert len(st) >= 1, "000001 调研统计应非空"
+    ev = _call_or_xfail(cli.survey.stat_events, "000001", limit=5)
+    assert len(ev) >= 1
+    dt = _call_or_xfail(cli.survey.detail, "000001", limit=3)
+    assert len(dt) >= 1
+    de = _call_or_xfail(cli.survey.detail_events, "000001", limit=3)
+    assert len(de) >= 1
+
+    # holdings：org_type 枚举 + 期次锚
+    main = _call_or_xfail(cli.holdings.main, "600519", org_type=1, limit=8)
+    assert len(main) >= 1
+    assert "end_date" in main.columns, "主力持仓必须带期次锚 end_date"
+    ml = _call_or_xfail(cli.holdings.main_latest, "600519")
+    assert len(ml) >= 1 and "end_date" in ml.columns
+    ot = _call_or_xfail(cli.holdings.org_types)  # cli.holdings.org_types()
+    assert len(ot) >= 4, f"机构类型目录应 ≥4 类，实测 {len(ot)}"
+
+    # fund：sym 是基金代码（530010 华夏上证50ETF），股票代码会返回空
+    fh = _call_or_xfail(cli.fund.holdings, "530010", limit=10)
+    assert len(fh) >= 1, "基金持仓应非空（sym=基金代码 530010）"
+    fhl = _call_or_xfail(cli.fund.holdings_latest, "530010")
+    assert len(fhl) >= 1
+    fp = _call_or_xfail(cli.fund.periods, "530010")
+    assert len(fp) >= 1 and "period" in str(fp.columns).lower() + str(fp.columns)

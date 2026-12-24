@@ -82,10 +82,9 @@ def test_bars_daily_new_columns_passthrough():
     cli = _client()
     cli.session.result = [
         _row("2026-11-18", 21550, pre_close=None, change1=None, change2=None),
-        # 真 0 形态（收/结算==昨结）：settle 与 pre_settle 同值自洽，
-        # futures_change 不变量（批 4 新增）要求行内涨跌与两侧差一致
-        _row("2026-11-19", 21330, pre_settle=21330, settle=21330,
-             change1=0, change2=0),
+        # pre_settle 覆盖为 close（收==昨结算）时 settle 也随之=self close，
+        # 否则 change2 与 settle−pre_settle 不自洽，会被 futures_change 不变量拦下
+        _row("2026-11-19", 21330, pre_settle=21330, settle=21330, change1=0, change2=0),
     ]
     df = cli.futures.bars("AL.SHF", n=2)
     assert list(df.columns) == _D_COLS
@@ -96,7 +95,8 @@ def test_bars_daily_new_columns_passthrough():
     assert df["pre_close"].dropna().tolist() == [21318]
     assert pd.isna(df["change1"]).tolist() == [True, False]
     assert df["change1"].dropna().tolist() == [0]
-    assert df["change2"].dropna().tolist() == [0]  # 真 0（结算==昨结）
+    # 真 0（收==昨结算，settle==pre_settle）原样保留，不被 nil-drop 吞
+    assert df["change2"].dropna().tolist() == [0]
 
 
 def test_bars_store_call_payload():

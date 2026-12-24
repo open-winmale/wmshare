@@ -28,7 +28,12 @@ EXAMPLE_VALUES = {
     # indicator.history（4.21.0）拒绝 _LAST 截面码——样例码用报告期口径码
     "adj": '"qfq"', "code": '"$PE_TTM"',
     "codes": '["$PE_TTM", "$ROE_TTM"]',
-    "category": '"回购"', "begin": '"2026-01-01"', "end": '"2026-03-31"',
+    "category": '"回购"',
+    # begin/end 全局取**宽窗**（近两年）而非窄窗（2026-12-24）：固定 2026Q1
+    # 3 个月窗会把事件稀疏面（并购重组/违规处罚/股东户数等 15 面）筛成空集，
+    # 样本失去 shape 锻炼价值（G6 幻影字段假红）；宽窗在稀薄面上自然取到行、
+    # 密集面上由 limit 截断，两者都能测到 shape。窗口语义要紧的面自行覆盖。
+    "begin": '"2025-01-01"', "end": '"2026-12-24"',
     "kind": '"annual"', "keyword": '"回购"', "window": '"3m"',
     "years": "3", "scope": '"合并"', "n": "30", "limit": "10",
     "symbols": '["600519", "000001"]', "date": '"2026-06-30"',
@@ -50,6 +55,29 @@ METHOD_EXAMPLE_VALUES = {
     ("kline", "min_bars_coarse"): {"scale": "15", "limit": "10"},
     ("futures", "receipts"): {"month": '"202611"'},
     ("futures", "mapping"): {"_symbol": '"RB.SHF"', "begin": '"2025-01-01"', "end": '"2026-12-01"'},
+    # 4.55.0 门面化（测评批）四域 14 面：显式示例值防 … 占位（示例执行测试红线）。
+    # 参数名用**门面层**名字（symbol），目录层的 sym 在门面签名上不存在，写错会
+    # 被静默吞掉退化成命名空间默认值（2026-12-24 实证：fund 面因此拿到股票代码空集）。
+    ("spot", "daily"): {"day": '"2026-12-23"'},
+    ("spot", "latest"): {},
+    ("spot", "varieties"): {},
+    ("spot", "series"): {"name": '"铜"', "begin": '"2026-01-01"', "end": '"2026-12-23"', "limit": "30"},
+    # 调研面无窗口语义：全局 EXAMPLE_VALUES 的 begin/end（2026Q1）会筛空大部分票，
+    # 必须 _skip（2026-12-24 实证 600519 无窗口=0 行、000001 无窗口=10 行）
+    ("survey", "stats"): {"_skip": ("begin", "end"), "limit": "10"},
+    ("survey", "stat_events"): {"_skip": ("begin", "end"), "limit": "10"},
+    ("survey", "detail"): {"_skip": ("begin", "end"), "limit": "5"},
+    ("survey", "detail_events"): {"_skip": ("begin", "end"), "limit": "10"},
+    ("holdings", "main"): {"org_type": "1", "limit": "8", "_skip": ("begin", "end")},
+    ("holdings", "main_latest"): {},
+    ("holdings", "org_types"): {},
+    # fund 面吃**基金代码**不是股票代码：命名空间默认 600519 是股票 → 空集
+    ("fund", "holdings"): {"_symbol": '"530010"', "limit": "20"},
+    ("fund", "holdings_latest"): {"_symbol": '"530010"'},
+    ("fund", "periods"): {"_symbol": '"530010"'},
+    # index.bars 组合面（SDK 聚合）：默认 n=120 会派生 limit=720 超 500 单次帽
+    # （2026-12-24 重拍实证 LimitError），样本口径 n=52 周线
+    ("index", "bars"): {"freq": '"W"', "n": "52"},
     # ts-139：exchange/offset 扩列后示例带 exchange 演示（CU 本属 SHFE，一致）
     ("futures", "holding"): {"_skip": ("date",), "contract": '"CU"',
                              "exchange": '"SHFE"', "limit": "10"},
@@ -97,6 +125,12 @@ METHOD_EXAMPLE_VALUES = {
     ("limitlist", "by_date"): {"trade_date": '"2026-12-09"', "limit": "10"},
     ("limitlist", "by_symbol"): {"_symbol": '"000066"', "limit": "10"},
     # 期权：标的必须带后缀；date 留空走最新交易日（防固定过期日返空）；bars 用 ETF 期权合约码（8 位数字 .SH）
+    # equity.query_violation：600519 近两年零违规（样本空集）——用 600696（匹凸匹/
+    # 岩石股份，违规高发）取到真实行；spec 见 2026-12-24 实证
+    ("equity", "query_violation"): {"_symbol": '"600696"', "limit": "10"},
+    # pdf_doc.search：kind=annual 无档（财报单行挂接走 read_markdown），
+    # notice/filing 有档（2026-12-24 实证）；不传 kind 走全部
+    ("pdf_doc", "search"): {"_skip": ("kind",), "limit": "10"},
     ("option", "contracts"): {"underlying": '"510050.SH"', "_skip": ("date",)},
     ("option", "bars"): {"contract": '"10004567.SH"', "limit": "20",
                          "_skip": ("begin", "end")},
@@ -176,6 +210,11 @@ METHOD_EXAMPLE_VALUES = {
     ("futures", "bars"): {"fut_code": '"AL.SHF"', "_skip": ("n", "begin", "end", "freq")},
     ("calendar", "is_open"): {"date": '"2026-01-05"'},
     ("calendar", "next"): {"date": '"2026-01-30"', "n": "3"},
+    # dividend.calendar（income.calendar_events 门面）：codes 是**证券代码**列表
+    # 不是指标码列表——全局 "codes" 示例值 `$PE_TTM` 会被当标的筛成空（2026-12-24
+    # 实证：返回 as_of 为空 ok=false）。窗口取近两年保证事件行非空。
+    ("dividend", "calendar"): {"codes": '["600519", "000858"]',
+                              "begin": '"2025-01-01"', "end": '"2026-12-24"'},
     # 市场广度与财经日历（2026-12-04）：limit=5 精炼样本，财经日历筛重要经济数据演示公布/预测/前值形态
     ("board", "market_breadth"): {"limit": "5", "_skip": ("begin", "end")},
     ("board", "limit_pool"): {"status": '"limit_up"', "limit": "5", "_skip": ("trade_date",)},
@@ -539,7 +578,7 @@ FALLBACK_RETURNS.update({
     ("pdf_doc", "read_text"): "MAP：{ok, status, file_key, text, text_truncated, source_url}（正文前 4000 字预览；未就绪不入队）",
     ("pdf_doc", "read_markdown"): "MAP：财报 markdown 挂接正文 / 经营评述",
     ("pdf_doc", "status"): "MAP：文档转换状态（status/convert_policy/kind/has_markdown/task）",
-    ("equity", "query_holder10"): "最新一期十大股东行表（holder_name/hold_num/hold_num_ratio）",
+    ("equity", "query_holder10"): "最新一期十大股东行表（holder_name/hold_num/hold_num_ratio/end_date/rank/hold_market_cap/hold_state/hold_num_change/hold_ratio_qoq）",
     ("equity", "query_holdernum"): "最新股东户数单行（end_date/hold_focus/avg_hold_amt）",
     ("equity", "query_pledge_detail"): "主要股东质押明细行表（质押家数/数量/比例/状态）",
     ("equity", "query_pledge_summary"): "公司质押比例时序（trade_date/pledge_ratio/质押股数/质押市值）",
@@ -577,8 +616,8 @@ FALLBACK_RETURNS.update({
         "DataFrame · date/factor（累计复权因子 = 后复权收盘 ÷ 不复权收盘，"
         "ipo 起算；需归一因子时除以末值）",
     ("index", "bars"):
-        "DataFrame · date/open/high/low/close/volume/amount/percent（SDK 聚合；"
-        "date=周期内最后交易日，含未走完的当前周期）",
+        "DataFrame · date/open/high/low/close/volume/amount/percent/pre_close/"
+        "change/amplitude（SDK 聚合；date=周期内最后交易日，含未走完的当前周期）",
 })
 
 

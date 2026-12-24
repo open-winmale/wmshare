@@ -196,7 +196,7 @@ functions:
             - {name: url, type: string, cn: 公告号（AN…）}
             - {name: investigators, type: string, cn: 调研机构/人员名单全文, optional: true}
             - {name: objects, type: array, cn: 参与机构/投资者名单, items: {type: string}}
-            - {name: object_num, type: int, cn: 参与对象数（=拆行数）}
+            - {name: object_num, type: int, cn: 参与对象数（家，=拆行数）}
             - {name: content_chars, type: int, cn: 活动问答全文长度（字符；同活动拆行等值）}
     example: 'survey.detail_events("000001", 20)'
     notes: ['活动键按 date+notice_date+way+place+url 合并（url 消歧同日多活动）', 'content_chars 为长度不携带正文——全文用 survey.detail 按公告号取']

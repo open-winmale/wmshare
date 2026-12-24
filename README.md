@@ -80,7 +80,7 @@
 ## 包含什么数据
 
 内置接口目录：**41 个数据域 · 493 个底层函数 · 3056 个指标代码**
-（上游 inventory 522 = 493 对外 + 22 个内部 helper + 7 个待收编公开面）；友好层 **271 个核心接口**（+ 24 个组合接口 = 295 个标准化接口；SDK 目录另含内部保留码，开放平台对外公开目录以 open.winmale.com 当前快照为准），
+（上游 inventory 522 = 493 对外 + 22 个内部 helper + 7 个待收编公开面）；友好层 **285 个核心接口**（+ 24 个组合接口 = 309 个标准化接口；SDK 目录另含内部保留码，开放平台对外公开目录以 open.winmale.com 当前快照为准），
 按使用视角组织为 12 个指标组、94 个精选常用指标代码。全库统一口径：率=小数（指标层 0.332 = 33.2%）、金额=元、量=股，每个接口的单位写在它的接口页与 [API 参考](docs/API.md)。
 表末列直达开放平台的接口页（参数表、输出字段、真实响应、在线测试）。
 
@@ -226,7 +226,7 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
 ## 给 AI / Agent
 
 - **先查目录再写代码**：`python3 -c "import wmshare; print(wmshare.load().search('股息'))"`
-- **MCP server**：29 个 task tools + **全部 295 个 friendly API**（270 核心 + 24 个组合接口，`wmshare_call(target=..., mode="api")` 兜底），两种接入：
+- **MCP server**：29 个 task tools + **全部 309 个 friendly API**（285 核心 + 24 个组合接口，`wmshare_call(target=..., mode="api")` 兜底），两种接入：
   - **本地 stdio**：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`（`wmshare-mcp doctor` 体检），最小配置 `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。
   - **官方远程托管（Streamable HTTP，免安装）**：`https://api.winmale.com/v1/mcp`；不带 `Authorization` 直接连也可用——匿名请求走公共池（与匿名 SDK / SkillHub 同一套规则：共享额度、按来源 IP 限流；重负载接口可能被拒）；登录后在 [开放平台 MCP 页](https://open.winmale.com/mcp) 生成 `MCP Token`（仅展示一次，默认 90 天；轮换 API Key 或删除应用即失效），以 `Authorization: Bearer <MCP Token>` 使用自己的应用额度与限流。
   国内客户端可接豆包工作、千问办公等支持自定义连接器的客户端；接入路径见 [AI.md](docs/AI.md)。

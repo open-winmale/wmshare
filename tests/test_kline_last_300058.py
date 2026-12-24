@@ -22,7 +22,9 @@ from wmshare.client import Client
 from wmshare.errors import AuthError
 
 SYM = "300058"
-FIELDS = {"sas", "date", "open", "high", "low", "close", "volume", "amount", "percent"}
+# 12 键：9 个 store 直出 + 3 个 SDK 推导列（4.55.0 pre_close/change/amplitude）
+FIELDS = {"sas", "date", "open", "high", "low", "close", "volume", "amount", "percent",
+          "pre_close", "change", "amplitude"}
 
 # store.latest 原始行（2026-11-13 收盘 D317）：percent=百分数、volume=手、amount=元
 RAW_LAST = {
@@ -104,6 +106,10 @@ def test_last_fields_and_units(client):
     assert bar["percent"] == pytest.approx(-0.076558)      # 百分数 → 小数
     assert bar["volume"] == 523900800.0                     # 手 → 股
     assert bar["amount"] == pytest.approx(7328118768.01)   # 元，不换算
+    # 推导三列（4.55.0）：pre_close 由小数 percent 反推、change/amplitude 随动
+    assert bar["pre_close"] == pytest.approx(14.76, abs=0.01)
+    assert bar["change"] == pytest.approx(13.63 - 14.76, abs=0.01)
+    assert bar["amplitude"] == pytest.approx(0.0644, abs=0.001)  # (14.58-13.63)/14.76
 
 
 def test_last_numeric_anchors(client):
@@ -111,6 +117,10 @@ def test_last_numeric_anchors(client):
     b = client.kline.last(SYM)
     assert b["low"] <= b["amount"] / b["volume"] <= b["high"]          # VWAP ∈ 当日振幅
     assert b["close"] / (1 + b["percent"]) == pytest.approx(14.76, abs=0.01)  # 前收
+    # 推导列自洽：pre_close 即上式、change 即 close−pre_close（同一 percent 源）
+    assert b["pre_close"] == pytest.approx(b["close"] / (1 + b["percent"]))
+    assert b["change"] == pytest.approx(b["close"] - b["pre_close"])
+    assert b["amplitude"] == pytest.approx((b["high"] - b["low"]) / b["pre_close"])
     assert 0.4 <= b["volume"] * b["close"] / b["amount"] <= 2.5       # volume_amount 守护
 
 

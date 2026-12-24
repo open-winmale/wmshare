@@ -245,6 +245,19 @@ functions:
                     - {name: announce_date, type: string, cn: 公告日}
                     - {name: record_date, type: string, cn: 股权登记日}
                     - {name: pay_date, type: string, cn: 到账日}
+                    # 2026-12-24 实拍补登（清洗层其余原键透传；声明须覆盖样本全集）
+                    - {name: _id, type: string, cn: 事件主键, optional: true}
+                    - {name: report_period, type: string, cn: 报告期, optional: true}
+                    - {name: dividend_type, type: string, cn: 分红类型（年度/中期等）, optional: true}
+                    - {name: dps, type: float64, cn: 每股股利（元/股）, optional: true}
+                    - {name: bonus_share, type: float64, cn: 每股送股, optional: true}
+                    - {name: transfer, type: float64, cn: 每股转增, optional: true}
+                    - {name: currency, type: string, cn: 币种, optional: true}
+                    - {name: status, type: string, cn: 方案状态, optional: true}
+                    - {name: uk, type: string, cn: 唯一键, optional: true}
+                    - {name: notice_title, type: string, cn: 公告标题, optional: true}
+                    - {name: notice_url, type: string, cn: 公告链接, optional: true}
+                    - {name: notice_pdf, type: string, cn: 公告 PDF 链接, optional: true}
           - {name: meta, type: object, cn: 'count/schema/note'}
     example: 'income.calendar_events("2026-11-01", "2026-11-30", ARR{"600900"})'
     notes: ['预告行无确定除息日不入库（清洗层过滤）；ex_date 升序单键排序，二级排序调用方补']

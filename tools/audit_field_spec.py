@@ -84,6 +84,14 @@ R7_STATIC_ARCHIVE_EXEMPTIONS = {
         "纯离线指标目录（10 条函数字面量，零取数、无缓存）：只有 code/cn/units，"
         "不含任何期次或数值，无数据截止日语义；取数面 metrics/series/board 均带 period 锚"
     ),
+    "spot.varieties": (
+        "现期表品种目录（纯枚举：品种名/代码，随源页增减）：行内无日期/期次语义，"
+        "取数面 spot.daily/series 均带 day/date 锚"
+    ),
+    "holdings.org_types": (
+        "主力持仓机构类型枚举（org_type ↔ 中文名映射，纯静态表）："
+        "无期次与数值，取数面 holdings.main/main_latest 均带 end_date 锚"
+    ),
 }
 
 
