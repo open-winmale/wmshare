@@ -9,6 +9,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.53.0] - 2026-12-24
+
+### Added
+
+- **期货仓单日报 `cli.futures.wsr(symbol, date, limit, exchange, offset)`**：仓库级
+  每日仓单明细（18 列 DataFrame：交易所/品种/仓库/仓库地址/方向/仓单量/当日增减/
+  可用库容等；不排序、保持上游顺序）。覆盖 2017-01 起十年历史并随交易日日更；
+  支持 `exchange` 交易所过滤（SHF/DCE/CZCE/GFE 别名归一）与 `offset` 翻页
+  （单页 ≤1,000，全市场单日约 1.4 千行）；配套 `cli.futures.wsr_dates()` 返回
+  已入档日期目录（纯离线）。成本（实拍）：单品种页 ≈87 EC、offset 翻页 ≈79 EC、
+  冷态首查约 2 万 EC。缺失值语义如实登记：上游缺失值以 0.0 呈现（与
+  `futures.holding` 同一既定补偿，见 docs/LIMITS.md §6）。
+
+### Changed
+
+- **`cli.futures.holding` 扩 `exchange`/`offset`，历史深度扩展为 2005-01 起全历史**：
+  新增交易所过滤与 offset 翻页两个位置参数（追加在 `limit` 之后，旧 3 位置调用
+  `(date, contract, limit)` 兼容不变，签名序与目录/服务端一致）；返回行新增
+  `exchange` 列（additive，9→10 列，contract 后）；此前仅 2026-11 下旬起日更档。
+  排序合同：给 `contract` 时按 vol 降序不变；`exchange`/全市场保持上游顺序并对
+  返回行做 (contract, vol) 稳定排序。缺失值语义不变（上游缺失值以 0.0 呈现，
+  如实登记见 docs/LIMITS.md §6）。
+- **`cli.futures.bars(freq="d")` 日频补 3 列**：`pre_close` / `change1` / `change2`
+  （additive，日频 11→14 列，列序对齐 `cli.futures.daily`）；`change1=收盘价−昨结算价`、
+  `change2=结算价−昨结算价`，单位均元。周期合同不变：周/月仍 8 列；`_raw=True`
+  原始形态（`{sas, vals}`）与 `$FUT_*` 码族、`get()`/`snapshot()` 键集均不变。
+  缺失语义：上游历史批次以 0 落库的缺失哨兵，读侧消解为空值呈现、不透假 0；
+  真 0（收/结算==昨结算）保留；周/月恒空。
+- **龙虎榜域覆盖期声明修正**：席位明细面覆盖期由「2026-11 下旬起日更档」更正为
+  「2012-01-04 起全历史（受控回补 + 日更自动追加）」，榜单面注明 2005-01-19 起
+  （2005-01..2006-06 上游空日已定性留痕）——文档口径与库内实况对齐，接口行为不变。
+
+### Notes
+
+- `futures.holding` / `futures.wsr` 的成本模型档位均按生产实拍校准（实测日期登记在
+  成本模型源码注记内）；两个面的历史回补均为受控回补 + 日更自动追加，后续交易日
+  无需人工干预。
+- 本版无 Removed / Deprecated。
+
 ## [4.52.0] - 2026-12-22
 
 ### Added
