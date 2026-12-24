@@ -1155,9 +1155,9 @@ def _cost_chain_4(name: str, p: dict[str, Any], out: dict[str, Any], *,
                         "单合约会员行实测最多 90")
     elif name == "futures.wsr":
         # 2026-12-24：过滤下推（symbol/exchange 在原始行层筛）+ memo v1 过滤面
-        # 缓存（翻页切片近零成本）。档位以 Phase 0 探针+holding 同构类比登记
-        # （CU 单品种 ~23 行/日、全市场 ~1,366 行/日），live probe 校准见
-        # ts-140 验收段（防坑 9：模型登记注明口径来源）。
+        # 缓存（翻页切片近零成本）。live 实测（2026-12-24）：CU 面冷 ≈1.99 万 EC
+        # （维护者重拍口径）、热面 ≈87 EC、offset=500 翻页 ≈79 EC；全市场
+        # ~1,366 行/日（Phase 0 探针）。
         _lim = min(int(p.get("limit") or 200), 500)
         _sym = str(p.get("symbol") or "").strip()
         if _sym:
