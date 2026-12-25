@@ -411,6 +411,8 @@ functions:
   - name: futures.inventory_varieties
     when_to_use:
       - "期货库存覆盖哪些品种/交易所"
+      # 2026-12-25 路由批：高频品种名进语料
+      - "品种中文名直查：碳酸锂/螺纹钢/豆粕等（品种→连续码对照）"
       - "期货品种代码、连续码与中文名对照表"
       - "某品种库存单位是什么（吨/手/张/千克/桶）"
     boundary: "静态目录（79 品种：代码/连续码/中文名/交易所/单位）；不含行情与库存数值；取数值用 futures.inventory / inventory_latest。"

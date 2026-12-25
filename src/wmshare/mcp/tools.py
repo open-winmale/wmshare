@@ -171,14 +171,24 @@ def search(
     selected_market = _market(market or runtime.market)
     cat = wmshare.load()
     fn_metric_hits: list[dict[str, Any]] = []
-    if kind in ("all", "function", "metric"):
+    if kind in ("all", "function", "metric", "api"):
         fn_metric_hits.extend(
             cat.search(query, kind="all" if kind == "all" else kind, limit=int(limit)))
     api_hits: list[dict[str, Any]] = []
     if kind in ("all", "api"):
         api_hits.extend(search_routes(query, int(limit)))
     fn_rows = [r for r in fn_metric_hits if r.get("kind") == "function"]
-    metric_rows = [r for r in fn_metric_hits if r.get("kind") != "function"]
+    # cat.search 新增的 kind=api 行（2026-12-25 组合面进目录检索）与
+    # search_routes 结果按 target 去重合流：search_routes 行优先（带
+    # catalog_function/recommended_tool 合同元数据），目录行补其在 words OR
+    # 语义下独有的命中；两者语料同源（DOC_SPEC），matched/frag 口径一致。
+    cat_api_rows = [r for r in fn_metric_hits if r.get("kind") == "api"]
+    metric_rows = [r for r in fn_metric_hits
+                   if r.get("kind") not in ("function", "api")]
+    api_seen = {a.get("target") for a in api_hits}
+    for r in cat_api_rows:
+        if r.get("target") not in api_seen:
+            api_hits.append(r)
     # 函数/接口双命中归并：同一门面既以目录函数（cat.search）又以 friendly API
     # （search_routes）命中时合并为一行——api 行为主（含 group/推荐门面），附
     # ``underlying`` 列，matched 取两层中更强的语料类型（场景/边界信号不应被
@@ -241,8 +251,20 @@ def search(
                 row["range"] = meta.get("range")
                 if meta.get("unit"):
                     row["unit"] = meta["unit"]
+    # 空结果不再静默 ok:true（2026-12-25 实测：整句查询 18 意图全空且无提示，
+    # 是 AI 路由第一杀手）——给可执行的换词建议（frags 里语料 df 最低的词）。
+    extra_meta: dict[str, Any] = {}
+    if not hits:
+        suggest = cat.search_suggest(query)
+        if suggest:
+            extra_meta["hint"] = (
+                f"无命中；拆出关键词再试（试试：{' / '.join(suggest)}），"
+                "或对函数用 wmshare_search(kind='function')、对门面用 kind='api'")
+        else:
+            extra_meta["hint"] = ("无命中；换更通用的词或拆成多词（如「股息率 历史」）"
+                                  "再试，或用 wmshare_symbols 直接查标的")
     return success(runtime, hits, output=output, max_rows=max_rows,
-                   query=query, kind=kind, market=selected_market)
+                   query=query, kind=kind, market=selected_market, **extra_meta)
 
 
 def contract(

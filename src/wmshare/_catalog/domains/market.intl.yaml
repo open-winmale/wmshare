@@ -393,6 +393,12 @@ functions:
     cn: 13F按股票找人
     layer: L0
     markets: [us]
+    # 2026-12-25 路由批：口语语料
+    when_to_use:
+      - "苹果/特斯拉/巴菲特等美股 13F 持仓人与持仓明细检索（口语「13F 持仓」）"
+      - "跟踪知名投资机构的季度调仓（加仓/减仓/新进/退出）"
+      - "美股机构持仓横比与集中度观察"
+    boundary: "13F 季度披露（45 天延迟）；仅证券多头持仓（不含空头/现金）；按股票找人用 holders、按人查仓用 holdings。"
     params:
       - {name: sym, type: string, required: true, desc: '美股 ticker（AAPL / BRK.B / BRK_B）'}
     returns:

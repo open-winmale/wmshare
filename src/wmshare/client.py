@@ -1444,7 +1444,8 @@ class Client:
                         if name.startswith("kline."):
                             domain = (f"；kline 服务端单次窗口上限 {KLINE_SERVER_CAP}，"
                                       "更长历史请用 cli.kline.bars(begin=, end=)"
-                                      "（SDK 自动锚点分页、计费≈区间实际根数）")
+                                      "（SDK 自动锚点分页；区间按扫描窗计费、"
+                                      "每片 ≤max_limit 行，窄区间用 n= 更省）")
                         elif name.startswith("moneyflow."):
                             domain = (f"；moneyflow 服务端单次上限 {MONEYFLOW_SERVER_CAP}，"
                                       "更长历史请用 cli.moneyflow.bars(begin=, end=)")

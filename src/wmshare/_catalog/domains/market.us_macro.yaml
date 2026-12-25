@@ -78,6 +78,8 @@ functions:
       - "序列元信息（单位/频率/状态）"
       - "取数前的口径确认"
       - "序列 availability 检查"
+      # 2026-12-25 路由批：口语复合词语料
+      - "美联储加息/降息与联邦基金利率等口径确认（口语「美联储利率」路由到此族）"
     boundary: "单序列 dict（id/title/units/frequency_short/status 等）；序列 id 大写自动归一。"
     cn: 序列元信息
     kind: raw

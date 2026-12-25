@@ -10,6 +10,7 @@ ruff check .                          # lint（语法/未定义名/未使用/导
 python tools/check_leak.py            # 泄漏 / 竞品名 / 凭证字面量
 python tools/validate_catalog.py      # 目录合同 + 防编造
 python tools/check_counts.py          # 对外计数正向断言（真源=目录运行时值，防旧值回潮；见规范 §5.5）
+python tools/validate_routing.py      # 路由门禁：意图→路由电池（30 条棘轮）+ 309 门面解析/处方 + 公开函数 cn 召回（2026-12-25 起；夹具 tests/fixtures/routing_cases.json 只增不减）
 python tools/extract_metric_taxonomy.py --check  # 指标适配层 sidecar 漂移
 python tools/validate_metric_taxonomy.py         # sidecar 与 metrics.json 1:1
 python tools/validate_units.py                   # 单位台账（手/亿元/百分数）
@@ -93,8 +94,11 @@ pytest -q --cov-branch                # 离线全量（行/分支覆盖率 ≥85
 - **新接口验收模板**：目录 yaml（units/ranges/checks 非空声明）→ FRIENDLY_INDEX →
   六 gen 再生成 → INDICATORS 锚点 → examples 课程表条目 → 离线夹具同步（DF/升序/信封，
   未拍摄面显式 `replay_unsupported`）→ 计数级联（README/AI/GUIDE/SKILL/llms）→
+  **路由同步**（`tests/fixtures/routing_cases.json` 补 ≥1 条意图用例 +
+  when_to_use/DOC_SPEC 覆盖口语说法——`validate_routing` 与 `test_when_to_use`
+  会拦漏）→
   测试基线级联（`test_catalog` / `test_guard_baseline` / `test_audit_drift` /
-  `test_mcp_apis`，数字以各测试内基线常量为准，不写进本文件）。
+  `test_routing_gate` / `test_mcp_apis`，数字以各测试内基线常量为准，不写进本文件）。
   完整接口设计规范（参数/返回/单位/自说明、正确性·完整性·及时性三核、EC 成本与开放平台文档、
   六层闭环测试与反橡皮图章守卫、五层上下游工程闭环与总验收 checklist）见
   `docs/INTERFACE_SPEC.md`；跨仓内部运维命令与调度/监控/发布细则见 `~/INTERFACE_CLOSURE_SPEC.md`。

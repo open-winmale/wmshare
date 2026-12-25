@@ -405,7 +405,8 @@ def _cost_rows_anchor(name: str, p: dict[str, Any], out: dict[str, Any], *,
         # 锚点日前 K 线单页直读（2026-12-04 live 实测，600519）：冷读 ≈48 EC/根
         # 线性（120 根 5,795 EC、5 根 253 EC），memo 热 ≈238/页（eval 网关底价，
         # 与 anchor_page 家族口径一致）。区间全史勿逐页手撸：
-        # cli.kline.bars(begin=, end=) 自动锚点分页、计费 ≈ 区间实际根数。
+        # cli.kline.bars(begin=, end=) 自动锚点分页；计费按扫描窗（每片
+        # ≤max_limit 行，2026-12-25 实测），窄区间/日更用 n= 形态。
         _n = rows if (rows and rows > 0) else 120
         out.update(ec_lo=240, ec_hi=max(6000, _n * 50), model="measured",
                    note=f"n={_n}：冷读 ≈50 EC/根（120 根实测 5,795 EC）、"
@@ -496,19 +497,23 @@ def _cost_chain_1(name: str, p: dict[str, Any], out: dict[str, Any], *,
                         "kline.bars", "moneyflow.bars",
                         "bonus.query_list", "cbond.query")):
         if p.get("begin") and p.get("end") and not name.startswith(("bonus.", "cbond.")):
-            # 日 K/资金流区间查询走锚点分页：服务端窗口右端锚在 anchor，只物化
-            # ≤end 的行、覆盖 begin 即停——计费 ≈ 区间实际根数（不客户端砍量、
-            # 不静默截断）。估算用自然日跨度的交易日密度区间，不是承诺。
-            # 门面名（cli.kline.bars）与目录名（kline.query_bars）都在匹配面里：
-            # 4.9.0 前只认目录名，而目录合同并不接受 begin/end——区间唯一可达
-            # 入口是友好门面，按门面名估算却落空。
-            days = max(1, abs(_days_between(p["begin"], p["end"])) + 1)
-            lo = int(days * 0.6) + 5
-            out.update(ec_lo=lo * EC_PER_ROW[0], ec_hi=days * EC_PER_ROW[1],
-                       model="range_rows",
-                       note=f"区间 {p['begin']}~{p['end']} 计费 ≈区间内实际根数"
-                            f"（交易日密度经验区间 0.6~1.0 根/自然日，上界 {days} 自然日）"
-                            f"× {EC_PER_ROW} EC/行；SDK 锚点切片补齐，每片 ≤ max_limit 行")
+            # 日 K/资金流区间查询走锚点分页：计费按**扫描窗**——切片 limit=
+            # min(max_limit, 1000)（门面无 limit 入参），2026-12-25 live 实测
+            # 单片 500 行 = 56,429 EC（≈113 EC/行，memo 冷档）；2026-11-28 审计
+            # 1000 行页 72,255 EC（≈72/行）。此前「计费 ≈ 区间实际根数」文案被
+            # 实测推翻：1 天区间同烧一整片扫描窗（模型旧档 ec_lo=300 > ec_hi=75
+            # 倒挂同根因）。窄区间/日更请用 n= 形态（实测 5 根 985 EC）或
+            # snapshot；目录名直调传 limit 时按显式 limit 计扫描窗。
+            raw_limit = p.get("limit")
+            scan = int(raw_limit) if isinstance(raw_limit, int) else 500
+            scan = max(1, min(scan, 1000))
+            ec_lo = min(scan * 50, scan * 113)
+            ec_hi = max(scan * 60, scan * 113)
+            out.update(ec_lo=ec_lo, ec_hi=ec_hi, model="range_rows",
+                       note=f"区间 {p['begin']}~{p['end']} 按扫描窗计费：每片物化"
+                            f" ≤{scan} 行（≈50~113 EC/行；2026-12-25 实测 500 行单片"
+                            " 56,429 EC、2026-11-28 审计 1000 行 72,255 EC）——"
+                            "窄区间/日更用 n= 形态（5 根实测 985 EC）或 snapshot")
             return
         if p.get("begin") and p.get("end"):
             # 分红/转债条款等区间单次请求 limit（Client 默认 max_limit=500）；
@@ -554,7 +559,7 @@ def _cost_chain_1(name: str, p: dict[str, Any], out: dict[str, Any], *,
                          "（2026-11-28 审计实测 72,255/页；2026-11-30 生产 call_log "
                          "23,237~46,474/笔），memo 热 ≈232/页（2026-11-30 实测 226）。"
                          "**勿当日更接口**：日更请用 cli.kline.bars(begin=, end=)"
-                         "（≈区间实际根数×60~75 EC）或 cli.kline.snapshot(codes)"
+                         "（区间按扫描窗计费，每片 ≤max_limit 行；窄区间用 n=）或 cli.kline.snapshot(codes)"
                          "（列表 ≥3 票自动路由批量原生，≈60~90 EC/票）"))
     elif name in ("kline.query_min_bars", "kline.min_bars"):
         # 历史分钟分时 seal 档：单票单交易日一档直读。实测（2026-11-30 live）

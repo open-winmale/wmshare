@@ -35,6 +35,8 @@ jobs:
         run: python tools/validate_catalog.py
       - name: "Public count consistency gate (forward assertion vs catalog truth)"
         run: python tools/check_counts.py
+      - name: "Routing gate (intent→route battery ratchet + 309 facade resolution + cn recall)"
+        run: python tools/validate_routing.py
       - name: Metric taxonomy drift gate (optional adapter sidecar)
         run: python tools/extract_metric_taxonomy.py --check
       - name: Metric taxonomy contract (1:1 with metrics.json)

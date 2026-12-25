@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.56.1",
+    "version": "4.57.0",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 3056 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -54,7 +54,7 @@
       "post": {
         "operationId": "kline_bars",
         "summary": "K 线序列（日/周/月）→ DataFrame：date/open/high/low/close/volume/amount/percent/pre_close/change/amplitude。",
-        "description": "**按需取数**：绝大多数分析用 ``n=``（默认 120）取最近根数即可——成本随根数、线性放大（冷读每根 46~75 EC 量级），先 ``cost_estimate`` 后取。、周/月 K 为服务端预派生（由日线先复权再聚合，date 为周期末交易日）。、2.0 契约：按 ``date`` **升序**（旧→新）返回；``_raw=True`` 返回上游原始行、（诊断逃生口，不支持 begin/end）。指数只有日频：``freq`` 非 D 显式报错、（1.x 静默返回空序列的坑已移除）。、区间查询（日 K，不传 n，**高成本进阶场景**）：按「锚点切片」自动分页——每片走、``kline.query_at_anchor(_adj)``（窗口右端锚在已取最早一根），只物化、≤ end 的行、覆盖 begin 即停；任意区间拿到全量、不静默截断，、计费 ≈ 区间实际根数（服务端窗口读取，不在客户端砍量）。、长区间/全史属高成本用法（一只票全史数十万 EC 量级，全市场全史属亿级）：、仅回测/研究确需历史序列时使用，先 ``cost_estimate`` 估再取；日常分析按需 ``n=`` 足够。、周/月 K 与显式 n 为单次请求，超出单次上限显式报错（不静默截断）。、底层目录函数 `kline.query_bars[_adj]`。SDK 调用：`cli.kline.bars(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "**按需取数**：绝大多数分析用 ``n=``（默认 120）取最近根数即可——成本随根数、线性放大（冷读每根 46~75 EC 量级），先 ``cost_estimate`` 后取。、周/月 K 为服务端预派生（由日线先复权再聚合，date 为周期末交易日）。、2.0 契约：按 ``date`` **升序**（旧→新）返回；``_raw=True`` 返回上游原始行、（诊断逃生口，不支持 begin/end）。指数只有日频：``freq`` 非 D 显式报错、（1.x 静默返回空序列的坑已移除）。、区间查询（日 K，不传 n，**高成本进阶场景**）：按「锚点切片」自动分页——每片走、``kline.query_at_anchor(_adj)``（窗口右端锚在已取最早一根），只物化、≤ end 的行、覆盖 begin 即停；任意区间拿到全量、不静默截断。、计费按**扫描窗**：每片物化 ≤max_limit 行（2026-12-25 实测单片 500 行、≈5.6 万 EC）——窄区间/日更请用 ``n=`` 形态（百 EC 级）或 ``snapshot``。、长区间/全史属高成本用法（一只票全史数十万 EC 量级，全市场全史属亿级）：、仅回测/研究确需历史序列时使用，先 ``cost_estimate`` 估再取；日常分析按需 ``n=`` 足够。、周/月 K 与显式 n 为单次请求，超出单次上限显式报错（不静默截断）。、底层目录函数 `kline.query_bars[_adj]`。SDK 调用：`cli.kline.bars(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -218,7 +218,7 @@
       "post": {
         "operationId": "kline_at_anchor",
         "summary": "锚点日前 K 线（DataFrame：date/open/high/low/close/volume/amount/percent/pre_close/change/amplitude）。",
-        "description": "读 ≤ ``anchor_date`` 的最近 ``n`` 根日 K（缺省锚=当天）——回测按日期、定位、窗口分页切片的直读入口；输出字段与行合同和 ``bars(n=)`` 完全、一致，2.0 契约：按 ``date`` **升序**（旧→新）。区间全史查询不要逐页、手撸本方法：``bars(begin=, end=)`` 已内置同款锚点切片（覆盖 begin、即停、计费 ≈ 区间实际根数）。、底层目录函数 `kline.query_at_anchor`。SDK 调用：`cli.kline.at_anchor(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "读 ≤ ``anchor_date`` 的最近 ``n`` 根日 K（缺省锚=当天）——回测按日期、定位、窗口分页切片的直读入口；输出字段与行合同和 ``bars(n=)`` 完全、一致，2.0 契约：按 ``date`` **升序**（旧→新）。区间全史查询不要逐页、手撸本方法：``bars(begin=, end=)`` 已内置同款锚点切片（覆盖 begin、即停；区间按扫描窗计费、每片 ≤max_limit 行——窄区间用 n= 更省）。、底层目录函数 `kline.query_at_anchor`。SDK 调用：`cli.kline.at_anchor(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],

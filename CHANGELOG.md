@@ -9,6 +9,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.57.0] - 2026-12-25
+
+### Added
+
+- **AI 路由优化批（整句检索 + 组合面进目录 + 路由门禁）**，来源：裸 SDK vs SKILL
+  双路径实测（6 任务轨迹 + 18 意图×4 路由面电池，整句此前 0/18）：
+  - `cat.search` 分词升级（`tokenize_for_search`）：整句/复合词中文查询经 CJK
+    bigram 兜召回、语料级 IDF 加权排序（不占 coverage，词级精确命中的排序语义
+    不变）；18 意图整句命中 0/18 → 17/18。零命中换词建议
+    `cat.search_suggest(query)`；CLI 空结果提示与 MCP `wmshare_search` 空结果
+    `meta.hint` 共用（此前 MCP 整句一律 `ok:true,data:[]` 静默空成功）。
+  - `cat.search` 新增 `kind="api"` 段：309 个 friendly 门面（含 24 组合面）进
+    目录检索——组合面此前对 `cat.*` 全盲（`statements.income` 等最高频接口
+    只能靠 MCP api 索引）；门面段与函数段配额混排（函数段独占前半窗，
+    门面/科目/指标三段轮询保底，互不挤占）。
+  - `cat.function(门面名)` / `cli.call(门面名)` 宽容：`"kline.bars"` 自动解析到
+    权威底层 `kline.query_bars`（合同带 `resolved_from`）；真组合面给出
+    「请用 `cli.<域>.<方法>()`」处方（此前裸报未知函数）。归一逻辑下沉为
+    `api.friendly_underlying`，SDK 与 MCP 共用一张表（消除两套口径漂移）。
+  - MCP `search_routes` 分词与目录检索共用（整句 words AND 全零命中时
+    bigram IDF 回退）；`_index_underlying` 改消费下沉函数。
+  - **路由门禁 `tools/validate_routing.py`**（CI 同步）：R1 结构完备性（309
+    门面解析/处方 + 公开函数 cn 非空与全串召回）、R2 意图→路由电池
+    （`tests/fixtures/routing_cases.json` 30 条，离线零 EC）、R3 只增不减棘轮
+    （`tests/test_routing_gate.py` 基线常量）；AGENTS.md 门禁清单与「新接口
+    验收模板」新增**路由同步步**（新接口须补 ≥1 条意图用例 + 口语语料）。
+  - 语料补齐（实测 miss 逐项）：股权质押/美联储利率/13F 持仓/期货现货品种名
+    （碳酸锂等）/分红日历口语/估值分位口语/主营业务简介——域 yaml when_to_use
+    追加（不碰首条，召回不变式不破）与 DOC_SPEC 组合面条目。
+  - `kline.bars(begin=/end=)` 计费文案四处改真值（docstring/LimitError/
+    cost_estimate/SKILL）：**按扫描窗计费、每片 ≤max_limit 行**（2026-12-25
+    实测单片 500 行 56,429 EC；旧文案「≈区间实际根数」被实测推翻）；区间档
+    成本模型重写为 `range_scan` 并修复 `ec_lo>ec_hi` 倒挂。
+  - SKILL.md：决策树补 9 行实测 miss 意图（北向/质押/龙虎榜/财务比率/股东
+    户数/沽空/ETF 折溢价/调研/指数成分——北向行如实声明 2024-08-19 停披露、
+    质押 TopN 如实声明无排行口与全扫成本）；`batch_all` 示例修复为
+    DataFrame 可执行写法；北交所换码节按实测改口径（日 K 深度 2023-12 起、
+    旧码读 2024+ 触发量纲守卫）；§3 新增检索拆词纪律。
+  - docs：BACKLOG 新增轨道 R（7 项数据面缺陷实测登记：macro.query 静默截断、
+    $TSF_STOCK 双通道分裂、hsgt 南向冻结、北交所断档、$INDEX_* 死码、
+    cat.metric 无单位、三面分叉）；COMPATIBILITY §4.4；GUIDE §2.7 补 6 行；
+    AI.md 错误对照表补 3 行。
+
 ## [4.56.1] - 2026-12-25
 
 ### Fixed

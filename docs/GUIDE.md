@@ -202,6 +202,12 @@ https://open.winmale.com/benefits 与 https://open.winmale.com/docs?key=rate-lim
 | 全市场公告流 / 每日公告日历 | `cli.notice.recent(...)` / `cli.notice.on_date(...)` | 逐票 notice.list 循环 |
 | 可转债全市场面板 | `cli.cbond.daily()` | 逐债查询→自己拼面板 |
 | 哪些票站上均线 / 放量 | `cli.call_batch("kline.screen_above_ma20", syms)` | 逐票布尔判定（布尔门面传列表恒 True，SDK 已拦） |
+| 北向资金（沪深港通）成交 | `cli.moneyflow.hsgt(limit=5)`（**2024-08-19 起停披露净买入**，`north_money`=成交总额口径） | 找交易所披露公告逐条对口径 |
+| 公司股权质押比例 | `cli.equity.query_pledge_summary(sym)`（比例=小数；行业/市场面同族） | 爬交易所质押公告自己汇总 |
+| 最近龙虎榜 | `cli.toplist.by_date(trade_date="2026-12-24")` | 交易所网站逐日抄榜单 |
+| 股东户数变化 | `cli.equity.query_holdernum_history(sym)` | 逐期财报翻股东数 |
+| ETF 折溢价 | `cli.etf.premium("510300")` | 行情与净值两张表自己对齐日期相除 |
+| 机构调研记录 | `cli.survey.stat_events(sym)` | 互动平台/公告逐条翻 |
 
 三个成规模的场景已单独成篇（含流程、产出物、EC 与口径坑位）：
 财报解读、可转债全景、股息全景见 [SOLUTIONS.md](SOLUTIONS.md)。

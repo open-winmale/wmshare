@@ -281,12 +281,14 @@ def _cmd_cbond(cli: Any, args: argparse.Namespace) -> int:
 
 
 def _cmd_search(args: argparse.Namespace) -> int:
-    """离线检索目录函数/指标码：cat.search 的 CLI 出口（零网络、免凭证）。"""
+    """离线检索目录函数/门面/指标码：cat.search 的 CLI 出口（零网络、免凭证）。"""
     cat = wmshare.load()
     rows = cat.search(args.query, kind=args.kind, limit=max(1, args.limit))
     if not rows:
-        print(f"无命中：{args.query!r}（kind={args.kind}）；换更通用的词或"
-              f"拆成多词（如「股息率 历史」）再试。")
+        suggest = cat.search_suggest(args.query)
+        tip = f"；拆出关键词再试（试试：{' / '.join(suggest)}）" if suggest \
+            else "；换更通用的词或拆成多词（如「股息率 历史」）再试"
+        print(f"无命中：{args.query!r}（kind={args.kind}）{tip}。")
         return 0
     heads = ["匹配", "类型", "名称", "中文名", "域/组", "场景词"]
     lines = ["| " + " | ".join(heads) + " |", "|" + "---|" * len(heads)]
@@ -298,6 +300,11 @@ def _cmd_search(args: argparse.Namespace) -> int:
             name = r.get("key") or r.get("id") or ""
             cn = r.get("cn", "") or ""
             dom = f"财报科目·{r.get('statement', '')}"
+        elif r["kind"] == "api":
+            # 2026-12-25：friendly 门面段（组合面自此可被目录检索路由到）
+            name = r["target"]
+            cn = (r.get("cn", "") or "") + ("（组合接口）" if r.get("composite") else "")
+            dom = r.get("group", "") or ""
         else:
             name, cn = r["name"], r.get("cn", "") or ""
             dom = r.get("domain", "") or ""

@@ -137,6 +137,13 @@ functions:
   - {name: equity.query_pledge_detail, cn: 主要股东质押明细, layer: L0, normalize_with: equity.fmt_pledge_detail, units: {accum_pledge_tsr: percent, pf_hold_ratio: percent, pf_tsr: percent}, ranges: {accum_pledge_tsr: [0, 1], pf_hold_ratio: [0, 1], pf_tsr: [0, 1]}}
   - name: equity.query_pledge_summary
     cn: 公司质押比例
+    # 2026-12-25 路由批：口语「股权质押」复合词此前零召回（整词不匹配
+    # 「公司质押比例」），补 when_to_use 同义语料； frags IDF 依赖本条集中命中
+    when_to_use:
+      - "股权质押比例：公司质押股份占总股本的比例时序"
+      - "质押风险跟踪：比例趋势与大股东平仓风险观察"
+      - "个股尽调的治理风险项（高质押预警）"
+    boundary: "质押比例=小数（0~1）；上游周频更新，时点以行内 trade_date 为准；无质押记录的公司返回空。"
     layer: L0
     normalize_with: equity.fmt_pledge_summary
     # 量级界（2026-12-17 审计 2c）：质押股数 ≤ 总股本（界 1e12 同 fund.valuation
@@ -166,6 +173,11 @@ functions:
   - {name: equity.query_pledge_market, cn: 市场整体质押, layer: L0, normalize_with: equity.fmt_pledge_market, ranges: {pledge_ratio_total: [0, 1], csi300_chg: [-1, 1], pledge_market_value: [0, 1.0e+14], total_pledged_shares: [0, 1.0e+13], csi300: [0, 1.0e+4], pledge_company_num: [0, 1.0e+4], pledge_deal_num: [0, 1.0e+5]}}  # 2c 扩（2026-12-17 审计）：点位/家数/笔数（2026-12-08 生产实测界）
   - name: equity.query_pledge_industry
     cn: 行业质押比例
+    when_to_use:
+      - "股权质押的行业分布与横比（行业均值/家数/笔数）"
+      - "高质押行业识别与横向排查"
+      - "行业级质押风险的时点观察"
+    boundary: "行业聚合口径（均值/家数/笔数），行业键=申万口径；与公司面 query_pledge_summary 数字勿互推。"
     layer: L0
     normalize_with: equity.fmt_pledge_industry
     # 量级界（2026-12-17 审计 2c）：行业级聚合（实测总市值 3.6e10，界留

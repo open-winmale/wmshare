@@ -737,20 +737,22 @@ class KlineApi(_Api):
 
         区间查询（日 K，不传 n，**高成本进阶场景**）：按「锚点切片」自动分页——每片走
         ``kline.query_at_anchor(_adj)``（窗口右端锚在已取最早一根），只物化
-        ≤ end 的行、覆盖 begin 即停；任意区间拿到全量、不静默截断，
-        计费 ≈ 区间实际根数（服务端窗口读取，不在客户端砍量）。
+        ≤ end 的行、覆盖 begin 即停；任意区间拿到全量、不静默截断。
+        计费按**扫描窗**：每片物化 ≤max_limit 行（2026-12-25 实测单片 500 行
+        ≈5.6 万 EC）——窄区间/日更请用 ``n=`` 形态（百 EC 级）或 ``snapshot``。
         长区间/全史属高成本用法（一只票全史数十万 EC 量级，全市场全史属亿级）：
         仅回测/研究确需历史序列时使用，先 ``cost_estimate`` 估再取；日常分析按需 ``n=`` 足够。
         周/月 K 与显式 n 为单次请求，超出单次上限显式报错（不静默截断）。
         """
         period = _kline_period_tag(freq)
         # 服务端单次上限（script kline.MAX_QUERY_LIMIT=1000）：显式 n 超限直接引导，
-        # 不把百万 EC 的单笔请求发出去（区间分页路径不受此限，计费≈区间行数）。
+        # 不把百万 EC 的单笔请求发出去（区间分页路径按扫描窗计费，每片 ≤max_limit 行）。
         if n is not None and int(n) > _KLINE_SERVER_CAP:
             raise LimitError(
                 f"kline.bars: n={n} 超过单次上限 {_KLINE_SERVER_CAP}"
                 "（服务端单次窗口上限；更长历史请改用 begin=/end= 区间查询，"
-                "SDK 自动锚点分页、计费≈区间实际根数）", code="limit")
+                "SDK 自动锚点分页；区间按扫描窗计费、每片 ≤max_limit 行，"
+                "窄区间用 n= 更省）", code="limit")
         if period != "D" and is_index_symbol(str(symbol)):
             raise UsageError(
                 "指数只有日频（上游不派生指数周/月 K）；周/月聚合请取日 K 后自行重采样",
@@ -842,7 +844,7 @@ class KlineApi(_Api):
         定位、窗口分页切片的直读入口；输出字段与行合同和 ``bars(n=)`` 完全
         一致，2.0 契约：按 ``date`` **升序**（旧→新）。区间全史查询不要逐页
         手撸本方法：``bars(begin=, end=)`` 已内置同款锚点切片（覆盖 begin
-        即停、计费 ≈ 区间实际根数）。
+        即停；区间按扫描窗计费、每片 ≤max_limit 行——窄区间用 n= 更省）。
 
         :param n: 根数，默认 120（服务端单次窗口上限 1000，超限显式报错）
         :param anchor_date: 锚点日 YYYY-MM-DD（缺省=当天；读 ≤ 锚点的最近 n 根）
@@ -853,7 +855,8 @@ class KlineApi(_Api):
             raise LimitError(
                 f"kline.at_anchor: n={n} 超过单次上限 {_KLINE_SERVER_CAP}"
                 "（服务端单次窗口上限；更长历史请用 cli.kline.bars(begin=, end=)"
-                "，SDK 自动锚点分页、计费≈区间实际根数）", code="limit")
+                "，SDK 自动锚点分页；区间按扫描窗计费、每片 ≤max_limit 行，"
+                "窄区间用 n= 更省）", code="limit")
         kwargs: dict[str, Any] = {"sym": symbol, "limit": int(n), "_raw": _raw}
         if anchor_date is not None:
             kwargs["anchor_date"] = _normalize_date(anchor_date)
@@ -9226,6 +9229,34 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
     ("fundamentals", "fund", "periods", "单基金报告期目录", "fund.periods"),
 ]
 
+#: 门面方法 → 目录函数名的特例覆盖（mcp/apis._SPECIAL_CATALOG 的权威源，
+#: 2026-12-25 自 MCP 层下沉：SDK 侧 ``friendly_underlying``/``cat.function``
+#: 别名解析与 MCP 检索配对共用一张表，两处口径不漂移）。
+#: None = 组合/eval 型底层不可映射（保持属性访问处方）。
+FRIENDLY_SPECIAL_CATALOG: dict[tuple[str, str], str | None] = {
+    ("valuation", "hist_stats"): None,
+    ("screener", "index_top_movers"): "kline.index_top_movers",
+}
+
+
+def friendly_underlying(ns: str, method: str) -> str | None:
+    """门面方法 → 归一目录函数名（FRIENDLY_INDEX 第 5 列权威映射）。
+
+    去变体后缀（``kline.query_bars[_adj]`` → ``kline.query_bars``）；组合面、
+    占位底层（中文说明文本）与 ``FRIENDLY_SPECIAL_CATALOG`` 里的 None 条目
+    返回 None——调用方据此给「请用 cli.ns.method(...) 属性访问」的处方。
+    供三处共用：``Catalog.function`` 别名解析、``Client._resolve_function``
+    提示、``mcp.apis._index_underlying`` 检索配对。
+    """
+    if (ns, method) in FRIENDLY_SPECIAL_CATALOG:
+        return FRIENDLY_SPECIAL_CATALOG[(ns, method)]
+    for _cat, n, m, _cn, underlying in FRIENDLY_INDEX:
+        if n == ns and m == method:
+            match = re.fullmatch(r"([a-z][a-z0-9_]*\.[A-Za-z0-9_]+)(?:\[.*\])?",
+                                 underlying or "")
+            return match.group(1) if match else None
+    return None
+
 # 文档目录树·章级（资产类别分章，文档主轴，对齐主流数据平台的目录形态）：
 # FRIENDLY_INDEX 的每个 ns 恰好归入一章（gen_api_docs.build() 内校验，防漂移漏收）；
 # 每章内按命名空间分节；无友好层命名空间的章（期货）为指标码专题。
@@ -10121,6 +10152,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "公司档案摘要（10 字段）",
             "标的基本信息卡",
             "上市/行业/注册地速览",
+            # 2026-12-25 路由批：口语「这家公司是做什么的/主营业务」此前零召回
+            "主营业务与公司简介（这家公司做什么）",
         ],
         "boundary": ("缺码字段显式 None（不造 0/空串）；更完整档案用 stocks 域与披露文件；"
                      "单票接口：传列表会被 SDK 拦截报错，暂无批量口。"),
@@ -10406,6 +10439,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "估值历史均值/中位/分位（窗口统计）",
             "当前估值在历史中的位置",
             "贵不贵的量化参照",
+            # 2026-12-25 路由批：口语「市盈率处于近三年什么分位」补齐命中词
+            "市盈率/市净率近三年分位（当前处于历史什么位置）",
         ],
         "boundary": ("窗口 3y/5y/10y（引擎按日历月回溯，深度受上市时长限制，实际长度以返回为准）；分位=小数；"
                      "多票分位截面用 screener.query(fields=['$PCT_PE_TTM_10Y_LAST', …])（索引直出分位列，"

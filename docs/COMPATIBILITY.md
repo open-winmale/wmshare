@@ -134,6 +134,24 @@
 - 语义边界：`oss_url` 是文档平面现值（权威）；元数据表的 `PDF_OSS_URL`
   是回填值，可能滞后。
 
+### 4.4 检索/门面名宽容（2026-12-25，MINOR）
+
+- `cat.search` 新增 `kind="api"` 段：`kind="all"` 结果里开始出现
+  `kind:"api"` 行（FRIENDLY_INDEX ∪ COMPOSITE_METHODS 共 309 门面，组合面
+  自此可被目录检索路由到）。既有键（name/cn/matched/terms_hit）不变；
+  新增键 target/domain/method/group/composite/frag_hits 为增量字段。
+- `cat.search` 分词升级：整句/复合词中文查询经 bigram（IDF 加权）兜召回，
+  words 精确命中的排序语义不变；`matched` 可能出现新值 `"cnfrag"`（纯
+  bigram 命中行）。行为只增不减（此前这类查询多为零召回）。
+- `cat.function(门面名)` / `cli.call(门面名)`：具体门面名（如
+  `"kline.bars"`）自动解析到权威目录函数（返回合同带 `resolved_from`
+  留痕）；真组合面（`cbond.daily` 等）保持 CatalogError 但消息升级为
+  「请用 `cli.<域>.<方法>()`」处方。旧报错文案不再出现——若脚本依赖
+  「未知函数」字样断言需同步。
+- `wmshare_search`（MCP）空结果 meta 新增 `hint`（换词建议）；`search_routes`
+  整句 words 全零命中时 frags（bigram）回退兜召回，`matched` 同样可能为
+  `"cnfrag"`。
+
 ### 4.3 futures.bars 日频补 3 列（2026-12-23，MINOR）
 
 - `cli.futures.bars(freq="d")` 返回行新增 `pre_close` / `change1` / `change2`

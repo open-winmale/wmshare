@@ -122,6 +122,8 @@ functions:
   - name: spot.varieties
     when_to_use:
       - "查现期表覆盖哪些大宗商品品种"
+      # 2026-12-25 路由批：高频品种名进语料
+      - "碳酸锂/铜/螺纹钢等品种名直查（55 品种现货价）"
       - "spot.series 前先查品种名 roster"
       - "期现比价前的品种系数核对（换算口径随品种）"
     coverage_start: {date: null, note: "最新桶实时 roster（品种随源变化），无历史窗口语义"}

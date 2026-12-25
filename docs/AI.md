@@ -166,6 +166,9 @@ cp -r "$(python3 -c 'import wmshare; print(wmshare.skill_dir())')" ~/.agents/ski
 | screener 按 topN 抽样后再逐票补判 | 系统性漏样本（实测真命中 108 只、按排序取前 60 只捞到 8 只） | "`count` 才是全市场命中数，用 offset 翻页取全" |
 | 把列表传给单票布尔门面（screen_above_ma20 / has_buyback / is_etf） | 旧版恒返回 True（静默错值），现在 SDK 直接报错 | "多票布尔判定用 `cli.call_batch('<目录函数>', syms)`，报错消息里带函数名" |
 | 行业情报主体名靠猜（写「比亚迪」） | 时序面按披露原文精确匹配，猜名=静默空表 | "先 `cli.macro.intel_list('<族>')` 取当期全名单，主体名一字不差再传 `intel_series`；`n` 是期档数不是行数" |
+| 整句自然语言直接喂 `cat.search` / `wmshare_search`（如「北向资金净买入」） | 整句命中质量差甚至空（引擎无中文分词，靠 bigram 兜底） | "拆出关键词再搜（`cat.search(\"北向\")` 一发即中）；空结果用 `cat.search_suggest(整句)` 取换词建议" |
+| `cli.call("kline.bars")` / `cat.function("kline.bars")` 门面名直调 | 旧版裸报「未知函数」（门面名/目录名双轨） | "2026-12-25 起具体门面名自动解析到权威底层合同；真组合面（`cbond.daily` / `statements.income` 等）给「请用 `cli.<域>.<方法>()`」处方——`cat.search` 现在也能直接搜到组合面（kind=api 段）" |
+| `cli.kline.bars(begin=, end=)` 以为按区间根数计费 | 实测按扫描窗计费、每片 ≤max_limit 行（2026-12-25 实测单片 500 行 ≈5.6 万 EC）；旧文案「≈区间实际根数」已证伪 | "窄区间/日更用 `n=` 形态（5 根实测 985 EC）或 snapshot；动手前 `cli.cost_estimate` 估" |
 
 自查一行命令（验证 AI 写的指标码是否存在）：
 

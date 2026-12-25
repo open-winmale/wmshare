@@ -17,9 +17,11 @@ from wmshare.api import (  # noqa: F401  REMOVED_STUBS 供路由枚举排除移�
     FRIENDLY_GROUPS,
     FRIENDLY_INDEX,
     FRIENDLY_NAMESPACES,
+    FRIENDLY_SPECIAL_CATALOG,
     REMOVED_STUBS,
+    friendly_underlying,
 )
-from wmshare.catalog import is_internal_name
+from wmshare.catalog import is_internal_name, tokenize_for_search
 
 _SYMBOL_NAMES = {"symbol", "sym", "stk", "code"}
 _LIST_SYMBOL_NAMES = {"symbols", "codes"}
@@ -141,10 +143,7 @@ _HAND_EXAMPLES: dict[str, str] = {
     "futures.contracts": 'cli.futures.contracts(limit=10)',
     "futures.daily": 'cli.futures.daily("CU1811.SHF", limit=10)',
 }
-_SPECIAL_CATALOG: dict[tuple[str, str], str | None] = {
-    ("valuation", "hist_stats"): None,
-    ("screener", "index_top_movers"): "kline.index_top_movers",
-}
+_SPECIAL_CATALOG: dict[tuple[str, str], str | None] = FRIENDLY_SPECIAL_CATALOG
 
 # 有文件系统副作用的 friendly 路由：out_dir / fig_dir 可指向任意路径并
 # mkdir+savefig。SDK 层保留（examples/14 用绝对路径），只在 MCP 网关拒绝，
@@ -370,17 +369,19 @@ def route_count() -> int:
 
 @lru_cache(maxsize=1)
 def _index_underlying() -> dict[tuple[str, str], str]:
-    """(ns, method) → 归一目录函数名（FRIENDLY_INDEX 第 5 列权威映射）。
+    """(ns, method) → 归一目录函数名（``api.friendly_underlying`` 权威映射）。
 
     去变体后缀（``kline.query_bars[_adj]`` → ``kline.query_bars``）；组合/eval
     型底层（中文占位）不可映射则省略。比 ``route.catalog_function``（源码正则
-    提取，组合式门面为 None）覆盖更全，作为检索配对键的兜底。
+    提取，组合式门面为 None）覆盖更全，作为检索配对键的兜底。归一逻辑
+    2026-12-25 下沉到 ``api/__init__.py``，与 SDK 侧 ``cat.function`` 别名
+    解析共用，两处口径不漂移。
     """
     out: dict[tuple[str, str], str] = {}
-    for _cat, ns, method, _cn, underlying in FRIENDLY_INDEX:
-        m = re.fullmatch(r"([a-z][a-z0-9_]*\.[A-Za-z0-9_]+)(?:\[.*\])?", underlying or "")
-        if m:
-            out[(ns, method)] = m.group(1)
+    for _cat, ns, method, _cn, _underlying in FRIENDLY_INDEX:
+        u = friendly_underlying(ns, method)
+        if u:
+            out[(ns, method)] = u
     return out
 
 
@@ -438,20 +439,31 @@ def find_route(target: str) -> ApiRoute:
 
 
 def search_routes(query: str, limit: int) -> list[dict[str, Any]]:
-    """Friendly API 检索（多词空白切分，按匹配质量排序）。
+    """Friendly API 检索（分词与目录检索共用 ``tokenize_for_search``）。
 
     语料 = target/recommended_tool + 描述 + when_to_use + boundary。组合接口的
     场景语料在 DOC_SPEC（无目录 yaml 函数），目录 yaml 语料由 ``cat.search``
     覆盖——两层在 ``tools.search`` 汇合，各自覆盖自己的料源。单词分级：
-    0 target/recommended_tool > 1 描述 > 2 when_to_use > 3 boundary；多词 AND
-    （全部词须命中），按累计 rank 升序截断——旧版「够 limit 即 break」按
-    FRIENDLY_NAMESPACES 插入序占坑（字典序前的域永远赢），已修。命中行附
-    ``group``（章内业务类目，目录树重组批元数据）与 ``matched``。
+    0 target/recommended_tool > 1 描述 > 2 when_to_use > 3 boundary。words
+    走多词 AND（全部词须命中，按累计 rank 升序——旧版「够 limit 即 break」
+    按 FRIENDLY_NAMESPACES 插入序占坑（字典序前的域永远赢），已修）；整句/
+    复合词 words 全零命中时 frags（CJK bigram）回退兜召回，按语料级 IDF 加权
+    降序（2026-12-25：此前整句查询在 api 段恒空且静默 ok:true，18 意图实测
+    0/18）。命中行附 ``group``（章内业务类目）与 ``matched``。
     """
-    tokens = [t for t in str(query).strip().casefold().split() if t]
-    if not tokens:
+    words, frags = tokenize_for_search(str(query))
+    if not words:
         return []
-    scored: list[tuple[int, str, dict[str, Any]]] = []
+    frag_idf: dict[str, float] = {}
+    if frags:
+        try:
+            import wmshare  # noqa: PLC0415 方法内惰性导入；目录单例已随包缓存
+
+            frag_idf = wmshare.load()._frag_idf()
+        except Exception:
+            frag_idf = {}
+    rows_word: list[tuple[int, str, dict[str, Any]]] = []
+    rows_frag: list[tuple[float, str, dict[str, Any]]] = []
     for route in api_routes():
         spec = DOC_SPEC.get((route.domain, route.method)) or {}
         sections = (
@@ -464,7 +476,7 @@ def search_routes(query: str, limit: int) -> list[dict[str, Any]]:
         score = 0
         best_rank, best_type = 99, "target"
         ok = True
-        for t in tokens:
+        for t in words:
             token_best: tuple[int, str] | None = None
             for rank, (section, type_name) in enumerate(zip(sections, type_names, strict=False)):
                 if section and t in section:
@@ -476,15 +488,29 @@ def search_routes(query: str, limit: int) -> list[dict[str, Any]]:
             score += token_best[0]
             if token_best[0] < best_rank:
                 best_rank, best_type = token_best
-        if not ok:
-            continue
         row = route.as_dict()
         row["kind"] = "api"
         row["group"] = FRIENDLY_GROUPS.get((route.domain, route.method))
-        row["matched"] = best_type
-        scored.append((score, route.target, row))
-    scored.sort(key=lambda t: (t[0], t[1]))
-    return [row for _, _, row in scored[:limit]]
+        if ok:
+            row["matched"] = best_type
+            rows_word.append((score, route.target, row))
+            continue
+        # words AND 全零命中：frags 回退（整句「北向资金净买入」→ bigram「北向」
+        # 可命中）。IDF 加权让稀有片段（北向）压过泛片段（资金）。
+        if not frags:
+            continue
+        frag_score = 0.0
+        for f in frags:
+            if any(sec and f in sec for sec in sections):
+                frag_score += frag_idf.get(f, 1.0)
+        if frag_score <= 0:
+            continue
+        row["matched"] = "cnfrag"
+        rows_frag.append((-round(frag_score, 4), route.target, row))
+    rows_word.sort(key=lambda t: (t[0], t[1]))
+    rows_frag.sort(key=lambda t: t[0])
+    ordered = rows_word if rows_word else rows_frag
+    return [row for _, _, row in ordered[:limit]]
 
 
 def route_contract(target: str) -> dict[str, Any]:

@@ -869,15 +869,22 @@ def test_upgrade_header_without_latest_uses_plain_command():
 
 
 def test_call_combined_facade_name_gets_attr_hint(client):
-    """组合门面名（estimate 提示/文档里常见的 kline.bars 写法）传给 cli.call
-    时，错误要指回属性访问，而非只报「未知函数」（4.9.5）。"""
+    """门面名写法分两类（2026-12-25 路由优化批改版）：
+    具体目录底层（kline.bars → kline.query_bars）自动解析为权威目录合同
+    （``resolved_from`` 留痕）；真组合面（cbond.daily，无目录合同）保持
+    属性访问处方——两者都不再裸报「未知函数」。
+    """
     from wmshare.errors import CatalogError
+    # 具体条目：自动解析（AI 实测最高频踩坑——门面名/目录名双轨）
+    fn = client._resolve_function("kline.bars")
+    assert fn["name"] == "kline.query_bars"
+    assert fn["resolved_from"] == "kline.bars"
+    # 组合面：处方错误（无目录合同可解析）
     with pytest.raises(CatalogError) as ei:
-        client._resolve_function("kline.bars")
+        client._resolve_function("cbond.daily")
     msg = str(ei.value)
-    assert "未知函数" in msg
-    assert "组合门面" in msg
-    assert "cli.kline.bars(...)" in msg
+    assert "友好门面方法" in msg
+    assert "cli.cbond.daily(...)" in msg
     assert ei.value.code == "function"
 
 

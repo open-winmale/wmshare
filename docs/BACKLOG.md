@@ -126,6 +126,21 @@
 | D2 | 上游同步 SLA | 上游提交后 24h 内不做清单重生成，本仓清单检查必红（12-18 实例：上游两次提交导致 484→516）。要么排进例行，要么把该检查降为「维护者本地必跑、CI 跳过」并写明 |
 | D3 | 版本上报一致性 | 4.48.2 已修客户端版本上报；把 MCP 侧与客户端侧两条路径用断言锁在一起 |
 
+### 轨道 R · 路由批实测登记的数据面缺陷（2026-12-25，AI 亲和性双路径实测产出）
+
+> 来源：裸 SDK vs SKILL 双代理 6 任务轨迹 + 覆盖度/路由电池（183 探针）。
+> 均为数据面/服务端问题，不在 SDK 侧修复范围；SDK 侧已把文案与文档口径改为实测真值。
+
+| # | 缺陷 | 实测证据 | 建议处置 |
+|---|---|---|---|
+| R1 | `macro.query` 静默截断：n=24/120 实际只回 10 期（docstring 承诺 1–48、SKILL 承诺「不静默截断」，双违约） | 2026-12-25 控制组：6→6、24→10、120→10 | 服务端分页或 SDK 对 n>10 显式报错/标注 |
+| R2 | `$TSF_STOCK` 双通道分裂：`macro.asof` 返 0（上游兜 0 哨兵穿透）、`indicator.get` 同码返 4.68e14 元真值 | 同日双通道对拍 | asof 通道接 0 值守卫（同 futures 价列守卫范式） |
+| R3 | hsgt 南向三列（south_money/ggt_ss/ggt_sz）25 个交易日冻结 ±0.5% 窄带 | 2026-11-20~12-24 逐日序列（北向同期剧烈波动） | 上游核查停更/填充；SDK 先在 boundary 声明疑点 |
+| R4 | 北交所日 K 历史断档：920982 深度只到 2023-12-29（挂牌→2023-11 两码皆无）；旧码 832982 读 2024+ 触发量纲 DataError（脏行） | 锚点 limit=1 二段探针 | 上游回补或 coverage.json known_gaps 声明 |
+| R5 | `$INDEX_AMOUNT_DAY/WEEK/LAST` 三码 400 undefine（目录可搜到、一选即炸）；`$ID_ADP` 静默 None | 抽样 31 码存活 27 | 死码清单收编（gen_indicators is_dead 口径） |
+| R6 | `cat.metric()` 只回 {code, cn} 无单位/描述；159/391 公开函数 cat.function 无 params（L1 条目）；`$*_LAST` 与 hist_stats 的 as_of 锚点口径不一（报告期 vs 交易日） | 双代理轨迹两路独立抱怨 | 元数据面补课（可与 parity 元数据主线合批） |
+| R7 | SkillHub wm-data/wm-xs 与 SDK skill 三面分叉互不引用（$GDP 万亿 vs 元标注、龙虎榜 supported vs unsupported、346 vs 3056 码表） | 12-25 SkillHub 包解包对拍 | 跨仓对齐（见轨道 F 之后立项） |
+
 ### 轨道 F · skillhub 暴露面（2026-12-19，方案 B 定稿）
 
 本周五新域（spot 现期表 / disc.holdings 主力六类 / fund.holdings 逐基金 / disc.survey 调研 / futures.inventory）SDK 侧已全量对接；skillhub 侧 12-18 P0 已落地（函数分片 2655 收编、wm-xs 域库表 23→32 域、wm-data 路由五条 + 「期货全市场扫描」口径修正为「行情单合约、库存已支持」）。分层收尾：

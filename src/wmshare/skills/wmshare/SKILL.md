@@ -82,7 +82,7 @@ wmshare-mcp doctor
 import wmshare
 
 cat = wmshare.load()                                    # 数据目录对象
-hits = cat.search("股息")                                # 函数 + 指标码混合检索（中文口语可查）
+hits = cat.search("股息")                                # 函数 + 门面 + 指标码混合检索（中文口语可查）
 cat.function("bonus.snapshot_yield_ttm")["params"]       # 任意函数的参数/返回/示例合同
 cat.metric("$PE_TTM_LAST")                               # 指标条目（精选码带单位与守护声明）
 cat.metrics_in_group("dividend")                         # 指标组内全部精选指标
@@ -90,13 +90,21 @@ cat.symbols_search("锦波生物")                            # 代码/名称/�
 # → [{'code': '832982', ..., 'canonical': '920982'}]   命中换码标的时带现行码
 ```
 
+**检索拆词纪律**：`cat.search` 对无空格的中文整句做 bigram 兜底召回（2026-12-25 起），
+但**先拆关键词再搜更准**——「北向资金净买入」拆成 `cat.search("北向")` 一发即中；
+整句搜不到/结果不对时，用 `cat.search_suggest(整句)` 取换词建议。friendly 门面名
+（`kline.bars`、组合面 `statements.income` 等）也进了检索与 `cat.function`：门面名
+能解析到权威底层合同；真组合面会得到「请用 `cli.<域>.<方法>(...)` 属性访问」处方。
+
 **北交所换码：取数用 `canonical`**。北交所 2025-10 起 `43/83/87xxx` 迁到 `92xxxx`
-（247 对，映射非尾 4 规则）。随包代码表是冻结快照兜底、有意保留旧码行；用旧码调
-数据参数（如 `cli.kline.bars("832982")`）会读到换码前的冻结档且**不报错**——网关
-只归一求值锚点，不归一脚本里的代码字面量。检索结果带 `canonical` 时优先用它。
+（247 对，映射非尾 4 规则）。随包代码表是冻结快照兜底、有意保留旧码行。实测口径
+（2026-12-25）：**日 K 历史深度两码都只到 2023-12 起**（挂牌至 2023-11 的日 K 暂无
+数据）；新码 `92xxxx` 是权威取数码；旧码读 2024+ 行会触发量纲守卫抛 `DataError`
+（上游冻结档脏行，勿绕过）——网关只归一求值锚点，不归一脚本里的代码字面量。
+检索结果带 `canonical` 时优先用它。
 
 检索返回的函数一律可用两种方式调用：`cli.call("<域>.<函数名>", ...)`（按目录参数名
-传参）或友好层方法（见下节决策树）。
+传参；门面名如 `"kline.bars"` 会自动解析到权威底层）或友好层方法（见下节决策树）。
 
 ## 4. 意图 → 接口决策树
 
@@ -104,8 +112,8 @@ cat.symbols_search("锦波生物")                            # 代码/名称/�
 |---|---|
 | 某股最近 N 根日 K | `cli.kline.bars("600519", n=30)`（`adj="qfq"/"hfq"` 复权） |
 | 周 K / 月 K | `cli.kline.bars("600519", n=20, freq="W")`（`freq="M"` 月 K；服务端预派生） |
-| 某股日期区间 K 线 | `cli.kline.bars("600519", begin="2026-01-01", end="2026-06-30")` |
-| **全市场 / 上百只取数（避免 429）** | `cli.batch_all("kline.snapshot", [r["symbol"] for r in cli.stocks.list()])`——原生批量路由 **1 次**；其余接口按 500/批（A 股 5,375 家 11 次）；**绝不要写 `for code in codes: cli.kline.bars(code)`（5,375 次请求必撞限流）** |
+| 某股日期区间 K 线 | `cli.kline.bars("600519", begin="2026-01-01", end="2026-06-30")`——**高成本**：区间按扫描窗计费、每片 ≤max_limit 行（2026-12-25 实测单片 500 行 ≈5.6 万 EC）；只要最近几十根用 `n=`（百 EC 级），动手前 `cli.cost_estimate` 估 |
+| **全市场 / 上百只取数（避免 429）** | `codes = [r["symbol"] for r in cli.stocks.list().to_dict(orient="records")]` 再 `cli.batch_all("kline.snapshot", codes)`——原生批量路由 **1 次**；其余接口按 500/批（A 股 5,375 家 11 次）；`stocks.list()` 返回 DataFrame，**不能按 dict 直接迭代**（迭代出的是列名）；**绝不要写 `for code in codes: cli.kline.bars(code)`（5,375 次请求必撞限流）** |
 | 最新价 / 盘中快照 | `cli.kline.last("600519")`；盘中实时用 `cli.kline.live("600519")` 或 `cli.kline.batch_live(["600519"])`；`cli.kline.snapshot(...)` 是行情摘要（收盘/涨跌幅），不是盘中 tip |
 | 当日 1 分钟分时 | `cli.kline.min1("600519")`（有损合成采样，非逐笔） |
 | 历史分钟分时（seal 档，三市场） | `cli.kline.min_bars("600519", day="2026-12-01")`（单票单日；2026-12-08 起 seal 档带采样 OHLC，最近 5 日可回补 OHLC；量额累计；`day` 缺省=最新已 seal 交易日；hk 5 位补零 / us ticker 同入口；滚动保留近期交易日） |
@@ -117,7 +125,7 @@ cat.symbols_search("锦波生物")                            # 代码/名称/�
 | 站上 20 日线了吗 / 放量了吗 | 单票 `cli.screener.screen_above_ma20(sym)` / `screen_volume_spike(sym)`（布尔门面勿传列表——恒 True，SDK 已拦）；一批票用 `cli.call_batch("kline.screen_above_ma20", syms)` |
 | 资金流 | `cli.moneyflow.bars(sym, n=20)`（最新一行取 `n=1` 的末行） |
 | 利润表 / 资产负债表 / 现金流 | `cli.statements.income(sym, years=5)` / `balance` / `cashflow`；年报+季报一起要就 `period="both"`（一次窗口返回 `{"annual","quarter"}`，比调两次省约 1/4） |
-| 最新一根 K 线 / 日更 | `cli.kline.last(sym)` / `cli.kline.snapshot(codes)`（列表 ≥3 票自动路由批量原生，≈60~90 EC/票）；**勿逐日重拉大窗口**——补区间用 `cli.kline.bars(sym, begin=, end=)`（计费≈区间实际根数） |
+| 最新一根 K 线 / 日更 | `cli.kline.last(sym)` / `cli.kline.snapshot(codes)`（列表 ≥3 票自动路由批量原生，≈60~90 EC/票）；**勿逐日重拉大窗口**——补几根历史用 `cli.kline.bars(sym, n=30)`；确需日期区间才用 `begin=/end=`（按扫描窗计费、每片 ≤max_limit 行，窄区间 n= 更省） |
 | 估值指标当前值 | 单票 `cli.indicator.get(sym, "$PE_TTM_LAST")`（码先查目录）；**多票截面 `cli.screener.query(where=..., fields=[...])` 一次查完**（勿逐票循环 indicator.metrics）或 `cli.valuation.daily_basic_multi(syms)` |
 | 估值历史分位 | `cli.valuation.hist_stats(sym, metric="pe", window="3y")` |
 | TTM 股息率 / 分红历史 | `cli.dividend.yield_ttm(sym)` / `cli.dividend.history(sym)` |
@@ -140,6 +148,15 @@ cat.symbols_search("锦波生物")                            # 代码/名称/�
 | 期货主力连续 | `cli.indicator.get("600519", "$FUT_CLOSE", fut_symbol="cn.RB.SHF")`（symbol 传任意 A 股码；外盘 global.CL） |
 | 全市场代码池（A/港/美全表） | `cli.stocks.list()`（行含 symbol/name/exchange/industry/listed；港/美换 `Client(market=...)`） |
 | 行业目录 / 行业成分 | `cli.stocks.industries(1)`（申万/恒生；美股目录树暂缺）/ `cli.stocks.industry_members("银行")`（中文名或代码 S48） |
+| 北向资金（沪深港通）今日净买入 | `cli.moneyflow.hsgt(limit=5)`——**2024-08-19 起交易所停披露每日净买入**，此后 `north_money` 是成交总额口径（非净买入，如实告知）；当日行晚间才可取，问「今天」先核 `date` |
+| 公司股权质押比例 / 质押 TopN | `cli.equity.query_pledge_summary(sym)`（时序，比例=小数）；行业/市场面 `query_pledge_industry` / `query_pledge_market`；**无全市场质押排行接口**——TopN 只能逐票扫全市场（实测 ≈337 EC/票 ×5,698 票 ≈190 万 EC，对话场景勿做，如实告知成本） |
+| 最近龙虎榜（上榜股票/席位） | `cli.toplist.by_date(trade_date="2026-12-24")` / `cli.toplist.by_symbol(sym)`（单票上榜史） |
+| 单票主要财务比率（毛利率/ROE/净利率） | `cli.statements.indicators(sym)`（主要指标宽表多期）；找科目行键用 `cli.statements.fields(keyword="毛利率")` |
+| 股东户数变化 | `cli.equity.query_holdernum_history(sym)`（历史序列）/ `cli.equity.query_holdernum(sym)`（最新） |
+| 港股沽空 / 美股空头 | `cli.intl.query_sellshort(sym)`（港/美沽空同入口，市场随客户端） |
+| ETF 折溢价 | `cli.etf.premium("510300")`（折溢价率=小数，随行情日+净值日给出；九视图之一） |
+| 机构调研记录 | `cli.survey.stat_events(sym)`（活动级聚合）/ `cli.survey.detail_events(sym)`（明细目录；纪要全文走 `detail`） |
+| 指数成分股 | `cli.index.members(key="000300.SH")`（`index.keys()` 查可用指数键） |
 | 少量标的单批（≤500） | `cli.call_batch("kline.snapshot", ["600519", "000001"])` 或任意单标的接口传 list：`cli.kline.last(["600519", "000001"])`；`to_df()` 出每标的一行长表 |
 
 完整 285 个核心接口 + 24 个组合接口（可转债 4 + 回测 1 + 报表 10〔三加一 + 附注明细/覆盖角标/科目目录 + 会计政策卡 + 经营域目录/二维表卡〕 + ETF 9 + 收息诊断 1 + 复权因子 1 + 指数周月线 1 + 大宗交易 2 + 股东增减持 2 + 涨跌停榜 2 + 期权 3）与全部底层函数：仓库用户看 docs/GUIDE.md（上手）与

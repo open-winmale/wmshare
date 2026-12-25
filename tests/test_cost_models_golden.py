@@ -22,8 +22,10 @@ CASES = [
     ("kline.at_anchor", {}, 240, 6_000, "measured"),
     # chain1
     ("kline.query_bars", {"limit": 20}, 1_200, 1_500, "rows"),
+    # 4.57.0：区间档改扫描窗语义（每片 ≤max_limit 行，2026-12-25 实测单片
+    # 500 行 56,429 EC）——旧「≈区间实际根数」660~750 被实测推翻
     ("kline.query_bars", {"begin": "2024-01-01", "end": "2024-01-10"},
-     660, 750, "range_rows"),
+     25_000, 56_500, "range_rows"),
     ("kline.snapshot", {"symbols": ["600519", "000001", "600036"]},
      10_000, 11_000, "first_touch"),
     ("screener.query", {"where": "NPTS_TTM_YOY > 0.1"}, 40_000, 60_000, "screener_heavy"),

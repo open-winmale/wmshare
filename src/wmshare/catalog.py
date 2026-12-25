@@ -52,6 +52,73 @@ def is_internal_name(name: str) -> bool:
     return name.partition(".")[0] in INTERNAL_CATALOG_NS
 
 
+def tokenize_for_search(query: str) -> tuple[list[str], list[str]]:
+    """检索分词：返回 ``(words, frags)``。
+
+    words = 空白切分的原词（走 rank 0-5 精确语义，决定 coverage）；frags =
+    词内 CJK 连续段切出的匹配单元——段长 2 直接用、段长 ≥3 切相邻二字
+    （bigram），非 CJK 字符打断且单字段丢弃。「北向资金净买入」→
+    ``words=["北向资金净买入"]``、``frags=["北向","向资","资金","金净","净买","买入"]``；
+    「沪深300成分股」→ ``words=["沪深300成分股"]``、``frags=["沪深","成分","分股"]``。
+
+    整句/复合词查询靠 frags 兜召回（IDF 加权排序，只进排序不占 coverage，
+    见 ``Catalog.search`` 与 ``Catalog._match_terms``）。目录检索与 MCP
+    ``search_routes`` 共用本函数，两处切词语义不漂移。
+    """
+    words: list[str] = []
+    frags: list[str] = []
+    seen: set[str] = set()
+    for tok in str(query).strip().lower().split():
+        if not tok:
+            continue
+        words.append(tok)
+        segs: list[str] = []
+        run = ""
+        for ch in tok:
+            if "\u4e00" <= ch <= "\u9fff":
+                run += ch
+            elif run:
+                segs.append(run)
+                run = ""
+        if run:
+            segs.append(run)
+        for seg in segs:
+            if len(seg) == 2:
+                cand = [seg]
+            elif len(seg) > 2:
+                cand = [seg[i:i + 2] for i in range(len(seg) - 1)]
+            else:
+                cand = []
+            for f in cand:
+                if f not in seen:
+                    seen.add(f)
+                    frags.append(f)
+    return words, frags
+
+
+def _cjk_units_from_text(text: str) -> set[str]:
+    """语料文本里的 CJK 匹配单元集（df 统计用，语义同 tokenize 的 frags）。"""
+    out: set[str] = set()
+    run: list[str] = []
+
+    def _flush() -> None:
+        if run:
+            seg = "".join(run)
+            if len(seg) == 2:
+                out.add(seg)
+            elif len(seg) > 2:
+                out.update(seg[i:i + 2] for i in range(len(seg) - 1))
+            run.clear()
+
+    for ch in str(text or ""):
+        if "\u4e00" <= ch <= "\u9fff":
+            run.append(ch)
+        else:
+            _flush()
+    _flush()
+    return out
+
+
 #: 随包分发的全市场代码目录（companies.<market>.json，来自上游同步冻结）
 SYMBOLS_DIR = "symbols"
 SUPPORTED_SYMBOL_MARKETS = ("cn", "hk", "us")
@@ -196,8 +263,41 @@ class Catalog:
         try:
             return self._functions[name]
         except KeyError:
+            hint = None
+            if str(name).count(".") == 1:
+                # 目录查无此名时认一次门面名：kline.bars → 权威底层
+                # kline.query_bars 的合同（AI 实测最高频踩坑：两套名字双轨）。
+                # 组合面无目录合同，给属性访问处方。
+                try:
+                    from wmshare.api import (  # noqa: PLC0415 方法内惰性导入防循环
+                        COMPOSITE_METHODS,
+                        FRIENDLY_INDEX,
+                        friendly_underlying,
+                    )
+                except Exception:
+                    COMPOSITE_METHODS = FRIENDLY_INDEX = None  # type: ignore[assignment]
+                    friendly_underlying = None  # type: ignore[assignment]
+                if friendly_underlying is not None and FRIENDLY_INDEX is not None:
+                    ns, _, method = str(name).partition(".")
+                    try:
+                        u = friendly_underlying(ns, method)
+                    except Exception:
+                        u = None
+                    if u and u in self._functions:
+                        out = dict(self._functions[u])
+                        out["resolved_from"] = name
+                        return out
+                    is_composite = bool(COMPOSITE_METHODS
+                                        and method in COMPOSITE_METHODS.get(ns, set()))
+                    is_friendly = any(len(e) > 2 and e[1] == ns and e[2] == method
+                                      for e in FRIENDLY_INDEX)
+                    if is_composite or is_friendly:
+                        hint = (f"{name} 是友好门面方法，不是目录函数——"
+                                f"请用 cli.{ns}.{method}(...) 属性访问；"
+                                f"参数合同可内省该门面方法（inspect.signature / help）")
             raise CatalogError(
-                f"未知函数 {name!r}；目录共 {len(self._functions)} 条", code="function") from None
+                hint or f"未知函数 {name!r}；目录共 {len(self._functions)} 条",
+                code="function") from None
 
     def guard_manifest(self) -> dict[str, dict]:
         """全部带单位/量级/不变量声明的函数（SDK 侧机器可读出口）。
@@ -265,51 +365,71 @@ class Catalog:
         return rows
 
     def search(self, query: str, *, kind: str = "all", limit: int = 20) -> list[dict]:
-        """按关键字搜索函数与指标代码（多词空白切分，按匹配质量排序）。
+        """按关键字搜索函数 / friendly 门面 / 财报科目 / 指标码。
 
         函数检索语料 = name + cn + when_to_use 各条 + boundary（目录 yaml 已随
-        包急切加载进内存，接入零新管道）。单词分级：0 精确名 > 1 名前缀 >
-        2 cn 前缀 > 3 name/cn 包含 > 4 when_to_use 词命中 > 5 boundary 词命中；
-        多词 OR：按「命中词数降序 → 累计 rank 升序」排序（全词命中排在单词
-        命中前，次词罕见时单词结果保留不至于零召回），消除旧版按域插入序截断
-        的占坑偏差。返回行新增 ``matched``（最优 rank 的语料类型）与
-        ``terms_hit``（命中的查询词），既有键不变。
-        内部命名空间（``INTERNAL_CATALOG_NS``）不参与函数检索——它们是实现细节，
-        露出来只会让调用方照着调内部函数（对外能力另有友好门面）。
+        包急切加载进内存，接入零新管道）。分词由 ``tokenize_for_search`` 承担：
+        words（空白切分原词）走精确分级 0 精确名 > 1 名前缀 > 2 cn 前缀 >
+        3 name/cn 包含 > 4 when_to_use 词命中 > 5 boundary 词命中并决定
+        coverage；frags（CJK bigram）只兜整句/复合词的召回——以 IDF 加权进
+        排序键 ``(-coverage, score, -frag_score, name)``，**不占 coverage**：
+        泛 bigram（如「资金」「买入」）挤不掉词级精确命中，零词命中行之间按
+        frag 稀有度分胜负（2026-12-25 原型实测：frag 占 coverage 16/18 且噪声
+        不可控、纯 score 3/18、IDF 17/18）。
+
+        ``kind="api"``（或 all）时附 friendly 门面段（FRIENDLY_INDEX ∪
+        COMPOSITE_METHODS 共 309 条，语料 = target + cn + DOC_SPEC
+        when_to_use/boundary）——组合接口此前对目录检索全盲，只能靠 MCP
+        api 索引；本段让裸 SDK 的「目录先行」也能路由到
+        ``statements.income`` 等组合面。门面行**不写** ``self._functions``：
+        functions 计数 / contract / guard_manifest 不受影响。
+        内部命名空间（``INTERNAL_CATALOG_NS``）不参与检索。
+        零命中时用 ``search_suggest(query)`` 取换词建议。
         """
-        tokens = [t for t in query.strip().lower().split() if t]
-        if not tokens:
+        words, frags = tokenize_for_search(query)
+        if not words:
             return []
-        out: list[dict] = []
+        frag_idf = self._frag_idf()
+        fn_rows: list[tuple[tuple, dict]] = []
+        api_rows: list[tuple[tuple, dict]] = []
+        field_rows: list[tuple[tuple, dict]] = []
+        metric_rows: list[tuple[tuple, dict]] = []
         if kind in ("all", "function"):
-            scored: list[tuple[int, int, str, dict]] = []
             for name, fn in self._functions.items():
                 if is_internal_name(name) or fn.get("internal"):
                     continue
-                hit = self._match_terms(name, fn, tokens)
+                hit = self._match_terms(name, fn, words, frags, frag_idf)
                 if hit is None:
                     continue
-                coverage, score, matched, terms_hit = hit
-                scored.append((-coverage, score, name, {
+                coverage, score, matched, terms_hit, frag_score, frag_hits = hit
+                row = {
                     "kind": "function", "name": name,
                     "cn": fn.get("cn", ""), "domain": fn["domain"],
                     "matched": matched, "terms_hit": terms_hit,
-                }))
-            # scored 已按 (-命中词数, 累计 rank, 名称) 排序
-            scored.sort(key=lambda t: (t[0], t[1], t[2]))
-            out.extend(row for _, _, _, row in scored)
+                }
+                if frag_hits:
+                    row["frag_hits"] = frag_hits
+                fn_rows.append(((-coverage, score, -frag_score, name), row))
+        if kind in ("all", "api"):
+            # 门面段（FRIENDLY_INDEX ∪ COMPOSITE_METHODS）：组合接口此前对
+            # 目录检索全盲，只能靠 MCP api 索引；本段让裸 SDK 的「目录先行」
+            # 也能路由到 statements.income / cbond.daily 等组合面。
+            api_rows = self._match_api_rows(words, frags, frag_idf)
         if kind in ("all", "field", "metric") and kind != "metric":
             # 4.31.0 字段段：「不知道英文科目名」的发现性根治——中文名/键名
             # 命中返回 statement_field 行，并用 hint 指到离线字典面。
-            field_rows: list[tuple[int, int, dict]] = []
             for row in self._statement_fields():
                 cn_l = str(row.get("cn") or "").lower()
                 comp = row.get("composite")
                 comps = [comp] if isinstance(comp, str) else (comp or [])
                 id_l = str(row.get("id") or "").lower()
                 comps_l = [str(c).lower() for c in comps]
-                hits = [t for t in tokens
+                hits = [t for t in words
                         if t in cn_l or t in id_l or any(t in c for c in comps_l)]
+                if not hits and frags:
+                    # 整句/复合词 frags 兜召回（与函数段同语义）
+                    hits = [f for f in frags
+                            if f in cn_l or f in id_l or any(f in c for c in comps_l)]
                 if not hits:
                     continue
                 # rank：中文前缀 0 < 中文包含 1 < composite 命中 2 < id 命中 3
@@ -320,8 +440,10 @@ class Catalog:
                     rank = 1 if any(t in cn_l for t in hits) else 2
                 else:
                     rank = 3
-                field_rows.append((-len(hits), rank, {
+                fscore = round(sum(frag_idf.get(t, 1.0) for t in hits), 4)
+                field_rows.append(((-len(hits), rank, -fscore, str(row.get("cn") or "")), {
                     "kind": "statement_field",
+                    "name": comps[0] if comps else id_l,
                     "key": comps[0] if comps else id_l,
                     "cn": row.get("cn", ""),
                     "id": row.get("id", ""),
@@ -331,38 +453,67 @@ class Catalog:
                     "hint": "cli.statements.fields(keyword=...) 查全表；"
                             "行键即 cli.statements.balance/income/... 的 k 值",
                 }))
-            field_rows.sort(key=lambda t: (t[0], t[1], str(t[2].get("cn") or "")))
-            out.extend(row for _, _, row in field_rows)
         if kind in ("all", "metric"):
-            metric_rows: list[dict] = []
             for m in self.metrics["metrics"]:
                 code_l = m["code"].lower()
                 cn_l = (m.get("cn", "") or "").lower()
-                hit_tokens = [t for t in tokens if t in code_l or t in cn_l]
+                hit_tokens = [t for t in words if t in code_l or t in cn_l]
+                if not hit_tokens and frags:
+                    hit_tokens = [f for f in frags if f in code_l or f in cn_l]
                 if not hit_tokens:
                     continue
                 matched = "code" if any(t in code_l for t in hit_tokens) else "cn"
-                metric_rows.append({"kind": "metric", "code": m["code"],
-                                    "cn": m.get("cn", ""), "matched": matched,
-                                    "terms_hit": hit_tokens})
-            # 指标段同款覆盖度优先（命中词数降序 → 码名升序）；只排指标段，
-            # 函数段排序（-coverage, score, name）不受影响
-            metric_rows.sort(key=lambda r: (-len(r["terms_hit"]), r["code"]))
-            out.extend(metric_rows)
-        return out[:limit]
+                # code 直击视为 rank 0（最精确），cn 命中 rank 2
+                score = 0 if matched == "code" else 2
+                fscore = round(sum(frag_idf.get(t, 1.0) for t in hit_tokens), 4)
+                metric_rows.append(((-len(hit_tokens), score, -fscore, m["code"]), {
+                    "kind": "metric", "name": m["code"], "code": m["code"],
+                    "cn": m.get("cn", ""), "matched": matched,
+                    "terms_hit": hit_tokens,
+                }))
+        for lst in (fn_rows, api_rows, field_rows, metric_rows):
+            lst.sort(key=lambda t: t[0])
+        # 构图（跨段键不可比，按段配额合成）：函数段独占前半窗（词级精确命中
+        # 的头部位置不动摇），门面/科目/指标三段按同键竞逐余窗——此前「尾部
+        # 追加」会被函数段泛 frag 行挤满 limit 窗口，双低→cbond.daily、
+        # 社融→$TSF_* 永远不可见（2026-12-25 实测）。
+        if kind == "function":
+            return [r for _, r in fn_rows[:limit]]
+        # 函数段窗口 = limit-3（不足时自然让位），余窗给门面/科目/指标三段
+        # 轮询（api→field→metric 各保底一名次）：三段排序键不可比（科目 rank
+        # 与指标 score 语义不同），轮询保证每段命中都可见——「社融最新值」的
+        # $TSF_* 不再被科目段的泛「最新」快照行挤掉（2026-12-25 实测）
+        head_n = max(1, limit - 3) if fn_rows else 0
+        head = [r for _, r in fn_rows[:head_n]]
+        pools = [[r for _, r in api_rows],
+                 [r for _, r in field_rows],
+                 [r for _, r in metric_rows]]
+        tail: list[dict] = []
+        budget = max(0, limit - len(head))
+        idx = 0
+        while len(tail) < budget and any(pools):
+            pool = pools[idx % 3]
+            if pool:
+                tail.append(pool.pop(0))
+            idx += 1
+        return head + tail
 
-    def _match_terms(self, name: str, fn: dict,
-                     tokens: list[str]) -> tuple[int, int, str, list[str]] | None:
-        """多词逐词对单函数取最优 rank；全部词零命中返回 None（OR 语义）。
+    def _match_terms(self, name: str, fn: dict, words: list[str],
+                     frags: list[str],
+                     frag_idf: dict[str, float]) -> tuple | None:
+        """多词逐词对单函数取最优 rank；全部词与 frag 零命中返回 None。
 
-        返回 (命中词数, 累计 rank, 最优语料类型, 命中词列表)。
+        words 走 rank 0-5 并决定 coverage；frags 只进 ``frag_score``（IDF
+        加权）参与排序键第 3 位（-coverage, score, -frag_score, name），
+        不占 coverage。返回 ``(coverage, score, matched, terms_hit,
+        frag_score, frag_hits)``。
         """
         name_l = name.lower()
         cn_l = (fn.get("cn", "") or "").lower()
         wtu_l = [str(w).lower() for w in (fn.get("when_to_use") or [])]
         bnd_l = str(fn.get("boundary") or "").lower()
         hits: list[tuple[int, str, str]] = []
-        for t in tokens:
+        for t in words:
             if name_l == t:
                 hits.append((0, "name", t))
             elif name_l.startswith(t):
@@ -375,12 +526,171 @@ class Catalog:
                 hits.append((4, "scenario", t))
             elif t in bnd_l:
                 hits.append((5, "boundary", t))
+        frag_score = 0.0
+        frag_hits: list[str] = []
+        for f in frags:
+            if f in cn_l or any(f in w for w in wtu_l) or f in bnd_l:
+                frag_hits.append(f)
+                frag_score += frag_idf.get(f, 1.0)
+        frag_score = round(frag_score, 4)
         if not hits:
-            return None
+            if not frag_hits:
+                return None
+            return 0, 0.0, "cnfrag", frag_hits, frag_score, frag_hits
         coverage = len(hits)
         score = sum(r for r, _, _ in hits)
         _, best_type, _t = min(hits, key=lambda x: x[0])
-        return coverage, score, best_type, [t for _, _, t in hits]
+        return coverage, score, best_type, [t for _, _, t in hits], frag_score, frag_hits
+
+    def _api_search_rows(self) -> list[dict]:
+        """friendly 门面检索行（FRIENDLY_INDEX ∪ COMPOSITE_METHODS；懒构建缓存）。
+
+        语料 = target + cn（FRIENDLY_INDEX 第 4 列；组合面取 DOC_SPEC
+        when_to_use 首条）+ DOC_SPEC when_to_use/boundary。只服务
+        ``search(kind="api")``，不触碰 ``self._functions``。
+        """
+        cached = getattr(self, "_api_rows_cache", None)
+        if cached is not None:
+            return cached
+        self._api_rows_cache: list[dict] = []
+        rows: list[dict] = []
+        try:
+            from wmshare.api import (  # noqa: PLC0415 方法内惰性导入防循环
+                COMPOSITE_METHODS,
+                DOC_SPEC,
+                FRIENDLY_GROUPS,
+                FRIENDLY_INDEX,
+            )
+        except Exception:
+            self._api_rows_cache = []
+            return self._api_rows_cache
+        seen: set[str] = set()
+        for cat_, ns, method, cn, _u in FRIENDLY_INDEX:
+            tgt = f"{ns}.{method}"
+            if tgt in seen:
+                continue
+            seen.add(tgt)
+            spec = DOC_SPEC.get((ns, method)) or {}
+            rows.append({
+                "target": tgt, "cn": str(cn or "").strip(),
+                "wtu": " ".join(str(w) for w in (spec.get("when_to_use") or [])),
+                "boundary": str(spec.get("boundary") or ""),
+                "group": FRIENDLY_GROUPS.get((ns, method)) or cat_,
+                "composite": False,
+            })
+        for ns, methods in COMPOSITE_METHODS.items():
+            for method in sorted(methods):
+                tgt = f"{ns}.{method}"
+                if tgt in seen:
+                    continue
+                seen.add(tgt)
+                spec = DOC_SPEC.get((ns, method)) or {}
+                wtu = [str(w) for w in (spec.get("when_to_use") or [])]
+                rows.append({
+                    "target": tgt, "cn": wtu[0] if wtu else "",
+                    "wtu": " ".join(wtu),
+                    "boundary": str(spec.get("boundary") or ""),
+                    "group": FRIENDLY_GROUPS.get((ns, method)) or ns,
+                    "composite": True,
+                })
+        self._api_rows_cache = rows
+        return rows
+
+    def _match_api_rows(self, words: list[str], frags: list[str],
+                        frag_idf: dict[str, float]) -> list[tuple[tuple, dict]]:
+        """friendly 门面段检索（rank 语义与函数段一致；返回 (排序键, 行) 供混排）。"""
+        scored: list[tuple[tuple, dict]] = []
+        for row in self._api_search_rows():
+            tgt_l = row["target"].casefold()
+            cn_l = row["cn"].casefold()
+            wtu_l = row["wtu"].casefold()
+            bnd_l = row["boundary"].casefold()
+            hits: list[tuple[int, str, str]] = []
+            for w in words:
+                if tgt_l == w:
+                    hits.append((0, "target", w))
+                elif tgt_l.startswith(w):
+                    hits.append((1, "target", w))
+                elif cn_l.startswith(w):
+                    hits.append((2, "cn", w))
+                elif w in tgt_l or w in cn_l:
+                    hits.append((3, "target" if w in tgt_l else "cn", w))
+                elif w in wtu_l:
+                    hits.append((4, "scenario", w))
+                elif w in bnd_l:
+                    hits.append((5, "boundary", w))
+            frag_score = 0.0
+            frag_hits: list[str] = []
+            for f in frags:
+                if f in cn_l or f in wtu_l or f in bnd_l:
+                    frag_hits.append(f)
+                    frag_score += frag_idf.get(f, 1.0)
+            if not hits and not frag_hits:
+                continue
+            coverage = len(hits)
+            score = sum(r for r, _, _ in hits)
+            if hits:
+                _, best_type, _t = min(hits, key=lambda x: x[0])
+                terms_hit = [t for _, _, t in hits]
+            else:
+                best_type, terms_hit = "cnfrag", frag_hits
+            frag_score = round(frag_score, 4)
+            ns, _, method = row["target"].partition(".")
+            out_row = {
+                "kind": "api", "name": row["target"], "target": row["target"],
+                "domain": ns, "method": method,
+                "cn": row["cn"], "group": row["group"],
+                "composite": row["composite"],
+                "matched": best_type, "terms_hit": terms_hit,
+            }
+            if frag_hits:
+                out_row["frag_hits"] = frag_hits
+            scored.append(((-coverage, score, -frag_score, row["target"]), out_row))
+        return scored
+
+    def _frag_stats(self) -> tuple[dict[str, int], int]:
+        """frags 的语料文档频次 df 与语料行数（函数 + 门面两段；懒构建一次）。"""
+        cached = getattr(self, "_frag_df_cache", None)
+        if cached is not None:
+            return cached
+        df: dict[str, int] = {}
+        blobs: list[str] = []
+        for name, fn in self._functions.items():
+            if is_internal_name(name) or fn.get("internal"):
+                continue
+            blobs.append(" ".join([
+                str(fn.get("cn") or ""),
+                " ".join(str(w) for w in (fn.get("when_to_use") or [])),
+                str(fn.get("boundary") or ""),
+            ]))
+        for row in self._api_search_rows():
+            blobs.append(" ".join([row["cn"], row["wtu"], row["boundary"]]))
+        for blob in blobs:
+            for f in _cjk_units_from_text(blob):
+                df[f] = df.get(f, 0) + 1
+        self._frag_df_cache: tuple[dict[str, int], int] = (df, len(blobs))
+        return self._frag_df_cache
+
+    def _frag_idf(self) -> dict[str, float]:
+        import math  # noqa: PLC0415 局部使用
+
+        df, n = self._frag_stats()
+        return {f: math.log(1 + n / (1 + c)) for f, c in df.items()}
+
+    def search_suggest(self, query: str, k: int = 3) -> list[str]:
+        """零命中换词建议：挑查询 frags 里语料 df 最低（最 selective）的 k 个。
+
+        「北向资金净买入」→ ``["北向", ...]``——给 CLI 空结果提示与 MCP
+        ``wmshare_search`` 空结果的 ``meta.hint`` 共用，替代静默空成功。
+        """
+
+        _, frags = tokenize_for_search(query)
+        if not frags:
+            return []
+        df, _n = self._frag_stats()
+        candidates = sorted({f for f in frags if df.get(f)},
+                            key=lambda f: (df[f], f))
+        return candidates[:max(1, int(k))]
 
     def functions_by_domain(self) -> dict[str, list[str]]:
         out: dict[str, list[str]] = {}
