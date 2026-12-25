@@ -346,7 +346,7 @@ schema 见 [../src/wmshare/_catalog/schema/domain.schema.json](../src/wmshare/_c
 
 | 同步面 | 校验点 |
 |---|---|
-| 全部公开计数面（README / GUIDE / AI / docs-README / QUICKSTART_EN / API.md / llms* / server.json / SKILL.md） | **正向断言**：`tools/check_counts.py` 逐处比对目录真源（`catalog.stats()` + `FRIENDLY_INDEX` + `api_pack.meta`），不符即 FAIL；未登记名词经 `--verbose` 露头 |
+| 全部公开计数面（README / GUIDE / AI / docs-README / QUICKSTART_EN / API.md / llms* / server.json / SKILL.md / METRIC_ADAPTER / INTERFACE_REVIEW / INDICATORS） | **正向断言**：`tools/check_counts.py` 逐处比对目录真源（`catalog.stats()` + `FRIENDLY_INDEX` + `api_pack.meta`），不符即 FAIL；未登记名词经 `--verbose` 露头。2026-12-25 扩面补入 METRIC_ADAPTER（漏网 2,983）、INTERFACE_REVIEW（273 历史快照，已加时效标注并登记 EXEMPT）、INDICATORS，并把「friendly API」纳入名词表映射到 `standardized` |
 | `README.md` / `docs/API.md` | 底层函数/核心接口/指标代码计数与目录实时值一致（`tests/test_docs.py`） |
 | `docs/{GUIDE,AI,README}.md` / `QUICKSTART_EN.md` / `server.json` | 历史过时计数黑名单（`test_docs_no_stale_counts`）——**仅作补充防线，不得单独依赖** |
 | `src/wmshare/api/__init__.py` docstring | 底层函数计数与目录实时值一致 |

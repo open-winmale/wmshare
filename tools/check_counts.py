@@ -57,6 +57,10 @@ SCAN_FILES = (
     "docs/QUICKSTART_EN.md",
     "docs/API.md",
     "docs/INTERFACE_SPEC.md",
+    "docs/METRIC_ADAPTER.md",
+    "docs/INTERFACE_REVIEW.md",
+    "docs/INDICATORS.md",
+    "docs/AI.md",
     "llms.txt",
     "llms-full.txt",
     "server.json",
@@ -74,6 +78,7 @@ NOUN_TO_KEY = {
     "指标代码": "metric_total",
     "指标码": "metric_total",
     "指标组": "metric_groups",
+    "friendly API": "standardized",
     "精选常用指标代码": "curated",
     "精选指标码": "curated",
 }
@@ -125,6 +130,9 @@ EXEMPT: tuple[tuple[str, str, str], ...] = (
     ("docs/INTERFACE_SPEC.md", "468", "底层函数"),
     ("docs/INTERFACE_SPEC.md", "42", "命名空间"),
     ("docs/INTERFACE_SPEC.md", "36", "数据域"),
+    # docs/INTERFACE_REVIEW.md 的 4.26.0 成文快照：重审结论/批次路线图不随接口
+    # 增长失效，首段已显式标注「数字基线=4.26.0 快照，当前真值以 api_pack.meta 为准」。
+    ("docs/INTERFACE_REVIEW.md", "273", "friendly API"),
 )
 
 # 跨仓口径（不在本仓真源内，无法运行时自证）：技能数、Role 数由 SkillHub 仓

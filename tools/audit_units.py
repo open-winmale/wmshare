@@ -2,7 +2,7 @@
 
 维护者命令（联网）：
     python tools/audit_units.py                       # cross：样本宇宙 + 跨接口一致性（默认）
-    python tools/audit_units.py matrix                # matrix：113 核心接口逐字段单位审计
+    python tools/audit_units.py matrix                # matrix：全部核心接口逐字段单位审计
     python tools/audit_units.py matrix --only equity  # 只跑某域
     python tools/audit_units.py matrix --refresh      # 忽略缓存重取
 
