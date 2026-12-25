@@ -9,6 +9,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.56.1] - 2026-12-25
+
+### Fixed
+
+- **公开面计数再清与门禁扩面**：`docs/METRIC_ADAPTER.md` 两处「2,983 个指标码」→ 3056
+  （该文件在 stale 黑名单扫描面内，但 2,983 从未被收录，属黑名单式防御的又一次漏网）；
+  `tools/audit_units.py` docstring 的「113 核心接口」→「全部核心接口」（过时局部描述）。
+- **`tools/check_counts.py` 扫描面 10 → 13 份文档**：补入 `METRIC_ADAPTER`、
+  `INTERFACE_REVIEW`、`INDICATORS`；名词表补「friendly API」→ standardized（此前该口径
+  完全不被检查）。覆盖面 63 → 76 处。
+- **`docs/INTERFACE_REVIEW.md` 加时效标注**：首段明示「273 friendly API 是 4.26.0 成文
+  快照，当前真值以 `api_pack.meta` 为准」——重审结论与批次路线图本身不随接口增长失效，
+  故保留原文数字并登记门禁 EXEMPT，而非篡改历史结论。
+- **公开面供应商名中性化**：`gen_api_docs._json_safe` 增 `_VENDOR_TOKENS` 词表脱敏
+  （与站点 denylist 对齐），上游运行时 note/boundary 里的具体数据商名在样本层中性化为
+  「数据源」；`segments.snapshot` 样本重拍。上游 script 仓 `ec7a9f4b` 同步中性化 note 源文案。
+
+### Changed
+
+- **商品期权 `underlying` 口径说明补强**（`deriv.option.contracts` / `chain`）：商品期权
+  （DCE/CZCE/SHFE/INE/GFEX）的 `underlying` 是含年月的 `opt_code`（如 `OPA2211.DCE` =
+  豆一 2022 年 11 月），只传品种（`OPA.DCE`）返回空——这是上游按到期月分档的设计。
+  纯文档补强，参数与行为零变化。
+
 ## [4.56.0] - 2026-12-24
 
 - **四域 14 面门面化**（测评批）：`cli.spot.daily/latest/varieties/series`（商品现期表）、
