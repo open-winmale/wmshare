@@ -25,7 +25,7 @@ notes:
   - '美股派生字段缺失：payout_ratio / net_profit 对美股恒 0（上游未回填）。要派息率
     请用 DPS ÷ 对应期 EPS 自行计算'
   - '已知问题：最新年度/中期分红记录的 net_profit/payout_ratio 列可能回填滞后（暂为 0），
-    仅影响 history 明细展示；筛选/快照走 TTM 派息指标（$BONUS_TTM_RATE_LAST）不受影响。
+    仅影响 history 明细展示；筛选/快照走 TTM 股利支付率（$BONUS_TTM_RATE_LAST=分红/归母净利，勿与股息率 $BONUS_RATE_TTM_LAST 混淆）不受影响。
     screen_quality 默认「精品」窗口=股息率>3% 且派息率 30%–70%，出界判 False 属设计'
   - '已知问题：直调 bonus.query_count_window 恒返回 0（上游 count 聚合存在缺陷）；
     需要窗口计数用 dividend.window_stats / dividend.history 自行统计（SDK 已按除权日

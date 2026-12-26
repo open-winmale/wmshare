@@ -147,6 +147,8 @@ metric_groups:
       - {code: '$DPS_TTM_LAST', cn: 最近一年预测每股分红总额, range: [0, 10000]}
       - {code: '$BONUS_TTM', cn: 分红股息TTM, range: [0, 1.0e+13]}
       - {code: '$BONUS_RATE_TTM_LAST', cn: 分红股息率TTM, range: [0, 1]}
+      # R11 消歧：勿与 $BONUS_TTM_RATE_LAST（股利支付率=分红/归母净利）混淆——
+      # 词序反转、分母全异，screener 表达式严禁互换
       - {code: '$BE_RATE', cn: 股息分配比例, range: [0, 10]}
   - id: market_quote
     cn: 行情与风险（K线衍生）

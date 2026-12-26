@@ -512,6 +512,18 @@
       "gap": "2026-12-08 前只有 seal 档（close + 累计量额，无 OHLC）；2026-12-08 起 seal 档带采样 OHLC，最近 5 个交易日缺 OHLC/缺口可回补（quality=exact/repaired）",
       "sdk_behavior": "`min_bars` 返回 seal 档（quality=sampled/sealed）",
       "caller_guidance": "更早档按无 OHLC 处理；当日盘中用 `min1`"
+    },
+    {
+      "face": "沪深港通南向三列",
+      "gap": "`south_money`/`ggt_ss`/`ggt_sz` 2026-11-20 起 25 个交易日冻结 ±0.5% 窄带（北向同期正常波动、hsgt_identity 行不变量仍自洽）——疑上游停披露后转累计/慢变量口径，airflow 定性核查中（BACKLOG 轨道 R3）",
+      "sdk_behavior": "如实透传存储值，缺列 nil 不补 0；boundary 已声明疑点",
+      "caller_guidance": "定性前南向三列不当日度净买入用；北向成交总额口径不受影响"
+    },
+    {
+      "face": "北交所日 K 深史",
+      "gap": "换码标的（2025-09-30 行情切码）：920 新码深史自 2023-12-29 起（挂牌段上游即缺）；旧码序列冻结于 2025-09-30 且 2024+ 存在量纲脏行（上游数据缺陷，BACKLOG 轨道 R4）",
+      "sdk_behavior": "量纲违例行抛 `DataError`（有意设计，`_raw=True` 逃生口）；boundary 已声明三边界",
+      "caller_guidance": "换码票一律用 canonical 新码；新码深史按 2023-12-29 起处理，挂牌段按缺值"
     }
   ],
   "update_calendar": {

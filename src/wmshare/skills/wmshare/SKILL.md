@@ -236,8 +236,17 @@ print(cli.dividend.window_stats("600519", "3y"))   # {'dps': ..., 'total': ..., 
 - **screen_quality 判 False 先看窗口语义**：默认 = 股息率>3% 且派息率 ∈[30%,70%]
   （「精品」定义——茅台 ~80% 派息率出界属设计而非误判）；窗口不合适就显式传阈值。
   分红 `history` 明细里最新记录的 net_profit/payout_ratio 列可能回填滞后为 0，
-  只影响展示、不影响筛选与窗口统计（筛选走 TTM 派息指标）。判读用
+  只影响展示、不影响筛选与窗口统计（筛选走 TTM 股利支付率）。判读用
   `cli.dividend.yield_ttm(sym)` 与 `cli.indicator.get(sym, "$BONUS_TTM_RATE_LAST")`。
+- **近名股息码词序反转、分母全异，严禁互换**（12-26 实踩差点用错）：
+  `$BONUS_RATE_TTM_LAST`=**股息率**（分红/市值，量级 0.03~0.05），
+  `$BONUS_TTM_RATE_LAST`=**股利支付率**（分红/归母净利，量级 0.5~0.9）。
+  词序差异是刻意设计（ID 族 `$ID_BONUS_RATE_TTM_LAST`/`$ID_BONUS_TTM_RATE`
+  同规则成对）；screener 表达式混用即错（股息率门 >0.03，支付率门 >1 才是
+  超百%）。免踩坑入口：`cli.dividend.yield_ttm(sym)` / `cli.dividend.payout_ttm(sym)`。
+  两码 cn 尾缀「(%)」是历史遗留——值都是小数（0.04=4%，全库合同）。
+  另：指标返回 None（如预付账款的 `$ID_ADP`）是**该标的缺列=数据缺失非缺码**，
+  换有数据的标的可取到。
 - **宽度/选股接口的 `idx` 不要传臆造键**：不传 = 服务端自动解析当前市场最新查询索引。
   `idx` 是引擎内部索引快照的 cache_key（形如 `idx_1_5ce52254dd998cc4`，服务端按需生成），
   **不是**指数代码、也不是市场名——`aStock` / `cnall` / `index.cnall` / `index.hs300`

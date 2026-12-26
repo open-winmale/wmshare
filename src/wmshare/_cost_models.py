@@ -131,7 +131,11 @@ _SAMPLE_TIERS: dict[str, tuple[float, int, int, str, str]] = {
     "equity.query_pledge_industry": (331.0, 231, 529, "2026-12-05", "{'limit': 10}"),
     "equity.query_pledge_market": (331.0, 231, 529, "2026-12-05", "{'limit': 10}"),
     "equity.query_pledge_org": (154.0, 107, 246, "2026-12-05", "{'limit': 10}"),
-    "equity.query_pledge_summary": (155.0, 108, 248, "2026-12-05", "{'symbol': '600519', 'limit': 10}"),
+    # R9（2026-12-26 校准）：档位实测样本是无质押空集票（600519 仅 7 笔质押），
+    # 实拍 155~203 EC。有质押记录的票按底层记录量扫描，量级不同（12-26 实测
+    # 20 票批量 ≈5,9xx EC/票量级，受缓存命中/失效浮动）——区间上界放宽到覆盖
+    # 有记录票量级，estimate 为量级参考，实付以 meta.metering 为准。
+    "equity.query_pledge_summary": (155.0, 108, 9500, "2026-12-05", "{'symbol': '600519', 'limit': 10}"),
     "equity.query_related_trade": (155.0, 108, 248, "2026-12-05", "{'symbol': '600519', 'limit': 10}"),
     "equity.query_release": (179.0, 125, 286, "2026-12-05", "{'symbol': '000333', 'limit': 10}"),
     "equity.query_reorg": (327.0, 228, 523, "2026-12-05", "{'symbol': '600519', 'limit': 10}"),

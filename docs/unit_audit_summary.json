@@ -8,7 +8,7 @@
  "definition": {
   "undecided": "未定论 = RAW-NOTED + SAMPLE-NULL + NO-DATA（DECIMAL-RAW 已随量级界闭环机制清零；SCALAR/NIL 为形态判定非缺口）",
   "rationale": "前三类都需要实测分布才能定界或确认换算；NO-DATA 是样本标的下无数据、需扩样本复核。DECLARED-OK/WRONG-DECL/FIX-PERCENT/CONFLICT 均为已判定项，不计入未定论。",
-  "superseded": "此前 LIMITS §6 记「未定论 344（RAW-NOTED 309 + SAMPLE-NULL 35）+ FIX-PERCENT 5」为 2026-12-04 旧快照，口径未定义且数字已随矩阵扩面漂移"
+  "superseded": "此前 LIMITS §6 记「未定论 344（RAW-NOTED 309 + SAMPLE-NULL 35）+ FIX-PERCENT 5」为 2026-12-04 旧快照，口径未定义且数字已随矩阵扩面漂移；2026-12-16 旧分类器快照（260 接口/261 节）：DECIMAL-RAW 210 / RAW-NOTED 394 / NO-DATA 86（含 12-17 已根修误报 FIX-PERCENT 4、CONFLICT 1，仅历史留档，与现行口径禁止混用对比——LIMITS §6 口径对照 2026-12-26 归档）"
  },
  "counts": {
   "CONFLICT": 0,

@@ -144,6 +144,9 @@ functions:
       - "质押风险跟踪：比例趋势与大股东平仓风险观察"
       - "个股尽调的治理风险项（高质押预警）"
     boundary: "质押比例=小数（0~1）；上游周频更新，时点以行内 trade_date 为准；无质押记录的公司返回空。"
+  # R9（2026-12-26 校准）：成本与该票质押记录量成正比——空/微质押样本票
+  # ≈1xx EC/次，高质押记录票可达数千 EC（estimate 为量级参考，实付以
+  # meta.metering 为准）
     layer: L0
     normalize_with: equity.fmt_pledge_summary
     # 量级界（2026-12-17 审计 2c）：质押股数 ≤ 总股本（界 1e12 同 fund.valuation
