@@ -168,10 +168,14 @@ def test_caliber_metric_code_references_exist():
             tree_codes.add(str(row["tree_code"]))
     bare_metric_codes = {code.lstrip("$") for code in codes}
     # 财务/金融惯用缩写不是字段码；公式中的字段码必须能落到 metrics/tree_code。
+    # 2026-12-26 增补：数据源机构名/序列 id（FRED 及其序列 DGS10、HKMA 及其曲线族
+    # EFBN）与股票代码（AAPL 等）同属惯用缩写——它们出现在口径注记里是溯源信息，
+    # 不是指标码（9f5f1efa 把 US RF 溯源写进 $RF/$WACC note 后此存量红暴露）。
     concept_tokens = {
         "TTM", "YOY", "QOQ", "PE", "PB", "PS", "PEG", "ROE", "ROA", "ROIC",
         "EPS", "DPS", "WACC", "CAPM", "FCFF", "FCFE", "DCF", "EV", "EBITDA",
         "CCC", "NP", "NPTS", "TR", "FCF", "ROI_N",
+        "FRED", "DGS10", "HKMA", "EFBN", "AAPL",
     }
     missing: set[tuple[str, str]] = set()
     for group in doc.get("metric_groups") or []:

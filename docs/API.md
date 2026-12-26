@@ -2422,7 +2422,7 @@ TTM 聚合（最近四个季度滚动求和）与单期披露值（单位 元（
 | `$OP_TR_AREA_FOREIGN_MARGIN_LAST` | 国外毛利率 | 范围 -1…1 |
 
 #### 指标组 估值参数（WACC/CAPM 链）（valuation_params）
-CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WACC_KD×(1-$WACC_TAX)（2026-12-17 平台重写后口径）。CN 侧 $RF 走中债 10Y 动态、$ERP=6.5% 常量、$BETA=1.0 市场中性（逐票回归挂账）；HK $RF 占位 0.035；US $RF 已接 FRED DGS10（script 94927cd3，2026-12-26 prod 实测 $RF/$RM/$RSE/$WACC 400——热载后辅助函数未定义，修复挂 script）（单位 小数（0.082 = 8.2%）；金额码为亿元）
+CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WACC_KD×(1-$WACC_TAX)（2026-12-17 平台重写后口径）。CN 侧 $RF 走中债 10Y 动态、$ERP=6.5% 常量、$BETA=1.0 市场中性（逐票回归挂账）；HK $RF 占位 0.035；US $RF 已接 FRED DGS10 动态（2026-12-26 S-0 修复后 live 实测 0.0502，逐日随 DGS10 漂移）（单位 小数（0.082 = 8.2%）；金额码为亿元）
 
 | 指标代码 | 中文名 | 量级守护 |
 |---|---|---|
