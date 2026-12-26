@@ -528,7 +528,7 @@
   ],
   "update_calendar": {
     "source_missing": false,
-    "anchor": "STATS_CHECKS@10c0cfa89012",
+    "anchor": "STATS_CHECKS@1ad3392c9506",
     "datasets": [
       {
         "group": "两融",
@@ -669,6 +669,16 @@
         "stale_days": 90,
         "warn_days": null,
         "priority": "P1"
+      },
+      {
+        "group": "员工信息",
+        "label": "港股员工信息",
+        "market": "hk",
+        "collection": "hk_stock_employee",
+        "frequency": "季（港股）",
+        "stale_days": 120,
+        "warn_days": null,
+        "priority": "P2"
       },
       {
         "group": "回购",
@@ -2117,6 +2127,16 @@
         "collection": "cn_holder_trade",
         "frequency": "日",
         "stale_days": 10,
+        "warn_days": null,
+        "priority": "P2"
+      },
+      {
+        "group": "股本变动",
+        "label": "港股股本变动",
+        "market": "hk",
+        "collection": "hk_stock_equity_change",
+        "frequency": "季（港股）",
+        "stale_days": 120,
         "warn_days": null,
         "priority": "P2"
       },
