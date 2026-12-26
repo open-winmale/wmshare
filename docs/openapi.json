@@ -2821,7 +2821,7 @@
       "post": {
         "operationId": "screener_query",
         "summary": "全市场条件选股：一条表达式扫最新索引，返回命中总数与前 N 行。",
-        "description": "``where`` 是 XS 布尔表达式（与/或用 ``&&`` / ``||``、非用 ``!``；成员判断用、``IN($码, [\"600519\"])``，不是 SQL/Python 的 ``in`` 中缀；比率一律小数，、0.03 = 3%），服务端索引引擎一次查完，**不是**逐票 eval、也不需要先、拉全市场再本地过滤。返回统一信封，数据在 ``data`` 内——``data.count`` 是、全市场真实命中数，与 ``limit`` 无关（防把 topN 当全市场）。、默认会将 ``where / order / fields`` 里未带 ``_LAST`` 的指标码归一为、查询索引实际已物化的 ``*_LAST`` 快照码（如 ``$ROE_5Y_MIN`` →、``$ROE_5Y_MIN_LAST``）；仅当该索引确已物化对应 ``_LAST`` 列时才改写，、未物化的码保持原样。传 ``normalize_last=False`` 可关闭此归一。、返回统一信封：``data.count`` 是全市场真实命中数（与 limit 无关，防把 topN、当全市场）、``data.rows`` 为 DataFrame（列=symbol/name+$码原文）。、口径与成本：索引为**日频 EOD**（盘中不刷新）；返回列与 indicator/macro、同一台账换算管线（登记码默认换算到基础单位）。``$IS_ST``/``$IS_SUSPEND``、仅 A 股索引有列，港美请改用其它条件。成本 = 1 次请求，EC 随 where/order、引用列的物化成本变化（实测 70~4.8 万，不计标的数），远低于全市场逐票、eval（≈45.6 万且按标的数放大）。、组合接口（宿主 INDEX_QUERY_SPEC）。SDK 调用：`cli.screener.query(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "``where`` 是 XS 布尔表达式（与/或用 ``&&`` / ``||``、非用 ``!``；成员判断用、``IN($码, [\"600519\"])``，不是 SQL/Python 的 ``in`` 中缀；比率一律小数，、0.03 = 3%），服务端索引引擎一次查完，**不是**逐票 eval、也不需要先、拉全市场再本地过滤。返回统一信封，数据在 ``data`` 内——``data.count`` 是、全市场真实命中数，与 ``limit`` 无关（防把 topN 当全市场）。、默认会将 ``where / order / fields`` 里未带 ``_LAST`` 的指标码归一为、查询索引实际已物化的 ``*_LAST`` 快照码（如 ``$ROE_5Y_MIN`` →、``$ROE_5Y_MIN_LAST``）；仅当该索引确已物化对应 ``_LAST`` 列时才改写，、未物化的码保持原样。传 ``normalize_last=False`` 可关闭此归一。、返回统一信封：``data.count`` 是全市场真实命中数（与 limit 无关，防把 topN、当全市场）、``data.rows`` 为 DataFrame（列=symbol/name+$码原文）。、口径与成本：索引为**日频 EOD**（盘中不刷新）；返回列与 indicator/macro、同一台账换算管线（登记码默认换算到基础单位）。``$IS_ST``/``$IS_SUSPEND``、仅 A 股索引有列，港美请改用其它条件。**目录有码 ≠ 索引已物化**：未物化、码（如 ``$EQUITYPLEDGE_PF_*`` 明细族）会被 SDK 本地拦截（0 EC，code=、``metric_not_materialized``），不会发出\"全扫恒 count=0\"的白花钱请求。、成本 = 1 次请求，EC 随 where/order 引用列的物化成本变化（实测 70~4.8 万，、不计标的数），远低于全市场逐票 eval（≈45.6 万且按标的数放大）。、组合接口（宿主 INDEX_QUERY_SPEC）。SDK 调用：`cli.screener.query(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],
@@ -26615,7 +26615,7 @@
       "post": {
         "operationId": "macro_asof",
         "summary": "宏观指标最新一期值（无数据返回 None；人口类序列勿用）。",
-        "description": "台账登记码已换算到基础单位（如 ``$RE_INVEST`` 亿元→元）。、底层目录函数 `macro.asof`。SDK 调用：`cli.macro.asof(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "台账登记码已换算到基础单位（如 ``$RE_INVEST`` 亿元→元）。、**PROPS 型 store 的码（``$TSF_*``/``$PFSC_*`` 等多字段族）返回 None**：、这类 store 没有单值标量语义（R2 修复前会误读引擎零值投影返 0）——、取字段级数据用 ``cli.indicator.get(sym, \"$TSF_STOCK\")`` 或、``cli.macro.query`` 时序。、底层目录函数 `macro.asof`。SDK 调用：`cli.macro.asof(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "宏观数据"
         ],

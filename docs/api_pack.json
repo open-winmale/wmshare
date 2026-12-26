@@ -24756,7 +24756,7 @@
           "intro": [
             "`where` 是 XS 布尔表达式（与/或用 `&&` / `||`、非用 `!`；成员判断用 `IN($码, [\"600519\"])`，不是 SQL/Python 的 `in` 中缀；比率一律小数， 0.03 = 3%），服务端索引引擎一次查完，**不是**逐票 eval、也不需要先 拉全市场再本地过滤。返回统一信封，数据在 `data` 内——`data.count` 是 全市场真实命中数，与 `limit` 无关（防把 topN 当全市场）。",
             "默认会将 `where / order / fields` 里未带 `_LAST` 的指标码归一为 查询索引实际已物化的 `*_LAST` 快照码（如 `$ROE_5Y_MIN` → `$ROE_5Y_MIN_LAST`）；仅当该索引确已物化对应 `_LAST` 列时才改写， 未物化的码保持原样。传 `normalize_last=False` 可关闭此归一。",
-            "返回统一信封：`data.count` 是全市场真实命中数（与 limit 无关，防把 topN 当全市场）、`data.rows` 为 DataFrame（列=symbol/name+$码原文）。 口径与成本：索引为**日频 EOD**（盘中不刷新）；返回列与 indicator/macro 同一台账换算管线（登记码默认换算到基础单位）。`$IS_ST`/`$IS_SUSPEND` 仅 A 股索引有列，港美请改用其它条件。成本 = 1 次请求，EC 随 where/order 引用列的物化成本变化（实测 70~4.8 万，不计标的数），远低于全市场逐票 eval（≈45.6 万且按标的数放大）。"
+            "返回统一信封：`data.count` 是全市场真实命中数（与 limit 无关，防把 topN 当全市场）、`data.rows` 为 DataFrame（列=symbol/name+$码原文）。 口径与成本：索引为**日频 EOD**（盘中不刷新）；返回列与 indicator/macro 同一台账换算管线（登记码默认换算到基础单位）。`$IS_ST`/`$IS_SUSPEND` 仅 A 股索引有列，港美请改用其它条件。**目录有码 ≠ 索引已物化**：未物化 码（如 `$EQUITYPLEDGE_PF_*` 明细族）会被 SDK 本地拦截（0 EC，code= `metric_not_materialized`），不会发出\"全扫恒 count=0\"的白花钱请求。 成本 = 1 次请求，EC 随 where/order 引用列的物化成本变化（实测 70~4.8 万， 不计标的数），远低于全市场逐票 eval（≈45.6 万且按标的数放大）。"
           ],
           "returns": {
             "kind": "object",
@@ -24805,22 +24805,37 @@
               "limit": 10
             },
             "path": "/v1/analysis/xs/eval",
-            "body": {
-              "symbol": "600519",
-              "xs_lines": [
-                "idx := LatestIndexKey()",
-                "info := INDEX_INFO(idx)",
-                "as_of := STRING(DEFAULT(DEFAULT(info.opts, {}).quote_date, \"\"))",
-                "res := INDEX_QUERY_SPEC(idx, {\"where\": \"$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15\", \"order\": \"$BONUS_RATE_3Y_AVG_LAST\", \"order_desc\": true, \"limit\": 10, \"offset\": 0, \"fields\": [\"$SYMBOL\", \"$NAME\", \"$BONUS_RATE_3Y_AVG_LAST\", \"$ROE_TTM_LAST\"], \"with_total\": true})",
-                "return {\"count\": res.total, \"rows\": res.rows, \"as_of\": as_of}"
-              ],
-              "args": {
-                "print.plain": true
+            "steps": [
+              {
+                "symbol": "600519",
+                "xs_lines": [
+                  "idx := LatestIndexKey()",
+                  "return INDEX_INFO(idx)"
+                ],
+                "args": {
+                  "print.plain": true
+                },
+                "script_files": {},
+                "mode": "call",
+                "market": "cn"
               },
-              "script_files": {},
-              "mode": "call",
-              "market": "cn"
-            }
+              {
+                "symbol": "600519",
+                "xs_lines": [
+                  "idx := LatestIndexKey()",
+                  "info := INDEX_INFO(idx)",
+                  "as_of := STRING(DEFAULT(DEFAULT(info.opts, {}).quote_date, \"\"))",
+                  "res := INDEX_QUERY_SPEC(idx, {\"where\": \"$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15\", \"order\": \"$BONUS_RATE_3Y_AVG_LAST\", \"order_desc\": true, \"limit\": 10, \"offset\": 0, \"fields\": [\"$SYMBOL\", \"$NAME\", \"$BONUS_RATE_3Y_AVG_LAST\", \"$ROE_TTM_LAST\"], \"with_total\": true})",
+                  "return {\"count\": res.total, \"rows\": res.rows, \"as_of\": as_of}"
+                ],
+                "args": {
+                  "print.plain": true
+                },
+                "script_files": {},
+                "mode": "call",
+                "market": "cn"
+              }
+            ]
           },
           "variants": [
             {
@@ -44620,7 +44635,7 @@
             }
           ],
           "intro": [
-            "台账登记码已换算到基础单位（如 `$RE_INVEST` 亿元→元）。"
+            "台账登记码已换算到基础单位（如 `$RE_INVEST` 亿元→元）。 **PROPS 型 store 的码（`$TSF_*`/`$PFSC_*` 等多字段族）返回 None**： 这类 store 没有单值标量语义（R2 修复前会误读引擎零值投影返 0）—— 取字段级数据用 `cli.indicator.get(sym, \"$TSF_STOCK\")` 或 `cli.macro.query` 时序。"
           ],
           "returns": {
             "kind": "text",
