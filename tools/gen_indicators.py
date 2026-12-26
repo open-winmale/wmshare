@@ -608,8 +608,10 @@ def build_pages() -> dict[Path, str]:
         _tax = json.loads(
             (CATALOG_DIR / "generated" / "metric_taxonomy.json").read_text(encoding="utf-8"))
         unit_kinds = {r["code"]: r.get("unit_kind") for r in _tax.get("metrics") or []}
+        scopes = {r["code"]: r.get("scope") for r in _tax.get("metrics") or []}
     except (OSError, ValueError, KeyError):
         unit_kinds = {}
+        scopes = {}
     pages: dict[Path, str] = {}
     by_chapter: dict[str, list[dict]] = {k: [] for k in CHAPTER_TITLES}
     for m in metrics:
@@ -629,13 +631,23 @@ def build_pages() -> dict[Path, str]:
         )
         raw_cn_line = (f"**上游 cn（原样）**：`{esc(m.get('cn') or '')}`\n"
                        if is_xs_fragment(m) else "")
+        # R5（2026-12-26）：index 会话码不可经个股 indicator.get 调用（服务端
+        # undefine 400；SDK 现本地拦截）——逐码页不再给必炸示例，改指指数门面。
+        if scopes.get(code) == "index":
+            fetch_line = (f"取数：**index 会话码**（scope=index），个股 "
+                          f"`indicator.get(\"600519\", \"{code}\")` 不可调用"
+                          "（服务端 undefine，SDK 现本地拦截）——经指数门面消费"
+                          f"（`cli.index.trend` 等），口径看 `cat.metric(\"{code}\")`")
+        else:
+            fetch_line = (f"取数：`cli.indicator.get(\"600519\", \"{code}\")` · "
+                          f"多码 `cli.indicator.metrics(\"600519\", [\"{code}\"])`")
         pages[PAGES_DIR / f"{code.lstrip('$')}.md"] = f"""# `{code}` — {display_cn(m)}
 
 **类型/市场**：{CHAPTER_TITLES[chapter]} · {markets}
 {raw_cn_line}**单位/换算**：{_unit_line(code, overrides, unit_kinds.get(code))}
 **族前缀**：{_family_label(code)}
 {guard_line}{gated}
-取数：`cli.indicator.get("600519", "{code}")` · 多码 `cli.indicator.metrics("600519", ["{code}"])`
+{fetch_line}
 
 检索与批量见 [GUIDE](../GUIDE.md)；全量码表 [INDICATORS.md](../INDICATORS.md)；
 目录核实用 `cat.search("{code}")` / `cat.function("indicator.get")`。

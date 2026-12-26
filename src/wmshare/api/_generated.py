@@ -465,12 +465,15 @@ class BonusNS(_Ns):
             kw["limit"] = limit
         return _out(self._client.call("bonus.query_valid", **kw, _raw=_raw), _raw, surface="bonus.query_valid")
 
-    def snapshot(self, sym: str, _raw: bool = False) -> BonusSnapshotRow | dict[str, Any]:
+    def snapshot(self, sym: str | None = None, _raw: bool = False) -> BonusSnapshotRow | dict[str, Any]:
         """股息快照（比率均为小数：yield_ttm=0.036 即 3.6%）
 
 :returns: MAP · 股息/率快照
         """
-        return _out(self._client.call("bonus.snapshot", sym=sym, _raw=_raw), _raw, surface="bonus.snapshot")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("bonus.snapshot", **kw, _raw=_raw), _raw, surface="bonus.snapshot")
 
     def snapshot_yield_ttm(self, sym: str, _raw: bool = False) -> Any:
         """LTM 股息率
@@ -486,35 +489,50 @@ class BonusNS(_Ns):
         """
         return _out(self._client.call("bonus.snapshot_payout_ttm", sym=sym, _raw=_raw), _raw, surface="bonus.snapshot_payout_ttm")
 
-    def screen_active(self, sym: str, _raw: bool = False) -> Any:
+    def screen_active(self, sym: str | None = None, _raw: bool = False) -> Any:
         """近年有分红"""
-        return _out(self._client.call("bonus.screen_active", sym=sym, _raw=_raw), _raw, surface="bonus.screen_active")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("bonus.screen_active", **kw, _raw=_raw), _raw, surface="bonus.screen_active")
 
-    def screen_has_dividend(self, sym: str, min_yield: Any | None = None, _raw: bool = False) -> Any:
+    def screen_has_dividend(self, sym: str | None = None, min_yield: Any | None = None, _raw: bool = False) -> Any:
         """有分红记录"""
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if min_yield is not None:
             kw["min_yield"] = min_yield
         return _out(self._client.call("bonus.screen_has_dividend", **kw, _raw=_raw), _raw, surface="bonus.screen_has_dividend")
 
-    def screen_high_yield(self, sym: str, min_yield: Any | None = None, _raw: bool = False) -> Any:
+    def screen_high_yield(self, sym: str | None = None, min_yield: Any | None = None, _raw: bool = False) -> Any:
         """高股息"""
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if min_yield is not None:
             kw["min_yield"] = min_yield
         return _out(self._client.call("bonus.screen_high_yield", **kw, _raw=_raw), _raw, surface="bonus.screen_high_yield")
 
-    def screen_ample_payout(self, sym: str, _raw: bool = False) -> Any:
+    def screen_ample_payout(self, sym: str | None = None, _raw: bool = False) -> Any:
         """慷慨派息"""
-        return _out(self._client.call("bonus.screen_ample_payout", sym=sym, _raw=_raw), _raw, surface="bonus.screen_ample_payout")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("bonus.screen_ample_payout", **kw, _raw=_raw), _raw, surface="bonus.screen_ample_payout")
 
-    def screen_danger_payout(self, sym: str, _raw: bool = False) -> Any:
+    def screen_danger_payout(self, sym: str | None = None, _raw: bool = False) -> Any:
         """派息不可持续"""
-        return _out(self._client.call("bonus.screen_danger_payout", sym=sym, _raw=_raw), _raw, surface="bonus.screen_danger_payout")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("bonus.screen_danger_payout", **kw, _raw=_raw), _raw, surface="bonus.screen_danger_payout")
 
-    def screen_quality(self, sym: str, min_yield: Any | None = None, payout_min: Any | None = None, payout_max: Any | None = None, _raw: bool = False) -> Any:
+    def screen_quality(self, sym: str | None = None, min_yield: Any | None = None, payout_min: Any | None = None, payout_max: Any | None = None, _raw: bool = False) -> Any:
         """分红质量优"""
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if min_yield is not None:
             kw["min_yield"] = min_yield
         if payout_min is not None:
@@ -523,25 +541,39 @@ class BonusNS(_Ns):
             kw["payout_max"] = payout_max
         return _out(self._client.call("bonus.screen_quality", **kw, _raw=_raw), _raw, surface="bonus.screen_quality")
 
-    def screen_stable_yield(self, sym: str, _raw: bool = False) -> Any:
+    def screen_stable_yield(self, sym: str | None = None, _raw: bool = False) -> Any:
         """股息稳定"""
-        return _out(self._client.call("bonus.screen_stable_yield", sym=sym, _raw=_raw), _raw, surface="bonus.screen_stable_yield")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("bonus.screen_stable_yield", **kw, _raw=_raw), _raw, surface="bonus.screen_stable_yield")
 
-    def screen_improving_yield(self, sym: str, _raw: bool = False) -> Any:
+    def screen_improving_yield(self, sym: str | None = None, _raw: bool = False) -> Any:
         """股息改善"""
-        return _out(self._client.call("bonus.screen_improving_yield", sym=sym, _raw=_raw), _raw, surface="bonus.screen_improving_yield")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("bonus.screen_improving_yield", **kw, _raw=_raw), _raw, surface="bonus.screen_improving_yield")
 
-    def screen_trend_ok(self, sym: str, _raw: bool = False) -> Any:
+    def screen_trend_ok(self, sym: str | None = None, _raw: bool = False) -> Any:
         """分红趋势健康"""
-        return _out(self._client.call("bonus.screen_trend_ok", sym=sym, _raw=_raw), _raw, surface="bonus.screen_trend_ok")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("bonus.screen_trend_ok", **kw, _raw=_raw), _raw, surface="bonus.screen_trend_ok")
 
-    def screen_declining_yield(self, sym: str, _raw: bool = False) -> Any:
+    def screen_declining_yield(self, sym: str | None = None, _raw: bool = False) -> Any:
         """股息下滑"""
-        return _out(self._client.call("bonus.screen_declining_yield", sym=sym, _raw=_raw), _raw, surface="bonus.screen_declining_yield")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("bonus.screen_declining_yield", **kw, _raw=_raw), _raw, surface="bonus.screen_declining_yield")
 
-    def screen_undervalued_yield(self, sym: str, min_yield: Any | None = None, min_pct: Any | None = None, _raw: bool = False) -> Any:
+    def screen_undervalued_yield(self, sym: str | None = None, min_yield: Any | None = None, min_pct: Any | None = None, _raw: bool = False) -> Any:
         """低估+高股息"""
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if min_yield is not None:
             kw["min_yield"] = min_yield
         if min_pct is not None:
@@ -604,13 +636,21 @@ class BonusNS(_Ns):
         """股息率分桶 where 表达式"""
         return _out(self._client.call("bonus.index_yield_bin_expr", _raw=_raw), _raw, surface="bonus.index_yield_bin_expr")
 
-    def index_field_load(self, idx: Any, fields: list, _raw: bool = False) -> BonusIndex_field_loadRow | dict[str, Any]:
+    def index_field_load(self, idx: Any | None = None, fields: list | None = None, _raw: bool = False) -> BonusIndex_field_loadRow | dict[str, Any]:
         """分红索引字段预加载"""
-        return _out(self._client.call("bonus.index_field_load", idx=idx, fields=fields, _raw=_raw), _raw, surface="bonus.index_field_load")
+        kw: dict[str, Any] = {}
+        if idx is not None:
+            kw["idx"] = idx
+        if fields is not None:
+            kw["fields"] = fields
+        return _out(self._client.call("bonus.index_field_load", **kw, _raw=_raw), _raw, surface="bonus.index_field_load")
 
-    def index_field_load_analysis(self, idx: Any, _raw: bool = False) -> BonusIndex_field_load_analysisRow | dict[str, Any]:
+    def index_field_load_analysis(self, idx: Any | None = None, _raw: bool = False) -> BonusIndex_field_load_analysisRow | dict[str, Any]:
         """分红分析字段预加载"""
-        return _out(self._client.call("bonus.index_field_load_analysis", idx=idx, _raw=_raw), _raw, surface="bonus.index_field_load_analysis")
+        kw: dict[str, Any] = {}
+        if idx is not None:
+            kw["idx"] = idx
+        return _out(self._client.call("bonus.index_field_load_analysis", **kw, _raw=_raw), _raw, surface="bonus.index_field_load_analysis")
 
     def index_fields_basic(self, _raw: bool = False) -> Any:
         """分红基础字段列表"""
@@ -650,20 +690,29 @@ class CalendarNS(_Ns):
     - next 交易日不足 N 个时如实返回（LEN 判断），绝不静默循环补齐
     """
 
-    def days(self, begin: str, end: str, limit: int | None = None, _raw: bool = False) -> Any:
+    def days(self, begin: str | None = None, end: str | None = None, limit: int | None = None, _raw: bool = False) -> Any:
         """交易日历区间"""
-        kw: dict[str, Any] = {"begin": begin, "end": end}
+        kw: dict[str, Any] = {}
+        if begin is not None:
+            kw["begin"] = begin
+        if end is not None:
+            kw["end"] = end
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("calendar.days", **kw, _raw=_raw), _raw, surface="calendar.days")
 
-    def is_open(self, date: str, _raw: bool = False) -> Any:
+    def is_open(self, date: str | None = None, _raw: bool = False) -> Any:
         """是否交易日"""
-        return _out(self._client.call("calendar.is_open", date=date, _raw=_raw), _raw, surface="calendar.is_open")
+        kw: dict[str, Any] = {}
+        if date is not None:
+            kw["date"] = date
+        return _out(self._client.call("calendar.is_open", **kw, _raw=_raw), _raw, surface="calendar.is_open")
 
-    def next(self, date: str, n: int | None = None, _raw: bool = False) -> Any:
+    def next(self, date: str | None = None, n: int | None = None, _raw: bool = False) -> Any:
         """之后 N 个交易日"""
-        kw: dict[str, Any] = {"date": date}
+        kw: dict[str, Any] = {}
+        if date is not None:
+            kw["date"] = date
         if n is not None:
             kw["n"] = n
         return _out(self._client.call("calendar.next", **kw, _raw=_raw), _raw, surface="calendar.next")
@@ -708,37 +757,50 @@ class CbondNS(_Ns):
         """
         return _out(self._client.call("cbond.latest_quotes", _raw=_raw), _raw, surface="cbond.latest_quotes")
 
-    def of_stock(self, stk: Any, _raw: bool = False) -> Any:
+    def of_stock(self, stk: Any | None = None, _raw: bool = False) -> Any:
         """正股关联转债
 
 :returns: ARR · 该公司全部转债快照行（含已到期历史债，按 outstanding 过滤；键位同 cbond.latest_quotes）
         """
-        return _out(self._client.call("cbond.of_stock", stk=stk, _raw=_raw), _raw, surface="cbond.of_stock")
+        kw: dict[str, Any] = {}
+        if stk is not None:
+            kw["stk"] = stk
+        return _out(self._client.call("cbond.of_stock", **kw, _raw=_raw), _raw, surface="cbond.of_stock")
 
     def event_list(self, _raw: bool = False) -> Any:
         """转债条款事件列表"""
         return _out(self._client.call("cbond.event_list", _raw=_raw), _raw, surface="cbond.event_list")
 
-    def event_rows_of(self, sym: Any, _raw: bool = False) -> Any:
+    def event_rows_of(self, sym: Any | None = None, _raw: bool = False) -> Any:
         """单标的条款事件"""
-        return _out(self._client.call("cbond.event_rows_of", sym=sym, _raw=_raw), _raw, surface="cbond.event_rows_of")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("cbond.event_rows_of", **kw, _raw=_raw), _raw, surface="cbond.event_rows_of")
 
-    def query(self, sym: Any, limit: Any | None = None, _raw: bool = False) -> Any:
+    def query(self, sym: Any | None = None, limit: Any | None = None, _raw: bool = False) -> Any:
         """按标的查条款事件
 
 :returns: ARR · 条款事件行（fmt_event 规范化投影；键位以 cbond.fmt_event 显式字面量为准，2026-12-01 溯源）
         """
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("cbond.query", **kw, _raw=_raw), _raw, surface="cbond.query")
 
-    def call_hits(self, code: Any, trig: Any, _raw: bool = False) -> Any:
+    def call_hits(self, code: Any | None = None, trig: Any | None = None, _raw: bool = False) -> Any:
         """强赎触发计数
 
 :returns: int · 近 30 个交易日正股收盘 ≥ 触发价的天数
         """
-        return _out(self._client.call("cbond.call_hits", code=code, trig=trig, _raw=_raw), _raw, surface="cbond.call_hits")
+        kw: dict[str, Any] = {}
+        if code is not None:
+            kw["code"] = code
+        if trig is not None:
+            kw["trig"] = trig
+        return _out(self._client.call("cbond.call_hits", **kw, _raw=_raw), _raw, surface="cbond.call_hits")
 
     def price_steps(self, code: str, limit: int = 60, _raw: bool = False) -> Any:
         """单债转股价全历史台阶
@@ -753,38 +815,55 @@ class CbondNS(_Ns):
             kw["limit"] = limit
         return _out(self._client.call("cbond.price_steps", **kw, _raw=_raw), _raw, surface="cbond.price_steps")
 
-    def kline_window(self, code: Any, n: Any, _raw: bool = False) -> Any:
+    def kline_window(self, code: Any | None = None, n: Any | None = None, _raw: bool = False) -> Any:
         """转债日K窗口"""
-        return _out(self._client.call("cbond.kline_window", code=code, n=n, _raw=_raw), _raw, surface="cbond.kline_window")
+        kw: dict[str, Any] = {}
+        if code is not None:
+            kw["code"] = code
+        if n is not None:
+            kw["n"] = n
+        return _out(self._client.call("cbond.kline_window", **kw, _raw=_raw), _raw, surface="cbond.kline_window")
 
-    def min1_live(self, code: Any, _raw: bool = False) -> Any:
+    def min1_live(self, code: Any | None = None, _raw: bool = False) -> Any:
         """转债盘中1分钟"""
-        return _out(self._client.call("cbond.min1_live", code=code, _raw=_raw), _raw, surface="cbond.min1_live")
+        kw: dict[str, Any] = {}
+        if code is not None:
+            kw["code"] = code
+        return _out(self._client.call("cbond.min1_live", **kw, _raw=_raw), _raw, surface="cbond.min1_live")
 
-    def min1_meta(self, code: Any, _raw: bool = False) -> CbondMin1_metaRow | dict[str, Any]:
+    def min1_meta(self, code: Any | None = None, _raw: bool = False) -> CbondMin1_metaRow | dict[str, Any]:
         """转债盘中元信息
 
 :returns: MAP · 盘中元信息（分时缓存未就绪/未开盘返回 nil）
         """
-        return _out(self._client.call("cbond.min1_meta", code=code, _raw=_raw), _raw, surface="cbond.min1_meta")
+        kw: dict[str, Any] = {}
+        if code is not None:
+            kw["code"] = code
+        return _out(self._client.call("cbond.min1_meta", **kw, _raw=_raw), _raw, surface="cbond.min1_meta")
 
     def universe_codes(self, _raw: bool = False) -> Any:
         """转债代码全集"""
         return _out(self._client.call("cbond.universe_codes", _raw=_raw), _raw, surface="cbond.universe_codes")
 
-    def card(self, code: Any, _raw: bool = False) -> CbondCardRow | dict[str, Any]:
+    def card(self, code: Any | None = None, _raw: bool = False) -> CbondCardRow | dict[str, Any]:
         """转债个券详情（一次全量返回九键；退市/停牌债 quote 为空、counts 为 nil，其余按债键照常返回）
 
 :returns: MAP · {quote, terms, counts, region, concepts, projects, share, holders, institution}
         """
-        return _out(self._client.call("cbond.card", code=code, _raw=_raw), _raw, surface="cbond.card")
+        kw: dict[str, Any] = {}
+        if code is not None:
+            kw["code"] = code
+        return _out(self._client.call("cbond.card", **kw, _raw=_raw), _raw, surface="cbond.card")
 
-    def one_quote(self, code: Any, _raw: bool = False) -> CbondOne_quoteRow | dict[str, Any]:
+    def one_quote(self, code: Any | None = None, _raw: bool = False) -> CbondOne_quoteRow | dict[str, Any]:
         """单债最新快照（只 fmt 命中行）
 
 :returns: MAP · 规范化快照行（键位同 cbond.latest_quotes 行；未收录返空对象）
         """
-        return _out(self._client.call("cbond.one_quote", code=code, _raw=_raw), _raw, surface="cbond.one_quote")
+        kw: dict[str, Any] = {}
+        if code is not None:
+            kw["code"] = code
+        return _out(self._client.call("cbond.one_quote", **kw, _raw=_raw), _raw, surface="cbond.one_quote")
 
     def terms(self, code: str, _raw: bool = False) -> CbondTermsRow | dict[str, Any]:
         """转债条款档案（条款原文/评级/担保）
@@ -808,13 +887,27 @@ class CbondNS(_Ns):
         """
         return _out(self._client.call("cbond.counts", code=code, _raw=_raw), _raw, surface="cbond.counts")
 
-    def count_hits(self, code: Any, trig: Any, window: Any, _raw: bool = False) -> Any:
+    def count_hits(self, code: Any | None = None, trig: Any | None = None, window: Any | None = None, _raw: bool = False) -> Any:
         """正股收盘≥触发价天数（按交易日窗）"""
-        return _out(self._client.call("cbond.count_hits", code=code, trig=trig, window=window, _raw=_raw), _raw, surface="cbond.count_hits")
+        kw: dict[str, Any] = {}
+        if code is not None:
+            kw["code"] = code
+        if trig is not None:
+            kw["trig"] = trig
+        if window is not None:
+            kw["window"] = window
+        return _out(self._client.call("cbond.count_hits", **kw, _raw=_raw), _raw, surface="cbond.count_hits")
 
-    def count_below(self, code: Any, trig: Any, window: Any, _raw: bool = False) -> Any:
+    def count_below(self, code: Any | None = None, trig: Any | None = None, window: Any | None = None, _raw: bool = False) -> Any:
         """正股收盘<触发价天数（下修/回售用）"""
-        return _out(self._client.call("cbond.count_below", code=code, trig=trig, window=window, _raw=_raw), _raw, surface="cbond.count_below")
+        kw: dict[str, Any] = {}
+        if code is not None:
+            kw["code"] = code
+        if trig is not None:
+            kw["trig"] = trig
+        if window is not None:
+            kw["window"] = window
+        return _out(self._client.call("cbond.count_below", **kw, _raw=_raw), _raw, surface="cbond.count_below")
 
     def history(self, code: str, n: int = 60, _raw: bool = False) -> Any:
         """转债近 N 日历史（快照+债 K；快照上线前区间自动补齐）
@@ -829,12 +922,17 @@ class CbondNS(_Ns):
             kw["n"] = n
         return _out(self._client.call("cbond.history", **kw, _raw=_raw), _raw, surface="cbond.history")
 
-    def notices(self, code: Any, limit: Any, _raw: bool = False) -> Any:
+    def notices(self, code: Any | None = None, limit: Any | None = None, _raw: bool = False) -> Any:
         """正股近 5 年转债相关公告（上限 200）
 
 :returns: ARR · 公告行（notice.fmt_maps 同合同，按转债关键词过滤）
         """
-        return _out(self._client.call("cbond.notices", code=code, limit=limit, _raw=_raw), _raw, surface="cbond.notices")
+        kw: dict[str, Any] = {}
+        if code is not None:
+            kw["code"] = code
+        if limit is not None:
+            kw["limit"] = limit
+        return _out(self._client.call("cbond.notices", **kw, _raw=_raw), _raw, surface="cbond.notices")
 
     def market(self, _raw: bool = False) -> CbondMarketRow | dict[str, Any]:
         """转债市场截面（价格/溢价中位数与折价只数）
@@ -843,9 +941,12 @@ class CbondNS(_Ns):
         """
         return _out(self._client.call("cbond.market", _raw=_raw), _raw, surface="cbond.market")
 
-    def concepts_of(self, stk: Any, _raw: bool = False) -> Any:
+    def concepts_of(self, stk: Any | None = None, _raw: bool = False) -> Any:
         """正股概念标签（精确题材匹配前 12）"""
-        return _out(self._client.call("cbond.concepts_of", stk=stk, _raw=_raw), _raw, surface="cbond.concepts_of")
+        kw: dict[str, Any] = {}
+        if stk is not None:
+            kw["stk"] = stk
+        return _out(self._client.call("cbond.concepts_of", **kw, _raw=_raw), _raw, surface="cbond.concepts_of")
 
     def holders(self, code: str, _raw: bool = False) -> CbondHoldersRow | dict[str, Any]:
         """十大持有人最新报告
@@ -856,20 +957,29 @@ class CbondNS(_Ns):
         """
         return _out(self._client.call("cbond.holders", code=code, _raw=_raw), _raw, surface="cbond.holders")
 
-    def holders_list(self, code: Any, _raw: bool = False) -> Any:
+    def holders_list(self, code: Any | None = None, _raw: bool = False) -> Any:
         """十大持有人报告序列"""
-        return _out(self._client.call("cbond.holders_list", code=code, _raw=_raw), _raw, surface="cbond.holders_list")
+        kw: dict[str, Any] = {}
+        if code is not None:
+            kw["code"] = code
+        return _out(self._client.call("cbond.holders_list", **kw, _raw=_raw), _raw, surface="cbond.holders_list")
 
-    def institution(self, code: Any, _raw: bool = False) -> CbondInstitutionRow | dict[str, Any]:
+    def institution(self, code: Any | None = None, _raw: bool = False) -> CbondInstitutionRow | dict[str, Any]:
         """机构持仓（基金数与持仓市值下限）
 
 :returns: MAP · 基金持仓聚合（季报只披露前五名债，聚合值为下限；无数据返回空对象）
         """
-        return _out(self._client.call("cbond.institution", code=code, _raw=_raw), _raw, surface="cbond.institution")
+        kw: dict[str, Any] = {}
+        if code is not None:
+            kw["code"] = code
+        return _out(self._client.call("cbond.institution", **kw, _raw=_raw), _raw, surface="cbond.institution")
 
-    def fund_hold_of(self, code: Any, _raw: bool = False) -> Any:
+    def fund_hold_of(self, code: Any | None = None, _raw: bool = False) -> Any:
         """机构持仓聚合（底层读取）"""
-        return _out(self._client.call("cbond.fund_hold_of", code=code, _raw=_raw), _raw, surface="cbond.fund_hold_of")
+        kw: dict[str, Any] = {}
+        if code is not None:
+            kw["code"] = code
+        return _out(self._client.call("cbond.fund_hold_of", **kw, _raw=_raw), _raw, surface="cbond.fund_hold_of")
 
     def latest_share(self, code: str, _raw: bool = False) -> CbondLatest_shareRow | dict[str, Any]:
         """最新转股结果（剩余规模与已转股比例）
@@ -880,20 +990,29 @@ class CbondNS(_Ns):
         """
         return _out(self._client.call("cbond.latest_share", code=code, _raw=_raw), _raw, surface="cbond.latest_share")
 
-    def share_list(self, code: Any, _raw: bool = False) -> Any:
+    def share_list(self, code: Any | None = None, _raw: bool = False) -> Any:
         """转股结果公告序列（约 24 份覆盖 6 年）"""
-        return _out(self._client.call("cbond.share_list", code=code, _raw=_raw), _raw, surface="cbond.share_list")
+        kw: dict[str, Any] = {}
+        if code is not None:
+            kw["code"] = code
+        return _out(self._client.call("cbond.share_list", **kw, _raw=_raw), _raw, surface="cbond.share_list")
 
-    def projects(self, code: Any, _raw: bool = False) -> CbondProjectsRow | dict[str, Any]:
+    def projects(self, code: Any | None = None, _raw: bool = False) -> CbondProjectsRow | dict[str, Any]:
         """转债募集资金投向
 
 :returns: MAP · 募投项目与用途说明（募投 DAG 未跑/未收录该债返空对象）
         """
-        return _out(self._client.call("cbond.projects", code=code, _raw=_raw), _raw, surface="cbond.projects")
+        kw: dict[str, Any] = {}
+        if code is not None:
+            kw["code"] = code
+        return _out(self._client.call("cbond.projects", **kw, _raw=_raw), _raw, surface="cbond.projects")
 
-    def project_of(self, code: Any, _raw: bool = False) -> Any:
+    def project_of(self, code: Any | None = None, _raw: bool = False) -> Any:
         """募集资金投向档案（底层读取）"""
-        return _out(self._client.call("cbond.project_of", code=code, _raw=_raw), _raw, surface="cbond.project_of")
+        kw: dict[str, Any] = {}
+        if code is not None:
+            kw["code"] = code
+        return _out(self._client.call("cbond.project_of", **kw, _raw=_raw), _raw, surface="cbond.project_of")
 
 class EquityNS(_Ns):
     """股东与股本（corp.equity）。
@@ -906,9 +1025,12 @@ class EquityNS(_Ns):
     - query_exec_change_at / query_capital_change_at 按报告期取数（annual 如 2024、 sampling 如 Q4）
     """
 
-    def query_holder10(self, sym: str, _raw: bool = False) -> Any:
+    def query_holder10(self, sym: str | None = None, _raw: bool = False) -> Any:
         """最新一期十大流通股东"""
-        return _out(self._client.call("equity.query_holder10", sym=sym, _raw=_raw), _raw, surface="equity.query_holder10")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("equity.query_holder10", **kw, _raw=_raw), _raw, surface="equity.query_holder10")
 
     def query_holder10_history(self, sym: str, limit_periods: int = 8, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
         """十大流通股东多期历史
@@ -927,9 +1049,12 @@ class EquityNS(_Ns):
             kw["end"] = end
         return _out(self._client.call("equity.query_holder10_history", **kw, _raw=_raw), _raw, surface="equity.query_holder10_history")
 
-    def query_holdernum(self, sym: str, _raw: bool = False) -> Any:
+    def query_holdernum(self, sym: str | None = None, _raw: bool = False) -> Any:
         """最新股东户数"""
-        return _out(self._client.call("equity.query_holdernum", sym=sym, _raw=_raw), _raw, surface="equity.query_holdernum")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("equity.query_holdernum", **kw, _raw=_raw), _raw, surface="equity.query_holdernum")
 
     def query_holdernum_history(self, sym: str, limit: int = 40, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
         """股东户数历史序列
@@ -948,9 +1073,11 @@ class EquityNS(_Ns):
             kw["end"] = end
         return _out(self._client.call("equity.query_holdernum_history", **kw, _raw=_raw), _raw, surface="equity.query_holdernum_history")
 
-    def query_pledge_detail(self, sym: str, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
+    def query_pledge_detail(self, sym: str | None = None, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
         """主要股东质押明细"""
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         if begin is not None:
@@ -959,12 +1086,14 @@ class EquityNS(_Ns):
             kw["end"] = end
         return _out(self._client.call("equity.query_pledge_detail", **kw, _raw=_raw), _raw, surface="equity.query_pledge_detail")
 
-    def query_pledge_summary(self, sym: str, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
+    def query_pledge_summary(self, sym: str | None = None, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
         """公司质押比例
 
 :returns: ARR · 公司质押汇总行
         """
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         if begin is not None:
@@ -1000,9 +1129,11 @@ class EquityNS(_Ns):
             kw["limit"] = limit
         return _out(self._client.call("equity.query_pledge_org", **kw, _raw=_raw), _raw, surface="equity.query_pledge_org")
 
-    def query_institution_detail(self, sym: str, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
+    def query_institution_detail(self, sym: str | None = None, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
         """机构持股明细"""
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         if begin is not None:
@@ -1011,9 +1142,11 @@ class EquityNS(_Ns):
             kw["end"] = end
         return _out(self._client.call("equity.query_institution_detail", **kw, _raw=_raw), _raw, surface="equity.query_institution_detail")
 
-    def query_institution_summary(self, sym: str, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
+    def query_institution_summary(self, sym: str | None = None, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
         """机构持仓占比"""
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         if begin is not None:
@@ -1022,12 +1155,14 @@ class EquityNS(_Ns):
             kw["end"] = end
         return _out(self._client.call("equity.query_institution_summary", **kw, _raw=_raw), _raw, surface="equity.query_institution_summary")
 
-    def query_hgt(self, sym: str, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
+    def query_hgt(self, sym: str | None = None, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
         """沪港通持股（互联互通/北向资金持股）
 
 :returns: ARR · 沪港通持股行（含数据日 trade_date）
         """
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         if begin is not None:
@@ -1036,9 +1171,11 @@ class EquityNS(_Ns):
             kw["end"] = end
         return _out(self._client.call("equity.query_hgt", **kw, _raw=_raw), _raw, surface="equity.query_hgt")
 
-    def query_national_team(self, sym: str, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
+    def query_national_team(self, sym: str | None = None, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
         """国家队持股"""
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         if begin is not None:
@@ -1047,9 +1184,11 @@ class EquityNS(_Ns):
             kw["end"] = end
         return _out(self._client.call("equity.query_national_team", **kw, _raw=_raw), _raw, surface="equity.query_national_team")
 
-    def query_release(self, sym: str, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
+    def query_release(self, sym: str | None = None, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
         """限售解禁日程"""
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         if begin is not None:
@@ -1084,12 +1223,14 @@ class EquityNS(_Ns):
             kw["limit"] = limit
         return _out(self._client.call("equity.query_release_holders", **kw, _raw=_raw), _raw, surface="equity.query_release_holders")
 
-    def query_buyback_plan(self, sym: str, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
+    def query_buyback_plan(self, sym: str | None = None, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
         """回购方案全览
 
 :returns: ARR · 回购方案行
         """
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         if begin is not None:
@@ -1098,13 +1239,18 @@ class EquityNS(_Ns):
             kw["end"] = end
         return _out(self._client.call("equity.query_buyback_plan", **kw, _raw=_raw), _raw, surface="equity.query_buyback_plan")
 
-    def query_buyback_detail(self, sym: str, _raw: bool = False) -> EquityQuery_buyback_detailRow | dict[str, Any]:
+    def query_buyback_detail(self, sym: str | None = None, _raw: bool = False) -> EquityQuery_buyback_detailRow | dict[str, Any]:
         """回购执行明细"""
-        return _out(self._client.call("equity.query_buyback_detail", sym=sym, _raw=_raw), _raw, surface="equity.query_buyback_detail")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("equity.query_buyback_detail", **kw, _raw=_raw), _raw, surface="equity.query_buyback_detail")
 
-    def query_reorg(self, sym: str, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
+    def query_reorg(self, sym: str | None = None, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
         """并购重组"""
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         if begin is not None:
@@ -1113,12 +1259,14 @@ class EquityNS(_Ns):
             kw["end"] = end
         return _out(self._client.call("equity.query_reorg", **kw, _raw=_raw), _raw, surface="equity.query_reorg")
 
-    def query_related_trade(self, sym: str, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
+    def query_related_trade(self, sym: str | None = None, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
         """关联交易
 
 :returns: ARR · 关联交易行
         """
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         if begin is not None:
@@ -1127,12 +1275,14 @@ class EquityNS(_Ns):
             kw["end"] = end
         return _out(self._client.call("equity.query_related_trade", **kw, _raw=_raw), _raw, surface="equity.query_related_trade")
 
-    def query_concert(self, sym: str, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
+    def query_concert(self, sym: str | None = None, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
         """一致行动人
 
 :returns: ARR · 一致行动人行
         """
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         if begin is not None:
@@ -1141,12 +1291,14 @@ class EquityNS(_Ns):
             kw["end"] = end
         return _out(self._client.call("equity.query_concert", **kw, _raw=_raw), _raw, surface="equity.query_concert")
 
-    def query_guarantee(self, sym: str, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
+    def query_guarantee(self, sym: str | None = None, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
         """对外担保
 
 :returns: ARR · 担保行
         """
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         if begin is not None:
@@ -1155,12 +1307,14 @@ class EquityNS(_Ns):
             kw["end"] = end
         return _out(self._client.call("equity.query_guarantee", **kw, _raw=_raw), _raw, surface="equity.query_guarantee")
 
-    def query_litigation(self, sym: str, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
+    def query_litigation(self, sym: str | None = None, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
         """诉讼记录
 
 :returns: ARR · 诉讼行
         """
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         if begin is not None:
@@ -1169,12 +1323,14 @@ class EquityNS(_Ns):
             kw["end"] = end
         return _out(self._client.call("equity.query_litigation", **kw, _raw=_raw), _raw, surface="equity.query_litigation")
 
-    def query_violation(self, sym: str, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
+    def query_violation(self, sym: str | None = None, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
         """违规处罚
 
 :returns: ARR · 违规处罚行
         """
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         if begin is not None:
@@ -1183,20 +1339,33 @@ class EquityNS(_Ns):
             kw["end"] = end
         return _out(self._client.call("equity.query_violation", **kw, _raw=_raw), _raw, surface="equity.query_violation")
 
-    def query_executives(self, sym: str, _raw: bool = False) -> Any:
+    def query_executives(self, sym: str | None = None, _raw: bool = False) -> Any:
         """高管名册
 
 :returns: ARR · 高管行
         """
-        return _out(self._client.call("equity.query_executives", sym=sym, _raw=_raw), _raw, surface="equity.query_executives")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("equity.query_executives", **kw, _raw=_raw), _raw, surface="equity.query_executives")
 
-    def query_exec_change(self, sym: str, _raw: bool = False) -> EquityQuery_exec_changeRow | dict[str, Any]:
+    def query_exec_change(self, sym: str | None = None, _raw: bool = False) -> EquityQuery_exec_changeRow | dict[str, Any]:
         """高管增减持最新"""
-        return _out(self._client.call("equity.query_exec_change", sym=sym, _raw=_raw), _raw, surface="equity.query_exec_change")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("equity.query_exec_change", **kw, _raw=_raw), _raw, surface="equity.query_exec_change")
 
-    def query_exec_change_at(self, sym: str, annual: int, sampling: str, _raw: bool = False) -> EquityQuery_exec_change_atRow | dict[str, Any]:
+    def query_exec_change_at(self, sym: str | None = None, annual: int | None = None, sampling: str | None = None, _raw: bool = False) -> EquityQuery_exec_change_atRow | dict[str, Any]:
         """指定报告期增减持"""
-        return _out(self._client.call("equity.query_exec_change_at", sym=sym, annual=annual, sampling=sampling, _raw=_raw), _raw, surface="equity.query_exec_change_at")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        if annual is not None:
+            kw["annual"] = annual
+        if sampling is not None:
+            kw["sampling"] = sampling
+        return _out(self._client.call("equity.query_exec_change_at", **kw, _raw=_raw), _raw, surface="equity.query_exec_change_at")
 
     def query_exec_change_history(self, sym: str, limit: int = 120, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
         """高管逐笔增减持历史
@@ -1317,16 +1486,26 @@ class EquityNS(_Ns):
             kw["year"] = year
         return _out(self._client.call("equity.query_contracts", **kw, _raw=_raw), _raw, surface="equity.query_contracts")
 
-    def query_capital_change(self, sym: str, _raw: bool = False) -> EquityQuery_capital_changeRow | dict[str, Any]:
+    def query_capital_change(self, sym: str | None = None, _raw: bool = False) -> EquityQuery_capital_changeRow | dict[str, Any]:
         """股本结构最新"""
-        return _out(self._client.call("equity.query_capital_change", sym=sym, _raw=_raw), _raw, surface="equity.query_capital_change")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("equity.query_capital_change", **kw, _raw=_raw), _raw, surface="equity.query_capital_change")
 
-    def query_capital_change_at(self, sym: str, annual: int, sampling: str, _raw: bool = False) -> EquityQuery_capital_change_atRow | dict[str, Any]:
+    def query_capital_change_at(self, sym: str | None = None, annual: int | None = None, sampling: str | None = None, _raw: bool = False) -> EquityQuery_capital_change_atRow | dict[str, Any]:
         """指定报告期股本
 
 :returns: MAP · 股本行 + 回显 annual/sampling + end_date
         """
-        return _out(self._client.call("equity.query_capital_change_at", sym=sym, annual=annual, sampling=sampling, _raw=_raw), _raw, surface="equity.query_capital_change_at")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        if annual is not None:
+            kw["annual"] = annual
+        if sampling is not None:
+            kw["sampling"] = sampling
+        return _out(self._client.call("equity.query_capital_change_at", **kw, _raw=_raw), _raw, surface="equity.query_capital_change_at")
 
 class EstimatesNS(_Ns):
     """盈利预测与研报（fund.estimates）。
@@ -1339,23 +1518,29 @@ class EstimatesNS(_Ns):
     - 业绩预告/快报/披露日程见 cli.forecast（disc.events 域，仅 A 股）；预告/快报 ≠ 管理层业绩指引，目录无结构化 guidance 面
     """
 
-    def query_forecast(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
+    def query_forecast(self, sym: str | None = None, limit: int | None = None, _raw: bool = False) -> Any:
         """机构盈利预测"""
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("estimates.query_forecast", **kw, _raw=_raw), _raw, surface="estimates.query_forecast")
 
-    def query_forecast_detail(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
+    def query_forecast_detail(self, sym: str | None = None, limit: int | None = None, _raw: bool = False) -> Any:
         """盈利预测明细"""
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("estimates.query_forecast_detail", **kw, _raw=_raw), _raw, surface="estimates.query_forecast_detail")
 
-    def query_rating(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
+    def query_rating(self, sym: str | None = None, limit: int | None = None, _raw: bool = False) -> Any:
         """评级统计"""
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("estimates.query_rating", **kw, _raw=_raw), _raw, surface="estimates.query_rating")
@@ -1408,9 +1593,12 @@ class FilingsNS(_Ns):
             kw["type_key"] = type_key
         return _out(self._client.call("filings.latest", **kw, _raw=_raw), _raw, surface="filings.latest")
 
-    def type_zh(self, type_key: str, _raw: bool = False) -> Any:
+    def type_zh(self, type_key: str | None = None, _raw: bool = False) -> Any:
         """type_key 转中文"""
-        return _out(self._client.call("filings.type_zh", type_key=type_key, _raw=_raw), _raw, surface="filings.type_zh")
+        kw: dict[str, Any] = {}
+        if type_key is not None:
+            kw["type_key"] = type_key
+        return _out(self._client.call("filings.type_zh", **kw, _raw=_raw), _raw, surface="filings.type_zh")
 
 class FinancingNS(_Ns):
     """融资事件（fund.financing）。
@@ -2262,24 +2450,28 @@ class IndicesNS(_Ns):
         """指数键列表"""
         return _out(self._client.call("indices.keys", _raw=_raw), _raw, surface="indices.keys")
 
-    def members(self, key: str, sort_by: str | None = None, top_n: int | None = None, _raw: bool = False) -> Any:
+    def members(self, key: str | None = None, sort_by: str | None = None, top_n: int | None = None, _raw: bool = False) -> Any:
         """指数成分
 
 :returns: ARR · 成分行（可按 mv/pe/pb/roe/ps 排序取前 N）
         """
-        kw: dict[str, Any] = {"key": key}
+        kw: dict[str, Any] = {}
+        if key is not None:
+            kw["key"] = key
         if sort_by is not None:
             kw["sort_by"] = sort_by
         if top_n is not None:
             kw["top_n"] = top_n
         return _out(self._client.call("indices.members", **kw, _raw=_raw), _raw, surface="indices.members")
 
-    def weights(self, key: str, top_n: int | None = None, _raw: bool = False) -> Any:
+    def weights(self, key: str | None = None, top_n: int | None = None, _raw: bool = False) -> Any:
         """指数权重股
 
 :returns: ARR · 权重行（披露权重降序）
         """
-        kw: dict[str, Any] = {"key": key}
+        kw: dict[str, Any] = {}
+        if key is not None:
+            kw["key"] = key
         if top_n is not None:
             kw["top_n"] = top_n
         return _out(self._client.call("indices.weights", **kw, _raw=_raw), _raw, surface="indices.weights")
@@ -2344,23 +2536,29 @@ class IntlNS(_Ns):
     - 美股 universe 两清单（2026-12 新增）=周更单文档快照直读（退市池 ≈22,717 只 / ETF 现役 ≈4,702 只，行序=symbol 升序上游原生序）；不做 offset 分页（SDK 单次 帽 500，全量游标用 prefix 逐段 A/B/…）；早退扫描+TTL 结果缓存，快照周更下 ≤12h 陈旧无业务风险；list_date 缺失原样空串不伪造；退市票 ticker 可能与 现役池复用（GE/FITB 同现两池），活跃态判定以 usall 为准
     """
 
-    def query_ccass(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
+    def query_ccass(self, sym: str | None = None, limit: int | None = None, _raw: bool = False) -> Any:
         """港股CCASS持仓"""
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("intl.query_ccass", **kw, _raw=_raw), _raw, surface="intl.query_ccass")
 
-    def query_shareholders(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
+    def query_shareholders(self, sym: str | None = None, limit: int | None = None, _raw: bool = False) -> Any:
         """港股主要股东"""
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("intl.query_shareholders", **kw, _raw=_raw), _raw, surface="intl.query_shareholders")
 
-    def query_org_rating(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
+    def query_org_rating(self, sym: str | None = None, limit: int | None = None, _raw: bool = False) -> Any:
         """港股机构评级"""
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("intl.query_org_rating", **kw, _raw=_raw), _raw, surface="intl.query_org_rating")
@@ -2606,12 +2804,15 @@ class IntlNS(_Ns):
             kw["limit"] = limit
         return _out(self._client.call("intl.query_etf_list", **kw, _raw=_raw), _raw, surface="intl.query_etf_list")
 
-    def issue_info(self, sym: str, _raw: bool = False) -> IntlIssue_infoRow | dict[str, Any]:
+    def issue_info(self, sym: str | None = None, _raw: bool = False) -> IntlIssue_infoRow | dict[str, Any]:
         """美股发行信息
 
 :returns: MAP · 发行信息（上游 UPPER 键原样透传；2026-11-30 实拍键位）
         """
-        return _out(self._client.call("intl.issue_info", sym=sym, _raw=_raw), _raw, surface="intl.issue_info")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("intl.issue_info", **kw, _raw=_raw), _raw, surface="intl.issue_info")
 
 class KlineNS(_Ns):
     """行情K线（market.kline）。
@@ -2901,16 +3102,20 @@ class KlineNS(_Ns):
             kw["adj"] = adj
         return _out(self._client.call("kline.query_bars_props_adj", **kw, _raw=_raw), _raw, surface="kline.query_bars_props_adj")
 
-    def query_last_adj(self, sym: str, adj: str | None = None, _raw: bool = False) -> KlineQuery_last_adjRow | dict[str, Any]:
+    def query_last_adj(self, sym: str | None = None, adj: str | None = None, _raw: bool = False) -> KlineQuery_last_adjRow | dict[str, Any]:
         """最新一根 K 线（复权）"""
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if adj is not None:
             kw["adj"] = adj
         return _out(self._client.call("kline.query_last_adj", **kw, _raw=_raw), _raw, surface="kline.query_last_adj")
 
-    def query_valid(self, sym: str, limit: int | None = None, _raw: bool = False) -> Any:
+    def query_valid(self, sym: str | None = None, limit: int | None = None, _raw: bool = False) -> Any:
         """有效 K 线序列（过滤停牌空bar）"""
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         return _out(self._client.call("kline.query_valid", **kw, _raw=_raw), _raw, surface="kline.query_valid")
@@ -2958,116 +3163,188 @@ class KlineNS(_Ns):
             kw["adj"] = adj
         return _out(self._client.call("kline.query_at_anchor_adj", **kw, _raw=_raw), _raw, surface="kline.query_at_anchor_adj")
 
-    def snapshot_close(self, sym: str, _raw: bool = False) -> Any:
+    def snapshot_close(self, sym: str | None = None, _raw: bool = False) -> Any:
         """最新收盘价"""
-        return _out(self._client.call("kline.snapshot_close", sym=sym, _raw=_raw), _raw, surface="kline.snapshot_close")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("kline.snapshot_close", **kw, _raw=_raw), _raw, surface="kline.snapshot_close")
 
-    def snapshot_percent(self, sym: str, _raw: bool = False) -> Any:
+    def snapshot_percent(self, sym: str | None = None, _raw: bool = False) -> Any:
         """最新涨跌幅"""
-        return _out(self._client.call("kline.snapshot_percent", sym=sym, _raw=_raw), _raw, surface="kline.snapshot_percent")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("kline.snapshot_percent", **kw, _raw=_raw), _raw, surface="kline.snapshot_percent")
 
-    def snapshot_chg_20d(self, sym: str, _raw: bool = False) -> Any:
+    def snapshot_chg_20d(self, sym: str | None = None, _raw: bool = False) -> Any:
         """近 20 日涨跌幅"""
-        return _out(self._client.call("kline.snapshot_chg_20d", sym=sym, _raw=_raw), _raw, surface="kline.snapshot_chg_20d")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("kline.snapshot_chg_20d", **kw, _raw=_raw), _raw, surface="kline.snapshot_chg_20d")
 
-    def screen_above_ma60(self, sym: str, _raw: bool = False) -> Any:
+    def screen_above_ma60(self, sym: str | None = None, _raw: bool = False) -> Any:
         """收盘价在 MA60 之上"""
-        return _out(self._client.call("kline.screen_above_ma60", sym=sym, _raw=_raw), _raw, surface="kline.screen_above_ma60")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("kline.screen_above_ma60", **kw, _raw=_raw), _raw, surface="kline.screen_above_ma60")
 
-    def screen_above_ma120(self, sym: str, _raw: bool = False) -> Any:
+    def screen_above_ma120(self, sym: str | None = None, _raw: bool = False) -> Any:
         """收盘价在 MA120 之上"""
-        return _out(self._client.call("kline.screen_above_ma120", sym=sym, _raw=_raw), _raw, surface="kline.screen_above_ma120")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("kline.screen_above_ma120", **kw, _raw=_raw), _raw, surface="kline.screen_above_ma120")
 
-    def screen_breakout_ma20(self, sym: str, _raw: bool = False) -> Any:
+    def screen_breakout_ma20(self, sym: str | None = None, _raw: bool = False) -> Any:
         """突破 MA20"""
-        return _out(self._client.call("kline.screen_breakout_ma20", sym=sym, _raw=_raw), _raw, surface="kline.screen_breakout_ma20")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("kline.screen_breakout_ma20", **kw, _raw=_raw), _raw, surface="kline.screen_breakout_ma20")
 
-    def screen_ma60_up(self, sym: str, _raw: bool = False) -> Any:
+    def screen_ma60_up(self, sym: str | None = None, _raw: bool = False) -> Any:
         """MA60 上行"""
-        return _out(self._client.call("kline.screen_ma60_up", sym=sym, _raw=_raw), _raw, surface="kline.screen_ma60_up")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("kline.screen_ma60_up", **kw, _raw=_raw), _raw, surface="kline.screen_ma60_up")
 
-    def screen_active(self, sym: str, _raw: bool = False) -> Any:
+    def screen_active(self, sym: str | None = None, _raw: bool = False) -> Any:
         """当日有成交"""
-        return _out(self._client.call("kline.screen_active", sym=sym, _raw=_raw), _raw, surface="kline.screen_active")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("kline.screen_active", **kw, _raw=_raw), _raw, surface="kline.screen_active")
 
-    def screen_up_today(self, sym: str, _raw: bool = False) -> Any:
+    def screen_up_today(self, sym: str | None = None, _raw: bool = False) -> Any:
         """今日上涨"""
-        return _out(self._client.call("kline.screen_up_today", sym=sym, _raw=_raw), _raw, surface="kline.screen_up_today")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("kline.screen_up_today", **kw, _raw=_raw), _raw, surface="kline.screen_up_today")
 
-    def screen_down_today(self, sym: str, _raw: bool = False) -> Any:
+    def screen_down_today(self, sym: str | None = None, _raw: bool = False) -> Any:
         """今日下跌"""
-        return _out(self._client.call("kline.screen_down_today", sym=sym, _raw=_raw), _raw, surface="kline.screen_down_today")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("kline.screen_down_today", **kw, _raw=_raw), _raw, surface="kline.screen_down_today")
 
-    def screen_flat_today(self, sym: str, _raw: bool = False) -> Any:
+    def screen_flat_today(self, sym: str | None = None, _raw: bool = False) -> Any:
         """今日平盘"""
-        return _out(self._client.call("kline.screen_flat_today", sym=sym, _raw=_raw), _raw, surface="kline.screen_flat_today")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("kline.screen_flat_today", **kw, _raw=_raw), _raw, surface="kline.screen_flat_today")
 
-    def screen_limit_up(self, sym: str, _raw: bool = False) -> Any:
+    def screen_limit_up(self, sym: str | None = None, _raw: bool = False) -> Any:
         """涨停"""
-        return _out(self._client.call("kline.screen_limit_up", sym=sym, _raw=_raw), _raw, surface="kline.screen_limit_up")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("kline.screen_limit_up", **kw, _raw=_raw), _raw, surface="kline.screen_limit_up")
 
-    def screen_limit_down(self, sym: str, _raw: bool = False) -> Any:
+    def screen_limit_down(self, sym: str | None = None, _raw: bool = False) -> Any:
         """跌停"""
-        return _out(self._client.call("kline.screen_limit_down", sym=sym, _raw=_raw), _raw, surface="kline.screen_limit_down")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("kline.screen_limit_down", **kw, _raw=_raw), _raw, surface="kline.screen_limit_down")
 
-    def screen_pullback_20d(self, sym: str, min_chg: Any | None = None, _raw: bool = False) -> Any:
+    def screen_pullback_20d(self, sym: str | None = None, min_chg: Any | None = None, _raw: bool = False) -> Any:
         """近 20 日回撤可控"""
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if min_chg is not None:
             kw["min_chg"] = min_chg
         return _out(self._client.call("kline.screen_pullback_20d", **kw, _raw=_raw), _raw, surface="kline.screen_pullback_20d")
 
-    def screen_volume_spike(self, sym: str, min_ratio: Any | None = None, _raw: bool = False) -> Any:
+    def screen_volume_spike(self, sym: str | None = None, min_ratio: Any | None = None, _raw: bool = False) -> Any:
         """放量"""
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if min_ratio is not None:
             kw["min_ratio"] = min_ratio
         return _out(self._client.call("kline.screen_volume_spike", **kw, _raw=_raw), _raw, surface="kline.screen_volume_spike")
 
-    def query_index_last_live(self, key: str, _raw: bool = False) -> Any:
+    def query_index_last_live(self, key: str | None = None, _raw: bool = False) -> Any:
         """指数盘中点位"""
-        return _out(self._client.call("kline.query_index_last_live", key=key, _raw=_raw), _raw, surface="kline.query_index_last_live")
+        kw: dict[str, Any] = {}
+        if key is not None:
+            kw["key"] = key
+        return _out(self._client.call("kline.query_index_last_live", **kw, _raw=_raw), _raw, surface="kline.query_index_last_live")
 
-    def query_index_last_live_many(self, keys: list, _raw: bool = False) -> Any:
+    def query_index_last_live_many(self, keys: list | None = None, _raw: bool = False) -> Any:
         """指数盘中点位批量"""
-        return _out(self._client.call("kline.query_index_last_live_many", keys=keys, _raw=_raw), _raw, surface="kline.query_index_last_live_many")
+        kw: dict[str, Any] = {}
+        if keys is not None:
+            kw["keys"] = keys
+        return _out(self._client.call("kline.query_index_last_live_many", **kw, _raw=_raw), _raw, surface="kline.query_index_last_live_many")
 
-    def query_index_min1_live(self, key: str, _raw: bool = False) -> Any:
+    def query_index_min1_live(self, key: str | None = None, _raw: bool = False) -> Any:
         """指数盘中 1 分钟分时"""
-        return _out(self._client.call("kline.query_index_min1_live", key=key, _raw=_raw), _raw, surface="kline.query_index_min1_live")
+        kw: dict[str, Any] = {}
+        if key is not None:
+            kw["key"] = key
+        return _out(self._client.call("kline.query_index_min1_live", **kw, _raw=_raw), _raw, surface="kline.query_index_min1_live")
 
-    def query_index_min1_live_meta(self, key: str, _raw: bool = False) -> KlineQuery_index_min1_live_metaRow | dict[str, Any]:
+    def query_index_min1_live_meta(self, key: str | None = None, _raw: bool = False) -> KlineQuery_index_min1_live_metaRow | dict[str, Any]:
         """指数分时头
 
 :returns: MAP · 指数分时头（盘中缓存未就绪返回 nil）
         """
-        return _out(self._client.call("kline.query_index_min1_live_meta", key=key, _raw=_raw), _raw, surface="kline.query_index_min1_live_meta")
+        kw: dict[str, Any] = {}
+        if key is not None:
+            kw["key"] = key
+        return _out(self._client.call("kline.query_index_min1_live_meta", **kw, _raw=_raw), _raw, surface="kline.query_index_min1_live_meta")
 
-    def index_breadth_bins(self, idx: Any, _raw: bool = False) -> Any:
+    def index_breadth_bins(self, idx: Any | None = None, _raw: bool = False) -> Any:
         """涨跌幅分桶结果
 
 :returns: ARR · 分桶行（按涨跌幅区间升序）
         """
-        return _out(self._client.call("kline.index_breadth_bins", idx=idx, _raw=_raw), _raw, surface="kline.index_breadth_bins")
+        kw: dict[str, Any] = {}
+        if idx is not None:
+            kw["idx"] = idx
+        return _out(self._client.call("kline.index_breadth_bins", **kw, _raw=_raw), _raw, surface="kline.index_breadth_bins")
 
-    def index_breadth_bin_industries(self, idx: Any, _raw: bool = False) -> Any:
+    def index_breadth_bin_industries(self, idx: Any | None = None, _raw: bool = False) -> Any:
         """分桶行业分布
 
 :returns: ARR · 桶×行业行（按桶升序）
         """
-        return _out(self._client.call("kline.index_breadth_bin_industries", idx=idx, _raw=_raw), _raw, surface="kline.index_breadth_bin_industries")
+        kw: dict[str, Any] = {}
+        if idx is not None:
+            kw["idx"] = idx
+        return _out(self._client.call("kline.index_breadth_bin_industries", **kw, _raw=_raw), _raw, surface="kline.index_breadth_bin_industries")
 
-    def index_field_load(self, idx: Any, fields: list, _raw: bool = False) -> KlineIndex_field_loadRow | dict[str, Any]:
+    def index_field_load(self, idx: Any | None = None, fields: list | None = None, _raw: bool = False) -> KlineIndex_field_loadRow | dict[str, Any]:
         """索引字段预加载"""
-        return _out(self._client.call("kline.index_field_load", idx=idx, fields=fields, _raw=_raw), _raw, surface="kline.index_field_load")
+        kw: dict[str, Any] = {}
+        if idx is not None:
+            kw["idx"] = idx
+        if fields is not None:
+            kw["fields"] = fields
+        return _out(self._client.call("kline.index_field_load", **kw, _raw=_raw), _raw, surface="kline.index_field_load")
 
-    def index_field_load_analysis(self, idx: Any, _raw: bool = False) -> KlineIndex_field_load_analysisRow | dict[str, Any]:
+    def index_field_load_analysis(self, idx: Any | None = None, _raw: bool = False) -> KlineIndex_field_load_analysisRow | dict[str, Any]:
         """分析字段预加载"""
-        return _out(self._client.call("kline.index_field_load_analysis", idx=idx, _raw=_raw), _raw, surface="kline.index_field_load_analysis")
+        kw: dict[str, Any] = {}
+        if idx is not None:
+            kw["idx"] = idx
+        return _out(self._client.call("kline.index_field_load_analysis", **kw, _raw=_raw), _raw, surface="kline.index_field_load_analysis")
 
-    def index_field_load_breadth(self, idx: Any, _raw: bool = False) -> KlineIndex_field_load_breadthRow | dict[str, Any]:
+    def index_field_load_breadth(self, idx: Any | None = None, _raw: bool = False) -> KlineIndex_field_load_breadthRow | dict[str, Any]:
         """涨跌全景字段预加载"""
-        return _out(self._client.call("kline.index_field_load_breadth", idx=idx, _raw=_raw), _raw, surface="kline.index_field_load_breadth")
+        kw: dict[str, Any] = {}
+        if idx is not None:
+            kw["idx"] = idx
+        return _out(self._client.call("kline.index_field_load_breadth", **kw, _raw=_raw), _raw, surface="kline.index_field_load_breadth")
 
     def index_fields_basic(self, _raw: bool = False) -> Any:
         """基础字段列表"""
@@ -3318,12 +3595,14 @@ class MarginNS(_Ns):
     - market_summary 偿还列口径：SSE 融资偿还额（fin_repay_amt）为交易所直报； SZSE 交易所汇总与明细均未单列偿还额，取平台汇总/余额差额口径；沪深融券 偿还量（loan_repay_vol）增量段为余量差额口径，历史回补段可为 null
     """
 
-    def query(self, sym: str, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
+    def query(self, sym: str | None = None, limit: int | None = None, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
         """个股融资融券
 
 :returns: ARR · 两融行
         """
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if limit is not None:
             kw["limit"] = limit
         if begin is not None:
@@ -3418,12 +3697,16 @@ class MoneyflowNS(_Ns):
             kw["limit"] = limit
         return _out(self._client.call("moneyflow.query_bars", **kw, _raw=_raw), _raw, surface="moneyflow.query_bars")
 
-    def query_bars_anchor(self, sym: str, limit: int, anchor_date: str | None = None, _raw: bool = False) -> Any:
+    def query_bars_anchor(self, sym: str | None = None, limit: int | None = None, anchor_date: str | None = None, _raw: bool = False) -> Any:
         """锚点前资金流
 
 :returns: ARR · 资金流行（字段与 query_bars 一致）
         """
-        kw: dict[str, Any] = {"sym": sym, "limit": limit}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        if limit is not None:
+            kw["limit"] = limit
         if anchor_date is not None:
             kw["anchor_date"] = anchor_date
         return _out(self._client.call("moneyflow.query_bars_anchor", **kw, _raw=_raw), _raw, surface="moneyflow.query_bars_anchor")
@@ -3682,48 +3965,67 @@ class NoticeNS(_Ns):
             kw["window"] = window
         return _out(self._client.call("notice.signal_evidence_reduction", **kw, _raw=_raw), _raw, surface="notice.signal_evidence_reduction")
 
-    def signal_has(self, sym: str, type_regex: str, window: str | None = None, anchor_date: str | None = None, _raw: bool = False) -> Any:
+    def signal_has(self, sym: str | None = None, type_regex: str | None = None, window: str | None = None, anchor_date: str | None = None, _raw: bool = False) -> Any:
         """窗口内是否匹配类型正则"""
-        kw: dict[str, Any] = {"sym": sym, "type_regex": type_regex}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        if type_regex is not None:
+            kw["type_regex"] = type_regex
         if window is not None:
             kw["window"] = window
         if anchor_date is not None:
             kw["anchor_date"] = anchor_date
         return _out(self._client.call("notice.signal_has", **kw, _raw=_raw), _raw, surface="notice.signal_has")
 
-    def signal_has_category(self, sym: str, category: str, window: str | None = None, _raw: bool = False) -> Any:
+    def signal_has_category(self, sym: str | None = None, category: str | None = None, window: str | None = None, _raw: bool = False) -> Any:
         """窗口内是否有指定类别"""
-        kw: dict[str, Any] = {"sym": sym, "category": category}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        if category is not None:
+            kw["category"] = category
         if window is not None:
             kw["window"] = window
         return _out(self._client.call("notice.signal_has_category", **kw, _raw=_raw), _raw, surface="notice.signal_has_category")
 
-    def signal_no_reduction(self, sym: str, window: str | None = None, _raw: bool = False) -> Any:
+    def signal_no_reduction(self, sym: str | None = None, window: str | None = None, _raw: bool = False) -> Any:
         """窗口内是否无减持"""
-        kw: dict[str, Any] = {"sym": sym}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
         if window is not None:
             kw["window"] = window
         return _out(self._client.call("notice.signal_no_reduction", **kw, _raw=_raw), _raw, surface="notice.signal_no_reduction")
 
-    def signal_evidence(self, sym: str, type_regex: str, window: str | None = None, lim: int | None = None, _raw: bool = False) -> Any:
+    def signal_evidence(self, sym: str | None = None, type_regex: str | None = None, window: str | None = None, lim: int | None = None, _raw: bool = False) -> Any:
         """信号证据（规范化）"""
-        kw: dict[str, Any] = {"sym": sym, "type_regex": type_regex}
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        if type_regex is not None:
+            kw["type_regex"] = type_regex
         if window is not None:
             kw["window"] = window
         if lim is not None:
             kw["lim"] = lim
         return _out(self._client.call("notice.signal_evidence", **kw, _raw=_raw), _raw, surface="notice.signal_evidence")
 
-    def query_symbols_on_date(self, date: str, type_regex: str | None = None, _raw: bool = False) -> Any:
+    def query_symbols_on_date(self, date: str | None = None, type_regex: str | None = None, _raw: bool = False) -> Any:
         """指定日期出现公告的代码列表"""
-        kw: dict[str, Any] = {"date": date}
+        kw: dict[str, Any] = {}
+        if date is not None:
+            kw["date"] = date
         if type_regex is not None:
             kw["type_regex"] = type_regex
         return _out(self._client.call("notice.query_symbols_on_date", **kw, _raw=_raw), _raw, surface="notice.query_symbols_on_date")
 
-    def query_stats_recent(self, window: str, _raw: bool = False) -> NoticeQuery_stats_recentRow | dict[str, Any]:
+    def query_stats_recent(self, window: str | None = None, _raw: bool = False) -> NoticeQuery_stats_recentRow | dict[str, Any]:
         """近期公告类别计数"""
-        return _out(self._client.call("notice.query_stats_recent", window=window, _raw=_raw), _raw, surface="notice.query_stats_recent")
+        kw: dict[str, Any] = {}
+        if window is not None:
+            kw["window"] = window
+        return _out(self._client.call("notice.query_stats_recent", **kw, _raw=_raw), _raw, surface="notice.query_stats_recent")
 
     def type_keys(self, _raw: bool = False) -> Any:
         """公告类目键列表
@@ -3741,31 +4043,49 @@ class NoticeNS(_Ns):
         """
         return _out(self._client.call("notice.type_regex", key=key, _raw=_raw), _raw, surface="notice.type_regex")
 
-    def query_build(self, from_date: str, to_date: str, type_regex: str | None = None, stock_code: str | None = None, _raw: bool = False) -> NoticeQuery_buildRow | dict[str, Any]:
+    def query_build(self, from_date: str | None = None, to_date: str | None = None, type_regex: str | None = None, stock_code: str | None = None, _raw: bool = False) -> NoticeQuery_buildRow | dict[str, Any]:
         """构建公告 Mongo filter"""
-        kw: dict[str, Any] = {"from_date": from_date, "to_date": to_date}
+        kw: dict[str, Any] = {}
+        if from_date is not None:
+            kw["from_date"] = from_date
+        if to_date is not None:
+            kw["to_date"] = to_date
         if type_regex is not None:
             kw["type_regex"] = type_regex
         if stock_code is not None:
             kw["stock_code"] = stock_code
         return _out(self._client.call("notice.query_build", **kw, _raw=_raw), _raw, surface="notice.query_build")
 
-    def query_build_visible(self, from_date: str, to_date: str, type_regex: str | None = None, stock_code: str | None = None, _raw: bool = False) -> Any:
+    def query_build_visible(self, from_date: str | None = None, to_date: str | None = None, type_regex: str | None = None, stock_code: str | None = None, _raw: bool = False) -> Any:
         """构建可见日公告 filter"""
-        kw: dict[str, Any] = {"from_date": from_date, "to_date": to_date}
+        kw: dict[str, Any] = {}
+        if from_date is not None:
+            kw["from_date"] = from_date
+        if to_date is not None:
+            kw["to_date"] = to_date
         if type_regex is not None:
             kw["type_regex"] = type_regex
         if stock_code is not None:
             kw["stock_code"] = stock_code
         return _out(self._client.call("notice.query_build_visible", **kw, _raw=_raw), _raw, surface="notice.query_build_visible")
 
-    def query_date_range(self, from_date: str, to_date: str, _raw: bool = False) -> Any:
+    def query_date_range(self, from_date: str | None = None, to_date: str | None = None, _raw: bool = False) -> Any:
         """日期区间条件"""
-        return _out(self._client.call("notice.query_date_range", from_date=from_date, to_date=to_date, _raw=_raw), _raw, surface="notice.query_date_range")
+        kw: dict[str, Any] = {}
+        if from_date is not None:
+            kw["from_date"] = from_date
+        if to_date is not None:
+            kw["to_date"] = to_date
+        return _out(self._client.call("notice.query_date_range", **kw, _raw=_raw), _raw, surface="notice.query_date_range")
 
-    def query_ts_range(self, from_date: str, to_date: str, _raw: bool = False) -> Any:
+    def query_ts_range(self, from_date: str | None = None, to_date: str | None = None, _raw: bool = False) -> Any:
         """入库时间区间条件"""
-        return _out(self._client.call("notice.query_ts_range", from_date=from_date, to_date=to_date, _raw=_raw), _raw, surface="notice.query_ts_range")
+        kw: dict[str, Any] = {}
+        if from_date is not None:
+            kw["from_date"] = from_date
+        if to_date is not None:
+            kw["to_date"] = to_date
+        return _out(self._client.call("notice.query_ts_range", **kw, _raw=_raw), _raw, surface="notice.query_ts_range")
 
     def read_text(self, sym: str, date: str, url: str | None = None, full: bool | None = None, _raw: bool = False) -> NoticeRead_textRow | dict[str, Any]:
         """公告正文读取（纯读，未就绪不入队）
@@ -4286,12 +4606,15 @@ class StocksNS(_Ns):
             kw["level"] = level
         return _out(self._client.call("stocks.industry_list", **kw, _raw=_raw), _raw, surface="stocks.industry_list")
 
-    def industry_members(self, ind: str, _raw: bool = False) -> Any:
+    def industry_members(self, ind: str | None = None, _raw: bool = False) -> Any:
         """行业成分股
 
 :returns: ARR · 行业成分股行（2026-11-30 实拍键位）
         """
-        return _out(self._client.call("stocks.industry_members", ind=ind, _raw=_raw), _raw, surface="stocks.industry_members")
+        kw: dict[str, Any] = {}
+        if ind is not None:
+            kw["ind"] = ind
+        return _out(self._client.call("stocks.industry_members", **kw, _raw=_raw), _raw, surface="stocks.industry_members")
 
     def limit_prices(self, _raw: bool = False) -> Any:
         """全市场涨跌停价（当日快照）
@@ -4712,9 +5035,12 @@ class WorkoutNS(_Ns):
         """
         return _out(self._client.call("workout.board", _raw=_raw), _raw, surface="workout.board")
 
-    def query(self, sym: str, _raw: bool = False) -> Any:
+    def query(self, sym: str | None = None, _raw: bool = False) -> Any:
         """单票契约套利条款"""
-        return _out(self._client.call("workout.query", sym=sym, _raw=_raw), _raw, surface="workout.query")
+        kw: dict[str, Any] = {}
+        if sym is not None:
+            kw["sym"] = sym
+        return _out(self._client.call("workout.query", **kw, _raw=_raw), _raw, surface="workout.query")
 
 NAMESPACES: dict[str, type[_Ns]] = {
     "bank": BankNS,

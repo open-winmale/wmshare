@@ -651,7 +651,9 @@ def _cost_chain_1(name: str, p: dict[str, Any], out: dict[str, Any], *,
         else:
             out.update(ec_lo=EC_SCREENER_BASE[0], ec_hi=EC_SCREENER_BASE[1],
                        model="screener_base",
-                       note="轻列 70~1,000 EC；重列物化另计（count-only 更低）")
+                       note="轻列 70~1,000 EC；重列物化另计（count-only 更低）；"
+                            "目录有码但索引未物化时 SDK 本地拦截（0 EC），"
+                            "不会发出白扫请求")
     elif name.startswith("backtest.run") or name == "backtest.run":
         begin, end = p.get("begin"), p.get("end")
         if begin and end:

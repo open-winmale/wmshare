@@ -388,13 +388,15 @@ def test_valuation_hist_stats_passthrough_and_validation():
     ser = out["data"]["series"]
     assert list(ser["date"]) == ["2023-10-24", "2026-10-23"]  # unix+8h → ISO 升序
     assert list(ser["value"]) == [2.55, 3.33]
-    assert out["meta"] == {"metric": "pb", "window": "3y"}
+    # R6c：as_of_semantics 显式声明本面 as_of=交易日（与 indicator.get 财报口径互认）
+    assert out["meta"] == {"metric": "pb", "window": "3y", "as_of_semantics": "trade_date"}
 
     with pytest.raises(Exception, match="metric"):
         c.valuation.hist_stats("600900", metric="roe")
     # 5b5f781 起白名单放开 5y/10y（引擎 parseWindow 本无年限封顶）；白名单外仍拦
     out5 = c.valuation.hist_stats("600900", metric="pb", window="5y")
-    assert out5["ok"] is True and out5["meta"] == {"metric": "pb", "window": "5y"}
+    assert out5["ok"] is True and out5["meta"] == {
+        "metric": "pb", "window": "5y", "as_of_semantics": "trade_date"}
     with pytest.raises(Exception, match="window"):
         c.valuation.hist_stats("600900", window="7y")
     out6 = c.valuation.hist_stats("600900", metric="pb", window="6m")  # 半年窗口

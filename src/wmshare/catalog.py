@@ -177,6 +177,9 @@ class Catalog:
         self.domains: dict[str, dict] = {}
         self._functions: dict[str, dict] = {}      # qualified name -> merged entry
         self._fn_domain: dict[str, dict] = {}      # qualified name -> domain doc
+        self._tax_index: dict[str, dict] | None = None   # R6: taxonomy sidecar（惰性）
+        self._units_meta: dict[str, dict] | None = None  # R6: units.yaml 台账（惰性）
+        self._catalog_dir = root
         self.inventory: dict = json.loads(
             (root / "generated" / "inventory.json").read_text(encoding="utf-8"))
         self.metrics: dict = json.loads(
@@ -249,6 +252,10 @@ class Catalog:
             "inventory_example": inv.get("example", ""),
             "returns_shape": shape or inv.get("returns_shape"),
             "min_args": inv.get("min_args"),
+            # R6（2026-12-26）：inventory 真源带上游脚本签名 params（含 type），
+            # 此前合并视图不投影 → cat.function 对 159/391 函数看不到形参合同。
+            # YAML 全量条目自身的 params（若声明）优先，L1 紧凑条目回落 inventory。
+            "params": fn.get("params") or inv.get("params"),
             "sources": inv.get("sources", []),
         }
 
@@ -315,13 +322,87 @@ class Catalog:
                 out[name] = guards
         return dict(sorted(out.items()))
 
+    def _taxonomy_index(self) -> dict[str, dict]:
+        """metric_taxonomy.json sidecar → {code: {scope/topic/period/…}}（惰性，进程内缓存）。
+
+        R6（2026-12-26）：sidecar 随 wheel 分发、全量 3056 码，此前只有
+        indicator_adapter 消费；cat.metric() 现合并其元数据，让 AI/调用方
+        不必翻文件就知道每个码的 scope/期段/单位类别。
+        """
+        if self._tax_index is None:
+            path = self._catalog_dir / "generated" / "metric_taxonomy.json"
+            try:
+                doc = json.loads(path.read_text(encoding="utf-8"))
+                self._tax_index = {m["code"]: m for m in doc.get("metrics") or []}
+            except Exception:  # noqa: BLE001 - sidecar 缺失/损坏降级为无元数据
+                self._tax_index = {}
+        return self._tax_index
+
+    def _units_ledger_meta(self) -> dict[str, dict]:
+        """units.yaml overrides 台账 → {code: {native_unit/base_unit/note}}（惰性）。
+
+        与 units.py 的换算消费不同源重复读取：这里只要**声明**字段供
+        cat.metric() 回显（换算仍走 units.ledger_convert 单一实现）。
+        """
+        if self._units_meta is None:
+            path = self._catalog_dir / "units.yaml"
+            out: dict[str, dict] = {}
+            try:
+                doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+                for code, spec in (doc.get("overrides") or {}).items():
+                    spec = spec or {}
+                    keep = {k: spec[k] for k in ("native_unit", "base_unit", "note")
+                            if spec.get(k)}
+                    if keep:
+                        out[str(code)] = keep
+            except Exception:  # noqa: BLE001 - 台账异常降级为无声明
+                out = {}
+            self._units_meta = out
+        return self._units_meta
+
+    @staticmethod
+    def _anchor_of(tax: dict) -> str | None:
+        """taxonomy period → 机器可读锚点语义（R6c）。
+
+        财报腿（latest_report/ttm/quarterly/annual/multi_year）=值随最近报告期变；
+        snapshot（行情腿）=值随交易日变；daily/weekly/monthly（宏观序列）=采样日。
+        判不出的诚实省略，不硬造。
+        """
+        period = str(tax.get("period") or "")
+        if period == "snapshot":
+            return "trade_date"
+        if period in {"latest_report", "ttm", "quarterly", "annual", "multi_year"}:
+            return "report_period"
+        if period in {"daily", "weekly", "monthly"}:
+            return "sampling_date"
+        return None
+
     def metric(self, code: str) -> dict | None:
-        """按代码取指标（O(1) 索引，不逐项扫描）。精选组条目带 unit/range 声明。"""
+        """按代码取指标（O(1) 索引，不逐项扫描）。
+
+        合并四源：metrics.json 基础（code/cn/markets）+ 精选组 meta
+        （unit/range/note，R6 前唯一来源）+ taxonomy sidecar
+        （scope/topic/period/unit_kind/status/anchor）+ units.yaml 台账
+        （native_unit/base_unit/note）。
+        """
         base = self._metric_by_code.get(code)
         meta = self._metric_meta.get(code)
         if meta and base:
-            return {**base, **meta, "cn": base.get("cn") or meta["cn"]}
-        return meta or base
+            out = {**base, **meta, "cn": base.get("cn") or meta["cn"]}
+        else:
+            out = dict(meta or base or {})
+        tax = self._taxonomy_index().get(code)
+        if tax:
+            for k in ("scope", "topic", "period", "window", "unit_kind", "status"):
+                if tax.get(k) is not None:
+                    out[k] = tax[k]
+            anchor = self._anchor_of(tax)
+            if anchor:
+                out["anchor"] = anchor
+        led = self._units_ledger_meta().get(code)
+        if led:
+            out.update(led)
+        return out or None
 
     def metric_meta(self, code: str) -> dict | None:
         """精选指标的单位/范围声明（unit/range/group），非精选代码返回 None。"""

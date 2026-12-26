@@ -205,3 +205,42 @@ def test_search_empty_and_kind_and_new_columns():
     fns = cat.search("分红", kind="function", limit=3)
     assert fns and all(r["kind"] == "function" for r in fns)
     assert all("matched" in r and "terms_hit" in r for r in fns)
+
+
+def test_function_params_projected_from_inventory():
+    """R6b：inventory 真源的 params 进 cat.function 合并视图（此前丢弃）。"""
+    cat = load()
+    fn = cat.function("equity.query_holder10")
+    assert fn.get("params"), "L1 条目应回落 inventory.params"
+    assert fn["params"][0]["name"] == "sym"
+    # YAML 全量条目自身 params 优先（不被 inventory 覆盖）
+    full = [n for n, f in cat._functions.items() if f.get("params") and n != "equity.query_holder10"]
+    assert full, "存在自带 params 的全量条目"
+
+
+def test_metric_merges_taxonomy_units_and_anchor():
+    """R6a/c：cat.metric 四源合并（基础+精选组+taxonomy sidecar+units 台账）+ 锚点。"""
+    cat = load()
+    g = cat.metric("$GDP")
+    assert g["scope"] == "macro" and g["unit_kind"] == "money"
+    assert g["anchor"] == "report_period"  # quarterly → 财报腿锚
+    c = cat.metric("$CLOSE_LAST")
+    assert c["anchor"] == "trade_date"     # snapshot → 交易日锚
+    roc = cat.metric("$ROC_TTM")
+    assert roc["native_unit"] == "percent" and roc["base_unit"] == "ratio"
+    assert "176%" in (roc.get("note") or "")
+    # 精选组 meta 与 taxonomy 并存；未知码 None 不炸
+    assert cat.metric("$PCT_PE_TTM_10Y_LAST")["unit_kind"] == "percentile"
+    assert cat.metric("$NO_SUCH_CODE_X") is None
+
+
+def test_metric_anchor_semantics_coverage():
+    """R6c 锚点推导覆盖主流 period 值；判不出的诚实省略。"""
+    cat = load()
+    seen = {}
+    for code in ("$CLOSE_LAST", "$GDP", "$ROE_TTM_LAST", "$INDEX_AMOUNT_DAY"):
+        m = cat.metric(code)
+        if m:
+            seen.setdefault(m.get("anchor"), 0)
+            seen[m["anchor"]] += 1
+    assert seen.get("trade_date", 0) >= 1 and seen.get("report_period", 0) >= 1

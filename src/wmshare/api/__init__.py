@@ -2623,9 +2623,11 @@ class ScreenerApi(_Api):
         当全市场）、``data.rows`` 为 DataFrame（列=symbol/name+$码原文）。
         口径与成本：索引为**日频 EOD**（盘中不刷新）；返回列与 indicator/macro
         同一台账换算管线（登记码默认换算到基础单位）。``$IS_ST``/``$IS_SUSPEND``
-        仅 A 股索引有列，港美请改用其它条件。成本 = 1 次请求，EC 随 where/order
-        引用列的物化成本变化（实测 70~4.8 万，不计标的数），远低于全市场逐票
-        eval（≈45.6 万且按标的数放大）。
+        仅 A 股索引有列，港美请改用其它条件。**目录有码 ≠ 索引已物化**：未物化
+        码（如 ``$EQUITYPLEDGE_PF_*`` 明细族）会被 SDK 本地拦截（0 EC，code=
+        ``metric_not_materialized``），不会发出"全扫恒 count=0"的白花钱请求。
+        成本 = 1 次请求，EC 随 where/order 引用列的物化成本变化（实测 70~4.8 万，
+        不计标的数），远低于全市场逐票 eval（≈45.6 万且按标的数放大）。
         """
         text = str(where or "").strip()
         if not text:
@@ -2668,35 +2670,54 @@ class ScreenerApi(_Api):
         extra = [self._metric_code(c, what="fields") for c in (fields or [])]
         self._check_codes(extra)
         idx_key = _check_idx(idx)  # None = 不传/空串，走服务端 LatestIndexKey
-        if normalize_last:
+        # field_exprs 只取一次（300s 缓存）：normalize_last 归一与 R8 物化门卫共用。
+        # R8（2026-12-26）：目录已知 ≠ 选股索引已物化——未物化码会让服务端对
+        # 全市场索引扫描求值出 nil（谓词恒假 → count=0）但仍按扫描计费
+        # （实测 $EQUITYPLEDGE_PF_NUM > 0 一发 45,668 EC）。旧引擎/显式 idx
+        # 取不到 field_exprs 时 fail-open 跳过门卫，不阻断既有用法。
+        all_codes = list(dict.fromkeys(
+            [*codes, *([order_code] if order_code else []), *extra]))
+        candidates = {
+            c: f"{c}_LAST"
+            for c in all_codes
+            if normalize_last and not c.endswith("_LAST")
+            and self._c.catalog.metric(f"{c}_LAST") is not None
+        }
+        index_fields = self._c._query_index_field_exprs(idx_key)
+        if normalize_last and candidates:
             # 只对「指标目录里有 _LAST 同名码」的裸码做候选，再按索引 field_exprs
             # 确认是否已物化；未物化的指标不猜、不改写（保持原始报错/行为）。
-            all_codes = [*codes, *([order_code] if order_code else []), *extra]
-            candidates = {
-                c: f"{c}_LAST"
-                for c in dict.fromkeys(all_codes)
-                if not c.endswith("_LAST")
-                and self._c.catalog.metric(f"{c}_LAST") is not None
+            # 元数据可读时只归一索引确已物化的列；旧引擎/显式 idx 取不到
+            # field_exprs 时退化为目录同名 *_LAST 兜底，避免空等一次预检白跑。
+            mapping = {
+                c: twin for c, twin in candidates.items()
+                if index_fields is None or twin in index_fields
             }
-            if candidates:
-                index_fields = self._c._query_index_field_exprs(idx_key)
-                # 元数据可读时只归一索引确已物化的列；旧引擎/显式 idx 取不到
-                # field_exprs 时退化为目录同名 *_LAST 兜底，避免空等一次预检白跑。
-                mapping = {
-                    c: twin for c, twin in candidates.items()
-                    if index_fields is None or twin in index_fields
-                }
-                if mapping:
-                    text = _METRIC_CODE.sub(
-                        lambda m: mapping.get(m.group(0), m.group(0)), text)
-                    if order_code is not None:
-                        order_code = mapping.get(order_code, order_code)
-                    extra = [mapping.get(c, c) for c in extra]
-                    codes = list(dict.fromkeys(_METRIC_CODE.findall(text)))
-                    self._check_codes(codes)
-                    if order_code is not None:
-                        self._check_codes([order_code])
-                    self._check_codes(extra)
+            if mapping:
+                text = _METRIC_CODE.sub(
+                    lambda m: mapping.get(m.group(0), m.group(0)), text)
+                if order_code is not None:
+                    order_code = mapping.get(order_code, order_code)
+                extra = [mapping.get(c, c) for c in extra]
+                codes = list(dict.fromkeys(_METRIC_CODE.findall(text)))
+                self._check_codes(codes)
+                if order_code is not None:
+                    self._check_codes([order_code])
+                self._check_codes(extra)
+        if index_fields:
+            # 空集合与 None 同样视为「元数据不可读」（旧引擎畸形响应）→ fail-open
+            gate_codes = [c for c in dict.fromkeys(
+                [*codes, *([order_code] if order_code else []), *extra])
+                if c not in {"$SYMBOL", "$NAME"}]
+            missing = [c for c in gate_codes if c not in index_fields]
+            if missing:
+                raise CatalogError(
+                    f"指标 {missing} 在指标目录内但未物化进当前选股索引——发出去"
+                    "会全市场扫描照计费且恒 count=0（0 命中，白花钱）。出路："
+                    "① 逐票 cli.indicator.get(sym, 码)；② 找对应域接口（如公司"
+                    "质押比例用 cli.equity.query_pledge_summary）；③ 确需截面"
+                    "查询请走维护者物化流程",
+                    code="metric_not_materialized")
         projected = extra if extra else ([order_code] if order_code else []) + codes
         labels = list(dict.fromkeys(["$SYMBOL", "$NAME", *projected]))
         key = "LatestIndexKey()" if idx_key is None else f'"{idx_key}"'
@@ -3736,10 +3757,13 @@ class ValuationApi(_Api):
                 rows.append({"date": d, "value": item[1]})
         data = {k: v for k, v in raw.items() if k != "series"}
         data["series"] = _out(rows)
-        # as_of=逐日序列最新点（历史统计窗口的数据截止日；空序列诚实留空）
+        # as_of=逐日序列最新点（历史统计窗口的数据截止日；空序列诚实留空）。
+        # as_of_semantics 显式声明锚点口径（R6c）：本面 as_of=交易日，与
+        # indicator.get 的财报口径（as_of=$DATE_SAS_LAST/period=$SAS_LAST）互认。
         ds = [str(r.get("date") or "") for r in rows if r.get("date")]
         return _envelope(True, data, metric=metric, window=window,
-                         as_of=max(ds) if ds else "")
+                         as_of=max(ds) if ds else "",
+                         as_of_semantics="trade_date")
 
 
     def _daily_fields(self, fields: Any) -> list[str]:
@@ -4085,6 +4109,23 @@ class IndicatorApi(_Api):
     ``cli.futures`` 门面（锚定已内部封装）。
     """
 
+    def _check_stock_session_scope(self, codes: list[str]) -> None:
+        """R5（2026-12-26）：index 会话码在股票会话本地拦截（0 EC）。
+
+        ``scope=index`` 的码（``$INDEX_AMOUNT_*`` 族等）依赖 index(syms) 会话
+        变量，经个股 eval 会话调用服务端必 undefine→400（单个 undefined 变量
+        拖死整包 eval，实测三码齐炸且各计一次往返）；只能经指数门面消费。
+        taxonomy sidecar 随 wheel 分发、可读性有保障；万一缺失则放行走既有
+        服务端报错路径（不新增本地行为差异）。
+        """
+        bad = [c for c in codes
+               if (self._c.catalog.metric(c) or {}).get("scope") == "index"]
+        if bad:
+            raise UsageError(
+                f"{bad} 是指数会话码（scope=index），个股 eval 会话不可调用"
+                "（服务端 undefine 400）：请经指数门面消费（cli.index.trend 等），"
+                "或用 cat.search 换个股口径码", code="scope_index")
+
     def get(self, symbol: str, code: str, fut_symbol: str | None = None,
             *, native: bool = False, with_asof: bool = False) -> Any:
         """取单个指标当前值，如 cli.indicator.get("600519", "$PE_TTM_LAST")。
@@ -4105,6 +4146,7 @@ class IndicatorApi(_Api):
         if meta is None and self._c.catalog.metric(code) is None:
             raise CatalogError(f"未知指标 {code!r}（防编造：code 必须在指标目录内）",
                                code="metric")
+        self._check_stock_session_scope([code])
         if with_asof:
             res = self._eval_metric(
                 f'return {{"value": {code}, "sas": $SAS_LAST, "as_of": $DATE_SAS_LAST}}',
@@ -4143,6 +4185,7 @@ class IndicatorApi(_Api):
         if missing:
             raise CatalogError(f"未知指标 {missing}（防编造：code 必须在指标目录内）",
                                code="metric")
+        self._check_stock_session_scope(codes)
         body = ", ".join(f'"{c}": {c}' for c in codes)
         if with_asof:
             res = self._eval_metric(
@@ -6261,15 +6304,30 @@ class MacroApi(_Api):
             asof = str(series_rows[-1].get("sas") or "")
         # 信封内行表恒为 DataFrame（空/异常序列也给空 DF）
         series = _out(series_rows)
+        # R1（2026-12-26）配套守卫：series 长度 = min(n, 数据覆盖期数)。服务端
+        # 修复前 listbs 曾吃引擎默认根数静默截到 10；现在无论哪层引入截断，
+        # 覆盖不足就在 meta 显式标注（对齐 SKILL「不静默截断」承诺）。
+        periods = res.get("periods")
+        try:
+            truncated = isinstance(periods, int) and periods < int(n)
+        except (TypeError, ValueError):
+            truncated = False
+        meta_kw = ({"truncated": True,
+                    "note": f"数据覆盖仅 {periods} 期（请求 {n} 期）"}
+                   if truncated else {})
         return finalize_surface("macro.query", _envelope(True, {
             "frequency": res.get("frequency"),
-            "periods": res.get("periods"),
-            "latest": latest, "series": series}, as_of=asof))
+            "periods": periods,
+            "latest": latest, "series": series}, as_of=asof, **meta_kw))
 
     def asof(self, code: str) -> Any:
         """宏观指标最新一期值（无数据返回 None；人口类序列勿用）。
 
         台账登记码已换算到基础单位（如 ``$RE_INVEST`` 亿元→元）。
+        **PROPS 型 store 的码（``$TSF_*``/``$PFSC_*`` 等多字段族）返回 None**：
+        这类 store 没有单值标量语义（R2 修复前会误读引擎零值投影返 0）——
+        取字段级数据用 ``cli.indicator.get(sym, "$TSF_STOCK")`` 或
+        ``cli.macro.query`` 时序。
         """
         return ledger_convert(code, self._c.call("macro.asof", code=code))
 

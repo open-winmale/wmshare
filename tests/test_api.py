@@ -569,7 +569,11 @@ def test_screener_query_builds_index_spec(cli):
 
 
 def test_screener_query_legacy_engine_fallback(cli):
-    """旧引擎不认识 with_total（unknown query spec key）→ 自动回退两查+CONOF 模板。"""
+    """旧引擎不认识 with_total（unknown query spec key）→ 自动回退两查+CONOF 模板。
+
+    R8 起 INDEX_INFO 预检先发一次（eval_result 无 field_exprs → 门卫
+    fail-open），故 eval 总次数 = 预检 1 + 单次模板被拒 1 + 回退模板 1。
+    """
     pd = pytest.importorskip("pandas")
 
     class LegacyEngineSession(FakeSession):
@@ -580,7 +584,8 @@ def test_screener_query_legacy_engine_fallback(cli):
         def post(self, url, json=None, data=None, headers=None, timeout=None):
             if url.endswith("/xs/eval"):
                 self.n += 1
-                if self.n == 1:
+                xs = " ".join((json or {}).get("xs_lines") or [])
+                if "with_total" in xs:  # 按内容拒（预检行不含 with_total 不受影响）
                     class R:
                         status_code = 200
                         text = "{}"
@@ -598,7 +603,7 @@ def test_screener_query_legacy_engine_fallback(cli):
     cli.session.eval_result = {"count": 7, "rows": [["600519", "贵州茅台", 0.21]]}
     res = cli.screener.query("$ROE_TTM_LAST > 0.15", limit=5)
     xs = last_xs(cli)
-    assert cli.session.n == 2  # 单次模板被拒 → 回退模板重发一次
+    assert cli.session.n == 3  # 预检 + 单次模板被拒 → 回退模板重发一次
     assert len([ln for ln in xs if "INDEX_QUERY_SPEC" in ln]) == 2
     ids_line = next(ln for ln in xs if '"row_ids"' in ln)
     assert '"with_total"' not in ids_line and '"fields"' not in ids_line
@@ -643,7 +648,7 @@ def test_screener_query_legacy_engine_fallback_http500(cli):
     cli.session.eval_result = {"count": 3, "rows": [["000001", "平安银行", 0.18]]}
     res = cli.screener.query("$ROE_TTM_LAST > 0.15", limit=5)
     xs = last_xs(cli)
-    assert cli.session.n == 4  # single×3(retries=2 全 500) → ServerError 回退 → legacy×1
+    assert cli.session.n == 5  # 预检 1 + single×3(retries=2 全 500) → ServerError 回退 → legacy×1
     assert len([ln for ln in xs if "INDEX_QUERY_SPEC" in ln]) == 2
     assert any("CONOF(rows" in ln for ln in xs)
     assert res["ok"] is True and res["data"]["count"] == 3
@@ -671,18 +676,23 @@ def test_screener_query_fields_and_count_only(cli):
 
 
 class IndexInfoSession(FakeSession):
-    """eval 按脚本返回：INDEX_INFO 预检返回 field_exprs，查询返回 eval_result。"""
+    """eval 按脚本返回：INDEX_INFO 预检返回 field_exprs，查询返回 eval_result。
 
-    def __init__(self, fields):
+    ``info`` 可覆盖 INDEX_INFO 响应体（默认按 fields 构造；传不含
+    field_exprs 键的 MAP 可模拟旧引擎 → 物化门卫 fail-open）。
+    """
+
+    def __init__(self, fields, info=None):
         super().__init__()
         self.fields = list(fields)
+        self.info = info if info is not None else {"field_exprs": list(self.fields)}
 
     def post(self, url, json=None, data=None, headers=None, timeout=None):
         if url.endswith("/xs/eval"):
             self.calls.append({"url": url, "json": json})
             lines = (json or {}).get("xs_lines") or []
             if any(ln.strip().startswith("return INDEX_INFO(idx)") for ln in lines):
-                result = {"field_exprs": list(self.fields)}
+                result = self.info
             else:
                 result = self.eval_result
 
@@ -704,10 +714,15 @@ class IndexInfoSession(FakeSession):
 
 
 def test_screener_query_normalizes_bare_codes_to_materialized_last(cli):
-    """裸指标码默认按 INDEX_INFO.field_exprs 归一到已物化 *_LAST；缓存后不重复预检。"""
+    """裸指标码默认按 INDEX_INFO.field_exprs 归一到已物化 *_LAST；缓存后不重复预检。
+
+    R8（2026-12-26）起 INDEX_INFO 预检无条件发生（物化门卫共用），但 300s
+    缓存语义不变：同 (market, idx) 第二次查询不再预检。
+    """
     pd = pytest.importorskip("pandas")
     session = IndexInfoSession([
         "$ROE_5Y_MIN_LAST", "$ROIC_5Y_MIN_LAST", "$PE_TTM_LAST", "$IS_ST",
+        "$FCF_TTM",
     ])
     cli.session = session
     cli.session.eval_result = {
@@ -747,26 +762,57 @@ def test_screener_query_normalizes_bare_codes_to_materialized_last(cli):
 
 
 def test_screener_query_normalize_last_false_and_unmaterialized(cli):
-    """normalize_last=False 关闭归一；索引未物化 *_LAST 时也不改写并跳过预检外结果。"""
+    """normalize_last=False 关闭归一；索引未物化 *_LAST 时也不改写并跳过预检外结果。
+
+    R8 起预检（INDEX_INFO）无条件发生供物化门卫用，此处仍断言「不改写」：
+    只要原码确在索引里（mock fields 含 $ROE_5Y_MIN），关闭归一后原样放行。
+    """
     pytest.importorskip("pandas")
 
-    # 关闭归一：不预检，原码原样进入查询与返回列。
-    cli.session = IndexInfoSession(["$ROE_5Y_MIN_LAST"])
+    # 关闭归一：原码原样进入查询与返回列（预检仍发生供门卫用，共 2 次 eval）。
+    cli.session = IndexInfoSession(["$ROE_5Y_MIN"])
     cli.session.eval_result = {"count": 1, "rows": [["600519", "贵州茅台", 0.2]]}
     res = cli.screener.query("$ROE_5Y_MIN > 0.15", limit=5, normalize_last=False)
-    assert len([x for x in cli.session.calls if x["url"].endswith("/xs/eval")]) == 1
+    assert len([x for x in cli.session.calls if x["url"].endswith("/xs/eval")]) == 2
     q = next(ln for ln in last_xs(cli) if "INDEX_QUERY_SPEC" in ln)
     assert '"where": "$ROE_5Y_MIN > 0.15"' in q and "$ROE_5Y_MIN_LAST" not in q
     assert list(res["data"]["rows"].columns) == ["symbol", "name", "$ROE_5Y_MIN"]
 
-    # 索引没有物化 $_LAST：预检后保持原码，不伪造映射。
+    # 索引没有物化 $_LAST：预检后保持原码，不伪造映射（原码本身已物化才放行）。
     cli2 = Client(base_url="https://t.example", client_id="i", client_secret="s",
-                  catalog=load(), session=IndexInfoSession(["$IS_ST"]))
+                  catalog=load(), session=IndexInfoSession(["$IS_ST", "$ROE_5Y_MIN"]))
     cli2.session.eval_result = {"count": 1, "rows": [["600519", "贵州茅台", 0.2]]}
     cli2.screener.query("$ROE_5Y_MIN > 0.15", limit=5)
     assert len([x for x in cli2.session.calls if x["url"].endswith("/xs/eval")]) == 2
     q2 = next(ln for ln in last_xs(cli2) if "INDEX_QUERY_SPEC" in ln)
     assert '"where": "$ROE_5Y_MIN > 0.15"' in q2 and "$ROE_5Y_MIN_LAST" not in q2
+
+
+def test_screener_gate_blocks_unmaterialized_code(cli):
+    """R8 物化门卫：目录有码但索引未物化 → 本地 CatalogError（0 EC），不发白扫。
+
+    实锚：$EQUITYPLEDGE_PF_NUM > 0 在生产实测一发 45,668 EC 且 count=0
+    （服务端对未物化列求值恒 nil、谓词恒假但按全市场扫描计费）。
+    """
+    cli.session = IndexInfoSession(["$ROE_TTM_LAST"])
+    cli.session.eval_result = {"count": 0, "rows": []}
+    from wmshare import CatalogError
+    with pytest.raises(CatalogError, match="未物化进当前选股索引") as ei:
+        cli.screener.query("$EQUITYPLEDGE_PF_NUM > 0", limit=5)
+    assert ei.value.code == "metric_not_materialized"
+    # 只有 INDEX_INFO 预检，查询请求（INDEX_QUERY_SPEC）根本没发出去
+    evals = [x for x in cli.session.calls if x["url"].endswith("/xs/eval")]
+    assert len(evals) == 1
+
+
+def test_screener_gate_fail_open_without_field_exprs(cli):
+    """旧引擎 INDEX_INFO 无 field_exprs → 门卫 fail-open，查询照常发出。"""
+    pytest.importorskip("pandas")
+    cli.session = IndexInfoSession([], info={"meta": {}})
+    cli.session.eval_result = {"count": 1, "rows": [["600519", "贵州茅台", 0.2]]}
+    res = cli.screener.query("$ROE_TTM_LAST > 0.15", limit=5)
+    assert len([x for x in cli.session.calls if x["url"].endswith("/xs/eval")]) == 2
+    assert res["data"]["count"] == 1
 
 
 def test_screener_query_validates(cli):
