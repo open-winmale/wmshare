@@ -194,6 +194,39 @@
   min_price_chg/exercise_type；additive，stored 主档全字段 100% 非空）。
 - 未发版（随下一次 MINOR 发版统一出 CHANGELOG）。
 
+### 4.6 门面 DataFrame attrs 时效键 + `empty_reason` 扩档（2026-12-26，MINOR）
+
+- **`attrs` 新增时效三键**（additive，不改行表列）：门面行表（`cli.ns.method`
+  返回的 DataFrame）`.attrs` 现带 `data_as_of`（最新数据日）、`stale_days`
+  （距今天数）、`stale`（bool，超 7 天窗为 True）。判定与 MCP 信封
+  `meta.data_freshness` 同源（`wmshare.contract.freshness_of`，窗口可用
+  `WMSHARE_MCP_STALE_DAYS` 覆盖）；取不到截止日时不写任何键（不冒充判定结论）。
+  影响面：零——`DataFrame.attrs` 不参与比较/序列化/`to_dict`。
+- **`empty_reason` 取值扩档**（additive 取值，`no_data` 保留原义不改名）：
+  现域为 `no_data`（默认）/ `not_applicable`（非支持市场）/ `stale`（有截止日
+  但超窗）/ `fetch_error`（调用层已捕获的上游失败）。
+  **`not_disclosed` / `zero` 两档不在此期输出**——需上游/服务端信号才能准确判定，
+  客户端猜测即伪造归因（FIELD_CONVENTIONS §6.1）。待上游给信号后按本节追加取值。
+- **`BatchResult` 分支补口**：多标的一次调用（`cli.call_batch` 面）此前既不写
+  `empty_reason` 也不写时效键，本期补齐（与单标的行为一致）。
+- 状态：生效（纯增量：新取值 + 新键；合法调用零变化、无需迁移）。
+
+### 4.7 option.bars 单边 begin/end 由静默执行改为受控报错（2026-12-26，MINOR）
+
+- `cli.option.bars(contract, limit, begin, end)`：只给 `begin` 或只给 `end`
+  此前被服务端当**开区间**静默执行（`bkey != "" || ekey != ""` 即 `has_window`，
+  单个条件各自生效），且该分支读 2,000 行（`WINDOW_READ_CAP`）再倒筛，
+  而单次上限是 1,000 行（`MAX_BARS`）——读放大 2 倍。
+- 目录 `deriv.option.yaml` 自 4.5 起即声明「begin 须与 end 成对」，但 SDK 与
+  script 两侧都没实现——属**契约未兑现**。本期两侧同口径补齐：
+  - SDK：`OptionApi.bars` 前置 `UsageError("begin 与 end 需同时提供", code="range")`
+    （零 EC，范式同 `kline.bars`/`moneyflow.bars`）；
+  - script：`sys/option/query.xs` 同步 `INT(...)` 受控报错（范式同
+    `sys/futures/daily.xs:120-122`）。
+- 影响面：仅传单边参数的调用（此前静默拿半个窗口的结果，语义模糊）；迁移：
+  补上另一端参数，或删除该端改用 `limit`。
+- 状态：生效（**行为修正**：仅错误路径，合法调用零变化、无需迁移）。
+
 ## 5. 变更公告模板（写入 CHANGELOG 对应版本段）
 
 ```markdown

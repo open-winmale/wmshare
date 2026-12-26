@@ -336,12 +336,30 @@ def to_output_frame(value: Any) -> Any:
         # 4.27.0：空结果写 empty_reason —— 用户拿到空表无法区分「这只票确实没有」
         # 与「上游/缓存出问题」，只能猜。只在空表时写，不改变列结构与 to_dict，
         # 兼容既有下游（DataFrame.attrs 不参与比较与序列化）。
+        # 2026-12-26 A2/A3：非空表写时效三键（data_as_of/stale_days/stale），
+        # 判定与 MCP 信封同源（wmshare.contract.freshness_of）。
         if value == [] and frame.attrs is not None:
             frame.attrs["empty_reason"] = "no_data"
+        else:
+            from wmshare.contract import annotate_frame_freshness
+            annotate_frame_freshness(frame, value)
         return frame
     if isinstance(value, BatchResult):
-        value.results = {k: (_to_dataframe(v) if isinstance(v, list) else v)
-                         for k, v in value.results.items()}
+        # A2/A3 盲区补口（2026-12-26）：此前 BatchResult 分支只转 DF，既不写
+        # empty_reason 也不写时效——多标的一次调用空表时无从判断原因。
+        from wmshare.contract import annotate_frame_freshness
+        converted: dict[Any, Any] = {}
+        for k, v in value.results.items():
+            if isinstance(v, list):
+                sub = _to_dataframe(v)
+                if v == [] and sub.attrs is not None:
+                    sub.attrs["empty_reason"] = "no_data"
+                else:
+                    annotate_frame_freshness(sub, v)
+                converted[k] = sub
+            else:
+                converted[k] = v
+        value.results = converted
         return value
     return value
 

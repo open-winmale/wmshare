@@ -8,6 +8,19 @@
     <lastBuildDate>Sat, 26 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.59.0 (2026-12-26)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.59.0</link>
+      <guid isPermaLink="false">wmshare:4.59.0</guid>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **门面 DataFrame `.attrs` 时效三键**（A2）：`data_as_of` / `stale_days` / `stale`——此前时效只在 MCP 信封可见，用户拿到停更三月的行情（`O` 最新 bar 停在 2026-03-13）无从判断。判定实现下沉 `wmshare.contract.freshness_of`，与 MCP `meta.data_freshness` 同源（窗口 `WMSHARE_MCP_STALE_DAYS`，默认 7 天）；取不到截止日不写键（不冒充判定结论）。行表截止日取**末行**日期列（升序合同），信封显式键优先——MCP 侧「取首行」语义不变（避免把升序序列首行=最旧点误标 stale，防坑 3）。
+- **`empty_reason` 取值扩档**（A3）：`no_data`（默认，原义不变）/ `not_applicable` / `stale` / `fetch_error` 四档，判定函数 `contract.empty_reason_for`（优先级 fetch_error &gt; not_applicable &gt; stale &gt; no_data）。**`not_disclosed`/`zero` 不输出**——需上游信号，客户端猜即伪造归因（FIELD_CONVENTIONS §6.1）。
+- `BatchResult`（`cli.call_batch` 面）分支补写 `empty_reason` 与时效三键——此前该分支两者皆无。
+
+Changed
+- `cli.option.bars` **单边 `begin`/`end` 从静默执行改为受控报错**（D4②）：此前只给一端被服务端当开区间执行且读 2,000 行倒筛（单次上限 1,000 行，读放大 2 倍）；目录 `deriv.option.yaml` 自 4.5 起即声明「成对」但两侧都没实现，属契约未兑现。现 SDK 前置 `UsageError(code=&quot;range&quot;)`（零 EC）+ script `sys/option/query.xs` 同口径 `INT()` 受控报错。影响面：仅单边调用；迁移：补另一端参数或改用 `limit`。</description>
+    </item>
+    <item>
       <title>wmshare 4.58.0 (2026-12-26)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.58.0</link>
       <guid isPermaLink="false">wmshare:4.58.0</guid>
@@ -253,13 +266,6 @@ Fixed
 - 修正指数分位实际使用 3 年而 `data.window` 返回上游陈旧 5 年回显的矛盾。
 - 修正港股财报金额在目录与文档中被同时描述为“披露原币”和“统一折算人民币”的冲突； 当前明确为平台报告币种，不伪造原币金额或折算日期。
 - 同步重新生成 `llms-full.txt`，补齐本次财报金额基准和指数质量/窗口契约说明， 修复发布工作流中的生成文档漂移门禁。</description>
-    </item>
-    <item>
-      <title>wmshare 4.47.0 (2026-12-18)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.47.0</link>
-      <guid isPermaLink="false">wmshare:4.47.0</guid>
-      <pubDate>Fri, 18 Dec 2026 00:00:00 +0800</pubDate>
-      <description>—</description>
     </item>
   </channel>
 </rss>

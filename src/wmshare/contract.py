@@ -15,6 +15,8 @@
 from __future__ import annotations
 
 import numbers
+import os
+import re
 from dataclasses import dataclass
 from typing import Any, Callable
 
@@ -635,14 +637,169 @@ def dataframe_from_records(result: Any) -> Any:
         f"结果类型 {type(result).__name__} 无法转 DataFrame", code="dataframe")
 
 
+# ---------------------------------------------------------------------------
+# 时效判定（2026-12-26 A2）：MCP 信封与门面 attrs 共用的唯一实现。
+#
+# 下沉缘由：``mcp/core.py`` 的 ``_extract_as_of``/``_provenance`` 是此前唯一
+# 的时效判定实现，门面侧看不到时效（用户拿到停更三月的行情无从判断）。A2 要求
+# 「复用既有语义、不新建第二套 stale 定义」——故把判定下沉本模块，MCP 改为
+# re-export，门面 attrs 走同一函数。判定口径（三态 + 7 天窗）与 MCP 完全一致。
+# ---------------------------------------------------------------------------
+STALE_AFTER_DAYS = 7
+#: 截止日候选键（信封标量键）。**不含裸 ``date``**：升序序列首行是最旧点，
+#: 拿它当截止日会把整条序列误标 stale（AGENTS.md 防坑 3；MCP 守护用例
+#: ``test_data_freshness_ignores_plain_date_column_on_series`` 锁此语义）。
+_AS_OF_KEYS = ("as_of", "asof", "data_as_of", "updated_at", "kline_date", "trading_day")
+#: 门面行表的**最新**日期列（取末行，与上面取首行的信封语义互补）。
+_ROW_DATE_KEYS = ("trade_date", "date")
+_ISO_DATE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})")
+
+
+def stale_after_days() -> int:
+    """时效窗口天数（默认 7；``WMSHARE_MCP_STALE_DAYS`` 可覆盖，与 MCP 同源）。"""
+    raw = os.getenv("WMSHARE_MCP_STALE_DAYS", "").strip()
+    if raw:
+        try:
+            return max(0, int(raw))
+        except ValueError:
+            pass
+    return STALE_AFTER_DAYS
+
+
+def extract_as_of(data: Any, depth: int = 0) -> str:
+    """从结果中取数据截止日（ISO 前缀），取不到返回空串。
+
+    门面/服务端各处命名不一（as_of/asof/updated_at/kline_date/trading_day），
+    统一在此收口。递归下钻 dict 的 data/rows/result 容器与行数组首行，深度限 4
+    防止异常结构造成长递归；命中任一约定键即返回，不猜非日期字段。
+
+    **只认信封显式截止键，不认行表裸日期列**——升序行表首行是最旧点
+    （防坑 3）。行表最新日期走 :func:`extract_row_latest_date`。
+    """
+    if depth > 4:
+        return ""
+    if isinstance(data, dict):
+        for key in _AS_OF_KEYS:
+            value = data.get(key)
+            if isinstance(value, str) and _ISO_DATE.match(value):
+                return value[:10]
+        for key in ("data", "rows", "result"):
+            if key in data:
+                found = extract_as_of(data[key], depth + 1)
+                if found:
+                    return found
+        return ""
+    if isinstance(data, (list, tuple)) and data:
+        return extract_as_of(data[0], depth + 1)
+    return ""
+
+
+def extract_row_latest_date(rows: Any) -> str:
+    """行表（升序）的**最新**日期：取末行的 ``trade_date``/``date``。
+
+    与 :func:`extract_as_of` 互补——信封给的是显式截止键（可能本身就是最新），
+    裸行表只能靠末行（门面保证 date 升序，见 AGENTS 合同）。倒序扫 3 行容错
+    尾部缺日期列的行，不猜非日期字段。
+    """
+    if not isinstance(rows, list) or not rows:
+        return ""
+    for row in reversed(rows[-3:]):
+        if not isinstance(row, dict):
+            continue
+        for key in _ROW_DATE_KEYS:
+            value = row.get(key)
+            if isinstance(value, str) and _ISO_DATE.match(value):
+                return value[:10]
+    return ""
+
+
+def freshness_of(data: Any, *, today: Any = None) -> dict[str, Any]:
+    """数据时效三态（纯增量字典；无截止日/非法日期时只给 unknown 档）。
+
+    返回键：``data_freshness``（live/stale/unknown）、``data_as_of``、
+    ``data_age_days``、``freshness_window_days``。布局与 MCP ``_provenance``
+    的时效部分逐键同名——同一票在 MCP 信封与门面 attrs 判定一致（A2 验收）。
+
+    截止日来源：信封显式键优先，行表（list）回落末行日期列（升序合同）。
+    """
+    from datetime import date as _date
+
+    as_of = extract_as_of(data) or extract_row_latest_date(data)
+    if not as_of:
+        return {"data_freshness": "unknown"}
+    matched = _ISO_DATE.match(as_of)
+    assert matched is not None
+    today_d = today or _date.today()
+    try:
+        age_days = (today_d - _date(*(int(g) for g in matched.groups()))).days
+    except ValueError:  # 非法日期（如 2026-13-40）不伪造新鲜度
+        return {"data_freshness": "unknown"}
+    limit = stale_after_days()
+    return {
+        "data_freshness": "stale" if age_days > limit else "live",
+        "data_as_of": as_of,
+        "data_age_days": max(0, age_days),
+        "freshness_window_days": limit,
+    }
+
+
+def annotate_frame_freshness(frame: Any, data: Any) -> None:
+    """给门面 DataFrame 的 attrs 写时效键（A2，additive、不改行表）。
+
+    ``unknown`` 档不写任何键——「取不到截止日」不该冒充一个判定结论
+    （与 MCP 的 unknown 语义一致，但门面侧宁缺勿假）。
+    """
+    if frame is None or getattr(frame, "attrs", None) is None:
+        return
+    info = freshness_of(data)
+    if info.get("data_freshness") != "live" and info.get("data_freshness") != "stale":
+        return
+    frame.attrs["data_as_of"] = info["data_as_of"]
+    frame.attrs["stale_days"] = info["data_age_days"]
+    frame.attrs["stale"] = info["data_freshness"] == "stale"
+
+
+# ---------------------------------------------------------------------------
+# 空表原因档位（2026-12-26 A3）。**只输出客户端能自证的档位**：
+#
+#   no_data         —— 默认档。空表且无其他信号（保留 4.27.0 原义，不改名）
+#   not_applicable  —— 非支持市场/该面不覆盖本市场（与门面 market_note 同源）
+#   stale           —— 有数据截止日但已超时效窗（空表通常无 as_of，故少见）
+#   fetch_error     —— 调用层已捕获的上游失败（由门面在 except 分支显式标记）
+#
+# **不输出** ``not_disclosed``（该披露确实没有）与 ``zero``（业务真为零）——
+# 这两档需要上游/服务端信号才能准确判定，客户端猜就是伪造归因
+# （FIELD_CONVENTIONS §6.1：启发式不得当硬事实）。待上游给出信号后按
+# COMPATIBILITY §4 追加取值，属 additive 扩张，不破坏既有消费方。
+# ---------------------------------------------------------------------------
+EMPTY_REASONS: tuple[str, ...] = ("no_data", "not_applicable", "stale", "fetch_error")
+
+
+def empty_reason_for(*, as_of: Any = None, not_applicable: bool = False,
+                      fetch_error: bool = False) -> str:
+    """空表原因判定（优先级：fetch_error > not_applicable > stale > no_data）。"""
+    if fetch_error:
+        return "fetch_error"
+    if not_applicable:
+        return "not_applicable"
+    if as_of:
+        info = freshness_of({"as_of": str(as_of)})
+        if info.get("data_freshness") == "stale":
+            return "stale"
+    return "no_data"
+
+
 def to_output_frame(value: Any) -> Any:
     """2.0 门面返回形态收口：行数组默认转兼容 DataFrame，其余原样。
 
     与 ``wmshare.client.to_output_frame`` 同一语义；该函数保留作既有导入面。
+    A2 起附带时效标注（``data_as_of``/``stale_days``/``stale``，additive）。
     """
     if isinstance(value, list):
         frame = dataframe_from_records(value)
         if value == [] and frame.attrs is not None:
             frame.attrs["empty_reason"] = "no_data"
+        else:
+            annotate_frame_freshness(frame, value)
         return frame
     return value

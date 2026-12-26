@@ -196,44 +196,18 @@ def _source_rev() -> str:
 
 #: 数据截止日相对取数当天的"新鲜"上限（自然日）。超过则标 stale，
 #: 让 LLM 不会把旧快照当实时数据。可用 WMSHARE_MCP_STALE_DAYS 部署方覆盖。
-STALE_AFTER_DAYS = 7
-_AS_OF_KEYS = ("as_of", "asof", "data_as_of", "updated_at", "kline_date", "trading_day")
+#: 2026-12-26 A2：判定实现下沉 ``wmshare.contract``（门面 attrs 与 MCP 信封同源），
+#: 本模块只保留同名别名以兼容既有导入面与测试。
+from wmshare.contract import STALE_AFTER_DAYS as STALE_AFTER_DAYS  # noqa: E402
+from wmshare.contract import extract_as_of as _extract_as_of_shared  # noqa: E402
+from wmshare.contract import stale_after_days as _stale_after_days  # noqa: E402
+
 _ISO_DATE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})")
 
 
-def _stale_after_days() -> int:
-    raw = os.getenv("WMSHARE_MCP_STALE_DAYS", "").strip()
-    if raw:
-        try:
-            return max(0, int(raw))
-        except ValueError:
-            pass
-    return STALE_AFTER_DAYS
-
-
 def _extract_as_of(data: Any, depth: int = 0) -> str:
-    """从工具结果中取数据截止日（ISO 前缀），取不到返回空串。
-
-    门面/服务端各处命名不一（as_of/asof/updated_at/kline_date/trading_day），
-    统一在此收口。递归下钻 dict 的 data/rows/result 容器与行数组首行，深度限 4
-    防止异常结构造成长递归；命中任一约定键即返回，不猜非日期字段。
-    """
-    if depth > 4:
-        return ""
-    if isinstance(data, dict):
-        for key in _AS_OF_KEYS:
-            value = data.get(key)
-            if isinstance(value, str) and _ISO_DATE.match(value):
-                return value[:10]
-        for key in ("data", "rows", "result"):
-            if key in data:
-                found = _extract_as_of(data[key], depth + 1)
-                if found:
-                    return found
-        return ""
-    if isinstance(data, (list, tuple)) and data:
-        return _extract_as_of(data[0], depth + 1)
-    return ""
+    """历史名保留（实现见 ``wmshare.contract.extract_as_of``）。"""
+    return _extract_as_of_shared(data, depth)
 
 
 def _provenance(runtime: MCPRuntime | None, data: Any = None) -> dict[str, Any]:

@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.59.0] - 2026-12-26
+
+批 A-2 收口：门面时效透出（A2）+ 空表原因扩档（A3）+ option.bars 成对参数契约兑现（D4②）。
+
+### Added
+
+- **门面 DataFrame `.attrs` 时效三键**（A2）：`data_as_of` / `stale_days` / `stale`——此前时效只在 MCP 信封可见，用户拿到停更三月的行情（`O` 最新 bar 停在 2026-03-13）无从判断。判定实现下沉 `wmshare.contract.freshness_of`，与 MCP `meta.data_freshness` 同源（窗口 `WMSHARE_MCP_STALE_DAYS`，默认 7 天）；取不到截止日不写键（不冒充判定结论）。行表截止日取**末行**日期列（升序合同），信封显式键优先——MCP 侧「取首行」语义不变（避免把升序序列首行=最旧点误标 stale，防坑 3）。
+- **`empty_reason` 取值扩档**（A3）：`no_data`（默认，原义不变）/ `not_applicable` / `stale` / `fetch_error` 四档，判定函数 `contract.empty_reason_for`（优先级 fetch_error > not_applicable > stale > no_data）。**`not_disclosed`/`zero` 不输出**——需上游信号，客户端猜即伪造归因（FIELD_CONVENTIONS §6.1）。
+- `BatchResult`（`cli.call_batch` 面）分支补写 `empty_reason` 与时效三键——此前该分支两者皆无。
+
+### Changed
+
+- `cli.option.bars` **单边 `begin`/`end` 从静默执行改为受控报错**（D4②）：此前只给一端被服务端当开区间执行且读 2,000 行倒筛（单次上限 1,000 行，读放大 2 倍）；目录 `deriv.option.yaml` 自 4.5 起即声明「成对」但两侧都没实现，属契约未兑现。现 SDK 前置 `UsageError(code="range")`（零 EC）+ script `sys/option/query.xs` 同口径 `INT()` 受控报错。影响面：仅单边调用；迁移：补另一端参数或改用 `limit`。
+
 ## [4.58.0] - 2026-12-26
 
 服务端数据面修复批：路由批闭环实测与五路只读调研的 10 项处置（6 根治 + 4 声明）+ 治理债收尾。

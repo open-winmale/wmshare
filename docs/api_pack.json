@@ -62057,7 +62057,7 @@
               "type": "string",
               "required": false,
               "default": "''",
-              "desc": "区间起点 YYYY-MM-DD/YYYYMMDD（与 end 成对使用；可选）"
+              "desc": "区间起点 YYYY-MM-DD/YYYYMMDD（**须与 end 同时提供**）"
             },
             {
               "name": "end",

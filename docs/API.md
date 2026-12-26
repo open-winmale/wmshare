@@ -12506,7 +12506,7 @@ cli.option.chain(underlying="510050.SH", limit=20)
 |---|---|---|---|---|
 | `contract` | string | 是 | — | 合约码（10004567.SH / m2405-C-3000.DCE 形态；后缀路由八所：.SH/.SZ/.CFX/.DCE/.CZCE/.SHF/.INE/.GFE） |
 | `limit` | integer | 否 | `120` | 返回行数，默认 120（上限 1000，超限受控报错） |
-| `begin` | string | 否 | `''` | 区间起点 YYYY-MM-DD/YYYYMMDD（与 end 成对使用；可选） |
+| `begin` | string | 否 | `''` | 区间起点 YYYY-MM-DD/YYYYMMDD（**须与 end 同时提供**） |
 | `end` | string | 否 | `''` | 区间终点（含）；区间命中 >1000 行受控报错——请缩小窗口分段查询（不静默截断） |
 
 **输出字段**
