@@ -131,7 +131,14 @@ def _object_shape_gaps(result: dict, fields: list[dict],
 
     递归嵌套 object 子层；声明 optional 键缺失不算缺（条件键语义）；array
     子层的行键归 G6，不在此查。
+
+    **空壳跳过**（对齐 ``tests/test_metadata_claims.py:345`` 既有语义）：``{}``
+    是「上游本就没有数据」的诚实样本，无断言信号；对它要求声明键齐全等于
+    逼人降格声明或写 allowlist，那种债务是门禁自己制造的。非空但对账不上
+    （如 ``{"ok": false}``）仍照常报——那是真漂移。
     """
+    if not result:
+        return []
     gaps: list[tuple[str, str]] = []
     dec = _declared_names(fields)
     dec_by_name = {str(f.get("name")): f for f in fields or []

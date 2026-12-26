@@ -1,5 +1,4 @@
 {
  "cbond.article:example_missing": "示例/样本存量冻结（清欠后删除；validate_examples）",
- "cbond.figures:example_missing": "示例/样本存量冻结（清欠后删除；validate_examples）",
- "cbond.holders:object_shape": "E9 豁免：样本 123291（2026-12-24）为诚实空表（该转债样本窗无持有人披露数据，result={} 不造假）——声明 5 required 键保持不降格；换有数据转债重拍自证挂 1.7 定向重拍拍板项（批 A-1 2026-12-26）"
+ "cbond.figures:example_missing": "示例/样本存量冻结（清欠后删除；validate_examples）"
 }
