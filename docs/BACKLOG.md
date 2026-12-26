@@ -286,7 +286,7 @@ pytest -q --cov-branch --cov-fail-under=85
 | HK/US 三表 noticeDate/currency | ✅ **已落地并生产生效（12-26 live 复验）**：`00700` 三表 currency=CNY+noticeDate 逐期（2022-04-07…2026-04-09）、`AAPL` currency=USD+noticeDate 逐期（2023-02-03…2026-11-09），attrs 机制级键仍在。**实际两键（currency/noticeDate）**，updateDate/currencyName 港美无等价源维持 CN-only——原 A5「四键」验收措辞修正为两键。落地链：script `7858db74`+`d3693b84`（12-18 read.xs 合成）→ wmshare 4.46.0（`56808d37`）暴露+yaml 注册 |
 | WACC 声明滞后 | fund.indicators 目录声明随 714dbdd4 新口径重写（本批） |
 | `$WACC_*` 分项码治理 | 12 分项码 + `$ERP` 入精选组（note+量级界，随 714dbdd4 新口径） |
-| object 样本声明缺口 | 38→30→清偿（信封声明改写 + 对账语义修正 + 定向重拍，见本批） |
+| object 样本声明缺口 | ✅ **已清零并永久门禁化（12-26 批 A-1，fbc7805c）**：对账语义升级双向（声明必填⊆样本键 且 样本键⊆声明全集，嵌套 object 子层同规则）——required 口径权威清点 30→**4 面**（dividend.rating/calendar/decomp 的 data 子层嵌套信封键 9 键未声明 + cbond.holders 空表样本）；清偿 3 面（disc.income.yaml 补声明 9 键对齐样本全集）+ 豁免 1 面（holders 空表诚实样本，重拍自证挂 1.7）；**validate_examples 新增 E9 常驻规则**（E4 只查 fp 漂移面、fp 未变的声明/样本错位此前无人拦——本批补盲），违规走 examples_allowlist 棘轮只降不增 |
 | live 样本重拍 | 过时样本定向重拍（维护者钱包，EC 经 Admin cost 接口按需补） |
 
 ### C. 上游采集/建库缺口（本仓只能声明诚实化，须采集/指标层立项）
