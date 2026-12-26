@@ -85,6 +85,21 @@
 | A4 | `_catalog/domains/disc.filings.yaml`（扩市场 + 新函数）、门面、`tests/replay_client.py`、`docs/COMPATIBILITY.md` | 同域新增函数 + `markets` 扩 us | 不新建 namespace；不改既有 cn 返回结构；不上未 probe 的成本档 |
 | A5/A6 | `_catalog/domains/market.index.yaml`（note）、`docs/INDICATORS.md`（生成）、本文件 §B | 无（纯声明） | 不改运行时代码；不在 README 加数字 |
 
+#### A1a · 上游新函数分拣清单（2026-12-26 初分；判据=函数定义文件+双暴露禁令+收编模板）
+
+inventory 522 vs 目录 docs-visible 494 → **隐藏 28**，初分三桶：
+
+| 桶 | 数 | 明细与处置 |
+|---|---|---|
+| internal（积木/物化/规整） | 12 | `board.cl_merge/cl_slice/materialize`、`income.materialize×3`、`intl.fmt_filings`、`fred.iso_date`、`segments.clamp_limit/dim_to_ui_tab/normalize_dim/normalize_source/take_limit/ui_tab_to_dim`——默认 internal 不进任何门面 |
+| 维持不暴露 | 4 | `margin.latest`（4.25.0 收缩面）、`moneyflow.query_valid`（引擎内建遮蔽 CONFT 已知问题）、`segments.query_income/query_region`（4.29.0 §3.5 收缩面勿复开） |
+| **收编候选** | 12 | `bank.coverage`（五面最后一面，EC probe 折进收编链）、`pdf_doc.locate/locate_multi/period_from_title`（wm-pdf-doc 对齐调研 Known gap）、`sw.metric_catalog/cross/series/series_many`（行业指标族，DEFERRED×4）、`segments.query_business/query_products`（先对拍 segments.collection 组合面覆盖防双暴露） |
+
+> 收编候选逐项按新接口验收模板（六件套+路由+计数级联）+ EC probe 后单独立项；
+> `intl.query_ccass/query_org_rating/query_shareholders`、`kline.query_index_last_live*`、
+> `fred.points/series`、`futures.receipts_latest` 等 12-26 复核均已在目录（yaml 解析盲区误判，
+> 不列候选）。
+
 ### 轨道 B · 上游采集/指标层（需跨仓立项，SDK 只能声明）
 
 | # | 事项 | 对应 28 类 | 阻塞影响 | 优先级 |
