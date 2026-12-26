@@ -139,7 +139,7 @@
 - `cat.search` 新增 `kind="api"` 段：`kind="all"` 结果里开始出现
   `kind:"api"` 行（FRIENDLY_INDEX ∪ COMPOSITE_METHODS 共 309 门面，组合面
   自此可被目录检索路由到）。既有键（name/cn/matched/terms_hit）不变；
-  新增键 target/domain/method/group/composite/frag_hits 为增量字段。
+  新增键 target/domain/method/group/composite/frag_hits 为增量字段。statement_field/metric 行同批补 `name` 键（field=key、metric=code，消费方 `r["name"]` 取列不再 KeyError）。
 - `cat.search` 分词升级：整句/复合词中文查询经 bigram（IDF 加权）兜召回，
   words 精确命中的排序语义不变；`matched` 可能出现新值 `"cnfrag"`（纯
   bigram 命中行）。行为只增不减（此前这类查询多为零召回）。

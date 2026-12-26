@@ -120,10 +120,10 @@ def parser() -> argparse.ArgumentParser:
     tp.add_argument("target", help="目录函数名（cat.function 可查）")
     tp.add_argument("params", nargs="*", help="参数 k=v（类型按目录声明归一）")
     tp.add_argument("--out", default=None, help="落盘路径（.md/.csv/.xlsx）")
-    sp = task("search", "离线检索目录函数/指标码（多词空白切分；零网络、免凭证）")
-    sp.add_argument("query", help="关键词，多词空白切分（如「股息率 历史」）")
-    sp.add_argument("--kind", default="all", choices=["all", "function", "metric"],
-                    help="检索类型（缺省 all）")
+    sp = task("search", "离线检索目录函数/门面/指标码（零网络、免凭证）")
+    sp.add_argument("query", help="关键词；整句中文有 bigram 兜召回，拆关键词更准（如「股息率 历史」）")
+    sp.add_argument("--kind", default="all", choices=["all", "function", "metric", "api"],
+                    help="检索类型（api=309 个 friendly 门面，含 24 组合面；缺省 all）")
     sp.add_argument("--limit", type=int, default=20, help="返回条数上限（缺省 20）")
 
     setup_p = sub.add_parser("setup", help="写入凭证（同 wmshare-mcp setup 的文件与权限）")

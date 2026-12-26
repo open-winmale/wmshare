@@ -1297,7 +1297,10 @@ class Client:
             # 提示、文档示例里常见这类写法，直接报「未知函数」会让人在 cli.call
             # 字符串路径上编造；友好层确有同名方法时指回属性访问。惰性导入
             # wmshare.api 防循环（运行时两模块均已加载，异常兜底不挡原错误）。
-            if name.count(".") == 1:
+            if name.count(".") == 1 and "是友好门面方法" not in str(e):
+                # catalog.function（2026-12-25）已给「请用 cli.<域>.<方法>()」
+                # 处方时原样上抛；仅 FRIENDLY_INDEX 占位底层（组合面直查型）
+                # 走旧追加分支补 estimate_cost 指引。
                 ns, _, method = name.partition(".")
                 try:
                     from wmshare.api import FRIENDLY_INDEX  # noqa: PLC0415

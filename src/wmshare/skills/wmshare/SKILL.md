@@ -149,7 +149,7 @@ cat.symbols_search("锦波生物")                            # 代码/名称/�
 | 全市场代码池（A/港/美全表） | `cli.stocks.list()`（行含 symbol/name/exchange/industry/listed；港/美换 `Client(market=...)`） |
 | 行业目录 / 行业成分 | `cli.stocks.industries(1)`（申万/恒生；美股目录树暂缺）/ `cli.stocks.industry_members("银行")`（中文名或代码 S48） |
 | 北向资金（沪深港通）今日净买入 | `cli.moneyflow.hsgt(limit=5)`——**2024-08-19 起交易所停披露每日净买入**，此后 `north_money` 是成交总额口径（非净买入，如实告知）；当日行晚间才可取，问「今天」先核 `date` |
-| 公司股权质押比例 / 质押 TopN | `cli.equity.query_pledge_summary(sym)`（时序，比例=小数）；行业/市场面 `query_pledge_industry` / `query_pledge_market`；**无全市场质押排行接口**——TopN 只能逐票扫全市场（实测 ≈337 EC/票 ×5,698 票 ≈190 万 EC，对话场景勿做，如实告知成本） |
+| 公司股权质押比例 / 质押 TopN | `cli.equity.query_pledge_summary(sym)`（时序，比例=小数）；行业/市场面 `query_pledge_industry` / `query_pledge_market`；**无全市场质押排行接口**——TopN 只能逐票扫全市场（2026-12-25 实测 12 批 ×500 票共 1,543,600 EC，对话场景勿做，如实告知成本） |
 | 最近龙虎榜（上榜股票/席位） | `cli.toplist.by_date(trade_date="2026-12-24")` / `cli.toplist.by_symbol(sym)`（单票上榜史） |
 | 单票主要财务比率（毛利率/ROE/净利率） | `cli.statements.indicators(sym)`（主要指标宽表多期）；找科目行键用 `cli.statements.fields(keyword="毛利率")` |
 | 股东户数变化 | `cli.equity.query_holdernum_history(sym)`（历史序列）/ `cli.equity.query_holdernum(sym)`（最新） |
