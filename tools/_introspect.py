@@ -240,6 +240,10 @@ METHOD_EXAMPLE_VALUES = {
         "_skip": ("fiscal_year", "org_name", "begin", "end"),
     },
     ("intl", "query_sellshort"): {"_skip": ("begin", "end")},
+    # issue_info 是美股面（inventory 真源示例=intl.issue_info("BRK_B")）：命名空间
+    # 默认 00700 会落港腿，而 hk.issue 清洗链未落库 → 示例必返 None（文档自相矛盾，
+    # 2026-12-26 G4 实证）。锁美股码。
+    ("intl", "issue_info"): {"_symbol": '"BRK_B"', "_market": "us"},
     ("intl", "query_filings"): {"_symbol": '"AAPL"', "_market": "us",
                                 "begin": '"2026-08-01"', "end": '"2026-11-30"'},
     ("intl", "query_filings_recent"): {"_market": "us"},

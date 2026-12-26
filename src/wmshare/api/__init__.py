@@ -4704,12 +4704,20 @@ class PdfDocApi(_Api):
         ``cli.notice.read_text``。写面（submit/ensure 触发抓取）未公开——
         未就绪文档纯读、不入队。
 
+        招股书场景：``kind="prospectus"``（**不是**中文「招股说明书」），或用
+        ``title="招股"`` 子串召回。A 股招股书原文在库；**港美招股书库内无表**
+        （采集任务不存在），传美股/港股码返空——属采集缺口不是检索问题。
+
         :param stock_code: 6 位裸码（可空=全库）
         :param title: 标题子串
         :param announce_date_from: 披露日起（YYYY-MM-DD）
         :param announce_date_to: 披露日止（YYYY-MM-DD）
         :param status: ``ready | pending | fetched | failed | converting``
-        :param kind: 文档类型
+        :param kind: 文档类型。上游 12 值（``notice``/``short_notice``/``filing``/
+            ``prospectus``/``power``/``us_filing``/``finpdf_backup``/``dividend_calendar``/
+            ``dividend_notice``/``workout``/``postal_us``/``postal_jp``）。招股书用
+            ``prospectus``。读侧原样下推、不做枚举校验（未知值返空非报错），
+            别名（``annual``/``half``/``q1``/``q3``→``filing``）须调用方自行归一
         """
         opts: dict = {"limit": limit, "skip": skip}
         if stock_code:
@@ -6101,6 +6109,12 @@ class IntlApi(_Api):
         标的发行/上市档案场景：发行信息快照（字段以披露源为准，上游 UPPER
         键原样透传）。港美行情（K 线/快照/盘中）走 ``cli.kline``，本域为
         港美专域披露面。
+
+        **港腿边界**：港股码当前返 ``None``——``hk.issue`` 清洗链未落库
+        （上游 raw 已采、清洗写入为零），是采集缺口不是「该票无发行信息」。
+        美股腿正常（``BRK_B`` / ``AAPL``）。
+
+        :param symbol: 美股字母码（如 ``AAPL``/``BRK_B``）；港股码会返 None
         """
         return self._c.call("intl.issue_info", sym=symbol)
 

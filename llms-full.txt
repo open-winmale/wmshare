@@ -10320,7 +10320,7 @@ cli.filings.latest("600519", kind="annual")
 | `announce_date_from` | string | 否 | `''` | 披露日起（YYYY-MM-DD） |
 | `announce_date_to` | string | 否 | `''` | 披露日止（YYYY-MM-DD） |
 | `status` | string | 否 | `''` | ``ready \| pending \| fetched \| failed \| converting`` |
-| `kind` | string | 否 | `''` | 文档类型 |
+| `kind` | string | 否 | `''` | 文档类型。上游 12 值（``notice``/``short_notice``/``filing``/ ``prospectus``/``power``/``us_filing``/``finpdf_backup``/``dividend_calendar``/ ``dividend_notice``/``workout``/``postal_us``/``postal_jp``）。招股书用``prospectus``。读侧原样下推、不做枚举校验（未知值返空非报错），别名（``annual``/``half``/``q1``/``q3``→``filing``）须调用方自行归一 |
 | `limit` | integer | 否 | `20` | 返回条数上限 |
 | `skip` | integer | 否 | `0` | 翻页跳过条数 |
 
@@ -15692,7 +15692,7 @@ cli.intl.holdings13f_holders("AAPL")
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `symbol` | string | 是 | — | 6 位裸码（自动归一前缀/后缀；港股 5 位、美股字母码） |
+| `symbol` | string | 是 | — | 美股字母码（如 ``AAPL``/``BRK_B``）；港股码会返 None |
 
 **输出字段**
 
@@ -15713,8 +15713,12 @@ cli.intl.holdings13f_holders("AAPL")
 **示例**
 
 ```python
-cli.intl.issue_info("00700")
+cli.intl.issue_info("BRK_B")
 ```
+
+**使用说明**
+
+- **港腿当前返 null**：`hk.issue.PROPS` 清洗链未落库（raw 2,910 行在库、清洗写入为零， 2026-12-26 mongosh 实证），传港股码（如 00700）得到 null——是采集缺口不是「无发行信息」。 美股腿正常；示例一律用美股码（`BRK_B` / `AAPL`）
 
 **相关接口**：`cli.intl.query_delisted` · `cli.intl.query_etf_list`
 
@@ -15828,7 +15832,7 @@ cli.intl.query_etf_list(exchange="NYSEARCA", limit=5)
 - `income.diag_fields`（收息取数字段包（27 字段））：单一事实源：评分/下限复原/榜单取数共用同一字段清单，改字段只改这一处
 - `income.floor_explain`（静态收益下限双腿复原（扣非盈利腿×PE 分位门 + 可持续股息腿×质量门））：残差 |residual|>0.002 = 复原走了通用档而实际是行业档（周期/金融），如实标注
 - **公告 域**：type_regex 按公告标题/类型正则过滤；market 缺省 cn，港股自动路由；市场边界（2026-12-16 实测）：cn + hk。港股 00700 `notice.list` 返回真实行（title/pdf_url/url 齐全）； **美股无公告库**——`Client(market="us")` 下 `notice.list("AAPL")` 返回 0 行（非报错）。 美股申报信息走 `cli.intl.query_filings`（SEC 口径，非本域）。
-- **公告 PDF 全文 域**：短文走 pdftotext 正文（read_text）；财报类走 report.md markdown 与经营评述 （read_markdown）；未就绪时 read_text 不入队（纯读）；submit/ensure 为写面（触发抓取任务，需 ops:pipeline 能力），默认 internal 不进公开门面； 无能力时 submit 返回 submit_unavailable 软失败
+- **公告 PDF 全文 域**：短文走 pdftotext 正文（read_text）；财报类走 report.md markdown 与经营评述 （read_markdown）；未就绪时 read_text 不入队（纯读）；submit/ensure 为写面（触发抓取任务，需 ops:pipeline 能力），默认 internal 不进公开门面； 无能力时 submit 返回 submit_unavailable 软失败；**kind 取值**（12 值，上游写入口径）：notice / short_notice / filing / prospectus / power / us_filing / finpdf_backup / dividend_calendar / dividend_notice / workout / postal_us / postal_jp。读侧原样下推、不做枚举校验，未知值返空而非报错；别名 （notice_short→short_notice、annual|half|q1|q3|ndbg|zqbg|yjdbg|sjdbg→filing、 power_price→power）须调用方自行归一——本层不做映射；**招股书检索路径**：`kind="prospectus"`（不是中文「招股说明书」）。A 股招股书 原文在库（raw 源 3,583 行 + PDF 归档），按 title 含「招股」也可召回；**港美招股书 库内无表**（采集任务不存在），传美股/港股码会返空——属采集缺口不是检索问题
 - **机构调研 域**：口径：统计表 RPT_ORG_SURVEYNEW 行 = 调研活动 × 接待对象（RECEIVE_OBJECT）拆行； SUM=该活动接待机构数量，同一活动多行重复同一数值——禁逐行相加（活动级聚合 用 survey.stat_events）；两表不可混算：统计表 SUM=活动机构数（活动×对象拆行）；明细表行=参与机构记录 带全文（同活动拆行 CONTENT 逐行重复，2026-12-17 实档复核 000002 2026-03 六机构 6 行 distinct_CONTENT=1）——活动级消费明细表用 survey.detail_events；窗口：统计表上游滚动窗口 <14 个月（2026-12-15 实况 4,718 票档；2025-10 前统计 为空）；明细表窗口 ~13 个月日更必跑（断流超窗永久丢数）；超窗历史走公告线兜底；读面 raw 直读；控制档 stock_code=_control 只放回补状态，按票精确点查天然隔离；明细行 URL=AN 公告号 100%（一公告=一活动），勾稽公告线经 cn_all_stock_notice CODE 点查→PDF_URL→document plane（涓流「最新 300 饥饿」缺口见 airflow docs/operations/t1-notice-wp0.md §5）
 - **契约套利 域**：可用性：仅 A 股（要约收购/换股/现金选择权等沪深披露）；board() 返回统一信封 {ok, as_of, data, meta}（data.deals DataFrame / data.quotes dict）；query(sym) 返回单票规范化条款行；现价 < 公告对价 的折价窗口由调用方自行判定，SDK 不内置收益测算（算法放工具仓）
 - **银行资产质量 域**：覆盖率：上市银行 41 家 × 2021–2025 五个年报期；非银行标的无此套指标（返回空）。 2018–2020 与半年报/季报未覆盖（源侧未提取）；更新频率 = 年报频，且**非自动**：年报季后由维护者手工重跑物化，新一期入库后 board 的缺省期自动前移；无日更/季更承诺；status 五态必须逐行看：ok=三档断言全过；review=断言有未过项（值可疑）； unavailable=源侧不可得（该期无表/无合计行，**不是 0**）；missing_row=表在但缺 必要行（如缺分母）；out_of_range=量级不合理已弃值。把 review 当 ok 用=把可疑 数字当结论；拨备两指标（覆盖率/拨贷比）覆盖率低是**源侧限制不是数据缺陷**：跨域取数 （拨备变动表期末余额 ÷ 五级分类分母），与披露值 2% 内对账通过才算 ok； 未过对账的如实标 review，缺期末余额行的标 unavailable。不必为此重试；disclosed_value 是年报披露值，只对三个指标有值：不良率（表内披露不良占比）、 拨备覆盖率、拨贷比；其余 7 个指标恒为 null（源侧不单独披露）；与指标码族的分工：$NPLR/$LLPCR/$NPLR_LLPCR 是引擎实时求值口径（覆盖仅个别 银行），本域是年报原文五级分类表提取口径（覆盖 41 家 × 5 期、带质量状态）。 两者来源不同、数字可能不同，不可混用或互相校验；**不做数值换算**：value 是上游原值（率=百分数 1.2657=1.2657%、金额=百万元 或千元）。要「率=小数/额=元」请按 unit 自行换算——SDK 不替用户猜单位；**unit 不可全信**：库里金额一律写「百万元」，但部分银行（多为 2025 起新披露 表）实为千元。判别线索：同一 (证券, 报告期) 的 total_loans 实测两簇——百万元 上限 2.71e7、千元下限 1.34e8（间隙 5 倍、零重叠），>4e7 基本可判为千元表；**raw_value=0 不代表 0**：源侧不可得的期上游写了 0。status 非 ok 时 value 一律 不可用（unavailable=源侧无表/无合计行、missing_row=缺分母、review=值可疑）

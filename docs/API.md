@@ -8121,7 +8121,7 @@ cli.filings.latest("600519", kind="annual")
 | `announce_date_from` | string | 否 | `''` | 披露日起（YYYY-MM-DD） |
 | `announce_date_to` | string | 否 | `''` | 披露日止（YYYY-MM-DD） |
 | `status` | string | 否 | `''` | ``ready \| pending \| fetched \| failed \| converting`` |
-| `kind` | string | 否 | `''` | 文档类型 |
+| `kind` | string | 否 | `''` | 文档类型。上游 12 值（``notice``/``short_notice``/``filing``/ ``prospectus``/``power``/``us_filing``/``finpdf_backup``/``dividend_calendar``/ ``dividend_notice``/``workout``/``postal_us``/``postal_jp``）。招股书用``prospectus``。读侧原样下推、不做枚举校验（未知值返空非报错），别名（``annual``/``half``/``q1``/``q3``→``filing``）须调用方自行归一 |
 | `limit` | integer | 否 | `20` | 返回条数上限 |
 | `skip` | integer | 否 | `0` | 翻页跳过条数 |
 
@@ -13493,7 +13493,7 @@ cli.intl.holdings13f_holders("AAPL")
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `symbol` | string | 是 | — | 6 位裸码（自动归一前缀/后缀；港股 5 位、美股字母码） |
+| `symbol` | string | 是 | — | 美股字母码（如 ``AAPL``/``BRK_B``）；港股码会返 None |
 
 **输出字段**
 
@@ -13514,8 +13514,12 @@ cli.intl.holdings13f_holders("AAPL")
 **示例**
 
 ```python
-cli.intl.issue_info("00700")
+cli.intl.issue_info("BRK_B")
 ```
+
+**使用说明**
+
+- **港腿当前返 null**：`hk.issue.PROPS` 清洗链未落库（raw 2,910 行在库、清洗写入为零， 2026-12-26 mongosh 实证），传港股码（如 00700）得到 null——是采集缺口不是「无发行信息」。 美股腿正常；示例一律用美股码（`BRK_B` / `AAPL`）
 
 **相关接口**：`cli.intl.query_delisted` · `cli.intl.query_etf_list`
 
@@ -14477,10 +14481,12 @@ A 股主力持仓六类（「主力数据」榜单 zlsj/list，raw 直读）。 
 单位口径：date=YYYY-MM-DD；text=预览正文默认前 4000 字（TEXT_PREVIEW），截断时 text_truncated=true。
 - 短文走 pdftotext 正文（read_text）；财报类走 report.md markdown 与经营评述 （read_markdown）；未就绪时 read_text 不入队（纯读）
 - submit/ensure 为写面（触发抓取任务，需 ops:pipeline 能力），默认 internal 不进公开门面； 无能力时 submit 返回 submit_unavailable 软失败
+- **kind 取值**（12 值，上游写入口径）：notice / short_notice / filing / prospectus / power / us_filing / finpdf_backup / dividend_calendar / dividend_notice / workout / postal_us / postal_jp。读侧原样下推、不做枚举校验，未知值返空而非报错；别名 （notice_short→short_notice、annual\|half\|q1\|q3\|ndbg\|zqbg\|yjdbg\|sjdbg→filing、 power_price→power）须调用方自行归一——本层不做映射
+- **招股书检索路径**：`kind="prospectus"`（不是中文「招股说明书」）。A 股招股书 原文在库（raw 源 3,583 行 + PDF 归档），按 title 含「招股」也可召回；**港美招股书 库内无表**（采集任务不存在），传美股/港股码会返空——属采集缺口不是检索问题
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `pdf_doc.search` | PDF 文档检索 | 原始数据 | L0 | `opts:object?` — {stock_code/symbol, title, announce_date_from/to, status, kind, limit, skip} | ARR · 命中文档元数据行（不含正文；正文用 read_text/read_markdown） | 量级界 `text_chars`、`updated_at` | 例：`cli.call("pdf_doc.search", opts={'stock_code': '600519', 'limit': 10})`
+| `pdf_doc.search` | PDF 文档检索 | 原始数据 | L0 | `opts:object?` — {stock_code/symbol, title, announce_date_from/to, status, kind, limit, skip}；kind 取值见 notes（12 值，招股书用 prospectus） | ARR · 命中文档元数据行（不含正文；正文用 read_text/read_markdown） | 量级界 `text_chars`、`updated_at` | 例：`cli.call("pdf_doc.search", opts={'stock_code': '600519', 'limit': 10})`
 | `pdf_doc.read_text` | 读 PDF 提取正文（opts: page/query/max_chars 片段寻址） | 原始数据 | L0 | `file_key:string` — 文档键；与 source_url 至少给一个 · `source_url:string?` — 原文链接 · `opts:object?` — {page, query, max_chars} 片段寻址；给 page 时只回该页并附 page 字段 | MAP · 正文与状态（片段寻址时附 page） | — | 例：`cli.call("pdf_doc.read_text", file_key='xxx', source_url='', opts={'page': 3})`
 | `pdf_doc.read_markdown` | 读财报 markdown/经营评述 | 原始数据 | L0 | `file_key:string?` — 文档键；与 source_url/stock_code 至少给一个 · `source_url:string?` — 原文链接 · `stock_code:string?` — 6 位裸码（定期报告定位用） · `period:string?` — 报告期；裸年份=年报档（YYYY-12-31），半年报/季报传完整日期（如 2026-06-30） | MAP · markdown 挂接或经营评述正文 | — | 例：`cli.call("pdf_doc.read_markdown", file_key='', source_url='', stock_code='600519', period='2024')`
 | `pdf_doc.status` | PDF 文档状态 | 原始数据 | L0 | `file_key:string` — 文档键；与 source_url 至少给一个 · `source_url:string?` — 原文链接 | MAP · 转换状态 | — | 例：`cli.call("pdf_doc.status", file_key='xxx', source_url='')`
