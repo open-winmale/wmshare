@@ -87,32 +87,41 @@
 
 #### A1a · 上游新函数分拣清单（2026-12-26 初分；判据=函数定义文件+双暴露禁令+收编模板）
 
-inventory 522 vs 目录 docs-visible 494 → **隐藏 28**，初分三桶：
+inventory 522 vs 目录 493 → **隐藏 29**（`python tools/validate_catalog.py` 运行时打印为唯一真源：
+`inventory 反向差集：29 个未收录面（内部 helper 22 + 待收编公开面 7）`），三分桶：
 
 | 桶 | 数 | 明细与处置 |
 |---|---|---|
-| internal（积木/物化/规整） | 12 | `board.cl_merge/cl_slice/materialize`、`income.materialize×3`、`intl.fmt_filings`、`fred.iso_date`、`segments.clamp_limit/dim_to_ui_tab/normalize_dim/normalize_source/take_limit/ui_tab_to_dim`——默认 internal 不进任何门面 |
-| 维持不暴露 | 4 | `margin.latest`（4.25.0 收缩面）、`moneyflow.query_valid`（引擎内建遮蔽 CONFT 已知问题）、`segments.query_income/query_region`（4.29.0 §3.5 收缩面勿复开） |
-| **收编候选** | 12 | `bank.coverage`（五面最后一面，EC probe 折进收编链）、`pdf_doc.locate/locate_multi/period_from_title`（wm-pdf-doc 对齐调研 Known gap）、`sw.metric_catalog/cross/series/series_many`（行业指标族，DEFERRED×4）、`segments.query_business/query_products`（先对拍 segments.collection 组合面覆盖防双暴露） |
+| internal（积木/物化/规整） | 22 | `board.cl_merge/cl_slice/materialize`、`income.materialize×3`、`fred.iso_date`、`segments.clamp_limit/dim_to_ui_tab/normalize_dim/normalize_source/take_limit/ui_tab_to_dim`、`segments.query_products/query_business/query_region/query_income`、`moneyflow.query_valid`、`margin.latest`、`pdf_doc.locate/period_from_title`、`kline.bars`——全部登记在 `tools/validate_catalog.py::INTERNAL_HELPERS`，不进任何门面 |
+| 维持不暴露（DEFERRED_SURFACES） | 7 | `bank.coverage`（全库扫描式看板，逐行 status 已够用）、`sw.metric_catalog/cross/series/series_many`（硬前置=上游回填未执行）、`pdf_doc.locate_multi`、`intl.fmt_filings` |
+| **收编候选** | 0 | **本批清空**——上表 7 条全部有硬前置（见下），不再列为「可立即收编」 |
 
-> 收编候选逐项按新接口验收模板（六件套+路由+计数级联）+ EC probe 后单独立项；
-> `intl.query_ccass/query_org_rating/query_shareholders`、`kline.query_index_last_live*`、
-> `fred.points/series`、`futures.receipts_latest` 等 12-26 复核均已在目录（yaml 解析盲区误判，
-> 不列候选）。
+> **账本权威性**：`tools/validate_catalog.py` 的 `INTERNAL_HELPERS`/`DEFERRED_SURFACES`
+> 是机器真源，本表是派生清单，两者不一致时以代码为准（本行旧版写「494 / 隐藏 28 /
+> internal 12 / 候选 12」三处均与代码账本不符，12-26 按运行时打印校正）。
+>
+> **7 条 DEFERRED 的硬前置**（逐条实证，勿当「随时可开」）：
+> - `sw.metric×4`：上游回填未执行（现库仅 ~30 天，2026-10-29 起，API 文档宣称 2016 起不实）。
+> - `pdf_doc.locate` / `locate_multi`：host 侧 `get`/`locate`/`read` 三能力全是 `ScopeOpsRead` +
+>   `GrantApprovalRequired`（`winmale/internal/xscapability/pdfdoc/register.go:48-81`），
+>   而各档位 scope_tiers 均不含 `ops:read`——P6 停写后新文档会落进「Mongo text 已摘且召回不可用」。
+>   这是上游授权批前置，不是本仓能单独闭环的项。
+> - `intl.fmt_filings`：美股申报行整形助手，暴露需先核字段边界与回放。
+> - `bank.coverage`：全库扫描（2,000+ 文档），与逐行 `status` 信息重叠，宁缺毋滥。
 
 ### 轨道 B · 上游采集/指标层（需跨仓立项，SDK 只能声明）
 
 | # | 事项 | 对应 28 类 | 阻塞影响 | 优先级 |
 |---|---|---|---|---|
 | B1 | `$RF`/`$BETA` 分市场化：港美用对应国债 + 个股滚动 Beta（CN 已动态） | P0-8/P0-9 | **DCF/WACC 类估值在三地不可用**，这是全库最贵的缺口 | P0 |
-｜ 调研（12-26，实证）｜港美 $RF=0.035 写死占位（hk/us/wacc_params.xs:9 注释自认）；**US 零成本件已落地**（4.58.0 批：`fred.points("DGS10")`/100 + memo 日级缓存 + 0.035 占位降级，已部署 live 探针 PASS）；**HK 源选型已定（12-26 深化）**：HKMA 外汇基金票据/债券（EFBN）为主源——港府主权信用、3M~10Y 日度收益率、开放 API 免钥分页；HIBOR 仅短端锚（1M~12M 无 10Y）；聚合采集库的港股宏观接口是**人民币香港同业拆息（CNH HIBOR）币种错配不可当港币 RF**；HK 采集模块+DAG+script 读面+wacc 接线 ≈2.5 人日，前置=HKMA API 境内可达 probe（不可达挂 E 车道队列）；Beta=物化方案（alt.bssaa 域 store 周更、全池 ≈8,500 万 EC 拆 ~32 片错峰、守卫键=最新交易日+基准指纹），≈3.5 人日，**真前置缺口=HK/US 基准日频序列**（market.index 13 键是周频点不能直接做 252 日回归——先实证 syms 日频 K，不足则 ETF 代理 2800.HK/SPY 兜底并在 note 声明）｜
+｜ 深化（12-26，**Beta 物化诊断已出结论：NO-GO**）｜**撤回原「接线即可」判断**。实测 89 只 A 股 `$BETA_HS300`：原始 beta 中位数 **+0.126**（理论应≈1.0）、**33% 为负值**；Blume 调整（0.67β+0.33）后中位数 **0.415**——**已低于 clamp 下界 0.5**；clamp[0.5,2.0] 后 **64% 落 0.5 下界**、中位数就是 0.500。10 只锚点票（银行/公用/白酒/券商/成长/周期）相对排序**完全正确**（工行 −0.43、招行 −0.29、长电 −0.28 为负；中信 +0.53、宁德 +0.89、紫金 +0.68 为正），说明**有真实信号但存在系统性水平偏置**。**技术根因已定位**：`RANGE(cursor.ds(252,"now"), $CLOSE_AR_DAY)` 的末点取到 `18.57`（工行后复权 2024 年水平），而 `store.latest("kline_after")` 当前值 `21.15`（`kline_sas=2026-09-30`）——**两端日期网格不一致，回归把不同年份的收益对齐相减**；且个股腿用 `$CLOSE_AR_DAY`、基准腿用 `m_idw_close_ar_day`（加权口径），两腿价格源本身也不同。**若真接线**：8/10 锚点票 Ke 下调 **3.25 个百分点**（beta 1.0→0.5, ERP=6.5%），是引入系统性低估而非改善。**结论：不做物化**；挂账注释改为「需先修回归输入口径（日期网格对齐 + 两腿同源），非接线工程」。修回归口径属引擎级改动（`AT`/`RANGE` 语义），另立批评估。HK/US 更远——`AT(index.*)` 全仓只消费 `index.hs300`，hsi/sp500 从未做过日频收益序列｜
 | B2 | EV→股权桥调整链（净债务/少数股东/受限现金/租赁/可转债/稀释股数） | P0-10 | EV/EBITDA 只能做倍数，做不了目标价 | P0 |
 ｜ 调研（12-26，同日深化更正）｜script `$EV = $MV/$CR_CM + $SETL`（少数权益/其他权益工具/有息负债/总现金已并入）；~~缺口在科目行、方案=源侧摄取扩 4 行~~ **更正：4 行键在 script from_db.json 已有映射**（租赁负债三地齐——cn CurB.leaseLiab / hk 融资租赁两行 / us capitalLease 两行；受限现金 hk `$RCCE`、us `$RCOC+$RCON`（US 为「受限及其他」混装行口径偏宽须注记）；长投三地有且 begin.xs 已有 `$LEIT` 三市场合成胶水；稀释股本三地无键仍需 净利/dilutedEPS 反推须声明）；**真缺口=registry 别名认领 + 值覆盖探针**（statements_fields.yaml restricted_cash 只挂 composite_hk、long_term_equity_investment 无 composite_us；探针证实恒空的键才向数据供应侧发扩行单）；方案=探针+registry 认领（1 人日）+ script `$NET_DEBT/$EV_MARKET/$TARGET`+受限现金/租赁统一码（1.5 人日，`$EV_MARKET` 市场口径与既有 `$EV` 账面口径并存注释写边界）+ wmshare 收编 valuation.ev_bridge+七 gen+基线（1.5~2 人日）≈4~4.5 人日｜
 | B3 | FCF 拆 FCFF/FCFE（剔除一次性处置回款） | P0-11 | 现金流估值两条路径都不可用 | P0 |
 ｜ 调研（12-26）｜现状 `$FCF = $NCFO - $CLAR + $DLAL`（+处置长期资产回款即本项要剔除的一次性项）——**$FCF 口径修正属已暴露精选码行为变更，须走 COMPATIBILITY §3/§6 登记**；拆分科目基本齐（利息费用 CN 有 $FIE、港美随 B1 明细项；净借款三地有；有效税率 METRICPAIR 三地有），方案=复用 ev_base 已修好的利息 TTM/税率钳制，≈2~3 人日｜
 ｜ 深化（12-26）｜净借款三地键已锚（cn `$RLCH-$PDCE`、hk `$NBIO-$RBBI`、us `$NBIO-$DRMA`）；$DLAL≥0 → 修正方向恒为减项=历史序列整体下移，抽样幅度量化（20 票×近 5 年 |ΔFCF| 分位，锚 600519 不跳变+一家重处置票验证方向）是客户沟通唯一缓冲不可省；下游共享估值基座 `m_biz_fcf_xs`（商业模式页「自由现金/净利近 5 年」）已确认一处引用须列入回归面；TTM 变体 memo 键须 `:v2` 后缀防旧口径残留；金融股 `_m_is_general=false` 诚实 nil；收敛 ≈2.5 人日｜
 | B4 | `O`（2026-03-13）/`00823`（2026-07-28）单票停更根因：单票覆盖 + 退市/改码探测 | P0-1/P0-2 | 会让任何按市值筛的样本静默偏斜 | P0 |
-｜ 根因实锤（12-26）｜**O=usall 票池挤出**：`index_cons_fetch.py:491` 过滤正则 `\bIncome\s`/`\bTrust\b` 误杀 Realty Income（同文件 :541 有挤出前科注记）→ airflow 批次 3 修（正则改 REIT 白名单制+池外老票探测器）；**00823=HK 主表系统性不收房托**（00823/00405/02778/87001 四票全缺，证券类型过滤）→ 归轨道 C-2 主表扩类前置；两票行情回补均停住待确认｜
+｜ 根因实锤（12-26 两段）｜**①池子层已修并已部署（12-26 核实）**：`index_cons_fetch.py:505` 的 `US_EQUITY_NAME_WHITELIST`（8 票 REIT）在 `97d9d32c`，远端执行机 dags 目录 HEAD 实测 = `97d9d32c`，且文件内该常量命中 2 处（定义+引用）；库内实测 **`O` 已回到 usall 池**（票池快照全量 28,570 行，命中 `{"ABBR":"O","CODE":106,"NAME":"Realty Income Corp"}`）——「票池挤出」这条已闭环。**②行情断档仍未回补（独立缺口）**：`us.O` 在日线档**有 8,448 行**，但最新期内 = **2026-04-30**，而同批 SPG/AAPL 均为 2026-12-31（SDK `kline.last("O")` 返 2026-03-13 是同一断档的读面表现，与 SPG/PLD 的 12-24 对照即知）。即：不是「从未采过」也不是「票池缺失」，而是**采集停在 4 月底、5 月至今未补**。回补需采集侧补跑历史（生产写，待确认）；**00823=HK 主表系统性不收房托**（00823/00405/02778/87001 四票全缺）→ 根因进一步定位为**港股主表接口无证券类型字段**（该接口只回代码/名称/中英文全称/拼写/市场类别/上市状态与日期/交易单位/ISIN/币种共 12 项，**无 security_type**），而 `HK_LISTED_FS = "m:128 t:3,m:128 t:4"`（`index_cons_fetch.py:464`）是**死路径**（仅测试/联调在用，生产港股池走主表接口）——故不是扩 fs 参数能解，须换源；归轨道 C-2 主表扩类前置｜
 | B5 | 按日游走补重申报人（1,750 票，卷宗上限截断） | P0-5 | 十年回补覆盖率 57.8% → **假设** 90%+ | P1（需 E2 通道就绪） |
 ｜ 深化（12-26）｜E1 已上线（12-19 部署、成功率>99%）→ 前置已满足；方案=复用 egress 车道加 `edgar_fts` 任务型（主机白名单/租约/attempt 机制零改动）+ worker 令牌桶 8 req/s（FTS 上限 10/s 带 UA）+ UA 复用既有 SEC 合规串并把 efts 域加进既有域匹配；游走窗 2010-01-01→2016-12-20（元数据缺口段；FTS 覆盖仅 2001 起且早年索引质量弱，首窗实测 2010-2013 命中率不足则改走 submissions 全量 JSON +0.5 人日）；幂等键=CIK+accession 去横杠 `$setOnInsert` 保首插时间戳、入库后自动被既有申报文档增量腿接走**下游零改动**；≈4~5 人日、元数据全窗 ≈1 个 worker 工作日（PDF 全文回补另计走既有车道断点续跑）｜
 | B6 | `bank` 五面收编 + 金融垂直填列（32 恒空键） | P1-21/P1-22/P1-28 | 银行/保险/券商三条线全断 | P1 |
@@ -193,11 +202,11 @@ unit_audit_summary.json superseded 段落机器可查；两套数字标注不同
 | R3 | hsgt 南向三列（south_money/ggt_ss/ggt_sz）25 个交易日冻结 ±0.5% 窄带 | 2026-11-20~12-24 逐日序列（北向同期剧烈波动）；**12-26 定性完成**：上游源直连现值与库内逐日全等（south 55,1xx~55,4xx 百万窄带、ggt_ss 32,4xx~32,6xx）——上游发的就是慢变量形态，非停更/填充 | **定性=上游口径变更**：处置走替代源立项（行情站港股通资金流摘要接口建南向采集腿，源名不入公开文档）；airflow 冻结探测器已入 data_guard（定性落地后调阈值防告警疲劳）；SDK boundary 已声明疑点；回补无意义（上游同口径）不执行 |
 | R4 | 北交所日 K 历史断档：920982 深度只到 2023-12-29（挂牌→2023-11 两码皆无）；旧码 832982 读 2024+ 触发量纲 DataError（脏行） | 锚点 limit=1 二段探针 | 上游回补或 coverage.json known_gaps 声明 |
 | R5 | `$INDEX_AMOUNT_DAY/WEEK/LAST` 三码 400 undefine（目录可搜到、一选即炸）；`$ID_ADP` 静默 None | 抽样 31 码存活 27；**12-26 复测定案**：三码实为 scope=index 会话码（taxonomy scope=index），个股会话 400 属预期——SDK 拦截+逐码页指路已落（`a6b62ff1`），「死码」定性降级为「个股会话不可调」；`$ID_ADP` 个股/指数会话均静默 None | 三码维持 scope=index 处置；`$ID_ADP` 逐码页+码表 ⚠️ 静默警示已落（gen_indicators `MANUAL_SILENT_NONE`，INDICATORS 重烤）；上游 status 修正随提取侧 |
-| R6 | `cat.metric()` 只回 {code, cn} 无单位/描述；159/391 公开函数 cat.function 无 params（L1 条目）；`$*_LAST` 与 hist_stats 的 as_of 锚点口径不一（报告期 vs 交易日） | 双代理轨迹两路独立抱怨 | 元数据面补课（可与 parity 元数据主线合批） |
+| R6 | `cat.metric()` 只回 {code, cn} 无单位/描述；159/391 公开函数 cat.function 无 params（L1 条目）；`$*_LAST` 与 hist_stats 的 as_of 锚点口径不一（报告期 vs 交易日） | 双代理轨迹两路独立抱怨 | **已闭环（12-26 复核）**：①`cat.metric` 四源合并（基础+精选组+taxonomy sidecar+units 台账）+ `anchor` 字段（`catalog.py:380-405`，`tests/test_catalog.py:221-241` 锁住）；②`cat.function` 投影 inventory params（`catalog.py:255-258`）——实测 **50 个无 params 条目全部 `max_args==0`（真·零参），"接受参数却看不到合同"归零**；③`hist_stats` 明确 `as_of_semantics="trade_date"`（`api/__init__.py:3761`，`tests/test_units.py:391-392`）。残量=上游提取侧参数描述质量（非 SDK 投影问题） |
 | R7 | SkillHub wm-data/wm-xs 与 SDK skill 三面分叉互不引用（$GDP 万亿 vs 元标注、龙虎榜 supported vs unsupported、346 vs 3056 码表） | 12-25 SkillHub 包解包对拍 | **已闭环**：wmshare `gen_publish_facts.py` 事实快照（`264b9e52`）+ skillhub `check-published-facts.py` 门禁进 validate.sh（`042bf729`，12-26） |
-| R8 | `screener.query` 对「目录已知但选股索引未物化」的码静默 count=0 且按扫描计费；目录未知码则客户端 CatalogError 0 EC——同一「质押进选股」证伪意图，一发 0 EC、一发 45,668 EC，行为与成本双不对称 | 12-26 闭环复测双侧：`$EQUITYPLEDGE_PF_TSR`→客户端拦截 0 EC；`$EQUITYPLEDGE_PF_NUM > 0`→服务端扫描 count=0 计 45,668 EC | 校验层对「目录有码但不在索引」给出显式提示（或 docstring 高亮未物化码清单）；证伪成本口径写进接口页显眼处 |
+| R8 | `screener.query` 对「目录已知但选股索引未物化」的码静默 count=0 且按扫描计费；目录未知码则客户端 CatalogError 0 EC——同一「质押进选股」证伪意图，一发 0 EC、一发 45,668 EC，行为与成本双不对称 | 12-26 闭环复测双侧：`$EQUITYPLEDGE_PF_TSR`→客户端拦截 0 EC；`$EQUITYPLEDGE_PF_NUM > 0`→服务端扫描 count=0 计 45,668 EC | **SDK 侧已闭环**：未物化码本地拦截已落（`api/__init__.py:2674-2720`，`code="metric_not_materialized"`，发出前 fail-fast，0 EC；docstring `:2626-2628` 已声明「目录有码 ≠ 索引已物化」）。**服务端根治仍挂 G6**（INDEX_QUERY_SPEC 谓词编译期校验，所有客户端受益） |
 | R9 | `equity.query_pledge_summary` 成本档位的实测样本选了无质押记录票（茅台→空集 155 EC/票档位）；有质押记录的票要拉历史行，量级不同（pathB2 实测约 5,916 EC/票量级，且受缓存命中/失效影响浮动）。档位口径对「有记录票」场景不具代表性，易误导取数规划 | 12-26 pathB2 task6：cost_estimate 108~248 EC/票 vs call_batch 20 票量级差异 | 模型文案注明「档位按空样本口径，有记录票量级另计」；后续重校准时用有记录样本 |
-| R11 | `$BONUS_RATE_TTM_LAST`（股息率 TTM）与 `$BONUS_TTM_RATE_LAST`（股利支付率）词序反转、语义全异，路径 B 实踩「差点用错码」 | 双码 `cat.metric` 实证：cn 分别为「股息率(LTM·报告期)(%)」「股利支付率(%)」 | 与 R6 元数据补课合批：cat.metric 补单位/描述 + 近名码消歧注记 |
+| R11 | `$BONUS_RATE_TTM_LAST`（股息率 TTM）与 `$BONUS_TTM_RATE_LAST`（股利支付率）词序反转、语义全异，路径 B 实踩「差点用错码」 | 双码 `cat.metric` 实证：cn 分别为「股息率(LTM·报告期)(%)」「股利支付率(%)」 | **已闭环**：精选组消歧注记已落（`fund.indicators.yaml:150` R11 注释 + `disc.bonus.yaml:28` 交叉指路）；SKILL.md:242-244 明写两者量级差（股息率 0.03~0.05 / 支付率 0.5~0.9）与「词序差异是刻意设计」；`cat.metric` 现已回显 unit/note（R6a） |
 
 ### 轨道 F · skillhub 暴露面（2026-12-19，方案 B 定稿）
 
@@ -276,7 +285,7 @@ pytest -q --cov-branch --cov-fail-under=85
 | 汇率日频指路 | `$CR_*_LAST` 月频指标码 → fx.rate/fx.history/fx.query_bars 日频面指路 | `9ff135c` |
 | 时点/财年声明 | 组合面锚点字段契约 + 财年陷阱公告（美股 `stdReportDate`≠财年截止日，权威锚=`reportDataType`+`startDate`+`financialDate`） | D-2 批 + `STATEMENTS_GOVERNANCE` §8.1 |
 | daily_basic 量级界 | 21 票×260 日探针零越界后收紧三族 ranges | `978b10e` |
-| O 行情断流 | ❌ **未修复（12-26 live 复测：`O` 最新 bar 仍 2026-03-13、`00823` 仍 2026-07-28 且 profile 400；同日 AAPL=2026-12-24）**——根因已实锤（O=usall 票池挤出正则误杀、00823=HK 主表不收房托，见轨道 B4），**airflow 修复未执行**（该文件 12-10 后零提交） | 12-03 批（未覆盖）+ 12-18/12-26 live 复测 |
+| O 行情断流 | 🟡 **池子层已修已部署，行情断档未回补（12-26 三段实证）**：①`O` 最新 bar 仍 2026-03-13、`00823` 仍 2026-07-28 且 profile 400（同日 AAPL=2026-12-24）；②**「airflow 修复未执行」已推翻**——白名单修复在 `97d9d32c`（12-26 提交，非「12-10 后零提交」），执行机 `/home/airflow/airflow/dags` HEAD 实测 = `97d9d32c`，文件内 `US_EQUITY_NAME_WHITELIST` 命中 2 处；③mongosh 实测 `O`（Realty Income Corp）**已回到 usall 票池**（28,570 行里命中），且 `datastore.mkt_kline_us` 里 `us.O` 有 **8,448 行**、最新 `period.end=2026-04-30`（SPG/AAPL 均 2026-12-31）——**断档是「采集停在 4 月底、5 月至今未补」，不是票池缺失也不是从未采过**。剩余动作=采集侧补跑历史（生产写，待确认）；`00823` 根因另见轨道 C-2 | 12-03 批（未覆盖）+ 12-18/12-26 live 复测 + 12-26 池子/库内实证 |
 | US 无风险利率动态化（A9） | ✅ **已闭环（12-26 S-0）**：根因=A9 初版把文件级辅助函数 `_us_rf_from_fred` 写进 METRIC 表达式，热载重注册后求值帧拿不到文件级变量（引擎 landmine：文件级辅助函数跨帧失联）。修复=script `b01fea9b` 下沉 sys/fred 域函数 `fred.points_last_ratio("DGS10", 0.035)`（METRIC 表达式调域函数有 org.xs `quote.syms_cn()` 生产先例），缓存按数据版本键 `m_fred_last_ratio:v1:{SID}:{vkey}`、真值才长缓存/回落占位不缓存；热载切换 pipeline-7567 后 **live 全绿：AAPL `$RF`=0.0502=DGS10 5.02%/100（FRED 官网 2026-12-22 当日值对拍一致）、`$RM`/`$RSE`=$RF+6.5% 恒等、`$WACC`=0.1134 有限值；EC 二次命中实证 193→94（memo 跨帧生效，无需 cron 预热）；CN/HK 链回归不变**；防复发=xs/tests/domain/fred.xs 域断言入册（远程 10/10 PASS）+ us 域注记去 400 警示（wmshare `c09be727`） | script `94927cd3`→`b01fea9b` + 12-26 prod 探针两轮 |
 
 ### B. 本批处置中（2026-12-18 清欠总批）
