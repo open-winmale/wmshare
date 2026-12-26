@@ -888,6 +888,26 @@ def test_call_combined_facade_name_gets_attr_hint(client):
     assert ei.value.code == "function"
 
 
+def test_call_alias_emission_uses_canonical_name_and_hint(client):
+    """门面名直调双合同（2026-12-26 闭环实测回归）：
+    ① sym/limit 合同形参 → XS 发射名必须是权威名 kline.query_bars
+       （服务端存在同名但签名不同的 kline.bars 域函数，发射旧名会 500）；
+    ② 门面形参（symbol/n）→ UsageError 且附「形参按目录合同」处方。
+    """
+    from wmshare.errors import UsageError
+    client.call("kline.bars", sym="600519", limit=3)
+    body = str(last_eval(client)["json"])
+    assert "kline.query_bars(" in body
+    assert 'kline.bars("600519"' not in body
+    with pytest.raises(UsageError) as ei:
+        client.call("kline.bars", sym="600519", n=5)
+    msg = str(ei.value)
+    assert "未知参数" in msg and "['n']" in msg
+    assert "形参按目录合同" in msg
+    assert "cli.kline.bars(...)" in msg
+    assert ei.value.code == "params"
+
+
 def test_call_unknown_name_no_false_facade_hint(client):
     """真不存在的名字不得误标成组合门面（FRIENDLY_INDEX 无命中时保持原样）。"""
     from wmshare.errors import CatalogError

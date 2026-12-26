@@ -1594,7 +1594,23 @@ class Client:
                     self._assert_same_market(name, [str(x) for x in canon if isinstance(x, str)])
         # 先解析 market 再构造 XS：标的一体化归一后的 canonical 代码同时进入
         # xs_lines 与 body.symbol/锚点（CN 会话 BRK.B/AAPL.O 不再原样下发）。
-        call_line = self._build_call_line(name, params, kwargs, market=mkt)
+        # 4.57.0 门面名别名：XS 发射名必须用合同权威名——resolved 场景下原始
+        # name 是门面名，服务端存在同名但签名不同的域函数（2026-12-26 闭环
+        # 实测 kline.bars 直调 500「begin expects string, got int」）。
+        emit_name = str(fn.get("name") or name)
+        if emit_name != name:
+            ns = emit_name.split(".", 1)[0]
+        try:
+            call_line = self._build_call_line(emit_name, params, kwargs, market=mkt)
+        except UsageError as e:
+            if fn.get("resolved_from"):
+                # 门面名直调形参按目录合同（kline.bars 门面用 symbol/n，
+                # 底层 query_bars 用 sym/limit）——报错必须教正确写法
+                raise UsageError(
+                    f"{e}\n提示：{fn['resolved_from']} 是友好门面名，已解析到目录"
+                    f"函数 {emit_name}；形参按目录合同，形参写法不同时请直接 "
+                    f"cli.{fn['resolved_from']}(...) 属性访问", code="params") from e
+            raise
         normalizer = fn.get("normalize_with")
         if normalizer and not _raw:
             lines = [f"__r := {call_line}", f"return {normalizer}(__r)"]
@@ -1785,8 +1801,9 @@ class Client:
                 "否则建议分批 + 增量拉取。",
                 stacklevel=3)
         pairs = []
+        emit_name = str(fn.get("name") or name)  # 别名不跨命名空间，ns 沿用原值
         for s in syms:
-            line = self._build_call_line(name, params, kwargs, sym_override=s,
+            line = self._build_call_line(emit_name, params, kwargs, sym_override=s,
                                          sym_param=sym_param, market=batch_mk)
             pairs.append(f'{_xs_literal(s)}: {normalizer}({line})' if normalizer and not _raw
                          else f"{_xs_literal(s)}: {line}")
