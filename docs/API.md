@@ -4785,7 +4785,7 @@ K 线序列（日/周/月）→ DataFrame：date/open/high/low/close/volume/amou
 - 回测取历史收盘价序列
 - 某票过去一年的量价数据
 
-**边界**：日K为交易日 EOD 收盘口径（每交易日收盘后更新，盘中不含当日未收盘 bar；要盘中实时价用 cli.kline.live）；要前复权/后复权价用 cli.kline.bars(adj=...)(组合面)；要分钟级用 cli.kline.min_bars。pre_close/change/amplitude 为推导列（由 close÷(1+percent) 反推，源涨跌幅缺失的行诚实缺列不补 0）；换手率不在此面——用 cli.valuation.daily_basic（fields 含 turnover_rate，自由流通口径），逐行 join 不经济且口径分域。
+**边界**：日K为交易日 EOD 收盘口径（每交易日收盘后更新，盘中不含当日未收盘 bar；要盘中实时价用 cli.kline.live）；要前复权/后复权价用 cli.kline.bars(adj=...)(组合面)；要分钟级用 cli.kline.min_bars。pre_close/change/amplitude 为推导列（由 close÷(1+percent) 反推，源涨跌幅缺失的行诚实缺列不补 0）；换手率不在此面——用 cli.valuation.daily_basic（fields 含 turnover_rate，自由流通口径），逐行 join 不经济且口径分域。北交所换码标的（2025-09-30 行情切码）三边界：920 新码深史自 2023-12-29 起（挂牌段上游即缺，BACKLOG R4）；旧码序列冻结于 2025-09-30 且 2024+ 存在量纲脏行（读 2024+ 可能 DataError，属上游数据缺陷非单位声明问题）；换码票一律用 canonical 新码。
 
 **覆盖起点**：源头无稳定起点（覆盖起点随市场与标的而异（日线自各市场最早可得日；各市场/标的以首根可得 K 线为准））
 **输入参数**
@@ -6180,7 +6180,7 @@ cli.moneyflow.live("600519")
 - 沪深港通南向/北向资金序列
 - 外资动向（沪股通/深股通/港股通）跟踪
 
-**边界**：2014-11-17 起日频序列、金额统一为元（服务端已将原值百万元 ×1e6）；口径切换警戒：2024-08-19 起交易所停止披露北向每日净买入额、改披露成交总额（2024-08-16 为最后一日净流入）；2016-12-05 前深股通/港股通（深）未开通对应列 nil 不补 0。
+**边界**：2014-11-17 起日频序列、金额统一为元（服务端已将原值百万元 ×1e6）；口径切换警戒：2024-08-19 起交易所停止披露北向每日净买入额、改披露成交总额（2024-08-16 为最后一日净流入）；2016-12-05 前深股通/港股通（深）未开通对应列 nil 不补 0；南向三列（south_money/ggt_ss/ggt_sz）2026-11-20 起 25 个交易日冻结在 ±0.5% 窄带（同期北向正常波动、行不变量仍自洽）——疑上游停披露后转累计/慢变量口径，核查中（BACKLOG 轨道 R3），该三列在定性前不要当日度净买入用。
 
 **覆盖起点**：2014-11-17（沪股通开通日起；2024-08-19 起交易所停披露盘中净买入额、改披露成交总额）
 **输入参数**
@@ -14294,7 +14294,7 @@ A 股上市银行资产质量监管口径（年报原文五级分类表 + 拨备
 - 可用性：cn/hk/us——美股 2026-12-02 实测 `dividend.history("AAPL")` 返回 15 条 （dps/除权日/派息日/公告日齐全、货币 USD）；美股分红窗口固定 cash 口径 （除权日往前 12 个月），不读 bonus.CNHK_WINDOW 的 fiscal 开关
 - 美股新鲜度预警：美股分红上游链（record-level）的自动刷新已于 2026-10-15 退役 （dag_registry 标 retired），当前仅靠 8-K/6-K 公告抽取增量 + 手动回补 （`dbtool trigger-crawl` 按票触发）。**不承诺日更**——查询前先看 `announce` 列 判断覆盖到哪一期
 - 美股派生字段缺失：payout_ratio / net_profit 对美股恒 0（上游未回填）。要派息率 请用 DPS ÷ 对应期 EPS 自行计算
-- 已知问题：最新年度/中期分红记录的 net_profit/payout_ratio 列可能回填滞后（暂为 0）， 仅影响 history 明细展示；筛选/快照走 TTM 派息指标（$BONUS_TTM_RATE_LAST）不受影响。 screen_quality 默认「精品」窗口=股息率>3% 且派息率 30%–70%，出界判 False 属设计
+- 已知问题：最新年度/中期分红记录的 net_profit/payout_ratio 列可能回填滞后（暂为 0）， 仅影响 history 明细展示；筛选/快照走 TTM 股利支付率（$BONUS_TTM_RATE_LAST=分红/归母净利，勿与股息率 $BONUS_RATE_TTM_LAST 混淆）不受影响。 screen_quality 默认「精品」窗口=股息率>3% 且派息率 30%–70%，出界判 False 属设计
 - 已知问题：直调 bonus.query_count_window 恒返回 0（上游 count 聚合存在缺陷）； 需要窗口计数用 dividend.window_stats / dividend.history 自行统计（SDK 已按除权日 自行计数绕开该缺陷）
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
