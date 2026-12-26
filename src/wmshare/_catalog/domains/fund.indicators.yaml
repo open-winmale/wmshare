@@ -122,7 +122,7 @@ metric_groups:
       - {code: '$GW_RATE', cn: 商誉占净资产比率, range: [-0.01, 10]}
       - {code: '$LD', cn: 流动比率, range: [0, 200]}
       - {code: '$QUICK_RATIO_LAST', cn: 最新速动比率, range: [0, 200]}
-      - {code: '$WACC', cn: 加权平均资本成本, range: [-1, 1], note: '**负值不可用于折现**。2026-12-17 起主公式已整链重写（平台 ev_base.xs：市值权重 + 利息支出分子 + 税率 25% 钳制 + 债务可信闸门 $WACC_DEBT_OK）——2026-12-16 实测的三大负值根因（$SETL≤0 权重 3322 票 / $FE<0 分子 1020 票 / $TAXR>1 失真 71 票）均已消除。**残留**：逐票 Beta 未回归（全市场中性 1.0）、HK/US 无风险利率仍占位 0.035——WACC 仍非逐票精确值，做个股折现前自备 Beta。2026-12-18 探针（8 票）实测 0.027~0.082、零负值；全市场量级复核另批（docs/backlog 台账）。历史素材 wacc_probe'}
+      - {code: '$WACC', cn: 加权平均资本成本, range: [-1, 1], note: '**负值不可用于折现**。2026-12-17 起主公式已整链重写（平台 ev_base.xs：市值权重 + 利息支出分子 + 税率 25% 钳制 + 债务可信闸门 $WACC_DEBT_OK）——2026-12-16 实测的三大负值根因（$SETL≤0 权重 3322 票 / $FE<0 分子 1020 票 / $TAXR>1 失真 71 票）均已消除。**残留**：逐票 Beta 未回归（全市场中性 1.0）；HK $RF 仍占位 0.035；US $RF 已接 FRED DGS10（script 94927cd3）但 2026-12-26 prod 实测 US $RF/$RM/$RSE/$WACC 全 400（热载后辅助函数未定义，修复挂 script）——修复前 US 折现链不可用。CN 2026-12-18 探针（8 票）实测 0.027~0.082、零负值；全市场量级复核另批。历史素材 wacc_probe'}
   - id: efficiency
     cn: 运营效率
     caliber: 周转天数=360/周转率；CCC=应收+存货-应付天数；费用率=费用/营收
@@ -192,19 +192,21 @@ metric_groups:
   # 12-17 平台修复（script 仓 714dbdd4）后 CN 侧 $RF=中债国债 10Y 动态值（逐日随
   # 曲线漂移，2026-12-17 实测 1.6822%）、$ERP=6.5% 常量拆分、$RM=$RF+$ERP；
   # $BETA 全市场中性 1.0（逐票回归挂账：单股 252 日回归实测为负，须 Blume 调整
-  # +clamp 后才可接入，ev_base.xs 挂账单列）。HK/US 的 $RF 仍 0.035 占位
-  # （无国债曲线源，known-limitation）。故 $RSE(CN)≈1.6822%+1.0×6.5%≈8.2%、
+  # +clamp 后才可接入，ev_base.xs 挂账单列）。HK 的 $RF 仍 0.035 占位
+  # （无港债曲线源，HKMA EFBN 选型已定待采集）；US 的 $RF 已接 FRED DGS10
+  # （script 94927cd3，2026-12-26）但 prod 实测 $RF/$RM/$RSE/$WACC 400
+  # （热载后 _us_rf_from_fred 未定义，修复挂 script）。故 $RSE(CN)≈1.6822%+1.0×6.5%≈8.2%、
   # 逐日漂移但全市场同值——「非逐票」对 Beta 仍成立，做个股折现前自备 Beta。
   # 下方 WACC 链 11 码与 $ERP 为 12-17 修复新增/改口径码，一并纳入精选组给
   # cat.metric_meta() 量级界与口径注；量级界先放宽覆盖修复后口径，待本批探针
   # 实测收紧（标注「量级界待实测复核」）。
   - id: valuation_params
     cn: 估值参数（WACC/CAPM 链）
-    caliber: 'CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WACC_KD×(1-$WACC_TAX)（2026-12-17 平台重写后口径）。CN 侧 $RF 走中债 10Y 动态、$ERP=6.5% 常量、$BETA=1.0 市场中性（逐票回归挂账）；HK/US $RF 占位 0.035'
+    caliber: 'CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WACC_KD×(1-$WACC_TAX)（2026-12-17 平台重写后口径）。CN 侧 $RF 走中债 10Y 动态、$ERP=6.5% 常量、$BETA=1.0 市场中性（逐票回归挂账）；HK $RF 占位 0.035；US $RF 已接 FRED DGS10（script 94927cd3，2026-12-26 prod 实测 $RF/$RM/$RSE/$WACC 400——热载后辅助函数未定义，修复挂 script）'
     depends_on: [market.kline, fund.statements]
     unit: 小数（0.082 = 8.2%）；金额码为亿元
     metrics:
-      - {code: '$RF', cn: 无风险利率, range: [0, 0.2], note: 'CN=中债国债 10Y 到期收益率动态值（小数；2026-12-18 实测 0.016822，随曲线逐日漂移）；HK/US=占位常数 0.035（无国债曲线源）。metrics.json cn 后缀 (%) 为上游措辞，值口径=小数（2026-12-18 探针复核）'}
+      - {code: '$RF', cn: 无风险利率, range: [0, 0.2], note: 'CN=中债国债 10Y 到期收益率动态值（小数；2026-12-18 实测 0.016822，随曲线逐日漂移）；HK=占位常数 0.035（无港债曲线源，HKMA EFBN 选型定案待采集）；US=已接 FRED DGS10 动态（script 94927cd3；**2026-12-26 prod 实测 US $RF/$RM/$RSE/$WACC 全 400——热载后 _us_rf_from_fred 未定义，修复前 US 折现链不可用**）。metrics.json cn 后缀 (%) 为上游措辞，值口径=小数（2026-12-18 探针复核）'}
       - {code: '$ERP', cn: 股权风险溢价ERP, range: [0, 0.2], note: '0.065 常量（小数；与 Rf 拆开，避免 Rf 一动 ERP 漂移）；2026-12-18 探针复核'}
       - {code: '$RM', cn: 市场预期回报率, range: [0, 0.5], note: '=$RF+$ERP（小数；2026-12-18 实测 0.081822）'}
       - {code: '$BETA', cn: 风险偏好（Beta）, range: [0, 5], note: '全市场中性 1.0——**未做个股回归**（单股 252 日回归实测为负，须 Blume 调整+clamp[0.5,2.0] 后接入，平台挂账）；个股风险定价须自备 Beta'}
