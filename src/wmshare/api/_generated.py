@@ -4184,7 +4184,7 @@ class Pdf_docNS(_Ns):
     - 短文走 pdftotext 正文（read_text）；财报类走 report.md markdown 与经营评述 （read_markdown）；未就绪时 read_text 不入队（纯读）
     - submit/ensure 为写面（触发抓取任务，需 ops:pipeline 能力），默认 internal 不进公开门面； 无能力时 submit 返回 submit_unavailable 软失败
     - **kind 取值**（12 值，上游写入口径）：notice / short_notice / filing / prospectus / power / us_filing / finpdf_backup / dividend_calendar / dividend_notice / workout / postal_us / postal_jp。读侧原样下推、不做枚举校验，未知值返空而非报错；别名 （notice_short→short_notice、annual|half|q1|q3|ndbg|zqbg|yjdbg|sjdbg→filing、 power_price→power）须调用方自行归一——本层不做映射
-    - **招股书检索路径**：`kind="prospectus"`（不是中文「招股说明书」）。A 股招股书 原文在库（raw 源 3,583 行 + PDF 归档），按 title 含「招股」也可召回；**港美招股书 库内无表**（采集任务不存在），传美股/港股码会返空——属采集缺口不是检索问题
+    - **招股书检索路径**：`kind="prospectus"` 只命中正主招股说明书（600519 实测 1 行）； `title="招股"` 覆盖更广（实测 3 行）——**附录/附件类归 `kind=filing`**，只查 prospectus 会漏。两者并用才完整。**港美招股书库内无表**（采集任务不存在）， 传美股/港股码会返空——属采集缺口不是检索问题
     """
 
     def search(self, opts: dict | None = None, _raw: bool = False) -> Any:
