@@ -224,13 +224,21 @@ def main(cli=None, market_clients=None) -> None:
         print(f"  跳过：code={e.code} {e}")
 
     # 2) 行业内筛选：一级行业等值 + 有效 PB（出处 市赚率.行业排名.xs 积木）
+    #    ⚠ $INDUSTRY_CUR_1 存的是行业**键**（"industry.S48"），不是中文名：
+    #      写 '$INDUSTRY_CUR_1 == "银行"' 恒命中 0 行（不报错，静默空集）。
+    #      中文名 → 键的转换走 cli.stocks.industries()（其 symbol 是 "S48"，需加 industry. 前缀）。
     print("\n--- 行业内筛选：银行里 PB > 0 的票 ---")
     try:
+        l1 = cli.stocks.industries(1)
+        bank_key = next(
+            "industry." + str(r["symbol"])
+            for r in l1.to_dict("records") if r["name"] == "银行"
+        )
         res = cli.screener.query(
-            '$INDUSTRY_CUR_1 == "银行" && $PB_TTM_LAST > 0',
+            f'$INDUSTRY_CUR_1 == "{bank_key}" && $PB_TTM_LAST > 0',
             order="$PB_TTM_LAST", limit=5,
         )
-        print(f"  命中 {res['data']['count']} 只（行业名可先用 cli.stocks.industries(\"sw2021\") 查）")
+        print(f"  命中 {res['data']['count']} 只（行业键 {bank_key} 由 industries(1) 查得）")
         for r in _rows(res):
             print(f"  {r['symbol']}  {r['name']:<6}  PB {r['$PB_TTM_LAST']:.2f}")
     except WmshareError as e:

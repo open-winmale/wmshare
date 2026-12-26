@@ -115,6 +115,36 @@ def is_dead(m: dict) -> bool:
 MANUAL_SILENT_NONE = {"$ID_ADP"}
 
 
+# 值域形态声明（2026-12-26 live 实测）：这些码存的是**行业键/代码**而非中文名，
+# 在 screener / INDEX_QUERY_SPEC 的 where 里必须与键等值——写中文名不报错、静默 0 行
+# （实测 $INDUSTRY_CUR_1 == "银行" → 0 行；== "industry.S48" → 42 行）。
+# 注意与 cli.stocks.industry_members(industry=...) 的区别：那个接口接受中文名。
+DOMAIN_KEYS = {
+    "$INDUSTRY_CUR_1": "行业键 `industry` + `.SXX`（申万一级，如 `industry.S48`=银行）",
+    "$INDUSTRY_CUR_2": "行业键 `industry` + `.SXX`（申万二级）",
+    "$INDUSTRY_CUR_3": "行业键 `industry` + `.SXX`（申万三级，如 `industry.S340501`）",
+    "$INDUSTRY_CUR": "行业键 `industry` + `.SXX`（申万三级）",
+    "$ORG_INDUSTRY_CODE": "纯行业代码（如 `S480301`），不带 `industry.` 前缀",
+    "$ORG_INDUSTRY_INDEX": "`industry.SXX` 形态，可直传 `cli.index.trend`",
+}
+
+# 数组类标签码的筛选写法声明（2026-12-26 kernel 下推白名单实证）：
+# HAS/IN 走索引列下推（实测 ≈70 EC）；CONTAINS 不在下推白名单里，
+# 对数组做的是「拼接后子串匹配」——既误伤（"电力" 命中 "电力设备"：404 vs 106 行），
+# 又是全表逐行求值（实测 50,421 vs 70 EC）。逐码页必须把这层教清楚。
+TAG_ARRAY_CODES = {
+    "$INDUSTRY_TAGS": "`HAS($INDUSTRY_TAGS, \"证券\")`；**禁用 `CONTAINS`**（子串误伤 + 无法下推）",
+    "$ORG_INDUSTRY_TAGS": "原值是 `-` 拼接的**字符串**；按元素判断请改用数组版 `$INDUSTRY_TAGS` + `HAS`",
+    "$CSRC_INDUSTRY_TAGS": "`HAS($CSRC_INDUSTRY_TAGS, \"金融业\")`；**禁用 `CONTAINS`**",
+    "$CONCEPT_TAGS": "`HAS($CONCEPT_TAGS, \"人工智能\")`；**禁用 `CONTAINS`**",
+    "$INDEX_MEMBERSHIP_TAGS": "`HAS($INDEX_MEMBERSHIP_TAGS, \"沪深300\")`；**禁用 `CONTAINS`**",
+    "$HOLDER_TYPE_TAGS": "`HAS($HOLDER_TYPE_TAGS, \"QFII\")`；**禁用 `CONTAINS`**",
+    "$HOLDER_TYPE_TAGS_LAST": "`HAS($HOLDER_TYPE_TAGS_LAST, \"QFII\")`；**禁用 `CONTAINS`**",
+    "$PRODUCT_NAME_TAGS": "`HAS($PRODUCT_NAME_TAGS, \"白酒\")`；**禁用 `CONTAINS`**",
+    "$EM2016_TAGS": "`HAS($EM2016_TAGS, \"金融\")`；**禁用 `CONTAINS`**",
+}
+
+
 # 上游 desc 偶有 XS 表达式残片（如 `$KLINE_DAY`、`$AMPLITUDE`）被当成中文名抽进
 # metrics.json。渲染层只清洗显示名、正文保留原文；不碰 metrics.json（extract --check 硬门禁）。
 _XS_FRAGMENT_RE = re.compile(r"^\s*[/+*]|STRING\(|m_ref_info\.")
@@ -653,13 +683,27 @@ def build_pages() -> dict[Path, str]:
         silent_line = ("\n> ⚠️ **实测警示（2026-12-26 live）**：该码目录在册但现会话取数"
                        "静默返 `None`，不可用于计算；目录口径修正随上游提取侧。\n") \
             if code in MANUAL_SILENT_NONE else ""
+        # 值域形态：写中文名不报错、静默 0 行——必须是键等值（实测 2026-12-26）
+        domain_line = (f"\n> **值域形态**：{DOMAIN_KEYS[code]}。在 `screener.query` / "
+                       "`INDEX_QUERY_SPEC` 的判据里必须与键等值——写中文名**不报错但"
+                       "静默命中 0 行**。\n") if code in DOMAIN_KEYS else ""
+        # 数组标签码：HAS 可下推、CONTAINS 子串误伤且全表扫描
+        tag_line = (f"\n> **筛选写法**：{TAG_ARRAY_CODES[code]}。数组列用 `HAS`/`IN` "
+                    "可走索引列下推；`CONTAINS` 做的是拼接字符串子串匹配，"
+                    "会跨层级误伤且退回逐行求值（成本高约 720 倍）。\n") \
+            if code in TAG_ARRAY_CODES else ""
+        # 三个 blockquote 项：无前导换行、自带尾换行；块前补一个空行
+        notes = "".join(
+            s.lstrip("\n") for s in (silent_line, domain_line, tag_line) if s
+        )
+        notes_block = ("\n" + notes.rstrip("\n")) if notes else ""
         pages[PAGES_DIR / f"{code.lstrip('$')}.md"] = f"""# `{code}` — {display_cn(m)}
 
 **类型/市场**：{CHAPTER_TITLES[chapter]} · {markets}
 {raw_cn_line}**单位/换算**：{_unit_line(code, overrides, unit_kinds.get(code))}
 **族前缀**：{_family_label(code)}
 {guard_line}{gated}
-{fetch_line}{silent_line}
+{fetch_line}{notes_block}
 
 检索与批量见 [GUIDE](../GUIDE.md)；全量码表 [INDICATORS.md](../INDICATORS.md)；
 目录核实用 `cat.search("{code}")` / `cat.function("indicator.get")`。

@@ -998,9 +998,13 @@ def _cost_chain_3(name: str, p: dict[str, Any], out: dict[str, Any], *,
                    note="索引单票点查 ≈90 EC（2026-11-23 实测）；未收录返回 None")
     elif name == "board.concept_members":
         # 实测（2026-11-23 live）：CONTAINS 过滤无法走索引，冷 81,148 → 热 ≈200 EC。
+        # 2026-12-26 补测：同形过滤改 HAS 走索引列下推 70 EC（单条件 50,421 → 70，
+        # 约 720 倍）；CONTAINS 不在 kernel 下推白名单，对数组做拼接子串匹配。
+        # 用户文档侧已同步（GUIDE §4.0 + 逐码页「筛选写法」）。
         out.update(ec_lo=200, ec_hi=85_000, model="measured",
                    note="索引全表扫描：冷 ≈8.1 万 EC、当日复跑走 memo ≈200 EC；"
-                        "limit 只影响返回行数不影响冷态成本")
+                        "limit 只影响返回行数不影响冷态成本。"
+                        "改 HAS() 可下推（≈70 EC）")
     elif name == "board.concept_list":
         # 实测（2026-11-24 live）：日更物化档 memo 点查 109~113 EC（limit 不影响，
         # memo 整读）；物化的投影+聚合冷态由服务端 cron 承担，不经本接口。
