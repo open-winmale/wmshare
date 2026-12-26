@@ -118,3 +118,29 @@ def test_bars_czce_pre_close_sentinel_resolved():
     cli4.session.result = [_row("20260331", pre_close=0.0, exchange="CZCE")]
     raw = cli4.option.bars("UR705P1920.CZCE", limit=20, _raw=True)
     assert raw[0]["pre_close"] == 0.0
+
+
+def test_bars_single_sided_range_rejected():
+    """D4②/P3-1（2026-12-26）：begin/end 须成对——单边前置 Fail-Fast 零 EC。
+
+    目录 yaml 早已声明「begin 须与 end 成对」，此前 SDK 与 script 都没实现，
+    服务端把单边当开区间静默执行且读放大 2 倍。此处锁客户端前置守卫。
+    """
+    import pytest
+
+    from wmshare.errors import UsageError
+
+    cli = _client()
+    with pytest.raises(UsageError) as exc:
+        cli.option.bars("10004567.SH", limit=20, begin="2026-01-01")
+    assert exc.value.code == "range"
+    with pytest.raises(UsageError) as exc2:
+        cli.option.bars("10004567.SH", limit=20, end="2026-03-31")
+    assert exc2.value.code == "range"
+    # 零请求：守卫在发请求前（无 /xs/eval 调用）
+    assert not any(c["url"].endswith("/xs/eval") for c in cli.session.calls)
+    # 成对/全缺省均放行
+    cli.session.result = [_row("20260105")]
+    cli.option.bars("10004567.SH", limit=20, begin="2026-01-01", end="2026-03-31")
+    cli.option.bars("10004567.SH", limit=20)
+

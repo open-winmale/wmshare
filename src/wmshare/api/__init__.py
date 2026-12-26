@@ -7517,13 +7517,23 @@ class OptionApi(_Api):
         :param contract: 合约码（10004567.SH / m2405-C-3000.DCE 形态；后缀路由
             八所：.SH/.SZ/.CFX/.DCE/.CZCE/.SHF/.INE/.GFE）
         :param limit: 返回行数，默认 120（上限 1000，超限受控报错）
-        :param begin: 区间起点 YYYY-MM-DD/YYYYMMDD（与 end 成对使用；可选）
+        :param begin: 区间起点 YYYY-MM-DD/YYYYMMDD（**须与 end 同时提供**）
         :param end: 区间终点（含）；区间命中 >1000 行受控报错——请缩小窗口分段
             查询（不静默截断）
         :returns: DataFrame/行表 · date/open/high/low/close/pre_close/
             pre_settle/settle/vol(张)/amount(元)/oi(张)/exchange
             （CZCE 域 ``pre_close`` 恒为 None——上游不提供昨收，0.0 哨兵已读侧消解）
+
+        :raises UsageError: ``begin``/``end`` 只给一端（code="range"）。此前服务端
+            把单边当开区间静默执行，且走 2000 行全读倒筛（读放大 2 倍于 1000 行
+            上限）——2026-12-26 批 A-2 按目录既有的「成对」声明（deriv.option.yaml）
+            兑现为前置 Fail-Fast，零 EC 直接报错。
         """
+        # 成对校验前置（2026-12-26 D4②/P3-1，范式同 kline.bars/moneyflow.bars）：
+        # 目录 yaml 早已声明「begin 须与 end 成对」，此前两侧都没实现——属契约未兑现。
+        if bool(begin) != bool(end):
+            raise UsageError("begin 与 end 需同时提供（单边区间不支持）",
+                             code="range")
         # begin/end 缺省按 "" 占位发射（同 futures.holding 缺省串参合同）：
         # 服务端把空串视为「不限区间」，显式发射保持目录参数序 [contract,
         # limit, begin, end] 与 eval 载荷逐字一致（远端 ts-158/159 合同）。
