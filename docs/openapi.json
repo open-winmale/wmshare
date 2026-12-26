@@ -17477,7 +17477,7 @@
       "post": {
         "operationId": "option_bars",
         "summary": "单合约期权日行情（date 升序；支持 begin/end 区间）。",
-        "description": "单合约期权日行情序列（价=元、量=张），期权走势与波动分析；合约筛选、用 ``contracts()``，链截面用 ``chain()``。、:returns: DataFrame/行表 · date/open/high/low/close/pre_close/、pre_settle/settle/vol(张)/amount(元)/oi(张)/exchange、底层目录函数 `option.bars`。SDK 调用：`cli.option.bars(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "单合约期权日行情序列（价=元、量=张），期权走势与波动分析；合约筛选、用 ``contracts()``，链截面用 ``chain()``。、:returns: DataFrame/行表 · date/open/high/low/close/pre_close/、pre_settle/settle/vol(张)/amount(元)/oi(张)/exchange、（CZCE 域 ``pre_close`` 恒为 None——上游不提供昨收，0.0 哨兵已读侧消解）、底层目录函数 `option.bars`。SDK 调用：`cli.option.bars(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "市场行情"
         ],

@@ -7461,6 +7461,23 @@ class LimitlistApi(_Api):
         return _out(_sort_rows_by_date(rows))
 
 
+def _guard_czce_pre_close(rows: Any, contract: str) -> Any:
+    """CZCE 域期权 ``pre_close`` 0.0 哨兵读侧消解（批 4E P3-2）。
+
+    CZCE 上游不提供昨收，写入侧兜 0.0 且与真 0 在库内不可分——该域 pre_close
+    读侧整列置 None（域级守卫，FIELD_CONVENTIONS「昨收」行注记同步）；
+    其余所 pre_close 真 0 保留不动。``_raw=True`` 原始口径不受守卫影响。
+    """
+    if not isinstance(contract, str) or not contract.upper().endswith(".CZCE"):
+        return rows
+    if isinstance(rows, list):
+        for r in rows:
+            if isinstance(r, dict) and isinstance(r.get("pre_close"), (int, float)) \
+                    and r["pre_close"] <= 0:
+                r["pre_close"] = None
+    return rows
+
+
 class OptionApi(_Api):
     """A 股期权（金融三所 + 商品五所；价=元/量=张）。
 
@@ -7505,12 +7522,15 @@ class OptionApi(_Api):
             查询（不静默截断）
         :returns: DataFrame/行表 · date/open/high/low/close/pre_close/
             pre_settle/settle/vol(张)/amount(元)/oi(张)/exchange
+            （CZCE 域 ``pre_close`` 恒为 None——上游不提供昨收，0.0 哨兵已读侧消解）
         """
         # begin/end 缺省按 "" 占位发射（同 futures.holding 缺省串参合同）：
         # 服务端把空串视为「不限区间」，显式发射保持目录参数序 [contract,
         # limit, begin, end] 与 eval 载荷逐字一致（远端 ts-158/159 合同）。
         rows = self._c.call("option.bars", contract=contract, limit=limit,
                             begin=begin, end=end, _raw=_raw)
+        if not _raw:
+            rows = _guard_czce_pre_close(rows, contract)
         return _out(_sort_rows_by_date(rows), raw=_raw)
 
     def chain(self, underlying: str, date: str | None = None,

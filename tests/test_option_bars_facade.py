@@ -93,3 +93,28 @@ def test_bars_catalog_params_declared():
     names = [p["name"] for p in fn["params"]]
     assert names == ["contract", "limit", "begin", "end"]
     assert fn["ranges"]["pre_close"] == [0, 1.0e5]
+
+
+def test_bars_czce_pre_close_sentinel_resolved():
+    """批 4E P3-2：CZCE 域 pre_close 0.0 哨兵读侧消解为 None；其余所真 0 保留。"""
+    cli = _client()
+    cli.session.result = [_row("20260331", pre_close=0.0, exchange="CZCE")]
+    df = cli.option.bars("UR705P1920.CZCE", limit=20)
+    import pandas as pd
+
+    assert df["pre_close"].iloc[0] is None or pd.isna(df["pre_close"].iloc[0])
+    # 其余所 pre_close=0.0 是真值（库内与哨兵同形），不消解
+    cli2 = _client()
+    cli2.session.result = [_row("20260331", pre_close=0.0, exchange="SSE")]
+    df2 = cli2.option.bars("10004567.SH", limit=20)
+    assert df2["pre_close"].iloc[0] == 0.0
+    # 非负真值同样保留
+    cli3 = _client()
+    cli3.session.result = [_row("20260331", pre_close=12.5, exchange="CZCE")]
+    df3 = cli3.option.bars("UR705P1920.CZCE", limit=20)
+    assert df3["pre_close"].iloc[0] == 12.5
+    # _raw 原始口径不受守卫影响（哨兵如实透出）
+    cli4 = _client()
+    cli4.session.result = [_row("20260331", pre_close=0.0, exchange="CZCE")]
+    raw = cli4.option.bars("UR705P1920.CZCE", limit=20, _raw=True)
+    assert raw[0]["pre_close"] == 0.0
