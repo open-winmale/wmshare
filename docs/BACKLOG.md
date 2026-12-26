@@ -128,7 +128,8 @@
 
 ### 轨道 R · 路由批实测登记的数据面缺陷（2026-12-25，AI 亲和性双路径实测产出）
 
-> 来源：裸 SDK vs SKILL 双代理 6 任务轨迹 + 覆盖度/路由电池（183 探针）。
+> 来源：裸 SDK vs SKILL 双代理 6 任务轨迹 + 覆盖度/路由电池（183 探针）；
+> R8–R11 为 2026-12-26 闭环复测（修复后 4.57.0 双代理同 6 任务）新增。
 > 均为数据面/服务端问题，不在 SDK 侧修复范围；SDK 侧已把文案与文档口径改为实测真值。
 
 | # | 缺陷 | 实测证据 | 建议处置 |
@@ -140,6 +141,10 @@
 | R5 | `$INDEX_AMOUNT_DAY/WEEK/LAST` 三码 400 undefine（目录可搜到、一选即炸）；`$ID_ADP` 静默 None | 抽样 31 码存活 27 | 死码清单收编（gen_indicators is_dead 口径） |
 | R6 | `cat.metric()` 只回 {code, cn} 无单位/描述；159/391 公开函数 cat.function 无 params（L1 条目）；`$*_LAST` 与 hist_stats 的 as_of 锚点口径不一（报告期 vs 交易日） | 双代理轨迹两路独立抱怨 | 元数据面补课（可与 parity 元数据主线合批） |
 | R7 | SkillHub wm-data/wm-xs 与 SDK skill 三面分叉互不引用（$GDP 万亿 vs 元标注、龙虎榜 supported vs unsupported、346 vs 3056 码表） | 12-25 SkillHub 包解包对拍 | 跨仓对齐（见轨道 F 之后立项） |
+| R8 | `screener.query` 对「目录已知但选股索引未物化」的码静默 count=0 且按扫描计费；目录未知码则客户端 CatalogError 0 EC——同一「质押进选股」证伪意图，一发 0 EC、一发 45,668 EC，行为与成本双不对称 | 12-26 闭环复测双侧：`$EQUITYPLEDGE_PF_TSR`→客户端拦截 0 EC；`$EQUITYPLEDGE_PF_NUM > 0`→服务端扫描 count=0 计 45,668 EC | 校验层对「目录有码但不在索引」给出显式提示（或 docstring 高亮未物化码清单）；证伪成本口径写进接口页显眼处 |
+| R9 | `equity.query_pledge_summary` 成本模型按空样本校准（茅台无质押记录→155 EC/票档位），真实有质押票 ≈5,916 EC/票（20 票批量实付 118,316 EC，低估 ~40 倍）——违反防坑 #9「档位 live 实测校准」精神（样本挑了无记录票） | 12-26 pathB2 task6：cost_estimate 108~248 EC/票 vs call_batch 20 票实付 118,316 EC | 用有质押记录样本重校准档位；模型文案注明「空样本口径，有记录票约 ×40」 |
+| R10 | `income.diagnose` 完全相同参数重跑 memo 未命中、双计费（20,677 EC ×2） | 12-26 pathB2 task5：calls.jsonl 两条同 kw 同 ec 记录 | 结果缓存键覆盖 diagnose（含 include_history），或 SDK 在重跑前提示「将再次计费」 |
+| R11 | `$BONUS_RATE_TTM_LAST`（股息率 TTM）与 `$BONUS_TTM_RATE_LAST`（股利支付率）词序反转、语义全异，路径 B 实踩「差点用错码」 | 双码 `cat.metric` 实证：cn 分别为「股息率(LTM·报告期)(%)」「股利支付率(%)」 | 与 R6 元数据补课合批：cat.metric 补单位/描述 + 近名码消歧注记 |
 
 ### 轨道 F · skillhub 暴露面（2026-12-19，方案 B 定稿）
 
