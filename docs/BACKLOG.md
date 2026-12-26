@@ -157,7 +157,7 @@ unit_audit_summary.json superseded 段落机器可查；两套数字标注不同
 |---|---|---|---|
 | R1 | `macro.query` 静默截断：n=24/120 实际只回 10 期（docstring 承诺 1–48、SKILL 承诺「不静默截断」，双违约） | 2026-12-25 控制组：6→6、24→10、120→10 | 服务端分页或 SDK 对 n>10 显式报错/标注 |
 | R2 | `$TSF_STOCK` 双通道分裂：`macro.asof` 返 0（上游兜 0 哨兵穿透）、`indicator.get` 同码返 4.68e14 元真值 | 同日双通道对拍 | asof 通道接 0 值守卫（同 futures 价列守卫范式） |
-| R3 | hsgt 南向三列（south_money/ggt_ss/ggt_sz）25 个交易日冻结 ±0.5% 窄带 | 2026-11-20~12-24 逐日序列（北向同期剧烈波动） | 上游核查停更/填充；SDK 先在 boundary 声明疑点 |
+| R3 | hsgt 南向三列（south_money/ggt_ss/ggt_sz）25 个交易日冻结 ±0.5% 窄带 | 2026-11-20~12-24 逐日序列（北向同期剧烈波动）；**12-26 定性完成**：上游源直连现值与库内逐日全等（south 55,1xx~55,4xx 百万窄带、ggt_ss 32,4xx~32,6xx）——上游发的就是慢变量形态，非停更/填充 | **定性=上游口径变更**：处置走替代源立项（行情站港股通资金流摘要接口建南向采集腿，源名不入公开文档）；airflow 冻结探测器已入 data_guard（定性落地后调阈值防告警疲劳）；SDK boundary 已声明疑点；回补无意义（上游同口径）不执行 |
 | R4 | 北交所日 K 历史断档：920982 深度只到 2023-12-29（挂牌→2023-11 两码皆无）；旧码 832982 读 2024+ 触发量纲 DataError（脏行） | 锚点 limit=1 二段探针 | 上游回补或 coverage.json known_gaps 声明 |
 | R5 | `$INDEX_AMOUNT_DAY/WEEK/LAST` 三码 400 undefine（目录可搜到、一选即炸）；`$ID_ADP` 静默 None | 抽样 31 码存活 27 | 死码清单收编（gen_indicators is_dead 口径） |
 | R6 | `cat.metric()` 只回 {code, cn} 无单位/描述；159/391 公开函数 cat.function 无 params（L1 条目）；`$*_LAST` 与 hist_stats 的 as_of 锚点口径不一（报告期 vs 交易日） | 双代理轨迹两路独立抱怨 | 元数据面补课（可与 parity 元数据主线合批） |

@@ -9,6 +9,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.58.0] - 2026-12-26
+
+服务端数据面修复批：路由批闭环实测与五路只读调研的 10 项处置（6 根治 + 4 声明）+ 治理债收尾。
+
+### Added
+
+- `cat.function()` 投影上游签名 `params`（真源 inventory.json 一直在，合并视图此前丢弃——159 个 L1 条目从此可直接读到形参合同）
+- `cat.metric()` 四源合并：metric_taxonomy sidecar（`scope/topic/period/unit_kind/status`）+ units.yaml 台账（`native_unit/base_unit/note`）+ 机器可读锚点 `anchor`（`report_period` / `trade_date` / `sampling_date`）；`valuation.hist_stats` 信封显式 `as_of_semantics="trade_date"`（与 `indicator.get` 财报口径互认）
+- 选股防白扫计费：`screener.query` 对「目录有码但选股索引未物化」的码本地拦截（`metric_not_materialized`，0 EC；field_exprs 取不到 fail-open 不阻断）——此形态生产实测一发 45,668 EC 且恒 count=0
+- index 会话码门卫：`$INDEX_*` 族在股票会话调用本地拦截（`scope_index`，0 EC；服务端此形态 undefine 400）
+- `macro.query` 数据覆盖不足显式标 `meta.truncated` + note（对齐「不静默截断」承诺；配套 script 侧 listbs 根数修复）
+- `tools/gen_publish_facts.py` 对外发布事实快照（SkillHub 三卡事实门禁真源；`test_drift` 锁漂移）
+
+### Fixed
+
+- extractor 锚点追平上游（`ec7a9f4b → 4ca56d50`）——pytest 全量 0 红（此前唯一红 = inventory/metrics 漂移）
+- `macro.asof` 文案：PROPS 型 store 返 None（配套 script 侧零值投影守卫；修复前 `$TSF_STOCK` 恒返 0）
+- 质押成本档位双口径：`equity.query_pledge_summary` 区间放宽至有记录票量级 + 注记（样本为空集票、受缓存浮动，实付以 meta.metering 为准）
+- 治理债：R10 表体残留行删除；D1 审计口径对照归档（LIMITS §6 对照段 + unit_audit_summary superseded）；「18 意图 17/18」更新为 18/18（30 条门禁实测绿）；`server.json` drift 断言与 mcp 硬编码版本负向断言进 `test_drift`
+
+### Changed
+
+- INDICATORS 逐码页：index 会话码不再给必炸取数示例（改指指数门面）
+- 边界声明：hsgt 南向三列口径疑点（12-26 定性=上游口径变更，替代源立项）与北交所换码三边界进 boundary 与 `coverage.json` known_gaps（6→8 条）
+- SKILL 坑位清单新增近名股息码消歧对照（`$BONUS_RATE_TTM_LAST`=股息率/分母市值 vs `$BONUS_TTM_RATE_LAST`=支付率/分母净利，词序反转是刻意设计）
+
 ## [4.57.0] - 2026-12-25
 
 ### Added
