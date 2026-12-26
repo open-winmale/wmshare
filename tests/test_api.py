@@ -761,6 +761,31 @@ def test_screener_query_normalizes_bare_codes_to_materialized_last(cli):
         ln for ln in xs2 if "INDEX_QUERY_SPEC" in ln)
 
 
+def test_screener_query_normalizes_missing_base_code_and_keeps_string_literals(cli):
+    """裸码本身不在目录、但已物化 *_LAST 同名双胞时也可归一；字符串字面量不改写。"""
+    pytest.importorskip("pandas")
+    session = IndexInfoSession(["$CLOSE_LAST", "$AMOUNT_LAST"])
+    cli.session = session
+    cli.session.eval_result = {
+        "count": 1,
+        "rows": [["600519", "贵州茅台", 1500.0, 1.2e9]],
+    }
+    res = cli.screener.query(
+        '$CLOSE > 100 && $AMOUNT > 0 && $NAME == "$CLOSE"',
+        order="$CLOSE", limit=5, fields=["$CLOSE", "$AMOUNT"],
+    )
+    xs = last_xs(cli)
+    q = next(ln for ln in xs if "INDEX_QUERY_SPEC" in ln)
+    assert '"where": "$CLOSE_LAST > 100 && $AMOUNT_LAST > 0 && $NAME == \\"$CLOSE\\""' in q
+    assert '"order": "$CLOSE_LAST"' in q
+    assert '"fields": ["$SYMBOL", "$NAME", "$CLOSE_LAST", "$AMOUNT_LAST"]' in q
+    rows = res["data"]["rows"]
+    assert rows.iloc[0].to_dict() == {
+        "symbol": "600519", "name": "贵州茅台",
+        "$CLOSE_LAST": 1500.0, "$AMOUNT_LAST": 1.2e9,
+    }
+
+
 def test_screener_query_normalize_last_false_and_unmaterialized(cli):
     """normalize_last=False 关闭归一；索引未物化 *_LAST 时也不改写并跳过预检外结果。
 

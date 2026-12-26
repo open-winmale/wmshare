@@ -67,6 +67,25 @@ _BIN_PREFIX = re.compile(r"^[a-z]_")
 
 # 选股条件里的指标码（$ 开头）与 Python 式布尔词（XS 只认 && / || / !）
 _METRIC_CODE = re.compile(r"\$[A-Za-z_][A-Za-z0-9_]*")
+# 归一化替换时跳过 XS 字符串字面量：`$NAME == "$AMOUNT"` 里的字符串不能被改写。
+_METRIC_CODE_OR_LITERAL = re.compile(
+    r'"(?:\\.|[^"\\])*"|`[^`]*`|\$[A-Za-z_][A-Za-z0-9_]*')
+
+
+def _replace_metric_codes(text: str, mapping: dict[str, str]) -> str:
+    """把 XS 表达式中的裸指标码按 mapping 改写；字符串字面量原样保留。"""
+    def _sub(m: re.Match[str]) -> str:
+        tok = m.group(0)
+        if tok[0] in ('"', "`"):
+            return tok
+        return mapping.get(tok, tok)
+
+    return _METRIC_CODE_OR_LITERAL.sub(_sub, text)
+
+
+def _metric_codes_in(text: str) -> list[str]:
+    """提取 XS 表达式中的指标码（去重保序）；跳过字符串字面量内的假 $码。"""
+    return list(dict.fromkeys(_METRIC_CODE.findall(_XS_STR_LIT.sub(" ", text))))
 # (?i) 大小写都拦；lookbehind 排除 $码（$AND/$OR 是合法码名位形）。
 _PY_BOOL_RE = re.compile(r"(?i)(?<![A-Za-z0-9_$.])(and|or|not)(?![A-Za-z0-9_])")
 # XS 字符串只有双引号/反引号（单引号是 rune），剥掉后再做关键词检查，防内容误伤
@@ -2657,18 +2676,14 @@ class ScreenerApi(_Api):
                 f"query: limit={limit} 超过单次上限 {cap}"
                 "（分页用 offset 续取；可在 Client(max_limit=...) 调整，设 None 关闭）",
                 code="limit")
-        codes = list(dict.fromkeys(_METRIC_CODE.findall(text)))
+        codes = _metric_codes_in(text)
         if not codes:
             raise UsageError(
                 f"where 里没有 $指标码：{where!r}；示例 "
                 "\"$BONUS_RATE_3Y_AVG_LAST > 0.03 && $ROE_TTM_LAST > 0.15\"（码先 cat.search 查）",
                 code="params")
-        self._check_codes(codes)
         order_code = self._metric_code(order, what="order") if order else None
-        if order_code is not None:
-            self._check_codes([order_code])
         extra = [self._metric_code(c, what="fields") for c in (fields or [])]
-        self._check_codes(extra)
         idx_key = _check_idx(idx)  # None = 不传/空串，走服务端 LatestIndexKey
         # field_exprs 只取一次（300s 缓存）：normalize_last 归一与 R8 物化门卫共用。
         # R8（2026-12-26）：目录已知 ≠ 选股索引已物化——未物化码会让服务端对
@@ -2694,16 +2709,17 @@ class ScreenerApi(_Api):
                 if index_fields is None or twin in index_fields
             }
             if mapping:
-                text = _METRIC_CODE.sub(
-                    lambda m: mapping.get(m.group(0), m.group(0)), text)
+                text = _replace_metric_codes(text, mapping)
                 if order_code is not None:
                     order_code = mapping.get(order_code, order_code)
                 extra = [mapping.get(c, c) for c in extra]
-                codes = list(dict.fromkeys(_METRIC_CODE.findall(text)))
-                self._check_codes(codes)
-                if order_code is not None:
-                    self._check_codes([order_code])
-                self._check_codes(extra)
+                codes = _metric_codes_in(text)
+        # 归一化之后再校验目录：部分已物化 *_LAST 列（如 $CLOSE_LAST / $TA_LAST）
+        # 目录没有同名裸码，先校验会把本可归一成功的裸码误拦在 CatalogError。
+        self._check_codes(codes)
+        if order_code is not None:
+            self._check_codes([order_code])
+        self._check_codes(extra)
         if index_fields:
             # 空集合与 None 同样视为「元数据不可读」（旧引擎畸形响应）→ fail-open
             gate_codes = [c for c in dict.fromkeys(
