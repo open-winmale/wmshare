@@ -4645,7 +4645,7 @@ raw 入口：`cli.stocks.industries()` 行业目录（申万 sw2021、恒生 hsi
 
 | 指标代码 | 中文 | 市场 |
 |---|---|---|
-| `$ID_ADP` | 预付账款 | — |
+| `$ID_ADP` | 预付账款 | ⚠️ 静默 None |
 | `$ID_ADP_DAYS` | 预付账款周转天数(D) | — |
 | `$ID_ADP_DAYS_TTM` | TTM预付账款周转天数(D) | — |
 | `$ID_ADP_WEIGHTED` | 加权预付账款 | — |

@@ -109,6 +109,12 @@ def is_dead(m: dict) -> bool:
     return m.get("cn") == "drop stub"
 
 
+# R5（2026-12-26 live 复测）：目录在册、但现会话取数静默返 None 的码——逐码页
+# 与码表显式警示，不改 taxonomy status（extract --check 硬门禁；上游 status
+# 修正随上游提取侧另批）。与 scope=index 的会话拦截（a6b62ff1）是两类问题。
+MANUAL_SILENT_NONE = {"$ID_ADP"}
+
+
 # 上游 desc 偶有 XS 表达式残片（如 `$KLINE_DAY`、`$AMPLITUDE`）被当成中文名抽进
 # metrics.json。渲染层只清洗显示名、正文保留原文；不碰 metrics.json（extract --check 硬门禁）。
 _XS_FRAGMENT_RE = re.compile(r"^\s*[/+*]|STRING\(|m_ref_info\.")
@@ -132,6 +138,8 @@ def is_xs_fragment(m: dict) -> bool:
 def mk_cell(m: dict) -> str:
     if is_dead(m):
         return "⚠️ 死码"
+    if m["code"] in MANUAL_SILENT_NONE:
+        return "⚠️ 静默 None"
     return "/".join(m.get("markets") or []) or "—"
 
 
@@ -197,7 +205,7 @@ def build() -> str:
         assert code == "—" or code in codes, f"场景速查引用了目录外的码：{code}"
     syntax_examples = [
         "$PCT_PE_TTM_10Y_LAST", "$ID_ROE_TTM", "$CUR_IND_ROE_PCT_LAST",
-        "$INDEX_AMOUNT_DAY", "$IDW_BONUS_RATE_HM", "$FUT_CLOSE",
+        "$GDP", "$IDW_BONUS_RATE_HM", "$FUT_CLOSE",
         "$MF_ELG_NET", "$BOND_ISSUE_COUPON_IR", "$c_accel", "$xNT",
     ]
     for code in syntax_examples:
@@ -641,13 +649,17 @@ def build_pages() -> dict[Path, str]:
         else:
             fetch_line = (f"取数：`cli.indicator.get(\"600519\", \"{code}\")` · "
                           f"多码 `cli.indicator.metrics(\"600519\", [\"{code}\"])`")
+        # R5（2026-12-26 live 复测）：目录在册但静默返 None 的码，逐码页显式警示
+        silent_line = ("\n> ⚠️ **实测警示（2026-12-26 live）**：该码目录在册但现会话取数"
+                       "静默返 `None`，不可用于计算；目录口径修正随上游提取侧。\n") \
+            if code in MANUAL_SILENT_NONE else ""
         pages[PAGES_DIR / f"{code.lstrip('$')}.md"] = f"""# `{code}` — {display_cn(m)}
 
 **类型/市场**：{CHAPTER_TITLES[chapter]} · {markets}
 {raw_cn_line}**单位/换算**：{_unit_line(code, overrides, unit_kinds.get(code))}
 **族前缀**：{_family_label(code)}
 {guard_line}{gated}
-{fetch_line}
+{fetch_line}{silent_line}
 
 检索与批量见 [GUIDE](../GUIDE.md)；全量码表 [INDICATORS.md](../INDICATORS.md)；
 目录核实用 `cat.search("{code}")` / `cat.function("indicator.get")`。
