@@ -35,10 +35,12 @@
 | `limit` | 客户端 `max_limit` 或单次请求体积超限 | 否 | 用 `batch_all()` 分批，或 `Client(max_limit=None)` 显式放开 |
 | `market` | 市场参数不合法（只支持 cn/hk/us） | 否 | 按市场分别建 Client |
 | `metric` | 指标码不存在或不可用 | 否 | `cat.search` / `cat.function` 先查目录 |
+| `metric_not_materialized` | 指标码在目录内但未物化进选股索引（发出会全市场扫描照计费且恒 count=0） | 否 | 逐票 `indicator.get`、换对应域接口，或走维护者物化流程 |
 | `params` | 参数名/类型/取值不合法（含 `_fields` 未知字段） | 否 | 按消息修正参数；`_fields` 可用字段见报错列表 |
 | `range` | 日期/条数超出允许区间（如区间上限 5 年） | 否 | 缩小窗口或分批；起止日期需成对提供 |
 | `removed` | 接口已移除（重叠收缩，消息带替代写法） | 否 | 按报错消息改用替代写法（迁移表见 docs/COMPATIBILITY.md §4） |
 | `schema` | 目录 schema 校验失败 | 否 | 按 `validate_catalog` 报错修正 |
+| `scope_index` | index 会话码在股票会话不可调用（服务端 undefine 400） | 否 | 经指数门面（`cli.index.trend` 等）消费，或换个股口径码 |
 | `shape` | 返回形状声明与 inventory 不一致 | 否 | 重跑 extractor 生成 inventory |
 | `symbol` | 标的代码不合法或无法归一 | 否 | 检查代码格式与市场 |
 | `symbols` | 批量标的集合不合法（空集/重复/跨市场混批） | 否 | 同市场分批调用 |

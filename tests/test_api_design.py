@@ -402,10 +402,16 @@ def test_metric_lookup_is_indexed():
     merged = cat.metric("$PE_TTM_LAST")
     assert merged["code"] == cat._metric_by_code["$PE_TTM_LAST"]["code"]
     assert merged["cn"] == cat._metric_by_code["$PE_TTM_LAST"]["cn"]
-    # 未进精选组的码仍返回 base 本体（零拷贝）
+    # 未进精选组的码：R6（2026-12-26）起合并 taxonomy/units 台账/锚点 →
+    # 返回合并新 dict（小常量拷贝，仍是 O(1) 索引查找）；字段值仍来自 base
     bare = "$ACCOUNT_FIRM"
     assert cat.metric_meta(bare) is None
-    assert cat.metric(bare) is cat._metric_by_code[bare]
+    merged_bare = cat.metric(bare)
+    base_bare = cat._metric_by_code[bare]
+    assert merged_bare["code"] == base_bare["code"]
+    assert merged_bare["cn"] == base_bare["cn"]
+    assert merged_bare["scope"] == "stock"
+    assert merged_bare["anchor"] == "trade_date"  # period=snapshot → 交易日锚
 
 
 # ---------------------------------------------------------------- 生命周期与 DataFrame
