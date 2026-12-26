@@ -1,0 +1,41 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-26",
+ "source": "wmshare tools/gen_publish_facts.py（目录运行时真源；禁止手改）",
+ "counts": {
+  "domains": 41,
+  "functions": 493,
+  "friendly_routes": 309,
+  "friendly_routes_note": "285 核心门面 + 24 组合面",
+  "metric_total": 3056,
+  "metric_total_note": "平台全量指标码数——wm-data 卡 builtin_metrics.json 的 346 码是投资者精选子集，非全平台码表"
+ },
+ "capabilities": {
+  "toplist": {
+   "supported": true,
+   "entry": "cli.toplist.by_date / cli.toplist.by_symbol / cli.toplist.seats_by_date / cli.toplist.seats_by_symbol",
+   "note": "龙虎榜：按日榜、单票历史、席位/营业部明细（top_inst 2026-12-05 落库）"
+  },
+  "hsgt": {
+   "supported": true,
+   "entry": "cli.moneyflow.hsgt",
+   "note": "沪深港通资金流：北向 2024-08-19 起交易所停披露净买入、改披露成交总额（结构性边界非数据缺失）；南向三列 2026-11-20 起疑口径变更核查中（BACKLOG R3）"
+  },
+  "gdp": {
+   "supported": true,
+   "entry": "cli.macro.asof(\"$GDP\") / cli.macro.query(\"$GDP\")",
+   "unit": "元",
+   "note": "$GDP/$M2 等流量存量=元（上游 cn 名「(万亿)」为展示标签；asof 实测 107107120000000 ≈ 107.1 万亿元）"
+  },
+  "screener": {
+   "supported": true,
+   "entry": "cli.screener.query(where=..., order=..., fields=[...])",
+   "note": "全市场条件选股：服务端索引一次查完；仅物化列可查（未物化码 SDK 本地拦截）"
+  },
+  "index_top_movers": {
+   "supported": true,
+   "entry": "cli.screener.index_top_movers(...)",
+   "note": "指数成分涨跌 Top（combo 处方：kline.index_top_movers）"
+  }
+ }
+}

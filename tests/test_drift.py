@@ -128,6 +128,12 @@ def test_server_json_no_drift():
     assert r.returncode == 0, r.stdout + r.stderr
 
 
+def test_publish_facts_no_drift():
+    """对外发布事实快照（R7）：skillhub 三卡事实门禁的真源，目录变更须重烤。"""
+    r = _run(["tools/gen_publish_facts.py", "--check"])
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
 def test_mcp_no_hardcoded_version():
     """MCP 包源码不得硬编码版本字面量（全部走 wmshare.__version__）。
 
