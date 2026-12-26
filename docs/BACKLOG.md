@@ -277,7 +277,7 @@ pytest -q --cov-branch --cov-fail-under=85
 | 时点/财年声明 | 组合面锚点字段契约 + 财年陷阱公告（美股 `stdReportDate`≠财年截止日，权威锚=`reportDataType`+`startDate`+`financialDate`） | D-2 批 + `STATEMENTS_GOVERNANCE` §8.1 |
 | daily_basic 量级界 | 21 票×260 日探针零越界后收紧三族 ranges | `978b10e` |
 | O 行情断流 | ❌ **未修复（12-26 live 复测：`O` 最新 bar 仍 2026-03-13、`00823` 仍 2026-07-28 且 profile 400；同日 AAPL=2026-12-24）**——根因已实锤（O=usall 票池挤出正则误杀、00823=HK 主表不收房托，见轨道 B4），**airflow 修复未执行**（该文件 12-10 后零提交） | 12-03 批（未覆盖）+ 12-18/12-26 live 复测 |
-| US 无风险利率动态化（A9） | script `94927cd3`（12-26）`$RF` 接 FRED DGS10（memo 日级缓存+占位降级）——**12-26 prod live 实测热载缺陷：`_us_rf_from_fred` 未定义 → US `$RF/$RM/$RSE/$WACC` 全 400（此前有值，属新回归）**；修复挂 script 侧（热载后辅助函数未定义根因待查），HK 占位链不受影响 | script `94927cd3` + 12-26 prod 探针 |
+| US 无风险利率动态化（A9） | ✅ **已闭环（12-26 S-0）**：根因=A9 初版把文件级辅助函数 `_us_rf_from_fred` 写进 METRIC 表达式，热载重注册后求值帧拿不到文件级变量（引擎 landmine：文件级辅助函数跨帧失联）。修复=script `b01fea9b` 下沉 sys/fred 域函数 `fred.points_last_ratio("DGS10", 0.035)`（METRIC 表达式调域函数有 org.xs `quote.syms_cn()` 生产先例），缓存按数据版本键 `m_fred_last_ratio:v1:{SID}:{vkey}`、真值才长缓存/回落占位不缓存；热载切换 pipeline-7567 后 **live 全绿：AAPL `$RF`=0.0502=DGS10 5.02%/100（FRED 官网 2026-12-22 当日值对拍一致）、`$RM`/`$RSE`=$RF+6.5% 恒等、`$WACC`=0.1134 有限值；EC 二次命中实证 193→94（memo 跨帧生效，无需 cron 预热）；CN/HK 链回归不变**；防复发=xs/tests/domain/fred.xs 域断言入册（远程 10/10 PASS）+ us 域注记去 400 警示（wmshare `c09be727`） | script `94927cd3`→`b01fea9b` + 12-26 prod 探针两轮 |
 
 ### B. 本批处置中（2026-12-18 清欠总批）
 
@@ -318,7 +318,7 @@ pytest -q --cov-branch --cov-fail-under=85
 | `O` 非池旧基残留 | 6,267 只旧基 ≈1,100 万行删除待确认后执行（生产写） |
 | 指标 markets 标签覆盖 | metrics.json 缺 markets 标签码 2,276（drift INFO P2）；`$FE` 误标 [us] 与 CN 科目层冲突——随上游提取侧修正 |
 | 指数估值 `quality` 无上游源 | 4.48.0 已发 `quality{components,weights,fx_normalized,metrics}` 字段，但 2026-12-18 live 实测 `indices.trend(_raw=True)` 原始响应**无 `quality` 键**（hsi 全键 17 个已列），SDK 按契约降级为 `unknown` —— **当前 13 个港美键全部回 `unknown`，口径分级只在目录 note 里**。要落地须上游 `_names.xs` 把成分口径/权重/fx 归一作为结构化 meta 透出；在此之前不得把 `quality` 当「已分级」读取 |
-| 港美 `$RF`/`$BETA` 仍为固定值 | **12-26 live：CN 动态 ✓（600519 $RF=1.68%）；US 链 400 回归**——script `94927cd3` A9 已接 FRED DGS10，但 prod 热载后 `_us_rf_from_fred` 未定义 → **US `$RF/$RM/$RSE/$WACC` 全 400（此前有值，属新回归，§A 新增行）**；HK `00700` 仍 `$RF`=3.5%/`$BETA`=1 占位。处置：US 修复挂 script 侧（热载缺陷根因待查）；HK 缺港债/利率曲线源（HKMA EFBN 选型已定案，见轨道 B1）；Beta 三地均 1.0 中性 |
+| 港美 `$RF`/`$BETA` 仍为固定值 | **12-26 live：CN 动态 ✓（600519 $RF=1.68%）；US 已修复 ✓（S-0：script `b01fea9b` 下沉 sys/fred 域函数，热载后 AAPL `$RF`=0.0502=DGS10 5.02%/100 动态，§A A9 行闭环）**；HK `00700` 仍 `$RF`=3.5%/`$BETA`=1 占位。处置：HK 缺港债/利率曲线源（HKMA EFBN 选型已定案，采集挂轨道 B1/C-2）；Beta 三地均 1.0 中性（逐票回归挂账，见 §C B1 收尾） |
 | 单票行情时效无守卫 | 2026-12-18 live 复测：`O`=2026-03-13、`00823`=2026-07-28（同日 `AAPL`/`00700`=2026-12-17）；`00823` 连 `info.profile` 都返 400「symbol 不存在」。SDK 层没有「跨过应交易日仍无新 bar 即标过期」的逐票守卫（现仅 DAG 整表 SLA） |
 | `JNJ` 年表空 | 12-16 抽测记录「有当日行情但年度序列空」，2026-12-18 live 复测仍为 0 行（`attrs.empty_reason=no_data`）——已验证原因标记可用，数据本体仍未回补（上游） |
 
@@ -339,7 +339,7 @@ pytest -q --cov-branch --cov-fail-under=85
 | 5 | P0 | 美股披露原文（10-K/10-Q/8-K/20-F/委托书） | ✅ 读面已落地 | 十年回补 130,043 行（2016-12-20 起；57.8% 票深达 2018，重申报人源侧截断）+ intl 域申报读面与归档投影（4.49.0/4.50.0）+ 拉取车道（12-19；AAPL 10-K 抽样 10/10 fetched）；剩余=发现面扩类（DEF 14A/3/4/5 通道限制）+全市场归档率 | 已落地；扩类另批 |
 | 6 | P0 | 招股与完整历史报告 | 部分 | cn：raw 3,583 行在库+PDF OSS+pdf_doc title 可检索（600519 3 hits）；**us/hk：采集任务不存在、库内无表（12-26 mongosh 定案）**；读面=补完整性核对+元数据读面 | cn=SDK 另批；us/hk=采集缺口 |
 | 7 | P0 | 三表科目与缺失标记 | 部分 | `empty_reason` 已随行表 attrs 暴露（live JNJ=`no_data`）；原报/标准科目双列、追溯调整、审计意见分市场分级未做（审计意见 cn-only） | SDK + 上游 |
-| 8 | P0 | 资本成本·股权成本按市场与公司重建 | 部分 | CN 已动态（`$RF`=1.68%→`$RSE`=8.18%）；**US 已接 FRED DGS10（script `94927cd3`）但 12-26 prod 热载缺陷 `_us_rf_from_fred` 未定义 → `$RF/$RM/$RSE/$WACC` 全 400（新回归，修复挂 script）**；HK `$RF`=3.5% 占位（HKMA EFBN 选型已定）；Beta 三地 1.0 中性 | script 修复 + 上游指标层 |
+| 8 | P0 | 资本成本·股权成本按市场与公司重建 | 部分 | CN 已动态（`$RF`=1.68%→`$RSE`=8.18%）；**US 已动态 ✓（S-0 修复后 live：`$RF`=0.0502=FRED DGS10 5.02%/100、`$RSE`=0.1152、`$WACC`=0.1134，§A A9 行闭环）**；HK `$RF`=3.5% 占位（HKMA EFBN 选型已定）；Beta 三地 1.0 中性 | ~~script 修复~~ ✅ 已落（`b01fea9b`）+ 上游指标层（HK RF 采集挂 B1/C-2） |
 | 9 | P0 | 资本成本·债务成本与 WACC | 部分 | live `$WACC`：600519=8.09%（动态链完好）、00700=8.91%（占位 RF）、**AAPL 12-26 起 US `$WACC` 随 `$RF` 链 400（12-18 实测值 9.84% 已失效）**——修复前 US 折现链不可用；股债权重与利息收支拆分未逐票验证 | script 修复 + 上游 |
 | 10 | P0 | 企业价值→股权价值调节链 | 未做 | 本批首登台账；上游无净债务/少数股东/受限现金/租赁调整链 | 指标层立项 |
 | 11 | P0 | 可持续自由现金流（FCFF/FCFE） | 声明化 | `$FCF` 口径警示（含 DLAL，未拆 FCFF/FCFE）；两条路径重建未做 | 指标层立项 |
