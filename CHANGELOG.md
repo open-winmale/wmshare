@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   双路径实测（6 任务轨迹 + 18 意图×4 路由面电池，整句此前 0/18）：
   - `cat.search` 分词升级（`tokenize_for_search`）：整句/复合词中文查询经 CJK
     bigram 兜召回、语料级 IDF 加权排序（不占 coverage，词级精确命中的排序语义
-    不变）；18 意图整句命中 0/18 → 17/18。零命中换词建议
+    不变）；18 意图整句命中 0/18 → 18/18（30 条官方电池 12-26 全绿复核）。零命中换词建议
     `cat.search_suggest(query)`；CLI 空结果提示与 MCP `wmshare_search` 空结果
     `meta.hint` 共用（此前 MCP 整句一律 `ok:true,data:[]` 静默空成功）。
   - `cat.search` 新增 `kind="api"` 段：309 个 friendly 门面（含 24 组合面）进

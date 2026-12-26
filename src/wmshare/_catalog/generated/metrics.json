@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "ec7a9f4b",
+ "upstream_rev": "4ca56d50",
  "count": 3056,
  "metrics": [
   {
@@ -3438,10 +3438,7 @@
   },
   {
    "code": "$DPPR",
-   "cn": "扣非归母净利润",
-   "markets": [
-    "hk"
-   ]
+   "cn": "扣非归母净利润"
   },
   {
    "code": "$DPPR_10Y_MIN",
@@ -3732,10 +3729,7 @@
   },
   {
    "code": "$DR",
-   "cn": "预收款项",
-   "markets": [
-    "hk"
-   ]
+   "cn": "预收款项"
   },
   {
    "code": "$DR_DAYS",
@@ -3989,10 +3983,7 @@
   },
   {
    "code": "$EPMR",
-   "cn": "已赚保费",
-   "markets": [
-    "hk"
-   ]
+   "cn": "已赚保费"
   },
   {
    "code": "$EPS_DPPR",
@@ -4120,17 +4111,11 @@
   },
   {
    "code": "$EQUITY_TOTAL_SHARES",
-   "cn": "总股本ADS(亿)",
-   "markets": [
-    "us"
-   ]
+   "cn": "总股本ADS(亿)"
   },
   {
    "code": "$EQUITY_TOTAL_SHARES_LAST",
-   "cn": "总股本ADS(亿)",
-   "markets": [
-    "us"
-   ]
+   "cn": "总股本ADS(亿)"
   },
   {
    "code": "$ERP",
@@ -4433,10 +4418,7 @@
   },
   {
    "code": "$FE",
-   "cn": "财务费用",
-   "markets": [
-    "us"
-   ]
+   "cn": "财务费用"
   },
   {
    "code": "$FE_RATE",
@@ -4874,10 +4856,7 @@
   },
   {
    "code": "$FY",
-   "cn": "财年截止日",
-   "markets": [
-    "cn"
-   ]
+   "cn": "财年截止日"
   },
   {
    "code": "$FY_LAST",
@@ -8065,10 +8044,7 @@
   },
   {
    "code": "$LEIT",
-   "cn": "长期股权投资",
-   "markets": [
-    "hk"
-   ]
+   "cn": "长期股权投资"
   },
   {
    "code": "$LERR",
@@ -8868,10 +8844,7 @@
   },
   {
    "code": "$MLTD",
-   "cn": "中长期存款",
-   "markets": [
-    "us"
-   ]
+   "cn": "中长期存款"
   },
   {
    "code": "$MV",
@@ -10119,10 +10092,7 @@
   },
   {
    "code": "$NRAR_WEIGHTED",
-   "cn": "/ 2",
-   "markets": [
-    "hk"
-   ]
+   "cn": "/ 2"
   },
   {
    "code": "$NROE",
@@ -10174,10 +10144,7 @@
   },
   {
    "code": "$OBIH",
-   "cn": "其他业务收入",
-   "markets": [
-    "hk"
-   ]
+   "cn": "其他业务收入"
   },
   {
    "code": "$OC_TTM",
@@ -10192,10 +10159,7 @@
   },
   {
    "code": "$OEIR",
-   "cn": "其他权益工具",
-   "markets": [
-    "us"
-   ]
+   "cn": "其他权益工具"
   },
   {
    "code": "$OFI_NET",
@@ -10685,10 +10649,7 @@
   },
   {
    "code": "$OTOI",
-   "cn": "营业总收入其他项目",
-   "markets": [
-    "us"
-   ]
+   "cn": "营业总收入其他项目"
   },
   {
    "code": "$OWID_FERT_HA_CN",
@@ -11476,10 +11437,7 @@
   },
   {
    "code": "$PPE_ALL_WEIGHTED",
-   "cn": "/ 2",
-   "markets": [
-    "hk"
-   ]
+   "cn": "/ 2"
   },
   {
    "code": "$PPE_DAYS",
@@ -12674,10 +12632,7 @@
   },
   {
    "code": "$STD",
-   "cn": "短期存款",
-   "markets": [
-    "us"
-   ]
+   "cn": "短期存款"
   },
   {
    "code": "$STM",
@@ -12956,10 +12911,7 @@
   },
   {
    "code": "$TCL_WEIGHTED",
-   "cn": "/ 2",
-   "markets": [
-    "hk"
-   ]
+   "cn": "/ 2"
   },
   {
    "code": "$TDP",
@@ -12996,24 +12948,15 @@
   },
   {
    "code": "$TFAS",
-   "cn": "交易性金融资产",
-   "markets": [
-    "us"
-   ]
+   "cn": "交易性金融资产"
   },
   {
    "code": "$TFAS_C",
-   "cn": "交易性金融资产(流动)",
-   "markets": [
-    "us"
-   ]
+   "cn": "交易性金融资产(流动)"
   },
   {
    "code": "$TFAS_N",
-   "cn": "交易性金融资产(非流动)",
-   "markets": [
-    "us"
-   ]
+   "cn": "交易性金融资产(非流动)"
   },
   {
    "code": "$TFLX",
@@ -13588,10 +13531,7 @@
   },
   {
    "code": "$URA",
-   "cn": "使用权资产",
-   "markets": [
-    "hk"
-   ]
+   "cn": "使用权资产"
   },
   {
    "code": "$VIOLATION_CURRENCY",

@@ -1,6 +1,6 @@
 # `$EQUITY_TOTAL_SHARES_LAST` — 总股本ADS(亿)
 
-**类型/市场**：股票指标码 · us
+**类型/市场**：股票指标码 · 未声明（以 `cat.search` 为准）
 **单位/换算**：—（股数类（推断：值按股）；分类为推断，实测以 cat.metric(native=True) 为准）
 **族前缀**：—
 

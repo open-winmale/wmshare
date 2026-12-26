@@ -115,3 +115,31 @@ def test_metric_taxonomy_sidecar_no_drift():
 def test_metric_taxonomy_contract():
     r = _run(["tools/validate_metric_taxonomy.py"])
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_server_json_no_drift():
+    """server.json 由 gen_server.py 从 __version__ 单源生成（2026-12-26 补锁）。
+
+    check_version 六处互校跑的是 tmp 副本，能抓「版本值改错」，抓不住
+    「server.json 其它字段（如 description 里的 3,056 计数）与生成器输出
+    漂移」——与其他 gen_* 同范式补进 drift 门禁。
+    """
+    r = _run(["tools/gen_server.py", "--check"])
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_mcp_no_hardcoded_version():
+    """MCP 包源码不得硬编码版本字面量（全部走 wmshare.__version__）。
+
+    mcp/core.py 出站头 `wmshare-mcp/{wmshare.__version__}` 是版本唯一出口；
+    硬编码副本会让升级漏改处静默上报旧版本（D3，2026-12-26 锁）。
+    """
+    import re
+
+    src = (REPO / "src" / "wmshare" / "mcp")
+    hits = []
+    for py in sorted(src.glob("*.py")):
+        m = re.search(r"wmshare-mcp/\d", py.read_text(encoding="utf-8"))
+        if m:
+            hits.append(f"{py.name}:{m.start()}")
+    assert not hits, f"mcp 包发现硬编码版本字面量（应引用 wmshare.__version__）：{hits}"

@@ -144,7 +144,6 @@
 | R7 | SkillHub wm-data/wm-xs 与 SDK skill 三面分叉互不引用（$GDP 万亿 vs 元标注、龙虎榜 supported vs unsupported、346 vs 3056 码表） | 12-25 SkillHub 包解包对拍 | 跨仓对齐（见轨道 F 之后立项） |
 | R8 | `screener.query` 对「目录已知但选股索引未物化」的码静默 count=0 且按扫描计费；目录未知码则客户端 CatalogError 0 EC——同一「质押进选股」证伪意图，一发 0 EC、一发 45,668 EC，行为与成本双不对称 | 12-26 闭环复测双侧：`$EQUITYPLEDGE_PF_TSR`→客户端拦截 0 EC；`$EQUITYPLEDGE_PF_NUM > 0`→服务端扫描 count=0 计 45,668 EC | 校验层对「目录有码但不在索引」给出显式提示（或 docstring 高亮未物化码清单）；证伪成本口径写进接口页显眼处 |
 | R9 | `equity.query_pledge_summary` 成本档位的实测样本选了无质押记录票（茅台→空集 155 EC/票档位）；有质押记录的票要拉历史行，量级不同（pathB2 实测约 5,916 EC/票量级，且受缓存命中/失效影响浮动）。档位口径对「有记录票」场景不具代表性，易误导取数规划 | 12-26 pathB2 task6：cost_estimate 108~248 EC/票 vs call_batch 20 票量级差异 | 模型文案注明「档位按空样本口径，有记录票量级另计」；后续重校准时用有记录样本 |
-| R10 | `income.diagnose` 完全相同参数重跑 memo 未命中、双计费（20,677 EC ×2） | 12-26 pathB2 task5：calls.jsonl 两条同 kw 同 ec 记录 | 结果缓存键覆盖 diagnose（含 include_history），或 SDK 在重跑前提示「将再次计费」 |
 | R11 | `$BONUS_RATE_TTM_LAST`（股息率 TTM）与 `$BONUS_TTM_RATE_LAST`（股利支付率）词序反转、语义全异，路径 B 实踩「差点用错码」 | 双码 `cat.metric` 实证：cn 分别为「股息率(LTM·报告期)(%)」「股利支付率(%)」 | 与 R6 元数据补课合批：cat.metric 补单位/描述 + 近名码消歧注记 |
 
 ### 轨道 F · skillhub 暴露面（2026-12-19，方案 B 定稿）
