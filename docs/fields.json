@@ -3692,9 +3692,10 @@
             "这只票高管逐笔增减持全史",
             "高管及关联人（配偶/兄弟姐妹）买卖明细",
             "高管减持密度与连续减持复盘",
-            "大宗交易/二级市场买卖的方式区分"
+            "大宗交易/二级市场买卖的方式区分",
+            "港股权益披露（SFC 须具报权益）逐笔明细"
           ],
-          "boundary": "最新单条用 query_exec_change；股东口径用 holdertrade.by_symbol（公告日、无关联关系维度，两页同一笔数字可能不同）；limit 上限 200，逐笔按事件计费；事件为交易截止日 END_DATE 口径，数据截至 as_of 以返回为准。"
+          "boundary": "最新单条用 query_exec_change；股东口径用 holdertrade.by_symbol（公告日、无关联关系维度，两页同一笔数字可能不同）；limit 上限 200，逐笔按事件计费；事件为交易截止日 END_DATE 口径，数据截至 as_of 以返回为准。**港股差异**（2026-12-26 实证 datastore.alt_bssaa_hk 698,517 docs）：HK 源无 ``EXECUTIVE_NAME``/``TRADE_WAY``/``JOB_TITLE``/``EXECUTIVE_RELATION`` 四列（港方权益披露按「大股东/董事」口径而非 A 股高管明细口径），对应字段恒 nil；``HOLDER_NAME``/``CHANGE_NUM``/``AVERAGE_PRICE``/``END_DATE``/``AFTER_HOLD_RATIO`` 等主字段齐全。港方 ``HOLDER_NAME`` 含「你/你等」第二人称公告原文，非规范化人名。"
         },
         {
           "name": "equity.query_staff",
@@ -4750,7 +4751,13 @@
               "optional": true,
               "desc": "股本变动截止日（YYYY-MM-DD）"
             }
-          ]
+          ],
+          "when_to_use": [
+            "这只票当前总股本与流通股本",
+            "股本变动截止日（最近一次变更）",
+            "港股的 H 股/A 股/非港股/海外股份四分量口径"
+          ],
+          "boundary": "跨市场读 props 原始档：CN 有「总股份/流通股份」两键；**HK 源仅「总股份」无「流通股份」**（2026-12-26 实证 00852：total_shares=2,123,364,090、free_shares=None），港股流通口径需以 H 股/A 股/非港股/海外股份四分量自算（源目录见「股本」族）；end_date 按「结束日期>变更日期>公告日期」优先级归一。"
         },
         {
           "name": "equity.query_capital_change_at",

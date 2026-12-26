@@ -2917,11 +2917,11 @@ cli.equity.query_concert("600519", limit=10, begin="2025-01-01", end="2026-12-24
 
 **适用场景**
 
-- 最新股本结构（总股本/流通股本）
-- 市值计算的分母底表
-- 解禁占比计算基础
+- 这只票当前总股本与流通股本
+- 股本变动截止日（最近一次变更）
+- 港股的 H 股/A 股/非港股/海外股份四分量口径
 
-**边界**：最新披露一行，end_date=股本变动截止日（跨市场键归一）；股数=股；历史各期用 query_capital_change_at；多票用 batch_all('equity.query_capital_change', codes)（≤500/批；批量省请求次数不省 EC）。
+**边界**：跨市场读 props 原始档：CN 有「总股份/流通股份」两键；**HK 源仅「总股份」无「流通股份」**（2026-12-26 实证 00852：total_shares=2,123,364,090、free_shares=None），港股流通口径需以 H 股/A 股/非港股/海外股份四分量自算（源目录见「股本」族）；end_date 按「结束日期>变更日期>公告日期」优先级归一。
 
 **输入参数**
 
@@ -3175,8 +3175,9 @@ cli.equity.query_exec_change_at("600519", annual=2024, sampling="Q4")
 - 高管及关联人（配偶/兄弟姐妹）买卖明细
 - 高管减持密度与连续减持复盘
 - 大宗交易/二级市场买卖的方式区分
+- 港股权益披露（SFC 须具报权益）逐笔明细
 
-**边界**：最新单条用 query_exec_change；股东口径用 holdertrade.by_symbol（公告日、无关联关系维度，两页同一笔数字可能不同）；limit 上限 200，逐笔按事件计费；事件为交易截止日 END_DATE 口径，数据截至 as_of 以返回为准。
+**边界**：最新单条用 query_exec_change；股东口径用 holdertrade.by_symbol（公告日、无关联关系维度，两页同一笔数字可能不同）；limit 上限 200，逐笔按事件计费；事件为交易截止日 END_DATE 口径，数据截至 as_of 以返回为准。**港股差异**（2026-12-26 实证 datastore.alt_bssaa_hk 698,517 docs）：HK 源无 ``EXECUTIVE_NAME``/``TRADE_WAY``/``JOB_TITLE``/``EXECUTIVE_RELATION`` 四列（港方权益披露按「大股东/董事」口径而非 A 股高管明细口径），对应字段恒 nil；``HOLDER_NAME``/``CHANGE_NUM``/``AVERAGE_PRICE``/``END_DATE``/``AFTER_HOLD_RATIO`` 等主字段齐全。港方 ``HOLDER_NAME`` 含「你/你等」第二人称公告原文，非规范化人名。
 
 **输入参数**
 
@@ -3413,7 +3414,7 @@ cli.equity.query_buyback_plan("600519", limit=10, begin="2025-01-01", end="2026-
 
 **使用说明**
 
-- 仅 A 股有方案面；港股标的返回空表（本域无港股回购数据源）
+- 仅 A 股有方案面（方案=预案/授权文本，源 gphghgql/gphghts LIST）；港股标的返回空表——**港股回购是逐笔成交明细口径**（源 gphghgmx PROPS，2026-12-26 实证 93,876 docs 新鲜），由 `buyback.snapshot` 六口径聚合消费，不在本「方案」面暴露
 
 **相关接口**：`cli.equity.query_release` · `cli.equity.query_release_batches` · `cli.equity.query_release_holders`
 
@@ -14566,7 +14567,7 @@ A 股机构调研/业绩说明会（上游数据服务，raw 直读）。 统计
 | `equity.query_executives` | 高管名册 | 原始数据 | L0 | `sym:string`（签名） | ARR · 高管行；字段 person_name:string（姓名） / position:string?（职位） / position_type_code:string?（职务类型码） / rank_code:int?（职务层级码） / is_director:bool?（是否董事） / is_supervisor:bool?（是否监事） / is_executive:bool?（是否高管） / sex:string?（性别） / high_degree:string?（学历） / age:int?（年龄） / salary:float?（薪酬（元）） / incumbent_date:string?（任职起始日） / incumbent_time:string?（任职时间文本） / birth_year:int?（出生年份） / nationality:string（国籍） / hold_num:float?（持股数（股）） / hold_ratio:float?（持股比例（小数）） / hold_market_cap:float?（持股市值（元）） / industry:string?（二级行业） / report_date:string?（记录报告日） / resume:string?（简历） | 量级界 `salary`、`hold_num`、`hold_ratio`、`hold_market_cap`、`rank_code`、`age`、`birth_year` | 例：`cli.call("equity.query_executives", sym='600519')`
 | `equity.query_exec_change` | 高管增减持最新 | 原始数据 | L0 | `sym:string`（签名） | MAP · 增减持行规范化行（投影合同 + 上游原始键）；字段 end_date:string?（截止日期） / holder_name:string?（持股人名称） / change_num:float?（变动数量(股)） / average_price:float?（交易均价(元)） / executive_name:string?（高管姓名） / position:string?（职务） / executive_relation:string?（与本人关系（本人/配偶/父母…）） / trade_way:string?（变动方式（二级市场买卖等）） / change_after_holdnum:int?（变动后持股数（股）） | 量级界 `average_price`、`change_num` | 例：`cli.call("equity.query_exec_change", sym='600519')`
 | `equity.query_exec_change_at` | 指定报告期增减持 | 原始数据 | L1 | `sym:string` · `annual:int` · `sampling:string`（签名） | MAP · 增减持行规范化行（投影合同 + 上游原始键）；字段 end_date:string?（截止日期） / holder_name:string?（持股人名称） / change_num:float?（变动数量(股)） / average_price:float?（交易均价(元)） / executive_name:string?（高管姓名） / position:string?（职务） / executive_relation:string?（与本人关系（本人/配偶/父母…）） / trade_way:string?（变动方式（二级市场买卖等）） / change_after_holdnum:int?（变动后持股数（股）） | — | 例：`cli.call("equity.query_exec_change_at", sym='600519', annual=2024, sampling='Q4')`
-| `equity.query_exec_change_history` | 高管逐笔增减持历史 | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股） · `limit:int=120` — 最近 N 笔事件（1–200；上限同专业版，逐笔按事件计费） · `begin:string?` · `end:string?` | ARR · 逐笔增减持事件行（日期升序）；字段 end_date:string（截止日期） / holder_name:string?（持股人名称） / executive_name:string?（执行人名称） / job_title:string?（职位） / executive_relation:string?（与执行人关系） / trade_way:string?（交易方式） / direction:string?（方向（增持/减持）） / change_num:float?（变动数量（股，带符号）） / avg_price:float?（交易均价（元）） / amount:float?（变动金额（元，带符号；缺均价为 null）） / after_hold_num:float?（结存股数（股）） | 量级界 `change_num`、`avg_price`、`amount`、`after_hold_num` | 例：`cli.call("equity.query_exec_change_history", sym='600519', limit=20)`
+| `equity.query_exec_change_history` | 高管逐笔增减持历史 | 原始数据 | L0 | `sym:string` — 裸码（cn 6 位 / hk 5 位） · `limit:int=120` — 最近 N 笔事件（1–200；上限同专业版，逐笔按事件计费） · `begin:string?` · `end:string?` | ARR · 逐笔增减持事件行（日期升序）；字段 end_date:string（截止日期） / holder_name:string?（持股人名称） / executive_name:string?（执行人名称） / job_title:string?（职位） / executive_relation:string?（与执行人关系） / trade_way:string?（交易方式） / direction:string?（方向（增持/减持）） / change_num:float?（变动数量（股，带符号）） / avg_price:float?（交易均价（元）） / amount:float?（变动金额（元，带符号；缺均价为 null）） / after_hold_num:float?（结存股数（股）） | 量级界 `change_num`、`avg_price`、`amount`、`after_hold_num` | 例：`cli.call("equity.query_exec_change_history", sym='600519', limit=20)`
 | `equity.query_staff` | 员工构成（年度） | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股） · `years:int=10` — 最近 N 个年报期（1–30；只取 Q4 年报档） | ARR · 年度员工构成行（year 升序） | 量级界 `year`、`total`、`production`、`sales`、`technical`、`financial`、`admin`、`other`、`phd`、`master`、`bachelor`、`associate`、`education_basic`、`parent`、`subsidiary`、`retired`、`revenue`、`net_profit`、`salary_total`、`revenue_per_head`、`profit_per_head`、`salary_per_head` | 例：`cli.call("equity.query_staff", sym='600519', years=10)`
 | `equity.query_raise_projects` | 募集资金项目 | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股） · `limit:int=100` — 最多返回条数（1–200） · `begin:string?` · `end:string?` | ARR · 募投项目行（公告日新→旧）；字段 item_name:string（项目名称） / plan_invest:float?（计划投资金额(元)） / actual_invest:float?（实际投入金额(元)） / notice_date:string?（公告日 YYYY-MM-DD） / build_period:float?（建设周期(年)） / recovery_period:float?（投资回收期(年)） | 量级界 `plan_invest`、`actual_invest`、`build_period`、`recovery_period` | 例：`cli.call("equity.query_raise_projects", sym='600519', limit=100)`
 | `equity.query_lt_equity` | 长期股权投资多期统计 | 原始数据 | L0 | `sym:string` — 6 位裸码（A 股） · `years:int=10` — 最近 N 个报告期（1–30） | ARR · 报告期行（end_date 升序）；字段 end_date:string（报告期截止日 YYYY-MM-DD） / hold_companies:float?（持股公司家数(家)） / book_value:float?（期末账面价值合计(元)） / profit_total:float?（损益合计(元)） / net_profit:float?（公司净利润(元)） / net_profit_yoy:float?（净利润同比(小数)） / asset_ratio:float?（期末账面占总资产比(小数)） | 量级界 `asset_ratio`、`book_value`、`net_profit`、`net_profit_yoy`、`hold_companies` | 例：`cli.call("equity.query_lt_equity", sym='600519', years=10)`

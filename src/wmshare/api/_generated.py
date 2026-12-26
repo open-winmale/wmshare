@@ -1370,7 +1370,7 @@ class EquityNS(_Ns):
     def query_exec_change_history(self, sym: str, limit: int = 120, begin: str | None = None, end: str | None = None, _raw: bool = False) -> Any:
         """高管逐笔增减持历史
 
-:param sym: 6 位裸码（A 股）
+:param sym: 裸码（cn 6 位 / hk 5 位）
 :param limit: 最近 N 笔事件（1–200；上限同专业版，逐笔按事件计费）
 
 :returns: ARR · 逐笔增减持事件行（日期升序）
