@@ -19733,7 +19733,7 @@
       "post": {
         "operationId": "dividend_rating",
         "summary": "全市场收息排行 → 信封 ``{ok, as_of, data.rows, meta}``。",
-        "description": "排序 = 股息分（0.6×TTM + 0.4×近3年最低，**复合排序分，不是股息率**）降序，、过资格门块在前、未过块沉底。每行含四维 ``score``（total/grade/dimensions/、flags）与 ``dividend_score``/``gate_pass``；``meta.facets_industries`` 是、全行业计数全集（改选行业过滤用）。、底层目录函数 `income.rating_rows`。SDK 调用：`cli.dividend.rating(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "排序 = 股息分（0.6×TTM + 0.4×近3年最低，**复合排序分，不是股息率**）降序，、过资格门块在前、未过块沉底。每行含四维 ``score``（total/grade/dimensions/、flags）与 ``dividend_score``/``gate_pass``；``data.facets_industries`` 是、全行业计数全集（改选行业过滤用；``data.facets_grades`` 同构按档位）。、底层目录函数 `income.rating_rows`。SDK 调用：`cli.dividend.rating(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "信息披露"
         ],

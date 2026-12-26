@@ -5131,8 +5131,8 @@ class DividendApi(_Api):
 
         排序 = 股息分（0.6×TTM + 0.4×近3年最低，**复合排序分，不是股息率**）降序，
         过资格门块在前、未过块沉底。每行含四维 ``score``（total/grade/dimensions/
-        flags）与 ``dividend_score``/``gate_pass``；``meta.facets_industries`` 是
-        全行业计数全集（改选行业过滤用）。
+        flags）与 ``dividend_score``/``gate_pass``；``data.facets_industries`` 是
+        全行业计数全集（改选行业过滤用；``data.facets_grades`` 同构按档位）。
 
         :param top_n: 返回条数（默认 20，上限 100）
         :param grade: 档位过滤 ``strong``(≥75)/``good``(≥60)/``watch``(≥45)/``avoid``

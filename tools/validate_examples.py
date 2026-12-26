@@ -120,30 +120,66 @@ def _required_names(fields: list[dict]) -> set[str]:
             if isinstance(f, dict) and f.get("name") and not f.get("optional")}
 
 
+def _declared_names(fields: list[dict]) -> set[str]:
+    return {str(f.get("name")) for f in fields or []
+            if isinstance(f, dict) and f.get("name")}
+
+
+def _object_shape_gaps(result: dict, fields: list[dict],
+                       path: str = "") -> list[tuple[str, str]]:
+    """E9 object 面双向对账的缺口清单（required 缺标 ``path*``，extra 原样）。
+
+    递归嵌套 object 子层；声明 optional 键缺失不算缺（条件键语义）；array
+    子层的行键归 G6，不在此查。
+    """
+    gaps: list[tuple[str, str]] = []
+    dec = _declared_names(fields)
+    dec_by_name = {str(f.get("name")): f for f in fields or []
+                   if isinstance(f, dict) and f.get("name")}
+    for nm, f in dec_by_name.items():
+        if nm not in result and not f.get("optional"):
+            gaps.append((path, nm + "*"))
+    for k in result:
+        if k not in dec:
+            gaps.append((path, str(k)))
+    for nm, f in dec_by_name.items():
+        sub = f.get("fields")
+        child = result.get(nm)
+        if sub and isinstance(child, dict):
+            gaps += _object_shape_gaps(child, sub, f"{path}{nm}.")
+    return gaps
+
+
 def _actual_matches_declared_shape(result: Any, fields: list[dict]) -> bool:
     """实拍结构是否已符合当前路径声明（信封修正后无需联网重拍）。
 
     shape_fp 定格的是拍摄时声明；只改“声明从 flat 修正为 envelope”时，
-    旧 result 本来就是新结构。此处按必填路径做结构复核，避免误放真正的
-    字段改名/增删漂移。
+    旧 result 本来就是新结构。
+
+    2026-12-26 批 A-1①语义修正：**双向对账**（G6「幻影字段」同一语义）——
+    ① 声明必填 ⊆ 样本键（声明有/样本无 = A 类真漂移，不放行）；
+    ② 样本键 ⊆ 声明全集（含 optional；样本有/声明无 = C 类幻影键，不放行——
+       样本展示运行时键而声明没写，用户对着 JSON 猜字段，即 FIELD_CONVENTIONS
+       反例③形态）。嵌套 object 子层同规则。动态键面（fields 不固定的财报
+       科目族等）走 examples_allowlist 豁免登记，不在此放行。
     """
     if not isinstance(result, dict) or not fields:
         return False
     if not _required_names(fields) <= set(result):
         return False
+    if not set(result) <= _declared_names(fields):
+        return False
     for field in fields:
         if not isinstance(field, dict):
             continue
-        name = str(field.get("name") or "")
         sub = field.get("fields")
         if not sub:
             continue
-        child = result.get(name)
-        if field.get("type") == "object" and isinstance(child, dict):
+        child = result.get(str(field.get("name") or ""))
+        if isinstance(child, dict):
             if not _required_names(sub) <= set(child):
                 return False
-        elif isinstance(child, dict):
-            if not _required_names(sub) <= set(child):
+            if not set(child) <= _declared_names(sub):
                 return False
     return True
 
@@ -207,6 +243,19 @@ def main() -> int:
                     _issue(f"{key}:sample_stale", f"E6 样本已 {age} 天未重拍（>{STALE_DAYS}）")
             except ValueError:
                 _issue(f"{key}:sample_date", f"E6 captured_at 非法：{ca!r}")
+        # E9 object 面双向对账（2026-12-26 批 A-1，常驻——E4 只查 fp 漂移面，
+        # fp 未变的声明/样本错位此前无人拦）。dict 样本 × 声明 returns.fields：
+        # ①声明 required ⊄ 样本键（声明幻影/空表样本）②样本键 ⊄ 声明全集
+        # （运行时键未声明=用户对着 JSON 猜字段）；嵌套 object 子层同规则。
+        # 行数组样本（result 为 list）归 G6 行面棘轮，此处不重复。
+        r9 = s.get("result")
+        f9 = (e.get("returns") or {}).get("fields") or []
+        if isinstance(r9, dict) and f9:
+            for pth, nm in _object_shape_gaps(r9, f9):
+                kind = "声明必填缺失" if pth.endswith("*") else "样本键未声明"
+                _issue(f"{key}:object_shape",
+                       f"E9 object 面双向对账 {kind}：{pth}{nm}（声明或样本改齐；"
+                       "空表样本等豁免走 allowlist）")
 
     # E8 孤儿样本：反方向核查（样本 → 接口已不存在）。E1–E7 只查
     # 「docs_visible 接口 → 样本」，§3.5 移除接口的残留样本此前无人拦

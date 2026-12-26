@@ -6969,7 +6969,7 @@
             }
           ],
           "intro": [
-            "排序 = 股息分（0.6×TTM + 0.4×近3年最低，**复合排序分，不是股息率**）降序， 过资格门块在前、未过块沉底。每行含四维 `score`（total/grade/dimensions/ flags）与 `dividend_score`/`gate_pass`；`meta.facets_industries` 是 全行业计数全集（改选行业过滤用）。"
+            "排序 = 股息分（0.6×TTM + 0.4×近3年最低，**复合排序分，不是股息率**）降序， 过资格门块在前、未过块沉底。每行含四维 `score`（total/grade/dimensions/ flags）与 `dividend_score`/`gate_pass`；`data.facets_industries` 是 全行业计数全集（改选行业过滤用；`data.facets_grades` 同构按档位）。"
           ],
           "returns": {
             "kind": "object",
@@ -7043,6 +7043,30 @@
                     "type": "object",
                     "unit": null,
                     "desc": "生效过滤条件（gates/grade/industry/min_yield/top_n）"
+                  },
+                  {
+                    "name": "ok",
+                    "type": "bool",
+                    "unit": null,
+                    "desc": "载荷层成功标记（嵌套信封）"
+                  },
+                  {
+                    "name": "note",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "排序口径一句话说明（嵌套信封）"
+                  },
+                  {
+                    "name": "facets_grades",
+                    "type": "object",
+                    "unit": null,
+                    "desc": "全市场档位计数全集（strong/good/watch/avoid→票数，改选档位过滤用）"
+                  },
+                  {
+                    "name": "facets_industries",
+                    "type": "object",
+                    "unit": null,
+                    "desc": "全行业计数全集（industry.SXX→票数，改选行业过滤用）"
                   },
                   {
                     "name": "rows",
@@ -8574,6 +8598,24 @@
                     "desc": "事件数"
                   },
                   {
+                    "name": "ok",
+                    "type": "bool",
+                    "unit": null,
+                    "desc": "载荷层成功标记（嵌套信封）"
+                  },
+                  {
+                    "name": "note",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "事件文档口径一句话说明（嵌套信封）"
+                  },
+                  {
+                    "name": "stocks",
+                    "type": "object",
+                    "unit": null,
+                    "desc": "名称/股息率/市值 enrich（按代码键；股息率小数）"
+                  },
+                  {
                     "name": "events",
                     "type": "array",
                     "unit": null,
@@ -8867,6 +8909,18 @@
                     "type": "string",
                     "unit": null,
                     "desc": "single/batch"
+                  },
+                  {
+                    "name": "ok",
+                    "type": "bool",
+                    "unit": null,
+                    "desc": "载荷层成功标记（嵌套信封）"
+                  },
+                  {
+                    "name": "note",
+                    "type": "string",
+                    "unit": null,
+                    "desc": "拆解口径一句话说明（嵌套信封）"
                   },
                   {
                     "name": "items",

@@ -3277,6 +3277,10 @@ cli.dividend.screen_undervalued_yield("600519")
 | ↳ `floor_degraded` | bool | — | — | 下限是否降级档 |
 | ↳ `bond_yield_10y` | float? | — | — | 十年国债参照收益率（小数） |
 | ↳ `filters` | object | — | — | 生效过滤条件（gates/grade/industry/min_yield/top_n） |
+| ↳ `ok` | bool | — | — | 载荷层成功标记（嵌套信封） |
+| ↳ `note` | string | — | — | 排序口径一句话说明（嵌套信封） |
+| ↳ `facets_grades` | object | — | — | 全市场档位计数全集（strong/good/watch/avoid→票数，改选档位过滤用） |
+| ↳ `facets_industries` | object | — | — | 全行业计数全集（industry.SXX→票数，改选行业过滤用） |
 | ↳ `rows` | array | — | — | 榜单行（股息分降序；过资格门块在前） |
 | `meta` | object | — | — | universe/after_filter/missing_slices/floor_degraded/filters/note；COLD_CACHE 时 ok=false、data={}、meta.cache=miss 与 error/message/hint |
 
@@ -3410,6 +3414,9 @@ cli.dividend.rating_all()
 | ↳ `from` | string | 窗口起 |
 | ↳ `to` | string | 窗口止 |
 | ↳ `count` | int | 事件数 |
+| ↳ `ok` | bool | 载荷层成功标记（嵌套信封） |
+| ↳ `note` | string | 事件文档口径一句话说明（嵌套信封） |
+| ↳ `stocks` | object | 名称/股息率/市值 enrich（按代码键；股息率小数） |
 | ↳ `events` | array | 事件行（含公告/登记/除息/到账四日期，ex_date 升序；其余清洗层原键透传） |
 | `meta` | object | count/schema/note |
 
@@ -3456,6 +3463,8 @@ N 年持有收益拆解（≤10 票批量）→ 信封 ``{ok, as_of, data.items,
 | ↳ `count` | int | — | — | 票数 |
 | ↳ `truncated` | bool | — | — | 是否截断（>10 票） |
 | ↳ `mode` | string | — | — | single/batch |
+| ↳ `ok` | bool | — | — | 载荷层成功标记（嵌套信封） |
+| ↳ `note` | string | — | — | 拆解口径一句话说明（嵌套信封） |
 | ↳ `items` | array | — | — | 逐票拆解行 |
 | `meta` | object | — | — | years/count/mode/truncated/note |
 

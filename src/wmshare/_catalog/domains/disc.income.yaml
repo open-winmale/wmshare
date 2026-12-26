@@ -72,6 +72,11 @@ functions:
               - {name: floor_degraded, type: bool, cn: 下限是否降级档}
               - {name: bond_yield_10y, type: float64, cn: 十年国债参照收益率（小数）, optional: true}
               - {name: filters, type: object, cn: 生效过滤条件（gates/grade/industry/min_yield/top_n）}
+              # 2026-12-26 批 A-1 补登（嵌套信封恒有键；声明须覆盖样本全集——双向对账）
+              - {name: ok, type: bool, cn: 载荷层成功标记（嵌套信封）}
+              - {name: note, type: string, cn: 排序口径一句话说明（嵌套信封）}
+              - {name: facets_grades, type: object, cn: 全市场档位计数全集（strong/good/watch/avoid→票数，改选档位过滤用）}
+              - {name: facets_industries, type: object, cn: 全行业计数全集（industry.SXX→票数，改选行业过滤用）}
               - name: rows
                 type: array
                 runtime: dataframe
@@ -234,6 +239,10 @@ functions:
               - {name: from, type: string, cn: 窗口起}
               - {name: to, type: string, cn: 窗口止}
               - {name: count, type: int, cn: 事件数}
+              # 2026-12-26 批 A-1 补登（嵌套信封恒有键；data.stocks 为 boundary 已承诺键）
+              - {name: ok, type: bool, cn: 载荷层成功标记（嵌套信封）}
+              - {name: note, type: string, cn: 事件文档口径一句话说明（嵌套信封）}
+              - {name: stocks, type: object, cn: 名称/股息率/市值 enrich（按代码键；股息率小数）}
               - name: events
                 type: array
                 runtime: dataframe
@@ -291,6 +300,9 @@ functions:
               - {name: count, type: int, cn: 票数}
               - {name: truncated, type: bool, cn: 是否截断（>10 票）}
               - {name: mode, type: string, cn: single/batch}
+              # 2026-12-26 批 A-1 补登（嵌套信封恒有键；声明须覆盖样本全集——双向对账）
+              - {name: ok, type: bool, cn: 载荷层成功标记（嵌套信封）}
+              - {name: note, type: string, cn: 拆解口径一句话说明（嵌套信封）}
               - name: items
                 type: array
                 runtime: dataframe

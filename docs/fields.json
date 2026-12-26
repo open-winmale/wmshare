@@ -8374,6 +8374,30 @@
                   "desc": "生效过滤条件（gates/grade/industry/min_yield/top_n）"
                 },
                 {
+                  "name": "ok",
+                  "type": "bool",
+                  "optional": false,
+                  "desc": "载荷层成功标记（嵌套信封）"
+                },
+                {
+                  "name": "note",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "排序口径一句话说明（嵌套信封）"
+                },
+                {
+                  "name": "facets_grades",
+                  "type": "object",
+                  "optional": false,
+                  "desc": "全市场档位计数全集（strong/good/watch/avoid→票数，改选档位过滤用）"
+                },
+                {
+                  "name": "facets_industries",
+                  "type": "object",
+                  "optional": false,
+                  "desc": "全行业计数全集（industry.SXX→票数，改选行业过滤用）"
+                },
+                {
                   "name": "rows",
                   "type": "array",
                   "optional": false,
@@ -8815,6 +8839,24 @@
                   "desc": "事件数"
                 },
                 {
+                  "name": "ok",
+                  "type": "bool",
+                  "optional": false,
+                  "desc": "载荷层成功标记（嵌套信封）"
+                },
+                {
+                  "name": "note",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "事件文档口径一句话说明（嵌套信封）"
+                },
+                {
+                  "name": "stocks",
+                  "type": "object",
+                  "optional": false,
+                  "desc": "名称/股息率/市值 enrich（按代码键；股息率小数）"
+                },
+                {
                   "name": "events",
                   "type": "array",
                   "optional": false,
@@ -9039,6 +9081,18 @@
                   "type": "string",
                   "optional": false,
                   "desc": "single/batch"
+                },
+                {
+                  "name": "ok",
+                  "type": "bool",
+                  "optional": false,
+                  "desc": "载荷层成功标记（嵌套信封）"
+                },
+                {
+                  "name": "note",
+                  "type": "string",
+                  "optional": false,
+                  "desc": "拆解口径一句话说明（嵌套信封）"
                 },
                 {
                   "name": "items",
