@@ -192,8 +192,9 @@ metric_groups:
   # 12-17 平台修复（script 仓 714dbdd4）后 CN 侧 $RF=中债国债 10Y 动态值（逐日随
   # 曲线漂移，2026-12-17 实测 1.6822%）、$ERP=6.5% 常量拆分、$RM=$RF+$ERP；
   # $BETA 全市场中性 1.0（逐票回归挂账：单股 252 日回归实测为负，须 Blume 调整
-  # +clamp 后才可接入，ev_base.xs 挂账单列）。HK 的 $RF 仍 0.035 占位
-  # （无港债曲线源，HKMA EFBN 选型已定待采集）；US 的 $RF 已接 FRED DGS10 动态
+  # +clamp 后才可接入，ev_base.xs 挂账单列）。HK 的 $RF 12-28 起接 FRED DGS10
+  # 挂钩口径（script 1c11756f；联系汇率下锚美债 10Y——HKMA EFBN 长端实测已不存在，
+  # 存续票据最长剩余 2.67y 且无历史，原「EFBN 选型」作废）；US 的 $RF 已接 FRED DGS10 动态
   # （2026-12-26 S-0 修复——A9 初版文件级辅助函数热载跨帧失联致 400，下沉 sys/fred
   # 域函数后 live 实测 AAPL $RF=0.0502=DGS10 5.02%/100）。故 $RSE(CN)≈1.6822%+1.0×6.5%≈8.2%、
   # 逐日漂移但全市场同值——「非逐票」对 Beta 仍成立，做个股折现前自备 Beta。
@@ -202,11 +203,11 @@ metric_groups:
   # 实测收紧（标注「量级界待实测复核」）。
   - id: valuation_params
     cn: 估值参数（WACC/CAPM 链）
-    caliber: 'CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WACC_KD×(1-$WACC_TAX)（2026-12-17 平台重写后口径）。CN 侧 $RF 走中债 10Y 动态、$ERP=6.5% 常量、$BETA=1.0 市场中性（逐票回归挂账）；HK $RF 占位 0.035；US $RF 已接 FRED DGS10 动态（2026-12-26 S-0 修复后 live 实测 0.0502，逐日随 DGS10 漂移）'
+    caliber: 'CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WACC_KD×(1-$WACC_TAX)（2026-12-17 平台重写后口径）。CN 侧 $RF 走中债 10Y 动态、$ERP=6.5% 常量、$BETA=1.0 市场中性（逐票回归挂账）；HK $RF 接 FRED DGS10 挂钩口径（12-28，00700 live 0.0502）；US $RF 已接 FRED DGS10 动态（2026-12-26 S-0 修复后 live 实测 0.0502，逐日随 DGS10 漂移）'
     depends_on: [market.kline, fund.statements]
     unit: 小数（0.082 = 8.2%）；金额码为亿元
     metrics:
-      - {code: '$RF', cn: 无风险利率, range: [0, 0.2], note: 'CN=中债国债 10Y 到期收益率动态值（小数；2026-12-18 实测 0.016822，随曲线逐日漂移）；HK=占位常数 0.035（无港债曲线源，HKMA EFBN 选型定案待采集）；US=FRED DGS10 动态小数（2026-12-26 S-0 修复后 live 实测 AAPL $RF=0.0502=DGS10 5.02%/100，与 FRED 官网当日值对拍一致）。metrics.json cn 后缀 (%) 为上游措辞，值口径=小数（2026-12-18 探针复核）'}
+      - {code: '$RF', cn: 无风险利率, range: [0, 0.2], note: 'CN=中债国债 10Y 到期收益率动态值（小数；2026-12-18 实测 0.016822，随曲线逐日漂移）；HK=FRED DGS10 挂钩口径动态小数（12-28 script `1c11756f`，00700 live 0.0502——联系汇率下锚美债 10Y，HKMA EFBN 长端实测不存在故无独立港债源）；US=FRED DGS10 动态小数（2026-12-26 S-0 修复后 live 实测 AAPL $RF=0.0502=DGS10 5.02%/100，与 FRED 官网当日值对拍一致）。metrics.json cn 后缀 (%) 为上游措辞，值口径=小数（2026-12-18 探针复核）'}
       - {code: '$ERP', cn: 股权风险溢价ERP, range: [0, 0.2], note: '0.065 常量（小数；与 Rf 拆开，避免 Rf 一动 ERP 漂移）；2026-12-18 探针复核'}
       - {code: '$RM', cn: 市场预期回报率, range: [0, 0.5], note: '=$RF+$ERP（小数；2026-12-18 实测 0.081822）'}
       - {code: '$BETA', cn: 风险偏好（Beta）, range: [0, 5], note: '全市场中性 1.0——**未做个股回归**（单股 252 日回归实测为负，须 Blume 调整+clamp[0.5,2.0] 后接入，平台挂账）；个股风险定价须自备 Beta'}
