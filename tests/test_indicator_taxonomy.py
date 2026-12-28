@@ -55,7 +55,7 @@ def test_sidecar_is_one_to_one_with_metrics():
     assert tax["schema_version"] == 1
     # 2752→2983：上游 catalog 2026-11-19 刷新（同 test_compat_contract）
     # 2990→3029：4.34.0 宏观 28 码 + 并发 11 码（2026-12-11 refresh）
-    assert tax["stats"]["count"] == len(rows) == 3056  # 3056：4.43.0 metric-memo-catalog refresh（656dc68f WACC 版 +12；上游 913a299d 提取）
+    assert tax["stats"]["count"] == len(rows) == 3066  # 3066：12-28 收割器点目录排除修复后重烤（+10 CASA 族欠烤；WACC 警示 desc 同车）
     assert len(codes) == len(set(codes))
     assert set(codes) == metrics
 

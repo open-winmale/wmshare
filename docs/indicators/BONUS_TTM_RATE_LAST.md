@@ -1,4 +1,4 @@
-# `$BONUS_TTM_RATE_LAST` — 股利支付率(%)
+# `$BONUS_TTM_RATE_LAST` — 股利支付率(LTM)=分红/归母净利(小数,勿与 $BONUS_RATE_TTM_LAST 股息率混淆,词序反转是刻意设计)
 
 **类型/市场**：股票指标码 · 未声明（以 `cat.search` 为准）
 **单位/换算**：—（比率类（推断：值按小数，0.332=33.2%）；分类为推断，实测以 cat.metric(native=True) 为准）

@@ -1,6 +1,6 @@
 # 指标码单页索引
 
-共 **3056** 个预置指标码（按数据类型分组、逐码一页；由 `tools/gen_indicators.py` 生成，禁止手改）。
+共 **3066** 个预置指标码（按数据类型分组、逐码一页；由 `tools/gen_indicators.py` 生成，禁止手改）。
 
 全量表格见 [INDICATORS.md](../INDICATORS.md)；接口合同见 [API.md](../API.md)。
 
@@ -194,7 +194,7 @@
 - [`$x_tr_g3`](x_tr_g3.md) — 近3年营收几何增速(CONFT%)
 - [`$x_tr_g3_d`](x_tr_g3_d.md) — 近3年营收几何增速(%)
 
-## 股票指标码（1990）
+## 股票指标码（2000）
 
 - [`$ACC`](ACC.md) — 预收/合同负债及合同资产
 - [`$ACCOUNT_FIRM`](ACCOUNT_FIRM.md) — 审计机构
@@ -203,7 +203,7 @@
 - [`$ADV`](ADV.md) — 预收款项及合同负债(最新准则口径)
 - [`$AEEX`](AEEX.md) — 行政开支
 - [`$AH_PX_AGENCY`](AH_PX_AGENCY.md) — 安徽电网代购价(元/MWh)
-- [`$ALPHA_HS300`](ALPHA_HS300.md) — 相对沪深300 Alpha(日频)
+- [`$ALPHA_HS300`](ALPHA_HS300.md) — 相对沪深300 Alpha(日频)（口径警示：同 Beta 网格缺陷，估值结论不可依赖）
 - [`$AMAC_NAV_BOND`](AMAC_NAV_BOND.md) — 债券型基金净值(元)
 - [`$AMAC_NAV_EQUITY`](AMAC_NAV_EQUITY.md) — 股票型基金净值(元)
 - [`$AMAC_NAV_HYBRID`](AMAC_NAV_HYBRID.md) — 混合型基金净值(元)
@@ -259,8 +259,8 @@
 - [`$BENCH_DEFAULT_SYMS`](BENCH_DEFAULT_SYMS.md) — 默认分析集合(行业/组合)
 - [`$BENCH_PRIMARY`](BENCH_PRIMARY.md) — 主对比基准指数
 - [`$BENCH_SECONDARY`](BENCH_SECONDARY.md) — 次对比基准指数
-- [`$BETA`](BETA.md) — Beta(WACC)
-- [`$BETA_HS300`](BETA_HS300.md) — 相对沪深300 Beta
+- [`$BETA`](BETA.md) — Beta(WACC)（市场中性 1.0；个股回归接线另批，DCF/WACC 结论不可依赖）
+- [`$BETA_HS300`](BETA_HS300.md) — 相对沪深300 Beta（口径警示：回归按日历日取样含周末零收益填充，Beta 系统性向 0 收缩，估值结论不可依赖；修复另行评估）
 - [`$BE_RATE`](BE_RATE.md) — 股息分配比例(%)
 - [`$BIAS_10`](BIAS_10.md) — （上游 cn 为 XS 表达式残片，未登记中文名）
 - [`$BIAS_10_LAST`](BIAS_10_LAST.md) — 10日乖离率-最新
@@ -354,9 +354,9 @@
 - [`$BONUS_RATE_LYR_LIVE`](BONUS_RATE_LYR_LIVE.md) — drop stub
 - [`$BONUS_RATE_RPT`](BONUS_RATE_RPT.md) — 财报期股息率(%)
 - [`$BONUS_RATE_RPT_LAST`](BONUS_RATE_RPT_LAST.md) — 财报期股息率(%)
-- [`$BONUS_RATE_TTM`](BONUS_RATE_TTM.md) — 股息率(LTM·报告期)(%)
-- [`$BONUS_RATE_TTM_LAST`](BONUS_RATE_TTM_LAST.md) — 股息率(LTM·报告期)(%)
-- [`$BONUS_RATE_TTM_LAST_REAL`](BONUS_RATE_TTM_LAST_REAL.md) — 股息率(LTM)(%)
+- [`$BONUS_RATE_TTM`](BONUS_RATE_TTM.md) — 股息率(LTM·报告期)=分红/市值(小数)
+- [`$BONUS_RATE_TTM_LAST`](BONUS_RATE_TTM_LAST.md) — 股息率(LTM·报告期)=分红/市值(小数)
+- [`$BONUS_RATE_TTM_LAST_REAL`](BONUS_RATE_TTM_LAST_REAL.md) — 股息率(LTM)=分红/市值(小数)
 - [`$BONUS_RATE_TTM_LIVE`](BONUS_RATE_TTM_LIVE.md) — drop stub
 - [`$BONUS_RPT`](BONUS_RPT.md) — 财报期分红总额(亿)
 - [`$BONUS_RPT_LAST`](BONUS_RPT_LAST.md) — 财报期分红总额(亿)
@@ -365,7 +365,7 @@
 - [`$BONUS_TTM_LAST`](BONUS_TTM_LAST.md) — 分红总额(LTM·报告期)(亿)
 - [`$BONUS_TTM_LAST_REAL`](BONUS_TTM_LAST_REAL.md) — 分红总额(LTM)(亿)
 - [`$BONUS_TTM_RATE`](BONUS_TTM_RATE.md) — 股利支付率(%)
-- [`$BONUS_TTM_RATE_LAST`](BONUS_TTM_RATE_LAST.md) — 股利支付率(%)
+- [`$BONUS_TTM_RATE_LAST`](BONUS_TTM_RATE_LAST.md) — 股利支付率(LTM)=分红/归母净利(小数,勿与 $BONUS_RATE_TTM_LAST 股息率混淆,词序反转是刻意设计)
 - [`$BOOM_INDEX`](BOOM_INDEX.md) — 企业景气指数(D)
 - [`$BOOM_INDEX_FAITH`](BOOM_INDEX_FAITH.md) — 企业家信心指数(D)
 - [`$BPS`](BPS.md) — 每股净资产(元)
@@ -399,6 +399,16 @@
 - [`$CAP_WIND_YOY`](CAP_WIND_YOY.md) — 风电装机容量-同比
 - [`$CAR`](CAR.md) — 资本充足率(%)（港股无对应源）
 - [`$CAR0`](CAR0.md) — 资本充足率(%)-期初（港股无对应源）
+- [`$CASA`](CASA.md) — 活期存款余额
+- [`$CASA_CORP`](CASA_CORP.md) — 公司活期存款
+- [`$CASA_CORP_LAST`](CASA_CORP_LAST.md) — 最新公司活期存款
+- [`$CASA_DEP_TOTAL`](CASA_DEP_TOTAL.md) — 客户存款总额(同表口径)
+- [`$CASA_DEP_TOTAL_LAST`](CASA_DEP_TOTAL_LAST.md) — 最新客户存款总额
+- [`$CASA_LAST`](CASA_LAST.md) — 最新活期存款余额
+- [`$CASA_RATIO`](CASA_RATIO.md) — 活期存款占比CASA
+- [`$CASA_RATIO_LAST`](CASA_RATIO_LAST.md) — 最新活期存款占比CASA
+- [`$CASA_RETAIL`](CASA_RETAIL.md) — 零售活期存款
+- [`$CASA_RETAIL_LAST`](CASA_RETAIL_LAST.md) — 最新零售活期存款
 - [`$CASH`](CASH.md) — 总现金(亿)
 - [`$CASH_RATIO`](CASH_RATIO.md) — 现金比率
 - [`$CASH_RATIO_LAST`](CASH_RATIO_LAST.md) — 最新现金比率
@@ -2718,8 +2728,8 @@
 
 ## 指数及 ETF（125）
 
-- [`$IDW_ALPHA_HS300`](IDW_ALPHA_HS300.md) — 相对沪深300 Alpha(日频)
-- [`$IDW_BETA_HS300`](IDW_BETA_HS300.md) — 相对沪深300 Beta
+- [`$IDW_ALPHA_HS300`](IDW_ALPHA_HS300.md) — 相对沪深300 Alpha(日频)（口径警示：同 Beta 网格缺陷，估值结论不可依赖）
+- [`$IDW_BETA_HS300`](IDW_BETA_HS300.md) — 相对沪深300 Beta（口径警示：回归按日历日取样含周末零收益填充，Beta 系统性向 0 收缩，估值结论不可依赖；修复另行评估）
 - [`$IDW_BONUS_RATE`](IDW_BONUS_RATE.md) — 股息率(%)
 - [`$IDW_BONUS_RATE_HM`](IDW_BONUS_RATE_HM.md) — 股息率(等权)(%)
 - [`$IDW_BONUS_RATE_MV`](IDW_BONUS_RATE_MV.md) — 调和市值加权股息率(%)

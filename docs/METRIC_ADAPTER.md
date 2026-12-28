@@ -8,7 +8,7 @@
   `_catalog/generated/metric_taxonomy.json`；
 - 适配层只调用现有 `indicator.metrics`，不新增服务端能力。
 
-它的用途是把 3056 个指标码按“数据对象 / 主题 / 周期 / 口径 / 单位”分类，并明确
+它的用途是把 3066 个指标码按“数据对象 / 主题 / 周期 / 口径 / 单位”分类，并明确
 **哪些码可以确定性组合、哪些只能扁平地一个个取**。
 
 ## 1. 三步找码
@@ -56,7 +56,7 @@ g["flat"]     # 不能组合：unknown 字段或 dead 码，附 reason
   `status=dead` 的码一律进 `flat`；
 - 不同组之间**不会**被合并成一次 eval。
 
-口径注记：`metrics.json` 的 3056 个码含 20 个上游 `drop stub`（`status=dead`），
+口径注记：`metrics.json` 的 3066 个码含 20 个上游 `drop stub`（`status=dead`），
 它们仍计入目录总数，但适配层一律 `flat`/`excluded`，不参与组合或取数；
 残余 `unit_kind=unknown`（约 1.5%，整包 MAP/期货手数/上游万元口径等）在
 `taxonomy.yaml` 的 `unit_unknown_allowlist` 里逐条登记原因，新增未知会被

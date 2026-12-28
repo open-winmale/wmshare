@@ -1,7 +1,7 @@
 {
  "schema_version": 2,
- "upstream_rev": "1c11756f",
- "count": 3056,
+ "upstream_rev": "8fdd9d78",
+ "count": 3066,
  "metrics": [
   {
    "code": "$ACC",
@@ -45,7 +45,7 @@
   },
   {
    "code": "$ALPHA_HS300",
-   "cn": "相对沪深300 Alpha(日频)"
+   "cn": "相对沪深300 Alpha(日频)（口径警示：同 Beta 网格缺陷，估值结论不可依赖）"
   },
   {
    "code": "$AMAC_NAV_BOND",
@@ -370,14 +370,14 @@
   },
   {
    "code": "$BETA",
-   "cn": "Beta(WACC)",
+   "cn": "Beta(WACC)（市场中性 1.0；个股回归接线另批，DCF/WACC 结论不可依赖）",
    "markets": [
     "cn"
    ]
   },
   {
    "code": "$BETA_HS300",
-   "cn": "相对沪深300 Beta"
+   "cn": "相对沪深300 Beta（口径警示：回归按日历日取样含周末零收益填充，Beta 系统性向 0 收缩，估值结论不可依赖；修复另行评估）"
   },
   {
    "code": "$BE_RATE",
@@ -1037,15 +1037,15 @@
   },
   {
    "code": "$BONUS_RATE_TTM",
-   "cn": "股息率(LTM·报告期)(%)"
+   "cn": "股息率(LTM·报告期)=分红/市值(小数)"
   },
   {
    "code": "$BONUS_RATE_TTM_LAST",
-   "cn": "股息率(LTM·报告期)(%)"
+   "cn": "股息率(LTM·报告期)=分红/市值(小数)"
   },
   {
    "code": "$BONUS_RATE_TTM_LAST_REAL",
-   "cn": "股息率(LTM)(%)"
+   "cn": "股息率(LTM)=分红/市值(小数)"
   },
   {
    "code": "$BONUS_RATE_TTM_LIVE",
@@ -1081,7 +1081,7 @@
   },
   {
    "code": "$BONUS_TTM_RATE_LAST",
-   "cn": "股利支付率(%)"
+   "cn": "股利支付率(LTM)=分红/归母净利(小数,勿与 $BONUS_RATE_TTM_LAST 股息率混淆,词序反转是刻意设计)"
   },
   {
    "code": "$BOOM_INDEX",
@@ -1252,6 +1252,76 @@
    "cn": "资本充足率(%)-期初（港股无对应源）",
    "markets": [
     "hk"
+   ]
+  },
+  {
+   "code": "$CASA",
+   "cn": "活期存款余额",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$CASA_CORP",
+   "cn": "公司活期存款",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$CASA_CORP_LAST",
+   "cn": "最新公司活期存款",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$CASA_DEP_TOTAL",
+   "cn": "客户存款总额(同表口径)",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$CASA_DEP_TOTAL_LAST",
+   "cn": "最新客户存款总额",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$CASA_LAST",
+   "cn": "最新活期存款余额",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$CASA_RATIO",
+   "cn": "活期存款占比CASA",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$CASA_RATIO_LAST",
+   "cn": "最新活期存款占比CASA",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$CASA_RETAIL",
+   "cn": "零售活期存款",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$CASA_RETAIL_LAST",
+   "cn": "最新零售活期存款",
+   "markets": [
+    "cn"
    ]
   },
   {
@@ -5559,11 +5629,11 @@
   },
   {
    "code": "$IDW_ALPHA_HS300",
-   "cn": "相对沪深300 Alpha(日频)"
+   "cn": "相对沪深300 Alpha(日频)（口径警示：同 Beta 网格缺陷，估值结论不可依赖）"
   },
   {
    "code": "$IDW_BETA_HS300",
-   "cn": "相对沪深300 Beta"
+   "cn": "相对沪深300 Beta（口径警示：回归按日历日取样含周末零收益填充，Beta 系统性向 0 收缩，估值结论不可依赖；修复另行评估）"
   },
   {
    "code": "$IDW_BONUS_RATE",

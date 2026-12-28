@@ -2,9 +2,9 @@
 
 # 指标库导航（按数据类型分类）
 
-> 服务端已把 **3056** 个指标码算好直出：历史分位、多窗口均值/最低/趋势、行业均值与行业内分位、指数加权、期货主力连续、宏观时序……**取数前先在本页或 `cat.search` 找码——目录里有的码不要自己算**（eval 按标的数逐票计费 EC）。单位铁律：比率/涨跌幅/分位一律小数（0.0396 = 3.96%），金额=元、量=股。精选 94 码带口径与量级守护（违例抛 `DataError`）；其余码不做换算与守护，口径以返回值/cn 注释为准。分类为启发式，最终以 `cat.search` 为准。
+> 服务端已把 **3066** 个指标码算好直出：历史分位、多窗口均值/最低/趋势、行业均值与行业内分位、指数加权、期货主力连续、宏观时序……**取数前先在本页或 `cat.search` 找码——目录里有的码不要自己算**（eval 按标的数逐票计费 EC）。单位铁律：比率/涨跌幅/分位一律小数（0.0396 = 3.96%），金额=元、量=股。精选 94 码带口径与量级守护（违例抛 `DataError`）；其余码不做换算与守护，口径以返回值/cn 注释为准。分类为启发式，最终以 `cat.search` 为准。
 
-全库：41 个数据域 · 285 个核心接口 · 493 个底层函数 · **3056 个指标码**（精选 94 · 死码 20）。
+全库：41 个数据域 · 285 个核心接口 · 493 个底层函数 · **3066 个指标码**（精选 94 · 死码 20）。
 
 ## 目录
 
@@ -27,7 +27,7 @@
 |---|---|---|---|---|
 | 概览与检索（本节） | `wmshare.load()` + `cat.*`（见下） | — | — |
 | 股票行情与筛选 | `cli.kline` / `cli.screener` / `cli.moneyflow` / `cli.margin` | `$MF_*` `$VOL_*` `$MA_*` `$CHG_*` `$AMPLITUDE_*` `$c_*` `$x_*` + market_quote 组 | [187](#3-股票行情与筛选) |
-| 股票指标码 | `cli.indicator` / `cli.valuation` / `cli.dividend` | `$PCT_*` + 其余主题组 + 10 组精选 | [1990](#4-股票指标码) |
+| 股票指标码 | `cli.indicator` / `cli.valuation` / `cli.dividend` | `$PCT_*` + 其余主题组 + 10 组精选 | [2000](#4-股票指标码) |
 | 行业数据 | `cli.stocks.industries` / `cli.stocks.industry_members` | `$ID_*` `$CUR_IND_*` | [526](#5-行业数据) |
 | 指数及 ETF | `cli.index`；ETF 日 K 走 `cli.kline.bars` | `$INDEX_*` `$IDW_*` | [125](#6-指数及-etf) |
 | 宏观数据 | `cli.macro` | `$CPI_*` `$GDP_*` `$M1_*` `$M2_*` `$PPI_*` `$PMI_*` `$ELEC_*` `$POPULATION_*` `$HOUSE_*` `$CPCA_*` `$CR_*` | [157](#7-宏观数据) |
@@ -60,7 +60,7 @@ python3 -c "import wmshare; print(wmshare.load().search('股息'))"
 
 | 片段 | 含义 | 码数 |
 |---|---|---|
-| `_LAST` | 最新截面值（不带 = 随最新财报期取值） | 653 |
+| `_LAST` | 最新截面值（不带 = 随最新财报期取值） | 658 |
 | `_3Y` / `_5Y` / `_10Y` / `_3Q` | 回看窗口（年 / 季） | 526 |
 | `_TTM` | 滚动十二个月口径 | 205 |
 | `_YOY` | 同比 | 165 |
@@ -522,7 +522,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | `$PCT_PS_TTM_3Y` | 市销率(TTM) 3年分位 | — |
 | `$PCT_PS_TTM_3Y_LAST` | 市销率(TTM) 3年分位 | — |
 
-#### 其余通用码（1956 码，按主题前缀）
+#### 其余通用码（1966 码，按主题前缀）
 
 ##### `$*`（2 码）
 
@@ -572,7 +572,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 
 | 指标代码 | 中文 | 市场 |
 |---|---|---|
-| `$ALPHA_HS300` | 相对沪深300 Alpha(日频) | — |
+| `$ALPHA_HS300` | 相对沪深300 Alpha(日频)（口径警示：同 Beta 网格缺陷，估值结论不可依赖） | — |
 
 ##### `$AMAC*`（5 码）
 
@@ -709,8 +709,8 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 
 | 指标代码 | 中文 | 市场 |
 |---|---|---|
-| `$BETA` | Beta(WACC) | cn |
-| `$BETA_HS300` | 相对沪深300 Beta | — |
+| `$BETA` | Beta(WACC)（市场中性 1.0；个股回归接线另批，DCF/WACC 结论不可依赖） | cn |
+| `$BETA_HS300` | 相对沪深300 Beta（口径警示：回归按日历日取样含周末零收益填充，Beta 系统性向 0 收缩，估值结论不可依赖；修复另行评估） | — |
 
 ##### `$BIAS*`（10 码）
 
@@ -843,9 +843,9 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | `$BONUS_RATE_LYR_LIVE` | drop stub | ⚠️ 死码 |
 | `$BONUS_RATE_RPT` | 财报期股息率(%) | — |
 | `$BONUS_RATE_RPT_LAST` | 财报期股息率(%) | — |
-| `$BONUS_RATE_TTM` | 股息率(LTM·报告期)(%) | — |
-| `$BONUS_RATE_TTM_LAST` | 股息率(LTM·报告期)(%) | — |
-| `$BONUS_RATE_TTM_LAST_REAL` | 股息率(LTM)(%) | — |
+| `$BONUS_RATE_TTM` | 股息率(LTM·报告期)=分红/市值(小数) | — |
+| `$BONUS_RATE_TTM_LAST` | 股息率(LTM·报告期)=分红/市值(小数) | — |
+| `$BONUS_RATE_TTM_LAST_REAL` | 股息率(LTM)=分红/市值(小数) | — |
 | `$BONUS_RATE_TTM_LIVE` | drop stub | ⚠️ 死码 |
 | `$BONUS_RPT` | 财报期分红总额(亿) | — |
 | `$BONUS_RPT_LAST` | 财报期分红总额(亿) | — |
@@ -854,7 +854,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | `$BONUS_TTM_LAST` | 分红总额(LTM·报告期)(亿) | — |
 | `$BONUS_TTM_LAST_REAL` | 分红总额(LTM)(亿) | — |
 | `$BONUS_TTM_RATE` | 股利支付率(%) | — |
-| `$BONUS_TTM_RATE_LAST` | 股利支付率(%) | — |
+| `$BONUS_TTM_RATE_LAST` | 股利支付率(LTM)=分红/归母净利(小数,勿与 $BONUS_RATE_TTM_LAST 股息率混淆,词序反转是刻意设计) | — |
 
 ##### `$BOOM*`（2 码）
 
@@ -945,6 +945,21 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 |---|---|---|
 | `$CAS_DAYS` | 合同资产周转天数(D) | — |
 | `$CAS_DAYS_TTM` | TTM合同资产周转天数(D) | — |
+
+##### `$CASA*`（10 码）
+
+| 指标代码 | 中文 | 市场 |
+|---|---|---|
+| `$CASA` | 活期存款余额 | cn |
+| `$CASA_CORP` | 公司活期存款 | cn |
+| `$CASA_CORP_LAST` | 最新公司活期存款 | cn |
+| `$CASA_DEP_TOTAL` | 客户存款总额(同表口径) | cn |
+| `$CASA_DEP_TOTAL_LAST` | 最新客户存款总额 | cn |
+| `$CASA_LAST` | 最新活期存款余额 | cn |
+| `$CASA_RATIO` | 活期存款占比CASA | cn |
+| `$CASA_RATIO_LAST` | 最新活期存款占比CASA | cn |
+| `$CASA_RETAIL` | 零售活期存款 | cn |
+| `$CASA_RETAIL_LAST` | 最新零售活期存款 | cn |
 
 ##### `$CASH*`（5 码）
 
@@ -5263,8 +5278,8 @@ raw 入口：`cli.index`（指数键列表、成分股、权重股、**指数与
 
 | 指标代码 | 中文 | 市场 |
 |---|---|---|
-| `$IDW_ALPHA_HS300` | 相对沪深300 Alpha(日频) | — |
-| `$IDW_BETA_HS300` | 相对沪深300 Beta | — |
+| `$IDW_ALPHA_HS300` | 相对沪深300 Alpha(日频)（口径警示：同 Beta 网格缺陷，估值结论不可依赖） | — |
+| `$IDW_BETA_HS300` | 相对沪深300 Beta（口径警示：回归按日历日取样含周末零收益填充，Beta 系统性向 0 收缩，估值结论不可依赖；修复另行评估） | — |
 | `$IDW_BONUS_RATE` | 股息率(%) | — |
 | `$IDW_BONUS_RATE_HM` | 股息率(等权)(%) | — |
 | `$IDW_BONUS_RATE_MV` | 调和市值加权股息率(%) | — |
