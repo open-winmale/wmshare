@@ -4,9 +4,9 @@
 > wmshare 把 A股 / 港股 / 美股的一手披露数据治理成这样的资产：口径统一、单位可校验、
 > 指标服务端算好、接口一查就用——AI 和人都能直接引用而不必先怀疑数字。
 
-## 定位：个人投资者的首选数据接入方案
+## 定位：个人金融数据库的 Python SDK
 
-**个人投资者的首选数据接入方案**——不用自建数据管线、不必另购机构终端，一个 SDK 拿全 A股/港股/美股：
+**个人金融数据库的官方 Python SDK**——赢麻了是面向个人投资者的个人金融数据库；wmshare 不用自建数据管线、不必另购机构终端，一个 SDK 拿全 A 股 / 港股 / 美股：
 
 - **数据覆盖全**：41 个数据域 · 493 个底层函数 · 3056 个指标代码（SDK 内置目录全量，含内部保留码；开放平台对外公开目录以 open.winmale.com 当前快照为准）；A 股深度覆盖（行情/资金/两融/龙虎榜/股东/转债/期货/宏观）+ 港股美股披露与行情（分层见下表）
 - **结构化完整**：口径统一、单位可校验（率=小数、额=元、量=股），AI 与人都能直接引用
@@ -23,7 +23,7 @@
 > **3,056 server-precomputed metrics** (percentile ranks, multi-window averages, industry-relative
 > ranks — no DIY computation). Ships a searchable interface catalog, data guards and AI skill. **No sign-up**
 > needed: `wmshare.Client.from_env()` auto-falls-back to free guest access (real data).
-> Best-value positioning for individual investors: full coverage, fully structured, free to start, AI-agent ready.
+> The official Python SDK for WinMale, a personal financial database for individual investors: full coverage, fully structured, free to start, AI-agent ready.
 > **Install**: `pip install wmshare`. **Full English quickstart**: [docs/QUICKSTART_EN.md](docs/QUICKSTART_EN.md).
 
 > ⚠️ **取数前先确认版本。** 低于 **4.9.0** 的版本在批量取数上按票线性放大 EC，服务端会
@@ -33,7 +33,7 @@
 
 ## 目录
 
-[项目定位](#定位个人投资者的首选数据接入方案) · [主站 / 开放平台 / SkillHub](#主站--开放平台--skillhub) · [账号档位与权益](#账号档位与权益) ·
+[项目定位](#定位个人金融数据库的-python-sdk) · [主站 / 开放平台 / SkillHub](#主站--开放平台--skillhub) · [账号档位与权益](#账号档位与权益) ·
 [包含什么数据](#包含什么数据) · [示例与截图](#示例与截图) · [上手教程](#上手教程) ·
 [按需取数](#按需取数作者的建议) · [给 AI / Agent](#给-ai--agent) ·
 [三大方案与示例报告](#三大方案与示例报告) · [更多](#更多)
