@@ -5,8 +5,19 @@
     <link>https://github.com/open-winmale/wmshare</link>
     <description>wmshare 版本变更与接口弃用公告（由 CHANGELOG.md 生成）</description>
     <language>zh-CN</language>
-    <lastBuildDate>Sat, 26 Dec 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>wmshare 4.60.0 (2026-12-29)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.60.0</link>
+      <guid isPermaLink="false">wmshare:4.60.0</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **EV 股权桥指标码 6 个**（三市场，script `a7a83c28`/`8a04531e`）：`$LEASE_LIAB`（租赁负债：cn `$LELB` / hk `$FLLC+$FLLN` / us `$CLOC+$CLON`；三地 `$IBD` 已内含租赁，净债务不另加防双计）、`$RESTRICTED_CASH`（受限现金：hk `$RCCE` 独立报表行；cn 无结构化源显式 nil；us `$RCOC` 恒空真键绑定——cn/us 扩行单在途）、`$DILUTED_SHARES`（摊薄加权股数：us `$HRBN` 直接键；cn/hk 净利/稀释EPS 反推）+ 组合码 `$NET_DEBT`（有息负债−总现金）/ `$EV_MARKET`（市值+少数股东+其他权益工具+净债务）/ `$TARGET`（摊薄每股价值，EV→股权桥反推）。写边界：`$EV`/`$SETL`/`$WACC` 既有链冻结不动；`$EV_MARKET` 与 `$EV` 数值恒等（组成式重述+命名纠偏）。真值锚定 2026-12-29 三市场探针（600519/00700/AAPL），`$TARGET` 桥自检 1257.63 元/364.75 CNY/339.37 USD 与现价吻合；逐码页见 `docs/INDICATORS.md`。
+
+Fixed
+- **23 个指标码目录文案修复**：收割器 `splitCallArgs` 对「括号开头表达式+后缀运算」参数提前断参，`$AMPLITUDE`/`$AVG_*`/`$BIAS_5/10/20/30/60`/`$IO_WEIGHTED`/`$MIN_WEIGHTED`/`$NA_WEIGHTED` 等 desc 从 `/ 2`、`/ $MA_CLOSE_10` 等运算残片恢复正确中文名（值与口径零影响，仅目录文案）。</description>
+    </item>
     <item>
       <title>wmshare 4.59.0 (2026-12-26)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.59.0</link>
@@ -244,28 +255,6 @@ Fixed
 - SDK 上报版本改为取源码 `__version__`（安装元数据只兜底）：editable 安装或 源码直跑时 `importlib.metadata` 可能远落后于代码（实测代码 4.48.1、元数据 4.24.2），网关按 `X-WM-Client` 判版本落后会在每次成功响应上挂 `X-WM-SDK-Upgrade`，并提示走「按票线性放大 EC」的旧批量路径。现 User-Agent / `X-WM-Client` 与实际运行的代码同源，并加回归测试防再次漂移。
 - `docs/BACKLOG.md` 新增 §D「28 类逐项对账」：按外部核验表 `02 补数清单` 逐行 1:1 落账（P0 11 + P1 14 + P2 3），判定 = 部分 16 / 未建或无源 10 / 未做 2，并列出 SDK 侧仍可推进的 6 项。
 - 台账三项勘误（以 2026-12-18 live 复测为证据）：`O` 行情断流**未修复** （最新 bar 仍 2026-03-13）；港股/美股三表 `currency`/`noticeDate` **未落地** （`00700` 仍只有 `cn/k/vals`）；新增「指数 `quality` 无上游源（当前恒 `unknown`）」「港美 `$RF`/`$BETA` 仍为常数」「单票行情时效无守卫（`00823` 停在 2026-07-28 且 `info.profile` 400）」「`JNJ` 年表仍 0 行」四行。</description>
-    </item>
-    <item>
-      <title>wmshare 4.48.1 (2026-12-18)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.48.1</link>
-      <guid isPermaLink="false">wmshare:4.48.1</guid>
-      <pubDate>Fri, 18 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- 指数估值趋势/宽基估值增加可选 `quality`：描述成分来源、权重、跨市场换汇与 PE/PB 可比范围。事实由数据服务提供，缺失保持 `unknown`，SDK 不按指数键猜。
-- 认证财报 DataFrame 通过 `attrs`、MCP 通过 `meta` 暴露金额基准和时点边界： 港股金额为上游归一人民币，内地/美国为报告币种；当前数据是快照，不声明 `pit_supported`。未提供的原币与折算信息保持 `null`。
-
-Changed
-- `index.trend` / `indices.trend` 的 `window` 明确为规范化的请求窗口；新增 `requested_window`、`effective_window` 与 `service_window`。截断时 `effective_window` 为 `null`，上游陈旧回显只保留在诊断字段。
-- 单位审计 verdict 拆分为 `DECLARED` 与 `RANGE-CONSISTENT`：两者只证明声明或 量级自洽，不再作为独立单位/语义核验计数。
-- 港美指数估值的已知近似成分、未换汇和有偏 PB 统一以 `data.quality` 表达， 不再只能从说明文字推断可比范围。
-
-Deprecated
-- `data.pe_pct_window` 保留为 `effective_window` 的只读兼容别名，计划 5.0.0 移除。
-
-Fixed
-- 修正指数分位实际使用 3 年而 `data.window` 返回上游陈旧 5 年回显的矛盾。
-- 修正港股财报金额在目录与文档中被同时描述为“披露原币”和“统一折算人民币”的冲突； 当前明确为平台报告币种，不伪造原币金额或折算日期。
-- 同步重新生成 `llms-full.txt`，补齐本次财报金额基准和指数质量/窗口契约说明， 修复发布工作流中的生成文档漂移门禁。</description>
     </item>
   </channel>
 </rss>
