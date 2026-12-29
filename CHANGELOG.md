@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.60.1] - 2026-12-29
+
+发布工程修复：v4.60.0 tag 因 GitHub tag ruleset（禁删禁改）钉在 changelog feed 未重烤的提交上，本版仅补 `docs/changelog.xml` 重烤——无任何代码/目录变化，4.60.0 未上 PyPI。
+
+### Fixed
+
+- `docs/changelog.xml` 重烤补齐 4.60.0 段（CI changelog feed drift gate 红转绿）。
+
 ## [4.60.0] - 2026-12-29
 
 批4 段二收口：EV 股权桥指标码三市场落地 + 指标目录收割器文案修复。
