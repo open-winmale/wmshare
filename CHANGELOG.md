@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.60.0] - 2026-12-29
+
+批4 段二收口：EV 股权桥指标码三市场落地 + 指标目录收割器文案修复。
+
+### Added
+
+- **EV 股权桥指标码 6 个**（三市场，script `a7a83c28`/`8a04531e`）：`$LEASE_LIAB`（租赁负债：cn `$LELB` / hk `$FLLC+$FLLN` / us `$CLOC+$CLON`；三地 `$IBD` 已内含租赁，净债务不另加防双计）、`$RESTRICTED_CASH`（受限现金：hk `$RCCE` 独立报表行；cn 无结构化源显式 nil；us `$RCOC` 恒空真键绑定——cn/us 扩行单在途）、`$DILUTED_SHARES`（摊薄加权股数：us `$HRBN` 直接键；cn/hk 净利/稀释EPS 反推）+ 组合码 `$NET_DEBT`（有息负债−总现金）/ `$EV_MARKET`（市值+少数股东+其他权益工具+净债务）/ `$TARGET`（摊薄每股价值，EV→股权桥反推）。写边界：`$EV`/`$SETL`/`$WACC` 既有链冻结不动；`$EV_MARKET` 与 `$EV` 数值恒等（组成式重述+命名纠偏）。真值锚定 2026-12-29 三市场探针（600519/00700/AAPL），`$TARGET` 桥自检 1257.63 元/364.75 CNY/339.37 USD 与现价吻合；逐码页见 `docs/INDICATORS.md`。
+
+### Fixed
+
+- **23 个指标码目录文案修复**：收割器 `splitCallArgs` 对「括号开头表达式+后缀运算」参数提前断参，`$AMPLITUDE`/`$AVG_*`/`$BIAS_5/10/20/30/60`/`$IO_WEIGHTED`/`$MIN_WEIGHTED`/`$NA_WEIGHTED` 等 desc 从 `/ 2`、`/ $MA_CLOSE_10` 等运算残片恢复正确中文名（值与口径零影响，仅目录文案）。
+
 ## [4.59.0] - 2026-12-26
 
 批 A-2 收口：门面时效透出（A2）+ 空表原因扩档（A3）+ option.bars 成对参数契约兑现（D4②）。

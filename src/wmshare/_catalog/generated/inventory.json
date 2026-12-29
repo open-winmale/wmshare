@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "8fdd9d78",
+ "upstream_rev": "8a04531e",
  "domains": {
   "bank": {
    "entry": "sys/bank/init.xs",
@@ -215,7 +215,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 522,
+ "function_count": 532,
  "functions": [
   {
    "name": "bank.board",
@@ -1646,6 +1646,284 @@
    "params": [
     {
      "name": "src",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "board.moneyflow_last_maps",
+   "cn": "最新交易日板块资金流规范化",
+   "example": "board.moneyflow_last_maps(\"ths_concept\", 20)",
+   "returns": "ARR · 规范化板块行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "板块资金流行",
+    "items": {
+     "kind": "object",
+     "cn": "板块行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日"
+      },
+      {
+       "name": "code",
+       "type": "string",
+       "cn": "板块代码"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "板块名称"
+      },
+      {
+       "name": "source",
+       "type": "string",
+       "cn": "来源 ths_concept/ths_industry/dc"
+      },
+      {
+       "name": "net_amount",
+       "type": "float64",
+       "cn": "主力净流入(元)",
+       "optional": true
+      },
+      {
+       "name": "net_amount_ratio",
+       "type": "float64",
+       "cn": "净流入占比(小数,仅dc)",
+       "optional": true
+      },
+      {
+       "name": "net_buy",
+       "type": "float64",
+       "cn": "流入额(元,仅ths)",
+       "optional": true
+      },
+      {
+       "name": "net_sell",
+       "type": "float64",
+       "cn": "流出额(元,仅ths)",
+       "optional": true
+      },
+      {
+       "name": "pct_change",
+       "type": "float64",
+       "cn": "板块涨跌幅(小数)",
+       "optional": true
+      },
+      {
+       "name": "pct_change_stock",
+       "type": "float64",
+       "cn": "领涨股涨跌幅(小数,仅ths)",
+       "optional": true
+      },
+      {
+       "name": "company_num",
+       "type": "int",
+       "cn": "成分股数",
+       "optional": true
+      },
+      {
+       "name": "lead_stock",
+       "type": "string",
+       "cn": "领涨股",
+       "optional": true
+      },
+      {
+       "name": "index_close",
+       "type": "float64",
+       "cn": "板块指数点位",
+       "optional": true
+      },
+      {
+       "name": "content_type",
+       "type": "string",
+       "cn": "概念/行业(仅dc)",
+       "optional": true
+      },
+      {
+       "name": "rank",
+       "type": "int",
+       "cn": "排名(仅dc)",
+       "optional": true
+      },
+      {
+       "name": "buy_elg",
+       "type": "float64",
+       "cn": "超大单净额(元,仅dc)",
+       "optional": true
+      },
+      {
+       "name": "buy_lg",
+       "type": "float64",
+       "cn": "大单净额(元,仅dc)",
+       "optional": true
+      },
+      {
+       "name": "buy_md",
+       "type": "float64",
+       "cn": "中单净额(元,仅dc)",
+       "optional": true
+      },
+      {
+       "name": "buy_sm",
+       "type": "float64",
+       "cn": "小单净额(元,仅dc)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "src",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "board.moneyflow_maps",
+   "cn": "指定交易日板块资金流规范化",
+   "example": "board.moneyflow_maps(\"ths_concept\", \"2026-11-20\", 20)",
+   "returns": "ARR · 规范化板块行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "板块资金流行",
+    "items": {
+     "kind": "object",
+     "cn": "板块行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日"
+      },
+      {
+       "name": "code",
+       "type": "string",
+       "cn": "板块代码"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "板块名称"
+      },
+      {
+       "name": "source",
+       "type": "string",
+       "cn": "来源 ths_concept/ths_industry/dc"
+      },
+      {
+       "name": "net_amount",
+       "type": "float64",
+       "cn": "主力净流入(元)",
+       "optional": true
+      },
+      {
+       "name": "net_amount_ratio",
+       "type": "float64",
+       "cn": "净流入占比(小数,仅dc)",
+       "optional": true
+      },
+      {
+       "name": "net_buy",
+       "type": "float64",
+       "cn": "流入额(元,仅ths)",
+       "optional": true
+      },
+      {
+       "name": "net_sell",
+       "type": "float64",
+       "cn": "流出额(元,仅ths)",
+       "optional": true
+      },
+      {
+       "name": "pct_change",
+       "type": "float64",
+       "cn": "板块涨跌幅(小数)",
+       "optional": true
+      },
+      {
+       "name": "pct_change_stock",
+       "type": "float64",
+       "cn": "领涨股涨跌幅(小数,仅ths)",
+       "optional": true
+      },
+      {
+       "name": "company_num",
+       "type": "int",
+       "cn": "成分股数",
+       "optional": true
+      },
+      {
+       "name": "lead_stock",
+       "type": "string",
+       "cn": "领涨股",
+       "optional": true
+      },
+      {
+       "name": "index_close",
+       "type": "float64",
+       "cn": "板块指数点位",
+       "optional": true
+      },
+      {
+       "name": "content_type",
+       "type": "string",
+       "cn": "概念/行业(仅dc)",
+       "optional": true
+      },
+      {
+       "name": "rank",
+       "type": "int",
+       "cn": "排名(仅dc)",
+       "optional": true
+      },
+      {
+       "name": "buy_elg",
+       "type": "float64",
+       "cn": "超大单净额(元,仅dc)",
+       "optional": true
+      },
+      {
+       "name": "buy_lg",
+       "type": "float64",
+       "cn": "大单净额(元,仅dc)",
+       "optional": true
+      },
+      {
+       "name": "buy_md",
+       "type": "float64",
+       "cn": "中单净额(元,仅dc)",
+       "optional": true
+      },
+      {
+       "name": "buy_sm",
+       "type": "float64",
+       "cn": "小单净额(元,仅dc)",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": 2,
+   "params": [
+    {
+     "name": "src",
+     "type": "string"
+    },
+    {
+     "name": "trade_date",
      "type": "string"
     },
     {
@@ -13377,11 +13655,255 @@
    ]
   },
   {
+   "name": "limitlist.by_date_maps",
+   "cn": "指定交易日涨跌停榜规范化",
+   "example": "limitlist.by_date_maps(\"2026-12-09\", 200)",
+   "returns": "ARR · 规范化榜单行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "榜单行",
+    "items": {
+     "kind": "object",
+     "cn": "涨跌停/炸板榜单行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日（ISO）"
+      },
+      {
+       "name": "symbol",
+       "type": "string",
+       "cn": "6位裸码"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "简称"
+      },
+      {
+       "name": "limit",
+       "type": "string",
+       "cn": "榜别（U=涨停/D=跌停/Z=炸板）"
+      },
+      {
+       "name": "close",
+       "type": "float64",
+       "cn": "收盘价(元)"
+      },
+      {
+       "name": "pct_chg",
+       "type": "float64",
+       "cn": "涨跌幅(小数)"
+      },
+      {
+       "name": "turnover_ratio",
+       "type": "float64",
+       "cn": "换手率(小数)"
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "成交额(元)"
+      },
+      {
+       "name": "limit_amount",
+       "type": "float64",
+       "cn": "封单额(元，仅D榜)"
+      },
+      {
+       "name": "fd_amount",
+       "type": "float64",
+       "cn": "炸板额(元，D/U榜)"
+      },
+      {
+       "name": "float_mv",
+       "type": "float64",
+       "cn": "流通市值(元)"
+      },
+      {
+       "name": "total_mv",
+       "type": "float64",
+       "cn": "总市值(元)"
+      },
+      {
+       "name": "first_time",
+       "type": "string",
+       "cn": "首次封板时间HHMMSS(非D榜)"
+      },
+      {
+       "name": "last_time",
+       "type": "string",
+       "cn": "末次封板时间HHMMSS(非Z榜)"
+      },
+      {
+       "name": "open_times",
+       "type": "int",
+       "cn": "炸板次数"
+      },
+      {
+       "name": "limit_times",
+       "type": "int",
+       "cn": "连板天数(非Z榜)"
+      },
+      {
+       "name": "up_stat",
+       "type": "string",
+       "cn": "连板统计x/y(非D榜)"
+      },
+      {
+       "name": "industry",
+       "type": "string",
+       "cn": "行业"
+      }
+     ],
+     "name": ""
+    }
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "trade_date",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
    "name": "limitlist.by_symbol",
    "cn": "单票涨跌停/炸板历史",
    "example": "limitlist.by_symbol(\"000066\", 50)",
    "returns": "ARR · 榜单行",
    "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "limitlist.by_symbol_maps",
+   "cn": "单票涨跌停历史规范化",
+   "example": "limitlist.by_symbol_maps(\"000066\", 50)",
+   "returns": "ARR · 规范化榜单行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "榜单行",
+    "items": {
+     "kind": "object",
+     "cn": "涨跌停/炸板榜单行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日（ISO）"
+      },
+      {
+       "name": "symbol",
+       "type": "string",
+       "cn": "6位裸码"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "简称"
+      },
+      {
+       "name": "limit",
+       "type": "string",
+       "cn": "榜别（U=涨停/D=跌停/Z=炸板）"
+      },
+      {
+       "name": "close",
+       "type": "float64",
+       "cn": "收盘价(元)"
+      },
+      {
+       "name": "pct_chg",
+       "type": "float64",
+       "cn": "涨跌幅(小数)"
+      },
+      {
+       "name": "turnover_ratio",
+       "type": "float64",
+       "cn": "换手率(小数)"
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "成交额(元)"
+      },
+      {
+       "name": "limit_amount",
+       "type": "float64",
+       "cn": "封单额(元，仅D榜)"
+      },
+      {
+       "name": "fd_amount",
+       "type": "float64",
+       "cn": "炸板额(元，D/U榜)"
+      },
+      {
+       "name": "float_mv",
+       "type": "float64",
+       "cn": "流通市值(元)"
+      },
+      {
+       "name": "total_mv",
+       "type": "float64",
+       "cn": "总市值(元)"
+      },
+      {
+       "name": "first_time",
+       "type": "string",
+       "cn": "首次封板时间HHMMSS(非D榜)"
+      },
+      {
+       "name": "last_time",
+       "type": "string",
+       "cn": "末次封板时间HHMMSS(非Z榜)"
+      },
+      {
+       "name": "open_times",
+       "type": "int",
+       "cn": "炸板次数"
+      },
+      {
+       "name": "limit_times",
+       "type": "int",
+       "cn": "连板天数(非Z榜)"
+      },
+      {
+       "name": "up_stat",
+       "type": "string",
+       "cn": "连板统计x/y(非D榜)"
+      },
+      {
+       "name": "industry",
+       "type": "string",
+       "cn": "行业"
+      }
+     ],
+     "name": ""
+    }
+   },
    "min_args": 1,
    "params": [
     {
@@ -14474,6 +14996,62 @@
     {
      "name": "limit",
      "type": "any"
+    }
+   ]
+  },
+  {
+   "name": "margin.universe_maps",
+   "cn": "两融标的规范化名单",
+   "example": "margin.universe_maps(20)",
+   "returns": "ARR · 规范化标的行",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "kind": "object",
+     "cn": "两融标的行",
+     "fields": [
+      {
+       "name": "security_code",
+       "type": "string",
+       "cn": "标的代码"
+      },
+      {
+       "name": "security_name",
+       "type": "string",
+       "cn": "标的简称"
+      },
+      {
+       "name": "exchange",
+       "type": "string",
+       "cn": "交易所"
+      },
+      {
+       "name": "in_date",
+       "type": "string",
+       "cn": "纳入日期",
+       "optional": true
+      },
+      {
+       "name": "out_date",
+       "type": "string",
+       "cn": "调出日期(空=生效)",
+       "optional": true
+      },
+      {
+       "name": "effective_date",
+       "type": "string",
+       "cn": "名单生效日",
+       "optional": true
+      }
+     ],
+     "name": ""
+    }
+   },
+   "min_args": 0,
+   "params": [
+    {
+     "name": "limit",
+     "type": "int"
     }
    ]
   },
@@ -16503,6 +17081,111 @@
    ]
   },
   {
+   "name": "option.bars_maps",
+   "cn": "单合约期权日行情规范化",
+   "example": "option.bars_maps(\"10004567.SH\", 20)",
+   "returns": "ARR · 规范化行情行",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "kind": "object",
+     "cn": "行情行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日"
+      },
+      {
+       "name": "open",
+       "type": "float64",
+       "cn": "开盘(元)",
+       "optional": true
+      },
+      {
+       "name": "high",
+       "type": "float64",
+       "cn": "最高(元)",
+       "optional": true
+      },
+      {
+       "name": "low",
+       "type": "float64",
+       "cn": "最低(元)",
+       "optional": true
+      },
+      {
+       "name": "close",
+       "type": "float64",
+       "cn": "收盘(元)",
+       "optional": true
+      },
+      {
+       "name": "pre_settle",
+       "type": "float64",
+       "cn": "昨结(元)",
+       "optional": true
+      },
+      {
+       "name": "settle",
+       "type": "float64",
+       "cn": "结算价(元)",
+       "optional": true
+      },
+      {
+       "name": "vol",
+       "type": "float64",
+       "cn": "成交量(张)",
+       "optional": true
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "成交额(元)",
+       "optional": true
+      },
+      {
+       "name": "oi",
+       "type": "float64",
+       "cn": "持仓量(张)",
+       "optional": true
+      },
+      {
+       "name": "pre_close",
+       "type": "float64",
+       "cn": "昨收(元)",
+       "optional": true
+      },
+      {
+       "name": "exchange",
+       "type": "string",
+       "cn": "交易所",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "contract",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
+    }
+   ]
+  },
+  {
    "name": "option.chain",
    "cn": "标的期权T型截面",
    "example": "option.chain(\"510050.SH\")",
@@ -16525,11 +17208,315 @@
    ]
   },
   {
+   "name": "option.chain_maps",
+   "cn": "标的期权T型截面规范化",
+   "example": "option.chain_maps(\"510050.SH\")",
+   "returns": "ARR · 规范化截面行",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "kind": "object",
+     "cn": "截面行",
+     "fields": [
+      {
+       "name": "code",
+       "type": "string",
+       "cn": "合约码"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "合约简称"
+      },
+      {
+       "name": "call_put",
+       "type": "string",
+       "cn": "C/P",
+       "optional": true
+      },
+      {
+       "name": "cp",
+       "type": "string",
+       "cn": "认购/认沽",
+       "optional": true
+      },
+      {
+       "name": "exercise_price",
+       "type": "float64",
+       "cn": "行权价(元)",
+       "optional": true
+      },
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日",
+       "optional": true
+      },
+      {
+       "name": "close",
+       "type": "float64",
+       "cn": "收盘(元)",
+       "optional": true
+      },
+      {
+       "name": "settle",
+       "type": "float64",
+       "cn": "结算价(元)",
+       "optional": true
+      },
+      {
+       "name": "vol",
+       "type": "float64",
+       "cn": "成交量(张)",
+       "optional": true
+      },
+      {
+       "name": "oi",
+       "type": "float64",
+       "cn": "持仓量(张)",
+       "optional": true
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "成交额(元)",
+       "optional": true
+      },
+      {
+       "name": "opt_code",
+       "type": "string",
+       "cn": "标的代码",
+       "optional": true
+      },
+      {
+       "name": "exchange",
+       "type": "string",
+       "cn": "交易所",
+       "optional": true
+      },
+      {
+       "name": "opt_multiplier",
+       "type": "float64",
+       "cn": "合约乘数",
+       "optional": true
+      },
+      {
+       "name": "s_month",
+       "type": "string",
+       "cn": "到期月份（原值）",
+       "optional": true
+      },
+      {
+       "name": "list_price",
+       "type": "float64",
+       "cn": "挂牌价",
+       "optional": true
+      },
+      {
+       "name": "last_edate",
+       "type": "string",
+       "cn": "最后交易日",
+       "optional": true
+      },
+      {
+       "name": "last_ddate",
+       "type": "string",
+       "cn": "最后交割日",
+       "optional": true
+      },
+      {
+       "name": "quote_unit",
+       "type": "string",
+       "cn": "报价单位",
+       "optional": true
+      },
+      {
+       "name": "min_price_chg",
+       "type": "float64",
+       "cn": "最小价格变动",
+       "optional": true
+      },
+      {
+       "name": "exercise_type",
+       "type": "string",
+       "cn": "行权方式",
+       "optional": true
+      }
+     ]
+    }
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "underlying",
+     "type": "string"
+    },
+    {
+     "name": "date",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
    "name": "option.contracts",
    "cn": "标的期权合约主档",
    "example": "option.contracts(\"510050.SH\")",
    "returns": "ARR · 合约主档行",
    "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "underlying",
+     "type": "string"
+    },
+    {
+     "name": "date",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "option.contracts_maps",
+   "cn": "标的期权合约主档规范化",
+   "example": "option.contracts_maps(\"510050.SH\")",
+   "returns": "ARR · 规范化合约行",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "kind": "object",
+     "cn": "合约行",
+     "fields": [
+      {
+       "name": "code",
+       "type": "string",
+       "cn": "合约码"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "合约简称"
+      },
+      {
+       "name": "call_put",
+       "type": "string",
+       "cn": "C/P",
+       "optional": true
+      },
+      {
+       "name": "cp",
+       "type": "string",
+       "cn": "认购/认沽",
+       "optional": true
+      },
+      {
+       "name": "exercise_price",
+       "type": "float64",
+       "cn": "行权价(元)",
+       "optional": true
+      },
+      {
+       "name": "maturity_date",
+       "type": "string",
+       "cn": "到期日",
+       "optional": true
+      },
+      {
+       "name": "list_date",
+       "type": "string",
+       "cn": "上市日",
+       "optional": true
+      },
+      {
+       "name": "delist_date",
+       "type": "string",
+       "cn": "摘牌日",
+       "optional": true
+      },
+      {
+       "name": "exercise_type",
+       "type": "string",
+       "cn": "行权方式",
+       "optional": true
+      },
+      {
+       "name": "per_unit",
+       "type": "float64",
+       "cn": "合约单位",
+       "optional": true
+      },
+      {
+       "name": "opt_type",
+       "type": "string",
+       "cn": "期权类型",
+       "optional": true
+      },
+      {
+       "name": "month",
+       "type": "string",
+       "cn": "到期月份",
+       "optional": true
+      },
+      {
+       "name": "opt_code",
+       "type": "string",
+       "cn": "标的代码",
+       "optional": true
+      },
+      {
+       "name": "exchange",
+       "type": "string",
+       "cn": "交易所",
+       "optional": true
+      },
+      {
+       "name": "opt_multiplier",
+       "type": "float64",
+       "cn": "合约乘数",
+       "optional": true
+      },
+      {
+       "name": "s_month",
+       "type": "string",
+       "cn": "到期月份（原值）",
+       "optional": true
+      },
+      {
+       "name": "list_price",
+       "type": "float64",
+       "cn": "挂牌价",
+       "optional": true
+      },
+      {
+       "name": "last_edate",
+       "type": "string",
+       "cn": "最后交易日",
+       "optional": true
+      },
+      {
+       "name": "last_ddate",
+       "type": "string",
+       "cn": "最后交割日",
+       "optional": true
+      },
+      {
+       "name": "quote_unit",
+       "type": "string",
+       "cn": "报价单位",
+       "optional": true
+      },
+      {
+       "name": "min_price_chg",
+       "type": "float64",
+       "cn": "最小价格变动",
+       "optional": true
+      }
+     ]
+    }
+   },
    "min_args": 1,
    "params": [
     {
@@ -19278,11 +20265,225 @@
    ]
   },
   {
+   "name": "toplist.by_date_maps",
+   "cn": "指定交易日龙虎榜规范化",
+   "example": "toplist.by_date_maps(\"2026-11-18\", 50)",
+   "returns": "ARR · 规范化榜单行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "榜单行",
+    "items": {
+     "kind": "object",
+     "cn": "龙虎榜行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日"
+      },
+      {
+       "name": "symbol",
+       "type": "string",
+       "cn": "6位裸码"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "简称"
+      },
+      {
+       "name": "close",
+       "type": "float64",
+       "cn": "收盘价(元)"
+      },
+      {
+       "name": "pct_chg",
+       "type": "float64",
+       "cn": "涨跌幅(小数)"
+      },
+      {
+       "name": "turnover_rate",
+       "type": "float64",
+       "cn": "换手率(小数)"
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "当日成交额(元)"
+      },
+      {
+       "name": "amount_ratio",
+       "type": "float64",
+       "cn": "成交额占流通比(小数)"
+      },
+      {
+       "name": "float_mv",
+       "type": "float64",
+       "cn": "流通市值(元)"
+      },
+      {
+       "name": "seat_buy",
+       "type": "float64",
+       "cn": "榜单席位买入额(元)"
+      },
+      {
+       "name": "seat_sell",
+       "type": "float64",
+       "cn": "榜单席位卖出额(元)"
+      },
+      {
+       "name": "seat_amount",
+       "type": "float64",
+       "cn": "榜单席位成交额(元)"
+      },
+      {
+       "name": "net_amount",
+       "type": "float64",
+       "cn": "席位净买入额(元)"
+      },
+      {
+       "name": "net_ratio",
+       "type": "float64",
+       "cn": "净买入额/流通市值(小数)"
+      },
+      {
+       "name": "reason",
+       "type": "string",
+       "cn": "上榜原因"
+      }
+     ],
+     "name": ""
+    }
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "trade_date",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
    "name": "toplist.by_symbol",
    "cn": "单票上榜历史",
    "example": "toplist.by_symbol(\"000530\", 20)",
    "returns": "ARR · 上榜事件行",
    "returns_shape": null,
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    },
+    {
+     "name": "begin",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "toplist.by_symbol_maps",
+   "cn": "单票上榜历史规范化",
+   "example": "toplist.by_symbol_maps(\"000530\", 20)",
+   "returns": "ARR · 规范化榜单行",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "榜单行",
+    "items": {
+     "kind": "object",
+     "cn": "龙虎榜行",
+     "fields": [
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "交易日"
+      },
+      {
+       "name": "symbol",
+       "type": "string",
+       "cn": "6位裸码"
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "cn": "简称"
+      },
+      {
+       "name": "close",
+       "type": "float64",
+       "cn": "收盘价(元)"
+      },
+      {
+       "name": "pct_chg",
+       "type": "float64",
+       "cn": "涨跌幅(小数)"
+      },
+      {
+       "name": "turnover_rate",
+       "type": "float64",
+       "cn": "换手率(小数)"
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "当日成交额(元)"
+      },
+      {
+       "name": "amount_ratio",
+       "type": "float64",
+       "cn": "成交额占流通比(小数)"
+      },
+      {
+       "name": "float_mv",
+       "type": "float64",
+       "cn": "流通市值(元)"
+      },
+      {
+       "name": "seat_buy",
+       "type": "float64",
+       "cn": "榜单席位买入额(元)"
+      },
+      {
+       "name": "seat_sell",
+       "type": "float64",
+       "cn": "榜单席位卖出额(元)"
+      },
+      {
+       "name": "seat_amount",
+       "type": "float64",
+       "cn": "榜单席位成交额(元)"
+      },
+      {
+       "name": "net_amount",
+       "type": "float64",
+       "cn": "席位净买入额(元)"
+      },
+      {
+       "name": "net_ratio",
+       "type": "float64",
+       "cn": "净买入额/流通市值(小数)"
+      },
+      {
+       "name": "reason",
+       "type": "string",
+       "cn": "上榜原因"
+      }
+     ],
+     "name": ""
+    }
+   },
    "min_args": 1,
    "params": [
     {

@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "upstream_rev": "8fdd9d78",
+  "upstream_rev": "8a04531e",
   "taxonomy_version": "2026-11-24",
   "stats": {
-    "count": 3066,
-    "other": 0.006849,
+    "count": 3072,
+    "other": 0.006836,
     "caliber_unknown": 0.0,
-    "unit_unknown": 0.018917,
+    "unit_unknown": 0.01888,
     "dead": 20,
     "scopes": {
       "cbond": 24,
@@ -15,7 +15,7 @@
       "industry": 525,
       "macro": 437,
       "screener": 86,
-      "stock": 1842
+      "stock": 1848
     },
     "topics": {
       "cashflow": 78,
@@ -30,17 +30,17 @@
       "profile": 169,
       "profitability": 199,
       "quote": 498,
-      "scale": 261,
+      "scale": 262,
       "screener": 86,
       "solvency": 74,
-      "statements": 425,
+      "statements": 430,
       "terms": 24,
       "valuation": 129
     },
     "periods": {
       "annual": 1,
       "daily": 86,
-      "latest_report": 1046,
+      "latest_report": 1052,
       "monthly": 436,
       "multi_year": 458,
       "quarterly": 2,
@@ -53,17 +53,17 @@
       "3q": 64,
       "3y": 200,
       "5y": 132,
-      "none": 2516,
+      "none": 2522,
       "ytd": 14
     },
     "unit_kinds": {
       "bool": 117,
       "count": 29,
       "days": 70,
-      "index_point": 167,
-      "money": 835,
+      "index_point": 166,
+      "money": 841,
       "multiple": 111,
-      "per_share": 50,
+      "per_share": 51,
       "percentile": 55,
       "price": 160,
       "ratio": 1095,
@@ -608,7 +608,9 @@
       "topic": "growth",
       "period": "daily",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "adjusted"
+      ],
       "unit_kind": "ratio",
       "status": "active"
     },
@@ -618,7 +620,9 @@
       "topic": "quote",
       "period": "daily",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "adjusted"
+      ],
       "unit_kind": "price",
       "status": "active"
     },
@@ -724,7 +728,9 @@
       "topic": "quote",
       "period": "daily",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "unadjusted"
+      ],
       "unit_kind": "unknown",
       "status": "active"
     },
@@ -7766,6 +7772,18 @@
       "status": "active"
     },
     {
+      "code": "$DILUTED_SHARES",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [
+        "weighted"
+      ],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
       "code": "$DPGL",
       "scope": "stock",
       "topic": "statements",
@@ -9358,6 +9376,16 @@
       "window": "none",
       "caliber": [],
       "unit_kind": "multiple",
+      "status": "active"
+    },
+    {
+      "code": "$EV_MARKET",
+      "scope": "stock",
+      "topic": "scale",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
       "status": "active"
     },
     {
@@ -17701,7 +17729,9 @@
       "topic": "statements",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "weighted"
+      ],
       "unit_kind": "money",
       "status": "active"
     },
@@ -18343,6 +18373,16 @@
       "window": "none",
       "caliber": [],
       "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$LEASE_LIAB",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
       "status": "active"
     },
     {
@@ -20369,7 +20409,9 @@
       "topic": "statements",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "weighted"
+      ],
       "unit_kind": "money",
       "status": "active"
     },
@@ -20595,7 +20637,9 @@
       "topic": "statements",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "weighted"
+      ],
       "unit_kind": "money",
       "status": "active"
     },
@@ -21093,6 +21137,16 @@
     },
     {
       "code": "$NES",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$NET_DEBT",
       "scope": "stock",
       "topic": "statements",
       "period": "latest_report",
@@ -23151,7 +23205,9 @@
       "topic": "statements",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "weighted"
+      ],
       "unit_kind": "money",
       "status": "active"
     },
@@ -23273,7 +23329,9 @@
       "topic": "scale",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "weighted"
+      ],
       "unit_kind": "money",
       "status": "active"
     },
@@ -25696,7 +25754,7 @@
       "period": "monthly",
       "window": "none",
       "caliber": [],
-      "unit_kind": "index_point",
+      "unit_kind": "money",
       "status": "active"
     },
     {
@@ -25887,7 +25945,9 @@
       "topic": "statements",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "weighted"
+      ],
       "unit_kind": "money",
       "status": "active"
     },
@@ -25949,7 +26009,9 @@
       "topic": "statements",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "weighted"
+      ],
       "unit_kind": "money",
       "status": "active"
     },
@@ -26977,6 +27039,16 @@
       "window": "none",
       "caliber": [],
       "unit_kind": "text",
+      "status": "active"
+    },
+    {
+      "code": "$RESTRICTED_CASH",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "money",
       "status": "active"
     },
     {
@@ -28239,7 +28311,9 @@
       "topic": "profitability",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "parent"
+      ],
       "unit_kind": "ratio",
       "status": "active"
     },
@@ -28262,7 +28336,9 @@
       "topic": "profitability",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "parent"
+      ],
       "unit_kind": "ratio",
       "status": "active"
     },
@@ -28349,7 +28425,9 @@
       "topic": "statements",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "weighted"
+      ],
       "unit_kind": "money",
       "status": "active"
     },
@@ -28942,6 +29020,16 @@
       "status": "active"
     },
     {
+      "code": "$TARGET",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "per_share",
+      "status": "active"
+    },
+    {
       "code": "$TAXR",
       "scope": "stock",
       "topic": "profitability",
@@ -29069,7 +29157,10 @@
       "topic": "statements",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "total",
+        "weighted"
+      ],
       "unit_kind": "money",
       "status": "active"
     },
@@ -29112,7 +29203,9 @@
       "topic": "statements",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "weighted"
+      ],
       "unit_kind": "money",
       "status": "active"
     },
@@ -29164,7 +29257,9 @@
       "topic": "statements",
       "period": "latest_report",
       "window": "none",
-      "caliber": [],
+      "caliber": [
+        "weighted"
+      ],
       "unit_kind": "money",
       "status": "active"
     },

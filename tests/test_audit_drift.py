@@ -81,10 +81,10 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     )
     assert public_guarded == 191  # +1 ts-140 futures.wsr ranges（12-24）；同上（全部公开面）；12-22 银行四面 +3（metric_ids 无守护）
     assert info["functions"] == 493  # 12-24 ts-140 +2（wsr/wsr_dates）；12-22 银行四面 +4；8.3 收编 intl.filing_doc +1；4.43.0 +5（fund 三面+survey 明细两面）；4.41.0 +4；4.40.0 +3；4.37.0 +2；4.35.0 +2
-    assert info["markets"]["total"] == 3066  # 3066：12-28 收割器点目录排除修复后重烤（+10 CASA 族欠烤；WACC 警示 desc 同车）
-    assert info["markets"]["declared"] == 770  # 770：12-28 重烤 +10（CASA 族欠烤补声明）；780→760：D2 重提（锚 4ca56d50，上游放宽 20 码 market 注解为全市场）；762→780：4.43.0 refresh（WACC 批 18 码声明）
-    assert info["markets"]["undeclared"] == 2296  # +20 同 D2 放宽（锚 4ca56d50）
-    assert info["markets"]["by_market"] == {"cn": 705, "hk": 29, "us": 36}  # cn+10：12-28 重烤 CASA 族欠烤补声明；780→760 同 D2 放宽（20 码转全市场声明：cn-1/hk-9/us-10）；旧值 4.43.0 WACC 批
+    assert info["markets"]["total"] == 3072  # 3072：12-29 批4 段二 EV 股权桥 +6；3066：12-28 收割器点目录排除修复后重烤
+    assert info["markets"]["declared"] == 773  # 773：12-29 批4 段二 EV 桥 +3（$LEASE_LIAB/$RESTRICTED_CASH/$NET_DEBT 货币类推断声明）；770：12-28 重烤 +10（CASA 族欠烤补声明）
+    assert info["markets"]["undeclared"] == 2299  # 2299=3072−773；+20 同 D2 放宽（锚 4ca56d50）
+    assert info["markets"]["by_market"] == {"cn": 708, "hk": 29, "us": 36}  # cn+3：12-29 批4 段二 EV 桥三货币码；cn+10：12-28 重烤 CASA 族欠烤补声明
     # .internal/UNIT_AUDIT.md 是本机联网 matrix 产物，不进 git 跟踪面；
     # CI 里不存在时 sections 为 0，只能要求非负，不能假设报告一定在。
     assert isinstance(info["matrix_sections"], int)

@@ -1,7 +1,7 @@
 {
  "schema_version": 2,
- "upstream_rev": "8fdd9d78",
- "count": 3066,
+ "upstream_rev": "8a04531e",
+ "count": 3072,
  "metrics": [
   {
    "code": "$ACC",
@@ -108,7 +108,7 @@
   },
   {
    "code": "$AMPLITUDE",
-   "cn": "/ $CLOSE_DAY"
+   "cn": "日振幅"
   },
   {
    "code": "$AMPLITUDE_10",
@@ -249,11 +249,11 @@
   },
   {
    "code": "$AVG_AR_DAY",
-   "cn": "/ 2"
+   "cn": "均价(后复权)"
   },
   {
    "code": "$AVG_DAY",
-   "cn": "/ 2"
+   "cn": "均价(前复权)"
   },
   {
    "code": "$AVG_DAY_10",
@@ -289,7 +289,7 @@
   },
   {
    "code": "$AVG_NR_DAY",
-   "cn": "/ 2"
+   "cn": "均价(无复权)"
   },
   {
    "code": "$BAIJIU_MONTH",
@@ -388,7 +388,7 @@
   },
   {
    "code": "$BIAS_10",
-   "cn": "/ $MA_CLOSE_10"
+   "cn": "10日乖离率"
   },
   {
    "code": "$BIAS_10_LAST",
@@ -396,7 +396,7 @@
   },
   {
    "code": "$BIAS_20",
-   "cn": "/ $MA_CLOSE_20"
+   "cn": "20日乖离率"
   },
   {
    "code": "$BIAS_20_LAST",
@@ -404,7 +404,7 @@
   },
   {
    "code": "$BIAS_30",
-   "cn": "/ $MA_CLOSE_30"
+   "cn": "30日乖离率"
   },
   {
    "code": "$BIAS_30_LAST",
@@ -412,7 +412,7 @@
   },
   {
    "code": "$BIAS_5",
-   "cn": "/ $MA_CLOSE_5"
+   "cn": "5日乖离率"
   },
   {
    "code": "$BIAS_5_LAST",
@@ -420,7 +420,7 @@
   },
   {
    "code": "$BIAS_60",
-   "cn": "/ $MA_CLOSE_60"
+   "cn": "60日乖离率"
   },
   {
    "code": "$BIAS_60_LAST",
@@ -3500,6 +3500,13 @@
    "cn": "最新产权比率"
   },
   {
+   "code": "$DILUTED_SHARES",
+   "cn": "摊薄加权平均股数(净利/稀释EPS反推)",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
    "code": "$DPGL",
    "cn": "存贷款比例(%)",
    "markets": [
@@ -4222,6 +4229,10 @@
   {
    "code": "$EV_EBIT_LAST",
    "cn": "最新EV/EBIT"
+  },
+  {
+   "code": "$EV_MARKET",
+   "cn": "企业价值(市场口径)(亿)"
   },
   {
    "code": "$EXCHANGEHOLD_AVERAGE_PRICE",
@@ -7799,7 +7810,7 @@
   },
   {
    "code": "$IO_WEIGHTED",
-   "cn": "/ 2"
+   "cn": "加权存货"
   },
   {
    "code": "$IPODate",
@@ -8106,6 +8117,13 @@
    "cn": "流动比率",
    "markets": [
     "hk"
+   ]
+  },
+  {
+   "code": "$LEASE_LIAB",
+   "cn": "租赁负债(含于$IBD)(亿)",
+   "markets": [
+    "cn"
    ]
   },
   {
@@ -8910,7 +8928,7 @@
   },
   {
    "code": "$MIN_WEIGHTED",
-   "cn": "/ 2"
+   "cn": "加权少数股东权益"
   },
   {
    "code": "$MLTD",
@@ -8994,7 +9012,7 @@
   },
   {
    "code": "$NA_WEIGHTED",
-   "cn": "/ 2"
+   "cn": "加权净资产"
   },
   {
    "code": "$NA_WEIGHTED_AFTER",
@@ -9300,6 +9318,10 @@
    "markets": [
     "hk"
    ]
+  },
+  {
+   "code": "$NET_DEBT",
+   "cn": "净债务(亿)"
   },
   {
    "code": "$NEVM_HARMONY",
@@ -10162,7 +10184,7 @@
   },
   {
    "code": "$NRAR_WEIGHTED",
-   "cn": "/ 2"
+   "cn": "加权应收票据及应收账款(亿)"
   },
   {
    "code": "$NROE",
@@ -10222,7 +10244,7 @@
   },
   {
    "code": "$OC_WEIGHTED",
-   "cn": "/ 2",
+   "cn": "加权营业成本(亿)",
    "markets": [
     "hk"
    ]
@@ -11377,7 +11399,7 @@
   },
   {
    "code": "$POSTAL_FR_REV",
-   "cn": "/ 100",
+   "cn": "法国包裹市场收入(亿欧,年)",
    "markets": [
     "cn"
    ]
@@ -11507,7 +11529,7 @@
   },
   {
    "code": "$PPE_ALL_WEIGHTED",
-   "cn": "/ 2"
+   "cn": "加权平均固定资产(亿)"
   },
   {
    "code": "$PPE_DAYS",
@@ -11534,7 +11556,7 @@
   },
   {
    "code": "$PPE_WEIGHTED",
-   "cn": "/ 2",
+   "cn": "加权平均固定资产(亿)",
    "markets": [
     "cn"
    ]
@@ -11991,6 +12013,13 @@
   {
    "code": "$REPORT_PERIOD_LAST",
    "cn": "最新报告期"
+  },
+  {
+   "code": "$RESTRICTED_CASH",
+   "cn": "受限现金(亿)(无结构化源,扩行单在途)",
+   "markets": [
+    "cn"
+   ]
   },
   {
    "code": "$RETAIL",
@@ -12565,7 +12594,7 @@
   },
   {
    "code": "$SE_AVG_COMMON_B2",
-   "cn": "/ 2"
+   "cn": "归母普通股权益2点均值(B2)"
   },
   {
    "code": "$SE_AVG_COMMON_WAVG_B2",
@@ -12573,7 +12602,7 @@
   },
   {
    "code": "$SE_AVG_PARENT_B2",
-   "cn": "/ 2"
+   "cn": "归母权益2点均值(归母口径,B2)"
   },
   {
    "code": "$SE_AVG_PARENT_WAVG_B2",
@@ -12605,7 +12634,7 @@
   },
   {
    "code": "$SE_WEIGHTED",
-   "cn": "/ 2"
+   "cn": "加权股东权益"
   },
   {
    "code": "$SE_WEIGHTED_AFTER",
@@ -12917,6 +12946,10 @@
    "cn": "最新有形资产(亿)"
   },
   {
+   "code": "$TARGET",
+   "cn": "每股价值(摊薄,市场口径桥反推)"
+  },
+  {
    "code": "$TAXR",
    "cn": "税率",
    "markets": [
@@ -12965,7 +12998,7 @@
   },
   {
    "code": "$TA_WEIGHTED",
-   "cn": "/ 2"
+   "cn": "加权平均总资产"
   },
   {
    "code": "$TA_WEIGHTED_AFTER",
@@ -12981,7 +13014,7 @@
   },
   {
    "code": "$TCL_WEIGHTED",
-   "cn": "/ 2"
+   "cn": "加权流动资产(亿)"
   },
   {
    "code": "$TDP",
@@ -13007,7 +13040,7 @@
   },
   {
    "code": "$TE_WEIGHTED",
-   "cn": "/ 2"
+   "cn": "加权总权益"
   },
   {
    "code": "$TFA",
@@ -13741,7 +13774,7 @@
   },
   {
    "code": "$VST",
-   "cn": "*(1 + $BE_RATE / $PE_TTM) - 1",
+   "cn": "分红再投资收益率",
    "markets": [
     "cn"
    ]

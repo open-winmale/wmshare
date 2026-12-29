@@ -130,6 +130,20 @@ DEFERRED_SURFACES: set[str] = {
     # xs:catalog 注解，是美股申报行整形助手；本次只同步 futures.contracts，
     # 不顺手暴露新公开面，先登记为待收编，后续按专批核字段与回放。
     "intl.fmt_filings",
+    # 2026-12-29 上游新增（script 语义化 memo 批 7c4a0240/e5b67256/8eec8efb，
+    # 批4 段二重烤 inventory 时发现）：board/limitlist/toplist/margin/option 的
+    # *_maps 族格式化面（10 个）。有 xs:catalog 注解、真公开面；收编需专批
+    # （EC 实测 + 样本 + replay + 域 yaml 契约），按「宁缺毋滥」先登记为暂不暴露。
+    "board.moneyflow_last_maps",
+    "board.moneyflow_maps",
+    "limitlist.by_date_maps",
+    "limitlist.by_symbol_maps",
+    "margin.universe_maps",
+    "option.bars_maps",
+    "option.chain_maps",
+    "option.contracts_maps",
+    "toplist.by_date_maps",
+    "toplist.by_symbol_maps",
 }
 # 2026-12-10 limitlist 专批已收编（by_date/by_symbol 进 market.limitlist 域，
 # 上游同批补 fmt_maps 规范化；由 DEFERRED 迁出，覆盖期 2020-06-01 起回补后实测）。

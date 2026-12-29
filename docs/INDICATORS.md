@@ -2,9 +2,9 @@
 
 # 指标库导航（按数据类型分类）
 
-> 服务端已把 **3066** 个指标码算好直出：历史分位、多窗口均值/最低/趋势、行业均值与行业内分位、指数加权、期货主力连续、宏观时序……**取数前先在本页或 `cat.search` 找码——目录里有的码不要自己算**（eval 按标的数逐票计费 EC）。单位铁律：比率/涨跌幅/分位一律小数（0.0396 = 3.96%），金额=元、量=股。精选 94 码带口径与量级守护（违例抛 `DataError`）；其余码不做换算与守护，口径以返回值/cn 注释为准。分类为启发式，最终以 `cat.search` 为准。
+> 服务端已把 **3072** 个指标码算好直出：历史分位、多窗口均值/最低/趋势、行业均值与行业内分位、指数加权、期货主力连续、宏观时序……**取数前先在本页或 `cat.search` 找码——目录里有的码不要自己算**（eval 按标的数逐票计费 EC）。单位铁律：比率/涨跌幅/分位一律小数（0.0396 = 3.96%），金额=元、量=股。精选 94 码带口径与量级守护（违例抛 `DataError`）；其余码不做换算与守护，口径以返回值/cn 注释为准。分类为启发式，最终以 `cat.search` 为准。
 
-全库：41 个数据域 · 285 个核心接口 · 493 个底层函数 · **3066 个指标码**（精选 94 · 死码 20）。
+全库：41 个数据域 · 285 个核心接口 · 493 个底层函数 · **3072 个指标码**（精选 94 · 死码 20）。
 
 ## 目录
 
@@ -27,7 +27,7 @@
 |---|---|---|---|---|
 | 概览与检索（本节） | `wmshare.load()` + `cat.*`（见下） | — | — |
 | 股票行情与筛选 | `cli.kline` / `cli.screener` / `cli.moneyflow` / `cli.margin` | `$MF_*` `$VOL_*` `$MA_*` `$CHG_*` `$AMPLITUDE_*` `$c_*` `$x_*` + market_quote 组 | [187](#3-股票行情与筛选) |
-| 股票指标码 | `cli.indicator` / `cli.valuation` / `cli.dividend` | `$PCT_*` + 其余主题组 + 10 组精选 | [2000](#4-股票指标码) |
+| 股票指标码 | `cli.indicator` / `cli.valuation` / `cli.dividend` | `$PCT_*` + 其余主题组 + 10 组精选 | [2006](#4-股票指标码) |
 | 行业数据 | `cli.stocks.industries` / `cli.stocks.industry_members` | `$ID_*` `$CUR_IND_*` | [526](#5-行业数据) |
 | 指数及 ETF | `cli.index`；ETF 日 K 走 `cli.kline.bars` | `$INDEX_*` `$IDW_*` | [125](#6-指数及-etf) |
 | 宏观数据 | `cli.macro` | `$CPI_*` `$GDP_*` `$M1_*` `$M2_*` `$PPI_*` `$PMI_*` `$ELEC_*` `$POPULATION_*` `$HOUSE_*` `$CPCA_*` `$CR_*` | [157](#7-宏观数据) |
@@ -522,7 +522,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | `$PCT_PS_TTM_3Y` | 市销率(TTM) 3年分位 | — |
 | `$PCT_PS_TTM_3Y_LAST` | 市销率(TTM) 3年分位 | — |
 
-#### 其余通用码（1966 码，按主题前缀）
+#### 其余通用码（1972 码，按主题前缀）
 
 ##### `$*`（2 码）
 
@@ -599,7 +599,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 
 | 指标代码 | 中文 | 市场 |
 |---|---|---|
-| `$AMPLITUDE` | （上游 cn 为 XS 表达式残片，未登记中文名） | — |
+| `$AMPLITUDE` | 日振幅 | — |
 
 ##### `$ANALYST*`（11 码）
 
@@ -661,8 +661,8 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 
 | 指标代码 | 中文 | 市场 |
 |---|---|---|
-| `$AVG_AR_DAY` | （上游 cn 为 XS 表达式残片，未登记中文名） | — |
-| `$AVG_DAY` | （上游 cn 为 XS 表达式残片，未登记中文名） | — |
+| `$AVG_AR_DAY` | 均价(后复权) | — |
+| `$AVG_DAY` | 均价(前复权) | — |
 | `$AVG_DAY_10` | 10日均价(前复权) | — |
 | `$AVG_DAY_120` | 120日均价(前复权) | — |
 | `$AVG_DAY_20` | 20日均价(前复权) | — |
@@ -671,7 +671,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | `$AVG_DAY_30` | 30日均价(前复权) | — |
 | `$AVG_DAY_5` | 5日均价(前复权) | — |
 | `$AVG_DAY_60` | 60日均价(前复权) | — |
-| `$AVG_NR_DAY` | （上游 cn 为 XS 表达式残片，未登记中文名） | — |
+| `$AVG_NR_DAY` | 均价(无复权) | — |
 
 ##### `$BAIJIU*`（4 码）
 
@@ -716,15 +716,15 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 
 | 指标代码 | 中文 | 市场 |
 |---|---|---|
-| `$BIAS_10` | （上游 cn 为 XS 表达式残片，未登记中文名） | — |
+| `$BIAS_10` | 10日乖离率 | — |
 | `$BIAS_10_LAST` | 10日乖离率-最新 | — |
-| `$BIAS_20` | （上游 cn 为 XS 表达式残片，未登记中文名） | — |
+| `$BIAS_20` | 20日乖离率 | — |
 | `$BIAS_20_LAST` | 20日乖离率-最新 | — |
-| `$BIAS_30` | （上游 cn 为 XS 表达式残片，未登记中文名） | — |
+| `$BIAS_30` | 30日乖离率 | — |
 | `$BIAS_30_LAST` | 30日乖离率-最新 | — |
-| `$BIAS_5` | （上游 cn 为 XS 表达式残片，未登记中文名） | — |
+| `$BIAS_5` | 5日乖离率 | — |
 | `$BIAS_5_LAST` | 5日乖离率-最新 | — |
-| `$BIAS_60` | （上游 cn 为 XS 表达式残片，未登记中文名） | — |
+| `$BIAS_60` | 60日乖离率 | — |
 | `$BIAS_60_LAST` | 60日乖离率-最新 | — |
 
 ##### `$BIZ*`（7 码）
@@ -1299,6 +1299,12 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | `$DER` | 产权比率 | — |
 | `$DER_LAST` | 最新产权比率 | — |
 
+##### `$DILUTED*`（1 码）
+
+| 指标代码 | 中文 | 市场 |
+|---|---|---|
+| `$DILUTED_SHARES` | 摊薄加权平均股数(净利/稀释EPS反推) | cn |
+
 ##### `$DPGL*`（1 码）
 
 | 指标代码 | 中文 | 市场 |
@@ -1492,7 +1498,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 |---|---|---|
 | `$ERP` | 股权风险溢价ERP(%) | cn |
 
-##### `$EV*`（5 码）
+##### `$EV*`（6 码）
 
 | 指标代码 | 中文 | 市场 |
 |---|---|---|
@@ -1501,6 +1507,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | `$EV_EBITDA` | EV/EBITDA(倍) | cn |
 | `$EV_EBITDA_LAST` | 最新EV/EBITDA | — |
 | `$EV_EBIT_LAST` | 最新EV/EBIT | — |
+| `$EV_MARKET` | 企业价值(市场口径)(亿) | — |
 
 ##### `$EXCHANGE*`（1 码）
 
@@ -2009,7 +2016,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | `$IO_DAYS_TTM` | TTM存货周转天数(D) | — |
 | `$IO_TURNOVER` | 存货周转率 | — |
 | `$IO_TURNOVER_LAST` | 最新存货周转率 | — |
-| `$IO_WEIGHTED` | （上游 cn 为 XS 表达式残片，未登记中文名） | — |
+| `$IO_WEIGHTED` | 加权存货 | — |
 
 ##### `$IOFA*`（1 码）
 
@@ -2165,6 +2172,12 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | 指标代码 | 中文 | 市场 |
 |---|---|---|
 | `$LD` | 流动比率 | hk |
+
+##### `$LEASE*`（1 码）
+
+| 指标代码 | 中文 | 市场 |
+|---|---|---|
+| `$LEASE_LIAB` | 租赁负债(含于$IBD)(亿) | cn |
 
 ##### `$LEGAL*`（1 码）
 
@@ -2460,7 +2473,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | `$MIN_DAY_9` | 9日最低价(前复权) | — |
 | `$MIN_DAY_90` | 90日最低价(前复权) | — |
 | `$MIN_DAY_90_LAST` | 90日最低价-最新 | — |
-| `$MIN_WEIGHTED` | （上游 cn 为 XS 表达式残片，未登记中文名） | — |
+| `$MIN_WEIGHTED` | 加权少数股东权益 | — |
 
 ##### `$MLTD*`（1 码）
 
@@ -2493,7 +2506,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | 指标代码 | 中文 | 市场 |
 |---|---|---|
 | `$NA_LAST` | 最新净资产 | — |
-| `$NA_WEIGHTED` | （上游 cn 为 XS 表达式残片，未登记中文名） | — |
+| `$NA_WEIGHTED` | 加权净资产 | — |
 | `$NA_WEIGHTED_AFTER` | 最新净资产(加权) | — |
 
 ##### `$NAME*`（1 码）
@@ -2626,6 +2639,12 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | 指标代码 | 中文 | 市场 |
 |---|---|---|
 | `$NES` | 营业外净收入 | hk |
+
+##### `$NET*`（1 码）
+
+| 指标代码 | 中文 | 市场 |
+|---|---|---|
+| `$NET_DEBT` | 净债务(亿) | — |
 
 ##### `$NEVM*`（6 码）
 
@@ -2916,7 +2935,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 |---|---|---|
 | `$NRAR_DAYS` | 应收账款和应收票据周转天数(D) | — |
 | `$NRAR_DAYS_TTM` | TTM应收账款和应收票据周转天数(D) | — |
-| `$NRAR_WEIGHTED` | （上游 cn 为 XS 表达式残片，未登记中文名） | — |
+| `$NRAR_WEIGHTED` | 加权应收票据及应收账款(亿) | — |
 
 ##### `$NROE*`（1 码）
 
@@ -2972,7 +2991,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | 指标代码 | 中文 | 市场 |
 |---|---|---|
 | `$OC_TTM` | 营业成本(TTM) | — |
-| `$OC_WEIGHTED` | （上游 cn 为 XS 表达式残片，未登记中文名） | hk |
+| `$OC_WEIGHTED` | 加权营业成本(亿) | hk |
 
 ##### `$OEIR*`（1 码）
 
@@ -3268,7 +3287,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | `$POSTAL_DE_REVENUE` | 德国包裹市场收入(亿欧,年) | cn |
 | `$POSTAL_FR_DOM` | 法国包裹量-国内投递(亿件,年,全市场) | cn |
 | `$POSTAL_FR_EXP` | 法国包裹量-出口(亿件,年) | cn |
-| `$POSTAL_FR_REV` | （上游 cn 为 XS 表达式残片，未登记中文名） | cn |
+| `$POSTAL_FR_REV` | 法国包裹市场收入(亿欧,年) | cn |
 | `$POSTAL_JPA_MAIL` | 日本メール便取扱数(亿件,财年) | cn |
 | `$POSTAL_JPA_TOTAL` | 日本宅配便取扱個数(亿件,财年4-3,全市场) | cn |
 | `$POSTAL_JPA_TRUCK` | 日本宅配便-トラック(亿件,财年) | cn |
@@ -3292,13 +3311,13 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | 指标代码 | 中文 | 市场 |
 |---|---|---|
 | `$PPE_ALL_TA` | 固定资产占总资产比率(%) | — |
-| `$PPE_ALL_WEIGHTED` | （上游 cn 为 XS 表达式残片，未登记中文名） | — |
+| `$PPE_ALL_WEIGHTED` | 加权平均固定资产(亿) | — |
 | `$PPE_DAYS` | 固定资产周转天数(D) | — |
 | `$PPE_DAYS_TTM` | TTM固定资产周转天数(D) | — |
 | `$PPE_TA` | 固定资产占总资产比率(%) | cn |
 | `$PPE_TURNOVER` | 固定资产周转率(D) | — |
 | `$PPE_TURNOVER_TTM` | TTM固定资产周转率(D) | — |
-| `$PPE_WEIGHTED` | （上游 cn 为 XS 表达式残片，未登记中文名） | cn |
+| `$PPE_WEIGHTED` | 加权平均固定资产(亿) | cn |
 
 ##### `$PR*`（5 码）
 
@@ -3540,6 +3559,12 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | `$REPORT_PERIOD` | （上游 cn 为 XS 表达式残片，未登记中文名） | — |
 | `$REPORT_PERIOD_LAST` | 最新报告期 | — |
 
+##### `$RESTRICTED*`（1 码）
+
+| 指标代码 | 中文 | 市场 |
+|---|---|---|
+| `$RESTRICTED_CASH` | 受限现金(亿)(无结构化源,扩行单在途) | cn |
+
 ##### `$RETAIL*`（2 码）
 
 | 指标代码 | 中文 | 市场 |
@@ -3734,9 +3759,9 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 
 | 指标代码 | 中文 | 市场 |
 |---|---|---|
-| `$SE_AVG_COMMON_B2` | （上游 cn 为 XS 表达式残片，未登记中文名） | — |
+| `$SE_AVG_COMMON_B2` | 归母普通股权益2点均值(B2) | — |
 | `$SE_AVG_COMMON_WAVG_B2` | 归母普通股权益均值(加权/多点近似,B2) | — |
-| `$SE_AVG_PARENT_B2` | （上游 cn 为 XS 表达式残片，未登记中文名） | — |
+| `$SE_AVG_PARENT_B2` | 归母权益2点均值(归母口径,B2) | — |
 | `$SE_AVG_PARENT_WAVG_B2` | 归母权益均值(加权/多点近似,B2) | — |
 | `$SE_COMMON_BEG_B2` | 归母普通股权益(期初,B2) | — |
 | `$SE_COMMON_END_B2` | 归母普通股权益(期末,B2) | — |
@@ -3744,7 +3769,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | `$SE_NOGW` | 不含商誉股东权益(亿) | — |
 | `$SE_TTM` | 股东权益(亿) | — |
 | `$SE_TTM_LAST` | 股东权益(亿) | — |
-| `$SE_WEIGHTED` | （上游 cn 为 XS 表达式残片，未登记中文名） | — |
+| `$SE_WEIGHTED` | 加权股东权益 | — |
 | `$SE_WEIGHTED_AFTER` | 最新股东权益(加权) | — |
 
 ##### `$SECTOR*`（6 码）
@@ -3946,7 +3971,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | `$TA_TURNOVER` | 资产周转率(D) | — |
 | `$TA_TURNOVER_LAST` | 最新总资产周转率 | — |
 | `$TA_TURNOVER_TTM` | TTM总资产周转率(D) | — |
-| `$TA_WEIGHTED` | （上游 cn 为 XS 表达式残片，未登记中文名） | — |
+| `$TA_WEIGHTED` | 加权平均总资产 | — |
 | `$TA_WEIGHTED_AFTER` | 最新总资产(加权) | — |
 
 ##### `$TANGIBLE*`（2 码）
@@ -3955,6 +3980,12 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 |---|---|---|
 | `$TANGIBLE_ASSET` | 有形资产(亿) | — |
 | `$TANGIBLE_ASSET_LAST` | 最新有形资产(亿) | — |
+
+##### `$TARGET*`（1 码）
+
+| 指标代码 | 中文 | 市场 |
+|---|---|---|
+| `$TARGET` | 每股价值(摊薄,市场口径桥反推) | — |
 
 ##### `$TAX*`（3 码）
 
@@ -3976,7 +4007,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 |---|---|---|
 | `$TCL_DAYS` | 流动资产周转天数(D) | — |
 | `$TCL_DAYS_TTM` | TTM流动资产周转天数(D) | — |
-| `$TCL_WEIGHTED` | （上游 cn 为 XS 表达式残片，未登记中文名） | — |
+| `$TCL_WEIGHTED` | 加权流动资产(亿) | — |
 
 ##### `$TDP*`（1 码）
 
@@ -3990,7 +4021,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 |---|---|---|
 | `$TE_DAYS` | 股东权益周转天数(D) | — |
 | `$TE_DAYS_TTM` | TTM股东权益周转天数(D) | — |
-| `$TE_WEIGHTED` | （上游 cn 为 XS 表达式残片，未登记中文名） | — |
+| `$TE_WEIGHTED` | 加权总权益 | — |
 
 ##### `$TETL*`（1 码）
 
@@ -4270,7 +4301,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 
 | 指标代码 | 中文 | 市场 |
 |---|---|---|
-| `$VST` | （上游 cn 为 XS 表达式残片，未登记中文名） | cn |
+| `$VST` | 分红再投资收益率 | cn |
 
 ##### `$WACC*`（12 码）
 
@@ -5700,7 +5731,7 @@ raw 入口：`cli.cbond`（合约快照、条款事件、正股关联、强赎�
 | `$NPLR0` | 不良贷款率(%)-期初（港股无对应源） | hk | 股票指标码 |
 | `$OBD` | 折旧(A股科目，港股无对应源) | hk | 股票指标码 |
 | `$OBD0` | 折旧-期初(A股科目，港股无对应源) | hk | 股票指标码 |
-| `$OC_WEIGHTED` | （上游 cn 为 XS 表达式残片，未登记中文名） | hk | 股票指标码 |
+| `$OC_WEIGHTED` | 加权营业成本(亿) | hk | 股票指标码 |
 | `$ORTR` | 其他经营收益 | hk | 股票指标码 |
 | `$PPI_KEY_QOQ` | 核心生产者物价指数月率(%) | us | 宏观数据 |
 | `$PPI_KEY_YOY` | 核心生产者物价指数年率(%) | us | 宏观数据 |

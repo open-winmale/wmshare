@@ -1,8 +1,7 @@
-# `$POSTAL_FR_REV` — （上游 cn 为 XS 表达式残片，未登记中文名）
+# `$POSTAL_FR_REV` — 法国包裹市场收入(亿欧,年)
 
 **类型/市场**：股票指标码 · cn
-**上游 cn（原样）**：`/ 100`
-**单位/换算**：—（指数点位类（推断：值按点）；分类为推断，实测以 cat.metric(native=True) 为准）
+**单位/换算**：—（金额类（推断：值按元；cn 偶带(亿)/(万)属命名遗留）；分类为推断，实测以 cat.metric(native=True) 为准）
 **族前缀**：—
 
 取数：`cli.indicator.get("600519", "$POSTAL_FR_REV")` · 多码 `cli.indicator.metrics("600519", ["$POSTAL_FR_REV"])`
