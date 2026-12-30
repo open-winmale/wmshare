@@ -298,9 +298,17 @@ pytest -q --cov-branch --cov-fail-under=85
 数据源三件套=cn_suspend_daily（上游 token 源 `stock_basic(D)` 带 delist_date + 沪深交易所官方退市
 名单（交易所日历族接口 `stock_info_sh/sz_delist`）覆盖 B 股 + `stock_tfp_em` 停牌），DAG `base.cn.suspend_clean.daily`
 每日 success（V1 物理 `cn.base_info` 空集合=有 catalog 映射仅写 V2 的正常形态，非故障）。
-**批 C 实施要点（待拍板后走既有面字段扩展模板 §7.3）**：script ref_info 读面透传
-`delist_date`/`list_status` → wmshare `stocks.list`/`info.profile` 扩字段（MINOR）→ boundary 声明
-改为「cn 退市日期源=cn_suspend_daily 日更」；hk/us 另账（us 退市池 delist_date 源侧不可得已登记）
+**批 C 实施要点（12-30 语义对齐核对后修订，待拍板后走既有面字段扩展模板 §7.3）**：
+①落点=**`info.profile` 扩 `delist_date`（主）+ 新 cn 退市票清单面（stocks.delisted，复用
+intl.query_delisted 参数形态）**——~~stocks.list 扩字段~~ 系伪暴露（stocks.list=当前在市
+宇宙，退市票不在返回集，字段恒空）；②**不暴露 `list_status` 枚举**：本侧 `suspended`=
+临时停牌（日级状态）≠ 对标基准 `list_status=P`（暂停上市生命周期），照搬必错位，退市新规
+后 P 已无存量；delist_date 单一生命周期事实天然无歧义；③日期归一库合同 YYYY-MM-DD
+（源 YYYYMMDD）；④boundary：stocks.list 的「上游无退市日期源」声明改为指向新面，
+覆盖注记=cn only（us 退市池 delist_date 源侧不可得已实锤、hk 主表无该字段——与
+对标基准覆盖面一致）；⑤数据质量：480 退市票全为 token 源 D 档（覆盖 2001 年起历史
+全量，无停牌票混入，读面过滤 `status=='delisted'`）；业界对照=字段名与对标基准同名
+同义、交易所「终止上市日期」同义链 ✓
 
 **矩阵回写**：内部对标矩阵残余清单止于 12-04，本轮核销 9 项全部已处置（8 项销案 + owid 以
 本文件 :2013「不做」定案为准）+ THS/DC ⛔ 被轨道 H1 翻案 + 增发 ⛔→🟡——已回写
