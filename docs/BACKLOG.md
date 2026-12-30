@@ -289,8 +289,18 @@ pytest -q --cov-branch --cov-fail-under=85
 **本轮新登记待核（账实矛盾）**：CN 退市日期两账矛盾——`market.stocks.yaml` boundary
 （API.md:5852）声明「上游无退市日期源」，但 12-09 取证实证 `../airflow/tasks/base_info/cn_suspend_tags.py`
 日更写 `ref_info.extras.SUSPEND.delist_date`。两者必有一错，当时批 C（退市字段暴露）未执行。
-**处置：先取证生产 `ref_info.extras.SUSPEND` 实况再定**——字段在则批 C 重开（🔴a 纯暴露）；
-不在则 boundary 声明维持、12-09 结论降级。
+**★12-30 取证裁决＝12-09 结论正确、boundary 声明错误 → 批 C 重开（🔴a 纯暴露）**：生产实况=
+`datastore.ref_info` **`data.extras.SUSPEND`**（V2 `data` 包装层——顶层 `extras.SUSPEND` 查不到，
+12-30 第一轮探针因此误判「零文档」，靠 12-26 长跑日志拉回；查 V2 集合必查 `data.*` 内层）：
+**631 文档（480 退市 + 151 停牌）**、日更新鲜（`base.cn.suspend_clean.daily` 05:00，12-30 run
+`cleared=358/updated=355/delisted=347`），样例 000004 国华退
+`{'status':'delisted','delist_date':'20260714','exchange':'SZSE','market':'主板'}`；
+数据源三件套=cn_suspend_daily（上游 token 源 `stock_basic(D)` 带 delist_date + 沪深交易所官方退市
+名单（交易所日历族接口 `stock_info_sh/sz_delist`）覆盖 B 股 + `stock_tfp_em` 停牌），DAG `base.cn.suspend_clean.daily`
+每日 success（V1 物理 `cn.base_info` 空集合=有 catalog 映射仅写 V2 的正常形态，非故障）。
+**批 C 实施要点（待拍板后走既有面字段扩展模板 §7.3）**：script ref_info 读面透传
+`delist_date`/`list_status` → wmshare `stocks.list`/`info.profile` 扩字段（MINOR）→ boundary 声明
+改为「cn 退市日期源=cn_suspend_daily 日更」；hk/us 另账（us 退市池 delist_date 源侧不可得已登记）
 
 **矩阵回写**：内部对标矩阵残余清单止于 12-04，本轮核销 9 项全部已处置（8 项销案 + owid 以
 本文件 :2013「不做」定案为准）+ THS/DC ⛔ 被轨道 H1 翻案 + 增发 ⛔→🟡——已回写
