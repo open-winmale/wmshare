@@ -267,6 +267,37 @@ pytest -q --cov-branch --cov-fail-under=85
 - `~/AGENTS.md [5]`：**不读取凭证文件**；探活一律走 `Client.from_env()`。
 - **一任务一会话**：跨会话开工前先读本节 + §D 对账表当 checkpoint；并发会话同工作树时，
   提交前先 `git status` 核对，只 `git add` 自己改的文件，禁 `git add -A`。
+
+## 2026-12-30 全盘调研逐域对拍基线（40 域；报告 `.workbuddy/reports/FULL_PICTURE_SURVEY_20261230.md`，gitignore 内部报告，含对标平台名）
+
+> 三轮调研（三仓盘点 → 状态账逐节对拍 → 逐域比较）落账；全程只读零 EC。对标平台名只在
+> 内部报告与 `.internal/PARITY_*.md`，本节保持中性化。
+
+**40 域状态分布**：★独有 4（income 收息 / pdf_doc 公告 PDF / spot 现期表 / workout 契约套利）
++ ✅对齐或领先 33 + 🟡部分对齐 3 + **整域缺口 0**（缺口全部下沉簇级）。
+🟡3 域差什么：`bank`=四面已收编但 32 恒空键=源侧切模板未执行（B6）；`financing`=清洗采样档
+对老票/旧事件覆盖有限（boundary 已声明，非全量发行明细）；`survey`=滚动窗 <14 月（公告线兜底已声明）。
+
+**簇级 P0（数据已在库、纯暴露/对拍，零~机械人日；全部已有归属，本轮盘点收敛）**：
+1. 轨道 H1 资金流清洗档 dc/ths 族对拍后收编（2.9M docs 在库日更；mktdc 先查零产出根因）
+2. 宏观四组指标码注册（三峡/EIA/JODI/名酒；照搬 CCTD/PFSC 的 METRIC 注册通道）
+3. 名酒一批价量价族（:2265）
+4. G4 `intl.issue_info` HK 腿清洗（raw 2,910 行、cleaning:null）
+5. 招股书 cn 元数据读面 + kind=招股说明书过滤（28 类 #6；raw 3,583 行 + PDF OSS 在库）
+6. W2-4 指数日频市值/换手率序列暴露（源接口有字段、series 只出 d/pe/pb——先探针确认）
+
+**本轮新登记待核（账实矛盾）**：CN 退市日期两账矛盾——`market.stocks.yaml` boundary
+（API.md:5852）声明「上游无退市日期源」，但 12-09 取证实证 `../airflow/tasks/base_info/cn_suspend_tags.py`
+日更写 `ref_info.extras.SUSPEND.delist_date`。两者必有一错，当时批 C（退市字段暴露）未执行。
+**处置：先取证生产 `ref_info.extras.SUSPEND` 实况再定**——字段在则批 C 重开（🔴a 纯暴露）；
+不在则 boundary 声明维持、12-09 结论降级。
+
+**矩阵回写**：内部对标矩阵残余清单止于 12-04，本轮核销 9 项全部已处置（8 项销案 + owid 以
+本文件 :2013「不做」定案为准）+ THS/DC ⛔ 被轨道 H1 翻案 + 增发 ⛔→🟡——已回写
+`.internal/PARITY_TUSHARE.md` 附录 ⑩（12-30）。
+
+**季度复跑**：以本节 + 报告 §7 主表为基线增量核销（方法见报告 §11.2）。
+
 ## 三地投研数据核验 28 类处置台账（2026-12-16 外部实盘抽测对拍；2026-12-18 收敛落账）
 
 > 12-16 外部抽测（8 sheet / 44 只三地证券 / 28 类补数清单 / 15 种估值模型）与本仓
