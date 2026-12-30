@@ -313,7 +313,7 @@ NBV 3）note 统一追加「FWT-001 未覆盖，判定暂不处置」。
 `test_unreplied_keys_no_action_declared`；`kf_gross_profit_qoq` 从 hk pending 族
 移入 active 族。
 
-### 9.4 FWT-002 扩行单：受限现金/附注级行补齐申请（2026-12-30 起草，待提交上游任务板）
+### 9.4 FWT-002 扩行单：受限现金/附注级行补齐申请（2026-12-30 起草；**12-30 用户裁决=上游提取层暂不动，自实施路径挂起**——工单文本与证据链留档，解挂后按请求 1 直接实施）
 
 来源=批4 EV 桥值覆盖探针（12-29~30）：宽表锚点实测
 600519/00700/AAPL/COIN/MSTR/KO/O/DAL/WMT/600036/000002（`datastore.fin.balance`
