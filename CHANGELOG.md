@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.62.0] - 2026-12-30
+
+syms 会话码本地拦截扩面（R5 scope=index 门卫的姊妹族收口）：外部用户经 `indicator.get("000568", "$ID_PE_TTM_MEDIAN_LAST", with_asof=True)`（wm_pub_02，2026-12-30 10:31）打出服务端 `EVAL_FAILED: undefined variable "syms"` 400——该族公式体自由引用引擎内建会话变量 `syms`，只在行业/指数会话或 `CONOF` 迭代帧绑定，个股会话恒 400 且错误文案泄漏内部变量名。
+
+### Changed
+
+- **syms 会话码个股会话本地拦截（`scope_syms`，0 EC）**：`$ID_PE_TTM_MEDIAN(_LAST)` / `$ID_PB_TTM_MEDIAN(_LAST)` / `$ID_PS_TTM_MEDIAN`（syms_derived MEDIAN 族，三市场共用）+ `$ID_NAME`（EXPR 拼 syms）+ `$SYMS`（裸 syms 变量）共 7 码，`indicator.get` / `indicator.metrics`（含 `with_asof=True` 模板）在出网前抛 `UsageError(code="scope_syms")`，文案指向行业面消费（`cli.sw.valuation` 的 pe/pb/ps/pcf 口径 dict 含 median；限 CN）与 `cat.search` 换个股口径。R5 既有 `scope_index` 行为与文案不变。此前这些调用**从来没有成功路径**（恒服务端 400），本变更为失败形态前置化（行为修正，同 4.58.0 R5 先例）；精确 `except ApiError` 的调用方会改捕 `UsageError`（同根 `WmshareError`）。显式列码而非 scope 判定的原因：`$ID_*` 前缀（scope=industry，525 码）与 SUMS 软 None 族（个股求值返 None 不炸）无法按前缀区分；根治=script 仓 metric 目录加 session 字段（上游协同批）。
+- 逐码页 7 页（ID_PE_TTM_MEDIAN* / ID_PB_TTM_MEDIAN* / ID_PS_TTM_MEDIAN / ID_NAME / SYMS）「取数」行不再给必炸的单票示例，改行业面指引（与 SDK 拦截清单同源 `SYMS_SESSION_CODES`，防漂移）。
+
+### Fixed
+
+- taxonomy `$SYMS` scope 错标修正（stock→industry；裸 syms 变量是行业会话码不是个股码，前缀规则判不准，提取器显式覆盖）；industry 525→526 / stock 1848→1847。
+
 ## [4.61.1] - 2026-12-30
 
 发布工程修复：v4.61.0 tag 因并发示例提交入树时序，coverage.json 的 fund.valuation markets 落后于域声明修正（[cn]→[cn,hk,us]），CI partial coverage gate 红——本版仅重烤 `docs/coverage.json`，无代码/目录变化，4.61.0 未上 PyPI。

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "upstream_rev": "18174c1a",
+  "upstream_rev": "83ba4502",
   "taxonomy_version": "2026-11-24",
   "stats": {
     "count": 3072,
@@ -12,10 +12,10 @@
       "cbond": 24,
       "futures": 27,
       "index": 125,
-      "industry": 525,
+      "industry": 526,
       "macro": 437,
       "screener": 86,
-      "stock": 1848
+      "stock": 1847
     },
     "topics": {
       "cashflow": 78,
@@ -28971,7 +28971,7 @@
     },
     {
       "code": "$SYMS",
-      "scope": "stock",
+      "scope": "industry",
       "topic": "profile",
       "period": "snapshot",
       "window": "none",

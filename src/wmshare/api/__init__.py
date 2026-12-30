@@ -4115,6 +4115,27 @@ FINANCIAL_FIELDS: dict[str, str] = {
     "eps_ttm": "$EPS_NPTS_TTM_LAST",
 }
 
+# 行业（syms）会话码（2026-12-30 扩面，R5 scope=index 拦截的姊妹族）：公式体
+# 自由引用引擎内建会话变量 `syms`（行业/指数成分集合游标，script 仓
+# sys/metric/shared/syms_derived.xs 的 MEDIAN(CONFT(syms, ...)…) 等），
+# 只在 index/industry 会话或 CONOF 迭代帧绑定；个股 eval 会话必
+# `undefined variable "syms"` → EVAL_FAILED 400（wm_pub_02 2026-12-30 实证）。
+# 不做成 scope 判定的原因：$ID_* 前缀（scope=industry，525 码）里绝大多数是
+# SUMS 聚合族（$ID_MV 等，个股求值软返 None 不炸），前缀与 taxonomy scope
+# 都无法区分两类，只能显式列码；根治=script 仓 metric 目录加 session 字段
+# （上游协同批，落地后本清单改为读目录）。消费入口：cli.sw.valuation（CN，
+# pe/pb/ps/pcf 口径 dict 含 median）/ 行业比较面 / 指数门面。
+SYMS_SESSION_CODES = frozenset({
+    # syms_derived.xs MEDIAN 族（三市场共用；正 PE 过滤中位数）
+    "$ID_PE_TTM_MEDIAN", "$ID_PE_TTM_MEDIAN_LAST",
+    "$ID_PB_TTM_MEDIAN", "$ID_PB_TTM_MEDIAN_LAST",
+    "$ID_PS_TTM_MEDIAN",
+    # syms_base.xs EXPR 拼 syms（行业名，行业会话可达）
+    "$ID_NAME",
+    # org.xs 裸 syms 变量（行业指数代号；taxonomy scope 曾错标 stock）
+    "$SYMS",
+})
+
 
 def _period_from_sas(sas: Any) -> str:
     """`$SAS_LAST`（如 "600519:2026:Q3"）→ 归一报告期 "2026-Q3"；异常形态返回空串。"""
@@ -4145,21 +4166,36 @@ class IndicatorApi(_Api):
     """
 
     def _check_stock_session_scope(self, codes: list[str]) -> None:
-        """R5（2026-12-26）：index 会话码在股票会话本地拦截（0 EC）。
+        """R5（2026-12-26）：index/syms 会话码在股票会话本地拦截（0 EC）。
 
-        ``scope=index`` 的码（``$INDEX_AMOUNT_*`` 族等）依赖 index(syms) 会话
-        变量，经个股 eval 会话调用服务端必 undefine→400（单个 undefined 变量
-        拖死整包 eval，实测三码齐炸且各计一次往返）；只能经指数门面消费。
-        taxonomy sidecar 随 wheel 分发、可读性有保障；万一缺失则放行走既有
-        服务端报错路径（不新增本地行为差异）。
+        两族同类不同源，均依赖引擎内建会话变量 ``syms``（指数/行业/组合游标，
+        如 ``index.hs300``），只在 index/industry 会话或 ``CONOF`` 迭代帧绑定：
+        - ``scope=index``（``$INDEX_AMOUNT_*`` 族等）：taxonomy 按码前缀可判，
+          经个股 eval 会话调用服务端必 undefine→400（单个 undefined 变量拖死
+          整包 eval，实测三码齐炸且各计一次往返）；只能经指数门面消费。
+        - ``SYMS_SESSION_CODES``（``$ID_*_MEDIAN`` 族等）：公式体自由引用
+          ``syms``；``$ID_*`` 前缀下与 SUMS 软 None 族（~519 码，个股求值返
+          None 不炸）无法按前缀区分，故显式列码（根治=script 仓目录加
+          session 字段，随上游协同批）。2026-12-30 实证：
+          ``indicator.get("000568", "$ID_PE_TTM_MEDIAN_LAST", with_asof=True)``
+          服务端 400 ``EVAL_FAILED: undefined variable "syms"``。
+        taxonomy sidecar 随 wheel 分发、可读性有保障；万一缺失则 index 族
+        放行走既有服务端报错路径（syms 族为显式码表，不依赖 sidecar）。
         """
-        bad = [c for c in codes
-               if (self._c.catalog.metric(c) or {}).get("scope") == "index"]
-        if bad:
+        bad_index = [c for c in codes
+                     if (self._c.catalog.metric(c) or {}).get("scope") == "index"]
+        if bad_index:
             raise UsageError(
-                f"{bad} 是指数会话码（scope=index），个股 eval 会话不可调用"
+                f"{bad_index} 是指数会话码（scope=index），个股 eval 会话不可调用"
                 "（服务端 undefine 400）：请经指数门面消费（cli.index.trend 等），"
                 "或用 cat.search 换个股口径码", code="scope_index")
+        bad_syms = [c for c in codes if c in SYMS_SESSION_CODES]
+        if bad_syms:
+            raise UsageError(
+                f"{bad_syms} 是行业会话码（syms 会话），个股 eval 会话不可调用"
+                "（服务端 undefine 400）：中位数口径请经行业面消费"
+                "（cli.sw.valuation，pe/pb/ps/pcf 的 median 口径在列；限 CN），"
+                "或用 cat.search 换个股口径码", code="scope_syms")
 
     def get(self, symbol: str, code: str, fut_symbol: str | None = None,
             *, native: bool = False, with_asof: bool = False) -> Any:

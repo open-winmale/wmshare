@@ -41,6 +41,7 @@
 | `removed` | 接口已移除（重叠收缩，消息带替代写法） | 否 | 按报错消息改用替代写法（迁移表见 docs/COMPATIBILITY.md §4） |
 | `schema` | 目录 schema 校验失败 | 否 | 按 `validate_catalog` 报错修正 |
 | `scope_index` | index 会话码在股票会话不可调用（服务端 undefine 400） | 否 | 经指数门面（`cli.index.trend` 等）消费，或换个股口径码 |
+| `scope_syms` | syms 会话码（行业聚合公式引用 syms 游标）在股票会话不可调用（服务端 undefine 400） | 否 | 经行业面消费（`cli.sw.valuation`，pe/pb/ps/pcf 口径 dict 含 median；限 CN），或换个股口径码 |
 | `shape` | 返回形状声明与 inventory 不一致 | 否 | 重跑 extractor 生成 inventory |
 | `symbol` | 标的代码不合法或无法归一 | 否 | 检查代码格式与市场 |
 | `symbols` | 批量标的集合不合法（空集/重复/跨市场混批） | 否 | 同市场分批调用 |

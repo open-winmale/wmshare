@@ -63,6 +63,8 @@ MEANINGS: dict[str, tuple[str, str, str, str]] = {
                                 "逐票 `indicator.get`、换对应域接口，或走维护者物化流程"),
     "scope_index": ("params", "index 会话码在股票会话不可调用（服务端 undefine 400）", "否",
                     "经指数门面（`cli.index.trend` 等）消费，或换个股口径码"),
+    "scope_syms": ("params", "syms 会话码（行业聚合公式引用 syms 游标）在股票会话不可调用（服务端 undefine 400）", "否",
+                   "经行业面消费（`cli.sw.valuation`，pe/pb/ps/pcf 口径 dict 含 median；限 CN），或换个股口径码"),
     "units": ("params", "单位选项不合法（只支持 base/native）", "否", "改用默认 base 或 native"),
     "unit": ("params", "单位声明与台账不一致", "否", "按 `units.yaml` 修正声明"),
     "function": ("params", "目录函数不存在或签名不匹配", "否", "用 `cat.function` 核对"),

@@ -24,6 +24,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
 import wmshare  # noqa: E402
+from wmshare.api import SYMS_SESSION_CODES  # noqa: E402  # 拦截清单同源（防漂移）
 
 OUT = REPO / "docs" / "INDICATORS.md"
 PAGES_DIR = REPO / "docs" / "indicators"
@@ -671,11 +672,20 @@ def build_pages() -> dict[Path, str]:
                        if is_xs_fragment(m) else "")
         # R5（2026-12-26）：index 会话码不可经个股 indicator.get 调用（服务端
         # undefine 400；SDK 现本地拦截）——逐码页不再给必炸示例，改指指数门面。
+        # 2026-12-30 扩面：SYMS_SESSION_CODES（与 SDK 拦截同源清单）公式体自由
+        # 引用 syms，个股会话同样必 400——改指行业面（cli.sw.valuation 含 median）。
         if scopes.get(code) == "index":
             fetch_line = (f"取数：**index 会话码**（scope=index），个股 "
                           f"`indicator.get(\"600519\", \"{code}\")` 不可调用"
                           "（服务端 undefine，SDK 现本地拦截）——经指数门面消费"
                           f"（`cli.index.trend` 等），口径看 `cat.metric(\"{code}\")`")
+        elif code in SYMS_SESSION_CODES:
+            fetch_line = (f"取数：**行业会话码**（syms 会话），个股 "
+                          f"`indicator.get(\"600519\", \"{code}\")` 不可调用"
+                          "（服务端 undefine，SDK 现本地拦截）——经行业面消费"
+                          "（`cli.sw.valuation`，pe/pb/ps/pcf 口径 dict 含 "
+                          "median；限 CN；指数/组合键可经指数门面），口径看 "
+                          f"`cat.metric(\"{code}\")`")
         else:
             fetch_line = (f"取数：`cli.indicator.get(\"600519\", \"{code}\")` · "
                           f"多码 `cli.indicator.metrics(\"600519\", [\"{code}\"])`")

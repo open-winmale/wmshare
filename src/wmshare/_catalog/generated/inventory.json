@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "18174c1a",
+ "upstream_rev": "83ba4502",
  "domains": {
   "bank": {
    "entry": "sys/bank/init.xs",

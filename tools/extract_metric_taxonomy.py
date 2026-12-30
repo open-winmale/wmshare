@@ -80,6 +80,11 @@ def _topic_code(code: str) -> str:
 
 
 def _scope_of(code: str, source: str, cfg: dict[str, Any]) -> str:
+    # 显式覆盖（前缀规则判不准的码）：$SYMS=裸 syms 变量（org.xs，行业/指数
+    # 会话码），无 $ID_/$INDEX_ 前缀会落 stock——它是行业会话码不是个股码
+    # （2026-12-30 批，与 SDK SYMS_SESSION_CODES 拦截同因）。
+    if code == "$SYMS":
+        return "industry"
     if source in MACRO_SOURCES:
         return "macro"
     if code.startswith("$FUT_"):

@@ -8,6 +8,18 @@
     <lastBuildDate>Wed, 30 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.62.0 (2026-12-30)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.62.0</link>
+      <guid isPermaLink="false">wmshare:4.62.0</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Changed
+- **syms 会话码个股会话本地拦截（`scope_syms`，0 EC）**：`$ID_PE_TTM_MEDIAN(_LAST)` / `$ID_PB_TTM_MEDIAN(_LAST)` / `$ID_PS_TTM_MEDIAN`（syms_derived MEDIAN 族，三市场共用）+ `$ID_NAME`（EXPR 拼 syms）+ `$SYMS`（裸 syms 变量）共 7 码，`indicator.get` / `indicator.metrics`（含 `with_asof=True` 模板）在出网前抛 `UsageError(code=&quot;scope_syms&quot;)`，文案指向行业面消费（`cli.sw.valuation` 的 pe/pb/ps/pcf 口径 dict 含 median；限 CN）与 `cat.search` 换个股口径。R5 既有 `scope_index` 行为与文案不变。此前这些调用**从来没有成功路径**（恒服务端 400），本变更为失败形态前置化（行为修正，同 4.58.0 R5 先例）；精确 `except ApiError` 的调用方会改捕 `UsageError`（同根 `WmshareError`）。显式列码而非 scope 判定的原因：`$ID_*` 前缀（scope=industry，525 码）与 SUMS 软 None 族（个股求值返 None 不炸）无法按前缀区分；根治=script 仓 metric 目录加 session 字段（上游协同批）。
+- 逐码页 7 页（ID_PE_TTM_MEDIAN* / ID_PB_TTM_MEDIAN* / ID_PS_TTM_MEDIAN / ID_NAME / SYMS）「取数」行不再给必炸的单票示例，改行业面指引（与 SDK 拦截清单同源 `SYMS_SESSION_CODES`，防漂移）。
+
+Fixed
+- taxonomy `$SYMS` scope 错标修正（stock→industry；裸 syms 变量是行业会话码不是个股码，前缀规则判不准，提取器显式覆盖）；industry 525→526 / stock 1848→1847。</description>
+    </item>
+    <item>
       <title>wmshare 4.61.1 (2026-12-30)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.61.1</link>
       <guid isPermaLink="false">wmshare:4.61.1</guid>
@@ -239,21 +251,6 @@ Fixed
       <pubDate>Sat, 19 Dec 2026 00:00:00 +0800</pubDate>
       <description>Added
 - `intl.filing_doc(accession)` 收编为友好接口：按 `query_filings` 行的 `_id` 返回单条美股申报原文归档 MAP（`doc_file_key`/`oss_url`/`pdf_state`/`md_gate`/ `has_text` 等 11 个字段），未找到返回 `{}`。归档字段由服务端投影写入 `us_stock_filing` 行内，`query_filings`/`query_filings_recent` 直接读行内字段， 不在脚本侧跨库 join。实测成本档 50~200 EC（2026-12-19 命中 141 EC/未命中 54 EC）；MCP 路由、examples/39、接口目录与文档同步收编。</description>
-    </item>
-    <item>
-      <title>wmshare 4.49.0 (2026-12-19)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.49.0</link>
-      <guid isPermaLink="false">wmshare:4.49.0</guid>
-      <pubDate>Sat, 19 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- `intl.query_filings` / `intl.query_filings_recent` 行合同新增 5 个归档平面字段： `doc_file_key`（文档平面 file_key）、`oss_url`（归档链接权威现值）、 `pdf_state`（pending|downloading|fetched|failed）、`has_text`（正文可读性）、 `md_gate`（正文质量三态 ok|degraded|fail）。行归档注入由服务端 `_attach_doc` 统一执行，未入队/未归档行诚实给空值，不拿 sec.gov 链接冒充已归档。 实时进度取决于公告订阅 egress 车道抓取（≈39 条/分持续消化）。
-
-Changed
-- 两个申报面的 `coverage_start` 由 `2026-07-31`（发现链上线日）更正为 `2016-12-20`：上游 submissions 深回补实测最早 2016-12-20；重申报人（如 BAC 每年上千条 424B2）受 SEC submissions.recent[] 窗口截断，较早年份可能缺行。
-- `intl.query_filings_recent` 的行 shape 声明补齐与 `query_filings` 一致的 10 个字段（`dn_enqueued`/`ec_enqueued`/`PDF_*` 稀疏列 + 5 归档字段）， 字段对账棘轮两面均转 EXACT；`ec_enqueued`/`PDF_*` 为稀疏列（仅部分行携带）， 按 `POLYMORPHIC_BRANCH_FIELDS` 惯例登记为分支字段。
-
-Fixed
-- 上游脚本 `sys/intl/filings.xs` 的 `_attach_doc` 尾行误写为自调用造成无限 递归，两个申报读面每次调用都撞服务端超时（空集路径 0.58s 实证基查询无碍， 修复后 `query_filings` 实测 2s 内返回）。随上游 inventory 同步（516→517）， `intl.filing_doc` 登记为待收编公开面（与归档字段服务端投影同批收编）。</description>
     </item>
   </channel>
 </rss>

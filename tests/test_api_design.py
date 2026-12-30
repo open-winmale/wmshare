@@ -362,6 +362,37 @@ def test_error_codes(cli):
         cli.indicator.get("600519", "$NOT_REAL")
 
 
+def test_indicator_syms_session_codes_local_intercept(cli):
+    """syms 会话码（SYMS_SESSION_CODES）个股会话本地拦截，0 EC（2026-12-30 扩面）。
+
+    公式体自由引用引擎内建 syms 变量的码（$ID_*_MEDIAN 族/$ID_NAME/$SYMS）
+    经个股 eval 会话必服务端 400 EVAL_FAILED——本地 UsageError(code=scope_syms)
+    前置拦截；get/metrics/with_asof 全路径覆盖，index 族既有 code 不变。
+    """
+    for code in ("$ID_PE_TTM_MEDIAN_LAST", "$ID_PB_TTM_MEDIAN", "$ID_NAME",
+                 "$SYMS"):
+        with pytest.raises(UsageError) as exc:
+            cli.indicator.get("000568", code, with_asof=True)
+        assert exc.value.code == "scope_syms"
+        assert "syms 会话" in str(exc.value)
+    # with_asof=False 同样拦（截图事故路径是 with_asof 模板，但 guard 在出网前）
+    with pytest.raises(UsageError) as exc_plain:
+        cli.indicator.get("000568", "$ID_PS_TTM_MEDIAN")
+    assert exc_plain.value.code == "scope_syms"
+    # 批量混搭：整包本地拦（服务端此形态单个 undefined 变量拖死整包）
+    with pytest.raises(UsageError) as exc_batch:
+        cli.indicator.metrics("000568", ["$PE_TTM_LAST", "$ID_PB_TTM_MEDIAN"])
+    assert exc_batch.value.code == "scope_syms"
+    assert "$ID_PB_TTM_MEDIAN" in str(exc_batch.value)
+    # R5 既有面不变：index 族 code 保持 scope_index（不并入 syms 文案）
+    with pytest.raises(UsageError) as exc_index:
+        cli.indicator.get("000568", "$INDEX_AMOUNT_LAST")
+    assert exc_index.value.code == "scope_index"
+    assert "指数会话码" in str(exc_index.value)
+    # 全程 0 网关请求
+    assert not [x for x in cli.session.calls if x["url"].endswith("/xs/eval")]
+
+
 def test_auth_error_for_partial_credentials():
     with pytest.raises(AuthError) as ei:
         Client(client_id="only")
