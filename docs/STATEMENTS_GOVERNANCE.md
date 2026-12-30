@@ -312,3 +312,47 @@ NBV 3）note 统一追加「FWT-001 未覆盖，判定暂不处置」。
 条目总数 528 不变。测试新增 `test_upstream_defined_keys_now_active`、
 `test_unreplied_keys_no_action_declared`；`kf_gross_profit_qoq` 从 hk pending 族
 移入 active 族。
+
+### 9.4 FWT-002 扩行单：受限现金/附注级行补齐申请（2026-12-30 起草，待提交上游任务板）
+
+来源=批4 EV 桥值覆盖探针（12-29~30）：宽表锚点实测
+600519/00700/AAPL/COIN/MSTR/KO/O/DAL/WMT/600036/000002（`datastore.fin.balance`
+最新期），三候选行逐一核判后**仅一行立案、一行撤案、一行转问询**。
+
+**请求 1（cn，立案）附注节新增「所有权或使用权受到限制的资产」（首项=使用受限的货币资金）**
+
+- 现状：cn 主表（CAS 标准模板）无受限类行——600036/000002/600519 宽表 0 个
+  restrict 类键（现金类键仅 `monetaryfunds`/`cashdepositpbc` 等）；附注车道
+  `rptdom.NOTE_BY_CODE` 53 节也无此节（有 `notes.monetary`/`notes.lease_liabilities` 等）
+- 依据：证监会年报格式准则要求披露「所有权或使用权受到限制的资产」明细表，
+  标准披露全公司适用；受限货币资金为其首项
+- 建议结构化行：`notes.restricted_assets`（明细行=项目/账面价值，输出 `net_end`）
+- 锚点：600519 2026-09-30 货币资金 499.27 亿（宽表 `monetaryfunds`），其中受限
+  部分以附注明细为准
+- 消费面：`$RESTRICTED_CASH` cn 分支（当前显式 nil 禁兜 0）→ `ev_bridge.restricted_cash` 覆盖 cn
+
+**请求 2（us，问询）附注级行覆盖主表不列示公司**
+
+- 现状：宽表 face 行（`restrictedCashandOtherCurrent/Noncurrent`、
+  `capitalLeaseObligationsCurrent/Noncurrent`、`longterminvestments`）只对
+  **主表列示该行**的公司有值——COIN 89,158,000 / MSTR 1,671,000（受限现金
+  列示者）有值 ✓；AAPL/DAL/WMT/KO/O 全 0（主表不列示，披露在附注：AAPL 的
+  finance lease liabilities、KO 的权益法投资归 `otherinvestments` 混装行 20.71B）
+- 问询：对「租赁负债（ASC 842 附注明细）」「权益法投资（ASC 披露）」能否出
+  附注级结构化行覆盖主表不列示公司？模板代价大则请给可行性结论即可
+- 消费面：`$LEASE_LIAB`（AAPL 类现为 nil）/`$RESTRICTED_CASH` us 覆盖面；us
+  `$RESTRICTED_CASH` 现绑 `$RCOC`（face 行）不动
+
+**撤案 1（us 受限现金 balance 行）**：12-29 探针曾判「`$RCOC/$RCON` 四票跨行业
+全 null → 恒空候选定案、列扩行单」——**锚点选择偏差**（AAPL/DAL/WMT/O 四票均为
+主表不列示公司），宽表列存在且对列示公司正常填充（COIN 89.2M / MSTR 1.67M
+实证，12-30 终核）→ **撤案，无需扩行**。教训：判「恒空」前先抽披露形态对立面
+锚点（列示者/不列示者各若干），四票同行业向不可定案。
+
+跨市场注记：hk 无请求（`$RCCE` 独立报表行，00700 84 亿实证已在链）；本单不涉
+既有键处置，无 FWT-001 弃列红线问题。指标层复验：us.COIN 经网关 eval 因公共池
+IP 限流未完成，证据链=宽表字段非零值 + `$RESTRICTED_CASH` us 分支 `$RCOC` 直通
+（`sys/metric/us/ev_bridge.xs:18`），下个 metric 批接入时补 live 复验。
+
+**顺带登记（下个 metric 批）**：us `$RESTRICTED_CASH` desc「源键恒空」表述过时
+（仅 script 内部注释/目录，用户面逐码页为 cn 行不受影响）——下批随 desc 级联修正。
