@@ -8,6 +8,14 @@
     <lastBuildDate>Wed, 30 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.62.1 (2026-12-30)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.62.1</link>
+      <guid isPermaLink="false">wmshare:4.62.1</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Fixed
+- 版本级联：`__version__` 4.62.1 + SECURITY.md 支持表 4.62.x 线 + server.json + docs/changelog.xml 重烤。</description>
+    </item>
+    <item>
       <title>wmshare 4.62.0 (2026-12-30)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.62.0</link>
       <guid isPermaLink="false">wmshare:4.62.0</guid>
@@ -243,14 +251,6 @@ Fixed
 
 Fixed
 - 上游同步 `generated/inventory.json`/`metrics.json`/`metric_taxonomy.json` （script 仓演进的存量漂移，本机维护者执行 extract 同步）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.50.0 (2026-12-19)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.50.0</link>
-      <guid isPermaLink="false">wmshare:4.50.0</guid>
-      <pubDate>Sat, 19 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- `intl.filing_doc(accession)` 收编为友好接口：按 `query_filings` 行的 `_id` 返回单条美股申报原文归档 MAP（`doc_file_key`/`oss_url`/`pdf_state`/`md_gate`/ `has_text` 等 11 个字段），未找到返回 `{}`。归档字段由服务端投影写入 `us_stock_filing` 行内，`query_filings`/`query_filings_recent` 直接读行内字段， 不在脚本侧跨库 join。实测成本档 50~200 EC（2026-12-19 命中 141 EC/未命中 54 EC）；MCP 路由、examples/39、接口目录与文档同步收编。</description>
     </item>
   </channel>
 </rss>

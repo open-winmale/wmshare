@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.62.1] - 2026-12-30
+
+发布工程修复：v4.62.0 tag 因共享工作区并发提交入树时序，实际打在并发批（usall 护栏）中间态提交 `b9f4fe68` 上——该树 `docs/BACKLOG.md` 含第三方引用触发 release leak gate 红（并发批后续提交已修正）；GitHub tag ruleset 禁删禁改，坏 tag 留原地。本版仅版本级联重烤（SECURITY 表头/server.json/changelog feed），无代码/目录变化，4.62.0 未上 PyPI；syms 会话码拦截批内容与 4.62.0 段所述一致（`d9899a21`，现随本版发布）。
+
+### Fixed
+
+- 版本级联：`__version__` 4.62.1 + SECURITY.md 支持表 4.62.x 线 + server.json + docs/changelog.xml 重烤。
+
 ## [4.62.0] - 2026-12-30
 
 syms 会话码本地拦截扩面（R5 scope=index 门卫的姊妹族收口）：外部用户经 `indicator.get("000568", "$ID_PE_TTM_MEDIAN_LAST", with_asof=True)`（wm_pub_02，2026-12-30 10:31）打出服务端 `EVAL_FAILED: undefined variable "syms"` 400——该族公式体自由引用引擎内建会话变量 `syms`，只在行业/指数会话或 `CONOF` 迭代帧绑定，个股会话恒 400 且错误文案泄漏内部变量名。
