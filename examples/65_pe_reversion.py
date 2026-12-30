@@ -1,4 +1,4 @@
-"""沪深300 PE 均值回归：绝对 PE 估值带、三档分批买卖，8 年 510300 回测（方法演示）。
+"""沪深300 PE 均值回归：绝对 PE 估值带、三档分批买卖，固定 10 年 510300 回测（方法演示）。
 
 前提：凭证可选——无凭证自动免注册免费试用（联网）；周 K 600 根 + 指数趋势缓存约 4 万 EC
 运行：python examples/65_pe_reversion.py
@@ -19,7 +19,7 @@ from wmshare import WmshareError
 
 INDEX_KEY = "index.hs300"
 ETF = "510300"
-START_SIGNAL_DATE = "2019-01-06"   # 首个信号周末（次周开盘成交）
+WINDOW_START = "2016-12-29"        # 固定 10 年窗口起点（首个周线信号 2017-01-01）
 BUY_PE = (10.4, 10.1, 9.8)         # 三档买入阈值（越跌越买）
 BUY_WEIGHTS = (0.30, 0.30, 0.40)   # 总权益比例 30/30/40
 SELL_PE = (14.2, 14.7, 15.2)       # 三档卖出阈值（越高越卖）
@@ -96,7 +96,7 @@ def _curve_stats(nav: list[tuple[str, float]], initial: float = INITIAL) -> dict
 
 def run_backtest(bars: list[dict[str, Any]], points: list[dict[str, Any]],
                  spot: float | None = None, spot_date: str | None = None,
-                 start_date: str = START_SIGNAL_DATE, initial: float = INITIAL) -> dict[str, Any]:
+                 start_date: str = WINDOW_START, initial: float = INITIAL) -> dict[str, Any]:
     """周线绝对 PE 估值带：信号周末确认 → 次周开盘分三档买卖。
 
     bars: 周 K（date/open/close，升序；date 为周线标签）
@@ -281,8 +281,8 @@ def main(cli: wmshare.Client | None = None) -> None:
                   f" × {t['qty']} 股  [信号 {t['signal_date']} PE {t['pe']:.2f}"
                   f" {op} {t['threshold']:.2f}]{tail}")
 
-        print(f"\n③ 回测汇总（{summary['start']} → {summary['end']}，初始 {INITIAL:,.0f} 元，"
-              f"{summary['years']:.2f} 年）")
+        print(f"\n③ 回测汇总（固定 10 年窗口 {WINDOW_START} → {spot_date}；"
+              f"首个周线信号 {summary['start']}；初始 {INITIAL:,.0f} 元，{summary['years']:.2f} 年）")
         print(f"   策略：总收益 {summary['total_return']:+.2%} 年化 {summary['cagr']:+.2%}"
               f" 夏普 {summary['sharpe']:.2f} 最大回撤 {summary['max_drawdown']:.2%}")
         print(f"   买入持有：总收益 {bench['total_return']:+.2%} 年化 {bench['cagr']:+.2%}"
