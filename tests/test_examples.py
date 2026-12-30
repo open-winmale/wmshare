@@ -814,3 +814,72 @@ def test_64_bank_quality_replay_runs(capsys):
     assert "兰州银行" in out and "不良率 1.8231%" in out
     # 单位混用提示（百万元/千元两簇）
     assert "千元表" in out
+
+
+# ---- 65：沪深300 PE 均值回归（本地桩：估值趋势 + 周K + 最新日线） ----
+
+def _pe_reversion_stub():
+    """合成周线：2019-01 三档买满 → 2021-01 三档清仓 → 2022-10 买两档 → 2025-10 卖两档。"""
+    from datetime import date, timedelta
+    from types import SimpleNamespace
+
+    d0 = date(2018, 11, 4)  # 周日
+    dates = [(d0 + timedelta(days=7 * i)).isoformat()
+             for i in range((date(2026, 12, 27) - d0).days // 7 + 1)]
+
+    def pe_at(day: str) -> float:
+        if day < "2019-01-06":
+            return 10.0
+        if day == "2019-01-06":
+            return 9.6
+        if "2021-01-03" <= day <= "2021-01-17":
+            return {"2021-01-03": 14.3, "2021-01-10": 14.8, "2021-01-17": 15.3}[day]
+        if "2022-10-23" <= day <= "2022-11-06":
+            return {"2022-10-23": 10.35, "2022-10-30": 10.05, "2022-11-06": 10.3}[day]
+        if day in ("2025-10-05", "2025-10-12"):
+            return {"2025-10-05": 14.3, "2025-10-12": 14.8}[day]
+        if day > "2025-10-19":
+            return 13.3
+        return 11.0
+
+    points = [{"date": d, "pe": pe_at(d), "pb": 1.2, "dy": 0.022} for d in dates]
+    points.append({"date": "2026-12-29", "pe": 13.3, "pb": 1.23, "dy": 0.0226})
+    bars = [{"date": d, "open": 2.5 + 0.006 * i, "close": (2.5 + 0.006 * i) * 1.002,
+             "high": 2.7 + 0.006 * i, "low": 2.4 + 0.006 * i, "volume": 1e8}
+            for i, d in enumerate(dates)]
+    recent = [{"date": f"2026-12-{d:02d}", "open": 4.0, "close": 4.0,
+               "high": 4.02, "low": 3.98, "volume": 1e8} for d in (25, 26, 27, 28, 29)]
+
+    class _Stub:
+        def cost_estimate(self, name, **kw):
+            return {"ec_lo": 36000, "ec_hi": 45000}
+
+        def __init__(self):
+            self.index = SimpleNamespace(
+                trend=lambda key, window="10y": {
+                    "ok": True, "as_of": "2026-12-29",
+                    "data": {"ok": True, "points": points, "pe_pct": 0.787,
+                             "pb_pct": 0.315, "dy": 0.0226, "dy_pct": 0.156},
+                })
+            self.kline = SimpleNamespace(
+                bars=lambda symbol, n=None, freq=None, adj=None, **kw: (
+                    list(bars) if freq == "W" else list(recent)
+                ))
+    return _Stub()
+
+
+def test_65_csi300_pe_mean_reversion_runs(capsys):
+    """PE 均值回归：绝对 PE 估值带 + 周线信号 + 次周开盘成交（合成罐头端到端）。"""
+    _load("65_pe_reversion.py").main(_pe_reversion_stub())
+    out = capsys.readouterr().out
+    assert "index.trend('index.hs300', window='10y')" in out
+    assert "最新 PE 13.30 倍 · 10 年分位 78.7%" in out
+    assert "PE ≤10.4/10.1/9.8 分三档买 30%/30%/40%；PE ≥14.2/14.7/15.2 逐档卖" in out
+    assert "成交 10 次（5 买 / 5 卖）" in out
+    # 三档买满 → 三档清仓 → 买两档 → 两档清仓 = 2 轮完整买卖
+    assert "2019-01-13 buy 第1档" in out and "2019-01-13 buy 第3档" in out
+    assert "2021-01-24 sell 第3档" in out
+    assert "2022-10-30 buy 第1档" in out and "2022-11-06 buy 第2档" in out
+    assert "2025-10-19 sell 第2档" in out
+    assert "成交 10 次（5 买 / 5 卖，2 轮完整买卖）" in out
+    assert "买入持有：" in out and "历史回测不代表未来" in out

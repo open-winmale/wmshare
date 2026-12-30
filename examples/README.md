@@ -2,7 +2,7 @@
 
 **编号即学习路径**：每个脚本独立可跑；输出里的数值都带单位注释——读输出就能学会
 「率/分位=小数（0.0396 = 3.96%）、金额=元、量=股」的基础口径。
-64 个示例的测试策略：4 个纯离线在 CI 里子进程真实执行（02/03/09/12）；其余在 CI
+65 个示例的测试策略：4 个纯离线在 CI 里子进程真实执行（02/03/09/12）；其余在 CI
 注入离线回放夹具端到端跑 `main(cli)`（签名/输出不回退）；20 号在免注册回落关闭时
 走确定性的降级路径。运行时统一 `main(cli=None)`，无凭证自动免注册免费试用。
 可放心照抄。
@@ -88,6 +88,7 @@ export WMSHARE_CLIENT_ID=... WMSHARE_CLIENT_SECRET=...   # 长期额度：配置
 | 62 | `62_pdf_doc_flow.py` | 2026-12 公告 PDF 全文（search → read_text/read_markdown → status → find_by_url） | 免注册/凭证 | 先用 `pdf_doc.search(title=…)` 定位再拿 file_key/source_url；search 只回元数据不含正文；read_text 前 4000 字预览（text_truncated）、read_markdown 给经营评述 mda、status 看转换进度；has_markdown 与 status=fetched 才是就绪 | API·公告与研报章、GUIDE·核心概念 |
 | 63 | `63_holder_survey_fund.py` | 2026-12 机构持仓/调研纪要/公募基金持仓（三族底层函数） | 免注册/凭证 | 这三族没有 cli.<ns>.<method> 门面，统一 `cli.call("<domain>.<fn>", **params)` 返回 list[dict] 需自己组织；holdings 先 `org_types` 枚举再主表；survey 的 stats 是统计口径、detail 才是正文；基金用 6 位基金代码 | API·公告与研报章、GUIDE·核心概念 |
 | 64 | `64_bank_quality.py` | 2026-12 银行资产质量（年报五级分类 + 拨备 10 指标） | 免注册/凭证 | `bank.*` 每行带 `status`——`unavailable` 是源侧不可得**不是 0**，排名前先过滤；率=小数、额=元（同一家跨期已统一）；`disclosed_value` 只对不良率/拨备覆盖率/拨贷比有值；覆盖 41 家 × 2021-2025 年报期 | API·财务数据章、GUIDE·核心概念 |
+| 65 | `65_pe_reversion.py` | 生产 | 免注册/凭证 | 沪深300 PE 均值回归：`index.trend` 预计算 PE/PB/股息率与 3/5/10 年分位；PE ≤10.4/10.1/9.8 分三档买 30%/30%/40%、≥14.2/14.7/15.2 逐档卖，周线信号、次周开盘成交，整手/佣金/滑点计入；8 年 510300 回测（历史不代表未来） | GUIDE·核心概念、API·指数与行业章 |
 
 ## 约定（新增示例请遵守）
 
