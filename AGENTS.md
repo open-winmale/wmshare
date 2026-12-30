@@ -79,6 +79,11 @@ pytest -q --cov-branch                # 离线全量（行/分支覆盖率 ≥85
 - **文档引用全部受门禁校验**：README/GUIDE/AI 里的 `cli.*` 调用、`$指标码`、`cat.*` 方法、
   域 id 必须真实存在；
 - **凭证纪律**：密钥只走环境变量或 `~/.wmshare/credentials.env`，任何密钥字面量不得入库；
+- **发版必须同步托管 MCP 运行时（2026-12-30 硬规则）**：每次新版本发上 PyPI 后，必须重部署
+  `../wmshare-mcp-server`（test 先行、prod 需用户明示确认），并跑其
+  `deploy/scripts/check_sdk_sync.sh` 确认线上 healthz `wmshare_version` 等于 PyPI 最新版——
+  落后即事故（12-18 部署 4.48.1 后 SDK 连发 14 版无人重部署的教训；服务器 pip 默认走
+  阿里云 ECS 镜像会滞后，deploy.sh 已默认强制官方源）；
 - 提交信息用 conventional 前缀（`feat:`/`fix:`/`docs:`/`chore:`）。
 
 ## 2.0 接口契约（破坏性变更已定版，新代码必须遵守）
