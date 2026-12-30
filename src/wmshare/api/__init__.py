@@ -10,7 +10,7 @@
     ``_raw=True`` 取上游原始行（list[dict]，跳过规范化与换算）——诊断逃生口；
   - 本层是目录合同的薄翻译：高频方法显式包装；目录内其余非内部函数经 ``__getattr__``
     属性直达（如 ``cli.kline.screen_above_ma20``）；目录标 ``internal: true`` 的
-    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——493 个底层函数零遮蔽；
+    规范化辅助（fmt_* 等）不再直达，请走 ``cli.call``——494 个底层函数零遮蔽；
   - 选股能力集中在 ``cli.screener``：单票筛选器（bool）、全市场宽度/涨跌榜与
     全市场条件选股 ``query()``（服务端索引直出）显式包装，kline 目录的其余筛选
     函数经属性直达。
@@ -3988,6 +3988,25 @@ class ValuationApi(_Api):
         }
         return finalize_surface("valuation.daily_basic_coverage", _envelope(
             True, data, as_of=str(data.get("as_of") or ""), symbol=str(symbol)))
+
+    def ev_bridge(self, symbol: str) -> dict:
+        """EV 股权桥快照（一跳直出 13 字段，段二统一码组合 MAP）。
+
+        企业价值（市场口径）与桥反推每股价值：``ev_market``/``net_debt``/
+        ``target``/``lease_liab``/``restricted_cash`` 为桥口径元（cn=CNY、
+        us=USD、hk 经汇率折算为 CNY）；``mv`` 为本币元（hk=HKD 未折算——
+        与桥字段跨币，对照须自行换汇）；``diluted_shares``=股；
+        ``target`` 与现价之差=稀释折价（隐含假设=市值合理，非机构目标价）。
+
+        缺档语义：无源字段显式 ``None`` 不兜 0（cn/us 受限现金、us 租赁等，
+        随上游扩行单回填）；无新增缓存层，成本由底层指标 memo 吸收。
+        逐日估值序列用 :meth:`daily_basic`，估值分位用 :meth:`hist_stats`。
+
+        :param symbol: 标的代码（``us.AAPL`` / ``hk.00700`` / 6 位裸码）
+        :returns: EV 桥快照 MAP（13 字段；金额=元，币种见 ``currency``/
+            ``mv_currency``/``price_currency`` 注记键）
+        """
+        return self._c.call("valuation.ev_bridge", sym=symbol)
 
 
 class EstimatesApi(_Api):
@@ -9141,6 +9160,8 @@ FRIENDLY_INDEX: list[tuple[str, str, str, str, str]] = [
      "valuation.daily_basic_multi"),
     ("fundamentals", "valuation", "daily_basic_coverage", "估值序列可用范围",
      "valuation.daily_basic（meta.window 段，只取单日窗口）"),
+    ("fundamentals", "valuation", "ev_bridge", "EV 股权桥快照（EV/净债务/桥反推每股价值）",
+     "valuation.ev_bridge"),
     ("fundamentals", "estimates", "query_forecast", "机构盈利预测", "estimates.query_forecast"),
     ("fundamentals", "estimates", "query_forecast_detail", "盈利预测明细",
      "estimates.query_forecast_detail"),
@@ -9601,6 +9622,7 @@ FRIENDLY_GROUPS: dict[tuple[str, str], str] = {
     ("valuation", "daily_basic"): "估值",
     ("valuation", "daily_basic_multi"): "估值",
     ("valuation", "daily_basic_coverage"): "估值",
+    ("valuation", "ev_bridge"): "估值",
     ("estimates", "query_forecast"): "盈利预测与研报",
     ("estimates", "query_forecast_detail"): "盈利预测与研报",
     ("estimates", "query_rating"): "盈利预测与研报",

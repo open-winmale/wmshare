@@ -144,6 +144,22 @@ DEFERRED_SURFACES: set[str] = {
     "option.contracts_maps",
     "toplist.by_date_maps",
     "toplist.by_symbol_maps",
+    # 2026-12-30 上游新增（重跑 inventory 时发现，upstream_rev 含 kline/moneyflow
+    # 锚点窗 *_lines/*_maps 族 12 个）：同 *_maps 家族格式化面，有 xs:catalog 注解、
+    # 真公开面；收编需专批（EC 实测 + 样本 + replay + 域 yaml 契约），按
+    # 「宁缺毋滥」先登记为暂不暴露。
+    "kline.query_at_anchor_adj_lines",
+    "kline.query_at_anchor_adj_maps",
+    "kline.query_at_anchor_lines",
+    "kline.query_at_anchor_maps",
+    "kline.query_bars_adj_lines",
+    "kline.query_bars_adj_maps",
+    "kline.query_bars_lines",
+    "kline.query_bars_maps",
+    "moneyflow.query_bars_anchor_lines",
+    "moneyflow.query_bars_anchor_maps",
+    "moneyflow.query_bars_lines",
+    "moneyflow.query_bars_maps",
 }
 # 2026-12-10 limitlist 专批已收编（by_date/by_symbol 进 market.limitlist 域，
 # 上游同批补 fmt_maps 规范化；由 DEFERRED 迁出，覆盖期 2020-06-01 起回补后实测）。

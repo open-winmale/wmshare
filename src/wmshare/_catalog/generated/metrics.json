@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "8a04531e",
+ "upstream_rev": "18174c1a",
  "count": 3072,
  "metrics": [
   {
@@ -4232,7 +4232,7 @@
   },
   {
    "code": "$EV_MARKET",
-   "cn": "企业价值(市场口径)(亿)"
+   "cn": "企业价值(市场口径)(元)"
   },
   {
    "code": "$EXCHANGEHOLD_AVERAGE_PRICE",
@@ -8121,7 +8121,7 @@
   },
   {
    "code": "$LEASE_LIAB",
-   "cn": "租赁负债(含于$IBD)(亿)",
+   "cn": "租赁负债(含于$IBD)(元)",
    "markets": [
     "cn"
    ]
@@ -9321,7 +9321,7 @@
   },
   {
    "code": "$NET_DEBT",
-   "cn": "净债务(亿)"
+   "cn": "净债务(元)"
   },
   {
    "code": "$NEVM_HARMONY",
@@ -12016,7 +12016,7 @@
   },
   {
    "code": "$RESTRICTED_CASH",
-   "cn": "受限现金(亿)(无结构化源,扩行单在途)",
+   "cn": "受限现金(元)(无结构化源,扩行单在途)",
    "markets": [
     "cn"
    ]

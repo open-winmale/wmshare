@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "8a04531e",
+ "upstream_rev": "18174c1a",
  "domains": {
   "bank": {
    "entry": "sys/bank/init.xs",
@@ -215,7 +215,7 @@
   "toplist",
   "valuation"
  ],
- "function_count": 532,
+ "function_count": 545,
  "functions": [
   {
    "name": "bank.board",
@@ -12042,6 +12042,276 @@
    ]
   },
   {
+   "name": "kline.query_at_anchor_adj_lines",
+   "cn": "锚点前K线复权文本行",
+   "example": "kline.query_at_anchor_adj_lines(\"600519\", 30, anchor.date(), \"qfq\")",
+   "returns": "ARR · 文本",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "min_args": 3,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    },
+    {
+     "name": "anchor_date",
+     "type": "string"
+    },
+    {
+     "name": "adj",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "kline.query_at_anchor_adj_maps",
+   "cn": "锚点前K线复权规范化",
+   "example": "kline.query_at_anchor_adj_maps(\"600519\", 30, anchor.date(), \"qfq\")",
+   "returns": "ARR · bars",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "K 线序列",
+    "items": {
+     "kind": "object",
+     "cn": "K 线 bar",
+     "fields": [
+      {
+       "name": "sas",
+       "type": "string",
+       "cn": "SAS",
+       "optional": true
+      },
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "日期",
+       "optional": true
+      },
+      {
+       "name": "open",
+       "type": "float64",
+       "cn": "开",
+       "optional": true
+      },
+      {
+       "name": "high",
+       "type": "float64",
+       "cn": "高",
+       "optional": true
+      },
+      {
+       "name": "low",
+       "type": "float64",
+       "cn": "低",
+       "optional": true
+      },
+      {
+       "name": "close",
+       "type": "float64",
+       "cn": "收",
+       "optional": true
+      },
+      {
+       "name": "volume",
+       "type": "float64",
+       "cn": "量",
+       "optional": true
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "额",
+       "optional": true
+      },
+      {
+       "name": "percent",
+       "type": "float64",
+       "cn": "涨跌幅",
+       "optional": true
+      },
+      {
+       "name": "pre_close",
+       "type": "float64",
+       "cn": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）",
+       "optional": true
+      },
+      {
+       "name": "change",
+       "type": "float64",
+       "cn": "涨跌额 close−pre_close（元）",
+       "optional": true
+      },
+      {
+       "name": "amplitude",
+       "type": "float64",
+       "cn": "振幅 (high−low)÷pre_close（小数）",
+       "optional": true
+      }
+     ],
+     "name": ""
+    }
+   },
+   "min_args": 3,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    },
+    {
+     "name": "anchor_date",
+     "type": "string"
+    },
+    {
+     "name": "adj",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "kline.query_at_anchor_lines",
+   "cn": "锚点前K线文本行",
+   "example": "kline.query_at_anchor_lines(\"600519\", 30, anchor.date())",
+   "returns": "ARR · 文本",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "min_args": 2,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    },
+    {
+     "name": "anchor_date",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "kline.query_at_anchor_maps",
+   "cn": "锚点前K线规范化",
+   "example": "kline.query_at_anchor_maps(\"600519\", 30, anchor.date())",
+   "returns": "ARR · bars",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "K 线序列",
+    "items": {
+     "kind": "object",
+     "cn": "K 线 bar",
+     "fields": [
+      {
+       "name": "sas",
+       "type": "string",
+       "cn": "SAS",
+       "optional": true
+      },
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "日期",
+       "optional": true
+      },
+      {
+       "name": "open",
+       "type": "float64",
+       "cn": "开",
+       "optional": true
+      },
+      {
+       "name": "high",
+       "type": "float64",
+       "cn": "高",
+       "optional": true
+      },
+      {
+       "name": "low",
+       "type": "float64",
+       "cn": "低",
+       "optional": true
+      },
+      {
+       "name": "close",
+       "type": "float64",
+       "cn": "收",
+       "optional": true
+      },
+      {
+       "name": "volume",
+       "type": "float64",
+       "cn": "量",
+       "optional": true
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "额",
+       "optional": true
+      },
+      {
+       "name": "percent",
+       "type": "float64",
+       "cn": "涨跌幅",
+       "optional": true
+      },
+      {
+       "name": "pre_close",
+       "type": "float64",
+       "cn": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）",
+       "optional": true
+      },
+      {
+       "name": "change",
+       "type": "float64",
+       "cn": "涨跌额 close−pre_close（元）",
+       "optional": true
+      },
+      {
+       "name": "amplitude",
+       "type": "float64",
+       "cn": "振幅 (high−low)÷pre_close（小数）",
+       "optional": true
+      }
+     ],
+     "name": ""
+    }
+   },
+   "min_args": 2,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    },
+    {
+     "name": "anchor_date",
+     "type": "string"
+    }
+   ]
+  },
+  {
    "name": "kline.query_bars",
    "cn": "历史 K 线",
    "example": "kline.query_bars(\"600519\", 30)",
@@ -12246,6 +12516,160 @@
    ]
   },
   {
+   "name": "kline.query_bars_adj_lines",
+   "cn": "历史K线复权文本行",
+   "example": "kline.query_bars_adj_lines(\"600519\", 30, \"qfq\")",
+   "returns": "ARR · 文本",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "min_args": 2,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    },
+    {
+     "name": "adj",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "kline.query_bars_adj_maps",
+   "cn": "历史K线复权规范化",
+   "example": "kline.query_bars_adj_maps(\"600519\", 30, \"qfq\")",
+   "returns": "ARR · bars",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "K 线序列",
+    "items": {
+     "kind": "object",
+     "cn": "K 线 bar",
+     "fields": [
+      {
+       "name": "sas",
+       "type": "string",
+       "cn": "SAS",
+       "optional": true
+      },
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "日期",
+       "optional": true
+      },
+      {
+       "name": "open",
+       "type": "float64",
+       "cn": "开",
+       "optional": true
+      },
+      {
+       "name": "high",
+       "type": "float64",
+       "cn": "高",
+       "optional": true
+      },
+      {
+       "name": "low",
+       "type": "float64",
+       "cn": "低",
+       "optional": true
+      },
+      {
+       "name": "close",
+       "type": "float64",
+       "cn": "收",
+       "optional": true
+      },
+      {
+       "name": "volume",
+       "type": "float64",
+       "cn": "量",
+       "optional": true
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "额",
+       "optional": true
+      },
+      {
+       "name": "percent",
+       "type": "float64",
+       "cn": "涨跌幅",
+       "optional": true
+      },
+      {
+       "name": "pre_close",
+       "type": "float64",
+       "cn": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）",
+       "optional": true
+      },
+      {
+       "name": "change",
+       "type": "float64",
+       "cn": "涨跌额 close−pre_close（元）",
+       "optional": true
+      },
+      {
+       "name": "amplitude",
+       "type": "float64",
+       "cn": "振幅 (high−low)÷pre_close（小数）",
+       "optional": true
+      }
+     ],
+     "name": ""
+    }
+   },
+   "min_args": 2,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    },
+    {
+     "name": "adj",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "kline.query_bars_lines",
+   "cn": "历史K线文本行",
+   "example": "kline.query_bars_lines(\"600519\", 30)",
+   "returns": "ARR · 文本",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
    "name": "kline.query_bars_live",
    "cn": "盘中日K序列",
    "example": "kline.query_bars_live(\"000807\", 5)",
@@ -12266,6 +12690,106 @@
        "name": "close",
        "type": "float64",
        "cn": "收",
+       "optional": true
+      }
+     ],
+     "name": ""
+    }
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "kline.query_bars_maps",
+   "cn": "历史K线规范化",
+   "example": "kline.query_bars_maps(\"600519\", 30)",
+   "returns": "ARR · bars",
+   "returns_shape": {
+    "kind": "array",
+    "cn": "K 线序列",
+    "items": {
+     "kind": "object",
+     "cn": "K 线 bar",
+     "fields": [
+      {
+       "name": "sas",
+       "type": "string",
+       "cn": "SAS",
+       "optional": true
+      },
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "日期",
+       "optional": true
+      },
+      {
+       "name": "open",
+       "type": "float64",
+       "cn": "开",
+       "optional": true
+      },
+      {
+       "name": "high",
+       "type": "float64",
+       "cn": "高",
+       "optional": true
+      },
+      {
+       "name": "low",
+       "type": "float64",
+       "cn": "低",
+       "optional": true
+      },
+      {
+       "name": "close",
+       "type": "float64",
+       "cn": "收",
+       "optional": true
+      },
+      {
+       "name": "volume",
+       "type": "float64",
+       "cn": "量",
+       "optional": true
+      },
+      {
+       "name": "amount",
+       "type": "float64",
+       "cn": "额",
+       "optional": true
+      },
+      {
+       "name": "percent",
+       "type": "float64",
+       "cn": "涨跌幅",
+       "optional": true
+      },
+      {
+       "name": "pre_close",
+       "type": "float64",
+       "cn": "昨收（由 close÷(1+涨跌幅) 反推，源涨跌幅缺失时缺列）",
+       "optional": true
+      },
+      {
+       "name": "change",
+       "type": "float64",
+       "cn": "涨跌额 close−pre_close（元）",
+       "optional": true
+      },
+      {
+       "name": "amplitude",
+       "type": "float64",
+       "cn": "振幅 (high−low)÷pre_close（小数）",
        "optional": true
       }
      ],
@@ -15794,6 +16318,198 @@
     {
      "name": "anchor_date",
      "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "moneyflow.query_bars_anchor_lines",
+   "cn": "锚点前资金流文本行",
+   "example": "moneyflow.query_bars_anchor_lines(\"600519\", 20, anchor.date())",
+   "returns": "ARR · 文本",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "min_args": 2,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    },
+    {
+     "name": "anchor_date",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "moneyflow.query_bars_anchor_maps",
+   "cn": "锚点前资金流规范化",
+   "example": "moneyflow.query_bars_anchor_maps(\"600519\", 20, anchor.date())",
+   "returns": "ARR · 规范化资金流",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "kind": "object",
+     "cn": "资金流行",
+     "fields": [
+      {
+       "name": "sas",
+       "type": "string",
+       "cn": "SAS",
+       "optional": true
+      },
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "日期",
+       "optional": true
+      },
+      {
+       "name": "net_mf",
+       "type": "float64",
+       "cn": "主力净流入",
+       "optional": true
+      },
+      {
+       "name": "elg_net",
+       "type": "float64",
+       "cn": "超大单净流入",
+       "optional": true
+      },
+      {
+       "name": "lg_net",
+       "type": "float64",
+       "cn": "大单净流入",
+       "optional": true
+      },
+      {
+       "name": "md_net",
+       "type": "float64",
+       "cn": "中单净流入",
+       "optional": true
+      },
+      {
+       "name": "sm_net",
+       "type": "float64",
+       "cn": "小单净流入",
+       "optional": true
+      }
+     ],
+     "name": ""
+    }
+   },
+   "min_args": 2,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    },
+    {
+     "name": "anchor_date",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "name": "moneyflow.query_bars_lines",
+   "cn": "资金流向历史文本行",
+   "example": "moneyflow.query_bars_lines(\"600519\", 20)",
+   "returns": "ARR · 文本",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "moneyflow.query_bars_maps",
+   "cn": "资金流向历史规范化",
+   "example": "moneyflow.query_bars_maps(\"600519\", 20)",
+   "returns": "ARR · 规范化资金流",
+   "returns_shape": {
+    "kind": "array",
+    "items": {
+     "kind": "object",
+     "cn": "资金流行",
+     "fields": [
+      {
+       "name": "sas",
+       "type": "string",
+       "cn": "SAS",
+       "optional": true
+      },
+      {
+       "name": "date",
+       "type": "string",
+       "cn": "日期",
+       "optional": true
+      },
+      {
+       "name": "net_mf",
+       "type": "float64",
+       "cn": "主力净流入",
+       "optional": true
+      },
+      {
+       "name": "elg_net",
+       "type": "float64",
+       "cn": "超大单净流入",
+       "optional": true
+      },
+      {
+       "name": "lg_net",
+       "type": "float64",
+       "cn": "大单净流入",
+       "optional": true
+      },
+      {
+       "name": "md_net",
+       "type": "float64",
+       "cn": "中单净流入",
+       "optional": true
+      },
+      {
+       "name": "sm_net",
+       "type": "float64",
+       "cn": "小单净流入",
+       "optional": true
+      }
+     ],
+     "name": ""
+    }
+   },
+   "min_args": 1,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
+    },
+    {
+     "name": "limit",
+     "type": "int"
     }
    ]
   },
@@ -20696,6 +21412,73 @@
     {
      "name": "fields",
      "type": "array"
+    }
+   ]
+  },
+  {
+   "name": "valuation.ev_bridge",
+   "cn": "EV 股权桥快照",
+   "example": "valuation.ev_bridge(\"600519\")",
+   "returns": "MAP · EV 桥快照",
+   "returns_shape": {
+    "kind": "object",
+    "cn": "EV 股权桥快照",
+    "fields": [
+     {
+      "name": "total_mv",
+      "type": "float64",
+      "cn": "总市值(元,本币)",
+      "optional": true
+     },
+     {
+      "name": "net_debt",
+      "type": "float64",
+      "cn": "净债务(元,桥口径)",
+      "optional": true
+     },
+     {
+      "name": "ev_market",
+      "type": "float64",
+      "cn": "企业价值(市场口径,元,桥口径)",
+      "optional": true
+     },
+     {
+      "name": "target",
+      "type": "float64",
+      "cn": "每股价值(桥反推,元)",
+      "optional": true
+     },
+     {
+      "name": "diluted_shares",
+      "type": "float64",
+      "cn": "摊薄加权平均股数(股)",
+      "optional": true
+     },
+     {
+      "name": "lease_liab",
+      "type": "float64",
+      "cn": "租赁负债(元,桥口径)",
+      "optional": true
+     },
+     {
+      "name": "restricted_cash",
+      "type": "float64",
+      "cn": "受限现金(元,桥口径)",
+      "optional": true
+     },
+     {
+      "name": "price_last",
+      "type": "float64",
+      "cn": "最新收盘(本币)",
+      "optional": true
+     }
+    ]
+   },
+   "min_args": null,
+   "params": [
+    {
+     "name": "sym",
+     "type": "string"
     }
    ]
   },

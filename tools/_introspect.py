@@ -448,6 +448,8 @@ RETURNS_OVERRIDES = {
 
 # 返回说明兜底（FRIENDLY_INDEX 底层列不可回溯目录 shape 的核心接口）
 FALLBACK_RETURNS = {
+    ("valuation", "ev_bridge"): "MAP · EV 桥快照 {symbol, name, quote_date, currency, mv_currency, price_currency, price_last, total_mv, lease_liab, restricted_cash, diluted_shares, net_debt, ev_market, target}（金额=元非亿；hk 混币 mv=HKD vs 桥=CNY，见币种注记键）",
+
     ("statements", "balance"): "ARR · 科目行 {k: 披露科目原文, cn: 同名, vals: {期次: 值}}（披露原币）",
     ("statements", "income"): "ARR · 科目行 {k: 披露科目原文, cn: 同名, vals: {期次: 值}}（披露原币）",
     ("statements", "cashflow"): "ARR · 科目行 {k: 披露科目原文, cn: 同名, vals: {期次: 值}}（披露原币）",

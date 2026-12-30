@@ -463,6 +463,8 @@ SURFACES: dict[str, SurfaceContract] = {
     "valuation.daily_basic_multi": SurfaceContract("envelope", ("data",)),
     "valuation.daily_basic_coverage": SurfaceContract("envelope"),
     "valuation.hist_stats": SurfaceContract("envelope", ("data.series",)),
+    # 4.61 批4 段三：EV 股权桥快照（扁平 MAP，无行表路径——与 bonus.snapshot 同形）
+    "valuation.ev_bridge": SurfaceContract("map"),
     "board.highlow": SurfaceContract("envelope", ("data.rows",)),
     "workout.board": SurfaceContract("envelope", ("data.deals",)),
     # ---- 分红提取（bonus.*：行表已由 _out 转 DF；标量/布尔/表达式如实 legacy）----

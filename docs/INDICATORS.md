@@ -4,7 +4,7 @@
 
 > 服务端已把 **3072** 个指标码算好直出：历史分位、多窗口均值/最低/趋势、行业均值与行业内分位、指数加权、期货主力连续、宏观时序……**取数前先在本页或 `cat.search` 找码——目录里有的码不要自己算**（eval 按标的数逐票计费 EC）。单位铁律：比率/涨跌幅/分位一律小数（0.0396 = 3.96%），金额=元、量=股。精选 94 码带口径与量级守护（违例抛 `DataError`）；其余码不做换算与守护，口径以返回值/cn 注释为准。分类为启发式，最终以 `cat.search` 为准。
 
-全库：41 个数据域 · 285 个核心接口 · 493 个底层函数 · **3072 个指标码**（精选 94 · 死码 20）。
+全库：41 个数据域 · 286 个核心接口 · 494 个底层函数 · **3072 个指标码**（精选 94 · 死码 20）。
 
 ## 目录
 
@@ -1507,7 +1507,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | `$EV_EBITDA` | EV/EBITDA(倍) | cn |
 | `$EV_EBITDA_LAST` | 最新EV/EBITDA | — |
 | `$EV_EBIT_LAST` | 最新EV/EBIT | — |
-| `$EV_MARKET` | 企业价值(市场口径)(亿) | — |
+| `$EV_MARKET` | 企业价值(市场口径)(元) | — |
 
 ##### `$EXCHANGE*`（1 码）
 
@@ -2177,7 +2177,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 
 | 指标代码 | 中文 | 市场 |
 |---|---|---|
-| `$LEASE_LIAB` | 租赁负债(含于$IBD)(亿) | cn |
+| `$LEASE_LIAB` | 租赁负债(含于$IBD)(元) | cn |
 
 ##### `$LEGAL*`（1 码）
 
@@ -2644,7 +2644,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 
 | 指标代码 | 中文 | 市场 |
 |---|---|---|
-| `$NET_DEBT` | 净债务(亿) | — |
+| `$NET_DEBT` | 净债务(元) | — |
 
 ##### `$NEVM*`（6 码）
 
@@ -3563,7 +3563,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 
 | 指标代码 | 中文 | 市场 |
 |---|---|---|
-| `$RESTRICTED_CASH` | 受限现金(亿)(无结构化源,扩行单在途) | cn |
+| `$RESTRICTED_CASH` | 受限现金(元)(无结构化源,扩行单在途) | cn |
 
 ##### `$RETAIL*`（2 码）
 

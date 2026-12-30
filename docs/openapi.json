@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "wmshare 数据 API",
-    "version": "4.60.1",
+    "version": "4.61.0",
     "description": "覆盖 A 股、港股、美股的财经数据核心接口（Python SDK，`pip install wmshare`；`import wmshare`）。凭证必填：在开放平台（open.winmale.com）获取 client_id/api-key；遇到 401/403/429 错误消息即完整的申请与配置指引。覆盖行情 K 线（不复权/前复权/后复权、盘中、分时、ETF、指数）、三大报表（多期、合并 vs 母公司、树视图、新旧会计准则归一）、分红（历史/DPS/窗口/TTM 率）、公告与业绩披露、资金流与指标层。平台指标经 /indicator/get、/indicator/metrics 按指标代码寻址，全量 3072 个指标代码随包内置目录分发（分组清单见 docs/API.md）。",
     "license": {
       "name": "BSD-3-Clause",
@@ -12075,6 +12075,142 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/valuation/ev_bridge": {
+      "post": {
+        "operationId": "valuation_ev_bridge",
+        "summary": "EV 股权桥快照（一跳直出 13 字段，段二统一码组合 MAP）。",
+        "description": "企业价值（市场口径）与桥反推每股价值：``ev_market``/``net_debt``/、``target``/``lease_liab``/``restricted_cash`` 为桥口径元（cn=CNY、、us=USD、hk 经汇率折算为 CNY）；``mv`` 为本币元（hk=HKD 未折算——、与桥字段跨币，对照须自行换汇）；``diluted_shares``=股；、``target`` 与现价之差=稀释折价（隐含假设=市值合理，非机构目标价）。、缺档语义：无源字段显式 ``None`` 不兜 0（cn/us 受限现金、us 租赁等，、随上游扩行单回填）；无新增缓存层，成本由底层指标 memo 吸收。、逐日估值序列用 :meth:`daily_basic`，估值分位用 :meth:`hist_stats`。、:returns: EV 桥快照 MAP（13 字段；金额=元，币种见 ``currency``/、``mv_currency``/``price_currency`` 注记键）、底层目录函数 `valuation.ev_bridge`。SDK 调用：`cli.valuation.ev_bridge(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "tags": [
+          "财务基本面"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "标的代码（``us.AAPL`` / ``hk.00700`` / 6 位裸码）"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MAP · EV 桥快照 {symbol, name, quote_date, currency, mv_currency, price_currency, price_last, total_mv, lease_liab, restricted_cash, diluted_shares, net_debt, ev_market, target}（金额=元非亿；hk 混币 mv=HKD vs 桥=CNY，见币种注记键）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "EV 股权桥快照",
+                  "type": "object",
+                  "properties": {
+                    "symbol": {
+                      "type": "string",
+                      "description": "标的代码（v2 形态 us.AAPL/hk.00700/裸码）"
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "标的简称"
+                    },
+                    "quote_date": {
+                      "type": "string",
+                      "description": "行情日期（数据锚）"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "description": "桥口径币种（ev_market/net_debt/target/lease_liab/restricted_cash）：cn=CNY、us=USD、hk=CNY（经汇率折算）"
+                    },
+                    "mv_currency": {
+                      "type": "string",
+                      "description": "mv 币种：cn=CNY、us=USD、hk=HKD（未折算）"
+                    },
+                    "price_currency": {
+                      "type": "string",
+                      "description": "price_last 币种（同 mv_currency）"
+                    },
+                    "price_last": {
+                      "type": "number",
+                      "description": "最新收盘（本币元/股）"
+                    },
+                    "total_mv": {
+                      "type": "number",
+                      "description": "总市值（本币元）"
+                    },
+                    "lease_liab": {
+                      "type": "number",
+                      "description": "租赁负债（桥口径元；含于净债务；缺档 nil）"
+                    },
+                    "restricted_cash": {
+                      "type": "number",
+                      "description": "受限现金（桥口径元；cn/us 源键在途，缺档 nil）"
+                    },
+                    "diluted_shares": {
+                      "type": "number",
+                      "description": "摊薄加权平均股数（股）"
+                    },
+                    "net_debt": {
+                      "type": "number",
+                      "description": "净债务（桥口径元；负值=净现金）"
+                    },
+                    "ev_market": {
+                      "type": "number",
+                      "description": "企业价值-市场口径（桥口径元）"
+                    },
+                    "target": {
+                      "type": "number",
+                      "description": "每股价值-桥反推（桥口径元/股；与现价之差=稀释折价）"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-wmshare-guards": {
+          "ranges": {
+            "price_last": [
+              0,
+              2000000.0
+            ],
+            "total_mv": [
+              0,
+              10000000000000.0
+            ],
+            "lease_liab": [
+              0,
+              500000000000.0
+            ],
+            "restricted_cash": [
+              0,
+              500000000000.0
+            ],
+            "diluted_shares": [
+              0,
+              1000000000000.0
+            ],
+            "net_debt": [
+              -1000000000000.0,
+              1000000000000.0
+            ],
+            "ev_market": [
+              0,
+              10000000000000.0
+            ],
+            "target": [
+              0,
+              2000000.0
+            ]
           }
         }
       }

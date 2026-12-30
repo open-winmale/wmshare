@@ -2,11 +2,11 @@
   "schema_version": 1,
   "generated_by": "tools/generate_api_pack_samples.py",
   "provenance": {
-    "captured_at": "2026-12-24",
+    "captured_at": "2026-12-30",
     "credentials": "maintainer",
-    "total_ec": 18041117.0,
-    "ok": 307,
-    "total": 307,
+    "total_ec": 18042113.0,
+    "ok": 308,
+    "total": 308,
     "sandbox_blocked": 0
   },
   "samples": [
@@ -23722,6 +23722,31 @@
           "region": "optrarea_clean → $OP_TR_AREA_*_LAST"
         },
         "symbol": "600519"
+      }
+    },
+    {
+      "key": "valuation.ev_bridge",
+      "kwargs": {
+        "symbol": "600519"
+      },
+      "ec": 498.0,
+      "captured_at": "2026-12-30",
+      "shape_fp": "2ff546b85be1",
+      "result": {
+        "currency": "CNY",
+        "diluted_shares": 1251065903.0069861,
+        "ev_market": 1393819421465.41,
+        "lease_liab": 196289702.23,
+        "mv_currency": "CNY",
+        "name": "贵州茅台",
+        "net_debt": -188775159666.43,
+        "price_currency": "CNY",
+        "price_last": 1237.3134084449396,
+        "quote_date": "2026-12-30",
+        "restricted_cash": null,
+        "symbol": "600519",
+        "target": 1257.6297546507699,
+        "total_mv": 1573377704650.6199
       }
     }
   ]

@@ -1,10 +1,10 @@
 id: fund.valuation
-version: 1.5.0
+version: 1.6.0
 cn: 每日估值
 kind: computed
 category: fundamentals
 priority: P0
-markets: [cn]
+markets: [cn, hk, us]
 description: 个股每日估值宽表（服务端物化 alt.valuation_daily，airflow
   pipeline.cn.valuation_daily 每日 17:05 物化。**引擎估值通常 T+1 交付**：
   最新行通常为上一交易日（引擎当日提前交付时落当日，17:30 前未交付回退 T-1）。
@@ -47,6 +47,7 @@ functions:
     cn: 个股每日估值序列
     kind: computed
     layer: L0
+    markets: [cn]
     coverage_start: {date: null, note: "无固定自然日起点：mv 族按 mv_days=1000 整票重算（起点约 2022-11，随物化滚动）；pe/pb/ps/pr ≤3y 引擎窗口；更早区间诚实缺行"}
     params:
       - {name: sym, type: string, required: true, desc: 6 位裸码}
@@ -102,6 +103,7 @@ functions:
     cn: 多票每日估值序列
     kind: computed
     layer: L0
+    markets: [cn]
     coverage_start: {date: null, note: "无固定自然日起点：mv 族按 mv_days=1000 整票重算（起点约 2022-11，随物化滚动）；pe/pb/ps/pr ≤3y 引擎窗口；更早区间诚实缺行"}
     params:
       - {name: syms, type: array, required: true, desc: 标的清单 ARR（≥1）}
@@ -139,3 +141,48 @@ functions:
     notes: [行合同与 valuation.daily_basic 完全一致，可 concat 后按 symbol 分组；
       EC 仍按票计价（批量只省请求调度，不省算力），地板 ≈1,707 EC/票；
       单票读窗口 1,500 日文档，meta.per_symbol 各项的 truncated 标出被截断的票]
+  - name: valuation.ev_bridge
+    cn: EV 股权桥快照
+    kind: computed
+    layer: L0
+    markets: [cn, hk, us]
+    coverage_start: {date: null, note: "随底层指标链实时现算，无固定起点；无财报/行情锚的票字段诚实缺档"}
+    when_to_use:
+      - "这只票的企业价值(EV)和净债务多少？"
+      - "按市场口径 EV 反推的每股价值是多少，和现价差多少？"
+      - "租赁负债/受限现金在 EV 桥里的披露值"
+    boundary: "快照=EOD 截面。金额=元（live 实证非亿）：mv 为本币（hk=HKD 未折算），桥字段（ev_market/net_debt/target/lease_liab/restricted_cash）经汇率折算为桥口径（cn=CNY/us=USD/hk=CNY）——hk 跨币对照自行换汇；target=EV 桥反推每股价值（隐含市值合理假设），非机构目标价。缺档=显式 nil 不兜 0（cn/us 受限现金、us 租赁等无源字段）；lease_liab 已含于 net_debt 勿再加回。逐日序列用 cli.valuation.daily_basic、分位用 cli.valuation.hist_stats。"
+    params:
+      - {name: sym, type: string, required: true, desc: 标的代码（us.AAPL / hk.00700 / 6 位裸码）}
+    returns:
+      desc: MAP · EV 桥快照（金额字段=元，本币/桥口径见 currency/mv_currency 注记）
+      shape:
+        kind: object
+        cn: EV 股权桥快照
+        fields:
+          - {name: symbol, type: string, cn: 标的代码（v2 形态 us.AAPL/hk.00700/裸码）}
+          - {name: name, type: string, cn: 标的简称}
+          - {name: quote_date, type: string, cn: 行情日期（数据锚）}
+          - {name: currency, type: string, cn: '桥口径币种（ev_market/net_debt/target/lease_liab/restricted_cash）：cn=CNY、us=USD、hk=CNY（经汇率折算）'}
+          - {name: mv_currency, type: string, cn: 'mv 币种：cn=CNY、us=USD、hk=HKD（未折算）'}
+          - {name: price_currency, type: string, cn: price_last 币种（同 mv_currency）}
+          - {name: price_last, type: float64, cn: 最新收盘（本币元/股）}
+          - {name: total_mv, type: float64, cn: 总市值（本币元）}
+          - {name: lease_liab, type: float64, cn: 租赁负债（桥口径元；含于净债务；缺档 nil）}
+          - {name: restricted_cash, type: float64, cn: 受限现金（桥口径元；cn/us 源键在途，缺档 nil）}
+          - {name: diluted_shares, type: float64, cn: 摊薄加权平均股数（股）}
+          - {name: net_debt, type: float64, cn: '净债务（桥口径元；负值=净现金）'}
+          - {name: ev_market, type: float64, cn: 企业价值-市场口径（桥口径元）}
+          - {name: target, type: float64, cn: 每股价值-桥反推（桥口径元/股；与现价之差=稀释折价）}
+    ranges:
+      price_last: [0, 2.0e+6]
+      total_mv: [0, 1.0e+13]
+      lease_liab: [0, 5.0e+11]
+      restricted_cash: [0, 5.0e+11]
+      diluted_shares: [0, 1.0e+12]
+      net_debt: [-1.0e+12, 1.0e+12]
+      ev_market: [0, 1.0e+13]
+      target: [0, 2.0e+6]
+    example: 'valuation.ev_bridge("600519")'
+    notes: [底层=段二统一码组合 MAP，无新增缓存层；目标价场景把 $EV_MARKET 换成目标 EV 按同式反推；
+      us 租赁键对 AAPL 实测 nil=上游源缺口随扩行单回填；us $MIN/$OEIR 缺档时 EV=市值+净债务（段二冻结行为）]

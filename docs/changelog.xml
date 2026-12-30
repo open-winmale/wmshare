@@ -5,8 +5,17 @@
     <link>https://github.com/open-winmale/wmshare</link>
     <description>wmshare 版本变更与接口弃用公告（由 CHANGELOG.md 生成）</description>
     <language>zh-CN</language>
-    <lastBuildDate>Tue, 29 Dec 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>wmshare 4.61.0 (2026-12-30)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.61.0</link>
+      <guid isPermaLink="false">wmshare:4.61.0</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **`valuation.ev_bridge` 快照面**（三市场，script `42dec619`/`c99d696c`）：底层为段二统一码 `$EV_MARKET`/`$NET_DEBT`/`$TARGET`/`$LEASE_LIAB`/`$RESTRICTED_CASH`/`$DILUTED_SHARES` 组合 MAP，一跳直出 13 字段（EV/净债务/桥反推每股价值/摊薄股数/租赁负债/受限现金/现价对照）。单位实证=**元非亿**（live mv 1.57e12=茅台市值量级；ev_base 冻结码「(亿)」标签系历史误标，`begin.xs:180` 同款前科——段二 5 码 desc 同步改标 (元)）。币种注记字段 `currency`/`mv_currency`/`price_currency` 区分 hk 混币（mv=HKD 未折算 vs 桥字段=CNY 折算）。缺档=显式 nil 不兜 0（cn/us 受限现金、us 租赁等无源字段随扩行单回填）；无新增缓存层（成本由底层指标 memo 吸收，cn 单票 ≈518 EC 实测）。
+- `cli.valuation.ev_bridge` 核心接口（285→286，标准化接口 309→310，底层函数 493→494）；INDICATORS/逐码页/API.md/openapi/llms*/server.json 全链重烤。</description>
+    </item>
     <item>
       <title>wmshare 4.60.1 (2026-12-29)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.60.1</link>
@@ -246,13 +255,6 @@ Fixed
       <description>Fixed
 - `dividend.window_stats` 生成底层 `bonus.query_list` 脚本时，现在统一钳到服务端 单次上限 500，不再把 `Client(max_limit=1000)` 这类通用熔断线透传为分红历史行数。 修复该场景下取数服务报 `INVALID_REQUEST` 且整个窗口统计失败的问题。
 - 上游取数服务同步对已发 SDK 的超帽请求做兼容：`bonus.query_list` 收到超过 500 的 limit 时钳到 500 后继续执行；分红历史约十年、实际 ≈80 条，不会截掉可用数据。</description>
-    </item>
-    <item>
-      <title>wmshare 4.48.3 (2026-12-18)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.48.3</link>
-      <guid isPermaLink="false">wmshare:4.48.3</guid>
-      <pubDate>Fri, 18 Dec 2026 00:00:00 +0800</pubDate>
-      <description>—</description>
     </item>
   </channel>
 </rss>

@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.61.0] - 2026-12-30
+
+批4 段三收口：EV 股权桥一跳产品面（`valuation.ev_bridge` 组合快照）。
+
+### Added
+
+- **`valuation.ev_bridge` 快照面**（三市场，script `42dec619`/`c99d696c`）：底层为段二统一码 `$EV_MARKET`/`$NET_DEBT`/`$TARGET`/`$LEASE_LIAB`/`$RESTRICTED_CASH`/`$DILUTED_SHARES` 组合 MAP，一跳直出 13 字段（EV/净债务/桥反推每股价值/摊薄股数/租赁负债/受限现金/现价对照）。单位实证=**元非亿**（live mv 1.57e12=茅台市值量级；ev_base 冻结码「(亿)」标签系历史误标，`begin.xs:180` 同款前科——段二 5 码 desc 同步改标 (元)）。币种注记字段 `currency`/`mv_currency`/`price_currency` 区分 hk 混币（mv=HKD 未折算 vs 桥字段=CNY 折算）。缺档=显式 nil 不兜 0（cn/us 受限现金、us 租赁等无源字段随扩行单回填）；无新增缓存层（成本由底层指标 memo 吸收，cn 单票 ≈518 EC 实测）。
+- `cli.valuation.ev_bridge` 核心接口（285→286，标准化接口 309→310，底层函数 493→494）；INDICATORS/逐码页/API.md/openapi/llms*/server.json 全链重烤。
+
 ## [4.60.1] - 2026-12-29
 
 发布工程修复：v4.60.0 tag 因 GitHub tag ruleset（禁删禁改）钉在 changelog feed 未重烤的提交上，本版仅补 `docs/changelog.xml` 重烤——无任何代码/目录变化，4.60.0 未上 PyPI。

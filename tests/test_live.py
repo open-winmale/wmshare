@@ -119,6 +119,14 @@ def test_dividend_snapshot(cli):
     assert _is_num(snap["payout_ttm"]) and snap["payout_ttm"] >= 0
 
 
+def test_valuation_ev_bridge(cli):
+    snap = cli.valuation.ev_bridge(MAIN)
+    assert isinstance(snap, dict)
+    assert _is_num(snap["total_mv"]) and snap["total_mv"] > 0
+    assert snap["target"] is None or (_is_num(snap["target"]) and snap["target"] > 0)
+    assert snap["restricted_cash"] is None or _is_num(snap["restricted_cash"])
+
+
 def test_kline_live(cli):
     bar = _call_or_xfail(cli.kline.live, MAIN)
     assert bar is None or (isinstance(bar, dict) and _is_num(bar["close"]))

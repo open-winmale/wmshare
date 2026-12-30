@@ -119,6 +119,7 @@ SegmentsList_sasRow = TypedDict("SegmentsList_sasRow", {"clean_last": NotRequire
 StocksLimit_priceRow = TypedDict("StocksLimit_priceRow", {"close": float, "percent": float, "basis": float, "limit_up": float, "limit_down": float, "rule": str, "symbol": str, "name": str, "board": str, "is_st": bool})
 ValuationDaily_basicRow = TypedDict("ValuationDaily_basicRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
 ValuationDaily_basic_multiRow = TypedDict("ValuationDaily_basic_multiRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
+ValuationEv_bridgeRow = TypedDict("ValuationEv_bridgeRow", {"symbol": str, "name": str, "quote_date": str, "currency": str, "mv_currency": str, "price_currency": str, "price_last": float, "total_mv": float, "lease_liab": float, "restricted_cash": float, "diluted_shares": float, "net_debt": float, "ev_market": float, "target": float})
 WorkoutBoardRow = TypedDict("WorkoutBoardRow", {"ok": bool, "as_of": str, "data": Any, "meta": Any})
 
 class BankNS(_Ns):
@@ -5020,6 +5021,15 @@ class ValuationNS(_Ns):
         if fields is not None:
             kw["fields"] = fields
         return _out(self._client.call("valuation.daily_basic_multi", **kw, _raw=_raw), _raw, surface="valuation.daily_basic_multi")
+
+    def ev_bridge(self, sym: str, _raw: bool = False) -> ValuationEv_bridgeRow | dict[str, Any]:
+        """EV 股权桥快照
+
+:param sym: 标的代码（us.AAPL / hk.00700 / 6 位裸码）
+
+:returns: MAP · EV 桥快照（金额字段=元，本币/桥口径见 currency/mv_currency 注记）
+        """
+        return _out(self._client.call("valuation.ev_bridge", sym=sym, _raw=_raw), _raw, surface="valuation.ev_bridge")
 
 class WorkoutNS(_Ns):
     """契约套利（disc.workout）。

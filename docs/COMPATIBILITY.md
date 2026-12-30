@@ -227,6 +227,20 @@
   补上另一端参数，或删除该端改用 `limit`。
 - 状态：生效（**行为修正**：仅错误路径，合法调用零变化、无需迁移）。
 
+### 4.8 valuation.ev_bridge 一跳快照面新增（2026-12-30，MINOR 4.61.0）
+
+- 新增核心接口 `cli.valuation.ev_bridge(symbol)`（底层目录函数
+  `valuation.ev_bridge`，段二统一码 `$EV_MARKET/$NET_DEBT/$TARGET/$LEASE_LIAB/
+  $RESTRICTED_CASH/$DILUTED_SHARES` 组合 MAP，script `42dec619`/`c99d696c`）。
+- 纯增量：不动既有 `valuation.daily_basic*`/`hist_stats` 签名与行为，不动
+  `$EV/$SETL/$WACC` 冻结链；缺档字段显式 `None`（cn/us 受限现金、us 租赁等
+  无源字段，随上游扩行单回填后值域自然收敛）。
+- 单位合同（2026-12-30 live 实证入档）：金额字段=**元非亿**——mv 为本币
+  （hk=HKD 未折算），桥字段经 `$CR_CM` 折算（hk=CNY）；段二 5 码 desc 的
+  「(亿)」历史误标同批改标 (元)（仅目录文案，值与口径零影响；
+  `begin.xs:180` 早在 2026-11-04 就已记录同款前科）。
+- 状态：生效（纯增量 + 纯目录文案修正；合法调用零变化、无需迁移）。
+
 ## 5. 变更公告模板（写入 CHANGELOG 对应版本段）
 
 ```markdown

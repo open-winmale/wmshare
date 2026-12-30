@@ -1,11 +1,11 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-29",
+ "generated_at": "2026-12-30",
  "source": "wmshare tools/gen_publish_facts.py（目录运行时真源；禁止手改）",
  "counts": {
   "domains": 41,
-  "functions": 493,
-  "friendly_routes": 309,
+  "functions": 494,
+  "friendly_routes": 310,
   "friendly_routes_note": "285 核心门面 + 24 组合面",
   "metric_total": 3072,
   "metric_total_note": "平台全量指标码数——wm-data 卡 builtin_metrics.json 的 346 码是投资者精选子集，非全平台码表"

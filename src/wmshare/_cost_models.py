@@ -393,6 +393,12 @@ def _cost_pre_rows(name: str, p: dict[str, Any], out: dict[str, Any]) -> bool:
                         "首算冷 ≈2,155 EC（2026-12-04 live，600519/000001；"
                         "按票缓存，逐票循环按票数线性）")
         return True
+    if name == "valuation.ev_bridge":
+        out.update(ec_lo=450, ec_hi=900, model="measured",
+                   note="单票 EV 桥快照 13 字段：2026-12-30 live 600519/AAPL/00700 "
+                        "= 498/578/599 EC（memo 热）；冷算或财报季驱动指标链重锚 "
+                        "时上浮（地板留 450 防缓存命中档虚标，防坑 9）")
+        return True
     if name in ("board.highlow", "board.highlow_page"):
         out.update(ec_lo=1_500, ec_hi=8_000, model="measured",
                    note="盘口异动新高/新低截面单页（20/60/90/240 日窗口；2026-12-04 live 实测 "

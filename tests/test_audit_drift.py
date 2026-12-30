@@ -71,7 +71,7 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     # 对外文案（llms.txt:105 / llms-full.txt:23）只报公开面，由
     # tools/gen_llms.py::_guard_manifest_lines 过滤 INTERNAL_CATALOG_NS 产出；
     # 此处同时断言两个口径，防止文案与基线再漂。
-    assert info["guard_declared"] == 191  # +1 ts-140 futures.wsr ranges（12-24）；186→189（12-22 银行四面 ranges）；150→181（2026-12-17 审计 2c 守护扩面）+4（4.43.0 fund 三面+survey 明细面 ranges）；+1 futures.contracts
+    assert info["guard_declared"] == 192  # +1 valuation.ev_bridge ranges（4.61.0）；+1 ts-140 futures.wsr ranges（12-24）；186→189（12-22 银行四面 ranges）；150→181（2026-12-17 审计 2c 守护扩面）+4（4.43.0 fund 三面+survey 明细面 ranges）；+1 futures.contracts
     from wmshare import load as _load_catalog
     from wmshare.catalog import INTERNAL_CATALOG_NS
 
@@ -79,8 +79,8 @@ def test_drift_default_is_green_and_machine_readable(capsys):
     public_guarded = sum(
         1 for fn in manifest if fn.split(".", 1)[0] not in INTERNAL_CATALOG_NS
     )
-    assert public_guarded == 191  # +1 ts-140 futures.wsr ranges（12-24）；同上（全部公开面）；12-22 银行四面 +3（metric_ids 无守护）
-    assert info["functions"] == 493  # 12-24 ts-140 +2（wsr/wsr_dates）；12-22 银行四面 +4；8.3 收编 intl.filing_doc +1；4.43.0 +5（fund 三面+survey 明细两面）；4.41.0 +4；4.40.0 +3；4.37.0 +2；4.35.0 +2
+    assert public_guarded == 192  # +1 valuation.ev_bridge（4.61.0）；+1 ts-140 futures.wsr ranges（12-24）；同上（全部公开面）；12-22 银行四面 +3（metric_ids 无守护）
+    assert info["functions"] == 494  # +1 valuation.ev_bridge（4.61.0）；12-24 ts-140 +2（wsr/wsr_dates）；12-22 银行四面 +4；8.3 收编 intl.filing_doc +1；4.43.0 +5（fund 三面+survey 明细两面）；4.41.0 +4；4.40.0 +3；4.37.0 +2；4.35.0 +2
     assert info["markets"]["total"] == 3072  # 3072：12-29 批4 段二 EV 股权桥 +6；3066：12-28 收割器点目录排除修复后重烤
     assert info["markets"]["declared"] == 773  # 773：12-29 批4 段二 EV 桥 +3（$LEASE_LIAB/$RESTRICTED_CASH/$NET_DEBT 货币类推断声明）；770：12-28 重烤 +10（CASA 族欠烤补声明）
     assert info["markets"]["undeclared"] == 2299  # 2299=3072−773；+20 同 D2 放宽（锚 4ca56d50）
