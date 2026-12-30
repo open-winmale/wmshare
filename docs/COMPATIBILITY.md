@@ -241,6 +241,21 @@
   `begin.xs:180` 早在 2026-11-04 就已记录同款前科）。
 - 状态：生效（纯增量 + 纯目录文案修正；合法调用零变化、无需迁移）。
 
+### 4.9 `futures.query_bars` 单边 begin/end 弃用（阶段一：warn，2026-12-30，MINOR 4.61.1）
+
+- `futures.query_bars(sym, begin, end, limit, period)` 只给 `begin` 或只给
+  `end` 的调用：行为从未声明过（现行为=开区间截半——只有 begin 时读
+  「begin→最新」、只有 end 时读「最早→end」）。阶段一**零行为变更**：
+  script `926d77da` 在缓存 miss 取数路径加 `ECHO` 弃用警示（transcript 可见，
+  缓存命中不打防刷屏；**缓存键 `m_futures_bars:v2` 不 bump**——bump=全量
+  缓存作废 EC 突增）。
+- **Deprecated**：替代写法=`begin`/`end` 成对提供，或都不给（改用 `limit`）。
+  移除版本=下一个 MAJOR（届时单边收紧为受控 400，范式同 §4.7 option.bars）。
+- 已知消费方：winmale-v2 `futures-continuous`（`range.ts:43-49` 单边直传 →
+  `RangePanel.tsx:61-62`）——**阶段二收紧的前置条件=v2 RangePanel 改两端必填**
+  （另仓改造，届时单独排期）。
+- 状态：生效（弃用窗口开启；行为不变、无需迁移）。
+
 ## 5. 变更公告模板（写入 CHANGELOG 对应版本段）
 
 ```markdown
