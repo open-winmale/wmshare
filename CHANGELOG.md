@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.61.1] - 2026-12-30
+
+发布工程修复：v4.61.0 tag 因并发示例提交入树时序，coverage.json 的 fund.valuation markets 落后于域声明修正（[cn]→[cn,hk,us]），CI partial coverage gate 红——本版仅重烤 `docs/coverage.json`，无代码/目录变化，4.61.0 未上 PyPI。
+
+### Fixed
+
+- `docs/coverage.json` 重烤对齐 fund.valuation 域三市场声明。
+
 ## [4.61.0] - 2026-12-30
 
 批4 段三收口：EV 股权桥一跳产品面（`valuation.ev_bridge` 组合快照）。

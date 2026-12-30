@@ -8,6 +8,14 @@
     <lastBuildDate>Wed, 30 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.61.1 (2026-12-30)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.61.1</link>
+      <guid isPermaLink="false">wmshare:4.61.1</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Fixed
+- `docs/coverage.json` 重烤对齐 fund.valuation 域三市场声明。</description>
+    </item>
+    <item>
       <title>wmshare 4.61.0 (2026-12-30)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.61.0</link>
       <guid isPermaLink="false">wmshare:4.61.0</guid>
@@ -246,15 +254,6 @@ Changed
 
 Fixed
 - 上游脚本 `sys/intl/filings.xs` 的 `_attach_doc` 尾行误写为自调用造成无限 递归，两个申报读面每次调用都撞服务端超时（空集路径 0.58s 实证基查询无碍， 修复后 `query_filings` 实测 2s 内返回）。随上游 inventory 同步（516→517）， `intl.filing_doc` 登记为待收编公开面（与归档字段服务端投影同批收编）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.48.4 (2026-12-19)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.48.4</link>
-      <guid isPermaLink="false">wmshare:4.48.4</guid>
-      <pubDate>Sat, 19 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Fixed
-- `dividend.window_stats` 生成底层 `bonus.query_list` 脚本时，现在统一钳到服务端 单次上限 500，不再把 `Client(max_limit=1000)` 这类通用熔断线透传为分红历史行数。 修复该场景下取数服务报 `INVALID_REQUEST` 且整个窗口统计失败的问题。
-- 上游取数服务同步对已发 SDK 的超帽请求做兼容：`bonus.query_list` 收到超过 500 的 limit 时钳到 500 后继续执行；分红历史约十年、实际 ≈80 条，不会截掉可用数据。</description>
     </item>
   </channel>
 </rss>
