@@ -5,8 +5,20 @@
     <link>https://github.com/open-winmale/wmshare</link>
     <description>wmshare 版本变更与接口弃用公告（由 CHANGELOG.md 生成）</description>
     <language>zh-CN</language>
-    <lastBuildDate>Wed, 30 Dec 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>wmshare 4.63.0 (2026-12-31)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.63.0</link>
+      <guid isPermaLink="false">wmshare:4.63.0</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **宏观能源四码**：`$SANXIA_LEVEL`（三峡坝上水位，米）/ `$SANXIA_OUTFLOW`（三峡出库流量，m³/s）——cjh 时频源、码=日频快照（小时级序列走页面专栏）；`$EIA_WTI`/`$EIA_BRENT`（WTI/Brent 现货价，美元/桶）——EIA bulk 日频。读路径勘误（live 实证）：引擎 store.get「最新档判定」对 period 对象类型族失效（EIA 取到 3 个月旧档、cjh/baijiu 直接 nil）——终版=eia_last（query+显式 period 排序+KEYS 版本缓存含 TITLE）+ sanxia 帧内期序数组（`script 10158bfb`）。inflow 源缺位恒空不上码；JODI 缓上（源=annual CSV 滞后 ~12 个月，上码前置=补 flash 腿）。
+- **`indices.valuation` series/current 扩 `total_mv`**（COMPATIBILITY §4.10）：series=**季末 as-of 真实历史**（`SUMS($MV)` 帧内聚合，随季波动）、current=**实时快照**（`$ID_MV_LAST`）；cn 键单位=元，港美键=上市币种原币未折算。初版 series 误用快照码（历史帧恒当前值=假历史）已当会话修除未出发布；暖缓存 schema v2→v4。
+
+Changed
+- **指标目录 catchup 3072→3109**：本地 NAS 脚本树快进（曾落后两周）后 harvest 补齐 12-17~12-31 注册链欠账（33 码）+ 新四码；taxonomy 新增 `macro` 物量桶（水位/流量等宏观物理量）+ 2 内核测试码 allowlist 登记；全库计数级联 18 处 + 基线三处 + 逐码页；llms-full 预算 900K→910K（tools/gen_llms.py 与 test_llms_budget 双边注记）。</description>
+    </item>
     <item>
       <title>wmshare 4.62.1 (2026-12-30)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.62.1</link>
@@ -240,17 +252,6 @@ Fixed
       <pubDate>Mon, 21 Dec 2026 00:00:00 +0800</pubDate>
       <description>Fixed
 - `screener.query` 旧引擎回退补漏：旧版服务端把脚本错误包成 **HTTP 500 → `ServerError`**（与错误信封的 `ApiError` 是兄弟类），4.50.2 仅捕 `ApiError` 导致旧引擎上直接报错（live 实证）。放宽为捕 `WmshareError` + 引擎报错文案 精确子串匹配，其余错误照旧上抛；补 HTTP 500 路径的离线回归（含 5xx 自动重试 语义——拒的是脚本不是次数）。</description>
-    </item>
-    <item>
-      <title>wmshare 4.50.2 (2026-12-21)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.50.2</link>
-      <guid isPermaLink="false">wmshare:4.50.2</guid>
-      <pubDate>Mon, 21 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Changed
-- `screener.query` 生成的服务端脚本单查化：同一条 `INDEX_QUERY_SPEC` 由引擎一次带 回命中总数（切片前，与 `limit` 无关的契约不变）与分页行（`fields` 走物化列直取， 不再逐行 CONOF）。旧版服务端不认识新参数时自动回退两查模板（混跑窗口安全）； `limit=0` 只取 count 的路径不变。返回信封、行形状与台账换算零变化。
-
-Fixed
-- 上游同步 `generated/inventory.json`/`metrics.json`/`metric_taxonomy.json` （script 仓演进的存量漂移，本机维护者执行 extract 同步）。</description>
     </item>
   </channel>
 </rss>

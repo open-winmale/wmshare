@@ -166,8 +166,13 @@ _SAMPLE_TIERS: dict[str, tuple[float, int, int, str, str]] = {
     "index.keys": (25.0, 17, 40, "2026-12-05", "{}"),
     "index.members": (6304.0, 4412, 10086, "2026-12-05", "{'key': 'index.hs300', 'top_n': 10}"),
     "index.universe_keys": (15.0, 10, 24, "2026-12-05", "{}"),
-    "index.valuation": (411.0, 287, 657, "2026-12-09", "{'key': 'index.hs300', 'points': 12}"),
+    # 2026-12-31 T3 total_mv 扩键后实测（index.valuation 与 indices.valuation 同一上游，
+    # 成本一致；旧 411-657 为扩键前口径已过期）：暖（300s 回退 memo/sticky 命中）≈15.8K、
+    # 冷（非常见键/缓存 miss，SUMS($MV) 逐成员帧聚合 12 点）≈135.4K——常见键由
+    # cron 暖缓存（3×日）覆盖，冷档仅非常见键首次命中。
+    "index.valuation": (15771.0, 15771, 135374, "2026-12-31", "{'key': 'index.hs300', 'points': 12}"),
     "index.weights": (11095.0, 7766, 17752, "2026-12-05", "{'key': 'index.hs300', 'top_n': 10}"),
+    "indices.valuation": (15771.0, 15771, 135374, "2026-12-31", "{'key': 'index.hs300', 'points': 12}"),
     "indicator.basic": (43.0, 30, 68, "2026-12-05", "{'symbol': '600519'}"),
     "indicator.financials": (28.0, 19, 44, "2026-12-05", "{'symbol': '600519'}"),
     "indicator.get": (13.0, 9, 20, "2026-12-05", "{'symbol': '600519', 'code': '$PE_TTM_LAST'}"),

@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.63.0] - 2026-12-31
+
+### Added
+- **宏观能源四码**：`$SANXIA_LEVEL`（三峡坝上水位，米）/ `$SANXIA_OUTFLOW`（三峡出库流量，m³/s）——cjh 时频源、码=日频快照（小时级序列走页面专栏）；`$EIA_WTI`/`$EIA_BRENT`（WTI/Brent 现货价，美元/桶）——EIA bulk 日频。读路径勘误（live 实证）：引擎 store.get「最新档判定」对 period 对象类型族失效（EIA 取到 3 个月旧档、cjh/baijiu 直接 nil）——终版=eia_last（query+显式 period 排序+KEYS 版本缓存含 TITLE）+ sanxia 帧内期序数组（`script 10158bfb`）。inflow 源缺位恒空不上码；JODI 缓上（源=annual CSV 滞后 ~12 个月，上码前置=补 flash 腿）。
+- **`indices.valuation` series/current 扩 `total_mv`**（COMPATIBILITY §4.10）：series=**季末 as-of 真实历史**（`SUMS($MV)` 帧内聚合，随季波动）、current=**实时快照**（`$ID_MV_LAST`）；cn 键单位=元，港美键=上市币种原币未折算。初版 series 误用快照码（历史帧恒当前值=假历史）已当会话修除未出发布；暖缓存 schema v2→v4。
+
+### Changed
+- **指标目录 catchup 3072→3109**：本地 NAS 脚本树快进（曾落后两周）后 harvest 补齐 12-17~12-31 注册链欠账（33 码）+ 新四码；taxonomy 新增 `macro` 物量桶（水位/流量等宏观物理量）+ 2 内核测试码 allowlist 登记；全库计数级联 18 处 + 基线三处 + 逐码页；llms-full 预算 900K→910K（tools/gen_llms.py 与 test_llms_budget 双边注记）。
+
 ## [4.62.1] - 2026-12-30
 
 发布工程修复：v4.62.0 tag 因共享工作区并发提交入树时序，实际打在并发批（usall 护栏）中间态提交 `b9f4fe68` 上——该树 `docs/BACKLOG.md` 含第三方引用触发 release leak gate 红（并发批后续提交已修正）；GitHub tag ruleset 禁删禁改，坏 tag 留原地。本版仅版本级联重烤（SECURITY 表头/server.json/changelog feed），无代码/目录变化，4.62.0 未上 PyPI；syms 会话码拦截批内容与 4.62.0 段所述一致（`d9899a21`，现随本版发布）。

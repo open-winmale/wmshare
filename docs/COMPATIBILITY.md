@@ -261,10 +261,14 @@
 
 - 纯增量（additive）：series 行与 current 各加 `total_mv` 键（成分股总市值
   合计，单位=元，cn 键口径；港美键=上市币种原币未折算，boundary 声明）。
-  源=`$ID_MV_LAST`（SUMS($MV_LAST)，与个股 total_mv 同源——board/highlow.xs
-  total_mv 排序键映射同证）。既有键 pe/pb/dv 形状不变。
-- 暖缓存 schema v2→v3 bump（script `4c02dc9f`）：旧载荷无该键整体失效，
-  首轮 cron 全量重建一次（gv_keys conf 支持分批）。
+  **语义分野（12-31 二修实证）**：series=**季末 as-of 真实历史**（`SUMS($MV)`
+  帧内聚合，随季波动 66.1~68.6 万亿）；current=**实时快照**（`$ID_MV_LAST`，
+  64.46 万亿）——两者差值=季末与现在的时间差，属正常。初版 series 误用
+  `$ID_MV_LAST`（快照码历史帧恒当前值=假历史 12 季全等）已当会话修除，
+  未出过发布。
+- 既有键 pe/pb/dv 形状不变。暖缓存 schema v2→v4 两次 bump
+  （script `4c02dc9f`→`fe74ad6a`）：首轮 cron 全量重建一次（gv_keys conf
+  支持分批）。
 - 已知消费方：indices.valuation 直接调用方（新增键 additive 无破坏）；
   港美 13 键随首夜 warm 重灌。换手率键=另派生码（$ID_TURNOVER 需口径决策，
   未随本批，另登记）。
