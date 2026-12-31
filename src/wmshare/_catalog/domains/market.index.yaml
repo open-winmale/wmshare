@@ -214,11 +214,11 @@ functions:
       - "这个指数现在的 PE/PB 是多少？"
       - "指数当前估值水平"
       - "沪深300 现在贵不贵？"
-    boundary: "要看历史趋势与分位用 cli.index.trend（周频序列）。**series 为季度采样点**（每季末一档，非日频——最新档可能滞后当前日期一个季度内，属设计而非断更）；上游未供数的键 pb/dv 为 0、pe 为 null。"
+    boundary: "要看历史趋势与分位用 cli.index.trend（周频序列）。**series 为季度采样点**（每季末一档，非日频——最新档可能滞后当前日期一个季度内，属设计而非断更）；上游未供数的键 pb/dv 为 0、pe 为 null。**total_mv（2026-12-31 扩键）=成分股总市值合计，cn 键单位=元；港美键=上市币种原币未折算（未做 fx 归一），换手率键需另派生码未随本批。**"
     cn: 指数估值时序（key 为指数键，如 index.hs300；可用键由 indices.universe_keys 枚举）
     layer: L0
     # 估值倍数界（2026-12-17 审计 2c）：复用 fund.valuation ±1e4 先例
-    ranges: {pe: [-1.0e+04, 1.0e+04], pb: [-1.0e+04, 1.0e+04]}
+    ranges: {pe: [-1.0e+04, 1.0e+04], pb: [-1.0e+04, 1.0e+04], total_mv: [-1.0e+15, 1.0e+15]}
     params:
       - {name: key, type: string, required: true, desc: 指数键（index.hs300 等，用 indices.universe_keys 枚举）}
       - {name: points, type: int, required: false, desc: 季采样点数；series 可自行算分位}
@@ -241,6 +241,7 @@ functions:
                   - {name: pe, type: float64, cn: 市盈率（倍）, optional: true}
                   - {name: pb, type: float64, cn: 市净率（倍）}
                   - {name: dv, type: float64, cn: 股息率}
+                  - {name: total_mv, type: float64, cn: 成分股总市值合计（cn 键=元；港美键=上市币种原币）, optional: true}
               - name: series
                 type: array
                 runtime: dataframe
@@ -252,6 +253,7 @@ functions:
                     - {name: d, type: string, cn: 报告期}
                     - {name: pe, type: float64, cn: 市盈率（倍）, optional: true}
                     - {name: pb, type: float64, cn: 市净率（倍）}
+                    - {name: total_mv, type: float64, cn: 成分股总市值合计（cn 键=元；港美键=上市币种原币）, optional: true}
               - name: quality
                 type: object
                 cn: 指数估值可比质量；components/weights/fx_normalized 与 pe/pb 的 metrics 判定均以数据服务为准

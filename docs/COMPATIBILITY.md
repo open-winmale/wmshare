@@ -257,6 +257,19 @@
   （另仓改造，届时单独排期）。
 - 状态：生效（弃用窗口开启；行为不变、无需迁移）。
 
+### 4.10 `indices.valuation` series/current 扩 `total_mv` 列（2026-12-31，MINOR）
+
+- 纯增量（additive）：series 行与 current 各加 `total_mv` 键（成分股总市值
+  合计，单位=元，cn 键口径；港美键=上市币种原币未折算，boundary 声明）。
+  源=`$ID_MV_LAST`（SUMS($MV_LAST)，与个股 total_mv 同源——board/highlow.xs
+  total_mv 排序键映射同证）。既有键 pe/pb/dv 形状不变。
+- 暖缓存 schema v2→v3 bump（script `4c02dc9f`）：旧载荷无该键整体失效，
+  首轮 cron 全量重建一次（gv_keys conf 支持分批）。
+- 已知消费方：indices.valuation 直接调用方（新增键 additive 无破坏）；
+  港美 13 键随首夜 warm 重灌。换手率键=另派生码（$ID_TURNOVER 需口径决策，
+  未随本批，另登记）。
+- 状态：生效（4.63.0 起）。
+
 ## 5. 变更公告模板（写入 CHANGELOG 对应版本段）
 
 ```markdown

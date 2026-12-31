@@ -42164,6 +42164,12 @@
                         "type": "float",
                         "unit": null,
                         "desc": "股息率"
+                      },
+                      {
+                        "name": "total_mv",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "成分股总市值合计（cn 键=元；港美键=上市币种原币）"
                       }
                     ]
                   },
@@ -42190,6 +42196,12 @@
                         "type": "float",
                         "unit": null,
                         "desc": "市净率（倍）"
+                      },
+                      {
+                        "name": "total_mv",
+                        "type": "float",
+                        "unit": null,
+                        "desc": "成分股总市值合计（cn 键=元；港美键=上市币种原币）"
                       }
                     ]
                   },
@@ -42242,7 +42254,7 @@
             "指数当前估值水平",
             "沪深300 现在贵不贵？"
           ],
-          "boundary": "要看历史趋势与分位用 cli.index.trend（周频序列）。**series 为季度采样点**（每季末一档，非日频——最新档可能滞后当前日期一个季度内，属设计而非断更）；上游未供数的键 pb/dv 为 0、pe 为 null。",
+          "boundary": "要看历史趋势与分位用 cli.index.trend（周频序列）。**series 为季度采样点**（每季末一档，非日频——最新档可能滞后当前日期一个季度内，属设计而非断更）；上游未供数的键 pb/dv 为 0、pe 为 null。**total_mv（2026-12-31 扩键）=成分股总市值合计，cn 键单位=元；港美键=上市币种原币未折算（未做 fx 归一），换手率键需另派生码未随本批。**",
           "docs_visible": true,
           "example": "cli.index.valuation(key=\"index.hs300\", points=12)",
           "test": {

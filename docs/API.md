@@ -9347,7 +9347,7 @@ cli.index.weights(key="index.hs300", top_n=10)
 - 指数当前估值水平
 - 沪深300 现在贵不贵？
 
-**边界**：要看历史趋势与分位用 cli.index.trend（周频序列）。**series 为季度采样点**（每季末一档，非日频——最新档可能滞后当前日期一个季度内，属设计而非断更）；上游未供数的键 pb/dv 为 0、pe 为 null。
+**边界**：要看历史趋势与分位用 cli.index.trend（周频序列）。**series 为季度采样点**（每季末一档，非日频——最新档可能滞后当前日期一个季度内，属设计而非断更）；上游未供数的键 pb/dv 为 0、pe 为 null。**total_mv（2026-12-31 扩键）=成分股总市值合计，cn 键单位=元；港美键=上市币种原币未折算（未做 fx 归一），换手率键需另派生码未随本批。**
 
 **输入参数**
 
@@ -13941,7 +13941,7 @@ A 股股东增减持（按公告日全市场）——指定公告日全市场增
 | `indices.weights` | 指数权重股 | 指标 | L0 | `key:string` · `top_n:int`（签名） | ARR · 权重行（披露权重降序） | 量级界 `weight`、`mv`、`pe_ttm`、`roe_ttm` | 例：`cli.call("indices.weights", key='index.hs300', top_n=10)`
 | `indices.trend` | 指数估值趋势(周频整体法) | 指标 | L0 | `key:string` — 指数键（index.hs300 等，用 indices.universe_keys 枚举） · `window:string="3y"` — 分位回溯窗口（缺省 3y；pct.<col>.p 恒为 5 年分位，SDK 按 window 回显对应分位） | MAP · 周频趋势信封（data.points 为 DataFrame 升序旧→新；约 14 年周采样 + 3/5/10 年分位） | 量级界 `pe_pct`、`pb_pct`、`dy_pct`、`n`、`win_n` | 例：`cli.call("indices.trend", key='index.hs300', window='5y')`
 | `indices.members_daily` | 指数成分日快照（前向 PIT：begin 时点的成分名单） | 指标 | L0 | `key:string` — 指数键（如 index.hs300） · `begin:string` — 起始日 YYYY-MM-DD · `end:string?` — 截止日，缺省最新 | MAP · 成分快照信封（as_of=表内最新快照日，与过滤区间无关） | — | 例：`cli.call("indices.members_daily", key='index.hs300', begin='2026-11-01', end='')`
-| `indices.valuation` | 指数估值时序（key 为指数键，如 index.hs300；可用键由 indices.universe_keys 枚举） | 指标 | L0 | `key:string` — 指数键（index.hs300 等，用 indices.universe_keys 枚举） · `points:int?` — 季采样点数；series 可自行算分位 | MAP · 统一信封（ok/as_of/data/meta；data={current,series}，series 为 DataFrame） | 量级界 `pe`、`pb` | 例：`cli.call("indices.valuation", key='index.hs300', points=12)`
+| `indices.valuation` | 指数估值时序（key 为指数键，如 index.hs300；可用键由 indices.universe_keys 枚举） | 指标 | L0 | `key:string` — 指数键（index.hs300 等，用 indices.universe_keys 枚举） · `points:int?` — 季采样点数；series 可自行算分位 | MAP · 统一信封（ok/as_of/data/meta；data={current,series}，series 为 DataFrame） | 量级界 `pe`、`pb`、`total_mv` | 例：`cli.call("indices.valuation", key='index.hs300', points=12)`
 | `indices.universe_keys` | 指数域可用键 | 指标 | L0 | `group:string`（签名） | ARR · 指数键 | — | 例：`cli.call("indices.universe_keys", group='broad')`
 
 #### 行情K线（`market.kline`）

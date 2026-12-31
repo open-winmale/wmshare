@@ -34,7 +34,7 @@ def test_full_text_has_brief_and_respects_budget():
 def test_indicators_full_text_is_not_inlined():
     mod = _load()
     assert "docs/INDICATORS.md" not in mod.FULL_PARTS
-    assert mod.FULL_SIZE_BUDGET < 901_000  # 见 tools/gen_llms.py 同步注释（12-25 4.57.0 AI 路由批 890K→900K：SKILL 决策树 9 行/检索拆词节/北交所口径改写 + GUIDE 2.7 六行 + AI.md 三行 + 区间计费文案，实测 890,621）
+    assert mod.FULL_SIZE_BUDGET < 911_000  # 见 tools/gen_llms.py 同步注释（12-31 catchup 批 900K→910K：NAS 快进后 harvest 欠账补齐 +37 码 INDICATORS 摘要/逐码页引用 + SANXIA/EIA 四码 + indices.total_mv 字段表/boundary，实测 900,223；12-25 4.57.0 AI 路由批 890K→900K，实测 890,621）
     content = mod.build_llms_full_txt()
     assert "## 4. 股票指标码" not in content  # INDICATORS 全文的独有 H2
 
