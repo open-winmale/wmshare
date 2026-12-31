@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [4.64.0] - 2026-12-31
+
+回购数据面质量清偿批：返回契约补全 + `lim` 参数收编（两处均为实测发现的缺陷修复）。
+
+### Added
+
+- **`notice.signal_evidence_buyback` / `notice.signal_evidence_reduction` 增 `lim` 参数**（script `8cee19b2`）：两函数内部把 `notice.signal_evidence` 的 `lim` 硬编码为 3，导致窗口内公告被静默截断——2026-12-31 实测 000333 近 3 个月有 5 条回购公告，函数恒只返回 3 条。现签名加 `lim int`（`INT(DEFAULT(lim, 3))` 守卫），默认 3 保持向后兼容。生产验证：`lim=10/50` → 5 条全召回，不传 → 3 条。参数追加在末尾且带默认值，属 MINOR 增量。
+
+### Fixed
+
+- **`equity.query_buyback_detail` 补全返回契约**：L0 侧原为单行式写法，`returns` 与价格三列 `ranges` 均未声明（L1 `fmt_buyback_detail` 早已声明 11 字段），导致 `audit_units` 看不到未声明的价格列。现镜像 L1 补齐 11 字段声明，并新增 `close_price`/`price_low`/`price_high` 的 `[0, 1e6]` 量级界（同域 `close` 口径）。这是 000333 明细价 `13.17~15.09` 与同日收盘 `93.65` 的量级错位长期未被门禁捕获的直接原因。
+- **同面返回形态契约明示**：该面绕过 `_out` 收口（保持 2.0 以来历史形态），有数据返回单行 MAP、无数据返回空数组 `[]`。行为不变，note 写明调用方须先判类型。
+- **同面 `price_*` 口径定性**：源端 `HGZDJ`/`HGZGJ`/`SPJ` 原值直通，SDK 不做换算。000333 明细价反算均价 13.84 在该票近 5 年任何交易日均不存在（实际区间 40.09~96.60）且当日无除权跳空（`percent=0.34%`），定性为**源端填错**而非复权口径；同批 000002/601318 正常（均价/收盘 0.996/1.005）。note 已给出可疑判据：反算均价 ÷ `close_price` 偏离 >20% 视为存疑，勿直接用于择时分析。
+
 ## [4.63.0] - 2026-12-31
 
 ### Added

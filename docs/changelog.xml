@@ -8,6 +8,19 @@
     <lastBuildDate>Thu, 31 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>wmshare 4.64.0 (2026-12-31)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.64.0</link>
+      <guid isPermaLink="false">wmshare:4.64.0</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **`notice.signal_evidence_buyback` / `notice.signal_evidence_reduction` 增 `lim` 参数**（script `8cee19b2`）：两函数内部把 `notice.signal_evidence` 的 `lim` 硬编码为 3，导致窗口内公告被静默截断——2026-12-31 实测 000333 近 3 个月有 5 条回购公告，函数恒只返回 3 条。现签名加 `lim int`（`INT(DEFAULT(lim, 3))` 守卫），默认 3 保持向后兼容。生产验证：`lim=10/50` → 5 条全召回，不传 → 3 条。参数追加在末尾且带默认值，属 MINOR 增量。
+
+Fixed
+- **`equity.query_buyback_detail` 补全返回契约**：L0 侧原为单行式写法，`returns` 与价格三列 `ranges` 均未声明（L1 `fmt_buyback_detail` 早已声明 11 字段），导致 `audit_units` 看不到未声明的价格列。现镜像 L1 补齐 11 字段声明，并新增 `close_price`/`price_low`/`price_high` 的 `[0, 1e6]` 量级界（同域 `close` 口径）。这是 000333 明细价 `13.17~15.09` 与同日收盘 `93.65` 的量级错位长期未被门禁捕获的直接原因。
+- **同面返回形态契约明示**：该面绕过 `_out` 收口（保持 2.0 以来历史形态），有数据返回单行 MAP、无数据返回空数组 `[]`。行为不变，note 写明调用方须先判类型。
+- **同面 `price_*` 口径定性**：源端 `HGZDJ`/`HGZGJ`/`SPJ` 原值直通，SDK 不做换算。000333 明细价反算均价 13.84 在该票近 5 年任何交易日均不存在（实际区间 40.09~96.60）且当日无除权跳空（`percent=0.34%`），定性为**源端填错**而非复权口径；同批 000002/601318 正常（均价/收盘 0.996/1.005）。note 已给出可疑判据：反算均价 ÷ `close_price` 偏离 &gt;20% 视为存疑，勿直接用于择时分析。</description>
+    </item>
+    <item>
       <title>wmshare 4.63.0 (2026-12-31)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.63.0</link>
       <guid isPermaLink="false">wmshare:4.63.0</guid>
@@ -244,14 +257,6 @@ Fixed
       <guid isPermaLink="false">wmshare:4.50.4</guid>
       <pubDate>Mon, 21 Dec 2026 00:00:00 +0800</pubDate>
       <description>—</description>
-    </item>
-    <item>
-      <title>wmshare 4.50.3 (2026-12-21)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.50.3</link>
-      <guid isPermaLink="false">wmshare:4.50.3</guid>
-      <pubDate>Mon, 21 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Fixed
-- `screener.query` 旧引擎回退补漏：旧版服务端把脚本错误包成 **HTTP 500 → `ServerError`**（与错误信封的 `ApiError` 是兄弟类），4.50.2 仅捕 `ApiError` 导致旧引擎上直接报错（live 实证）。放宽为捕 `WmshareError` + 引擎报错文案 精确子串匹配，其余错误照旧上抛；补 HTTP 500 路径的离线回归（含 5xx 自动重试 语义——拒的是脚本不是次数）。</description>
     </item>
   </channel>
 </rss>
