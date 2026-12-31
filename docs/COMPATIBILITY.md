@@ -283,8 +283,11 @@
   （绝不伪装成空壳）。而 4.3.0 为免港股调用方 `len()` 崩加了 `[]` 兜底，
   使同一函数在 `dict`（有数据）/`list`（无数据）间**类型漂移**，调用方必须先
   判类型；且同一语义面的 `cli.call(...)` 与目录层一直返回 `None`——两条入口
-  不同形，违背「同语义面同形」。全库另外 32 个 `kind=object` 面无例外返回
-  `None`（2026-12-31 逐一实测），本面是唯一例外。
+  不同形，违背「同语义面同形」。同库 `kind=object` 公开面**共 62 个**（2026-12-31
+  目录实测），本面在 4.65.0 前是**唯一**无数据返 `list` 的例外——其余为 `None`
+  （多数）或统一信封 `{ok, as_of, data, meta}`（6 个组合面）。该事实由
+  `test_object_faces_never_return_list_when_no_data` 按目录自动枚举锁定
+  （当前打穿 61/62，唯一未覆盖是 `board.highlow`——上游拒绝，构造不出合法调用）。
 - **迁移**：判空从 `if not rows:` 保持不变（`None` 与 `[]` 同义）；若代码对返回值
   做了 `len()`/列表推导/`rows[0]`，改为先取 dict：`d = cli.equity.query_buyback_detail(sym)`
   → `if d: ...`，字段直接 `d["repurchase_shares"]`。需要原始口径用

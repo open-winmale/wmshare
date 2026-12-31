@@ -30,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **`cli.equity.query_buyback_detail` 无数据返回 `None`（原 `[]`）**——返回形态统一，破坏性变更登记于 [COMPATIBILITY §4.11](docs/COMPATIBILITY.md)。该面是 `kind: object` 的**单实体快照**，INTERFACE_SPEC 规定其无数据语义为 `None`（不伪装成空壳）；而 4.3.0 为免港股调用方 `len()` 崩加了 `[]` 兜底，使同一函数在 `dict`（有数据）/`list`（无数据）间类型漂移，且与 `cli.call(...)`、目录层一直返回的 `None` 不同形。全库另外 32 个 `kind=object` 面无例外返回 `None`（2026-12-31 逐一实测），本面是唯一例外。
+- **`cli.equity.query_buyback_detail` 无数据返回 `None`（原 `[]`）**——返回形态统一，破坏性变更登记于 [COMPATIBILITY §4.11](docs/COMPATIBILITY.md)。该面是 `kind: object` 的**单实体快照**，INTERFACE_SPEC 规定其无数据语义为 `None`（不伪装成空壳）；而 4.3.0 为免港股调用方 `len()` 崩加了 `[]` 兜底，使同一函数在 `dict`（有数据）/`list`（无数据）间类型漂移，且与 `cli.call(...)`、目录层一直返回的 `None` 不同形。同库 `kind=object` 公开面**共 62 个**（目录实测），本面是唯一无数据返 `list` 的例外（其余为 `None` 或统一信封）；门禁 `test_object_faces_never_return_list_when_no_data` 按目录自动枚举并断言覆盖率 ≥90%（当前 61/62）。
   **迁移**：`if not rows:` 判空写法不变；若对返回值做了 `len()`/列表推导/`rows[0]`，改为 `d = cli.equity.query_buyback_detail(sym)` + `if d:` + `d["field"]`。有数据分支与 EC 零变化，仅无数据分支（港股全量、A 股无回购明细的标的）受影响。
   **门禁**：新增 `test_object_faces_never_return_list_when_no_data`——按目录自动枚举全部 `kind=object` 面、用「上游恒 null」客户端逐个打穿，无数据返回 list 即红；新增面自动入闸、无白名单。另有 `test_buyback_detail_no_data_is_none_like_cli_call` 锁 friendly/`cli.call`/生成层三入口同形（已反证：还原旧 `[]` 行为时两测试均变红）。
 

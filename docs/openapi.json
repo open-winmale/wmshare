@@ -22625,7 +22625,7 @@
       "post": {
         "operationId": "equity_query_buyback_detail",
         "summary": "回购执行明细单行（已回购股数/金额/公告日）；无数据返回 ``None``。",
-        "description": "仅 A 股有明细面；港股标的返回 ``None``（本域无港股回购数据源）。、:returns: 单行 MAP（``dict``）或 ``None``——本面是**单实体快照**，返回形态、单一，与 ``cli.call(\"equity.query_buyback_detail\", ...)`` 及目录层同形。、判空用 ``if not detail:``（``None`` 与空 dict 同义），勿假定可 ``len()``、或可迭代。、.. note::、4.65.0 前无数据返回 ``[]``（4.3.0 起为免港股 ``len()`` 崩加的兜底），、使同一函数在「有数据 dict / 无数据 list」间类型漂移，调用方必须先判类型；、与 INTERFACE_SPEC「单实体快照 → dict，查无数据 → None，绝不伪装成空壳」、相悖，且同库另外 32 个 object 面无一例外返回 ``None``。现统一为 ``None``、（迁移见 docs/COMPATIBILITY.md §4.11）。、底层目录函数 `equity.query_buyback_detail`。SDK 调用：`cli.equity.query_buyback_detail(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "description": "仅 A 股有明细面；港股标的返回 ``None``（本域无港股回购数据源）。、:returns: 单行 MAP（``dict``）或 ``None``——本面是**单实体快照**，返回形态、单一，与 ``cli.call(\"equity.query_buyback_detail\", ...)`` 及目录层同形。、判空用 ``if not detail:``（``None`` 与空 dict 同义），勿假定可 ``len()``、或可迭代。、.. note::、4.65.0 前无数据返回 ``[]``（4.3.0 起为免港股 ``len()`` 崩加的兜底），、使同一函数在「有数据 dict / 无数据 list」间类型漂移，调用方必须先判类型；、与 INTERFACE_SPEC「单实体快照 → dict，查无数据 → None，绝不伪装成空壳」、相悖。现统一为 ``None``（迁移见 docs/COMPATIBILITY.md §4.11）。、同库 ``kind=object`` 公开面共 **62** 个（2026-12-31 目录实测），本面在、4.65.0 前是**唯一**无数据返 list 的例外；其余为 ``None``（多数）或统一、信封 ``{ok, as_of, data, meta}``（6 个组合面：income.rating_rows /、income.calendar_events / workout.board / valuation.daily_basic /、macro.query 等）。该结论由 ``test_object_faces_never_return_list_when_no_data``、按目录自动枚举锁定（当前打穿 61/62，唯一未覆盖是 board.highlow——、上游拒绝构造不出合法调用）。、底层目录函数 `equity.query_buyback_detail`。SDK 调用：`cli.equity.query_buyback_detail(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "参考数据"
         ],
