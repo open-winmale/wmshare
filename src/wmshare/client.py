@@ -494,6 +494,18 @@ _FACADE_LIMIT_CAPS: dict[str, int] = {
     "limitlist.by_symbol": 200,
 }
 
+# 服务端帽**高于**通用预检线（max_limit，默认 500）的门面：这些门面的合法请求
+# 会超过 500，需抬升预检线否则合法调用被客户端误拦。
+# macro.query/macro.spots 的期数上限按频度分级（日 2000 / 月 600 / 季 240 /
+# 年 120，见 script sys/macro/query.xs macro.spots_max）；取日频最大值作预检线，
+# 更细的按频度拒绝交给服务端（它知道该码的真实频率）。
+# 2026-12-31：$CCTD_SPOT 库内 1834 期，此前服务端硬顶 48 期、客户端又卡 500，
+# 两层叠加导致「平台页面能看 3–10 年、SDK 只能看 48 天」。
+_FACADE_LIMIT_RAISE: dict[str, int] = {
+    "macro.query": 2000,
+    "macro.spots": 2000,
+}
+
 
 class Client:
     def __init__(
@@ -1449,6 +1461,9 @@ class Client:
                                 "不支持传 0 表示不限条数）",
                                 code="params")
         if self.max_limit is not None:
+            # 门面级抬升线（服务端帽**高于**通用 500 的门面，见 _FACADE_LIMIT_RAISE）：
+            # 合法请求超 500 时不误拦，交给服务端按该码真实频率判上限。
+            _line = max(self.max_limit, _FACADE_LIMIT_RAISE.get(name, 0))
             # "n" 也是窗口根数参数（kline.bars / cbond.bars / cbond.kline_window 都用
             # n）——此前只认 limit/lim，导致 cbond.*(n=10**9) 完全绕过保险丝
             # （2026-11-24 审计实证）。三种命名一视同仁。
@@ -1457,7 +1472,7 @@ class Client:
                 # int 值判定，故放宽类型门不引入误伤。
                 if p["name"] in ("limit", "lim", "n") and p["type"] in ("int", "any"):
                     v = kwargs.get(p["name"], p.get("default"))
-                    if isinstance(v, int) and not isinstance(v, bool) and v > self.max_limit:
+                    if isinstance(v, int) and not isinstance(v, bool) and v > _line:
                         # 域级引导：kline/moneyflow 的通用熔断线（500）低于其服务端
                         # 域帽，且更长历史有区间分页入口——只劝「解锁更大请求」会
                         # 把用户推向单笔大页（2026-11-30 实锤的日更反模式）。
@@ -1471,7 +1486,7 @@ class Client:
                             domain = (f"；moneyflow 服务端单次上限 {MONEYFLOW_SERVER_CAP}，"
                                       "更长历史请用 cli.moneyflow.bars(begin=, end=)")
                         raise LimitError(
-                            f"{name}: {p['name']}={v} 超过单次请求上限 {self.max_limit}"
+                            f"{name}: {p['name']}={v} 超过单次请求上限 {_line}"
                             "（防止单次拉取过大；可在 Client(max_limit=...) 调整，设 None 关闭）"
                             f"{domain}",
                             code="limit")

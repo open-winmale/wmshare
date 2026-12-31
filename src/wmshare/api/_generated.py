@@ -3424,7 +3424,7 @@ class MacroNS(_Ns):
         """宏观时序
 
 :param code: 指标码或名称（$CPI / cpi 均可，服务端自动归一为 $CPI 形态）
-:param n: 期数（1–48，超出按边界取）
+:param n: 期数（上限按频度：日频 2000 / 月频 600 / 季频 240 / 年频 120；超限时 meta.truncated=true 并回 meta.cap）
 
 :returns: 统一信封 {ok, as_of, data, meta}；data={frequency, periods, latest, series}，data.series 为 DataFrame（sas 升序，含 sas/annual/sampling/value）
         """
@@ -3446,7 +3446,7 @@ class MacroNS(_Ns):
         """宏观原生点列
 
 :param code: 指标码或名称
-:param n: 期数（1–48）
+:param n: 期数（上限按频度：日 2000 / 月 600 / 季 240 / 年 120）
 
 :returns: ARR · 原生采样期点
         """

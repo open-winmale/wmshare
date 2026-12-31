@@ -17,6 +17,7 @@ import pytest
 from wmshare.api import COMPOSITE_METHODS, FRIENDLY_INDEX, FRIENDLY_NAMESPACES
 from wmshare.catalog import load
 from wmshare.client import Client
+from wmshare.errors import LimitError
 
 
 class FakeSession:
@@ -153,6 +154,46 @@ def test_index_and_macro_series_always_dataframe():
     env = c.workout.board()
     assert isinstance(env["data"]["deals"], pd.DataFrame)
     assert isinstance(env["data"]["quotes"], dict)
+
+
+def test_macro_query_truncated_distinguishes_cap_from_short_coverage():
+    """截断有两类，meta 必须区分（2026-12-31 期数上限分级配套）。
+
+    旧判据只有 periods<n：当 n 恰等于上限时 periods==n，「被上限截断」不可见
+    ——$CCTD_SPOT 请求 48 期拿 48 天（库内实有 1834 期）就是这么被藏住的。
+    服务端起回传 requested/cap 后，两类截断给不同 note。
+    """
+    rows = [{"sas": f"600519:2026:M0{i}", "annual": 2026, "sampling": f"M0{i}",
+             "value": 100.0 + i} for i in (1, 2, 3)]
+
+    # ① 请求超服务端上限 → 标注 cap 与真实上限
+    #    预检线（client._FACADE_LIMIT_RAISE）已抬到 2000，2500 会在客户端被拦；
+    #    这里用 1500（> 服务端 1000 cap、< 预检线 2000）验证服务端截断语义能穿过。
+    c = _client({"frequency": "day", "periods": 1000, "latest": rows[-1],
+                 "series": rows, "requested": 1500, "cap": 1000})
+    env = c.macro.query("$CCTD_SPOT", n=1500)
+    assert env["meta"].get("truncated") is True
+    assert env["meta"].get("cap") == 1000
+    assert "上限" in env["meta"].get("note", "")
+
+    # ①b 超预检线（>2000）仍被客户端拦：保险丝没被拆掉
+    c = _client({"frequency": "day", "periods": 2000, "latest": rows[-1],
+                 "series": rows, "requested": 9000, "cap": 2000})
+    with pytest.raises(LimitError):
+        c.macro.query("$CCTD_SPOT", n=9000)
+
+    # ② 请求未超上限但数据不足 → 标注覆盖期数
+    c = _client({"frequency": "month", "periods": 3, "latest": rows[-1],
+                 "series": rows, "requested": 24, "cap": 600})
+    env = c.macro.query("$CPI", n=24)
+    assert env["meta"].get("truncated") is True
+    assert "数据覆盖仅 3 期" in env["meta"].get("note", "")
+
+    # ③ 请求量与数据量都够 → 不标 truncated（旧实现此处恒为空，正例回归）
+    c = _client({"frequency": "month", "periods": 3, "latest": rows[-1],
+                 "series": rows, "requested": 3, "cap": 600})
+    env = c.macro.query("$CPI", n=3)
+    assert not env["meta"].get("truncated")
 
 
 def test_members_history_failure_envelope_data_empty_dict():

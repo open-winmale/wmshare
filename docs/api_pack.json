@@ -44565,7 +44565,7 @@
               "type": "integer",
               "required": false,
               "default": "6",
-              "desc": "期数（1–48）"
+              "desc": "期数（上限按频度：日频 2000 / 月频 600 / 季频 240 / 年频 120；超限时返回按上限截断并在 ``meta.truncated``/``meta.cap`` 标注）"
             }
           ],
           "intro": [
@@ -44664,7 +44664,7 @@
             "宏观序列拉取（sas 升序）",
             "宏观与资产价格对照底表"
           ],
-          "boundary": "信封 data.series（sas 升序）；n 1–48；code 自动归一（cpi→$CPI）；码表见指标目录。",
+          "boundary": "信封 data.series（sas 升序）；n 上限按频度（日 2000 / 月 600 / 季 240 / 年 120），超限时 meta.truncated=true 且 meta.cap 给出真实上限；code 自动归一（cpi→$CPI）；码表见指标目录。",
           "docs_visible": true,
           "example": "cli.macro.query(code=\"$CPI\", n=6)",
           "test": {
@@ -44962,7 +44962,7 @@
               "type": "integer",
               "required": false,
               "default": "4",
-              "desc": "期数（1–48）"
+              "desc": "期数（上限按频度：日 2000 / 月 600 / 季 240 / 年 120）"
             }
           ],
           "intro": [
@@ -44979,7 +44979,7 @@
             "采样节奏与缺口检查",
             "原生期次对齐"
           ],
-          "boundary": "原生期点列表（升序、1–48）；期点为 cursor 周期戳格式；数据序列用 query。",
+          "boundary": "原生期点列表（升序）；n 上限按频度（日 2000 / 月 600 / 季 240 / 年 120）；期点为 cursor 周期戳格式；数据序列用 query。",
           "docs_visible": true,
           "example": "cli.macro.spots(code=\"$GDP\", n=4)",
           "test": {

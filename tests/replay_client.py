@@ -2254,7 +2254,12 @@ class ReplayClient:
         return self._df_asc(out)
 
     def _macro_query(self, code: str, n: int = 6) -> dict[str, Any]:
-        """与 live MacroApi.query 同形：统一信封 + data.series 升序 DataFrame。"""
+        """与 live MacroApi.query 同形：统一信封 + data.series 升序 DataFrame。
+
+        2026-12-31：服务端起回传 requested/cap（期数上限按频度分级，日 2000 /
+        月 600 / 季 240 / 年 120），SDK 据此区分「被 cap 截断」与「数据不足」。
+        夹具必须同形，否则 offline 永远测不到 truncated 分支。
+        """
         raw_series = [
             {"sas": "600519:2026:M09", "annual": 2026, "sampling": "M09",
              "value": 100.9},
@@ -2267,7 +2272,9 @@ class ReplayClient:
         latest = raw_series[0] if raw_series else None
         from wmshare.client import to_output_frame
         data = {"frequency": "month", "periods": 3, "latest": latest,
-                "series": to_output_frame(series)}
+                "series": to_output_frame(series),
+                # 月频上限 600，与 sys/macro/query.xs macro.spots_max 对齐
+                "requested": n, "cap": 600}
         asof = str(series[-1].get("sas") or "") if series else ""
         return {"ok": True, "as_of": asof, "data": data, "meta": {}}
 

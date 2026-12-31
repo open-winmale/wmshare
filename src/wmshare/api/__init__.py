@@ -6370,7 +6370,8 @@ class MacroApi(_Api):
         结构与原生频率。
 
         :param code: 指标码或名称（``$CPI`` / ``cpi`` 均可，服务端归一）
-        :param n: 期数（1–48）
+        :param n: 期数（上限按频度：日频 2000 / 月频 600 / 季频 240 / 年频 120；
+            超限时返回按上限截断并在 ``meta.truncated``/``meta.cap`` 标注）
         """
         res = self._c.call("macro.query", code=code, n=n)
         if not isinstance(res, dict):
@@ -6389,17 +6390,25 @@ class MacroApi(_Api):
             asof = str(series_rows[-1].get("sas") or "")
         # 信封内行表恒为 DataFrame（空/异常序列也给空 DF）
         series = _out(series_rows)
-        # R1（2026-12-26）配套守卫：series 长度 = min(n, 数据覆盖期数)。服务端
+        # R1（2026-12-26）配套守卫：series 长度 = min(n, cap, 数据覆盖期数)。服务端
         # 修复前 listbs 曾吃引擎默认根数静默截到 10；现在无论哪层引入截断，
         # 覆盖不足就在 meta 显式标注（对齐 SKILL「不静默截断」承诺）。
+        # 2026-12-31 扩展：服务端回传 requested/cap（按频度分级），据此区分两类
+        # 截断——「数据只有这么多」vs「被请求上限截断」。原判据只有 periods<n，
+        # 当 n 恰等于旧硬顶 48 时 periods==n，$CCTD_SPOT 请求 48 期拿 48 天
+        # （库内实有 1834 期）完全不可见。
         periods = res.get("periods")
-        try:
-            truncated = isinstance(periods, int) and periods < int(n)
-        except (TypeError, ValueError):
-            truncated = False
-        meta_kw = ({"truncated": True,
-                    "note": f"数据覆盖仅 {periods} 期（请求 {n} 期）"}
-                   if truncated else {})
+        cap = res.get("cap")
+        _req = res.get("requested")
+        asked = _req if isinstance(_req, int) else (n if isinstance(n, int) else 0)
+        if isinstance(cap, int) and asked > cap:
+            meta_kw = {"truncated": True, "cap": cap,
+                       "note": f"请求 {asked} 期超过该频度上限 {cap} 期，已按上限返回"}
+        elif isinstance(periods, int) and asked and periods < asked:
+            meta_kw = {"truncated": True,
+                       "note": f"数据覆盖仅 {periods} 期（请求 {asked} 期）"}
+        else:
+            meta_kw = {}
         return finalize_surface("macro.query", _envelope(True, {
             "frequency": res.get("frequency"),
             "periods": periods,

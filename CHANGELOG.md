@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > MAJOR；弃用至少保留 1 个 MINOR，并在 `Deprecated` 段登记替代写法与移除版本。
 > 升级前请扫一眼 Removed / Changed / Deprecated 段。
 
+## [Unreleased]
+
+### Fixed
+
+- **`macro.query` / `macro.spots` 期数上限按频度放开：48 → 日 2000 / 月 600 / 季 240 / 年 120**（script `sys/macro/query.xs` 新增 `macro.spots_max`）：原实现 `if _n > 48 { _n = 48 }` 全局硬顶，日频码被压到 48 期。实测 `$CCTD_SPOT` 库内 **1834 期**（2018-08-13 起），而同一 store 在平台页面按 `macro_win_listbs` 可要 780/1300/2000 期（3y/5y/10y）——属「页面看得到、API 取不出」的口径割裂。listbs 成本实测近线性（0.93 EC/期：48→70 EC、780→802 EC、1834→1856 EC），放开无性能风险。
+- **`meta.truncated` 现在能区分两类截断**：原判据只有 `periods < n`，当 `n` 恰等于上限时 `periods == n`，「被上限截断」完全不可见——`$CCTD_SPOT` 请求 48 期拿 48 天就是这么被藏住的。服务端新增回传 `requested`/`cap`，SDK 据此分两路：超上限 → `meta.truncated=true` + `meta.cap`（"请求 N 期超过该频度上限 M 期"）；数据不足 → 原 note（"数据覆盖仅 K 期"）。
+- **客户端预检线按门面抬升**（`client._FACADE_LIMIT_RAISE`）：`max_limit` 默认 500 是跨门面通用保险丝，日频 2000 的合法请求会被它先行拦下。`macro.query`/`macro.spots` 登记 2000 作预检线，更细的按频度拒绝交给服务端（它知道该码真实频率）。保险丝本身未拆：超 2000 仍报 `LimitError`。
+- **合同同步**：`macro.query`/`macro.spots` 的 `boundary` 与 `n` 参数说明从「1–48」改为按频度上限并明示 `meta.cap`；`docs/API.md`/`llms-full.txt` 等生成物已重烤。
+
 ## [4.64.0] - 2026-12-31
 
 回购数据面质量清偿批：返回契约补全 + `lim` 参数收编（两处均为实测发现的缺陷修复）。

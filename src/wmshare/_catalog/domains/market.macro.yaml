@@ -57,12 +57,12 @@ functions:
       - "宏观指标时序（$CPI 等）"
       - "宏观序列拉取（sas 升序）"
       - "宏观与资产价格对照底表"
-    boundary: "信封 data.series（sas 升序）；n 1–48；code 自动归一（cpi→$CPI）；码表见指标目录。"
+    boundary: "信封 data.series（sas 升序）；n 上限按频度（日 2000 / 月 600 / 季 240 / 年 120），超限时 meta.truncated=true 且 meta.cap 给出真实上限；code 自动归一（cpi→$CPI）；码表见指标目录。"
     cn: 宏观时序
     layer: L0
     params:
       - {name: code, type: string, required: true, desc: 指标码或名称（$CPI / cpi 均可，服务端自动归一为 $CPI 形态）}
-      - {name: n, type: int, required: false, default: 6, desc: 期数（1–48，超出按边界取）}
+      - {name: n, type: int, required: false, default: 6, desc: 期数（上限按频度：日频 2000 / 月频 600 / 季频 240 / 年频 120；超限时 meta.truncated=true 并回 meta.cap）}
     returns:
       desc: '统一信封 {ok, as_of, data, meta}；data={frequency, periods, latest, series}，data.series 为 DataFrame（sas 升序，含 sas/annual/sampling/value）'
       shape:
@@ -112,12 +112,12 @@ functions:
       - "宏观原生采样期点（如 2026:M08）"
       - "采样节奏与缺口检查"
       - "原生期次对齐"
-    boundary: "原生期点列表（升序、1–48）；期点为 cursor 周期戳格式；数据序列用 query。"
+    boundary: "原生期点列表（升序）；n 上限按频度（日 2000 / 月 600 / 季 240 / 年 120）；期点为 cursor 周期戳格式；数据序列用 query。"
     cn: 宏观原生点列
     layer: L0
     params:
       - {name: code, type: string, required: true, desc: 指标码或名称}
-      - {name: n, type: int, required: false, default: 4, desc: 期数（1–48）}
+      - {name: n, type: int, required: false, default: 4, desc: 期数（上限按频度：日 2000 / 月 600 / 季 240 / 年 120）}
     returns: {desc: ARR · 原生采样期点}
     example: 'macro.spots("$GDP", 4)'
   - name: macro.sampling_of
