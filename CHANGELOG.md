@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.65.0] - 2026-12-31
+
+宏观时序期数上限按频度放开 + 截断语义补全（配套 script `dcf30ed8`）。
+
 ### Fixed
 
 - **`macro.query` / `macro.spots` 期数上限按频度放开：48 → 日 2000 / 月 600 / 季 240 / 年 120**（script `sys/macro/query.xs` 新增 `macro.spots_max`）：原实现 `if _n > 48 { _n = 48 }` 全局硬顶，日频码被压到 48 期。实测 `$CCTD_SPOT` 库内 **1834 期**（2018-08-13 起），而同一 store 在平台页面按 `macro_win_listbs` 可要 780/1300/2000 期（3y/5y/10y）——属「页面看得到、API 取不出」的口径割裂。listbs 成本实测近线性（0.93 EC/期：48→70 EC、780→802 EC、1834→1856 EC），放开无性能风险。
