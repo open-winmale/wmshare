@@ -14507,8 +14507,8 @@ A 股主力持仓六类（「主力数据」榜单 zlsj/list，raw 直读）。 
 | `notice.signal_has_insider_buy` | 窗口内是否有增持公告 | 指标 | L0 | `sym:string` · `window:string?` | bool | — | 例：`cli.call("notice.signal_has_insider_buy", sym='600519', window='6m')`
 | `notice.signal_has_equity_incentive` | 窗口内是否有股权激励公告 | 指标 | L0 | `sym:string` · `window:string?` | bool | — | 例：`cli.call("notice.signal_has_equity_incentive", sym='600519', window='1y')`
 | `notice.signal_evidence_rows` | 信号证据（原始公告行） | 原始数据 | L0 | `sym:string` · `type_regex:string` · `window:string?` · `lim:int?` | ARR · 公告行（键位同 notice.query_* 公告行合同） | — | 例：`cli.call("notice.signal_evidence_rows", sym='600519', type_regex='回购', window='1y', lim=10)`
-| `notice.signal_evidence_buyback` | 回购证据（规范化行） | 指标 | L0 | `sym:string` · `window:string?` | ARR · 规范化证据行 | — | 例：`cli.call("notice.signal_evidence_buyback", sym='600519', window='1y')`
-| `notice.signal_evidence_reduction` | 减持证据（规范化行） | 指标 | L0 | `sym:string` · `window:string?` | ARR · 规范化证据行 | — | 例：`cli.call("notice.signal_evidence_reduction", sym='600519', window='1y')`
+| `notice.signal_evidence_buyback` | 回购证据（规范化行） | 指标 | L0 | `sym:string` · `window:string?` · `lim:int?` — 返回条数上限（默认 3） | ARR · 规范化证据行（按公告日倒序） | — | 例：`cli.call("notice.signal_evidence_buyback", sym='600519', window='1y')`
+| `notice.signal_evidence_reduction` | 减持证据（规范化行） | 指标 | L0 | `sym:string` · `window:string?` · `lim:int?` — 返回条数上限（默认 3） | ARR · 规范化证据行（按公告日倒序） | — | 例：`cli.call("notice.signal_evidence_reduction", sym='600519', window='1y')`
 | `notice.signal_has` | 窗口内是否匹配类型正则 | 指标 | L1 | `sym:string` · `type_regex:string` · `window:string` · `anchor_date:string`（签名） | bool | — | 例：`cli.call("notice.signal_has", sym='600519', type_regex='减持', window='1m', anchor_date='')`
 | `notice.signal_has_category` | 窗口内是否有指定类别 | 指标 | L1 | `sym:string` · `category:string` · `window:string`（签名） | bool | — | 例：`cli.call("notice.signal_has_category", sym='600519', category='forecast', window='7d')`
 | `notice.signal_no_reduction` | 窗口内是否无减持 | 指标 | L1 | `sym:string` · `window:string`（签名） | bool | — | 例：`cli.call("notice.signal_no_reduction", sym='600519', window='1m')`

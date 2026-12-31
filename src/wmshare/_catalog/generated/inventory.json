@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "upstream_rev": "b208e335",
+ "upstream_rev": "98b9b382",
  "domains": {
   "bank": {
    "entry": "sys/bank/init.xs",
@@ -17489,6 +17489,10 @@
     {
      "name": "window",
      "type": "string"
+    },
+    {
+     "name": "lim",
+     "type": "int"
     }
    ]
   },
@@ -17559,6 +17563,10 @@
     {
      "name": "window",
      "type": "string"
+    },
+    {
+     "name": "lim",
+     "type": "int"
     }
    ]
   },

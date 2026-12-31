@@ -220,8 +220,27 @@ functions:
     params:
       - {name: sym, type: string, required: true}
       - {name: window, type: string, required: false}
-    returns: {desc: ARR · 规范化证据行}
+      - {name: lim, type: int, required: false, desc: 返回条数上限（默认 3）}
+    returns:
+      desc: ARR · 规范化证据行（按公告日倒序）
+      shape:
+        kind: array
+        cn: 回购证据列表
+        items:
+          kind: object
+          cn: 公告规范化行
+          fields:
+            - {name: date, type: string, cn: 公告日}
+            - {name: announce_date, type: string, cn: 公告日（同 date）}
+            - {name: code, type: string, cn: 证券代码}
+            - {name: name, type: string, cn: 证券简称}
+            - {name: type, type: string, cn: 公告类型}
+            - {name: title, type: string, cn: 标题}
+            - {name: url, type: string, cn: 网页链接, optional: true}
+            - {name: pdf_url, type: string, cn: PDF 链接, optional: true}
     example: 'notice.signal_evidence_buyback("600519", "1y")'
+    notes:
+      - lim 为本版新增（默认 3，向后兼容）；此前内部写死 3，3m 窗口内 5 条公告只回 3 条
   - name: notice.signal_evidence_reduction
     cn: 减持证据（规范化行）
     kind: computed
@@ -229,8 +248,27 @@ functions:
     params:
       - {name: sym, type: string, required: true}
       - {name: window, type: string, required: false}
-    returns: {desc: ARR · 规范化证据行}
+      - {name: lim, type: int, required: false, desc: 返回条数上限（默认 3）}
+    returns:
+      desc: ARR · 规范化证据行（按公告日倒序）
+      shape:
+        kind: array
+        cn: 减持证据列表
+        items:
+          kind: object
+          cn: 公告规范化行
+          fields:
+            - {name: date, type: string, cn: 公告日}
+            - {name: announce_date, type: string, cn: 公告日（同 date）}
+            - {name: code, type: string, cn: 证券代码}
+            - {name: name, type: string, cn: 证券简称}
+            - {name: type, type: string, cn: 公告类型}
+            - {name: title, type: string, cn: 标题}
+            - {name: url, type: string, cn: 网页链接, optional: true}
+            - {name: pdf_url, type: string, cn: PDF 链接, optional: true}
     example: 'notice.signal_evidence_reduction("600519", "1y")'
+    notes:
+      - lim 为本版新增（默认 3，向后兼容）；与 signal_evidence_buyback 同批修复
   # ---- L1：通用信号与检索辅助 ----
   - {name: notice.signal_has, cn: 窗口内是否匹配类型正则, kind: computed, layer: L1}
   - {name: notice.signal_has_category, cn: 窗口内是否有指定类别, kind: computed, layer: L1}

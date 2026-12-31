@@ -3949,24 +3949,32 @@ class NoticeNS(_Ns):
             kw["lim"] = lim
         return _out(self._client.call("notice.signal_evidence_rows", **kw, _raw=_raw), _raw, surface="notice.signal_evidence_rows")
 
-    def signal_evidence_buyback(self, sym: str, window: str | None = None, _raw: bool = False) -> Any:
+    def signal_evidence_buyback(self, sym: str, window: str | None = None, lim: int | None = None, _raw: bool = False) -> Any:
         """回购证据（规范化行）
 
-:returns: ARR · 规范化证据行
+:param lim: 返回条数上限（默认 3）
+
+:returns: ARR · 规范化证据行（按公告日倒序）
         """
         kw: dict[str, Any] = {"sym": sym}
         if window is not None:
             kw["window"] = window
+        if lim is not None:
+            kw["lim"] = lim
         return _out(self._client.call("notice.signal_evidence_buyback", **kw, _raw=_raw), _raw, surface="notice.signal_evidence_buyback")
 
-    def signal_evidence_reduction(self, sym: str, window: str | None = None, _raw: bool = False) -> Any:
+    def signal_evidence_reduction(self, sym: str, window: str | None = None, lim: int | None = None, _raw: bool = False) -> Any:
         """减持证据（规范化行）
 
-:returns: ARR · 规范化证据行
+:param lim: 返回条数上限（默认 3）
+
+:returns: ARR · 规范化证据行（按公告日倒序）
         """
         kw: dict[str, Any] = {"sym": sym}
         if window is not None:
             kw["window"] = window
+        if lim is not None:
+            kw["lim"] = lim
         return _out(self._client.call("notice.signal_evidence_reduction", **kw, _raw=_raw), _raw, surface="notice.signal_evidence_reduction")
 
     def signal_has(self, sym: str | None = None, type_regex: str | None = None, window: str | None = None, anchor_date: str | None = None, _raw: bool = False) -> Any:
