@@ -26,7 +26,7 @@ def test_metrics_json_schema_and_fields_unchanged():
     assert doc["schema_version"] == 2
     # 2752→2983：上游 metric-memo-catalog 2026-11-19 刷新（9→11 月新码全量带入，含 $BUYBACK_AMT_* 6 码）
     # 2990→3029：4.34.0 电价14省/CCTD/PFSC 28 码 + 并发批 11 码（2026-12-11 refresh）
-    assert doc["count"] == len(doc["metrics"]) == 3072  # 3072：12-29 批4 段二 EV 股权桥 +6；3066：12-28 收割器点目录排除修复后重烤
+    assert doc["count"] == len(doc["metrics"]) == 3109  # 3072：12-29 批4 段二 EV 股权桥 +6；3066：12-28 收割器点目录排除修复后重烤
     allowed = {"code", "cn", "markets", "gated"}
     for row in doc["metrics"]:
         assert set(row) <= allowed, f"{row['code']} 出现了 metrics.json 之外的字段"

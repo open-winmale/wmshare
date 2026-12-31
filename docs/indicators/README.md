@@ -1,6 +1,6 @@
 # 指标码单页索引
 
-共 **3072** 个预置指标码（按数据类型分组、逐码一页；由 `tools/gen_indicators.py` 生成，禁止手改）。
+共 **3109** 个预置指标码（按数据类型分组、逐码一页；由 `tools/gen_indicators.py` 生成，禁止手改）。
 
 全量表格见 [INDICATORS.md](../INDICATORS.md)；接口合同见 [API.md](../API.md)。
 
@@ -194,7 +194,7 @@
 - [`$x_tr_g3`](x_tr_g3.md) — 近3年营收几何增速(CONFT%)
 - [`$x_tr_g3_d`](x_tr_g3_d.md) — 近3年营收几何增速(%)
 
-## 股票指标码（2006）
+## 股票指标码（2041）
 
 - [`$ACC`](ACC.md) — 预收/合同负债及合同资产
 - [`$ACCOUNT_FIRM`](ACCOUNT_FIRM.md) — 审计机构
@@ -542,6 +542,24 @@
 - [`$DCF2_TARGET`](DCF2_TARGET.md) — 折现目标
 - [`$DCF2_TARGET_CN`](DCF2_TARGET_CN.md) — 折现目标
 - [`$DCF2_YEARS`](DCF2_YEARS.md) — 第一段年数(D)
+- [`$DEPOSIT_RATE`](DEPOSIT_RATE.md) — 总存款付息率
+- [`$DEPOSIT_RATE_CORP`](DEPOSIT_RATE_CORP.md) — 公司存款付息率
+- [`$DEPOSIT_RATE_CORP_DEMAND`](DEPOSIT_RATE_CORP_DEMAND.md) — 公司活期存款付息率
+- [`$DEPOSIT_RATE_CORP_DEMAND_LAST`](DEPOSIT_RATE_CORP_DEMAND_LAST.md) — 最新公司活期存款付息率
+- [`$DEPOSIT_RATE_CORP_LAST`](DEPOSIT_RATE_CORP_LAST.md) — 最新公司存款付息率
+- [`$DEPOSIT_RATE_CORP_TIME`](DEPOSIT_RATE_CORP_TIME.md) — 公司定期存款付息率
+- [`$DEPOSIT_RATE_CORP_TIME_LAST`](DEPOSIT_RATE_CORP_TIME_LAST.md) — 最新公司定期存款付息率
+- [`$DEPOSIT_RATE_DEMAND`](DEPOSIT_RATE_DEMAND.md) — 活期存款付息率
+- [`$DEPOSIT_RATE_DEMAND_LAST`](DEPOSIT_RATE_DEMAND_LAST.md) — 最新活期存款付息率
+- [`$DEPOSIT_RATE_LAST`](DEPOSIT_RATE_LAST.md) — 最新总存款付息率
+- [`$DEPOSIT_RATE_RETAIL`](DEPOSIT_RATE_RETAIL.md) — 零售存款付息率
+- [`$DEPOSIT_RATE_RETAIL_DEMAND`](DEPOSIT_RATE_RETAIL_DEMAND.md) — 零售活期存款付息率
+- [`$DEPOSIT_RATE_RETAIL_DEMAND_LAST`](DEPOSIT_RATE_RETAIL_DEMAND_LAST.md) — 最新零售活期存款付息率
+- [`$DEPOSIT_RATE_RETAIL_LAST`](DEPOSIT_RATE_RETAIL_LAST.md) — 最新零售存款付息率
+- [`$DEPOSIT_RATE_RETAIL_TIME`](DEPOSIT_RATE_RETAIL_TIME.md) — 零售定期存款付息率
+- [`$DEPOSIT_RATE_RETAIL_TIME_LAST`](DEPOSIT_RATE_RETAIL_TIME_LAST.md) — 最新零售定期存款付息率
+- [`$DEPOSIT_RATE_TIME`](DEPOSIT_RATE_TIME.md) — 定期存款付息率
+- [`$DEPOSIT_RATE_TIME_LAST`](DEPOSIT_RATE_TIME_LAST.md) — 最新定期存款付息率
 - [`$DER`](DER.md) — 产权比率
 - [`$DER_LAST`](DER_LAST.md) — 最新产权比率
 - [`$DILUTED_SHARES`](DILUTED_SHARES.md) — 摊薄加权平均股数(净利/稀释EPS反推)
@@ -610,6 +628,8 @@
 - [`$EBITDA_TTM`](EBITDA_TTM.md) — 息税折旧摊销前净利润TTM(亿)
 - [`$EBITDA_TTM_LAST`](EBITDA_TTM_LAST.md) — 最新EBITDA TTM
 - [`$EBIT_TTM`](EBIT_TTM.md) — 息税前净利润TTM(亿)
+- [`$EIA_BRENT`](EIA_BRENT.md) — Brent现货价(美元/桶)
+- [`$EIA_WTI`](EIA_WTI.md) — WTI现货价(美元/桶)
 - [`$EM2016`](EM2016.md) — 行业
 - [`$EM2016_EAST`](EM2016_EAST.md) — 行业分类三级(原文)
 - [`$EM2016_TAGS`](EM2016_TAGS.md) — 行业标签数组(各级)
@@ -883,6 +903,8 @@
 - [`$IBD`](IBD.md) — 有息负债(亿)
 - [`$IBD_RATE`](IBD_RATE.md) — 有息负债率(%)
 - [`$IBD_RATE_LAST`](IBD_RATE_LAST.md) — 有息负债率(%)
+- [`$IB_LIAB_RATE`](IB_LIAB_RATE.md) — 计息负债付息率
+- [`$IB_LIAB_RATE_LAST`](IB_LIAB_RATE_LAST.md) — 最新计息负债付息率
 - [`$ICR`](ICR.md) — 利息保障倍数
 - [`$ICR_LAST`](ICR_LAST.md) — 最新利息保障倍数
 - [`$IGDL`](IGDL.md) — 清算扣除资产(亿)
@@ -918,6 +940,8 @@
 - [`$INS_PREMIUM_TOTAL`](INS_PREMIUM_TOTAL.md) — 原保险保费收入(元)
 - [`$INS_PREMIUM_YOY`](INS_PREMIUM_YOY.md) — 原保险保费-同比
 - [`$INS_PROPERTY`](INS_PROPERTY.md) — 财产险保费(元)
+- [`$INTERBANK_LIAB_RATE`](INTERBANK_LIAB_RATE.md) — 同业负债付息率
+- [`$INTERBANK_LIAB_RATE_LAST`](INTERBANK_LIAB_RATE_LAST.md) — 最新同业负债付息率
 - [`$IOFA`](IOFA.md) — 同业及其他金融机构存放款项净增加额
 - [`$IO_DAYS`](IO_DAYS.md) — 存货周转天数(D)
 - [`$IO_DAYS_TTM`](IO_DAYS_TTM.md) — TTM存货周转天数(D)
@@ -1770,6 +1794,7 @@
 - [`$ROC_LAST`](ROC_LAST.md) — 最新资本收益率(%)
 - [`$ROC_TTM`](ROC_TTM.md) — 资本收益率(TTM)(%)
 - [`$ROC_TTM_LAST`](ROC_TTM_LAST.md) — 最新资本收益率(TTM)(%)
+- [`$ROE`](ROE.md) — \"净资产收益率\")"
 - [`$ROE_10Y_AVG`](ROE_10Y_AVG.md) — 近10年ROE(TTM)均值
 - [`$ROE_10Y_AVG_LAST`](ROE_10Y_AVG_LAST.md) — 近10年ROE(TTM)均值
 - [`$ROE_10Y_MIN`](ROE_10Y_MIN.md) — 近10年ROE(TTM)最低
@@ -1852,9 +1877,17 @@
 - [`$RSI_14_LAST`](RSI_14_LAST.md) — RSI(14日)-最新
 - [`$RSV_9`](RSV_9.md) — 9日RSV(KDJ基础)
 - [`$RSV_9_LAST`](RSV_9_LAST.md) — 9日RSV-最新
+- [`$RWA`](RWA.md) — 风险加权资产
+- [`$RWA_GROWTH`](RWA_GROWTH.md) — 风险加权资产同比增速
+- [`$RWA_GROWTH_LAST`](RWA_GROWTH_LAST.md) — 最新风险加权资产同比增速
+- [`$RWA_LAST`](RWA_LAST.md) — 最新风险加权资产
+- [`$RWA_TO_ASSETS`](RWA_TO_ASSETS.md) — 风险加权资产/总资产
+- [`$RWA_TO_ASSETS_LAST`](RWA_TO_ASSETS_LAST.md) — 最新风险加权资产/总资产
 - [`$SALARY_EMP_AVG`](SALARY_EMP_AVG.md) — 人均薪酬(万)
 - [`$SALARY_TOTAL`](SALARY_TOTAL.md) — 薪酬总额(亿)
 - [`$SAMPLING_DAY`](SAMPLING_DAY.md) — 采样点
+- [`$SANXIA_LEVEL`](SANXIA_LEVEL.md) — 三峡坝上水位(米)
+- [`$SANXIA_OUTFLOW`](SANXIA_OUTFLOW.md) — 三峡出库流量(立方米/秒)
 - [`$SAS`](SAS.md) — 当前财报采样点
 - [`$SAS_LAST`](SAS_LAST.md) — 最新财报披露季
 - [`$SC_PX_AGENCY`](SC_PX_AGENCY.md) — 四川电网代购价(元/MWh)
@@ -2088,6 +2121,8 @@
 - [`$TT_B2`](TT_B2.md) — 总资产周转率(B2)
 - [`$TURNOVER_RATE`](TURNOVER_RATE.md) — 换手率
 - [`$TURNOVER_RATE_LAST`](TURNOVER_RATE_LAST.md) — 换手率-最新
+- [`$T_MB_X`](T_MB_X.md) — batch test
+- [`$T_MPAIR_X`](T_MPAIR_X.md) — pair test
 - [`$T_NW_COST_RATE`](T_NW_COST_RATE.md) — NOWHATIF test cost rate
 - [`$T_NW_PROFIT`](T_NW_PROFIT.md) — NOWHATIF test profit
 - [`$T_NW_REV`](T_NW_REV.md) — NOWHATIF test revenue
@@ -3050,7 +3085,7 @@
 - [`$FUT_VOLUME_MONTH`](FUT_VOLUME_MONTH.md) — 期货月成交量(手)
 - [`$FUT_VOLUME_WEEK`](FUT_VOLUME_WEEK.md) — 期货周成交量(手)
 
-## 可转债（44）
+## 可转债（46）
 
 - [`$BOND_BOND_COMBINE_CODE`](BOND_BOND_COMBINE_CODE.md) — 债券组合代码
 - [`$BOND_BOND_EXPIRE`](BOND_BOND_EXPIRE.md) — 债券到期日
@@ -3061,6 +3096,8 @@
 - [`$BOND_FUNDS_TOTAL`](BOND_FUNDS_TOTAL.md) — 总发行规模(亿)
 - [`$BOND_INITIAL_TRANSFER_PRICE`](BOND_INITIAL_TRANSFER_PRICE.md) — 转股价格(元)
 - [`$BOND_INITIAL_TRANSFER_RATIO`](BOND_INITIAL_TRANSFER_RATIO.md) — 转股比例(%)
+- [`$BOND_ISSUANCE_RATE`](BOND_ISSUANCE_RATE.md) — 发行债券付息率
+- [`$BOND_ISSUANCE_RATE_LAST`](BOND_ISSUANCE_RATE_LAST.md) — 最新发行债券付息率
 - [`$BOND_ISSUE_COUPON_IR`](BOND_ISSUE_COUPON_IR.md) — 票面利率(%)
 - [`$BOND_ISSUE_PRICE`](BOND_ISSUE_PRICE.md) — 发行价格(元)
 - [`$BOND_ISSUE_SCALE`](BOND_ISSUE_SCALE.md) — 发行规模(亿)

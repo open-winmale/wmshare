@@ -1,21 +1,21 @@
 {
   "schema_version": 1,
-  "upstream_rev": "83ba4502",
+  "upstream_rev": "10158bfb",
   "taxonomy_version": "2026-11-24",
   "stats": {
-    "count": 3072,
-    "other": 0.006836,
+    "count": 3109,
+    "other": 0.007398,
     "caliber_unknown": 0.0,
-    "unit_unknown": 0.01888,
+    "unit_unknown": 0.019299,
     "dead": 20,
     "scopes": {
-      "cbond": 24,
+      "cbond": 26,
       "futures": 27,
       "index": 125,
       "industry": 526,
-      "macro": 437,
+      "macro": 441,
       "screener": 86,
-      "stock": 1847
+      "stock": 1878
     },
     "topics": {
       "cashflow": 78,
@@ -24,27 +24,27 @@
       "efficiency": 107,
       "estimates": 26,
       "growth": 251,
-      "macro": 437,
-      "other": 21,
+      "macro": 441,
+      "other": 23,
       "ownership": 144,
       "profile": 169,
-      "profitability": 199,
+      "profitability": 200,
       "quote": 498,
       "scale": 262,
       "screener": 86,
       "solvency": 74,
-      "statements": 430,
-      "terms": 24,
+      "statements": 458,
+      "terms": 26,
       "valuation": 129
     },
     "periods": {
       "annual": 1,
-      "daily": 86,
-      "latest_report": 1052,
+      "daily": 90,
+      "latest_report": 1081,
       "monthly": 436,
       "multi_year": 458,
       "quarterly": 2,
-      "snapshot": 728,
+      "snapshot": 732,
       "ttm": 309
     },
     "windows": {
@@ -53,7 +53,7 @@
       "3q": 64,
       "3y": 200,
       "5y": 132,
-      "none": 2522,
+      "none": 2559,
       "ytd": 14
     },
     "unit_kinds": {
@@ -61,16 +61,17 @@
       "count": 29,
       "days": 70,
       "index_point": 166,
-      "money": 841,
+      "macro": 2,
+      "money": 847,
       "multiple": 111,
       "per_share": 51,
       "percentile": 55,
       "price": 160,
-      "ratio": 1095,
+      "ratio": 1117,
       "shares": 28,
-      "text": 285,
-      "unknown": 58,
-      "usd_amount": 6
+      "text": 288,
+      "unknown": 60,
+      "usd_amount": 8
     }
   },
   "metrics": [
@@ -1306,6 +1307,26 @@
     },
     {
       "code": "$BOND_INITIAL_TRANSFER_RATIO",
+      "scope": "cbond",
+      "topic": "terms",
+      "period": "snapshot",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$BOND_ISSUANCE_RATE",
+      "scope": "cbond",
+      "topic": "terms",
+      "period": "snapshot",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$BOND_ISSUANCE_RATE_LAST",
       "scope": "cbond",
       "topic": "terms",
       "period": "snapshot",
@@ -7752,6 +7773,186 @@
       "status": "active"
     },
     {
+      "code": "$DEPOSIT_RATE",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$DEPOSIT_RATE_CORP",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$DEPOSIT_RATE_CORP_DEMAND",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$DEPOSIT_RATE_CORP_DEMAND_LAST",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$DEPOSIT_RATE_CORP_LAST",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$DEPOSIT_RATE_CORP_TIME",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "text",
+      "status": "active"
+    },
+    {
+      "code": "$DEPOSIT_RATE_CORP_TIME_LAST",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$DEPOSIT_RATE_DEMAND",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$DEPOSIT_RATE_DEMAND_LAST",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$DEPOSIT_RATE_LAST",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$DEPOSIT_RATE_RETAIL",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$DEPOSIT_RATE_RETAIL_DEMAND",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$DEPOSIT_RATE_RETAIL_DEMAND_LAST",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$DEPOSIT_RATE_RETAIL_LAST",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$DEPOSIT_RATE_RETAIL_TIME",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "text",
+      "status": "active"
+    },
+    {
+      "code": "$DEPOSIT_RATE_RETAIL_TIME_LAST",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$DEPOSIT_RATE_TIME",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "text",
+      "status": "active"
+    },
+    {
+      "code": "$DEPOSIT_RATE_TIME_LAST",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
       "code": "$DER",
       "scope": "stock",
       "topic": "solvency",
@@ -8534,6 +8735,26 @@
         "before_tax"
       ],
       "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$EIA_BRENT",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "daily",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "usd_amount",
+      "status": "active"
+    },
+    {
+      "code": "$EIA_WTI",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "daily",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "usd_amount",
       "status": "active"
     },
     {
@@ -12049,6 +12270,26 @@
       "code": "$IBD_RATE_LAST",
       "scope": "stock",
       "topic": "solvency",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$IB_LIAB_RATE",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$IB_LIAB_RATE_LAST",
+      "scope": "stock",
+      "topic": "statements",
       "period": "latest_report",
       "window": "none",
       "caliber": [],
@@ -17671,6 +17912,26 @@
       "window": "none",
       "caliber": [],
       "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$INTERBANK_LIAB_RATE",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$INTERBANK_LIAB_RATE_LAST",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
       "status": "active"
     },
     {
@@ -27276,6 +27537,16 @@
       "status": "active"
     },
     {
+      "code": "$ROE",
+      "scope": "stock",
+      "topic": "profitability",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
       "code": "$ROE_10Y_AVG",
       "scope": "stock",
       "topic": "profitability",
@@ -28136,6 +28407,80 @@
       "status": "active"
     },
     {
+      "code": "$RWA",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [
+        "weighted"
+      ],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$RWA_GROWTH",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [
+        "weighted"
+      ],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$RWA_GROWTH_LAST",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [
+        "weighted"
+      ],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$RWA_LAST",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [
+        "weighted"
+      ],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$RWA_TO_ASSETS",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [
+        "total",
+        "weighted"
+      ],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
+      "code": "$RWA_TO_ASSETS_LAST",
+      "scope": "stock",
+      "topic": "statements",
+      "period": "latest_report",
+      "window": "none",
+      "caliber": [
+        "total",
+        "weighted"
+      ],
+      "unit_kind": "money",
+      "status": "active"
+    },
+    {
       "code": "$SALARY_EMP_AVG",
       "scope": "stock",
       "topic": "statements",
@@ -28163,6 +28508,26 @@
       "window": "none",
       "caliber": [],
       "unit_kind": "unknown",
+      "status": "active"
+    },
+    {
+      "code": "$SANXIA_LEVEL",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "daily",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "macro",
+      "status": "active"
+    },
+    {
+      "code": "$SANXIA_OUTFLOW",
+      "scope": "macro",
+      "topic": "macro",
+      "period": "daily",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "macro",
       "status": "active"
     },
     {
@@ -30587,6 +30952,26 @@
       "window": "none",
       "caliber": [],
       "unit_kind": "ratio",
+      "status": "active"
+    },
+    {
+      "code": "$T_MB_X",
+      "scope": "stock",
+      "topic": "other",
+      "period": "snapshot",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "unknown",
+      "status": "active"
+    },
+    {
+      "code": "$T_MPAIR_X",
+      "scope": "stock",
+      "topic": "other",
+      "period": "snapshot",
+      "window": "none",
+      "caliber": [],
+      "unit_kind": "unknown",
       "status": "active"
     },
     {

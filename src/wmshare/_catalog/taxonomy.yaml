@@ -85,6 +85,7 @@ unit_kinds:
   index_point: 指数点
   usd_amount: 金额（美元）
   count: 计数
+  macro: 宏观物量（单位随源：米、立方米每秒、万吨等）
   text: 文本
   bool: 布尔
   unknown: 未知
@@ -199,6 +200,12 @@ code_overrides:
   "$CURRENCY_RESERVE_FOREX": {period: monthly, unit_kind: usd_amount}
   "$CURRENCY_RESERVE_GOLD": {period: monthly, unit_kind: usd_amount}
   "$LD": {caliber: []}
+  # 2026-12-31 暴露批：三峡时频源（码=日频快照，水位/流量=宏观物量桶）、EIA 日频现货美元价；
+  # 启发式误判 monthly + 水位误入 index_point。
+  "$SANXIA_LEVEL": {period: daily, unit_kind: macro}
+  "$SANXIA_OUTFLOW": {period: daily, unit_kind: macro}
+  "$EIA_WTI": {period: daily, unit_kind: usd_amount}
+  "$EIA_BRENT": {period: daily, unit_kind: usd_amount}
 
 # unit_kind=unknown 的白名单：每一个残余未知都必须在此显式登记原因，
 # 新增 unknown 而不登记会被 validate_metric_taxonomy 拦下（防静默漂移）。
@@ -263,6 +270,8 @@ unit_unknown_allowlist:
   "$holdings13f_holders": "13F 按股票找人，非标量"
   "$holdings13f_roster": "13F 名单，非标量"
   "$holdings13f_track": "13F 持仓轨迹，非标量"
+  "$T_MB_X": "内核测试/memo 族码（12-31 NAS 快进 catchup 带入，无 cn），非标量"
+  "$T_MPAIR_X": "内核测试/memo 族码（12-31 NAS 快进 catchup 带入，无 cn），非标量"
 
 quality:
   # 不能组合（扁平）与未知口径的比例上限。先测量再收紧。

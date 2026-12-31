@@ -2,9 +2,9 @@
 
 # 指标库导航（按数据类型分类）
 
-> 服务端已把 **3072** 个指标码算好直出：历史分位、多窗口均值/最低/趋势、行业均值与行业内分位、指数加权、期货主力连续、宏观时序……**取数前先在本页或 `cat.search` 找码——目录里有的码不要自己算**（eval 按标的数逐票计费 EC）。单位铁律：比率/涨跌幅/分位一律小数（0.0396 = 3.96%），金额=元、量=股。精选 94 码带口径与量级守护（违例抛 `DataError`）；其余码不做换算与守护，口径以返回值/cn 注释为准。分类为启发式，最终以 `cat.search` 为准。
+> 服务端已把 **3109** 个指标码算好直出：历史分位、多窗口均值/最低/趋势、行业均值与行业内分位、指数加权、期货主力连续、宏观时序……**取数前先在本页或 `cat.search` 找码——目录里有的码不要自己算**（eval 按标的数逐票计费 EC）。单位铁律：比率/涨跌幅/分位一律小数（0.0396 = 3.96%），金额=元、量=股。精选 94 码带口径与量级守护（违例抛 `DataError`）；其余码不做换算与守护，口径以返回值/cn 注释为准。分类为启发式，最终以 `cat.search` 为准。
 
-全库：41 个数据域 · 286 个核心接口 · 494 个底层函数 · **3072 个指标码**（精选 94 · 死码 20）。
+全库：41 个数据域 · 286 个核心接口 · 494 个底层函数 · **3109 个指标码**（精选 94 · 死码 20）。
 
 ## 目录
 
@@ -27,12 +27,12 @@
 |---|---|---|---|---|
 | 概览与检索（本节） | `wmshare.load()` + `cat.*`（见下） | — | — |
 | 股票行情与筛选 | `cli.kline` / `cli.screener` / `cli.moneyflow` / `cli.margin` | `$MF_*` `$VOL_*` `$MA_*` `$CHG_*` `$AMPLITUDE_*` `$c_*` `$x_*` + market_quote 组 | [187](#3-股票行情与筛选) |
-| 股票指标码 | `cli.indicator` / `cli.valuation` / `cli.dividend` | `$PCT_*` + 其余主题组 + 10 组精选 | [2006](#4-股票指标码) |
+| 股票指标码 | `cli.indicator` / `cli.valuation` / `cli.dividend` | `$PCT_*` + 其余主题组 + 10 组精选 | [2041](#4-股票指标码) |
 | 行业数据 | `cli.stocks.industries` / `cli.stocks.industry_members` | `$ID_*` `$CUR_IND_*` | [526](#5-行业数据) |
 | 指数及 ETF | `cli.index`；ETF 日 K 走 `cli.kline.bars` | `$INDEX_*` `$IDW_*` | [125](#6-指数及-etf) |
 | 宏观数据 | `cli.macro` | `$CPI_*` `$GDP_*` `$M1_*` `$M2_*` `$PPI_*` `$PMI_*` `$ELEC_*` `$POPULATION_*` `$HOUSE_*` `$CPCA_*` `$CR_*` | [157](#7-宏观数据) |
 | 期货 | `cli.indicator.get` + `fut_symbol` | `$FUT_*` | [27](#8-期货) |
-| 可转债 | `cli.cbond` | `$BOND_*` | [44](#9-可转债) |
+| 可转债 | `cli.cbond` | `$BOND_*` | [46](#9-可转债) |
 | 财务与预测（指路） | `cli.statement` / `cli.segments` / `cli.estimates` | 码在股票指标码章主题组 | — |
 | 披露与治理（指路） | `cli.notice` / `cli.dividend` / `cli.equity` / `cli.filings` / `cli.workout` | 码在股票指标码章主题组（如 `$BONUS_*`） | — |
 | 港股与美股（视图） | `cli.intl` | markets 限制码 | [65](#10-港股与美股市场限制视图) |
@@ -60,7 +60,7 @@ python3 -c "import wmshare; print(wmshare.load().search('股息'))"
 
 | 片段 | 含义 | 码数 |
 |---|---|---|
-| `_LAST` | 最新截面值（不带 = 随最新财报期取值） | 658 |
+| `_LAST` | 最新截面值（不带 = 随最新财报期取值） | 673 |
 | `_3Y` / `_5Y` / `_10Y` / `_3Q` | 回看窗口（年 / 季） | 526 |
 | `_TTM` | 滚动十二个月口径 | 205 |
 | `_YOY` | 同比 | 165 |
@@ -77,7 +77,7 @@ python3 -c "import wmshare; print(wmshare.load().search('股息'))"
 | `$IDW_*` | 指数加权口径（等权 / 市值加权） | 54 | `$IDW_BONUS_RATE_HM` |
 | `$FUT_*` | 期货主力连续（fut_symbol 指定合约） | 27 | `$FUT_CLOSE` |
 | `$MF_*` | 个股资金流（超大/大/中/小单） | 37 | `$MF_ELG_NET` |
-| `$BOND_*` | 可转债工具属性（条款/发行/转股） | 44 | `$BOND_ISSUE_COUPON_IR` |
+| `$BOND_*` | 可转债工具属性（条款/发行/转股） | 46 | `$BOND_ISSUE_COUPON_IR` |
 | `$c_*` / `$x_*` | 筛选器条件与展示码 | 0 | `$c_accel` |
 
 ## 3. 股票行情与筛选
@@ -522,7 +522,7 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | `$PCT_PS_TTM_3Y` | 市销率(TTM) 3年分位 | — |
 | `$PCT_PS_TTM_3Y_LAST` | 市销率(TTM) 3年分位 | — |
 
-#### 其余通用码（1972 码，按主题前缀）
+#### 其余通用码（2007 码，按主题前缀）
 
 ##### `$*`（2 码）
 
@@ -1292,6 +1292,29 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | `$DCF2_TARGET_CN` | 折现目标 | — |
 | `$DCF2_YEARS` | 第一段年数(D) | — |
 
+##### `$DEPOSIT*`（18 码）
+
+| 指标代码 | 中文 | 市场 |
+|---|---|---|
+| `$DEPOSIT_RATE` | 总存款付息率 | cn |
+| `$DEPOSIT_RATE_CORP` | 公司存款付息率 | cn |
+| `$DEPOSIT_RATE_CORP_DEMAND` | 公司活期存款付息率 | cn |
+| `$DEPOSIT_RATE_CORP_DEMAND_LAST` | 最新公司活期存款付息率 | cn |
+| `$DEPOSIT_RATE_CORP_LAST` | 最新公司存款付息率 | cn |
+| `$DEPOSIT_RATE_CORP_TIME` | 公司定期存款付息率 | cn |
+| `$DEPOSIT_RATE_CORP_TIME_LAST` | 最新公司定期存款付息率 | cn |
+| `$DEPOSIT_RATE_DEMAND` | 活期存款付息率 | cn |
+| `$DEPOSIT_RATE_DEMAND_LAST` | 最新活期存款付息率 | cn |
+| `$DEPOSIT_RATE_LAST` | 最新总存款付息率 | cn |
+| `$DEPOSIT_RATE_RETAIL` | 零售存款付息率 | cn |
+| `$DEPOSIT_RATE_RETAIL_DEMAND` | 零售活期存款付息率 | cn |
+| `$DEPOSIT_RATE_RETAIL_DEMAND_LAST` | 最新零售活期存款付息率 | cn |
+| `$DEPOSIT_RATE_RETAIL_LAST` | 最新零售存款付息率 | cn |
+| `$DEPOSIT_RATE_RETAIL_TIME` | 零售定期存款付息率 | cn |
+| `$DEPOSIT_RATE_RETAIL_TIME_LAST` | 最新零售定期存款付息率 | cn |
+| `$DEPOSIT_RATE_TIME` | 定期存款付息率 | cn |
+| `$DEPOSIT_RATE_TIME_LAST` | 最新定期存款付息率 | cn |
+
 ##### `$DER*`（2 码）
 
 | 指标代码 | 中文 | 市场 |
@@ -1404,6 +1427,13 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 |---|---|---|
 | `$EBITDA_TTM` | 息税折旧摊销前净利润TTM(亿) | — |
 | `$EBITDA_TTM_LAST` | 最新EBITDA TTM | — |
+
+##### `$EIA*`（2 码）
+
+| 指标代码 | 中文 | 市场 |
+|---|---|---|
+| `$EIA_BRENT` | Brent现货价(美元/桶) | cn |
+| `$EIA_WTI` | WTI现货价(美元/桶) | cn |
 
 ##### `$EM2016*`（3 码）
 
@@ -1910,6 +1940,13 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | `$HROE_PARENT_B2` | 归母ROE(归母口径,B2,%) | — |
 | `$HROE_PARENT_WAVG_B2` | 归母ROE(归母口径,加权/多点近似,B2,%) | — |
 
+##### `$IB*`（2 码）
+
+| 指标代码 | 中文 | 市场 |
+|---|---|---|
+| `$IB_LIAB_RATE` | 计息负债付息率 | cn |
+| `$IB_LIAB_RATE_LAST` | 最新计息负债付息率 | cn |
+
 ##### `$IBD*`（3 码）
 
 | 指标代码 | 中文 | 市场 |
@@ -2007,6 +2044,13 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 |---|---|---|
 | `$INSURANCE_HOLD_RATIO` | 保险持仓占流通股本比例 | — |
 | `$INSURANCE_HOLD_RATIO_LAST` | 最新保险持仓占流通股本比例 | — |
+
+##### `$INTERBANK*`（2 码）
+
+| 指标代码 | 中文 | 市场 |
+|---|---|---|
+| `$INTERBANK_LIAB_RATE` | 同业负债付息率 | cn |
+| `$INTERBANK_LIAB_RATE_LAST` | 最新同业负债付息率 | cn |
 
 ##### `$IO*`（5 码）
 
@@ -3606,10 +3650,11 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | `$ROC_TTM` | 资本收益率(TTM)(%) | — |
 | `$ROC_TTM_LAST` | 最新资本收益率(TTM)(%) | — |
 
-##### `$ROE*`（54 码）
+##### `$ROE*`（55 码）
 
 | 指标代码 | 中文 | 市场 |
 |---|---|---|
+| `$ROE` | \"净资产收益率\")" | — |
 | `$ROE_10Y_AVG` | 近10年ROE(TTM)均值 | — |
 | `$ROE_10Y_AVG_LAST` | 近10年ROE(TTM)均值 | — |
 | `$ROE_10Y_MIN` | 近10年ROE(TTM)最低 | — |
@@ -3723,6 +3768,17 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | `$RSV_9` | 9日RSV(KDJ基础) | — |
 | `$RSV_9_LAST` | 9日RSV-最新 | — |
 
+##### `$RWA*`（6 码）
+
+| 指标代码 | 中文 | 市场 |
+|---|---|---|
+| `$RWA` | 风险加权资产 | cn |
+| `$RWA_GROWTH` | 风险加权资产同比增速 | cn |
+| `$RWA_GROWTH_LAST` | 最新风险加权资产同比增速 | cn |
+| `$RWA_LAST` | 最新风险加权资产 | cn |
+| `$RWA_TO_ASSETS` | 风险加权资产/总资产 | cn |
+| `$RWA_TO_ASSETS_LAST` | 最新风险加权资产/总资产 | cn |
+
 ##### `$SALARY*`（2 码）
 
 | 指标代码 | 中文 | 市场 |
@@ -3735,6 +3791,13 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 | 指标代码 | 中文 | 市场 |
 |---|---|---|
 | `$SAMPLING_DAY` | 采样点 | — |
+
+##### `$SANXIA*`（2 码）
+
+| 指标代码 | 中文 | 市场 |
+|---|---|---|
+| `$SANXIA_LEVEL` | 三峡坝上水位(米) | cn |
+| `$SANXIA_OUTFLOW` | 三峡出库流量(立方米/秒) | cn |
 
 ##### `$SAS*`（2 码）
 
@@ -3946,10 +4009,12 @@ CAPM：$RSE=$RF+$BETA×$ERP、$RM=$RF+$ERP；$WACC=$WACC_WE×$RSE+$WACC_WD×$WAC
 |---|---|---|
 | `$SYMSNAME` | 行业指数名字 | — |
 
-##### `$T*`（9 码）
+##### `$T*`（11 码）
 
 | 指标代码 | 中文 | 市场 |
 |---|---|---|
+| `$T_MB_X` | batch test | — |
+| `$T_MPAIR_X` | pair test | — |
 | `$T_NW_COST_RATE` | NOWHATIF test cost rate | — |
 | `$T_NW_PROFIT` | NOWHATIF test profit | — |
 | `$T_NW_REV` | NOWHATIF test revenue | — |
@@ -5637,6 +5702,8 @@ raw 入口：`cli.cbond`（合约快照、条款事件、正股关联、强赎�
 | `$BOND_FUNDS_TOTAL` | 总发行规模(亿) | — |
 | `$BOND_INITIAL_TRANSFER_PRICE` | 转股价格(元) | — |
 | `$BOND_INITIAL_TRANSFER_RATIO` | 转股比例(%) | — |
+| `$BOND_ISSUANCE_RATE` | 发行债券付息率 | cn |
+| `$BOND_ISSUANCE_RATE_LAST` | 最新发行债券付息率 | cn |
 | `$BOND_ISSUE_COUPON_IR` | 票面利率(%) | — |
 | `$BOND_ISSUE_PRICE` | 发行价格(元) | — |
 | `$BOND_ISSUE_SCALE` | 发行规模(亿) | — |

@@ -1,7 +1,7 @@
 {
  "schema_version": 2,
- "upstream_rev": "83ba4502",
- "count": 3072,
+ "upstream_rev": "10158bfb",
+ "count": 3109,
  "metrics": [
   {
    "code": "$ACC",
@@ -603,6 +603,20 @@
   {
    "code": "$BOND_INITIAL_TRANSFER_RATIO",
    "cn": "转股比例(%)"
+  },
+  {
+   "code": "$BOND_ISSUANCE_RATE",
+   "cn": "发行债券付息率",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$BOND_ISSUANCE_RATE_LAST",
+   "cn": "最新发行债券付息率",
+   "markets": [
+    "cn"
+   ]
   },
   {
    "code": "$BOND_ISSUE_COUPON_IR",
@@ -3492,6 +3506,132 @@
    "cn": "第一段年数(D)"
   },
   {
+   "code": "$DEPOSIT_RATE",
+   "cn": "总存款付息率",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$DEPOSIT_RATE_CORP",
+   "cn": "公司存款付息率",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$DEPOSIT_RATE_CORP_DEMAND",
+   "cn": "公司活期存款付息率",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$DEPOSIT_RATE_CORP_DEMAND_LAST",
+   "cn": "最新公司活期存款付息率",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$DEPOSIT_RATE_CORP_LAST",
+   "cn": "最新公司存款付息率",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$DEPOSIT_RATE_CORP_TIME",
+   "cn": "公司定期存款付息率",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$DEPOSIT_RATE_CORP_TIME_LAST",
+   "cn": "最新公司定期存款付息率",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$DEPOSIT_RATE_DEMAND",
+   "cn": "活期存款付息率",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$DEPOSIT_RATE_DEMAND_LAST",
+   "cn": "最新活期存款付息率",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$DEPOSIT_RATE_LAST",
+   "cn": "最新总存款付息率",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$DEPOSIT_RATE_RETAIL",
+   "cn": "零售存款付息率",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$DEPOSIT_RATE_RETAIL_DEMAND",
+   "cn": "零售活期存款付息率",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$DEPOSIT_RATE_RETAIL_DEMAND_LAST",
+   "cn": "最新零售活期存款付息率",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$DEPOSIT_RATE_RETAIL_LAST",
+   "cn": "最新零售存款付息率",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$DEPOSIT_RATE_RETAIL_TIME",
+   "cn": "零售定期存款付息率",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$DEPOSIT_RATE_RETAIL_TIME_LAST",
+   "cn": "最新零售定期存款付息率",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$DEPOSIT_RATE_TIME",
+   "cn": "定期存款付息率",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$DEPOSIT_RATE_TIME_LAST",
+   "cn": "最新定期存款付息率",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
    "code": "$DER",
    "cn": "产权比率"
   },
@@ -3831,6 +3971,20 @@
   {
    "code": "$EBIT_TTM",
    "cn": "息税前净利润TTM(亿)"
+  },
+  {
+   "code": "$EIA_BRENT",
+   "cn": "Brent现货价(美元/桶)",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$EIA_WTI",
+   "cn": "WTI现货价(美元/桶)",
+   "markets": [
+    "cn"
+   ]
   },
   {
    "code": "$ELEC_EV_CHARGE",
@@ -5629,6 +5783,20 @@
   {
    "code": "$IBD_RATE_LAST",
    "cn": "有息负债率(%)"
+  },
+  {
+   "code": "$IB_LIAB_RATE",
+   "cn": "计息负债付息率",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$IB_LIAB_RATE_LAST",
+   "cn": "最新计息负债付息率",
+   "markets": [
+    "cn"
+   ]
   },
   {
    "code": "$ICR",
@@ -7784,6 +7952,20 @@
   {
    "code": "$INS_PROPERTY",
    "cn": "财产险保费(元)",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$INTERBANK_LIAB_RATE",
+   "cn": "同业负债付息率",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$INTERBANK_LIAB_RATE_LAST",
+   "cn": "最新同业负债付息率",
    "markets": [
     "cn"
    ]
@@ -12155,6 +12337,10 @@
    "cn": "最新资本收益率(TTM)(%)"
   },
   {
+   "code": "$ROE",
+   "cn": "\\\"净资产收益率\\\")\""
+  },
+  {
    "code": "$ROE_10Y_AVG",
    "cn": "近10年ROE(TTM)均值"
   },
@@ -12513,6 +12699,48 @@
    "cn": "9日RSV-最新"
   },
   {
+   "code": "$RWA",
+   "cn": "风险加权资产",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$RWA_GROWTH",
+   "cn": "风险加权资产同比增速",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$RWA_GROWTH_LAST",
+   "cn": "最新风险加权资产同比增速",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$RWA_LAST",
+   "cn": "最新风险加权资产",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$RWA_TO_ASSETS",
+   "cn": "风险加权资产/总资产",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$RWA_TO_ASSETS_LAST",
+   "cn": "最新风险加权资产/总资产",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
    "code": "$SALARY_EMP_AVG",
    "cn": "人均薪酬(万)",
    "markets": [
@@ -12529,6 +12757,20 @@
   {
    "code": "$SAMPLING_DAY",
    "cn": "采样点"
+  },
+  {
+   "code": "$SANXIA_LEVEL",
+   "cn": "三峡坝上水位(米)",
+   "markets": [
+    "cn"
+   ]
+  },
+  {
+   "code": "$SANXIA_OUTFLOW",
+   "cn": "三峡出库流量(立方米/秒)",
+   "markets": [
+    "cn"
+   ]
   },
   {
    "code": "$SAS",
@@ -13587,6 +13829,14 @@
   {
    "code": "$TURNOVER_RATE_LAST",
    "cn": "换手率-最新"
+  },
+  {
+   "code": "$T_MB_X",
+   "cn": "batch test"
+  },
+  {
+   "code": "$T_MPAIR_X",
+   "cn": "pair test"
   },
   {
    "code": "$T_NW_COST_RATE",
