@@ -26715,7 +26715,7 @@
                   },
                   "n": {
                     "type": "integer",
-                    "description": "期数（1–48）"
+                    "description": "期数（上限按频度：日频 2000 / 月频 600 / 季频 240 / 年频 120；超限时返回按上限截断并在 ``meta.truncated``/``meta.cap`` 标注）"
                   }
                 },
                 "required": [
