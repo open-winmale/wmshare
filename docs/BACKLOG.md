@@ -329,7 +329,9 @@ intl.query_delisted 参数形态）**——~~stocks.list 扩字段~~ 系伪暴�
   **★探针逮住引擎级缺陷（登记 kernel 域）**：store.get「最新单档」对 period 为对象类型的族失效——
   eia 取到 2026-09-30 旧档当最新、cjh/baijiu 族直接 nil；帧内 RANGE(listbs 期柄, store.get) 正常。
   读路径终版=eia_last（query+显式 period 排序+KEYS 缓存键含 TITLE）+ sanxia 帧内期序数组（键 bump _v3）。
-  **连带发现：三峡页面专栏当前值 KPI 同因空值**（reader sanxia_row 走 store.get 扁平调用）——页面修复另批。
+  **12-31 复测校正（原「连带发现」为误判）**：三峡页面专栏 KPI **实测正常**（`analyze()` 走
+  `RANGE(spots, sanxia_row())` 帧内求值，kpi.value=169.41 / 出库 7100 / 入库诚实 null）——
+  扁平 `store.get` 只在**帧外**取旧档，页面全是帧内调用，无需修。本条销账。
 - **T3 indices total_mv ✓ 已 live 验收**（script 4c02dc9f + fe74ad6a 二修）：series/current 扩 total_mv
   （series 用帧内 SUMS($MV) 真 as-of、current 用 $ID_MV_LAST 实时）；暖缓存 schema v2→v4；
   **12-31 test live 实测** `indices.valuation("index.hs300")` → series 80 行（2006-12-31~2026-09-30），
@@ -343,6 +345,16 @@ intl.query_delisted 参数形态）**——~~stocks.list 扩字段~~ 系伪暴�
   SDK intl.issue_info("00700") 返回完整档案 ✓（00823=raw 无房托发行档，诚实 nil）；手动触发
   无事件 run failed 属预期（事件驱动）。
 - **T7 usall 快照失败告警 ✓ 已发布**：Notify WARN 接线（try 包裹），执行机回归 23 绿。
+- **12-31 追加修复：`macro.asof` 取旧档（真 bug，已修 script）**。`sys/macro/query.xs` 的
+  `macro.asof` 原用 `store.latest("alt.bssaa", key)`——AGENTS §3.5 第 6 条早已声明该 RPC 在
+  `alt.bssaa`/`eco.macro` 上取旧值，此处一直未兑现。实测 `macro.asof("$CPI")` 返 100.9（M09），
+  而目录契约（`market.macro.yaml` 时点口径注）承诺「macro.asof = 该 store 最新落库期」、同 store
+  真最新 M10=100.7；`macro.query` 的 `latest` 同为 100.7——两条宏观点路径互不一致。修复=改走新增的
+  `macro.latest_doc`（`store.query(...,1,{"order":"-samplingTs"})` 显式排序）。复测：cpi 100.7 ✓ /
+  fiscal.income 2.3379e12 ✓ / us.job.less 4.1 ✓ / PROPS 族（tsfstock/baijiu）诚实 null ✓。
+  **同批澄清（不改）**：`indicator.get` 的宏观码「当期」由标的财报游标决定（PIT 语义，600519→
+  Q3→9-30），是 catalog 已文档化的**设计行为**（market.macro.yaml:37-43「宏观时序与最新期请统一用
+  macro.query / macro.asof」）——不是缺陷，205+95 处 MEMO 扁平 `store.get` 同属该语义，保持原样。
 - **MCP 运行时 test 重部署 ✓ 已闭环（12-31）**：wheel 0.1.0（sha256 aa2234…）→ 新 release，
   **运行时 wmshare 4.63.0**；`healthz`/`readyz` 双绿（tools=29/functions=494）、SDK 同步检查
   test=ok。**通道纠错**：特权操作走运维手册已写明的 root SSH 通道，不是普通账号 `sudo -n`
