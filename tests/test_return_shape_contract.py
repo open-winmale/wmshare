@@ -168,7 +168,7 @@ def test_macro_query_truncated_distinguishes_cap_from_short_coverage():
 
     # ① 请求超服务端上限 → 标注 cap 与真实上限
     #    预检线（client._FACADE_LIMIT_RAISE）已抬到 2000，2500 会在客户端被拦；
-    #    这里用 1500（> 服务端 1000 cap、< 预检线 2000）验证服务端截断语义能穿过。
+    #    这里用 1500（> 服务端 1000 cap、< 预检线 3000）验证服务端截断语义能穿过。
     c = _client({"frequency": "day", "periods": 1000, "latest": rows[-1],
                  "series": rows, "requested": 1500, "cap": 1000})
     env = c.macro.query("$CCTD_SPOT", n=1500)
@@ -178,7 +178,7 @@ def test_macro_query_truncated_distinguishes_cap_from_short_coverage():
 
     # ①b 超预检线（>2000）仍被客户端拦：保险丝没被拆掉
     c = _client({"frequency": "day", "periods": 2000, "latest": rows[-1],
-                 "series": rows, "requested": 9000, "cap": 2000})
+                 "series": rows, "requested": 9000, "cap": 3000})
     with pytest.raises(LimitError):
         c.macro.query("$CCTD_SPOT", n=9000)
 
@@ -194,6 +194,93 @@ def test_macro_query_truncated_distinguishes_cap_from_short_coverage():
                  "series": rows, "requested": 3, "cap": 600})
     env = c.macro.query("$CPI", n=3)
     assert not env["meta"].get("truncated")
+
+
+def test_macro_query_note_states_real_periods_when_cap_and_coverage_both_bind():
+    """两类截断可同时发生：note 必须给出**实际返回期数**，不能只说「按上限」。
+
+    2026-12-31 生产实证：`$CPI` n=700（月频帽 600、库内仅 213 期）实际返回 213 期，
+    而 note 声称「已按上限返回」——上限是 600 不是 213，用户会按 600 规划下游。
+    根因：旧实现 `if over_cap: ... elif short: ...` 一命中就短路，覆盖量被 cap 分支吞掉。
+    """
+    rows = [{"sas": f"600519:2026:M{i:02d}", "annual": 2026,
+             "sampling": f"M{i:02d}", "value": 100.0 + i} for i in range(1, 4)]
+    c = _client({"frequency": "month", "periods": 213, "latest": rows[-1],
+                 "series": rows, "requested": 700, "cap": 600})
+    env = c.macro.query("$CPI", n=700)
+    note = env["meta"].get("note", "")
+    assert env["meta"].get("truncated") is True
+    assert env["meta"].get("cap") == 600
+    assert "213" in note, f"note 必须给出实际返回期数：{note!r}"
+    assert "600" in note, f"note 必须给出上限：{note!r}"
+    assert "仅覆盖" in note, f"两类截断同时成立时都要说明：{note!r}"
+
+
+def test_macro_query_note_states_real_periods_when_cap_alone_binds():
+    """只超上限（库内够）时 note 也要给实际期数，别让用户去数 data.periods。
+
+    用 n=1500 / cap=1000：n 必须 ≤ 客户端预检线 3000，否则先被 LimitError 拦下，
+    测不到 note 分支。
+    """
+    rows = [{"sas": "600519:2026:M01", "annual": 2026,
+             "sampling": "M01", "value": 1.0}]
+    c = _client({"frequency": "day", "periods": 1000, "latest": rows[-1],
+                 "series": rows, "requested": 1500, "cap": 1000})
+    env = c.macro.query("$CCTD_SPOT", n=1500)
+    note = env["meta"].get("note", "")
+    assert env["meta"].get("truncated") is True
+    assert "1000" in note, note
+    assert "返回 1000 期" in note, f"应给出实际返回期数：{note!r}"
+
+
+def test_facade_limit_raise_does_not_override_tighter_user_max_limit():
+    """门面抬升线只在 max_limit 处于缺省 500 时生效，不得作废用户显式收紧。
+
+    2026-12-31 实测缺陷：`Client(max_limit=100)` 下 `macro.query(n=1500)` 被放行
+    ——`max(self.max_limit, 抬升值)` 把用户的「单次最多 100」静默作废。
+    """
+    rows = [{"sas": "600519:2026:M01", "annual": 2026,
+             "sampling": "M01", "value": 1.0}]
+    payload = {"frequency": "day", "periods": 1500, "latest": rows[0],
+               "series": rows, "requested": 1500, "cap": 3000}
+
+    # 缺省 500 → 抬升到 2000，n=1500 放行
+    c = _client(payload)
+    c.macro.query("$CCTD_SPOT", n=1500)
+
+    # 用户显式收紧到 100 → 必须拦下
+    c_tight = _client(payload)
+    c_tight.max_limit = 100
+    with pytest.raises(LimitError):
+        c_tight.macro.query("$CCTD_SPOT", n=1500)
+
+    # 用户显式放宽到 3000 → 用用户值
+    c_loose = _client(payload)
+    c_loose.max_limit = 3000
+    c_loose.macro.query("$CCTD_SPOT", n=2500)
+
+
+def test_macro_cost_estimate_scales_with_n():
+    """成本模型必须随 n 线性：macro.query 27 EC/期、macro.spots 1 EC/期。
+
+    2026-12-31 三档 live 实测（$CCTD_SPOT，复跑同价=无 memo）：
+      query 48→1,606 / 500→13,810 / 1,834→49,828 ⇒ ≈310 + 27×n
+      spots 48→  227 / 500→  679 / 1,834→ 2,013 ⇒ ≈179 +  1×n
+    旧档位样本参数 n=6，线性项缺失 → n=1834 仍估 349~798（低估 62 倍）。
+    「放开期数上限」让这个既有误差从边缘变成主路径，故必须有回归锁。
+    """
+    from wmshare.client import estimate_cost
+
+    small = estimate_cost("macro.query", {"code": "$CPI", "n": 6})
+    big = estimate_cost("macro.query", {"code": "$CCTD_SPOT", "n": 1834})
+    assert big["ec_lo"] > small["ec_lo"] * 10, (
+        f"n=1834 的成本估算必须远高于 n=6：{small} vs {big}")
+    assert big["ec_lo"] <= 49_828 <= big["ec_hi"], big
+
+    s_small = estimate_cost("macro.spots", {"code": "$GDP", "n": 4})
+    s_big = estimate_cost("macro.spots", {"code": "$CCTD_SPOT", "n": 1834})
+    assert s_big["ec_lo"] > s_small["ec_lo"], (s_small, s_big)
+    assert s_big["ec_lo"] <= 2_013 <= s_big["ec_hi"], s_big
 
 
 def test_members_history_failure_envelope_data_empty_dict():

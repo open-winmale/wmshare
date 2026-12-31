@@ -32388,7 +32388,7 @@
             "宏观序列拉取（sas 升序）",
             "宏观与资产价格对照底表"
           ],
-          "boundary": "信封 data.series（sas 升序）；n 上限按频度（日 2000 / 月 600 / 季 240 / 年 120），超限时 meta.truncated=true 且 meta.cap 给出真实上限；code 自动归一（cpi→$CPI）；码表见指标目录。"
+          "boundary": "信封 data.series（sas 升序）；n 上限按频度（日 3000 / 月 600 / 季 240 / 年 120），超限时 meta.truncated=true 且 meta.cap 给出真实上限；code 自动归一（cpi→$CPI）；码表见指标目录。"
         },
         {
           "name": "macro.asof",
@@ -32422,7 +32422,7 @@
             "采样节奏与缺口检查",
             "原生期次对齐"
           ],
-          "boundary": "原生期点列表（升序）；n 上限按频度（日 2000 / 月 600 / 季 240 / 年 120）；期点为 cursor 周期戳格式；数据序列用 query。"
+          "boundary": "原生期点列表（升序）；n 上限按频度（日 3000 / 月 600 / 季 240 / 年 120）；期点为 cursor 周期戳格式；数据序列用 query。**本面返回裸 list，不标注是否被上限截断**——「被 cap 截断」与「库里只有这么多」在返回里不可分；要区分请用 query 的 meta.truncated/meta.cap。"
         },
         {
           "name": "macro.sampling_of",

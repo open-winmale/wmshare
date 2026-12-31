@@ -496,15 +496,19 @@ _FACADE_LIMIT_CAPS: dict[str, int] = {
 
 # 服务端帽**高于**通用预检线（max_limit，默认 500）的门面：这些门面的合法请求
 # 会超过 500，需抬升预检线否则合法调用被客户端误拦。
-# macro.query/macro.spots 的期数上限按频度分级（日 2000 / 月 600 / 季 240 /
+# macro.query/macro.spots 的期数上限按频度分级（日 3000 / 月 600 / 季 240 /
 # 年 120，见 script sys/macro/query.xs macro.spots_max）；取日频最大值作预检线，
 # 更细的按频度拒绝交给服务端（它知道该码的真实频率）。
 # 2026-12-31：$CCTD_SPOT 库内 1834 期，此前服务端硬顶 48 期、客户端又卡 500，
 # 两层叠加导致「平台页面能看 3–10 年、SDK 只能看 48 天」。
 _FACADE_LIMIT_RAISE: dict[str, int] = {
-    "macro.query": 2000,
-    "macro.spots": 2000,
+    "macro.query": 3000,
+    "macro.spots": 3000,
 }
+
+# 通用预检线缺省值（`Client(max_limit=...)` 的默认）。抬升表只在这个值上生效，
+# 用户显式收紧（如 100）或放宽（如 5000）都以用户值优先（2026-12-31）。
+_DEFAULT_MAX_LIMIT = 500
 
 
 class Client:
@@ -1463,7 +1467,16 @@ class Client:
         if self.max_limit is not None:
             # 门面级抬升线（服务端帽**高于**通用 500 的门面，见 _FACADE_LIMIT_RAISE）：
             # 合法请求超 500 时不误拦，交给服务端按该码真实频率判上限。
-            _line = max(self.max_limit, _FACADE_LIMIT_RAISE.get(name, 0))
+            # 2026-12-31 二修：抬升只在**处于缺省值**时生效。`max_limit` 是用户自定的
+            # 单次请求安全上限，设成 100/1000/3000 都是明确意图——原实现
+            # `max(self.max_limit, 抬升值)` 会静默作废收紧意图（实测
+            # `Client(max_limit=100)` 下 macro.query(n=1500) 被放行，本应拦下）。
+            # 取舍：显式传 500 与缺省 500 无法区分，一律按缺省处理（500 本就是
+            # 文档默认值；要硬性 500 请传 499）。
+            if self.max_limit == _DEFAULT_MAX_LIMIT:
+                _line = max(self.max_limit, _FACADE_LIMIT_RAISE.get(name, 0))
+            else:
+                _line = self.max_limit
             # "n" 也是窗口根数参数（kline.bars / cbond.bars / cbond.kline_window 都用
             # n）——此前只认 limit/lim，导致 cbond.*(n=10**9) 完全绕过保险丝
             # （2026-11-24 审计实证）。三种命名一视同仁。

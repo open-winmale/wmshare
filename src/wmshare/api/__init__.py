@@ -6404,14 +6404,29 @@ class MacroApi(_Api):
         # 截断——「数据只有这么多」vs「被请求上限截断」。原判据只有 periods<n，
         # 当 n 恰等于旧硬顶 48 时 periods==n，$CCTD_SPOT 请求 48 期拿 48 天
         # （库内实有 1834 期）完全不可见。
+        # 2026-12-31 二修（生产实证）：两类截断可**同时发生**——请求 700 期、月频帽
+        # 600、库内仅 213 期时，「超上限」分支先命中就 elif 短路，note 声称「已按
+        # 上限返回」而实际只返 213 期（实测 $CPI n=700 → periods=213）。用户按 600
+        # 规划下游、实际拿 213 期。现两分支都把真实 periods 写进 note，并在两者
+        # 同时成立时同时标注（cap 与 coverage 各说各的，不互相掩盖）。
         periods = res.get("periods")
         cap = res.get("cap")
         _req = res.get("requested")
         asked = _req if isinstance(_req, int) else (n if isinstance(n, int) else 0)
-        if isinstance(cap, int) and asked > cap:
+        # over_cap 成立时 cap 必为 int（isinstance 已收窄），用独立变量表达给 mypy 看
+        over_cap = isinstance(cap, int) and asked > cap
+        _bound = cap if isinstance(cap, int) and over_cap else asked
+        short = isinstance(periods, int) and bool(asked) and periods < _bound
+        if over_cap and short:
             meta_kw = {"truncated": True, "cap": cap,
-                       "note": f"请求 {asked} 期超过该频度上限 {cap} 期，已按上限返回"}
-        elif isinstance(periods, int) and asked and periods < asked:
+                       "note": (f"请求 {asked} 期超过该频度上限 {cap} 期，"
+                                f"且库内仅覆盖 {periods} 期——实际返回 {periods} 期")}
+        elif over_cap:
+            _tail = (f"已按上限返回 {periods} 期" if isinstance(periods, int)
+                     else "已按上限返回")
+            meta_kw = {"truncated": True, "cap": cap,
+                       "note": f"请求 {asked} 期超过该频度上限 {cap} 期，{_tail}"}
+        elif short:
             meta_kw = {"truncated": True,
                        "note": f"数据覆盖仅 {periods} 期（请求 {asked} 期）"}
         else:
@@ -6439,6 +6454,14 @@ class MacroApi(_Api):
         或探测数据覆盖起点。只给期点清单不给值——值序列用 ``query()``，
         最新单值用 ``asof()``。上游点列为降序，SDK 已排成升序；期点格式
         如 ``"2026:M09"``/``"2026:Q3"``。
+
+        .. note::
+           本面返回裸 ``list``，**不带截断标注**（``kind`` 是 array 不是信封，
+           加 meta 会改返回形态）。因此「只拿到 n 期」既可能是被该频度上限截断
+           （日 2000 / 月 600 / 季 240 / 年 120），也可能库里就这么多——两者
+           在返回里不可分。判断是否被截断请用 ``query()``：它的 ``meta.truncated``
+           / ``meta.cap`` 会明确区分「超上限」与「数据覆盖不足」。探测覆盖起点
+           时给足够大的 ``n``，或直接用 ``query()`` 看 ``data.periods``。
         """
         spots = self._c.call("macro.spots", code=code, n=n)
         if isinstance(spots, list):

@@ -13,13 +13,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [4.65.0] - 2026-12-31
 
-宏观时序期数上限按频度放开 + 截断语义补全（配套 script `dcf30ed8`）。
+宏观时序期数上限按频度放开 + 截断语义补全（配套 script `dcf30ed8`）；同版含
+`equity.query_buyback_detail` 返回形态归一（MAJOR 级形态变更，见 Changed）。
 
 ### Fixed
 
-- **`macro.query` / `macro.spots` 期数上限按频度放开：48 → 日 2000 / 月 600 / 季 240 / 年 120**（script `sys/macro/query.xs` 新增 `macro.spots_max`）：原实现 `if _n > 48 { _n = 48 }` 全局硬顶，日频码被压到 48 期。实测 `$CCTD_SPOT` 库内 **1834 期**（2018-08-13 起），而同一 store 在平台页面按 `macro_win_listbs` 可要 780/1300/2000 期（3y/5y/10y）——属「页面看得到、API 取不出」的口径割裂。listbs 成本实测近线性（0.93 EC/期：48→70 EC、780→802 EC、1834→1856 EC），放开无性能风险。
-- **`meta.truncated` 现在能区分两类截断**：原判据只有 `periods < n`，当 `n` 恰等于上限时 `periods == n`，「被上限截断」完全不可见——`$CCTD_SPOT` 请求 48 期拿 48 天就是这么被藏住的。服务端新增回传 `requested`/`cap`，SDK 据此分两路：超上限 → `meta.truncated=true` + `meta.cap`（"请求 N 期超过该频度上限 M 期"）；数据不足 → 原 note（"数据覆盖仅 K 期"）。
-- **客户端预检线按门面抬升**（`client._FACADE_LIMIT_RAISE`）：`max_limit` 默认 500 是跨门面通用保险丝，日频 2000 的合法请求会被它先行拦下。`macro.query`/`macro.spots` 登记 2000 作预检线，更细的按频度拒绝交给服务端（它知道该码真实频率）。保险丝本身未拆：超 2000 仍报 `LimitError`。
+- **`macro.query` / `macro.spots` 期数上限按频度放开：48 → 日 2000 / 月 600 / 季 240 / 年 120**（script `sys/macro/query.xs` 新增 `macro.spots_max`）：原实现 `if _n > 48 { _n = 48 }` 全局硬顶，日频码被压到 48 期。实测 `$CCTD_SPOT` 库内 **1834 期**（2018-08-13 起），而同一 store 在平台页面按 `macro_win_listbs` 可要 780/1300/2000 期（3y/5y/10y）——属「页面看得到、API 取不出」的口径割裂。**成本定性见下方「成本模型」条**（放开本身不引入回归——原成本模型本就漏算 n 线性项）。
+- **`meta.truncated` 现在能区分两类截断**：原判据只有 `periods < n`，当 `n` 恰等于上限时 `periods == n`，「被上限截断」完全不可见——`$CCTD_SPOT` 请求 48 期拿 48 天就是这么被藏住的。服务端新增回传 `requested`/`cap`，SDK 据此分两路：超上限 → `meta.truncated=true` + `meta.cap`；数据不足 → 原 note。
+- **两类截断可同时发生**（2026-12-31 生产实证）：`$CPI` n=700（月频帽 600、库内仅 213 期）实际返回 213 期，旧实现 `if over_cap / elif short` 一命中就短路，note 声称「已按上限返回」——上限是 600 不是 213，用户会按 600 规划下游。现两分支都把**实际返回期数**写进 note，两者同时成立时同时标注（"请求 700 期超过上限 600 期，且库内仅覆盖 213 期——实际返回 213 期"）。
+- **成本模型补 n 线性项**（`_cost_models._cost_pre_rows`，2026-12-31 三档 live 实测）：原档位样本参数 n=6，线性项缺失 → `macro.query(n=1834)` 仍估 349~798 EC，而实付 **49,828 EC（低估 62 倍）**。实测拟合 `macro.query ≈ 310 + 27×n`、`macro.spots ≈ 179 + 1×n`——两族单价差 27 倍，差在 `query` 的**逐行 `EXPR(_metric)` 求值**（spots 只有 listbs ≈1 EC/期）。原 CHANGELOG 草稿记的「0.93 EC/期、1834 期 1856 EC」量的是 `macro.spots`，不是用户真正调的 `macro.query`。复跑同价=无 memo 命中，线性项必须显式建模。
+- **`Client(max_limit=...)` 显式收紧不再被门面抬升表作废**：`_FACADE_LIMIT_RAISE`（macro 两面 2000）原用 `max(self.max_limit, 抬升值)`，把用户设的 `max_limit=100` 静默抬回 2000（实测该配置下 `macro.query(n=1500)` 被放行）。现抬升**只在 `max_limit` 处于缺省 500 时生效**；用户显式收紧/放宽一律以用户值为准。
+- **MCP `macro` 工具 n 上限 100 → 2000**：原写死 100 让 MCP 用户拿不到日频码全史（`$CCTD_SPOT` 1834 期），「SDK 看得到、MCP 取不出」；按频度的更细拒绝交给服务端。
+- **`macro.spots` 截断可观测性诚实化**：该面返回裸 `list`（`kind=array`），加 meta 会改返回形态，故**不标注截断**——docstring 与目录 `boundary` 明说「被 cap 截断」与「库里只有这么多」在返回里不可分，要区分请用 `query` 的 `meta.truncated`/`meta.cap`。
+- **客户端预检线按门面抬升**（`client._FACADE_LIMIT_RAISE`）：`max_limit` 默认 500 是跨门面通用保险丝，日频 3000 的合法请求会被它先行拦下。`macro.query`/`macro.spots` 登记 3000 作预检线，更细的按频度拒绝交给服务端（它知道该码真实频率）。保险丝本身未拆：超 3000 仍报 `LimitError`。
 - **合同同步**：`macro.query`/`macro.spots` 的 `boundary` 与 `n` 参数说明从「1–48」改为按频度上限并明示 `meta.cap`；`docs/API.md`/`llms-full.txt` 等生成物已重烤。
 
 ### Changed

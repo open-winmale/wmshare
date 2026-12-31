@@ -1453,7 +1453,11 @@ def macro(
                        action=action, kind=kind, market="cn")
     code_value = _symbol(action, code, allow_empty=False)
     if action == "query":
-        data = cli.macro.query(code_value, n=_optional_limit(n, 100))
+        # 2026-12-31：上限 100 → 3000（与 Client._FACADE_LIMIT_RAISE 的日频帽对齐）。
+        # 原写死 100 让 MCP 用户拿不到日频码全史（$CCTD_SPOT 库内 1834 期）——
+        # 「SDK 看得到、MCP 取不出」。按频度更细的拒绝交给服务端（它知道该码真实
+        # 频率）；MCP 侧只做「不超客户端预检线」的入参过滤。
+        data = cli.macro.query(code_value, n=_optional_limit(n, 3000))
     elif action == "asof":
         data = cli.macro.asof(code_value)
     else:

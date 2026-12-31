@@ -241,6 +241,32 @@ _SAMPLE_TIERS: dict[str, tuple[float, int, int, str, str]] = {
 
 def _cost_pre_rows(name: str, p: dict[str, Any], out: dict[str, Any]) -> bool:
     """rows 计算之前的分支（高耗实测档 + 参数无关档）。命中返回 True。"""
+    # macro.query / macro.spots 必须在 _SAMPLE_TIERS 之前拦：两族成本**随 n 线性**
+    # 且单价差 27 倍（2026-12-31 三档实测），固定档会把「放开期数上限」后的成本
+    # 低估到 1/27。样本参数都是小 n（query n=6 / spots n=4），线性项在外面看不到。
+    #   实测（$CCTD_SPOT 日频，单次、无 memo 命中，复跑同价）：
+    #     query  48→1,606 / 500→13,810 / 1,834→49,828  ⇒ 310 + 27.0×n
+    #     spots  48→  227 / 500→  679 / 1,834→ 2,013  ⇒ 179 +  1.0×n
+    #   query 的 27 EC/期是**逐行 EXPR(_metric) 求值**，spots 只有 listbs(≈1 EC/期)。
+    #   月频同构：$CPI n=6→496 / n=100→2,940 / n=213→5,878（300 + 27×n）。
+    if name in ("macro.query", "macro.spots"):
+        try:
+            _n = int(p.get("n") or (6 if name == "macro.query" else 4))
+        except (TypeError, ValueError):
+            _n = 6 if name == "macro.query" else 4
+        _n = max(1, _n)
+        if name == "macro.query":
+            _ec, _base, _per = 310 + 27.0 * _n, 310, 27.0
+            _daily_warn = (
+                "；**日频码按此价**——放开期数上限后 n=1834 实付 49,828 EC，"
+                "取数前先确认真的需要全史" if _n >= 200 else "")
+        else:
+            _ec, _base, _per = 179 + 1.0 * _n, 179, 1.0
+            _daily_warn = ""
+        out.update(ec_lo=int(_ec * 0.7), ec_hi=int(_ec * 1.6), model="measured",
+                   note=(f"随 n 线性（2026-12-31 三档 live 实测）："
+                         f"≈{_base} + {_per:g}×n = {_ec:,.0f} EC（n={_n}）{_daily_warn}"))
+        return True
     tier = _SAMPLE_TIERS.get(name)
     if tier is not None:
         ec, lo, hi, day, sample_kw = tier

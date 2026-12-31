@@ -9712,7 +9712,7 @@ cli.sw.dividend("600519")
 - 宏观序列拉取（sas 升序）
 - 宏观与资产价格对照底表
 
-**边界**：信封 data.series（sas 升序）；n 上限按频度（日 2000 / 月 600 / 季 240 / 年 120），超限时 meta.truncated=true 且 meta.cap 给出真实上限；code 自动归一（cpi→$CPI）；码表见指标目录。
+**边界**：信封 data.series（sas 升序）；n 上限按频度（日 3000 / 月 600 / 季 240 / 年 120），超限时 meta.truncated=true 且 meta.cap 给出真实上限；code 自动归一（cpi→$CPI）；码表见指标目录。
 
 **输入参数**
 
@@ -9782,14 +9782,14 @@ cli.macro.asof(code="$CPI")
 - 采样节奏与缺口检查
 - 原生期次对齐
 
-**边界**：原生期点列表（升序）；n 上限按频度（日 2000 / 月 600 / 季 240 / 年 120）；期点为 cursor 周期戳格式；数据序列用 query。
+**边界**：原生期点列表（升序）；n 上限按频度（日 3000 / 月 600 / 季 240 / 年 120）；期点为 cursor 周期戳格式；数据序列用 query。**本面返回裸 list，不标注是否被上限截断**——「被 cap 截断」与「库里只有这么多」在返回里不可分；要区分请用 query 的 meta.truncated/meta.cap。
 
 **输入参数**
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
 | `code` | string | 是 | — | 指标码或名称 |
-| `n` | integer | 否 | `4` | 期数（上限按频度：日 2000 / 月 600 / 季 240 / 年 120） |
+| `n` | integer | 否 | `4` | 期数（上限按频度：日 3000 / 月 600 / 季 240 / 年 120） |
 
 **输出**：ARR · 原生采样期点
 
@@ -14760,9 +14760,9 @@ A 股机构调研/业绩说明会（上游数据服务，raw 直读）。 统计
 
 | 函数 | 中文 | 性质 | 层 | 参数 | 返回 | 单位与守护 |
 |---|---|---|---|---|---|---|
-| `macro.query` | 宏观时序 | 原始数据 | L0 | `code:string` — 指标码或名称（$CPI / cpi 均可，服务端自动归一为 $CPI 形态） · `n:int=6` — 期数（上限按频度：日频 2000 / 月频 600 / 季频 240 / 年频 120；超限时 meta.truncated=true 并回 meta.cap） | 统一信封 {ok, as_of, data, meta}；data={frequency, periods, latest, series}，data.series 为 DataFrame（sas 升序，含 sas/annual/sampling/value） | 量级界 `annual` | 例：`cli.call("macro.query", code='$CPI', n=6)`
+| `macro.query` | 宏观时序 | 原始数据 | L0 | `code:string` — 指标码或名称（$CPI / cpi 均可，服务端自动归一为 $CPI 形态） · `n:int=6` — 期数（上限按频度：日频 3000 / 月频 600 / 季频 240 / 年频 120；超限时 meta.truncated=true 并回 meta.cap） | 统一信封 {ok, as_of, data, meta}；data={frequency, periods, latest, series}，data.series 为 DataFrame（sas 升序，含 sas/annual/sampling/value） | 量级界 `annual` | 例：`cli.call("macro.query", code='$CPI', n=6)`
 | `macro.asof` | 宏观 as-of 单点 | 原始数据 | L0 | `code:string` — 指标码或名称（同 query；人口类序列勿用） | 最新一期原生值（无数据返回 nil） | — | 例：`cli.call("macro.asof", code='$CPI')`
-| `macro.spots` | 宏观原生点列 | 原始数据 | L0 | `code:string` — 指标码或名称 · `n:int=4` — 期数（上限按频度：日 2000 / 月 600 / 季 240 / 年 120） | ARR · 原生采样期点 | — | 例：`cli.call("macro.spots", code='$GDP', n=4)`
+| `macro.spots` | 宏观原生点列 | 原始数据 | L0 | `code:string` — 指标码或名称 · `n:int=4` — 期数（上限按频度：日 3000 / 月 600 / 季 240 / 年 120） | ARR · 原生采样期点 | — | 例：`cli.call("macro.spots", code='$GDP', n=4)`
 | `macro.sampling_of` | 宏观指标原生采样频率 | 原始数据 | L0 | `code:string` — 指标码或名称 | "month"/"quarter"/"year"/"day"（无法判定时回退 "month"） | — | 例：`cli.call("macro.sampling_of", code='$CPI')`
 | `macro.bond_curve` | 中债收益率按曲线名+期限 | 原始数据 | L0 | `curve_name:string` — 曲线披露名（如「中债国债收益率曲线」） · `tenor:string` — 期限列名（如「10年」「1年」） | 该曲线该期限的最新收益率原值 | — | 例：`cli.call("macro.bond_curve", curve_name='中债国债收益率曲线', tenor='10年')`
 | `macro.nev_monthly` | 新势力月交付 | 原始数据 | L0 | `brand:string` — 品牌披露名（如「零跑」「小米」） · `field:string` — 取值列（sales/rank） | 当月单值（掉榜返回 nil） | — | 例：`cli.call("macro.nev_monthly", brand='零跑', field='sales')`
