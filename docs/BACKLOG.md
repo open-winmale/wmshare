@@ -320,6 +320,34 @@ intl.query_delisted 参数形态）**——~~stocks.list 扩字段~~ 系伪暴�
 
 **季度复跑**：以本节 + 报告 §7 主表为基线增量核销（方法见报告 §11.2）。
 
+**12-31 批次收敛注记（P0 六项实际执行结果；含查重销账四格）**：
+- **销账 ×4（并发会话已完成，本轮交叉验证）**：T0-a 退市取证（12-30 裁决在案，12-31 复测 632=480+152 一致）、
+  T0-b usall③（280fdb8a 已修已部署，实测 coverage 0.983）、T6 资金流对拍（**12-11 用户裁决在先**，
+  本节 P0#1 已撤销修正 f6b44717）、T9 usall①（换源腿按拍板休眠未接线，无需评估）。
+- **T1 宏观四码 ✓ 已上线**（script b2a087d9→10158bfb 三修 + 0fa7091e harvest）：$SANXIA_LEVEL=169.41/
+  $SANXIA_OUTFLOW=7100/$EIA_WTI=80.9/$EIA_BRENT=88.09 全部 live 且与生产库直查对拍一致。
+  **★探针逮住引擎级缺陷（登记 kernel 域）**：store.get「最新单档」对 period 为对象类型的族失效——
+  eia 取到 2026-09-30 旧档当最新、cjh/baijiu 族直接 nil；帧内 RANGE(listbs 期柄, store.get) 正常。
+  读路径终版=eia_last（query+显式 period 排序+KEYS 缓存键含 TITLE）+ sanxia 帧内期序数组（键 bump _v3）。
+  **连带发现：三峡页面专栏当前值 KPI 同因空值**（reader sanxia_row 走 store.get 扁平调用）——页面修复另批。
+- **T3 indices total_mv ✓ script 已推（4c02dc9f）待验证**：series/current 扩 total_mv（$ID_MV_LAST
+  成分总市值合计）；暖缓存 schema v2→v3；换手率键=新派生码需口径决策（Σamount/Σmv）**报备拆出未随本批**。
+- **T4 招股书 ✓ 并发 333a8504 已实现**，我方实证 kind=prospectus 过滤可用（3,617 行、OSS ready
+  3,614/3,617=99.9%）；raw cn_stock_prospectus 源集合物理库定位待核（raw/datastore 两库 0 命中，
+  不挡读面）。
+- **T5 HK 发行信息清洗 ✓ 已发布**（airflow 9fa637da）：task_catalog cleaning 补块 + auto_pipeline
+  QUARTERLY 管道（沿用 atomic 层 hk_issue_info_clean 命名）；hk.issue.PROPS **2,902 行落库**、
+  SDK intl.issue_info("00700") 返回完整档案 ✓（00823=raw 无房托发行档，诚实 nil）；手动触发
+  无事件 run failed 属预期（事件驱动）。
+- **T7 usall 快照失败告警 ✓ 已发布**：Notify WARN 接线（try 包裹），执行机回归 23 绿。
+- **新欠账登记**：①JODI 及时性不达标缓上（源=annual CSV period 滞后 ~12 个月，上码前置=采集侧
+  补 flash 腿——月度 flash 数据源在 jodidata.org 存在）；②三峡页面专栏 KPI 空值修复（同 T1 根因，
+  reader 改帧内取值即可）；③**本地 NAS 脚本树曾落后两周**（12-31 已快进至 c2790d18）——
+  xs-catalog-gen/metric-memo harvest 全部从 NAS 加载（liner.scriptsDir=NasDir()/winmale/scripts，
+  --dir 只管输出），catalog 重烤前必须先同步 NAS，否则产出静默回退（本批实测踩坑）；
+  ④批 C（退市列暴露）**待拍板**：12-30 语义对齐修订稿已备（info.profile 扩 delist_date +
+  stocks.delisted 新面），拍板后走 §7.3 模板。
+
 ## 三地投研数据核验 28 类处置台账（2026-12-16 外部实盘抽测对拍；2026-12-18 收敛落账）
 
 > 12-16 外部抽测（8 sheet / 44 只三地证券 / 28 类补数清单 / 15 种估值模型）与本仓
