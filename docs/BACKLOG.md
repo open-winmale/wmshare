@@ -330,8 +330,11 @@ intl.query_delisted 参数形态）**——~~stocks.list 扩字段~~ 系伪暴�
   eia 取到 2026-09-30 旧档当最新、cjh/baijiu 族直接 nil；帧内 RANGE(listbs 期柄, store.get) 正常。
   读路径终版=eia_last（query+显式 period 排序+KEYS 缓存键含 TITLE）+ sanxia 帧内期序数组（键 bump _v3）。
   **连带发现：三峡页面专栏当前值 KPI 同因空值**（reader sanxia_row 走 store.get 扁平调用）——页面修复另批。
-- **T3 indices total_mv ✓ script 已推（4c02dc9f）待验证**：series/current 扩 total_mv（$ID_MV_LAST
-  成分总市值合计）；暖缓存 schema v2→v3；换手率键=新派生码需口径决策（Σamount/Σmv）**报备拆出未随本批**。
+- **T3 indices total_mv ✓ 已 live 验收**（script 4c02dc9f + fe74ad6a 二修）：series/current 扩 total_mv
+  （series 用帧内 SUMS($MV) 真 as-of、current 用 $ID_MV_LAST 实时）；暖缓存 schema v2→v4；
+  **12-31 test live 实测** `indices.valuation("index.hs300")` → series 80 行（2006-12-31~2026-09-30），
+  total_mv 6.635e12→6.610e13 真实随季波动（峰 6.856e13），current.total_mv=6.422e13、as_of=2026-09-30；
+  换手率键=新派生码需口径决策（Σamount/Σmv）**报备拆出未随本批**。
 - **T4 招股书 ✓ 并发 333a8504 已实现**，我方实证 kind=prospectus 过滤可用（3,617 行、OSS ready
   3,614/3,617=99.9%）；raw cn_stock_prospectus 源集合物理库定位待核（raw/datastore 两库 0 命中，
   不挡读面）。
@@ -340,6 +343,11 @@ intl.query_delisted 参数形态）**——~~stocks.list 扩字段~~ 系伪暴�
   SDK intl.issue_info("00700") 返回完整档案 ✓（00823=raw 无房托发行档，诚实 nil）；手动触发
   无事件 run failed 属预期（事件驱动）。
 - **T7 usall 快照失败告警 ✓ 已发布**：Notify WARN 接线（try 包裹），执行机回归 23 绿。
+- **MCP 运行时 test 重部署 ✓ 已闭环（12-31）**：wheel 0.1.0（sha256 aa2234…）→ 新 release，
+  **运行时 wmshare 4.63.0**；`healthz`/`readyz` 双绿（tools=29/functions=494）、SDK 同步检查
+  test=ok。**通道纠错**：特权操作走运维手册已写明的 root SSH 通道，不是普通账号 `sudo -n`
+  （其 sudoers 只授了一条 nginx 命令，systemctl 走 polkit 交互认证必然失败）。
+  **prod 仍 4.62.1 落后，待当次明示**。
 - **新欠账登记**：①JODI 及时性不达标缓上（源=annual CSV period 滞后 ~12 个月，上码前置=采集侧
   补 flash 腿——月度 flash 数据源在 jodidata.org 存在）；②三峡页面专栏 KPI 空值修复（同 T1 根因，
   reader 改帧内取值即可）；③**本地 NAS 脚本树曾落后两周**（12-31 已快进至 c2790d18）——
