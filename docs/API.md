@@ -3490,16 +3490,16 @@ cli.equity.query_buyback_plan("600519", limit=10, begin="2025-01-01", end="2026-
 
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
-| `repurchase_shares` | float? | 股 | [0, 1e+12] | 回购数量 |
-| `repurchase_amount` | float? | 元 | [0, 1e+12] | 回购金额 |
+| `repurchase_shares` | float? | 股 | [0, 1e+12] | 回购数量（股） |
+| `repurchase_amount` | float? | 元 | [0, 1e+12] | 回购金额（元） |
 | `notice_date` | string? | — | — | 公告日期 |
 | `security_code` | string? | — | — | 证券代码 |
 | `security_name` | string? | — | — | 证券简称 |
 | `trade_date` | string? | — | — | 成交日期 YYYY-MM-DD |
-| `close_price` | float? | — | — | 当日收盘价（元） |
-| `price_low` | float? | — | — | 成交价下限（元） |
-| `price_high` | float? | — | — | 成交价上限（元） |
-| `method` | string? | — | — | 回购方式代码（如 001） |
+| `close_price` | float? | — | [0, 1e+06] | 当日收盘价（元） |
+| `price_low` | float? | — | [0, 1e+06] | 成交价下限（元） |
+| `price_high` | float? | — | [0, 1e+06] | 成交价上限（元） |
+| `method` | string? | — | — | 回购方式代码（如 002） |
 | `ccy` | string? | — | — | 币种（ISO） |
 
 **示例**
@@ -3511,6 +3511,8 @@ cli.equity.query_buyback_detail("000002")
 **使用说明**
 
 - 仅 A 股有明细面；港股标的返回空表（本域无港股回购数据源）
+- 返回形态随数据存在性变化：有数据返回单行 MAP（object），无数据返回空数组（[]）。 本面绕过 _out 收口以保持 2.0 以来历史形态（见门面 docstring），调用方须先判类型
+- price_low/price_high/close_price 为源端原值直通（HGZDJ/HGZGJ/SPJ），SDK 不做换算。 2026-12-31 实测：个别标的源端脏（000333 明细价 13.17~15.09，反算均价 13.84 在该票 近 5 年任何交易日均不存在，区间实为 40.09~96.60，且当日无除权跳空）——定性为源端 填错而非复权口径。同批 000002/601318 正常（均价/收盘 0.996/1.005）。使用前建议 以「反算均价 ÷ close_price」偏离 >20% 视为可疑，勿直接用于择时分析
 
 **相关接口**：`cli.equity.query_release` · `cli.equity.query_release_batches` · `cli.equity.query_release_holders`
 
@@ -14613,7 +14615,7 @@ A 股机构调研/业绩说明会（上游数据服务，raw 直读）。 统计
 | `equity.query_release_batches` | 限售解禁批次明细 | 原始数据 | L0 | `sym:string` — 股票代码 · `limit:int=40` — 批次条数（PROPS 形态受 limit 约束） | ARR · 解禁批次行（股数=万股、市值=亿元；*_pct 字段为 57.55=57.55% 口径）；字段 date:string（解禁日期） / type:string（解禁类型） / name:string?（证券简称） / able_wan:float?（解禁数量（万股）） / current_free_wan:float?（当前可流通股数（万股）） / non_free_wan:float?（解禁后仍受限（万股）） / total_pct:float?（解禁占总股本比（百分数）） / free_pct:float?（解禁占流通盘比（百分数，可 >100）） / cap_yi:float?（解禁市值（亿元，待解禁按抓取日现价估算）） / price:float?（解禁当日价（元）） / a20_pct:float?（解禁后 20 日涨跌幅（百分数）） / b20_pct:float?（B 股 20 日涨跌幅（百分数）） / holders:float?（批内持有人数） | 量级界 `able_wan`、`total_pct`、`free_pct`、`cap_yi`、`price`、`a20_pct`、`b20_pct`、`current_free_wan`、`non_free_wan`、`holders` | 例：`cli.call("equity.query_release_batches", sym='001389', limit=60)`
 | `equity.query_release_holders` | 历史解禁股东（前 N 大） | 原始数据 | L0 | `sym:string` — 股票代码 · `limit:int=40` — 返回前 N 大（按新增上市股份降序） | MAP · {rows, total, shown, truncated} | 量级界 `shown`、`total` | 例：`cli.call("equity.query_release_holders", sym='300910', limit=60)`
 | `equity.query_buyback_plan` | 回购方案全览 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 回购方案行；字段 security_code:string（股票代码） / security_name:string（股票简称） / repur_code:string（回购代码） / progress:string?（回购进度） / purpose:string（回购目的） / start_date:string?（开始日期） / end_date:string?（截止日期） / price_cap:float?（回购价格上限（元）） / price_lower:float?（回购价格下限（元）） / amount_limit:float?（回购金额上限（元）） / amount_lower:float?（回购金额下限（元）） / num_cap:float?（回购数量上限（股）） / num_lower:float?（回购数量下限（股）） / update_date:string?（更新日期） | 量级界 `price_cap`、`price_lower`、`amount_limit`、`amount_lower`、`num_cap`、`num_lower` | 例：`cli.call("equity.query_buyback_plan", sym='688496', limit=40)`
-| `equity.query_buyback_detail` | 回购执行明细 | 原始数据 | L0 | `sym:string`（签名） | MAP · 回购明细规范化行（投影合同 + 上游原始键）；字段 repurchase_shares:float?（回购数量） / repurchase_amount:float?（回购金额） / notice_date:string?（公告日期） / security_code:string?（证券代码） / security_name:string?（证券简称） / trade_date:string?（成交日期 YYYY-MM-DD） / close_price:float?（当日收盘价（元）） / price_low:float?（成交价下限（元）） / price_high:float?（成交价上限（元）） / method:string?（回购方式代码（如 001）） / ccy:string?（币种（ISO）） | 量级界 `repurchase_shares`、`repurchase_amount` | 例：`cli.call("equity.query_buyback_detail", sym='300347')`
+| `equity.query_buyback_detail` | 回购执行明细 | 原始数据 | L0 | `sym:string`（签名） | MAP · 回购执行明细行；字段 repurchase_shares:float?（回购数量（股）） / repurchase_amount:float?（回购金额（元）） / notice_date:string?（公告日期） / security_code:string?（证券代码） / security_name:string?（证券简称） / trade_date:string?（成交日期 YYYY-MM-DD） / close_price:float?（当日收盘价（元）） / price_low:float?（成交价下限（元）） / price_high:float?（成交价上限（元）） / method:string?（回购方式代码（如 002）） / ccy:string?（币种（ISO）） | 量级界 `repurchase_shares`、`repurchase_amount`、`close_price`、`price_low`、`price_high` | 例：`cli.call("equity.query_buyback_detail", sym='300347')`
 | `buyback.snapshot` | 回购六口径快照 | 原始数据 | L0 | `sym:string` — 6 位 A 股裸码（本面仅 A 股；港股/美股调用返回空结果 + market_note，不发请求不计 EC） | MAP · 回购六口径（元/原币；无数据源字段 nil，不伪造 0） | 量级界 `exec_1y`、`exec_total`、`plan_1y`、`plan_total`、`plan_1y_cancel`、`plan_total_cancel` | 例：`cli.call("buyback.snapshot", sym='600519')`
 | `equity.query_reorg` | 并购重组 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 重组行；字段 security_code:string（证券代码） / security_name:string（证券简称） / transferee:string?（受让方） / transferor:string?（转让方） / transfer_ratio:float?（转让比例（小数）） / object_type:string?（标的类型） / deal_amount:float?（交易金额（元）） / progress:string?（进度） / transfer_way:string?（转让方式） / list_notice_date:string?（权益变动披露日） / notice_date:string?（公告日） / ccy:string?（币种） | `transfer_ratio`:百分数→小数；量级界 `transfer_ratio`、`deal_amount` | 例：`cli.call("equity.query_reorg", sym='603363', limit=40)`
 | `equity.query_related_trade` | 关联交易 | 原始数据 | L0 | `sym:string` · `limit:int` · `begin:string` · `end:string`（签名） | ARR · 关联交易行；字段 security_code:string（股票代码） / security_name:string（股票简称） / related_party:string（交易方（关联方）） / relation:string（关联关系） / trade_amt:float?（交易金额（元）） / ccy:string（币种） / profile:string（交易概况） / trade_way:string（交易方式） / notice_date:string?（公告日期） / is_control:string（是否关联人（源 IS_CONTROL）） | 量级界 `trade_amt` | 例：`cli.call("equity.query_related_trade", sym='600900', limit=40)`

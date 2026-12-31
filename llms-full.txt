@@ -55,7 +55,7 @@
 - `cbond.price_steps`: {"checks": ["price_step_change"], "ranges": {"change": [-1, 5], "prev": [0, 10000], "price": [0, 10000]}}
 - `cbond.query`: {"ranges": {"floorBase": [0, 10000.0]}}
 - `cbond.quote_list`: {"ranges": {"coupon_ir": [0, 0.15], "premium_ratio": [-100, 1000]}, "units": {"coupon_ir": "percent", "premium_ratio": "percent"}}
-- `equity.query_buyback_detail`: {"ranges": {"repurchase_amount": [0, 1000000000000.0], "repurchase_shares": [0, 1000000000000.0]}}
+- `equity.query_buyback_detail`: {"ranges": {"close_price": [0, 1000000.0], "price_high": [0, 1000000.0], "price_low": [0, 1000000.0], "repurchase_amount": [0, 1000000000000.0], "repurchase_shares": [0, 1000000000000.0]}}
 - `equity.query_buyback_plan`: {"ranges": {"amount_limit": [0, 1000000000000.0], "amount_lower": [0, 1000000000000.0], "num_cap": [0, 1000000000000.0], "num_lower": [0, 1000000000000.0], "price_cap": [0, 1000000.0], "price_lower": [0, 1000000.0]}}
 - `equity.query_capital_change`: {"ranges": {"free_shares": [0, 10000000000000.0], "total_shares": [0, 10000000000000.0]}}
 - `equity.query_capital_change_at`: {"ranges": {"free_shares": [0, 10000000000000.0], "total_shares": [0, 10000000000000.0]}}
@@ -5690,16 +5690,16 @@ cli.equity.query_buyback_plan("600519", limit=10, begin="2025-01-01", end="2026-
 
 | 字段 | 类型 | 单位/换算 | 守护范围 | 说明 |
 |---|---|---|---|---|
-| `repurchase_shares` | float? | 股 | [0, 1e+12] | 回购数量 |
-| `repurchase_amount` | float? | 元 | [0, 1e+12] | 回购金额 |
+| `repurchase_shares` | float? | 股 | [0, 1e+12] | 回购数量（股） |
+| `repurchase_amount` | float? | 元 | [0, 1e+12] | 回购金额（元） |
 | `notice_date` | string? | — | — | 公告日期 |
 | `security_code` | string? | — | — | 证券代码 |
 | `security_name` | string? | — | — | 证券简称 |
 | `trade_date` | string? | — | — | 成交日期 YYYY-MM-DD |
-| `close_price` | float? | — | — | 当日收盘价（元） |
-| `price_low` | float? | — | — | 成交价下限（元） |
-| `price_high` | float? | — | — | 成交价上限（元） |
-| `method` | string? | — | — | 回购方式代码（如 001） |
+| `close_price` | float? | — | [0, 1e+06] | 当日收盘价（元） |
+| `price_low` | float? | — | [0, 1e+06] | 成交价下限（元） |
+| `price_high` | float? | — | [0, 1e+06] | 成交价上限（元） |
+| `method` | string? | — | — | 回购方式代码（如 002） |
 | `ccy` | string? | — | — | 币种（ISO） |
 
 **示例**
@@ -5711,6 +5711,8 @@ cli.equity.query_buyback_detail("000002")
 **使用说明**
 
 - 仅 A 股有明细面；港股标的返回空表（本域无港股回购数据源）
+- 返回形态随数据存在性变化：有数据返回单行 MAP（object），无数据返回空数组（[]）。 本面绕过 _out 收口以保持 2.0 以来历史形态（见门面 docstring），调用方须先判类型
+- price_low/price_high/close_price 为源端原值直通（HGZDJ/HGZGJ/SPJ），SDK 不做换算。 2026-12-31 实测：个别标的源端脏（000333 明细价 13.17~15.09，反算均价 13.84 在该票 近 5 年任何交易日均不存在，区间实为 40.09~96.60，且当日无除权跳空）——定性为源端 填错而非复权口径。同批 000002/601318 正常（均价/收盘 0.996/1.005）。使用前建议 以「反算均价 ÷ close_price」偏离 >20% 视为可疑，勿直接用于择时分析
 
 **相关接口**：`cli.equity.query_release` · `cli.equity.query_release_batches` · `cli.equity.query_release_holders`
 

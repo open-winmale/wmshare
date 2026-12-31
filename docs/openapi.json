@@ -22653,16 +22653,16 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "回购明细规范化行（投影合同 + 上游原始键）",
+                  "description": "回购执行明细行",
                   "type": "object",
                   "properties": {
                     "repurchase_shares": {
                       "type": "number",
-                      "description": "回购数量"
+                      "description": "回购数量（股）"
                     },
                     "repurchase_amount": {
                       "type": "number",
-                      "description": "回购金额"
+                      "description": "回购金额（元）"
                     },
                     "notice_date": {
                       "type": "string",
@@ -22694,7 +22694,7 @@
                     },
                     "method": {
                       "type": "string",
-                      "description": "回购方式代码（如 001）"
+                      "description": "回购方式代码（如 002）"
                     },
                     "ccy": {
                       "type": "string",
@@ -22715,6 +22715,18 @@
             "repurchase_amount": [
               0,
               1000000000000.0
+            ],
+            "close_price": [
+              0,
+              1000000.0
+            ],
+            "price_low": [
+              0,
+              1000000.0
+            ],
+            "price_high": [
+              0,
+              1000000.0
             ]
           }
         }

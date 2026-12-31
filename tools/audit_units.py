@@ -289,9 +289,6 @@ MATRIX_FIELD_EXEMPTS: dict[tuple[str, str], str] = {
     # 2c-live 补（2026-12-17 终轮）
     ("futures.query_bars", "oi"): "raw 行附带列（门面投影 oi→open_interest 已有界）",
     ("futures.query_bars", "percent"): "raw 行附带列（percent 小数对前结算，合同 shape 键外）",
-    ("equity.query_buyback_detail", "close_price"): "raw 行附带列（合同 shape 3 键：股/额/公告日）",
-    ("equity.query_buyback_detail", "price_high"): "raw 行附带列",
-    ("equity.query_buyback_detail", "price_low"): "raw 行附带列",
     ("financing.preshares", "price"): "raw 键 price 经门面投影为 issue_price（已有界）",
     # store.latest 原行的港美/估值稀疏列（A 股客户端恒空，门面合同无）
     ("kline.query_last", "amount_post"): "raw 附随列（美股盘后额，A 股客户端恒空）",

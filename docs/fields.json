@@ -2532,6 +2532,18 @@
             "repurchase_amount": [
               0,
               1000000000000.0
+            ],
+            "close_price": [
+              0,
+              1000000.0
+            ],
+            "price_low": [
+              0,
+              1000000.0
+            ],
+            "price_high": [
+              0,
+              1000000.0
             ]
           },
           "checks": [],
@@ -2540,7 +2552,7 @@
               "name": "repurchase_shares",
               "type": "float64",
               "optional": true,
-              "desc": "回购数量",
+              "desc": "回购数量（股）",
               "unit": "股",
               "range": [
                 0,
@@ -2551,7 +2563,7 @@
               "name": "repurchase_amount",
               "type": "float64",
               "optional": true,
-              "desc": "回购金额",
+              "desc": "回购金额（元）",
               "unit": "元",
               "range": [
                 0,
@@ -2586,25 +2598,37 @@
               "name": "close_price",
               "type": "float64",
               "optional": true,
-              "desc": "当日收盘价（元）"
+              "desc": "当日收盘价（元）",
+              "range": [
+                0,
+                1000000.0
+              ]
             },
             {
               "name": "price_low",
               "type": "float64",
               "optional": true,
-              "desc": "成交价下限（元）"
+              "desc": "成交价下限（元）",
+              "range": [
+                0,
+                1000000.0
+              ]
             },
             {
               "name": "price_high",
               "type": "float64",
               "optional": true,
-              "desc": "成交价上限（元）"
+              "desc": "成交价上限（元）",
+              "range": [
+                0,
+                1000000.0
+              ]
             },
             {
               "name": "method",
               "type": "string",
               "optional": true,
-              "desc": "回购方式代码（如 001）"
+              "desc": "回购方式代码（如 002）"
             },
             {
               "name": "ccy",

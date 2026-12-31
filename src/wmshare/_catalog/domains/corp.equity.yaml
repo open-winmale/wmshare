@@ -407,7 +407,41 @@ functions:
             - {name: num_cap, type: float64, cn: 回购数量上限（股）, optional: true}
             - {name: num_lower, type: float64, cn: 回购数量下限（股）, optional: true}
             - {name: update_date, type: string, cn: 更新日期, optional: true}
-  - {name: equity.query_buyback_detail, cn: 回购执行明细, layer: L0, normalize_with: equity.fmt_buyback_detail, field_units: {repurchase_shares: 股, repurchase_amount: 元}, ranges: {repurchase_shares: [0, 1.0e+12], repurchase_amount: [0, 1.0e+12]}, notes: ['仅 A 股有明细面；港股标的返回空表（本域无港股回购数据源）']}
+  - name: equity.query_buyback_detail
+    cn: 回购执行明细
+    layer: L0
+    normalize_with: equity.fmt_buyback_detail
+    field_units: {repurchase_shares: 股, repurchase_amount: 元}
+    # 价格三列界同域 close [0,1e6]（2026-12-31 补：此前未声明，13.17 vs 93.65 类
+    # 量级错位无法被 audit 捕获）；股数/金额界沿用 2026-12-17 审计 2c 口径
+    ranges: {repurchase_shares: [0, 1.0e+12], repurchase_amount: [0, 1.0e+12],
+             close_price: [0, 1.0e+06], price_low: [0, 1.0e+06], price_high: [0, 1.0e+06]}
+    notes:
+      - 仅 A 股有明细面；港股标的返回空表（本域无港股回购数据源）
+      - 返回形态随数据存在性变化：有数据返回单行 MAP（object），无数据返回空数组（[]）。
+        本面绕过 _out 收口以保持 2.0 以来历史形态（见门面 docstring），调用方须先判类型
+      - price_low/price_high/close_price 为源端原值直通（HGZDJ/HGZGJ/SPJ），SDK 不做换算。
+        2026-12-31 实测：个别标的源端脏（000333 明细价 13.17~15.09，反算均价 13.84 在该票
+        近 5 年任何交易日均不存在，区间实为 40.09~96.60，且当日无除权跳空）——定性为源端
+        填错而非复权口径。同批 000002/601318 正常（均价/收盘 0.996/1.005）。使用前建议
+        以「反算均价 ÷ close_price」偏离 >20% 视为可疑，勿直接用于择时分析
+    returns:
+      desc: 行或空数组 · 回购执行明细（无数据时返回 []，不返回 None）
+      shape:
+        kind: object
+        cn: 回购执行明细行
+        fields:
+          - {name: repurchase_shares, type: float64, cn: 回购数量（股）, optional: true}
+          - {name: repurchase_amount, type: float64, cn: 回购金额（元）, optional: true}
+          - {name: notice_date, type: string, cn: 公告日期, optional: true}
+          - {name: security_code, type: string, cn: 证券代码, optional: true}
+          - {name: security_name, type: string, cn: 证券简称, optional: true}
+          - {name: trade_date, type: string, cn: 成交日期 YYYY-MM-DD, optional: true}
+          - {name: close_price, type: float64, cn: 当日收盘价（元）, optional: true}
+          - {name: price_low, type: float64, cn: 成交价下限（元）, optional: true}
+          - {name: price_high, type: float64, cn: 成交价上限（元）, optional: true}
+          - {name: method, type: string, cn: 回购方式代码（如 002）, optional: true}
+          - {name: ccy, type: string, cn: 币种（ISO）, optional: true}
   - name: buyback.snapshot
     cn: 回购六口径快照
     kind: raw
