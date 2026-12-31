@@ -1243,7 +1243,7 @@ class EquityNS(_Ns):
     def query_buyback_detail(self, sym: str | None = None, _raw: bool = False) -> EquityQuery_buyback_detailRow | dict[str, Any]:
         """回购执行明细
 
-:returns: 行或空数组 · 回购执行明细（无数据时返回 []，不返回 None）
+:returns: 单行回购执行明细；查无数据为 None（单实体快照，不返回空数组/空壳）
         """
         kw: dict[str, Any] = {}
         if sym is not None:

@@ -17,7 +17,7 @@ import pytest
 from wmshare.api import COMPOSITE_METHODS, FRIENDLY_INDEX, FRIENDLY_NAMESPACES
 from wmshare.catalog import load
 from wmshare.client import Client
-from wmshare.errors import LimitError
+from wmshare.errors import LimitError, UsageError
 
 
 class FakeSession:
@@ -276,3 +276,145 @@ def test_generated_legacy_namespaces_fully_registered():
             if name.split(".", 1)[0] not in ("indices", "income", "bonus", "rptdom"):
                 continue
             assert name in SURFACES, f"生成层面未登记契约：{name}"
+
+
+# ------------------------------------------------- 单实体快照（kind=object）形态统一
+# 2026-12-31：`equity.query_buyback_detail` 被实测发现「有数据 dict / 无数据 list」
+# 类型漂移（4.3.0 加的 `[]` 兜底），是 44 个 object 面里唯一的例外，也违背
+# INTERFACE_SPEC「单实体快照 → dict；查无数据 → None，绝不伪装成空壳 dict」。
+# 只改这一处等于没闭环——下列门禁用**假客户端回 None** 逐个打穿全部 object 面，
+# 锁死「无数据时不得出现 list（空或非空）」，新增面自动入闸。
+_UNSET = object()
+
+
+class _NullSession:
+    """eval 结果恒为 JSON null（模拟「这只票没有该数据」）。"""
+
+    def post(self, url, json=None, data=None, headers=None, timeout=None):
+        class R:
+            status_code = 200
+            text = "{}"
+
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                if url.endswith("/v1/oauth/token"):
+                    return {"data": {"access_token": "tok", "expires_in": 3600}}
+                return {"success": True, "data": {"result": None}}
+
+        return R()
+
+
+def _null_client():
+    return Client(base_url="https://t.example", client_id="i", client_secret="s",
+                  catalog=load(), session=_NullSession())
+
+
+def _object_faces():
+    """目录里所有公开的 kind=object 单实体快照面（含 L1 规范化函数外的 L0/L1）。"""
+    cat = load()
+    out = {}
+    for dom_id in sorted(cat.domains):
+        for fn in cat.domains[dom_id].get("functions") or []:
+            if fn.get("internal"):
+                continue
+            shape = ((fn.get("returns") or {}).get("shape") or {})
+            if shape.get("kind") == "object":
+                out[fn["name"]] = fn
+    return out
+
+
+def _resolve_entry(c, ns, method):
+    """取该面的可调用入口：friendly 类 → 生成层类 → None。
+
+    多数 object 面在 friendly 类上并无显式方法，只能经 ``_Api.__getattr__``
+    目录委托拿到（``hasattr(type(inst), m)`` 为 False）——首版门禁用类属性
+    判断，整批被跳过成假绿。这里必须真取属性以触发委托。
+    """
+    from wmshare.api._generated import NAMESPACES as _GEN
+
+    for factory in (lambda: FRIENDLY_NAMESPACES.get(ns) and
+                    getattr(FRIENDLY_NAMESPACES[ns](c), method, None),
+                    lambda: ns in _GEN and getattr(_GEN[ns](c), method, None)):
+        try:
+            fn = factory()
+        except (AttributeError, UsageError):
+            fn = None
+        if fn is not None:
+            return fn
+    return None
+
+
+def _call_friendly_no_data(c, ns, method, fn_meta):
+    """用「上游恒 null」的客户端调门面；调用不了就返回 _UNSET。
+
+    实参按**入口自身签名**的必填形参补（门面用 ``symbol``、目录合同用 ``sym``，
+    两者不同名——首版按目录名填，导致 ``query_buyback_detail`` 等面 TypeError
+    被跳过成假绿）。签名里出现本门禁不认识的必填形参（如 ``file_key``）才跳过。
+    """
+    bound = _resolve_entry(c, ns, method)
+    if bound is None:
+        return _UNSET
+    try:
+        params = inspect.signature(bound).parameters
+    except (TypeError, ValueError):
+        return _UNSET
+    kwargs = {}
+    for name, p in params.items():
+        if name.startswith("_") or p.default is not inspect.Parameter.empty:
+            continue
+        if p.kind in (inspect.Parameter.VAR_POSITIONAL,
+                      inspect.Parameter.VAR_KEYWORD):
+            continue
+        if name in ("sym", "symbol", "stock_code"):
+            kwargs[name] = "600519"
+        elif name == "code":
+            kwargs[name] = "$CPI"
+        elif name == "annual":
+            kwargs[name] = 2024
+        elif name == "sampling":
+            kwargs[name] = "Q4"
+        else:
+            return _UNSET
+    try:
+        return bound(**kwargs)
+    except (TypeError, LimitError, UsageError):
+        return _UNSET  # 参数合同不匹配（如 read_text 要 file_key）：不在本门禁口径
+
+
+def test_object_faces_never_return_list_when_no_data():
+    """单实体快照无数据时不得返回 list —— 统一为 None（或失败信封 / 空 dict）。
+
+    `[]` 让调用方必须先判类型才能取字段，且与同库其余 object 面不同形。
+    本门禁按目录自动枚举（新增 object 面自动入闸），不靠白名单。
+    """
+    offenders = []
+    seen = []
+    for name, fn_meta in _object_faces().items():
+        ns, method = name.split(".", 1)
+        out = _call_friendly_no_data(_null_client(), ns, method, fn_meta)
+        if out is _UNSET:
+            continue
+        seen.append(name)
+        if isinstance(out, (list, tuple)):
+            offenders.append((name, type(out).__name__, repr(out)[:40]))
+    assert seen, "门禁未覆盖任何 object 面——探针失配，检查 FRIENDLY_NAMESPACES 映射"
+    assert not offenders, (
+        "单实体快照（kind=object）无数据时返回了 list，应统一为 None："
+        + ", ".join(f"{n} -> {t} {v}" for n, t, v in offenders))
+
+
+def test_buyback_detail_no_data_is_none_like_cli_call():
+    """回归锁：query_buyback_detail 三入口（friendly / cli.call / 生成层）同形。
+
+    4.65.0 前 friendly 无数据给 `[]` 而 cli.call 给 None，同一语义面两条入口
+    不同形（2026-12-31 实测 000002 有数据 dict、600519 无数据）。
+    """
+    c = _null_client()
+    assert c.equity.query_buyback_detail("600519") is None
+    assert c.call("equity.query_buyback_detail", sym="600519") is None
+    from wmshare.api._generated import NAMESPACES as _GEN
+
+    if "equity" in _GEN:
+        assert _GEN["equity"](c).query_buyback_detail("600519") is None

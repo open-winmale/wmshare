@@ -1418,7 +1418,6 @@ def test_equity_domain_smoke(cli):
         ("equity.query_guarantee", lambda: cli.equity.query_guarantee("600519", 5)),
         ("equity.query_litigation", lambda: cli.equity.query_litigation("600519", 5)),
         ("equity.query_violation", lambda: cli.equity.query_violation("600519", 5)),
-        ("equity.query_buyback_detail", lambda: cli.equity.query_buyback_detail("600519")),
     ):
         _assert_nonempty_rows_no_shells(_call_or_xfail(fn), label, allow_empty=True)
 
@@ -1426,6 +1425,7 @@ def test_equity_domain_smoke(cli):
     hn = _call_or_xfail(lambda: cli.equity.query_holdernum("600519"))
     assert isinstance(hn, dict) and int(hn.get("holder_total_num") or 0) > 0, hn
     for label, fn in (
+        ("equity.query_buyback_detail", lambda: cli.equity.query_buyback_detail("600519")),
         ("equity.query_exec_change", lambda: cli.equity.query_exec_change("600519")),
         ("equity.query_exec_change_at", lambda: cli.equity.query_exec_change_at("600519", 2024, "Q4")),
         ("equity.query_capital_change", lambda: cli.equity.query_capital_change("600519")),

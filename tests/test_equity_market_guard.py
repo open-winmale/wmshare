@@ -4,6 +4,10 @@
 `query_buyback_detail/plan` 返回 ``None``（调用方 ``len()`` 直接崩）。仓内
 `market.intl.yaml:18` 的约定是「A 股调港美股函数多返回空」，反方向（只有 A 股
 数据的函数被港股调用）必须显式拒绝，否则用户分不清「不支持」与「没数据」。
+
+2026-12-31 收敛：`query_buyback_detail` 是 kind=object 的单行快照，无数据
+保持 ``None``（不再归一为 ``[]``，见 test_buyback_detail_none_stays_none 与
+COMPATIBILITY §4.11）。
 """
 
 from __future__ import annotations
@@ -83,11 +87,16 @@ def test_holder10_rejects_hk_client():
     assert ei.value.code == "market"
 
 
-def test_buyback_detail_none_becomes_empty_list(monkeypatch):
-    """港股无明细面时上游给 None；门面须归一为 []（返回形态仍是行数组，不变）。"""
+def test_buyback_detail_none_stays_none(monkeypatch):
+    """港股无明细面时上游给 None；单实体快照门面须原样返回 None。
+
+    4.65.0 收敛（原断言 `== []`）：该面是 kind=object 的单行快照，无数据给 None
+    （INTERFACE_SPEC：单实体快照查无数据 → None，不伪装成空壳/空数组），与
+    cli.call 及目录层同形；`[]` 会让调用方必须先判类型。迁移见 COMPATIBILITY §4.11。
+    """
     c = _client([])
     monkeypatch.setattr(c, "call", lambda *a, **k: None)
-    assert c.equity.query_buyback_detail("600519") == []
+    assert c.equity.query_buyback_detail("600519") is None
 
 
 def test_buyback_plan_none_becomes_empty_frame(monkeypatch):

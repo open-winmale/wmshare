@@ -274,6 +274,30 @@
   未随本批，另登记）。
 - 状态：生效（4.63.0 起）。
 
+### 4.11 `equity.query_buyback_detail` 无数据返回 `None`（原 `[]`，2026-12-31，MAJOR 级形态变更）
+
+- **变更**：`cli.equity.query_buyback_detail(symbol)` 查无数据时返回 `None`，
+  不再返回空数组 `[]`。有数据时不变（单行 `dict`）。
+- **理由**：该面目录声明 `kind: object`，是**单实体快照**；INTERFACE_SPEC
+  「三类唯一合法返回形态」规定单实体快照为 `dict`/标量、查无数据为 `None`
+  （绝不伪装成空壳）。而 4.3.0 为免港股调用方 `len()` 崩加了 `[]` 兜底，
+  使同一函数在 `dict`（有数据）/`list`（无数据）间**类型漂移**，调用方必须先
+  判类型；且同一语义面的 `cli.call(...)` 与目录层一直返回 `None`——两条入口
+  不同形，违背「同语义面同形」。全库另外 32 个 `kind=object` 面无例外返回
+  `None`（2026-12-31 逐一实测），本面是唯一例外。
+- **迁移**：判空从 `if not rows:` 保持不变（`None` 与 `[]` 同义）；若代码对返回值
+  做了 `len()`/列表推导/`rows[0]`，改为先取 dict：`d = cli.equity.query_buyback_detail(sym)`
+  → `if d: ...`，字段直接 `d["repurchase_shares"]`。需要原始口径用
+  `_raw=True`（一直返回 `None`，行为未变）。
+- **影响面**：仅无数据分支（港股标的全量、A 股无回购明细的标的）。有数据分支
+  零变化，无 EC 变化。已在 `docs/COMPATIBILITY.md` §3.4 例外条款下作为
+  **数据正确性缺陷改正**处理，随下个 MAJOR 正式化（`[]` 从未是正确形态，
+  不保留双形态弃用窗口——保留只会让类型漂移继续存在）。
+- **门禁**：新增 `tests/test_return_shape_contract.py::test_object_faces_never_return_list_when_no_data`
+  按目录自动枚举全部 `kind=object` 面，无数据返回 list 即红（新增面自动入闸，
+  无白名单）；`test_buyback_detail_no_data_is_none_like_cli_call` 锁三入口同形。
+- 状态：生效（4.65.0 起）。
+
 ## 5. 变更公告模板（写入 CHANGELOG 对应版本段）
 
 ```markdown

@@ -22624,8 +22624,8 @@
     "/equity/query_buyback_detail": {
       "post": {
         "operationId": "equity_query_buyback_detail",
-        "summary": "回购执行明细单行（已回购股数/金额/公告日）。",
-        "description": "仅 A 股有明细面；港股标的返回**空行数组**（本域无港股回购数据源）。、.. note::、本方法历史上直接返回行数组（不经 ``_out``），2.0 起未改；为免静默、改变返回形态，这里保持「行数组」不变，只在无数据时把 ``None`` 归一为、``[]``（此前港股会返回 ``None``，调用方 ``len()`` 直接崩）。、底层目录函数 `equity.query_buyback_detail`。SDK 调用：`cli.equity.query_buyback_detail(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
+        "summary": "回购执行明细单行（已回购股数/金额/公告日）；无数据返回 ``None``。",
+        "description": "仅 A 股有明细面；港股标的返回 ``None``（本域无港股回购数据源）。、:returns: 单行 MAP（``dict``）或 ``None``——本面是**单实体快照**，返回形态、单一，与 ``cli.call(\"equity.query_buyback_detail\", ...)`` 及目录层同形。、判空用 ``if not detail:``（``None`` 与空 dict 同义），勿假定可 ``len()``、或可迭代。、.. note::、4.65.0 前无数据返回 ``[]``（4.3.0 起为免港股 ``len()`` 崩加的兜底），、使同一函数在「有数据 dict / 无数据 list」间类型漂移，调用方必须先判类型；、与 INTERFACE_SPEC「单实体快照 → dict，查无数据 → None，绝不伪装成空壳」、相悖，且同库另外 32 个 object 面无一例外返回 ``None``。现统一为 ``None``、（迁移见 docs/COMPATIBILITY.md §4.11）。、底层目录函数 `equity.query_buyback_detail`。SDK 调用：`cli.equity.query_buyback_detail(...)`；实际经网关 POST /v1/analysis/xs/eval 执行。",
         "tags": [
           "参考数据"
         ],
@@ -22637,7 +22637,8 @@
                 "type": "object",
                 "properties": {
                   "symbol": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "6 位 A 股裸码（自动归一前缀/后缀）"
                   }
                 },
                 "required": [

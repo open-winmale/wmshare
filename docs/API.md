@@ -3470,7 +3470,7 @@ cli.equity.query_buyback_plan("600519", limit=10, begin="2025-01-01", end="2026-
 
 #### `cli.equity.query_buyback_detail` — 回购执行明细
 
-回购执行明细单行（已回购股数/金额/公告日）。
+回购执行明细单行（已回购股数/金额/公告日）；无数据返回 ``None``。
 
 **适用场景**
 
@@ -3478,7 +3478,7 @@ cli.equity.query_buyback_plan("600519", limit=10, begin="2025-01-01", end="2026-
 - 已回购股数/金额单行速览
 - 回购进度公告对账
 
-**边界**：执行明细最新一行（披露口径）；金额=元；方案与六口径分别用 query_buyback_plan/buyback_snapshot；多票用 batch_all('equity.query_buyback_detail', codes)（≤500/批；批量省请求次数不省 EC）。
+**边界**：执行明细最新一行（披露口径）；金额=元；无数据返回 None（单行快照，非空表）；方案与六口径分别用 query_buyback_plan/buyback_snapshot；多票用 batch_all('equity.query_buyback_detail', codes)（≤500/批；批量省请求次数不省 EC）。
 
 **输入参数**
 
@@ -3510,8 +3510,9 @@ cli.equity.query_buyback_detail("000002")
 
 **使用说明**
 
-- 仅 A 股有明细面；港股标的返回空表（本域无港股回购数据源）
-- 返回形态随数据存在性变化：有数据返回单行 MAP（object），无数据返回空数组（[]）。 本面绕过 _out 收口以保持 2.0 以来历史形态（见门面 docstring），调用方须先判类型
+- 仅 A 股有明细面；港股标的返回 None（本域无港股回购数据源）
+- 返回形态单一：有数据返回单行 MAP（object），无数据返回 None（不返回 []，也不返回 空壳 dict）。本面是单实体快照，与 cli.call 及目录层同形；判空用 `if not detail:`
+- 4.65.0 前无数据返回 []（4.3.0 加的兜底），同一函数在 dict/list 间类型漂移、 调用方须先判类型；现按 INTERFACE_SPEC「单实体快照查无数据 → None」统一
 - price_low/price_high/close_price 为源端原值直通（HGZDJ/HGZGJ/SPJ），SDK 不做换算。 2026-12-31 实测：个别标的源端脏（000333 明细价 13.17~15.09，反算均价 13.84 在该票 近 5 年任何交易日均不存在，区间实为 40.09~96.60，且当日无除权跳空）——定性为源端 填错而非复权口径。同批 000002/601318 正常（均价/收盘 0.996/1.005）。使用前建议 以「反算均价 ÷ close_price」偏离 >20% 视为可疑，勿直接用于择时分析
 
 **相关接口**：`cli.equity.query_release` · `cli.equity.query_release_batches` · `cli.equity.query_release_holders`

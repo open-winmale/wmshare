@@ -22,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **客户端预检线按门面抬升**（`client._FACADE_LIMIT_RAISE`）：`max_limit` 默认 500 是跨门面通用保险丝，日频 2000 的合法请求会被它先行拦下。`macro.query`/`macro.spots` 登记 2000 作预检线，更细的按频度拒绝交给服务端（它知道该码真实频率）。保险丝本身未拆：超 2000 仍报 `LimitError`。
 - **合同同步**：`macro.query`/`macro.spots` 的 `boundary` 与 `n` 参数说明从「1–48」改为按频度上限并明示 `meta.cap`；`docs/API.md`/`llms-full.txt` 等生成物已重烤。
 
+### Changed
+
+- **`cli.equity.query_buyback_detail` 无数据返回 `None`（原 `[]`）**——返回形态统一，破坏性变更登记于 [COMPATIBILITY §4.11](docs/COMPATIBILITY.md)。该面是 `kind: object` 的**单实体快照**，INTERFACE_SPEC 规定其无数据语义为 `None`（不伪装成空壳）；而 4.3.0 为免港股调用方 `len()` 崩加了 `[]` 兜底，使同一函数在 `dict`（有数据）/`list`（无数据）间类型漂移，且与 `cli.call(...)`、目录层一直返回的 `None` 不同形。全库另外 32 个 `kind=object` 面无例外返回 `None`（2026-12-31 逐一实测），本面是唯一例外。
+  **迁移**：`if not rows:` 判空写法不变；若对返回值做了 `len()`/列表推导/`rows[0]`，改为 `d = cli.equity.query_buyback_detail(sym)` + `if d:` + `d["field"]`。有数据分支与 EC 零变化，仅无数据分支（港股全量、A 股无回购明细的标的）受影响。
+  **门禁**：新增 `test_object_faces_never_return_list_when_no_data`——按目录自动枚举全部 `kind=object` 面、用「上游恒 null」客户端逐个打穿，无数据返回 list 即红；新增面自动入闸、无白名单。另有 `test_buyback_detail_no_data_is_none_like_cli_call` 锁 friendly/`cli.call`/生成层三入口同形（已反证：还原旧 `[]` 行为时两测试均变红）。
+
 ## [4.64.0] - 2026-12-31
 
 回购数据面质量清偿批：返回契约补全 + `lim` 参数收编（两处均为实测发现的缺陷修复）。

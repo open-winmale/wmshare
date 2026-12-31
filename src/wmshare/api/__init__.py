@@ -5704,17 +5704,24 @@ class EquityApi(_Api):
                                   begin=begin, end=end) or [])
 
     def query_buyback_detail(self, symbol: str) -> Any:
-        """回购执行明细单行（已回购股数/金额/公告日）。
+        """回购执行明细单行（已回购股数/金额/公告日）；无数据返回 ``None``。
 
-        仅 A 股有明细面；港股标的返回**空行数组**（本域无港股回购数据源）。
+        仅 A 股有明细面；港股标的返回 ``None``（本域无港股回购数据源）。
+
+        :param symbol: 6 位 A 股裸码（自动归一前缀/后缀）
+        :returns: 单行 MAP（``dict``）或 ``None``——本面是**单实体快照**，返回形态
+            单一，与 ``cli.call("equity.query_buyback_detail", ...)`` 及目录层同形。
+            判空用 ``if not detail:``（``None`` 与空 dict 同义），勿假定可 ``len()``
+            或可迭代。
 
         .. note::
-           本方法历史上直接返回行数组（不经 ``_out``），2.0 起未改；为免静默
-           改变返回形态，这里保持「行数组」不变，只在无数据时把 ``None`` 归一为
-           ``[]``（此前港股会返回 ``None``，调用方 ``len()`` 直接崩）。
+           4.65.0 前无数据返回 ``[]``（4.3.0 起为免港股 ``len()`` 崩加的兜底），
+           使同一函数在「有数据 dict / 无数据 list」间类型漂移，调用方必须先判类型；
+           与 INTERFACE_SPEC「单实体快照 → dict，查无数据 → None，绝不伪装成空壳」
+           相悖，且同库另外 32 个 object 面无一例外返回 ``None``。现统一为 ``None``
+           （迁移见 docs/COMPATIBILITY.md §4.11）。
         """
-        rows = self._c.call("equity.query_buyback_detail", sym=symbol)
-        return [] if rows is None else rows
+        return _out(self._c.call("equity.query_buyback_detail", sym=symbol))
 
     def buyback_snapshot(self, symbol: str) -> Any:
         """回购六口径快照（exec/plan × 近1年/累计 × 含/不含注销式）。
@@ -9984,7 +9991,8 @@ DOC_SPEC: dict[tuple[str, str], dict] = {
             "已回购股数/金额单行速览",
             "回购进度公告对账",
         ],
-        "boundary": ("执行明细最新一行（披露口径）；金额=元；方案与六口径分别用 query_buyback_plan/buyback_snapshot；"
+        "boundary": ("执行明细最新一行（披露口径）；金额=元；无数据返回 None（单行快照，非空表）；"
+                     "方案与六口径分别用 query_buyback_plan/buyback_snapshot；"
                      "多票用 batch_all('equity.query_buyback_detail', codes)（≤500/批；批量省请求次数不省 EC）。"),
     },
     ("equity", "query_buyback_plan"): {
