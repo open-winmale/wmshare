@@ -352,6 +352,10 @@ intl.query_delisted 参数形态）**——~~stocks.list 扩字段~~ 系伪暴�
   真最新 M10=100.7；`macro.query` 的 `latest` 同为 100.7——两条宏观点路径互不一致。修复=改走新增的
   `macro.latest_doc`（`store.query(...,1,{"order":"-samplingTs"})` 显式排序）。复测：cpi 100.7 ✓ /
   fiscal.income 2.3379e12 ✓ / us.job.less 4.1 ✓ / PROPS 族（tsfstock/baijiu）诚实 null ✓。
+  **12-31 部署后 live 验收**（script `b208e335` → `pipeline-7700-job-19194`）：
+  `macro.asof("$CPI")`=**100.7** 与 `macro.query.latest`（M10）一致；`$M2`=3.5906e14 / `$PPI`=105.7 /
+  `$TSF_STOCK`=null（PROPS 族降级）；`macro.query("$CPI",4)` 序列 M07 100.5 / M08 100.8 / M09 100.9 /
+  M10 100.7 **逐期不同（未被污染）**；`indicator.get("$CPI")` 仍返 100.9/as_of 2026-09-30（PIT 语义未动）。
   **同批澄清（不改）**：`indicator.get` 的宏观码「当期」由标的财报游标决定（PIT 语义，600519→
   Q3→9-30），是 catalog 已文档化的**设计行为**（market.macro.yaml:37-43「宏观时序与最新期请统一用
   macro.query / macro.asof」）——不是缺陷，205+95 处 MEMO 扁平 `store.get` 同属该语义，保持原样。
