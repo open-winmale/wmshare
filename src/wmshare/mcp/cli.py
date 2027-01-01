@@ -225,6 +225,7 @@ def _setup(args: argparse.Namespace) -> int:
     api_key_stdin = bool(getattr(args, "api_key_stdin", False))
     api_key_inline = getattr(args, "api_key", None)
     has_client_flags = bool(args.client_id) or bool(args.client_secret) or bool(args.client_secret_stdin)
+    drop_keys: tuple[str, ...]
     if api_key_stdin or api_key_inline:
         if api_key_stdin and api_key_inline:
             raise ValueError("--api-key-stdin 与 --api-key 只能二选一")

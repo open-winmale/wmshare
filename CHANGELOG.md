@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [4.66.1] - 2027-01-01
+## [4.66.2] - 2027-01-01
 
 单 Key v2 认证（API Key v2）：一个不可读随机 key 即可鉴权，SDK / MCP / 直调 HTTP 全链路支持；旧版
 `client_id` + `client_secret` 双 Key 完全兼容（同存时单 Key 优先）。
