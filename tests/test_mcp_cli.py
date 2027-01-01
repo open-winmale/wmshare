@@ -141,16 +141,19 @@ def test_runtime_market_reads_credential_file(
 def test_credential_status_reads_file_without_values(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     from wmshare.mcp.core import credential_status
 
-    for key in ("WMSHARE_CLIENT_ID", "WMSHARE_CLIENT_SECRET"):
+    for key in ("WMSHARE_API_KEY", "WMSHARE_CLIENT_ID", "WMSHARE_CLIENT_SECRET"):
         monkeypatch.delenv(key, raising=False)
     path = tmp_path / "credentials.env"
     path.write_text("WMSHARE_CLIENT_ID=id\nWMSHARE_CLIENT_SECRET=secret\n", encoding="utf-8")
     monkeypatch.setenv("WMSHARE_CREDENTIALS", str(path))
     status = credential_status()
     assert status == {
+        "has_api_key": False,
         "has_client_id": True,
         "has_client_secret": True,
         "configured": True,
+        "credential_mode": "client_pair",
+        "api_key_hint": "",
         "credential_path": str(path),
         "market": "cn",
     }
