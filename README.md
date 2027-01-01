@@ -169,7 +169,10 @@ print(cat.function("bonus.snapshot_yield_ttm"))  # 参数 / 返回 / 示例合�
 ```
 
 **第 3 步 · 配置凭证（可选，长期额度用）**——在开放平台「我的 → 我的应用」取 `AppId` 与
-`API Key`（缺一不可，**用平台默认应用**，理由见上节）：
+`API Key`（缺一不可，**用平台默认应用**，理由见上节）。
+新接入推荐使用**单 Key v2**：在「我的应用 → API Keys」创建一个 Key，`export WMSHARE_API_KEY=<Key>` 即可
+（`Client(api_key="...")` 同理）；旧版 `WMSHARE_CLIENT_ID + WMSHARE_CLIENT_SECRET` 双 Key 继续可用，
+两者都配置时 `WMSHARE_API_KEY` 优先。
 
 ```bash
 export WMSHARE_CLIENT_ID=<AppId> WMSHARE_CLIENT_SECRET=<API Key>   # 方式一：环境变量
@@ -227,7 +230,7 @@ EC 按服务端物化的行计费，`cli.cost_estimate(...)` 先估，`last_ec_c
 
 - **先查目录再写代码**：`python3 -c "import wmshare; print(wmshare.load().search('股息'))"`
 - **MCP server**：29 个 task tools + **全部 310 个 friendly API**（286 核心 + 24 个组合接口，`wmshare_call(target=..., mode="api")` 兜底），两种接入：
-  - **本地 stdio**：`pip install "wmshare[mcp]"` → `wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn`（`wmshare-mcp doctor` 体检），最小配置 `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。
+  - **本地 stdio**：`pip install "wmshare[mcp]"` → 单 Key：`wmshare-mcp setup --api-key-stdin --market cn`（推荐；旧版 `--client-id <AppId> --client-secret-stdin` 仍可用；`wmshare-mcp doctor` 体检），最小配置 `{"mcpServers":{"wmshare":{"command":"wmshare-mcp","args":[]}}}`。
   - **官方远程托管（Streamable HTTP，免安装）**：`https://api.winmale.com/v1/mcp`；不带 `Authorization` 直接连也可用——匿名请求走公共池（与匿名 SDK / SkillHub 同一套规则：共享额度、按来源 IP 限流；重负载接口可能被拒）；登录后在 [开放平台 MCP 页](https://open.winmale.com/mcp) 生成 `MCP Token`（仅展示一次，默认 90 天；轮换 API Key 或删除应用即失效），以 `Authorization: Bearer <MCP Token>` 使用自己的应用额度与限流。
   国内客户端可接豆包工作、千问办公等支持自定义连接器的客户端；接入路径见 [AI.md](docs/AI.md)。
 - **skill 随包分发**：`wmshare.skill_dir()` 可复制进 `.agents`/`.workbuddy`/`.lingma`/`.trae-cn`/`.cursor`/`.claude` 的 `skills/`；完整的 46 个金融 Skill + 4 个投研 Role 在 [SkillHub](https://open.winmale.com/skillhub.html)（客户端矩阵：https://open.winmale.com/ai-clients.html）。

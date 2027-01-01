@@ -1,6 +1,7 @@
-"""OpenAPI 客户端：OAuth(client_credentials) + /v1/analysis/xs/eval（mode=call）。
+"""OpenAPI 客户端：OAuth(client_credentials / api_key) + /v1/analysis/xs/eval（mode=call）。
 
-  POST {base}/v1/oauth/token        form: grant_type/client_id/client_secret[+scope]
+  POST {base}/v1/oauth/token        form: grant_type=client_credentials&client_id&client_secret[+scope]
+                                          或 grant_type=api_key&api_key[+scope]（单 Key v2，兼容旧双 Key）
   POST {base}/v1/analysis/xs/eval   JSON: {symbol, xs_lines, args, script_files, market?, mode}
                                     Bearer token；mode=call → 顶层 return 值在 data.result
 
@@ -96,7 +97,7 @@ def sdk_version() -> str:
 # 所有错误出口统一走 _redact，且必须「先脱敏后截断」——否则落在 [:300]
 # 边界之外的 secret 仍会泄漏。
 _REDACT_PAIRS = re.compile(
-    r"(?i)\b(client_secret|client_id|access_token|refresh_token)\b"
+    r"(?i)\b(client_secret|client_id|api_key|access_token|refresh_token)\b"
     r"(\s*[=:]\s*)(['\"]?)([^\s,}\]'\"&]+)"
 )
 _REDACT_BEARER = re.compile(r"(?i)\b(bearer\s+)[A-Za-z0-9._~+/\-=]+")
@@ -470,6 +471,11 @@ PUBLIC_LIMIT_CODES = frozenset({"IP_RATE_LIMITED", "APP_SUSPENDED"})
 TERMINAL_429_CODES = QUOTA_CODES | PUBLIC_LIMIT_CODES
 
 REGISTER_GUIDANCE = "需要独立、稳定的额度请到 https://open.winmale.com 注册免费账号并配置凭证。"
+APIKEY_GUIDANCE = (
+    "API Key 可在 open.winmale.com 开放平台 →「我的应用」→ API Keys 创建/轮换（只展示一次），"
+    "然后设置 WMSHARE_API_KEY 或写入 ~/.wmshare/credentials.env。"
+    "旧版 client_id / client_secret 双 Key 仍然可用。"
+)
 PUBLIC_QUOTA_GUIDANCE = f"免注册额度由全体免注册用户共享，重试无效，请稍后再试；{REGISTER_GUIDANCE}"
 PUBLIC_LIMIT_GUIDANCE = (
     "免注册访问按来源网络限流，请稍后重试（批量取数可减少请求次数）；"
@@ -517,6 +523,7 @@ class Client:
         base_url: str | None = None,
         client_id: str | None = None,
         client_secret: str | None = None,
+        api_key: str | None = None,
         access_token: str | None = None,
         market: str = "cn",
         catalog: Catalog | None = None,
@@ -564,24 +571,32 @@ class Client:
         if not isinstance(_public_pool, bool):
             raise UsageError("_public_pool 必须是布尔值", code="config")
         self.base_url = (base_url or DEFAULT_BASE_URL).rstrip("/")
+        if api_key is not None and (not isinstance(api_key, str) or not api_key.strip()):
+            raise UsageError("api_key 必须是非空字符串", code="config")
+        self.api_key = api_key.strip() if isinstance(api_key, str) else ""
         self.client_id = client_id or ""
         self.client_secret = client_secret or ""
         self._public_pool = _public_pool
-        if self._public_pool and (self.client_id or self.client_secret):
+        if self.api_key and (self.client_id or self.client_secret):
             raise UsageError(
-                "_public_pool 与 client_id/client_secret 不能同时提供："
-                "免注册访问不带凭证；配置了凭证请去掉 _public_pool", code="config")
+                "api_key 不能与 client_id/client_secret 同时提供：单 Key 与旧版双 Key 二选一",
+                code="config")
+        if self._public_pool and (self.api_key or self.client_id or self.client_secret):
+            raise UsageError(
+                "_public_pool 与凭证不能同时提供：免注册访问不带凭证；配置了凭证请去掉 _public_pool",
+                code="config")
         if bool(self.client_id) != bool(self.client_secret):
             raise AuthError(
                 "client_id 与 client_secret 需成对提供。"
                 f"不配置则无法取数——{APPID_GUIDANCE}", code="config")
-        # 外部注入 access_token（托管 MCP 的 Bearer 直透）时不需要 client_id/secret；
+        # 外部注入 access_token（托管 MCP 的 Bearer 直透）时不需要凭证；
         # 参数合法性在下方 access_token 块校验（空串/非字符串 → UsageError）。
-        if not self.client_id and not self._public_pool and access_token is None:
+        if not self.api_key and not self.client_id and not self._public_pool and access_token is None:
             legacy = _legacy_finpipe_hints()
             raise AuthError(
-                "缺少凭证：请先配置自己的开放平台凭证"
-                "（构造参数 / WMSHARE_* 环境变量 / ~/.wmshare/credentials.env 任一）。"
+                "缺少凭证：请先配置自己的开放平台凭证（单 Key：api_key / WMSHARE_API_KEY；"
+                "旧版双 Key：client_id + client_secret / WMSHARE_CLIENT_ID + WMSHARE_CLIENT_SECRET；"
+                "也可写入 ~/.wmshare/credentials.env）。"
                 + (f"\n检测到旧版 finpipe 配置（{legacy}）：本项目已更名 wmshare，"
                    "凭证配置同步改为 WMSHARE_* 环境变量 / ~/.wmshare/credentials.env，"
                    "旧配置不再被读取，请迁移。\n" if legacy else "\n")
@@ -664,10 +679,12 @@ class Client:
     def from_env(cls, env: dict[str, str] | None = None, **kw: Any) -> "Client":
         """从环境解析凭据构造客户端；凭据双缺时走免注册免费试用（无需注册）。
 
-        解析顺序：显式参数 > 环境变量（``WMSHARE_*``）> 凭据文件（``WMSHARE_CREDENTIALS``）。
-        双缺时构造免注册客户端：不申领、不落盘凭据，请求不带访问令牌，由服务端按
-        来源网络记账（3.3.0 起取代匿名凭据申领）。``WMSHARE_DISABLE_ANON=1`` 关闭
-        这一回落，保持「缺少凭证」报错。
+        解析顺序：显式参数 > 环境变量（``WMSHARE_API_KEY`` 单 Key 优先；否则
+        ``WMSHARE_CLIENT_ID`` + ``WMSHARE_CLIENT_SECRET``）> 凭据文件
+        （``WMSHARE_CREDENTIALS``，同样单 Key 优先）。单 Key v2 与旧版双 Key
+        二选一；都缺时构造免注册客户端：不申领、不落盘凭据，请求不带访问令牌，
+        由服务端按来源网络记账（3.3.0 起取代匿名凭据申领）。``WMSHARE_DISABLE_ANON=1``
+        关闭这一回落，保持「缺少凭证」报错。
         """
         e = dict(os.environ if env is None else env)
         cred_file = Path(e.get("WMSHARE_CREDENTIALS", DEFAULT_CREDENTIAL_PATH))
@@ -675,21 +692,27 @@ class Client:
         for k, v in read_credentials_file(cred_file, env=e).items():
             e.setdefault(k, v)
         base = e.get("WMSHARE_BASE_URL") or e.get("OPEN_PLATFORM_BASE_URL")
-        cid = e.get("WMSHARE_CLIENT_ID") or e.get("OPEN_PLATFORM_CLIENT_ID")
-        sec = e.get("WMSHARE_CLIENT_SECRET") or e.get("OPEN_PLATFORM_CLIENT_SECRET")
-        # 环境变量只在显式参数缺省时注入；凭证成对性由 __init__ 校验（部分配置报错）
         if base:
             kw.setdefault("base_url", base)
-        if cid:
-            kw.setdefault("client_id", cid)
-        if sec:
-            kw.setdefault("client_secret", sec)
-        # 凭据双缺：走免注册访问（纯本地构造，零网络、零落盘）。回落被关闭
+        # 显式凭证（任何一个）优先于环境/文件；混合单 Key 与双 Key 由 __init__ 拒绝。
+        explicit_cred = any(kw.get(k) is not None for k in ("api_key", "client_id", "client_secret"))
+        if not explicit_cred:
+            api_key = str(e.get("WMSHARE_API_KEY") or "").strip()
+            if api_key:
+                kw["api_key"] = api_key
+            else:
+                cid = e.get("WMSHARE_CLIENT_ID") or e.get("OPEN_PLATFORM_CLIENT_ID")
+                sec = e.get("WMSHARE_CLIENT_SECRET") or e.get("OPEN_PLATFORM_CLIENT_SECRET")
+                # 环境变量只在显式参数缺省时注入；凭证成对性由 __init__ 校验（部分配置报错）
+                if cid:
+                    kw.setdefault("client_id", cid)
+                if sec:
+                    kw.setdefault("client_secret", sec)
+        # 凭据全缺：走免注册访问（纯本地构造，零网络、零落盘）。回落被关闭
         # （WMSHARE_DISABLE_ANON）或调用方显式给了 _public_pool 时原样交给 __init__，
         # 「缺少凭证」报错只在那条路径上触达。
-        if not str(kw.get("client_id") or "").strip() \
-                and not str(kw.get("client_secret") or "").strip() \
-                and not _public_pool_disabled(e):
+        has_cred = any(str(kw.get(k) or "").strip() for k in ("api_key", "client_id", "client_secret"))
+        if not has_cred and not _public_pool_disabled(e):
             kw.setdefault("_public_pool", True)
         return cls(**kw)
 
@@ -697,6 +720,18 @@ class Client:
     def auth_mode(self) -> str:
         """当前访问方式：``"credentials"``（自有应用凭证）或 ``"public_pool"``（免注册访问）。"""
         return "public_pool" if self._public_pool else "credentials"
+
+    @property
+    def auth_source(self) -> str:
+        """凭证来源：``"api_key"``（v2 单 Key）/ ``"client_pair"``（旧版双 Key）/
+        ``"access_token"``（外部注入 Bearer）/ ``"public_pool"``（免注册）。"""
+        if self._public_pool:
+            return "public_pool"
+        if self.api_key:
+            return "api_key"
+        if self.client_id or self.client_secret:
+            return "client_pair"
+        return "access_token"
 
     @classmethod
     def anonymous(cls, *, refresh: bool = False, **kw: Any) -> "Client":
@@ -723,6 +758,9 @@ class Client:
                 DeprecationWarning, stacklevel=2)
         has_id = bool(str(kw.get("client_id") or "").strip())
         has_secret = bool(str(kw.get("client_secret") or "").strip())
+        has_key = bool(str(kw.get("api_key") or "").strip())
+        if has_key:
+            return cls(**kw)  # 显式单 Key 凭证优先
         if has_id != has_secret:
             return cls(**kw)  # 只给了一半：交给 __init__ 报「需成对提供」
         if has_id:
@@ -843,6 +881,7 @@ class Client:
         """上游原文先整体脱敏再截断（顺序不可换）。"""
         return _redact(
             text, self.client_id, self.client_secret,
+            getattr(self, "api_key", ""),
             getattr(self, "_token", ""),
         )[:limit]
 
@@ -876,7 +915,15 @@ class Client:
 
     def _quota_guidance(self) -> str:
         """配额耗尽后的下一步：免注册访问没有「默认应用/周补」可换，只给注册路径。"""
-        return PUBLIC_QUOTA_GUIDANCE if self._public_pool else f"{QUOTA_GUIDANCE}{APPID_GUIDANCE}"
+        if self._public_pool:
+            return PUBLIC_QUOTA_GUIDANCE
+        if self.api_key:
+            return f"{QUOTA_GUIDANCE}{APIKEY_GUIDANCE}"
+        return f"{QUOTA_GUIDANCE}{APPID_GUIDANCE}"
+
+    def _cred_guidance(self) -> str:
+        """当前凭证形态对应的「怎么拿/怎么换」指引。"""
+        return APIKEY_GUIDANCE if self.api_key else APPID_GUIDANCE
 
     def _raise_http_error(self, resp: requests.Response, *, stage: str) -> NoReturn:
         """把 OAuth/eval 的非 200 响应统一映射为 WmshareError，并附 AppID 引导。"""
@@ -908,6 +955,12 @@ class Client:
                 f"{APPID_GUIDANCE}",
                 code="rate_limited", status=status, retry_after=self._retry_after(resp))
         if stage == "oauth" and status in (400, 401, 403):
+            if self.api_key:
+                raise AuthError(
+                    f"OAuth 认证失败（{label}）{suffix}。"
+                    f"当前 WMSHARE_API_KEY 无效（可能已吊销、过期或轮换）。"
+                    f"{APIKEY_GUIDANCE}",
+                    code=code or "oauth_denied", status=status)
             raise AuthError(
                 f"OAuth 认证失败（{label}）{suffix}。"
                 f"当前 client_id/client_secret 无效。"
@@ -924,7 +977,7 @@ class Client:
             raise AuthError(
                 f"认证或权限被拒绝（{label}）{suffix}。"
                 f"请检查凭证配置；如未申请，按上方指引注册开放平台领取。"
-                f"{APPID_GUIDANCE}",
+                f"{self._cred_guidance()}",
                 code=code or "denied", status=status)
         if status >= 500:
             if index_miss:
@@ -1001,13 +1054,17 @@ class Client:
         with self._token_lock:
             if self._token and time.time() < self._token_exp - 60:
                 return self._token
-            resp = self._request(
-                f"{self.base_url}/v1/oauth/token",
-                data={
+            if self.api_key:
+                form = {"grant_type": "api_key", "api_key": self.api_key}
+            else:
+                form = {
                     "grant_type": "client_credentials",
                     "client_id": self.client_id,
                     "client_secret": self.client_secret,
-                },
+                }
+            resp = self._request(
+                f"{self.base_url}/v1/oauth/token",
+                data=form,
                 timeout=self.timeout,
             )
             if resp.status_code != 200:

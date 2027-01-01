@@ -23,8 +23,8 @@ wmshare 取数代码**。优先用 MCP；没有 MCP 时用 skill 或文档上下
 
 ```bash
 pip install "wmshare[mcp]"
-wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn
-                                                        # 提示后粘贴 API Key
+wmshare-mcp setup --api-key-stdin --market cn          # 单 Key v2（推荐；提示后粘贴 API Key）
+# 旧版双 Key 仍可用：wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn
 wmshare-mcp doctor && wmshare-mcp --check
 ```
 
@@ -130,7 +130,7 @@ cp -r "$(python3 -c 'import wmshare; print(wmshare.skill_dir())')" ~/.agents/ski
    （如 cli.moneyflow.board()），大消耗看 BatchResult.ec_cost / cli.last_ec_cost；
 4. 错误处理：捕获 WmshareError 并把消息原文打印/转述给我——消息自带修复步骤，
    DataError 是数据报警，不许静默吞掉。
-凭证已通过 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET 环境变量配置，
+凭证已通过 WMSHARE_API_KEY（单 Key v2，优先）或 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET（旧版双 Key）环境变量配置，
 代码里用 wmshare.Client.from_env()，不要把密钥写进代码。
 ```
 

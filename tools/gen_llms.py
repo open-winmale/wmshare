@@ -294,7 +294,7 @@ def build_llms_txt() -> str:
         f"{stats['functions']} 个底层函数、{stats['metric_catalog_total']} 个指标码、"
         f"{len(FRIENDLY_INDEX)} 个核心接口 + {composite_total} 个组合接口"
         f"（共 {friendly_total} 个 friendly API）。BSD-3-Clause 开源；取数需开放平台凭证"
-        "（环境变量 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。",
+        "（单 Key：环境变量 WMSHARE_API_KEY；旧版双 Key：WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，见 README）。",
         "",
         "## Docs",
         "",

@@ -56,6 +56,14 @@ Unknown symbols raise an explicit error instead of returning made-up values.
 For your own stable quota, get an AppId / API Key from
 [open.winmale.com](https://open.winmale.com), then:
 
+Recommended (single API Key v2 — create one under "My Applications → API Keys"):
+
+```bash
+export WMSHARE_API_KEY=<API Key>
+```
+
+Or the legacy pair (still fully supported; `WMSHARE_API_KEY` takes precedence when both are set):
+
 ```bash
 export WMSHARE_CLIENT_ID=<AppId> WMSHARE_CLIENT_SECRET=<API Key>
 ```

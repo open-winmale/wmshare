@@ -36,12 +36,19 @@ def parser() -> argparse.ArgumentParser:
     )
     sub = result.add_subparsers(dest="command")
     setup_parser = sub.add_parser("setup", help="安全写入开放平台凭证")
-    setup_parser.add_argument("--client-id", required=True)
+    # 单 Key v2（推荐）：WMSHARE_API_KEY；旧版双 Key（--client-id + --client-secret-stdin）保持可用。
+    setup_parser.add_argument("--api-key", help="不推荐：会进入 shell history/process list")
+    setup_parser.add_argument(
+        "--api-key-stdin",
+        action="store_true",
+        help="从 stdin 读取 API Key v2（推荐，单 Key）",
+    )
+    setup_parser.add_argument("--client-id")
     setup_parser.add_argument("--client-secret", help="不推荐：会进入 shell history/process list")
     setup_parser.add_argument(
         "--client-secret-stdin",
         action="store_true",
-        help="从 stdin 读取 API Key（推荐）",
+        help="从 stdin 读取 Client Secret（旧版双 Key）",
     )
     setup_parser.add_argument("--market", choices=MARKETS, default="cn")
     setup_parser.add_argument(
@@ -191,13 +198,20 @@ def _doctor(args: argparse.Namespace) -> int:
         except Exception as exc:
             client_ok = False
             client_error = str(exc)
-    ok = bool(creds["configured"] and client_ok)
+    ok = bool(creds.get("configured") and client_ok)
     payload: dict[str, Any] = {
         "ok": ok,
         "version": wmshare.__version__,
         "python": sys.version.split()[0],
         "market": market,
-        "credentials": {key: creds[key] for key in ("has_client_id", "has_client_secret", "configured")},
+        "credentials": {
+            "has_api_key": bool(creds.get("has_api_key")),
+            "has_client_id": bool(creds.get("has_client_id")),
+            "has_client_secret": bool(creds.get("has_client_secret")),
+            "configured": bool(creds.get("configured")),
+            "credential_mode": creds.get("credential_mode", ""),
+            "api_key_hint": creds.get("api_key_hint", ""),
+        },
         "credential_path": creds["credential_path"],
         "catalog": catalog,
         "client_constructed": client_ok,
@@ -208,17 +222,38 @@ def _doctor(args: argparse.Namespace) -> int:
 
 
 def _setup(args: argparse.Namespace) -> int:
-    if args.client_secret_stdin and args.client_secret:
-        raise ValueError("--client-secret-stdin 与 --client-secret 只能二选一")
-    if not args.client_secret_stdin and not args.client_secret:
-        raise ValueError("client_secret 必填：推荐 --client-secret-stdin")
-    client_secret = args.client_secret
-    if args.client_secret_stdin:
-        client_secret = sys.stdin.readline().strip()
-    if not args.client_id.strip() or not client_secret:
-        raise ValueError("client_id 与 client_secret 不能为空")
-    client_id = args.client_id.strip()
-    client_secret = client_secret.strip()
+    api_key_stdin = bool(getattr(args, "api_key_stdin", False))
+    api_key_inline = getattr(args, "api_key", None)
+    has_client_flags = bool(args.client_id) or bool(args.client_secret) or bool(args.client_secret_stdin)
+    if api_key_stdin or api_key_inline:
+        if api_key_stdin and api_key_inline:
+            raise ValueError("--api-key-stdin 与 --api-key 只能二选一")
+        if has_client_flags:
+            raise ValueError("--api-key-stdin/--api-key 与 client_id/client_secret 凭据只能二选一")
+        api_key = api_key_inline if api_key_inline else sys.stdin.readline().strip()
+        if not api_key.strip():
+            raise ValueError("api_key 不能为空")
+        updates = {
+            "WMSHARE_API_KEY": api_key.strip(),
+            "WMSHARE_MARKET": args.market,
+        }
+        drop_keys = ("WMSHARE_CLIENT_ID", "WMSHARE_CLIENT_SECRET")
+    else:
+        if args.client_secret_stdin and args.client_secret:
+            raise ValueError("--client-secret-stdin 与 --client-secret 只能二选一")
+        if not args.client_secret_stdin and not args.client_secret:
+            raise ValueError("client_secret 必填：推荐 --client-secret-stdin")
+        client_secret = args.client_secret
+        if args.client_secret_stdin:
+            client_secret = sys.stdin.readline().strip()
+        if not (args.client_id or "").strip() or not client_secret:
+            raise ValueError("client_id 与 client_secret 不能为空")
+        updates = {
+            "WMSHARE_CLIENT_ID": args.client_id.strip(),
+            "WMSHARE_CLIENT_SECRET": client_secret.strip(),
+            "WMSHARE_MARKET": args.market,
+        }
+        drop_keys = ("WMSHARE_API_KEY",)
     path = Path(
         args.credentials_path
         or os.getenv("WMSHARE_CREDENTIALS")
@@ -240,7 +275,9 @@ def _setup(args: argparse.Namespace) -> int:
             key, _, value = clean.partition("=")
             key = key.strip()
             value = value.strip().strip('"').strip("'")
-            if key in ("WMSHARE_CLIENT_ID", "WMSHARE_CLIENT_SECRET", "WMSHARE_MARKET"):
+            if key in drop_keys:
+                continue
+            if key in ("WMSHARE_API_KEY", "WMSHARE_CLIENT_ID", "WMSHARE_CLIENT_SECRET", "WMSHARE_MARKET"):
                 if key not in order:
                     order.append(key)
                 existing[key] = value
@@ -248,11 +285,6 @@ def _setup(args: argparse.Namespace) -> int:
                 if key not in order:
                     order.append(key)
                 existing[key] = raw
-    updates = {
-        "WMSHARE_CLIENT_ID": client_id,
-        "WMSHARE_CLIENT_SECRET": client_secret,
-        "WMSHARE_MARKET": args.market,
-    }
     for key, value in updates.items():
         if key not in order:
             order.append(key)

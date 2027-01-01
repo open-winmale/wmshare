@@ -723,6 +723,7 @@ def credential_values() -> dict[str, str]:
     """Read exact SDK keys without exposing values; file values fill env gaps."""
     path = Path(os.getenv("WMSHARE_CREDENTIALS", CREDENTIAL_PATH)).expanduser()
     values = {
+        "WMSHARE_API_KEY": os.getenv("WMSHARE_API_KEY") or "",
         "WMSHARE_CLIENT_ID": os.getenv("WMSHARE_CLIENT_ID")
         or os.getenv("OPEN_PLATFORM_CLIENT_ID") or "",
         "WMSHARE_CLIENT_SECRET": os.getenv("WMSHARE_CLIENT_SECRET")
@@ -739,16 +740,23 @@ def credential_values() -> dict[str, str]:
 
 def credential_status() -> dict[str, bool | str]:
     values = credential_values()
+    api_key = values["WMSHARE_API_KEY"]
+    has_api_key = bool(api_key)
     cid = bool(values["WMSHARE_CLIENT_ID"])
     sec = bool(values["WMSHARE_CLIENT_SECRET"])
+    pair = cid and sec
+    mode = "api_key" if has_api_key else ("client_pair" if pair else "")
     market = values["WMSHARE_MARKET"] or DEFAULT_MARKET
     if market not in MARKETS:
         market = DEFAULT_MARKET
     path = Path(os.getenv("WMSHARE_CREDENTIALS", CREDENTIAL_PATH)).expanduser()
     return {
+        "has_api_key": has_api_key,
         "has_client_id": cid,
         "has_client_secret": sec,
-        "configured": cid and sec,
+        "configured": has_api_key or pair,
+        "credential_mode": mode,
+        "api_key_hint": ("••••" + api_key[-4:]) if len(api_key) >= 4 else ("••••" if has_api_key else ""),
         "credential_path": str(path),
         "market": market,
     }
