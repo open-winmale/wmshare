@@ -8,9 +8,9 @@
     <lastBuildDate>Fri, 01 Jan 2027 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
-      <title>wmshare 4.66.2 (2027-01-01)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.66.2</link>
-      <guid isPermaLink="false">wmshare:4.66.2</guid>
+      <title>wmshare 4.66.3 (2027-01-01)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.66.3</link>
+      <guid isPermaLink="false">wmshare:4.66.3</guid>
       <pubDate>Fri, 01 Jan 2027 00:00:00 +0800</pubDate>
       <description>Added
 - **API Key v2 单 Key 认证**：`Client(api_key=...)` 与环境变量 `WMSHARE_API_KEY`（凭证文件同键）；OAuth 换票走 `POST /v1/oauth/token` 的 `grant_type=api_key`（双 Key 仍走 `client_credentials`）；HTTP 直调可用 `X-API-Key` 专用头。`Client.from_env()` 优先级：显式参数 &gt; `WMSHARE_API_KEY`（环境变量 &gt; 凭证文件）&gt; `WMSHARE_CLIENT_ID` + `WMSHARE_CLIENT_SECRET`（环境变量 &gt; 凭证文件）&gt; 免注册回落；新增 `Client.auth_source` （`api_key` / `client_pair` / `access_token` / `public_pool`）。单 Key 与双 Key 混用、`_public_pool` 与凭证 混用均在构造期报 `UsageError(code=&quot;config&quot;)`。
