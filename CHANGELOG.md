@@ -11,6 +11,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.66.0] - 2026-01-01
+
+单 Key v2 认证（API Key v2）：一个不可读随机 key 即可鉴权，SDK / MCP / 直调 HTTP 全链路支持；旧版
+`client_id` + `client_secret` 双 Key 完全兼容（同存时单 Key 优先）。
+
+### Added
+
+- **API Key v2 单 Key 认证**：`Client(api_key=...)` 与环境变量 `WMSHARE_API_KEY`（凭证文件同键）；OAuth 换票走
+  `POST /v1/oauth/token` 的 `grant_type=api_key`（双 Key 仍走 `client_credentials`）；HTTP 直调可用
+  `X-API-Key` 专用头。`Client.from_env()` 优先级：显式参数 > `WMSHARE_API_KEY`（环境变量 > 凭证文件）>
+  `WMSHARE_CLIENT_ID` + `WMSHARE_CLIENT_SECRET`（环境变量 > 凭证文件）> 免注册回落；新增 `Client.auth_source`
+  （`api_key` / `client_pair` / `access_token` / `public_pool`）。单 Key 与双 Key 混用、`_public_pool` 与凭证
+  混用均在构造期报 `UsageError(code="config")`。
+- **`wmshare-mcp` 单 Key 支持**：`wmshare-mcp setup --api-key-stdin`（或 `--api-key`），与
+  `--client-id/--client-secret/--client-secret-stdin` 互斥；写单 Key 时清理旧双 Key 行，反之亦然，其他设置与
+  注释保留，凭证文件仍为 0600 原子替换。`credential_status()` / `wmshare-mcp doctor` 新增 `has_api_key`、
+  `credential_mode`（`api_key` / `client_pair`）与 `api_key_hint`（仅 `••••` + 末四位，不打印明文）。
+
+### Changed
+
+- 单 Key 的错误文案与获取/轮换指引改为按凭证形态给出（`APIKEY_GUIDANCE`）；密钥脱敏（`_redact` /
+  `_safe_detail`）纳入 `api_key`。
+- `README.md`、`docs/QUICKSTART_EN.md`、`docs/AI.md` 增补单 Key 用法；`llms.txt` 与 `llms-full.txt` 由
+  `tools/gen_llms.py` 重新生成。
+
 ## [4.65.0] - 2026-12-31
 
 宏观时序期数上限按频度放开 + 截断语义补全（配套 script `dcf30ed8`）；同版含

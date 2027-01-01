@@ -5,8 +5,21 @@
     <link>https://github.com/open-winmale/wmshare</link>
     <description>wmshare 版本变更与接口弃用公告（由 CHANGELOG.md 生成）</description>
     <language>zh-CN</language>
-    <lastBuildDate>Thu, 31 Dec 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Thu, 01 Jan 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>wmshare 4.66.0 (2026-01-01)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.66.0</link>
+      <guid isPermaLink="false">wmshare:4.66.0</guid>
+      <pubDate>Thu, 01 Jan 2026 00:00:00 +0800</pubDate>
+      <description>Added
+- **API Key v2 单 Key 认证**：`Client(api_key=...)` 与环境变量 `WMSHARE_API_KEY`（凭证文件同键）；OAuth 换票走 `POST /v1/oauth/token` 的 `grant_type=api_key`（双 Key 仍走 `client_credentials`）；HTTP 直调可用 `X-API-Key` 专用头。`Client.from_env()` 优先级：显式参数 &gt; `WMSHARE_API_KEY`（环境变量 &gt; 凭证文件）&gt; `WMSHARE_CLIENT_ID` + `WMSHARE_CLIENT_SECRET`（环境变量 &gt; 凭证文件）&gt; 免注册回落；新增 `Client.auth_source` （`api_key` / `client_pair` / `access_token` / `public_pool`）。单 Key 与双 Key 混用、`_public_pool` 与凭证 混用均在构造期报 `UsageError(code=&quot;config&quot;)`。
+- **`wmshare-mcp` 单 Key 支持**：`wmshare-mcp setup --api-key-stdin`（或 `--api-key`），与 `--client-id/--client-secret/--client-secret-stdin` 互斥；写单 Key 时清理旧双 Key 行，反之亦然，其他设置与 注释保留，凭证文件仍为 0600 原子替换。`credential_status()` / `wmshare-mcp doctor` 新增 `has_api_key`、 `credential_mode`（`api_key` / `client_pair`）与 `api_key_hint`（仅 `••••` + 末四位，不打印明文）。
+
+Changed
+- 单 Key 的错误文案与获取/轮换指引改为按凭证形态给出（`APIKEY_GUIDANCE`）；密钥脱敏（`_redact` / `_safe_detail`）纳入 `api_key`。
+- `README.md`、`docs/QUICKSTART_EN.md`、`docs/AI.md` 增补单 Key 用法；`llms.txt` 与 `llms-full.txt` 由 `tools/gen_llms.py` 重新生成。</description>
+    </item>
     <item>
       <title>wmshare 4.65.0 (2026-12-31)</title>
       <link>https://github.com/open-winmale/wmshare/releases/tag/v4.65.0</link>
@@ -250,25 +263,6 @@ Fixed
 - **`examples/04_screener.py` 离线测试会发真实请求**：三市场段对 hk/us 走 `Client.from_env(market=...)`，而 `test_04_screener` 只注入 cn 的 fake client——离线 pytest 实测发起 12 次真实连接（本机有凭证时真计费、CI 无 凭证时打匿名池），且「跳过路径仍绿」会掩盖这一泄漏。改为 `main(cli=None, market_clients=None)` 注入式，测试传 `market_clients={}` 后连接尝试归零。
 - **`idx` 参数写错时的错误链路**：给宽度接口（`index_breadth_summary` / `index_breadth_bins` / `index_breadth_bin_industries`）或 `screener.query` 传手写的索引名（`aStock`、`cnall`、`index.cnall`、`index.hs300` 等）时， 服务端 500，SDK 又把 500 当可重试错误，导致确定性参数错被重试 3 次 （实测 1.75s）并提示「稍后重试」。现在： - 门面在本地校验 `idx`，只放行引擎 cache_key 形态（`idx_&lt;n&gt;_&lt;hex&gt;`）， 其余抛 `UsageError(code=&quot;params&quot;)` 并给可执行指引——**零请求、零 EC** （实测 0.01s）； - 服务端仍然报缺键时（形态合法但快照已失效），新增 `ServerError(code=&quot;index_not_found&quot;)`，不再重试，也不再回显引擎原文中的 Redis namespace / `MIDX` 等内部细节。 - `idx=&quot;&quot;` / 纯空白统一视同「未提供」，五个门面行为一致（此前 `index_top_movers` 会带空键发请求）。
 - **文档纠正**：宽度四件套此前在文档中只有「服务端索引键（高级）」一句， 没有说明它既不是指数代码也不是市场名，且 `screener.query` 的报错文案曾把 `index.hs300` 当正例（该值实测同样 500）。现补齐 `when_to_use` / `boundary` / 输出字段表与 `idx` 完整释义，GUIDE、SKILL、站点错误码页同步 成文「不传即默认，勿手写」。</description>
-    </item>
-    <item>
-      <title>wmshare 4.51.0 (2026-12-21)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.51.0</link>
-      <guid isPermaLink="false">wmshare:4.51.0</guid>
-      <pubDate>Mon, 21 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Added
-- **示例覆盖补全**：新增 `examples/53_discover_then_fetch.py` 至 `examples/63_holder_survey_fund.py` 共 11 个示例，补齐 ETF 九视图、估值日频、 申万行业、金交所现货、业绩预告、公告申报与原文、限售解禁、机构调研、 基金持仓与股东/调研等空白，示例总数 63 个、覆盖全部 40 个数据域。
-- `tools/audit_examples.py` 示例审计棘轮（四行元信息、文档锚点、无漏测、 域 40/40、docs_visible≥153），并接入 CI 与发布门禁。
-- `futures.contracts` 期货合约主档友好接口（六所普通合约、含退市， 支持按合约码/交易所/有效日期过滤，16 字段），MCP 与文档同步。
-- `docs/api_pack_samples.json` 补拍 `futures.contracts` 样本。
-
-Changed
-- 既有示例按真实签名、日期窗与返回契约重写，统一 `main(cli=None)` 与四行元信息；63 个示例全部纳入离线回放端到端测试（4 个纯离线 + 59 个回放）， 新增 `tests/fixtures/replay_examples_ext.json` 扩展夹具。
-- 示例文档与生成物同步：示例目录、README/AI/GUIDE、openapi/swagger、 llms-full 与 API 文档按新示例与新接口重生成。
-
-Fixed
-- 示例 14 的双低筛选过滤 NaN（原会把 NaN 当有效价）；示例 24 对原始 FRED 零值如实说明；示例 56 营收比率仅对利润表可用；示例 63 ETF 展示改为 `%` / 万股 / 万元口径；示例 59 删除样例夹具措辞；并修正若干示例的 文档锚点、日期边界与内部字段泄漏文案。
-- `tests/test_live.py` 合同断言改用 schema 列断言，保持泄漏门禁零命中。</description>
     </item>
   </channel>
 </rss>

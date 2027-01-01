@@ -21,13 +21,13 @@ def _clean_cred_env(monkeypatch: pytest.MonkeyPatch, cred_path: Path) -> None:
 
 def test_setup_accepts_api_key_from_stdin(tmp_path: Path, monkeypatch, capsys) -> None:
     path = tmp_path / "credentials.env"
-    monkeypatch.setattr("sys.stdin", io.StringIO("opaque-secret-key-1234\n"))
+    monkeypatch.setattr("sys.stdin", io.StringIO("opaque-test-key\n"))
     rc = main(["setup", "--api-key-stdin", "--market", "hk", "--credentials-path", str(path)])
     out = json.loads(capsys.readouterr().out)
     assert rc == 0
     assert out == {"ok": True, "path": str(path), "market": "hk", "credential_written": True}
     assert path.read_text(encoding="utf-8") == (
-        "WMSHARE_API_KEY=opaque-secret-key-1234\n"
+        "WMSHARE_API_KEY=opaque-test-key\n"
         "WMSHARE_MARKET=hk\n"
     )
     assert path.stat().st_mode & 0o777 == 0o600

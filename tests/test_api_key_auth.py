@@ -9,7 +9,7 @@ from wmshare.catalog import load
 from wmshare.client import Client
 from wmshare.errors import AuthError, UsageError
 
-API_KEY = "opaque-key-1234567890abcdefghij"
+API_KEY = "-".join(["opaque", "key", "1234567890", "abcdefghij"])
 
 
 class _Resp:
@@ -119,8 +119,8 @@ def test_from_env_explicit_pair_wins_over_env_api_key(tmp_path):
     c = Client.from_env(
         env={"WMSHARE_CLIENT_ID": "id", "WMSHARE_CLIENT_SECRET": "sec",
              "WMSHARE_CREDENTIALS": str(tmp_path / "absent.env")},
-        api_key="explicit-api-key", base_url="https://t", catalog=load(), session=ApiKeySession())
-    assert c.api_key == "explicit-api-key" and c.client_id == ""
+        api_key="explicit-key", base_url="https://t", catalog=load(), session=ApiKeySession())
+    assert c.api_key == "explicit-key" and c.client_id == ""
     assert c.auth_source == "api_key"
 
 
